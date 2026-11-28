@@ -145,6 +145,7 @@ function aeEfektleriCiz(ctx, now = performance.now()) {
     else if (e.tur === "seviye") aeSeviyeCiz(ctx, e, k);
     else if (e.tur === "guc-patlama") aeGucPatlamaCiz(ctx, e, k);
     else if (e.tur === "gorunmez") aeGorunmezCiz(ctx, e, k);
+    else if (e.tur === "kivilcim") aeKivilcimCiz(ctx, e, k);
     ctx.restore();
   }
 }
@@ -378,12 +379,32 @@ function aeRoketGuncelle(e, dt, now = performance.now()) {
     if (typeof animHazir === "function" && animHazir("duman")) animEfektEkle("kare", e.x, e.y, { ad: "duman", sure: 0.5, boyut: 30 });
     else aeEkle("duman", e.x, e.y, { sure: 0.5, boyut: 26 });
   }
+  // PTL1: her 60 ms'de bir kıvılcım (az harekette yalnız duman kalır)
+  if (!aeAzHareket() && now - (e.__aeSonKivilcim || 0) >= 60) {
+    e.__aeSonKivilcim = now;
+    aeEkle("kivilcim", e.x, e.y, { sure: 0.3, boyut: 3, ek: aeRast(now * 0.013 + e.x * 0.1), now });
+  }
+}
+function aeKivilcimCiz(ctx, e, k) {
+  const a = (e.ek || 0) * Math.PI * 2, d = 14 * k;
+  ctx.globalAlpha = 1 - k;
+  ctx.fillStyle = "#fde047";
+  aeYildiz(ctx, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d + 18 * k * k, e.boyut * (1 - k) + 0.6);
 }
 function aeRoketCiz(ctx, e) {
   const aci = Math.atan2(e.vy, e.vx);
   ctx.save();
   ctx.translate(e.x, e.y);
   ctx.rotate(aci);
+  // PTL1: kalkışta 0,6 → 1,0 ölçekle belirir, uçarken ±2 px yalpalar (konum değişmez; az harekette ikisi de yok)
+  const simdi = performance.now();
+  if (e.__aeBas === undefined) e.__aeBas = simdi;
+  if (!aeAzHareket()) {
+    const kk = Math.min(1, (simdi - e.__aeBas) / 150);
+    const ol = 0.6 + 0.4 * (typeof animYumusak === "function" ? animYumusak(kk) : kk);
+    ctx.translate(0, Math.sin(simdi / 55 + (e.__aeBas % 6.28)) * 2);
+    ctx.scale(ol, ol);
+  }
   if (typeof animHazir === "function" && animHazir("roket")) {
     const kare = animDongu("roket", performance.now() / 1000, 12);
     if (kare) { animCiz(ctx, "roket", kare, -20, -14, 40, 28); ctx.restore(); return true; }
@@ -1158,4 +1179,262 @@ function anmRoketIzi(ctx, e, now) {
 // Yürüyen botun / petin hafif yalpalaması (radyan)
 function anmYalpa(faz, genlik) {
   return aeAzHareket() ? 0 : Math.sin(faz) * genlik;
+}
+
+// ====== PTL1: bomba ve füze patlamaları (yalnız GÖRÜNTÜ; parça A) ======
+// Kullanıcı (28 Kasım 2026): "bomba füze bunlar gerçek animasyonlarla çalışsın ve hayaletlerde patlama etkisi ile saçılma
+// etkisi oluştursun". Hasar, yarıçap, itme ve ağ burada YOK: game.js bu işlevleri çağırır (r = oyun yarıçapı: bomba 200, füze 110).
+// Resim varsa resim (an-patlama, an-duman, esya-bomba, isteğe bağlı pt-*), yoksa kod çizimi. Her karede dizgi/nesne kurulmaz:
+// kayıtlar havuzlu ve sınırlı; rastgelelik aeRast ile. Az hareket: sarsıntı, parlama, enkaz, dönme, nabız ve ez-uzat yok;
+// kare dizisi, halka ve yerdeki iz kalır, duman tek parça olur.
+const PATLAMA_ENCOK = 3;                       // aynı anda tam katmanlı patlama; fazlası yalnız kare dizisi + halka
+const AE_PATLAMA_KAYIT = 4;                    // halka kaydı üst sınırı (tam 3 + 1)
+const AE_ENKAZ_MAX = 30, AE_DUMAN_MAX = 12, AE_IZ_MAX = 4, AE_BOMBA_MAX = 6;
+const AE_PATLAMA_HALKA_MS = 450, AE_PATLAMA_TAM_MS = 1050, AE_ENKAZ_MS = 800, AE_DUMAN_MS = 900, AE_IZ_MS = 6000;
+const AE_ITME_MS = 250, AE_ITME_PARLA_MS = 80;
+AE.patlamalar = [];   // halka + yerel parlama kayıtları {x, y, r, bas, bit, tam}
+AE.enkaz = [];        // saçılan parçalar
+AE.dumanlar = [];     // duman karesi kayıtları
+AE.izler = [];        // yerdeki yanık izi (varlıkların altında)
+AE.bombalar = [];     // havadaki / fitildeki bombalar
+AE.kalkis = [];       // füze namlu parlaması (en çok 1)
+let _aePtTohum = 0;
+function aePtRast() { return aeRast(++_aePtTohum + 0.37); }
+// İsteğe bağlı Z51 parçaları (pt-bomba, pt-bomba-kizgin, pt-iz, pt-enkaz-1/2): yoksa kod çizimi
+function aePt(ad) { return typeof gorsel === "function" ? gorsel("pt-" + ad) : null; }
+
+// Bomba: (x0, y0)'dan (x1, y1)'e yay çizerek uçar, yere değer, fitil yanar. Yalnız görsel kayıt; patlamayı game.js tetikler.
+function aeBombaAt(x0, y0, x1, y1, ucus = 0.40, fitil = 0.20, now = performance.now()) {
+  const e = AE.bombalar.length >= AE_BOMBA_MAX ? AE.bombalar.shift() : {};
+  e.x0 = x0; e.y0 = y0; e.x1 = x1; e.y1 = y1;
+  e.bas = now; e.ucus = ucus * 1000; e.fitil = fitil * 1000;
+  e.yay = Math.min(90, 60 + 0.1 * Math.hypot(x1 - x0, y1 - y0)); // görsel yükseklik: z(u) = 4·YAY·u·(1−u)
+  e.patlamaAni = now + e.ucus + e.fitil;
+  AE.bombalar.push(e);
+  return { patlamaAni: e.patlamaAni };
+}
+
+// Havadaki ve fitildeki bombalar (varlık katmanında). Süresi dolan kayıt silinir.
+function aeBombalariCiz(ctx, now = performance.now()) {
+  const L = AE.bombalar;
+  if (!L.length) return;
+  const az = aeAzHareket();
+  ctx.save();
+  for (let i = L.length - 1; i >= 0; i--) {
+    const e = L[i];
+    if (now >= e.patlamaAni) { L.splice(i, 1); continue; }
+    const t = now - e.bas;
+    if (t < 0) continue;
+    let x, y, z = 0, u = 1, olcek = 1, fitil = -1;
+    if (t < e.ucus) {
+      u = t / e.ucus;
+      x = e.x0 + (e.x1 - e.x0) * u; y = e.y0 + (e.y1 - e.y0) * u;
+      z = 4 * e.yay * u * (1 - u);
+      olcek = 1 + 0.25 * Math.sin(Math.PI * u);
+    } else {
+      x = e.x1; y = e.y1;
+      fitil = (t - e.ucus) / e.fitil;
+      if (!az) olcek = 1 + 0.15 * (0.5 - 0.5 * Math.cos(4 * Math.PI * fitil)); // iki nabız
+    }
+    if (!aeEkranda(x, y, 60)) continue;
+    // Yer gölgesi: bomba yükseldikçe küçülür ve silikleşir
+    const yuk = Math.min(1, z / e.yay);
+    ctx.globalAlpha = 0.3 * (1 - 0.5 * yuk);
+    ctx.fillStyle = "#000";
+    ctx.beginPath(); ctx.ellipse(x, y + 4, 11 * (1 - 0.45 * yuk), 4 * (1 - 0.45 * yuk), 0, 0, Math.PI * 2); ctx.fill();
+    // Bomba gövdesi (resim varsa resim; fitilde kızgın resim ya da kırmızı ışıma)
+    const kizgin = fitil >= 0 ? aePt("bomba-kizgin") : null;
+    const im = kizgin || aePt("bomba") || (typeof gorsel === "function" ? gorsel("esya-bomba") : null);
+    ctx.globalAlpha = 1;
+    ctx.save();
+    ctx.translate(x, y - z);
+    if (!az && fitil < 0) ctx.rotate(u * 3 * Math.PI); // 540°
+    ctx.scale(olcek, olcek);
+    if (im) resmiKutuyaCiz(ctx, im, -15, -15, 30, 30);
+    else {
+      ctx.fillStyle = "#1f2937";
+      ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    if (fitil >= 0 && !kizgin) {
+      ctx.globalCompositeOperation = "lighter";
+      anmParlama(ctx, x, y - 2, 22 * olcek, "239,68,68", 0.3 + 0.5 * fitil);
+      ctx.globalCompositeOperation = "source-over";
+    }
+    // Fitilin kıvılcımı
+    if (!az) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#fde047";
+      aeYildiz(ctx, x + 7 * olcek, y - z - 14 * olcek, 2.2 + 1.4 * Math.abs(Math.sin(now / 30)));
+    }
+  }
+  ctx.restore();
+}
+
+// Patlama: halka + kare dizisi + yerdeki iz her patlamada; tam katmanlı (parlama, enkaz, duman) en çok PATLAMA_ENCOK tane.
+// tur: "bomba" (10 parça, 4 duman) ya da "roket" (6 parça, 2 duman). kendi=false (izleyen oyuncu): ekran parlaması ve sarsıntı yok.
+function aePatlamaEkle(x, y, r, tur = "bomba", kendi = true, now = performance.now()) {
+  const roket = tur === "roket";
+  if (kendi) { if (roket) aeSarsinti(0.15, 3); else aeBombaVurus(x, y); } // az harekette ikisi de kendiliğinden keser
+  // Yerdeki iz ekran dışında da kaydedilir (geri dönünce görünür)
+  const izler = AE.izler;
+  const iz = izler.length >= AE_IZ_MAX ? izler.shift() : {};
+  iz.x = x; iz.y = y; iz.r = r; iz.bas = now;
+  izler.push(iz);
+  if (!aeEkranda(x, y, r)) return;
+  const L = AE.patlamalar;
+  let tam = 0;
+  for (let i = L.length - 1; i >= 0; i--) { if (now >= L[i].bit) L.splice(i, 1); else if (L[i].tam) tam++; }
+  const tamMi = tam < PATLAMA_ENCOK;
+  // Kayıt dolunca tam katmanlı kayıt düşmez (sayımı bozar): önce en eski halka-yalnız kayıt gider
+  let p;
+  if (L.length >= AE_PATLAMA_KAYIT) {
+    let j = 0;
+    while (j < L.length - 1 && L[j].tam) j++;
+    p = L.splice(j, 1)[0];
+  } else p = {};
+  p.x = x; p.y = y; p.r = r; p.bas = now; p.tam = tamMi;
+  p.bit = now + (tamMi ? AE_PATLAMA_TAM_MS : AE_PATLAMA_HALKA_MS);
+  L.push(p);
+  if (typeof animEfektEkle === "function") animEfektEkle("kare", x, y, { ad: "patlama", sure: 0.6, boyut: 2 * r, now });
+  if (!tamMi) return;
+  const az = aeAzHareket();
+  if (!az) { // saçılan enkaz: hız 140-300 px/sn, yerçekimi 600, dönen 3×5 px parça
+    const n = roket ? 6 : 10;
+    for (let i = 0; i < n; i++) {
+      const e = AE.enkaz.length >= AE_ENKAZ_MAX ? AE.enkaz.shift() : {};
+      const a = aePtRast() * Math.PI * 2, hiz = 140 + 160 * aePtRast();
+      e.x = x; e.y = y; e.vx = Math.cos(a) * hiz; e.vy = Math.sin(a) * hiz;
+      e.bas = now; e.a0 = aePtRast() * Math.PI * 2; e.w = (aePtRast() - 0.5) * 20; e.t = i & 1;
+      AE.enkaz.push(e);
+    }
+  }
+  const nd = az ? 1 : (roket ? 2 : 4); // duman: merkezden 0,3 r açıkta, 0,15 sn'de belirir, 20 px/sn yükselir
+  const a0 = aePtRast() * Math.PI * 2;
+  for (let i = 0; i < nd; i++) {
+    const d = AE.dumanlar.length >= AE_DUMAN_MAX ? AE.dumanlar.shift() : {};
+    const a = a0 + i * (Math.PI * 2 / nd), uz = nd > 1 ? 0.3 * r : 0;
+    d.x = x + Math.cos(a) * uz; d.y = y + Math.sin(a) * uz;
+    d.bas = now + 150; d.boyut = 60 + 30 * aePtRast(); d.yuk = az ? 0 : 20;
+    AE.dumanlar.push(d);
+  }
+}
+
+// Yerdeki yanık izleri: varlıkların ALTINDA çizilir (alfa 0,35; son 1 sn'de söner)
+function aePatlamaZeminCiz(ctx, now = performance.now()) {
+  const L = AE.izler;
+  if (!L.length) return;
+  ctx.save();
+  for (let i = L.length - 1; i >= 0; i--) {
+    const e = L[i], yas = now - e.bas;
+    if (yas >= AE_IZ_MS) { L.splice(i, 1); continue; }
+    if (yas < 0 || !aeEkranda(e.x, e.y, e.r)) continue;
+    ctx.globalAlpha = yas > AE_IZ_MS - 1000 ? 0.35 * (AE_IZ_MS - yas) / 1000 : 0.35;
+    const im = aePt("iz");
+    if (im) resmiKutuyaCiz(ctx, im, e.x - 0.45 * e.r, e.y - 0.30 * e.r, 0.9 * e.r, 0.6 * e.r);
+    else {
+      ctx.fillStyle = "#1c1008";
+      ctx.beginPath(); ctx.ellipse(e.x, e.y, 0.45 * e.r, 0.30 * e.r, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+// Duman, şok halkası, enkaz, yerel parlama ve füze namlu parlaması (varlıkların ÜSTÜNDE)
+function aePatlamaCiz(ctx, now = performance.now()) {
+  const P = AE.patlamalar, En = AE.enkaz, Du = AE.dumanlar, K = AE.kalkis;
+  if (!P.length && !En.length && !Du.length && !K.length) return;
+  ctx.save();
+  // Duman: kare dizisi (an-duman) ya da gri daire; belirirken yumuşak girer
+  for (let i = Du.length - 1; i >= 0; i--) {
+    const d = Du[i], k = (now - d.bas) / AE_DUMAN_MS;
+    if (k >= 1) { Du.splice(i, 1); continue; }
+    if (k < 0) continue;
+    const b = d.boyut * (1 + 0.3 * k), y = d.y - d.yuk * (now - d.bas) / 1000;
+    ctx.globalAlpha = 0.8 * (1 - k) * Math.min(1, k / 0.15 + 0.2);
+    const kare = typeof animBirKez === "function" ? animBirKez("duman", k) : 0;
+    if (kare && animCiz(ctx, "duman", kare, d.x - b / 2, y - b / 2, b, b)) continue;
+    ctx.fillStyle = "#94a3b8";
+    ctx.beginPath(); ctx.arc(d.x, y, b * 0.4, 0, Math.PI * 2); ctx.fill();
+  }
+  // Şok halkası: 0 → r (tam yarıçapı gösterir), çizgi 6 → 1 px
+  ctx.strokeStyle = "#fde047";
+  for (let i = P.length - 1; i >= 0; i--) {
+    const e = P[i];
+    if (now >= e.bit) { P.splice(i, 1); continue; }
+    const k = (now - e.bas) / AE_PATLAMA_HALKA_MS;
+    if (k < 0 || k >= 1) continue;
+    ctx.globalAlpha = (1 - k) * 0.9;
+    ctx.lineWidth = 6 - 5 * k;
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.r * animYumusak(k), 0, Math.PI * 2); ctx.stroke();
+  }
+  // Enkaz: balistik yol, dönen koyu turuncu parça; son 0,2 sn'de söner
+  for (let i = En.length - 1; i >= 0; i--) {
+    const e = En[i], yas = now - e.bas;
+    if (yas >= AE_ENKAZ_MS) { En.splice(i, 1); continue; }
+    if (yas < 0) continue;
+    const s = yas / 1000;
+    ctx.globalAlpha = yas > AE_ENKAZ_MS - 200 ? (AE_ENKAZ_MS - yas) / 200 : 1;
+    ctx.save();
+    ctx.translate(e.x + e.vx * s, e.y + e.vy * s + 300 * s * s);
+    ctx.rotate(e.a0 + e.w * s);
+    const im = aePt(e.t ? "enkaz-1" : "enkaz-2");
+    if (im) resmiKutuyaCiz(ctx, im, -7, -7, 14, 14);
+    else { ctx.fillStyle = e.t ? "#c2410c" : "#9a3412"; ctx.fillRect(-1.5, -2.5, 3, 5); }
+    ctx.restore();
+  }
+  // Yerel parlama (0-0,08 sn, 0,6 r) ve füze namlu parlaması (0,12 sn): toplamalı karışım
+  ctx.globalCompositeOperation = "lighter";
+  if (!aeAzHareket()) {
+    for (let i = P.length - 1; i >= 0; i--) {
+      const e = P[i];
+      if (!e.tam) continue;
+      const k = (now - e.bas) / 80;
+      if (k >= 0 && k < 1) anmParlama(ctx, e.x, e.y, 0.6 * e.r, "255,240,170", 1 - k);
+    }
+    for (let i = K.length - 1; i >= 0; i--) {
+      const k = (now - K[i].bas) / 120;
+      if (k >= 1) { K.splice(i, 1); continue; }
+      if (k >= 0) anmParlama(ctx, K[i].x, K[i].y, 22, "254,215,170", 1 - k);
+    }
+  } else K.length = 0;
+  ctx.restore();
+}
+
+// Füze namlu parlaması; roketin 0,6 → 1,0 ölçekle belirmesi aeRoketCiz'de (roketin ilk çizim anından)
+function aeRoketKalkis(x, y, aci, now = performance.now()) {
+  if (aeAzHareket()) return;
+  const k = AE.kalkis[0] || (AE.kalkis[0] = {});
+  k.x = x + Math.cos(aci) * 14; k.y = y + Math.sin(aci) * 14; k.bas = now;
+}
+
+// İtilen hayaletin ez-uzat ve beyaz parıltı durumu (g._aeItme; ağa/oyun durumuna girmez). (nx, ny) itme yönü, guc01 0-1.
+function aeItmeBasla(g, nx, ny, guc01 = 1, now = performance.now()) {
+  if (!g) return;
+  if (aeAzHareket()) { g._aeItme = null; return; }
+  const it = g._aeItme || (g._aeItme = {});
+  it.ac = Math.hypot(nx, ny) > 1e-6 ? Math.atan2(ny, nx) : 0;
+  it.guc = Math.max(0, Math.min(1, guc01));
+  it.bas = now;
+}
+// { sx, sy, aci, parla } ya da null. Sonuç nesnesi her çağrıda yeniden kullanılır: hemen okunmalı, saklanmamalı.
+// Çizim: yönü aci olan eksende sx, ona dikeyde sy ölçeği; parla 0-1 beyaz parıltı (80 ms).
+const _aeItmeDon = { sx: 1, sy: 1, aci: 0, parla: 0 };
+function aeItmeDonusum(g, now = performance.now()) {
+  const it = g && g._aeItme;
+  if (!it) return null;
+  const t = now - it.bas;
+  if (t >= AE_ITME_MS || aeAzHareket()) { g._aeItme = null; return null; }
+  const k = Math.max(0, t) / AE_ITME_MS, e = (1 - k) * (1 - k);
+  _aeItmeDon.sx = 1 + 0.25 * it.guc * e;   // itme yönünde 1,25'e uzar
+  _aeItmeDon.sy = 1 - 0.15 * it.guc * e;   // dikeyde 0,85'e ezilir
+  _aeItmeDon.aci = it.ac;
+  _aeItmeDon.parla = Math.max(0, 1 - t / AE_ITME_PARLA_MS);
+  return _aeItmeDon;
+}
+
+function aePatlamaSayac() {
+  let tam = 0;
+  for (const e of AE.patlamalar) if (e.tam) tam++;
+  return { patlama: tam, enkaz: AE.enkaz.length, duman: AE.dumanlar.length, iz: AE.izler.length, bomba: AE.bombalar.length };
 }

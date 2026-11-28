@@ -942,6 +942,7 @@ const defaultSave = {
   bulunanSilah: {},
   sandikSayac: 0,
   sandikIpucu: false,
+  evIpucu: false,      // EV2: girilebilir evin bir kerelik ipucu gösterildi mi
   // Efsane özellikler: ikinci yardımcı bot ve +1 azami kalp
   extraBot: false,
   extraHeart: false,
@@ -1018,6 +1019,7 @@ function loadSave() {
     merged.bulunanSilah = typeof bulunanSilahTemizle === "function" ? bulunanSilahTemizle(data.bulunanSilah) : {};
     merged.sandikSayac = Number.isFinite(data.sandikSayac) && data.sandikSayac >= 0 ? Math.floor(data.sandikSayac) : 0;
     merged.sandikIpucu = !!data.sandikIpucu;
+    merged.evIpucu = !!data.evIpucu;
     // ammoByChar göçü
     merged.ammoByChar = JSON.parse(JSON.stringify(defaultSave.ammoByChar));
     if (data.ammoByChar) {
@@ -7128,6 +7130,7 @@ function startGame(secenek) {
   game.sandiklar = [];
   game.sureliSilah = null;
   game.evPerde = null;
+  game.ev = null; // EV2: girilebilir ev (yolculuk haritası kurulumunda yeniden konur)
   buildWalls();
   buildWaters();
   buildHazards();

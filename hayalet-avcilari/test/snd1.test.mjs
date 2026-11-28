@@ -83,7 +83,8 @@ try {
         if (d < 400) sorun.push(`${ad} sandık arası ${Math.round(d)}`);
       }
       // Sandıksız kurulum: duvarlar ve süsler birebir aynı
-      const imza = () => JSON.stringify([game.walls.map((o) => [o.x, o.y, o.w, o.h]), (game._yolculukDonatilar || []).map((q) => [q.tur, q.x, q.y])]);
+      // Ev (EV2) kuralı gereği sandıklardan uzak durur, yeri sandıklara bağlıdır: karşılaştırma evsiz; evden önceki yerleşimi ev1 (3) sınar
+      const imza = () => JSON.stringify([game.walls.filter((o) => !o.ev).map((o) => [o.x, o.y, o.w, o.h]),(game._yolculukDonatilar || []).map((q) => [q.tur, q.x, q.y])]);
       const sandikli = imza();
       SANDIK.adet = 0; kurBolum();
       const sandiksizAdet = game.sandiklar.length, sandiksiz = imza();

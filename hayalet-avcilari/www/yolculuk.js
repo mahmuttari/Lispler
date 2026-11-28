@@ -945,6 +945,7 @@ function yolculukHaritaKur() {
     const kb = yolculukYuvaBolgesi(yv), ag = yolculukYuvaAgzi(yv);
     yv.ulasilir = yolculukBolgedeUlasir(kb.ax, kb.ay, ag.x, ag.y, kb.x0, kb.x1);
   }
+  yolculukEvKur(cizCak, cizEkle); // EV2: en son (yol garantisinden ve yuva denetiminden sonra); önceki yerleşim evsiz kurulumla aynı
 }
 
 // UST1: yerleştirici (cak) yalnız ÇARPIŞMA kutularına bakar; oysa çizilen resimler kutudan taşar (duvarın uç kuleleri, obje resmi
@@ -1218,6 +1219,116 @@ function yolculukSandiklariKur(cizCak, cizEkle) {
       if (kondu) { game.sandiklar.push(kondu); break; }
     }
   });
+}
+
+// EV2: girilebilir ev (sandik.js, EV-SARTNAME §2). Bölüm başına 1, 2-5. bölgelerden birinde; yer yalnız bölüm + ülke tohumundan.
+// yolculukHaritaKur'un EN SONUNDA (yol garantisi ve yuva ulaşılırlık denetiminden sonra) çağrılır: önceki bütün yerleşim evsiz
+// kurulumla birebir aynı kalır, UST1 ağı ve yol garantisi evi kaldıramaz. Ev game.walls'a büyük süs kalıbıyla (donati: kutusu
+// çizilmez) yalnız ayak izi çarpışmasıyla girer.
+// Ret: resim kutusu için UST1 defteri, geçit ± 140, arena kapısı, süslere < 40, sandığa < SANDIK.evSandikUzak; ayak izi için meydan,
+// koridor, cak 12; resim kutusu için köprü ağzı bantları; merkezden yuva ağzına < 160 (yuvaya < 120); kapı önü dairesi yürünemez
+// ya da kapı önü (çıkış + ganimet) bir resmin altında; ev konunca kapı önü bölgenin çıkışından ulaşılamaz, başlangıçtan arenaya ya
+// da kapı önüne yol (köprüler açık) yok, ya da bölgedeki ulaşılır bir yuva kapanır.
+// Ölçüm: kurulu haritada bölge ev boyunda boşluk bırakmıyor (resim kutusuyla 20 klasik haritanın hiçbirinde yer çıkmadı; ayak
+// iziyle bile koridor kuralı en dar boğaz). Bu yüzden koridor üç kademede gevşer: (0) yolculukYasakKutu, (1) ayak izi koridorun
+// orta çizgisine en az koridor / 2, (2) koridor kuralı yok (yolu aşağıdaki yol denetimleri korur). Her kademede önce bölge
+// başına 400 tohumlu deneme (seçilen bölgeden başlayarak 2-5 sırayla), sonra 40 px ızgara. Görsel kaydı yoksa ev kurulmaz.
+function yolculukEvKur(cizCak, cizEkle) {
+  game.ev = null;
+  game.evPerde = null; // bölüm değişince yarım kalan perde biter
+  const A = YOLCULUK_AYAR, d = game && game._yolculukDuzen;
+  if (!d || typeof SANDIK !== "object" || typeof evBilgisi !== "function" || typeof sandikAcik !== "function" || !sandikAcik()) return;
+  const bilgi = evBilgisi();
+  if (!bilgi) return;
+  const bolum = game.level || 1, ulke = yolculukUlkeKodu(), w = bilgi.w, h = bilgi.h;
+  const susler = game._yolculukDonatilar || [], sandiklar = game.sandiklar || [];
+  const bas = yolculukBaslangic(), arena = { x: A.worldW - A.startW, y: A.worldH / 2 };
+  const cak = (x, y, ww, hh, gap) => {
+    const all = game.walls.concat(game.waters, game.spikes, game.lavas);
+    for (const o of all) if (x < o.x + o.w + gap && x + ww + gap > o.x && y < o.y + o.h + gap && y + hh + gap > o.y) return true;
+    return false;
+  };
+  // Köprü ağzı bantları (yolculukYasakKutu'nun ilk üç kuralı) her kademede resim kutusuyla (R; game.walls'taki ev kutusu resim
+  // kutusudur); koridor kademe 0'da yolculukYasakKutu (ayak izi), kademe 1'de ayak izinin orta çizgiye uzaklığı, kademe 2'de yok
+  const koridorda = (F, R, z, oncekiCy, kademe) => {
+    const g = z.gate, kes = (x0, x1) => R.x < x1 && R.x + R.w > x0;
+    if (kes(g.x0 - A.agizBos, g.x1) || kes(g.x1, g.x1 + A.agizBos) || kes(z.x0, z.x0 + A.agizBos)) return true;
+    if (kademe === 0) return yolculukYasakKutu(F.x, F.y, F.w, F.h, d, z, oncekiCy);
+    if (kademe === 2) return false;
+    const ax = z.x0 + 20, ay = oncekiCy, dx = g.x0 - ax, dy = g.cy - ay, uz2 = dx * dx + dy * dy || 1;
+    const mx = F.x + F.w / 2, my = F.y + F.h / 2;
+    for (const [qx, qy] of [[F.x, F.y], [F.x + F.w, F.y], [F.x, F.y + F.h], [F.x + F.w, F.y + F.h], [mx, F.y], [mx, F.y + F.h], [mx, my]]) {
+      const t = Math.max(0, Math.min(1, ((qx - ax) * dx + (qy - ay) * dy) / uz2));
+      if (Math.hypot(qx - (ax + dx * t), qy - (ay + dy * t)) < A.koridor / 2) return true;
+    }
+    return false;
+  };
+  const dene = (x, y, bolge, kademe) => { // x, y: resim kutusunun sol-üstü
+    const z = d.zones[bolge - 1], oncekiCy = bolge === 1 ? A.worldH / 2 : d.zones[bolge - 2].gate.cy;
+    const G = evGeometri(bilgi, x, y), R = G.resim, F = G.carpismaKutu, cx = x + w / 2, cy = y + h / 2;
+    if (x < z.x0 + 30 || x + w > z.gate.x0 - 20 || y < 60 || y + h > A.worldH - 60) return null;
+    if (x + w > d.arena.x0 - 140 || yolculukArenaKapida(d, x, y, w, h)) return null;
+    if (d.zones.some((zz) => x < zz.gate.x1 + 140 && x + w > zz.gate.x0 - 140 && y < zz.gate.bridgeY1 + 140 && y + h > zz.gate.bridgeY0 - 140)) return null;
+    if (yolculukMeydanda(F.x + F.w / 2, F.y + F.h / 2, z, F.w, F.h)) return null;
+    if (koridorda(F, R, z, oncekiCy, kademe)) return null;
+    if ((game.yuvalar || []).some((yv) => { const ag = yolculukYuvaAgzi(yv); return Math.hypot(ag.x - cx, ag.y - cy) < 160 || Math.hypot(yv.x - cx, yv.y - cy) < 120; })) return null;
+    if (cak(F.x, F.y, F.w, F.h, 12)) return null;                       // su, duvar, diken, lav, büyük süs, yuva kutusu
+    if (cizCak && cizCak(R, "obje", false, F)) return null;             // UST1: kule, resim, kıyı, yuva, sandık
+    if (susler.some((p) => x < p.x + p.w / 2 + 40 && x + w + 40 > p.x - p.w / 2 && y < p.y + p.h / 2 + 40 && y + h + 40 > p.y - p.h / 2)) return null;
+    if (sandiklar.some((s) => Math.hypot(s.x - cx, s.y - cy) < SANDIK.evSandikUzak)) return null;
+    if (!yolculukYuruyebilir(G.cikis.x, G.cikis.y, SANDIK.evKapiBosluk)) return null; // kapı önü (ev konmadan önce)
+    // Kapı önü (çıkış ve ganimet yeri) hiçbir resmin altında kalmaz: yuva, duvar kulesi, süs vb. ganimeti örtmesin
+    const onu = { x: G.kapi.x - SANDIK.evKapiBosluk, y: G.kapi.y, w: 2 * SANDIK.evKapiBosluk, h: SANDIK.evGanimetDy + 24 };
+    if (cizCak && cizCak(onu, "obje", true)) return null;
+    if (susler.some((p) => onu.x < p.x + p.w / 2 && onu.x + onu.w > p.x - p.w / 2 && onu.y < p.y + p.h / 2 && onu.y + onu.h > p.y - p.h / 2)) return null;
+    // Ev kutusu eklenmiş YENİ dizide sına (engeller.js'in sütun önbelleği diziyi kimliği ve uzunluğuyla tanır)
+    const duvar = { x, y, w, h, donati: true, ev: true, aile: "yama", derinlik: 0, tohum: 1, bicim: G.bicim, carpisma: G.bicim.map((q) => ({ ...q })) };
+    const eski = game.walls;
+    game.walls = eski.concat([duvar]);
+    let tamam = yolculukBolgedeUlasir(z.gate.x0 - 70, z.gate.cy, G.cikis.x, G.cikis.y, z.x0, z.gate.x0 + 20);
+    if (tamam) {
+      for (const yv of game.yuvalar || []) {
+        if (yv.bolge !== bolge || !yv.ulasilir) continue;
+        const kb = yolculukYuvaBolgesi(yv), ag = yolculukYuvaAgzi(yv);
+        if (!yolculukBolgedeUlasir(kb.ax, kb.ay, ag.x, ag.y, kb.x0, kb.x1)) { tamam = false; break; }
+      }
+    }
+    if (tamam) {
+      const acik = game.kopruAcik.slice();
+      game.kopruAcik = new Array(A.zoneCount).fill(true); // köprüler açık varsayılır (yolculukYoluGarantile gibi)
+      tamam = yolculukYolVarMi(bas.x, bas.y, arena.x, arena.y) && yolculukYolVarMi(bas.x, bas.y, G.cikis.x, G.cikis.y);
+      game.kopruAcik = acik;
+    }
+    if (!tamam) { game.walls = eski; return null; }
+    if (cizEkle) cizEkle(R, "obje", duvar);
+    return { i: 2, tur: "ev", k: bilgi.k, anahtar: bilgi.anahtar, x, y, w, h, kapiOran: bilgi.kapiOran,
+      kapi: G.kapi, cikis: G.cikis, bolge, kademe, acik: false, ilerleme: 0, duvar };
+  };
+  const ilk = 2 + Math.min(3, Math.floor(yolculukRastgele(bolum, ulke, 0, 7002) * 4));
+  const sira = [0, 1, 2, 3].map((q) => 2 + ((ilk - 2 + q) % 4));
+  for (let kademe = 0; kademe <= 2; kademe++) {
+    for (const bolge of sira) {
+      const z = d.zones[bolge - 1];
+      if (!z) continue;
+      const x0 = z.x0 + 30, x1 = z.gate.x0 - 20, y0 = 60, y1 = A.worldH - 60;
+      for (let deneme = 0; deneme < 400; deneme++) {
+        const x = x0 + yolculukRastgele(bolum, ulke, bolge, 7600 + kademe * 1000 + deneme) * Math.max(0, x1 - x0 - w);
+        const y = y0 + yolculukRastgele(bolum, ulke, bolge, 7700 + kademe * 1000 + deneme) * Math.max(0, y1 - y0 - h);
+        const ev = dene(x, y, bolge, kademe);
+        if (ev) { game.ev = ev; return; }
+      }
+    }
+    for (const bolge of sira) { // kademenin son çaresi: 40 px ızgara
+      const z = d.zones[bolge - 1];
+      if (!z) continue;
+      for (let y = 60; y + h <= A.worldH - 60; y += 40) {
+        for (let x = z.x0 + 30; x + w <= z.gate.x0 - 20; x += 40) {
+          const ev = dene(x, y, bolge, kademe);
+          if (ev) { game.ev = ev; return; }
+        }
+      }
+    }
+  }
 }
 
 // KPI1: arena kapısı — son geçit nehrinin ARKASINDAKİ karada duran yer imi. Eşiği yürüme hattına (cy) oturur.

@@ -201,7 +201,51 @@ try {
   });
   sonuclar.push(`ℹ menüde beklemeden: ilk 10 sn oyunda pişirme ${rapor.hemen10.bake - rapor.hemenMenu.bake} (isteğe bağlı ${rapor.hemen10.oyunBakeSar}, ısınma ${rapor.hemen10.isinmaBake - rapor.hemenMenu.isinmaBake}), tahliye ${rapor.hemen10.tahliye}; eski ${rapor.eski10.bake} (isteğe bağlı ${rapor.eski10.oyunBakeSar})`);
 
-  sina('sayfa hatası yok', () => { assert.deepEqual([...E.hatalar, ...Y.hatalar, ...E2.hatalar, ...H.hatalar], []); });
+  // 8) Çevrimiçi (online.mode = "client"): yerel avcı + 3 uzak oyuncu (farklı avcı), oyun karesi elle sürülür.
+  //    30 sn ısınmadan sonra 30 sn'de tahliye 0 (uzak oyuncular son 5 sn'de çizildikçe korunur; menüde ısınmış bot grubu
+  //    çevrimiçinde korunmaz, ısınma süresinde bir kez boşalır).
+  await Y.p.close(); await E2.p.close(); await H.p.close(); // arka plandaki sayfalar sahnenin karelerini kısmasın
+  const C = await sayfaAc(tarayici, false);
+  await C.p.waitForFunction(() => UcAvci._sayac().isinmaKalan === 0 && !UcAvci._sayac().isinmaCalisiyor && UcAvci._sayac().bake > 0, null, { timeout: 60000, polling: 250 });
+  const cevrimSahne = (sn) => C.p.evaluate(async (sn) => {
+    online.mode = 'client';
+    game.running = true; game.paused = false; game.gec1 = null; game.levelTransitioning = false;
+    const c = document.createElement('canvas'); c.width = 844; c.height = 390; const ctx = c.getContext('2d');
+    const uzak = [['u1', 'veryi'], ['u2', 'gul'], ['u3', 'kent']];
+    const t0 = window.__cevrimT0 || (window.__cevrimT0 = performance.now()), bas = performance.now();
+    let kareSay = 0;
+    await new Promise((coz) => {
+      const kare = () => {
+        const kb = performance.now(), t = (kb - t0) / 1000;
+        drawCharacter(ctx, 'kinkin', 0, 150, 200, 70, 0, (t % 4) < 3 ? t : 0, (t % 3) < 2 ? 1 : 0, (t % 1) < 0.15 ? 1 : 0, '', null, t * 0.9, 'ben');
+        uzak.forEach(([uid, ch], i) => {
+          const tt = t + i * 1.7;
+          drawCharacter(ctx, ch, 0, 300 + i * 150, 200, 70, 0, (tt % 5) < 3.5 ? tt : 0, (tt % 4) < 2.5 ? 1 : 0, (tt % 1.3) < 0.15 ? 1 : 0, '',
+            null, Math.sin(tt * 0.35) * Math.PI * 1.2 + i, uid, null, false);
+        });
+        UcAvci.kareBitti(performance.now() - kb);
+        kareSay++;
+        if (performance.now() - bas >= sn * 1000) return coz();
+        requestAnimationFrame(kare);
+      };
+      requestAnimationFrame(kare);
+    });
+    return { ...UcAvci._sayac(), kareSay };
+  }, sn);
+  rapor.cevrim0 = await sayac(C.p);
+  rapor.cevrimIsinma = await cevrimSahne(30);
+  rapor.cevrim30 = await cevrimSahne(30);
+  await C.p.evaluate(() => { game.running = false; online.mode = null; });
+  const cevrimTahliye = rapor.cevrim30.tahliye - rapor.cevrimIsinma.tahliye;
+  const cevrimKare = rapor.cevrimIsinma.kareSay + rapor.cevrim30.kareSay;
+  sina(`çevrimiçi 3 uzak oyuncu: ısınma sonrası 30 sn tahliye 0 (tahliye ${cevrimTahliye}, pişirme ${rapor.cevrim30.bake - rapor.cevrimIsinma.bake}; ısınmada pişirme ${rapor.cevrimIsinma.bake - rapor.cevrim0.bake}, tahliye ${rapor.cevrimIsinma.tahliye - rapor.cevrim0.tahliye}; ${(rapor.cevrim30.onbellekBayt / 1048576).toFixed(1)} MB; ${cevrimKare} kare)`, () => {
+    assert.ok(cevrimKare >= 600, `sahne yeterince kare koşmadı: ${cevrimKare}`);
+    assert.ok(rapor.cevrimIsinma.bake - rapor.cevrim0.bake >= 100, 'uzak oyuncular pişmedi');
+    assert.equal(cevrimTahliye, 0);
+    assert.ok(rapor.cevrim30.onbellekBayt <= 64 * 1048576);
+  });
+
+  sina('sayfa hatası yok', () => { assert.deepEqual([...E.hatalar, ...Y.hatalar, ...E2.hatalar, ...H.hatalar, ...C.hatalar], []); });
 } finally {
   await tarayici.close();
   sunucu.close();

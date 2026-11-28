@@ -1746,7 +1746,12 @@ function anahtarYap(charKey, costumeIdx, gunKey, dir, poz, nisan, kare, boyut) {
 }
 
 function grupYap(charKey, costumeIdx, gunKey) { return `${charKey}|${costumeIdx}|${gunKey || ""}`; }
-function korunan(grup) { return grup === _rolGrup.ben || grup === _rolGrup.bot; }
+// Çevrimiçi oyun mu (game.js'te `const online`: pencere özelliği değil, adıyla okunur)
+function cevrimici() { return !!(typeof online !== "undefined" && online && online.mode); }
+// Korunan: oyuncunun ve botun grubu ile son 5 sn'de oyunda çizilen gruplar (çevrimiçinde uzak oyuncular).
+const KORUMA_MS = 5000;
+function yakindaCizildi(grup, simdi) { return simdi - (_grupCizim.get(grup) || -1e9) < KORUMA_MS; }
+function korunan(grup) { return grup === _rolGrup.ben || grup === _rolGrup.bot || yakindaCizildi(grup, performance.now()); }
 function baytEkle(s, isaret) {
   const b = s.canvas.width * s.canvas.height * 4 * isaret;
   _onbellekBayt += b;
@@ -1754,8 +1759,13 @@ function baytEkle(s, isaret) {
 }
 // Sınır: en az 32 MB; korunan gruplar daha çok yer tutuyorsa onların toplamı (en çok 60 MB).
 function onbellekSiniri() {
-  let k = _rolGrup.ben ? (_grupBayt.get(_rolGrup.ben) || 0) : 0;
-  if (_rolGrup.bot && _rolGrup.bot !== _rolGrup.ben) k += _grupBayt.get(_rolGrup.bot) || 0;
+  const simdi = performance.now();
+  const gruplar = new Set();
+  if (_rolGrup.ben) gruplar.add(_rolGrup.ben);
+  if (_rolGrup.bot) gruplar.add(_rolGrup.bot);
+  for (const [g, t] of _grupCizim) if (simdi - t < KORUMA_MS) gruplar.add(g);
+  let k = 0;
+  for (const g of gruplar) k += _grupBayt.get(g) || 0;
   return Math.min(_onbellekTavan, Math.max(_onbellekCap, k));
 }
 // Tahliye edilen tuval yeni pişirmede yeniden kullanılır (yüzlerce tuval çöpe gidip oyun sırasında toplanmasın).
@@ -1986,7 +1996,7 @@ function menuIsinma() {
   const ch = sv.selectedChar;
   const ci = (sv.selectedCostume && sv.selectedCostume[ch]) || 0;
   const gun = typeof equippedGun === "function" ? (equippedGun() || "") : "";
-  const cevrim = !!(typeof online !== "undefined" && online && online.mode);
+  const cevrim = cevrimici();
   const imza = `${ch}|${ci}|${gun}|${cevrim ? 1 : 0}`;
   if (imza === _menuImza) return;
   _menuImza = imza;
@@ -2002,7 +2012,9 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
   const gunKey = secenek.gunKey || "";
   const boyut = 160; // eski canlı yolun oyun boyutu: 2x ekranda keskin kalır
   const kim0 = secenek.kimlik || "";
-  if (kim0 === "ben" || kim0 === "bot" || (typeof window !== "undefined" && window.online && window.online.mode)) {
+  const cevrimde = cevrimici();
+  if (cevrimde && _rolGrup.bot) _rolGrup.bot = null; // çevrimiçinde bot yok: menüde ısınmış bot grubu korunmaz
+  if (kim0 === "ben" || kim0 === "bot" || cevrimde) {
     _grupCizim.set(grupYap(charKey, costumeIdx, gunKey), performance.now());
   }
   const { poz, nisan, rec } = pozAl(secenek);
@@ -2036,9 +2048,11 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
 
   // Ilk görünüşte/oyun kimliğinde arka planda en çok gereken duruşları pişir.
   const kimlik = secenek.kimlik || "";
-  const oyunKimligi = kimlik === "ben" || kimlik === "bot" || !!(typeof window !== "undefined" && window.online && window.online.mode);
+  const oyunKimligi = kimlik === "ben" || kimlik === "bot" || cevrimde;
   if (kimlik === "ben" || kimlik === "bot") rolAta(kimlik, charKey, costumeIdx, gunKey, boyut, sRef, kk, dir, nisan);
-  else if (oyunKimligi) isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir);
+  // Uzak oyuncu (çevrimiçi) ısınmaz: oyun dışı zaman yok, oyun karesinde önceden pişirmek kullanılmayan duruşlarla yer
+  // doldurur (ölçüm: 60 sn'de 1290 pişirme ve süren tahliye; ısınmasız 823 ve tahliye yok). Gördüğü duruş isteğe bağlı
+  // pişer ve son 5 sn'de çizildiği sürece korunur.
   if (oyunKimligi) isinmaOneAl(grupYap(charKey, costumeIdx, gunKey), dir, nisan);
 
   // Son 30 ms içinde pişirme olduysa hemen yenisini pişirme; aynı duruşun ±1 yönlü resmi varsa onu bas.

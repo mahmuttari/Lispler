@@ -60,7 +60,9 @@ try {
     const g = Object.assign({}, game.ghosts.find((x) => x.isBoss), { x: 200, y: 220, hp: 50, maxHp: 100, cikis: 0 });
     const cv = document.createElement('canvas'); cv.width = 400; cv.height = 400;
     const ctx = cv.getContext('2d');
-    drawGhost(ctx, g);
+    // Süzülme/vurulma animasyonu (hayaletAnim) çizimi birkaç px oynatıyor: ölçümde kapalı, çubuk hep aynı yerde
+    const anim = window.hayaletAnim; window.hayaletAnim = () => null;
+    try { drawGhost(ctx, g); } finally { window.hayaletAnim = anim; }
     const s = g.size / 40, w = 60 * s, cy = g.y - 44 * s + 2.5 * s;
     return Array.from(ctx.getImageData(Math.round(g.x - w / 4), Math.round(cy), 1, 1).data);
   });

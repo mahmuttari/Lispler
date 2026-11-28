@@ -55,28 +55,72 @@ const audio = {
       this.samples[key] = buf;
     } catch (e) {}
   },
-  playSample(key, vol) {
+  // SES2: dünya noktasındaki sesin dinleyiciye göre { kazanc, pan, kesim } değeri.
+  // Dinleyici: canlı oyuncu, yoksa kameranın ortası. Oyun yoksa null (konumsuz çalınır).
+  konumSesi(x, y) {
+    if (typeof game === "undefined" || !game) return null;
+    const W = game.W || 360, H = game.H || 0, cam = game.camera || { x: 0, y: 0 };
+    const p = game.player && !game.player.dead ? game.player : null;
+    if (!p && !game.camera) return null;
+    const lx = p ? p.x : cam.x + W / 2, ly = p ? p.y : cam.y + H / 2;
+    const d = Math.hypot(x - lx, y - ly);
+    // Kazanç: 160 px'e kadar tam; ötesinde ters uzaklık; 1100-1400 arası sıfıra iner
+    let kazanc = d <= 160 ? 1 : 160 / d;
+    if (d >= 1400) kazanc = 0;
+    else if (d > 1100) kazanc *= (1400 - d) / 300;
+    // Yön: tam sağ/sol değil, en çok 0,85
+    const pan = Math.max(-1, Math.min(1, (x - lx) / (W * 0.6))) * 0.85;
+    // Uzaktaki ses boğuk gelir: alçak geçiren süzgeç 18 kHz'den 1,2 kHz'e logaritmik iner
+    const kesim = d <= 160 ? 18000 : d >= 1100 ? 1200 : 18000 * Math.pow(1200 / 18000, (d - 160) / 940);
+    return { kazanc, pan, kesim };
+  },
+  playSample(key, vol, konum) {
     if (!this.enabled || !this.ctx) return false;
     const buf = this.samples[key];
     if (!buf) return false;
     vol = vol == null ? 0.7 : vol;
+    if (konum && !(konum.kazanc > 0)) return false;
     const src = this.ctx.createBufferSource();
     const gain = this.ctx.createGain();
     src.buffer = buf;
-    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-    src.connect(gain).connect(this.ctx.destination);
+    if (!konum) {
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      src.connect(gain).connect(this.ctx.destination);
+    } else {
+      // SES2: kaynak → süzgeç → (varsa) sağ-sol → kazanç → çıkış
+      const suzgec = this.ctx.createBiquadFilter();
+      suzgec.type = "lowpass";
+      suzgec.frequency.setValueAtTime(konum.kesim, this.ctx.currentTime);
+      gain.gain.setValueAtTime(vol * konum.kazanc, this.ctx.currentTime);
+      src.connect(suzgec);
+      let dugum = suzgec;
+      if (this.ctx.createStereoPanner) {
+        const pan = this.ctx.createStereoPanner();
+        pan.pan.setValueAtTime(konum.pan, this.ctx.currentTime);
+        dugum.connect(pan);
+        dugum = pan;
+      }
+      dugum.connect(gain).connect(this.ctx.destination);
+    }
     src.start();
     return true;
   },
-  smallGhost() {
+  smallGhost(x, y) {
+    // SES2: konum verilmişse duyulmayan uzak hayalet çalmaz ve kısıt yemez
+    const konum = x == null || y == null ? null : this.konumSesi(x, y);
+    if (konum && !(konum.kazanc > 0)) return;
     // Aynı anda 20+ hayalet patlamamak için 250 ms global throttle
     const now = performance.now();
     if (now - this._lastSmallGhost < 250) return;
     this._lastSmallGhost = now;
-    this.playSample("smallGhost", 0.45 * this._v("ghost"));
+    this.playSample("smallGhost", 0.45 * this._v("ghost"), konum || undefined);
   },
-  bigGhost() {
-    if (!this.playSample("bigGhost", 0.8 * this._v("ghost"))) this.boss();
+  // duyuru: boss doğuş anonsu; çok uzakta bile çok kısık duyulur (ekranda "BOSS!" yazısı da çıkar)
+  bigGhost(x, y, duyuru) {
+    const konum = x == null || y == null ? null : this.konumSesi(x, y);
+    if (konum && duyuru && konum.kazanc < 0.12) konum.kazanc = 0.12;
+    if (konum && !(konum.kazanc > 0)) return; // duyulmayan boss için bip yedeği de çalmaz
+    if (!this.playSample("bigGhost", 0.8 * this._v("ghost"), konum || undefined)) this.boss();
   },
   hikayeSes(ad, vol) {
     return this.playSample("h:" + ad, (vol == null ? 0.6 : vol) * this._v("sfx"));
@@ -4838,7 +4882,7 @@ function durumGeldi(st) {
     if (g) eski.delete(s.i);
     else {
       g = { _idx: s.i, nextSound: simdi + Math.random() * 5000 };
-      if (s.isBoss) { showToast(t("👑 BÖLÜM {n} BOSS!", { n: game.level })); audio.bigGhost(); }
+      if (s.isBoss) { showToast(t("👑 BÖLÜM {n} BOSS!", { n: game.level })); audio.bigGhost(s.x, s.y, true); }
     }
     g.hp = s.hp;
     g.maxHp = s.maxHp || 1;
@@ -7210,10 +7254,10 @@ function gameLoop(now, no) {
 function hayaletSesi(g, now) {
   if (!g.nextSound || now < g.nextSound) return;
   if (g.isBoss) {
-    audio.bigGhost();
+    audio.bigGhost(g.x, g.y);
     g.nextSound = now + 3000;
   } else {
-    audio.smallGhost();
+    audio.smallGhost(g.x, g.y);
     g.nextSound = now + 10000;
   }
 }
@@ -8393,7 +8437,7 @@ function spawnBoss() {
   });
   const u = turUlkesi();
   showToast(u ? t("👻 {ad} geldi!", { ad: u.bossAd }) : t("👑 BÖLÜM {n} BOSS!", { n: game.level }));
-  audio.bigGhost();
+  audio.bigGhost(x, y, true);
 }
 
 function spawnBossMinion(boss) {

@@ -1,14 +1,72 @@
-# Hayalet Avcıları: devir notu (28 Kasım 2026, akşam)
+# Hayalet Avcıları: devir notu (28 Kasım 2026, gece geç)
 
 Kalıcı kurallar `CLAUDE.md`'de (görseller yalnız ChatGPT, bulutta Codex CLI ile; kod Evren/NVIDIA/ajanlar; akıl yürütme
-Fable; "yayınla" denmeden Play'e hiçbir şey yok). Çalışma dalı `ccr-e316a7ca-5sw0ow` (taslak PR #14). Deneme sayfası
-kullanıcının artifact'ı: https://claude.ai/artifact/3gwhkL7g2QzNyaZWig83pt (sürüm 86).
+Fable; "yayınla" denmeden Play'e hiçbir şey yok). Çalışma dalı `ccr-e316a7ca-5sw0ow` (taslak PR #14). Deneme sayfası:
+**yeni özel sayfa https://claude.ai/artifact/NDdQxYtSfSb1hZzeGPdaCF** (28 Kasım gece, 01ef65b'nin paketi). Eski sayfa
+(3gwhkL7g2QzNyaZWig83pt, sürüm 86) bu bulut oturumundan okunamadı; kullanıcı paylaşırsa oraya da yayımlanır.
+
+## Bu oturum (28 Kasım 2026, gece geç; bulut) — Fable organizasyonuyla
+Kullanıcı: "hangi yapay zeka modelinin hangi eforla çalışacağını tamamen yapılacak işin durumuna göre sen ayarla. Bu
+düşünmeyi Fable yapsın. Organizasyonu Fable yapsın." Organizatör (Fable) iş kartlarını, model/efor seçimini ve dalga
+sırasını yazdı (oturum not klasöründe ORGANIZASYON.md; kalıcı değil). Ana oturum: dağıtım, fark incelemesi, kabul
+testlerini TEMİZ AĞAÇTA kendisi koşma (yalnız o işin dosyalarıyla), commit + push. Gönderilen işler:
+- **272b841 KYB1 + 160ec5b KYB2:** yol köprüye eksende düz bağlanır; köprü yaklaşımında güverte merkezine iner ve köprü
+  başında ışıklı kapı / kule tabanı hizasına genişler (yalnız çizim; koridor ve çarpışma aynı). test/kyb1 (172 sınama).
+- **97cb09c:** leylek (Z34: taban + gövde, baş, 3 kanat) ve yel değirmeni (Z35: taban + pervane) parça görselleri,
+  Codex ile; gorsel_kes.py PARCA_PAFTALAR. Not: liste.js'teki PARCA_YER değerleri işe yaramaz (ChatGPT parçaları hücre
+  ortasına çizdi); yerler OBJE_PARCA'da elle. Tam kesim (`gorsel_kes.py` argümansız) PARCA_YER'i düşürür; zararsız.
+- **e6d5c61 GUC1:** çevrimiçinde öbür oyuncuların gücü görünür (yeni `gc` alanı ayrı yamayla; aura, kasırga, güç
+  atış deseni). **firebase/database.rules.json'a `gc` satırı eklendi, YAYINLANMADI**; yayınlanana dek gc yazımı reddedilir,
+  özellik kapalı kalır (öbür eşitleme bozulmaz). Kural yayını "yayınla" bekler; eski sürümü bozmaz.
+- **1f887d1 UST1 + c35bb54 (UST1 takip + BOY1):** yerleşimde çizilen kutular kesişmez (defter + reddet-yeniden dene +
+  yalnız kaldıran güvenlik ağı). Kullanıcının "kule üstünde yuva" görüntüsünün asıl nedeni bulundu: yuvanın çarpışma
+  kutusu yuva resminin altında kale/duvar olarak çiziliyordu; kutu artık `donati` (çizilmez), biçimi 0,6 r daire (oyuncu
+  yuva resminin alt kenarına biraz girebilir; kullanıcıya bildirildi). Her bölgede 4 yuva (3 yuvalı bölge 1 → 0; ağzı
+  kapalı yuva 64 → 1). BOY1: OBJE_HEDEF_BOY (114 anahtar; avcı K = 68: ayçiçeği ~1,2 K, telefon kulübesi ~1,9 K, anıt
+  3,2 K), objeKutusuUydur yalnız küçültür. Diken ~%5, lav ~%8 arttı (deneme sınırı 200).
+- **9a3d0b1 DNG2 (yalnız K0):** DENGE nesnesi: Veryi ×2, Ponko ÷1,75, Kinkin hız ×1,4; güç süreleri 6-15 sn; yıldız %2,5
+  + güç sonrası 20 sn bekleme; kalıcı hız 10 seviyede +%40 azalan getiri; bileşik hız tavanı taban ×1,8; hayalet/boss/
+  minyon hız tavanı 130/150/165; kuş hasar 2; eski kayıtlara hız harcamasının %50'si bir kez iade (dengeSurum 2).
+  Şartname depoda: `DENGE-SARTNAME.md` (E§/S§ atıfları oturum notundaki ekonomi/sektör raporlarına; raporlar oyuncu
+  kaydı içerdiği için depoya alınmadı). Göç bildirimi metni ("⚖️ Denge güncellemesi…") 7 dilde
+  ayrı iş, eklenmedi (dengeIadeMiktari hazır).
+- **18f99f4 SEL2:** şelale yalnız an-selale2/3 ile, dere genişliğinde, klasikte dere rengine boyalı; derede tohumlu
+  sıçrayan balık (game.baliklar), az harekette yok.
+- **335e4c7 PIS1:** 3D poz pişirmesi oyunun dışında: avcı başına 416 duruşluk tam ısınma kümesi menüde/duraklatmada/
+  geçişte; önbellek oyuncu+bot için korunur (35,2 MB). Menüde ısınınca ilk 10 sn oyun içi pişirme 504-511 → 0. Görünüm
+  piksel piksel aynı (test/pis1, taban sabit commit 5576531). Menüde hiç beklenmezse ısınma oyunun ilk saniyelerinde sürer.
+  Telefonda menü ısınma süresi ölçülmedi.
+- **01ef65b ANM2 pilot:** leylek (baş geri atar, gaga takırdatır, kanat açar) ve yel değirmeni (pervane sürekli, esintiyle
+  hızlanır) parça + kodla; kompozit eski resmin kutusuna sığar. Obje gölgesinin koyu dikdörtgeni giderildi (bütün objeler).
+  Öbür 16 canlı obje bugünkü kare dizisiyle. test/anm2.
+
+### Açık işler ve kullanıcı kararları (bu oturumdan)
+1. **K1** ilk bot paralı olsun mu (öneri: 60.000, ilk 5 bölüm herkese bedava, eskiler korur); **K2** fiyat düzeyi (öneri A:
+   kedi 12.000, köpek 30.000, kuş 60.000, bot 60.000, ikinci bot 250.000); **K3** atış hızı da (öneri: bu turda hayır).
+   Karar gelince DENGE-SARTNAME §2c/§4a satırları + denge2 test 15-18 + pet.test/efs1 beklentileri.
+2. **H oda ayrımı (sürümden ÖNCE zorunlu):** UST1/BOY1/KYB harita ve çarpışmayı değiştirdi; bugün sürüm kapısı yok (`sv`
+   hiç okunmuyor, `yj` yalnız ilk katılımda). Öneri: yeni oda yj 2, oyuncu sv 3, kural "yj ≥ 2 odada sv ≥ 3"; kural yeni
+   sürümden önce ya da birlikte yayınlanmalı. Kullanıcı yanıtı bekleniyor.
+3. **E3 yaygınlaştırma:** pilotu kullanıcı görecek; onay gelirse 16 canlı obje için ~8 pafta (`ANIM-SARTNAME.md` §7:
+   80 animasyonun K/P/Ç sınıflaması, parti sırası; pilotta öğrenilen: dinlenme kompoziti eski resmin kutusuna sığmalı,
+   parça boyu `en` ile, PARCA_YER kullanılmaz); kullanıcıya
+   iki soru: parçası gelmeyen 16 objede kare dizisi kapatılsın mı (öneri evet), pervane sürekli mi (uygulandı: evet).
+4. **Blender:** Fable değerlendirmesi: bugünkü sorunları çözmez; yalnız 3D avcı kalitesi için Kinkin denemesi önerildi
+   (kullanıcı yanıtı bekleniyor; kural değişmez).
+5. **yer1 (c) kırılgan:** şablonlu/boş harita duvar sayısında donatı ve yuva kutularını da sayıyor; öneri: (c) `!o.donati
+   && !o.yuva` saysın (test değişikliği, organizatör kararı bekliyor).
+6. **Kurucu devri normal hayalet hızı** (game.js hostOl, `else` dalı) DNG2 tavanını almıyor (yalnız boss alıyor); küçük iş.
+7. **gorsel.test 6 eski hata** (atıcı, para, elmas, zümrüt, kalp, güç) triyajı yapılmadı (haiku işi).
+8. **Dış model şeritleri:** Evren bu oturumda 502/503 verdi; NVIDIA `nvidia/nemotron-3-ultra-550b-a55b` çalıştı
+   (`Bearer YER_TUTUCU`, vekil anahtarı ekliyor).
+9. **uc-avci testinde Kornet ve UC7b oynak** (HEAD'de de); `online` const olduğu için `window.online` hep tanımsız
+   (uc-avci.js'teki çevrimiçi ısınma denetimi hiç tutmuyor) — küçük hata, dokunulmadı.
 
 **Play:** 3.21.0 (60) 28 Kasım'da kullanıcının "Yayınla" komutuyla üretime %100 yüklendi ve incelemeye gönderildi (koşu
 46129307100). 3.20.1 dalı (hayalet-3-20-1) bu dala birleştirildi. Sonraki sürüm: versionCode 61. Mağaza görselleri bu sürümde
 değişmedi; 28 Kasım gecesi yenilendi (72be41c), yükleme için `gorsel uygula` kullanıcının "yayınla" komutunu bekliyor.
 
-## Son oturum (28 Kasım 2026, gece; bulut)
+## Önceki oturum (28 Kasım 2026, gece; bulut)
 - **KLP1 bitti (77cd6e1):** çevrimiçi takım listesinde (`takimCiz`) canlar ❤️/🖤 emojisi yerine ChatGPT `kalp` resmiyle
   (boş can aynı resmin sönük hâli; resim yoksa emoji yedek, ölü oyuncu 👻). Sınama `test/kalp1.test.mjs` (5/5). Böylece
   CHATGPT-ISTEMI-UYUM.md K7'nin dört maddesi de bitti.
@@ -35,7 +93,8 @@ değişmedi; 28 Kasım gecesi yenilendi (72be41c), yükleme için `gorsel uygula
    m4a→mp3 dönüşümünü yapar; ham game.js asla doğrudan kopyalanmaz).
 2. `node araclar/deneme-sina.mjs <geçici>/deneme-yeni` (hatalar [] olmalı).
 3. Artifact tool ile aynı URL'ye yayımla (`url` + `files` haritası + `root`). Yeni oturumda önce `action: "read"` gerekir;
-   eski yerel kopya yoksa bütün klasör yeniden yayımlanır.
+   eski yerel kopya yoksa bütün klasör yeniden yayımlanır. Paket 278 dosya: tek yayın en çok 255 dosya alır, iki
+   parçada gönderilir (önce index.html + 250 dosya, sonra aynı adrese kalanlar; dosyalar korunur, eklenir).
 
 ## Kullanıcıdan beklenen geri bildirimler (28 Kasım akşamı)
 - Kinkin 3D denemesi (uc-avci.js, 4 kostüm): beğenirse öteki 11 avcı + bot; bütün kostümler mi yalnız 0. mı?

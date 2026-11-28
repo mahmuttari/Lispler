@@ -95,7 +95,9 @@ const _aeRenkKare = {};
 function aeRenkliKare(ad, i, renk) {
   const anahtar = `${ad}|${i}|${renk}`;
   if (_aeRenkKare[anahtar]) return _aeRenkKare[anahtar];
-  const im = typeof gorsel === "function" ? gorsel(`an-${ad}-${i}`) : null;
+  // K sınıfı anahtarlarda (gorsel.js ANIM_KOD) tek kare vardır: istenen numara yok sayılır, tablodaki kare boyanır
+  const kodKare = typeof animKodKare === "function" ? animKodKare(ad) : 0;
+  const im = typeof gorsel === "function" ? gorsel(`an-${ad}-${kodKare || i}`) : null;
   if (!im) return null;
   const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
   if (!W || !H) return null;
@@ -124,7 +126,14 @@ function aeKareCiz(ctx, ad, k, x, y, boyut, renk) {
   if (!kare) return false;
   if (renk && typeof aeRenkliKare === "function") {
     const im = aeRenkliKare(ad, kare, renk);
-    if (im) { ctx.drawImage(im, x - boyut / 2, y - boyut / 2, boyut, boyut); return true; }
+    if (im) {
+      const K = typeof animKodVar === "function" ? animKodVar(ad) : null; // K sınıfı: renkli kare de kod dönüşümüyle
+      if (K && K.tip !== "sabit" && !aeAzHareket()) {
+        _kg.im = im; _kg.mod = 1; _kg.ix = x - boyut / 2; _kg.iy = y - boyut / 2; _kg.iw = boyut; _kg.ih = boyut;
+        _kodCiz(ctx, K, performance.now() / 1000 + k, kare, x - boyut / 2, y - boyut / 2, boyut, boyut);
+      } else ctx.drawImage(im, x - boyut / 2, y - boyut / 2, boyut, boyut);
+      return true;
+    }
   }
   return typeof animCiz === "function" ? animCiz(ctx, ad, kare, x - boyut / 2, y - boyut / 2, boyut, boyut) : false;
 }

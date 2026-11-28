@@ -436,16 +436,136 @@ function animAnahtarlari(ad) {
   if (!a || _animSayi[ad] !== a.length) { a = _animAnahtar[ad] = []; for (let i = 1, n = animSayisi(ad); i <= n; i++) a.push(`an-${ad}-${i}`); }
   return a;
 }
+// ---- K sınıfı: kare dizisi yerine kare 1 + kod dönüşümü (KOD1, ANIM-SARTNAME §2.2) ----
+// Tabloda yazan anahtarlar kare dizisini oynatmaz: animCiz / animGovdeCiz ilk kareyi (K.kare) kodla ölçek, kayma, alfa, dönme,
+// parlama ya da pırıltı katarak çizer; çağıranın verdiği kare numarası YOK SAYILIR. Çağıranlar değişmedi: animHazir tabloda
+// yazan kare sayısını (n) döndürür (>= 3 denetimleri ve kare dosyaları paketten çıkarılınca da çalışsın diye; yalnız K.kare
+// yüklüyse), animDongu kare numarası yine 1..n döner.
+// Faz: animDongu'ya verilen sn yan kanalda tutulur, aynı anahtarla hemen ardından gelen animCiz onu kullanır (her örnek kendi
+// fazında; çift olmazsa performance.now + kare numarasından türetilir). Pivot alt-orta ([0.5, 1]); K.pivot ile değişir.
+// "Az hareket"te dönüşüm yok, kare 1 sabit. K.kapali: true → bu anahtar eski kare dizisine döner (neden yazılır).
+// Değerler: kare (varsayılan 1), n eski kare sayısı, T süre (sn), olcek oran (±), suzul px, kay/yuk görünür genişlik/yüksekliğe oran,
+// don rad/sn, parlama en çok alfa.
+const ANIM_KOD = {
+  "yuva-sis":   { tip: "sis", n: 3, T: 3, olcek: 0.05, suzul: 1.5 },      // yatay kayma ve alfa nabzı yolculuk.js'te var: burada yalnız nefes
+  "yuva-duman": { tip: "duman", n: 3, T: 3, kopya: 2, kay: 0.1, yuk: 0.12 }, // iki kopya çapraz geçişle yükselir; kay/yuk: görünür genişlik/yüksekliğe oran
+  "lav":        { tip: "lav", n: 3, T: 2.4, parlama: 0.16 },              // kare 1 sabit + parlama nabzı (göl kıpırdamaz)
+  "elmas":      { tip: "pirilti", n: 3, T: 1.6 },                         // kare 1 sabit + gezen dört köşeli pırıltı
+  "zumrut":     { tip: "pirilti", n: 3, T: 1.9 },
+  "hikaye-fener": { tip: "sabit", n: 6, kapali: true },                   // kapalı: kareler DOM <img> ile (hikaye.js hikayeAnimImg) ve DURUM (sönük/kıvılcım/yanık) seçer; animCiz'e uğramaz
+  "fare-bekle": { tip: "nefes", n: 3, T: 1.1, olcek: 0.04 },
+  "gorunmez-parilti": { tip: "nabiz", n: 3, T: 1.6, olcek: 0.06, alfa: 0.22, don: 0.35, pivot: [0.5, 0.5] },
+  "mucevher-parilti": { tip: "darbe", n: 3, kare: 2, don: 1.6, pivot: [0.5, 0.5] }, // kare 2 = ortalı büyük yıldız (1. kare sağa kaçık küçük küme); numara = patlama zarfı (çağıran 0,4 sn'de 1..n verir)
+  "timsah-cik": { tip: "sabit", n: 1 },                                   // zaten tek kare
+  "timsah-dur": { tip: "sabit", n: 1 },
+};
+const _TAU = Math.PI * 2, _PIV_ALT = [0.5, 1];
+const _kd = { dx: 0, dy: 0, sx: 1, sy: 1, aci: 0, alfa: 1, parlama: 0, pirilti: -1 }; // tek paylaşımlı sonuç (kare başına nesne yok)
+const _kg = { im: null, mod: 0, x: 0, y: 0, w: 0, h: 0, alt: false, olcek: 0, ix: 0, iy: 0, iw: 0, ih: 0 }; // çizim kaynağı
+let _kodAd = "", _kodSn = 0, _kodAn = 0; // animDongu → animCiz faz yan kanalı
+
+const _kodAz = () => typeof animAzHareket === "function" && animAzHareket();
+function animKodVar(ad) { const K = ANIM_KOD[ad]; return K && !K.kapali ? K : null; }
+function _kodAnahtar(K, ad) { return K.anahtar || (K.anahtar = `an-${ad}-${K.kare || 1}`); }
+function animKodKare(ad) { const K = animKodVar(ad); return K ? K.kare || 1 : 0; } // tabloda yazan kare (kod değilse 0)
+function _kodSnAl(ad, i) {
+  const an = performance.now();
+  const sn = _kodAd === ad && an - _kodAn <= 20 ? _kodSn : an / 1000 + i * 0.37;
+  _kodAd = "";
+  return sn;
+}
+function _kodHesapla(K, sn, i, c, bw, bh) {
+  _kd.dx = _kd.dy = _kd.aci = _kd.parlama = 0; _kd.sx = _kd.sy = _kd.alfa = 1; _kd.pirilti = -1;
+  const u = sn / (K.T || 1);
+  switch (K.tip) {
+    case "nefes": { const s = Math.sin(_TAU * u); _kd.sy = 1 + K.olcek * s; _kd.sx = 1 - K.olcek * 0.5 * s; break; }
+    case "sis": { _kd.sx = 1 + K.olcek * Math.sin(_TAU * u); _kd.sy = 1 + K.olcek * Math.sin(_TAU * u + 1.6); _kd.dy = K.suzul * Math.sin(_TAU * u + 0.8); break; }
+    case "duman": {
+      const p = u + c / K.kopya, f = p - Math.floor(p); // her kopya kendi evresinde: 0 → 1 yükselir, sin(πf) ile belirir/solar
+      _kd.alfa = Math.sin(Math.PI * f); _kd.sx = _kd.sy = 0.94 + 0.12 * f;
+      _kd.dy = -K.yuk * bh * f; _kd.dx = K.kay * bw * Math.sin(_TAU * f + c * Math.PI);
+      break;
+    }
+    case "lav": _kd.parlama = K.parlama * (0.4 + 0.3 + 0.3 * Math.sin(_TAU * u)); break; // 0,4–1,0 × parlama: hiç sönmez
+    case "pirilti": { const f = u - Math.floor(u); if (f < 0.45) _kd.pirilti = f / 0.45; break; }
+    case "nabiz": {
+      _kd.alfa = 1 - K.alfa * (0.5 - 0.5 * Math.sin(_TAU * u));
+      _kd.sx = _kd.sy = 1 + K.olcek * Math.sin(_TAU * u * 0.8); _kd.aci = (K.don * sn) % _TAU;
+      break;
+    }
+    case "darbe": {
+      const w = Math.sin(Math.PI * (Math.max(1, Math.min(K.n, i)) - 0.5) / K.n);
+      _kd.sx = _kd.sy = 0.5 + 0.6 * w; _kd.alfa = 0.55 + 0.45 * w; _kd.aci = (K.don * sn) % _TAU;
+      break;
+    }
+  }
+}
+// _kg'de tanımlı resmi çizer: mod 0 = resmiKutuyaCiz(Kucuk) yerleşimi, mod 1 = hazır (ix, iy, iw, ih) dikdörtgeni
+function _kodResim(ctx) {
+  if (_kg.mod === 1) ctx.drawImage(_kg.im, _kg.ix, _kg.iy, _kg.iw, _kg.ih);
+  else if (_kg.olcek > 0) resmiKutuyaCizKucuk(ctx, _kg.im, _kg.x, _kg.y, _kg.w, _kg.h, _kg.olcek, _kg.alt);
+  else resmiKutuyaCiz(ctx, _kg.im, _kg.x, _kg.y, _kg.w, _kg.h, _kg.alt);
+}
+// (bx, by, bw, bh): dönüşümün pivotunu belirleyen görünür dikdörtgen (yerleşmiş resim ya da gövde)
+function _kodCiz(ctx, K, sn, i, bx, by, bw, bh) {
+  const kopya = K.kopya || 1, pv = K.pivot || _PIV_ALT, px = bx + bw * pv[0], py = by + bh * pv[1], a0 = ctx.globalAlpha;
+  let pirilti = -1;
+  for (let c = 0; c < kopya; c++) {
+    _kodHesapla(K, sn, i, c, bw, bh);
+    pirilti = _kd.pirilti;
+    ctx.save();
+    ctx.globalAlpha = a0 * _kd.alfa;
+    ctx.translate(px + _kd.dx, py + _kd.dy);
+    if (_kd.aci) ctx.rotate(_kd.aci);
+    if (_kd.sx !== 1 || _kd.sy !== 1) ctx.scale(_kd.sx, _kd.sy);
+    ctx.translate(-px, -py);
+    _kodResim(ctx);
+    if (_kd.parlama > 0.002) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = a0 * _kd.parlama; _kodResim(ctx); }
+    ctx.restore();
+  }
+  if (pirilti >= 0) { // gezen dört köşeli pırıltı: gövdenin sol-üstünden sağ-altına, ortada en büyük
+    const zarf = Math.sin(Math.PI * pirilti), r = Math.min(bw, bh) * 0.32 * zarf;
+    if (r > 0.4) {
+      const cx = bx + bw * (0.22 + 0.56 * pirilti), cy = by + bh * (0.2 + 0.5 * pirilti);
+      ctx.save();
+      ctx.globalAlpha = a0 * (0.35 + 0.65 * zarf);
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r); ctx.quadraticCurveTo(cx, cy, cx + r, cy); ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+      ctx.quadraticCurveTo(cx, cy, cx - r, cy); ctx.quadraticCurveTo(cx, cy, cx, cy - r);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
 function animHazir(ad) {
   // anahtar dizgileri bir kez kurulur; hazır olup olmadığı her çağrıda GORSEL'den okunur (testler çalışırken siler/ekler)
+  const K = ANIM_KOD[ad];
+  if (K && !K.kapali) return gorsel(_kodAnahtar(K, ad)) ? K.n : 0; // kod: yalnız tablodaki kare gerekir
   const a = animAnahtarlari(ad);
   for (let i = 0; i < a.length; i++) if (!gorsel(a[i])) return 0;
   return a.length;
 }
 // Döngü: sn saniyede fps hızında 1..n; bir kez: k (0-1) ilerlemesine göre 1..n. Hazır değilse 0.
-function animDongu(ad, sn, fps) { const n = animHazir(ad); return n ? 1 + (Math.floor(sn * fps) % n + n) % n : 0; }
+function animDongu(ad, sn, fps) {
+  const n = animHazir(ad);
+  if (!n) return 0;
+  if (ANIM_KOD[ad] && !ANIM_KOD[ad].kapali) { _kodAd = ad; _kodSn = sn; _kodAn = performance.now(); } // faz yan kanalı
+  return 1 + (Math.floor(sn * fps) % n + n) % n;
+}
 function animBirKez(ad, k) { const n = animHazir(ad); return n ? 1 + Math.max(0, Math.min(n - 1, Math.floor(k * n))) : 0; }
 function animCiz(ctx, ad, i, x, y, w, h, alt = false, olcek = 0) {
+  const K = ANIM_KOD[ad];
+  if (K && !K.kapali) { // kod: kare numarası yok sayılır, tabloda yazan kare + dönüşüm (i = 0 → hazır değil)
+    const im = i ? gorsel(_kodAnahtar(K, ad)) : null;
+    if (!im) return false;
+    _kg.im = im; _kg.mod = 0; _kg.x = x; _kg.y = y; _kg.w = w; _kg.h = h; _kg.alt = alt; _kg.olcek = olcek;
+    if (K.tip === "sabit" || _kodAz()) { _kodResim(ctx); return true; }
+    const kw = im.naturalWidth || im.width, kh = im.naturalHeight || im.height, o = Math.min(w / kw, h / kh), dw = kw * o, dh = kh * o;
+    _kodCiz(ctx, K, _kodSnAl(ad, i), i, x + (w - dw) / 2, alt ? y + h - dh : y + (h - dh) / 2, dw, dh);
+    return true;
+  }
   const im = i ? gorsel(animAnahtarlari(ad)[i - 1] || `an-${ad}-${i}`) : null;
   if (!im) return false;
   // olcek (cihaz piksel oranı) verilirse kare hedef boyuta önceden küçültülmüş kopyadan, 1:1 çizilir
@@ -528,13 +648,19 @@ function karakterResmiCiz(ctx, charKey, idx, s, swing) {
 // Animasyon karesini gövdesi (ilk karenin dolu alanı, ANIM_GOVDE) (x, y, w, h) kutusuna oturacak biçimde çizer; karenin
 // gövde dışındaki efektleri (küre, ses halkası, duman) kutunun dışına taşabilir. kaynak: renkli kopya için (isteğe bağlı).
 function animGovdeCiz(ctx, ad, i, x, y, w, h, alt = true, kaynak = null) {
-  const im = kaynak || (i ? gorsel(`an-${ad}-${i}`) : null);
+  const K = animKodVar(ad); // K sınıfı: tablodaki kare + kod dönüşümü (pivot gövdenin alt-ortası)
+  const im = kaynak || (i ? gorsel(K ? _kodAnahtar(K, ad) : `an-${ad}-${i}`) : null);
   if (!im) return false;
   const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
   const g = (typeof ANIM_GOVDE === "object" && ANIM_GOVDE && ANIM_GOVDE[ad]) || [0, 0, 1, 1];
   const bw = g[2] * W, bh = g[3] * H;
   const o = Math.min(w / bw, h / bh);
   const bx = x + (w - bw * o) / 2, by = alt ? y + h - bh * o : y + (h - bh * o) / 2;
+  if (K && K.tip !== "sabit" && !_kodAz()) {
+    _kg.im = im; _kg.mod = 1; _kg.ix = bx - g[0] * W * o; _kg.iy = by - g[1] * H * o; _kg.iw = W * o; _kg.ih = H * o;
+    _kodCiz(ctx, K, _kodSnAl(ad, i), i, bx, by, bw * o, bh * o);
+    return true;
+  }
   ctx.drawImage(im, bx - g[0] * W * o, by - g[1] * H * o, W * o, H * o);
   return true;
 }

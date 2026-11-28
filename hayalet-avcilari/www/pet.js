@@ -17,9 +17,9 @@
    ============================================================ */
 
 const PETLER = {
-  kedi:  { ad: t("Kedi"),  simge: "🐱", cost: 300, desc: t("Çevik: hayalete atlayıp pençeler."), hiz: 1.15, hasar: 1, ara: 0.55, uzanma: 16, can: 5 },
-  kopek: { ad: t("Köpek"), simge: "🐶", cost: 600, desc: t("Güçlü ısırık: hayaleti bir an sersemletir."), hiz: 1.0, hasar: 2, ara: 1.0, uzanma: 18, sersem: 0.6, can: 5 },
-  kus:   { ad: t("Kuş"),   simge: "🐦", cost: 900, desc: t("Uçar: duvar ve suyun üstünden geçip tepeden gagalar."), hiz: 1.25, hasar: 2, ara: 0.8, uzanma: 12, ucar: true, can: 5 },
+  kedi:  { ad: t("Kedi"),  simge: "🐱", cost: 12000, desc: t("Çevik: hayalete atlayıp pençeler."), hiz: 1.15, hasar: 1, ara: 0.55, uzanma: 16, can: 5 },
+  kopek: { ad: t("Köpek"), simge: "🐶", cost: 30000, desc: t("Güçlü ısırık: hayaleti bir an sersemletir."), hiz: 1.0, hasar: 2, ara: 1.0, uzanma: 18, sersem: 0.6, can: 5 },
+  kus:   { ad: t("Kuş"),   simge: "🐦", cost: 60000, desc: t("Uçar: duvar ve suyun üstünden geçip tepeden gagalar."), hiz: 1.25, hasar: 2, ara: 0.8, uzanma: 12, ucar: true, can: 5 },
 };
 const PET_TASMA = 260;   // oyuncudan bu kadar uzaktaki hayaletle uğraşmaz (px)
 const PET_IZ = 56;       // takipte oyuncunun bu kadar gerisinde durur (px)

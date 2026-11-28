@@ -939,7 +939,8 @@ const defaultSave = {
   // Efsane özellikler: ikinci yardımcı bot ve +1 azami kalp
   extraBot: false,
   extraHeart: false,
-  dengeSurum: 2, // DNG2: 2'den eski kayıtta bir kerelik hız iadesi uygulanır (dengeGocuUygula)
+  bot1: false, // DNG2 (K1): Yardımcı Bot kalıcı satın alındı mı (ilk DENGE.botDeneme bölüm herkese bedava)
+  dengeSurum: 3, // DNG2: 2'den eskide hız iadesi, 3'ten eskide bot1 = true (kurucu oyuncu hakkı) — dengeGocuUygula
   silahSecim: [], // silah çubuğunda gösterilecek en çok 3 tek kullanımlık silah
   // Petler (pet.js): sahip olunanlar ve yanına alınan ("" = petsiz)
   ownedPets: {},
@@ -1001,6 +1002,7 @@ function loadSave() {
     delete merged.upgrades;
     merged.extraBot = !!data.extraBot;
     merged.extraHeart = !!data.extraHeart;
+    merged.bot1 = !!data.bot1;
     merged.dengeSurum = data.dengeSurum || 0; // DNG2: işaretsiz eski kayıt → UPGRADES tanımlanınca dengeGocuUygula iade eder
     merged.reklam = reklamKaydiniTemizle(data.reklam);
     merged.dunyaTuru = turKaydiniTemizle(data.dunyaTuru);
@@ -1273,6 +1275,8 @@ const DENGE = {
   minyonHizTavan: 165,  // boss minyonu hızı (90 + L·5)
   fanatikAralik: 0.75,  // Tornado Tekme darbe aralığı (sn; eski 0,5)
   mikYaricap: 600,      // Dev Mıknatıs çekim yarıçapı (px; eski 5000)
+  bot1Fiyat: 60000,     // Yardımcı Bot (ilk bot) kalıcı satın alma bedeli
+  botDeneme: 5,         // ilk bu kadar bölümde bot herkese bedava gelir
 };
 
 // Karakter başına özel güçler — süreler güç dengesine göre değişir
@@ -2153,23 +2157,28 @@ const UPGRADES = {
   range:    { name: t("Menzil"),   icon: "🎯", gorsel: "gel-menzil", desc: t("Uzaktan vur."),       max: 10, costs: [50,  100, 200, 400,  800,  1600, 3200, 6400,  12000, 24000] },
 };
 
-// DNG2 kayıt göçü (bir kerelik): hız yükseltmesinin etkisi küçüldüğü için her karakterde hıza harcanan paranın
-// %50'si (DENGE.hizIade) iade edilir; seviye düşürülmez, pet/bot/kalp/öteki yükseltmeler aynen kalır. Karakter başına
-// yarım değer yukarı yuvarlanır. save.dengeSurum 2 yazıldığından ikinci açılışta yinelenmez. UPGRADES'a bağlı olduğu
-// için loadSave'den değil buradan (UPGRADES'ın hemen ardından) çağrılır; iade tutarı menü bildirimi için saklanır.
+// DNG2 kayıt göçü (bir kerelik, sürüm 3): kayıt VAR ve dengeSurum < 2 ise hız yükseltmesinin etkisi küçüldüğü için
+// her karakterde hıza harcanan paranın %50'si (DENGE.hizIade) iade edilir (karakter başına yarım yukarı; iki kez
+// iade olmaz: dengeSurum 2 olan deneme kayıtları yalnız bot hakkını alır). dengeSurum < 3 ise eski oyuncu bugüne
+// kadar bedava kullandığı botu kalıcı korur (bot1 = true). Seviye düşürülmez, pet/kalp/öteki yükseltmeler aynen
+// kalır. Sonra dengeSurum = 3; ikinci açılışta yinelenmez. UPGRADES'a bağlı olduğu için loadSave'den değil buradan
+// (UPGRADES'ın hemen ardından) çağrılır; iade tutarı menü bildirimi için saklanır. Yeni kurulum 3 ile doğar: göç yok.
 let dengeIadeMiktari = 0;
 function dengeGocuUygula() {
-  if (!save || (save.dengeSurum || 0) >= 2) return 0;
+  if (!save || (save.dengeSurum || 0) >= 3) return 0;
   const maliyet = UPGRADES.speed.costs;
   let toplam = 0;
-  for (const ck of Object.keys(save.upgradesByChar || {})) {
-    const sv = Math.max(0, Math.min(Number(save.upgradesByChar[ck] && save.upgradesByChar[ck].speed) | 0, maliyet.length));
-    let harcanan = 0;
-    for (let i = 0; i < sv; i++) harcanan += maliyet[i];
-    toplam += Math.floor(harcanan * DENGE.hizIade + 0.5);
+  if ((save.dengeSurum || 0) < 2) {
+    for (const ck of Object.keys(save.upgradesByChar || {})) {
+      const sv = Math.max(0, Math.min(Number(save.upgradesByChar[ck] && save.upgradesByChar[ck].speed) | 0, maliyet.length));
+      let harcanan = 0;
+      for (let i = 0; i < sv; i++) harcanan += maliyet[i];
+      toplam += Math.floor(harcanan * DENGE.hizIade + 0.5);
+    }
+    save.para = (save.para || 0) + toplam;
   }
-  save.para = (save.para || 0) + toplam;
-  save.dengeSurum = 2;
+  save.bot1 = true;
+  save.dengeSurum = 3;
   dengeIadeMiktari = toplam;
   try { persistSave(); } catch (_) { /* depolama kapalıysa bellekte kalır */ }
   return toplam;
@@ -4007,6 +4016,10 @@ function goToMenu() {
   if (typeof menuDekoruKur === "function") menuDekoruKur();
   refreshMenu();
   maybeShowUpdateNotes();
+  if (dengeIadeMiktari > 0) { // DNG2 göçü: iade bildirimi bir kez
+    showToast(t("⚖️ Denge güncellemesi: hız yükseltmelerin için {n} 💰 iade edildi; botun ve petlerin seninle.", { n: dengeIadeMiktari }));
+    dengeIadeMiktari = 0;
+  }
 }
 
 // ====== ONLINE / LOBİ ======
@@ -5019,10 +5032,10 @@ function hostOl() {
       if (g.isBoss) {
         Object.assign(g, { r: 44, speed: Math.min(DENGE.bossHizTavan, 38 + lv * 5), canShoot: true, fireRate: Math.max(1500, 2600 - (lv - 1) * 80), nextShot: simdi + 1500, minionState: "waiting", minionTimer: 5 });
       } else if ((g.size || 40) <= 30) {
-        Object.assign(g, { r: 14, speed: 90 + lv * 5, fromBoss: true });
+        Object.assign(g, { r: 14, speed: Math.min(DENGE.minyonHizTavan, 90 + lv * 5), fromBoss: true });
       } else {
         g.r = 22;
-        g.speed = (50 + lv * 6 + 10) * (g.isShooter ? 0.7 : 1);
+        g.speed = (Math.min(DENGE.hayaletHizTavan, 50 + lv * 6) + 10) * (g.isShooter ? 0.7 : 1);
         if (g.isShooter) Object.assign(g, { canShoot: true, fireRate: 2400, nextShot: simdi + 1500 });
       }
     }
@@ -6391,7 +6404,8 @@ function refreshShop() {
     efHeader.innerHTML = uiSimgeHTML("efsane-sandik", "", "") + t("✨ <b>Efsane Özellikler</b>");
     content.appendChild(efHeader);
     const ozellikler = [
-      { key: "extraBot", ad: t("🤖 İkinci Bot"), desc: t("Yanında ikinci bir yardımcı bot savaşır."), cost: 100000 },
+      { key: "bot1", ad: t("🤖 Yardımcı Bot"), desc: t("6. bölümden sonra da yanında savaşır. (İlk 5 bölümde herkese gelir.)"), cost: DENGE.bot1Fiyat },
+      { key: "extraBot", ad: t("🤖 İkinci Bot"), desc: t("Yanında ikinci bir yardımcı bot savaşır."), cost: 250000 },
       { key: "extraHeart", ad: t("❤️ Fazladan Kalp"), desc: t("Bütün karakterlerde azami kalp 3 yerine 4 olur."), cost: 80000 },
     ];
     ozellikler.forEach((oz) => {
@@ -6401,15 +6415,18 @@ function refreshShop() {
       item.style.boxShadow = "0 0 10px rgba(251,191,36,0.35)";
       const icon = document.createElement("div");
       icon.className = "item-icon";
-      icon.innerHTML = oz.key === "extraBot" ? uiSimgeHTML("bot", "🤖", t("İkinci Bot")) : uiSimgeHTML("gel-can", "❤️", t("Fazladan Kalp"));
+      icon.innerHTML = oz.key === "bot1" ? uiSimgeHTML("bot", "🤖", t("Yardımcı Bot")) : oz.key === "extraBot" ? uiSimgeHTML("bot", "🤖", t("İkinci Bot")) : uiSimgeHTML("gel-can", "❤️", t("Fazladan Kalp"));
       item.appendChild(icon);
       const info = document.createElement("div");
       info.className = "item-info";
       info.innerHTML = `<div class="item-name">${oz.ad} <span style="color:#fbbf24">${t("✨ Efsane")}</span></div><div class="item-desc">${oz.desc}</div>`;
       item.appendChild(info);
       const btn = document.createElement("button");
-      if (oz.key === "extraBot" && online.mode) {
+      if ((oz.key === "extraBot" || oz.key === "bot1") && online.mode) {
         btn.textContent = t("Yalnız tek kişilik");
+        btn.disabled = true;
+      } else if (oz.key === "extraBot" && !save.bot1 && !save.extraBot) { // DNG2: ikinci bot, ilk bot alınmadan satılmaz
+        btn.textContent = t("Önce Yardımcı Bot");
         btn.disabled = true;
       } else if (save[oz.key]) {
         btn.textContent = t("✓ Alındı");
@@ -8458,6 +8475,11 @@ function nextLevel() {
   havaKur(); // yarasalar ve fırtına bulutu (hava.js)
   if (online.mode) yenidenDog();
   showToast(bolumBildirimi());
+  // DNG2 (K1): deneme bitti, botsuz 6. bölüme giren oyuncuya bir kez (bölüm bildiriminin ardından; yeni bölümde bir daha tetiklenmez)
+  if (game.level === DENGE.botDeneme + 1 && !save.bot1 && !game.dunyaTuru && !online.mode) {
+    const lv = game.level;
+    setTimeout(() => { if (game.running && game.level === lv && !save.bot1) showToast(t("🤖 Bot burada ayrılıyor. Mağazadan kalıcı alabilirsin.")); }, 2000);
+  }
   // Boss bölüm seviyesine göre belli bir süre sonra
   game.bossSpawnTimer = getBossTimerForLevel(game.level);
   game.bossDefeated = false;
@@ -9105,13 +9127,15 @@ function spawnBot() {
   game.bot = null;
   game.bot2 = null;
   if (online.mode || !game.player) return;
+  // DNG2 (K1): ilk DENGE.botDeneme bölümde herkese, Dünya Turu'nda (game.level ülke sırasıdır) her zaman, sonra yalnız satın alana
+  if (!(save.bot1 || game.level <= DENGE.botDeneme || game.dunyaTuru)) return;
   const yeniBot = (yer) => ({
     x: yer.x, y: yer.y, r: 18, hp: BOT_MAX_HP, maxHp: BOT_MAX_HP,
     walkTimer: 0, lastFire: 0, aimRaise: 0, shootRecoil: 0, hitFlash: 0, stuck: 0,
     sonMesafe: 1e9, ilerlemeSure: 0, kopru: null, kopruAsama: 0,
   });
   game.bot = yeniBot(freeSpot(game.player.x + 60, game.player.y + 10, 18, botEngel));
-  if (save.extraBot) game.bot2 = yeniBot(freeSpot(game.player.x - 60, game.player.y + 10, 18, botEngel));
+  if (save.extraBot && save.bot1) game.bot2 = yeniBot(freeSpot(game.player.x - 60, game.player.y + 10, 18, botEngel));
 }
 
 function updateBot(dt, now, b = game.bot) {

@@ -461,21 +461,22 @@ try {
       speed: save.upgradesByChar.kinkin.speed,
       kedi: save.ownedPets.kedi,
       extraBot: save.extraBot,
-      dengeSurum: save.dengeSurum
+      dengeSurum: save.dengeSurum,
+      bot1: save.bot1
     }));
     sina('eski kayıt göçü (ilk yükleme)', () => {
       assert.equal(r1.para, 25375);
       assert.equal(r1.speed, 10);
       assert.equal(r1.kedi, true);
       assert.equal(r1.extraBot, true);
-      assert.equal(r1.dengeSurum, 2);
+      assert.equal(r1.dengeSurum, 3); assert.equal(r1.bot1, true); // kurucu oyuncu hakkı
     });
     await p2.reload();
     await p2.waitForFunction(() => typeof startGame === 'function');
     const r2 = await p2.evaluate(() => ({ para: save.para, dengeSurum: save.dengeSurum }));
     sina('eski kayıt göçü (yeniden yükleme)', () => {
       assert.equal(r2.para, 25375);
-      assert.equal(r2.dengeSurum, 2);
+      assert.equal(r2.dengeSurum, 3);
     });
     await c2.close();
   }
@@ -521,15 +522,112 @@ try {
     await p3.waitForFunction(() => typeof startGame === 'function');
     const r = await p3.evaluate(() => ({
       para: save.para,
-      dengeSurum: save.dengeSurum,
+      dengeSurum: save.dengeSurum, bot1: save.bot1,
       speed: save.upgradesByChar.kinkin.speed
     }));
     sina('yeni kayıt', () => {
       assert.equal(r.para, 0);
-      assert.equal(r.dengeSurum, 2);
+      assert.equal(r.dengeSurum, 3); assert.equal(r.bot1, false);
       assert.equal(r.speed, 0);
     });
     await c3.close();
+  }
+
+  // 15c. sürüm 2 (deneme) kaydı: hız iadesi İKİNCİ KEZ yapılmaz, bot hakkı verilir, sürüm 3 olur
+  {
+    const c5 = await b.newContext({ viewport: { width: 844, height: 390 } });
+    const p5 = await c5.newPage();
+    await p5.addInitScript(() => {
+      localStorage.setItem('hayaletAvcilariDil', 'tr');
+      localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9');
+      localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1');
+      if (!sessionStorage.getItem('__tohum')) {
+        sessionStorage.setItem('__tohum', '1');
+        localStorage.setItem('hayaletAvcilariSave_v1', JSON.stringify({
+          para: 500, dengeSurum: 2, selectedChar: 'kinkin', unlockedChars: { kinkin: true }, _charUpgradesIsolated: true,
+          upgradesByChar: { kinkin: { speed: 10, damage: 0, fireRate: 0, range: 0 } },
+        }));
+      }
+    });
+    await p5.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
+    await p5.goto(adres, { waitUntil: 'load' });
+    await p5.waitForFunction(() => typeof startGame === 'function');
+    const r5 = await p5.evaluate(() => ({ para: save.para, bot1: save.bot1, surum: save.dengeSurum, iade: dengeIadeMiktari }));
+    sina('sürüm 2 kaydı: iade yinelenmez, bot1 = true, dengeSurum 3', () => {
+      assert.equal(r5.para, 500); assert.equal(r5.iade, 0); assert.equal(r5.bot1, true); assert.equal(r5.surum, 3);
+    });
+    await c5.close();
+  }
+
+  // 18. deneme botu (K1-A): ilk 5 bölüm herkese; 6. bölümden itibaren yalnız bot1 olana; Dünya Turu'nda her zaman; çevrimiçinde yok
+  {
+    const r = await p.evaluate(async () => {
+      const o = {};
+      save.bot1 = false; save.extraBot = false;
+      startGame(); game.paused = true; o.l1 = !!game.bot; // __sahne botu siler; gerçek başlangıç sınanır
+      game.level = 5; spawnBot(); o.l5 = !!game.bot;
+      game.level = 6; spawnBot(); o.l6 = !!game.bot;
+      // 6. bölüme geçişte bir kez bildirim
+      game.level = 5; nextLevel(); o.gecis = { level: game.level, bot: !!game.bot };
+      await new Promise((r) => setTimeout(r, 2300)); // bölüm bildirimi 1,8 sn; botun ayrılma bildirimi 2 sn sonra gelir
+      o.toast = document.getElementById('toast').textContent;
+      save.bot1 = true; game.level = 6; spawnBot(); o.l6bot1 = !!game.bot;
+      save.bot1 = false; game.dunyaTuru = true; game.level = 12; spawnBot(); o.tur = !!game.bot; game.dunyaTuru = false;
+      // ikinci bot: yalnız extraBot && bot1
+      save.extraBot = true; save.bot1 = false; game.level = 1; spawnBot(); o.ikiBot1yok = !!game.bot2;
+      save.bot1 = true; spawnBot(); o.ikiBot1var = !!game.bot2;
+      save.extraBot = false; save.bot1 = false;
+      online.mode = 'host'; game.level = 1; spawnBot(); o.cevrimici = !!game.bot; online.mode = null;
+      return o;
+    });
+    sina('deneme botu: L1 ve L5 var, L6 botsuz yok, bot1 ile var', () => {
+      assert.equal(r.l1, true); assert.equal(r.l5, true); assert.equal(r.l6, false); assert.equal(r.l6bot1, true);
+    });
+    sina('6. bölüme botsuz geçince bir kez bildirim; Dünya Turu\'nda bot her zaman var; çevrimiçinde yok', () => {
+      assert.equal(r.gecis.level, 6); assert.equal(r.gecis.bot, false);
+      assert.ok(r.toast.includes('Bot burada ayrılıyor'), r.toast);
+      assert.equal(r.tur, true); assert.equal(r.cevrimici, false);
+    });
+    sina('ikinci bot: bot1 yokken doğmaz, bot1 ile doğar', () => { assert.equal(r.ikiBot1yok, false); assert.equal(r.ikiBot1var, true); });
+  }
+
+  // 15. pet ve bot fiyatları, güç sırası; 16. mağaza satırları; 17. emek alt/üst sınırı
+  {
+    const r = await p.evaluate(() => {
+      const o = { cost: Object.fromEntries(Object.keys(PETLER).map((k) => [k, PETLER[k].cost])), dps: Object.fromEntries(Object.keys(PETLER).map((k) => [k, PETLER[k].hasar / PETLER[k].ara])) };
+      o.bot1Fiyat = DENGE.bot1Fiyat; o.botDeneme = DENGE.botDeneme;
+      const satir = (ad) => [...document.querySelectorAll('#shop-content .shop-item')].find((e) => e.textContent.includes(ad));
+      save.para = 1e7; save.bot1 = false; save.extraBot = false; online.mode = null;
+      openShop(); showShopTab('upgrades');
+      const b1 = satir('Yardımcı Bot'), b2 = satir('İkinci Bot');
+      o.sira = [...document.querySelectorAll('#shop-content .shop-item')].indexOf(b1) < [...document.querySelectorAll('#shop-content .shop-item')].indexOf(b2);
+      o.b1 = { metin: b1.querySelector('button').textContent.trim(), kapali: b1.querySelector('button').disabled };
+      o.b2kapali = { metin: b2.querySelector('button').textContent.trim(), kapali: b2.querySelector('button').disabled };
+      save.bot1 = true; refreshShop();
+      o.b2acik = { metin: satir('İkinci Bot').querySelector('button').textContent.trim(), kapali: satir('İkinci Bot').querySelector('button').disabled };
+      o.b1alindi = satir('Yardımcı Bot').querySelector('button').textContent.trim();
+      save.bot1 = false; save.para = 0; goToMenu();
+      return o;
+    });
+    sina('pet fiyatları güç sırasında (12000 < 30000 < 60000; hasar/sn artar)', () => {
+      assert.deepEqual([r.cost.kedi, r.cost.kopek, r.cost.kus], [12000, 30000, 60000]);
+      assert.ok(r.dps.kedi < r.dps.kopek && r.dps.kopek < r.dps.kus, JSON.stringify(r.dps));
+    });
+    sina('bot fiyatları ve mağaza satırları: Yardımcı Bot 60000, İkinci Bot 250000 ve bot1 yokken kapalı', () => {
+      assert.equal(r.bot1Fiyat, 60000); assert.equal(r.botDeneme, 5); assert.equal(r.sira, true);
+      assert.ok(r.b1.metin.includes('60000') && !r.b1.kapali, JSON.stringify(r.b1));
+      assert.ok(r.b2kapali.kapali && r.b2kapali.metin.includes('Önce Yardımcı Bot'), JSON.stringify(r.b2kapali));
+      assert.ok(!r.b2acik.kapali && r.b2acik.metin.includes('250000'), JSON.stringify(r.b2acik));
+      assert.ok(r.b1alindi.includes('Alındı'), r.b1alindi);
+    });
+    // 17. emek: fiyat / (💰/dk) ≥ alt sınır; İkinci Bot medyana ≤ 40 sa
+    const dk = (f, gelir) => f / gelir;
+    sina('emek alt ve üst sınırı (medyan 150, üst çeyrek 250, usta 1600 💰/dk)', () => {
+      assert.ok(dk(r.cost.kedi, 150) >= 60);
+      assert.ok(dk(r.cost.kus, 150) >= 300 && dk(r.cost.kus, 250) >= 180);
+      assert.ok(dk(r.bot1Fiyat, 150) >= 300);
+      assert.ok(dk(250000, 1600) >= 120 && dk(250000, 150) <= 2400);
+    });
   }
 
   // 17. ucuz basamaklar aynı

@@ -321,7 +321,7 @@ try {
   // 11) İkinci bot: yalnız satın alınınca ve yalnız tek kişilikte doğar; çevrimiçi mağazada kapalı
   const pd = await sayfa();
   const bot = await pd.evaluate(() => {
-    save.extraBot = false;
+    save.extraBot = false; save.bot1 = true; // DNG2: ikinci bot artık ilk botun satın alınmasını ister
     save.selectedChar = 'kinkin'; save.selectedCostume.kinkin = 0;
     startGame(); game.paused = true;
     const tek = { bot1: !!game.bot, bot2: !!game.bot2 };
@@ -358,7 +358,7 @@ try {
     assert.equal(bot.cevrimici.bot2, false);
     assert.equal(bot.cevrimiciMagaza.metin.trim(), 'Yalnız tek kişilik');
     assert.equal(bot.cevrimiciMagaza.kapali, true);
-    assert.ok(bot.tekMagaza.metin.includes('100000'), bot.tekMagaza.metin);
+    assert.ok(bot.tekMagaza.metin.includes('250000'), bot.tekMagaza.metin); // DNG2 K2: 100000 → 250000
   });
 
   // 12) Fazladan kalp: loadSave sonrası azami kalp 4 olur (3 değil)

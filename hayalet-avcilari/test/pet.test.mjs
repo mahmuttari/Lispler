@@ -45,14 +45,14 @@ try {
   // Mağaza: al, yanına al, bırak; parası yetmeyen alamaz
   const magaza = await p.evaluate(() => {
     const r = {};
-    save.para = 1000; save.ownedPets = {}; save.pet = '';
+    save.para = 20000; save.ownedPets = {}; save.pet = ''; // DNG2 K2: kedi 12000, kuş 60000
     openShop(); showShopTab('pets');
     const dugme = (i) => document.querySelectorAll('#shop-content .shop-item button')[i];
     r.kart = document.querySelectorAll('#shop-content .shop-item').length;
     r.sekme = document.querySelectorAll('.tab-btn')[4].classList.contains('active');
-    dugme(1).click(); // kedi: 300
+    dugme(1).click(); // kedi: 12000
     r.kedi = { para: save.para, sahip: !!save.ownedPets.kedi, pet: save.pet, yazi: dugme(1).textContent };
-    r.kusKapali = dugme(3).disabled === false; // 700 para ile kuş (900) alınamaz → disabled
+    r.kusKapali = dugme(3).disabled === false; // 8000 para ile kuş (60000) alınamaz → disabled
     r.kusKapali = dugme(3).disabled;
     dugme(0).click(); // Bırak
     r.birak = save.pet;
@@ -64,12 +64,12 @@ try {
     return r;
   });
   sina('mağazada 🐾 Petler sekmesi: petsiz + 3 pet', () => { assert.equal(magaza.sekme, true); assert.equal(magaza.kart, 4); });
-  sina('kedi 300 paraya alınır ve yanına alınır', () => {
-    assert.deepEqual(magaza.kedi, { para: 700, sahip: true, pet: 'kedi', yazi: '✓ Yanında' });
+  sina('kedi 12000 paraya alınır ve yanına alınır', () => {
+    assert.deepEqual(magaza.kedi, { para: 8000, sahip: true, pet: 'kedi', yazi: '✓ Yanında' });
   });
   sina('parası yetmeyen alamaz', () => { assert.equal(magaza.kusKapali, true); });
   sina('Bırak / Yanına al; para bir kez gider; kayıt kalıcı', () => {
-    assert.equal(magaza.birak, ''); assert.deepEqual(magaza.yeniden, { pet: 'kedi', para: 700 }); assert.equal(magaza.kalici, true);
+    assert.equal(magaza.birak, ''); assert.deepEqual(magaza.yeniden, { pet: 'kedi', para: 8000 }); assert.equal(magaza.kalici, true);
   });
 
   await p.evaluate(() => {

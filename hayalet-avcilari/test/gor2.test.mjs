@@ -46,7 +46,7 @@ try {
     typeof hikayeSahneGoster === 'function' && typeof ucakGecisi === 'function' && typeof objeAnimKare === 'function');
   await p.waitForFunction(() => ['an-selale-1', 'an-selale-2', 'an-selale-3', 'yagmur-damla', 'su-halka', 'tur-damga', 'tur-kilit', 'tur-ucak-simge',
     'tur-pasaport', 'tur-ucak-yan', 'joystick-taban', 'joystick-topuz', 'ikon-parsomen', 'ikon-defter-bos',
-    'arka-gece', 'arka-kasaba', 'an-ulke-CN-1-1', 'an-ulke-CN-1-2', 'an-ulke-CN-1-3', 'an-ulke-PL-2-2', 'ulke-PL-2'].every((k) => gorsel(k)), null, { timeout: 60000 });
+    'arka-gece', 'arka-kasaba', 'ulke-CN-1', 'ulke-PL-2'].every((k) => gorsel(k)), null, { timeout: 60000 });
   await p.evaluate(() => {
     window.__kur = (ulke = null) => {
       if (game.running) endGame(false);
@@ -252,33 +252,27 @@ try {
     assert.ok(canli.duragan, 'durağan resim çizilmedi (yerleşim kaydı yok)');
     assert.ok(canli.ses >= 1, `canlı ses çalmadı (${canli.ses})`);
   });
-  // 9b) Obje (FIXG1): canlı kare durağan resmin TEK hedef dikdörtgenine, kırpmadan çizilir; kopya yok.
+  // 9b) GRS1: canlı obje kare dosyaları (an-ulke-*, an-tema5-obje1-*) paketten çıkarıldı; objeAnimCiz kare bulamayınca hiçbir şey çizmez,
+  //     hata vermez (kare dizisi çizim geometrisi FIXG1 (d) maddesinde sahte resimle sınanır).
   const kopya = await p.evaluate(() => {
     __kur('PL');
     const o = game.walls.find((w) => w.tema === 'PL' && w.tur === 'obje2');
     if (!o) return { yok: true };
-    const kayit = { walls: game.walls, waters: game.waters, spikes: game.spikes, lavas: game.lavas };
-    game.walls = [o]; game.waters = []; game.spikes = []; game.lavas = [];
-    game.W = 600; game.H = 600; game.camera = { x: o.x - 300, y: o.y - 300 };
-    o._resim = null; __ciz((x) => engelleriCiz(x)); // durağan resim çizilir, yerleşim kaydedilir
-    const Y = o.bicim._objeYerlesim;
     const kutular = [];
     const cv = document.createElement('canvas'); cv.width = 600; cv.height = 600; const x = cv.getContext('2d');
-    let kirp = 0; const od = x.drawImage.bind(x); const ok = x.clip.bind(x);
-    x.clip = (...a) => { kirp++; return ok(...a); };
-    x.drawImage = (im, ...a) => { if (im && im.src && im.src.includes('an-ulke-PL-2-2')) kutular.push(a.slice(-4).map(Math.round)); return od(im, ...a); };
-    const cizdi = objeAnimCiz(x, o, 'ulke-PL-2', 2);
-    game.walls = kayit.walls; game.waters = kayit.waters; game.spikes = kayit.spikes; game.lavas = kayit.lavas;
-    const beklenen = Y && !Y.kapak && Y.kayit ? Y.kayit.map((q) => q.map(Math.round)) : [];
-    return { yok: false, ok: cizdi, kapak: Y && Y.kapak, kutular, beklenen, kirp };
+    const od = x.drawImage.bind(x);
+    x.drawImage = (im, ...a) => { kutular.push(a.slice(-4)); return od(im, ...a); };
+    let hata = null, cizdi = null;
+    try { cizdi = objeAnimCiz(x, o, 'ulke-PL-2', 2); } catch (e) { hata = e.message; }
+    return { yok: false, cizdi, hata, kutular, dosyaVar: Object.keys(GORSEL).some((k) => k.startsWith('an-ulke-') || k.startsWith('an-tema5-obje1-')), liste: Object.keys(GORSEL_LISTESI).some((k) => k.startsWith('an-ulke-') || k.startsWith('an-tema5-obje1-')) };
   });
-  sina('canlı ülke objesi: kare durağan resmin tek kırpmasız hedef dikdörtgenine çizilir', () => {
+  sina('canlı obje kare dosyaları paketten çıktı: objeAnimCiz kare bulamaz, çizmez, hata vermez (GRS1)', () => {
     assert.ok(!kopya.yok, 'PL obje2 bulunamadı');
-    assert.equal(kopya.ok, true);
-    assert.equal(kopya.kapak, false);
-    assert.equal(kopya.kirp, 0, `clip ${kopya.kirp}`);
-    assert.equal(kopya.kutular.length, 1, JSON.stringify(kopya));
-    assert.deepEqual(kopya.kutular, kopya.beklenen);
+    assert.equal(kopya.hata, null);
+    assert.equal(kopya.cizdi, false);
+    assert.equal(kopya.kutular.length, 0, JSON.stringify(kopya.kutular));
+    assert.equal(kopya.dosyaVar, false, 'an-ulke-*/an-tema5-obje1-* görseli yüklendi');
+    assert.equal(kopya.liste, false, 'GORSEL_LISTESI hâlâ an-ulke-*/an-tema5-obje1-* anahtarı taşıyor');
   });
 
   sina('canlı ülke objesi: kareler yokken canlı katman yok', () => {

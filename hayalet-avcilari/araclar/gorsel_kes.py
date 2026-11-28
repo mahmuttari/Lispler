@@ -129,17 +129,8 @@ ANIMASYON = {
     # ve dikine zıplayan balık (oyun yönünü aynalar)
     'Z32': [('selale2', [1, 2, 3], 256), ('selale3', [4, 5, 6], 256)],
     'Z33': [('balik', [1, 2, 3, 4, 5, 6], 192)],
-    # R51–R59: ülke objelerindeki canlıların küçük döngüleri (üst satır 1. obje, alt satır 2. obje; 1. kare durağan objenin aynısı).
-    # Anahtar an-<obje>-1..3: kod durağan <obje> yerine arada (4-8 sn'de bir) 1-2-3-2-1 oynatır.
-    'R51': [('ulke-CN-1', [1, 2, 3], 256), ('ulke-ID-1', [4, 5, 6], 256)],
-    'R52': [('ulke-PL-1', [1, 2, 3], 256), ('ulke-PL-2', [4, 5, 6], 256)],
-    'R53': [('ulke-CI-2', [1, 2, 3], 256), ('ulke-ZA-2', [4, 5, 6], 256)],
-    'R54': [('ulke-MG-2', [1, 2, 3], 256), ('ulke-KE-1', [4, 5, 6], 256)],
-    'R55': [('ulke-KE-2', [1, 2, 3], 256), ('ulke-ET-2', [4, 5, 6], 256)],
-    'R56': [('ulke-SD-2', [1, 2, 3], 256), ('ulke-IN-2', [4, 5, 6], 256)],
-    'R57': [('ulke-BD-2', [1, 2, 3], 256), ('ulke-CA-2', [4, 5, 6], 256)],
-    'R58': [('ulke-MX-2', [1, 2, 3], 256), ('ulke-PE-2', [4, 5, 6], 256)],
-    'R59': [('ulke-BR-1', [1, 2, 3], 256), ('tema5-obje1', [4, 5, 6], 256)],
+    # R51–R59 (ülke objelerindeki canlıların an-<obje>-1..3 kare dizileri) kaldırıldı (GRS1, kullanıcı onayı): kare dizisi çizilmiyor
+    # (engeller.js OBJE_KARE_DIZISI = false), canlanma pr-* parçalarıyla; bu paftalar yeniden kesilse de kare üretilmez.
     # HIK3: hikâye animasyonları (gorsel/hamhikaye/A01–A03): eve dönen hayalet (final), yanan fener (defter), hatıra pırıltısı
     'A01': [('hikaye-hayalet', [1, 2, 3, 4, 5, 6], 192)],
     'A02': [('hikaye-fener', [1, 2, 3, 4, 5, 6], 256)],
@@ -1190,8 +1181,9 @@ def sandik_hucreleri(liste, yer, pafta, tarif, resim, hucreler):
     print(f'✓ {pafta} (sandık, ölçek {oran:.4f})')
 
 
-# Evler 16 resim + 16 parça: toplam görsel bütçesi (gorsel.test) sınırda olduğundan 88 yerine 60 (256 px'te fark görünmez)
-EV_KALITE = 60
+# Evler 16 resim + 16 parça: öbür pr-* parçalarıyla aynı standart kalite (GRS1: canlı obje kare dizileri paketten çıkınca bütçede yer açıldı;
+# EV1'de bütçe sınırda olduğundan geçici olarak 60 idi)
+EV_KALITE = 88
 
 
 def ev_seritleri(resim, ara=64, bosluk=6):

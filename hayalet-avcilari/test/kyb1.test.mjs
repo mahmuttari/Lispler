@@ -1,6 +1,9 @@
 // Hayalet Avcıları: KYB1 — köprü ile ana yollar tam karşılıklı bağlanır (Bölüm 4 ekran görüntüsü).
-// Kural: gelen yol köprüye eksen boyunca (y = geçit cy) düz gelip köprü resminin sol ucunun içinde biter,
+// Kural: gelen yol köprüye eksen boyunca düz gelip köprü resminin sol ucunun içinde biter,
 // giden yol sağ uçtan başlayıp ~100 birim eksende düz gider; yol köprüye yandan yanaşmaz, uçlar yolsuz kalmaz.
+// KYB2: eksen geçit cy'si değil GÜVERTE MERKEZİDİR (cy + 30 − kemer/2: resmin ayak çizgisi; KOPRU_RESIM tablosundan
+// testte bağımsız hesaplanır). Köprü ucunun 10 birim dışında yol bandı hem güverte merkezini hem kutu yüksekliğinin
+// %80 çizgisini (alt kulelerin ışıklı kapısı / kule tabanı) kapsar; kapsama 6 birim payla sınanır.
 // Çalıştırma: node test/kyb1.test.mjs   (Playwright + Chromium; ağ ve Firebase gerekmez)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -60,7 +63,17 @@ try {
       return d.zones.map((z, i) => {
         const g = z.gate, K = yolculukKopruKutu(ak, (g.x0 + g.x1) / 2, g.cy);
         const gel = (yollar[i] && yollar[i].ornekler) || [], gid = (yollar[i + 1] && yollar[i + 1].ornekler) || [];
-        return { i, cy: g.cy, K: { x: K.x, w: K.w }, gel: gel.map((o) => ({ x: o.x, y: o.y })), gid: gid.map((o) => ({ x: o.x, y: o.y })) };
+        const v = KOPRU_RESIM[ak], s = Math.min(1.2, Math.max(1, 46 / ((v[2] - v[1]) * v[0]))), hh = v[0] * s;
+        const yc = g.cy + 30 - v[3] / 2; // güverte merkezi
+        const y80 = yc - ((v[1] + v[2]) / 2) * hh + 0.8 * hh; // kutu üstü + %80 yükseklik
+        const bant = (liste, x) => { // x'teki yol bandı [üst, alt]
+          for (let j = 0; j + 1 < liste.length; j++) {
+            const a = liste[j], c = liste[j + 1];
+            if ((a.x - x) * (c.x - x) <= 0 && a.x !== c.x) { const t = (x - a.x) / (c.x - a.x); const y = a.y + (c.y - a.y) * t, w = a.w + (c.w - a.w) * t; return [y - 32 * w, y + 32 * w]; }
+          }
+          return null;
+        };
+        return { i, cy: yc, y80, bantGel: bant(gel, K.x - 10), bantGid: bant(gid, K.x + K.w + 10), K: { x: K.x, w: K.w }, gel: gel.map((o) => ({ x: o.x, y: o.y, w: o.w })), gid: gid.map((o) => ({ x: o.x, y: o.y, w: o.w })) };
       });
     };
   });
@@ -89,6 +102,13 @@ try {
         assert.ok(bant.length >= 3, `bantta ${bant.length} örnek`);
         const sapma = Math.max(...bant.map((o) => Math.abs(o.y - cy)));
         assert.ok(sapma <= 10, `eksenden sapma ${sapma.toFixed(1)}`);
+      });
+      sina(`${ad} köprü ${k.i + 1}: köprü ucunun 10 birim dışında yol bandı güverte merkezini ve %80 çizgisini kapsar`, () => {
+        for (const [yon, bant] of [['gelen', k.bantGel], ['giden', k.bantGid]]) {
+          assert.ok(bant, `${yon} yol bandı yok`);
+          assert.ok(bant[0] <= cy + 6 && bant[1] >= cy - 6, `${yon}: güverte merkezi ${cy.toFixed(0)} bantta değil [${bant.map((q) => q.toFixed(0))}]`);
+          assert.ok(bant[1] >= k.y80 - 6, `${yon}: %80 çizgisi ${k.y80.toFixed(0)} bantta değil [${bant.map((q) => q.toFixed(0))}]`);
+        }
       });
     }
   }

@@ -805,6 +805,19 @@
     }
     ornekler[0] = { x: q[0].x, y: q[0].y, w: 1 };
     ornekler[n] = { x: q[q.length - 1].x, y: q[q.length - 1].y, w: 1 };
+    // KYB2: köprü başında yol, son ~80 birimde kademeli genişler (40 birimden içeride tam); eksen biraz kayar
+    const kafaUygula = (kafa, uzak, ters) => {
+      if (!kafa) return;
+      for (let k = 0; k <= n; k++) {
+        const dd = ters ? L - L * k / n : L * k / n;
+        const t = Math.max(0, Math.min(1, (80 - dd) / 40)), f = t * t * (3 - 2 * t);
+        if (f <= 0) continue;
+        ornekler[k].y += kafa.dy * f;
+        ornekler[k].w = Math.max(ornekler[k].w, 1 + (kafa.w - 1) * f);
+      }
+    };
+    kafaUygula(yol.kafaBas, 0, false);
+    kafaUygula(yol.kafaSon, 0, true);
     yol.ornekler = ornekler;
   }
 
@@ -1061,17 +1074,31 @@
         const KYB_DUZ = 110, KYB_PAY = 24, KYB_CIKIS = 135; // çıkış düz parçası köprü ucundan ~110 öteye uzanır
         const kopruKutu = (g) => typeof yolculukKopruKutu === "function" && typeof yolculukKopruTabloAnahtari === "function"
           ? yolculukKopruKutu(yolculukKopruTabloAnahtari(), (g.x0 + g.x1) / 2, g.cy) : null;
+        // KYB2: yol ekseni güverte merkezidir (kutu ve tablodan hesaplanır, resim yüklenmesine bağlı değil).
+        // Köprü başında bant güvertenin üst kenarından kutu yüksekliğinin %80'ine (ışıklı kapı / kule tabanı) açılır:
+        // eksen güverte merkezinden en çok 9 birim aşağı kayar (uç noktalar bu eksende kalır), genişlik gerisini karşılar.
+        const kopruEksen = (g, K) => {
+          if (!K) return g.cy;
+          const yc = (K.gUst + K.gAlt) / 2;
+          return yc + Math.max(-9, Math.min(9, (K.gUst + K.y + 0.8 * K.h) / 2 - yc));
+        };
+        const kopruKafa = (K, ey) => {
+          if (!K) return null;
+          const ust = K.gUst, alt = K.y + 0.8 * K.h;
+          return { dy: 0, w: Math.max(1, (Math.max(ey - ust, alt - ey) + 4) / 32) };
+        };
         let onceki = yolculukBaslangic();
         let oncekiDuz = null; // önceki köprüden çıkan düz parça: [{x,y}, {x,y}]
+        let oncekiKafa = null; // önceki köprünün baş genişlemesi
         for (let i = 0; i < d.zones.length; i++) {
           const z = d.zones[i];
-          const g = z.gate, K = kopruKutu(g);
+          const g = z.gate, K = kopruKutu(g), yc = kopruEksen(g, K);
           const bas = oncekiDuz ? oncekiDuz : [onceki];
           const basSon = bas[bas.length - 1];
           // Köprüye ~KYB_DUZ yakın ya da köprünün altına düşen şablon noktaları atılır (yol geri dönmesin)
           const solSinir = K ? K.x - KYB_DUZ - 8 : g.x0 - 40;
           const sagSinir = oncekiDuz ? basSon.x + 8 : -Infinity;
-          const son = K ? [{ x: K.x - KYB_DUZ, y: g.cy }, ...(g.x0 - 40 > K.x - KYB_DUZ && g.x0 - 40 < K.x + KYB_PAY ? [{ x: g.x0 - 40, y: g.cy }] : []), { x: K.x + KYB_PAY, y: g.cy }] : [{ x: g.x0 - 40, y: g.cy }];
+          const son = K ? [{ x: K.x - KYB_DUZ, y: yc }, ...(g.x0 - 40 > K.x - KYB_DUZ && g.x0 - 40 < K.x + KYB_PAY ? [{ x: g.x0 - 40, y: yc }] : []), { x: K.x + KYB_PAY, y: yc }] : [{ x: g.x0 - 40, y: g.cy }];
           let noktalar;
           if (Array.isArray(z._sablonYol) && z._sablonYol.length) {
             // YER1: şablonun "yol" noktaları ana patikaya yön verir
@@ -1084,13 +1111,14 @@
             for (const p of son.slice(1)) noktalar.push(p);
           }
           const yol = { noktalar, gen: 64 };
-          if (K) { yol.duzSon = KYB_DUZ + KYB_PAY; if (oncekiDuz) yol.duzBas = KYB_CIKIS; }
+          if (K) { yol.duzSon = KYB_DUZ + KYB_PAY; yol.kafaSon = kopruKafa(K, yc); if (oncekiDuz) { yol.duzBas = KYB_CIKIS; yol.kafaBas = oncekiKafa; } }
           yollar.push(yol);
           // Nehir şeridi atlanır; sonraki parça köprünün sağ ucundan başlar
           if (K) {
             const bx = K.x + K.w - KYB_PAY;
-            oncekiDuz = [{ x: bx, y: g.cy }, ...(g.x1 + 40 > bx && g.x1 + 40 < bx + KYB_CIKIS ? [{ x: g.x1 + 40, y: g.cy }] : []), { x: bx + KYB_CIKIS, y: g.cy }];
-          } else { onceki = { x: g.x1 + 40, y: g.cy }; oncekiDuz = null; }
+            oncekiDuz = [{ x: bx, y: yc }, ...(g.x1 + 40 > bx && g.x1 + 40 < bx + KYB_CIKIS ? [{ x: g.x1 + 40, y: yc }] : []), { x: bx + KYB_CIKIS, y: yc }];
+            oncekiKafa = kopruKafa(K, yc);
+          } else { onceki = { x: g.x1 + 40, y: g.cy }; oncekiDuz = null; oncekiKafa = null; }
         }
         {
           const bas = oncekiDuz ? oncekiDuz : [onceki];
@@ -1098,7 +1126,7 @@
           // Arena girişi köprü ucundan önceyse (arena köprüye bitişik) yol eksende düz biter, geri dönmez
           const arenayaDuz = oncekiDuz && bas[bas.length - 1].x >= d.arena.x0 - 60;
           const yol = { noktalar: arenayaDuz ? bas.slice() : oncekiDuz ? bas.slice(0, -1).concat(arenaNokta) : arenaNokta, gen: 64 };
-          if (oncekiDuz) yol.duzBas = KYB_CIKIS;
+          if (oncekiDuz) { yol.duzBas = KYB_CIKIS; yol.kafaBas = oncekiKafa; }
           yollar.push(yol);
         }
       }

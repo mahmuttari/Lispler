@@ -100,8 +100,13 @@ try {
       waters: game.waters.map((o) => [o.x, o.y, o.w, o.h]),
       yuvalar: game.yuvalar.map((o) => [o.x, o.y, o.r]),
     });
+    // (c) şablon duvar/obje sayısının normal kaldığını ölçer: yalnız gerçek duvar/obje sayılır. Süs donatısının çarpışma
+    // kutusu şablonun donatı kümeleriyle meşru olarak değişir; yuva kutusu yuva sayısıyla aynı satırda zaten birebir
+    // karşılaştırılıyor; sınır (ilk 4) ve geçit kutuları harita iskeletidir (UST1 takip: donatı kutusu sayısı yuvaların
+    // yerine bağlı olduğu için madde rastlantıyla kırılıyordu).
     window.__sayilar = () => ({
-      walls: game.walls.length, waters: game.waters.length, yuvalar: game.yuvalar.length,
+      walls: game.walls.filter((o, i) => i >= 4 && !o.donati && !o.yuva && !o.gecit).length,
+      waters: game.waters.length, yuvalar: game.yuvalar.length,
       spikes: game.spikes.length, lavas: game.lavas.length,
     });
     window.__harita = (lay, i) => {

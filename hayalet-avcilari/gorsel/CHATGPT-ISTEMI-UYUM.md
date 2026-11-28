@@ -525,6 +525,103 @@ is correct.
 No text.
 ```
 
+### Z36: ejder ve ara papağanı, taban + parçalar (saydam, 2 obje x 3 hücre) — PARTİ 1
+
+Kullanıcı (28 Kasım 2026): "tüm animasyonlar mümkün olanları kodlarla sağlayalım, olmayanlarda resimlerin üzerinde oynayan kısımlarda
+parça resimlerle sağlayalım". 1. satır Wawel ejderi (alev), 2. satır ara papağanı (iki kanat). Anlam: leylek pilotundaki (Z34) kalıp.
+Ekler: `U06.png`, `www/gorsel/ulke-PL-1.webp`, `www/gorsel/ulke-BR-1.webp`.
+Kesim: 1 pr-ulke-PL-1-taban, 2 pr-ulke-PL-1-alev, 3 boş; 4 pr-ulke-BR-1-taban, 5 pr-ulke-BR-1-kanat-kapali, 6 pr-ulke-BR-1-kanat-acik;
+her satırda taban en büyük kenar 256 px, parçalar o satırın tabanıyla aynı ölçekte.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (a green stone-like dragon statue on a rock, and a scarlet macaw in a jungle
+tree): the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high three-quarter
+angle, one soft light from the UPPER LEFT. Original art only. The attached pictures are squashed into squares; keep the true
+proportions of the objects as you know them from the pictures.
+
+Sheet Z36: TWO PROPS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px
+cells). ROW 1 (cells 1-3) is the dragon, ROW 2 (cells 4-6) is the macaw. The game stacks these parts and moves them, so every part must
+be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with nothing else in its cell. NO cast shadow
+on the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4) must fit completely inside the central
+380 x 380 px of its 512 px cell, with at least 66 px of empty transparent space on EVERY side (also on the right); nothing may touch or
+cross a cell border, and no cell may spill into the next one. If a drawing would be bigger, draw it smaller. Cell 3 stays completely
+EMPTY and transparent.
+1. DRAGON BASE, WITHOUT ANY FIRE: the same dragon statue on its rock with mossy bushes as in the first attached picture, same pose,
+   same open roaring mouth, but NO flame, NO fire glow, NO smoke at all: the open mouth is simply empty (pink-orange mouth inside,
+   teeth). About 290 x 340 px, centred in the cell.
+2. THE FLAME ONLY: one stream of fire with a bright yellow core and orange-red edges, pointing to the LEFT, wide and rounded at its
+   RIGHT end (the end that sits in the dragon's mouth, a clean round edge, this is the pivot) and tapering to a flickering tip at the
+   LEFT. Flat even colours, no smoke, no sparks. Drawn straight and horizontal.
+3. EMPTY.
+4. MACAW BASE, WITHOUT ITS WING: the same jungle tree, toucan, branch, leaves and red heliconia flowers as in the second attached
+   picture. The scarlet macaw (white face patch, big pale beak, facing LEFT) sits on the right branch with its feet and its long red
+   TAIL as before, but it has NO WING of any kind: not folded, not outlined, no feather rows on its side. Its body is a smooth, plump,
+   plain red bird body (head, chest, back and flank in one smooth red shape, like a bird whose wings were erased), because the wing
+   is a separate part. About 340 x 330 px, centred in the cell. Everything else in the tree stays exactly as it was.
+5. FOLDED WING ONLY (resting): the macaw's closed wing, as it lies along the body: red covert feathers at the top, a yellow band,
+   then blue flight feathers pointing down and back. The shoulder joint is at the UPPER end of the part, a small rounded red stub.
+6. OPEN WING ONLY: the same wing spread out and raised, feathers fanned like a hand: red at the shoulder, then yellow, then long blue
+   flight feathers. The shoulder joint is a small rounded red stub at the LOWER LEFT end of the part; the wing fans out to the upper
+   right. Nothing else attached.
+SCALE IS CRITICAL: use ONE pixel scale per row, the one of the base in that row. Row 1, measured in the scale of cell 1: the dragon
+statue is about 290 px wide and 340 px tall; the flame is only about 85 px long and 45 px tall (less than a fifth of the cell
+width). Row 2, measured in the scale of cell 4: the whole base is about 340 px wide; the macaw's body is about 62 px wide and 100 px
+tall without its tail; the folded wing is only about 65 px wide and 80 px tall; the open wing is only about 125 px long and 75 px wide.
+Relative to the base of its own row: the flame is at most 30 percent of the dragon base's width; the folded wing is about 20 percent and
+the open wing about 36 percent of the macaw base's width. Do NOT enlarge the parts to fill their cells: they will look small in
+their 512 px cells and that is correct.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 30 degrees. No text.
+```
+
+### Z37: tavus ve fil, taban + parçalar (saydam, 2 obje x 3 hücre) — PARTİ 1
+
+Kullanıcı (28 Kasım 2026): aynı karar (Z36). 1. satır Hint tavusu (kuyruk), 2. satır fil ailesi (hortum).
+Ekler: `U06.png`, `www/gorsel/ulke-IN-2.webp`, `www/gorsel/ulke-CI-2.webp`.
+Kesim: 1 pr-ulke-IN-2-taban, 2 pr-ulke-IN-2-kuyruk-kapali, 3 pr-ulke-IN-2-kuyruk-acik; 4 pr-ulke-CI-2-taban, 5 pr-ulke-CI-2-hortum,
+6 pr-ulke-CI-2-hortum-kalkik; her satırda taban en büyük kenar 256 px, parçalar o satırın tabanıyla aynı ölçekte.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (peacocks by a lotus pond with a sandstone pavilion, and an elephant family
+on grass): the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high
+three-quarter angle, one soft light from the UPPER LEFT. Original art only. The attached pictures are squashed into squares; keep the
+true proportions of the objects as you know them from the pictures.
+
+Sheet Z37: TWO PROPS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px
+cells). ROW 1 (cells 1-3) is the peacock pond, ROW 2 (cells 4-6) is the elephant family. The game stacks these parts and moves them, so
+every part must be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with nothing else in its cell.
+NO cast shadow on the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4) must fit completely inside the
+central 380 x 380 px of its 512 px cell, with at least 66 px of empty transparent space on EVERY side (also on the right); nothing may
+touch or cross a cell border, and no cell may spill into the next one. If a drawing would be bigger, draw it smaller.
+1. PEACOCK POND BASE, WITHOUT THE BIG PEACOCK'S TRAIN: the same scene as the first attached picture: sandstone pavilion with the small
+   peacock inside, lotus flowers, lily pads, rocks, green bushes. The big blue peacock stands on its rock at the left, same pose,
+   but it has NO long train: only a short rounded rump with a small tuft where the train joins. Everything the long train used to
+   cover (the pond water, a lily pad, the rocks and the left edge of the pond) is painted completely, as if the train had never been
+   there. About 340 x 330 px, centred in the cell.
+2. FOLDED TRAIN ONLY (resting): the big peacock's long train hanging down and back, green and blue with golden-ringed eye spots,
+   gently curving, as it hangs in the first attached picture. The joint where it meets the peacock is at the UPPER RIGHT end, a small
+   rounded stub.
+3. OPEN FAN ONLY: the same train spread into a wide half-circle fan seen from the front, fanned feathers with many golden-ringed blue
+   eye spots on green. The joint is a small rounded stub at the BOTTOM CENTRE of the fan (the pivot); the fan opens upward from it.
+   Nothing else attached.
+4. ELEPHANT BASE, WITHOUT THE BIG ELEPHANT'S TRUNK: the same elephant family on grass as in the second attached picture. The big
+   elephant on the left keeps its face, eyes, ears and both tusks, but it has NO trunk: between the tusks its face ends in a short
+   rounded nose base (a clean stub about 25 px long). Everything that the hanging trunk used to cover (its chest, legs and the grass,
+   and the edge of the baby elephant) is painted completely. The baby and the second adult stay exactly as they were. About 340 x 300
+   px, centred in the cell.
+5. TRUNK ONLY, HANGING (resting): the big elephant's trunk as it hangs straight down in the second attached picture, wrinkled grey-brown,
+   a little curled at the tip. The joint where it meets the face is at the TOP, a round stub (the pivot).
+6. TRUNK ONLY, RAISED: the same trunk lifted and curled upward as if trumpeting, tip curled. The joint is a round stub at the BOTTOM
+   end of the part. Nothing else attached.
+SCALE IS CRITICAL: use ONE pixel scale per row, the one of the base in that row. Row 1, measured in the scale of cell 1: the whole
+base is about 340 px wide; the big peacock's body is only about 40 px wide; the folded train is only about 80 px wide and 130 px tall;
+the open fan is only about 175 px wide and 105 px tall. Row 2, measured in the scale of cell 4: the whole base is about 340 px wide;
+the big elephant's head is about 115 px wide; the hanging trunk is only about 40 px wide and 80 px long; the raised trunk about 52 px
+wide and 105 px tall. Relative to the base of its own row: the open fan is at most 50 percent of the pond base's width and the folded train about 23 percent;
+the hanging trunk is about 12 percent and the raised trunk about 16 percent of the elephant base's width. Do NOT enlarge the parts to
+fill their cells: they will look small in their 512 px cells and that is correct.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 30 degrees. No text.
+```
+
 ## 5. Kodlama notları (görev tanımı için)
 
 ### 5.1 Kesici (`araclar/gorsel_kes.py`)

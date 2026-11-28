@@ -1121,6 +1121,11 @@ PARCA_PAFTALAR = {
     'Z38': [('ulke-ZA-2', ['taban', 'yuzgec-sol', 'yuzgec-sag'], 256), ('ulke-KE-2', ['taban', 'boyun', None], 256)],
     'Z39': [('ulke-MG-2', ['taban', 'kuyruk', None], 256), ('ulke-CA-2', ['taban', 'kuyruk', None], 256)],
     'Z41': [('ulke-KE-1', ['taban', 'bas', None], 256), ('tema5-obje1', ['taban', 'kanat-sol', 'kanat-sag'], 256)],
+    # Parti 3 (Z52: deve başı + yalnız yeni hortumsuz fil tabanı)
+    'Z42': [('ulke-CN-1', ['taban', 'kol', None], 256), ('ulke-PE-2', ['taban', 'kulak', None], 256)],
+    'Z43': [('ulke-MX-2', ['taban', 'solungac-sol', 'solungac-sag'], 256), ('ulke-BD-2', ['taban', 'kuyruk', None], 256)],
+    'Z44': [('ulke-ID-1', ['taban', 'dil', None], 256), ('ulke-ET-2', ['taban', 'kol', None], 256)],
+    'Z52': [('ulke-SD-2', ['taban', 'bas', None], 256), ('ulke-CI-2', ['taban', None, None], 256)],
     # Sandık: 1-4 ortak ölçek (taban en büyük kenar 192 px), 5-6 kendi ölçeğinde (en büyük kenar 128 / 96 px); anahtarlar tam yazılı
     'Z40': {'adlar': ['pr-sandik-taban', 'pr-sandik-kapak', 'sandik-kapali', 'sandik-acik', 'pk-esya', 'ui-sureli'], 'en': 192, 'tek': {4: 128, 5: 96}},
     # Girilebilir evler (EV-SARTNAME.md §7): sütun sütun; üst satır taban (kapalı kapı), alt satır aynı sütunun açık kapı parçası

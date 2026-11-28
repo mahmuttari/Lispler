@@ -960,6 +960,191 @@ DOOR SIZE MATCH: the dark doorway opening you see into in the part must be exact
 SCALE IS CRITICAL: do NOT enlarge the door part to fill its cell; it will look small in its 512 px cell and that is correct.
 ```
 
+### Z42: panda ve lama, taban + parçalar (saydam, 2 obje x 3 hücre) — PARTİ 3
+
+Kullanıcı (28 Kasım 2026): aynı karar (Z36). 1. satır pandalar (ulke-CN-1, bambu tutan kol), 2. satır lamalar (ulke-PE-2, büyük lamanın bir kulağı).
+Ekler: `U06.png`, `www/gorsel/ulke-CN-1.webp`, `www/gorsel/ulke-PE-2.webp`.
+Kesim: 1 pr-ulke-CN-1-taban, 2 pr-ulke-CN-1-kol, 3 boş; 4 pr-ulke-PE-2-taban, 5 pr-ulke-PE-2-kulak, 6 boş;
+her satırda taban en büyük kenar 256 px, parçalar o satırın tabanıyla aynı ölçekte.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (a panda with her cub among bamboo, and two llamas with colourful
+blankets on grass): the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high
+three-quarter angle, one soft light from the UPPER LEFT. Original art only. The attached pictures are squashed into squares; keep the
+true proportions of the objects as you know them from the pictures.
+
+Sheet Z42: TWO PROPS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px
+cells). ROW 1 (cells 1-3) is the pandas, ROW 2 (cells 4-6) is the llamas. The game stacks these parts and moves them, so every part
+must be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with nothing else in its cell. NO cast
+shadow on the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4) must fit completely inside the
+central 380 x 380 px of its 512 px cell, with at least 66 px of empty transparent space on EVERY side (also on the right); nothing may
+touch or cross a cell border, and no cell may spill into the next one. If a drawing would be bigger, draw it smaller. Cells 3 and 6
+stay completely EMPTY and transparent.
+1. PANDA BASE, WITHOUT THE MOTHER'S EATING ARM: the same scene as the first attached picture: the big panda sitting among the bamboo,
+   the sleeping cub in front, rocks, grass. The big panda keeps her head, body, legs and her other arm, but her RIGHT arm (on the
+   right side of the picture, the one that holds the bamboo stalk to her mouth) is missing together with the bamboo stalk and the
+   leaves it held: her shoulder there is a smooth, rounded black fur shoulder (NOT a sawn-off cut) and her mouth is a plain happy
+   smile with no food. Everything the arm and the stalk used to cover (her white chest, belly and the bamboo behind) is painted
+   completely. The cub and everything else stay exactly as they were. About 340 x 310 px, centred in the cell.
+2. ARM WITH BAMBOO ONLY: that arm, plump black fur, with its paw gripping a short green bamboo stalk that has two fresh leaves
+   on it, held up in front of the mouth exactly as in the first attached picture. The shoulder end is a rounded black stub at the
+   LOWER RIGHT end of the part (the pivot). Nothing else attached.
+3. EMPTY.
+4. LLAMA BASE, WITHOUT ONE EAR: the same scene as the second attached picture: the tall cream llama with the colourful blanket and
+   tassels, the smaller tan llama beside her, grass, small rocks. The tall llama keeps everything, including her LEFT ear (the one
+   on the left of the picture) but her RIGHT ear (the one on the right of the picture, pink inside) is missing: where it sat the
+   head is a smooth, fluffy cream crown of fur, as if she had no right ear at all. The small llama stays exactly as it was with
+   both ears. About 340 x 300 px, centred in the cell.
+5. EAR ONLY: the tall llama's right ear alone: a long, upright, soft cream ear, pink inside, the lower end a small rounded fluffy
+   stub (the pivot). Drawn straight and upright, in the same pose it has in the second attached picture.
+6. EMPTY.
+SCALE IS CRITICAL: use ONE pixel scale per row, the one of the base in that row. Row 1, measured in the scale of cell 1: the whole
+base is about 340 px wide; the big panda's head is about 85 px wide; the arm with the bamboo is only about 70 px wide and 85 px tall.
+Row 2, measured in the scale of cell 4: the whole base is about 340 px wide; the tall llama's head is about 55 px wide; the ear is
+only about 20 px wide and 55 px tall. Relative to the base of its own row: the panda's arm is at most 22 percent of the base's width;
+the llama's ear is at most 8 percent of the base's width. Do NOT enlarge the parts to fill their cells: they will look tiny in their
+512 px cells and that is correct. THE BASE MUST NOT CONTAIN A COPY OF THE PART: the arm and the ear appear ONLY in their own cells,
+never also painted on the base.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 50 degrees. No text.
+```
+
+### Z43: aksolotl ve kaplan, taban + parçalar (saydam, 2 obje x 3 hücre) — PARTİ 3
+
+Kullanıcı (28 Kasım 2026): aynı karar (Z36). 1. satır aksolotl (ulke-MX-2, iki solungaç demeti), 2. satır kaplan (ulke-BD-2, kuyruk).
+Ekler: `U06.png`, `www/gorsel/ulke-MX-2.webp`, `www/gorsel/ulke-BD-2.webp`.
+Kesim: 1 pr-ulke-MX-2-taban, 2 pr-ulke-MX-2-solungac-sol, 3 pr-ulke-MX-2-solungac-sag; 4 pr-ulke-BD-2-taban, 5 pr-ulke-BD-2-kuyruk, 6 boş;
+her satırda taban en büyük kenar 256 px, parçalar o satırın tabanıyla aynı ölçekte.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (a pink axolotl in a pond with lily pads, and a tiger among mangrove
+roots): the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high
+three-quarter angle, one soft light from the UPPER LEFT. Original art only. The attached pictures are squashed into squares; keep the
+true proportions of the objects as you know them from the pictures.
+
+Sheet Z43: TWO PROPS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px
+cells). ROW 1 (cells 1-3) is the axolotl pond, ROW 2 (cells 4-6) is the tiger. The game stacks these parts and moves them, so every
+part must be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with nothing else in its cell. NO
+cast shadow on the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4) must fit completely inside the
+central 380 x 380 px of its 512 px cell, with at least 66 px of empty transparent space on EVERY side (also on the right); nothing may
+touch or cross a cell border, and no cell may spill into the next one. If a drawing would be bigger, draw it smaller. Cell 6 stays
+completely EMPTY and transparent.
+1. AXOLOTL BASE, WITHOUT ITS GILLS: the same scene as the first attached picture: the pink axolotl with its happy face, body, tail and
+   little legs floating in the turquoise pond with lily pads, a lotus flower, rocks and leaves. The axolotl has NO feathery gills at
+   all: its head is a smooth round pink head with only a small rounded pink bump on each side where the gill bunches grow. The pond
+   water and the rocks that the gills used to cover are painted completely. About 340 x 305 px, centred in the cell.
+2. LEFT GILL BUNCH ONLY: the three feathery pink-red gill stalks from the left side of the axolotl's head, fanned out to the upper
+   LEFT, as in the attached picture. The joint is a small rounded pink stub at the LOWER RIGHT end of the part (the pivot).
+3. RIGHT GILL BUNCH ONLY: the three feathery gill stalks of the right side, fanned out to the upper RIGHT, the mirror of the left bunch
+   but drawn on its own. The joint is a small rounded pink stub at the LOWER LEFT end of the part (the pivot).
+4. TIGER BASE, WITHOUT ITS TAIL: the same scene as the second attached picture: the orange striped tiger standing on a root ledge
+   among the mangrove trees, leaf bushes and shallow water with lily pads. The tiger keeps everything, but it has NO tail: its rump
+   is smooth and rounded, with only a small rounded orange stub where the tail would join. Everything the tail used to cover (the
+   mangrove roots, the water and the leaves) is painted completely. About 340 x 320 px, centred in the cell.
+5. TAIL ONLY: the tiger's long orange tail with black stripes and a black tip, hanging down and curving slightly, exactly as in the
+   second attached picture. The joint is a small rounded orange stub at the TOP end of the part (the pivot).
+6. EMPTY.
+SCALE IS CRITICAL: use ONE pixel scale per row, the one of the base in that row. Row 1, measured in the scale of cell 1: the whole base
+is about 340 px wide; the axolotl's head is about 85 px wide; each gill bunch is only about 50 px wide and 60 px tall. Row 2, measured
+in the scale of cell 4: the whole base is about 340 px wide; the tiger's body is about 95 px long; the tail is only about 28 px wide
+and 85 px long. Relative to the base of its own row: each gill bunch is at most 16 percent of the base's width; the tail is at most 9
+percent of the base's width. Do NOT enlarge the parts to fill their cells: they will look small in their 512 px cells and that is
+correct. THE BASE MUST NOT CONTAIN A COPY OF THE PART: the gills and the tail appear ONLY in their own cells, never also painted on
+the base.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 25 degrees. No text.
+```
+
+### Z44: Komodo ve gelada, taban + parçalar (saydam, 2 obje x 3 hücre) — PARTİ 3
+
+Kullanıcı (28 Kasım 2026): aynı karar (Z36). 1. satır Komodo (ulke-ID-1, büyük kertenkelenin dili), 2. satır geladalar (ulke-ET-2, büyük geladanın kolu).
+Ekler: `U06.png`, `www/gorsel/ulke-ID-1.webp`, `www/gorsel/ulke-ET-2.webp`.
+Kesim: 1 pr-ulke-ID-1-taban, 2 pr-ulke-ID-1-dil, 3 boş; 4 pr-ulke-ET-2-taban, 5 pr-ulke-ET-2-kol, 6 boş;
+her satırda taban en büyük kenar 256 px, parçalar o satırın tabanıyla aynı ölçekte.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (two Komodo dragons on a rock with green bushes, and a gelada baboon
+family with big golden manes among rocks): the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight,
+seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only. The attached pictures are squashed
+into squares; keep the true proportions of the objects as you know them from the pictures.
+
+Sheet Z44: TWO PROPS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. The PNG must have a REAL ALPHA CHANNEL: every
+background pixel fully TRANSPARENT (alpha 0), never white, never grey, no checkerboard, no haze, no soft glow around the props. TRANSPARENT
+background, grid 3 x 2 (512 px
+cells). ROW 1 (cells 1-3) is the Komodo dragons, ROW 2 (cells 4-6) is the gelada family. The game stacks these parts and moves them, so
+every part must be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with nothing else in its
+cell. NO cast shadow on the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4) must fit completely
+inside the central 380 x 380 px of its 512 px cell, with at least 66 px of empty transparent space on EVERY side (also on the right);
+nothing may touch or cross a cell border, and no cell may spill into the next one. If a drawing would be bigger, draw it smaller.
+Cells 3 and 6 stay completely EMPTY and transparent.
+1. KOMODO BASE, WITHOUT THE BIG DRAGON'S TONGUE: the same scene as the first attached picture: the big Komodo dragon on the rock, the
+   smaller one in front, bushes. The big dragon keeps everything, but its mouth is closed in a calm smile and NO tongue is visible:
+   a clean closed mouth line only. The small dragon keeps its own tongue exactly as in the attached picture. About 340 x 280 px,
+   centred in the cell.
+2. TONGUE ONLY: the big dragon's long forked red-pink tongue, pointing to the RIGHT and slightly down, straight. The root end at the
+   LEFT is a small rounded stub (the pivot), the forked tip is at the RIGHT. Same pink-red colour as in the attached picture.
+3. EMPTY.
+4. GELADA BASE, WITHOUT THE BIG GELADA'S LEFT ARM: the same scene as the second attached picture: the big gelada with the golden mane
+   and red chest patch, the two young ones, rocks, bushes and grass. The big gelada keeps everything, but his LEFT arm (on the left
+   side of the picture, the one that hangs down along his chest) is missing: his shoulder there is smooth, rounded brown fur (NOT a
+   sawn-off cut), and the fur of his chest and belly that the arm covered is painted completely. The two young ones stay exactly as
+   they were. About 340 x 315 px, centred in the cell.
+5. ARM WITH GRASS ONLY: that arm: furry brown, the dark hand holding a small tuft of green grass, hanging down along the body as it
+   hangs in the second attached picture. The shoulder end is a rounded furry stub at the TOP of the part (the pivot).
+6. EMPTY.
+SCALE IS CRITICAL: use ONE pixel scale per row, the one of the base in that row. Row 1, measured in the scale of cell 1: the whole
+base is about 340 px wide; the big dragon's head is about 90 px wide; the tongue is only about 50 px long and 14 px tall. Row 2,
+measured in the scale of cell 4: the whole base is about 340 px wide; the big gelada's head with mane is about 110 px wide; the arm
+with the grass is only about 55 px wide and 105 px tall. Relative to the base of its own row: the tongue is at most 16 percent of the
+base's width; the arm is at most 31 percent of the base's width. Do NOT enlarge the parts to fill their cells: they will look small in
+their 512 px cells and that is correct. THE BASE MUST NOT CONTAIN A COPY OF THE PART: the tongue and the arm appear ONLY in their own
+cells, never also painted on the base.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 40 degrees. No text.
+```
+
+### Z52: deve başı + hortumsuz fil tabanı (saydam, 2 satır) — PARTİ 3
+
+Kullanıcı (28 Kasım 2026): aynı karar (Z36). 1. satır develer (ulke-SD-2, öndeki devenin başı); 2. satır YALNIZ fil tabanı (ulke-CI-2): bugünkü
+tabanda iki hortum pişikti, parça üçüncü gibi duruyordu; yeni tabanda hortum HİÇ yok (hortumsuz çizilmiş yüz). Hortum parçaları yeniden üretilmez.
+Ekler: `U06.png`, `www/gorsel/ulke-SD-2.webp`, `www/gorsel/ulke-CI-2.webp`.
+Kesim: 1 pr-ulke-SD-2-taban, 2 pr-ulke-SD-2-bas, 3 boş; 4 pr-ulke-CI-2-taban (aynı adla, var olanın yerine), 5-6 boş;
+her satırda taban en büyük kenar 256 px.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (camels in a desert market with striped tents, and an elephant family on
+grass): the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high
+three-quarter angle, one soft light from the UPPER LEFT. Original art only. The attached pictures are squashed into squares; keep the
+true proportions of the objects as you know them from the pictures.
+
+Sheet Z52: TWO PROPS FOR A cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px cells). ROW 1 (cells 1-3)
+is the camel market split into animation parts, ROW 2 (cells 4-6) is ONLY the elephant scene without any trunk. The game stacks these
+parts and moves them, so every part must be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with
+nothing else in its cell. NO cast shadow on the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4)
+must fit completely inside the central 380 x 380 px of its 512 px cell, with at least 66 px of empty transparent space on EVERY side
+(also on the right); nothing may touch or cross a cell border, and no cell may spill into the next one. If a drawing would be bigger,
+draw it smaller. Cells 3, 5 and 6 stay completely EMPTY and transparent.
+1. CAMEL MARKET BASE, WITHOUT ONE CAMEL'S HEAD: the same scene as the first attached picture: the striped tents, the three camels with
+   their colourful blankets, the baskets and sacks, the sand. The camel resting in the FRONT CENTRE (kneeling, purple blanket, the one
+   whose head is near the middle of the picture) keeps its body, hump, blanket and the lower part of its neck, but has NO head: the
+   neck ends in a smooth, rounded, tan stub where the head joins (NOT a sawn-off cut). What the head used to cover (the sand, the
+   baskets and the camel behind) is painted completely. The other two camels keep their heads. About 340 x 310 px, centred in the cell.
+2. HEAD ONLY: that camel's head with its soft muzzle, small ears, big dark eyes with long lashes and the red-orange bridle, in the
+   same pose as in the attached picture, mouth closed. The lower end is a rounded tan stub where the neck joins (the pivot).
+3. EMPTY.
+4. ELEPHANT BASE, WITH NO TRUNK AT ALL: the same elephant family on grass as in the second attached picture, same frame, same size
+   and same ground line, but the big elephant on the left is drawn as an elephant WITHOUT A TRUNK: its face is a complete, smooth,
+   closed face, with big ears, eyes, both tusks, and a short rounded grey muzzle with two tiny nostril dots and a small mouth below
+   the tusks. NOTHING hangs down from the face: no trunk, no trunk stump, no trunk shadow, no sawn-off cut. The chest, front legs and
+   grass that the hanging trunk used to cover are painted completely. The baby elephant and the second adult stay exactly as in the
+   attached picture, including the baby's own small trunk. About 340 x 300 px, centred in the cell.
+5. EMPTY.
+6. EMPTY.
+SCALE IS CRITICAL: use ONE pixel scale per row. Row 1, measured in the scale of cell 1: the whole base is about 340 px wide; the
+camel's head is only about 45 px wide and 60 px tall. Row 2, measured in the scale of cell 4: the whole base is about 340 px wide; the
+big elephant's head is about 115 px wide. Relative to the base of its own row: the camel's head is at most 14 percent of the base's
+width. Do NOT enlarge the head to fill its cell: it will look small in its 512 px cell and that is correct. THE BASE MUST NOT CONTAIN A
+COPY OF THE PART: the camel's head appears ONLY in cell 2, never also painted on the base.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 8 degrees. No text.
+```
+
 ## 5. Kodlama notları (görev tanımı için)
 
 ### 5.1 Kesici (`araclar/gorsel_kes.py`)

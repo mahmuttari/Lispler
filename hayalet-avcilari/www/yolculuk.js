@@ -1576,6 +1576,204 @@ function yolculukBankSerit(z, egri, gy0, gy1) {
   try { sol = yap(-1); sag = yap(1); } catch (e) { sol = sag = null; }
   return (z._gecitSerit = sol && sag ? { im, sol, sag } : null);
 }
+// SEL2: dereyle uyumlu şelale (an-selale2 / an-selale3) ve derede sıçrayan balık (an-balik-1..6). Yalnız görsel: çarpışma, ağ ve
+// oyun kuralı değişmez. Kullanıcı (28 Kasım): "şelaleler daha uyumlu olsun dere ile ... derede de zıplayan balıklar olsun".
+// Balık: game.baliklar ({ x, y, bas, ayna, z }), harita değişince (_yolculukDuzen yeni) sıfırlanır; zaman şelalenin saatiyle.
+// Tohumlu sayaçla doğar (Math.random yok); yalnız görünen derede, köprüde ve şelalede değil; "az hareket"te hiç doğmaz.
+const BALIK = { sure: 1.15, adet: 6, olcek: 0.55, genis: 153, yuks: 192, suX: 76.5, suY: 165, enCok: 2, araMin: 2.5, araAz: 2.5 };
+
+function yolculukBalikDogur(z, egri, cam, H, vy0, vy1, zaman, bolum, ulke) {
+  if (!game.baliklar || game._baliklarDuzen !== game._yolculukDuzen) {
+    game.baliklar = [];
+    game._baliklarDuzen = game._yolculukDuzen;
+  }
+  if (yolculukAzHareket()) return;
+  if (game.baliklar.length >= BALIK.enCok) return;
+
+  if (z._balikT === undefined) {
+    z._balikT = zaman + 0.5 + 1.5 * yolculukRastgele(bolum, ulke, z.i, 600);
+    return;
+  }
+  if (zaman < z._balikT) return;
+
+  z._balikN = (z._balikN || 0) + 1;
+  const denemeSayisi = 6;
+  let bulundu = false;
+
+  for (let n = 0; n < denemeSayisi; n++) {
+    const r = (idx) => yolculukRastgele(bolum, ulke, z.i, 610 + (z._balikN - 1) * 8 + idx);
+    const aralik = vy1 - vy0 - 100;
+    if (aralik < 0) {
+      z._balikT = zaman + 0.5;
+      return;
+    }
+    const y = vy0 + 70 + r(2 * n) * aralik;
+
+    if (y < 90 || y > YOLCULUK_AYAR.worldH - 90) continue;
+    if (!(y < egri.duzUst - 10 || y > egri.duzAlt + 95)) continue;
+
+    let gecitEngel = false;
+    for (const d of (z._gecitDusmeler || [])) {
+      if (!(y < d.y - 70 || y > d.y + 60)) { gecitEngel = true; break; }
+    }
+    if (gecitEngel) continue;
+
+    if (y < cam.y + 40 || y > cam.y + H - 10) continue;
+
+    const lim = egri.yari(y) - 8 - 22;
+    if (lim < 6) continue;
+
+    const x = egri.merkez + egri.offset(y) + (r(2 * n + 1) * 2 - 1) * lim;
+
+    game.baliklar.push({
+      x: x,
+      y: y,
+      bas: zaman,
+      ayna: yolculukRastgele(bolum, ulke, z.i, 700 + z._balikN + n) < 0.5,
+      z: z.i
+    });
+    bulundu = true;
+    break;
+  }
+
+  if (bulundu) {
+    z._balikT = zaman + BALIK.araMin + BALIK.araAz * yolculukRastgele(bolum, ulke, z.i, 605 + z._balikN);
+  } else {
+    z._balikT = zaman + 0.4;
+  }
+}
+
+function yolculukBalikSil(zaman) {
+  if (!game.baliklar || game._baliklarDuzen !== game._yolculukDuzen) {
+    game.baliklar = [];
+    game._baliklarDuzen = game._yolculukDuzen;
+    return;
+  }
+  for (let i = game.baliklar.length - 1; i >= 0; i--) {
+    if (game.baliklar[i].bas + BALIK.sure < zaman) {
+      game.baliklar.splice(i, 1);
+    }
+  }
+}
+
+function yolculukBalikCiz(ctx, z, zaman) {
+  if (!game.baliklar) return;
+  const w = BALIK.genis * BALIK.olcek;
+  const h = BALIK.yuks * BALIK.olcek;
+  const pivotX = w * BALIK.suX / BALIK.genis;
+  const pivotY = h * BALIK.suY / BALIK.yuks;
+
+  for (const b of game.baliklar) {
+    if (b.z !== z.i) continue;
+    const u = (zaman - b.bas) / BALIK.sure;
+    if (u < 0 || u > 1) continue;
+    const kare = 1 + Math.min(BALIK.adet - 1, Math.floor(u * BALIK.adet));
+    const sol = b.x - pivotX;
+    const ust = b.y - pivotY;
+
+    if (b.ayna) {
+      ctx.save();
+      ctx.translate(b.x, 0);
+      ctx.scale(-1, 1);
+      animCiz(ctx, "balik", kare, -pivotX, ust, w, h);
+      ctx.restore();
+    } else {
+      animCiz(ctx, "balik", kare, sol, ust, w, h);
+    }
+  }
+}
+
+// Küçük şelale: yeni dere karesi (çeşit tohumdan, genişlik dereyi aşmaz, klasik temada dere rengine boyanır); yoksa eski yedek.
+function yolculukSelaleCiz(ctx, d, egri, vy0, vy1, zt) {
+  const cx = egri.merkez + egri.offset(d.y);
+  const ker = d.yarim - 2;
+
+  const ad = d.tohum < 0.5 ? "selale2" : "selale3";
+  const hazir = typeof animHazir === "function" ? animHazir(ad) : 0;
+
+  if (hazir === 3) {
+    const kare = typeof animDongu === "function" ? animDongu(ad, zt + d.tohum, 6) : 1;
+    const gen = d.yarim * 2 + 4;
+    const refImg = typeof gorsel === "function" ? gorsel("an-" + ad + "-1") : null;
+    if (refImg && refImg.naturalWidth) {
+      const boy = gen * refImg.naturalHeight / refImg.naturalWidth;
+      const ust = d.y - boy * 0.5;
+      const sol = cx - gen / 2;
+      const boyaRenk = typeof yolculukSelaleRengi === "function" ? yolculukSelaleRengi() : null;
+      const boyali = boyaRenk && typeof gorselRenkli === "function" ? gorselRenkli("an-" + ad + "-" + kare, boyaRenk) : null;
+      if (boyali) {
+        ctx.drawImage(boyali, sol, ust, gen, boy);
+        return;
+      }
+      if (typeof animCiz === "function" && animCiz(ctx, ad, kare, sol, ust, gen, boy)) {
+        return;
+      }
+    }
+  }
+
+  // Eski yedek çizimler (yeni kareler hazır değilse veya çizim başarısızsa)
+  // Su dudağı
+  ctx.strokeStyle = "rgba(255,255,255,0.13)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(cx - ker, d.y - 5);
+  ctx.lineTo(cx + ker, d.y - 5);
+  ctx.stroke();
+
+  // Koyu basamak çizgisi
+  ctx.strokeStyle = "rgba(0,0,0,0.38)";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(cx - ker, d.y);
+  ctx.lineTo(cx + ker, d.y);
+  ctx.stroke();
+
+  // Eski şelale kareleri (an-selale-1)
+  const sim = typeof gorsel === "function" ? gorsel("an-selale-1") : null;
+  if (sim && typeof animCiz === "function") {
+    const gen = d.yarim * 2 + 30;
+    const boy = gen * sim.naturalHeight / sim.naturalWidth;
+    const kare = typeof animDongu === "function" ? animDongu("selale", zt + d.tohum, 6) : 0;
+    const boyaRenk = kare ? (typeof yolculukSelaleRengi === "function" ? yolculukSelaleRengi() : null) : null;
+    const boyali = boyaRenk && typeof gorselRenkli === "function" ? gorselRenkli("an-selale-" + kare, boyaRenk) : null;
+    if (boyali) {
+      ctx.drawImage(boyali, cx - gen / 2, d.y - boy * 0.55, gen, boy);
+      return;
+    }
+    if (kare && animCiz(ctx, "selale", kare, cx - gen / 2, d.y - boy * 0.55, gen, boy)) {
+      return;
+    }
+  }
+
+  // Köpük bandı (düzensiz, yarı saydam)
+  ctx.beginPath();
+  for (let i = 0; i <= 8; i++) {
+    const t = i / 8;
+    const xx = cx - ker + 2 + (2 * ker - 4) * t;
+    const yy = d.y + 7 + Math.sin(i * 1.7 + d.tohum * 6) * 2;
+    if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+  }
+  ctx.strokeStyle = "rgba(255,255,255,0.7)";
+  ctx.lineWidth = 9;
+  ctx.stroke();
+
+  // Akış çizgisinin düşmede kırılıp parlaması
+  ctx.strokeStyle = "rgba(255,255,255,0.40)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 12, d.y - 12);
+  ctx.lineTo(cx - 12, d.y - 2);
+  ctx.stroke();
+
+  // Aşağı sürüklenip sönen köpük baloncukları (hareket azaltsa da sabit kalır)
+  for (let i = 0; i < 8; i++) {
+    const t = (zt * 0.55 + i * 0.37 + d.tohum * 2) % 1;
+    const bx = cx + Math.sin(i * 2.1 + zt * 2 + d.tohum * 9) * ker * 0.75;
+    const by = d.y + 8 + t * 26;
+    ctx.fillStyle = `rgba(255,255,255,${(0.7 * (1 - t)).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(bx, by, 1.2 + (i % 3) * 0.5, 0, Math.PI * 2); ctx.fill();
+  }
+}
 function yolculukGecitCiz(ctx) {
   if (!yolculukAcik() || !game._yolculukDuzen) return;
   const cam = game.camera || { x: 0, y: 0 }, W = game.W || 0, H = game.H || 0, A = YOLCULUK_AYAR;
@@ -1583,6 +1781,7 @@ function yolculukGecitCiz(ctx) {
   if (gy1 < cam.y || gy0 > cam.y + H) return;
   const th = yolculukGecitTemasi();
   const zaman = performance.now() / 1000;
+  yolculukBalikSil(zaman); // SEL2: süresi dolan balıklar (dizi ve düzen kontrolü de burada)
   const vy0 = Math.max(gy0, cam.y - 8), vy1 = Math.min(gy1, cam.y + H + 8);
   if (vy1 <= vy0) return;
   for (const z of game._yolculukDuzen.zones) {
@@ -1668,43 +1867,7 @@ function yolculukGecitCiz(ctx) {
     const zt = azHareket ? 0 : zaman;
     for (const d of z._gecitDusmeler || []) {
       if (d.y < vy0 - 12 || d.y > vy1 + 30) continue;
-      const cx = egri.merkez + egri.offset(d.y), ker = d.yarim - 2;
-      // Basamağın üstündeki su dudağı hafif aydınlanır
-      ctx.strokeStyle = "rgba(255,255,255,0.13)"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(cx - ker, d.y - 5); ctx.lineTo(cx + ker, d.y - 5); ctx.stroke();
-      // Alt su seviyesi: koyu basamak çizgisi
-      ctx.strokeStyle = "rgba(0,0,0,0.38)"; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(cx - ker, d.y); ctx.lineTo(cx + ker, d.y); ctx.stroke();
-      // ChatGPT şelale kareleri (N-selale): nehir genişliğine oturur; yoksa aşağıdaki köpük kalır
-      const sim = typeof gorsel === "function" ? gorsel("an-selale-1") : null;
-      if (sim && typeof animCiz === "function") {
-        const gen = d.yarim * 2 + 30, boy = gen * sim.naturalHeight / sim.naturalWidth;
-        const kare = animDongu("selale", zt + d.tohum, 6);
-        const boyaRenk = kare ? yolculukSelaleRengi() : null; // SEL1: dere rengine boyanmış kare
-        const boyali = boyaRenk && typeof gorselRenkli === "function" ? gorselRenkli(`an-selale-${kare}`, boyaRenk) : null;
-        if (boyali) { ctx.drawImage(boyali, cx - gen / 2, d.y - boy * 0.55, gen, boy); continue; }
-        if (kare && animCiz(ctx, "selale", kare, cx - gen / 2, d.y - boy * 0.55, gen, boy)) continue;
-      }
-      // Köpük bandı (düzensiz, yarı saydam)
-      ctx.beginPath();
-      for (let i = 0; i <= 8; i++) {
-        const t = i / 8;
-        const xx = cx - ker + 2 + (2 * ker - 4) * t;
-        const yy = d.y + 7 + Math.sin(i * 1.7 + d.tohum * 6) * 2;
-        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
-      }
-      ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 9; ctx.stroke();
-      // Akış çizgisinin düşmede kırılıp parlaması
-      ctx.strokeStyle = "rgba(255,255,255,0.40)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(cx - 12, d.y - 12); ctx.lineTo(cx - 12, d.y - 2); ctx.stroke();
-      // Aşağı sürüklenip sönen köpük baloncukları (hareket azaltsa da sabit kalır)
-      for (let i = 0; i < 8; i++) {
-        const t = (zt * 0.55 + i * 0.37 + d.tohum * 2) % 1;
-        const bx = cx + Math.sin(i * 2.1 + zt * 2 + d.tohum * 9) * ker * 0.75;
-        const by = d.y + 8 + t * 26;
-        ctx.fillStyle = `rgba(255,255,255,${(0.7 * (1 - t)).toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(bx, by, 1.2 + (i % 3) * 0.5, 0, Math.PI * 2); ctx.fill();
-      }
+      yolculukSelaleCiz(ctx, d, egri, vy0, vy1, zt);
     }
     // Su içi süsler (nilüfer, yosunlu kaya): su dolgusundan sonra, kırpma içinde
     for (const s of susler) {
@@ -1713,6 +1876,9 @@ function yolculukGecitCiz(ctx) {
       gorselKutuya(ctx, `dere-sus-${s.kind}`, s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
     }
     ctx.restore();
+    // SEL2: sıçrayan balık (su üstünde, kıyı şeridinin altında)
+    yolculukBalikDogur(z, egri, cam, H, vy0, vy1, zaman, game.level, yolculukUlkeKodu());
+    yolculukBalikCiz(ctx, z, zaman);
     if (serit) {
       for (const b of [serit.sol, serit.sag]) {
         const sy0 = Math.max(vy0, b.y), sy1 = Math.min(vy1, b.y + b.c.height);

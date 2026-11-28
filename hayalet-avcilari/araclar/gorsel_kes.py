@@ -1132,6 +1132,14 @@ PARCA_PAFTALAR = {
     'Z41': [('ulke-KE-1', ['taban', 'bas', None], 256), ('tema5-obje1', ['taban', 'kanat-sol', 'kanat-sag'], 256)],
     # Sandık: 1-4 ortak ölçek (taban en büyük kenar 192 px), 5-6 kendi ölçeğinde (en büyük kenar 128 / 96 px); anahtarlar tam yazılı
     'Z40': {'adlar': ['pr-sandik-taban', 'pr-sandik-kapak', 'sandik-kapali', 'sandik-acik', 'pk-esya', 'ui-sureli'], 'en': 192, 'tek': {4: 128, 5: 96}},
+    # Girilebilir evler (EV-SARTNAME.md §7): sütun sütun; üst satır taban (kapalı kapı), alt satır aynı sütunun açık kapı parçası
+    # (tabanın ölçeğiyle). 'tek': {hücre: (anahtar, en büyük kenar)} kendi ölçeğinde (arama simgesi).
+    'Z45': {'sutun': [('ev-tema1', ['taban', 'kapi'], 256), ('ev-tema2', ['taban', 'kapi'], 256), ('ev-tema3', ['taban', 'kapi'], 256)]},
+    'Z46': {'sutun': [('ev-tema4', ['taban', 'kapi'], 256), ('ev-tema5', ['taban', 'kapi'], 256), ('ev-tema6', ['taban', 'kapi'], 256)]},
+    'Z47': {'sutun': [('ev-K', ['taban', 'kapi'], 256), ('ev-KS', ['taban', 'kapi'], 256), ('ev-KP', ['taban', 'kapi'], 256)]},
+    'Z48': {'sutun': [('ev-SH', ['taban', 'kapi'], 256), ('ev-SV', ['taban', 'kapi'], 256), ('ev-GA', ['taban', 'kapi'], 256)]},
+    'Z49': {'sutun': [('ev-GDA', ['taban', 'kapi'], 256), ('ev-DA', ['taban', 'kapi'], 256), ('ev-KA', ['taban', 'kapi'], 256)]},
+    'Z50': {'sutun': [('ev-LA', ['taban', 'kapi'], 256)], 'tek': {1: ('ui-ev-ara', 96)}},
 }
 
 
@@ -1182,6 +1190,99 @@ def sandik_hucreleri(liste, yer, pafta, tarif, resim, hucreler):
     print(f'✓ {pafta} (sandık, ölçek {oran:.4f})')
 
 
+# Evler 16 resim + 16 parça: toplam görsel bütçesi (gorsel.test) sınırda olduğundan 88 yerine 60 (256 px'te fark görünmez)
+EV_KALITE = 60
+
+
+def ev_seritleri(resim, ara=64, bosluk=6):
+    """Z45-Z50: ChatGPT evi 512 px'lik hücreye sığdırmaz (ev alt satıra, bazen komşu sütuna taşar); bu yüzden her SÜTUN tam yükseklikte
+    bir şerit sayılır. Sütun sınırı 512 / 1024 çevresinde (± `ara` px) tam boş sütunların en uzun öbeğinin ortasından geçer: böylece
+    kenara taşan ya da komşuya sızan birkaç piksel doğru eve kalır. Şeridin içindeki dolu satır öbekleri (aralarında en az `bosluk`
+    boş satır) yukarıdan aşağı ayrılır: 1. öbek taban, 2. öbek kapı parçası. Dönen: [(şerit resmi, [(y0, y1), ...])] her sütun için."""
+    resim = soluklari_sil(resim.copy())
+    dolu = [resim.getchannel('A').crop((x, 0, x + 1, resim.height)).getbbox() is not None for x in range(resim.width)]
+    kesim = [0]
+    for sinir in (512, 1024):
+        en, enbas, i = 0, None, max(1, sinir - ara)
+        while i < min(resim.width - 1, sinir + ara):
+            if not dolu[i]:
+                j = i
+                while j < min(resim.width - 1, sinir + ara) and not dolu[j]:
+                    j += 1
+                if j - i > en or (j - i == en and abs((i + j) / 2 - sinir) < abs((enbas[0] + enbas[1]) / 2 - sinir)):
+                    en, enbas = j - i, (i, j)
+                i = j
+            else:
+                i += 1
+        if not enbas:
+            sys.exit(f'sütun sınırı {sinir} çevresinde (± {ara} px) boş sütun yok: evler birbirine değiyor, paftayı yeniden ürettir')
+        kesim.append((enbas[0] + enbas[1]) // 2)
+        if kesim[-1] != sinir:
+            print(f'  sütun sınırı {sinir} yerine {kesim[-1]} (boşluk {en} px)')
+    kesim.append(resim.width)
+    seritler = []
+    for c in range(3):
+        serit = resim.crop((kesim[c], 0, kesim[c + 1], resim.height))
+        a = serit.getchannel('A')
+        satir = [a.crop((0, y, serit.width, y + 1)).getbbox() is not None for y in range(serit.height)]
+        oble, ilk, bos = [], None, 0
+        for y, d in enumerate(satir):
+            if d:
+                if ilk is None:
+                    ilk = y
+                bos = 0
+            elif ilk is not None:
+                bos += 1
+                if bos >= bosluk:
+                    oble.append((ilk, y - bos + 1)); ilk = None; bos = 0
+        if ilk is not None:
+            oble.append((ilk, len(satir)))
+        seritler.append((serit, oble))
+    return seritler
+
+
+def ev_hucreleri(liste, yer, pafta, tarif, resim, hucreler):
+    """Z45-Z50: her sütun bir ev (1. öbek taban, 2. öbek açık kapı parçası; ev_seritleri). Kapı parçası tabanın ölçeğiyle kesilir; yeri
+    (parça kutusunun merkezi) tabanın kutusuna oranla yer[] içine yazılır. 'tek' hücreler (arama simgesi) kendi ölçeğinde kesilir."""
+    seritler = ev_seritleri(resim)
+    for c, (ev, adlar, en) in enumerate(tarif['sutun']):
+        serit, oble = seritler[c]
+        if len(oble) != 2:
+            sys.exit(f'{pafta} sütun {c + 1} ({ev}): {len(oble)} öbek bulundu {oble}; taban + kapı parçası = 2 olmalı, paftayı yeniden ürettir')
+        kutular = []
+        for y0, y1 in oble:
+            k = serit.crop((0, y0, serit.width, y1)).getbbox()
+            kutular.append((k[0], k[1] + y0, k[2], k[3] + y0))
+            if k[0] <= 1 or k[2] >= serit.width - 1 or y0 <= 1 or y1 >= resim.height - 1:
+                sys.exit(f'{pafta} sütun {c + 1} ({ev}) şerit kenarına değiyor {kutular[-1]}: paftayı yeniden ürettir')
+        taban = kutular[0]
+        tw, th = taban[2] - taban[0], taban[3] - taban[1]
+        oran = en / max(tw, th)
+        for ad, kutu in zip(adlar, kutular):
+            parca = serit.crop(kutu)
+            parca = parca.resize((max(1, round(parca.width * oran)), max(1, round(parca.height * oran))), Image.LANCZOS)
+            anahtar = f'pr-{ev}-{ad}'
+            parca.save(os.path.join(CIKTI, f'{anahtar}.webp'), 'WEBP', quality=EV_KALITE, method=6)
+            liste[anahtar] = [parca.width, parca.height]
+            yer[anahtar] = [round(((kutu[0] + kutu[2]) / 2 - taban[0]) / tw, 4), round(((kutu[1] + kutu[3]) / 2 - taban[1]) / th, 4)]
+        print(f'✓ {pafta} ({ev}, ölçek {oran:.4f}, taban {tw}x{th}, kapı parçası {kutular[1][2] - kutular[1][0]}x{kutular[1][3] - kutular[1][1]})')
+    kullanilan = len(tarif['sutun'])
+    for i, (anahtar, en) in tarif.get('tek', {}).items():
+        serit, oble = seritler[i]
+        if len(oble) != 1:
+            sys.exit(f'{pafta} sütun {i + 1} ({anahtar}): {len(oble)} öbek bulundu {oble}; 1 olmalı, paftayı yeniden ürettir')
+        k = serit.crop((0, oble[0][0], serit.width, oble[0][1])).getbbox()
+        parca = serit.crop((k[0], k[1] + oble[0][0], k[2], k[3] + oble[0][0]))
+        o = en / max(parca.size)
+        parca = parca.resize((max(1, round(parca.width * o)), max(1, round(parca.height * o))), Image.LANCZOS)
+        parca.save(os.path.join(CIKTI, f'{anahtar}.webp'), 'WEBP', quality=EV_KALITE, method=6)
+        liste[anahtar] = [parca.width, parca.height]
+        print(f'✓ {pafta} ({anahtar})')
+    for c in range(3):
+        if c >= len(tarif['sutun']) and c not in tarif.get('tek', {}) and seritler[c][1]:
+            print(f'UYARI {pafta} sütun {c + 1}: boş olması gerekirken dolu {seritler[c][1]}')
+
+
 def parca_paftalari(liste, yer):
     for pafta, tarif in PARCA_PAFTALAR.items():
         if not secili_mi(pafta):
@@ -1196,6 +1297,9 @@ def parca_paftalari(liste, yer):
         for i in range(6):
             x0, y0 = (i % 3) * 512, (i // 3) * 512
             hucreler.append(soluklari_sil(resim.crop((x0, y0, x0 + 512, y0 + 512))))
+        if isinstance(tarif, dict) and 'sutun' in tarif:
+            ev_hucreleri(liste, yer, pafta, tarif, resim, hucreler)
+            continue
         if isinstance(tarif, dict):
             sandik_hucreleri(liste, yer, pafta, tarif, resim, hucreler)
             continue

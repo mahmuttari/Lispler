@@ -810,6 +810,156 @@ cells: they will look small in their 512 px cells and that is correct.
 Evenly lit parts, no highlights that would look wrong when the part rotates by 15 degrees. No text.
 ```
 
+### Z45: girilebilir evler 1 — Mor Şato, Yeşil Orman, Çöl (saydam, 3 ev × taban + açık kapı)
+
+Kullanıcı (28 Kasım 2026): "Bazı evlerin içine girilip çıkılır ev içinden bişiler bulunur" (EV-SARTNAME.md §7).
+Ekler: `www/gorsel/tema1-zemin.webp`, `www/gorsel/tema2-zemin.webp`, `www/gorsel/tema3-zemin.webp`, `www/gorsel/donati-fici.webp`, `www/gorsel/ulke-RU-2.webp`.
+Kesim: üst satır `pr-ev-tema1-taban`, `pr-ev-tema2-taban`, `pr-ev-tema3-taban` (en büyük kenar 256 px); alt satır `pr-ev-tema1-kapi`, `pr-ev-tema2-kapi`, `pr-ev-tema3-kapi` (her biri üstündeki tabanın ölçeğiyle).
+
+```
+STYLE FOR THIS SHEET: match the attached props exactly: the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only.
+
+Sheet Z45: THREE SMALL ENTERABLE HOUSES, each with a separate OPEN-DOOR part, for a cute top-down ghost-hunting game for children.
+TRANSPARENT background, grid 3 x 2 (512 px cells). TOP ROW = the whole house with its door CLOSED. BOTTOM ROW = ONLY the open doorway
+of the house directly above it. No ground beyond a few small tufts at the foot, NO cast shadow (the game draws it), no text, no
+letters, no people, at least 40 px clear margin in every cell.
+Every house: ONE single small building about 300 px wide and 380 px tall, standing on a flat base line; ONE front door in the LOWER
+MIDDLE of the front wall, facing the viewer, clearly visible, about 70 px wide and 110 px tall; friendly and inviting, a warm light
+in one small window, nothing scary.
+A (cells 1 and 4): a small STONE GUARD COTTAGE with a purple slate roof, mossy castle stones, an arched wooden door.
+B (cells 2 and 5): a WOODEN FOREST HUT with a big red mushroom-cap roof, round wooden door.
+C (cells 3 and 6): a small ADOBE DESERT HOUSE with a rounded dome roof, blue wooden door.
+BOTTOM ROW PARTS: draw ONLY the door frame with the door leaf swung open and a dark warm interior behind it, nothing else of the
+house. SAME pixel scale as the house above and at the SAME position inside the cell as the door has in the cell above (so the part
+can be laid exactly over the closed door). The part's bottom edge sits on the same base line as the house.
+DOOR SIZE MATCH: the dark doorway opening you see into in each part must be exactly as wide and as tall as the closed door leaf in the house above it (about 23 percent of that house's width and about 30 percent of its height), with the door leaf swung open to the SIDE of that opening, and the frame around it as thick as the frame around the closed door. Do not draw the part smaller than the door it replaces.
+SCALE IS CRITICAL: do NOT enlarge the door parts to fill their cells; they will look small in their 512 px cells and that is correct.
+```
+
+### Z46: girilebilir evler 2 — Buz, Bazalt, Uzay (saydam, 3 ev × taban + açık kapı)
+
+Kullanıcı (28 Kasım 2026): "Bazı evlerin içine girilip çıkılır ev içinden bişiler bulunur" (EV-SARTNAME.md §7).
+Ekler: `www/gorsel/tema4-zemin.webp`, `www/gorsel/tema5-zemin.webp`, `www/gorsel/tema6-zemin.webp`, `www/gorsel/ulke-UA-2.webp`.
+Kesim: üst satır `pr-ev-tema4-taban`, `pr-ev-tema5-taban`, `pr-ev-tema6-taban` (en büyük kenar 256 px); alt satır `pr-ev-tema4-kapi`, `pr-ev-tema5-kapi`, `pr-ev-tema6-kapi` (her biri üstündeki tabanın ölçeğiyle).
+
+```
+STYLE FOR THIS SHEET: match the attached props exactly: the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only.
+
+Sheet Z46: THREE SMALL ENTERABLE HOUSES, each with a separate OPEN-DOOR part, for a cute top-down ghost-hunting game for children.
+TRANSPARENT background, grid 3 x 2 (512 px cells). TOP ROW = the whole house with its door CLOSED. BOTTOM ROW = ONLY the open doorway
+of the house directly above it. No ground beyond a few small tufts at the foot, NO cast shadow (the game draws it), no text, no
+letters, no people, at least 40 px clear margin in every cell.
+Every house: ONE single small building about 300 px wide and 380 px tall, standing on a flat base line; ONE front door in the LOWER
+MIDDLE of the front wall, facing the viewer, clearly visible, about 70 px wide and 110 px tall; friendly and inviting, a warm light
+in one small window, nothing scary.
+A (cells 1 and 4): an IGLOO of snow blocks with a small wooden door and a tiny chimney.
+B (cells 2 and 5): a BASALT STONE HUT with a copper roof and a heavy wooden door, dark volcanic rock.
+C (cells 3 and 6): a small rounded SPACE SHELTER DOME, pale metal panels, a round hatch door, one antenna.
+BOTTOM ROW PARTS: draw ONLY the door frame with the door leaf swung open and a dark warm interior behind it, nothing else of the
+house. SAME pixel scale as the house above and at the SAME position inside the cell as the door has in the cell above (so the part
+can be laid exactly over the closed door). The part's bottom edge sits on the same base line as the house.
+DOOR SIZE MATCH: the dark doorway opening you see into in each part must be exactly as wide and as tall as the closed door leaf in the house above it (about 23 percent of that house's width and about 30 percent of its height), with the door leaf swung open to the SIDE of that opening, and the frame around it as thick as the frame around the closed door. Do not draw the part smaller than the door it replaces.
+SCALE IS CRITICAL: do NOT enlarge the door parts to fill their cells; they will look small in their 512 px cells and that is correct.
+```
+
+### Z47: girilebilir evler 3 — Köy, Taş, Kerpiç (saydam, 3 ev × taban + açık kapı)
+
+Kullanıcı (28 Kasım 2026): "Bazı evlerin içine girilip çıkılır ev içinden bişiler bulunur" (EV-SARTNAME.md §7).
+Ekler: `www/gorsel/aile-K-zemin.webp`, `www/gorsel/aile-KS-zemin.webp`, `www/gorsel/aile-KP-zemin.webp`, `www/gorsel/ulke-DE-2.webp`, `www/gorsel/ulke-MA-1.webp`.
+Kesim: üst satır `pr-ev-K-taban`, `pr-ev-KS-taban`, `pr-ev-KP-taban` (en büyük kenar 256 px); alt satır `pr-ev-K-kapi`, `pr-ev-KS-kapi`, `pr-ev-KP-kapi` (her biri üstündeki tabanın ölçeğiyle).
+
+```
+STYLE FOR THIS SHEET: match the attached props exactly: the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only.
+
+Sheet Z47: THREE SMALL ENTERABLE HOUSES, each with a separate OPEN-DOOR part, for a cute top-down ghost-hunting game for children.
+TRANSPARENT background, grid 3 x 2 (512 px cells). TOP ROW = the whole house with its door CLOSED. BOTTOM ROW = ONLY the open doorway
+of the house directly above it. No ground beyond a few small tufts at the foot, NO cast shadow (the game draws it), no text, no
+letters, no people, at least 40 px clear margin in every cell.
+Every house: ONE single small building about 300 px wide and 380 px tall, standing on a flat base line; ONE front door in the LOWER
+MIDDLE of the front wall, facing the viewer, clearly visible, about 70 px wide and 110 px tall; friendly and inviting, a warm light
+in one small window, nothing scary.
+A (cells 1 and 4): a WHITEWASHED VILLAGE COTTAGE with a red tiled roof and a green wooden door.
+B (cells 2 and 5): a FLAT-ROOFED STONE HOUSE of grey-brown hillside stones, wooden door.
+C (cells 3 and 6): a FLAT-ROOFED ADOBE HOUSE with wooden roof beams sticking out, carved wooden door.
+BOTTOM ROW PARTS: draw ONLY the door frame with the door leaf swung open and a dark warm interior behind it, nothing else of the
+house. SAME pixel scale as the house above and at the SAME position inside the cell as the door has in the cell above (so the part
+can be laid exactly over the closed door). The part's bottom edge sits on the same base line as the house.
+DOOR SIZE MATCH: the dark doorway opening you see into in each part must be exactly as wide and as tall as the closed door leaf in the house above it (about 23 percent of that house's width and about 30 percent of its height), with the door leaf swung open to the SIDE of that opening, and the frame around it as thick as the frame around the closed door. Do not draw the part smaller than the door it replaces.
+SCALE IS CRITICAL: do NOT enlarge the door parts to fill their cells; they will look small in their 512 px cells and that is correct.
+```
+
+### Z48: girilebilir evler 4 — Kil kulübe, Yurt, Bambu (saydam, 3 ev × taban + açık kapı)
+
+Kullanıcı (28 Kasım 2026): "Bazı evlerin içine girilip çıkılır ev içinden bişiler bulunur" (EV-SARTNAME.md §7).
+Ekler: `www/gorsel/aile-SH-zemin.webp`, `www/gorsel/aile-SV-zemin.webp`, `www/gorsel/aile-GA-zemin.webp`, `www/gorsel/ulke-IQ-1.webp`.
+Kesim: üst satır `pr-ev-SH-taban`, `pr-ev-SV-taban`, `pr-ev-GA-taban` (en büyük kenar 256 px); alt satır `pr-ev-SH-kapi`, `pr-ev-SV-kapi`, `pr-ev-GA-kapi` (her biri üstündeki tabanın ölçeğiyle).
+
+```
+STYLE FOR THIS SHEET: match the attached props exactly: the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only.
+
+Sheet Z48: THREE SMALL ENTERABLE HOUSES, each with a separate OPEN-DOOR part, for a cute top-down ghost-hunting game for children.
+TRANSPARENT background, grid 3 x 2 (512 px cells). TOP ROW = the whole house with its door CLOSED. BOTTOM ROW = ONLY the open doorway
+of the house directly above it. No ground beyond a few small tufts at the foot, NO cast shadow (the game draws it), no text, no
+letters, no people, at least 40 px clear margin in every cell.
+Every house: ONE single small building about 300 px wide and 380 px tall, standing on a flat base line; ONE front door in the LOWER
+MIDDLE of the front wall, facing the viewer, clearly visible, about 70 px wide and 110 px tall; friendly and inviting, a warm light
+in one small window, nothing scary.
+A (cells 1 and 4): a ROUND MUD HUT with a conical thatched roof, low wooden door.
+B (cells 2 and 5): a ROUND FELT TENT (yurt) with a painted wooden door.
+C (cells 3 and 6): a BAMBOO HOUSE with a palm-leaf roof, standing directly on the ground, bamboo door.
+BOTTOM ROW PARTS: draw ONLY the door frame with the door leaf swung open and a dark warm interior behind it, nothing else of the
+house. SAME pixel scale as the house above and at the SAME position inside the cell as the door has in the cell above (so the part
+can be laid exactly over the closed door). The part's bottom edge sits on the same base line as the house.
+DOOR SIZE MATCH: the dark doorway opening you see into in each part must be exactly as wide and as tall as the closed door leaf in the house above it (about 23 percent of that house's width and about 30 percent of its height), with the door leaf swung open to the SIDE of that opening, and the frame around it as thick as the frame around the closed door. Do not draw the part smaller than the door it replaces.
+SCALE IS CRITICAL: do NOT enlarge the door parts to fill their cells; they will look small in their 512 px cells and that is correct.
+```
+
+### Z49: girilebilir evler 5 — Çiftlik, Dağ evi, Kütük (saydam, 3 ev × taban + açık kapı)
+
+Kullanıcı (28 Kasım 2026): "Bazı evlerin içine girilip çıkılır ev içinden bişiler bulunur" (EV-SARTNAME.md §7).
+Ekler: `www/gorsel/aile-GDA-zemin.webp`, `www/gorsel/aile-DA-zemin.webp`, `www/gorsel/aile-KA-zemin.webp`, `www/gorsel/ulke-KR-1.webp`.
+Kesim: üst satır `pr-ev-GDA-taban`, `pr-ev-DA-taban`, `pr-ev-KA-taban` (en büyük kenar 256 px); alt satır `pr-ev-GDA-kapi`, `pr-ev-DA-kapi`, `pr-ev-KA-kapi` (her biri üstündeki tabanın ölçeğiyle).
+
+```
+STYLE FOR THIS SHEET: match the attached props exactly: the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only.
+
+Sheet Z49: THREE SMALL ENTERABLE HOUSES, each with a separate OPEN-DOOR part, for a cute top-down ghost-hunting game for children.
+TRANSPARENT background, grid 3 x 2 (512 px cells). TOP ROW = the whole house with its door CLOSED. BOTTOM ROW = ONLY the open doorway
+of the house directly above it. No ground beyond a few small tufts at the foot, NO cast shadow (the game draws it), no text, no
+letters, no people, at least 40 px clear margin in every cell.
+Every house: ONE single small building about 300 px wide and 380 px tall, standing on a flat base line; ONE front door in the LOWER
+MIDDLE of the front wall, facing the viewer, clearly visible, about 70 px wide and 110 px tall; friendly and inviting, a warm light
+in one small window, nothing scary.
+A (cells 1 and 4): a WOODEN FARMHOUSE with a curved tiled roof, sliding wooden door.
+B (cells 2 and 5): a STONE-AND-TIMBER MOUNTAIN CHALET with wide eaves, wooden door.
+C (cells 3 and 6): a LOG CABIN with a grass roof, plank door.
+BOTTOM ROW PARTS: draw ONLY the door frame with the door leaf swung open and a dark warm interior behind it, nothing else of the
+house. SAME pixel scale as the house above and at the SAME position inside the cell as the door has in the cell above (so the part
+can be laid exactly over the closed door). The part's bottom edge sits on the same base line as the house.
+DOOR SIZE MATCH: the dark doorway opening you see into in each part must be exactly as wide and as tall as the closed door leaf in the house above it (about 23 percent of that house's width and about 30 percent of its height), with the door leaf swung open to the SIDE of that opening, and the frame around it as thick as the frame around the closed door. Do not draw the part smaller than the door it replaces.
+SCALE IS CRITICAL: do NOT enlarge the door parts to fill their cells; they will look small in their 512 px cells and that is correct.
+```
+
+### Z50: girilebilir evler 6 — Renkli ahşap ev + arama simgesi (saydam, 1 ev × taban + açık kapı, 1 simge)
+
+Kullanıcı (28 Kasım 2026): "Bazı evlerin içine girilip çıkılır ev içinden bişiler bulunur" (EV-SARTNAME.md §7).
+Ekler: `www/gorsel/aile-LA-zemin.webp`, `www/gorsel/ulke-CO-2.webp`.
+Kesim: 1 pr-ev-LA-taban (en büyük kenar 256 px), 4 pr-ev-LA-kapi (tabanın ölçeğiyle), 2 ui-ev-ara (en büyük kenar 96 px); 3, 5, 6 boş.
+
+```
+STYLE FOR THIS SHEET: match the attached props exactly: the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only.
+
+Sheet Z50: ONE SMALL ENTERABLE HOUSE with a separate OPEN-DOOR part, plus one small ICON, for a cute top-down ghost-hunting game for children.
+TRANSPARENT background, grid 3 x 2 (512 px cells). CELL 1 = the whole house with its door CLOSED. CELL 4 = ONLY the open doorway of the house in cell 1. CELL 2 = the icon. CELLS 3, 5 and 6 stay completely EMPTY and transparent. No ground beyond a few small tufts at the foot, NO cast shadow (the game draws it), no text, no letters, no people, at least 40 px clear margin in every cell.
+The house: ONE single small building about 300 px wide and 380 px tall, standing on a flat base line; ONE front door in the LOWER MIDDLE of the front wall, facing the viewer, clearly visible, about 70 px wide and 110 px tall; friendly and inviting, a warm light in one small window, nothing scary.
+A (cells 1 and 4): a COLOURFUL WOODEN HOUSE with a corrugated roof and a small porch, wooden door.
+B (cell 2): an ICON, not a house: a small house with a magnifying glass over it inside a dark round badge with a thin gold rim, about 220 px.
+C (cells 3, 5, 6): EMPTY.
+CELL 4 PART: draw ONLY the door frame with the door leaf swung open and a dark warm interior behind it, nothing else of the house. SAME pixel scale as the house in cell 1 and at the SAME position inside the cell as the door has in cell 1 (so the part can be laid exactly over the closed door). The part's bottom edge sits on the same base line as the house.
+DOOR SIZE MATCH: the dark doorway opening you see into in the part must be exactly as wide and as tall as the closed door leaf in the house in cell 1 (about 23 percent of that house's width and about 30 percent of its height), with the door leaf swung open to the SIDE of that opening, and the frame around it as thick as the frame around the closed door. Do not draw the part smaller than the door it replaces.
+SCALE IS CRITICAL: do NOT enlarge the door part to fill its cell; it will look small in its 512 px cell and that is correct.
+```
+
 ## 5. Kodlama notları (görev tanımı için)
 
 ### 5.1 Kesici (`araclar/gorsel_kes.py`)

@@ -549,6 +549,8 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
   max-height: 50vh;
   overflow-y: auto;
 }
+/* Kaydırmalı sütunda kartlar küçülmez: başlığı iki satıra saran (efsane) kartın metni dışarı taşmasın */
+.shop-content > * { flex-shrink: 0; }
 
 .upgrade-header {
   background: rgba(255, 201, 77, 0.08);

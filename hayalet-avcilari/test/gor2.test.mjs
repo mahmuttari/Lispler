@@ -43,10 +43,10 @@ async function sayfaAc(viewport, dil) {
 try {
   const p = await sayfaAc({ width: 844, height: 390 }, 'tr');
   await p.waitForFunction(() => typeof startGame === 'function' && typeof ekranGorselleriKur === 'function' &&
-    typeof hikayeSahneGoster === 'function' && typeof ucakGecisi === 'function' && typeof objeAnimKare === 'function');
+    typeof hikayeSahneGoster === 'function' && typeof ucakGecisi === 'function' && typeof objeParcaCiz === 'function');
   await p.waitForFunction(() => ['an-selale-1', 'an-selale-2', 'an-selale-3', 'yagmur-damla', 'su-halka', 'tur-damga', 'tur-kilit', 'tur-ucak-simge',
     'tur-pasaport', 'tur-ucak-yan', 'joystick-taban', 'joystick-topuz', 'ikon-parsomen', 'ikon-defter-bos',
-    'arka-gece', 'arka-kasaba', 'ulke-CN-1', 'ulke-PL-2'].every((k) => gorsel(k)), null, { timeout: 60000 });
+    'arka-gece', 'arka-kasaba', 'ulke-FR-1', 'ulke-PL-2'].every((k) => gorsel(k)), null, { timeout: 60000 });
   await p.evaluate(() => {
     window.__kur = (ulke = null) => {
       if (game.running) endGame(false);
@@ -214,16 +214,13 @@ try {
     assert.equal(hikaye.yedekBos, false);
   });
 
-  // 9) Canlı ülke objesi (parçası olmayan: ulke-CN-1). E3a (kullanıcı onayı, 28 Kasım 2026): kare dizisi KAPALI; an-* kareleri hiç
-  //    çizilmez (çift görüntü, esneme, bütün nesnenin kıpırdaması), durağan resim çizilir, canlı ses tohumlu düzenle (6-10 sn) sürer.
-  //    Eskiden bu madde pencere içinde an-ulke-CN-1 karelerini bekliyordu; kare dizisi parçalarla canlanan objelere (anm2) bırakıldı.
+  // 9) Canlı ülke objesi (parçası olmayan: ulke-FR-1). E3a (kullanıcı onayı, 28 Kasım 2026): kare dizisi KAPALI; an-* kareleri hiç
+  //    çizilmez, durağan resim çizilir, canlı ses tohumlu düzenle (6-10 sn) sürer. Parti 3'te panda (CN-1) da parçalandı, parçasız
+  //    örnek FR-1'e geçti; kare dizisi kodu (objeAnimKare/objeAnimCiz) paketten ve koddan kaldırıldı (GRS1 + parti 3).
   const canli = await p.evaluate(() => {
-    __kur('CN');
-    const o = game.walls.find((w) => w.tema === 'CN' && w.tur === 'obje1');
+    __kur('FR');
+    const o = game.walls.find((w) => w.tema === 'FR' && w.tur === 'obje1');
     if (!o) return { yok: true };
-    // objeAnimKare 30 sn boyunca hiçbir zaman kare vermez
-    let kare = null;
-    for (let t = 0; t < 30; t += 0.05) { const a = objeAnimKare(o, t); if (a && kare === null) kare = a; }
     // Yalnız bu obje çizilsin: kare sayısı başka objelere karışmasın
     const kayit = { walls: game.walls, waters: game.waters, spikes: game.spikes, lavas: game.lavas };
     game.walls = [o]; game.waters = []; game.spikes = []; game.lavas = [];
@@ -239,44 +236,26 @@ try {
     audio.canliSes = eskiSes;
     const Y = o.bicim && o.bicim._objeYerlesim;
     game.walls = kayit.walls; game.waters = kayit.waters; game.spikes = kayit.spikes; game.lavas = kayit.lavas;
-    const y = __sil('an-ulke-CN-1');
-    const yedek = objeAnimKare(o, 0);
-    __geri(y);
-    return { yok: false, kare, degistirildi, tumu, ses, duragan: !!(Y && Y.kayit && Y.kayit[0]), yedek };
+    return { yok: false, degistirildi, tumu, ses, duragan: !!(Y && Y.kayit && Y.kayit[0]) };
   });
-  sina('canlı ülke objesi (parçasız): an-ulke-CN-1 kareleri çizilmez, durağan resim ve canlı ses kalır (E3a)', () => {
-    assert.ok(!canli.yok, 'CN obje1 bulunamadı');
-    assert.equal(canli.kare, null, JSON.stringify(canli.kare));
+  sina('parçasız ülke objesi (FR-1): an-* kareleri çizilmez, durağan resim kalır, sessiz (E3a, parti 3)', () => {
+    assert.ok(!canli.yok, 'FR obje1 bulunamadı');
     assert.ok(canli.degistirildi, 'performance.now değiştirilemedi');
-    assert.ok(!canli.tumu.some((s) => s.includes('an-ulke-CN-1-')), JSON.stringify(canli.tumu));
+    assert.ok(!canli.tumu.some((s) => s.includes('an-ulke-FR-1-')), JSON.stringify(canli.tumu));
     assert.ok(canli.duragan, 'durağan resim çizilmedi (yerleşim kaydı yok)');
-    assert.ok(canli.ses >= 1, `canlı ses çalmadı (${canli.ses})`);
+    assert.equal(canli.ses, 0, `canlı obje olmayan FR-1 ses çaldı (${canli.ses})`); // 18 canlı objenin hepsi parçalı (anm2); parçasız canlı obje kalmadı
   });
-  // 9b) GRS1: canlı obje kare dosyaları (an-ulke-*, an-tema5-obje1-*) paketten çıkarıldı; objeAnimCiz kare bulamayınca hiçbir şey çizmez,
-  //     hata vermez (kare dizisi çizim geometrisi FIXG1 (d) maddesinde sahte resimle sınanır).
-  const kopya = await p.evaluate(() => {
-    __kur('PL');
-    const o = game.walls.find((w) => w.tema === 'PL' && w.tur === 'obje2');
-    if (!o) return { yok: true };
-    const kutular = [];
-    const cv = document.createElement('canvas'); cv.width = 600; cv.height = 600; const x = cv.getContext('2d');
-    const od = x.drawImage.bind(x);
-    x.drawImage = (im, ...a) => { kutular.push(a.slice(-4)); return od(im, ...a); };
-    let hata = null, cizdi = null;
-    try { cizdi = objeAnimCiz(x, o, 'ulke-PL-2', 2); } catch (e) { hata = e.message; }
-    return { yok: false, cizdi, hata, kutular, dosyaVar: Object.keys(GORSEL).some((k) => k.startsWith('an-ulke-') || k.startsWith('an-tema5-obje1-')), liste: Object.keys(GORSEL_LISTESI).some((k) => k.startsWith('an-ulke-') || k.startsWith('an-tema5-obje1-')) };
-  });
-  sina('canlı obje kare dosyaları paketten çıktı: objeAnimCiz kare bulamaz, çizmez, hata vermez (GRS1)', () => {
-    assert.ok(!kopya.yok, 'PL obje2 bulunamadı');
-    assert.equal(kopya.hata, null);
-    assert.equal(kopya.cizdi, false);
-    assert.equal(kopya.kutular.length, 0, JSON.stringify(kopya.kutular));
+  // 9b) GRS1 + parti 3: canlı obje kare dosyaları (an-ulke-*, an-tema5-obje1-*) paketten çıkarıldı ve kare dizisi çizim yolu
+  //     (objeAnimKare / objeAnimCiz) koddan kalktı; canlanma yalnız parçalarla (objeParcaCiz).
+  const kopya = await p.evaluate(() => ({
+    dosyaVar: Object.keys(GORSEL).some((k) => k.startsWith('an-ulke-') || k.startsWith('an-tema5-obje1-')),
+    liste: Object.keys(GORSEL_LISTESI).some((k) => k.startsWith('an-ulke-') || k.startsWith('an-tema5-obje1-')),
+    kareYolu: [typeof objeAnimKare, typeof objeAnimCiz],
+  }));
+  sina('canlı obje kare dosyaları paketten çıktı, kare dizisi çizim yolu koddan kalktı (GRS1, parti 3)', () => {
     assert.equal(kopya.dosyaVar, false, 'an-ulke-*/an-tema5-obje1-* görseli yüklendi');
     assert.equal(kopya.liste, false, 'GORSEL_LISTESI hâlâ an-ulke-*/an-tema5-obje1-* anahtarı taşıyor');
-  });
-
-  sina('canlı ülke objesi: kareler yokken canlı katman yok', () => {
-    assert.equal(canli.yedek, null);
+    assert.deepEqual(kopya.kareYolu, ['undefined', 'undefined']);
   });
 
   // 7) Ekran arka planları: 390 TR ve 340 AR, yatay taşma yok

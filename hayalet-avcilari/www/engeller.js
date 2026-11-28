@@ -1246,10 +1246,7 @@
       else if (en.tur === "su") { if (!suSeritResmi(en) && komsuMu(en)) icResmi(en); }
     }
   }
-  // ---- Canlı ülke objeleri (GOR2): an-<obje anahtarı>-1..3 kareleri ----
-  // Her obje tohumundan 4–8 sn'lik dönem; dönemin ilk 5/8 sn'si 1-2-3-2-1 (8 kare/sn). Kare 1 durağan resimle
-  // aynıdır. Yalnız görüşteki, kareleri hazır objelerde; kare başına en çok birkaç obje (çağıran sayaç verir).
-  const OBJE_ANIM_SIRA = [1, 2, 3, 2, 1];
+  // ---- Canlı ülke objeleri: parçalarla canlanır (ANM2, OBJE_PARCA); kare dizisi (an-<obje>-1..3) paketten çıktı (GRS1) ----
   // SES1: canlı obje resim anahtarı → ses adı
   const CANLI_SES = {
     "ulke-CN-1": "panda", "ulke-ID-1": "komodo", "ulke-PL-1": "ejder-alev", "ulke-PL-2": "leylek",
@@ -1265,7 +1262,7 @@
   }
   // Animasyon penceresi başlarken (k null → kare) bir kez ses çal; pencere bitince (k null) bayrağı sıfırla.
   // Hareketi azaltmada pencere hiç açılmaz: görünen obje başına tohumlu 6-10 sn, aynı anda en çok bir obje (2 sn ara).
-  // `tohumlu` doğruysa (parçası olmayan obje: kare dizisi kapalı, E3a) hareket penceresi yoktur; bu düzen her zaman kullanılır.
+  // `tohumlu` doğruysa (parçası olmayan obje: hareket penceresi yok, durağan resim) bu düzen her zaman kullanılır.
   function canliObjeSesi(o, k, gorunur, zaman, tohumlu) {
     if (!gorunur) return;
     const az = tohumlu || (typeof aeAzHareket === "function" && aeAzHareket());
@@ -1298,7 +1295,7 @@
     }
     return k;
   }
-  // Tohumlu zaman bilgisi (kare dizisi ve parçalı animasyon ortak): her obje 4–8 sn'lik dönem, tohumdan faz
+  // Tohumlu zaman bilgisi (parçalı animasyon): her obje 4–8 sn'lik dönem, tohumdan faz
   // Dönüş: { periyot, t: bu dönemdeki saniye (0..periyot), n: biten dönem sayısı, h: obje tohumu }
   function objeAnimSaat(o, zaman) {
     const h = (o.tohum >>> 0) || 0x9e3779b9;
@@ -1306,21 +1303,6 @@
     const faz = (((h >>> 10) % 997) / 997) * periyot;
     const tt = zaman + faz, n = Math.floor(tt / periyot);
     return { periyot, t: tt - n * periyot, n, h };
-  }
-  // E3a (kullanıcı onayı): parçası olmayan canlı objelerde an-<obje>-1..3 kare dizisi KAPALI (çift görüntü, esneme, bütün nesnenin
-  // kıpırdaması); durağan resim + ses kalır. Parçalı objeler zaten parçalarla canlanır. Kare dosyaları ve kod, parti temizliğine kadar durur.
-  const OBJE_KARE_DIZISI = false;
-  function objeAnimKare(o, zaman) {
-    if (!OBJE_KARE_DIZISI) return null;
-    if (o.tur !== "obje1" && o.tur !== "obje2") return null;
-    if (typeof animHazir !== "function" || typeof animCiz !== "function") return null;
-    if (typeof aeAzHareket === "function" && aeAzHareket()) return null;
-    const k = objeAnahtar(o);
-    if (OBJE_PARCA[k] && objeParcaHazir(k)) return null; // parçalı obje kare dizisiyle değil parçalarla canlanır (ANM2)
-    if (animHazir(k) < 3) return null;
-    const t = objeAnimSaat(o, zaman).t, sure = OBJE_ANIM_SIRA.length / 8;
-    if (t >= sure) return null;
-    return [k, OBJE_ANIM_SIRA[Math.min(OBJE_ANIM_SIRA.length - 1, Math.floor(t * 8))]];
   }
   // ---- Parçalı canlı objeler (ANM2): tek resim yerine taban + parça resimleri, parçalar kodla döndürülür ----
   // Konum/pivot 0-1: yer = parça pivotunun oturduğu nokta (taban resminin hedef dikdörtgenine göre), pivot = parça resminin
@@ -1359,6 +1341,25 @@
       { im: "pr-ulke-CA-2-kuyruk", yer: [0.78, 0.47], pivot: [0.10, 0.84], en: 0.23, hareket: "vur", genlik: -25 } ] },
     "ulke-KE-1": { taban: "pr-ulke-KE-1-taban", sure: 2.0, parcalar: [
       { im: "pr-ulke-KE-1-bas", yer: [0.28, 0.42], pivot: [0.28, 0.93], en: 0.24, hareket: "egil", genlik: 8 } ] },
+    // Parti 3: panda (kol+bambu), lama (kulak), aksolotl (iki solungaç), kaplan (kuyruk), Komodo (dil), gelada (kol+ot), deve (baş), fil (hortum)
+    "ulke-CN-1": { taban: "pr-ulke-CN-1-taban", sure: 2.0, parcalar: [
+      { im: "pr-ulke-CN-1-kol", yer: [0.74, 0.56], pivot: [0.72, 0.78], en: 0.23, hareket: "egil", genlik: -14, titre: 2, devir: 3 } ] },
+    "ulke-PE-2": { taban: "pr-ulke-PE-2-taban", sure: 1.2, parcalar: [
+      { im: "pr-ulke-PE-2-kulak", yer: [0.43, 0.205], pivot: [0.5, 0.93], en: 0.09, hareket: "egil", aci0: 14, genlik: -45 } ] },
+    "ulke-MX-2": { taban: "pr-ulke-MX-2-taban", sure: 1.8, parcalar: [
+      { im: "pr-ulke-MX-2-solungac-sol", yer: [0.49, 0.51], pivot: [0.85, 0.85], en: 0.15, hareket: "nabiz", genlik: 4, devir: 2 },
+      { im: "pr-ulke-MX-2-solungac-sag", yer: [0.80, 0.49], pivot: [0.15, 0.85], en: 0.15, hareket: "nabiz", genlik: -4, devir: 2 } ] },
+    "ulke-BD-2": { taban: "pr-ulke-BD-2-taban", sure: 1.8, parcalar: [
+      { im: "pr-ulke-BD-2-kuyruk", yer: [0.35, 0.46], pivot: [0.4, 0.04], en: 0.08, hareket: "sallan", genlik: 16, devir: 2 } ] },
+    "ulke-ID-1": { taban: "pr-ulke-ID-1-taban", sure: 1.4, parcalar: [
+      { im: "pr-ulke-ID-1-dil", yer: [0.95, 0.19], pivot: [0.08, 0.4], en: 0.16, hareket: "dil" } ] },
+    "ulke-ET-2": { taban: "pr-ulke-ET-2-taban", sure: 2.0, parcalar: [
+      { im: "pr-ulke-ET-2-kol", yer: [0.47, 0.38], pivot: [0.5, 0.08], en: 0.20, hareket: "egil", genlik: 16, titre: 2, devir: 3 } ] },
+    "ulke-SD-2": { taban: "pr-ulke-SD-2-taban", sure: 1.6, parcalar: [
+      { im: "pr-ulke-SD-2-bas", yer: [0.55, 0.64], pivot: [0.62, 0.9], en: 0.13, hareket: "sallan", genlik: 5, devir: 3 } ] },
+    "ulke-CI-2": { taban: "pr-ulke-CI-2-taban", sure: 1.8, parcalar: [
+      { im: "pr-ulke-CI-2-hortum", yer: [0.425, 0.36], pivot: [0.5, 0.04], en: 0.105, hareket: "kapali" },
+      { im: "pr-ulke-CI-2-hortum-kalkik", yer: [0.425, 0.36], pivot: [0.5, 0.95], en: 0.15, hareket: "hortumKalk" } ] },
     "tema5-obje1": { taban: "pr-tema5-obje1-taban", sure: 1.4, parcalar: [
       { im: "pr-tema5-obje1-kanat-sol", yer: [0.385, 0.41], pivot: [0.92, 0.84], en: 0.38, hareket: "sallan", genlik: 10, devir: 1.5 },
       { im: "pr-tema5-obje1-kanat-sag", yer: [0.63, 0.415], pivot: [0.08, 0.83], en: 0.36, hareket: "sallan", genlik: -10, devir: 1.5 } ] },
@@ -1416,7 +1417,7 @@
     _parcaBaki.set(an, c);
     return c;
   }
-  // Tablo girdisi, taban ve bütün parça resimleri yüklüyse; değilse null (eski durağan resim / kare dizisi yedeği)
+  // Tablo girdisi, taban ve bütün parça resimleri yüklüyse; değilse null (eski durağan resim yedeği)
   function objeParcaHazir(k) {
     const P = OBJE_PARCA[k];
     if (!P || typeof gorsel !== "function" || !gorsel(P.taban)) return null;
@@ -1536,7 +1537,38 @@
       // vur (kunduz kuyruğu): yavaşça kalkar, hızla vurur, sekip yerine döner
       egil: (u, t, o, pc) => {
         const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 1 };
-        if (u !== null && u >= 0) { const eu = e(u); sonuc.aci = ((pc.genlik || 0) * eu + (pc.titre || 0) * Math.sin(2 * Math.PI * (pc.devir || 3) * u) * eu) * DEG; }
+        sonuc.aci = (pc.aci0 || 0) * DEG; // aci0: dinlenme açısı (derece; lama kulağı gibi kıvrık duran parça)
+        if (u !== null && u >= 0) { const eu = e(u); sonuc.aci += ((pc.genlik || 0) * eu + (pc.titre || 0) * Math.sin(2 * Math.PI * (pc.devir || 3) * u) * eu) * DEG; }
+        return sonuc;
+      },
+      // Parti 3: nabiz (aksolotl solungacı: kökten ölçek 1 -> 1+buyut, hafif sallanır); dil (Komodo: ağız ucundan uzar, çatallı uç titrer);
+      // hortumKalk (fil: kalkık hortum resmi kökten büyüyerek açılır, hafif sallanır; inik hortum "kapali" ile söner)
+      nabiz: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 1 };
+        if (u !== null && u >= 0) {
+          const eu = e(u);
+          sonuc.sx = sonuc.sy = 1 + (pc.buyut || 0.15) * eu;
+          sonuc.aci = (pc.genlik || 0) * Math.sin(2 * Math.PI * (pc.devir || 2) * u) * eu * DEG;
+        }
+        return sonuc;
+      },
+      dil: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 0 };
+        if (u === null || u < 0) return sonuc;
+        const ac = smoothstep(Math.min(1, u / 0.25, (1 - u) / 0.2));
+        sonuc.alfa = ac > 0.02 ? 1 : 0;
+        sonuc.sx = Math.max(0.05, ac * (1 + 0.08 * Math.sin(14 * Math.PI * u)));
+        sonuc.aci = 4 * Math.sin(10 * Math.PI * u) * ac * DEG;
+        return sonuc;
+      },
+      hortumKalk: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 0 };
+        const ac = a(u);
+        sonuc.alfa = ac;
+        if (ac > 0) {
+          sonuc.aci = (pc.aci0 || 0) * DEG + 3 * Math.sin(6 * Math.PI * u) * e(u) * DEG;
+          sonuc.sx = sonuc.sy = 0.7 + 0.3 * ac;
+        }
         return sonuc;
       },
       sallan: (u, t, o, pc) => {
@@ -1639,18 +1671,6 @@
     return true;
   }
 
-  // Durağan resmin (objeResmi) kaydettiği TEK hedef dikdörtgenine, kırpmadan çizer: resim kutuya "contain" sığar,
-  // alt-orta hizalıdır. Durağan resim henüz çizilmediyse (kayıt yok) canlı kare de çizilmez.
-  function objeAnimCiz(ctx, o, k, kare) {
-    const im = typeof gorsel === "function" ? gorsel(typeof animAnahtarlari === "function" ? animAnahtarlari(k)[kare - 1] : `an-${k}-${kare}`) : null;
-    const B = o.bicim, Y = B && B._objeYerlesim, q = Y && Y.kayit && Y.kayit[0];
-    if (!im || !q) return false;
-    ctx.save();
-    ctx.translate(o.x, o.y);
-    ctx.drawImage(im, q[0], q[1], q[2], q[3]);
-    ctx.restore();
-    return true;
-  }
   function engelleriCiz(ctx, kip) {
     if (typeof game === "undefined") return;
     const t0 = performance.now();
@@ -1713,7 +1733,7 @@
       const eskiAlfa = ctx.globalAlpha;
       if (on) { const a = zem3aAlfa(o, kx, ky, kw, kh); if (a !== 1) ctx.globalAlpha = eskiAlfa * a; }
       const P = objeParcaAl(o);
-      if (P) { // ANM2: parçalı obje (resimCiz'i objeParcaCiz kendisi çağırır); pencere bütçesi kare dizisiyle ortak (en çok 3)
+      if (P) { // ANM2: parçalı obje (resimCiz'i objeParcaCiz kendisi çağırır); kare başına en çok 3 pencere
         let du = objeParcaDurum(o, zaman, P);
         const pencere = du !== null && du >= 0 && !P.surekli;
         if (pencere) { if (animSayaci < 3) animSayaci++; else du = -1; }
@@ -1721,9 +1741,7 @@
         canliObjeSesi(o, pencere && du >= 0 ? objeAnahtar(o) : null, true, zaman);
       } else {
         canliCiz(ctx, o, resimCiz(ctx, o), zaman);
-        const a = objeAnimKare(o, zaman);
-        if (a && animSayaci < 3 && objeAnimCiz(ctx, o, a[0], a[1])) animSayaci++;
-        canliObjeSesi(o, a ? a[0] : null, true, zaman, !OBJE_KARE_DIZISI); // SES1: canlı obje sesi (görüşteki obje); kare dizisi kapalıyken tohumlu düzen
+        canliObjeSesi(o, null, true, zaman, true); // SES1: parçası olmayan canlı obje durağan + ses (tohumlu 6-10 sn düzeni)
       }
       ctx.globalAlpha = eskiAlfa;
     }
@@ -1731,7 +1749,7 @@
   }
 
   Object.assign(window, { engelRastgele, engelTohumu, engelUzaklik, engelOlustur, objeKutusuUydur, engelBicimleriniKur, engelCarpisir, engelMesafesi, ENGEL_AILELERI,
-    engelOlcegi, engelResmi, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI, objeAnimKare, objeAnimCiz,
+    engelOlcegi, engelResmi, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI,
     CANLI_SES, canliObjeSesi, OBJE_PARCA, objeParcaHazir, objeParcaDurum, objeParcaCiz });
   window.ENGEL = { yol, doldur, cizgi, kirp, hatCiz, kenarNoktalari, icNoktalar, karistir, acik, koyu, elips, yuvarlak, kutuYolu, tasOrgu, gozler, cimTutami, sinirla, parcaUzaklik,
     kayalikKenar, suTabani, dikenCiz, lavCiz, seritDizi, seritSar, susBas, gorselVar, kenarAnahtari };

@@ -34,7 +34,7 @@ try {
   });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
-  await p.waitForFunction(() => typeof startGame === 'function' && typeof engelleriCiz === 'function' && typeof objeAnimCiz === 'function' && typeof engelOlustur === 'function');
+  await p.waitForFunction(() => typeof startGame === 'function' && typeof engelleriCiz === 'function' && typeof objeParcaCiz === 'function' && typeof engelOlustur === 'function');
 
   await p.evaluate(() => {
     window.__kur = (level = 1) => {

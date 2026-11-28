@@ -38,7 +38,7 @@ try {
   });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
-  await p.waitForFunction(() => typeof startGame === 'function' && typeof engelleriCiz === 'function' && typeof objeAnimCiz === 'function' && typeof engelOlustur === 'function');
+  await p.waitForFunction(() => typeof startGame === 'function' && typeof engelleriCiz === 'function' && typeof objeParcaCiz === 'function' && typeof engelOlustur === 'function');
 
   await p.evaluate(() => {
     window.__kur = (level = 1) => {
@@ -159,27 +159,10 @@ try {
     assert.deepEqual(carpisma.sonra, carpisma.once);
   });
 
-  // (d) objeAnimCiz aynı dikdörtgene, kırpmadan çizer.
-  const anim = await p.evaluate(() => {
-    __sahteKur();
-    const r = __boya('obje1', 'FR', 120, 120, 9091);
-    const q = r.Y && r.Y.kayit && r.Y.kayit[0];
-    if (!q) { __sahteBirak(); return { yok: true }; }
-    const cv = document.createElement('canvas'); cv.width = 600; cv.height = 600; const ctx = cv.getContext('2d');
-    let kirp = 0; const cizimler = [];
-    const ok = ctx.clip.bind(ctx), od = ctx.drawImage.bind(ctx);
-    ctx.clip = (...a) => { kirp++; return ok(...a); };
-    ctx.drawImage = (im, ...a) => { cizimler.push(a.slice(-4)); return od(im, ...a); };
-    const okundu = objeAnimCiz(ctx, r.o, 'ulke-FR-1', 2);
-    __sahteBirak();
-    return { yok: false, okundu, kirp, cizimler, q };
-  });
-  sina('(d) objeAnimCiz aynı hedef dikdörtgene, kırpmadan çizer', () => {
-    assert.ok(!anim.yok, 'FR obje1 yerleşimi yok');
-    assert.equal(anim.okundu, true);
-    assert.equal(anim.kirp, 0);
-    assert.equal(anim.cizimler.length, 1, JSON.stringify(anim.cizimler));
-    assert.deepEqual(anim.cizimler[0].map((v) => +v.toFixed(4)), anim.q.map((v) => +v.toFixed(4)));
+  // (d) Parti 3: kare dizisi çizim yolu (objeAnimCiz) koddan kalktı; canlanma parçalarla (objeParcaCiz, anm2 testi).
+  const anim = await p.evaluate(() => [typeof objeAnimCiz, typeof objeAnimKare, typeof objeParcaCiz]);
+  sina('(d) objeAnimCiz/objeAnimKare koddan kalktı, objeParcaCiz var', () => {
+    assert.deepEqual(anim, ['undefined', 'undefined', 'function']);
   });
 
   // (e) sayfa hatası yok (aşağıda, bütün sınamalardan sonra denetlenir).

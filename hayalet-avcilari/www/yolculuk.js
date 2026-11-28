@@ -937,6 +937,7 @@ function yolculukHaritaKur() {
   game._kopruSular = game.waters;
 
   yolculukDonatilariKur(cizCak); // UST1: çarpışmasız süs resmi de çizilen kutulara binmesin
+  yolculukSandiklariKur(cizCak, cizEkle); // SND2: süslerden sonra ayrı geçiş (süs tohumları değişmez); çarpışmasız
   yolculukUstUsteBinmeyiGider(temaK); // UST1 güvenlik ağı (yol garantisinden ÖNCE: yalnız kaldırır, yolu kapatmaz)
   yolculukYoluGarantile();
   // Son denetim (süs objeleri ve yol açma sonrası): ağzına yürünemeyen yuvadan hayalet doğmaz, yalnız süs kalır
@@ -1158,7 +1159,8 @@ function yolculukDonatilariCiz(ctx, kip) {
   const Z = window.ZEM3A;
   for (const p of game._yolculukDonatilar) {
     if (p.x + p.w / 2 < cam.x || p.x - p.w / 2 > cam.x + W || p.y + p.h / 2 < cam.y || p.y - p.h / 2 > cam.y + H) continue;
-    if (!yolculukDonatiVar(p.tur)) continue;
+    const k = p.tur === "sandik" ? "fici" : p.tur; // SND2: kapalı sandık görünen her şey açılabilir; süs sandığı fıçı çizilir
+    if (!yolculukDonatiVar(k)) continue;
     const bx = p.x - p.w / 2, by = p.y - p.h / 2;
     const on = Z ? Z.onKutu(bx, by, p.w, p.h, p.y + p.h / 2) : false;
     if (kip === "arka" && on) continue;
@@ -1166,9 +1168,56 @@ function yolculukDonatilariCiz(ctx, kip) {
     if (!on) p._solma = 1;
     const eski = ctx.globalAlpha;
     if (on) { const a = Z.alfa(p, bx, by, p.w, p.h); if (a !== 1) ctx.globalAlpha = eski * a; }
-    gorselKutuya(ctx, "donati-" + p.tur, bx, by, p.w, p.h, true);
+    gorselKutuya(ctx, "donati-" + k, bx, by, p.w, p.h, true);
     ctx.globalAlpha = eski;
   }
+}
+
+// SND2: açılabilir hazine sandıkları (sandik.js). Bölüm başına SANDIK.adet: biri 1-3., biri 4-6. bölgede; bölge ve konum yalnız
+// bölüm + ülke tohumundan (her cihazda aynı yer). Süslerden SONRA ayrı geçiş: süs yerleşimi ve tohum sırası değişmez. Sandık
+// game.walls'a girmez (çarpışmasız): UST1 ağı ve yol garantisi onu kaldıramaz, yol kapanmaz. Çizilen kutusu deftere yazılır.
+// Ret kuralları süslerle aynı (meydan, koridor, köprü ağzı, geçit ± 140, arena kapısı, cak, defter) + yuva ağzı < 120 px,
+// süslere < 70 px, öbür sandığa < 400 px. 300 denemede yer çıkmazsa grubun sıradaki bölgesi denenir.
+function yolculukSandiklariKur(cizCak, cizEkle) {
+  game.sandiklar = [];
+  const A = YOLCULUK_AYAR, d = game && game._yolculukDuzen;
+  if (!d || typeof SANDIK !== "object" || typeof sandikAcik !== "function" || !sandikAcik()) return;
+  const bolum = game.level || 1, ulke = yolculukUlkeKodu(), b = SANDIK.boy;
+  const susler = game._yolculukDonatilar || [];
+  const cak = (x, y, w, h, gap) => {
+    const all = game.walls.concat(game.waters, game.spikes, game.lavas);
+    for (const o of all) if (x < o.x + o.w + gap && x + w + gap > o.x && y < o.y + o.h + gap && y + h + gap > o.y) return true;
+    return false;
+  };
+  const gruplar = [[1, 2, 3], [4, 5, 6]].slice(0, SANDIK.adet);
+  gruplar.forEach((grup, gi) => {
+    const ilk = Math.min(2, Math.floor(yolculukRastgele(bolum, ulke, 0, 7000 + gi) * 3));
+    for (let q = 0; q < grup.length; q++) {
+      const bolge = grup[(ilk + q) % grup.length], z = d.zones[bolge - 1];
+      if (!z) continue;
+      const oncekiCy = bolge === 1 ? A.worldH / 2 : d.zones[bolge - 2].gate.cy;
+      const x0 = z.x0 + 30, x1 = z.gate.x0 - 20, y0 = 60, y1 = A.worldH - 60;
+      let kondu = null;
+      for (let deneme = 0; deneme < 300 && !kondu; deneme++) {
+        const x = x0 + b / 2 + yolculukRastgele(bolum, ulke, bolge, 7100 + deneme) * Math.max(0, x1 - x0 - b);
+        const y = y0 + b / 2 + yolculukRastgele(bolum, ulke, bolge, 7500 + deneme) * Math.max(0, y1 - y0 - b);
+        const bx = x - b / 2, by = y - b / 2, kutu = typeof sandikCizilenKutu === "function" ? sandikCizilenKutu(x, y) : { x: bx, y: by, w: b, h: b };
+        if (yolculukMeydanda(x, y, z, b, b)) continue;
+        if (yolculukYasakKutu(bx, by, b, b, d, z, oncekiCy)) continue;  // koridor + köprü ağzı
+        if (x > d.arena.x0 - 140) continue;                                // arena kapısı
+        if (yolculukArenaKapida(d, bx, by, b, b)) continue;
+        if (d.zones.some((zz) => x > zz.gate.x0 - 140 && x < zz.gate.x1 + 140 && y > zz.gate.bridgeY0 - 140 && y < zz.gate.bridgeY1 + 140)) continue;
+        if ((game.yuvalar || []).some((yv) => { const ag = yolculukYuvaAgzi(yv); return Math.hypot(ag.x - x, ag.y - y) < 120 || Math.hypot(yv.x - x, yv.y - y) < 120; })) continue;
+        if (cak(bx, by, b, b, 8)) continue;                                // su, duvar, diken, lav
+        if (cizCak && cizCak(kutu, "donati", true)) continue;              // UST1: kule, resim, kıyı
+        if (susler.some((p) => Math.hypot(p.x - x, p.y - y) < 70)) continue;
+        if (game.sandiklar.some((s) => Math.hypot(s.x - x, s.y - y) < 400)) continue;
+        kondu = { i: gi, tur: "sandik", x, y, bolge, acik: false, ilerleme: 0 };
+        if (cizEkle) cizEkle(kutu, "donati");
+      }
+      if (kondu) { game.sandiklar.push(kondu); break; }
+    }
+  });
 }
 
 // KPI1: arena kapısı — son geçit nehrinin ARKASINDAKİ karada duran yer imi. Eşiği yürüme hattına (cy) oturur.

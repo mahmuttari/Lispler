@@ -451,6 +451,7 @@ const online = {
   _aldBekleyen: new Map(), // istemci: host onayı bekleyen değerli toplanabilirler (kimlik → ödül)
   _aldYok: false,        // kural "ald" alanını kabul etmiyor: durum yazımı onsuz sürer
   _yjYok: false,         // kural yolculuk (kp/bz/ab/aw) alanlarını kabul etmiyor: eski harita
+  _sdYok: false,         // SND2: kural sandık maskesini (sd) kabul etmiyor: durum yazımı onsuz sürer
   vuranlar: new Set(),   // istemci: bana çarpan / vurduğum düşman mermilerinin kimlikleri
   vurduklarim: new Map(),// istemci: hayalet kimliği → son vuruşum (yakalananı kendime saymak için)
   baslatiliyor: false,   // host BAŞLAT'a bastı, durum dinleyicisi oyunu ikinci kez açmasın
@@ -936,6 +937,11 @@ const defaultSave = {
   // Envanter silahları (bütün karakterler ortak): sahip olunanlar ve takılı olan ("" = karakterin kendi silahı)
   ownedGuns: {},
   equippedGun: "",
+  // SND2 (sandik.js): sandıktan bulunan süreli silahlar (sahip olunmaz; { anahtar: adet }, toplam en çok SANDIK.cantaTavan),
+  // ganimet tuzu (her oyunda +1) ve bir kerelik ipucu
+  bulunanSilah: {},
+  sandikSayac: 0,
+  sandikIpucu: false,
   // Efsane özellikler: ikinci yardımcı bot ve +1 azami kalp
   extraBot: false,
   extraHeart: false,
@@ -1008,6 +1014,10 @@ function loadSave() {
     merged.dunyaTuru = turKaydiniTemizle(data.dunyaTuru);
     // silahSecim: yalnız bilinen silahlar, en çok 3, tekrarsız
     merged.silahSecim = silahSeciminiTemizle(data.silahSecim);
+    // SND2: bulunan silahlar yalnız bilinen anahtar, tam sayı, toplam ≤ tavan; alanı olmayan eski kayıt boş başlar
+    merged.bulunanSilah = typeof bulunanSilahTemizle === "function" ? bulunanSilahTemizle(data.bulunanSilah) : {};
+    merged.sandikSayac = Number.isFinite(data.sandikSayac) && data.sandikSayac >= 0 ? Math.floor(data.sandikSayac) : 0;
+    merged.sandikIpucu = !!data.sandikIpucu;
     // ammoByChar göçü
     merged.ammoByChar = JSON.parse(JSON.stringify(defaultSave.ammoByChar));
     if (data.ammoByChar) {
@@ -1409,12 +1419,17 @@ function toggleInventory() {
   if (!panel || !game.player) return;
   if (panel.classList.contains("open")) { closeInventory(); return; }
   panel.innerHTML = "";
+  // SND2: süreli silah açıkken öbür yuvalar kapalı ("⏳ {sn} sn"): kazayla değiştirip süre yakılmaz
+  const sureli = game.sureliSilah;
   const slot = (key, ad, resim) => {
     const b = document.createElement("button");
     b.className = "inv-slot" + ((game.player.gun || "") === key ? " on" : "");
-    b.innerHTML = `<span class="inv-img" style="background-image:url(${resim})"></span><span class="inv-name">${escapeHtml(ad)}</span>`;
+    const yazi = sureli ? t("⏳ {sn} sn", { sn: Math.ceil(sureli.kalan) }) : ad;
+    b.innerHTML = `<span class="inv-img" style="background-image:url(${resim})"></span><span class="inv-name">${escapeHtml(yazi)}</span>`;
+    if (sureli) b.disabled = true;
     b.onclick = (e) => {
       e.stopPropagation();
+      if (game.sureliSilah) return;
       equipGun(key);
       closeInventory();
       refreshInventoryButton();
@@ -1431,6 +1446,7 @@ function toggleInventory() {
     ipucu.textContent = t("Mağaza › 🔫 Silahlar bölümünden silah alabilirsin.");
     panel.appendChild(ipucu);
   }
+  if (typeof bulunanSilahYuvalari === "function") bulunanSilahYuvalari(panel); // SND2: bulunan silahlar + olasılıklar
   panel.classList.add("open");
   const bar = document.getElementById("weapon-bar");
   if (bar) bar.classList.add("inv-acik");
@@ -1646,6 +1662,7 @@ document.addEventListener("keydown", (e) => {
 function useWeapon(key) {
   if (!game || !game.player || !game.running || game.paused) return;
   if (game.player.dead) return; // hayalet (seyirci) silah kullanamaz
+  if (game.evPerde) return; // EV: perdedeki oyuncunun girdisi yok sayılır
   const w = WEAPONS[key];
   if (!w) return;
   const stock = ensureAmmoStock(game.player.charKey);
@@ -3895,6 +3912,8 @@ function drawPickupGovde(ctx, p) {
     ctx.closePath();
     ctx.fill();
     if (typeof mucevherParilti === "function") mucevherParilti(ctx, performance.now(), p.x + 7);
+  } else if ((p.kind === "esya" || p.kind === "silah") && typeof sandikPikapCiz === "function") {
+    sandikPikapCiz(ctx, p); // SND2: sandık ganimeti (eşya kesesi; silah + ⏳ rozeti)
   }
   ctx.restore();
 }
@@ -4315,6 +4334,7 @@ function enterLobby(room) {
   online._aldBekleyen = new Map();
   online._aldYok = false;
   online._yjYok = false;
+  online._sdYok = false;
   online.vuranlar = new Set();
   online.vurduklarim = new Map();
   showScreen("screen-lobby");
@@ -4859,6 +4879,8 @@ async function durumuGonder() {
     govde.bz = game.bolge || 1;
     govde.ab = game._arenaBossDurum || 0;
     govde.aw = Math.max(0, Math.round(game._arenaBekleme || 0));
+    // SND2: açık sandıkların bit maskesi (bit 0-1 sandık, bit 2 ev; yalnız yeni oda sürümü)
+    if (typeof sandikAcik === "function" && sandikAcik() && !online._sdYok) govde.sd = sandikDurumMaske() & 7;
   }
   const p = [];
   for (const q of game.pickups) {
@@ -4871,6 +4893,12 @@ async function durumuGonder() {
   if (imza !== _sonPickupImza) govde.p = p;
   if (game._alindi && game._alindi.length && !online._aldYok) govde.ald = game._alindi;
   let oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
+  if (!oldu && "sd" in govde) {
+    // SND2: kural sd alanını henüz bilmiyor: sd'siz yeniden dene, bu odada bir daha gönderme (yolculuk alanları kalır)
+    online._sdYok = true;
+    delete govde.sd;
+    oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
+  }
   if (!oldu && "kp" in govde && !online._yjYok) {
     // Kural yolculuk alanlarını bilmiyor: alansız yeniden dene; sonraki bölümde eski haritaya dön
     online._yjYok = true;
@@ -4956,6 +4984,7 @@ function durumGeldi(st) {
   if (Number.isFinite(st.ab)) game._arenaBossDurum = st.ab;
   if (Number.isFinite(st.aw)) game._arenaBekleme = st.aw;
   if (game._arenaBossDurum === 1 && typeof yolculukArenaToastKontrol === "function") yolculukArenaToastKontrol();
+  if (Number.isFinite(st.sd) && typeof sandikDurumUygula === "function") sandikDurumUygula(st.sd & 7); // SND2: açık sandıklar
 
   // Hayaletler (kimliğe göre)
   const eski = new Map();
@@ -4996,7 +5025,7 @@ function durumGeldi(st) {
   for (const p of game.pickups) eskiP.set(p._idx, p);
   game.pickups = diziyeCevir(st.p).filter((s) => !online.alinanlar.has(s.i)).map((s) => {
     let p = eskiP.get(s.i);
-    if (!p) p = { _idx: s.i, x: s.x, y: s.y, life: s.kind === "guc" ? 18 : s.kind === "kalp" ? 4 : 12 };
+    if (!p) p = { _idx: s.i, x: s.x, y: s.y, life: s.kind === "guc" ? 18 : s.kind === "kalp" ? 4 : (s.kind === "esya" || s.kind === "silah") ? 20 : 12 };
     else if (!p.cekiliyor) { p.x = s.x; p.y = s.y; } // mıknatısıma kapılan parayı host geri çekmesin
     p.kind = s.kind; p.value = s.value;
     return p;
@@ -5190,11 +5219,15 @@ function applyHostEvent(ev) {
       const p = game.pickups[k];
       game.pickups.splice(k, 1);
       // Değerli toplama: yalnız ilk gelen olay onaylanır, istemci ödülü bu onayla alır
-      if (p.kind === "elmas" || p.kind === "zumrut" || p.kind === "guc" || p.kind === "kalp") {
+      if (degerliToplama(p.kind)) { // elmas, zümrüt, güç, kalp; SND2: eşya ve silah
         game._alindi.push([ev.pi, String(ev.by || "")]);
         if (game._alindi.length > 20) game._alindi.splice(0, game._alindi.length - 20);
       }
     }
+  } else if (ev.type === "sandik") {
+    // SND2: istemci sandığın yanında süreyi doldurdu (pi 0-2; 2 ev). İlk geçerli olay açar, ganimet pikabı kurucunun durumuna
+    // eklenir (state.p ile herkese gider); aynı sandık için sonraki olaylar yok sayılır
+    if (typeof sandikOlayi === "function") sandikOlayi(ev);
   } else if (ev.type === "stun") {
     // İstemcinin köpeği hayaleti sersemletti: host kendi peti gibi dondurur (süre kurallarda izinli "duration" alanında)
     const g = hayaletBul(ev.gi);
@@ -7107,6 +7140,13 @@ function startGame(secenek) {
   game.oynananSure = 0; // reklam sıklığı: bu oyunda geçen oyun süresi (sn; duraklatma sayılmaz)
 
   game.player = null; // önceki turun konumu yeni haritayı etkilemesin
+  // SND2: sandık ganimeti tuzu her oyunda değişir (1. bölümü yeniden başlatarak aynı ganimet alınamaz); önceki oyunun
+  // süreli silahı yanar; ev perdesi (ev işi) yok
+  save.sandikSayac = (save.sandikSayac || 0) + 1;
+  try { persistSave(); } catch (e) { /* depolama kapalı: sayaç bellekte artar */ }
+  game.sandiklar = [];
+  game.sureliSilah = null;
+  game.evPerde = null;
   buildWalls();
   buildWaters();
   buildHazards();
@@ -7150,6 +7190,7 @@ function startGame(secenek) {
   havaKur(); // yarasalar ve fırtına bulutu (hava.js)
   closeInventory();
   refreshInventoryButton();
+  if (typeof sureliDugmeGuncelle === "function") sureliDugmeGuncelle(); // önceki oyunun süre halkası kalmasın
   // Dünya Turu'nda önce ülkenin tanıtım satırı; bot bildirimi okunabilsin diye sonra gelir
   if (game.dunyaTuru && !game.turOrtadan) showToast(bolumBildirimi());
   if (game.bot) setTimeout(() => { if (game.running && game.bot) showToast(t("🤖 Bot seninle savaşıyor! Ona dokunursan ona ateş edersin.")); }, game.dunyaTuru ? 2000 : 600);
@@ -7523,6 +7564,12 @@ function update(dt, now) {
   const kb = readKeyboardInput();
   if (kb) { dirX = kb.x; dirY = kb.y; }
   if (game.menude) { dirX = 0; dirY = 0; } // çevrimiçi menü açıkken oyun sürer, oyuncu durur
+  // EV (sandik.js, ev işi): perdedeki oyuncu yürümez, ateş etmez; hasar ve hayalet hedeflemesi Görünmezlik alanıyla
+  // (invisibleUntil) atlanır, perde bitince 0,4 sn daha sürer. game.evPerde yoksa (null) hiçbir şey değişmez.
+  if (game.evPerde) {
+    dirX = 0; dirY = 0;
+    game.player.invisibleUntil = Math.max(game.player.invisibleUntil || 0, now + 400);
+  }
   const mag = Math.hypot(dirX, dirY);
   const playerFrozen = (game.player.frozenUntil || 0) > now || !!game.player.dusus; // dusus: köprüden suya düştü (kopru.js)
   const isSpectator = !!game.player.dead;
@@ -7603,6 +7650,8 @@ function update(dt, now) {
   }
   kopruGuncelle(dt, movedThisFrame);
   if (typeof yolculukGuncelle === "function") yolculukGuncelle(dt);
+  if (typeof sandikGuncelle === "function") sandikGuncelle(dt);           // SND2: sandık açma (sandik.js)
+  if (typeof sureliSilahGuncelle === "function") sureliSilahGuncelle(dt); // SND2: bulunan silahın süresi
   caliGuncelle(dt); // çalıda saklanma (cali.js) // sallanan ip köprü: suyun üstünde oyalanan düşer (kopru.js)
   timsahGuncelle(dt); // sudan çıkan timsahlar: kıyıda duranı bazen ısırır (timsah.js)
 
@@ -8097,9 +8146,9 @@ function update(dt, now) {
   havaGuncelle(dt); // yarasalar ve fırtına bulutu: yalnız görsel (hava.js)
   if (online.mode) uzakPetleriGuncelle(dt);
   if (keys["b"] && game.bot) game.player.botTargetUntil = now + 300; // klavye: B'ye basılıyken Bot'a ateş
-  let fireTarget = (!game.player.dead && !game.player.gizli) ? nearestGhost(game.player.range) : null; // çalıda ateş yok
+  let fireTarget = (!game.player.dead && !game.player.gizli && !game.evPerde) ? nearestGhost(game.player.range) : null; // çalıda ve ev perdesinde ateş yok
   const bot = game.bot;
-  if (bot && !game.player.dead && game.player.botTargetUntil > now &&
+  if (bot && !game.player.dead && !game.evPerde && game.player.botTargetUntil > now &&
       Math.hypot(bot.x - game.player.x, bot.y - game.player.y) < game.player.range * 1.5) {
     fireTarget = bot;
   }
@@ -8847,7 +8896,7 @@ function killGhost(g, idx) {
 }
 
 function degerliToplama(kind) {
-  return kind === "elmas" || kind === "zumrut" || kind === "guc" || kind === "kalp";
+  return kind === "elmas" || kind === "zumrut" || kind === "guc" || kind === "kalp" || kind === "esya" || kind === "silah";
 }
 // İstemci: host onayı gelmeyen değerli toplamalar 1,5 sn sonra eski davranışla yerel verilir
 function aldBekleyenleriGuncelle(simdi) {
@@ -8890,6 +8939,8 @@ function collectPickup(p) {
       showFloat(t("Can dolu"), p.x, p.y);
       audio.pickup();
     }
+  } else if ((p.kind === "esya" || p.kind === "silah") && typeof sandikPikapTopla === "function") {
+    sandikPikapTopla(p); // SND2: stok/çanta dönüşümleri toplayanın cihazında (sandik.js)
   }
 }
 
@@ -9375,6 +9426,7 @@ function drawBot(ctx, b) {
 
 function damagePlayer() {
   if (game.player.dead || game.devamBekliyor) return;
+  if (game.evPerde) return; // EV: perdedeki oyuncu lav/timsah gibi temaslardan da hasar almaz (hayalet ve mermi invisibleUntil ile atlanır)
   if (game._turGeciste) return; // ülkeden ülkeye uçak geçişinde oyuncu güvende
   game.player.hp--;
   game.player.invuln = 1.2;
@@ -9451,6 +9503,7 @@ function render() {
   koprulerCiz(ctx);   // sallanan ip köprüler (kopru.js)
   if (typeof yolculukCiz === "function") yolculukCiz(ctx); // yolculuk geçitleri (yolculuk.js)
   if (typeof yolculukDonatilariCiz === "function") yolculukDonatilariCiz(ctx, "arka"); // yolculuk süs objeleri (yolculuk.js)
+  if (typeof sandiklariCiz === "function") sandiklariCiz(ctx, "arka"); // SND2: hazine sandıkları (süslerle aynı katman)
   if (typeof yolculukTemaParcalariCiz === "function") yolculukTemaParcalariCiz(ctx, "arka"); // tema parçaları (GOR1C)
   if (typeof yolculukYuvalariCiz === "function") yolculukYuvalariCiz(ctx, "arka"); // yolculuk hayalet yuvaları (yolculuk.js)
   if (typeof yuvaCanlilariCiz === "function") yuvaCanlilariCiz(ctx, "arka"); // YUV1: yuva fareleri (yolculuk.js)
@@ -9575,7 +9628,8 @@ function render() {
   if (yuk) { ctx.save(); ctx.translate(0, -yuk); }
   const _cosEfs = !game.player.dead && (COSTUMES[game.player.charKey] || [])[game.player.costumeIdx];
   if (_cosEfs && _cosEfs.efsane) efsaneAuraCiz(ctx, game.player.x, game.player.y, performance.now());
-  if (game.player.gizli && !game.player.dead) gizliCiz(ctx); // çalıda yalnız gözler (cali.js)
+  if (game.evPerde && !game.player.dead) { /* EV: içeride arıyor, oyuncu çizilmez */ }
+  else if (game.player.gizli && !game.player.dead) gizliCiz(ctx); // çalıda yalnız gözler (cali.js)
   else if (!blink) {
     const isInvisible = (game.player.invisibleUntil || 0) > performance.now();
     const wp = game.player.walkTimer || 0;
@@ -9606,6 +9660,7 @@ function render() {
   // ZEM3A: oyuncunun önünde kalan yüksek nesneler (duvar/obje, yolculuk süsü, tema parçası, yuva) oyuncudan sonra
   engelleriCiz(ctx, "on");
   if (typeof yolculukDonatilariCiz === "function") yolculukDonatilariCiz(ctx, "on");
+  if (typeof sandiklariCiz === "function") sandiklariCiz(ctx, "on");
   if (typeof yolculukTemaParcalariCiz === "function") yolculukTemaParcalariCiz(ctx, "on");
   if (typeof yolculukYuvalariCiz === "function") yolculukYuvalariCiz(ctx, "on");
   if (typeof yuvaCanlilariCiz === "function") yuvaCanlilariCiz(ctx, "on"); // YUV1: yuva yarasaları her şeyin üstünde
@@ -9639,6 +9694,7 @@ function render() {
   if (typeof gec1EkranCiz === "function") gec1EkranCiz(ctx, performance.now()); // iris/soluk perde + başlık kartı
   if (typeof aeEkranEfektleriCiz === "function") aeEkranEfektleriCiz(ctx, performance.now());
   havaParlamaCiz(ctx); // şimşeğin ekran parlaması
+  if (typeof evPerdeCiz === "function") evPerdeCiz(ctx); // EV (ev işi, sandik.js): "İçeride arıyor…" perdesi, HUD üstünde
 }
 
 // Yolculuk çubuğu simgesi: resim yüklüyse arka plan resmi, değilse bugünkü kod simgesi kalır

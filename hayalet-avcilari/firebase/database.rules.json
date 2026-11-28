@@ -104,6 +104,7 @@
           "bz":     { ".validate": "newData.isNumber()" },
           "ab":     { ".validate": "newData.isNumber()" },
           "aw":     { ".validate": "newData.isNumber()" },
+          "sd":     { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255" },
           "ald": {
             "$i": {
               "0":      { ".validate": "newData.isNumber()" },

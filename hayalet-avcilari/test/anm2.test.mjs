@@ -33,7 +33,8 @@ try {
       startGame(); game.paused = true; game.running = false; game.spawnTimer = 1e9; game.bot = null;
       game.ghosts = []; game.pickups = []; game.projectiles = []; game.enemyProjectiles = []; game.effects = [];
       game.walls = game.walls.slice(0, 4); game.waters = []; game.spikes = []; game.lavas = [];
-      const tema = ulke === 'PL1' ? 'PL' : ulke, tur = ulke === 'PL' ? 'obje2' : 'obje1'; // 'PL1': parçasız canlı obje (ulke-PL-1)
+      // 'PL1' = ulke-PL-1 (obje1, Wawel ejderi); PL ve IN obje2 (leylek yuvası, tavus); CN = ulke-CN-1 (parçasız canlı obje)
+      const tema = ulke === 'PL1' ? 'PL' : ulke, tur = (ulke === 'PL' || ulke === 'IN') ? 'obje2' : 'obje1';
       const o = { x: game.player.x + 40, y: game.player.y - 150, w: 120, h: 150 };
       objeKutusuUydur(o, tur, tema); engelOlustur(o, tur, tema, 1234);
       game.walls.push(o);
@@ -72,7 +73,8 @@ try {
         const X = 300 + T[0], Yy = 400 + T[1], W = T[2], H = T[3];
         oz = { alt60: __oz(c, X, Yy + 0.4 * H, W, 0.6 * H),
                ust: __oz(c, X - 0.2 * W, Yy - 0.6 * H, W * 1.4, 1.0 * H),
-               altYari: __oz(c, X, Yy + 0.62 * H, W, 0.38 * H),
+               alt25: __oz(c, X, Yy + 0.75 * H, W, 0.25 * H),          // alt %25 (parti 1 parçaları oraya inmez)
+           altYari: __oz(c, X, Yy + 0.62 * H, W, 0.38 * H),
                tumu: __oz(c, 0, 0, 600, 600) };
       }
       return { kayit, r, oz, T };
@@ -141,7 +143,16 @@ try {
       let hata = null;
       try { const t0 = __zamanU(o, -1); for (let i = 0; i < 120; i++) { performance.now = () => (t0 + i * 0.1) * 1000; engelOnbellegiSil(); render(); } } catch (e) { hata = e.message; }
       ctx.drawImage = od; audio.canliSes = eskiSes; performance.now = window.__pn0;
-      return { anCizim, ses, hata, kare: !!gorsel('an-ulke-PL-1-1') };
+      return { anCizim, ses, hata, kare: !!gorsel('an-ulke-CN-1-1') };
+    };
+    // Genel yedek denetimi: nesnenin ilk parça resmi silinir, oyunun kendi çizim yolu denenir
+    window.__yedekGenel = (ulke) => {
+      const o = __kur(ulke); const anahtar = window.__anahtar(o), k = OBJE_PARCA[anahtar].parcalar[0].im, sakla = GORSEL[k]; delete GORSEL[k];
+      let hata = null;
+      try { engelOnbellegiSil(); render(); } catch (e) { hata = e.message; }
+      const Y = o.bicim._objeYerlesim, hazirNull = objeParcaHazir(anahtar) === null, kare = objeAnimKare(o, __zamanU(o, 0.5));
+      GORSEL[k] = sakla; engelOnbellegiSil();
+      return { hata, hazirNull, tabanVar: !!(Y && Y.taban), kare };
     };
     window.__kareDizisi = (ulke, u) => { const o = __kur(ulke); return objeAnimKare(o, __zamanU(o, u)); };
     window.__durum = (ulke) => { const o = __kur(ulke); return objeParcaDurum(o, 5); };
@@ -149,7 +160,10 @@ try {
   });
 
   // Resimler yüklensin
-  await p.waitForFunction(() => !!gorsel('pr-ulke-PL-2-bas') && !!gorsel('pr-ulke-ES-1-pervane') && !!gorsel('ulke-PL-2') && !!gorsel('ulke-FR-1'), null, { timeout: 30000 });
+  await p.waitForFunction(() => !!gorsel('pr-ulke-PL-2-bas') && !!gorsel('pr-ulke-ES-1-pervane') && !!gorsel('ulke-PL-2') && !!gorsel('ulke-FR-1') && !!gorsel('pr-ulke-PL-1-alev') && !!gorsel('pr-ulke-BR-1-kanat-acik') && !!gorsel('pr-ulke-IN-2-kuyruk-acik'), null, { timeout: 30000 });
+
+  // Parçalı objeler: leylek yuvası, değirmen ve parti 1 (ejder, ara papağanı, tavus)
+  const PARCALI = ['PL', 'ES', 'PL1', 'BR', 'IN'];
 
   // 1. Pencere içi kaynak listeleri
   // Dinlenmede (u null ya da pencere dışı) pişmiş kompozit TEK resim ('onbellek'); animasyonda gölge + taban ('taban') ve parçalar.
@@ -157,9 +171,13 @@ try {
   const PLP = 'pr-ulke-PL-2-', ESP = 'pr-ulke-ES-1-pervane';
   const bekleyenKaynaklar = {
     PL: { '0.5': ['taban', PLP + 'kanat-arka', PLP + 'govde', PLP + 'bas', PLP + 'kanat-on'], '-1': ['onbellek'], 'null': ['onbellek'] },
-    ES: { '0.5': ['taban', ESP, ESP], '-1': ['taban', ESP, ESP], 'null': ['onbellek'] }
+    ES: { '0.5': ['taban', ESP, ESP], '-1': ['taban', ESP, ESP], 'null': ['onbellek'] },
+    // Parti 1: dinlenmede kapalı parça pişmiş kompozitte; pencerede orta anda yalnız açık/alev parçası görünür (kapalı olan alfa 0)
+    PL1: { '0.5': ['taban', 'pr-ulke-PL-1-alev'], '-1': ['onbellek'], 'null': ['onbellek'] },
+    BR: { '0.5': ['taban', 'pr-ulke-BR-1-kanat-acik'], '-1': ['onbellek'], 'null': ['onbellek'] },
+    IN: { '0.5': ['taban', 'pr-ulke-IN-2-kuyruk-acik'], '-1': ['onbellek'], 'null': ['onbellek'] }
   };
-  for (const ulke of ['PL', 'ES']) {
+  for (const ulke of PARCALI) {
     for (const [uStr, beklenen] of Object.entries(bekleyenKaynaklar[ulke])) {
       const u = uStr === 'null' ? null : Number(uStr);
       const { kayit, r } = await p.evaluate(([u, ulke]) => window.__cizU(ulke, u), [u, ulke]);
@@ -175,7 +193,7 @@ try {
   }
 
   // 2. objeAnimKare null (pencere içi/dışı)
-  for (const ulke of ['PL', 'ES']) {
+  for (const ulke of PARCALI) {
     for (const u of [0.5, -1]) {
       const kare = await p.evaluate(([u, ulke]) => window.__kareDizisi(ulke, u), [u, ulke]);
       sina(`${ulke} u=${u} objeAnimKare null`, kare === null, `kare=${JSON.stringify(kare)}`);
@@ -183,9 +201,9 @@ try {
   }
 
   // 3. Pencere dışı çağrı sayıları (zaten 1'de kontrol edildi, uzunluk yeterli)
-  for (const ulke of ['PL', 'ES']) {
+  for (const ulke of PARCALI) {
     const { kayit } = await p.evaluate((ulke) => window.__cizU(ulke, -1), ulke);
-    const beklenenUzunluk = ulke === 'PL' ? 1 : 3;
+    const beklenenUzunluk = ulke === 'ES' ? 3 : 1;
     sina(`${ulke} u=-1 çağrı sayısı`, kayit.length === beklenenUzunluk, `elde=${kayit.length} beklenen=${beklenenUzunluk}`);
   }
 
@@ -202,6 +220,13 @@ try {
   sina('ES ust değişir (dt)', es1.oz.ust !== es2.oz.ust, `ust_0=${es1.oz.ust} ust_1.3=${es2.oz.ust}`);
   sina('ES altYari sabit (dt)', es1.oz.altYari === es2.oz.altYari, `altYari_0=${es1.oz.altYari} altYari_1.3=${es2.oz.altYari}`);
 
+  // Parti 1: yalnız parçalar oynar (taban alt %25 aynı, parça bölgesi farklı)
+  for (const ulke of ['PL1', 'BR', 'IN']) {
+    const x1 = await p.evaluate((u) => window.__cizU(u, 0.2), ulke), x2 = await p.evaluate((u) => window.__cizU(u, 0.5), ulke);
+    sina(`${ulke} alt %25 sabit`, x1.oz.alt25 === x2.oz.alt25, `${x1.oz.alt25} / ${x2.oz.alt25}`);
+    sina(`${ulke} parça bölgesi değişir`, x1.oz.ust !== x2.oz.ust, `${x1.oz.ust} / ${x2.oz.ust}`);
+  }
+
   // 5. Parça yokken yedek
   const yedek = await p.evaluate(() => window.__yedek());
   sina('Yedek hata yok', yedek.hata === null, `hata=${yedek.hata}`);
@@ -210,13 +235,18 @@ try {
   sina('Yedek durum null', yedek.durum === null, `durum=${JSON.stringify(yedek.durum)}`);
   sina('Yedek hazirNull true', yedek.hazirNull === true, `hazirNull=${yedek.hazirNull}`);
   sina('Yedek kare null', yedek.kare === null, `kare=${JSON.stringify(yedek.kare)}`);
+  // Parti 1: bir parça resmi eksikse eski durağan resim (kare dizisi de yok), hata yok
+  for (const ulke of ['PL1', 'BR', 'IN']) {
+    const y = await p.evaluate((u) => window.__yedekGenel(u), ulke);
+    sina(`${ulke} parça eksik: yedek`, y.hata === null && y.hazirNull && !y.tabanVar && y.kare === null, JSON.stringify(y));
+  }
   // Normal döndü
   const plNormal = await p.evaluate(() => window.__cizU('PL', 0.5));
   sina('PL normal dönüş çağrı sayısı 5', plNormal.kayit.length === 5, `elde=${plNormal.kayit.length}`);
 
   // 6. Dikdörtgen yok (gölge/resim alfa)
   let sinananNokta = 0;
-  for (const ulke of ['PL', 'FR']) {
+  for (const ulke of ['PL', 'FR', 'PL1', 'BR', 'IN']) {
     const { golge, resim, parcali } = await p.evaluate((ulke) => window.__golge(ulke), ulke);
     let sifirResimSayisi = 0, golgeKucukSayisi = 0;
     for (let i = 0; i < 4; i++) {
@@ -225,17 +255,17 @@ try {
         if (golge[i] <= 2) golgeKucukSayisi++;
       }
     }
-    sina(`${ulke} resim alfa 0 nokta sayısı >=?`, sifirResimSayisi >= (ulke === 'PL' ? 1 : 2), `sifirResim=${sifirResimSayisi} golgeKucuk=${golgeKucukSayisi} golge=${JSON.stringify(golge)} resim=${JSON.stringify(resim)}`);
+    sina(`${ulke} resim alfa 0 nokta sayısı >=?`, sifirResimSayisi >= (ulke === 'FR' ? 2 : 1), `sifirResim=${sifirResimSayisi} golgeKucuk=${golgeKucukSayisi} golge=${JSON.stringify(golge)} resim=${JSON.stringify(resim)}`);
     sinananNokta += sifirResimSayisi;
     sina(`${ulke} gölge alfa <=2 (resim 0 olanlarda)`, golgeKucukSayisi === sifirResimSayisi, `golgeKucuk=${golgeKucukSayisi} sifirResim=${sifirResimSayisi}`);
-    sina(`${ulke} parcali bayrağı`, parcali === (ulke === 'PL'), `parcali=${parcali}`);
+    sina(`${ulke} parcali bayrağı`, parcali === (ulke !== 'FR'), `parcali=${parcali}`);
   }
 
   sina('kenar orta noktalarından en az 3 tanesi resimsiz (sınanabilir)', sinananNokta >= 3, `sinanan=${sinananNokta}`);
 
   // 7. Az hareket (reducedMotion reduce): pencere açılmaz, parçalar dinlenme pozunda, pervane sabit
   await p.emulateMedia({ reducedMotion: 'reduce' });
-  for (const ulke of ['PL', 'ES']) {
+  for (const ulke of PARCALI) {
     const durum = await p.evaluate((ulke) => window.__durum(ulke), ulke);
     sina(`${ulke} reducedMotion objeParcaDurum null`, durum === null, `durum=${JSON.stringify(durum)}`);
   }
@@ -246,7 +276,7 @@ try {
   const esNull = await p.evaluate(() => window.__cizU('ES', null));
   sina('ES u=null çağrı sayısı 1', esNull.kayit.length === 1, `elde=${esNull.kayit.length}`);
   // Ses hatası yok
-  for (const ulke of ['PL', 'ES']) {
+  for (const ulke of PARCALI) {
     const sesHata = await p.evaluate((ulke) => window.__ses(ulke), ulke);
     sina(`${ulke} canliObjeSesi hata yok`, sesHata === null, `hata=${sesHata}`);
   }
@@ -258,7 +288,7 @@ try {
   await p.emulateMedia({ reducedMotion: 'no-preference' });
 
   // 9. Dinlenme pozunda kompozit (taban + parçalar, gölge hariç) eski resmin çizilen kutusunun içinde (+-2 px)
-  for (const ulke of ['PL', 'ES']) {
+  for (const ulke of PARCALI) {
     const r = await p.evaluate((ulke) => window.__kutu(ulke, null), ulke);
     const [ex, ey, ew, eh] = r.eski, [k0, k1, k2, k3] = r.kayit0, [px0, py0, px1, py1] = r.piksel;
     const ic = (x0, y0, x1, y1) => x0 >= ex - 2 && y0 >= ey - 2 && x1 <= ex + ew + 2 && y1 <= ey + eh + 2;
@@ -268,14 +298,16 @@ try {
 
   // 10. Animasyon penceresinde taşma: leylekte üstten en çok kutu yüksekliğinin %10'u, yanlardan %15'i; değirmende kutu içinde
   {
-    let enUst = 1e9, enSol = 1e9, enSag = -1e9, eskiK = null;
-    for (const u of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) {
-      const r = await p.evaluate((u) => window.__kutu('PL', u), u);
-      eskiK = r.eski; enUst = Math.min(enUst, r.piksel[1]); enSol = Math.min(enSol, r.piksel[0]); enSag = Math.max(enSag, r.piksel[2]);
+    for (const ulke of ['PL', 'PL1', 'BR', 'IN']) {
+      let enUst = 1e9, enSol = 1e9, enSag = -1e9, eskiK = null;
+      for (const u of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) {
+        const r = await p.evaluate(([ul, u]) => window.__kutu(ul, u), [ulke, u]);
+        eskiK = r.eski; enUst = Math.min(enUst, r.piksel[1]); enSol = Math.min(enSol, r.piksel[0]); enSag = Math.max(enSag, r.piksel[2]);
+      }
+      const [ex, ey, ew, eh] = eskiK;
+      sina(`${ulke} pencere: üst taşma <= %10 kutu yüksekliği`, enUst >= ey - 0.10 * eh - 2, `en üst=${enUst.toFixed(1)} sınır=${(ey - 0.10 * eh).toFixed(1)}`);
+      sina(`${ulke} pencere: yan taşma <= %15 kutu genişliği`, enSol >= ex - 0.15 * ew - 2 && enSag <= ex + ew + 0.15 * ew + 2, `sol=${enSol.toFixed(1)} sağ=${enSag.toFixed(1)} kutu=${ex.toFixed(1)}..${(ex + ew).toFixed(1)}`);
     }
-    const [ex, ey, ew, eh] = eskiK;
-    sina('PL pencere: üst taşma <= %10 kutu yüksekliği', enUst >= ey - 0.10 * eh - 2, `en üst=${enUst.toFixed(1)} sınır=${(ey - 0.10 * eh).toFixed(1)}`);
-    sina('PL pencere: yan taşma <= %15 kutu genişliği', enSol >= ex - 0.15 * ew - 2 && enSag <= ex + ew + 0.15 * ew + 2, `sol=${enSol.toFixed(1)} sağ=${enSag.toFixed(1)} kutu=${ex.toFixed(1)}..${(ex + ew).toFixed(1)}`);
     let tasan = 0;
     for (const dt of [0, 0.4, 0.8, 1.2, 1.6, 2.0, 2.4, 3.1, 5.3]) {
       const r = await p.evaluate((dt) => window.__kutu('ES', -1, dt), dt);
@@ -293,31 +325,33 @@ try {
     sina('PL leylek/yuva oranı eski resme +-%10', Math.abs(oran - 0.83) / 0.83 <= 0.10, `oran=${oran.toFixed(3)} (eski 0,83)`);
   }
 
-  // 12. E3a: parçasız canlı objede (ulke-PL-1) kare dizisi kapalı, ses sürer; parçalılar canlanmaya devam eder
+  // 12. E3a: parçasız canlı objede (ulke-CN-1) kare dizisi kapalı, ses sürer; parçalılar canlanmaya devam eder
   {
-    const r = await p.evaluate(() => window.__sure('PL1'));
-    sina('PL-1 (parçasız): 12 sn çizimde an-* drawImage 0', r.anCizim === 0 && r.hata === null, `anCizim=${r.anCizim} hata=${r.hata} kareDosyasıVar=${r.kare}`);
-    sina('PL-1 (parçasız): aynı sürede canliSes en az 1 kez', r.ses >= 1, `ses=${r.ses}`);
-    const k = await p.evaluate(() => { const o = __kur('PL1'); return objeAnimKare(o, __zamanU(o, -1) + 0.2); });
-    sina('PL-1: objeAnimKare null', k === null, `kare=${JSON.stringify(k)}`);
-    for (const ulke of ['PL', 'ES']) {
+    const r = await p.evaluate(() => window.__sure('CN'));
+    sina('CN-1 (parçasız): 12 sn çizimde an-* drawImage 0', r.anCizim === 0 && r.hata === null, `anCizim=${r.anCizim} hata=${r.hata} kareDosyasıVar=${r.kare}`);
+    sina('CN-1 (parçasız): aynı sürede canliSes en az 1 kez', r.ses >= 1, `ses=${r.ses}`);
+    const k = await p.evaluate(() => { const o = __kur('CN'); return objeAnimKare(o, __zamanU(o, -1) + 0.2); });
+    sina('CN-1: objeAnimKare null', k === null, `kare=${JSON.stringify(k)}`);
+    for (const ulke of PARCALI) {
       const q = await p.evaluate((u) => window.__sure(u), ulke);
       sina(`${ulke} (parçalı): 12 sn çizimde an-* drawImage 0, hata yok`, q.anCizim === 0 && q.hata === null, `anCizim=${q.anCizim} ses=${q.ses} hata=${q.hata}`);
     }
-    const pl = await p.evaluate(() => window.__sure('PL'));
-    sina('PL-2 (parçalı): pencere sesi çalar (hareketle)', pl.ses >= 1, `ses=${pl.ses}`);
+    for (const ulke of ['PL', 'PL1', 'BR', 'IN']) {
+      const pl = await p.evaluate((u) => window.__sure(u), ulke);
+      sina(`${ulke} (parçalı): pencere sesi çalar (hareketle)`, pl.ses >= 1, `ses=${pl.ses}`);
+    }
   }
 
   // 8. Yalnız görsel (imza değişmez, kare hatasız, hareket var)
-  for (const ulke of ['PL', 'ES']) {
+  for (const ulke of PARCALI) {
     const g8 = await p.evaluate((ulke) => window.__gorsel8(ulke), ulke);
     sina(`${ulke} gorsel8 imza sabit`, g8.once === g8.sonra, `once=${g8.once} sonra=${g8.sonra}`);
     const kare1 = await p.evaluate((ulke) => window.__kare(ulke, 0.5), ulke);
     const kare2 = await p.evaluate((ulke) => window.__kare(ulke, -1), ulke);
     sina(`${ulke} kare u=0.5 hata yok`, kare1.hata === null, `hata=${kare1.hata}`);
     sina(`${ulke} kare u=-1 hata yok`, kare2.hata === null, `hata=${kare2.hata}`);
-    if (ulke === 'PL') {
-      sina('PL kare oz farklı (hareket)', kare1.oz !== kare2.oz, `oz_0.5=${kare1.oz} oz_-1=${kare2.oz}`);
+    if (ulke !== 'ES') {
+      sina(`${ulke} kare oz farklı (hareket)`, kare1.oz !== kare2.oz, `oz_0.5=${kare1.oz} oz_-1=${kare2.oz}`);
     }
   }
 

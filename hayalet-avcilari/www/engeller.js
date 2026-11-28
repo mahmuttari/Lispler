@@ -1338,6 +1338,15 @@
     "ulke-ES-1": { taban: "pr-ulke-ES-1-taban", sure: 2.4, surekli: true, parcalar: [
       { im: "pr-ulke-ES-1-pervane", yer: [0.395, 0.248], pivot: [0.5, 0.5], en: 0.42, hareket: "pervane", ezme: [0.94, 1] },
       { im: "pr-ulke-ES-1-pervane", yer: [0.775, 0.395], pivot: [0.5, 0.5], en: 0.25, hareket: "pervane", faz: 0.7, ezme: [0.94, 1] } ] },
+    // Parti 1: Wawel ejderi (alev), ara papağanı (kanat), tavus (kuyruk yelpazesi)
+    "ulke-PL-1": { taban: "pr-ulke-PL-1-taban", sure: 1.4, parcalar: [
+      { im: "pr-ulke-PL-1-alev", yer: [0.28, 0.17], pivot: [0.92, 0.50], en: 0.32, hareket: "alev" } ] },
+    "ulke-BR-1": { taban: "pr-ulke-BR-1-taban", sure: 1.6, parcalar: [
+      { im: "pr-ulke-BR-1-kanat-kapali", yer: [0.63, 0.36], pivot: [0.20, 0.05], en: 0.17, hareket: "kapali" },
+      { im: "pr-ulke-BR-1-kanat-acik", yer: [0.63, 0.36], pivot: [0.08, 0.82], en: 0.36, hareket: "kanatAcik" } ] },
+    "ulke-IN-2": { taban: "pr-ulke-IN-2-taban", sure: 2.0, parcalar: [
+      { im: "pr-ulke-IN-2-kuyruk-kapali", yer: [0.17, 0.62], pivot: [0.95, 0.05], en: 0.22, hareket: "kapali" },
+      { im: "pr-ulke-IN-2-kuyruk-acik", yer: [0.13, 0.62], pivot: [0.50, 0.95], en: 0.46, hareket: "yelpaze", aci0: -15 } ] },
   };
   // Parçanın dinlenme pozundaki dönüşümü ({aci, sx, sy, alfa}); sahte nesneyle (tohum 1) hep aynı
   const _OBJE_SAHTE = { tohum: 1 };
@@ -1470,6 +1479,41 @@
         if (ac > 0) {
           sonuc.aci = -0.8 * kanatDerece(u) * DEG;
           sonuc.sx = sonuc.sy = 0.6 + 0.4 * ac;
+        }
+        return sonuc;
+      },
+      // Parti 1 (ANM2): ağızdan çıkan alev (dinlenmede görünmez; ağız ucundan büyür, titrer)
+      alev: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 0 };
+        const ac = a(u);
+        sonuc.alfa = ac;
+        if (ac > 0) {
+          const s = 0.6 + 0.4 * e(u);
+          sonuc.aci = (pc.aci0 || 0) * DEG + 2.5 * Math.sin(10 * Math.PI * u) * DEG;
+          sonuc.sx = s; sonuc.sy = s * (1 + 0.07 * Math.sin(16 * Math.PI * u));
+        }
+        return sonuc;
+      },
+      // Tek açık kanat (omuz pivotu): yukarıdan başlar, aşağı çarpar, yukarı döner; pc.aci0 taban açısı (derece)
+      kanatAcik: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 0 };
+        const ac = a(u);
+        sonuc.alfa = ac;
+        if (ac > 0) {
+          sonuc.aci = ((pc.aci0 || 0) - 30 + 45 * e(u) + 4 * Math.sin(8 * Math.PI * u) * e(u)) * DEG;
+          sonuc.sx = sonuc.sy = 0.6 + 0.4 * ac;
+        }
+        return sonuc;
+      },
+      // Tavus yelpazesi (kök pivotu): kökten büyüyerek açılır (ölçek 0.35 -> 1), hafif parıldar
+      yelpaze: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 0 };
+        if (u === null || u < 0) return sonuc;
+        const ac = smoothstep(Math.min(1, u / 0.22, (1 - u) / 0.12));
+        sonuc.alfa = ac;
+        if (ac > 0) {
+          sonuc.aci = ((pc.aci0 || 0) + 2 * Math.sin(6 * Math.PI * u)) * DEG;
+          sonuc.sx = sonuc.sy = 0.35 + 0.65 * ac;
         }
         return sonuc;
       },

@@ -83,7 +83,10 @@ try {
         hedefler.push({ x: zz.gate.x0 - 40, y: zz.gate.cy });
         hedefler.push({ x: zz.gate.x1 + 40, y: zz.gate.cy });
       }
-      hedefler.push({ x: d.arena.x0 - 20, y: A.worldH / 2 });
+      // KYB1: arena girişi son köprünün sağ ucundan önceyse (arena köprüye bitişik) yol köprüden eksende düz çıkar;
+      // geri dönüp girişe uğramaz, o hedef ayrıca aranmaz
+      const sonKapi = d.zones[d.zones.length - 1].gate;
+      if (d.arena.x0 - 20 > sonKapi.x1 + 40 + 150) hedefler.push({ x: d.arena.x0 - 20, y: A.worldH / 2 });
       const noktalar = z.yollar.flatMap((y) => y.noktalar);
       const yakinlik = hedefler.map((h) => Math.min(...noktalar.map((q) => Math.hypot(q.x - h.x, q.y - h.y))));
       return { yollar: z.yollar.length, ornekSayi: ornekler.length, yolMu, su, nehir, hedefSayi: hedefler.length, yakinlik };

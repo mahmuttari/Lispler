@@ -234,7 +234,11 @@ try {
     const yol = lay.yol.map((q) => ({ x: yx(h.mx(q[0])), y: h.my(q[1]) }));
     const noktalar = (game._zeminKatmani.yollar[0] || {}).noktalar || [];
     let enBuyuk = 0;
+    // KYB1: köprüye ~110 birim yakın şablon noktaları atılır (yol köprüye eksenden düz girer, geri dönmez)
+    const g0 = game._yolculukDuzen.zones[0].gate;
+    const Kx = yolculukKopruKutu(yolculukKopruTabloAnahtari(), (g0.x0 + g0.x1) / 2, g0.cy).x;
     for (const q of yol) {
+      if (q.x >= Kx - 110 - 8) continue;
       let enYakin = Infinity;
       for (const n of noktalar) enYakin = Math.min(enYakin, Math.hypot(n.x - q.x, n.y - q.y));
       enBuyuk = Math.max(enBuyuk, enYakin);

@@ -791,7 +791,10 @@
       const a = q[seg], b = q[seg + 1] || a;
       const dx = b.x - a.x, dy = b.y - a.y, uz = Math.hypot(dx, dy) || 1;
       const nx = -dy / uz, ny = dx / uz;
-      const kenar = Math.min(1, d / 45, (L - d) / 45); // uçlarda kayma sıfıra iner
+      let kenar = Math.min(1, d / 45, (L - d) / 45); // uçlarda kayma sıfıra iner
+      // KYB1: köprüyle bağlanan düz yaklaşma parçalarında dalgalanma sönük (60 birimde artar)
+      if (yol.duzBas > 0) kenar = Math.min(kenar, Math.max(0, (d - yol.duzBas) / 60));
+      if (yol.duzSon > 0) kenar = Math.min(kenar, Math.max(0, (L - d - yol.duzSon) / 60));
       const gur = 0.6 * Math.sin((d / l1) * Math.PI * 2 + f1) + 0.3 * Math.sin((d / l2) * Math.PI * 2 + f2) + 0.1 * Math.sin((d / l3) * Math.PI * 2 + f3);
       const wn = 0.5 + 0.5 * (0.7 * Math.sin((d / gl1) * Math.PI * 2 + g1) + 0.2 * Math.sin((d / gl2) * Math.PI * 2 + g2) + 0.1 * Math.sin((d / gl3) * Math.PI * 2 + g3));
       ornekler.push({
@@ -1054,24 +1057,50 @@
       const d = game._yolculukDuzen;
       if (d && Array.isArray(d.zones) && d.arena) {
         const A = typeof YOLCULUK_AYAR !== "undefined" ? YOLCULUK_AYAR : { worldH: game.worldH || 1000 };
+        // KYB1: yol köprüye eksen boyunca düz girer/çıkar; köprü resminin ucunun biraz içinde biter/başlar
+        const KYB_DUZ = 110, KYB_PAY = 24, KYB_CIKIS = 135; // çıkış düz parçası köprü ucundan ~110 öteye uzanır
+        const kopruKutu = (g) => typeof yolculukKopruKutu === "function" && typeof yolculukKopruTabloAnahtari === "function"
+          ? yolculukKopruKutu(yolculukKopruTabloAnahtari(), (g.x0 + g.x1) / 2, g.cy) : null;
         let onceki = yolculukBaslangic();
+        let oncekiDuz = null; // önceki köprüden çıkan düz parça: [{x,y}, {x,y}]
         for (let i = 0; i < d.zones.length; i++) {
           const z = d.zones[i];
-          const g = z.gate;
+          const g = z.gate, K = kopruKutu(g);
+          const bas = oncekiDuz ? oncekiDuz : [onceki];
+          const basSon = bas[bas.length - 1];
+          // Köprüye ~KYB_DUZ yakın ya da köprünün altına düşen şablon noktaları atılır (yol geri dönmesin)
+          const solSinir = K ? K.x - KYB_DUZ - 8 : g.x0 - 40;
+          const sagSinir = oncekiDuz ? basSon.x + 8 : -Infinity;
+          const son = K ? [{ x: K.x - KYB_DUZ, y: g.cy }, ...(g.x0 - 40 > K.x - KYB_DUZ && g.x0 - 40 < K.x + KYB_PAY ? [{ x: g.x0 - 40, y: g.cy }] : []), { x: K.x + KYB_PAY, y: g.cy }] : [{ x: g.x0 - 40, y: g.cy }];
           let noktalar;
           if (Array.isArray(z._sablonYol) && z._sablonYol.length) {
             // YER1: şablonun "yol" noktaları ana patikaya yön verir
-            noktalar = [onceki];
-            for (const p of z._sablonYol) noktalar.push({ x: p.x, y: p.y });
-            noktalar.push({ x: g.x0 - 40, y: g.cy });
+            noktalar = bas.slice();
+            for (const p of z._sablonYol) if (!K || (p.x < solSinir && p.x > sagSinir)) noktalar.push({ x: p.x, y: p.y });
+            for (const p of son) noktalar.push(p);
           } else {
-            noktalar = araliNoktalar(onceki, { x: g.x0 - 40, y: g.cy }, bolum, ulke, i * 2 + 1);
+            noktalar = araliNoktalar(basSon, son[0], bolum, ulke, i * 2 + 1);
+            if (oncekiDuz) noktalar = bas.slice(0, -1).concat(noktalar);
+            for (const p of son.slice(1)) noktalar.push(p);
           }
-          yollar.push({ noktalar, gen: 64 });
-          // Nehir şeridi atlanır; sonraki parça sağ kıyıdan başlar
-          onceki = { x: g.x1 + 40, y: g.cy };
+          const yol = { noktalar, gen: 64 };
+          if (K) { yol.duzSon = KYB_DUZ + KYB_PAY; if (oncekiDuz) yol.duzBas = KYB_CIKIS; }
+          yollar.push(yol);
+          // Nehir şeridi atlanır; sonraki parça köprünün sağ ucundan başlar
+          if (K) {
+            const bx = K.x + K.w - KYB_PAY;
+            oncekiDuz = [{ x: bx, y: g.cy }, ...(g.x1 + 40 > bx && g.x1 + 40 < bx + KYB_CIKIS ? [{ x: g.x1 + 40, y: g.cy }] : []), { x: bx + KYB_CIKIS, y: g.cy }];
+          } else { onceki = { x: g.x1 + 40, y: g.cy }; oncekiDuz = null; }
         }
-        yollar.push({ noktalar: araliNoktalar(onceki, { x: d.arena.x0 - 20, y: A.worldH / 2 }, bolum, ulke, 999), gen: 64 });
+        {
+          const bas = oncekiDuz ? oncekiDuz : [onceki];
+          const arenaNokta = araliNoktalar(bas[bas.length - 1], { x: d.arena.x0 - 20, y: A.worldH / 2 }, bolum, ulke, 999);
+          // Arena girişi köprü ucundan önceyse (arena köprüye bitişik) yol eksende düz biter, geri dönmez
+          const arenayaDuz = oncekiDuz && bas[bas.length - 1].x >= d.arena.x0 - 60;
+          const yol = { noktalar: arenayaDuz ? bas.slice() : oncekiDuz ? bas.slice(0, -1).concat(arenaNokta) : arenaNokta, gen: 64 };
+          if (oncekiDuz) yol.duzBas = KYB_CIKIS;
+          yollar.push(yol);
+        }
       }
     } else if (typeof yolculukRastgele === "function") {
       klasikDonguKur(yollar, bolum, ulke);

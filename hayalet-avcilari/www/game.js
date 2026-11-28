@@ -4096,6 +4096,14 @@ function selectMaxPlayers(n) {
   });
 }
 
+// Oda sürümü: yj (odada), sv (oyuncu kaydında). Harita yerleşimi ve obje çarpışma kutuları 3.21.0'dan sonra değişti;
+// her istemci haritayı kendisi kurduğundan eski ve yeni sürüm aynı odada farklı harita görür. Kural yj >= 2 odaya sv >= 3 ister,
+// yeni istemci de yj < 2 odaya girmez (katıl, kodla katıl, yeniden bağlan).
+const ODA_SURUM = 2;
+const OYUNCU_SV = 3;
+function odaEskiMi(oda) { return !(oda && Number(oda.yj) >= ODA_SURUM); }
+function eskiOdaBildir() { showToast(t("Bu oda eski sürümde. Arkadaşın oyunu güncellesin.")); }
+
 async function submitCreateRoom() {
   if (!save.playerName) { showToast(t("Önce avcı adını ayarla")); return; }
   const name = (document.getElementById("room-name-input").value || "").trim() || t("Oda");
@@ -4108,7 +4116,7 @@ async function submitCreateRoom() {
   const uid = online.uid;
   const tur = online.selectedKip === "tur";
   if (tur) odaUlkesiSec(online.selectedUlke || turKaydi().acik); // açık ülkelere sınırlanır
-  let roomId = null, room = null, turReddi = false;
+  let roomId = null, room = null, turReddi = false, izinReddi = false;
   for (let deneme = 0; deneme < 3 && !roomId; deneme++) { // aynı kodlu oda varsa (çok nadir) yeni kodla dene
     const id = makeRoomId();
     room = {
@@ -4123,26 +4131,25 @@ async function submitCreateRoom() {
       players: { [uid]: makePlayerEntry(true) },
     };
     if (tur) room.tur = true; // normal odada alan yok: 3.13.x kuralları da kabul eder
-    room.yj = 1; // çevrimiçi yolculuk haritası (yeni kurallar)
-    let yazildi = await rtdb.put(`rooms/${id}`, room);
-    if (!yazildi && /permission/i.test(online.lastError || "")) {
-      // Eski kurallar yj/sv alanlarını bilmiyor: onlarsız dene, eski haritayla sür
-      delete room.yj;
-      delete room.players[uid].sv;
-      yazildi = await rtdb.put(`rooms/${id}`, room);
-      if (yazildi && !online._yjUyariGosterildi) {
-        online._yjUyariGosterildi = true;
-        showToast(t("⚠ Çevrimiçi yolculuk için güncelleme bekleniyor"));
-      }
-    }
+    room.yj = ODA_SURUM; // çevrimiçi yolculuk haritası (yeni kurallar); yj'siz ya da eski haritalı oda KURULMAZ
+    const yazildi = await rtdb.put(`rooms/${id}`, room);
     if (yazildi) roomId = id;
-    else if (tur && /permission/i.test(online.lastError || "")) { turReddi = true; break; } // kurallar tur alanını bilmiyor
-    else if (room.maxPlayers > 5 && /permission/i.test(online.lastError || "")) {
-      // Konsoldaki kurallar 3.12.2'den eskiyse (en çok 5 kişi) 6 kişilik oda reddedilir: oda 5 kişilik kurulur
-      room.maxPlayers = 5;
-      if (await rtdb.put(`rooms/${id}`, room)) roomId = id;
+    else if (/permission/i.test(online.lastError || "")) {
+      izinReddi = true;
+      if (room.maxPlayers > 5) {
+        // Konsoldaki kurallar 3.12.2'den eskiyse (en çok 5 kişi) 6 kişilik oda reddedilir: oda 5 kişilik kurulur
+        room.maxPlayers = 5;
+        if (await rtdb.put(`rooms/${id}`, room)) { roomId = id; izinReddi = false; }
+      }
+      // Reddin nedeni yj/sv'yi bilmeyen kurallar da olabilir, kod çakışması da: üç denemeden sonra karar verilir
     }
   }
+  if (!roomId && izinReddi && !tur) { // kurallar yj/sv alanlarını bilmiyor: eski haritalı oda kurulmaz
+    setOnlineStatus(t("⚠ Çevrimiçi yolculuk için güncelleme bekleniyor"));
+    showToast(t("⚠ Çevrimiçi yolculuk için güncelleme bekleniyor"));
+    return;
+  }
+  if (!roomId && izinReddi && tur) turReddi = true; // kurallar tur alanını bilmiyor
   if (turReddi) { // Dünya Turu odası kurulamaz; normal odaya dönülmez (oyuncu kipi kendisi değiştirir)
     setOnlineStatus(t("⚠ Dünya Turu odası şu an kurulamıyor"));
     showToast(t("⚠ Dünya Turu odası şu an kurulamıyor"));
@@ -4167,7 +4174,7 @@ function makeRoomId() {
   return id;
 }
 
-function makePlayerEntry(ready, sv) {
+function makePlayerEntry(ready) {
   const kayit = {
     name: save.playerName || t("Avcı"),
     charKey: save.selectedChar || "kinkin",
@@ -4176,7 +4183,7 @@ function makePlayerEntry(ready, sv) {
     joinedAt: sunucuZamani(),
     lastSeen: sunucuZamani(),
   };
-  if (sv !== false) kayit.sv = 2; // yolculuk protokolü sürümü (eski kurallar reddederse sv'siz yeniden denenir)
+  kayit.sv = OYUNCU_SV; // yolculuk protokolü sürümü: kural yj >= 2 odada sv >= 3 ister
   return kayit;
 }
 
@@ -4249,15 +4256,17 @@ function renderRoomList(all) {
     const card = document.createElement("div");
     card.className = "room-card";
     const full = r.playerCount >= r.maxPlayers;
+    const eski = odaEskiMi(r); // eski sürüm odası: görünür ama katılınamaz
+    if (eski) card.classList.add("eski");
     card.innerHTML = `
       <div class="room-info">
         <div class="room-name">${escapeHtml(r.name || t("Oda"))}</div>
-        <div class="room-meta">👤 ${escapeHtml(r.hostName || "?")} · <b>${r.playerCount}/${r.maxPlayers}</b> ${t("oyuncu")}${turOdaUlkesi(r) ? ` · 🌍 <bdi>${escapeHtml(turOdaUlkesi(r).ad)}</bdi>` : ""}</div>
+        <div class="room-meta">👤 ${escapeHtml(r.hostName || "?")} · <b>${r.playerCount}/${r.maxPlayers}</b> ${t("oyuncu")}${turOdaUlkesi(r) ? ` · 🌍 <bdi>${escapeHtml(turOdaUlkesi(r).ad)}</bdi>` : ""}${eski ? ` · ⚠ ${t("eski sürüm")}` : ""}</div>
       </div>
-      <button ${full ? "disabled" : ""}>${full ? t("DOLU") : t("KATIL")}</button>
+      <button ${full ? "disabled" : ""}>${full ? t("DOLU") : (eski ? t("ESKİ SÜRÜM") : t("KATIL"))}</button>
     `;
     if (!full) {
-      card.querySelector("button").onclick = () => joinRoom(r.id);
+      card.querySelector("button").onclick = eski ? eskiOdaBildir : () => joinRoom(r.id);
     }
     list.appendChild(card);
   });
@@ -4279,15 +4288,12 @@ async function joinRoom(roomId) {
   sunucuSaatiniDinle();
   const room = await rtdb.get(`rooms/${roomId}`);
   if (!room || !room.hostUid) { showToast(t("Oda bulunamadı")); return; }
+  if (odaEskiMi(room)) { eskiOdaBildir(); return; } // eski sürüm odası: hiçbir şey yazılmaz
   const players = room.players || {};
   if (!players[uid] && Object.keys(players).length >= (room.maxPlayers || 5)) { showToast(t("Oda dolu")); return; }
-  const giris = makePlayerEntry(room.status === "playing", !!room.yj); // yolculuk odasında sv yazılır
+  const giris = makePlayerEntry(room.status === "playing");
   if (players[uid] && players[uid].joinedAt) giris.joinedAt = players[uid].joinedAt;
-  let katildi = await rtdb.put(`rooms/${roomId}/players/${uid}`, giris);
-  if (!katildi && !room.yj && "sv" in giris && /permission/i.test(online.lastError || "")) {
-    delete giris.sv; // eski kurallar sv alanını bilmiyor
-    katildi = await rtdb.put(`rooms/${roomId}/players/${uid}`, giris);
-  }
+  const katildi = await rtdb.put(`rooms/${roomId}/players/${uid}`, giris);
   if (!katildi) { showToast(t("Oda bulunamadı")); return; }
   if (room.status === "lobby") rtdb.patch(`rooms/${roomId}`, { lastSeen: sunucuZamani() });
   else showToast(t("🎮 Oyun sürüyor, hemen katılıyorsun!"));
@@ -4303,7 +4309,7 @@ function enterLobby(room) {
   online.cachedRoom = {
     name: room.name, maxPlayers: room.maxPlayers || 5, hostUid: room.hostUid, hostName: room.hostName,
     status: room.status || "lobby", players: room.players || {}, tur: !!room.tur, level: room.level || 1,
-    yj: room.yj ? 1 : 0,
+    yj: Number(room.yj) || 0,
   };
   online.alinanlar = new Set();
   online._aldBekleyen = new Map();
@@ -4419,7 +4425,8 @@ function kaydimiTazele(zorla) {
   const simdi = performance.now();
   if (simdi - _tazeleZamani < 2000) return;
   _tazeleZamani = simdi;
-  const kayit = makePlayerEntry(benim ? !!benim.ready : (!!r && r.status === "playing"), !!(r && r.yj));
+  if (r && odaEskiMi(r)) { eskiOdaBildir(); return; } // yeniden bağlanırken de eski sürüm odasına yazılmaz
+  const kayit = makePlayerEntry(benim ? !!benim.ready : (!!r && r.status === "playing"));
   if (benim && benim.joinedAt) kayit.joinedAt = benim.joinedAt;
   if (game.running && online.mode && game.player) Object.assign(kayit, oyuncuAnlik());
   _sonOyuncuKaydi = {}; // sonraki yazımda bütün alanlar yeniden gider

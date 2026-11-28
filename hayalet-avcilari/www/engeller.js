@@ -1264,13 +1264,14 @@
     return dt ? `ulke-${o.tema}-${o.tur === "obje1" ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`;
   }
   // Animasyon penceresi başlarken (k null → kare) bir kez ses çal; pencere bitince (k null) bayrağı sıfırla.
-  // Hareketi azaltmada pencere hiç açılmaz: görünen obje başına tohumlu 6-10 sn, aynı anda en çok bir obje.
-  function canliObjeSesi(o, k, gorunur, zaman) {
+  // Hareketi azaltmada pencere hiç açılmaz: görünen obje başına tohumlu 6-10 sn, aynı anda en çok bir obje (2 sn ara).
+  // `tohumlu` doğruysa (parçası olmayan obje: kare dizisi kapalı, E3a) hareket penceresi yoktur; bu düzen her zaman kullanılır.
+  function canliObjeSesi(o, k, gorunur, zaman, tohumlu) {
     if (!gorunur) return;
-    const az = typeof aeAzHareket === "function" && aeAzHareket();
+    const az = tohumlu || (typeof aeAzHareket === "function" && aeAzHareket());
     if (az) {
       if (!k) o._sesVerildi = false;
-      const ad = CANLI_SES[k || objeAnimAnahtar(o)];
+      const ad = CANLI_SES[k || objeAnahtar(o)];
       if (!ad) return;
       const h = (o.tohum >>> 0) || 0x9e3779b9;
       const periyot = 6 + ((h % 997) / 997) * 4;
@@ -1306,7 +1307,11 @@
     const tt = zaman + faz, n = Math.floor(tt / periyot);
     return { periyot, t: tt - n * periyot, n, h };
   }
+  // E3a (kullanıcı onayı): parçası olmayan canlı objelerde an-<obje>-1..3 kare dizisi KAPALI (çift görüntü, esneme, bütün nesnenin
+  // kıpırdaması); durağan resim + ses kalır. Parçalı objeler zaten parçalarla canlanır. Kare dosyaları ve kod, parti temizliğine kadar durur.
+  const OBJE_KARE_DIZISI = false;
   function objeAnimKare(o, zaman) {
+    if (!OBJE_KARE_DIZISI) return null;
     if (o.tur !== "obje1" && o.tur !== "obje2") return null;
     if (typeof animHazir !== "function" || typeof animCiz !== "function") return null;
     if (typeof aeAzHareket === "function" && aeAzHareket()) return null;
@@ -1636,7 +1641,7 @@
         canliCiz(ctx, o, resimCiz(ctx, o), zaman);
         const a = objeAnimKare(o, zaman);
         if (a && animSayaci < 3 && objeAnimCiz(ctx, o, a[0], a[1])) animSayaci++;
-        canliObjeSesi(o, a ? a[0] : null, true, zaman); // SES1: canlı obje sesi (görüşteki obje)
+        canliObjeSesi(o, a ? a[0] : null, true, zaman, !OBJE_KARE_DIZISI); // SES1: canlı obje sesi (görüşteki obje); kare dizisi kapalıyken tohumlu düzen
       }
       ctx.globalAlpha = eskiAlfa;
     }

@@ -214,42 +214,43 @@ try {
     assert.equal(hikaye.yedekBos, false);
   });
 
-  // 9) Canlı ülke objesi: an-ulke-CN-1 kareleri oyun penceresinde, dışında yok
+  // 9) Canlı ülke objesi (parçası olmayan: ulke-CN-1). E3a (kullanıcı onayı, 28 Kasım 2026): kare dizisi KAPALI; an-* kareleri hiç
+  //    çizilmez (çift görüntü, esneme, bütün nesnenin kıpırdaması), durağan resim çizilir, canlı ses tohumlu düzenle (6-10 sn) sürer.
+  //    Eskiden bu madde pencere içinde an-ulke-CN-1 karelerini bekliyordu; kare dizisi parçalarla canlanan objelere (anm2) bırakıldı.
   const canli = await p.evaluate(() => {
     __kur('CN');
     const o = game.walls.find((w) => w.tema === 'CN' && w.tur === 'obje1');
     if (!o) return { yok: true };
-    let zaman = null, kare = null, disZaman = null;
-    for (let t = 0; t < 30; t += 0.05) {
-      const a = objeAnimKare(o, t);
-      if (a && zaman === null) { zaman = t; kare = a; }
-      if (!a && zaman !== null && t > zaman + 1 && disZaman === null) disZaman = t;
-    }
+    // objeAnimKare 30 sn boyunca hiçbir zaman kare vermez
+    let kare = null;
+    for (let t = 0; t < 30; t += 0.05) { const a = objeAnimKare(o, t); if (a && kare === null) kare = a; }
     // Yalnız bu obje çizilsin: kare sayısı başka objelere karışmasın
     const kayit = { walls: game.walls, waters: game.waters, spikes: game.spikes, lavas: game.lavas };
     game.walls = [o]; game.waters = []; game.spikes = []; game.lavas = [];
     game.W = 600; game.H = 600; game.camera = { x: o.x - 300, y: o.y - 300 };
     const eski = performance.now; let degistirildi = false;
-    const ciz = (t) => {
+    const eskiSes = audio.canliSes; let ses = 0; audio.canliSes = () => { ses++; };
+    const tumu = [];
+    for (let t = 100; t < 112; t += 0.5) { // eski kare penceresini kapsayan 12 sn
       try { performance.now = () => t * 1000; degistirildi = true; } catch (_) {}
-      const r = __ciz((x) => engelleriCiz(x));
-      return r;
-    };
-    const icinde = zaman !== null ? ciz(zaman) : { srcs: [] };
-    const disinda = disZaman !== null ? ciz(disZaman) : { srcs: [] };
+      for (const s of __ciz((x) => engelleriCiz(x)).srcs) tumu.push(s);
+    }
     try { performance.now = eski; } catch (_) {}
+    audio.canliSes = eskiSes;
+    const Y = o.bicim && o.bicim._objeYerlesim;
     game.walls = kayit.walls; game.waters = kayit.waters; game.spikes = kayit.spikes; game.lavas = kayit.lavas;
     const y = __sil('an-ulke-CN-1');
-    const yedek = objeAnimKare(o, zaman === null ? 0 : zaman);
+    const yedek = objeAnimKare(o, 0);
     __geri(y);
-    return { yok: false, kare, degistirildi, icinde: icinde.srcs, disinda: disinda.srcs, yedek };
+    return { yok: false, kare, degistirildi, tumu, ses, duragan: !!(Y && Y.kayit && Y.kayit[0]), yedek };
   });
-  sina('canlı ülke objesi: pencere içinde an-ulke-CN-1 kareleri, dışında ek yok', () => {
+  sina('canlı ülke objesi (parçasız): an-ulke-CN-1 kareleri çizilmez, durağan resim ve canlı ses kalır (E3a)', () => {
     assert.ok(!canli.yok, 'CN obje1 bulunamadı');
-    assert.ok(canli.kare && canli.kare[0] === 'ulke-CN-1', JSON.stringify(canli.kare));
+    assert.equal(canli.kare, null, JSON.stringify(canli.kare));
     assert.ok(canli.degistirildi, 'performance.now değiştirilemedi');
-    assert.ok(canli.icinde.some((s) => s.includes('an-ulke-CN-1-')), JSON.stringify(canli.icinde));
-    assert.ok(!canli.disinda.some((s) => s.includes('an-ulke-CN-1-')), JSON.stringify(canli.disinda));
+    assert.ok(!canli.tumu.some((s) => s.includes('an-ulke-CN-1-')), JSON.stringify(canli.tumu));
+    assert.ok(canli.duragan, 'durağan resim çizilmedi (yerleşim kaydı yok)');
+    assert.ok(canli.ses >= 1, `canlı ses çalmadı (${canli.ses})`);
   });
   // 9b) Obje (FIXG1): canlı kare durağan resmin TEK hedef dikdörtgenine, kırpmadan çizilir; kopya yok.
   const kopya = await p.evaluate(() => {

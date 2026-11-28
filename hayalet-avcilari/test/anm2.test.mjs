@@ -33,9 +33,9 @@ try {
       startGame(); game.paused = true; game.running = false; game.spawnTimer = 1e9; game.bot = null;
       game.ghosts = []; game.pickups = []; game.projectiles = []; game.enemyProjectiles = []; game.effects = [];
       game.walls = game.walls.slice(0, 4); game.waters = []; game.spikes = []; game.lavas = [];
-      const tur = ulke === 'PL' ? 'obje2' : 'obje1';
+      const tema = ulke === 'PL1' ? 'PL' : ulke, tur = ulke === 'PL' ? 'obje2' : 'obje1'; // 'PL1': parçasız canlı obje (ulke-PL-1)
       const o = { x: game.player.x + 40, y: game.player.y - 150, w: 120, h: 150 };
-      objeKutusuUydur(o, tur, ulke); engelOlustur(o, tur, ulke, 1234);
+      objeKutusuUydur(o, tur, tema); engelOlustur(o, tur, tema, 1234);
       game.walls.push(o);
       game.camera.x = game.player.x - game.W / 2; game.camera.y = game.player.y - game.H / 2 - 40;
       window.__o = o; performance.now = window.__pn0; engelOnbellegiSil(); engelResmi(o);
@@ -43,7 +43,7 @@ try {
     };
     window.__anahtar = (o) => (o.tur === 'obje1' ? 'ulke-' + o.tema + '-1' : 'ulke-' + o.tema + '-2');
     window.__zamanU = (o, u) => {
-      const P = OBJE_PARCA[window.__anahtar(o)];
+      const P = OBJE_PARCA[window.__anahtar(o)] || { sure: 1.6 };
       const h = (o.tohum >>> 0) || 0x9e3779b9, periyot = 4 + ((h % 997) / 997) * 4, faz = (((h >>> 10) % 997) / 997) * periyot;
       const bas = 3 * periyot - faz;
       return u < 0 ? bas + P.sure + 0.5 : bas + u * P.sure;
@@ -130,6 +130,18 @@ try {
       for (let y = 0; y < 800; y++) for (let x = 0; x < 800; x++) if (d[(y * 800 + x) * 4 + 3] > 80) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } // gölge (alfa <= 56) sayılmaz
       const Y = o.bicim._objeYerlesim;
       return { eski, kayit0: Y.kayit[0], taban: Y.taban, piksel: [x0 - 300, y0 - 300, x1 + 1 - 300, y1 + 1 - 300] };
+    };
+    // E3a: 12 sn'lik oyun karesi dizisi (0,1 sn adım): an-* kare çizimi sayısı ve canliSes çağrı sayısı
+    window.__sure = (ulke) => {
+      const o = __kur(ulke); const ctx = game.ctx, od = ctx.drawImage.bind(ctx);
+      const an = new Set(Object.keys(GORSEL).filter((k) => k.startsWith('an-')).map((k) => GORSEL[k]));
+      let anCizim = 0, ses = 0; const eskiSes = audio.canliSes;
+      ctx.drawImage = (im, ...a) => { if (an.has(im)) anCizim++; return od(im, ...a); };
+      audio.canliSes = () => { ses++; };
+      let hata = null;
+      try { const t0 = __zamanU(o, -1); for (let i = 0; i < 120; i++) { performance.now = () => (t0 + i * 0.1) * 1000; engelOnbellegiSil(); render(); } } catch (e) { hata = e.message; }
+      ctx.drawImage = od; audio.canliSes = eskiSes; performance.now = window.__pn0;
+      return { anCizim, ses, hata, kare: !!gorsel('an-ulke-PL-1-1') };
     };
     window.__kareDizisi = (ulke, u) => { const o = __kur(ulke); return objeAnimKare(o, __zamanU(o, u)); };
     window.__durum = (ulke) => { const o = __kur(ulke); return objeParcaDurum(o, 5); };
@@ -279,6 +291,21 @@ try {
     const r = await p.evaluate(() => window.__kutu('PL', null));
     const [tx, ty, tw, th] = r.taban, yuvaEni = 0.57 * tw, leylek = (ty + 0.2 * th) - r.piksel[1], oran = leylek / yuvaEni;
     sina('PL leylek/yuva oranı eski resme +-%10', Math.abs(oran - 0.83) / 0.83 <= 0.10, `oran=${oran.toFixed(3)} (eski 0,83)`);
+  }
+
+  // 12. E3a: parçasız canlı objede (ulke-PL-1) kare dizisi kapalı, ses sürer; parçalılar canlanmaya devam eder
+  {
+    const r = await p.evaluate(() => window.__sure('PL1'));
+    sina('PL-1 (parçasız): 12 sn çizimde an-* drawImage 0', r.anCizim === 0 && r.hata === null, `anCizim=${r.anCizim} hata=${r.hata} kareDosyasıVar=${r.kare}`);
+    sina('PL-1 (parçasız): aynı sürede canliSes en az 1 kez', r.ses >= 1, `ses=${r.ses}`);
+    const k = await p.evaluate(() => { const o = __kur('PL1'); return objeAnimKare(o, __zamanU(o, -1) + 0.2); });
+    sina('PL-1: objeAnimKare null', k === null, `kare=${JSON.stringify(k)}`);
+    for (const ulke of ['PL', 'ES']) {
+      const q = await p.evaluate((u) => window.__sure(u), ulke);
+      sina(`${ulke} (parçalı): 12 sn çizimde an-* drawImage 0, hata yok`, q.anCizim === 0 && q.hata === null, `anCizim=${q.anCizim} ses=${q.ses} hata=${q.hata}`);
+    }
+    const pl = await p.evaluate(() => window.__sure('PL'));
+    sina('PL-2 (parçalı): pencere sesi çalar (hareketle)', pl.ses >= 1, `ses=${pl.ses}`);
   }
 
   // 8. Yalnız görsel (imza değişmez, kare hatasız, hareket var)

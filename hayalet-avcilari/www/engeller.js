@@ -365,17 +365,29 @@
     const d = GORSEL_LISTESI[k];
     if (!d || !(d[0] > 0 && d[1] > 0) || !(o.w > 0 && o.h > 0)) return o;
     const ar = d[0] / d[1];
-    if (Math.abs(o.w / o.h - ar) / ar < 0.04) return o;
-    const cx = o.x + o.w / 2, cy = o.y + o.h / 2, A = o.w * o.h;
-    let nw = Math.sqrt(A * ar), nh = nw / ar;
-    const f = Math.min(1, o.w / nw, o.h / nh); // yalnız küçül
-    nw = Math.max(8, Math.floor(nw * f)); nh = Math.max(8, Math.floor(nw / ar));
-    if (nh > o.h) { nh = Math.floor(o.h); nw = Math.max(8, Math.floor(nh * ar)); }
-    if (nw > o.w) nw = Math.floor(o.w);
     // Yuvarlama eski kutunun dışına çıkarmasın (köprü ağzı bandı gibi sınırlar tam kenarda): kutu içinde sıkıştırılır
     const x1 = o.x + o.w, y1 = o.y + o.h;
-    o.x = Math.min(x1 - nw, Math.max(o.x, Math.round(cx - nw / 2))); o.y = Math.min(y1 - nh, Math.max(o.y, Math.round(cy - nh / 2)));
-    o.w = nw; o.h = nh;
+    const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+    const yerles = (nw, nh) => {
+      o.x = Math.min(x1 - nw, Math.max(o.x, Math.round(cx - nw / 2))); o.y = Math.min(y1 - nh, Math.max(o.y, Math.round(cy - nh / 2)));
+      o.w = nw; o.h = nh;
+    };
+    if (Math.abs(o.w / o.h - ar) / ar >= 0.04) {
+      const A = o.w * o.h;
+      let nw = Math.sqrt(A * ar), nh = nw / ar;
+      const f = Math.min(1, o.w / nw, o.h / nh); // yalnız küçül
+      nw = Math.max(8, Math.floor(nw * f)); nh = Math.max(8, Math.floor(nw / ar));
+      if (nh > o.h) { nh = Math.floor(o.h); nw = Math.max(8, Math.floor(nh * ar)); }
+      if (nw > o.w) nw = Math.floor(o.w);
+      yerles(nw, nh);
+    }
+    // Boy tavanı (BOY1): resim kutunun ×1,15'ine sığdırılır (objeResmi); çizim yüksekliği hedefi aşıyorsa kutu küçülür.
+    // Oran uydurmasının erken dönüşünden bağımsız çalışır; merkez korunur, yalnız küçülür, ikinci çağrıda değişmez.
+    const H = OBJE_HEDEF_BOY[k];
+    if (H && o.h * 1.15 > H) {
+      const nh = Math.max(8, Math.floor(H / 1.15)), nw = Math.min(Math.floor(o.w), Math.max(8, Math.floor(nh * ar)));
+      if (nh < o.h) yerles(nw, nh);
+    }
     return o;
   }
 
@@ -877,38 +889,39 @@
     });
     return [];
   }
-  // Obje resminin doğal en büyük kenarı (dünya px). Engel kutusu bundan büyükse resim doğal boyunda çizilir;
-  // küçük şeyler (çiçek, fener, kulübe, araç) 90-110, büyük anıtlar 200-260. 200 ve üstü anıtlar asla tekrarlanmaz.
-  const OBJE_DOGAL_BOY = {
-    "ulke-TR-1": 200, "ulke-TR-2": 100, "ulke-UA-1": 110, "ulke-UA-2": 160,
-    "ulke-PL-1": 190, "ulke-PL-2": 105, "ulke-DE-1": 150, "ulke-DE-2": 170,
-    "ulke-GB-1": 100, "ulke-GB-2": 210, "ulke-FR-1": 250, "ulke-FR-2": 100,
-    "ulke-IT-1": 240, "ulke-IT-2": 160, "ulke-ES-1": 200, "ulke-ES-2": 160,
-    "ulke-MA-1": 170, "ulke-MA-2": 105, "ulke-DZ-1": 230, "ulke-DZ-2": 210,
-    "ulke-CI-1": 130, "ulke-CI-2": 180, "ulke-GH-1": 110, "ulke-GH-2": 190,
-    "ulke-NG-1": 220, "ulke-NG-2": 105, "ulke-CD-1": 170, "ulke-CD-2": 160,
-    "ulke-AO-1": 230, "ulke-AO-2": 105, "ulke-ZA-1": 250, "ulke-ZA-2": 110,
-    "ulke-MZ-1": 170, "ulke-MZ-2": 180, "ulke-MG-1": 230, "ulke-MG-2": 120,
-    "ulke-TZ-1": 260, "ulke-TZ-2": 140, "ulke-UG-1": 150, "ulke-UG-2": 230,
-    "ulke-KE-1": 190, "ulke-KE-2": 180, "ulke-ET-1": 210, "ulke-ET-2": 105,
-    "ulke-SD-1": 220, "ulke-SD-2": 140, "ulke-EG-1": 250, "ulke-EG-2": 160,
-    "ulke-YE-1": 180, "ulke-YE-2": 200, "ulke-SA-1": 160, "ulke-SA-2": 210,
-    "ulke-PS-1": 150, "ulke-PS-2": 110, "ulke-IQ-1": 150, "ulke-IQ-2": 160,
-    "ulke-IR-1": 210, "ulke-IR-2": 160, "ulke-UZ-1": 170, "ulke-UZ-2": 100,
-    "ulke-AF-1": 100, "ulke-AF-2": 140, "ulke-PK-1": 170, "ulke-PK-2": 140,
-    "ulke-IN-1": 230, "ulke-IN-2": 110, "ulke-BD-1": 100, "ulke-BD-2": 200,
-    "ulke-MM-1": 150, "ulke-MM-2": 100, "ulke-TH-1": 105, "ulke-TH-2": 100,
-    "ulke-MY-1": 250, "ulke-MY-2": 100, "ulke-ID-1": 160, "ulke-ID-2": 200,
-    "ulke-PH-1": 230, "ulke-PH-2": 100, "ulke-VN-1": 230, "ulke-VN-2": 95,
-    "ulke-CN-1": 160, "ulke-CN-2": 160, "ulke-KR-1": 170, "ulke-KR-2": 100,
-    "ulke-JP-1": 190, "ulke-JP-2": 260, "ulke-RU-1": 95, "ulke-RU-2": 170,
-    "ulke-CA-1": 180, "ulke-CA-2": 150, "ulke-US-1": 230, "ulke-US-2": 250,
-    "ulke-MX-1": 140, "ulke-MX-2": 100, "ulke-CO-1": 200, "ulke-CO-2": 170,
-    "ulke-PE-1": 230, "ulke-PE-2": 150, "ulke-BR-1": 150, "ulke-BR-2": 240,
-    "ulke-AR-1": 240, "ulke-AR-2": 170,
-    "tema1-obje1": 170, "tema1-obje2": 100, "tema2-obje1": 190, "tema2-obje2": 100,
-    "tema3-obje1": 110, "tema3-obje2": 150, "tema4-obje1": 110, "tema4-obje2": 120,
-    "tema5-obje1": 170, "tema5-obje2": 190, "tema6-obje1": 160, "tema6-obje2": 170,
+  // Obje resminin avcıya göre hedef ÇİZİM yüksekliği (dünya birimi; avcı ~68 birim, 1 m ~ 52 birim): ayçiçeği ~1,2 avcı boyu,
+  // telefon kulübesi ~1,9, anıtlar 3 avcıya kadar. objeKutusuUydur kutuyu bu boyu aşmayacak biçimde küçültür (BOY1).
+  // Sabit tablo (yüklenen resme bakılmaz, her cihazda aynı).
+  const OBJE_HEDEF_BOY = {
+    "tema1-obje1": 75, "tema1-obje2": 68, "tema2-obje1": 82, "tema2-obje2": 150,
+    "tema3-obje1": 109, "tema3-obje2": 109, "tema4-obje1": 82, "tema4-obje2": 109,
+    "tema5-obje1": 95, "tema5-obje2": 95, "tema6-obje1": 88, "tema6-obje2": 95,
+    "ulke-AF-1": 122, "ulke-AF-2": 122, "ulke-AO-1": 136, "ulke-AO-2": 61,
+    "ulke-AR-1": 136, "ulke-AR-2": 177, "ulke-BD-1": 95, "ulke-BD-2": 122,
+    "ulke-BR-1": 150, "ulke-BR-2": 163, "ulke-CA-1": 150, "ulke-CA-2": 88,
+    "ulke-CD-1": 122, "ulke-CD-2": 82, "ulke-CI-1": 122, "ulke-CI-2": 150,
+    "ulke-CN-1": 102, "ulke-CN-2": 109, "ulke-CO-1": 163, "ulke-CO-2": 177,
+    "ulke-DE-1": 82, "ulke-DE-2": 177, "ulke-DZ-1": 109, "ulke-DZ-2": 136,
+    "ulke-EG-1": 204, "ulke-EG-2": 109, "ulke-ES-1": 177, "ulke-ES-2": 163,
+    "ulke-ET-1": 204, "ulke-ET-2": 75, "ulke-FR-1": 218, "ulke-FR-2": 68,
+    "ulke-GB-1": 129, "ulke-GB-2": 218, "ulke-GH-1": 95, "ulke-GH-2": 163,
+    "ulke-ID-1": 68, "ulke-ID-2": 109, "ulke-IN-1": 204, "ulke-IN-2": 122,
+    "ulke-IQ-1": 122, "ulke-IQ-2": 177, "ulke-IR-1": 109, "ulke-IR-2": 190,
+    "ulke-IT-1": 204, "ulke-IT-2": 163, "ulke-JP-1": 150, "ulke-JP-2": 136,
+    "ulke-KE-1": 190, "ulke-KE-2": 88, "ulke-KR-1": 150, "ulke-KR-2": 75,
+    "ulke-MA-1": 177, "ulke-MA-2": 122, "ulke-MG-1": 190, "ulke-MG-2": 68,
+    "ulke-MM-1": 102, "ulke-MM-2": 88, "ulke-MX-1": 122, "ulke-MX-2": 61,
+    "ulke-MY-1": 218, "ulke-MY-2": 61, "ulke-MZ-1": 109, "ulke-MZ-2": 122,
+    "ulke-NG-1": 163, "ulke-NG-2": 75, "ulke-PE-1": 177, "ulke-PE-2": 95,
+    "ulke-PH-1": 122, "ulke-PH-2": 109, "ulke-PK-1": 129, "ulke-PK-2": 122,
+    "ulke-PL-1": 150, "ulke-PL-2": 150, "ulke-PS-1": 122, "ulke-PS-2": 82,
+    "ulke-RU-1": 82, "ulke-RU-2": 150, "ulke-SA-1": 163, "ulke-SA-2": 177,
+    "ulke-SD-1": 177, "ulke-SD-2": 122, "ulke-TH-1": 88, "ulke-TH-2": 95,
+    "ulke-TR-1": 177, "ulke-TR-2": 61, "ulke-TZ-1": 122, "ulke-TZ-2": 136,
+    "ulke-UA-1": 82, "ulke-UA-2": 136, "ulke-UG-1": 88, "ulke-UG-2": 136,
+    "ulke-US-1": 218, "ulke-US-2": 122, "ulke-UZ-1": 122, "ulke-UZ-2": 116,
+    "ulke-VN-1": 136, "ulke-VN-2": 122, "ulke-YE-1": 150, "ulke-YE-2": 190,
+    "ulke-ZA-1": 122, "ulke-ZA-2": 61,
   };
   // Obje resmi: dönmez, kırpılmaz; tek resim en-boy oranı korunarak kutuya (×1.15, alt-orta hizalı) sığdırılır.
   // Çarpışma alanı koyu renkle doldurulmaz; yerde yumuşak bir gölge elipsi kalır. Resim kutunun üstünden/yanından taşabilir.

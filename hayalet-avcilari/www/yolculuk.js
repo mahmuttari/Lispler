@@ -801,15 +801,23 @@ function yolculukHaritaKur() {
     const havuz = yolculukYuvaTurleri();
     const bas = yolculukBaslangic();
     let sy = 0;
-    // UST1 son çare: çizilen kutu kuralıyla yuva hiç yerleşemezse yuva önceliklidir; çizilen kutusu kesişen duvar/obje kaldırılır
-    // (göl, diken, lav ya da başka yuvayla kesişen aday yine olmaz)
+    // UST1 son çare: bölgeye 4. yuva hiç sığmazsa yuva önceliklidir. Adayın çarpışma payına giren ya da çizilen kutusu kesişen
+    // engellerin HEPSİ kaldırılabilir duvar/obje ise aday reddedilmez, o duvar/objeler kaldırılır (göl, diken, lav, sınır, başka yuva
+    // ya da meydan/koridor/geçit ağzı yine reddeder). Dolu bölgede adayların hepsi bu yüzden düşüyordu (UST1 takip ölçümü).
     let yuvaZorla = false;
     const kaynakDene = (x, y, r, bolge, zone, oncekiCy, ara, pay) => {
       const bx = x - r * 0.8, by = y - r * 0.8, bw = r * 1.6, bh = r * 1.6;
       const meydan = zone || (bolge === 7 ? d.arena : null);
       if (meydan && yolculukMeydanda(x, y, meydan, bw, bh)) return false;
       if (zone && yolculukYasakKutu(bx, by, bw, bh, d, zone, oncekiCy)) return false;
-      if (cak(bx, by, bw, bh, pay)) return false;
+      let atilacak = null;
+      if (cak(bx, by, bw, bh, pay)) {
+        if (!yuvaZorla) return false;
+        const yakin = (o) => bx < o.x + o.w + pay && bx + bw + pay > o.x && by < o.y + o.h + pay && by + bh + pay > o.y;
+        if (game.waters.some(yakin) || game.spikes.some(yakin) || game.lavas.some(yakin)) return false;
+        atilacak = game.walls.filter(yakin);
+        if (atilacak.some((o) => o.tur !== "duvar" && o.tur !== "obje1" && o.tur !== "obje2")) return false; // sınır ve yuva kutusunun türü yok
+      }
       if (Math.hypot(x - bas.x, y - bas.y) < 300) return false;
       if (!zone && Math.abs(y - A.worldH / 2) < 150) return false; // arena: orta şerit boss ve oyuncu yolu, yuva konmaz
       if (!zone && yolculukArenaKapida(d, bx, by, bw, bh)) return false; // arena kapısının zemini boş kalır
@@ -823,28 +831,36 @@ function yolculukHaritaKur() {
         if (kesen.some((c) => c.tip !== "duvar")) return false;
       }
       const yv = { x: x, y: y, tur, bolge, r };
-      // Ağzı kapalı cepteki aday olmaz. Sınama yuvanın kendi kutusu eklenmeden ve dizi değişmeden yapılır: yerleşim anında biçimler
-      // henüz kurulmadığından (dikdörtgen) kendi kutusu ağzın üstündeki ızgara hücresini hep kapatır; son söz biçimler kurulduktan
-      // sonraki son denetimdedir (ulasilir). Ayrıca engeller.js'in sütun önbelleği diziyi uzunluğuyla tanır: eskiden "ekle, sına, geri
-      // al" yapılınca bir sonraki aday aynı uzunlukta sınanıyor, önbellek bir önceki adayın kutusunu tutuyordu (UST1'de bulundu).
+      // Yuvanın çarpışma kutusu: kutunun ortasında yarıçapı 0,6 r olan daire, biçimi burada kurulu (ağız y + r + 16'dadır; daire
+      // ağzın 40 px'lik ulaşma ızgarasındaki hücresini kapatmasın: 0,8 r'de çoğu alt kenar yuvası kendi dairesine takılıyordu). Eskiden kutu türsüz kalıyor,
+      // engelBicimleriniKur ona indeks kuralıyla duvar/obje türü veriyordu: kutu yuva resminin altında duvar/obje olarak ÇİZİLİYOR
+      // (kullanıcının gördüğü "kubbeli duvar kulesinin üstüne yuva binmiş" görüntüsü) ve duvar türünün ön yüzü yuvanın ağzını
+      // kapatabiliyordu (UST1 takip ölçümü: 63 haritada 64 yuva ulaşılamaz). donati işareti engeller.js'te "kutusu çizilmez, resmi
+      // başka yerde çizilir" demektir; yuvanın resmini yolculukYuvalariCiz çizer.
+      const bicim = [{ t: "d", x: bw / 2, y: bh / 2, r: r * 0.6 }];
+      const kutu = { x: bx, y: by, w: bw, h: bh, yuva: true, donati: true, aile: "yama", derinlik: 0, tohum: 1, bicim, carpisma: bicim.map((q) => ({ ...q })) };
+      // Ağzı kapalı cepteki aday olmaz. Sınama, yuvanın kendi kutusu eklenmiş YENİ bir dizide yapılır: engeller.js'in sütun önbelleği
+      // diziyi kimliği ve uzunluğuyla tanır; eskiden "ekle, sına, geri al" yapılınca sonraki aday aynı uzunlukta sınanıyor, önbellek
+      // önceki adayın kutusunu tutuyordu. Aday olmazsa eski dizi (değişmedi, önbelleği geçerli) geri konur. Son çarede kaldırılacak
+      // duvar/objeler bu yeni diziye alınmaz.
+      const at = new Set([...(atilacak || []), ...(kesen || []).map((c) => c.o)]), eski = game.walls;
+      const yeni = eski.filter((o) => !at.has(o));
+      yeni.push(kutu);
+      game.walls = yeni;
       const kb = yolculukYuvaBolgesi(yv), ag = yolculukYuvaAgzi(yv);
-      if (!yolculukBolgedeUlasir(kb.ax, kb.ay, ag.x, ag.y, kb.x0, kb.x1)) return false;
-      if (kesen) { // engel kaldırmak ağza ulaşmayı bozmaz; yeni dizi: sütun önbelleği bayat kalmasın
-        const at = new Set(kesen.map((c) => c.o));
-        game.walls = game.walls.filter((o) => !at.has(o));
-        for (const c of kesen) ciz.splice(ciz.indexOf(c), 1);
-      }
+      if (!yolculukBolgedeUlasir(kb.ax, kb.ay, ag.x, ag.y, kb.x0, kb.x1)) { game.walls = eski; return false; }
+      if (at.size) for (let q = ciz.length - 1; q >= 0; q--) if (at.has(ciz[q].o)) ciz.splice(q, 1);
       game.yuvalar.push(yv);
-      game.walls.push({ x: bx, y: by, w: bw, h: bh, yuva: true });
       cizEkle(yb, "yuva", yv);
       return true;
     };
     const kaynakKoy = (bolge, zone, oncekiCy, x0, x1, ara = 260, pay = 24, tercihler) => {
       // YER1: önce şablonun yuva noktaları
       if (tercihler) {
+        const bayrak = yuvaZorla ? "_zorlaDenendi" : "_denendi"; // son çarede şablon noktaları yeniden ve önce denenir
         for (const p of tercihler) {
-          if (p._denendi) continue;
-          p._denendi = true;
+          if (p[bayrak]) continue;
+          p[bayrak] = true;
           sy++;
           if (kaynakDene(p.x, p.y, p.r || 34, bolge, zone, oncekiCy, ara, pay)) return true;
         }

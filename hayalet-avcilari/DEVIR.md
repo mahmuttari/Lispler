@@ -1,11 +1,55 @@
-# Hayalet Avcıları: devir notu (28 Kasım 2026, gece geç)
+# Hayalet Avcıları: devir notu (29 Kasım 2026, gece yarısından sonra)
 
 Kalıcı kurallar `CLAUDE.md`'de (görseller yalnız ChatGPT, bulutta Codex CLI ile; kod Evren/NVIDIA/ajanlar; akıl yürütme
 Fable; "yayınla" denmeden Play'e hiçbir şey yok). Çalışma dalı `ccr-e316a7ca-5sw0ow` (taslak PR #14). Deneme sayfası:
 **yeni özel sayfa https://claude.ai/artifact/NDdQxYtSfSb1hZzeGPdaCF** (28 Kasım gece, 01ef65b'nin paketi). Eski sayfa
 (3gwhkL7g2QzNyaZWig83pt, sürüm 86) bu bulut oturumundan okunamadı; kullanıcı paylaşırsa oraya da yayımlanır.
 
-## Bu oturum (28 Kasım 2026, gece geç; bulut) — Fable organizasyonuyla
+## Bu oturumun devamı (28-29 Kasım 2026 gecesi; bulut) — yeni istekler ve dalga 2-3
+Kullanıcı kararları: "Önerilenler olsun, devam et, ilk bot da paralı olsun" (K1-A, K2-A, K3-A; oda ayrımı EVET; pilot
+onaylandı → yaygınlaştırma; Blender denemesi). Yeni istekler: Diablo 2 tarzı sandıklar ("ilave güçler kalpler … süreli
+silahlar … çantaya girer"; KA-A: bulunan silah çantada kalır, en çok 3, 45 sn; KB-A: efsane %0,4), "Bazı evlerin içine
+girilip çıkılır" (seçenek A: sahnesiz, her bölümde bir ev), "bomba füze … gerçek animasyonlarla … patlama etkisi ile
+saçılma etkisi". Şartnameler depoda: `SANDIK-SARTNAME.md`, `EV-SARTNAME.md` (sandık parasını 6 + 5·L yapar),
+`PATLAMA-SARTNAME.md`. Commit'ler (eskiden yeniye):
+- **9fb79b5 DNG2 K1-K3:** ilk bot 60.000 (ilk 5 bölüm herkese, eski kayıt korur), pet 12/30/60 bin, ikinci bot 250.000.
+- **d2e6689 ODA1:** yeni oda yj 2, oyuncu sv 3; eski sürüm odası listede "⚠ eski sürüm", katılım yazmadan durur.
+  **Kural satırı YAYINLANMADI** (aşağıda yayın sırası).
+- **Canlı objeler (E3):** 7b83786 parçası olmayanlarda kare dizisi kapalı; 869785b/fa2beef/03a4cf0 Z36-Z44 + Z52 parça
+  görselleri; cd65dcf/83348b2/7bae3ba kod: **18 canlı objenin hepsi parçalarla** (ejder alevi, papağan, tavus, penguen,
+  flamingo, lemur, kunduz, zürafa, yavru ejder, panda, lama, aksolotl, kaplan, Komodo, gelada, deve, fil). Fil için
+  hortumsuz yeni taban (Z52). Ölü kare yolu (objeAnimKare/objeAnimCiz) kaldırıldı.
+- **d7f2f5f GRS1:** çizilmeyen 54 kare dosyası (1,46 MB) paketten çıktı; görsel bütçesi sınırı 22 MB DEĞİŞMEDİ.
+- **6ae7d7f PIS1b:** çevrimiçinde uzak oyuncuların pozları önbellekte korunur (30 sn'de 2645 tahliye → 0); `cevrimici()`.
+- **SND:** 37cb567 Z40 görselleri, **fbdce01 sandıklar** (www/sandik.js; bölüm başına 2, tohumlu ganimet, süreli silah,
+  çanta, olasılık tablosu "satılmaz"; çevrimiçi `sd` bit maskesi, **kural satırı YAYINLANMADI**; ev kancaları game.js'te).
+- **EV:** 59bf49e Z45-Z50 (16 ev + açık kapı parçası + ui-ev-ara), **f2a419f evler** (game.ev; kapıda 0,5 sn → 1,6 sn
+  perde, hasarsız; bölge 2-5, koridor kuralı yer bulunamazsa kademeli gevşer, yol/kapı önü/yuva her kademede sınanır;
+  harita kurulumu ortalama +11 ms).
+- **PTL:** 5150b66 efektler (anim-ek.js), **9ab8747 oynanış** (bomba en kalabalık kümeye atılır 0,4 + 0,2 sn; sönümlü
+  saçılma, duvara girmez; boss ×0,25; itme yalnız kurucuda; öbür oyuncular gc bit 2-3 ile görür, kural değişmedi).
+- **e9e4cab DT0:** ilk karede eksi dt (−0,40 sn) efekt sürelerini geri sarıyordu (animasyon-ek "bomba" oynaklığının kökü).
+- **b7941bf:** dükkânda efsane kartlarının metni karttan taşıyordu (bütün dillerde); `.shop-content > * { flex-shrink: 0 }`.
+- **51b241f KOD1 parti 1:** K sınıfı 9 animasyon (yuva sisi/dumanı, lav, elmas, zümrüt, fare, görünmezlik ve mücevher
+  parıltısı) kare dizisi yerine kare 1 + kod dönüşümü (gorsel.js ANIM_KOD; anahtar başına `kapali` ile eskiye dönüş).
+- **Çeviri:** 17f9edf (denge + oda), f631b09 (sandık + ev; `araclar/anahtarlar.mjs` sandik.js'i taramıyordu, düzeldi).
+- **Blender (J):** Kinkin bpy ile kuruldu, ölçüler tuttu ama 160 px oyun boyunda fark seçilmiyor; organizatör kararı:
+  Blender'a geçilmez, yeni kart yok (pano kullanıcıya gösterildi; itiraz gelirse konuşulur).
+
+### Açık işler (29 Kasım)
+1. **KOD1 parti 2 sürüyor** (hayalet-suzul, boss-bekle, mermiler, roket, güç ve efsane aurası); sonra GRS2 (artık
+   çizilmeyen K kareleri paketten çıkar, ~0,5 MB) ve kodla animasyon panosu kullanıcıya.
+2. **Yayın sırası (yalnız "yayınla" ile; tek komut, iki adım):** önce kurallar (`gc` GUC1, oda sürümü ODA1, `sd` SND2;
+   hepsi 3.21.0 ile geriye uyumlu; öncesinde CI/Mac'te emülatörlü cevrimici* ve kurallar sınamaları), sonra uygulama
+   3.22.0 (versionCode 61) ve mağaza görselleri. Sıra tersine dönerse oda ayrımı çalışmaz. Sürüm hazırlığı (APP_VERSION,
+   sürüm notları 5+7 dil) KOD1 parti 2'den sonra; `play-istek.txt` / `firebase/yayin-istek.txt`'e "yayınla" denmeden
+   satır yazılmaz.
+3. **Kurucu devri normal hayalet hızı** (game.js hostOl `else` dalı) DNG2 tavanını almıyor; küçük iş, açık.
+4. Ev parıltısı yeşil kapıda zor seçiliyor (alfa artırılabilir); deve başı parçasının boyun dikişi oyun boyunda zor
+   görünür; lama kulağı küçük. Kullanıcı görünce söylerse ayarlanır.
+5. Çevirilerde emin olunmayanlar (Hintçe "बैग"/"पन्ना", Çince "能力星"): anadili konuşan gözden geçirebilir.
+
+## Önceki bölüm (28 Kasım 2026, gece geç; bulut) — Fable organizasyonuyla
 Kullanıcı: "hangi yapay zeka modelinin hangi eforla çalışacağını tamamen yapılacak işin durumuna göre sen ayarla. Bu
 düşünmeyi Fable yapsın. Organizasyonu Fable yapsın." Organizatör (Fable) iş kartlarını, model/efor seçimini ve dalga
 sırasını yazdı (oturum not klasöründe ORGANIZASYON.md; kalıcı değil). Ana oturum: dağıtım, fark incelemesi, kabul
@@ -40,7 +84,7 @@ testlerini TEMİZ AĞAÇTA kendisi koşma (yalnız o işin dosyalarıyla), commi
   hızlanır) parça + kodla; kompozit eski resmin kutusuna sığar. Obje gölgesinin koyu dikdörtgeni giderildi (bütün objeler).
   Öbür 16 canlı obje bugünkü kare dizisiyle. test/anm2.
 
-### Açık işler ve kullanıcı kararları (bu oturumdan)
+### Açık işler ve kullanıcı kararları (o bölümden; 1, 2, 3, 4, 5, 7, 9 KAPANDI — güncel liste yukarıda)
 1. **K1** ilk bot paralı olsun mu (öneri: 60.000, ilk 5 bölüm herkese bedava, eskiler korur); **K2** fiyat düzeyi (öneri A:
    kedi 12.000, köpek 30.000, kuş 60.000, bot 60.000, ikinci bot 250.000); **K3** atış hızı da (öneri: bu turda hayır).
    Karar gelince DENGE-SARTNAME §2c/§4a satırları + denge2 test 15-18 + pet.test/efs1 beklentileri.

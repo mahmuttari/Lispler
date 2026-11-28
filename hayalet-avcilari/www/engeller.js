@@ -925,29 +925,53 @@
   };
   // Obje resmi: dönmez, kırpılmaz; tek resim en-boy oranı korunarak kutuya (×1.15, alt-orta hizalı) sığdırılır.
   // Çarpışma alanı koyu renkle doldurulmaz; yerde yumuşak bir gölge elipsi kalır. Resim kutunun üstünden/yanından taşabilir.
-  function objeResmi(ctx, w, h, p, B, k) {
-    // Yumuşak zemin gölgesi: yalnız çarpışma kutusunun İÇİNDE (elips dolgusu kutu dikdörtgeniyle sınırlı, kenara doğru söner); kutu resmin
-    // en-boyuna uydurulduğundan (objeKutusuUydur) gölge resmin ayak izinden dışarı taşmaz (OBJ1).
-    if (w > 0 && h > 0) {
-      ctx.save();
-      ctx.translate(w / 2, h / 2); ctx.scale(1, h / w);
-      const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.78);
-      gr.addColorStop(0, "rgba(0,0,0,0.22)");
-      gr.addColorStop(0.55, "rgba(0,0,0,0.2)");
-      gr.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = gr; ctx.fillRect(-w / 2, -w / 2, w, w); // ölçekli uzayda kutunun kendisi: gölge kutudan taşmaz
-      ctx.restore();
-    }
-    const im = engelGorsel(k);
-    if (!im) return [];
-    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
-    if (!(iw > 0 && ih > 0)) return [];
+  // Parçalı objede (OBJE_PARCA, ANM2) dinlenme pozu (taban + dinlenmedeki parçalar) TEK resme pişirilir ve eski durağan resmin
+  // kutusuna (×1.15, alt-orta) sığacak biçimde ölçeklenir: boy tavanı (BOY1) ve yerleşim (UST1) eski resimle aynı kalır.
+  // Animasyonda kullanılan yalnız-taban önbelleği (sadeTaban) aynı ölçekte gölge + taban içerir; tabanın dikdörtgeni
+  // _objeYerlesim.taban, birleşik dikdörtgen kayit[0]'dır. Parçalı objenin gölgesi tabanın ayak izindedir.
+  function objeResmi(ctx, w, h, p, B, k, sadeTaban) {
+    const P = objeParcaHazir(k);
+    const im = engelGorsel(P ? P.taban : k);
+    const iw = im ? (im.naturalWidth || im.width) : 0, ih = im ? (im.naturalHeight || im.height) : 0;
     // Hedef kutu: nesne kutusunun ×1.15'i, alt-orta hizalı; resim altı kutunun 4 px altında
     const tw = w * 1.15, th = h * 1.15, alt = h + 4;
-    const olcek = Math.min(tw / iw, th / ih), dw = iw * olcek, dh = ih * olcek;
-    const rect = [w / 2 - dw / 2, alt - dh, dw, dh];
-    if (B) B._objeYerlesim = { kapak: false, kayit: [rect] };
-    ctx.drawImage(im, rect[0], rect[1], rect[2], rect[3]);
+    let rect, comp = null, olcek = 0;
+    if (P && iw > 0 && ih > 0) {
+      comp = objeParcaKutu(P, iw, ih); // taban pikseli biriminde [x0, y0, x1, y1]
+      const bw = comp[2] - comp[0], bh = comp[3] - comp[1];
+      olcek = Math.min(tw / bw, th / bh);
+      rect = [w / 2 - bw * olcek / 2 - comp[0] * olcek, alt - bh * olcek - comp[1] * olcek, iw * olcek, ih * olcek]; // taban
+    } else {
+      olcek = iw > 0 && ih > 0 ? Math.min(tw / iw, th / ih) : 0;
+      rect = [w / 2 - iw * olcek / 2, alt - ih * olcek, iw * olcek, ih * olcek];
+    }
+    const dw = rect[2], dh = rect[3];
+    // Yumuşak zemin gölgesi: geçiş kenarda tam sıfıra iner, böylece resmin saydam yerlerinde keskin kenarlı koyu dikdörtgen
+    // kalmaz (ANM2: yarıçap eskiden w*0.78'di, kutu kenarında %16 kalıyordu). Tek resimde çarpışma kutusunun içinde, parçalı
+    // objede tabanın ayak izinde.
+    if (w > 0 && h > 0) {
+      ctx.save();
+      let gw = w;
+      if (P && dw > 0) { gw = dw * 0.84; ctx.translate(rect[0] + dw / 2, rect[1] + dh * 0.9); ctx.scale(1, dh * 0.15 / gw); }
+      else { ctx.translate(w / 2, h / 2); ctx.scale(1, h / w); }
+      const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, gw * 0.5);
+      gr.addColorStop(0, "rgba(0,0,0,0.22)");
+      gr.addColorStop(0.6, "rgba(0,0,0,0.16)");
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = gr; ctx.fillRect(-gw / 2, -gw / 2, gw, gw); // ölçekli uzayda kutunun kendisi: gölge kutudan taşmaz
+      ctx.restore();
+    }
+    if (!(iw > 0 && ih > 0)) return [];
+    if (!P) {
+      if (B) B._objeYerlesim = { kapak: false, kayit: [rect] };
+      ctx.drawImage(im, rect[0], rect[1], rect[2], rect[3]);
+      return [];
+    }
+    const kutu = [rect[0] + comp[0] * olcek, rect[1] + comp[1] * olcek, (comp[2] - comp[0]) * olcek, (comp[3] - comp[1]) * olcek];
+    if (B) B._objeYerlesim = { kapak: false, kayit: [kutu], taban: rect };
+    const baki = sadeTaban ? null : objeParcaBaki(k, P, comp, kutu[2], kutu[3]);
+    if (baki) ctx.drawImage(baki, kutu[0], kutu[1], kutu[2], kutu[3]);
+    else ctx.drawImage(im, rect[0], rect[1], rect[2], rect[3]);
     return [];
   }
   function golResmi(ctx, w, h, p, B, k) {
@@ -979,7 +1003,7 @@
     }
     if (o.tur === "obje1" || o.tur === "obje2") {
       const k = dt ? `ulke-${o.tema}-${o.tur === "obje1" ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`;
-      return engelGorsel(k) ? (ctx, w, h, r, p, B) => objeResmi(ctx, w, h, p, B, k, r) : null;
+      return engelGorsel(k) ? (ctx, w, h, r, p, B) => objeResmi(ctx, w, h, p, B, k) : null;
     }
     // Gölet: temanın göl ressamı (leke biçimi + taş/kum/buz kıyı, içi ChatGPT su dokusu). Kıyılı göl resmi kullanılmaz:
     // leke biçimine sığmayan resim kırpılınca kıyıları kesik görünüyordu (kullanıcı: "aynı sınır yöntemleriyle", 27 Kasım).
@@ -1263,24 +1287,271 @@
     const ad = CANLI_SES[k];
     if (ad && typeof audio !== "undefined" && audio.canliSes) audio.canliSes(ad, o.x + o.w / 2, o.y + o.h / 2);
   }
-  function objeAnimKare(o, zaman) {
-    if (o.tur !== "obje1" && o.tur !== "obje2") return null;
-    if (typeof animHazir !== "function" || typeof animCiz !== "function") return null;
-    if (typeof aeAzHareket === "function" && aeAzHareket()) return null;
+  // Obje resim anahtarı (ulke-<ÜLKE>-<n> ya da tema<n>-obje<n>); engel başına bir kez kurulur (her karede dizgi üretilmez)
+  function objeAnahtar(o) {
     let k = o._animAd;
-    if (k === undefined || o._animTema !== o.tema) { // anahtar dizgisi engel başına bir kez (her karede kurulmaz)
+    if (k === undefined || o._animTema !== o.tema) {
       const dt = typeof o.tema === "string";
       k = o._animAd = dt ? `ulke-${o.tema}-${o.tur === "obje1" ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`;
       o._animTema = o.tema;
     }
-    if (animHazir(k) < 3) return null;
+    return k;
+  }
+  // Tohumlu zaman bilgisi (kare dizisi ve parçalı animasyon ortak): her obje 4–8 sn'lik dönem, tohumdan faz
+  // Dönüş: { periyot, t: bu dönemdeki saniye (0..periyot), n: biten dönem sayısı, h: obje tohumu }
+  function objeAnimSaat(o, zaman) {
     const h = (o.tohum >>> 0) || 0x9e3779b9;
     const periyot = 4 + ((h % 997) / 997) * 4;          // 4–8 sn
     const faz = (((h >>> 10) % 997) / 997) * periyot;
-    const t = (zaman + faz) % periyot, sure = OBJE_ANIM_SIRA.length / 8;
+    const tt = zaman + faz, n = Math.floor(tt / periyot);
+    return { periyot, t: tt - n * periyot, n, h };
+  }
+  function objeAnimKare(o, zaman) {
+    if (o.tur !== "obje1" && o.tur !== "obje2") return null;
+    if (typeof animHazir !== "function" || typeof animCiz !== "function") return null;
+    if (typeof aeAzHareket === "function" && aeAzHareket()) return null;
+    const k = objeAnahtar(o);
+    if (OBJE_PARCA[k] && objeParcaHazir(k)) return null; // parçalı obje kare dizisiyle değil parçalarla canlanır (ANM2)
+    if (animHazir(k) < 3) return null;
+    const t = objeAnimSaat(o, zaman).t, sure = OBJE_ANIM_SIRA.length / 8;
     if (t >= sure) return null;
     return [k, OBJE_ANIM_SIRA[Math.min(OBJE_ANIM_SIRA.length - 1, Math.floor(t * 8))]];
   }
+  // ---- Parçalı canlı objeler (ANM2): tek resim yerine taban + parça resimleri, parçalar kodla döndürülür ----
+  // Konum/pivot 0-1: yer = parça pivotunun oturduğu nokta (taban resminin hedef dikdörtgenine göre), pivot = parça resminin
+  // içinde dönme noktası, en = parça genişliği / taban genişliği (resmin kendi boyuna güvenilmez: ChatGPT parçaları tabana göre
+  // büyük çizdi). Dinlenme kompozitinin tamamı (taban + parçalar) eski
+  // durağan resmin kutusuna sığacak biçimde ölçeklenir (objeResmi).
+  // Katman sırası = dizi sırası (alttan üste). Bir parça resmi bile yüklü değilse obje eski durağan resmiyle çizilir.
+  const OBJE_PARCA = {
+    "ulke-PL-2": { taban: "pr-ulke-PL-2-taban", sure: 1.6, parcalar: [
+      { im: "pr-ulke-PL-2-kanat-arka", yer: [0.324, -0.072], pivot: [0.05, 0.30], en: 0.395, hareket: "kanatArka" },
+      { im: "pr-ulke-PL-2-govde", yer: [0.30, 0.03], pivot: [0.50, 0.80], en: 0.24, hareket: "kabar" },
+      { im: "pr-ulke-PL-2-bas", yer: [0.384, -0.084], pivot: [0.25, 0.90], en: 0.215, hareket: "leylekBas" },
+      { im: "pr-ulke-PL-2-kanat-kapali", yer: [0.372, -0.064], pivot: [0.88, 0.12], en: 0.25, hareket: "kapali" },
+      { im: "pr-ulke-PL-2-kanat-on", yer: [0.348, -0.064], pivot: [0.95, 0.50], en: 0.395, hareket: "kanatOn" } ] },
+    "ulke-ES-1": { taban: "pr-ulke-ES-1-taban", sure: 2.4, surekli: true, parcalar: [
+      { im: "pr-ulke-ES-1-pervane", yer: [0.395, 0.248], pivot: [0.5, 0.5], en: 0.42, hareket: "pervane", ezme: [0.94, 1] },
+      { im: "pr-ulke-ES-1-pervane", yer: [0.775, 0.395], pivot: [0.5, 0.5], en: 0.25, hareket: "pervane", faz: 0.7, ezme: [0.94, 1] } ] },
+  };
+  // Parçanın dinlenme pozundaki dönüşümü ({aci, sx, sy, alfa}); sahte nesneyle (tohum 1) hep aynı
+  const _OBJE_SAHTE = { tohum: 1 };
+  function objeParcaDinlenme(pc) { const f = OBJE_PARCA_HAREKET[pc.hareket]; return f ? f(null, 0, _OBJE_SAHTE, pc) : null; }
+  // Dinlenme kompozitinin sınır kutusu, taban pikseli biriminde [x0, y0, x1, y1] (taban (0,0,iw,ih)); P başına bir kez
+  function objeParcaKutu(P, iw, ih) {
+    if (P._kutu && P._kutuB === iw * 4096 + ih) return P._kutu;
+    let x0 = 0, y0 = 0, x1 = iw, y1 = ih;
+    for (const pc of P.parcalar) {
+      const im = gorsel(pc.im), m = objeParcaDinlenme(pc);
+      if (!im || !m || m.alfa <= 0.004) continue;
+      const pw = pc.en * iw, ph = pw * ((im.naturalHeight || im.height) / (im.naturalWidth || im.width));
+      const cx = pc.yer[0] * iw, cy = pc.yer[1] * ih;
+      let a, b, c, d;
+      if (pc.hareket === "pervane") { const r = Math.hypot(pw / 2, ph / 2); a = cx - r; b = cy - r; c = cx + r; d = cy + r; } // her açıda çember içi
+      else { a = cx - pc.pivot[0] * pw; b = cy - pc.pivot[1] * ph; c = a + pw; d = b + ph; }
+      if (a < x0) x0 = a; if (b < y0) y0 = b; if (c > x1) x1 = c; if (d > y1) y1 = d;
+    }
+    P._kutuB = iw * 4096 + ih;
+    return (P._kutu = [x0, y0, x1, y1]);
+  }
+  // Dinlenme kompozitini (taban + dinlenmede görünen parçalar) tek tuvale pişirir; kutu boyutu + cihaz ölçeğine göre önbellekli
+  const _parcaBaki = new Map();
+  function objeParcaBaki(k, P, comp, kw, kh) {
+    if (typeof document === "undefined") return null;
+    const s = engelOlcegi(), cw = Math.max(1, Math.ceil(kw * s)), ch = Math.max(1, Math.ceil(kh * s));
+    const an = `${k}|${cw}x${ch}`;
+    let c = _parcaBaki.get(an);
+    if (c) return c;
+    const tb = gorsel(P.taban);
+    if (!tb) return null;
+    try {
+      c = document.createElement("canvas"); c.width = cw; c.height = ch;
+      const x = c.getContext("2d"); if (!x) return null;
+      x.imageSmoothingQuality = "high";
+      const iw = tb.naturalWidth || tb.width, ih = tb.naturalHeight || tb.height;
+      x.scale(cw / (comp[2] - comp[0]), ch / (comp[3] - comp[1])); x.translate(-comp[0], -comp[1]); // taban pikseli birimi
+      x.drawImage(tb, 0, 0, iw, ih);
+      for (const pc of P.parcalar) {
+        const im = gorsel(pc.im), m = objeParcaDinlenme(pc);
+        if (!im || !m || m.alfa <= 0.004) continue;
+        const pw = pc.en * iw, ph = pw * ((im.naturalHeight || im.height) / (im.naturalWidth || im.width));
+        x.save(); x.globalAlpha = m.alfa;
+        x.translate(pc.yer[0] * iw, pc.yer[1] * ih);
+        if (pc.ezme) x.scale(pc.ezme[0], pc.ezme[1]);
+        x.rotate(m.aci); x.scale(m.sx, m.sy);
+        x.drawImage(im, -pc.pivot[0] * pw, -pc.pivot[1] * ph, pw, ph);
+        x.restore();
+      }
+    } catch (e) { return null; }
+    if (_parcaBaki.size >= 12) _parcaBaki.clear();
+    _parcaBaki.set(an, c);
+    return c;
+  }
+  // Tablo girdisi, taban ve bütün parça resimleri yüklüyse; değilse null (eski durağan resim / kare dizisi yedeği)
+  function objeParcaHazir(k) {
+    const P = OBJE_PARCA[k];
+    if (!P || typeof gorsel !== "function" || !gorsel(P.taban)) return null;
+    for (const pc of P.parcalar) if (!gorsel(pc.im)) return null;
+    return P;
+  }
+  // Bu objenin parça tablosu (hazırsa), değilse null
+  function objeParcaAl(o) {
+    if (o.tur !== "obje1" && o.tur !== "obje2") return null;
+    const k = objeAnahtar(o);
+    return OBJE_PARCA[k] ? objeParcaHazir(k) : null;
+  }
+  // Animasyon durumu: null = hareket yok (hareketi azalt açık ya da parça tablosu yok); -1 = pencere dışı (dinlenme pozu,
+  // sürekli parçalar yine döner); 0..1 = tohumlu pencerenin ilerlemesi
+  function objeParcaDurum(o, zaman, P) {
+    if (typeof aeAzHareket === "function" && aeAzHareket()) return null;
+    P = P || objeParcaAl(o);
+    if (!P) return null;
+    const t = objeAnimSaat(o, zaman).t;
+    return t < P.sure ? t / P.sure : -1;
+  }
+  // Parça hareket işlevleri: (u, t, o, parça) => { aci (radyan), sx, sy, alfa }
+  const OBJE_PARCA_HAREKET = (() => {
+    const DEG = Math.PI / 180;
+    const smoothstep = (x) => x * x * (3 - 2 * x);
+    const e = (u) => {
+      const s = Math.sin(Math.PI * u);
+      return s * s;
+    };
+    const kanatDerece = (u) => 30 - 55 * e(u) + 5 * Math.sin(6 * Math.PI * u) * e(u);
+    const a = (u) => {
+      if (u === null || u < 0) return 0;
+      const v = u / 0.1;
+      const w = (1 - u) / 0.1;
+      return smoothstep(Math.min(1, v, w));
+    };
+
+    return {
+      kabar: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 1 };
+        if (u !== null && u >= 0) sonuc.sy = 1 + 0.03 * e(u);
+        return sonuc;
+      },
+      leylekBas: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 1 };
+        if (u !== null && u >= 0) {
+          const eu = e(u);
+          sonuc.aci = (-14 * eu + 3 * Math.sin(12 * Math.PI * u) * eu) * DEG;
+        }
+        return sonuc;
+      },
+      kapali: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 1 };
+        if (u !== null && u >= 0) {
+          if (u < 0.12) sonuc.alfa = 1 - u / 0.12;
+          else if (u <= 0.88) sonuc.alfa = 0;
+          else sonuc.alfa = (u - 0.88) / 0.12;
+        }
+        return sonuc;
+      },
+      kanatOn: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 0 };
+        const ac = a(u);
+        sonuc.alfa = ac;
+        if (ac > 0) {
+          sonuc.aci = kanatDerece(u) * DEG;
+          sonuc.sx = sonuc.sy = 0.6 + 0.4 * ac;
+        }
+        return sonuc;
+      },
+      kanatArka: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 0 };
+        const ac = a(u);
+        sonuc.alfa = ac;
+        if (ac > 0) {
+          sonuc.aci = -0.8 * kanatDerece(u) * DEG;
+          sonuc.sx = sonuc.sy = 0.6 + 0.4 * ac;
+        }
+        return sonuc;
+      },
+      pervane: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 1 };
+        const S = objeAnimSaat(o, t);
+        const h = S.h;
+        const faz0 = ((h >>> 5) % 628) / 100 + (pc.faz || 0);
+        if (u === null) {
+          sonuc.aci = faz0;
+          return sonuc;
+        }
+        const sure = 2.4;
+        const uu = Math.min(1, S.t / sure);
+        const g = uu / 2 - Math.sin(2 * Math.PI * uu) / (4 * Math.PI);
+        const esintiAci = 1.1 * sure * (0.5 * S.n + g);
+        sonuc.aci = faz0 + 0.5 * t + esintiAci;
+        return sonuc;
+      }
+    };
+  })();
+
+  // Yalnız-taban önbelleği (gölge + taban, animasyon sırasında): engelResmi önbelleğiyle aynı boyut ve pay; engel başına bir kez
+  function objeTabanOnbellek(o, R) {
+    if (R.taban !== undefined) return R.taban;
+    R.taban = null;
+    try {
+      const s = engelOlcegi(), p = R.pay || { x: 0, y: 0, alt: 0 };
+      const c = document.createElement("canvas"); c.width = R.c.width; c.height = R.c.height;
+      const x = c.getContext("2d");
+      if (x && c.width === R.c.width) {
+        x.scale(s, s); x.translate(p.x, p.y);
+        objeResmi(x, o.w, o.h, null, null, objeAnahtar(o), true);
+        R.taban = c;
+      }
+    } catch (_) { R.taban = null; }
+    return R.taban;
+  }
+  // Parçalı objeyi çizer. Dinlenmede (u null ya da pencere dışı, sürekli olmayan) pişmiş kompozit TEK resim; animasyonda
+  // gölge + taban önbelleği ve hareketli parçalar ayrı çizilir. Eski durağan resim çizilmişse (taban kaydı yok) false.
+  function objeParcaCiz(ctx, o, P, u, zaman) {
+    const statik = u === null || (u < 0 && !P.surekli);
+    const R = statik ? null : engelResmi(o);
+    let yerlesim = o.bicim && o.bicim._objeYerlesim;
+    const B = R && R.c && yerlesim && yerlesim.taban ? objeTabanOnbellek(o, R) : null;
+    if (B) { const pp = R.pay; bas(ctx, B, o.x - (pp ? pp.x : 0), o.y - (pp ? pp.y : 0), o.w + (pp ? 2 * pp.x : 0), o.h + (pp ? pp.y + pp.alt : 0)); }
+    else { resimCiz(ctx, o); yerlesim = o.bicim && o.bicim._objeYerlesim; }
+    const T = yerlesim && yerlesim.taban;
+    if (!T) return false;
+    if (!B) return true;
+
+    ctx.save();
+    ctx.translate(o.x, o.y);
+
+    for (const pc of P.parcalar) {
+      const im = gorsel(pc.im);
+      if (!im) continue;
+
+      const hf = OBJE_PARCA_HAREKET[pc.hareket];
+      const m = hf ? hf(u, zaman, o, pc) : null;
+      if (!m || m.alfa <= 0.004) continue;
+
+      const pw = pc.en * T[2];
+      const ph = pw * (im.naturalHeight / im.naturalWidth);
+
+      ctx.save();
+      ctx.globalAlpha *= m.alfa;
+      ctx.translate(T[0] + pc.yer[0] * T[2], T[1] + pc.yer[1] * T[3]);
+
+      if (pc.ezme) ctx.scale(pc.ezme[0], pc.ezme[1]);
+      ctx.rotate(m.aci);
+      ctx.scale(m.sx, m.sy);
+
+      const x = -pc.pivot[0] * pw;
+      const y = -pc.pivot[1] * ph;
+
+      const e = gorselKucuk(im, pw, ph, engelOlcegi());
+      if (e) ctx.drawImage(e.c, x, y, pw, ph);
+      else ctx.drawImage(im, x, y, pw, ph);
+
+      ctx.restore();
+    }
+
+    ctx.restore();
+    return true;
+  }
+
   // Durağan resmin (objeResmi) kaydettiği TEK hedef dikdörtgenine, kırpmadan çizer: resim kutuya "contain" sığar,
   // alt-orta hizalıdır. Durağan resim henüz çizilmediyse (kayıt yok) canlı kare de çizilmez.
   function objeAnimCiz(ctx, o, k, kare) {
@@ -1354,10 +1625,19 @@
       if (!on) o._solma = 1; // arka nesne hiç solmaz
       const eskiAlfa = ctx.globalAlpha;
       if (on) { const a = zem3aAlfa(o, kx, ky, kw, kh); if (a !== 1) ctx.globalAlpha = eskiAlfa * a; }
-      canliCiz(ctx, o, resimCiz(ctx, o), zaman);
-      const a = objeAnimKare(o, zaman);
-      if (a && animSayaci < 3 && objeAnimCiz(ctx, o, a[0], a[1])) animSayaci++;
-      canliObjeSesi(o, a ? a[0] : null, true, zaman); // SES1: canlı obje sesi (görüşteki obje)
+      const P = objeParcaAl(o);
+      if (P) { // ANM2: parçalı obje (resimCiz'i objeParcaCiz kendisi çağırır); pencere bütçesi kare dizisiyle ortak (en çok 3)
+        let du = objeParcaDurum(o, zaman, P);
+        const pencere = du !== null && du >= 0 && !P.surekli;
+        if (pencere) { if (animSayaci < 3) animSayaci++; else du = -1; }
+        objeParcaCiz(ctx, o, P, du, zaman);
+        canliObjeSesi(o, pencere && du >= 0 ? objeAnahtar(o) : null, true, zaman);
+      } else {
+        canliCiz(ctx, o, resimCiz(ctx, o), zaman);
+        const a = objeAnimKare(o, zaman);
+        if (a && animSayaci < 3 && objeAnimCiz(ctx, o, a[0], a[1])) animSayaci++;
+        canliObjeSesi(o, a ? a[0] : null, true, zaman); // SES1: canlı obje sesi (görüşteki obje)
+      }
       ctx.globalAlpha = eskiAlfa;
     }
     if (kip !== "on") onbellegiIsit(t0, s);
@@ -1365,7 +1645,7 @@
 
   Object.assign(window, { engelRastgele, engelTohumu, engelUzaklik, engelOlustur, objeKutusuUydur, engelBicimleriniKur, engelCarpisir, engelMesafesi, ENGEL_AILELERI,
     engelOlcegi, engelResmi, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI, objeAnimKare, objeAnimCiz,
-    CANLI_SES, canliObjeSesi });
+    CANLI_SES, canliObjeSesi, OBJE_PARCA, objeParcaHazir, objeParcaDurum, objeParcaCiz });
   window.ENGEL = { yol, doldur, cizgi, kirp, hatCiz, kenarNoktalari, icNoktalar, karistir, acik, koyu, elips, yuvarlak, kutuYolu, tasOrgu, gozler, cimTutami, sinirla, parcaUzaklik,
     kayalikKenar, suTabani, dikenCiz, lavCiz, seritDizi, seritSar, susBas, gorselVar, kenarAnahtari };
 })();

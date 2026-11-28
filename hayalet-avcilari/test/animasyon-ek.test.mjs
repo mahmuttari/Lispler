@@ -77,8 +77,7 @@ try {
     assert.ok(bomba.piksel > 100, String(bomba.piksel));
   });
   const bombaBitti = await p.evaluate(() => {
-    // 2 sn: gerçek döngünün ilk karesinde dt eksi çıkabilir (rAF zamanı lastFrame'den eski) ve efekt süresini geri sarar
-    updateEffects(2); aeEkranEfektleriCiz(document.createElement('canvas').getContext('2d'), performance.now() + 2000);
+    updateEffects(1); aeEkranEfektleriCiz(document.createElement('canvas').getContext('2d'), performance.now() + 2000);
     return { boom: game.effects.length, ekran: AE.ekran.length };
   });
   sina('bomba efektleri süresi dolunca silinir', () => { assert.equal(bombaBitti.boom, 0); assert.equal(bombaBitti.ekran, 0); });

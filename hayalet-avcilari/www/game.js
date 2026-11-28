@@ -7371,7 +7371,8 @@ function readKeyboardInput() {
 function gameLoop(now, no) {
   if (!game.running || no !== _donguNo) return;
   const kareBas = performance.now();
-  const dt = Math.min(0.05, (now - game.lastFrame) / 1000);
+  // rAF'in kare zamanı startGame'de kurulan lastFrame'den eski olabilir: eksi dt efekt sürelerini geri sarmasın (DT0)
+  const dt = Math.max(0, Math.min(0.05, (now - game.lastFrame) / 1000));
   game.lastFrame = now;
   if (!game.paused && now >= (game._hitStopUntil || 0)) { // AKI1: kısa vuruş donması (yalnız tek kişilik)
     game.oynananSure = (game.oynananSure || 0) + dt;

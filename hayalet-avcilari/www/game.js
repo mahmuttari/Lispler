@@ -939,6 +939,7 @@ const defaultSave = {
   // Efsane özellikler: ikinci yardımcı bot ve +1 azami kalp
   extraBot: false,
   extraHeart: false,
+  dengeSurum: 2, // DNG2: 2'den eski kayıtta bir kerelik hız iadesi uygulanır (dengeGocuUygula)
   silahSecim: [], // silah çubuğunda gösterilecek en çok 3 tek kullanımlık silah
   // Petler (pet.js): sahip olunanlar ve yanına alınan ("" = petsiz)
   ownedPets: {},
@@ -1000,6 +1001,7 @@ function loadSave() {
     delete merged.upgrades;
     merged.extraBot = !!data.extraBot;
     merged.extraHeart = !!data.extraHeart;
+    merged.dengeSurum = data.dengeSurum || 0; // DNG2: işaretsiz eski kayıt → UPGRADES tanımlanınca dengeGocuUygula iade eder
     merged.reklam = reklamKaydiniTemizle(data.reklam);
     merged.dunyaTuru = turKaydiniTemizle(data.dunyaTuru);
     // silahSecim: yalnız bilinen silahlar, en çok 3, tekrarsız
@@ -1255,20 +1257,38 @@ function getBossTimerForLevel(level) {
   return 10 + Math.floor((level - 1) / 10) * 5;
 }
 
+// DNG2 denge sayıları (şartname: hedef sürüm 3.22.0). Güçler "aşırı etkili" bulunduğu için çarpanlar ve süreler
+// kısıldı; hız yükseltmesi azalan getiriyle +%40'a indi; bileşik hız ve hayalet hızları tavanlandı.
+const DENGE = {
+  gucHiz: 1.4,          // Kinkin gücü: yürüme hızı çarpanı (eski ×2)
+  gucHasar: 2,          // Veryi gücü: mermi hasar çarpanı (eski ×3)
+  gucAtis: 1.75,        // Ponko gücü: atış gecikmesi bölen (eski ÷3)
+  gucDusme: 0.025,      // normal hayaletten güç yıldızı düşme olasılığı (eski %4)
+  gucBekleme: 20000,    // güç bittikten sonra bu kadar ms normal hayaletten yıldız düşmez (yalnız tek kişilik)
+  hizYuzde: [0, 6, 12, 17, 22, 26, 30, 33, 36, 38, 40], // kalıcı hız yükseltmesi: seviyeye göre taban hıza yüzde
+  hizTavan: 1.8,        // geçici × kalıcı hız bileşiği en çok karakterin taban hızının bu katı
+  hizIade: 0.5,         // eski kayıtlarda hıza harcanan paranın iade oranı (bir kerelik göç)
+  hayaletHizTavan: 130, // normal hayaletin taban hızı (50 + L·6) bu değerde kalır
+  bossHizTavan: 150,    // boss hızı (38 + L·5)
+  minyonHizTavan: 165,  // boss minyonu hızı (90 + L·5)
+  fanatikAralik: 0.75,  // Tornado Tekme darbe aralığı (sn; eski 0,5)
+  mikYaricap: 600,      // Dev Mıknatıs çekim yarıçapı (px; eski 5000)
+};
+
 // Karakter başına özel güçler — süreler güç dengesine göre değişir
 const CHAR_POWERS = {
-  kinkin:  { name: t("Yıldırım Hızı"),     icon: "⚡", duration: 15000 }, // hız x2
-  veryi:   { name: t("Süper Hasar"),       icon: "💥", duration: 12000 }, // hasar x3
-  kornet:  { name: t("Üçlü Atış"),         icon: "🔱", duration: 15000 }, // 3 mermi koni
-  mark:    { name: t("Dev Mıknatıs"),      icon: "🧲", duration: 20000 }, // tüm pickup çek (QoL)
-  kent:    { name: t("Hayalet Modu"),      icon: "🌙", duration: 8000  }, // yenilmezlik (kısa, OP)
-  ponko:   { name: t("Çabuk Ateş"),        icon: "🔥", duration: 12000 }, // fireDelay /3
-  gul:     { name: t("Patlama Vuruşu"),    icon: "💣", duration: 15000 }, // öldürünce çevreye hasar
-  rani:    { name: t("Şifa Kalbi"),        icon: "💖", duration: 18000 }, // 5 sn'de bir +1 can
-  beti:    { name: t("Lolipop Yağmuru"),   icon: "🍭", duration: 15000 }, // 5 yöne mermi
-  fanatik: { name: t("Tornado Tekme"),     icon: "🥋", duration: 12000 }, // 0.5 sn'de bir çevreye hasar
-  silsen:  { name: t("Çiçek Halkası"),     icon: "🌸", duration: 12000 }, // 8 yöne çiçek
-  sercin:  { name: t("Güdümlü Tüyler"),    icon: "🐦", duration: 15000 }, // tüyler hayaleti kovalar
+  kinkin:  { name: t("Yıldırım Hızı"),     icon: "⚡", duration: 10000 }, // hız ×DENGE.gucHiz
+  veryi:   { name: t("Süper Hasar"),       icon: "💥", duration: 10000 }, // hasar ×DENGE.gucHasar
+  kornet:  { name: t("Üçlü Atış"),         icon: "🔱", duration: 12000 }, // 3 mermi koni
+  mark:    { name: t("Dev Mıknatıs"),      icon: "🧲", duration: 15000 }, // pickup çek (DENGE.mikYaricap px; QoL)
+  kent:    { name: t("Hayalet Modu"),      icon: "🌙", duration: 6000  }, // yenilmezlik (kısa, OP)
+  ponko:   { name: t("Çabuk Ateş"),        icon: "🔥", duration: 10000 }, // fireDelay ÷DENGE.gucAtis
+  gul:     { name: t("Patlama Vuruşu"),    icon: "💣", duration: 12000 }, // öldürünce çevreye hasar
+  rani:    { name: t("Şifa Kalbi"),        icon: "💖", duration: 12000 }, // 5 sn'de bir +1 can
+  beti:    { name: t("Lolipop Yağmuru"),   icon: "🍭", duration: 10000 }, // 5 yöne mermi
+  fanatik: { name: t("Tornado Tekme"),     icon: "🥋", duration: 8000  }, // DENGE.fanatikAralik sn'de bir çevreye hasar
+  silsen:  { name: t("Çiçek Halkası"),     icon: "🌸", duration: 10000 }, // 8 yöne çiçek
+  sercin:  { name: t("Güdümlü Tüyler"),    icon: "🐦", duration: 12000 }, // tüyler hayaleti kovalar
 };
 
 function activatePower(charKey) {
@@ -1291,6 +1311,7 @@ function activatePower(charKey) {
 function getActivePower() {
   if (!game.player || !game.player.power) return null;
   if (performance.now() > game.player.power.expires) {
+    game.gucBitis = game.player.power.expires; // DNG2: güç sonrası bekleme (DENGE.gucBekleme) bu andan sayılır
     game.player.power = null;
     return null;
   }
@@ -2131,6 +2152,29 @@ const UPGRADES = {
   fireRate: { name: t("Atış Hızı"),icon: "⚡", gorsel: "gel-atis",   desc: t("Hızlı ateş et."),    max: 10, costs: [60,  120, 240, 480,  960,  1920, 3840, 7680,  15000, 30000] },
   range:    { name: t("Menzil"),   icon: "🎯", gorsel: "gel-menzil", desc: t("Uzaktan vur."),       max: 10, costs: [50,  100, 200, 400,  800,  1600, 3200, 6400,  12000, 24000] },
 };
+
+// DNG2 kayıt göçü (bir kerelik): hız yükseltmesinin etkisi küçüldüğü için her karakterde hıza harcanan paranın
+// %50'si (DENGE.hizIade) iade edilir; seviye düşürülmez, pet/bot/kalp/öteki yükseltmeler aynen kalır. Karakter başına
+// yarım değer yukarı yuvarlanır. save.dengeSurum 2 yazıldığından ikinci açılışta yinelenmez. UPGRADES'a bağlı olduğu
+// için loadSave'den değil buradan (UPGRADES'ın hemen ardından) çağrılır; iade tutarı menü bildirimi için saklanır.
+let dengeIadeMiktari = 0;
+function dengeGocuUygula() {
+  if (!save || (save.dengeSurum || 0) >= 2) return 0;
+  const maliyet = UPGRADES.speed.costs;
+  let toplam = 0;
+  for (const ck of Object.keys(save.upgradesByChar || {})) {
+    const sv = Math.max(0, Math.min(Number(save.upgradesByChar[ck] && save.upgradesByChar[ck].speed) | 0, maliyet.length));
+    let harcanan = 0;
+    for (let i = 0; i < sv; i++) harcanan += maliyet[i];
+    toplam += Math.floor(harcanan * DENGE.hizIade + 0.5);
+  }
+  save.para = (save.para || 0) + toplam;
+  save.dengeSurum = 2;
+  dengeIadeMiktari = toplam;
+  try { persistSave(); } catch (_) { /* depolama kapalıysa bellekte kalır */ }
+  return toplam;
+}
+dengeGocuUygula();
 
 // ====== ÇİZİM YARDIMCILARI ======
 // Önizleme tuvalleri için kalıcı kimlik (uc-avci.js animasyon durumunu buna göre saklar)
@@ -4973,7 +5017,7 @@ function hostOl() {
     if (!Number.isFinite(g.x) || !Number.isFinite(g.y)) { g.x = game.worldW / 2; g.y = game.worldH / 2; }
     if (!g.speed) {
       if (g.isBoss) {
-        Object.assign(g, { r: 44, speed: 38 + lv * 5, canShoot: true, fireRate: Math.max(1500, 2600 - (lv - 1) * 80), nextShot: simdi + 1500, minionState: "waiting", minionTimer: 5 });
+        Object.assign(g, { r: 44, speed: Math.min(DENGE.bossHizTavan, 38 + lv * 5), canShoot: true, fireRate: Math.max(1500, 2600 - (lv - 1) * 80), nextShot: simdi + 1500, minionState: "waiting", minionTimer: 5 });
       } else if ((g.size || 40) <= 30) {
         Object.assign(g, { r: 14, speed: 90 + lv * 5, fromBoss: true });
       } else {
@@ -6634,7 +6678,7 @@ function computeStats(charKey) {
   const c = CHARACTERS[charKey];
   const u = getCharUpgrades(charKey);
   return {
-    speed: c.baseSpeed + u.speed * 0.4,
+    speed: c.baseSpeed * (1 + DENGE.hizYuzde[Math.max(0, Math.min(u.speed | 0, 10))] / 100), // DNG2: azalan getiri, sv10 +%40
     damage: c.baseDamage + u.damage,
     fireDelay: Math.round(c.baseFireDelay - (c.baseFireDelay - 150) * Math.min(u.fireRate, 10) / 10),
     range: c.baseRange + u.range * 35,
@@ -7479,9 +7523,12 @@ function update(dt, now) {
       movedThisFrame = true;
     } else {
       const power = getActivePower();
-      const speedMul = (power && power.type === "kinkin") ? 2.0 : 1.0;
-      const nx = game.player.x + mx * game.player.speed * speedMul * dt;
-      const ny = game.player.y + my * game.player.speed * speedMul * dt;
+      const speedMul = (power && power.type === "kinkin") ? DENGE.gucHiz : 1.0;
+      // DNG2: geçici × kalıcı hız bileşiği karakterin taban hızının DENGE.hizTavan katını aşmaz
+      const hizSinir = (CHARACTERS[game.player.charKey] || CHARACTERS.kinkin).baseSpeed * 60 * DENGE.hizTavan;
+      const yurumeHizi = Math.min(game.player.speed * speedMul, hizSinir);
+      const nx = game.player.x + mx * yurumeHizi * dt;
+      const ny = game.player.y + my * yurumeHizi * dt;
       const waterBlock = !game.player.waterImmune;
       // KPR1: köprü yan kuleleri yürünemez; içeride kalan oyuncu hapsolmaz
       const yanAcik = typeof kopruYanEngel === "function" && !kopruYanEngel(game.player.x, game.player.y, game.player.r);
@@ -7879,7 +7926,7 @@ function update(dt, now) {
   // Aktif güç efektleri (timer'lar). Hayalet (ölü) oyuncunun Fanatik hortumu hasar vermez.
   if (power && power.type === "fanatik" && !game.player.dead) {
     game.pulseTimer = (game.pulseTimer || 0) + dt;
-    if (game.pulseTimer >= 0.5) {
+    if (game.pulseTimer >= DENGE.fanatikAralik) {
       game.pulseTimer = 0;
       let any = false;
       for (const g of game.ghosts) {
@@ -7952,12 +7999,12 @@ function update(dt, now) {
         }
       }
     }
-    // Fanatik gücü ve kasırga: hasar yarım saniyede bir host'a vuruş olarak gider
+    // Fanatik gücü (DENGE.fanatikAralik) ve kasırga (0,5 sn): hasar host'a vuruş olarak gider
     const fanatik = cpower && cpower.type === "fanatik";
     const kasirga = (game.player.kasirgaUntil || 0) > now;
     if (!game.player.dead && (fanatik || kasirga)) {
       game.pulseTimer = (game.pulseTimer || 0) + dt;
-      if (game.pulseTimer >= 0.5) {
+      if (game.pulseTimer >= (kasirga ? 0.5 : DENGE.fanatikAralik)) { // DNG2: kasırga silahının aralığı değişmez
         game.pulseTimer = 0;
         let any = false;
         for (const g of game.ghosts) {
@@ -8014,9 +8061,9 @@ function update(dt, now) {
   // Otomatik atış (en yakın hayalete) — güçle hızlanır (spectator atış yapamaz)
   const firePower = getActivePower();
   let fireDelay = game.player.fireDelay;
-  // Güç ve silah hız çarpanları çarpılmaz, toplanır: Ponko (÷3) + Baloncuk (0.65) → /(1 + 2 + 0.538...)
+  // Güç ve silah hız çarpanları çarpılmaz, toplanır: Ponko (÷1,75) + Baloncuk (0.65) → /(1 + 0.75 + 0.538...)
   let hizCarpani = 1;
-  if (firePower && firePower.type === "ponko") hizCarpani += 3 - 1;
+  if (firePower && firePower.type === "ponko") hizCarpani += DENGE.gucAtis - 1;
   if (GUNS[game.player.gun]) hizCarpani += 1 / GUNS[game.player.gun].delayMul - 1;
   fireDelay = Math.max(60, fireDelay / hizCarpani);
   updateBot(dt, now);
@@ -8165,7 +8212,7 @@ function update(dt, now) {
 
   // Toplanabilirler — ömür dolunca yokol, mıknatıs alanı değişir
   const pickPower = getActivePower();
-  const magnetR = (pickPower && pickPower.type === "mark") ? 5000 : 80;
+  const magnetR = (pickPower && pickPower.type === "mark") ? DENGE.mikYaricap : 80;
   const magnetSpeed = (pickPower && pickPower.type === "mark") ? 420 : 200;
   const istemci = online.mode === "client";
   for (let i = game.pickups.length - 1; i >= 0; i--) {
@@ -8473,7 +8520,7 @@ function spawnBoss() {
   const fireRate = Math.max(1500, 2600 - (game.level - 1) * 80);
   game.ghosts.push({
     x, y, r: 44,
-    speed: 38 + game.level * 5,
+    speed: Math.min(DENGE.bossHizTavan, 38 + game.level * 5),
     hp, maxHp: hp,
     size: 95,
     isBoss: true,
@@ -8501,7 +8548,7 @@ function spawnBossMinion(boss) {
   // Duvar/su içinde kalmasın
   ({ x, y } = freeSpot(x, y, 18, (px, py, pr) => collidesWalls(px, py, pr) || collidesWaters(px, py, pr)));
   // Y2D: yolculukta erken bölümlerin boss minyonları da yumuşak başlar (eski: 90 + game.level * 5)
-  const minyonHiz = (typeof yolculukAcik === "function" && yolculukAcik() && game.level <= 3) ? 55 : 90 + game.level * 5;
+  const minyonHiz = (typeof yolculukAcik === "function" && yolculukAcik() && game.level <= 3) ? 55 : Math.min(DENGE.minyonHizTavan, 90 + game.level * 5);
   game.ghosts.push({
     x, y, r: 14,
     speed: minyonHiz,
@@ -8607,7 +8654,7 @@ function spawnGhost(aralik) {
   const tier = 1 + Math.floor(game.level / 3);
   // Y2D: yolculukta erken bölümler daha yumuşak başlar, 5. bölümde bugünkü hıza ulaşır.
   // eski: const speed = 50 + game.level * 6 + Math.random() * 20;
-  let hizTaban = 50 + game.level * 6;
+  let hizTaban = Math.min(DENGE.hayaletHizTavan, 50 + game.level * 6); // DNG2: L ≥ 14'te sabit
   if (typeof yolculukAcik === "function" && yolculukAcik()) {
     const erken = { 1: 32, 2: 30, 3: 26, 4: 44 }[game.level];
     if (erken) hizTaban = erken;
@@ -8758,10 +8805,13 @@ function killGhost(g, idx) {
   if (Math.random() < 0.04 + game.level * 0.005) {
     game.pickups.push({ x: g.x - 10, y: g.y, kind: "zumrut", value: 1 });
   }
-  // Bazen güç yıldızı (%4). Çevrimiçinde kurucunun kendi gücüne değil, yalnız şansa ve haritada başka
-  // güç yıldızı olmamasına bakılır (tek kişilik oyunda eski kural korunur).
+  // Bazen güç yıldızı (%2,5). Çevrimiçinde kurucunun kendi gücüne değil, yalnız şansa ve haritada başka
+  // güç yıldızı olmamasına bakılır (tek kişilik oyunda eski kural korunur). DNG2: tek kişilikte güç bittikten
+  // sonra DENGE.gucBekleme ms normal hayaletten yıldız düşmez (boss yıldızı her zaman düşer).
   const gucYerde = game.pickups.some((p) => p.kind === "guc");
-  const gucDuser = online.mode ? (!gucYerde && Math.random() < 0.04) : (!getActivePower() && Math.random() < 0.04);
+  const gucAcik = online.mode ? false : !!getActivePower(); // önce çağrılır: süresi dolmuşsa gucBitis yazılsın
+  const gucBeklemede = performance.now() - (game.gucBitis || -Infinity) < DENGE.gucBekleme;
+  const gucDuser = online.mode ? (!gucYerde && Math.random() < DENGE.gucDusme) : (!gucAcik && !gucBeklemede && Math.random() < DENGE.gucDusme);
   if (gucDuser) {
     game.pickups.push({ x: g.x, y: g.y - 10, kind: "guc" });
   }
@@ -8885,7 +8935,7 @@ function fireProjectile(target) {
   const power = getActivePower();
   // Güç ve silah hasar çarpanları çarpılmaz, toplanır: Veryi (×3) + Bazuka (×3) → ×5
   let dmgCarpani = 1;
-  if (power && power.type === "veryi") dmgCarpani += 3 - 1;
+  if (power && power.type === "veryi") dmgCarpani += DENGE.gucHasar - 1;
   if (gun) dmgCarpani += gun.dmgMul - 1;
   let dmg = game.player.damage * dmgCarpani;
 
@@ -10136,6 +10186,7 @@ async function restoreAccountGoogle() {
     Object.assign(save, parsed);
     persistSave();
     Object.assign(save, loadSave()); // eski yedekte olmayan karakter/silah alanlarını tamamla
+    dengeGocuUygula(); // eski yedek: DNG2 hız iadesi
     audio.enabled = save.soundEnabled !== false;
     audio.volumes = Object.assign({ ghost: 1, fire: 1, sfx: 1, muzik: 0.6 }, save.volumes || {});
     refreshSoundButtons();
@@ -10260,6 +10311,7 @@ async function restoreAccount() {
     save.accountCode = display;
     persistSave();
     Object.assign(save, loadSave()); // eski yedekte olmayan karakter/silah alanlarını tamamla
+    dengeGocuUygula(); // eski yedek: DNG2 hız iadesi
     // Ses ayarlarını yeniden uygula
     audio.enabled = save.soundEnabled !== false;
     audio.volumes = Object.assign({ ghost: 1, fire: 1, sfx: 1, muzik: 0.6 }, save.volumes || {});

@@ -103,7 +103,7 @@ try {
   });
   sina('Saçmalı Top mermileri 0.4 sn yaşar', () => { assert.ok(sacmaliMermi.length === 3 && sacmaliMermi.every((l) => l === 0.4), JSON.stringify(sacmaliMermi)); });
 
-  // 17b) Veryi (×3) + Bazuka (×3) hasarı toplanır: ×5, çarpılmaz (×9 değil)
+  // 17b) Veryi (×2, DNG2) + Bazuka (×3) hasarı toplanır: ×4, çarpılmaz (×6 değil)
   const hasar = await p.evaluate(() => {
     __sahne(); const P = game.player;
     P.damage = 10; P.gun = 'bazuka'; P.power = { type: 'veryi', expires: performance.now() + 1e7 };
@@ -114,12 +114,12 @@ try {
     const yalnizBazuka = game.projectiles[0].dmg;
     return { dolu, yalnizBazuka };
   });
-  sina('Veryi gücü + Bazuka hasarı 5 × taban (çarpım değil)', () => { assert.equal(hasar.dolu, 50); assert.equal(hasar.yalnizBazuka, 30); });
+  sina('Veryi gücü + Bazuka hasarı 4 × taban (çarpım değil)', () => { assert.equal(hasar.dolu, 40); assert.equal(hasar.yalnizBazuka, 30); });
 
-  // 17b) Ponko (÷3) + Baloncuk (0.65) hız çarpanları toplanır ve gecikme 60 ms'nin altına inmez
+  // 17b) Ponko (÷1,75 DNG2) + Baloncuk (0.65) hız çarpanları toplanır ve gecikme 60 ms'nin altına inmez
   const atis = await p.evaluate(() => {
     __sahne(); const P = game.player;
-    P.gun = 'baloncuk'; P.damage = 10; P.range = 1000; P.fireDelay = 100; // 100/3.538 ≈ 28 ms idi; 60 ms'ye kırpılmalı
+    P.gun = 'baloncuk'; P.damage = 10; P.range = 1000; P.fireDelay = 100; // 100/2.288 ≈ 44 ms (eskiden 28 ms); 60 ms'ye kırpılmalı
     P.power = { type: 'ponko', expires: performance.now() + 1e7 };
     __hayalet(P.x + 100, P.y, 1000);
     game.projectiles = []; game.lastFire = 0;

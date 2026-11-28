@@ -49,6 +49,10 @@ try {
     const o = {};
     o.boyut = Object.entries(liste).filter(([k, [w, h]]) => GORSEL[k].naturalWidth !== w || GORSEL[k].naturalHeight !== h).map(([k]) => k);
     startGame(); game.paused = true;
+    // Sınama nesneleri (100, 100)'de: kamera başa alınır, yoksa drawPickup onları görüş dışı sayıp çizmez (G6)
+    game.camera.x = 0; game.camera.y = 0;
+    // Atıcının mor parıltısı (anmParlama) resim değil, kodla üretilen bir tuvaldir; sayımı bozmasın diye bu sınamada kapalı (G6)
+    const parlama = window.anmParlama; window.anmParlama = () => {};
     // Her çizim işlevi resmi kullanıyor mu: drawImage sayılır
     const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d');
     let say = 0; const asil = x.drawImage.bind(x); x.drawImage = (...a) => { say++; return asil(...a); };
@@ -76,6 +80,7 @@ try {
     o.kodla = {};
     for (const [ad, fn] of Object.entries(sinan)) o.kodla[ad] = sayimla(ad, fn);
     Object.assign(GORSEL, yedek);
+    window.anmParlama = parlama;
     // Renk önbelleği ve can kademesi rengi
     const sari = gorselRenkli('hayalet-normal', '#fde68a'); o.onbellek = sari === gorselRenkli('hayalet-normal', '#fde68a');
     const ort = (cv) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let r = 0, g = 0, bb = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; g += d[i + 1]; bb += d[i + 2]; n++; } return [r / n, g / n, bb / n]; };

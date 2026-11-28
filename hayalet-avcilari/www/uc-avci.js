@@ -1663,8 +1663,18 @@ function namluYaz(ctx, d, mx, my) {
 // Model her karede yeniden çizilmez; duruş anahtarına göre bir kez pişirilip 2D tuvale resim olarak basılır.
 const DIR_SAY = 16; // 22,5 derecelik yön adımları
 const _onbellek = new Map(); // anahtar -> pişmiş duruş resmi (LRU sırası Map sırasıdır)
-const _onbellekCap = 32 * 1024 * 1024; // yaklaşık 32 MB piksel (w*h*4); 160 px duruşla iki avcı ~20 MB
+const _onbellekCap = 32 * 1024 * 1024; // yaklaşık 32 MB piksel (w*h*4); sınırın tabanı
+// Korunan ısınma kümesi (oyuncu + bot, avcı başına 416 duruş, 13-19 MB) tabandan büyükse sınır onun boyuna çıkar;
+// en çok 60 MB (tuval havuzunun 4 MB'ıyla birlikte 64 MB).
+const _onbellekTavan = 60 * 1024 * 1024;
 let _onbellekBayt = 0;
+const _grupBayt = new Map(); // "karakter|kostüm|silah" -> o grubun önbellekteki baytı
+const _rolGrup = { ben: null, bot: null }; // korunan gruplar: oyuncunun ve botun ısınma kümesi tahliye edilmez
+let _tahliyeSay = 0;
+let _oyunBakeSay = 0; // oyun karesi içinde (oyunCiz) yapılan pişirme
+let _isinmaBakeSay = 0; // ısınma döngüsünün pişirmesi
+let _kutuDuzeltSay = 0; // varsayılan kutuyla pişmiş duruşun o anki kutuyla basılması (sınama sayacı)
+const ISINMA_BUTCE_MS = 6; // oyun dışında (menü, perde, başlık kartı) kare başına pişirme bütçesi
 let _renderSay = 0; // renderer.render çağrı sayısı (ölçüm için)
 let _bakeSay = 0;
 let _sonBakeKare = -1e9;
@@ -1674,6 +1684,7 @@ let _sonKareMs = -1e9; // son kare süresi (kareBitti); ısınma boş zamanda pi
 const _isinmaBasladi = new Set();
 const _isinmaKuyruk = [];
 let _isinmaCalisiyor = false;
+const _grupCizim = new Map(); // grup -> oyunda (ben, bot, çevrimiçi) son çizildiği an
 let _ilkOyunCizMs = 0; // ilk oyun avcısı çiziminin zamanı; ısınmanın ilk 20 sn'si yavaşlık sayılmaz
 
 function dirAl(aci) {
@@ -1734,17 +1745,52 @@ function anahtarYap(charKey, costumeIdx, gunKey, dir, poz, nisan, kare, boyut) {
   return `${charKey}|${costumeIdx}|${gunKey || ""}|${dir}|${poz}|${nisan ? 1 : 0}|${kare}|${boyut}`;
 }
 
+function grupYap(charKey, costumeIdx, gunKey) { return `${charKey}|${costumeIdx}|${gunKey || ""}`; }
+function korunan(grup) { return grup === _rolGrup.ben || grup === _rolGrup.bot; }
+function baytEkle(s, isaret) {
+  const b = s.canvas.width * s.canvas.height * 4 * isaret;
+  _onbellekBayt += b;
+  _grupBayt.set(s.grup, (_grupBayt.get(s.grup) || 0) + b);
+}
+// Sınır: en az 32 MB; korunan gruplar daha çok yer tutuyorsa onların toplamı (en çok 60 MB).
+function onbellekSiniri() {
+  let k = _rolGrup.ben ? (_grupBayt.get(_rolGrup.ben) || 0) : 0;
+  if (_rolGrup.bot && _rolGrup.bot !== _rolGrup.ben) k += _grupBayt.get(_rolGrup.bot) || 0;
+  return Math.min(_onbellekTavan, Math.max(_onbellekCap, k));
+}
+// Tahliye edilen tuval yeni pişirmede yeniden kullanılır (yüzlerce tuval çöpe gidip oyun sırasında toplanmasın).
+const _tuvalHavuz = [];
+let _tuvalHavuzBayt = 0;
+const TUVAL_HAVUZ_BAYT = 4 * 1024 * 1024;
+function onbellekSil(k, v) {
+  baytEkle(v, -1); _onbellek.delete(k); _tahliyeSay++;
+  const b = v.canvas.width * v.canvas.height * 4;
+  if (_tuvalHavuzBayt + b <= TUVAL_HAVUZ_BAYT) { _tuvalHavuz.push(v.canvas); _tuvalHavuzBayt += b; }
+}
+function havuzdanTuval() {
+  const cv = _tuvalHavuz.pop();
+  if (!cv) return document.createElement("canvas");
+  _tuvalHavuzBayt -= cv.width * cv.height * 4;
+  return cv;
+}
+
 function onbellekKoy(anahtar, s) {
+  s.grup = grupYap(s.charKey, s.costumeIdx, s.gunKey);
   const eski = _onbellek.get(anahtar);
-  if (eski) { _onbellekBayt -= eski.canvas.width * eski.canvas.height * 4; _onbellek.delete(anahtar); }
+  if (eski) { baytEkle(eski, -1); _onbellek.delete(anahtar); }
   _onbellek.set(anahtar, s);
-  _onbellekBayt += s.canvas.width * s.canvas.height * 4;
-  while (_onbellekBayt > _onbellekCap && _onbellek.size > 1) {
-    const ilk = _onbellek.keys().next().value;
-    if (ilk === anahtar) break;
-    const v = _onbellek.get(ilk);
-    _onbellekBayt -= v.canvas.width * v.canvas.height * 4;
-    _onbellek.delete(ilk);
+  baytEkle(s, 1);
+  const sinir = onbellekSiniri();
+  if (_onbellekBayt <= sinir) return;
+  // En eski kullanılandan başla (Map sırası LRU); korunan ısınma kümesine dokunma.
+  for (const [k, v] of _onbellek) {
+    if (_onbellekBayt <= sinir) break;
+    if (k !== anahtar && !korunan(v.grup)) onbellekSil(k, v);
+  }
+  // Korunanlar bile tavanı aşıyorsa onlardan da eskisini düş.
+  for (const [k, v] of _onbellek) {
+    if (_onbellekBayt <= _onbellekTavan) break;
+    if (k !== anahtar) onbellekSil(k, v);
   }
 }
 
@@ -1799,7 +1845,7 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   const ayakX = pxX(ayak.x);
   const gorunum = (kk.alt - kk.ust) * sRef * 1.06 * 0.92;
   const olcek = gorunum / Math.max(1, altPx - ustPx);
-  const cv = document.createElement("canvas");
+  const cv = havuzdanTuval(); // boyu aşağıda yeniden kurulur: içerik sıfırlanır
   renderer.render(sahne, kamera);
   _renderSay++; _bakeSay++;
   // Yalnız içeriği kopyala: model köşelerinin piksel dikdörtgeni + 3 px pay, tuvale kırpılır.
@@ -1819,21 +1865,70 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
     canvas: cv, charKey, costumeIdx, gunKey: gunKey || "", dir, poz, nisan: !!nisan, kare, boyut,
     ayakX, altPx, ox: sx, oy: sy, w: sw, h: sh,
     namluX0: pxX(m.x) - sx, namluY0: pxY(m.y) - sy,
-    olcek, refS: sRef,
+    olcek, refS: sRef, kkBoy: kk.alt - kk.ust, izH: Math.max(1, altPx - ustPx),
   };
   return s;
 }
 
+// Isınma kümesi: oyunda görülen bütün duruşlar; 16 yön × (yürüme 8 + boşta 4, nişanlı ve nişansız) + ateş 2 = 416.
+// Sıra: önce bakılan yön ve iki yanındaki ikişer yön, o nişan durumuyla; kalanlar yön yakınlığına göre.
 function isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir) {
-  const grup = `${charKey}|${costumeIdx}|${gunKey || ""}`;
+  const grup = grupYap(charKey, costumeIdx, gunKey);
   if (_isinmaBasladi.has(grup)) return;
   _isinmaBasladi.add(grup);
-  // Önce avcının baktığı yöne en yakın yönler, yürüme sonra boşta duruşları.
   const yakinDir = (d) => Math.min(Math.abs(d - dir), DIR_SAY - Math.abs(d - dir));
-  const yonSirasi = Array.from({ length: DIR_SAY }, (_, i) => i).sort((a, b) => yakinDir(a) - yakinDir(b));
-  for (const d of yonSirasi) for (let k = 0; k < 8; k++) _isinmaKuyruk.push({ charKey, costumeIdx, gunKey, dir: d, poz: "walk", kare: k, nisan, boyut, sRef, kk });
-  for (const d of yonSirasi) for (let k = 0; k < 4; k++) _isinmaKuyruk.push({ charKey, costumeIdx, gunKey, dir: d, poz: "idle", kare: k, nisan, boyut, sRef, kk });
+  const liste = [];
+  const ekle = (d, poz, kn, ni, pi) => {
+    for (let k = 0; k < kn; k++) liste.push({ grup, charKey, costumeIdx, gunKey, dir: d, poz, kare: k, nisan: ni, boyut, sRef, kk, pi });
+  };
+  for (let d = 0; d < DIR_SAY; d++) {
+    for (const ni of [false, true]) { ekle(d, "walk", 8, ni, 0); ekle(d, "idle", 4, ni, 1); }
+    ekle(d, "shoot", 2, true, 2); // geri tepmede nişan hep açık (pozAl)
+  }
+  const skor = (g) => {
+    const dd = yakinDir(g.dir);
+    return (dd > 2 ? 1000 : 0) + (g.nisan === !!nisan ? 0 : 100) + dd * 10 + g.pi;
+  };
+  liste.sort((a, b) => skor(a) - skor(b) || a.kare - b.kare);
+  for (const g of liste) _isinmaKuyruk.push(g);
   if (!_isinmaCalisiyor) isinmaDongu();
+}
+
+// Oyunda eksik duruş görüldü: o grubun bu yön ±1 ve bu nişan durumundaki bekleyen duruşlarını kuyruğun başına al.
+function isinmaOneAl(grup, dir, nisan) {
+  if (!_isinmaKuyruk.length) return;
+  const on = [], arka = [];
+  for (const g of _isinmaKuyruk) {
+    const dd = Math.min(Math.abs(g.dir - dir), DIR_SAY - Math.abs(g.dir - dir));
+    (g.grup === grup && dd <= 1 && g.nisan === !!nisan ? on : arka).push(g);
+  }
+  if (!on.length) return;
+  _isinmaKuyruk.length = 0;
+  for (const g of on) _isinmaKuyruk.push(g);
+  for (const g of arka) _isinmaKuyruk.push(g);
+}
+
+// Rol (oyuncu/bot) bir gruba geçer: grup korunur ve ısınır; eski grubun koruması kalkar, bekleyen ısınması silinir.
+function rolAta(rol, charKey, costumeIdx, gunKey, boyut, sRef, kk, dir, nisan) {
+  const grup = grupYap(charKey, costumeIdx, gunKey);
+  const eski = _rolGrup[rol];
+  if (eski !== grup) {
+    _rolGrup[rol] = grup;
+    if (eski && !korunan(eski)) {
+      _isinmaBasladi.delete(eski);
+      for (let i = _isinmaKuyruk.length - 1; i >= 0; i--) if (_isinmaKuyruk[i].grup === eski) _isinmaKuyruk.splice(i, 1);
+    }
+  }
+  isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir);
+}
+
+// Oyun dışı: menü, duraklatma, bölüm geçişinin perdesi ve başlık kartı. Avcı ekranda yokken ısınma kare başına
+// birden çok duruş pişirir; oyun içinde bugünkü gibi en çok bir.
+function oyunDisi() {
+  const g = typeof game !== "undefined" ? game : null;
+  if (!g || !g.running || g.paused || g.levelTransitioning) return true;
+  const s = g.gec1;
+  return !!(s && s.aktif && s.asama !== "kutlama" && s.asama !== "portal");
 }
 
 function isinmaDongu() {
@@ -1841,19 +1936,64 @@ function isinmaDongu() {
   _isinmaCalisiyor = true;
   requestAnimationFrame(() => {
     if (!hazir || kapali) { _isinmaKuyruk.length = 0; _isinmaCalisiyor = false; return; }
-    if (_sonKareMs > 12) { isinmaDongu(); return; } // kare yavaşsa bu karede pişirme, sonraya bırak
-    if (performance.now() - _sonBakeMs < 8) { isinmaDongu(); return; } // aynı karede ikinci pişirme olmasın
-    const g = _isinmaKuyruk.shift();
-    const anahtar = anahtarYap(g.charKey, g.costumeIdx, g.gunKey, g.dir, g.poz, g.nisan, g.kare, g.boyut);
-    if (!_onbellek.has(anahtar)) {
-      try {
-        const s = modelPise(g.charKey, g.costumeIdx, g.gunKey, g.dir, g.poz, g.kare, g.nisan, g.boyut, g.sRef, g.kk);
-        onbellekKoy(anahtar, s);
-      } catch (_) { /* sessiz: ısınma başarısızsa oyun isteğe bağlı pişirir */ }
+    // Önbellekte olanlar kare harcamadan atlanır.
+    while (_isinmaKuyruk.length) {
+      const g = _isinmaKuyruk[0];
+      if (!_onbellek.has(anahtarYap(g.charKey, g.costumeIdx, g.gunKey, g.dir, g.poz, g.nisan, g.kare, g.boyut))) break;
+      _isinmaKuyruk.shift();
     }
-    _sonBakeMs = performance.now();
+    if (!_isinmaKuyruk.length) { _isinmaCalisiyor = false; return; }
+    const disarda = oyunDisi();
+    if (!disarda) {
+      if (_sonKareMs > 12) { isinmaDongu(); return; } // kare yavaşsa bu karede pişirme, sonraya bırak
+      if (performance.now() - _sonBakeMs < 8) { isinmaDongu(); return; } // aynı karede ikinci pişirme olmasın
+    }
+    // Oyun içinde yalnız oyunda son 2 sn'de çizilmiş grupların duruşları (ör. bot yoksa onunki oyun dışını bekler).
+    let ilk = 0;
+    if (!disarda) {
+      const simdi = performance.now();
+      ilk = _isinmaKuyruk.findIndex((g) => simdi - (_grupCizim.get(g.grup) || -1e9) < 2000);
+      if (ilk < 0) { isinmaDongu(); return; }
+    }
+    const bas = performance.now();
+    do {
+      const g = _isinmaKuyruk.splice(ilk, 1)[0];
+      ilk = 0;
+      const anahtar = anahtarYap(g.charKey, g.costumeIdx, g.gunKey, g.dir, g.poz, g.nisan, g.kare, g.boyut);
+      if (!_onbellek.has(anahtar)) {
+        try {
+          const s = modelPise(g.charKey, g.costumeIdx, g.gunKey, g.dir, g.poz, g.kare, g.nisan, g.boyut, g.sRef, g.kk);
+          onbellekKoy(anahtar, s);
+          _isinmaBakeSay++;
+        } catch (_) { /* sessiz: ısınma başarısızsa oyun isteğe bağlı pişirir */ }
+      }
+    } while (disarda && _isinmaKuyruk.length && performance.now() - bas < ISINMA_BUTCE_MS);
+    // Oyun karesindeki pişirme sayılır (oyunCiz aynı karede ikinciyi pişirmesin); oyun dışı pişirme oyunCiz'i etkilemez.
+    if (!disarda) _sonBakeMs = performance.now();
     isinmaDongu();
   });
+}
+
+// Menüde seçili avcı (ve tek kişilikte bot) değişince ısınma oyun başlamadan menüde başlar. karakterKodKutusu burada
+// çağrılmaz (ilk ölçümü erkene alıp yüklenen resme göre değiştirmesin); hazırsa onun değeri, yoksa varsayılan kutu
+// kullanılır, basarken boy o anki kutuya göre düzeltilir (bas).
+let _menuImza = "";
+function menuIsinma() {
+  setTimeout(menuIsinma, 500);
+  if (!hazir || kapali || !oyunDisi()) return;
+  const sv = typeof save !== "undefined" ? save : null;
+  if (!sv || !sv.selectedChar) return;
+  const ch = sv.selectedChar;
+  const ci = (sv.selectedCostume && sv.selectedCostume[ch]) || 0;
+  const gun = typeof equippedGun === "function" ? (equippedGun() || "") : "";
+  const cevrim = !!(typeof online !== "undefined" && online && online.mode);
+  const imza = `${ch}|${ci}|${gun}|${cevrim ? 1 : 0}`;
+  if (imza === _menuImza) return;
+  _menuImza = imza;
+  const kutu = (c, i) => (typeof _karKutu !== "undefined" && _karKutu && _karKutu[`${c}|${i}`]) || { ust: -40, alt: 46 };
+  const dir = dirAl(0.5); // oyun başında avcı bu yöne bakar (ciz: açı yoksa 0,5)
+  rolAta("ben", ch, ci, gun, 160, 0.7, kutu(ch, ci), dir, false);
+  if (!cevrim) rolAta("bot", "bot", 0, "", 160, 0.62, kutu("bot", 0), dir, false);
 }
 
 // Oyun avcısı: pişmiş resmi bas; yoksa bu karede en çok bir yeni duruş pişir (bütçe doluysa yakın resim).
@@ -1861,6 +2001,10 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
   if (!_ilkOyunCizMs) _ilkOyunCizMs = performance.now();
   const gunKey = secenek.gunKey || "";
   const boyut = 160; // eski canlı yolun oyun boyutu: 2x ekranda keskin kalır
+  const kim0 = secenek.kimlik || "";
+  if (kim0 === "ben" || kim0 === "bot" || (typeof window !== "undefined" && window.online && window.online.mode)) {
+    _grupCizim.set(grupYap(charKey, costumeIdx, gunKey), performance.now());
+  }
   const { poz, nisan, rec } = pozAl(secenek);
   const dir = dirAl(d.aci);
   const kare = kareAl(poz, secenek, rec, simdi);
@@ -1875,9 +2019,13 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
     namluYaz(ctx, d, dx + c.namluX0 * olcek, dy + c.namluY0 * olcek);
     return true;
   }
+  const kkBoy = kk.alt - kk.ust;
   const bas = (s) => {
     const oran = sRef / s.refS;
-    const olcek = s.olcek * oran;
+    // Isınmada kutu henüz ölçülmemişse varsayılan kutuyla pişirildi: ölçek o anki kutuyla modelPise'ın formülünden,
+    // aynı işlem sırasıyla yeniden kurulur (o kutuyla pişirilmiş gibi; kayan nokta farkı örneklemeyi kaydırmasın).
+    if (s.kkBoy !== kkBoy) _kutuDuzeltSay++;
+    const olcek = (s.kkBoy === kkBoy ? s.olcek : (kkBoy * s.refS * 1.06 * 0.92) / s.izH) * oran;
     const dx = x - s.ayakX * olcek;
     const dy = y + kk.alt * sRef - s.altPx * olcek;
     ctx.drawImage(s.canvas, dx + s.ox * olcek, dy + s.oy * olcek, s.w * olcek, s.h * olcek);
@@ -1889,7 +2037,9 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
   // Ilk görünüşte/oyun kimliğinde arka planda en çok gereken duruşları pişir.
   const kimlik = secenek.kimlik || "";
   const oyunKimligi = kimlik === "ben" || kimlik === "bot" || !!(typeof window !== "undefined" && window.online && window.online.mode);
-  if (oyunKimligi) isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir);
+  if (kimlik === "ben" || kimlik === "bot") rolAta(kimlik, charKey, costumeIdx, gunKey, boyut, sRef, kk, dir, nisan);
+  else if (oyunKimligi) isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir);
+  if (oyunKimligi) isinmaOneAl(grupYap(charKey, costumeIdx, gunKey), dir, nisan);
 
   // Son 30 ms içinde pişirme olduysa hemen yenisini pişirme; aynı duruşun ±1 yönlü resmi varsa onu bas.
   if (performance.now() - _sonBakeMs <= 30) {
@@ -1907,6 +2057,7 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
   if (!secenek.sadeceOnbellek && !buKareKullanildi) {
     s = modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk);
     onbellekKoy(anahtar, s);
+    _oyunBakeSay++;
     _sonBakeKare = _kareSayac;
     _sonBakeMs = performance.now();
     bas(s);
@@ -1918,6 +2069,7 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
   if (secenek.sadeceOnbellek) return !!s && (bas(s), true);
   s = modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk);
   onbellekKoy(anahtar, s);
+  _oyunBakeSay++;
   _sonBakeKare = _kareSayac;
   _sonBakeMs = performance.now();
   bas(s);
@@ -2076,8 +2228,9 @@ function kareBitti(kareMs) {
   _kareUcMs = 0;
   _kareSayac++;
   const simdi = performance.now();
-  // Isınma pişirmesi sürerken ilk 20 sn yavaşlık sayılmaz; pişirme kareleri 3D'yi kapatmasın.
-  if (_isinmaKuyruk.length > 0 && _ilkOyunCizMs && simdi - _ilkOyunCizMs < 20000) {
+  // Isınma pişirmesi sürerken ilk 20 sn yavaşlık sayılmaz; pişirme kareleri 3D'yi kapatmasın. Kuyruk menüde de
+  // dolabildiği için bu ancak son 1 sn içinde oyun karesinde pişirme olduysa geçerli (oyun dışı pişirme _sonBakeMs'e yazmaz).
+  if (_isinmaKuyruk.length > 0 && _ilkOyunCizMs && simdi - _ilkOyunCizMs < 20000 && simdi - _sonBakeMs < 1000) {
     _yavasPencere.length = 0;
     return;
   }
@@ -2104,7 +2257,8 @@ const api = {
   kareBitti,
   ayar: _yavasAyar,
   _sayac: () => ({ render: _renderSay, bake: _bakeSay, onbellekSay: _onbellek.size, onbellekBayt: _onbellekBayt,
-    isinmaKalan: _isinmaKuyruk.length, isinmaCalisiyor: _isinmaCalisiyor }),
+    isinmaKalan: _isinmaKuyruk.length, isinmaCalisiyor: _isinmaCalisiyor,
+    oyunBake: _oyunBakeSay, isinmaBake: _isinmaBakeSay, tahliye: _tahliyeSay, onbellekSinir: onbellekSiniri(), kutuDuzelt: _kutuDuzeltSay }),
   _test: {
     ilkOyunCiz: (ms) => { _ilkOyunCizMs = Number(ms) || 0; },
     // Modelin parça ve üçgen sayısı (kontur kabukları dahil); başarım karşılaştırması için.
@@ -2129,6 +2283,7 @@ try {
   api.namlu = namlu;
   api.destek = () => hazir && !kapali;
   window.dispatchEvent(new Event("uc-avci-hazir"));
+  menuIsinma(); // seçili avcı ve bot menüde ısınır
 } catch (_) {
   hazir = false;
   window.UcAvci = { hazir: false, ciz: () => false, namlu: () => null, destek: () => false, kapat: () => {}, sureEkle: () => {}, kareBitti: () => {}, ayar: _yavasAyar, _test: { ilkOyunCiz: () => {} } };

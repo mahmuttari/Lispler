@@ -622,6 +622,39 @@ fill their cells: they will look small in their 512 px cells and that is correct
 Evenly lit parts, no highlights that would look wrong when the part rotates by 30 degrees. No text.
 ```
 
+### Z40: harita hazine sandığı, taban + kapak ve ganimet simgeleri (saydam, 6 hücre)
+
+Kullanıcı (28 Kasım 2026): "ara ara sandıklar içinden ilave güçler kalpler vs çıksın … silahlar da çıkabilir".
+Ekler: `www/gorsel/donati-sandik.webp`, `www/gorsel/donati-fici.webp`.
+Kesim: 1 pr-sandik-taban, 2 pr-sandik-kapak, 3 sandik-kapali, 4 sandik-acik (1-4 aynı ölçek; taban en büyük kenar 192 px),
+5 pk-esya (128 px), 6 ui-sureli (96 px).
+
+```
+STYLE FOR THIS SHEET: match the attached chest and barrel props exactly: the same cute, chunky, hand-painted 3D-cartoon look, the
+same colours and outline weight, seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only.
+The attached pictures are squashed into squares; keep the true proportions of the objects as you know them from the pictures.
+
+Sheet Z40: a TREASURE CHEST SPLIT INTO ANIMATION PARTS plus two small icons, for a cute top-down ghost-hunting game for children.
+TRANSPARENT background, grid 3 x 2 (512 px cells). The game stacks parts and rotates the lid, so every part must be a clean separate
+cut-out with nothing else in its cell. NO cast shadow on the ground (the game draws it), no text, no letters, no numbers.
+FRAMING IS CRITICAL: every drawing must fit completely inside the central 380 x 380 px of its 512 px cell, with at least 66 px of empty
+transparent space on EVERY side (also on the right); nothing may touch or cross a cell border, and no cell may spill into the next
+one. If a drawing would be bigger, draw it smaller. Cells 1-4 use ONE pixel scale: the closed chest (cell 3) is about 260 px wide.
+1. CHEST BASE WITHOUT THE LID: a sturdy wooden treasure chest body with GOLD bands and gold corner caps (clearly richer than the
+   attached plain chest), open at the top, a warm golden glow and a few gold coins visible inside. The back edge is a clean straight
+   line where the hinges sit. About 260 px wide.
+2. THE LID ONLY: the matching rounded wooden lid with gold bands and a small gold lock plate at its front edge, shown CLOSED-angle
+   (as it sits on the chest). The back (hinge) edge is a clean straight line; that edge is the pivot. Same scale as cell 1: the lid is
+   exactly as wide as the base in cell 1 (about 260 px) and about 100 px tall.
+3. THE WHOLE CHEST CLOSED, one piece (cells 1 + 2 assembled, about 260 px wide), with a tiny sparkle on the lock.
+4. THE WHOLE CHEST OPEN AND EMPTY, one piece, same scale as cell 3: lid tilted back about 100 degrees, inside dark and empty, no glow,
+   no coins.
+5. A small LOOT PARCEL icon: a round cloth pouch tied with a red ribbon, a small star patch on it. About 180 px.
+6. A small HOURGLASS BADGE icon: a chunky golden hourglass with blue sand inside a dark round badge with a thin gold rim. About 170 px.
+SCALE IS CRITICAL: cells 1-4 share one pixel scale; do NOT enlarge any drawing to fill its cell, the cells are meant to look roomy.
+Evenly lit parts, no highlights that would look wrong when the lid rotates by 100 degrees. Friendly and bright, nothing scary.
+```
+
 ## 5. Kodlama notları (görev tanımı için)
 
 ### 5.1 Kesici (`araclar/gorsel_kes.py`)

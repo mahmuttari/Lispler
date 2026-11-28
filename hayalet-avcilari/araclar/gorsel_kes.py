@@ -1126,6 +1126,8 @@ PARCA_PAFTALAR = {
     # Parti 1: iki obje bir paftada (üst satır, alt satır); her satırın kendi tabanı kendi ölçeğini belirler (taban en büyük kenar 256 px)
     'Z36': [('ulke-PL-1', ['taban', 'alev', None], 256), ('ulke-BR-1', ['taban', 'kanat-kapali', 'kanat-acik'], 256)],
     'Z37': [('ulke-IN-2', ['taban', 'kuyruk-kapali', 'kuyruk-acik'], 256), ('ulke-CI-2', ['taban', 'hortum', 'hortum-kalkik'], 256)],
+    # Sandık: 1-4 ortak ölçek (taban en büyük kenar 192 px), 5-6 kendi ölçeğinde (en büyük kenar 128 / 96 px); anahtarlar tam yazılı
+    'Z40': {'adlar': ['pr-sandik-taban', 'pr-sandik-kapak', 'sandik-kapali', 'sandik-acik', 'pk-esya', 'ui-sureli'], 'en': 192, 'tek': {4: 128, 5: 96}},
 }
 
 
@@ -1150,6 +1152,32 @@ def tasmayi_tabana_kat(resim, hucreler, i, pay=48):
     print(f'  hücre {i + 1}: sağ kenara {tas} px taşan kısım tabana katıldı')
 
 
+def sandik_hucreleri(liste, yer, pafta, tarif, resim, hucreler):
+    """Z40: hücreler 1-4 taban ölçeğini paylaşır (taban 192 px), 5-6 kendi büyük kenarına göre; kapak yeri tabana oranla yazılır."""
+    for i in range(4):
+        tasmayi_tabana_kat(resim, hucreler, i)
+    taban = hucreler[0].getbbox()
+    if not taban:
+        sys.exit(f'{pafta}: taban hücresi boş')
+    oran = tarif['en'] / max(taban[2] - taban[0], taban[3] - taban[1])
+    tw, th = taban[2] - taban[0], taban[3] - taban[1]
+    for i, ad in enumerate(tarif['adlar']):
+        hucre = hucreler[i]
+        kutu = hucre.getbbox()
+        if not kutu:
+            sys.exit(f'{pafta} hücre {i + 1} ({ad}) boş')
+        if kutu[0] <= 1 or kutu[1] <= 1 or kutu[2] >= hucre.width - 1 or kutu[3] >= 511:
+            sys.exit(f'{pafta} hücre {i + 1} ({ad}) hücre kenarına değiyor {kutu}: paftayı yeniden ürettir')
+        o = oran if i not in tarif['tek'] else tarif['tek'][i] / max(kutu[2] - kutu[0], kutu[3] - kutu[1])
+        parca = hucre.crop(kutu)
+        parca = parca.resize((max(1, round(parca.width * o)), max(1, round(parca.height * o))), Image.LANCZOS)
+        parca.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+        liste[ad] = [parca.width, parca.height]
+        if i < 4:
+            yer[ad] = [round(((kutu[0] + kutu[2]) / 2 - taban[0]) / tw, 4), round(((kutu[1] + kutu[3]) / 2 - taban[1]) / th, 4)]
+    print(f'✓ {pafta} (sandık, ölçek {oran:.4f})')
+
+
 def parca_paftalari(liste, yer):
     for pafta, tarif in PARCA_PAFTALAR.items():
         if not secili_mi(pafta):
@@ -1164,6 +1192,9 @@ def parca_paftalari(liste, yer):
         for i in range(6):
             x0, y0 = (i % 3) * 512, (i // 3) * 512
             hucreler.append(soluklari_sil(resim.crop((x0, y0, x0 + 512, y0 + 512))))
+        if isinstance(tarif, dict):
+            sandik_hucreleri(liste, yer, pafta, tarif, resim, hucreler)
+            continue
         # tek obje: altı hücre bir tabanı paylaşır; liste: her satır (3 hücre) kendi objesi ve tabanı
         satirlar = [(tarif[0], tarif[1], tarif[2], 0)] if isinstance(tarif, tuple) else [(o, a, e, 3 * s) for s, (o, a, e) in enumerate(tarif)]
         for obje, adlar, en, ilk in satirlar:

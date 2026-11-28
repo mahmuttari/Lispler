@@ -1,6 +1,5 @@
 // Hayalet Avcıları — PTL1: bomba, füze ve patlama efektleri (PATLAMA-SARTNAME.md).
-// Madde numaraları şartnamenin "Test" listesindeki gibidir; bu dosyada 1 ve 2 (parça A: www/anim-ek.js) vardır,
-// 3-10 (parça B: game.js) aynı düzene eklenir. Çalıştırma: node test/ptl1.test.mjs
+// Madde numaraları şartnamenin "Test" listesindeki gibidir: 1-2 parça A (www/anim-ek.js), 3-10 parça B (www/game.js). Çalıştırma: node test/ptl1.test.mjs
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -334,6 +333,262 @@ try {
   sina('2) az hareket: bomba uçuşta dönmez, füze ölçeklenmez/yalpalamaz', () => {
     assert.equal(az.rotUcus, 0); assert.equal(az.roketScale, 0);
   });
+
+  // ======== Parça B (game.js): maddeler 3-10 ========
+  const sahneKur = () => {
+    window.__sahne = () => {
+      startGame(); game.paused = false; game.running = true; game.spawnTimer = 1e9; game.bot = null;
+      game.walls = []; game.waters = []; game.spikes = []; game.lavas = [];
+      game.ghosts = []; game.pickups = []; game.projectiles = []; game.enemyProjectiles = []; game.effects = []; game.particles = [];
+      const P = game.player; P.dead = false; P.invuln = 1e9; P.hp = 99; P.maxHp = 99;
+      P.range = 0; game.pet = null; // avcının kendi atışı hayaletlere vurmasın
+      game.camera.x = P.x - game.W / 2; game.camera.y = P.y - game.H / 2;
+      AE.ekran.length = 0; AE.patlamalar.length = 0; AE.enkaz.length = 0; AE.dumanlar.length = 0; AE.izler.length = 0; AE.bombalar.length = 0;
+      animEfektleri.length = 0;
+      const stok = ensureAmmoStock(P.charKey); for (const k in WEAPONS) stok[k] = 5;
+      window.__t = performance.now();
+      return P;
+    };
+    window.__gh = (x, y, ek = {}) => { const g = Object.assign({ x, y, r: 22, speed: 0, hp: 100, maxHp: 100, size: 40 }, ek); game.ghosts.push(g); return g; };
+    window.__ilerle = (sn) => { const n = Math.round(sn * 60); for (let i = 0; i < n; i++) { window.__t += 1000 / 60; update(1 / 60, window.__t); } };
+  };
+  await p.evaluate(sahneKur);
+
+  // ---- 3) bomba: ilk 0,3 sn hasar yok ve game.effects'te "bomba"; 0,7 sn'de patlamış ----
+  const uc = await p.evaluate(() => {
+    const P = __sahne(); const g = __gh(P.x + 100, P.y);
+    useWeapon('bomba');
+    const stok = ensureAmmoStock(P.charKey).bomba;
+    __ilerle(0.3);
+    const once = { hp: g.hp, bomba: game.effects.some((e) => e.type === 'bomba'), patlama: animEfektleri.some((e) => e.ad === 'patlama'), ucuyor: AE.bombalar.length };
+    __ilerle(0.4);
+    return { stok, once, hp: g.hp, bomba: game.effects.some((e) => e.type === 'bomba'), patlama: animEfektleri.some((e) => e.ad === 'patlama'), iz: AE.izler.length };
+  });
+  sina('3) bomba: stok hemen düşer; 0,3 sn\'de hasar yok, effects\'te bomba; 0,7 sn\'de patlamış (hasar, kare dizisi, iz)', () => {
+    assert.equal(uc.stok, 4);
+    assert.deepEqual(uc.once, { hp: 100, bomba: true, patlama: false, ucuyor: 1 }, JSON.stringify(uc));
+    assert.equal(uc.hp, 90); assert.equal(uc.bomba, false); assert.equal(uc.patlama, true); assert.equal(uc.iz, 1);
+  });
+
+  // ---- 4) hedef seçimi ----
+  const hedef = await p.evaluate(() => {
+    const P = __sahne();
+    __gh(P.x + 30, P.y); // dipte tek hayalet
+    for (const [dx, dy] of [[230, -20], [250, 10], [235, 40]]) __gh(P.x + dx, P.y + dy); // 3'lü küme
+    const kume = bombaHedefSec(P.x, P.y);
+    __sahne(); __gh(P.x + 30, P.y);
+    for (const [dx, dy] of [[320, -20], [335, 10], [325, 40]]) __gh(P.x + dx, P.y + dy); // menzil (260) dışı küme
+    const disari = bombaHedefSec(P.x, P.y);
+    __sahne();
+    const bos = bombaHedefSec(P.x, P.y, 0);
+    game.walls.push({ x: P.x + 100, y: P.y - 300, w: 100, h: 600 }); // bakış yönündeki nokta duvarın içinde
+    const duvar = bombaHedefSec(P.x, P.y, 0);
+    return { P: { x: P.x, y: P.y }, kume, disari, bos, duvar, duvarIci: collidesWalls(duvar.x, duvar.y, 10) };
+  });
+  sina('4) hedef: 3\'lü küme (230-250 px) tek dipteki hayalete tercih edilir', () => {
+    assert.ok(Math.hypot(hedef.kume.x - (hedef.P.x + 238), hedef.kume.y - hedef.P.y) < 30, JSON.stringify(hedef.kume));
+  });
+  sina('4) hedef: menzil dışı kümede merkez oyuncudan en çok 260 px', () => {
+    assert.ok(Math.hypot(hedef.disari.x - hedef.P.x, hedef.disari.y - hedef.P.y) <= 260, JSON.stringify(hedef.disari));
+  });
+  sina('4) hedef: hayalet yoksa bakış yönünde 140 px; duvar içindeyse geri çekilir', () => {
+    assert.ok(Math.abs(hedef.bos.x - (hedef.P.x + 140)) < 1 && Math.abs(hedef.bos.y - hedef.P.y) < 1, JSON.stringify(hedef.bos));
+    assert.equal(hedef.duvarIci, false); assert.ok(hedef.duvar.x < hedef.P.x + 100, JSON.stringify(hedef.duvar));
+  });
+
+  // ---- 5) hasar aynı: bomba r = 200'de tam 10; füze 25 + çevre 12 ----
+  const hasar = await p.evaluate(() => {
+    const P = __sahne();
+    const cx = P.x + 130;
+    const gs = [50, 150, 195, 205, 300].map((d) => __gh(cx + d, P.y)); // oyuncuya değmeyen sıra; merkez doğrudan kurulur
+    game.effects.push({ type: 'bomba', x0: P.x, y0: P.y, x1: cx, y1: P.y, life: 0.01, izle: false });
+    __ilerle(0.1);
+    const bomba = gs.map((g) => 100 - g.hp);
+    // füze
+    __sahne();
+    const ana = __gh(P.x + 300, P.y), yan = __gh(P.x + 360, P.y), uzak = __gh(P.x + 300, P.y + 150);
+    useWeapon('roket');
+    __ilerle(1.2);
+    return { bomba, roket: { ana: 100 - ana.hp, yan: 100 - yan.hp, uzak: 100 - uzak.hp } };
+  });
+  sina('5) bomba: r = 200 içindeki her hayalet tam 10 kaybeder, dışındaki 0', () => {
+    assert.deepEqual(hasar.bomba, [10, 10, 10, 0, 0], JSON.stringify(hasar));
+  });
+  sina('5) füze: ana hedef 25, 110 px içindeki çevre 12, dışı 0', () => {
+    assert.deepEqual(hasar.roket, { ana: 25, yan: 12, uzak: 0 }, JSON.stringify(hasar));
+  });
+
+  // ---- 6) itme: merkeze 20 px'te 100-130 px, 190 px'te 20-35 px; boss ×0,25 ----
+  const itme = await p.evaluate(() => {
+    const ol = (ek, d) => {
+      const P = __sahne();
+      const cx = P.x + 100, cy = P.y;
+      const g = __gh(cx + d, cy, ek);
+      hayaletItmeUygula(cx, cy, 200, 'bomba');
+      __ilerle(0.65);
+      return Math.hypot(g.x - (cx + d), g.y - cy) + (g.x < cx + d ? -2 * Math.abs(g.x - (cx + d)) : 0);
+    };
+    return { yakin: ol({}, 20), uzak: ol({}, 190), boss: ol({ r: 44, isBoss: true, hp: 1000, maxHp: 1000, size: 80 }, 20), kucuk: ol({ r: 14, size: 28 }, 20) };
+  });
+  sina('6) itme: merkeze 20 px\'teki 100-130 px, 190 px\'teki 20-35 px uzaklaşır', () => {
+    assert.ok(itme.yakin >= 100 && itme.yakin <= 130, JSON.stringify(itme));
+    assert.ok(itme.uzak >= 20 && itme.uzak <= 35, JSON.stringify(itme));
+  });
+  sina('6) itme: boss ×0,25 (±%15), küçük hayalet ×1,25 (±%15)', () => {
+    assert.ok(Math.abs(itme.boss / itme.yakin - 0.25) <= 0.25 * 0.15, JSON.stringify(itme));
+    assert.ok(Math.abs(itme.kucuk / itme.yakin - 1.25) <= 1.25 * 0.15, JSON.stringify(itme));
+  });
+
+  // ---- 6b) ölmek üzere olan hayalet itilmez; ölüm izi merkezden dışa savrulur ----
+  const olum = await p.evaluate(() => {
+    const P = __sahne(); const cx = P.x + 100, cy = P.y;
+    const g = __gh(cx + 40, cy, { hp: 10, maxHp: 10 });
+    g.hp -= 10; // bomba hasarı işlendi
+    hayaletItmeUygula(cx, cy, 200, 'bomba');
+    const itme = !!g.itme;
+    __ilerle(0.1);
+    const iz = game.effects.find((e) => e.type === 'ghostFade');
+    return { itme, kaldi: game.ghosts.length, savrul: !!(iz && iz.savrul), vx: iz && Math.round(iz.vx) };
+  });
+  sina('6b) ölen hayalet itilmez, ölüm izi dışa savrulur', () => {
+    assert.equal(olum.itme, false); assert.equal(olum.kaldi, 0); assert.equal(olum.savrul, true, JSON.stringify(olum)); assert.ok(olum.vx > 100, JSON.stringify(olum));
+  });
+
+  // ---- 7) duvar: itme duvara girmez; donmuş hayalet yer değiştirmez; itme hasar vermez ----
+  const duvarT = await p.evaluate(() => {
+    const P = __sahne(); const cx = P.x + 100, cy = P.y;
+    const g = __gh(cx + 30, cy);
+    game.walls.push({ x: cx + 30 + 22 + 20, y: cy - 200, w: 40, h: 400 });
+    hayaletItmeUygula(cx, cy, 200, 'bomba');
+    let ici = 0, enSag = -1e9;
+    for (let i = 0; i < 60; i++) { __ilerle(1 / 60); if (collidesWalls(g.x, g.y, g.r)) ici++; enSag = Math.max(enSag, g.x); }
+    const hpDuvar = g.hp, yol = g.x - (cx + 30);
+    __sahne(); const f = __gh(P.x + 130, P.y); f.frozenUntil = 1e12;
+    hayaletItmeUygula(P.x + 100, P.y, 200, 'bomba'); __ilerle(0.7);
+    const donmus = Math.hypot(f.x - (P.x + 130), f.y - P.y);
+    __sahne(); const k = __gh(P.x + 130, P.y); k.kasirgaYorunge = { a: 0, r: 60 };
+    hayaletItmeUygula(P.x + 100, P.y, 200, 'bomba');
+    return { ici, enSag, sinir: cx + 30 + 22 + 20 - 22, hpDuvar, yol, donmus, kasirga: !!k.itme };
+  });
+  sina('7) duvarın dibine itilen hayalet hiçbir karede duvarın içinde değil, kenarda durur, hasar almaz', () => {
+    assert.equal(duvarT.ici, 0, JSON.stringify(duvarT));
+    assert.ok(duvarT.enSag <= duvarT.sinir + 0.5 && duvarT.yol > 5, JSON.stringify(duvarT));
+    assert.equal(duvarT.hpDuvar, 100, JSON.stringify(duvarT));
+  });
+  sina('7) donmuş ve kasırgadaki hayalet itilmez', () => {
+    assert.equal(duvarT.donmus, 0, JSON.stringify(duvarT)); assert.equal(duvarT.kasirga, false, JSON.stringify(duvarT));
+  });
+
+  // ---- 8) dönüş: 2 sn sonra yapay zekâya döner (oyuncuya yaklaşır), g.itme boş ----
+  const don = await p.evaluate(() => {
+    const P = __sahne();
+    const g = __gh(P.x + 250, P.y, { speed: 60 });
+    hayaletItmeUygula(P.x + 230, P.y, 200, 'bomba');
+    __ilerle(0.7);
+    const d1 = Math.hypot(g.x - P.x, g.y - P.y), itme1 = !!g.itme;
+    __ilerle(2);
+    return { d0: 250, d1, d2: Math.hypot(g.x - P.x, g.y - P.y), itme1, itme2: !!g.itme, kacis: g._kacisT || 0, detour: g.detourTime || 0 };
+  });
+  sina('8) itme bitince hayalet oyuncuya yaklaşır, g.itme boş, takılma yok', () => {
+    assert.ok(don.d1 > don.d0 + 80 && don.itme1 === false, JSON.stringify(don));
+    assert.ok(don.d2 < don.d1 - 20, JSON.stringify(don));
+    assert.equal(don.itme2, false); assert.equal(don.kacis, 0); assert.equal(don.detour, 0);
+  });
+
+  // ---- 9) çevrimiçi (iki sayfa): istemci bomba atar, kurucu hasarı ve itmeyi işler, gc bit 2 görsel oynatır ----
+  const yeniSayfa = async () => {
+    const q = await b.newPage({ viewport: { width: 844, height: 390 } });
+    q.on('pageerror', (e) => hatalar.push(e.message));
+    await q.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
+    await q.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
+    await q.goto(adres, { waitUntil: 'load' });
+    await q.waitForFunction(() => typeof startGame === 'function' && typeof aePatlamaEkle === 'function' && animHazir('patlama') > 0);
+    await q.evaluate(sahneKur);
+    return q;
+  };
+  const pc = await yeniSayfa(), ph = await yeniSayfa();
+  try {
+    const ist = await pc.evaluate(async () => {
+      const P = __sahne();
+      Object.assign(online, { mode: 'client', uid: 'istemci_1', roomId: 'oda1' });
+      window.__gc = []; rtdb.patch = async (yol, govde) => { window.__gc.push(govde); return govde; };
+      _sonGc = -1; _gcBeklet = 0; _gcYolda = false;
+      const g = __gh(P.x + 100, P.y); g._idx = 0;
+      useWeapon('bomba');
+      await gucuGonder();
+      const gc = window.__gc.map((x) => x.gc);
+      const adim = (sn) => { const n = Math.round(sn * 60); for (let i = 0; i < n; i++) updateEffects(1 / 60); };
+      adim(0.3); const erken = online.pendingEvents.length;
+      adim(0.4);
+      return { gc, erken, olaylar: JSON.parse(JSON.stringify(online.pendingEvents)), hedef: { x: P.x + 100, y: P.y }, P: { x: P.x, y: P.y }, kendiHp: g.hp };
+    });
+    sina('9) istemci: bomba patlama anında tek areaDmg yollar (izinli alanlar), gc bit 2 yükselir', () => {
+      assert.equal(ist.erken, 0, JSON.stringify(ist));
+      assert.equal(ist.olaylar.length, 1, JSON.stringify(ist.olaylar));
+      const ev = ist.olaylar[0];
+      assert.equal(ev.type, 'areaDmg'); assert.equal(ev.r, 200); assert.equal(ev.dmg, 10); assert.equal(ev.by, 'istemci_1');
+      for (const k of Object.keys(ev)) assert.ok(['type', 'by', 'x', 'y', 'r', 'dmg', 'gi', 'pi', 'duration'].includes(k), k);
+      assert.ok(ist.gc.length >= 1 && (ist.gc[0] & 4) === 4, JSON.stringify(ist.gc));
+      assert.equal(ist.kendiHp, 100); // istemci kendi tarafında hasar işlemez
+    });
+    const kur = await ph.evaluate((ist) => {
+      const P = __sahne();
+      Object.assign(online, { mode: 'host', uid: 'kurucu', roomId: 'oda1' });
+      online.remotePlayers = { istemci_1: { x: P.x, y: P.y, facing: 0 } };
+      const g = __gh(P.x + 120, P.y); g._idx = 0;
+      const pet = __gh(P.x + 130, P.y + 10);
+      const ev = Object.assign({}, ist.olaylar[0], { x: P.x + 100, y: P.y });
+      applyHostEvent(ev);
+      const hp = g.hp, itme = !!g.itme;
+      // hasar + itme: itmeyi adım adım yürüt
+      let yol = 0; const x0 = g.x;
+      for (let i = 0; i < 40; i++) hayaletItmeAdim(g, 1 / 60);
+      yol = g.x - x0;
+      // pet vuruşu (r 90) itmez
+      pet.hp = 100; pet.itme = null; applyHostEvent({ type: 'areaDmg', x: P.x + 130, y: P.y + 10, r: 90, dmg: 2, by: 'istemci_1' });
+      // gc bit 2: kurucu görsel oynatır (izle: kendi değil)
+      const rp = online.remotePlayers.istemci_1;
+      uzakGucGuncelle(rp, {}, 4, performance.now());
+      const izle = game.effects.filter((e) => e.type === 'bomba' && e.izle).length;
+      const hp1 = g.hp;
+      for (let i = 0; i < 42; i++) updateEffects(1 / 60);
+      return { hp, itme, yol, petItme: !!pet.itme, izle, hp1, hp2: g.hp, kare: animEfektleri.some((e) => e.ad === 'patlama'), parlama: AE.ekran.length };
+    }, ist);
+    sina('9) kurucu: areaDmg hayalete 10 hasar verir ve iter; pet vuruşu (r 90) itmez', () => {
+      assert.equal(kur.hp, 90); assert.equal(kur.itme, true); assert.ok(kur.yol > 20, JSON.stringify(kur)); assert.equal(kur.petItme, false);
+    });
+    sina('9) kurucu: gc bit 2 yükselen kenarda bomba görseli oynar (hasar yok, ekran parlaması yok)', () => {
+      assert.equal(kur.izle, 1, JSON.stringify(kur));
+      assert.equal(kur.hp2, kur.hp1); assert.equal(kur.kare, true); assert.equal(kur.parlama, 0);
+    });
+  } finally { await pc.close(); await ph.close(); }
+
+  // ---- 10) bütçe: 3 patlama + 30 hayalet sahnesinde 120 karelik ortalama kare süresi ----
+  const butce = await p.evaluate(() => {
+    const kos = (patlamali) => {
+      const P = __sahne();
+      for (let i = 0; i < 30; i++) __gh(P.x - 300 + (i % 10) * 60, P.y - 120 + Math.floor(i / 10) * 90, { speed: 20 });
+      game.ghosts.forEach((g) => { g.hp = 1e6; g.maxHp = 1e6; });
+      let toplam = 0;
+      for (let f = 0; f < 120; f++) {
+        if (patlamali && f % 20 === 0) for (let k = 0; k < 3; k++) {
+          const x = P.x + (k - 1) * 120, y = P.y - 20 + k * 20;
+          aePatlamaEkle(x, y, 200, 'bomba', false, performance.now()); hayaletItmeUygula(x, y, 200, 'bomba');
+        }
+        const t0 = performance.now();
+        window.__t += 1000 / 60; update(1 / 60, window.__t); render();
+        toplam += performance.now() - t0;
+      }
+      return toplam / 120;
+    };
+    const a = [], b2 = [];
+    for (let i = 0; i < 3; i++) { a.push(kos(false)); b2.push(kos(true)); }
+    return { bos: Math.min(...a), patlamali: Math.min(...b2) };
+  });
+  sina('10) bütçe: 3 patlama + 30 hayalet, 120 karelik ortalama ≤ patlamasız + 2 ms', () => {
+    assert.ok(butce.patlamali <= butce.bos + 2, JSON.stringify(butce));
+  });
+  console.log(`bütçe: patlamasız ${butce.bos.toFixed(2)} ms, patlamalı ${butce.patlamali.toFixed(2)} ms (kare başı ortalama, en iyi 3 deneme)`);
 
   sina('sayfada hata yok', () => { assert.deepEqual(hatalar, []); });
 } finally {

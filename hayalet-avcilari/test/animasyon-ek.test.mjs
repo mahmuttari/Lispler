@@ -58,6 +58,7 @@ try {
   const bomba = await p.evaluate(() => {
     __hazir(); const g = __hayalet(100, 100);
     useWeapon('bomba');
+    updateEffects(0.7); // PTL2: bomba uçuş + fitil (0,60 sn) sonra patlar
     return {
       hp: g.hp,
       boom: game.effects.some((e) => e.type === 'boom'),
@@ -76,7 +77,8 @@ try {
     assert.ok(bomba.piksel > 100, String(bomba.piksel));
   });
   const bombaBitti = await p.evaluate(() => {
-    updateEffects(1); aeEkranEfektleriCiz(document.createElement('canvas').getContext('2d'), performance.now() + 2000);
+    // 2 sn: gerçek döngünün ilk karesinde dt eksi çıkabilir (rAF zamanı lastFrame'den eski) ve efekt süresini geri sarar
+    updateEffects(2); aeEkranEfektleriCiz(document.createElement('canvas').getContext('2d'), performance.now() + 2000);
     return { boom: game.effects.length, ekran: AE.ekran.length };
   });
   sina('bomba efektleri süresi dolunca silinir', () => { assert.equal(bombaBitti.boom, 0); assert.equal(bombaBitti.ekran, 0); });

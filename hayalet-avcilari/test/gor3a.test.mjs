@@ -106,6 +106,7 @@ try {
     ensureAmmoStock(game.player.charKey).bomba = 1;
     const once = animEfektleri.length;
     useWeapon('bomba');
+    updateEffects(0.7); // PTL2: bomba uçuş + fitil (0,60 sn) sonra patlar
     const kare = animEfektleri.slice(once).find((e) => e.ad === 'patlama');
     game.paused = true;
     game.effects = [{ type: 'boom', x: 300, y: 300, r: 120, rMax: 200, life: 0.3, maxLife: 0.55 }];

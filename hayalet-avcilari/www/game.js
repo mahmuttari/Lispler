@@ -1674,44 +1674,9 @@ function useWeapon(key) {
 
   switch (key) {
     case "bomba": {
-      const r = 200, r2 = r * r;
-      let hit = 0;
-      if (online.mode === "client") {
-        // Hasarı host'a bildir
-        online.pendingEvents.push({ type: "areaDmg", x: px, y: py, r, dmg: 10, by: online.uid });
-        // Lokal görsel için hayaletlerin sayısını saymak yeter
-        for (const g of game.ghosts) {
-          const dx = g.x - px, dy = g.y - py;
-          if (dx * dx + dy * dy < r2) { hit++; spawnHitParticles(g.x, g.y); online.vurduklarim.set(g._idx, performance.now()); }
-        }
-      } else {
-        for (const g of game.ghosts) {
-          const dx = g.x - px, dy = g.y - py;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < r2) {
-            g.hp -= 10;
-            hit++;
-            spawnHitParticles(g.x, g.y);
-            const d = Math.sqrt(d2) || 1;
-            const force = 320 * (1 - d / r);
-            g.detourVx = (dx / d) * force;
-            g.detourVy = (dy / d) * force;
-            g.detourTime = 0.4;
-          }
-        }
-      }
-      // Patlama halkası (büyüyen)
-      game.effects.push({ type: "boom", x: px, y: py, r: 0, rMax: r, life: 0.55, maxLife: 0.55 });
-      if (typeof animEfektEkle === "function") animEfektEkle("kare", px, py, { ad: "patlama", sure: 0.6, boyut: 2 * r }); // N08
-      if (typeof aeBombaVurus === "function") aeBombaVurus(px, py); // beyaz parlama + kısa sarsıntı
-      for (let i = 0; i < 24; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const sp = 120 + Math.random() * 160;
-        game.particles.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.6, color: "#fb923c" });
-      }
-      showFloat(`💣 ${hit}`, px, py - 36);
-      if (typeof audio.bomba === "function") audio.bomba(); else audio.bossDie();
-      navigator.vibrate?.(80);
+      // PTL2: bomba oyuncunun ayağında değil, seçilen hedefe atılır; uçuş + fitil bitince patlar (bombaPatlat, updateEffects)
+      bombaAt(px, py, game.player.facing, false);
+      game.player._gcBomba = now + BOMBA_GC_MS; // öbür oyuncular bit 2 ile görür
       break;
     }
     case "dondurma": {
@@ -1815,6 +1780,8 @@ function useWeapon(key) {
             oyuncuSilahi: true,
           });
         }
+        if (typeof aeRoketKalkis === "function") aeRoketKalkis(px, py, Math.atan2(dyr, dxr)); // PTL2: namlu parlaması
+        game.player._gcRoket = now + ROKET_GC_MS; // öbür oyuncular bit 3 ile görür
         if (typeof audio.roket === "function") audio.roket(); else audio.unlock();
       } else {
         showToast(t("Hedef yok"));
@@ -1866,6 +1833,9 @@ function updateEffects(dt) {
       if (e.life <= 0) game.effects.splice(i, 1);
     } else if (e.type === "efsane") {
       if (e.life <= 0) game.effects.splice(i, 1);
+    } else if (e.type === "bomba") {
+      // PTL2: uçuş + fitil süresi dolunca patlar (oyuncu ölse ya da duraklatma olsa da stok harcanmıştır)
+      if (e.life <= 0) { game.effects.splice(i, 1); bombaPatlat(e); }
     } else if (e.type === "rocket") {
       e.x += e.vx * dt;
       e.y += e.vy * dt;
@@ -1895,36 +1865,26 @@ function updateEffects(dt) {
         });
       }
       if (exploded) {
-        const splashR = 110, splashR2 = splashR * splashR, splashDmg = 12;
-        // Ana hedef knockback (yakın çarptığı için tam güç)
-        if (t && game.ghosts.indexOf(t) !== -1) {
-          const dxt = t.x - e.x, dyt = t.y - e.y;
-          const distt = Math.hypot(dxt, dyt) || 1;
-          t.detourVx = (dxt / distt) * 360;
-          t.detourVy = (dyt / distt) * 360;
-          t.detourTime = 0.45;
-        }
-        for (const og of game.ghosts) {
-          if (og === t) continue; // ana hedef direct hit yedi
-          if (e.oyuncuSilahi && gorunurPencereDisi(og.x, og.y)) continue; // görünüm dışına hasar yok
-          const ddx = og.x - e.x, ddy = og.y - e.y;
-          const dd2 = ddx * ddx + ddy * ddy;
-          if (dd2 < splashR2) {
-            og.hp -= splashDmg;
-            if (e.uzak) og.uzakVurdu = true;
-            spawnHitParticles(og.x, og.y);
-            const dd = Math.sqrt(dd2) || 1;
-            const force = 300 * (1 - dd / splashR);
-            og.detourVx = (ddx / dd) * force;
-            og.detourVy = (ddy / dd) * force;
-            og.detourTime = 0.4;
+        const splashR = ROKET_R, splashR2 = splashR * splashR, splashDmg = 12;
+        if (!e.izle) { // izle: öbür oyuncunun roketi, yalnız görsel (hasar ve itme kurucuda)
+          for (const og of game.ghosts) {
+            if (og === t) continue; // ana hedef direct hit yedi
+            if (e.oyuncuSilahi && gorunurPencereDisi(og.x, og.y)) continue; // görünüm dışına hasar yok
+            const ddx = og.x - e.x, ddy = og.y - e.y;
+            if (ddx * ddx + ddy * ddy < splashR2) {
+              og.hp -= splashDmg;
+              if (e.uzak) og.uzakVurdu = true;
+              spawnHitParticles(og.x, og.y);
+            }
           }
+          // PTL2: saçılma (hasar vermez; istemcide konum kurucudan gelir): ana hedef ROKET_ITME_ANA, çevre sönümlü
+          if (online.mode !== "client") hayaletItmeUygula(e.x, e.y, splashR, "roket", t, !!e.oyuncuSilahi);
         }
-        game.effects.push({ type: "boom", x: e.x, y: e.y, r: 0, rMax: splashR, life: 0.45, maxLife: 0.45 });
+        game.effects.push({ type: "boom", x: e.x, y: e.y, r: 0, rMax: splashR, life: 0.45, maxLife: 0.45 }); // kare yokken ateş yedeği
+        if (typeof aePatlamaEkle === "function") aePatlamaEkle(e.x, e.y, splashR, "roket", !e.uzak && !e.izle);
         spawnDeathParticles(e.x, e.y);
-        if (typeof animEfektEkle === "function") animEfektEkle("kare", e.x, e.y, { ad: "patlama", sure: 0.6, boyut: 2 * splashR });
         if (typeof audio.bomba === "function") audio.bomba(); else audio.bossDie();
-        navigator.vibrate?.(60);
+        if (!e.izle) navigator.vibrate?.(60);
         game.effects.splice(i, 1);
       }
     }
@@ -2104,13 +2064,6 @@ function drawEffects(ctx) {
       ctx.beginPath();
       ctx.arc(e.x, e.y, Math.max(e.r, 1), 0, Math.PI * 2);
       ctx.fill();
-      // Şok dalgası halkası
-      ctx.globalAlpha = alpha * 0.9;
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-      ctx.stroke();
       ctx.restore();
     } else if (e.type === "rocket") {
       if (typeof anmRoketIzi === "function") anmRoketIzi(ctx, e, performance.now()); // ANM1: ışık izi
@@ -3284,12 +3237,16 @@ function drawGhost(ctx, g) {
   ctx.ellipse(2, 22 * s + 1, 18 * s, 5 * s, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // PTL2: itilen hayalet 0,25 sn itme yönünde ez-uzat + 80 ms beyaz parıltı (anim-ek.js; az harekette null)
+  const itm = typeof aeItmeDonusum === "function" ? aeItmeDonusum(g, animSimdi) : null;
+  if (itm && an && itm.parla > an.beyaz) an.beyaz = itm.parla;
   if (an) {
     hayaletDogusGirdabi(ctx, g, s, animSimdi);
     ctx.translate(0, an.dy);
     if (an.alfa < 1) ctx.globalAlpha *= an.alfa;
     ctx.scale(an.sx, an.sy);
   }
+  if (itm) { ctx.rotate(itm.aci); ctx.scale(itm.sx, itm.sy); ctx.rotate(-itm.aci); }
   if (kasirgadaMi(g)) {
     // Kasırgaya kapılan hayalet havaya kalkar ve takla atarak döner
     ctx.translate(0, -7 * s);
@@ -4835,7 +4792,8 @@ async function gucuGonder() {
   const simdi = performance.now();
   if (_gcYolda || simdi < _gcBeklet || !online.roomId || !online.uid || !game.player) return;
   const p = game.player;
-  const gc = p.dead ? 0 : (getActivePower() ? 1 : 0) | ((p.kasirgaUntil || 0) > simdi ? 2 : 0);
+  const gc = p.dead ? 0 : (getActivePower() ? 1 : 0) | ((p.kasirgaUntil || 0) > simdi ? 2 : 0)
+    | ((p._gcBomba || 0) > simdi ? 4 : 0) | ((p._gcRoket || 0) > simdi ? 8 : 0); // PTL2: bit 2 bomba havada, bit 3 füze attı
   if (gc === _sonGc) return;
   _gcYolda = true;
   try {
@@ -5036,6 +4994,10 @@ function durumGeldi(st) {
 function hayaletGitti(g) {
   const iz = { type: "ghostFade", x: g.x, y: g.y, size: g.size || 40, hp: 0, maxHp: g.maxHp || 1, isBoss: !!g.isBoss, life: 1, maxLife: 1 };
   kasirgaSavur(iz, g);
+  if (!iz.savrul && g._savurA !== undefined) { // PTL2: patlamayla ölen hayaletin izi merkezden dışa savrulur
+    iz.vx = Math.cos(g._savurA) * 300; iz.vy = Math.sin(g._savurA) * 300;
+    iz.don = 0; iz.donHiz = 8; iz.savrul = true;
+  }
   game.effects.push(iz);
   spawnDeathParticles(g.x, g.y);
   if (typeof aeOlumPopEkle === "function") aeOlumPopEkle(g); // AKI1: istemcide de yerel ölüm popu
@@ -5245,6 +5207,16 @@ function applyHostEvent(ev) {
         if (g.hp <= 0) killGhost(g, i);
       }
     }
+    // PTL2: yalnız bomba (r = BOMBA_R) hayaletleri savurur; pet vuruşu (r 90) itmez. Merkez gönderenden en çok MENZIL + 80 px uzak.
+    if (ev.r === BOMBA_R) {
+      let cx = ev.x || 0, cy = ev.y || 0;
+      const rp = online.remotePlayers && online.remotePlayers[ev.by];
+      if (rp && Number.isFinite(rp.x) && Number.isFinite(rp.y)) {
+        const ddx = cx - rp.x, ddy = cy - rp.y, dd = Math.hypot(ddx, ddy), mx = BOMBA_MENZIL + 80;
+        if (dd > mx) { cx = rp.x + ddx / dd * mx; cy = rp.y + ddy / dd * mx; }
+      }
+      hayaletItmeUygula(cx, cy, BOMBA_R, "bomba");
+    }
   } else if (ev.type === "freezeAll") {
     const until = performance.now() + (ev.duration || 5000);
     for (const g of game.ghosts) g.frozenUntil = until;
@@ -5370,6 +5342,15 @@ function uzakGucGuncelle(rp, np, gc, simdi) {
   if (kas && !rp.gcKas) rp.kasirgaUntil = simdi + (typeof KASIRGA_SURE_MS === "number" ? KASIRGA_SURE_MS : 8000);
   else if (!kas && rp.gcKas) rp.kasirgaUntil = simdi;
   rp.gcKas = kas;
+  // PTL2: bit 2 (bomba havada) ve bit 3 (füze attı) yükselen kenarda yerel görsel: hedef izleyende hesaplanır (birkaç on px sapabilir);
+  // hasar ve itme yok. Füzeyi host zaten kendi oynatır (rocketShot), orada yinelenmez.
+  const bom = (gc & 4) === 4, rok = (gc & 8) === 8;
+  if ((bom && !rp.gcBomba) || (rok && !rp.gcRoket)) {
+    const yer = Number.isFinite(rp.x) ? rp : (Number.isFinite(np.x) && Number.isFinite(np.y) ? np : null);
+    if (yer && bom && !rp.gcBomba) bombaAt(yer.x, yer.y, rp.facing, true);
+    if (yer && rok && !rp.gcRoket && online.mode !== "host") roketGorselBasla(yer.x, yer.y);
+  }
+  rp.gcBomba = bom; rp.gcRoket = rok;
 }
 
 // Uzaktaki oyuncuların kayıtları (ara değerleme tamponuyla)
@@ -7438,6 +7419,16 @@ const KASIRGA_YAKALA_DPS = 3;    // yakalanan hayalete: hemen ölmesin, birkaç 
 const KASIRGA_DONUS = 3.4;       // rad/sn; yörüngede dönüş hızı (içe yaklaştıkça artar)
 const KASIRGA_CEKIM = 2.4;       // yörünge yarıçapına yaklaşma hızı
 const KASIRGA_YORUNGE = [58, 92]; // px; yakalanan hayaletin döndüğü yarıçap aralığı (oyuncuya değmez)
+// PTL2 (PATLAMA-SARTNAME §1, §4): bomba atışı, füze ve hayaletlerin saçılması. Hasar ve yarıçap eskisi gibi.
+const BOMBA_R = 200, BOMBA_HASAR = 10;
+const BOMBA_MENZIL = 260;        // px; hedef seçiminde oyuncudan en çok bu kadar uzak hayalet aday olur
+const BOMBA_UCUS = 0.40, BOMBA_FITIL = 0.20; // sn; yay çizerek uçuş + yerde yanan fitil
+const BOMBA_GC_MS = 600, ROKET_GC_MS = 300;  // gc bit 2 (bomba havada) ve bit 3 (füze attı) süreleri
+const ROKET_R = 110;             // füze sıçrama yarıçapı (hasar 12, eskisi gibi)
+const ITME_SONUM = 6;            // /sn; hız v(t) = v0·e^(−6t): yolun %95'i 0,5 sn'de, birden durma yok
+const ITME_SURE = 0.6, ITME_SERSEM = 0.25; // sn; itme en çok bu kadar sürer; ilk 0,25 sn yapay zekâ hızı 0
+const ROKET_ITME_ANA = 140, ROKET_ITME_CEVRE = 110; // px; füzenin ana hedefi ve çevrede en çok itme yolu
+function itmeKatsayi(g) { return g.isBoss ? 0.25 : (g.r <= 16 ? 1.25 : 1); } // boss kaymaz gibi, küçük hayalet fazla savrulur
 
 // Kasırga (3.18.0, kullanıcı: "hayaletleri savura savura yok etsin veya hasar versin"): yakalanan hayalet oyuncunun
 // çevresinde döner, içe çekilir, hasar alır; temas hasarı veremez ve ateş edemez. Yalnız host ve tek kişilik oyunda
@@ -7466,6 +7457,133 @@ function kasirgadaMi(g) {
 }
 
 // Kasırgada ölen hayaletin solan izi dönerek dışarı savrulur
+// ---- PTL2: bomba hedefi, patlaması ve hayaletlerin saçılması ----
+// Hedef: oyuncunun kendi noktası + ekrandaki ve BOMBA_MENZIL içindeki her hayaletin konumu aday; puan = adayın BOMBA_R'sindeki
+// hayalet sayısı, eşitlikte oyuncuya yakın olan. Kendi noktası da aday olduğundan vurulan sayı eskisinden az olamaz.
+// Hayalet yoksa bakış yönünde 140 px; nokta duvar içindeyse oyuncuya doğru 20 px'lik adımlarla çekilir.
+function bombaHedefSec(px, py, aci = 0) { // aci: bakış yönü (radyan; player.facing)
+  const r2 = BOMBA_R * BOMBA_R, m2 = BOMBA_MENZIL * BOMBA_MENZIL;
+  let bx = px, by = py, bs = -1, bd = 0, aday = 0;
+  const say = (cx, cy, d2) => {
+    let n = 0;
+    for (const g of game.ghosts) {
+      if (g.hp <= 0) continue;
+      const dx = g.x - cx, dy = g.y - cy;
+      if (dx * dx + dy * dy < r2) n++;
+    }
+    if (n > bs || (n === bs && d2 < bd)) { bs = n; bx = cx; by = cy; bd = d2; }
+  };
+  say(px, py, 0);
+  for (const g of game.ghosts) {
+    if (g.hp <= 0 || gorunurPencereDisi(g.x, g.y)) continue;
+    const dx = g.x - px, dy = g.y - py, d2 = dx * dx + dy * dy;
+    if (d2 > m2) continue;
+    aday++;
+    say(g.x, g.y, d2);
+  }
+  if (!aday && bs <= 0) { const a = Number.isFinite(aci) ? aci : 0; bx = px + Math.cos(a) * 140; by = py + Math.sin(a) * 140; }
+  for (let k = 0; k < 20 && collidesWalls(bx, by, 10); k++) {
+    const dx = px - bx, dy = py - by, d = Math.hypot(dx, dy);
+    if (d <= 20) { bx = px; by = py; break; }
+    bx += dx / d * 20; by += dy / d * 20;
+  }
+  return { x: bx, y: by };
+}
+
+// Bombanın uçuşunu başlatır (hem kendi atışım hem öbür oyuncununki: izle = yalnız görsel, hasar ve itme yok)
+function bombaAt(px, py, aci, izle) {
+  const h = bombaHedefSec(px, py, aci);
+  game.effects.push({ type: "bomba", x0: px, y0: py, x1: h.x, y1: h.y, life: BOMBA_UCUS + BOMBA_FITIL, izle });
+  if (typeof aeBombaAt === "function") aeBombaAt(px, py, h.x, h.y, BOMBA_UCUS, BOMBA_FITIL);
+}
+
+// Uçuş + fitil bitti: hasar (BOMBA_R içinde BOMBA_HASAR), saçılma, patlama görseli
+function bombaPatlat(e) {
+  const x = e.x1, y = e.y1, r = BOMBA_R, r2 = r * r;
+  if (!e.izle) {
+    let hit = 0;
+    if (online.mode === "client") {
+      // Hasarı host'a bildir; itmeyi host uygular, konum ondan gelir
+      online.pendingEvents.push({ type: "areaDmg", x, y, r, dmg: BOMBA_HASAR, by: online.uid });
+      for (const g of game.ghosts) {
+        const dx = g.x - x, dy = g.y - y;
+        if (dx * dx + dy * dy < r2) { hit++; spawnHitParticles(g.x, g.y); online.vurduklarim.set(g._idx, performance.now()); }
+      }
+    } else {
+      for (const g of game.ghosts) {
+        const dx = g.x - x, dy = g.y - y;
+        if (dx * dx + dy * dy < r2) { g.hp -= BOMBA_HASAR; hit++; spawnHitParticles(g.x, g.y); }
+      }
+      hayaletItmeUygula(x, y, r, "bomba");
+    }
+    showFloat(`💣 ${hit}`, x, y - 36);
+    navigator.vibrate?.(80);
+  }
+  game.effects.push({ type: "boom", x, y, r: 0, rMax: r, life: 0.55, maxLife: 0.55 }); // kare yokken ateş yedeği
+  if (typeof aePatlamaEkle === "function") aePatlamaEkle(x, y, r, "bomba", !e.izle);
+  for (let i = 0; i < 24; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 120 + Math.random() * 160;
+    game.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.6, color: "#fb923c" });
+  }
+  if (typeof audio.bomba === "function") audio.bomba(); else audio.bossDie();
+}
+
+// Öbür oyuncunun füzesi (gc bit 3): en yakın hayalete uçan, hasarsız görsel füze
+function roketGorselBasla(px, py) {
+  let hedef = null, en = Infinity;
+  for (const g of game.ghosts) { const d = Math.hypot(g.x - px, g.y - py); if (d < en) { en = d; hedef = g; } }
+  if (!hedef) return;
+  const dx = hedef.x - px, dy = hedef.y - py, dist = Math.hypot(dx, dy) || 1, sp = 720;
+  game.effects.push({ type: "rocket", x: px, y: py, vx: dx / dist * sp, vy: dy / dist * sp, target: null, damage: 0, life: dist / sp + 0.5, izle: true });
+  if (typeof aeRoketKalkis === "function") aeRoketKalkis(px, py, Math.atan2(dy, dx));
+}
+
+// Patlamadan dışa saçılma: yalnız konum değişir, hasar vermez. g.itme = {vx, vy, t}; detour* alanlarına yazılmaz.
+// Yol (px): bomba 24 + 104·(1 − d/r); füze ana hedef ROKET_ITME_ANA, çevre en çok ROKET_ITME_CEVRE. × itmeKatsayi.
+// Donmuş, kasırgadaki ve yuvadan çıkmakta olan hayalet itilmez; ölmek üzere olan itilmez, ölüm izi savrulur.
+function hayaletItmeUygula(cx, cy, r, tur, anaHedef = null, pencere = false) {
+  const now = performance.now(), roket = tur === "roket";
+  for (const g of game.ghosts) {
+    const dx = g.x - cx, dy = g.y - cy, d = Math.hypot(dx, dy);
+    let yol;
+    if (roket && g === anaHedef) yol = ROKET_ITME_ANA;
+    else if (d < r) yol = roket ? Math.min(ROKET_ITME_CEVRE, 20 + 90 * (1 - d / r)) : 24 + 104 * (1 - d / r);
+    else continue;
+    if (pencere && gorunurPencereDisi(g.x, g.y)) continue;
+    const ac = d < 1 ? Math.random() * Math.PI * 2 : Math.atan2(dy, dx);
+    if (g.hp <= 0) { g._savurA = ac; continue; }
+    if ((g.frozenUntil || 0) > now || g.kasirgaYorunge || g.cikis > 0) continue;
+    const kat = itmeKatsayi(g), cs = Math.cos(ac), sn = Math.sin(ac), v0 = yol * kat * ITME_SONUM;
+    const it = g.itme || (g.itme = { vx: 0, vy: 0, t: 0 });
+    it.vx = cs * v0; it.vy = sn * v0; it.t = 0;
+    g.detourTime = 0;
+    if (typeof aeItmeBasla === "function") aeItmeBasla(g, cs, sn, Math.min(1, yol * kat / 128), now);
+  }
+}
+
+// Bir adım: hız üstel söner (yol = v·(1 − e^(−6dt))/6); eksen eksen, hayaletin kendi çarpışma sınamasıyla: girilemeyen
+// yere itmeyle de girilemez, kenarda durur (sekme yok). true: itme sürüyor; false: bitti (yapay zekâ kaldığı yerden döner).
+function hayaletItmeAdim(g, dt) {
+  const it = g.itme;
+  if (!it) return false;
+  it.t += dt;
+  const e = Math.exp(-ITME_SONUM * dt), k = (1 - e) / ITME_SONUM;
+  let dx = it.vx * k, dy = it.vy * k;
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 6));
+  for (let i = 0; i < n; i++) {
+    if (dx !== 0) { const nx = g.x + dx / n; if (!collidesWalls(nx, g.y, g.r)) g.x = nx; else { it.vx = 0; dx = 0; } }
+    if (dy !== 0) { const ny = g.y + dy / n; if (!collidesWalls(g.x, ny, g.r)) g.y = ny; else { it.vy = 0; dy = 0; } }
+  }
+  it.vx *= e; it.vy *= e;
+  if (it.t < ITME_SURE && Math.hypot(it.vx, it.vy) >= 20) return true;
+  g.itme = null;
+  g.detourTime = 0; g._kacisT = 0; g._bfsUntil = 0; g._bfsHedef = null;
+  g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisSay = 0; g._sikisT = 0;
+  g._sikisUzunX = g.x; g._sikisUzunY = g.y; g._sikisUzunSay = 0;
+  return false;
+}
+
 function kasirgaSavur(e, g) {
   if (!kasirgadaMi(g)) return;
   const a = Math.atan2(g.y - game.player.y, g.x - game.player.x) + 0.6; // dışa ve dönüş yönüne
@@ -7774,6 +7892,7 @@ function update(dt, now) {
         const ddx = g.x - game.player.x, ddy = g.y - game.player.y;
         if (ddx * ddx + ddy * ddy < KASIRGA_R * KASIRGA_R) g.hp -= (g.isBoss ? KASIRGA_DPS : KASIRGA_YAKALA_DPS) * dt;
       }
+      g.itme = null; // donmuş hayalet itilmez
       continue;
     }
 
@@ -7782,11 +7901,15 @@ function update(dt, now) {
       const kx = g.x - game.player.x, ky = g.y - game.player.y;
       if (g.kasirgaYorunge || kx * kx + ky * ky < KASIRGA_R * KASIRGA_R) {
         kasirgaDondur(g, dt);
+        g.itme = null;
         g.hp -= KASIRGA_YAKALA_DPS * dt;
         continue; // yakalanan hayalet kovalamaz, değemez, ateş edemez
       }
     } else if (g.kasirgaYorunge) delete g.kasirgaYorunge; // kasırga bitti: kaldığı yerden kovalamaya döner
 
+    // PTL2: patlamanın saçması (yapay zekâ hareketinden önce); ilk ITME_SERSEM sn hayalet hareket etmez
+    const itmeAktif = g.itme ? hayaletItmeAdim(g, dt) : false;
+    const itmeSersem = itmeAktif && g.itme.t < ITME_SERSEM;
     // En yakın hedefi kovalar; hedef yoksa (görünmezlik, herkes hayalet) rastgele dolaşır
     const hedef = enYakinHedef(g, hedefler);
     let tx, ty;
@@ -7804,7 +7927,7 @@ function update(dt, now) {
     const dy = ty - g.y;
     const d = Math.hypot(dx, dy) || 1;
     // Y2D: yuvadan yeni çıkan hayalet kısa süre yarı hızda yaklaşır
-    let hiz = g.speed;
+    let hiz = itmeSersem ? 0 : g.speed;
     if (g._yumusakBas > 0) {
       g._yumusakBas -= dt;
       hiz *= 0.5;
@@ -7817,7 +7940,7 @@ function update(dt, now) {
       g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisT = 0; g._sikisSay = 0;
       g._sikisUzunX = g.x; g._sikisUzunY = g.y; g._sikisUzunSay = 0;
     }
-    g._sikisSay += dt; g._sikisUzunSay += dt;
+    if (!itmeAktif) { g._sikisSay += dt; g._sikisUzunSay += dt; } // itme süresince takılma sayılmaz
     // Dar bir dairede dolanan hayalet de sıkışmış sayılır: 3 sn'de 40 px'ten az net ilerleme.
     let uzunDusuk = false;
     if (g._sikisUzunSay >= 3) {
@@ -7864,12 +7987,14 @@ function update(dt, now) {
 
     let vx = seekVx, vy = seekVy;
     // Aktif detour varsa onu kullan
-    if (g.detourTime && g.detourTime > 0) {
+    if (g.detourTime && g.detourTime > 0 && !itmeAktif) {
       vx = g.detourVx; vy = g.detourVy;
       g.detourTime -= dt;
     }
-    // FIX1 kurtarma, detour'dan önce gelir: BFS ara noktası ya da kaçış yönü
-    if (g._bfsUntil && now < g._bfsUntil) {
+    // FIX1 kurtarma, detour'dan önce gelir: BFS ara noktası ya da kaçış yönü (itme sürerken işletilmez)
+    if (itmeAktif) {
+      // saçılan hayalet: yalnız kovalama (ilk 0,25 sn hız 0)
+    } else if (g._bfsUntil && now < g._bfsUntil) {
       if (now >= (g._bfsSonra || 0)) {
         g._bfsSonra = now + 350;
         g._bfsHedef = hayaletBfsYon(g.x, g.y, tx, ty, g.r);
@@ -7899,7 +8024,7 @@ function update(dt, now) {
       // Duvarın içinde kalmış: hareket edemez, mermi duvara çarpar → en yakın boş yere çıkar
       ({ x: g.x, y: g.y } = freeSpot(g.x, g.y, g.r));
       g.detourTime = 0;
-    } else if (tikali) {
+    } else if (tikali && !itmeAktif) {
       // Gidiş tıkalı (iki eksen ya da asıl eksen) → 90° döndür ve detour ata
       if (!g.detourTime || g.detourTime <= 0) {
         const side = Math.random() < 0.5 ? 1 : -1;
@@ -8794,6 +8919,10 @@ function killGhost(g, idx) {
     life: 1, maxLife: 1,
   };
   kasirgaSavur(iz, g);
+  if (!iz.savrul && g._savurA !== undefined) { // PTL2: patlamayla ölen hayaletin izi merkezden dışa savrulur
+    iz.vx = Math.cos(g._savurA) * 300; iz.vy = Math.sin(g._savurA) * 300;
+    iz.don = 0; iz.donHiz = 8; iz.savrul = true;
+  }
   game.effects.push(iz);
   game.ghosts.splice(idx, 1);
   spawnDeathParticles(g.x, g.y);
@@ -9522,6 +9651,7 @@ function render() {
 
   // Ölen hayaletlerin solan izleri (canlı hayaletlerin altında)
   drawGhostFades(ctx);
+  if (typeof aePatlamaZeminCiz === "function") aePatlamaZeminCiz(ctx, performance.now()); // PTL2: patlamanın yanık izi (varlıkların altında)
   if (typeof aeTozlariCiz === "function") aeTozlariCiz(ctx, performance.now()); // ayak tozları (AKI1)
 
   // Hayaletler (boss en üstte)
@@ -9533,8 +9663,10 @@ function render() {
 
   // Bomba/roket görselleri (hayaletlerin üstünde)
   drawEffects(ctx);
+  if (typeof aeBombalariCiz === "function") aeBombalariCiz(ctx, performance.now()); // PTL2: havadaki ve fitildeki bombalar
   if (typeof animEfektleriCiz === "function") animEfektleriCiz(ctx); // toplama halkası, boss iniş dalgası (anim.js)
   if (typeof aeEfektleriCiz === "function") aeEfektleriCiz(ctx, performance.now()); // şifa, yıldırım, duman, hasar (anim-ek.js)
+  if (typeof aePatlamaCiz === "function") aePatlamaCiz(ctx, performance.now()); // PTL2: halka, enkaz, duman, parlama (kare dizisinin üstünde)
   if (typeof yolculukKilitleriCiz === "function") yolculukKilitleriCiz(ctx); // KLT1: köprü kilidi açılma görseli (yolculuk.js)
   if (typeof kasirgaCiz === "function" && !game.player.dead && (game.player.kasirgaUntil || 0) > performance.now()) {
     kasirgaCiz(ctx, game.player.x, game.player.y, performance.now(), game.player.kasirgaUntil);

@@ -623,6 +623,25 @@ function yolculukHaritaKur() {
     return false;
   };
 
+  // UST1: duvar türü (duvar/obje1/obje2) engelBicimleriniKur'daki kuralla ((indeks + bölüm) % 3) yerleşirken açıkça verilir; böylece
+  // çizilen kutu (kule, resim taşması) yerleşim anında bilinir. Duvarlar birbirine 20 px'ten yaklaşmadığı için o kuralın "kesişen iç
+  // blok duvar" kolu rastgele duvarda zaten hiç işlemez; yuva kutuları duvarlardan sonra eklendiği için indeks de kaymaz.
+  const temaK = (typeof turUlkesi === "function" && turUlkesi()) ? turUlkesi().kod : (((game.level || 1) - 1) % 6 + 6) % 6;
+  const sonrakiTur = () => ["duvar", "obje1", "obje2"][(game.walls.length - 4 + bolum) % 3];
+  // UST1 çizilen kutu defteri: haritaya konan her şey KONDUĞU ANDA çizilen kutusuyla buraya girer (duvar/obje: yolculukCizilenKutu,
+  // göl + 4 px kıyı, diken + 3 px, lav, yuva ± 1,1 r). Her yerleşim döngüsünde aday, çarpışma denetimlerine EK olarak çizilen kutusu
+  // defterdekilerle kesişirse reddedilir; döngü sıradaki tohumu dener (adetler kaldırarak değil yeniden deneyerek korunur). Göl-göl
+  // kesişmesi serbest (tasarım gereği). Şablonun yuva noktaları önceden "rezerv" girer: rastgele duvar/obje oraya konmaz, yuva
+  // oturabilsin (şablonun kendi öğeleri rezervi yok sayar: şablon düzeni öğeyi ve yuvayı birlikte verir).
+  const ciz = [];
+  const kesis = (a, c) => Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) > 2 && Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) > 2;
+  // cb: adayın çarpışma kutusu. Rezerv yalnız çarpışma kutusu yuvanın kenar payının (c.pay) dışında kalıp çizimi yuvaya binen adayı
+  // reddeder; çarpışma kutusu kenar payına giren aday o noktayı yuvaya zaten kapatır (yuva başka yere konur), reddedilmez.
+  const cizCak = (b, tip, rezervYok, cb) => ciz.some((c) => !(tip === "gol" && c.tip === "gol")
+    && !(c.tip === "rezerv" && (rezervYok || (cb && kesis(cb, c.pay)))) && kesis(b, c));
+  const cizEkle = (b, tip, o) => { ciz.push({ x: b.x, y: b.y, w: b.w, h: b.h, tip, o: o || null }); };
+  const duvarKutu = (x, y, w, h, tur) => yolculukCizilenKutu({ x, y, w, h }, tur, temaK);
+
   // Geçit nehirlerinin geometrisi engellerden önce kurulur: çarpışma, çizim ve hayalet doğum sınırı bunu kullanır
   d.zones.forEach((z) => {
     const egri = yolculukGecitEgri(z, bolum, ulke);
@@ -659,6 +678,19 @@ function yolculukHaritaKur() {
     z._sablonYol = harita ? harita.yol : null;
     z._sablonYuvalar = harita ? harita.ogeler.filter((o) => o.tip === "yuva") : [];
     z._sablonDonati = [];
+    // UST1 rezervi: şablon yuva noktasının çizim alanı (± 1,1 r). Yalnız rastgele duvar/obje uyar: kulesi ya da resmi çarpışma
+    // kutusundan çok taşar, yuvanın 24 px kenar payının dışında kalıp yuva resmine binebilir. Göl/diken/lav en çok 4 px taşar, o pay
+    // zaten kapsar; onlara rezerv koymak yalnız haritayı şablonsuz hâlinden uzaklaştırır.
+    // Yuvanın kendi kurallarıyla hiç oturamayacağı noktaya (meydan/patika, koridor ve geçit ağzı, başlangıca 300 px) rezerv konmaz.
+    const basN = yolculukBaslangic();
+    for (const p of z._sablonYuvalar) {
+      const r = p.r || 34;
+      if (yolculukMeydanda(p.x, p.y, z, r * 1.6, r * 1.6) || yolculukYasakKutu(p.x - r * 0.8, p.y - r * 0.8, r * 1.6, r * 1.6, d, z, oncekiCy)) continue;
+      if (Math.hypot(p.x - basN.x, p.y - basN.y) < 300) continue;
+      const k2 = r * 0.8 + 24; // kaynakDene: çarpışma kutusu ± 0,8 r, kenar payı 24 px
+      cizEkle({ x: p.x - r * 1.1, y: p.y - r * 1.1, w: r * 2.2, h: r * 2.2 }, "rezerv");
+      ciz[ciz.length - 1].pay = { x: p.x - k2, y: p.y - k2, w: k2 * 2, h: k2 * 2 };
+    }
     // Duvarlar / tema objeleri
     const duvarSayi = 3 + Math.floor((i - 1) / 2);
     let k = 0;
@@ -671,7 +703,10 @@ function yolculukHaritaKur() {
         const x = o.x - w / 2, y = o.y - h / 2;
         if (yolculukMeydanda(o.x, o.y, z, w, h)) continue;
         if (yolculukYasakKutu(x, y, w, h, d, z, oncekiCy) || cak(x, y, w, h, 20)) continue;
-        game.walls.push({ x, y, w, h, tur: o.tip === "anit" ? "obje1" : o.tip === "obje" ? "obje2" : "duvar" });
+        const tur = o.tip === "anit" ? "obje1" : o.tip === "obje" ? "obje2" : "duvar", kutu = duvarKutu(x, y, w, h, tur);
+        if (cizCak(kutu, "duvar", true)) continue;
+        const yeni = { x, y, w, h, tur };
+        game.walls.push(yeni); cizEkle(kutu, "duvar", yeni);
         k++;
       }
     }
@@ -682,7 +717,10 @@ function yolculukHaritaKur() {
       const y = 70 + rnd(i, k * 19 + deneme * 23 + 2) * Math.max(0, A.worldH - 140 - h);
       if (yolculukMeydanda(x + w / 2, y + h / 2, z, w, h)) continue;
       if (yolculukYasakKutu(x, y, w, h, d, z, oncekiCy) || cak(x, y, w, h, 20)) continue;
-      game.walls.push({ x, y, w, h });
+      const tur = sonrakiTur(), kutu = duvarKutu(x, y, w, h, tur);
+      if (cizCak(kutu, "duvar", false, { x, y, w, h })) continue;
+      const yeni = { x, y, w, h, tur };
+      game.walls.push(yeni); cizEkle(kutu, "duvar", yeni);
       k++;
     }
     // Şablon gölü (varsa ve geçerliyse) bugünkü tek gölün yerini alır
@@ -694,7 +732,10 @@ function yolculukHaritaKur() {
         const x = o.x - w / 2, y = o.y - h / 2;
         if (yolculukMeydanda(o.x, o.y, z, w, h)) continue;
         if (yolculukYasakKutu(x, y, w, h, d, z, oncekiCy) || cak(x, y, w, h, 16)) continue;
-        game.waters.push({ x, y, w, h });
+        const kutu = { x: x - 4, y: y - 4, w: w + 8, h: h + 8 }; // kıyı şeridi
+        if (cizCak(kutu, "gol", true)) continue;
+        const yeni = { x, y, w, h };
+        game.waters.push(yeni); cizEkle(kutu, "gol", yeni);
         golKondu = true;
         break;
       }
@@ -721,7 +762,10 @@ function yolculukHaritaKur() {
           const y = 80 + rnd(i, k * 53 + deneme * 59 + 6 + t * 83) * Math.max(0, A.worldH - 160 - h);
           if (yolculukMeydanda(x + w / 2, y + h / 2, z, w, h)) continue;
           if (yolculukYasakKutu(x, y, w, h, d, z, oncekiCy) || cak(x, y, w, h, 16)) continue;
-          game.waters.push({ x, y, w, h });
+          const kutu = { x: x - 4, y: y - 4, w: w + 8, h: h + 8 }; // kıyı şeridi
+          if (cizCak(kutu, "gol", true)) continue;
+          const yeni = { x, y, w, h };
+          game.waters.push(yeni); cizEkle(kutu, "gol", yeni);
           k++;
           eklendi = true;
           break;
@@ -732,18 +776,22 @@ function yolculukHaritaKur() {
     // Diken ve lav (bölge ilerledikçe artar)
     const spikeSayi = Math.min(3, Math.floor(i / 2));
     const lavaSayi = i >= 5 ? 2 : i >= 3 ? 1 : 0;
-    const yerlestir = (liste, w, h, n) => {
-      for (let k = 0, deneme = 0; k < n && deneme < (harita ? 120 : 60); deneme++) {
+    const yerlestir = (liste, w, h, n, tip, pay) => {
+      // UST1: çizilen kutu kuralı yeri daraltır; sınır büyütüldü ve şablonlu/şablonsuz eşit (adetler iki durumda da aynı kalsın)
+      for (let k = 0, deneme = 0; k < n && deneme < 200; deneme++) {
         const x = icX0 + rnd(i, 61 + n * 5 + deneme * 3) * Math.max(0, icW - w);
         const y = 100 + rnd(i, 67 + n * 7 + deneme * 9) * Math.max(0, A.worldH - 200 - h);
         if (yolculukMeydanda(x + w / 2, y + h / 2, z, w, h)) continue;
         if (yolculukYasakKutu(x, y, w, h, d, z, oncekiCy) || cak(x, y, w, h, 18)) continue;
-        liste.push({ x, y, w, h });
+        const kutu = { x: x - pay, y: y - pay, w: w + 2 * pay, h: h + 2 * pay };
+        if (cizCak(kutu, tip, true)) continue;
+        const yeni = { x, y, w, h };
+        liste.push(yeni); cizEkle(kutu, tip, yeni);
         k++;
       }
     };
-    yerlestir(game.spikes, 90, 90, spikeSayi);
-    yerlestir(game.lavas, 110, 90, lavaSayi);
+    yerlestir(game.spikes, 90, 90, spikeSayi, "diken", 3); // dikenin kırmızı kenarı
+    yerlestir(game.lavas, 110, 90, lavaSayi, "lav", 0);
     oncekiCy = z.gate.cy;
   }
 
@@ -753,6 +801,9 @@ function yolculukHaritaKur() {
     const havuz = yolculukYuvaTurleri();
     const bas = yolculukBaslangic();
     let sy = 0;
+    // UST1 son çare: çizilen kutu kuralıyla yuva hiç yerleşemezse yuva önceliklidir; çizilen kutusu kesişen duvar/obje kaldırılır
+    // (göl, diken, lav ya da başka yuvayla kesişen aday yine olmaz)
+    let yuvaZorla = false;
     const kaynakDene = (x, y, r, bolge, zone, oncekiCy, ara, pay) => {
       const bx = x - r * 0.8, by = y - r * 0.8, bw = r * 1.6, bh = r * 1.6;
       const meydan = zone || (bolge === 7 ? d.arena : null);
@@ -764,13 +815,29 @@ function yolculukHaritaKur() {
       if (!zone && yolculukArenaKapida(d, bx, by, bw, bh)) return false; // arena kapısının zemini boş kalır
       if (game.yuvalar.some((o) => Math.hypot(o.x - x, o.y - y) < ara)) return false;
       const tur = havuz[Math.min(havuz.length - 1, Math.floor(rnd(bolge, 960 + sy) * havuz.length))];
+      const yb = { x: x - r * 1.1, y: y - r * 1.1, w: r * 2.2, h: r * 2.2 }; // yuva resmi merkez ± 1,1 r
+      let kesen = null;
+      if (cizCak(yb, "yuva", true)) {
+        if (!yuvaZorla) return false;
+        kesen = ciz.filter((c) => c.tip !== "rezerv" && kesis(yb, c));
+        if (kesen.some((c) => c.tip !== "duvar")) return false;
+      }
       const yv = { x: x, y: y, tur, bolge, r };
+      // Ağzı kapalı cepteki aday olmaz. Sınama yuvanın kendi kutusu eklenmeden ve dizi değişmeden yapılır: yerleşim anında biçimler
+      // henüz kurulmadığından (dikdörtgen) kendi kutusu ağzın üstündeki ızgara hücresini hep kapatır; son söz biçimler kurulduktan
+      // sonraki son denetimdedir (ulasilir). Ayrıca engeller.js'in sütun önbelleği diziyi uzunluğuyla tanır: eskiden "ekle, sına, geri
+      // al" yapılınca bir sonraki aday aynı uzunlukta sınanıyor, önbellek bir önceki adayın kutusunu tutuyordu (UST1'de bulundu).
+      const kb = yolculukYuvaBolgesi(yv), ag = yolculukYuvaAgzi(yv);
+      if (!yolculukBolgedeUlasir(kb.ax, kb.ay, ag.x, ag.y, kb.x0, kb.x1)) return false;
+      if (kesen) { // engel kaldırmak ağza ulaşmayı bozmaz; yeni dizi: sütun önbelleği bayat kalmasın
+        const at = new Set(kesen.map((c) => c.o));
+        game.walls = game.walls.filter((o) => !at.has(o));
+        for (const c of kesen) ciz.splice(ciz.indexOf(c), 1);
+      }
       game.yuvalar.push(yv);
       game.walls.push({ x: bx, y: by, w: bw, h: bh, yuva: true });
-      const kb = yolculukYuvaBolgesi(yv), ag = yolculukYuvaAgzi(yv);
-      if (yolculukBolgedeUlasir(kb.ax, kb.ay, ag.x, ag.y, kb.x0, kb.x1)) return true;
-      game.yuvalar.pop(); game.walls.pop(); // ağzı kapalı cepte: bu aday olmaz
-      return false;
+      cizEkle(yb, "yuva", yv);
+      return true;
     };
     const kaynakKoy = (bolge, zone, oncekiCy, x0, x1, ara = 260, pay = 24, tercihler) => {
       // YER1: önce şablonun yuva noktaları
@@ -805,7 +872,7 @@ function yolculukHaritaKur() {
       const icX0 = z.x0 + 30, icX1 = z.gate.x0 - 20;
       const tercihler = (z._sablonYuvalar || []).map((p) => ({ x: p.x, y: p.y, r: p.r || 34 }));
       // Dar bölgede 260 px aralıkla sığmazsa 200, o da olmazsa 150 px ve dar kenar payıyla yeniden denenir
-      for (let k = 0; k < 4; k++) kaynakKoy(i, z, oncekiCy, icX0, icX1, 260, 24, tercihler) || kaynakKoy(i, z, oncekiCy, icX0, icX1, 200, 24, tercihler) || kaynakKoy(i, z, oncekiCy, icX0, icX1, 150, 10, tercihler);
+      for (let k = 0; k < 4; k++) kaynakKoy(i, z, oncekiCy, icX0, icX1, 260, 24, tercihler) || kaynakKoy(i, z, oncekiCy, icX0, icX1, 200, 24, tercihler) || kaynakKoy(i, z, oncekiCy, icX0, icX1, 150, 10, tercihler) || (yuvaZorla = true, kaynakKoy(i, z, oncekiCy, icX0, icX1, 150, 10, tercihler)); yuvaZorla = false;
     }
     const arenaSablon = bolgeSablon[7];
     const arenaHarita = arenaSablon ? yolculukSablonYerle(arenaSablon, d.arena.x0 + A.agizBos, d.arena.x1 - 40, yolculukRastgele(bolum, ulke, 7, 4243) < 0.5) : null;
@@ -820,10 +887,13 @@ function yolculukHaritaKur() {
         if (Math.abs(o.y - A.worldH / 2) < 150 + h / 2 || x < d.arena.x0 + A.agizBos + 40) continue;
         if (yolculukArenaKapida(d, x, y, w, h)) continue; // arena kapısının zemini boş kalır
         if (cak(x, y, w, h, 20)) continue;
-        game.walls.push({ x, y, w, h, tur: o.tip === "anit" ? "obje1" : o.tip === "obje" ? "obje2" : "duvar" });
+        const tur = o.tip === "anit" ? "obje1" : o.tip === "obje" ? "obje2" : "duvar", kutu = duvarKutu(x, y, w, h, tur);
+        if (cizCak(kutu, "duvar", true)) continue;
+        const yeni = { x, y, w, h, tur };
+        game.walls.push(yeni); cizEkle(kutu, "duvar", yeni);
       }
     }
-    for (let k = 0; k < 4; k++) kaynakKoy(7, null, 0, d.arena.x0 + A.agizBos, d.arena.x1 - 40, 260, 24, arenaTercihler) || kaynakKoy(7, null, 0, d.arena.x0 + A.agizBos, d.arena.x1 - 40, 200, 24, arenaTercihler);
+    for (let k = 0; k < 4; k++) kaynakKoy(7, null, 0, d.arena.x0 + A.agizBos, d.arena.x1 - 40, 260, 24, arenaTercihler) || kaynakKoy(7, null, 0, d.arena.x0 + A.agizBos, d.arena.x1 - 40, 200, 24, arenaTercihler) || (yuvaZorla = true, kaynakKoy(7, null, 0, d.arena.x0 + A.agizBos, d.arena.x1 - 40, 200, 24, arenaTercihler)); yuvaZorla = false;
   }
 
   // Geçit suyu şeritleri (sınırlara girmeden) — en sona eklenir; timsahlar bunları kullanmaz
@@ -850,13 +920,101 @@ function yolculukHaritaKur() {
   }));
   game._kopruSular = game.waters;
 
-  yolculukDonatilariKur();
+  yolculukDonatilariKur(cizCak); // UST1: çarpışmasız süs resmi de çizilen kutulara binmesin
+  yolculukUstUsteBinmeyiGider(temaK); // UST1 güvenlik ağı (yol garantisinden ÖNCE: yalnız kaldırır, yolu kapatmaz)
   yolculukYoluGarantile();
   // Son denetim (süs objeleri ve yol açma sonrası): ağzına yürünemeyen yuvadan hayalet doğmaz, yalnız süs kalır
   for (const yv of game.yuvalar) {
     const kb = yolculukYuvaBolgesi(yv), ag = yolculukYuvaAgzi(yv);
     yv.ulasilir = yolculukBolgedeUlasir(kb.ax, kb.ay, ag.x, ag.y, kb.x0, kb.x1);
   }
+}
+
+// UST1: yerleştirici (cak) yalnız ÇARPIŞMA kutularına bakar; oysa çizilen resimler kutudan taşar (duvarın uç kuleleri, obje resmi
+// ×1,15, yuva ±1,1 r, göl kıyı şeridi, diken kenarı). Girdi yalnız kutu, tür ve GORSEL_LISTESI'ndeki sabit [en, boy] değerleridir
+// (yüklenmiş resim değil): her cihazda aynı sonuç. Bu işlev bir duvar/obje kutusunun ÇİZİLEN kutusunu {x, y, w, h} verir
+// (tur: "duvar" | "obje1" | "obje2"; tema: klasik temada sayı, Dünya Turu'nda ülke kodu). Süs donatısının çarpışma kutusu (o.donati)
+// resmini kendi kutusunda taşır: çizilen kutusu kutunun kendisidir.
+function yolculukCizilenKutu(o, tur, tema) {
+  const bos = { x: o.x, y: o.y, w: o.w, h: o.h };
+  if (o.donati) return bos;
+  if (typeof GORSEL_LISTESI !== "object" || !GORSEL_LISTESI) return bos;
+  const GL = GORSEL_LISTESI, boy = (k) => (GL[k] && GL[k][0] > 0 && GL[k][1] > 0 ? GL[k] : null);
+  const ulke = typeof tema === "string" ? tema : null; // Dünya Turu'nda ülke kodu
+  if (tur === "obje1" || tur === "obje2") {
+    const d = boy(ulke ? `ulke-${ulke}-${tur === "obje1" ? 1 : 2}` : `tema${tema + 1}-${tur}`);
+    if (!d) return bos;
+    // Obje kutusu engelBicimleriniKur'da resmin oranına küçültülür (objeKutusuUydur); çizilen kutu küçülmüş kutudan hesaplanır
+    const c = typeof objeKutusuUydur === "function" ? objeKutusuUydur({ x: o.x, y: o.y, w: o.w, h: o.h }, tur, tema) : o;
+    const s = Math.min(c.w * 1.15 / d[0], c.h * 1.15 / d[1]), dw = d[0] * s, dh = d[1] * s;
+    return { x: c.x + c.w / 2 - dw / 2, y: c.y + c.h + 4 - dh, w: dw, h: dh }; // alt-orta hizalı, altı kutunun 4 px altında
+  }
+  const u = typeof turUlkesi === "function" ? turUlkesi() : null, aile = u && u.aile;
+  const w = o.w, h = o.h, dikey = h >= 1.3 * w, yatay = w >= 1.3 * h;
+  const duvarK = ulke ? (aile && `aile-${aile}-duvar`) : `tema${tema + 1}-duvar`;
+  const kuleK = ulke ? (aile && `aile-${aile}-kule`) : `tema${tema + 1}-buyuk`;
+  const dikeyK = ulke ? null : `tema${tema + 1}-duvar-dikey`;
+  if (dikey && dikeyK && boy(dikeyK)) return bos; // klasik temada dikey duvarın kendi resmi var: kule yok
+  let x0 = o.x, y0 = o.y, x1 = o.x + w, y1 = o.y + h;
+  const dd = duvarK && boy(duvarK);
+  if (dd && !yatay) { const ph = w * dd[1] / dd[0]; if (ph >= h) y0 = Math.min(y0, o.y + h - ph); } // dikey/kare parça üstten taşar
+  const kd = kuleK && boy(kuleK);
+  if (kd) {
+    const kalin = dikey ? w : h, kh = Math.max(8, kalin * 1.6), kw = kh * kd[0] / kd[1];
+    const uclar = dikey ? [[w / 2, 0], [w / 2, h]] : [[0, h], [w, h]]; // uç kuleleri (tabanı ucun üstünde)
+    for (const [ux, uy] of uclar) {
+      x0 = Math.min(x0, o.x + ux - kw / 2); x1 = Math.max(x1, o.x + ux + kw / 2);
+      y0 = Math.min(y0, o.y + uy - kh); y1 = Math.max(y1, o.y + uy);
+    }
+  }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+// UST1 güvenlik ağı: yerleştirici her adayı çizilen kutu defteriyle zaten denetler (yolculukHaritaKur); bu geçiş, tüm engeller
+// yerleştikten sonra kalan bir kesişme olursa onu giderir. Yalnız KALDIRIR (kaydırmaz) ve yalnız duvar, obje ve süs donatısı kutusu
+// kaldırır: göl, diken, lav ve yuvaya ASLA dokunmaz (yerleri ve adetleri oyun kuralı). Kesişen çiftte önce süs donatısı, sonra
+// duvar/obje gider. Engel kaldırmak yolu kapatmaz; yol garantisinden önce çalışır. Girdi yalnız harita ve GORSEL_LISTESI'ndeki sabit
+// değerlerdir: her cihazda aynı sonuç. Kaldırılan sayısını döndürür (game._ustKaldirilan).
+function yolculukUstUsteBinmeyiGider(tema) {
+  if (typeof game === "undefined" || !game || !game.walls) return 0;
+  const kutular = []; // oncelik: 0 süs donatısı, 1 duvar/obje (kaldırılabilir); 9 göl, diken, lav, yuva (dokunulmaz)
+  const turu = (o) => (o.tur === "obje1" || o.tur === "obje2" ? o.tur : "duvar");
+  const ekle = (o, oncelik, b, gol) => kutular.push({ o, oncelik, gol: !!gol, x: b.x, y: b.y, w: b.w, h: b.h });
+  game.walls.forEach((o, i) => {
+    if (i < 4 || o.yuva || o.gecit || o.tur === "sinir") return; // yuva kutusu aşağıda yuvanın kendi çizim alanıyla eklenir
+    ekle(o, o.donati ? 0 : 1, yolculukCizilenKutu(o, turu(o), tema));
+  });
+  for (const yv of game.yuvalar || []) { const r = yv.r || 32; ekle(yv, 9, { x: yv.x - r * 1.1, y: yv.y - r * 1.1, w: r * 2.2, h: r * 2.2 }); }
+  for (const o of game.waters || []) if (!o.gecit) ekle(o, 9, { x: o.x - 4, y: o.y - 4, w: o.w + 8, h: o.h + 8 }, true);
+  for (const o of game.spikes || []) ekle(o, 9, { x: o.x - 3, y: o.y - 3, w: o.w + 6, h: o.h + 6 });
+  for (const o of game.lavas || []) ekle(o, 9, o);
+  // Kesişme: iki kutu 2 px içeri alınarak (değen kenarlar sayılmaz); göl-göl serbest (tasarım gereği)
+  const keser = (a, c) => !(a.gol && c.gol) && Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) > 4 && Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) > 4;
+  const komsu = kutular.map((a, i) => kutular.map((_, j) => j).filter((j) => j !== i && keser(a, kutular[j])));
+  const canli = kutular.map(() => true);
+  let kaldirilan = 0;
+  for (;;) {
+    // Aday: kendinden düşük olmayan öncelikli canlı komşusu bulunan kaldırılabilir kutu. Önce en düşük öncelik, sonra en çok
+    // çakışan, eşitlikte en son eklenen (deterministik).
+    let en = -1, enDeg = -1;
+    for (let i = 0; i < kutular.length; i++) {
+      if (!canli[i] || kutular[i].oncelik > 1) continue;
+      let deg = 0, zorunlu = false;
+      for (const j of komsu[i]) if (canli[j]) { deg++; if (kutular[j].oncelik >= kutular[i].oncelik) zorunlu = true; }
+      if (!zorunlu) continue;
+      if (en < 0 || kutular[i].oncelik < kutular[en].oncelik || (kutular[i].oncelik === kutular[en].oncelik && deg >= enDeg)) { en = i; enDeg = deg; }
+    }
+    if (en < 0) break;
+    const k = kutular[en];
+    canli[en] = false;
+    game.walls = game.walls.filter((o) => o !== k.o); // yeni dizi: engeller.js'in sütun önbelleği bayat kalmasın
+    if (k.o.donati && Array.isArray(game._yolculukDonatilar)) { // çarpışması kalkan süs objesinin resmi de kalkar
+      game._yolculukDonatilar = game._yolculukDonatilar.filter((q) => !(Math.abs(q.x - q.w / 2 - k.o.x) < 0.01 && Math.abs(q.y - q.h / 2 - k.o.y) < 0.01));
+    }
+    kaldirilan++;
+  }
+  game._ustKaldirilan = kaldirilan;
+  return kaldirilan;
 }
 
 // ---------- harita süs objeleri (DON1) ----------
@@ -878,7 +1036,9 @@ function yolculukDonatiVar(k) {
   return typeof gorsel === "function" && !!gorsel("donati-" + k);
 }
 
-function yolculukDonatilariKur() {
+// cizCak (UST1, isteğe bağlı): yolculukHaritaKur'un çizilen kutu denetimi. Çarpışmasız süs resmi game.walls'ta olmadığından güvenlik
+// ağı (yolculukUstUsteBinmeyiGider) onu göremez; yerleşirken denetlenir. Çarpışmalı büyük süsün kutusunu ağ denetler.
+function yolculukDonatilariKur(cizCak) {
   const A = YOLCULUK_AYAR, d = game && game._yolculukDuzen;
   game._yolculukDonatilar = [];
   if (!d) return;
@@ -951,6 +1111,7 @@ function yolculukDonatilariKur() {
         if (d.zones.some((z) => x > z.gate.x0 - 140 && x < z.gate.x1 + 140 && y > z.gate.bridgeY0 - 140 && y < z.gate.bridgeY1 + 140)) continue;
         if ((game.yuvalar || []).some((y2) => Math.hypot(y2.x - x, y2.y - y) < 90 + w / 2)) continue; // yuva ağzı (bölgede 4 yuva)
         if (cak(bx, by, w, h, 4)) continue; // su, duvar, diken, lav
+        if (cizCak && !YOLCULUK_DONATI_BUYUK[tur] && cizCak({ x: bx, y: by, w, h }, "donati", true)) continue; // UST1: kule, resim, kıyı
         if (liste.some((p) => Math.hypot(p.x - x, p.y - y) < 70)) continue;
         const p = { tur, x, y, w, h, bolge: b };
         liste.push(p);

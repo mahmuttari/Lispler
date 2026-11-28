@@ -655,6 +655,161 @@ SCALE IS CRITICAL: cells 1-4 share one pixel scale; do NOT enlarge any drawing t
 Evenly lit parts, no highlights that would look wrong when the lid rotates by 100 degrees. Friendly and bright, nothing scary.
 ```
 
+### Z38: penguen ve flamingo, taban + parçalar (saydam, 2 obje x 3 hücre) — PARTİ 2
+
+Kullanıcı (28 Kasım 2026): "tüm animasyonlar mümkün olanları kodlarla sağlayalım, olmayanlarda resimlerin üzerinde oynayan kısımlarda
+parça resimlerle sağlayalım". Pafta eşlemesi (benzer boylar birlikte): 1. satır Afrika penguenleri (ulke-ZA-2, iki yüzgeç; resim 256 x 216),
+2. satır flamingolar (ulke-KE-2, ortadakinin boyun ve başı; resim 256 x 190). Anlam: leylek pilotundaki (Z34) ve parti 1'deki (Z36/Z37) kalıp.
+Ekler: `U06.png`, `www/gorsel/ulke-ZA-2.webp`, `www/gorsel/ulke-KE-2.webp`.
+Kesim: 1 pr-ulke-ZA-2-taban, 2 pr-ulke-ZA-2-yuzgec-sol, 3 pr-ulke-ZA-2-yuzgec-sag; 4 pr-ulke-KE-2-taban, 5 pr-ulke-KE-2-boyun, 6 boş;
+her satırda taban en büyük kenar 256 px, parçalar o satırın tabanıyla aynı ölçekte.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (three African penguins on a sandy patch, and three pink flamingos in a blue
+pond): the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high three-quarter
+angle, one soft light from the UPPER LEFT. Original art only. The attached pictures are squashed into squares; keep the true
+proportions of the objects as you know them from the pictures.
+
+Sheet Z38: TWO PROPS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px
+cells). ROW 1 (cells 1-3) is the penguins, ROW 2 (cells 4-6) is the flamingo pond. The game stacks these parts and moves them, so every
+part must be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with nothing else in its cell. NO cast
+shadow on the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4) must fit completely inside the
+central 380 x 380 px of its 512 px cell, with at least 66 px of empty transparent space on EVERY side (also on the right); nothing may
+touch or cross a cell border, and no cell may spill into the next one. If a drawing would be bigger, draw it smaller. Cell 6 stays
+completely EMPTY and transparent.
+1. PENGUIN BASE, WITHOUT THE TALL PENGUIN'S FLIPPERS: the same scene as the first attached picture: three African penguins (pink eye
+   patch, black and white) on a sandy patch with rocks and small green succulents. The tall penguin standing at the back centre keeps its
+   head, beak, belly with black spots and feet, but it has NO FLIPPERS and NO ARMS at all: its torso is a smooth upright egg shape,
+   the black back colour simply wraps around the sides in one continuous smooth surface from the head down to the feet, with no
+   arm-shaped bulge, no lighter edge strip, no seam and no outline of a limb on either side (like a penguin whose flippers were
+   erased; only the white belly with black spots, the black chest band and the feet are visible). The FRONT-LEFT penguin (the big
+   one on the left) also keeps its own flippers untouched, but the tall back one must have none. Everything its flippers used to cover (the rocks, the succulents, the sand and the edge of the
+   other penguins) is painted completely. The other two penguins stay exactly as they were. About 340 x 286 px, centred in the cell.
+2. LEFT FLIPPER ONLY: the tall penguin's flipper on the LEFT side of the picture, as it hangs down along the body: black on the outside,
+   white edge on the inside, slightly curved, rounded tip pointing down. The shoulder joint is at the TOP, a small rounded black stub
+   (the pivot).
+3. RIGHT FLIPPER ONLY: the flipper on the RIGHT side of the picture, the same size, as it hangs down along the body, the mirror of the
+   left one, drawn on its own, not a copy pasted next to it. The shoulder joint is a small rounded black stub at the TOP. Nothing else
+   attached.
+4. FLAMINGO POND BASE, WITHOUT THE MIDDLE FLAMINGO'S NECK AND HEAD: the same pond as in the second attached picture: blue water with
+   ripples and reflections, rocks, tall yellow-green grass tufts, acacia trees and a snowy mountain behind. The three flamingos stand in
+   the water; the LEFT one bends down to drink and the TALL one on the right stand exactly as before (both unchanged). The MIDDLE flamingo keeps its pink
+   body, wings, legs and reflection, but it has NO neck and NO head: its body ends at the upper left in a short rounded pink neck stub
+   (about 15 px long), because the neck is a separate part. Everything the neck and head used to cover (the water, the ripples and the
+   reflection behind them) is painted completely. About 340 x 252 px, centred in the cell.
+5. NECK AND HEAD ONLY: the middle flamingo's pink S-curved neck with its small head, dark eye and big black-tipped pale beak pointing
+   LEFT, standing upright as in the attached picture. The lower end of the neck is a rounded pink stub (the pivot).
+6. EMPTY.
+SCALE IS CRITICAL: use ONE pixel scale per row, the one of the base in that row. Row 1, measured in the scale of cell 1: the whole base
+is about 340 px wide; the tall penguin is about 75 px wide and 130 px tall; each flipper is only about 30 px wide and 85 px long. Row 2,
+measured in the scale of cell 4: the whole base is about 340 px wide; each flamingo is only about 50 px wide at the body; the neck with
+the head is only about 50 px wide and 60 px tall. Relative to the base of its own row: each flipper is at most 10 percent of the penguin
+base's width and 30 percent of its height; the flamingo neck is at most 16 percent of the pond base's width. Do NOT enlarge the parts to
+fill their cells: they will look small in their 512 px cells and that is correct.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 30 degrees. No text.
+```
+
+### Z39: lemur ve kunduz, taban + parçalar (saydam, 2 obje x 3 hücre) — PARTİ 2
+
+Kullanıcı (28 Kasım 2026): aynı karar (Z38). 1. satır halkalı kuyruklu lemurlar (ulke-MG-2, kayadaki lemurun kuyruğu; resim 256 x 233),
+2. satır kunduz yuvası (ulke-CA-2, yassı kuyruk; resim 256 x 236).
+Ekler: `U06.png`, `www/gorsel/ulke-MG-2.webp`, `www/gorsel/ulke-CA-2.webp`.
+Kesim: 1 pr-ulke-MG-2-taban, 2 pr-ulke-MG-2-kuyruk, 3 boş; 4 pr-ulke-CA-2-taban, 5 pr-ulke-CA-2-kuyruk, 6 boş;
+her satırda taban en büyük kenar 256 px, parçalar o satırın tabanıyla aynı ölçekte.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (ring-tailed lemurs on mossy rocks, and a beaver on its log lodge by a
+stream): the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the same high
+three-quarter angle, one soft light from the UPPER LEFT. Original art only. The attached pictures are squashed into squares; keep the
+true proportions of the objects as you know them from the pictures.
+
+Sheet Z39: TWO PROPS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px
+cells). ROW 1 (cells 1-3) is the lemurs, ROW 2 (cells 4-6) is the beaver. The game stacks these parts and moves them, so every part must
+be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with nothing else in its cell. NO cast shadow on
+the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4) must fit completely inside the central
+380 x 380 px of its 512 px cell, with at least 66 px of empty transparent space on EVERY side (also on the right); nothing may touch or
+cross a cell border, and no cell may spill into the next one. If a drawing would be bigger, draw it smaller. Cells 3 and 6 stay
+completely EMPTY and transparent.
+1. LEMUR BASE, WITHOUT THE TOP LEMUR'S TAIL: the same scene as the first attached picture: three ring-tailed lemurs, mossy grass, big
+   green leaves and rocks. The lemur sitting on top of the big rock (upper right) keeps its face, ears, grey fur, hands and feet, but it
+   has NO TAIL: its rump ends in a small rounded fur stub (about 12 px), because the tail is a separate part. Everything the tall
+   striped tail used to cover (the green leaves, the rock and the edge of the foliage on the right) is painted completely. The other two
+   lemurs keep their own tails exactly as they were. About 340 x 309 px, centred in the cell.
+2. THE TAIL ONLY: one long black and white RINGED lemur tail, as the top lemur's tail curves in the attached picture: from its root it
+   sweeps up and to the right in a gentle S and ends in a rounded black tip. The root end is a small rounded grey fur stub at the BOTTOM
+   (the pivot). Drawn on its own.
+3. EMPTY.
+4. BEAVER BASE, WITHOUT ITS TAIL: the same scene as the second attached picture: the brown beaver (big white front teeth) lying on its
+   log lodge, small waterfall and stream, pine trees, bushes and rocks. The beaver keeps its body, face and paws, but it has NO TAIL: its
+   back end ends in a short rounded fur stub (about 14 px) on its right side. Everything the flat tail used to cover (the pine trees, the
+   foliage and the logs behind it) is painted completely. About 340 x 313 px, centred in the cell.
+5. THE TAIL ONLY: the beaver's flat, oval, paddle-shaped tail with the criss-cross scale pattern, chocolate brown, the long side pointing
+   up and to the right. The root end is a small rounded stub at the LOWER LEFT (the pivot).
+6. EMPTY.
+SCALE IS CRITICAL: use ONE pixel scale per row, the one of the base in that row. Row 1, measured in the scale of cell 1: the whole base
+is about 340 px wide; the top lemur's body is about 65 px wide and 100 px tall; the tail is only about 70 px wide and 145 px tall. Row 2,
+measured in the scale of cell 4: the whole base is about 340 px wide; the beaver's body is about 125 px wide; the tail is only about
+75 px wide and 75 px tall. Relative to the base of its own row: the lemur tail is at most 22 percent of the base's width; the beaver tail
+is about 22 percent. Do NOT enlarge the parts to fill their cells: they will look small in their 512 px cells and that is correct.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 25 degrees. No text.
+```
+
+### Z41: zürafa ve yavru ejder, taban + parçalar (saydam, 2 obje x 3 hücre) — PARTİ 2
+
+Kullanıcı (28 Kasım 2026): aynı karar (Z38). 1. satır zürafalar (ulke-KE-1, uzun zürafanın baş ve boynu; resim 256 x 226),
+2. satır yavru ejder (tema5-obje1, iki kanat; resim 256 x 240).
+Ekler: `U06.png`, `www/gorsel/ulke-KE-1.webp`, `www/gorsel/tema5-obje1.webp`.
+Kesim: 1 pr-ulke-KE-1-taban, 2 pr-ulke-KE-1-bas, 3 boş; 4 pr-tema5-obje1-taban, 5 pr-tema5-obje1-kanat-sol, 6 pr-tema5-obje1-kanat-sag;
+her satırda taban en büyük kenar 256 px, parçalar o satırın tabanıyla aynı ölçekte.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (a giraffe and her calf under an acacia tree, and a red baby dragon sitting
+on glowing lava eggs in a nest): the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen from the
+same high three-quarter angle, one soft light from the UPPER LEFT. Original art only. The attached pictures are squashed into squares;
+keep the true proportions of the objects as you know them from the pictures.
+
+Sheet Z41: TWO PROPS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px
+cells). ROW 1 (cells 1-3) is the giraffes, ROW 2 (cells 4-6) is the baby dragon. The game stacks these parts and moves them, so every
+part must be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with nothing else in its cell. NO cast
+shadow on the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4) must fit completely inside the
+central 380 x 380 px of its 512 px cell, with at least 66 px of empty transparent space on EVERY side (also on the right); nothing may
+touch or cross a cell border, and no cell may spill into the next one. If a drawing would be bigger, draw it smaller. Cell 3 stays
+completely EMPTY and transparent.
+1. GIRAFFE BASE, WITHOUT THE TALL GIRAFFE'S HEAD AND NECK: the same scene as the first attached picture: the tall giraffe on the left,
+   the calf in front of her, the flat-topped acacia tree, grass, a bush and rocks. The tall giraffe keeps her patterned body, legs and
+   tail, but she has NO neck and NO head: her body ends at the top of the shoulders in a short, soft, rounded hump (about 20 px, patterned
+   like the body, with the start of the brown mane running over it; NOT a flat or sawn-off cut), because the neck is a separate part.
+   She stands in the same three-quarter view as in the attached picture, facing right, her whole body clearly visible (shoulder to hoof
+   about 125 px), just as large and plump as in the attached picture. Everything the neck and head used to cover (the acacia branches, the leaves
+   and the edge of the tree crown behind them) is painted completely. The calf and everything else stay exactly as they were.
+   About 340 x 300 px, centred in the cell.
+2. NECK AND HEAD ONLY: the tall giraffe's long patterned neck with the brown mane down its back, her head with two small horns
+   (ossicones), ears, dark eye and soft muzzle pointing to the RIGHT, as in the attached picture. The lower end of the neck is a
+   rounded stub with the same pattern (the pivot). Drawn on its own, standing slightly leaning, not bent. The neck with the head is
+   SHORT and sturdy, exactly as tall as the giraffe's body from shoulder to hoof in cell 1 (about 125 px), NOT longer, and the neck
+   itself is chunky (about 35 px wide).
+3. EMPTY.
+4. BABY DRAGON BASE, WITHOUT ITS WINGS: the same scene as the second attached picture: the red baby dragon with cream belly and horns
+   sitting on three glowing orange-cracked lava eggs in a straw nest, ringed by purple-grey rocks. The dragon keeps its head, horns,
+   body, arms, claws and tail, but it has NO WINGS at all: its back and shoulders are smooth, with only a small rounded red stub on
+   each side where a wing joins. Everything the wings used to cover (the rocks and the nest behind them) is painted completely.
+   About 340 x 319 px, centred in the cell.
+5. LEFT WING ONLY: the dragon's wing on the LEFT side of the picture, spread open and raised exactly as in the attached picture:
+   orange membrane with red bones and darker orange edges, three finger-like ribs with a scalloped lower edge. The shoulder joint is
+   a small rounded red stub at the LOWER RIGHT end of the part (the pivot); the wing fans out to the upper left.
+6. RIGHT WING ONLY: the wing on the RIGHT side of the picture, the same size and the same open pose, the mirror of the left one, drawn
+   on its own, not a copy pasted next to it. The shoulder joint is a small rounded red stub at the LOWER LEFT end; the wing fans out to
+   the upper right. Nothing else attached.
+SCALE IS CRITICAL: use ONE pixel scale per row, the one of the base in that row. Row 1, measured in the scale of cell 1: the whole base
+is about 340 px wide; the tall giraffe's body is about 80 px wide; the neck with the head is only about 85 px wide and 125 px tall (a neck of 125 px is the SAME height as the body, shoulder to hoof;
+   if the neck comes out taller than the body it is wrong). Row 2,
+measured in the scale of cell 4: the whole base is about 340 px wide; the dragon's head is about 70 px wide; the left wing is only about
+95 px wide and 85 px tall and the right wing about 80 px wide and 85 px tall. Relative to the base of its own row: the giraffe's neck is at
+most 26 percent of the base's width; each dragon wing is at most 28 percent of the base's width. Do NOT enlarge the parts to fill their
+cells: they will look small in their 512 px cells and that is correct.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 15 degrees. No text.
+```
+
 ## 5. Kodlama notları (görev tanımı için)
 
 ### 5.1 Kesici (`araclar/gorsel_kes.py`)

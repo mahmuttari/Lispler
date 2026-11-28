@@ -1126,6 +1126,10 @@ PARCA_PAFTALAR = {
     # Parti 1: iki obje bir paftada (üst satır, alt satır); her satırın kendi tabanı kendi ölçeğini belirler (taban en büyük kenar 256 px)
     'Z36': [('ulke-PL-1', ['taban', 'alev', None], 256), ('ulke-BR-1', ['taban', 'kanat-kapali', 'kanat-acik'], 256)],
     'Z37': [('ulke-IN-2', ['taban', 'kuyruk-kapali', 'kuyruk-acik'], 256), ('ulke-CI-2', ['taban', 'hortum', 'hortum-kalkik'], 256)],
+    # Parti 2
+    'Z38': [('ulke-ZA-2', ['taban', 'yuzgec-sol', 'yuzgec-sag'], 256), ('ulke-KE-2', ['taban', 'boyun', None], 256)],
+    'Z39': [('ulke-MG-2', ['taban', 'kuyruk', None], 256), ('ulke-CA-2', ['taban', 'kuyruk', None], 256)],
+    'Z41': [('ulke-KE-1', ['taban', 'bas', None], 256), ('tema5-obje1', ['taban', 'kanat-sol', 'kanat-sag'], 256)],
     # Sandık: 1-4 ortak ölçek (taban en büyük kenar 192 px), 5-6 kendi ölçeğinde (en büyük kenar 128 / 96 px); anahtarlar tam yazılı
     'Z40': {'adlar': ['pr-sandik-taban', 'pr-sandik-kapak', 'sandik-kapali', 'sandik-acik', 'pk-esya', 'ui-sureli'], 'en': 192, 'tek': {4: 128, 5: 96}},
 }

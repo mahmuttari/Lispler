@@ -461,6 +461,70 @@ texture.
 The fish is about 150 x 90 px at its largest; every frame keeps at least 40 px clear margin to the cell border. No text.
 ```
 
+### Z34: leylek yuvası, taban + parçalar (saydam, 6 hücre) — PİLOT
+
+Kullanıcı (28 Kasım 2026): "leylek animasyonunda sadece leylekler üzerinden animasyon sağlansın … leyleğin başı ve kanadı".
+Ekler: `U06.png`, `www/gorsel/ulke-PL-2.webp`.
+Kesim: 1 pr-ulke-PL-2-taban, 2 pr-ulke-PL-2-govde, 3 pr-ulke-PL-2-bas, 4 pr-ulke-PL-2-kanat-kapali, 5 pr-ulke-PL-2-kanat-on,
+6 pr-ulke-PL-2-kanat-arka; hepsi 1. hücrenin ölçeğiyle (taban en büyük kenar 256 px).
+
+```
+STYLE FOR THIS SHEET: match the attached stork-nest object exactly: the same cute, chunky, hand-painted 3D-cartoon look, the same
+colours and outline weight, seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only.
+
+Sheet Z34: a STORK NEST PROP SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2
+(512 px cells). The game stacks these parts and rotates them, so every part must be a clean separate cut-out at exactly the SAME
+SCALE, with nothing else in its cell. No ground beyond the prop's own small grass tufts, NO cast shadow on the ground (the game draws
+it), no text, at least 40 px clear margin in every cell.
+1. BASE, WITHOUT THE ADULT STORK'S BODY: two wooden poles of different heights with twig nests on top, grass and small white flowers
+   at the foot, a small stone; two fluffy white chicks sitting in the lower right nest. In the tall left nest only the adult stork's
+   two thin red LEGS stand, ending in a clean cut at the top (the body is a separate part). About 330 x 430 px, centred.
+2. The adult white stork's BODY ONLY: plump white oval torso with tail, NO head, NO neck, NO wings, NO legs. Clean rounded stump
+   where the neck starts (upper right) so the neck part can overlap it. Drawn at the same place and size it has on top of cell 1.
+3. The stork's HEAD AND NECK ONLY: long white S-curved neck, small head, dark eye, long red-orange beak pointing right. The lower end
+   of the neck is a rounded stub; that end is the pivot the part turns around. Same place and size as on cell 1.
+4. FOLDED WING ONLY (resting): one closed wing lying along the body, white with black flight feathers at the rear tip. The shoulder
+   joint is at the upper right end of the part.
+5. OPEN NEAR WING ONLY: the same wing spread wide to the LEFT, feathers fanned, white with black flight-feather tips. The shoulder
+   joint is a small rounded stub at the RIGHT end of the part; nothing else attached.
+6. OPEN FAR WING ONLY: the other wing spread wide to the RIGHT, slightly smaller and a little darker (it is behind the body). The
+   shoulder joint is a small rounded stub at the LEFT end of the part.
+SCALE IS CRITICAL: all six cells use ONE pixel scale, the one of cell 1. In cell 1 the tall left nest is about 230 px wide. Measured in
+that same scale: the body is only about 130 px wide and 80 px tall (clearly SMALLER than the 230 px nest, about half of its width, as in
+the attached image where the stork stands on the nest), the head and neck about 90 px tall, the folded wing about 100 px long, each open
+wing about 160 px long. Do NOT
+enlarge the parts to fill their cells: they will look small in their 512 px cells and that is correct.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 40 degrees. No text.
+```
+
+### Z35: yel değirmeni, taban + pervane (saydam, 2 hücre dolu) — PİLOT
+
+Kullanıcı (28 Kasım 2026): "… yel değirmeninin pervanesi gibi". Kanatlar oyunda bu parçanın döndürülmesiyle çevrilir.
+Ekler: `U06.png`, `www/gorsel/ulke-ES-1.webp`.
+Kesim: 1 pr-ulke-ES-1-taban (en büyük kenar 256 px), 2 pr-ulke-ES-1-pervane (aynı ölçek); 3–6 boş.
+
+```
+STYLE FOR THIS SHEET: match the attached windmill object exactly: the same cute, chunky, hand-painted 3D-cartoon look, the same
+colours and outline weight, seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only.
+
+Sheet Z35: LA MANCHA WINDMILLS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2
+(512 px cells). Only cells 1 and 2 are used; cells 3, 4, 5 and 6 stay completely EMPTY and transparent. No cast shadow on the ground
+(the game draws it), no text, at least 40 px clear margin.
+1. BASE, WITHOUT ANY SAILS: the same scene as the attached image but both windmills have NO sails and NO sail arms at all. A big
+   white round tower with a dark slate conical cap on the left, a small one further back on the right; sandy path, dry yellow grass,
+   grey rocks, green bushes on a small ground patch. On the front of each cap only a short wooden axle stub with a round hub is
+   visible where the sails will be attached. About 430 x 410 px, centred.
+2. ONE SAIL ROTOR ONLY, seen STRAIGHT FROM THE FRONT (a flat, perfectly symmetric X): four identical wooden lattice sails with pale
+   cream canvas panels on four arms at exactly 90 degrees to each other, joined by a round wooden hub exactly in the CENTRE of the
+   cell. Evenly lit, NO directional highlight, NO shadow, so it still looks right at
+   any rotation angle. Nothing else in the cell.
+SCALE IS CRITICAL: the rotor must be drawn at the same pixel scale as cell 1, where the big tower is about 190 px wide. In that scale
+the arm length is only about 125 px from the hub centre (about 250 px tip to tip, a little bigger than the big tower is wide), as
+small as the sails in the attached image. Do NOT enlarge the rotor to fill the cell: it will look small in the 512 px cell and that
+is correct.
+No text.
+```
+
 ## 5. Kodlama notları (görev tanımı için)
 
 ### 5.1 Kesici (`araclar/gorsel_kes.py`)

@@ -1117,6 +1117,51 @@ def yol_hucreleri(liste):
         print(f'✓ J{n:02d} (yol{n})')
 
 
+# Z34-Z35 (CHATGPT-ISTEMI-UYUM.md): animasyon pilotunun parça resimleri. 1. hücre taban (parçasız nesne), öbürleri tabanla
+# AYNI ölçekte ayrı parça; tek ölçek = en / taban kutusunun en büyük kenarı, bütün hücrelere aynı (parça yerinde kalır).
+# Çıktı pr-<obje>-<parça>.webp; PARCA_YER: parça kutusunun merkezi, taban kutusuna oranla [x, y] (liste.js).
+PARCA_PAFTALAR = {
+    'Z34': ('ulke-PL-2', ['taban', 'govde', 'bas', 'kanat-kapali', 'kanat-on', 'kanat-arka'], 256),
+    'Z35': ('ulke-ES-1', ['taban', 'pervane', None, None, None, None], 256),
+}
+
+
+def parca_paftalari(liste, yer):
+    for pafta, (obje, adlar, en) in PARCA_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMZEMIN, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = Image.open(yol).convert('RGBA')
+        if resim.size != (1536, 1024):
+            sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
+        hucreler = []
+        for i in range(6):
+            x0, y0 = (i % 3) * 512, (i // 3) * 512
+            hucreler.append(soluklari_sil(resim.crop((x0, y0, x0 + 512, y0 + 512))))
+        taban = hucreler[0].getbbox()
+        if not taban:
+            sys.exit(f'{pafta}: taban hücresi boş')
+        tw, th = taban[2] - taban[0], taban[3] - taban[1]
+        oran = en / max(tw, th)
+        for i, (ad, hucre) in enumerate(zip(adlar, hucreler)):
+            kutu = hucre.getbbox()
+            if ad is None:
+                if kutu:
+                    print(f'UYARI {pafta} hücre {i + 1}: boş olması gerekirken dolu {kutu}')
+                continue
+            if not kutu:
+                sys.exit(f'{pafta} hücre {i + 1} ({ad}) boş')
+            parca = hucre.crop(kutu)
+            parca = parca.resize((max(1, round(parca.width * oran)), max(1, round(parca.height * oran))), Image.LANCZOS)
+            anahtar = f'pr-{obje}-{ad}'
+            parca.save(os.path.join(CIKTI, f'{anahtar}.webp'), 'WEBP', quality=88, method=6)
+            liste[anahtar] = [parca.width, parca.height]
+            yer[anahtar] = [round(((kutu[0] + kutu[2]) / 2 - taban[0]) / tw, 4), round(((kutu[1] + kutu[3]) / 2 - taban[1]) / th, 4)]
+        print(f'✓ {pafta} (parçalar: {obje}, ölçek {oran:.4f})')
+
+
 def ek_kes():
     """Yalnız ek paftaları (K01–K04) ve hatıraları (H01–H09) keser; öbür görsellere dokunmaz, liste.js'e ekler.
     Kullanım: python3 hayalet-avcilari/araclar/gorsel_kes.py --ek [PAFTA …]  (pafta verilirse yalnız onlar kesilir)"""
@@ -1124,11 +1169,13 @@ def ek_kes():
     metin = open(os.path.join(CIKTI, 'liste.js'), encoding='utf-8').read()
     al = lambda ad: json.loads(re.search(r'const ' + ad + r' = (\{.*?\});', metin, re.S).group(1))
     liste, govde, namlu = al('GORSEL_LISTESI'), al('ANIM_GOVDE'), al('NAMLU_UCU')
+    parca_yer = al('PARCA_YER') if 'const PARCA_YER = ' in metin else {}
     eski_anim = dict(ANIMASYON)
     # K/R animasyonları her zaman; öbürleri (N…) yalnız adıyla seçilince (--ek N14): bütün N kesimi uzun sürer
     ANIMASYON.clear(); ANIMASYON.update({k: v for k, v in eski_anim.items() if k[0] in 'KR' or (SECILI and k in SECILI)})
     animasyonlar(liste)
     ANIMASYON.clear(); ANIMASYON.update(eski_anim)
+    parca_paftalari(liste, parca_yer)
     ek_hucreler(liste)
     yol_hucreleri(liste)
     doku_hucreleri(liste)
@@ -1160,6 +1207,9 @@ def ek_kes():
         f.write('const ANIM_GOVDE = ' + json.dumps(govde, ensure_ascii=False, sort_keys=True) + ';\n')
         f.write('// Yön paftalarında yan karelerin namlu ucu (kırpılmış kareye oranla [fx, fy], dört kare)\n')
         f.write('const NAMLU_UCU = ' + json.dumps(namlu, ensure_ascii=False, sort_keys=True) + ';\n')
+        if parca_yer:
+            f.write('// Parça resimlerinin yeri (pr-<obje>-<parça>): parça kutusunun merkezi, taban kutusuna oranla [x, y]\n')
+            f.write('const PARCA_YER = ' + json.dumps(parca_yer, ensure_ascii=False, sort_keys=True) + ';\n')
     print(f'{len(liste)} görsel (ek kesim)')
 
 

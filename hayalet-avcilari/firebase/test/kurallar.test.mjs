@@ -383,6 +383,16 @@ describe("rooms — Dünya Turu odası (3.14.0)", () => {
       await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).update(bozuk));
     }
   });
+  test("GUC1: etkin güç (gc, 0-255 sayı) yalnız kendi kaydına; bozuk değer ret", async () => {
+    await odaKur(HOST, [KONUK]);
+    const h = anonim(HOST), k = anonim(KONUK);
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ gc: 3 }));
+    await assertSucceeds(h.ref(`rooms/${ODA}/players/${HOST}`).update({ gc: 0 }));
+    await assertFails(h.ref(`rooms/${ODA}/players/${KONUK}`).update({ gc: 1 }));   // başkasının kaydı
+    for (const bozuk of [{ gc: -1 }, { gc: 256 }, { gc: "1" }, { gc: true }]) {
+      await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).update(bozuk));
+    }
+  });
   test("eski oda (tur alanı yok) bugünkü gibi çalışır", async () => {
     await odaAkisi(anonim(HOST), anonim(KONUK), HOST, KONUK);
     await odaKur(HOST, [KONUK]);

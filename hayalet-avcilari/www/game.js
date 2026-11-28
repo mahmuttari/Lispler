@@ -4367,6 +4367,7 @@ function kaydimiTazele(zorla) {
   if (game.running && online.mode && game.player) Object.assign(kayit, oyuncuAnlik());
   _sonOyuncuKaydi = {}; // sonraki yazımda bütün alanlar yeniden gider
   _sonAv = -1;
+  _sonGc = -1; _gcBeklet = 0;
   rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, kayit);
 }
 
@@ -4619,6 +4620,7 @@ function startMpSync() {
   _sonEk = {}; _ekBeklet = 0;
   _sonTamKayit = 0;
   _sonAv = -1;
+  _sonGc = -1; _gcBeklet = 0;
   _sonPickupImza = "";
   online.pushTimer = setInterval(mpPush, MP_PUSH_MS);
   if (online.mode === "host") startEventsListener();
@@ -4714,6 +4716,7 @@ async function kaydimiGonder() {
     rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { av: _sonAv });
   }
   ekleriGonder();
+  gucuGonder();
   if (!Object.keys(degisen).length) return;
   Object.assign(_sonOyuncuKaydi, degisen);
   await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, degisen);
@@ -4738,6 +4741,23 @@ async function ekleriGonder() {
       if ("tm" in degisen) _sonEk.tmImza = tm.imza;
     } else _ekBeklet = performance.now() + 30000;
   } finally { _ekYolda = false; }
+}
+
+// GUC1: etkin güç (gc bit alanı: bit 0 karakter gücü, bit 1 kasırga) — ayrı yazım: kural bilinmeyen alanı reddeden bir
+// veritabanında konum, pet, çalı ve timsah yazımı bozulmasın; reddedilince 30 sn denenmez. Güç türü gönderilmez:
+// alıcı oyuncunun charKey'inden bilir. Yalnız değer değişince yazılır; ölüyken 0
+let _sonGc = -1, _gcBeklet = 0, _gcYolda = false;
+async function gucuGonder() {
+  const simdi = performance.now();
+  if (_gcYolda || simdi < _gcBeklet || !online.roomId || !online.uid || !game.player) return;
+  const p = game.player;
+  const gc = p.dead ? 0 : (getActivePower() ? 1 : 0) | ((p.kasirgaUntil || 0) > simdi ? 2 : 0);
+  if (gc === _sonGc) return;
+  _gcYolda = true;
+  try {
+    if (await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { gc })) _sonGc = gc;
+    else _gcBeklet = performance.now() + 30000;
+  } finally { _gcYolda = false; }
 }
 
 // Host: hayaletler, düşman mermileri ve bölüm bilgisi her seferinde; paralar yalnız değişince
@@ -5238,6 +5258,23 @@ function mermiBitti(p) {
   online.pendingEvents.push({ type: "mermi", gi: p._idx, by: online.uid });
 }
 
+// GUC1: öbür oyuncunun gc bitleri → yerelde görsel durum. Bit 0 (karakter gücü): 0→1'de rp.guc (aura için; bağlantısı
+// kopan oyuncuda halka takılı kalmasın diye süre + 1 sn üst sınır) ve bir kez patlama; 1→0'da aura kendi sönümüyle
+// (300 ms) kapanır. Bit 1 (kasırga): rp.kasirgaUntil aynı desenle; açılınca kasırganın tam süresi, kapanınca şimdi
+function uzakGucGuncelle(rp, np, gc, simdi) {
+  const guc = (gc & 1) === 1, kas = (gc & 2) === 2;
+  if (guc && !rp.gcGuc) {
+    const sure = (CHAR_POWERS[rp.charKey] || CHAR_POWERS.kinkin).duration || 15000;
+    rp.guc = { type: rp.charKey || "kinkin", expires: simdi + sure + 1000 };
+    const yer = Number.isFinite(rp.x) ? rp : (Number.isFinite(np.x) && Number.isFinite(np.y) ? np : null); // ilk kayıtta ara değerleme henüz yok
+    if (yer && typeof aeGucPatlama === "function") aeGucPatlama(rp.guc.type, yer);
+  } else if (!guc && rp.gcGuc && rp.guc) rp.guc.expires = simdi + 300;
+  rp.gcGuc = guc;
+  if (kas && !rp.gcKas) rp.kasirgaUntil = simdi + (typeof KASIRGA_SURE_MS === "number" ? KASIRGA_SURE_MS : 8000);
+  else if (!kas && rp.gcKas) rp.kasirgaUntil = simdi;
+  rp.gcKas = kas;
+}
+
 // Uzaktaki oyuncuların kayıtları (ara değerleme tamponuyla)
 function uzakOyunculariGuncelle(players) {
   const simdi = performance.now();
@@ -5252,6 +5289,7 @@ function uzakOyunculariGuncelle(players) {
     rp.maxHp = np.maxHp || 3;
     rp.dead = !!np.dead;
     rp.invisible = !!np.invisible;
+    uzakGucGuncelle(rp, np, typeof np.gc === "number" ? np.gc : 0, simdi); // GUC1: etkin güç (eski sürümde alan yok: 0)
     // 3.15.0: pet, çalıda saklanma ve timsahlar (pet.js, cali.js, timsah.js)
     rp.gizli = !!np.gz;
     rp.pet = typeof np.pet === "string" && PETLER[np.pet] ? np.pet : "";
@@ -5266,6 +5304,14 @@ function uzakOyunculariGuncelle(players) {
   }
   online.remotePlayers = yeni;
 }
+
+// GUC1: güç açıkken uzak oyuncunun görsel atış deseni, yerel fireProjectile ile aynı (kornet 3'lü, beti 5'li, silsen 8 yön)
+const UZAK_TEK_ATIS = [0];
+const UZAK_GUC_DESEN = {
+  kornet: [-0.22, 0, 0.22],
+  beti: [-0.5, -0.25, 0, 0.25, 0.5],
+  silsen: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i * Math.PI) / 4),
+};
 
 // Uzaktaki oyuncuların atışları yalnız görüntüdür (hasarı kendi cihazları host'a bildirir): en yakın hayalete
 // karakterinin atış aralığıyla mermi uçar, silahı kalkar — arkadaşın savaştığı görülür
@@ -5288,14 +5334,19 @@ function uzaktakiAtislar(dt, simdi) {
     else if ((rp.sw || 0) > 0 && typeof rp.facing === "number") rp.aci3d = Math.atan2(Math.cos(rp.facing), Math.sin(rp.facing));
     else if (typeof rp.aci3d !== "number") rp.aci3d = rp.bakisSol ? -Math.PI / 2 : Math.PI / 2;
     rp.recoil = Math.max(0, (rp.recoil || 0) - dt * 6);
-    if (hedef && simdi - (rp.sonAtis || 0) >= c.baseFireDelay) {
+    const gucAcik = !!(rp.gcGuc && rp.guc && simdi < rp.guc.expires);
+    const aralik = gucAcik && rp.charKey === "ponko" ? Math.max(60, c.baseFireDelay / 3) : c.baseFireDelay; // Ponko: ateş ÷ 3
+    if (hedef && simdi - (rp.sonAtis || 0) >= aralik) {
       rp.sonAtis = simdi;
       rp.recoil = 1;
-      const a = Math.atan2(hedef.y - rp.y, hedef.x - rp.x);
-      game.projectiles.push({
-        x: rp.x, y: rp.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
-        life: Math.min(1.5, en / 480 + 0.15), dmg: 0, charKey: rp.charKey, gorsel: true,
-      });
+      const a0 = Math.atan2(hedef.y - rp.y, hedef.x - rp.x);
+      for (const off of ((gucAcik && UZAK_GUC_DESEN[rp.charKey]) || UZAK_TEK_ATIS)) {
+        const a = a0 + off;
+        game.projectiles.push({
+          x: rp.x, y: rp.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
+          life: Math.min(1.5, en / 480 + 0.15), dmg: 0, charKey: rp.charKey, gorsel: true,
+        });
+      }
     }
   }
 }
@@ -9364,12 +9415,25 @@ function render() {
       if (!rp || !Number.isFinite(rp.x) || !Number.isFinite(rp.y)) return;
       const yuk = typeof kopruYukselti === "function" ? kopruYukselti(rp.x, rp.y) : 0; // KPR1: köprü kemeri (çizim)
       if (rp.gizli && !rp.dead) { caliGozleri(ctx, rp.x, rp.y, performance.now() / 1000); return; } // çalıda saklanıyor
+      const cizimAni = performance.now();
+      // GUC1: öbür oyuncunun kasırgası (yereldeki çağrının aynısı; karakterin altında)
+      if (!rp.dead && (rp.kasirgaUntil || 0) > cizimAni && typeof kasirgaCiz === "function") kasirgaCiz(ctx, rp.x, rp.y, cizimAni, rp.kasirgaUntil);
       if (rp.dead) {
         hayaletOyuncuCiz(ctx, rp.charKey || "kinkin", rp.costumeIdx || 0, rp.x, rp.y, 0.45); // mavi hayalet
       } else {
         ctx.save();
         if (rp.invisible) ctx.globalAlpha = 0.4;
         if (yuk) ctx.translate(0, -yuk);
+        // GUC1: karakter gücü aurası karakterin altında. aeGucAuraCiz kendi saydamlığını kurar (globalAlpha'yı ezer):
+        // görünmez oyuncuda sönüm payı 200 ms'ye çekilir, böylece aura karakterle aynı ~0,4 saydamlıkta çizilir
+        if (rp.guc && cizimAni < rp.guc.expires && typeof aeGucAuraCiz === "function") {
+          let gg = rp.guc;
+          if (rp.invisible) {
+            gg = rp._gucGoz || (rp._gucGoz = { type: "", expires: 0 });
+            gg.type = rp.guc.type; gg.expires = Math.min(rp.guc.expires, cizimAni + 200);
+          }
+          aeGucAuraCiz(ctx, rp, gg, cizimAni);
+        }
         drawCharacter(ctx, rp.charKey || "kinkin", rp.costumeIdx || 0, rp.x, rp.y, 70, rp.facing || 0, rp.yurume || 0,
           rp.aimRaise || 0, rp.recoil || 0, "", !!rp.bakisSol,
           typeof rp.aci3d === "number" ? rp.aci3d : null, uid, null, sira >= 3);

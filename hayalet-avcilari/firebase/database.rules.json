@@ -53,6 +53,7 @@
             "py":         { ".validate": "newData.isNumber()" },
             "gz":         { ".validate": "newData.isNumber()" },
             "tm":         { ".validate": "newData.isString() && newData.val().length <= 200" },
+            "gc":         { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255" },
             "$other":     { ".validate": false }
           }
         },

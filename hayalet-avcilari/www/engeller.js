@@ -1347,6 +1347,21 @@
     "ulke-IN-2": { taban: "pr-ulke-IN-2-taban", sure: 2.0, parcalar: [
       { im: "pr-ulke-IN-2-kuyruk-kapali", yer: [0.17, 0.62], pivot: [0.95, 0.05], en: 0.22, hareket: "kapali" },
       { im: "pr-ulke-IN-2-kuyruk-acik", yer: [0.13, 0.62], pivot: [0.50, 0.95], en: 0.46, hareket: "yelpaze", aci0: -15 } ] },
+    // Parti 2: penguen (iki yüzgeç), flamingo (ortadakinin boynu), lemur (kuyruk), kunduz (kuyruk), zürafa (baş+boyun), yavru ejder (iki kanat)
+    "ulke-ZA-2": { taban: "pr-ulke-ZA-2-taban", sure: 1.6, parcalar: [
+      { im: "pr-ulke-ZA-2-yuzgec-sol", yer: [0.42, 0.30], pivot: [0.69, 0.08], en: 0.14, hareket: "egil", genlik: 22, titre: 4, devir: 4 },
+      { im: "pr-ulke-ZA-2-yuzgec-sag", yer: [0.64, 0.30], pivot: [0.27, 0.08], en: 0.14, hareket: "egil", genlik: -22, titre: -4, devir: 4 } ] },
+    "ulke-KE-2": { taban: "pr-ulke-KE-2-taban", sure: 2.0, parcalar: [
+      { im: "pr-ulke-KE-2-boyun", yer: [0.45, 0.47], pivot: [0.70, 0.92], en: 0.145, hareket: "egil", genlik: -42 } ] },
+    "ulke-MG-2": { taban: "pr-ulke-MG-2-taban", sure: 1.8, parcalar: [
+      { im: "pr-ulke-MG-2-kuyruk", yer: [0.84, 0.37], pivot: [0.19, 0.92], en: 0.19, hareket: "sallan", genlik: 18, devir: 1.5 } ] },
+    "ulke-CA-2": { taban: "pr-ulke-CA-2-taban", sure: 1.4, parcalar: [
+      { im: "pr-ulke-CA-2-kuyruk", yer: [0.78, 0.47], pivot: [0.10, 0.84], en: 0.23, hareket: "vur", genlik: -25 } ] },
+    "ulke-KE-1": { taban: "pr-ulke-KE-1-taban", sure: 2.0, parcalar: [
+      { im: "pr-ulke-KE-1-bas", yer: [0.28, 0.42], pivot: [0.28, 0.93], en: 0.24, hareket: "egil", genlik: 8 } ] },
+    "tema5-obje1": { taban: "pr-tema5-obje1-taban", sure: 1.4, parcalar: [
+      { im: "pr-tema5-obje1-kanat-sol", yer: [0.385, 0.41], pivot: [0.92, 0.84], en: 0.38, hareket: "sallan", genlik: 10, devir: 1.5 },
+      { im: "pr-tema5-obje1-kanat-sag", yer: [0.63, 0.415], pivot: [0.08, 0.83], en: 0.36, hareket: "sallan", genlik: -10, devir: 1.5 } ] },
   };
   // Parçanın dinlenme pozundaki dönüşümü ({aci, sx, sy, alfa}); sahte nesneyle (tohum 1) hep aynı
   const _OBJE_SAHTE = { tohum: 1 };
@@ -1515,6 +1530,29 @@
           sonuc.aci = ((pc.aci0 || 0) + 2 * Math.sin(6 * Math.PI * u)) * DEG;
           sonuc.sx = sonuc.sy = 0.35 + 0.65 * ac;
         }
+        return sonuc;
+      },
+      // Parti 2: yalnız açıyla oynayan parçalar (dinlenmede 0°, alfa hep 1). egil: genlik·e(u) + titreme; sallan: genlik·sin(devir·2πu)·zarf;
+      // vur (kunduz kuyruğu): yavaşça kalkar, hızla vurur, sekip yerine döner
+      egil: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 1 };
+        if (u !== null && u >= 0) { const eu = e(u); sonuc.aci = ((pc.genlik || 0) * eu + (pc.titre || 0) * Math.sin(2 * Math.PI * (pc.devir || 3) * u) * eu) * DEG; }
+        return sonuc;
+      },
+      sallan: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 1 };
+        if (u !== null && u >= 0) sonuc.aci = (pc.genlik || 0) * Math.sin(2 * Math.PI * (pc.devir || 1) * u) * Math.sin(Math.PI * u) * DEG;
+        return sonuc;
+      },
+      vur: (u, t, o, pc) => {
+        const sonuc = { aci: 0, sx: 1, sy: 1, alfa: 1 };
+        if (u === null || u < 0) return sonuc;
+        const g = pc.genlik || 0;
+        let k;
+        if (u < 0.55) k = smoothstep(u / 0.55);
+        else if (u < 0.7) k = 1 - 1.3 * smoothstep((u - 0.55) / 0.15);
+        else k = -0.3 * (1 - smoothstep((u - 0.7) / 0.3));
+        sonuc.aci = g * k * DEG;
         return sonuc;
       },
       pervane: (u, t, o, pc) => {

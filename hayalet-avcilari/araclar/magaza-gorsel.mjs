@@ -5,6 +5,7 @@
 // 3.20.0: gerçek 3D avcılar (SwiftShader ile WebGL).
 // 3.21.0: yolculuk haritası — hayaletler yalnız oyuncunun bölgesinde doğar (oyuncu 1. bölgeye konur), boss zamanlayıcısı
 // yolculukta işlemez (spawnBoss doğrudan), Dünya Turu'nda hikâye sahnesi geliştirici anahtarıyla kapalı.
+// 3.22.1: ülke resimleri hepsi birden yüklenir (YUK1); Dünya Turu karesinde ünlü yapı ve adı; 8. kare Dostluk Haritası.
 // Kullanım: node hayalet-avcilari/araclar/magaza-gorsel.mjs [play-dili…]   (Playwright + Chromium gerekir)
 // Çıktı: tr-TR → magaza/play/, diğerleri → magaza/play/<play-dili>/ (android/play.mjs gorsel bu klasörleri yükler)
 import http from 'node:http';
@@ -50,8 +51,10 @@ try {
     await p.route(/gstatic\.com|googleapis|firebase/, (r) => r.abort());
     await p.goto(adres, { waitUntil: 'load' });
     await p.waitForTimeout(800);
-    // Bütün ChatGPT görselleri yüklensin (karakter, hayalet, animasyon kareleri, tema dokuları, menü arka planı)
-    await p.waitForFunction(() => typeof GORSEL === 'object' && Object.keys(GORSEL).length >= Object.keys(GORSEL_LISTESI).length, null, { timeout: 30000 });
+    // Bütün ChatGPT görselleri yüklensin (karakter, hayalet, animasyon kareleri, tema dokuları, menü arka planı).
+    // 3.22.1: ülkeye özel resimler (YUK1) açılışta yüklenmez; mağaza kareleri için hepsi birden istenir
+    await p.evaluate(() => { if (typeof gorselHepsiniYukle === 'function') gorselHepsiniYukle(); });
+    await p.waitForFunction(() => typeof GORSEL === 'object' && Object.keys(GORSEL).length >= Object.keys(GORSEL_LISTESI).length, null, { timeout: 120000 });
     await p.waitForFunction(() => window.UcAvci && window.UcAvci.hazir, null, { timeout: 30000 });
     await p.evaluate(() => {
       save.playerName = 'Kiki'; save.para = 1250; save.elmas = 14; save.zumrut = 6; save.kupa = 3; save.highestLevel = 7; persistSave();
@@ -117,19 +120,45 @@ try {
     await p.screenshot({ path: path.join(cikis, 'telefon-3-boss.png') });
     // Dünya Turu (3.14.0): Japonya — kiraz ağaçları ve Fuji Dağı arasında kimonolu boss
     await sahne(0, 'JP');
+    // 3.22.1: ünlü yapı karede: dünyanın dikey ortasına en yakın yapı seçilir (kenardaki yapıda kamera dayanır, avcı
+    // joystick'in altında kalır); oyuncu yapının yanına konur (140 px içinde adı ve şehri etiketle belirir)
+    await p.evaluate(() => {
+      const yapilar = game.walls.filter((o) => o.anahtar)
+        .sort((a, b) => Math.abs(a.y + a.h / 2 - game.worldH / 2) - Math.abs(b.y + b.h / 2 - game.worldH / 2));
+      for (const yapi of yapilar) {
+        const k = yolculukCizilenKutu(yapi, 'obje1', yolculukUlkeKodu());
+        for (const yan of [-1, 1]) for (let d = 40; d <= 120; d += 10) for (const fy of [0.75, 0.6, 0.9]) {
+          const x = yan > 0 ? k.x + k.w + d : k.x - d, y = k.y + k.h * fy;
+          if (collidesWalls(x, y, 30) || collidesWaters(x, y, 30) || collidesSpikes(x, y, 30) || collidesLavas(x, y, 30)) continue;
+          game.player.x = x; game.player.y = y; window.__yapiYan = yan; return;
+        }
+      }
+    });
     await p.waitForTimeout(5000);
     await p.evaluate(() => { if (!game.ghosts.some((g) => g.isBoss)) spawnBoss(); });
     await p.waitForTimeout(3500);
     await p.evaluate(() => {
       game.player.invuln = 0;
-      // boss her dilde aynı yerde, oyuncunun sağında; çekim sürerken yürümez ve ateş etmez (bu bölümün bossu saniyede
-      // ~250 px gider, büyük ekran görüntüsü yarım saniye sürebilir). Ekrandaki öteki hayaletler kalkar
-      const bs = game.ghosts.find((g) => g.isBoss);
-      if (bs) { bs.x = game.player.x + 80; bs.y = game.player.y - 40; bs.speed = 0; bs.nextShot = performance.now() + 1e9; } // sağ kenardan taşmasın
+      // boss her dilde aynı yerde, oyuncunun yapıdan uzak yanında (yapıyı örtmesin); çekim sürerken yürümez ve ateş etmez
+      // (bu bölümün bossu saniyede ~250 px gider, büyük ekran görüntüsü yarım saniye sürebilir). Ekrandaki öteki hayaletler kalkar
+      const bs = game.ghosts.find((g) => g.isBoss), yan = window.__yapiYan || 1;
+      if (bs) { bs.x = game.player.x + 120 * yan; bs.y = game.player.y - 25; bs.speed = 0; bs.nextShot = performance.now() + 1e9; } // kenardan taşmasın
       game.ghosts = game.ghosts.filter((g) => g.isBoss || Math.hypot(g.x - game.player.x, g.y - game.player.y) > 700);
     });
     await p.waitForTimeout(400); // bildirim ve vuruş parıltıları geçsin
     await p.screenshot({ path: path.join(cikis, 'telefon-7-dunya-turu.png') });
+    // 3.22.1: Dostluk Haritası (HRT1) — 23 ülkenin parçası toplanmış, perde elle açılır (hikâye sahnesi anahtarı bu kare için
+    // kalkar; parçalar "görüldü" sayılır, uçuşsuz durgun görünür)
+    await p.evaluate(() => {
+      try { localStorage.removeItem('hayaletAvcilariHikayeSahnesiz'); } catch (_) {}
+      const k = turKaydi();
+      for (let i = 1; i <= 23; i++) k.damgalar[ulkeSirada(i).kod] = Date.now() - i * 1000;
+      haritaGorulduYaz(Array.from({ length: 23 }, (_, i) => i + 1));
+      game.ghosts = []; game.paused = true;
+      haritaPerdeAc({ elle: true });
+    });
+    await p.waitForTimeout(1500);
+    await p.screenshot({ path: path.join(cikis, 'telefon-8-dostluk-haritasi.png') });
     await p.close();
 
     const t = await b.newPage({ viewport: { width: 1024, height: 500 } });

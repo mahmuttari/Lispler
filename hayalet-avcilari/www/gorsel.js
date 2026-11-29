@@ -9,30 +9,98 @@ const GORSEL = {};          // anahtar → yüklenmiş HTMLImageElement
 const _gorselRenk = {};     // "anahtar|renk|kip" → renklendirilmiş tuval (önbellek)
 let _gorselOlayZamanlayici = 0; // "gorsel-yuklendi" olayı: gecikmeli TEK zamanlayıcı (150 ms)
 
+// Ülkeye özel resimler (YUK1): anahtarı ulke-XX-n, pr-ulke-XX-n-<parça> ve yapi-XX-n olanlar açılışta YÜKLENMEZ (ülke başına
+// ~3 yeni ünlü yapı eklenince hepsini baştan çözmek bellek ve açılış süresi yer). Bir ülkenin resmi ilk istendiğinde (gorsel(k),
+// gorselUlkeHazirla(kod): Dünya Turu'nda ülke belli olunca, çevrimiçinde kurucudan gelen ülke de aynı yoldan) o ülkenin bütün
+// ülke resimleri yüklenir; klasik bölümde hiçbiri istenmez. En çok _ULKE_EN_COK ülke bellekte kalır (en eski bırakılır).
+// Resim gelene dek gorsel() null döner: çağıran bugünkü kod çizimi yedeğini çizer, gelince "gorsel-yuklendi" olayı
+// önbellekleri tazeler. Harita kurulumu resme bakmaz (boylar GORSEL_LISTESI'nden): belirlenim yüklemeden bağımsızdır.
+// Sınama/araç için window.GORSEL_HEPSI = true (sayfa betiklerinden önce) ya da gorselHepsiniYukle() eski "hepsi açılışta" yoludur.
+const _ULKE_TEMBEL = /^(?:pr-)?ulke-|^yapi-/;
+const _ULKE_EN_COK = 3;
+let _ulkeDizin = null;       // ülke kodu → [anahtar…] (GORSEL_LISTESI'nden, ilk istekte kurulur)
+const _ulkeYuklu = [];       // bellekteki ülke kodları, en son istenen sonda
+const _tembelKod = new Map();// anahtar → ülke kodu ("" = ülkeye özel değil); her anahtar için regex bir kez
+let _gorselHepsi = false;
+
+function _ulkeKoduBul(k) {
+  let kod = _tembelKod.get(k);
+  if (kod === undefined) {
+    kod = "";
+    if (_ULKE_TEMBEL.test(k)) { const p = k.split("-"); kod = (k.startsWith("pr-") ? p[2] : p[1]) || ""; }
+    _tembelKod.set(k, kod);
+  }
+  return kod;
+}
+function _ulkeDizinKur() {
+  if (_ulkeDizin) return _ulkeDizin;
+  _ulkeDizin = {};
+  if (typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI) {
+    for (const k of Object.keys(GORSEL_LISTESI)) { const kod = _ulkeKoduBul(k); if (kod) (_ulkeDizin[kod] || (_ulkeDizin[kod] = [])).push(k); }
+  }
+  return _ulkeDizin;
+}
+
+function _gorselBaslat(k, kod) {
+  if (GORSEL[k]) return;
+  const im = new Image();
+  im.decoding = "async";
+  im.onload = () => {
+    if (kod && !_ulkeYuklu.includes(kod)) return; // yüklenirken ülke bırakıldı
+    GORSEL[k] = im;
+    if (k.endsWith("-su") && typeof window.engelSuOnbellegiSil === "function") window.engelSuOnbellegiSil();
+    // Görseller ardı ardına yüklenir: her yükleme sayacı yeniden kurar, 150 ms sessizlikten sonra
+    // TEK "gorsel-yuklendi" olayı gelir (arayüz bekleyenleri tek başına haberdar eder).
+    clearTimeout(_gorselOlayZamanlayici);
+    _gorselOlayZamanlayici = setTimeout(() => {
+      _gorselOlayZamanlayici = 0;
+      window.dispatchEvent(new Event("gorsel-yuklendi"));
+    }, 150);
+  };
+  im.src = `gorsel/${k}.webp`;
+}
+
 function gorselYukle() {
   if (typeof GORSEL_LISTESI !== "object" || !GORSEL_LISTESI) return;
+  if (window.GORSEL_HEPSI) _gorselHepsi = true;
   for (const k of Object.keys(GORSEL_LISTESI)) {
-    if (GORSEL[k]) continue;
-    const im = new Image();
-    im.decoding = "async";
-    im.onload = () => {
-      GORSEL[k] = im;
-      if (k.endsWith("-su") && typeof window.engelSuOnbellegiSil === "function") window.engelSuOnbellegiSil();
-      // Görseller ardı ardına yüklenir: her yükleme sayacı yeniden kurar, 150 ms sessizlikten sonra
-      // TEK "gorsel-yuklendi" olayı gelir (arayüz bekleyenleri tek başına haberdar eder).
-      clearTimeout(_gorselOlayZamanlayici);
-      _gorselOlayZamanlayici = setTimeout(() => {
-        _gorselOlayZamanlayici = 0;
-        window.dispatchEvent(new Event("gorsel-yuklendi"));
-      }, 150);
-    };
-    im.src = `gorsel/${k}.webp`;
+    if (!_gorselHepsi && _ulkeKoduBul(k)) continue; // ülkeye özel: ülke belli olunca (gorselUlkeHazirla)
+    _gorselBaslat(k, "");
   }
 }
 
+// Bir ülkenin bütün ülke resimlerini yükler (yüklüyse ya da yükleniyorsa yalnız "en son kullanılan" yapar). Listede yoksa false.
+function gorselUlkeHazirla(kod) {
+  const ks = _ulkeDizinKur()[kod];
+  if (!ks) return false;
+  const i = _ulkeYuklu.indexOf(kod);
+  if (i >= 0) { if (i !== _ulkeYuklu.length - 1) { _ulkeYuklu.splice(i, 1); _ulkeYuklu.push(kod); } return true; }
+  _ulkeYuklu.push(kod);
+  while (!_gorselHepsi && _ulkeYuklu.length > _ULKE_EN_COK) gorselUlkeBirak(_ulkeYuklu[0]);
+  for (const k of ks) _gorselBaslat(k, kod);
+  return true;
+}
+// Ülkenin resimlerini bellekten bırakır (renklendirilmiş kopyalar dahil; küçük kopyalar resme bağlı WeakMap'te: resimle düşer)
+function gorselUlkeBirak(kod) {
+  const i = _ulkeYuklu.indexOf(kod);
+  if (i >= 0) _ulkeYuklu.splice(i, 1);
+  for (const k of (_ulkeDizinKur()[kod] || [])) {
+    delete GORSEL[k];
+    for (const a of Object.keys(_gorselRenk)) if (a.startsWith(k + "|")) delete _gorselRenk[a];
+  }
+}
+function gorselHepsiniYukle() {
+  _gorselHepsi = true;
+  for (const kod of Object.keys(_ulkeDizinKur())) gorselUlkeHazirla(kod);
+}
+window.gorselUlkeHazirla = gorselUlkeHazirla; window.gorselUlkeBirak = gorselUlkeBirak; window.gorselHepsiniYukle = gorselHepsiniYukle;
+
 function gorsel(k) {
   const im = GORSEL[k];
-  return im && im.complete && im.naturalWidth > 0 ? im : null;
+  if (im) return im.complete && im.naturalWidth > 0 ? im : null;
+  const kod = _tembelKod.get(k) ?? _ulkeKoduBul(k);
+  if (kod && !_gorselHepsi) gorselUlkeHazirla(kod);
+  return null;
 }
 
 // Resmi (x, y, w, h) kutusuna oranını bozmadan sığdırır; kutunun alt-ortasına (alt) ya da ortasına hizalar

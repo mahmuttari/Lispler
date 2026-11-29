@@ -398,6 +398,7 @@
     const L = game.level, ic = game.walls.slice(4);
     const u = window.turUlkesi && window.turUlkesi();
     const tema = u ? u.kod : (L - 1) % 6; // Dünya Turu'nda ülke kodu
+    if (u && window.gorselUlkeHazirla) window.gorselUlkeHazirla(u.kod); // YUK1: harita kurulunca ülkenin resimleri yüklenmeye başlar
     const kesisir = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
     game.walls.forEach((o, i) => {
       if (o.bicim) return;

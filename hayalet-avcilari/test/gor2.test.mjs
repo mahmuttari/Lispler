@@ -31,7 +31,7 @@ async function sayfaAc(viewport, dil) {
   p.on('pageerror', (e) => hatalar.push(e.message));
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   await p.addInitScript((d) => {
-    localStorage.setItem('hayaletAvcilariDil', d);
+    window.GORSEL_HEPSI = true; /* YUK1: bu test bütün resimleri açılışta yükler */ localStorage.setItem('hayaletAvcilariDil', d);
     localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9');
     localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1');
   }, dil);

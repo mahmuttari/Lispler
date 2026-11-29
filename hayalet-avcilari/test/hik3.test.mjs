@@ -92,14 +92,14 @@ try {
       hikayeDefterCiz();
       const el = document.getElementById('tur-defter');
       const h = el.querySelector('.defter-harita');
-      const o = { harita: !!h, parca: el.querySelectorAll('.harita-parca').length, acik: el.querySelectorAll('.harita-parca.acik').length, src: h ? h.querySelector('img').getAttribute('src') : '', fener: el.querySelector('.defter-fener-resim') ? el.querySelector('.defter-fener-resim').getAttribute('src') : '', tasma: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      const o = { harita: !!h, tuval: h ? h.querySelectorAll('canvas.harita-tuval').length : 0, izgara: el.querySelectorAll('.harita-izgara, .harita-parca').length, parca: h ? h.getAttribute('data-parca') : '', acik: h ? h.getAttribute('data-acik') : '', cozulen: h ? h.getAttribute('data-cozulen') : '', src: h ? h.querySelector('img').getAttribute('src') : '', fener: el.querySelector('.defter-fener-resim') ? el.querySelector('.defter-fener-resim').getAttribute('src') : '', tasma: document.documentElement.scrollWidth - document.documentElement.clientWidth };
       { const kk = hikayeKayit(); for (let n = 1; n <= 10; n++) kk.bilmeceler[n] = 1; }
       hikayeDefterCiz();
       const f = document.querySelector('#tur-defter .defter-fener-resim');
       o.tamFener1 = f ? f.getAttribute('src') : '';
       return o;
     }, KAYIT);
-    sina(`${dil} ${gen}px: defter Dostluk Haritası H10, 10 parçadan 4'ü açık, fener kıvılcım karesinde, yatay taşma yok`, () => { assert.equal(d.harita, true); assert.match(d.src, /hikaye-harita\.webp$/); assert.equal(d.parca, 10); assert.equal(d.acik, 4); assert.match(d.fener, /an-hikaye-fener-[23]\.webp$/); assert.equal(d.tasma, 0); });
+    sina(`${dil} ${gen}px: defter Dostluk Haritası H10, 50 parçalı tuval (damgasız kayıtta 0 açık, 5 × 2 ızgara yok), 4 bilmece çözülü, fener kıvılcım karesinde, yatay taşma yok`, () => { assert.equal(d.harita, true); assert.match(d.src, /hikaye-harita\.webp$/); assert.equal(d.tuval, 1); assert.equal(d.izgara, 0); assert.equal(d.parca, '50'); assert.equal(d.acik, '0'); assert.equal(d.cozulen, '4'); assert.match(d.fener, /an-hikaye-fener-[23]\.webp$/); assert.equal(d.tasma, 0); });
     await p.waitForTimeout(450);
     const tam = await p.evaluate(() => document.querySelector('#tur-defter .defter-fener-resim').getAttribute('src'));
     sina(`${dil}: 10 bilmece çözülünce fener yanar (4-6. kareler döner)`, () => { assert.match(d.tamFener1, /an-hikaye-fener-4\.webp$/); assert.match(tam, /an-hikaye-fener-[56]\.webp$/); });

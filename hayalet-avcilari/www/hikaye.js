@@ -505,6 +505,7 @@ function hikayePencereleriKapat() {
       el.innerHTML = "";
     }
   }
+  if (typeof haritaPerdeTemizle === "function") haritaPerdeTemizle();
 }
 
 // ---------- Bilmece ----------
@@ -617,6 +618,7 @@ function hikayeAdimlariCalistir(adimlar, bitince) {
 }
 
 function hikayeBolumBasladi() {
+  if (typeof haritaBolumBasladi === "function") haritaBolumBasladi();
   game.hatira = null;
   if (!game.dunyaTuru) return;
   const u = typeof turUlkesi === "function" ? turUlkesi() : null;
@@ -692,9 +694,11 @@ function hikayeKartHtml(key, sinif) {
     `<small dir="auto"><bdi>${escapeHtml(ad)}</bdi></small></div>`;
 }
 
-// Dostluk Haritası (H10): 5 × 2 parça, çözülen her bilmeceyle bir parça açılır (kilitli parça koyu örtülür); resmin kendisinde
-// parça çizgisi yoktur. Fener (A02): çözülen bilmeceye göre kıvılcım → parlak küre; hepsi çözülünce ışık saçar.
+// Dostluk Haritası (H10). HRT1: harita 50 yırtık parçadır, her ülkenin damgası bir parça açar (harita.js › haritaDefterHtml).
+// harita.js yüklenmediyse eski 5 × 2 örtülü yedek kalır (çözülen bilmece parça açar).
+// Fener (A02): çözülen bilmeceye göre kıvılcım → parlak küre; hepsi çözülünce ışık saçar.
 function hikayeHaritaHtml(v, k) {
+  if (typeof haritaDefterHtml === "function") return haritaDefterHtml(v, k);
   const src = hikayeResimSrc("hikaye-harita");
   if (!src) return "";
   const toplam = (v.bilmece || []).length || 10;
@@ -766,6 +770,7 @@ function hikayeDefterCiz() {
   el.innerHTML = html;
   hikayeFenerKur(el);
   hikayeAvciDoldur(el);
+  if (typeof haritaDefterKur === "function") haritaDefterKur(el);
 }
 
 function hikayeHatiraTikla(kod) {

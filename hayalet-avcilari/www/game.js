@@ -4944,6 +4944,7 @@ function durumGeldi(st) {
   if (game.baslangicBolum == null && typeof st.lvl === "number") game.baslangicBolum = st.lvl; // ilk durum: katıldığı bölüm
   const turdaUygulandi = game.dunyaTuru && turDurumGeldi(st); // damga, tur sonu ve müzik (dunya-turu.js)
   if (!turdaUygulandi && typeof st.lvl === "number" && st.lvl !== game.level) clientApplyLevel(st.lvl);
+  if (st.bd && !game.bossDefeated && typeof haritaBossYenildi === "function") haritaBossYenildi();
   if (st.lt && !game.levelTransitioning && typeof gec1Basla === "function") gec1Basla(); // kurucu bölümü bitirdi: kutlama
   game.bossDefeated = !!st.bd;
   game.bossSpawnTimer = st.bt || 0;
@@ -8450,6 +8451,7 @@ function update(dt, now) {
   }
   aldBekleyenleriGuncelle(performance.now()); // host onayı gelmezse eski davranış: 1,5 sn sonra yerel ödül
   if (typeof hikayeGuncelle === "function") hikayeGuncelle(); // hatıraya değme (mıknatıs çekmez)
+  if (typeof haritaGuncelle === "function") haritaGuncelle();
 
   // Parçacıklar
   for (let i = game.particles.length - 1; i >= 0; i--) {
@@ -8567,6 +8569,7 @@ function gec1Basla() {
   let caldi = false;
   try { if (typeof audio.hikayeSes === "function") caldi = !!audio.hikayeSes("rozet"); } catch (e) { caldi = false; }
   if (!caldi) { try { if (typeof audio.yildiz === "function") audio.yildiz(); else audio.levelUp(); } catch (e) { /* ses yoksa geçiş sürer */ } }
+  if (typeof haritaBolumTemiz === "function") haritaBolumTemiz();
 }
 
 // Tek kişilik akışı ilerletir; çevrimiçi zamanlama (lt + 1,8 sn) eskisi gibi kalır
@@ -8947,6 +8950,7 @@ function killGhost(g, idx) {
   if (g.isBoss) {
     if (bana) { game.totalCaught++; pgsHayalet(game.totalCaught); }
     game.bossDefeated = true;
+    if (typeof haritaBossYenildi === "function") haritaBossYenildi(g.x, g.y);
     showToast(t("👑 BOSS YENİLDİ! Kalan hayaletleri temizle!"));
     audio.bossDie();
     navigator.vibrate?.([100, 50, 100, 50, 200]);
@@ -9649,6 +9653,7 @@ function render() {
   // Toplanabilirler
   for (const p of game.pickups) drawPickup(ctx, p);
   if (typeof hikayeCiz === "function") hikayeCiz(ctx); // parlayan hatıra baloncuğu
+  if (typeof haritaDunyaCiz === "function") haritaDunyaCiz(ctx);
 
   // Mermiler
   for (const p of game.projectiles) drawProjectile(ctx, p);

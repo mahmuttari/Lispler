@@ -182,6 +182,7 @@
     <div class="hud-right">
       <div class="score">👻 <span id="ghost-count">0</span></div>
       <div class="coin">💰 <span id="run-para">0</span></div>
+      <button id="harita-cip" class="harita-cip" type="button" style="display:none" onclick="haritaCipTikla()"><canvas class="harita-cip-tuval" width="56" height="38" aria-hidden="true"></canvas><span class="harita-cip-sayi" dir="ltr">00</span></button>
       <div id="takim" class="takim"></div>
     </div>
   </div>
@@ -444,6 +445,7 @@
   <div id="tur-yakinda-perde" class="tur-yakinda-perde" style="display:none" role="dialog" aria-modal="true" aria-label="Yakında: Pamukkale"></div>
 </div>
 <!-- Damga ve uçak geçişi perdeleri (oyunun üstünde; dokunuşu geçirir) -->
+<div id="tur-harita" class="tur-perde harita-perde" aria-live="polite"></div>
 <div id="tur-damga" class="tur-perde" aria-live="polite"></div>
 <div id="tur-gecis" class="tur-perde" aria-live="polite"></div>
 <!-- Dünya Turu hikâyesi: varış/katılış sahnesi ve bilmece (hikaye.js) -->
@@ -597,6 +599,8 @@
 <script src="dunya-turu.js"></script>
 <script src="hikaye-veri.js"></script>
 <script src="hikaye.js"></script>
+<script src="harita-veri.js"></script>
+<script src="harita.js"></script>
 <script src="ulke-muzikleri.js"></script>
 <script src="muzik.js"></script>
 <script src="arkadaslar.js"></script>

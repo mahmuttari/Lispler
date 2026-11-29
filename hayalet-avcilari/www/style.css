@@ -2244,12 +2244,9 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 .hikaye-resim { position: relative; margin: -4px -4px 12px; border-radius: 12px; overflow: hidden; aspect-ratio: 3 / 2; max-height: 34vh; background: #1b1330; }
 .hikaye-resim > img:first-child { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hikaye-resim-sus { position: absolute; inset-inline-end: 4px; bottom: 2px; width: 26%; height: auto; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4)); }
-/* Defterde Dostluk Haritası: 5 × 2 parça, çözülen bilmeceyle açılır; köşede yanan fener */
+/* Defterde Dostluk Haritası: soluk iz + 50 yırtık parçalı tuval (HRT1, dosya sonundaki blok); köşede yanan fener */
 .defter-harita { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 3 / 2; background: #1b1330; border: 1px solid var(--cizgi-2); }
 .defter-harita > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.harita-izgara { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); }
-.harita-parca { background: rgba(14, 8, 30, 0.82); transition: opacity 0.4s ease; }
-.harita-parca.acik { opacity: 0; }
 .defter-fener { position: absolute; inset-inline-end: 6px; bottom: 6px; width: 22%; display: block; pointer-events: none; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5)); }
 .defter-fener-resim { display: block; width: 100%; height: auto; }
 .hikaye-sahne-alan {
@@ -2935,3 +2932,26 @@ body.bnr-acik .toast { top: calc(166px + var(--ust)); }
   .buf-ad { animation-name: bufAdSade; }
   @keyframes bufAdSade { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 }
+
+/* ====== HRT1: Dostluk Haritası ====== */
+.harita-kart { position: relative; width: min(92vw, 520px, calc((100vh - 230px) * 1.5)); min-width: 200px; aspect-ratio: 3 / 2; direction: ltr; border-radius: 12px; background: #cdb98c; pointer-events: auto; flex: none; box-shadow: 0 10px 32px #0009; }
+.harita-kart.fener { outline: 3px solid #ffd166; box-shadow: 0 0 32px #ffd16699; }
+.harita-perde { overflow: hidden; }
+.harita-perde.elle { pointer-events: auto; }
+.harita-silik { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .28; filter: grayscale(.85) sepia(.35); border-radius: inherit; }
+.harita-tuval { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+.defter-harita { direction: ltr; background: #cdb98c; }
+html[dir="rtl"] .defter-fener { inset-inline-end: auto; inset-inline-start: 6px; }
+.harita-ucan, .harita-inen { position: absolute; pointer-events: none; will-change: transform, opacity; }
+.harita-parilti, .defter-harita > img.harita-parilti { position: absolute; width: 96px; height: 96px; transform: translate(-50%, -50%); pointer-events: none; }
+.harita-sayac { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; background: rgba(16,9,34,.94); color: #fff7cc; unicode-bidi: isolate; font-weight: 800; }
+.harita-sayac-ikon { width: 24px; height: 24px; object-fit: contain; }
+.harita-kapat { position: absolute; top: -22px; inset-inline-end: -8px; width: 44px; height: 44px; border-radius: 50%; background: #201535; color: white; border: 1px solid #fff7cc; cursor: pointer; }
+.harita-cip { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; width: 62px; height: 34px; padding: 0; pointer-events: auto; color: white; font: inherit; background: rgba(10,5,24,.72); border: 1px solid rgba(255,255,255,.14); border-radius: 10px; box-shadow: 0 2px 10px #0006; cursor: pointer; }
+.harita-cip::after { content: ""; position: absolute; inset: -6px -1px; }
+.harita-cip-tuval { width: 28px; height: 19px; }
+.harita-kart.sars, .defter-harita.sars { animation: haritaSars 120ms ease; }
+.harita-cip.zipla { animation: haritaZipla 300ms ease; }
+@keyframes haritaSars { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+@keyframes haritaZipla { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .harita-kart.sars, .defter-harita.sars, .harita-cip.zipla { animation: none; } }

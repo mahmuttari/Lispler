@@ -110,6 +110,11 @@ try {
     assert.equal(new Set(await p.evaluate(() => [...document.querySelectorAll('.yc-oyuncu')].map((e) => getComputedStyle(e).borderTopColor))).size, 3, 'oyuncu başına ayrı çerçeve rengi');
   });
   await sina('BAR1 (f) kareler arası düğüm sayısı ve kimlikleri sabit, DOM değişmez', async () => {
+    // (a) ve (e) startGame'den sonra kopruAcik[0]'ı, (d) kopruAcik[1]'i açar: ycKapiGuncelle (game.js, BAR1 148f679, bilerek) her
+    // açılışta yc-acildi sınıfını 900 ms sonra kaldıran bir zamanlayıcı kurar. (a)'dan (f)'ye süre 900 ms'ye yaklaşınca o kaldırma
+    // ölçüm penceresine düşüyor ve kare güncellemesinden gelmeyen 1 mutasyon sayılıyordu (HEAD 2421837'de, HRT1 olmadan da 8 koşunun
+    // 4'ünde). Ölçümden önce bekleyen açılış zamanlayıcıları biter; beklenen mutasyon sayısı yine 0.
+    await p.waitForTimeout(1000);
     const r = await p.evaluate(async () => {
       const h = document.getElementById('yolculuk-hud');
       const once = [...h.querySelectorAll('.yc-oyuncu')];

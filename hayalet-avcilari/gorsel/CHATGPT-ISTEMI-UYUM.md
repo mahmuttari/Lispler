@@ -1145,6 +1145,35 @@ COPY OF THE PART: the camel's head appears ONLY in cell 2, never also painted on
 Evenly lit parts, no highlights that would look wrong when the part rotates by 8 degrees. No text.
 ```
 
+### F01: derede sıçrayan 6 balık türü (saydam, 6 hücre, her hücrede tek balık) — BLK2
+
+Kullanıcı (29 Kasım 2026): "balıkları çeşitlendirelim neden aynı balık zıplasın ayrıca balıklar küçük olsun aşırı büyük olmuş".
+Oyun balığı kodla sıçratır (yay, dönüş, halka, damla); resim yalnız tek bir balıktır. Ekler: `www/gorsel/an-balik-1.webp`, `www/gorsel/ulke-ZA-2.webp`.
+Kesim: 1-6 balik-tur-1 … balik-tur-6 (hepsi ortak ölçek: en uzun balığa göre en büyük kenar 96 px).
+
+```
+STYLE FOR THIS SHEET: match the attached fish picture and the attached prop exactly: the same cute, chunky, hand-painted 3D-cartoon
+look, the same colours and outline weight, one soft light from the UPPER LEFT. Original art only. The attached pictures are squashed
+into squares; keep the true proportions of the objects as you know them from the pictures.
+
+Sheet F01: SIX DIFFERENT SMALL CUTE FISH for a cute ghost-hunting game for children. TRANSPARENT background, grid 3 x 2 (512 px cells).
+Every cell holds exactly ONE fish, nothing else: seen from the SIDE, in a gentle leaping pose (body slightly curved like a banana,
+tail a little lower than the head), the NOSE POINTS TO THE RIGHT. NO water, NO foam, NO splash, NO drops, NO ripples, NO cast shadow,
+NO text, no letters, no numbers. Each fish is a clean separate cut-out.
+FRAMING IS CRITICAL: every fish must fit completely inside the central 380 x 380 px of its 512 px cell, with at least 66 px of empty
+transparent space on EVERY side (also on the right); nothing may touch or cross a cell border. If a drawing would be bigger, draw it
+smaller. The fish are different species and must be easy to tell apart at a glance, by colour and by shape:
+1. ORANGE CARP: chubby round orange-gold body, big soft fins, small whiskers.
+2. RAINBOW TROUT: slim silver-green body with a pink-red stripe along the side and tiny dark spots.
+3. YELLOW-AND-BLACK STRIPED FISH: deep flat body with bold vertical black and yellow bands, tall pointed dorsal fin.
+4. BLUE-AND-SILVER FISH: sleek torpedo body, deep blue back fading to a shiny silver belly, forked tail.
+5. PINK SALMON: plump pink-coral body, lighter pink belly, slightly hooked jaw, rounded tail.
+6. GREEN SPOTTED FISH: olive-green body with many round darker green spots, light yellow belly, wide fan tail.
+SCALE IS CRITICAL: same size for all fish: each fish is about 300 px long (nose to tail tip) in its cell, the chubby ones a little
+shorter. Do NOT enlarge any drawing to fill its cell: the cells are meant to look roomy. Friendly and bright, nothing scary, big
+shiny eyes. Evenly lit, no text.
+```
+
 ## 5. Kodlama notları (görev tanımı için)
 
 ### 5.1 Kesici (`araclar/gorsel_kes.py`)

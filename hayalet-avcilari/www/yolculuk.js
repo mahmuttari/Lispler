@@ -1756,7 +1756,12 @@ function yolculukBankSerit(z, egri, gy0, gy1) {
 // oyun kuralı değişmez. Kullanıcı (28 Kasım): "şelaleler daha uyumlu olsun dere ile ... derede de zıplayan balıklar olsun".
 // Balık: game.baliklar ({ x, y, bas, ayna, z }), harita değişince (_yolculukDuzen yeni) sıfırlanır; zaman şelalenin saatiyle.
 // Tohumlu sayaçla doğar (Math.random yok); yalnız görünen derede, köprüde ve şelalede değil; "az hareket"te hiç doğmaz.
-const BALIK = { sure: 1.15, adet: 6, olcek: 0.55, genis: 153, yuks: 192, suX: 76.5, suY: 165, enCok: 2, araMin: 2.5, araAz: 2.5 };
+// BLK2 (29 Kasım 2026, kullanıcı: "balıkları çeşitlendirelim neden aynı balık zıplasın ayrıca balıklar küçük olsun aşırı büyük olmuş"):
+// her sıçrama tohumlu bir tür seçer (balik-tur-1..6, art arda aynı tür olmaz); balık tek resimle KODLA sıçrar: parabolik yay,
+// burun hız yönüne döner, suya girişte ve çıkışta halka + damla. Kesimde en uzun balığın en büyük kenarı 96 px (ref); ekranda
+// uzun kenar 30 px (avcı ~68 px: ~%44). Tür resmi yoksa eski an-balik kare dizisi küçültülmüş boyda yedek olarak çizilir.
+const BALIK = { sure: 1.3, ucus: 0.9, tur: 6, ref: 96, uzun: 30, yay: 30, yatay: 26, enCok: 2, araMin: 2.5, araAz: 2.5,
+  adet: 6, olcek: 0.2, genis: 153, yuks: 192, suX: 76.5, suY: 165 };
 
 function yolculukBalikDogur(z, egri, cam, H, vy0, vy1, zaman, bolum, ulke) {
   if (!game.baliklar || game._baliklarDuzen !== game._yolculukDuzen) {
@@ -1801,11 +1806,18 @@ function yolculukBalikDogur(z, egri, cam, H, vy0, vy1, zaman, bolum, ulke) {
 
     const x = egri.merkez + egri.offset(y) + (r(2 * n + 1) * 2 - 1) * lim;
 
+    // tür: tohumlu; bir önceki sıçramayla aynıysa sıradaki türe kayar (art arda aynı balık yok)
+    let tur = Math.min(BALIK.tur - 1, Math.floor(yolculukRastgele(bolum, ulke, z.i, 800 + z._balikN) * BALIK.tur));
+    if (tur === z._balikSon) tur = (tur + 1) % BALIK.tur;
+    z._balikSon = tur;
     game.baliklar.push({
       x: x,
       y: y,
       bas: zaman,
       ayna: yolculukRastgele(bolum, ulke, z.i, 700 + z._balikN + n) < 0.5,
+      tur: tur,
+      // damlalar: [yatay hız çarpanı, yükseliş çarpanı] (tohumlu)
+      damla: [0, 1, 2].map((k) => [yolculukRastgele(bolum, ulke, z.i, 900 + z._balikN * 4 + k) * 2 - 1, 0.6 + 0.4 * yolculukRastgele(bolum, ulke, z.i, 950 + z._balikN * 4 + k)]),
       z: z.i
     });
     bulundu = true;
@@ -1832,29 +1844,64 @@ function yolculukBalikSil(zaman) {
   }
 }
 
+// Suya giriş/çıkış halkası (ellips, açılıp solar) ve 3 damla (küçük yaylar); k: efektin başından beri geçen sn
+function yolculukBalikSu(ctx, x, y, k, b, yon) {
+  const s = k / 0.45;
+  if (s < 0 || s > 1) return;
+  ctx.save();
+  ctx.globalAlpha = 0.75 * (1 - s);
+  ctx.strokeStyle = "#e8f6ff"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(x, y, 3 + 9 * s, 1.4 + 3.6 * s, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#f2faff";
+  for (const d of b.damla) {
+    const dx = d[0] * 9 * s + yon * 3 * s, dy = -(14 * d[1]) * 4 * s * (1 - s) * 1.0;
+    ctx.beginPath(); ctx.arc(x + dx, y + dy, 1.7 * (1 - 0.5 * s), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
 function yolculukBalikCiz(ctx, z, zaman) {
   if (!game.baliklar) return;
-  const w = BALIK.genis * BALIK.olcek;
-  const h = BALIK.yuks * BALIK.olcek;
-  const pivotX = w * BALIK.suX / BALIK.genis;
-  const pivotY = h * BALIK.suY / BALIK.yuks;
-
   for (const b of game.baliklar) {
     if (b.z !== z.i) continue;
-    const u = (zaman - b.bas) / BALIK.sure;
-    if (u < 0 || u > 1) continue;
-    const kare = 1 + Math.min(BALIK.adet - 1, Math.floor(u * BALIK.adet));
-    const sol = b.x - pivotX;
-    const ust = b.y - pivotY;
+    const t = zaman - b.bas;
+    if (t < 0 || t > BALIK.sure) continue;
+    const dir = b.ayna ? -1 : 1;
+    const u = t / BALIK.ucus;
+    const x0 = b.x - dir * BALIK.yatay / 2, x1 = b.x + dir * BALIK.yatay / 2;
+    const im = typeof gorsel === "function" ? gorsel(`balik-tur-${b.tur + 1}`) : null;
 
-    if (b.ayna) {
-      ctx.save();
-      ctx.translate(b.x, 0);
-      ctx.scale(-1, 1);
-      animCiz(ctx, "balik", kare, -pivotX, ust, w, h);
-      ctx.restore();
-    } else {
-      animCiz(ctx, "balik", kare, sol, ust, w, h);
+    if (im) {
+      if (u >= 0 && u <= 1) {
+        const px = x0 + dir * BALIK.yatay * u, py = b.y - BALIK.yay * 4 * u * (1 - u);
+        // burun hız yönüne: çıkışta yukarı, tepede yatay, inişte aşağı (yerel x = hareket yönü)
+        const aci = Math.atan2(-BALIK.yay * 4 * (1 - 2 * u), BALIK.yatay);
+        const k = BALIK.uzun / BALIK.ref;
+        const w = (im.naturalWidth || im.width) * k, h = (im.naturalHeight || im.height) * k;
+        ctx.save();
+        // yüzeyin altı kesilir: balık sudan çıkıyor / suya giriyor görünür
+        ctx.beginPath(); ctx.rect(b.x - 80, b.y - 120, 160, 120 + 1); ctx.clip();
+        ctx.translate(px, py);
+        ctx.scale(dir, 1);
+        ctx.rotate(aci);
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(im, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+      yolculukBalikSu(ctx, x0, b.y, t, b, -dir);
+      yolculukBalikSu(ctx, x1, b.y, t - BALIK.ucus, b, dir);
+    } else if (u <= 1) {
+      // yedek: eski kare dizisi, küçültülmüş (tür resmi yok ya da yüklenmedi)
+      const w = BALIK.genis * BALIK.olcek, h = BALIK.yuks * BALIK.olcek;
+      const pivotX = w * BALIK.suX / BALIK.genis, pivotY = h * BALIK.suY / BALIK.yuks;
+      const kare = 1 + Math.min(BALIK.adet - 1, Math.floor(u * BALIK.adet));
+      if (b.ayna) {
+        ctx.save(); ctx.translate(b.x, 0); ctx.scale(-1, 1);
+        animCiz(ctx, "balik", kare, -pivotX, b.y - pivotY, w, h);
+        ctx.restore();
+      } else {
+        animCiz(ctx, "balik", kare, b.x - pivotX, b.y - pivotY, w, h);
+      }
     }
   }
 }

@@ -77,7 +77,7 @@ const sayfa = async (azHareket) => {
       game.W = 600; game.H = 900; game.camera = { x: eg.merkez - 300, y: Math.max(0, y0 - 450) };
       const cv = document.createElement('canvas'); cv.width = 600; cv.height = 900; const x = cv.getContext('2d');
       const ad = x.drawImage.bind(x); let kare = 0; const disari = [];
-      x.drawImage = (im, ...a) => { if (im && im.src && /an-balik-\d/.test(im.src)) kare++; return ad(im, ...a); };
+      x.drawImage = (im, ...a) => { if (im && im.src && /(an-balik-\d|balik-tur-\d)/.test(im.src)) kare++; return ad(im, ...a); };
       const bas = performance.now(); let ornek = 0;
       const tur = () => {
         yolculukGecitCiz(x);

@@ -1331,6 +1331,36 @@ def parca_paftalari(liste, yer):
             print(f'✓ {pafta} (parçalar: {obje}, ölçek {oran:.4f})')
 
 
+def balik_turleri(liste):
+    """F01 (BLK2): derede sıçrayan 6 balık türü, her hücrede tek balık, saydam. Altısı AYNI ölçekle kesilir: en uzun balığın
+    en büyük kenarı 96 px (ölçek en büyük kutuya göre tek; sazan kısa, alabalık uzun kalır). Çıktı balik-tur-1 … balik-tur-6."""
+    if not secili_mi('F01'):
+        return
+    yol = os.path.join(HAMZEMIN, 'F01.png')
+    if not os.path.exists(yol):
+        return
+    resim = Image.open(yol).convert('RGBA')
+    if resim.size != (1536, 1024):
+        sys.exit(f'F01: boyut {resim.size}, 1536 × 1024 olmalı')
+    hucreler = []
+    for i in range(6):
+        x0, y0 = (i % 3) * 512, (i // 3) * 512
+        hucre = resim.crop((x0, y0, x0 + 512, y0 + 512))
+        hucre = kirinti_sil(soluklari_sil(hucre))  # önce hafif pus ve kopuk kırıntılar silinir, kenar denetimi ondan sonra
+        kutu = hucre.getbbox()
+        if kutu and (kutu[0] <= 1 or kutu[1] <= 1 or kutu[2] >= 511 or kutu[3] >= 511):
+            sys.exit(f'F01 hücre {i + 1} hücre kenarına değiyor {kutu}: balık komşu hücreye taşmış olabilir, paftayı yeniden ürettir')
+        if not kutu:
+            sys.exit(f'F01 hücre {i + 1} boş')
+        hucreler.append(hucre.crop(kutu))
+    oran = 96 / max(max(h.size) for h in hucreler)
+    for n, h in enumerate(hucreler, 1):
+        h = h.resize((max(1, round(h.width * oran)), max(1, round(h.height * oran))), Image.LANCZOS)
+        h.save(os.path.join(CIKTI, f'balik-tur-{n}.webp'), 'WEBP', quality=88, method=6)
+        liste[f'balik-tur-{n}'] = [h.width, h.height]
+    print(f'✓ F01 (balık türleri: 6, ölçek {oran:.4f})')
+
+
 def ek_kes():
     """Yalnız ek paftaları (K01–K04) ve hatıraları (H01–H09) keser; öbür görsellere dokunmaz, liste.js'e ekler.
     Kullanım: python3 hayalet-avcilari/araclar/gorsel_kes.py --ek [PAFTA …]  (pafta verilirse yalnız onlar kesilir)"""
@@ -1345,6 +1375,7 @@ def ek_kes():
     animasyonlar(liste)
     ANIMASYON.clear(); ANIMASYON.update(eski_anim)
     parca_paftalari(liste, parca_yer)
+    balik_turleri(liste)
     ek_hucreler(liste)
     yol_hucreleri(liste)
     doku_hucreleri(liste)

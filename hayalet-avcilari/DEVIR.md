@@ -1,4 +1,20 @@
-# Hayalet Avcıları: devir notu (29 Kasım 2026, akşam)
+# Hayalet Avcıları: devir notu (29 Kasım 2026, gece)
+
+## 29 Kasım 2026 gece (bulut) — "Zemin takılmasını da düzelt, sonra yayınla" · 3.22.1 (62)
+- **d4a7488 ZEM-T:** zemin parçası (telefonda 1024² tuval) artık adım adım kuruluyor (parcaAdimlari / yolBenekleriAdim
+  üreteçleri; bindirme 4+4 şerit). Çevre halkası oyunda 3 ms, oyun dışında 12 ms bütçeyle kuruluyor. Ekrana giren yarım
+  parçanın kalan adımları tamamlanıyor, zemin silinince yarım iş atılıyor. Yol katmanı tuvali yeniden kullanılıyor.
+  Çizim piksel piksel aynı. Ölçüm (harita gezintisi, 1135 kare): 1× en uzun 19 → 6,5 ms, 6× 107 → 34 ms.
+  test/zemt (10).
+  - Kalan: bu kapta tuval yazılımsal; katmanın ertelenen boyaması ilk bindirme adımına yığılıyor (6×'te ~34 ms).
+    Telefonda bu boyama GPU'da. Daha da bölmek için katman 4 banda ayrılabilir; şimdilik yapılmadı.
+  - Denenip bırakıldı: adım sonunda tuvali 1×1'e çizerek boşaltmak, anlık kopya ve yeniden kopya yüzünden parça
+    süresini 12 → 61 ms yaptı.
+- **2988099 3.22.1 (62):** sürüm notu (🚀 akıcı oyun, 🧊 3D yavaş telefonda da 3D + 3.22.0'ın 🏛️ 🗺️ 📦 🏠 satırları; es 494/500).
+  AAB koşu 46299177680. Play isteği 9a160f4. **YAYINLANDI:** koşu 46301558870, üretim 3.22.0 (61) → 3.22.1 (62) completed %100, düzenleme onaylandı, incelemeye gönderildi. Firebase kuralları değişmedi.
+- Kaza: bir komutta yanlışlıkla `rm -f /dev/null` çalıştı; aygıt yaklaşık bir dakika sonra `mknod -m 666 c 1 3`
+  ile geri kuruldu (o arada arka planda iş yoktu).
+- Deneme sayfası sürüm 10 (S/deneme-yeni9; değişen 7 dosya).
 
 ## 29 Kasım 2026 akşam (bulut) — "Biz bunları 3d yaptık" ve "Hafif donarak oynamaya başladı"
 - **da2973f UC3K:** yavaşlıkta 3D artık kapanmıyor, hafif kipe geçiyor: eksik duruşa en yakın pişmiş duruş basılıyor,

@@ -819,18 +819,21 @@
   }
   // Duvar: resim dönmez, kırpılmaz; tamamı görünür, en-boy oranı korunur, taban yerde.
   // Yatayda parçalar yan yana (en çok ±%15 esnetme), dikeyde yukarıdan aşağı ~%30 örtüşerek yığılır.
+  // FIX4: kulenin ayağı (resmin alt %30'u) çarpışma kutusunun içinde kalır: dikeyde üst kule aşağı iner, yatayda kuleler içeri
+  // alınır, sığmazsa ortada tek kule. Çizilen kule dikdörtgenleri B._duvarYerlesim'e yazılır (örtme solması bunlara bakar).
+  const KULE_AYAK = 0.3;
   function duvarResmi(ctx, w, h, p, B, duvarK, kuleK, dikeyK) {
-    // Çarpışma alanı (ön yüz derinliği dahil) yumuşak gölgeyle boyanır: görünmez duvara çarpılmasın
+    B._duvarYerlesim = { kuleler: [], kutu: [0, 0, w, h] };
     const d = B.derinlik || 0;
     doldur(ctx, B, "rgba(0,0,0,0.25)");
     if (d) doldur(ctx, B, "rgba(0,0,0,0.25)", 0, d);
-    // K18: dikey duvarın kendi resmi varsa yatay resim yığılmaz (kullanıcı: "üst üste binmiş gibi görünüyor")
     if (h >= 1.3 * w && dikeyK && dikeyDuvarResmi(ctx, w, h, engelGorsel(dikeyK))) return [];
     const im = engelGorsel(duvarK);
     if (!im) return [];
     const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
     if (!(iw > 0 && ih > 0)) return [];
     const ar = iw / ih, dikey = h >= 1.3 * w, yatay = w >= 1.3 * h;
+    let tasan = null;
     if (yatay) {
       const kh = Math.max(4, h), temel = Math.max(4, kh * ar);
       const lor = Math.ceil(w / temel / 1.15 - 1e-9), hir = Math.floor(w / temel / 0.85 + 1e-9);
@@ -839,12 +842,11 @@
       const pw = w / n;
       for (let i = 0; i < n; i++) ctx.drawImage(im, i * pw, 0, pw, kh);
     } else {
-      // Dikey ve kareye yakın duvar: resim dik, genişliğe ölçekli; yukarıdan aşağı ~%30 örtüşerek yığılır, kutunun
-      // tamamını kaplar (kareye yakın duvarda tek "contain" parça üstü boş bırakıyordu: görünmeyen duvara çarpılıyordu).
-      // Resim kutudan uzunsa tek parça, tabanı kutunun tabanında.
       const pw = Math.max(4, w), ph = Math.max(4, pw * ih / iw), adim = ph * 0.7;
-      if (ph >= h) ctx.drawImage(im, 0, h - ph, pw, ph);
-      else {
+      if (ph >= h) {
+        ctx.drawImage(im, 0, h - ph, pw, ph);
+        tasan = [0, h - ph, pw, ph];
+      } else {
         let y = 0;
         ctx.drawImage(im, 0, y, pw, ph);
         while (y + ph < h - 0.5) { y = Math.min(y + adim, h - ph); ctx.drawImage(im, 0, y, pw, ph); if (y >= h - ph - 1e-6) break; }
@@ -855,10 +857,34 @@
       const ki = kim.naturalWidth || kim.width, kj = kim.naturalHeight || kim.height;
       if (ki > 0 && kj > 0) {
         const kalin = dikey ? w : h, kh = Math.max(8, kalin * 1.6), kw = kh * ki / kj;
-        const uclar = dikey ? [[w / 2, 0], [w / 2, h]] : [[0, h], [w, h]];
-        for (const [x, y] of uclar) ctx.drawImage(kim, x - kw / 2, y - kh, kw, kh);
+        let uclar;
+        if (dikey) {
+          uclar = [[w / 2, Math.min(h, kh * KULE_AYAK)], [w / 2, h]];
+        } else {
+          const ic = kw / 2;
+          if (w < kw * 1.5) uclar = [[w / 2, h]];
+          else uclar = [[ic, h], [w - ic, h]];
+        }
+        for (const [x, y] of uclar) {
+          ctx.drawImage(kim, x - kw / 2, y - kh, kw, kh);
+          B._duvarYerlesim.kuleler.push([x - kw / 2, y - kh, kw, kh]);
+        }
       }
     }
+    let x0 = 0, y0 = 0, x1 = w, y1 = h;
+    if (tasan) {
+      if (tasan[1] < y0) y0 = tasan[1];
+      if (tasan[1] + tasan[3] > y1) y1 = tasan[1] + tasan[3];
+    }
+    const kl = B._duvarYerlesim.kuleler;
+    for (let i = 0; i < kl.length; i++) {
+      const k = kl[i];
+      if (k[0] < x0) x0 = k[0];
+      if (k[1] < y0) y0 = k[1];
+      if (k[0] + k[2] > x1) x1 = k[0] + k[2];
+      if (k[1] + k[3] > y1) y1 = k[1] + k[3];
+    }
+    B._duvarYerlesim.kutu = [x0, y0, x1 - x0, y1 - y0];
     return [];
   }
   // K18 dikey duvar: resim genişliğe ölçeklenir, tek parça çizilir; kutu resimden uzunsa üç dilim (üst başlık, ortadaki
@@ -1186,13 +1212,34 @@
     const px = game.player.x;
     return x < px + 160 && x + w > px - 160;
   }
-  // Ön nesne oyuncunun 30×60 gövde kutusunu örtüyorsa 0.5 saydamlığa, örtmüyorsa 1'e yumuşak geçiş.
-  function zem3aAlfa(o, x, y, w, h) {
+  // Ön nesne avcının ya da botun 30×60 gövde kutusunu örtüyorsa 0.5 saydamlığa, örtmüyorsa 1'e yumuşak geçiş.
+  // kutular verilmişse (duvarın çizilen kule dikdörtgenleri, FIX4) sınama tek kutu yerine bunlarla yapılır.
+  function zem3aAlfa(o, x, y, w, h, kutular) {
     const p = (typeof game !== "undefined" && game && game.player) || null;
+    const b = (typeof game !== "undefined" && game && game.bot) || null;
     let hedef = 1;
+    const kullan = kutular && kutular.length > 0;
     if (p && !p.dead) {
       const px = p.x, py = p.y;
-      if (x < px + 15 && x + w > px - 15 && y < py && y + h > py - 60) hedef = 0.5;
+      if (kullan) {
+        for (let i = 0; i < kutular.length; i++) {
+          const k = kutular[i];
+          if (k[0] < px + 15 && k[0] + k[2] > px - 15 && k[1] < py && k[1] + k[3] > py - 60) { hedef = 0.5; break; }
+        }
+      } else if (x < px + 15 && x + w > px - 15 && y < py && y + h > py - 60) {
+        hedef = 0.5;
+      }
+    }
+    if (hedef === 1 && b && !b.dead) {
+      const bx = b.x, by = b.y;
+      if (kullan) {
+        for (let i = 0; i < kutular.length; i++) {
+          const k = kutular[i];
+          if (k[0] < bx + 15 && k[0] + k[2] > bx - 15 && k[1] < by && k[1] + k[3] > by - 60) { hedef = 0.5; break; }
+        }
+      } else if (x < bx + 15 && x + w > bx - 15 && y < by && y + h > by - 60) {
+        hedef = 0.5;
+      }
     }
     const simdi = performance.now();
     const dt = o._solmaSon ? Math.max(0, Math.min(100, simdi - o._solmaSon)) : 16;
@@ -1203,6 +1250,23 @@
     if (Math.abs(hedef - s) <= 0.05) s = hedef;
     o._solma = s;
     return s;
+  }
+  // FIX4: duvarın dünya koordinatındaki örtme dikdörtgenleri (çarpışma kutusu + çizilen kuleler); kule yoksa null
+  function zem3aDuvarKutulari(o) {
+    const y = o.bicim && o.bicim._duvarYerlesim;
+    if (!y || !y.kuleler || y.kuleler.length === 0) return null;
+    if (o._solmaKutularKaynak !== y || o._solmaKutularX !== o.x || o._solmaKutularY !== o.y) {
+      const liste = [[o.x, o.y, o.w, o.h]];
+      for (let i = 0; i < y.kuleler.length; i++) {
+        const k = y.kuleler[i];
+        liste.push([o.x + k[0], o.y + k[1], k[2], k[3]]);
+      }
+      o._solmaKutular = liste;
+      o._solmaKutularKaynak = y;
+      o._solmaKutularX = o.x;
+      o._solmaKutularY = o.y;
+    }
+    return o._solmaKutular;
   }
   window.ZEM3A = { refY: zem3aRefY, onKutu: zem3aOnKutu, alfa: zem3aAlfa };
 
@@ -1734,14 +1798,16 @@
     for (const o of duvarSirasi()) {
       if (!gor(o, 8)) continue;
       // Objede görsel kutu = çizilen resmin hedef dikdörtgeni (dünya koordinatı); taban çizgisi çarpışma kutusunun altı
-      const q = o.bicim && o.bicim._objeYerlesim && o.bicim._objeYerlesim.kayit && o.bicim._objeYerlesim.kayit[0];
+      // FIX4: duvarda çizilen kutu (uç kuleleri, taşan dik parça) çarpışma kutusundan büyüktür
+      const dv = o.bicim && o.bicim._duvarYerlesim, dk = dv ? zem3aDuvarKutulari(o) : null;
+      const q = (o.bicim && o.bicim._objeYerlesim && o.bicim._objeYerlesim.kayit && o.bicim._objeYerlesim.kayit[0]) || (dv && dv.kutu);
       const kx = q ? o.x + q[0] : o.x, ky = q ? o.y + q[1] : o.y, kw = q ? q[2] : o.w, kh = q ? q[3] : o.h;
       const on = zem3aOnKutu(kx, ky, kw, kh, o.y + o.h);
       if (kip === "arka" && on) continue; // ön sırada çizilecek
       if (kip === "on" && !on) continue;
       if (!on) o._solma = 1; // arka nesne hiç solmaz
       const eskiAlfa = ctx.globalAlpha;
-      if (on) { const a = zem3aAlfa(o, kx, ky, kw, kh); if (a !== 1) ctx.globalAlpha = eskiAlfa * a; }
+      if (on) { const a = zem3aAlfa(o, kx, ky, kw, kh, dk); if (a !== 1) ctx.globalAlpha = eskiAlfa * a; }
       const P = objeParcaAl(o);
       if (P) { // ANM2: parçalı obje (resimCiz'i objeParcaCiz kendisi çağırır); kare başına en çok 3 pencere
         let du = objeParcaDurum(o, zaman, P);

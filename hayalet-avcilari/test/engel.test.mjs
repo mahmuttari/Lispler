@@ -48,18 +48,20 @@ try {
     online.mode = 'client'; game.player.x = 1300; game.player.y = 900; buildWalls(); const h2 = harita();
     online.mode = null;
     o.ayniHarita = h1 === h2;
-    // Engelin ortasına konmuş hayalet birkaç karede dışarı çıkmalı
+    // Engelin ortasına konmuş hayalet dışarı çıkmalı. FIX4 (29 Kasım 2026): ışınlanmak yerine süzülerek çıkar (g._suzul);
+    // "birkaç kare" (20 kare, freeSpot ışınlaması) yerine en çok 2 sn (125 kare) ve hiçbir karede 8 px'ten uzun adım yok.
     game.level = 3; buildWalls(); game.player.x = 800; game.player.y = 600; ensurePlayerSafe();
     game.player.invuln = 1e9; game.bossSpawnTimer = 1e9;
     const w = game.walls[4];
     const g0 = { x: w.x + w.w / 2, y: w.y + w.h / 2, r: 22, speed: 60, hp: 1, maxHp: 1, size: 40 };
     game.ghosts = [g0];
     let t = performance.now();
-    for (let i = 0; i < 20; i++) { t += 16; update(0.016, t); game.ghosts = game.ghosts.filter((g) => g === g0); }
-    o.kurtuldu = !icinde(g0);
+    let enAdim = 0;
+    for (let i = 0; i < 125 && (i < 20 || icinde(g0)); i++) { const x = g0.x, y = g0.y; t += 16; update(0.016, t); game.ghosts = game.ghosts.filter((g) => g === g0); enAdim = Math.max(enAdim, Math.hypot(g0.x - x, g0.y - y)); }
+    o.kurtuldu = !icinde(g0); o.enAdim = enAdim;
     // Fanatik gücüyle uzun oyun: hiçbir karede engele gömülü hayalet olmamalı, bölümler geçilmeli
     game.paused = false; startGame(); game.running = false;
-    let kare = 0, gomuluKare = 0; t = performance.now();
+    let kare = 0, gomuluKare = 0, enUzunGomulu = 0; t = performance.now();
     while (game.level < 8 && kare < 40000) {
       kare++; t += 50;
       Object.assign(game.player, { invuln: 1e9, hp: 3, damage: 4, range: 2600, fireDelay: 60 });
@@ -75,15 +77,19 @@ try {
       // Yolculuk haritasında (Y1a) hayaletler hâlâ dünya kenarlarından doğar; bölgeler arası köprü ağzını
       // bulamayınca bölüm kendiliğinden bitmez. Sınama engele gömülme ölçtüğü için bölümler zorla ilerletilir.
       if (kare % 3000 === 0) nextLevel();
-      if (game.ghosts.some(icinde)) gomuluKare++;
+      // FIX4: süzülen hayalet (g._suzul) engelin içinden geçerken gömülü sayılmaz; ama hiçbir hayalet 3 sn'den uzun gömülü kalamaz
+      if (game.ghosts.some((g) => icinde(g) && !g._suzul)) gomuluKare++;
+      for (const g of game.ghosts) { g.__gomT = icinde(g) ? (g.__gomT || 0) + 0.05 : 0; if (g.__gomT > enUzunGomulu) enUzunGomulu = g.__gomT; }
     }
-    o.uzun = { kare, bolum: game.level, gomuluKare };
+    o.uzun = { kare, bolum: game.level, gomuluKare, enUzunGomulu };
     return o;
   });
   console.log(JSON.stringify(s));
   assert.deepEqual(s.dogma, { gomulu: 0, boss: 0, minik: 0 }, 'doğan hayalet engelin içinde');
   assert.equal(s.ayniHarita, true, 'çevrimiçi oyunda host ile katılanın haritası farklı');
   assert.equal(s.kurtuldu, true, 'engele gömülü hayalet dışarı çıkmadı');
+  assert.ok(s.enAdim <= 8, `gömülü hayalet ışınlandı: ${s.enAdim} px`);
+  assert.ok(s.uzun.enUzunGomulu <= 3, `bir hayalet ${s.uzun.enUzunGomulu} sn engelin içinde kaldı`);
   assert.equal(s.uzun.gomuluKare, 0, 'oyun sırasında engele gömülü hayalet görüldü');
   assert.ok(s.uzun.bolum >= 8, `bölümler geçilemedi (bölüm ${s.uzun.bolum})`);
   assert.deepEqual(hatalar, [], 'sayfa hatası');

@@ -3193,6 +3193,7 @@ function drawGhost(ctx, g) {
   const size = g.size, hp = g.hp, maxHp = g.maxHp;
   ctx.save();
   ctx.translate(g.x, g.y);
+  if (g._suzul) ctx.globalAlpha *= 0.55; // FIX4: süzülen hayalet yarı saydam
   // Yuvadan belirme (KAY1): 0.6 sn içinde büyüyüp saydamdan tam görünür
   if (g.cikis > 0) {
     const k = Math.max(0, Math.min(1, 1 - g.cikis / 0.6));
@@ -6904,68 +6905,164 @@ function hayaletYakinYer(x, y, r) {
   return null;
 }
 
-// 20 px ızgarada BFS: hedefe doğru ilk ara nokta (yaklaşık 40 px ileride). Yol yoksa null.
-function hayaletBfsYon(sx, sy, tx, ty, r) {
-  const HUC = 20, x0 = 40, y0 = 40;
-  const nx = Math.max(2, Math.ceil((game.worldW - 80) / HUC));
-  const ny = Math.max(2, Math.ceil((game.worldH - 80) / HUC));
-  const hucre = (i) => ({ x: x0 + (i % nx) * HUC, y: y0 + Math.floor(i / nx) * HUC });
-  const bul = (x, y) => Math.max(0, Math.min(ny - 1, Math.round((y - y0) / HUC))) * nx + Math.max(0, Math.min(nx - 1, Math.round((x - x0) / HUC)));
-  const bas = bul(sx, sy), hedef = bul(tx, ty);
-  const ata = new Int32Array(nx * ny).fill(-1);
-  ata[bas] = bas;
-  const kuyruk = [bas];
-  let en = bas, enD = Infinity;
-  for (let q = 0; q < kuyruk.length && q < 12000; q++) {
-    const c = kuyruk[q], hc = hucre(c), dd = Math.hypot(hc.x - tx, hc.y - ty);
-    if (dd < enD) { enD = dd; en = c; }
-    if (c === hedef) { en = c; break; }
-    const ix = c % nx, iy = Math.floor(c / nx);
-    for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      const jx = ix + ox, jy = iy + oy;
-      if (jx < 0 || jy < 0 || jx >= nx || jy >= ny) continue;
-      const j = jy * nx + jx;
-      if (ata[j] !== -1) continue;
-      const hj = hucre(j);
-      if (collidesWalls(hj.x, hj.y, r)) { ata[j] = -2; continue; }
-      ata[j] = c; kuyruk.push(j);
-    }
+const HYOL_HUC = 20;
+const HYOL_MENZIL = 50;        // BFS hedeften en çok 50 hücre (1000 px) yayılır; daha uzaktaki hayalet dümdüz gelir
+const HYOL_SONSUZ = 65535;
+const SUZUL_BEKLE = 1.5;
+const SUZUL_HIZ = 70;
+const hayaletIzgaralar = new Map();
+const hayaletAlanlar = [];
+let hayaletIzgaraSurum = 0, hayaletKuyruk = null; // BFS kuyruğu yeniden kullanılır
+
+// Yarıçapa ve haritaya göre tembel çarpışma ızgarası.
+function hayaletIzgara(r) {
+  const kopru = (game.kopruAcik || []).join(",");
+  let G = hayaletIzgaralar.get(r);
+  if (!G || G.walls !== game.walls || G.wallCount !== game.walls.length ||
+      G.w !== game.worldW || G.h !== game.worldH || G.kopru !== kopru) {
+    const nx = Math.ceil(game.worldW / HYOL_HUC), ny = Math.ceil(game.worldH / HYOL_HUC);
+    G = { nx, ny, kapali: new Int8Array(nx * ny).fill(-1), surum: ++hayaletIzgaraSurum,
+      walls: game.walls, wallCount: game.walls.length, w: game.worldW, h: game.worldH, kopru };
+    hayaletIzgaralar.set(r, G);
   }
-  const yol = [];
-  for (let c = en; c !== bas && ata[c] >= 0 && yol.length < 3000; c = ata[c]) yol.push(c);
-  if (!yol.length) return null;
-  yol.reverse();
-  return { nokta: hucre(yol[Math.min(yol.length - 1, 2)]) };
+  return G;
 }
 
-// Sıkışan hayaleti 120 px içinde ızgarada ulaşılabilir, yolu açık en yakın hücreye taşımak için nokta arar.
-function hayaletKurtarmaNoktasi(g) {
-  const HUC = 20, x0 = 40, y0 = 40;
-  const nx = Math.max(2, Math.ceil((game.worldW - 80) / HUC));
-  const ny = Math.max(2, Math.ceil((game.worldH - 80) / HUC));
-  const hucre = (i) => ({ x: x0 + (i % nx) * HUC, y: y0 + Math.floor(i / nx) * HUC });
-  const bul = (x, y) => Math.max(0, Math.min(ny - 1, Math.round((y - y0) / HUC))) * nx + Math.max(0, Math.min(nx - 1, Math.round((x - x0) / HUC)));
-  const bas = bul(g.x, g.y);
-  const ata = new Int32Array(nx * ny).fill(-1);
-  ata[bas] = bas;
-  const kuyruk = [bas];
-  let en = null, enD = Infinity;
-  for (let q = 0; q < kuyruk.length; q++) {
-    const c = kuyruk[q], hc = hucre(c), dd = Math.hypot(hc.x - g.x, hc.y - g.y);
-    if (dd > 140) continue;
-    if (dd > 1 && !collidesWalls(hc.x, hc.y, g.r) && hayaletYolAcik(hc.x, hc.y, g.r) && dd < enD) { enD = dd; en = hc; }
-    const ix = c % nx, iy = Math.floor(c / nx);
-    for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      const jx = ix + ox, jy = iy + oy;
-      if (jx < 0 || jy < 0 || jx >= nx || jy >= ny) continue;
-      const j = jy * nx + jx;
-      if (ata[j] !== -1) continue;
-      const hj = hucre(j);
-      if (collidesWalls(hj.x, hj.y, g.r)) { ata[j] = -2; continue; }
-      ata[j] = c; kuyruk.push(j);
+function hayaletHucreKapali(G, r, ix, iy) {
+  if (ix < 0 || iy < 0 || ix >= G.nx || iy >= G.ny) return true;
+  const c = iy * G.nx + ix;
+  if (G.kapali[c] < 0) {
+    G.kapali[c] = collidesWalls((ix + 0.5) * HYOL_HUC, (iy + 0.5) * HYOL_HUC, r) ? 1 : 0;
+  }
+  return G.kapali[c] === 1;
+}
+
+function hayaletGorus(G, r, x0, y0, x1, y1) {
+  const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 10));
+  for (let i = 0; i <= n; i++) {
+    const ix = Math.floor((x0 + (x1 - x0) * i / n) / HYOL_HUC);
+    const iy = Math.floor((y0 + (y1 - y0) * i / n) / HYOL_HUC);
+    if (hayaletHucreKapali(G, r, ix, iy)) return false;
+  }
+  return true;
+}
+
+// Hedeften yayılan ortak uzaklık alanı.
+function hayaletAlan(G, r, tx, ty, now) {
+  const hx = Math.floor(tx / HYOL_HUC), hy = Math.floor(ty / HYOL_HUC);
+  const hucre = hy * G.nx + hx;
+  for (const k of hayaletAlanlar) {
+    if (k.r !== r || k.surum !== G.surum) continue;
+    if (k.hucre === hucre || (now - k.t < 400 &&
+        Math.abs(k.hucre % G.nx - hx) <= 1 && Math.abs(Math.floor(k.hucre / G.nx) - hy) <= 1)) return k.alan;
+  }
+  const alan = new Uint16Array(G.nx * G.ny).fill(HYOL_SONSUZ);
+  if (!hayaletKuyruk || hayaletKuyruk.length < alan.length) hayaletKuyruk = new Int32Array(alan.length);
+  const kuyruk = hayaletKuyruk;
+  let son = 0;
+  for (let iy = hy - 2; iy <= hy + 2; iy++) {
+    for (let ix = hx - 2; ix <= hx + 2; ix++) {
+      if (hayaletHucreKapali(G, r, ix, iy)) continue;
+      const c = iy * G.nx + ix;
+      alan[c] = 0; kuyruk[son++] = c;
     }
   }
-  return en;
+  for (let q = 0; q < son; q++) {
+    const c = kuyruk[q], ix = c % G.nx, iy = Math.floor(c / G.nx);
+    for (let oy = -1; oy <= 1; oy++) {
+      for (let ox = -1; ox <= 1; ox++) {
+        const jx = ix + ox, jy = iy + oy, j = jy * G.nx + jx;
+        if (Math.abs(jx - hx) > HYOL_MENZIL || Math.abs(jy - hy) > HYOL_MENZIL) continue;
+        if (alan[j] !== HYOL_SONSUZ || hayaletHucreKapali(G, r, jx, jy)) continue;
+        if (ox && oy && (hayaletHucreKapali(G, r, jx, iy) || hayaletHucreKapali(G, r, ix, jy))) continue;
+        alan[j] = alan[c] + 1; kuyruk[son++] = j;
+      }
+    }
+  }
+  if (hayaletAlanlar.length >= 6) hayaletAlanlar.shift();
+  hayaletAlanlar.push({ r, surum: G.surum, hucre, t: now, alan });
+  return alan;
+}
+
+const hayaletMesafe = (x, y, r) => engelMesafesi(game.walls, x, y, r);
+function hayaletHareket(g, tx, ty, hedefVar, hiz, dt, now, itmeAktif) {
+  const r = g.r, G = hayaletIzgara(r);
+  if (g._suzul) {
+    g._suzul.t += dt;
+    const dx = tx - g.x, dy = ty - g.y, d = Math.hypot(dx, dy);
+    if (d > 2) {
+      const adim = Math.min(d, Math.max(hiz, SUZUL_HIZ) * dt);
+      g.x += dx / d * adim; g.y += dy / d * adim;
+    }
+    g.x = Math.max(30 + r, Math.min(game.worldW - 30 - r, g.x));
+    g.y = Math.max(30 + r, Math.min(game.worldH - 30 - r, g.y));
+    if (g._suzul.t >= 0.3 && !collidesWalls(g.x, g.y, r) &&
+        (hayaletGorus(G, r, g.x, g.y, tx, ty) ||
+         hayaletAlan(G, r, tx, ty, now)[Math.floor(g.y / HYOL_HUC) * G.nx + Math.floor(g.x / HYOL_HUC)] < HYOL_SONSUZ ||
+         g._suzul.t >= 1.5)) {
+      g._suzul = null;
+      g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisSay = 0;
+    }
+    return;
+  }
+
+  if (hiz > 0) {
+    let yonX = tx, yonY = ty;
+    if (hedefVar && !hayaletGorus(G, r, g.x, g.y, tx, ty)) {
+      const alan = hayaletAlan(G, r, tx, ty, now);
+      let ix = Math.floor(g.x / HYOL_HUC), iy = Math.floor(g.y / HYOL_HUC);
+      const c = iy * G.nx + ix;
+      if (alan[c] === HYOL_SONSUZ) {
+        let en = Infinity;
+        for (let jy = iy - 2; jy <= iy + 2; jy++) {
+          for (let jx = ix - 2; jx <= ix + 2; jx++) {
+            if (jx < 0 || jy < 0 || jx >= G.nx || jy >= G.ny || alan[jy * G.nx + jx] === HYOL_SONSUZ) continue;
+            const x = (jx + 0.5) * HYOL_HUC, y = (jy + 0.5) * HYOL_HUC;
+            const puan = alan[jy * G.nx + jx] * HYOL_HUC + Math.hypot(x - g.x, y - g.y);
+            if (puan < en) { en = puan; yonX = x; yonY = y; }
+          }
+        }
+      } else {
+        for (let adim = 0; adim < 6; adim++) {
+          let en = alan[iy * G.nx + ix], enD = Infinity, ex = ix, ey = iy;
+          for (let oy = -1; oy <= 1; oy++) {
+            for (let ox = -1; ox <= 1; ox++) {
+              const jx = ix + ox, jy = iy + oy;
+              if (jx < 0 || jy < 0 || jx >= G.nx || jy >= G.ny) continue;
+              const v = alan[jy * G.nx + jx];
+              if (v >= alan[iy * G.nx + ix] || v > en) continue;
+              if (ox && oy && (hayaletHucreKapali(G, r, jx, iy) || hayaletHucreKapali(G, r, ix, jy))) continue;
+              const d = Math.hypot((jx + 0.5) * HYOL_HUC - tx, (jy + 0.5) * HYOL_HUC - ty);
+              if (v < en || d < enD) { en = v; enD = d; ex = jx; ey = jy; }
+            }
+          }
+          if (ex === ix && ey === iy) break;
+          ix = ex; iy = ey;
+          const x = (ix + 0.5) * HYOL_HUC, y = (iy + 0.5) * HYOL_HUC;
+          if (adim === 0 || hayaletGorus(G, r, g.x, g.y, x, y)) { yonX = x; yonY = y; }
+        }
+      }
+    }
+    const dx = yonX - g.x, dy = yonY - g.y, d = Math.hypot(dx, dy) || 1;
+    kayarakYuru(g, dx / d * hiz * dt, dy / d * hiz * dt, collidesWalls, hayaletMesafe);
+  }
+
+  if (g._sikisBasX === undefined) {
+    g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisSay = 0;
+  }
+  if (!itmeAktif && collidesWalls(g.x, g.y, r)) {
+    g._suzul = { t: 0 };
+  } else if (hedefVar && !itmeAktif && hiz > 0 && Math.hypot(tx - g.x, ty - g.y) > r + 30) {
+    g._sikisSay += dt;
+    if (Math.hypot(g.x - g._sikisBasX, g.y - g._sikisBasY) > Math.min(16, hiz * 0.6)) { // yavaş hayalet (yumuşak başlangıç) sıkışmış sayılmaz
+      g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisSay = 0;
+    }
+    if (g._sikisSay >= SUZUL_BEKLE) {
+      g._suzul = { t: 0 }; g._sikisSay = 0;
+    }
+  } else {
+    g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisSay = 0;
+  }
 }
 
 function buildWalls() {
@@ -7573,7 +7670,6 @@ function hayaletItmeUygula(cx, cy, r, tur, anaHedef = null, pencere = false) {
     const kat = itmeKatsayi(g), cs = Math.cos(ac), sn = Math.sin(ac), v0 = yol * kat * ITME_SONUM;
     const it = g.itme || (g.itme = { vx: 0, vy: 0, t: 0 });
     it.vx = cs * v0; it.vy = sn * v0; it.t = 0;
-    g.detourTime = 0;
     if (typeof aeItmeBasla === "function") aeItmeBasla(g, cs, sn, Math.min(1, yol * kat / 128), now);
   }
 }
@@ -7939,134 +8035,14 @@ function update(dt, now) {
     } else {
       tx = hedef.x; ty = hedef.y;
     }
-    const dx = tx - g.x;
-    const dy = ty - g.y;
-    const d = Math.hypot(dx, dy) || 1;
     // Y2D: yuvadan yeni çıkan hayalet kısa süre yarı hızda yaklaşır
     let hiz = itmeSersem ? 0 : g.speed;
     if (g._yumusakBas > 0) {
       g._yumusakBas -= dt;
       hiz *= 0.5;
     }
-    const seekVx = (dx / d) * hiz;
-    const seekVy = (dy / d) * hiz;
-
-    // FIX1: sıkışma ölçümü — son 1,5 sn'de 12 px'ten az ilerleyen hayalet kurtarma dizisine girer.
-    if (g._sikisBasX === undefined) {
-      g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisT = 0; g._sikisSay = 0;
-      g._sikisUzunX = g.x; g._sikisUzunY = g.y; g._sikisUzunSay = 0;
-    }
-    if (!itmeAktif) { g._sikisSay += dt; g._sikisUzunSay += dt; } // itme süresince takılma sayılmaz
-    // Dar bir dairede dolanan hayalet de sıkışmış sayılır: 3 sn'de 40 px'ten az net ilerleme.
-    let uzunDusuk = false;
-    if (g._sikisUzunSay >= 3) {
-      uzunDusuk = Math.hypot(g.x - g._sikisUzunX, g.y - g._sikisUzunY) < 40;
-      g._sikisUzunX = g.x; g._sikisUzunY = g.y; g._sikisUzunSay = 0;
-    }
-    if (g._sikisSay >= 1.5) {
-      const ilerleme = Math.hypot(g.x - g._sikisBasX, g.y - g._sikisBasY);
-      g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisSay = 0;
-      g._sikisT = (ilerleme < 12 || uzunDusuk) ? (g._sikisT || 0) + 1.5 : 0;
-      if (g._sikisT >= 6) {
-        // 3) 6 sn: 120 px içinde ızgarada ulaşılabilir, yolu açık en yakın hücreye taşı + küçük toz bulutu
-        const yer = hayaletKurtarmaNoktasi(g);
-        if (yer) {
-          if (Array.isArray(game.particles)) {
-            for (let i = 0; i < 6; i++) {
-              const a = Math.random() * Math.PI * 2;
-              game.particles.push({ x: g.x, y: g.y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 30 - 12, life: 0.5, color: "#cbd5e1" });
-            }
-          }
-          g.x = yer.x; g.y = yer.y;
-        }
-        g._sikisT = 0; g._kacisT = 0; g._bfsUntil = 0; g._bfsHedef = null;
-        g._sikisBasX = g.x; g._sikisBasY = g.y;
-        g._sikisUzunX = g.x; g._sikisUzunY = g.y; g._sikisUzunSay = 0;
-      } else if (g._sikisT >= 3) {
-        // 2) 3 sn: 20 px ızgarada BFS ile hedefe doğru ara nokta (2 sn)
-        g._bfsUntil = now + 2000; g._bfsSonra = 0; g._kacisT = 0;
-      } else if (g._sikisT >= 1.5) {
-        // 1) 1,5 sn: 8 pusula yönünden en uzun açık olanı 0,6-1 sn izle
-        let enIyiA = null, enIyiS = -1;
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2, cx = Math.cos(a), cy2 = Math.sin(a);
-          let s = 0;
-          for (const adim of [20, 40, 60]) { if (collidesWalls(g.x + cx * adim, g.y + cy2 * adim, g.r)) break; s += adim; }
-          if (s > enIyiS) { enIyiS = s; enIyiA = { x: cx, y: cy2 }; }
-        }
-        if (enIyiA && enIyiS >= 20) {
-          g._kacisVx = enIyiA.x * g.speed; g._kacisVy = enIyiA.y * g.speed;
-          g._kacisT = 0.6 + Math.random() * 0.4;
-        }
-      }
-    }
-
-    let vx = seekVx, vy = seekVy;
-    // Aktif detour varsa onu kullan
-    if (g.detourTime && g.detourTime > 0 && !itmeAktif) {
-      vx = g.detourVx; vy = g.detourVy;
-      g.detourTime -= dt;
-    }
-    // FIX1 kurtarma, detour'dan önce gelir: BFS ara noktası ya da kaçış yönü (itme sürerken işletilmez)
-    if (itmeAktif) {
-      // saçılan hayalet: yalnız kovalama (ilk 0,25 sn hız 0)
-    } else if (g._bfsUntil && now < g._bfsUntil) {
-      if (now >= (g._bfsSonra || 0)) {
-        g._bfsSonra = now + 350;
-        g._bfsHedef = hayaletBfsYon(g.x, g.y, tx, ty, g.r);
-      }
-      const bp = g._bfsHedef && g._bfsHedef.nokta;
-      if (bp) {
-        const bdx = bp.x - g.x, bdy = bp.y - g.y, bd = Math.hypot(bdx, bdy) || 1;
-        vx = (bdx / bd) * g.speed; vy = (bdy / bd) * g.speed;
-      }
-    } else if (g._kacisT > 0) {
-      g._kacisT -= dt;
-      vx = g._kacisVx; vy = g._kacisVy;
-    }
-
-    const nx = g.x + vx * dt;
-    const ny = g.y + vy * dt;
-    let movedX = false, movedY = false;
-    if (!collidesWalls(nx, g.y, g.r)) { g.x = nx; movedX = true; }
-    if (!collidesWalls(g.x, ny, g.r)) { g.y = ny; movedY = true; }
-
-    // Asıl gidiş ekseni tıkalıyken öbür eksendeki küçük kayma "ilerleme" sayılmaz: hayalet duvarın (ör. çıktığı
-    // yuvanın) dibinde yerinde saymasın, dolansın (Y2 sınama botunun bulduğu takılma)
-    const istenen = Math.abs(vx) + Math.abs(vy);
-    const giden = (movedX ? Math.abs(vx) : 0) + (movedY ? Math.abs(vy) : 0);
-    const tikali = istenen > 0 && giden < istenen * 0.35;
-    if (!movedX && !movedY && collidesWalls(g.x, g.y, g.r)) {
-      // Duvarın içinde kalmış: hareket edemez, mermi duvara çarpar → en yakın boş yere çıkar
-      ({ x: g.x, y: g.y } = freeSpot(g.x, g.y, g.r));
-      g.detourTime = 0;
-    } else if (tikali && !itmeAktif) {
-      // Gidiş tıkalı (iki eksen ya da asıl eksen) → 90° döndür ve detour ata
-      if (!g.detourTime || g.detourTime <= 0) {
-        const side = Math.random() < 0.5 ? 1 : -1;
-        // Oyuncu yönünün dik vektörü
-        g.detourVx = -(dy / d) * g.speed * side;
-        g.detourVy =  (dx / d) * g.speed * side;
-        g.detourTime = 0.5 + Math.random() * 0.6;
-        g.detourGeri = false;
-      } else if (!g.detourGeri) {
-        // Dolanma da tıkalı: önce duvardan geri çekil (her karede yön çevirip yerinde titremesin)
-        g.detourVx = -(dx / d) * g.speed;
-        g.detourVy = -(dy / d) * g.speed;
-        g.detourTime = 0.35;
-        g.detourGeri = true;
-      } else {
-        // Geri çekilme de tıkalı: rastgele bir yöne
-        const a = Math.random() * Math.PI * 2;
-        g.detourVx = Math.cos(a) * g.speed;
-        g.detourVy = Math.sin(a) * g.speed;
-        g.detourTime = 0.4;
-        g.detourGeri = false;
-      }
-    } else if (movedX && movedY) {
-      // İki eksen de açık → detour bitir
-      if (g.detourTime > 0) g.detourTime = 0;
-    }
+    // FIX4: yol alanı + kayarak adım + süzülerek kurtulma (hayaletHareket)
+    hayaletHareket(g, tx, ty, !!hedef, hiz, dt, now, itmeAktif);
 
     // Kasırga: oyuncuya yakın hayaletlere DPS (hayalet oyuncu kasırga kullanamaz)
     if (playerKasirga && !game.player.dead) {

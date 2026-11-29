@@ -763,6 +763,58 @@ EK_PAFTALAR = {
     'R50': [('kutlama-serit', 256), None, None, None, ('gecit-kapali', 256), ('gecit-acik', 256)],
     'R48': [None, None, None, ('menu-kayan', 192), ('menu-yarasa', 128), ('menu-fener', 128)],
     'K04': [('yuva-mezarlik', 256), ('yuva-magara', 256), ('yuva-izbe', 256), ('yuva-kovuk', 256), ('yuva-kuyu', 256), ('yuva-kripta', 256)],
+    # Ünlü yapılar (YAPI-SARTNAME.md §4): Z(52 + ülke sırası), ülke başına 6 yapı; var olan objeyle karşılanan sıra None
+    'Z53': [('yapi-TR-1', 256), ('yapi-TR-2', 256), ('yapi-TR-3', 256), ('yapi-TR-4', 256), ('yapi-TR-5', 256), ('yapi-TR-6', 256)],
+    'Z54': [('yapi-UA-1', 256), ('yapi-UA-2', 256), ('yapi-UA-3', 256), ('yapi-UA-4', 256), ('yapi-UA-6', 256), None],  # UA
+    'Z55': [('yapi-PL-1', 256), ('yapi-PL-2', 256), ('yapi-PL-3', 256), ('yapi-PL-4', 256), ('yapi-PL-5', 256), ('yapi-PL-6', 256)],  # PL
+    'Z56': [('yapi-DE-1', 256), ('yapi-DE-2', 256), ('yapi-DE-3', 256), ('yapi-DE-4', 256), ('yapi-DE-6', 256), None],  # DE
+    'Z57': [('yapi-GB-1', 256), ('yapi-GB-2', 256), ('yapi-GB-3', 256), ('yapi-GB-4', 256), ('yapi-GB-5', 256), ('yapi-GB-6', 256)],  # GB
+    'Z58': [('yapi-FR-2', 256), ('yapi-FR-3', 256), ('yapi-FR-4', 256), ('yapi-FR-5', 256), ('yapi-FR-6', 256), None],  # FR
+    'Z59': [('yapi-IT-2', 256), ('yapi-IT-3', 256), ('yapi-IT-4', 256), ('yapi-IT-5', 256), ('yapi-IT-6', 256), None],  # IT
+    'Z60': [('yapi-ES-2', 256), ('yapi-ES-4', 256), ('yapi-ES-5', 256), ('yapi-ES-6', 256), None, None],  # ES
+    'Z61': [('yapi-MA-1', 256), ('yapi-MA-2', 256), ('yapi-MA-4', 256), ('yapi-MA-5', 256), ('yapi-MA-6', 256), None],  # MA
+    'Z62': [('yapi-DZ-1', 256), ('yapi-DZ-2', 256), ('yapi-DZ-3', 256), ('yapi-DZ-4', 256), ('yapi-DZ-5', 256), None],  # DZ
+    'Z63': [('yapi-CI-1', 256), ('yapi-CI-2', 256), ('yapi-CI-3', 256), ('yapi-CI-4', 256), ('yapi-CI-5', 256), ('yapi-CI-6', 256)],  # CI
+    'Z64': [('yapi-GH-1', 256), ('yapi-GH-2', 256), ('yapi-GH-3', 256), ('yapi-GH-5', 256), ('yapi-GH-6', 256), None],  # GH
+    'Z65': [('yapi-NG-1', 256), ('yapi-NG-2', 256), ('yapi-NG-4', 256), ('yapi-NG-5', 256), ('yapi-NG-6', 256), None],  # NG
+    'Z66': [('yapi-CD-1', 256), ('yapi-CD-2', 256), ('yapi-CD-3', 256), ('yapi-CD-4', 256), ('yapi-CD-5', 256), ('yapi-CD-6', 256)],  # CD
+    'Z67': [('yapi-AO-1', 256), ('yapi-AO-2', 256), ('yapi-AO-3', 256), ('yapi-AO-5', 256), ('yapi-AO-6', 256), None],  # AO
+    'Z68': [('yapi-ZA-1', 256), ('yapi-ZA-2', 256), ('yapi-ZA-3', 256), ('yapi-ZA-5', 256), ('yapi-ZA-6', 256), None],  # ZA
+    'Z69': [('yapi-MZ-1', 256), ('yapi-MZ-2', 256), ('yapi-MZ-3', 256), ('yapi-MZ-4', 256), ('yapi-MZ-5', 256), ('yapi-MZ-6', 256)],  # MZ
+    'Z70': [('yapi-MG-1', 256), ('yapi-MG-3', 256), ('yapi-MG-4', 256), ('yapi-MG-5', 256), ('yapi-MG-6', 256), None],  # MG
+    'Z71': [('yapi-TZ-2', 256), ('yapi-TZ-4', 256), ('yapi-TZ-5', 256), ('yapi-TZ-6', 256), None, None],  # TZ
+    'Z72': [('yapi-UG-1', 256), ('yapi-UG-2', 256), ('yapi-UG-4', 256), ('yapi-UG-5', 256), ('yapi-UG-6', 256), None],  # UG
+    'Z73': [('yapi-KE-1', 256), ('yapi-KE-2', 256), ('yapi-KE-3', 256), ('yapi-KE-4', 256), ('yapi-KE-5', 256), ('yapi-KE-6', 256)],  # KE
+    'Z74': [('yapi-ET-2', 256), ('yapi-ET-3', 256), ('yapi-ET-4', 256), ('yapi-ET-5', 256), ('yapi-ET-6', 256), None],  # ET
+    'Z75': [('yapi-SD-2', 256), ('yapi-SD-3', 256), ('yapi-SD-4', 256), ('yapi-SD-5', 256), ('yapi-SD-6', 256), None],  # SD
+    'Z76': [('yapi-EG-2', 256), ('yapi-EG-3', 256), ('yapi-EG-4', 256), ('yapi-EG-5', 256), ('yapi-EG-6', 256), None],  # EG
+    'Z77': [('yapi-YE-2', 256), ('yapi-YE-3', 256), ('yapi-YE-4', 256), ('yapi-YE-5', 256), None, None],  # YE
+    'Z78': [('yapi-SA-1', 256), ('yapi-SA-2', 256), ('yapi-SA-3', 256), ('yapi-SA-4', 256), ('yapi-SA-5', 256), None],  # SA
+    'Z79': [('yapi-PS-1', 256), ('yapi-PS-2', 256), ('yapi-PS-3', 256), ('yapi-PS-4', 256), ('yapi-PS-5', 256), ('yapi-PS-6', 256)],  # PS
+    'Z80': [('yapi-IQ-1', 256), ('yapi-IQ-2', 256), ('yapi-IQ-3', 256), ('yapi-IQ-4', 256), ('yapi-IQ-5', 256), None],  # IQ
+    'Z81': [('yapi-IR-1', 256), ('yapi-IR-3', 256), ('yapi-IR-4', 256), ('yapi-IR-6', 256), None, None],  # IR
+    'Z82': [('yapi-UZ-1', 256), ('yapi-UZ-2', 256), ('yapi-UZ-3', 256), ('yapi-UZ-4', 256), ('yapi-UZ-5', 256), ('yapi-UZ-6', 256)],  # UZ
+    'Z83': [('yapi-AF-1', 256), ('yapi-AF-2', 256), ('yapi-AF-3', 256), ('yapi-AF-4', 256), ('yapi-AF-5', 256), ('yapi-AF-6', 256)],  # AF
+    'Z84': [('yapi-PK-1', 256), ('yapi-PK-2', 256), ('yapi-PK-3', 256), ('yapi-PK-4', 256), ('yapi-PK-5', 256), ('yapi-PK-6', 256)],  # PK
+    'Z85': [('yapi-IN-1', 256), ('yapi-IN-3', 256), ('yapi-IN-4', 256), ('yapi-IN-5', 256), ('yapi-IN-6', 256), None],  # IN
+    'Z86': [('yapi-BD-1', 256), ('yapi-BD-2', 256), ('yapi-BD-3', 256), ('yapi-BD-4', 256), ('yapi-BD-5', 256), None],  # BD
+    'Z87': [('yapi-MM-1', 256), ('yapi-MM-2', 256), ('yapi-MM-3', 256), ('yapi-MM-4', 256), ('yapi-MM-5', 256), ('yapi-MM-6', 256)],  # MM
+    'Z88': [('yapi-TH-1', 256), ('yapi-TH-2', 256), ('yapi-TH-3', 256), ('yapi-TH-4', 256), ('yapi-TH-5', 256), ('yapi-TH-6', 256)],  # TH
+    'Z89': [('yapi-MY-2', 256), ('yapi-MY-3', 256), ('yapi-MY-4', 256), ('yapi-MY-5', 256), ('yapi-MY-6', 256), None],  # MY
+    'Z90': [('yapi-ID-1', 256), ('yapi-ID-2', 256), ('yapi-ID-3', 256), ('yapi-ID-4', 256), ('yapi-ID-5', 256), ('yapi-ID-6', 256)],  # ID
+    'Z91': [('yapi-PH-1', 256), ('yapi-PH-2', 256), ('yapi-PH-3', 256), ('yapi-PH-4', 256), ('yapi-PH-5', 256), None],  # PH
+    'Z92': [('yapi-VN-1', 256), ('yapi-VN-2', 256), ('yapi-VN-3', 256), ('yapi-VN-4', 256), ('yapi-VN-5', 256), None],  # VN
+    'Z93': [('yapi-CN-1', 256), ('yapi-CN-2', 256), ('yapi-CN-3', 256), ('yapi-CN-4', 256), ('yapi-CN-5', 256), ('yapi-CN-6', 256)],  # CN
+    'Z94': [('yapi-KR-1', 256), ('yapi-KR-3', 256), ('yapi-KR-4', 256), ('yapi-KR-5', 256), ('yapi-KR-6', 256), None],  # KR
+    'Z95': [('yapi-JP-1', 256), ('yapi-JP-3', 256), ('yapi-JP-4', 256), ('yapi-JP-5', 256), ('yapi-JP-6', 256), None],  # JP
+    'Z96': [('yapi-RU-1', 256), ('yapi-RU-2', 256), ('yapi-RU-3', 256), ('yapi-RU-4', 256), ('yapi-RU-6', 256), None],  # RU
+    'Z97': [('yapi-CA-1', 256), ('yapi-CA-2', 256), ('yapi-CA-3', 256), ('yapi-CA-4', 256), ('yapi-CA-5', 256), ('yapi-CA-6', 256)],  # CA
+    'Z98': [('yapi-US-3', 256), ('yapi-US-4', 256), ('yapi-US-5', 256), ('yapi-US-6', 256), None, None],  # US
+    'Z99': [('yapi-MX-1', 256), ('yapi-MX-2', 256), ('yapi-MX-3', 256), ('yapi-MX-4', 256), ('yapi-MX-5', 256), ('yapi-MX-6', 256)],  # MX
+    'Z100': [('yapi-CO-2', 256), ('yapi-CO-3', 256), ('yapi-CO-4', 256), ('yapi-CO-5', 256), None, None],  # CO
+    'Z101': [('yapi-PE-2', 256), ('yapi-PE-3', 256), ('yapi-PE-4', 256), ('yapi-PE-5', 256), ('yapi-PE-6', 256), None],  # PE
+    'Z102': [('yapi-BR-2', 256), ('yapi-BR-3', 256), ('yapi-BR-4', 256), ('yapi-BR-5', 256), ('yapi-BR-6', 256), None],  # BR
+    'Z103': [('yapi-AR-1', 256), ('yapi-AR-3', 256), ('yapi-AR-4', 256), ('yapi-AR-5', 256), ('yapi-AR-6', 256), None],  # AR
 }
 
 
@@ -1136,6 +1188,12 @@ PARCA_PAFTALAR = {
     'Z48': {'sutun': [('ev-SH', ['taban', 'kapi'], 256), ('ev-SV', ['taban', 'kapi'], 256), ('ev-GA', ['taban', 'kapi'], 256)]},
     'Z49': {'sutun': [('ev-GDA', ['taban', 'kapi'], 256), ('ev-DA', ['taban', 'kapi'], 256), ('ev-KA', ['taban', 'kapi'], 256)]},
     'Z50': {'sutun': [('ev-LA', ['taban', 'kapi'], 256)], 'tek': {1: ('ui-ev-ara', 96)}},
+    # SND3 (sandık türleri): satır başına bir sandık; "=" önekli ad tam anahtardır (açık hâl tek parça, pr- öneki almaz).
+    # Sözlük satırı: her hücre kendi ölçeğinde (en büyük kenar 'en'), anahtarlar tam yazılı.
+    'S01': [('sandik-kucuk', ['taban', 'kapak', '=sandik-kucuk-acik'], 160), ('sandik-buyuk', ['taban', 'kapak', '=sandik-buyuk-acik'], 256)],
+    'S02': [('sandik-mucevher', ['taban', 'kapak', '=sandik-mucevher-acik'], 288), {'adlar': ['pk-kese', 'pk-kostum', None], 'en': 128}],
+    # Dostluk Haritası (HARITA-SARTNAME §5): yırtık parça nesneleri, HUD simgesi, fener ışığı; her hücre kendi ölçeğinde
+    'H13': [{'adlar': ['harita-parca-1', 'harita-parca-2', 'harita-parca-3'], 'en': 128}, {'adlar': ['ikon-harita', 'harita-isik', None], 'en': 128}],
 }
 
 
@@ -1301,7 +1359,27 @@ def parca_paftalari(liste, yer):
             sandik_hucreleri(liste, yer, pafta, tarif, resim, hucreler)
             continue
         # tek obje: altı hücre bir tabanı paylaşır; liste: her satır (3 hücre) kendi objesi ve tabanı
-        satirlar = [(tarif[0], tarif[1], tarif[2], 0)] if isinstance(tarif, tuple) else [(o, a, e, 3 * s) for s, (o, a, e) in enumerate(tarif)]
+        if isinstance(tarif, tuple):
+            satirlar = [(tarif[0], tarif[1], tarif[2], 0)]
+        else:
+            satirlar = [(x[0], x[1], x[2], 3 * s) for s, x in enumerate(tarif) if not isinstance(x, dict)]
+            for s, x in enumerate(tarif):
+                if isinstance(x, dict):  # S02 alt satırı: her hücre kendi ölçeğinde, anahtar tam yazılı
+                    for j, ad in enumerate(x['adlar']):
+                        i = 3 * s + j
+                        kutu = hucreler[i].getbbox()
+                        if ad is None:
+                            if kutu:
+                                print(f'UYARI {pafta} hücre {i + 1}: boş olması gerekirken dolu {kutu}')
+                            continue
+                        if not kutu:
+                            sys.exit(f'{pafta} hücre {i + 1} ({ad}) boş')
+                        parca = hucreler[i].crop(kutu)
+                        o = x['en'] / max(parca.size)
+                        parca = parca.resize((max(1, round(parca.width * o)), max(1, round(parca.height * o))), Image.LANCZOS)
+                        parca.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+                        liste[ad] = [parca.width, parca.height]
+                    print(f'✓ {pafta} (tek hücreler: {", ".join(a for a in x["adlar"] if a)})')
         for obje, adlar, en, ilk in satirlar:
             if isinstance(tarif, list):
                 tasmayi_tabana_kat(resim, hucreler, ilk)
@@ -1324,10 +1402,11 @@ def parca_paftalari(liste, yer):
                     sys.exit(f'{pafta} hücre {i + 1} ({ad}) hücre kenarına değiyor {kutu}: nesne komşu hücreye taşmış olabilir, paftayı yeniden ürettir')
                 parca = hucre.crop(kutu)
                 parca = parca.resize((max(1, round(parca.width * oran)), max(1, round(parca.height * oran))), Image.LANCZOS)
-                anahtar = f'pr-{obje}-{ad}'
+                anahtar = ad[1:] if ad.startswith('=') else f'pr-{obje}-{ad}'
                 parca.save(os.path.join(CIKTI, f'{anahtar}.webp'), 'WEBP', quality=88, method=6)
                 liste[anahtar] = [parca.width, parca.height]
-                yer[anahtar] = [round(((kutu[0] + kutu[2]) / 2 - taban[0]) / tw, 4), round(((kutu[1] + kutu[3]) / 2 - taban[1]) / th, 4)]
+                if not ad.startswith('='):
+                    yer[anahtar] = [round(((kutu[0] + kutu[2]) / 2 - taban[0]) / tw, 4), round(((kutu[1] + kutu[3]) / 2 - taban[1]) / th, 4)]
             print(f'✓ {pafta} (parçalar: {obje}, ölçek {oran:.4f})')
 
 

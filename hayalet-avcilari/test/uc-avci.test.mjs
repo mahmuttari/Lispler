@@ -785,9 +785,12 @@ try {
     assert.equal(ayar3d.acik.kayit, true);
   });
 
-  // j) Başarım koruması: kare başına 3D toplamı ve kare süresi kareBitti ile bildirilir; yavaş karede 3D kapanır
+  // j) Başarım koruması: kare başına 3D toplamı ve kare süresi kareBitti ile bildirilir; yavaş karede 3D kapanmaz,
+  //    hafif kipe geçer (UC3K). Sonunda kapat() çağrılır: eskiden koruma kapattığı gibi; j2'deki ac() yeni çizici kurar ve
+  //    normal kipe döner (fazladan WebGL bağlamı açılmasın: UC7b'nin kare aralığı ölçümü buna duyarlı).
   const koruma = await p.evaluate(() => {
     if (window.UcAvci.ac) UcAvci.ac();
+    UcAvci._test.ilkOyunCiz(performance.now() - 21000); // ısınmanın ilk 20 sn kuralı bu sınamayı etkilemesin
     const ayar0 = { ...UcAvci.ayar };
     UcAvci.ayar.pencereMs = 100000; UcAvci.ayar.esikMs = 40; UcAvci.ayar.enAz = 5;
     let olay = 0;
@@ -805,14 +808,19 @@ try {
     }
     UcAvci.ciz = asil;
     Object.assign(UcAvci.ayar, ayar0);
-    return { hazir: UcAvci.hazir, destek: UcAvci.destek(), sav: save.ayar3d, kayit: JSON.parse(localStorage.getItem(SAVE_KEY)).ayar3d, olay };
+    const sonuc = { hazir: UcAvci.hazir, destek: UcAvci.destek(), hafif: UcAvci._sayac().hafif, sav: save.ayar3d,
+      kayit: JSON.parse(localStorage.getItem(SAVE_KEY)).ayar3d, olay };
+    UcAvci.kapat();
+    return sonuc;
   });
-  sina('Başarım koruması yavaş çizimde 3D\'yi kapatır ve save.ayar3d=false yazar', () => {
-    assert.equal(koruma.hazir, false);
-    assert.equal(koruma.destek, false);
-    assert.equal(koruma.sav, false);
-    assert.equal(koruma.kayit, false);
-    assert.ok(koruma.olay >= 1, `olay=${koruma.olay}`);
+  sina('Başarım koruması yavaş çizimde 3D\'yi kapatmaz: hafif kip, save.ayar3d true, olay yok (UC3K)', () => {
+    const m = JSON.stringify(koruma);
+    assert.equal(koruma.hazir, true, m);
+    assert.equal(koruma.destek, true, m);
+    assert.equal(koruma.hafif, true, m);
+    assert.equal(koruma.sav, true, m);
+    assert.equal(koruma.kayit, true, m);
+    assert.equal(koruma.olay, 0, m);
   });
 
   // j2) Normal tek kişilik oyun SwiftShader'da 3 s sürerken 3D kendiliğinden kapanmaz
@@ -830,9 +838,10 @@ try {
     assert.equal(surdurulebilir.calisiyor, true);
   });
 
-  // j3) ciz her çağrıda +30 ms yavaşlarken kare başına 3 avcı: koruma 3 sn içinde 3D'yi kapatır
+  // j3) ciz her çağrıda +30 ms yavaşlarken kare başına 3 avcı: koruma 3 sn içinde hafif kipe geçer, 3D açık kalır (UC3K)
   const ucAvciYavas = await p.evaluate(async () => {
     game.running = false; // oyun döngüsünü durdur, kareleri elle sür
+    UcAvci._test.ilkOyunCiz(performance.now() - 21000); // j2'deki ac() normal kipe döndürdü
     const ayar0 = { ...UcAvci.ayar };
     UcAvci.ayar.pencereMs = 2000; UcAvci.ayar.esikMs = 40; UcAvci.ayar.enAz = 8;
     const asil = UcAvci.ciz;
@@ -844,7 +853,7 @@ try {
     const ctx = c.getContext('2d');
     const bas = performance.now();
     let kare = 0;
-    while (UcAvci.destek() && performance.now() - bas < 3000) {
+    while (!UcAvci._sayac().hafif && performance.now() - bas < 3000) {
       const kb = performance.now();
       for (let i = 0; i < 3; i++) drawCharacter(ctx, 'kinkin', 0, 60 + i * 70, 180, 80, 0, 0, 1, 0.2, '', null, 0.6, `hiz-${i}`);
       UcAvci.kareBitti(performance.now() - kb);
@@ -853,10 +862,13 @@ try {
     }
     UcAvci.ciz = asil;
     Object.assign(UcAvci.ayar, ayar0);
-    return { destek: UcAvci.destek(), kare, sure: Math.round(performance.now() - bas) };
+    const sonuc = { destek: UcAvci.destek(), hafif: UcAvci._sayac().hafif, kare, sure: Math.round(performance.now() - bas) };
+    UcAvci.kapat(); // eskisi gibi: UC7b'deki ac() yeni çizici kurar
+    return sonuc;
   });
-  sina('3 avcı × +30 ms yavaş çizimde koruma 3 sn içinde 3D\'yi kapatır', () => {
-    assert.equal(ucAvciYavas.destek, false, `${ucAvciYavas.sure} ms, ${ucAvciYavas.kare} kare`);
+  sina('3 avcı × +30 ms yavaş çizimde koruma 3 sn içinde hafif kipe geçer, 3D açık kalır (UC3K)', () => {
+    assert.equal(ucAvciYavas.hafif, true, `${ucAvciYavas.sure} ms, ${ucAvciYavas.kare} kare`);
+    assert.equal(ucAvciYavas.destek, true);
     assert.ok(ucAvciYavas.sure <= 3000, `süre=${ucAvciYavas.sure}`);
   });
 

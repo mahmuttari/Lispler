@@ -334,7 +334,6 @@ I18N.ar = {
   "🟢 Çevrimiçi": "🟢 متصل",
   "200 px alandaki tüm hayaletlere 10 hasar.": "ضرر 10 لكل الأشباح ضمن دائرة 200 px.",
   "3D karakterler": "شخصيات ثلاثية الأبعاد",
-  "3D karakterler yavaşladığı için kapatıldı": "أُغلقت الشخصيات ثلاثية الأبعاد لأن اللعبة أصبحت بطيئة",
   "5 sn hayaletler seni göremez.": "الأشباح لا تراك لمدة 5 ث.",
   "6. bölümden sonra da yanında savaşır. (İlk 5 bölümde herkese gelir.)": "يقاتل معك بعد المرحلة 6 أيضًا. (في أول 5 مراحل للجميع.)",
   "8 sn kasırga: yakındaki hayaletleri içine çeker, döndürür, savurur.": "إعصار لمدة 8 ثوانٍ: يسحب الأشباح القريبة ويدوّرها ثم يقذفها بعيدًا.",

@@ -334,7 +334,6 @@ I18N.en = {
   "🟢 Çevrimiçi": "🟢 Online",
   "200 px alandaki tüm hayaletlere 10 hasar.": "10 damage to all ghosts within 200 px.",
   "3D karakterler": "3D characters",
-  "3D karakterler yavaşladığı için kapatıldı": "3D characters were turned off because the game slowed down",
   "5 sn hayaletler seni göremez.": "Ghosts can't see you for 5 s.",
   "6. bölümden sonra da yanında savaşır. (İlk 5 bölümde herkese gelir.)": "Still fights with you after level 6. (Free for all in levels 1-5.)",
   "8 sn kasırga: yakındaki hayaletleri içine çeker, döndürür, savurur.": "8 s tornado: pulls in nearby ghosts, spins them and flings them away.",

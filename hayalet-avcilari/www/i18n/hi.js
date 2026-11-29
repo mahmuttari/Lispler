@@ -334,7 +334,6 @@ I18N.hi = {
   "🟢 Çevrimiçi": "🟢 ऑनलाइन",
   "200 px alandaki tüm hayaletlere 10 hasar.": "200 px के दायरे में सभी भूतों को 10 डैमेज।",
   "3D karakterler": "3D कैरेक्टर",
-  "3D karakterler yavaşladığı için kapatıldı": "गेम धीमा होने के कारण 3D कैरेक्टर बंद कर दिए गए",
   "5 sn hayaletler seni göremez.": "5 सेकंड तक भूत तुम्हें नहीं देख पाते।",
   "6. bölümden sonra da yanında savaşır. (İlk 5 bölümde herkese gelir.)": "लेवल 6 के बाद भी साथ लड़ता है। (पहले 5 लेवल सबके लिए।)",
   "8 sn kasırga: yakındaki hayaletleri içine çeker, döndürür, savurur.": "8 सेकंड का बवंडर: पास के भूतों को खींचता, घुमाता और दूर उछाल देता है।",

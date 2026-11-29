@@ -334,7 +334,6 @@ I18N.zh = {
   "🟢 Çevrimiçi": "🟢 在线",
   "200 px alandaki tüm hayaletlere 10 hasar.": "对200 px范围内所有幽灵造成10点伤害。",
   "3D karakterler": "3D角色",
-  "3D karakterler yavaşladığı için kapatıldı": "因为游戏变卡，3D角色已关闭",
   "5 sn hayaletler seni göremez.": "5秒内幽灵看不见你。",
   "6. bölümden sonra da yanında savaşır. (İlk 5 bölümde herkese gelir.)": "第6关之后也陪你战斗。（前5关人人都有。）",
   "8 sn kasırga: yakındaki hayaletleri içine çeker, döndürür, savurur.": "8 秒龙卷风：把附近的幽灵吸进来，转个不停，再甩飞出去。",

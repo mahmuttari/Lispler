@@ -334,7 +334,6 @@ I18N.es = {
   "🟢 Çevrimiçi": "🟢 En línea",
   "200 px alandaki tüm hayaletlere 10 hasar.": "10 de daño a todos los fantasmas en 200 px.",
   "3D karakterler": "Personajes 3D",
-  "3D karakterler yavaşladığı için kapatıldı": "Los personajes 3D se desactivaron porque el juego iba lento",
   "5 sn hayaletler seni göremez.": "Los fantasmas no te ven durante 5 s.",
   "6. bölümden sonra da yanında savaşır. (İlk 5 bölümde herkese gelir.)": "Sigue a tu lado tras el nivel 6. (Gratis para todos en los niveles 1-5.)",
   "8 sn kasırga: yakındaki hayaletleri içine çeker, döndürür, savurur.": "Tornado de 8 s: atrae a los fantasmas cercanos, los hace girar y los lanza por los aires.",

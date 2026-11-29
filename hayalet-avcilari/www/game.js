@@ -968,20 +968,19 @@ const defaultSave = {
   // Dünya Turu (dunya-turu.js): en ileri açık ülke, damgalar (ISO kodu → zaman), ilk tamamlanma zamanı
   dunyaTuru: { acik: 1, damgalar: {}, bitti: 0 },
   soundEnabled: true,
-  ayar3d: true, // 3D avcılar açık (WebGL yoksa ya da başarım düşerse kapanır)
-  ayar3dSifir: 0, // 3.20.0'da yavaşlık yüzünden kapanan 3D'nin bir kerelik yeniden açılması yapıldı mı
+  ayar3d: true, // 3D avcılar açık; yalnız oyuncunun Ayarlar düğmesiyle değişir (UC3K). WebGL yoksa 2D çizilir
+  ayar3dKaynak: "", // UC3K: "oyuncu" = ayar3d Ayarlar düğmesiyle seçildi; "" = hiç seçilmedi (varsayılan ya da eski kayıt)
   volumes: { ghost: 1, fire: 1, sfx: 1, muzik: 0.6 }, // muzik: Dünya Turu müziği (muzik.js)
   accountCode: "",
 };
 
 let save = loadSave();
 
-// 3.20.0 ısınma takılması 3D'yi birçok oyuncuda kalıcı kapatmıştı: bir kerelik yeniden aç.
+// UC3K: 3D'yi yalnız oyuncu kapatır. Eski sürümlerin başarım koruması ayar3d'yi kendiliğinden false yazıyordu; kaynağı
+// bilinmeyen false bu yüzden otomatik sayılır ve 3D yeniden açılır (elle kapatan oyuncu Ayarlar'dan yine kapatabilir).
 try {
-  if (save.ayar3d === false && !save.ayar3dSifir) save.ayar3d = true;
-  save.ayar3dSifir = 1;
-  persistSave();
-} catch (_) { /* sessiz: depolama kapalıysa ayarlar yine de bellekte kalır */ }
+  if (save.ayar3d === false && save.ayar3dKaynak !== "oyuncu") { save.ayar3d = true; persistSave(); }
+} catch (_) { /* UC3K sessiz: depolama kapalıysa ayar yine de bellekte açık */ }
 
 function loadSave() {
   try {
@@ -2178,7 +2177,7 @@ function _onizlemeKimlik(ctx) {
   if (!k) { k = "onizleme-" + (++_onizlemeKimlikSayac); _onizlemeKimlikleri.set(cv, k); }
   return k;
 }
-// 3D çizimi ölçer: UcAvci.ciz süresi başarım korumasına bildirilir (45 ms ortalamada 3D kapanır).
+// 3D çizimi ölçer: UcAvci.ciz süresi başarım korumasına bildirilir (UC3K: yavaşlıkta 3D kapanmaz, hafif kipe geçer).
 function ucCizOlc(ctx, o) {
   const bas = performance.now();
   const sonuc = window.UcAvci.ciz(ctx, o);
@@ -6360,13 +6359,6 @@ window.addEventListener("uc-avci-hazir", () => {
   refresh3dButton();
   const ekran = document.getElementById("screen-characters");
   if (ekran && ekran.classList.contains("active")) refreshCharacters();
-});
-// Başarım koruması 3D'yi kapattı: kullanıcıya söyle, seçimi kaydet.
-window.addEventListener("uc-avci-yavas", () => {
-  save.ayar3d = false;
-  persistSave();
-  refresh3dButton();
-  if (typeof showToast === "function") showToast(t("3D karakterler yavaşladığı için kapatıldı"));
 });
 
 let currentShopTab = "upgrades";
@@ -10734,6 +10726,7 @@ function refresh3dButton() {
 }
 function toggle3d(zorla) {
   save.ayar3d = typeof zorla === "boolean" ? zorla : save.ayar3d === false;
+  save.ayar3dKaynak = "oyuncu";
   persistSave();
   if (window.UcAvci) {
     if (save.ayar3d) { if (window.UcAvci.ac) window.UcAvci.ac(); }

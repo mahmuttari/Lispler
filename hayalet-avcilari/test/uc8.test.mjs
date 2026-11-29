@@ -1,5 +1,6 @@
-// Hayalet Avcıları UC8: 3D'nin bir kerelik yeniden açılması ve ısınmanın yavaşlık sayılmaması.
-// Çalıştırma: node test/uc8.test.mjs (Playwright + Chromium; SwiftShader)
+// Hayalet Avcıları UC8: kendiliğinden kapanmış 3D'nin yeniden açılması ve ısınmanın yavaşlık sayılmaması.
+// UC3K'dan beri 3D yalnız oyuncunun Ayarlar düğmesiyle kapanır (ayar3dKaynak "oyuncu"); kaynağı bilinmeyen ayar3d:false
+// açılır, yavaşlık 3D'yi kapatmaz, hafif kipe geçirir. Çalıştırma: node test/uc8.test.mjs (Playwright + Chromium; SwiftShader)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,21 +42,20 @@ async function sayfaAc(b, kayit) {
 
 const b = await chromium.launch({ executablePath: CHROMIUM, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
-  // a) ayar3d:false ve ayar3dSifir yok → açılışta bir kerelik yeniden açılır
+  // a) ayar3d:false, kaynağı yok (eski sürümün başarım koruması yazmış olabilir) → açılışta yeniden açılır
   const A = await sayfaAc(b, { ayar3d: false });
   await A.p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 });
   const aDurus = await A.p.evaluate((anahtar) => {
     const kayit = JSON.parse(localStorage.getItem(anahtar));
-    return { sav: save.ayar3d, sifir: save.ayar3dSifir, kayit3d: kayit.ayar3d, kayitSifir: kayit.ayar3dSifir };
+    return { sav: save.ayar3d, kaynak: save.ayar3dKaynak, kayit3d: kayit.ayar3d };
   }, SAVE);
   await A.p.evaluate(() => { startGame(); game.player.invuln = 1e9; });
   await A.p.waitForTimeout(400);
   const aOyun = await A.p.evaluate(() => ({ hazir: UcAvci.hazir, destek: UcAvci.destek() }));
-  sina('a) ayar3d:false bir kez yeniden açılır (save ve kayıt true, ayar3dSifir=1)', () => {
+  sina('a) kaynağı bilinmeyen ayar3d:false yeniden açılır (save ve kayıt true, kaynak oyuncu değil)', () => {
     assert.equal(aDurus.sav, true);
-    assert.equal(aDurus.sifir, 1);
+    assert.notEqual(aDurus.kaynak, 'oyuncu');
     assert.equal(aDurus.kayit3d, true);
-    assert.equal(aDurus.kayitSifir, 1);
   });
   sina('a) oyun başlayınca 3D yine çizer (UcAvci.hazir true)', () => {
     assert.equal(aOyun.hazir, true);
@@ -63,32 +63,32 @@ try {
   });
   sina('a) sayfa hatası yok', () => { assert.deepEqual(A.hatalar, []); });
 
-  // b) ayar3dSifir:1 ile ayar3d:false kalır (yeniden açılmaz)
+  // b) Oyuncu Ayarlar'dan kapatmış (ayar3dKaynak "oyuncu") → ayar3d:false kalır (yeniden açılmaz)
   await A.p.evaluate((anahtar) => {
     const kayit = JSON.parse(localStorage.getItem(anahtar));
-    kayit.ayar3d = false; kayit.ayar3dSifir = 1;
+    kayit.ayar3d = false; kayit.ayar3dKaynak = 'oyuncu';
     localStorage.setItem(anahtar, JSON.stringify(kayit));
   }, SAVE);
   await A.p.reload({ waitUntil: 'load' });
   await A.p.waitForFunction(() => !!window.UcAvci && window.UcAvci.hazir === false, null, { timeout: 15000 });
   const bDurus = await A.p.evaluate((anahtar) => {
     const kayit = JSON.parse(localStorage.getItem(anahtar));
-    return { sav: save.ayar3d, sifir: save.ayar3dSifir, kayit3d: kayit.ayar3d, kayitSifir: kayit.ayar3dSifir };
+    return { sav: save.ayar3d, kaynak: save.ayar3dKaynak, kayit3d: kayit.ayar3d, kayitKaynak: kayit.ayar3dKaynak };
   }, SAVE);
   await A.p.evaluate(() => startGame());
   await A.p.waitForTimeout(300);
   const bOyun = await A.p.evaluate(() => ({ hazir: UcAvci.hazir, destek: UcAvci.destek() }));
-  sina('b) ayar3dSifir:1 iken ayar3d:false kalır, 3D kapalı kalır', () => {
+  sina('b) oyuncunun kapattığı 3D (kaynak "oyuncu") kapalı kalır', () => {
     assert.equal(bDurus.sav, false);
-    assert.equal(bDurus.sifir, 1);
+    assert.equal(bDurus.kaynak, 'oyuncu');
     assert.equal(bDurus.kayit3d, false);
-    assert.equal(bDurus.kayitSifir, 1);
+    assert.equal(bDurus.kayitKaynak, 'oyuncu');
     assert.equal(bOyun.hazir, false);
     assert.equal(bOyun.destek, false);
   });
   sina('b) sayfa hatası yok', () => { assert.deepEqual(A.hatalar, []); });
 
-  // c) Isınma sürerken yavaş kareler 3D'yi kapatmaz; 20 sn sonra kapatır ve olay verir
+  // c) Isınma sürerken yavaş kareler hafif kipe bile geçirmez; 20 sn sonra hafif kipe geçirir (3D kapanmaz, olay yok)
   const C = await sayfaAc(b, null);
   await C.p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 });
   const c = await C.p.evaluate(() => {
@@ -100,20 +100,23 @@ try {
     UcAvci.ciz(ctx, { charKey: 'kinkin', costumeIdx: 0, gunKey: 'uc8-test', x: 100, y: 140, size: 80, aci: 0, kimlik: 'ben' });
     const kalan0 = UcAvci._sayac().isinmaKalan;
     for (let i = 0; i < 30; i++) { UcAvci.sureEkle(30); UcAvci.kareBitti(60); }
-    const isinmaSonrasi = { hazir: UcAvci.hazir, destek: UcAvci.destek() };
+    const isinmaSonrasi = { hazir: UcAvci.hazir, destek: UcAvci.destek(), hafif: UcAvci._sayac().hafif };
     UcAvci._test.ilkOyunCiz(performance.now() - 21000);
     for (let i = 0; i < 30; i++) { UcAvci.sureEkle(30); UcAvci.kareBitti(60); }
-    return { kalan0, isinmaSonrasi, hazir: UcAvci.hazir, destek: UcAvci.destek(), olay };
+    return { kalan0, isinmaSonrasi, hazir: UcAvci.hazir, destek: UcAvci.destek(), hafif: UcAvci._sayac().hafif, sav: save.ayar3d, olay };
   });
-  sina('c) ısınma kuyruğu doluyken yavaş kareler 3D\'yi kapatmaz', () => {
+  sina('c) ısınma kuyruğu doluyken yavaş kareler 3D\'yi kapatmaz, hafif kipe de geçirmez', () => {
     assert.ok(c.kalan0 > 0, `kuyruk=${c.kalan0}`);
     assert.equal(c.isinmaSonrasi.hazir, true);
     assert.equal(c.isinmaSonrasi.destek, true);
+    assert.equal(c.isinmaSonrasi.hafif, false);
   });
-  sina('c) 20 sn sonra aynı yavaş kareler 3D\'yi kapatır ve uc-avci-yavas olayı gelir', () => {
-    assert.equal(c.hazir, false);
-    assert.equal(c.destek, false);
-    assert.ok(c.olay >= 1, `olay=${c.olay}`);
+  sina('c) 20 sn sonra aynı yavaş kareler hafif kipe geçirir; 3D açık, save.ayar3d true, olay yok', () => {
+    assert.equal(c.hazir, true);
+    assert.equal(c.destek, true);
+    assert.equal(c.hafif, true);
+    assert.equal(c.sav, true);
+    assert.equal(c.olay, 0);
   });
   sina('c) sayfa hatası yok', () => { assert.deepEqual(C.hatalar, []); });
 } catch (e) {

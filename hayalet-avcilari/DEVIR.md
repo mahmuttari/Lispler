@@ -1,4 +1,22 @@
-# Hayalet Avcıları: devir notu (29 Kasım 2026, öğleden sonra)
+# Hayalet Avcıları: devir notu (29 Kasım 2026, akşam)
+
+## 29 Kasım 2026 akşam (bulut) — "Biz bunları 3d yaptık" ve "Hafif donarak oynamaya başladı"
+- **da2973f UC3K:** yavaşlıkta 3D artık kapanmıyor, hafif kipe geçiyor: eksik duruşa en yakın pişmiş duruş basılıyor,
+  pişirme aralığı adım adım büyüyor. Kare içi pişirme yalnız "son kare + tahmin ≤ 16 ms" ise yapılıyor; değilse
+  requestIdleCallback'te ya da menü, duraklatma ve geçişte. 3D'yi yalnız Ayarlar düğmesi kapatıyor (`ayar3dKaynak` =
+  "oyuncu"); kaynağı bilinmeyen `ayar3d:false` açılışta açılıyor. Bildirim, `uc-avci-yavas` olayı ve çeviri anahtarı
+  kalktı. Ölçüm (Tur 8, 4×): kare içi pişirme 77 → 1, 3D medyan 83 → 67 ms (= 3D kapalı taban). test/uc3k (29).
+- **d2a642f TAK1:**
+  - FIX4 yol ızgarası köprü değişince taşınıyor; bölüm kurulurken `hayaletIzgaraHazirla()` dolduruyor.
+  - Sonraki ülkenin resimleri geçişte, seçili ülkeninki tur ekranında yükleniyor.
+  - `gorsel-yuklendi` olayı ülke bildiriyor; başka ülkenin resmi önbellek silmiyor.
+  - Ölçüm: soğuk BFS 6-9 / 20-44 ms → 0-2 / ≤ 2,6 ms; ilk 16 sn tuval 27,4 → 17,8 MP. test/tak1 (15).
+  - Ayrıntı: oturum notu `S/tak1/KOK-NEDEN.md`.
+- Kalan: yavaş cihazda oyun sırasında boş zaman yoksa eksik duruşlar menüye kadar en yakın duruşla gösteriliyor;
+  zemin parçası kurulumu (eskiden kalan, 6×'te parça başına 54-92 ms) ayrı iş; eski sürüm notundaki "yavaş telefonda
+  3D kendiliğinden kapanır" cümlesi artık geçmişi anlatıyor. yolculuk-perf (bilinen) ve uc-avci Kornet kristali HEAD'de
+  de kırmızı. Play'e yüklenmedi (yeni "yayınla" gerekir).
+- Deneme sayfası sürüm 9: https://claude.ai/artifact/NDdQxYtSfSb1hZzeGPdaCF (S/deneme-yeni8; değişen 11 dosya).
 
 ## 29 Kasım 2026 gündüz (bulut) — 3.22.0 içeriği tamamlandı, kullanıcı "Bitince yayınla" dedi
 Kullanıcı istekleri ve kararları (kelimesi kelimesine özet): ünlü yapılar "her bölmeye o ülkedeki ünlü mimari

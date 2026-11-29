@@ -173,7 +173,8 @@ try {
 
   // Gerçek harita: buildWalls sonrası obje kutuları resim oranında; iki kurulum aynı kutuları verir
   const harita = await p.evaluate(() => {
-    const anahtar = (o) => (typeof o.tema === 'string' ? `ulke-${o.tema}-${o.tur === 'obje1' ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`);
+    // YAP-P: resim anahtarı oyunun tek yardımcısından (ünlü yapı kaydında `anahtar` alanı → yapı resmi)
+    const anahtar = (o) => (typeof objeResimAnahtari === 'function' ? objeResimAnahtari(o, o.tur, o.tema) : (typeof o.tema === 'string' ? `ulke-${o.tema}-${o.tur === 'obje1' ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`));
     const obj = () => game.walls.filter((o) => o.tur === 'obje1' || o.tur === 'obje2').map((o) => {
       const d = GORSEL_LISTESI[anahtar(o)];
       return { k: anahtar(o), x: o.x, y: o.y, w: o.w, h: o.h, oran: d ? (o.w / o.h) / (d[0] / d[1]) : 1 };

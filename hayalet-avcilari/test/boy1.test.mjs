@@ -83,7 +83,8 @@ try {
   // 2) Gerçek haritalar: 51 ülke + 12 klasik bölüm kurulur, çizim yüksekliği hedefte, sayfa hatası yok, Math.random çağrılmaz
   const harita = await p.evaluate(() => {
     const ulkeler = [...new Set(Object.keys(GORSEL_LISTESI).filter((k) => /^ulke-[A-Z]{2}-1$/.test(k)).map((k) => k.split('-')[1]))];
-    const anahtar = (o) => (typeof o.tema === 'string' ? `ulke-${o.tema}-${o.tur === 'obje1' ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`);
+    // YAP-P: resim anahtarı oyunun tek yardımcısından (ünlü yapı kaydında `anahtar` alanı → yapı resmi)
+    const anahtar = (o) => (typeof objeResimAnahtari === 'function' ? objeResimAnahtari(o, o.tur, o.tema) : (typeof o.tema === 'string' ? `ulke-${o.tema}-${o.tur === 'obje1' ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`));
     const gerceek = Math.random; let rnd = 0;
     Math.random = () => { rnd++; return gerceek(); };
     const hatalar = []; let toplam = 0; const asan = [];
@@ -117,7 +118,11 @@ try {
   console.log(`harita: ${harita.ulke} ülke + 12 bölüm, ${harita.toplam} obje kutusu`);
   sina('51 ülke ve 12 klasik bölüm kuruldu, hata yok, obje kutusu çıktı', () => { assert.equal(harita.ulke, 51); assert.deepEqual(harita.hatalar, []); assert.ok(harita.toplam > 500, `obje ${harita.toplam}`); });
   sina('gerçek haritalarda hiçbir obje hedef boyu aşmaz', () => {
-    const kotu = harita.asan.filter(([k, v]) => v > hedefler[k] + 1).map(([k, v]) => `${k} ${v.toFixed(1)}>${hedefler[k]}`);
+    // YAP-P: ünlü yapıların hedef boyu yapilar.js YAPI_HEDEF_BOY'dan (engeller.js tabloya yüklenirken katar)
+    const ys = fs.existsSync(path.join(KOK, 'www', 'yapilar.js')) ? fs.readFileSync(path.join(KOK, 'www', 'yapilar.js'), 'utf8') : '';
+    const yapiHedef = Object.fromEntries([...ys.slice(ys.indexOf('const YAPI_HEDEF_BOY')).matchAll(/"(yapi-[A-Z]{2}-\d)": (\d+)/g)].map((m) => [m[1], +m[2]]));
+    const hedef = (k) => hedefler[k] ?? yapiHedef[k];
+    const kotu = harita.asan.filter(([k, v]) => !(v <= hedef(k) + 1)).map(([k, v]) => `${k} ${v.toFixed(1)}>${hedef(k)}`);
     assert.deepEqual([...new Set(kotu)].slice(0, 5), []);
   });
   sina('harita kurulumunda (BOY1 tavanı dahil) Math.random çağrılmaz', () => assert.equal(harita.kurulumRnd, 0));

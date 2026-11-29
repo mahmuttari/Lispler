@@ -57,7 +57,8 @@ try {
       if (i < 4 || o.yuva || o.gecit || o.tur === 'sinir') return;
       const tema = typeof o.tema === 'string' ? o.tema : null; // Dünya Turu'nda ülke kodu
       if (o.tur === 'obje1' || o.tur === 'obje2') {
-        const k = tema ? `ulke-${tema}-${o.tur === 'obje1' ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`, d = boy(k);
+        // YAP-P: ünlü yapı kaydında resim `anahtar` alanından gelir (oyunun tek yardımcısı)
+        const k = (typeof objeResimAnahtari === 'function' ? objeResimAnahtari(o, o.tur, o.tema) : (tema ? `ulke-${tema}-${o.tur === 'obje1' ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`)), d = boy(k);
         if (!d) { ekle('obje', o.x, o.y, o.w, o.h, k); return; }
         const s = Math.min(o.w * 1.15 / d[0], o.h * 1.15 / d[1]), dw = d[0] * s, dh = d[1] * s;
         ekle('obje', o.x + o.w / 2 - dw / 2, o.y + o.h + 4 - dh, dw, dh, k);

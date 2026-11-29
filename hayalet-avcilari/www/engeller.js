@@ -353,6 +353,15 @@
     return Object.assign(o, { tur, tema, tohum, yon: yon || null, aile, bicim: P, derinlik, carpisma, pay });
   }
 
+  // Obje engelinin resim anahtarı: yapı kaydı varsa tablodan, yoksa temadan.
+  function objeResimAnahtari(o, tur, tema) {
+    if (o && o.anahtar && typeof window.yapiKaydi === "function") {
+      const y = window.yapiKaydi(o.anahtar);
+      if (y && y.resim) return y.resim;
+    }
+    return typeof tema === "string" ? `ulke-${tema}-${tur === "obje1" ? 1 : 2}` : `tema${tema + 1}-${tur}`;
+  }
+
   // Obje (obje1/obje2) kutusunu resmin doğal en-boyuna uydurur (OBJ1): uzun/geniş kutuda resim küçük kalıyor, bütün kutunun
   // gölgesi koyu sütun/şerit olarak görünüyor ve görünmez duvar oluyordu. Kutunun merkezi ve alanı (yaklaşık) korunur;
   // yalnız KÜÇÜLÜR (kutu yerleştirildiği boşluktan çıkmaz, komşuya girmez). Sabit tablo: GORSEL_LISTESI statik betiktir
@@ -361,7 +370,7 @@
   function objeKutusuUydur(o, tur, tema) {
     if (tur !== "obje1" && tur !== "obje2") return o;
     if (typeof GORSEL_LISTESI !== "object" || !GORSEL_LISTESI) return o;
-    const k = typeof tema === "string" ? `ulke-${tema}-${tur === "obje1" ? 1 : 2}` : `tema${tema + 1}-${tur}`;
+    const k = objeResimAnahtari(o, tur, tema);
     const d = GORSEL_LISTESI[k];
     if (!d || !(d[0] > 0 && d[1] > 0) || !(o.w > 0 && o.h > 0)) return o;
     const ar = d[0] / d[1];
@@ -924,6 +933,9 @@
     "ulke-VN-1": 136, "ulke-VN-2": 122, "ulke-YE-1": 150, "ulke-YE-2": 190,
     "ulke-ZA-1": 122, "ulke-ZA-2": 61,
   };
+  // YAP-P: ünlü yapıların (yapi-XX-n) hedef boyları yapilar.js'ten (betikle üretilir) gelir; tavan kuralı aynı tablodan işler
+  if (typeof YAPI_HEDEF_BOY === "object" && YAPI_HEDEF_BOY) Object.assign(OBJE_HEDEF_BOY, YAPI_HEDEF_BOY);
+  window.objeHedefBoy = (k) => OBJE_HEDEF_BOY[k] || 0;
   // Obje resmi: dönmez, kırpılmaz; tek resim en-boy oranı korunarak kutuya (×1.15, alt-orta hizalı) sığdırılır.
   // Çarpışma alanı koyu renkle doldurulmaz; yerde yumuşak bir gölge elipsi kalır. Resim kutunun üstünden/yanından taşabilir.
   // Parçalı objede (OBJE_PARCA, ANM2) dinlenme pozu (taban + dinlenmedeki parçalar) TEK resme pişirilir ve eski durağan resmin
@@ -1003,7 +1015,7 @@
       return engelGorsel(k) ? (ctx, w, h, r, p, B) => duvarResmi(ctx, w, h, p, B, k, `tema${o.tema + 1}-buyuk`, `tema${o.tema + 1}-duvar-dikey`) : null;
     }
     if (o.tur === "obje1" || o.tur === "obje2") {
-      const k = dt ? `ulke-${o.tema}-${o.tur === "obje1" ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`;
+      const k = objeResimAnahtari(o, o.tur, o.tema);
       return engelGorsel(k) ? (ctx, w, h, r, p, B) => objeResmi(ctx, w, h, p, B, k) : null;
     }
     // Gölet: temanın göl ressamı (leke biçimi + taş/kum/buz kıyı, içi ChatGPT su dokusu). Kıyılı göl resmi kullanılmaz:
@@ -1042,8 +1054,7 @@
   // Obje resmi varsa anahtarı (objeResmi resim çizer); yoksa null. Önbellek payı buna göre büyütülür.
   function objeResimAnahtar(o) {
     if (o.tur !== "obje1" && o.tur !== "obje2") return null;
-    const dt = typeof o.tema === "string";
-    const k = dt ? `ulke-${o.tema}-${o.tur === "obje1" ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`;
+    const k = objeResimAnahtari(o, o.tur, o.tema);
     return engelGorsel(k) ? k : null;
   }
   // Obje önbelleğinin tuval payı: resim ve gölge kutunun dışına taşabilsin (sağ/sol %30, üst %40, alt %30)
@@ -1258,8 +1269,7 @@
   };
   let _azSesSon = -1e9;
   function objeAnimAnahtar(o) {
-    const dt = typeof o.tema === "string";
-    return dt ? `ulke-${o.tema}-${o.tur === "obje1" ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`;
+    return objeResimAnahtari(o, o.tur, o.tema);
   }
   // Animasyon penceresi başlarken (k null → kare) bir kez ses çal; pencere bitince (k null) bayrağı sıfırla.
   // Hareketi azaltmada pencere hiç açılmaz: görünen obje başına tohumlu 6-10 sn, aynı anda en çok bir obje (2 sn ara).
@@ -1290,8 +1300,7 @@
   function objeAnahtar(o) {
     let k = o._animAd;
     if (k === undefined || o._animTema !== o.tema) {
-      const dt = typeof o.tema === "string";
-      k = o._animAd = dt ? `ulke-${o.tema}-${o.tur === "obje1" ? 1 : 2}` : `tema${o.tema + 1}-${o.tur}`;
+      k = o._animAd = objeResimAnahtari(o, o.tur, o.tema);
       o._animTema = o.tema;
     }
     return k;
@@ -1749,7 +1758,7 @@
     if (kip !== "on") onbellegiIsit(t0, s);
   }
 
-  Object.assign(window, { engelRastgele, engelTohumu, engelUzaklik, engelOlustur, objeKutusuUydur, engelBicimleriniKur, engelCarpisir, engelMesafesi, ENGEL_AILELERI,
+  Object.assign(window, { engelRastgele, engelTohumu, engelUzaklik, engelOlustur, objeKutusuUydur, objeResimAnahtari, engelBicimleriniKur, engelCarpisir, engelMesafesi, ENGEL_AILELERI,
     engelOlcegi, engelResmi, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI,
     CANLI_SES, canliObjeSesi, OBJE_PARCA, objeParcaHazir, objeParcaDurum, objeParcaCiz });
   window.ENGEL = { yol, doldur, cizgi, kirp, hatCiz, kenarNoktalari, icNoktalar, karistir, acik, koyu, elips, yuvarlak, kutuYolu, tasOrgu, gozler, cimTutami, sinirla, parcaUzaklik,

@@ -9818,6 +9818,7 @@ function render() {
   if (typeof yolculukTemaParcalariCiz === "function") yolculukTemaParcalariCiz(ctx, "on");
   if (typeof yolculukYuvalariCiz === "function") yolculukYuvalariCiz(ctx, "on");
   if (typeof yuvaCanlilariCiz === "function") yuvaCanlilariCiz(ctx, "on"); // YUV1: yuva yarasaları her şeyin üstünde
+  if (typeof yapiEtiketleriCiz === "function") yapiEtiketleriCiz(ctx, performance.now()); // YAP-P: ünlü yapının "ad · şehir" etiketi
 
   // Parçacıklar
   for (const p of game.particles) {

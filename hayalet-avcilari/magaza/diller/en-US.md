@@ -44,9 +44,9 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-📦 Treasure chests on the map: they can hold hearts, powers, diamonds and timed weapons!
+🏛️ 6 famous landmarks per country, from Hagia Sophia to the Eiffel Tower, with name and city!
+🗺️ Friendship Map: every boss drops a torn piece; 50 pieces complete the map.
+📦 Chests big and small, 3 from every boss; loot scatters, and 1 in 1000 holds a rare costume!
 🏠 In every level a house door glows: go inside, what will you find?
-💣 Bombs are now thrown at the ghost swarm; the blast sends ghosts flying!
-🦒 The animals on the map came alive: giraffe, elephant, panda, peacock and more.
-👥 Online, you can now see your friends' powers too.
-⚖️ Balance update: powers, prices and bots were readjusted.
+💣 Bombs hit the ghost swarm; the map's animals came alive!
+👻 Stuck ghosts now glide free; you no longer vanish behind towers.

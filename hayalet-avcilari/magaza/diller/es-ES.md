@@ -44,9 +44,9 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-📦 Cofres del tesoro en el mapa: ¡pueden dar corazones, poderes, diamantes y armas temporales!
+🏛️ 6 monumentos por país: ¡de Santa Sofía a la Torre Eiffel, con nombre y ciudad!
+🗺️ Mapa de la Amistad: cada jefe suelta un trozo roto; 50 trozos completan el mapa.
+📦 Cofres grandes y pequeños, 3 por jefe; el botín se esparce y ¡1 de cada 1000 trae un disfraz raro!
 🏠 En cada nivel brilla la puerta de una casa: entra, ¿qué encontrarás?
-💣 ¡Ahora la bomba se lanza al grupo de fantasmas; la explosión los hace volar!
-🦒 Los animales del mapa cobraron vida: jirafa, elefante, panda, pavo real y más.
-👥 Con partidas online también ves los poderes de tus amigos.
-⚖️ Actualización de equilibrio: poderes, precios y bots se reajustaron.
+💣 ¡La bomba cae sobre los fantasmas y los animales del mapa cobraron vida!
+👻 Los fantasmas atascados ya se deslizan libres; no te pierdes tras las torres.

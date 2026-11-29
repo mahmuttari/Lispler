@@ -495,15 +495,15 @@ const UPDATE_NOTES = {
   // için çıktı
   // 3.19.0 (kullanıcı: "karakterleri mevcut görünümlerinden esinlenerek tamamen baştan oluşturt, 3D olsun, animasyonlu
   // duruş, hareket ve atış"): 3D görünümlü karakterler ve silahlar (ChatGPT; kod Evren); 🐾 (yayında) 500 sınırı için çıktı
-  // 3.22.0 (kullanıcı istekleri: sandıklar, evler, bomba/füze, canlı objeler, denge): hazine sandıkları, parlayan ev kapısı,
-  // sürüye atılan bomba, canlı hayvanlar, çevrimiçinde arkadaşların güçleri, denge ayarı
+  // 3.22.0 (kullanıcı, 29 Kasım: "Bitince yayınla"): ünlü yapılar, Dostluk Haritası, çeşit çeşit sandık, parlayan ev kapısı,
+  // sürüye atılan bomba ve canlı hayvanlar, takılmayan hayaletler; 👥 ve ⚖️ satırları 500 sınırı için çıktı
   "3.22.0": [
-    t("📦 Haritada hazine sandıkları: kalp, güç, elmas ve süreli silah çıkabilir!"),
+    t("🏛️ Her ülkede 6 ünlü yapı: Ayasofya'dan Eyfel Kulesi'ne, adı ve şehriyle haritada!"),
+    t("🗺️ Dostluk Haritası: her ülkenin boss'u yırtık bir parça düşürür, 50 parçayla harita tamamlanır."),
+    t("📦 Irili ufaklı sandıklar, boss'tan 3 sandık; ganimet etrafa saçılır, binde bir nadir kostüm!"),
     t("🏠 Her bölümde bir evin kapısı parlar: içeri gir, neler bulacaksın?"),
-    t("💣 Bomba artık hayalet sürüsüne atılıyor; patlama hayaletleri savuruyor!"),
-    t("🦒 Haritadaki hayvanlar canlandı: zürafa, fil, panda, tavus ve daha fazlası."),
-    t("👥 Çevrimiçinde arkadaşlarının güçlerini de görüyorsun."),
-    t("⚖️ Denge güncellemesi: güçler, fiyatlar ve botlar yeniden ayarlandı."),
+    t("💣 Bomba hayalet sürüsüne atılıyor; haritadaki hayvanlar canlandı!"),
+    t("👻 Takılan hayaletler artık süzülüp gelir; kulelerin arkasında kaybolmazsın."),
   ],
   // 3.21.0 (kullanıcı, 28 Kasım: "Yayınla"): ChatGPT zemin uyumu, 50 ülke Suno müziği, timsah kovalaması, MOBA güç simgeleri,
   // boss bulutu; 3.20.1 satırının yalnız 🚀'si kaldı (500 sınırı)

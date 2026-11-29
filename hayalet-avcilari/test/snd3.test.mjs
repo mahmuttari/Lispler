@@ -609,6 +609,58 @@ try {
       assert.ok(r.metin.includes(m), `yardım tablosunda "${m}" yok`);
   });
 
+  // (14) FIX5: uçan ganimetin gölgesi yerdeki izdüşümde (iniş noktasında beklemez), belirme pop'u sandıktan çıkınca ve uçan
+  //      gövdenin merkezinde başlar; çıkmamış pikap (çoklu ganimette sırası gelmemiş) hiç çizilmez; kademeli pikapta halka var
+  await sina('SND3 (14) FIX5: uçuşta gölge yerdeki izdüşümde, pop gövdenin merkezinde ve çıkışta başlar; çıkmamış pikap çizilmez; kademe halkası', async () => {
+    const r = await p.evaluate(({ temiz }) => {
+      eval(temiz);
+      const C = CanvasRenderingContext2D.prototype, asil = { ellipse: C.ellipse, arc: C.arc, scale: C.scale };
+      const kayit = (f) => { const k = { elips: [], halka: [], olcek: [] };
+        C.ellipse = function (...a) { k.elips.push(a.slice(0, 4)); return asil.ellipse.apply(this, a); };
+        C.arc = function (...a) { if (a[2] === 22 || a[2] === 17) k.halka.push(a[2]); return asil.arc.apply(this, a); };
+        C.scale = function (...a) { if (a[0] !== 1 || a[1] !== 1) { const m = this.getTransform(); k.olcek.push([m.e, m.f, a[0]]); } return asil.scale.apply(this, a); };
+        try { f(); } finally { Object.assign(C, asil); } return k; };
+      const ctx = game.ctx, s0 = game.sandiklar[0];
+      game.player.x = s0.x + 60; game.player.y = s0.y + 80; kameraAniKonumla(); // pikaplar ekranda (drawPickup ekran dışını atlar)
+      const pk = { kind: 'para', value: 5, x: s0.x + 70, y: s0.y + 40, x0: s0.x, y0: s0.y - 20, ucusT: 0.6, ucus: 0.6, life: 20, sandik: 1, sn: 0 };
+      const orjNow = performance.now.bind(performance); let saat = orjNow(); performance.now = () => saat;
+      const sonuc = [];
+      try {
+        for (const t of [0.1, 0.2, 0.3]) {
+          pk.ucus = 0.6 - t; saat += 100;
+          const u = sandikUcusKonum(pk);
+          ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+          const k = kayit(() => drawPickup(ctx, pk));
+          ctx.restore();
+          sonuc.push({ t, u, elips: k.elips[0], olcek: k.olcek[0] });
+        }
+        // Çoklu ganimette sırası gelmemiş pikap (bas = 0,16 sn): 0,1 sn'de hiç çizilmez, pop sayacı da başlamaz
+        const geri = { kind: 'para', value: 5, x: s0.x - 50, y: s0.y + 40, x0: s0.x, y0: s0.y - 20, ucusT: 0.76, ucus: 0.66, life: 20, sandik: 1, sn: 0 };
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const gizli = kayit(() => drawPickup(ctx, geri));
+        ctx.restore();
+        // Kademe halkası: nadir silah (22) ve zümrüt (17), sıradan para yok
+        const k = Object.keys(GUNS), nadir = k.find((a) => sandikKademe('silah', k.indexOf(a)) === 'nadir');
+        const halka = (q) => { ctx.save(); const h = kayit(() => drawPickup(ctx, Object.assign({ x: s0.x, y: s0.y, life: 20, sandik: 1, ucus: 0, _dg: -1e9 }, q))); ctx.restore(); return h.halka; };
+        return { sonuc, gizli: gizli.elips.length + gizli.olcek.length, gizliDg: geri._dg, halka: [halka({ kind: 'silah', value: k.indexOf(nadir) }), halka({ kind: 'zumrut', value: 1 }), halka({ kind: 'para', value: 5 })], pk: { x: pk.x, y: pk.y } };
+      } finally { performance.now = orjNow; }
+    }, { temiz });
+    for (const { t, u, elips, olcek } of r.sonuc) {
+      assert.ok(u && !u.gizli && u.yuk > 0, `${t} sn: uçmuyor`);
+      // gölge elipsi yerdeki izdüşümde (pikap x + 1 + gx, y + 13 + gy); eski kod iniş noktasında (x + 1, y + 13) çiziyordu
+      yakin(elips[0], r.pk.x + 1 + u.gx, 0.01, `${t} sn gölge x`); yakin(elips[1], r.pk.y + 13 + u.gy, 0.01, `${t} sn gölge y`);
+      assert.ok(Math.hypot(elips[0] - (r.pk.x + 1), elips[1] - (r.pk.y + 13)) > 5, `${t} sn: gölge iniş noktasında`);
+      // havadayken gölge küçülür (yere inmiş gölge en çok 9 × 1,18)
+      assert.ok(elips[2] < 9 * 1.18 * (1 - 0.45 * Math.min(1, u.yuk)) + 1e-6, `${t} sn gölge küçülmüyor (${elips[2]})`);
+      // pop ölçeği uçan gövdenin merkezinde (ilk çizim 0,1 sn'de: pop 0,1-0,48 sn arasında sürer)
+      if (t < 0.38) { assert.ok(olcek, `${t} sn: pop yok`); yakin(olcek[0], r.pk.x + u.dx, 0.01, `${t} sn pop merkezi x`); yakin(olcek[1], r.pk.y + u.dy, 0.01, `${t} sn pop merkezi y`); }
+    }
+    assert.equal(r.gizli, 0, 'çıkmamış pikabın gölgesi ya da gövdesi çizildi');
+    assert.equal(r.gizliDg, undefined, 'çıkmamış pikapta pop sayacı başladı');
+    assert.ok(r.halka[0].includes(22), 'nadir silahta halka (r 22) yok'); assert.ok(r.halka[1].includes(17), 'zümrütte halka (r 17) yok');
+    assert.equal(r.halka[2].length, 0, 'sıradan parada halka var');
+  });
+
   await p.evaluate(() => endGame(false));
   await sina('sayfa hatası yok', async () => { assert.deepEqual(hatalar, []); });
 } catch (e) {

@@ -1170,27 +1170,28 @@ function anmPickupBob(p, now) {
 }
 const ANM_PICKUP_RENK = { para: "253,224,71", kalp: "252,165,165", guc: "253,224,71", elmas: "96,165,250", zumrut: "52,211,153" };
 // Toplanabilir: yerde süzülmeyle birlikte daralıp genişleyen yumuşak gölge + renkli ışıltı; ardından (gövdenin üstüne) kıvılcım
-function anmPickupAlti(ctx, p, now) {
+function anmPickupAlti(ctx, p, now, u) {
   const bob = anmPickupBob(p, now);
-  ctx.fillStyle = "rgba(0,0,0,0.22)";
-  const w = 9 * (1 + bob * 0.06);
-  ctx.beginPath(); ctx.ellipse(p.x + 1, p.y + 13, w, w * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+  const yuk = u ? Math.min(1, u.yuk) : 0;
+  ctx.fillStyle = u ? "rgba(0,0,0," + 0.22 * (1 - 0.5 * yuk) + ")" : "rgba(0,0,0,0.22)";
+  const w = 9 * (1 + bob * 0.06) * (1 - 0.45 * yuk);
+  ctx.beginPath(); ctx.ellipse(p.x + 1 + (u ? u.gx : 0), p.y + 13 + (u ? u.gy : 0), w, w * 0.32, 0, 0, Math.PI * 2); ctx.fill();
   const renk = ANM_PICKUP_RENK[p.kind];
   if (renk && !aeAzHareket()) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     const nabiz = 0.5 + 0.5 * Math.sin(now / 420 + p.x * 0.07);
-    anmParlama(ctx, p.x, p.y + bob, 17 + nabiz * 3, renk, 0.22 + nabiz * 0.14);
+    anmParlama(ctx, p.x + (u ? u.dx : 0), p.y + bob + (u ? u.dy : 0), 17 + nabiz * 3, renk, 0.22 + nabiz * 0.14);
     ctx.restore();
   }
 }
-function anmPickupUstu(ctx, p, now) {
+function anmPickupUstu(ctx, p, now, u) {
   if (p.kind === "elmas" || p.kind === "zumrut") return; // mücevherin kendi parıltısı var (N07)
   const bob = anmPickupBob(p, now);
   const faz = p.x * 0.017 + p.y * 0.011;
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  anmKivilcim(ctx, p.x + 6, p.y + bob - 7, p.kind === "guc" ? 8 : 6, faz, now, p.kind === "kalp" ? "#fecaca" : "#fff7cc");
+  anmKivilcim(ctx, p.x + 6 + (u ? u.dx : 0), p.y + bob - 7 + (u ? u.dy : 0), p.kind === "guc" ? 8 : 6, faz, now, p.kind === "kalp" ? "#fecaca" : "#fff7cc");
   ctx.restore();
 }
 // Roket: arkasında solan turuncu ışık izi + titreyen kafa parıltısı (konum geçmişi mermi nesnesinde, durum değil)

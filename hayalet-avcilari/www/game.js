@@ -3713,16 +3713,19 @@ function drawPickup(ctx, p) {
   if (p.life !== undefined && p.life < 3 && Math.floor(p.life * 8) % 2 === 0) return;
   const cam = game.camera;
   if (cam && (p.x < cam.x - 40 || p.x > cam.x + game.W + 40 || p.y < cam.y - 40 || p.y > cam.y + game.H + 40)) return;
+  const u = p.ucus > 0 && typeof sandikUcusKonum === "function" ? sandikUcusKonum(p) : null;
+  if (u && u.gizli) return;
   if (typeof anmPickupAlti !== "function") { drawPickupGovde(ctx, p); return; }
   const now = performance.now();
-  anmPickupAlti(ctx, p, now);
+  anmPickupAlti(ctx, p, now, u);
   const pop = anmAcilis(p, now);
   if (pop !== 1) {
-    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(pop, pop); ctx.translate(-p.x, -p.y);
+    const x = p.x + (u ? u.dx : 0), y = p.y + (u ? u.dy : 0);
+    ctx.save(); ctx.translate(x, y); ctx.scale(pop, pop); ctx.translate(-x, -y);
     drawPickupGovde(ctx, p);
     ctx.restore();
   } else drawPickupGovde(ctx, p);
-  anmPickupUstu(ctx, p, now);
+  anmPickupUstu(ctx, p, now, u);
 }
 
 function drawPickupGovde(ctx, p) {
@@ -8820,31 +8823,37 @@ function spawnGhost(aralik) {
     kaynakAgiz = yer;
     x = yer.x; y = yer.y;
   } else {
-    for (let deneme = 0; deneme < 16; deneme++) {
-      let ax, ay;
-      if (range) {
-        // Bölgenin sol/sağ kenarından doğar
-        const kirp = Math.min(80, Math.max(1, (range.x1 - range.x0) * 0.25));
-        ax = Math.random() < 0.5 ? range.x0 + Math.random() * kirp : range.x1 - Math.random() * kirp;
-        ay = margin + Math.random() * (game.worldH - margin * 2);
-      } else {
-        // Haritanın kenarlarından rastgele yerler denenir; oyunculara yeterince uzak ilk yer, yoksa en uzağı
-        const side = Math.floor(Math.random() * 4);
-        if (side === 0) { ax = margin; ay = margin + Math.random() * (game.worldH - margin * 2); }
-        else if (side === 1) { ax = game.worldW - margin; ay = margin + Math.random() * (game.worldH - margin * 2); }
-        else if (side === 2) { ax = margin + Math.random() * (game.worldW - margin * 2); ay = margin; }
-        else { ax = margin + Math.random() * (game.worldW - margin * 2); ay = game.worldH - margin; }
+    // FIX5: boş yere çekme (freeSpot, FIX1) seçilen yeri oyuncuya yaklaştırabilir (ölçüm: 320 → 314 px). Uzak bir yer
+    // bulunmuşken çekme sınırın altına düşürdüyse seçim yinelenir (en çok 3 tur; uzak yer hiç yoksa ilk tur kalır).
+    for (let tur = 0; tur < 3; tur++) {
+      enIyi = -1;
+      for (let deneme = 0; deneme < 16; deneme++) {
+        let ax, ay;
+        if (range) {
+          // Bölgenin sol/sağ kenarından doğar
+          const kirp = Math.min(80, Math.max(1, (range.x1 - range.x0) * 0.25));
+          ax = Math.random() < 0.5 ? range.x0 + Math.random() * kirp : range.x1 - Math.random() * kirp;
+          ay = margin + Math.random() * (game.worldH - margin * 2);
+        } else {
+          // Haritanın kenarlarından rastgele yerler denenir; oyunculara yeterince uzak ilk yer, yoksa en uzağı
+          const side = Math.floor(Math.random() * 4);
+          if (side === 0) { ax = margin; ay = margin + Math.random() * (game.worldH - margin * 2); }
+          else if (side === 1) { ax = game.worldW - margin; ay = margin + Math.random() * (game.worldH - margin * 2); }
+          else if (side === 2) { ax = margin + Math.random() * (game.worldW - margin * 2); ay = margin; }
+          else { ax = margin + Math.random() * (game.worldW - margin * 2); ay = game.worldH - margin; }
+        }
+        const d = oyunculardanUzaklik(ax, ay);
+        if (d > enIyi) { enIyi = d; x = ax; y = ay; }
+        if (d >= HAYALET_DOGUM_UZAKLIK) break;
       }
-      const d = oyunculardanUzaklik(ax, ay);
-      if (d > enIyi) { enIyi = d; x = ax; y = ay; }
-      if (d >= HAYALET_DOGUM_UZAKLIK) break;
-    }
-    // Duvarın içinde doğmasın: en yakın boş noktaya al (yalnız seçilen yer için; her denemede aramak kare hızını düşürür)
-    ({ x, y } = freeSpot(x, y, 24));
-    // FIX1: doğduğu noktadan hiçbir yöne çıkamıyorsa çevresinde (30-90 px) açık bir yer ara.
-    if (!hayaletYolAcik(x, y, 24)) {
-      const p = hayaletYakinYer(x, y, 24);
-      if (p) { x = p.x; y = p.y; }
+      // Duvarın içinde doğmasın: en yakın boş noktaya al (yalnız seçilen yer için; her denemede aramak kare hızını düşürür)
+      ({ x, y } = freeSpot(x, y, 24));
+      // FIX1: doğduğu noktadan hiçbir yöne çıkamıyorsa çevresinde (30-90 px) açık bir yer ara.
+      if (!hayaletYolAcik(x, y, 24)) {
+        const p = hayaletYakinYer(x, y, 24);
+        if (p) { x = p.x; y = p.y; }
+      }
+      if (enIyi < HAYALET_DOGUM_UZAKLIK || oyunculardanUzaklik(x, y) >= HAYALET_DOGUM_UZAKLIK) break;
     }
   }
 

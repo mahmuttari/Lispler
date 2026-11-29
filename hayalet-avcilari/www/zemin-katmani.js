@@ -305,7 +305,9 @@
       try {
         c.save();
         c.translate(p.x, p.y);
-        c.rotate(p.aci);
+        // FIX5: resim döndürülmez (FIXG3 kuralı: "haritadaki görsellerin kimisi yatık duruyor"; taş resmi eğik bakışlı,
+        // çimeni dik). BAS1'in taştan taşa çeşitliliği açıyla değil yatay aynayla verilir; dizilişin kaosu aynen durur.
+        if (p.aci < 0) c.scale(-1, 1);
         const r = p.boy / 2;
         typeof resmiKutuyaCiz === "function" ? resmiKutuyaCiz(c, im, -r, -r, p.boy, p.boy, true) : c.drawImage(im, -r, -r, p.boy, p.boy);
         c.restore();

@@ -1074,48 +1074,70 @@ function sandikPikapAd(p) {
   return "";
 }
 
+// FIX5: uçan ganimetin iniş noktasına (p.x, p.y) göre çizim konumu; uçmuyorsa null. drawPickup gölgeyi, ışıltıyı ve belirme
+// pop'unu, sandikPikapAlti gövdeyi buna göre koyar. gizli: henüz sandıktan çıkmadı; dx, dy: gövde; gx, gy: yerdeki izdüşüm
+// (tepe yüksekliği yok); yuk: havadaki yükseklik / ucusTepe.
+function sandikUcusKonum(p) {
+  if (!(p.ucus > 0)) return null;
+  const gecen = p.ucusT - p.ucus, bas = p.ucusT - SANDIK.ucusSure - SANDIK.sekme.sure;
+  if (gecen < bas - 1e-9) return { gizli: true, dx: 0, dy: 0, gx: 0, gy: 0, yuk: 0 };
+  const k = Math.max(0, (gecen - bas) / SANDIK.ucusSure);
+  if (k < 1) {
+    const f = 1 - (1 - k) ** 2;
+    const gx = (p.x0 - p.x) * (1 - f), gy = (p.y0 - p.y) * (1 - f);
+    const h = SANDIK.ucusTepe * 4 * k * (1 - k);
+    return { gizli: false, dx: gx, dy: gy - h, gx, gy, yuk: h / SANDIK.ucusTepe };
+  }
+  const q = (gecen - bas - SANDIK.ucusSure) / SANDIK.sekme.sure;
+  const dy = -SANDIK.sekme.yuk * 4 * q * (1 - q);
+  return { gizli: false, dx: 0, dy, gx: 0, gy: 0, yuk: Math.max(0, -dy / SANDIK.ucusTepe) };
+}
+
 function sandikPikapAlti(ctx, p) {
   const kd = sandikKademe(p.kind, p.value), renk = SANDIK.kademeRenk[kd];
   const az = typeof aeAzHareket === "function" && aeAzHareket(), simdi = performance.now();
-  if (p.ucus > 0) {
+  const u = sandikUcusKonum(p);
+  if (u) {
+    if (u.gizli) return true;
     const gecen = p.ucusT - p.ucus, bas = p.ucusT - SANDIK.ucusSure - SANDIK.sekme.sure;
-    if (gecen < bas - 1e-9) return true;
     const k = Math.max(0, (gecen - bas) / SANDIK.ucusSure);
-    const yay = (q) => {
-      const f = 1 - (1 - q) ** 2;
-      return [(p.x0 - p.x) * (1 - f), (p.y0 - p.y) * (1 - f) - SANDIK.ucusTepe * 4 * q * (1 - q)];
-    };
-    let dx, dy;
-    if (k < 1) {
-      [dx, dy] = yay(k);
-      if (renk) {
-        ctx.save();
-        ctx.fillStyle = renk;
-        const alfa = ctx.globalAlpha;
-        for (let j = 1; j <= 2; j++) {
-          const q = k - j * 0.1;
-          if (q < 0) continue;
-          const [x, y] = yay(q);
-          ctx.globalAlpha = alfa * (j === 1 ? 0.35 : 0.18);
-          ctx.beginPath(); ctx.arc(x, y, j === 1 ? 6 : 4, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
+    if (k < 1 && renk) {
+      const yay = (q) => {
+        const f = 1 - (1 - q) ** 2;
+        return [(p.x0 - p.x) * (1 - f), (p.y0 - p.y) * (1 - f) - SANDIK.ucusTepe * 4 * q * (1 - q)];
+      };
+      ctx.save();
+      ctx.fillStyle = renk;
+      const alfa = ctx.globalAlpha;
+      for (let j = 1; j <= 2; j++) {
+        const q = k - j * 0.1;
+        if (q < 0) continue;
+        const [x, y] = yay(q);
+        ctx.globalAlpha = alfa * (j === 1 ? 0.35 : 0.18);
+        ctx.beginPath(); ctx.arc(x, y, j === 1 ? 6 : 4, 0, Math.PI * 2); ctx.fill();
       }
-    } else {
-      const q = (gecen - bas - SANDIK.ucusSure) / SANDIK.sekme.sure;
-      dx = 0; dy = -SANDIK.sekme.yuk * 4 * q * (1 - q);
+      ctx.restore();
     }
-    ctx.translate(dx, dy);
+    ctx.translate(u.dx, u.dy);
   }
   if (renk) {
-    const efsane = kd === "efsane", yuksek = efsane || kd === "destansi", r = efsane ? 24 : 20;
-    const alfa = az ? 0.45 : 0.45 + 0.1 * Math.sin(simdi / 250);
+    const efsane = kd === "efsane", yuksek = efsane || kd === "destansi", silah = p.kind === "silah";
+    const r = silah ? (efsane ? 30 : 28) : (efsane ? 24 : 20);
+    const tabanAlfa = silah ? 0.6 : 0.45;
+    const alfa = az ? tabanAlfa : tabanAlfa + 0.1 * Math.sin(simdi / 250);
     ctx.save();
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
     g.addColorStop(0, renk + Math.round(alfa * 255).toString(16).padStart(2, "0"));
     g.addColorStop(1, renk + "00");
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    // FIX5: Kademe halkası gövdenin altında belirgin kalır.
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, silah ? 22 : 17, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(10, 5, 24, 0.55)"; ctx.lineWidth = 4.5; ctx.stroke();
+    ctx.globalAlpha *= az ? 0.9 : 0.75 + 0.2 * Math.sin(simdi / 300);
+    ctx.strokeStyle = renk; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.restore();
     if (yuksek) {
       const h = efsane ? 70 : 40, w = efsane ? 14 : 10;
       ctx.save();

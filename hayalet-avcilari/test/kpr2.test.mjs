@@ -107,6 +107,9 @@ try {
       __adim(2);
       game.inputDir = { x: 0, y: 0 };
       const oyuncu = game.player.x > k.b;
+      // FIX5: DNG2 K1 (9fb79b5) ilk botu paralı yaptı; 6. bölümde bot yalnız satın alana gelir (DENGE.botDeneme = 5).
+      // Bu sınama köprü geçişini ölçer, satın almayı değil: bot alınmış sayılır.
+      save.bot1 = true;
       spawnBot();
       const bot = game.bot;
       bot.x = k.a - 30; bot.y = k.c;

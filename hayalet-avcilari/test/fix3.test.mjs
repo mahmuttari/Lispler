@@ -128,7 +128,9 @@ try {
     };
     for (let tema = 0; tema < ENGEL_TEMALARI.length; tema++) {
       for (const tur of ['duvar', 'obje1', 'obje2', 'su']) for (const [w, h] of BOYUTLAR) {
-        denetle(engelOlustur({ x: 300, y: 200, w, h }, tur, tema, 2000 + tema * 53 + w * 3 + h), `${tema}/${tur}/${w}x${h}`);
+        // FIX5: oyunda obje kutusu önce resmin oranına küçültülür (OBJ1, engelBicimleriniKur → objeKutusuUydur); sınama da öyle
+        // kurar. Ham kutuda ANM2'nin (01ef65b) kenarda sıfıra inen gölge elipsi köşeleri boyasız bırakıyordu (oyunda oluşmayan durum).
+        denetle(engelOlustur(objeKutusuUydur({ x: 300, y: 200, w, h }, tur, tema), tur, tema, 2000 + tema * 53 + w * 3 + h), `${tema}/${tur}/${w}x${h}`);
       }
     }
     return sorun;

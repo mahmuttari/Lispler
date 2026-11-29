@@ -345,7 +345,9 @@ try {
   await bekle(K, () => document.getElementById('lobby-start-btn').style.display !== 'none');
   await K.p.evaluate(async () => { await startMpGame(); });
   await bekle(U, () => game.running && online.mode === 'client' && online.turSonUlke === 3, null, 20000);
-  const turTema = await Promise.all([K, U].map((s) => s.p.evaluate(() => ({ tur: game.dunyaTuru, level: game.level, tema: getTheme().name, engel: [...new Set(game.walls.map((w) => w.tema))] }))));
+  // FIX5: DON1'den (88ace4a) beri game.walls'ta temasız donatılar da var (yuva, yama, ev: donati: true; ölçüm: PL'de 75 duvarın
+  // 39'u); "engeller PL" yalnız gerçek engellere bakar (engel-bicim 7c0d89f'deki gibi donatı sayılmaz).
+  const turTema = await Promise.all([K, U].map((s) => s.p.evaluate(() => ({ tur: game.dunyaTuru, level: game.level, tema: getTheme().name, engel: [...new Set(game.walls.filter((w) => !w.donati).map((w) => w.tema))] }))));
   sina('Dünya Turu odası 3. ülkeden: listede "🌍 Polonya", lobide "🌍 3. Polonya"; iki tarafta tema Polonya, engeller PL', () => {
     assert.deepEqual(turOdasi, { oda: turOdasi.oda, tur: true, level: 3 }); assert.ok(listede); assert.equal(lobi1, '🌍 3. Polonya');
     for (const d of turTema) assert.deepEqual(d, { tur: true, level: 3, tema: 'Polonya', engel: ['PL'] });

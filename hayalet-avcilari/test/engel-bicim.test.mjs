@@ -255,6 +255,15 @@ try {
         // Lav kareleri hazırsa lav her karede canlı çizilir (lavCanli), önbellekte zemin yoktur: içi boş denetimi lavda yapılmaz
         const lavCanliCizim = o.tur === 'lav' && typeof animHazir === 'function' && animHazir('lav') >= 3;
         if (!bos && !lavCanliCizim && engelUzaklik(o.carpisma, x, y) < -2 && alfa(x, y) === 0) bos = `${x},${y}`;
+        // FIX5: parçalı objede (OBJE_PARCA; ANM2 01ef65b, yavru ejder 83348b2) zemin gölgesi kutuda değil tabanın ayak izindedir;
+        // resmin saydam girintileri bilerek boyasız kalır (ölçüm: tema5-obje1'de 4 kutu). "İçi boş" parçalı objede aranmaz.
+        const parcali = obje && typeof objeParcaHazir === 'function' && !!objeParcaHazir(`tema${o.tema + 1}-${o.tur}`);
+        // FIX5: ANM2 (01ef65b) obje gölgesini kutuya iç teğet, kenarda sıfıra inen elips yaptı (kullanıcının gördüğü koyu
+        // dikdörtgen kalksın diye); eskiden gölge bütün kutuyu boyuyordu (FIXG1). İç elipsin dışında (ρ² ≥ 0,94) resmin saydam
+        // yeri artık bilerek boyasız: "içi boş" yalnız iç elipste aranır (ulke-cizim resimli kapsamayla aynı ölçüt). Ölçüm: kalan
+        // 8 sorunun hepsi ρ² ≥ 0,94'te (kutu kenarı). Bu iki muaf noktada az önce bulunan boşluk sayılmaz.
+        const golgeDisi = obje && ((x - o.w / 2) / (o.w / 2)) ** 2 + ((y - o.h / 2) / (o.h / 2)) ** 2 >= 0.94;
+        if ((parcali || golgeDisi) && bos === `${x},${y}`) bos = null;
         // FIXG1: obje resmi bilerek biçimin dışına taşar (tam resim görünsün): taşma denetimi objede yapılmaz.
         const dis = o.derinlik ? engelUzaklik(o.carpisma, x, y) : engelUzaklik(o.bicim, x, y);
         // FIXG2: duvarın uç kuleleri ve dik yığılan parçaları da bilerek biçimin dışına taşar
@@ -265,7 +274,9 @@ try {
     };
     for (let tema = 0; tema < ENGEL_TEMALARI.length; tema++) {
       for (const tur of ['duvar', 'obje1', 'obje2', 'su']) for (const [w, h] of BOYUTLAR) {
-        denetle(engelOlustur({ x: 300, y: 200, w, h }, tur, tema, 2000 + tema * 53 + w * 3 + h), `${tema}/${tur}/${w}x${h}`);
+        // FIX5: oyunda obje kutusu önce resmin oranına küçültülür (OBJ1, engelBicimleriniKur → objeKutusuUydur); sınama da öyle
+        // kurar. Ham kutuda ANM2'nin (01ef65b) kenarda sıfıra inen gölge elipsi köşeleri boyasız bırakıyordu (oyunda oluşmayan durum).
+        denetle(engelOlustur(objeKutusuUydur({ x: 300, y: 200, w, h }, tur, tema), tur, tema, 2000 + tema * 53 + w * 3 + h), `${tema}/${tur}/${w}x${h}`);
       }
       for (const [yon, w, h] of [['ust', 1600, 30], ['alt', 1600, 30], ['sol', 30, 1200], ['sag', 30, 1200]]) {
         denetle(engelOlustur({ x: 0, y: 0, w, h }, 'sinir', tema, 11 + tema, yon), `${tema}/sinir-${yon}`);

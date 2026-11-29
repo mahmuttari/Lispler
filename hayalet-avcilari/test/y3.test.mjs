@@ -63,7 +63,8 @@ try {
     assert.equal(offline.ayni, true);
   });
 
-  // 2) Oda kurma yj=1 ve sv=2 yazar
+  // 2) Oda kurma yj=2 ve sv=3 yazar
+  // FIX5: ODA1 (d2e6689) oda sürümünü yj 1 → 2 (ODA_SURUM), oyuncu sürümünü sv 2 → 3 (OYUNCU_SV) yaptı; beklentiler ona göre.
   const oda = await p.evaluate(async () => {
     __resetOnline();
     const yazilan = [];
@@ -74,14 +75,17 @@ try {
     await submitCreateRoom();
     return { body: yazilan[0] && yazilan[0].govde, uid: 'TESTUID_123', roomId: online.roomId, cachedYj: online.cachedRoom && online.cachedRoom.yj };
   });
-  sina('oda kurma yj=1 ve oyuncu sv=2 yazar', () => {
-    assert.equal(oda.body.yj, 1);
-    assert.equal(oda.body.players[oda.uid].sv, 2);
+  sina('oda kurma yj=2 ve oyuncu sv=3 yazar', () => {
+    assert.equal(oda.body.yj, 2);
+    assert.equal(oda.body.players[oda.uid].sv, 3);
     assert.ok(oda.roomId);
-    assert.equal(oda.cachedYj, 1);
+    assert.equal(oda.cachedYj, 2);
   });
 
-  // 3) Eski kurallar yj/sv'yi reddedince onlarsız yeniden dener, çevrimiçi yolculuk kapalı kalır
+  // 3) Eski kurallar yj/sv'yi reddedince oda KURULMAZ
+  // FIX5: ODA1 (d2e6689) öncesinde reddedilen oda yj/sv olmadan yeniden yazılır, eski haritayla açılırdı. ODA1'den beri
+  // eski haritalı oda hiç kurulmaz (submitCreateRoom: "yj'siz ya da eski haritalı oda KURULMAZ"); her deneme yj/sv taşır,
+  // oyuncu bir kez uyarılır. Sınama bu yeni davranışı ölçer (bütün yazımlar reddedilir).
   const red = await p.evaluate(async () => {
     __resetOnline();
     const yazilan = []; const toast = [];
@@ -92,24 +96,22 @@ try {
     rtdb.put = async (yol, govde) => {
       yazilan.push(JSON.parse(JSON.stringify(govde)));
       n++;
-      if (n === 1) { online.lastError = 'PERMISSION_DENIED'; return null; }
-      return true;
+      online.lastError = 'PERMISSION_DENIED'; return null;
     };
     save.playerName = 'Kurucu'; persistSave();
     await submitCreateRoom();
-    online.mode = 'host';
     return {
-      birinci: yazilan[0], ikinci: yazilan[1],
-      acik: yolculukAcik(), yjYok: online._yjYok,
+      yazilan, roomId: online.roomId || null,
       uyari: toast.filter((m) => /yolculuk/i.test(m)).length,
     };
   });
-  sina('yj reddedilince sv/yj olmadan yeniden denenir, uyarı bir kez, yolculuk kapalı', () => {
-    assert.equal(red.birinci.yj, 1);
-    assert.equal(red.birinci.players.TESTUID_123.sv, 2);
-    assert.equal(red.ikinci.yj, undefined);
-    assert.equal(red.ikinci.players.TESTUID_123.sv, undefined);
-    assert.equal(red.acik, false);
+  sina('yj reddedilince yj/sv olmadan oda kurulmaz, uyarı bir kez', () => {
+    assert.ok(red.yazilan.length >= 1);
+    for (const g of red.yazilan) {
+      assert.equal(g.yj, 2);
+      assert.equal(g.players.TESTUID_123.sv, 3);
+    }
+    assert.equal(red.roomId, null);
     assert.equal(red.uyari, 1);
   });
 

@@ -9859,6 +9859,113 @@ function ycSimge(el, key) {
   }
 }
 
+// BAR1: avatar ve kilit rozeti resmi. ycSimge'den ayrı sınıf (yc-foto) kullanır: yol-cubuk-* resimlerinin yedek denetimi
+// (.yc-resim sayımı) bu resimlere takılmasın; resim yoksa dataset.k düşer, kod yedeği (baş harf, 🔒) görünür.
+function ycFoto(el, key) {
+  if (!el) return;
+  if (key && typeof gorsel === "function" && gorsel(key)) {
+    if (el.dataset.k !== key) { el.style.backgroundImage = `url("${gorsel(key).src}")`; el.classList.add("yc-foto"); el.dataset.k = key; }
+  } else if (el.dataset.k) {
+    el.classList.remove("yc-foto"); el.style.backgroundImage = ""; delete el.dataset.k;
+  }
+}
+
+// BAR1: geçit simgesi. Kilitliyse kararır ve üstüne kilit rozeti konur; açılınca rozet kalkar ve kısa "açıldı" animasyonu oynar.
+// Durum dataset.kilit ("1" kilitli / "0" açık) içinde tutulur: kareler arasında yalnız değişince DOM'a dokunulur.
+function ycKapiGuncelle(cubuk, el, i, acik, sonraki) {
+  if (!el || !cubuk) return;
+  const onceki = el.dataset.kilit;
+  const yeni = acik ? "0" : "1";
+  // Rozet kapının çocuğu değil kardeşidir: kapının kararma süzgeci rozetin altın rengini sönükleştirmesin
+  let rozet = cubuk.querySelector(`.yc-kilit[data-g="${i}"]`);
+  if (onceki !== yeni) {
+    el.dataset.kilit = yeni;
+    el.classList.toggle("yc-kilitli", !acik);
+    if (acik) {
+      if (rozet) { rozet.remove(); rozet = null; }
+      if (onceki === "1") { // kilitliyken açıldı: pırıltı (yalnız görüntü)
+        el.classList.add("yc-acildi");
+        setTimeout(() => el.classList.remove("yc-acildi"), 900);
+      }
+    } else if (!rozet) {
+      rozet = document.createElement("b"); rozet.className = "yc-kilit"; rozet.dataset.g = String(i);
+      cubuk.appendChild(rozet);
+    }
+  }
+  if (rozet) {
+    if (rozet.style.left !== el.style.left) rozet.style.left = el.style.left;
+    ycFoto(rozet, "kilit");
+    if (!rozet.dataset.k && rozet.textContent !== "🔒") rozet.textContent = "🔒";
+    else if (rozet.dataset.k && rozet.textContent) rozet.textContent = "";
+    rozet.classList.toggle("yc-sonraki", !!sonraki);
+  }
+}
+
+// BAR1: çubuktaki oyuncu işareti. Kart resminden yuvarlak kırpma (CSS); resim yoksa avcının renginde daire ve baş harf.
+function ycAvatar(el, charKey, ad) {
+  const ch = typeof CHARACTERS !== "undefined" && CHARACTERS[charKey];
+  ycFoto(el, charKey ? "kart-" + charKey : "");
+  if (el.dataset.k) {
+    if (el.textContent) el.textContent = "";
+    if (el.dataset.bg) { el.style.backgroundColor = ""; delete el.dataset.bg; }
+  } else {
+    const harf = String((ch && ch.name) || ad || "?").charAt(0).toUpperCase();
+    if (el.textContent !== harf) el.textContent = harf;
+    const renk = ch && ch.color ? ch.color.body : "";
+    if (renk && el.dataset.bg !== renk) { el.style.backgroundColor = renk; el.dataset.bg = renk; }
+  }
+}
+
+// BAR1: çubukta HER oyuncunun yeri. Kendi oyuncun #yc-nokta (altın çerçeve), öbürleri uid'ye bağlı düğümler; düğümler
+// kareler arasında korunur, oyuncu ayrılınca kalkar. Aynı noktada toplananlar yatayda hafifçe kaydırılır.
+const ycOyuncuDugumleri = new Map();
+let ycOyuncuSayac = 0;
+const YC_RENKLER = ["#38bdf8", "#f472b6", "#4ade80", "#a78bfa", "#fb923c"];
+function ycOyuncularGuncelle(cubuk, pct) {
+  const nokta = document.getElementById("yc-nokta");
+  const liste = [];
+  if (nokta && game.player) {
+    ycAvatar(nokta, game.player.charKey, save && save.playerName);
+    nokta.classList.toggle("yc-olu", !!game.player.dead);
+    liste.push({ el: nokta, x: pct(game.player.x) });
+  }
+  const canli = new Set();
+  const uzaklar = (typeof online !== "undefined" && online && online.remotePlayers) || {};
+  for (const uid of Object.keys(uzaklar)) {
+    const rp = uzaklar[uid];
+    if (!rp || !Number.isFinite(rp.x)) continue;
+    canli.add(uid);
+    let el = ycOyuncuDugumleri.get(uid);
+    if (!el) {
+      el = document.createElement("i"); el.className = "yc-oyuncu";
+      el.style.setProperty("--yc-renk", YC_RENKLER[ycOyuncuSayac++ % YC_RENKLER.length]);
+      el.dataset.uid = uid;
+      cubuk.appendChild(el);
+      ycOyuncuDugumleri.set(uid, el);
+    }
+    ycAvatar(el, rp.charKey, rp.name);
+    el.classList.toggle("yc-olu", !!rp.dead);
+    liste.push({ el, x: pct(rp.x) });
+  }
+  for (const [uid, el] of ycOyuncuDugumleri) {
+    if (!canli.has(uid)) { el.remove(); ycOyuncuDugumleri.delete(uid); }
+  }
+  // Yakın olanları gruplayıp ortalı kaydır (yüzde cinsinden eşik: çubuğun ~%7'si)
+  liste.sort((a, b) => a.x - b.x);
+  let bas = 0;
+  while (bas < liste.length) {
+    let son = bas;
+    while (son + 1 < liste.length && liste[son + 1].x - liste[son].x < 7) son++;
+    const n = son - bas + 1;
+    for (let k = 0; k < n; k++) {
+      const o = liste[bas + k], kay = ((k - (n - 1) / 2) * 8).toFixed(1) + "px", sol = o.x.toFixed(2) + "%";
+      if (o.el.dataset.kay !== kay) { o.el.style.setProperty("--kay", kay); o.el.dataset.kay = kay; }
+      if (o.el.dataset.sol !== sol) { o.el.style.left = sol; o.el.dataset.sol = sol; }
+    }
+    bas = son + 1;
+  }
+}
+
 function updateHUD() {
   // Canlar: ChatGPT kalp resmi (dolu) ve aynı resmin sönük hâli (boş; CSS süzgeci, yeni resim yok); resim yoksa emoji yedek
   const canEl = document.getElementById("lives"), canResim = typeof gorsel === "function" && gorsel("kalp");
@@ -9899,9 +10006,16 @@ function updateHUD() {
       const pct = (x) => Math.max(0, Math.min(100, (x / W) * 100));
       const d = game._yolculukDuzen;
       const kapilar = yHud.querySelectorAll(".yc-kapi");
+      let sonrakiKilit = -1;
+      for (let i = 0; i < d.zones.length && game.kopruAcik; i++) {
+        if (!game.kopruAcik[i] && (!game.player || d.zones[i].gate.x1 > game.player.x - 4)) { sonrakiKilit = i; break; }
+      }
       for (let i = 0; i < kapilar.length && i < d.zones.length; i++) {
         kapilar[i].style.left = pct(d.zones[i].gate.x1) + "%";
-        ycSimge(kapilar[i], game.kopruAcik && game.kopruAcik[i] ? "yol-cubuk-kopru" : "yol-cubuk-kilit");
+        const acik = !!(game.kopruAcik && game.kopruAcik[i]);
+        ycSimge(kapilar[i], acik ? "yol-cubuk-kopru" : "yol-cubuk-kilit");
+        // BAR1: oyuncunun önündeki ilk kilit (sıradaki hedef) ayrıca vurgulanır
+        ycKapiGuncelle(document.getElementById("yc-cubuk"), kapilar[i], i, acik, i === sonrakiKilit);
       }
       // Başlangıç simgesi bir kez çubuğa eklenir (mutlak konumlu, çubuğun kutusunu değiştirmez)
       const cubuk = document.getElementById("yc-cubuk");
@@ -9912,8 +10026,7 @@ function updateHUD() {
       }
       ycSimge(basEl, "yol-cubuk-baslangic");
       ycSimge(yHud.querySelector(".yc-tac"), "yol-cubuk-boss");
-      const nokta = document.getElementById("yc-nokta");
-      if (nokta) nokta.style.left = pct(game.player ? game.player.x : 0) + "%";
+      ycOyuncularGuncelle(cubuk, pct);
       const aktif = game.bolge || 1;
       const bolgeEl = document.getElementById("yc-bolge");
       if (bolgeEl) {

@@ -741,7 +741,7 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
 .yc-cubuk {
   position: relative;
   width: clamp(110px, 36vw, 220px);
-  height: 12px;
+  height: 22px;
   background: rgba(10, 5, 24, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 8px;
@@ -758,7 +758,7 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
 .yc-kapi {
   position: absolute;
   top: 50%;
-  width: 2px; height: 10px;
+  width: 2px; height: 14px;
   transform: translate(-50%, -50%);
   border-radius: 1px;
   background: #94a3b8;
@@ -777,16 +777,28 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
   font-size: 10px;
   line-height: 1;
 }
-.yc-nokta {
+.yc-nokta, .yc-oyuncu {
   position: absolute;
   top: 50%; left: 0;
-  width: 8px; height: 8px;
-  transform: translate(-50%, -50%);
+  width: 16px; height: 16px;
+  box-sizing: border-box;
+  transform: translate(calc(-50% + var(--kay, 0px)), -50%);
   border-radius: 50%;
-  background: #fef3c7;
-  border: 1px solid #b45309;
-  box-shadow: 0 0 6px #fbbf24;
+  border: 2px solid var(--yc-renk, #94a3b8);
+  background: var(--yc-renk, #94a3b8) center / cover no-repeat;
+  color: #0b0618;
+  font: 800 9px/12px var(--font-baslik);
+  text-align: center;
+  overflow: visible;
+  z-index: 3;
 }
+.yc-oyuncu.yc-foto, .yc-nokta.yc-foto { background-size: 280% auto; background-position: 50% 10%; background-color: #1e1b4b; border-radius: 50%; font-size: 0; }
+/* Kendi oyuncun: altın çerçeve, biraz büyük, en üstte */
+.yc-nokta { --yc-renk: #fbbf24; width: 20px; height: 20px; z-index: 5; box-shadow: 0 0 6px #fbbf24; font-size: 11px; line-height: 16px; }
+.yc-nokta.yc-foto { font-size: 0; }
+/* Ölü/seyirci: yarı saydam, köşede 👻 */
+.yc-olu { opacity: 0.5; }
+.yc-olu::after { content: "👻"; position: absolute; right: -5px; bottom: -6px; font-size: 9px; line-height: 1; }
 .yc-kalan {
   font: 800 12px var(--font-baslik);
   color: #fde68a;
@@ -798,7 +810,29 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
   font-variant-numeric: tabular-nums;
 }
 .yc-resim { background: center / contain no-repeat; background-color: transparent; border-radius: 0; font-size: 0; }
-.yc-kapi.yc-resim { width: 14px; height: 12px; }
+.yc-kapi.yc-resim { width: 16px; height: 14px; z-index: 1; }
+/* Kilitli geçit: simge kararır, üstünde büyük kilit rozeti; açılınca rozet kalkar */
+.yc-kapi.yc-kilitli { filter: grayscale(1) brightness(0.5) contrast(1.1); }
+.yc-kilit {
+  position: absolute; left: 0; top: 50%; z-index: 2;
+  width: 12px; height: 14px;
+  transform: translate(-50%, -42%);
+  background: center / contain no-repeat; font-size: 11px; line-height: 14px; text-align: center;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+  pointer-events: none;
+}
+/* Oyuncunun önündeki ilk kilit: rozet hafifçe nabız atar */
+.yc-kilit.yc-foto { font-size: 0; }
+.yc-kilit.yc-sonraki { animation: ycNabiz 1.2s ease-in-out infinite alternate; }
+@keyframes ycNabiz { from { transform: translate(-50%, -42%) scale(1); } to { transform: translate(-50%, -42%) scale(1.25); } }
+/* Açıldı: kısa zıplama ve pırıltı */
+.yc-kapi.yc-acildi { animation: ycAcildi 0.8s ease-out; z-index: 2; }
+@keyframes ycAcildi {
+  0% { transform: translate(-50%, -50%) scale(0.8); filter: brightness(2.2) drop-shadow(0 0 5px #fde68a); }
+  40% { transform: translate(-50%, -85%) scale(1.45); filter: brightness(1.6) drop-shadow(0 0 6px #fde68a); }
+  100% { transform: translate(-50%, -50%) scale(1); filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .yc-kapi.yc-acildi, .yc-kilit.yc-sonraki { animation: none; } }
 .yc-tac.yc-resim { width: 16px; height: 14px; }
 .yc-bas { position: absolute; left: 0; top: 50%; transform: translate(-35%, -50%); }
 .yc-bas.yc-resim { width: 14px; height: 13px; }

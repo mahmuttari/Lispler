@@ -484,7 +484,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.21.0";
+const APP_VERSION = "3.22.0";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -495,6 +495,16 @@ const UPDATE_NOTES = {
   // için çıktı
   // 3.19.0 (kullanıcı: "karakterleri mevcut görünümlerinden esinlenerek tamamen baştan oluşturt, 3D olsun, animasyonlu
   // duruş, hareket ve atış"): 3D görünümlü karakterler ve silahlar (ChatGPT; kod Evren); 🐾 (yayında) 500 sınırı için çıktı
+  // 3.22.0 (kullanıcı istekleri: sandıklar, evler, bomba/füze, canlı objeler, denge): hazine sandıkları, parlayan ev kapısı,
+  // sürüye atılan bomba, canlı hayvanlar, çevrimiçinde arkadaşların güçleri, denge ayarı
+  "3.22.0": [
+    t("📦 Haritada hazine sandıkları: kalp, güç, elmas ve süreli silah çıkabilir!"),
+    t("🏠 Her bölümde bir evin kapısı parlar: içeri gir, neler bulacaksın?"),
+    t("💣 Bomba artık hayalet sürüsüne atılıyor; patlama hayaletleri savuruyor!"),
+    t("🦒 Haritadaki hayvanlar canlandı: zürafa, fil, panda, tavus ve daha fazlası."),
+    t("👥 Çevrimiçinde arkadaşlarının güçlerini de görüyorsun."),
+    t("⚖️ Denge güncellemesi: güçler, fiyatlar ve botlar yeniden ayarlandı."),
+  ],
   // 3.21.0 (kullanıcı, 28 Kasım: "Yayınla"): ChatGPT zemin uyumu, 50 ülke Suno müziği, timsah kovalaması, MOBA güç simgeleri,
   // boss bulutu; 3.20.1 satırının yalnız 🚀'si kaldı (500 sınırı)
   "3.21.0": [

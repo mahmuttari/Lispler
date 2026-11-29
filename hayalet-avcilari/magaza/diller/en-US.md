@@ -44,9 +44,9 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🎵 New music for 50 countries, played on local instruments!
-🎨 The world is redrawn: spikes, lakes, riverbanks, bridges and waterfalls.
-🐊 Crocodiles climb out of the water and chase you; watch out!
-⚡ Powers shown as round icons at the edge; ghost shots leave glowing trails.
-⛈️ The dark storm cloud now flashes lightning only above the boss.
-🚀 Smoother hunters: 3D stutter fixed.
+📦 Treasure chests on the map: they can hold hearts, powers, diamonds and timed weapons!
+🏠 In every level a house door glows: go inside, what will you find?
+💣 Bombs are now thrown at the ghost swarm; the blast sends ghosts flying!
+🦒 The animals on the map came alive: giraffe, elephant, panda, peacock and more.
+👥 Online, you can now see your friends' powers too.
+⚖️ Balance update: powers, prices and bots were readjusted.

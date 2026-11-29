@@ -253,6 +253,8 @@ function turUlkesiBitti() {
   game._turGeciste = true;
   game._turSonraki = null;
   const jeton = (game._turJeton = {});
+  // TAK1: sonraki ülkenin resimleri damga ve uçak sırasında yüklenir; yeni bölümde önbellekler resimlerle bir kez kurulur
+  if (u.sira < ULKE_SAYISI && window.gorselUlkeHazirla) window.gorselUlkeHazirla(ulkeSirada(u.sira + 1).kod);
   if (game._turDamgali !== u.kod) { // istemciyken damgası basılmış ülke (geçişin ortasında host olan) tekrar basılmaz
     game._turDamgali = u.kod;
     const { yeni } = damgaBas(u.kod);
@@ -310,6 +312,9 @@ function openDunyaTuru() {
   _turSecili = turKaydi().acik;
   showScreen("screen-dunya-turu");
   renderDunyaTuru();
+  // TAK1: seçili ülkenin resimleri tur ekranında yüklenir; "Başla" denince önbellekler resimlerle bir kez kurulur.
+  // Listeden sonra: küçük resimler her ülkeyi tembel ister, en çok 3 ülke kalır; seçili ülke en son istenen olmalı
+  if (window.gorselUlkeHazirla) window.gorselUlkeHazirla(ulkeSirada(_turSecili).kod);
   turSekmesi("rota");
   const liste = document.getElementById("tur-liste"), kart = liste.querySelector(".tur-kart.secili");
   if (kart) liste.scrollTop = kart.offsetTop - (liste.clientHeight - kart.offsetHeight) / 2;
@@ -403,6 +408,7 @@ function turUlkeSec(n) {
     return;
   }
   _turSecili = u.sira;
+  if (window.gorselUlkeHazirla) window.gorselUlkeHazirla(u.kod); // TAK1: seçilen ülkenin resimleri şimdiden yüklenir
   document.querySelectorAll("#tur-liste .tur-kart").forEach((el) => el.classList.toggle("secili", +el.dataset.sira === _turSecili));
 }
 function dunyaTuruBaslat() {

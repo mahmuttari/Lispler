@@ -1313,7 +1313,7 @@
     });
   } catch (e) { /* tarayıcı yok */ }
 
-  window.addEventListener("gorsel-yuklendi", () => zeminKatmaniSil());
+  window.addEventListener("gorsel-yuklendi", (e) => { if (window.gorselOlayiBaskaUlke && window.gorselOlayiBaskaUlke(e)) return; zeminKatmaniSil(); }); // TAK1: başka ülkenin resmi önbelleği silmez
 
   Object.assign(window, {
     zeminKatmaniKur, zeminKatmaniCiz, zeminKatmaniSil, zeminKatmaniYolMu,

@@ -6904,6 +6904,7 @@ function hayaletYakinYer(x, y, r) {
 const HYOL_HUC = 20;
 const HYOL_MENZIL = 50;        // BFS hedeften en çok 50 hücre (1000 px) yayılır; daha uzaktaki hayalet dümdüz gelir
 const HYOL_SONSUZ = 65535;
+const HYOL_YARICAPLAR = [22, 14, 44]; // hayalet, boss minyonu, boss
 const SUZUL_BEKLE = 1.5;
 const SUZUL_HIZ = 70;
 const hayaletIzgaralar = new Map();
@@ -6917,7 +6918,36 @@ function hayaletIzgara(r) {
   if (!G || G.walls !== game.walls || G.wallCount !== game.walls.length ||
       G.w !== game.worldW || G.h !== game.worldH || G.kopru !== kopru) {
     const nx = Math.ceil(game.worldW / HYOL_HUC), ny = Math.ceil(game.worldH / HYOL_HUC);
-    G = { nx, ny, kapali: new Int8Array(nx * ny).fill(-1), surum: ++hayaletIzgaraSurum,
+    // TAK1: yalnız köprü değiştiyse hücreler taşınır; durumu değişen köprünün kutusu (bir hücre paylı) yeniden hesaplanır
+    let kapali;
+    if (G && G.walls === game.walls && G.wallCount === game.walls.length &&
+        G.w === game.worldW && G.h === game.worldH && G.kopru !== kopru) {
+      const eski = G.kopru.split(","), yeni = kopru.split(",");
+      if (eski.length === yeni.length) {
+        kapali = G.kapali.slice();
+        for (let i = 0; i < yeni.length; i++) {
+          if (eski[i] === yeni[i]) continue;
+          const k = game._yolculukDuzen && game._yolculukDuzen.zones[i] && game._yolculukDuzen.zones[i].gate;
+          if (!k) { kapali = undefined; break; }
+          for (let ix = 0; ix < nx; ix++) {
+            const x = (ix + 0.5) * HYOL_HUC;
+            if (!(x > k.x0 - 6 - r - HYOL_HUC && x < k.x1 + 6 + r + HYOL_HUC)) continue;
+            for (let iy = 0; iy < ny; iy++) {
+              const y = (iy + 0.5) * HYOL_HUC;
+              if (y > k.bridgeY0 - r - HYOL_HUC && y < k.bridgeY1 + r + HYOL_HUC) kapali[iy * nx + ix] = -1;
+            }
+          }
+        }
+      }
+    }
+    let soguk = nx * ny;
+    if (kapali) {
+      soguk = 0;
+      for (const v of kapali) if (v === -1) soguk++;
+    } else {
+      kapali = new Int8Array(nx * ny).fill(-1);
+    }
+    G = { nx, ny, kapali, soguk, surum: ++hayaletIzgaraSurum,
       walls: game.walls, wallCount: game.walls.length, w: game.worldW, h: game.worldH, kopru };
     hayaletIzgaralar.set(r, G);
   }
@@ -6929,6 +6959,7 @@ function hayaletHucreKapali(G, r, ix, iy) {
   const c = iy * G.nx + ix;
   if (G.kapali[c] < 0) {
     G.kapali[c] = collidesWalls((ix + 0.5) * HYOL_HUC, (iy + 0.5) * HYOL_HUC, r) ? 1 : 0;
+    G.soguk--;
   }
   return G.kapali[c] === 1;
 }
@@ -6978,6 +7009,20 @@ function hayaletAlan(G, r, tx, ty, now) {
   if (hayaletAlanlar.length >= 6) hayaletAlanlar.shift();
   hayaletAlanlar.push({ r, surum: G.surum, hucre, t: now, alan });
   return alan;
+}
+
+// TAK1: bölüm kurulurken avcının BFS penceresi üç yarıçap için bir kez doldurulur (oyun ortasında soğuk BFS olmasın)
+function hayaletIzgaraHazirla() {
+  if (online.mode === "client" || !game.player || !game.walls) return;
+  const hx = Math.floor(game.player.x / HYOL_HUC);
+  for (const r of HYOL_YARICAPLAR) {
+    const G = hayaletIzgara(r);
+    for (let ix = Math.max(0, hx - HYOL_MENZIL - 2); ix <= Math.min(G.nx - 1, hx + HYOL_MENZIL + 2); ix++) {
+      for (let iy = 0; iy < G.ny; iy++) {
+        if (G.kapali[iy * G.nx + ix] < 0) hayaletHucreKapali(G, r, ix, iy);
+      }
+    }
+  }
 }
 
 const hayaletMesafe = (x, y, r) => engelMesafesi(game.walls, x, y, r);
@@ -7273,6 +7318,7 @@ function startGame(secenek) {
   // Oyuncu duvar/su içinde kalmasın
   ensurePlayerSafe();
   kameraAniKonumla();
+  hayaletIzgaraHazirla(); // TAK1: yol ızgarası bölüm yüklenirken dolar (oyun ortasında soğuk BFS olmasın)
   if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
   spawnBot();
   petKur(); // yanına alınan pet (pet.js)
@@ -8642,6 +8688,7 @@ function nextLevel() {
   }
   ensurePlayerSafe();
   kameraAniKonumla();
+  hayaletIzgaraHazirla(); // TAK1: yol ızgarası bölüm yüklenirken dolar (oyun ortasında soğuk BFS olmasın)
   if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
   spawnBot();
   petKur(); // yanına alınan pet (pet.js)

@@ -1072,7 +1072,7 @@
     for (const l of [game.walls || [], game.waters || [], game.spikes || [], game.lavas || []]) for (const o of l) { o._resim = null; o._olcek = 0; o._isinma = 0; }
     _isinmaTamam = 0;
   };
-  window.addEventListener("gorsel-yuklendi", () => window.engelOnbellegiSil());
+  window.addEventListener("gorsel-yuklendi", (e) => { if (window.gorselOlayiBaskaUlke && window.gorselOlayiBaskaUlke(e)) return; window.engelOnbellegiSil(); }); // TAK1: başka ülkenin resmi önbelleği silmez
   // Engelin önbellek resmi { c: tuval, canli: noktalar }; ölçek değişmişse yeniden çizilir. Tuval oluşturulamazsa null
   // (çağıran o karede doğrudan çizer).
   let _boyanan = 0; // bu karede çizilen resim (engelleriCiz sıfırlar; ısınma bütçesi için)

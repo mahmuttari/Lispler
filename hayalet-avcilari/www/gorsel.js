@@ -8,6 +8,7 @@
 const GORSEL = {};          // anahtar → yüklenmiş HTMLImageElement
 const _gorselRenk = {};     // "anahtar|renk|kip" → renklendirilmiş tuval (önbellek)
 let _gorselOlayZamanlayici = 0; // "gorsel-yuklendi" olayı: gecikmeli TEK zamanlayıcı (150 ms)
+let _gorselOlayUlkeler = new Set(); // TAK1: bu olay grubunda yüklenen ülke kodları ("" = ülkesiz)
 
 // Ülkeye özel resimler (YUK1): anahtarı ulke-XX-n, pr-ulke-XX-n-<parça> ve yapi-XX-n olanlar açılışta YÜKLENMEZ (ülke başına
 // ~3 yeni ünlü yapı eklenince hepsini baştan çözmek bellek ve açılış süresi yer). Bir ülkenin resmi ilk istendiğinde (gorsel(k),
@@ -48,13 +49,16 @@ function _gorselBaslat(k, kod) {
   im.onload = () => {
     if (kod && !_ulkeYuklu.includes(kod)) return; // yüklenirken ülke bırakıldı
     GORSEL[k] = im;
+    _gorselOlayUlkeler.add(kod || "");
     if (k.endsWith("-su") && typeof window.engelSuOnbellegiSil === "function") window.engelSuOnbellegiSil();
     // Görseller ardı ardına yüklenir: her yükleme sayacı yeniden kurar, 150 ms sessizlikten sonra
     // TEK "gorsel-yuklendi" olayı gelir (arayüz bekleyenleri tek başına haberdar eder).
     clearTimeout(_gorselOlayZamanlayici);
     _gorselOlayZamanlayici = setTimeout(() => {
       _gorselOlayZamanlayici = 0;
-      window.dispatchEvent(new Event("gorsel-yuklendi"));
+      const olay = new CustomEvent("gorsel-yuklendi", { detail: { ulkeler: [..._gorselOlayUlkeler] } });
+      _gorselOlayUlkeler = new Set();
+      window.dispatchEvent(olay);
     }, 150);
   };
   im.src = `gorsel/${k}.webp`;
@@ -930,3 +934,12 @@ function namluAlevi(ctx, s, shootRecoil, x) {
   if (!kare) return;
   animCiz(ctx, "vurus", kare, x - 8 * s, -8 * s, 16 * s, 16 * s);
 }
+
+// TAK1: olay yalnız başka ülkenin resimlerini getirdiyse true (şimdiki haritanın önbellekleri onları kullanmaz)
+function gorselOlayiBaskaUlke(e) {
+  const u = e && e.detail && e.detail.ulkeler;
+  if (!Array.isArray(u) || !u.length || u.includes("")) return false;
+  const t = typeof turUlkesi === "function" ? turUlkesi() : null;
+  return !!(t && t.kod) && !u.includes(t.kod);
+}
+window.gorselOlayiBaskaUlke = gorselOlayiBaskaUlke;

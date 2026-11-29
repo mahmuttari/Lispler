@@ -2,8 +2,8 @@
    HAYALET AVCILARI — ZEMİN KATMANI (ZEM1A1)
    Harita zeminine yol/patika çizer. Yalnız görseldir: çarpışma,
    oyun akışı ve ağ davranışı değişmez. Yollar 512x512 dünya
-   parçalarında önbelleklenir; her karede en çok bir eksik parça
-   kurulur, böylece yol ilk karede topluca çizilip sıçrama yapmaz.
+   parçalarında önbelleklenir; görünür eksikler tek tek kurulur.
+   ZEM-T: çevre parçaları kare bütçesiyle adım adım hazırlanır.
    ============================================================ */
 (function () {
   "use strict";
@@ -839,7 +839,7 @@
 
   // Yolu stroke yerine üst üste binen beneklerle döşer: orta gövde, taşan kenar
   // parçaları, ortada soluk aşınma şeridi ve kenarı kemiren destination-out ısırıkları
-  function yolBenekleriCiz(kc, yol, sira, ox, oy, tas) {
+  function* yolBenekleriAdim(kc, yol, sira, ox, oy, tas) {
     const S = Array.isArray(yol.ornekler) && yol.ornekler.length > 1 ? yol.ornekler : yol.noktalar;
     if (!Array.isArray(S) || S.length < 2) return;
     const yari = (yol.gen || 64) / 2;
@@ -865,6 +865,7 @@
         d += Math.max(4, r * 0.30);
       }
     }
+    yield;
     // b) Kenarlardan taşan küçük toprak parçaları (her ~30 px'de yan başına 1-3)
     for (let i = 0; i < S.length - 1; i++) {
       const a = S[i], b = S[i + 1];
@@ -888,6 +889,7 @@
         d += 30;
       }
     }
+    yield;
     // c) Ortada soluk aşınma şeridi (yol genişliğinin %35'i, benek tabanlı)
     kc.fillStyle = "rgba(0,0,0,0.08)";
     for (let i = 0; i < S.length - 1; i++) {
@@ -902,6 +904,7 @@
         d += Math.max(4, r * 0.6);
       }
     }
+    yield;
     // b) Kenara giren ısırıklar: çimen alttan görünür
     kc.globalCompositeOperation = "destination-out";
     for (let i = 0; i < S.length - 1; i++) {
@@ -925,6 +928,7 @@
       }
     }
     kc.globalCompositeOperation = "source-over";
+    yield;
     // ZEM3B: çukur yolun iç pervazı — sol üst kenar koyu (gölgede), sağ alt kenar açık (ışık alır)
     const pervazlar = [
       { koyu: true, kal: 3, renk: "rgba(0,0,0,0.18)" },
@@ -950,10 +954,11 @@
         }
       }
     }
+    yield;
   }
 
   // Tek bir 512x512 dünya parçasını (ölçekli tuval) yol çizgileriyle boyar
-  function parcaKur(zemin, cx, cy, s) {
+  function* parcaAdimlari(zemin, cx, cy, s, katmanAl) {
     let tuval;
     try {
       tuval = document.createElement("canvas");
@@ -966,6 +971,7 @@
     c.setTransform(s, 0, 0, s, -ox * s, -oy * s);
     c.lineCap = "round";
     c.lineJoin = "round";
+    yield;
     // Alan çeşitliliği: yumuşak zemin lekeleri yolların altına boyanır
     for (const leke of (zemin.lekeler || [])) {
       if (!leke) continue;
@@ -977,6 +983,7 @@
       c.globalAlpha = 0.4;
       c.drawImage(leke._tv, leke.x - leke.r, leke.y - leke.r, leke.r * 2, leke.r * 2);
       c.globalAlpha = 1;
+      yield;
     }
     const tas = tasYolMu();
     // ZEM2A: yollar doğrudan tuvale değil, aynı dönüşümlü küçük bir yol katmanına çizilir
@@ -984,8 +991,7 @@
     function yolKatmani() {
       if (kc) return kc;
       try {
-        katman = document.createElement("canvas");
-        katman.width = tuval.width; katman.height = tuval.height;
+        katman = katmanAl(tuval.width, tuval.height);
         kc = katman.getContext("2d");
         if (!kc) { katman = null; return null; }
         kc.setTransform(s, 0, 0, s, -ox * s, -oy * s);
@@ -1000,20 +1006,30 @@
       const sira = yolSira++;
       if (yol.patika && patikaSira < 3) {
         patikaSira++;
-        if (basamakCiz(c, yol)) continue; // sus-basamak varsa patika taşlarla döşenir
+        if (basamakCiz(c, yol)) { // sus-basamak varsa patika taşlarla döşenir
+          yield;
+          continue;
+        }
       } else if (yol.patika) patikaSira++;
       const kctx = yolKatmani();
       if (!kctx) continue;
-      yolBenekleriCiz(kctx, yol, sira, ox, oy, tas);
+      yield* yolBenekleriAdim(kctx, yol, sira, ox, oy, tas);
     }
     // Düzensiz yol katmanını parçaya bindir (hafif dış gölge + kendisi)
     if (kc && katman) {
       c.save();
       c.setTransform(1, 0, 0, 1, 0, 0);
-      c.globalAlpha = 0.12;
-      c.drawImage(katman, 0, Math.round(2 * s));
-      c.globalAlpha = 1;
-      c.drawImage(katman, 0, 0);
+      const w = katman.width, h = katman.height;
+      for (const [kayma, alfa] of [[Math.round(2 * s), 0.12], [0, 1]]) {
+        c.globalAlpha = alfa;
+        for (let i = 0; i < 4; i++) {
+          const y0 = Math.floor(i * h / 4);
+          const h0 = Math.min(Math.floor((i + 1) * h / 4), h - kayma) - y0;
+          if (h0 <= 0) continue;
+          c.drawImage(katman, 0, y0, w, h0, 0, y0 + kayma, w, h0);
+          yield;
+        }
+      }
       c.restore();
     }
     // ZEM1B: temas gölgeleri ve taban süsleri (yolların üstüne; parça başına bir kez)
@@ -1023,20 +1039,81 @@
       if (g.x + r < ox || g.x - r > ox + PARCA || g.y + r < oy || g.y - r > oy + PARCA) continue;
       golgeCiz(c, g.x, g.y, g.rx, g.ry, g.h);
     }
+    yield;
+    let susAdet = 0;
     for (const s of (zemin.suslar || [])) {
       if (!s) continue;
       const b = s.boy;
       if (s.x + b < ox || s.x - b > ox + PARCA || s.y + b < oy || s.y - b > oy + PARCA) continue;
       susCiz(c, s);
+      if (++susAdet % 60 === 0) yield;
     }
+    yield;
     // ZEM2B: çatal tabelaları süslerin üstünde, taban noktasına oturur
     for (const tb of (zemin.tabelalar || [])) {
       if (!tb) continue;
       if (tb.x + 40 < ox || tb.x - 40 > ox + PARCA || tb.y + 12 < oy || tb.y - 60 > oy + PARCA) continue;
       tabelaCiz(c, tb);
     }
+    yield;
     return tuval;
   }
+
+  // ZEM-T: eşzamanlı kurucular ayrı yol katmanları kullanır.
+  const _katmanlar = { senkron: null, arka: null, test: null };
+  function tazeKatman(w, h) {
+    const katman = document.createElement("canvas");
+    katman.width = w; katman.height = h;
+    return katman;
+  }
+
+  function katmanYenidenAl(ad, w, h) {
+    let katman = _katmanlar[ad];
+    if (!katman || katman.width !== w || katman.height !== h) {
+      katman = _katmanlar[ad] = tazeKatman(w, h);
+    } else {
+      const c = katman.getContext("2d");
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = "source-over";
+      c.fillStyle = "#000";
+      c.strokeStyle = "#000";
+      c.lineWidth = 1;
+      c.clearRect(0, 0, w, h);
+    }
+    return katman;
+  }
+
+  const senkronKatman = (w, h) => katmanYenidenAl("senkron", w, h);
+  const arkaKatman = (w, h) => katmanYenidenAl("arka", w, h);
+  const testKatman = (w, h) => katmanYenidenAl("test", w, h);
+
+  function sonunaKadar(it) {
+    let sonuc;
+    do { sonuc = it.next(); } while (!sonuc.done);
+    return sonuc.value;
+  }
+
+  function parcaKur(zemin, cx, cy, s) {
+    return sonunaKadar(parcaAdimlari(zemin, cx, cy, s, senkronKatman));
+  }
+
+  const zeminKatmaniTest = {
+    oyunIci: false,
+    kur(cx, cy, s) {
+      const zemin = game._zeminKatmani;
+      return zemin ? sonunaKadar(parcaAdimlari(zemin, cx, cy, s, tazeKatman)) : null;
+    },
+    adimliKur(cx, cy, s) {
+      const zemin = game._zeminKatmani;
+      if (!zemin) return null;
+      const it = parcaAdimlari(zemin, cx, cy, s, testKatman);
+      let sonuc, adim = 0;
+      do { sonuc = it.next(); adim++; } while (!sonuc.done);
+      if (sonuc.value) sonuc.value._adim = adim;
+      return sonuc.value;
+    },
+  };
 
   // İki uç arasına 1-2 tohumlu ara nokta (dikey ±60 px) ekler
   function araliNoktalar(a, b, bolum, ulke, sira) {
@@ -1149,7 +1226,21 @@
     susAyikla(game._zeminKatmani, bolum, ulke);
   }
 
+  let _nesil = 0;
+  let _arka = null;
+  const _sayac = { senkron: 0, arkaAdim: 0, arkaBiten: 0, iptal: 0, enUzunArkaMs: 0, tekKarede: 0 };
+  let _cagriNo = 0; // ZEM-T: halka kurucusunun çağrı sayacı (tek karede biten parçayı ayırmak için)
+  let _sonAdimMs = 0; // ZEM-T: son arka adımının süresi (bütçe tahmini)
+
+  function zeminOyunDisi() {
+    if (zeminKatmaniTest.oyunIci === true) return false;
+    return !game.running || game.paused || game.levelTransitioning ||
+      (game.gec1 && game.gec1.aktif && game.gec1.asama !== "kutlama" && game.gec1.asama !== "portal");
+  }
+
   function zeminKatmaniSil() {
+    _nesil++;
+    if (_arka) { _arka = null; _sayac.iptal++; }
     if (typeof game !== "undefined" && game) {
       if (game._zeminParcalari && typeof game._zeminParcalari.clear === "function") game._zeminParcalari.clear();
       else game._zeminParcalari = new Map();
@@ -1195,7 +1286,14 @@
           }
           if (!kurulan) {
             // Kurulan parça aynı karede çizilir (eskiden bir sonraki kareye kalıyordu: kamera kayınca dikdörtgen boşluk)
-            const yeni = parcaKur(zemin, cx, cy, s) || 0;
+            let yeni;
+            if (_arka && _arka.anahtar === anahtar && _arka.nesil === _nesil && _arka.s === s) {
+              yeni = sonunaKadar(_arka.it) || 0;
+              _arka = null;
+            } else {
+              yeni = parcaKur(zemin, cx, cy, s) || 0;
+            }
+            _sayac.senkron++;
             onbellek.set(anahtar, yeni);
             if (yeni) ctx.drawImage(yeni, cx * PARCA, cy * PARCA, PARCA, PARCA);
             kurulan = true;
@@ -1203,20 +1301,50 @@
         }
       }
     }
-    // Ekrandaki parçaların hepsi hazırsa bu karede görünüm çevresinden (bir parça pay) bir parça önceden kurulur:
-    // kamera kayarken yeni açılan bölge hazır olur, parçalar gecikmeli belirmez
+    // ZEM-T: görünüm çevresini kare bütçesiyle hazırla.
     let halkaKurdu = false;
     if (!kurulan) {
-      dis: for (let cy = y0 - 1; cy <= y1 + 1; cy++) {
-        for (let cx = x0 - 1; cx <= x1 + 1; cx++) {
-          if (cx < 0 || cy < 0 || cx * PARCA > (game.worldW || 0) || cy * PARCA > (game.worldH || 0)) continue;
-          const anahtar = cx + "|" + cy + "|" + s;
-          if (onbellek.get(anahtar) !== undefined) continue;
-          onbellek.set(anahtar, parcaKur(zemin, cx, cy, s) || 0);
-          halkaKurdu = true;
-          break dis;
-        }
+      if (_arka && (_arka.nesil !== _nesil || _arka.s !== s || onbellek.has(_arka.anahtar))) {
+        _arka = null;
+        _sayac.iptal++;
       }
+      const oyunDisi = zeminOyunDisi();
+      const butce = oyunDisi ? 12 : 3;
+      const cagri = ++_cagriNo;
+      const t0 = performance.now();
+      let gecen = 0;
+      do {
+        if (!_arka) {
+          dis: for (let cy = y0 - 1; cy <= y1 + 1; cy++) {
+            for (let cx = x0 - 1; cx <= x1 + 1; cx++) {
+              if (cx < 0 || cy < 0 || cx * PARCA > (game.worldW || 0) || cy * PARCA > (game.worldH || 0)) continue;
+              const anahtar = cx + "|" + cy + "|" + s;
+              if (onbellek.has(anahtar)) continue;
+              _arka = { anahtar, cx, cy, s, nesil: _nesil, it: parcaAdimlari(zemin, cx, cy, s, arkaKatman), adim: 0, cagri };
+              break dis;
+            }
+          }
+        }
+        if (!_arka) break;
+        const a0 = performance.now();
+        const sonuc = _arka.it.next();
+        _sonAdimMs = performance.now() - a0;
+        _sayac.arkaAdim++;
+        _arka.adim++;
+        halkaKurdu = true;
+        if (sonuc.done) {
+          onbellek.set(_arka.anahtar, sonuc.value || 0);
+          _sayac.arkaBiten++;
+          if (!oyunDisi && _arka.cagri === cagri) _sayac.tekKarede++; // ZEM-T: oyun içinde tek karede baştan sona kurulan
+          _arka = null;
+        }
+        gecen = performance.now() - t0;
+        // ZEM-T: oyun içinde sıradaki adım (son adım kadar sürer sayılır) bütçeyi aşacaksa sonraki kareye kalır
+      } while (gecen < butce && (oyunDisi || gecen + _sonAdimMs <= butce));
+      if (!oyunDisi && halkaKurdu) {
+        _sayac.enUzunArkaMs = Math.max(_sayac.enUzunArkaMs, performance.now() - t0);
+      }
+      halkaKurdu = halkaKurdu || !!_arka;
     }
     // Görünüm listesini tazele (tüm görünür parçalar hazırsa) ve halka tamam bayrağını güncelle
     if (!kurulan) {
@@ -1317,6 +1445,8 @@
 
   Object.assign(window, {
     zeminKatmaniKur, zeminKatmaniCiz, zeminKatmaniSil, zeminKatmaniYolMu,
+    zeminKatmaniSayac: () => ({ ..._sayac, arkaSuruyor: !!_arka }),
+    zeminKatmaniTest,
     isikHalkasiCiz, zeminGolgeCiz: golgeCiz, basamakNoktalari,
     isikHalkasiDurum: () => ({ alfa: _isikAlfa, acik: ISIK_HALKASI }),
   });

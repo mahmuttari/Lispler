@@ -44,7 +44,8 @@ saçılma etkisi". Şartnameler depoda: `SANDIK-SARTNAME.md`, `EV-SARTNAME.md` (
    3.22.0 (versionCode 61) ve mağaza görselleri. Sıra tersine dönerse oda ayrımı çalışmaz. Sürüm hazırlığı (APP_VERSION,
    sürüm notları 5+7 dil) KOD1 parti 2'den sonra; `play-istek.txt` / `firebase/yayin-istek.txt`'e "yayınla" denmeden
    satır yazılmaz.
-3. **Kurucu devri normal hayalet hızı** (game.js hostOl `else` dalı) DNG2 tavanını almıyor; küçük iş, açık.
+3. ~~Kurucu devri normal hayalet hızı~~ KAPANDI: 9fb79b5'te hostOl'a DENGE.hayaletHizTavan / minyonHizTavan eklendi
+   (taban + 10 = normal doğuşun ortalaması). **3.22.0 (61) hazırlığı 3b65256'da** (yayınlanmadı).
 4. Ev parıltısı yeşil kapıda zor seçiliyor (alfa artırılabilir); deve başı parçasının boyun dikişi oyun boyunda zor
    görünür; lama kulağı küçük. Kullanıcı görünce söylerse ayarlanır.
 5. Çevirilerde emin olunmayanlar (Hintçe "बैग"/"पन्ना", Çince "能力星"): anadili konuşan gözden geçirebilir.

@@ -219,9 +219,9 @@ function hayaletResmiCiz(ctx, g, s, renk, donmus, an, ulkeKod = null) {
   const [x, y, w, h] = HAYALET_KUTU[ulkeKod ? "ulke" : g.isBoss ? "boss" : "normal"];
   const now = performance.now();
   // Kare kare animasyon (N01, N03, N04): hazırsa durağan resmin yerine; anahtar ve kare
-  let ad = null, kare = 0;
+  let ad = null, kare = 0, snK = now / 1000; // snK: K sınıfı karelerde (ANIM_KOD) örneğin kendi zamanı
   if (!ulkeKod) {
-    if (k === "hayalet-normal") { ad = "hayalet-suzul"; kare = animDongu(ad, now / 1000 + (g.__faz || 0), 7); }
+    if (k === "hayalet-normal") { ad = "hayalet-suzul"; snK += g.__faz || 0; kare = animDongu(ad, snK, 7); }
     else if (k === "hayalet-atici") {
       ad = "atici-saldiri";
       const sarj = (an && an.sarj) || 0;
@@ -231,17 +231,18 @@ function hayaletResmiCiz(ctx, g, s, renk, donmus, an, ulkeKod = null) {
     } else if (k === "hayalet-boss") {
       const sarj = (an && an.sarj) || 0;
       if (sarj > 0 && animHazir("boss-kukre")) { ad = "boss-kukre"; kare = animBirKez(ad, sarj); }
-      else { ad = "boss-bekle"; kare = animDongu(ad, now / 1000, 4); }
+      else { ad = "boss-bekle"; kare = animDongu(ad, snK, 4); }
     }
   }
   const renkli = (anahtar) => donmus ? gorselRenkli(anahtar, "#bae6fd")
     : (k === "hayalet-normal" && renk !== "#a78bfa") ? gorselRenkli(anahtar, renk) : gorsel(anahtar); // can kademesi rengi
   if (kare) {
-    const ka = `an-${ad}-${kare}`;
+    const ka = `an-${ad}-${animKodKareAt(ad, snK) || kare}`; // K sınıfında çizilecek kare: tablodaki kare ya da göz kırpma karesi
     animGovdeCiz(ctx, ad, kare, x * s, y * s, w * s, h * s, true, renkli(ka));
     if (an && an.beyaz > 0) {
       ctx.save();
       ctx.globalAlpha *= an.beyaz * 0.75;
+      animKodFaz(ad, snK); // parlama kopyası gövdeyle aynı dönüşümü alsın
       animGovdeCiz(ctx, ad, kare, x * s, y * s, w * s, h * s, true, gorselRenkli(ka, "#ffffff", "doldur"));
       ctx.restore();
     }
@@ -458,10 +459,25 @@ const ANIM_KOD = {
   "mucevher-parilti": { tip: "darbe", n: 3, kare: 2, don: 1.6, pivot: [0.5, 0.5] }, // kare 2 = ortalı büyük yıldız (1. kare sağa kaçık küçük küme); numara = patlama zarfı (çağıran 0,4 sn'de 1..n verir)
   "timsah-cik": { tip: "sabit", n: 1 },                                   // zaten tek kare
   "timsah-dur": { tip: "sabit", n: 1 },
+  // ---- Parti 2: oyunun yüzü (hayalet, boss, mermiler, auralar) ----
+  // hayalet-suzul: kare 1 + ez-uzat (alt-orta pivot); süzülmeyi (suzul, gövde yüksekliğinin oranı) kare dizisi veriyordu, kodda kalır.
+  // kirp: göz kırpma karesi KALIR (kare 4); 4 sn'lik her dilimde bir kez, aralık 3–5 sn, süre kirpSure sn (animKodKareAt)
+  "hayalet-suzul": { tip: "suzul", n: 6, T: 0.86, sy: 0.04, sx: 0.03, suzul: 0.03, kirp: 4, kirpSure: 0.12 },
+  // boss-bekle: nefes ölçeği + kırmızı hale (kare 1'in kırmızı silueti, 1,07 ölçekle arkada; hale alfası en çok K.hale)
+  "boss-bekle": { tip: "boss", n: 3, T: 0.75, olcek: 0.03, hale: 0.9, haleRenk: "#ff1a1a", haleOlcek: 1.05 },
+  // mermiler: ölçek/alfa titremesi (T 0,3 sn) + kodla iz (K.iz): "kivilcim" parlayıp sönen dört köşeli kıvılcımlar (izYer: gövde oranı);
+  // "uzat" kare 1'in kuyruk kesiti (soldan izKes oranı) çıkış noktasından geriye uzar-kısalır (kare dizisindeki alev ve kuyruk boyu oynaması)
+  "mermi-enerji":   { tip: "mermi", n: 3, T: 0.3, olcek: 0.07, alfa: 0.04, iz: "kivilcim", izRenk: "#a5f3fc", izBoy: 0.15, izYer: [[0.88, 0.06], [0.2, 0.9], [0.96, 0.46]] },
+  "mermi-baloncuk": { tip: "ezil", n: 3, T: 0.3, olcek: 0.08 },                       // baloncuk: yan yana ez-uzat (sx +, sy −)
+  "mermi-yildiz":   { tip: "mermi", n: 3, T: 0.3, olcek: 0.1, olcekY: 0.04, alfa: 0.05, pivot: [0.85, 0.5], iz: "uzat", izKes: 0.45, izUzat: 0.9, izAlfa: 0.85, izSolma: 0.5 }, // pivot yıldızın başı
+  "roket":          { tip: "mermi", n: 3, T: 0.3, olcek: 0.05, alfa: 0.06, pivot: [0.7, 0.5], iz: "uzat", izKes: 0.27, izUzat: 0.9, izAlfa: 0.95 },
+  // auralar: elips halkada dönme yok; ölçek (x büyük) + alfa nabzı + kıvılcım (kivilcim: gövde oranı konumları, kivBoy, kivHiz)
+  "guc-aura":    { tip: "aura", n: 3, T: 1.3, olcek: 0.07, alfa: 0.22, pivot: [0.5, 0.5], kivilcim: [[0.22, 0.16], [0.78, 0.22], [0.5, 0.03]], kivBoy: 0.07, kivHiz: 0.6 }, // kıvılcım: aeRenkliKare kopyasına karakter renginde gömülür
+  "efsane-aura": { tip: "aura", n: 3, T: 1.5, olcek: 0.08, alfa: 0.22, pivot: [0.5, 0.5], kivilcim: [[0.22, 0.12], [0.78, 0.3], [0.52, 0.02]], kivBoy: 0.075, kivHiz: 0.6 },
 };
 const _TAU = Math.PI * 2, _PIV_ALT = [0.5, 1];
-const _kd = { dx: 0, dy: 0, sx: 1, sy: 1, aci: 0, alfa: 1, parlama: 0, pirilti: -1 }; // tek paylaşımlı sonuç (kare başına nesne yok)
-const _kg = { im: null, mod: 0, x: 0, y: 0, w: 0, h: 0, alt: false, olcek: 0, ix: 0, iy: 0, iw: 0, ih: 0 }; // çizim kaynağı
+const _kd = { dx: 0, dy: 0, sx: 1, sy: 1, aci: 0, alfa: 1, parlama: 0, pirilti: -1, hale: 0, iz: -1, u: 0 }; // tek paylaşımlı sonuç (kare başına nesne yok)
+const _kg = { im: null, mod: 0, x: 0, y: 0, w: 0, h: 0, alt: false, olcek: 0, ix: 0, iy: 0, iw: 0, ih: 0, hale: false }; // çizim kaynağı (hale: K.hale çizilsin mi; _kodCiz her çağrıdan sonra söndürür)
 let _kodAd = "", _kodSn = 0, _kodAn = 0; // animDongu → animCiz faz yan kanalı
 
 const _kodAz = () => typeof animAzHareket === "function" && animAzHareket();
@@ -474,10 +490,49 @@ function _kodSnAl(ad, i) {
   _kodAd = "";
   return sn;
 }
+// Faz yan kanalını elle kurar: aynı örneğin ikinci çizimi (vurulma parlaması kopyası) birincisiyle aynı dönüşümü alsın
+function animKodFaz(ad, sn) { if (animKodVar(ad)) { _kodAd = ad; _kodSn = sn; _kodAn = performance.now(); } }
+// K.kirp: sn anında göz kırpma karesi çiziliyor mu. Zaman 4 sn'lik dilimlere bölünür; her dilimde kırpma, dilimin
+// başından 0–1 sn sonra (dilim tohumundan) başlar → ardışık kırpma aralığı 3–5 sn; süre K.kirpSure.
+function _kodKirp(K, sn) {
+  const c = Math.floor(sn / 4), h = Math.sin(c * 12.9898) * 43758.5453, d = sn - (c * 4 + (h - Math.floor(h)));
+  return d >= 0 && d < K.kirpSure;
+}
+// sn anında çizilecek karenin numarası (K değilse 0): genellikle tablodaki kare, kırpma anında K.kirp. Az harekette hep K.kare.
+function animKodKareAt(ad, sn) {
+  const K = animKodVar(ad);
+  return !K ? 0 : K.kirp && K.tip !== "sabit" && !_kodAz() && _kodKirp(K, sn) ? K.kirp : K.kare || 1;
+}
+// Çizilecek karenin resmi (kırpma karesi yüklü değilse tablodaki kare)
+function _kodResimAl(K, ad, sn) {
+  const k = K.kirp && K.tip !== "sabit" && !_kodAz() && _kodKirp(K, sn) ? gorsel(`an-${ad}-${K.kirp}`) : null;
+  return k || gorsel(_kodAnahtar(K, ad));
+}
+const _frac = (v) => v - Math.floor(v);
 function _kodHesapla(K, sn, i, c, bw, bh) {
-  _kd.dx = _kd.dy = _kd.aci = _kd.parlama = 0; _kd.sx = _kd.sy = _kd.alfa = 1; _kd.pirilti = -1;
+  _kd.dx = _kd.dy = _kd.aci = _kd.parlama = 0; _kd.sx = _kd.sy = _kd.alfa = 1; _kd.pirilti = -1; _kd.hale = 0; _kd.iz = -1;
   const u = sn / (K.T || 1);
+  _kd.u = u;
   switch (K.tip) {
+    case "suzul": { // hayalet: ez-uzat (sy +, sx −) + hafif süzülme; pivot alt-orta, ortalaması 1: boy ve yer değişmez
+      const s = Math.sin(_TAU * u);
+      _kd.sy = 1 + K.sy * s; _kd.sx = 1 - K.sx * s; _kd.dy = K.suzul * bh * Math.sin(_TAU * u + 1.3);
+      break;
+    }
+    case "boss": { const s = Math.sin(_TAU * u); _kd.sx = _kd.sy = 1 + K.olcek * s; _kd.hale = K.hale * (0.5 + 0.5 * s); break; }
+    case "mermi": { // ölçek ve alfa titremesi + arkadan iz parçacıkları
+      _kd.sx = 1 + K.olcek * Math.sin(_TAU * u);
+      _kd.sy = 1 + (K.olcekY === undefined ? K.olcek : K.olcekY) * Math.sin(_TAU * u + 1.9);
+      _kd.alfa = 1 - K.alfa * (0.5 - 0.5 * Math.sin(_TAU * u * 1.3 + 0.7));
+      if (K.iz) _kd.iz = u;
+      break;
+    }
+    case "ezil": { const s = Math.sin(_TAU * u); _kd.sx = 1 + K.olcek * s; _kd.sy = 1 - K.olcek * s; break; }
+    case "aura": { // elips halka: dönme yok; yatayda daha çok soluyup şişer, alfa nabzı
+      const s = Math.sin(_TAU * u);
+      _kd.sx = 1 + K.olcek * s; _kd.sy = 1 + K.olcek * 0.7 * s; _kd.alfa = 1 - K.alfa * (0.5 - 0.5 * Math.sin(_TAU * u + 0.9));
+      break;
+    }
     case "nefes": { const s = Math.sin(_TAU * u); _kd.sy = 1 + K.olcek * s; _kd.sx = 1 - K.olcek * 0.5 * s; break; }
     case "sis": { _kd.sx = 1 + K.olcek * Math.sin(_TAU * u); _kd.sy = 1 + K.olcek * Math.sin(_TAU * u + 1.6); _kd.dy = K.suzul * Math.sin(_TAU * u + 0.8); break; }
     case "duman": {
@@ -506,13 +561,99 @@ function _kodResim(ctx) {
   else if (_kg.olcek > 0) resmiKutuyaCizKucuk(ctx, _kg.im, _kg.x, _kg.y, _kg.w, _kg.h, _kg.olcek, _kg.alt);
   else resmiKutuyaCiz(ctx, _kg.im, _kg.x, _kg.y, _kg.w, _kg.h, _kg.alt);
 }
+// Dört köşeli pırıltı (gezen pırıltı ve aura kıvılcımları)
+function _kodDortlu(ctx, cx, cy, r) {
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r); ctx.quadraticCurveTo(cx, cy, cx + r, cy); ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+  ctx.quadraticCurveTo(cx, cy, cx - r, cy); ctx.quadraticCurveTo(cx, cy, cx, cy - r);
+  ctx.fill();
+}
+// Hale: kaynak karenin tek renkli silueti (kare başına bir kez kurulur; kaynak resim bellekten gidince o da gider)
+const _kodHaleler = typeof WeakMap === "function" ? new WeakMap() : null;
+function _kodHaleResmi(im, renk) {
+  let h = _kodHaleler && _kodHaleler.get(im);
+  if (h && h.renk === renk) return h.c;
+  const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
+  if (!W || !H) return null;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  x.drawImage(im, 0, 0);
+  x.globalCompositeOperation = "source-atop"; x.fillStyle = renk; x.fillRect(0, 0, W, H);
+  if (_kodHaleler) _kodHaleler.set(im, { renk, c });
+  return c;
+}
+// Kuyruk kesiti: kare 1'in soldan izKes oranı, sağ kenarında izSolma oranı kadar saydamlığa solar (kesit çizgisi görünmesin);
+// kare başına bir kez kurulur, resim bellekten giderse o da gider
+const _kodKesitler = typeof WeakMap === "function" ? new WeakMap() : null;
+function _kodKesit(im, K) {
+  let e = _kodKesitler && _kodKesitler.get(im);
+  if (e && e.k === K) return e.c;
+  const kw = im.naturalWidth || im.width, kh = im.naturalHeight || im.height, w = Math.max(1, Math.round(kw * K.izKes));
+  if (!kw || !kh) return null;
+  const c = document.createElement("canvas"); c.width = w; c.height = kh;
+  const x = c.getContext("2d");
+  x.drawImage(im, 0, 0, w, kh, 0, 0, w, kh);
+  if (K.izSolma) {
+    const g = x.createLinearGradient(w * (1 - K.izSolma), 0, w, 0);
+    g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.globalCompositeOperation = "destination-in"; x.fillStyle = g; x.fillRect(0, 0, w, kh);
+  }
+  if (_kodKesitler) _kodKesitler.set(im, { k: K, c });
+  return c;
+}
+// Mermi izi (K.iz): "kivilcim" ya da "uzat"; u = T'ye göre ilerleme. Birkaç çizim; nesne üretmez.
+function _kodIz(ctx, K, u, a0, bx, by, bw, bh) {
+  const f = 0.5 + 0.5 * Math.sin(_TAU * u * 1.7);
+  if (K.iz === "uzat") { // kare 1'in kuyruk kesiti, gövdenin arkasında (altında) geriye uzar; yalnız doğrudan yerleşimde (mod 0, ölçeksiz)
+    if (_kg.mod !== 0 || _kg.olcek > 0 || !_kg.im) return;
+    const kt = _kodKesit(_kg.im, K), kes = bw * K.izKes, uz = kes * (1 + K.izUzat * f);
+    if (!kt) return;
+    ctx.save(); ctx.globalAlpha = a0 * K.izAlfa;
+    ctx.drawImage(kt, bx + kes - uz, by, uz, bh);
+    ctx.restore();
+    return;
+  }
+  ctx.save();
+  ctx.fillStyle = K.izRenk;
+  for (let k = 0; k < K.izYer.length; k++) { // kıvılcımlar: sırayla parlar ve söner
+    const e = Math.sin(Math.PI * _frac(u * 0.9 + k * 0.37)), r = bh * K.izBoy * e * e;
+    if (r < 0.3) continue;
+    ctx.globalAlpha = a0 * (0.4 + 0.6 * e);
+    _kodDortlu(ctx, bx + bw * K.izYer[k][0], by + bh * K.izYer[k][1], r);
+  }
+  ctx.restore();
+}
+// Aura kıvılcımları: sabit konumlarda sırayla belirip söner (kare başına nesne yok); renk: kıvılcım rengi
+function _kodKivilcimlar(ctx, K, u, a0, bx, by, bw, bh, renk) {
+  ctx.save();
+  ctx.fillStyle = renk;
+  for (let k = 0; k < K.kivilcim.length; k++) {
+    const f = _frac(u * K.kivHiz + k * 0.27), zarf = Math.sin(Math.PI * f), r = Math.min(bw, bh) * K.kivBoy * zarf * zarf;
+    if (r < 0.35) continue;
+    ctx.globalAlpha = a0 * (0.4 + 0.6 * zarf);
+    _kodDortlu(ctx, bx + bw * K.kivilcim[k][0], by + bh * K.kivilcim[k][1], r);
+  }
+  ctx.restore();
+}
 // (bx, by, bw, bh): dönüşümün pivotunu belirleyen görünür dikdörtgen (yerleşmiş resim ya da gövde)
 function _kodCiz(ctx, K, sn, i, bx, by, bw, bh) {
   const kopya = K.kopya || 1, pv = K.pivot || _PIV_ALT, px = bx + bw * pv[0], py = by + bh * pv[1], a0 = ctx.globalAlpha;
-  let pirilti = -1;
+  let pirilti = -1, u = 0;
   for (let c = 0; c < kopya; c++) {
     _kodHesapla(K, sn, i, c, bw, bh);
-    pirilti = _kd.pirilti;
+    pirilti = _kd.pirilti; u = _kd.u;
+    if (_kd.hale > 0.01 && _kg.hale && K.haleRenk) { // hale: gövdenin arkasında, merkezden büyütülmüş silüet
+      const hi = _kodHaleResmi(_kg.im, K.haleRenk);
+      if (hi) {
+        const hx = bx + bw / 2, hy = by + bh / 2, o = K.haleOlcek || 1.06, asil = _kg.im;
+        ctx.save();
+        ctx.globalAlpha = a0 * _kd.hale;
+        ctx.translate(hx, hy + _kd.dy); ctx.scale(_kd.sx * o, _kd.sy * o); ctx.translate(-hx, -hy);
+        _kg.im = hi; _kodResim(ctx); _kg.im = asil;
+        ctx.restore();
+      }
+    }
+    if (_kd.iz >= 0) _kodIz(ctx, K, _kd.iz, a0, bx, by, bw, bh); // iz: gövdenin arkasında (çağıran resmi uçuş yönüne döndürmüş; −x geri)
     ctx.save();
     ctx.globalAlpha = a0 * _kd.alfa;
     ctx.translate(px + _kd.dx, py + _kd.dy);
@@ -523,20 +664,18 @@ function _kodCiz(ctx, K, sn, i, bx, by, bw, bh) {
     if (_kd.parlama > 0.002) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = a0 * _kd.parlama; _kodResim(ctx); }
     ctx.restore();
   }
+  _kg.hale = false;
   if (pirilti >= 0) { // gezen dört köşeli pırıltı: gövdenin sol-üstünden sağ-altına, ortada en büyük
     const zarf = Math.sin(Math.PI * pirilti), r = Math.min(bw, bh) * 0.32 * zarf;
     if (r > 0.4) {
-      const cx = bx + bw * (0.22 + 0.56 * pirilti), cy = by + bh * (0.2 + 0.5 * pirilti);
       ctx.save();
       ctx.globalAlpha = a0 * (0.35 + 0.65 * zarf);
       ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - r); ctx.quadraticCurveTo(cx, cy, cx + r, cy); ctx.quadraticCurveTo(cx, cy, cx, cy + r);
-      ctx.quadraticCurveTo(cx, cy, cx - r, cy); ctx.quadraticCurveTo(cx, cy, cx, cy - r);
-      ctx.fill();
+      _kodDortlu(ctx, bx + bw * (0.22 + 0.56 * pirilti), by + bh * (0.2 + 0.5 * pirilti), r);
       ctx.restore();
     }
   }
+  if (K.kivilcim) _kodKivilcimlar(ctx, K, u, a0, bx, by, bw, bh, "#fde68a");
 }
 
 function animHazir(ad) {
@@ -558,12 +697,12 @@ function animBirKez(ad, k) { const n = animHazir(ad); return n ? 1 + Math.max(0,
 function animCiz(ctx, ad, i, x, y, w, h, alt = false, olcek = 0) {
   const K = ANIM_KOD[ad];
   if (K && !K.kapali) { // kod: kare numarası yok sayılır, tabloda yazan kare + dönüşüm (i = 0 → hazır değil)
-    const im = i ? gorsel(_kodAnahtar(K, ad)) : null;
-    if (!im) return false;
-    _kg.im = im; _kg.mod = 0; _kg.x = x; _kg.y = y; _kg.w = w; _kg.h = h; _kg.alt = alt; _kg.olcek = olcek;
-    if (K.tip === "sabit" || _kodAz()) { _kodResim(ctx); return true; }
+    if (!i || !gorsel(_kodAnahtar(K, ad))) return false;
+    if (K.tip === "sabit" || _kodAz()) { _kg.im = gorsel(_kodAnahtar(K, ad)); _kg.mod = 0; _kg.x = x; _kg.y = y; _kg.w = w; _kg.h = h; _kg.alt = alt; _kg.olcek = olcek; _kodResim(ctx); return true; }
+    const sn = _kodSnAl(ad, i), im = _kodResimAl(K, ad, sn);
+    _kg.im = im; _kg.mod = 0; _kg.x = x; _kg.y = y; _kg.w = w; _kg.h = h; _kg.alt = alt; _kg.olcek = olcek; _kg.hale = true;
     const kw = im.naturalWidth || im.width, kh = im.naturalHeight || im.height, o = Math.min(w / kw, h / kh), dw = kw * o, dh = kh * o;
-    _kodCiz(ctx, K, _kodSnAl(ad, i), i, x + (w - dw) / 2, alt ? y + h - dh : y + (h - dh) / 2, dw, dh);
+    _kodCiz(ctx, K, sn, i, x + (w - dw) / 2, alt ? y + h - dh : y + (h - dh) / 2, dw, dh);
     return true;
   }
   const im = i ? gorsel(animAnahtarlari(ad)[i - 1] || `an-${ad}-${i}`) : null;
@@ -649,7 +788,8 @@ function karakterResmiCiz(ctx, charKey, idx, s, swing) {
 // gövde dışındaki efektleri (küre, ses halkası, duman) kutunun dışına taşabilir. kaynak: renkli kopya için (isteğe bağlı).
 function animGovdeCiz(ctx, ad, i, x, y, w, h, alt = true, kaynak = null) {
   const K = animKodVar(ad); // K sınıfı: tablodaki kare + kod dönüşümü (pivot gövdenin alt-ortası)
-  const im = kaynak || (i ? gorsel(K ? _kodAnahtar(K, ad) : `an-${ad}-${i}`) : null);
+  const dnm = K && K.tip !== "sabit" && !_kodAz(), sn = dnm ? _kodSnAl(ad, i) : 0; // faz yan kanalı bu çağrıda tüketilir
+  const im = kaynak || (i ? (K ? (dnm ? _kodResimAl(K, ad, sn) : gorsel(_kodAnahtar(K, ad))) : gorsel(`an-${ad}-${i}`)) : null);
   if (!im) return false;
   const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
   const g = (typeof ANIM_GOVDE === "object" && ANIM_GOVDE && ANIM_GOVDE[ad]) || [0, 0, 1, 1];
@@ -658,7 +798,8 @@ function animGovdeCiz(ctx, ad, i, x, y, w, h, alt = true, kaynak = null) {
   const bx = x + (w - bw * o) / 2, by = alt ? y + h - bh * o : y + (h - bh * o) / 2;
   if (K && K.tip !== "sabit" && !_kodAz()) {
     _kg.im = im; _kg.mod = 1; _kg.ix = bx - g[0] * W * o; _kg.iy = by - g[1] * H * o; _kg.iw = W * o; _kg.ih = H * o;
-    _kodCiz(ctx, K, _kodSnAl(ad, i), i, bx, by, bw * o, bh * o);
+    _kg.hale = !kaynak || kaynak === gorsel(_kodAnahtar(K, ad)); // renkli kopyada (donma, can rengi, parlama) hale çizilmez
+    _kodCiz(ctx, K, sn, i, bx, by, bw * o, bh * o);
     return true;
   }
   ctx.drawImage(im, bx - g[0] * W * o, by - g[1] * H * o, W * o, H * o);

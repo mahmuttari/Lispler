@@ -91,12 +91,36 @@ function aeEkranEfektleriCiz(ctx, now = performance.now()) {
 }
 
 // ---- Renkli kare (beyaz kareyi karakter rengine boyar; kare+renk başına önbellek) ----
-const _aeRenkKare = {};
-function aeRenkliKare(ad, i, renk) {
-  const anahtar = `${ad}|${i}|${renk}`;
-  if (_aeRenkKare[anahtar]) return _aeRenkKare[anahtar];
+const _aeRenkKare = {}, _aeKodTuval = {};
+// ham: yalnız boyalı kare (aeKareCiz dönüşümü kendisi uygular). K sınıfı halka (tip "aura", guc-aura) için ham olmayan çağrı, çağıranın
+// doğrudan drawImage yaptığı kopyayı verir: ölçek ve alfa nabzı kopyaya gömülür (çağıran kodu değişmeden hareket sürer).
+function aeRenkliKare(ad, i, renk, ham = false) {
+  const K = !ham && !aeAzHareket() && typeof animKodVar === "function" ? animKodVar(ad) : null;
+  if (K && K.tip === "aura") {
+    const ham1 = aeRenkliKare(ad, i, renk, true);
+    if (!ham1) return null;
+    const W = ham1.width, H = ham1.height, ak = `${ad}|${renk}`;
+    let cv = _aeKodTuval[ak];
+    if (!cv || cv.width !== W || cv.height !== H) { cv = _aeKodTuval[ak] = document.createElement("canvas"); cv.width = W; cv.height = H; }
+    const sn = _kodSnAl(ad, i), dilim = Math.floor(sn * 30); // nabız yavaş: kopya saniyede 30 kez tazelenir (aynı dilimde aynı kopya)
+    if (cv.__dilim === dilim && cv.__ham === ham1) return cv;
+    cv.__dilim = dilim; cv.__ham = ham1;
+    const x = cv.getContext("2d");
+    x.clearRect(0, 0, W, H);
+    _kodHesapla(K, sn, i, 0, W, H);
+    const pv = K.pivot || [0.5, 0.5], px = W * pv[0], py = H * pv[1];
+    x.save();
+    x.globalAlpha = _kd.alfa;
+    x.translate(px, py); x.scale(_kd.sx, _kd.sy); x.translate(-px, -py);
+    x.drawImage(ham1, 0, 0);
+    x.restore();
+    if (K.kivilcim) _kodKivilcimlar(x, K, _kd.u, 1, 0, 0, W, H, renk); // gerçek kare başına: kıvılcımlar karakter renginde
+    return cv;
+  }
   // K sınıfı anahtarlarda (gorsel.js ANIM_KOD) tek kare vardır: istenen numara yok sayılır, tablodaki kare boyanır
   const kodKare = typeof animKodKare === "function" ? animKodKare(ad) : 0;
+  const anahtar = `${ad}|${kodKare || i}|${renk}`;
+  if (_aeRenkKare[anahtar]) return _aeRenkKare[anahtar];
   const im = typeof gorsel === "function" ? gorsel(`an-${ad}-${kodKare || i}`) : null;
   if (!im) return null;
   const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
@@ -125,7 +149,7 @@ function aeKareCiz(ctx, ad, k, x, y, boyut, renk) {
   const kare = typeof animBirKez === "function" ? animBirKez(ad, k) : 0;
   if (!kare) return false;
   if (renk && typeof aeRenkliKare === "function") {
-    const im = aeRenkliKare(ad, kare, renk);
+    const im = aeRenkliKare(ad, kare, renk, true);
     if (im) {
       const K = typeof animKodVar === "function" ? animKodVar(ad) : null; // K sınıfı: renkli kare de kod dönüşümüyle
       if (K && K.tip !== "sabit" && !aeAzHareket()) {

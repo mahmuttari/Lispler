@@ -27,7 +27,9 @@ e15f454/cfc2767 kural yayını (durum → yayinla).
 - Açık kalanlar: GRS2 (çizilmeyen K kareleri, ~0,5 MB; kod animasyonu panosu kullanıcıya gösterilmedi); defterde fener
   resmi 50. parçayı örtüyor; çevrimiçi uzak avcılar için kule solması yok; süre testleri (yolculuk-perf, uc-avci UC7b,
   yuv2, hrt1 D21, cizim) yük altında oynuyor, eşikler gevşetilmedi; muzik.test DE ek yeri (Mac); mağaza görselleri
-  3.22.0 ile yenilenmedi; deneme sayfası güncellenecek.
+  3.22.0 ile yenilenmedi.
+- Deneme sayfası güncellendi: https://claude.ai/artifact/NDdQxYtSfSb1hZzeGPdaCF sürüm 7 (commit 1419975'in paketi;
+  yalnız değişen 22 dosya yayımlandı, S/deneme-yeni6).
 
 Kalıcı kurallar `CLAUDE.md`'de (görseller yalnız ChatGPT, bulutta Codex CLI ile; kod Evren/NVIDIA/ajanlar; akıl yürütme
 Fable; "yayınla" denmeden Play'e hiçbir şey yok). Çalışma dalı `ccr-e316a7ca-5sw0ow` (taslak PR #14). Deneme sayfası:

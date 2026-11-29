@@ -948,6 +948,8 @@ def ek_hucreler(liste):
                 hucre = en_buyuk_parca(hucre)
             if pafta in PUS_PAFTALAR:
                 hucre = pusu_sil(hucre, pafta in PUS_GUCLU)
+            if anahtar.startswith('yapi-'):
+                hucre = kirinti_sil(hucre)  # ünlü yapılar: hücrede kalan küçük kopuk kırıntılar (komşu hücreden taşan uçlar)
             kutu = hucre.getbbox()
             if not kutu:
                 sys.exit(f'{pafta} hücre {i + 1} ({anahtar}) boş')
@@ -1188,10 +1190,10 @@ PARCA_PAFTALAR = {
     'Z48': {'sutun': [('ev-SH', ['taban', 'kapi'], 256), ('ev-SV', ['taban', 'kapi'], 256), ('ev-GA', ['taban', 'kapi'], 256)]},
     'Z49': {'sutun': [('ev-GDA', ['taban', 'kapi'], 256), ('ev-DA', ['taban', 'kapi'], 256), ('ev-KA', ['taban', 'kapi'], 256)]},
     'Z50': {'sutun': [('ev-LA', ['taban', 'kapi'], 256)], 'tek': {1: ('ui-ev-ara', 96)}},
-    # SND3 (sandık türleri): satır başına bir sandık; "=" önekli ad tam anahtardır (açık hâl tek parça, pr- öneki almaz).
+    # SND3 (sandık türleri): satır başına bir sandık (taban ölçüsü, en büyük parça 256 px'i aşmasın diye: büyük 212, mücevherli 226); "=" önekli ad tam anahtardır (açık hâl tek parça, pr- öneki almaz).
     # Sözlük satırı: her hücre kendi ölçeğinde (en büyük kenar 'en'), anahtarlar tam yazılı.
-    'S01': [('sandik-kucuk', ['taban', 'kapak', '=sandik-kucuk-acik'], 160), ('sandik-buyuk', ['taban', 'kapak', '=sandik-buyuk-acik'], 256)],
-    'S02': [('sandik-mucevher', ['taban', 'kapak', '=sandik-mucevher-acik'], 288), {'adlar': ['pk-kese', 'pk-kostum', None], 'en': 128}],
+    'S01': [('sandik-kucuk', ['taban', 'kapak', '=sandik-kucuk-acik'], 160), ('sandik-buyuk', ['taban', 'kapak', '=sandik-buyuk-acik'], 212)],
+    'S02': [('sandik-mucevher', ['taban', 'kapak', '=sandik-mucevher-acik'], 226), {'adlar': ['pk-kese', 'pk-kostum', None], 'en': 128}],
     # Dostluk Haritası (HARITA-SARTNAME §5): yırtık parça nesneleri, HUD simgesi, fener ışığı; her hücre kendi ölçeğinde
     'H13': [{'adlar': ['harita-parca-1', 'harita-parca-2', 'harita-parca-3'], 'en': 128}, {'adlar': ['ikon-harita', 'harita-isik', None], 'en': 128}],
 }

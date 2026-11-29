@@ -138,7 +138,7 @@ try {
   });
 
   // (5) Tetik ve bir kez
-  await sina('EV1 (5) 0,4 sn girmez, 0,6 sn girer; perde 1,6 sn; çıkış kapının 28 px altında; ganimet 48 px altta; ikinci giriş yok; seyirci giremez', async () => {
+  await sina('EV1 (5) 0,4 sn girmez, 0,6 sn girer; perde 1,6 sn; çıkış kapının 28 px altında; ganimet kapı önündeki iniş noktasında (SND3); ikinci giriş yok; seyirci giremez', async () => {
     const r = await p.evaluate((temiz) => {
       eval(temiz);
       const ev = game.ev, pl = game.player;
@@ -165,7 +165,8 @@ try {
       const seyirci = ev2.acik || !!game.evPerde;
       pl.dead = false;
       return { girmedi, ilerleme, girdi, perdeSure, girisPikap, sururken, bitti, cikisDy, cikisDx, pikap, omur: pk && pk.life,
-        ganimetDy: pk && Math.round(pk.y - ev.kapi.y), ganimetDx: pk && Math.round(pk.x - ev.kapi.x), ikinciPerde, ikinciPikap, ikinciAc, seyirci };
+        inis: sandikInisNoktalari({ i: 2, x: ev.kapi.x, y: ev.kapi.y, bolge: ev.bolge }, 1, sandikTuz())[0], yer: pk && [pk.x, pk.y],
+        ganimetDy: pk && pk.y - ev.kapi.y, ganimetDx: pk && pk.x - ev.kapi.x, ikinciPerde, ikinciPikap, ikinciAc, seyirci };
     }, temiz);
     assert.ok(r.girmedi, '0,4 sn sonra girdi'); assert.ok(r.ilerleme > 0.3, `ilerleme ${r.ilerleme}`);
     assert.ok(r.girdi, '0,6 sn sonra girmedi'); assert.equal(r.perdeSure, 1.6);
@@ -173,7 +174,10 @@ try {
     assert.ok(r.sururken, '1,5 sn sonra perde bitti'); assert.ok(r.bitti, '1,7 sn sonra perde sürüyor');
     assert.equal(r.cikisDy, 28); assert.equal(r.cikisDx, 0);
     assert.equal(r.pikap, 1, 'ganimet pikabı'); assert.equal(r.omur, 20);
-    assert.equal(r.ganimetDy, 48); assert.equal(r.ganimetDx, 0);
+    assert.deepEqual(r.yer, [r.inis.x, r.inis.y], 'ganimet iniş noktasında değil');
+    const evUzak = Math.hypot(r.ganimetDx, r.ganimetDy);
+    if (r.inis.yedek === 2) { assert.equal(r.ganimetDy, 48); assert.equal(r.ganimetDx, 0); } // sabit yedek: kapının 48 px altı
+    else assert.ok(evUzak <= 92.01 && (r.inis.yedek !== 0 || evUzak >= 45.99), `ev ganimeti kapıdan ${evUzak.toFixed(1)} px`);
     assert.equal(r.ikinciPerde, false, 'ikinci girişte perde'); assert.equal(r.ikinciPikap, 1, 'ikinci ganimet'); assert.equal(r.ikinciAc, null);
     assert.equal(r.seyirci, false, 'seyirci girdi');
   });
@@ -236,7 +240,7 @@ try {
   });
 
   // (8) Ganimet tablosu ve para
-  await sina('EV1 (8) sandikGanimet(2) 20.000 tuzda tabloya uyar (± 1,5 puan); para 17 · 47 · 84 · 159; evden düşen para bu', async () => {
+  await sina('EV1 (8) sandikGanimet(2) 20.000 tuzda tabloya uyar (± 1,5 puan); para round(1,5 × max(5, 2·L)) = 8 · 15 · 30 · 60; evden düşen para bu', async () => {
     const r = await p.evaluate((temiz) => {
       const say = {}, N = 20000;
       for (let t = 0; t < N; t++) { const g = sandikGanimet(2, String(t), 3, '-', 3); say[g.tur] = (say[g.tur] || 0) + 1; }
@@ -253,19 +257,21 @@ try {
       const yuzde = ((r.say[tur] || 0) / r.N) * 100;
       assert.ok(Math.abs(yuzde - bek * 100) <= 1.5, `${tur} %${yuzde.toFixed(2)} (beklenen %${(bek * 100).toFixed(0)})`);
     }
-    assert.deepEqual(r.para, [17, 47, 84, 159]);
+    assert.deepEqual(r.para, [8, 15, 30, 60]);
     assert.deepEqual(r.pk, ['para', r.beklenen]);
   });
 
   // (9) Bütçe
-  await sina('EV1 (9) en kötü ek para (2 sandık + ev) ≤ 17 / 49 / 88 / 166 ve gelirin ≤ %10\'u; güç yıldızı beklentisi ≤ 0,24/bölüm', async () => {
+  await sina('EV1 (9) en kötü ek para (2 orta sandık + ev, tek ganimet) ≤ 25 / 49 / 97 / 194 (SND3 §5) ve gelirin ≤ %10\'u; güç yıldızı beklentisi ≤ 0,24/bölüm', async () => {
     const r = await p.evaluate(() => {
       const L = [1, 5, 10, 20], gelir = { 1: 300, 5: 500, 10: 1126, 20: 3514 };
-      const enKotuPay = 0.35 + SANDIK.telafiOran * 0.39;
+      const o = Object.fromEntries(SANDIK.olasilik), enKotuPay = o.para + SANDIK.telafiOran * (o.kalp + o.esya + o.silah);
+      // Yol sandığı başına beklenen çekiliş (tür olasılığı × ganimet sayısı); boss sandıklarından güç çıkmaz
+      const yolCekilis = SANDIK.turSira.reduce((a, k) => { const T = SANDIK.turler[k]; return a + T.yol * (T.sayi[0] + 2 * T.sayi[1] + 3 * T.sayi[2]); }, 0);
       const guc = SANDIK.olasilik.find(([k]) => k === 'guc')[1];
-      return { kotu: L.map((l) => ({ l, ek: enKotuPay * (2 * sandikParaMiktari(l, 0) + sandikParaMiktari(l, 2)), gelir: gelir[l] })), guc: guc * (SANDIK.adet + 1) };
+      return { kotu: L.map((l) => ({ l, ek: enKotuPay * (2 * sandikParaMiktari(l, 0) + sandikParaMiktari(l, 2)), gelir: gelir[l] })), guc: guc * (SANDIK.adet * yolCekilis + 1) };
     });
-    const sinir = { 1: 17, 5: 49, 10: 88, 20: 166 };
+    const sinir = { 1: 25, 5: 49, 10: 97, 20: 194 };
     for (const k of r.kotu) {
       assert.ok(k.ek <= sinir[k.l] + 0.5, `L${k.l} en kötü ek para ${k.ek.toFixed(1)} > ${sinir[k.l]}`);
       assert.ok(k.ek <= k.gelir * 0.10, `L${k.l} %${(k.ek / k.gelir * 100).toFixed(1)}`);
@@ -282,6 +288,7 @@ try {
       const ev = game.ev, varMi = !!ev, n0 = game.pickups.length;
       applyHostEvent({ type: 'sandik', pi: 2, by: 'u2' });
       const acildi = ev.acik, eklendi = game.pickups.length - n0, pk = game.pickups[game.pickups.length - 1];
+      const inis10 = sandikInisNoktalari({ i: 2, x: ev.kapi.x, y: ev.kapi.y, bolge: ev.bolge }, 1, sandikTuz())[0]; // tuz burada oda kodu
       applyHostEvent({ type: 'sandik', pi: 2, by: 'u3' });
       const tekrar = game.pickups.length - n0, maske = sandikDurumMaske();
       // Kurucunun kendi girişi açılmış evde olmaz
@@ -308,12 +315,12 @@ try {
       const eskiEv = game.ev;
       Object.assign(online, { mode: null, uid: null, roomId: null, cachedRoom: null, remotePlayers: {}, pendingEvents: [] });
       game.level = 1; buildWalls(); buildWaters(); buildHazards();
-      return { varMi, acildi, eklendi, tekrar, maske, dy: pk && Math.round(pk.y - ev.kapi.y), kurucuPerde, once, sonra, sandiklarKapali,
+      return { varMi, acildi, eklendi, tekrar, maske, yer: pk && [pk.x, pk.y], inis: inis10, kurucuPerde, once, sonra, sandiklarKapali,
         olay, istemciPerde, istemciPikap, eskiEv };
     }, temiz);
     assert.ok(r.varMi, 'kurucuda ev yok');
     assert.ok(r.acildi); assert.equal(r.eklendi, 1); assert.equal(r.tekrar, 1, 'ikinci olay ganimet ekledi');
-    assert.equal(r.maske & 4, 4); assert.equal(r.dy, 48);
+    assert.equal(r.maske & 4, 4); assert.deepEqual(r.yer, [r.inis.x, r.inis.y], 'ev ganimeti iniş noktasında değil');
     assert.equal(r.kurucuPerde, false, 'aranmış eve kurucu girdi');
     assert.equal(r.once, false); assert.equal(r.sonra, true, 'sd 4 ile ev açılmadı'); assert.ok(r.sandiklarKapali, 'sd 4 sandık açtı');
     assert.deepEqual(r.olay, [2]); assert.ok(r.istemciPerde, 'istemci perdesi yok'); assert.equal(r.istemciPikap, 0, 'istemci ganimet ekledi');

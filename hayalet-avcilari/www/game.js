@@ -3733,6 +3733,8 @@ function drawPickupGovde(ctx, p) {
   ctx.translate(p.x, p.y);
   const bob = typeof anmPickupBob === "function" ? anmPickupBob(p, performance.now()) : Math.sin(performance.now() / 200 + p.x) * 3;
   ctx.translate(0, bob);
+  // SND3 (sandik.js): uçuş yayı, kademe halesi ve ışık sütunu; kendi çizdiği gövdede (Mücevher Kesesi) ya da henüz çıkmamış pikapta true
+  if (typeof sandikPikapAlti === "function" && sandikPikapAlti(ctx, p)) { ctx.restore(); return; }
 
   // Elmas/zümrüt üstünde dört köşeli parıltı (N07): ~1,6 sn'de bir, konuma göre faz; yalnız ekrandaki mücevherlerde
   if ((p.kind === "elmas" || p.kind === "zumrut") && typeof animHazir === "function" && animHazir("mucevher-parilti")) {
@@ -3881,8 +3883,8 @@ function drawPickupGovde(ctx, p) {
     ctx.closePath();
     ctx.fill();
     if (typeof mucevherParilti === "function") mucevherParilti(ctx, performance.now(), p.x + 7);
-  } else if ((p.kind === "esya" || p.kind === "silah") && typeof sandikPikapCiz === "function") {
-    sandikPikapCiz(ctx, p); // SND2: sandık ganimeti (eşya kesesi; silah + ⏳ rozeti)
+  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum") && typeof sandikPikapCiz === "function") {
+    sandikPikapCiz(ctx, p); // SND2: sandık ganimeti (eşya kesesi; silah + ⏳ rozeti); SND3: kostüm
   }
   ctx.restore();
 }
@@ -4849,8 +4851,8 @@ async function durumuGonder() {
     govde.bz = game.bolge || 1;
     govde.ab = game._arenaBossDurum || 0;
     govde.aw = Math.max(0, Math.round(game._arenaBekleme || 0));
-    // SND2: açık sandıkların bit maskesi (bit 0-1 sandık, bit 2 ev; yalnız yeni oda sürümü)
-    if (typeof sandikAcik === "function" && sandikAcik() && !online._sdYok) govde.sd = sandikDurumMaske() & 7;
+    // SND2: açık sandıkların bit maskesi (bit 0-1 sandık, bit 2 ev, SND3: bit 3-5 boss sandıkları; yalnız yeni oda sürümü)
+    if (typeof sandikAcik === "function" && sandikAcik() && !online._sdYok) govde.sd = sandikDurumMaske() & 63;
   }
   const p = [];
   for (const q of game.pickups) {
@@ -4954,7 +4956,7 @@ function durumGeldi(st) {
   if (Number.isFinite(st.ab)) game._arenaBossDurum = st.ab;
   if (Number.isFinite(st.aw)) game._arenaBekleme = st.aw;
   if (game._arenaBossDurum === 1 && typeof yolculukArenaToastKontrol === "function") yolculukArenaToastKontrol();
-  if (Number.isFinite(st.sd) && typeof sandikDurumUygula === "function") sandikDurumUygula(st.sd & 7); // SND2: açık sandıklar
+  if (Number.isFinite(st.sd) && typeof sandikDurumUygula === "function") sandikDurumUygula(st.sd & 63); // SND2: açık sandıklar (SND3: bit 3-5 boss sandıkları)
 
   // Hayaletler (kimliğe göre)
   const eski = new Map();
@@ -4995,7 +4997,7 @@ function durumGeldi(st) {
   for (const p of game.pickups) eskiP.set(p._idx, p);
   game.pickups = diziyeCevir(st.p).filter((s) => !online.alinanlar.has(s.i)).map((s) => {
     let p = eskiP.get(s.i);
-    if (!p) p = { _idx: s.i, x: s.x, y: s.y, life: s.kind === "guc" ? 18 : s.kind === "kalp" ? 4 : (s.kind === "esya" || s.kind === "silah") ? 20 : 12 };
+    if (!p) p = { _idx: s.i, x: s.x, y: s.y, life: s.kind === "guc" ? 18 : s.kind === "kalp" ? 4 : (s.kind === "esya" || s.kind === "silah" || s.kind === "kostum") ? 20 : 12 };
     else if (!p.cekiliyor) { p.x = s.x; p.y = s.y; } // mıknatısıma kapılan parayı host geri çekmesin
     p.kind = s.kind; p.value = s.value;
     return p;
@@ -7819,8 +7821,8 @@ function update(dt, now) {
     }
   }
 
-  // Bölüm tamamlandı mı? Boss öldü VE diğer tüm hayaletler bitti
-  if (game.bossDefeated && game.ghosts.length === 0 && !game.levelTransitioning) {
+  // Bölüm tamamlandı mı? Boss öldü VE diğer tüm hayaletler bitti (SND3: boss sandıklarının "ganimet anı" da geçti)
+  if (game.bossDefeated && game.ghosts.length === 0 && !game.levelTransitioning && performance.now() >= (game.bossGanimetBitis || 0)) {
     game.levelTransitioning = true;
     if (typeof gec1Basla === "function") gec1Basla(); // kutlama her yolda önce gelir
     if (game.dunyaTuru) {
@@ -8429,6 +8431,7 @@ function update(dt, now) {
   const istemci = online.mode === "client";
   for (let i = game.pickups.length - 1; i >= 0; i--) {
     const p = game.pickups[i];
+    if (p.ucus > 0 && typeof sandikPikapUcus === "function" && sandikPikapUcus(p, dt)) continue; // SND3: sandıktan uçan ganimet toplanmaz, çekilmez
     if (p.life === undefined) p.life = (p.kind === "guc") ? 18 : 12;
     if (istemci) {
       p.life = Math.max(0.05, p.life - dt); // ömrü host bilir: süresi dolanı host siler, burada yalnız yanıp söner
@@ -8548,6 +8551,7 @@ function gec1Miknatis(dt) {
   if (!P) return;
   for (let i = game.pickups.length - 1; i >= 0; i--) {
     const p = game.pickups[i];
+    if (p.ucus > 0) continue; // SND3: uçuş bitince çekilir
     const dx = P.x - p.x, dy = P.y - p.y, d = Math.hypot(dx, dy);
     if (d < P.r + 14) {
       collectPickup(p);
@@ -8986,6 +8990,9 @@ function killGhost(g, idx) {
       showToast(t("💖 KALP! 4 saniyede topla!"));
     }
 
+    // SND3: arenaya 3 sandık düşer, kendiliğinden açılır (tek kişilik ve kurucu; istemci sd bitleriyle görür)
+    if (typeof bossSandiklariKur === "function" && online.mode !== "client") bossSandiklariKur(g.x, g.y);
+
     spawnDeathParticles(g.x + 30, g.y);
     spawnDeathParticles(g.x - 30, g.y);
     return;
@@ -9039,7 +9046,7 @@ function killGhost(g, idx) {
 }
 
 function degerliToplama(kind) {
-  return kind === "elmas" || kind === "zumrut" || kind === "guc" || kind === "kalp" || kind === "esya" || kind === "silah";
+  return kind === "elmas" || kind === "zumrut" || kind === "guc" || kind === "kalp" || kind === "esya" || kind === "silah" || kind === "kostum";
 }
 // İstemci: host onayı gelmeyen değerli toplamalar 1,5 sn sonra eski davranışla yerel verilir
 function aldBekleyenleriGuncelle(simdi) {
@@ -9064,6 +9071,7 @@ function collectPickup(p) {
     showFloat(`+${p.value} 💎`, p.x, p.y, "#93c5fd");
     if (typeof aeUcusEkle === "function") aeUcusEkle(p.x, p.y, "elmas");
     audio.gem();
+    if (typeof sandikKeseBildir === "function" && typeof SANDIK === "object" && p.value >= SANDIK.keseDeger) sandikKeseBildir(p); // SND3: Mücevher Kesesi
   } else if (p.kind === "zumrut") {
     game.runZumrut += p.value;
     showFloat(`+${p.value} 💚`, p.x, p.y, "#34d399");
@@ -9082,8 +9090,8 @@ function collectPickup(p) {
       showFloat(t("Can dolu"), p.x, p.y);
       audio.pickup();
     }
-  } else if ((p.kind === "esya" || p.kind === "silah") && typeof sandikPikapTopla === "function") {
-    sandikPikapTopla(p); // SND2: stok/çanta dönüşümleri toplayanın cihazında (sandik.js)
+  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum") && typeof sandikPikapTopla === "function") {
+    sandikPikapTopla(p); // SND2: stok/çanta dönüşümleri toplayanın cihazında (sandik.js); SND3: kalıcı ✨ kostüm
   }
 }
 

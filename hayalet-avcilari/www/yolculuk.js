@@ -1178,12 +1178,14 @@ function yolculukDonatilariCiz(ctx, kip) {
 // bölüm + ülke tohumundan (her cihazda aynı yer). Süslerden SONRA ayrı geçiş: süs yerleşimi ve tohum sırası değişmez. Sandık
 // game.walls'a girmez (çarpışmasız): UST1 ağı ve yol garantisi onu kaldıramaz, yol kapanmaz. Çizilen kutusu deftere yazılır.
 // Ret kuralları süslerle aynı (meydan, koridor, köprü ağzı, geçit ± 140, arena kapısı, cak, defter) + yuva ağzı < 120 px,
-// süslere < 70 px, öbür sandığa < 400 px. 300 denemede yer çıkmazsa grubun sıradaki bölgesi denenir.
+// süslere < 70 px, öbür sandığa < 400 px. 600 denemede yer çıkmazsa grubun sıradaki bölgesi denenir (SND3: kutu 78 px olunca
+// 300 deneme 51 ülkenin 3'ünde yetmedi; ilk 300 adayın sırası aynı, bulunan yerler değişmez).
 function yolculukSandiklariKur(cizCak, cizEkle) {
   game.sandiklar = [];
   const A = YOLCULUK_AYAR, d = game && game._yolculukDuzen;
   if (!d || typeof SANDIK !== "object" || typeof sandikAcik !== "function" || !sandikAcik()) return;
-  const bolum = game.level || 1, ulke = yolculukUlkeKodu(), b = SANDIK.boy;
+  // SND3: aday her zaman en büyük türün kutusuyla denenir (konum türden bağımsız, yalnız bölüm + ülkeye bağlı); tür tuzdan gelir
+  const bolum = game.level || 1, ulke = yolculukUlkeKodu(), b = Math.max(...SANDIK.turSira.map((k) => SANDIK.turler[k].boy));
   const susler = game._yolculukDonatilar || [];
   const cak = (x, y, w, h, gap) => {
     const all = game.walls.concat(game.waters, game.spikes, game.lavas);
@@ -1199,10 +1201,10 @@ function yolculukSandiklariKur(cizCak, cizEkle) {
       const oncekiCy = bolge === 1 ? A.worldH / 2 : d.zones[bolge - 2].gate.cy;
       const x0 = z.x0 + 30, x1 = z.gate.x0 - 20, y0 = 60, y1 = A.worldH - 60;
       let kondu = null;
-      for (let deneme = 0; deneme < 300 && !kondu; deneme++) {
+      for (let deneme = 0; deneme < 600 && !kondu; deneme++) {
         const x = x0 + b / 2 + yolculukRastgele(bolum, ulke, bolge, 7100 + deneme) * Math.max(0, x1 - x0 - b);
         const y = y0 + b / 2 + yolculukRastgele(bolum, ulke, bolge, 7500 + deneme) * Math.max(0, y1 - y0 - b);
-        const bx = x - b / 2, by = y - b / 2, kutu = typeof sandikCizilenKutu === "function" ? sandikCizilenKutu(x, y) : { x: bx, y: by, w: b, h: b };
+        const bx = x - b / 2, by = y - b / 2, kutu = typeof sandikCizilenKutu === "function" ? sandikCizilenKutu(x, y, b) : { x: bx, y: by, w: b, h: b };
         if (yolculukMeydanda(x, y, z, b, b)) continue;
         if (yolculukYasakKutu(bx, by, b, b, d, z, oncekiCy)) continue;  // koridor + köprü ağzı
         if (x > d.arena.x0 - 140) continue;                                // arena kapısı
@@ -1214,6 +1216,7 @@ function yolculukSandiklariKur(cizCak, cizEkle) {
         if (susler.some((p) => Math.hypot(p.x - x, p.y - y) < 70)) continue;
         if (game.sandiklar.some((s) => Math.hypot(s.x - x, s.y - y) < 400)) continue;
         kondu = { i: gi, tur: "sandik", x, y, bolge, acik: false, ilerleme: 0 };
+        if (typeof sandikCesit === "function") sandikCesit(kondu); // SND3: cesit alanı (küçük, orta, büyük, mücevherli) tuzdan
         if (cizEkle) cizEkle(kutu, "donati");
       }
       if (kondu) { game.sandiklar.push(kondu); break; }

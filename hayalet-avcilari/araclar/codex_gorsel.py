@@ -38,7 +38,10 @@ for kod in sys.argv[1:]:
     saydam = 'TRANSPARENT' in istem.upper() and 'OPAQUE' not in istem.upper()[:400]
     on = ("Use your image generation tool to create exactly ONE image from the prompt below. This is 2D illustrated sprite art for a "
           "cute children's video game. Attached images are style and ground references only (do not copy them). Output size 1536x1024 "
-          f"(landscape), PNG{' with a transparent background' if saydam else ', fully opaque'}. Save the generated image file as ./{kod}.png "
+          f"(landscape), PNG{' with a transparent background' if saydam else ', fully opaque'}. "
+          + ("The background must be FULLY transparent (alpha 0) everywhere outside the objects: no white, grey or misty backdrop, "
+             "no haze, no glow box, no vignette. " if saydam else "")
+          + f"Save the generated image file as ./{kod}.png "
           "in the current directory (copy it from wherever the tool saves it). Do not write any other files. When done, print the saved path.\n\n")
     open(f'{D}/istem-{kod}.txt', 'w').write(on + istem)
     args = ['codex', 'exec', '--skip-git-repo-check', '-s', 'workspace-write', '-C', D]

@@ -1,4 +1,33 @@
-# Hayalet Avcıları: devir notu (29 Kasım 2026, gece yarısından sonra)
+# Hayalet Avcıları: devir notu (29 Kasım 2026, öğleden sonra)
+
+## 29 Kasım 2026 gündüz (bulut) — 3.22.0 içeriği tamamlandı, kullanıcı "Bitince yayınla" dedi
+Kullanıcı istekleri ve kararları (kelimesi kelimesine özet): ünlü yapılar "her bölmeye o ülkedeki ünlü mimari
+yapılardan" (6/ülke, her bölgede ayrı; hassas yapı yok; ad ve şehir; 3.22.0 ile); sandıklar "çeşit çeşit irili ufaklı
+… dinle 2 gibi etrafa açılsın … binde bir … her bos bölümünden 3 sandık" (boss'ta 3, kostüm yalnız görünüş); Dostluk
+Haritası "50 parçalı kaotik"; "Hayaletler hala sıkılıp kalıyor"; "karakter kulenin altına giriyor"; "Kodlamada evren
+kullan akıl yürütme ve sınamaları fable yönetsin"; "kodlama için ilave olarak gpt de kullanabilirsin"; Fable kullanım
+sınırı (3 Aralık 05:00 UTC'ye kadar) dolunca "Opus yönetsin"; "Yarım kalan bütün işleri tamamla"; "Bitince yayınla".
+Commit'ler: 35686ea/1010ec3/50ad007 paftalar (S01, S02, H13, Z53-Z103) · **0e1c64d SND3** sandıklar · **519e675 YAP-P**
+51 ülke × 6 yapı (266 resim; görsel bütçe 30 MB) · **69ff525 FIX4** BFS + süzülme, kule ayak izi ve solma ·
+**2421837 FIX5** eski kırmızılar (kpr2, y3, cali, fixg3, fix3, engel-bicim, ulke-cizim, dil damga) + sandık uçuşu +
+nadir hale · **0f561c9 HRT1** Dostluk Haritası · **1419975** 3.22.0 sürüm notu (6 satır, 7 dil, ≤ 500) ·
+e15f454/cfc2767 kural yayını (durum → yayinla).
+- **YAYINLANDI (kullanıcı: "Bitince yayınla"):** önce Firebase kuralları (koşu 46272048771, {"status":"ok"}, geri okunan
+  AYNI: gc, sd, oda sürümü), sonra Play 3.22.0 (61): AAB koşu 46272027102 (commit 1419975), Play koşusu 46272446582,
+  üretim 3.21.0 (60) → 3.22.0 (61) completed %100, düzenleme onaylandı, incelemeye gönderildi. Mağaza görselleri değişmedi.
+- Kod yolu: Evren son saatlerde 429/502 verdi, kodun çoğunu Codex (GPT) yazdı; `S/evren/evren.mjs` (oturum notu) tek
+  isteklik kilitli istemci. Gemini bağlanamadı: kullanıcı API anahtarı formunu reddetti; tarayıcısız Google girişi
+  kodu sohbete yapıştırmayı gerektirir (kural gereği istenmedi). Seçenekler: Mac + Remote Control ya da ortam
+  ayarlarına anahtar (Network secrets, generativelanguage.googleapis.com, x-goog-api-key).
+- Codex görsel istemine "arka plan tam saydam" cümlesi eklendi (7 yapı paftası yarı saydam beyaz gelmişti).
+- Firebase emülatörü bu kapta çalışıyor (RTDB 9000 jar, Auth 9099, Firestore 8080 jar `~/.cache/firebase/emulators`);
+  `FIREBASE_SDK=…/firebase/node_modules/firebase NO_PROXY='*'` ile cevrimici-ek, arkadas; kurallar.test 38/38.
+- Reddedilen deneme: doku-lav-1/2 bağlama, fokurdayan taş kuyuyu düz lekeye çeviriyordu (S/fix5/lav-once-sonra.png);
+  "doku-lav bağlanmadı" notu geçerli.
+- Açık kalanlar: GRS2 (çizilmeyen K kareleri, ~0,5 MB; kod animasyonu panosu kullanıcıya gösterilmedi); defterde fener
+  resmi 50. parçayı örtüyor; çevrimiçi uzak avcılar için kule solması yok; süre testleri (yolculuk-perf, uc-avci UC7b,
+  yuv2, hrt1 D21, cizim) yük altında oynuyor, eşikler gevşetilmedi; muzik.test DE ek yeri (Mac); mağaza görselleri
+  3.22.0 ile yenilenmedi; deneme sayfası güncellenecek.
 
 Kalıcı kurallar `CLAUDE.md`'de (görseller yalnız ChatGPT, bulutta Codex CLI ile; kod Evren/NVIDIA/ajanlar; akıl yürütme
 Fable; "yayınla" denmeden Play'e hiçbir şey yok). Çalışma dalı `ccr-e316a7ca-5sw0ow` (taslak PR #14). Deneme sayfası:

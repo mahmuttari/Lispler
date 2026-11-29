@@ -33,4 +33,4 @@
 # (yapıldı 2026-11-29, koşu 46265354729: 3 fark, 2 ekleme + 1 değişen: rooms/$roomId/players/$uid/gc, rooms/$roomId/state/sd, players/$uid/.validate (oda sürümü); silinen yok) durum
 
 # istek 2026-11-29T14:20:00Z: aynı kuralları yayınla (kullanıcının açık onayı: "Bitince yayınla"; fark yukarıda, beklenenle aynı; 3.21.0 ile geriye uyumlu, uygulama 3.22.0'dan önce)
-yayinla
+# (yapıldı 2026-11-29, koşu 46272048771: {"status":"ok"}; geri okunan kurallar depodakiyle AYNI) yayinla

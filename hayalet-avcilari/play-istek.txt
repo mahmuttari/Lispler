@@ -99,4 +99,4 @@
 # (yapıldı 2026-11-28, koşu 46129307100: AAB 60 (koşu 46128984082, commit 2abb97e) yüklendi, üretim 3.20.1 (59) → 3.21.0 (60) completed (%100), düzenleme onaylandı, incelemeye gönderildi) yukle yayinla uygula
 
 # istek 2026-11-29: 3.22.0 (61) üretime yükle, %100 yayın (status completed, kademeli değil), incelemeye gönder; yayındaki 3.21.0 (60)'ın yerini alır (kullanıcının açık onayıyla: "Bitince yayınla"); AAB: hayalet-android koşusu 46272027102 (bu dal, commit 1419975, versionCode 61, Poyraz Workshop yükleme anahtarı); her ülkede 6 ünlü yapı (51 ülke), Dostluk Haritası (50 yırtık parça), irili ufaklı sandıklar ve boss'tan 3 sandık, girilebilen evler, sürüye atılan bomba, canlı hayvanlar, takılmayan hayaletler, çevrimiçi oda sürümü; sürüm notu 7 dilde magaza/ (en uzun es 498/500). Firebase kuralları önce yayınlandı (koşu 46272048771, geri okunan AYNI). Mağaza görselleri değişmez
-yukle yayinla uygula
+# (yapıldı 2026-11-29, koşu 46272446582: AAB 61 (koşu 46272027102, commit 1419975) yüklendi, üretim 3.21.0 (60) → 3.22.0 (61) completed (%100), düzenleme onaylandı, incelemeye gönderildi) yukle yayinla uygula

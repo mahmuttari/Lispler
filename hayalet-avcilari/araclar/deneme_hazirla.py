@@ -35,7 +35,17 @@ open(os.path.join(HEDEF, 'gorsel.js'), 'w').write(g)
 html = open(os.path.join(HEDEF, 'index.html')).read()
 html = re.sub(r'<script src="https://www\.gstatic\.com/[^"]+"></script>\n?', '', html)
 assert '<script src="gorsel/liste.js"></script>' in html
-html = html.replace('<script src="gorsel/liste.js"></script>', ''.join(f'<script src="{ad}"></script>\n' for ad in PAKET_ADLARI) + '<script src="gorsel/liste.js"></script>')
+# Sayfadaki <img src="gorsel/<ad>.webp"> (mağaza simgeleri uiSimgeHTML, hikâye kartları…) dosyası pakete gömülüp silinen
+# resmi isterse paketteki data: adresine yönlendirilir; sonradan eklenen etiketler MutationObserver ile yakalanır.
+COZUCU = ('<script>(function(){var P=function(s){var m=/(?:^|\\/)gorsel\\/([^\\/?#]+)\\.webp(?:[?#].*)?$/.exec(s||"");'
+          'return m&&window.GORSEL_PAKET&&window.GORSEL_PAKET[decodeURIComponent(m[1])];};'
+          'var d=function(i){var v=P(i.getAttribute("src"));if(v)i.setAttribute("src",v);};'
+          'var t=function(n){if(!n||n.nodeType!==1)return;if(n.tagName==="IMG")d(n);'
+          'if(n.querySelectorAll)n.querySelectorAll(\'img[src*="gorsel/"]\').forEach(d);};'
+          'new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes")d(m.target);'
+          'else m.addedNodes.forEach(t);});}).observe(document.documentElement,{subtree:true,childList:true,'
+          'attributes:true,attributeFilter:["src"]});t(document.documentElement);})();</script>\n')
+html = html.replace('<script src="gorsel/liste.js"></script>', ''.join(f'<script src="{ad}"></script>\n' for ad in PAKET_ADLARI) + COZUCU + '<script src="gorsel/liste.js"></script>')
 open(os.path.join(HEDEF, 'index.html'), 'w').write(html)
 for gereksiz in ('service-worker.js',):
     pass

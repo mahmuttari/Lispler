@@ -518,7 +518,7 @@ function animAnahtarlari(ad) {
 const ANIM_KOD = {
   "yuva-sis":   { tip: "sis", n: 3, T: 3, olcek: 0.05, suzul: 1.5 },      // yatay kayma ve alfa nabzı yolculuk.js'te var: burada yalnız nefes
   "yuva-duman": { tip: "duman", n: 3, T: 3, kopya: 2, kay: 0.1, yuk: 0.12 }, // iki kopya çapraz geçişle yükselir; kay/yuk: görünür genişlik/yüksekliğe oran
-  "lav":        { tip: "lav", n: 3, T: 2.4, parlama: 0.16 },              // kare 1 sabit + parlama nabzı (göl kıpırdamaz)
+  "lav":        { tip: "lav", n: 3, T: 2.4, parlama: 0.16, kapali: true }, // kapalı (kullanıcı, 29 Kasım: "Lav kuyusu hareketsiz"): kaynayan kare dizisi oynar
   "elmas":      { tip: "pirilti", n: 3, T: 1.6 },                         // kare 1 sabit + gezen dört köşeli pırıltı
   "zumrut":     { tip: "pirilti", n: 3, T: 1.9 },
   "hikaye-fener": { tip: "sabit", n: 6, kapali: true },                   // kapalı: kareler DOM <img> ile (hikaye.js hikayeAnimImg) ve DURUM (sönük/kıvılcım/yanık) seçer; animCiz'e uğramaz

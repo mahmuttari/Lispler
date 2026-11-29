@@ -82,9 +82,9 @@ const OLC = async (p) => p.evaluate(() => {
   for (const ad of AD) o.tablo[ad] = { var: !!ANIM_KOD[ad], kapali: !!ANIM_KOD[ad].kapali, n: ANIM_KOD[ad].n, kare: ANIM_KOD[ad].kare || 1, hazir: animHazir(ad) };
   for (const ad of AD) o.kod[ad] = ozet(kos(ad));
   // kapali: eski kare dizisi
-  for (const ad of AD) { ANIM_KOD[ad].kapali = true; o.kapali[ad] = ozet(kos(ad)); o.tablo[ad].hazirEski = animHazir(ad); delete ANIM_KOD[ad].kapali; }
+  for (const ad of AD) { const eskiK = ANIM_KOD[ad].kapali; ANIM_KOD[ad].kapali = true; o.kapali[ad] = ozet(kos(ad)); o.tablo[ad].hazirEski = animHazir(ad); if (eskiK) ANIM_KOD[ad].kapali = true; else delete ANIM_KOD[ad].kapali; }
   // faz: iki örnek aynı anda farklı dönüşüm verir (her örnek kendi fazında)
-  for (const ad of ['yuva-sis', 'yuva-duman', 'lav', 'fare-bekle', 'gorunmez-parilti']) {
+  for (const ad of ['yuva-sis', 'yuva-duman', 'fare-bekle', 'gorunmez-parilti']) {
     const a = tuval(), c = tuval(); T = 7345; cagir(ad, a.x, T, 0); cagir(ad, c.x, T, 0.9);
     o.faz[ad] = a.k.cizim.map((v) => v.m + '|' + v.ga).join(';') !== c.k.cizim.map((v) => v.m + '|' + v.ga).join(';');
   }
@@ -96,13 +96,13 @@ const OLC = async (p) => p.evaluate(() => {
     const yedek = {}; for (const i of [2, 3]) { yedek[i] = GORSEL['an-yuva-sis-' + i]; delete GORSEL['an-yuva-sis-' + i]; }
     o.sozlesme.kare23Yok = animHazir('yuva-sis');
     for (const i of [2, 3]) GORSEL['an-yuva-sis-' + i] = yedek[i];
-    const k1 = GORSEL['an-lav-1']; delete GORSEL['an-lav-1'];
-    o.sozlesme.kare1Yok = { hazir: animHazir('lav'), dongu: animDongu('lav', 1, 4), ciz: animCiz(x, 'lav', 1, 0, 0, 50, 50), bir: animBirKez('lav', 0.5) };
-    GORSEL['an-lav-1'] = k1;
+    const k1 = GORSEL['an-fare-bekle-1']; delete GORSEL['an-fare-bekle-1'];
+    o.sozlesme.kare1Yok = { hazir: animHazir('fare-bekle'), dongu: animDongu('fare-bekle', 1, 4), ciz: animCiz(x, 'fare-bekle', 1, 0, 0, 50, 50), bir: animBirKez('fare-bekle', 0.5) };
+    GORSEL['an-fare-bekle-1'] = k1;
     o.sozlesme.ciftsiz = animCiz(x, 'fare-bekle', 2, 10, 10, 22, 16);          // animDongu olmadan
     animDongu('fare-bekle', 3, 3); T += 200; o.sozlesme.bayat = animCiz(x, 'fare-bekle', 1, 10, 10, 22, 16); // bayat çift: yeni faz türetilir
     o.sozlesme.sifirKare = animCiz(x, 'fare-bekle', 0, 10, 10, 22, 16);        // 0 = hazır değil
-    o.sozlesme.dongu = [0, 0.4, 0.8, 1.2].map((s) => animDongu('lav', s, 4));
+    o.sozlesme.dongu = [0, 0.4, 0.8, 1.2].map((s) => animDongu('fare-bekle', s, 4));
     o.sozlesme.birKez = [0, 0.5, 0.99].map((s) => animBirKez('yuva-duman', s));
   }
   // renkli kare: tabloda yazan kare boyanır, istenen numara yok sayılır
@@ -195,25 +195,26 @@ try {
   const r = await OLC(p);
   sina('hareket açık: az hareket kapalı', () => assert.equal(r.azKip, false));
 
-  const KOD = ['yuva-sis', 'yuva-duman', 'lav', 'elmas', 'zumrut', 'fare-bekle', 'gorunmez-parilti', 'mucevher-parilti'];
+  const KOD = ['yuva-sis', 'yuva-duman', 'elmas', 'zumrut', 'fare-bekle', 'gorunmez-parilti', 'mucevher-parilti'];
   for (const ad of KOD) {
     sina(`${ad}: tabloda, açık, hazır = n (${r.tablo[ad].n})`, () => { assert.ok(r.tablo[ad].var); assert.equal(r.tablo[ad].kapali, false); assert.equal(r.tablo[ad].hazir, r.tablo[ad].n); assert.ok(r.tablo[ad].n >= 3); });
     sina(`${ad}: 3 sn çizimde yalnız tabloda yazan kare (an-${ad}-${r.tablo[ad].kare}) drawImage'a gider`, () => { assert.deepEqual(r.kod[ad].src, [`an-${ad}-${r.tablo[ad].kare}.webp`], JSON.stringify(r.kod[ad].src)); assert.ok(r.kod[ad].n > 0); });
     sina(`${ad}: eski kare dizisi (kapali) birden çok kare çizer`, () => { assert.ok(r.kapali[ad].src.length >= 2, JSON.stringify(r.kapali[ad].src)); assert.equal(r.tablo[ad].hazirEski, r.tablo[ad].n); });
   }
-  for (const ad of ['yuva-sis', 'yuva-duman', 'lav', 'fare-bekle', 'gorunmez-parilti', 'mucevher-parilti']) {
+  for (const ad of ['yuva-sis', 'yuva-duman', 'fare-bekle', 'gorunmez-parilti', 'mucevher-parilti']) {
     sina(`${ad}: dönüşüm zamanla değişir (${r.kod[ad].donusum} ayrı durum)`, () => assert.ok(r.kod[ad].donusum >= 8, String(r.kod[ad].donusum)));
   }
   for (const ad of ['elmas', 'zumrut']) {
     sina(`${ad}: kare 1 sabit (tek dönüşüm), pırıltı gezer (${r.kod[ad].nokta} konum, ${r.kod[ad].yildiz} yıldız)`, () => { assert.equal(r.kod[ad].donusum, 1); assert.ok(r.kod[ad].yildiz > 10); assert.ok(r.kod[ad].nokta >= 8); });
   }
   sina('yuva-duman: iki kopya (kare başına 2 drawImage)', () => assert.equal(r.kod['yuva-duman'].n, 360));
-  sina('lav: kare 1 + parlama nabzı (lighter, 2 drawImage); göl kıpırdamaz', () => { assert.equal(r.kod.lav.n, 360); assert.ok(r.kod.lav.ops.includes('lighter')); });
+  // Kullanıcı (29 Kasım): "Lav kuyusu hareketsiz" → lav kod dönüşümünden çıkarıldı, kaynayan kare dizisi oynar
+  sina('lav: kapali — kaynayan kare dizisi oynar (3 kare)', () => { assert.equal(r.tablo.lav.kapali, true); assert.equal(r.tablo.lav.hazir, 3); assert.ok(r.kod.lav.src.length >= 3, JSON.stringify(r.kod.lav.src)); });
   sina('mucevher-parilti: kare numarası zarfı (3 kare = 3 ayrı ölçek) + dönme', () => assert.ok(r.kod['mucevher-parilti'].donusum >= 10));
   for (const ad of ['timsah-cik', 'timsah-dur']) {
     sina(`${ad}: sabit (tek kare, tek dönüşüm)`, () => { assert.equal(r.tablo[ad].n, 1); assert.deepEqual(r.kod[ad].src, [`an-${ad}-${r.tablo[ad].kare}.webp`]); assert.equal(r.kod[ad].donusum, 1); assert.equal(r.kod[ad].n, 180); });
   }
-  sina('faz: iki örnek aynı anda farklı dönüşümde (her örnek kendi fazında)', () => assert.deepEqual(Object.values(r.faz), [true, true, true, true, true], JSON.stringify(r.faz)));
+  sina('faz: iki örnek aynı anda farklı dönüşümde (her örnek kendi fazında)', () => assert.deepEqual(Object.values(r.faz), [true, true, true, true], JSON.stringify(r.faz)));
   sina('olcek > 0: önbellekli küçük kopya yolu çalışır (kopya tuvalinden çizilir, hata yok)', () => { assert.equal(r.olcek.hata, null); assert.ok(r.olcek.tuval > 0, JSON.stringify(r.olcek)); });
   sina('sözleşme: 2-3. kareler yokken animHazir yine n; 1. kare yokken 0 / 0 / false / 0', () => {
     assert.equal(r.sozlesme.kare23Yok, 3); assert.deepEqual(r.sozlesme.kare1Yok, { hazir: 0, dongu: 0, ciz: false, bir: 0 });
@@ -263,12 +264,12 @@ try {
   const pa = await sayfaAc(true);
   const ra = await OLC(pa);
   sina('az hareket: tercih okunuyor', () => assert.equal(ra.azKip, true));
-  for (const ad of ['yuva-sis', 'yuva-duman', 'lav', 'elmas', 'zumrut', 'fare-bekle', 'gorunmez-parilti', 'mucevher-parilti', 'timsah-cik', 'timsah-dur']) {
+  for (const ad of ['yuva-sis', 'yuva-duman', 'elmas', 'zumrut', 'fare-bekle', 'gorunmez-parilti', 'mucevher-parilti', 'timsah-cik', 'timsah-dur']) {
     sina(`${ad}: az hareket → kare 1, tek dönüşüm, parlama/pırıltı yok`, () => {
       assert.deepEqual(ra.kod[ad].src, [`an-${ad}-${ra.tablo[ad].kare}.webp`]); assert.equal(ra.kod[ad].donusum, 1, String(ra.kod[ad].donusum)); assert.equal(ra.kod[ad].yildiz, 0); assert.ok(!ra.kod[ad].ops.includes('lighter'));
     });
   }
-  sina('az hareket: duman ve lav kare başına tek drawImage', () => { assert.equal(ra.kod['yuva-duman'].n, 180); assert.equal(ra.kod.lav.n, 180); });
+  sina('az hareket: duman kare başına tek drawImage', () => assert.equal(ra.kod['yuva-duman'].n, 180));
   const ra2 = await OLC2(pa);
   for (const ad of P2) {
     sina(`${ad}: az hareket → yalnız tablodaki 1. kare, dönüşüm yok (kırpma da yok)`, () => {

@@ -244,7 +244,7 @@ testlerini TEMİZ AĞAÇTA kendisi koşma (yalnız o işin dosyalarıyla), commi
   hızlanır) parça + kodla; kompozit eski resmin kutusuna sığar. Obje gölgesinin koyu dikdörtgeni giderildi (bütün objeler).
   Öbür 16 canlı obje bugünkü kare dizisiyle. test/anm2.
 
-### Açık işler ve kullanıcı kararları (o bölümden; 1, 2, 3, 4, 5, 7, 9 KAPANDI — güncel liste yukarıda)
+### Açık işler ve kullanıcı kararları (o bölümden; 1, 2, 3, 4, 5, 6, 7, 9 KAPANDI — güncel liste yukarıda; 5: eb8a0b6, 6: 9fb79b5, 7: ce3d3f5, 9: uc-avci.js `online`'ı adıyla okuyor, testteki oynaklık düzeltildi)
 1. **K1** ilk bot paralı olsun mu (öneri: 60.000, ilk 5 bölüm herkese bedava, eskiler korur); **K2** fiyat düzeyi (öneri A:
    kedi 12.000, köpek 30.000, kuş 60.000, bot 60.000, ikinci bot 250.000); **K3** atış hızı da (öneri: bu turda hayır).
    Karar gelince DENGE-SARTNAME §2c/§4a satırları + denge2 test 15-18 + pet.test/efs1 beklentileri.

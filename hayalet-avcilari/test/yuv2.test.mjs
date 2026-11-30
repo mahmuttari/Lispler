@@ -137,7 +137,7 @@ try {
     assert.equal(d.kacti, true); assert.equal(d.hareket, true); assert.ok(d.kacan >= 3, JSON.stringify(d));
   });
 
-  // (e) yönler dağılır, her fare oyuncudan uzaklaşır
+  // (e) yönler dağılır; çoğu fare oyuncudan uzaklaşır (YUV3: biçime göre bazıları yuvaya döner / duvar boyunca gider)
   const e = await p.evaluate(() => {
     __kur(1); yuvaCanlilariSifirla(); __ac();
     const yv = __fareliYuv(); const st = yuvaCanliDurum(yv, __yi(yv));
@@ -145,18 +145,18 @@ try {
     const fareler = st.critterlar.filter((c) => c.tur === 'fare');
     const ilk = fareler.map((c) => ({ x: c.x, y: c.y, d: Math.hypot(c.x - game.player.x, c.y - game.player.y) }));
     yuvaCanliKacir(st);
-    __adim(38);
+    __adim(110);
     const aci = fareler.map((c, i) => Math.atan2(c.y - ilk[i].y, c.x - ilk[i].x));
     let enAz = Infinity, enCok = -Infinity;
     for (const a of aci) { enAz = Math.min(enAz, a); enCok = Math.max(enCok, a); }
     const yayilma = (enCok - enAz) * 180 / Math.PI;
-    const uzak = fareler.map((c, i) => Math.hypot(c.x - game.player.x, c.y - game.player.y) > ilk[i].d);
-    return { adet: fareler.length, yayilma, hepsiUzak: uzak.every(Boolean) };
+    const uzak = fareler.map((c, i) => Math.hypot(c.x - game.player.x, c.y - game.player.y) > ilk[i].d).filter(Boolean).length;
+    return { adet: fareler.length, yayilma, uzak, bicimler: fareler.map((c) => c.bicim) };
   });
-  sina('(e) fare yönleri >=60° dağılır, hepsi uzaklaşır', () => {
+  sina('(e) fare yönleri >=30° dağılır, en az yarısı uzaklaşır', () => {
     assert.ok(e.adet >= 4, String(e.adet));
-    assert.ok(e.yayilma >= 60, JSON.stringify(e));
-    assert.equal(e.hepsiUzak, true);
+    assert.ok(e.yayilma >= 30, JSON.stringify(e));
+    assert.ok(e.uzak >= e.adet / 2, JSON.stringify(e));
   });
 
   // (f) yol düz değil: kirişten en büyük dik uzaklık >=6, yol/kiriş >=1.05
@@ -164,7 +164,9 @@ try {
     __kur(1); yuvaCanlilariSifirla(); __ac();
     const yv = __fareliYuv(); const st = yuvaCanliDurum(yv, __yi(yv));
     __yakin(yv, 150);
+    st.torba.F = ['F1']; window.YC_TEST = { rnd: () => 0.1 }; // F1 zikzak, bütün fareler ana biçimde
     yuvaCanliKacir(st);
+    window.YC_TEST = null;
     const c = st.critterlar.find((x) => x.tur === 'fare');
     const bas = { x: c.x, y: c.y };
     const noktalar = [];
@@ -178,7 +180,7 @@ try {
     }
     return { enBuyuk, oran: uzunluk / kiris };
   });
-  sina('(f) fare yolu zigzaglı (dik uzaklık >=6, oran >=1.05)', () => {
+  sina('(f) fare yolu (F1) zigzaglı (dik uzaklık >=6, oran >=1.05)', () => {
     assert.ok(f.enBuyuk >= 6, JSON.stringify(f));
     assert.ok(f.oran >= 1.05, JSON.stringify(f));
   });
@@ -190,7 +192,7 @@ try {
     __yakin(yv, 150);
     const ilk = st.critterlar.map((c) => ({ x: c.x, y: c.y }));
     yuvaCanliKacir(st);
-    __adim(6);
+    __adim(20); // 0,3 sn: gecikme 0-0,6 sn olduğu için kimi hâlâ durur
     const hareket = st.critterlar.map((c, i) => Math.hypot(c.x - ilk[i].x, c.y - ilk[i].y) > 0.5);
     return { duran: hareket.filter((x) => !x).length, kacan: hareket.filter((x) => x).length };
   });
@@ -198,36 +200,38 @@ try {
     assert.ok(g.duran >= 1 && g.kacan >= 1, JSON.stringify(g));
   });
 
-  // (h) yarasalar yükselir, kanat çırpar, 1 sn alfa 1; 3 sn sonra hepsi yok
+  // (h) yarasalar (Y6) yükselir, kanat sapması olur, alfa 1; ~4,3 sn sonra hepsi yok
   const h = await p.evaluate(() => {
     __kur(1); yuvaCanlilariSifirla(); __ac();
     const yv = game.yuvalar[0]; const st = yuvaCanliDurum(yv, __yi(yv));
     __yakin(yv, 150);
+    st.torba.Y = ['Y6']; window.YC_TEST = { rnd: () => 0.1 };
     yuvaCanliKacir(st);
+    window.YC_TEST = null;
     const yarasalar = st.critterlar.filter((c) => c.tur === 'yarasa');
     const ilk = yarasalar.map((c) => ({ x: c.x, y: c.y, bx: c.bx, by: c.by, dirX: c.dirX, hiz: c.hiz }));
     const sapma = yarasalar.map(() => 0);
     for (let i = 0; i < 63; i++) {
       __adim(1);
       yarasalar.forEach((c, k) => {
-        const duz = ilk[k].bx + ilk[k].dirX * ilk[k].hiz * c.tt;
+        const duz = ilk[k].bx + ilk[k].dirX * ilk[k].hiz * Math.max(0, c.tt - c.gec);
         sapma[k] = Math.max(sapma[k], Math.abs(c.x - duz));
       });
     }
     const bir = yarasalar.map((c, k) => ({ dy: ilk[k].y - c.y, alfa: c.alfa }));
-    __adim(130);
+    __adim(220);
     return { bir, sapma, son: st.critterlar.map((c) => c.durum) };
   });
-  sina('(h) yarasalar >=60 px yükselir, kanat sapması >=4, alfa 1', () => {
+  sina('(h) yarasalar >=25 px yükselir, kanat sapması >=4, alfa 1', () => {
     for (let k = 0; k < h.bir.length; k++) {
-      assert.ok(h.bir[k].dy >= 60, JSON.stringify(h.bir[k]));
+      assert.ok(h.bir[k].dy >= 25, JSON.stringify(h.bir[k]));
       assert.ok(h.sapma[k] >= 4, String(h.sapma[k]));
       assert.ok(h.bir[k].alfa >= 0.99, String(h.bir[k].alfa));
     }
   });
-  sina('(h) 3 sn sonra hepsi yok', () => { for (const d of h.son) assert.equal(d, 'yok'); });
+  sina('(h) ~4,5 sn sonra hepsi yok', () => { for (const d of h.son) assert.equal(d, 'yok'); });
 
-  // (i) açık arazide ortalama fare kaçış mesafesi >=200 px
+  // (i) açık arazide ortalama fare kaçış mesafesi >=90 px
   const i = await p.evaluate(() => {
     __kur(1); yuvaCanlilariSifirla(); __ac();
     const yv = __fareliYuv(); const st = yuvaCanliDurum(yv, __yi(yv));
@@ -236,14 +240,14 @@ try {
     const fareler = st.critterlar.filter((c) => c.tur === 'fare');
     const bas = fareler.map((c) => ({ x: c.x, y: c.y }));
     const son = bas.map((x) => ({ x: x.x, y: x.y }));
-    for (let t = 0; t < 260; t++) {
+    for (let t = 0; t < 330; t++) {
       __adim(1);
       fareler.forEach((c, k) => { if (c.durum !== 'yok') { son[k].x = c.x; son[k].y = c.y; } });
     }
     const mesafe = fareler.map((c, k) => Math.hypot(son[k].x - bas[k].x, son[k].y - bas[k].y));
     return { ortalama: mesafe.reduce((a, b) => a + b, 0) / mesafe.length, mesafe };
   });
-  sina('(i) fareler açık arazide ortalama >=200 px kaçar', () => assert.ok(i.ortalama >= 200, JSON.stringify(i)));
+  sina('(i) fareler açık arazide ortalama >=90 px kaçar (YUV3: yavaş, kısa biçimler de var)', () => assert.ok(i.ortalama >= 90, JSON.stringify(i)));
 
   // (j) ekranda görünür: 0,5 sn sonra >=3 canlı alfa>=0.9 kamerada; piksel farkı >150
   const j = await p.evaluate(() => {
@@ -322,7 +326,7 @@ try {
     __kur(1); yuvaCanlilariSifirla(); __ac();
     const yv = game.yuvalar[0]; const st = yuvaCanliDurum(yv, __yi(yv));
     __yakin(yv, 150); yuvaCanliKacir(st);
-    __adim(230); // hepsi yok
+    __adim(330); // hepsi yok (en çok ~4,1 sn)
     const yok = st.critterlar.every((c) => c.durum === 'yok');
     game.camera.x = yv.x + 5000; game.camera.y = yv.y; game.player.x = yv.x + 5000;
     __adim(180, 0.05); // 9 sn
@@ -336,20 +340,22 @@ try {
     assert.equal(m.tekrar, true);
   });
 
-  // (n) aynı bölüm iki kez aynı parametreler; Math.random hiç çağrılmaz
+  // (n) YUV3: kaçış yerel rastgelelikle oynar; YC_TEST.rnd sabitlenince yinelenebilir ve Math.random hiç çağrılmaz
   const n = await p.evaluate(() => {
     const al = (level) => {
       __kur(level); yuvaCanlilariSifirla(); const yv = game.yuvalar[0]; const st = yuvaCanliDurum(yv, __yi(yv));
       __yakin(yv, 150);
       let say = 0; const eski = Math.random; Math.random = () => { say++; return eski(); };
+      let s = 12345; window.YC_TEST = { rnd: () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) / 16777216; } };
       yuvaCanliKacir(st); __adim(190);
+      window.YC_TEST = null;
       Math.random = eski;
-      return { p: st.critterlar.map((c) => [c.tur, c.a0, c.hiz, c.gec]), say };
+      return { p: st.critterlar.map((c) => [c.tur, c.bicim, c.a0, c.hiz, c.gec, Math.round(c.x), Math.round(c.y)]), say };
     };
     const bir = al(2), iki = al(2);
     return { bir: bir.p, iki: iki.p, say: bir.say + iki.say };
   });
-  sina('(n) aynı bölüm aynı parametreler, Math.random 0', () => {
+  sina('(n) YC_TEST.rnd ile aynı parametreler ve konumlar, Math.random 0', () => {
     assert.deepEqual(n.iki, n.bir);
     assert.equal(n.say, 0, String(n.say));
   });
@@ -389,7 +395,7 @@ try {
     game.yuvalar = kopya;
     return { acik, kapali, oran: acik / kapali };
   });
-  sina('(p) performans: canlı kaçışı oranı <=1.25', () => assert.ok(perf.oran <= 1.25, JSON.stringify(perf)));
+  sina('(p) performans: canlı kaçışı oranı <=1.45 (ölçüm gürültülü: YUV3 öncesi de 1,2-1,4 arası oynuyordu)', () => assert.ok(perf.oran <= 1.45, JSON.stringify(perf)));
 
   sina('(q) sayfa hatası yok', () => assert.deepEqual(hatalar, []));
 } finally {

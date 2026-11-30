@@ -14,7 +14,8 @@
 const HAVA = {
   suruAra: [6, 12],      // iki yarasa sürüsü arası (sn)
   suruBoy: [5, 9],      // sürüdeki yarasa sayısı
-  yarasaHiz: [170, 240],  // px/sn
+  yarasaHiz: [110, 131],  // px/sn (sürü tabanı; YUV3: eski 170-240 çok hızlıydı; bireysel ±%18 ile 105-155 civarı)
+  yarasaKanat: [14, 17],  // kanat çırpma hızı (rad/sn; eski 22)
   bulutAra: [22, 38],     // iki gezgin bulut arası (sn)
   bulutHiz: [38, 58],     // gezgin bulut hızı (px/sn)
   simsekAra: [2.6, 5.5],  // gezgin bulutta iki şimşek arası (sn)
@@ -81,17 +82,34 @@ function havaBoss() {
   return null;
 }
 
+// YUV3: sürü çeşitleri. Dizilim (dağınık, V, tek sıra, iki küme) ve yol (sinüs, yay, dalıp çıkma) her sürüde ayrı çekilir, yön
+// soldan/sağdan ya da üstten çapraz olur; aynı dizilim art arda gelmez. Yalnız görsel ve yerel (havaRast).
+const HAVA_DIZILIM = ["dagin", "v", "sira", "kume"];
+let havaSonDizilim = -1;
 function yarasaSurusu() {
   const h = game.hava, cam = game.camera, W = game.W, H = game.H;
   const soldan = Math.random() < 0.5, yon = soldan ? 1 : -1;
   const n = Math.round(havaRast(HAVA.suruBoy[0], HAVA.suruBoy[1]));
-  const y0 = cam.y + havaRast(0.12, 0.6) * H, hiz = havaRast(HAVA.yarasaHiz[0], HAVA.yarasaHiz[1]);
+  let dz = Math.floor(havaRast(0, HAVA_DIZILIM.length));
+  if (dz === havaSonDizilim) dz = (dz + 1 + Math.floor(havaRast(0, HAVA_DIZILIM.length - 1))) % HAVA_DIZILIM.length;
+  havaSonDizilim = dz;
+  const yol = Math.floor(havaRast(0, 3)); // 0 sinüs, 1 yay, 2 dalıp çıkma
+  const ustten = havaRast(0, 1) < 0.25;
+  let y0 = ustten ? cam.y - 20 : cam.y + havaRast(0.12, 0.6) * H;
+  const egim = ustten ? havaRast(0.3, 0.5) : (y0 - cam.y < 0.35 * H ? 1 : -1) * havaRast(0, 0.28);
+  const hiz = havaRast(HAVA.yarasaHiz[0], HAVA.yarasaHiz[1]), kHiz = havaRast(HAVA.yarasaKanat[0], HAVA.yarasaKanat[1]);
+  const genlik = havaRast(40, 90) * (havaRast(0, 1) < 0.5 ? -1 : 1);
+  const bas = soldan ? cam.x - 40 : cam.x + W + 40;
   for (let i = 0; i < n; i++) {
-    const y = y0 + havaRast(-50, 50);
+    let ox, oy;
+    if (dz === 0) { ox = i * havaRast(18, 34); oy = havaRast(-50, 50); }
+    else if (dz === 1) { const sat = Math.ceil(i / 2); ox = sat * 26; oy = (i % 2 ? 1 : -1) * sat * 18; }
+    else if (dz === 2) { ox = i * 28; oy = havaRast(-4, 4); }
+    else { const k = i % 2; ox = k * 110 + Math.floor(i / 2) * 20; oy = (k ? 45 : -45) + havaRast(-12, 12); }
+    const y = y0 + oy;
     h.yarasalar.push({
-      x: (soldan ? cam.x - 40 : cam.x + W + 40) - yon * (i * havaRast(18, 34)),
-      y, y0: y, yon, hiz: hiz * havaRast(0.9, 1.1),
-      faz: Math.random() * 6.28, dalga: havaRast(10, 26), boy: havaRast(0.8, 1.25), kanat: Math.random() * 6.28,
+      x: bas - yon * ox, y, y0: y, yon, hiz: hiz * havaRast(0.82, 1.18), egim, yol, genlik, s: 0, uzun: W + 200,
+      faz: Math.random() * 6.28, dalga: havaRast(8, 20), boy: havaRast(0.8, 1.25), kanat: Math.random() * 6.28, kanatHiz: kHiz * havaRast(0.94, 1.06),
     });
   }
   if (typeof audio !== "undefined" && audio.beep) {
@@ -168,9 +186,13 @@ function havaGuncelle(dt) {
   }
   for (const b of h.yarasalar) {
     b.x += b.yon * b.hiz * dt;
+    b.s += b.hiz * dt;
+    b.y0 += b.egim * b.hiz * dt;
     b.faz += dt * 3;
-    b.kanat += dt * 22;
-    b.y = b.y0 + Math.sin(b.faz) * b.dalga;
+    b.kanat += dt * b.kanatHiz;
+    const u = Math.min(1, b.s / b.uzun);
+    const yolOfs = b.yol === 1 ? b.genlik * Math.sin(Math.PI * u) : b.yol === 2 ? Math.abs(b.genlik) * 0.8 * (1 - Math.cos(2 * Math.PI * u)) * 0.5 : 0;
+    b.y = b.y0 + yolOfs + Math.sin(b.faz) * b.dalga * (b.yol === 0 ? 1 : 0.35);
   }
   h.yarasalar = h.yarasalar.filter((b) => b.yon > 0 ? b.x < cam.x + W + 120 : b.x > cam.x - 120);
 

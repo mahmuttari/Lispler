@@ -126,7 +126,7 @@ const audio = {
     return this.playSample("h:" + ad, (vol == null ? 0.6 : vol) * this._v("sfx"));
   },
   // SES1: dünya noktasından canlı ses. En çok 450 ms'de bir aynı ses, aynı anda en çok 3 kaynak.
-  canliSes(ad, x, y, temel = 0.55) {
+  canliSes(ad, x, y, temel = 0.55, perde = 1) {
     if (!this.enabled || !this.ctx) return false;
     if (typeof game === "undefined" || !game || !game.running || game.paused || game.menude) return false;
     const buf = this.samples["c:" + ad];
@@ -144,6 +144,7 @@ const audio = {
     const src = this.ctx.createBufferSource();
     const gain = this.ctx.createGain();
     src.buffer = buf;
+    if (perde !== 1 && src.playbackRate) src.playbackRate.value = perde; // YUV3: kaçış sesi perdesi ±%8
     gain.gain.setValueAtTime(vol, this.ctx.currentTime);
     src.connect(gain);
     let node = gain;
@@ -8074,6 +8075,7 @@ function oyuncuCiz(...a) {
 function update(dt, now) {
   if (typeof audio !== "undefined" && audio.ortamGuncelle) audio.ortamGuncelle(); // SES1: şelale/lav döngüleri
   if (typeof yuvaCanlilariGuncelle === "function") yuvaCanlilariGuncelle(dt); // YUV1: yuva fareleri/yarasaları
+  if (typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
   // Oyuncu hareketi
   let dirX = game.inputDir.x;
   let dirY = game.inputDir.y;
@@ -9932,6 +9934,7 @@ function render() {
   if (typeof yolculukTemaParcalariCiz === "function") yolculukTemaParcalariCiz(ctx, "arka"); // tema parçaları (GOR1C)
   if (typeof yolculukYuvalariCiz === "function") yolculukYuvalariCiz(ctx, "arka"); // yolculuk hayalet yuvaları (yolculuk.js)
   if (typeof yuvaCanlilariCiz === "function") yuvaCanlilariCiz(ctx, "arka"); // YUV1: yuva fareleri (yolculuk.js)
+  if (typeof hayvanlariCiz === "function") hayvanlariCiz(ctx, "arka"); // HAY1: gezen hayvanlar (hayvanlar.js)
   timsahlariCiz(ctx); // sudaki timsahlar (timsah.js)
   calilariCiz(ctx);   // saklanma çalıları (cali.js)
 
@@ -10093,6 +10096,7 @@ function render() {
   if (typeof yolculukTemaParcalariCiz === "function") yolculukTemaParcalariCiz(ctx, "on");
   if (typeof yolculukYuvalariCiz === "function") yolculukYuvalariCiz(ctx, "on");
   if (typeof yuvaCanlilariCiz === "function") yuvaCanlilariCiz(ctx, "on"); // YUV1: yuva yarasaları her şeyin üstünde
+  if (typeof hayvanlariCiz === "function") hayvanlariCiz(ctx, "on"); // HAY1: havalanan kuşlar
   if (typeof yapiEtiketleriCiz === "function") yapiEtiketleriCiz(ctx, performance.now()); // YAP-P: ünlü yapının "ad · şehir" etiketi
 
   // Parçacıklar

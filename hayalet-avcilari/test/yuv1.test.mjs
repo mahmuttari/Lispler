@@ -70,21 +70,21 @@ try {
     const st = yuvaCanliDurum(yv, __yi(yv));
     game.player.x = yv.x + 200; game.player.y = yv.y;
     game.camera.x = yv.x - game.W / 2; game.camera.y = yv.y - game.H / 2;
-    const ilk = st.critterlar.map((c) => ({ tur: c.tur, x: c.x, y: c.y, d: Math.hypot(c.x - game.player.x, c.y - game.player.y) }));
-    for (let i = 0; i < 30; i++) yuvaCanlilariGuncelle(0.016);
-    const orta = st.critterlar.map((c) => ({ tur: c.tur, x: c.x, y: c.y, d: Math.hypot(c.x - game.player.x, c.y - game.player.y), alfa: c.alfa }));
-    for (let i = 0; i < 220; i++) yuvaCanlilariGuncelle(0.016);
-    const son = st.critterlar.map((c) => ({ durum: c.durum, alfa: c.alfa }));
-    return { ilk, orta, son, kacti: st.kacti };
-  });
-  sina('(b) fareler oyuncudan uzaklaşır, yarasaların y değeri düşer', () => {
-    assert.ok(b2.kacti);
-    for (let i = 0; i < b2.ilk.length; i++) {
-      if (b2.ilk[i].tur === 'fare') assert.ok(b2.orta[i].d > b2.ilk[i].d + 5, `fare ${i} ${b2.ilk[i].d}→${b2.orta[i].d}`);
-      else assert.ok(b2.orta[i].y < b2.ilk[i].y - 5, `yarasa ${i} ${b2.ilk[i].y}→${b2.orta[i].y}`);
+    const ilk = st.critterlar.map((c) => ({ tur: c.tur, x: c.x, y: c.y }));
+    const enUzak = st.critterlar.map(() => 0);
+    for (let i = 0; i < 150; i++) { // YUV3: yavaşladı, gecikme + donma 1,5 sn'ye çıkabilir; 2,4 sn izlenir
+      yuvaCanlilariGuncelle(0.016);
+      st.critterlar.forEach((c, k) => { enUzak[k] = Math.max(enUzak[k], Math.hypot(c.x - ilk[k].x, c.y - ilk[k].y)); });
     }
+    for (let i = 0; i < 330; i++) yuvaCanlilariGuncelle(0.016);
+    const son = st.critterlar.map((c) => ({ durum: c.durum, alfa: c.alfa }));
+    return { ilk, enUzak, son, kacti: st.kacti };
   });
-  sina('(b) 2 saniye sonra hepsi sönmüş', () => {
+  sina('(b) fareler ve yarasalar kaçarken yerinden en az 8 px ayrılır (YUV3: biçime göre değişir)', () => {
+    assert.ok(b2.kacti);
+    for (let i = 0; i < b2.ilk.length; i++) assert.ok(b2.enUzak[i] >= 8, `${b2.ilk[i].tur} ${i} ${b2.enUzak[i]}`);
+  });
+  sina('(b) kaçıştan sonra (~7 sn) hepsi sönmüş', () => {
     for (const c of b2.son) assert.ok(c.durum === 'yok' && c.alfa <= 0.01, JSON.stringify(c));
   });
 

@@ -1,5 +1,15 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 30 Kasım 2026 (bulut) — HAY1 + YUV3 kodu yazıldı (şartname gorsel/HAYVAN-SARTNAME.md)
+- `www/hayvanlar.js` (yeni): 42 tür tablosu, ülke → tür, durum makinesi (yürü, otla, bak, yat), 8 tepki türü, tohumlu yerleşim, parça parça
+  çizim (en yakın 8 hayvan; ötekiler tek tuval). Veri güdümlü: `HAYVAN_PARCA`'sı (resmi) olmayan tür atlanır. Yeni paftalar kesilip
+  `liste.js`'e girince kod değişmeden çalışır. game.js'e 3 satır: update ve çizim "arka"/"on" (+ `canliSes` perde parametresi, 2 satır).
+- `gorsel.js`: `hayvan-*` açılışta yüklenmez; `hayvanResimleriIste/Birak` (GORSEL_HEPSI hepsini yükler).
+- `yuva-canlilar.js`: fare 95-150, yarasa 80-135 px/sn; F1-F6 / Y1-Y6, yuva başına torba, kişisel sayılar, `window.YC_TEST = { rnd }`.
+  Kaçış rastgeleliği özel üreteçle (Math.random dizisine dokunmaz). `hava.js`: gökyüzü sürüsü yavaşladı, 4 dizilim, 3 yol, art arda aynı dizilim yok.
+- Sınamalar: `hayvan`, `hayvan-perf`, `yuv3` yeni; `yuv1`/`yuv2` eski hızlara bağlı yerlerde güncellendi.
+- Açık: kalan 12 paftanın (HY03-HY14) üretimi/kesimi (HAY1-7); ekran görüntüsü ve gerçek cihaz denemesi.
+
 ## 30 Kasım 2026 sabah (bulut) — DEVAM EDEN İŞ: izometrik pilot (Türkiye), yatay ekran, sonra Ülkeler serisi
 
 ### Durum bir bakışta

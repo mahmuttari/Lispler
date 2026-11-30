@@ -49,6 +49,7 @@ function _gorselBaslat(k, kod) {
   im.onload = () => {
     if (kod && !_ulkeYuklu.includes(kod)) return; // yüklenirken ülke bırakıldı
     GORSEL[k] = im;
+    if (k.startsWith("hayvan-")) return; // HAY1: gezen hayvan parçaları tembel yüklenir; hayvanlar.js resme kendisi bakar (olay yok)
     _gorselOlayUlkeler.add(kod || "");
     if (k.endsWith("-su") && typeof window.engelSuOnbellegiSil === "function") window.engelSuOnbellegiSil();
     // Görseller ardı ardına yüklenir: her yükleme sayacı yeniden kurar, 150 ms sessizlikten sonra
@@ -69,6 +70,7 @@ function gorselYukle() {
   if (window.GORSEL_HEPSI) _gorselHepsi = true;
   for (const k of Object.keys(GORSEL_LISTESI)) {
     if (!_gorselHepsi && _ulkeKoduBul(k)) continue; // ülkeye özel: ülke belli olunca (gorselUlkeHazirla)
+    if (!_gorselHepsi && k.startsWith("hayvan-")) continue; // HAY1: gezen hayvan resimleri açılışta yüklenmez (hayvanResimleriIste); GORSEL_HEPSI hepsini yükler
     _gorselBaslat(k, "");
   }
 }
@@ -93,6 +95,27 @@ function gorselUlkeBirak(kod) {
     for (const a of Object.keys(_gorselRenk)) if (a.startsWith(k + "|")) delete _gorselRenk[a];
   }
 }
+// HAY1: gezen hayvanların resimleri (hayvan-<tür>-<parça>) açılışta YÜKLENMEZ; bölüm kurulurken o ülkenin 1-2 türü istenir.
+// Yüklenince "gorsel-yuklendi" olayı atılmaz (zemin önbelleği boşuna silinmesin): hayvanlar.js resmi kendi yoklar. Resim yoksa
+// (liste yok, dosya yok, henüz gelmedi) hayvan çizilmez: kod çizimi yedeği yoktur.
+function hayvanResimleriIste(turler) {
+  if (typeof GORSEL_LISTESI !== "object" || !GORSEL_LISTESI || !Array.isArray(turler)) return 0;
+  let n = 0;
+  for (const tur of turler) {
+    const onek = `hayvan-${tur}-`;
+    for (const k of Object.keys(GORSEL_LISTESI)) if (k.startsWith(onek)) { _gorselBaslat(k, ""); n++; }
+  }
+  return n;
+}
+// Artık gerekmeyen türlerin resimlerini bellekten bırakır
+function hayvanResimleriBirak(turler) {
+  for (const tur of turler || []) {
+    const onek = `hayvan-${tur}-`;
+    for (const k of Object.keys(GORSEL)) if (k.startsWith(onek)) delete GORSEL[k];
+  }
+}
+window.hayvanResimleriIste = hayvanResimleriIste; window.hayvanResimleriBirak = hayvanResimleriBirak;
+
 function gorselHepsiniYukle() {
   _gorselHepsi = true;
   for (const kod of Object.keys(_ulkeDizinKur())) gorselUlkeHazirla(kod);

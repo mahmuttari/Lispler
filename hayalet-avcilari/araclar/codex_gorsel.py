@@ -9,7 +9,10 @@ from PIL import Image
 K = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # hayalet-avcilari/ (kapsayıcıya göre değişir)
 G = f'{K}/gorsel'; W = f'{K}/www/gorsel'
 D = os.environ.get('CODEX_GORSEL_KLASOR', '/tmp/codex-gorsel'); os.makedirs(D, exist_ok=True)
-t = open(f'{G}/CHATGPT-ISTEMI-UYUM.md', encoding='utf-8').read()
+# İzometrik pilot (30 Kasım 2026): istem dosyası ve çıktı klasörü değiştirilebilir; verilmezse bugünkü gibi
+ISTEM = os.environ.get('CODEX_ISTEM', 'CHATGPT-ISTEMI-UYUM.md')
+CIKIS = os.environ.get('CODEX_CIKIS', f'{G}/hamzemin'); os.makedirs(CIKIS, exist_ok=True)
+t = open(f'{G}/{ISTEM}', encoding='utf-8').read()
 for kod in sys.argv[1:]:
     i = t.index(f'### {kod}')
     blok = t[i:t.index('\n### ', i + 5)] if '\n### ' in t[i + 5:] else t[i:]
@@ -51,4 +54,4 @@ for kod in sys.argv[1:]:
         subprocess.run(args, stdin=fi, stdout=fo, stderr=subprocess.STDOUT, timeout=1200)
     ok = os.path.exists(f'{D}/{kod}.png')
     print(kod, 'TAMAM' if ok else 'YOK', len(refs), 'ek', 'saydam' if saydam else 'opak', flush=True)
-    if ok: shutil.copy(f'{D}/{kod}.png', f'{G}/hamzemin/{kod}.png')
+    if ok: shutil.copy(f'{D}/{kod}.png', f'{CIKIS}/{kod}.png')

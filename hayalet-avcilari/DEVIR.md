@@ -60,6 +60,40 @@
 - yolculuk-perf (uzun harita ≈2× kare) ve uc-avci Kornet kristali HEAD'de de kırmızı; eşikler gevşetilmedi.
 - GRS2, defterde fener resmi 50. parçayı örtüyor, çevrimiçi uzak avcılar için kule solması yok, muzik.test DE ek yeri (Mac).
 
+## 30 Kasım 2026 gece (bulut) — "Hâlâ atlamalı görünüyor… kayma da sıkıntı var" (YAYINLANMADI, sürüm numarası değişmedi)
+Telefonda denendikten sonra: donma bitti, ama hareket atlamalı ve kayıyor. Ölçüldü, dört neden bulundu (yalnız `www/game.js`):
+- **Konuğun kendi avcısı zaten yerel** (konumunu kendisi yazar, kurucu düzeltmez): ölçümde ışınlanma 0, kamera düz yürüyüşte
+  0,01 px oynuyor. Kayma oradan DEĞİL; öbür oyuncuların ve hayaletlerin çiziminden.
+- **Neden 1 (atlama):** görüntüler geliş anına göre diziliyordu; ağın oynaklığı hıza yansıyordu (sabit 182 px/sn yürüyen
+  nesne ekranda 120…243 px/sn). **Düzeltme:** gönderen her konum yazımında gönderim anını eski `lastSeen` alanına yazar
+  (kurucu her 100 ms'de); alıcı görüntüyü o ana yerleştirir (`akisGeldi(a, geliş, damga)`), saat farkı en hızlı iletiye oturur.
+  Kurucunun durumu (`state`) için damga, hemen önce yazdığı kendi oyuncu kaydından okunur (aynı bağlantı, sıra korunur;
+  ölçümde 152/152 durumda damga ilerledi). Sonuç 179…191 px/sn.
+- **Neden 2 (kayma):** duran oyuncu son hızıyla 160 ms'lik yol daha gidip orada kalıyordu (durağın 30,6 px ötesi), yeniden
+  yürüyünce geri çekiliyordu. **Düzeltme:** `walk = 0` görüntüsünün hızı sıfır; eğri durağın ötesine taşmaz (0 px).
+- **Neden 3:** gönderen bir süre yazamayınca araya konan durak son hızı kat kat büyütüyor, nesne tek karede 32 px atlıyordu;
+  geç gelen görüntüde nesne 5 kare donuyordu. **Düzeltme:** durak yalnız nesne duruyorduysa konur; ileri kestirim üstel söner
+  (`ILERI_KESTIRIM_MS = 120`'lik yol), sapma `aradegerle` içinde eritilir: yürüyen nesne geri yürümez (`ARA_ERIME_GERI`),
+  geride kalan hızlanarak yetişir (`ARA_ERIME_ILERI`, `ARA_ERIME_IVME`), 200 px'ten büyük sapma oturtulur.
+- **Neden 4:** yürüme canlandırması tek karelik duruşta sıfırlanıyor, bakış yönü konumdan 110-350 ms önce dönüyordu, pet
+  sahibinden önde koşuyordu. **Düzeltme:** `uzakDurus` (yumuşatılmış hız + iki eşik; yön konumla aynı zaman çizgisinde,
+  kısa yoldan döner), pet sahibinin gecikmesiyle ara değerlenir.
+- Ara değerleme doğrusal yerine hız sürekli Hermite eğrisi (`goruntuEgim`, taşmayı önleyen eğim sınırı); düşman mermisi
+  gönderilen `vx, vy` ile. Damgalı akışta gecikme = aralık + geç kalma payı (hızlı büyür, ~5 sn'de yarılanır) + 10 ms.
+  `MP_YOLDA_TAVAN` 3 → 5.
+- **Uyumluluk:** yeni alan yok, kural DEĞİŞMEDİ (`lastSeen` zaten sayı alanı; sınama yazılan her alanı kural dosyasıyla
+  karşılaştırır). 3.22.1 gönderen damga yazmaz: alıcı eski yola (geliş anı) düşer; 3.22.1 alıcı fazladan `lastSeen`
+  yazımını yok sayar. Karışık oda ölçüldü (eski kurucu + yeni konuk, yeni kurucu + eski konuk): hata yok.
+- **Ölçüm** (emülatör + gecikmeli vekil, 20 sn, konuğun ekranında kurucu; önce → sonra): wifi hız p95/medyan 2,0 → 1,26,
+  kareden kareye hız değişimi p95 44 → 18 px/sn, sarsıntı (>150) 8 → 0; mobil hız değişimi p95 68 → 38, sarsıntı 13 → 3,
+  geri çekilme 16 → 0, yürü/dur geçişi 26 → 12 (beklenen 8), hayaletlerde duran kare ‰44 → ‰4,5. Makine başka işlerle
+  yüklüydü (yük 3-13); yüklü turlarda da yön aynı. Vekil artık sırayı koruyor (eskisi yığılan iletileri karıştırıyordu).
+  Düzenek: scratchpad `ak2/` (`kos.sh <profil> <www> [- H K HK]`, `olc3.mjs`; `uret.py` üretir).
+- **Sınama:** `test/cevrimici-akicilik.test.mjs` 8 → 21 sınama (eski kodda 9'u kalır). cevrimici 23, cevrimici-ek 9,
+  arkadas 28 (emülatörlü), cevrimici-tutarlilik 13, cevrimici-tutarlilik2 8, dt0 3, guc1 7: hepsi yeşil.
+- **Bedeli:** kurucu yerinde dururken de saniyede 10 küçük yazım (yalnız `lastSeen`); oynak ağda gecikme 160-310 ms.
+- **Gerçek cihazda bakılacak:** iki telefon (biri mobil veride): arkadaş durunca kayıyor mu, yürürken hızı sabit mi,
+  hayaletler geri çekiliyor mu; bir telefon 3.22.1 (mağaza sürümü) iken birlikte oynanıyor mu; arkadaşın peti yanında mı.
 ## 30 Kasım 2026 (bulut) — gezen hayvanlar ve fare/yarasa kaçışları: şartname + istemler + pilot (KOD YAZILMADI)
 - Kullanıcı: "her ülkenin kendine has hayvanları … çayırlarda yürürken, otlarken, yatarken … yaklaşınca hareketlensin, büyüklükleri
   oranlı olsun, hareketleri kod sağlasın"; "fare ve yarasalar çok hızlı, yavaşlat, en az 5'er çeşit kaçış, aynı olduğu anlaşılmasın".

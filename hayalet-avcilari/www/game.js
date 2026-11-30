@@ -473,12 +473,22 @@ const ARA_GECIKME_MS = 110;    // istemci görüntüleri en az bu kadar geriden 
 const ARA_GECIKME_TAVAN_MS = 350; // düzensiz ağda oynatma gecikmesi en çok buna çıkar
 const ARA_KOPUK_MS = 600;      // bundan uzun sessizlik aralık ölçüsüne girmez; nesne o ana kadar yerinde sayılır
 const ARA_ARALIK_ALT_MS = 80;  // iki görüntü bundan sık gönderilmiş olamaz (yazım aralığı 100 ms): yığılan görüntüler açılır
-const ARA_DUZELTME_MS = 90;    // zaman çizgisi değişince ekrandaki yer yeni çizgiye bu sürede yumuşakça oturur
-const GORUNTU_SAYI = 6;        // nesne başına tutulan görüntü
-const ILERI_KESTIRIM_MS = 160; // yeni görüntü gecikirse en çok bu kadar ileri kestirir
+const ARA_DUZELTME_MS = 110;   // eğri değişince ekrandaki yer yeni eğriye bu sürede (üstel) yumuşakça oturur
+const ARA_ERIME_GERI = 0.7;    // yürüyen nesnede düzeltme, karedeki adımın en çok bu kesri kadar geriye çeker (geri yürümez)
+const ARA_ERIME_ILERI = 1;     // … ve en çok bu kesri kadar ileri iter (en çok iki kat hızla yetişir)
+const ARA_ERIME_IVME = 0.35;   // yetişme hızı kareden kareye en çok adımın bu kesri kadar artar
+const ARA_OTURT_MESAFE = 200;  // bundan büyük sapma eritilmez, nesne doğru yere oturtulur
+const GORUNTU_SAYI = 8;        // nesne başına tutulan görüntü
+const ILERI_KESTIRIM_MS = 120; // yeni görüntü gecikirse son hızla en çok bu kadar sürelik yol ileri kestirilir (hız üstel söner)
+const AKIS_DAMGA_ESIK = 3;     // art arda bu kadar damgalı görüntüden sonra gönderenin saati kullanılır
+const AKIS_DAMGA_SIK_MS = 15;  // damgalı akışta iki görüntü arası en az bu kadar
+const AKIS_GEC_TAVAN_MS = 200; // geç kalma payı en çok bu kadar büyür (daha uzun takılmayı ileri kestirim ve yetişme karşılar)
+const AKIS_SAAT_SICRAMA_MS = 1500; // gönderenin saati bu kadar oynarsa (kurucu değişti, saat ayarı) fark yeniden kurulur
+const UZAK_YURU_HIZ = 35;      // uzaktaki oyuncu bu hızın (px/sn) üstünde yürüyor sayılır …
+const UZAK_DUR_HIZ = 12;       // … bunun altına inince durur (iki eşik: canlandırma titremez)
 const ISINLA_MESAFE = 260;     // bundan uzun sıçrama ara değerlenmez, ışınlanır
 const HOST_BEKLEME_MS = 2500;  // host'tan bu kadar durum gelmezse "Host bekleniyor"
-const MP_YOLDA_TAVAN = 3;      // onayı beklenen yazım bu sayıya varınca yenisi gönderilmez (yavaş ağda kuyruk büyümez)
+const MP_YOLDA_TAVAN = 5;      // onayı beklenen yazım bu sayıya varınca yenisi gönderilmez (yavaş ağda kuyruk büyümez)
 let _mpYolda = 0, _durumYolda = 0;
 let _sonPickupImza = "", _sonOyuncuKaydi = {}, _sonTamKayit = 0;
 const AV_ARALIK_MS = 400;      // hayalet sayım (av) değişince en çok bu aralıkla yazılır (tur sonu sıralaması)
@@ -4040,7 +4050,9 @@ function goToMenu() {
 //   istemciler bu sayıyı olaylarda (gi, pi) aynen geri gönderdiği için uyumludur. Eskiden bir hayalet ölünce
 //   arkasındakilerin hepsi başka hayaletin yerine geçip ekranda yüzlerce piksel sıçrıyordu.
 // - İstemci görüntüleri tamponlar ve ağın düzenine göre ayarlanan bir gecikmeyle geriden ara değerler (goruntuEkle,
-//   aradegerle, akisGecikme). Yazımlar onay beklemeden 100 ms'de bir gider; onayı gelmemiş en çok MP_YOLDA_TAVAN yazım
+//   aradegerle, akisGecikme): gönderenin saatine göre dizer (lastSeen damgası), hız sürekli eğriyle (Hermite) çizer,
+//   tampon boşalınca kısa ve sönen ileri kestirim yapar, sapmayı ışınlamadan eritir. Konuğun kendi avcısı yereldir
+//   (konumunu kendisi yazar; kurucu onu düzeltmez), bu yüzden kendi hareketinde gecikme ya da geri çekilme olmaz. Yazımlar onay beklemeden 100 ms'de bir gider; onayı gelmemiş en çok MP_YOLDA_TAVAN yazım
 //   olur (yavaş ağda kuyruk birikip gecikme büyümez). Paralar yalnız değişince yazılır.
 // - Herkes hayalet olunca tur biter (status "lobby"), kazançlar kaydedilir; ölen oyuncu sonraki bölümde doğar.
 // - Host ayrılınca oda silinmez, en eski oyuncu host olur ve oyunu sürdürür.
@@ -4788,7 +4800,15 @@ async function kaydimiGonder() {
   const degisen = {};
   for (const k of Object.keys(anlik)) if (_sonOyuncuKaydi[k] !== anlik[k]) degisen[k] = anlik[k];
   const simdi = performance.now();
-  if (simdi - _sonTamKayit > 5000) { degisen.lastSeen = sunucuZamani(); _sonTamKayit = simdi; }
+  // lastSeen = bu görüntünün gönderim anı (sunucu saatiyle, ms): alıcı görüntüyü geliş anına değil gönderildiği ana
+  // yerleştirir (akisGeldi). Konum son karede hesaplandığı için karenin yaşı düşülür. Her konum yazımında gider; kurucu
+  // her seferinde yazar (konuklar oyun durumunu bu damgayla zamanlar); duran konuk 5 sn'de bir. Alan eskiden de vardı
+  // (5 sn'de bir sunucu zamanı): eski sürümler etkilenmez, kural değişmez.
+  const hareket = "x" in degisen || "y" in degisen || "walk" in degisen;
+  if (hareket || online.mode === "host" || simdi - _sonTamKayit > 5000) {
+    degisen.lastSeen = Math.round(sunucuSimdi() - Math.max(0, Math.min(50, simdi - (game.lastFrame || simdi))));
+    _sonTamKayit = simdi;
+  }
   // Yakaladığım hayalet sayısı (tur sonu sıralaması): ayrı yazım — kural reddederse (eski kural) konum yazımı bozulmasın
   if (game.totalCaught !== _sonAv && simdi - _avZamani >= AV_ARALIK_MS) {
     _sonAv = game.totalCaught; _avZamani = simdi;
@@ -4798,6 +4818,7 @@ async function kaydimiGonder() {
   gucuGonder();
   if (!Object.keys(degisen).length) return;
   Object.assign(_sonOyuncuKaydi, degisen);
+  delete _sonOyuncuKaydi.lastSeen;
   await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, degisen);
 }
 
@@ -4935,69 +4956,134 @@ function olaylariGonder() {
 let _kareFarki = 0; // kare saati − performance.now() (gameLoop günceller)
 function agSaati() { return performance.now() + _kareFarki; }
 
-// Akış: bir kaynağın (kurucunun durumu, bir oyuncunun kaydı) görüntülerinin geliş düzeni ve oynatma gecikmesi.
-// Gecikme = ortalama aralık + 1,5 × sapma + 10 ms (ARA_GECIKME_MS … ARA_GECIKME_TAVAN_MS): düzenli ağda küçük,
-// düzensiz ağda bir sonraki görüntü gelene kadar hareketi sürdürecek kadar büyük.
-function akisYeni() { return { son: 0, ort: MP_PUSH_MS, sap: 15, gecikme: ARA_GECIKME_MS + 20, kare: 0 }; }
-function akisGeldi(a, t) {
+// Akış: bir kaynağın (kurucunun durumu, bir oyuncunun kaydı) görüntülerinin zaman çizgisi ve oynatma gecikmesi.
+// Gönderenin saati varsa (lastSeen damgası; 3.22.1 ve öncesi göndermez) görüntü gönderildiği ana yerleştirilir: ağın oynaklığı nesnenin
+// hızına yansımaz (geliş anına göre dizilen görüntülerde aynı hızla yürüyen oyuncu bir hızlanıp bir yavaşlıyordu).
+// fark = gönderen saati → yerel kare saati; en hızlı gelen iletiye oturur, yavaşça yukarı kayar (saat kayması).
+// Damgasız kaynakta (eski sürüm) geliş anı kullanılır: gecikme = ortalama aralık + 1,5 × sapma + 10 ms.
+// Damgalı kaynakta gecikme = gönderim aralığı + geç kalma payı + 10 ms; pay hızla büyür, yavaş küçülür (gecikme
+// sürekli değişirse hareket bir hızlanıp bir yavaşlar). ARA_GECIKME_MS … ARA_GECIKME_TAVAN_MS arası.
+function akisYeni() {
+  return { son: 0, ort: MP_PUSH_MS, sap: 15, gecikme: ARA_GECIKME_MS + 20, kare: 0, fark: null, gson: 0, damgali: 0, gec: 0, ust: 0, zaman: 0, sik: ARA_ARALIK_ALT_MS };
+}
+// t: geliş anı (kare saati), damga: gönderenin saati (ms; yoksa verilmez). Görüntünün zaman çizgisindeki yerini döndürür
+function akisGeldi(a, t, damga) {
   const aralik = t - a.son;
-  if (a.son && aralik > 0 && aralik < ARA_KOPUK_MS) {
-    a.sap += (Math.abs(aralik - a.ort) - a.sap) * 0.1;
-    a.ort += (aralik - a.ort) * 0.1;
+  let z = t;
+  a.sik = ARA_ARALIK_ALT_MS;
+  if (Number.isFinite(damga) && damga > a.gson) {
+    const f = t - damga, gAralik = damga - a.gson;
+    if (a.fark === null || f < a.fark || f - a.fark > AKIS_SAAT_SICRAMA_MS) a.fark = f;
+    else a.fark += Math.min(f - a.fark, 60) * 0.02;
+    if (a.damgali >= AKIS_DAMGA_ESIK) {
+      z = damga + a.fark;
+      a.sik = AKIS_DAMGA_SIK_MS;
+      const gecKalma = Math.min(t - z, AKIS_GEC_TAVAN_MS);
+      a.gec += (gecKalma - a.gec) * 0.1;
+      // geç kalma payı: yukarı hızlı, aşağı yavaş (yarılanma ~5 sn)
+      a.ust = gecKalma > a.ust ? a.ust + (gecKalma - a.ust) * 0.5 : a.ust * Math.exp(-Math.max(0, Math.min(gAralik, 1000)) / 7000);
+      if (a.gson && gAralik < ARA_KOPUK_MS) a.ort += (gAralik - a.ort) * 0.1;
+    } else if (a.son && aralik > 0 && aralik < ARA_KOPUK_MS) {
+      a.sap += (Math.abs(aralik - a.ort) - a.sap) * 0.1;
+      a.ort += (aralik - a.ort) * 0.1;
+    }
+    a.gson = damga;
+    a.damgali = Math.min(a.damgali + 1, AKIS_DAMGA_ESIK + 4);
+  } else {
+    if (a.damgali >= AKIS_DAMGA_ESIK) z = t - a.gec; // damgalı akışta damgasız görüntü: ortalama geç kalma kadar önce gönderilmiştir
+    else if (a.son && aralik > 0 && aralik < ARA_KOPUK_MS) {
+      a.sap += (Math.abs(aralik - a.ort) - a.sap) * 0.1;
+      a.ort += (aralik - a.ort) * 0.1;
+    }
+    a.damgali = Math.max(0, a.damgali - 1);
   }
   a.son = t;
+  a.zaman = z;
+  return z;
 }
-// Kare başına bir kez: gecikme hedefe yavaşça yaklaşır (büyürken hareket en çok %20 yavaşlar, küçülürken %5 hızlanır)
+// Kare başına bir kez: gecikme hedefe yavaşça yaklaşır (büyürken hareket en çok %12 yavaşlar, küçülürken %3 hızlanır);
+// hedef birkaç milisaniye oynadıkça gecikme kıpırdamaz (ölü bölge)
 function akisGecikme(a, simdi) {
-  const hedef = Math.max(ARA_GECIKME_MS, Math.min(ARA_GECIKME_TAVAN_MS, a.ort + 1.5 * a.sap + 10));
+  const pay = a.damgali >= AKIS_DAMGA_ESIK ? a.ust : 1.5 * a.sap;
+  const hedef = Math.max(ARA_GECIKME_MS, Math.min(ARA_GECIKME_TAVAN_MS, a.ort + pay + 10));
   const dt = a.kare ? Math.max(0, Math.min(100, simdi - a.kare)) : 0;
   a.kare = simdi;
-  a.gecikme += Math.max(-0.05 * dt, Math.min(0.2 * dt, hedef - a.gecikme));
+  const fark = hedef - a.gecikme;
+  if (Math.abs(fark) > 6) a.gecikme += Math.max(-0.03 * dt, Math.min(0.12 * dt, fark));
   return a.gecikme;
 }
 
-// Görüntü tamponu: o._gt = { t, x, y } (son GORUNTU_SAYI görüntü, geliş zamanına göre). Ekranda (şimdi − gecikme)
-// anındaki yer çizilir: iki görüntü arasında doğrusal, sonuncudan sonra kısa süre aynı hızla ileri.
-function goruntuEkle(o, x, y, simdi) {
+// Görüntü tamponu: o._gt = { t, x, y, vx, vy } (son GORUNTU_SAYI görüntü, zaman çizgisindeki yerine göre; vx, vy
+// gönderenin verdiği hız, px/ms, yoksa NaN). Ekranda (şimdi − gecikme) anındaki yer çizilir.
+// - İki görüntü arası: hız sürekli üçüncü derece (Hermite) eğri. Düğümdeki eğim iki komşu aralığın hızından
+//   çıkar, yön değiştiren ya da duran nesnede sıfırlanır (eğri görüntünün ötesine taşmaz: durana geri çekilme olmaz).
+// - Tampon boşalınca (yeni görüntü gecikti): son hızla ileri kestirim; hız yumuşakça söner, nesne en çok
+//   ILERI_KESTIRIM_MS'lik yol gidip durur (duran nesnede hız sıfırdır: ileri taşma olmaz).
+// sik: iki görüntü arasındaki en kısa süre (geliş anına göre dizilen akışta yığılan görüntüleri açar);
+// duruyordu: gönderen son görüntüde duruyordu (uzun aradan sonra gelen görüntüde nesne yola yeni çıkmıştır)
+function goruntuEkle(o, x, y, simdi, sik, vx, vy, duruyordu) {
   const b = o._gt;
   const son = b ? b.t.length - 1 : -1;
+  const hx = Number.isFinite(vx) ? vx / 1000 : NaN, hy = Number.isFinite(vy) ? vy / 1000 : NaN;
   if (!b || !Number.isFinite(o.x) || Math.hypot(x - b.x[son], y - b.y[son]) > ISINLA_MESAFE) {
-    o._gt = { t: [simdi], x: [x], y: [y] };
-    o.x = x; o.y = y; o._kx = 0; o._ky = 0;
+    o._gt = { t: [simdi], x: [x], y: [y], vx: [hx], vy: [hy] };
+    o.x = x; o.y = y; o._kx = 0; o._ky = 0; o._hx = undefined;
     return;
   }
-  // Uzun sessizlik (duran oyuncu yeniden yürüdü, bağlantı takıldı): nesne bir yazım aralığı öncesine kadar yerinde sayılır
-  if (simdi - b.t[son] > ARA_KOPUK_MS) { b.t.push(simdi - MP_PUSH_MS); b.x.push(b.x[son]); b.y.push(b.y[son]); }
-  b.t.push(simdi); b.x.push(x); b.y.push(y);
+  // Uzun aradan sonra gelen görüntü. Nesne duruyorduysa (duran oyuncu yeniden yürüdü) bir yazım aralığı öncesine kadar
+  // yerinde sayılır. Yürüyorduysa (bağlantı takıldı, gönderen yazamadı) aradaki yolu o sürede yürümüştür: araya durak konmaz
+  // (konsaydı bütün yol 100 ms'ye sığar, son hız olduğundan kat kat büyük çıkar ve ileri kestirim nesneyi fırlatırdı).
+  if (simdi - b.t[son] > ARA_KOPUK_MS && (duruyordu || son === 0 || (b.x[son] === b.x[son - 1] && b.y[son] === b.y[son - 1]))) {
+    b.t.push(simdi - MP_PUSH_MS); b.x.push(b.x[son]); b.y.push(b.y[son]); b.vx.push(0); b.vy.push(0);
+  }
+  b.t.push(simdi); b.x.push(x); b.y.push(y); b.vx.push(hx); b.vy.push(hy);
   // Ağın bekletip art arda teslim ettiği görüntüler aynı anda gönderilmiş olamaz: öncekiler geriye, gönderildikleri
   // aralığa çekilir (yoksa bekleyen hareket birkaç milisaniyede oynar: sıçrama)
+  const enAz = sik || ARA_ARALIK_ALT_MS;
   for (let i = b.t.length - 2; i >= 0; i--) {
-    const ust = b.t[i + 1] - ARA_ARALIK_ALT_MS;
+    const ust = b.t[i + 1] - enAz;
     if (b.t[i] <= ust) break;
     b.t[i] = ust;
   }
-  while (b.t.length > GORUNTU_SAYI) { b.t.shift(); b.x.shift(); b.y.shift(); }
-  // Zaman çizgisi değiştiyse ekrandaki yer sıçramasın: fark düzeltme payına alınır, aradegerle onu eritir
+  while (b.t.length > GORUNTU_SAYI) { b.t.shift(); b.x.shift(); b.y.shift(); b.vx.shift(); b.vy.shift(); }
+  // Eğri değiştiyse ekrandaki yer sıçramasın: fark düzeltme payına alınır, aradegerle onu eritir.
+  // Çok büyük fark (ARA_OTURT_MESAFE) eritilmez, nesne doğru yere oturtulur.
   if (o._tr !== undefined) {
     goruntuKonum(b, o._tr);
     o._kx = o.x - _gk.x; o._ky = o.y - _gk.y;
+    if (Math.hypot(o._kx, o._ky) > ARA_OTURT_MESAFE) { o._kx = 0; o._ky = 0; }
+    o._hx = _gk.x; o._hy = _gk.y;
   }
+}
+// Düğümdeki eğim (px/ms): gönderenin hızı varsa o; yoksa iki komşu aralığın hızlarından, taşmayı önleyen sınırla
+function goruntuEgim(t, p, v, i) {
+  if (Number.isFinite(v[i])) return v[i];
+  const n = t.length;
+  if (n < 2) return 0;
+  if (i === 0) return (p[1] - p[0]) / Math.max(1, t[1] - t[0]);
+  if (i === n - 1) return (p[i] - p[i - 1]) / Math.max(1, t[i] - t[i - 1]);
+  const h0 = Math.max(1, t[i] - t[i - 1]), h1 = Math.max(1, t[i + 1] - t[i]);
+  const d0 = (p[i] - p[i - 1]) / h0, d1 = (p[i + 1] - p[i]) / h1;
+  if (d0 * d1 <= 0) return 0;
+  const m = (d0 * h1 + d1 * h0) / (h0 + h1), sinir = 3 * Math.min(Math.abs(d0), Math.abs(d1));
+  return Math.abs(m) > sinir ? Math.sign(m) * sinir : m;
 }
 const _gk = { x: 0, y: 0 }; // goruntuKonum'un sonucu (kare başına nesne üretmemek için tek nesne)
 function goruntuKonum(b, tr) {
   const t = b.t, n = t.length;
   if (n === 1 || tr <= t[0]) { _gk.x = b.x[0]; _gk.y = b.y[0]; return; }
-  if (tr >= t[n - 1]) { // yeni görüntü gecikti: son hızla en çok ILERI_KESTIRIM_MS ileri, sonra bekle
-    const k = Math.min(tr - t[n - 1], ILERI_KESTIRIM_MS) / Math.max(1, t[n - 1] - t[n - 2]);
-    _gk.x = b.x[n - 1] + (b.x[n - 1] - b.x[n - 2]) * k;
-    _gk.y = b.y[n - 1] + (b.y[n - 1] - b.y[n - 2]) * k;
+  if (tr >= t[n - 1]) { // yeni görüntü gecikti: son hızla ileri; hız üstel olarak söner, yol en çok ILERI_KESTIRIM_MS'lik olur
+    const k = ILERI_KESTIRIM_MS * (1 - Math.exp(-(tr - t[n - 1]) / ILERI_KESTIRIM_MS));
+    _gk.x = b.x[n - 1] + goruntuEgim(t, b.x, b.vx, n - 1) * k;
+    _gk.y = b.y[n - 1] + goruntuEgim(t, b.y, b.vy, n - 1) * k;
     return;
   }
   let i = n - 2;
   while (i > 0 && t[i] > tr) i--;
-  const k = (tr - t[i]) / Math.max(1, t[i + 1] - t[i]);
-  _gk.x = b.x[i] + (b.x[i + 1] - b.x[i]) * k;
-  _gk.y = b.y[i] + (b.y[i + 1] - b.y[i]) * k;
+  const h = Math.max(1, t[i + 1] - t[i]), u = (tr - t[i]) / h, u2 = u * u, u3 = u2 * u;
+  const a0 = 2 * u3 - 3 * u2 + 1, a1 = (u3 - 2 * u2 + u) * h, c0 = -2 * u3 + 3 * u2, c1 = (u3 - u2) * h;
+  _gk.x = a0 * b.x[i] + a1 * goruntuEgim(t, b.x, b.vx, i) + c0 * b.x[i + 1] + c1 * goruntuEgim(t, b.x, b.vx, i + 1);
+  _gk.y = a0 * b.y[i] + a1 * goruntuEgim(t, b.y, b.vy, i) + c0 * b.y[i + 1] + c1 * goruntuEgim(t, b.y, b.vy, i + 1);
 }
 function aradegerle(o, simdi, gecikme) {
   const b = o._gt;
@@ -5005,13 +5091,52 @@ function aradegerle(o, simdi, gecikme) {
   const tr = simdi - (gecikme || ARA_GECIKME_MS);
   goruntuKonum(b, tr);
   if (o._kx || o._ky) {
+    // Düzeltme payı üstel olarak erir. Nesne yürürken erime o karedeki adımın bir kesrini geçmez: geride kalan
+    // nesne en çok iki kat hızla yetişir, öne geçmiş nesne yavaşlar ama geri yürümez (çekilme görünmez).
     const s = Math.exp(-Math.max(0, simdi - (o._gkare || simdi)) / ARA_DUZELTME_MS);
-    o._kx = Math.abs(o._kx * s) < 0.05 ? 0 : o._kx * s;
-    o._ky = Math.abs(o._ky * s) < 0.05 ? 0 : o._ky * s;
-  }
-  o._gkare = simdi; o._tr = tr;
+    let ex = o._kx * s, ey = o._ky * s;
+    if (o._hx !== undefined) {
+      const ax = _gk.x - o._hx, ay = _gk.y - o._hy, adim = Math.hypot(ax, ay);
+      if (adim > 0.05) {
+        const boy = ((ex - o._kx) * ax + (ey - o._ky) * ay) / adim; // erimenin gidiş yönündeki payı (eksi: geriye)
+        // büyük sapmada (uzun kesinti) yetişme hızlanır: 40 px başına bir adım daha; hız kareden kareye en çok
+        // ARA_ERIME_IVME adım artar (duran nesne bir karede fırlamaz, hızlanarak yetişir)
+        const sinir = boy < 0 ? -ARA_ERIME_GERI * adim
+          : Math.min((ARA_ERIME_ILERI + Math.hypot(o._kx, o._ky) / 40) * adim, (o._kb || 0) + ARA_ERIME_IVME * adim);
+        if (Math.abs(boy) > Math.abs(sinir)) { const k = sinir / boy; ex = o._kx + (ex - o._kx) * k; ey = o._ky + (ey - o._ky) * k; o._kb = Math.max(0, sinir); }
+        else o._kb = Math.max(0, boy);
+      } else o._kb = 0;
+    }
+    o._kx = Math.abs(ex) < 0.05 ? 0 : ex;
+    o._ky = Math.abs(ey) < 0.05 ? 0 : ey;
+  } else o._kb = 0;
+  o._gkare = simdi; o._tr = tr; o._hx = _gk.x; o._hy = _gk.y;
   o.x = _gk.x + (o._kx || 0);
   o.y = _gk.y + (o._ky || 0);
+}
+
+// Uzaktaki oyuncunun duruşu ekrandaki (gecikmeli) hareketinden çıkar: yürüme canlandırması eşik çevresinde titremesin
+// diye yumuşatılmış hız ve iki eşik (UZAK_YURU_HIZ üstünde başlar, UZAK_DUR_HIZ altında biter); bakış yönü de konumla
+// aynı gecikmeyle uygulanır ve kısa yoldan yumuşakça döner (eskiden yön konumdan 110-350 ms önce dönüyordu).
+function uzakDurus(rp, ox, oy, dt) {
+  const hiz = dt > 0 && Number.isFinite(ox) && Number.isFinite(rp.x) ? Math.hypot(rp.x - ox, rp.y - oy) / dt : 0;
+  rp._hiz = (rp._hiz || 0) + (Math.min(hiz, 600) - (rp._hiz || 0)) * (1 - Math.exp(-dt / 0.08));
+  if (rp._yuruyor) { if (rp._hiz < UZAK_DUR_HIZ) rp._yuruyor = false; }
+  else if (rp._hiz > UZAK_YURU_HIZ) rp._yuruyor = true;
+  rp.yurume = (rp._yuruyor && !rp.dead) ? (rp.yurume || 0) + dt : 0;
+  const y = rp._yon;
+  if (y && y.length) {
+    const tr = rp._tr;
+    while (y.length > 1 && (tr === undefined || y[1].t <= tr)) y.shift();
+    const hedef = y[0].a;
+    if (typeof rp.facing !== "number" || !Number.isFinite(rp.facing)) rp.facing = hedef;
+    else {
+      let f = hedef - rp.facing;
+      f -= Math.round(f / (2 * Math.PI)) * 2 * Math.PI;
+      rp.facing += f * (1 - Math.exp(-dt / 0.06));
+      if (rp.facing > Math.PI) rp.facing -= 2 * Math.PI; else if (rp.facing < -Math.PI) rp.facing += 2 * Math.PI;
+    }
+  }
 }
 
 function durumGeldi(st) {
@@ -5019,8 +5144,13 @@ function durumGeldi(st) {
   const simdi = performance.now();
   online.sonDurum = simdi;
   if (!st) return;
-  const ag = agSaati(); // görüntü zamanı kare saatinde (ara değerleme onunla yürür)
-  akisGeldi(online.durumAkis || (online.durumAkis = akisYeni()), ag);
+  // Görüntünün zaman çizgisindeki yeri (kare saatinde; ara değerleme onunla yürür). Kurucu durumu yazmadan hemen önce
+  // kendi kaydına gönderim anını (lastSeen) yazar: aynı bağlantıdan sırayla geldiği için buradaki son değer bu durumundur.
+  const oda = online.cachedRoom, kurucuUid = oda && oda.hostUid, kurucu = kurucuUid && oda.players && oda.players[kurucuUid];
+  let akis = online.durumAkis;
+  if (!akis || akis.kim !== kurucuUid) { akis = online.durumAkis = akisYeni(); akis.kim = kurucuUid; }
+  const ag = akisGeldi(akis, agSaati(), kurucu ? kurucu.lastSeen : undefined);
+  const sik = akis.sik;
   // Değerli toplama onayları: host yalnız ilk toplayanın kimliğini yazar
   const ald = st.ald ? (Array.isArray(st.ald) ? st.ald : Object.values(st.ald)) : [];
   for (const e of ald) {
@@ -5071,7 +5201,7 @@ function durumGeldi(st) {
     g.isShooter = !!s.isShooter;
     g.r = g.isBoss ? 44 : (g.size <= 30 ? 14 : 22);
     g.frozenUntil = s.frozen ? simdi + 300 : 0;
-    goruntuEkle(g, s.x, s.y, ag);
+    goruntuEkle(g, s.x, s.y, ag, sik);
     yeni.push(g);
   }
   for (const g of eski.values()) hayaletGitti(g);
@@ -5083,7 +5213,7 @@ function durumGeldi(st) {
   game.enemyProjectiles = diziyeCevir(st.e).filter((s) => !online.vuranlar.has(s.i)).map((s) => {
     const p = eskiE.get(s.i) || { _idx: s.i };
     p.vx = s.vx; p.vy = s.vy; p.isBoss = !!s.isBoss; p.life = 1;
-    goruntuEkle(p, s.x, s.y, ag);
+    goruntuEkle(p, s.x, s.y, ag, sik, s.vx, s.vy);
     return p;
   });
 
@@ -5458,7 +5588,7 @@ function uzakGucGuncelle(rp, np, gc, simdi) {
   const bom = (gc & 4) === 4, rok = (gc & 8) === 8;
   if ((bom && !rp.gcBomba) || (rok && !rp.gcRoket)) {
     const yer = Number.isFinite(rp.x) ? rp : (Number.isFinite(np.x) && Number.isFinite(np.y) ? np : null);
-    if (yer && bom && !rp.gcBomba) bombaAt(yer.x, yer.y, rp.facing, true);
+    if (yer && bom && !rp.gcBomba) bombaAt(yer.x, yer.y, typeof np.facing === "number" ? np.facing : rp.facing, true);
     if (yer && rok && !rp.gcRoket && online.mode !== "host") roketGorselBasla(yer.x, yer.y);
   }
   rp.gcBomba = bom; rp.gcRoket = rok;
@@ -5482,14 +5612,32 @@ function uzakOyunculariGuncelle(players) {
     // 3.15.0: pet, çalıda saklanma ve timsahlar (pet.js, cali.js, timsah.js)
     rp.gizli = !!np.gz;
     rp.pet = typeof np.pet === "string" && PETLER[np.pet] ? np.pet : "";
-    if (typeof np.px === "number" && typeof np.py === "number") { rp.petHx = np.px; rp.petHy = np.py; }
+    // Pet de sahibiyle aynı gecikmeyle ara değerlenir (eskiden sahibinden 110-350 ms önde koşuyordu)
+    if (typeof np.px === "number" && typeof np.py === "number" && (np.px !== rp.spx || np.py !== rp.spy)) {
+      rp.spx = np.px; rp.spy = np.py;
+      goruntuEkle(rp._petG || (rp._petG = {}), np.px, np.py, agSaati() - (rp.akis ? rp.akis.gec : 0));
+      if (!Number.isFinite(rp.petHx)) { rp.petHx = np.px; rp.petHy = np.py; }
+    }
     if (typeof np.tm === "string" && np.tm !== rp.tmMetin) { rp.tmMetin = np.tm; rp.timsahlar = uzakTimsahlariAl(np.tm); }
-    if (typeof np.facing === "number") rp.facing = np.facing;
+    let ag = 0;
     if (typeof np.x === "number" && typeof np.y === "number" && (np.x !== rp.sx || np.y !== rp.sy || np.walk !== rp.sw)) {
+      const duruyordu = !rp.sw;
       rp.sx = np.x; rp.sy = np.y; rp.sw = np.walk;
-      const ag = agSaati();
-      akisGeldi(rp.akis || (rp.akis = akisYeni()), ag);
-      goruntuEkle(rp, np.x, np.y, ag);
+      const akis = rp.akis || (rp.akis = akisYeni());
+      // Gönderim anı: konumla aynı yazımdaki lastSeen; eski sürümde (3.22.1 ve öncesi) 5 sn'de bir değişir, geliş anı kullanılır
+      ag = akisGeldi(akis, agSaati(), np.lastSeen !== rp.sls ? np.lastSeen : undefined);
+      rp.sls = np.lastSeen;
+      // walk 0: gönderen duruyor, hızı sıfır (son yerinde ileri kestirilmez; eskiden duran oyuncu son hızıyla 160 ms'lik
+      // yol daha gidip orada kalıyor, yeniden yürüyünce geri çekiliyordu)
+      const durdu = !(np.walk > 0) ? 0 : undefined;
+      goruntuEkle(rp, np.x, np.y, ag, akis.sik, durdu, durdu, duruyordu);
+    }
+    // Bakış yönü konumla aynı zaman çizgisinde tutulur (uzakDurus gecikmeli uygular)
+    if (typeof np.facing === "number" && np.facing !== rp.sf) {
+      rp.sf = np.facing;
+      const y = rp._yon || (rp._yon = []);
+      y.push({ t: ag || (agSaati() - (rp.akis ? rp.akis.gec : 0)), a: np.facing });
+      if (y.length > 12) y.shift();
     }
     yeni[uid] = rp;
   }
@@ -5522,7 +5670,7 @@ function uzaktakiAtislar(dt, simdi) {
     else if (Math.abs(Math.cos(rp.facing || 0)) > 0.2) rp.bakisSol = Math.cos(rp.facing || 0) < 0;
     // 3D model dönüşü: hedefe, yoksa yürüme yönüne; veri yoksa bakisSol → ±π/2
     if (hedef) rp.aci3d = Math.atan2(hedef.x - rp.x, hedef.y - rp.y);
-    else if ((rp.sw || 0) > 0 && typeof rp.facing === "number") rp.aci3d = Math.atan2(Math.cos(rp.facing), Math.sin(rp.facing));
+    else if ((rp.yurume || 0) > 0 && typeof rp.facing === "number") rp.aci3d = Math.atan2(Math.cos(rp.facing), Math.sin(rp.facing));
     else if (typeof rp.aci3d !== "number") rp.aci3d = rp.bakisSol ? -Math.PI / 2 : Math.PI / 2;
     rp.recoil = Math.max(0, (rp.recoil || 0) - dt * 6);
     const gucAcik = !!(rp.gcGuc && rp.guc && simdi < rp.guc.expires);
@@ -8378,9 +8526,10 @@ function update(dt, now) {
   if (online.mode) {
     for (const rp of Object.values(online.remotePlayers)) {
       const ox = rp.x, oy = rp.y;
-      aradegerle(rp, now, rp.akis ? akisGecikme(rp.akis, now) : 0);
-      const yurudu = Number.isFinite(ox) && Math.hypot(rp.x - ox, rp.y - oy) > 20 * dt;
-      rp.yurume = (yurudu && !rp.dead) ? (rp.yurume || 0) + dt : 0;
+      const gecikme = rp.akis ? akisGecikme(rp.akis, now) : 0;
+      aradegerle(rp, now, gecikme);
+      uzakDurus(rp, ox, oy, dt);
+      if (rp._petG && rp._petG._gt) { aradegerle(rp._petG, now, gecikme); rp.petHx = rp._petG.x; rp.petHy = rp._petG.y; }
     }
     uzaktakiAtislar(dt, now);
   }

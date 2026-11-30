@@ -60,6 +60,24 @@
 - yolculuk-perf (uzun harita ≈2× kare) ve uc-avci Kornet kristali HEAD'de de kırmızı; eşikler gevşetilmedi.
 - GRS2, defterde fener resmi 50. parçayı örtüyor, çevrimiçi uzak avcılar için kule solması yok, muzik.test DE ek yeri (Mac).
 
+## 30 Kasım 2026 (bulut) — "online oynarken katılımcı oyuncular çok donuyor" (YAYINLANMADI, sürüm numarası değişmedi)
+- **Kök neden 1 (saat):** görüntünün geliş anı `performance.now()`, ara değerleme kare saatiyle yürüyordu; her görüntüden
+  sonraki karede hayaletler ve öbür oyuncular yerinde sayıyordu (kusursuz ağda bile karelerin ~%13'ü). **Kök neden 2
+  (yazım):** `mpPush` bir yazımın onayı gelmeden yenisini göndermiyordu; gidiş-dönüşü 100 ms'yi aşan ağda saniyede 10
+  yerine ~4 görüntü gidiyordu. İşlemci yükü neden DEĞİL (kare başına JS kurucuda 2,8 ms, konukta 3,0 ms).
+- **Düzeltme (yalnız game.js):** `agSaati()` + görüntü tamponu (`goruntuEkle`, `goruntuKonum`, `aradegerle`) + ağa uyan
+  oynatma gecikmesi (`akisYeni/akisGeldi/akisGecikme`, 110-350 ms) + onay beklemeyen yazım (`MP_YOLDA_TAVAN = 3`).
+  **Veri düzeni ve kurallar değişmedi**; eski ve yeni sürümler aynı odada oynar.
+- **Ölçüm (emülatör + gecikmeli TCP vekili, 15 sn):** duran kare, düzenli ağ 111/871 → 0/851; mobil ağ 185/897 → 55/856,
+  saniyedeki durum 3,5 → 8,5, hız %95'i 1550 → 358 px/sn (medyan ~170). Yeni sınama: `test/cevrimici-akicilik.test.mjs`
+  (emülatörsüz; eski kodda 32/192 kare durur).
+- **Emülatör bu kapsayıcıda çalışıyor** (aşağıdaki "çalışmıyor" notu `emulators:exec` içindir):
+  `NO_PROXY='*' firebase emulators:start --only auth,database --project demo-hayalet-avcilari` ayrı süreçte açılır, sınamalar
+  `FIREBASE_SDK=…/firebase/node_modules/firebase FIREBASE_DATABASE_EMULATOR_HOST=… FIREBASE_AUTH_EMULATOR_HOST=… NO_PROXY='*'`
+  ile koşar. Makine yüklüyken `alti` (6 sayfa) kare hızı eşiklerinden kalır; eski kodda da aynı.
+- **Gerçek cihazda bakılacak:** iki telefon, biri mobil veride: hayaletler ve arkadaş kesintisiz yürüyor mu; gecikme hissi
+  (düzensiz ağda görüntü en çok 350 ms geriden gelir).
+
 ## 29 Kasım 2026 gece (bulut) — "Zemin takılmasını da düzelt, sonra yayınla" · 3.22.1 (62)
 - **d4a7488 ZEM-T:** zemin parçası (telefonda 1024² tuval) artık adım adım kuruluyor (parcaAdimlari / yolBenekleriAdim
   üreteçleri; bindirme 4+4 şerit). Çevre halkası oyunda 3 ms, oyun dışında 12 ms bütçeyle kuruluyor. Ekrana giren yarım

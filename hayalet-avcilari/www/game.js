@@ -446,6 +446,7 @@ const online = {
   remotePlayers: {},     // { uid: { name, charKey, costumeIdx, x, y, hp, maxHp, dead, … ara değerleme tamponu } }
   pendingEvents: [],     // istemci → host olay kuyruğu (vuruş, para alma, cephane)
   sonDurum: 0,           // istemci: host'tan son durumun geldiği an (performance.now)
+  durumAkis: null,       // istemci: durum görüntülerinin geliş düzeni ve oynatma gecikmesi (akisYeni)
   sunucuFarki: 0,        // .info/serverTimeOffset
   alinanlar: new Set(),  // istemci: aldığım paraların kimlikleri (host silene kadar yeniden görünmesin)
   _aldBekleyen: new Map(), // istemci: host onayı bekleyen değerli toplanabilirler (kimlik → ödül)
@@ -468,11 +469,17 @@ const online = {
 
 // Senk ayarları
 const MP_PUSH_MS = 100;        // kendi kaydımı ve (host) oyun durumunu yazma aralığı (10 Hz)
-const ARA_GECIKME_MS = 110;    // istemci görüntüleri bu kadar geriden ara değerler
+const ARA_GECIKME_MS = 110;    // istemci görüntüleri en az bu kadar geriden ara değerler (düzenli ağda)
+const ARA_GECIKME_TAVAN_MS = 350; // düzensiz ağda oynatma gecikmesi en çok buna çıkar
+const ARA_KOPUK_MS = 600;      // bundan uzun sessizlik aralık ölçüsüne girmez; nesne o ana kadar yerinde sayılır
+const ARA_ARALIK_ALT_MS = 80;  // iki görüntü bundan sık gönderilmiş olamaz (yazım aralığı 100 ms): yığılan görüntüler açılır
+const ARA_DUZELTME_MS = 90;    // zaman çizgisi değişince ekrandaki yer yeni çizgiye bu sürede yumuşakça oturur
+const GORUNTU_SAYI = 6;        // nesne başına tutulan görüntü
 const ILERI_KESTIRIM_MS = 160; // yeni görüntü gecikirse en çok bu kadar ileri kestirir
 const ISINLA_MESAFE = 260;     // bundan uzun sıçrama ara değerlenmez, ışınlanır
 const HOST_BEKLEME_MS = 2500;  // host'tan bu kadar durum gelmezse "Host bekleniyor"
-let _mpPushInflight = false, _durumYolda = false;
+const MP_YOLDA_TAVAN = 3;      // onayı beklenen yazım bu sayıya varınca yenisi gönderilmez (yavaş ağda kuyruk büyümez)
+let _mpYolda = 0, _durumYolda = 0;
 let _sonPickupImza = "", _sonOyuncuKaydi = {}, _sonTamKayit = 0;
 const AV_ARALIK_MS = 400;      // hayalet sayım (av) değişince en çok bu aralıkla yazılır (tur sonu sıralaması)
 let _sonAv = -1, _avZamani = 0;
@@ -4032,8 +4039,9 @@ function goToMenu() {
 // - Hayalet, para ve düşman mermisi kimlikleri kalıcıdır: state'teki "i" alanı dizideki sıra değil kimliktir. Eski
 //   istemciler bu sayıyı olaylarda (gi, pi) aynen geri gönderdiği için uyumludur. Eskiden bir hayalet ölünce
 //   arkasındakilerin hepsi başka hayaletin yerine geçip ekranda yüzlerce piksel sıçrıyordu.
-// - İstemci görüntüleri ARA_GECIKME_MS geriden ara değerler (akıcı hareket); host bir yazım bitmeden yenisini
-//   göndermez (yavaş ağda kuyruk birikip gecikme büyümez); paralar yalnız değişince yazılır.
+// - İstemci görüntüleri tamponlar ve ağın düzenine göre ayarlanan bir gecikmeyle geriden ara değerler (goruntuEkle,
+//   aradegerle, akisGecikme). Yazımlar onay beklemeden 100 ms'de bir gider; onayı gelmemiş en çok MP_YOLDA_TAVAN yazım
+//   olur (yavaş ağda kuyruk birikip gecikme büyümez). Paralar yalnız değişince yazılır.
 // - Herkes hayalet olunca tur biter (status "lobby"), kazançlar kaydedilir; ölen oyuncu sonraki bölümde doğar.
 // - Host ayrılınca oda silinmez, en eski oyuncu host olur ve oyunu sürdürür.
 // - Hayaletler yalnız host'u değil en yakın canlı oyuncuyu kovalar (update); istemcinin vurduğu hayalet ona sayılır.
@@ -4728,6 +4736,7 @@ function durumDinle() {
     try { durumGeldi(s.val()); } catch (e) { console.error("state", e); }
   });
   online._durumDinleyici = { ref, fn };
+  online.durumAkis = null;
   online.sonDurum = performance.now();
 }
 function durumDinlemeyiBirak() {
@@ -4740,14 +4749,16 @@ function durumDinlemeyiBirak() {
 async function mpPush() {
   if (!online.roomId || !game.player || !game.running || !online.mode) return;
   if (document.hidden) return; // arka plandayken yazılmaz; diğerleri "Host bekleniyor" görür
-  if (!_mpPushInflight) {
-    _mpPushInflight = true;
-    kaydimiGonder().catch(() => {}).finally(() => { _mpPushInflight = false; });
+  // Yazım bir öncekinin onayını beklemez: bekleseydi gidiş-dönüşü 100 ms'yi aşan ağda (mobil veri) saniyede 10 yerine
+  // 3-5 görüntü giderdi ve karşıdaki herkes kesik kesik hareket ederdi. Bağlantı takılırsa en çok MP_YOLDA_TAVAN yazım birikir.
+  if (_mpYolda < MP_YOLDA_TAVAN) {
+    _mpYolda++;
+    kaydimiGonder().catch(() => {}).finally(() => { _mpYolda = Math.max(0, _mpYolda - 1); });
   }
   if (online.mode === "host") {
-    if (!_durumYolda) {
-      _durumYolda = true;
-      durumuGonder().catch((e) => console.error("state", e)).finally(() => { _durumYolda = false; });
+    if (_durumYolda < MP_YOLDA_TAVAN) {
+      _durumYolda++;
+      durumuGonder().catch((e) => console.error("state", e)).finally(() => { _durumYolda = Math.max(0, _durumYolda - 1); });
     }
   } else if (online.pendingEvents.length) {
     olaylariGonder();
@@ -4874,8 +4885,10 @@ async function durumuGonder() {
     if (Number.isFinite(q.value)) o.value = q.value;
     p.push(o);
   }
+  // Paralar yalnız değişince: imza gönderirken işlenir (onay beklenmediği için sonraki yazımlar yinelemesin),
+  // yazım reddedilirse silinir ve liste sonraki yazımda yeniden gider
   const imza = JSON.stringify(p);
-  if (imza !== _sonPickupImza) govde.p = p;
+  if (imza !== _sonPickupImza) { govde.p = p; _sonPickupImza = imza; }
   if (game._alindi && game._alindi.length && !online._aldYok) govde.ald = game._alindi;
   let oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
   if (!oldu && "sd" in govde) {
@@ -4896,7 +4909,7 @@ async function durumuGonder() {
     delete govde.ald;
     oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
   }
-  if (oldu && govde.p) _sonPickupImza = imza;
+  if (!oldu && govde.p && _sonPickupImza === imza) _sonPickupImza = "";
 }
 
 // İstemci: olaylar; aynı hayalete aynı aralıkta gelen vuruşlar tek olayda toplanır
@@ -4916,23 +4929,89 @@ function olaylariGonder() {
 }
 
 // --- İstemci: gelen durumu uygula ---
-// Görüntü tamponu: o.x0,y0,t0 (o an ekrandaki yer) → o.x1,y1,t1 (yeni görüntü); ARA_GECIKME_MS geriden ara değerlenir
+// Ağ saati: görüntünün geldiği an, oyun döngüsünün kare saatiyle (requestAnimationFrame zamanı) aynı eksende.
+// performance.now() yoğun karede kare saatinden ileridedir; iki ayrı saat kullanılırken her görüntüden sonraki
+// karede nesne yerinde sayıyordu (kusursuz ağda bile karelerin %13'ü).
+let _kareFarki = 0; // kare saati − performance.now() (gameLoop günceller)
+function agSaati() { return performance.now() + _kareFarki; }
+
+// Akış: bir kaynağın (kurucunun durumu, bir oyuncunun kaydı) görüntülerinin geliş düzeni ve oynatma gecikmesi.
+// Gecikme = ortalama aralık + 1,5 × sapma + 10 ms (ARA_GECIKME_MS … ARA_GECIKME_TAVAN_MS): düzenli ağda küçük,
+// düzensiz ağda bir sonraki görüntü gelene kadar hareketi sürdürecek kadar büyük.
+function akisYeni() { return { son: 0, ort: MP_PUSH_MS, sap: 15, gecikme: ARA_GECIKME_MS + 20, kare: 0 }; }
+function akisGeldi(a, t) {
+  const aralik = t - a.son;
+  if (a.son && aralik > 0 && aralik < ARA_KOPUK_MS) {
+    a.sap += (Math.abs(aralik - a.ort) - a.sap) * 0.1;
+    a.ort += (aralik - a.ort) * 0.1;
+  }
+  a.son = t;
+}
+// Kare başına bir kez: gecikme hedefe yavaşça yaklaşır (büyürken hareket en çok %20 yavaşlar, küçülürken %5 hızlanır)
+function akisGecikme(a, simdi) {
+  const hedef = Math.max(ARA_GECIKME_MS, Math.min(ARA_GECIKME_TAVAN_MS, a.ort + 1.5 * a.sap + 10));
+  const dt = a.kare ? Math.max(0, Math.min(100, simdi - a.kare)) : 0;
+  a.kare = simdi;
+  a.gecikme += Math.max(-0.05 * dt, Math.min(0.2 * dt, hedef - a.gecikme));
+  return a.gecikme;
+}
+
+// Görüntü tamponu: o._gt = { t, x, y } (son GORUNTU_SAYI görüntü, geliş zamanına göre). Ekranda (şimdi − gecikme)
+// anındaki yer çizilir: iki görüntü arasında doğrusal, sonuncudan sonra kısa süre aynı hızla ileri.
 function goruntuEkle(o, x, y, simdi) {
-  if (o.t1 === undefined || !Number.isFinite(o.x) || Math.hypot(x - o.x, y - o.y) > ISINLA_MESAFE) {
-    o.x = o.x0 = o.x1 = x; o.y = o.y0 = o.y1 = y; o.t0 = simdi - ARA_GECIKME_MS; o.t1 = simdi;
+  const b = o._gt;
+  const son = b ? b.t.length - 1 : -1;
+  if (!b || !Number.isFinite(o.x) || Math.hypot(x - b.x[son], y - b.y[son]) > ISINLA_MESAFE) {
+    o._gt = { t: [simdi], x: [x], y: [y] };
+    o.x = x; o.y = y; o._kx = 0; o._ky = 0;
     return;
   }
-  o.x0 = o.x; o.y0 = o.y; o.t0 = simdi - ARA_GECIKME_MS;
-  o.x1 = x; o.y1 = y; o.t1 = simdi;
+  // Uzun sessizlik (duran oyuncu yeniden yürüdü, bağlantı takıldı): nesne bir yazım aralığı öncesine kadar yerinde sayılır
+  if (simdi - b.t[son] > ARA_KOPUK_MS) { b.t.push(simdi - MP_PUSH_MS); b.x.push(b.x[son]); b.y.push(b.y[son]); }
+  b.t.push(simdi); b.x.push(x); b.y.push(y);
+  // Ağın bekletip art arda teslim ettiği görüntüler aynı anda gönderilmiş olamaz: öncekiler geriye, gönderildikleri
+  // aralığa çekilir (yoksa bekleyen hareket birkaç milisaniyede oynar: sıçrama)
+  for (let i = b.t.length - 2; i >= 0; i--) {
+    const ust = b.t[i + 1] - ARA_ARALIK_ALT_MS;
+    if (b.t[i] <= ust) break;
+    b.t[i] = ust;
+  }
+  while (b.t.length > GORUNTU_SAYI) { b.t.shift(); b.x.shift(); b.y.shift(); }
+  // Zaman çizgisi değiştiyse ekrandaki yer sıçramasın: fark düzeltme payına alınır, aradegerle onu eritir
+  if (o._tr !== undefined) {
+    goruntuKonum(b, o._tr);
+    o._kx = o.x - _gk.x; o._ky = o.y - _gk.y;
+  }
 }
-function aradegerle(o, simdi) {
-  if (o.t1 === undefined) return;
-  const sure = Math.max(1, o.t1 - o.t0);
-  let k = (simdi - ARA_GECIKME_MS - o.t0) / sure;
-  if (k > 1) k = 1 + Math.min(k - 1, ILERI_KESTIRIM_MS / sure); // yeni görüntü gecikirse aynı hızla biraz ileri
-  if (k < 0) k = 0;
-  o.x = o.x0 + (o.x1 - o.x0) * k;
-  o.y = o.y0 + (o.y1 - o.y0) * k;
+const _gk = { x: 0, y: 0 }; // goruntuKonum'un sonucu (kare başına nesne üretmemek için tek nesne)
+function goruntuKonum(b, tr) {
+  const t = b.t, n = t.length;
+  if (n === 1 || tr <= t[0]) { _gk.x = b.x[0]; _gk.y = b.y[0]; return; }
+  if (tr >= t[n - 1]) { // yeni görüntü gecikti: son hızla en çok ILERI_KESTIRIM_MS ileri, sonra bekle
+    const k = Math.min(tr - t[n - 1], ILERI_KESTIRIM_MS) / Math.max(1, t[n - 1] - t[n - 2]);
+    _gk.x = b.x[n - 1] + (b.x[n - 1] - b.x[n - 2]) * k;
+    _gk.y = b.y[n - 1] + (b.y[n - 1] - b.y[n - 2]) * k;
+    return;
+  }
+  let i = n - 2;
+  while (i > 0 && t[i] > tr) i--;
+  const k = (tr - t[i]) / Math.max(1, t[i + 1] - t[i]);
+  _gk.x = b.x[i] + (b.x[i + 1] - b.x[i]) * k;
+  _gk.y = b.y[i] + (b.y[i + 1] - b.y[i]) * k;
+}
+function aradegerle(o, simdi, gecikme) {
+  const b = o._gt;
+  if (!b) return;
+  const tr = simdi - (gecikme || ARA_GECIKME_MS);
+  goruntuKonum(b, tr);
+  if (o._kx || o._ky) {
+    const s = Math.exp(-Math.max(0, simdi - (o._gkare || simdi)) / ARA_DUZELTME_MS);
+    o._kx = Math.abs(o._kx * s) < 0.05 ? 0 : o._kx * s;
+    o._ky = Math.abs(o._ky * s) < 0.05 ? 0 : o._ky * s;
+  }
+  o._gkare = simdi; o._tr = tr;
+  o.x = _gk.x + (o._kx || 0);
+  o.y = _gk.y + (o._ky || 0);
 }
 
 function durumGeldi(st) {
@@ -4940,6 +5019,8 @@ function durumGeldi(st) {
   const simdi = performance.now();
   online.sonDurum = simdi;
   if (!st) return;
+  const ag = agSaati(); // görüntü zamanı kare saatinde (ara değerleme onunla yürür)
+  akisGeldi(online.durumAkis || (online.durumAkis = akisYeni()), ag);
   // Değerli toplama onayları: host yalnız ilk toplayanın kimliğini yazar
   const ald = st.ald ? (Array.isArray(st.ald) ? st.ald : Object.values(st.ald)) : [];
   for (const e of ald) {
@@ -4990,7 +5071,7 @@ function durumGeldi(st) {
     g.isShooter = !!s.isShooter;
     g.r = g.isBoss ? 44 : (g.size <= 30 ? 14 : 22);
     g.frozenUntil = s.frozen ? simdi + 300 : 0;
-    goruntuEkle(g, s.x, s.y, simdi);
+    goruntuEkle(g, s.x, s.y, ag);
     yeni.push(g);
   }
   for (const g of eski.values()) hayaletGitti(g);
@@ -5002,7 +5083,7 @@ function durumGeldi(st) {
   game.enemyProjectiles = diziyeCevir(st.e).filter((s) => !online.vuranlar.has(s.i)).map((s) => {
     const p = eskiE.get(s.i) || { _idx: s.i };
     p.vx = s.vx; p.vy = s.vy; p.isBoss = !!s.isBoss; p.life = 1;
-    goruntuEkle(p, s.x, s.y, simdi);
+    goruntuEkle(p, s.x, s.y, ag);
     return p;
   });
 
@@ -5082,9 +5163,11 @@ function istemciOl() {
   stopEventsListener();
   game.gec1 = null; // host geçişi istemcide yarıda kalmasın
   if (typeof gec1BannerKapat === "function") gec1BannerKapat();
-  for (const g of game.ghosts) g._idx = kimlik(g);
+  // Kurucuyken yerel yürüyen nesnelerin eski görüntü tamponu geçersiz: ilk durumda yeniden kurulur
+  for (const g of game.ghosts) { g._idx = kimlik(g); g._gt = undefined; g._tr = undefined; }
   for (const p of game.pickups) p._idx = kimlik(p);
-  for (const p of game.enemyProjectiles) p._idx = kimlik(p);
+  for (const p of game.enemyProjectiles) { p._idx = kimlik(p); p._gt = undefined; p._tr = undefined; }
+  online.durumAkis = null;
   online.sonDurum = performance.now();
   durumDinle();
 }
@@ -5404,7 +5487,9 @@ function uzakOyunculariGuncelle(players) {
     if (typeof np.facing === "number") rp.facing = np.facing;
     if (typeof np.x === "number" && typeof np.y === "number" && (np.x !== rp.sx || np.y !== rp.sy || np.walk !== rp.sw)) {
       rp.sx = np.x; rp.sy = np.y; rp.sw = np.walk;
-      goruntuEkle(rp, np.x, np.y, simdi);
+      const ag = agSaati();
+      akisGeldi(rp.akis || (rp.akis = akisYeni()), ag);
+      goruntuEkle(rp, np.x, np.y, ag);
     }
     yeni[uid] = rp;
   }
@@ -7535,6 +7620,7 @@ function readKeyboardInput() {
 function gameLoop(now, no) {
   if (!game.running || no !== _donguNo) return;
   const kareBas = performance.now();
+  _kareFarki = now - kareBas;
   // rAF'in kare zamanı startGame'de kurulan lastFrame'den eski olabilir: eksi dt efekt sürelerini geri sarmasın (DT0)
   const dt = Math.max(0, Math.min(0.05, (now - game.lastFrame) / 1000));
   game.lastFrame = now;
@@ -8207,12 +8293,13 @@ function update(dt, now) {
 
   // ========== CLIENT-ONLY: ara değerleme + invuln + hayalet-temas + düşman mermisi temas + güç hasarları ==========
   if (online.mode === "client") {
-    // Host'un görüntüleri ARA_GECIKME_MS geriden ara değerlenir (sıçramasız, akıcı hareket)
+    // Host'un görüntüleri akışın gecikmesi kadar geriden ara değerlenir (sıçramasız, akıcı hareket)
+    const dg = akisGecikme(online.durumAkis || (online.durumAkis = akisYeni()), now);
     for (const g of game.ghosts) {
-      aradegerle(g, now);
+      aradegerle(g, now, dg);
       hayaletSesi(g, now);
     }
-    for (const p of game.enemyProjectiles) aradegerle(p, now);
+    for (const p of game.enemyProjectiles) aradegerle(p, now, dg);
     if (game.player.invuln > 0) game.player.invuln -= dt;
     const cpower = getActivePower();
     const cghostMode = cpower && cpower.type === "kent";
@@ -8291,7 +8378,7 @@ function update(dt, now) {
   if (online.mode) {
     for (const rp of Object.values(online.remotePlayers)) {
       const ox = rp.x, oy = rp.y;
-      aradegerle(rp, now);
+      aradegerle(rp, now, rp.akis ? akisGecikme(rp.akis, now) : 0);
       const yurudu = Number.isFinite(ox) && Math.hypot(rp.x - ox, rp.y - oy) > 20 * dt;
       rp.yurume = (yurudu && !rp.dead) ? (rp.yurume || 0) + dt : 0;
     }

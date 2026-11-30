@@ -1442,6 +1442,124 @@ def balik_turleri(liste):
     print(f'✓ F01 (balık türleri: 6, ölçek {oran:.4f})')
 
 
+# Haritalarda gezen hayvanlar (gorsel/hamhayvan, CHATGPT-ISTEMI-HAYVAN.md, HAYVAN-SARTNAME.md): pafta 6 sütun × 3 satır,
+# her satır bir tür, parçalar soldan sağa sabit sırada. Hareketi kod verir (kare kare animasyon yok): gövde, baş, bacaklar, kuyruk
+# ayrı resimdir, 6. parça yatan/dinlenen bütün hayvandır. Tablo: pafta → [(tür, tip, oyundaki ayakta yükseklik px)] (üstten alta).
+HAMHAYVAN = os.path.join(KOK, 'gorsel', 'hamhayvan')
+HAYVAN_PARCALAR = {'D': ['govde', 'bas', 'on-bacak', 'arka-bacak', 'kuyruk', 'yatan'],  # dört ayaklı
+                   'K': ['govde', 'bas', 'bacak', 'kanat', 'kuyruk', 'yatan']}          # kuş
+HAYVAN_PAFTALAR = {
+    'HY01': [('tiftik-kecisi', 'D', 50), ('zebra', 'D', 76), ('geyik', 'D', 67)],   # pilot: Türkiye, Kenya, Japonya
+    'HY02': [('van-kedisi', 'D', 29), ('devekusu', 'K', 99), ('turna', 'K', 76)],
+}
+HAYVAN_YATAN_ORAN = 0.85  # yatan pozun uzunluğu / ayaktaki dizilişin uzunluğu (pilotta gözle ayarlandı)
+HAYVAN_KAT = 3  # resim, oyundaki boyun bu kadar katı (3× ekranda net)
+# Parçanın gövdeye tutunduğu yer: gövde resminin kutusuna oranla [x, y]. Tür adıyla verilen değer tipin varsayılanını ezer.
+HAYVAN_TUTUNMA = {
+    'D': {'bas': (0.84, 0.30), 'on-bacak': (0.74, 0.62), 'arka-bacak': (0.20, 0.62), 'kuyruk': (0.05, 0.28)},
+    'K': {'bas': (0.80, 0.28), 'bacak': (0.50, 0.78), 'kanat': (0.58, 0.38), 'kuyruk': (0.10, 0.45)},
+}
+HAYVAN_TUTUNMA_TUR = {}
+# Parçanın kendi mafsalı resimden ölçülür: bas → alt %22'lik dilimin ağırlık merkezi (boyun kökü), bacak → üst %15,
+# kuyruk (D) → sağ %25 ile üst %40'ın kesişimi, kuyruk (K) → sağ %20, kanat → alt %25 ile sağ yarının kesişimi.
+HAYVAN_MAFSAL = {'bas': (0, 0.78, 1, 1), 'on-bacak': (0, 0, 1, 0.15), 'arka-bacak': (0, 0, 1, 0.15), 'bacak': (0, 0, 1, 0.15),
+                 'kuyruk': (0.75, 0, 1, 0.4), 'kuyruk-K': (0.8, 0, 1, 1), 'kanat': (0.5, 0.75, 1, 1)}
+
+
+def _hayvan_mafsal(parca, ad, tip):
+    """Parçanın mafsalı, parça kutusuna oranla [x, y]: tarif edilen dilimdeki opak piksellerin ağırlık merkezi."""
+    import numpy as np
+    a = np.asarray(parca.getchannel('A')) > 40
+    h, w = a.shape
+    x0, y0, x1, y1 = HAYVAN_MAFSAL['kuyruk-K' if (ad == 'kuyruk' and tip == 'K') else ad]
+    dilim = a[int(y0 * h):max(int(y0 * h) + 1, int(y1 * h)), int(x0 * w):max(int(x0 * w) + 1, int(x1 * w))]
+    ys, xs = np.nonzero(dilim)
+    if not len(xs):
+        return [round((x0 + x1) / 2, 4), round((y0 + y1) / 2, 4)]
+    return [round((xs.mean() + int(x0 * w)) / w, 4), round((ys.mean() + int(y0 * h)) / h, 4)]
+
+
+def hayvan_parcalarini_bul(resim, satir_sayisi=3, adet=6):
+    """Paftadaki parçaları bağlı bileşenlerden bulur: satır satır (üstten alta), her satırda soldan sağa kutular.
+    Küçük kopuk kırıntılar (toplam opak alanın binde 1,5'inden küçük) silinir; yakın duran bileşenler (≤ 6 px) tek parça sayılır."""
+    import numpy as np
+    from scipy import ndimage
+    a = np.asarray(resim.getchannel('A'))
+    dolu = ndimage.binary_dilation(a > 40, iterations=3)
+    etiket, n = ndimage.label(dolu, structure=np.ones((3, 3)))
+    alan = ndimage.sum(a > 40, etiket, range(1, n + 1))
+    kutular = ndimage.find_objects(etiket)
+    satirlar = [[] for _ in range(satir_sayisi)]
+    maske = np.zeros_like(a, dtype=bool)
+    for i, k in enumerate(kutular):
+        if alan[i] < alan.sum() * 0.0015:
+            continue
+        y0, y1, x0, x1 = k[0].start, k[0].stop, k[1].start, k[1].stop
+        s = min(satir_sayisi - 1, int(((y0 + y1) / 2) / (a.shape[0] / satir_sayisi)))
+        satirlar[s].append((x0, y0, x1, y1, i + 1))
+        maske |= etiket == i + 1
+    temiz = resim.copy()
+    temiz.putalpha(Image.fromarray(np.where(maske, a, 0).astype('uint8')))
+    for s in satirlar:
+        s.sort(key=lambda k: (k[0] + k[2]) / 2)
+    return temiz, etiket, satirlar
+
+
+def hayvan_paftalari(liste, hayvan):
+    import numpy as np
+    for pafta, turler in HAYVAN_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMHAYVAN, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        if resim.size != (1536, 1024):
+            sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
+        temiz, etiket, satirlar = hayvan_parcalarini_bul(resim, len(turler))
+        for (tur, tip, boy), kutular in zip(turler, satirlar):
+            adlar = HAYVAN_PARCALAR[tip]
+            if len(kutular) != len(adlar):
+                sys.exit(f'{pafta} {tur}: satırda {len(kutular)} parça bulundu, {len(adlar)} olmalı (parçalar birbirine değiyor ya da '
+                         f'eksik): paftayı yeniden ürettir')
+            parcalar = {}
+            for ad, (x0, y0, x1, y1, no) in zip(adlar, kutular):
+                if x0 <= 1 or y0 <= 1 or x1 >= 1535 or y1 >= 1023:
+                    sys.exit(f'{pafta} {tur}-{ad} pafta kenarına değiyor: paftayı yeniden ürettir')
+                # yalnız bu bileşenin pikselleri (komşu parçanın kutuya giren ucu alınmaz)
+                p = temiz.crop((x0, y0, x1, y1))
+                kendi = (etiket[y0:y1, x0:x1] == no)
+                alfa = np.asarray(p.getchannel('A'))
+                p.putalpha(Image.fromarray(np.where(kendi, alfa, 0).astype('uint8')))
+                kutu = p.getbbox()
+                parcalar[ad] = p.crop(kutu)
+            # Ayakta yükseklik: parçalar tutunma noktalarına göre dizilince başın tepesinden ayağın altına
+            g = parcalar['govde']
+            tut = dict(HAYVAN_TUTUNMA[tip]); tut.update(HAYVAN_TUTUNMA_TUR.get(tur, {}))
+            yer, ust, alt, sol, sag = {}, 0.0, float(g.height), 0.0, float(g.width)
+            for ad in adlar[1:-1]:
+                m = _hayvan_mafsal(parcalar[ad], ad, tip)
+                yer[ad] = [tut[ad][0], tut[ad][1], m[0], m[1]]
+                if ad == 'kanat':
+                    continue  # açık kanat yalnız uçarken çizilir, boya girmez
+                y = tut[ad][1] * g.height - m[1] * parcalar[ad].height
+                ust, alt = min(ust, y), max(alt, y + parcalar[ad].height)
+                x = tut[ad][0] * g.width - m[0] * parcalar[ad].width
+                sol, sag = min(sol, x), max(sag, x + parcalar[ad].width)
+            oran = boy * HAYVAN_KAT / (alt - ust)
+            # Yatan poz: ChatGPT bütün hayvanı parçalardan küçük çiziyor; uzunluğu ayaktaki hayvanın uzunluğunun 0,85'ine getirilir
+            yatan_oran = HAYVAN_YATAN_ORAN * (sag - sol) * oran / parcalar['yatan'].width
+            for ad in adlar:
+                p = parcalar[ad]
+                o = yatan_oran if ad == 'yatan' else oran
+                p = p.resize((max(1, round(p.width * o)), max(1, round(p.height * o))), Image.LANCZOS)
+                anahtar = f'hayvan-{tur}-{ad}'
+                p.save(os.path.join(CIKTI, f'{anahtar}.webp'), 'WEBP', quality=88, method=6)
+                liste[anahtar] = [p.width, p.height]
+            hayvan[tur] = {'tip': tip, 'boy': boy, 'yer': yer}
+            print(f'✓ {pafta} (hayvan: {tur}, ölçek {oran:.4f})')
+
+
 def ek_kes():
     """Yalnız ek paftaları (K01–K04) ve hatıraları (H01–H09) keser; öbür görsellere dokunmaz, liste.js'e ekler.
     Kullanım: python3 hayalet-avcilari/araclar/gorsel_kes.py --ek [PAFTA …]  (pafta verilirse yalnız onlar kesilir)"""
@@ -1450,6 +1568,7 @@ def ek_kes():
     al = lambda ad: json.loads(re.search(r'const ' + ad + r' = (\{.*?\});', metin, re.S).group(1))
     liste, govde, namlu = al('GORSEL_LISTESI'), al('ANIM_GOVDE'), al('NAMLU_UCU')
     parca_yer = al('PARCA_YER') if 'const PARCA_YER = ' in metin else {}
+    hayvan = al('HAYVAN_PARCA') if 'const HAYVAN_PARCA = ' in metin else {}
     eski_anim = dict(ANIMASYON)
     # K/R animasyonları her zaman; öbürleri (N…) yalnız adıyla seçilince (--ek N14): bütün N kesimi uzun sürer
     ANIMASYON.clear(); ANIMASYON.update({k: v for k, v in eski_anim.items() if k[0] in 'KR' or (SECILI and k in SECILI)})
@@ -1457,6 +1576,7 @@ def ek_kes():
     ANIMASYON.clear(); ANIMASYON.update(eski_anim)
     parca_paftalari(liste, parca_yer)
     balik_turleri(liste)
+    hayvan_paftalari(liste, hayvan)
     ek_hucreler(liste)
     yol_hucreleri(liste)
     doku_hucreleri(liste)
@@ -1491,6 +1611,10 @@ def ek_kes():
         if parca_yer:
             f.write('// Parça resimlerinin yeri (pr-<obje>-<parça>): parça kutusunun merkezi, taban kutusuna oranla [x, y]\n')
             f.write('const PARCA_YER = ' + json.dumps(parca_yer, ensure_ascii=False, sort_keys=True) + ';\n')
+        if hayvan:
+            f.write('// Gezen hayvanlar (hayvan-<tür>-<parça>): tip D dört ayaklı / K kuş, boy = oyunda ayakta yükseklik (px), yer[parça] =\n')
+            f.write('// [gövde kutusuna oranla tutunma x, y, parça kutusuna oranla mafsal x, y]\n')
+            f.write('const HAYVAN_PARCA = ' + json.dumps(hayvan, ensure_ascii=False, sort_keys=True) + ';\n')
     print(f'{len(liste)} görsel (ek kesim)')
 
 

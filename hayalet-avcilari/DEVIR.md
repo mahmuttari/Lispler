@@ -60,6 +60,18 @@
 - yolculuk-perf (uzun harita ≈2× kare) ve uc-avci Kornet kristali HEAD'de de kırmızı; eşikler gevşetilmedi.
 - GRS2, defterde fener resmi 50. parçayı örtüyor, çevrimiçi uzak avcılar için kule solması yok, muzik.test DE ek yeri (Mac).
 
+## 30 Kasım 2026 (bulut) — gezen hayvanlar ve fare/yarasa kaçışları: şartname + istemler + pilot (KOD YAZILMADI)
+- Kullanıcı: "her ülkenin kendine has hayvanları … çayırlarda yürürken, otlarken, yatarken … yaklaşınca hareketlensin, büyüklükleri
+  oranlı olsun, hareketleri kod sağlasın"; "fare ve yarasalar çok hızlı, yavaşlat, en az 5'er çeşit kaçış, aynı olduğu anlaşılmasın".
+- **Şartname:** `gorsel/HAYVAN-SARTNAME.md` (42 tür / 51 ülke, boy tablosu, parça ve mafsal düzeni, durumlar, tepkiler, yerleşim,
+  başarım bütçesi, fare/yarasa bulguları ve 6 + 6 kaçış biçimi, kodlama görevleri ve sınamalar).
+- **İstemler:** `gorsel/CHATGPT-ISTEMI-HAYVAN.md` (HY01–HY14; pafta 6 sütun × 3 satır, satır başına bir tür). Üretim:
+  `CODEX_ISTEM=CHATGPT-ISTEMI-HAYVAN.md CODEX_CIKIS=<kök>/hayalet-avcilari/gorsel/hamhayvan python3 araclar/codex_gorsel.py HY03 …`
+- **Pilot:** HY01 (tiftik keçisi, zebra, benekli geyik) ve HY02 (Van kedisi, devekuşu, turna) üretildi ve kesildi:
+  `www/gorsel/hayvan-<tür>-<parça>.webp` (36 resim), `liste.js` → `HAYVAN_PARCA`. Kesim: `python3 araclar/gorsel_kes.py --ek HY01 HY02`
+  (`HAYVAN_PAFTALAR`; yeni pafta buraya eklenir). Oyun bu resimleri henüz kullanmıyor.
+- **Kalan:** kullanıcının pilot onayı → HY03–HY14 üretimi → HAY1-1…7 ve YUV3-1…2 kod görevleri (şartname §8).
+
 ## 30 Kasım 2026 (bulut) — "online oynarken katılımcı oyuncular çok donuyor" (YAYINLANMADI, sürüm numarası değişmedi)
 - **Kök neden 1 (saat):** görüntünün geliş anı `performance.now()`, ara değerleme kare saatiyle yürüyordu; her görüntüden
   sonraki karede hayaletler ve öbür oyuncular yerinde sayıyordu (kusursuz ağda bile karelerin ~%13'ü). **Kök neden 2

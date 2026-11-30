@@ -1,4 +1,64 @@
-# Hayalet Avcıları: devir notu (29 Kasım 2026, gece)
+# Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
+
+## 30 Kasım 2026 sabah (bulut) — DEVAM EDEN İŞ: izometrik pilot (Türkiye), yatay ekran, sonra Ülkeler serisi
+
+### Durum bir bakışta
+- **Yayında:** Play 3.22.1 (62), üretim %100 (koşu 46301558870); mağaza görselleri 7 dilde 8 kare (koşu 46351140621).
+  Firebase kuralları 3.22.0'dan beri değişmedi. Bu sürüm **yedektir, bozulmayacak** (kullanıcı kararı aşağıda).
+- **Dal:** `ccr-e316a7ca-5sw0ow` (Lispler, taslak PR #14). Son commit'ler: 310efb4 mağaza görselleri, 99e0e86/95d3c61 görsel
+  yayını, db9cd33 pilot tasarımı + I01 istemi + codex_gorsel.py seçenekleri, I01 ham paftası, yatay ölçüler.
+- **Bekleyen kullanıcı kararı:** izometrik ilk paftanın (I01) üslup ve açı onayı. Onay gelmeden öbür paftalar üretilmez.
+- **Deneme sayfası (sürüm 12):** https://claude.ai/artifact/NDdQxYtSfSb1hZzeGPdaCF — bugünkü 3.22.1 + altta
+  "👁 Görünüm" düğmesi (Eğik kamera → İzometrik → Tepe). Yatay telefonda kamera 0,66 ölçekle uzak, tuşlar küçük.
+
+### Kullanıcının kararları (sözleriyle, sırasıyla)
+1. Klasik mod için "ilerleme ve kaldığı yerden devam" istendi; konuşma şuraya vardı: oyunda **Rastgele mod** (bugünkü
+   "Oyna"), **Dünya Turu** ve **Ülkeler serisi** ayrı olacak ("Ülkeler serisi zaten her ülkenin kendi içinde 10 ya da 20'şer
+   bölüm"; amaç "insanlar merak etsin diğer ülkeler nasıl diye"; ileride ülkenin turistik yerlerine özel bölümler: Pamukkale,
+   Yellowstone). Seriler **Dünya Turu damgasıyla açılır** ("B olsun, Dünya Turu'na bağlı açılsın"). Rastgele modun kalıp
+   kalmayacağı kesinleşmedi (öneri: küçük "Hızlı oyun" düğmesi; çevrimiçi odalar ve Şampiyonlar ona dayanıyor).
+2. "ancak başlamadan önce diablo 2 tarzı yatık görünüme de geçmemiz gerek" → deneme görüntüleri ve oynanabilir deneme
+   (eğik / izometrik / tepe) gösterildi.
+3. "oyunu yatay oluşturalım sadece yatay oynansın".
+4. "Mevut önceki son hali bozmadan bir bölümü tüm görselleri ile üretelim yatılığa uygun şekilde sadece o bölümde denene
+   açalım önceki sürüm hiç bozulmadan yedekte kalsın" → pilot: **Türkiye**, **izometrik** ("İlerle").
+5. "Önce ilk paftayı göster, onaylayınca devam et".
+6. Telefonda yatay deneme: "Ekran çok kalabalık bence biraz daha uzaktan bakılmalı tuşlar biraz küçülmeli" → deneme
+   sayfası sürüm 12 (görüş ölçeği 0,66; joystick 104, çanta 68, güç düğmesi 44 px). Kullanıcı yeni hâlini henüz yorumlamadı.
+
+### İzometrik pilot — belgeler ve dosyalar
+- **Tasarım (okunmadan işe başlanmaz):** `docs/superpowers/specs/2026-11-30-hayalet-izometrik-pilot-design.md`.
+  Envanter (89 anahtar), yalıtım (`hayalet-avcilari/pilot/`, `www/` ve Play derlemesi değişmez), izdüşüm, ayak izi
+  çarpışması (yalnız pilotta), izometrik ekrana göre görüş kuralları, yatay ölçüler, 3D avcı kamerası, sınamalar.
+  Gözden geçirici soruları ve Claude'un kararları belgede işaretli.
+- **İş planı henüz yazılmadı:** I01 onayından sonra `superpowers:writing-plans` ile
+  `docs/superpowers/plans/2026-11-30-hayalet-izometrik-pilot.md` yazılacak, sonra uygulanacak.
+- **İstemler:** `gorsel/CHATGPT-ISTEMI-IZO.md` (ortak izometrik kurallar + I01). Üretim:
+  `CODEX_ISTEM=CHATGPT-ISTEMI-IZO.md CODEX_CIKIS=<kök>/hayalet-avcilari/pilot/ham python3 araclar/codex_gorsel.py I01`
+  (`codex_gorsel.py`ye eklenen iki ortam değişkeni; verilmezse bugünkü gibi UYUM/hamzemin).
+- **I01 ham paftası:** `pilot/ham/I01.png` (1536 × 1024, saydam). Ayasofya, Selimiye, Galata, Kız Kulesi, Pamukkale
+  köşeden, 2:1 elmas tabanlı, üslup bugünküyle tutarlı. Kusurlar: **Celsus neredeyse önden** çizilmiş (cephe çapraz değil,
+  nişlerde heykel var); Selimiye minareleri pafta kenarına çok yakın. Onay gelirse Celsus tek başına yeniden çizdirilir.
+- **Kalan paftalar (tahmin 7–8):** ülke objeleri (`ulke-TR-1/2`), aile KS duvar/kule (iki yön), köprü açık/kapalı + arena
+  kapısı, 9 süs (donatı) + çalı, sandık (2 boy, taban/kapak) + ev KS + 3 yuva + 2 tabela, zemin dokuları (tam tepeden düz),
+  zemin süsleri (tam tepeden düz çıkartma). Kesim pilot/gorsel/'e, taban/ayak izi ölçümü pilot/gorsel/liste.js'e.
+- **Deneme kodu (depoda, oyuna girmez):** `pilot/deneme/yatik-deneme.js` (deneme sayfasındaki görünüm düğmesi:
+  render/update/readKeyboardInput sarmalayıcı, iki geçişli çizim, izometrik girdi çevirisi, yatay ölçek ve küçük tuşlar),
+  `pilot/deneme/yatik-oyna.mjs` (üç görünümü tarayıcıda oynatıp ölçer), `pilot/deneme/envanter.mjs` (bir bölümde çizilen
+  bütün resim anahtarlarını çıkarır). Deneme sayfası şöyle kuruldu: `www/` kopyası + `yatik-deneme.js` ve `index.html`'de
+  `ses-sentez.js` satırından sonra `<script src="yatik-deneme.js"></script>` → `python3 araclar/deneme_hazirla.py <çıkış> <kopya/www>`
+  → `node araclar/deneme-sina.mjs <çıkış>` → yalnız değişen dosyalar artifact'a.
+- **Ölçümler:** deneme kodunda izometrik 33 ms/kare (tepe ve eğik 16,7) — genişletilmiş çizim alanı ve nesne başına
+  `engelleriCiz` çağrısı yüzünden; pilot tasarımı (§9.7) bunları doğrudan önbellekten basarak çözer.
+
+### Bu oturumda ayrıca
+- `/dev/null` kazası (29 Kasım gece) zararsız kapandı; bir daha olmasın: komutlarda `/dev/null`'ü silen hiçbir şey yazılmaz.
+- Fable kullanım sınırı 3 Aralık 05:00 UTC'ye kadar; o güne dek akıl yürütme ve sınamayı Opus yönetir (kullanıcı kararı).
+  Kod Codex (`codex exec`), Evren son günlerde 429/502 veriyor.
+
+### Açık kalanlar (eskiden)
+- yolculuk-perf (uzun harita ≈2× kare) ve uc-avci Kornet kristali HEAD'de de kırmızı; eşikler gevşetilmedi.
+- GRS2, defterde fener resmi 50. parçayı örtüyor, çevrimiçi uzak avcılar için kule solması yok, muzik.test DE ek yeri (Mac).
 
 ## 29 Kasım 2026 gece (bulut) — "Zemin takılmasını da düzelt, sonra yayınla" · 3.22.1 (62)
 - **d4a7488 ZEM-T:** zemin parçası (telefonda 1024² tuval) artık adım adım kuruluyor (parcaAdimlari / yolBenekleriAdim

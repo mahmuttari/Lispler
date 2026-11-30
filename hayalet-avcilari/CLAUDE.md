@@ -14,6 +14,8 @@
   üretmez ya da çizmez (PIL, SVG, kod çizimi dahil). Yaptığı yalnız şunlar: ChatGPT istemini yazmak, gelen paftayı kesmek
   ve oyuna bağlatmak. Akıl yürüten işler (şartname, inceleme, hata ayıklama planı) Fable modeliyle alt ajana verilir. Kod
   Evren'e (deepseek-v4.1-flash, glm-5.3) ya da NVIDIA modellerine yazdırılır.
+  **Güncelleme (kullanıcı, 30 Kasım 2026): "Fable'ı daha az kullan, daha verimli çalış."** Alt ajanlar varsayılan olarak Sonnet;
+  Fable yalnız gerçekten zor akıl yürütmede (ör. kök nedeni belirsiz ölçüm gerektiren hata ayıklama). Görev tanımları kısa ve dar tutulur.
 - **Kod:** Oyun kodunu Evren yazar; Claude şartname, inceleme, sınama, commit ve belge işini yapar. Birkaç satırlık düzeltme doğrudan.
   Evren hesabı aynı anda en çok 1 istek kabul eder (26 Kasım 2026 akşamı ölçüldü; ikinci istek "model yoğun" hatası alır).
 - **Yayın:** Kullanıcı açıkça **"yayınla"** demeden Play'e hiçbir şey yüklenmez, yayınlanmaz, incelemeye gönderilmez ("gönder",

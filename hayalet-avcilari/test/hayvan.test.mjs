@@ -77,12 +77,17 @@ try {
   const yer = {};
   for (const k of ['TR', 'KE', 'JP', 'TH']) {
     yer[k] = await p.evaluate((kod) => {
+      // TH: resmi olmayan türü taklit et (bütün türlerin resmi geldi; fil geçici olarak resimsiz sayılır)
+      const filYedek = kod === 'TH' ? HAYVAN_PARCA.fil : null;
+      if (kod === 'TH') { delete HAYVAN_PARCA.fil; delete _hyTurler.fil; }
+      try {
       __ulke(kod);
       const ilk = __yerler(); hayvanlariKur(); const iki = __yerler();
       const gr = new Set(HY.liste.map((h) => h.grup)).size;
       const kutu = HY.liste.map((h) => [h.kod, h.boy, HAYVAN_TUR[h.kod].boyPx]);
       const kotu = HY.liste.filter((h) => !hayvanUygun(h.x, h.y, h.r, HAYVAN_TUR[h.kod].kum)).length;
       return { ilk, iki, gr, kutu, kotu, n: HY.liste.length };
+      } finally { if (filYedek) { HAYVAN_PARCA.fil = filYedek; delete _hyTurler.fil; } }
     }, k);
   }
   sina('TR, KE, JP: aynı bölümde iki kur aynı yerleri verir', () => {
@@ -239,12 +244,15 @@ try {
   // --- klasik tema: Yeşil Orman'da tür yoksa boş; resmi olan tür varsa yerleşir; öbür temalar boş
   const kl = await p.evaluate(() => {
     const r = {};
+    // Bütün türlerin resmi geldi: önce tavşan ve sincap geçici olarak resimsiz sayılır, sonra gerçek resimleri geri konur
+    const yedek = { tavsan: HAYVAN_PARCA.tavsan, sincap: HAYVAN_PARCA.sincap };
+    delete HAYVAN_PARCA.tavsan; delete HAYVAN_PARCA.sincap; delete _hyTurler.tavsan; delete _hyTurler.sincap;
     r.orman0 = __klasik(2); r.ormanAd = getTheme().name;
-    HAYVAN_PARCA.tavsan = HAYVAN_PARCA.zebra; HAYVAN_PARCA.sincap = HAYVAN_PARCA.geyik;
+    HAYVAN_PARCA.tavsan = yedek.tavsan || HAYVAN_PARCA.zebra; HAYVAN_PARCA.sincap = yedek.sincap || HAYVAN_PARCA.geyik;
+    delete _hyTurler.tavsan; delete _hyTurler.sincap;
     r.orman1 = __klasik(2);
     r.kodlar = [...new Set(HY.liste.map((h) => h.kod))];
     r.sato = __klasik(1); r.satoAd = getTheme().name;
-    delete HAYVAN_PARCA.tavsan; delete HAYVAN_PARCA.sincap; delete _hyTurler.tavsan; delete _hyTurler.sincap;
     return r;
   });
   sina('Yeşil Orman: resimsiz tür atlanır, resmi gelince yerleşir; diğer temalar hayvansız', () => {

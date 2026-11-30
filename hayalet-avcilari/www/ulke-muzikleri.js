@@ -1,5 +1,6 @@
-/* HAYALET AVCILARI — DÜNYA TURU MÜZİKLERİ (3.14.0). araclar/muzik_kes.py üretir; elle düzenlenmez.
-   bas/son: döngünün loopStart/loopEnd değeri (sn); girisSure: teaser süresi. Ek tasarım §7. */
+/* HAYALET AVCILARI — DÜNYA TURU MÜZİKLERİ (3.15.0). araclar/muzik_kes.py üretir; elle düzenlenmez.
+   bas/son: döngünün loopStart/loopEnd değeri (sn); girisSure: teaser süresi. Ülke başına ya da tek giriş
+   (eski biçim) ya da `surumler` listesi (iki sürüm; oyun girişte sırayla çalar). Ek tasarım §7. */
 window.ULKE_MUZIKLERI = {
   AF: { dongu: "muzik/AF-dongu.ogg", bas: 0.105, son: 30.24577, giris: "muzik/AF-giris.ogg", girisSure: 5.2635, tempo: 103.44 },
   AO: { dongu: "muzik/AO-dongu.ogg", bas: 0.1, son: 30.57208, giris: "muzik/AO-giris.ogg", girisSure: 4.9616, tempo: 124.22 },
@@ -16,7 +17,10 @@ window.ULKE_MUZIKLERI = {
   EG: { dongu: "muzik/EG-dongu.ogg", bas: 0.1025, son: 31.3299, giris: "muzik/EG-giris.ogg", girisSure: 5.4028, tempo: 100.0 },
   ES: { dongu: "muzik/ES-dongu.ogg", bas: 0.11, son: 28.02852, giris: "muzik/ES-giris.ogg", girisSure: 5.2402, tempo: 103.75 },
   ET: { dongu: "muzik/ET-dongu.ogg", bas: 0.1, son: 29.21079, giris: "muzik/ET-giris.ogg", girisSure: 5.217, tempo: 74.36 },
-  FR: { dongu: "muzik/FR-dongu.ogg", bas: 0.1125, son: 28.91271, giris: "muzik/FR-giris.ogg", girisSure: 5.4028, tempo: 99.84 },
+  FR: { surumler: [
+      { dongu: "muzik/FR-1-dongu.ogg", bas: 0.105, son: 33.21627, giris: "muzik/FR-1-giris.ogg", girisSure: 5.3332, tempo: 145.03 },
+      { dongu: "muzik/FR-2-dongu.ogg", bas: 0.105, son: 28.49231, giris: "muzik/FR-2-giris.ogg", girisSure: 5.3331, tempo: 143.97 },
+  ] },
   GB: { dongu: "muzik/GB-dongu.ogg", bas: 0.1025, son: 32.99615, giris: "muzik/GB-giris.ogg", girisSure: 5.0081, tempo: 94.21 },
   GH: { dongu: "muzik/GH-dongu.ogg", bas: 0.1, son: 32.41262, giris: "muzik/GH-giris.ogg", girisSure: 5.2403, tempo: 104.01 },
   ID: { dongu: "muzik/ID-dongu.ogg", bas: 0.1, son: 31.74335, giris: "muzik/ID-giris.ogg", girisSure: 5.1474, tempo: 90.99 },
@@ -34,7 +38,10 @@ window.ULKE_MUZIKLERI = {
   MY: { dongu: "muzik/MY-dongu.ogg", bas: 0.1, son: 27.90933, giris: "muzik/MY-giris.ogg", girisSure: 5.2635, tempo: 103.48 },
   MZ: { dongu: "muzik/MZ-dongu.ogg", bas: 0.1, son: 31.50052, giris: "muzik/MZ-giris.ogg", girisSure: 5.1242, tempo: 122.26 },
   NG: { dongu: "muzik/NG-dongu.ogg", bas: 0.105, son: 29.98977, giris: "muzik/NG-giris.ogg", girisSure: 4.9616, tempo: 96.53 },
-  PE: { dongu: "muzik/PE-dongu.ogg", bas: 0.1125, son: 31.31038, giris: "muzik/PE-giris.ogg", girisSure: 5.4028, tempo: 100.04 },
+  PE: { surumler: [
+      { dongu: "muzik/PE-1-dongu.ogg", bas: 0.1025, son: 30.28231, giris: "muzik/PE-1-giris.ogg", girisSure: 4.9384, tempo: 79.92 },
+      { dongu: "muzik/PE-2-dongu.ogg", bas: 0.1025, son: 33.1866, giris: "muzik/PE-2-giris.ogg", girisSure: 5.0313, tempo: 108.93 },
+  ] },
   PH: { dongu: "muzik/PH-dongu.ogg", bas: 0.1, son: 33.47681, giris: "muzik/PH-giris.ogg", girisSure: 5.0777, tempo: 93.48 },
   PK: { dongu: "muzik/PK-dongu.ogg", bas: 0.1, son: 28.06756, giris: "muzik/PK-giris.ogg", girisSure: 5.2635, tempo: 102.99 },
   PL: { dongu: "muzik/PL-dongu.ogg", bas: 0.1, son: 27.36954, giris: "muzik/PL-giris.ogg", girisSure: 5.1939, tempo: 105.51 },

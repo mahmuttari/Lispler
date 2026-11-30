@@ -138,8 +138,10 @@ Deneme kanıtı: `S/yatik/` atılacak denemesi (oyunun kendi çizimiyle iki geç
   - Yolculuk yerleşimi (yapıların, objelerin yerleri) bugünkü kutularla yapılır; ayak izi kutunun içinde kaldığı için yerleşim
     çakışmaz.
 - **Harita dışı** koyu sis (Diablo'daki karanlık), mor zemin görünmez.
-- **Yakınlaştırma (Z) ve görüş:** yatay telefonda (844 × 390 CSS px) avcı ekran yüksekliğinin yaklaşık %16'sı kadar
-  görünür; ekranda avcının önünde en az ~600 dünya birimi görülür. Kesin değer kurucunun; deneme sayfasında ayarlanabilir.
+- **Yakınlaştırma (Z) ve görüş (kullanıcı, 30 Kasım: "Ekran çok kalabalık bence biraz daha uzaktan bakılmalı tuşlar biraz
+  küçülmeli"):** yatay telefonda kamera bugünkünden yaklaşık %34 uzakta: görüş ölçeği 0,66 (915 × 412 CSS px ekranda
+  ≈1386 × 624 dünya birimi), avcı ekran yüksekliğinin yaklaşık %12'si. Deneme sayfası (sürüm 12) bu ölçekle; pilot bu
+  değerden başlar, kesin ayar kurucunun.
 
 ### 9.3 Girdi
 
@@ -154,8 +156,10 @@ Deneme kanıtı: `S/yatik/` atılacak denemesi (oyunun kendi çizimiyle iki geç
 ### 9.4 Yatay ekran
 
 - Pilot sayfası yalnız yatay: dik tutulunca tam ekran "📱↻ Telefonu yan çevir" perdesi, oyun duraklar.
-- HUD, joystick ve çanta bugünkü yatay CSS kurallarıyla (`@media (orientation: landscape) and (max-height: 500px)`);
-  pilot yalnız eksik kalanı düzeltir. Pilot sayfası açılınca doğrudan Türkiye bölümü başlar; bölüm bitince ya da avcı ölünce
+- HUD, joystick ve çanta yatay telefonda **küçük** (kullanıcı geri bildirimi, aynı gün): bugünkü
+  `@media (orientation: landscape) and (min-width: 700px)` kuralı telefonda da tablet boylarını veriyordu (joystick 136,
+  çanta 92, güç düğmesi 60 px). Pilotta `(orientation: landscape) and (max-height: 540px)` için joystick 104 px (topuz 40),
+  çanta 68 px, güç düğmesi 44 px, kenar payı 18/14 px. Deneme sayfası sürüm 12'de denenen değerler bunlar. Pilot sayfası açılınca doğrudan Türkiye bölümü başlar; bölüm bitince ya da avcı ölünce
   basit bir perde: "Tekrar oyna" ve "Görünüm: İzometrik ↔ Bugünkü".
 - **Görünüm değiştirme (kurucu sorusu 3, Claude'un kararı):** canlı geçiş yok. Düğme duraklatma ekranında ve bölüm sonu
   perdesinde durur; basılınca bölüm öbür görünümde **baştan** başlar (iki görsel takımı ve iki 3D önbelleği aynı anda tutulmaz).

@@ -15,6 +15,10 @@
 - Kaza: bir komutta yanlışlıkla `rm -f /dev/null` çalıştı; aygıt yaklaşık bir dakika sonra `mknod -m 666 c 1 3`
   ile geri kuruldu (o arada arka planda iş yoktu).
 - Deneme sayfası sürüm 10 (S/deneme-yeni9; değişen 7 dosya).
+- **Mağaza görselleri (30 Kasım, kullanıcı: "Yayınla"):** araclar/magaza-gorsel.mjs 3.22 için onarıldı (ülke resimleri
+  gorselHepsiniYukle ile; eskisi 30 sn bekleyip düşüyordu). Dünya Turu karesinde Himeji Kalesi etiketi, yeni 8. kare
+  Dostluk Haritası (23/50). Commit 310efb4; Play koşusu 46351140621: 7 dilde simge, tanıtım ve 8 ekran görüntüsü yüklendi.
+- Açık: klasik mod ilerlemesi ve kaldığı yerden devam (kullanıcı isteği, 30 Kasım) — tasarım konuşması sürüyor.
 
 ## 29 Kasım 2026 akşam (bulut) — "Biz bunları 3d yaptık" ve "Hafif donarak oynamaya başladı"
 - **da2973f UC3K:** yavaşlıkta 3D artık kapanmıyor, hafif kipe geçiyor: eksik duruşa en yakın pişmiş duruş basılıyor,

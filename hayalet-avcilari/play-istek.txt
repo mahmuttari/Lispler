@@ -105,4 +105,4 @@
 # (yapıldı 2026-11-29, koşu 46301558870: AAB 62 (koşu 46299177680, commit 2988099) yüklendi, üretim 3.22.0 (61) → 3.22.1 (62) completed (%100), düzenleme onaylandı, incelemeye gönderildi) yukle yayinla uygula
 
 # istek 2026-11-30: mağaza görselleri 3.22.1 ile (kullanıcının açık onayıyla: "Yayınla"; istek: "Mağaza görsellerini de yeni sürümle güncelle"); araclar/magaza-gorsel.mjs ile 7 dilde yeniden üretildi (commit 310efb4): 8 telefon ekran görüntüsü (7. kare Dünya Turu Himeji Kalesi etiketiyle, yeni 8. kare Dostluk Haritası 23/50); simge ve tanıtım görseli aynı dosyalar; yalnız mağaza görselleri, sürüme dokunmaz
-gorsel uygula
+# (yapıldı 2026-11-30, koşu 46351140621: 7 dilde simge, tanıtım görseli ve 8 ekran görüntüsü (commit 310efb4) yüklendi, düzenleme onaylandı) gorsel uygula

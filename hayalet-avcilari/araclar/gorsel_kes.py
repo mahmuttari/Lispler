@@ -1451,6 +1451,18 @@ HAYVAN_PARCALAR = {'D': ['govde', 'bas', 'on-bacak', 'arka-bacak', 'kuyruk', 'ya
 HAYVAN_PAFTALAR = {
     'HY01': [('tiftik-kecisi', 'D', 50), ('zebra', 'D', 76), ('geyik', 'D', 67)],   # pilot: Türkiye, Kenya, Japonya
     'HY02': [('van-kedisi', 'D', 29), ('devekusu', 'K', 99), ('turna', 'K', 76)],
+    'HY03': [('koyun', 'D', 52), ('keci', 'D', 54), ('esek', 'D', 70)],
+    'HY04': [('at', 'D', 88), ('sigir', 'D', 79), ('manda', 'D', 82)],
+    'HY05': [('bizon', 'D', 88), ('mus', 'D', 99), ('deve', 'D', 99)],
+    'HY06': [('fil', 'D', 116), ('suaygiri', 'D', 60), ('tapir', 'D', 63)],
+    'HY07': [('antilop', 'D', 63), ('ceylan', 'D', 56), ('oriks', 'D', 73)],
+    'HY08': [('markhor', 'D', 73), ('yaban-domuzu', 'D', 50), ('kapibara', 'D', 44)],
+    'HY09': [('vasak', 'D', 46), ('col-tilkisi', 'D', 29), ('sincap', 'D', 23)],
+    'HY10': [('tavsan', 'D', 26), ('kirpi', 'D', 20), ('armadillo', 'D', 26)],
+    'HY11': [('kaplumbaga', 'D', 26), ('cayir-kopegi', 'D', 29), ('kaz', 'K', 52)],
+    'HY12': [('horoz', 'K', 39), ('ordek', 'K', 35), ('keklik', 'K', 29)],
+    'HY13': [('sulun', 'K', 37), ('saksagan', 'K', 26), ('balikcil', 'K', 39)],
+    'HY14': [('tacli-turna', 'K', 60), ('gri-papagan', 'K', 31), ('kaya-horozu', 'K', 29)],
 }
 HAYVAN_YATAN_ORAN = 0.85  # yatan pozun uzunluğu / ayaktaki dizilişin uzunluğu (pilotta gözle ayarlandı)
 HAYVAN_KAT = 3  # resim, oyundaki boyun bu kadar katı (3× ekranda net)
@@ -1459,7 +1471,10 @@ HAYVAN_TUTUNMA = {
     'D': {'bas': (0.84, 0.30), 'on-bacak': (0.74, 0.62), 'arka-bacak': (0.20, 0.62), 'kuyruk': (0.05, 0.28)},
     'K': {'bas': (0.80, 0.28), 'bacak': (0.50, 0.78), 'kanat': (0.58, 0.38), 'kuyruk': (0.10, 0.45)},
 }
-HAYVAN_TUTUNMA_TUR = {}
+HAYVAN_TUTUNMA_TUR = {
+    'tiftik-kecisi': {'bas': (0.78, 0.31)},  # pilotta baş gövdenin biraz önüne çıkıyordu
+    'van-kedisi': {'arka-bacak': (0.27, 0.60)},  # pilotta arka but gövdenin dışına taşıyordu
+}
 # Parçanın kendi mafsalı resimden ölçülür: bas → alt %22'lik dilimin ağırlık merkezi (boyun kökü), bacak → üst %15,
 # kuyruk (D) → sağ %25 ile üst %40'ın kesişimi, kuyruk (K) → sağ %20, kanat → alt %25 ile sağ yarının kesişimi.
 HAYVAN_MAFSAL = {'bas': (0, 0.78, 1, 1), 'on-bacak': (0, 0, 1, 0.15), 'arka-bacak': (0, 0, 1, 0.15), 'bacak': (0, 0, 1, 0.15),

@@ -342,3 +342,7 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - Evren tek istek kabul eder; görevler sırayla (`araclar/evren-gorev/`, başlık `bas.txt`).
 - Evren çalışırken commit: temiz ağaçta test, `git hash-object`/`update-index` ile yalnız ilgili dosyalar.
 - Kesimden sonra her zaman temiz ağaçta `node test/gorsel.test.mjs`.
+
+## 30 Kasım 2026 (bulut) — hayvan paftaları HY03–HY14 üretildi ve kesildi
+- 12 pafta Codex ile üretildi (HY06 fil-yatan pafta kenarına değdiği için bir kez yeniden üretildi), `HAYVAN_PAFTALAR`a eklendi, kesildi: 42 tür, `www/gorsel/hayvan-*.webp` (252 dosya, ~1,4 MB), `liste.js` → `HAYVAN_PARCA`.
+- Pilot tutunma düzeltmeleri `HAYVAN_TUTUNMA_TUR`da (tiftik keçisi başı, Van kedisi arka but). Ham paftalar `gorsel/hamhayvan/`. Oyun resimleri henüz kullanmıyor (HAY1-1…7 kod görevleri sırada).

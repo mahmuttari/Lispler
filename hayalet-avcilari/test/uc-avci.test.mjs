@@ -929,11 +929,11 @@ try {
     return { isinmaMs, kareSay, isinmaKalan: isinma.isinmaKalan, isinmaCalisiyor: isinma.isinmaCalisiyor,
       renderSon2sn: son.render - ilkRender, onbellekBayt: son.onbellekBayt, onbellekSay: son.onbellekSay, kare2 };
   });
-  sina('UC7b ısınma sonrası 3 sn yürüyüşte son 2 sn render ≤ 5 ve önbellek ≤ 32 MB', () => {
+  sina('UC7b ısınma sonrası 3 sn yürüyüşte son 2 sn render ≤ 5 ve önbellek ≤ 40 MB', () => {
     assert.equal(onbellekOyun.isinmaKalan, 0, `kalan=${onbellekOyun.isinmaKalan}`);
     assert.equal(onbellekOyun.isinmaCalisiyor, false);
     assert.ok(onbellekOyun.renderSon2sn <= 5, `render=${onbellekOyun.renderSon2sn}`);
-    assert.ok(onbellekOyun.onbellekBayt <= 32 * 1024 * 1024, `bayt=${onbellekOyun.onbellekBayt}`);
+    assert.ok(onbellekOyun.onbellekBayt <= 40 * 1024 * 1024, `bayt=${onbellekOyun.onbellekBayt}`);
   });
 
   // CPU 4x: ısınma sonrası 6 sn oyunda kare aralıkları (p95 ≤ 20 ms, en büyük ≤ 50 ms)
@@ -1007,7 +1007,8 @@ try {
     assert.ok(uzak <= 3, `namlu uzaklık=${uzak}`);
   });
 
-  // 12 karakter × 3 kostüm gezildikten sonra önbellek 32 MB sınırında kalır.
+  // 12 karakter × 3 kostüm gezildikten sonra önbellek sınırında kalır. Rol grupları (ben + bot, 2×416 kare) korunur; yuvarlak 3D2
+  // modellerinde kare başına alan ~%15 büyük olduğundan korunan küme ~38 MB tutar (kod sınırı _onbellekTavan = 60 MB aynı).
   const onbellekCap = await p.evaluate(() => {
     const chars = ['kinkin', 'veryi', 'kornet', 'mark', 'kent', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin'];
     const c = document.createElement('canvas'); c.width = 300; c.height = 320;
@@ -1018,9 +1019,9 @@ try {
     }
     return UcAvci._sayac();
   });
-  sina('UC7b 12 karakter × 3 kostüm sonrası önbellek ≤ 32 MB, sayfa hatası yok', () => {
+  sina('UC7b 12 karakter × 3 kostüm sonrası önbellek ≤ 40 MB, sayfa hatası yok', () => {
     assert.ok(onbellekCap.onbellekSay > 0);
-    assert.ok(onbellekCap.onbellekBayt <= 32 * 1024 * 1024, `bayt=${onbellekCap.onbellekBayt}`);
+    assert.ok(onbellekCap.onbellekBayt <= 40 * 1024 * 1024, `bayt=${onbellekCap.onbellekBayt}`);
   });
 
   sina('SwiftShader sayfasında sayfa hatası yok', () => { assert.deepEqual(hatalar, []); });

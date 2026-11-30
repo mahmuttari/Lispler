@@ -343,7 +343,8 @@ değişmedi; 28 Kasım gecesi yenilendi (72be41c), yükleme için `gorsel uygula
    parçada gönderilir (önce index.html + 250 dosya, sonra aynı adrese kalanlar; dosyalar korunur, eklenir).
 
 ## Kullanıcıdan beklenen geri bildirimler (28 Kasım akşamı)
-- Kinkin 3D denemesi (uc-avci.js, 4 kostüm): beğenirse öteki 11 avcı + bot; bütün kostümler mi yalnız 0. mı?
+- Kinkin 3D denemesi onaylandı (kullanıcı): öteki 11 avcı ve bot bütün kostümleriyle aynı yöntemle yeniden kuruldu (3D2:
+  yumKur ortak kurucusu, yapi() birleşik ağ + tek kontur, silahlar da yumuşak). Ölçüm: UcAvci._test.modelSay / parcaListe.
 - ElevenLabs müzik denemesi (UZ, 30 sn, gerçekçi tarif; 462 kredi kaldı, ~14 kredi/sn; sıfırlanma ~5 Aralık).
 - UZ ve MA müziği tempo (~125-130) kulakla; DE döngü ek yeri (Mac sırası: 2. sürüm indir).
 - Suno: bu ay 10 indirme hakkı kaldı (Premier 60/ay).

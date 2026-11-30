@@ -295,10 +295,8 @@ testlerini TEMİZ AĞAÇTA kendisi koşma (yalnız o işin dosyalarıyla), commi
 2. **H oda ayrımı (sürümden ÖNCE zorunlu):** UST1/BOY1/KYB harita ve çarpışmayı değiştirdi; bugün sürüm kapısı yok (`sv`
    hiç okunmuyor, `yj` yalnız ilk katılımda). Öneri: yeni oda yj 2, oyuncu sv 3, kural "yj ≥ 2 odada sv ≥ 3"; kural yeni
    sürümden önce ya da birlikte yayınlanmalı. Kullanıcı yanıtı bekleniyor.
-3. **E3 yaygınlaştırma:** pilotu kullanıcı görecek; onay gelirse 16 canlı obje için ~8 pafta (`ANIM-SARTNAME.md` §7:
-   80 animasyonun K/P/Ç sınıflaması, parti sırası; pilotta öğrenilen: dinlenme kompoziti eski resmin kutusuna sığmalı,
-   parça boyu `en` ile, PARCA_YER kullanılmaz); kullanıcıya
-   iki soru: parçası gelmeyen 16 objede kare dizisi kapatılsın mı (öneri evet), pervane sürekli mi (uygulandı: evet).
+3. **E3 yaygınlaştırma: KAPANDI** (7b83786, 869785b/fa2beef/03a4cf0, cd65dcf/83348b2/7bae3ba): 18 canlı objenin hepsi parça + kodla;
+   kare dizisi kapalı ve dosyalar paketten çıktı (d7f2f5f). test/anm2 "parçasız canlı obje kalmadı" sınar.
 4. **Blender:** Fable değerlendirmesi: bugünkü sorunları çözmez; yalnız 3D avcı kalitesi için Kinkin denemesi önerildi
    (kullanıcı yanıtı bekleniyor; kural değişmez).
 5. **yer1 (c) kırılgan:** şablonlu/boş harita duvar sayısında donatı ve yuva kutularını da sayıyor; öneri: (c) `!o.donati

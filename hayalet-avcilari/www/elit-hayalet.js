@@ -489,33 +489,45 @@ function elitUstCiz(ctx) {
 
 // ---- Doğuş bandı (ad + simge + tek satır ipucu) ----
 let _elitBantZamani = 0;
+// DON2: bandın biçim sayfası ve öğesi sayfa açılırken bir kez kurulur. Eskiden ilk elit doğduğu KAREDE belgeye yeni bir
+// biçim sayfası ekleniyor (tarayıcı bütün sayfanın biçimini baştan hesaplar) ve hemen ardından yerleşim zorlanıyordu:
+// her oyunda ilk elitte belirgin bir takılma. Kurulamazsa (belge henüz yok) elitBanner ilk çağrıda yine kurar.
+function elitBantKur() {
+  if (typeof document === "undefined" || !document.head || !document.body) return null;
+  if (!document.getElementById("elit-bant-stil")) {
+    const st = document.createElement("style");
+    st.id = "elit-bant-stil";
+    st.textContent = `#elit-bant{position:fixed;top:calc(78px + env(safe-area-inset-top,0px));inset-inline:12px;margin-inline:auto;width:max-content;max-width:calc(100vw - 24px);
+    z-index:30;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;color:#fff;font:800 15px Nunito,"Baloo Bhaijaan 2",sans-serif;
+    background:linear-gradient(90deg,rgba(124,58,237,.94),rgba(190,24,93,.94));border:2px solid #fde047;box-shadow:0 4px 16px rgba(0,0,0,.45);
+    opacity:0;transform:translateY(-12px);transition:opacity .25s,transform .25s}
+    #elit-bant.show{opacity:1;transform:none}
+    #elit-bant .eb-ik{font-size:26px;line-height:1}#elit-bant .eb-ip{font-weight:700;font-size:13px;opacity:.92}
+    @media (prefers-reduced-motion:reduce){#elit-bant{transition:none}}`;
+    document.head.appendChild(st);
+  }
+  let el = document.getElementById("elit-bant");
+  if (!el) { el = document.createElement("div"); el.id = "elit-bant"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  return el;
+}
+try { elitBantKur(); } catch (e) { /* belge hazır değil: ilk bantta kurulur */ }
 function elitBanner(tur) {
   const d = ELIT_TUR[tur];
   if (!d || d.yardimci || typeof document === "undefined") return;
   const now = performance.now();
   if (now - _elitBantZamani < 600) return;
   _elitBantZamani = now;
-  if (!document.getElementById("elit-bant-stil")) {
-    const st = document.createElement("style");
-    st.id = "elit-bant-stil";
-    st.textContent = `#elit-bant{position:fixed;top:calc(78px + env(safe-area-inset-top,0px));inset-inline:12px;margin-inline:auto;width:max-content;max-width:calc(100vw - 24px);
-      z-index:30;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;color:#fff;font:800 15px Nunito,"Baloo Bhaijaan 2",sans-serif;
-      background:linear-gradient(90deg,rgba(124,58,237,.94),rgba(190,24,93,.94));border:2px solid #fde047;box-shadow:0 4px 16px rgba(0,0,0,.45);
-      opacity:0;transform:translateY(-12px);transition:opacity .25s,transform .25s}
-      #elit-bant.show{opacity:1;transform:none}
-      #elit-bant .eb-ik{font-size:26px;line-height:1}#elit-bant .eb-ip{font-weight:700;font-size:13px;opacity:.92}
-      @media (prefers-reduced-motion:reduce){#elit-bant{transition:none}}`;
-    document.head.appendChild(st);
-  }
-  let el = document.getElementById("elit-bant");
-  if (!el) { el = document.createElement("div"); el.id = "elit-bant"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  const el = elitBantKur();
+  if (!el) return;
   el.innerHTML = "";
   const ik = document.createElement("span"); ik.className = "eb-ik"; ik.textContent = d.icon;
   const ad = document.createElement("span"); ad.className = "eb-ad"; ad.textContent = `${t("⚔ ELİT")}: ${elitAd(tur)}`;
   const ip = document.createElement("span"); ip.className = "eb-ip"; ip.textContent = elitIpucu(tur);
   el.append(ik, ad, ip);
-  void el.offsetWidth;
-  el.classList.add("show");
+  // DON2: geçişin başlaması için yerleşim zorlanmaz (void el.offsetWidth oyun karesinde eşzamanlı yerleşimdi);
+  // "show" bir sonraki karede eklenir, tarayıcı gizli hâli arada kendisi hesaplamış olur.
+  const goster = () => el.classList.add("show");
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(goster); else goster();
   clearTimeout(elitBanner._z);
   elitBanner._z = setTimeout(() => el.classList.remove("show"), 2800);
   if (typeof audio !== "undefined" && audio.bigGhost) { try { audio.bigGhost(game.player ? game.player.x : 0, game.player ? game.player.y : 0, false); } catch (e) { /* ses yok */ } }

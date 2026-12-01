@@ -217,11 +217,11 @@ function nisanCiz(ctx) {
   ctx.restore();
 }
 
-function nisanDomGuncelle() {
-  if (typeof document === "undefined") return;
+// DON2: halkanın biçim sayfası ve öğesi sayfa açılırken kurulur. Eskiden ilk nişanın alındığı KAREDE belgeye biçim
+// sayfası ekleniyordu (tarayıcı bütün sayfanın biçimini baştan hesaplar): ilk elle nişanda takılma.
+function nisanDomKur() {
+  if (typeof document === "undefined" || !document.head || !document.body) return null;
   let el = document.getElementById("nisan-halka");
-  const goster = _nisan && _nisan.kaynak === "dokunma" && nisanTur(_nisan.key) && nisanAktifGuncelle();
-  if (!goster) { if (el) el.style.display = "none"; return; }
   if (!el) {
     el = document.createElement("div"); el.id = "nisan-halka"; el.setAttribute("aria-hidden", "true");
     el.innerHTML = '<i></i>';
@@ -233,6 +233,17 @@ function nisanDomGuncelle() {
     document.head.appendChild(st);
     document.body.appendChild(el);
   }
+  return el;
+}
+try { nisanDomKur(); } catch (e) { /* belge hazır değil: ilk nişanda kurulur */ }
+
+function nisanDomGuncelle() {
+  if (typeof document === "undefined") return;
+  let el = document.getElementById("nisan-halka");
+  const goster = _nisan && _nisan.kaynak === "dokunma" && nisanTur(_nisan.key) && nisanAktifGuncelle();
+  if (!goster) { if (el && el.style.display !== "none") el.style.display = "none"; return; }
+  if (!el) el = nisanDomKur();
+  if (!el) return;
   el.style.display = "block";
   el.style.left = _nisan.x0 + "px"; el.style.top = _nisan.y0 + "px";
   const dx = _nisan.x - _nisan.x0, dy = _nisan.y - _nisan.y0, d = Math.hypot(dx, dy) || 1, k = Math.min(1, NISAN_AYAR.enUzak / d);

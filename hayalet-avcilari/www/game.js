@@ -10379,12 +10379,21 @@ function ycOyuncularGuncelle(cubuk, pct) {
     while (son + 1 < liste.length && liste[son + 1].x - liste[son].x < 7) son++;
     const n = son - bas + 1;
     for (let k = 0; k < n; k++) {
-      const o = liste[bas + k], kay = ((k - (n - 1) / 2) * 8).toFixed(1) + "px", sol = o.x.toFixed(2) + "%";
+      // DON2: konum %0,2 adımla yazılır (çubukta yarım piksel kadar). %0,01 adımda işaret yürürken her karede kıpırdıyor,
+      // HUD her karede yeniden yerleşiyordu; şimdi ancak görünür bir fark olunca yazılır.
+      const o = liste[bas + k], kay = ((k - (n - 1) / 2) * 8).toFixed(1) + "px", sol = (Math.round(o.x * 5) / 5).toFixed(1) + "%";
       if (o.el.dataset.kay !== kay) { o.el.style.setProperty("--kay", kay); o.el.dataset.kay = kay; }
       if (o.el.dataset.sol !== sol) { o.el.style.left = sol; o.el.dataset.sol = sol; }
     }
     bas = son + 1;
   }
+}
+
+// DON2: HUD metnini yalnız değiştiyse yazar (aynı metni yeniden yazmak da DOM'u kirletir)
+function hudYaz(el, deger) {
+  if (!el) return;
+  const s = String(deger);
+  if (el.textContent !== s) el.textContent = s;
 }
 
 function updateHUD() {
@@ -10412,9 +10421,11 @@ function updateHUD() {
       canEl.removeAttribute("role"); canEl.removeAttribute("aria-label");
     }
   }
-  document.getElementById("level-num").textContent = game.level;
-  document.getElementById("ghost-count").textContent = game.totalCaught;
-  document.getElementById("run-para").textContent = game.runPara;
+  // DON2: sayaçlar yalnız değişince yazılır. Her karede textContent yazmak metin düğümünü yeniliyor, tarayıcı da HUD'un
+  // biçim ve yerleşimini her karede baştan hesaplıyordu (kare başına boşa giden ana iş parçacığı süresi).
+  hudYaz(document.getElementById("level-num"), game.level);
+  hudYaz(document.getElementById("ghost-count"), game.totalCaught);
+  hudYaz(document.getElementById("run-para"), game.runPara);
   if (typeof aeHudKontrol === "function") aeHudKontrol(game); // sayaçlar artınca kısa zıplama
 
   // Yolculuk çubuğu: harita, geçitler, etkin bölge, oyuncu noktası ve bölgede kalan hayalet
@@ -10502,7 +10513,7 @@ function updateHUD() {
       metin = t("👑 BOSS!");
       sinif = "boss-status boss-active";
     }
-    bossEl.className = sinif;
+    if (bossEl.className !== sinif) bossEl.className = sinif; // DON2: aynı sınıfı her karede yazmak biçimi kirletir
     const imgeVar = !game.bossDefeated && !(game.bossSpawnTimer > 0)
       && typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && GORSEL_LISTESI["ui-boss"];
     if (imgeVar) {

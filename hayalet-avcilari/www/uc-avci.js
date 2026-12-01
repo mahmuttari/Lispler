@@ -2147,17 +2147,30 @@ function isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir) 
 }
 
 // Oyunda eksik duruş görüldü: o grubun bu yön ±1 ve bu nişan durumundaki bekleyen duruşlarını kuyruğun başına al.
+// DON2: eksik duruş görülen HER karede çağrılır (ısınma sürerken oyuncu ve bot için kare başına iki kez). Eskiden her
+// çağrıda yüzlerce elemanlı iki yeni dizi kuruluyordu (kare başına ~22 KB çöp, sık çöp toplama). Şimdi sıra zaten
+// doğruysa hiçbir şey yapılmaz; değilse kalıcı tek yardımcı dizi kullanılır. Sonuç sırası eskisiyle aynıdır (kararlı).
+const _oneAlYedek = [];
 function isinmaOneAl(grup, dir, nisan) {
-  if (!_isinmaKuyruk.length) return;
-  const on = [], arka = [];
-  for (const g of _isinmaKuyruk) {
+  const K = _isinmaKuyruk, n = K.length;
+  if (!n) return;
+  const ni = !!nisan;
+  let onSay = 0, sirali = true;
+  for (let i = 0; i < n; i++) {
+    const g = K[i];
     const dd = Math.min(Math.abs(g.dir - dir), DIR_SAY - Math.abs(g.dir - dir));
-    (g.grup === grup && dd <= 1 && g.nisan === !!nisan ? on : arka).push(g);
+    if (g.grup === grup && dd <= 1 && g.nisan === ni) { if (i !== onSay) sirali = false; onSay++; }
   }
-  if (!on.length) return;
-  _isinmaKuyruk.length = 0;
-  for (const g of on) _isinmaKuyruk.push(g);
-  for (const g of arka) _isinmaKuyruk.push(g);
+  if (!onSay || sirali) return; // öne alınacak yok ya da hepsi zaten başta
+  // Öndekiler T[0..onSay), kalanlar T[onSay..n): tek yardımcı dizi, boyu küçültülmez (küçültmek belleği bırakıp yeniden ayırtır)
+  const T = _oneAlYedek;
+  let a = 0, b = onSay;
+  for (let i = 0; i < n; i++) {
+    const g = K[i];
+    const dd = Math.min(Math.abs(g.dir - dir), DIR_SAY - Math.abs(g.dir - dir));
+    if (g.grup === grup && dd <= 1 && g.nisan === ni) T[a++] = g; else T[b++] = g;
+  }
+  for (let i = 0; i < n; i++) K[i] = T[i];
 }
 
 // Rol (oyuncu/bot) bir gruba geçer: grup korunur ve ısınır; eski grubun koruması kalkar, bekleyen ısınması silinir.

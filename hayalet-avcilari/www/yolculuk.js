@@ -259,10 +259,12 @@ function yolculukDuzeni() {
 }
 
 function hangiBolge(x) {
-  const d = yolculukDuzeni(), A = YOLCULUK_AYAR;
-  if (x < d.start.x1) return 0;
-  if (x >= d.arena.x0) return 7;
-  const i = 1 + Math.floor((x - d.start.x1) / A.zoneW);
+  // DON2: sınırlar yalnız YOLCULUK_AYAR'dan gelir (yolculukDuzeni ile aynı sayılar). Eskiden her çağrıda (kare başına
+  // birkaç kez) bütün düzen yeniden kurulup atılıyordu: 6 bölge nesnesi ve 6 metin özeti.
+  const A = YOLCULUK_AYAR;
+  if (x < A.startW) return 0;
+  if (x >= A.startW + A.zoneCount * A.zoneW) return 7;
+  const i = 1 + Math.floor((x - A.startW) / A.zoneW);
   return Math.max(1, Math.min(A.zoneCount, i));
 }
 
@@ -2221,6 +2223,67 @@ function yolculukSelaleCiz(ctx, d, egri, vy0, vy1, zt) {
     ctx.beginPath(); ctx.arc(bx, by, 1.2 + (i % 3) * 0.5, 0, Math.PI * 2); ctx.fill();
   }
 }
+// Kıyı hattı: her 4 px'de merkez çizgiden (yolculukGecitEgri) sol/sağ bank. Bölge başına bir kez kurulur.
+function yolculukGecitYollari(z, egri, gy0, gy1) {
+  if (z._gecitYol) return;
+  const bank = (y) => { const c = egri.merkez + egri.offset(y); const yarim = egri.yari(y); return [c - yarim, c + yarim]; };
+  const p = new Path2D();
+  let b = bank(gy0);
+  p.moveTo(b[0], gy0);
+  // 4 px adım: kıyı köşesiz, yumuşak görünür (yol bir kez kurulur; çarpışma dilimleri 16 px kalır)
+  for (let y = gy0 + 4; y <= gy1; y += 4) { b = bank(y); p.lineTo(b[0], y); }
+  b = bank(gy1); p.lineTo(b[1], gy1);
+  for (let y = gy1 - 4; y >= gy0; y -= 4) { b = bank(y); p.lineTo(b[1], y); }
+  p.closePath();
+  z._gecitYol = p;
+  // Açık bank çizgileri (duvar) ve merkez çizgisi ayrı yollarda önbelleğe alınır
+  const sol = new Path2D(), sag = new Path2D(), orta = new Path2D();
+  b = bank(gy0); sol.moveTo(b[0], gy0); sag.moveTo(b[1], gy0);
+  orta.moveTo(egri.merkez + egri.offset(gy0), gy0);
+  for (let y = gy0 + 4; y <= gy1; y += 4) {
+    b = bank(y); sol.lineTo(b[0], y); sag.lineTo(b[1], y);
+    orta.lineTo(egri.merkez + egri.offset(y), y);
+  }
+  z._gecitSolBank = sol; z._gecitSagBank = sag; z._gecitOrta = orta;
+}
+// DON2: nehrin bir kez kurulan parçaları (kıyı yolları, süsler, iki kenar şeridi tuvali) eskiden nehir ekrana İLK girdiği
+// karede kuruluyordu: her köprüye yaklaşırken bir karelik takılma. Şimdi bölüm başında, dört karede bir, bir bölgenin
+// parçaları önceden kurulur (6 bölge ≈ ilk yarım saniye). Kenar resmi henüz gelmediyse şerit beklenir; hiç gelmezse
+// eski yol (ilk görünüşte kurma, resimsiz düz çizgi) aynen çalışır. Yalnız görüntü önbelleği: oyun durumuna dokunmaz.
+let _gecitOnKare = 0;
+function yolculukGecitOnHazirla(gy0, gy1) {
+  if ((++_gecitOnKare & 3) !== 0) return;
+  const d = game._yolculukDuzen;
+  if (!d || d._gecitOnBitti) return;
+  const k = yolculukKenarAnahtari();
+  const resimVar = !!(k && typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && GORSEL_LISTESI[k]);
+  const im = k && typeof gorsel === "function" ? gorsel(k) : null;
+  let bekleyen = false;
+  for (const z of d.zones) {
+    const egri = z._gecitEgri;
+    if (!egri || z._gecitOn) continue;
+    if (!z._gecitYol) { // 1. adım: yollar ve süsler
+      yolculukGecitYollari(z, egri, gy0, gy1);
+      if (!z._gecitSus) z._gecitSus = yolculukGecitSuslari(z, egri, z._gecitDilimler, game.level, yolculukUlkeKodu());
+      return;
+    }
+    if (resimVar && !im) { bekleyen = true; continue; } // kenar resmi yolda: şerit sonra
+    z._gecitOn = true;
+    if (im) { yolculukBankSerit(z, egri, gy0, gy1); return; } // 2. adım: iki kıyı şeridi
+  }
+  // 3. adım: şelalenin temaya boyanmış kareleri (klasik bölümlerde; çağrı başına bir kare). Resim gelmediyse atlanır.
+  const renk = yolculukSelaleRengi();
+  if (renk && typeof gorselRenkli === "function" && typeof gorsel === "function") {
+    const yapilan = d._selaleOn || (d._selaleOn = {});
+    for (const ad of ["selale2", "selale3"]) for (let kare = 1; kare <= 3; kare++) {
+      const an = "an-" + ad + "-" + kare;
+      if (yapilan[an]) continue;
+      yapilan[an] = 1;
+      if (gorsel(an)) { gorselRenkli(an, renk); return; }
+    }
+  }
+  if (!bekleyen) d._gecitOnBitti = true;
+}
 function yolculukGecitCiz(ctx) {
   if (!yolculukAcik() || !game._yolculukDuzen) return;
   const cam = game.camera || { x: 0, y: 0 }, W = game.W || 0, H = game.H || 0, A = YOLCULUK_AYAR;
@@ -2231,31 +2294,11 @@ function yolculukGecitCiz(ctx) {
   yolculukBalikSil(zaman); // SEL2: süresi dolan balıklar (dizi ve düzen kontrolü de burada)
   const vy0 = Math.max(gy0, cam.y - 8), vy1 = Math.min(gy1, cam.y + H + 8);
   if (vy1 <= vy0) return;
+  yolculukGecitOnHazirla(gy0, gy1); // DON2: sıradaki nehirlerin parçaları önceden
   for (const z of game._yolculukDuzen.zones) {
     const egri = z._gecitEgri;
     if (!egri || z.gecitSag < cam.x || z.gecitSol > cam.x + W) continue;
-    // Kıyı hattı: her 4 px'de merkez çizgiden (yolculukGecitEgri) sol/sağ bank
-    if (!z._gecitYol) {
-      const bank = (y) => { const c = egri.merkez + egri.offset(y); const yarim = egri.yari(y); return [c - yarim, c + yarim]; };
-      const p = new Path2D();
-      let b = bank(gy0);
-      p.moveTo(b[0], gy0);
-      // 4 px adım: kıyı köşesiz, yumuşak görünür (yol bir kez kurulur; çarpışma dilimleri 16 px kalır)
-      for (let y = gy0 + 4; y <= gy1; y += 4) { b = bank(y); p.lineTo(b[0], y); }
-      b = bank(gy1); p.lineTo(b[1], gy1);
-      for (let y = gy1 - 4; y >= gy0; y -= 4) { b = bank(y); p.lineTo(b[1], y); }
-      p.closePath();
-      z._gecitYol = p;
-      // Açık bank çizgileri (duvar) ve merkez çizgisi ayrı yollarda önbelleğe alınır
-      const sol = new Path2D(), sag = new Path2D(), orta = new Path2D();
-      b = bank(gy0); sol.moveTo(b[0], gy0); sag.moveTo(b[1], gy0);
-      orta.moveTo(egri.merkez + egri.offset(gy0), gy0);
-      for (let y = gy0 + 4; y <= gy1; y += 4) {
-        b = bank(y); sol.lineTo(b[0], y); sag.lineTo(b[1], y);
-        orta.lineTo(egri.merkez + egri.offset(y), y);
-      }
-      z._gecitSolBank = sol; z._gecitSagBank = sag; z._gecitOrta = orta;
-    }
+    yolculukGecitYollari(z, egri, gy0, gy1); // kıyı yolları (bir kez)
     const yol = z._gecitYol, solBank = z._gecitSolBank, sagBank = z._gecitSagBank, orta = z._gecitOrta;
     const susler = z._gecitSus || (z._gecitSus = yolculukGecitSuslari(z, egri, z._gecitDilimler, game.level, yolculukUlkeKodu()));
     const azHareket = yolculukAzHareket();

@@ -132,7 +132,7 @@
             "dmg":      { ".validate": "newData.isNumber()" },
             "gi":       { ".validate": "newData.isNumber()" },
             "pi":       { ".validate": "newData.isNumber()" },
-            "duration": { ".validate": "newData.isNumber()" },
+            "duration": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
             "$other":   { ".validate": false }
           }
         },

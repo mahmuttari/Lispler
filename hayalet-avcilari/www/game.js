@@ -1739,6 +1739,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
       break;
     }
     case "dondurma": {
+      if (nisanHdf && typeof nisanDondur === "function") { nisanDondur(nisanHdf); break; } // BEC1: alan dondurma (elle nişan)
       if (online.mode === "client") {
         online.pendingEvents.push({ type: "freezeAll", duration: 5000, by: online.uid });
       } else {
@@ -5472,7 +5473,8 @@ function applyHostEvent(ev) {
   } else if (ev.type === "stun") {
     // İstemcinin köpeği hayaleti sersemletti: host kendi peti gibi dondurur (süre kurallarda izinli "duration" alanında)
     const g = hayaletBul(ev.gi);
-    if (g) g.frozenUntil = Math.max(g.frozenUntil || 0, performance.now() + Math.min(3000, ev.duration || 600));
+    // BEC1: alan dondurma istemciden hayalet başına stun olarak gelir (5 sn); en çok 5 sn. Eski kurucu 3 sn'de keser (zararsız)
+    if (g) g.frozenUntil = Math.max(g.frozenUntil || 0, performance.now() + Math.max(0, Math.min(5000, ev.duration || 600)));
   } else if (ev.type === "areaDmg") {
     // {x,y,r,dmg} — bomba
     const r2 = (ev.r || 100) * (ev.r || 100);
@@ -8218,6 +8220,7 @@ function update(dt, now) {
 
   // Bölüm zamanlayıcısı
   game.levelTimer += dt;
+  bossVurusOdulu(); // BEC1: büyük hayalete hasar verirken küçük vuruş ödülü (kurucu ve tek kişilik)
 
   const yolculuk = typeof yolculukAcik === "function" && yolculukAcik();
   // Boss zamanlayıcısı: 60 sn sonra boss gelir (yalnız eski harita; yolculukta boss arenada çıkar)
@@ -9251,6 +9254,32 @@ function spawnGhost(aralik) {
     }
   }
   game.ghosts.push(ghost);
+}
+
+// BEC1: büyük hayalet (boss) hasar alırken ara sıra küçük para patlaması düşer. Tohumsuz ve deterministik: boss canının
+// her %20'sinde bir (en çok 4 kez, boss başına) iki para; yer açısı sıraya bağlı (Math.random yok). Yalnız var olan para
+// türü; ödül ortak yerdedir, yakındaki herkes alır (çevrimiçinde pikap kurucunun durumuyla herkese gider, toplayan kendine sayar).
+// Can geri gelirse yeniden sayılmaz (sayaç yalnız düşüşü toplar); ölümdeki asıl ödül ayrıca durur.
+const BOSS_VURUS = { oran: 0.2, tavan: 4, adet: 2 };
+function bossVurusOdulu() {
+  for (const g of game.ghosts) {
+    if (!g.isBoss || !(g.maxHp > 0)) continue;
+    if (typeof g._vurusHp !== "number") { g._vurusHp = g.hp; g._vurusBirikim = 0; g._vurusSayi = 0; }
+    if (g.hp < g._vurusHp) g._vurusBirikim += g._vurusHp - g.hp;
+    g._vurusHp = g.hp;
+    if (g.hp <= 0) continue; // ölüm ödülü killGhost'ta
+    const esik = g.maxHp * BOSS_VURUS.oran;
+    while (g._vurusBirikim >= esik && g._vurusSayi < BOSS_VURUS.tavan) {
+      g._vurusBirikim -= esik;
+      const n = g._vurusSayi++;
+      for (let k = 0; k < BOSS_VURUS.adet; k++) {
+        const a = (n * 2 + k) * 2.399963 + 0.5; // altın açı: her damlama farklı yönde
+        const r = (g.r || 44) + 26 + k * 14;
+        game.pickups.push({ x: g.x + Math.cos(a) * r, y: g.y + Math.sin(a) * r, kind: "para", value: 3 + (game.level || 1) });
+      }
+      showFloat("💰", g.x, g.y - (g.r || 44) - 10);
+    }
+  }
 }
 
 function killGhost(g, idx) {

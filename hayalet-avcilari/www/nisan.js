@@ -13,8 +13,9 @@ const NISAN_AYAR = {
   klavyeBekle: 200,   // ms: tuş bu kadar basılı kalırsa nişan kipi
   simsekR: 150, simsekHasar: 6, simsekMenzil: 420,
   roketMenzil: 700, roketHiz: 720, roketHasar: 25,
+  dondurR: 200, dondurMenzil: 260, dondurSure: 5000, // alan dondurma: bomba gibi menzil, 200 px'lik daire, 5 sn
 };
-const NISAN_TURLERI = { bomba: "alan", simsek: "alan", roket: "yon" };
+const NISAN_TURLERI = { bomba: "alan", simsek: "alan", dondurma: "alan", roket: "yon" };
 
 let _nisan = null;                 // { key, kaynak, id, x0, y0, x, y, aktif, klvT }
 const _nisanFare = { x: 0, y: 0 }; // son fare konumu (klavye nişanı için)
@@ -23,11 +24,13 @@ function nisanTur(key) { return NISAN_TURLERI[key] || null; }
 function nisanMenzil(key) {
   if (key === "bomba") return typeof BOMBA_MENZIL === "number" ? BOMBA_MENZIL : 260;
   if (key === "simsek") return NISAN_AYAR.simsekMenzil;
+  if (key === "dondurma") return NISAN_AYAR.dondurMenzil;
   return NISAN_AYAR.roketMenzil;
 }
 function nisanYaricap(key) {
   if (key === "bomba") return typeof BOMBA_R === "number" ? BOMBA_R : 200;
   if (key === "simsek") return NISAN_AYAR.simsekR;
+  if (key === "dondurma") return NISAN_AYAR.dondurR;
   return 0;
 }
 function nisanAktifMi() { return !!(_nisan && nisanAktifGuncelle()); }
@@ -128,6 +131,30 @@ function nisanSimsek(h) {
   showFloat(`⚡ ${hit}`, h.x, h.y - 36);
   if (typeof audio.simsek === "function") audio.simsek(); else audio.gem();
   navigator.vibrate?.(30);
+}
+
+// Alan dondurma: seçilen noktada dondurR içindeki hayaletleri dondurSure ms dondurur (otomatik: hepsini). Çevrimiçi istemci:
+// hayalet başına "stun" olayı (duration 5000; kurucu en çok 5 sn kabul eder), kurucu ve tek kişilik doğrudan donar.
+function nisanDondur(h) {
+  const now = performance.now();
+  const r = NISAN_AYAR.dondurR, r2 = r * r, sure = NISAN_AYAR.dondurSure, client = online.mode === "client";
+  let n = 0;
+  for (const g of game.ghosts) {
+    if (g.hp <= 0 || g.cikis > 0) continue;
+    const dx = g.x - h.x, dy = g.y - h.y;
+    if (dx * dx + dy * dy >= r2) continue;
+    if (client) { if (typeof g._idx === "number") online.pendingEvents.push({ type: "stun", gi: g._idx, duration: sure, by: online.uid }); }
+    else { g.frozenUntil = Math.max(g.frozenUntil || 0, now + sure); if (typeof aeDonmaBasladi === "function") aeDonmaBasladi(g, g.frozenUntil); }
+    n++;
+  }
+  for (let i = 0; i < 18; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 100;
+    game.particles.push({ x: h.x, y: h.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.8, color: "#bae6fd" });
+  }
+  game.effects.push({ type: "boom", x: h.x, y: h.y, r: 0, rMax: r, life: 0.4, maxLife: 0.4 });
+  showFloat(`❄️ ${n}`, h.x, h.y - 36);
+  if (typeof animEfektEkle === "function") animEfektEkle("kare", h.x, h.y, { ad: "buz", sure: 0.6, boyut: 220 });
+  if (typeof audio.buz === "function") audio.buz(); else audio.unlock();
 }
 
 // Yönlü roket: düz uçar, yolundaki ilk hayalete çarpar (nisanRoketIsabet); çarpmazsa menzil sonunda patlar

@@ -169,6 +169,45 @@ try {
     assert.equal(s.cagri.length, 0, 'Esc iptal');
   });
 
+  await sina('(a9) dondurma alan nişanı: sürükle-bırak seçilen noktanın 200 px içini 5 sn dondurur, dışını dondurmaz; dokunuş hepsini dondurur', async () => {
+    const d = await dugme('dondurma'); await dinle();
+    await p.evaluate(() => {
+      game.effects = []; game.ghosts = []; game.lastFire = performance.now() + 1e9;
+      const px = game.player.x, py = game.player.y;
+      window.__dd = { yakin: __hayalet(px + 130, py + 10, { hp: 20, maxHp: 20 }), uzak: __hayalet(px - 150, py, { hp: 20, maxHp: 20 }) };
+    });
+    // 130 px sağa: sürükleme 70 px'in 130/260'ı → 35 px
+    await p.mouse.move(d.x, d.y); await p.mouse.down(); await p.mouse.move(d.x + 35, d.y, { steps: 4 }); await p.mouse.up();
+    let s = await p.evaluate(() => { const n = performance.now(); return { h: window.__cagri[0].h, y: window.__dd.yakin.frozenUntil - n, u: window.__dd.uzak.frozenUntil || 0, stok: ensureAmmoStock(game.player.charKey).dondurma }; });
+    assert.equal(s.h.tur, 'alan'); assert.ok(s.y > 4500 && s.y <= 5000, `süre ${s.y}`); assert.equal(s.u, 0, 'daire dışındaki donmamalı'); assert.equal(s.stok, 4);
+    // dokunuş: bugünkü davranış, ekrandaki hepsi
+    await dinle();
+    await p.mouse.move(d.x, d.y); await p.mouse.down(); await p.mouse.up();
+    s = await p.evaluate(() => ({ h: window.__cagri[0].h, u: window.__dd.uzak.frozenUntil - performance.now() }));
+    assert.equal(s.h, null); assert.ok(s.u > 4000, `dokunuş uzak ${s.u}`);
+  });
+  await sina('(a10) dondurma alan nişanı çevrimiçi istemcide: dairedeki hayalet başına "stun" (5000 ms), dışındakine olay yok; kurucu 5 sn kabul eder', async () => {
+    await p.evaluate(() => __kur(3));
+    const d = await dugme('dondurma'); await dinle();
+    await p.evaluate(() => {
+      online.mode = 'client'; online.pendingEvents = []; online.uid = 'u1';
+      game.effects = []; game.ghosts = []; game.lastFire = performance.now() + 1e9;
+      const px = game.player.x, py = game.player.y;
+      __hayalet(px + 130, py + 10, { hp: 20, maxHp: 20, _idx: 7 }); __hayalet(px - 150, py, { hp: 20, maxHp: 20, _idx: 8 });
+    });
+    await p.mouse.move(d.x, d.y); await p.mouse.down(); await p.mouse.move(d.x + 35, d.y, { steps: 4 }); await p.mouse.up();
+    const s = await p.evaluate(() => {
+      const ev = online.pendingEvents.slice(); online.mode = null;
+      const g = __hayalet(0, 0, { id: 99 }); game.ghosts = [g];
+      applyHostEvent({ type: 'stun', gi: 99, duration: 5000, by: 'u1' }); const a = g.frozenUntil - performance.now();
+      g.frozenUntil = 0; applyHostEvent({ type: 'stun', gi: 99, duration: 60000, by: 'u1' }); const b = g.frozenUntil - performance.now();
+      g.frozenUntil = 0; applyHostEvent({ type: 'stun', gi: 99, duration: 600, by: 'u1' }); const c = g.frozenUntil - performance.now();
+      return { ev, a, b, c };
+    });
+    assert.equal(s.ev.length, 1, JSON.stringify(s.ev)); assert.equal(s.ev[0].type, 'stun'); assert.equal(s.ev[0].gi, 7); assert.equal(s.ev[0].duration, 5000);
+    assert.ok(s.a > 4500 && s.a <= 5000, JSON.stringify(s)); assert.ok(s.b <= 5000, JSON.stringify(s)); assert.ok(s.c > 400 && s.c <= 600, JSON.stringify(s));
+  });
+
   // =================== B) ELİT HAYALETLER ===================
   await sina('(b1) her bölgede tam bir elit; tür tohumlu seçilir; bir bölümde tür tekrarlanmaz; küme basamağı korunur', async () => {
     const r = await p.evaluate(() => {

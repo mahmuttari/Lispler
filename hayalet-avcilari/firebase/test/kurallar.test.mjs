@@ -89,6 +89,7 @@ const olaylar = (by) => [                     // online.pendingEvents.push(...)
   { type: "areaDmg", x: 200, y: 210, r: 150, dmg: 10, by },
   { type: "freezeAll", duration: 5000, by },
   { type: "hit", gi: 0, dmg: 3, by },
+  { type: "stun", gi: 2, duration: 5000, by }, // BEC1: alan dondurma (hayalet başına, 5 sn) ve köpek sersemletmesi
   { type: "rocketShot", x: 220, y: 230, gi: 1, by },
   { type: "pickup", pi: 1, by },
   { type: "mermi", gi: 43, by },              // 3.12.0: istemci düşman mermisini vurdu ya da mermi ona çarptı
@@ -167,6 +168,9 @@ describe("rooms — girişli oda (3.10.2, anonim giriş)", () => {
     await assertFails(k.ref(`rooms/${ODA}/state`).update(kimlikliDurum(false)));    // durumu yalnız host yazar
     await assertFails(k.ref(`rooms/${ODA}`).update({ status: "lobby", lastSeen: SUNUCU })); // turu yalnız host bitirir
     await assertFails(k.ref(`rooms/${ODA}/events`).push().set({ type: "mermi", gi: 43, by: HOST }));
+    await assertSucceeds(k.ref(`rooms/${ODA}/events`).push().set({ type: "stun", gi: 1, duration: 600, by: KONUK })); // köpek sersemletmesi
+    await assertFails(k.ref(`rooms/${ODA}/events`).push().set({ type: "stun", gi: 1, duration: 60000, by: KONUK })); // BEC1: süre en çok 5 sn
+    await assertFails(k.ref(`rooms/${ODA}/events`).push().set({ type: "stun", gi: 1, duration: -5, by: KONUK }));
     await assertFails(k.ref(`rooms/${ODA}/state/g/0`).update({ i: 17, x: 1, y: 1, kimlik: 9 }));
     await assertSucceeds(h.ref(`rooms/${ODA}`).update({ status: "lobby", lastSeen: SUNUCU })); // turuBitir
     await assertSucceeds(h.ref(`rooms/${ODA}/state`).set(null));

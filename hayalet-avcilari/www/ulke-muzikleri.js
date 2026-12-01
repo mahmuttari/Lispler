@@ -16,7 +16,10 @@ window.ULKE_MUZIKLERI = {
   ] },
   BD: { dongu: "muzik/BD-dongu.ogg", bas: 0.1, son: 30.93983, giris: "muzik/BD-giris.ogg", girisSure: 5.0777, tempo: 93.16 },
   BR: { dongu: "muzik/BR-dongu.ogg", bas: 0.1025, son: 31.32002, giris: "muzik/BR-giris.ogg", girisSure: 5.1474, tempo: 92.15 },
-  CA: { dongu: "muzik/CA-dongu.ogg", bas: 0.1025, son: 27.22283, giris: "muzik/CA-giris.ogg", girisSure: 4.8919, tempo: 97.25 },
+  CA: { surumler: [
+      { dongu: "muzik/CA-1-dongu.ogg", bas: 0.1, son: 29.84754, giris: "muzik/CA-1-giris.ogg", girisSure: 5.1707, tempo: 121.0 },
+      { dongu: "muzik/CA-2-dongu.ogg", bas: 0.1025, son: 29.61071, giris: "muzik/CA-2-giris.ogg", girisSure: 5.1474, tempo: 122.12 },
+  ] },
   CD: { surumler: [
       { dongu: "muzik/CD-1-dongu.ogg", bas: 0.1, son: 28.07394, giris: "muzik/CD-1-giris.ogg", girisSure: 5.1474, tempo: 137.36 },
       { dongu: "muzik/CD-2-dongu.ogg", bas: 0.1, son: 27.94615, giris: "muzik/CD-2-giris.ogg", girisSure: 5.1242, tempo: 137.52 },
@@ -35,7 +38,10 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/DZ-1-dongu.ogg", bas: 0.11, son: 28.36519, giris: "muzik/DZ-1-giris.ogg", girisSure: 5.1242, tempo: 152.96 },
       { dongu: "muzik/DZ-2-dongu.ogg", bas: 0.1, son: 27.81194, giris: "muzik/DZ-2-giris.ogg", girisSure: 5.0545, tempo: 156.03 },
   ] },
-  EG: { dongu: "muzik/EG-dongu.ogg", bas: 0.1025, son: 31.3299, giris: "muzik/EG-giris.ogg", girisSure: 5.4028, tempo: 100.0 },
+  EG: { surumler: [
+      { dongu: "muzik/EG-1-dongu.ogg", bas: 0.1025, son: 29.18744, giris: "muzik/EG-1-giris.ogg", girisSure: 5.1939, tempo: 107.14 },
+      { dongu: "muzik/EG-2-dongu.ogg", bas: 0.1025, son: 28.28594, giris: "muzik/EG-2-giris.ogg", girisSure: 5.0081, tempo: 112.03 },
+  ] },
   ES: { surumler: [
       { dongu: "muzik/ES-1-dongu.ogg", bas: 0.1075, son: 27.75215, giris: "muzik/ES-1-giris.ogg", girisSure: 5.3796, tempo: 104.03 },
       { dongu: "muzik/ES-2-dongu.ogg", bas: 0.1, son: 29.15235, giris: "muzik/ES-2-giris.ogg", girisSure: 5.1939, tempo: 165.34 },
@@ -105,7 +111,10 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/PE-1-dongu.ogg", bas: 0.1025, son: 30.28231, giris: "muzik/PE-1-giris.ogg", girisSure: 4.9384, tempo: 79.92 },
       { dongu: "muzik/PE-2-dongu.ogg", bas: 0.1025, son: 33.1866, giris: "muzik/PE-2-giris.ogg", girisSure: 5.0313, tempo: 108.93 },
   ] },
-  PH: { dongu: "muzik/PH-dongu.ogg", bas: 0.1, son: 33.47681, giris: "muzik/PH-giris.ogg", girisSure: 5.0777, tempo: 93.48 },
+  PH: { surumler: [
+      { dongu: "muzik/PH-1-dongu.ogg", bas: 0.1025, son: 30.48092, giris: "muzik/PH-1-giris.ogg", girisSure: 4.9849, tempo: 110.98 },
+      { dongu: "muzik/PH-2-dongu.ogg", bas: 0.1025, son: 33.8644, giris: "muzik/PH-2-giris.ogg", girisSure: 5.4492, tempo: 113.85 },
+  ] },
   PK: { surumler: [
       { dongu: "muzik/PK-1-dongu.ogg", bas: 0.1, son: 30.17358, giris: "muzik/PK-1-giris.ogg", girisSure: 5.3796, tempo: 143.32 },
       { dongu: "muzik/PK-2-dongu.ogg", bas: 0.1, son: 30.94702, giris: "muzik/PK-2-giris.ogg", girisSure: 5.0777, tempo: 140.11 },
@@ -143,7 +152,10 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/US-2-dongu.ogg", bas: 0.1025, son: 28.83817, giris: "muzik/US-2-giris.ogg", girisSure: 5.008, tempo: 142.0 },
   ] },
   UZ: { dongu: "muzik/UZ-dongu.ogg", bas: 0.1, son: 27.93812, giris: "muzik/UZ-giris.ogg", girisSure: 5.4028, tempo: 129.28 },
-  VN: { dongu: "muzik/VN-dongu.ogg", bas: 0.105, son: 28.32573, giris: "muzik/VN-giris.ogg", girisSure: 5.3099, tempo: 102.11 },
+  VN: { surumler: [
+      { dongu: "muzik/VN-1-dongu.ogg", bas: 0.11, son: 29.83627, giris: "muzik/VN-1-giris.ogg", girisSure: 5.1009, tempo: 152.67 },
+      { dongu: "muzik/VN-2-dongu.ogg", bas: 0.1, son: 31.67019, giris: "muzik/VN-2-giris.ogg", girisSure: 5.1474, tempo: 151.99 },
+  ] },
   YE: { surumler: [
       { dongu: "muzik/YE-1-dongu.ogg", bas: 0.1, son: 30.47719, giris: "muzik/YE-1-giris.ogg", girisSure: 5.2402, tempo: 118.42 },
       { dongu: "muzik/YE-2-dongu.ogg", bas: 0.1, son: 30.47413, giris: "muzik/YE-2-giris.ogg", girisSure: 5.2635, tempo: 118.33 },

@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 1-2 Aralık 2026 (bulut) — dalda, YAYINLANMADI (devam)
+- AKC1 (0d7ad42): kare tempo ayarı (yetişemeyen ekranda 2'ye bölünmüş sabit tempo, dt yumuşatma), menü ısınma bütçesi.
+- SES3 (2a46fb6): hayalet sesi uzaklığa/yöne göre canlı güncellenir; eğri (140/d)^1,6. FSE1 (897d66e): fare sesleri 10+10 ElevenLabs.
+- BAS2 (eb7e500): OYNA ve portal geçişi parçalı kurulum (Dünya Turu/çevrimiçi/tekrar oyna henüz eşzamanlı).
+- GLG2 (40055b6): 3D ayak çizgisi silahtan değil ayaktan; tüm avcılarda gölge farkı ≤ 1,6 px.
+- Deneme sayfasında takılma kaydedici (araclar/takilma-kaydi.js; db "takilma" koleksiyonu; ArtifactData ile okunur). Sürüm 94.
+- Kullanıcı kararı bekleyen: AKI1 45 ms vuruş duraksaması; kayan yıldız resminin kendi kuyruğu.
+
 ## 1 Aralık 2026 gece geç (bulut) — dalda, YAYINLANMADI (3.24.1 sonrası)
 - PRT1 (f377ebd): bölüm geçiş portalı tamamen kodla (kullanıcı istisnası: "kodlarla, resimlerle değil").
 - KYL1 (43b2aa3): menü kayan yıldızına CSS ile animasyonlu kuyruk. YRS1 (ae31d1b): yarasalar kanat çırpar (resim iki kanada bölünür).

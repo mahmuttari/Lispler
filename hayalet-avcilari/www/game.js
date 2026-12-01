@@ -5169,6 +5169,57 @@ function aradegerle(o, simdi, gecikme) {
   o.y = _gk.y + (o._ky || 0);
 }
 
+// ADM1: yürüme fazı zamandan değil gidilen yoldan akar (adım attığı kadar ilerler, ilerlediği kadar adım atar).
+// o[alan] fazdır (walkPhase birimi; 12 ile çarpılınca radyan, bir devir ADM_PERIYOT = bir tam adım çifti); 0 = duruyor.
+// dx, dy: bu karedeki gerçek yer değiştirme (duvara çarpan ya da yavaşlatan bölge zaten küçük yol verir; hız yükseltmesi,
+// Kinkin gücü, joystick'in kısmi eğimi hep aynı yoldan geçer). Duruşta ayaklar en yakın "bacaklar yan yana" duruşuna
+// oturur (ani sıçrama olmaz). bilgi: { charKey, costumeIdx, gunKey, size, aci } (aci: modelin bakış açısı, yoksa gidiş yönü).
+const ADM_PERIYOT = 2 * Math.PI / 12;
+const ADM_EN_COK_DEVIR = 8;   // saniyede en çok 8 tam adım çifti (8 kare/devir ile 64 duruş/sn: ekran hızını geçmez)
+const ADM_OTURMA_HIZ = 2.5;   // durunca oturma hızı: devir/sn
+const ADM_YEDEK_CEVRIM = 44;  // 3D yokken (2D yedek çizim) bir devir için yol, size 70'te piksel
+// bilgi.cevrimPx verilirse (2D petler) adım uzunluğu o sabittir, bilgi.periyot fazın bir devrinin birimidir.
+function adimIlerlet(o, alan, dx, dy, dt, bilgi) {
+  let faz = o[alan] || 0;
+  const periyot = (bilgi && bilgi.periyot) || ADM_PERIYOT;
+  const yariDevir = periyot / 2;
+  let mesafe = Math.hypot(dx, dy);
+  if (mesafe > 0.02 && dt > 0) {
+    const tavan = 700 * dt; // ışınlanma/sıçrama adım hızını şişirmesin
+    if (mesafe > tavan) { dx *= tavan / mesafe; dy *= tavan / mesafe; mesafe = tavan; }
+    const uc = typeof window !== "undefined" ? window.UcAvci : null;
+    let devir;
+    if (bilgi.cevrimPx) {
+      devir = mesafe / bilgi.cevrimPx;
+    } else if (uc && uc.hazir && typeof uc.adimDevir === "function") {
+      const r = uc.adimDevir(bilgi.charKey, bilgi.costumeIdx || 0, bilgi.gunKey || "", bilgi.size || 70, dx, dy, bilgi.aci, bilgi.nisan);
+      // Bakış ekseniyle uyumlu yürüyüşte faz ilerler, geri yürüyüşte geri akar; yan yürüyüşte yön son değerinde kalır
+      // ve taban hız (mutlak'ın %60'ı) korunur: ayaklar yan yürürken donmaz.
+      if (Math.abs(r.ileri) > 0.35 * r.mutlak) o._admYon = r.ileri >= 0 ? 1 : -1;
+      devir = Math.max(Math.abs(r.ileri), 0.6 * r.mutlak) * (o._admYon || 1);
+    } else {
+      devir = mesafe / (ADM_YEDEK_CEVRIM * (bilgi.size || 70) / 70);
+    }
+    devir = Math.max(-ADM_EN_COK_DEVIR * dt, Math.min(ADM_EN_COK_DEVIR * dt, devir));
+    faz += devir * periyot;
+    const tam = periyot * 2; // 12× ve 6× sinüsler (adım, gövde yalpası) birlikte sürekli kalır
+    if (faz <= 0) { faz = ((faz % tam) + tam) % tam; if (faz < 1e-6) faz = tam; }
+    else if (faz > 1000) faz %= tam;
+  } else if (faz > 0 && dt > 0) {
+    const m = faz % yariDevir;
+    const gerisi = m, ilerisi = yariDevir - m;
+    if (gerisi < 1e-4 || ilerisi < 1e-4) faz = 0;
+    else {
+      const adim = ADM_OTURMA_HIZ * periyot * dt;
+      if (gerisi <= ilerisi) { faz -= Math.min(adim, gerisi); if (faz < 1e-4 || gerisi <= adim) faz = 0; }
+      else { faz += Math.min(adim, ilerisi); if (ilerisi <= adim) faz = 0; }
+    }
+    o._admYon = 1;
+  }
+  o[alan] = faz;
+  return faz;
+}
+
 // Uzaktaki oyuncunun duruşu ekrandaki (gecikmeli) hareketinden çıkar: yürüme canlandırması eşik çevresinde titremesin
 // diye yumuşatılmış hız ve iki eşik (UZAK_YURU_HIZ üstünde başlar, UZAK_DUR_HIZ altında biter); bakış yönü de konumla
 // aynı gecikmeyle uygulanır ve kısa yoldan yumuşakça döner (eskiden yön konumdan 110-350 ms önce dönüyordu).
@@ -5177,7 +5228,11 @@ function uzakDurus(rp, ox, oy, dt) {
   rp._hiz = (rp._hiz || 0) + (Math.min(hiz, 600) - (rp._hiz || 0)) * (1 - Math.exp(-dt / 0.08));
   if (rp._yuruyor) { if (rp._hiz < UZAK_DUR_HIZ) rp._yuruyor = false; }
   else if (rp._hiz > UZAK_YURU_HIZ) rp._yuruyor = true;
-  rp.yurume = (rp._yuruyor && !rp.dead) ? (rp.yurume || 0) + dt : 0;
+  // ADM1: adım, ekrandaki (ara değerlenmiş, yumuşatılmış) gerçek yer değiştirmeden akar; ham anlık görüntüden değil
+  if (rp._yuruyor && !rp.dead && Number.isFinite(ox) && Number.isFinite(rp.x)) {
+    adimIlerlet(rp, "yurume", rp.x - ox, rp.y - oy, dt, { charKey: rp.charKey || "kinkin", costumeIdx: rp.costumeIdx || 0, gunKey: "", size: 70, aci: typeof rp.aci3d === "number" ? rp.aci3d : undefined, nisan: (rp.aimRaise || 0) > 0.4 });
+  } else if (rp.yurume > 0 && !rp.dead) adimIlerlet(rp, "yurume", 0, 0, dt, null);
+  else rp.yurume = 0;
   const y = rp._yon;
   if (y && y.length) {
     const tr = rp._tr;
@@ -8177,6 +8232,7 @@ function update(dt, now) {
   const playerFrozen = (game.player.frozenUntil || 0) > now || !!game.player.dusus; // dusus: köprüden suya düştü (kopru.js)
   const isSpectator = !!game.player.dead;
   let movedThisFrame = false;
+  const adimX0 = game.player.x, adimY0 = game.player.y; // ADM1: bu karedeki gerçek yer değiştirme için
   if (mag > 0.15 && (isSpectator || !playerFrozen)) {
     let mx = dirX, my = dirY;
     if (mag > 1) { mx /= mag; my /= mag; }
@@ -8222,8 +8278,11 @@ function update(dt, now) {
   // 3D bakış: hedef yokken hareket yönü (atan2(dx, dy)); dururken önceki yön korunur
   if (movedThisFrame) game.player.aci3d = Math.atan2(dirX, dirY);
   // Yürüme animasyonu fazı
+  // ADM1: adım fazı gidilen yoldan akar (hız yükseltmesi, güç, yavaşlatıcı bölge, joystick eğimi ayağı kaydırmaz);
+  // durunca ayaklar yan yana duruşa oturur. Bakış: ateş hedefi varsa onun yönü (önceki karenin değeri), yoksa gidiş yönü.
+  adimIlerlet(game.player, "walkTimer", movedThisFrame ? game.player.x - adimX0 : 0, movedThisFrame ? game.player.y - adimY0 : 0, dt,
+    { charKey: game.player.charKey, costumeIdx: game.player.costumeIdx || 0, gunKey: game.player.gun || "", size: 70, aci: game.player._adimBakis, nisan: (game.player.aimRaise || 0) > 0.4 });
   if (movedThisFrame) {
-    game.player.walkTimer = (game.player.walkTimer || 0) + dt;
     // AKI1: yürürken ayak tozları (0.22 sn'de bir, havuzlu)
     game._tozZaman = (game._tozZaman || 0) + dt;
     if (game._tozZaman >= 0.22) {
@@ -8231,7 +8290,6 @@ function update(dt, now) {
       if (typeof aeTozEkle === "function") aeTozEkle(game.player.x, game.player.y + 22);
     }
   } else {
-    game.player.walkTimer = 0;
     game._tozZaman = 0;
   }
 
@@ -8659,8 +8717,10 @@ function update(dt, now) {
   if (fireTarget) {
     game.player.bakisSol = fireTarget.x < game.player.x; // 3D kareler: ateş edilen hedefe bak
     game.player.aci3d = Math.atan2(fireTarget.x - game.player.x, fireTarget.y - game.player.y);
+    game.player._adimBakis = game.player.aci3d; // ADM1: hedefe bakarken yan/geri yürüyüş adımı bakış eksenine göre
     game.player.aimRaise = Math.min(1, (game.player.aimRaise || 0) + dt * 6);
   } else {
+    game.player._adimBakis = undefined; // hedef yok: model gidiş yönüne bakar
     game.player.aimRaise = Math.max(0, (game.player.aimRaise || 0) - dt * 4);
   }
   // Geri tepme: atışta 1'e fırlar, hızlıca söner
@@ -8989,7 +9049,10 @@ function gec1Guncelle(dt, now) {
         game.player.x += ((s.portalX - game.player.x) / (d || 1)) * adim;
         game.player.y += ((s.portalY - game.player.y) / (d || 1)) * adim;
         game.player.facing = Math.atan2(s.portalY - game.player.y, s.portalX - game.player.x);
-        game.player.walkTimer = (game.player.walkTimer || 0) + dt;
+        game.player.aci3d = Math.atan2(s.portalX - game.player.x, s.portalY - game.player.y);
+        const kalanD = Math.hypot(s.portalX - game.player.x, s.portalY - game.player.y) || 1; // hareketten sonra: yön aynı
+        adimIlerlet(game.player, "walkTimer", ((s.portalX - game.player.x) / kalanD) * adim, ((s.portalY - game.player.y) / kalanD) * adim, dt,
+          { charKey: game.player.charKey, costumeIdx: game.player.costumeIdx || 0, gunKey: game.player.gun || "", size: 70 }); // ADM1
       }
       if (s.portalAcik && d < 38) {
         s.asama = s.mod === "fade" ? "fadeKapan" : "kapan";
@@ -9762,10 +9825,12 @@ function updateBot(dt, now, b = game.bot) {
   const d = Math.hypot(dx, dy) || 1;
   const dp = Math.hypot(game.player.x - b.x, game.player.y - b.y) || 1;
   let yurudu = false;
+  const botX0 = b.x, botY0 = b.y; // ADM1
   if (d > (pk ? 6 : 80)) {
     const adim = game.player.speed * 0.95 * dt;
     yurudu = kayarakYuru(b, (dx / d) * adim, (dy / d) * adim, botEngel, botMesafe);
   }
+  const botYolX = b.x - botX0, botYolY = b.y - botY0; // ADM1: ışınlanmadan önceki gerçek yol
   // İlerleme: oyuncuya uzaklık 2,5 sn'de 20 px azalmadıysa oyuncunun yanına ışınlan
   if (b.sonMesafe === undefined) { b.sonMesafe = dp; b.ilerlemeSure = 0; }
   if (pk) {
@@ -9780,7 +9845,9 @@ function updateBot(dt, now, b = game.bot) {
       b.x = yer.x; b.y = yer.y; b.ilerlemeSure = 0; b.sonMesafe = 1e9; b.kopru = null; b.kopruAsama = 0;
     }
   }
-  b.walkTimer = yurudu ? b.walkTimer + dt : 0;
+  // ADM1: bot adımı da gidilen yoldan akar; bot oyuncuya bakar (drawBot ile aynı bakış)
+  adimIlerlet(b, "walkTimer", yurudu ? botYolX : 0, yurudu ? botYolY : 0, dt,
+    { charKey: "bot", costumeIdx: 0, gunKey: "", size: 62, aci: Math.atan2(game.player.x - b.x, game.player.y - b.y), nisan: (b.aimRaise || 0) > 0.4 });
   // En yakın hayalete ateş
   let hedef = null, en = 240;
   for (const g of game.ghosts) {

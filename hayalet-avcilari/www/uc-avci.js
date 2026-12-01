@@ -1756,8 +1756,28 @@ function iskelet(charKey, costumeIdx, gunKey) {
 function rigAl(charKey, costumeIdx, gunKey) {
   const k = `${charKey}|${costumeIdx}|${gunKey || ""}`;
   let rig = rigler.get(k);
-  if (!rig) { rig = iskelet(charKey, costumeIdx, gunKey); rigler.set(k, rig); }
+  if (!rig) { rig = iskelet(charKey, costumeIdx, gunKey); bacakOlc(rig); rigler.set(k, rig); }
   return rig;
+}
+
+// ADM1: bacağın gerçek boyu (kalça ekleminden taban altına, model birimi) ve ona göre yürüyüş genliği. Taze iskelette
+// (bacaklar düz) ölçülür; adım uzunluğu ve ayak taban noktası bu değerden gelir, böylece her avcının bacağına göre ayak
+// yere basar. Genlik YALNIZ iskeletten türer (boyuta/kutuya bağlı değil): pişmiş duruşlar her yerde aynı kalır.
+function bacakOlc(rig) {
+  rig.bacakBoyu = 26; rig.adimGenlik = ADIM_GENLIK_AZ;
+  try {
+    rig.kok.updateMatrixWorld(true);
+    const kutuB = new THREE.Box3().setFromObject(rig.bacakSag);
+    const kalcaNok = new THREE.Vector3(); rig.bacakSag.getWorldPosition(kalcaNok);
+    const boy = kalcaNok.y - kutuB.min.y;
+    if (boy > 4 && boy < 80) rig.bacakBoyu = boy;
+    const z0 = kamera.zoom;
+    kamera.zoom = 1; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
+    const { minY, maxY } = ekranSinir(rig.kok);
+    kamera.zoom = z0; kamera.updateProjectionMatrix();
+    const yuk = Math.max(1e-3, maxY - minY) * 52.5;
+    rig.adimGenlik = genlikSec(rig.bacakBoyu / yuk * ADIM_REF_PX);
+  } catch (_) { /* varsayılanlar */ }
 }
 
 function aciFarki(a) {
@@ -1781,12 +1801,80 @@ function durumAl(kimlik) {
   return d;
 }
 
+// Bacak açısı dalgası: üçgen dalga ile sinüsün karışımı. Destek ayağı yerde neredeyse sabit hızla geriye gider (ayak sürünmez),
+// uçlarda yumuşak döner. Düz sinüs ortada hızlı, uçlarda yavaş olduğundan ayağı yerde 3 px'e kadar oynatıyordu.
+const DALGA_UCGEN = 0.8;
+function bacakDalga(a) {
+  const ucgen = 2 / Math.PI * Math.asin(Math.sin(a));
+  return DALGA_UCGEN * ucgen + (1 - DALGA_UCGEN) * Math.sin(a);
+}
+
+// ===== ADM1: adım, gidilen yola bağlıdır (ayak kaymaz) =====
+// Yürüme fazı zamandan değil yoldan akar: faz (walkPhase) 12 ile çarpılıp bir devir (2π) = bir tam adım çifti. Bir devirde
+// gövde, destek ayağının yerde kat ettiği yolu iki kez gider: CEVRIM = 4 · L · sin(A) (L bacak boyu, A salınım genliği).
+// Model yerden eğik görüldüğü için (kamera yüksekliği) ekranda ileri-geri adım dikeyde sinE kadar kısalır; gidiş yönü
+// ile bakış yönü farklıysa (nişanla yan yan yürüme) yalnız bakış eksenindeki bileşen ayağı sürer, geri yürüyüşte faz geri akar.
+const ADIM_PERIYOT = 2 * Math.PI / 12; // walkPhase'in bir devri (bir tam adım çifti)
+const ADIM_GENLIK_AZ = 0.52, ADIM_GENLIK_COK = 1.0; // bacak salınım genliği (rad): kısa bacakta büyür
+const ADIM_REF_PX = 63; // size 70 avcının ekran boyu (yaklaşık, piksel): genlik seçiminde bacak/boy oranı bununla çarpılır
+const ADIM_HEDEF_PX = 10.5; // L·sin(A) hedefi (piksel): bir adımda destek ayağı ≈ 21 px yol alır (size 70'te)
+const _adimOnb = new Map();
+// Bir adımın (destek ayağının uçtan uca yolu) ekrandaki vektörü: yürüme duruşunun uç kareleri (2 ve 6) bu yön ve nişan
+// durumuyla, pişirmedeki aynı ölçek formülüyle ölçülür. Böylece eğik kamera, yön, gerçek bacak boyu ve genlik kendiliğinden
+// hesaba girer. Sonuç (boy, yön, nişan) başına bir kez hesaplanır, önbellekte kalır (render yok, yalnız izdüşüm).
+function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
+  const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, costumeIdx)) || { ust: -40, alt: 46 };
+  const anahtar = `${charKey}|${costumeIdx}|${gunKey || ""}|${Math.round(size)}|${kk.alt - kk.ust}|${dir}|${nisan ? 1 : 0}`;
+  let b = _adimOnb.get(anahtar);
+  if (b) return b;
+  const rig = rigAl(charKey, costumeIdx, gunKey || "");
+  const z0 = kamera.zoom;
+  kamera.zoom = 1; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
+  const gorunum = (kk.alt - kk.ust) * (size / 100) * 1.06 * 0.92;
+  const v = new THREE.Vector3();
+  const ayakEkran = (kare) => {
+    const d = bakeDurum(dir);
+    canlandir(rig, d, bakeSecenek(charKey, costumeIdx, gunKey || "", "walk", kare, nisan), 0, bakeSimdi("walk", kare));
+    rig.kok.updateMatrixWorld(true);
+    const { minY, maxY } = ekranSinir(rig.kok);
+    const ekranNdc = gorunum / Math.max(1e-3, maxY - minY); // piksel / NDC (modelPise: olcek * z * boyut/2)
+    v.set(0, -(rig.bacakBoyu || 26), 0); rig.bacakSag.localToWorld(v); v.project(kamera);
+    return { x: v.x * ekranNdc, y: -v.y * ekranNdc };
+  };
+  const a2 = ayakEkran(2), a6 = ayakEkran(6); // 2: ayak arkada uçta, 6: önde uçta
+  kamera.zoom = z0; kamera.updateProjectionMatrix();
+  let ex = a6.x - a2.x, ey = a6.y - a2.y; // ileri yönde bir adım (piksel)
+  let uz = Math.hypot(ex, ey);
+  if (uz < 1) { ex = Math.sin(dirAci(dir)) * 1; ey = Math.cos(dirAci(dir)); uz = 1; } // bacak görünmüyorsa (dikey) tabana yaslan
+  b = { ex, ey, uz, cevrim: 2 * uz };
+  _adimOnb.set(anahtar, b);
+  return b;
+}
+// Bacak boyu (piksel) kısaysa adım yetişsin diye genlik büyür; ADIM_HEDEF_PX'e ulaşamayan bacak üst sınırda kalır.
+function genlikSec(LS) {
+  const sin = Math.min(0.97, ADIM_HEDEF_PX / Math.max(1e-3, LS));
+  return Math.max(ADIM_GENLIK_AZ, Math.min(ADIM_GENLIK_COK, Math.asin(sin)));
+}
+// Bu karedeki yer değiştirme (dx, dy; dünya pikseli) kaç devir adım eder? ileri: işaretli (adım vektörüne izdüşüm),
+// mutlak: hareketin büyüklüğü (yan yürüyüşte taban hız için). bakisAci: modelin bakış açısı (atan2(x, y)); yoksa gidiş yönü.
+// Bir devir = iki adım = adım vektörünün iki katı yol; en küçük kareler: devir = (d · E) / (2 |E|²).
+function adimDevir(charKey, costumeIdx, gunKey, size, dx, dy, bakisAci, nisan) {
+  const D = Math.hypot(dx, dy);
+  if (!(D > 0)) return { ileri: 0, mutlak: 0 };
+  const dir = dirAl(Number.isFinite(bakisAci) ? bakisAci : Math.atan2(dx, dy)); // çizimdeki gibi 22,5° adımlı yön
+  const b = adimBilgi(charKey, costumeIdx, gunKey, size, dir, !!nisan);
+  return { ileri: (dx * b.ex + dy * b.ey) / (2 * b.uz * b.uz), mutlak: D / b.cevrim };
+}
+
 // Animasyon: yürü/koş bacak salınımı, boş kol, nişan ve geri tepme; eklem açıları ~10/sn ile yumuşatılır.
 function canlandir(rig, d, o, dt, simdi) {
-  const faz = Math.sin((o.walkPhase || 0) * 12);
+  const fazA = (o.walkPhase || 0) * 12; // radyan; bir devir = bir tam adım çifti (ADM1: faz yoldan akar)
+  const faz = Math.sin(fazA);
   const kos = !!o.kosuyor;
   const yuru = !!o.yuruyor || (o.walkPhase || 0) > 0;
   const rec = Math.max(0, Math.min(1, o.shootRecoil || 0));
+  const bacakGenlik = kos ? Math.max(0.87, rig.adimGenlik || 0.52) : (rig.adimGenlik || ADIM_GENLIK_AZ);
+  const kolOran = Math.min(1.5, bacakGenlik / 0.52);
   const onizleme = !!o.onizleme; // önizlemeler her zaman nişanda, yavaş bir salınımla
   const yakin = o.charKey === "veryi" || o.charKey === "kent"; // çekiç/hançer: ateşte yay çizerek iner
   const tekme = o.ozel === "tekme"; // Fanatik'in Tornado Tekme gücü
@@ -1795,9 +1883,9 @@ function canlandir(rig, d, o, dt, simdi) {
   const salinim = Math.sin(simdi / 1200);
   const hedef = {
     govdeX: (kos ? 0.17 : 0) - 0.08 * rec,
-    bacakSagX: kos ? 0.87 * faz : yuru ? 0.52 * faz : 0,
-    bacakSolX: kos ? -0.87 * faz : yuru ? -0.52 * faz : 0,
-    omuzSolX: (kos ? -0.7 * faz : yuru ? -0.44 * faz : 0) + Math.sin(simdi / 900) * 0.04,
+    bacakSagX: yuru ? bacakGenlik * bacakDalga(fazA) : 0,
+    bacakSolX: yuru ? -bacakGenlik * bacakDalga(fazA) : 0,
+    omuzSolX: (kos ? -0.7 * faz : yuru ? -0.44 * kolOran * faz : 0) + Math.sin(simdi / 900) * 0.04,
     // Nişanda ileri ve yere paralel; hedefsiz yürürken yarı kalkık (silah önde-aşağıda, gövde arkasında kalmaz).
     omuzSagX: d.nisan > 0.5 ? -Math.PI / 2 - 0.35 * rec + salinim * 0.03
       : (yuru ? -0.85 - 0.12 * faz : -0.45 + salinim * 0.05),
@@ -1826,6 +1914,10 @@ function canlandir(rig, d, o, dt, simdi) {
   rig.bacakSol.rotation.x = d.bacakSolX;
   rig.bacakSag.rotation.z = tekme ? 1.15 : 0; // tekme: bir bacak yana açık
   rig.bacakSol.rotation.z = 0;
+  // ADM1: öne sallanan (havadaki) bacak biraz kalkar; destek bacağı yerde kalır, ayak yere sürtünüp kaymaz
+  const kaldir = yuru && !tekme ? (rig.bacakBoyu || 26) * 0.16 : 0;
+  rig.bacakSag.position.y = kaldir * Math.max(0, -Math.cos(fazA));
+  rig.bacakSol.position.y = kaldir * Math.max(0, Math.cos(fazA));
   rig.omuzSag.rotation.x = d.omuzSagX;
   rig.omuzSol.rotation.x = d.omuzSolX;
   rig.elSag.rotation.x = d.elSagX;
@@ -1953,7 +2045,7 @@ function kareAl(poz, o, rec, simdi) {
   if (poz === "idle") return Math.floor((((simdi % 1600) + 1600) % 1600) / 400) % 4;
   if (poz === "walk" || poz === "run") {
     const t = (((o.walkPhase || 0) * 12) % ikiPi + ikiPi) % ikiPi;
-    return Math.floor(t / ikiPi * 8) % 8;
+    return Math.round(t / ikiPi * 8) % 8; // ADM1: en yakın pişmiş kare (aşağı yuvarlamak ayağı yarım kare geriden sürerdi)
   }
   if (poz === "shoot") return rec > 0.8 ? 1 : 0;
   if (poz.indexOf("ozel:") === 0) return Math.floor((((simdi % 1000) + 1000) % 1000) / 125) % 8;
@@ -2113,9 +2205,15 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   oc.clearRect(0, 0, sw, sh);
   oc.drawImage(tuval, sx, sy, sw, sh, 0, 0, sw, sh);
   const m = new THREE.Vector3(); rig.namlu.getWorldPosition(m); m.project(kamera);
+  // ADM1: iki ayağın taban noktası (pişirme tuvali pikseli); oyunCiz bunu ekrana çevirip ayak kayması ölçümüne verir
+  const tabanPx = (bacak) => {
+    const v = new THREE.Vector3(0, -(rig.bacakBoyu || 26), 0);
+    bacak.localToWorld(v); v.project(kamera); // zoom izdüşüm matrisinde zaten var: pxX/pxY'deki ikinci z çarpımı yapılmaz
+    return { x: (v.x + 1) / 2 * boyut, y: (1 - v.y) / 2 * boyut };
+  };
   const s = {
     canvas: cv, charKey, costumeIdx, gunKey: gunKey || "", dir, poz, nisan: !!nisan, kare, boyut,
-    ayakX, altPx, ox: sx, oy: sy, w: sw, h: sh,
+    ayakX, altPx, ox: sx, oy: sy, w: sw, h: sh, tabanSag: tabanPx(rig.bacakSag), tabanSol: tabanPx(rig.bacakSol),
     namluX0: pxX(m.x) - sx, namluY0: pxY(m.y) - sy,
     olcek, refS: sRef, kkBoy: kk.alt - kk.ust, izH: Math.max(1, altPx - ustPx),
   };
@@ -2343,6 +2441,10 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
     const dy = y + kk.alt * sRef - s.altPx * olcek;
     ctx.drawImage(s.canvas, dx + s.ox * olcek, dy + s.oy * olcek, s.w * olcek, s.h * olcek);
     namluYaz(ctx, d, dx + (s.ox + s.namluX0) * olcek, dy + (s.oy + s.namluY0) * olcek);
+    // ADM1: taban noktaları ctx koordinatında (ölçüm; yalnız kare başına 4 çarpım)
+    d.ayakSag = s.tabanSag ? { x: dx + s.tabanSag.x * olcek, y: dy + s.tabanSag.y * olcek } : null;
+    d.ayakSol = s.tabanSol ? { x: dx + s.tabanSol.x * olcek, y: dy + s.tabanSol.y * olcek } : null;
+    d.sonKareNo = s.kare; d.sonPoz = s.poz; d.sonDirNo = s.dir; d.istenenKare = kare; d.istenenDir = dir;
   };
   let s = onbellekAl(anahtar);
   if (s) { bas(s); return true; }
@@ -2499,6 +2601,11 @@ function ciz(ctx, o) {
   return true;
 }
 
+function ayaklar(kimlik) {
+  const d = durumlar.get(kimlik || "ben");
+  return d && d.ayakSag ? { sag: d.ayakSag, sol: d.ayakSol, kare: d.sonKareNo, poz: d.sonPoz, tam: d.sonKareNo === d.istenenKare && d.sonDirNo === d.istenenDir } : null;
+}
+
 function namlu(kimlik) {
   const d = durumlar.get(kimlik || "ben");
   return d && d.namluEkran ? { x: d.namluEkran.x, y: d.namluEkran.y } : null;
@@ -2527,6 +2634,7 @@ function ac() {
     api.hazir = true;
     api.ciz = ciz;
     api.namlu = namlu;
+    api.ayaklar = ayaklar;
     api.destek = () => hazir && !kapali;
     return true;
   } catch (_) {
@@ -2577,6 +2685,7 @@ const api = {
   hazir: false,
   ciz: () => false,
   namlu: () => null,
+  ayaklar,
   destek: () => false,
   kapat,
   ac,
@@ -2588,6 +2697,8 @@ const api = {
     hafif: _hafif, hafifSeviye: _hafifSeviye, hafifAralik: HAFIF_ARALIK[_hafifSeviye],
     bostaBake: _bostaBakeSay, pisirmeTahmin: Math.round(_pisirmeTahminMs * 10) / 10,
     oyunBake: _oyunBakeSay, isinmaBake: _isinmaBakeSay, tahliye: _tahliyeSay, onbellekSinir: onbellekSiniri(), kutuDuzelt: _kutuDuzeltSay }),
+  adimDevir,
+  adimBilgi,
   _test: {
     ilkOyunCiz: (ms) => { _ilkOyunCizMs = Number(ms) || 0; },
     // Modelin parça ve üçgen sayısı (kontur kabukları dahil); başarım karşılaştırması için.
@@ -2634,6 +2745,7 @@ try {
   api.hazir = true;
   api.ciz = ciz;
   api.namlu = namlu;
+  api.ayaklar = ayaklar;
   api.destek = () => hazir && !kapali;
   window.dispatchEvent(new Event("uc-avci-hazir"));
   menuIsinma(); // seçili avcı ve bot menüde ısınır

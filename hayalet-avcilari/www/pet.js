@@ -97,6 +97,8 @@ function petHedefi(p) {
   return hedef;
 }
 
+const PET_ADIM_PERIYOT = 2 * Math.PI / 16; // yurume*16 radyan: bir devir = bir yürüyüş döngüsü
+const PET_ADIM_CEVRIM = 58; // bir döngüde pet gövdesinin yolu (piksel): gövde boyunun ~1,2 katı
 function petYuru(p, hx, hy, hiz, dt) {
   const dx = hx - p.x, dy = hy - p.y, d = Math.hypot(dx, dy);
   if (d < 1) return false;
@@ -122,6 +124,7 @@ function petGuncelle(dt, now) {
   if (!oy.dead) petDarbeleri(now);
   if (p.baygin > 0) return;
   const hiz = oy.speed * tanim.hiz;
+  const petX0 = p.x, petY0 = p.y; // ADM1
   p.saldiri = Math.max(0, p.saldiri - dt * 4);
   p.kanat += dt;
   const hedef = oy.dead ? null : petHedefi(p);
@@ -153,7 +156,8 @@ function petGuncelle(dt, now) {
     if (Math.hypot(hx - p.x, hy - p.y) > 18) yurudu = petYuru(p, hx, hy, hiz, dt);
   }
   p.saldiriyor = vuruyor;
-  p.yurume = yurudu ? p.yurume + dt : 0;
+  // ADM1: pet adımı da gidilen yoldan akar (yurume * 16 = radyan; bir devir ≈ bir tam yürüyüş döngüsü, PET_ADIM_CEVRIM px)
+  adimIlerlet(p, "yurume", yurudu ? p.x - petX0 : 0, yurudu ? p.y - petY0 : 0, dt, { cevrimPx: PET_ADIM_CEVRIM, periyot: PET_ADIM_PERIYOT });
   // Yürüyen pet oyuncuya dönerken 2,5 sn'de 20 px yaklaşamadıysa (suda kayarak takılma) yanına ışınlan
   if (!tanim.ucar && !hedef) {
     if (p.sonMesafe === undefined) { p.sonMesafe = 1e9; p.ilerlemeSure = 0; }
@@ -352,7 +356,9 @@ function uzakPetleriGuncelle(dt) {
     const dx = rp.petHx - rp.petX, dy = rp.petHy - rp.petY, k = Math.min(1, dt * 10);
     rp.petX += dx * k; rp.petY += dy * k;
     if (Math.abs(dx) > 1.5) rp.petYon = dx > 0 ? 1 : -1;
-    rp.petYurume = Math.hypot(dx, dy) > 2 ? (rp.petYurume || 0) + dt : 0;
+    // ADM1: uzak petin adımı da ekrandaki gerçek yer değiştirmeden akar
+    const adimDx = dx * k, adimDy = dy * k;
+    adimIlerlet(rp, "petYurume", Math.hypot(dx, dy) > 2 ? adimDx : 0, Math.hypot(dx, dy) > 2 ? adimDy : 0, dt, { cevrimPx: PET_ADIM_CEVRIM, periyot: PET_ADIM_PERIYOT });
     rp.petKanat = (rp.petKanat || 0) + dt;
   }
 }

@@ -75,7 +75,23 @@
               "ef":        { ".validate": "newData.isNumber()" },
               "ex":        { ".validate": "newData.isNumber()" },
               "ey":        { ".validate": "newData.isNumber()" },
+              "bk":        { ".validate": "newData.isNumber()" },
+              "ba":        { ".validate": "newData.isNumber()" },
               "$other":    { ".validate": false }
+            }
+          },
+          "bs": {
+            "$i": {
+              "k":      { ".validate": "newData.isNumber()" },
+              "i":      { ".validate": "newData.isNumber()" },
+              "x":      { ".validate": "newData.isNumber()" },
+              "y":      { ".validate": "newData.isNumber()" },
+              "a":      { ".validate": "newData.isNumber()" },
+              "b":      { ".validate": "newData.isNumber()" },
+              "t":      { ".validate": "newData.isNumber()" },
+              "d":      { ".validate": "newData.isNumber()" },
+              "c":      { ".validate": "newData.isNumber()" },
+              "$other": { ".validate": false }
             }
           },
           "p": {

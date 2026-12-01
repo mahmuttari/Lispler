@@ -5021,6 +5021,7 @@ async function durumuGonder() {
       frozen: ((h.frozenUntil || 0) > simdi) ? 1 : 0,
     };
     if (h.elit && !online._elYok && typeof elitPaketle === "function") elitPaketle(h, go); // BEC1: isteğe bağlı el/ef/ex/ey
+    if (h.isBoss && h.bk > 0 && !online._bsYok && typeof bossSaldiriPaketle === "function") bossSaldiriPaketle(h, go); // BOS2: isteğe bağlı bk/ba (kalkan)
     g.push(go);
   }
   const e = [];
@@ -5046,6 +5047,7 @@ async function durumuGonder() {
     // SND2: açık sandıkların bit maskesi (bit 0-1 sandık, bit 2 ev, SND3: bit 3-5 boss sandıkları; yalnız yeni oda sürümü)
     if (typeof sandikAcik === "function" && sandikAcik() && !online._sdYok) govde.sd = sandikDurumMaske() & 63;
   }
+  if (!online._bsYok && typeof bossSaldiriListe === "function") { const bsl = bossSaldiriListe(); if (bsl.length) govde.bs = bsl; } // BOS2: boss vuruşları (isteğe bağlı)
   const p = [];
   for (const q of game.pickups) {
     if (!Number.isFinite(q.x) || !Number.isFinite(q.y)) continue;
@@ -5065,6 +5067,16 @@ async function durumuGonder() {
     if (await rtdb.patch(`rooms/${online.roomId}/state`, { ...govde, g: g2 })) {
       online._elYok = true;
       if (typeof elitleriSoy === "function") elitleriSoy();
+      oldu = true;
+    }
+  }
+  if (!oldu && !online._bsYok && ("bs" in govde || g.some((o) => "bk" in o))) {
+    // BOS2: kurallar boss vuruş alanlarını (bs, bk, ba) henüz bilmiyor: alansız dene; tutarsa bu odada boss vuruşu yok (boss eskisi gibi)
+    const g3 = g.map((o) => { const c = { ...o }; delete c.bk; delete c.ba; return c; });
+    const g4 = { ...govde, g: g3 }; delete g4.bs;
+    if (await rtdb.patch(`rooms/${online.roomId}/state`, g4)) {
+      online._bsYok = true;
+      if (typeof bossSaldiriKapat === "function") bossSaldiriKapat();
       oldu = true;
     }
   }
@@ -5412,12 +5424,14 @@ function durumGeldi(st) {
     g.isShooter = !!s.isShooter;
     g.r = g.isBoss ? 44 : (g.size <= 30 ? 14 : 22);
     if (typeof elitIstemciUygula === "function") elitIstemciUygula(g, s); // BEC1: elit türü ve evresi (eski kurucuda alan yok)
+    if (typeof bossSaldiriIstemciGhost === "function") bossSaldiriIstemciGhost(g, s); // BOS2: boss kalkanı (eski kurucuda alan yok)
     g.frozenUntil = s.frozen ? simdi + 300 : 0;
     goruntuEkle(g, s.x, s.y, ag, sik);
     yeni.push(g);
   }
   for (const g of eski.values()) hayaletGitti(g);
   game.ghosts = yeni;
+  if (typeof bossSaldiriIstemciUygula === "function") bossSaldiriIstemciUygula(st.bs); // BOS2: boss vuruşları (eski kurucuda alan yok: liste boşalır)
 
   // Düşman mermileri
   const eskiE = new Map();
@@ -5490,6 +5504,7 @@ function hostOl() {
     }
   }
   if (typeof elitHostOl === "function") elitHostOl(); // BEC1: elit hayaletlerin yapay zekâ alanları
+  if (typeof bossSaldiriHostOl === "function") bossSaldiriHostOl(); // BOS2: boss vuruşlarının kurucu alanları
   for (const p of game.pickups) { p.id = p._idx; if (Number.isFinite(p._idx)) _sonKimlik = Math.max(_sonKimlik, p._idx); }
   for (const p of game.enemyProjectiles) { p.id = p._idx; p.life = 2; if (Number.isFinite(p._idx)) _sonKimlik = Math.max(_sonKimlik, p._idx); }
   game.spawnTimer = 0;
@@ -8818,6 +8833,10 @@ function update(dt, now) {
       const eo = elitHareket(g, hedef, dt, now, hiz);
       if (eo) { if (eo.tx !== undefined) { tx = eo.tx; ty = eo.ty; } if (eo.hiz !== undefined) hiz = eo.hiz; }
     }
+    if (g.isBoss && g.bs && typeof bossSaldiriHareket === "function") { // BOS2: boss vuruş kararı; vuruş çekerken yerinde durur
+      const bo = bossSaldiriHareket(g, hedef, dt, now);
+      if (bo && bo.hiz !== undefined) hiz = bo.hiz;
+    }
     hayaletHareket(g, tx, ty, !!hedef, hiz, dt, now, itmeAktif);
 
     // Kasırga: oyuncuya yakın hayaletlere DPS (hayalet oyuncu kasırga kullanamaz)
@@ -8866,6 +8885,7 @@ function update(dt, now) {
       }
     }
   }
+  if (typeof bossSaldiriAdim === "function") bossSaldiriAdim(dt); // BOS2: bumerang, kanca, halka, meteor … ilerler (kurucu / tek kişilik)
   if (game.player.invuln > 0) game.player.invuln -= dt;
 
   // Düşman mermileri
@@ -8928,6 +8948,7 @@ function update(dt, now) {
   }
 
   } // ========== HOST-ONLY blok bitiş ==========
+  if (typeof bossSaldiriOyuncu === "function") bossSaldiriOyuncu(dt); // BOS2: kendi oyuncuma değen boss vuruşu ve kanca çekmesi (her kip)
 
   // ========== CLIENT-ONLY: ara değerleme + invuln + hayalet-temas + düşman mermisi temas + güç hasarları ==========
   if (online.mode === "client") {
@@ -9133,6 +9154,11 @@ function update(dt, now) {
           if (ek.k === "gec") continue;
           if (ek.k) { game.projectiles.splice(i, 1); elitMermiSondur(g, p, ek.k); break; }
           if (ek.c !== 1) p.dmg = _elitPd * ek.c;
+        }
+        if (g.isBoss && g.bk > 0 && typeof bossKalkanKarar === "function" && bossKalkanKarar(g, p)) { // BOS2: boss kalkanı önden gelen mermiyi söndürür
+          game.projectiles.splice(i, 1);
+          if (typeof elitMermiSondur === "function") elitMermiSondur(g, p, "blok");
+          break;
         }
         spawnHitParticles(p.x, p.y);
         if (p.alan > 0) {
@@ -9544,6 +9570,7 @@ function spawnBoss() {
     minionState: "waiting",
     minionTimer: 1.5,
   });
+  if (typeof bossSaldiriKur === "function") bossSaldiriKur(game.ghosts[game.ghosts.length - 1]); // BOS2: boss vuruşları (boss-saldiri.js)
   const u = turUlkesi();
   showToast(u ? t("👻 {ad} geldi!", { ad: u.bossAd }) : t("👑 BÖLÜM {n} BOSS!", { n: game.level }));
   audio.bigGhost(x, y, true);
@@ -9765,6 +9792,7 @@ function killGhost(g, idx) {
   }
   game.effects.push(iz);
   game.ghosts.splice(idx, 1);
+  if (g.isBoss && typeof bossSaldiriBitir === "function") bossSaldiriBitir(g); // BOS2: boss ölünce vuruşları söner
   if (g.elit && typeof elitOlum === "function") elitOlum(g); // BEC1: bölünme, totem temizliği, elit ödülü
   spawnDeathParticles(g.x, g.y);
   // AKI1: ölüm popu + altın hasar sayısı + vuruş donması (tek kişilik)
@@ -10508,9 +10536,11 @@ function render() {
   if (typeof aeTozlariCiz === "function") aeTozlariCiz(ctx, performance.now()); // ayak tozları (AKI1)
 
   // Hayaletler (boss en üstte)
+  if (typeof bossSaldiriAltCiz === "function") bossSaldiriAltCiz(ctx); // BOS2: boss vuruş uyarıları (halka, şerit, kanca, ok)
   if (typeof elitAltCiz === "function") elitAltCiz(ctx); // BEC1: elit uyarıları (şifa halkası, ışınlanma işareti, atılış çizgisi, gölge)
   for (const g of game.ghosts) if (!g.isBoss) drawGhost(ctx, g);
   for (const g of game.ghosts) if (g.isBoss) drawGhost(ctx, g);
+  if (typeof bossSaldiriUstCiz === "function") bossSaldiriUstCiz(ctx); // BOS2: bumerang, boss kalkanı
   if (typeof elitUstCiz === "function") elitUstCiz(ctx); // BEC1: kalkan, ayna parlaması
   if (typeof aeOlumPoplariCiz === "function") aeOlumPoplariCiz(ctx, performance.now()); // ölüm popu (AKI1)
   // Donmuş hayaletlerin buz kaplaması (anim-ek.js)

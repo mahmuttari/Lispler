@@ -443,3 +443,9 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 ## 30 Kasım 2026 (bulut) — hayvan paftaları HY03–HY14 üretildi ve kesildi
 - 12 pafta Codex ile üretildi (HY06 fil-yatan pafta kenarına değdiği için bir kez yeniden üretildi), `HAYVAN_PAFTALAR`a eklendi, kesildi: 42 tür, `www/gorsel/hayvan-*.webp` (252 dosya, ~1,4 MB), `liste.js` → `HAYVAN_PARCA`.
 - Pilot tutunma düzeltmeleri `HAYVAN_TUTUNMA_TUR`da (tiftik keçisi başı, Van kedisi arka but). Ham paftalar `gorsel/hamhayvan/`. Oyun resimleri henüz kullanmıyor (HAY1-1…7 kod görevleri sırada).
+
+## 1 Aralık 2026 (bulut) — MEN5, BOS2
+- MEN5 (4780781): Dünya Turu ana menüde OYNA'nın hemen üstünde, OYNA kadar geniş (56 px; kısa dikeyde 48). Şampiyonlar tam sıra. men4 gölge denetimi "yüzde <1,2 ya da en çok 2 piksel" payıyla gevşetildi (temelde de sınırdaydı). test/men5.
+- BOS2 (1b24ce1): boss vuruşları, www/boss-saldiri.js, belge gorsel/BOSS-SALDIRI.md. Küçük boss (öbür bölümler): bumerang, kanca (çekme), yer vuruşu, üçlü yelpaze; ikisi tohumla seçilir. Büyük boss (5'in katı bölümler, Dünya Turu son ülke): üç evre (can %100/66/33): dev halka, atılış, kanca+vuruş, meteor, kalkan, sarmal. Hepsi görünür uyarıyla başlar, hasar 1 can. Çevrimiçi: kurucu simüle eder, anlık görüntüde isteğe bağlı bs[] ve boss bk/ba; istemci kendi oyuncusuna değeni bsVurduMu ile yerelde uygular. Kurallar reddederse kurucu alansız yeniden dener (online._bsYok).
+- **Bekleyen:** firebase/database.rules.json'a bs ve bk/ba eklendi, emülatör kural testi 38/38 geçti; YAYINLANMADI (kullanıcı onayı gerekir). Yayınlanana kadar çevrimiçi odalarda boss vuruşları kapalı kalır, oyun bozulmaz.
+- 5 dildeki 10 yeni vuruş adı ajan çevirisi; ana dili konuşan biri bakmalı.

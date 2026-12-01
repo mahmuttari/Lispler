@@ -30,7 +30,7 @@ function olc() {
   const kutu = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
   const topla = (sel) => [...document.querySelectorAll(sel)].filter(gorunur).map((e) => ({ sel, id: e.id || e.className, ...kutu(e) }));
   const dugmeler = [
-    ...topla('#screen-menu .btn-play'), ...topla('#screen-menu .menu-buttons > .btn'), ...topla('#screen-menu .menu-satir > .btn'),
+    ...topla('#screen-menu .btn-tur'), ...topla('#screen-menu .btn-play'), ...topla('#screen-menu .menu-buttons > .btn'), ...topla('#screen-menu .menu-satir > .btn'),
     ...topla('#screen-menu .menu-footer-row .btn'), ...topla('#screen-menu .player-bar .btn-tiny'),
   ];
   const yazilar = [

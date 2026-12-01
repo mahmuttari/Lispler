@@ -2605,7 +2605,7 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 
 /* ====== MEN2: ana menü baştan düzen (üst şerit, sahne, OYNA, 2×2, Online, alt sıra) ======
    Ölçek 8/12/16/24. Süsler sahnenin (hunter-sahne) içinde ve kenar boşluklarında kalır: yazı ve düğmenin üstüne çıkmaz. */
-#screen-menu { --m-ara: 12px; --m-bh: 52px; --m-oyna: 64px; --m-alt: 52px; }
+#screen-menu { --m-ara: 12px; --m-bh: 52px; --m-oyna: 64px; --m-tur: 56px; --m-alt: 52px; }
 #screen-menu .menu-content.ana-menu {
   display: flex; flex-direction: column; align-items: stretch; gap: var(--m-ara);
   width: 100%; max-width: 460px; height: 100vh; height: 100dvh; max-height: none;
@@ -2749,6 +2749,13 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 #screen-menu .menu-buttons > .btn {
   height: var(--m-bh); min-height: var(--m-bh); width: 100%; padding: 0; border-radius: 999px; font-size: 16px; gap: 6px; --cap: 20px;
 }
+/* MEN5: Dünya Turu en üstte, OYNA ile aynı genişlikte (tam sıra); Şampiyonlar tam sıra, boşluk kalmaz */
+#screen-menu .btn-tur {
+  display: flex; width: 100%; height: var(--m-tur); min-height: var(--m-tur); margin: 0; padding: 0;
+  border-radius: 999px; font-size: 22px; letter-spacing: 0.5px; gap: 10px; --cap: 24px;
+}
+#screen-menu .btn-tur .ui-simge { width: 32px; height: 32px; }
+#screen-menu .menu-buttons > .btn-genis { grid-column: 1 / -1; }
 #screen-menu .menu-satir { grid-column: 1 / -1; display: flex; gap: var(--m-ara); align-items: stretch; }
 #screen-menu .menu-satir > .btn-online { flex: 1 1 auto; min-width: 0; }
 #screen-menu .menu-satir > .btn-kare { flex: none; width: 64px; min-width: 64px; padding: 0; font-size: 22px; --cap: 22px; }
@@ -2771,7 +2778,7 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 
 /* Yatay telefon: solda sahne, sağda düğmeler; düğme sütunu gerekirse kendi içinde kayar */
 @media (orientation: landscape) and (max-height: 540px) {
-  #screen-menu { --m-ara: 8px; --m-bh: 44px; --m-oyna: 56px; --m-alt: 48px; }
+  #screen-menu { --m-ara: 8px; --m-bh: 44px; --m-oyna: 56px; --m-tur: 46px; --m-alt: 48px; }
   #screen-menu .menu-content.ana-menu {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: stretch; max-width: 880px;
     padding-top: calc(8px + var(--ust)); padding-bottom: calc(8px + var(--alt));
@@ -2787,9 +2794,12 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 }
 /* MEN4: kısa dikey telefon (360×640): düğmeler biraz alçalır ki isim ve istatistik OYNA düğmesinin altında kalmasın */
 @media (orientation: portrait) and (max-height: 700px) {
-  #screen-menu { --m-ara: 8px; --m-bh: 46px; --m-oyna: 56px; --m-alt: 48px; }
+  #screen-menu { --m-ara: 8px; --m-bh: 46px; --m-oyna: 54px; --m-tur: 48px; --m-alt: 48px; }
   #screen-menu .character-name { font-size: 22px; }
   #screen-menu .character-stats { font-size: 13px; padding: 2px 12px; }
+  /* MEN5: Dünya Turu üstte ek bir sıra açtı; sahne kısalır, istatistik ve isim düğmelerin altında kalmaz */
+  #screen-menu .hunter-sahne { min-height: 112px; }
+  #screen-menu .player-tag, #screen-menu .player-bar .btn-tiny { min-height: 40px; }
 }
 @media (max-width: 380px) {
   #screen-menu .menu-buttons > .btn { font-size: 15px; gap: 4px; --cap: 16px; }

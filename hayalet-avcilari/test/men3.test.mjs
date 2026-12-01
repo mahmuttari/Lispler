@@ -57,7 +57,7 @@ function sutunParlaklik(g) {
   return L;
 }
 
-const SEL = ['#screen-menu .btn-play', '#screen-menu .menu-buttons > .btn', '#screen-menu .menu-satir > .btn'];
+const SEL = ['#screen-menu .btn-tur', '#screen-menu .btn-play', '#screen-menu .menu-buttons > .btn', '#screen-menu .menu-satir > .btn'];
 try {
   for (const [en, boy, dpr, dil] of [[390, 844, 2, 'tr'], [390, 844, 3, 'tr'], [844, 390, 2, 'tr'], [340, 740, 2, 'ar']]) {
     const etiket = `${dil} ${en}×${boy} DPR ${dpr}`;

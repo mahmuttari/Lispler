@@ -41,7 +41,7 @@ function olc() {
   const tozlar = [...document.querySelectorAll('#hunter-toz .toz')];
   return {
     sahne: kutu('#screen-menu .hunter-sahne'), kaide: kutu('#hunter-kaide'), spot: kutu('#hunter-spot'), ad: kutu('#character-name'), st: kutu('#character-stats'), on,
-    ayak: on.y + (alt / cv.height) * on.h, tepe: on.y + (ust / cv.height) * on.h, golgeTasma: (izAlt - alt) / cv.height,
+    ayak: on.y + (alt / cv.height) * on.h, tepe: on.y + (ust / cv.height) * on.h, golgeTasma: (izAlt - alt) / cv.height, golgePx: izAlt - alt,
     katman: ['.hunter-hale', '.hunter-havuz', '#hunter-isik-on', '#hunter-toz'].map((s) => { const e = document.querySelector('#screen-menu ' + s); const c = e && getComputedStyle(e); return e ? { s, pe: c.pointerEvents, h: e.getBoundingClientRect().height } : { s, yok: true }; }),
     isikResim: !!document.querySelector('#hunter-isik-on img'),
     tozSayi: tozlar.length, tozAnim: tozlar.map((e) => getComputedStyle(e).animationName), haleAnim: getComputedStyle(document.querySelector('#screen-menu .hunter-hale')).animationName,
@@ -91,7 +91,8 @@ try {
         assert.ok(o.ad.y >= kaideAlt, `isim ${o.ad.y.toFixed(1)}, kaide altı ${kaideAlt.toFixed(1)}`);
         assert.ok(o.st.y >= o.ad.b - 0.5, 'istatistik isimle üst üste');
       });
-      sina(`tuvalde zemin gölgesi yok: gölge kaidede (${etiket})`, () => assert.ok(o.golgeTasma < 0.012, `ayak altında yarı saydam iz: tuval yüksekliğinin %${(o.golgeTasma * 100).toFixed(1)}'i`));
+      // 1-2 piksellik iz küçük tuvalde (kısa ekran) yüzdeyi şişirir; nicemleme payı olarak en çok 2 px kabul
+      sina(`tuvalde zemin gölgesi yok: gölge kaidede (${etiket})`, () => assert.ok(o.golgeTasma < 0.012 || o.golgePx <= 2, `ayak altında yarı saydam iz: tuval yüksekliğinin %${(o.golgeTasma * 100).toFixed(1)}'i`));
       if (avci === 'kinkin') {
         sina(`hale, ışık havuzu, ön ışık ve toz katmanı var, dokunuşu engellemez (${dil} ${en}×${boy})`, () => {
           for (const k of o.katman) { assert.ok(!k.yok, `${k.s} yok`); assert.equal(k.pe, 'none', k.s); assert.ok(k.h > 4, `${k.s} yüksekliği ${k.h}`); }

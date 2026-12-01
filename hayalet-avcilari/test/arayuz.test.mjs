@@ -57,8 +57,8 @@ try {
     const kisayol = document.querySelector('#screen-menu .menu-buttons').getBoundingClientRect();
     return { k, oyna: Math.round(oyna.width), kisayol: Math.round(kisayol.width), yatayTasma: document.documentElement.scrollWidth - innerWidth };
   });
-  sina('dikey menü: dört kısayol iki eşit sütun, OYNA kısayollar kadar geniş', () => {
-    assert.equal(new Set(menu.k).size, 1, menu.k.join(',')); assert.equal(menu.oyna, menu.kisayol); assert.equal(menu.yatayTasma, 0);
+  sina('dikey menü: Karakterler ve Mağaza iki eşit sütun, Şampiyonlar tam sıra, OYNA kısayollar kadar geniş', () => {
+    assert.equal(menu.k.length, 3); assert.equal(menu.k[0], menu.k[1]); assert.equal(menu.k[2], menu.kisayol); assert.equal(menu.oyna, menu.kisayol); assert.equal(menu.yatayTasma, 0);
   });
 
   const bildirim = await p.evaluate(async () => {

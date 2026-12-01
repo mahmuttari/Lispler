@@ -841,34 +841,250 @@ function aeSeviyeEkle(player, level) {
 // Yalnız çizim: oyun kuralları, hasar, hız ve çevrimiçi alanlar değişmez. Kare başına nesne üretilmez.
 const GEC1_RENK = ["#fde047", "#fb7185", "#38bdf8", "#34d399", "#c084fc", "#fb923c"];
 
+// ---- PRT1: bölüm geçiş portalı, tamamen kodla çizilen animasyon ----
+// Kullanıcı kararı (1 Aralık 2026): "Bölüm geçiş portalını da güzel bir animasyon yapalım. Kodlarla yapalım, resimlerle
+// değil." Bu, projenin "görseller ChatGPT'den" kuralının bilerek tanınan istisnasıdır: portal resim (gecit-acik/gecit-kapali)
+// kullanmaz, yalnız canvas ile çizilir. Resim dosyaları diskte ve yükleyici listesinde durur, portal tarafından çizilmez.
+// Yalnız görüntü: portalX/portalY, portalAcik, 38 px giriş eşiği, süreler ve çevrimiçi alanlar değişmez.
+// Hız: kare başına nesne üretilmez (sabit tipli diziler + ton başına bir kez kurulan sprite'lar), ekran dışında çizilmez.
+const PRT = {
+  RX: 40, RY: 58,            // dünya px; eski resim kutusu 90x124'tü
+  N_KOL: 5, N_MOT: 30, N_RUN: 10, N_PAR: 6, N_IS: 12,
+  motA: new Float32Array(30), motH: new Float32Array(30), motF: new Float32Array(30), motB: new Float32Array(30),
+  parF: new Float32Array(6), parH: new Float32Array(6),
+  hueOn: new Map(), sprite: new Map(), hazir: false,
+};
+function prtHazirla() {
+  if (PRT.hazir) return;
+  PRT.hazir = true;
+  for (let i = 0; i < PRT.N_MOT; i++) {
+    PRT.motA[i] = aeRast(i + 11) * Math.PI * 2;      // başlangıç açısı
+    PRT.motH[i] = 0.16 + aeRast(i + 71) * 0.2;       // iç çekim hızı (tur/sn)
+    PRT.motF[i] = aeRast(i + 131);                   // faz
+    PRT.motB[i] = 1.2 + aeRast(i + 191) * 1.6;       // boyut
+  }
+  for (let i = 0; i < PRT.N_PAR; i++) { PRT.parF[i] = aeRast(i + 29) * 6.283; PRT.parH[i] = 0.6 + aeRast(i + 43) * 0.7; }
+}
+// Temanın ana rengi: tema.grid (rgba ya da #hex) → 0-360 ton; bilinmeyen tema mora düşer
+function prtTon() {
+  let th = null;
+  try { th = typeof getTheme === "function" ? getTheme() : null; } catch (e) { th = null; }
+  if (!th) return 280;
+  const ad = th.name || "";
+  let h = PRT.hueOn.get(ad);
+  if (h !== undefined) return h;
+  h = 280;
+  const g = String(th.grid || th.wall || "");
+  let r = NaN, gg = NaN, b = NaN;
+  const m = g.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (m) { r = +m[1]; gg = +m[2]; b = +m[3]; }
+  else if (/^#[0-9a-f]{6}$/i.test(g)) { r = parseInt(g.slice(1, 3), 16); gg = parseInt(g.slice(3, 5), 16); b = parseInt(g.slice(5, 7), 16); }
+  if (!Number.isNaN(r)) {
+    const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), d = mx - mn;
+    if (d > 8) {
+      const k = mx === r ? ((gg - b) / d) % 6 : mx === gg ? (b - r) / d + 2 : (r - gg) / d + 4;
+      h = Math.round(((k * 60) + 360) % 360);
+    }
+  }
+  PRT.hueOn.set(ad, h);
+  return h;
+}
+function prtSprite(h) {
+  let sp = PRT.sprite.get(h);
+  if (sp) return sp;
+  const mk = (w, hh) => { const c = document.createElement("canvas"); c.width = w; c.height = hh; return c; };
+  const hs = (dh, s, l, a = 1) => `hsla(${(h + dh + 360) % 360}, ${s}%, ${l}%, ${a})`;
+  // Yumuşak ışıma
+  const glow = mk(128, 128); let x = glow.getContext("2d");
+  let gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, hs(0, 95, 82, 0.9)); gr.addColorStop(0.35, hs(0, 90, 65, 0.45)); gr.addColorStop(1, hs(0, 90, 60, 0));
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  // Girdap tabanı: ortası parlak, kenarı koyu
+  const disk = mk(128, 128); x = disk.getContext("2d");
+  gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, hs(0, 90, 95)); gr.addColorStop(0.22, hs(8, 90, 72)); gr.addColorStop(0.6, hs(18, 75, 40)); gr.addColorStop(1, hs(28, 70, 16));
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  // Dört uçlu pırıltı (beyaz çekirdek, renkli kenar)
+  const star = mk(48, 48); x = star.getContext("2d");
+  gr = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.25, hs(0, 95, 85, 0.85)); gr.addColorStop(1, hs(0, 95, 70, 0));
+  x.fillStyle = gr; x.beginPath(); x.moveTo(24, 0); x.quadraticCurveTo(26, 22, 48, 24); x.quadraticCurveTo(26, 26, 24, 48);
+  x.quadraticCurveTo(22, 26, 0, 24); x.quadraticCurveTo(22, 22, 24, 0); x.fill();
+  sp = { glow, disk, star, acik: hs(0, 95, 80), orta: hs(0, 90, 66), beyaz: "#ffffff", kol: hs(20, 100, 78), mot: hs(-10, 100, 88) };
+  PRT.sprite.set(h, sp);
+  return sp;
+}
+
+// Portal: resim yok; açılış (ölçek + parlama), boşta (girdap), girilirken (hızlanan girdap + ışık patlaması)
+function aePortalCiz(ctx, s, now) {
+  const px = s.portalX, py = s.portalY;
+  if (!aeEkranda(px, py, 150)) return;
+  prtHazirla();
+  const az = aeAzHareket();
+  const sp = prtSprite(prtTon());
+  const RX = PRT.RX, RY = PRT.RY, PI2 = Math.PI * 2;
+  const tb = Math.max(0, now - s.portalBas);
+  const gir = Math.min(1, tb / (az ? 500 : 850));
+  let olcek = gir;
+  if (!az) { const c1 = 1.70158, c3 = c1 + 1, q = gir - 1; olcek = 1 + c3 * q * q * q + c1 * q * q; } // easeOutBack
+  const giriyor = s.asama === "kapan" || s.asama === "fadeKapan";
+  const ek = giriyor ? Math.max(0, Math.min(1, (now - s.wipeBas) / 600)) : 0;
+  const t = now * 0.001 * (az ? 0.12 : 1);
+  const spin = t * 1.7 + (az ? 0 : ek * ek * 7);
+  const nabiz = az ? 1 : 1 + 0.06 * Math.sin(t * 3.2);
+  const aOlcek = olcek * nabiz;
+
+  ctx.save();
+  // Zemin gölgesi (portal yerde duruyor)
+  ctx.globalAlpha = 0.28 * gir;
+  ctx.fillStyle = "#000";
+  ctx.beginPath(); ctx.ellipse(px, py + RY * 0.96, RX * 0.95 * olcek, 9 * olcek, 0, 0, PI2); ctx.fill();
+  ctx.globalCompositeOperation = "lighter";
+
+  // Arka ışıma
+  const gb = RX * 4.2 * aOlcek;
+  ctx.globalAlpha = Math.min(1, (0.5 + 0.5 * ek) * gir);
+  ctx.drawImage(sp.glow, px - gb / 2, py - gb * 0.62, gb, gb * 1.24);
+
+  ctx.translate(px, py);
+
+  // Girdap: elips içine kırpılmış taban + dönen sarmal kollar
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(0, 0, RX * aOlcek, RY * aOlcek, 0, 0, PI2); ctx.clip();
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 0.96 * gir;
+  ctx.drawImage(sp.disk, -RX * aOlcek, -RY * aOlcek, RX * 2 * aOlcek, RY * 2 * aOlcek);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.strokeStyle = pass === 0 ? sp.orta : sp.kol;
+    ctx.lineWidth = (pass === 0 ? 7 : 2.6) * aOlcek;
+    ctx.globalAlpha = (pass === 0 ? 0.55 : 0.9) * gir;
+    ctx.beginPath();
+    for (let k = 0; k < PRT.N_KOL; k++) {
+      const a0 = spin + k * (PI2 / PRT.N_KOL);
+      for (let j = 0; j <= 14; j++) {
+        const r = 0.06 + (j / 14) * 1.0;
+        const a = a0 + r * 3.1;                        // dışa doğru geriye kıvrılır
+        const x = Math.cos(a) * r * RX * aOlcek, y = Math.sin(a) * r * RY * aOlcek;
+        if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+  }
+  // Merkez parlaması
+  const gm = RX * (0.9 + 1.6 * ek) * aOlcek;
+  ctx.globalAlpha = Math.min(1, (0.55 + 0.45 * ek) * gir);
+  ctx.drawImage(sp.glow, -gm, -gm * 1.2, gm * 2, gm * 2.4);
+  ctx.restore();
+
+  // Halka: dış ışıma, ana halka, iç ince halka
+  ctx.globalCompositeOperation = "lighter";
+  ctx.strokeStyle = sp.orta; ctx.lineWidth = 12 * aOlcek; ctx.globalAlpha = (0.22 + 0.1 * Math.sin(t * 3.2)) * gir;
+  ctx.beginPath(); ctx.ellipse(0, 0, RX * aOlcek, RY * aOlcek, 0, 0, PI2); ctx.stroke();
+  ctx.strokeStyle = sp.acik; ctx.lineWidth = 4.5 * aOlcek; ctx.globalAlpha = 0.95 * gir;
+  ctx.beginPath(); ctx.ellipse(0, 0, RX * aOlcek, RY * aOlcek, 0, 0, PI2); ctx.stroke();
+  ctx.strokeStyle = sp.beyaz; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.55 * gir;
+  ctx.beginPath(); ctx.ellipse(0, 0, RX * 0.9 * aOlcek, RY * 0.9 * aOlcek, 0, 0, PI2); ctx.stroke();
+
+  // Açılış: genişleyen parlama halkası (az hareket tercihinde yok)
+  if (!az && gir < 1) {
+    ctx.strokeStyle = sp.beyaz; ctx.lineWidth = 5 * (1 - gir) + 1; ctx.globalAlpha = Math.max(0, 1 - gir * 1.25);
+    ctx.beginPath(); ctx.ellipse(0, 0, RX * (0.5 + gir * 1.5), RY * (0.5 + gir * 1.5), 0, 0, PI2); ctx.stroke();
+  }
+  // Boşta: ara sıra dışa yayılan yumuşak halka
+  if (!az && gir >= 1 && !giriyor) {
+    const u = (t * 0.55) % 1;
+    ctx.strokeStyle = sp.orta; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.5 * (1 - u);
+    ctx.beginPath(); ctx.ellipse(0, 0, RX * (1 + u * 0.55), RY * (1 + u * 0.4), 0, 0, PI2); ctx.stroke();
+  }
+
+  // Rünler: halkanın dışında yavaş dönen küçük işaretler (üç biçim: artı, V, nokta-çizgi); tek yolda toplu çizilir
+  ctx.strokeStyle = sp.kol; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.globalAlpha = (0.55 + 0.25 * Math.sin(t * 2.1)) * gir;
+  ctx.beginPath();
+  const rd = t * 0.32;
+  for (let i = 0; i < PRT.N_RUN; i++) {
+    const a = rd + i * (PI2 / PRT.N_RUN);
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const x = ca * RX * 1.17 * aOlcek, y = sa * RY * 1.17 * aOlcek;
+    let nx = ca / RX, ny = sa / RY; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl; // elipsin dış normali
+    const tx = -ny, ty = nx, L = 5.5 * aOlcek;
+    const bic = i % 3;
+    if (bic === 0) { ctx.moveTo(x - nx * L, y - ny * L); ctx.lineTo(x + nx * L, y + ny * L); ctx.moveTo(x - tx * 3.5, y - ty * 3.5); ctx.lineTo(x + tx * 3.5, y + ty * 3.5); }
+    else if (bic === 1) { ctx.moveTo(x - tx * 4 + nx * L, y - ty * 4 + ny * L); ctx.lineTo(x - nx * L * 0.7, y - ny * L * 0.7); ctx.lineTo(x + tx * 4 + nx * L, y + ty * 4 + ny * L); }
+    else { ctx.moveTo(x - nx * L, y - ny * L); ctx.lineTo(x + nx * L * 0.1, y + ny * L * 0.1); ctx.moveTo(x + nx * L * 0.75 + tx * 1.5, y + ny * L * 0.75 + ty * 1.5); ctx.lineTo(x + nx * L + tx * 1.5, y + ny * L + ty * 1.5); }
+  }
+  ctx.stroke();
+
+  // Yörüngede pırıltılar
+  for (let i = 0; i < PRT.N_PAR; i++) {
+    const a = t * PRT.parH[i] * (i % 2 ? -1 : 1) + PRT.parF[i];
+    const rr = 1.06 + 0.2 * Math.sin(t * 1.3 + PRT.parF[i]);
+    const tw = az ? 0.7 : 0.55 + 0.45 * Math.sin(t * 4 + PRT.parF[i] * 3);
+    const z = (11 + 8 * tw) * aOlcek;
+    ctx.globalAlpha = tw * gir;
+    ctx.drawImage(sp.star, Math.cos(a) * RX * rr * aOlcek - z / 2, Math.sin(a) * RY * rr * aOlcek - z / 2, z, z);
+  }
+
+  // İçe çekilen ışık zerreleri: dışarıdan merkeze sarmal; konum zamandan türetilir (kare başına durum tutulmaz)
+  ctx.fillStyle = sp.mot; ctx.globalAlpha = 0.85 * gir;
+  ctx.beginPath();
+  const nm = az ? 10 : PRT.N_MOT;
+  for (let i = 0; i < nm; i++) {
+    const u = (t * PRT.motH[i] * (1 + ek * 1.5) + PRT.motF[i]) % 1;
+    const r = 1.9 * (1 - u) + 0.04;
+    const a = PRT.motA[i] + u * 3.4;
+    const x = Math.cos(a) * r * RX * aOlcek, y = Math.sin(a) * r * RY * aOlcek;
+    const bz = PRT.motB[i] * Math.sin(u * Math.PI) * aOlcek;
+    if (bz < 0.2) continue;
+    ctx.moveTo(x + bz, y); ctx.arc(x, y, bz, 0, PI2);
+  }
+  ctx.fill();
+
+  // Girerken: ışık patlaması (yumuşak ışınlar + dışa saçılan pırıltılar); az hareket tercihinde yok
+  if (ek > 0 && !az) {
+    ctx.strokeStyle = sp.kol; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    ctx.globalAlpha = Math.sin(ek * Math.PI) * 0.55;
+    ctx.beginPath();
+    for (let i = 0; i < PRT.N_IS; i++) {
+      const a = i * (PI2 / PRT.N_IS) + spin * 0.15;
+      const r0 = 0.55 + ek * 0.6, r1 = 0.9 + ek * 1.5;
+      ctx.moveTo(Math.cos(a) * RX * r0, Math.sin(a) * RY * r0); ctx.lineTo(Math.cos(a) * RX * r1, Math.sin(a) * RY * r1);
+    }
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = i * (PI2 / 8) + 0.4, rr = 0.4 + ek * 2.2, z = 22 * (1 - ek * 0.5);
+      ctx.globalAlpha = 1 - ek;
+      ctx.drawImage(sp.star, Math.cos(a) * RX * rr - z / 2, Math.sin(a) * RY * rr - z / 2, z, z);
+    }
+  }
+  ctx.restore();
+}
+
+// Girerken avcı portala çekilir: küçülür, döner (az hareket tercihinde yalnız küçülür ve solar).
+// true dönerse çağıran ctx.restore() yapar.
+function aePortalOyuncu(ctx, P, now = performance.now()) {
+  const s = (typeof game === "object" && game && game.gec1) || null;
+  if (!s || !s.aktif || !s.yolculuk || !P || P.dead) return false;
+  if (s.asama !== "kapan" && s.asama !== "fadeKapan") return false;
+  const k = Math.max(0, Math.min(1, (now - s.wipeBas) / 600)), e = k * k;
+  ctx.save();
+  ctx.translate(P.x + (s.portalX - P.x) * e, P.y + (s.portalY - P.y) * e);
+  if (!aeAzHareket()) ctx.rotate(e * Math.PI * 3);
+  const sc = 1 - 0.92 * e;
+  ctx.scale(sc, sc);
+  ctx.translate(-P.x, -P.y);
+  ctx.globalAlpha = ctx.globalAlpha * (1 - 0.55 * e);
+  return true;
+}
+
 // Dünya uzayı: portal halkası ve kutlama konfetisi (oyuncunun çevresinde)
 function gec1DunyaCiz(ctx, now = performance.now()) {
   const s = (typeof game === "object" && game && game.gec1) || null;
   if (!s || !s.aktif) return;
   // Portal yalnız yolculuk haritasında, kutlama bitince görünür
   if (s.yolculuk && (s.asama === "portal" || s.asama === "kapan" || s.asama === "fadeKapan")) {
-    const px = s.portalX, py = s.portalY;
-    const anahtar = s.portalAcik ? "gecit-acik" : "gecit-kapali";
-    if (typeof gorselKutuya === "function" && gorselKutuya(ctx, anahtar, px - 45, py - 62, 90, 124, true)) {
-      // resim çizildi
-    } else {
-      const tb = (now - s.portalBas) / 1000;
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.globalAlpha = s.portalAcik ? 0.95 : 0.45;
-      ctx.lineWidth = s.portalAcik ? 7 : 4;
-      ctx.strokeStyle = s.portalAcik ? "#a855f7" : "#64748b";
-      ctx.beginPath(); ctx.ellipse(0, 0, 34, 52, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = s.portalAcik ? "#f0abfc" : "#94a3b8";
-      ctx.lineWidth = 3;
-      for (let i = 0; i < 3; i++) {
-        const a = tb * 2.4 + i * (Math.PI * 2 / 3);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 22 - i * 4, 42 - i * 6, a, 0, Math.PI * 1.2);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
+    aePortalCiz(ctx, s, now); // PRT1: kodla çizilen portal (resim yok)
   }
   // Konfeti: az hareket tercihinde hiç çizilmez
   if (s.asama === "kutlama" && s.mod !== "fade" && game.player) {

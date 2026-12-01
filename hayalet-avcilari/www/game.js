@@ -10184,6 +10184,7 @@ function render() {
   // KPR1: oyuncu köprü kemerinde yükselir (düşerken/ölüyken değil)
   const yuk = (typeof kopruYukselti === "function" && !game.player.dusus && !game.player.dead) ? kopruYukselti(game.player.x, game.player.y) : 0;
   if (yuk) { ctx.save(); ctx.translate(0, -yuk); }
+  const portalaGirer = typeof aePortalOyuncu === "function" && aePortalOyuncu(ctx, game.player); // PRT1: avcı portala çekilir
   const _cosEfs = !game.player.dead && (COSTUMES[game.player.charKey] || [])[game.player.costumeIdx];
   if (_cosEfs && _cosEfs.efsane) efsaneAuraCiz(ctx, game.player.x, game.player.y, performance.now());
   if (game.evPerde && !game.player.dead) { /* EV: içeride arıyor, oyuncu çizilmez */ }
@@ -10209,6 +10210,7 @@ function render() {
       oyuncuCiz(ctx, game.player.charKey, game.player.costumeIdx, game.player.x, game.player.y, 70, game.player.facing, wp, ar, rc, game.player.gun, !!game.player.bakisSol, game.player.aci3d, "ben", ozel3d);
     }
   }
+  if (portalaGirer) ctx.restore();
   if (yuk) ctx.restore();
   if (batma) ctx.restore();
   dususCiz(ctx);

@@ -300,6 +300,7 @@ function temaZeminiCiz(ctx, n, x, y, w, h) {
 const HAYALET_KUTU = { normal: [-20, -25, 40, 49], boss: [-23, -41, 46, 64], ulke: [-31, -45, 62, 70] }; // ulke: kıyafetli boss geniş
 
 function hayaletResmiAnahtari(g) {
+  if (g.elit && typeof elitResimAnahtari === "function") { const ek = elitResimAnahtari(g); if (ek && gorsel(ek)) return ek; } // BEC1: elit
   if (g.isBoss) return "hayalet-boss";
   if (g.isShooter) return "hayalet-atici";
   if (g.fromBoss || (g.size || 40) < 30) return "hayalet-mini";

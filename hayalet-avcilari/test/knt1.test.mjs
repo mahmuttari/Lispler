@@ -174,14 +174,14 @@ try {
     const orta = await p.evaluate(() => ({ dir: { ...game.inputDir }, kullanilan: window.__kullanilan.slice(), x: game.player.x, y: game.player.y, x0: window.__x0, y0: window.__y0, aktif: document.getElementById('joystick').classList.contains('aktif') }));
     await cdpDokun(p, 'touchEnd', [[slot.cx, slot.cy, 2]]);
     await p.waitForTimeout(100);
-    const arada = await p.evaluate(() => ({ dir: { ...game.inputDir } }));
+    const arada = await p.evaluate(() => ({ dir: { ...game.inputDir }, kullanilan: window.__kullanilan.slice() })); // BEC1: düğme bırakılınca atılır (basınca nişan başlar)
     await cdpDokun(p, 'touchEnd', []);
     await p.waitForTimeout(100);
     const son = await p.evaluate(() => ({ dir: { ...game.inputDir }, aktif: document.getElementById('joystick').classList.contains('aktif') }));
     sina(`${dil} ${en}x${boy}: iki parmak (hareket + düğme) birlikte çalışır`, () => {
       assert.ok(orta.aktif, 'joystick etkin değil');
       assert.ok(orta.dir.x > 0.5, `joystick yönü ${JSON.stringify(orta.dir)}`);
-      assert.deepEqual(orta.kullanilan, [ilkAnahtar], 'düğme eşyayı kullanmadı');
+      assert.deepEqual(arada.kullanilan, [ilkAnahtar], 'düğme eşyayı kullanmadı');
       assert.ok(Math.hypot(orta.x - orta.x0, orta.y - orta.y0) > 1, 'oyuncu hareket etmedi');
       assert.ok(arada.dir.x > 0.5, 'düğme parmağı kalkınca hareket durdu');
       assert.equal(son.dir.x, 0); assert.equal(son.aktif, false);

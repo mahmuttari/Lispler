@@ -485,6 +485,7 @@ function yolculukSpawnGuncelle(dt, spawnInterval, maxGhosts) {
   if (game.spawnTimer <= 0 && game.ghosts.length < maxGhosts && (game.bolgeDogan[z] || 0) < game.bolgeKota[z]) {
     spawnGhost({ x0: zone.x0 + 20, x1: Math.min(zone.gate.x0 - 20, (zone.gecitSol ?? zone.gate.x0) - 30), bolge: z });
     game.bolgeDogan[z] = (game.bolgeDogan[z] || 0) + 1;
+    if (typeof elitDogumKontrol === "function") elitDogumKontrol(z, game.ghosts[game.ghosts.length - 1]); // BEC1: bölgeye bir elit
     game.spawnTimer = spawnInterval;
   }
 }

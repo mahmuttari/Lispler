@@ -1672,8 +1672,19 @@ function refreshWeaponBar() {
       if (typeof aeDugmeZip === "function") aeDugmeZip(btn); // dokunma zıplaması
       useWeapon(key);
     };
-    btn.addEventListener("touchstart", trigger, { passive: false });
-    btn.addEventListener("click", trigger);
+    // BEC1: basınca nişan başlar; bırakınca dokunuşsa otomatik hedefle, sürüklenmişse elle nişanla atılır (nisan.js)
+    if (typeof nisanBasla === "function" && !pasif) {
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault(); e.stopPropagation();
+        if (typeof aeDugmeZip === "function") aeDugmeZip(btn);
+        nisanBasla(key, e.clientX, e.clientY, "dokunma", e.pointerId);
+      });
+      btn.addEventListener("click", (e) => { if (e.detail === 0) trigger(e); else e.stopPropagation(); }); // klavye/program tıklaması
+    } else {
+      btn.addEventListener("touchstart", trigger, { passive: false });
+      btn.addEventListener("click", trigger);
+    }
     bar.appendChild(btn);
   });
   const stoklu = SILAH_ANAHTARLARI.filter((k) => (stock[k] || 0) > 0);
@@ -1707,7 +1718,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && silahSecPanelAcikMi()) { e.stopPropagation(); silahSecPanelKapat(); }
 });
 
-function useWeapon(key) {
+function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa otomatik hedef
   if (!game || !game.player || !game.running || game.paused) return;
   if (game.player.dead) return; // hayalet (seyirci) silah kullanamaz
   if (game.evPerde) return; // EV: perdedeki oyuncunun girdisi yok sayılır
@@ -1723,7 +1734,7 @@ function useWeapon(key) {
   switch (key) {
     case "bomba": {
       // PTL2: bomba oyuncunun ayağında değil, seçilen hedefe atılır; uçuş + fitil bitince patlar (bombaPatlat, updateEffects)
-      bombaAt(px, py, game.player.facing, false);
+      bombaAt(px, py, game.player.facing, false, nisanHdf); // BEC1: nisanHdf varsa elle seçilen nokta
       game.player._gcBomba = now + BOMBA_GC_MS; // öbür oyuncular bit 2 ile görür
       break;
     }
@@ -1747,6 +1758,7 @@ function useWeapon(key) {
       break;
     }
     case "simsek": {
+      if (nisanHdf && typeof nisanSimsek === "function") { nisanSimsek(nisanHdf); break; } // BEC1: odaklı yıldırım
       const camX = game.camera.x, camY = game.camera.y;
       let hit = 0;
       const visible = (g) => g.x > camX - 40 && g.x < camX + game.W + 40 && g.y > camY - 40 && g.y < camY + game.H + 40;
@@ -1797,6 +1809,7 @@ function useWeapon(key) {
       break;
     }
     case "roket": {
+      if (nisanHdf && typeof nisanRoket === "function") { nisanRoket(nisanHdf); break; } // BEC1: yönlü roket
       const hedef = nearestGhost(99999); // "t" adı çeviri işlevini gölgeliyordu: hedef yokken "Hedef yok" yazılamıyordu
       if (hedef) {
         const dxr = hedef.x - px, dyr = hedef.y - py;
@@ -1889,6 +1902,7 @@ function updateEffects(dt) {
       e.y += e.vy * dt;
       if (typeof aeRoketGuncelle === "function") aeRoketGuncelle(e, dt, performance.now()); // duman izi
       let exploded = false;
+      if (e.nisanli && !e.target && typeof nisanRoketIsabet === "function") nisanRoketIsabet(e); // BEC1: yönlü roket yolundaki hayaleti bulur
       const t = e.target;
       if (t && t.hp > 0 && game.ghosts.indexOf(t) !== -1) {
         if (!(e.oyuncuSilahi && gorunurPencereDisi(t.x, t.y)) &&
@@ -3230,6 +3244,7 @@ function drawGhost(ctx, g) {
   ctx.save();
   ctx.translate(g.x, g.y);
   if (g._suzul) ctx.globalAlpha *= 0.55; // FIX4: süzülen hayalet yarı saydam
+  if (g.elit && typeof elitAlfa === "function") ctx.globalAlpha *= elitAlfa(g); // BEC1: gölge elit görünmezken yalnız gölgesi çizilir
   // Yuvadan belirme (KAY1): 0.6 sn içinde büyüyüp saydamdan tam görünür
   if (g.cikis > 0) {
     const k = Math.max(0, Math.min(1, 1 - g.cikis / 0.6));
@@ -4879,12 +4894,14 @@ async function durumuGonder() {
   const g = [];
   for (const h of game.ghosts) {
     if (!Number.isFinite(h.x) || !Number.isFinite(h.y)) continue;
-    g.push({
+    const go = {
       i: kimlik(h), x: Math.round(h.x), y: Math.round(h.y),
       hp: sayi(h.hp), maxHp: sayi(h.maxHp) || 1, size: sayi(h.size) || 40,
       isBoss: h.isBoss ? 1 : 0, isShooter: h.isShooter ? 1 : 0,
       frozen: ((h.frozenUntil || 0) > simdi) ? 1 : 0,
-    });
+    };
+    if (h.elit && !online._elYok && typeof elitPaketle === "function") elitPaketle(h, go); // BEC1: isteğe bağlı el/ef/ex/ey
+    g.push(go);
   }
   const e = [];
   for (const p of game.enemyProjectiles) {
@@ -4922,6 +4939,15 @@ async function durumuGonder() {
   if (imza !== _sonPickupImza) { govde.p = p; _sonPickupImza = imza; }
   if (game._alindi && game._alindi.length && !online._aldYok) govde.ald = game._alindi;
   let oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
+  if (!oldu && !online._elYok && g.some((o) => "el" in o)) {
+    // BEC1: kurallar elit alanlarını (el, ef, ex, ey) henüz bilmiyor: alansız dene; tutarsa bu odada elit yok (elitler sıradan hayalete döner)
+    const g2 = g.map((o) => { const c = { ...o }; delete c.el; delete c.ef; delete c.ex; delete c.ey; return c; });
+    if (await rtdb.patch(`rooms/${online.roomId}/state`, { ...govde, g: g2 })) {
+      online._elYok = true;
+      if (typeof elitleriSoy === "function") elitleriSoy();
+      oldu = true;
+    }
+  }
   if (!oldu && "sd" in govde) {
     // SND2: kural sd alanını henüz bilmiyor: sd'siz yeniden dene, bu odada bir daha gönderme (yolculuk alanları kalır)
     online._sdYok = true;
@@ -5210,6 +5236,7 @@ function durumGeldi(st) {
     g.isBoss = !!s.isBoss;
     g.isShooter = !!s.isShooter;
     g.r = g.isBoss ? 44 : (g.size <= 30 ? 14 : 22);
+    if (typeof elitIstemciUygula === "function") elitIstemciUygula(g, s); // BEC1: elit türü ve evresi (eski kurucuda alan yok)
     g.frozenUntil = s.frozen ? simdi + 300 : 0;
     goruntuEkle(g, s.x, s.y, ag, sik);
     yeni.push(g);
@@ -5287,6 +5314,7 @@ function hostOl() {
       }
     }
   }
+  if (typeof elitHostOl === "function") elitHostOl(); // BEC1: elit hayaletlerin yapay zekâ alanları
   for (const p of game.pickups) { p.id = p._idx; if (Number.isFinite(p._idx)) _sonKimlik = Math.max(_sonKimlik, p._idx); }
   for (const p of game.enemyProjectiles) { p.id = p._idx; p.life = 2; if (Number.isFinite(p._idx)) _sonKimlik = Math.max(_sonKimlik, p._idx); }
   game.spawnTimer = 0;
@@ -5468,6 +5496,8 @@ function applyHostEvent(ev) {
       }
       hayaletItmeUygula(cx, cy, BOMBA_R, "bomba");
     }
+  } else if (ev.type === "yansit") {
+    if (typeof elitYansitOlayi === "function") elitYansitOlayi(ev); // BEC1: aynalı elit mermiyi geri yansıttı
   } else if (ev.type === "freezeAll") {
     const until = performance.now() + (ev.duration || 5000);
     for (const g of game.ghosts) g.frozenUntil = until;
@@ -7900,8 +7930,8 @@ function bombaHedefSec(px, py, aci = 0) { // aci: bakış yönü (radyan; player
 }
 
 // Bombanın uçuşunu başlatır (hem kendi atışım hem öbür oyuncununki: izle = yalnız görsel, hasar ve itme yok)
-function bombaAt(px, py, aci, izle) {
-  const h = bombaHedefSec(px, py, aci);
+function bombaAt(px, py, aci, izle, hedef) {
+  const h = hedef && typeof nisanBombaNokta === "function" ? nisanBombaNokta(px, py, hedef) : bombaHedefSec(px, py, aci); // BEC1: elle nişan
   game.effects.push({ type: "bomba", x0: px, y0: py, x1: h.x, y1: h.y, life: BOMBA_UCUS + BOMBA_FITIL, izle });
   if (typeof aeBombaAt === "function") aeBombaAt(px, py, h.x, h.y, BOMBA_UCUS, BOMBA_FITIL);
 }
@@ -8212,6 +8242,7 @@ function update(dt, now) {
       spawnGhost();
       game.spawnTimer = spawnInterval;
     }
+    if (typeof elitKlasikGuncelle === "function") elitKlasikGuncelle(); // BEC1: klasik haritada bölüm başına bir elit
   }
 
   // Bölüm tamamlandı mı? Boss öldü VE diğer tüm hayaletler bitti (SND3: boss sandıklarının "ganimet anı" da geçti)
@@ -8339,6 +8370,11 @@ function update(dt, now) {
       hiz *= 0.5;
     }
     // FIX4: yol alanı + kayarak adım + süzülerek kurtulma (hayaletHareket)
+    g.temassiz = false;
+    if (g.elit && typeof elitHareket === "function") { // BEC1: elit hayalet yeteneği (elit-hayalet.js); hareketi değiştirebilir
+      const eo = elitHareket(g, hedef, dt, now, hiz);
+      if (eo) { if (eo.tx !== undefined) { tx = eo.tx; ty = eo.ty; } if (eo.hiz !== undefined) hiz = eo.hiz; }
+    }
     hayaletHareket(g, tx, ty, !!hedef, hiz, dt, now, itmeAktif);
 
     // Kasırga: oyuncuya yakın hayaletlere DPS (hayalet oyuncu kasırga kullanamaz)
@@ -8348,7 +8384,7 @@ function update(dt, now) {
     }
 
     // Oyuncuya değme (görünmezken hasar yok, spectator iken yok)
-    if (!game.player.dead && !ghostMode && !playerInvisible && game.player.invuln <= 0) {
+    if (!game.player.dead && !ghostMode && !playerInvisible && game.player.invuln <= 0 && !g.temassiz) {
       const d2 = Math.hypot(g.x - game.player.x, g.y - game.player.y);
       if (d2 < g.r + game.player.r) {
         damagePlayer();
@@ -8466,7 +8502,7 @@ function update(dt, now) {
     const ckasirga = (game.player.kasirgaUntil || 0) > now;
     if (!game.player.dead && !cghostMode && !cinvisible && game.player.invuln <= 0) {
       for (const g of game.ghosts) {
-        if ((g.frozenUntil || 0) > now) continue; // donmuş hayalet değemez
+        if ((g.frozenUntil || 0) > now || g.temassiz) continue; // donmuş hayalet değemez (BEC1: totem de)
         const dg = Math.hypot(g.x - game.player.x, g.y - game.player.y);
         if (ckasirga && !g.isBoss && dg < KASIRGA_R) continue; // kasırgaya yakalanan hayalet değemez
         if (dg < g.r + game.player.r) {
@@ -8646,6 +8682,13 @@ function update(dt, now) {
       if (p.hits && p.hits.includes(g)) continue; // delen mermi aynı hayalete iki kez vurmaz
       if (p.oyuncuMermisi && gorunurPencereDisi(g.x, g.y)) continue; // görünüm dışındaki hayalete hasar yok
       if (Math.hypot(p.x - g.x, p.y - g.y) < g.r + 6) {
+        let _elitPd = p.dmg;
+        if (g.elit && typeof elitMermiKarar === "function") { // BEC1: kalkan söndürür, ayna yansıtır, gölge geçirir, sersem elit 2 kat hasar alır
+          const ek = elitMermiKarar(g, p, now);
+          if (ek.k === "gec") continue;
+          if (ek.k) { game.projectiles.splice(i, 1); elitMermiSondur(g, p, ek.k); break; }
+          if (ek.c !== 1) p.dmg = _elitPd * ek.c;
+        }
         spawnHitParticles(p.x, p.y);
         if (p.alan > 0) {
           // Büyük yıldız: küçük alanda iki kat hasar (görsel patlama)
@@ -8694,6 +8737,7 @@ function update(dt, now) {
             audio.hit();
           }
         }
+        p.dmg = _elitPd;
         break;
       }
     }
@@ -9227,6 +9271,7 @@ function killGhost(g, idx) {
   }
   game.effects.push(iz);
   game.ghosts.splice(idx, 1);
+  if (g.elit && typeof elitOlum === "function") elitOlum(g); // BEC1: bölünme, totem temizliği, elit ödülü
   spawnDeathParticles(g.x, g.y);
   // AKI1: ölüm popu + altın hasar sayısı + vuruş donması (tek kişilik)
   if (typeof aeOlumPopEkle === "function") aeOlumPopEkle(g);
@@ -9513,6 +9558,7 @@ function nearestGhost(maxR) {
     // Sadece ekrana girmiş hayaletleri hedefle (kamera viewport)
     if (g.x < cam.x - pad || g.x > cam.x + game.W + pad ||
         g.y < cam.y - pad || g.y > cam.y + game.H + pad) continue;
+    if (g.elit && typeof elitHedefDisi === "function" && elitHedefDisi(g)) continue; // BEC1: görünmez gölge hedef olmaz
     const d = Math.hypot(g.x - game.player.x, g.y - game.player.y);
     if (d < bestD) { best = g; bestD = d; }
   }
@@ -9964,14 +10010,17 @@ function render() {
   if (typeof aeTozlariCiz === "function") aeTozlariCiz(ctx, performance.now()); // ayak tozları (AKI1)
 
   // Hayaletler (boss en üstte)
+  if (typeof elitAltCiz === "function") elitAltCiz(ctx); // BEC1: elit uyarıları (şifa halkası, ışınlanma işareti, atılış çizgisi, gölge)
   for (const g of game.ghosts) if (!g.isBoss) drawGhost(ctx, g);
   for (const g of game.ghosts) if (g.isBoss) drawGhost(ctx, g);
+  if (typeof elitUstCiz === "function") elitUstCiz(ctx); // BEC1: kalkan, ayna parlaması
   if (typeof aeOlumPoplariCiz === "function") aeOlumPoplariCiz(ctx, performance.now()); // ölüm popu (AKI1)
   // Donmuş hayaletlerin buz kaplaması (anim-ek.js)
   if (typeof aeBuzKaplamaCiz === "function") for (const g of game.ghosts) aeBuzKaplamaCiz(ctx, g, performance.now());
 
   // Bomba/roket görselleri (hayaletlerin üstünde)
   drawEffects(ctx);
+  if (typeof nisanCiz === "function") nisanCiz(ctx); // BEC1: elle nişan önizlemesi (nisan.js)
   if (typeof aeBombalariCiz === "function") aeBombalariCiz(ctx, performance.now()); // PTL2: havadaki ve fitildeki bombalar
   if (typeof animEfektleriCiz === "function") animEfektleriCiz(ctx); // toplama halkası, boss iniş dalgası (anim.js)
   if (typeof aeEfektleriCiz === "function") aeEfektleriCiz(ctx, performance.now()); // şifa, yıldırım, duman, hasar (anim-ek.js)

@@ -71,6 +71,10 @@
               "isBoss":    { ".validate": "newData.isNumber()" },
               "isShooter": { ".validate": "newData.isNumber()" },
               "frozen":    { ".validate": "newData.isNumber()" },
+              "el":        { ".validate": "newData.isNumber()" },
+              "ef":        { ".validate": "newData.isNumber()" },
+              "ex":        { ".validate": "newData.isNumber()" },
+              "ey":        { ".validate": "newData.isNumber()" },
               "$other":    { ".validate": false }
             }
           },

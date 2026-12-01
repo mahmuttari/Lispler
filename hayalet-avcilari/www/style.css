@@ -2955,3 +2955,6 @@ html[dir="rtl"] .defter-fener { inset-inline-end: auto; inset-inline-start: 6px;
 @keyframes haritaSars { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
 @keyframes haritaZipla { 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .harita-kart.sars, .defter-harita.sars, .harita-cip.zipla { animation: none; } }
+
+/* BEC1: silah düğmesi sürükleyerek nişan alınır (nisan.js): tarayıcı kaydırma/yakınlaştırma almasın */
+.weapon-bar .weapon-slot { touch-action: none; -webkit-user-select: none; user-select: none; }

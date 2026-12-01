@@ -64,6 +64,7 @@ function yuvarlakGeo(w, h, d, oran = 0.24, parca = 3) {
   }
   g.computeVertexNormals();
   g.computeBoundingSphere();
+  g.userData.kutuIc = [ix, iy, iz, r]; // yuvarlak kutu = iç kutu + r yarıçaplı küre (sıkı zemin sınırı için)
   _geoOnbellek.set(anahtar, g);
   return g;
 }
@@ -499,6 +500,29 @@ const YG = {
     return g;
   }),
 };
+const _dP = new THREE.Vector3(), _dQ = new THREE.Quaternion();
+// Kutu olmayan geometrinin zemin sınırı için uç köşeleri: az köşeli geometride hepsi, çok köşelide 26 yöndeki en uçtakiler.
+function zeminNokta(geo) {
+  let nok = geo.userData.zeminNok;
+  if (nok) return nok;
+  const p = geo.attributes.position, sonuc = [];
+  if (p.count <= 90) { for (let i = 0; i < p.count; i++) sonuc.push(p.getX(i), p.getY(i), p.getZ(i)); }
+  else {
+    const yonler = [];
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) if (x || y || z) { const u = Math.hypot(x, y, z); yonler.push([x / u, y / u, z / u]); }
+    const sec = new Set();
+    for (const [dx, dy, dz] of yonler) {
+      let en = -Infinity, ei = 0;
+      for (let i = 0; i < p.count; i++) { const d = p.getX(i) * dx + p.getY(i) * dy + p.getZ(i) * dz; if (d > en) { en = d; ei = i; } }
+      sec.add(ei);
+    }
+    for (const i of sec) sonuc.push(p.getX(i), p.getY(i), p.getZ(i));
+  }
+  nok = geo.userData.zeminNok = new Float32Array(sonuc);
+  return nok;
+}
+// Yuvarlak kutu köşesinden dışa 7 yön (3 eksen, 3 yüz çaprazı, 1 gövde çaprazı); işaretler köşenin oktantından gelir.
+const ZEMIN_YON = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, 0, 1], [0, 1, 1], [1, 1, 1]];
 // Parça toplayıcı: ekle(...) ile parçalar yığılır, bitir(hedef) tek gövde + tek kontur ağı üretir.
 function yapi() {
   const parcalar = [];
@@ -549,7 +573,8 @@ function yapi() {
         g.computeBoundingSphere();
         if (kabuk) { g.userData.sinir = new Float32Array(0); return g; } // kabuğun payı gövde köşelerine eklendi
         // Sınır köşeleri: her parçanın kendi kutusu (kontur payıyla), parça matrisiyle
-        const sinir = [];
+        const sinir = [], sinirYer = [];
+        const olc = new THREE.Vector3();
         for (const q of liste) {
           if (!q.geo.boundingBox) q.geo.computeBoundingBox();
           const bb = q.geo.boundingBox, pay = q.kontur * kalinlik;
@@ -559,12 +584,39 @@ function yapi() {
             yerel = [];
             for (const cx of [bb.min.x, bb.max.x]) for (const cy of [bb.min.y, bb.max.y]) for (const cz of [bb.min.z, bb.max.z]) yerel.push(cx, cy, cz);
           }
+          const ilk = sinir.length;
           for (let i = 0; i < yerel.length; i += 3) {
             v.set(yerel[i], yerel[i + 1], yerel[i + 2]).applyMatrix4(q.m);
             if (pay > 0) { n.copy(v).sub(orta); const u = n.length() || 1; v.addScaledVector(n, pay * 1.75 / u); } // köşede pay √3 kat
             sinir.push(v.x, v.y, v.z);
           }
+          // GLG1 zemin sınırı: yuvarlak kutunun gerçek yüzeyi köşe kutusundan içeridedir (iç kutu + (r + kontur) küresi).
+          // Ayak çizgisi bu sıkı kümeden alınır; yoksa ayak tabanı ile gölge arasında 1-2 px boşluk kalır. Ölçek 1 olmayan
+          // parçada küre bozulacağından gevşek köşelere dönülür.
+          const ic = q.geo.userData.kutuIc;
+          q.m.decompose(_dP, _dQ, olc);
+          if (ic && Math.abs(olc.x - 1) < 1e-4 && Math.abs(olc.y - 1) < 1e-4 && Math.abs(olc.z - 1) < 1e-4) {
+            const R = ic[3] + pay;
+            for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+              for (const [dx, dy, dz] of ZEMIN_YON) {
+                const k = Math.hypot(dx, dy, dz), f = k > 1.01 ? 1.08 : 1; // eksen yönü tam, çapraz yönler çokgen payıyla
+                v.set(sx * ic[0] + sx * dx / k * R * f, sy * ic[1] + sy * dy / k * R * f, sz * ic[2] + sz * dz / k * R * f).applyMatrix4(q.m);
+                sinirYer.push(v.x, v.y, v.z);
+              }
+            }
+          } else {
+            // Kutu olmayan parça (koni, silindir, küre...): gerçek köşelerinin uç noktaları, kontur payı yüzey normalinde
+            const nok = zeminNokta(q.geo), nmm = new THREE.Matrix3().getNormalMatrix(q.m);
+            for (let i = 0; i < nok.length; i += 3) {
+              v.set(nok[i], nok[i + 1], nok[i + 2]);
+              n.copy(v).sub(bb.getCenter(_dP)).applyMatrix3(nmm).normalize();
+              v.applyMatrix4(q.m);
+              if (pay > 0) v.addScaledVector(n, pay);
+              sinirYer.push(v.x, v.y, v.z);
+            }
+          }
         }
+        g.userData.sinirYer = new Float32Array(sinirYer);
         g.userData.sinir = new Float32Array(sinir);
         return g;
       };
@@ -1838,11 +1890,12 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
     const d = bakeDurum(dir);
     canlandir(rig, d, bakeSecenek(charKey, costumeIdx, gunKey || "", "walk", kare, nisan), 0, bakeSimdi("walk", kare));
     rig.kok.updateMatrixWorld(true);
-    const { minY, maxY } = ekranSinir(rig.kok);
+    const sn = ekranSinir(rig.kok, rig.silahGrup), { minY, maxY } = sn;
+    const yer = yerSec(sn, gorunum); // sprite bu çizgiden yere oturur (modelPise'daki yerPx ile aynı)
     const ekranNdc = gorunum / Math.max(1e-3, maxY - minY); // piksel / NDC (modelPise: olcek * z * boyut/2)
     [rig.bacakSag, rig.bacakSol].forEach((bacak, i) => {
       v.set(0, -(rig.bacakBoyu || 26), 0); bacak.localToWorld(v); v.project(kamera);
-      fx[i][kare] = v.x * ekranNdc; fy[i][kare] = -(v.y - minY) * ekranNdc;
+      fx[i][kare] = v.x * ekranNdc; fy[i][kare] = -(v.y - yer) * ekranNdc;
     });
   };
   for (let k = 0; k < 8; k++) ayakEkran(k);
@@ -1960,19 +2013,35 @@ function canlandir(rig, d, o, dt, simdi) {
 // Modelin kameradaki (NDC) sınırı: her ağın kutu köşeleri yansıtılır. Birleştirilmiş ağlar (yapi) parça parça
 // kendi köşelerini userData.sinir'de taşır; tek büyük kutudan sıkıdır, model karede boşa küçülmez.
 const _sinirKose = new THREE.Vector3();
-function ekranSinir(kok) {
+function ekranSinir(kok, haric) {
   const kose = _sinirKose;
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, yerY = Infinity;
+  let yerde = true; // şu anki parça silah dışı mı (ayak çizgisi yalnız silah dışı parçalardan çıkar)
   const isle = () => {
     kose.project(kamera);
     if (kose.x < minX) minX = kose.x; if (kose.x > maxX) maxX = kose.x;
     if (kose.y < minY) minY = kose.y; if (kose.y > maxY) maxY = kose.y;
+    if (yerde && kose.y < yerY) yerY = kose.y;
   };
+  // Silah alt ağacının parçaları: kutuları gevşektir ve elde aşağı sarkar; zemin çizgisini bu belirlemesin
+  _silahParca.clear();
+  if (haric) haric.traverse((p) => { if (p.isMesh) _silahParca.add(p); });
   kok.traverse((parca) => {
     if (!parca.isMesh || !parca.visible) return;
+    yerde = !_silahParca.has(parca);
     const g = parca.geometry;
     const sinir = g.userData.sinir;
     if (sinir) {
+      const sk = yerde ? g.userData.sinirYer : null;
+      if (sk) { // silah dışı parça: genel sınır gevşek köşelerden, zemin çizgisi sıkı köşelerden
+        yerde = false;
+        for (let i = 0; i < sinir.length; i += 3) { kose.set(sinir[i], sinir[i + 1], sinir[i + 2]).applyMatrix4(parca.matrixWorld); isle(); }
+        for (let i = 0; i < sk.length; i += 3) {
+          kose.set(sk[i], sk[i + 1], sk[i + 2]).applyMatrix4(parca.matrixWorld).project(kamera);
+          if (kose.y < yerY) yerY = kose.y;
+        }
+        return;
+      }
       for (let i = 0; i < sinir.length; i += 3) { kose.set(sinir[i], sinir[i + 1], sinir[i + 2]).applyMatrix4(parca.matrixWorld); isle(); }
       return;
     }
@@ -1983,7 +2052,16 @@ function ekranSinir(kok) {
       kose.set(cx, cy, cz).applyMatrix4(parca.matrixWorld); isle();
     }
   });
-  return { minX, maxX, minY, maxY };
+  // GLG1: ayak çizgisi (yerY) silah dışı en alçak noktadır; hiç yoksa bütün sınırın altına düşer.
+  return { minX, maxX, minY, maxY, yerY: Number.isFinite(yerY) ? Math.max(yerY, minY) : minY };
+}
+const _silahParca = new Set();
+// Zemin çizgisi (NDC, zoom 1): silah dışı en alçak nokta; ama elde sarkan silah ayaktan en çok YER_SILAH_PX piksel aşağı inebilir,
+// daha fazlası çizginin altında kalır (nişanda silah kameraya dönükken ayak o kadar havada kalır, silah yere batmaz).
+const YER_SILAH_PX = 4;
+function yerSec(s, gorunum) {
+  const kap = YER_SILAH_PX * Math.max(1e-3, s.maxY - s.minY) / Math.max(1e-3, gorunum);
+  return Math.min(s.yerY, s.minY + kap);
 }
 
 function boyutAyarla(n) {
@@ -2221,7 +2299,8 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   kamera.zoom = 1;
   kamera.updateProjectionMatrix();
   kamera.updateMatrixWorld();
-  const { minX, maxX, minY, maxY } = ekranSinir(rig.kok);
+  const sn0 = ekranSinir(rig.kok, rig.silahGrup);
+  const { minX, maxX, minY, maxY } = sn0;
   const yari = Math.max(Math.abs(minX), Math.abs(maxX), Math.abs(minY), Math.abs(maxY), 1e-3);
   kamera.zoom = Math.min(8, Math.max(0.05, 0.84 / yari));
   kamera.updateProjectionMatrix();
@@ -2232,6 +2311,7 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   const ayak = new THREE.Vector3(); rig.kok.getWorldPosition(ayak); ayak.project(kamera);
   const ayakX = pxX(ayak.x);
   const gorunum = (kk.alt - kk.ust) * sRef * 1.06 * 0.92;
+  const yerPx = pxY(yerSec(sn0, (kk.alt - kk.ust) * sRef * 1.06 * 0.92));
   const olcek = gorunum / Math.max(1, altPx - ustPx);
   const cv = havuzdanTuval(); // boyu aşağıda yeniden kurulur: içerik sıfırlanır
   renderer.render(sahne, kamera);
@@ -2257,7 +2337,7 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   };
   const s = {
     canvas: cv, charKey, costumeIdx, gunKey: gunKey || "", dir, poz, nisan: !!nisan, kare, boyut,
-    ayakX, altPx, ox: sx, oy: sy, w: sw, h: sh, tabanSag: tabanPx(rig.bacakSag), tabanSol: tabanPx(rig.bacakSol),
+    ayakX, altPx: yerPx, ox: sx, oy: sy, w: sw, h: sh, tabanSag: tabanPx(rig.bacakSag), tabanSol: tabanPx(rig.bacakSol),
     namluX0: pxX(m.x) - sx, namluY0: pxY(m.y) - sy,
     olcek, refS: sRef, kkBoy: kk.alt - kk.ust, izH: Math.max(1, altPx - ustPx),
   };
@@ -2645,7 +2725,8 @@ function ciz(ctx, o) {
   kamera.zoom = 1;
   kamera.updateProjectionMatrix();
   kamera.updateMatrixWorld();
-  const { minX, maxX, minY, maxY } = ekranSinir(rig.kok);
+  const sn0 = ekranSinir(rig.kok, rig.silahGrup);
+  const { minX, maxX, minY, maxY } = sn0;
   const yari = Math.max(Math.abs(minX), Math.abs(maxX), Math.abs(minY), Math.abs(maxY), 1e-3);
   kamera.zoom = Math.min(8, Math.max(0.05, 0.84 / yari)); // her yanda yaklaşık %8 pay
   kamera.updateProjectionMatrix();
@@ -2657,10 +2738,11 @@ function ciz(ctx, o) {
   const ayakX = pxX(ayak.x);
   const hedefBoy = (kk.alt - kk.ust) * s * 1.06;
   const gorunum = hedefBoy * 0.92; // %8 üst pay: saç/silah tepeye yapışmaz
+  const yerPx = pxY(yerSec(sn0, gorunum));
   const izH = Math.max(1, altPx - ustPx);
   const olcek = gorunum / izH;
   const dx = x - ayakX * olcek;
-  const dy = y + kk.alt * s - altPx * olcek;
+  const dy = y + kk.alt * s - yerPx * olcek;
   renderer.render(sahne, kamera);
   // Görüntüyü kimliğe özel 2D tuvale al: sonraki karelerde yalnız bu kopya basılır.
   if (!d.onbellek) d.onbellek = document.createElement("canvas");
@@ -2674,7 +2756,7 @@ function ciz(ctx, o) {
   const mx0 = pxX(m.x) * olcek, my0 = pxY(m.y) * olcek;
   namluYaz(ctx, d, dx + mx0, dy + my0);
   // Önbellek yerleşimi: sonraki (çizilmeyen) karelerde güncel x/y ile yeniden konumlanır.
-  d.gBoyut = size; d.gAyakX = ayakX; d.gAltPx = altPx; d.gOlcek = olcek; d.gN = n;
+  d.gBoyut = size; d.gAyakX = ayakX; d.gAltPx = yerPx; d.gOlcek = olcek; d.gN = n;
   d.namluX0 = mx0; d.namluY0 = my0;
   d.sonKare = _kareSayac; d.sonAci = d.aci; d.sonDurum = durum; d.sonRender = simdi;
   return true;

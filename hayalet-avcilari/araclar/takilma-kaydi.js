@@ -51,6 +51,8 @@
         if (g.zone != null) o.bolge = g.zone;
         if (g.player && typeof hangiBolge === "function") { try { const b = hangiBolge(g.player.x); o.bolge = b && b.i != null ? b.i : b; } catch (_) {} }
         o.odak = document.hasFocus();
+        if (typeof window.__cozunurluk === "function") { try { const c = window.__cozunurluk(); o.cozKat = c && (c.kat != null ? c.kat : c.dpr); } catch (_) {} }
+        if (g.oyunNo != null) o.oyunNo = g.oyunNo;
       }
       if (typeof online !== "undefined" && online) o.cevrimici = !!online.active;
       if (window.UcAvci && UcAvci._sayac) { const s = UcAvci._sayac(); o.bake = s.bake; o.bakeFark = s.bake - bakeOnce; bakeOnce = s.bake; o.onbellek = s.onbellekSay; o.isinma = s.isinmaKalan; }
@@ -85,7 +87,7 @@
     if (!db || !kareler) return;
     const belge = {
       oturum, parca: parca++, zaman: Date.now(), ekranGen: innerWidth, ekranYuk: innerHeight, dpr: devicePixelRatio,
-      ua: navigator.userAgent.slice(0, 160), kareler, ortMs: Math.round(top / kareler * 10) / 10,
+      ua: navigator.userAgent.slice(0, 160), tuval: (() => { try { const c = document.querySelector('canvas'); return c ? [c.width, c.height] : null; } catch (_) { return null; } })(), kareler, ortMs: Math.round(top / kareler * 10) / 10,
       a33, a50, a100, enUzun: Math.round(enUzun), jsOrt: jsKare ? Math.round(jsTop / jsKare * 10) / 10 : null, jsMax: Math.round(jsMax), dagilim10ms: dagilim.slice(), olaylar: olaylar.splice(0), simdi: durum(), loafSon: loaf.slice(-25),
     };
     kareler = 0; top = 0; jsTop = 0; jsMax = 0; jsKare = 0; a33 = 0; a50 = 0; a100 = 0; enUzun = 0; dagilim.fill(0);

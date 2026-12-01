@@ -21,6 +21,7 @@ HAM = os.path.join(KOK, 'gorsel', 'ham')
 HAMUI = os.path.join(KOK, 'gorsel', 'hamui')
 HAMEK = os.path.join(KOK, 'gorsel', 'hamek')
 HAMYENI = os.path.join(KOK, 'gorsel', 'hamyeni')  # yenileme paftaları R01–R49  # ek paftalar (CHATGPT-ISTEMI-EK.md, K01–K04)
+HAMELIT = os.path.join(KOK, 'gorsel', 'hamelit')  # elit hayalet paftaları EL1-EL2 (CHATGPT-ISTEMI-ELIT.md)
 HAMYOL = os.path.join(KOK, 'gorsel', 'hamyol')  # yolculuk paftaları J01–J12 (CHATGPT-ISTEMI-YOLCULUK.md)
 HAMZEMIN = os.path.join(KOK, 'gorsel', 'hamzemin')  # zemin süsleri ve yollar Z01–Z04 (CHATGPT-ISTEMI-ZEMIN.md)
 CIKTI = os.path.join(KOK, 'www', 'gorsel')
@@ -668,6 +669,9 @@ def kes():
 
 # Ek paftaların tek hücreleri (gorsel/hamek): anahtar → en uzun kenar (px). K01 animasyondur (ANIMASYON).
 EK_PAFTALAR = {
+    # EL1-EL2 (CHATGPT-ISTEMI-ELIT.md, BECERI-SARTNAME.md): elit hayaletler (www/elit-hayalet.js)
+    'EL1': [('elit-kalkanli', 160), ('elit-isinlanan', 160), ('elit-bolunen', 160), ('elit-cagiran', 160), ('elit-atilgan', 160), ('elit-kalkan', 128)],
+    'EL2': [('elit-ayna', 160), ('elit-golge', 160), ('elit-sifaci', 160), ('elit-totem', 160), ('elit-bolunen-mini', 128), ('elit-isaret', 192)],
     'K02': [('dere-sus-1', 160), ('dere-sus-2', 160), ('dere-sus-3', 160), ('dere-sus-4', 160), ('dere-sus-5', 160), ('dere-sus-6', 160)],
     'K03': [('bulut-2', 256), ('bulut-3', 256), ('bulut-4', 256), ('simsek-1', 256), ('simsek-2', 256), ('simsek-3', 256)],
     'K05': [('kopru-kapali', 256), None, None, ('kopru-acik', 256), ('kilit', 128), ('kilit-acik', 128)],
@@ -917,6 +921,8 @@ def ek_hucreler(liste):
         if not secili_mi(pafta):
             continue
         yol = os.path.join(HAMEK, f'{pafta}.png')
+        if not os.path.exists(yol):
+            yol = os.path.join(HAMELIT, f'{pafta}.png')
         if not os.path.exists(yol):
             yol = os.path.join(HAMYENI, f'{pafta}.png')  # R paftaları (CHATGPT-ISTEMI-YENILEME.md)
         if not os.path.exists(yol):

@@ -1250,8 +1250,12 @@
     _nesil++;
     if (_arka) { _arka = null; _sayac.iptal++; }
     if (typeof game !== "undefined" && game) {
-      if (game._zeminParcalari && typeof game._zeminParcalari.clear === "function") game._zeminParcalari.clear();
-      else game._zeminParcalari = new Map();
+      if (game._zeminParcalari && typeof game._zeminParcalari.clear === "function") {
+        // GPU1: parça tuvallerinin belleği hemen geri verilir (28 parça × 1024² ≈ 112 MB; çöp toplayıcı beklenirse eski ve
+        // yeni bölümün parçaları birlikte yaşar, tuval belleği sınırı aşılır). Liste aşağıda boşaltıldığı için kimse çizmez.
+        for (const tv of game._zeminParcalari.values()) if (tv && tv.width) { try { tv.width = 0; tv.height = 0; } catch (e) { /* yoksay */ } }
+        game._zeminParcalari.clear();
+      } else game._zeminParcalari = new Map();
     }
     _zeminGorunum.liste = null; _zeminGorunum.halkaTam = false;
   }

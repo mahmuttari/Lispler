@@ -7603,6 +7603,7 @@ function buildWalls() {
   while (!g.next().done);
 }
 function* buildWallsAdim() {
+  if (typeof engelTuvalleriBirak === "function") engelTuvalleriBirak(); // GPU1: eski bölümün engel resimleri (listeler yenilenecek)
   if (typeof dunyaBoyutunuAyarla === "function") dunyaBoyutunuAyarla();
   if (typeof yolculukAcik === "function" && yolculukAcik() && typeof yolculukHaritaKur === "function") {
     if (typeof yolculukHaritaKurAdim === "function") yield* yolculukHaritaKurAdim(); else yolculukHaritaKur();
@@ -7762,6 +7763,9 @@ function startGameParcali(secenek) {
 }
 function* startGameAdim(secenek, parcali) {
   if (!parcali) showScreen("screen-game");
+  // GPU1: önceki oyunun önbellek tuvalleri ana tuvale dokunulmadan önce bırakılır; çözünürlük bir kademe geri denenir
+  oyunTuvalleriniBirak();
+  cozOyunBasi();
   setupCanvas();
 
   game.running = true;
@@ -7917,14 +7921,94 @@ function applyTabletClass() {
   document.body.classList.toggle("is-tablet", isTabletDevice());
 }
 
+// ===== GPU1: ana tuvalin arka tamponu ve çözünürlük koruması =====
+// Saha ölçümü (Android, dpr 2,81, 120 Hz): aynı kod bir oturumda 8 ms, başka oturumda 35-80 ms kare veriyordu; update+render
+// 1-2 ms, uzun görev yok. Çizilen iş iki kipte de aynı (kare başına ~2,3-3,4 ekran piksel, 55-150 drawImage): fark tuvalin
+// ekran kartında mı işlemcide mi boyandığında. Tarayıcı, tuval belleği/sayısı sınırı doluyken KURULAN tuvali işlemcide boyar;
+// eskiden her startGame ve her "resize" olayı ana tuvali (boyutu aynı olsa bile) yeniden kuruyordu, tam o anda önceki oyunun
+// ~170 MB'lık önbellek tuvalleri de yaşıyordu. Çözüm üç parça:
+//  1) boyut değişmediyse arka tampon yeniden kurulmaz (tuval ekran kartında kalır);
+//  2) eski önbellek tuvalleri bırakılırken belleği hemen geri verilir (oyunTuvalleriniBirak; çöp toplayıcı beklenmez);
+//  3) yine de boyama yetişmiyorsa (kare aralığı uzun, kod kısa) çizim çözünürlüğü kademeli düşer (cozKarar).
+// Arka tamponun cihaz piksel oranı: en çok 2, çözünürlük koruması devredeyse daha az (en az 1).
+const COZ = {
+  kat: 1,            // çözünürlük katı (1 = tam; arka tampon dpr'si = min(dpr, 2) × kat)
+  sonCb: 0, pBas: 0, ara: [], is: [], // pencere: rAF aralıkları ve çizilen karelerin kod süresi (ms)
+  yavas: 0, bekle: 0, dusme: 0, sonNeden: ""
+};
+const COZ_KATLAR = [1, 0.75, 0.625, 0.5];
+const COZ_PENCERE_MS = 1500, COZ_YAVAS_MS = 25, COZ_KOD_ORAN = 0.4, COZ_PENCERE_SAY = 3, COZ_BEKLE_MS = 5000, COZ_EN_COK_DUSME = 3;
+function cozTabanKat() { return Math.max(0.5, 1 / Math.min(window.devicePixelRatio || 1, 2)); } // dpr 1'in altına inilmez
+function cizimDpr() { return Math.min(window.devicePixelRatio || 1, 2) * COZ.kat; }
+function cozPencereSifirla(now) { COZ.pBas = now || 0; COZ.ara.length = 0; COZ.is.length = 0; }
+// Her rAF çağrısında çağrılır (kare çizilsin çizilmesin). isMs: bu çağrıda çizildiyse update+render süresi, çizilmediyse -1.
+// Ortanca rAF aralığı 25 ms'yi (40 fps altı; hiçbir ekranın yenileme aralığı bu kadar uzun değil) aşıyor VE kodun payı
+// aralığın %40'ından azsa darboğaz boyamadır (piksel sayısı). Art arda 3 pencere (≈4,5 sn) böyleyse bir kademe düşülür.
+// Kod yavaşsa (asıl iş update/render) çözünürlüğe dokunulmaz: düşürmek işe yaramaz. true dönerse kademe değişti.
+function cozKarar(now, isMs) {
+  const d = now - COZ.sonCb;
+  COZ.sonCb = now;
+  if (!(d > 0) || d >= 250) { cozPencereSifirla(now); COZ.yavas = 0; return false; } // duraklama, sekme arka planı: ölçü baştan
+  if (now < COZ.bekle) { cozPencereSifirla(now); return false; } // kademe yeni değişti: önbellekler kurulurken ölçülmez
+  if (!COZ.pBas) COZ.pBas = now - d;
+  COZ.ara.push(d);
+  if (isMs >= 0) COZ.is.push(isMs);
+  if (now - COZ.pBas < COZ_PENCERE_MS) return false;
+  const ara = COZ.ara.slice().sort((x, y) => x - y), is = COZ.is.slice().sort((x, y) => x - y);
+  const ort = ara[Math.floor(ara.length / 2)], is90 = is.length ? is[Math.floor(is.length * 0.9)] : 0;
+  const yavas = ara.length >= 8 && ort > COZ_YAVAS_MS && is90 < COZ_KOD_ORAN * ort;
+  cozPencereSifirla(now);
+  if (!yavas) { COZ.yavas = 0; return false; }
+  if (++COZ.yavas < COZ_PENCERE_SAY) return false;
+  COZ.yavas = 0;
+  const i = COZ_KATLAR.indexOf(COZ.kat), taban = cozTabanKat();
+  const yeni = i >= 0 && i + 1 < COZ_KATLAR.length ? COZ_KATLAR[i + 1] : COZ.kat;
+  if (yeni >= COZ.kat || yeni < taban - 1e-9) return false; // daha aşağısı yok
+  COZ.kat = yeni; COZ.dusme++; COZ.bekle = now + COZ_BEKLE_MS;
+  COZ.sonNeden = `aralık ${Math.round(ort)} ms, kod ${Math.round(is90 * 10) / 10} ms`;
+  return true;
+}
+// Yeni oyun: önceki oyunda düşülen çözünürlük bir kademe geri denenir (geçici bir yavaşlık kalıcı bulanıklık bırakmasın).
+// Oturumda 3 kez düşüldüyse cihaz gerçekten yetmiyor demektir; artık yükseltilmez.
+function cozOyunBasi() {
+  COZ.sonCb = 0; COZ.yavas = 0; COZ.bekle = 0; cozPencereSifirla(0);
+  const i = COZ_KATLAR.indexOf(COZ.kat);
+  if (i > 0 && COZ.dusme < COZ_EN_COK_DUSME) COZ.kat = COZ_KATLAR[i - 1];
+}
+// Sınama için salt okunur durum
+window.__cozunurluk = function () {
+  return { kat: COZ.kat, dpr: cizimDpr(), dusme: COZ.dusme, taban: cozTabanKat(), neden: COZ.sonNeden,
+    tuval: game.canvas ? [game.canvas.width, game.canvas.height] : null };
+};
+// Bölümün büyük önbellek tuvalleri (zemin parçaları ≈ 112 MB, engel resimleri ≈ 25 MB) bellekleriyle birlikte bırakılır.
+// Bölüm yeniden kurulmadan ve ana tuvalin arka tamponu yeniden kurulmadan ÖNCE çağrılır.
+function oyunTuvalleriniBirak() {
+  if (typeof engelTuvalleriBirak === "function") engelTuvalleriBirak();
+  if (typeof zeminKatmaniSil === "function") zeminKatmaniSil();
+}
+
 function resizeCanvas() {
   if (!game.canvas) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = cizimDpr();
   // Tablette gameplay görüş alanını telefon hissine yakın tut: kamerayı yakınlaştır
   const viewScale = isTabletDevice() ? 1.35 : 1.0;
   game.viewScale = viewScale;
-  game.canvas.width = window.innerWidth * dpr;
-  game.canvas.height = window.innerHeight * dpr;
+  // GPU1: boyut aynıysa atama yapılmaz (atama, değer aynı olsa bile arka tamponu atıp yeniden kurar)
+  const gw = Math.floor(window.innerWidth * dpr), gh = Math.floor(window.innerHeight * dpr);
+  if (game.canvas.width !== gw || game.canvas.height !== gh) {
+    if (game.running) oyunTuvalleriniBirak(); // oyun ortasında gerçek boyut değişimi (ekran döndü): önce önbellek belleği
+    game.canvas.width = gw;
+    game.canvas.height = gh;
+  } else {
+    // Arka tampon korundu: önceki oyundan kalan çizim durumu (yarım kalmış save, saydamlık, karışım) temizlenir
+    const c = game.ctx;
+    for (let i = 0; i < 32; i++) c.restore();
+    c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.filter = "none";
+    c.shadowBlur = 0; c.shadowColor = "rgba(0, 0, 0, 0)"; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+    c.imageSmoothingEnabled = true; c.setLineDash([]); c.lineWidth = 1; c.lineCap = "butt"; c.lineJoin = "miter";
+    c.textAlign = "start"; c.textBaseline = "alphabetic"; c.beginPath();
+    if (!game.running) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, gw, gh); } // yeni oyun: eski oyunun son karesi görünmesin
+  }
   game.canvas.style.width = window.innerWidth + "px";
   game.canvas.style.height = window.innerHeight + "px";
   game.ctx.setTransform(dpr * viewScale, 0, 0, dpr * viewScale, 0, 0);
@@ -8157,7 +8241,7 @@ window.__kareTempo = function () {
 function gameLoop(now, no) {
   if (!game.running || no !== _donguNo) return;
   if (game._yukle) { game.lastFrame = now; requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // BAS2: bölüm adım adım kuruluyor; dünya yarım, kare ilerlemez
-  if (!kareTempoKarar(now)) { requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // atlanan rAF: yalnız sonrakini kur
+  if (!kareTempoKarar(now)) { cozKarar(now, -1); requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // atlanan rAF: yalnız sonrakini kur
   const kareBas = performance.now();
   _kareFarki = now - kareBas;
   // rAF'in kare zamanı startGame'de kurulan lastFrame'den eski olabilir: eksi dt efekt sürelerini geri sarmasın (DT0)
@@ -8180,6 +8264,8 @@ function gameLoop(now, no) {
   const kareMs = performance.now() - kareBas;
   if (window.UcAvci && window.UcAvci.kareBitti) window.UcAvci.kareBitti(kareMs);
   kareTempoKaydi(now, kareMs);
+  // GPU1: boyama yetişmiyorsa çözünürlük bir kademe düşer; önbellekler yeni ölçekte kendiliğinden yeniden kurulur
+  if (!document.hidden && cozKarar(now, kareMs)) { oyunTuvalleriniBirak(); resizeCanvas(); }
   requestAnimationFrame((zaman) => gameLoop(zaman, no));
 }
 

@@ -799,7 +799,27 @@
   // Önbellek ölçeği: ekran çözünürlüğü × tablet yakınlaştırması, en çok 2 (bellek)
   function engelOlcegi() {
     const vs = (typeof game !== "undefined" && game.viewScale) || 1;
-    return Math.min(Math.min(window.devicePixelRatio || 1, 2) * vs, 2);
+    // GPU1: çözünürlük koruması katı (game.js cizimDpr): yavaş boyayan cihazda önbellekler de ana tuvalle aynı ölçeğe iner
+    const dpr = typeof window.cizimDpr === "function" ? window.cizimDpr() : Math.min(window.devicePixelRatio || 1, 2);
+    return Math.min(dpr * vs, 2);
+  }
+  // GPU1: önbellek tuvali bırakılırken belleği hemen geri verilir (boyut 0). Çöp toplayıcı beklenirse eski bölümün
+  // onlarca MB'lık tuvalleri yenileriyle birlikte yaşar; tarayıcı tuval belleği sınırına dayanınca yeni kurulan tuvali
+  // (en kötüsü ana tuvali) ekran kartı yerine işlemcide boyar ve kare 35-80 ms'ye çıkar.
+  function tuvalBirak(c) {
+    if (c && c.width) { try { c.width = 0; c.height = 0; } catch (_) { /* yoksay */ } }
+  }
+  function engelTuvalBirak(o) {
+    const R = o._resim;
+    if (R) { tuvalBirak(R.c); tuvalBirak(R.ic); tuvalBirak(R.serit); }
+    if (o._parlama) { tuvalBirak(o._parlama); o._parlama = null; o._parlamaOlcek = 0; }
+    o._resim = null;
+  }
+  // Bölüm yeniden kurulmadan önce (game.js buildWallsAdim, startGame): eldeki bütün engel önbellekleri bırakılır
+  function engelTuvalleriBirak() {
+    if (typeof game === "undefined" || !game) return;
+    for (const l of [game.walls || [], game.waters || [], game.spikes || [], game.lavas || []]) for (const o of l) { engelTuvalBirak(o); o._olcek = 0; o._isinma = 0; }
+    _isinmaTamam = 0;
   }
   function yedekRessam(ctx, w, h, r, p, B) { doldur(ctx, B, "#475569"); return []; }
   // ---------- ChatGPT engel resimleri (TEM1) ----------
@@ -1065,11 +1085,11 @@
     finally { _boyaTema = null; }
   }
   // Tema dokusu sonradan yüklenince (gorsel.js) suların önbellek resmi yeniden çizilsin
-  window.engelSuOnbellegiSil = () => { for (const o of ((typeof game !== "undefined" && game.waters) || [])) o._resim = null; };
+  window.engelSuOnbellegiSil = () => { for (const o of ((typeof game !== "undefined" && game.waters) || [])) engelTuvalBirak(o); };
   // Engellerin resmi görseller yüklenmeden çizildiyse "gorsel-yuklendi" olayında önbellek boşaltılır (TEM1)
   window.engelOnbellegiSil = () => {
     if (typeof game === "undefined" || !game) return;
-    for (const l of [game.walls || [], game.waters || [], game.spikes || [], game.lavas || []]) for (const o of l) { o._resim = null; o._olcek = 0; o._isinma = 0; }
+    for (const l of [game.walls || [], game.waters || [], game.spikes || [], game.lavas || []]) for (const o of l) { engelTuvalBirak(o); o._olcek = 0; o._isinma = 0; }
     _isinmaTamam = 0;
   };
   window.addEventListener("gorsel-yuklendi", (e) => { if (window.gorselOlayiBaskaUlke && window.gorselOlayiBaskaUlke(e)) return; window.engelOnbellegiSil(); }); // TAK1: başka ülkenin resmi önbelleği silmez
@@ -1097,7 +1117,7 @@
   function engelResmi(o) {
     const s = engelOlcegi();
     if (o._resim && o._olcek === s) return o._resim;
-    o._resim = null; o._olcek = s;
+    engelTuvalBirak(o); o._olcek = s;
     // Obje payı resim henüz yüklenmemişken de verilir: gölge önbellek kenarında kesilmesin.
     // Su: kıyı süsleri (palmiye, bambu, kamış) kutunun dışına taşabilsin; diken: kenar şeridinin dışa sönen kısmı kesilmesin
     const pay = (o.tur === "obje1" || o.tur === "obje2") ? objePayi(o) : o.tur === "duvar" ? duvarPayi(o)
@@ -1159,7 +1179,7 @@
   function parlamaResmi(o) {
     const s = engelOlcegi();
     if (o._parlamaOlcek === s) return o._parlama;
-    o._parlama = null; o._parlamaOlcek = s;
+    tuvalBirak(o._parlama); o._parlama = null; o._parlamaOlcek = s;
     let c = null, cx = null;
     try { c = document.createElement("canvas"); c.width = Math.ceil((o.w + 2 * PARLAMA) * s); c.height = Math.ceil((o.h + 2 * PARLAMA) * s); cx = c.getContext("2d"); } catch (_) { cx = null; }
     if (!cx) return null;
@@ -1751,7 +1771,7 @@
     _boyanan = 0;
     const s = engelOlcegi();
     const ls = listeler();
-    if (s !== _sonOlcek) { for (const l of ls) for (const o of l) { o._resim = null; o._olcek = 0; o._isinma = 0; } _sonOlcek = s; _isinmaTamam = 0; } // ekran döndü: hepsi yeniden
+    if (s !== _sonOlcek) { for (const l of ls) for (const o of l) { engelTuvalBirak(o); o._olcek = 0; o._isinma = 0; } _sonOlcek = s; _isinmaTamam = 0; } // ekran döndü: hepsi yeniden
     if (!bicimlerTamMi(ls)) { engelBicimleriniKur(); _bicimTam.tam = !ls.some((l) => l.some((o) => !o.bicim)); }
     const m = ctx.getTransform ? ctx.getTransform() : null;
     _matris = m && { a: m.a, e: m.e, f: m.f, bir: m.b === 0 && m.c === 0 && m.a === m.d && Math.abs(m.a - s) < 1e-9 };
@@ -1825,7 +1845,7 @@
   }
 
   Object.assign(window, { engelRastgele, engelTohumu, engelUzaklik, engelOlustur, objeKutusuUydur, objeResimAnahtari, engelBicimleriniKur, engelCarpisir, engelMesafesi, ENGEL_AILELERI,
-    engelOlcegi, engelResmi, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI,
+    engelOlcegi, engelTuvalleriBirak, tuvalBirak, engelResmi, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI,
     CANLI_SES, canliObjeSesi, OBJE_PARCA, objeParcaHazir, objeParcaDurum, objeParcaCiz });
   window.ENGEL = { yol, doldur, cizgi, kirp, hatCiz, kenarNoktalari, icNoktalar, karistir, acik, koyu, elips, yuvarlak, kutuYolu, tasOrgu, gozler, cimTutami, sinirla, parcaUzaklik,
     kayalikKenar, suTabani, dikenCiz, lavCiz, seritDizi, seritSar, susBas, gorselVar, kenarAnahtari };

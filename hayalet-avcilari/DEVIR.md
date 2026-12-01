@@ -7,6 +7,12 @@
 - GLG2 (40055b6): 3D ayak çizgisi silahtan değil ayaktan; tüm avcılarda gölge farkı ≤ 1,6 px.
 - Deneme sayfasında takılma kaydedici (araclar/takilma-kaydi.js; db "takilma" koleksiyonu; ArtifactData ile okunur). Sürüm 94.
 - Kullanıcı kararı bekleyen: AKI1 45 ms vuruş duraksaması; kayan yıldız resminin kendi kuyruğu.
+- GPU1 (klasik oyunda 35-80 ms kare, kod 1-2 ms): çizim iki kipte de aynı ölçüldü (kare başına 3,6-4,6 ekran piksel, 55-150
+  drawImage, ~230 tuval / ~170 MB önbellek; yazılım boyamada 9-18 ms). Kip farkı bulunamadı; olası neden ana tuvalin her
+  startGame/resize'da yeniden kurulup işlemcide boyanması (telefonda DOĞRULANMADI: bu makinede GPU tuvali yok). Yapılan: arka
+  tampon boyut değişmedikçe korunur, eski önbellek tuvalleri boyut 0 ile bırakılır, çözünürlük koruması (cozKarar: dpr 2 → 1,5 →
+  1,25 → 1; `window.__cozunurluk()`). Sınama test/gpu1.test.mjs. Telefonda bakılacak: kayıtta `__cozunurluk().kat` ve kare süresi.
+  test/hava.test.mjs sözdizimi hatasıyla açılmıyor (71. satır; bu işten önce de öyle).
 
 ## 1 Aralık 2026 gece geç (bulut) — dalda, YAYINLANMADI (3.24.1 sonrası)
 - PRT1 (f377ebd): bölüm geçiş portalı tamamen kodla (kullanıcı istisnası: "kodlarla, resimlerle değil").

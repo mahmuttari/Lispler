@@ -62,7 +62,7 @@ try {
   const tema = await p.evaluate(() => {
     const r = {};
     __bolum(2); r.ormanAdi = getTheme().name; r.orman = __ilerle(30); r.ormanSonu = game.hava.yarasalar.length;
-    { const c = game.camera, W = game.W; r.ormanDisarda = game.hava.yarasalar.filter((b) => b.x > c.x + W + 320 || b.x < c.x - 320).length; // silme sınırı 120 px; kamera aynı karede kaydığı için 200 px pay }
+    { const c = game.camera, W = game.W; r.ormanDisarda = game.hava.yarasalar.filter((b) => b.x > c.x + W + 320 || b.x < c.x - 320).length; } // silme sınırı 120 px; kamera aynı karede kaydığı için 200 px pay
     __bolum(1); r.sato = __ilerle(30); // BLT1: boss yokken bulut yok
     spawnBoss(); r.satoBoss = __ilerle(20); game.ghosts = []; game.hava.bulut = null;
     __bolum(6); r.uzayAdi = getTheme().name;

@@ -44,9 +44,8 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-🚀 Juego más fluido: sin tirones al abrir el mapa ni al avanzar.
-🧊 Los cazadores 3D siguen en 3D en móviles lentos; se desactivan en ajustes de sonido.
-🏛️ 6 monumentos por país: ¡de Santa Sofía a la Torre Eiffel, con nombre y ciudad!
-🗺️ Mapa de la Amistad: cada jefe suelta un trozo roto; 50 trozos completan el mapa.
-📦 Cofres grandes y pequeños, 3 por jefe; el botín se esparce y ¡1 de cada 1000 trae un disfraz raro!
-🏠 En cada nivel brilla la puerta de una casa: entra, ¿qué encontrarás?
+🦓 Animales de cada país en el mapa: pastan, descansan, huyen o se acercan curiosos.
+🌐 Juego en línea más fluido: amigos y fantasmas ya no se congelan ni se deslizan.
+🧸 ¡Todos los cazadores y el robot con nuevos modelos 3D!
+🎵 Nueva música de países: dos versiones por país que se alternan en cada visita.
+🦇 Ratones y murciélagos más lentos, y huyen distinto cada vez.

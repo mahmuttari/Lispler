@@ -1,5 +1,10 @@
 /* Hayalet Avcıları — English (en). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.en = {
+  "🦓 Haritalarda ülkeye has hayvanlar: otluyor, yatıyor, yaklaşınca kaçıyor ya da merakla geliyor!": "🦓 Each country's own animals on the map: grazing, resting, fleeing or coming closer out of curiosity!",
+  "🌐 Çevrimiçi oyun akıcı: arkadaşlar ve hayaletler artık donmuyor, kaymıyor.": "🌐 Smoother online play: friends and ghosts no longer freeze or slide.",
+  "🧸 Bütün avcılar ve robot yepyeni 3D modelleriyle!": "🧸 All hunters and the robot have brand-new 3D models!",
+  "🎵 Yeni ülke müzikleri: her ülkenin iki sürümü var, girişte sırayla değişir.": "🎵 New country music: two versions per country, alternating on each visit.",
+  "🦇 Fareler ve yarasalar daha yavaş, her seferinde başka türlü kaçıyor.": "🦇 Mice and bats are slower and escape differently every time.",
   "…": "…",
   "(Karakter değiştirmek için Karakterler menüsüne git)": "(Go to the Characters menu to switch character)",
   "(Oyunda 🎒 Envanter'e dokunup silah değiştir)": "(In game, tap 🎒 Inventory to switch weapons)",

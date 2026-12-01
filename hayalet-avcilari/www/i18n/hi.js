@@ -1,5 +1,10 @@
 /* Hayalet Avcıları — हिन्दी (hi). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.hi = {
+  "🦓 Haritalarda ülkeye has hayvanlar: otluyor, yatıyor, yaklaşınca kaçıyor ya da merakla geliyor!": "🦓 नक्शे पर हर देश के अपने जानवर: चरते, आराम करते, भागते या जिज्ञासा से पास आते हैं!",
+  "🌐 Çevrimiçi oyun akıcı: arkadaşlar ve hayaletler artık donmuyor, kaymıyor.": "🌐 ऑनलाइन खेल और सहज: दोस्त और भूत अब न अटकते हैं न फिसलते हैं।",
+  "🧸 Bütün avcılar ve robot yepyeni 3D modelleriyle!": "🧸 सभी शिकारी और रोबोट नए 3D मॉडल में!",
+  "🎵 Yeni ülke müzikleri: her ülkenin iki sürümü var, girişte sırayla değişir.": "🎵 देशों का नया संगीत: हर देश के दो संस्करण, हर बार बारी-बारी से।",
+  "🦇 Fareler ve yarasalar daha yavaş, her seferinde başka türlü kaçıyor.": "🦇 चूहे और चमगादड़ धीमे, हर बार अलग तरह से भागते हैं।",
   "…": "…",
   "(Karakter değiştirmek için Karakterler menüsüne git)": "(कैरेक्टर बदलने के लिए कैरेक्टर मेन्यू में जाओ)",
   "(Oyunda 🎒 Envanter'e dokunup silah değiştir)": "(खेल में हथियार बदलने के लिए 🎒 इन्वेंटरी छुओ)",

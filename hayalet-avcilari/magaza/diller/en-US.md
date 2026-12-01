@@ -44,9 +44,8 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🚀 Smoother play: no more stutter as the map opens or as you move.
-🧊 3D hunters stay 3D on slow phones; turn them off in sound settings.
-🏛️ 6 famous landmarks per country, from Hagia Sophia to the Eiffel Tower, with name and city!
-🗺️ Friendship Map: every boss drops a torn piece; 50 pieces complete the map.
-📦 Chests big and small, 3 from every boss; loot scatters, and 1 in 1000 holds a rare costume!
-🏠 In every level a house door glows: go inside, what will you find?
+🦓 Each country's own animals on the map: grazing, resting, fleeing or coming closer out of curiosity!
+🌐 Smoother online play: friends and ghosts no longer freeze or slide.
+🧸 All hunters and the robot have brand-new 3D models!
+🎵 New country music: two versions per country, alternating on each visit.
+🦇 Mice and bats are slower and escape differently every time.

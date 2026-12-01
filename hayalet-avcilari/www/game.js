@@ -502,7 +502,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.22.1";
+const APP_VERSION = "3.23.0";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -517,6 +517,15 @@ const UPDATE_NOTES = {
   // sürüye atılan bomba ve canlı hayvanlar, takılmayan hayaletler; 👥 ve ⚖️ satırları 500 sınırı için çıktı
   // 3.22.1 (kullanıcı, 29 Kasım: "Zemin takılmasını da düzelt, sonra yayınla"): zemin parçası, hayalet yol ızgarası ve
   // resim önbelleği takılmaları giderildi, 3D yavaş telefonda kapanmıyor; 3.22.0'ın 💣 ve 👻 satırları 500 sınırı için çıktı
+  // 3.23.0 (kullanıcı, 1 Aralık: "Yayınla"): gezen hayvanlar ve sesleri, çevrimiçi akıcılık, yeni 3D avcılar, iki sürümlü
+  // ülke müzikleri, fare/yarasa kaçışları
+  "3.23.0": [
+    t("🦓 Haritalarda ülkeye has hayvanlar: otluyor, yatıyor, yaklaşınca kaçıyor ya da merakla geliyor!"),
+    t("🌐 Çevrimiçi oyun akıcı: arkadaşlar ve hayaletler artık donmuyor, kaymıyor."),
+    t("🧸 Bütün avcılar ve robot yepyeni 3D modelleriyle!"),
+    t("🎵 Yeni ülke müzikleri: her ülkenin iki sürümü var, girişte sırayla değişir."),
+    t("🦇 Fareler ve yarasalar daha yavaş, her seferinde başka türlü kaçıyor."),
+  ],
   "3.22.1": [
     t("🚀 Daha akıcı oyun: harita açılırken ve ilerlerken takılmalar giderildi."),
     t("🧊 3D avcılar yavaş telefonda da 3D kalır; ses ayarlarından kapatılabilir."),

@@ -37,3 +37,7 @@
 
 # istek 2026-12-01: BEC1 + BEC2 kuralları (kullanıcının açık onayı, 1 Aralık: "1 yayınla" — kural yayını; "3 olabilir" — dondurma nişanı): rooms/$id/state/g altında elit alanları el, ef, ex, ey (isteğe bağlı; d883a93) ve events/$eventId/duration 0–5000 aralığı (e398bf0). Yalnız ekleme ve aralık; yayındaki 3.23.0 ile geriye uyumlu (en uzun stun 5000, köpek 600). Emülatör kurallar sınaması 38/38
 # (yapıldı 2026-12-01, koşu 46584337614: 5 fark — 4 ekleme state/g/$i/el, ef, ex, ey + 1 değişen events/$eventId/duration 0–5000; silinen yok; {"status":"ok"}; geri okunan kurallar depodakiyle AYNI) durum, yayinla
+
+# istek 2026-12-01: BOS2 kuralları (kullanıcının açık onayı, 1 Aralık: "Kuralları yayınla"): rooms/$id/state/bs/$i (k,i,x,y,a,b,t,d,c sayı) ve state/g/$i altında bk, ba (isteğe bağlı; 1b24ce1). Yalnız ekleme; yayındaki 3.24.1 ile geriye uyumlu. Emülatör kurallar sınaması 38/38
+durum
+yayinla

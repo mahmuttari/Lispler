@@ -1,5 +1,6 @@
 /* Hayalet Avcıları — English (en). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.en = {
+  "✨ Menüde avcın artık kaidesinin üstünde, spot ışığının içinde parlıyor.": "✨ On the menu, your hunter now stands on the pedestal, glowing in the spotlight.",
   "🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!": "🎯 Aim your powers: drag the bomb, freeze, lightning and rocket to exactly where you want!",
   "👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!": "👑 A special ghost on every island: shielded, teleporting, splitting, mirrored… each has a weak spot!",
   "💰 Boss'a vurdukça para düşer.": "💰 Hitting the boss drops coins.",

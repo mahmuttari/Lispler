@@ -1,5 +1,6 @@
 /* Hayalet Avcıları — Español (es). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.es = {
+  "✨ Menüde avcın artık kaidesinin üstünde, spot ışığının içinde parlıyor.": "✨ En el menú, tu cazador ahora está sobre el pedestal, brillando bajo el foco.",
   "🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!": "🎯 Apunta tus poderes: arrastra la bomba, el hielo, el rayo y el cohete adonde quieras.",
   "👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!": "👑 Un fantasma especial en cada isla: con escudo, que se teletransporta, se divide, refleja… ¡cada uno tiene un punto débil!",
   "💰 Boss'a vurdukça para düşer.": "💰 Golpear al jefe suelta monedas.",

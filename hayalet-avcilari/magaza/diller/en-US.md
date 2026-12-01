@@ -44,8 +44,7 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
+✨ On the menu, your hunter now stands on the pedestal, glowing in the spotlight.
 🎯 Aim your powers: drag the bomb, freeze, lightning and rocket to exactly where you want!
 👑 A special ghost on every island: shielded, teleporting, splitting, mirrored… each has a weak spot!
 💰 Hitting the boss drops coins.
-🦓 Each country's own animals on the map: grazing, resting, fleeing or coming closer out of curiosity!
-🌐 Smoother online play: friends and ghosts no longer freeze or slide.

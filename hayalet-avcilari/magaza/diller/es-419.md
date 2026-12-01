@@ -44,8 +44,7 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
+✨ En el menú, tu cazador ahora está sobre el pedestal, brillando bajo el foco.
 🎯 Apunta tus poderes: arrastra la bomba, el hielo, el rayo y el cohete adonde quieras.
 👑 Un fantasma especial en cada isla: con escudo, que se teletransporta, se divide, refleja… ¡cada uno tiene un punto débil!
 💰 Golpear al jefe suelta monedas.
-🦓 Animales de cada país en el mapa: pastan, descansan, huyen o se acercan curiosos.
-🌐 Juego en línea más fluido: amigos y fantasmas ya no se congelan ni se deslizan.

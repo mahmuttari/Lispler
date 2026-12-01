@@ -502,7 +502,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.24.0";
+const APP_VERSION = "3.24.1";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -520,6 +520,13 @@ const UPDATE_NOTES = {
   // 3.23.0 (kullanıcı, 1 Aralık: "Yayınla"): gezen hayvanlar ve sesleri, çevrimiçi akıcılık, yeni 3D avcılar, iki sürümlü
   // ülke müzikleri, fare/yarasa kaçışları
   // 3.24.0 (kullanıcı, 1 Aralık: "Yayınla"): BEC1/BEC2 elle nişan, elit hayaletler, boss vuruş ödülü; 3.23.0'ın iki satırı da
+  // 3.24.1 (kullanıcı, 1 Aralık: "Bu hâliyle tekrar yayınla"): MEN4 menü avcısı kaidede, ışığın içinde
+  "3.24.1": [
+    t("✨ Menüde avcın artık kaidesinin üstünde, spot ışığının içinde parlıyor."),
+    t("🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!"),
+    t("👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!"),
+    t("💰 Boss'a vurdukça para düşer."),
+  ],
   "3.24.0": [
     t("🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!"),
     t("👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!"),

@@ -112,3 +112,6 @@
 
 # istek 2026-12-01 akşam: 3.24.0 (64) üretime yükle, %100 yayın (status completed, kademeli değil), incelemeye gönder; yayındaki 3.23.0 (63)'ün yerini alır (kullanıcının açık onayıyla: "Yayınla"); AAB: hayalet-android koşusu 46606825545 (bu dal, commit 6f674a6, versionCode 64); güçlerde elle nişan, her adada bir elit hayalet, boss vuruş ödülü; sürüm notu 7 dilde magaza/ (en uzun es 415/500). Mağaza görselleri değişmez
 # (yapıldı 2026-12-01, koşu 46617990373: AAB 64 (derleme 46606825545, commit 6f674a6) yüklendi, üretim 3.23.0 (63) → 3.24.0 (64) completed (%100), düzenleme onaylandı, incelemeye gönderildi) yukle yayinla uygula
+
+# istek 2026-12-01 gece: 3.24.1 (65) üretime yükle, %100 yayın (status completed, kademeli değil), incelemeye gönder; 3.24.0 (64)'ün yerini alır (kullanıcının açık onayıyla: "Bu haliyle tekrar yayınla"); AAB: hayalet-android koşusu 46639728720 (bu dal, commit 377b02c, versionCode 65); MEN4 menü avcısı kaidede, ışığın içinde; sürüm notu 7 dilde magaza/ (en uzun es 326/500). Mağaza görselleri değişmez
+yukle yayinla uygula

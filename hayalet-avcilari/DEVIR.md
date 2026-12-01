@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 1 Aralık 2026 (bulut) — 3.23.0 (63) yayınlandı
+- Kullanıcının "Yayınla" komutuyla üretime %100 yüklendi ve incelemeye gönderildi (koşu 46570675973, AAB derleme 46566658044, 4908f44).
+  İçerik: gezen hayvanlar + ElevenLabs sesleri, çevrimiçi akıcılık (ONL1, ONL2), 3D2 avcılar ve bot, iki sürümlü müzik (MUZ2), YUV3.
+- Toplu sınama (137 dosya): 123 yeşil; tekrar koşuda kalan kırmızılar: yolculuk-perf ve uc3k (önceden de), alti (yük),
+  pis1 ısınma zaman aşımı (yük; iki koşuda yeşildi), glg1 (a) Ponko gölgesi 2,4 px > 2 px (yeni model, küçük; düzeltilecek).
+  Uyarlanan sınamalar: hava (iki sürü), pis1 (bot modeli bilerek değişti), gor3b (Yardımcı Bot dükkânda).
+- Sonraki sürüm versionCode 64. Süren iş: BEC1 (nişan çubuğu + her adada özel hayalet), ayrı çalışma kopyasında.
+
 ## 1 Aralık 2026 (bulut) — gezen hayvanlara ses (ElevenLabs)
 - 18 ses grubu × 2 sürüm = 36 dosya `www/sfx/canli/hy-<grup>-1|2.m4a` (mono AAC 96k, 0,6-1,5 sn, ~560 KB); üretici `python3 araclar/sfx_canli.py hayvan`
   (kredi harcar). Tür → grup tablosu `HAYVAN_SES` (hayvanlar.js, 42 tür). Dosyalar ülke bölümünde tembel yüklenir (`hayvanSesYukle`).

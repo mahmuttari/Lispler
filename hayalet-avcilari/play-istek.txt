@@ -108,4 +108,4 @@
 # (yapıldı 2026-11-30, koşu 46351140621: 7 dilde simge, tanıtım görseli ve 8 ekran görüntüsü (commit 310efb4) yüklendi, düzenleme onaylandı) gorsel uygula
 
 # istek 2026-12-01: 3.23.0 (63) üretime yükle, %100 yayın (status completed, kademeli değil), incelemeye gönder; yayındaki 3.22.1 (62)'nin yerini alır (kullanıcının açık onayıyla: "Yayınla"); AAB: bu dalın son başarılı hayalet-android koşusu (versionCode 63; 0050c5b derlemesi 46561314923 başarılı, sonraki commitler yalnız sınama); ülkeye has gezen hayvanlar ve sesleri, çevrimiçi akıcılık, yeni 3D avcılar ve robot, iki sürümlü ülke müzikleri, fare/yarasa kaçışları; sürüm notu 7 dilde magaza/ (en uzun es 371/500). Mağaza görselleri değişmez
-yukle yayinla uygula
+# (yapıldı 2026-12-01, koşu 46570675973: AAB 63 (derleme 46566658044, commit 4908f44) yüklendi, üretim 3.22.1 (62) → 3.23.0 (63) completed (%100), düzenleme onaylandı, incelemeye gönderildi) yukle yayinla uygula

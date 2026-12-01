@@ -3022,3 +3022,91 @@ html[dir="rtl"] .defter-fener { inset-inline-end: auto; inset-inline-start: 6px;
 
 /* BEC1: silah düğmesi sürükleyerek nişan alınır (nisan.js): tarayıcı kaydırma/yakınlaştırma almasın */
 .weapon-bar .weapon-slot { touch-action: none; -webkit-user-select: none; user-select: none; }
+
+/* ====== KYL1: kayan yıldızın kuyruğu (yalnız CSS; kare başına JS yok) ======
+   Yıldız sabit açıyla (--kyl-aci) kendi ekseni boyunca ilerler: kuyruk hep gerçek yolunun
+   tam arkasında kalır, ekran oranı değişince açı kaymaz. Kuyruk: sivrilen çekirdek (.kayan-iz),
+   yumuşak parıltı (::before) ve dökülen pırıltı bulutları (.kayan-iz::before/::after). */
+#screen-menu .dekor-kayan {
+  --kyl-aci: 15deg;
+  --kyl-yol: min(122vw, 160vh);
+  top: 8%; left: -12%;
+  transform-origin: 50% 50%;
+  animation: kylYol 9s ease-in infinite;
+  will-change: transform, opacity;
+}
+@keyframes kylYol {
+  0%, 78% { opacity: 0; transform: rotate(var(--kyl-aci)) translateX(0); }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--kyl-aci)) translateX(var(--kyl-yol)); }
+}
+#screen-menu .dekor-kayan .menu-resim { position: relative; z-index: 2; }
+/* Yumuşak dış parıltı: geniş, sönük, sivrilen kuyruk */
+#screen-menu .dekor-kayan::before {
+  content: ""; position: absolute; z-index: 0; right: 50%; top: 50%;
+  width: 270px; height: 30px; margin-top: -15px;
+  transform-origin: 100% 50%;
+  background: linear-gradient(to left, rgba(255, 236, 170, 0.7), rgba(196, 170, 255, 0.38) 45%, rgba(167, 139, 250, 0));
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  filter: blur(2px);
+  animation: kylBoy 9s linear infinite, kylTitre 0.3s ease-in-out infinite alternate;
+}
+/* Parlak çekirdek: hızla uzar, geçişin sonunda kısalıp söner */
+#screen-menu .dekor-kayan .kayan-iz {
+  position: absolute; z-index: 1; right: 50%; top: 50%;
+  width: 220px; height: 10px; margin-top: -5px; display: block;
+  transform-origin: 100% 50%;
+  background: linear-gradient(to left, #fff 0%, rgba(255, 244, 200, 0.95) 14%, rgba(255, 213, 120, 0.6) 42%, rgba(167, 139, 250, 0.22) 76%, rgba(167, 139, 250, 0));
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  animation: kylBoy 9s linear infinite;
+}
+@keyframes kylBoy {
+  0%, 78% { transform: scaleX(0.25); }
+  84% { transform: scaleX(0.8); }
+  90% { transform: scaleX(1); }
+  100% { transform: scaleX(0.5); }
+}
+@keyframes kylTitre { from { opacity: 0.75; } to { opacity: 1; } }
+/* Pırıltılar: kuyruğun ardından dökülür, kayar ve sönerken titrer */
+#screen-menu .dekor-kayan .kayan-iz::before, #screen-menu .dekor-kayan .kayan-iz::after {
+  content: ""; position: absolute; right: 0; top: 50%; width: 220px; height: 44px; margin-top: -22px;
+  background-repeat: no-repeat;
+}
+#screen-menu .dekor-kayan .kayan-iz::before {
+  background-image:
+    radial-gradient(circle, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle, #ffe9a8 0 1px, transparent 2px),
+    radial-gradient(circle, #fff 0 1px, transparent 2px),
+    radial-gradient(circle, #d9c8ff 0 1.5px, transparent 2.5px);
+  background-size: 9px 9px, 7px 7px, 6px 6px, 9px 9px;
+  background-position: 22% 18%, 48% 82%, 70% 30%, 88% 70%;
+  animation: kylPirilti 0.55s linear infinite;
+}
+#screen-menu .dekor-kayan .kayan-iz::after {
+  background-image:
+    radial-gradient(circle, #ffe9a8 0 1.5px, transparent 2.5px),
+    radial-gradient(circle, #fff 0 1px, transparent 2px),
+    radial-gradient(circle, #d9c8ff 0 1px, transparent 2px),
+    radial-gradient(circle, #fff 0 1.5px, transparent 2.5px);
+  background-size: 9px 9px, 6px 6px, 7px 7px, 9px 9px;
+  background-position: 12% 74%, 36% 20%, 60% 88%, 82% 12%;
+  animation: kylPirilti 0.8s linear 0.27s infinite;
+}
+@keyframes kylPirilti {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 1; }
+  50% { opacity: 0.45; }
+  62% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-64px, 12px) scale(1.2); }
+}
+/* Oyun ekranı açıkken kuyruk da durur */
+#screen-menu.dekor-durgun .dekor-kayan::before,
+#screen-menu.dekor-durgun .dekor-kayan .kayan-iz,
+#screen-menu.dekor-durgun .dekor-kayan .kayan-iz::before,
+#screen-menu.dekor-durgun .dekor-kayan .kayan-iz::after { animation-play-state: paused !important; }
+/* Azaltılmış hareket: yıldız da kuyruk da hiç görünmez (eski davranış) */
+@media (prefers-reduced-motion: reduce) {
+  #screen-menu .dekor-kayan, #screen-menu .dekor-kayan::before, #screen-menu .dekor-kayan .kayan-iz,
+  #screen-menu .dekor-kayan .kayan-iz::before, #screen-menu .dekor-kayan .kayan-iz::after { animation: none !important; }
+  #screen-menu .dekor-kayan { opacity: 0; }
+}

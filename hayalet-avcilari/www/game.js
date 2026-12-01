@@ -6304,7 +6304,7 @@ function menuDekoruKur() {
   const kaide = document.getElementById("hunter-kaide");
   if (kaide) kaide.innerHTML = gorsel("menu-kaide") ? `<img class="menu-resim" src="${gorsel("menu-kaide").src}" alt="" draggable="false">` : "";
   const kayan = document.getElementById("dekor-kayan");
-  if (kayan) kayan.innerHTML = _menuResimVeyaEmoji("menu-kayan", "✨");
+  if (kayan) kayan.innerHTML = '<span class="kayan-iz"></span>' + _menuResimVeyaEmoji("menu-kayan", "✨"); // KYL1: kuyruk CSS ile çizilir
   const yarasa = document.getElementById("dekor-yarasa");
   if (yarasa) yarasa.innerHTML = _menuResimVeyaEmoji("menu-yarasa", "🦇");
   const bakan = document.getElementById("dekor-bakan");

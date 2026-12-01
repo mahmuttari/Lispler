@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 1 Aralık 2026 (bulut) — gezen hayvanlara ses (ElevenLabs)
+- 18 ses grubu × 2 sürüm = 36 dosya `www/sfx/canli/hy-<grup>-1|2.m4a` (mono AAC 96k, 0,6-1,5 sn, ~560 KB); üretici `python3 araclar/sfx_canli.py hayvan`
+  (kredi harcar). Tür → grup tablosu `HAYVAN_SES` (hayvanlar.js, 42 tür). Dosyalar ülke bölümünde tembel yüklenir (`hayvanSesYukle`).
+- Kurallar: tepki başlarken (hayvan başına en az 8 sn arayla), seyrek boşta ses (12-25 sn, yalnız ekrandayken), genel 3 sn sınırı,
+  perde ±%6, uzaklık ve kaydırma `audio.canliSes`te; ses kapalıysa sınır tüketilmez. Sınama: test/hayvan.test.mjs (ses bölümü).
+- Kredi: 352288 → 352712 (≈424 kullanıldı).
+
 ## 30 Kasım 2026 (bulut) — HAY1 + YUV3 kodu yazıldı (şartname gorsel/HAYVAN-SARTNAME.md)
 - `www/hayvanlar.js` (yeni): 42 tür tablosu, ülke → tür, durum makinesi (yürü, otla, bak, yat), 8 tepki türü, tohumlu yerleşim, parça parça
   çizim (en yakın 8 hayvan; ötekiler tek tuval). Veri güdümlü: `HAYVAN_PARCA`'sı (resmi) olmayan tür atlanır. Yeni paftalar kesilip

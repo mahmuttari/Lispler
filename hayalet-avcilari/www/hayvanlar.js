@@ -95,6 +95,49 @@ const HY = {
   azT: 0, top: new Float64Array(8), sonSayi: 0,
 };
 
+// ---------- SES: tür → ses grubu (ElevenLabs, www/sfx/canli/hy-<grup>-1|2.m4a; araclar/sfx_canli.py hayvan) ----------
+// Aynı sese sahip türler bir grupta toplanır; her grubun iki sürümü vardır. Ülke bölümünde yalnız o ülkenin grupları yüklenir.
+const HAYVAN_SES = {
+  keci: "meme", "tiftik-kecisi": "meme", koyun: "meme", markhor: "meme",
+  sigir: "inek", manda: "inek", bizon: "inek", mus: "inek",
+  at: "at", zebra: "at", oriks: "at", esek: "esek", fil: "fil",
+  "van-kedisi": "kedi", vasak: "kedi", horoz: "horoz", ordek: "ordek", kaz: "kaz",
+  turna: "turna", "tacli-turna": "turna", balikcil: "turna", devekusu: "devekusu",
+  keklik: "kus", sulun: "kus", "kaya-horozu": "kus", saksagan: "kus", "gri-papagan": "papagan",
+  geyik: "geyik", ceylan: "geyik", antilop: "geyik", tapir: "geyik",
+  "col-tilkisi": "tilki", "cayir-kopegi": "tilki",
+  "yaban-domuzu": "domuz", suaygiri: "domuz", deve: "deve",
+  tavsan: "kemirgen", sincap: "kemirgen", kirpi: "kemirgen", kapibara: "kemirgen", armadillo: "kemirgen", kaplumbaga: "kemirgen",
+};
+const HAYVAN_SES_SURUM = 2;
+const HAYVAN_SES_GENEL = 3;     // iki hayvan sesi arası en az (sn, oyun saati)
+const HAYVAN_SES_TEPKI_ARA = 8; // aynı hayvanın iki sesi arası en az (sn)
+HY.sesSon = -1e9; HY.sesIste = {};
+function hayvanSesAdi(kod, v) { const g = HAYVAN_SES[kod]; return g ? "hy-" + g + "-" + (v || 1) : null; }
+// Ülkenin türlerinin ses dosyalarını (tembel) yükler; ses bağlamı henüz yoksa sonraki çağrıda yeniden dener
+function hayvanSesYukle(turler) {
+  if (typeof audio === "undefined" || !audio || !audio.ctx || typeof audio.loadSample !== "function") return;
+  for (const kod of turler) for (let v = 1; v <= HAYVAN_SES_SURUM; v++) {
+    const ad = hayvanSesAdi(kod, v);
+    if (!ad || HY.sesIste[ad] || (audio.samples && audio.samples["c:" + ad])) continue;
+    HY.sesIste[ad] = 1;
+    audio.loadSample("c:" + ad, "sfx/canli/" + ad + ".m4a");
+  }
+}
+// Tek hayvan sesi: ekranda olmalı, genel 3 sn ve hayvan başına süre sınırı geçerli; ses kapalıysa (audio.enabled) çalmaz ve sınır tüketilmez.
+// Dönüş: çalındı mı. Mesafe sesi ve kaydırma audio.canliSes'te (700 px'te sessiz); perde ±%6.
+function hayvanSesCal(h, tepki) {
+  if (!h || !h.gorunur || !HAYVAN_SES[h.kod]) return false;
+  if (typeof audio === "undefined" || !audio || typeof audio.canliSes !== "function") return false;
+  if (HY.zaman - HY.sesSon < HAYVAN_SES_GENEL) return false;
+  if (tepki && HY.zaman - h.sesAn < HAYVAN_SES_TEPKI_ARA) return false;
+  const ad = hayvanSesAdi(h.kod, 1 + Math.floor(hyR() * HAYVAN_SES_SURUM));
+  if (audio.samples && !audio.samples["c:" + ad]) { hayvanSesYukle([h.kod]); return false; }
+  if (!audio.canliSes(ad, h.x, h.y - h.boy / 2, 0.5, 1 + hyAr(-0.06, 0.06))) return false;
+  HY.sesSon = HY.zaman; h.sesAn = HY.zaman; h.sesT = hyAr(12, 25);
+  return true;
+}
+
 // Yerel rastgelelik (özel üreteç; yalnız görsel durum için)
 let _hyS = (Math.random() * 4294967296) >>> 0 || 7;
 function hyR() {
@@ -290,7 +333,7 @@ function hayvanYeni(T, x, y, grup, ox, oy) {
     ha: 0, haH: 0, kuyA: 0, bob: 0, la1: 0, la2: 0, la3: 0, la4: 0, kanA: 0, kanG: false, sy: 1, yatTr: 0, alfa: 1, alt: 0, zip: 0,
     gorunur: false, parcali: true, d2: 0, sakin: 0, zT: 0, zkx: 0, zky: 0, tp: 0, fz: 0, cig1: 0, cig2: 0, donus: 0, kalan: 0, dist: 0,
     sayac: 0, hop: 0, yokT: 0, gizli: false, jx: 0, egildi: false, ol: 1, tepkiBak: 0, kanSay: 0, hopH: 0, ex: 0, ey: 0, lx: 0, ly: 0, ucS: 0, maxAlt: 0, cikis: false,
-    chk: 0, gx: x, gy: y,
+    chk: 0, gx: x, gy: y, sesT: hyAr(12, 25), sesAn: -1e9,
   };
 }
 
@@ -304,6 +347,7 @@ function hayvanlariKur() {
   HY.istenen = turler.slice();
   if (!turler.length) return;
   if (typeof hayvanResimleriIste === "function") hayvanResimleriIste(turler);
+  hayvanSesYukle(turler);
   hayvanEngelKutulari();
   const bolum = game.level || 1, ulke = typeof yolculukUlkeKodu === "function" ? yolculukUlkeKodu() : "-";
   let sayac = 0;
@@ -418,6 +462,7 @@ function hayvanTepkiXY(h, kx, ky) {
   const T = h.T;
   h.durum = H_TEPKI; h.tp = T.tepki; h.t = 0; h.fz = 0; h.zkx = kx; h.zky = ky; h.donus = 0; h.egildi = false; h.dist = 0; h.sayac = 0;
   h.alt = 0; h.zip = 0; h.gizli = false; h.cikis = false;
+  hayvanSesCal(h, true); // ürkme/kaçış/uçuş/merak: tepki başlarken ses
   const uzak = Math.atan2(h.y - ky, h.x - kx);
   h.ang = uzak + hyAr(-35, 35) * H_DERECE;
   if (h.tp === 3) { h.sayac = 3 + Math.floor(hyR() * 4); h.hop = 0; h.t = 0; }
@@ -498,6 +543,11 @@ function hayvanGuncelle1(h, dt) {
     return;
   }
   if (!T.hazir && h.durum !== H_TEPKI) { if (h.t >= h.sure) hayvanSonraki(h); return; }
+  // seyrek ses: yalnız ekrandayken ve tepkide değilken sayar; çalamazsa süre yeniden kurulur
+  if (h.durum !== H_TEPKI && h.gorunur) {
+    h.sesT -= dt;
+    if (h.sesT <= 0 && !hayvanSesCal(h, false)) h.sesT = hyAr(12, 25);
+  }
   // tetik: oyuncu yaklaşınca, yakındaki silah atışı ve hayalet de ürkütür
   if (h.durum !== H_TEPKI && h.sakin <= 0 && h.zT <= 0 && h.gorunur && !h.gizli) hayvanTetikle(h);
   switch (h.durum) {

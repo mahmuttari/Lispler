@@ -283,6 +283,79 @@ try {
       await q.close();
     }
   }
+
+  // --- SES: tür→ses grubu tablosu, dosyalar, tepki sesi, süre sınırları, kapalı ses
+  const sesTablo = await p.evaluate(() => ({ turler: Object.keys(HAYVAN_TUR), harita: HAYVAN_SES }));
+  sina('ses tablosu 42 türün hepsini kapsar, her grubun iki dosyası var', () => {
+    assert.equal(sesTablo.turler.length, 42);
+    for (const k of sesTablo.turler) {
+      assert.ok(sesTablo.harita[k], 'sessiz tür: ' + k);
+      for (const v of [1, 2]) assert.ok(fs.existsSync(path.join(WWW, 'sfx', 'canli', `hy-${sesTablo.harita[k]}-${v}.m4a`)), `${k} v${v}`);
+    }
+    assert.deepEqual(Object.keys(sesTablo.harita).filter((k) => !sesTablo.turler.includes(k)), []);
+  });
+  const ses = await p.evaluate(() => {
+    const r = {};
+    __ulke('KE'); game.paused = false;
+    const cagri = []; const asil = audio.canliSes;
+    audio.samples = audio.samples || {};
+    for (const g of new Set(Object.values(HAYVAN_SES))) for (const v of [1, 2]) audio.samples['c:hy-' + g + '-' + v] = { fake: 1 };
+    audio.canliSes = (ad, x, y, t, perde) => { cagri.push({ ad, x, y, t, perde, an: HY.zaman }); return true; };
+    const sifirla = () => { cagri.length = 0; HY.sesSon = -1e9; for (const o of HY.liste) { o.sesAn = -1e9; o.sesT = 1e9; o.sakin = 0; o.zT = 0; o.durum = H_BAK; o.t = 0; o.sure = 99; o.gorunur = true; } };
+    const h = HY.liste[0];
+    // 1) tepki ses çalar, anahtar türe uyar, perde ±%6
+    sifirla(); hayvanTepkiXY(h, h.x - 20, h.y);
+    r.tepki = cagri.slice();
+    r.beklenen = ['hy-' + HAYVAN_SES[h.kod] + '-1', 'hy-' + HAYVAN_SES[h.kod] + '-2'];
+    // 2) aynı hayvan 8 sn içinde tekrar tepki verirse çalmaz; genel 3 sn sınırı başka hayvanı da tutar
+    cagri.length = 0; hayvanTepkiXY(h, h.x + 20, h.y); r.tekrar = cagri.length;
+    const o2 = HY.liste.find((o) => o !== h);
+    if (o2) { cagri.length = 0; o2.gorunur = true; hayvanTepkiXY(o2, o2.x + 20, o2.y); r.genel = cagri.length; HY.zaman += 3.1; hayvanTepkiXY(o2, o2.x - 20, o2.y); r.genelSonra = cagri.length; }
+    // 3) ekranda olmayan hayvan çalmaz
+    sifirla(); h.gorunur = false; hayvanTepkiXY(h, h.x - 20, h.y); r.gorunmez = cagri.length; h.gorunur = true;
+    // 4) seyrek ses: süre dolunca bir kez çalar, sonra 12-25 sn bekler
+    sifirla(); for (const o of HY.liste) o.sesT = 1e9; h.sesT = 0.01;
+    for (let i = 0; i < 3; i++) { for (const o of HY.liste) { o.gorunur = true; o.durum = H_BAK; o.t = 0; } hayvanGuncelle1(h, 0.05); }
+    r.bosta = cagri.length; r.sesTSonra = h.sesT;
+    // 5) tepki başladıktan sonra seyrek sayaç da 12 sn'nin altına inmez
+    sifirla(); hayvanTepkiXY(h, h.x - 20, h.y); r.sesTTepki = h.sesT;
+    // 6) 60 sn simülasyon: iki ses arası >= 3 sn
+    sifirla(); for (const o of HY.liste) o.sesT = hyAr(0, 2);
+    game.player.x = h.x; game.player.y = h.y; game.camera.x = h.x - game.W / 2; game.camera.y = h.y - game.H / 2;
+    for (let i = 0; i < 1200; i++) { HY.pOk = false; hayvanlariGuncelle(0.05); for (const o of HY.liste) o.sakin = 99; }
+    r.sim = cagri.map((c) => c.an);
+    // 7) ses kapalıysa (audio.enabled=false) gerçek canliSes çalmaz ve sınır tüketilmez
+    audio.canliSes = asil; const acik = audio.enabled; audio.enabled = false;
+    sifirla(); hayvanTepkiXY(h, h.x - 20, h.y); r.kapaliSon = HY.sesSon; audio.enabled = acik;
+    // 8) örnek yüklü değilse çalmaz
+    audio.canliSes = (ad) => { cagri.push({ ad }); return true; };
+    sifirla(); delete audio.samples['c:hy-' + HAYVAN_SES[h.kod] + '-1']; delete audio.samples['c:hy-' + HAYVAN_SES[h.kod] + '-2'];
+    hayvanTepkiXY(h, h.x - 20, h.y); r.yuksuz = cagri.length;
+    audio.canliSes = asil;
+    return r;
+  });
+  sina('tepki başlarken türün ses anahtarıyla bir ses çalar; perde ±%6', () => {
+    assert.equal(ses.tepki.length, 1);
+    assert.ok(ses.beklenen.includes(ses.tepki[0].ad), ses.tepki[0].ad);
+    assert.ok(ses.tepki[0].perde >= 0.94 && ses.tepki[0].perde <= 1.06, String(ses.tepki[0].perde));
+  });
+  sina('aynı hayvan 8 sn içinde, herhangi biri 3 sn içinde ikinci ses vermez', () => {
+    assert.equal(ses.tekrar, 0);
+    assert.equal(ses.genel, 0);
+    assert.equal(ses.genelSonra, 1);
+  });
+  sina('ekranda olmayan hayvan ses vermez', () => assert.equal(ses.gorunmez, 0));
+  sina('seyrek ses: süre dolunca bir kez çalar, sonraki bekleme 12-25 sn', () => {
+    assert.equal(ses.bosta, 1);
+    assert.ok(ses.sesTSonra >= 12 - 0.2 && ses.sesTSonra <= 25, String(ses.sesTSonra));
+    assert.ok(ses.sesTTepki >= 12 && ses.sesTTepki <= 25, String(ses.sesTTepki));
+  });
+  sina('60 sn simülasyonda hayvan sesleri arası en az 3 sn', () => {
+    for (let i = 1; i < ses.sim.length; i++) assert.ok(ses.sim[i] - ses.sim[i - 1] >= 3 - 1e-9, JSON.stringify(ses.sim));
+  });
+  sina('ses kapalıyken çalmaz ve sınır tüketilmez', () => assert.ok(ses.kapaliSon < -1e8, String(ses.kapaliSon)));
+  sina('örneği yüklenmemiş ses çalmaya çalışılmaz', () => assert.equal(ses.yuksuz, 0));
+
   sina('sayfa/konsol hatası yok', () => assert.deepEqual(hatalar, []));
 } finally {
   await b.close(); sunucu.close();

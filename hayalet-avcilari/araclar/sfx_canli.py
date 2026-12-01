@@ -2,7 +2,7 @@
 # Canlı ülke objeleri, yuva fareleri/yarasaları ve çevre (şelale, lav) ses efektleri: ElevenLabs ses üretimi
 # (sound-generation), 27 Kasım 2026. Kullanıcı: "hayvanlara, nesnelere ekleyebileceğin her şeye ses efekti ekle".
 # Anahtar dosyada yok: bulut ortamında vekil ekler; başka yerde ELEVENLABS_API_KEY ortam değişkeni xi-api-key başlığına konur.
-#   python3 araclar/sfx_canli.py [ad ...]   → www/sfx/canli/<ad>.m4a (yüksekliği eşitlenmiş, sonu yumuşak, mono AAC 96k)
+#   python3 araclar/sfx_canli.py [ad ... | hayvan]   → www/sfx/canli/<ad>.m4a (yüksekliği eşitlenmiş, sonu yumuşak, mono AAC 96k)
 # ElevenLabs Creator aboneliğinde üretilen sesler ticari kullanıma açıktır. Her üretim kredi harcar.
 import json, os, subprocess, sys, tempfile, urllib.request
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,9 +36,48 @@ S = {
  # çevre (yakındayken alçak sesle döngü)
  'selale':      (4.0, 'small waterfall gentle rushing water, seamless loop'),
  'lav':         (3.0, 'lava bubbling softly, thick blub blub pops, seamless loop'),
+ # gezen hayvanlar (www/hayvanlar.js, HAYVAN_SES tablosu): ses grubu başına iki sürüm; tek ses ≈ 0,6-1,5 sn
+ 'hy-meme-1':      (1.2, 'a goat or sheep bleating once, soft and gentle'),
+ 'hy-meme-2':      (1.0, 'a lamb bleating twice, short and sweet'),
+ 'hy-inek-1':      (1.5, 'a cow mooing once, low and mellow'),
+ 'hy-inek-2':      (1.3, 'a water buffalo giving a short low grunt-moo'),
+ 'hy-at-1':        (1.4, 'a horse whinny, short and friendly'),
+ 'hy-at-2':        (1.0, 'a horse soft snort and nicker'),
+ 'hy-esek-1':      (1.5, 'a donkey short hee-haw bray, comical'),
+ 'hy-esek-2':      (1.2, 'a donkey single hee bray, funny'),
+ 'hy-fil-1':       (1.5, 'a baby elephant small happy trumpet'),
+ 'hy-fil-2':       (1.2, 'an elephant soft low rumble and short trumpet'),
+ 'hy-kedi-1':      (0.9, 'a cute cat meow, one soft meow'),
+ 'hy-kedi-2':      (0.8, 'a kitten tiny mew'),
+ 'hy-horoz-1':     (1.4, 'a rooster crowing once, short cock-a-doodle-doo'),
+ 'hy-horoz-2':     (1.0, 'a rooster short crow and a cluck'),
+ 'hy-ordek-1':     (0.9, 'a duck quacking twice, cute'),
+ 'hy-ordek-2':     (0.8, 'a duck single short quack'),
+ 'hy-kaz-1':       (1.1, 'a goose honking once, short'),
+ 'hy-kaz-2':       (1.0, 'two geese honking softly'),
+ 'hy-turna-1':     (1.4, 'a crane bird calling, short trumpeting call'),
+ 'hy-turna-2':     (1.1, 'a heron or egret short croaky call'),
+ 'hy-devekusu-1':  (1.3, 'an ostrich deep booming call, short and funny'),
+ 'hy-devekusu-2':  (1.0, 'an ostrich soft hiss and low boom'),
+ 'hy-kus-1':       (0.8, 'a partridge or small songbird chirping, a few quick chirps'),
+ 'hy-kus-2':       (1.0, 'a pheasant and magpie short chatter chirps'),
+ 'hy-papagan-1':   (1.0, 'a grey parrot whistle and squawk, no words'),
+ 'hy-papagan-2':   (0.9, 'a parrot happy chirp and whistle, no words'),
+ 'hy-geyik-1':     (0.8, 'a deer short alarm bark'),
+ 'hy-geyik-2':     (0.7, 'an antelope soft snort and a tiny whistle'),
+ 'hy-tilki-1':     (0.8, 'a small fox yip, one tiny bark'),
+ 'hy-tilki-2':     (0.9, 'a prairie dog chirpy bark, two quick barks'),
+ 'hy-domuz-1':     (1.0, 'a wild boar or pig short grunt, cute oink'),
+ 'hy-domuz-2':     (0.9, 'a warthog soft snuffle and grunt'),
+ 'hy-deve-1':      (1.5, 'a camel low grumble and groan, mellow'),
+ 'hy-deve-2':      (1.2, 'a camel short bubbling grumble'),
+ 'hy-kemirgen-1':  (0.6, 'a rabbit or squirrel tiny squeak and soft rustle'),
+ 'hy-kemirgen-2':  (0.8, 'a hedgehog soft snuffle and tiny squeak, leaves rustle'),
 }
 os.makedirs(CIKTI, exist_ok=True)
-sec = sys.argv[1:] or list(S)
+# argümansız: eski canlı sesler; 'hayvan': yalnız gezen hayvan sesleri (hy-*); ad verilirse yalnız o (kredi harcar)
+if sys.argv[1:] == ['hayvan']: sec = [k for k in S if k.startswith('hy-')]
+else: sec = sys.argv[1:] or [k for k in S if not k.startswith('hy-')]
 for k in sec:
     d, t = S[k]
     r = urllib.request.Request('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128',

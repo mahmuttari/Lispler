@@ -20,7 +20,7 @@ Kapsam dışı: yeni para kazanımı, seri ya da liderlik tablosu değişikliği
   | Güç | Tür | Elle nişan | Dokunuş (otomatik) |
   |---|---|---|---|
   | 💣 Bomba | **alan** | atış noktası seçilir (en çok 260 px; sürükleme boyu ile orantılı), 200 px'lik daire önizlenir | bugünkü akıllı hedef |
-  | 🚀 Roket | **yön** | düz uçar, yönde 30 px'lik nişan payıyla ilk hayalete çarpar (700 px'e kadar); çarpmazsa havada sönük patlar | en yakın hayalete güdümlü |
+  | 🚀 Roket | **yön** | düz uçar, yolundaki ilk hayalete çarpar (hayalet yarıçapı + 14 px; 700 px'e kadar); çarpmazsa menzil sonunda patlar (çevre hasarı) | en yakın hayalete güdümlü |
   | ⚡ Şimşek | **alan** | seçilen noktada **odaklı yıldırım**: 150 px içine **6 hasar** (otomatikte ekrandaki hepsine 3) | ekrandaki hepsine 3 |
   | ❄️ Dondurma, 🌪️ Kasırga, ❤️ İlk Yardım, 🕵 Görünmezlik | **kendine** | nişan yok (sürükleme yok sayılır) | bugünkü |
 
@@ -30,8 +30,8 @@ Kapsam dışı: yeni para kazanımı, seri ya da liderlik tablosu değişikliği
 ## (b) Gelişmiş (elit) hayaletler: 8 tür
 
 Her elit **adıyla ve simgesiyle** doğuşta bir bant gösterir ("⚔ ELİT: Kalkanlı"), üstünde ince bir **altın taç halkası** ve adı
-taşır; canı normalden çok (aşağıda), vurulunca düşenler: 1 sandık anahtarı değil **ödül yalnız para ve elmas** (yeni para kazanım
-türü yok): `para = 5 + 6 × maxHp`, **%100 elmas**, bölüm 4+ **%40 zümrüt**, **%25 güç yıldızı** (zaten var olan düşme).
+taşır; canı normalden çok (aşağıda). **Ödül yalnız var olan para ve elmas** (yeni kazanım türü yok): ekstra `para = 12 + 4 × maxHp`,
+**1 elmas**, bölüm 4+ **%40 zümrüt** (tohumlu); normal düşüşler de sürer.
 Kural: ateş etmez; yeteneği **bir tane**, **görünür bir uyarıyla** başlar, karşı hamlesi vardır.
 
 | # | Tür (anahtar) | Yetenek | Uyarı (okunur işaret) | Karşı hamle (adil oyun) |
@@ -65,12 +65,13 @@ kalır" kuralı); bölge temizlenmesi için elit de ölmelidir. Çağıranın to
 - **Kurucu yönetir:** elit seçimi, yetenek zamanlayıcıları, ışınlanma, bölünme, totem ve yansıma yalnız kurucu (ve tek kişilik) tarafında
   çalışır. Rastgelelik `Math.random` değil, `elitRnd(kimlik, n)` karma işlevidir; aynı tohum aynı sonucu verir (test: kurucu ve
   istemci türü, zamanlayıcıyı ve uyarı evresini aynı hesaplar).
-- **Anlık görüntü** (`state.g[]` ayrı, isteğe bağlı iki alan): `el` (tür sayısı 1-8, 9 totem) ve `ef` (evre bayrakları + açı: kalkan yönü,
-  atılış kilidi, ışınlanma işareti, parlama, görünmezlik, ince bir sayı). İstemci bunlardan **yalnız çizer** ve kendi mermisini
-  kalkan/yansıma/görünmezlik kuralıyla süzer (kurucu da aynı süzmeyi `hit` olayında uygular: kalkan yönü kurucuda bilinir).
-- **Eski 3.23.x istemci:** yeni alanlar yoksayılır, hayalet sıradan hayalet gibi görünür ve çizilir (`isBoss/isShooter` bayrakları aynıdır);
-  çökmez. Kurucu `hit` olayında kalkan/görünmezlik kuralını uyguladığı için eski istemcinin vuruşları da adil süzülür.
-  **Realtime Database kuralları** `g/$i` altında bilinmeyen alanı reddeder: `el` ve `ef` kuralların bu sürümdeki değişikliğiyle izinlenir
-  (**yayın kullanıcı onayı gerektirir**). Kural yayınlanmadan yazım reddedilirse kurucu **elit alanlarını göndermez** (`online._elYok`) ve o
-  odada elit çıkmaz (bölge doğumu normal hayaletle yürür); oyun çökmez, odadaki hiç kimse tutarsız elit görmez.
-- Yeni olay türü yoktur (nişanlı güçler `areaDmg`/`rocketShot`/`hit`; yansıyan mermi `e[]` listesindeki sıradan düşman mermisi).
+- **Anlık görüntü** (`state.g[]` ayrı, isteğe bağlı dört alan): `el` (tür 1-8, 9 totem, 10 bölünenin küçüğü), `ef` (evre), `ex`/`ey` (kalkan ve atılış
+  açısı ×100 ya da ışınlanma işaretinin konumu). İstemci bunlardan **yalnız çizer** ve kendi mermisini kalkan/yansıma/görünmezlik kuralıyla
+  **kendisi süzer** (kurucu da kendi mermisini aynı işlevle süzer; sersem atılganda 2 kat hasar). Alan güçleri (bomba, şimşek, roket sıçraması) süzülmez.
+  Yansıma: kurucuda doğrudan, istemcide `yansit` olayıyla (gi, x, y; mevcut alanlar) yavaş bir düşman mermisi doğar.
+- **Eski 3.23.x istemci:** yeni alanlar yoksayılır, hayalet sıradan görünür (çökmez). Eski istemci kalkan/yansımayı bilmediği için elite süzülmeden
+  vurur (yalnız karışık odada elit kolaylaşır); eski kurucu zaten elit üretmez, `yansit` olayını yoksayar.
+  **Realtime Database kuralları** `g/$i` altında bilinmeyen alanı reddeder: `el`, `ef`, `ex`, `ey` `firebase/database.rules.json`'a eklendi
+  (**yayın kullanıcı onayı gerektirir**). Kural yayınlanmadan yazım reddedilirse kurucu alansız yeniden dener, tutarsa o odada **elit yok**
+  (`online._elYok`; canlı elitler sıradan hayalete döner, totemler silinir); oyun çökmez, odadaki kimse tutarsız elit görmez.
+- Yeni olay türü yalnız `yansit`; nişanlı güçler `areaDmg`/`rocketShot`/`hit` ile çalışır.

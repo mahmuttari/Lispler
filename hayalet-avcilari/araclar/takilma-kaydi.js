@@ -11,6 +11,18 @@
   try {
     new PerformanceObserver((l) => { for (const e of l.getEntries()) uzunGorevler.push([Math.round(e.startTime), Math.round(e.duration)]); if (uzunGorevler.length > 40) uzunGorevler = uzunGorevler.slice(-40); }).observe({ type: "longtask", buffered: true });
   } catch (_) {}
+  // Kare başına kod süresi (update + render) ve drawImage sayısı: kod mu, ekrana boyama mı ayırt edilir
+  let jsMs = 0, cizimSay = 0, jsTop = 0, jsMax = 0, jsKare = 0;
+  const sar = (ad) => {
+    const asil = window[ad]; if (typeof asil !== "function" || asil.__olc) return;
+    const yeni = function () { const t0 = performance.now(); try { return asil.apply(this, arguments); } finally { jsMs += performance.now() - t0; } };
+    yeni.__olc = true; window[ad] = yeni;
+  };
+  setTimeout(() => { sar("update"); sar("render"); }, 0);
+  try {
+    const P = CanvasRenderingContext2D.prototype, di = P.drawImage;
+    P.drawImage = function () { cizimSay++; return di.apply(this, arguments); };
+  } catch (_) {}
   let bakeOnce = 0;
   const durum = () => {
     const g = typeof game !== "undefined" ? game : null, o = {};
@@ -22,6 +34,8 @@
         o.boss = !!(g.boss || (g.ghosts || []).some((h) => h && h.boss));
         if (g.player) { o.x = Math.round(g.player.x); o.y = Math.round(g.player.y); }
         if (g.zone != null) o.bolge = g.zone;
+        if (g.player && typeof hangiBolge === "function") { try { const b = hangiBolge(g.player.x); o.bolge = b && b.i != null ? b.i : b; } catch (_) {} }
+        o.odak = document.hasFocus();
       }
       if (typeof online !== "undefined" && online) o.cevrimici = !!online.active;
       if (window.UcAvci && UcAvci._sayac) { const s = UcAvci._sayac(); o.bake = s.bake; o.bakeFark = s.bake - bakeOnce; bakeOnce = s.bake; o.onbellek = s.onbellekSay; o.isinma = s.isinmaKalan; }
@@ -34,18 +48,19 @@
     if (son) {
       const dt = t - son;
       if (!document.hidden && dt < 2000) {
-        kareler++; top += dt;
+        kareler++; top += dt; jsTop += jsMs; if (jsMs > jsMax) jsMax = jsMs; jsKare++;
         dagilim[Math.min(11, Math.floor(dt / 10))]++;
         if (dt > 33) a33++; if (dt > 50) a50++; if (dt > 100) a100++;
         if (dt > enUzun) enUzun = dt;
         if (dt > ESIK && olaylar.length < EN_COK) {
           const d = durum(); d.t = Math.round(t); d.dt = Math.round(dt);
           d.uzun = uzunGorevler.filter((u) => u[0] > t - dt - 50).slice(-3);
+          d.js = Math.round(jsMs * 10) / 10; d.cizim = cizimSay;
           olaylar.push(d);
         }
       }
     }
-    son = t;
+    son = t; jsMs = 0; cizimSay = 0;
     requestAnimationFrame(kare);
   }
   requestAnimationFrame(kare);
@@ -55,9 +70,9 @@
     const belge = {
       oturum, parca: parca++, zaman: Date.now(), ekranGen: innerWidth, ekranYuk: innerHeight, dpr: devicePixelRatio,
       ua: navigator.userAgent.slice(0, 160), kareler, ortMs: Math.round(top / kareler * 10) / 10,
-      a33, a50, a100, enUzun: Math.round(enUzun), dagilim10ms: dagilim.slice(), olaylar: olaylar.splice(0), simdi: durum(),
+      a33, a50, a100, enUzun: Math.round(enUzun), jsOrt: jsKare ? Math.round(jsTop / jsKare * 10) / 10 : null, jsMax: Math.round(jsMax), dagilim10ms: dagilim.slice(), olaylar: olaylar.splice(0), simdi: durum(),
     };
-    kareler = 0; top = 0; a33 = 0; a50 = 0; a100 = 0; enUzun = 0; dagilim.fill(0);
+    kareler = 0; top = 0; jsTop = 0; jsMax = 0; jsKare = 0; a33 = 0; a50 = 0; a100 = 0; enUzun = 0; dagilim.fill(0);
     try { await db.collection("takilma").doc(oturum + "-" + String(belge.parca).padStart(4, "0")).set(belge); } catch (_) {}
   };
   (async () => {

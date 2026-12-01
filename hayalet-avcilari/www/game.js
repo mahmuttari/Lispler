@@ -2228,6 +2228,7 @@ dengeGocuUygula();
 
 // ====== ÇİZİM YARDIMCILARI ======
 // Önizleme tuvalleri için kalıcı kimlik (uc-avci.js animasyon durumunu buna göre saklar)
+let _onizlemeGolgesiz = false; // gorsel.js canliOnizlemeCiz yalnız çizim süresince açar (ayakAlt verilen önizleme)
 const _onizlemeKimlikleri = new WeakMap();
 let _onizlemeKimlikSayac = 0;
 function _onizlemeKimlik(ctx) {
@@ -2280,7 +2281,8 @@ function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPh
 
   ctx.save();
   ctx.translate(x, y);
-  zeminGolgesi(ctx, 0, ayakY(charKey, costumeIdx, s), s); // GLG1: gölge yerde, sallanmadan
+  // GLG1: gölge yerde, sallanmadan. MEN4: menü kaidesinde gölgeyi sahne çizer (style.css .hunter-havuz), tuval çizmez
+  if (!_onizlemeGolgesiz) zeminGolgesi(ctx, 0, ayakY(charKey, costumeIdx, s), s);
   ctx.translate(0, -bob);
   ctx.rotate(torsoLean);
   // Dururken hafif nefes (anim.js): ayak hizası sabit, gövde çok az uzayıp kısalır
@@ -6092,7 +6094,7 @@ function refreshMenu() {
   const charKey = save.selectedChar;
   const c = CHARACTERS[charKey];
   const costumeIdx = save.selectedCostume[charKey];
-  canliOnizleme(document.getElementById("character-preview"), charKey, costumeIdx);
+  canliOnizleme(document.getElementById("character-preview"), charKey, costumeIdx, { ayakAlt: MENU_AYAK_ALT, boyOran: MENU_BOY_ORAN });
 
   document.getElementById("character-name").textContent = c.name;
   const stats = computeStats(charKey);
@@ -6144,6 +6146,16 @@ function welcomeAmblemiKur() {
 // Ana menü süsü (3.21.0): dekoratif katmanlar yalnız menü açıkken çalışır. Resim varsa gorsel() ile,
 // yoksa emoji/hayalet-normal ile çizilir; hiçbiri dokunuşu engellemez (bakan hayalet dışında).
 const _menuDekor = { kuruldu: false, acik: false, kareZamanlayici: 0 };
+// MEN4: menü avcısı kaidenin üst yüzeyinde durur. Önizleme kutusu sahnenin alt %86'sıdır (style.css); ayak tabanı kutunun
+// %75'ine gelir = sahnenin ≈ %77,5'i (ölçülen) = kaide resmindeki camgöbeği diskin ortası (%77,6). Boy kutu yüksekliğinin %58'i.
+const MENU_AYAK_ALT = 0.75;
+const MENU_BOY_ORAN = 0.58;
+// Işık konisindeki toz zerreleri: sabit tablo (rastgelelik yok, her açılışta aynı).
+// [yatay %, başlangıç yüksekliği %, çap px, süre sn, gecikme sn]
+const MENU_TOZLAR = [
+  [22, 18, 3, 7.5, -1.2], [36, 46, 4, 9, -5.5], [48, 10, 3, 8.2, -3.1], [58, 34, 5, 10.5, -7.4],
+  [70, 22, 3, 7.8, -2.6], [80, 52, 4, 9.6, -6.2], [30, 70, 3, 8.8, -4.3], [64, 64, 4, 11, -0.6],
+];
 function _menuAzHareket() {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -6270,6 +6282,18 @@ function menuDekoruKur() {
   }
   const spot = document.getElementById("hunter-spot");
   if (spot) spot.innerHTML = gorsel("menu-spot") ? `<img class="menu-resim" src="${gorsel("menu-spot").src}" alt="" draggable="false">` : "";
+  // MEN4: aynı spot resmi avcının önünde de çok hafif durur (ekran karışımı): avcı ışığın içinde kalır
+  const isikOn = document.getElementById("hunter-isik-on");
+  if (isikOn) isikOn.innerHTML = gorsel("menu-spot") ? `<img class="menu-resim" src="${gorsel("menu-spot").src}" alt="" draggable="false">` : "";
+  const toz = document.getElementById("hunter-toz");
+  if (toz && !toz.firstChild) { // bir kez kurulur; hareket tümüyle CSS'te (kare başına JS yok)
+    for (const [x, y, cap, sure, gecikme] of MENU_TOZLAR) {
+      const z = document.createElement("span");
+      z.className = "toz";
+      z.style.cssText = `--x:${x}%;--y:${y}%;--cap:${cap}px;--sure:${sure}s;--gecikme:${gecikme}s`;
+      toz.appendChild(z);
+    }
+  }
   const kaide = document.getElementById("hunter-kaide");
   if (kaide) kaide.innerHTML = gorsel("menu-kaide") ? `<img class="menu-resim" src="${gorsel("menu-kaide").src}" alt="" draggable="false">` : "";
   const kayan = document.getElementById("dekor-kayan");

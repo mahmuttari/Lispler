@@ -432,6 +432,9 @@ function canliOnizleme(el, charKey, costumeIdx, opts = {}) {
   o.sonCizim = 0;
   o.olcek = Number(opts.olcek) || 1; // boy çarpanı (karakter kartı 1.2)
   o.ayak = Number(opts.ayak) || 0.62; // gövde merkezinin kutu yüksekliğine oranı
+  // MEN4: ayak tabanını kutu yüksekliğinin verilen oranına oturtur (menü kaidesi); boyOran: boy / kutu yüksekliği
+  o.ayakAlt = Number(opts.ayakAlt) || 0;
+  o.boyOran = Number(opts.boyOran) || 0;
   o.sonAtis = performance.now(); // ilk atış kayıttan 2.6 sn sonra
   if (_onizlemeAzHareket) canliOnizlemeCiz(o, o.sonAtis, true);
   else if (!_onizlemeRaf) _onizlemeRaf = requestAnimationFrame(canliOnizlemeDongu);
@@ -466,7 +469,12 @@ function canliOnizlemeCiz(o, an, hareketsiz = false) {
     if (gecen < 350) geriTepme = 1 - gecen / 350; // 1 → 0 doğrusal
   }
   o.ctx.clearRect(0, 0, w, h);
-  drawCharacter(o.ctx, o.charKey, o.costumeIdx, w / 2, h * o.ayak, Math.min(w, h / 1.15) * 0.9 * o.olcek, 0, 0, 0, geriTepme);
+  const boy = o.boyOran ? Math.min(h * o.boyOran, w * 0.9) : Math.min(w, h / 1.15) * 0.9 * o.olcek;
+  // ayakAlt verildiyse gövde merkezi, ayak çizgisi (game.js ayakY: 3D ve 2D için aynı ölçü) tam o hizaya gelecek biçimde kayar
+  const y = o.ayakAlt ? h * o.ayakAlt - (typeof ayakY === "function" ? ayakY(o.charKey, o.costumeIdx, boy / 100) : boy * 0.45) : h * o.ayak;
+  if (o.ayakAlt && typeof _onizlemeGolgesiz !== "undefined") _onizlemeGolgesiz = true; // gölge kaidenin üstünde, CSS'te
+  try { drawCharacter(o.ctx, o.charKey, o.costumeIdx, w / 2, y, boy, 0, 0, 0, geriTepme); }
+  finally { if (o.ayakAlt && typeof _onizlemeGolgesiz !== "undefined") _onizlemeGolgesiz = false; }
 }
 
 function canliOnizlemeDongu(an) {

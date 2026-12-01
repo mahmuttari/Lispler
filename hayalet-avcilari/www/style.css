@@ -2805,6 +2805,28 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
   #screen-menu .menu-buttons > .btn { font-size: 15px; gap: 4px; --cap: 16px; }
   #screen-menu .menu-footer-row .btn { font-size: 12px; }
 }
+/* MEN6: dikey telefonda düğmeler ekran yüksekliğiyle küçülür; Claude uygulaması gibi üst çubuklu görünümlerde (≈384×711)
+   istatistik şeridi Dünya Turu'nun, Online Şampiyonlar'ın altında kalmaz. Sahne kalan yeri alır. */
+@media (orientation: portrait) {
+  #screen-menu {
+    --m-ara: clamp(6px, 1.1vh, 10px); --m-bh: clamp(44px, 5.6vh, 46px); --m-oyna: clamp(46px, 7vh, 56px);
+    --m-tur: clamp(44px, 6vh, 50px); --m-alt: clamp(44px, 6vh, 48px);
+  }
+  @supports (height: 1dvh) {
+    #screen-menu {
+      --m-ara: clamp(6px, 1.1dvh, 10px); --m-bh: clamp(44px, 5.6dvh, 46px); --m-oyna: clamp(46px, 7dvh, 56px);
+      --m-tur: clamp(44px, 6dvh, 50px); --m-alt: clamp(44px, 6dvh, 48px);
+    }
+  }
+  #screen-menu .menu-buttons > .btn { font-size: 15px; --cap: 18px; }
+  #screen-menu .btn-tur { font-size: clamp(17px, 2.7vh, 21px); --cap: 22px; }
+  #screen-menu .btn-tur .ui-simge { width: 28px; height: 28px; }
+  #screen-menu .btn-big.btn-play { font-size: clamp(22px, 3.4vh, 28px); }
+  #screen-menu .btn-big.btn-play .ui-simge { width: 30px; height: 30px; }
+  #screen-menu .menu-footer-row .btn { min-height: var(--m-alt); }
+  #screen-menu .hunter-sahne { min-height: 96px; }
+  #screen-menu .resource { min-height: 32px; }
+}
 @media (prefers-reduced-motion: reduce) {
   #screen-menu .dekor-hayalet, #screen-menu .dekor-yarasa, #screen-menu .dekor-kayan { animation: none !important; }
   /* MEN4: hale sabit parlar, toz zerreleri yerinde durur */

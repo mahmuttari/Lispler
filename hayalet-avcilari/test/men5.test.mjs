@@ -1,6 +1,6 @@
 // Hayalet Avcıları MEN5: ana menüde 🌍 Dünya Turu en üstte, OYNA ile aynı genişlikte; Şampiyonlar tam sıra.
 // Ölçülenler: Dünya Turu OYNA'nın üstünde, genişlikleri eşit, istatistik/isim/sahne ile kesişmez, düğme sütunu kaymaz,
-// odak sırası = görsel sıra, Dünya Turu düğmesi ≥ 46 px (kısa ekranda küçülür), yatay taşma yok.
+// odak sırası = görsel sıra, Dünya Turu düğmesi ≥ 40 px (MEN6: düğmeler ekran yüksekliğiyle küçülür), yatay taşma yok.
 // Çalıştırma: node test/men5.test.mjs   (isteğe bağlı: MEN5_EKRAN=<klasör> ekran görüntüsü yazar)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -43,7 +43,7 @@ function olc() {
 const kesisir = (a, c) => a.x < c.r - 0.5 && c.x < a.r - 0.5 && a.y < c.b - 0.5 && c.y < a.b - 0.5;
 
 try {
-  const boyutlar = [['tr', 390, 844, 'acik'], ['tr', 360, 640, 'acik'], ['ar', 340, 740, 'koyu'], ['tr', 844, 390, 'acik'], ['tr', 820, 1180, 'acik']];
+  const boyutlar = [['tr', 390, 844, 'acik'], ['tr', 360, 640, 'acik'], ['ar', 340, 740, 'koyu'], ['tr', 844, 390, 'acik'], ['tr', 820, 1180, 'acik'], ['tr', 384, 711, 'acik'], ['tr', 384, 600, 'acik']];
   for (const [dil, en, boy] of boyutlar) {
     const p = await b.newPage({ viewport: { width: en, height: boy }, hasTouch: true });
     p.on('pageerror', (e) => hatalar.push(`${dil} ${en}×${boy}: ${e.message}`));
@@ -70,13 +70,15 @@ try {
       assert.ok(Math.abs(o.tur.w - o.oyna.w) <= 1, `${o.tur.w} / ${o.oyna.w}`);
       assert.ok(Math.abs(o.tur.x - o.oyna.x) <= o.oyna.w * 0.03, 'x'); // nefes ölçeği en çok ~%3
     });
-    sina(`Dünya Turu ≥ 46 px; istatistik, isim ve sahneyle kesişmez (${et})`, () => {
-      assert.ok(o.tur.h >= 45.5, String(o.tur.h));
+    sina(`Dünya Turu ≥ 44 px; istatistik, isim ve sahneyle kesişmez (${et})`, () => {
+      assert.ok(o.tur.h >= 43.5, String(o.tur.h));
       for (const [ad, c] of [['st', o.st], ['ad', o.ad], ['sahne', o.sahne]]) assert.ok(!kesisir(o.tur, c), `kesişiyor: ${ad} ${JSON.stringify(c)} tur ${JSON.stringify(o.tur)}`);
       assert.ok(o.st.w > 0 && o.st.h > 0);
     });
     sina(`Şampiyonlar tam sıra, Karakterler/Mağaza altında; boşluk yok (${et})`, () => {
       assert.ok(Math.abs(o.samp.w - o.oyna.w) <= 1 && o.samp.y >= o.kar.b - 0.5);
+      assert.ok(!kesisir(o.online, o.samp), `Online Şampiyonlar'la kesişiyor ${JSON.stringify(o.online)}`);
+      assert.ok(o.online.b <= o.ih, 'Online ekran dışında');
     });
     sina(`DOM sırası = görsel sıra: Dünya Turu, OYNA, Karakterler, Mağaza, Şampiyonlar, Online (${et})`, () => {
       assert.deepEqual(o.domSira.slice(0, 6), ['openDunyaTuru', 'startGameParcali', 'openCharacters', 'openShop', 'openLeaderboard', 'openOnline']);

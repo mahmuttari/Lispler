@@ -23,6 +23,21 @@
     const P = CanvasRenderingContext2D.prototype, di = P.drawImage;
     P.drawImage = function () { cizimSay++; return di.apply(this, arguments); };
   } catch (_) {}
+  // Uzun kare raporu (Long Animation Frame): ana iş parçacığını kimin tuttuğunu söyler (betik, stil/yerleşim, boyama)
+  let loaf = [];
+  try {
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) {
+        const sc = (e.scripts || []).slice().sort((a, b) => b.duration - a.duration).slice(0, 3).map((x) => [
+          Math.round(x.duration), String(x.invoker || x.invokerType || "").slice(0, 60),
+          String(x.sourceFunctionName || "").slice(0, 40), String(x.sourceURL || "").split("/").pop().slice(0, 40)]);
+        loaf.push({ t: Math.round(e.startTime), d: Math.round(e.duration), blok: Math.round(e.blockingDuration || 0),
+          stil: e.styleAndLayoutStart ? Math.round(e.startTime + e.duration - e.styleAndLayoutStart) : 0,
+          cizBas: e.renderStart ? Math.round(e.renderStart - e.startTime) : 0, sc });
+      }
+      if (loaf.length > 60) loaf = loaf.slice(-60);
+    }).observe({ type: "long-animation-frame", buffered: true });
+  } catch (_) {}
   let bakeOnce = 0;
   const durum = () => {
     const g = typeof game !== "undefined" ? game : null, o = {};
@@ -56,6 +71,7 @@
           const d = durum(); d.t = Math.round(t); d.dt = Math.round(dt);
           d.uzun = uzunGorevler.filter((u) => u[0] > t - dt - 50).slice(-3);
           d.js = Math.round(jsMs * 10) / 10; d.cizim = cizimSay;
+          d.loaf = loaf.filter((u) => u.t > t - dt - 60).slice(-2);
           olaylar.push(d);
         }
       }
@@ -70,7 +86,7 @@
     const belge = {
       oturum, parca: parca++, zaman: Date.now(), ekranGen: innerWidth, ekranYuk: innerHeight, dpr: devicePixelRatio,
       ua: navigator.userAgent.slice(0, 160), kareler, ortMs: Math.round(top / kareler * 10) / 10,
-      a33, a50, a100, enUzun: Math.round(enUzun), jsOrt: jsKare ? Math.round(jsTop / jsKare * 10) / 10 : null, jsMax: Math.round(jsMax), dagilim10ms: dagilim.slice(), olaylar: olaylar.splice(0), simdi: durum(),
+      a33, a50, a100, enUzun: Math.round(enUzun), jsOrt: jsKare ? Math.round(jsTop / jsKare * 10) / 10 : null, jsMax: Math.round(jsMax), dagilim10ms: dagilim.slice(), olaylar: olaylar.splice(0), simdi: durum(), loafSon: loaf.slice(-25),
     };
     kareler = 0; top = 0; jsTop = 0; jsMax = 0; jsKare = 0; a33 = 0; a50 = 0; a100 = 0; enUzun = 0; dagilim.fill(0);
     try { await db.collection("takilma").doc(oturum + "-" + String(belge.parca).padStart(4, "0")).set(belge); } catch (_) {}

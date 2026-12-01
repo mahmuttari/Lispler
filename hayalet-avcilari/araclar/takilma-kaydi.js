@@ -3,7 +3,7 @@
    sayfanın veri deposuna (db, "takilma" koleksiyonu) tek belge olarak yazar. Claude bu kayıtları okur. */
 (function () {
   "use strict";
-  const ESIK = 40, YAZ_MS = 15000, EN_COK = 120;
+  const ESIK = 40, YAZ_MS = 15000, EN_COK = 60;
   const oturum = "o" + Date.now().toString(36) + "-" + Math.floor(performance.now()).toString(36);
   let son = 0, kareler = 0, top = 0, a33 = 0, a50 = 0, a100 = 0, enUzun = 0, parca = 0;
   const olaylar = [], dagilim = new Array(12).fill(0);
@@ -89,7 +89,12 @@
       a33, a50, a100, enUzun: Math.round(enUzun), jsOrt: jsKare ? Math.round(jsTop / jsKare * 10) / 10 : null, jsMax: Math.round(jsMax), dagilim10ms: dagilim.slice(), olaylar: olaylar.splice(0), simdi: durum(), loafSon: loaf.slice(-25),
     };
     kareler = 0; top = 0; jsTop = 0; jsMax = 0; jsKare = 0; a33 = 0; a50 = 0; a100 = 0; enUzun = 0; dagilim.fill(0);
-    try { await db.collection("takilma").doc(oturum + "-" + String(belge.parca).padStart(4, "0")).set(belge); } catch (_) {}
+    const ref = db.collection("takilma").doc(oturum + "-" + String(belge.parca).padStart(4, "0"));
+    // Belge sınırı 256 KiB: büyükse ayrıntı kırpılır; yazım yine olmazsa hata kaydı bırakılır
+    let boy = JSON.stringify(belge).length;
+    if (boy > 200000) { belge.olaylar = belge.olaylar.slice(0, 25).map((o) => { const k = Object.assign({}, o); if (k.loaf) k.loaf = k.loaf.slice(0, 1); return k; }); belge.loafSon = (belge.loafSon || []).slice(-10); belge.kirpildi = boy; }
+    try { await ref.set(belge); }
+    catch (e) { try { await ref.set({ oturum, parca: belge.parca, zaman: belge.zaman, hata: String(e && (e.code || e.message) || e).slice(0, 200), boy, kareler: belge.kareler, ortMs: belge.ortMs, a50: belge.a50, jsOrt: belge.jsOrt, simdi: belge.simdi }); } catch (_) {} }
   };
   (async () => {
     try { const c = window.claude && (await window.claude.use("db")); if (c) { db = c; setInterval(yaz, YAZ_MS); addEventListener("pagehide", yaz); } } catch (_) {}

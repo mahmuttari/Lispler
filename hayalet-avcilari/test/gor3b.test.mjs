@@ -61,7 +61,7 @@ try {
   const dukkan = await p.evaluate(() => {
     openShop(); showShopTab('upgrades');
     const satirlar = [...document.querySelectorAll('#shop-content .shop-item')];
-    const ikonlar = satirlar.slice(0, 6).map((s) => {
+    const ikonlar = satirlar.slice(0, 7).map((s) => {
       const im = s.querySelector('.item-icon img.ui-simge');
       return { src: im ? im.getAttribute('src') : null, emoji: im ? null : s.querySelector('.item-icon').textContent.trim(),
         ad: s.querySelector('.item-name').textContent.trim(), fiyat: s.querySelector('button').textContent.trim() };
@@ -69,15 +69,16 @@ try {
     const ef = document.querySelector('#shop-content .upgrade-header img.ui-simge');
     return { ikonlar, ef: ef ? ef.getAttribute('src') : null, efBoy: ef ? Math.round(ef.getBoundingClientRect().width) : 0 };
   });
-  sina('(b) 4 yükseltme + 2 efsane simgesi doğru resim', () => {
-    const beklenen = ['gel-hiz', 'gel-hasar', 'gel-atis', 'gel-menzil', 'bot', 'gel-can'];
+  // DNG2 K1-A (9fb79b5): ilk bot da dükkânda (Yardımcı Bot), efsane satırları 3 oldu
+  sina('(b) 4 yükseltme + 3 efsane simgesi doğru resim', () => {
+    const beklenen = ['gel-hiz', 'gel-hasar', 'gel-atis', 'gel-menzil', 'bot', 'bot', 'gel-can'];
     dukkan.ikonlar.forEach((it, i) => assert.equal(it.src, `gorsel/${beklenen[i]}.webp`, `sıra ${i}`));
   });
   sina('(b) yükseltme adları ve fiyatları değişmedi', () => {
     assert.match(dukkan.ikonlar[0].ad, /Hız/); assert.match(dukkan.ikonlar[1].ad, /Hasar/);
     assert.match(dukkan.ikonlar[2].ad, /Atış Hızı/); assert.match(dukkan.ikonlar[3].ad, /Menzil/);
-    assert.match(dukkan.ikonlar[4].ad, /İkinci Bot/); assert.match(dukkan.ikonlar[5].ad, /Fazladan Kalp/);
-    for (const it of dukkan.ikonlar) assert.match(it.fiyat, /💰|MAX/, it.fiyat);
+    assert.match(dukkan.ikonlar[4].ad, /Yardımcı Bot/); assert.match(dukkan.ikonlar[5].ad, /İkinci Bot/); assert.match(dukkan.ikonlar[6].ad, /Fazladan Kalp/);
+    for (const it of dukkan.ikonlar) assert.match(it.fiyat, /💰|MAX|Önce/, it.fiyat); // İkinci Bot: "Önce Yardımcı Bot" koşulu
   });
   sina('(b) "Efsane Özellikler" başlığında 40 px sandık resmi', () => {
     assert.equal(dukkan.ef, 'gorsel/efsane-sandik.webp'); assert.equal(dukkan.efBoy, 40);

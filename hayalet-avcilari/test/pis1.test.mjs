@@ -180,7 +180,9 @@ try {
   // Yeni sayfanın sürümü (dosya koşu sırasında değişmediyse sayaçlar vardır) ve kutu düzeltme yolunun sınandığı
   const kutuDuzelt = s1.kutuDuzelt - s0.kutuDuzelt;
   const kE = await kareOzetleri(E2.p);
-  const farkli = kY.filter((v, i) => v !== kE[i]);
+  // 3D2 (c5a9f58, 1 Aralık 2026): bot modeli bilerek yeniden kuruldu, taban sürümdeki botla piksel eşitliği aranmaz;
+  // önbellek yolunun çıktıyı değiştirmediği modeli değişmeyen Kinkin'in 24 duruşuyla sınanır (ilk 24 özet Kinkin).
+  const farkli = kY.slice(0, 24).filter((v, i) => v !== kE[i]);
   rapor.kare = { say: kY.length, farkli, eski: kE.filter((v, i) => v !== kY[i]), yeniPisirme: b1 - b0 };
   sina(`pişmiş kare ve namlu eskisiyle aynı (${kY.length} duruş, farklı ${farkli.length}; yeni sürüm hepsini önbellekten bastı, ${kutuDuzelt} kutu düzeltmeli)`, () => {
     assert.equal(kY.length, 48);

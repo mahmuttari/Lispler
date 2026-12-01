@@ -20,6 +20,15 @@ gpt kullan, yerel oturumu kullan"*.
    J02-J12'nin 3. hücresi de artık düz köprü + kilitli kapı (istem dosyası güncellendi).
 0c. **K14 (K13'ten hemen sonra, kullanıcı istedi 26 Kasım 2026):** `CHATGPT-ISTEMI-EK.md` › K14 yuvanın fareleri (koşu ve
    bekleme kareleri; "hayaletlerin çıktığı yere yaklaşınca fareler, yarasalar kaçışsın"). Kayıt `gorsel/hamek/K14.png`.
+> **EN ÖNCE — SUNO TÜRKİYE POTPORİSİ DENEMESİ (2 Aralık 2026, kullanıcı: "Türk müziğini kemençe, bağlama ve tulumla karışık hareketli bir potpori müzik yap, deneyelim"; ardından "Suno'yu pencereden kullan"):**
+> `git pull --no-rebase`. Chrome'da suno.com → Create → **Custom**, **Instrumental açık**. Title: `Hayalet Avcilari - Turkiye Potpori`.
+> - **Style** (olduğu gibi yapıştır): `Upbeat instrumental Turkish folk medley, lively potpourri of Anatolian and Black Sea dance tunes, Black Sea kemenche (small three-string bowed fiddle) leading a fast 7/16 horon section, strummed and plucked baglama saz leading a halay section with davul, tulum (Turkish bagpipe) with buzzing drone leading a Laz dance section, grand finale with kemenche, baglama and tulum in call and response, davul and def frame drum, hand claps, joyful and energetic, around 132 BPM, acoustic traditional live performance, crisp clear mix`
+> - **Exclude Styles**: `vocals, singing, choir, synth, EDM, electronic drums, electric guitar, piano, orchestra, slow, ballad, sad, ambient`
+> - Suno iki sürüm üretir. **İndirme hakkı harcama:** önce kullanıcıya Suno uygulamasında (aynı hesap) iki sürümü dinlet, hangisini/hangilerini beğendiğini sor.
+> - Beğenilen sürümler Aksiyon 2'deki gibi tarayıcıda MediaRecorder ile kaydedilir (audio/webm Opus, 48 kHz, 192 kbps) → `TR-1.webm`, `TR-2.webm`.
+> - Yalnız kullanıcı "oyuna koy" derse: `python3 hayalet-avcilari/araclar/muzik_kes.py isle --kod TR --gorev suno-tr-potpori-2026-12 TR-1.webm TR-2.webm`, `node hayalet-avcilari/test/muzik-surum.test.mjs` ve `node hayalet-avcilari/test/muzik.test.mjs`, sonra commit + push (yalnız `www/muzik/TR-*`, `www/ulke-muzikleri.js`, `araclar/muzik-kayit.json`). Oyun koduna dokunma.
+> - Bulut oturumunun ElevenLabs denemesi (75 sn, ~117 vuruş/dk) kullanıcıda; karşılaştırma için Suno sürümleri tercih edilirse ElevenLabs denemesi kullanılmaz.
+>
 > **ZEMİN UYUMU PAFTALARI (Z24-Z29): MAC YAPMASIN.** 28 Kasım 2026'dan beri bulut oturumu bunları Codex CLI ile (ChatGPT görsel aracı, kullanıcının ChatGPT hesabı) doğrudan üretiyor; Z25 geldi. Mac yalnız Suno işlerini yapsın.
 >
 > **SUNO GERÇEKÇİ DENEME (28 Kasım 2026, kullanıcı onayladı: "önce 2 ülkeyle dene"):** `git pull --no-rebase` sonra `araclar/SUNO-PENCERE-SIRA.md`'deki **yeni (gerçekçi kip) tariflerle yalnız UZ (Özbekistan) ve MA (Fas)** üret: Custom, Instrumental açık, Style ve Exclude Styles metinlerini olduğu gibi yapıştır. **İndirmeden önce** kullanıcıya Suno uygulamasında (aynı hesap) dinlet ve hangi sürümü istediğini sor; yalnız onaylanan tek sürümü indir (ülke başına 1 hak). `muzik_kes.py isle --kod UZ --gorev suno-gercekci-2026-11 <mp3>` (MA için de), sınama, commit + push. Başka ülke üretme/indirme (kalan hak 10; DE düzeltmesiyle birlikte en çok 3 kullanılır).

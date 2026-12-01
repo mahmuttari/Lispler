@@ -91,10 +91,44 @@ function yolculukUlkeKodu() {
 }
 
 // Deterministik tohum: bölüm + ülke + bölge
+// BAS2: duvar, su, diken, lav kutularından biri (x, y, w, h) kutusuna gap kadar yaklaşıyor mu (eskiden dört dizi her çağrıda
+// concat ile birleştirilirdi: bölüm kurulurken binlerce kez dizi kopyası). Sonuç aynı.
+function yolculukEngelKesisir(x, y, w, h, gap) {
+  const L = [game.walls, game.waters, game.spikes, game.lavas];
+  for (let j = 0; j < 4; j++) {
+    const a = L[j];
+    for (let i = 0, n = a.length; i < n; i++) {
+      const o = a[i];
+      if (x < o.x + o.w + gap && x + w + gap > o.x && y < o.y + o.h + gap && y + h + gap > o.y) return true;
+    }
+  }
+  return false;
+}
+
+// BAS2: sonuç `${bolum}|${ulke}|${bolge}|${n}` dizgisinin FNV-1a özetiyle birebir aynı; yalnız önek (bolum|ulke|bolge|) her
+// çağrıda yeniden özetlenmez (son önek bellekte), tamsayı n'nin rakamları dizgi kurmadan işlenir (bölüm kurulurken yüz
+// binlerce çağrı yapılır).
+const _rastOnek = { ok: false, b: undefined, u: undefined, z: undefined, h: 0 };
 function yolculukRastgele(bolum, ulke, bolge, n) {
-  const s = `${bolum}|${ulke}|${bolge}|${n}`;
-  let h = 2166136261 >>> 0;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  const O = _rastOnek;
+  let h;
+  if (O.ok && O.b === bolum && O.u === ulke && O.z === bolge) h = O.h;
+  else {
+    const s = `${bolum}|${ulke}|${bolge}|`;
+    h = 2166136261 >>> 0;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    O.ok = true; O.b = bolum; O.u = ulke; O.z = bolge; O.h = h;
+  }
+  if (Number.isInteger(n) && n >= 0 && n < 1e15) {
+    let k = 1;
+    while (k * 10 <= n) k *= 10;
+    for (; k >= 1; k = Math.floor(k / 10)) {
+      h ^= 48 + (Math.floor(n / k) % 10); h = Math.imul(h, 16777619) >>> 0;
+    }
+  } else {
+    const s = String(n);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  }
   return ((h >>> 0) % 1000000) / 1000000;
 }
 
@@ -575,13 +609,22 @@ function yolculukMeydanda(x, y, z, w = 0, h = 0) {
   if (liste && liste.length) for (const m of liste) if (Math.hypot(x - m.x, y - m.y) < m.r) return true;
   const yol = z._sablonYol;
   if (yol && yol.length > 1) {
-    const pay = 40, x0 = x - w / 2 - pay, x1 = x + w / 2 + pay, y0 = y - h / 2 - pay, y1 = y + h / 2 + pay;
-    for (let i = 0; i + 1 < yol.length; i++) {
-      const a = yol[i], b = yol[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 16));
-      for (let k = 0; k <= n; k++) {
-        const px = a.x + (b.x - a.x) * k / n, py = a.y + (b.y - a.y) * k / n;
-        if (px > x0 && px < x1 && py > y0 && py < y1) return true;
+    // BAS2: patikanın 16 px'lik örnek noktaları bölge başına bir kez çıkarılır (aynı değerler, aynı sıra); her sorguda yeniden
+    // hesaplanıp hypot çağrılmaz. Önbellek patika dizisinin kimliğine ve uzunluğuna bağlıdır.
+    let ons = z._onbellekMeydan;
+    if (!ons || ons.yol !== yol || ons.n !== yol.length) {
+      const xs = [], ys = [];
+      for (let i = 0; i + 1 < yol.length; i++) {
+        const a = yol[i], b = yol[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 16));
+        for (let k = 0; k <= n; k++) { xs.push(a.x + (b.x - a.x) * k / n); ys.push(a.y + (b.y - a.y) * k / n); }
       }
+      ons = z._onbellekMeydan = { yol, n: yol.length, xs, ys, s: xs.length };
+    }
+    const pay = 40, x0 = x - w / 2 - pay, x1 = x + w / 2 + pay, y0 = y - h / 2 - pay, y1 = y + h / 2 + pay;
+    const xs = ons.xs, ys = ons.ys;
+    for (let i = 0, s = ons.s; i < s; i++) {
+      const px = xs[i], py = ys[i];
+      if (px > x0 && px < x1 && py > y0 && py < y1) return true;
     }
   }
   return false;
@@ -784,7 +827,14 @@ function yapiEtiketleriCiz(ctx, simdi) {
   game._yapiEtiket = { anahtar, metin, alfa: e.alfa, kutu: { x: ekranSolX, y: ekranUstY, w, h } };
 }
 
+// BAS2: harita kurulumu aşamalara bölünmüş bir üreteçtir (yield noktaları bölge sınırlarında): hiçbir adım tek başına ~25 ms'yi
+// aşmaz. yolculukHaritaKur eşzamanlı sarmalayıcıdır (hepsini hemen koşturur, sonuç eskisiyle birebir); parçalı yol (startGameParcali,
+// nextLevelParcali) adımları kareler arasına dağıtır. Yield yalnız boşa zaman verir, değişken ya da sıra değişmez.
 function yolculukHaritaKur() {
+  const g = yolculukHaritaKurAdim();
+  while (!g.next().done);
+}
+function* yolculukHaritaKurAdim() {
   const A = YOLCULUK_AYAR, d = yolculukDuzeni();
   const bolum = game.level || 1, ulke = yolculukUlkeKodu();
   game._yolculukDuzen = d;
@@ -818,9 +868,7 @@ function yolculukHaritaKur() {
 
   const rnd = (z, n) => yolculukRastgele(bolum, ulke, z, n);
   const cak = (x, y, w, h, gap) => {
-    const all = game.walls.concat(game.waters, game.spikes, game.lavas);
-    for (const o of all) if (x < o.x + o.w + gap && x + w + gap > o.x && y < o.y + o.h + gap && y + h + gap > o.y) return true;
-    return false;
+    return yolculukEngelKesisir(x, y, w, h, gap);
   };
 
   // UST1: duvar türü (duvar/obje1/obje2) engelBicimleriniKur'daki kuralla ((indeks + bölüm) % 3) yerleşirken açıkça verilir; böylece
@@ -1000,6 +1048,7 @@ function yolculukHaritaKur() {
     yerlestir(game.spikes, 90, 90, spikeSayi, "diken", 3); // dikenin kırmızı kenarı
     yerlestir(game.lavas, 110, 90, lavaSayi, "lav", 0);
     oncekiCy = z.gate.cy;
+    yield;
   }
 
   // Hayalet yuvaları (KAY1): her bölgede 4, arenada 4 (hayaletler dört bir yandan çıksın). Tohumlu; yürüme koridorundan ve geçit ağzından uzak,
@@ -1099,6 +1148,7 @@ function yolculukHaritaKur() {
       for (let k = 0; k < 4; k++) kaynakKoy(i, z, oncekiCy, icX0, icX1, 260, 24, tercihler) || kaynakKoy(i, z, oncekiCy, icX0, icX1, 200, 24, tercihler) || kaynakKoy(i, z, oncekiCy, icX0, icX1, 150, 10, tercihler) || (yuvaZorla = true, kaynakKoy(i, z, oncekiCy, icX0, icX1, 150, 10, tercihler))
         // YAP-P: korumalı yapının 300 px'lik alanı bölgeyi daraltırsa 4. yuva 100 px aralıkla sığdırılır (yalnız yapı tablolu ülkede)
         || (yapiEsleme && kaynakKoy(i, z, oncekiCy, icX0, icX1, 100, 10, tercihler)); yuvaZorla = false;
+      yield;
     }
     const arenaSablon = bolgeSablon[7];
     const arenaHarita = arenaSablon ? yolculukSablonYerle(arenaSablon, d.arena.x0 + A.agizBos, d.arena.x1 - 40, yolculukRastgele(bolum, ulke, 7, 4243) < 0.5) : null;
@@ -1147,15 +1197,20 @@ function yolculukHaritaKur() {
   }));
   game._kopruSular = game.waters;
 
-  yolculukDonatilariKur(cizCak); // UST1: çarpışmasız süs resmi de çizilen kutulara binmesin
+  yield;
+  yield* yolculukDonatilariKurAdim(cizCak); // UST1: çarpışmasız süs resmi de çizilen kutulara binmesin
+  yield;
   yolculukSandiklariKur(cizCak, cizEkle); // SND2: süslerden sonra ayrı geçiş (süs tohumları değişmez); çarpışmasız
   yolculukUstUsteBinmeyiGider(temaK); // UST1 güvenlik ağı (yol garantisinden ÖNCE: yalnız kaldırır, yolu kapatmaz)
+  yield;
   yolculukYoluGarantile();
+  yield;
   // Son denetim (süs objeleri ve yol açma sonrası): ağzına yürünemeyen yuvadan hayalet doğmaz, yalnız süs kalır
   for (const yv of game.yuvalar) {
     const kb = yolculukYuvaBolgesi(yv), ag = yolculukYuvaAgzi(yv);
     yv.ulasilir = yolculukBolgedeUlasir(kb.ax, kb.ay, ag.x, ag.y, kb.x0, kb.x1);
   }
+  yield;
   yolculukEvKur(cizCak, cizEkle); // EV2: en son (yol garantisinden ve yuva denetiminden sonra); önceki yerleşim evsiz kurulumla aynı
 }
 
@@ -1268,11 +1323,17 @@ function yolculukDonatiVar(k) {
 // cizCak (UST1, isteğe bağlı): yolculukHaritaKur'un çizilen kutu denetimi. Çarpışmasız süs resmi game.walls'ta olmadığından güvenlik
 // ağı (yolculukUstUsteBinmeyiGider) onu göremez; yerleşirken denetlenir. Çarpışmalı büyük süsün kutusunu ağ denetler.
 function yolculukDonatilariKur(cizCak) {
+  const g = yolculukDonatilariKurAdim(cizCak);
+  while (!g.next().done);
+}
+function* yolculukDonatilariKurAdim(cizCak) {
   const A = YOLCULUK_AYAR, d = game && game._yolculukDuzen;
   game._yolculukDonatilar = [];
   if (!d) return;
   const hepsi = YOLCULUK_DONATI.doga.concat(YOLCULUK_DONATI.koy, YOLCULUK_DONATI.urkek);
-  if (!hepsi.some(yolculukDonatiVar)) return; // hiç görsel yoksa obje konmaz
+  const donVarOn = new Map(); // BAS2: resmin yüklü olup olmadığı bu kurulumda bir kez sorulur
+  const donVar = (k) => { let v = donVarOn.get(k); if (v === undefined) { v = yolculukDonatiVar(k); donVarOn.set(k, v); } return v; };
+  if (!hepsi.some(donVar)) return; // hiç görsel yoksa obje konmaz
   const bolum = game.level || 1, ulke = yolculukUlkeKodu();
   const rnd = (b, n) => yolculukRastgele(bolum, ulke, b, 2000 + n);
   const bas = yolculukBaslangic();
@@ -1281,15 +1342,13 @@ function yolculukDonatilariKur(cizCak) {
   const koyFazla = !!u;                       // Dünya Turu ülkelerinde köy objeleri daha çok
   const urkekFazla = !u && (tema === 0 || tema === 4); // şato ve volkan temasında ürkünç objeler daha çok
   const cak = (x, y, w, h, gap) => {
-    const all = game.walls.concat(game.waters, game.spikes, game.lavas);
-    for (const o of all) if (x < o.x + o.w + gap && x + w + gap > o.x && y < o.y + o.h + gap && y + h + gap > o.y) return true;
-    return false;
+    return yolculukEngelKesisir(x, y, w, h, gap);
   };
   const liste = [];
   const sec = (havuz, sira) => {
     for (let q = 0; q < havuz.length; q++) {
       const k = havuz[(sira + q) % havuz.length];
-      if (yolculukDonatiVar(k)) return k;
+      if (donVar(k)) return k;
     }
     return null;
   };
@@ -1355,11 +1414,13 @@ function yolculukDonatilariKur(cizCak) {
   };
   // Başlangıç alanı
   bolgeKoy(0, 40, A.startW - 40, 60, A.worldH - 60, null, 0);
+  yield;
   let oncekiCy = A.worldH / 2;
   for (let i = 1; i <= A.zoneCount; i++) {
     const z = d.zones[i - 1];
     bolgeKoy(i, z.x0 + 30, z.gate.x0 - 20, 60, A.worldH - 60, z, oncekiCy);
     oncekiCy = z.gate.cy;
+    yield;
   }
   liste.sort((a, b) => (a.y + a.h / 2) - (b.y + b.h / 2)); // alt kenara göre derinlik
   game._yolculukDonatilar = liste;
@@ -1400,9 +1461,7 @@ function yolculukSandiklariKur(cizCak, cizEkle) {
   const yapili = typeof yapiTablosu === "function" && !!yapiTablosu(ulke);
   const susler = game._yolculukDonatilar || [];
   const cak = (x, y, w, h, gap) => {
-    const all = game.walls.concat(game.waters, game.spikes, game.lavas);
-    for (const o of all) if (x < o.x + o.w + gap && x + w + gap > o.x && y < o.y + o.h + gap && y + h + gap > o.y) return true;
-    return false;
+    return yolculukEngelKesisir(x, y, w, h, gap);
   };
   const gruplar = [[1, 2, 3], [4, 5, 6]].slice(0, SANDIK.adet);
   gruplar.forEach((grup, gi) => {
@@ -1470,9 +1529,7 @@ function yolculukEvKur(cizCak, cizEkle) {
   const susler = game._yolculukDonatilar || [], sandiklar = game.sandiklar || [];
   const bas = yolculukBaslangic(), arena = { x: A.worldW - A.startW, y: A.worldH / 2 };
   const cak = (x, y, ww, hh, gap) => {
-    const all = game.walls.concat(game.waters, game.spikes, game.lavas);
-    for (const o of all) if (x < o.x + o.w + gap && x + ww + gap > o.x && y < o.y + o.h + gap && y + hh + gap > o.y) return true;
-    return false;
+    return yolculukEngelKesisir(x, y, ww, hh, gap);
   };
   // Köprü ağzı bantları (yolculukYasakKutu'nun ilk üç kuralı) her kademede resim kutusuyla (R; game.walls'taki ev kutusu resim
   // kutusudur); koridor kademe 0'da yolculukYasakKutu (ayak izi), kademe 1'de ayak izinin orta çizgiye uzaklığı, kademe 2'de yok

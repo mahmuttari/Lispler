@@ -1133,7 +1133,12 @@
   }
 
   // Bölümün zemin betimini kur: yol polyline'ları (nehir şeritleri ayrı parçalara bölünür)
+  // BAS2: eşzamanlı sarmalayıcı; asıl iş aşamalı üreteçtir (parçalı bölüm başlatma adımları kareler arasına dağıtır, sonuç aynı)
   function zeminKatmaniKur() {
+    const g = zeminKatmaniKurAdim();
+    while (!g.next().done);
+  }
+  function* zeminKatmaniKurAdim() {
     if (typeof game === "undefined" || !game) return;
     const yollar = [], lekeler = [], patikalar = [];
     game._zeminKatmani = { yollar, lekeler, patikalar };
@@ -1213,15 +1218,18 @@
       klasikDonguKur(yollar, bolum, ulke);
     }
     patikalarEkle(yollar, patikalar);
+    yield;
     // ZEM2A: her yol/patika için organik orta çizgi ve genişlik örnekleri (tohumlu)
     let osira = 0;
     for (const yol of yollar) yolOrnekle(yol, bolum, ulke, osira++);
     for (const yol of patikalar) yolOrnekle(yol, bolum, ulke, osira++);
     // ZEM1B: taban süsleri/gölgeler yollar kurulduktan sonra tohumlanır (yol kontrolü hazır)
     suslariKur(game._zeminKatmani, bolum, ulke);
+    yield;
     // ZEM2B: yoğun yol kenarı kaosu ve çatal tabelaları
     kenarSuslariKur(game._zeminKatmani, bolum, ulke);
     tabelalariKur(game._zeminKatmani, bolum, ulke);
+    yield;
     // SUS1: üst üste binen süsleri ayıkla
     susAyikla(game._zeminKatmani, bolum, ulke);
   }
@@ -1368,15 +1376,24 @@
   function zeminKatmaniYolMu(x, y) {
     if (typeof game === "undefined" || !game || !game._zeminKatmani) return false;
     const z = game._zeminKatmani;
-    const yollar = (z.yollar || []).concat(z.patikalar || []);
-    if (!Array.isArray(yollar)) return false;
-    for (const yol of yollar) {
-      const p = (Array.isArray(yol.ornekler) && yol.ornekler.length > 1) ? yol.ornekler : (yol && yol.noktalar);
-      if (!Array.isArray(p) || p.length < 2) continue;
-      const yari = (yol.gen || 64) / 2;
-      for (let i = 0; i < p.length - 1; i++) {
-        const w = ((p[i].w || 1) + (p[i + 1].w || 1)) / 2;
-        if (noktaCizgiUzaklik(x, y, p[i].x, p[i].y, p[i + 1].x, p[i + 1].y) <= yari * w) return true;
+    // BAS2: dizi birleştirmeden iki listeyi sırayla gez; doğru parçası kutusunun (yarıçap kadar genişletilmiş) dışındaki
+    // noktada uzaklık kesin olarak yarıçaptan büyüktür, hypot hiç hesaplanmaz (sonuç aynı; 1e-6 pay yuvarlama içindir)
+    const listeler = [z.yollar || [], z.patikalar || []];
+    if (!Array.isArray(listeler[0]) || !Array.isArray(listeler[1])) return false;
+    for (let li = 0; li < 2; li++) {
+      const yollar = listeler[li];
+      for (let yi = 0; yi < yollar.length; yi++) {
+        const yol = yollar[yi];
+        const p = (Array.isArray(yol.ornekler) && yol.ornekler.length > 1) ? yol.ornekler : (yol && yol.noktalar);
+        if (!Array.isArray(p) || p.length < 2) continue;
+        const yari = (yol.gen || 64) / 2;
+        for (let i = 0; i < p.length - 1; i++) {
+          const a = p[i], b = p[i + 1];
+          const w = ((a.w || 1) + (b.w || 1)) / 2, lim = yari * w + 1e-6;
+          if (x < (a.x < b.x ? a.x : b.x) - lim || x > (a.x > b.x ? a.x : b.x) + lim
+            || y < (a.y < b.y ? a.y : b.y) - lim || y > (a.y > b.y ? a.y : b.y) + lim) continue;
+          if (noktaCizgiUzaklik(x, y, a.x, a.y, b.x, b.y) <= yari * w) return true;
+        }
       }
     }
     return false;
@@ -1444,7 +1461,7 @@
   window.addEventListener("gorsel-yuklendi", (e) => { if (window.gorselOlayiBaskaUlke && window.gorselOlayiBaskaUlke(e)) return; zeminKatmaniSil(); }); // TAK1: başka ülkenin resmi önbelleği silmez
 
   Object.assign(window, {
-    zeminKatmaniKur, zeminKatmaniCiz, zeminKatmaniSil, zeminKatmaniYolMu,
+    zeminKatmaniKur, zeminKatmaniKurAdim, zeminKatmaniCiz, zeminKatmaniSil, zeminKatmaniYolMu,
     zeminKatmaniSayac: () => ({ ..._sayac, arkaSuruyor: !!_arka }),
     zeminKatmaniTest,
     isikHalkasiCiz, zeminGolgeCiz: golgeCiz, basamakNoktalari,

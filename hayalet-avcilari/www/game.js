@@ -7455,6 +7455,10 @@ function hayaletAlan(G, r, tx, ty, now) {
 
 // TAK1: bölüm kurulurken avcının BFS penceresi üç yarıçap için bir kez doldurulur (oyun ortasında soğuk BFS olmasın)
 function hayaletIzgaraHazirla() {
+  const g = hayaletIzgaraHazirlaAdim();
+  while (!g.next().done);
+}
+function* hayaletIzgaraHazirlaAdim() {
   if (online.mode === "client" || !game.player || !game.walls) return;
   const hx = Math.floor(game.player.x / HYOL_HUC);
   for (const r of HYOL_YARICAPLAR) {
@@ -7464,6 +7468,7 @@ function hayaletIzgaraHazirla() {
         if (G.kapali[iy * G.nx + ix] < 0) hayaletHucreKapali(G, r, ix, iy);
       }
     }
+    yield;
   }
 }
 
@@ -7548,10 +7553,15 @@ function hayaletHareket(g, tx, ty, hedefVar, hiz, dt, now, itmeAktif) {
   }
 }
 
+// BAS2: buildWalls eşzamanlı sarmalayıcı; asıl iş aşamalı üreteç (yolculuk haritası adım adım, yield'ler arasında ~25 ms'yi aşmaz)
 function buildWalls() {
+  const g = buildWallsAdim();
+  while (!g.next().done);
+}
+function* buildWallsAdim() {
   if (typeof dunyaBoyutunuAyarla === "function") dunyaBoyutunuAyarla();
   if (typeof yolculukAcik === "function" && yolculukAcik() && typeof yolculukHaritaKur === "function") {
-    yolculukHaritaKur();
+    if (typeof yolculukHaritaKurAdim === "function") yield* yolculukHaritaKurAdim(); else yolculukHaritaKur();
     return;
   }
   game.yuvalar = [];
@@ -7673,8 +7683,41 @@ function collidesLavas(x, y, r) {
 let _donguNo = 0; // her startGame yeni döngü açar; eski döngü kendini bitirir (iki döngü aynı anda koşmasın)
 
 // secenek: { tur: true, ulke: <rota sırası> } Dünya Turu'nu o ülkeden başlatır (bölüm = ülke sırası); verilmezse normal oyun
+// BAS2: startGame eşzamanlı sarmalayıcıdır (testler ve çevrimiçi yol: dönüşte durum hazır). OYNA düğmesi startGameParcali'yı
+// kullanır: aynı üreteç, adımlar arasında tarayıcıya nefes verilir (hiçbir görev ~50 ms'yi aşmaz); bitince ekran açılır.
 function startGame(secenek) {
-  showScreen("screen-game");
+  const g = startGameAdim(secenek, false);
+  while (!g.next().done);
+}
+let _yukleSayaci = 0;
+// Üreteci kareler arasına dağıtır: her görev en çok ~10 ms + tek adım; bitince bitti() çağrılır
+function parcaliCalistir(gen, bitti) {
+  const no = ++_yukleSayaci;
+  const adim = () => {
+    if (no !== _yukleSayaci) return; // yeni yükleme eskisinin yerini aldı
+    const t0 = performance.now();
+    const O = game._yukleOlcum || (game._yukleOlcum = { adim: 0, enUzunAdim: 0, enUzunGorev: 0 });
+    try {
+      for (;;) {
+        const ta = performance.now();
+        const r = gen.next();
+        const tb = performance.now();
+        O.adim++; if (tb - ta > O.enUzunAdim) O.enUzunAdim = tb - ta; // tanı: tek adımın en uzun süresi (ms)
+        if (r.done) { if (tb - t0 > O.enUzunGorev) O.enUzunGorev = tb - t0; game._yukle = false; if (bitti) bitti(); return; }
+        if (tb - t0 >= 10) { if (tb - t0 > O.enUzunGorev) O.enUzunGorev = tb - t0; break; }
+      }
+    } catch (e) { game._yukle = false; throw e; }
+    setTimeout(adim, 0);
+  };
+  setTimeout(adim, 0);
+}
+function startGameParcali(secenek) {
+  if (game._yukle) return; // yükleme sürerken ikinci OYNA dokunuşu yok sayılır
+  game._yukle = true; game._yukleOlcum = null;
+  parcaliCalistir(startGameAdim(secenek, true), null);
+}
+function* startGameAdim(secenek, parcali) {
+  if (!parcali) showScreen("screen-game");
   setupCanvas();
 
   game.running = true;
@@ -7723,9 +7766,11 @@ function startGame(secenek) {
   game.sureliSilah = null;
   game.evPerde = null;
   game.ev = null; // EV2: girilebilir ev (yolculuk haritası kurulumunda yeniden konur)
-  buildWalls();
+  yield;
+  yield* buildWallsAdim();
   buildWaters();
   buildHazards();
+  yield;
 
   // Oyuncu - güvenli bir alana koy
   const charKey = save.selectedChar;
@@ -7760,11 +7805,14 @@ function startGame(secenek) {
   // Oyuncu duvar/su içinde kalmasın
   ensurePlayerSafe();
   kameraAniKonumla();
-  hayaletIzgaraHazirla(); // TAK1: yol ızgarası bölüm yüklenirken dolar (oyun ortasında soğuk BFS olmasın)
-  if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
+  yield* hayaletIzgaraHazirlaAdim(); // TAK1: yol ızgarası bölüm yüklenirken dolar (oyun ortasında soğuk BFS olmasın)
+  if (typeof zeminKatmaniKurAdim === "function") yield* zeminKatmaniKurAdim(); else if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
+  yield;
+  if (parcali) showScreen("screen-game");
   spawnBot();
   petKur(); // yanına alınan pet (pet.js)
   havaKur(); // yarasalar ve fırtına bulutu (hava.js)
+  yield;
   closeInventory();
   refreshInventoryButton();
   if (typeof sureliDugmeGuncelle === "function") sureliDugmeGuncelle(); // önceki oyunun süre halkası kalmasın
@@ -8063,6 +8111,7 @@ window.__kareTempo = function () {
 
 function gameLoop(now, no) {
   if (!game.running || no !== _donguNo) return;
+  if (game._yukle) { game.lastFrame = now; requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // BAS2: bölüm adım adım kuruluyor; dünya yarım, kare ilerlemez
   if (!kareTempoKarar(now)) { requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // atlanan rAF: yalnız sonrakini kur
   const kareBas = performance.now();
   _kareFarki = now - kareBas;
@@ -9220,11 +9269,17 @@ function gec1Guncelle(dt, now) {
     return;
   }
   if (s.asama === "kapan" || s.asama === "fadeKapan") {
-    if (now - s.wipeBas >= 600) {
-      nextLevel(); // perde karanlıkken bölüm ilerler
-      s.wipeX = game.player.x; s.wipeY = game.player.y; s.wipeBas = now; s.kartBas = now;
-      s.n = game.level; s.baslik = t("Bölüm {n}", { n: game.level }); s.tema = getTheme().name;
-      s.asama = s.mod === "fade" ? "fadeAc" : "kart";
+    if (now - s.wipeBas >= 600 && !s.yukleniyor) {
+      s.yukleniyor = true;
+      // perde karanlıkken bölüm ilerler (BAS2: adım adım; kare donuk, perde kapalı kalır)
+      nextLevelParcali(() => {
+        s.yukleniyor = false;
+        if (game.gec1 !== s || !game.player) return;
+        const sn = performance.now();
+        s.wipeX = game.player.x; s.wipeY = game.player.y; s.wipeBas = sn; s.kartBas = sn;
+        s.n = game.level; s.baslik = t("Bölüm {n}", { n: game.level }); s.tema = getTheme().name;
+        s.asama = s.mod === "fade" ? "fadeAc" : "kart";
+      });
     }
     return;
   }
@@ -9234,7 +9289,17 @@ function gec1Guncelle(dt, now) {
   // "bekle": çevrimiçi kendi zamanlamasıyla nextLevel çağırır; kart nextLevel'de kurulur
 }
 
+// BAS2: nextLevel eşzamanlı sarmalayıcı; geçiş perdesi kapalıyken nextLevelParcali aynı üreteci adım adım koşturur
 function nextLevel() {
+  const g = nextLevelAdim();
+  while (!g.next().done);
+}
+function nextLevelParcali(bitti) {
+  if (game._yukle) return;
+  game._yukle = true; game._yukleOlcum = null;
+  parcaliCalistir(nextLevelAdim(), bitti);
+}
+function* nextLevelAdim() {
   game.level++;
   if (game.player && !game.player.dead) game.player.sevincUntil = performance.now() + 1400; // kısa sevinç pozu
   if (!game.dunyaTuru) pgsBolum(game.level); // Dünya Turu Play Games'e yazılmaz
@@ -9247,9 +9312,11 @@ function nextLevel() {
   game.projectiles = [];
   game.enemyProjectiles = [];
   game.effects = [];
-  buildWalls();
+  yield;
+  yield* buildWallsAdim();
   buildWaters();
   buildHazards();
+  yield;
   // Yolculuk haritası: yeni bölüm en soldan başlar (oyuncu önceki bölümün arenasında, kapalı köprülerin ardında kalmasın)
   if (typeof yolculukAcik === "function" && yolculukAcik() && typeof yolculukBaslangic === "function" && game.player) {
     const b = yolculukBaslangic();
@@ -9257,8 +9324,9 @@ function nextLevel() {
   }
   ensurePlayerSafe();
   kameraAniKonumla();
-  hayaletIzgaraHazirla(); // TAK1: yol ızgarası bölüm yüklenirken dolar (oyun ortasında soğuk BFS olmasın)
-  if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
+  yield* hayaletIzgaraHazirlaAdim(); // TAK1: yol ızgarası bölüm yüklenirken dolar (oyun ortasında soğuk BFS olmasın)
+  if (typeof zeminKatmaniKurAdim === "function") yield* zeminKatmaniKurAdim(); else if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
+  yield;
   spawnBot();
   petKur(); // yanına alınan pet (pet.js)
   havaKur(); // yarasalar ve fırtına bulutu (hava.js)

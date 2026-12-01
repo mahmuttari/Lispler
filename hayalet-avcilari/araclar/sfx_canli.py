@@ -33,6 +33,27 @@ S = {
  'fare-kac':    (1.2, 'several tiny mice squeaking and scurrying away quickly'),
  'yarasa-kac':  (1.5, 'small bats fluttering their wings and flying away with tiny squeaks'),
  'fare-cik':    (0.8, 'one tiny mouse squeak'),
+ # fare çeşitleri (www/game.js FARE_VARYANT): 10 cik + 10 kaçış; her çalışta torbadan sıradaki seçilir
+ 'fare-cik-1':  (0.5, 'one tiny high pitched mouse squeak, very short'),
+ 'fare-cik-2':  (0.6, 'two quick tiny mouse squeaks, cute chirp chirp'),
+ 'fare-cik-3':  (0.9, 'three soft little mouse squeaks in a row, curious'),
+ 'fare-cik-4':  (0.5, 'two tiny staccato mouse squeaks, eek eek, with silence between'),
+ 'fare-cik-5':  (0.7, 'a tiny mouse trilling chirp, gentle and sweet'),
+ 'fare-cik-6':  (0.5, 'a very small low-pitched mouse peep'),
+ 'fare-cik-7':  (0.8, 'a curious baby mouse squeaking two times with a rising tone'),
+ 'fare-cik-8':  (0.6, 'a quick double mouse squeak, one high one lower'),
+ 'fare-cik-9':  (0.9, 'a little mouse squeaky chatter, tiny rapid squeaks'),
+ 'fare-cik-10': (0.5, 'a tiny mouse squeak, short and tiny, like a squeaky toy'),
+ 'fare-kac-1':  (0.8, 'a mouse scurrying away quickly with fast tiny pattering feet and one squeak'),
+ 'fare-kac-2':  (1.0, 'two tiny mice running away, quick patter of paws and two squeaks'),
+ 'fare-kac-3':  (0.6, 'a mouse dashing off, fast short scurry and a startled squeak'),
+ 'fare-kac-4':  (1.2, 'several mice scampering away on dry leaves with rustling and little squeaks'),
+ 'fare-kac-5':  (0.9, 'a mouse skittering across a wooden floor, rapid tapping then a squeak'),
+ 'fare-kac-6':  (0.7, 'a quick scurry of tiny feet followed by a double squeak'),
+ 'fare-kac-7':  (1.1, 'a small mouse running away in bursts, patter pause patter, squeaking'),
+ 'fare-kac-8':  (0.5, 'one mouse bolting away, super fast pitter patter and a tiny squeak'),
+ 'fare-kac-9':  (1.0, 'a mouse scrabbling and scurrying away with a rising squeak'),
+ 'fare-kac-10': (1.2, 'a family of mice scurrying off, overlapping patter and chirpy squeaks'),
  # çevre (yakındayken alçak sesle döngü)
  'selale':      (4.0, 'small waterfall gentle rushing water, seamless loop'),
  'lav':         (3.0, 'lava bubbling softly, thick blub blub pops, seamless loop'),
@@ -75,9 +96,10 @@ S = {
  'hy-kemirgen-2':  (0.8, 'a hedgehog soft snuffle and tiny squeak, leaves rustle'),
 }
 os.makedirs(CIKTI, exist_ok=True)
-# argümansız: eski canlı sesler; 'hayvan': yalnız gezen hayvan sesleri (hy-*); ad verilirse yalnız o (kredi harcar)
+# argümansız: eski canlı sesler; 'hayvan': yalnız gezen hayvan sesleri (hy-*); 'fare': 10+10 fare çeşidi; ad verilirse yalnız o (kredi harcar)
 if sys.argv[1:] == ['hayvan']: sec = [k for k in S if k.startswith('hy-')]
-else: sec = sys.argv[1:] or [k for k in S if not k.startswith('hy-')]
+elif sys.argv[1:] == ['fare']: sec = [k for k in S if k.startswith(('fare-cik-', 'fare-kac-'))]
+else: sec = sys.argv[1:] or [k for k in S if not k.startswith(('hy-', 'fare-cik-', 'fare-kac-'))]
 for k in sec:
     d, t = S[k]
     r = urllib.request.Request('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128',

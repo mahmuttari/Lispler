@@ -280,10 +280,10 @@ function yuvaCanliKacir(st) {
       c.yon = dx < 0 ? -1 : 1;
     }
   }
-  // SES1: kaçış sesi (fare/yarasa varsa), kaçış başına bir kez; perde ±%8
+  // SES1: kaçış sesi (fare/yarasa varsa), kaçış başına bir kez; FSE1: 10 sürümden torba, perde ±%7
   if (typeof audio !== "undefined" && audio.canliSes) {
     const yvv = st.yv || { x: 0, y: 0 };
-    if (st.critterlar.some((c) => c.tur === "fare")) audio.canliSes("fare-kac", yvv.x, yvv.y, 0.55, 1 + yuvaCanliAr(-0.08, 0.08));
+    if (st.critterlar.some((c) => c.tur === "fare")) audio.canliSes("fare-kac", yvv.x, yvv.y, 0.55, 1 + yuvaCanliAr(-0.07, 0.07), st.yv || st);
     if (st.critterlar.some((c) => c.tur === "yarasa")) audio.canliSes("yarasa-kac", yvv.x, yvv.y, 0.45, 1 + yuvaCanliAr(-0.08, 0.08));
   }
 }
@@ -577,7 +577,7 @@ function yuvaCanlilariGuncelle(dt) {
         const simdi = performance.now();
         if (st.fareCikSonra == null) st.fareCikSonra = simdi + (6 + yuvaCanliRnd(idx, 4100) * 6) * 1000;
         else if (simdi >= st.fareCikSonra) {
-          audio.canliSes("fare-cik", yv.x, yv.y, 0.25);
+          audio.canliSes("fare-cik", yv.x, yv.y, 0.25, 1 + yuvaCanliAr(-0.07, 0.07), yv);
           st.fareCikSonra = simdi + (6 + yuvaCanliRnd(idx, 4101) * 6) * 1000;
         }
       }

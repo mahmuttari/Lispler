@@ -9,6 +9,11 @@ const HIKAYE_SESLERI = ["hatira", "sahne", "dogru", "yanlis", "kopru-ac", "kopru
 const CANLI_SESLERI = ["panda", "komodo", "ejder-alev", "leylek", "fil", "penguen", "lemur", "zurafa",
   "flamingo", "gelada", "deve", "tavus", "kaplan", "kunduz", "aksolotl", "lama", "papagan", "yavru-ejder", "fare-kac", "yarasa-kac",
   "fare-cik", "selale", "lav", "timsah"];
+// FSE1: fare çeşitleri. "fare-cik" ve "fare-kac" adları 10'ar sürüme (fare-cik-1..10) açılır; sürümler 4 sn sonra
+// diğer canlı seslerle birlikte yüklenir. Eski iki dosya yalnız hiçbir sürüm yüklenmediyse yedek olarak çalar.
+const FARE_SURUM = 10;
+const FARE_VARYANT = { "fare-cik": "fare-cik-", "fare-kac": "fare-kac-" };
+for (const ad of Object.keys(FARE_VARYANT)) for (let i = 1; i <= FARE_SURUM; i++) CANLI_SESLERI.push(FARE_VARYANT[ad] + i);
 const audio = {
   ctx: null,
   enabled: true,
@@ -22,6 +27,41 @@ const audio = {
   _ortam: { selale: null, lav: null }, // SES1: döngüsel ortam kaynakları
   _ortamBolum: 0,
   _canliRnd: 123456789, // SES1: tohumlu sayaç (Math.random yok)
+  _fareTorba: new WeakMap(), // FSE1: yuva (anahtar nesne) başına { "fare-cik": {...}, "fare-kac": {...} } karıştırma torbası
+  _fareGenel: {},            // FSE1: anahtarsız çağrılar için ortak torba
+  // FSE1: bir sonraki sürüm numarası (1..10); torba boşalınca yeniden karıştırılır, yeni torbanın ilki öncekinin sonuncusu olamaz.
+  // tuket=false: yalnız bakar (çalma reddedilirse sıra yanmaz). Yüklü olmayan sürüm atlanır; hiçbiri yüklü değilse 0.
+  fareSurum(ad, anahtar, tuket = true) {
+    const on = FARE_VARYANT[ad];
+    if (!on) return 0;
+    let kap = anahtar && typeof anahtar === "object" ? this._fareTorba.get(anahtar) : this._fareGenel;
+    if (!kap) { kap = {}; this._fareTorba.set(anahtar, kap); }
+    let K = kap[ad];
+    if (!K) K = kap[ad] = { torba: [], son: 0 };
+    if (!K.torba.length) {
+      const t = [];
+      for (let i = 1; i <= FARE_SURUM; i++) t.push(i);
+      for (let i = t.length - 1; i > 0; i--) { // Fisher-Yates, tohumlu sayaç
+        this._canliRnd = (Math.imul(this._canliRnd, 1103515245) + 12345) >>> 0;
+        const j = (this._canliRnd >>> 8) % (i + 1);
+        const x = t[i]; t[i] = t[j]; t[j] = x;
+      }
+      if (t[t.length - 1] === K.son) { const x = t[0]; t[0] = t[t.length - 1]; t[t.length - 1] = x; } // torba sondan çekilir
+      K.torba = t;
+    }
+    for (let i = K.torba.length - 1; i >= 0; i--) {
+      if (!this.samples["c:" + on + K.torba[i]]) continue; // henüz yüklenmemiş: bir sonrakine bak
+      const n = K.torba[i];
+      if (tuket) { K.torba.splice(i, 1); K.son = n; }
+      return n;
+    }
+    // torbada yüklü sürüm kalmadı (kısmen yüklü): yüklü sürüm varsa torbayı yenile; hiç yoksa 0 (eski dosya yedek)
+    let yuklu = false;
+    for (let i = 1; i <= FARE_SURUM; i++) if (this.samples["c:" + on + i]) { yuklu = true; break; }
+    if (!yuklu) return 0;
+    K.torba = [];
+    return this.fareSurum(ad, anahtar, tuket);
+  },
   _v(cat) { const v = this.volumes && this.volumes[cat]; return v == null ? 1 : v; },
   init() {
     if (this.ctx) {
@@ -183,10 +223,13 @@ const audio = {
     return this.playSample("h:" + ad, (vol == null ? 0.6 : vol) * this._v("sfx"));
   },
   // SES1: dünya noktasından canlı ses. En çok 450 ms'de bir aynı ses, aynı anda en çok 3 kaynak.
-  canliSes(ad, x, y, temel = 0.55, perde = 1) {
+  // FSE1: fare adları (fare-cik, fare-kac) 10 sürümden birine açılır; anahtar (yuva nesnesi) o yuvanın torbasını seçer.
+  // Hız sınırı çeşitten bağımsızdır (grup adıyla): aynı grup 450 ms'de bir.
+  canliSes(ad, x, y, temel = 0.55, perde = 1, anahtar = null) {
     if (!this.enabled || !this.ctx) return false;
     if (typeof game === "undefined" || !game || !game.running || game.paused || game.menude) return false;
-    const buf = this.samples["c:" + ad];
+    const surum = FARE_VARYANT[ad] ? this.fareSurum(ad, anahtar, false) : 0;
+    const buf = this.samples["c:" + (surum ? FARE_VARYANT[ad] + surum : ad)];
     if (!buf) return false;
     const W = game.W || 0, H = game.H || 0, cam = game.camera || { x: 0, y: 0 };
     const p = game.player && !game.player.dead ? game.player : null;
@@ -198,10 +241,11 @@ const audio = {
     if (now - (this._canliSon[ad] || -1e9) < 450) return false;
     if (this._canliAktif >= 3) return false;
     this._canliSon[ad] = now;
+    if (surum) this.fareSurum(ad, anahtar, true); // çalma kesinleşti: torbadan düş
     const src = this.ctx.createBufferSource();
     const gain = this.ctx.createGain();
     src.buffer = buf;
-    if (perde !== 1 && src.playbackRate) src.playbackRate.value = perde; // YUV3: kaçış sesi perdesi ±%8
+    if (perde !== 1 && src.playbackRate) src.playbackRate.value = perde; // YUV3: kaçış sesi perdesi (fare için FSE1: ±%7)
     gain.gain.setValueAtTime(vol, this.ctx.currentTime);
     src.connect(gain);
     let node = gain;

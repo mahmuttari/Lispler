@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 1 Aralık 2026 gece geç (bulut) — dalda, YAYINLANMADI (3.24.1 sonrası)
+- PRT1 (f377ebd): bölüm geçiş portalı tamamen kodla (kullanıcı istisnası: "kodlarla, resimlerle değil").
+- KYL1 (43b2aa3): menü kayan yıldızına CSS ile animasyonlu kuyruk. YRS1 (ae31d1b): yarasalar kanat çırpar (resim iki kanada bölünür).
+- DON2 (3594b9b): hafif donma nedenleri: her karede HUD yazımı + oyun ortasında ilk kez hazırlıklar (elit bandı, nehir şeritleri).
+  Telefonda bakılacak: 3D poz pişirmenin GPU okuması, çöp toplama, AKI1 45 ms vuruş duraksaması (kullanıcıya soruldu).
+- ADM1 (8258aa3→cc404d3): adım yola bağlı + ayak sabitleme (8 kare kalır), destek ayağı kayması ≤ 1,14 px.
+- Deneme sayfası sürüm 91 (hepsi dahil). Sonraki Play sürümü versionCode 66.
+
 ## 1 Aralık 2026 gece (bulut) — 3.24.0 (64) YAYINLANDI; MEN4 dalda (sonraki sürüm)
 - 3.24.0 kullanıcının "Yayınla" komutuyla üretime %100 yüklendi, incelemeye gönderildi (koşu 46617990373, AAB 46606825545,
   6f674a6). İçerik: BEC1 (elle nişan, elit hayaletler), BEC2 (dondurma nişanı, boss vuruş ödülü).

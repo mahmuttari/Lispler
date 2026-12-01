@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 1 Aralık 2026 akşam (bulut) — beceri güncellemesi (BEC1, BEC2) dalda, kurallar YAYINLANDI, uygulama sürümü bekliyor
+- BEC1 (d883a93…d0182c1): elle nişan (bomba, şimşek, roket; sürükle-bırak, klavye 1-2-3) + her bölgede bir elit hayalet (8 tür,
+  www/elit-hayalet.js, gorsel/BECERI-SARTNAME.md). BEC2 (e398bf0): dondurmaya alan nişanı (5 sn), boss canının her %20'sinde
+  2 para (en çok 4 kez). Süreli silah araştırması: hata yok; sandıktan bulunan silahlar 45/30 sn süreli, çalışıyor.
+- Firebase kuralları 1 Aralık'ta kullanıcının "1 yayınla" onayıyla yayınlandı (koşu 46584337614): elit alanları ve stun 0–5000.
+- Kullanıcı kararları: karışık odada eski istemcinin elite kalkansız vurması kabul ("sen bildiğin gibi yap"); elit ödülü yeterli.
+- Uygulama sürümü (3.24.0, versionCode 64) henüz yapılmadı; kullanıcı "yayınla" derse. glg1 (a) Ponko gölgesi 2,4 px açık.
+
 ## 1 Aralık 2026 (bulut) — 3.23.0 (63) yayınlandı
 - Kullanıcının "Yayınla" komutuyla üretime %100 yüklendi ve incelemeye gönderildi (koşu 46570675973, AAB derleme 46566658044, 4908f44).
   İçerik: gezen hayvanlar + ElevenLabs sesleri, çevrimiçi akıcılık (ONL1, ONL2), 3D2 avcılar ve bot, iki sürümlü müzik (MUZ2), YUV3.

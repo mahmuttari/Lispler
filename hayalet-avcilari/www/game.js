@@ -64,17 +64,66 @@ const audio = {
     if (!p && !game.camera) return null;
     const lx = p ? p.x : cam.x + W / 2, ly = p ? p.y : cam.y + H / 2;
     const d = Math.hypot(x - lx, y - ly);
-    // Kazanç: 160 px'e kadar tam; ötesinde ters uzaklık; 1100-1400 arası sıfıra iner
-    let kazanc = d <= 160 ? 1 : 160 / d;
-    if (d >= 1400) kazanc = 0;
-    else if (d > 1100) kazanc *= (1400 - d) / 300;
+    // Kazanç (SES3, dik eğri): 140 px'e kadar tam; ötesinde (140/d)^1,6 (300 px ≈ 0,30; 400 px ≈ 0,19; 600 px ≈ 0,09);
+    // 900 px'ten sonra ayrıca sıfıra doğru söner, 1100 px ve ötesi 0 (çalmaz)
+    let kazanc = d <= 140 ? 1 : Math.pow(140 / d, 1.6);
+    if (d >= 1100) kazanc = 0;
+    else if (d > 900) kazanc *= (1100 - d) / 200;
     // Yön: tam sağ/sol değil, en çok 0,85
     const pan = Math.max(-1, Math.min(1, (x - lx) / (W * 0.6))) * 0.85;
     // Uzaktaki ses boğuk gelir: alçak geçiren süzgeç 18 kHz'den 1,2 kHz'e logaritmik iner
-    const kesim = d <= 160 ? 18000 : d >= 1100 ? 1200 : 18000 * Math.pow(1200 / 18000, (d - 160) / 940);
+    const kesim = d <= 140 ? 18000 : d >= 1100 ? 1200 : 18000 * Math.pow(1200 / 18000, (d - 140) / 960);
     return { kazanc, pan, kesim };
   },
-  playSample(key, vol, konum) {
+  // SES3: canlı konumlu sesler. Başlangıçta bir kez hesaplanan kazanç/yön, çok saniyelik hayalet sesi sürerken
+  // hayalet yaklaşıp uzaklaşınca bayatlıyordu. Artık her ses bir "izle" nesnesini ({x, y, hp}) izler;
+  // sesGuncelle() ~50 ms'de bir değerleri yeniden hesaplar, setTargetAtTime ile yumuşak uygular.
+  _sesler: [],           // etkin konumlu sesler { src, gain, pan, suzgec, vol, izle }
+  _sesSon: 0,
+  SES_EN_COK: 6,
+  _izleCanli(izle) {
+    if (!izle) return false;
+    if (izle.hp != null && izle.hp <= 0) return false;
+    return typeof game !== "undefined" && !!game && !!game.ghosts && game.ghosts.indexOf(izle) >= 0;
+  },
+  _sesBitir(S, sonum) {
+    if (S.bitti) return;
+    S.bitti = true;
+    const i = this._sesler.indexOf(S);
+    if (i >= 0) this._sesler.splice(i, 1);
+    const t = this.ctx ? this.ctx.currentTime : 0;
+    if (sonum && this.ctx) {
+      // ölen hayaletin sesi 0,15 sn'de söner, sonra kaynak durur
+      if (S.gain.gain.setTargetAtTime) S.gain.gain.setTargetAtTime(0, t, 0.05);
+      else S.gain.gain.setValueAtTime(0, t);
+      try { S.src.stop(t + 0.2); } catch (e) {}
+    } else {
+      try { S.src.stop(); } catch (e) {}
+    }
+  },
+  sesGuncelle(zorla) {
+    const L = this._sesler;
+    if (!L.length) return;
+    if (!this.enabled || !this.ctx || typeof game === "undefined" || !game || !game.running) {
+      while (L.length) this._sesBitir(L[L.length - 1], false);
+      return;
+    }
+    const now = performance.now();
+    if (!zorla && now - this._sesSon < 50) return;
+    this._sesSon = now;
+    const t = this.ctx.currentTime;
+    for (let i = L.length - 1; i >= 0; i--) {
+      const S = L[i];
+      if (!this._izleCanli(S.izle)) { this._sesBitir(S, true); continue; }
+      const k = this.konumSesi(S.izle.x, S.izle.y);
+      if (!k) continue;
+      const g = S.vol * k.kazanc;
+      if (S.gain.gain.setTargetAtTime) S.gain.gain.setTargetAtTime(g, t, 0.06); else S.gain.gain.setValueAtTime(g, t);
+      if (S.suzgec) { if (S.suzgec.frequency.setTargetAtTime) S.suzgec.frequency.setTargetAtTime(k.kesim, t, 0.06); else S.suzgec.frequency.setValueAtTime(k.kesim, t); }
+      if (S.pan) { if (S.pan.pan.setTargetAtTime) S.pan.pan.setTargetAtTime(k.pan, t, 0.06); else S.pan.pan.setValueAtTime(k.pan, t); }
+    }
+  },
+  playSample(key, vol, konum, izle) {
     if (!this.enabled || !this.ctx) return false;
     const buf = this.samples[key];
     if (!buf) return false;
@@ -83,29 +132,37 @@ const audio = {
     const src = this.ctx.createBufferSource();
     const gain = this.ctx.createGain();
     src.buffer = buf;
+    let suzgec = null, panci = null;
     if (!konum) {
       gain.gain.setValueAtTime(vol, this.ctx.currentTime);
       src.connect(gain).connect(this.ctx.destination);
     } else {
       // SES2: kaynak → süzgeç → (varsa) sağ-sol → kazanç → çıkış
-      const suzgec = this.ctx.createBiquadFilter();
+      suzgec = this.ctx.createBiquadFilter();
       suzgec.type = "lowpass";
       suzgec.frequency.setValueAtTime(konum.kesim, this.ctx.currentTime);
       gain.gain.setValueAtTime(vol * konum.kazanc, this.ctx.currentTime);
       src.connect(suzgec);
       let dugum = suzgec;
       if (this.ctx.createStereoPanner) {
-        const pan = this.ctx.createStereoPanner();
+        const pan = panci = this.ctx.createStereoPanner();
         pan.pan.setValueAtTime(konum.pan, this.ctx.currentTime);
         dugum.connect(pan);
         dugum = pan;
       }
       dugum.connect(gain).connect(this.ctx.destination);
     }
+    if (konum && izle) {
+      // SES3: en çok SES_EN_COK canlı ses; doluysa en eskisi söndürülür
+      if (this._sesler.length >= this.SES_EN_COK) this._sesBitir(this._sesler[0], true);
+      const S = { src, gain, pan: panci, suzgec, vol, izle, bitti: false };
+      this._sesler.push(S);
+      src.onended = () => { if (!S.bitti) { S.bitti = true; const i = this._sesler.indexOf(S); if (i >= 0) this._sesler.splice(i, 1); } try { src.disconnect(); gain.disconnect(); } catch (e) {} };
+    }
     src.start();
     return true;
   },
-  smallGhost(x, y) {
+  smallGhost(x, y, izle) {
     // SES2: konum verilmişse duyulmayan uzak hayalet çalmaz ve kısıt yemez
     const konum = x == null || y == null ? null : this.konumSesi(x, y);
     if (konum && !(konum.kazanc > 0)) return;
@@ -113,14 +170,14 @@ const audio = {
     const now = performance.now();
     if (now - this._lastSmallGhost < 250) return;
     this._lastSmallGhost = now;
-    this.playSample("smallGhost", 0.45 * this._v("ghost"), konum || undefined);
+    this.playSample("smallGhost", 0.45 * this._v("ghost"), konum || undefined, izle);
   },
   // duyuru: boss doğuş anonsu; çok uzakta bile çok kısık duyulur (ekranda "BOSS!" yazısı da çıkar)
-  bigGhost(x, y, duyuru) {
+  bigGhost(x, y, duyuru, izle) {
     const konum = x == null || y == null ? null : this.konumSesi(x, y);
-    if (konum && duyuru && konum.kazanc < 0.12) konum.kazanc = 0.12;
+    if (konum && duyuru && konum.kazanc < 0.12) { konum.kazanc = 0.12; izle = undefined; } // duyuru: sabit asgari düzey, canlı izlenmez
     if (konum && !(konum.kazanc > 0)) return; // duyulmayan boss için bip yedeği de çalmaz
-    if (!this.playSample("bigGhost", 0.8 * this._v("ghost"), konum || undefined)) this.boss();
+    if (!this.playSample("bigGhost", 0.8 * this._v("ghost"), konum || undefined, izle)) this.boss();
   },
   hikayeSes(ad, vol) {
     return this.playSample("h:" + ad, (vol == null ? 0.6 : vol) * this._v("sfx"));
@@ -194,6 +251,7 @@ const audio = {
     else O.gain.gain.setValueAtTime(hedef, this.ctx.currentTime);
   },
   ortamGuncelle() {
+    this.sesGuncelle(); // SES3: konumlu hayalet seslerini güncel konuma göre ayarla
     if (!this.enabled || !this.ctx) { this._ortamlariDurdur(); return; }
     if (typeof game === "undefined" || !game || !game.running || game.paused || game.menude) { this._ortamlariDurdur(); return; }
     if (this._ortamBolum !== game.level) { this._ortamlariDurdur(); this._ortamBolum = game.level; }
@@ -8035,10 +8093,10 @@ function gameLoop(now, no) {
 function hayaletSesi(g, now) {
   if (!g.nextSound || now < g.nextSound) return;
   if (g.isBoss) {
-    audio.bigGhost(g.x, g.y);
+    audio.bigGhost(g.x, g.y, false, g);
     g.nextSound = now + 3000;
   } else {
-    audio.smallGhost(g.x, g.y);
+    audio.smallGhost(g.x, g.y, g);
     g.nextSound = now + 10000;
   }
 }

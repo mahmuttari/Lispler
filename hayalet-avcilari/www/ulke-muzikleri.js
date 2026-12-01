@@ -14,8 +14,14 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/AR-1-dongu.ogg", bas: 0.1125, son: 31.69685, giris: "muzik/AR-1-giris.ogg", girisSure: 5.4028, tempo: 99.0 },
       { dongu: "muzik/AR-2-dongu.ogg", bas: 0.1125, son: 33.70679, giris: "muzik/AR-2-giris.ogg", girisSure: 5.426, tempo: 100.03 },
   ] },
-  BD: { dongu: "muzik/BD-dongu.ogg", bas: 0.1, son: 30.93983, giris: "muzik/BD-giris.ogg", girisSure: 5.0777, tempo: 93.16 },
-  BR: { dongu: "muzik/BR-dongu.ogg", bas: 0.1025, son: 31.32002, giris: "muzik/BR-giris.ogg", girisSure: 5.1474, tempo: 92.15 },
+  BD: { surumler: [
+      { dongu: "muzik/BD-1-dongu.ogg", bas: 0.1075, son: 27.16502, giris: "muzik/BD-1-giris.ogg", girisSure: 5.3796, tempo: 115.37 },
+      { dongu: "muzik/BD-2-dongu.ogg", bas: 0.1, son: 28.38485, giris: "muzik/BD-2-giris.ogg", girisSure: 5.2635, tempo: 118.69 },
+  ] },
+  BR: { surumler: [
+      { dongu: "muzik/BR-1-dongu.ogg", bas: 0.1025, son: 32.19579, giris: "muzik/BR-1-giris.ogg", girisSure: 5.2402, tempo: 134.66 },
+      { dongu: "muzik/BR-2-dongu.ogg", bas: 0.105, son: 28.51944, giris: "muzik/BR-2-giris.ogg", girisSure: 5.1938, tempo: 135.25 },
+  ] },
   CA: { surumler: [
       { dongu: "muzik/CA-1-dongu.ogg", bas: 0.1, son: 29.84754, giris: "muzik/CA-1-giris.ogg", girisSure: 5.1707, tempo: 121.0 },
       { dongu: "muzik/CA-2-dongu.ogg", bas: 0.1025, son: 29.61071, giris: "muzik/CA-2-giris.ogg", girisSure: 5.1474, tempo: 122.12 },

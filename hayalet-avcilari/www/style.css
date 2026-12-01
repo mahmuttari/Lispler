@@ -2424,6 +2424,24 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 }
 .dekor-yarasa { position: absolute; top: 22%; left: -8%; width: 46px; height: 38px; animation: yarasaUcus 8s linear infinite; }
 .dekor-yarasa .menu-resim { width: 100%; height: 100%; object-fit: contain; display: block; }
+/* YRS1: menü yarasası kanat çırpar. Aynı resim üç kez basılır; kanat kırpmaları omuz ekseninde döner (aşağı vuruş hızlı, yukarı yavaş). */
+.dekor-yarasa .yar-g { position: relative; display: block; width: 100%; height: 100%; animation: yarGovde 0.1s linear infinite; }
+.dekor-yarasa .yar-g .menu-resim { position: absolute; inset: 0; }
+.dekor-yarasa .yar-sol { clip-path: inset(0 62% 0 0); transform-origin: 33% 48%; animation: yarSol 0.1s linear infinite; }
+.dekor-yarasa .yar-sag { clip-path: inset(0 0 0 62%); transform-origin: 67% 48%; animation: yarSag 0.1s linear infinite; }
+.dekor-yarasa .yar-govde { clip-path: inset(0 33% 0 33%); }
+@keyframes yarSol { 0%, 100% { transform: rotate(38deg); } 35% { transform: rotate(-38deg); } }
+@keyframes yarSag { 0%, 100% { transform: rotate(-38deg); } 35% { transform: rotate(38deg); } }
+@keyframes yarGovde { 0%, 100% { transform: translateY(2px); } 35% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) {
+  /* az hareket: kanatlar yavaş ve küçük çırpar, hızlı titreşim yok */
+  .dekor-yarasa .yar-g { animation-duration: 1.6s !important; }
+  .dekor-yarasa .yar-sol, .dekor-yarasa .yar-sag { animation-duration: 1.6s !important; }
+  .dekor-yarasa .yar-sol { animation-name: yarSolAz !important; }
+  .dekor-yarasa .yar-sag { animation-name: yarSagAz !important; }
+  @keyframes yarSolAz { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(-14deg); } }
+  @keyframes yarSagAz { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+}
 @keyframes yarasaUcus {
   0% { transform: translate(0, 0) scaleX(1); }
   25% { transform: translate(28vw, 6vh) scaleX(1); }

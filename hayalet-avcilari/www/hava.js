@@ -15,7 +15,7 @@ const HAVA = {
   suruAra: [6, 12],      // iki yarasa sürüsü arası (sn)
   suruBoy: [5, 9],      // sürüdeki yarasa sayısı
   yarasaHiz: [110, 131],  // px/sn (sürü tabanı; YUV3: eski 170-240 çok hızlıydı; bireysel ±%18 ile 105-155 civarı)
-  yarasaKanat: [14, 17],  // kanat çırpma hızı (rad/sn; eski 22)
+  yarasaKanat: [69, 94],  // YRS1: kanat çırpma hızı (rad/sn = 11-15 Hz; eski 14-17 rad/sn ≈ 2,5 Hz gözle görülmüyordu)
   bulutAra: [22, 38],     // iki gezgin bulut arası (sn)
   bulutHiz: [38, 58],     // gezgin bulut hızı (px/sn)
   simsekAra: [2.6, 5.5],  // gezgin bulutta iki şimşek arası (sn)
@@ -189,7 +189,10 @@ function havaGuncelle(dt) {
     b.s += b.hiz * dt;
     b.y0 += b.egim * b.hiz * dt;
     b.faz += dt * 3;
-    b.kanat += dt * b.kanatHiz;
+    // YRS1: hız arttıkça sık çırpar; ara sıra kısa süzülme (yavaş, küçük çırpış). Az hareket: yumuşak ve yavaş.
+    const suz = Math.max(0, Math.sin(b.faz * 0.45 + b.kanatHiz) - 0.55) / 0.45; // 0 (çırpıyor) .. 1 (süzülüyor)
+    b.kanatGen = havaAzHareket() ? 0.45 : 1 - 0.7 * suz;
+    b.kanat += dt * b.kanatHiz * (havaAzHareket() ? 0.09 : (1 - 0.65 * suz) * (0.85 + 0.3 * b.hiz / 120));
     const u = Math.min(1, b.s / b.uzun);
     const yolOfs = b.yol === 1 ? b.genlik * Math.sin(Math.PI * u) : b.yol === 2 ? Math.abs(b.genlik) * 0.8 * (1 - Math.cos(2 * Math.PI * u)) * 0.5 : 0;
     b.y = b.y0 + yolOfs + Math.sin(b.faz) * b.dalga * (b.yol === 0 ? 1 : 0.35);
@@ -307,21 +310,42 @@ function bulutYagmurCiz(ctx, bl) {
 }
 
 // ---------- çizim ----------
+// YRS1: kod güdümlü kanat çırpışı. ChatGPT yarasa karesi (an-yarasa-2) gövde bandı ve iki kanat yarısına bölünür; kanat
+// yarıları omuz eksenleri çevresinde döner. Aşağı vuruş hızlı (%35), yukarı vuruş yavaş; gövde vuruşun tersine hafif sallanır.
+// Kare başına nesne üretilmez; drawImage kaynak dikdörtgenleriyle bölünür (kırpma yok).
+const YRS_OMUZ_X = 0.37, YRS_OMUZ_Y = 0.42, YRS_KANAT_SINIR = 0.43, YRS_GOVDE_A = 0.34, YRS_GOVDE_B = 0.66;
+function yarasaKanatDalga(faz) { // faz: radyan; dönüş +1 (kanatlar tam yukarı) .. -1 (tam aşağı)
+  let p = (faz / 6.283185307179586) % 1; if (p < 0) p += 1;
+  const u = p < 0.35 ? (p / 0.35) * 0.5 : 0.5 + ((p - 0.35) / 0.65) * 0.5;
+  return Math.cos(u * 6.283185307179586);
+}
+// (x, y, w, h): karenin oturacağı kutu. gen: çırpış genliği çarpanı (0-1). false dönerse çizim yapılmadı.
+function yarasaKanatCiz(ctx, faz, x, y, w, h, gen) {
+  const im = typeof gorsel === "function" ? (gorsel("an-yarasa-2") || gorsel("yarasa")) : null;
+  if (!im) return false;
+  const sw = im.naturalWidth, sh = im.naturalHeight;
+  const dalga = yarasaKanatDalga(faz), a = dalga * 0.72 * gen; // en çok ±41°
+  const oy = y + dalga * h * 0.07 * gen; // kanat yukarıyken gövde biraz aşağıda
+  const ox = x + w * YRS_OMUZ_X, ox2 = x + w * (1 - YRS_OMUZ_X), py = oy + h * YRS_OMUZ_Y;
+  const kw = w * YRS_KANAT_SINIR, ksw = sw * YRS_KANAT_SINIR, kx = Math.cos(a * 0.55); // kanat dönerken hafif kısalır
+  ctx.save();
+  ctx.translate(ox, py); ctx.rotate(a); ctx.scale(kx, 1); // sol kanat
+  ctx.drawImage(im, 0, 0, ksw, sh, -w * YRS_OMUZ_X, -h * YRS_OMUZ_Y, kw, h);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(ox2, py); ctx.rotate(-a); ctx.scale(kx, 1); // sağ kanat
+  ctx.drawImage(im, sw * (1 - YRS_KANAT_SINIR), 0, ksw, sh, w * (YRS_OMUZ_X - YRS_KANAT_SINIR), -h * YRS_OMUZ_Y, kw, h);
+  ctx.restore();
+  ctx.drawImage(im, sw * YRS_GOVDE_A, 0, sw * (YRS_GOVDE_B - YRS_GOVDE_A), sh, x + w * YRS_GOVDE_A, oy, w * (YRS_GOVDE_B - YRS_GOVDE_A), h);
+  return true;
+}
+
 function yarasaCiz(ctx, b) {
   const s = 9 * b.boy, cirp = Math.sin(b.kanat);
   ctx.save();
   ctx.translate(b.x, b.y);
   ctx.scale(b.yon, 1);
-  const kare = typeof animHazir === "function" && animHazir("yarasa") ? (cirp > 0.33 ? 1 : cirp < -0.33 ? 3 : 2) : 0;
-  if (kare) { // ChatGPT kanat kareleri (N11): yukarı, düz, aşağı
-    animGovdeCiz(ctx, "yarasa", kare, -2.3 * s, -0.95 * s, 4.6 * s, 1.6 * s, false);
-    ctx.restore();
-    return;
-  }
-  if (typeof gorsel === "function" && gorsel("yarasa")) {
-    // ChatGPT görseli: kanat çırpışı dikey basılmayla (kare kareler yoksa)
-    ctx.scale(1, 0.72 + 0.28 * Math.abs(cirp));
-    gorselKutuya(ctx, "yarasa", -2.3 * s, -0.95 * s, 4.6 * s, 1.6 * s);
+  if (yarasaKanatCiz(ctx, b.kanat, -2.1 * s, -1.05 * s, 4.2 * s, 4.2 * s * 66 / 128, b.kanatGen === undefined ? 1 : b.kanatGen)) {
     ctx.restore();
     return;
   }

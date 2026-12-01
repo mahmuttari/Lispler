@@ -625,10 +625,22 @@ function yuvaCanliYarasaCiz(ctx, c) {
   if (c.durum === "kac" && !c.red) ctx.scale(1.3 * c.boy, 1.3 * c.boy);
   if (c.olcek && c.olcek !== 1) ctx.scale(c.olcek, c.olcek);
   let resimli = false;
-  if (typeof animHazir === "function" && typeof animCiz === "function" && typeof animDongu === "function" && animHazir("yarasa") >= 3) {
+  // YRS1: kod güdümlü kanat çırpışı (hava.js yarasaKanatCiz): kişisel hız 11-15 Hz, süzülme anlarında küçük/yavaş çırpış;
+  // az hareket tercihinde yumuşak ve yavaş. Kutu animCiz'deki gibi 34x14'e sığar (kare oranı korunur).
+  if (typeof yarasaKanatCiz === "function") {
+    const az = yuvaCanliAzHareket();
+    if (!c.kHz) c.kHz = 11 + ((c.faz * 7.3) % 1 + 1) % 1 * 4; // yuva başına sabit (kare başına üretim yok)
+    const suz = Math.max(0, Math.sin(YC.zaman * 1.3 + c.faz * 3) - 0.6) / 0.4;
+    const gen = az ? 0.45 : 1 - 0.65 * suz;
+    const hz = az ? 1.3 : c.kHz * (1 - 0.5 * suz);
+    const dtk = c.kSon === undefined ? 0 : Math.min(0.1, Math.max(0, YC.zaman - c.kSon)); // faz birikir: hız değişince sıçramaz
+    c.kSon = YC.zaman; c.kf = (c.kf === undefined ? c.faz : c.kf) + dtk * hz * 6.283185307179586;
+    resimli = yarasaKanatCiz(ctx, c.kf, -13.6, -7, 27.2, 14, gen);
+  }
+  if (!resimli && typeof animHazir === "function" && typeof animCiz === "function" && typeof animDongu === "function" && animHazir("yarasa") >= 3) {
     const k = animDongu("yarasa", YC.zaman + c.faz, 7);
     resimli = animCiz(ctx, "yarasa", k, -17, -7, 34, 14);
-  } else if (typeof gorsel === "function" && typeof gorselKutuya === "function" && gorsel("yarasa")) {
+  } else if (!resimli && typeof gorsel === "function" && typeof gorselKutuya === "function" && gorsel("yarasa")) {
     resimli = gorselKutuya(ctx, "yarasa", -17, -7, 34, 14);
   }
   if (!resimli) {

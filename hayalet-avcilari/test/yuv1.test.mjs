@@ -169,11 +169,11 @@ try {
     assert.equal(e.yedekFare, 0);
     assert.equal(e.yedekRot, 0);
   });
-  sina('(e) sahte fare kareleri çizilir (rotate yok); yarasa kareleri çizilir', () => {
+  sina('(e) sahte fare kareleri çizilir (rotate yok); yarasa kanatları döner', () => {
     assert.ok(e.fareCizilen >= 1, JSON.stringify(e));
     assert.equal(e.fareRot, 0);
     assert.ok(e.yarasaCizilen >= 1, JSON.stringify(e));
-    assert.equal(e.yarasaRot, 0);
+    assert.ok(e.yarasaRot >= 2, JSON.stringify(e)); // YRS1: yarasa kanatları omuzdan döner (kod güdümlü çırpış)
   });
 
   // (f) hareketi azalt: düz çizgide yavaşça kaçar, 0,8 sn içinde söner

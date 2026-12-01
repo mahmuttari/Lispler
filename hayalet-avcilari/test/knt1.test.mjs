@@ -71,8 +71,8 @@ async function olc(p) {
       btns: [...document.querySelectorAll('#weapon-bar .weapon-slot, #weapon-bar .weapon-more')].map((e) => ({ ...k(e), more: e.classList.contains('weapon-more') })),
       hud: ['.hud-left', '.hud-right', '#yolculuk-hud', '.pause-btn', '#boss-status'].map(gor).filter(Boolean),
       alfa: {
-        joy: alfa(getComputedStyle(document.getElementById('joystick')).backgroundColor),
-        joyHalka: alfa(getComputedStyle(document.getElementById('joystick')).borderTopColor),
+        joy: parseFloat(getComputedStyle(document.getElementById('joystick'), '::after').opacity) * parseFloat(getComputedStyle(document.getElementById('joystick')).opacity),
+        topuz: parseFloat(getComputedStyle(document.getElementById('joystick-knob')).opacity),
         slot: alfa(getComputedStyle(slot).backgroundColor),
         slotHalka: alfa(getComputedStyle(slot).borderTopColor),
         inv: alfa(getComputedStyle(document.getElementById('inv-btn')).backgroundColor),
@@ -90,16 +90,16 @@ function dogrula(o, etiket) {
   assert.ok(joy.width >= 110 && joy.width <= 145, `${etiket}: joystick çapı ${joy.width}`);
   assert.ok(joy.cy > h * 0.5, `${etiket}: joystick alt yarıda değil`);
   if (!rtl) assert.ok(joy.cx < w / 2, `${etiket}: joystick sol yarıda değil`); else assert.ok(joy.cx > w / 2, `${etiket}: joystick sağ yarıda değil`);
-  // ana eylem: karşı alt köşede, 84-96 px
-  assert.ok(inv.width >= 84 && inv.width <= 96, `${etiket}: ana düğme çapı ${inv.width}`);
+  // ana eylem: karşı alt köşede, 70-82 px (HUD2: ~%17 küçüldü)
+  assert.ok(inv.width >= 70 && inv.width <= 82, `${etiket}: ana düğme çapı ${inv.width}`);
   assert.ok(inv.cy > h * 0.5, `${etiket}: ana düğme alt yarıda değil`);
   if (!rtl) assert.ok(inv.cx > w / 2, `${etiket}: ana düğme sağ yarıda değil`); else assert.ok(inv.cx < w / 2, `${etiket}: ana düğme sol yarıda değil`);
-  // yay düğmeleri: 56-64 px, merkez ana düğmeden 95-110 px (±15 pay), ekran içinde, birbirine ve ana düğmeye binmez
+  // yay düğmeleri: 46-52 px (en az 44 dokunma alanı), merkez ana düğmeden 85-110 px (±15 pay), ekran içinde, birbirine ve ana düğmeye binmez
   assert.equal(btns.length, 4, `${etiket}: 3 slot + "⋯" bekleniyordu`);
   for (const d of btns) {
-    assert.ok(d.width >= 56 && d.width <= 64, `${etiket}: yay düğmesi ${d.width}`);
+    assert.ok(d.width >= 46 && d.width <= 52, `${etiket}: yay düğmesi ${d.width}`);
     const r = Math.hypot(d.cx - inv.cx, d.cy - inv.cy);
-    assert.ok(r >= 95 - 15 && r <= 110 + 15, `${etiket}: yay yarıçapı ${r.toFixed(0)}`);
+    assert.ok(r >= 85 - 8 && r <= 110 + 15, `${etiket}: yay yarıçapı ${r.toFixed(0)}`);
     assert.ok(d.left >= 0 && d.right <= w && d.top >= 0 && d.bottom <= h, `${etiket}: ekran dışında`);
     assert.ok(d.cy <= inv.cy + 1, `${etiket}: düğme ana düğmenin altında`);
     assert.ok(!daireCakisir(d, inv), `${etiket}: düğme ana düğmeye biniyor`);
@@ -117,8 +117,8 @@ function dogrula(o, etiket) {
   assert.ok(joy.left >= 0 && joy.right <= w && joy.bottom <= h && inv.left >= 0 && inv.right <= w && inv.bottom <= h, `${etiket}: ekran dışında`);
   // şeffaflık
   const a = o.alfa;
-  assert.ok(a.joy >= 0.2 && a.joy <= 0.4, `${etiket}: joystick zemin alfa ${a.joy}`);
-  assert.ok(a.joyHalka >= 0.25 && a.joyHalka <= 0.45, `${etiket}: joystick halka alfa ${a.joyHalka}`);
+  assert.ok(a.joy >= 0.25 && a.joy <= 0.35, `${etiket}: joystick taban saydamlığı ${a.joy}`);
+  assert.ok(a.topuz >= 0.55 && a.topuz <= 0.65, `${etiket}: topuz saydamlığı ${a.topuz}`);
   assert.ok(a.slot >= 0.35 && a.slot <= 0.45, `${etiket}: yay düğmesi zemin alfa ${a.slot}`);
   assert.ok(a.inv >= 0.35 && a.inv <= 0.45, `${etiket}: ana düğme zemin alfa ${a.inv}`);
   assert.ok(a.slotHalka > 0 && a.slotHalka <= 0.6, `${etiket}: ince halka alfa ${a.slotHalka}`);
@@ -140,14 +140,14 @@ try {
     await p.close();
   }
 
-  // 390 px ölçüler: halka 120-140, ana düğme 84-96, slot 56-64 (spesifikasyon)
+  // 390 px ölçüler: halka 120-140, ana düğme 70-82, slot 46-52 (HUD2)
   {
     const p = await sayfa('tr', 390, 844);
     const o = await olc(p);
-    sina('390 px: halka ~128, ana düğme ~88, slot ~56 px', () => {
+    sina('390 px: halka ~128, ana düğme ~74, slot ~47 px', () => {
       assert.ok(o.joy.width >= 120 && o.joy.width <= 140, `halka ${o.joy.width}`);
-      assert.ok(o.inv.width >= 84 && o.inv.width <= 96, `ana ${o.inv.width}`);
-      assert.ok(o.btns.every((d) => d.width >= 56 && d.width <= 64));
+      assert.ok(o.inv.width >= 70 && o.inv.width <= 82, `ana ${o.inv.width}`);
+      assert.ok(o.btns.every((d) => d.width >= 46 && d.width <= 52));
     });
     await p.close();
   }

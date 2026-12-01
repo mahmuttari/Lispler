@@ -44,7 +44,11 @@
   --alt: env(safe-area-inset-bottom, 0px);
   --sol: env(safe-area-inset-left, 0px);
   --sag: env(safe-area-inset-right, 0px);
+  /* HUD2: ilerleme çubuğu en üstte (yükseklik --yc-h); göstergeler, bildirimler ve güç sütunu --hud-ofs kadar aşağıdan başlar */
+  --yc-h: 20px;
+  --hud-ofs: 24px;
 }
+body.is-tablet { --yc-h: 26px; --hud-ofs: 32px; }
 
 * {
   margin: 0;
@@ -839,28 +843,6 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
 .yc-hayalet { font-style: normal; display: inline-block; width: 14px; height: 13px; line-height: 13px; vertical-align: -2px; text-align: center; overflow: hidden; }
 .yc-hayalet.yc-resim { display: inline-block; width: 14px; height: 13px; vertical-align: -2px; }
 
-.pause-btn {
-  position: absolute;
-  top: calc(8px + var(--ust));
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  background: rgba(10, 5, 24, 0.72);
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 50%;
-  cursor: pointer;
-  z-index: 10;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-}
-.pause-btn svg { width: 18px; height: 18px; display: block; }
-.pause-btn:active { transform: translateX(-50%) scale(0.92); background: rgba(10, 5, 24, 0.9); }
-
 /* ====== CEPHANE SLOTLARI ====== */
 /* Silah çubuğu: envanter düğmesinin üstünde dikey bir sütun olarak yukarı doğru büyür (ilk düğme
    envanter düğmesine en yakın, "⋯" en üstte). Sığmazsa ikinci sütun ekranın ortasına doğru açar.
@@ -1355,10 +1337,6 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
     linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)) 0 50% / 9px 2px no-repeat,
     linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)) 100% 50% / 9px 2px no-repeat;
 }
-.joystick.aktif {
-  border-color: rgba(255, 201, 77, 0.8);
-  background-color: rgba(255, 201, 77, 0.06);
-}
 
 .joystick-knob {
   position: absolute;
@@ -1436,16 +1414,7 @@ body.is-tablet .boss-status {
   padding: 8px 16px;
 }
 
-body.is-tablet .pause-btn {
-  top: calc(14px + var(--ust));
-  width: 58px;
-  height: 58px;
-}
-body.is-tablet .pause-btn svg { width: 22px; height: 22px; }
 
-body.is-tablet .yolculuk-hud {
-  top: calc(108px + var(--ust));
-}
 /* Menü/lobi/şampiyon ekranlarını da biraz büyüt */
 body.is-tablet .welcome-content,
 body.is-tablet .menu-content,
@@ -1809,9 +1778,9 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 .davet-pencere h2 { font-size: 22px; }
 .davet-pencere .arkadas-liste { text-align: start; margin: 8px 0 12px; }
 .davet-tamam { font-size: 13px; font-weight: 800; color: #4ade80; white-space: nowrap; }
-/* Davet şeridi: her ekranın üstünde, duraklat düğmesinin (12 px + 44 px) altında; toast'un (200) altında */
+/* Davet şeridi: her ekranın üstünde, ilerleme çubuğunun altında (HUD2); toast'un (200) altında */
 .davet-seridi {
-  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 64px); left: 50%; transform: translateX(-50%);
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 30px); left: 50%; transform: translateX(-50%);
   z-index: 150; display: flex; align-items: center; gap: 6px;
   width: max-content; max-width: calc(100vw - 24px);
   padding: 4px 6px; padding-inline-start: 12px; border-radius: 14px;
@@ -2848,7 +2817,6 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
   opacity: 0.7;
   transition: opacity 0.15s, border-color 0.15s;
 }
-.joystick.aktif { opacity: 1; background-color: rgba(120, 170, 255, 0.28); border-color: rgba(255, 255, 255, 0.7); }
 .joystick-knob { width: 52px; height: 52px; }
 
 .inv-btn {
@@ -3128,3 +3096,141 @@ html[dir="rtl"] .defter-fener { inset-inline-end: auto; inset-inline-start: 6px;
   #screen-menu .dekor-kayan .kayan-iz::before, #screen-menu .dekor-kayan .kayan-iz::after { animation: none !important; }
   #screen-menu .dekor-kayan { opacity: 0; }
 }
+
+/* ====== HUD2: ekran yerleşimi gözden geçirildi (kullanıcı, yatay telefon ekran görüntüsü) ======
+   1) İlerleme çubuğu ekranın en üstüne yapışık; bildirimler ve göstergeler onun altından başlar (--yc-h, --hud-ofs).
+   2) Duraklat düğmesi üst ortadan (elit bandı vb. üstünü kapatıyordu) sağ üst sayaç satırına, 👻 sayacının yanına taşındı.
+   3) Eylem düğmeleri ~%17 küçüldü; dokunma alanı 44 px'in altına inmez (görünen daire dokunma alanından küçük olabilir).
+   4) Joystick çok saydam; dokunulunca da aynı kalır (.aktif yalnız mantık için durur). Topuz tabandan ayrı saydamlıkta. */
+.hud { padding-top: calc(10px + var(--ust) + var(--hud-ofs)); }
+body.is-tablet .hud { padding: calc(18px + var(--ust) + var(--hud-ofs)) calc(22px + var(--sag)) 0 calc(22px + var(--sol)); }
+
+/* İlerleme çubuğu: üste yapışık, ortalı ince şerit (dar ekranda tam genişlik), alt köşeleri yuvarlak */
+.yolculuk-hud,
+body.is-tablet .yolculuk-hud {
+  top: var(--ust);
+  left: 50%;
+  width: min(calc(100vw - 24px - var(--sol) - var(--sag)), 520px);
+  max-width: none;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+.yc-cubuk {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  height: var(--yc-h);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+.yc-kalan {
+  display: flex; align-items: center;
+  height: var(--yc-h);
+  padding: 0 6px;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+
+/* Göstergelerin altına inen bildirimler ve güç sütunu: çubuk payı kadar aşağıda */
+.gec1-banner { top: calc(130px + var(--hud-ofs) + var(--ust)); }
+.power-bar { top: calc(126px + var(--hud-ofs) + var(--ust)); }
+body.is-tablet .power-bar { top: calc(150px + var(--hud-ofs) + var(--ust)); }
+.bnr-serit { top: calc(122px + var(--hud-ofs) + var(--ust)); }
+body.is-tablet .bnr-serit { top: calc(150px + var(--hud-ofs) + var(--ust)); }
+.toast { top: calc(132px + var(--hud-ofs) + var(--ust)); }
+body.bnr-acik .toast { top: calc(166px + var(--hud-ofs) + var(--ust)); }
+/* Elit doğuş bandı (elit-hayalet.js kendi biçimini ekler; kimlik seçicisi onu geçer): dar ekranda göstergelerin altında,
+   geniş/yatay ekranda üst ortadaki boş şeritte, çubuğun hemen altında */
+html body #elit-bant { top: calc(var(--ust) + var(--hud-ofs) + 118px); }
+@media (min-width: 600px) { html body #elit-bant { top: calc(var(--ust) + var(--yc-h) + 8px); } }
+.buf-halka { width: 40px; height: 40px; }
+body.is-tablet .buf-halka { width: 48px; height: 48px; }
+
+/* Duraklat: sağ üst sayaç satırında. Öğe 44 px dokunma alanıdır; görünen daire 34 px (sayaç yüksekliği) */
+.hud-sira { display: flex; align-items: center; gap: 4px; }
+.pause-btn {
+  position: relative;
+  flex: none;
+  width: 44px; height: 44px;
+  margin-block: -5px;
+  padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: 0;
+  color: white;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.pause-btn::before {
+  content: "";
+  position: absolute; inset: 5px;
+  border-radius: 50%;
+  background: rgba(10, 5, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.08s, background-color 0.08s;
+}
+.pause-btn svg { position: relative; width: 15px; height: 15px; display: block; }
+.pause-btn:active::before { transform: scale(0.92); background: rgba(10, 5, 24, 0.9); }
+body.is-tablet .pause-btn { width: 56px; height: 56px; margin-block: -5px; }
+body.is-tablet .pause-btn::before { inset: 5px; }
+body.is-tablet .pause-btn svg { width: 20px; height: 20px; }
+
+/* Eylem düğmeleri ~%17 küçük (56 → 47, 88 → 74); 44 px altına inmez */
+.weapon-bar { --kn-slot: 47px; }
+.weapon-bar .weapon-slot, .weapon-bar .weapon-more { font-size: 22px; }
+.weapon-bar .weapon-more { font-size: 19px; }
+.weapon-bar .weapon-slot .badge, .weapon-bar .weapon-more .badge { font-size: 11px; min-width: 18px; padding: 1px 5px; }
+.inv-btn { width: 74px; height: 74px; }
+.inv-btn .inv-badge { width: 22px; height: 22px; font-size: 12px; }
+.inv-panel { bottom: calc(106px + var(--alt)); }
+.harita-cip { width: 54px; height: 30px; }
+.harita-cip::after { inset: -7px -5px; }
+.harita-cip-tuval { width: 24px; height: 16px; }
+@media (orientation: landscape) and (min-width: 700px) {
+  .weapon-bar { --kn-slot: 50px; }
+  .weapon-slot { font-size: 24px; }
+  .inv-btn { width: 78px; height: 78px; }
+  .inv-panel { bottom: calc(112px + var(--alt)); }
+}
+body.is-tablet .weapon-bar { --kn-slot: 66px; }
+body.is-tablet .weapon-slot { font-size: 32px; }
+body.is-tablet .inv-btn { width: 100px; height: 100px; }
+body.is-tablet .inv-panel { bottom: calc(156px + var(--alt)); }
+
+/* Joystick: taban ::after katmanında %32, topuz %60 saydam; basılıyken de değişmez. Resim (--joy-resim, game.js) varsa
+   tabanda görünür. İnce koyu+açık çift halka açık ve koyu haritada okunur. */
+.joystick, body.is-tablet .joystick {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  opacity: 1;
+  transition: none;
+  isolation: isolate;
+}
+.joystick::after {
+  content: "";
+  position: absolute; inset: 0;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.32;
+  background:
+    var(--joy-resim, linear-gradient(transparent, transparent)) center / cover no-repeat,
+    radial-gradient(circle, rgba(120, 170, 255, 0.5) 0%, rgba(120, 170, 255, 0.75) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+body.is-tablet .joystick::after { border-width: 3px; }
+.joystick::before { z-index: 0; opacity: 0.3; }
+.joystick-knob { z-index: 1; opacity: 0.6; }
+/* HUD2: 💰 ile harita çipi aynı satırda (sağ sütun kısa kalır; yay düğmeleri sütuna binmez) */
+.hud-sira { flex-direction: row; }
+.hud-right .hud-sira { justify-content: flex-end; }
+/* Dar (dikey) ekranda elit bandı göstergelerin altında durur; genel bildirim onun altına iner */
+@media (max-width: 599px) {
+  .toast { top: calc(132px + var(--hud-ofs) + var(--ust) + 50px); }
+  body.bnr-acik .toast { top: calc(166px + var(--hud-ofs) + var(--ust) + 50px); }
+}
+.hud-sira .harita-cip { order: -1; }

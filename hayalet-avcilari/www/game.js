@@ -7955,17 +7955,23 @@ function ekranGorselleriKur() {
     el.style.backgroundPosition = "center";
     el.style.backgroundRepeat = "no-repeat";
   };
-  simge(document.getElementById("joystick"), "joystick-taban");
+  { // HUD2: taban resmi CSS değişkeniyle ::after katmanına gider (topuz tabandan ayrı saydamlıkta kalsın)
+    const jt = document.getElementById("joystick"), im = gorsel("joystick-taban");
+    if (jt) { if (im && im.src) jt.style.setProperty("--joy-resim", `url("${im.src}")`); else jt.style.removeProperty("--joy-resim"); }
+  }
   simge(document.getElementById("joystick-knob"), "joystick-topuz");
 }
 
 // ====== JOYSTICK ======
+// HUD2: işaretçi (pointer) olayları. Parmak joystick üzerine inince o işaretçi yakalanır (setPointerCapture) ve
+// yalnız KENDİ pointerup / pointercancel olayında bırakılır: parmak joystick'ten ya da ekrandan dışarı kaysa da yön
+// sürer (topuz halkaya kenetlenir, yön vektörden gelir). Başka parmaklar (ateş, MOBA nişanı) kendi kimlikleriyle çalışır.
 function setupJoystick() {
   const stick = document.getElementById("joystick");
   const knob = document.getElementById("joystick-knob");
   if (stick._kuruldu) return; // her oyunda yeni dinleyici eklenirse bir dokunuş N kez işlenir
   stick._kuruldu = true;
-  let touchId = null;
+  let ptr = null; // etkin işaretçi kimliği
   let centerX = 0, centerY = 0;
   // maxR: knob'un merkezden uzaklaşabileceği max yarıçap. Joystick'in gerçek boyutuna göre dinamik.
   function getMaxR() {
@@ -7974,65 +7980,60 @@ function setupJoystick() {
     return Math.max(40, Math.min(rect.width, rect.height) * 0.38);
   }
 
-  function start(e) {
-    e.preventDefault();
-    const t = e.changedTouches ? e.changedTouches[0] : e;
-    if (touchId !== null) return;
-    touchId = e.changedTouches ? t.identifier : "mouse";
-    const rect = stick.getBoundingClientRect();
-    centerX = rect.left + rect.width / 2;
-    centerY = rect.top + rect.height / 2;
-    stick.classList.add("aktif");
-    move(e);
-  }
-
-  function move(e) {
-    if (touchId === null) return;
-    e.preventDefault();
-    let cx, cy;
-    if (e.changedTouches) {
-      let found = null;
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        if (e.changedTouches[i].identifier === touchId) found = e.changedTouches[i];
-      }
-      if (!found) return;
-      cx = found.clientX; cy = found.clientY;
-    } else {
-      cx = e.clientX; cy = e.clientY;
-    }
+  function uygula(cx, cy) {
     let dx = cx - centerX;
     let dy = cy - centerY;
     const dist = Math.hypot(dx, dy);
     const maxR = getMaxR();
-    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; } // halkaya kenetle, yön vektörden
     knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
     game.inputDir.x = dx / maxR;
     game.inputDir.y = dy / maxR;
   }
 
-  function end(e) {
-    if (touchId === null) return;
-    if (e.changedTouches) {
-      let found = false;
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        if (e.changedTouches[i].identifier === touchId) found = true;
-      }
-      if (!found) return;
-    }
-    touchId = null;
+  function birak() {
+    if (ptr === null) return;
+    const id = ptr;
+    ptr = null;
+    try { if (stick.hasPointerCapture && stick.hasPointerCapture(id)) stick.releasePointerCapture(id); } catch (err) { /* yakalama yok */ }
     stick.classList.remove("aktif");
     knob.style.transform = "translate(-50%, -50%)";
     game.inputDir.x = 0;
     game.inputDir.y = 0;
   }
 
-  stick.addEventListener("touchstart", start, { passive: false });
-  stick.addEventListener("touchmove", move, { passive: false });
-  stick.addEventListener("touchend", end, { passive: false });
-  stick.addEventListener("touchcancel", end, { passive: false });
-  stick.addEventListener("mousedown", start);
-  document.addEventListener("mousemove", move);
-  document.addEventListener("mouseup", end);
+  function start(e) {
+    if (ptr !== null) return; // ikinci parmak joystick'i çalmaz
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    ptr = e.pointerId;
+    const rect = stick.getBoundingClientRect();
+    centerX = rect.left + rect.width / 2;
+    centerY = rect.top + rect.height / 2;
+    try { stick.setPointerCapture(ptr); } catch (err) { /* yakalanamazsa pencere dinleyicileri yine izler */ }
+    stick.classList.add("aktif");
+    uygula(e.clientX, e.clientY);
+  }
+
+  function move(e) {
+    if (e.pointerId !== ptr) return;
+    e.preventDefault();
+    uygula(e.clientX, e.clientY);
+  }
+
+  function end(e) {
+    if (e.pointerId !== ptr) return;
+    birak();
+  }
+
+  stick.addEventListener("pointerdown", start);
+  window.addEventListener("pointermove", move, { passive: false });
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", end);
+  // yakalama parmak kalkmadan düşerse (öğe gizlendi, ekran değişti) ya da uygulama arka plana giderse bırak
+  stick.addEventListener("lostpointercapture", (e) => { if (e.pointerId === ptr) birak(); });
+  window.addEventListener("blur", birak);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) birak(); });
 }
 
 // ====== KLAVYE (masaüstü test için) ======

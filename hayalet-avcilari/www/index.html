@@ -184,17 +184,20 @@
       <div class="yc-kalan" id="yc-kalan">👻 0</div>
     </div>
     <div class="hud-right">
-      <div class="score">👻 <span id="ghost-count">0</span></div>
-      <div class="coin">💰 <span id="run-para">0</span></div>
-      <button id="harita-cip" class="harita-cip" type="button" style="display:none" onclick="haritaCipTikla()"><canvas class="harita-cip-tuval" width="56" height="38" aria-hidden="true"></canvas><span class="harita-cip-sayi" dir="ltr">00</span></button>
+      <div class="hud-sira">
+        <button class="pause-btn" onclick="pauseGame()" aria-label="⏸"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="10.8" y="2" width="4.2" height="14" rx="1.4" fill="currentColor"/></svg></button>
+        <div class="score">👻 <span id="ghost-count">0</span></div>
+      </div>
+      <div class="hud-sira">
+        <div class="coin">💰 <span id="run-para">0</span></div>
+        <button id="harita-cip" class="harita-cip" type="button" style="display:none" onclick="haritaCipTikla()"><canvas class="harita-cip-tuval" width="56" height="38" aria-hidden="true"></canvas><span class="harita-cip-sayi" dir="ltr">00</span></button>
+      </div>
       <div id="takim" class="takim"></div>
     </div>
   </div>
 
   <!-- Çevrimiçi: host'tan bir süredir görüntü gelmiyor -->
   <div id="bekleme" class="bekleme">⏳ Host bekleniyor…</div>
-
-  <button class="pause-btn" onclick="pauseGame()" aria-label="⏸"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="10.8" y="2" width="4.2" height="14" rx="1.4" fill="currentColor"/></svg></button>
 
   <!-- Çevrimiçi Dünya Turu: hayalet olan oyuncu reklam izleyip dirilir (dunya-turu.js › turDirilTeklifi) -->
   <button id="btn-tur-diril" class="btn btn-play diril-btn" style="display:none" onclick="turDirilIzle()">🎬 Reklam izle, diril</button>
@@ -538,7 +541,7 @@
 <!-- ========== BİLGİ MESAJI ========== -->
 <div id="toast" class="toast"></div>
 
-<!-- Arkadaşın daveti (arkadaslar.js): her ekranın üstünde, duraklat düğmesinin altında -->
+<!-- Arkadaşın daveti (arkadaslar.js): her ekranın üstünde, ilerleme çubuğunun altında -->
 <div id="davet-seridi" class="davet-seridi" role="status" style="display:none"></div>
 
 <!-- Firebase Compat SDK (v8-style global API) -->

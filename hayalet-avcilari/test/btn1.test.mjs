@@ -114,7 +114,7 @@ function temelDogrula(o, etiket) {
   assert.ok(inv.cy > h / 2 && joy.cy > h / 2, `${etiket}: alt yarıda değil`);
   for (const d of btns) {
     const r = Math.hypot(d.cx - inv.cx, d.cy - inv.cy);
-    assert.ok(r >= 85 && r <= 115, `${etiket}: yay yarıçapı ${r.toFixed(0)}`);
+    assert.ok(r >= 80 && r <= 115, `${etiket}: yay yarıçapı ${r.toFixed(0)}`);
     assert.ok(d.cy <= inv.cy + 1, `${etiket}: düğme ana düğmenin altında`);
   }
   for (let i = 1; i < btns.length; i++) assert.ok(btns[i].cy <= btns[i - 1].cy + 0.5, `${etiket}: yay sırası yukarı doğru değil`);

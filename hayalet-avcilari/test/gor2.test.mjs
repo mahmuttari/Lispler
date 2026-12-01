@@ -172,13 +172,14 @@ try {
   // 5) Joystick tabanı ve topuzu
   const joystick = await p.evaluate(() => {
     const joy = document.getElementById('joystick'), knob = document.getElementById('joystick-knob');
-    joy.style.backgroundImage = ''; knob.style.backgroundImage = '';
+    // HUD2: taban resmi --joy-resim değişkeniyle ::after katmanına gider (topuz tabandan ayrı saydamlıkta kalsın)
+    joy.style.removeProperty('--joy-resim'); knob.style.backgroundImage = '';
     ekranGorselleriKur();
-    const a = { taban: joy.style.backgroundImage, topuz: knob.style.backgroundImage };
+    const a = { taban: joy.style.getPropertyValue('--joy-resim'), topuz: knob.style.backgroundImage };
     const y = __sil('joystick-');
-    joy.style.backgroundImage = ''; knob.style.backgroundImage = '';
+    joy.style.removeProperty('--joy-resim'); knob.style.backgroundImage = '';
     ekranGorselleriKur();
-    const b = { taban: joy.style.backgroundImage, topuz: knob.style.backgroundImage };
+    const b = { taban: joy.style.getPropertyValue('--joy-resim'), topuz: knob.style.backgroundImage };
     __geri(y); ekranGorselleriKur();
     return { a, b };
   });

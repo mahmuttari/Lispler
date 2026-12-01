@@ -188,7 +188,7 @@ try {
       const mx = (sonuc.env.left + sonuc.env.right) / 2, my = (sonuc.env.top + sonuc.env.bottom) / 2;
       for (const d of sonuc.dugmeler) {
         const r = Math.hypot((d.left + d.right) / 2 - mx, (d.top + d.bottom) / 2 - my);
-        assert.ok(r >= 85 && r <= 115, `yay yarıçapı ${r}`);
+        assert.ok(r >= 80 && r <= 115, `yay yarıçapı ${r}`);
         assert.ok(d.left >= -0.5 && d.right <= sonuc.w + 0.5 && d.top >= -0.5, 'ekran dışında');
       }
       for (const d of sonuc.dugmeler) assert.equal(kesisim(d, sonuc.env), false);

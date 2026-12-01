@@ -79,15 +79,15 @@ try {
 
   const kontrol = await p.evaluate(() => {
     const st = document.getElementById('joystick'), r = st.getBoundingClientRect();
-    const dok = (tur, x, y) => { const e = new Event(tur, { bubbles: true, cancelable: true }); e.changedTouches = [{ identifier: 1, clientX: x, clientY: y }]; e.touches = tur === 'touchend' ? [] : e.changedTouches; st.dispatchEvent(e); };
-    dok('touchstart', r.left + r.width / 2, r.top + r.height / 2); const aktif = st.classList.contains('aktif');
-    dok('touchmove', r.right + 40, r.top + r.height / 2); const yon = game.inputDir.x;
-    dok('touchend', r.right + 40, r.top + r.height / 2); const birakti = !st.classList.contains('aktif') && game.inputDir.x === 0;
+    const dok = (tur, x, y) => { st.dispatchEvent(new PointerEvent(tur, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', clientX: x, clientY: y })); };
+    dok('pointerdown', r.left + r.width / 2, r.top + r.height / 2); const aktif = st.classList.contains('aktif');
+    dok('pointermove', r.right + 40, r.top + r.height / 2); const yon = game.inputDir.x;
+    dok('pointerup', r.right + 40, r.top + r.height / 2); const birakti = !st.classList.contains('aktif') && game.inputDir.x === 0;
     const durak = document.querySelector('.pause-btn');
     const db = durak.getBoundingClientRect();
     return { aktif, yon, birakti, svg: !!durak.querySelector('svg'), durakBoy: [Math.round(db.width), Math.round(db.height)] };
   });
-  sina('joystick dokunulunca belirginleşir, sağa yön verir, bırakınca durur', () => {
+  sina('joystick dokunulunca etkinleşir, sağa yön verir, bırakınca durur', () => {
     assert.equal(kontrol.aktif, true); assert.equal(kontrol.yon, 1); assert.equal(kontrol.birakti, true);
   });
   sina('duraklat düğmesi çizilmiş simge, en az 44 px dokunma alanı', () => {

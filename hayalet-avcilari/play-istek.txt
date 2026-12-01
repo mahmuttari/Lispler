@@ -106,3 +106,6 @@
 
 # istek 2026-11-30: mağaza görselleri 3.22.1 ile (kullanıcının açık onayıyla: "Yayınla"; istek: "Mağaza görsellerini de yeni sürümle güncelle"); araclar/magaza-gorsel.mjs ile 7 dilde yeniden üretildi (commit 310efb4): 8 telefon ekran görüntüsü (7. kare Dünya Turu Himeji Kalesi etiketiyle, yeni 8. kare Dostluk Haritası 23/50); simge ve tanıtım görseli aynı dosyalar; yalnız mağaza görselleri, sürüme dokunmaz
 # (yapıldı 2026-11-30, koşu 46351140621: 7 dilde simge, tanıtım görseli ve 8 ekran görüntüsü (commit 310efb4) yüklendi, düzenleme onaylandı) gorsel uygula
+
+# istek 2026-12-01: 3.23.0 (63) üretime yükle, %100 yayın (status completed, kademeli değil), incelemeye gönder; yayındaki 3.22.1 (62)'nin yerini alır (kullanıcının açık onayıyla: "Yayınla"); AAB: bu dalın son başarılı hayalet-android koşusu (versionCode 63; 0050c5b derlemesi 46561314923 başarılı, sonraki commitler yalnız sınama); ülkeye has gezen hayvanlar ve sesleri, çevrimiçi akıcılık, yeni 3D avcılar ve robot, iki sürümlü ülke müzikleri, fare/yarasa kaçışları; sürüm notu 7 dilde magaza/ (en uzun es 371/500). Mağaza görselleri değişmez
+yukle yayinla uygula

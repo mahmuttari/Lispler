@@ -6,7 +6,8 @@
 - Toplu sınama: 127/137 yeşil; kalanlar önceden de kırmızı ya da yük/süre ölçümü (alti, cizim, don1, glg1 Ponko 2,4 px, muzik DE,
   pis1, uc3k, yolculuk-perf, yuv2, hrt1 C3 süresi, zem1b oran). dt1 tek başına yeşil.
 - MEN4 (6739b36, Fable): menü avcısı kaidenin üstünde, spot ışığının içinde (hale, ışık havuzu, toz zerreleri, isim altta).
-  Sonraki sürüm versionCode 65. Deneme sayfası sürüm 90 (MEN4 dahil).
+  3.24.1 (65) olarak yayınlandı (koşu 46640612125, "Bu haliyle tekrar yayınla"). Sonraki sürüm versionCode 66.
+  Deneme sayfası sürüm 90 (MEN4 dahil).
 
 ## 1 Aralık 2026 akşam (bulut) — beceri güncellemesi (BEC1, BEC2) dalda, kurallar YAYINLANDI, uygulama sürümü bekliyor
 - BEC1 (d883a93…d0182c1): elle nişan (bomba, şimşek, roket; sürükle-bırak, klavye 1-2-3) + her bölgede bir elit hayalet (8 tür,

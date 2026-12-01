@@ -1,5 +1,8 @@
 /* Hayalet Avcıları — Español (es). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.es = {
+  "🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!": "🎯 Apunta tus poderes: arrastra la bomba, el hielo, el rayo y el cohete adonde quieras.",
+  "👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!": "👑 Un fantasma especial en cada isla: con escudo, que se teletransporta, se divide, refleja… ¡cada uno tiene un punto débil!",
+  "💰 Boss'a vurdukça para düşer.": "💰 Golpear al jefe suelta monedas.",
   "🦓 Haritalarda ülkeye has hayvanlar: otluyor, yatıyor, yaklaşınca kaçıyor ya da merakla geliyor!": "🦓 Animales de cada país en el mapa: pastan, descansan, huyen o se acercan curiosos.",
   "🌐 Çevrimiçi oyun akıcı: arkadaşlar ve hayaletler artık donmuyor, kaymıyor.": "🌐 Juego en línea más fluido: amigos y fantasmas ya no se congelan ni se deslizan.",
   "🧸 Bütün avcılar ve robot yepyeni 3D modelleriyle!": "🧸 ¡Todos los cazadores y el robot con nuevos modelos 3D!",

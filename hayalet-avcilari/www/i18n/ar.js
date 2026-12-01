@@ -1,5 +1,8 @@
 /* Hayalet Avcıları — العربية (ar). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.ar = {
+  "🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!": "🎯 صوّب قواك: اسحب القنبلة والتجميد والبرق والصاروخ إلى المكان الذي تريده!",
+  "👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!": "👑 شبح خاص في كل جزيرة: بدرع، ينتقل، ينقسم، عاكس… ولكل منهم نقطة ضعف!",
+  "💰 Boss'a vurdukça para düşer.": "💰 ضرب الزعيم يُسقط النقود.",
   "🦓 Haritalarda ülkeye has hayvanlar: otluyor, yatıyor, yaklaşınca kaçıyor ya da merakla geliyor!": "🦓 حيوانات كل بلد على الخريطة: ترعى وتستريح، وتهرب أو تقترب بفضول!",
   "🌐 Çevrimiçi oyun akıcı: arkadaşlar ve hayaletler artık donmuyor, kaymıyor.": "🌐 لعب جماعي أكثر سلاسة: الأصدقاء والأشباح لم يعودوا يتجمدون أو ينزلقون.",
   "🧸 Bütün avcılar ve robot yepyeni 3D modelleriyle!": "🧸 جميع الصيادين والروبوت بنماذج ثلاثية الأبعاد جديدة!",

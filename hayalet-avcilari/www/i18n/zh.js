@@ -1,5 +1,8 @@
 /* Hayalet Avcıları — 简体中文 (zh). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.zh = {
+  "🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!": "🎯 技能可瞄准：拖动炸弹、冰冻、闪电和火箭，想打哪里就打哪里！",
+  "👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!": "👑 每座岛都有一只特殊幽灵：护盾、瞬移、分裂、反射……每只都有弱点！",
+  "💰 Boss'a vurdukça para düşer.": "💰 攻击首领会掉落金币。",
   "🦓 Haritalarda ülkeye has hayvanlar: otluyor, yatıyor, yaklaşınca kaçıyor ya da merakla geliyor!": "🦓 地图上有各国特有的动物：吃草、休息，靠近时会逃跑或好奇地凑过来！",
   "🌐 Çevrimiçi oyun akıcı: arkadaşlar ve hayaletler artık donmuyor, kaymıyor.": "🌐 联机更流畅：好友和幽灵不再卡顿或滑动。",
   "🧸 Bütün avcılar ve robot yepyeni 3D modelleriyle!": "🧸 所有猎人和机器人都换上全新3D模型！",

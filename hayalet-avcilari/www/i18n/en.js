@@ -1,5 +1,8 @@
 /* Hayalet Avcıları — English (en). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.en = {
+  "🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!": "🎯 Aim your powers: drag the bomb, freeze, lightning and rocket to exactly where you want!",
+  "👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!": "👑 A special ghost on every island: shielded, teleporting, splitting, mirrored… each has a weak spot!",
+  "💰 Boss'a vurdukça para düşer.": "💰 Hitting the boss drops coins.",
   "🦓 Haritalarda ülkeye has hayvanlar: otluyor, yatıyor, yaklaşınca kaçıyor ya da merakla geliyor!": "🦓 Each country's own animals on the map: grazing, resting, fleeing or coming closer out of curiosity!",
   "🌐 Çevrimiçi oyun akıcı: arkadaşlar ve hayaletler artık donmuyor, kaymıyor.": "🌐 Smoother online play: friends and ghosts no longer freeze or slide.",
   "🧸 Bütün avcılar ve robot yepyeni 3D modelleriyle!": "🧸 All hunters and the robot have brand-new 3D models!",

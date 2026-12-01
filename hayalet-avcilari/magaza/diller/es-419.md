@@ -44,8 +44,8 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
+🎯 Apunta tus poderes: arrastra la bomba, el hielo, el rayo y el cohete adonde quieras.
+👑 Un fantasma especial en cada isla: con escudo, que se teletransporta, se divide, refleja… ¡cada uno tiene un punto débil!
+💰 Golpear al jefe suelta monedas.
 🦓 Animales de cada país en el mapa: pastan, descansan, huyen o se acercan curiosos.
 🌐 Juego en línea más fluido: amigos y fantasmas ya no se congelan ni se deslizan.
-🧸 ¡Todos los cazadores y el robot con nuevos modelos 3D!
-🎵 Nueva música de países: dos versiones por país que se alternan en cada visita.
-🦇 Ratones y murciélagos más lentos, y huyen distinto cada vez.

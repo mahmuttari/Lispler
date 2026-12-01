@@ -1,5 +1,8 @@
 /* Hayalet Avcıları — हिन्दी (hi). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.hi = {
+  "🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!": "🎯 शक्तियों से निशाना लगाओ: बम, जमाना, बिजली और रॉकेट को खींचकर जहाँ चाहो वहाँ फेंको!",
+  "👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!": "👑 हर द्वीप पर एक खास भूत: ढाल वाला, गायब होकर आने वाला, बँटने वाला, दर्पण वाला… हर एक की कमजोरी है!",
+  "💰 Boss'a vurdukça para düşer.": "💰 बॉस को मारने पर सिक्के गिरते हैं।",
   "🦓 Haritalarda ülkeye has hayvanlar: otluyor, yatıyor, yaklaşınca kaçıyor ya da merakla geliyor!": "🦓 नक्शे पर हर देश के अपने जानवर: चरते, आराम करते, भागते या जिज्ञासा से पास आते हैं!",
   "🌐 Çevrimiçi oyun akıcı: arkadaşlar ve hayaletler artık donmuyor, kaymıyor.": "🌐 ऑनलाइन खेल और सहज: दोस्त और भूत अब न अटकते हैं न फिसलते हैं।",
   "🧸 Bütün avcılar ve robot yepyeni 3D modelleriyle!": "🧸 सभी शिकारी और रोबोट नए 3D मॉडल में!",

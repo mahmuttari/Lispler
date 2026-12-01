@@ -63,5 +63,10 @@ for js in os.listdir(HEDEF):
     if js.endswith('.js'):
         p = os.path.join(HEDEF, js); t = open(p).read()
         if '.m4a' in t: open(p, 'w').write(t.replace('.m4a"', '.mp3"')); print('m4a→mp3:', js)
+# Takılma kaydedici (yalnız deneme; sayfanın db deposuna yazar, Claude okur; yayında capabilities {db, user} gerekir)
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'takilma-kaydi.js'), os.path.join(HEDEF, 'takilma-kaydi.js'))
+_ix = os.path.join(HEDEF, 'index.html'); _t = open(_ix, encoding='utf-8').read()
+if 'takilma-kaydi.js' not in _t:
+    open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="game.js"></script>', '<script src="game.js"></script>\n<script src="takilma-kaydi.js"></script>', 1))
 dosyalar = [os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs if f != 'index.html' or r != HEDEF]
 json.dump({d: d for d in sorted(dosyalar)}, open(os.path.join(os.path.dirname(HEDEF), 'deneme-files.json'), 'w'))

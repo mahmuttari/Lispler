@@ -1,0 +1,66 @@
+/* Deneme sayfası takılma kaydedici (yalnız deneme; oyuna girmez).
+   Her kareyi ölçer; 40 ms'den uzun kareleri o anki oyun durumuyla birlikte toplar ve 15 sn'de bir
+   sayfanın veri deposuna (db, "takilma" koleksiyonu) tek belge olarak yazar. Claude bu kayıtları okur. */
+(function () {
+  "use strict";
+  const ESIK = 40, YAZ_MS = 15000, EN_COK = 120;
+  const oturum = "o" + Date.now().toString(36) + "-" + Math.floor(performance.now()).toString(36);
+  let son = 0, kareler = 0, top = 0, a33 = 0, a50 = 0, a100 = 0, enUzun = 0, parca = 0;
+  const olaylar = [], dagilim = new Array(12).fill(0);
+  let uzunGorevler = [];
+  try {
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) uzunGorevler.push([Math.round(e.startTime), Math.round(e.duration)]); if (uzunGorevler.length > 40) uzunGorevler = uzunGorevler.slice(-40); }).observe({ type: "longtask", buffered: true });
+  } catch (_) {}
+  let bakeOnce = 0;
+  const durum = () => {
+    const g = typeof game !== "undefined" ? game : null, o = {};
+    try {
+      o.ekran = g ? (g.running ? (g.paused ? "durdu" : "oyun") : "menu") : "?";
+      if (g) {
+        o.bolum = g.level; o.tur = !!g.dunyaTuru; o.hay = (g.ghosts || []).length;
+        o.mermi = (g.bullets || []).length + (g.enemyBullets || []).length;
+        o.boss = !!(g.boss || (g.ghosts || []).some((h) => h && h.boss));
+        if (g.player) { o.x = Math.round(g.player.x); o.y = Math.round(g.player.y); }
+        if (g.zone != null) o.bolge = g.zone;
+      }
+      if (typeof online !== "undefined" && online) o.cevrimici = !!online.active;
+      if (window.UcAvci && UcAvci._sayac) { const s = UcAvci._sayac(); o.bake = s.bake; o.bakeFark = s.bake - bakeOnce; bakeOnce = s.bake; o.onbellek = s.onbellekSay; o.isinma = s.isinmaKalan; }
+      if (typeof HY !== "undefined" && HY && HY.liste) o.hayvan = HY.liste.length;
+      if (performance.memory) o.yiginMB = Math.round(performance.memory.usedJSHeapSize / 1048576);
+    } catch (e) { o.hata = String(e && e.message || e).slice(0, 80); }
+    return o;
+  };
+  function kare(t) {
+    if (son) {
+      const dt = t - son;
+      if (!document.hidden && dt < 2000) {
+        kareler++; top += dt;
+        dagilim[Math.min(11, Math.floor(dt / 10))]++;
+        if (dt > 33) a33++; if (dt > 50) a50++; if (dt > 100) a100++;
+        if (dt > enUzun) enUzun = dt;
+        if (dt > ESIK && olaylar.length < EN_COK) {
+          const d = durum(); d.t = Math.round(t); d.dt = Math.round(dt);
+          d.uzun = uzunGorevler.filter((u) => u[0] > t - dt - 50).slice(-3);
+          olaylar.push(d);
+        }
+      }
+    }
+    son = t;
+    requestAnimationFrame(kare);
+  }
+  requestAnimationFrame(kare);
+  let db = null;
+  const yaz = async () => {
+    if (!db || !kareler) return;
+    const belge = {
+      oturum, parca: parca++, zaman: Date.now(), ekranGen: innerWidth, ekranYuk: innerHeight, dpr: devicePixelRatio,
+      ua: navigator.userAgent.slice(0, 160), kareler, ortMs: Math.round(top / kareler * 10) / 10,
+      a33, a50, a100, enUzun: Math.round(enUzun), dagilim10ms: dagilim.slice(), olaylar: olaylar.splice(0), simdi: durum(),
+    };
+    kareler = 0; top = 0; a33 = 0; a50 = 0; a100 = 0; enUzun = 0; dagilim.fill(0);
+    try { await db.collection("takilma").doc(oturum + "-" + String(belge.parca).padStart(4, "0")).set(belge); } catch (_) {}
+  };
+  (async () => {
+    try { const c = window.claude && (await window.claude.use("db")); if (c) { db = c; setInterval(yaz, YAZ_MS); addEventListener("pagehide", yaz); } } catch (_) {}
+  })();
+})();

@@ -7906,12 +7906,110 @@ function readKeyboardInput() {
 }
 
 // ====== OYUN DÖNGÜSÜ ======
+// ===== AKC1: kare tempo ayarı (frame pacing) =====
+// Yüksek yenileme hızlı ekranda (≈144 Hz) iş 1 vsync'e sığıp sığmayarak değişince kare süreleri 7/14 ms arasında gidip gelir:
+// ortalama iyi görünür ama görüntü sarsılır. Çözüm: rAF aralığından ekranın yenileme aralığı (taban) ölçülür; pencere
+// (~1 sn) içinde karelerin %12'sinden fazlası 1,5 × hedef periyodu aşarsa her BÖLEN'inci rAF'te çizilir (144 Hz → 72 Hz,
+// 120 Hz → 60 Hz). Atlanan rAF çağrıları yalnız bir sonrakini kurar. Kaynak boluyorsa (birkaç sn rahat) bölen bir adım iner;
+// hemen geri düşerse bekleme süresi ikiye katlanır (titreşim olmasın). 60 Hz'de 30'a düşüş yalnız son çaredir.
+const KT = {
+  halka: new Float64Array(96), n: 0, i: 0, // son rAF aralıkları (ms)
+  sonCb: 0, cbSay: 0,
+  taban: 0, // ekran yenileme aralığı (ms); 0 = henüz bilinmiyor
+  bolen: 1, sayac: 0,
+  sonCizim: 0, atla: true, // atla: bölen/duraklama sonrası ilk aralık ölçüye girmez
+  pBas: 0, pKare: 0, pKacan: 0, pIs: [], // pencere
+  rahat: 0, bekle: 4, yukselme: 0, sonYukselme: -1e9, sonCare: 0,
+  borc: 0, toplamCb: 0, toplamCizim: 0
+};
+const KT_PENCERE_MS = 1000, KT_KACAN_ORAN = 0.12, KT_SON_CARE_ORAN = 0.35, KT_HEDEF_MIN_FPS = 55;
+function ktTabanGuncelle() {
+  const a = [];
+  for (let k = 0; k < KT.n; k++) a.push(KT.halka[k]);
+  if (a.length < 30) return;
+  a.sort((x, y) => x - y);
+  const ref = a[Math.floor(a.length * 0.2)];
+  let top = 0, c = 0;
+  for (const v of a) if (v >= ref * 0.75 && v <= ref * 1.3) { top += v; c++; }
+  if (!c) return;
+  const yeni = Math.max(4, Math.min(34, top / c));
+  if (!KT.taban || Math.abs(yeni - KT.taban) / KT.taban > 0.04) KT.taban = yeni;
+}
+function ktEnBolen() { // normalde ≥55 fps veren en büyük bölen; en az 1
+  return Math.max(1, Math.floor((1000 / KT_HEDEF_MIN_FPS) / KT.taban + 1e-6));
+}
+function ktPencereBitti(now) {
+  const kare = KT.pKare, oran = kare ? KT.pKacan / kare : 0;
+  let is90 = 0;
+  if (KT.pIs.length) { const s = KT.pIs.slice().sort((x, y) => x - y); is90 = s[Math.floor(s.length * 0.9)]; }
+  const enB = ktEnBolen();
+  let degisti = false;
+  if (kare >= 20 && oran > KT_KACAN_ORAN && KT.bolen < enB) {
+    KT.bolen++; degisti = true;
+    if (now - KT.sonYukselme < 6000) KT.bekle = Math.min(60, KT.bekle * 2); // yükselme tutmadı: bir dahaki sefere daha uzun bekle
+  } else if (kare >= 20 && oran > KT_SON_CARE_ORAN && KT.bolen >= enB && KT.bolen < 4 && KT.taban * (KT.bolen + 1) <= 34) {
+    if (++KT.sonCare >= 2) { KT.bolen++; degisti = true; KT.sonCare = 0; } // aygıt gerçekten yetmiyor: son çare
+  } else {
+    KT.sonCare = 0;
+    if (KT.bolen > 1 && kare >= 20 && oran < 0.03 && is90 < 0.55 * KT.taban * (KT.bolen - 1)) {
+      if (++KT.rahat >= KT.bekle) { KT.bolen--; degisti = true; KT.sonYukselme = now; KT.yukselme++; }
+    } else KT.rahat = 0;
+    if (KT.bolen === 1 && KT.sonYukselme > 0 && now - KT.sonYukselme > 20000) KT.bekle = 4; // uzun süre tuttu: bekleme sıfırlanır
+  }
+  if (degisti) { KT.rahat = 0; KT.sayac = 0; KT.atla = true; KT.borc = 0; }
+  KT.pBas = now; KT.pKare = 0; KT.pKacan = 0; KT.pIs.length = 0;
+}
+// Her rAF çağrısında çağrılır; true = bu çağrıda güncelle ve çiz.
+function kareTempoKarar(now) {
+  KT.toplamCb++;
+  const d = now - KT.sonCb;
+  KT.sonCb = now;
+  if (d > 0 && d < 100) {
+    KT.halka[KT.i] = d; KT.i = (KT.i + 1) % KT.halka.length; if (KT.n < KT.halka.length) KT.n++;
+    if (++KT.cbSay >= 20) { KT.cbSay = 0; ktTabanGuncelle(); }
+  } else if (d >= 100) KT.atla = true; // uzun duraklama (sekme arka planı, kapak): ölçüye girmesin
+  if (!KT.taban) return true;
+  // Zamana göre (sayaca değil): çizim vsync'i aşarsa bir callback kaçar; sayaç ritmi bozardı. Eşik = periyot − yarım vsync.
+  if (KT.bolen > 1 && KT.sonCizim && now - KT.sonCizim < KT.taban * (KT.bolen - 0.5)) return false;
+  return true;
+}
+// Çizilen karenin aralığı pencereye işlenir (periyodun 1,5 katını aşan = kaçan kare).
+function kareTempoKaydi(now, isMs) {
+  KT.toplamCizim++;
+  if (!KT.pBas) KT.pBas = now;
+  if (KT.sonCizim && !KT.atla && KT.taban) {
+    const r = now - KT.sonCizim;
+    if (r < 250) { KT.pKare++; if (r > 1.5 * KT.taban * KT.bolen) KT.pKacan++; KT.pIs.push(isMs); }
+  }
+  KT.atla = false;
+  KT.sonCizim = now;
+  if (now - KT.pBas >= KT_PENCERE_MS) ktPencereBitti(now);
+}
+// Çizilen kare için dt: ritimdeyken periyot (düzgün), gerçek takılmada ölçülen (eskisi gibi kenetli).
+function kareTempoDt(olcu) {
+  const p = KT.taban * KT.bolen / 1000;
+  if (!KT.taban || KT.atla || olcu < 0.5 * p || olcu > 2 * p) { KT.borc = 0; return Math.max(0, Math.min(0.05, olcu)); }
+  // Saat kayması: ölçülen ile kullanılan arasındaki fark yavaşça geri verilir (oyun saati duvar saatinden uzaklaşmasın)
+  const d = p + Math.max(-0.1 * p, Math.min(0.1 * p, KT.borc * 0.25));
+  KT.borc = Math.max(-2 * p, Math.min(2 * p, KT.borc + olcu - d));
+  return Math.max(0, Math.min(0.05, d));
+}
+// Sınama için salt okunur durum
+window.__kareTempo = function () {
+  return {
+    taban: Math.round(KT.taban * 100) / 100, bolen: KT.bolen, periyot: Math.round(KT.taban * KT.bolen * 100) / 100,
+    hz: KT.taban ? Math.round(1000 / (KT.taban * KT.bolen) * 10) / 10 : 0, bekle: KT.bekle, yukselme: KT.yukselme,
+    cagri: KT.toplamCb, cizim: KT.toplamCizim, enBolen: KT.taban ? ktEnBolen() : 1
+  };
+};
+
 function gameLoop(now, no) {
   if (!game.running || no !== _donguNo) return;
+  if (!kareTempoKarar(now)) { requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // atlanan rAF: yalnız sonrakini kur
   const kareBas = performance.now();
   _kareFarki = now - kareBas;
   // rAF'in kare zamanı startGame'de kurulan lastFrame'den eski olabilir: eksi dt efekt sürelerini geri sarmasın (DT0)
-  const dt = Math.max(0, Math.min(0.05, (now - game.lastFrame) / 1000));
+  const dt = kareTempoDt((now - game.lastFrame) / 1000);
   game.lastFrame = now;
   if (!game.paused && now >= (game._hitStopUntil || 0)) { // AKI1: kısa vuruş donması (yalnız tek kişilik)
     game.oynananSure = (game.oynananSure || 0) + dt;
@@ -7927,7 +8025,9 @@ function gameLoop(now, no) {
     console.error("render", e);
   }
   // 3D başarım koruması: kare başına bir kez, tüm karenin süresi (3D payıyla birlikte) bildirilir.
-  if (window.UcAvci && window.UcAvci.kareBitti) window.UcAvci.kareBitti(performance.now() - kareBas);
+  const kareMs = performance.now() - kareBas;
+  if (window.UcAvci && window.UcAvci.kareBitti) window.UcAvci.kareBitti(kareMs);
+  kareTempoKaydi(now, kareMs);
   requestAnimationFrame((zaman) => gameLoop(zaman, no));
 }
 

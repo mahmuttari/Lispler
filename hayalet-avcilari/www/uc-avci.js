@@ -2018,6 +2018,12 @@ let _oyunBakeSay = 0; // oyun karesi içinde (oyunCiz) yapılan pişirme
 let _isinmaBakeSay = 0; // ısınma döngüsünün pişirmesi
 let _kutuDuzeltSay = 0; // varsayılan kutuyla pişmiş duruşun o anki kutuyla basılması (sınama sayacı)
 const ISINMA_BUTCE_MS = 6; // oyun dışında (menü, perde, başlık kartı) kare başına pişirme bütçesi
+// AKC1: bütçe ORTALAMA bir kare için de geçerlidir: pişirme e ms sürdüyse ısınma e × (16,7 / 6 − 1) ms susar (60 Hz'de kare
+// başına ≤ 6 ms pişirme, 144 Hz'de de aynı süre oranı). Soğuk başlangıç (iskelet kurma, gölgelendirici derleme) pişirmeden
+// ayrı karelerde yapılır; böylece menüdeki ısınma uzun kare (56-167 ms) üretmez.
+const ISINMA_KARE_MS = 1000 / 60;
+let _isinmaSonraki = 0; // bu ana kadar oyun dışı ısınma pişirmez
+let _derlendi = false; // gölgelendiriciler bir kez ayrı karede derlendi
 let _renderSay = 0; // renderer.render çağrı sayısı (ölçüm için)
 let _bakeSay = 0;
 let _sonBakeKare = -1e9;
@@ -2180,6 +2186,24 @@ function yakinOnbellek(charKey, costumeIdx, gunKey, dir, poz, kare, boyut) {
     if (skor < enIyiSkor) { enIyiSkor = skor; enIyi = s; }
   }
   return enIyi;
+}
+
+// AKC1: ısınmanın soğuk adımı. İlk pişirmede iskelet kurulumu ve gölgelendirici derlemesi tek karede ~100-170 ms sürerdi;
+// burada ayrı adımlar olarak (her biri kendi karesinde) yapılır. Bir iş yapıldıysa süresini (ms), yapılmadıysa -1 döner.
+function isinmaSogukAdim(g) {
+  const bas = performance.now();
+  const rigVar = rigler.has(`${g.charKey}|${g.costumeIdx}|${g.gunKey || ""}`);
+  if (rigVar && _derlendi) return -1;
+  const rig = rigAl(g.charKey, g.costumeIdx, g.gunKey);
+  if (!rigVar) return performance.now() - bas; // iskelet bu karenin işi
+  if (aktifRig !== rig) {
+    if (aktifRig) sahne.remove(aktifRig.kok);
+    sahne.add(rig.kok);
+    aktifRig = rig;
+  }
+  try { if (typeof renderer.compile === "function") renderer.compile(sahne, kamera); } catch (_) { /* derleme ilk pişirmede olur */ }
+  _derlendi = true;
+  return performance.now() - bas;
 }
 
 function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk, tam) {
@@ -2371,6 +2395,20 @@ function isinmaDongu() {
       ilk = _isinmaKuyruk.findIndex((g) => simdi - (_grupCizim.get(g.grup) || -1e9) < 2000);
       if (ilk < 0) { isinmaDongu(); return; }
     }
+    if (disarda) {
+      const simdi0 = performance.now();
+      if (simdi0 < _isinmaSonraki) { isinmaDongu(); return; } // AKC1: önceki pişirmenin payı bitene kadar sus
+      // AKC1: OYNA'dan sonraki ilk 1,5 oyun saniyesinde (bölüm perdesi dahil) ısınma pişirmez: gereken duruşu oyunCiz
+      // zaten ilk görünüşte pişirir, bölüm kurulumu ve ilk kareler kimseyle yarışmaz.
+      const gg = typeof game !== "undefined" ? game : null;
+      if (gg && gg.running && !gg.paused && (gg.oynananSure || 0) < 1.5) { isinmaDongu(); return; }
+      let soguk = -1;
+      try { soguk = isinmaSogukAdim(_isinmaKuyruk[0]); } catch (_) { soguk = -1; }
+      if (soguk >= 0) {
+        _isinmaSonraki = performance.now() + soguk * (ISINMA_KARE_MS / ISINMA_BUTCE_MS - 1);
+        isinmaDongu(); return;
+      }
+    }
     const bas = performance.now();
     do {
       const g = _isinmaKuyruk.splice(ilk, 1)[0];
@@ -2386,7 +2424,8 @@ function isinmaDongu() {
         } catch (_) { /* sessiz: ısınma başarısızsa oyun isteğe bağlı pişirir */ }
         if (_hafif && !disarda) _kareUcMs += performance.now() - hafifBas;
       }
-    } while (disarda && _isinmaKuyruk.length && performance.now() - bas < ISINMA_BUTCE_MS);
+    } while (disarda && _isinmaKuyruk.length && performance.now() - bas + _pisirmeTahminMs <= ISINMA_BUTCE_MS);
+    if (disarda) _isinmaSonraki = performance.now() + (performance.now() - bas) * (ISINMA_KARE_MS / ISINMA_BUTCE_MS - 1);
     // Oyun karesindeki pişirme sayılır (oyunCiz aynı karede ikinciyi pişirmesin); oyun dışı pişirme oyunCiz'i etkilemez.
     if (!disarda) _sonBakeMs = performance.now();
     isinmaDongu();

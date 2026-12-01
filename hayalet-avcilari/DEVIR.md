@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 1 Aralık 2026 gece (bulut) — 3.24.0 (64) YAYINLANDI; MEN4 dalda (sonraki sürüm)
+- 3.24.0 kullanıcının "Yayınla" komutuyla üretime %100 yüklendi, incelemeye gönderildi (koşu 46617990373, AAB 46606825545,
+  6f674a6). İçerik: BEC1 (elle nişan, elit hayaletler), BEC2 (dondurma nişanı, boss vuruş ödülü).
+- Toplu sınama: 127/137 yeşil; kalanlar önceden de kırmızı ya da yük/süre ölçümü (alti, cizim, don1, glg1 Ponko 2,4 px, muzik DE,
+  pis1, uc3k, yolculuk-perf, yuv2, hrt1 C3 süresi, zem1b oran). dt1 tek başına yeşil.
+- MEN4 (6739b36, Fable): menü avcısı kaidenin üstünde, spot ışığının içinde (hale, ışık havuzu, toz zerreleri, isim altta).
+  Sonraki sürüm versionCode 65. Deneme sayfası sürüm 90 (MEN4 dahil).
+
 ## 1 Aralık 2026 akşam (bulut) — beceri güncellemesi (BEC1, BEC2) dalda, kurallar YAYINLANDI, uygulama sürümü bekliyor
 - BEC1 (d883a93…d0182c1): elle nişan (bomba, şimşek, roket; sürükle-bırak, klavye 1-2-3) + her bölgede bir elit hayalet (8 tür,
   www/elit-hayalet.js, gorsel/BECERI-SARTNAME.md). BEC2 (e398bf0): dondurmaya alan nişanı (5 sn), boss canının her %20'sinde

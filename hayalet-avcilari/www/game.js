@@ -9176,6 +9176,7 @@ function update(dt, now) {
 
   // Kamera takibi: kare hızından bağımsız yumuşatma + ileri bakış (AKI1)
   kameraGuncelle(dt, false);
+  if (typeof yon1Guncelle === "function") yon1Guncelle(dt); // YON1: hayaletler bitince "bu yöne git" ipucu (yalnız görüntü)
 
   updateHUD();
 }
@@ -10595,6 +10596,7 @@ function render() {
     isikHalkasiCiz(ctx, game.player.x - game.camera.x + sars.x, game.player.y - game.camera.y + sars.y);
   }
   if (typeof aeUcuslarCiz === "function") aeUcuslarCiz(ctx, performance.now()); // HUD'a para uçuşu (AKI1)
+  if (typeof yon1Ciz === "function") yon1Ciz(ctx); // YON1: kenar oku + göz atan hayalet
   if (typeof gec1EkranCiz === "function") gec1EkranCiz(ctx, performance.now()); // iris/soluk perde + başlık kartı
   if (typeof aeEkranEfektleriCiz === "function") aeEkranEfektleriCiz(ctx, performance.now());
   havaParlamaCiz(ctx); // şimşeğin ekran parlaması

@@ -1832,21 +1832,41 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
   kamera.zoom = 1; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
   const gorunum = (kk.alt - kk.ust) * (size / 100) * 1.06 * 0.92;
   const v = new THREE.Vector3();
+  // Her karede iki ayağın taban noktası: x kökten, y duruşun en alt noktasından (sprite alt noktasından yere oturur)
+  const fx = [new Float64Array(8), new Float64Array(8)], fy = [new Float64Array(8), new Float64Array(8)]; // [sağ, sol]
   const ayakEkran = (kare) => {
     const d = bakeDurum(dir);
     canlandir(rig, d, bakeSecenek(charKey, costumeIdx, gunKey || "", "walk", kare, nisan), 0, bakeSimdi("walk", kare));
     rig.kok.updateMatrixWorld(true);
     const { minY, maxY } = ekranSinir(rig.kok);
     const ekranNdc = gorunum / Math.max(1e-3, maxY - minY); // piksel / NDC (modelPise: olcek * z * boyut/2)
-    v.set(0, -(rig.bacakBoyu || 26), 0); rig.bacakSag.localToWorld(v); v.project(kamera);
-    return { x: v.x * ekranNdc, y: -v.y * ekranNdc };
+    [rig.bacakSag, rig.bacakSol].forEach((bacak, i) => {
+      v.set(0, -(rig.bacakBoyu || 26), 0); bacak.localToWorld(v); v.project(kamera);
+      fx[i][kare] = v.x * ekranNdc; fy[i][kare] = -(v.y - minY) * ekranNdc;
+    });
   };
-  const a2 = ayakEkran(2), a6 = ayakEkran(6); // 2: ayak arkada uçta, 6: önde uçta
+  for (let k = 0; k < 8; k++) ayakEkran(k);
   kamera.zoom = z0; kamera.updateProjectionMatrix();
-  let ex = a6.x - a2.x, ey = a6.y - a2.y; // ileri yönde bir adım (piksel)
+  // Ayak köküne göre ekranda: kare 2'de arkada, 6'da önde (sağ ayak); y yerden ölçüldüğünden köke göre değil altına göre
+  let ex = fx[0][6] - fx[0][2], ey = (fy[0][6] - fy[0][2]); // ileri yönde bir adım (piksel)
   let uz = Math.hypot(ex, ey);
-  if (uz < 1) { ex = Math.sin(dirAci(dir)) * 1; ey = Math.cos(dirAci(dir)); uz = 1; } // bacak görünmüyorsa (dikey) tabana yaslan
-  b = { ex, ey, uz, cevrim: 2 * uz };
+  if (uz < 1) { ex = Math.sin(dirAci(dir)); ey = Math.cos(dirAci(dir)); uz = 1; } // bacak görünmüyorsa (dikey) tabana yaslan
+  // Sprite alt noktasından yere oturur: destek ayağı kareden kareye hem adım yönüne dik (bot eğilmesi, kalça düşmesi) hem de
+  // yön boyunca doğrusal olmayan (alt nokta ayağın kendisiyken sprite ona yapışır) oynar. Her karede destek ayağının
+  // gerçek konumuyla "doğrusal ideal" (nötr duruştan, adım çizgisi boyunca eşit hızla) arasındaki fark tutulur; sprite o kadar kayar.
+  const sh = [new Float64Array(16), new Float64Array(16)];
+  const DESTEK_P = [{ 6: 0, 7: 0.25, 0: 0.5, 1: 0.75, 2: 1 }, { 2: 0, 3: 0.25, 4: 0.5, 5: 0.75, 6: 1 }];
+  for (let i = 0; i < 2; i++) {
+    const n = i === 0 ? 0 : 4; // nötr (bacaklar yan yana) kare
+    for (let k = 0; k < 8; k++) {
+      const pk = DESTEK_P[i][k];
+      if (pk === undefined) continue;
+      // doğrusal ideal: nötrden E · (0,5 − p); sağ ayakta E ileri yönde, sol ayakta aynı çizgi (ayna bacak)
+      const lx = fx[i][n] + ex * (0.5 - pk), ly = fy[i][n] + ey * (0.5 - pk);
+      sh[i][k * 2] = lx - fx[i][k]; sh[i][k * 2 + 1] = ly - fy[i][k];
+    }
+  }
+  b = { ex, ey, uz, cevrim: 2 * uz, sh };
   _adimOnb.set(anahtar, b);
   return b;
 }
@@ -2437,8 +2457,28 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
     // aynı işlem sırasıyla yeniden kurulur (o kutuyla pişirilmiş gibi; kayan nokta farkı örneklemeyi kaydırmasın).
     if (s.kkBoy !== kkBoy) _kutuDuzeltSay++;
     const olcek = (s.kkBoy === kkBoy ? s.olcek : (kkBoy * s.refS * 1.06 * 0.92) / s.izH) * oran;
-    const dx = x - s.ayakX * olcek;
-    const dy = y + kk.alt * sRef - s.altPx * olcek;
+    let dx = x - s.ayakX * olcek;
+    let dy = y + kk.alt * sRef - s.altPx * olcek;
+    // ADM1 ayak sabitleme: 8 kareli döngüde gerçek faz pişmiş kareden en çok yarım kare ayrılır; destek ayağı bu farkla
+    // yerde sürünürdü. Sprite, adım vektörü (ayak çizgisi) boyunca farkın karşılığı kadar geri/ileri kaydırılır:
+    // shift = -(kareFloat - kare) / 4 · E (bir kare = adımın dörtte biri, E = bir adım vektörü). Alt piksel, sürekli.
+    if (s.poz === "walk" && poz === "walk") {
+      let kf = ((secenek.walkPhase || 0) * 12 / (Math.PI * 2)) * 8;
+      kf -= Math.floor(kf / 8) * 8;
+      let fark = kf - s.kare;
+      fark -= Math.round(fark / 8) * 8;
+      if (fark > 0.6) fark = 0.6; else if (fark < -0.6) fark = -0.6;
+      if (d.admDir !== s.dir || d.admNisan !== !!nisan || d.admSize !== size || d.admChar !== charKey || d.admCos !== costumeIdx || d.admGun !== gunKey || d.admKk !== kkBoy) {
+        d.admB = adimBilgi(charKey, costumeIdx, gunKey, size, s.dir, !!nisan);
+        d.admDir = s.dir; d.admNisan = !!nisan; d.admSize = size; d.admChar = charKey; d.admCos = costumeIdx; d.admGun = gunKey; d.admKk = kkBoy;
+      }
+      dx -= fark * 0.25 * d.admB.ex;
+      dy -= fark * 0.25 * d.admB.ey;
+      // Adım yönüne dik oynama (destek ayağının bot eğilmesi ve kalça düşmesiyle yükselip alçalması) da giderilir.
+      const ft = kf >= 6 || kf < 2 ? 0 : 1; // destek ayağı: sağ 6→2, sol 2→6
+      dx += d.admB.sh[ft][s.kare * 2];
+      dy += d.admB.sh[ft][s.kare * 2 + 1];
+    }
     ctx.drawImage(s.canvas, dx + s.ox * olcek, dy + s.oy * olcek, s.w * olcek, s.h * olcek);
     namluYaz(ctx, d, dx + (s.ox + s.namluX0) * olcek, dy + (s.oy + s.namluY0) * olcek);
     // ADM1: taban noktaları ctx koordinatında (ölçüm; yalnız kare başına 4 çarpım)

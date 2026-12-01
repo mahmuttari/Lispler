@@ -13,10 +13,9 @@ const WWW = process.env.WWW || path.join(path.dirname(fileURLToPath(import.meta.
 const PW = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
 const { chromium } = await import(pathToFileURL(PW).href);
 const ESKI = !!process.env.ESKI;
-// Temas boyunca destek ayağının yerdeki sapması. Yürüme 8 pişmiş kareyle gösterilir: ayak her karede (adım/4) kadar sıçrar,
-// en yakın kareye yuvarlanınca kaçınılmaz sapma ≈ adım/8 ≈ 2,7 px (Kinkin); ölçülen en kötü ≈ 3,4 px. 2 px için döngü başına
-// ≥ 12 kare gerekirdi (önbellek 416 → 544 duruş; bilerek yapılmadı). Önceki davranış: 19-47 px.
-const SINIR_PX = 3.6;
+// Temas boyunca destek ayağının yerdeki sapması. Yürüme 8 pişmiş kareyle gösterilir; ayak sabitleme (uc-avci.js oyunCiz) sprite'ı
+// gerçek fazla kare arasındaki farkla ve karenin destek ayağı eğrisiyle kaydırır. Ölçülen: ≤ 1,2 px (önce: 19-47 px; ilk sürüm: ≤ 3,4 px).
+const SINIR_PX = 1.5;
 const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.webp': 'image/webp', '.m4a': 'audio/mp4' };
 const sunucu = http.createServer((q, r) => {
   const f = path.join(WWW, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
@@ -38,10 +37,18 @@ async function benzet(p, ayar) {
     const cv = document.createElement('canvas'); cv.width = 900; cv.height = 700; const ctx = cv.getContext('2d');
     const dt = 1 / 60, P = 2 * Math.PI / 12;
     const aci = a.aciDeg * Math.PI / 180, ux = Math.sin(aci), uy = Math.cos(aci);
-    const kim = a.kimlik || 't';
+    window.__admSay = (window.__admSay || 0) + 1;
+    const kim = (a.kimlik || 't') + '_' + window.__admSay; // her koşuya yeni durum: bakış yumuşatması hedef açıdan başlar
     const ciz = (o, fz) => UcAvci.ciz(ctx, { charKey: a.ck, costumeIdx: 0, x: o.x, y: o.y, size: a.boyut, aci, yuruyor: fz > 0, walkPhase: fz, kimlik: kim, gunKey: '' });
     // ısınma: bu yönün sekiz yürüme karesi pişsin (oyundaki ısınmanın yerini tutar)
-    for (let k = 0; k < 8; k++) for (let i = 0; i < 3; i++) { ciz({ x: 450, y: 350 }, k * P / 8 + 1e-6); UcAvci.kareBitti(5); await rAF(); }
+    // (yük altında pişirme bütçesi karede tek duruşa izin verir: duruş gerçekten pişene kadar beklenir, en çok 40 deneme)
+    for (let k = 0; k < 8; k++) {
+      for (let i = 0; i < 40; i++) {
+        ciz({ x: 450, y: 350 }, k * P / 8 + 1e-6); UcAvci.kareBitti(5); await rAF();
+        const ay = UcAvci.ayaklar(kim);
+        if (ay && ay.tam && ay.kare === k && ay.poz === 'walk') break;
+      }
+    }
     const o = { x: 450, y: 350, faz: 0, yurume: 0, charKey: a.ck, costumeIdx: 0, dead: false, aci3d: aci };
     const kayit = [];
     let t = 0;
@@ -65,32 +72,21 @@ async function benzet(p, ayar) {
   }, ayar);
 }
 
-// Destek ayağı koşuları: sağ ayak 6 → 7 → 0 → 1 → 2. karelerde, sol ayak 2 → 3 → 4 → 5 → 6. karelerde gövdeye göre geriye
-// gider (uçtan uca). Baştan sona eksiksiz geçilen her koşuda ayağın yerdeki konumu ölçülür (gidiş ekseni: kayma; yan: botun
-// eğilmesinden gelen dikey/derinlik oynaması, ayak bileği olmadığı için kaçınılmaz, ayrıca raporlanır).
-const DESTEK = { sag: [6, 7, 0, 1, 2], sol: [2, 3, 4, 5, 6] };
+// Destek ayağı koşuları: gerçek faza göre sağ ayak kare 6 → 2 (kf ≥ 6 ya da < 2), sol ayak 2 → 6 aralığında gövdeye göre
+// geriye gider. Baştan sona eksiksiz geçilen her koşuda ayağın yerdeki konumu ölçülür (gidiş ekseni: kayma; yan: gidiş
+// eksenine dik oynama, ayrıca raporlanır). Yalnız pişmiş duruşu istenen karede basılan koşular güvenilir sayılır.
 function surusAnaliz(r) {
   const { kayit, ux, uy } = r;
   const sonuc = [];
+  const kf = kayit.map((k) => { let q = (k.fz * 12 / (2 * Math.PI)) * 8; q -= Math.floor(q / 8) * 8; return q; });
   for (const ad of ['sag', 'sol']) {
-    const kume = DESTEK[ad];
-    let i = 0;
+    const destek = (q) => (ad === 'sag' ? (q >= 6 || q < 2) : (q >= 2 && q < 6));
+    let i = 1;
     while (i < kayit.length) {
-      if (kayit[i].poz !== 'walk' || kayit[i].kare !== kume[0] || (i > 0 && kayit[i - 1].kare === kume[0])) { i++; continue; }
-      // koşu: kareler kümenin sırasını izleyerek 5. kareye (kume[4]) kadar
-      let j = i, adim = 0, tamam = false;
-      while (j < kayit.length && kayit[j].poz === 'walk') {
-        const k = kayit[j].kare;
-        if (k === kume[adim]) { /* aynı kare sürüyor */ }
-        else if (adim < 4 && k === kume[adim + 1]) adim++;
-        else break;
-        if (adim === 4) { // son kare tamamen gösterildi mi: sonraki farklı kareye geçene kadar sür
-          while (j + 1 < kayit.length && kayit[j + 1].kare === kume[4]) j++;
-          tamam = true; break;
-        }
-        j++;
-      }
-      if (tamam) {
+      if (!(kayit[i].poz === 'walk' && destek(kf[i]) && !destek(kf[i - 1]))) { i++; continue; }
+      let j = i;
+      while (j + 1 < kayit.length && kayit[j + 1].poz === 'walk' && destek(kf[j + 1])) j++;
+      if (j + 1 < kayit.length && j - i >= 2) {
         const n = j - i + 1;
         let sx = 0, sy = 0;
         for (let q = i; q <= j; q++) { sx += kayit[q][ad].x; sy += kayit[q][ad].y; }
@@ -102,8 +98,8 @@ function surusAnaliz(r) {
           yan = Math.max(yan, Math.abs(-dx * uy + dy * ux));
         }
         sonuc.push({ ad, bas: i, son: j, sap: uzun, uzun, yan });
-        i = j + 1;
-      } else i++;
+      }
+      i = j + 1;
     }
   }
   return sonuc;
@@ -152,14 +148,14 @@ try {
   }
   for (const ck of ['kinkin', 'rani']) {
     for (const aciDeg of [0, 45, 180]) {
-      await kosu(`${ck} taban ${aciDeg}°`, { ck, hiz: taban[ck], aciDeg, mod, kare: 300, boyut: 70 }, SINIR_PX + 1.2);
+      await kosu(`${ck} taban ${aciDeg}°`, { ck, hiz: taban[ck], aciDeg, mod, kare: 300, boyut: 70 }, SINIR_PX);
     }
   }
   // Uzak oyuncu: ekrandaki (ara değerlenmiş) yer değiştirmeden; düzgün ve dalgalı akış
   if (!ESKI) {
     for (const ck of ['kinkin', 'rani']) {
       await kosu(`${ck} uzak oyuncu taban`, { ck, hiz: taban[ck], aciDeg: 90, mod: 'uzak', kare: 300, boyut: 70, kimlik: 'u1' }, SINIR_PX);
-      await kosu(`${ck} uzak oyuncu dalgalı akış`, { ck, hiz: taban[ck], aciDeg: 90, mod: 'uzak', kare: 300, boyut: 70, dalga: true, kimlik: 'u2' }, SINIR_PX + 0.6);
+      await kosu(`${ck} uzak oyuncu dalgalı akış`, { ck, hiz: taban[ck], aciDeg: 90, mod: 'uzak', kare: 300, boyut: 70, dalga: true, kimlik: 'u2' }, SINIR_PX);
     }
   } else {
     for (const ck of ['kinkin', 'rani']) await kosu(`${ck} uzak oyuncu (eski: zamana bağlı)`, { ck, hiz: taban[ck], aciDeg: 90, mod: 'eski', kare: 300, boyut: 70, kimlik: 'u1' });

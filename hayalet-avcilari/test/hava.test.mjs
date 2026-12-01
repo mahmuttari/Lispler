@@ -62,6 +62,7 @@ try {
   const tema = await p.evaluate(() => {
     const r = {};
     __bolum(2); r.ormanAdi = getTheme().name; r.orman = __ilerle(30); r.ormanSonu = game.hava.yarasalar.length;
+    { const c = game.camera, W = game.W; r.ormanDisarda = game.hava.yarasalar.filter((b) => b.x > c.x + W + 120 || b.x < c.x - 120).length; }
     __bolum(1); r.sato = __ilerle(30); // BLT1: boss yokken bulut yok
     spawnBoss(); r.satoBoss = __ilerle(20); game.ghosts = []; game.hava.bulut = null;
     __bolum(6); r.uzayAdi = getTheme().name;
@@ -70,7 +71,8 @@ try {
   });
   sina('Yeşil Orman\'da yarasa sürüleri uçar; ekrandan çıkan silinir', () => {
     assert.equal(tema.ormanAdi, 'Yeşil Orman'); assert.ok(tema.orman.yarasaEnCok >= 5, String(tema.orman.yarasaEnCok));
-    assert.ok(tema.ormanSonu <= 9, String(tema.ormanSonu));
+    // YUV3 sonrası yarasalar yavaş: aynı anda en çok iki sürü (5-9'ar) görünebilir; ekran dışına çıkan kalmaz
+    assert.ok(tema.ormanSonu <= 18, String(tema.ormanSonu)); assert.equal(tema.ormanDisarda, 0);
   });
   // Kullanıcı (28 Kasım 2026): "kara bulut yalnız boss'un bulunduğu bölümde, boss'un üzerinde olsun; diğer bölümlerde olmasın"
   sina('Mor Şato\'da yarasa yok; boss yokken bulut yok, boss gelince bulut ve şimşek var', () => {

@@ -175,7 +175,7 @@ try {
   sina('4) az hareket: kor/duman/ateş topu/parlama/sarsıntı/dönme yok; yalnız halka (stroke) ve iz (fill)', () => {
     assert.equal(az.sayac.enkaz, 0); assert.equal(az.sayac.duman, 0); assert.equal(az.sayac.iz, 1); assert.equal(az.sayac.patlama, 1);
     assert.equal(az.drawImage, 0); assert.equal(az.lighter, 0);
-    assert.equal(az.stroke, 1); assert.equal(az.fill, 1, JSON.stringify(az));
+    assert.equal(az.stroke, 1); assert.equal(az.fill, 2, JSON.stringify(az)); // iz (fill) + IZ2 soğuma dolgusu (fill)
     assert.deepEqual(az.ofset, { x: 0, y: 0 }); assert.equal(az.sars, 0); assert.equal(az.parlama, 0);
     assert.equal(az.itme, null); assert.equal(az.donus, null);
   });
@@ -206,9 +206,9 @@ try {
   sina('5) 120 karede yeni tuval/gradyan/kayıt üretilmez (kayıtlar aynı nesneler)', () => {
     assert.equal(havuz.tuval, 0, JSON.stringify(havuz)); assert.equal(havuz.grad, 0, JSON.stringify(havuz)); assert.equal(havuz.ayni, true);
   });
-  sina('5) 40 patlamada sınırlar: tam ≤ 3, kayıt ≤ 4, kor ≤ 60, duman ≤ 12, iz ≤ 4', () => {
+  sina('5) 40 patlamada sınırlar: tam ≤ 3, kayıt ≤ 4, kor ≤ 60, duman ≤ 12, iz ≤ 10 (IZ2)', () => {
     const e = havuz.enCok;
-    assert.ok(e.tam <= 3 && e.pa <= 4 && e.en <= 60 && e.du <= 12 && e.iz <= 4, JSON.stringify(e));
+    assert.ok(e.tam <= 3 && e.pa <= 4 && e.en <= 60 && e.du <= 12 && e.iz <= 10, JSON.stringify(e));
   });
   sina('5) Math.random kullanılmaz (patlama bölümü aeRast ile)', () => {
     const kaynak = fs.readFileSync(path.join(WWW, 'anim-ek.js'), 'utf8');

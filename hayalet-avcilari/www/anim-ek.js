@@ -1439,8 +1439,11 @@ function anmYalpa(faz, genlik) {
 // rastgelelik aeRast ile. Az hareket: sarsıntı, parlama, kor, duman, dönme, nabız ve ez-uzat yok; yalnız sade halka ve yerdeki iz.
 const PATLAMA_ENCOK = 3;                       // aynı anda tam katmanlı patlama; fazlası yalnız kare dizisi + halka
 const AE_PATLAMA_KAYIT = 4;                    // halka kaydı üst sınırı (tam 3 + 1)
-const AE_ENKAZ_MAX = 60, AE_DUMAN_MAX = 12, AE_IZ_MAX = 4, AE_BOMBA_MAX = 6;
-const AE_PATLAMA_HALKA_MS = 450, AE_PATLAMA_TAM_MS = 1050, AE_ENKAZ_MS = 800, AE_DUMAN_MS = 900, AE_IZ_MS = 6000;
+const AE_ENKAZ_MAX = 60, AE_DUMAN_MAX = 12, AE_IZ_MAX = 10, AE_BOMBA_MAX = 6;
+const AE_PATLAMA_HALKA_MS = 450, AE_PATLAMA_TAM_MS = 1050, AE_ENKAZ_MS = 800, AE_DUMAN_MS = 900, AE_IZ_MS = 60000;
+// IZ2 (kullanıcı, 2 Aralık 2026: "bombanın düştüğü yerde 1 dk boyunca zamanla soğuyan iz oluşsun"): iz 60 sn kalır;
+// ilk AE_IZ_SICAK_MS boyunca kızgın (sarı-turuncu → kızıl) parlar ve korları söner, sonra kararmış yanık olarak durur, son 10 sn'de silinir.
+const AE_IZ_SICAK_MS = 25000, AE_IZ_SON_MS = 10000;
 const AE_ITME_MS = 250, AE_ITME_PARLA_MS = 80, AE_DON_MS = 550;
 AE.patlamalar = [];   // halka + yerel parlama kayıtları {x, y, r, bas, bit, tam}
 AE.enkaz = [];        // saçılan parçalar
@@ -1569,7 +1572,7 @@ function aePatlamaEkle(x, y, r, tur = "bomba", kendi = true, now = performance.n
   // Yerdeki iz ekran dışında da kaydedilir (geri dönünce görünür)
   const izler = AE.izler;
   const iz = aePtAl(izler, AE_IZ_MAX);
-  iz.x = x; iz.y = y; iz.r = r; iz.bas = now;
+  iz.x = x; iz.y = y; iz.r = r; iz.bas = now; iz.t = aePtRast();
   izler.push(iz);
   if (!aeEkranda(x, y, r)) return;
   const L = AE.patlamalar;
@@ -1609,18 +1612,60 @@ function aePatlamaEkle(x, y, r, tur = "bomba", kendi = true, now = performance.n
   }
 }
 
-// Yerdeki yanık izleri: varlıkların ALTINDA çizilir (alfa 0,35; son 1 sn'de söner)
+// Yerdeki yanık izleri (IZ2): varlıkların ALTINDA çizilir. 60 sn: önce kızgın ışıma (sıcak → kızıl sprite geçişi) ve
+// tohumlu kor noktaları zamanla söner, koyu yanık kalır; son 10 sn'de silinir. Karede gradyan/nesne yok (önbellekli sprite).
+function aeIzIsikResmi(sicak) {
+  const ad = sicak ? "izSicak" : "izSoguk";
+  if (_aePtOnbellek[ad]) return _aePtOnbellek[ad];
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (sicak) { g.addColorStop(0, "rgba(255,236,150,1)"); g.addColorStop(0.35, "rgba(255,150,40,0.85)"); g.addColorStop(0.7, "rgba(200,60,20,0.35)"); }
+  else { g.addColorStop(0, "rgba(190,50,20,0.9)"); g.addColorStop(0.45, "rgba(120,30,15,0.55)"); g.addColorStop(0.8, "rgba(60,15,8,0.15)"); }
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return (_aePtOnbellek[ad] = c);
+}
 function aePatlamaZeminCiz(ctx, now = performance.now()) {
   const L = AE.izler;
   if (!L.length) return;
+  const az = aeAzHareket();
   ctx.save();
   for (let i = L.length - 1; i >= 0; i--) {
     const e = L[i], yas = now - e.bas;
     if (yas >= AE_IZ_MS) { aePtVer(L.splice(i, 1)[0]); continue; }
     if (yas < 0 || !aeEkranda(e.x, e.y, e.r)) continue;
-    ctx.globalAlpha = yas > AE_IZ_MS - 1000 ? 0.35 * (AE_IZ_MS - yas) / 1000 : 0.35;
+    const sil = yas > AE_IZ_MS - AE_IZ_SON_MS ? (AE_IZ_MS - yas) / AE_IZ_SON_MS : 1;
+    const rx = 0.45 * e.r, ry = 0.30 * e.r;
+    // Koyu yanık: ilk 2 sn'de koyulaşır, sonra sabit
+    ctx.globalAlpha = 0.42 * Math.min(1, yas / 2000 + 0.4) * sil;
     ctx.fillStyle = "#1c1008";
-    ctx.beginPath(); ctx.ellipse(e.x, e.y, 0.45 * e.r, 0.30 * e.r, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(e.x, e.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    if (yas >= AE_IZ_SICAK_MS) continue;
+    // Soğuma: k 0 → 1; ışıma (1 - k)^1.6 ile söner, renk sıcaktan kızıla kayar
+    const k = yas / AE_IZ_SICAK_MS, isik = Math.pow(1 - k, 1.25);
+    const nabiz = az ? 1 : 0.88 + 0.12 * Math.sin(now / 260 + e.t * 6.283);
+    if (az) { // az hareket: resim/kor yok; soğuma tek renkli dolguyla (turuncu → kızıl) gösterilir
+      ctx.globalAlpha = 0.55 * isik * sil;
+      ctx.fillStyle = k < 0.45 ? "#e8752a" : "#a8361a";
+      ctx.beginPath(); ctx.ellipse(e.x, e.y, rx * 0.8, ry * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+      continue;
+    }
+    const gw = rx * 1.5, gh = ry * 1.5;
+    const sicak = Math.max(0, 1 - k * 2.2); // ilk ~%45'te sarı-turuncu, sonra yalnız kızıl
+    if (sicak > 0) { ctx.globalAlpha = 0.95 * isik * sicak * nabiz; ctx.drawImage(aeIzIsikResmi(true), e.x - gw, e.y - gh, gw * 2, gh * 2); }
+    ctx.globalAlpha = 0.85 * isik * nabiz;
+    ctx.drawImage(aeIzIsikResmi(false), e.x - gw, e.y - gh, gw * 2, gh * 2);
+    // Korlar: 6 tohumlu nokta, her biri kendi hızında söner (ilk 4-18 sn)
+    for (let j = 0; j < 6; j++) {
+      const a = aeRast(e.t * 97 + j * 1.7) * 6.283, d = Math.sqrt(aeRast(e.t * 53 + j * 2.3));
+      const omur = 4000 + 14000 * aeRast(e.t * 31 + j * 3.1);
+      if (yas >= omur) continue;
+      const q = 1 - yas / omur, tit = az ? 1 : 0.7 + 0.3 * Math.sin(now / (120 + 40 * j) + j);
+      ctx.globalAlpha = q * tit;
+      ctx.fillStyle = q > 0.6 ? "#ffd166" : q > 0.3 ? "#ff8a3d" : "#c2401c";
+      const s = 1.5 + 1.5 * q;
+      ctx.fillRect(e.x + Math.cos(a) * rx * 0.8 * d - s / 2, e.y + Math.sin(a) * ry * 0.8 * d - s / 2, s, s);
+    }
   }
   ctx.restore();
 }

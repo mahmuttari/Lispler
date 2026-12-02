@@ -155,14 +155,14 @@ try {
     }
     return { sayac, enCok, anlar };
   });
-  sina('1) 5 patlama: tam katmanlı en çok 3, kor ≤ 60, duman ≤ 12, iz ≤ 4', () => {
+  sina('1) 5 patlama: tam katmanlı en çok 3, kor ≤ 60, duman ≤ 12, iz ≤ 10 (IZ2)', () => {
     assert.equal(bes.sayac.patlama, 3, JSON.stringify(bes.sayac));
-    assert.ok(bes.sayac.enkaz <= 60 && bes.sayac.duman <= 12 && bes.sayac.iz <= 4, JSON.stringify(bes.sayac));
-    assert.equal(bes.sayac.iz, 4);
+    assert.ok(bes.sayac.enkaz <= 60 && bes.sayac.duman <= 12 && bes.sayac.iz <= 10, JSON.stringify(bes.sayac));
+    assert.equal(bes.sayac.iz, 5);
   });
-  sina('1) kare başı en çok 54 çizim çağrısı (5 patlama + füze namlu parlaması)', () => {
+  sina('1) kare başı en çok 74 çizim çağrısı (5 patlama + füze namlu parlaması; IZ2 soğuyan iz ışıması iz başına +2-3)', () => {
     assert.ok(bes.enCok.cagri > 20, `sahne boş görünüyor: ${JSON.stringify(bes.anlar)}`);
-    assert.ok(bes.enCok.cagri <= 54, `${bes.enCok.cagri} çağrı (${bes.enCok.an} ms): ${JSON.stringify(bes.anlar)}`);
+    assert.ok(bes.enCok.cagri <= 74, `${bes.enCok.cagri} çağrı (${bes.enCok.an} ms): ${JSON.stringify(bes.anlar)}`);
   });
 
   const halka = await p.evaluate(() => {
@@ -211,11 +211,11 @@ try {
     const c = document.createElement('canvas').getContext('2d');
     const an = (dt) => { aePatlamaZeminCiz(c, t0 + dt); aePatlamaCiz(c, t0 + dt); animEfektleriCiz(c, t0 + dt); return { ...aePatlamaSayac(), kalkis: AE.kalkis.length, kare: animEfektleri.length }; };
     const k1500 = an(1500);   // tam katman bitti, iz kalır
-    const k5900 = an(5900);   // iz son saniyede
-    const k6100 = an(6100);   // iz de bitti
+    const k5900 = an(59500);  // iz son saniyede (IZ2: 60 sn)
+    const k6100 = an(60500);  // iz de bitti
     return { k1500, k5900, k6100 };
   });
-  sina('1) süre bitince temizlenir: 1,5 sn\'de enkaz/duman/halka/kare yok, iz 6 sn\'de silinir', () => {
+  sina('1) süre bitince temizlenir: 1,5 sn\'de enkaz/duman/halka/kare yok, iz 60 sn\'de silinir (IZ2)', () => {
     const a = temiz.k1500;
     assert.deepEqual([a.patlama, a.enkaz, a.duman, a.kalkis, a.kare], [0, 0, 0, 0, 0], JSON.stringify(a));
     assert.equal(a.iz, 1); assert.equal(temiz.k5900.iz, 1);
@@ -327,7 +327,7 @@ try {
   sina('2) az hareket: yalnız sade halka ve iz kalır; resim karesi, duman ve kor yok', () => {
     assert.equal(az.kare, false);
     assert.equal(az.sayac.iz, 1); assert.equal(az.sayac.patlama, 1);
-    assert.equal(az.erken.sayac, 2, JSON.stringify(az.erken)); // halka (stroke) + iz (fill)
+    assert.equal(az.erken.sayac, 3, JSON.stringify(az.erken)); // halka (stroke) + iz (fill) + IZ2 soğuma dolgusu (fill)
     assert.equal(az.duman, 0); assert.equal(az.sayac.enkaz, 0);
   });
   sina('2) az hareket: bomba uçuşta dönmez, füze ölçeklenmez/yalpalamaz', () => {

@@ -1,5 +1,15 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 2 Aralık 2026 (bulut) — KAR2: ülkeye özel elit hayaletler / küçük boss'lar (dalda, YAYINLANMADI)
+- İstek: Dünya Turu'ndaki küçük boss'lar (elit hayaletler) her ülkede o ülkeye has olsun.
+- Resimler (Codex): EL01-EL26 (EL26 tek ülkeli), pafta 4 × 4, ülke başına 8 elit (kalkanlı, ışınlanan, bölünen, çağıran, atılgan, aynalı, gölge, şifacı)
+  = 408 resim `elit-<tür>-<kod küçük>.webp` (uzun kenar 192, +7,0 MB; www/gorsel toplamı 49,2 MB, gorsel.test sınırı 52 MB). Gövde tonu ve aksesuar ailesi KAR1 ile aynı.
+  Şartname gorsel/ULKEELIT-SARTNAME.md, istem gorsel/CHATGPT-ISTEMI-ULKEELIT.md (üretici araclar/ulkeelit_istem.py; İtalya, Kanada, ABD için bayrak
+  çağrıştıran öğe yasağı EKSTRA'da), ham paftalar gorsel/hamelit/EL01-EL26.png (EL1/EL2 eski genel elit paftaları).
+- Kod: gorsel_kes.py ELIT_PAFTALAR/elit_paftalari (+ elit_satir_dikisi: satırlar arası değen halka/toz ince temas yerinden ayrılır; yuva_hucreleri satır sayısı
+  parametreli). elit-hayalet.js elitResimAnahtari: Dünya Turu'nda ve resim yüklüyse ülke resmi, yoksa genel; gorsel.js _ULKE_TEMBEL'e elit-<tür>-<kod>.
+  Totem, bölünen-mini, elit-kalkan ve elit-isaret genel kalır. Ağ paketine alan eklenmedi. Test: test/kar2.test.mjs.
+
 ## 2 Aralık 2026 (bulut) — KAR1: ülke botları, ülke hayaletleri, çeşitli ölüm rengi (dalda, YAYINLANMADI)
 - İstek: "her ülkenin botlarını o ülkeye has yapalım, hayaletleri de; yakaladığında hepsi aynı renk oluyor, çeşitlendirelim."
 - Resimler (Codex): UK01-UK17, ülke başına bot + normal + mini + atıcı hayalet = 204 resim (`bot-<kod>`, `hayalet-normal|mini|atici-<kod>`,

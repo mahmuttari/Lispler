@@ -400,7 +400,18 @@ function elitIstemciUygula(g, s) {
 }
 
 // ---- Çizim ----
-function elitResimAnahtari(g) { const d = g.elit && ELIT_TUR[g.elit]; return d ? d.resim : null; }
+// KAR2: Dünya Turu'nda sekiz elit türün (totem ve bölünenin küçüğü hariç) o ülkeye özel resmi (elit-<tür>-<kod küçük>); resim listede yoksa ya da henüz
+// yüklenmediyse (gorsel() ülkenin resimlerini tembel yükler) genel resim. Klasik oyunda hiç ülke resmi istenmez. Ağ paketine alan eklenmez: ülke kodu zaten bilinir.
+function elitResimAnahtari(g) {
+  const d = g.elit && ELIT_TUR[g.elit];
+  if (!d) return null;
+  if (!d.yardimci && typeof game !== "undefined" && game.dunyaTuru && typeof olumUlkeKodu === "function") {
+    const kod = olumUlkeKodu();
+    const k = kod ? `${d.resim}-${kod.toLowerCase()}` : null;
+    if (k && typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && GORSEL_LISTESI[k] && typeof gorsel === "function" && gorsel(k)) return k;
+  }
+  return d.resim;
+}
 function elitAlfa(g) {
   if (g.elit !== "golge") return 1;
   const now = performance.now();

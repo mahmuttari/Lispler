@@ -1594,7 +1594,7 @@ YUVA_PAFTALAR = {
 YUVA_UZUN_KENAR = 256
 
 
-def yuva_hucreleri(resim):
+def yuva_hucreleri(resim, satir_sayisi=3):
     """Paftadaki yuvaları bağlı bileşenlerden bulur ve merkezlerine göre 4 × 3 hücreye atar (ChatGPT yuvaları hücre çizgisine tam
     oturtmuyor: kenara taşan yuva da kesilir). Dönüş: {(satır, sütun): RGBA resim}. Hücrede bileşen yoksa ya da hücreye birden çok
     büyük bileşen düşerse (yuva ikiye bölünmüş / komşuya karışmış) kesim durur."""
@@ -1610,7 +1610,7 @@ def yuva_hucreleri(resim):
         if alan[i] < alan.sum() * 0.0008:
             continue  # kırıntı
         cy, cx = ndimage.center_of_mass(a > ALFA_ESIK, etiket, i + 1)
-        anahtar = (min(2, int(cy // 341)), min(3, int(cx // 384)))
+        anahtar = (min(satir_sayisi - 1, int(cy // (1024 // satir_sayisi))), min(3, int(cx // 384)))
         hucreler.setdefault(anahtar, []).append((alan[i], i + 1, k))
     sonuc = {}
     for anahtar, liste in hucreler.items():
@@ -1810,6 +1810,57 @@ def donati_paftalari(liste, parca_yer):
                 parca_yer[f'{kod.lower()}-{n}'] = [ax, ay]
         print(f'✓ {pafta} (donatılar: {", ".join(ulkeler)})')
 
+# Ülkeye özel elit hayaletler (KAR2; gorsel/ULKEELIT-SARTNAME.md, CHATGPT-ISTEMI-ULKEELIT.md): pafta başına 2 ülke (EL26 tek), 4 sütun × 4 satır;
+# ülke = 2 satır × 4 sütun, sıra ELIT_TUR sırası (üst satır kalkanlı, ışınlanan, bölünen, çağıran; alt satır atılgan, aynalı, gölge, şifacı).
+# Ülke sırası yuva paftasıyla aynı (51 ülke düz sıra). Uzun kenar 192 px.
+_ULKE_SIRA = [k for u in YUVA_PAFTALAR.values() for k in u]
+ELIT_PAFTALAR = {f'EL{i + 1:02d}': _ULKE_SIRA[i * 2:i * 2 + 2] for i in range(26)}
+ELIT_TURLER = ['kalkanli', 'isinlanan', 'bolunen', 'cagiran', 'atilgan', 'ayna', 'golge', 'sifaci']
+ELIT_UZUN_KENAR = 192
+
+
+def elit_satir_dikisi(resim):
+    """Elitler hücreyi doldurduğu için komşu satırlara (halka, toz, duman) değebilir ve tek bağlı parça olur. Her satır sınırının (256 px'in
+    katları) ±50 px'inde dolu piksel sayısı en az olan satırı bulur ve çevresindeki 11 satırı (bileşen genişletmesi 4 px) saydamlaştırır; sınırda boşluk varsa hiçbir şey
+    değişmez, değen yerde yalnızca ince bir temas kesilir."""
+    import numpy as np
+    a = np.array(resim.getchannel('A'))
+    for sinir in (256, 512, 768):
+        satirlar = list(range(sinir - 50, sinir + 50))
+        say = [int((a[y] > ALFA_ESIK).sum()) for y in satirlar]
+        y = satirlar[min(range(len(say)), key=lambda i: (say[i], abs(satirlar[i] - sinir)))]
+        if (a[y - 5:y + 6] > ALFA_ESIK).any():
+            a[y - 5:y + 6] = 0
+    resim = resim.copy()
+    resim.putalpha(Image.fromarray(a))
+    return resim
+
+
+def elit_paftalari(liste):
+    for pafta, ulkeler in ELIT_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMELIT, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        if resim.size != (1536, 1024):
+            sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
+        resim = elit_satir_dikisi(resim)
+        hucreler = yuva_hucreleri(resim, 4)
+        for u, kod in enumerate(ulkeler):
+            for n, tur in enumerate(ELIT_TURLER):
+                ad = f'elit-{tur}-{kod.lower()}'
+                hucre = hucreler.get((2 * u + n // 4, n % 4))
+                if hucre is None:
+                    sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+                hucre = hucre.crop(hucre.getbbox())
+                oran = ELIT_UZUN_KENAR / max(hucre.size)
+                hucre = hucre.resize((max(1, round(hucre.width * oran)), max(1, round(hucre.height * oran))), Image.LANCZOS)
+                hucre.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+                liste[ad] = [hucre.width, hucre.height]
+        print(f'✓ {pafta} (ülke elitleri: {", ".join(ulkeler)})')
+
 
 def ek_kes():
     """Yalnız ek paftaları (K01–K04) ve hatıraları (H01–H09) keser; öbür görsellere dokunmaz, liste.js'e ekler.
@@ -1831,6 +1882,7 @@ def ek_kes():
     hayvan_paftalari(liste, hayvan)
     yuva_paftalari(liste)
     karakter_paftalari(liste)
+    elit_paftalari(liste)
     balon_paftalari(liste)
     donati_paftalari(liste, donati)
     ek_hucreler(liste)

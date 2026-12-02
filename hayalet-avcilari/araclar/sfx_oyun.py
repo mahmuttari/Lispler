@@ -50,11 +50,11 @@ S = {
    (0.8, 0.50, 'a little cartoon pop and twinkly upward swirl, ghost vanishing'),
    (0.8, 0.50, 'a puff of smoke pop followed by tiny sparkle, ghost banished')]),
  'pickup': ('a', [
-   # 2 Aralık 2026: kullanıcı "altın toplama sesi neden yok?" dedi; eski sürümler zayıf/yumuşak çıktı ve ateş sesleri arasında
-   # kayboluyordu. Yeni istemler: belirgin, metalik, iki notalı altın sikke sesi.
-   (0.6, 0.35, 'a classic bright metallic gold coin collect sound, crisp two-note rising ding, clear and punchy'),
-   (0.6, 0.35, 'a gold coin pickup, warm round metallic bell ding at a mid-high pitch, two quick notes, full and clear, not hissy'),
-   (0.6, 0.35, 'a retro video game coin collect, clean tonal two-note chime like a small glockenspiel, punchy, no noise')]),
+   # 2 Aralık 2026: metalik yeni sürümler denendi; kullanıcı "önceki daha iyiydi, Mario tarzı" dedi, ilk sürümlere dönüldü.
+   # Duyulma sorunu hacim (SES_HACIM 0,80) ve ses sınırı muafiyetiyle (ONCELIK) çözüldü.
+   (0.5, 0.30, 'a bright little coin pickup bling, sparkly ding'),
+   (0.5, 0.30, 'a cute collectible pop with a high chime'),
+   (0.5, 0.30, 'a quick twinkling item grab sound, soft plink')]),
  # orta sıklıkta: 2 sürüm
  'toast': ('b', [
    (0.5, 0.25, 'a gentle notification bell ding, soft two note chime'),

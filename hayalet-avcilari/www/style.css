@@ -3323,6 +3323,7 @@ body.is-tablet .balon-btn { min-width: 60px; min-height: 60px; }
 .totem-btn.hazir { border-color: var(--renk); animation: totem-hazir 1.8s ease-in-out infinite; }
 .totem-btn.aktif { border-color: var(--renk); background: rgba(0, 0, 0, 0.6); }
 .totem-btn:active { transform: scale(0.93); }
+.totem-btn.suruk { opacity: 0.55; } /* TOT2: yer seçmek için sürükleniyor */
 @keyframes totem-hazir { 0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.35); } 50% { box-shadow: 0 2px 8px rgba(0,0,0,.3), 0 0 0 7px rgba(255,255,255,0); } }
 @media (prefers-reduced-motion: reduce) { .totem-btn.hazir { animation: none; } }
 body.is-tablet .totem-btn { min-width: 56px; min-height: 56px; }

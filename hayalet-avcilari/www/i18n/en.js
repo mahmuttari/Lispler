@@ -1800,6 +1800,7 @@ I18N.en = {
   "Düşman mermilerini söndürür, hasarı azaltır, hayaletleri yavaşlatır.": "Snuffs out enemy shots, softens damage and slows ghosts.",
   "Zincir şimşekle 3 hayalete vurur.": "Chain lightning hits 3 ghosts.",
   "🗿 {ad} için yeni totem: {totem}!": "🗿 New totem for {ad}: {totem}!",
+  "Basılı tutup sürükleyerek yerini seç.": "Press and hold, then drag to choose the spot.",
   "⏳ {ad} {sn} sonra hazır": "⏳ {ad} ready in {sn}",
   "✓ Açık": "✓ Unlocked",
   "🔒 Toplam geliştirme {n}": "🔒 Total upgrades {n}",

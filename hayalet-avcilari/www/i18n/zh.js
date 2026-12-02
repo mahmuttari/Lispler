@@ -1800,6 +1800,7 @@ I18N.zh = {
   "Düşman mermilerini söndürür, hasarı azaltır, hayaletleri yavaşlatır.": "熄灭敌方弹丸、减轻伤害并让幽灵减速。",
   "Zincir şimşekle 3 hayalete vurur.": "连锁闪电击中3只幽灵。",
   "🗿 {ad} için yeni totem: {totem}!": "🗿 {ad} 解锁新图腾：{totem}！",
+  "Basılı tutup sürükleyerek yerini seç.": "按住并拖动，选择放置位置。",
   "⏳ {ad} {sn} sonra hazır": "⏳ {ad} 还需 {sn}",
   "✓ Açık": "✓ 已解锁",
   "🔒 Toplam geliştirme {n}": "🔒 升级总数 {n}",

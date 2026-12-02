@@ -1800,6 +1800,7 @@ I18N.hi = {
   "Düşman mermilerini söndürür, hasarı azaltır, hayaletleri yavaşlatır.": "दुश्मन के गोले बुझाता है, नुकसान घटाता है और भूतों को धीमा करता है।",
   "Zincir şimşekle 3 hayalete vurur.": "श्रृंखला बिजली 3 भूतों पर वार करती है।",
   "🗿 {ad} için yeni totem: {totem}!": "🗿 {ad} के लिए नया टोटेम: {totem}!",
+  "Basılı tutup sürükleyerek yerini seç.": "दबाकर रखें और खींचकर जगह चुनें।",
   "⏳ {ad} {sn} sonra hazır": "⏳ {ad} {sn} में तैयार",
   "✓ Açık": "✓ खुला",
   "🔒 Toplam geliştirme {n}": "🔒 कुल अपग्रेड {n}",

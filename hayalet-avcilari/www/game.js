@@ -1477,6 +1477,7 @@ const DENGE = {
     bekleme: 75,        // sn: her totemin yeniden dikilme süresi (dikildiği andan; oyun süresi)
     bossOran: 0.10,     // bir totemin ömrü boyunca boss'a toplam hasarı en çok boss canının bu oranı
     yer: 20,            // px: totem tabanı yarıçapı (duvar/su/lav kontrolü)
+    yerMenzil: 320,     // TOT2: sürükleyerek yer seçerken totem oyuncudan en çok bu kadar uzağa dikilir
     ok:     { sure: 22, menzil: 220, aralik: 0.6, hasar: 1, hasarSv: 0.3, hiz: 640 }, // hasar = hasar + karakterin hasar seviyesi × hasarSv
     kalkan: { sure: 18, aura: 140, hasarAzalt: 0.5, yavasla: 0.3 },                   // hasarAzalt: aura içinde emilen vuruş oranı
     simsek: { sure: 15, menzil: 260, zincir: 170, aralik: 1.2, hedef: 3, hasar: 2, hasarSv: 0.25 },

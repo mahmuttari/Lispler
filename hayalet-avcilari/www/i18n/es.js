@@ -1800,6 +1800,7 @@ I18N.es = {
   "Düşman mermilerini söndürür, hasarı azaltır, hayaletleri yavaşlatır.": "Apaga los disparos enemigos, reduce el daño y ralentiza a los fantasmas.",
   "Zincir şimşekle 3 hayalete vurur.": "El relámpago en cadena golpea a 3 fantasmas.",
   "🗿 {ad} için yeni totem: {totem}!": "🗿 Nuevo tótem para {ad}: {totem}.",
+  "Basılı tutup sürükleyerek yerini seç.": "Mantén pulsado y arrastra para elegir el lugar.",
   "⏳ {ad} {sn} sonra hazır": "⏳ {ad} listo en {sn}",
   "✓ Açık": "✓ Desbloqueado",
   "🔒 Toplam geliştirme {n}": "🔒 Mejoras totales {n}",

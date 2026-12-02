@@ -256,6 +256,31 @@
   let silahSon = {}, balonSon = 0, totemSon = 0;
 
   function ekrandaMi(o) { const c = oyun().camera, W = oyun().W, H = oyun().H; return o.x > c.x - 30 && o.x < c.x + W + 30 && o.y > c.y - 30 && o.y < c.y + H + 30; }
+  // TOT2: saldırı/kalkan totemini hayaletlerin en yoğun olduğu yere sürükleyerek diker (sentetik pointer olaylarıyla); olmazsa false (dokun-bırak kalır)
+  function totemSurukleDene(tur, b) {
+    try {
+      const g = oyun(), p = g.player, vs = g.viewScale || 1, menzil = DENGE.totem.yerMenzil - 20;
+      let en = null, enN = 1;
+      for (const h of g.ghosts) {
+        if (h.cikis > 0 || Math.hypot(h.x - p.x, h.y - p.y) > menzil || !ekrandaMi(h)) continue;
+        let n = 0;
+        for (const k of g.ghosts) if (k.cikis <= 0 && Math.hypot(k.x - h.x, k.y - h.y) < 120) n++;
+        if (n > enN) { enN = n; en = h; }
+      }
+      if (!en) return false;
+      const sx = (en.x - g.camera.x) * vs, sy = (en.y - g.camera.y) * vs + TOTEM_SURUKLE.ofset;
+      if (sx < 8 || sy < 8 || sx > innerWidth - 8 || sy > innerHeight - 8) return false;
+      const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, id = 9100;
+      const ol = (tip, x, y) => b.dispatchEvent(new PointerEvent(tip, { pointerId: id, pointerType: "touch", isPrimary: true, button: 0, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+      ol("pointerdown", cx, cy);
+      ol("pointermove", (cx + sx) / 2, (cy + sy) / 2);
+      ol("pointermove", sx, sy);
+      ol("pointerup", sx, sy);
+      const d = totemDurum();
+      return !!(d && d.t[tur]);
+    } catch (e) { return false; }
+  }
+
   function kullan() {
     const g = oyun(), p = g.player, now = performance.now();
     if (!p || p.dead || g.paused || g.evPerde) return;
@@ -294,7 +319,7 @@
         if (!(tur === "kalkan" ? (yakin >= 2 || (boss && bossD < 300)) : (yakin >= 1 || ekran >= 2))) continue;
         totemSon = now;
         const b = document.getElementById("totem-" + tur);
-        if (b) b.click(); else totemKullan(tur);
+        if (!(b && totemSurukleDene(tur, b))) { if (b) b.click(); else totemKullan(tur); } // TOT2: önce yoğun yere sürükle, olmazsa dokun-bırak
         break;
       }
     }

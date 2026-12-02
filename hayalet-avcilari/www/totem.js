@@ -72,7 +72,7 @@ function totemAcilisKontrol(ck) {
   save.totemGorulen[ck] = kademe;
   try { persistSave(); } catch (_) { /* depolama kapalı */ }
   const ad = (typeof CHARACTERS === "object" && CHARACTERS[ck] && CHARACTERS[ck].name) || "";
-  if (typeof showToast === "function") showToast(t("🗿 {ad} için yeni totem: {totem}!", { ad, totem: totemAd(TOTEM_TURLER[kademe - 1]) }));
+  if (typeof showToast === "function") showToast(t("🗿 {ad} için yeni totem: {totem}!", { ad, totem: totemAd(TOTEM_TURLER[kademe - 1]) }) + " " + t("Basılı tutup sürükleyerek yerini seç."));
   return true;
 }
 
@@ -80,17 +80,20 @@ function totemAcilisKontrol(ck) {
 function totemEngelli(x, y, r) {
   return collidesWalls(x, y, r) || (typeof collidesWaters === "function" && collidesWaters(x, y, r)) || (typeof collidesLavas === "function" && collidesLavas(x, y, r));
 }
-// freeSpot düzeni, ama sabit halka sırasıyla (Math.random yok): önce oyuncunun yeri, sonra 16 px'lik halkalar
-function totemYerBul(px, py, r) {
+// freeSpot düzeni, ama sabit halka sırasıyla (Math.random yok): önce istenen yer, sonra 16 px'lik halkalar.
+// sinir (TOT2, sürükleyerek yerleştirme): { x, y, r, maxD } — aday yer (x, y)'ye en çok r uzaklıkta olmalı, arama en çok maxD'ye kadar.
+function totemYerBul(px, py, r, sinir) {
   const minX = 30 + r, maxX = game.worldW - 30 - r, minY = 30 + r, maxY = game.worldH - 30 - r;
   const kx = (v) => Math.max(minX, Math.min(maxX, v)), ky = (v) => Math.max(minY, Math.min(maxY, v));
+  const iceride = (x, y) => !sinir || Math.hypot(x - sinir.x, y - sinir.y) <= sinir.r + 0.5;
   px = kx(px); py = ky(py);
-  if (!totemEngelli(px, py, r)) return { x: px, y: py };
-  for (let d = 16; d <= 320; d += 16) {
+  if (!totemEngelli(px, py, r) && iceride(px, py)) return { x: px, y: py };
+  const enUzak = (sinir && sinir.maxD) || 320;
+  for (let d = 16; d <= enUzak; d += 16) {
     const adim = Math.max(8, Math.round((2 * Math.PI * d) / 24));
     for (let k = 0; k < adim; k++) {
       const a = (k / adim) * Math.PI * 2, x = kx(px + Math.cos(a) * d), y = ky(py + Math.sin(a) * d);
-      if (!totemEngelli(x, y, r)) return { x, y };
+      if (!totemEngelli(x, y, r) && iceride(x, y)) return { x, y };
     }
   }
   return null;
@@ -100,7 +103,8 @@ function totemKullanilabilir() {
   return !!(game && game.player && game.running && !game.paused && !game.player.dead && !game.evPerde && !game.devamBekliyor);
 }
 
-function totemKullan(tur) {
+// hedef (TOT2, isteğe bağlı): { x, y } dünya noktası; verilmezse oyuncunun yeri. Sürükleyerek verilen nokta oyuncudan en çok yerMenzil uzakta kalır.
+function totemKullan(tur, hedef) {
   if (!totemKullanilabilir() || TOTEM_TURLER.indexOf(tur) < 0) return false;
   const S = totemBayatTemizle();
   if (!S || !totemAcikMi(tur)) return false;
@@ -110,8 +114,10 @@ function totemKullan(tur) {
     return false;
   }
   const cfg = DENGE.totem, P = game.player;
-  const yer = totemYerBul(P.x, P.y, cfg.yer);
-  if (!yer) return false;
+  const yer = hedef
+    ? totemYerBul(hedef.x, hedef.y, cfg.yer, { x: P.x, y: P.y, r: cfg.yerMenzil, maxD: 240 })
+    : totemYerBul(P.x, P.y, cfg.yer);
+  if (!yer) return false; // geçerli boş yer yok: dikilmez, bekleme başlamaz
   S.say++;
   S.t[tur] = { tur, x: yer.x, y: yer.y, t: 0, sure: cfg[tur].sure, sayac: tur === "simsek" ? cfg.simsek.aralik * 0.5 : 0, tepki: 0, bossOran: 0, vurus: 0, tohum: S.say * 977 + (tur === "ok" ? 1 : tur === "kalkan" ? 2 : 3) };
   S.bekle[tur] = cfg.bekleme;
@@ -354,6 +360,113 @@ function totemDugmeKonumla() {
   });
 }
 
+// ---- TOT2: sürükleyerek yer seçme ----
+// Düğmeden basılı tutup 14 px'ten fazla sürüklenince yerleştirme kipi açılır: parmağın (dokunmada 64 px yukarıda, örtmesin) dünyadaki
+// noktasına yarı saydam totem + etki halkası çizilir; nokta oyuncudan en çok DENGE.totem.yerMenzil uzağa kenetlenir. Bırakınca orada dikilir
+// (geçersizse en yakın boş yere kayar); parmak düğmenin üstüne geri getirilip bırakılırsa, ikinci parmak (joystick dışında) dokunursa,
+// sağ tık / Esc / pointercancel olursa dikilmez. Oyun durmaz; her şey pointerId ile ayrılır, çevrimiçi alan/olay yoktur.
+const TOTEM_SURUKLE = { esik: 14, ofset: 64 };
+let _totSur = null;          // { tur, id, tip, x0, y0, x, y, aktif, el }
+let _totBastirT = -1e9;      // son işaretçi bırakışının zamanı (ardından gelen click yinelenmesin)
+
+function totemHazirMi(tur) {
+  if (!totemKullanilabilir() || TOTEM_TURLER.indexOf(tur) < 0) return false;
+  const S = totemBayatTemizle();
+  return !!S && totemAcikMi(tur) && !S.t[tur] && !(S.bekle[tur] > 0);
+}
+function totemSurukleDurum() { return _totSur ? { tur: _totSur.tur, aktif: _totSur.aktif, id: _totSur.id } : null; }
+function totemSurukleBasla(tur, e, el) {
+  if (_totSur) totemSurukleIptal();
+  if (!totemHazirMi(tur)) return false; // bekleme/kilit: sürüklenemez (tıklama bildirimi gösterir)
+  _totSur = { tur, id: e.pointerId, tip: e.pointerType || "mouse", x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, aktif: false, el };
+  return true;
+}
+function totemSurukleIptal() {
+  const s = _totSur; _totSur = null;
+  if (s && s.el) s.el.classList.remove("suruk");
+}
+function totemSinirIci(x, y, r) {
+  return x >= 30 + r && x <= game.worldW - 30 - r && y >= 30 + r && y <= game.worldH - 30 - r;
+}
+// Şu anki hedef: { x, y, kenetli, gecerli, iptal } (dünya noktası, oyuncudan yerMenzil içinde)
+function totemSurukleHedef() {
+  const s = _totSur, P = game.player, cfg = DENGE.totem;
+  if (!s || !P) return null;
+  const vs = game.viewScale || 1, ofs = s.tip === "mouse" ? 0 : TOTEM_SURUKLE.ofset;
+  let x = s.x / vs + game.camera.x, y = (s.y - ofs) / vs + game.camera.y;
+  const dx = x - P.x, dy = y - P.y, d = Math.hypot(dx, dy);
+  const kenetli = d > cfg.yerMenzil;
+  if (kenetli) { x = P.x + dx / d * cfg.yerMenzil; y = P.y + dy / d * cfg.yerMenzil; }
+  const ekranDisi = s.x < 0 || s.y < 0 || s.x > window.innerWidth || s.y > window.innerHeight;
+  const gecerli = !ekranDisi && totemSinirIci(x, y, cfg.yer) && !totemEngelli(x, y, cfg.yer);
+  let iptal = false;
+  if (s.el) { const r = s.el.getBoundingClientRect(); iptal = s.x >= r.left && s.x <= r.right && s.y >= r.top && s.y <= r.bottom; }
+  return { x, y, kenetli, gecerli, iptal };
+}
+function totemSurukleBirak(e) {
+  const s = _totSur;
+  if (!s || e.pointerId !== s.id) return;
+  _totBastirT = performance.now();
+  s.x = e.clientX; s.y = e.clientY;
+  if (!s.aktif) { totemSurukleIptal(); totemKullan(s.tur); return; } // dokun-bırak: oyuncunun yerine
+  const h = totemSurukleHedef();
+  totemSurukleIptal();
+  if (!h || h.iptal || !totemKullanilabilir()) return;
+  totemKullan(s.tur, { x: h.x, y: h.y }); // geçerli yer yoksa dikilmez, bekleme başlamaz
+}
+function totemOnizUcuz() { return totemAz() || (game.ghosts && game.ghosts.length >= 40); }
+function totemOnizCiz(ctx) {
+  const s = _totSur;
+  if (!s || !s.aktif || !game.player) return;
+  if (!totemHazirMi(s.tur)) { totemSurukleIptal(); return; } // oyun durdu/bitti ya da totem başka yoldan dikildi
+  const h = totemSurukleHedef();
+  if (!h) return;
+  const P = game.player, tur = s.tur, ucuz = totemOnizUcuz();
+  const r = tur === "kalkan" ? DENGE.totem.kalkan.aura : DENGE.totem[tur].menzil;
+  const renk = h.gecerli ? TOTEM_RENK[tur] : "#ef4444";
+  ctx.save();
+  ctx.globalAlpha = h.iptal ? 0.1 : 0.24; // yerleştirme sınırı: soluk
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(P.x, P.y, DENGE.totem.yerMenzil, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = h.iptal ? 0.25 : 0.75; // etki halkası: tek halka (ucuz kipte kesikli çizgi ve dolgu yok)
+  ctx.strokeStyle = renk; ctx.lineWidth = 3;
+  if (!ucuz) { ctx.setLineDash([10, 9]); ctx.lineDashOffset = -performance.now() / 60; }
+  ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, Math.PI * 2); ctx.stroke();
+  if (!ucuz) { ctx.setLineDash([]); ctx.globalAlpha *= 0.18; ctx.fillStyle = renk; ctx.fill(); }
+  const g = typeof gorsel === "function" ? gorsel("totem-" + tur) : null; // yarı saydam totem (mevcut resim)
+  const H = TOTEM_Y, W = g ? H * g.naturalWidth / g.naturalHeight : 44;
+  ctx.globalAlpha = h.iptal ? 0.2 : 0.55;
+  if (g) ctx.drawImage(g, h.x - W / 2, h.y + 8 - H, W, H);
+  else { ctx.fillStyle = renk; ctx.fillRect(h.x - 16, h.y + 8 - H, 32, H); }
+  if (!h.gecerli) { // renk tek başına anlam taşımasın: kırmızı çarpı
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(h.x - 14, h.y - 14); ctx.lineTo(h.x + 14, h.y + 14); ctx.moveTo(h.x + 14, h.y - 14); ctx.lineTo(h.x - 14, h.y + 14); ctx.stroke();
+  }
+  ctx.restore();
+}
+function totemOnizBilgi() { const h = _totSur && _totSur.aktif ? totemSurukleHedef() : null; return h ? { ...h, tur: _totSur.tur, ucuz: totemOnizUcuz() } : null; }
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pointermove", (e) => {
+    const s = _totSur;
+    if (!s || e.pointerId !== s.id) return;
+    s.x = e.clientX; s.y = e.clientY;
+    if (!s.aktif && Math.hypot(s.x - s.x0, s.y - s.y0) > TOTEM_SURUKLE.esik) { s.aktif = true; if (s.el) s.el.classList.add("suruk"); }
+  }, true);
+  window.addEventListener("pointerup", totemSurukleBirak, true);
+  window.addEventListener("pointercancel", (e) => { if (_totSur && e.pointerId === _totSur.id) totemSurukleIptal(); }, true);
+  window.addEventListener("pointerdown", (e) => { // ikinci parmak (joystick dışında) ya da sağ tık: iptal
+    if (!_totSur) return;
+    if (e.pointerId === _totSur.id && e.button !== 2) return;
+    const joy = e.target && e.target.closest ? e.target.closest("#joystick") : null;
+    if (joy && e.button !== 2) return;
+    totemSurukleIptal();
+  }, true);
+  window.addEventListener("contextmenu", (e) => { if (_totSur) { totemSurukleIptal(); e.preventDefault(); } }, true);
+  window.addEventListener("blur", () => totemSurukleIptal());
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && _totSur) totemSurukleIptal(); }, true);
+}
+
 function totemDugmeKur() {
   TOTEM_TURLER.forEach((tur) => {
     const el = document.getElementById("totem-" + tur);
@@ -363,8 +476,17 @@ function totemDugmeKur() {
     el.setAttribute("aria-label", ad); el.title = ad;
     const ik = el.querySelector(".totem-ikon");
     if (ik) ik.innerHTML = typeof uiSimgeHTML === "function" ? uiSimgeHTML("totem-" + tur, TOTEM_IKON[tur], ad) : TOTEM_IKON[tur];
-    el.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); }); // joystick/nişan başlamasın
-    el.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); totemKullan(tur); });
+    // TOT2: kısa dokunuş = oyuncunun yerine dik; basılı tutup sürükleme = yeri seç (nisan.js ile aynı davranış dili)
+    el.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation(); // joystick/nişan başlamasın
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      totemSurukleBasla(tur, e, el);
+    });
+    el.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (e.detail !== 0 && performance.now() - _totBastirT < 500) return; // işaretçi bırakışı zaten işledi
+      totemKullan(tur); // klavye/program tıklaması ya da hazır olmayan düğme (bildirim)
+    });
   });
 }
 if (typeof document !== "undefined") {
@@ -467,6 +589,7 @@ function totemZeminCiz(ctx) {
 
 // Üst katman: uçan oklar, şimşek çizgisi, kıvılcımlar
 function totemUstCiz(ctx) {
+  totemOnizCiz(ctx); // TOT2: sürüklerken yerleştirme önizlemesi
   const S = _tot;
   if (!S || S.oyuncu !== game.player) return;
   const az = totemAz();

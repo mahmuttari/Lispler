@@ -1800,6 +1800,7 @@ I18N.ar = {
   "Düşman mermilerini söndürür, hasarı azaltır, hayaletleri yavaşlatır.": "يُطفئ قذائف الأعداء ويقلل الضرر ويُبطئ الأشباح.",
   "Zincir şimşekle 3 hayalete vurur.": "برق متسلسل يصيب 3 أشباح.",
   "🗿 {ad} için yeni totem: {totem}!": "🗿 طوطم جديد لـ {ad}: {totem}!",
+  "Basılı tutup sürükleyerek yerini seç.": "اضغط مطولًا واسحب لاختيار المكان.",
   "⏳ {ad} {sn} sonra hazır": "⏳ {ad} جاهز بعد {sn}",
   "✓ Açık": "✓ مفتوح",
   "🔒 Toplam geliştirme {n}": "🔒 إجمالي التطويرات {n}",

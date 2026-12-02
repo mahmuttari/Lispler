@@ -373,7 +373,7 @@ function totemDugmeYaz(zorla) {
   const els = totemDugmeler();
   if (!els[0]) return;
   const S = _tot;
-  const oyunda = !!game && !!game.running && !!game.player && !game.player.dead && !game.evPerde;
+  const oyunda = typeof game !== "undefined" && !!game && !!game.running && !!game.player && !game.player.dead && !game.evPerde;
   const ck = oyunda ? game.player.charKey : null;
   let anahtar = oyunda ? "1" : "0";
   for (const tur of TOTEM_TURLER) {

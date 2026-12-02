@@ -27,6 +27,7 @@ for i, parca in enumerate(parcalar):
     PAKET_ADLARI.append(ad)
     with open(os.path.join(HEDEF, ad), 'w') as h:
         h.write('window.GORSEL_PAKET=Object.assign(window.GORSEL_PAKET||{},' + json.dumps(parca, separators=(',', ':')) + ');\n')
+        h.write('window.__dp=(window.__dp||0)+1;(function(e){if(e)e.textContent=window.__dp+"/"+window.__dpN;})(document.getElementById("deneme-yukle-say"));\n')
 g = open(os.path.join(HEDEF, 'gorsel.js')).read()
 eski = 'im.src = `gorsel/${k}.webp`;'
 assert eski in g
@@ -46,6 +47,16 @@ COZUCU = ('<script>(function(){var P=function(s){var m=/(?:^|\\/)gorsel\\/([^\\/
           'else m.addedNodes.forEach(t);});}).observe(document.documentElement,{subtree:true,childList:true,'
           'attributes:true,attributeFilter:["src"]});t(document.documentElement);})();</script>\n')
 html = html.replace('<script src="gorsel/liste.js"></script>', ''.join(f'<script src="{ad}"></script>\n' for ad in PAKET_ADLARI) + COZUCU + '<script src="gorsel/liste.js"></script>')
+# Telefonda ~70 MB görsel paketi oyun kodundan önce yüklenir: yükleme bitene dek (DOMContentLoaded) dokunmayı engelleyen
+# ilerleme perdesi (yoksa BAŞLA'ya erken basılınca "welcomeContinue is not defined" çıkıyordu; kullanıcı, 2 Aralık 2026 akşamı)
+PERDE = ('<div id="deneme-yukle" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;'
+         'justify-content:center;gap:12px;background:#140a2c;color:#fff;font:600 18px system-ui,sans-serif">'
+         '<div style="font-size:44px">👻</div><div>Deneme yükleniyor…</div>'
+         '<div id="deneme-yukle-say" style="font-size:15px;opacity:.75">0/%d</div></div>'
+         '<script>window.__dpN=%d;document.addEventListener("DOMContentLoaded",function(){var e=document.getElementById("deneme-yukle");'
+         'if(e)e.remove();});</script>\n') % (len(PAKET_ADLARI), len(PAKET_ADLARI))
+_m = re.search(r'<body[^>]*>', html)
+html = html[:_m.end()] + '\n' + PERDE + html[_m.end():]
 open(os.path.join(HEDEF, 'index.html'), 'w').write(html)
 for gereksiz in ('service-worker.js',):
     pass

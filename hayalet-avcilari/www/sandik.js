@@ -881,6 +881,7 @@ function sandiklariCiz(ctx, kip) {
     sandikCiz(ctx, s, simdi);
     ctx.globalAlpha = eski;
   }
+  if (kip === "on" && typeof sandikEfektCiz === "function") sandikEfektCiz(ctx, simdi); // SAN1: açılma efektleri (sandik-efekt.js)
 }
 
 function _sandikParca(cesit) {

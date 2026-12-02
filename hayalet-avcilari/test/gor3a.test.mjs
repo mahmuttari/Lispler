@@ -113,7 +113,7 @@ try {
     const a = __kayit((x) => drawEffects(x));
     // anim karesi: boyutu gerçek patlama kaydından al
     animEfektleri.length = 0;
-    animEfektEkle('kare', 300, 300, { ad: 'patlama', sure: 0.6, boyut: kare ? kare.boyut : 0 });
+    animEfektEkle('kare', 300, 300, { ad: 'patlama', sure: 0.6, boyut: 400 });
     const af = animEfektleri[animEfektleri.length - 1];
     const kareCiz = __kayit((x) => animEfektleriCiz(x, af.bas + 50));
     animEfektleri.length = 0;
@@ -122,14 +122,13 @@ try {
     __geri(y);
     return { boyut: kare && kare.boyut, a, kareCiz, b2 };
   });
-  sina('patlama: bomba karesinin boyutu 2*200, kare hazırsa boom gradyanı çizilmez', () => {
-    assert.equal(patlama.boyut, 400);
+  sina('patlama: bomba resim karesi üretmez (BOM1: kodla çizilir); boom yedeği artık çizilmez, kare nesnesi yine çizilebilir', () => {
+    assert.equal(patlama.boyut, undefined);
     assert.ok(!varMi(patlama.a, 'boom'), 'boom resim değil');
     assert.equal(patlama.a.grads, 0, `gradyan ${patlama.a.grads}`);
+    assert.equal(patlama.b2.grads, 0, 'boom yedeği kodla patlamanın yerine geçmez');
     const pk = kutu(patlama.kareCiz, 'an-patlama');
     assert.ok(pk, JSON.stringify(patlama.kareCiz.draws));
-    assert.ok(yakin(Math.abs(pk.dest[2]), 400, 0.02), `kare kutusu ${pk.dest}`);
-    assert.ok(patlama.b2.grads > 0, 'resim yokken gradyan beklenir');
   });
 
   // (c) Boss tehlike halkası

@@ -1995,7 +1995,8 @@ function updateEffects(dt) {
       // Ruh çıkıyor gibi yukarı süzül; kasırgada ölen dönerek dışarı savrulur ve yavaşlar
       e.y -= 45 * dt;
       if (e.savrul) {
-        e.x += e.vx * dt; e.y += e.vy * dt;
+        const nx = e.x + e.vx * dt, ny = e.y + e.vy * dt;
+        if (collidesWalls(nx, ny, 8)) { e.vx = 0; e.vy = 0; } else { e.x = nx; e.y = ny; } // duvarın içine girmez
         const sur = Math.max(0, 1 - 2.6 * dt); e.vx *= sur; e.vy *= sur;
         e.don += e.donHiz * dt;
       }
@@ -2232,7 +2233,7 @@ function drawEffects(ctx) {
       }
       ctx.restore();
     } else if (e.type === "boom") {
-      if (typeof animHazir === "function" && animHazir("patlama")) continue; // ChatGPT kareleri çizilir
+      if (typeof aePatlamaEkle === "function") continue; // BOM1: patlama tamamen kodla çizilir (anim-ek.js); bu yalnız anim-ek yokken yedek
       const alpha = Math.max(0, e.life / e.maxLife);
       ctx.save();
       // İç dolgu (radyal gradient)
@@ -3430,7 +3431,7 @@ function drawGhost(ctx, g) {
     if (an.alfa < 1) ctx.globalAlpha *= an.alfa;
     ctx.scale(an.sx, an.sy);
   }
-  if (itm) { ctx.rotate(itm.aci); ctx.scale(itm.sx, itm.sy); ctx.rotate(-itm.aci); }
+  if (itm) { ctx.rotate(itm.aci); ctx.scale(itm.sx, itm.sy); ctx.rotate(-itm.aci); if (itm.don) ctx.rotate(itm.don); } // BOM1: bombayla savrulan döner
   if (kasirgadaMi(g)) {
     // Kasırgaya kapılan hayalet havaya kalkar ve takla atarak döner
     ctx.translate(0, -7 * s);
@@ -5460,8 +5461,8 @@ function hayaletGitti(g) {
   const iz = { type: "ghostFade", x: g.x, y: g.y, size: g.size || 40, hp: 0, maxHp: g.maxHp || 1, isBoss: !!g.isBoss, life: 1, maxLife: 1 };
   kasirgaSavur(iz, g);
   if (!iz.savrul && g._savurA !== undefined) { // PTL2: patlamayla ölen hayaletin izi merkezden dışa savrulur
-    iz.vx = Math.cos(g._savurA) * 300; iz.vy = Math.sin(g._savurA) * 300;
-    iz.don = 0; iz.donHiz = 8; iz.savrul = true;
+    iz.vx = Math.cos(g._savurA) * 460; iz.vy = Math.sin(g._savurA) * 460; // BOM1: ~160 px uçar
+    iz.don = 0; iz.donHiz = 14; iz.savrul = true;
   }
   game.effects.push(iz);
   spawnDeathParticles(g.x, g.y);
@@ -8319,7 +8320,8 @@ const BOMBA_UCUS = 0.40, BOMBA_FITIL = 0.20; // sn; yay çizerek uçuş + yerde 
 const BOMBA_GC_MS = 600, ROKET_GC_MS = 300;  // gc bit 2 (bomba havada) ve bit 3 (füze attı) süreleri
 const ROKET_R = 110;             // füze sıçrama yarıçapı (hasar 12, eskisi gibi)
 const ITME_SONUM = 6;            // /sn; hız v(t) = v0·e^(−6t): yolun %95'i 0,5 sn'de, birden durma yok
-const ITME_SURE = 0.6, ITME_SERSEM = 0.25; // sn; itme en çok bu kadar sürer; ilk 0,25 sn yapay zekâ hızı 0
+const ITME_SURE = 0.6, ITME_SERSEM = 0.35; // sn; itme en çok bu kadar sürer; ilk 0,25 sn yapay zekâ hızı 0
+const BOMBA_ITME_UC = 80, BOMBA_ITME_FARK = 60; // px; bomba saçılması: yarıçapın kenarında 80, merkezde 140 (× itmeKatsayi); BOM1
 const ROKET_ITME_ANA = 140, ROKET_ITME_CEVRE = 110; // px; füzenin ana hedefi ve çevrede en çok itme yolu
 function itmeKatsayi(g) { return g.isBoss ? 0.25 : (g.r <= 16 ? 1.25 : 1); } // boss kaymaz gibi, küçük hayalet fazla savrulur
 
@@ -8441,7 +8443,7 @@ function hayaletItmeUygula(cx, cy, r, tur, anaHedef = null, pencere = false) {
     const dx = g.x - cx, dy = g.y - cy, d = Math.hypot(dx, dy);
     let yol;
     if (roket && g === anaHedef) yol = ROKET_ITME_ANA;
-    else if (d < r) yol = roket ? Math.min(ROKET_ITME_CEVRE, 20 + 90 * (1 - d / r)) : 24 + 104 * (1 - d / r);
+    else if (d < r) yol = roket ? Math.min(ROKET_ITME_CEVRE, 20 + 90 * (1 - d / r)) : BOMBA_ITME_UC + BOMBA_ITME_FARK * (1 - d / r);
     else continue;
     if (pencere && gorunurPencereDisi(g.x, g.y)) continue;
     const ac = d < 1 ? Math.random() * Math.PI * 2 : Math.atan2(dy, dx);
@@ -8450,7 +8452,7 @@ function hayaletItmeUygula(cx, cy, r, tur, anaHedef = null, pencere = false) {
     const kat = itmeKatsayi(g), cs = Math.cos(ac), sn = Math.sin(ac), v0 = yol * kat * ITME_SONUM;
     const it = g.itme || (g.itme = { vx: 0, vy: 0, t: 0 });
     it.vx = cs * v0; it.vy = sn * v0; it.t = 0;
-    if (typeof aeItmeBasla === "function") aeItmeBasla(g, cs, sn, Math.min(1, yol * kat / 128), now);
+    if (typeof aeItmeBasla === "function") aeItmeBasla(g, cs, sn, Math.min(1, yol * kat / 128), now, g.isBoss ? 0 : (cs >= 0 ? 1 : -1) * (roket ? 3.2 : 5.5)); // BOM1: boss dönmez
   }
 }
 
@@ -9787,8 +9789,8 @@ function killGhost(g, idx) {
   };
   kasirgaSavur(iz, g);
   if (!iz.savrul && g._savurA !== undefined) { // PTL2: patlamayla ölen hayaletin izi merkezden dışa savrulur
-    iz.vx = Math.cos(g._savurA) * 300; iz.vy = Math.sin(g._savurA) * 300;
-    iz.don = 0; iz.donHiz = 8; iz.savrul = true;
+    iz.vx = Math.cos(g._savurA) * 460; iz.vy = Math.sin(g._savurA) * 460; // BOM1: ~160 px uçar
+    iz.don = 0; iz.donHiz = 14; iz.savrul = true;
   }
   game.effects.push(iz);
   game.ghosts.splice(idx, 1);

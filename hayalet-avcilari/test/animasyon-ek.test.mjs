@@ -71,7 +71,7 @@ try {
   sina('bomba: 200 px içinde 10 hasar, patlama + parlama + sarsıntı, stok 1 azalır', () => {
     assert.equal(bomba.hp, 90);
     assert.equal(bomba.boom, true);
-    assert.equal(bomba.patlama, true);
+    assert.equal(bomba.patlama, false); // BOM1: patlama kodla çizilir, resim karesi yok
     assert.equal(bomba.parlama, true);
     assert.equal(bomba.stok, 2);
     assert.ok(bomba.piksel > 100, String(bomba.piksel));

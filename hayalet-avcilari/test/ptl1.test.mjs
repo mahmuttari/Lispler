@@ -80,7 +80,7 @@ try {
   await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
-  await p.waitForFunction(() => typeof startGame === 'function' && typeof aePatlamaEkle === 'function' && typeof animHazir === 'function' && animHazir('patlama') > 0 && animHazir('duman') > 0 && !!gorsel('esya-bomba'));
+  await p.waitForFunction(() => typeof startGame === 'function' && typeof aePatlamaEkle === 'function' && typeof animHazir === 'function' && !!gorsel('esya-bomba'));
 
   await p.evaluate(() => {
     window.__hazir = () => {
@@ -130,13 +130,13 @@ try {
     const roket = aePatlamaSayac();
     return { bomba, roket, kare };
   });
-  sina('1) tek bomba patlaması: patlama 1, enkaz 10, duman ≤ 4, iz 1; kare dizisi 2r boyutunda', () => {
-    assert.equal(bir.bomba.patlama, 1); assert.equal(bir.bomba.enkaz, 10);
+  sina('1) tek bomba patlaması: patlama 1, kor 18, duman ≤ 4, iz 1; resim karesi YOK (BOM1)', () => {
+    assert.equal(bir.bomba.patlama, 1); assert.equal(bir.bomba.enkaz, 18);
     assert.ok(bir.bomba.duman >= 1 && bir.bomba.duman <= 4, JSON.stringify(bir.bomba)); assert.equal(bir.bomba.iz, 1);
-    assert.deepEqual(bir.kare, [400]);
+    assert.deepEqual(bir.kare, []);
   });
-  sina('1) füze patlaması: enkaz 6, duman 2, iz 1', () => {
-    assert.equal(bir.roket.enkaz, 6); assert.equal(bir.roket.duman, 2); assert.equal(bir.roket.iz, 1); assert.equal(bir.roket.patlama, 1);
+  sina('1) füze patlaması: kor 10, duman 2, iz 1', () => {
+    assert.equal(bir.roket.enkaz, 10); assert.equal(bir.roket.duman, 2); assert.equal(bir.roket.iz, 1); assert.equal(bir.roket.patlama, 1);
   });
 
   const bes = await p.evaluate(() => {
@@ -155,9 +155,9 @@ try {
     }
     return { sayac, enCok, anlar };
   });
-  sina('1) 5 patlama: tam katmanlı en çok 3, enkaz ≤ 30, duman ≤ 12, iz ≤ 4', () => {
+  sina('1) 5 patlama: tam katmanlı en çok 3, kor ≤ 60, duman ≤ 12, iz ≤ 4', () => {
     assert.equal(bes.sayac.patlama, 3, JSON.stringify(bes.sayac));
-    assert.ok(bes.sayac.enkaz <= 30 && bes.sayac.duman <= 12 && bes.sayac.iz <= 4, JSON.stringify(bes.sayac));
+    assert.ok(bes.sayac.enkaz <= 60 && bes.sayac.duman <= 12 && bes.sayac.iz <= 4, JSON.stringify(bes.sayac));
     assert.equal(bes.sayac.iz, 4);
   });
   sina('1) kare başı en çok 54 çizim çağrısı (5 patlama + füze namlu parlaması)', () => {
@@ -283,9 +283,9 @@ try {
     for (const ad of ['pt-iz', 'pt-enkaz-1', 'pt-enkaz-2']) delete GORSEL[ad];
     return { once, iz, enkaz };
   });
-  sina('1) pt-iz / pt-enkaz resimleri varsa çizilir, yoksa kod çizimi (resim sayısı artar)', () => {
-    assert.equal(pt.iz, pt.once.iz + 1, JSON.stringify(pt));
-    assert.ok(pt.enkaz >= pt.once.enkaz + 10, JSON.stringify(pt));
+  sina('1) pt-iz / pt-enkaz resimleri yüklense bile patlama kodla çizilir (resim sayısı değişmez; BOM1)', () => {
+    assert.equal(pt.iz, pt.once.iz, JSON.stringify(pt));
+    assert.equal(pt.enkaz, pt.once.enkaz, JSON.stringify(pt));
   });
 
   // ---- 2) A, az hareket: sarsıntı, parlama ve enkaz 0; kare dizisi ve iz kalır ----
@@ -324,11 +324,11 @@ try {
   sina('2) az hareket: aeItmeDonusum null, kayıt tutulmaz', () => {
     assert.equal(az.don, null); assert.ok(!az.itme);
   });
-  sina('2) az hareket: kare dizisi, halka ve iz kalır; duman tek ve yükselmez', () => {
-    assert.equal(az.kare, true);
+  sina('2) az hareket: yalnız sade halka ve iz kalır; resim karesi, duman ve kor yok', () => {
+    assert.equal(az.kare, false);
     assert.equal(az.sayac.iz, 1); assert.equal(az.sayac.patlama, 1);
     assert.equal(az.erken.sayac, 2, JSON.stringify(az.erken)); // halka (stroke) + iz (fill)
-    assert.equal(az.duman, 1); assert.equal(az.yuk, 0);
+    assert.equal(az.duman, 0); assert.equal(az.sayac.enkaz, 0);
   });
   sina('2) az hareket: bomba uçuşta dönmez, füze ölçeklenmez/yalpalamaz', () => {
     assert.equal(az.rotUcus, 0); assert.equal(az.roketScale, 0);
@@ -364,10 +364,10 @@ try {
     __ilerle(0.4);
     return { stok, once, hp: g.hp, bomba: game.effects.some((e) => e.type === 'bomba'), patlama: animEfektleri.some((e) => e.ad === 'patlama'), iz: AE.izler.length };
   });
-  sina('3) bomba: stok hemen düşer; 0,3 sn\'de hasar yok, effects\'te bomba; 0,7 sn\'de patlamış (hasar, kare dizisi, iz)', () => {
+  sina('3) bomba: stok hemen düşer; 0,3 sn\'de hasar yok, effects\'te bomba; 0,7 sn\'de patlamış (hasar, iz; resim karesi yok)', () => {
     assert.equal(uc.stok, 4);
     assert.deepEqual(uc.once, { hp: 100, bomba: true, patlama: false, ucuyor: 1 }, JSON.stringify(uc));
-    assert.equal(uc.hp, 90); assert.equal(uc.bomba, false); assert.equal(uc.patlama, true); assert.equal(uc.iz, 1);
+    assert.equal(uc.hp, 90); assert.equal(uc.bomba, false); assert.equal(uc.patlama, false); assert.equal(uc.iz, 1);
   });
 
   // ---- 4) hedef seçimi ----
@@ -418,7 +418,7 @@ try {
     assert.deepEqual(hasar.roket, { ana: 25, yan: 12, uzak: 0 }, JSON.stringify(hasar));
   });
 
-  // ---- 6) itme: merkeze 20 px'te 100-130 px, 190 px'te 20-35 px; boss ×0,25 ----
+  // ---- 6) itme: merkeze 20 px'te 120-145 px, 190 px'te 75-95 px; boss ×0,25 (BOM1: belirgin savrulma) ----
   const itme = await p.evaluate(() => {
     const ol = (ek, d) => {
       const P = __sahne();
@@ -430,9 +430,9 @@ try {
     };
     return { yakin: ol({}, 20), uzak: ol({}, 190), boss: ol({ r: 44, isBoss: true, hp: 1000, maxHp: 1000, size: 80 }, 20), kucuk: ol({ r: 14, size: 28 }, 20) };
   });
-  sina('6) itme: merkeze 20 px\'teki 100-130 px, 190 px\'teki 20-35 px uzaklaşır', () => {
-    assert.ok(itme.yakin >= 100 && itme.yakin <= 130, JSON.stringify(itme));
-    assert.ok(itme.uzak >= 20 && itme.uzak <= 35, JSON.stringify(itme));
+  sina('6) itme: merkeze 20 px\'teki 120-145 px, 190 px\'teki 75-95 px uzaklaşır', () => {
+    assert.ok(itme.yakin >= 120 && itme.yakin <= 145, JSON.stringify(itme));
+    assert.ok(itme.uzak >= 75 && itme.uzak <= 95, JSON.stringify(itme));
   });
   sina('6) itme: boss ×0,25 (±%15), küçük hayalet ×1,25 (±%15)', () => {
     assert.ok(Math.abs(itme.boss / itme.yakin - 0.25) <= 0.25 * 0.15, JSON.stringify(itme));
@@ -451,7 +451,7 @@ try {
     return { itme, kaldi: game.ghosts.length, savrul: !!(iz && iz.savrul), vx: iz && Math.round(iz.vx) };
   });
   sina('6b) ölen hayalet itilmez, ölüm izi dışa savrulur', () => {
-    assert.equal(olum.itme, false); assert.equal(olum.kaldi, 0); assert.equal(olum.savrul, true, JSON.stringify(olum)); assert.ok(olum.vx > 100, JSON.stringify(olum));
+    assert.equal(olum.itme, false); assert.equal(olum.kaldi, 0); assert.equal(olum.savrul, true, JSON.stringify(olum)); assert.ok(olum.vx > 200, JSON.stringify(olum));
   });
 
   // ---- 7) duvar: itme duvara girmez; donmuş hayalet yer değiştirmez; itme hasar vermez ----
@@ -502,7 +502,7 @@ try {
     await q.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
     await q.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
     await q.goto(adres, { waitUntil: 'load' });
-    await q.waitForFunction(() => typeof startGame === 'function' && typeof aePatlamaEkle === 'function' && animHazir('patlama') > 0);
+    await q.waitForFunction(() => typeof startGame === 'function' && typeof aePatlamaEkle === 'function');
     await q.evaluate(sahneKur);
     return q;
   };
@@ -559,7 +559,7 @@ try {
     });
     sina('9) kurucu: gc bit 2 yükselen kenarda bomba görseli oynar (hasar yok, ekran parlaması yok)', () => {
       assert.equal(kur.izle, 1, JSON.stringify(kur));
-      assert.equal(kur.hp2, kur.hp1); assert.equal(kur.kare, true); assert.equal(kur.parlama, 0);
+      assert.equal(kur.hp2, kur.hp1); assert.equal(kur.kare, false); assert.equal(kur.parlama, 0);
     });
   } finally { await pc.close(); await ph.close(); }
 

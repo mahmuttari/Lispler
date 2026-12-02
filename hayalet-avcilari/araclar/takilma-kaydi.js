@@ -55,6 +55,7 @@
         if (g.oyunNo != null) o.oyunNo = g.oyunNo;
       }
       if (typeof online !== "undefined" && online) o.cevrimici = !!online.active;
+      if (window.__denemeGuc) o.guc = window.__denemeGuc();
       if (window.UcAvci && UcAvci._sayac) { const s = UcAvci._sayac(); o.bake = s.bake; o.bakeFark = s.bake - bakeOnce; bakeOnce = s.bake; o.onbellek = s.onbellekSay; o.isinma = s.isinmaKalan; }
       if (typeof HY !== "undefined" && HY && HY.liste) o.hayvan = HY.liste.length;
       if (performance.memory) o.yiginMB = Math.round(performance.memory.usedJSHeapSize / 1048576);

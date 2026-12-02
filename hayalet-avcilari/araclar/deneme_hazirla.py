@@ -67,6 +67,11 @@ for js in os.listdir(HEDEF):
 shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'takilma-kaydi.js'), os.path.join(HEDEF, 'takilma-kaydi.js'))
 _ix = os.path.join(HEDEF, 'index.html'); _t = open(_ix, encoding='utf-8').read()
 if 'takilma-kaydi.js' not in _t:
-    open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="game.js"></script>', '<script src="game.js"></script>\n<script src="takilma-kaydi.js"></script>', 1))
+    _t = _t.replace('<script src="game.js"></script>', '<script src="game.js"></script>\n<script src="takilma-kaydi.js"></script>', 1)
+    open(_ix, 'w', encoding='utf-8').write(_t)
+# Tam güç kipi (yalnız deneme, kullanıcı 2 Aralık 2026): hasar almaz, 25 kat hasar; 💪 rozetiyle açılıp kapanır
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-guc.js'), os.path.join(HEDEF, 'deneme-guc.js'))
+if 'deneme-guc.js' not in _t:
+    open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="takilma-kaydi.js"></script>', '<script src="takilma-kaydi.js"></script>\n<script src="deneme-guc.js"></script>', 1))
 dosyalar = [os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs if f != 'index.html' or r != HEDEF]
 json.dump({d: d for d in sorted(dosyalar)}, open(os.path.join(os.path.dirname(HEDEF), 'deneme-files.json'), 'w'))

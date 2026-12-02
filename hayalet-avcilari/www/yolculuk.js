@@ -1222,6 +1222,7 @@ function* yolculukHaritaKurAdim() {
   }
   yield;
   yolculukEvKur(cizCak, cizEkle); // EV2: en son (yol garantisinden ve yuva denetiminden sonra); önceki yerleşim evsiz kurulumla aynı
+  if (typeof ulkeDonatiKur === "function") ulkeDonatiKur(cizCak, cizEkle); // DON3: ülke donatıları (ulke-canli-donati.js), çarpışmasız, evden sonra
 }
 
 // UST1: yerleştirici (cak) yalnız ÇARPIŞMA kutularına bakar; oysa çizilen resimler kutudan taşar (duvarın uç kuleleri, obje resmi

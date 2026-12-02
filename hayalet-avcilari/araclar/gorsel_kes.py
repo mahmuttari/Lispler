@@ -1690,6 +1690,127 @@ def karakter_paftalari(liste):
 
 
 
+# Ülkeye özel hareketli donatılar (DON3; gorsel/DONATI-SARTNAME.md, CHATGPT-ISTEMI-DONATI.md): her pafta 3 ülke, 6 sütun × 3 satır,
+# hücre 256 × 341. Satır = ülke, sütunlar 1-2 / 3-4 / 5-6 = donatı 1-3 (gövde, parça). Gövdede macenta (#FF00FF) nokta parçanın
+# bağlanacağı yerdir: bulunur, konumu DONATI_PARCA'ya yazılır (gövde kutusuna oranla [x, y]) ve nokta çevre renkle silinir.
+# Çıktı donati-<kod küçük>-<n>-govde.webp ve -parca.webp; gövdenin yüksekliği oyundaki boyun 3 katı, parça aynı oranla.
+HAMDONATI = os.path.join(KOK, 'gorsel', 'hamdonati')
+DONATI_PAFTALAR = {
+    'DN01': ['TR', 'UA', 'PL'], 'DN02': ['DE', 'GB', 'FR'], 'DN03': ['IT', 'ES', 'MA'], 'DN04': ['DZ', 'CI', 'GH'],
+    'DN05': ['NG', 'CD', 'AO'], 'DN06': ['ZA', 'MZ', 'MG'], 'DN07': ['TZ', 'UG', 'KE'], 'DN08': ['ET', 'SD', 'EG'],
+    'DN09': ['YE', 'SA', 'PS'], 'DN10': ['IQ', 'IR', 'UZ'], 'DN11': ['AF', 'PK', 'IN'], 'DN12': ['BD', 'MM', 'TH'],
+    'DN13': ['MY', 'ID', 'PH'], 'DN14': ['VN', 'CN', 'KR'], 'DN15': ['JP', 'RU', 'CA'], 'DN16': ['US', 'MX', 'CO'],
+    'DN17': ['PE', 'BR', 'AR'],
+}
+DONATI_KAT = 3
+DONATI_MAFSAL = {'don': (0.5, 0.5), 'sal': (0.5, 0), 'yal': (0.5, 1), 'bob': (0.5, 0.5), 'yuk': (0.5, 1), 'dus': (0.5, 0), 'kay': (0.5, 0.5)}  # www/ulke-canli-donati.js ile aynı
+
+
+def donati_birlesik_yukseklik(g, p, ax, ay, tip):
+    """Gövde (g) ve parçanın (p) mafsal noktasına oturmuş birleşik yüksekliği (resim pikseli); gövdenin sol-üstü (0, 0), bağlantı (ax, ay) oran."""
+    mx, my = DONATI_MAFSAL[tip]
+    y0 = ay * g.height - my * p.height
+    return max(g.height, y0 + p.height) - min(0, y0)
+
+
+def donati_boylari():
+    """donati_veri.py'deki boy ve hareket türü tablosu: {(kod, n): (px, tip)}. Boy = gövde + parçanın (dinlenme konumunda) birleşik yüksekliği."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import donati_veri as dv
+    return {(k, n): (dv.BOY[g[2]], g[1]) for k, v in dv.D.items() for n, g in enumerate(v, 1)}
+
+
+def donati_macenta(resim):
+    """Macenta kayıt noktalarını bulur ve siler. Dönüş: (nokta merkezleri [(x, y)], temiz resim)."""
+    import numpy as np
+    from scipy import ndimage
+    a = np.asarray(resim).astype('int32')
+    m = (a[..., 0] > 150) & (a[..., 2] > 130) & (a[..., 0] - a[..., 1] > 110) & (a[..., 2] - a[..., 1] > 90) & (abs(a[..., 0] - a[..., 2]) < 75) & (a[..., 1] < 110) & (a[..., 3] > 200)  # ChatGPT noktayı (≈ 247,3,186 / 182,45,200) macentadan pembeye kadar çiziyor
+    etiket, n = ndimage.label(m)
+    noktalar = []
+    for i in range(1, n + 1):
+        yy, xx = np.nonzero(etiket == i)
+        if 40 <= len(xx) <= 1500 and len(xx) >= 0.55 * (np.ptp(xx) + 1) * (np.ptp(yy) + 1):  # yuvarlak ve yoğun: nokta
+            noktalar.append((float(xx.mean()), float(yy.mean()), len(xx)))
+    gen = ndimage.binary_dilation(m, iterations=3)
+    iyi = (a[..., 3] > 200) & ~gen
+    _, (iy, ix) = ndimage.distance_transform_edt(~iyi, return_indices=True)
+    cikis = a.copy()
+    cikis[gen] = a[iy[gen], ix[gen]]
+    cikis[gen, 3] = a[gen, 3]
+    return noktalar, Image.fromarray(cikis.astype('uint8'), 'RGBA')
+
+
+def donati_hucreleri(resim):
+    """Paftadaki öğeleri bağlı bileşenlerden bulur, merkezlerine göre 6 × 3 hücreye atar. Dönüş: {(satır, sütun): (RGBA kırpık, x0, y0)}."""
+    import numpy as np
+    from scipy import ndimage
+    a = np.asarray(resim.getchannel('A'))
+    dolu = ndimage.binary_dilation(a > ALFA_ESIK, iterations=3)
+    etiket, n = ndimage.label(dolu, structure=np.ones((3, 3)))
+    alan = ndimage.sum(a > ALFA_ESIK, etiket, range(1, n + 1))
+    hucreler = {}
+    for i in range(n):
+        if alan[i] < alan.sum() * 0.0006:
+            continue
+        cy, cx = ndimage.center_of_mass(a > ALFA_ESIK, etiket, i + 1)
+        hucreler.setdefault((min(2, int(cy // 341)), min(5, int(cx // 256))), []).append((alan[i], i + 1))
+    sonuc = {}
+    for anahtar, liste in hucreler.items():
+        liste.sort(key=lambda t: -t[0])
+        en = liste[0][0]
+        tut = [t for t in liste if t[0] >= en * 0.03]
+        if len(tut) > 1 and tut[1][0] >= en * 0.45:
+            sys.exit(f'hücre {anahtar}: birden çok büyük parça: paftayı yeniden ürettir')
+        maske = np.isin(etiket, [t[1] for t in tut]) & (ndimage.binary_dilation(a > ALFA_ESIK, iterations=2) | (a > 0))
+        yy, xx = np.nonzero(maske & (a > ALFA_ESIK))
+        y0, y1, x0, x1 = int(yy.min()), int(yy.max()) + 1, int(xx.min()), int(xx.max()) + 1
+        if x0 <= 1 or y0 <= 1 or x1 >= 1535 or y1 >= 1023:
+            sys.exit(f'hücre {anahtar}: öğe pafta kenarına değiyor: paftayı yeniden ürettir')
+        h = resim.copy()
+        h.putalpha(Image.fromarray(np.where(maske, a, 0).astype('uint8')))
+        sonuc[anahtar] = (h.crop((x0, y0, x1, y1)), x0, y0)
+    return sonuc
+
+
+def donati_paftalari(liste, parca_yer):
+    boylar = donati_boylari()
+    for pafta, ulkeler in DONATI_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMDONATI, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = Image.open(yol).convert('RGBA')
+        if resim.size != (1536, 1024):
+            sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
+        noktalar, resim = donati_macenta(resim)
+        resim = soluklari_sil(resim)
+        hucreler = donati_hucreleri(resim)
+        for sat, kod in enumerate(ulkeler):
+            for n in range(1, 4):
+                gh, ph = hucreler.get((sat, 2 * n - 2)), hucreler.get((sat, 2 * n - 1))
+                if gh is None or ph is None:
+                    sys.exit(f'{pafta} {kod}-{n}: hücre boş: paftayı yeniden ürettir')
+                (g, gx0, gy0), (p, _, _) = gh, ph
+                nokta = sorted((q for q in noktalar if (min(2, int(q[1] // 341)), int(q[0] // 256)) == (sat, 2 * n - 2)), key=lambda q: -q[2])
+                if nokta:
+                    ax, ay = round((nokta[0][0] - gx0) / g.width, 4), round((nokta[0][1] - gy0) / g.height, 4)
+                    ax, ay = min(1, max(0, ax)), min(1, max(0, ay))
+                else:
+                    print(f'  ! {pafta} {kod}-{n}: macenta nokta yok (varsayılan bağlantı)')
+                    ax, ay = 0.5, 0.5
+                boy, tip = boylar[(kod, n)]
+                oran = boy * DONATI_KAT / donati_birlesik_yukseklik(g, p, ax, ay, tip)
+                for ad, im in (('govde', g), ('parca', p)):
+                    k = f'donati-{kod.lower()}-{n}-{ad}'
+                    r = im.resize((max(1, round(im.width * oran)), max(1, round(im.height * oran))), Image.LANCZOS)
+                    r.save(os.path.join(CIKTI, f'{k}.webp'), 'WEBP', quality=88, method=6)
+                    liste[k] = [r.width, r.height]
+                parca_yer[f'{kod.lower()}-{n}'] = [ax, ay]
+        print(f'✓ {pafta} (donatılar: {", ".join(ulkeler)})')
+
+
 def ek_kes():
     """Yalnız ek paftaları (K01–K04) ve hatıraları (H01–H09) keser; öbür görsellere dokunmaz, liste.js'e ekler.
     Kullanım: python3 hayalet-avcilari/araclar/gorsel_kes.py --ek [PAFTA …]  (pafta verilirse yalnız onlar kesilir)"""
@@ -1699,6 +1820,7 @@ def ek_kes():
     liste, govde, namlu = al('GORSEL_LISTESI'), al('ANIM_GOVDE'), al('NAMLU_UCU')
     parca_yer = al('PARCA_YER') if 'const PARCA_YER = ' in metin else {}
     hayvan = al('HAYVAN_PARCA') if 'const HAYVAN_PARCA = ' in metin else {}
+    donati = al('DONATI_PARCA') if 'const DONATI_PARCA = ' in metin else {}
     eski_anim = dict(ANIMASYON)
     # K/R animasyonları her zaman; öbürleri (N…) yalnız adıyla seçilince (--ek N14): bütün N kesimi uzun sürer
     ANIMASYON.clear(); ANIMASYON.update({k: v for k, v in eski_anim.items() if k[0] in 'KR' or (SECILI and k in SECILI)})
@@ -1710,6 +1832,7 @@ def ek_kes():
     yuva_paftalari(liste)
     karakter_paftalari(liste)
     balon_paftalari(liste)
+    donati_paftalari(liste, donati)
     ek_hucreler(liste)
     yol_hucreleri(liste)
     doku_hucreleri(liste)
@@ -1748,6 +1871,9 @@ def ek_kes():
             f.write('// Gezen hayvanlar (hayvan-<tür>-<parça>): tip D dört ayaklı / K kuş, boy = oyunda ayakta yükseklik (px), yer[parça] =\n')
             f.write('// [gövde kutusuna oranla tutunma x, y, parça kutusuna oranla mafsal x, y]\n')
             f.write('const HAYVAN_PARCA = ' + json.dumps(hayvan, ensure_ascii=False, sort_keys=True) + ';\n')
+        if donati:
+            f.write('// Ülke donatıları (donati-<kod>-<n>-govde|parca): parçanın gövdeye bağlandığı yer, gövde kutusuna oranla [x, y]\n')
+            f.write('const DONATI_PARCA = ' + json.dumps(donati, ensure_ascii=False, sort_keys=True) + ';\n')
     print(f'{len(liste)} görsel (ek kesim)')
 
 

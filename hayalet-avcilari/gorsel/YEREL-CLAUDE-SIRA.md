@@ -20,7 +20,7 @@ gpt kullan, yerel oturumu kullan"*.
    J02-J12'nin 3. hücresi de artık düz köprü + kilitli kapı (istem dosyası güncellendi).
 0c. **K14 (K13'ten hemen sonra, kullanıcı istedi 26 Kasım 2026):** `CHATGPT-ISTEMI-EK.md` › K14 yuvanın fareleri (koşu ve
    bekleme kareleri; "hayaletlerin çıktığı yere yaklaşınca fareler, yarasalar kaçışsın"). Kayıt `gorsel/hamek/K14.png`.
-> **EN ÖNCE — SUNO TÜRKİYE POTPORİSİ DENEMESİ (2 Aralık 2026, kullanıcı: "Türk müziğini kemençe, bağlama ve tulumla karışık hareketli bir potpori müzik yap, deneyelim"; ardından "Suno'yu pencereden kullan"):**
+> **TAMAMLANDI (7094dde, modern iki sürüm oyunda) — SUNO TÜRKİYE POTPORİSİ DENEMESİ (2 Aralık 2026, kullanıcı: "Türk müziğini kemençe, bağlama ve tulumla karışık hareketli bir potpori müzik yap, deneyelim"; ardından "Suno'yu pencereden kullan"):**
 > `git pull --no-rebase`. Chrome'da suno.com → Create → **Custom**, **Instrumental açık**. Title: `Hayalet Avcilari - Turkiye Potpori`.
 > - **Style** (olduğu gibi yapıştır): `Upbeat instrumental Turkish folk medley, lively potpourri of Anatolian and Black Sea dance tunes, Black Sea kemenche (small three-string bowed fiddle) leading a fast 7/16 horon section, strummed and plucked baglama saz leading a halay section with davul, tulum (Turkish bagpipe) with buzzing drone leading a Laz dance section, grand finale with kemenche, baglama and tulum in call and response, davul and def frame drum, hand claps, joyful and energetic, around 132 BPM, acoustic traditional live performance, crisp clear mix`
 > - **Exclude Styles**: `vocals, singing, choir, synth, EDM, electronic drums, electric guitar, piano, orchestra, slow, ballad, sad, ambient`

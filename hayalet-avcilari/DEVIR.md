@@ -480,4 +480,5 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - DON3 (2ab30aa): 51 ülke × 3 hareketli donatı (gövde + kodla hareket eden parça; araclar/donati_veri.py tek kaynak).
 - TST1 (7628e47): buf1/bas2/don1 testleri güncel davranışa göre. **Açık karar:** ChatGPT yerleşim planlarından (3b0abdd) beri bölge süsleri 0–5 (eskiden 8–16); artırmak sandık yerleşimini bozuyor.
 - Deneme sayfasında tam güç kipi (araclar/deneme-guc.js; yalnız deneme).
-- Türkiye potporisi: Mac oturumu Suno'da 4 parça üretti (modern 2, klasik 2); kullanıcının seçimi bekleniyor, kayıt/işleme Mac oturumunda.
+- Türkiye potporisi: **tamamlandı** (7094dde, 2 Aralık 2026): kullanıcı modern iki sürümü seçti ("Modernleri kullan"); TR-1 198,4 sn / TR-2 213,2 sn, tempo 112,5 / 111,0, döngü 32,1 / 28,4 sn, LUFS −18; eski TR (Aksiyon 2) yerine. muzik-surum yeşil; muzik testindeki MY-1, PL-2 ek yeri ve 14 MB toplam kırmızıları bundan önce de vardı.
+- Altın toplama sesi (7e21fd3): pickup ElevenLabs'te yeniden (metalik iki nota), hacim 0,80, toplama sesleri ses sınırına takılmaz.

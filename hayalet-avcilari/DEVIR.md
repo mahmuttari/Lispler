@@ -468,3 +468,16 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - BOS2 (1b24ce1): boss vuruşları, www/boss-saldiri.js, belge gorsel/BOSS-SALDIRI.md. Küçük boss (öbür bölümler): bumerang, kanca (çekme), yer vuruşu, üçlü yelpaze; ikisi tohumla seçilir. Büyük boss (5'in katı bölümler, Dünya Turu son ülke): üç evre (can %100/66/33): dev halka, atılış, kanca+vuruş, meteor, kalkan, sarmal. Hepsi görünür uyarıyla başlar, hasar 1 can. Çevrimiçi: kurucu simüle eder, anlık görüntüde isteğe bağlı bs[] ve boss bk/ba; istemci kendi oyuncusuna değeni bsVurduMu ile yerelde uygular. Kurallar reddederse kurucu alansız yeniden dener (online._bsYok).
 - **Bekleyen:** firebase/database.rules.json'a bs ve bk/ba eklendi, emülatör kural testi 38/38 geçti; YAYINLANMADI (kullanıcı onayı gerekir). Yayınlanana kadar çevrimiçi odalarda boss vuruşları kapalı kalır, oyun bozulmaz.
 - 5 dildeki 10 yeni vuruş adı ajan çevirisi; ana dili konuşan biri bakmalı.
+
+## 2 Aralık 2026 (bulut) — 3.25.0 (66) içeriği
+- MEN6 (455651d): dikey ekranda menü düğmeleri dvh ile küçülür (en az 44 px), 384×711'de istatistik şeridi Dünya Turu'nun altında kalmaz.
+- GPU2 (cf3c905): zemin parça önbelleği görünüm halkasıyla sınırlı (toplam tuval ≈97 MB sabit); telefonda Dünya Turu 17–24 bölümler 8,3 ms akıcı ölçüldü (klasik mod henüz ölçülmedi).
+- YUV4 (1e96506): 51 ülke × 4 özel hayalet yuvası (Codex YV01–YV17; gorsel/YUVA-SARTNAME.md).
+- BOM1 (6af5df3): bomba/füze patlaması tamamen kodla; hayaletler 80–140 px saçılır. IZ2 (e7af040): yanık izi 60 sn, ilk 25 sn kızgın → kızıl soğur.
+- SFX2 (e58c2b2): sentezlenen 36 sesin ElevenLabs karşılığı (64 dosya, www/sfx/oyun; 750 kredi). Deneme kopyasında yalnız 1. sürüm (artifact 511 dosya sınırı).
+- KAR1 (3653107): 51 ülkeye özel yardımcı bot (Dünya Turu'nda 3D yerine resim) ve normal/mini/atıcı hayaletler; ölüm rengi hayalet başına tohumlu ton (www/olum-renk.js).
+- BAL1 (8b85677): Bombardıman Balonu, mağazada 400000 💰, 300 sn şarj, 5–6 bomba (40 hasar, boss'a toplam ≤ %14); kural yayını gerekmedi (areaDmg).
+- DON3 (2ab30aa): 51 ülke × 3 hareketli donatı (gövde + kodla hareket eden parça; araclar/donati_veri.py tek kaynak).
+- TST1 (7628e47): buf1/bas2/don1 testleri güncel davranışa göre. **Açık karar:** ChatGPT yerleşim planlarından (3b0abdd) beri bölge süsleri 0–5 (eskiden 8–16); artırmak sandık yerleşimini bozuyor.
+- Deneme sayfasında tam güç kipi (araclar/deneme-guc.js; yalnız deneme).
+- Türkiye potporisi: Mac oturumu Suno'da 4 parça üretti (modern 2, klasik 2); kullanıcının seçimi bekleniyor, kayıt/işleme Mac oturumunda.

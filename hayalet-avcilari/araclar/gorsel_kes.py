@@ -1997,6 +1997,7 @@ def ek_kes():
     zirh_paftalari(liste)
     totem_paftalari(liste)
     atis_paftalari(liste)
+    kayan_paftalari(liste)
     donati_paftalari(liste, donati)
     patlama_paftalari(liste)
     zemin_parca_paftalari(liste)
@@ -2196,6 +2197,25 @@ def atis_paftalari(liste):
         print(f'✓ {pafta} (atış parçaları)')
 
 
+
+
+# Kayan yıldız kuyruk parçaları (MEN7; gorsel/CHATGPT-ISTEMI-KAYAN.md): tek pafta KY01, 3 sütun × 2 satır (hücre 512 px), 6 hücre dolu.
+# Menüde hemen gerekir: küçük tutulur (en uzun kenar 48-64 px).
+HAMKAYAN = os.path.join(KOK, 'gorsel', 'hamkayan')
+KAYAN_PAFTALAR = {
+    'KY01': {(0, 0): ('kayan-yildiz-pembe', 56), (0, 1): ('kayan-yildiz-sari', 56), (0, 2): ('kayan-parilti-cam', 64),
+             (1, 0): ('kayan-top-mor', 48), (1, 1): ('kayan-top-gunes', 48), (1, 2): ('kayan-kivilcim', 64)},
+}
+
+
+def kayan_paftalari(liste):
+    global HAMATIS, ATIS_PAFTALAR
+    eski = (HAMATIS, ATIS_PAFTALAR)
+    HAMATIS, ATIS_PAFTALAR = HAMKAYAN, KAYAN_PAFTALAR  # aynı hücre kesicisi (atis_paftalari) kullanılır
+    try:
+        atis_paftalari(liste)
+    finally:
+        HAMATIS, ATIS_PAFTALAR = eski
 
 
 # Hayalet zırh parçaları (ZIR1; gorsel/CHATGPT-ISTEMI-ZIRH.md): tek pafta ZR01, 3 sütun × 2 satır (hücre 512 px).

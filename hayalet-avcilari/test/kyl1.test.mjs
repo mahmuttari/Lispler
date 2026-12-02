@@ -45,7 +45,7 @@ const bilgi = () => {
   const g = (e, ps) => { const s = getComputedStyle(e, ps); return { ad: s.animationName, durum: s.animationPlayState, sure: s.animationDuration }; };
   return {
     var: !!iz,
-    yildiz: g(k), kuyruk: g(iz), isik: g(k, '::before'), p1: g(iz, '::before'), p2: g(iz, '::after'),
+    yildiz: g(k), kuyruk: g(iz), isik: g(iz, '::before'), p1: g(k.querySelector('.kayan-p')), p2: g([...k.querySelectorAll('.kayan-p')].pop()),
     opaklik: getComputedStyle(k).opacity,
   };
 };
@@ -55,14 +55,14 @@ try {
   sina('kuyruk öğesi var ve yıldızla aynı 9 sn döngüde animasyonlu', () => {
     assert.equal(o.var, true);
     assert.equal(o.yildiz.ad, 'kylYol'); assert.equal(o.kuyruk.ad, 'kylBoy'); assert.equal(o.kuyruk.sure, '9s');
-    assert.match(o.isik.ad, /kylBoy/); assert.equal(o.p1.ad, 'kylPirilti'); assert.equal(o.p2.ad, 'kylPirilti');
+    assert.equal(o.p1.ad, 'kylParca'); assert.equal(o.p2.ad, 'kylParca'); // MEN7: pırıltı bulutları yerine parça resimleri
     assert.equal(o.kuyruk.durum, 'running');
   });
   // dekor-durgun: bütün kuyruk katmanları durur
   await p.evaluate(() => menuDekorDurum(false));
   const d = await p.evaluate(bilgi);
   sina('dekor-durgun iken yıldız ve kuyruk animasyonları duraklar', () => {
-    for (const k of ['yildiz', 'kuyruk', 'isik', 'p1', 'p2']) assert.equal(d[k].durum, 'paused', k);
+    for (const k of ['yildiz', 'kuyruk', 'p1', 'p2']) assert.equal(d[k].durum, 'paused', k);
   });
   await p.evaluate(() => menuDekorDurum(true));
   const g2 = await p.evaluate(bilgi);
@@ -72,7 +72,7 @@ try {
   p = await sayfa(true);
   const r = await p.evaluate(bilgi);
   sina('azaltılmış harekette yıldız ve kuyruk animasyonsuz ve görünmez', () => {
-    for (const k of ['yildiz', 'kuyruk', 'isik', 'p1', 'p2']) assert.equal(r[k].ad, 'none', k);
+    for (const k of ['yildiz', 'kuyruk', 'p1', 'p2']) assert.equal(r[k].ad, 'none', k);
     assert.equal(r.opaklik, '0');
   });
   await p.context().close();

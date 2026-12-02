@@ -126,8 +126,8 @@ try {
     for (let i = 0; i < 12; i++) { ornek.add(getComputedStyle(sol).transform); await new Promise((r) => setTimeout(r, 23)); }
     return { sure: getComputedStyle(sol).animationDuration, farkli: ornek.size, ornek: [...ornek].slice(0, 3), parca: e.querySelectorAll('img').length };
   });
-  sina('(g) menü yarasası üç parçalı, kanat dönüşü zamanla değişiyor, 0.1 sn döngü', () => {
-    assert.ok(!menu.yok, JSON.stringify(menu)); assert.equal(menu.parca, 3); assert.ok(menu.farkli >= 3, JSON.stringify(menu)); assert.equal(menu.sure, '0.1s');
+  sina('(g) menü yarasası üç parçalı, kanat dönüşü zamanla değişiyor, 0.32 sn döngü (MEN7)', () => {
+    assert.ok(!menu.yok, JSON.stringify(menu)); assert.equal(menu.parca, 3); assert.ok(menu.farkli >= 3, JSON.stringify(menu)); assert.equal(menu.sure, '0.32s');
   });
   await m.close();
   const ma = await sayfa(true);

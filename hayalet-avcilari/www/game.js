@@ -6445,6 +6445,13 @@ const MENU_AYAK_ALT = 0.75;
 const MENU_BOY_ORAN = 0.58;
 // Işık konisindeki toz zerreleri: sabit tablo (rastgelelik yok, her açılışta aynı).
 // [yatay %, başlangıç yüksekliği %, çap px, süre sn, gecikme sn]
+// MEN7: kayan yıldızın izinden dökülen parçalar [resim, boy px, geri kayma px, yanal px, dönüş °, doğuş gecikmesi sn]; sabit dizi (rastgelelik yok)
+const MENU_KAYAN_PARCALAR = [
+  ["kayan-yildiz-pembe", 19, 46, -9, 220, 0], ["kayan-parilti-cam", 18, 64, 8, -260, 0.12],
+  ["kayan-top-gunes", 14, 80, -4, 120, 0.24], ["kayan-yildiz-sari", 18, 58, 11, 200, 0.36],
+  ["kayan-kivilcim", 21, 92, -10, -180, 0.48], ["kayan-top-mor", 13, 104, 5, 90, 0.6],
+  ["kayan-parilti-cam", 16, 72, -12, 300, 0.72], ["kayan-yildiz-pembe", 16, 96, 9, -200, 0.84],
+];
 const MENU_TOZLAR = [
   [22, 18, 3, 7.5, -1.2], [36, 46, 4, 9, -5.5], [48, 10, 3, 8.2, -3.1], [58, 34, 5, 10.5, -7.4],
   [70, 22, 3, 7.8, -2.6], [80, 52, 4, 9.6, -6.2], [30, 70, 3, 8.8, -4.3], [64, 64, 4, 11, -0.6],
@@ -6590,7 +6597,13 @@ function menuDekoruKur() {
   const kaide = document.getElementById("hunter-kaide");
   if (kaide) kaide.innerHTML = gorsel("menu-kaide") ? `<img class="menu-resim" src="${gorsel("menu-kaide").src}" alt="" draggable="false">` : "";
   const kayan = document.getElementById("dekor-kayan");
-  if (kayan) kayan.innerHTML = '<span class="kayan-iz"></span>' + _menuResimVeyaEmoji("menu-kayan", "✨"); // KYL1: kuyruk CSS ile çizilir
+  if (kayan) { // KYL2/MEN7: hibrit kuyruk = renkli CSS izi + izden dökülen parça resimleri (KY01); hareket tümüyle CSS
+    const parcalar = MENU_KAYAN_PARCALAR.map(([ad, ps, dx, dy, rot, d]) => {
+      const im = gorsel(ad);
+      return im ? `<img class="kayan-p" src="${im.src}" alt="" draggable="false" style="--ps:${ps}px;--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg;--d:${d}s">` : "";
+    }).join("");
+    kayan.innerHTML = '<span class="kayan-iz"></span>' + parcalar + _menuResimVeyaEmoji("menu-kayan", "✨");
+  }
   const yarasa = document.getElementById("dekor-yarasa");
   if (yarasa) { // YRS1: resim üç parçaya bölünür (sol kanat, sağ kanat, gövde); kanatlar CSS ile omuzdan çırpar
     const yim = gorsel("menu-yarasa");

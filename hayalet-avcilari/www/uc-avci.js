@@ -295,12 +295,107 @@ function bazukaSilahKur() {
   g.position.set(0, 14, 0); // nişanda omuza yaslanır
   return { grup: g, namlu, dinlen: -1.35, nisan: 0, omuzda: true };
 }
-// Efsane silahlar: var olan silah modeli + küçük altın/gökkuşağı parlaması (yeni büyük geometri yok)
-function efsaneSilahParlak(s, y, renk) {
-  s.grup.add(kure(3.8, renk, 0, y, 0, renk));
+// ===== SLH1: temel silahlar Blender'da modellenmiş GLB'lerden gelir (araclar/blender/silah_*.py → www/model/silah-<ad>.glb) =====
+// Yükleme tembel (ilk ihtiyaçta GLTFLoader ve dosya); GLB gelene ya da hiç gelmezse yukarıdaki kodla kurulu silah yedek kalır.
+// GLB gelince o silahı tutan iskeletler yerinde değişir ve o silaha ait pişmiş duruşlar atılır (yeniden pişer).
+// Model uzayı: namlu +X, yukarı +Z (Blender; glTF'de +X, +Y), tutma yeri başlangıç noktasında, 1 birim = 1 oyun birimi.
+// Oyunda namlu yerel -Y, yukarı +Z: (x, y, z)_glTF → (-z, -x, y)_oyun.
+const GLB_SILAH = {
+  baloncuk: { namlu: [31, 3] },
+  lazer: { namlu: [33, 4] },
+  yesil: { namlu: [29.5, 3.4] },
+  pompali: { namlu: [29.5, 4.2] },
+  bazuka: { namlu: [36, 0] },
+};
+const _glbModel = new Map();    // anahtar -> hazır model (şablon) | null (yüklenemedi)
+const _glbBekleyen = new Map(); // anahtar -> Promise
+const _glbSilahlar = [];        // {s, anahtar, yedek, uygulandi}: yerinde değiştirilebilen silah nesneleri
+let _glbYukleyici = null;
+function glbMalzeme(m) {
+  if (m.name === "kontur") return new THREE.MeshBasicMaterial({ color: new THREE.Color("#1b1030") });
+  const t = new THREE.MeshToonMaterial({ color: m.color.clone(), gradientMap: rampaAl() });
+  if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.001) {
+    t.emissive = m.emissive.clone();
+    t.emissiveIntensity = Math.min(m.emissiveIntensity || 1, 2.5);
+  }
+  if (m.transparent || m.opacity < 1) { t.transparent = true; t.opacity = m.opacity; t.depthWrite = false; }
+  return t;
+}
+function glbHazirla(sahne) {
+  const kok = new THREE.Group();
+  sahne.traverse((n) => {
+    if (n.isMesh) {
+      n.material = glbMalzeme(n.material);
+      n.renderOrder = n.material.transparent ? 2 : 0;
+    }
+  });
+  // glTF (x, y, z) → oyun (-z, -x, y)
+  kok.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+    new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0)));
+  kok.add(sahne);
+  return kok;
+}
+function glbYukle(anahtar) {
+  if (_glbModel.has(anahtar) || _glbBekleyen.has(anahtar)) return;
+  const p = import("./lib/GLTFLoader.js").then(({ GLTFLoader }) => {
+    if (!_glbYukleyici) _glbYukleyici = new GLTFLoader();
+    return new Promise((coz, red) => _glbYukleyici.load(`./model/silah-${anahtar}.glb`, coz, undefined, red));
+  }).then((gltf) => {
+    _glbModel.set(anahtar, glbHazirla(gltf.scene));
+    glbDegistir(anahtar);
+  }).catch(() => {
+    _glbModel.set(anahtar, null); // yedek (kodla kurulu silah) kalır
+  });
+  _glbBekleyen.set(anahtar, p);
+}
+function glbUygula(kayit) {
+  const m = _glbModel.get(kayit.anahtar);
+  if (!m || kayit.uygulandi) return false;
+  kayit.uygulandi = true;
+  const { s } = kayit;
+  for (const c of kayit.yedek) if (c.parent) c.parent.remove(c);
+  const kopya = m.clone(true);
+  kopya.name = "glbSilah";
+  s.grup.add(kopya);
+  const [nx, nz] = GLB_SILAH[kayit.anahtar].namlu;
+  if (s.namlu.parent) s.namlu.parent.remove(s.namlu);
+  s.namlu.position.set(0, -nx, nz);
+  s.grup.add(s.namlu);
+  return true;
+}
+function glbDegistir(anahtar) {
+  // GLB şimdi geldi: bu silahı tutan iskeletler değişir, o silaha (ve ondan türeyen efsane silaha) ait pişmiş duruşlar atılır
+  const anahtarlar = new Set();
+  for (const k of _glbSilahlar) {
+    if (k.anahtar === anahtar && glbUygula(k)) { anahtarlar.add(k.s.grup.userData.gunKey || anahtar); anahtarlar.add(anahtar); }
+  }
+  if (!anahtarlar.size) return;
+  for (const [ak, v] of [..._onbellek]) if (anahtarlar.has(v.gunKey)) onbellekSil(ak, v);
+  for (const g of [..._isinmaBasladi]) if (anahtarlar.has(g.split("|")[2])) _isinmaBasladi.delete(g);
+}
+function glbBagla(s, anahtar) {
+  const kayit = { s, anahtar, yedek: s.grup.children.filter((c) => c !== s.namlu), uygulandi: false };
+  _glbSilahlar.push(kayit);
+  if (_glbSilahlar.length > 64) _glbSilahlar.splice(0, _glbSilahlar.length - 64);
+  if (_glbModel.get(anahtar)) glbUygula(kayit);
+  else if (!_glbModel.has(anahtar)) glbYukle(anahtar);
+}
+// Efsane süsü: namlu ekseni çevresinde altın halka (yerel Y boyunca) ve namlu ucunda parlama
+function altinBant(r, kalin, renk, y, z) {
+  return silindir(r, r, kalin, renk, 0, y, z);
+}
+function efsaneSilahParlak(s, renk, ek = 3) {
+  s.grup.add(kure(3.8, renk, 0, s.namlu.position.y - ek, s.namlu.position.z, renk));
   return s;
 }
 function silahDukkanKur(gunKey) {
+  const s = silahDukkanKurKod(gunKey);
+  if (!s) return s;
+  s.grup.userData.gunKey = gunKey; // efsane silahta dıştaki anahtar kalır (iç çağrı önce yazar)
+  if (GLB_SILAH[gunKey]) glbBagla(s, gunKey);
+  return s;
+}
+function silahDukkanKurKod(gunKey) {
   switch (gunKey) {
     case "baloncuk": return baloncukSilahKur();
     case "lazer": return lazerSilahKur();
@@ -308,18 +403,18 @@ function silahDukkanKur(gunKey) {
     case "pompali": return pompaliSilahKur();
     case "bazuka": return bazukaSilahKur();
     case "yildiz": {
-      const s = baloncukSilahKur();
-      s.grup.add(kutu(11, 2.4, 12, "#fbbf24", 0, -12, 0)); // altın bant
-      return efsaneSilahParlak(s, -31, "#fde047");
+      const s = silahDukkanKur("baloncuk");
+      s.grup.add(altinBant(6.6, 1.6, "#fbbf24", -10, 3)); // altın bant
+      return efsaneSilahParlak(s, "#fde047");
     }
     case "ejder": {
-      const s = pompaliSilahKur();
-      s.grup.add(kutu(6, 8, 6, "#f59e0b", 0, -10, 0)); // altın alev çekirdeği
-      return efsaneSilahParlak(s, -30, "#fb923c");
+      const s = silahDukkanKur("pompali");
+      s.grup.add(altinBant(6.6, 1.6, "#f59e0b", -9, 3));  // altın bant
+      return efsaneSilahParlak(s, "#fb923c");
     }
     case "gokkusagi": {
-      const s = lazerSilahKur();
-      for (const [x, renk] of [[-2.6, "#ef4444"], [0, "#22c55e"], [2.6, "#3b82f6"]]) s.grup.add(kure(2.2, renk, x, -26, 0, renk));
+      const s = silahDukkanKur("lazer");
+      for (const [x, renk] of [[-2.6, "#ef4444"], [0, "#22c55e"], [2.6, "#3b82f6"]]) s.grup.add(kure(2.2, renk, x, s.namlu.position.y - 3.5, s.namlu.position.z, renk));
       return s;
     }
     default: return null;
@@ -3160,6 +3255,12 @@ const api = {
       rig.kok.traverse((m) => { if (!m.isMesh) return; const g = m.geometry; out.push({ yol: yol(m.parent && m.parent.isMesh ? m.parent : m) || "kok", ucgen: (g.index ? g.index.count : g.attributes.position.count) / 3, kontur: !!(m.parent && m.parent.isMesh) }); });
       return out;
     },
+    // SLH1: GLB silah durumu (yüklenen/yedekte kalan anahtarlar, iskeletlere uygulanan silah sayısı)
+    glbDurum: () => ({
+      yuklenen: [..._glbModel].filter((e) => e[1]).map((e) => e[0]),
+      yedek: [..._glbModel].filter((e) => !e[1]).map((e) => e[0]),
+      uygulanan: _glbSilahlar.filter((k) => k.uygulandi).length,
+    }),
     ulkeRigler: () => _ulkeRigSira.slice(),
     ulkeBotAksesuar: (kod) => { const r = rigAl("bot", ulkeBotNo(kod), ""); return { ulke: r.ulke || null, bas: r.bas.children.length, govde: r.govde.children.length, omuzSag: r.omuzSag.children.length }; },
     modelSay: (charKey, costumeIdx, gunKey) => {

@@ -587,6 +587,31 @@ def hikaye_resimleri(liste):
         print(f'✓ {pafta} ({anahtar})')
 
 
+# SLH1 (SL01): beş temel silahın simgeleri Blender renderlarıdır (araclar/blender/silah_<ad>.py --render →
+# gorsel/hamsilah2/silah-<ad>.png, saydam). P3'teki aynı anahtarlı eski hücrelerin YERİNE geçer (anahtar ve boyut aynı).
+# `--ek SL01` yalnız bunları keser. Kesim kuralları P3 ile aynı: soluk pikseller silinir, kutuya kırpılır, en uzun kenar BOYUT.
+HAMSILAH2 = os.path.join(KOK, 'gorsel', 'hamsilah2')
+BLENDER_SILAH = ('silah-baloncuk', 'silah-lazer', 'silah-yesil', 'silah-pompali', 'silah-bazuka')
+
+
+def blender_silahlar(liste):
+    for anahtar in BLENDER_SILAH:
+        yol = os.path.join(HAMSILAH2, f'{anahtar}.png')
+        if not os.path.exists(yol):
+            continue
+        hucre = soluklari_sil(Image.open(yol).convert('RGBA'))
+        kutu = hucre.getbbox()
+        if not kutu:
+            sys.exit(f'{anahtar}: Blender render boş')
+        hucre = hucre.crop(kutu)
+        oran = BOYUT[anahtar] / max(hucre.size)
+        if oran < 1:
+            hucre = hucre.resize((max(1, round(hucre.width * oran)), max(1, round(hucre.height * oran))), Image.LANCZOS)
+        hucre.save(os.path.join(CIKTI, f'{anahtar}.webp'), 'WEBP', quality=88, method=6)
+        liste[anahtar] = [hucre.width, hucre.height]
+    print('✓ SL01 (Blender silah simgeleri)')
+
+
 def kes():
     os.makedirs(CIKTI, exist_ok=True)
     liste = {}
@@ -616,6 +641,7 @@ def kes():
             hucre.save(os.path.join(CIKTI, f'{anahtar}.webp'), 'WEBP', quality=88, method=6)
             liste[anahtar] = [hucre.width, hucre.height]
         print(f'✓ {pafta}')
+    blender_silahlar(liste)  # SLH1: P3'teki beş silahın yerine Blender renderları
     tema_dokulari(liste)
     karakterler3d(liste)
     silahlar3d(liste)
@@ -1912,6 +1938,8 @@ def ek_kes():
     ANIMASYON.clear(); ANIMASYON.update({k: v for k, v in eski_anim.items() if k[0] in 'KR' or (SECILI and k in SECILI)})
     animasyonlar(liste)
     ANIMASYON.clear(); ANIMASYON.update(eski_anim)
+    if secili_mi('SL01'):
+        blender_silahlar(liste)
     parca_paftalari(liste, parca_yer)
     balik_turleri(liste)
     hayvan_paftalari(liste, hayvan)

@@ -90,5 +90,14 @@ if os.path.isdir(_so):
     if _bas >= 0 and _son > _bas:
         _st = _st[:_bas] + _re.sub(r'(\w+): ([2-9]|\d{2,})\b', r'\1: 1', _st[_bas:_son]) + _st[_son:]
         open(_ss, 'w', encoding='utf-8').write(_st)
-dosyalar = [os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs if f != 'index.html' or r != HEDEF]
+# Fare sesleri (FSE1) 10'ar sürüm: denemede 3'er sürüm kalır (dosya sınırı; 2 Aralık 2026, ATS1/SLH1/YUZ1 sonrası 515 dosya)
+_sc = os.path.join(HEDEF, 'sfx', 'canli')
+if os.path.isdir(_sc):
+    for _f in os.listdir(_sc):
+        _m = _re.match(r'fare-(cik|kac)-(\d+)\.(mp3|m4a)$', _f)
+        if _m and int(_m.group(2)) > 3: os.remove(os.path.join(_sc, _f))
+    _gj = os.path.join(HEDEF, 'game.js'); _gt = open(_gj, encoding='utf-8').read()
+    if 'const FARE_SURUM = 10;' in _gt:
+        open(_gj, 'w', encoding='utf-8').write(_gt.replace('const FARE_SURUM = 10;', 'const FARE_SURUM = 3;', 1))
+dosyalar =[os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs if f != 'index.html' or r != HEDEF]
 json.dump({d: d for d in sorted(dosyalar)}, open(os.path.join(os.path.dirname(HEDEF), 'deneme-files.json'), 'w'))

@@ -5,7 +5,7 @@
    render edilir, önbelleğe alınır ve çalınır. Kayıtlı hayalet sesleri
    (audio.smallGhost / audio.bigGhost) DEĞİŞTİRİLMEZ; onlara dokunulmaz.
    game.js'ten SONRA yüklenir; `audio` globaline yeni metotlar ekler.
-   Sınama: test/ses-sentez.test.mjs.
+   3.21: efektlerin ElevenLabs dosyaları (sfx/oyun/) önce çalınır, sentez yedek kalır. Sınama: test/ses-sentez.test.mjs, test/sfx2.test.mjs.
    ============================================================ */
 
 (function () {
@@ -369,6 +369,71 @@
     kopru: 0.55, timsahCik: 0.55, timsahIsir: 0.65, yildiz: 0.55,
   };
 
+  // ---------- ElevenLabs dosyaları (www/sfx/oyun/<ad>-<n>.m4a; araclar/sfx_oyun.py, kayıt araclar/sfx-oyun-kayit.json) ----------
+  // Her ses için sürüm sayısı; yükleme sırası: sık sesler (a) önce, sonra b, sonra seyrekler (c). Dosya yüklenmemişse
+  // (çevrimdışı/ilk açılış/404) sentez tamponu, o da yoksa eski bip yöntemi çalar.
+  const SES_DOSYALARI = {
+    a: { click: 3, fire: 3, fireBaloncuk: 3, fireLazer: 3, fireYesil: 3, firePompali: 3, hit: 3, kill: 3, pickup: 3, bomba: 2, simsek: 2, buz: 2 },
+    b: { toast: 2, damage: 2, gem: 2, emerald: 2, buy: 2, fireBazuka: 2, roket: 2 },
+    c: { boss: 1, bossDie: 1, unlock: 1, heart: 1, levelUp: 1, win: 1, lose: 1, guc: 1, kasirga: 1, sifa: 1, gorunmez: 1,
+         gok: 1, su: 1, kopru: 1, timsahCik: 1, timsahIsir: 1, yildiz: 1 },
+  };
+  const DOSYA_SURUM = Object.create(null);   // ad -> sürüm sayısı
+  for (const g of ["a", "b", "c"]) Object.assign(DOSYA_SURUM, SES_DOSYALARI[g]);
+  const dosyaTampon = Object.create(null);   // ad -> { 1: AudioBuffer, 2: ... } (yalnız yüklenenler)
+  const dosyaTorba = Object.create(null);    // ad -> { torba: [], son: 0 } karıştırma torbası
+  let dosyaYukleniyor = null;
+
+  // Sıradaki sürüm numarası: torba boşalana dek tekrar yok; yeni torbanın ilki öncekinin sonuncusu olamaz.
+  // tuket=false: yalnız bak (kapı denetimleri geçmeden torbadan düşmez).
+  function dosyaSurumu(ad, tuket) {
+    const yuklu = dosyaTampon[ad];
+    if (!yuklu) return 0;
+    const numaralar = Object.keys(yuklu).map(Number);
+    if (!numaralar.length) return 0;
+    let K = dosyaTorba[ad];
+    if (!K) K = dosyaTorba[ad] = { torba: [], son: 0 };
+    K.torba = K.torba.filter((n) => yuklu[n]);
+    if (!K.torba.length) {
+      const t = numaralar.slice();
+      for (let i = t.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const x = t[i]; t[i] = t[j]; t[j] = x;
+      }
+      if (t.length > 1 && t[t.length - 1] === K.son) { const x = t[0]; t[0] = t[t.length - 1]; t[t.length - 1] = x; }
+      K.torba = t; // torbadan sondan çekilir
+    }
+    const n = K.torba[K.torba.length - 1];
+    if (tuket) { K.torba.pop(); K.son = n; }
+    return n;
+  }
+
+  async function dosyaYukle(ad, n) {
+    if (!audio.ctx || (dosyaTampon[ad] && dosyaTampon[ad][n])) return;
+    try {
+      const res = await fetch("sfx/oyun/" + ad + "-" + n + ".m4a");
+      if (!res.ok) return;
+      const buf = await audio.ctx.decodeAudioData(await res.arrayBuffer());
+      (dosyaTampon[ad] || (dosyaTampon[ad] = {}))[n] = buf;
+    } catch (_) {}
+  }
+
+  // Sıralı yükleme (aynı anda tek istek): önce a'nın 1. sürümleri, sonra 2., 3.; sonra b, sonra c.
+  function dosyalariYukle() {
+    if (dosyaYukleniyor) return dosyaYukleniyor;
+    const sira = [];
+    for (const g of ["a", "b", "c"]) {
+      for (let n = 1; n <= 3; n++) for (const ad of Object.keys(SES_DOSYALARI[g])) if (n <= SES_DOSYALARI[g][ad]) sira.push([ad, n]);
+    }
+    dosyaYukleniyor = (async () => {
+      for (const [ad, n] of sira) {
+        await dosyaYukle(ad, n);
+        await new Promise((r) => (typeof requestIdleCallback === "function" ? requestIdleCallback(r, { timeout: 150 }) : setTimeout(r, 0)));
+      }
+    })();
+    return dosyaYukleniyor;
+  }
+
   // ---------- ortak çıkış zinciri: Gain -> limiter -> hedef ----------
   function ana() {
     if (!audio.ctx) return null;
@@ -392,7 +457,8 @@
     if (!audio.enabled || !audio.ctx) return false;
     const tarif = SES_TARIFLERI[ad];
     if (!tarif) return false;
-    const buf = tamponlar[ad];
+    const dSurum = dosyaSurumu(ad, false);                      // ElevenLabs dosyası varsa o, yoksa sentez tamponu
+    const buf = dSurum ? dosyaTampon[ad][dSurum] : tamponlar[ad];
     if (!buf) { const e = ESKI[ad]; return e ? e() : false; }
     const simdi = performance.now();
     const bosluk = ad.indexOf("fire") === 0 ? 45 : (BOSLUK[ad] || 0);
@@ -410,6 +476,7 @@
     const oran = opts && opts.rate != null ? opts.rate : 1 + (Math.random() * 2 - 1) * 0.03;
     kaynak.playbackRate.value = oran;
     sonZaman[ad] = simdi;
+    if (dSurum) dosyaSurumu(ad, true); // çalma kesinleşti: torbadan düş
     sesSayaci++;
     let bitti = false;
     const bitir = () => {
@@ -493,6 +560,7 @@
       }, () => setTimeout(adim, 0));
     };
     setTimeout(adim, 0);
+    setTimeout(dosyalariYukle, 3000); // açılışı ağırlaştırma: müzik girişi ve canlı sesler (4 sn) ile yarışmaz
   }
 
   audio.init = function () {
@@ -505,6 +573,11 @@
   audio.sesSure = (ad) => (tamponlar[ad] ? tamponlar[ad].duration : (SES_TARIFLERI[ad] ? SES_TARIFLERI[ad].sure : 0));
   audio.sesTampon = (ad) => tamponlar[ad] || null;
   audio.sesAdlari = SES_ADLARI.slice();
+  audio.sesDosyalariYukle = dosyalariYukle;                     // sınama/önden yükleme: hepsi yüklenince çözülür
+  audio.sesDosyaSurumu = dosyaSurumu;                           // (ad, tuket) -> sıradaki sürüm no (0: dosya yok)
+  audio.sesDosyaSayisi = (ad) => (dosyaTampon[ad] ? Object.keys(dosyaTampon[ad]).length : 0);
+  audio.sesDosyaTampon = (ad, n) => (dosyaTampon[ad] && dosyaTampon[ad][n]) || null;
+  window.SES_DOSYA_SURUM = Object.assign({}, DOSYA_SURUM);
   window.SES_ADLARI = SES_ADLARI.slice();
   window.sesDene = (ad) => audio[ad] && audio[ad]();
   if (audio.ctx) hazirligiBaslat();

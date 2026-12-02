@@ -1,0 +1,1058 @@
+{
+ "sesler": {
+  "click": {
+   "grup": "a",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/click-1.m4a",
+     "istem": "a tiny soft button tap click, wooden plop",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.18,
+     "olcum": {
+      "sure": 0.186,
+      "tepe": 0.702,
+      "rms_db": -18.4,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 2615
+     }
+    },
+    {
+     "dosya": "sfx/oyun/click-2.m4a",
+     "istem": "a gentle cute ui tick, small bubble pop click",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.18,
+     "olcum": {
+      "sure": 0.186,
+      "tepe": 0.719,
+      "rms_db": -15.1,
+      "bas_sessizlik_ms": 1.5,
+      "bayt": 2615
+     }
+    },
+    {
+     "dosya": "sfx/oyun/click-3.m4a",
+     "istem": "a quick light finger tap on a toy button",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.18,
+     "olcum": {
+      "sure": 0.186,
+      "tepe": 0.71,
+      "rms_db": -21.0,
+      "bas_sessizlik_ms": 5.6,
+      "bayt": 2630
+     }
+    }
+   ]
+  },
+  "fire": {
+   "grup": "a",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fire-1.m4a",
+     "istem": "a quick cartoon pew shot from a toy ghost blaster, tiny zap",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.708,
+      "rms_db": -15.3,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 3564
+     }
+    },
+    {
+     "dosya": "sfx/oyun/fire-2.m4a",
+     "istem": "a light snappy magic zip shot, bright pop and short whoosh",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.638,
+      "rms_db": -23.0,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 3593
+     }
+    },
+    {
+     "dosya": "sfx/oyun/fire-3.m4a",
+     "istem": "a small bouncy plasma pew, cute short blaster",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.725,
+      "rms_db": -14.8,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 3620
+     }
+    }
+   ]
+  },
+  "fireBaloncuk": {
+   "grup": "a",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireBaloncuk-1.m4a",
+     "istem": "a bubble gun shot, cute bubbly bloop with a soft pop",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.701,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 1.7,
+      "bayt": 4068
+     }
+    },
+    {
+     "dosya": "sfx/oyun/fireBaloncuk-2.m4a",
+     "istem": "a rising soapy bubble blow and pop, playful",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.712,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 4049
+     }
+    },
+    {
+     "dosya": "sfx/oyun/fireBaloncuk-3.m4a",
+     "istem": "a springy bubble burst shot, blup blip",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.705,
+      "rms_db": -14.3,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 4046
+     }
+    }
+   ]
+  },
+  "fireLazer": {
+   "grup": "a",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireLazer-1.m4a",
+     "istem": "a cartoon laser blaster pew, bright falling zap",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.674,
+      "rms_db": -14.2,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 4013
+     }
+    },
+    {
+     "dosya": "sfx/oyun/fireLazer-2.m4a",
+     "istem": "a sci-fi toy ray gun zap, quick descending pew",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.647,
+      "rms_db": -13.8,
+      "bas_sessizlik_ms": 0.5,
+      "bayt": 4020
+     }
+    },
+    {
+     "dosya": "sfx/oyun/fireLazer-3.m4a",
+     "istem": "a short zippy laser beam shot, cute space blaster",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.688,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.3,
+      "bayt": 4124
+     }
+    }
+   ]
+  },
+  "fireYesil": {
+   "grup": "a",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireYesil-1.m4a",
+     "istem": "two quick squishy green slime blaster shots, pew pew",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.67,
+      "rms_db": -17.6,
+      "bas_sessizlik_ms": 0.3,
+      "bayt": 4349
+     }
+    },
+    {
+     "dosya": "sfx/oyun/fireYesil-2.m4a",
+     "istem": "a double wet slime splat shot, quick two part squelch zap",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.666,
+      "rms_db": -17.6,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 4373
+     }
+    },
+    {
+     "dosya": "sfx/oyun/fireYesil-3.m4a",
+     "istem": "two fast gooey toy blaster pops in a row",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.743,
+      "rms_db": -17.4,
+      "bas_sessizlik_ms": 0.2,
+      "bayt": 4504
+     }
+    }
+   ]
+  },
+  "firePompali": {
+   "grup": "a",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/firePompali-1.m4a",
+     "istem": "a cartoon shotgun blast, punchy pump boom with a short rattle, not violent",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.686,
+      "rms_db": -20.4,
+      "bas_sessizlik_ms": 0.4,
+      "bayt": 5390
+     }
+    },
+    {
+     "dosya": "sfx/oyun/firePompali-2.m4a",
+     "istem": "a deep toy cannon boom and quick pump click, punchy",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.669,
+      "rms_db": -25.3,
+      "bas_sessizlik_ms": 0.5,
+      "bayt": 5352
+     }
+    },
+    {
+     "dosya": "sfx/oyun/firePompali-3.m4a",
+     "istem": "a chunky cartoon scatter blast, thump with sprinkle of pellets",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.623,
+      "rms_db": -25.0,
+      "bas_sessizlik_ms": 0.4,
+      "bayt": 5414
+     }
+    }
+   ]
+  },
+  "hit": {
+   "grup": "a",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/hit-1.m4a",
+     "istem": "a soft cartoon bonk thud impact, short",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.22,
+     "olcum": {
+      "sure": 0.232,
+      "tepe": 0.698,
+      "rms_db": -14.2,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 2950
+     }
+    },
+    {
+     "dosya": "sfx/oyun/hit-2.m4a",
+     "istem": "a dull rubbery punch hit, quick thump",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.22,
+     "olcum": {
+      "sure": 0.232,
+      "tepe": 0.467,
+      "rms_db": -19.0,
+      "bas_sessizlik_ms": 0.3,
+      "bayt": 2994
+     }
+    },
+    {
+     "dosya": "sfx/oyun/hit-3.m4a",
+     "istem": "a small bouncy smack impact, cute thwack",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.22,
+     "olcum": {
+      "sure": 0.232,
+      "tepe": 0.689,
+      "rms_db": -14.1,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 3008
+     }
+    }
+   ]
+  },
+  "kill": {
+   "grup": "a",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/kill-1.m4a",
+     "istem": "a cute ghost defeated poof with a rising sparkle chime",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.58,
+      "rms_db": -22.8,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 5258
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kill-2.m4a",
+     "istem": "a little cartoon pop and twinkly upward swirl, ghost vanishing",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.709,
+      "rms_db": -19.1,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 5355
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kill-3.m4a",
+     "istem": "a puff of smoke pop followed by tiny sparkle, ghost banished",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.662,
+      "rms_db": -23.9,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 5258
+     }
+    }
+   ]
+  },
+  "pickup": {
+   "grup": "a",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/pickup-1.m4a",
+     "istem": "a bright little coin pickup bling, sparkly ding",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.735,
+      "rms_db": -20.3,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 3619
+     }
+    },
+    {
+     "dosya": "sfx/oyun/pickup-2.m4a",
+     "istem": "a cute collectible pop with a high chime",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.71,
+      "rms_db": -18.9,
+      "bas_sessizlik_ms": 0.2,
+      "bayt": 3618
+     }
+    },
+    {
+     "dosya": "sfx/oyun/pickup-3.m4a",
+     "istem": "a quick twinkling item grab sound, soft plink",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.708,
+      "rms_db": -17.3,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 3587
+     }
+    }
+   ]
+  },
+  "toast": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/toast-1.m4a",
+     "istem": "a gentle notification bell ding, soft two note chime",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.698,
+      "rms_db": -15.9,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 3150
+     }
+    },
+    {
+     "dosya": "sfx/oyun/toast-2.m4a",
+     "istem": "a soft friendly pop-up blip, warm little marimba tone",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.703,
+      "rms_db": -16.9,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 3177
+     }
+    }
+   ]
+  },
+  "damage": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/damage-1.m4a",
+     "istem": "a player takes damage, cartoon ouch bonk with a short descending wobble",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.46,
+      "rms_db": -17.4,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 5735
+     }
+    },
+    {
+     "dosya": "sfx/oyun/damage-2.m4a",
+     "istem": "a soft hurt thud and a sad downward slide whistle blip",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.7,
+      "rms_db": -12.4,
+      "bas_sessizlik_ms": 0.2,
+      "bayt": 5686
+     }
+    }
+   ]
+  },
+  "gem": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/gem-1.m4a",
+     "istem": "a shiny gem collected, sparkling ascending glass chimes",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.625,
+      "rms_db": -24.9,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 6071
+     }
+    },
+    {
+     "dosya": "sfx/oyun/gem-2.m4a",
+     "istem": "a crystal jewel pickup, quick glittery bell arpeggio",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.76,
+      "rms_db": -22.3,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 6083
+     }
+    }
+   ]
+  },
+  "emerald": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/emerald-1.m4a",
+     "istem": "a magical emerald collected, rising shimmer with twinkling bells",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.733,
+      "rms_db": -21.0,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 6970
+     }
+    },
+    {
+     "dosya": "sfx/oyun/emerald-2.m4a",
+     "istem": "a precious green gem reward, swelling sparkle and glassy chimes",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.704,
+      "rms_db": -23.3,
+      "bas_sessizlik_ms": 0.4,
+      "bayt": 6972
+     }
+    }
+   ]
+  },
+  "buy": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/buy-1.m4a",
+     "istem": "a shop purchase, cash register ka-ching with a bright bell",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.704,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.2,
+      "bayt": 5655
+     }
+    },
+    {
+     "dosya": "sfx/oyun/buy-2.m4a",
+     "istem": "a cute coin drop and happy chime, buying an item",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.671,
+      "rms_db": -20.6,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 5699
+     }
+    }
+   ]
+  },
+  "fireBazuka": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireBazuka-1.m4a",
+     "istem": "a cartoon bazooka launch, deep thump and rushing whoosh",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.705,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 6441
+     }
+    },
+    {
+     "dosya": "sfx/oyun/fireBazuka-2.m4a",
+     "istem": "a toy rocket launcher fwoomp, big soft boom and air blast",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.684,
+      "rms_db": -20.1,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 6447
+     }
+    }
+   ]
+  },
+  "bomba": {
+   "grup": "a",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bomba-1.m4a",
+     "istem": "cartoon bomb explosion, punchy boom with debris, short, kid friendly game",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.669,
+      "rms_db": -18.5,
+      "bas_sessizlik_ms": 0.5,
+      "bayt": 10056
+     }
+    },
+    {
+     "dosya": "sfx/oyun/bomba-2.m4a",
+     "istem": "a big fluffy cartoon explosion, deep boom and rumbling falling debris",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.635,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 10366
+     }
+    }
+   ]
+  },
+  "simsek": {
+   "grup": "a",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/simsek-1.m4a",
+     "istem": "electric zap lightning crackle, sharp cartoon thunderbolt strike",
+     "uretilen_sure": 1.2,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.67,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.2,
+      "bayt": 7731
+     }
+    },
+    {
+     "dosya": "sfx/oyun/simsek-2.m4a",
+     "istem": "a crackling electric lightning bolt zap with a quick buzz and snap",
+     "uretilen_sure": 1.2,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.653,
+      "rms_db": -20.8,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 7795
+     }
+    }
+   ]
+  },
+  "buz": {
+   "grup": "a",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/buz-1.m4a",
+     "istem": "magical ice freeze crystallizing shimmer, glassy cracking and sparkle",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.722,
+      "rms_db": -24.1,
+      "bas_sessizlik_ms": 0.2,
+      "bayt": 9373
+     }
+    },
+    {
+     "dosya": "sfx/oyun/buz-2.m4a",
+     "istem": "a frost spell freezing sound, icy crackle with a cold twinkling chime",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.672,
+      "rms_db": -28.6,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 9414
+     }
+    }
+   ]
+  },
+  "roket": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/roket-1.m4a",
+     "istem": "a cartoon rocket flying by, whooshing fire trail rising",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.684,
+      "rms_db": -15.4,
+      "bas_sessizlik_ms": 0.3,
+      "bayt": 9317
+     }
+    },
+    {
+     "dosya": "sfx/oyun/roket-2.m4a",
+     "istem": "a small firework style rocket launch, hissing whoosh with a pop",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.712,
+      "rms_db": -20.6,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 9433
+     }
+    }
+   ]
+  },
+  "boss": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/boss-1.m4a",
+     "istem": "a giant friendly ghost boss appearing, deep spooky rumbling growl, cartoon, not too scary",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.711,
+      "rms_db": -12.0,
+      "bas_sessizlik_ms": 0.2,
+      "bayt": 10965
+     }
+    }
+   ]
+  },
+  "bossDie": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossDie-1.m4a",
+     "istem": "a big boss ghost defeated, long dramatic cartoon fall-down wail then a triumphant sparkly chime",
+     "uretilen_sure": 2.5,
+     "en_cok_sure": 2.0,
+     "olcum": {
+      "sure": 2.02,
+      "tepe": 0.727,
+      "rms_db": -12.4,
+      "bas_sessizlik_ms": 0.5,
+      "bayt": 17586
+     }
+    }
+   ]
+  },
+  "unlock": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/unlock-1.m4a",
+     "istem": "an item unlocked, magical click and bright ascending four note chime",
+     "uretilen_sure": 1.2,
+     "en_cok_sure": 0.95,
+     "olcum": {
+      "sure": 0.952,
+      "tepe": 0.724,
+      "rms_db": -18.9,
+      "bas_sessizlik_ms": 0.6,
+      "bayt": 9000
+     }
+    }
+   ]
+  },
+  "heart": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/heart-1.m4a",
+     "istem": "a heart restored, warm sweet ascending sparkle chime, healing life up",
+     "uretilen_sure": 1.2,
+     "en_cok_sure": 0.95,
+     "olcum": {
+      "sure": 0.952,
+      "tepe": 0.693,
+      "rms_db": -19.1,
+      "bas_sessizlik_ms": 0.3,
+      "bayt": 8899
+     }
+    }
+   ]
+  },
+  "levelUp": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/levelUp-1.m4a",
+     "istem": "a level up fanfare, cheerful rising little arpeggio with sparkle, game",
+     "uretilen_sure": 1.8,
+     "en_cok_sure": 1.4,
+     "olcum": {
+      "sure": 1.416,
+      "tepe": 0.689,
+      "rms_db": -14.8,
+      "bas_sessizlik_ms": 0.6,
+      "bayt": 12696
+     }
+    }
+   ]
+  },
+  "win": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/win-1.m4a",
+     "istem": "a victory jingle, cheerful short triumphant fanfare with sparkles, level complete",
+     "uretilen_sure": 2.5,
+     "en_cok_sure": 2.1,
+     "olcum": {
+      "sure": 2.113,
+      "tepe": 0.675,
+      "rms_db": -19.3,
+      "bas_sessizlik_ms": 0.2,
+      "bayt": 18543
+     }
+    }
+   ]
+  },
+  "lose": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/lose-1.m4a",
+     "istem": "a game over sad descending wobbly trombone womp womp, cute and gentle",
+     "uretilen_sure": 2.5,
+     "en_cok_sure": 1.9,
+     "olcum": {
+      "sure": 1.904,
+      "tepe": 0.716,
+      "rms_db": -14.3,
+      "bas_sessizlik_ms": 0.6,
+      "bayt": 16812
+     }
+    }
+   ]
+  },
+  "guc": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/guc-1.m4a",
+     "istem": "a power up activated, rising energy whoosh with sparkly chimes, magical",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.696,
+      "rms_db": -17.9,
+      "bas_sessizlik_ms": 0.3,
+      "bayt": 11067
+     }
+    }
+   ]
+  },
+  "kasirga": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/kasirga-1.m4a",
+     "istem": "a whirling tornado wind swirl, rising and falling gusts, cartoon storm",
+     "uretilen_sure": 2.5,
+     "en_cok_sure": 2.2,
+     "olcum": {
+      "sure": 2.206,
+      "tepe": 0.692,
+      "rms_db": -19.6,
+      "bas_sessizlik_ms": 4.0,
+      "bayt": 19196
+     }
+    }
+   ]
+  },
+  "sifa": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/sifa-1.m4a",
+     "istem": "a healing spell, soft glowing twinkles and gentle warm chime, restoring health",
+     "uretilen_sure": 1.2,
+     "en_cok_sure": 0.95,
+     "olcum": {
+      "sure": 0.952,
+      "tepe": 0.745,
+      "rms_db": -18.6,
+      "bas_sessizlik_ms": 0.2,
+      "bayt": 8928
+     }
+    }
+   ]
+  },
+  "gorunmez": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/gorunmez-1.m4a",
+     "istem": "an invisibility spell, airy fading shimmer, magical vanishing whoosh",
+     "uretilen_sure": 1.2,
+     "en_cok_sure": 0.95,
+     "olcum": {
+      "sure": 0.952,
+      "tepe": 0.759,
+      "rms_db": -19.3,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 8942
+     }
+    }
+   ]
+  },
+  "gok": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/gok-1.m4a",
+     "istem": "a rolling thunder rumble far in the sky with a distant crack, cartoon storm",
+     "uretilen_sure": 3.0,
+     "en_cok_sure": 2.6,
+     "olcum": {
+      "sure": 2.601,
+      "tepe": 0.701,
+      "rms_db": -19.1,
+      "bas_sessizlik_ms": 1.0,
+      "bayt": 22618
+     }
+    }
+   ]
+  },
+  "su": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/su-1.m4a",
+     "istem": "a quick water splash, small cute watery sploosh",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.673,
+      "rms_db": -21.2,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 5280
+     }
+    }
+   ]
+  },
+  "kopru": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/kopru-1.m4a",
+     "istem": "a wooden bridge creaking and sliding into place, short creak and thump",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.766,
+      "tepe": 0.69,
+      "rms_db": -24.0,
+      "bas_sessizlik_ms": 1.5,
+      "bayt": 7238
+     }
+    }
+   ]
+  },
+  "timsahCik": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/timsahCik-1.m4a",
+     "istem": "a cartoon crocodile rising out of the water, splash and a low gurgle",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.766,
+      "tepe": 0.67,
+      "rms_db": -21.0,
+      "bas_sessizlik_ms": 0.7,
+      "bayt": 7456
+     }
+    }
+   ]
+  },
+  "timsahIsir": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/timsahIsir-1.m4a",
+     "istem": "a cartoon crocodile snapping jaws chomp, quick snap",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.745,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 0.2,
+      "bayt": 4094
+     }
+    }
+   ]
+  },
+  "yildiz": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/yildiz-1.m4a",
+     "istem": "a magical star collected, bright twinkling sparkle sweep",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.702,
+      "rms_db": -22.9,
+      "bas_sessizlik_ms": 0.0,
+      "bayt": 6056
+     }
+    }
+   ]
+  }
+ },
+ "kredi": {
+  "baslangic": 354753,
+  "son": 355503,
+  "harcanan": 750,
+  "limit": 406000
+ }
+}

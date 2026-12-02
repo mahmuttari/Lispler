@@ -28,6 +28,19 @@
     }
   };
   setInterval(uygula, 250);
+  // Bombardıman Balonu (yalnız deneme; kullanıcı 2 Aralık 2026: "Denemeye bombardıman balonunu direkt ekle"):
+  // satın almadan sahip olunur; tam güç açıkken şarj 20 sn'ye kısalır ki sık denenebilsin.
+  const balonVer = () => {
+    if (typeof save !== "object" || !save) return;
+    if (!save.balon) { save.balon = true; save.balonSarj = 0; try { if (typeof persistSave === "function") persistSave(); } catch (_) {} }
+    if (typeof BALON === "object" && BALON) {
+      if (BALON._denemeSarj == null) BALON._denemeSarj = BALON.sarj;
+      BALON.sarj = acik ? 20 : BALON._denemeSarj;
+      if (acik && (save.balonSarj || 0) > 20) save.balonSarj = 20;
+    }
+    if (typeof balonDugmeYaz === "function") { try { balonDugmeYaz(true); } catch (_) {} }
+  };
+  setInterval(balonVer, 1000);
   const rozet = document.createElement("button");
   rozet.type = "button";
   rozet.setAttribute("aria-label", "Deneme tam güç kipi");

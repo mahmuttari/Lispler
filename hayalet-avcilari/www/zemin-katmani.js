@@ -1022,9 +1022,9 @@
       const w = katman.width, h = katman.height;
       for (const [kayma, alfa] of [[Math.round(2 * s), 0.12], [0, 1]]) {
         c.globalAlpha = alfa;
-        for (let i = 0; i < 4; i++) {
-          const y0 = Math.floor(i * h / 4);
-          const h0 = Math.min(Math.floor((i + 1) * h / 4), h - kayma) - y0;
+        for (let i = 0; i < 8; i++) { // GPU2: 4 → 8 dilim; her adım ~3 ms (telefonda 20-30 ms'lik takılma yok)
+          const y0 = Math.floor(i * h / 8);
+          const h0 = Math.min(Math.floor((i + 1) * h / 8), h - kayma) - y0;
           if (h0 <= 0) continue;
           c.drawImage(katman, 0, y0, w, h0, 0, y0 + kayma, w, h0);
           yield;
@@ -1236,7 +1236,7 @@
 
   let _nesil = 0;
   let _arka = null;
-  const _sayac = { senkron: 0, arkaAdim: 0, arkaBiten: 0, iptal: 0, enUzunArkaMs: 0, tekKarede: 0 };
+  const _sayac = { senkron: 0, arkaAdim: 0, arkaBiten: 0, iptal: 0, enUzunArkaMs: 0, tekKarede: 0, atilan: 0 };
   let _cagriNo = 0; // ZEM-T: halka kurucusunun çağrı sayacı (tek karede biten parçayı ayırmak için)
   let _sonAdimMs = 0; // ZEM-T: son arka adımının süresi (bütçe tahmini)
 
@@ -1264,6 +1264,33 @@
   // anahtar kurmak/aramak ve çevre halkasını taramak yerine liste doğrudan çizilir (davranış aynı).
   const _zeminGorunum = { onbellek: null, boyut: -1, x0: NaN, y0: NaN, x1: NaN, y1: NaN, s: 0, liste: null, halkaTam: false };
 
+  // GPU2: parça önbelleği görünüm + 1 parça halkasıyla sınırlıdır. Eskiden dünya boyunca gezildikçe parçalar birikiyordu
+  // (7200x1000 dünyada 28 parça × 1024² ≈ 112 MB; ekranda yalnız 2-4'ü görünür) ve çözünürlük kademesi değişince eski ölçeğin
+  // parçaları yeni ölçeğinkilerle birlikte yaşıyordu. Toplam tuval belleği tarayıcının hızlandırılmış tuval sınırına dayanınca
+  // telefonda kare 70-90 ms'ye çıkıyordu (bölge 3'ten sonra, bellek biriktikçe). Halkanın dışındaki ve eski ölçekteki parçalar
+  // bırakılırken belleği hemen geri verilir (boyut 0); geri dönülürse halka kurucusu parçayı bütçeli adımlarla yeniden kurar.
+  const PARCA_HALKA = 1;
+  function parcaBudaMa(onbellek, x0, y0, x1, y1, s) {
+    let atilan = 0;
+    for (const [k, tv] of onbellek) {
+      const p = k.split("|"), cx = +p[0], cy = +p[1];
+      if (+p[2] === s && cx >= x0 - PARCA_HALKA && cx <= x1 + PARCA_HALKA && cy >= y0 - PARCA_HALKA && cy <= y1 + PARCA_HALKA) continue;
+      if (_arka && _arka.anahtar === k) continue;
+      if (tv && tv.width) { try { tv.width = 0; tv.height = 0; } catch (e) { /* yoksay */ } }
+      onbellek.delete(k);
+      atilan++;
+    }
+    if (atilan) { _zeminGorunum.liste = null; _zeminGorunum.halkaTam = false; _sayac.atilan += atilan; }
+    return atilan;
+  }
+  // Ölçüm için: önbellekteki dolu parça sayısı ve bayt toplamı
+  function zeminParcaOzet() {
+    const o = typeof game !== "undefined" && game && game._zeminParcalari;
+    let adet = 0, bayt = 0;
+    if (o && typeof o.values === "function") for (const tv of o.values()) if (tv && tv.width) { adet++; bayt += tv.width * tv.height * 4; }
+    return { adet, bayt };
+  }
+
   // Görünür parçaları önbellekten çiz; eksikse bu çağrıda en çok birini kur
   function zeminKatmaniCiz(ctx) {
     if (typeof game === "undefined" || !game || !ctx) return;
@@ -1278,6 +1305,7 @@
     const x0 = Math.floor(cam.x / PARCA), x1 = Math.floor((cam.x + W) / PARCA);
     const y0 = Math.floor(cam.y / PARCA), y1 = Math.floor((cam.y + H) / PARCA);
     let kurulan = false;
+    { const V = _zeminGorunum; if (V.s !== s || V.x0 !== x0 || V.x1 !== x1 || V.y0 !== y0 || V.y1 !== y1) parcaBudaMa(onbellek, x0, y0, x1, y1, s); } // yalnız görünüm hücresi ya da ölçek değişince
     const eskiDuz = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = false; // parçalar dünya ölçeğinde 1:1; yumuşatma taraması pahalı
     const G = _zeminGorunum;
@@ -1467,6 +1495,7 @@
   Object.assign(window, {
     zeminKatmaniKur, zeminKatmaniKurAdim, zeminKatmaniCiz, zeminKatmaniSil, zeminKatmaniYolMu,
     zeminKatmaniSayac: () => ({ ..._sayac, arkaSuruyor: !!_arka }),
+    zeminParcaOzet,
     zeminKatmaniTest,
     isikHalkasiCiz, zeminGolgeCiz: golgeCiz, basamakNoktalari,
     isikHalkasiDurum: () => ({ alfa: _isikAlfa, acik: ISIK_HALKASI }),

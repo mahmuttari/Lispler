@@ -1782,4 +1782,10 @@ I18N.es = {
   "Şifacıyı vur!": "¡Golpea al sanador!",
   "⚔ ELİT": "⚔ ÉLITE",
   "ELİT YENİLDİ!": "¡ÉLITE DERROTADO!",
+  "🎈 Bombardıman Balonu": "🎈 Globo bombardero",
+  "Arkadan gelip hayaletlerin üstüne bomba yağdırır. Her kullanımdan sonra 5 dakikada şarj olur.": "Llega por detrás y llueve bombas sobre los fantasmas. Se recarga en 5 minutos tras cada uso.",
+  "⏳ Balon {sn} sonra hazır": "⏳ Globo listo en {sn}",
+  "🎈 Bombardıman balonu geliyor!": "🎈 ¡Llega el globo bombardero!",
+  "🎈 Balon hazır!": "🎈 ¡Globo listo!",
+  "Bombardıman Balonu": "Globo bombardero",
 };

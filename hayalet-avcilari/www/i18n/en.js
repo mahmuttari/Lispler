@@ -1782,4 +1782,10 @@ I18N.en = {
   "Şifacıyı vur!": "Hit the healer!",
   "⚔ ELİT": "⚔ ELITE",
   "ELİT YENİLDİ!": "ELITE DEFEATED!",
+  "🎈 Bombardıman Balonu": "🎈 Bomber Balloon",
+  "Arkadan gelip hayaletlerin üstüne bomba yağdırır. Her kullanımdan sonra 5 dakikada şarj olur.": "Floats in from behind and rains bombs on the ghosts. Recharges in 5 minutes after each use.",
+  "⏳ Balon {sn} sonra hazır": "⏳ Balloon ready in {sn}",
+  "🎈 Bombardıman balonu geliyor!": "🎈 Bomber balloon incoming!",
+  "🎈 Balon hazır!": "🎈 Balloon ready!",
+  "Bombardıman Balonu": "Bomber Balloon",
 };

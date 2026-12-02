@@ -1782,4 +1782,10 @@ I18N.ar = {
   "Şifacıyı vur!": "اضرب المُعالِج!",
   "⚔ ELİT": "⚔ نخبة",
   "ELİT YENİLDİ!": "هُزم النخبة!",
+  "🎈 Bombardıman Balonu": "🎈 منطاد القصف",
+  "Arkadan gelip hayaletlerin üstüne bomba yağdırır. Her kullanımdan sonra 5 dakikada şarj olur.": "يأتي من الخلف ويمطر الأشباح بالقنابل. يُشحن خلال 5 دقائق بعد كل استخدام.",
+  "⏳ Balon {sn} sonra hazır": "⏳ المنطاد جاهز بعد {sn}",
+  "🎈 Bombardıman balonu geliyor!": "🎈 منطاد القصف قادم!",
+  "🎈 Balon hazır!": "🎈 المنطاد جاهز!",
+  "Bombardıman Balonu": "منطاد القصف",
 };

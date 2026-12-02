@@ -1782,4 +1782,10 @@ I18N.zh = {
   "Şifacıyı vur!": "先打治疗者！",
   "⚔ ELİT": "⚔ 精英",
   "ELİT YENİLDİ!": "精英已击败！",
+  "🎈 Bombardıman Balonu": "🎈 轰炸热气球",
+  "Arkadan gelip hayaletlerin üstüne bomba yağdırır. Her kullanımdan sonra 5 dakikada şarj olur.": "从身后飞来，向幽灵投下炸弹雨。每次使用后需 5 分钟充能。",
+  "⏳ Balon {sn} sonra hazır": "⏳ 热气球 {sn} 后就绪",
+  "🎈 Bombardıman balonu geliyor!": "🎈 轰炸热气球来了！",
+  "🎈 Balon hazır!": "🎈 热气球就绪！",
+  "Bombardıman Balonu": "轰炸热气球",
 };

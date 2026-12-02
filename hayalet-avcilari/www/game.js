@@ -1110,6 +1110,8 @@ const defaultSave = {
   // Efsane özellikler: ikinci yardımcı bot ve +1 azami kalp
   extraBot: false,
   extraHeart: false,
+  balon: false,    // BAL1: Bombardıman Balonu kalıcı satın alındı mı (balon.js)
+  balonSarj: 0,    // BAL1: kalan şarj (sn; oyun süresi; 0 = hazır)
   bot1: false, // DNG2 (K1): Yardımcı Bot kalıcı satın alındı mı (ilk DENGE.botDeneme bölüm herkese bedava)
   dengeSurum: 3, // DNG2: 2'den eskide hız iadesi, 3'ten eskide bot1 = true (kurucu oyuncu hakkı) — dengeGocuUygula
   silahSecim: [], // silah çubuğunda gösterilecek en çok 3 tek kullanımlık silah
@@ -1173,6 +1175,8 @@ function loadSave() {
     merged.extraBot = !!data.extraBot;
     merged.extraHeart = !!data.extraHeart;
     merged.bot1 = !!data.bot1;
+    merged.balon = !!data.balon;
+    merged.balonSarj = merged.balon && Number.isFinite(data.balonSarj) ? Math.max(0, Math.min(300, data.balonSarj)) : 0; // BAL1
     merged.dengeSurum = data.dengeSurum || 0; // DNG2: işaretsiz eski kayıt → UPGRADES tanımlanınca dengeGocuUygula iade eder
     merged.reklam = reklamKaydiniTemizle(data.reklam);
     merged.dunyaTuru = turKaydiniTemizle(data.dunyaTuru);
@@ -1452,6 +1456,7 @@ const DENGE = {
   mikYaricap: 600,      // Dev Mıknatıs çekim yarıçapı (px; eski 5000)
   bot1Fiyat: 60000,     // Yardımcı Bot (ilk bot) kalıcı satın alma bedeli
   botDeneme: 5,         // ilk bu kadar bölümde bot herkese bedava gelir
+  balonFiyat: 400000,   // BAL1: Bombardıman Balonu kalıcı satın alma bedeli (mağazanın en pahalısı; ikinci bot 250000)
 };
 
 // Karakter başına özel güçler — süreler güç dengesine göre değişir
@@ -1767,7 +1772,7 @@ function silahSecPanelKapat() {
 function refreshWeaponBar() {
   const bar = document.getElementById("weapon-bar");
   if (!bar) return;
-  if (!game || !game.player || !game.running) { bar.innerHTML = ""; silahSecPanelKapat(); return; }
+  if (!game || !game.player || !game.running) { bar.innerHTML = ""; silahSecPanelKapat(); if (typeof balonDugmeYaz === "function") balonDugmeYaz(true); return; }
   const stock = ensureAmmoStock(game.player.charKey);
   const oldu = !!game.player.dead;
   if (oldu) silahSecPanelKapat();
@@ -1822,6 +1827,7 @@ function refreshWeaponBar() {
   }
   if (silahSecPanelAcikMi()) { silahSecPanelCiz(); silahSecPanelKonumla(); }
   layoutWeaponBar();
+  if (typeof balonDugmeYaz === "function") balonDugmeYaz(true); // BAL1: düğme yalnız satın alınınca ve oyundayken
 }
 
 document.addEventListener("pointerdown", (e) => {
@@ -5673,12 +5679,15 @@ function applyHostEvent(ev) {
       const g = game.ghosts[i];
       const dx = g.x - (ev.x || 0), dy = g.y - (ev.y || 0);
       if (dx * dx + dy * dy < r2) {
-        g.hp -= (ev.dmg || 1);
+        // BAL1: balon bombası (r = BALON_BOMBA_R) boss'a hasarı tavanlanır (altı bombada toplam ≤ BALON.bossOran × maxHp)
+        const balB = typeof BALON_BOMBA_R === "number" && ev.r === BALON_BOMBA_R;
+        g.hp -= balB && g.isBoss ? Math.min(ev.dmg || 1, g.maxHp * BALON.bossOran / BALON.bomba) : (ev.dmg || 1);
         g.uzakVurdu = true;
         spawnHitParticles(g.x, g.y);
         if (g.hp <= 0) killGhost(g, i);
       }
     }
+    if (typeof BALON_BOMBA_R === "number" && ev.r === BALON_BOMBA_R) hayaletItmeUygula(ev.x || 0, ev.y || 0, BALON_BOMBA_R, "bomba"); // BAL1: saçılma
     // PTL2: yalnız bomba (r = BOMBA_R) hayaletleri savurur; pet vuruşu (r 90) itmez. Merkez gönderenden en çok MENZIL + 80 px uzak.
     if (ev.r === BOMBA_R) {
       let cx = ev.x || 0, cy = ev.y || 0;
@@ -6942,6 +6951,7 @@ function refreshShop() {
       { key: "bot1", ad: t("🤖 Yardımcı Bot"), desc: t("6. bölümden sonra da yanında savaşır. (İlk 5 bölümde herkese gelir.)"), cost: DENGE.bot1Fiyat },
       { key: "extraBot", ad: t("🤖 İkinci Bot"), desc: t("Yanında ikinci bir yardımcı bot savaşır."), cost: 250000 },
       { key: "extraHeart", ad: t("❤️ Fazladan Kalp"), desc: t("Bütün karakterlerde azami kalp 3 yerine 4 olur."), cost: 80000 },
+      { key: "balon", ad: t("🎈 Bombardıman Balonu"), desc: t("Arkadan gelip hayaletlerin üstüne bomba yağdırır. Her kullanımdan sonra 5 dakikada şarj olur."), cost: DENGE.balonFiyat },
     ];
     ozellikler.forEach((oz) => {
       const item = document.createElement("div");
@@ -6950,7 +6960,7 @@ function refreshShop() {
       item.style.boxShadow = "0 0 10px rgba(251,191,36,0.35)";
       const icon = document.createElement("div");
       icon.className = "item-icon";
-      icon.innerHTML = oz.key === "bot1" ? uiSimgeHTML("bot", "🤖", t("Yardımcı Bot")) : oz.key === "extraBot" ? uiSimgeHTML("bot", "🤖", t("İkinci Bot")) : uiSimgeHTML("gel-can", "❤️", t("Fazladan Kalp"));
+      icon.innerHTML = oz.key === "bot1" ? uiSimgeHTML("bot", "🤖", t("Yardımcı Bot")) : oz.key === "extraBot" ? uiSimgeHTML("bot", "🤖", t("İkinci Bot")) : oz.key === "balon" ? uiSimgeHTML("balon-simge", "🎈", t("Bombardıman Balonu")) : uiSimgeHTML("gel-can", "❤️", t("Fazladan Kalp"));
       item.appendChild(icon);
       const info = document.createElement("div");
       info.className = "item-info";
@@ -8572,6 +8582,7 @@ function update(dt, now) {
   if (typeof audio !== "undefined" && audio.ortamGuncelle) audio.ortamGuncelle(); // SES1: şelale/lav döngüleri
   if (typeof yuvaCanlilariGuncelle === "function") yuvaCanlilariGuncelle(dt); // YUV1: yuva fareleri/yarasaları
   if (typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
+  if (typeof balonGuncelle === "function") balonGuncelle(dt); // BAL1: bombardıman balonu uçuşu ve şarjı (balon.js)
   // Oyuncu hareketi
   let dirX = game.inputDir.x;
   let dirY = game.inputDir.y;
@@ -10542,6 +10553,7 @@ function render() {
   drawGhostFades(ctx);
   if (typeof aePatlamaZeminCiz === "function") aePatlamaZeminCiz(ctx, performance.now()); // PTL2: patlamanın yanık izi (varlıkların altında)
   if (typeof aeTozlariCiz === "function") aeTozlariCiz(ctx, performance.now()); // ayak tozları (AKI1)
+  if (typeof balonZeminCiz === "function") balonZeminCiz(ctx); // BAL1: balonun yer gölgesi, bomba hedef halkaları
 
   // Hayaletler (boss en üstte)
   if (typeof bossSaldiriAltCiz === "function") bossSaldiriAltCiz(ctx); // BOS2: boss vuruş uyarıları (halka, şerit, kanca, ok)
@@ -10561,6 +10573,7 @@ function render() {
   if (typeof animEfektleriCiz === "function") animEfektleriCiz(ctx); // toplama halkası, boss iniş dalgası (anim.js)
   if (typeof aeEfektleriCiz === "function") aeEfektleriCiz(ctx, performance.now()); // şifa, yıldırım, duman, hasar (anim-ek.js)
   if (typeof aePatlamaCiz === "function") aePatlamaCiz(ctx, performance.now()); // PTL2: halka, enkaz, duman, parlama (kare dizisinin üstünde)
+  if (typeof balonUstCiz === "function") balonUstCiz(ctx); // BAL1: balon, sepet, pervane, düşen bombalar (en üstte)
   if (typeof yolculukKilitleriCiz === "function") yolculukKilitleriCiz(ctx); // KLT1: köprü kilidi açılma görseli (yolculuk.js)
   if (typeof kasirgaCiz === "function" && !game.player.dead && (game.player.kasirgaUntil || 0) > performance.now()) {
     kasirgaCiz(ctx, game.player.x, game.player.y, performance.now(), game.player.kasirgaUntil);

@@ -1782,4 +1782,10 @@ I18N.hi = {
   "Şifacıyı vur!": "उपचारक को मारो!",
   "⚔ ELİT": "⚔ एलीट",
   "ELİT YENİLDİ!": "एलीट हारा!",
+  "🎈 Bombardıman Balonu": "🎈 बमवर्षक गुब्बारा",
+  "Arkadan gelip hayaletlerin üstüne bomba yağdırır. Her kullanımdan sonra 5 dakikada şarj olur.": "पीछे से आकर भूतों पर बम बरसाता है। हर उपयोग के बाद 5 मिनट में चार्ज होता है।",
+  "⏳ Balon {sn} sonra hazır": "⏳ गुब्बारा {sn} में तैयार",
+  "🎈 Bombardıman balonu geliyor!": "🎈 बमवर्षक गुब्बारा आ रहा है!",
+  "🎈 Balon hazır!": "🎈 गुब्बारा तैयार!",
+  "Bombardıman Balonu": "बमवर्षक गुब्बारा",
 };

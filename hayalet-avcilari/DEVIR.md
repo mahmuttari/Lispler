@@ -15,6 +15,11 @@
 - Sınama: test/gor5.test.mjs.
 
 ## 1-2 Aralık 2026 (bulut) — dalda, YAYINLANMADI (devam)
+- BAL1 (Bombardıman Balonu, www/balon.js): mağazada Efsane özellik, 400000 💰 (en pahalı; İkinci Bot 250000), kalıcı. HUD'da balon düğmesi
+  (#balon-btn, yayın dışında 198° halkada), 300 sn şarj (oyun süresi; save.balonSarj, 5 sn'de bir kayda). Arkadan girer, 5-6 bomba
+  (r 170, normal hayalete 40 hasar = kesin ölüm, boss'a altı bombada toplam ≤ %14), ~4,8 sn. Çevrimiçi: istemci mevcut areaDmg olayını
+  yollar (r=170); kurucu boss payını tavanlar (eski kurucu tavanlamaz). Firebase kuralı GEREKMEZ (yeni alan yok). Resim: gorsel/CHATGPT-ISTEMI-BALON.md
+  (BL01), kesim BALON_PAFTALAR. Sınama test/bal1.test.mjs. Öbür oyuncular balonu görmez (yalnız patlama etkisi).
 - AKC1 (0d7ad42): kare tempo ayarı (yetişemeyen ekranda 2'ye bölünmüş sabit tempo, dt yumuşatma), menü ısınma bütçesi.
 - SES3 (2a46fb6): hayalet sesi uzaklığa/yöne göre canlı güncellenir; eğri (140/d)^1,6. FSE1 (897d66e): fare sesleri 10+10 ElevenLabs.
 - BAS2 (eb7e500): OYNA ve portal geçişi parçalı kurulum (Dünya Turu/çevrimiçi/tekrar oyna henüz eşzamanlı).

@@ -1709,6 +1709,7 @@ def ek_kes():
     hayvan_paftalari(liste, hayvan)
     yuva_paftalari(liste)
     karakter_paftalari(liste)
+    balon_paftalari(liste)
     ek_hucreler(liste)
     yol_hucreleri(liste)
     doku_hucreleri(liste)
@@ -1748,6 +1749,58 @@ def ek_kes():
             f.write('// [gövde kutusuna oranla tutunma x, y, parça kutusuna oranla mafsal x, y]\n')
             f.write('const HAYVAN_PARCA = ' + json.dumps(hayvan, ensure_ascii=False, sort_keys=True) + ';\n')
     print(f'{len(liste)} görsel (ek kesim)')
+
+
+# Bombardıman balonu parçaları (BAL1; gorsel/CHATGPT-ISTEMI-BALON.md): tek pafta BL01, 3 sütun × 2 satır (hücre 512 px).
+# Hücre → (anahtar, uzun kenar px). Bağlı bileşenler merkezlerine göre hücreye atanır; 6. hücre boş kalır.
+HAMBALON = os.path.join(KOK, 'gorsel', 'hambalon')
+BALON_PAFTALAR = {
+    'BL01': {(0, 0): ('balon-govde', 320), (0, 1): ('balon-sepet', 200), (0, 2): ('balon-pervane', 160),
+             (1, 0): ('balon-bomba', 128), (1, 1): ('balon-simge', 128)},
+}
+
+
+def balon_paftalari(liste):
+    import numpy as np
+    from scipy import ndimage
+    for pafta, hucre_tablo in BALON_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMBALON, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        a = np.asarray(resim.getchannel('A'))
+        dolu = ndimage.binary_dilation(a > ALFA_ESIK, iterations=5)
+        etiket, n = ndimage.label(dolu, structure=np.ones((3, 3)))
+        alan = ndimage.sum(a > ALFA_ESIK, etiket, range(1, n + 1))
+        hucreler = {}
+        for i in range(n):
+            if alan[i] < alan.sum() * 0.004:
+                continue  # kırıntı
+            cy, cx = ndimage.center_of_mass(a > ALFA_ESIK, etiket, i + 1)
+            hucreler.setdefault((min(1, int(cy // 512)), min(2, int(cx // 512))), []).append((alan[i], i + 1))
+        for anahtar, (ad, uzun) in hucre_tablo.items():
+            liste_h = sorted(hucreler.get(anahtar, []), key=lambda t: -t[0])
+            if not liste_h:
+                sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+            tut = [t for t in liste_h if t[0] >= liste_h[0][0] * 0.04]
+            if len(tut) > 1 and tut[1][0] >= liste_h[0][0] * 0.35:
+                sys.exit(f'{pafta} {ad}: hücrede birden çok büyük parça: paftayı yeniden ürettir')
+            maske = np.isin(etiket, [t[1] for t in tut])
+            yy, xx = np.nonzero(maske & (a > ALFA_ESIK))
+            y0, y1, x0, x1 = int(yy.min()), int(yy.max()) + 1, int(xx.min()), int(xx.max()) + 1
+            if x0 <= 1 or y0 <= 1 or x1 >= 1535 or y1 >= 1023:
+                sys.exit(f'{pafta} {ad}: parça pafta kenarına değiyor: paftayı yeniden ürettir')
+            h = resim.copy()
+            h.putalpha(Image.fromarray(np.where(maske, a, 0).astype('uint8')))
+            h = h.crop((x0, y0, x1, y1))
+            oran = uzun / max(h.size)
+            h = h.resize((max(1, round(h.width * oran)), max(1, round(h.height * oran))), Image.LANCZOS)
+            h.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+            liste[ad] = [h.width, h.height]
+        print(f'✓ {pafta} (balon parçaları)')
+
 
 
 if __name__ == '__main__':

@@ -73,6 +73,11 @@ if 'takilma-kaydi.js' not in _t:
 shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-guc.js'), os.path.join(HEDEF, 'deneme-guc.js'))
 if 'deneme-guc.js' not in _t:
     open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="takilma-kaydi.js"></script>', '<script src="takilma-kaydi.js"></script>\n<script src="deneme-guc.js"></script>', 1))
+# Otomatik oynatıcı (yalnız deneme, OTO1): 🤖 düğmesi; menüden başlar, kendi kendine oynar, sınama kaydını takilma belgesine yazar
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-oto.js'), os.path.join(HEDEF, 'deneme-oto.js'))
+_t = open(_ix, encoding='utf-8').read()
+if 'deneme-oto.js' not in _t:
+    open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="deneme-guc.js"></script>', '<script src="deneme-guc.js"></script>\n<script src="deneme-oto.js"></script>', 1))
 # Artifact sürümü en çok 511 dosya taşır: denemede ElevenLabs oyun seslerinin (sfx/oyun) yalnız 1. sürümü kalır, ses-sentez.js
 # sürüm sayıları 1'e indirilir (oyunun kendisi 2-3 sürümü kullanır; deneme yalnız dinleme/akış içindir).
 import re as _re

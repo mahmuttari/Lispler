@@ -1656,6 +1656,39 @@ def yuva_paftalari(liste):
         print(f'✓ {pafta} (yuvalar: {", ".join(ulkeler)})')
 
 
+# Ülkeye özel yardımcı bot ve hayaletler (KAR1; gorsel/ULKEKARAKTER-SARTNAME.md, CHATGPT-ISTEMI-ULKEKARAKTER.md): yuva paftasıyla aynı
+# ülke sırası (UK01 = YV01). Satır = ülke, sütun = bot, normal, mini, atıcı. Uzun kenar 160 px (genel bot ve hayalet resimleri gibi).
+HAMKARAKTER = os.path.join(KOK, 'gorsel', 'hamkarakter')
+KARAKTER_PAFTALAR = {f'UK{i + 1:02d}': u for i, u in enumerate(YUVA_PAFTALAR.values())}
+KARAKTER_SUTUN = ['bot', 'hayalet-normal', 'hayalet-mini', 'hayalet-atici']
+KARAKTER_UZUN_KENAR = 160
+
+
+def karakter_paftalari(liste):
+    for pafta, ulkeler in KARAKTER_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMKARAKTER, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        if resim.size != (1536, 1024):
+            sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
+        hucreler = yuva_hucreleri(resim)
+        for sat, kod in enumerate(ulkeler):
+            for sut, tur in enumerate(KARAKTER_SUTUN):
+                ad = f'{tur}-{kod.lower()}'
+                hucre = hucreler.get((sat, sut))
+                if hucre is None:
+                    sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+                hucre = hucre.crop(hucre.getbbox())
+                oran = KARAKTER_UZUN_KENAR / max(hucre.size)
+                hucre = hucre.resize((max(1, round(hucre.width * oran)), max(1, round(hucre.height * oran))), Image.LANCZOS)
+                hucre.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+                liste[ad] = [hucre.width, hucre.height]
+        print(f'✓ {pafta} (ülke karakterleri: {", ".join(ulkeler)})')
+
+
 
 def ek_kes():
     """Yalnız ek paftaları (K01–K04) ve hatıraları (H01–H09) keser; öbür görsellere dokunmaz, liste.js'e ekler.
@@ -1675,6 +1708,7 @@ def ek_kes():
     balik_turleri(liste)
     hayvan_paftalari(liste, hayvan)
     yuva_paftalari(liste)
+    karakter_paftalari(liste)
     ek_hucreler(liste)
     yol_hucreleri(liste)
     doku_hucreleri(liste)

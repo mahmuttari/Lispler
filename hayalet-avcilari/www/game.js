@@ -5464,8 +5464,9 @@ function hayaletGitti(g) {
     iz.vx = Math.cos(g._savurA) * 460; iz.vy = Math.sin(g._savurA) * 460; // BOM1: ~160 px uçar
     iz.don = 0; iz.donHiz = 14; iz.savrul = true;
   }
+  if (typeof olumIziHazirla === "function") olumIziHazirla(iz, g); // KAR1: ölüm tonunun girdisi
   game.effects.push(iz);
-  spawnDeathParticles(g.x, g.y);
+  spawnDeathParticles(g.x, g.y, g);
   if (typeof aeOlumPopEkle === "function") aeOlumPopEkle(g); // AKI1: istemcide de yerel ölüm popu
   if (g.isBoss) { showToast(t("👑 BOSS YENİLDİ! Kalan hayaletleri temizle!")); audio.bossDie(); }
   const vurus = online.vurduklarim.get(g._idx);
@@ -9792,11 +9793,12 @@ function killGhost(g, idx) {
     iz.vx = Math.cos(g._savurA) * 460; iz.vy = Math.sin(g._savurA) * 460; // BOM1: ~160 px uçar
     iz.don = 0; iz.donHiz = 14; iz.savrul = true;
   }
+  if (typeof olumIziHazirla === "function") olumIziHazirla(iz, g); // KAR1: ölüm tonunun girdisi
   game.effects.push(iz);
   game.ghosts.splice(idx, 1);
   if (g.isBoss && typeof bossSaldiriBitir === "function") bossSaldiriBitir(g); // BOS2: boss ölünce vuruşları söner
   if (g.elit && typeof elitOlum === "function") elitOlum(g); // BEC1: bölünme, totem temizliği, elit ödülü
-  spawnDeathParticles(g.x, g.y);
+  spawnDeathParticles(g.x, g.y, g);
   // AKI1: ölüm popu + altın hasar sayısı + vuruş donması (tek kişilik)
   if (typeof aeOlumPopEkle === "function") aeOlumPopEkle(g);
   if (!g.uzakVurdu) hasarPuani(g, game.player ? game.player.damage : 1, true);
@@ -9984,11 +9986,13 @@ function spawnHitParticles(x, y) {
   }
 }
 
-function spawnDeathParticles(x, y) {
+function spawnDeathParticles(x, y, g) {
+  // KAR1: hayalet verildiyse parçacıklar onun ölüm tonunda (üç parçadan biri açık ton, biri ton, biri beyaz); boss beyaz kalır
+  const ton = g && !g.isBoss && typeof olumTonu === "function" ? olumTonu(g) : null;
   for (let i = 0; i < 12; i++) {
     const a = Math.random() * Math.PI * 2;
     const s = 80 + Math.random() * 100;
-    game.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6, color: "#ffffff" });
+    game.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6, color: ton ? (i % 3 === 0 ? "#ffffff" : i % 3 === 1 ? ton.hex : ton.acik) : "#ffffff" });
   }
 }
 
@@ -10341,8 +10345,10 @@ function drawBot(ctx, b) {
   if (b.walkTimer > 0 && typeof anmYalpa === "function") { // ANM1: yürürken hafif yalpa (ayak hizasından)
     ctx.translate(0, 45 * s); ctx.rotate(anmYalpa(b.walkTimer * 6, 0.045)); ctx.translate(0, -45 * s);
   }
+  // KAR1: Dünya Turu'nda ülkenin kendi botu (resim; 3D model ülke aksesuarını taşımaz). Resim yoksa 3D / genel resim.
+  const ukBot = typeof ulkeKarakterAnahtari === "function" ? ulkeKarakterAnahtari("bot") : null;
   // 3D bot (uc-avci.js): hazırsa gövdeyi UcAvci çizer, etiket yine burada kalır.
-  if (window.UcAvci && window.UcAvci.hazir) {
+  if (!ukBot && window.UcAvci && window.UcAvci.hazir) {
     const px = (game.player && Number.isFinite(game.player.x)) ? game.player.x : b.x;
     const py = (game.player && Number.isFinite(game.player.y)) ? game.player.y : b.y + 1;
     const aci = Math.atan2(px - b.x, py - b.y);
@@ -10354,8 +10360,8 @@ function drawBot(ctx, b) {
     })) { ctx.restore(); botEtiketi(ctx, b); return; }
   }
   // ChatGPT bot resmi: gövde resimden, etiket yine burada; vuruş parlaması resmin üstüne
-  if (typeof gorselKutuya === "function" && typeof gorsel === "function" && gorsel("bot")) {
-    gorselKutuya(ctx, "bot", -34 * s, -50 * s, 68 * s, 94 * s, true);
+  if (typeof gorselKutuya === "function" && typeof gorsel === "function" && gorsel(ukBot || "bot")) {
+    gorselKutuya(ctx, ukBot || "bot", -34 * s, -50 * s, 68 * s, 94 * s, true);
     if (b.hitFlash > 0) {
       ctx.globalAlpha = 0.55 * Math.min(1, b.hitFlash / 0.25);
       ctx.fillStyle = "#ffffff";

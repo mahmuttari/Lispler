@@ -1195,7 +1195,8 @@ function aeOlumPoplariCiz(ctx, now = performance.now()) {
     ctx.save();
     ctx.globalAlpha = Math.max(0, 1 - k) * 0.9;
     // GOR4: ChatGPT ölüm pop'u (efekt-olum-pop) hayaletin son görüntüsünün yerine; hayalet boyunda, büyüyerek solar
-    const popIm = typeof gorsel === "function" ? gorsel("efekt-olum-pop") : null;
+    const popTon = !g.isBoss && typeof olumTonu === "function" ? olumTonu(g) : null; // KAR1: ölüm pop'u hayaletin tonunda
+    const popIm = typeof gorsel === "function" ? (popTon && typeof olumBoyaliKare === "function" ? olumBoyaliKare("efekt-olum-pop", popTon, 56) : gorsel("efekt-olum-pop")) : null;
     if (popIm) {
       const b = (g.size || 40) * 1.5 * sc;
       resmiKutuyaCiz(ctx, popIm, g.x - b / 2, g.y - b / 2, b, b);

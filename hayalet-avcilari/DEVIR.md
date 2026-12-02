@@ -1,5 +1,19 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 2 Aralık 2026 (bulut) — KAR1: ülke botları, ülke hayaletleri, çeşitli ölüm rengi (dalda, YAYINLANMADI)
+- İstek: "her ülkenin botlarını o ülkeye has yapalım, hayaletleri de; yakaladığında hepsi aynı renk oluyor, çeşitlendirelim."
+- Resimler (Codex): UK01-UK17, ülke başına bot + normal + mini + atıcı hayalet = 204 resim (`bot-<kod>`, `hayalet-normal|mini|atici-<kod>`,
+  uzun kenar 160). Şartname gorsel/ULKEKARAKTER-SARTNAME.md, istemler gorsel/CHATGPT-ISTEMI-ULKEKARAKTER.md (üretici
+  araclar/ulkekarakter_istem.py), ham paftalar gorsel/hamkarakter/, kesim `gorsel_kes.py --ek UK01…` (KARAKTER_PAFTALAR).
+- Kod: www/olum-renk.js (yeni): `ulkeKarakterAnahtari(tur)` (yalnız Dünya Turu'nda ve resim listedeyse), `olumTonu` (kimlikten tohumlu 8 ton;
+  ülke gövde tonu tablosu OLUM_ULKE_TON), `olumBoyaliKare`. gorsel.js: ülke resimleri yuva gibi tembel yüklenir (bellekte en çok 3 ülke),
+  hayaletResmiAnahtari ülke hayaletini seçer (tek resim; süzülme `hayaletAnim` ile kodla, kare dizisi yok; normal hayalette can kademesi
+  tonu "yari" kipiyle %38), puf kareleri ve ölüm pop'u tonla boyanır; game.js: drawBot ülke botu, killGhost/hayaletGitti izine ton girdisi.
+- Bilinen ödünleşim: bot varsayılan olarak kodla kurulan 3D modelle çizilir; Dünya Turu'nda ülke resmi varsa 3D yerine resim çizilir
+  (3D model ülke aksesuarı taşımaz; resim yürüme kolu/bacağı hareket ettirmez, yalpa ve zıplama kodla sürer). Karar gerekirse 3D'ye ülke
+  rengi/aksesuarı kodla eklenebilir.
+- Sınama: test/gor5.test.mjs.
+
 ## 1-2 Aralık 2026 (bulut) — dalda, YAYINLANMADI (devam)
 - AKC1 (0d7ad42): kare tempo ayarı (yetişemeyen ekranda 2'ye bölünmüş sabit tempo, dt yumuşatma), menü ısınma bütçesi.
 - SES3 (2a46fb6): hayalet sesi uzaklığa/yöne göre canlı güncellenir; eğri (140/d)^1,6. FSE1 (897d66e): fare sesleri 10+10 ElevenLabs.

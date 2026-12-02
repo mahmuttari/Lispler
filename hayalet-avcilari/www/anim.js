@@ -190,7 +190,8 @@ function olumPufuCiz(ctx, e, k) {
   ctx.translate(e.x, e.y);
   // Duman topakları: halka biçiminde dışa açılır
   const n = boss ? 10 : 7;
-  const renk = boss ? "252, 165, 165" : "221, 214, 254";
+  const ton = boss || typeof olumTonu !== "function" ? null : olumTonu(e); // KAR1: hayaletin kendi ölüm tonu (boss sabit)
+  const renk = boss ? "252, 165, 165" : ton ? ton.rgb : "221, 214, 254";
   for (let i = 0; i < n; i++) {
     const aci = (i / n) * Math.PI * 2 + (e.__pufFaz || (e.__pufFaz = Math.random() * 6));
     const yol = (az ? 10 : 6 + k * 26) * s * (boss ? 1.6 : 1);

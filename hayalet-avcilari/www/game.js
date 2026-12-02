@@ -5473,7 +5473,8 @@ function durumGeldi(st) {
 
 // İstemci: hayalet durumdan düştü (öldü) — solma izi, parçacık; ben vurduysam yakaladıklarıma sayılır
 function hayaletGitti(g) {
-  const iz = { type: "ghostFade", x: g.x, y: g.y, size: g.size || 40, hp: 0, maxHp: g.maxHp || 1, isBoss: !!g.isBoss, life: 1, maxLife: 1 };
+  const iz = { type: "ghostFade", x: g.x, y: g.y, size: g.size || 40, hp: 0, maxHp: g.maxHp || 1, isBoss: !!g.isBoss, life: 1, maxLife: 1,
+    zirh: typeof zirhKademesi === "function" ? zirhKademesi(g) : 0 }; // ZIR1
   kasirgaSavur(iz, g);
   if (!iz.savrul && g._savurA !== undefined) { // PTL2: patlamayla ölen hayaletin izi merkezden dışa savrulur
     iz.vx = Math.cos(g._savurA) * 460; iz.vy = Math.sin(g._savurA) * 460; // BOM1: ~160 px uçar
@@ -9742,7 +9743,7 @@ function spawnGhost(aralik) {
     speed: isShooter ? speed * 0.7 : speed,
     hp: isShooter ? Math.max(2, tier) : hp,
     maxHp: isShooter ? Math.max(2, tier) : hp,
-    size: 40 + (tier - 1) * 4,
+    size: 40, // ZIR1: boy kademeyle büyümez; dayanıklılık zırh emareleriyle (gorsel.js zirhKademesi) anlatılır
   };
   if (bolge && Z) {
     ghost.hp += Z.can(bolge);
@@ -9808,6 +9809,7 @@ function killGhost(g, idx) {
     hp: 0,
     maxHp: g.maxHp,
     isBoss: !!g.isBoss,
+    zirh: typeof zirhKademesi === "function" ? zirhKademesi(g) : 0, // ZIR1
     life: 1, maxLife: 1,
   };
   kasirgaSavur(iz, g);

@@ -1884,6 +1884,7 @@ def ek_kes():
     karakter_paftalari(liste)
     elit_paftalari(liste)
     balon_paftalari(liste)
+    zirh_paftalari(liste)
     donati_paftalari(liste, donati)
     ek_hucreler(liste)
     yol_hucreleri(liste)
@@ -1979,6 +1980,52 @@ def balon_paftalari(liste):
             liste[ad] = [h.width, h.height]
         print(f'✓ {pafta} (balon parçaları)')
 
+
+
+# Hayalet zırh parçaları (ZIR1; gorsel/CHATGPT-ISTEMI-ZIRH.md): tek pafta ZR01, 3 sütun × 2 satır (hücre 512 px).
+HAMZIRH = os.path.join(KOK, 'gorsel', 'hamzirh')
+ZIRH_PAFTALAR = {
+    'ZR01': {(0, 0): ('zirh-alin', 192), (0, 1): ('zirh-omuz-sol', 128), (0, 2): ('zirh-omuz-sag', 128),
+             (1, 0): ('zirh-gogus', 160), (1, 1): ('zirh-gogus-kemer', 160)},
+}
+
+
+def zirh_paftalari(liste):
+    import numpy as np
+    from scipy import ndimage
+    for pafta, hucre_tablo in ZIRH_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMZIRH, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        a = np.asarray(resim.getchannel('A'))
+        dolu = ndimage.binary_dilation(a > ALFA_ESIK, iterations=5)
+        etiket, n = ndimage.label(dolu, structure=np.ones((3, 3)))
+        alan = ndimage.sum(a > ALFA_ESIK, etiket, range(1, n + 1))
+        hucreler = {}
+        for i in range(n):
+            if alan[i] < alan.sum() * 0.004:
+                continue  # kırıntı
+            cy, cx = ndimage.center_of_mass(a > ALFA_ESIK, etiket, i + 1)
+            hucreler.setdefault((min(1, int(cy // 512)), min(2, int(cx // 512))), []).append((alan[i], i + 1))
+        for anahtar, (ad, uzun) in hucre_tablo.items():
+            liste_h = sorted(hucreler.get(anahtar, []), key=lambda t: -t[0])
+            if not liste_h:
+                sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+            tut = [t for t in liste_h if t[0] >= liste_h[0][0] * 0.04]
+            maske = np.isin(etiket, [t[1] for t in tut])
+            yy, xx = np.nonzero(maske & (a > ALFA_ESIK))
+            y0, y1, x0, x1 = int(yy.min()), int(yy.max()) + 1, int(xx.min()), int(xx.max()) + 1
+            h = resim.copy()
+            h.putalpha(Image.fromarray(np.where(maske, a, 0).astype('uint8')))
+            h = h.crop((x0, y0, x1, y1))
+            oran = uzun / max(h.size)
+            h = h.resize((max(1, round(h.width * oran)), max(1, round(h.height * oran))), Image.LANCZOS)
+            h.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+            liste[ad] = [h.width, h.height]
+        print(f'✓ {pafta} (zırh parçaları)')
 
 
 if __name__ == '__main__':

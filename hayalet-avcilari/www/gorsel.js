@@ -358,6 +358,7 @@ function hayaletResmiCiz(ctx, g, s, renk, donmus, an, ulkeKod = null) {
       animGovdeCiz(ctx, ad, kare, x * s, y * s, w * s, h * s, true, gorselRenkli(ka, "#ffffff", "doldur"));
       ctx.restore();
     }
+    if (!ulkeKod && !g.isBoss) zirhCiz(ctx, g, x * s, y * s, w * s, h * s, an, ad); // ZIR1: gövdeyle aynı kod dönüşümünde
     // Atıcı ve boss karelerinde küre ve kükreme var: kodun atış parıltısı çizilmez
     if (an && ad === "hayalet-suzul" && typeof hayaletSarjCiz === "function") hayaletSarjCiz(ctx, s, an.sarj, g.isBoss);
     return true;
@@ -369,8 +370,73 @@ function hayaletResmiCiz(ctx, g, s, renk, donmus, an, ulkeKod = null) {
     resmiKutuyaCiz(ctx, gorselRenkli(k, "#ffffff", "doldur"), x * s, y * s, w * s, h * s, true);
     ctx.restore();
   }
+  if (!ulkeKod && !g.isBoss) zirhCiz(ctx, g, x * s, y * s, w * s, h * s, an, null); // ZIR1
   if (an && typeof hayaletSarjCiz === "function") hayaletSarjCiz(ctx, s, an.sarj, g.isBoss);
   return true;
+}
+
+// ZIR1: zırh emareleri. Sıradan hayaletler (normal ve atıcı) kademeyle büyümez; dayanıklılık görünür zırhla anlatılır.
+// Kademe (0-4) yalnız maxHp'den türer (istemci de aynı kademeyi bulur; ağ paketine alan girmez):
+//   maxHp 1 → 0, 2-3 → 1, 4-5 → 2, 6-7 → 3, 8+ → 4 (klasik oyunda tier = 1 + ⌊bölüm/3⌋; Dünya Turu'nda bölge canı da eklenir).
+// Parçalar (ChatGPT ZR01; gorsel/CHATGPT-ISTEMI-ZIRH.md) hayaletin gövde kutusuna göreli yere ve gövdeyle birlikte çizilir;
+// kutu: [merkez x, merkez y, genişlik] oranları. Başın üstü boş: orada Dünya Turu ülke aksesuarları durur.
+const ZIRH_ESIK = [2, 4, 6, 8];
+const ZIRH_YER = {
+  "zirh-alin": [0.5, 0.2, 0.56], "zirh-omuz-sol": [0.06, 0.52, 0.32], "zirh-omuz-sag": [0.94, 0.52, 0.32],
+  "zirh-gogus": [0.5, 0.74, 0.5], "zirh-gogus-kemer": [0.5, 0.74, 0.56],
+};
+const ZIRH_COK_HAYALET = 40; // bu kadar hayalet varken (ya da az hareket kipinde) parçalar tek bindirmeye iner
+function zirhKademesi(g) {
+  if (!g) return 0;
+  if (g.type === "ghostFade") return g.zirh | 0; // solan iz: kademeyi ölürken killGhost yazar
+  if (g.isBoss || g.elit || g.fromBoss || g.totem) return 0;
+  const sz = g.size || 40;
+  if (sz < 36 || sz > 48) return 0; // mini (26-30) ve elit (52) hariç; eski istemcilerin 40-60 arası boyları da kapsanır
+  const m = g.maxHp || 0;
+  let k = 0;
+  for (let i = 0; i < ZIRH_ESIK.length; i++) if (m >= ZIRH_ESIK[i]) k = i + 1;
+  return k;
+}
+// Kademeye göre çizilecek parçalar (anahtar listesi); az = tek bindirme
+function zirhParcalari(k, az) {
+  if (k <= 0) return [];
+  if (az) return [k >= 4 ? "zirh-gogus-kemer" : k === 3 ? "zirh-gogus" : "zirh-alin"];
+  const l = ["zirh-alin"];
+  if (k >= 2) l.push("zirh-omuz-sol", "zirh-omuz-sag");
+  if (k >= 3) l.push(k >= 4 ? "zirh-gogus-kemer" : "zirh-gogus");
+  return l; // en çok 4 çizim
+}
+function zirhCiz(ctx, g, x, y, w, h, an, kodAd) {
+  const k = zirhKademesi(g);
+  if (!k) return 0;
+  const az = (typeof aeAzHareket === "function" && aeAzHareket()) || (typeof game === "object" && game && Array.isArray(game.ghosts) && game.ghosts.length >= ZIRH_COK_HAYALET);
+  const liste = zirhParcalari(k, az);
+  const parlak = an && an.beyaz > 0.02 ? an.beyaz : 0;
+  let n = 0;
+  ctx.save();
+  // Gövde kare animasyonunda kod dönüşümü alır (ez-uzat, süzülme; pivot gövde kutusunun alt-ortası): parçalar da onu alır
+  const K = kodAd ? animKodVar(kodAd) : null;
+  if (K && K.tip !== "sabit" && !_kodAz()) {
+    ctx.translate(_kd.dx, _kd.dy);
+    if (_kd.sx !== 1 || _kd.sy !== 1) { ctx.translate(0, y + h); ctx.scale(_kd.sx, _kd.sy); ctx.translate(0, -(y + h)); }
+  }
+  for (const a of liste) {
+    const im = gorsel(a);
+    if (!im) continue; // resim yoksa yalnız o parça atlanır
+    const [cx, cy, gw] = ZIRH_YER[a];
+    const pw = gw * w, ph = pw * (im.naturalHeight || im.height) / (im.naturalWidth || im.width);
+    const px = x + cx * w - pw / 2, py = y + cy * h - ph / 2;
+    ctx.drawImage(im, px, py, pw, ph); n++;
+    if (parlak) { // vurulma parlaması: aynı parça toplamsal bindirilir (ek tuval yok)
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha *= Math.min(1, parlak * 0.6);
+      ctx.drawImage(im, px, py, pw, ph);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+  return n;
 }
 
 // Ölen hayaletin "puf" animasyonu (N02; boss için N05). drawGhostFades çağırır; çizdiyse true (kod puf'u çizilmez).

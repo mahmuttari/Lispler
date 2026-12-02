@@ -119,7 +119,8 @@ try {
       'timsah-bakis': (x) => timsahCiz(x, { tur: 'sus', x: 300, y: 300, a: 0, t: 1.2 }),
       'efekt-pence': (x) => petSaldiriIzi(x, 'kedi', 1, 0.8),
       'efekt-toz': toz,
-      'efekt-olum-pop': (x) => { AE.poplar.length = 0; AE.poplar.push({ g: { x: 300, y: 300, size: 40 }, bas: performance.now() - 60, boyut: 40 }); aeOlumPoplariCiz(x, performance.now()); },
+      // KAR1: normal hayaletin pop'u tonla boyanmış tuvaldir (src yok); resmin kendisi boss'ta (boyasız) sınanır
+      'efekt-olum-pop': (x) => { AE.poplar.length = 0; AE.poplar.push({ g: { x: 300, y: 300, size: 40, isBoss: true }, bas: performance.now() - 60, boyut: 40 }); aeOlumPoplariCiz(x, performance.now()); },
       'gol-kopru-tahta': (x) => koprulerCiz(x),
       'efekt-parilti-kucuk': (x) => { x.fillStyle = '#fff'; animParilti(x, 300, 300, 4, 0.8); },
       'ui-can-cubugu': (x) => drawGhost(x, window.__gh),

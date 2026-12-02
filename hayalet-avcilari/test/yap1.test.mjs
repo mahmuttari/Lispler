@@ -395,9 +395,14 @@ try {
     const simdi = await p.evaluate(() => {
       const eski = {}, out = {};
       for (const kod of Object.keys(YAPILAR)) { eski[kod] = YAPILAR[kod]; YAPILAR[kod] = []; }
+      // YUV4 (2 Aralık 2026): Dünya Turu yuvaları bilerek ülke türüne (yuva-<kod>-<n>) geçti; kayıt bundan önce yazıldı. Duvar ve yuva
+      // yerleşimini kayıtla karşılaştırmak için ülke yuva resimleri listeden geçici çıkarılır (oyun bu durumda eski genel türlere düşer).
+      const yuvaListe = {};
+      for (const k of Object.keys(GORSEL_LISTESI)) if (/^yuva-[a-z]{2}-[1-4]$/.test(k)) { yuvaListe[k] = GORSEL_LISTESI[k]; delete GORSEL_LISTESI[k]; }
       for (let n = 1; n <= 12; n++) { YT.kur({ bolum: n }); out[`bolum-${n}`] = YT.imza(); }
       for (let s = 1; s <= 51; s++) { const kod = ulkeSirada(s).kod; YT.kur({ tur: kod }); out[`ulke-${kod}`] = YT.imza(); }
       Object.assign(YAPILAR, eski);
+      Object.assign(GORSEL_LISTESI, yuvaListe);
       // Tablo yerindeyken resmi gelmemiş (tablosuz) ülkeler de aynı kalmalı
       const tablolu = {};
       for (let s = 1; s <= 51; s++) { const kod = ulkeSirada(s).kod; if (yapiTablosu(kod)) continue; YT.kur({ tur: kod }); tablolu[`ulke-${kod}`] = YT.imza(); }

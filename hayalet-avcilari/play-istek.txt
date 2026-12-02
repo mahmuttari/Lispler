@@ -129,4 +129,4 @@
 # (BAŞARISIZ 2026-12-02, koşu 46935447662: dal süzgeçli koşu listesi 46933842132'yi göstermedi; iş akışı düzeltildi) yukle yayinla uygula
 
 # istek 2026-12-02 akşam (4. deneme, düzeltilmiş iş akışı): 3.26.0 (67) üretime yükle, %100, incelemeye gönder (kullanıcının açık onayıyla: "Yayınla"); AAB: koşu 46933842132 (commit 7de465b)
-yukle yayinla uygula
+# (yapıldı 2026-12-02, koşu 46935599841: AAB 67 (derleme 46933842132, commit 7de465b, 90,7 MB) yüklendi, üretim 3.25.0 (66) → 3.26.0 (67) completed (%100), düzenleme onaylandı, incelemeye gönderildi) yukle yayinla uygula

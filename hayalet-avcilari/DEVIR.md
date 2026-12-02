@@ -546,3 +546,12 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - Türkiye potporisi: **tamamlandı** (7094dde, 2 Aralık 2026): kullanıcı modern iki sürümü seçti ("Modernleri kullan"); TR-1 198,4 sn / TR-2 213,2 sn, tempo 112,5 / 111,0, döngü 32,1 / 28,4 sn, LUFS −18; eski TR (Aksiyon 2) yerine. muzik-surum yeşil; muzik testindeki MY-1, PL-2 ek yeri ve 14 MB toplam kırmızıları bundan önce de vardı.
 - Altın toplama sesi (7e21fd3): pickup ElevenLabs'te yeniden (metalik iki nota), hacim 0,80, toplama sesleri ses sınırına takılmaz.
 - BOM2 (2 Aralık 2026): patlamada zemine göre resimli parçalar (www/patlama-parca.js; 8 tür: çimen, taş, kum, kar, tahta, su, kül, orman; pp-<tür>-1..6, PC01-PC02 paftaları, gorsel/CHATGPT-ISTEMI-PARCA.md). Kodlu toprak kırıntısı yalnız resim yoksa yedek. Patlamayla düşen/ölen zırhlı hayaletin zırh parçaları merkezden dışa fırlar (zirh-efekt.js zePatlamaAcisi). test/bom2.test.mjs.
+
+## 2 Aralık 2026 akşam (bulut) — 3.26.0 (67) YAYINLANDI
+- Play koşusu 46935599841: AAB 67 (derleme 46933842132, commit 7de465b) üretime %100, incelemeye gönderildi.
+- İçerik: TOT1-3 totem kuleleri (sürükleme, yükseltme), ZIR1-2 + SEK1 zırhlanan/şekil değiştiren hayaletler (metal sesi, dökülme), ATS1 yeni atışlar,
+  KAR2 ülke elitleri, KAR3 3D ülke botu, BOT2 bot yol bulma, SLH1 Blender 3D silahlar, BAL2 yavaş balon + yeni patlama, BOM2 zemine göre parçalar,
+  SAN1 sandık efektleri, YUZ1 canlı hayalet yüzleri, DON4 eksen etrafında dönen donatılar, altın sesi, Türkiye müziği (Suno modern).
+- Play iş akışı düzeltmesi: `gh run list -b <dal> -s success` yeni koşuyu gecikmeli gösterdi, AAB bulunamayınca depodaki eski AAB (vc 36) denendi ve Play 403 verdi.
+  Artık koşular süzgeçsiz listelenip headBranch + conclusion ile seçiliyor (.github/workflows/play-hayalet.yml). Firebase kuralı değişmedi.
+- Açık: YE-2 (Yemen) Blender makarası gövdeye göre büyük/zayıf; kullanıcıya soruldu (eski hâline dönüş ya da yeniden yapım).

@@ -73,5 +73,17 @@ if 'takilma-kaydi.js' not in _t:
 shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-guc.js'), os.path.join(HEDEF, 'deneme-guc.js'))
 if 'deneme-guc.js' not in _t:
     open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="takilma-kaydi.js"></script>', '<script src="takilma-kaydi.js"></script>\n<script src="deneme-guc.js"></script>', 1))
+# Artifact sürümü en çok 511 dosya taşır: denemede ElevenLabs oyun seslerinin (sfx/oyun) yalnız 1. sürümü kalır, ses-sentez.js
+# sürüm sayıları 1'e indirilir (oyunun kendisi 2-3 sürümü kullanır; deneme yalnız dinleme/akış içindir).
+import re as _re
+_so = os.path.join(HEDEF, 'sfx', 'oyun')
+if os.path.isdir(_so):
+    for _f in os.listdir(_so):
+        if _re.search(r'-[2-9]\.(mp3|m4a)$', _f): os.remove(os.path.join(_so, _f))
+    _ss = os.path.join(HEDEF, 'ses-sentez.js'); _st = open(_ss, encoding='utf-8').read()
+    _bas = _st.find('const SES_DOSYALARI'); _son = _st.find('};', _bas)
+    if _bas >= 0 and _son > _bas:
+        _st = _st[:_bas] + _re.sub(r'(\w+): [23]\b', r'\1: 1', _st[_bas:_son]) + _st[_son:]
+        open(_ss, 'w', encoding='utf-8').write(_st)
 dosyalar = [os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs if f != 'index.html' or r != HEDEF]
 json.dump({d: d for d in sorted(dosyalar)}, open(os.path.join(os.path.dirname(HEDEF), 'deneme-files.json'), 'w'))

@@ -10365,10 +10365,12 @@ function drawBot(ctx, b) {
   if (b.walkTimer > 0 && typeof anmYalpa === "function") { // ANM1: yürürken hafif yalpa (ayak hizasından)
     ctx.translate(0, 45 * s); ctx.rotate(anmYalpa(b.walkTimer * 6, 0.045)); ctx.translate(0, -45 * s);
   }
-  // KAR1: Dünya Turu'nda ülkenin kendi botu (resim; 3D model ülke aksesuarını taşımaz). Resim yoksa 3D / genel resim.
+  // KAR3: Dünya Turu'nda bot yine 3D modelle (yürüme/nişan animasyonu) çizilir; model ülkenin gövde tonunu ve ülkeye has 3D
+  // aksesuarını taşır (ulke: kod). 3D hazır değilse / kapalıysa KAR1 ülke resmi, o da yoksa genel resim yedeği.
   const ukBot = typeof ulkeKarakterAnahtari === "function" ? ulkeKarakterAnahtari("bot") : null;
+  const turKodu = game.dunyaTuru && typeof olumUlkeKodu === "function" ? olumUlkeKodu() : null;
   // 3D bot (uc-avci.js): hazırsa gövdeyi UcAvci çizer, etiket yine burada kalır.
-  if (!ukBot && window.UcAvci && window.UcAvci.hazir) {
+  if (window.UcAvci && window.UcAvci.hazir) {
     const px = (game.player && Number.isFinite(game.player.x)) ? game.player.x : b.x;
     const py = (game.player && Number.isFinite(game.player.y)) ? game.player.y : b.y + 1;
     const aci = Math.atan2(px - b.x, py - b.y);
@@ -10376,7 +10378,7 @@ function drawBot(ctx, b) {
       charKey: "bot", costumeIdx: 0, x: 0, y: 0, size, aci,
       yuruyor: b.walkTimer > 0, walkPhase: b.walkTimer,
       aimRaise: b.aimRaise || 0, nisan: (b.aimRaise || 0) > 0.4,
-      shootRecoil: b.shootRecoil || 0, kimlik: "bot",
+      shootRecoil: b.shootRecoil || 0, kimlik: "bot", ulke: turKodu || undefined,
     })) { ctx.restore(); botEtiketi(ctx, b); return; }
   }
   // ChatGPT bot resmi: gövde resimden, etiket yine burada; vuruş parlaması resmin üstüne

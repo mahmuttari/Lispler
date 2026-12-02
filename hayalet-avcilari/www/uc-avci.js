@@ -1,6 +1,7 @@
 // Hayalet Avcıları: kodla kurulan gerçek 3D avcılar (three.js, UC-BOYUT.md).
 // Tek gizli WebGL tuvali; her avcı sırayla buraya çizilir ve hemen ctx.drawImage ile 2D tuvale basılır.
 import * as THREE from './lib/three.module.min.js';
+import { ULKE_BOT, ulkeBotNo, ulkeBotKodu } from './uc-ulke-bot.js';
 
 const BOY = 100; // model dünya birimi: ayak 0, baş tepesi ~100 (kostüm tacı taşabilir)
 let hazir = false;
@@ -1699,10 +1700,233 @@ function sercinIskelet(idx, gunKey) {
   });
 }
 
+// ===== KAR3: Dünya Turu botunun ülkeye özel 3D giysisi (uc-ulke-bot.js tablosu) =====
+// 13 parametrik aksesuar ailesi; baş aileleri kafa kemiğine (rig.bas), gövde aileleri gövde kemiğine (rig.govde) birleştirilmiş
+// tek ağ olarak eklenir (yapi): yürürken ve nişan alırken modelle birlikte oynar. Gövde tonu kayış, omuzluk ve göğüs yan
+// şeridine verilir (gözler ve ışıklar cyan kalır). Baş tepesi y=36 (kutu), yüz ekranı z=17.2 önde, gövde üstü y=27.5.
+const ULKE_SAC_ACIK = new Set(["tac", "bant"]); // bu baş aileleri saç tutamlarını örtmez
+const ULKE_GOVDE_AILE = new Set(["atki", "yaka", "kusak", "sal", "aski"]);
+const A_B = "#f4efe0";
+function _yazac() { // ekle sayısını tutan yapi
+  const y = yapi(); let n = 0; const e = y.ekle;
+  y.ekle = function (...a) { n++; return e.apply(y, a); };
+  y.say = () => n;
+  return y;
+}
+function _halka(n, rx, rz, f) { for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; f(i, t, rx * Math.sin(t), rz * Math.cos(t)); } }
+function _dongu(a, i) { return a[i % a.length]; }
+
+function _cicekKur(o, B, G) {
+  const Y = o.govde ? G : B, dik = !!(o.govde || o.onde);
+  const x = o.x || 0, yy = o.y === undefined ? 38.5 : o.y, z = o.z || 0, tur = o.tur;
+  const yap = o.yaprak || "#4f9a45";
+  // yerel (lx, ly=yukarı/dışa, lz) -> dünya
+  const P = (lx, ly, lz) => dik ? [x + lx, yy + lz, z + ly] : [x + lx, yy + ly, z + lz];
+  const S = (sx, sy, sz) => dik ? [sx, sz, sy] : [sx, sy, sz];
+  const rz = (a) => dik ? [0, a, 0] : [0, 0, a];   // yerel z çevresinde dönüş
+  const ry = (a) => dik ? [0, 0, a] : [0, a, 0];   // yerel y çevresinde dönüş
+  const ek = (geo, renk, lx, ly, lz, s, r) => Y.ekle(geo, renk, ...P(lx, ly, lz), { s: S(...s), r, kontur: 0 });
+  const kure = YG.kure(8, 5);
+  if (!dik && tur !== "lavanta") ek(kure, yap, 0, -1.4, 0, [3.6, 1.2, 2.8], [0, 0, 0]); // taban yaprağı
+  if (tur === "lale") {
+    for (let i = 0; i < 3; i++) { const t = i * Math.PI * 2 / 3; ek(kure, o.r, Math.sin(t) * 2.4, 4.6, Math.cos(t) * 2.4, [4, 7, 3.4], [0, 0, 0]); }
+    ek(YG.kutu(1.4, 5, 1.4, 0.4, 1), yap, 0, -0.6, 0, [1, 1, 1], [0, 0, 0]);
+    for (const yon of [-1, 1]) ek(kure, yap, yon * 3.8, 0.8, 0, [1.7, 6.4, 1.2], rz(-yon * 0.7));
+  } else if (tur === "lavanta") {
+    ek(YG.kutu(0.7, 10, 0.7, 0.4, 1), yap, 0, 3.5, 0, [1, 1, 1], [0, 0, 0]);
+    for (let i = 0; i < 5; i++) ek(kure, o.r, (i % 2 ? 0.5 : -0.5), 3 + i * 1.7, 0, [1.3, 1.1, 1.3], [0, 0, 0]);
+    ek(kure, yap, 2, 1, 0, [0.8, 3.4, 0.7], rz(-0.5));
+  } else if (tur === "karanfil") {
+    _halka(8, 2.6, 2.6, (i, t, px, pz) => ek(kure, yap, px, 0, pz, [1.7, 1.5, 1.7], [0, 0, 0]));
+    ek(kure, o.r, 0, 0.8, 0, [3.4, 2.8, 3.4], [0, 0, 0]);
+    _halka(5, 1.5, 1.5, (i, t, px, pz) => ek(kure, o.r, px, 1.9, pz, [1.3, 1.2, 1.3], [0, 0, 0]));
+  } else if (tur === "orkide") {
+    for (let i = 0; i < 3; i++) { const t = i * Math.PI * 2 / 3 + 0.5; ek(kure, o.r, Math.sin(t) * 3, 0.6, Math.cos(t) * 3, [3.2, 1.1, 1.8], ry(t)); }
+    for (const yon of [-1, 1]) ek(kure, "#e9a0dc", yon * 2, 1.4, -2, [2, 1, 1.5], ry(yon * 0.8));
+    ek(kure, "#f2c12a", 0, 1.2, 0, [1.4, 1.2, 1.4], [0, 0, 0]);
+  } else if (tur === "lotus" || tur === "nilufer") {
+    const n = tur === "lotus" ? 5 : 7;
+    for (let i = 0; i < n; i++) { const a = (i / (n - 1) - 0.5) * 2.0; ek(kure, i % 2 ? o.r : "#f8c6d8", Math.sin(a) * 2.6, 2 + Math.cos(a) * 1.4, 0, [1.6, 3.8, 1.1], rz(-a)); }
+    ek(kure, "#f2c12a", 0, 0.8, 0, [1.4, 1.2, 1.4], [0, 0, 0]);
+    if (tur === "nilufer") ek(kure, yap, 0, -1.2, 0, [4.4, 0.9, 3.4], [0, 0, 0]);
+  } else if (tur === "disk") {
+    Y.ekle(YG.silindir(1, 1, 14), o.r, ...P(0, 0, 0), { s: S(3.6, 1, 3.6), r: dik ? [Math.PI / 2, 0, 0] : [0, 0, 0], kontur: 0 });
+    Y.ekle(YG.silindir(1, 1, 14), "#f4efe0", ...P(0, 0.4, 0), { s: S(1.6, 0.6, 1.6), r: dik ? [Math.PI / 2, 0, 0] : [0, 0, 0], kontur: 0 });
+  } else { // papatya / sakura: 6 yassı yaprak
+    for (let i = 0; i < 6; i++) { const t = i * Math.PI / 3; ek(kure, o.r, Math.sin(t) * 2.5, 0.4, Math.cos(t) * 2.5, [2.5, 1, 1.4], ry(t + Math.PI / 2)); }
+    ek(kure, "#f2c12a", 0, 1.1, 0, [1.5, 1.2, 1.5], [0, 0, 0]);
+  }
+}
+
+const ULKE_AILE = {
+  bere(o, B) {
+    const yan = !!o.yan, x = yan ? -3 : 0, yas = !!o.yassi;
+    const rx = yas ? 22.5 : 21.5, ry = yas ? 5.5 : 8, rzz = yas ? 21 : 20.5;
+    B.ekle(YG.kure(14, 8), o.r, x, 37.2, -0.5, { s: [rx, ry, rzz], r: yan ? [0.1, 0, -0.28] : [0.08, 0, 0] });
+    (o.desen || []).forEach((c, i) => {
+      const yy = 34.6 + i * 2.6, k = Math.sqrt(Math.max(0, 1 - ((yy - 37.2) / ry) ** 2));
+      B.ekle(YG.silindir(1, 1, 16), c, x, yy, -0.5, { s: [rx * k + 0.5, 1.6, rzz * k + 0.5], kontur: 0 });
+    });
+    if (o.ponpon) B.ekle(YG.kure(10, 6), o.ponpon, x, 45.2, -0.5, { s: 3.6, kontur: 0 });
+    else if (!yas && !o.kulak) B.ekle(YG.kutu(1.6, 2.6, 1.6, 0.4, 1), koyu(o.r, 0.35), x, 45.4, -0.5, { kontur: 0 });
+    if (o.kulak) for (const yon of [-1, 1]) {
+      B.ekle(YG.kutu(3.4, 14, 9, 0.35, 2), o.r, yon * 19.9, 25, 0, {});
+      B.ekle(YG.kure(8, 5), "#f2c12a", yon * 19.9, 17, 0, { s: 2.2, kontur: 0 });
+    }
+  },
+  kep(o, B) {
+    const h = o.yuk || 10, ust = o.ust || 0.8, top = 36 + h;
+    if (o.kare) B.ekle(YG.kutu(37.6, h, 34.4, 0.3, 2), o.r, 0, 35.5 + h / 2, 0, {});
+    else B.ekle(YG.silindir(ust, 1, 18), o.r, 0, 35.5 + h / 2, 0, { s: [19.8, h, 18.6] });
+    if (o.bant) B.ekle(YG.silindir(1, 1, 18), o.bant, 0, 36.9, 0, { s: [o.kare ? 19.2 : 20.3, 2.6, o.kare ? 17.6 : 19.1], kontur: 0 });
+    if (o.kurk) B.ekle(YG.silindir(1, 1, 18), o.kurk, 0, 37.2, 0, { s: [20.9, 3.8, 19.7] });
+    const dy = 36 + h * 0.55, f = 1 - (1 - ust) * 0.55;
+    if (o.desen) {
+      if (o.kare) for (let i = -5; i <= 5; i++) { B.ekle(YG.kutu(2.4, 2.4, 1.2, 0.3, 1), _dongu(o.desen, i + 5), i * 3.3, dy, 17.6, { kontur: 0 }); B.ekle(YG.kutu(2.4, 2.4, 1.2, 0.3, 1), _dongu(o.desen, i + 5), i * 3.3, dy, -17.6, { kontur: 0 }); }
+      else _halka(14, 19.8 * f + 0.6, 18.6 * f + 0.6, (i, t, px, pz) => B.ekle(YG.kutu(2.4, 2.4, 1.2, 0.3, 1), _dongu(o.desen, i), px, dy, pz, { r: [0, t, 0], kontur: 0 }));
+    }
+    if (o.tuy) B.ekle(YG.kapsul(1.4, 11, 5), o.tuy, -12, top + 3, -2, { r: [0.2, 0, 0.45], kontur: 0 });
+    if (o.cicekler) o.cicekler.forEach((c, i) => B.ekle(YG.kure(8, 5), c, (i - 1) * 4.6, top + 1.2, 0, { s: 3, kontur: 0 }));
+    if (o.kurdele) o.kurdele.forEach((c, i) => B.ekle(YG.kutu(2.2, 16, 0.8, 0.3, 1), c, (i - 1) * 6, 27, -18.2, { r: [0, 0, (i - 1) * 0.12], kontur: 0 }));
+    if (o.kulak) for (const yon of [-1, 1]) {
+      B.ekle(YG.kutu(3.6, 14, 10, 0.35, 2), o.r, yon * 19.8, 28, 0, {});
+      B.ekle(YG.kutu(4, 3.6, 10.4, 0.35, 1), o.kurk || o.r, yon * 19.8, 21, 0, { kontur: 0 });
+    }
+    if (o.tepe) _halka(12, 17.8, 16.8, (i, t, px, pz) => B.ekle(YG.kure(8, 5), A_B, px, top + 0.3, pz, { s: 1.9, kontur: 0 }));
+  },
+  genis(o, B) {
+    const R = o.kenar || 25, h = o.yuk || 9, ust = o.ust || 0.78;
+    B.ekle(YG.silindir(1, 1, 22), o.r, 0, 36.8, 0.5, { s: [R, 1.8, R * 0.95], r: o.kivrik ? [-0.05, 0, 0] : [0, 0, 0] });
+    B.ekle(YG.silindir(ust, 1, 18), o.r, 0, 37.5 + h / 2, 0, { s: [14.5, h, 14] });
+    B.ekle(YG.silindir(1, 1, 18), o.ser, 0, 38.9, 0, { s: [15.1, 2.4, 14.6], kontur: 0 });
+    if (o.desen) _halka(14, 15.2, 14.7, (i, t, px, pz) => B.ekle(YG.kutu(2.2, 1.8, 1.2, 0.3, 1), o.desen[0], px, 38.9 + (i % 2 ? 0.9 : -0.9), pz, { r: [0, t, 0], kontur: 0 }));
+    if (o.kagit) _halka(18, R - 0.6, (R - 0.6) * 0.95, (i, t, px, pz) => B.ekle(YG.koni(3), _dongu(o.kagit, i), px, 34.6, pz + 0.5, { s: [1.8, 4.2, 1.8], r: [Math.PI, t, 0], kontur: 0 }));
+  },
+  koni(o, B) {
+    const R = o.yaricap || 16, h = o.yuk || 15, kn = o.kenar || 12;
+    B.ekle(YG.koni(kn), o.r, 0, 36.4 + h / 2, 0, { s: [R, h, R * 0.95], r: [0, kn === 3 ? 0.5 : 0, -(o.egim || 0)] });
+    const rr = R * (1 - 1.4 / h) + 0.4;
+    if (o.bant) B.ekle(YG.silindir(1, 1, 18), o.bant, 0, 37.8, 0, { s: [rr, 2.2, rr * 0.95], kontur: 0 });
+    if (o.fayans) _halka(12, rr + 0.9, (rr + 0.9) * 0.95, (i, t, px, pz) => B.ekle(YG.kutu(2.8, 2.8, 1.4, 0.3, 1), _dongu(o.fayans, i), px, 38.4, pz, { r: [0, t, 0], kontur: 0 }));
+    if (o.kivrim) B.ekle(YG.yay(Math.PI * 1.7), o.kivrim, 5, 36.4 + h * 0.62, 6, { s: 4.5, r: [0.4, 0.6, 0.2], kontur: 0 });
+  },
+  tac(o, B) {
+    const yaprak2 = o.yaprak2 || o.yaprak, n = 11, kt = o.cicek || [];
+    _halka(n, 16.8, 15.8, (i, t, px, pz) => {
+      if (i % 2 === 0 || !kt.length) B.ekle(YG.kure(8, 5), i % 4 ? o.yaprak : yaprak2, px, 36.7, pz, { s: [3.6, 1.5, 2.4], r: [0, t + Math.PI / 2, 0], kontur: 0 });
+      else {
+        B.ekle(YG.kure(8, 5), _dongu(kt, i >> 1), px, 37.7, pz, { s: 2.7, kontur: 0 });
+        B.ekle(YG.kure(6, 4), "#f2c12a", px, 39.2, pz, { s: 1.0, kontur: 0 });
+      }
+    });
+    if (o.tuy) o.tuy.forEach((c, j, a) => B.ekle(YG.kapsul(1.5, 12, 5), c, (j - (a.length - 1) / 2) * 5, 42, -13, { r: [-0.5, 0, (j - (a.length - 1) / 2) * 0.5], kontur: 0 }));
+    if (o.kurdele) o.kurdele.forEach((c, i) => B.ekle(YG.kutu(2.2, 14, 0.8, 0.3, 1), c, (i ? 1 : -1) * 5, 27, -18.2, { r: [0, 0, (i ? 1 : -1) * 0.14], kontur: 0 }));
+  },
+  sargi(o, B) {
+    B.ekle(YG.kure(14, 8), o.r, 0, 36.4, -0.4, { s: [20.8, 9.2, 19.6] });
+    B.ekle(YG.silindir(1, 1, 18), o.bag, 0, 37.4, -0.4, { s: [20.9, 1.7, 19.7], kontur: 0 });
+    if (o.seritli) B.ekle(YG.silindir(1, 1, 18), o.bag, 0, 40.6, -0.4, { s: [18.6, 1.5, 17.5], kontur: 0 });
+    if (o.dugum === "kelebek") {
+      for (const yon of [-1, 1]) B.ekle(YG.kure(8, 5), o.bag, yon * 5.4, 45, 1, { s: [5.4, 3, 2.6], r: [0, 0, yon * 0.6], kontur: 0 });
+      B.ekle(YG.kure(8, 5), o.bag, 0, 44.6, 1, { s: 2.2, kontur: 0 });
+    } else if (o.dugum === "yan") B.ekle(YG.kure(8, 5), o.bag, 10, 44.4, 0, { s: [6, 3.4, 3], r: [0, 0, -0.7], kontur: 0 });
+    if (o.uc) {
+      B.ekle(YG.kutu(2.4, 19, 10, 0.3, 1), o.r, -20.4, 20, -4, {});
+      B.ekle(YG.kutu(2.8, 2, 10.4, 0.25, 1), o.bag, -20.4, 11.4, -4, { kontur: 0 });
+    }
+  },
+  bant(o, B) {
+    const c = o.renkler;
+    B.ekle(YG.kutu(39.2, 3.2, 1.4, 0.3, 1), c[0], 0, 33.6, 17.7, { kontur: 0 });
+    B.ekle(YG.kutu(39.2, 3.2, 1.4, 0.3, 1), c[0], 0, 33.6, -17.7, { kontur: 0 });
+    for (const yon of [-1, 1]) B.ekle(YG.kutu(1.4, 3.2, 35.4, 0.3, 1), c[0], yon * 19.7, 33.6, 0, { kontur: 0 });
+    if (c.length > 1) for (let i = 0; i < 7; i++) B.ekle(YG.kure(8, 5), _dongu(c, i), -12 + i * 4, 33.6, 18.6, { s: 1.6, kontur: 0 });
+    if (o.kuyruk) o.kuyruk.forEach((k, i) => B.ekle(YG.kutu(2.4, 15, 0.8, 0.3, 1), k, -14 + i * 5, 25 - i, -18.5, { r: [0, 0, (i ? 1 : -1) * 0.15], kontur: 0 }));
+  },
+  cicek: _cicekKur,
+  atki(o, B, G) {
+    G.ekle(YG.kutu(33.4, 4.4, 21, 0.35, 2), o.r, 0, 25.6, 0.2, {});
+    (o.cizgi || []).forEach((c, j) => { for (const yon of [-1, 1]) G.ekle(YG.kutu(1.7, 4.8, 21.6, 0.2, 1), c, yon * (5 + j * 4.6), 25.6, 0.2, { kontur: 0 }); });
+    const uc = o.uc || "kuyruk";
+    if (uc === "ucgen") {
+      G.ekle(YG.koni(3), o.r, 0, 20, 10.6, { s: [6.8, 9, 1.8], r: [Math.PI, 0, 0], kontur: 0 });
+      if (o.nokta) for (const [px, py] of [[0, 21.4], [-2.2, 19.8], [2.2, 19.8]]) G.ekle(YG.kure(6, 4), o.nokta, px, py, 11.6, { s: 0.8, kontur: 0 });
+    } else {
+      G.ekle(YG.kutu(6, 15, 2.2, 0.3, 1), o.r, -11.5, 17.8, 10.4, {});
+      (o.cizgi || []).slice(0, 1).forEach((c) => { G.ekle(YG.kutu(6.4, 1.6, 2.6, 0.2, 1), c, -11.5, 14.5, 10.4, { kontur: 0 }); G.ekle(YG.kutu(6.4, 1.6, 2.6, 0.2, 1), c, -11.5, 19.5, 10.4, { kontur: 0 }); });
+    }
+  },
+  yaka(o, B, G) {
+    const n = o.n || 16, g = o.genis || 1, rad = o.yaricap || 2.2, c = o.renkler;
+    _halka(n, 15.8 * g, 10.2 * g, (i, t, px, pz) => {
+      if (o.sekil === "kutu") G.ekle(YG.kutu(rad * 1.8, rad * 1.4, rad * 1.4, 0.3, 1), _dongu(c, i), px, 26.3, pz, { r: [0, t, 0], kontur: 0 });
+      else G.ekle(YG.kure(8, 5), _dongu(c, i), px, 26.3, pz, { s: rad, kontur: 0 });
+    });
+  },
+  kusak(o, B, G) {
+    G.ekle(YG.kutu(32.6, 3.8, 19.6, 0.3, 2), o.r, 0, 5.6, 0, {});
+    G.ekle(YG.kutu(33, 1.1, 20, 0.2, 1), o.c2, 0, 5.6, 0, { kontur: 0 });
+    if (o.c3) { G.ekle(YG.kutu(33, 0.8, 20, 0.2, 1), o.c3, 0, 7.4, 0, { kontur: 0 }); G.ekle(YG.kutu(33, 0.8, 20, 0.2, 1), o.c3, 0, 3.8, 0, { kontur: 0 }); }
+    if (o.toka) G.ekle(YG.silindir(1, 1, 14), o.toka, 0, 5.6, 10.3, { s: [2.4, 0.9, 2.4], r: [Math.PI / 2, 0, 0], kontur: 0 });
+    if (o.dugum) {
+      const u = o.uzun ? 16 : 9;
+      G.ekle(YG.kure(8, 5), o.c2, -11, 5.6, 10.2, { s: [2.6, 2.4, 1.6], kontur: 0 });
+      G.ekle(YG.kutu(2.6, u, 1, 0.3, 1), o.r, -12.6, 5.6 - u / 2, 10.3, { r: [0, 0, 0.18], kontur: 0 });
+      G.ekle(YG.kutu(2.6, u, 1, 0.3, 1), o.c2, -9.4, 5.6 - u / 2, 10.3, { r: [0, 0, -0.18], kontur: 0 });
+    }
+  },
+  sal(o, B, G) {
+    G.ekle(YG.kutu(35.6, 4.6, 22.6, 0.35, 2), o.r, 0, 25, 0, {});
+    G.ekle(YG.kutu(36, 1.3, 23, 0.2, 1), o.c2, 0, 22.8, 0, { kontur: 0 });
+    G.ekle(YG.kutu(31, 15, 2.2, 0.3, 2), o.r, 0, 16.5, -10.2, {});
+    G.ekle(YG.kutu(31.2, 2.2, 2.6, 0.2, 1), o.c2, 0, 10.2, -10.2, { kontur: 0 });
+    if (o.c3) G.ekle(YG.kutu(31.2, 1, 2.6, 0.2, 1), o.c3, 0, 12.6, -10.2, { kontur: 0 });
+    G.ekle(YG.kutu(6, 13, 2, 0.3, 1), o.r, -12.5, 17.5, 10.2, {});
+    G.ekle(YG.kutu(6.3, 1.8, 2.4, 0.2, 1), o.c2, -12.5, 11.8, 10.2, { kontur: 0 });
+  },
+  aski(o, B, G) {
+    for (const yon of [-1, 1]) {
+      G.ekle(YG.kutu(3, 26, 1.4, 0.3, 1), o.r, yon * 10.5, 14.5, 9.6, { kontur: 0 });
+      G.ekle(YG.kutu(3, 26, 1.4, 0.3, 1), o.r, yon * 10.5, 14.5, -9.6, { kontur: 0 });
+      G.ekle(YG.kutu(3, 1.4, 19.6, 0.3, 1), o.r, yon * 10.5, 28.1, 0, { kontur: 0 });
+      if (o.toka) G.ekle(YG.kure(8, 5), o.toka, yon * 10.5, 8, 10.4, { s: 1.5, kontur: 0 });
+    }
+  },
+};
+
+// Gövde tonu: bel kayışı, göğüs yan şeritleri ve omuzluklar (omuz kemiğine bağlı: kolla birlikte sallanır).
+function _tonEkle(rig, ton) {
+  const g = _yazac();
+  g.ekle(YG.kutu(32.8, 2.4, 19.8, 0.3, 2), ton, 0, 0.7, 0, { kontur: 0 });
+  for (const yon of [-1, 1]) g.ekle(YG.kutu(2, 13, 1.2, 0.3, 1), ton, yon * 13.4, 14, 9.5, { kontur: 0 });
+  g.bitir(rig.govde);
+  for (const [omuz, yon] of [[rig.omuzSag, 1], [rig.omuzSol, -1]]) {
+    yapi().ekle(YG.kure(10, 6), ton, yon * 1.2, 2.4, 0, { s: [6.2, 3.4, 6] })
+      .ekle(YG.silindir(1, 1, 14), ton, 0, -10.4, 0, { s: [5.9, 1.4, 5.9], kontur: 0 }).bitir(omuz);
+  }
+}
+function ulkeGiydir(rig, kod) {
+  const T = ULKE_BOT[kod];
+  if (!T) return;
+  const B = _yazac(), G = _yazac();
+  for (const o of T.ogeler) ULKE_AILE[o.f](o, B, G);
+  if (B.say()) B.bitir(rig.bas);
+  if (G.say()) G.bitir(rig.govde);
+  if (T.ton) _tonEkle(rig, T.ton);
+  rig.ulke = kod;
+}
+// Saç tutamları: baş örten aksesuar (şapka, baş bağı, tepede çiçek) varsa gizlenir; taç ve alın bandında kalır.
+function ulkeSacAcik(kod) {
+  const T = ULKE_BOT[kod];
+  if (!T) return true;
+  return !T.ogeler.some((o) => !ULKE_GOVDE_AILE.has(o.f) && !ULKE_SAC_ACIK.has(o.f) && !(o.f === "cicek" && (o.govde || o.onde)));
+}
+
 // Yardımcı robot: gri metal gövde, mavi ışıklar, dişli ekran yüz, siyah saç tutamı, küçük blaster.
-function botIskelet() {
+function botIskelet(costumeIdx = 0) {
+  const kod = costumeIdx > 0 ? ulkeBotKodu(costumeIdx) : null, sacAcik = !kod || ulkeSacAcik(kod);
   const metal = "#64748b", acikMetal = "#cbd5e1", koyuMetal = "#334155", cyan = "#22d3ee";
-  return yumKur("bot", 0, "", {
+  const rig = yumKur("bot", 0, "", {
     kalcaY: 30, omuzX: 17, bacakX: 8, basY: 26, basZ: 0, basEgim: 0, yuz: false, boyun: false,
     govdeBoyut: [30, 26, 18],
     renk: () => ({ ust: metal, ten: acikMetal, pant: koyuMetal }),
@@ -1720,7 +1944,7 @@ function botIskelet() {
     sac(bas) {
       const sc = yapi(), sac = "#27272a";
       sc.ekle(YG.kure(10, 6), sac, 0, 35.4, -1, { s: [14.6, 4.6, 13.6] });
-      [[-9, -2, 0.4], [0, 2, -0.3], [9, -3, 0.5]].forEach(([x, z, e]) => sc.ekle(YG.koni(6), sac, x, 41, z, { s: [4.8, 9.4, 4.8], r: [0, 0, -e] }));
+      if (sacAcik) [[-9, -2, 0.4], [0, 2, -0.3], [9, -3, 0.5]].forEach(([x, z, e]) => sc.ekle(YG.koni(6), sac, x, 41, z, { s: [4.8, 9.4, 4.8], r: [0, 0, -e] }));
       // Dişli ekran: koyu ekran + beyaz dişler + koyu aralıklar
       sc.ekle(YG.kutu(28, 22, 2, 0.4, 2), "#0f172a", 0, 20, 17.2, { kontur: 0 });
       sc.ekle(YG.kutu(17, 9, 1.4, 0.35, 1), "#f8fafc", 0, 13, 18.4, { kontur: 0 });
@@ -1739,6 +1963,8 @@ function botIskelet() {
     },
     silah() { return botSilahKur(); },
   });
+  if (kod) ulkeGiydir(rig, kod);
+  return rig;
 }
 
 // Avcı anahtarı -> kurucu. kinkin için kinkinIskelet aynen kullanılır; öbürleri yumKur ile kurulur.
@@ -1750,7 +1976,7 @@ const YUMUSAK_AVCI = {
 // (karakter, kostüm) iskeleti: kok → kalca → govde → bas, govde → omuz → kol → el, kalca → bacak.
 // Ortak gövde/baş/kol/bacak burada kurulur; karaktere özel saç, başlık, kıyafet ve silah KARAKTER_3D'den gelir.
 function iskelet(charKey, costumeIdx, gunKey) {
-  if (charKey === "bot") return botIskelet();
+  if (charKey === "bot") return botIskelet(costumeIdx);
   if (charKey === "kinkin") return kinkinIskelet(costumeIdx, gunKey);
   if (YUMUSAK_AVCI[charKey]) return YUMUSAK_AVCI[charKey](costumeIdx, gunKey);
   const r = renkler(charKey, costumeIdx);
@@ -1808,8 +2034,51 @@ function iskelet(charKey, costumeIdx, gunKey) {
 function rigAl(charKey, costumeIdx, gunKey) {
   const k = `${charKey}|${costumeIdx}|${gunKey || ""}`;
   let rig = rigler.get(k);
-  if (!rig) { rig = iskelet(charKey, costumeIdx, gunKey); bacakOlc(rig); rigler.set(k, rig); }
+  if (!rig) {
+    rig = iskelet(charKey, costumeIdx, gunKey); bacakOlc(rig); rigler.set(k, rig);
+    if (charKey === "bot" && costumeIdx > 0) ulkeRigSiniri(k);
+  } else if (charKey === "bot" && costumeIdx > 0) { // LRU: son kullanılan sona
+    const i = _ulkeRigSira.indexOf(k);
+    if (i >= 0 && i !== _ulkeRigSira.length - 1) { _ulkeRigSira.splice(i, 1); _ulkeRigSira.push(k); }
+  }
   return rig;
+}
+// KAR3: ülke botu iskeletleri bellekte en çok 3 ülke tutulur; en eskisinin iskeleti, duruş önbelleği ve ısınma kuyruğu atılır.
+// Oyuncunun/botun rolündeki ülke atılmaz; ülkeye girişte (ulkeBotHazirla) kurulduğu için oyun ortasında
+// yeniden kurulum olmaz.
+const ULKE_RIG_EN_COK = 3;
+const _ulkeRigSira = [];
+function ulkeRigSiniri(k) {
+  _ulkeRigSira.push(k);
+  for (let i = 0; i < _ulkeRigSira.length - 1 && _ulkeRigSira.length > ULKE_RIG_EN_COK;) {
+    const eski = _ulkeRigSira[i];
+    if (eski === _rolGrup.bot || eski === _rolGrup.ben) { i++; continue; } // yalnız rol grupları (bot/oyuncu) atılmaz
+    _ulkeRigSira.splice(i, 1);
+    const rig = rigler.get(eski);
+    rigler.delete(eski);
+    _isinmaBasladi.delete(eski);
+    for (let j = _isinmaKuyruk.length - 1; j >= 0; j--) if (_isinmaKuyruk[j].grup === eski) _isinmaKuyruk.splice(j, 1);
+    for (const [ak, v] of _onbellek) if (v.grup === eski) onbellekSil(ak, v);
+    _grupBayt.delete(eski); _grupCizim.delete(eski);
+    if (rig) {
+      if (aktifRig === rig) { try { sahne.remove(rig.kok); } catch (_) { /* sessiz */ } aktifRig = null; }
+      rig.kok.traverse((m) => { if (m.isMesh && m.geometry && m.geometry.userData && m.geometry.userData.sinir) m.geometry.dispose(); });
+    }
+  }
+}
+// KAR3: Dünya Turu'nda ülkeye girişte (harita kurulurken) ülkenin 3D bot giysisini kur ve ısınmasını başlat.
+function ulkeBotHazirla(kod) {
+  if (!hazir || kapali) return false;
+  const no = ulkeBotNo(kod);
+  if (!no) return false;
+  try {
+    rigAl("bot", no, "");
+    if (!cevrimici()) {
+      const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu("bot", 0)) || { ust: -40, alt: 46 };
+      rolAta("bot", "bot", no, "", 160, 0.62, kk, dirAl(0.5), false);
+    }
+    return true;
+  } catch (_) { return false; }
 }
 
 // ADM1: bacağın gerçek boyu (kalça ekleminden taban altına, model birimi) ve ona göre yürüyüş genliği. Taze iskelette
@@ -2667,11 +2936,12 @@ function ciz(ctx, o) {
   if (!hazir || kapali) return false;
   const secenek = o || {};
   const charKey = secenek.charKey || "kinkin";
-  const costumeIdx = secenek.costumeIdx || 0;
+  let costumeIdx = secenek.costumeIdx || 0;
+  if (charKey === "bot" && secenek.ulke) costumeIdx = ulkeBotNo(secenek.ulke) || costumeIdx; // KAR3: Dünya Turu botu
   const size = Number.isFinite(secenek.size) ? secenek.size : 70;
   const s = size / 100;
   const x = secenek.x || 0, y = secenek.y || 0;
-  const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, costumeIdx))
+  const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx))
     || { ust: -40, alt: 46 };
   const kimlik = secenek.kimlik || "onizleme";
   const onizleme = kimlik.indexOf("onizleme") === 0;
@@ -2860,6 +3130,9 @@ const api = {
     oyunBake: _oyunBakeSay, isinmaBake: _isinmaBakeSay, tahliye: _tahliyeSay, onbellekSinir: onbellekSiniri(), kutuDuzelt: _kutuDuzeltSay }),
   adimDevir,
   adimBilgi,
+  ulkeBotHazirla,
+  ulkeBotTablo: ULKE_BOT,
+  ulkeBotNo,
   _test: {
     ilkOyunCiz: (ms) => { _ilkOyunCizMs = Number(ms) || 0; },
     // Modelin parça ve üçgen sayısı (kontur kabukları dahil); başarım karşılaştırması için.
@@ -2887,6 +3160,8 @@ const api = {
       rig.kok.traverse((m) => { if (!m.isMesh) return; const g = m.geometry; out.push({ yol: yol(m.parent && m.parent.isMesh ? m.parent : m) || "kok", ucgen: (g.index ? g.index.count : g.attributes.position.count) / 3, kontur: !!(m.parent && m.parent.isMesh) }); });
       return out;
     },
+    ulkeRigler: () => _ulkeRigSira.slice(),
+    ulkeBotAksesuar: (kod) => { const r = rigAl("bot", ulkeBotNo(kod), ""); return { ulke: r.ulke || null, bas: r.bas.children.length, govde: r.govde.children.length, omuzSag: r.omuzSag.children.length }; },
     modelSay: (charKey, costumeIdx, gunKey) => {
       const o = { parca: 0, ucgen: 0, geo: new Set(), malzeme: new Set() };
       rigAl(charKey, costumeIdx || 0, gunKey || "").kok.traverse((m) => {

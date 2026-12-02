@@ -17,7 +17,7 @@ let _gorselOlayUlkeler = new Set(); // TAK1: bu olay grubunda yüklenen ülke ko
 // Resim gelene dek gorsel() null döner: çağıran bugünkü kod çizimi yedeğini çizer, gelince "gorsel-yuklendi" olayı
 // önbellekleri tazeler. Harita kurulumu resme bakmaz (boylar GORSEL_LISTESI'nden): belirlenim yüklemeden bağımsızdır.
 // Sınama/araç için window.GORSEL_HEPSI = true (sayfa betiklerinden önce) ya da gorselHepsiniYukle() eski "hepsi açılışta" yoludur.
-const _ULKE_TEMBEL = /^(?:pr-)?ulke-|^yapi-|^yuva-[a-z]{2}-\d|^(?:bot|hayalet-(?:normal|mini|atici))-[a-z]{2}$|^hayalet-(?:normal|atici)-[a-z]{2}-s[12]$|^elit-(?:kalkanli|isinlanan|bolunen|cagiran|atilgan|ayna|golge|sifaci)-[a-z]{2}$|^donati-[a-z]{2}-\d-/; // KAR2: elit-<tür>-<kod> ülke elitleri; YUV4: yuva-<kod küçük>-<1..4> ülkeye özel hayalet yuvaları; KAR1: bot-<kod>, hayalet-<tür>-<kod> ülke karakterleri
+const _ULKE_TEMBEL = /^(?:pr-)?ulke-|^yapi-|^yuva-[a-z]{2}-\d|^(?:bot|hayalet-(?:normal|mini|atici))-[a-z]{2}$|^hayalet-(?:normal|atici)-[a-z]{2}-s[12]$|^hayalet-(?:normal|mini|atici)-[a-z]{2}-(?:kirp|aci)$|^elit-(?:kalkanli|isinlanan|bolunen|cagiran|atilgan|ayna|golge|sifaci)-[a-z]{2}$|^donati-[a-z]{2}-\d-/; // KAR2: elit-<tür>-<kod> ülke elitleri; YUV4: yuva-<kod küçük>-<1..4> ülkeye özel hayalet yuvaları; KAR1: bot-<kod>, hayalet-<tür>-<kod> ülke karakterleri
 const _ULKE_EN_COK = 3;
 let _ulkeDizin = null;       // ülke kodu → [anahtar…] (GORSEL_LISTESI'nden, ilk istekte kurulur)
 const _ulkeYuklu = [];       // bellekteki ülke kodları, en son istenen sonda
@@ -28,7 +28,7 @@ function _ulkeKoduBul(k) {
   let kod = _tembelKod.get(k);
   if (kod === undefined) {
     kod = "";
-    if (_ULKE_TEMBEL.test(k)) { const p = k.split("-"); kod = (k.startsWith("pr-") ? p[2] : p[1]) || ""; if (k.startsWith("yuva-") || k.startsWith("donati-")) kod = kod.toUpperCase(); else if (/^(?:bot|hayalet|elit)-/.test(k)) kod = p[/-s[12]$/.test(k) ? p.length - 2 : p.length - 1].toUpperCase(); } // SEK1: hayalet-<tür>-<kod>-s1|s2
+    if (_ULKE_TEMBEL.test(k)) { const p = k.split("-"); kod = (k.startsWith("pr-") ? p[2] : p[1]) || ""; if (k.startsWith("yuva-") || k.startsWith("donati-")) kod = kod.toUpperCase(); else if (/^(?:bot|hayalet|elit)-/.test(k)) kod = p[/-(?:s[12]|kirp|aci)$/.test(k) ? p.length - 2 : p.length - 1].toUpperCase(); } // SEK1: hayalet-<tür>-<kod>-s1|s2
     _tembelKod.set(k, kod);
   }
   return kod;
@@ -339,16 +339,23 @@ function hayaletSekli(g) {
 // drawGhost çağırır (gövde, yüz ve atış parıltısı yerine). Çizdiyse true. ulkeKod: Dünya Turu bossu (ülke kıyafetli);
 // o ülkenin boss resmi (U paftaları, boss-<KOD>) yoksa false döner ve kıyafet kodla çizilir.
 function hayaletResmiCiz(ctx, g, s, renk, donmus, an, ulkeKod = null) {
-  const k = ulkeKod ? `boss-${ulkeKod}` : hayaletResmiAnahtari(g);
-  if (!gorsel(k)) return false;
-  const ukHay = !ulkeKod && !g.isBoss && /^hayalet-[a-z]+-[a-z]{2}(?:-s[12])?$/.test(k); // KAR1: ülke hayaleti (aksesuarlı, biraz geniş kutu; tek resim, süzülme kodla)
+  const taban = ulkeKod ? `boss-${ulkeKod}` : hayaletResmiAnahtari(g); // taban: şekil seçilmiş mevcut resim; YUZ1 ifade karesi (-kirp / -aci) onun yerine geçer
+  if (!gorsel(taban)) return false;
+  // YUZ1: şekil 0 hayalette göz kırpma ya da acı karesi (an.yuz, hayalet-yuz.js); resim listede yoksa / yüklenmediyse taban resim
+  let ky = null;
+  if (an && an.yuz && !ulkeKod && !g.isBoss && /^hayalet-(?:normal|mini|atici)(?:-[a-z]{2})?$/.test(taban)) {
+    const a = taban + (an.yuz === "aci" ? "-aci" : "-kirp");
+    if (typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && GORSEL_LISTESI[a] && gorsel(a)) ky = a;
+  }
+  const k = ky && taban !== "hayalet-normal" && taban !== "hayalet-atici" ? ky : taban; // klasik normal ve atıcı kare animasyonundadır: ifade aşağıda gövde kutusuna oturtulur
+  const ukHay = !ulkeKod && !g.isBoss && /^hayalet-[a-z]+-[a-z]{2}(?:-(?:s[12]|kirp|aci))?$/.test(k); // KAR1: ülke hayaleti (aksesuarlı, biraz geniş kutu; tek resim, süzülme kodla)
   const [x, y, w, h] = HAYALET_KUTU[ulkeKod ? "ulke" : ukHay ? "karakter" : g.isBoss ? "boss" : "normal"];
   const now = performance.now();
   // Kare kare animasyon (N01, N03, N04): hazırsa durağan resmin yerine; anahtar ve kare
   let ad = null, kare = 0, snK = now / 1000; // snK: K sınıfı karelerde (ANIM_KOD) örneğin kendi zamanı
   if (!ulkeKod) {
-    if (k === "hayalet-normal") { ad = "hayalet-suzul"; snK += g.__faz || 0; kare = animDongu(ad, snK, 7); }
-    else if (k === "hayalet-atici") {
+    if (taban === "hayalet-normal") { ad = "hayalet-suzul"; snK += g.__faz || 0; kare = animDongu(ad, snK, 7); }
+    else if (taban === "hayalet-atici") {
       ad = "atici-saldiri";
       const sarj = (an && an.sarj) || 0;
       const atisSonrasi = g.fireRate && typeof g.nextShot === "number" ? now - (g.nextShot - g.fireRate) : 1e9;
@@ -361,10 +368,27 @@ function hayaletResmiCiz(ctx, g, s, renk, donmus, an, ulkeKod = null) {
     }
   }
   const renkli = (anahtar) => donmus ? gorselRenkli(anahtar, "#bae6fd")
-    : ((k === "hayalet-normal" || /^hayalet-normal-s[12]$/.test(k)) && renk !== "#a78bfa") ? gorselRenkli(anahtar, renk)
+    : ((taban === "hayalet-normal" || /^hayalet-normal-s[12]$/.test(k) || k === "hayalet-normal-kirp" || k === "hayalet-normal-aci") && renk !== "#a78bfa") ? gorselRenkli(anahtar, renk)
     : (ukHay && k.startsWith("hayalet-normal-") && renk !== "#a78bfa") ? gorselRenkli(anahtar, renk, "yari") : gorsel(anahtar); // can kademesi rengi (ülke hayaletinde yarı: aksesuar renkleri bozulmasın)
+  if (kare && ky && (ad === "hayalet-suzul" || kare === 1)) { // YUZ1: kare animasyonlu klasik hayalette ifade karesi, 1. karenin gövde kutusuna (aynı yer ve boy) oturur
+    const [gx, gy, gw, gh] = (typeof ANIM_GOVDE === "object" && ANIM_GOVDE && ANIM_GOVDE[ad]) || [0, 0, 1, 1];
+    const fk = (typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && GORSEL_LISTESI[`an-${ad}-1`]) || [1, 1];
+    const bw = gw * fk[0], bh = gh * fk[1], o = Math.min(w * s / bw, h * s / bh);
+    const bx = x * s + (w * s - bw * o) / 2, by = y * s + h * s - bh * o;
+    resmiKutuyaCiz(ctx, renkli(ky), bx, by, bw * o, bh * o, true);
+    if (an && an.beyaz > 0) {
+      ctx.save();
+      ctx.globalAlpha *= an.beyaz * 0.75;
+      resmiKutuyaCiz(ctx, gorselRenkli(ky, "#ffffff", "doldur"), bx, by, bw * o, bh * o, true);
+      ctx.restore();
+    }
+    if (!ulkeKod && !g.isBoss) zirhCiz(ctx, g, bx, by, bw * o, bh * o, an, null);
+    if (an && ad === "hayalet-suzul" && typeof hayaletSarjCiz === "function") hayaletSarjCiz(ctx, s, an.sarj, g.isBoss);
+    return true;
+  }
   if (kare) {
-    const ka = `an-${ad}-${animKodKareAt(ad, snK) || kare}`; // K sınıfında çizilecek kare: tablodaki kare ya da göz kırpma karesi
+    // YUZ1: yeni göz kırpma sistemi varken eski kare 4 kırpması (K sınıfı) çizilmez (ikisi üst üste kırpmasın)
+    const ka = `an-${ad}-${(an && an.yuzVar && ad === "hayalet-suzul" ? animKodKare(ad) : animKodKareAt(ad, snK)) || kare}`; // K sınıfında çizilecek kare: tablodaki kare ya da göz kırpma karesi
     animGovdeCiz(ctx, ad, kare, x * s, y * s, w * s, h * s, true, renkli(ka));
     if (an && an.beyaz > 0) {
       ctx.save();
@@ -378,15 +402,16 @@ function hayaletResmiCiz(ctx, g, s, renk, donmus, an, ulkeKod = null) {
     if (an && ad === "hayalet-suzul" && typeof hayaletSarjCiz === "function") hayaletSarjCiz(ctx, s, an.sarj, g.isBoss);
     return true;
   }
-  resmiKutuyaCiz(ctx, renkli(k), x * s, y * s, w * s, h * s, true);
+  const ks = ky || k; // YUZ1: kare animasyonu olmayan resimde (ya da yüklenmemişse) ifade karesi doğrudan
+  resmiKutuyaCiz(ctx, renkli(ks), x * s, y * s, w * s, h * s, true);
   if (an && an.beyaz > 0) {
     ctx.save();
     ctx.globalAlpha *= an.beyaz * 0.75;
-    resmiKutuyaCiz(ctx, gorselRenkli(k, "#ffffff", "doldur"), x * s, y * s, w * s, h * s, true);
+    resmiKutuyaCiz(ctx, gorselRenkli(ks, "#ffffff", "doldur"), x * s, y * s, w * s, h * s, true);
     ctx.restore();
   }
   if (!ulkeKod && !g.isBoss) { // ZIR1; SEK1: resim kutuya oranı bozulmadan sığar (geniş resim kutuyu doldurmaz): zırh resmin gerçek kutusuna (alt-orta hizalı) göre oturur
-    const im0 = gorsel(k), kw = im0 ? (im0.naturalWidth || im0.width) : 0, kh = im0 ? (im0.naturalHeight || im0.height) : 0;
+    const im0 = gorsel(ks), kw = im0 ? (im0.naturalWidth || im0.width) : 0, kh = im0 ? (im0.naturalHeight || im0.height) : 0;
     const o = kw && kh ? Math.min(w / kw, h / kh) : 1, dw = kw && kh ? kw * o : w, dh = kw && kh ? kh * o : h;
     zirhCiz(ctx, g, (x + (w - dw) / 2) * s, (y + h - dh) * s, dw * s, dh * s, an, null);
   }

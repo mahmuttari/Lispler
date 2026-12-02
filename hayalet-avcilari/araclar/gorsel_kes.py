@@ -1620,7 +1620,7 @@ YUVA_PAFTALAR = {
 YUVA_UZUN_KENAR = 256
 
 
-def yuva_hucreleri(resim, satir_sayisi=3):
+def yuva_hucreleri(resim, satir_sayisi=3, sutun_sayisi=4):
     """Paftadaki yuvaları bağlı bileşenlerden bulur ve merkezlerine göre 4 × 3 hücreye atar (ChatGPT yuvaları hücre çizgisine tam
     oturtmuyor: kenara taşan yuva da kesilir). Dönüş: {(satır, sütun): RGBA resim}. Hücrede bileşen yoksa ya da hücreye birden çok
     büyük bileşen düşerse (yuva ikiye bölünmüş / komşuya karışmış) kesim durur."""
@@ -1636,7 +1636,7 @@ def yuva_hucreleri(resim, satir_sayisi=3):
         if alan[i] < alan.sum() * 0.0008:
             continue  # kırıntı
         cy, cx = ndimage.center_of_mass(a > ALFA_ESIK, etiket, i + 1)
-        anahtar = (min(satir_sayisi - 1, int(cy // (1024 // satir_sayisi))), min(3, int(cx // 384)))
+        anahtar = (min(satir_sayisi - 1, int(cy // (1024 // satir_sayisi))), min(sutun_sayisi - 1, int(cx // (1536 // sutun_sayisi))))
         hucreler.setdefault(anahtar, []).append((alan[i], i + 1, k))
     sonuc = {}
     for anahtar, liste in hucreler.items():
@@ -1923,6 +1923,51 @@ def sekil_paftalari(liste):
         print(f'✓ {pafta} (hayalet şekilleri: {", ".join(k or "klasik" for k in satirlar)})')
 
 
+# Hayalet yüz ifadeleri (YUZ1; gorsel/YUZ-SARTNAME.md, CHATGPT-ISTEMI-YUZ.md): 13 pafta (YZ01-YZ13), 6 sütun × 4 satır (hücre 256 × 256); satırlar SEK1 ile aynı
+# (51 ülke yuva sırasında + 52. satır klasik). Sütunlar normal-kirp, normal-aci, mini-kirp, mini-aci, atici-kirp, atici-aci. Kesilen resim MEVCUT resmin
+# boyutuna (klasik atıcıda kare animasyonunun gövde kutusuna) tam oturtulur: ifade karesi oyunda mevcut resmin yerine geçer, gövde konumu ve boyu kaymasın.
+HAMYUZ = os.path.join(KOK, 'gorsel', 'hamyuz')
+YUZ_PAFTALAR = {f'YZ{i + 1:02d}': SEKIL_SATIRLAR[i * 4:i * 4 + 4] for i in range(13)}
+YUZ_SUTUN = [('normal', 'kirp'), ('normal', 'aci'), ('mini', 'kirp'), ('mini', 'aci'), ('atici', 'kirp'), ('atici', 'aci')]
+
+
+def yuz_taban_boyu(liste, govde, tur, kod):
+    """İfade karesinin oturacağı boyut: mevcut resmin boyutu (klasik atıcıda kare animasyonunun 1. karesinin gövde kutusu)."""
+    anim = {'normal': 'hayalet-suzul', 'atici': 'atici-saldiri'}.get(tur) if not kod else None  # klasik normal ve atıcı kare animasyonunda çizilir
+    if anim:
+        W, H = liste[f'an-{anim}-1']
+        g = govde[anim]
+        return max(1, round(g[2] * W)), max(1, round(g[3] * H))
+    ad = f'hayalet-{tur}-{kod.lower()}' if kod else f'hayalet-{tur}'
+    return tuple(liste[ad])
+
+
+def yuz_paftalari(liste, govde):
+    for pafta, satirlar in YUZ_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMYUZ, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        if resim.size != (1536, 1024):
+            sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
+        resim = elit_satir_dikisi(resim)
+        hucreler = yuva_hucreleri(resim, 4, 6)
+        for sat, kod in enumerate(satirlar):
+            for sut, (tur, ifade) in enumerate(YUZ_SUTUN):
+                ad = f'hayalet-{tur}-{kod.lower()}-{ifade}' if kod else f'hayalet-{tur}-{ifade}'
+                hucre = hucreler.get((sat, sut))
+                if hucre is None:
+                    sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+                hucre = hucre.crop(hucre.getbbox())
+                bw, bh = yuz_taban_boyu(liste, govde, tur, kod)
+                hucre = hucre.resize((bw, bh), Image.LANCZOS)
+                hucre.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+                liste[ad] = [hucre.width, hucre.height]
+        print(f'✓ {pafta} (yüz ifadeleri: {", ".join(k or "klasik" for k in satirlar)})')
+
+
 def ek_kes():
     """Yalnız ek paftaları (K01–K04) ve hatıraları (H01–H09) keser; öbür görsellere dokunmaz, liste.js'e ekler.
     Kullanım: python3 hayalet-avcilari/araclar/gorsel_kes.py --ek [PAFTA …]  (pafta verilirse yalnız onlar kesilir)"""
@@ -1947,6 +1992,7 @@ def ek_kes():
     karakter_paftalari(liste)
     elit_paftalari(liste)
     sekil_paftalari(liste)
+    yuz_paftalari(liste, govde)
     balon_paftalari(liste)
     zirh_paftalari(liste)
     totem_paftalari(liste)

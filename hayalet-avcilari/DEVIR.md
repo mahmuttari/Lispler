@@ -15,6 +15,21 @@
 - Ses (ElevenLabs, araclar/sfx_oyun.py S tablosu, 2 sürüm): firlat, buyu, yuvarlan, fitil (patlama mevcut "bomba"); ses-sentez.js tanim yedekleri + SES_DOSYALARI + SES_HACIM.
 - Deneme oynatıcısı (araclar/deneme-oto.js) parabol halkasından ve dinamit bölgesinden kaçar. Sınama: test/ats1.test.mjs.
 
+## 2 Aralık 2026 (bulut) — YUZ1: hayaletler canlı, yüzler ifadeli (dalda, YAYINLANMADI)
+- İstek: "Hayaletlerin yüzleri böyle donuk olmasın, daha hareketli olsun hayaletler." İki katman.
+- A) Kodla canlılık: www/hayalet-yuz.js (yeni; drawGhost'ta resim çiziminin etrafında ctx.save/restore, can çubuğu etkilenmez; yalnız görüntü, ağ alanı yok, `g.__yz`).
+  Yöne dönme (hız çizilen konumlardan; eşik 22 px/sn, ara bölgede yön korunur, en az 0,3 sn aralık; x ölçeği 120 ms'de 1 → -1, sıfırdan geçerken 0,05), eğilme ≤ 7°,
+  ez-uzat (ivmeden, 0,88-1,14 sınırlı) + nefes nabzı (evre kimlikten), vurulunca 5 px sekme + sarsılma + ağır darbede sersem dönme, atıcıda ateşten 0,3 sn önce şişme ve
+  ateşte geri tepme (nextShot sıçramasından), 2-5 sn'de bir sallanma (takla yok), etek altında 3 sis parçacığı (zamandan türer, havuzsuz; ≥ 40 hayalette ve az hareket kipinde yok,
+  ≥ 40'ta ez-uzat/sallanma da yok). Zırh ve ülke aksesuarı aynı dönüşümde (aynalamada sol/sağ omuz yer değiştirir). Elit, boss, totem, ghostFade kapsam dışı.
+- B) Yüz ifadeleri (Codex): YZ01-YZ13, 6 sütun × 4 satır (normal/mini/atıcı × kırpma/acı), gorsel/CHATGPT-ISTEMI-YUZ.md, YUZ-SARTNAME.md, araclar/yuz_istem.py, ham gorsel/hamyuz/.
+  312 resim: `hayalet-<tür>[-<kod>]-kirp|aci` (+3,1 MB; gorsel.test bütçesi 54 → 58 MB, ölçülen 54,8). Kesim `gorsel_kes.py --ek YZ01 …` (YUZ_PAFTALAR): resim MEVCUT resmin boyutuna
+  (klasik normal ve atıcıda kare animasyonunun gövde kutusuna) oturtulur, çünkü ifade karesi resmin YERİNE geçer (ek drawImage yok). Kırpma 2,5-6 sn'de 120 ms (kimlikten tohumlu,
+  eski K sınıfı kare-4 kırpması yeni sistem varken kapalı), acı vurulunca 250 ms; resim yoksa/yüklenmediyse taban resim; şekil 1-2 (s1/s2) hayaletlerde ifade yok.
+  codex_gorsel.py: CODEX_EK_ORAN=1 (ekler oran korunarak) ve CODEX_EK_SINIR (ek sayısı; Codex görsel aracı en çok 5 referans yoluna izin veriyor, ek 12 verilse de model hepsini görüyor).
+  YZ07 (IQ satırında mini/atıcı aksesuarı yer değiştirmişti) yeniden üretildi.
+- Test: test/yuz1.test.mjs (39 madde).
+
 ## 2 Aralık 2026 (bulut) — SEK1: sıradan hayaletler şeklen de değişiyor (dalda, YAYINLANMADI)
 - İstek: "Hayaletler şeklen de değişebilir." Yorum: zırhın yanında silüet de değişir, boy sabit (size 40). Şekil zırh kademesinden türer (istemci maxHp'den;
   ağ paketine alan girmedi): kademe 0-1 → mevcut resim, 2-3 → şekil 1 "sivri" (boynuz, keskin kaş, dişli etek), 4 → şekil 2 "pençeli" (+ pençeli kollar, alev uçlu etek, parlayan göz).

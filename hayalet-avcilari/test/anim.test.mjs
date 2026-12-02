@@ -133,7 +133,7 @@ try {
       collectPickup(game.pickups[0]);
       render();
       o.koord = game.ghosts.every((g) => Number.isFinite(g.x) && Number.isFinite(g.y));
-      o.yalnizGorselAlan = Object.keys(game.ghosts[0]).filter((k) => k.startsWith('__')).every((k) => ['__faz', '__dogus', '__kirp', '__sonHp', '__vurulma', '__indi'].includes(k));
+      o.yalnizGorselAlan = Object.keys(game.ghosts[0]).filter((k) => k.startsWith('__')).every((k) => ['__faz', '__dogus', '__kirp', '__sonHp', '__vurulma', '__indi', '__yz'].includes(k));
       // Hız: 40 hayalet ve 20 para çizimi
       for (let i = 0; i < 34; i++) { spawnGhost(); const g = game.ghosts[game.ghosts.length - 1]; g.x = game.player.x - 300 + (i % 12) * 50; g.y = game.player.y - 150 + Math.floor(i / 12) * 60; }
       for (let i = 0; i < 20; i++) game.pickups.push({ kind: 'para', value: 1, x: game.player.x - 300 + i * 30, y: game.player.y + 120 });

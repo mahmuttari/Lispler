@@ -24,7 +24,12 @@ for kod in sys.argv[1:]:
         elif ad.startswith('www/gorsel/') and '…' not in ad:
             src = f'{K}/{ad}'
             if os.path.exists(src):
-                p = f'{D}/ref-{os.path.basename(ad)}.png'; Image.open(src).convert('RGB').resize((384, 384)).save(p); refs.append(p)
+                p = f'{D}/ref-{os.path.basename(ad)}.png'
+                if os.environ.get('CODEX_EK_ORAN'):  # YUZ1: oranı koru (384 × 384 açık gri tuvale sığdır): yüz ifadesi paftalarında hayalet sıkışmasın
+                    im0 = Image.open(src).convert('RGBA'); im0.thumbnail((384, 384)); fon = Image.new('RGBA', (384, 384), (226, 226, 226, 255))
+                    fon.alpha_composite(im0, ((384 - im0.width) // 2, (384 - im0.height) // 2)); fon.convert('RGB').save(p)
+                else: Image.open(src).convert('RGB').resize((384, 384)).save(p)
+                refs.append(p)
     # "tema1-zemin.webp … tema6-zemin.webp" ve "aile-X-zemin" kalıpları
     for m in re.findall(r'(tema\d-zemin|aile-[A-Z]+-zemin|tema\d-su|dere-su|doku-[a-z]+)', ekler.group(1) if ekler else ''):
         src = f'{W}/{m}.webp'
@@ -48,7 +53,7 @@ for kod in sys.argv[1:]:
           "in the current directory (copy it from wherever the tool saves it). Do not write any other files. When done, print the saved path.\n\n")
     open(f'{D}/istem-{kod}.txt', 'w').write(on + istem)
     args = ['codex', 'exec', '--skip-git-repo-check', '-s', 'workspace-write', '-C', D]
-    for r in refs[:10]: args += ['--image', r]
+    for r in refs[:int(os.environ.get('CODEX_EK_SINIR', '10'))]: args += ['--image', r]
     args.append('-')
     with open(f'{D}/istem-{kod}.txt') as fi, open(f'{D}/codex-{kod}.log', 'w') as fo:
         subprocess.run(args, stdin=fi, stdout=fo, stderr=subprocess.STDOUT, timeout=1200)

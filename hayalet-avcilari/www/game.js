@@ -3533,6 +3533,9 @@ function drawGhost(ctx, g) {
 
   // ChatGPT görseli varsa (gorsel.js) gövde, yüz ve atış parıltısı resimden; yoksa kod çizimi. Dünya Turu bossu ülkesinin
   // kıyafetli resmiyle (U paftaları), o ülkenin resmi yoksa kıyafet kodla
+  // YUZ1: sıradan hayaletin canlılığı (yöne dönme, ez-uzat, eğilme, vurulma tepkisi, ifade karesi, etek sisi); dönüşüm yalnız gövdeyi kapsar (can çubuğu etkilenmez)
+  ctx.save();
+  if (typeof yuzUygula === "function" && yuzUygula(ctx, g, s, animSimdi, an, kasirgadaMi(g)) && typeof yuzParcacikCiz === "function") yuzParcacikCiz(ctx, g, s, animSimdi);
   const resimli = typeof hayaletResmiCiz === "function" && hayaletResmiCiz(ctx, g, s, bodyColor, isFrozen, an, kostum ? turUlke.kod : null);
   if (!resimli) {
     // Vücut
@@ -3606,6 +3609,7 @@ function drawGhost(ctx, g) {
     if (an) hayaletSarjCiz(ctx, s, an.sarj, g.isBoss); // atıştan önce ağzın önünde büyüyen küre
     if (kostum) bossKostumuCiz(ctx, s, kostum, kostumZamani, "bas");
   }
+  ctx.restore(); // YUZ1
 
   // HP barı
   if (hp < maxHp) {

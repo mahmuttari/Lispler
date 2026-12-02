@@ -556,3 +556,4 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
   Artık koşular süzgeçsiz listelenip headBranch + conclusion ile seçiliyor (.github/workflows/play-hayalet.yml). Firebase kuralı değişmedi.
 - Açık: YE-2 (Yemen) Blender makarası gövdeye göre büyük/zayıf; kullanıcıya soruldu (eski hâline dönüş ya da yeniden yapım).
 - 3.26.1 (68) YAYINLANDI (Play koşusu 46952091485, derleme 46951079633, commit a8edc12): totem düğmesi erken çağrı düzeltmesi; notlar 3.26.0 ile aynı. Deneme sayfasına yükleme perdesi eklendi (araclar/deneme_hazirla.py; ~70 MB paket oyun kodundan önce yükleniyordu).
+- 3.26.2 (69) YAYINLANDI (Play koşusu 46987692462, derleme 46986964332, commit 6ea8255): NML1 mermi/namlu alevi namlu ucundan, MEN7 menü yarasası ve kayan yıldız. Not: Play Console'da "incelemeye gönderilmeyen değişiklikler" görülebiliyor; 3.26.1'de kullanıcı Yayın özetinden kontrol etti, sonra "İncelenmekte" göründü. Yönetilen yayınlama kapalı.

@@ -135,4 +135,4 @@
 # (yapıldı 2026-12-02, koşu 46952091485: AAB 68 (derleme 46951079633, commit a8edc12) yüklendi, üretim 3.26.0 (67) → 3.26.1 (68) completed (%100), düzenleme onaylandı, incelemeye gönderildi) yukle yayinla uygula
 
 # istek 2026-12-02 gece: durum (salt okuma; kullanıcı "Değişiklikler incelemeye gönderildi mi?" diye sordu)
-durum
+# (yapıldı 2026-12-02, koşu 46954053950: KANAL production 3.26.1 (68) completed; paketler 36, 64-68) durum

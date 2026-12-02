@@ -130,12 +130,12 @@ try {
     const roket = aePatlamaSayac();
     return { bomba, roket, kare };
   });
-  sina('1) tek bomba patlaması: patlama 1, kor 18, duman ≤ 4, iz 1; resim karesi YOK (BOM1)', () => {
-    assert.equal(bir.bomba.patlama, 1); assert.equal(bir.bomba.enkaz, 18);
+  sina('1) tek bomba patlaması: patlama 1, parçacık 30 (12 kor + 8 yıldız + 10 toprak; BAL2), duman ≤ 4, iz 1; eski resim karesi (animEfektEkle) YOK', () => {
+    assert.equal(bir.bomba.patlama, 1); assert.equal(bir.bomba.enkaz, 30);
     assert.ok(bir.bomba.duman >= 1 && bir.bomba.duman <= 4, JSON.stringify(bir.bomba)); assert.equal(bir.bomba.iz, 1);
     assert.deepEqual(bir.kare, []);
   });
-  sina('1) füze patlaması: kor 10, duman 2, iz 1', () => {
+  sina('1) füze patlaması: parçacık 10 (6 kor + 4 toprak), duman 2, iz 1', () => {
     assert.equal(bir.roket.enkaz, 10); assert.equal(bir.roket.duman, 2); assert.equal(bir.roket.iz, 1); assert.equal(bir.roket.patlama, 1);
   });
 
@@ -155,21 +155,22 @@ try {
     }
     return { sayac, enCok, anlar };
   });
-  sina('1) 5 patlama: tam katmanlı en çok 3, kor ≤ 60, duman ≤ 12, iz ≤ 10 (IZ2)', () => {
+  sina('1) 5 patlama: tam katmanlı en çok 3, parçacık ≤ 90, duman ≤ 16, iz ≤ 18 (IZ2/BAL2)', () => {
     assert.equal(bes.sayac.patlama, 3, JSON.stringify(bes.sayac));
-    assert.ok(bes.sayac.enkaz <= 60 && bes.sayac.duman <= 12 && bes.sayac.iz <= 10, JSON.stringify(bes.sayac));
+    assert.ok(bes.sayac.enkaz <= 90 && bes.sayac.duman <= 16 && bes.sayac.iz <= 18, JSON.stringify(bes.sayac));
     assert.equal(bes.sayac.iz, 5);
   });
-  sina('1) kare başı en çok 74 çizim çağrısı (5 patlama + füze namlu parlaması; IZ2 soğuyan iz ışıması iz başına +2-3)', () => {
+  sina('1) kare başı en çok 100 çizim çağrısı (BAL2: 74 → 100; 5 patlama + füze namlu parlaması; kare dizisi/halka/yıldız/çatlak resimleri tek drawImage, bütçe testi 10 kare süresini ayrıca ölçer)', () => {
     assert.ok(bes.enCok.cagri > 20, `sahne boş görünüyor: ${JSON.stringify(bes.anlar)}`);
-    assert.ok(bes.enCok.cagri <= 74, `${bes.enCok.cagri} çağrı (${bes.enCok.an} ms): ${JSON.stringify(bes.anlar)}`);
+    assert.ok(bes.enCok.cagri <= 100, `${bes.enCok.cagri} çağrı (${bes.enCok.an} ms): ${JSON.stringify(bes.anlar)}`);
   });
 
   const halka = await p.evaluate(() => {
     __hazir();
     const t0 = performance.now(), P = game.player;
     aePatlamaEkle(P.x, P.y, 200, 'bomba', true, t0);
-    const yar = (dt) => { const S = __sayan(); aePatlamaCiz(S.ctx, t0 + dt); return Math.max(0, ...S.yaricaplar.filter((r) => r > 1)); };
+    // BAL2: halka ChatGPT resmi (ptl-sok): yarıçap = çizilen genişlik / AE_SOK_CAP
+    const yar = (dt) => { const S = __sayan(); const di = S.ctx.drawImage.bind(S.ctx); let w = 0; const sok = gorsel('ptl-sok'); S.ctx.drawImage = (im, ...a) => { if (im === sok) w = a[2]; return di(im, ...a); }; aePatlamaCiz(S.ctx, t0 + dt); return w / AE_SOK_CAP; };
     return { basta: yar(20), ortada: yar(150), sonda: yar(440) };
   });
   sina('1) şok halkası yarıçapı 0 → oyun yarıçapı (200)', () => {
@@ -318,7 +319,7 @@ try {
   sina('2) az hareket: enkaz 0, sarsıntı ve ekran parlaması 0, yerel parlama çizilmez', () => {
     assert.equal(az.sayac.enkaz, 0); assert.equal(az.sars, 0); assert.equal(az.parlama, 0);
     assert.deepEqual(az.ofset, { x: 0, y: 0 });
-    assert.equal(az.erken.drawImage, 0, JSON.stringify(az.erken)); // parlama (drawImage) yok
+    assert.equal(az.erken.drawImage, 2, JSON.stringify(az.erken)); // BAL2: tek durağan kare + çatlak leke; ekleme parlaması (lighter) yok
     assert.equal(az.kalkis, 0);
   });
   sina('2) az hareket: aeItmeDonusum null, kayıt tutulmaz', () => {
@@ -327,7 +328,7 @@ try {
   sina('2) az hareket: yalnız sade halka ve iz kalır; resim karesi, duman ve kor yok', () => {
     assert.equal(az.kare, false);
     assert.equal(az.sayac.iz, 1); assert.equal(az.sayac.patlama, 1);
-    assert.equal(az.erken.sayac, 3, JSON.stringify(az.erken)); // halka (stroke) + iz (fill) + IZ2 soğuma dolgusu (fill)
+    assert.equal(az.erken.sayac, 5, JSON.stringify(az.erken)); // halka (stroke) + iz (fill) + IZ2 soğuma dolgusu (fill) + tek kare + çatlak (drawImage)
     assert.equal(az.duman, 0); assert.equal(az.sayac.enkaz, 0);
   });
   sina('2) az hareket: bomba uçuşta dönmez, füze ölçeklenmez/yalpalamaz', () => {

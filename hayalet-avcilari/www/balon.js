@@ -1,7 +1,8 @@
 /* ============================================================
    HAYALET AVCILARI — BOMBARDIMAN BALONU (BAL1)
    Mağazadan kalıcı satın alınan, çok pahalı yetenek. Düğmeye basınca balon ekranın ARKASINDAN (oyuncunun baktığı yönün
-   tersinden) girer, en yoğun hayalet kümelerinin üstünden süzülür, 5-6 bomba bırakır, öbür uçtan çıkar (~4,8 sn).
+   tersinden) girer, en yoğun hayalet kümelerinin üstünden YAVAŞÇA süzülür (BAL2: sabit 150 px/sn, ~8-10 sn), 12-14 bomba bırakır,
+   öbür uçtan çıkar. BAL2: bomba başı hasar 28 (toplam eskisinden güçlü), patlama ortak kod + resim kitiyle (anim-ek.js), hayaletler savrulur.
    Şarj 300 sn ve OYUN süresine göre işler (duraklatmada, menüde durur); kayda yazılır (save.balonSarj).
    Hepsi deterministiktir: Math.random yok; hedefler, yol ve düşüş anları yalnız basış anındaki duruma (oyuncu, hayalet
    konumları) bağlıdır. Hareketin hepsi kodla: süzülme, sepet sallanması, pervane, yer gölgesi, bomba düşüşü. Yalnız parçaların
@@ -12,13 +13,17 @@
 
 const BALON = {
   sarj: 300,        // sn: kullanımdan sonra yeniden hazır olana dek (oyun süresi)
-  sure: 4.8,        // sn: ekranı geçiş süresi
-  bomba: 6,         // bırakılan en çok bomba
-  bombaEnaz: 5,     // hayalet kümesi yetmezse bu kadarına yola göre tamamlanır
-  bombaR: 170,      // px: patlama yarıçapı (normal bomba 200, ama altı bomba ardı ardına)
-  hasar: 40,        // normal hayalete hasar (normal bomba 10): kesin öldürür
-  bossOran: 0.14,   // altı bombanın boss'a toplam hasarı en çok boss canının bu oranı
+  sure: 9.6,        // sn: ekranı geçiş süresi (ANMA değeri; gerçek süre yol uzunluğu / hiz, 7-16 sn arası)
+  hiz: 150,         // px/sn: sabit uçuş hızı (BAL1'de ~290-310 px/sn idi: yaklaşık yarıya indi, balon ~2 kat uzun kalır)
+  sureEnaz: 7, sureEnCok: 16,
+  bomba: 14,        // bırakılan EN ÇOK bomba (boss tavanı bu sayıya bölünür: toplam ≤ bossOran)
+  bombaEnaz: 12,    // hayalet kümesi yetmezse bu kadarına tek tek hayaletlerle, sonra oyuncunun önüne yayılarak tamamlanır
+  bombaR: 170,      // px: patlama yarıçapı (normal bomba 200, ama 12-14 bomba ardı ardına)
+  hasar: 28,        // normal hayalete hasar (normal bomba 10); bomba başı eskisinden (40) az, 12-14 bombayla toplam güçlü
+  bossOran: 0.14,   // bütün bombaların boss'a toplam hasarı en çok boss canının bu oranı (bomba başı tavan = bossOran / bomba)
   dusus: 0.62,      // sn: bombanın havada kalışı
+  sesAralik: 3,     // her bu kadar patlamadan biri tam ses; aradakiler kısık (ses sınırına takılmasın)
+  sesKisik: 0.45,   // kısık patlama sesinin çarpanı
   irtifa: 80,       // px: sepetin yerden görünür yüksekliği (gövde bunun üstünde ~100 px)
   kayitAralik: 5,   // sn: şarj sayacının kayda yazılma sıklığı
 };
@@ -42,17 +47,20 @@ function balonDurum() { balonBayatTemizle(); return _balon; }
 
 // Hedef seçimi: ekrandaki (pencere + pay) canlı hayaletlerden açgözlü yoğunluk. Aday = hayaletin kendi konumu; puan = bombaR*0.9
 // içindeki hayalet sayısı (boss 1,5 puan, en çok 2 kez hedeflenir); seçilen kümenin merkezi bomba noktasıdır, kümedekiler
-// listeden çıkar. Eşitlikte dizideki ilk hayalet (deterministik). Dönüş: [{x, y}] (en çok BALON.bomba).
+// listeden çıkar. Eşitlikte dizideki ilk hayalet (deterministik). BAL2: bomba sayısı 12-14 (hayalet sayısına göre: ≥10 → 13, ≥20 → 14):
+// 1) kümeler, 2) küme yetmezse kalan hayaletlerin her birine (önceki noktalara bombaR*0.55'ten yakın olmayan), 3) hâlâ yetmezse oyuncunun
+// önüne üç şeritli yayılım. Dönüş: [{x, y}].
 function balonHedefSec(px, py, aci) {
   const R = BALON.bombaR * 0.9, R2 = R * R;
-  const aday = [];
+  const aday = [], tumu = [];
   for (const g of game.ghosts) {
     if (!(g.hp > 0) || g.cikis > 0) continue;
     if (typeof gorunurPencereDisi === "function" && gorunurPencereDisi(g.x, g.y, 60)) continue;
-    aday.push(g);
+    aday.push(g); tumu.push(g);
   }
+  const N = Math.min(BALON.bomba, BALON.bombaEnaz + (tumu.length >= 20 ? 2 : tumu.length >= 10 ? 1 : 0));
   const hedef = [], vuruldu = new Map();
-  while (hedef.length < BALON.bomba && aday.length) {
+  while (hedef.length < N && aday.length) {
     let en = -1, enIdx = -1;
     for (let i = 0; i < aday.length; i++) {
       const a = aday[i];
@@ -70,9 +78,22 @@ function balonHedefSec(px, py, aci) {
       if (b.isBoss) { const k = (vuruldu.get(b) || 0) + 1; vuruldu.set(b, k); if (k >= 2) aday.splice(i, 1); } else aday.splice(i, 1);
     }
   }
-  // Küme yetmedi: oyuncunun baktığı yönde, yola göre aralıklı noktalarla tamamla (boş yere değil, oyuncunun önüne)
+  // Küme yetmedi: kalan hayaletlerin kendi üstüne (komşu noktadan yeterince uzaksa: önce 0,55 R, sonra 0,3 R), dizideki sırayla
+  for (const oran of [0.55, 0.3]) {
+    const yakinR2 = (BALON.bombaR * oran) * (BALON.bombaR * oran);
+    for (const g of tumu) {
+      if (hedef.length >= N) break;
+      let uzak = true;
+      for (const h of hedef) { const dx = h.x - g.x, dy = h.y - g.y; if (dx * dx + dy * dy < yakinR2) { uzak = false; break; } }
+      if (uzak) hedef.push({ x: g.x, y: g.y });
+    }
+  }
+  // Hâlâ yetmedi: oyuncunun baktığı yönde, üç şeritli ve yola göre aralıklı noktalarla tamamla (boş yere değil, oyuncunun önüne)
   const d = { x: Math.cos(aci), y: Math.sin(aci) };
-  for (let k = 1; hedef.length < BALON.bombaEnaz; k++) hedef.push({ x: px + d.x * (90 + k * 120), y: py + d.y * (90 + k * 120) });
+  for (let k = 0; hedef.length < N; k++) {
+    const ileri = 100 + 70 * (k % 4), yan = (((k / 4) | 0) % 3 - 1) * 110;
+    hedef.push({ x: px + d.x * ileri - d.y * yan, y: py + d.y * ileri + d.x * yan });
+  }
   return hedef;
 }
 
@@ -93,8 +114,10 @@ function balonKur(px, py, aci) {
   for (let i = 1; i < nokta.length; i++) cum.push(cum[i - 1] + Math.hypot(nokta[i].x - nokta[i - 1].x, nokta[i].y - nokta[i - 1].y));
   const bomba = hedef.map((h, i) => ({ x: h.x, y: h.y, s: cum[i + 1], t: 0, durum: 0, dusus: 0, don: 0 })); // durum 0 bekler, 1 düşüyor, 2 patladı
   const iz = []; // balonun ilk kare izi (yalnız çizim): yer gölgesi için
+  const toplam = cum[cum.length - 1];
+  const dur = Math.max(BALON.sureEnaz, Math.min(BALON.sureEnCok, toplam / BALON.hiz)); // BAL2: sabit hız (yol uzunluğu / hız)
   return {
-    oyuncu: game.player, t: 0, dur: BALON.sure, n: nokta.length, nokta, cum, toplam: cum[cum.length - 1], bomba,
+    oyuncu: game.player, t: 0, dur, n: nokta.length, nokta, cum, toplam, bomba, sesSay: 0,
     x: nokta[0].x, y: nokta[0].y, yon: d.x < 0 ? -1 : 1, iz,
     sallan: 0, irtifa: BALON.irtifa, tohum: Math.floor(Math.abs(px * 7 + py * 13)) % 100000,
     vurulan: 0, oldu: 0,
@@ -157,19 +180,22 @@ function balonBombaPatlat(bm) {
     else g.hp -= g.isBoss ? Math.min(BALON.hasar, bossTavan(g)) : BALON.hasar;
   }
   if (istemci) online.pendingEvents.push({ type: "areaDmg", x: Math.round(x), y: Math.round(y), r, dmg: BALON.hasar, by: online.uid });
-  else if (typeof hayaletItmeUygula === "function") hayaletItmeUygula(x, y, r, "bomba");
+  else if (typeof hayaletItmeUygula === "function") hayaletItmeUygula(x, y, r, "balon"); // BAL2: dönerek, sekerek saçılma; boss itilmez
   if (_balon) _balon.vurulan += vurulan;
   game.effects.push({ type: "boom", x, y, r: 0, rMax: r, life: 0.55, maxLife: 0.55 }); // kare yokken ateş yedeği
-  if (typeof aePatlamaEkle === "function") aePatlamaEkle(x, y, r, "bomba", true);
-  // Saçılma kıvılcımları: tohumlu açı (Math.random yok)
+  if (typeof aePatlamaEkle === "function") aePatlamaEkle(x, y, r, "balon", true);
+  // Saçılma kıvılcımları: tohumlu açı (Math.random yok); 12-14 bomba art arda: parçacık bütçesi için az
   const rnd = balonMulberry(((bm.s | 0) * 31 + (x | 0) * 7 + (y | 0)) | 0);
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 8; i++) {
     const a = rnd() * Math.PI * 2, sp = 110 + rnd() * 150;
     game.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.55, color: "#fb923c" });
   }
-  if (typeof showFloat === "function") showFloat(`🎈 ${vurulan}`, x, y - 36);
-  if (typeof navigator !== "undefined") navigator.vibrate?.(40);
-  if (typeof audio === "object" && typeof audio.bomba === "function") audio.bomba(); else if (typeof audio === "object" && audio.bossDie) audio.bossDie();
+  if (vurulan > 0 && typeof showFloat === "function") showFloat(`🎈 ${vurulan}`, x, y - 36);
+  if (typeof navigator !== "undefined" && !(_balon && _balon.sesSay % BALON.sesAralik)) navigator.vibrate?.(40);
+  // Ses: her sesAralik patlamadan biri tam, aradakiler kısık (aynı anda çok ses sınırına takılmasın)
+  const tam = !_balon || _balon.sesSay % BALON.sesAralik === 0;
+  if (_balon) _balon.sesSay++;
+  if (typeof audio === "object" && typeof audio.bomba === "function") audio.bomba(tam ? 1 : BALON.sesKisik); else if (typeof audio === "object" && audio.bossDie) audio.bossDie();
 }
 
 // Her kare (update): uçuşu ilerletir, bombaları bırakır/patlatır, şarjı sayar. Duraklatmada update çağrılmaz: şarj durur.

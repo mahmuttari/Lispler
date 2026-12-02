@@ -1952,6 +1952,7 @@ def ek_kes():
     totem_paftalari(liste)
     atis_paftalari(liste)
     donati_paftalari(liste, donati)
+    patlama_paftalari(liste)
     ek_hucreler(liste)
     yol_hucreleri(liste)
     doku_hucreleri(liste)
@@ -2194,6 +2195,78 @@ def zirh_paftalari(liste):
             h.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
             liste[ad] = [h.width, h.height]
         print(f'✓ {pafta} (zırh parçaları)')
+
+
+# Bomba patlaması kiti (BAL2; gorsel/CHATGPT-ISTEMI-PATLAMA.md): tek pafta PT01, 4 sütun × 3 satır (hücre 384 × 341 px), 12 hücre dolu.
+# Kare dizisi ve halka SABİT hücre kutusundan kesilir (merkez kaymasın); duman, yıldız, çatlak içerik kutusuna kırpılır.
+# Üretim aracı "saydam" arka planı çoğu kez ~%70 opak beyaz sis olarak verir: açık beyaz + yarı saydam piksel silinir.
+HAMPATLAMA = os.path.join(KOK, 'gorsel', 'hampatlama')
+PATLAMA_HUCRE_Y = 1024 / 3  # 1536 × 1024 paftada 3 satır: hücre 384 × 341 (üretim aracı kareye değil, bu ızgaraya yerleştirir)
+PATLAMA_PAFTALAR = {
+    'PT01': [('ptl-ates-1', 192, 0), ('ptl-ates-2', 192, 0), ('ptl-ates-3', 192, 0), ('ptl-ates-4', 192, 0),
+             ('ptl-ates-5', 192, 0), ('ptl-ates-6', 192, 0), ('ptl-ates-7', 192, 0), ('ptl-ates-8', 192, 0),
+             ('ptl-duman', 128, 1), ('ptl-yildiz', 96, 1), ('ptl-sok', 256, 0), ('ptl-catlak', 192, 1)],
+}
+
+
+def sisi_sil(resim, yumusak=False):
+    import numpy as np
+    a = np.asarray(resim).copy()
+    if yumusak:  # açık gri duman karesi: sert sis silme dumanı da siler
+        acik = a[..., :3].min(axis=2) >= 222
+        a[..., 3] = np.where(acik & (a[..., 3] < 228), 0, a[..., 3])
+        a[..., 3] = np.where(a[..., 3] < ALFA_ESIK, 0, a[..., 3])
+        return Image.fromarray(a, 'RGBA')
+    from scipy import ndimage
+    acik = a[..., :3].min(axis=2) >= 190
+    a[..., 3] = np.where(acik & (a[..., 3] < 246), 0, a[..., 3])
+    kenar = ndimage.binary_dilation(a[..., 3] == 0, iterations=2) & (a[..., :3].min(axis=2) >= 150) & (a[..., 3] < 255)
+    a[..., 3] = np.where(kenar, 0, a[..., 3])  # açık gri çerçeve (sis kalıntısı)
+    a[..., 3] = np.where(a[..., 3] < ALFA_ESIK, 0, a[..., 3])
+    return Image.fromarray(a, 'RGBA')
+
+
+def patlama_paftalari(liste):
+    import numpy as np
+    from scipy import ndimage
+    for pafta, hucreler in PATLAMA_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMPATLAMA, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        ham = Image.open(yol).convert('RGBA')
+        resim, yumusak = sisi_sil(ham), sisi_sil(ham, True)
+        a = np.asarray(yumusak.getchannel('A')) > ALFA_ESIK
+        # Parçalar hücre çizgisini birkaç piksel aşabilir: bağlı bileşenler (boşluk < 24 px birleşir) merkezlerine göre hücreye atanır,
+        # hücre merkezli 512 px kutudan yalnız o hücrenin bileşenleri alınır (komşu hücrenin taşan ucu girmez).
+        etiket, n = ndimage.label(ndimage.binary_dilation(a, iterations=12), structure=np.ones((3, 3)))
+        sahip = {}
+        for k in range(1, n + 1):
+            alan = (etiket == k) & a
+            if alan.sum() < a.sum() * 0.0008:
+                continue
+            cy, cx = ndimage.center_of_mass(alan)
+            sahip.setdefault((min(2, int(cy // PATLAMA_HUCRE_Y)), min(3, int(cx // 384))), []).append(k)
+        for i, (ad, uzun, kirp) in enumerate(hucreler):
+            r, c = divmod(i, 4)
+            if not sahip.get((r, c)):
+                sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+            maske = np.isin(etiket, sahip[(r, c)])
+            kaynak = yumusak if ad == 'ptl-ates-8' else resim
+            h = kaynak.copy()
+            h.putalpha(Image.fromarray(np.where(maske & (np.asarray(kaynak.getchannel('A')) > 0), np.asarray(kaynak.getchannel('A')), 0).astype('uint8')))
+            mx, my = c * 384 + 192, round(r * PATLAMA_HUCRE_Y + PATLAMA_HUCRE_Y / 2)
+            h = h.crop((mx - 256, my - 256, mx + 256, my + 256))  # hücre merkezli 512 px kutu: kare dizisinde merkez kaymaz
+            if kirp:
+                h = h.crop(h.getbbox())
+                oran = uzun / max(h.size)
+            else:
+                oran = uzun / 384
+            h = h.resize((max(1, round(h.width * oran)), max(1, round(h.height * oran))), Image.LANCZOS)
+            h.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+            liste[ad] = [h.width, h.height]
+        print(f'✓ {pafta} (patlama kiti)')
 
 
 if __name__ == '__main__':

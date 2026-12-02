@@ -1,4 +1,5 @@
-// Hayalet Avcıları — BOM1: bomba/füze patlaması tamamen kodla çizilir (resim karesi yok), hayaletler patlamayla saçılır.
+// Hayalet Avcıları — BOM1: bomba/füze patlaması kodla çizilir; BAL2'den sonra ChatGPT patlama kiti (ptl-*: kare dizisi, halka, duman, yıldız,
+// çatlak) kodla katmanlarla karışıktır (eski an-patlama/an-duman/pt-* hâlâ kullanılmaz). Hayaletler patlamayla saçılır.
 // Çalıştırma: node test/bom1.test.mjs   (BOM1_PNG=<klasör> verilirse patlamanın 3 anı 390×844 PNG olarak kaydedilir)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -73,8 +74,9 @@ try {
     window.gorsel = g0; window.animEfektEkle = a0; window.animCiz = c0;
     return { cagri, kare: animEfektleri.length };
   });
-  sina('1) bomba ve füze patlamasında resim karesi/duman/pt-* çağrısı yok', () => {
-    assert.deepEqual(resim.cagri.filter((c) => /patlama|duman|pt-|animCiz/.test(c)), [], JSON.stringify(resim.cagri));
+  sina('1) bomba ve füze patlaması yalnız ptl-* kitini kullanır (an-patlama/an-duman/pt-* ve animEfektEkle yok)', () => {
+    assert.deepEqual(resim.cagri.filter((c) => /an-patlama|an-duman|pt-bomba|pt-iz|pt-enkaz|animCiz|efekt:/.test(c)), [], JSON.stringify(resim.cagri).slice(0, 300));
+    assert.ok(resim.cagri.some((c) => /gorsel:ptl-ates-/.test(c)) && resim.cagri.includes('gorsel:ptl-sok') && resim.cagri.includes('gorsel:ptl-duman') && resim.cagri.includes('gorsel:ptl-catlak'));
     assert.equal(resim.kare, 0);
   });
 
@@ -83,15 +85,15 @@ try {
     const P = __sahne(); const t0 = performance.now();
     aePatlamaEkle(P.x, P.y, 200, 'bomba', false, t0);
     const an = (dt) => { const S = __sayan(); aePatlamaCiz(S.ctx, t0 + dt); return { drawImage: S.drawImage, fill: S.fill, stroke: S.stroke, lighter: S.lighter }; };
-    return { cekirdek: an(30), top: an(200), kor: an(500), son: an(1060) };
+    return { cekirdek: an(30), top: an(200), kor: an(500), son: an(1500) };
   });
-  sina('2) çekirdek parlaması (lighter) ilk 0,14 sn; ateş topu (2 resim) + duman 0,2 sn; kor yolu fill', () => {
+  sina('2) çekirdek parlaması (lighter) ilk 0,14 sn; kare dizisi (2 kare çapraz) + halka resmi + duman 0,2 sn; kor yolu fill', () => {
     assert.ok(katman.cekirdek.lighter >= 2, JSON.stringify(katman));              // beyaz-sarı çekirdek + sıcak ışık
-    assert.ok(katman.top.drawImage >= 2 + 4 + 1 && katman.top.stroke === 1, JSON.stringify(katman)); // topun 2 katmanı + 4 duman + parlama, halka
+    assert.ok(katman.top.drawImage >= 2 + 1 + 4 + 1 && katman.top.stroke === 0, JSON.stringify(katman)); // 2 kare + halka resmi + duman + sıcak ışık; çizgi halka yok
     assert.ok(katman.top.fill >= 1 && katman.kor.fill >= 1, JSON.stringify(katman)); // kor/kıvılcım toplu fill
   });
-  sina('2) ateş topu 0,42 sn\'de biter, duman 1,05 sn\'de biter', () => {
-    assert.ok(katman.kor.drawImage > 0 && katman.kor.lighter === 0, JSON.stringify(katman)); // 0,5 sn: yalnız duman
+  sina('2) kare dizisi 0,62 sn\'de, duman 1,45 sn\'de biter', () => {
+    assert.ok(katman.kor.drawImage > 0 && katman.kor.lighter === 0, JSON.stringify(katman)); // 0,5 sn: son kareler + duman + yıldızlar
     assert.equal(katman.son.drawImage, 0, JSON.stringify(katman));
   });
 
@@ -174,7 +176,7 @@ try {
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   sina('4) az hareket: kor/duman/ateş topu/parlama/sarsıntı/dönme yok; yalnız halka (stroke) ve iz (fill)', () => {
     assert.equal(az.sayac.enkaz, 0); assert.equal(az.sayac.duman, 0); assert.equal(az.sayac.iz, 1); assert.equal(az.sayac.patlama, 1);
-    assert.equal(az.drawImage, 0); assert.equal(az.lighter, 0);
+    assert.equal(az.drawImage, 2, JSON.stringify(az)); assert.equal(az.lighter, 0); // tek durağan kare + çatlak leke
     assert.equal(az.stroke, 1); assert.equal(az.fill, 2, JSON.stringify(az)); // iz (fill) + IZ2 soğuma dolgusu (fill)
     assert.deepEqual(az.ofset, { x: 0, y: 0 }); assert.equal(az.sars, 0); assert.equal(az.parlama, 0);
     assert.equal(az.itme, null); assert.equal(az.donus, null);
@@ -206,9 +208,9 @@ try {
   sina('5) 120 karede yeni tuval/gradyan/kayıt üretilmez (kayıtlar aynı nesneler)', () => {
     assert.equal(havuz.tuval, 0, JSON.stringify(havuz)); assert.equal(havuz.grad, 0, JSON.stringify(havuz)); assert.equal(havuz.ayni, true);
   });
-  sina('5) 40 patlamada sınırlar: tam ≤ 3, kayıt ≤ 4, kor ≤ 60, duman ≤ 12, iz ≤ 10 (IZ2)', () => {
+  sina('5) 40 patlamada sınırlar: tam ≤ 3, kayıt ≤ 4, parçacık ≤ 90, duman ≤ 16, iz ≤ 18 (IZ2/BAL2)', () => {
     const e = havuz.enCok;
-    assert.ok(e.tam <= 3 && e.pa <= 4 && e.en <= 60 && e.du <= 12 && e.iz <= 10, JSON.stringify(e));
+    assert.ok(e.tam <= 3 && e.pa <= 4 && e.en <= 90 && e.du <= 16 && e.iz <= 18, JSON.stringify(e));
   });
   sina('5) Math.random kullanılmaz (patlama bölümü aeRast ile)', () => {
     const kaynak = fs.readFileSync(path.join(WWW, 'anim-ek.js'), 'utf8');

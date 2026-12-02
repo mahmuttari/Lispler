@@ -75,12 +75,12 @@ try {
     return o;
   });
   sina('iz 60 sn boyunca kalır, 61. sn\'de silinir', () => { assert.equal(r.a59.iz, 1); assert.equal(r.a61.iz, 0); });
-  sina('ilk anlarda kızgın ışıma + korlar (sprite ve noktalar çizilir)', () => { assert.ok(r.a05.img >= 2, JSON.stringify(r.a05)); assert.ok(r.a05.kor >= 5, JSON.stringify(r.a05)); });
+  sina('ilk anlarda kızgın ışıma + korlar (sprite ve noktalar çizilir)', () => { assert.ok(r.a05.img >= 3, JSON.stringify(r.a05)); assert.ok(r.a05.kor >= 5, JSON.stringify(r.a05)); }); // img: çatlak leke (BAL2) + 2 ışıma sprite'ı
   sina('soğudukça ışıma ve korlar azalır', () => { assert.ok(r.a10.kor < r.a05.kor, JSON.stringify([r.a05, r.a10])); assert.ok(r.a24.img >= 1); });
-  sina('25 sn sonra yalnız koyu yanık kalır (ışıma yok)', () => { assert.equal(r.a40.img, 0); assert.equal(r.a40.kor, 0); assert.equal(r.a40.fill, 1); assert.equal(r.a59.fill, 1); });
+  sina('25 sn sonra yalnız koyu yanık + çatlak leke kalır (ışıma yok)', () => { assert.equal(r.a40.img, 1); assert.equal(r.a40.kor, 0); assert.equal(r.a40.fill, 1); assert.equal(r.a59.fill, 1); });
   sina('karede gradyan üretilmez (sprite önbellekli)', () => assert.equal(r.grad2, 0));
-  sina('az harekette de soğuma görünür (resim/kor yok, renkli dolgu)', () => { assert.equal(r.az.img, 0); assert.equal(r.az.kor, 0); assert.equal(r.az.fill, 2, JSON.stringify(r.az)); });
-  sina('iz sayısı sınırlı (en çok 10)', () => assert.ok(r.sinir <= 10, String(r.sinir)));
+  sina('az harekette de soğuma görünür (yalnız çatlak leke resmi, kor yok, renkli dolgu)', () => { assert.equal(r.az.img, 1); assert.equal(r.az.kor, 0); assert.equal(r.az.fill, 2, JSON.stringify(r.az)); });
+  sina('iz sayısı sınırlı (en çok 18: 12-14 balon bombası + normal bombalar)', () => assert.ok(r.sinir <= 18, String(r.sinir)));
   if (process.env.IZ2_PNG) {
     fs.mkdirSync(process.env.IZ2_PNG, { recursive: true });
     await p.setViewportSize({ width: 390, height: 844 });

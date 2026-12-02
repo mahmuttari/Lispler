@@ -183,7 +183,7 @@ try {
       const bas = { x: B.x, y: B.y };
       const basArka = (bas.x - P.x) * d.x + (bas.y - P.y) * d.y; // negatif: oyuncunun arkasında
       let ortada = false, enIleri = -1e9, sallanMax = 0; const sonKonum = { x: 0, y: 0 };
-      __ilerle(6, () => { if (!balonAktifMi()) return; if (!disarida(B.x, B.y - B.irtifa)) ortada = true; enIleri = Math.max(enIleri, (B.x - P.x) * d.x + (B.y - P.y) * d.y); sonKonum.x = B.x; sonKonum.y = B.y; sallanMax = Math.max(sallanMax, Math.abs(B.sallan)); });
+      __ilerle(20, () => { if (!balonAktifMi()) return; if (!disarida(B.x, B.y - B.irtifa)) ortada = true; enIleri = Math.max(enIleri, (B.x - P.x) * d.x + (B.y - P.y) * d.y); sonKonum.x = B.x; sonKonum.y = B.y; sallanMax = Math.max(sallanMax, Math.abs(B.sallan)); });
       sonuc[ad] = { basDisarida: disarida(bas.x, bas.y), basArka, ortada, enIleri, bitti: !balonAktifMi(), sonDisarida: disarida(sonKonum.x, sonKonum.y), sallanMax };
     }
     return sonuc;
@@ -191,7 +191,7 @@ try {
   sina('4) balon oyuncunun baktığı yönün TERSİNDEN, ekran dışından girer (sağ/sol/aşağı)', () => {
     for (const k of Object.keys(gecis)) { assert.equal(gecis[k].basDisarida, true, k + ' başlangıç ekran içinde'); assert.ok(gecis[k].basArka < -200, k + ' ' + gecis[k].basArka); }
   });
-  sina('4) ekranın ortasından geçer, öbür ucundan çıkar, ~4,8 sn sonra biter', () => {
+  sina('4) ekranın ortasından geçer, öbür ucundan çıkar, ~8-10 sn sonra biter (BAL2: yavaş)', () => {
     for (const k of Object.keys(gecis)) { const G = JSON.stringify(gecis[k]); assert.equal(gecis[k].ortada, true, k + G); assert.equal(gecis[k].bitti, true, k + G); assert.equal(gecis[k].sonDisarida, true, k + ' çıkış ekran içinde' + G); assert.ok(gecis[k].enIleri > 150, k + G); assert.ok(gecis[k].sallanMax > 0.02, 'normalde sepet sallanır'); }
   });
 
@@ -202,11 +202,11 @@ try {
     balonKullan();
     const B = balonDurum();
     const hedefler = B.bomba.map((m) => ({ x: Math.round(m.x), y: Math.round(m.y) }));
-    __ilerle(7);
+    __ilerle(20);
     return { n0, hedefler, kalan: game.ghosts.filter((x) => x.hp > 0).length, toplam: game.ghosts.length, bombaSayisi: hedefler.length };
   });
-  sina('5) 5-6 bomba; her bomba bir hayalet kümesinin üstüne; küme hayaletlerinin hepsi ölür', () => {
-    assert.ok(kume.bombaSayisi >= 5 && kume.bombaSayisi <= 6, 'bomba ' + kume.bombaSayisi);
+  sina('5) 12-14 bomba (BAL2); her bomba bir hayalet kümesinin üstüne; küme hayaletlerinin hepsi ölür', () => {
+    assert.ok(kume.bombaSayisi >= 12 && kume.bombaSayisi <= 14, 'bomba ' + kume.bombaSayisi);
     assert.equal(kume.kalan, 0, `kalan ${kume.kalan}/${kume.n0}`);
   });
   const dagilim = await p.evaluate(() => {
@@ -222,12 +222,12 @@ try {
   const boss = await p.evaluate(() => {
     const P = __sahne({ facing: 0 });
     const bo = __gh(P.x + 220, P.y - 20, { isBoss: true, r: 44, hp: 1000, maxHp: 1000, size: 95 });
-    balonKullan(); __ilerle(7);
+    balonKullan(); __ilerle(20);
     const tek = bo.hp;
     // kümelerle birlikte: boss en çok bomba payını aşmaz
     const P2 = __sahne({ facing: 0 });
     const bo2 = __gh(P2.x + 220, P2.y - 20, { isBoss: true, r: 44, hp: 1000, maxHp: 1000, size: 95 });
-    __kume(P2); balonKullan(); __ilerle(7);
+    __kume(P2); balonKullan(); __ilerle(20);
     return { tek, karisik: bo2.hp };
   });
   sina('6) boss tek başına: toplam hasar canının %8-14\'ü (anlamlı ama sınırlı)', () => {
@@ -286,7 +286,7 @@ try {
     return { ev, hpIstemci, normalOldu: game.ghosts.indexOf(n) < 0 || n.hp <= 0, bossKayip: 1000 - bo.hp, tavan: 1000 * BALON.bossOran / BALON.bomba };
   });
   sina('9) istemci mevcut areaDmg olayını yollar (r=170, dmg=40, yeni alan yok); kendi hasarını yazmaz', () => {
-    assert.equal(cev.ev.length, 1); assert.equal(cev.ev[0].type, 'areaDmg'); assert.equal(cev.ev[0].r, 170); assert.equal(cev.ev[0].dmg, 40);
+    assert.equal(cev.ev.length, 1); assert.equal(cev.ev[0].type, 'areaDmg'); assert.equal(cev.ev[0].r, 170); assert.equal(cev.ev[0].dmg, 28);
     assert.deepEqual(Object.keys(cev.ev[0]).sort(), ['by', 'dmg', 'r', 'type', 'x', 'y']); assert.equal(cev.hpIstemci, 5);
   });
   sina('9) kurucu olayı uygular: normal hayalet ölür, boss payı bomba başına tavanlı', () => {

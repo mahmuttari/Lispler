@@ -16,7 +16,7 @@
   const SS_TEPE = 0.7;          // her tamponun tepe genliği (0.3..0.9 arası)
   const SS_FADE = 0.002;        // baş/son 2 ms yumuşatma
   const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026)
-  const BOSLUK = { hit: 35, kill: 60, pickup: 40, zirh: 45, zirhDus: 80 };            // efekt başına en az ara (ms)
+  const BOSLUK = { hit: 35, kill: 60, pickup: 40, zirh: 45, zirhDus: 80, bomba: 90 };            // efekt başına en az ara (ms)
 
   const SES_TARIFLERI = Object.create(null); // ad -> { sure, kategori, uret(b, sure) }
   const tamponlar = Object.create(null);      // ad -> AudioBuffer
@@ -536,7 +536,7 @@
     const eski = typeof audio[ad] === "function" ? audio[ad].bind(audio) : null;
     if (eski) ESKI[ad] = eski;
     if (ad.indexOf("fire") === 0 && ad !== "fire" && eskiFire && !ESKI[ad]) ESKI[ad] = eskiFire;
-    audio[ad] = function () { return play(ad, SES_HACIM[ad]); };
+    audio[ad] = function (carp) { return play(ad, SES_HACIM[ad] * (carp > 0 && carp < 1 ? carp : 1)); }; // carp: isteğe bağlı kısma (BAL2: art arda balon bombaları)
   }
   const FIRE_VARYANT = {
     baloncuk: "fireBaloncuk", lazer: "fireLazer", yesil: "fireYesil",

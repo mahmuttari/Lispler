@@ -31,6 +31,8 @@ function aeEkle(tur, x, y, secenek = {}) {
 // ---- Ekran efektleri: sarsıntı, parlama, vinyet, bölüm yazısı ----
 function aeSarsinti(sure = 0.25, guc = 6) {
   if (aeAzHareket()) return;
+  const simdi = performance.now(), kalan = AE.sars.bas + AE.sars.sure - simdi;
+  if (kalan > 0 && AE.sars.guc * (kalan / AE.sars.sure) >= guc) return; // süren daha güçlü sarsıntı varsa küçüğü onu kesmez (art arda patlamada)
   AE.sars = { bas: performance.now(), sure: Math.max(0.05, sure) * 1000, guc };
 }
 function aeSarsintiOfset(now = performance.now()) {
@@ -1440,8 +1442,14 @@ function anmYalpa(faz, genlik) {
 // rastgelelik aeRast ile. Az hareket: sarsıntı, parlama, kor, duman, dönme, nabız ve ez-uzat yok; yalnız sade halka ve yerdeki iz.
 const PATLAMA_ENCOK = 3;                       // aynı anda tam katmanlı patlama; fazlası yalnız kare dizisi + halka
 const AE_PATLAMA_KAYIT = 4;                    // halka kaydı üst sınırı (tam 3 + 1)
-const AE_ENKAZ_MAX = 60, AE_DUMAN_MAX = 12, AE_IZ_MAX = 10, AE_BOMBA_MAX = 6;
-const AE_PATLAMA_HALKA_MS = 450, AE_PATLAMA_TAM_MS = 1050, AE_ENKAZ_MS = 800, AE_DUMAN_MS = 900, AE_IZ_MS = 60000;
+const AE_ENKAZ_MAX = 90, AE_DUMAN_MAX = 16, AE_IZ_MAX = 18, AE_BOMBA_MAX = 6;
+const AE_PATLAMA_HALKA_MS = 450, AE_PATLAMA_TAM_MS = 1250, AE_ENKAZ_MS = 800, AE_DUMAN_MS = 1300, AE_IZ_MS = 60000;
+// BAL2 (kullanıcı, 2 Aralık 2026: "bombanın patlama efektini çok daha güzel yapalım, hem kod hem resim, karışık"): ChatGPT kiti (PT01:
+// ptl-ates-1..8 kare dizisi, ptl-duman, ptl-yildiz, ptl-sok halka, ptl-catlak zemin lekesi) + kodla katmanlar (ekleme parlaması, savrulan
+// yıldız/kıvılcım/toprak kırıntısı, yükselen duman yumakları, sarsıntı). Resimler yüklenmediyse eski kod çizimi yedek olarak çalışır.
+const AE_KARE_SAYI = 8, AE_KARE_MS = 78;      // 8 kare × 78 ms = 624 ms
+const AE_ATES_CAP = 1.76, AE_SOK_CAP = 3.3;   // resim tuvali / r: ateş topu tuvalin %71'i (≈1,25 r); halka gövdesi tuvalin %60'ı (2 r)
+AE.sonPatlama = []; // son patlamalar {x, y, r, bas, tur} (en çok 8): istemcide ölen hayaletin fırlama yönü için (ağ alanı yok)
 // IZ2 (kullanıcı, 2 Aralık 2026: "bombanın düştüğü yerde 1 dk boyunca zamanla soğuyan iz oluşsun"): iz 60 sn kalır;
 // ilk AE_IZ_SICAK_MS boyunca kızgın (sarı-turuncu → kızıl) parlar ve korları söner, sonra kararmış yanık olarak durur, son 10 sn'de silinir.
 const AE_IZ_SICAK_MS = 25000, AE_IZ_SON_MS = 10000;
@@ -1564,12 +1572,16 @@ function aePtDumanResmi() {
   return (_aePtOnbellek.duman = c);
 }
 
-// Patlama: şok halkası + yerdeki iz her patlamada; tam katmanlı (ateş topu, parlama, kor, duman) en çok PATLAMA_ENCOK tane.
-// tur: "bomba" (18 kor, 4 duman) ya da "roket" (10 kor, 2 duman). kendi=false (izleyen oyuncu): ekran parlaması ve sarsıntı yok.
-// Az hareket: yalnız sade halka ve yerdeki iz (ateş topu, parlama, kor, duman, sarsıntı yok).
+// Patlama: şok halkası + yerdeki iz her patlamada; tam katmanlı (kare dizisi, parlama, kor/yıldız/toprak, duman) en çok PATLAMA_ENCOK tane.
+// tur: "bomba" (r 200), "balon" (balon bombası, r 170; ekran parlaması yok, sarsıntı küçük; 12-14 patlama art arda) ya da "roket".
+// kendi=false (izleyen oyuncu): ekran parlaması ve sarsıntı yok. Parçacık bütçesi aynı anda süren tam patlama sayısına göre paylaşılır
+// (1 tam: %100, 2: %75, 3: %55), böylece art arda patlamada kare takılmaz. Az hareket: tek durağan kare + sade halka + yerdeki iz.
 function aePatlamaEkle(x, y, r, tur = "bomba", kendi = true, now = performance.now()) {
-  const roket = tur === "roket";
-  if (kendi) { if (roket) aeSarsinti(0.15, 3); else aeBombaVurus(x, y); } // az harekette ikisi de kendiliğinden keser
+  const roket = tur === "roket", balon = tur === "balon";
+  if (kendi) { if (roket) aeSarsinti(0.15, 3); else if (balon) aeSarsinti(0.22, 4.5); else aeBombaVurus(x, y); } // az harekette hepsi kendiliğinden keser
+  const son = AE.sonPatlama.length >= 8 ? AE.sonPatlama.shift() : {};
+  son.x = x; son.y = y; son.r = r; son.bas = now; son.tur = tur;
+  AE.sonPatlama.push(son);
   // Yerdeki iz ekran dışında da kaydedilir (geri dönünce görünür)
   const izler = AE.izler;
   const iz = aePtAl(izler, AE_IZ_MAX);
@@ -1587,31 +1599,69 @@ function aePatlamaEkle(x, y, r, tur = "bomba", kendi = true, now = performance.n
     while (j < L.length - 1 && L[j].tam) j++;
     p = L.splice(j, 1)[0];
   } else p = AE._havuz.pop() || {};
-  p.x = x; p.y = y; p.r = r; p.bas = now; p.tam = tamMi;
-  p.bit = now + (tamMi ? AE_PATLAMA_TAM_MS : AE_PATLAMA_HALKA_MS);
+  p.x = x; p.y = y; p.r = r; p.bas = now; p.tam = tamMi; p.tur = tur; p.ayna = aePtRast() < 0.5;
+  p.bit = now + (tamMi ? AE_PATLAMA_TAM_MS : AE_KARE_SAYI * AE_KARE_MS + 100);
   L.push(p);
   if (!tamMi) return;
   if (aeAzHareket()) return;
-  // Kor ve kıvılcım: merkezden dışa, hız r'ye oranlı (bomba 320-680 px/sn), sürtünme 3/sn, hafif yerçekimi; 0,8 sn
-  const n = roket ? 10 : 18;
-  for (let i = 0; i < n; i++) {
+  const f = tam === 0 ? 1 : tam === 1 ? 0.75 : 0.55;
+  const say = (n) => Math.max(2, Math.round(n * f));
+  // Kor (iri turuncu) ve kıvılcım (sarı): merkezden dışa, hız r'ye oranlı, sürtünme 3/sn, hafif yerçekimi; 0,8 sn
+  const nk = say(roket ? 6 : 12);
+  for (let i = 0; i < nk; i++) {
     const e = aePtAl(AE.enkaz, AE_ENKAZ_MAX);
-    const a = (i + aePtRast() * 0.8) / n * Math.PI * 2, hiz = r * (1.6 + 1.8 * aePtRast());
+    const a = (i + aePtRast() * 0.8) / nk * Math.PI * 2, hiz = r * (1.6 + 1.8 * aePtRast());
     e.x = x; e.y = y; e.vx = Math.cos(a) * hiz; e.vy = Math.sin(a) * hiz;
-    e.bas = now; e.t = i & 1; e.b = e.t ? 5.5 + 2 * aePtRast() : 3.2 + 1.4 * aePtRast(); // t=1 iri kor (turuncu), t=0 kıvılcım (sarı)
+    e.bas = now; e.t = i & 1; e.b = e.t ? 5.5 + 2 * aePtRast() : 3.2 + 1.4 * aePtRast();
     AE.enkaz.push(e);
   }
-  // Duman: merkezden 0,3 r açıkta, 0,15 sn'de belirir, 28 px/sn yükselir
-  const nd = roket ? 2 : 4;
+  // Yıldız/kıvılcım resimleri: dönerek savrulur (t = 2); resim yoksa atlanır
+  if (!roket && aePtl("yildiz")) {
+    const ny = say(balon ? 6 : 8);
+    for (let i = 0; i < ny; i++) {
+      const e = aePtAl(AE.enkaz, AE_ENKAZ_MAX);
+      const a = (i + aePtRast() * 0.9) / ny * Math.PI * 2, hiz = r * (1.3 + 1.4 * aePtRast());
+      e.x = x; e.y = y; e.vx = Math.cos(a) * hiz; e.vy = Math.sin(a) * hiz;
+      e.bas = now; e.t = 2; e.b = 9 + 8 * aePtRast(); e.don = (aePtRast() - 0.5) * 12;
+      AE.enkaz.push(e);
+    }
+  }
+  // Toprak/çakıl kırıntıları: yukarı fırlayıp yerçekimiyle düşer (t = 3, koyu kahve)
+  const nt = say(roket ? 4 : 10);
+  for (let i = 0; i < nt; i++) {
+    const e = aePtAl(AE.enkaz, AE_ENKAZ_MAX);
+    const a = aePtRast() * Math.PI * 2, hiz = r * (0.9 + 1.4 * aePtRast());
+    e.x = x; e.y = y; e.vx = Math.cos(a) * hiz * 0.8; e.vy = Math.sin(a) * hiz * 0.5 - r * 1.6;
+    e.bas = now; e.t = 3; e.b = 2.2 + 2.2 * aePtRast();
+    AE.enkaz.push(e);
+  }
+  // Duman yumakları: merkezden 0,3 r açıkta, 0,15 sn'de belirir, yavaşça yükselir ve genişler
+  const nd = Math.max(1, Math.round((roket ? 2 : balon ? 3 : 4) * (f < 1 ? 0.7 : 1)));
   const a0 = aePtRast() * Math.PI * 2;
   for (let i = 0; i < nd; i++) {
     const d = aePtAl(AE.dumanlar, AE_DUMAN_MAX);
     const a = a0 + i * (Math.PI * 2 / nd);
     d.x = x + Math.cos(a) * 0.3 * r; d.y = y + Math.sin(a) * 0.3 * r;
-    d.bas = now + 150; d.boyut = 0.27 * r + 0.1 * r * aePtRast(); d.yuk = 28;
+    d.bas = now + 150; d.boyut = 0.24 * r + 0.08 * r * aePtRast(); d.yuk = 26; d.don = (aePtRast() - 0.5) * 0.8;
     AE.dumanlar.push(d);
   }
 }
+
+// En yakın yeni patlamadan dışa yön (radyan) ve tür: istemcide (patlamayı kendi hesaplamadığı) hayalet ölürken fırlama yönü için.
+// maxMs içinde, hayalet patlamanın r + 30 yarıçapındaysa { aci, tur }; yoksa null. Sonuç nesnesi yeniden kullanılır.
+const _aeYon = { aci: 0, tur: "bomba" };
+function aePatlamaYonu(x, y, maxMs = 700, now = performance.now()) {
+  let en = Infinity, bul = null;
+  for (const s of AE.sonPatlama) {
+    if (now - s.bas > maxMs || now < s.bas) continue;
+    const d = Math.hypot(x - s.x, y - s.y);
+    if (d < s.r + 30 && d < en) { en = d; bul = s; }
+  }
+  if (!bul) return null;
+  _aeYon.aci = en < 1 ? 0 : Math.atan2(y - bul.y, x - bul.x); _aeYon.tur = bul.tur;
+  return _aeYon;
+}
+function aePtl(ad) { return typeof gorsel === "function" ? gorsel("ptl-" + ad) : null; }
 
 // Yerdeki yanık izleri (IZ2): varlıkların ALTINDA çizilir. 60 sn: önce kızgın ışıma (sıcak → kızıl sprite geçişi) ve
 // tohumlu kor noktaları zamanla söner, koyu yanık kalır; son 10 sn'de silinir. Karede gradyan/nesne yok (önbellekli sprite).
@@ -1637,6 +1687,8 @@ function aePatlamaZeminCiz(ctx, now = performance.now()) {
     if (yas < 0 || !aeEkranda(e.x, e.y, e.r)) continue;
     const sil = yas > AE_IZ_MS - AE_IZ_SON_MS ? (AE_IZ_MS - yas) / AE_IZ_SON_MS : 1;
     const rx = 0.45 * e.r, ry = 0.30 * e.r;
+    const ct = aePtl("catlak"); // BAL2: ChatGPT çatlak toprak lekesi, yanığın altında (iz süresince)
+    if (ct) { const cw = 1.1 * e.r, ch = cw * ct.height / ct.width; ctx.globalAlpha = 0.9 * Math.min(1, yas / 250) * sil; ctx.drawImage(ct, e.x - cw / 2, e.y - ch / 2, cw, ch); }
     // Koyu yanık: ilk 2 sn'de koyulaşır, sonra sabit
     ctx.globalAlpha = 0.42 * Math.min(1, yas / 2000 + 0.4) * sil;
     ctx.fillStyle = "#1c1008";
@@ -1671,56 +1723,80 @@ function aePatlamaZeminCiz(ctx, now = performance.now()) {
   ctx.restore();
 }
 
-// Duman, ateş topu, şok halkası, kor, parlama ve füze namlu parlaması (varlıkların ÜSTÜNDE)
+// Duman, ateş topu (kare dizisi), şok halkası, kor/yıldız/toprak, parlama ve füze namlu parlaması (varlıkların ÜSTÜNDE)
 function aePatlamaCiz(ctx, now = performance.now()) {
   const P = AE.patlamalar, En = AE.enkaz, Du = AE.dumanlar, K = AE.kalkis;
   if (!P.length && !En.length && !Du.length && !K.length) return;
   const az = aeAzHareket();
   ctx.save();
-  // Duman: gri bulutçuk büyür, yükselir, söner
+  // Duman: yumak büyür, yükselir, söner (resim varsa ChatGPT duman yumağı, yoksa kod çizimi bulutçuk)
   if (Du.length) {
-    const im = aePtDumanResmi();
+    const rs = aePtl("duman"), im = rs || aePtDumanResmi(), oran = im.height / im.width;
     for (let i = Du.length - 1; i >= 0; i--) {
       const d = Du[i], k = (now - d.bas) / AE_DUMAN_MS;
       if (k >= 1) { aePtVer(Du.splice(i, 1)[0]); continue; }
       if (k < 0) continue;
-      const b = d.boyut * (1 + 0.5 * k), y = d.y - d.yuk * (now - d.bas) / 1000;
-      ctx.globalAlpha = 0.6 * (1 - k) * Math.min(1, k / 0.15 + 0.2);
-      ctx.drawImage(im, d.x - b, y - b, b * 2, b * 2);
+      const b = d.boyut * (1 + (rs ? 0.95 : 0.5) * k), y = d.y - d.yuk * (now - d.bas) / 1000;
+      ctx.globalAlpha = (rs ? 0.62 : 0.6) * (1 - k * k) * Math.min(1, k / 0.12 + 0.2);
+      if (rs && d.don) { ctx.save(); ctx.translate(d.x, y); ctx.rotate(d.don * k); ctx.drawImage(im, -b, -b * oran, b * 2, b * 2 * oran); ctx.restore(); }
+      else ctx.drawImage(im, d.x - b, y - b * oran, b * 2, b * 2 * oran);
     }
   }
-  // Ateş topu: 0 → 0,55 r yumuşak büyür, sıcak sprite soğuk (kızıl) sprite'a geçer, son %25'te söner
-  if (!az) {
-    for (let i = P.length - 1; i >= 0; i--) {
-      const e = P[i];
-      if (!e.tam) continue;
-      const t = now - e.bas;
-      if (t < 0 || t >= AE_ATES_MS) continue;
-      const k = t / AE_ATES_MS, R = e.r * 0.55 * (0.25 + 0.75 * animYumusak(Math.min(1, k / 0.7))) * (1 + 0.08 * Math.max(0, k - 0.7));
-      const son = k > 0.75 ? (1 - k) / 0.25 : 1, gecis = Math.min(1, Math.max(0, (t - 60) / AE_SICAK_MS));
-      ctx.globalAlpha = son;
-      ctx.drawImage(aePtAtesResmi(true), e.x - R, e.y - R, R * 2, R * 2);
-      ctx.globalAlpha = son * (1 - gecis);
-      ctx.drawImage(aePtAtesResmi(false), e.x - R * 0.92, e.y - R * 0.92, R * 1.84, R * 1.84);
+  // Ateş topu: ChatGPT kare dizisi (8 kare × 78 ms, iki kare çapraz geçiş); resim yoksa kod çizimli sıcak/soğuk top
+  const f0 = aePtl("ates-1");
+  for (let i = P.length - 1; i >= 0; i--) {
+    const e = P[i], t = now - e.bas;
+    if (t < 0) continue;
+    if (az) { // tek durağan kare (ateş topunun en dolu hali) ve sade halka; hareket yok
+      const im = aePtl("ates-4");
+      if (im && t < AE_PATLAMA_HALKA_MS) { const S = AE_ATES_CAP * e.r * 0.85; ctx.globalAlpha = 1 - t / AE_PATLAMA_HALKA_MS; ctx.drawImage(im, e.x - S / 2, e.y - S / 2, S, S); }
+      continue;
     }
+    if (f0) {
+      const sira = t / AE_KARE_MS;
+      if (sira >= AE_KARE_SAYI) continue;
+      const a = Math.floor(sira), fr = sira - a;
+      const pop = 0.82 + 0.18 * animYumusak(Math.min(1, t / 110)), S = AE_ATES_CAP * e.r * pop * (1 + 0.04 * Math.min(1, sira / AE_KARE_SAYI));
+      const im1 = aePtl("ates-" + (a + 1)), im2 = a + 1 < AE_KARE_SAYI && e.tam ? aePtl("ates-" + (a + 2)) : null;
+      if (e.ayna) { ctx.save(); ctx.translate(e.x, e.y); ctx.scale(-1, 1); ctx.translate(-e.x, -e.y); }
+      if (im1) { ctx.globalAlpha = im2 ? 1 - fr * 0.6 : (a === AE_KARE_SAYI - 1 ? 1 - fr : 1); ctx.drawImage(im1, e.x - S / 2, e.y - S / 2, S, S); }
+      if (im2) { ctx.globalAlpha = fr; ctx.drawImage(im2, e.x - S / 2, e.y - S / 2, S, S); }
+      if (e.ayna) ctx.restore();
+      continue;
+    }
+    if (!e.tam || t >= AE_ATES_MS) continue;
+    const k = t / AE_ATES_MS, R = e.r * 0.55 * (0.25 + 0.75 * animYumusak(Math.min(1, k / 0.7))) * (1 + 0.08 * Math.max(0, k - 0.7));
+    const son = k > 0.75 ? (1 - k) / 0.25 : 1, gecis = Math.min(1, Math.max(0, (t - 60) / AE_SICAK_MS));
+    ctx.globalAlpha = son;
+    ctx.drawImage(aePtAtesResmi(true), e.x - R, e.y - R, R * 2, R * 2);
+    ctx.globalAlpha = son * (1 - gecis);
+    ctx.drawImage(aePtAtesResmi(false), e.x - R * 0.92, e.y - R * 0.92, R * 1.84, R * 1.84);
   }
-  // Şok halkası: 0 → r (tam yarıçapı gösterir), çizgi 6 → 1 px
+  // Şok halkası: ChatGPT halka resmi 0,15 r → r büyür ve solar; resim yoksa ya da az harekette çizgi halka (çizgi 6 → 1 px)
+  const sok = az ? null : aePtl("sok");
   ctx.strokeStyle = "#fde68a";
   for (let i = P.length - 1; i >= 0; i--) {
     const e = P[i];
     if (now >= e.bit) { aePtVer(P.splice(i, 1)[0]); continue; }
     const k = (now - e.bas) / AE_PATLAMA_HALKA_MS;
     if (k < 0 || k >= 1) continue;
+    if (sok) {
+      const R = e.r * (0.15 + 0.85 * animYumusak(k)), S = AE_SOK_CAP * R;
+      ctx.globalAlpha = (1 - k) * 0.95;
+      ctx.drawImage(sok, e.x - S / 2, e.y - S / 2, S, S);
+      continue;
+    }
     ctx.globalAlpha = (1 - k) * 0.9;
     ctx.lineWidth = 6 - 5 * k;
     ctx.beginPath(); ctx.arc(e.x, e.y, e.r * animYumusak(k), 0, Math.PI * 2); ctx.stroke();
   }
-  // Kor ve kıvılcım: iki renk grubu, her grup tek yolda tek fill; yarıçap zamanla küçülür
+  // Kor/kıvılcım ve toprak: renk gruplarına göre tek yolda tek fill; yarıçap zamanla küçülür. Yıldız resimleri ayrı çizilir.
   if (En.length) {
     for (let i = En.length - 1; i >= 0; i--) if (now - En[i].bas >= AE_ENKAZ_MS) aePtVer(En.splice(i, 1)[0]);
     ctx.globalAlpha = 1;
-    for (let t = 0; t < 2; t++) {
-      ctx.fillStyle = t ? "#fb923c" : "#fef08a";
+    for (let t = 0; t < 4; t++) {
+      if (t === 2) continue;
+      ctx.fillStyle = t === 0 ? "#fef08a" : t === 1 ? "#fb923c" : "#6b4a2b";
       ctx.beginPath();
       let dolu = false;
       for (let i = 0; i < En.length; i++) {
@@ -1728,13 +1804,29 @@ function aePatlamaCiz(ctx, now = performance.now()) {
         if (e.t !== t) continue;
         const yas = now - e.bas;
         if (yas < 0) continue;
-        const s = yas / 1000, k = yas / AE_ENKAZ_MS, f = (1 - Math.exp(-3 * s)) / 3, rr = e.b * (1 - k * k);
+        const s = yas / 1000, k = yas / AE_ENKAZ_MS, f = (1 - Math.exp(-3 * s)) / 3, rr = e.b * (1 - k * k * (t === 3 ? 0.5 : 1));
         if (rr < 0.4) continue;
-        const px = e.x + e.vx * f, py = e.y + e.vy * f + 140 * s * s;
+        const px = e.x + e.vx * f, py = e.y + e.vy * f + (t === 3 ? 700 : 140) * s * s;
         ctx.moveTo(px + rr, py); ctx.arc(px, py, rr, 0, Math.PI * 2);
         dolu = true;
       }
       if (dolu) ctx.fill();
+    }
+    const ys = aePtl("yildiz");
+    if (ys) {
+      const oran = ys.height / ys.width;
+      for (let i = 0; i < En.length; i++) {
+        const e = En[i];
+        if (e.t !== 2) continue;
+        const yas = now - e.bas;
+        if (yas < 0) continue;
+        const s = yas / 1000, k = yas / AE_ENKAZ_MS, f = (1 - Math.exp(-3 * s)) / 3, b = e.b * (1 - 0.6 * k * k) * 1.2;
+        const px = e.x + e.vx * f, py = e.y + e.vy * f + 120 * s * s;
+        ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
+        ctx.save(); ctx.translate(px, py); ctx.rotate(e.don * s);
+        ctx.drawImage(ys, -b, -b * oran, b * 2, b * 2 * oran);
+        ctx.restore();
+      }
     }
   }
   // Çekirdek parlaması (beyaz-sarı, 0-0,14 sn) + sıcak ışık (turuncu, 0,34 sn) ve füze namlu parlaması: toplamalı karışım
@@ -1744,8 +1836,8 @@ function aePatlamaCiz(ctx, now = performance.now()) {
       const e = P[i];
       if (!e.tam) continue;
       const k = (now - e.bas) / AE_CEKIRDEK_MS, k2 = (now - e.bas) / AE_SICAK_MS;
-      if (k2 >= 0 && k2 < 1) anmParlama(ctx, e.x, e.y, 0.9 * e.r, "251,146,60", 0.45 * (1 - k2));
-      if (k >= 0 && k < 1) anmParlama(ctx, e.x, e.y, 0.7 * e.r, "255,248,200", 1 - k);
+      if (k2 >= 0 && k2 < 1) anmParlama(ctx, e.x, e.y, 1.1 * e.r, "251,146,60", 0.5 * (1 - k2));
+      if (k >= 0 && k < 1) anmParlama(ctx, e.x, e.y, 0.8 * e.r, "255,248,200", 1 - k);
     }
     for (let i = K.length - 1; i >= 0; i--) {
       const k = (now - K[i].bas) / 120;
@@ -1765,7 +1857,7 @@ function aeRoketKalkis(x, y, aci, now = performance.now()) {
 
 // İtilen hayaletin ez-uzat, beyaz parıltı ve dönme durumu (g._aeItme; ağa/oyun durumuna girmez). (nx, ny) itme yönü, guc01 0-1.
 // don (radyan, işaretli): bombayla savrulan hayalet 0,55 sn'de bu kadar döner (sendeleyerek); 0 ise dönme yok.
-function aeItmeBasla(g, nx, ny, guc01 = 1, now = performance.now(), don = 0) {
+function aeItmeBasla(g, nx, ny, guc01 = 1, now = performance.now(), don = 0, zip = 0, sureMs = 0) {
   if (!g) return;
   if (aeAzHareket()) { g._aeItme = null; return; }
   const it = g._aeItme || (g._aeItme = {});
@@ -1773,21 +1865,24 @@ function aeItmeBasla(g, nx, ny, guc01 = 1, now = performance.now(), don = 0) {
   it.guc = Math.max(0, Math.min(1, guc01));
   it.bas = now;
   it.don = Number.isFinite(don) ? don : 0;
+  it.zip = zip > 0 ? zip : 0;                 // BAL2: yerden sekme yüksekliği (px); iki sekme, sönümlü
+  it.son = sureMs > 0 ? sureMs : AE_DON_MS;   // dönme/sekme süresi (ms)
 }
 // { sx, sy, aci, parla, don } ya da null. Sonuç nesnesi her çağrıda yeniden kullanılır: hemen okunmalı, saklanmamalı.
 // Çizim: yönü aci olan eksende sx, ona dikeyde sy ölçeği; parla 0-1 beyaz parıltı (80 ms); don dönme açısı (radyan, yavaşlayarak durur).
-const _aeItmeDon = { sx: 1, sy: 1, aci: 0, parla: 0, don: 0 };
+const _aeItmeDon = { sx: 1, sy: 1, aci: 0, parla: 0, don: 0, zip: 0 };
 function aeItmeDonusum(g, now = performance.now()) {
   const it = g && g._aeItme;
   if (!it) return null;
-  const t = now - it.bas, son = it.don ? AE_DON_MS : AE_ITME_MS;
+  const t = now - it.bas, son = it.don ? (it.son || AE_DON_MS) : AE_ITME_MS;
   if (t >= son || aeAzHareket()) { g._aeItme = null; return null; }
   const k = Math.max(0, t) / AE_ITME_MS, e = k >= 1 ? 0 : (1 - k) * (1 - k);
   _aeItmeDon.sx = 1 + 0.25 * it.guc * e;   // itme yönünde 1,25'e uzar
   _aeItmeDon.sy = 1 - 0.15 * it.guc * e;   // dikeyde 0,85'e ezilir
   _aeItmeDon.aci = it.ac;
   _aeItmeDon.parla = Math.max(0, 1 - t / AE_ITME_PARLA_MS);
-  const kd = Math.min(1, Math.max(0, t) / AE_DON_MS);
+  const kd = Math.min(1, Math.max(0, t) / (it.son || AE_DON_MS));
+  _aeItmeDon.zip = it.zip ? it.zip * (1 - kd) * Math.abs(Math.sin(kd * Math.PI * 2)) : 0; // iki sönümlü sekme
   _aeItmeDon.don = it.don ? it.don * (1 - (1 - kd) * (1 - kd)) : 0; // ease-out: hızlı döner, yavaşlayıp durur
   return _aeItmeDon;
 }

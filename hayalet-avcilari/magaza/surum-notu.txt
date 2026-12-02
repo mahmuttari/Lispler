@@ -1,4 +1,5 @@
-✨ Menüde avcın artık kaidesinin üstünde, spot ışığının içinde parlıyor.
-🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!
-👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!
-💰 Boss'a vurdukça para düşer.
+🎈 Yeni: Bombardıman Balonu! Arkandan gelip hayaletlere bomba yağdırır.
+🌍 Her ülkenin kendi hayaletleri, botu, yuvaları ve hareketli süsleri var.
+👹 Boss'lar artık bumerang, kanca, meteor ve kalkanla saldırıyor.
+💥 Yeni patlamalar: hayaletler saçılıyor, yerde soğuyan bir iz kalıyor.
+🔊 Yeni ses efektleri, toplu menü ve daha akıcı oyun.

@@ -1788,4 +1788,9 @@ I18N.es = {
   "🎈 Bombardıman balonu geliyor!": "🎈 ¡Llega el globo bombardero!",
   "🎈 Balon hazır!": "🎈 ¡Globo listo!",
   "Bombardıman Balonu": "Globo bombardero",
+  "🎈 Yeni: Bombardıman Balonu! Arkandan gelip hayaletlere bomba yağdırır.": "🎈 Nuevo: ¡Globo Bombardero! Llega por detrás y lanza bombas sobre los fantasmas.",
+  "🌍 Her ülkenin kendi hayaletleri, botu, yuvaları ve hareketli süsleri var.": "🌍 Cada país tiene sus propios fantasmas, robot ayudante, guaridas y adornos animados.",
+  "👹 Boss'lar artık bumerang, kanca, meteor ve kalkanla saldırıyor.": "👹 Los jefes ahora atacan con bumeranes, ganchos, meteoritos y escudos.",
+  "💥 Yeni patlamalar: hayaletler saçılıyor, yerde soğuyan bir iz kalıyor.": "💥 Nuevas explosiones: los fantasmas salen volando y en el suelo queda una marca que se enfría.",
+  "🔊 Yeni ses efektleri, toplu menü ve daha akıcı oyun.": "🔊 Nuevos efectos de sonido, un menú más ordenado y un juego más fluido.",
 };

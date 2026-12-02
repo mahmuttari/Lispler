@@ -1788,4 +1788,9 @@ I18N.zh = {
   "🎈 Bombardıman balonu geliyor!": "🎈 轰炸热气球来了！",
   "🎈 Balon hazır!": "🎈 热气球就绪！",
   "Bombardıman Balonu": "轰炸热气球",
+  "🎈 Yeni: Bombardıman Balonu! Arkandan gelip hayaletlere bomba yağdırır.": "🎈 新功能：轰炸气球！它从你身后飞来，向幽灵投下炸弹。",
+  "🌍 Her ülkenin kendi hayaletleri, botu, yuvaları ve hareketli süsleri var.": "🌍 每个国家都有专属的幽灵、助手机器人、幽灵巢穴和会动的装饰。",
+  "👹 Boss'lar artık bumerang, kanca, meteor ve kalkanla saldırıyor.": "👹 首领现在会用回旋镖、钩子、陨石和护盾进攻。",
+  "💥 Yeni patlamalar: hayaletler saçılıyor, yerde soğuyan bir iz kalıyor.": "💥 全新爆炸效果：幽灵四散飞出，地面留下慢慢冷却的焦痕。",
+  "🔊 Yeni ses efektleri, toplu menü ve daha akıcı oyun.": "🔊 全新音效、更整洁的菜单和更流畅的游戏体验。",
 };

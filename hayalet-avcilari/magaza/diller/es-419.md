@@ -44,7 +44,8 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-✨ En el menú, tu cazador ahora está sobre el pedestal, brillando bajo el foco.
-🎯 Apunta tus poderes: arrastra la bomba, el hielo, el rayo y el cohete adonde quieras.
-👑 Un fantasma especial en cada isla: con escudo, que se teletransporta, se divide, refleja… ¡cada uno tiene un punto débil!
-💰 Golpear al jefe suelta monedas.
+🎈 Nuevo: ¡Globo Bombardero! Llega por detrás y lanza bombas sobre los fantasmas.
+🌍 Cada país tiene sus propios fantasmas, robot ayudante, guaridas y adornos animados.
+👹 Los jefes ahora atacan con bumeranes, ganchos, meteoritos y escudos.
+💥 Nuevas explosiones: los fantasmas salen volando y en el suelo queda una marca que se enfría.
+🔊 Nuevos efectos de sonido, un menú más ordenado y un juego más fluido.

@@ -1788,4 +1788,9 @@ I18N.ar = {
   "🎈 Bombardıman balonu geliyor!": "🎈 منطاد القصف قادم!",
   "🎈 Balon hazır!": "🎈 المنطاد جاهز!",
   "Bombardıman Balonu": "منطاد القصف",
+  "🎈 Yeni: Bombardıman Balonu! Arkandan gelip hayaletlere bomba yağdırır.": "🎈 جديد: منطاد القصف! يأتي من خلفك ويُمطر الأشباح بالقنابل.",
+  "🌍 Her ülkenin kendi hayaletleri, botu, yuvaları ve hareketli süsleri var.": "🌍 لكل بلد أشباحه وروبوته المساعد وأوكار أشباحه وزيناته المتحركة.",
+  "👹 Boss'lar artık bumerang, kanca, meteor ve kalkanla saldırıyor.": "👹 الزعماء يهاجمون الآن بالبوميرانغ والخطاف والنيازك والدروع.",
+  "💥 Yeni patlamalar: hayaletler saçılıyor, yerde soğuyan bir iz kalıyor.": "💥 انفجارات جديدة: تتطاير الأشباح ويبقى على الأرض أثر يبرد ببطء.",
+  "🔊 Yeni ses efektleri, toplu menü ve daha akıcı oyun.": "🔊 مؤثرات صوتية جديدة وقائمة أكثر ترتيبًا ولعب أكثر سلاسة.",
 };

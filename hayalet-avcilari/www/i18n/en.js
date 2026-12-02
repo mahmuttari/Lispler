@@ -1788,4 +1788,9 @@ I18N.en = {
   "🎈 Bombardıman balonu geliyor!": "🎈 Bomber balloon incoming!",
   "🎈 Balon hazır!": "🎈 Balloon ready!",
   "Bombardıman Balonu": "Bomber Balloon",
+  "🎈 Yeni: Bombardıman Balonu! Arkandan gelip hayaletlere bomba yağdırır.": "🎈 New: Bomber Balloon! It flies in behind you and rains bombs on the ghosts.",
+  "🌍 Her ülkenin kendi hayaletleri, botu, yuvaları ve hareketli süsleri var.": "🌍 Every country has its own ghosts, helper bot, ghost lairs and moving decorations.",
+  "👹 Boss'lar artık bumerang, kanca, meteor ve kalkanla saldırıyor.": "👹 Bosses now attack with boomerangs, hooks, meteors and shields.",
+  "💥 Yeni patlamalar: hayaletler saçılıyor, yerde soğuyan bir iz kalıyor.": "💥 New explosions: ghosts scatter and a cooling scorch mark stays on the ground.",
+  "🔊 Yeni ses efektleri, toplu menü ve daha akıcı oyun.": "🔊 New sound effects, a tidier menu and smoother play.",
 };

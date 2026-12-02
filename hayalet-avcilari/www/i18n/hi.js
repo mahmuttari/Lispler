@@ -1788,4 +1788,9 @@ I18N.hi = {
   "🎈 Bombardıman balonu geliyor!": "🎈 बमवर्षक गुब्बारा आ रहा है!",
   "🎈 Balon hazır!": "🎈 गुब्बारा तैयार!",
   "Bombardıman Balonu": "बमवर्षक गुब्बारा",
+  "🎈 Yeni: Bombardıman Balonu! Arkandan gelip hayaletlere bomba yağdırır.": "🎈 नया: बॉम्बर गुब्बारा! यह आपके पीछे से आकर भूतों पर बम बरसाता है।",
+  "🌍 Her ülkenin kendi hayaletleri, botu, yuvaları ve hareketli süsleri var.": "🌍 हर देश के अपने भूत, सहायक बॉट, भूतों के ठिकाने और चलती-फिरती सजावटें हैं।",
+  "👹 Boss'lar artık bumerang, kanca, meteor ve kalkanla saldırıyor.": "👹 बॉस अब बूमरैंग, हुक, उल्कापिंड और ढाल से हमला करते हैं।",
+  "💥 Yeni patlamalar: hayaletler saçılıyor, yerde soğuyan bir iz kalıyor.": "💥 नए धमाके: भूत बिखर जाते हैं और ज़मीन पर धीरे-धीरे ठंडा होता निशान रह जाता है।",
+  "🔊 Yeni ses efektleri, toplu menü ve daha akıcı oyun.": "🔊 नए साउंड इफ़ेक्ट, साफ़-सुथरा मेनू और ज़्यादा सहज गेमप्ले।",
 };

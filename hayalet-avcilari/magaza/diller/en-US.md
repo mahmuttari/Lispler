@@ -44,7 +44,8 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-✨ On the menu, your hunter now stands on the pedestal, glowing in the spotlight.
-🎯 Aim your powers: drag the bomb, freeze, lightning and rocket to exactly where you want!
-👑 A special ghost on every island: shielded, teleporting, splitting, mirrored… each has a weak spot!
-💰 Hitting the boss drops coins.
+🎈 New: Bomber Balloon! It flies in behind you and rains bombs on the ghosts.
+🌍 Every country has its own ghosts, helper bot, ghost lairs and moving decorations.
+👹 Bosses now attack with boomerangs, hooks, meteors and shields.
+💥 New explosions: ghosts scatter and a cooling scorch mark stays on the ground.
+🔊 New sound effects, a tidier menu and smoother play.

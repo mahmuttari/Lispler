@@ -53,6 +53,8 @@ def kur():
 
     O.kontur(ana[:2] + ana[2:], 0.5)
     O.grupla(ana + d + tank + dam)
+    # NML1: görünen namlu ağzı (iki namlunun ağız halkalarının ön yüzü (x = 28.4 + 0.6) arasındaki orta nokta; sarkan damlalar süstür)
+    O.namlu_ucu((29.05, 0, 3.4))
 
 
 def main():

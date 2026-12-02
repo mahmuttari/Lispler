@@ -2506,7 +2506,7 @@ function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPh
       charKey, costumeIdx, x: 0, y: 0, size, aci: aci3d,
       yuruyor: isWalking, kosuyor: false, walkPhase, shootRecoil,
       aimRaise, nisan: aimRaise > 0.4, gunKey, kimlik, ozel: ozel3d || undefined, sadeceOnbellek,
-    })) { ctx.restore(); return; }
+    })) { ucNamluAlevi(ctx, kimlik, s, shootRecoil); ctx.restore(); return; } // NML1: alev görünen namlu ucunda
   }
 
   // ChatGPT 3D karakter kareleri (A paftaları, gorsel.js): gövde kare kare resimden, silah koddan (nişan, geri tepme)
@@ -6000,7 +6000,7 @@ const UZAK_GUC_DESEN = {
 // Uzaktaki oyuncuların atışları yalnız görüntüdür (hasarı kendi cihazları host'a bildirir): en yakın hayalete
 // karakterinin atış aralığıyla mermi uçar, silahı kalkar — arkadaşın savaştığı görülür
 function uzaktakiAtislar(dt, simdi) {
-  for (const rp of Object.values(online.remotePlayers)) {
+  for (const [uid, rp] of Object.entries(online.remotePlayers)) {
     if (!rp || rp.dead || typeof rp.x !== "number") { if (rp) rp.aimRaise = 0; continue; }
     const c = CHARACTERS[rp.charKey] || CHARACTERS.kinkin;
     let hedef = null, en = c.baseRange * 1.25;
@@ -6024,10 +6024,15 @@ function uzaktakiAtislar(dt, simdi) {
       rp.sonAtis = simdi;
       rp.recoil = 1;
       const a0 = Math.atan2(hedef.y - rp.y, hedef.x - rp.x);
+      // NML1: görsel mermi öbür oyuncunun görünen namlu ucundan çıkar (ağdan yeni alan gelmez; yerelde hesaplanır)
+      const mz = namluDuvarKontrol(rp.x, rp.y, atisNoktasi({
+        kimlik: uid, charKey: rp.charKey || "kinkin", costumeIdx: rp.costumeIdx || 0, gunKey: "", size: 70,
+        x: rp.x, y: rp.y, aci3d: Math.atan2(hedef.x - rp.x, hedef.y - rp.y), bakisSol: hedef.x < rp.x, walk: rp.yurume || 0,
+      }));
       for (const off of ((gucAcik && UZAK_GUC_DESEN[rp.charKey]) || UZAK_TEK_ATIS)) {
         const a = a0 + off;
         game.projectiles.push({
-          x: rp.x, y: rp.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
+          x: mz.x, y: mz.y, yeni: true, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
           life: Math.min(1.5, en / 480 + 0.15), dmg: 0, charKey: rp.charKey, gorsel: true,
         });
       }
@@ -8716,6 +8721,7 @@ function oyuncuCiz(...a) {
 }
 
 function update(dt, now) {
+  game._sonDt = dt; // NML1: atış anında çizilecek geri tepme (1 − dt·6) için
   if (typeof audio !== "undefined" && audio.ortamGuncelle) audio.ortamGuncelle(); // SES1: şelale/lav döngüleri
   if (typeof yuvaCanlilariGuncelle === "function") yuvaCanlilariGuncelle(dt); // YUV1: yuva fareleri/yarasaları
   if (typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
@@ -9256,8 +9262,8 @@ function update(dt, now) {
   for (let i = game.projectiles.length - 1; i >= 0; i--) {
     const p = game.projectiles[i];
     if (p.homing) steerHoming(p, dt);
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
+    if (p.yeni) p.yeni = false; // NML1: doğduğu karede ilerlemez (ilk çizim namlu ucunda)
+    else { p.x += p.vx * dt; p.y += p.vy * dt; }
     if (typeof aeMermiIziGuncelle === "function") aeMermiIziGuncelle(p); // kısa iz (en çok 4 nokta)
     // Oyuncu mermisi görünür alanın (24 px pay) dışına çıkınca silinir; ekran dışına hasar gitmez
     if (p.oyuncuMermisi && gorunurPencereDisi(p.x, p.y)) {
@@ -10194,6 +10200,77 @@ function efsaneKutlama() {
   if (typeof animEfektEkle === "function") animEfektEkle("kare", x, y, { ad: "efsane-parilti", sure: 0.6, boyut: 90 });
 }
 
+// ===== NML1: mermi doğum noktası = görünen namlu ucu =====
+// 3D avcı çiziliyorsa pişmiş atış duruşunun namlu ucu (UcAvci.namluAtis: önbellekten okunur, atışta hesap yok); 3D yoksa
+// (2D yedek) silahın çizim uzunluğuyla aynı ofset (drawCharWeapon / drawGunInHand dönüşümleri). Namlu alevi aynı noktada çizilir.
+// Kodla çizilen karakter silahlarında namlu ucu: [yerel çevirme x, y, yerel dönme, uç x, uç y] (s birimi; drawCharWeapon'daki dallar)
+const SILAH2D_KOD_UC = {
+  kinkin: [28, 8, 0, 19, 0.5], veryi: [26, 6, -0.35, 0, -10], mark: [30, 6, 0, 20, 0], ponko: [28, 8, 0.1, 18, 0],
+  gul: [28, 4, 0, 7, 0], rani: [28, 8, 0, 0, -3], fanatik: [28, 8, 0.4, -5, 35.2], kornet: [28, -2, -0.15, 0, -16],
+  silsen: [28, 4, -0.2, 0, -26], sercin: [28, 6, -0.5, 11, -6],
+};
+// Kodla çizilen dükkân silahlarında (resim yokken) namlu ucu: [x, y] (drawGunShape'teki ölçülerle, s birimi)
+const SILAH2D_DUKKAN_KOD_UC = { baloncuk: [19, -2], lazer: [23, -2.5], yesil: [15, -2], pompali: [24, -2.5], bazuka: [24, -3] };
+// Silahın 2D çiziminde namlu ucu, avcının çizim noktasına göre (aim: nişan 0..1, rec: geri tepme 0..1, swing: yürüyüş salınımı)
+function silahUc2D(charKey, gunKey, s, aim, rec, swing) {
+  const sway = (swing || 0) * 0.06;
+  let tx = 26 * s, ty = 8 * s, rot = sway, ux = 0, uy = 0;
+  if (gunKey) { // drawGunInHand: translate(26s, 8s) rotate(sway), drawGunShape(s * 0.9)
+    const k = s * 0.9;
+    const kutu = typeof SILAH_KUTU !== "undefined" ? SILAH_KUTU[gunKey] : null;
+    if (typeof silah3d === "function" && silah3d(gunKey)) ux = (SILAH3D_DUKKAN[gunKey] || 22) * k;
+    else if (kutu && typeof gorsel === "function" && gorsel(`silah-${gunKey}`)) { ux = (kutu[0] + kutu[2]) * k; uy = (kutu[1] + kutu[3] / 2) * k; }
+    else { const u = SILAH2D_DUKKAN_KOD_UC[gunKey] || [22, 0]; ux = u[0] * k; uy = u[1] * k; }
+  } else if (typeof silah3d === "function" && silah3d(charKey) && !(typeof _karKodla !== "undefined" && _karKodla)) {
+    ux = (SILAH3D_UZUNLUK[charKey] || 22) * s; // resim: tutma yeri elde, namlu ucu resmin sağ kenarı
+  } else {
+    const k = SILAH2D_KOD_UC[charKey];
+    if (k) { tx = k[0] * s; ty = k[1] * s; rot = k[2] + sway * (charKey === "fanatik" ? 2 : 1); ux = k[3] * s; uy = k[4] * s; }
+    else ux = 22 * s;
+  }
+  const c1 = Math.cos(rot), s1 = Math.sin(rot);
+  const qx = tx + ux * c1 - uy * s1, qy = ty + ux * s1 + uy * c1;
+  const base = 0.85 * (1 - aim) - 0.35 * rec; // omuz pivotu (18s, 2s) etrafında nişan/geri tepme dönüşü
+  const px = 18 * s, py = 2 * s, c2 = Math.cos(base), s2 = Math.sin(base);
+  return { x: px + (qx - px) * c2 - (qy - py) * s2, y: py + (qx - px) * s2 + (qy - py) * c2 };
+}
+// Atış anında namlu ucunun dünya noktası. o: { kimlik, charKey, costumeIdx, gunKey, size, x, y, aci3d (hedefe bakış, atan2(dx, dy)),
+// bakisSol, walk }. Atıştan sonraki karede çizilecek duruş: nişan 1, geri tepme ~1.
+function atisNoktasi(o) {
+  const uc = typeof window !== "undefined" ? window.UcAvci : null;
+  const uc3d = !!(uc && uc.hazir && typeof uc.destek === "function" && uc.destek() && (typeof _karKodla === "undefined" || !_karKodla));
+  if (uc3d) {
+    const n = uc.namluAtis ? uc.namluAtis(o.kimlik, o.aci3d, 1 - (game._sonDt || 0.016) * 6) : null; // atıştan sonra çizilecek geri tepme
+    if (n) return { x: o.x + n.x, y: o.y + n.y };
+    const a = Number.isFinite(o.aci3d) ? o.aci3d : 0.5; // 3D çiziliyor ama duruş bilgisi yok (ilk kare): bakış yönünde yaklaşık
+    return { x: o.x + Math.sin(a) * 22, y: o.y + Math.cos(a) * 12 - 8 };
+  }
+  const s = (o.size || 70) / 100;
+  const swing = o.walk > 0 ? Math.sin(o.walk * 12) : 0;
+  const u = silahUc2D(o.charKey, o.gunKey || "", s, 1, 0.9, swing);
+  const aynala = !!o.bakisSol && typeof karakter3dHazir === "function" && karakter3dHazir(o.charKey, o.costumeIdx || 0);
+  return { x: o.x + (aynala ? -u.x : u.x), y: o.y + u.y };
+}
+// Namlu ucu duvarın içine düşerse (oyuncu duvara yaslanmışken) mermi, oyuncu ile namlu ucu arasındaki en uzak boş noktadan çıkar
+function namluDuvarKontrol(px, py, m) {
+  if (!collidesWalls(m.x, m.y, 4)) return m;
+  for (const t of [0.75, 0.5, 0.25]) {
+    const x = px + (m.x - px) * t, y = py + (m.y - py) * t;
+    if (!collidesWalls(x, y, 4)) return { x, y };
+  }
+  return { x: px, y: py };
+}
+// 3D avcıda namlu alevi (vurus kareleri) görünen namlu ucunda; 2D yedekte drawCharWeapon / drawGunInHand kendi çizer
+function ucNamluAlevi(ctx, kimlik, s, shootRecoil) {
+  if (!(shootRecoil > 0.6) || typeof namluAlevi !== "function" || !window.UcAvci || !window.UcAvci.namluYerel) return;
+  const n = window.UcAvci.namluYerel(kimlik);
+  if (!n) return;
+  ctx.save();
+  ctx.translate(n.x, n.y);
+  namluAlevi(ctx, s, shootRecoil, 0);
+  ctx.restore();
+}
+
 function fireProjectile(target) {
   game.shotCount = (game.shotCount || 0) + 1;
   const yildizBuyuk = game.player.gun === "yildiz" && game.shotCount % 5 === 0;
@@ -10203,6 +10280,11 @@ function fireProjectile(target) {
   const gun = GUNS[game.player.gun];
   const speed = gun ? gun.speed : 480;
   const baseAng = Math.atan2(dy, dx);
+  // NML1: mermi görünen namlu ucundan çıkar (karakter merkezinden değil)
+  const mz = namluDuvarKontrol(game.player.x, game.player.y, atisNoktasi({
+    kimlik: "ben", charKey: game.player.charKey, costumeIdx: game.player.costumeIdx || 0, gunKey: game.player.gun || "", size: 70,
+    x: game.player.x, y: game.player.y, aci3d: Math.atan2(dx, dy), bakisSol: dx < 0, walk: game.player.walkTimer || 0,
+  }));
   const power = getActivePower();
   // Güç ve silah hasar çarpanları çarpılmaz, toplanır: Veryi (×3) + Bazuka (×3) → ×5
   let dmgCarpani = 1;
@@ -10222,11 +10304,12 @@ function fireProjectile(target) {
     for (const goff of gunOffsets) {
       const a = baseAng + off + goff;
       // Yeşil Çiftli: namlunun iki yanından paralel iki mermi
-      const yanlar = (gun && gun.twin) ? [-6, 6] : [0];
+      const yanlar = (gun && gun.twin) ? [-3.5, 3.5] : [0]; // NML1: iki namlunun ağzı arası (model: ±3.3 birim)
       for (const yan of yanlar) {
         game.projectiles.push({
-          x: game.player.x - Math.sin(a) * yan,
-          y: game.player.y + Math.cos(a) * yan,
+          x: mz.x - Math.sin(a) * yan,
+          y: mz.y + Math.cos(a) * yan,
+          yeni: true, // ilk karede namlu ucunda görünsün: doğduğu karede ilerletilmez
           vx: Math.cos(a) * speed,
           vy: Math.sin(a) * speed,
           life: homing ? 2.2 : ((gun && gun.life) || 1.5),
@@ -10629,8 +10712,13 @@ function updateBot(dt, now, b = game.bot) {
   b.aimRaise = hedef ? Math.min(1, b.aimRaise + dt * 6) : Math.max(0, b.aimRaise - dt * 4);
   if (hedef && now - b.lastFire >= 750) {
     const a = Math.atan2(hedef.y - b.y, hedef.x - b.x);
+    // NML1: bot mermisi de botun görünen namlu ucundan çıkar (bot oyuncuya bakar: drawBot ile aynı açı)
+    const mz = namluDuvarKontrol(b.x, b.y, atisNoktasi({
+      kimlik: "bot", charKey: "bot", costumeIdx: 0, gunKey: "", size: 62, x: b.x, y: b.y,
+      aci3d: Math.atan2(P.x - b.x, P.y - b.y), bakisSol: P.x < b.x, walk: b.walkTimer || 0,
+    }));
     game.projectiles.push({
-      x: b.x, y: b.y, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460, life: 1.2,
+      x: mz.x, y: mz.y, yeni: true, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460, life: 1.2,
       dmg: 1 + Math.floor(game.level / 5), charKey: "bot",
     });
     b.lastFire = now;
@@ -10739,7 +10827,7 @@ function drawBot(ctx, b) {
       yuruyor: b.walkTimer > 0, walkPhase: b.walkTimer,
       aimRaise: b.aimRaise || 0, nisan: (b.aimRaise || 0) > 0.4,
       shootRecoil: b.shootRecoil || 0, kimlik: "bot", ulke: turKodu || undefined,
-    })) { ctx.restore(); botEtiketi(ctx, b); return; }
+    })) { ucNamluAlevi(ctx, "bot", s, b.shootRecoil || 0); ctx.restore(); botEtiketi(ctx, b); return; }
   }
   // ChatGPT bot resmi: gövde resimden, etiket yine burada; vuruş parlaması resmin üstüne
   if (typeof gorselKutuya === "function" && typeof gorsel === "function" && gorsel(ukBot || "bot")) {

@@ -301,12 +301,72 @@ function bazukaSilahKur() {
 // Model uzayı: namlu +X, yukarı +Z (Blender; glTF'de +X, +Y), tutma yeri başlangıç noktasında, 1 birim = 1 oyun birimi.
 // Oyunda namlu yerel -Y, yukarı +Z: (x, y, z)_glTF → (-z, -x, y)_oyun.
 const GLB_SILAH = {
-  baloncuk: { namlu: [31, 3] },
-  lazer: { namlu: [33, 4] },
-  yesil: { namlu: [29.5, 3.4] },
-  pompali: { namlu: [29.5, 4.2] },
-  bazuka: { namlu: [36, 0] },
+  // namlu: [namlu ekseninde uç, yükseklik]; modelde 'namlu_ucu' düğümü varsa o kullanılır, bunlar düğüm yoksa yedektir (NML1)
+  baloncuk: { namlu: [22.7, 3] },
+  lazer: { namlu: [34, 4] },
+  yesil: { namlu: [29.05, 3.4] },
+  pompali: { namlu: [29.05, 4.2] },
+  bazuka: { namlu: [39.45, 0] },
 };
+// ===== NML1: namlu ucu =====
+// Mermi ve namlu alevi silahın görünen ucundan çıkar. Kodla kurulan silahlarda namlu noktası elle yazılmış bir tahmindi
+// (silahtan 3-8 birim önde ya da geride); burada silah geometrisinin namlu hattındaki ilk yüzeyine oturtulur (ışın), hat
+// geometriye değmezse (çatal gibi) namlu eksenindeki en uç köşeye. GLB silahlarda modelin 'namlu_ucu' düğümü kullanılır.
+const _ucIsin = new THREE.Raycaster();
+const _ucV = new THREE.Vector3();
+function silahUcuBul(s) {
+  if (!s || !s.grup || !s.namlu || s.ucBulundu) return s;
+  s.ucBulundu = true;
+  const g = s.grup, n = s.namlu;
+  g.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+  const yerel = n.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv); // silah grubu çerçevesi
+  const ek = [yerel.x, yerel.y, yerel.z];
+  const e = ek.map(Math.abs).indexOf(Math.max(...ek.map(Math.abs)));
+  const isr = Math.sign(ek[e]) || 1;
+  const yan = [(e + 1) % 3, (e + 2) % 3];
+  // 1) ışın: namlu hattının önünden silaha doğru
+  const bas = [ek[0], ek[1], ek[2]];
+  bas[e] = isr * (Math.abs(ek[e]) + 40);
+  const yon = [0, 0, 0]; yon[e] = -isr;
+  _ucIsin.set(new THREE.Vector3(...bas).applyMatrix4(g.matrixWorld),
+    new THREE.Vector3(...yon).transformDirection(g.matrixWorld));
+  _ucIsin.far = 400;
+  let uc = -Infinity;
+  for (const h of _ucIsin.intersectObject(g, true)) {
+    if (h.object.userData.sus !== undefined) continue;
+    uc = h.point.clone().applyMatrix4(inv).getComponent(e) * isr;
+    break;
+  }
+  // 2) hattın 4 birim çevresindeki en uç köşe: çift namlu gibi hat iki namlunun arasından geçince ışın geride bir yüzeye
+  // çarpar; köşe taraması namlu ağızlarını yakalar. İkisinden öndeki alınır.
+  let enKose = -Infinity;
+  const v = new THREE.Vector3();
+  g.traverse((m) => {
+    if (!m.isMesh || m.userData.sus !== undefined || !m.geometry.attributes.position) return;
+    const pos = m.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv);
+      const a = [v.x, v.y, v.z];
+      if (Math.hypot(a[yan[0]] - ek[yan[0]], a[yan[1]] - ek[yan[1]]) > 4) continue;
+      if (a[e] * isr > enKose) enKose = a[e] * isr;
+    }
+  });
+  uc = Math.max(uc, enKose);
+  const nokta = Number.isFinite(uc) ? new THREE.Vector3().setComponent(e, uc * isr) : null;
+  if (!nokta) return s; // geometri yok: elle yazılan nokta kalır
+  const yeni = [ek[0], ek[1], ek[2]];
+  yeni[e] = nokta.getComponent(e);
+  _ucV.set(yeni[0], yeni[1], yeni[2]).applyMatrix4(g.matrixWorld);
+  if (n.parent) n.parent.worldToLocal(_ucV);
+  n.position.copy(_ucV);
+  return s;
+}
+// Efsane süsü (namlu ucundaki parlama küreleri): namlu noktası değişince (GLB geldi) süsler yeniden hizalanır.
+function susHizala(s) {
+  const n = s.namlu;
+  for (const c of s.grup.children) if (c.userData.sus !== undefined) c.position.set(c.position.x, n.position.y - c.userData.sus, n.position.z);
+}
 const _glbModel = new Map();    // anahtar -> hazır model (şablon) | null (yüklenemedi)
 const _glbBekleyen = new Map(); // anahtar -> Promise
 const _glbSilahlar = [];        // {s, anahtar, yedek, uygulandi}: yerinde değiştirilebilen silah nesneleri
@@ -357,10 +417,24 @@ function glbUygula(kayit) {
   const kopya = m.clone(true);
   kopya.name = "glbSilah";
   s.grup.add(kopya);
-  const [nx, nz] = GLB_SILAH[kayit.anahtar].namlu;
+  // NML1: namlu ucu = modelin 'namlu_ucu' düğümü (Blender'da boş nesne); düğüm yoksa sabit nokta, sonra geometriden bulunur
+  s.grup.updateWorldMatrix(true, true);
+  const dugum = kopya.getObjectByName("namlu_ucu");
   if (s.namlu.parent) s.namlu.parent.remove(s.namlu);
-  s.namlu.position.set(0, -nx, nz);
   s.grup.add(s.namlu);
+  if (dugum) {
+    const v = dugum.getWorldPosition(new THREE.Vector3());
+    dugum.removeFromParent();
+    s.grup.worldToLocal(v);
+    s.namlu.position.copy(v);
+    s.ucBulundu = true;
+  } else {
+    const [nx, nz] = GLB_SILAH[kayit.anahtar].namlu;
+    s.namlu.position.set(0, -nx, nz);
+    s.ucBulundu = false;
+    silahUcuBul(s);
+  }
+  susHizala(s);
   return true;
 }
 function glbDegistir(anahtar) {
@@ -384,8 +458,13 @@ function glbBagla(s, anahtar) {
 function altinBant(r, kalin, renk, y, z) {
   return silindir(r, r, kalin, renk, 0, y, z);
 }
+function susKure(s, r, renk, x, ek) {
+  const k = kure(r, renk, x, s.namlu.position.y - ek, s.namlu.position.z, renk);
+  k.userData.sus = ek; // NML1: namlu ucuna göre ek birim önde; ışın/uç hesabına katılmaz
+  s.grup.add(k);
+}
 function efsaneSilahParlak(s, renk, ek = 3) {
-  s.grup.add(kure(3.8, renk, 0, s.namlu.position.y - ek, s.namlu.position.z, renk));
+  susKure(s, 3.8, renk, 0, ek);
   return s;
 }
 function silahDukkanKur(gunKey) {
@@ -393,6 +472,7 @@ function silahDukkanKur(gunKey) {
   if (!s) return s;
   s.grup.userData.gunKey = gunKey; // efsane silahta dıştaki anahtar kalır (iç çağrı önce yazar)
   if (GLB_SILAH[gunKey]) glbBagla(s, gunKey);
+  silahUcuBul(s); // GLB henüz gelmediyse (kod yedeği) namlu geometrinin ucuna oturur; GLB uygulandıysa dokunmaz
   return s;
 }
 function silahDukkanKurKod(gunKey) {
@@ -414,7 +494,7 @@ function silahDukkanKurKod(gunKey) {
     }
     case "gokkusagi": {
       const s = silahDukkanKur("lazer");
-      for (const [x, renk] of [[-2.6, "#ef4444"], [0, "#22c55e"], [2.6, "#3b82f6"]]) s.grup.add(kure(2.2, renk, x, s.namlu.position.y - 3.5, s.namlu.position.z, renk));
+      for (const [x, renk] of [[-2.6, "#ef4444"], [0, "#22c55e"], [2.6, "#3b82f6"]]) susKure(s, 2.2, renk, x, 3.5);
       return s;
     }
     default: return null;
@@ -866,7 +946,7 @@ function kinkinIskelet(costumeIdx, gunKey) {
     return { omuz, kol, el };
   };
   const sag = kolKur(1), sol = kolKur(-1);
-  const silah = (gunKey && silahDukkanKur(gunKey)) || kinkinSilahKur();
+  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || kinkinSilahKur());
   sag.el.add(silah.grup);
 
   // Bacaklar: bol kargo pantolon, cep, kalın bot (konç, burun, taban, kayış)
@@ -1050,7 +1130,7 @@ function yumKur(charKey, costumeIdx, gunKey, T) {
     return { omuz, kol, el };
   };
   const sag = kolKur(1), sol = kolKur(-1);
-  const silah = (gunKey && silahDukkanKur(gunKey)) || T.silah(c);
+  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || T.silah(c));
   sag.el.add(silah.grup);
 
   // Bacaklar
@@ -2102,7 +2182,7 @@ function iskelet(charKey, costumeIdx, gunKey) {
   kolSag.add(konturla(kutu(8, 21, 8, kolRenk, 0, -10, 0), 1.05));
   const elSag = grup(0, -20, 0); kolSag.add(elSag);
   elSag.add(kutu(9, 9, 9, elRenk, 0, -2, 0)); // sağ yumruk (silah burada)
-  const silah = (gunKey && silahDukkanKur(gunKey)) || (K.silah ? K.silah(r, costumeIdx) : silahKur(charKey));
+  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || (K.silah ? K.silah(r, costumeIdx) : silahKur(charKey)));
   elSag.add(silah.grup);
 
   const omuzSol = grup(-15, 24, 0); govde.add(omuzSol);
@@ -2702,7 +2782,7 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   const s = {
     canvas: cv, charKey, costumeIdx, gunKey: gunKey || "", dir, poz, nisan: !!nisan, kare, boyut,
     ayakX, altPx: yerPx, ox: sx, oy: sy, w: sw, h: sh, tabanSag: tabanPx(rig.bacakSag), tabanSol: tabanPx(rig.bacakSol),
-    namluX0: pxX(m.x) - sx, namluY0: pxY(m.y) - sy,
+    namluX0: (m.x + 1) / 2 * boyut - sx, namluY0: (1 - m.y) / 2 * boyut - sy, // NML1: project() zoom'u içerir; pxX'teki ikinci z çarpımı uygulanmaz
     olcek, refS: sRef, kkBoy: kk.alt - kk.ust, izH: Math.max(1, altPx - ustPx),
   };
   return s;
@@ -2725,6 +2805,7 @@ function isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir) 
   }
   const skor = (g) => {
     const dd = yakinDir(g.dir);
+    if (g.poz === "shoot") return -5000 + dd * 10; // NML1: mermi doğum noktası atış duruşundan okunur; 32 duruş (16 yön × 2) en başta pişer
     return (dd > 2 ? 1000 : 0) + (g.nisan === !!nisan ? 0 : 100) + dd * 10 + g.pi;
   };
   liste.sort((a, b) => skor(a) - skor(b) || a.kare - b.kare);
@@ -2924,6 +3005,7 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
   const kare = kareAl(poz, secenek, rec, simdi);
   const anahtar = anahtarYap(charKey, costumeIdx, gunKey, dir, poz, nisan, kare, boyut);
   const sRef = size / 100;
+  d.sSon = { charKey, costumeIdx, gunKey, sRef, kk, boyut, ms: simdi }; // NML1: namluAtis bu avcının son çizim bilgisini kullanır
   // Sınama için: önbelleksiz canlı kare (kırpılmamış tam tuval) aynı konuma basılır.
   if (secenek._canli) {
     const c = modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk, true);
@@ -3118,7 +3200,7 @@ function ciz(ctx, o) {
   ctx.drawImage(d.onbellek, dx, dy, n * olcek, n * olcek);
   // Namlu ucunun yerel ve ekran (ctx dönüşümü uygulanmış) noktası
   const m = new THREE.Vector3(); rig.namlu.getWorldPosition(m); m.project(kamera);
-  const mx0 = pxX(m.x) * olcek, my0 = pxY(m.y) * olcek;
+  const mx0 = (m.x + 1) / 2 * n * olcek, my0 = (1 - m.y) / 2 * n * olcek; // NML1: project() zoom'u içerir (ikinci z çarpımı yok)
   namluYaz(ctx, d, dx + mx0, dy + my0);
   // Önbellek yerleşimi: sonraki (çizilmeyen) karelerde güncel x/y ile yeniden konumlanır.
   d.gBoyut = size; d.gAyakX = ayakX; d.gAltPx = yerPx; d.gOlcek = olcek; d.gN = n;
@@ -3135,6 +3217,42 @@ function ayaklar(kimlik) {
 function namlu(kimlik) {
   const d = durumlar.get(kimlik || "ben");
   return d && d.namluEkran ? { x: d.namluEkran.x, y: d.namluEkran.y } : null;
+}
+// NML1: son çizilen karedeki namlu ucu, avcının çizim noktasına (oyun dünyasında x, y) göre (ctx birimi; ekran değil).
+function namluYerel(kimlik) {
+  const d = durumlar.get(kimlik || "ben");
+  return d && d.namluYerel ? { x: d.namluYerel.x, y: d.namluYerel.y } : null;
+}
+// Pişmiş duruşun namlu ucu, avcının çizim noktasına göre: oyunCiz'deki bas() ile aynı yerleşim (x = y = 0).
+function namluKonum(s, sRef, kk) {
+  const oran = sRef / s.refS, kkBoy = kk.alt - kk.ust;
+  const olcek = (s.kkBoy === kkBoy ? s.olcek : (kkBoy * s.refS * 1.06 * 0.92) / s.izH) * oran;
+  return { x: (s.ox + s.namluX0 - s.ayakX) * olcek, y: kk.alt * sRef + (s.oy + s.namluY0 - s.altPx) * olcek };
+}
+// NML1: bir sonraki karede çizilecek ATIŞ duruşunun (poz shoot, kare 1, nişanlı) namlu ucu. Mermi doğum noktası bu olur:
+// ilk karede mermi görünen namlu ucunda belirir. Bakış yönü bir kare sonraki yumuşatılmış açıdan (hedefAci verilirse ona
+// doğru en çok 12 rad/sn) alınır. Duruş pişmiş önbellekten okunur (pahalı hesap yok); yoksa eksik duruş ısınma kuyruğuna
+// alınır ve son çizilen namlu noktası döner. Avcı 3D çizilmiyorsa (son çizim 1 sn'den eski) null.
+function namluAtis(kimlik, hedefAci, rec) {
+  const d = durumlar.get(kimlik || "ben");
+  const e = d && d.sSon;
+  if (!e || !hazir || kapali || performance.now() - e.ms > 1000) return null;
+  let aci = d.aci;
+  if (Number.isFinite(hedefAci) && Number.isFinite(aci)) {
+    const fark = aciFarki(hedefAci - aci);
+    aci += Math.min(Math.abs(fark), 12 / 60) * Math.sign(fark);
+  }
+  const dir = dirAl(Number.isFinite(aci) ? aci : 0.5);
+  const kare = rec !== undefined && !(rec > 0.8) ? 0 : 1; // kareAl: geri tepme > 0,8 → kare 1; yavaş karede (dt büyük) kare 0 çizilir
+  const s = _onbellek.get(anahtarYap(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", true, kare, e.boyut));
+  if (s) return { ...namluKonum(s, e.sRef, e.kk), tam: true };
+  // yoksa ±1 yönlü (22,5°) pişmiş atış duruşu: namlu ucu birkaç px kayar ama doğru silah ve duruştur
+  for (const dd of [1, -1]) {
+    const y = _onbellek.get(anahtarYap(e.charKey, e.costumeIdx, e.gunKey || "", (dir + dd + DIR_SAY) % DIR_SAY, "shoot", true, kare, e.boyut));
+    if (y) { hafifIste(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", kare, true, e.boyut, e.sRef, e.kk); return { ...namluKonum(y, e.sRef, e.kk), tam: false }; }
+  }
+  hafifIste(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", kare, true, e.boyut, e.sRef, e.kk);
+  return d.namluYerel ? { x: d.namluYerel.x, y: d.namluYerel.y, tam: false } : null;
 }
 
 function kapat() {
@@ -3261,6 +3379,74 @@ const api = {
       yedek: [..._glbModel].filter((e) => !e[1]).map((e) => e[0]),
       uygulanan: _glbSilahlar.filter((k) => k.uygulandi).length,
     }),
+    // NML1: namlu noktası ile görünen namlu ucunun (silah geometrisinin namlu hattındaki en uç noktası) ekran farkı.
+    // gercekYerel verilirse (oyun yerel [x, y, z], silah grubu çerçevesi) görünen uç o noktadır (GLB: Blender'daki namlu ağzı).
+    namluOlc: (charKey, costumeIdx, gunKey, dir, poz, nisan, gercekYerel, sRefGirdi, kareGirdi) => {
+      const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 };
+      const pz = poz || "shoot";
+      const sRef = sRefGirdi || 0.7;
+      const c = modelPise(charKey, costumeIdx, gunKey || "", dir, pz, kareGirdi !== undefined ? kareGirdi : (pz === "shoot" ? 1 : 0), nisan !== false, 160, sRef, kk, true);
+      const rig = rigAl(charKey, costumeIdx, gunKey || "");
+      const sg = rig.silahGrup;
+      sg.updateWorldMatrix(true, true);
+      const inv = new THREE.Matrix4().copy(sg.matrixWorld).invert();
+      const nm = rig.namlu.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
+      const ek = [nm.x, nm.y, nm.z];
+      const e = ek.map(Math.abs).indexOf(Math.max(...ek.map(Math.abs)));
+      const isr = Math.sign(ek[e]) || 1;
+      let gercek;
+      if (gercekYerel) gercek = new THREE.Vector3(...gercekYerel);
+      else {
+        let en = -Infinity;
+        const v = new THREE.Vector3();
+        const yan = [(e + 1) % 3, (e + 2) % 3];
+        const liste = [];
+        sg.traverse((m) => {
+          if (!m.isMesh || m.userData.sus || !m.geometry.attributes.position) return;
+          const pos = m.geometry.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv);
+            const a = [v.x, v.y, v.z];
+            if (Math.hypot(a[yan[0]] - ek[yan[0]], a[yan[1]] - ek[yan[1]]) > 5) continue;
+            const t = a[e] * isr;
+            if (t > en) en = t;
+            liste.push(a);
+          }
+        });
+        const dilim = liste.filter((a) => a[e] * isr >= en - 1.2);
+        const mrk = [0, 0, 0];
+        for (const a of dilim) for (let i = 0; i < 3; i++) mrk[i] += a[i] / dilim.length;
+        mrk[e] = en * isr;
+        gercek = new THREE.Vector3(...mrk);
+      }
+      gercek.applyMatrix4(sg.matrixWorld);
+      const n = c.boyut;
+      const px = (w) => { const q = w.clone().project(kamera); return { x: (q.x + 1) / 2 * n, y: (1 - q.y) / 2 * n }; };
+      const g = px(gercek);
+      const nmPx = { x: c.namluX0, y: c.namluY0 };
+      const nmDogru = px(rig.namlu.getWorldPosition(new THREE.Vector3()));
+      const ol = c.olcek;
+      return {
+        namlu: { x: nmPx.x * ol, y: nmPx.y * ol }, namluDogru: { x: nmDogru.x * ol, y: nmDogru.y * ol }, gercek: { x: g.x * ol, y: g.y * ol },
+        fark: Math.hypot((nmPx.x - g.x) * ol, (nmPx.y - g.y) * ol), farkDogru: Math.hypot((nmDogru.x - g.x) * ol, (nmDogru.y - g.y) * ol),
+        // oyun çerçevesi (avcının çizim noktasına göre ctx birimi): görünen uç ve namlu noktası
+        gercekYerel: { x: (g.x - c.ayakX) * ol, y: kk.alt * sRef + (g.y - c.altPx) * ol },
+        namluYerelOyun: { x: (nmDogru.x - c.ayakX) * ol, y: kk.alt * sRef + (nmDogru.y - c.altPx) * ol },
+        ol, yerelNamlu: ek,
+      };
+    },
+    // NML1: bu avcının önbellekteki atış duruşu (shoot, kare 1, nişanlı) sayısı (16 yönde 16 olmalı)
+    atisSay: (charKey, costumeIdx, gunKey) => { let n = 0; for (const v of _onbellek.values()) if (v.charKey === charKey && v.costumeIdx === costumeIdx && v.gunKey === (gunKey || "") && v.poz === "shoot" && v.kare === 1 && v.nisan) n++; return n; },
+    // NML1: ısınmanın atış duruşu adımını eşzamanlı yapar (16 yön, shoot kare 1, nişanlı): sınamada ısınma beklenmez
+    atisIsit: (charKey, costumeIdx, gunKey, sRef) => {
+      const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 };
+      for (let d = 0; d < DIR_SAY; d++) for (const kr of [0, 1]) {
+        const ak = anahtarYap(charKey, costumeIdx, gunKey || "", d, "shoot", true, kr, 160);
+        if (!_onbellek.has(ak)) onbellekKoy(ak, modelPise(charKey, costumeIdx, gunKey || "", d, "shoot", kr, true, 160, sRef || 0.7, kk));
+      }
+    },
+    // NML1: avcının çizilen (yumuşatılmış) bakış açısı
+    aciOku: (kimlik) => { const d = durumlar.get(kimlik); return d ? d.aci : null; },
     ulkeRigler: () => _ulkeRigSira.slice(),
     ulkeBotAksesuar: (kod) => { const r = rigAl("bot", ulkeBotNo(kod), ""); return { ulke: r.ulke || null, bas: r.bas.children.length, govde: r.govde.children.length, omuzSag: r.omuzSag.children.length }; },
     modelSay: (charKey, costumeIdx, gunKey) => {
@@ -3282,12 +3468,14 @@ try {
   api.hazir = true;
   api.ciz = ciz;
   api.namlu = namlu;
+  api.namluYerel = namluYerel;
+  api.namluAtis = namluAtis;
   api.ayaklar = ayaklar;
   api.destek = () => hazir && !kapali;
   window.dispatchEvent(new Event("uc-avci-hazir"));
   menuIsinma(); // seçili avcı ve bot menüde ısınır
 } catch (_) {
   hazir = false;
-  window.UcAvci = { hazir: false, ciz: () => false, namlu: () => null, destek: () => false, kapat: () => {}, sureEkle: () => {}, kareBitti: () => {}, ayar: _yavasAyar, _test: { ilkOyunCiz: () => {} } };
+  window.UcAvci = { hazir: false, ciz: () => false, namlu: () => null, namluYerel: () => null, namluAtis: () => null, destek: () => false, kapat: () => {}, sureEkle: () => {}, kareBitti: () => {}, ayar: _yavasAyar, _test: { ilkOyunCiz: () => {} } };
 }
 

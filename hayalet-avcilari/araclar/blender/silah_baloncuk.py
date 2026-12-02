@@ -54,6 +54,8 @@ def kur():
     kon = O.kontur(ana[:2], 0.5)
     tum = ana + d + hazne + ucan
     O.grupla(tum)
+    # NML1: görünen namlu ağzı (kabarcık halkasının ön yüzü: x = 21.8 + 0.85 (halka kesiti); öndeki uçuşan kabarcıklar süstür)
+    O.namlu_ucu((22.7, 0, 3))
     return kon
 
 

@@ -49,6 +49,8 @@ def kur():
 
     O.kontur(ana[:2], 0.5)
     O.grupla(ana + d + bobinler + ayiricilar + damar + yuz + kris + pence)
+    # NML1: görünen namlu ağzı (kristal yayıcının sivri ucu: x = 32.3 + 3.4 / 2)
+    O.namlu_ucu((34.0, 0, 4))
 
 
 def main():

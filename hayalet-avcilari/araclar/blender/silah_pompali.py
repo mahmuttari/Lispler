@@ -43,6 +43,8 @@ def kur():
 
     O.kontur(ana[:2] + ana[2:4], 0.5)
     O.grupla(ana + d + perc)
+    # NML1: görünen namlu ağzı (geniş ağzın dış bandının ön yüzü: x = 28.6 + 0.45)
+    O.namlu_ucu((29.05, 0, 4.2))
 
 
 def main():

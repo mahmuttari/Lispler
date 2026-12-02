@@ -52,6 +52,8 @@ def kur():
 
     O.kontur(ana + [d[0]], 0.5)
     O.grupla(ana + d + seritler + durbun + mer + roket)
+    # NML1: görünen namlu ağzı (roket başının burun ucu: x = 35.7 + 7.5 / 2)
+    O.namlu_ucu((39.45, 0, 0))
 
 
 def main():

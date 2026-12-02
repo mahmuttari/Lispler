@@ -163,6 +163,15 @@ def grupla(nesneler):
     return sonuc
 
 
+def namlu_ucu(yer):
+    """NML1: namlu ucu işareti. Boş nesne; GLB'de 'namlu_ucu' düğümü olur, oyun mermiyi ve namlu alevini bu noktadan çıkarır.
+    yer = silahın görünen namlu ağzının orta noktası (Blender: namlu +X, yukarı +Z)."""
+    bpy.ops.object.empty_add(type='PLAIN_AXES', location=yer, radius=0.6)
+    o = bpy.context.object
+    o.name = 'namlu_ucu'
+    return o
+
+
 def ucgen_say():
     n = 0
     for o in bpy.data.objects:

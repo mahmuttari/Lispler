@@ -7,9 +7,13 @@
 // Veri: ulke-canli-donati-veri.js (ULKE_DONATI_VERI), resim boyları: GORSEL_LISTESI, bağlantı noktası: DONATI_PARCA (liste.js).
 
 // Hareket türüne göre parçanın kendi mafsalı: parça kutusuna oranla [x, y]
-const ULKE_DONATI_MAFSAL = { don: [0.5, 0.5], sal: [0.5, 0], yal: [0.5, 1], bob: [0.5, 0.5], yuk: [0.5, 1], dus: [0.5, 0], kay: [0.5, 0.5] };
+const ULKE_DONATI_MAFSAL = { don: [0.5, 0.5], eks: [0.5, 0.5], sal: [0.5, 0], yal: [0.5, 1], bob: [0.5, 0.5], yuk: [0.5, 1], dus: [0.5, 0], kay: [0.5, 0.5] };
 const ULKE_DONATI_BOLGE_ADET = [2, 4]; // bölge başına en az, en çok
 const ULKE_DONATI_TAU = Math.PI * 2;
+// DON4 'eks': parça KENDİ ekseni etrafında döner (yatay silindir, düşey eksen…); ekran düzleminde döndürülemez, bu yüzden Blender'dan
+// alınmış kare dizisi oynatılır: donati-<kod>-<n>-parca-k<i> (veri girdisinin 4. ve 5. alanı: kare sayısı, dönüş simetrisi).
+// Hız 'don' formülüyle aynı, ×ULKE_DONATI_EKS_HIZ (kare geçişi 10-12 kare/tur: 'don'daki yavaşlıkta takılır görünürdü).
+const ULKE_DONATI_EKS_HIZ = 2;
 
 function ulkeDonatiAnahtar(kod, n, ad) { return "donati-" + kod.toLowerCase() + "-" + n + "-" + ad; }
 
@@ -88,7 +92,7 @@ function ulkeDonatiKur(cizCak, cizEkle) {
           const U = ulkeDonatiKutu(b, veri[idx][1], cx, cy);
           if (!uygun(U, cx, cy, z, oncekiCy, kademe)) return false;
           const p = { kod, n: idx + 1, idx, tip: veri[idx][1], boy: veri[idx][2], x: cx, y: cy, w: b.gw, h: b.gh, bolge, kutu: U,
-            faz: rnd(bolge, 100 + q * 7 + idx), yon: rnd(bolge, 200 + q * 7 + idx) < 0.5 ? -1 : 1, hz: rnd(bolge, 300 + q * 7 + idx), b };
+            eksN: veri[idx][3] || 0, eksSim: veri[idx][4] || 1, faz: rnd(bolge, 100 + q * 7 + idx), yon: rnd(bolge, 200 + q * 7 + idx) < 0.5 ? -1 : 1, hz: rnd(bolge, 300 + q * 7 + idx), b };
           liste.push(p); if (cizEkle) cizEkle(U, "donati", p);
           return true;
         };
@@ -109,13 +113,14 @@ function ulkeDonatiKur(cizCak, cizEkle) {
 }
 
 // Hareket: zaman sn, p tohumlu parametreler. Sonuç ortak nesneye yazılır (kare başına nesne üretilmez).
-const _udH = { x: 0, y: 0, a: 0, al: 1, ol: 1 };
+const _udH = { x: 0, y: 0, a: 0, al: 1, ol: 1, k: 0 };
 function ulkeDonatiHareket(p, t, az) {
-  const h = _udH; h.x = 0; h.y = 0; h.a = 0; h.al = 1; h.ol = 1;
+  const h = _udH; h.x = 0; h.y = 0; h.a = 0; h.al = 1; h.ol = 1; h.k = 0;
   const f = p.faz, boy = p.h;
   // Rüzgâr: yavaş, her donatıda faz farkıyla esen ortak kuvvet
   const ruzgar = 0.75 + 0.25 * Math.sin(t * 0.31 + f * ULKE_DONATI_TAU);
   switch (p.tip) {
+    case "eks": h.k = az ? f : p.yon * (0.1 + 0.12 * p.hz) * ULKE_DONATI_EKS_HIZ * (t + 2 * Math.sin(0.31 * t + f * 6)) + f; break; // tur sayısı (kesirli); kare seçimi ulkeDonatiCiz'de
     case "don": h.a = az ? f * ULKE_DONATI_TAU : p.yon * ULKE_DONATI_TAU * (0.1 + 0.12 * p.hz) * (t + 2 * Math.sin(0.31 * t + f * 6)) + f * ULKE_DONATI_TAU; break;
     case "sal": if (!az) h.a = 0.15 * ruzgar * (0.7 * Math.sin(t * (1.5 + p.hz * 0.7) + f * ULKE_DONATI_TAU) + 0.3 * Math.sin(t * 3.4 + f * 3)); break;
     case "yal": if (!az) h.a = 0.075 * ruzgar * (0.7 * Math.sin(t * (1.1 + p.hz * 0.5) + f * ULKE_DONATI_TAU) + 0.3 * Math.sin(t * 2.6 + f * 3)); break;
@@ -125,6 +130,16 @@ function ulkeDonatiHareket(p, t, az) {
     case "kay": if (!az) h.x = Math.sin(t * 0.55 + f * 6.28) * p.w * 0.22; break;
   }
   return h;
+}
+
+// 'eks' donatının kare dizisi: bütün kareler yüklendiyse resim dizisi, değilse null (eski tek resim sabit çizilir). Hazır olunca p._kare'de tutulur.
+function ulkeDonatiKareler(p) {
+  if (p._kare) return p._kare;
+  const n = p.eksN || 0;
+  if (n < 2) return null;
+  const d = [];
+  for (let i = 0; i < n; i++) { const im = gorsel(ulkeDonatiAnahtar(p.kod, p.n, "parca-k" + i)); if (!im) return null; d.push(im); }
+  return (p._kare = d);
 }
 
 function ulkeDonatiCiz(ctx, kip) {
@@ -155,8 +170,13 @@ function ulkeDonatiCiz(ctx, kip) {
     ctx.translate(bx + b.ax * b.gw + h.x, by + b.ay * b.gh + h.y);
     if (h.a !== 0) ctx.rotate(h.a);
     if (h.al !== 1) ctx.globalAlpha = ga * h.al;
-    const e = gorselKucuk(pim, b.pw, b.ph, olcek); // önbellek her zaman taban boyda (yuk ölçeği karede değişir)
-    if (e) ctx.drawImage(e.c, -mf[0] * pw, -mf[1] * ph, pw, ph); else ctx.drawImage(pim, -mf[0] * pw, -mf[1] * ph, pw, ph);
+    let cim = pim;
+    if (p.tip === "eks") { // tek kare çizilir: zamandan kare; dizi tam yüklenmediyse eski tek resim SABİT (yanlış dönme yok)
+      const kd = ulkeDonatiKareler(p);
+      if (kd) { const tur = h.k * (p.eksSim || 1); let u = tur - Math.floor(tur); if (u >= 1) u = 0; cim = kd[Math.floor(u * kd.length) % kd.length]; }
+    }
+    const e = gorselKucuk(cim, b.pw, b.ph, olcek); // önbellek her zaman taban boyda (yuk ölçeği karede değişir)
+    if (e) ctx.drawImage(e.c, -mf[0] * pw, -mf[1] * ph, pw, ph); else ctx.drawImage(cim, -mf[0] * pw, -mf[1] * ph, pw, ph);
     ctx.restore();
     ctx.globalAlpha = eski;
   }

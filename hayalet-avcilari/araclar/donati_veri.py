@@ -5,7 +5,8 @@
 # Girdi: (ad, tip, boy, gövde, parça, gerekçe). Gövde/parça İngilizce (ChatGPT istemi), ad ve gerekçe Türkçe.
 # tip: don (kendi merkezi çevresinde döner), sal (üst-orta noktasından sarkaç), yal (alt-orta noktasından rüzgârda eğilir),
 #      bob (suda yüzer, hafif eğilir), yuk (çıkış noktasından yükselip solar), dus (çıkış noktasından düşüp solar),
-#      kay (merkez çevresinde yatay gidip gelir). boy: gövde + parçanın (dinlenme konumunda) birleşik oyun yüksekliği (S 62, M 82, L 106, X 130 px).
+#      kay (merkez çevresinde yatay gidip gelir),
+#      eks (DON4: parça KENDİ ekseni etrafında döner: yatay silindir, düşey eksen; Blender kare dizisi, aşağıda EKS). boy: gövde + parçanın (dinlenme konumunda) birleşik oyun yüksekliği (S 62, M 82, L 106, X 130 px).
 import os, json
 
 BOY = {'S': 62, 'M': 82, 'L': 106, 'X': 130}
@@ -29,6 +30,10 @@ MEVCUT = {'TR': 'balon', 'PL': 'ejder alevi', 'DE': 'guguk', 'ES': 'pervane (yel
           'KE': 'flamingo', 'CA': 'yaprak', 'JP': 'yaprak', 'PK': 'yaprak', 'MX': 'papel picado', 'BR': 'teleferik', 'AF': 'uçurtma',
           'MY': 'ışık', 'VN': 'fener', 'CN': 'ejder dansı', 'RU': 'duman'}
 
+# DON4: 'eks' donatıların Blender kare dizisi: (kod, n) -> (kare sayısı, dönüş simetrisi). Kareler donati-<kod>-<n>-parca-k<i>.webp;
+# kare dizisi dönüşün 1/simetri kadarını kaplar (3 özdeş kepçe: 1/3). Betik: araclar/blender/donati_<ad>.py. Yüklenmezse eski tek resim sabit durur.
+EKS = {('UA', 1): (10, 1), ('MA', 2): (12, 1), ('GB', 2): (8, 3), ('YE', 2): (12, 1)}
+
 D = {}
 def d(kod, *girdi): D[kod] = list(girdi)
 
@@ -37,7 +42,7 @@ d('TR',
   ('Köy çeşmesi', 'dus', 'S', 'a stone village street fountain with a small spout and a little basin, no inscription', 'one single blue water droplet (teardrop shape) with a tiny highlight', 'sokak çeşmesi, dinî yapı değil'),
   ('Çaydanlık', 'yuk', 'S', 'a two-tier Turkish teapot on a small stone and iron stove, spout open', 'a soft white puff of steam', 'demlik ve buhar, çay kültürü'))
 d('UA',
-  ('Çıkrıklı kuyu', 'don', 'M', 'a small wooden roofed well with an empty axle bracket under the roof', 'a wooden rope drum with a coil of rope and a little crank handle, seen face-on', 'köy kuyusu makarası'),
+  ('Çıkrıklı kuyu', 'eks', 'M', 'a small wooden roofed well with an empty axle bracket under the roof', 'a wooden rope drum with a coil of rope and a little crank handle, seen face-on', 'köy kuyusu makarası'),
   ('Ayçiçeği', 'yal', 'M', 'a small wooden plank fence segment with a mound of soil and green leaves at its foot', 'one tall sunflower on a leafy green stem, base of the stem at the bottom of the picture', 'ülkenin tarla bitkisi'),
   ('Asılı çömlekler', 'sal', 'M', 'a woven wattle fence with a short wooden crossbar holding a small iron hook', 'three clay jugs hanging in a row from a short rope bar, symmetric left to right', 'çit kazığında kil çömlek'))
 d('PL',
@@ -50,7 +55,7 @@ d('DE',
   ('Asma tabela', 'sal', 'M', 'a curly wrought-iron bracket mounted on a wooden post with a hook at the end of the arm', 'a plain blank wooden hanging sign with two short chains, symmetric left to right, NO writing', 'yarı ahşap ev tabelası, yazısız'))
 d('GB',
   ('Kanal teknesi', 'bob', 'M', 'a small canal-side water patch (an oval of calm green water) with stone edge, mooring posts and reeds', 'a narrowboat in red and green with a little chimney, side view, floating (no people)', 'dar kanal teknesi'),
-  ('Rüzgâr ölçer', 'don', 'M', 'a white weather-station mast with a small cabin box at its foot and an empty axle at the top', 'a cup anemometer: three small cups on three arms, seen from the front and slightly above', 'hava istasyonu'),
+  ('Rüzgâr ölçer', 'eks', 'M', 'a white weather-station mast with a small cabin box at its foot and an empty axle at the top', 'a cup anemometer: three small cups on three arms, seen from the front and slightly above', 'hava istasyonu'),
   ('Çiçek sepeti', 'sal', 'M', 'a black cast-iron lamp post with a curved bracket arm and a hook', 'a round hanging flower basket full of pink and white flowers, symmetric left to right', 'asma çiçek sepeti'))
 d('FR',
   ('Yel değirmeni', 'don', 'X', 'a small stone windmill tower with a round cap roof, an empty axle at the front of the cap', 'four wooden windmill sails (lattice blades) in a cross, seen face-on', 'moulin, Fransız kırı'),
@@ -66,7 +71,7 @@ d('ES',
   ('Hurma ağacı', 'yal', 'L', 'a terracotta-coloured stone planter in the sand with some small stones', 'a tall date palm tree with a feathery crown, trunk base at the bottom of the picture', 'Akdeniz palmiyesi'))
 d('MA',
   ('Kova kuyusu', 'sal', 'M', 'a clay-and-stone desert well with a wooden frame and a rope hook on top', 'a hanging leather water bucket on a short rope, symmetric left to right', 'çöl kuyusu kovası'),
-  ('Çömlek çarkı', 'don', 'S', 'a low wooden potter stand with a stone base and an empty round axle pin on top', 'a round potter wheel disc with a half-shaped clay pot on top, seen from slightly above', 'çömlekçi çarkı'),
+  ('Çömlek çarkı', 'eks', 'S', 'a low wooden potter stand with a stone base and an empty round axle pin on top', 'a round potter wheel disc with a half-shaped clay pot on top, seen from slightly above', 'çömlekçi çarkı'),
   ('Asılı halı', 'sal', 'M', 'a clay wall with a wooden beam and two hooks', 'a woven rug with geometric patterns hanging to dry, symmetric left to right, no writing', 'asılı kilim, geometrik desen'))
 d('DZ',
   ('Vaha çarkı', 'don', 'M', 'a small clay irrigation channel with a wooden frame post and an empty axle bracket', 'a wooden paddle wheel with a ring of small clay pots, seen face-on', 'vaha su çarkı'),
@@ -130,7 +135,7 @@ d('EG',
   ('Şaduf', 'sal', 'M', 'a mud-brick pillar by a small water channel with a wooden pivot pin on top', 'a long wooden shaduf lever pole with a bucket at one end and a mud counterweight at the other, symmetric around its centre', 'Nil sulama kolu'))
 d('YE',
   ('Ejder kanı ağacı', 'yal', 'L', 'a rocky mound of grey stones and dry grass', 'a dragon blood tree: thick trunk with a wide umbrella-shaped crown, base at the bottom', 'Sokotra ağacı'),
-  ('Taraça makarası', 'don', 'M', 'a terraced stone well house with a wooden frame and an empty axle bracket', 'a small wooden rope pulley wheel with a rope groove, seen face-on', 'dağ taraçası kuyusu'),
+  ('Taraça makarası', 'eks', 'M', 'a terraced stone well house with a wooden frame and an empty axle bracket', 'a small wooden rope pulley wheel with a rope groove, seen face-on', 'dağ taraçası kuyusu'),
   ('Boş salıncak', 'sal', 'M', 'a strong wooden A-frame stand with a top beam and two hooks, sand and grass', 'an empty rope swing with a small wooden seat board, symmetric left to right', 'köy salıncağı'))
 d('SA',
   ('Kahve dellesi', 'yuk', 'S', 'a small coals brazier on a woven mat with a big brass coffee pot (dallah) with a long spout', 'a soft white puff of steam', 'Arap kahvesi'),
@@ -239,9 +244,11 @@ d('AR',
 
 assert set(D) == set(ULKE_AD), set(ULKE_AD) ^ set(D)
 for k, v in D.items(): assert len(v) == 3, k
-TIPLER = {'don', 'sal', 'yal', 'bob', 'yuk', 'dus', 'kay'}
+TIPLER = {'don', 'eks', 'sal', 'yal', 'bob', 'yuk', 'dus', 'kay'}
 for k, v in D.items():
     for g in v: assert g[1] in TIPLER and g[2] in BOY, (k, g[0])
+for (k, n) in EKS: assert D[k][n - 1][1] == 'eks', (k, n)
+assert {(k, n + 1) for k, v in D.items() for n, g in enumerate(v) if g[1] == 'eks'} == set(EKS)
 
 KOK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 # Gövdede magenta noktanın yeri (kesici bu noktayı bulup siler; parçanın bağlanacağı nokta)
@@ -253,6 +260,7 @@ NOKTA = {
     'yuk': 'the exact chimney, spout or opening where the BOTTOM-CENTRE of the part will start to rise',
     'dus': 'the exact spout or drip point where the TOP-CENTRE of the part will start to fall',
     'kay': 'the exact middle of the straight track where the CENTRE of the part will move to and fro',
+    'eks': 'the exact axle or hub position where the CENTRE of the part will sit',
 }
 PARCA_KURAL = {
     'don': 'seen face-on and perfectly symmetric around its own centre, so that the middle of the drawing is its rotation centre',
@@ -262,9 +270,10 @@ PARCA_KURAL = {
     'yuk': 'a soft round shape with its BOTTOM-CENTRE as the starting point',
     'dus': 'with its TOP-CENTRE as the starting point',
     'kay': 'side view, its centre at the middle of the drawing',
+    'eks': 'seen from the side or from above, its centre at the middle of the drawing',
 }
 TIP_AD = {'don': 'döner', 'sal': 'sarkaç gibi sallanır', 'yal': 'rüzgârda eğilir', 'bob': 'suda yüzer ve sallanır', 'yuk': 'yükselip solar',
-          'dus': 'düşüp solar', 'kay': 'gidip gelir'}
+          'dus': 'düşüp solar', 'kay': 'gidip gelir', 'eks': 'kendi ekseni etrafında döner (Blender kareleri)'}
 
 
 def sartname():
@@ -305,6 +314,24 @@ def sartname():
           '2. `www/gorsel.js`: `donati-<kod>-<n>-govde|parca` anahtarları ülke resmi gibi tembel yüklenir.',
           '3. `www/ulke-canli-donati.js`: yerleşim (`ulkeDonatiKur`, `yolculuk.js` sonunda tek satır), çizim (`ulkeDonatiCiz`, `game.js`\'te iki satır).',
           '4. `test/don3.test.mjs`: 51 × 3 resim var, bölge başına ≥ 2 donatı, koridoru kapatmaz, belirlenim, az hareket, çizim sayısı.', '']
+    s += ['## 5. DON4: eksen denetimi ve "eks" türü (2 Aralık 2026)', '',
+          'Kullanıcı (telefonda, Dünya Turu bölüm 2, çıkrıklı kuyu): *"Makara kendi ekseni etrafında dönmüyor, komple makara dönüyor; Blender ile yapabilirsin."*',
+          'Sorun: `don` türü parçayı ekran düzleminde döndürür; bu yalnız yüzü bize dönük tekerlek, çark ve pervane için doğrudur. ChatGPT bazı parçaları',
+          'yandan (silindirin ekseni ekran düzleminde) ya da üstten çizmişti. Denetimde 35 `don` parçasının hepsine tek tek bakıldı.', '',
+          '**Yanlış eksenli bulunan 4 donatı (tür `eks` yapıldı, Blender kare dizisi):**', '',
+          '| Donatı | Neden yanlış | Düzeltme (betik) |', '|---|---|---|',
+          '| UA-1 Çıkrıklı kuyu | ip makarası YANDAN çizilmiş: silindirin ekseni yatay, ekran düzleminde döndürülünce takla atıyor | silindir kendi yatay ekseni etrafında döner, ip sarımları kayar, kol daire çizer (`araclar/blender/donati_ua1_makara.py`, 10 kare) |',
+          '| MA-2 Çömlek çarkı | çark ve çömlek yukarıdan 3/4 bakışla (elips) çizilmiş, düşey eksenli: elips ekran düzleminde döndürülünce çömlek devriliyor | çark düşey eksen etrafında döner; çarktaki ışınsal oluklar ve çömleğin sarmal şeridi dönüşü gösterir (`donati_ma2_comlek_carki.py`, 12 kare) |',
+          '| GB-2 Rüzgâr ölçer | kepçeli anemometre düşey eksenli ve yandan çizilmiş: ekran düzleminde döndürülünce direk ve taban savruluyor | üç kepçe düşey eksen etrafında döner, taban sabit (`donati_gb2_ruzgar_olcer.py`, 8 kare = 1/3 tur, simetri 3) |',
+          '| YE-2 Taraça makarası | ip bandı göbeği ortadan kesiyor (silindir yandan, göbek karşıdan): ekran düzleminde döndürülünce ip bandı pervane gibi savruluyor | iki flanşlı, oluğunda ip sarılı, delikli göbekli makara yatay ekseni etrafında döner (`donati_ye2_makara.py`, 10 kare) |', '',
+          '**Doğru bulunup olduğu gibi bırakılan 31 `don` parçası** (yüzü bize dönük tekerlek, çark, pervane, dönen disk; ekran düzleminde döndürmek doğru): '
+          'TR-1, PL-2, DE-1, FR-1, DZ-1, NG-3, AO-2, ZA-1, ZA-2, TZ-1, UG-3, ET-2, EG-1, SA-2, PS-2 (kaba taş, hafif yukarıdan ama yüzü karşıda), IQ-1, '
+          'IR-1 (düşey eksenli ama neredeyse tam üstten: dönüş çevrimdir), UZ-1, AF-1, PK-2, IN-2, MM-2 (şemsiye tam üstten), TH-3, PH-3, CN-1, KR-1, RU-3, '
+          'US-1, US-2, CO-3, BR-2.', '',
+          '**Teknik:** `eks` parçası ekran düzleminde döndürülmez; `donati-<kod>-<n>-parca-k<i>` kareleri zamandan seçilir (tek `drawImage`), hız `don` formülü '
+          '× 2 (10-12 karelik dizi `don` yavaşlığında takılır görünürdü). Kareler tam yüklenmemişse ya da yoksa eski tek parça resmi SABİT çizilir. '
+          'Kare dizisi dönüşün 1/simetri kadarını kaplar (EKS tablosu, `araclar/donati_veri.py`). Kareler `araclar/blender/` betikleriyle üretilir '
+          '(`blender -b -P araclar/blender/donati_<ad>.py`), `araclar/donati_kare_ekle.py` `liste.js`\'e yalnız ekler. Sınama: `test/don4.test.mjs`.', '']
     return '\n'.join(s)
 
 
@@ -366,11 +393,11 @@ def istem():
 
 def js_veri():
     L = ['// Üretilen dosya: araclar/donati_veri.py (gorsel/DONATI-SARTNAME.md tablosunun oyun karşılığı). Elle düzenleme.',
-         '// Ülke kodu → 3 donatı: ad, hareket türü (tip), gövdenin oyundaki yüksekliği (boy, px). Resimler donati-<kod küçük>-<n>-govde|parca.webp.',
+         '// Ülke kodu → 3 donatı: ad, hareket türü (tip), gövdenin oyundaki yüksekliği (boy, px); tip "eks" ise + kare sayısı, dönüş simetrisi. Resimler donati-<kod küçük>-<n>-govde|parca.webp.',
          'const ULKE_DONATI_VERI = {']
     for uc in SIRA:
         for k in uc:
-            L.append(f'  {k}: [' + ', '.join(f'["{g[0]}", "{g[1]}", {BOY[g[2]]}]' for g in D[k]) + '],')
+            L.append(f'  {k}: [' + ', '.join(f'["{g[0]}", "{g[1]}", {BOY[g[2]]}' + (f', {EKS[(k, n)][0]}, {EKS[(k, n)][1]}' if g[1] == 'eks' else '') + ']' for n, g in enumerate(D[k], 1)) + '],')
     L.append('};')
     return '\n'.join(L) + '\n'
 

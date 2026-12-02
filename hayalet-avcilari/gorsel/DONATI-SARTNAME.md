@@ -31,7 +31,7 @@ Hazırlandı: 2 Aralık 2026. Kullanıcının isteği: *"Ülkelere özgü hareke
 | TR | Türkiye | 1. Su değirmeni | don (döner) | L | a small old stone-and-timber watermill house on a stream bank, its side wall has an empty wooden axle stub → a wooden water wheel with eight paddles, seen face-on | Anadolu dere değirmeni; balon zaten var | DN01 |
 | TR | Türkiye | 2. Köy çeşmesi | dus (düşüp solar) | S | a stone village street fountain with a small spout and a little basin, no inscription → one single blue water droplet (teardrop shape) with a tiny highlight | sokak çeşmesi, dinî yapı değil | DN01 |
 | TR | Türkiye | 3. Çaydanlık | yuk (yükselip solar) | S | a two-tier Turkish teapot on a small stone and iron stove, spout open → a soft white puff of steam | demlik ve buhar, çay kültürü | DN01 |
-| UA | Ukrayna | 1. Çıkrıklı kuyu | don (döner) | M | a small wooden roofed well with an empty axle bracket under the roof → a wooden rope drum with a coil of rope and a little crank handle, seen face-on | köy kuyusu makarası | DN01 |
+| UA | Ukrayna | 1. Çıkrıklı kuyu | eks (kendi ekseni etrafında döner (Blender kareleri)) | M | a small wooden roofed well with an empty axle bracket under the roof → a wooden rope drum with a coil of rope and a little crank handle, seen face-on | köy kuyusu makarası | DN01 |
 | UA | Ukrayna | 2. Ayçiçeği | yal (rüzgârda eğilir) | M | a small wooden plank fence segment with a mound of soil and green leaves at its foot → one tall sunflower on a leafy green stem, base of the stem at the bottom of the picture | ülkenin tarla bitkisi | DN01 |
 | UA | Ukrayna | 3. Asılı çömlekler | sal (sarkaç gibi sallanır) | M | a woven wattle fence with a short wooden crossbar holding a small iron hook → three clay jugs hanging in a row from a short rope bar, symmetric left to right | çit kazığında kil çömlek | DN01 |
 | PL | Polonya | 1. Kömür ocağı | yuk (yükselip solar) | M | a round earthen charcoal kiln mound in a forest clearing with an open chimney hole on top → a soft grey puff of smoke | orman kömür ocağı | DN01 |
@@ -41,7 +41,7 @@ Hazırlandı: 2 Aralık 2026. Kullanıcının isteği: *"Ülkelere özgü hareke
 | DE | Almanya | 2. Maden vagonu | kay (gidip gelir) | S | a short railway track of rails and sleepers with a wooden buffer stop at both ends → a small wooden ore cart on four wheels, filled with grey stones, side view | maden raylı vagon | DN02 |
 | DE | Almanya | 3. Asma tabela | sal (sarkaç gibi sallanır) | M | a curly wrought-iron bracket mounted on a wooden post with a hook at the end of the arm → a plain blank wooden hanging sign with two short chains, symmetric left to right, NO writing | yarı ahşap ev tabelası, yazısız | DN02 |
 | GB | Birleşik Krallık | 1. Kanal teknesi | bob (suda yüzer ve sallanır) | M | a small canal-side water patch (an oval of calm green water) with stone edge, mooring posts and reeds → a narrowboat in red and green with a little chimney, side view, floating (no people) | dar kanal teknesi | DN02 |
-| GB | Birleşik Krallık | 2. Rüzgâr ölçer | don (döner) | M | a white weather-station mast with a small cabin box at its foot and an empty axle at the top → a cup anemometer: three small cups on three arms, seen from the front and slightly above | hava istasyonu | DN02 |
+| GB | Birleşik Krallık | 2. Rüzgâr ölçer | eks (kendi ekseni etrafında döner (Blender kareleri)) | M | a white weather-station mast with a small cabin box at its foot and an empty axle at the top → a cup anemometer: three small cups on three arms, seen from the front and slightly above | hava istasyonu | DN02 |
 | GB | Birleşik Krallık | 3. Çiçek sepeti | sal (sarkaç gibi sallanır) | M | a black cast-iron lamp post with a curved bracket arm and a hook → a round hanging flower basket full of pink and white flowers, symmetric left to right | asma çiçek sepeti | DN02 |
 | FR | Fransa | 1. Yel değirmeni | don (döner) | X | a small stone windmill tower with a round cap roof, an empty axle at the front of the cap → four wooden windmill sails (lattice blades) in a cross, seen face-on | moulin, Fransız kırı | DN02 |
 | FR | Fransa | 2. Bahçe çeşmesi | dus (düşüp solar) | M | a garden fountain: stone pedestal with a spout and a round basin → one single blue water droplet (teardrop shape) with a tiny highlight | bahçe çeşmesi | DN02 |
@@ -53,7 +53,7 @@ Hazırlandı: 2 Aralık 2026. Kullanıcının isteği: *"Ülkelere özgü hareke
 | ES | İspanya | 2. Liman teknesi | bob (suda yüzer ve sallanır) | M | a small oval patch of calm harbour water with a stone quay edge, a bollard and a coil of rope → a small blue-and-white wooden fishing boat with a short mast, floating (no people) | balıkçı teknesi | DN03 |
 | ES | İspanya | 3. Hurma ağacı | yal (rüzgârda eğilir) | L | a terracotta-coloured stone planter in the sand with some small stones → a tall date palm tree with a feathery crown, trunk base at the bottom of the picture | Akdeniz palmiyesi | DN03 |
 | MA | Fas | 1. Kova kuyusu | sal (sarkaç gibi sallanır) | M | a clay-and-stone desert well with a wooden frame and a rope hook on top → a hanging leather water bucket on a short rope, symmetric left to right | çöl kuyusu kovası | DN03 |
-| MA | Fas | 2. Çömlek çarkı | don (döner) | S | a low wooden potter stand with a stone base and an empty round axle pin on top → a round potter wheel disc with a half-shaped clay pot on top, seen from slightly above | çömlekçi çarkı | DN03 |
+| MA | Fas | 2. Çömlek çarkı | eks (kendi ekseni etrafında döner (Blender kareleri)) | S | a low wooden potter stand with a stone base and an empty round axle pin on top → a round potter wheel disc with a half-shaped clay pot on top, seen from slightly above | çömlekçi çarkı | DN03 |
 | MA | Fas | 3. Asılı halı | sal (sarkaç gibi sallanır) | M | a clay wall with a wooden beam and two hooks → a woven rug with geometric patterns hanging to dry, symmetric left to right, no writing | asılı kilim, geometrik desen | DN03 |
 | DZ | Cezayir | 1. Vaha çarkı | don (döner) | M | a small clay irrigation channel with a wooden frame post and an empty axle bracket → a wooden paddle wheel with a ring of small clay pots, seen face-on | vaha su çarkı | DN04 |
 | DZ | Cezayir | 2. Su testisi | sal (sarkaç gibi sallanır) | M | a wooden tripod of three poles tied at the top with a hook → a clay water jar in a rope net hanging on a rope, symmetric left to right | çöl testisi | DN04 |
@@ -101,7 +101,7 @@ Hazırlandı: 2 Aralık 2026. Kullanıcının isteği: *"Ülkelere özgü hareke
 | EG | Mısır | 2. Papirüs bitkisi | yal (rüzgârda eğilir) | M | a muddy bank mound with a few stones → a clump of papyrus plants with tall stems and feathery tops, base at the bottom | Nil kıyısı bitkisi | DN08 |
 | EG | Mısır | 3. Şaduf | sal (sarkaç gibi sallanır) | M | a mud-brick pillar by a small water channel with a wooden pivot pin on top → a long wooden shaduf lever pole with a bucket at one end and a mud counterweight at the other, symmetric around its centre | Nil sulama kolu | DN08 |
 | YE | Yemen | 1. Ejder kanı ağacı | yal (rüzgârda eğilir) | L | a rocky mound of grey stones and dry grass → a dragon blood tree: thick trunk with a wide umbrella-shaped crown, base at the bottom | Sokotra ağacı | DN09 |
-| YE | Yemen | 2. Taraça makarası | don (döner) | M | a terraced stone well house with a wooden frame and an empty axle bracket → a small wooden rope pulley wheel with a rope groove, seen face-on | dağ taraçası kuyusu | DN09 |
+| YE | Yemen | 2. Taraça makarası | eks (kendi ekseni etrafında döner (Blender kareleri)) | M | a terraced stone well house with a wooden frame and an empty axle bracket → a small wooden rope pulley wheel with a rope groove, seen face-on | dağ taraçası kuyusu | DN09 |
 | YE | Yemen | 3. Boş salıncak | sal (sarkaç gibi sallanır) | M | a strong wooden A-frame stand with a top beam and two hooks, sand and grass → an empty rope swing with a small wooden seat board, symmetric left to right | köy salıncağı | DN09 |
 | SA | Suudi Arabistan | 1. Kahve dellesi | yuk (yükselip solar) | S | a small coals brazier on a woven mat with a big brass coffee pot (dallah) with a long spout → a soft white puff of steam | Arap kahvesi | DN09 |
 | SA | Suudi Arabistan | 2. Rüzgâr türbini | don (döner) | L | a slim white wind-turbine mast with a small box at the top and an empty hub → three white turbine blades from a hub, seen face-on | küçük çöl rüzgâr türbini | DN09 |
@@ -196,3 +196,22 @@ Hazırlandı: 2 Aralık 2026. Kullanıcının isteği: *"Ülkelere özgü hareke
 2. `www/gorsel.js`: `donati-<kod>-<n>-govde|parca` anahtarları ülke resmi gibi tembel yüklenir.
 3. `www/ulke-canli-donati.js`: yerleşim (`ulkeDonatiKur`, `yolculuk.js` sonunda tek satır), çizim (`ulkeDonatiCiz`, `game.js`'te iki satır).
 4. `test/don3.test.mjs`: 51 × 3 resim var, bölge başına ≥ 2 donatı, koridoru kapatmaz, belirlenim, az hareket, çizim sayısı.
+
+## 5. DON4: eksen denetimi ve "eks" türü (2 Aralık 2026)
+
+Kullanıcı (telefonda, Dünya Turu bölüm 2, çıkrıklı kuyu): *"Makara kendi ekseni etrafında dönmüyor, komple makara dönüyor; Blender ile yapabilirsin."*
+Sorun: `don` türü parçayı ekran düzleminde döndürür; bu yalnız yüzü bize dönük tekerlek, çark ve pervane için doğrudur. ChatGPT bazı parçaları
+yandan (silindirin ekseni ekran düzleminde) ya da üstten çizmişti. Denetimde 35 `don` parçasının hepsine tek tek bakıldı.
+
+**Yanlış eksenli bulunan 4 donatı (tür `eks` yapıldı, Blender kare dizisi):**
+
+| Donatı | Neden yanlış | Düzeltme (betik) |
+|---|---|---|
+| UA-1 Çıkrıklı kuyu | ip makarası YANDAN çizilmiş: silindirin ekseni yatay, ekran düzleminde döndürülünce takla atıyor | silindir kendi yatay ekseni etrafında döner, ip sarımları kayar, kol daire çizer (`araclar/blender/donati_ua1_makara.py`, 10 kare) |
+| MA-2 Çömlek çarkı | çark ve çömlek yukarıdan 3/4 bakışla (elips) çizilmiş, düşey eksenli: elips ekran düzleminde döndürülünce çömlek devriliyor | çark düşey eksen etrafında döner; çarktaki ışınsal oluklar ve çömleğin sarmal şeridi dönüşü gösterir (`donati_ma2_comlek_carki.py`, 12 kare) |
+| GB-2 Rüzgâr ölçer | kepçeli anemometre düşey eksenli ve yandan çizilmiş: ekran düzleminde döndürülünce direk ve taban savruluyor | üç kepçe düşey eksen etrafında döner, taban sabit (`donati_gb2_ruzgar_olcer.py`, 8 kare = 1/3 tur, simetri 3) |
+| YE-2 Taraça makarası | ip bandı göbeği ortadan kesiyor (silindir yandan, göbek karşıdan): ekran düzleminde döndürülünce ip bandı pervane gibi savruluyor | iki flanşlı, oluğunda ip sarılı, delikli göbekli makara yatay ekseni etrafında döner (`donati_ye2_makara.py`, 10 kare) |
+
+**Doğru bulunup olduğu gibi bırakılan 31 `don` parçası** (yüzü bize dönük tekerlek, çark, pervane, dönen disk; ekran düzleminde döndürmek doğru): TR-1, PL-2, DE-1, FR-1, DZ-1, NG-3, AO-2, ZA-1, ZA-2, TZ-1, UG-3, ET-2, EG-1, SA-2, PS-2 (kaba taş, hafif yukarıdan ama yüzü karşıda), IQ-1, IR-1 (düşey eksenli ama neredeyse tam üstten: dönüş çevrimdir), UZ-1, AF-1, PK-2, IN-2, MM-2 (şemsiye tam üstten), TH-3, PH-3, CN-1, KR-1, RU-3, US-1, US-2, CO-3, BR-2.
+
+**Teknik:** `eks` parçası ekran düzleminde döndürülmez; `donati-<kod>-<n>-parca-k<i>` kareleri zamandan seçilir (tek `drawImage`), hız `don` formülü × 2 (10-12 karelik dizi `don` yavaşlığında takılır görünürdü). Kareler tam yüklenmemişse ya da yoksa eski tek parça resmi SABİT çizilir. Kare dizisi dönüşün 1/simetri kadarını kaplar (EKS tablosu, `araclar/donati_veri.py`). Kareler `araclar/blender/` betikleriyle üretilir (`blender -b -P araclar/blender/donati_<ad>.py`), `araclar/donati_kare_ekle.py` `liste.js`'e yalnız ekler. Sınama: `test/don4.test.mjs`.

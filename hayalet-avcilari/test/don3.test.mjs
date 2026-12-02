@@ -70,7 +70,7 @@ try {
     assert.deepEqual(eksik, [], `eksik: ${eksik.slice(0, 8).join(', ')}`);
   });
   sina('donatı resimleri görünür boyda 2-3× net (gövde + parça birleşik yüksekliği = boy × 3)', () => {
-    const MF = { don: 0.5, sal: 0, yal: 1, bob: 0.5, yuk: 1, dus: 0, kay: 0.5 };
+    const MF = { don: 0.5, eks: 0.5, sal: 0, yal: 1, bob: 0.5, yuk: 1, dus: 0, kay: 0.5 };
     for (const k of kodlar) L.veri[k].forEach((v, i) => {
       const g = L.liste[`donati-${k.toLowerCase()}-${i + 1}-govde`], pr = L.liste[`donati-${k.toLowerCase()}-${i + 1}-parca`], bag = L.bag[`${k.toLowerCase()}-${i + 1}`];
       const y0 = bag[1] * g[1] - MF[v[1]] * pr[1], H = Math.max(g[1], y0 + pr[1]) - Math.min(0, y0);

@@ -1729,7 +1729,7 @@ DONATI_PAFTALAR = {
     'DN17': ['PE', 'BR', 'AR'],
 }
 DONATI_KAT = 3
-DONATI_MAFSAL = {'don': (0.5, 0.5), 'sal': (0.5, 0), 'yal': (0.5, 1), 'bob': (0.5, 0.5), 'yuk': (0.5, 1), 'dus': (0.5, 0), 'kay': (0.5, 0.5)}  # www/ulke-canli-donati.js ile aynı
+DONATI_MAFSAL = {'don': (0.5, 0.5), 'eks': (0.5, 0.5), 'sal': (0.5, 0), 'yal': (0.5, 1), 'bob': (0.5, 0.5), 'yuk': (0.5, 1), 'dus': (0.5, 0), 'kay': (0.5, 0.5)}  # www/ulke-canli-donati.js ile aynı
 
 
 def donati_birlesik_yukseklik(g, p, ax, ay, tip):

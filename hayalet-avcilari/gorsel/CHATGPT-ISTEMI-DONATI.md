@@ -35,7 +35,7 @@ gövde + parça birleşik yüksekliğini boy tablosunun 3 katına getirecek oran
 ### DN01: Türkiye, Ukrayna, Polonya (saydam, 3 satır × 6 hücre)
 
 Satır 1, Türkiye (TR): 1. Su değirmeni (don); 2. Köy çeşmesi (dus); 3. Çaydanlık (yuk).
-Satır 2, Ukrayna (UA): 1. Çıkrıklı kuyu (don); 2. Ayçiçeği (yal); 3. Asılı çömlekler (sal).
+Satır 2, Ukrayna (UA): 1. Çıkrıklı kuyu (eks); 2. Ayçiçeği (yal); 3. Asılı çömlekler (sal).
 Satır 3, Polonya (PL): 1. Kömür ocağı (yuk); 2. Tuz madeni çıkrığı (don); 3. Mantar dizisi (sal).
 
 Ekler: `www/gorsel/ulke-TR-1.webp`, `www/gorsel/ulke-UA-1.webp`, `www/gorsel/ulke-PL-1.webp`, `www/gorsel/yuva-tr-1.webp`, `www/gorsel/yuva-ua-1.webp`, `www/gorsel/yuva-pl-1.webp`.
@@ -70,7 +70,7 @@ ROW 1 (Türkiye), cells left to right:
    cell 6: the MOVING PART alone: a soft white puff of steam; a soft round shape with its BOTTOM-CENTRE as the starting point. No magenta in this cell.
 ROW 2 (Ukrayna), cells left to right:
    cell 1: BODY of the item "Çıkrıklı kuyu": a small wooden roofed well with an empty axle bracket under the roof. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact axle or hub position where the CENTRE of the part will sit.
-   cell 2: the MOVING PART alone: a wooden rope drum with a coil of rope and a little crank handle, seen face-on; seen face-on and perfectly symmetric around its own centre, so that the middle of the drawing is its rotation centre. No magenta in this cell.
+   cell 2: the MOVING PART alone: a wooden rope drum with a coil of rope and a little crank handle, seen face-on; seen from the side or from above, its centre at the middle of the drawing. No magenta in this cell.
    cell 3: BODY of the item "Ayçiçeği": a small wooden plank fence segment with a mound of soil and green leaves at its foot. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact spot where the BOTTOM-CENTRE of the plant will stand (in the middle of the base).
    cell 4: the MOVING PART alone: one tall sunflower on a leafy green stem, base of the stem at the bottom of the picture; upright and symmetric enough left to right, with the BOTTOM-CENTRE of the drawing being its root. No magenta in this cell.
    cell 5: BODY of the item "Asılı çömlekler": a woven wattle fence with a short wooden crossbar holding a small iron hook. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact hook or bracket tip where the TOP-CENTRE of the hanging part will attach.
@@ -87,7 +87,7 @@ ROW 3 (Polonya), cells left to right:
 ### DN02: Almanya, Birleşik Krallık, Fransa (saydam, 3 satır × 6 hücre)
 
 Satır 1, Almanya (DE): 1. Oluk çarkı (don); 2. Maden vagonu (kay); 3. Asma tabela (sal).
-Satır 2, Birleşik Krallık (GB): 1. Kanal teknesi (bob); 2. Rüzgâr ölçer (don); 3. Çiçek sepeti (sal).
+Satır 2, Birleşik Krallık (GB): 1. Kanal teknesi (bob); 2. Rüzgâr ölçer (eks); 3. Çiçek sepeti (sal).
 Satır 3, Fransa (FR): 1. Yel değirmeni (don); 2. Bahçe çeşmesi (dus); 3. Ekmek fırını (yuk).
 
 Ekler: `www/gorsel/ulke-DE-1.webp`, `www/gorsel/ulke-GB-1.webp`, `www/gorsel/ulke-FR-1.webp`, `www/gorsel/yuva-de-1.webp`, `www/gorsel/yuva-gb-1.webp`, `www/gorsel/yuva-fr-1.webp`.
@@ -124,7 +124,7 @@ ROW 2 (Birleşik Krallık), cells left to right:
    cell 1: BODY of the item "Kanal teknesi": a small canal-side water patch (an oval of calm green water) with stone edge, mooring posts and reeds. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact centre of the water surface where the part will float.
    cell 2: the MOVING PART alone: a narrowboat in red and green with a little chimney, side view, floating (no people); drawn in its natural floating pose, its centre at the middle of the drawing. No magenta in this cell.
    cell 3: BODY of the item "Rüzgâr ölçer": a white weather-station mast with a small cabin box at its foot and an empty axle at the top. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact axle or hub position where the CENTRE of the part will sit.
-   cell 4: the MOVING PART alone: a cup anemometer: three small cups on three arms, seen from the front and slightly above; seen face-on and perfectly symmetric around its own centre, so that the middle of the drawing is its rotation centre. No magenta in this cell.
+   cell 4: the MOVING PART alone: a cup anemometer: three small cups on three arms, seen from the front and slightly above; seen from the side or from above, its centre at the middle of the drawing. No magenta in this cell.
    cell 5: BODY of the item "Çiçek sepeti": a black cast-iron lamp post with a curved bracket arm and a hook. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact hook or bracket tip where the TOP-CENTRE of the hanging part will attach.
    cell 6: the MOVING PART alone: a round hanging flower basket full of pink and white flowers, symmetric left to right; hanging straight down, symmetric left to right around its vertical axis, with its attachment point at the TOP-CENTRE of the drawing. No magenta in this cell.
 ROW 3 (Fransa), cells left to right:
@@ -140,7 +140,7 @@ ROW 3 (Fransa), cells left to right:
 
 Satır 1, İtalya (IT): 1. Kanal kayığı (bob); 2. Çamaşır ipi (sal); 3. Meydan çeşmesi (dus).
 Satır 2, İspanya (ES): 1. Asma saksı (sal); 2. Liman teknesi (bob); 3. Hurma ağacı (yal).
-Satır 3, Fas (MA): 1. Kova kuyusu (sal); 2. Çömlek çarkı (don); 3. Asılı halı (sal).
+Satır 3, Fas (MA): 1. Kova kuyusu (sal); 2. Çömlek çarkı (eks); 3. Asılı halı (sal).
 
 Ekler: `www/gorsel/ulke-IT-1.webp`, `www/gorsel/ulke-ES-1.webp`, `www/gorsel/ulke-MA-1.webp`, `www/gorsel/yuva-it-1.webp`, `www/gorsel/yuva-es-1.webp`, `www/gorsel/yuva-ma-1.webp`.
 
@@ -183,7 +183,7 @@ ROW 3 (Fas), cells left to right:
    cell 1: BODY of the item "Kova kuyusu": a clay-and-stone desert well with a wooden frame and a rope hook on top. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact hook or bracket tip where the TOP-CENTRE of the hanging part will attach.
    cell 2: the MOVING PART alone: a hanging leather water bucket on a short rope, symmetric left to right; hanging straight down, symmetric left to right around its vertical axis, with its attachment point at the TOP-CENTRE of the drawing. No magenta in this cell.
    cell 3: BODY of the item "Çömlek çarkı": a low wooden potter stand with a stone base and an empty round axle pin on top. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact axle or hub position where the CENTRE of the part will sit.
-   cell 4: the MOVING PART alone: a round potter wheel disc with a half-shaped clay pot on top, seen from slightly above; seen face-on and perfectly symmetric around its own centre, so that the middle of the drawing is its rotation centre. No magenta in this cell.
+   cell 4: the MOVING PART alone: a round potter wheel disc with a half-shaped clay pot on top, seen from slightly above; seen from the side or from above, its centre at the middle of the drawing. No magenta in this cell.
    cell 5: BODY of the item "Asılı halı": a clay wall with a wooden beam and two hooks. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact hook or bracket tip where the TOP-CENTRE of the hanging part will attach.
    cell 6: the MOVING PART alone: a woven rug with geometric patterns hanging to dry, symmetric left to right, no writing; hanging straight down, symmetric left to right around its vertical axis, with its attachment point at the TOP-CENTRE of the drawing. No magenta in this cell.
 ```
@@ -450,7 +450,7 @@ ROW 3 (Mısır), cells left to right:
 
 ### DN09: Yemen, Suudi Arabistan, Filistin (saydam, 3 satır × 6 hücre)
 
-Satır 1, Yemen (YE): 1. Ejder kanı ağacı (yal); 2. Taraça makarası (don); 3. Boş salıncak (sal).
+Satır 1, Yemen (YE): 1. Ejder kanı ağacı (yal); 2. Taraça makarası (eks); 3. Boş salıncak (sal).
 Satır 2, Suudi Arabistan (SA): 1. Kahve dellesi (yuk); 2. Rüzgâr türbini (don); 3. Deri kırba (sal).
 Satır 3, Filistin (PS): 1. Zeytin dalı (yal); 2. Zeytin taşı (don); 3. Taş çeşme (dus).
 
@@ -481,7 +481,7 @@ ROW 1 (Yemen), cells left to right:
    cell 1: BODY of the item "Ejder kanı ağacı": a rocky mound of grey stones and dry grass. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact spot where the BOTTOM-CENTRE of the plant will stand (in the middle of the base).
    cell 2: the MOVING PART alone: a dragon blood tree: thick trunk with a wide umbrella-shaped crown, base at the bottom; upright and symmetric enough left to right, with the BOTTOM-CENTRE of the drawing being its root. No magenta in this cell.
    cell 3: BODY of the item "Taraça makarası": a terraced stone well house with a wooden frame and an empty axle bracket. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact axle or hub position where the CENTRE of the part will sit.
-   cell 4: the MOVING PART alone: a small wooden rope pulley wheel with a rope groove, seen face-on; seen face-on and perfectly symmetric around its own centre, so that the middle of the drawing is its rotation centre. No magenta in this cell.
+   cell 4: the MOVING PART alone: a small wooden rope pulley wheel with a rope groove, seen face-on; seen from the side or from above, its centre at the middle of the drawing. No magenta in this cell.
    cell 5: BODY of the item "Boş salıncak": a strong wooden A-frame stand with a top beam and two hooks, sand and grass. Drawn WITHOUT the moving part. A flat pure magenta (#FF00FF) round dot of about 14 px marks the exact hook or bracket tip where the TOP-CENTRE of the hanging part will attach.
    cell 6: the MOVING PART alone: an empty rope swing with a small wooden seat board, symmetric left to right; hanging straight down, symmetric left to right around its vertical axis, with its attachment point at the TOP-CENTRE of the drawing. No magenta in this cell.
 ROW 2 (Suudi Arabistan), cells left to right:

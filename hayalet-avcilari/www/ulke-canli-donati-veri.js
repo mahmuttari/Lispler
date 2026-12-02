@@ -1,15 +1,15 @@
 // Üretilen dosya: araclar/donati_veri.py (gorsel/DONATI-SARTNAME.md tablosunun oyun karşılığı). Elle düzenleme.
-// Ülke kodu → 3 donatı: ad, hareket türü (tip), gövdenin oyundaki yüksekliği (boy, px). Resimler donati-<kod küçük>-<n>-govde|parca.webp.
+// Ülke kodu → 3 donatı: ad, hareket türü (tip), gövdenin oyundaki yüksekliği (boy, px); tip "eks" ise + kare sayısı, dönüş simetrisi. Resimler donati-<kod küçük>-<n>-govde|parca.webp.
 const ULKE_DONATI_VERI = {
   TR: [["Su değirmeni", "don", 106], ["Köy çeşmesi", "dus", 62], ["Çaydanlık", "yuk", 62]],
-  UA: [["Çıkrıklı kuyu", "don", 82], ["Ayçiçeği", "yal", 82], ["Asılı çömlekler", "sal", 82]],
+  UA: [["Çıkrıklı kuyu", "eks", 82, 10, 1], ["Ayçiçeği", "yal", 82], ["Asılı çömlekler", "sal", 82]],
   PL: [["Kömür ocağı", "yuk", 82], ["Tuz madeni çıkrığı", "don", 82], ["Mantar dizisi", "sal", 82]],
   DE: [["Oluk çarkı", "don", 62], ["Maden vagonu", "kay", 62], ["Asma tabela", "sal", 82]],
-  GB: [["Kanal teknesi", "bob", 82], ["Rüzgâr ölçer", "don", 82], ["Çiçek sepeti", "sal", 82]],
+  GB: [["Kanal teknesi", "bob", 82], ["Rüzgâr ölçer", "eks", 82, 8, 3], ["Çiçek sepeti", "sal", 82]],
   FR: [["Yel değirmeni", "don", 130], ["Bahçe çeşmesi", "dus", 82], ["Ekmek fırını", "yuk", 82]],
   IT: [["Kanal kayığı", "bob", 62], ["Çamaşır ipi", "sal", 82], ["Meydan çeşmesi", "dus", 82]],
   ES: [["Asma saksı", "sal", 82], ["Liman teknesi", "bob", 82], ["Hurma ağacı", "yal", 106]],
-  MA: [["Kova kuyusu", "sal", 82], ["Çömlek çarkı", "don", 62], ["Asılı halı", "sal", 82]],
+  MA: [["Kova kuyusu", "sal", 82], ["Çömlek çarkı", "eks", 62, 12, 1], ["Asılı halı", "sal", 82]],
   DZ: [["Vaha çarkı", "don", 82], ["Su testisi", "sal", 82], ["Kaynak damlası", "dus", 62]],
   CI: [["Lagün pirogu", "bob", 82], ["Kakao meyvesi", "sal", 82], ["Hindistan cevizi", "yal", 106]],
   GH: [["Dokuma mekiği", "kay", 62], ["Palm yağı ocağı", "yuk", 82], ["Kabak çıngırak", "sal", 62]],
@@ -25,7 +25,7 @@ const ULKE_DONATI_VERI = {
   ET: [["Kahve cezvesi", "yuk", 62], ["Kuyu makarası", "don", 82], ["Asılı sepet", "sal", 82]],
   SD: [["Nil yelkenlisi", "bob", 82], ["Su testisi", "sal", 82], ["Hurma yaprağı", "yal", 106]],
   EG: [["Sakiye", "don", 106], ["Papirüs bitkisi", "yal", 82], ["Şaduf", "sal", 82]],
-  YE: [["Ejder kanı ağacı", "yal", 106], ["Taraça makarası", "don", 82], ["Boş salıncak", "sal", 82]],
+  YE: [["Ejder kanı ağacı", "yal", 106], ["Taraça makarası", "eks", 82, 12, 1], ["Boş salıncak", "sal", 82]],
   SA: [["Kahve dellesi", "yuk", 62], ["Rüzgâr türbini", "don", 106], ["Deri kırba", "sal", 62]],
   PS: [["Zeytin dalı", "yal", 82], ["Zeytin taşı", "don", 82], ["Taş çeşme", "dus", 62]],
   IQ: [["Su dolabı", "don", 106], ["Kamış kayığı", "bob", 82], ["Tandır dumanı", "yuk", 82]],

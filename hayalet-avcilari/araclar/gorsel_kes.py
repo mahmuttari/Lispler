@@ -1862,6 +1862,41 @@ def elit_paftalari(liste):
         print(f'✓ {pafta} (ülke elitleri: {", ".join(ulkeler)})')
 
 
+# Sıradan hayaletlerin güçlenmiş şekilleri (SEK1; gorsel/SEKIL-SARTNAME.md, CHATGPT-ISTEMI-SEKIL.md): 13 pafta (SK01-SK13), 4 sütun × 4 satır;
+# her satır bir ülke (51 ülke yuva sırasında + 52. satır klasik genel hayalet), sütunlar normal-s1, normal-s2, atıcı-s1, atıcı-s2. Uzun kenar 160 px.
+HAMSEKIL = os.path.join(KOK, 'gorsel', 'hamsekil')
+SEKIL_SATIRLAR = _ULKE_SIRA + ['']  # '' = klasik (kodsuz) satır
+SEKIL_PAFTALAR = {f'SK{i + 1:02d}': SEKIL_SATIRLAR[i * 4:i * 4 + 4] for i in range(13)}
+SEKIL_SUTUN = [('hayalet-normal', 's1'), ('hayalet-normal', 's2'), ('hayalet-atici', 's1'), ('hayalet-atici', 's2')]
+SEKIL_UZUN_KENAR = 160
+
+
+def sekil_paftalari(liste):
+    for pafta, satirlar in SEKIL_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMSEKIL, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        if resim.size != (1536, 1024):
+            sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
+        resim = elit_satir_dikisi(resim)
+        hucreler = yuva_hucreleri(resim, 4)
+        for sat, kod in enumerate(satirlar):
+            for sut, (tur, sekil) in enumerate(SEKIL_SUTUN):
+                ad = f'{tur}-{kod.lower()}-{sekil}' if kod else f'{tur}-{sekil}'
+                hucre = hucreler.get((sat, sut))
+                if hucre is None:
+                    sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+                hucre = hucre.crop(hucre.getbbox())
+                oran = SEKIL_UZUN_KENAR / max(hucre.size)
+                hucre = hucre.resize((max(1, round(hucre.width * oran)), max(1, round(hucre.height * oran))), Image.LANCZOS)
+                hucre.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+                liste[ad] = [hucre.width, hucre.height]
+        print(f'✓ {pafta} (hayalet şekilleri: {", ".join(k or "klasik" for k in satirlar)})')
+
+
 def ek_kes():
     """Yalnız ek paftaları (K01–K04) ve hatıraları (H01–H09) keser; öbür görsellere dokunmaz, liste.js'e ekler.
     Kullanım: python3 hayalet-avcilari/araclar/gorsel_kes.py --ek [PAFTA …]  (pafta verilirse yalnız onlar kesilir)"""
@@ -1883,6 +1918,7 @@ def ek_kes():
     yuva_paftalari(liste)
     karakter_paftalari(liste)
     elit_paftalari(liste)
+    sekil_paftalari(liste)
     balon_paftalari(liste)
     zirh_paftalari(liste)
     totem_paftalari(liste)

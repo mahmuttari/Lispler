@@ -1,5 +1,15 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 2 Aralık 2026 (bulut) — SEK1: sıradan hayaletler şeklen de değişiyor (dalda, YAYINLANMADI)
+- İstek: "Hayaletler şeklen de değişebilir." Yorum: zırhın yanında silüet de değişir, boy sabit (size 40). Şekil zırh kademesinden türer (istemci maxHp'den;
+  ağ paketine alan girmedi): kademe 0-1 → mevcut resim, 2-3 → şekil 1 "sivri" (boynuz, keskin kaş, dişli etek), 4 → şekil 2 "pençeli" (+ pençeli kollar, alev uçlu etek, parlayan göz).
+- Resimler (ChatGPT/Codex, SK01-SK13; gorsel/CHATGPT-ISTEMI-SEKIL.md, SEKIL-SARTNAME.md, üretici araclar/sekil_istem.py; ham gorsel/hamsekil/): 51 ülke × {normal, atıcı} × {s1, s2}
+  = hayalet-<tür>-<kod>-s1|s2 (204) + klasik hayalet-<tür>-s1|s2 (4); kesim `gorsel_kes.py --ek SK01 …` (SEKIL_PAFTALAR, uzun kenar 160). Mini, elit, boss, totem değişmedi.
+  SK04'ün ilk üretiminde normal sütunları eski noktalı yüzle çıktı: sol yarı yeniden üretildi, sağ yarı (atıcılar) ilk üretimden alındı (iki ham çıktının birleşimi).
+- gorsel.js: hayaletSekli, hayaletResmiAnahtari (resim yok/yüklenmediyse bir alt şekle, sonra mevcut resme düşer), ülke şekil resimleri tembel yüklenir (_ULKE_TEMBEL),
+  zırh artık resmin gerçek (oranı korunmuş, alt-orta hizalı) kutusuna oturur ve şekil 1-2'de alın plakası %3,5 yukarıda (ZIRH_ALIN_SEKIL).
+- test/sek1.test.mjs; gorsel.test.mjs toplam bütçe 52 → 54 MB (SEK1 +2,5 MB, ölçülen 51,7 MB).
+
 ## 2 Aralık 2026 (bulut) — TOT1: süreli totem kuleler (dalda, YAYINLANMADI)
 - İstek: "süreli totem kulelerle saldırı savunması; karakterleri geliştirdik, bu gibi özellikler açılsın." Kod: www/totem.js, sayılar DENGE.totem.
 - Açılma (satın alma yok): seçili karakterin toplam geliştirmesi (hız+hasar+atış+menzil, 0-40): ≥8 🏹 Ok (22 sn, 220 px, 0,6 sn'de ok; hasar 1 + hasar sv × 0,3),

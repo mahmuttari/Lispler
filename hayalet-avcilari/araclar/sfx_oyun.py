@@ -104,6 +104,19 @@ S = {
    (0.8, 0.50, 'a piece of armor breaking off and clattering on the ground, metallic crash and bounce'),
    (0.8, 0.50, 'a metal plate popping off and spinning on the floor, rattling clang'),
    (0.8, 0.50, 'a cartoon knight armor piece falling, low clunk then clatter and a small ring')]),
+ # ATS1 (2 Aralık 2026): hayalet atış şekilleri (hayalet-atis.js): yaydan fırlatma, büyü atışı, yuvarlanan top, dinamit fitili (kısa); patlama mevcut 'bomba'
+ 'firlat': ('b', [
+   (0.6, 0.40, 'a cartoon lob throw, quick springy whoosh upward with a small thwip, playful'),
+   (0.6, 0.40, 'a toy catapult fling, rubbery twang and a soft rising whoosh')]),
+ 'buyu': ('b', [
+   (0.8, 0.55, 'a magic spell cast, sparkly shimmering whoosh with a little rising chime, cute wizard zap'),
+   (0.8, 0.55, 'a glittery enchanted orb launched, airy swirl and a twinkling zing')]),
+ 'yuvarlan': ('b', [
+   (0.6, 0.40, 'a heavy stone ball rolling on the ground, short low rumbling rumble with small pebble crackle'),
+   (0.6, 0.40, 'a spiked boulder rolling, quick gravelly rolling rumble')]),
+ 'fitil': ('b', [
+   (0.6, 0.40, 'a short sizzling firework fuse burning, crackling hiss with tiny sparks'),
+   (0.6, 0.40, 'a candle wick fizz and crackle, quick sparkler sizzle')]),
  # seyrekler: 1 sürüm
  'boss': ('c', [(1.5, 1.20, 'a giant friendly ghost boss appearing, deep spooky rumbling growl, cartoon, not too scary')]),
  'bossDie': ('c', [(2.5, 2.00, 'a big boss ghost defeated, long dramatic cartoon fall-down wail then a triumphant sparkly chime')]),

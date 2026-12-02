@@ -1269,12 +1269,148 @@
      }
     }
    ]
+  },
+  "firlat": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/firlat-1.m4a",
+     "istem": "a cartoon lob throw, quick springy whoosh upward with a small thwip, playful",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.772,
+      "rms_db": -17.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1254,
+      "bayt": 4469
+     }
+    },
+    {
+     "dosya": "sfx/oyun/firlat-2.m4a",
+     "istem": "a toy catapult fling, rubbery twang and a soft rising whoosh",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.764,
+      "rms_db": -21.8,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 1495,
+      "bayt": 4482
+     }
+    }
+   ]
+  },
+  "buyu": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/buyu-1.m4a",
+     "istem": "a magic spell cast, sparkly shimmering whoosh with a little rising chime, cute wizard zap",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.725,
+      "rms_db": -16.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 10379,
+      "bayt": 5699
+     }
+    },
+    {
+     "dosya": "sfx/oyun/buyu-2.m4a",
+     "istem": "a glittery enchanted orb launched, airy swirl and a twinkling zing",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.762,
+      "rms_db": -17.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 5974,
+      "bayt": 5730
+     }
+    }
+   ]
+  },
+  "yuvarlan": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/yuvarlan-1.m4a",
+     "istem": "a heavy stone ball rolling on the ground, short low rumbling rumble with small pebble crackle",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.696,
+      "rms_db": -26.0,
+      "bas_sessizlik_ms": 3.2,
+      "baskin_hz": 1062,
+      "bayt": 4443
+     }
+    },
+    {
+     "dosya": "sfx/oyun/yuvarlan-2.m4a",
+     "istem": "a spiked boulder rolling, quick gravelly rolling rumble",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.7,
+      "rms_db": -23.1,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 122,
+      "bayt": 4537
+     }
+    }
+   ]
+  },
+  "fitil": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fitil-1.m4a",
+     "istem": "a short sizzling firework fuse burning, crackling hiss with tiny sparks",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.748,
+      "rms_db": -16.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 10980,
+      "bayt": 4632
+     }
+    },
+    {
+     "dosya": "sfx/oyun/fitil-2.m4a",
+     "istem": "a candle wick fizz and crackle, quick sparkler sizzle",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.653,
+      "rms_db": -34.1,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 13327,
+      "bayt": 4431
+     }
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 354753,
-  "son": 355538,
-  "harcanan": 785,
+  "son": 355658,
+  "harcanan": 905,
   "limit": 406000
  }
 }

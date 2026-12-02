@@ -420,8 +420,23 @@
       const q = yolYon();
       if (q) { dx = q.x; dy = q.y; if (q.son && q.m < 8) { dx = 0; dy = 0; } }
     }
+    // ATS1: parabol hedef halkasından ve dinamit patlama bölgesinden kaç (basit itme: bölgenin merkezinden dışa, yürünebilir en yakın yöne)
+    let kx = 0, ky = 0;
+    for (const ep of g.enemyProjectiles || []) {
+      if (ep.tur !== 2 && ep.tur !== 5) continue;
+      const tx = ep.tur === 2 ? (ep.tx !== undefined ? ep.tx : ep._tx) : ep.x, ty = ep.tur === 2 ? (ep.ty !== undefined ? ep.ty : ep._ty) : ep.y;
+      if (!Number.isFinite(tx) || !Number.isFinite(ty)) continue;
+      const R = (ep.tur === 2 ? DENGE.atis.parabol.yaricap : DENGE.atis.dinamit.yaricap) + 30, ed = Math.hypot(p.x - tx, p.y - ty);
+      if (ed >= R) continue;
+      const w = 1 - ed / R, m = ed || 1;
+      kx += (ed ? (p.x - tx) / m : 1) * (0.6 + w); ky += (ed ? (p.y - ty) / m : 0) * (0.6 + w);
+    }
+    if (kx || ky) {
+      const m = Math.hypot(kx, ky), y = yonSec(kx / m, ky / m);
+      if (y) { dx = y.x; dy = y.y; }
+    }
     // takılma kurtarma: seçilen rastgele yön
-    if (zorlaYon && now < zorlaBitis) { dx = zorlaYon.x; dy = zorlaYon.y; }
+    if (zorlaYon && now < zorlaBitis && !(kx || ky)) { dx = zorlaYon.x; dy = zorlaYon.y; }
     girdi(dx, dy);
     return tur;
   }

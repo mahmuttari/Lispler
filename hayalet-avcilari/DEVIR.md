@@ -1,5 +1,20 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 2 Aralık 2026 (bulut) — ATS1: hayaletlerin yeni atış şekilleri (dalda, YAYINLANMADI)
+- İstek: "Bazıları üstten muz şeklinde atsın (parabolik), bazısı büyü, bazısı top yuvarlasın, bazısı arkasında dinamit bıraksın, sonra patlasın." Kod: www/hayalet-atis.js (yeni; game.js'e küçük kancalar), sayılar DENGE.atis.
+- Türler: 🥜 parabol (balçık topu, yay + gölge + son 0,6 sn kırmızı hedef halkası, yarıçap 40 alan hasarı, duvarın üstünden geçer, oyuncu mermisi vuramaz),
+  🔮 büyü (güdümlü, dönüş 1,5 rad/sn, 2,5 sn, mermiyle söner), ⚽ top (yerde yuvarlanır, en çok 2 sekme, 2 vuruşta kırılır), 🧨 dinamit (atıcı OLMAYAN %15 hayalet bırakır,
+  hayalet başına 1 aktif, 1,8 sn fitil + geri sayım halkası, yarıçap 70, hayalete zarar yok; mermiyle erken patlar ve o zaman hayaletlere 3 hasar).
+- Açılma (DENGE.atis.esik): L1-2 yalnız düz, L3 parabol, L5 büyü, L7 top, L9 dinamit; Yolculukta (hayalet.bolge) bölge 2/3/4/5; Dünya Turu'nda ülke sırası bölüm sayılır.
+  Atıcı tür tohumu: kimlik + bölüm (Math.random yok). L3-4'te de atıcı çıksın diye erkenAtici %10 eklendi (eskiden atıcı L5'ten başlıyordu).
+- Çevrimiçi: YENİ ALAN YOK, kural dosyası aynı. Düşman mermisinin `isBoss` sayısı tür kodu: 0 normal, 1 boss, 2.xx parabol (xx uçuş yüzdesi), 3 büyü, 4.h top (h = can/10),
+  5.xx dinamit (xx fitil yüzdesi; 5.95 = patlıyor). Eski 3.25.0 istemcileri bunu boss mermisi gibi çizer ve dokunursa hasar alır (kabul edildi). İstemci parabol hedefini
+  x, y, vx, vy ve yüzdeden türetir; alan hasarını kendi oyuncusuna yerelde uygular. Top/dinamit vuruşu mevcut "mermi" olayıyla (kurucuda can düşer / erken patlar).
+- Kalkan Totemi aurası parabol, büyü ve topu söndürür; dinamit auraya girerse SÖNER (patlamaz, hasar vermez). Az hareket: dönme/nabız/toz/iz azalır. Kalabalıkta (>14 mermi) efekt azalır; tür başına havuz sınırı.
+- Resim: gorsel/CHATGPT-ISTEMI-ATIS.md (AT01, 3×2), ham gorsel/hamatis/AT01.png, kesim `gorsel_kes.py --ek AT01` (ATIS_PAFTALAR): atis-balcik, -buyu, -top, -dinamit, -leke, -hedef (+6, liste.js'ten silinen yok, toplam 51,72 MB).
+- Ses (ElevenLabs, araclar/sfx_oyun.py S tablosu, 2 sürüm): firlat, buyu, yuvarlan, fitil (patlama mevcut "bomba"); ses-sentez.js tanim yedekleri + SES_DOSYALARI + SES_HACIM.
+- Deneme oynatıcısı (araclar/deneme-oto.js) parabol halkasından ve dinamit bölgesinden kaçar. Sınama: test/ats1.test.mjs.
+
 ## 2 Aralık 2026 (bulut) — SEK1: sıradan hayaletler şeklen de değişiyor (dalda, YAYINLANMADI)
 - İstek: "Hayaletler şeklen de değişebilir." Yorum: zırhın yanında silüet de değişir, boy sabit (size 40). Şekil zırh kademesinden türer (istemci maxHp'den;
   ağ paketine alan girmedi): kademe 0-1 → mevcut resim, 2-3 → şekil 1 "sivri" (boynuz, keskin kaş, dişli etek), 4 → şekil 2 "pençeli" (+ pençeli kollar, alev uçlu etek, parlayan göz).

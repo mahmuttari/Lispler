@@ -376,6 +376,22 @@
     gurultu(b, { filtre: "highpass", ff: 5000, sure: 0.15, gain: 0.03 });
   });
 
+  // ATS1: hayalet atış şekilleri (hayalet-atis.js); ElevenLabs dosyası yüklenmemişse bu yedek çalar
+  tanim("firlat", 0.35, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 300, f1: 900, sure: 0.22, gain: 0.14, atak: 0.01 });
+    gurultu(b, { filtre: "bandpass", ff: 700, ff1: 2200, q: 1.2, sure: 0.25, gain: 0.10, yumusak: true });
+  });
+  tanim("buyu", 0.50, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 500, f1: 1500, sure: 0.40, gain: 0.10, atak: 0.04 });
+    [1200, 1800, 2400].forEach((f, i) => nota(b, { tur: "triangle", f0: f, sure: 0.15, gain: 0.06, t0: 0.10 + i * 0.08 }));
+  });
+  tanim("yuvarlan", 0.35, "sfx", (b) => {
+    gurultu(b, { filtre: "lowpass", ff: 500, ff1: 250, sure: 0.32, gain: 0.20, yumusak: true, boz: 0.3 });
+  });
+  tanim("fitil", 0.35, "sfx", (b) => {
+    gurultu(b, { filtre: "highpass", ff: 4000, sure: 0.30, gain: 0.10, boz: 0.5 });
+  });
+
   const SES_ADLARI = Object.keys(SES_TARIFLERI);
   const SES_HACIM = {
     click: 0.50, toast: 0.50, fire: 0.45, fireBaloncuk: 0.45, fireLazer: 0.45,
@@ -387,6 +403,7 @@
     guc: 0.60, bomba: 0.75, buz: 0.60, simsek: 0.65, kasirga: 0.60,
     roket: 0.65, sifa: 0.50, gorunmez: 0.50, gok: 0.80, su: 0.50,
     kopru: 0.55, timsahCik: 0.55, timsahIsir: 0.65, yildiz: 0.55,
+    firlat: 0.55, buyu: 0.55, yuvarlan: 0.60, fitil: 0.85, // ATS1 (fitil dosyası sessiz kayıtlı: yüksek hacim)
   };
 
   // ---------- ElevenLabs dosyaları (www/sfx/oyun/<ad>-<n>.m4a; araclar/sfx_oyun.py, kayıt araclar/sfx-oyun-kayit.json) ----------
@@ -394,7 +411,7 @@
   // (çevrimdışı/ilk açılış/404) sentez tamponu, o da yoksa eski bip yöntemi çalar.
   const SES_DOSYALARI = {
     a: { click: 3, fire: 3, fireBaloncuk: 3, fireLazer: 3, fireYesil: 3, firePompali: 3, hit: 3, kill: 3, pickup: 3, bomba: 2, simsek: 2, buz: 2 },
-    b: { toast: 2, damage: 2, gem: 2, emerald: 2, buy: 2, fireBazuka: 2, roket: 2, zirh: 12, zirhDus: 3 }, // ZIR2: zırh vuruşu 12, kopma 3 sürüm
+    b: { toast: 2, damage: 2, gem: 2, emerald: 2, buy: 2, fireBazuka: 2, roket: 2, zirh: 12, zirhDus: 3, firlat: 2, buyu: 2, yuvarlan: 2, fitil: 2 }, // ZIR2: zırh vuruşu 12, kopma 3 sürüm
     c: { boss: 1, bossDie: 1, unlock: 1, heart: 1, levelUp: 1, win: 1, lose: 1, guc: 1, kasirga: 1, sifa: 1, gorunmez: 1,
          gok: 1, su: 1, kopru: 1, timsahCik: 1, timsahIsir: 1, yildiz: 1 },
   };

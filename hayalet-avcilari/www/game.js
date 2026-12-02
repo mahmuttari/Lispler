@@ -1498,6 +1498,20 @@ const DENGE = {
       yenileSv: 5, yenileSn: 10,                       // kalkan sv5: aura içindeyken 10 sn'de 1 can
     },
   },
+  // ATS1: hayalet atış şekilleri (hayalet-atis.js). esik: bölüm (normal oyun ve Dünya Turu'nda ülke sırası); esikBolge: Yolculukta bölge numarası.
+  atis: {
+    esik: { parabol: 3, buyu: 5, top: 7, dinamit: 9 },
+    esikBolge: { parabol: 2, buyu: 3, top: 4, dinamit: 5 },
+    erkenAtici: 0.10,   // L3-4'te (L5'ten önce) sıradan hayaletin atıcı olma olasılığı: parabol açılınca atıcı görülsün
+    dinamitci: 0.15,    // dinamit açıldıktan sonra atıcı OLMAYAN hayaletin dinamit bırakma olasılığı (kimlikten belirlenimli)
+    kalabalik: 14,      // bu kadar düşman mermisinden sonra toz/iz/kıvılcım azalır
+    efektTavan: 24,     // sıçrama lekesi / puf havuzu
+    tavan: { parabol: 6, buyu: 10, top: 5, dinamit: 6 }, // aynı anda en çok (tür başına havuz sınırı)
+    parabol: { ucus: 1.25, tepe: 90, min: 110, max: 560, yaricap: 40, uyari: 0.6 }, // sn, px; yaricap: oyuncu merkezine uzaklık
+    buyu: { hiz: 150, omur: 2.5, donus: 1.5, yaricap: 9 },                          // donus: rad/sn (hafif güdüm)
+    top: { hiz: 175, omur: 7, seke: 2, yaricap: 12, can: 2 },
+    dinamit: { fitil: 1.8, yaricap: 70, bekle: 4.5, tut: 0.25, hayaletHasar: 3 },   // bekle: patlamadan sonra aynı hayaletin yenisi; tut: "patlıyor" paketi
+  },
 };
 
 // Karakter başına özel güçler — süreler güç dengesine göre değişir
@@ -2174,6 +2188,7 @@ function dusmanMermiIzi(ctx, p) {
 }
 
 function drawEnemyProjectile(ctx, p) {
+  if (p.tur && typeof atisCiz === "function") { atisCiz(ctx, p); return; } // ATS1: büyü, top, dinamit (parabol üst katmanda)
   dusmanMermiIzi(ctx, p);
   ctx.save();
   ctx.translate(p.x, p.y);
@@ -5075,7 +5090,7 @@ async function durumuGonder() {
   const e = [];
   for (const p of game.enemyProjectiles) {
     if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
-    e.push({ i: kimlik(p), x: Math.round(p.x), y: Math.round(p.y), vx: Math.round(sayi(p.vx)), vy: Math.round(sayi(p.vy)), isBoss: p.isBoss ? 1 : 0 });
+    e.push({ i: kimlik(p), x: Math.round(p.x), y: Math.round(p.y), vx: Math.round(sayi(p.vx)), vy: Math.round(sayi(p.vy)), isBoss: p.isBoss ? 1 : (p.tur && typeof atisPaketDegeri === "function" ? atisPaketDegeri(p) : 0) }); // ATS1: isBoss sayısı tür kodu (hayalet-atis.js başlığı)
   }
   const govde = {
     g, e,
@@ -5486,10 +5501,15 @@ function durumGeldi(st) {
   for (const p of game.enemyProjectiles) eskiE.set(p._idx, p);
   game.enemyProjectiles = diziyeCevir(st.e).filter((s) => !online.vuranlar.has(s.i)).map((s) => {
     const p = eskiE.get(s.i) || { _idx: s.i };
-    p.vx = s.vx; p.vy = s.vy; p.isBoss = !!s.isBoss; p.life = 1;
+    p.vx = s.vx; p.vy = s.vy; p.life = 1;
+    if (typeof atisIstemciPaket === "function") atisIstemciPaket(p, s); else p.isBoss = !!s.isBoss; // ATS1: isBoss = tür kodu (2.xx parabol, 3 büyü, 4.h top, 5.xx dinamit)
     goruntuEkle(p, s.x, s.y, ag, sik, s.vx, s.vy);
     return p;
   });
+  if (typeof atisIstemciKalkti === "function" && eskiE.size) { // ATS1: paketten düşen parabol/dinamit/top için yerel iniş, sönme, ufalanma
+    const yeniKim = new Set(game.enemyProjectiles.map((q) => q._idx));
+    for (const [k, q] of eskiE) if (q.tur && !yeniKim.has(k)) atisIstemciKalkti(q, simdi);
+  }
 
   // Paralar ve güçler (aldıklarım tekrar görünmez)
   const eskiP = new Map();
@@ -5558,6 +5578,7 @@ function hostOl() {
   if (typeof bossSaldiriHostOl === "function") bossSaldiriHostOl(); // BOS2: boss vuruşlarının kurucu alanları
   for (const p of game.pickups) { p.id = p._idx; if (Number.isFinite(p._idx)) _sonKimlik = Math.max(_sonKimlik, p._idx); }
   for (const p of game.enemyProjectiles) { p.id = p._idx; p.life = 2; if (Number.isFinite(p._idx)) _sonKimlik = Math.max(_sonKimlik, p._idx); }
+  if (typeof atisHostOl === "function") atisHostOl(); // ATS1: istemcide kurulmuş parabol/top/dinamit kurucu alanlarını alır
   game.spawnTimer = 0;
   game.levelTransitioning = false; // geçişin zamanlayıcısı eski host'taydı; bölüm temizse yeniden başlar
   game.gec1 = null; // istemciyken başlayan kutlama yeni host geçişini bastırmasın
@@ -5694,7 +5715,7 @@ function applyHostEvent(ev) {
   } else if (ev.type === "mermi") {
     // İstemci bir düşman mermisini vurdu ya da mermi ona çarptı: host'ta da biter
     const k = game.enemyProjectiles.findIndex((p) => p.id === ev.gi);
-    if (k >= 0) game.enemyProjectiles.splice(k, 1);
+    if (k >= 0 && !(game.enemyProjectiles[k].tur && typeof atisMermiOlayi === "function" && atisMermiOlayi(game.enemyProjectiles[k]))) game.enemyProjectiles.splice(k, 1); // ATS1: top can düşer, dinamit erken patlar
   } else if (ev.type === "pickup") {
     const k = game.pickups.findIndex((p) => p.id === ev.pi);
     if (k >= 0) {
@@ -8642,6 +8663,7 @@ function update(dt, now) {
   if (typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
   if (typeof balonGuncelle === "function") balonGuncelle(dt); // BAL1: bombardıman balonu uçuşu ve şarjı (balon.js)
   if (typeof totemGuncelle === "function") totemGuncelle(dt); // TOT1: süreli totem kuleler (totem.js)
+  if (typeof atisGuncelle === "function") atisGuncelle(dt, now); // ATS1: hayalet atış efektleri; istemcide yerel parabol ilerlemesi, iniş, dinamit patlaması (hayalet-atis.js)
   // Oyuncu hareketi
   let dirX = game.inputDir.x;
   let dirY = game.inputDir.y;
@@ -8927,6 +8949,7 @@ function update(dt, now) {
       }
     }
 
+    if (!g.isBoss && !g.canShoot && typeof atisHayalet === "function") atisHayalet(g, hedef, now); // ATS1: dinamit bırakan hayalet
     // Ateş edebilen hayaletler / boss: kovaladığı hedefe
     if (g.canShoot && (g.nextShot || 0) <= now && hedef) {
       const dxf = hedef.x - g.x;
@@ -8941,7 +8964,13 @@ function update(dt, now) {
         const projSpeed = g.isBoss ? 280 : 240;
         // Boss çoklu mermi (geç bölümlerde 3'lü)
         const offsets = (g.isBoss && game.level >= 8) ? [-0.18, 0, 0.18] : [0];
-        for (const off of offsets) {
+        const atisTur = !g.isBoss && !g.elit && typeof atisTurunu === "function" ? atisTurunu(g) : "duz"; // ATS1: parabol / büyü / top
+        let atisAtildi = false;
+        if (atisTur !== "duz") {
+          atisAtildi = atisAt(g, hedef, atisTur, now);
+          if (!atisAtildi) offsets.length = 0; // tür havuzu dolu: bu atış ertelenir
+        }
+        if (atisTur === "duz" || !atisAtildi) for (const off of offsets) {
           const ang = Math.atan2(dyf, dxf) + off;
           game.enemyProjectiles.push({
             x: g.x, y: g.y,
@@ -8951,8 +8980,8 @@ function update(dt, now) {
             isBoss: !!g.isBoss,
           });
         }
-        if (benimEkranimda) audio.fire();
-        g.nextShot = now + (g.fireRate || 2400);
+        if (benimEkranimda && atisTur === "duz") audio.fire();
+        g.nextShot = now + (atisTur !== "duz" && !atisAtildi ? 600 : (g.fireRate || 2400));
       } else {
         // Görüş yoksa kısa beklet
         g.nextShot = now + 500;
@@ -8965,6 +8994,10 @@ function update(dt, now) {
   // Düşman mermileri
   for (let i = game.enemyProjectiles.length - 1; i >= 0; i--) {
     const p = game.enemyProjectiles[i];
+    if (p.tur && typeof atisMermiAdim === "function") { // ATS1: parabol, büyü, top, dinamit (hayalet-atis.js)
+      if (atisMermiAdim(p, dt, now) === "sil") game.enemyProjectiles.splice(i, 1);
+      continue;
+    }
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     p.life -= dt;
@@ -9051,11 +9084,13 @@ function update(dt, now) {
     }
     for (let i = game.enemyProjectiles.length - 1; i >= 0; i--) {
       const p = game.enemyProjectiles[i];
+      if (p.tur && typeof atisTemasEder === "function" && !atisTemasEder(p)) continue; // ATS1: havadaki parabol ve dinamit dokunma hasarı vermez
       if (!game.player.dead && !cghostMode && !cinvisible && game.player.invuln <= 0) {
         const d = Math.hypot(p.x - game.player.x, p.y - game.player.y);
-        if (d < game.player.r + 7) {
+        if (d < game.player.r + (p.tur ? atisTemasYaricapi(p) : 7)) {
           damagePlayer();
           spawnHitParticles(p.x, p.y);
+          if (p.tur) atisIstemciTemas(p);
           mermiBitti(p);
           game.enemyProjectiles.splice(i, 1);
         }
@@ -9197,8 +9232,11 @@ function update(dt, now) {
     let blockedEnemy = false;
     for (let k = game.enemyProjectiles.length - 1; k >= 0; k--) {
       const ep = game.enemyProjectiles[k];
-      const hitR = (ep.isBoss ? 11 : 8) + 4;
+      const hitR = ep.tur && typeof atisVurusYaricapi === "function" ? atisVurusYaricapi(ep) : (ep.isBoss ? 11 : 8) + 4;
       if (Math.hypot(p.x - ep.x, p.y - ep.y) < hitR) {
+        if (ep.tur && typeof atisOyuncuMermisi === "function" && atisOyuncuMermisi(ep, p) === "tuket") { // ATS1: top 2 vuruş, dinamit erken patlar
+          game.projectiles.splice(i, 1); audio.hit(); blockedEnemy = true; break;
+        }
         spawnHitParticles(ep.x, ep.y);
         // Küçük kıvılcım patlaması
         for (let z = 0; z < 6; z++) {
@@ -9784,7 +9822,7 @@ function spawnGhost(aralik) {
   const bolge = range && Number.isFinite(range.bolge) ? range.bolge : null;
   const Z = YOLCULUK_AYAR && YOLCULUK_AYAR.zorluk;
   // Bölüm 5+: %18 ihtimalle ateş edebilen yavaş hayalet; yolculukta bölgeyle oran artar
-  let atesSans = (game.level >= 5 ? 0.18 : 0) + (bolge && Z ? Z.ates(bolge) : 0);
+  let atesSans = (game.level >= 5 ? 0.18 : (!bolge && game.level >= DENGE.atis.esik.parabol ? DENGE.atis.erkenAtici : 0)) + (bolge && Z ? Z.ates(bolge) : 0); // ATS1: L3-4'te az atıcı
   // Y2D: yolculukta 1-2. bölümlerde ateş eden hayalet yok (bölge çarpanı sonraki bölgelerde devreye girer)
   if (bolge && game.level <= 2) atesSans = 0;
   const isShooter = Math.random() < atesSans;
@@ -10814,6 +10852,7 @@ function render() {
 
   // Düşman mermileri (boss + shooter ghost)
   for (const p of (game.enemyProjectiles || [])) drawEnemyProjectile(ctx, p);
+  if (typeof atisZeminCiz === "function") atisZeminCiz(ctx); // ATS1: parabol hedef halkası ve gölgesi, dinamit geri sayım halkası, sıçrama lekesi
 
   // Ölen hayaletlerin solan izleri (canlı hayaletlerin altında)
   drawGhostFades(ctx);
@@ -10842,6 +10881,7 @@ function render() {
   if (typeof aeEfektleriCiz === "function") aeEfektleriCiz(ctx, performance.now()); // şifa, yıldırım, duman, hasar (anim-ek.js)
   if (typeof aePatlamaCiz === "function") aePatlamaCiz(ctx, performance.now()); // PTL2: halka, enkaz, duman, parlama (kare dizisinin üstünde)
   if (typeof totemUstCiz === "function") totemUstCiz(ctx); // TOT1: totem okları, şimşek çizgisi
+  if (typeof atisUstCiz === "function") atisUstCiz(ctx); // ATS1: havadaki parabol topu
   if (typeof balonUstCiz === "function") balonUstCiz(ctx); // BAL1: balon, sepet, pervane, düşen bombalar (en üstte)
   if (typeof yolculukKilitleriCiz === "function") yolculukKilitleriCiz(ctx); // KLT1: köprü kilidi açılma görseli (yolculuk.js)
   if (typeof kasirgaCiz === "function" && !game.player.dead && (game.player.kasirgaUntil || 0) > performance.now()) {

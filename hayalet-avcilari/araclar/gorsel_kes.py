@@ -1999,6 +1999,7 @@ def ek_kes():
     atis_paftalari(liste)
     donati_paftalari(liste, donati)
     patlama_paftalari(liste)
+    zemin_parca_paftalari(liste)
     ek_hucreler(liste)
     yol_hucreleri(liste)
     doku_hucreleri(liste)
@@ -2313,6 +2314,53 @@ def patlama_paftalari(liste):
             h.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
             liste[ad] = [h.width, h.height]
         print(f'✓ {pafta} (patlama kiti)')
+
+
+# Patlamada zemine göre savrulan parçalar (BOM2; gorsel/CHATGPT-ISTEMI-PARCA.md): PC01-PC02, 6 sütun × 4 satır (hücre 256 px).
+# Her SATIR bir zemin türü, her sütun bir parça: çıktı pp-<tür>-<1..6>. Bağlı bileşenler (boşluk < 12 px birleşir) merkezlerine göre hücreye
+# atanır, hücrenin bileşenleri tek parça olarak içerik kutusuna kırpılır, uzun kenar PARCA_BOYUT px.
+HAMPARCA = os.path.join(KOK, 'gorsel', 'hamparca')
+PARCA_BOYUT = 96
+PARCA_PAFTALAR = {
+    'PC01': ['cimen', 'tas', 'kum', 'kar'],
+    'PC02': ['tahta', 'su', 'kul', 'orman'],
+}
+
+
+def zemin_parca_paftalari(liste):
+    import numpy as np
+    from scipy import ndimage
+    for pafta, turler in PARCA_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMPARCA, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        a = np.asarray(resim.getchannel('A'))
+        dolu = a > ALFA_ESIK
+        etiket, n = ndimage.label(ndimage.binary_dilation(dolu, iterations=6), structure=np.ones((3, 3)))
+        sahip = {}
+        for k in range(1, n + 1):
+            alan = (etiket == k) & dolu
+            if alan.sum() < dolu.sum() * 0.0006:
+                continue  # kırıntı
+            cy, cx = ndimage.center_of_mass(alan)
+            sahip.setdefault((min(3, int(cy // 256)), min(5, int(cx // 256))), []).append(k)
+        for r, tur in enumerate(turler):
+            for c in range(6):
+                ad = f'pp-{tur}-{c + 1}'
+                if not sahip.get((r, c)):
+                    sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+                maske = np.isin(etiket, sahip[(r, c)])
+                h = resim.copy()
+                h.putalpha(Image.fromarray(np.where(maske, a, 0).astype('uint8')))
+                h = h.crop(h.getbbox())
+                oran = PARCA_BOYUT / max(h.size)
+                h = h.resize((max(1, round(h.width * oran)), max(1, round(h.height * oran))), Image.LANCZOS)
+                h.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+                liste[ad] = [h.width, h.height]
+        print(f'✓ {pafta} (zemin parçaları)')
 
 
 if __name__ == '__main__':

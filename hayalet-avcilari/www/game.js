@@ -10916,6 +10916,7 @@ function render() {
   if (typeof animEfektleriCiz === "function") animEfektleriCiz(ctx); // toplama halkası, boss iniş dalgası (anim.js)
   if (typeof aeEfektleriCiz === "function") aeEfektleriCiz(ctx, performance.now()); // şifa, yıldırım, duman, hasar (anim-ek.js)
   if (typeof aePatlamaCiz === "function") aePatlamaCiz(ctx, performance.now()); // PTL2: halka, enkaz, duman, parlama (kare dizisinin üstünde)
+  if (typeof ppCiz === "function") ppCiz(ctx, performance.now()); // BOM2: zemine göre savrulan resimli parçalar (patlama-parca.js)
   if (typeof totemUstCiz === "function") totemUstCiz(ctx); // TOT1: totem okları, şimşek çizgisi
   if (typeof atisUstCiz === "function") atisUstCiz(ctx); // ATS1: havadaki parabol topu
   if (typeof balonUstCiz === "function") balonUstCiz(ctx); // BAL1: balon, sepet, pervane, düşen bombalar (en üstte)

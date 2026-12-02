@@ -174,7 +174,7 @@ try {
     const adlar = new Set([...ptl.a40.imgs, ...ptl.a160.imgs, ...ptl.a300.imgs, ...ptl.a430.imgs, ...ptl.a500.imgs, ...ptl.a1000.imgs]);
     for (const a of ['ates-1', 'ates-2', 'ates-3', 'ates-4', 'ates-5', 'ates-6', 'ates-7', 'ates-8', 'sok', 'yildiz', 'duman', 'catlak']) assert.ok(adlar.has(a), `${a}: ${JSON.stringify([...adlar])}`);
     assert.ok(ptl.a40.lighter >= 2, JSON.stringify(ptl.a40));
-    assert.equal(ptl.say0.patlama, 1); assert.ok(ptl.say0.enkaz >= 20 && ptl.say0.duman >= 2, JSON.stringify(ptl.say0));
+    assert.equal(ptl.say0.patlama, 1); assert.ok(ptl.say0.enkaz >= 18 && ptl.say0.duman >= 2, JSON.stringify(ptl.say0));
   });
   sina('4) balon bombasında ekran parlaması yok; sarsıntı var ama küçük (≤ 4,5)', () => { assert.equal(ptl.parlama, 0); assert.ok(ptl.sars > 0 && ptl.sars <= 4.5, String(ptl.sars)); });
   sina('4) süre bitince havuz boşalır (1,6 sn sonra kare/parçacık/duman 0)', () => {

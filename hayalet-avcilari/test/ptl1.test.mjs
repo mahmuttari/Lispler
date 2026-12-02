@@ -130,13 +130,13 @@ try {
     const roket = aePatlamaSayac();
     return { bomba, roket, kare };
   });
-  sina('1) tek bomba patlaması: patlama 1, parçacık 30 (12 kor + 8 yıldız + 10 toprak; BAL2), duman ≤ 4, iz 1; eski resim karesi (animEfektEkle) YOK', () => {
-    assert.equal(bir.bomba.patlama, 1); assert.equal(bir.bomba.enkaz, 30);
+  sina('1) tek bomba patlaması: patlama 1, parçacık 20 (12 kor + 8 yıldız; BOM2: 10 toprak kırıntısı yerine resimli zemin parçaları ppPatlat\'ta), duman ≤ 4, iz 1; eski resim karesi (animEfektEkle) YOK', () => {
+    assert.equal(bir.bomba.patlama, 1); assert.equal(bir.bomba.enkaz, 20);
     assert.ok(bir.bomba.duman >= 1 && bir.bomba.duman <= 4, JSON.stringify(bir.bomba)); assert.equal(bir.bomba.iz, 1);
     assert.deepEqual(bir.kare, []);
   });
-  sina('1) füze patlaması: parçacık 10 (6 kor + 4 toprak), duman 2, iz 1', () => {
-    assert.equal(bir.roket.enkaz, 10); assert.equal(bir.roket.duman, 2); assert.equal(bir.roket.iz, 1); assert.equal(bir.roket.patlama, 1);
+  sina('1) füze patlaması: parçacık 6 (6 kor; BOM2: toprak yerine resimli parça), duman 2, iz 1', () => {
+    assert.equal(bir.roket.enkaz, 6); assert.equal(bir.roket.duman, 2); assert.equal(bir.roket.iz, 1); assert.equal(bir.roket.patlama, 1);
   });
 
   const bes = await p.evaluate(() => {

@@ -1602,9 +1602,11 @@ function aePatlamaEkle(x, y, r, tur = "bomba", kendi = true, now = performance.n
   p.x = x; p.y = y; p.r = r; p.bas = now; p.tam = tamMi; p.tur = tur; p.ayna = aePtRast() < 0.5;
   p.bit = now + (tamMi ? AE_PATLAMA_TAM_MS : AE_KARE_SAYI * AE_KARE_MS + 100);
   L.push(p);
-  if (!tamMi) return;
-  if (aeAzHareket()) return;
+  const pp = typeof ppPatlat === "function"; // BOM2: zemine göre resimli parçalar (patlama-parca.js)
+  if (!tamMi) { if (pp) ppPatlat(x, y, r, tur, 0, now); return; }
+  if (aeAzHareket()) { if (pp) ppPatlat(x, y, r, tur, 1, now); return; }
   const f = tam === 0 ? 1 : tam === 1 ? 0.75 : 0.55;
+  const resimli = pp && ppPatlat(x, y, r, tur, f, now); // resim yoksa false: kodlu toprak kırıntısı yedek
   const say = (n) => Math.max(2, Math.round(n * f));
   // Kor (iri turuncu) ve kıvılcım (sarı): merkezden dışa, hız r'ye oranlı, sürtünme 3/sn, hafif yerçekimi; 0,8 sn
   const nk = say(roket ? 6 : 12);
@@ -1627,7 +1629,7 @@ function aePatlamaEkle(x, y, r, tur = "bomba", kendi = true, now = performance.n
     }
   }
   // Toprak/çakıl kırıntıları: yukarı fırlayıp yerçekimiyle düşer (t = 3, koyu kahve)
-  const nt = say(roket ? 4 : 10);
+  const nt = resimli ? 0 : say(roket ? 4 : 10);
   for (let i = 0; i < nt; i++) {
     const e = aePtAl(AE.enkaz, AE_ENKAZ_MAX);
     const a = aePtRast() * Math.PI * 2, hiz = r * (0.9 + 1.4 * aePtRast());

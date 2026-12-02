@@ -102,6 +102,17 @@ function zirhKivilcim(x, y, buyuk) {
   return true;
 }
 
+// BOM2: hayalet patlamanın yarıçapındaysa merkezden dışa açı ve güç katsayısı { a, k }, değilse null. aePatlamaYonu son 700 ms'nin
+// patlamalarına bakar (hasarla düşen parça); ölümde kurucunun hayaletItmeUygula'da yazdığı _savurA yedektir.
+function zePatlamaAcisi(g) {
+  let a, tur = "bomba";
+  const y = typeof aePatlamaYonu === "function" ? aePatlamaYonu(g.x, g.y) : null;
+  if (y) { a = y.aci; tur = y.tur; }
+  else if (g.hp <= 0 && g._savurA !== undefined) { a = g._savurA; tur = g._savurTur || "bomba"; }
+  if (a === undefined) return null;
+  return { a, k: tur === "balon" ? 1.2 : tur === "roket" ? 0.85 : 1 };
+}
+
 // ---- Uçan parça ----
 function zirhParcaFirlat(g, anahtar, buyukKivilcim) {
   const yer = ZIRH_YER[anahtar];
@@ -117,10 +128,18 @@ function zirhParcaFirlat(g, anahtar, buyukKivilcim) {
   while (ZE.parca.length >= sinir) ZE.parca.shift();
   const yon = anahtar === "zirh-omuz-sol" ? -1 : anahtar === "zirh-omuz-sag" ? 1 : (zeRast() < 0.5 ? -1 : 1);
   const yer0 = y0 + 26 * s + zeRast() * 8; // parçanın düşeceği zemin çizgisi (hayaletin ayağı hizası)
-  ZE.parca.push({
-    im, pw, ph, x: x0, yz: yer0, z: Math.max(0, yer0 - y0), vx: yon * (70 + zeRast() * 70), vz: 170 + zeRast() * 110,
+  const p = {
+    im, pw, ph, x: x0, yz: yer0, z: Math.max(0, yer0 - y0), vx: yon * (70 + zeRast() * 70), vy: 0, vz: 170 + zeRast() * 110,
     rot: 0, vrot: yon * (6 + zeRast() * 8), bas: performance.now(), sek: 0,
-  });
+  };
+  // BOM2: patlamayla dökülen / dağılan parça merkezden dışa, daha güçlü ve yüksek fırlar (yeni ağ alanı yok: istemci de son patlama kaydından alır)
+  const pa = zePatlamaAcisi(g);
+  if (pa) {
+    const hiz = (280 + zeRast() * 160) * pa.k;
+    p.vx = Math.cos(pa.a) * hiz; p.vy = Math.sin(pa.a) * hiz * 0.7; p.vz = 330 + zeRast() * 170;
+    p.vrot = (Math.cos(pa.a) >= 0 ? 1 : -1) * (9 + zeRast() * 9); p.pat = true;
+  }
+  ZE.parca.push(p);
   return true;
 }
 
@@ -187,10 +206,10 @@ function zirhEfektCiz(ctx, simdi) {
     if (t >= ZE_PARCA_SURE) { ZE.parca.splice(i, 1); continue; }
     const dt = Math.min(0.05, Math.max(0, (p.son != null ? now - p.son : 0) / 1000));
     p.son = now;
-    p.x += p.vx * dt; p.vz -= ZE_G * dt; p.z += p.vz * dt; p.rot += p.vrot * dt;
+    p.x += p.vx * dt; if (p.vy) p.yz += p.vy * dt; p.vz -= ZE_G * dt; p.z += p.vz * dt; p.rot += p.vrot * dt;
     if (p.z <= 0) { // yere değdi: sek (üç sekmeden sonra durur)
       p.z = 0;
-      if (p.sek < 3 && p.vz < -40) { p.vz = -p.vz * 0.42; p.vx *= 0.7; p.vrot *= 0.6; p.sek++; } else { p.vz = 0; p.vx *= 0.8; p.vrot *= 0.5; }
+      if (p.sek < 3 && p.vz < -40) { p.vz = -p.vz * 0.42; p.vx *= 0.7; if (p.vy) p.vy *= 0.7; p.vrot *= 0.6; p.sek++; } else { p.vz = 0; p.vx *= 0.8; p.vrot *= 0.5; }
     }
     const k = t / ZE_PARCA_SURE;
     ctx.save();

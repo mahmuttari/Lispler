@@ -133,3 +133,6 @@
 
 # istek 2026-12-02 gece: 3.26.1 (68) üretime yükle, %100 yayın (status completed), incelemeye gönder; incelemedeki 3.26.0 (67)'nin yerini alır (kullanıcının açık onayıyla: "Yayınla"); AAB: hayalet-android koşusu 46951079633 (commit a8edc12, versionCode 68); totem düğmesi erken çağrı düzeltmesi; sürüm notu 3.26.0 ile aynı (magaza/ değişmedi). Firebase kuralları değişmedi. Mağaza görselleri değişmez
 # (yapıldı 2026-12-02, koşu 46952091485: AAB 68 (derleme 46951079633, commit a8edc12) yüklendi, üretim 3.26.0 (67) → 3.26.1 (68) completed (%100), düzenleme onaylandı, incelemeye gönderildi) yukle yayinla uygula
+
+# istek 2026-12-02 gece: durum (salt okuma; kullanıcı "Değişiklikler incelemeye gönderildi mi?" diye sordu)
+durum

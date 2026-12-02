@@ -332,6 +332,13 @@ function yolculukYuvaTurleri() {
   let u = null;
   try { u = typeof turUlkesi === "function" ? turUlkesi() : null; } catch (e) { u = null; }
   if (u) {
+    // YUV4: ülkeye özel 4 yuva (yuva-<kod>-<1..4>). Havuz resim LİSTESİNDEN kurulur (yükleme durumundan değil): harita her cihazda aynı
+    // kalır. Resimler tembel yüklenir; gelene dek çizim eski genel türün kod çizimini kullanır. Liste yoksa eski genel türler.
+    const ozel = [];
+    if (typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && u.kod) {
+      for (let n = 1; n <= 4; n++) if (GORSEL_LISTESI[`yuva-${String(u.kod).toLowerCase()}-${n}`]) ozel.push(`${String(u.kod).toLowerCase()}-${n}`);
+    }
+    if (ozel.length) { ozel.dagit = true; return ozel; }
     if (u.aile === "SV" || u.aile === "GDA" || u.aile === "KA") return ["magara", "kovuk"];
     return ["mezarlik", "izbe", "kuyu"];
   }
@@ -1079,7 +1086,10 @@ function* yolculukHaritaKurAdim() {
       if (!zone && Math.abs(y - A.worldH / 2) < 150) return false; // arena: orta şerit boss ve oyuncu yolu, yuva konmaz
       if (!zone && yolculukArenaKapida(d, bx, by, bw, bh)) return false; // arena kapısının zemini boş kalır
       if (game.yuvalar.some((o) => Math.hypot(o.x - x, o.y - y) < ara)) return false;
-      const tur = havuz[Math.min(havuz.length - 1, Math.floor(rnd(bolge, 960 + sy) * havuz.length))];
+      // YUV4: ülke havuzunda bölgedeki yuvalar sırayla (bölgeye göre tohumlu başlangıçtan) FARKLI türlere dağıtılır; ilk 4 yuva 4 ayrı tür olur
+      const tur = havuz.dagit
+        ? havuz[(Math.floor(rnd(bolge, 955) * havuz.length) + game.yuvalar.filter((o) => o.bolge === bolge).length) % havuz.length]
+        : havuz[Math.min(havuz.length - 1, Math.floor(rnd(bolge, 960 + sy) * havuz.length))];
       const yb = { x: x - r * 1.1, y: y - r * 1.1, w: r * 2.2, h: r * 2.2 }; // yuva resmi merkez ± 1,1 r
       let kesen = null;
       if (cizCak(yb, "yuva", true)) {
@@ -2625,12 +2635,13 @@ function yolculukYuvalariCiz(ctx, kip) {
     ctx.translate(yv.x, yv.y);
     el(0, r * 0.75, r * 1.12, r * 0.38, "rgba(0,0,0,0.25)"); // yumuşak gölge
     let resimli = false;
+    const kodTur = /^[a-z]{2}-[1-4]$/.test(yv.tur) ? ["izbe", "kovuk", "kuyu", "magara"][Number(yv.tur.slice(3)) - 1] : yv.tur; // YUV4: yedek çizim
     const yim = typeof gorsel === "function" && typeof resmiKutuyaCizKucuk === "function" ? gorsel("yuva-" + yv.tur) : null;
     if (yim) {
       resmiKutuyaCizKucuk(ctx, yim, -r * 1.1, -r * 1.1, r * 2.2, r * 2.2, olcek); resimli = true;
     }
     if (!resimli) {
-      if (yv.tur === "mezarlik") {
+      if (kodTur === "mezarlik") {
         // 3-4 mezar taşı ve kırık çit
         const taslar = [[-0.62, -0.05, 0.34, 0.72, -0.08], [0.02, 0.18, 0.4, 0.88, 0.05], [0.62, 0.02, 0.32, 0.62, 0.12]];
         for (const [ox, oy, mw, mh, eg] of taslar) {
@@ -2644,7 +2655,7 @@ function yolculukYuvalariCiz(ctx, kip) {
         }
         ctx.strokeStyle = koyu; ctx.lineWidth = Math.max(2, r * 0.1); ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(-r * 0.9, r * 0.55); ctx.lineTo(-r * 0.9, r * 0.2); ctx.moveTo(-r * 0.55, r * 0.6); ctx.lineTo(-r * 0.4, r * 0.3); ctx.stroke();
-      } else if (yv.tur === "magara") {
+      } else if (kodTur === "magara") {
         el(0, r * 0.15, r * 1.02, r * 0.85, tas); // kaya tepesi
         el(-r * 0.42, r * 0.02, r * 0.42, r * 0.36, "rgba(255,255,255,0.10)");
         ctx.fillStyle = "#05070d";
@@ -2652,14 +2663,14 @@ function yolculukYuvalariCiz(ctx, kip) {
         ctx.quadraticCurveTo(0, -r * 0.58, r * 0.42, r * 0.05); ctx.lineTo(r * 0.42, r * 0.68); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = Math.max(2, r * 0.07);
         ctx.beginPath(); ctx.moveTo(-r * 0.42, r * 0.05); ctx.quadraticCurveTo(0, -r * 0.58, r * 0.42, r * 0.05); ctx.stroke();
-      } else if (yv.tur === "izbe") {
+      } else if (kodTur === "izbe") {
         ctx.fillStyle = toprak;
         ctx.beginPath(); ctx.moveTo(-r * 0.75, r * 0.65); ctx.lineTo(-r * 0.68, -r * 0.18); ctx.lineTo(0, -r * 0.32); ctx.lineTo(r * 0.7, -r * 0.15); ctx.lineTo(r * 0.76, r * 0.65); ctx.closePath(); ctx.fill();
         ctx.fillStyle = koyu; ctx.beginPath(); ctx.moveTo(-r * 0.86, -r * 0.2); ctx.lineTo(-r * 0.1, -r * 0.72); ctx.lineTo(r * 0.2, -r * 0.5); ctx.lineTo(r * 0.82, -r * 0.16); ctx.lineTo(r * 0.55, 0); ctx.lineTo(-r * 0.5, 0); ctx.closePath(); ctx.fill();
         ctx.fillStyle = "#05070d"; ctx.fillRect(-r * 0.18, r * 0.12, r * 0.36, r * 0.53); // karanlık kapı
         ctx.strokeStyle = koyu; ctx.lineWidth = Math.max(2, r * 0.08);
         ctx.beginPath(); ctx.moveTo(r * 0.1, -r * 0.5); ctx.lineTo(r * 0.28, -r * 0.15); ctx.stroke(); // kırık çatı
-      } else if (yv.tur === "kovuk") {
+      } else if (kodTur === "kovuk") {
         ctx.fillStyle = "#4a2f1b";
         ctx.beginPath(); ctx.moveTo(-r * 0.32, r * 0.75); ctx.lineTo(-r * 0.22, -r * 0.25);
         ctx.quadraticCurveTo(-r * 0.1, -r * 0.75, r * 0.12, -r * 0.35); ctx.lineTo(r * 0.3, r * 0.75); ctx.closePath(); ctx.fill();

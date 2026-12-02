@@ -1581,6 +1581,82 @@ def hayvan_paftalari(liste, hayvan):
             print(f'✓ {pafta} (hayvan: {tur}, ölçek {oran:.4f})')
 
 
+# Ülkeye özel hayalet yuvaları (YUV4; gorsel/YUVA-SARTNAME.md, CHATGPT-ISTEMI-YUVA.md): her pafta 3 ülke, 4 sütun × 3 satır, hücre 384 × 341.
+# Satır = ülke (üstten alta), sütun = yuva 1-4. Çıktı yuva-<kod küçük>-<n>.webp, uzun kenar 256 px (mevcut yuva-*.webp ile aynı).
+HAMYUVA = os.path.join(KOK, 'gorsel', 'hamyuva')
+YUVA_PAFTALAR = {
+    'YV01': ['TR', 'UA', 'PL'], 'YV02': ['DE', 'GB', 'FR'], 'YV03': ['IT', 'ES', 'MA'], 'YV04': ['DZ', 'CI', 'GH'],
+    'YV05': ['NG', 'CD', 'AO'], 'YV06': ['ZA', 'MZ', 'MG'], 'YV07': ['TZ', 'UG', 'KE'], 'YV08': ['ET', 'SD', 'EG'],
+    'YV09': ['YE', 'SA', 'PS'], 'YV10': ['IQ', 'IR', 'UZ'], 'YV11': ['AF', 'PK', 'IN'], 'YV12': ['BD', 'MM', 'TH'],
+    'YV13': ['MY', 'ID', 'PH'], 'YV14': ['VN', 'CN', 'KR'], 'YV15': ['JP', 'RU', 'CA'], 'YV16': ['US', 'MX', 'CO'],
+    'YV17': ['PE', 'BR', 'AR'],
+}
+YUVA_UZUN_KENAR = 256
+
+
+def yuva_hucreleri(resim):
+    """Paftadaki yuvaları bağlı bileşenlerden bulur ve merkezlerine göre 4 × 3 hücreye atar (ChatGPT yuvaları hücre çizgisine tam
+    oturtmuyor: kenara taşan yuva da kesilir). Dönüş: {(satır, sütun): RGBA resim}. Hücrede bileşen yoksa ya da hücreye birden çok
+    büyük bileşen düşerse (yuva ikiye bölünmüş / komşuya karışmış) kesim durur."""
+    import numpy as np
+    from scipy import ndimage
+    a = np.asarray(resim.getchannel('A'))
+    dolu = ndimage.binary_dilation(a > ALFA_ESIK, iterations=4)
+    etiket, n = ndimage.label(dolu, structure=np.ones((3, 3)))
+    alan = ndimage.sum(a > ALFA_ESIK, etiket, range(1, n + 1))
+    kutular = ndimage.find_objects(etiket)
+    hucreler = {}
+    for i, k in enumerate(kutular):
+        if alan[i] < alan.sum() * 0.0008:
+            continue  # kırıntı
+        cy, cx = ndimage.center_of_mass(a > ALFA_ESIK, etiket, i + 1)
+        anahtar = (min(2, int(cy // 341)), min(3, int(cx // 384)))
+        hucreler.setdefault(anahtar, []).append((alan[i], i + 1, k))
+    sonuc = {}
+    for anahtar, liste in hucreler.items():
+        liste.sort(key=lambda t: -t[0])
+        en = liste[0][0]
+        tut = [t for t in liste if t[0] >= en * 0.04]  # asıl gövde + büyükçe parçalar (sis, ağaç dalı); küçükler kırıntı
+        if len(tut) > 1 and tut[1][0] >= en * 0.35:
+            sys.exit(f'hücre {anahtar}: birden çok büyük parça (yuva bölünmüş ya da komşuya karışmış): paftayı yeniden ürettir')
+        maske = np.isin(etiket, [t[1] for t in tut]) & (ndimage.binary_dilation(a > ALFA_ESIK, iterations=2) | (a > 0))
+        yy, xx = np.nonzero(maske & (a > ALFA_ESIK))  # gerçek kutu (etiketler genişletilmişti: kenara 4 px kala değer sayılmasın)
+        y0, y1, x0, x1 = int(yy.min()), int(yy.max()) + 1, int(xx.min()), int(xx.max()) + 1
+        if x0 <= 1 or y0 <= 1 or x1 >= 1535 or y1 >= 1023:
+            sys.exit(f'hücre {anahtar}: yuva pafta kenarına değiyor: paftayı yeniden ürettir')
+        h = resim.copy()
+        h.putalpha(Image.fromarray(np.where(maske, a, 0).astype('uint8')))
+        sonuc[anahtar] = h.crop((x0, y0, x1, y1))
+    return sonuc
+
+
+def yuva_paftalari(liste):
+    for pafta, ulkeler in YUVA_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMYUVA, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        if resim.size != (1536, 1024):
+            sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
+        hucreler = yuva_hucreleri(resim)
+        for sat, kod in enumerate(ulkeler):
+            for sut in range(4):
+                ad = f'yuva-{kod.lower()}-{sut + 1}'
+                hucre = hucreler.get((sat, sut))
+                if hucre is None:
+                    sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+                kutu = hucre.getbbox()
+                hucre = hucre.crop(kutu)
+                oran = YUVA_UZUN_KENAR / max(hucre.size)
+                hucre = hucre.resize((max(1, round(hucre.width * oran)), max(1, round(hucre.height * oran))), Image.LANCZOS)
+                hucre.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+                liste[ad] = [hucre.width, hucre.height]
+        print(f'✓ {pafta} (yuvalar: {", ".join(ulkeler)})')
+
+
+
 def ek_kes():
     """Yalnız ek paftaları (K01–K04) ve hatıraları (H01–H09) keser; öbür görsellere dokunmaz, liste.js'e ekler.
     Kullanım: python3 hayalet-avcilari/araclar/gorsel_kes.py --ek [PAFTA …]  (pafta verilirse yalnız onlar kesilir)"""
@@ -1598,6 +1674,7 @@ def ek_kes():
     parca_paftalari(liste, parca_yer)
     balik_turleri(liste)
     hayvan_paftalari(liste, hayvan)
+    yuva_paftalari(liste)
     ek_hucreler(liste)
     yol_hucreleri(liste)
     doku_hucreleri(liste)

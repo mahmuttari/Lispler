@@ -604,7 +604,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.25.0";
+const APP_VERSION = "3.26.0";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -625,6 +625,17 @@ const UPDATE_NOTES = {
   // 3.24.1 (kullanıcı, 1 Aralık: "Bu hâliyle tekrar yayınla"): MEN4 menü avcısı kaidede, ışığın içinde
   // 3.25.0 (kullanıcı, 2 Aralık: "Tüm işler bitince yayınla"): bombardıman balonu, ülkeye özel hayalet/bot/yuva/donatı,
   // boss vuruşları, kodla patlama ve soğuyan iz, ElevenLabs ses efektleri, menü düzeni, akıcılık
+  // 3.26.0 (kullanıcı, 2 Aralık: "Yayınla"): totem kuleleri (sürükleme, yükseltme), zırhlanan ve şekil değiştiren hayaletler,
+  // yeni hayalet atışları, ülke elitleri, 3D ülke botu, Blender 3D silahlar, yavaş balon ve zemine göre patlama, sandık efektleri,
+  // canlı hayalet yüzleri, bot yol bulma, altın sesi, Türkiye müziği
+  "3.26.0": [
+    t("🗿 Yeni: Totem kuleleri! Geliştirdikçe açılır; sürükleyip dik, parayla yükselt."),
+    t("🛡️ Hayaletler güçlendikçe zırhlanıp şekil değiştiriyor; vurdukça zırh dökülüyor."),
+    t("🍌 Yeni hayalet atışları: yaydan atış, büyü, yuvarlanan top ve dinamit!"),
+    t("👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar."),
+    t("💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri."),
+    t("😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik."),
+  ],
   "3.25.0": [
     t("🎈 Yeni: Bombardıman Balonu! Arkandan gelip hayaletlere bomba yağdırır."),
     t("🌍 Her ülkenin kendi hayaletleri, botu, yuvaları ve hareketli süsleri var."),

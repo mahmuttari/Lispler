@@ -1819,4 +1819,10 @@ I18N.es = {
   "💰 {n} eksik": "Faltan 💰 {n}",
   "Geliştir 💰 {n}": "Mejorar 💰 {n}",
   "🗿 {totem}: seviye {n}!": "🗿 {totem}: ¡nivel {n}!",
+  "🗿 Yeni: Totem kuleleri! Geliştirdikçe açılır; sürükleyip dik, parayla yükselt.": "🗿 Nuevo: ¡Tótems! Se desbloquean al mejorar; arrástralos y súbelos con monedas.",
+  "🛡️ Hayaletler güçlendikçe zırhlanıp şekil değiştiriyor; vurdukça zırh dökülüyor.": "🛡️ Los fantasmas se blindan y cambian de forma al crecer; al golpearlos pierden la armadura.",
+  "🍌 Yeni hayalet atışları: yaydan atış, büyü, yuvarlanan top ve dinamit!": "🍌 Nuevos ataques: tiros en arco, magia, bolas rodantes y ¡dinamita!",
+  "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 Fantasmas élite de cada país, bot 3D con atuendo y armas 3D.",
+  "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 Globo más lento, más bombas, explosiones que levantan el suelo, efectos de cofres.",
+  "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 Caras de fantasma con vida, bot más listo, sonido de moneda más claro, música nueva de Turquía.",
 };

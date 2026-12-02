@@ -1819,4 +1819,10 @@ I18N.hi = {
   "💰 {n} eksik": "💰 {n} कम",
   "Geliştir 💰 {n}": "अपग्रेड 💰 {n}",
   "🗿 {totem}: seviye {n}!": "🗿 {totem}: स्तर {n}!",
+  "🗿 Yeni: Totem kuleleri! Geliştirdikçe açılır; sürükleyip dik, parayla yükselt.": "🗿 नया: टोटम टावर! अपग्रेड से खुलते हैं; खींचकर रखें, सिक्कों से लेवल बढ़ाएँ।",
+  "🛡️ Hayaletler güçlendikçe zırhlanıp şekil değiştiriyor; vurdukça zırh dökülüyor.": "🛡️ भूत मज़बूत होकर कवच पहनते और रूप बदलते हैं; मारने पर कवच गिरता है।",
+  "🍌 Yeni hayalet atışları: yaydan atış, büyü, yuvarlanan top ve dinamit!": "🍌 भूतों के नए हमले: उछाल वार, जादू, लुढ़कती गेंदें और डायनामाइट!",
+  "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 हर देश के खास भूत, सजा 3D बॉट और 3D हथियार।",
+  "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 धीमा गुब्बारा, ज़्यादा बम, ज़मीन उछालते धमाके, संदूक प्रभाव।",
+  "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 जीवंत भूत चेहरे, समझदार बॉट, साफ़ सिक्का आवाज़, तुर्किये का नया संगीत।",
 };

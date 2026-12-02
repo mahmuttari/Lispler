@@ -1819,4 +1819,10 @@ I18N.zh = {
   "💰 {n} eksik": "还差 💰 {n}",
   "Geliştir 💰 {n}": "升级 💰 {n}",
   "🗿 {totem}: seviye {n}!": "🗿 {totem}：{n} 级！",
+  "🗿 Yeni: Totem kuleleri! Geliştirdikçe açılır; sürükleyip dik, parayla yükselt.": "🗿 新增：图腾塔！升级即可解锁；拖动放置，用金币升级。",
+  "🛡️ Hayaletler güçlendikçe zırhlanıp şekil değiştiriyor; vurdukça zırh dökülüyor.": "🛡️ 幽灵越强就会穿上盔甲并改变外形；击中后盔甲掉落。",
+  "🍌 Yeni hayalet atışları: yaydan atış, büyü, yuvarlanan top ve dinamit!": "🍌 新的幽灵攻击：抛射、魔法、滚球和炸药！",
+  "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 各国精英幽灵、换装3D机器人和3D武器。",
+  "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 气球更慢、炸弹更多，爆炸掀起地面碎片，宝箱新特效。",
+  "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 生动的幽灵表情、更聪明的机器人、更清脆的金币声、土耳其新音乐。",
 };

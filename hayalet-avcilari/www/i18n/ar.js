@@ -1819,4 +1819,10 @@ I18N.ar = {
   "💰 {n} eksik": "ينقصك 💰 {n}",
   "Geliştir 💰 {n}": "تطوير 💰 {n}",
   "🗿 {totem}: seviye {n}!": "🗿 {totem}: المستوى {n}!",
+  "🗿 Yeni: Totem kuleleri! Geliştirdikçe açılır; sürükleyip dik, parayla yükselt.": "🗿 جديد: أبراج الطوطم! تُفتح بالتطوير؛ اسحبها لتضعها ورقِّها بالعملات.",
+  "🛡️ Hayaletler güçlendikçe zırhlanıp şekil değiştiriyor; vurdukça zırh dökülüyor.": "🛡️ تتدرّع الأشباح ويتغيّر شكلها كلما قويت؛ والضربات تُسقط دروعها.",
+  "🍌 Yeni hayalet atışları: yaydan atış, büyü, yuvarlanan top ve dinamit!": "🍌 هجمات أشباح جديدة: رميات مقوّسة وسحر وكرات متدحرجة وديناميت!",
+  "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 أشباح نخبة لكل بلد وروبوت ثلاثي الأبعاد بزيّه وأسلحة ثلاثية الأبعاد.",
+  "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 منطاد أبطأ وقنابل أكثر وانفجارات تتطاير معها قطع الأرض ومؤثرات للصناديق.",
+  "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 وجوه أشباح حيّة وروبوت أذكى وصوت عملات أوضح وموسيقى جديدة لتركيا.",
 };

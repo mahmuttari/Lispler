@@ -44,8 +44,9 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🎈 New: Bomber Balloon! It flies in behind you and rains bombs on the ghosts.
-🌍 Every country has its own ghosts, helper bot, ghost lairs and moving decorations.
-👹 Bosses now attack with boomerangs, hooks, meteors and shields.
-💥 New explosions: ghosts scatter and a cooling scorch mark stays on the ground.
-🔊 New sound effects, a tidier menu and smoother play.
+🗿 New: Totem towers! Unlock them by upgrading; drag to place, level up with coins.
+🛡️ Ghosts gain armor and change shape as they grow stronger; hits knock the armor off.
+🍌 New ghost attacks: lobbed shots, magic, rolling balls and dynamite!
+👑 Country elite ghosts, a dressed-up 3D bot and 3D weapons.
+💥 Slower balloon, more bombs, ground-scattering explosions, chest effects.
+😀 Lively ghost faces, a smarter bot, a clearer coin sound, new music for Türkiye.

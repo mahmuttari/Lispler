@@ -1,5 +1,6 @@
-🎈 Yeni: Bombardıman Balonu! Arkandan gelip hayaletlere bomba yağdırır.
-🌍 Her ülkenin kendi hayaletleri, botu, yuvaları ve hareketli süsleri var.
-👹 Boss'lar artık bumerang, kanca, meteor ve kalkanla saldırıyor.
-💥 Yeni patlamalar: hayaletler saçılıyor, yerde soğuyan bir iz kalıyor.
-🔊 Yeni ses efektleri, toplu menü ve daha akıcı oyun.
+🗿 Yeni: Totem kuleleri! Geliştirdikçe açılır; sürükleyip dik, parayla yükselt.
+🛡️ Hayaletler güçlendikçe zırhlanıp şekil değiştiriyor; vurdukça zırh dökülüyor.
+🍌 Yeni hayalet atışları: yaydan atış, büyü, yuvarlanan top ve dinamit!
+👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.
+💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.
+😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.

@@ -44,8 +44,9 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-🎈 Nuevo: ¡Globo Bombardero! Llega por detrás y lanza bombas sobre los fantasmas.
-🌍 Cada país tiene sus propios fantasmas, robot ayudante, guaridas y adornos animados.
-👹 Los jefes ahora atacan con bumeranes, ganchos, meteoritos y escudos.
-💥 Nuevas explosiones: los fantasmas salen volando y en el suelo queda una marca que se enfría.
-🔊 Nuevos efectos de sonido, un menú más ordenado y un juego más fluido.
+🗿 Nuevo: ¡Tótems! Se desbloquean al mejorar; arrástralos y súbelos con monedas.
+🛡️ Los fantasmas se blindan y cambian de forma al crecer; al golpearlos pierden la armadura.
+🍌 Nuevos ataques: tiros en arco, magia, bolas rodantes y ¡dinamita!
+👑 Fantasmas élite de cada país, bot 3D con atuendo y armas 3D.
+💥 Globo más lento, más bombas, explosiones que levantan el suelo, efectos de cofres.
+😀 Caras de fantasma con vida, bot más listo, sonido de moneda más claro, música nueva de Turquía.

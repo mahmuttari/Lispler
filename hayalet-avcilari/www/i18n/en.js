@@ -1819,4 +1819,10 @@ I18N.en = {
   "💰 {n} eksik": "💰 {n} short",
   "Geliştir 💰 {n}": "Upgrade 💰 {n}",
   "🗿 {totem}: seviye {n}!": "🗿 {totem}: level {n}!",
+  "🗿 Yeni: Totem kuleleri! Geliştirdikçe açılır; sürükleyip dik, parayla yükselt.": "🗿 New: Totem towers! Unlock them by upgrading; drag to place, level up with coins.",
+  "🛡️ Hayaletler güçlendikçe zırhlanıp şekil değiştiriyor; vurdukça zırh dökülüyor.": "🛡️ Ghosts gain armor and change shape as they grow stronger; hits knock the armor off.",
+  "🍌 Yeni hayalet atışları: yaydan atış, büyü, yuvarlanan top ve dinamit!": "🍌 New ghost attacks: lobbed shots, magic, rolling balls and dynamite!",
+  "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 Country elite ghosts, a dressed-up 3D bot and 3D weapons.",
+  "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 Slower balloon, more bombs, ground-scattering explosions, chest effects.",
+  "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 Lively ghost faces, a smarter bot, a clearer coin sound, new music for Türkiye.",
 };

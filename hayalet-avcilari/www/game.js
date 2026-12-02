@@ -7890,6 +7890,7 @@ function* startGameAdim(secenek, parcali) {
   ensurePlayerSafe();
   kameraAniKonumla();
   yield* hayaletIzgaraHazirlaAdim(); // TAK1: yol ızgarası bölüm yüklenirken dolar (oyun ortasında soğuk BFS olmasın)
+  yield* botIzgaraIsitAdim(); // BOT2: bot yol ızgarası da önden dolar
   if (typeof zeminKatmaniKurAdim === "function") yield* zeminKatmaniKurAdim(); else if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
   yield;
   if (parcali) showScreen("screen-game");
@@ -9506,6 +9507,7 @@ function* nextLevelAdim() {
   ensurePlayerSafe();
   kameraAniKonumla();
   yield* hayaletIzgaraHazirlaAdim(); // TAK1: yol ızgarası bölüm yüklenirken dolar (oyun ortasında soğuk BFS olmasın)
+  yield* botIzgaraIsitAdim(); // BOT2: bot yol ızgarası da önden dolar
   if (typeof zeminKatmaniKurAdim === "function") yield* zeminKatmaniKurAdim(); else if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
   yield;
   spawnBot();
@@ -10140,6 +10142,183 @@ const BOT_MAX_HP = 6;
 const botEngel = (x, y, r) => collidesWalls(x, y, r) || kopruluSuCarpar(x, y, r) || (typeof kopruYanEngel === "function" && kopruYanEngel(x, y, r));
 const botMesafe = (x, y, r) => Math.min(engelMesafesi(game.walls, x, y, r), kopruluSuMesafesi(x, y, r));
 
+// ====== BOT2: yol bulma ======
+// Botun çarpışma kuralıyla (botEngel: duvar + köprüsüz su + köprü yan engeli) tembel ızgara ve oyuncudan yayılan ortak BFS
+// uzaklık alanı (hayaletIzgara / hayaletAlan örneği). İki bot aynı alanı paylaşır. Görüş açıksa düz yürür; değilse en düşük
+// uzaklıklı komşu hücrelere (köşe kesmeden) gider. Alan ulaşılamıyorsa eski köprü ara hedefi (botKopruNoktasi) yedek kalır.
+const BOT_R = 18;
+const BOT_HUC = 20;
+const BOT_MENZIL = 50;       // BFS oyuncudan en çok 50 hücre (1000 px) yayılır
+const BOT_SONSUZ = 65535;
+let botIzgaraG = null, botAlanKaydi = null, botKuyruk = null, botIzgaraSurum = 0;
+
+function botGerekli() {
+  return !online.mode && !!(save.bot1 || game.level <= DENGE.botDeneme || game.dunyaTuru);
+}
+
+// Haritaya göre tembel kapalı-hücre ızgarası; harita ya da köprü durumu değişince geçersizleşir (kapalı köprü: yalnız kutusu yenilenir)
+function botIzgara() {
+  if (typeof koprulerHazir === "function") koprulerHazir();
+  const kopru = (game.kopruAcik || []).join(",");
+  let G = botIzgaraG;
+  const suSay = game.waters ? game.waters.length : 0;
+  const ayni = G && G.walls === game.walls && G.wallCount === game.walls.length && G.waters === game.waters &&
+    G.suSay === suSay && G.kopruler === game.kopruler && G.w === game.worldW && G.h === game.worldH;
+  if (ayni && G.kopru === kopru) return G;
+  const nx = Math.ceil(game.worldW / BOT_HUC), ny = Math.ceil(game.worldH / BOT_HUC);
+  let kapali = null;
+  if (ayni) {
+    const eski = G.kopru.split(","), yeni = kopru.split(",");
+    if (eski.length === yeni.length) {
+      kapali = G.kapali.slice();
+      for (let i = 0; i < yeni.length; i++) {
+        if (eski[i] === yeni[i]) continue;
+        const k = game._yolculukDuzen && game._yolculukDuzen.zones[i] && game._yolculukDuzen.zones[i].gate;
+        if (!k) { kapali = null; break; }
+        for (let ix = 0; ix < nx; ix++) {
+          const x = (ix + 0.5) * BOT_HUC;
+          if (!(x > k.x0 - 6 - BOT_R - BOT_HUC && x < k.x1 + 6 + BOT_R + BOT_HUC)) continue;
+          for (let iy = 0; iy < ny; iy++) {
+            const y = (iy + 0.5) * BOT_HUC;
+            if (y > k.bridgeY0 - BOT_R - BOT_HUC && y < k.bridgeY1 + BOT_R + BOT_HUC) kapali[iy * nx + ix] = -1;
+          }
+        }
+      }
+    }
+  }
+  if (!kapali) kapali = new Int8Array(nx * ny).fill(-1);
+  G = { nx, ny, kapali, alan: new Uint16Array(nx * ny).fill(BOT_SONSUZ), win: null, surum: ++botIzgaraSurum,
+    walls: game.walls, wallCount: game.walls.length, waters: game.waters, suSay, kopruler: game.kopruler,
+    w: game.worldW, h: game.worldH, kopru };
+  botIzgaraG = G;
+  botAlanKaydi = null;
+  return G;
+}
+
+function botHucreKapali(G, ix, iy) {
+  if (ix < 0 || iy < 0 || ix >= G.nx || iy >= G.ny) return true;
+  const c = iy * G.nx + ix;
+  if (G.kapali[c] < 0) G.kapali[c] = botEngel((ix + 0.5) * BOT_HUC, (iy + 0.5) * BOT_HUC, BOT_R) ? 1 : 0;
+  return G.kapali[c] === 1;
+}
+
+function botGorus(G, x0, y0, x1, y1) {
+  const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 10));
+  for (let i = 0; i <= n; i++) {
+    if (botHucreKapali(G, Math.floor((x0 + (x1 - x0) * i / n) / BOT_HUC), Math.floor((y0 + (y1 - y0) * i / n) / BOT_HUC))) return false;
+  }
+  return true;
+}
+
+// Oyuncudan yayılan uzaklık alanı (G.alan, yerinde). Aynı hücrede ya da 400 ms içinde en çok 1 hücre oynayınca yeniden kullanılır.
+function botAlan(G, tx, ty, now) {
+  const hx = Math.floor(tx / BOT_HUC), hy = Math.floor(ty / BOT_HUC);
+  const k = botAlanKaydi;
+  if (k && k.surum === G.surum && (k.hx === hx && k.hy === hy ||
+      (now - k.t < 400 && Math.abs(k.hx - hx) <= 1 && Math.abs(k.hy - hy) <= 1))) return k;
+  const alan = G.alan, nx = G.nx;
+  if (G.win) {
+    for (let iy = G.win.y0; iy <= G.win.y1; iy++) alan.fill(BOT_SONSUZ, iy * nx + G.win.x0, iy * nx + G.win.x1 + 1);
+  }
+  const win = { x0: Math.max(0, hx - BOT_MENZIL), x1: Math.min(nx - 1, hx + BOT_MENZIL),
+    y0: Math.max(0, hy - BOT_MENZIL), y1: Math.min(G.ny - 1, hy + BOT_MENZIL) };
+  G.win = win;
+  // Tohum: oyuncuya en yakın açık hücre (oyuncu duvar kıyısındaysa kendi hücresi kapalı olabilir)
+  let sx = -1, sy = -1, en = Infinity;
+  for (let iy = hy - 4; iy <= hy + 4; iy++) {
+    for (let ix = hx - 4; ix <= hx + 4; ix++) {
+      if (botHucreKapali(G, ix, iy)) continue;
+      const d = Math.hypot((ix + 0.5) * BOT_HUC - tx, (iy + 0.5) * BOT_HUC - ty);
+      if (d < en) { en = d; sx = ix; sy = iy; }
+    }
+  }
+  const yeni = { surum: G.surum, hx, hy, t: now, ok: sx >= 0 };
+  botAlanKaydi = yeni;
+  if (sx < 0) return yeni;
+  if (!botKuyruk || botKuyruk.length < alan.length) botKuyruk = new Int32Array(alan.length);
+  const kuyruk = botKuyruk;
+  let son = 0;
+  alan[sy * nx + sx] = 0; kuyruk[son++] = sy * nx + sx;
+  for (let q = 0; q < son; q++) {
+    const c = kuyruk[q], ix = c % nx, iy = (c - ix) / nx, v = alan[c] + 1;
+    for (let oy = -1; oy <= 1; oy++) {
+      for (let ox = -1; ox <= 1; ox++) {
+        const jx = ix + ox, jy = iy + oy;
+        if (jx < win.x0 || jx > win.x1 || jy < win.y0 || jy > win.y1) continue;
+        const j = jy * nx + jx;
+        if (alan[j] !== BOT_SONSUZ || botHucreKapali(G, jx, jy)) continue;
+        if (ox && oy && (botHucreKapali(G, jx, iy) || botHucreKapali(G, ix, jy))) continue;
+        alan[j] = v; kuyruk[son++] = j;
+      }
+    }
+  }
+  return yeni;
+}
+
+// Bölüm kurulurken oyuncunun BFS penceresi (ızgara hücreleri) önden doldurulur: oyun ortasında soğuk hücre hesabı olmasın.
+function* botIzgaraIsitAdim() {
+  if (!botGerekli() || !game.player || !game.walls) return;
+  const G = botIzgara();
+  const hx = Math.floor(game.player.x / BOT_HUC), hy = Math.floor(game.player.y / BOT_HUC);
+  for (let ix = Math.max(0, hx - BOT_MENZIL - 1); ix <= Math.min(G.nx - 1, hx + BOT_MENZIL + 1); ix++) {
+    for (let iy = Math.max(0, hy - BOT_MENZIL - 1); iy <= Math.min(G.ny - 1, hy + BOT_MENZIL + 1); iy++) botHucreKapali(G, ix, iy);
+    if ((ix - hx) % 10 === 0) yield;
+  }
+}
+
+// Botun şimdi yürüyeceği nokta ve kalan yol uzaklığı (px); yol alanı yoksa null.
+function botYol(G, b, px, py, dar) {
+  const alan = G.alan, nx = G.nx;
+  let ix = Math.floor(b.x / BOT_HUC), iy = Math.floor(b.y / BOT_HUC);
+  if (ix < 0 || iy < 0 || ix >= nx || iy >= G.ny) return null;
+  const cur = alan[iy * nx + ix];
+  if (cur === BOT_SONSUZ) {
+    // Botun hücresi kapalı sayılıyorsa (duvar kıyısı) çevresindeki en iyi hücreye yönel
+    let en = Infinity, yx = 0, yy = 0;
+    for (let jy = iy - 2; jy <= iy + 2; jy++) {
+      for (let jx = ix - 2; jx <= ix + 2; jx++) {
+        if (jx < 0 || jy < 0 || jx >= nx || jy >= G.ny || alan[jy * nx + jx] === BOT_SONSUZ) continue;
+        const x = (jx + 0.5) * BOT_HUC, y = (jy + 0.5) * BOT_HUC;
+        const puan = alan[jy * nx + jx] * BOT_HUC + Math.hypot(x - b.x, y - b.y);
+        if (puan < en) { en = puan; yx = x; yy = y; }
+      }
+    }
+    return en === Infinity ? null : { x: yx, y: yy, kalan: en };
+  }
+  if (cur === 0) return { x: px, y: py, kalan: 0 };
+  const kalan = cur * BOT_HUC;
+  let yonX = (ix + 0.5) * BOT_HUC, yonY = (iy + 0.5) * BOT_HUC;
+  const adimSay = dar ? 1 : 8;
+  for (let adim = 0; adim < adimSay; adim++) {
+    const vc = alan[iy * nx + ix];
+    let en = vc, enD = Infinity, ex = ix, ey = iy;
+    for (let oy = -1; oy <= 1; oy++) {
+      for (let ox = -1; ox <= 1; ox++) {
+        const jx = ix + ox, jy = iy + oy;
+        if (jx < 0 || jy < 0 || jx >= nx || jy >= G.ny) continue;
+        const v = alan[jy * nx + jx];
+        if (v >= vc || v > en) continue;
+        if (ox && oy && (botHucreKapali(G, jx, iy) || botHucreKapali(G, ix, jy))) continue;
+        const d = Math.hypot((jx + 0.5) * BOT_HUC - px, (jy + 0.5) * BOT_HUC - py);
+        if (v < en || d < enD) { en = v; enD = d; ex = jx; ey = jy; }
+      }
+    }
+    if (ex === ix && ey === iy) break;
+    const x = (ex + 0.5) * BOT_HUC, y = (ey + 0.5) * BOT_HUC;
+    if (adim > 0 && !botGorus(G, b.x, b.y, x, y)) break;
+    ix = ex; iy = ey; yonX = x; yonY = y;
+    if (alan[iy * nx + ix] === 0) { yonX = px; yonY = py; if (botGorus(G, b.x, b.y, px, py)) break; }
+  }
+  return { x: yonX, y: yonY, kalan };
+}
+
+// Takılma kurtarması: yol alanı ve hücre önbelleği yenilenir, bir süre hücre hücre (dar) yürünür
+function botYolYenile(b) {
+  botAlanKaydi = null;
+  if (botIzgaraG) botIzgaraG.kapali.fill(-1);
+  b.darSure = 2;
+}
+
 // İki nokta arasındaki düz yol köprü dışında sudan geçiyor mu?
 function suCizgisiKesiyor(x0, y0, x1, y1) {
   const d = Math.hypot(x1 - x0, y1 - y0);
@@ -10216,7 +10395,7 @@ function spawnBot() {
   game.bot2 = null;
   if (online.mode || !game.player) return;
   // DNG2 (K1): ilk DENGE.botDeneme bölümde herkese, Dünya Turu'nda (game.level ülke sırasıdır) her zaman, sonra yalnız satın alana
-  if (!(save.bot1 || game.level <= DENGE.botDeneme || game.dunyaTuru)) return;
+  if (!botGerekli()) return;
   const yeniBot = (yer) => ({
     x: yer.x, y: yer.y, r: 18, hp: BOT_MAX_HP, maxHp: BOT_MAX_HP,
     walkTimer: 0, lastFire: 0, aimRaise: 0, shootRecoil: 0, hitFlash: 0, stuck: 0,
@@ -10230,31 +10409,52 @@ function updateBot(dt, now, b = game.bot) {
   if (!b || online.mode) return;
   if (b.hitFlash > 0) b.hitFlash -= dt;
   b.shootRecoil = Math.max(0, b.shootRecoil - dt * 6);
-  // Suyun öbür yanındaysa köprü ara hedefi; yoksa doğrudan oyuncuya yürü
-  const pk = botKopruNoktasi(b, game.player.x, game.player.y);
-  const hedefX = pk ? pk.x : game.player.x, hedefY = pk ? pk.y : game.player.y;
+  const P = game.player;
+  const dp = Math.hypot(P.x - b.x, P.y - b.y) || 1;
+  if (b.darSure > 0) b.darSure -= dt;
+  // BOT2: yol alanı (botEngel ızgarası + oyuncudan BFS). Görüş açıksa düz yürür; değilse alan boyunca; alan yoksa eski köprü hedefi
+  const G = botIzgara();
+  const ak = botAlan(G, P.x, P.y, now);
+  const gorus = botGorus(G, b.x, b.y, P.x, P.y);
+  let hedefX = P.x, hedefY = P.y, kalan = dp, durMesafe = 80, kip = 0; // kip 0 düz, 1 yol alanı, 2 yedek (köprü noktası)
+  if (!(gorus && (!(b.darSure > 0) || dp < 100))) {
+    const y = ak.ok ? botYol(G, b, P.x, P.y, b.darSure > 0) : null;
+    if (y) { hedefX = y.x; hedefY = y.y; kalan = y.kalan; durMesafe = 3; kip = 1; }
+    else if (!gorus) {
+      const pk = botKopruNoktasi(b, P.x, P.y);
+      if (pk) { hedefX = pk.x; hedefY = pk.y; durMesafe = 6; kip = 2; }
+    }
+  }
+  if (kip !== 2) { b.kopru = null; b.kopruAsama = 0; }
   const dx = hedefX - b.x, dy = hedefY - b.y;
   const d = Math.hypot(dx, dy) || 1;
-  const dp = Math.hypot(game.player.x - b.x, game.player.y - b.y) || 1;
   let yurudu = false;
   const botX0 = b.x, botY0 = b.y; // ADM1
-  if (d > (pk ? 6 : 80)) {
-    const adim = game.player.speed * 0.95 * dt;
+  if (d > durMesafe) {
+    const adim = P.speed * 0.95 * dt;
     yurudu = kayarakYuru(b, (dx / d) * adim, (dy / d) * adim, botEngel, botMesafe);
   }
   const botYolX = b.x - botX0, botYolY = b.y - botY0; // ADM1: ışınlanmadan önceki gerçek yol
-  // İlerleme: oyuncuya uzaklık 2,5 sn'de 20 px azalmadıysa oyuncunun yanına ışınlan
-  if (b.sonMesafe === undefined) { b.sonMesafe = dp; b.ilerlemeSure = 0; }
-  if (pk) {
-    b.sonMesafe = Math.min(b.sonMesafe, dp);
-    b.ilerlemeSure = 0;
+  // İlerleme: kalan yol 2,5 sn'de 20 px azalmadıysa (ya da bot 60 px'ten fazla yer değiştirmediyse) önce yol alanı yenilenir,
+  // 1,5 sn sonra da düzelmediyse oyuncunun yanına ışınlanır (köprü çevresi dahil her durumda)
+  if (b.sonMesafe === undefined || b.ilerlemeSure === undefined) { b.sonMesafe = kalan; b.ilerlemeSure = 0; }
+  if (b.ankX === undefined) { b.ankX = b.x; b.ankY = b.y; }
+  if (b.kip !== kip) { b.kip = kip; b.sonMesafe = kalan; }
+  if (gorus && dp <= 110) { // izleme mesafesinde duruyor: takılma sayılmaz
+    b.sonMesafe = kalan; b.ilerlemeSure = 0; b.ankX = b.x; b.ankY = b.y; b.yolYenilendi = false;
   } else {
-    if (dp <= 110) { b.sonMesafe = dp; b.ilerlemeSure = 0; } // izleme mesafesinde duruyor: takılma sayılmaz
-    else b.ilerlemeSure += dt;
-    if (dp <= b.sonMesafe - 20) { b.sonMesafe = dp; b.ilerlemeSure = 0; }
+    b.ilerlemeSure += dt;
+    if (kalan <= b.sonMesafe - 20 || Math.hypot(b.x - b.ankX, b.y - b.ankY) > 60) {
+      b.sonMesafe = kalan; b.ilerlemeSure = 0; b.ankX = b.x; b.ankY = b.y; b.yolYenilendi = false;
+    }
+    if (b.ilerlemeSure > 2.5 && !b.yolYenilendi && dp <= 650) {
+      botYolYenile(b); b.yolYenilendi = true; b.ilerlemeSure = 1.0;
+    }
     if (dp > 650 || b.ilerlemeSure > 2.5) {
-      const yer = suGecidiTemizYer(game.player.x, game.player.y, b.r, botEngel, [-50, 30]);
+      const yer = suGecidiTemizYer(P.x, P.y, b.r, botEngel, [-50, 30]);
       b.x = yer.x; b.y = yer.y; b.ilerlemeSure = 0; b.sonMesafe = 1e9; b.kopru = null; b.kopruAsama = 0;
+      b.ankX = b.x; b.ankY = b.y; b.yolYenilendi = false; b.darSure = 0;
+      b.isinlanma = (b.isinlanma || 0) + 1; // yalnız sınama için sayaç
     }
   }
   // ADM1: bot adımı da gidilen yoldan akar; bot oyuncuya bakar (drawBot ile aynı bakış)

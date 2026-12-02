@@ -555,3 +555,4 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - Play iş akışı düzeltmesi: `gh run list -b <dal> -s success` yeni koşuyu gecikmeli gösterdi, AAB bulunamayınca depodaki eski AAB (vc 36) denendi ve Play 403 verdi.
   Artık koşular süzgeçsiz listelenip headBranch + conclusion ile seçiliyor (.github/workflows/play-hayalet.yml). Firebase kuralı değişmedi.
 - Açık: YE-2 (Yemen) Blender makarası gövdeye göre büyük/zayıf; kullanıcıya soruldu (eski hâline dönüş ya da yeniden yapım).
+- 3.26.1 (68) YAYINLANDI (Play koşusu 46952091485, derleme 46951079633, commit a8edc12): totem düğmesi erken çağrı düzeltmesi; notlar 3.26.0 ile aynı. Deneme sayfasına yükleme perdesi eklendi (araclar/deneme_hazirla.py; ~70 MB paket oyun kodundan önce yükleniyordu).

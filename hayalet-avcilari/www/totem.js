@@ -8,6 +8,10 @@
      toplam ≥ 24  ⚡ Şimşek Totemi (saldırı)  15 sn, 1,2 sn'de bir 3 hayalete zincir şimşek
    Her totemin bekleme süresi 75 sn (dikildiği andan); aynı türden aynı anda 1. Boss'a toplam hasar bir totem ömründe boss canının
    en çok %10'u. Sayılar DENGE.totem'de (game.js).
+   TOT3: her totemin oyun parasıyla yükselen seviyesi 1-5 (save.totemSv; hesap geneli, açılma yine karakter geliştirmesine bağlı; değerler
+   DENGE.totem.sv): süre, hasar, menzil/aura, bekleme, şimşek hedef sayısı, kalkan emme oranı ve sv5'te can yenileme, boss tavanı.
+   Dikilen totem dikildiği andaki seviyesini taşır (tt.sv); sonradan yükseltme o totemi değiştirmez. Totemin tabanında seviye kadar yıldız,
+   sv5'te altın parıltı. Ağ paketine alan eklenmez; etkiler yereldir.
    Hepsi deterministiktir: Math.random yok (yer arama da sabit halka düzeninde). Hareketin hepsi kodla: yerden yükselme, sönme,
    ok uçuşu, aura nabzı, şimşek çizgisi; yalnız parçaların resmi ChatGPT'den (totem-ok, totem-kalkan, totem-simsek, totem-ok-mermi,
    totem-aura, totem-kivilcim). Az hareket tercihinde yükselme/nabız/titreme yoktur.
@@ -33,8 +37,8 @@ let _totSonYazi = "";
 function totemYeni() {
   const oklar = [], simsekler = [];
   for (let i = 0; i < 16; i++) oklar.push({ act: false, g: null, x0: 0, y0: 0, tx: 0, ty: 0, t: 0, dur: 0, dmg: 0, tt: null });
-  for (let i = 0; i < 4; i++) simsekler.push({ act: false, t: 0, n: 0, x: [0, 0, 0, 0], y: [0, 0, 0, 0], tohum: 0 });
-  return { oyuncu: game.player, bekle: { ok: 0, kalkan: 0, simsek: 0 }, t: { ok: null, kalkan: null, simsek: null }, oklar, simsekler, say: 0, azaltBirik: 0, bildirildi: false };
+  for (let i = 0; i < 4; i++) simsekler.push({ act: false, t: 0, n: 0, x: [0, 0, 0, 0, 0, 0], y: [0, 0, 0, 0, 0, 0], tohum: 0 });
+  return { oyuncu: game.player, bekle: { ok: 0, kalkan: 0, simsek: 0 }, bekleMax: { ok: DENGE.totem.bekleme, kalkan: DENGE.totem.bekleme, simsek: DENGE.totem.bekleme }, t: { ok: null, kalkan: null, simsek: null }, oklar, simsekler, say: 0, azaltBirik: 0, bildirildi: false };
 }
 function totemBayatTemizle() {
   if (!game || !game.player) { _tot = null; return null; }
@@ -60,6 +64,59 @@ function totemKademe(ck) { let n = 0; for (const tur of TOTEM_TURLER) if (totemA
 function totemSeviye(ck) {
   const u = typeof save === "object" && save && save.upgradesByChar && save.upgradesByChar[ck];
   return u ? Math.max(0, Math.min(10, Number(u.damage) | 0)) : 0;
+}
+
+// ---- TOT3: seviyeler (hesap geneli; oyun parasıyla 1-5) ----
+function totemSvAl(tur) {
+  const v = typeof save === "object" && save && save.totemSv ? Math.floor(Number(save.totemSv[tur])) : 1;
+  return Number.isFinite(v) ? Math.max(1, Math.min(DENGE.totem.sv.max, v)) : 1;
+}
+// Bir totemin seviye sv'deki sayıları (dikildiği anda tt'ye kopyalanır)
+function totemParam(tur, sv) {
+  const c = DENGE.totem, k = c.sv, d = Math.max(0, Math.min(k.max, sv) - 1), o = c[tur];
+  const p = { sv: d + 1, sure: o.sure * (1 + k.sure * d), bekleme: c.bekleme - k.bekleme * d, bossOran: k.bossOran[d] };
+  if (tur === "kalkan") { p.aura = o.aura * (1 + k.menzil * d); p.emme = k.emme[d]; p.yenile = d + 1 >= k.yenileSv; }
+  else {
+    p.menzil = o.menzil * (1 + k.menzil * d); p.hasarEk = k.hasar * d;
+    if (tur === "simsek") p.hedef = k.simsekHedef[d];
+  }
+  return p;
+}
+function totemYukseltBilgi(tur, ck) {
+  const k = DENGE.totem.sv, sv = totemSvAl(tur), son = sv >= k.max;
+  const maliyet = son ? 0 : k.maliyet[tur][sv - 1];
+  return { sv, max: k.max, acik: totemAcikMi(tur, ck), son, maliyet, eksik: Math.max(0, maliyet - ((save && save.para) || 0)) };
+}
+// Oyun parasıyla bir seviye yükseltir (yalnız para; açılmamış totem yükseltilemez). true = yapıldı
+function totemYukselt(tur, ck) {
+  if (TOTEM_TURLER.indexOf(tur) < 0 || !save) return false;
+  ck = ck || save.selectedChar;
+  const b = totemYukseltBilgi(tur, ck);
+  if (!b.acik || b.son || b.eksik > 0) return false;
+  save.para -= b.maliyet;
+  if (!save.totemSv || typeof save.totemSv !== "object") save.totemSv = { ok: 1, kalkan: 1, simsek: 1 };
+  save.totemSv[tur] = b.sv + 1;
+  try { persistSave(); } catch (_) { /* depolama kapalı */ }
+  if (typeof audio === "object" && typeof audio.buy === "function") audio.buy();
+  return true;
+}
+function totemSayiYaz(n) { // dile göre ondalık/binlik ayracı (Arapçada Latin rakam)
+  try { const d = (document.documentElement.lang || "tr").slice(0, 2); return Number(n).toLocaleString(d === "ar" || d === "hi" || d === "zh" ? "en" : d, { maximumFractionDigits: 1 }); } catch (_) { return String(Math.round(n * 10) / 10); }
+}
+// Bir sonraki seviyenin farkı (kısa): "Süre 22→25,3 sn · Hasar 2→3 · Alan 220→238 · Bekleme 75→69 sn"
+function totemFarkYazi(tur, ck) {
+  const k = DENGE.totem.sv, sv = totemSvAl(tur);
+  if (sv >= k.max) return "";
+  const a = totemParam(tur, sv), b = totemParam(tur, sv + 1), y = [];
+  const yaz = totemSayiYaz;
+  y.push(t("Süre {a}→{b} sn", { a: yaz(a.sure), b: yaz(b.sure) }));
+  if (tur !== "kalkan") y.push(t("Hasar {a}→{b}", { a: yaz(totemHasarDegeri(tur, ck, sv)), b: yaz(totemHasarDegeri(tur, ck, sv + 1)) }));
+  if (tur === "simsek" && a.hedef !== b.hedef) y.push(t("Hedef {a}→{b}", { a: a.hedef, b: b.hedef }));
+  if (tur === "kalkan" && a.emme !== b.emme) y.push(t("Emme {a}→{b}", { a: "1/2", b: "2/3" }));
+  if (tur === "kalkan" && !a.yenile && b.yenile) y.push(t("Can yenileme: 10 sn'de 1"));
+  y.push(t("Alan {a}→{b}", { a: yaz(tur === "kalkan" ? a.aura : a.menzil), b: yaz(tur === "kalkan" ? b.aura : b.menzil) }));
+  y.push(t("Bekleme {a}→{b} sn", { a: yaz(a.bekleme), b: yaz(b.bekleme) }));
+  return y.join(" · ");
 }
 
 // Yeni totem açıldıysa bir kez bildirim (save.totemGorulen[ck] = bildirilen en yüksek kademe; eski kayıtlarda oyuna girişte bir kez)
@@ -119,8 +176,9 @@ function totemKullan(tur, hedef) {
     : totemYerBul(P.x, P.y, cfg.yer);
   if (!yer) return false; // geçerli boş yer yok: dikilmez, bekleme başlamaz
   S.say++;
-  S.t[tur] = { tur, x: yer.x, y: yer.y, t: 0, sure: cfg[tur].sure, sayac: tur === "simsek" ? cfg.simsek.aralik * 0.5 : 0, tepki: 0, bossOran: 0, vurus: 0, tohum: S.say * 977 + (tur === "ok" ? 1 : tur === "kalkan" ? 2 : 3) };
-  S.bekle[tur] = cfg.bekleme;
+  const pr = totemParam(tur, totemSvAl(tur));
+  S.t[tur] = { tur, x: yer.x, y: yer.y, t: 0, sure: pr.sure, sv: pr.sv, menzil: pr.menzil || 0, aura: pr.aura || 0, hedef: pr.hedef || 0, hasarEk: pr.hasarEk || 0, emme: pr.emme || 0, yenile: !!pr.yenile, yenSay: 0, bossTavan: pr.bossOran, sayac: tur === "simsek" ? cfg.simsek.aralik * 0.5 : 0, tepki: 0, bossOran: 0, vurus: 0, tohum: S.say * 977 + (tur === "ok" ? 1 : tur === "kalkan" ? 2 : 3) };
+  S.bekle[tur] = pr.bekleme; S.bekleMax[tur] = pr.bekleme;
   if (typeof audio === "object" && typeof audio.guc === "function") audio.guc();
   if (typeof aeAzHareket !== "function" || !aeAzHareket()) { // dikilme tozu (tohumsuz, sabit yön düzeni)
     for (let i = 0; i < 10; i++) {
@@ -139,9 +197,9 @@ function totemSureYazi(sn) {
 }
 
 // ---- Hasar ----
-function totemHasarDegeri(tur, ck) {
-  const c = DENGE.totem[tur], sv = totemSeviye(ck || (game.player && game.player.charKey));
-  return c.hasar + sv * c.hasarSv;
+function totemHasarDegeri(tur, ck, tsv) { // tsv: totem seviyesi (verilmezse 1); +hasar·(tsv-1)
+  const c = DENGE.totem[tur], sv = totemSeviye(ck || (game.player && game.player.charKey || save.selectedChar));
+  return c.hasar + sv * c.hasarSv + DENGE.totem.sv.hasar * Math.max(0, (tsv || 1) - 1);
 }
 
 // Bir hayalete totem hasarı: tek kişilik/kurucu doğrudan, istemci mevcut "hit" olayıyla. Boss payı totem ömründe en çok DENGE.totem.bossOran.
@@ -149,7 +207,7 @@ function totemHasarDegeri(tur, ck) {
 function totemVur(tt, g, dmg) {
   if (!g || !(g.hp > 0) || !(dmg > 0)) return 0;
   if (g.isBoss) {
-    const izin = (DENGE.totem.bossOran - tt.bossOran) * (g.maxHp || g.hp);
+    const izin = ((tt.bossTavan || DENGE.totem.bossOran) - tt.bossOran) * (g.maxHp || g.hp);
     dmg = Math.min(dmg, Math.max(0, izin));
     if (!(dmg > 0)) return 0;
     tt.bossOran += dmg / (g.maxHp || g.hp);
@@ -167,10 +225,10 @@ function totemVur(tt, g, dmg) {
 function totemHedefMi(g) { return g.hp > 0 && !(g.cikis > 0); }
 
 // (x, y)'ye en yakın hedef (menzil içinde); haric: zincirde zaten seçilenler
-function totemEnYakin(x, y, menzil, h0, h1) {
+function totemEnYakin(x, y, menzil, h0, h1, haric) {
   let en = null, enD = menzil * menzil;
   for (const g of game.ghosts) {
-    if (!totemHedefMi(g) || g === h0 || g === h1) continue;
+    if (!totemHedefMi(g) || g === h0 || g === h1 || (haric && haric.indexOf(g) >= 0)) continue;
     const dx = g.x - x, dy = g.y - y, d = dx * dx + dy * dy;
     if (d < enD) { enD = d; en = g; }
   }
@@ -184,7 +242,7 @@ function totemOkAt(tt, g) {
   if (!o) return false;
   o.act = true; o.g = g; o.tt = tt; o.x0 = tt.x; o.y0 = tt.y - 58; o.tx = g.x; o.ty = g.y; o.t = 0;
   o.dur = Math.max(0.08, Math.hypot(g.x - o.x0, g.y - o.y0) / DENGE.totem.ok.hiz);
-  o.dmg = totemHasarDegeri("ok");
+  o.dmg = totemHasarDegeri("ok", null, tt.sv);
   tt.tepki = 1;
   if (typeof audio === "object" && typeof audio.fire === "function") audio.fire();
   return true;
@@ -192,17 +250,20 @@ function totemOkAt(tt, g) {
 
 function totemSimsekAt(tt) {
   const c = DENGE.totem.simsek, S = _tot;
-  const g1 = totemEnYakin(tt.x, tt.y, c.menzil, null, null);
+  const g1 = totemEnYakin(tt.x, tt.y, tt.menzil || c.menzil, null, null);
   if (!g1) return false;
-  const g2 = totemEnYakin(g1.x, g1.y, c.zincir, g1, null);
-  const g3 = g2 ? totemEnYakin(g2.x, g2.y, c.zincir, g1, g2) : null;
+  const zincir = [g1], hedefN = Math.min(5, tt.hedef || c.hedef);
+  while (zincir.length < hedefN) {
+    const son = zincir[zincir.length - 1], sg = totemEnYakin(son.x, son.y, c.zincir, null, null, zincir);
+    if (!sg) break;
+    zincir.push(sg);
+  }
   let s = null;
   for (const k of S.simsekler) if (!k.act) { s = k; break; }
   if (!s) s = S.simsekler[0];
   s.act = true; s.t = 0; s.n = 1; s.x[0] = tt.x; s.y[0] = tt.y - 64; s.tohum = tt.tohum + tt.sayac * 13;
-  const dmg = totemHasarDegeri("simsek");
-  for (const g of [g1, g2, g3]) {
-    if (!g) continue;
+  const dmg = totemHasarDegeri("simsek", null, tt.sv);
+  for (const g of zincir) {
     s.x[s.n] = g.x; s.y[s.n] = g.y; s.n++;
     totemVur(tt, g, dmg);
   }
@@ -217,7 +278,7 @@ function totemKalkanIcinde(x, y) {
   const S = _tot;
   const k = S && S.t.kalkan;
   if (!k) return null;
-  const r = DENGE.totem.kalkan.aura, dx = x - k.x, dy = y - k.y;
+  const r = k.aura || DENGE.totem.kalkan.aura, dx = x - k.x, dy = y - k.y;
   return dx * dx + dy * dy <= r * r ? k : null;
 }
 // Hayalet için hız çarpanı (game.js hayalet hareketi): aura içinde 1 - yavasla
@@ -232,7 +293,7 @@ function totemHasarSoger() {
   if (!S || !game || !game.player || S.oyuncu !== game.player) return false;
   const k = totemKalkanIcinde(game.player.x, game.player.y);
   if (!k) return false;
-  S.azaltBirik += DENGE.totem.kalkan.hasarAzalt;
+  S.azaltBirik += k.emme || DENGE.totem.kalkan.hasarAzalt;
   if (S.azaltBirik < 1 - 1e-9) return false;
   S.azaltBirik -= 1;
   game.player.invuln = Math.max(game.player.invuln || 0, 0.6);
@@ -259,7 +320,7 @@ function totemGuncelle(dt) {
     if (tur === "ok") {
       tt.sayac += dt;
       if (tt.sayac >= cfg.ok.aralik && tt.t > 0.4) {
-        const g = totemEnYakin(tt.x, tt.y, cfg.ok.menzil, null, null);
+        const g = totemEnYakin(tt.x, tt.y, tt.menzil || cfg.ok.menzil, null, null);
         if (g && totemOkAt(tt, g)) tt.sayac = 0; else tt.sayac = cfg.ok.aralik; // hedef yoksa hazır bekler
       }
     } else if (tur === "simsek") {
@@ -268,7 +329,15 @@ function totemGuncelle(dt) {
         if (totemSimsekAt(tt)) tt.sayac = 0; else tt.sayac = cfg.simsek.aralik;
       }
     } else { // kalkan: aura içine giren düşman mermisi söner
-      const r2 = cfg.kalkan.aura * cfg.kalkan.aura;
+      const r2 = (tt.aura || cfg.kalkan.aura) * (tt.aura || cfg.kalkan.aura);
+      const P = game.player; // TOT3: sv5 — aura içinde 10 sn'de 1 can yenilenir
+      if (tt.yenile && P.hp < P.maxHp && totemKalkanIcinde(P.x, P.y)) {
+        tt.yenSay += dt;
+        if (tt.yenSay >= cfg.sv.yenileSn) {
+          tt.yenSay -= cfg.sv.yenileSn; P.hp = Math.min(P.maxHp, P.hp + 1);
+          if (typeof showFloat === "function") showFloat("+1 ❤️", P.x, P.y - 34);
+        }
+      }
       for (let i = game.enemyProjectiles.length - 1; i >= 0; i--) {
         const p = game.enemyProjectiles[i], dx = p.x - tt.x, dy = p.y - tt.y;
         if (dx * dx + dy * dy > r2) continue;
@@ -326,7 +395,7 @@ function totemDugmeYaz(zorla) {
     el.classList.toggle("sarjda", sarjda && !aktif);
     el.classList.toggle("hazir", !sarjda);
     el.classList.toggle("aktif", aktif);
-    el.style.setProperty("--p", aktif ? String(Math.max(0, Math.min(1, 1 - S.t[tur].t / S.t[tur].sure))) : String(Math.max(0, Math.min(1, 1 - kalan / DENGE.totem.bekleme))));
+    el.style.setProperty("--p", aktif ? String(Math.max(0, Math.min(1, 1 - S.t[tur].t / S.t[tur].sure))) : String(Math.max(0, Math.min(1, 1 - kalan / (S && S.bekleMax[tur] || DENGE.totem.bekleme)))));
     const yz = el.querySelector(".totem-sure");
     if (yz) yz.textContent = aktif ? "" : (kalan > 0 ? totemSureYazi(kalan) : "");
     el.setAttribute("aria-disabled", sarjda ? "true" : "false");
@@ -422,7 +491,7 @@ function totemOnizCiz(ctx) {
   const h = totemSurukleHedef();
   if (!h) return;
   const P = game.player, tur = s.tur, ucuz = totemOnizUcuz();
-  const r = tur === "kalkan" ? DENGE.totem.kalkan.aura : DENGE.totem[tur].menzil;
+  const pp = totemParam(tur, totemSvAl(tur)), r = tur === "kalkan" ? pp.aura : pp.menzil; // TOT3: seviyeye göre
   const renk = h.gecerli ? TOTEM_RENK[tur] : "#ef4444";
   ctx.save();
   ctx.globalAlpha = h.iptal ? 0.1 : 0.24; // yerleştirme sınırı: soluk
@@ -501,12 +570,44 @@ function totemListeHTML(ck) {
   const satir = TOTEM_TURLER.map((tur) => {
     const acik = toplam >= totemEsik(tur), ad = totemAd(tur);
     const durum = acik ? t("✓ Açık") : `${t("🔒 Toplam geliştirme {n}", { n: totemEsik(tur) })} (${toplam}/${totemEsik(tur)})`;
+    let gel = "";
+    if (acik) { // TOT3: seviye göstergesi, bir sonraki seviyenin farkı ve "Geliştir" düğmesi (oyun parası)
+      const b = totemYukseltBilgi(tur, ck);
+      const yildiz = Array.from({ length: b.max }, (_, i) => `<span class="${i < b.sv ? "dolu" : "bos"}" aria-hidden="true">${i < b.sv ? "★" : "☆"}</span>`).join("");
+      const sv = `<span class="totem-yildiz" role="img" aria-label="${esc(t("Seviye {n}/{m}", { n: b.sv, m: b.max }))}">${yildiz}</span>`;
+      let alt;
+      if (b.son) alt = `<small class="totem-fark">${esc(t("En üst seviye"))}</small>`;
+      else {
+        const eksik = b.eksik > 0 ? `<small class="totem-eksik">${esc(t("💰 {n} eksik", { n: totemSayiYaz(b.eksik) }))}</small>` : "";
+        alt = `<small class="totem-fark">${esc(totemFarkYazi(tur, ck))}</small>` +
+          `<span class="totem-gel-eylem"><button type="button" class="totem-gelistir" data-tur="${tur}" data-ck="${esc(ck || "")}"${b.eksik > 0 ? ' disabled aria-disabled="true"' : ""}>${esc(t("Geliştir 💰 {n}", { n: totemSayiYaz(b.maliyet) }))}</button>${eksik}</span>`;
+      }
+      gel = `<div class="totem-gel">${sv}${alt}</div>`;
+    }
     return `<div class="totem-satir ${acik ? "acik" : "kilit"}" data-totem="${tur}">` +
       `<span class="totem-simge">${typeof uiSimgeHTML === "function" ? uiSimgeHTML("totem-" + tur, TOTEM_IKON[tur], ad) : TOTEM_IKON[tur]}</span>` +
       `<span class="totem-bilgi"><b>${esc(ad)}</b><small>${esc(totemAciklama(tur))}</small></span>` +
-      `<span class="totem-durum">${esc(durum)}</span></div>`;
+      `<span class="totem-durum">${esc(durum)}</span>${gel}</div>`;
   }).join("");
-  return `<div class="totem-liste">${satir}</div>`;
+  return `<div class="totem-liste" data-ck="${esc(ck || "")}">${satir}</div>`;
+}
+
+// TOT3: "Geliştir" düğmesi (geliştirme menüsü ve karakter paneli; liste yerinde yenilenir)
+if (typeof document !== "undefined") {
+  document.addEventListener("click", (e) => {
+    const bt = e.target && e.target.closest ? e.target.closest(".totem-gelistir") : null;
+    if (!bt) return;
+    e.preventDefault(); e.stopPropagation();
+    const tur = bt.getAttribute("data-tur"), ck = bt.getAttribute("data-ck") || save.selectedChar;
+    if (bt.disabled || !totemYukselt(tur, ck)) return;
+    if (typeof showToast === "function") showToast(t("🗿 {totem}: seviye {n}!", { totem: totemAd(tur), n: totemSvAl(tur) }));
+    const kutu = bt.closest(".totem-liste");
+    const dukkan = bt.closest("#shop-content");
+    if (dukkan && typeof refreshShop === "function") { refreshShop(); }
+    else if (kutu) { kutu.outerHTML = totemListeHTML(ck); }
+    if (typeof akiSayacYaz === "function") for (const id of ["menu-para", "shop-para"]) { const el = document.getElementById(id); if (el) akiSayacYaz(el, save.para); }
+    if (typeof totemDugmeYaz === "function") totemDugmeYaz(true);
+  }, true);
 }
 
 // ---- Çizim ----
@@ -525,6 +626,35 @@ function totemOran(tt, az) {
   return { e: Math.min(yuk, bat), a };
 }
 
+// TOT3: seviye göstergesi — tabanda seviye kadar küçük parlayan yıldız; sv5'te altın parıltı (hepsi kodla, tohumsuz)
+function totemYildizYol(ctx, x, y, R) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * 0.45 : R;
+    if (i) ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); else ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+  }
+  ctx.closePath();
+}
+function totemSvCiz(ctx, tt, tur, a, az) {
+  const sv = tt.sv || 1, altin = sv >= 5, renk = altin ? "#fbbf24" : TOTEM_RENK[tur];
+  const nabiz = az ? 0.5 : 0.5 + 0.5 * Math.sin(tt.t * 4);
+  ctx.save();
+  if (altin) { // hafif altın parıltı: gövdenin çevresinde yumuşak halka
+    ctx.globalAlpha = a * (0.16 + 0.1 * nabiz);
+    const gr = ctx.createRadialGradient(tt.x, tt.y - TOTEM_Y * 0.4, 6, tt.x, tt.y - TOTEM_Y * 0.4, 70);
+    gr.addColorStop(0, "rgba(253,224,71,0.9)"); gr.addColorStop(1, "rgba(251,191,36,0)");
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(tt.x, tt.y - TOTEM_Y * 0.4, 70, 0, Math.PI * 2); ctx.fill();
+  }
+  const ara = 14, x0 = tt.x - (sv - 1) * ara / 2, y = tt.y + 15;
+  for (let i = 0; i < sv; i++) {
+    ctx.globalAlpha = a * (0.35 + 0.25 * nabiz); ctx.fillStyle = renk;
+    totemYildizYol(ctx, x0 + i * ara, y, 10.5); ctx.fill(); // parıltı
+    ctx.globalAlpha = a; ctx.fillStyle = renk; ctx.strokeStyle = "rgba(0,0,0,0.65)"; ctx.lineWidth = 1.5;
+    totemYildizYol(ctx, x0 + i * ara, y, 7); ctx.stroke(); ctx.fill();
+  }
+  ctx.restore();
+}
+
 // Zemin katmanı (hayaletlerin altında): gölge, kalkan aurası, menzil işareti, totem gövdesi
 function totemZeminCiz(ctx) {
   const S = _tot;
@@ -538,7 +668,7 @@ function totemZeminCiz(ctx) {
     const { e, a } = totemOran(tt, az);
     // Kalkan aurası: yumuşak dolgu + dönen yüzük
     if (tur === "kalkan") {
-      const r = DENGE.totem.kalkan.aura, nabiz = az ? 0 : Math.sin(tt.t * 3.2) * 0.12;
+      const r = tt.aura || DENGE.totem.kalkan.aura, nabiz = az ? 0 : Math.sin(tt.t * 3.2) * 0.12;
       const f = Math.min(1, e);
       ctx.save();
       ctx.globalAlpha = (0.16 + nabiz * 0.4) * a * f;
@@ -554,7 +684,7 @@ function totemZeminCiz(ctx) {
       } else { ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(tt.x, tt.y, r * f, 0, Math.PI * 2); ctx.stroke(); }
       ctx.restore();
     } else if (tt.t < 1.3) { // menzil işareti: dikilirken kısa süre
-      const r = DENGE.totem[tur].menzil;
+      const r = tt.menzil || DENGE.totem[tur].menzil;
       ctx.save();
       ctx.globalAlpha = 0.5 * (1 - tt.t / 1.3);
       ctx.strokeStyle = TOTEM_RENK[tur]; ctx.lineWidth = 3; ctx.setLineDash([10, 9]);
@@ -576,6 +706,7 @@ function totemZeminCiz(ctx) {
     if (g) ctx.drawImage(g, tt.x - W / 2, yer - H, W, H);
     else { ctx.fillStyle = TOTEM_RENK[tur]; ctx.fillRect(tt.x - 16, yer - H, 32, H); } // resim yüklenemezse yedek
     ctx.restore();
+    totemSvCiz(ctx, tt, tur, a, az);
     // Kalan süre çubuğu (gövdenin üstünde)
     if (e >= 1) {
       const bw = 34, k = Math.max(0, 1 - tt.t / tt.sure);

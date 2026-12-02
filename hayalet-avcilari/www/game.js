@@ -1122,6 +1122,7 @@ const defaultSave = {
   balon: false,    // BAL1: Bombardıman Balonu kalıcı satın alındı mı (balon.js)
   balonSarj: 0,    // BAL1: kalan şarj (sn; oyun süresi; 0 = hazır)
   totemGorulen: {}, // TOT1: karakter → bildirilen en yüksek totem kademesi (açılış bildirimi bir kez)
+  totemSv: { ok: 1, kalkan: 1, simsek: 1 }, // TOT3: totem seviyeleri (1-5; oyun parasıyla yükselir; hesap geneli, karakterden bağımsız)
   bot1: false, // DNG2 (K1): Yardımcı Bot kalıcı satın alındı mı (ilk DENGE.botDeneme bölüm herkese bedava)
   dengeSurum: 3, // DNG2: 2'den eskide hız iadesi, 3'ten eskide bot1 = true (kurucu oyuncu hakkı) — dengeGocuUygula
   silahSecim: [], // silah çubuğunda gösterilecek en çok 3 tek kullanımlık silah
@@ -1190,6 +1191,10 @@ function loadSave() {
     merged.totemGorulen = {}; // TOT1: yalnız bilinen karakter, 0-3 tam sayı
     if (data.totemGorulen && typeof data.totemGorulen === "object") {
       Object.keys(data.totemGorulen).forEach((ck) => { if (merged.upgradesByChar[ck]) merged.totemGorulen[ck] = Math.max(0, Math.min(3, Number(data.totemGorulen[ck]) | 0)); });
+    }
+    merged.totemSv = { ok: 1, kalkan: 1, simsek: 1 }; // TOT3: alan yoksa varsayılan; tam sayı, 1-5
+    if (data.totemSv && typeof data.totemSv === "object") {
+      for (const tur of ["ok", "kalkan", "simsek"]) { const v = Math.floor(Number(data.totemSv[tur])); if (Number.isFinite(v)) merged.totemSv[tur] = Math.max(1, Math.min(5, v)); }
     }
     merged.dengeSurum = data.dengeSurum || 0; // DNG2: işaretsiz eski kayıt → UPGRADES tanımlanınca dengeGocuUygula iade eder
     merged.reklam = reklamKaydiniTemizle(data.reklam);
@@ -1481,6 +1486,17 @@ const DENGE = {
     ok:     { sure: 22, menzil: 220, aralik: 0.6, hasar: 1, hasarSv: 0.3, hiz: 640 }, // hasar = hasar + karakterin hasar seviyesi × hasarSv
     kalkan: { sure: 18, aura: 140, hasarAzalt: 0.5, yavasla: 0.3 },                   // hasarAzalt: aura içinde emilen vuruş oranı
     simsek: { sure: 15, menzil: 260, zincir: 170, aralik: 1.2, hedef: 3, hasar: 2, hasarSv: 0.25 },
+    // TOT3: totem seviyeleri 1-5 (oyun parası; açılınca seviye 1). Seviye s için etki (s-1) kademe üzerinden: süre ×(1+sure·(s-1)),
+    // ok/şimşek hasarına +hasar·(s-1), menzil/aura ×(1+menzil·(s-1)), bekleme −bekleme·(s-1) sn. Dizilerde indeks = seviye-1.
+    sv: {
+      max: 5,
+      maliyet: { ok: [2000, 5000, 12000, 25000], kalkan: [3000, 7500, 18000, 36000], simsek: [4000, 10000, 24000, 48000] }, // sv→sv+1
+      sure: 0.15, hasar: 1, menzil: 0.08, bekleme: 6,
+      simsekHedef: [3, 3, 4, 4, 5],                     // şimşek zincirindeki hedef sayısı
+      bossOran: [0.10, 0.11, 0.12, 0.13, 0.14],         // boss hasar tavanı (totem ömründe boss canının oranı)
+      emme: [0.5, 0.5, 2 / 3, 2 / 3, 2 / 3],           // kalkan: aura içinde emilen vuruş oranı (1/2, 3'te 2)
+      yenileSv: 5, yenileSn: 10,                       // kalkan sv5: aura içindeyken 10 sn'de 1 can
+    },
   },
 };
 

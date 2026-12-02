@@ -49,6 +49,27 @@ html = html.replace('<script src="gorsel/liste.js"></script>', ''.join(f'<script
 open(os.path.join(HEDEF, 'index.html'), 'w').write(html)
 for gereksiz in ('service-worker.js',):
     pass
+# Artifact sunucusu .glb uzantısını sunmuyor: denemede her GLB, gömülü (base64) glTF JSON'a çevrilir (model/silah-x.json); GLTFLoader
+# içeriği kendisi tanır. uc-avci.js'teki yol .json'a çevrilir. Oyunun kendisi (www/) GLB'yi kullanmaya devam eder.
+import struct as _st2, base64 as _b64
+_md = os.path.join(HEDEF, 'model')
+if os.path.isdir(_md):
+    for _f in sorted(os.listdir(_md)):
+        if not _f.endswith('.glb'): continue
+        _veri = open(os.path.join(_md, _f), 'rb').read()
+        _uz = _st2.unpack_from('<I', _veri, 8)[0]; _o = 12; _js = None; _bin = b''
+        while _o < _uz:
+            _cl, _ct = _st2.unpack_from('<II', _veri, _o); _parca = _veri[_o + 8:_o + 8 + _cl]; _o += 8 + _cl
+            if _ct == 0x4E4F534A: _js = json.loads(_parca.decode('utf-8'))
+            elif _ct == 0x004E4942: _bin = _parca
+        if _js is None: continue
+        if _js.get('buffers'):
+            _js['buffers'][0]['uri'] = 'data:application/octet-stream;base64,' + _b64.b64encode(_bin).decode('ascii')
+        json.dump(_js, open(os.path.join(_md, _f[:-4] + '.json'), 'w'), separators=(',', ':'))
+        os.remove(os.path.join(_md, _f))
+    _uj = os.path.join(HEDEF, 'uc-avci.js'); _ut = open(_uj, encoding='utf-8').read()
+    if '.glb`' in _ut:
+        open(_uj, 'w', encoding='utf-8').write(_ut.replace('/model/silah-${anahtar}.glb`', '/model/silah-${anahtar}.json`'))
 dosyalar = [os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs]
 dosyalar = [d for d in dosyalar if d != 'index.html']
 json.dump({d: d for d in sorted(dosyalar)}, open(os.path.join(os.path.dirname(HEDEF), 'deneme-files.json'), 'w'))

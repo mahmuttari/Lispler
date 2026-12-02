@@ -15,7 +15,7 @@
   const SS_MAKS_SES = 10;       // aynı anda en çok ses
   const SS_TEPE = 0.7;          // her tamponun tepe genliği (0.3..0.9 arası)
   const SS_FADE = 0.002;        // baş/son 2 ms yumuşatma
-  const ONCELIK = new Set(["win", "lose", "levelUp", "boss"]); // ses sınırını aşabilenler
+  const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026)
   const BOSLUK = { hit: 35, kill: 60, pickup: 40 };            // efekt başına en az ara (ms)
 
   const SES_TARIFLERI = Object.create(null); // ad -> { sure, kategori, uret(b, sure) }
@@ -362,7 +362,8 @@
     click: 0.50, toast: 0.50, fire: 0.45, fireBaloncuk: 0.45, fireLazer: 0.45,
     fireYesil: 0.45, firePompali: 0.50, fireBazuka: 0.55,
     hit: 0.60, kill: 0.55, boss: 0.85, bossDie: 0.80, damage: 0.60,
-    pickup: 0.50, gem: 0.55, emerald: 0.55, buy: 0.55, unlock: 0.60,
+    pickup: 0.80, gem: 0.65, emerald: 0.65, // altın sesi ateş ve vuruş arasında kayboluyordu (kullanıcı, 2 Aralık 2026)
+    buy: 0.55, unlock: 0.60,
     heart: 0.60, levelUp: 0.60, win: 0.70, lose: 0.65,
     guc: 0.60, bomba: 0.75, buz: 0.60, simsek: 0.65, kasirga: 0.60,
     roket: 0.65, sifa: 0.50, gorunmez: 0.50, gok: 0.80, su: 0.50,

@@ -366,41 +366,41 @@
    "surumler": [
     {
      "dosya": "sfx/oyun/pickup-1.m4a",
-     "istem": "a bright little coin pickup bling, sparkly ding",
-     "uretilen_sure": 0.5,
-     "en_cok_sure": 0.3,
+     "istem": "a classic bright metallic gold coin collect sound, crisp two-note rising ding, clear and punchy",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.35,
      "olcum": {
-      "sure": 0.302,
-      "tepe": 0.735,
-      "rms_db": -20.3,
-      "bas_sessizlik_ms": 0.1,
-      "bayt": 3619
+      "sure": 0.372,
+      "tepe": 0.75,
+      "rms_db": -18.0,
+      "bas_sessizlik_ms": 0.2,
+      "bayt": 4008
      }
     },
     {
      "dosya": "sfx/oyun/pickup-2.m4a",
-     "istem": "a cute collectible pop with a high chime",
-     "uretilen_sure": 0.5,
-     "en_cok_sure": 0.3,
+     "istem": "a gold coin pickup, warm round metallic bell ding at a mid-high pitch, two quick notes, full and clear, not hissy",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.35,
      "olcum": {
-      "sure": 0.302,
-      "tepe": 0.71,
-      "rms_db": -18.9,
-      "bas_sessizlik_ms": 0.2,
-      "bayt": 3618
+      "sure": 0.372,
+      "tepe": 0.703,
+      "rms_db": -19.2,
+      "bas_sessizlik_ms": 0.1,
+      "bayt": 4001
      }
     },
     {
      "dosya": "sfx/oyun/pickup-3.m4a",
-     "istem": "a quick twinkling item grab sound, soft plink",
-     "uretilen_sure": 0.5,
-     "en_cok_sure": 0.3,
+     "istem": "a retro video game coin collect, clean tonal two-note chime like a small glockenspiel, punchy, no noise",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.35,
      "olcum": {
-      "sure": 0.302,
-      "tepe": 0.708,
-      "rms_db": -17.3,
+      "sure": 0.372,
+      "tepe": 0.696,
+      "rms_db": -15.9,
       "bas_sessizlik_ms": 0.1,
-      "bayt": 3587
+      "bayt": 4035
      }
     }
    ]
@@ -1051,8 +1051,8 @@
  },
  "kredi": {
   "baslangic": 354753,
-  "son": 355503,
-  "harcanan": 750,
+  "son": 355524,
+  "harcanan": 771,
   "limit": 406000
  }
 }

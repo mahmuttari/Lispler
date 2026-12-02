@@ -123,4 +123,7 @@
 # (BAŞARISIZ 2026-12-02, koşu 46935138837: derleme artifact'ı indirilemedi, depodaki eski AAB (versionCode 36) denendi, Play 403 "Version code 36 has already been used"; hiçbir şey yüklenmedi) yukle yayinla uygula
 
 # istek 2026-12-02 akşam (yeniden): 3.26.0 (67) üretime yükle, %100, incelemeye gönder (kullanıcının açık onayıyla: "Yayınla"); AAB: hayalet-android koşusu 46933842132 (commit 7de465b, versionCode 67)
+# (BAŞARISIZ 2026-12-02, koşu 46935258584: aynı hata; iş akışına tanı çıktısı eklendi) yukle yayinla uygula
+
+# istek 2026-12-02 akşam (3. deneme, tanı çıktılı): 3.26.0 (67) üretime yükle, %100, incelemeye gönder (kullanıcının açık onayıyla: "Yayınla")
 yukle yayinla uygula

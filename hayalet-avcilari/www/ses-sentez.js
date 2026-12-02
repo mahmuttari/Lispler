@@ -16,7 +16,7 @@
   const SS_TEPE = 0.7;          // her tamponun tepe genliği (0.3..0.9 arası)
   const SS_FADE = 0.002;        // baş/son 2 ms yumuşatma
   const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026)
-  const BOSLUK = { hit: 35, kill: 60, pickup: 40 };            // efekt başına en az ara (ms)
+  const BOSLUK = { hit: 35, kill: 60, pickup: 40, zirh: 45, zirhDus: 80 };            // efekt başına en az ara (ms)
 
   const SES_TARIFLERI = Object.create(null); // ad -> { sure, kategori, uret(b, sure) }
   const tamponlar = Object.create(null);      // ad -> AudioBuffer
@@ -169,6 +169,25 @@
       nota(b, { tur: "sine", f0: 1200 + i * 400, sure: 0.12, gain: 0.10, t0 });
     });
     gurultu(b, { filtre: "bandpass", ff: 2500, sure: 0.08, gain: 0.06 });
+  });
+
+  // ZIR2: zırhlı hayalete vuruş çıngısı (dosya yüklenmezse yedek): metalik, uyumsuz üst sesler; kısa ve neşeli
+  tanim("zirh", 0.30, "sfx", (b) => {
+    nota(b, { tur: "square", f0: 900, f1: 600, sure: 0.025, gain: 0.12 });
+    [[1180, 0.30, 0.20], [1830, 0.22, 0.12], [2740, 0.14, 0.08], [3560, 0.09, 0.05]].forEach(([f, sure, gain]) => {
+      nota(b, { tur: "sine", f0: f, sure, gain });
+    });
+    gurultu(b, { filtre: "highpass", ff: 3500, sure: 0.04, gain: 0.07 });
+  });
+
+  // ZIR2: zırh parçası kopup düşerken: çatırtı, tok metal ve sekme şangırtısı
+  tanim("zirhDus", 0.45, "sfx", (b) => {
+    gurultu(b, { filtre: "bandpass", ff: 2200, q: 0.8, sure: 0.05, gain: 0.16 });
+    nota(b, { tur: "triangle", f0: 420, f1: 300, sure: 0.12, gain: 0.20 });
+    [[0.00, 1250], [0.12, 1760], [0.21, 1480], [0.31, 2100]].forEach(([t0, f]) => {
+      nota(b, { tur: "sine", f0: f, sure: 0.14, gain: 0.11, t0 });
+      gurultu(b, { filtre: "highpass", ff: 3000, sure: 0.02, gain: 0.05, t0 });
+    });
   });
 
   tanim("boss", 0.70, "ghost", (b) => {
@@ -361,7 +380,7 @@
   const SES_HACIM = {
     click: 0.50, toast: 0.50, fire: 0.45, fireBaloncuk: 0.45, fireLazer: 0.45,
     fireYesil: 0.45, firePompali: 0.50, fireBazuka: 0.55,
-    hit: 0.60, kill: 0.55, boss: 0.85, bossDie: 0.80, damage: 0.60,
+    hit: 0.60, kill: 0.55, zirh: 0.65, zirhDus: 0.70, boss: 0.85, bossDie: 0.80, damage: 0.60,
     pickup: 0.80, gem: 0.65, emerald: 0.65, // altın sesi ateş ve vuruş arasında kayboluyordu (kullanıcı, 2 Aralık 2026)
     buy: 0.55, unlock: 0.60,
     heart: 0.60, levelUp: 0.60, win: 0.70, lose: 0.65,
@@ -375,7 +394,7 @@
   // (çevrimdışı/ilk açılış/404) sentez tamponu, o da yoksa eski bip yöntemi çalar.
   const SES_DOSYALARI = {
     a: { click: 3, fire: 3, fireBaloncuk: 3, fireLazer: 3, fireYesil: 3, firePompali: 3, hit: 3, kill: 3, pickup: 3, bomba: 2, simsek: 2, buz: 2 },
-    b: { toast: 2, damage: 2, gem: 2, emerald: 2, buy: 2, fireBazuka: 2, roket: 2 },
+    b: { toast: 2, damage: 2, gem: 2, emerald: 2, buy: 2, fireBazuka: 2, roket: 2, zirh: 12, zirhDus: 3 }, // ZIR2: zırh vuruşu 12, kopma 3 sürüm
     c: { boss: 1, bossDie: 1, unlock: 1, heart: 1, levelUp: 1, win: 1, lose: 1, guc: 1, kasirga: 1, sifa: 1, gorunmez: 1,
          gok: 1, su: 1, kopru: 1, timsahCik: 1, timsahIsir: 1, yildiz: 1 },
   };
@@ -424,7 +443,8 @@
     if (dosyaYukleniyor) return dosyaYukleniyor;
     const sira = [];
     for (const g of ["a", "b", "c"]) {
-      for (let n = 1; n <= 3; n++) for (const ad of Object.keys(SES_DOSYALARI[g])) if (n <= SES_DOSYALARI[g][ad]) sira.push([ad, n]);
+      const enCok = Math.max(...Object.values(SES_DOSYALARI[g])); // ZIR2: sürüm sayısı 3'ten büyük olabilir (zirh 12)
+      for (let n = 1; n <= enCok; n++) for (const ad of Object.keys(SES_DOSYALARI[g])) if (n <= SES_DOSYALARI[g][ad]) sira.push([ad, n]);
     }
     dosyaYukleniyor = (async () => {
       for (const [ad, n] of sira) {

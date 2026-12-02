@@ -410,7 +410,7 @@ function zirhCiz(ctx, g, x, y, w, h, an, kodAd) {
   const k = zirhKademesi(g);
   if (!k) return 0;
   const az = (typeof aeAzHareket === "function" && aeAzHareket()) || (typeof game === "object" && game && Array.isArray(game.ghosts) && game.ghosts.length >= ZIRH_COK_HAYALET);
-  const liste = zirhParcalari(k, az);
+  const liste = typeof zirhGorunenParcalar === "function" ? zirhGorunenParcalar(g, k, az) : zirhParcalari(k, az); // ZIR2: canla düşen parçalar (zirh-efekt.js)
   const parlak = an && an.beyaz > 0.02 ? an.beyaz : 0;
   let n = 0;
   ctx.save();
@@ -427,10 +427,11 @@ function zirhCiz(ctx, g, x, y, w, h, an, kodAd) {
     const pw = gw * w, ph = pw * (im.naturalHeight || im.height) / (im.naturalWidth || im.width);
     const px = x + cx * w - pw / 2, py = y + cy * h - ph / 2;
     ctx.drawImage(im, px, py, pw, ph); n++;
-    if (parlak) { // vurulma parlaması: aynı parça toplamsal bindirilir (ek tuval yok)
+    const pk = typeof zirhParlak === "function" ? zirhParlak(g, a, parlak) : parlak; // ZIR2: vurulan parça daha parlak
+    if (pk) { // vurulma parlaması: aynı parça toplamsal bindirilir (ek tuval yok)
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha *= Math.min(1, parlak * 0.6);
+      ctx.globalAlpha *= Math.min(1, pk * 0.6);
       ctx.drawImage(im, px, py, pw, ph);
       ctx.restore();
     }

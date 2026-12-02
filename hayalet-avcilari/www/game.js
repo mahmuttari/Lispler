@@ -5497,6 +5497,7 @@ function hayaletGitti(g) {
   }
   if (typeof olumIziHazirla === "function") olumIziHazirla(iz, g); // KAR1: ölüm tonunun girdisi
   game.effects.push(iz);
+  if (typeof zirhOlum === "function") zirhOlum(g, iz); // ZIR2
   spawnDeathParticles(g.x, g.y, g);
   if (typeof aeOlumPopEkle === "function") aeOlumPopEkle(g); // AKI1: istemcide de yerel ölüm popu
   if (g.isBoss) { showToast(t("👑 BOSS YENİLDİ! Kalan hayaletleri temizle!")); audio.bossDie(); }
@@ -9248,7 +9249,7 @@ function update(dt, now) {
         if (online.mode === "client") {
           // Client: host'a hit event gönder
           uzaktanVur(g, p.dmg);
-          audio.hit();
+          if (!(typeof zirhVurus === "function" && zirhVurus(g, p.x, p.y))) audio.hit(); // ZIR2: zırhlıda demir sesi
         } else {
           g.hp -= p.dmg;
           if (p.yaki) {
@@ -9257,11 +9258,12 @@ function update(dt, now) {
           }
           g.uzakVurdu = false; // son vuruş benim: ölürse bana sayılır
           if (g.hp <= 0) {
+            if (typeof zirhVurus === "function") zirhVurus(g, p.x, p.y, true); // ZIR2: öldürücü vuruşta kıvılcım
             killGhost(g, j);
           } else {
             hasarPuani(g, p.dmg, false); // AKI1: uçan hasar sayısı
             vurusGeriIt(g, p.vx, p.vy);  // AKI1: mermi yönünde 6 px geri itme
-            audio.hit();
+            if (!(typeof zirhVurus === "function" && zirhVurus(g, p.x, p.y))) audio.hit(); // ZIR2
           }
         }
         p.dmg = _elitPd;
@@ -9850,6 +9852,7 @@ function killGhost(g, idx) {
   }
   if (typeof olumIziHazirla === "function") olumIziHazirla(iz, g); // KAR1: ölüm tonunun girdisi
   game.effects.push(iz);
+  if (typeof zirhOlum === "function") zirhOlum(g, iz); // ZIR2: kalan zırh parçaları dağılır
   game.ghosts.splice(idx, 1);
   if (g.isBoss && typeof bossSaldiriBitir === "function") bossSaldiriBitir(g); // BOS2: boss ölünce vuruşları söner
   if (g.elit && typeof elitOlum === "function") elitOlum(g); // BEC1: bölünme, totem temizliği, elit ödülü
@@ -10807,6 +10810,7 @@ function render() {
   if (typeof elitAltCiz === "function") elitAltCiz(ctx); // BEC1: elit uyarıları (şifa halkası, ışınlanma işareti, atılış çizgisi, gölge)
   for (const g of game.ghosts) if (!g.isBoss) drawGhost(ctx, g);
   for (const g of game.ghosts) if (g.isBoss) drawGhost(ctx, g);
+  if (typeof zirhEfektCiz === "function") zirhEfektCiz(ctx); // ZIR2: kıvılcım ve uçan zırh parçaları
   if (typeof bossSaldiriUstCiz === "function") bossSaldiriUstCiz(ctx); // BOS2: bumerang, boss kalkanı
   if (typeof elitUstCiz === "function") elitUstCiz(ctx); // BEC1: kalkan, ayna parlaması
   if (typeof aeOlumPoplariCiz === "function") aeOlumPoplariCiz(ctx, performance.now()); // ölüm popu (AKI1)

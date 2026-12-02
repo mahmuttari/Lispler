@@ -22,7 +22,7 @@ const adres = `http://127.0.0.1:${sunucu.address().port}/index.html`;
 // Efekt başına hedef süre (sn); render edilen tampon bunun ±%50'sinde olmalı
 const BEKLENEN = {
   click: 0.04, toast: 0.12, fire: 0.09, fireBaloncuk: 0.10, fireLazer: 0.12, fireYesil: 0.14,
-  firePompali: 0.16, fireBazuka: 0.28, hit: 0.08, kill: 0.25, boss: 0.70, bossDie: 1.20,
+  firePompali: 0.16, fireBazuka: 0.28, hit: 0.08, kill: 0.25, zirh: 0.30, zirhDus: 0.45, boss: 0.70, bossDie: 1.20,
   damage: 0.30, pickup: 0.15, gem: 0.35, emerald: 0.40, buy: 0.30, unlock: 0.60, heart: 0.60,
   levelUp: 0.90, win: 1.60, lose: 1.40, guc: 0.70, bomba: 0.90, buz: 0.70, simsek: 0.50,
   kasirga: 1.50, roket: 0.80, sifa: 0.60, gorunmez: 0.60, gok: 1.80, su: 0.35, kopru: 0.40,

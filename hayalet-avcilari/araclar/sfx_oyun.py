@@ -86,6 +86,24 @@ S = {
  'roket': ('b', [
    (1.5, 1.00, 'a cartoon rocket flying by, whooshing fire trail rising'),
    (1.5, 1.00, 'a small firework style rocket launch, hissing whoosh with a pop')]),
+ # ZIR2 (2 Aralık 2026): zırhlı hayalete vuruş (12 sürüm, torba tekrar önler) ve zırh parçası kopup düşerken (3 sürüm)
+ 'zirh': ('b', [
+   (0.5, 0.40, 'a bright little metal bell clink, tiny cartoon ting with a short ring'),
+   (0.5, 0.40, 'a knight shield hit, solid mid pitched metal clank with a short ringing tail'),
+   (0.5, 0.40, 'small riveted metal plates jingling, quick clinky rattle'),
+   (0.5, 0.40, 'a light tap on a metal helmet, clear ringing ping'),
+   (0.5, 0.40, 'a toy sword tapping a steel breastplate, loud crisp clang with a clear ring'),
+   (0.5, 0.40, 'a tin toy armor hit, springy metallic boing clang'),
+   (0.5, 0.40, 'a tiny steel anvil ting, short clean high ring'),
+   (0.5, 0.40, 'a heavy iron pot lid bonk, deep dull metal clong'),
+   (0.5, 0.40, 'a metal plate clink, quick double ting'),
+   (0.5, 0.40, 'a tuning fork like metallic chime hit, pure ring that fades quickly'),
+   (0.5, 0.40, 'an iron gate bar tapped, chunky clunk with a shimmer'),
+   (0.5, 0.40, 'a small cymbal like metal splash, shimmering short clang')]),
+ 'zirhDus': ('b', [
+   (0.8, 0.50, 'a piece of armor breaking off and clattering on the ground, metallic crash and bounce'),
+   (0.8, 0.50, 'a metal plate popping off and spinning on the floor, rattling clang'),
+   (0.8, 0.50, 'a cartoon knight armor piece falling, low clunk then clatter and a small ring')]),
  # seyrekler: 1 sürüm
  'boss': ('c', [(1.5, 1.20, 'a giant friendly ghost boss appearing, deep spooky rumbling growl, cartoon, not too scary')]),
  'bossDie': ('c', [(2.5, 2.00, 'a big boss ghost defeated, long dramatic cartoon fall-down wail then a triumphant sparkly chime')]),
@@ -179,8 +197,10 @@ def olc(yol):
     tepe = float(np.max(np.abs(x)))
     rms = float(np.sqrt(np.mean(x ** 2)))
     ilk = int(np.argmax(np.abs(x) > tepe * 0.03))
+    sp = np.abs(np.fft.rfft(x * np.hanning(len(x))))
+    baskin = float(np.fft.rfftfreq(len(x), 1 / SR)[int(np.argmax(sp[1:])) + 1])
     return {'sure': round(len(x) / SR, 3), 'tepe': round(tepe, 3), 'rms_db': round(float(20 * np.log10(max(rms, 1e-9))), 1),
-            'bas_sessizlik_ms': round(ilk / SR * 1000, 1), 'bayt': os.path.getsize(yol)}
+            'bas_sessizlik_ms': round(ilk / SR * 1000, 1), 'baskin_hz': round(baskin), 'bayt': os.path.getsize(yol)}
 
 
 def kayit_oku():

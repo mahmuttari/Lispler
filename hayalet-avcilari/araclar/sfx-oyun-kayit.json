@@ -1047,12 +1047,234 @@
      }
     }
    ]
+  },
+  "zirh": {
+   "grup": "b",
+   "surum_sayisi": 12,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/zirh-1.m4a",
+     "istem": "a bright little metal bell clink, tiny cartoon ting with a short ring",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.681,
+      "rms_db": -16.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 8549,
+      "bayt": 4521
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirh-2.m4a",
+     "istem": "a knight shield hit, solid mid pitched metal clank with a short ringing tail",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.69,
+      "rms_db": -23.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2491,
+      "bayt": 4619
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirh-3.m4a",
+     "istem": "small riveted metal plates jingling, quick clinky rattle",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.753,
+      "rms_db": -22.1,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 6386,
+      "bayt": 4590
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirh-4.m4a",
+     "istem": "a light tap on a metal helmet, clear ringing ping",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.747,
+      "rms_db": -24.6,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 749,
+      "bayt": 4566
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirh-5.m4a",
+     "istem": "a toy sword tapping a steel breastplate, loud crisp clang with a clear ring",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.692,
+      "rms_db": -15.0,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 2972,
+      "bayt": 4422
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirh-6.m4a",
+     "istem": "a tin toy armor hit, springy metallic boing clang",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.733,
+      "rms_db": -20.7,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1354,
+      "bayt": 4445
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirh-7.m4a",
+     "istem": "a tiny steel anvil ting, short clean high ring",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.703,
+      "rms_db": -19.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 2797,
+      "bayt": 4492
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirh-8.m4a",
+     "istem": "a heavy iron pot lid bonk, deep dull metal clong",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.727,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 2.0,
+      "baskin_hz": 156,
+      "bayt": 4385
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirh-9.m4a",
+     "istem": "a metal plate clink, quick double ting",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.671,
+      "rms_db": -21.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1146,
+      "bayt": 4375
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirh-10.m4a",
+     "istem": "a tuning fork like metallic chime hit, pure ring that fades quickly",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.704,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 529,
+      "bayt": 4433
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirh-11.m4a",
+     "istem": "an iron gate bar tapped, chunky clunk with a shimmer",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.703,
+      "rms_db": -21.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2034,
+      "bayt": 4564
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirh-12.m4a",
+     "istem": "a small cymbal like metal splash, shimmering short clang",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.746,
+      "rms_db": -22.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2519,
+      "bayt": 4537
+     }
+    }
+   ]
+  },
+  "zirhDus": {
+   "grup": "b",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/zirhDus-1.m4a",
+     "istem": "a piece of armor breaking off and clattering on the ground, metallic crash and bounce",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.701,
+      "rms_db": -20.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1384,
+      "bayt": 5275
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirhDus-2.m4a",
+     "istem": "a metal plate popping off and spinning on the floor, rattling clang",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.668,
+      "rms_db": -24.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1404,
+      "bayt": 5358
+     }
+    },
+    {
+     "dosya": "sfx/oyun/zirhDus-3.m4a",
+     "istem": "a cartoon knight armor piece falling, low clunk then clatter and a small ring",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.751,
+      "rms_db": -23.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 8881,
+      "bayt": 5363
+     }
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 354753,
-  "son": 355524,
-  "harcanan": 771,
+  "son": 355538,
+  "harcanan": 785,
   "limit": 406000
  }
 }

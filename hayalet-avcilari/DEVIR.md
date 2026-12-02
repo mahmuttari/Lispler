@@ -1,5 +1,17 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 2 Aralık 2026 (bulut) — TOT1: süreli totem kuleler (dalda, YAYINLANMADI)
+- İstek: "süreli totem kulelerle saldırı savunması; karakterleri geliştirdik, bu gibi özellikler açılsın." Kod: www/totem.js, sayılar DENGE.totem.
+- Açılma (satın alma yok): seçili karakterin toplam geliştirmesi (hız+hasar+atış+menzil, 0-40): ≥8 🏹 Ok (22 sn, 220 px, 0,6 sn'de ok; hasar 1 + hasar sv × 0,3),
+  ≥16 🛡️ Kalkan (18 sn, 140 px aura: düşman mermisi söner, her ikinci vuruş emilir = %50, hayalet %30 yavaş), ≥24 ⚡ Şimşek (15 sn, 1,2 sn'de 3 hayalete zincir; 2 + sv × 0,25).
+  Bekleme 75 sn (dikildiği andan), aynı türden 1, boss'a totem ömründe toplam ≤ %10. Yer: oyuncunun durduğu yer, duvar/su/lav varsa sabit halka düzeniyle en yakın boş nokta (freeSpot'un Math.random'suz kopyası).
+- HUD: #totem-ok/-kalkan/-simsek, balon düğmesinin dışındaki halkada 232°/262°/292° (RTL'de aynalı), bekleme halkası. Karakter ayrıntı paneli ve geliştirme (mağaza) menüsünde "🗿 Totem Kuleler" listesi (kilit + "Toplam geliştirme N (x/N)").
+  Yeni totem açılınca bir kez bildirim (save.totemGorulen[ck]). Deneme oynatıcısı hazır totemleri kullanır.
+- Çevrimiçi: YENİ OLAY/ALAN YOK, Firebase kuralı GEREKMEDİ. İstemci hasarı mevcut "hit" olayıyla (uzaktanVur), söndürdüğü mermiyi mevcut "mermi" olayıyla bitirir;
+  boss payı istemcide tavanlanır. Hayalet yavaşlatması hayaleti yöneten kurucuda/tek kişilikte işler (istemcide yok). Totemi yalnız dikeni görür.
+- Resim: gorsel/CHATGPT-ISTEMI-TOTEM.md (TT01, 3×2: 3 totem, ok, aura yüzüğü, kıvılcım), ham gorsel/hamtotem/TT01.png, kesim `gorsel_kes.py --ek TT01` (TOTEM_PAFTALAR); liste.js'ten hiçbir girdi silinmedi (+6).
+- Sınama: test/tot1.test.mjs (33 madde). Deneme oto oynatıcısı OTO_SURE_SN=120'de bölüm bitirmeye yetmez (bu işten bağımsız; 260 sn'de yeşil).
+
 ## 2 Aralık 2026 (bulut) — KAR2: ülkeye özel elit hayaletler / küçük boss'lar (dalda, YAYINLANMADI)
 - İstek: Dünya Turu'ndaki küçük boss'lar (elit hayaletler) her ülkede o ülkeye has olsun.
 - Resimler (Codex): EL01-EL26 (EL26 tek ülkeli), pafta 4 × 4, ülke başına 8 elit (kalkanlı, ışınlanan, bölünen, çağıran, atılgan, aynalı, gölge, şifacı)

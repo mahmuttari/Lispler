@@ -3294,3 +3294,54 @@ body.is-tablet .joystick::after { border-width: 3px; }
 @keyframes balon-hazir { 0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,.3), 0 0 0 0 rgba(250,204,21,.55); } 50% { box-shadow: 0 2px 8px rgba(0,0,0,.3), 0 0 0 8px rgba(250,204,21,0); } }
 @media (prefers-reduced-motion: reduce) { .balon-btn.hazir { animation: none; } }
 body.is-tablet .balon-btn { min-width: 60px; min-height: 60px; }
+
+/* ====== TOT1: Süreli totem kuleler (totem.js): HUD düğmeleri + karakter/geliştirme listesi ====== */
+.totem-btn {
+  --bd: 48px; --p: 1; --renk: #facc15;
+  position: fixed; z-index: 11; width: var(--bd); height: var(--bd); min-width: 44px; min-height: 44px;
+  padding: 0; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.45); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  display: flex; align-items: center; justify-content: center;
+  touch-action: none; -webkit-user-select: none; user-select: none; cursor: pointer; font-size: 22px;
+}
+.totem-btn[data-tur="ok"] { --renk: #f59e0b; }
+.totem-btn[data-tur="kalkan"] { --renk: #22d3ee; }
+.totem-btn[data-tur="simsek"] { --renk: #a78bfa; }
+.totem-btn::before { /* halka: bekleme dolarken ilerler; totem dikiliyken kalan ömrü gösterir */
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(var(--renk) calc(var(--p) * 360deg), rgba(255, 255, 255, 0.18) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+}
+.totem-btn .totem-ikon { display: flex; width: 80%; height: 80%; align-items: center; justify-content: center; }
+.totem-btn .ui-simge { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.totem-btn.sarjda .totem-ikon { filter: grayscale(0.85) brightness(0.7); }
+.totem-btn .totem-sure {
+  position: absolute; inset-inline: -6px; bottom: -9px; text-align: center; pointer-events: none;
+  font: 800 12px/1 var(--font-baslik, Nunito, sans-serif); color: #fff; text-shadow: 0 1px 3px #000, 0 0 3px #000;
+}
+.totem-btn.hazir { border-color: var(--renk); animation: totem-hazir 1.8s ease-in-out infinite; }
+.totem-btn.aktif { border-color: var(--renk); background: rgba(0, 0, 0, 0.6); }
+.totem-btn:active { transform: scale(0.93); }
+@keyframes totem-hazir { 0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.35); } 50% { box-shadow: 0 2px 8px rgba(0,0,0,.3), 0 0 0 7px rgba(255,255,255,0); } }
+@media (prefers-reduced-motion: reduce) { .totem-btn.hazir { animation: none; } }
+body.is-tablet .totem-btn { min-width: 56px; min-height: 56px; }
+
+.totem-liste { display: flex; flex-direction: column; gap: 6px; }
+.totem-satir {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px;
+  background: var(--yuzey-2); border: 1px solid var(--cizgi-2); border-radius: var(--kose);
+}
+.totem-satir.kilit { opacity: 0.8; }
+.totem-satir.kilit .totem-simge { filter: grayscale(1) brightness(0.6); }
+.totem-satir.acik { border-color: #facc15; }
+.totem-simge { flex: 0 0 40px; width: 40px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.totem-simge .ui-simge { width: 100%; height: 100%; object-fit: contain; }
+.totem-bilgi { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: start; }
+.totem-bilgi b { font-size: 14px; }
+.totem-bilgi small { font-size: 12px; line-height: 1.3; color: var(--soluk); }
+.totem-durum { flex: 0 1 auto; max-width: 42%; font-size: 12px; font-weight: 800; text-align: end; }
+.totem-satir.kilit .totem-durum { color: var(--soluk); }
+.char-totem { margin-block-end: 10px; }
+.char-totem-baslik { font-size: 13px; font-weight: 800; margin-block-end: 6px; }
+.totem-kutu { padding: 0 4px 10px; }

@@ -1121,6 +1121,7 @@ const defaultSave = {
   extraHeart: false,
   balon: false,    // BAL1: Bombardıman Balonu kalıcı satın alındı mı (balon.js)
   balonSarj: 0,    // BAL1: kalan şarj (sn; oyun süresi; 0 = hazır)
+  totemGorulen: {}, // TOT1: karakter → bildirilen en yüksek totem kademesi (açılış bildirimi bir kez)
   bot1: false, // DNG2 (K1): Yardımcı Bot kalıcı satın alındı mı (ilk DENGE.botDeneme bölüm herkese bedava)
   dengeSurum: 3, // DNG2: 2'den eskide hız iadesi, 3'ten eskide bot1 = true (kurucu oyuncu hakkı) — dengeGocuUygula
   silahSecim: [], // silah çubuğunda gösterilecek en çok 3 tek kullanımlık silah
@@ -1186,6 +1187,10 @@ function loadSave() {
     merged.bot1 = !!data.bot1;
     merged.balon = !!data.balon;
     merged.balonSarj = merged.balon && Number.isFinite(data.balonSarj) ? Math.max(0, Math.min(300, data.balonSarj)) : 0; // BAL1
+    merged.totemGorulen = {}; // TOT1: yalnız bilinen karakter, 0-3 tam sayı
+    if (data.totemGorulen && typeof data.totemGorulen === "object") {
+      Object.keys(data.totemGorulen).forEach((ck) => { if (merged.upgradesByChar[ck]) merged.totemGorulen[ck] = Math.max(0, Math.min(3, Number(data.totemGorulen[ck]) | 0)); });
+    }
     merged.dengeSurum = data.dengeSurum || 0; // DNG2: işaretsiz eski kayıt → UPGRADES tanımlanınca dengeGocuUygula iade eder
     merged.reklam = reklamKaydiniTemizle(data.reklam);
     merged.dunyaTuru = turKaydiniTemizle(data.dunyaTuru);
@@ -1466,6 +1471,16 @@ const DENGE = {
   bot1Fiyat: 60000,     // Yardımcı Bot (ilk bot) kalıcı satın alma bedeli
   botDeneme: 5,         // ilk bu kadar bölümde bot herkese bedava gelir
   balonFiyat: 400000,   // BAL1: Bombardıman Balonu kalıcı satın alma bedeli (mağazanın en pahalısı; ikinci bot 250000)
+  // TOT1: Süreli totem kuleler (totem.js). Açılma: seçili karakterin toplam geliştirmesi (hız+hasar+atış+menzil, 0-40); satın alma yok.
+  totem: {
+    esik: { ok: 8, kalkan: 16, simsek: 24 }, // toplam geliştirme eşikleri
+    bekleme: 75,        // sn: her totemin yeniden dikilme süresi (dikildiği andan; oyun süresi)
+    bossOran: 0.10,     // bir totemin ömrü boyunca boss'a toplam hasarı en çok boss canının bu oranı
+    yer: 20,            // px: totem tabanı yarıçapı (duvar/su/lav kontrolü)
+    ok:     { sure: 22, menzil: 220, aralik: 0.6, hasar: 1, hasarSv: 0.3, hiz: 640 }, // hasar = hasar + karakterin hasar seviyesi × hasarSv
+    kalkan: { sure: 18, aura: 140, hasarAzalt: 0.5, yavasla: 0.3 },                   // hasarAzalt: aura içinde emilen vuruş oranı
+    simsek: { sure: 15, menzil: 260, zincir: 170, aralik: 1.2, hedef: 3, hasar: 2, hasarSv: 0.25 },
+  },
 };
 
 // Karakter başına özel güçler — süreler güç dengesine göre değişir
@@ -6771,6 +6786,7 @@ function karakterDetayCiz() {
         `<strong>${escapeHtml(power.name)}</strong>` +
         `<span class="char-guc-sure">${escapeHtml(t("{n} sn", { n: power.duration / 1000 }))}</span></div>` +
         `<p>${escapeHtml(detay.guc || "")}</p></div>` +
+      (typeof totemListeHTML === "function" ? `<div class="char-totem"><div class="char-totem-baslik">${escapeHtml(t("🗿 Totem Kuleler"))}</div>${totemListeHTML(key)}</div>` : "") +
       `<div class="char-bilgi">` +
         `<p><strong>${escapeHtml(t("Silah"))}:</strong> ${escapeHtml(detay.silah || "")}</p>` +
         `<p class="char-hikaye">${escapeHtml(detay.hikaye || "")}</p>` +
@@ -6940,6 +6956,7 @@ function refreshShop() {
             save.para -= cost;
             save.upgradesByChar[activeChar][key]++;
             persistSave();
+            if (typeof totemAcilisKontrol === "function") totemAcilisKontrol(activeChar); // TOT1: yeni totem açıldıysa bir kez bildirim
             refreshShop();
             konfetiPatlat();
             showToast(t("{ad} {yukseltme} yükseltildi!", { ad: charName, yukseltme: u.name }));
@@ -6951,6 +6968,18 @@ function refreshShop() {
 
       content.appendChild(item);
     });
+
+    // TOT1: totem kuleler: geliştirmeyle açılır (kilit ve koşul görünür)
+    if (typeof totemListeHTML === "function") {
+      const toHeader = document.createElement("div");
+      toHeader.className = "upgrade-header";
+      toHeader.innerHTML = t("🗿 <b>Totem Kuleler</b>") + `<br><span class="hint">${t("Geliştirdikçe açılır; savaşta düğmeyle dikilir, süre bitince söner.")}</span>`;
+      content.appendChild(toHeader);
+      const toKutu = document.createElement("div");
+      toKutu.className = "totem-kutu";
+      toKutu.innerHTML = totemListeHTML(activeChar);
+      content.appendChild(toKutu);
+    }
 
     // Efsane özellikler: pahalı, kalıcı (para ile)
     const efHeader = document.createElement("div");
@@ -8594,6 +8623,7 @@ function update(dt, now) {
   if (typeof yuvaCanlilariGuncelle === "function") yuvaCanlilariGuncelle(dt); // YUV1: yuva fareleri/yarasaları
   if (typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
   if (typeof balonGuncelle === "function") balonGuncelle(dt); // BAL1: bombardıman balonu uçuşu ve şarjı (balon.js)
+  if (typeof totemGuncelle === "function") totemGuncelle(dt); // TOT1: süreli totem kuleler (totem.js)
   // Oyuncu hareketi
   let dirX = game.inputDir.x;
   let dirY = game.inputDir.y;
@@ -8852,6 +8882,7 @@ function update(dt, now) {
       g._yumusakBas -= dt;
       hiz *= 0.5;
     }
+    if (typeof totemYavasla === "function") hiz *= totemYavasla(g); // TOT1: kalkan totemi aurasında %30 yavaş
     // FIX4: yol alanı + kayarak adım + süzülerek kurtulma (hayaletHareket)
     g.temassiz = false;
     if (g.elit && typeof elitHareket === "function") { // BEC1: elit hayalet yeteneği (elit-hayalet.js); hareketi değiştirebilir
@@ -10668,6 +10699,7 @@ function damagePlayer() {
   if (game.player.dead || game.devamBekliyor) return;
   if (game.evPerde) return; // EV: perdedeki oyuncu lav/timsah gibi temaslardan da hasar almaz (hayalet ve mermi invisibleUntil ile atlanır)
   if (game._turGeciste) return; // ülkeden ülkeye uçak geçişinde oyuncu güvende
+  if (typeof totemHasarSoger === "function" && totemHasarSoger()) return; // TOT1: kalkan totemi aurasında her ikinci vuruş emilir
   game.player.hp--;
   game.player.invuln = 1.2;
   if (typeof aeHasarEkle === "function") aeHasarEkle(game.player.x, game.player.y); // hasar patlaması, kırmızı vinyet, sarsıntı
@@ -10768,6 +10800,7 @@ function render() {
   if (typeof aePatlamaZeminCiz === "function") aePatlamaZeminCiz(ctx, performance.now()); // PTL2: patlamanın yanık izi (varlıkların altında)
   if (typeof aeTozlariCiz === "function") aeTozlariCiz(ctx, performance.now()); // ayak tozları (AKI1)
   if (typeof balonZeminCiz === "function") balonZeminCiz(ctx); // BAL1: balonun yer gölgesi, bomba hedef halkaları
+  if (typeof totemZeminCiz === "function") totemZeminCiz(ctx); // TOT1: totem gövdesi, kalkan aurası
 
   // Hayaletler (boss en üstte)
   if (typeof bossSaldiriAltCiz === "function") bossSaldiriAltCiz(ctx); // BOS2: boss vuruş uyarıları (halka, şerit, kanca, ok)
@@ -10787,6 +10820,7 @@ function render() {
   if (typeof animEfektleriCiz === "function") animEfektleriCiz(ctx); // toplama halkası, boss iniş dalgası (anim.js)
   if (typeof aeEfektleriCiz === "function") aeEfektleriCiz(ctx, performance.now()); // şifa, yıldırım, duman, hasar (anim-ek.js)
   if (typeof aePatlamaCiz === "function") aePatlamaCiz(ctx, performance.now()); // PTL2: halka, enkaz, duman, parlama (kare dizisinin üstünde)
+  if (typeof totemUstCiz === "function") totemUstCiz(ctx); // TOT1: totem okları, şimşek çizgisi
   if (typeof balonUstCiz === "function") balonUstCiz(ctx); // BAL1: balon, sepet, pervane, düşen bombalar (en üstte)
   if (typeof yolculukKilitleriCiz === "function") yolculukKilitleriCiz(ctx); // KLT1: köprü kilidi açılma görseli (yolculuk.js)
   if (typeof kasirgaCiz === "function" && !game.player.dead && (game.player.kasirgaUntil || 0) > performance.now()) {

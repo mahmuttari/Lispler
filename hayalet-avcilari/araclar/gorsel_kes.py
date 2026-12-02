@@ -1885,6 +1885,7 @@ def ek_kes():
     elit_paftalari(liste)
     balon_paftalari(liste)
     zirh_paftalari(liste)
+    totem_paftalari(liste)
     donati_paftalari(liste, donati)
     ek_hucreler(liste)
     yol_hucreleri(liste)
@@ -1979,6 +1980,56 @@ def balon_paftalari(liste):
             h.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
             liste[ad] = [h.width, h.height]
         print(f'✓ {pafta} (balon parçaları)')
+
+
+# Süreli totem kuleler (TOT1; gorsel/CHATGPT-ISTEMI-TOTEM.md): tek pafta TT01, 3 sütun × 2 satır (hücre 512 px), 6 hücre dolu.
+HAMTOTEM = os.path.join(KOK, 'gorsel', 'hamtotem')
+TOTEM_PAFTALAR = {
+    'TT01': {(0, 0): ('totem-ok', 256), (0, 1): ('totem-kalkan', 256), (0, 2): ('totem-simsek', 256),
+             (1, 0): ('totem-ok-mermi', 128), (1, 1): ('totem-aura', 256), (1, 2): ('totem-kivilcim', 128)},
+}
+
+
+def totem_paftalari(liste):
+    import numpy as np
+    from scipy import ndimage
+    for pafta, hucre_tablo in TOTEM_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMTOTEM, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        a = np.asarray(resim.getchannel('A'))
+        dolu = ndimage.binary_dilation(a > ALFA_ESIK, iterations=5)
+        etiket, n = ndimage.label(dolu, structure=np.ones((3, 3)))
+        alan = ndimage.sum(a > ALFA_ESIK, etiket, range(1, n + 1))
+        hucreler = {}
+        for i in range(n):
+            if alan[i] < alan.sum() * 0.004:
+                continue  # kırıntı
+            cy, cx = ndimage.center_of_mass(a > ALFA_ESIK, etiket, i + 1)
+            hucreler.setdefault((min(1, int(cy // 512)), min(2, int(cx // 512))), []).append((alan[i], i + 1))
+        for anahtar, (ad, uzun) in hucre_tablo.items():
+            liste_h = sorted(hucreler.get(anahtar, []), key=lambda t: -t[0])
+            if not liste_h:
+                sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+            tut = [t for t in liste_h if t[0] >= liste_h[0][0] * 0.04]
+            if len(tut) > 1 and tut[1][0] >= liste_h[0][0] * 0.35:
+                sys.exit(f'{pafta} {ad}: hücrede birden çok büyük parça: paftayı yeniden ürettir')
+            maske = np.isin(etiket, [t[1] for t in tut])
+            yy, xx = np.nonzero(maske & (a > ALFA_ESIK))
+            y0, y1, x0, x1 = int(yy.min()), int(yy.max()) + 1, int(xx.min()), int(xx.max()) + 1
+            if x0 <= 1 or y0 <= 1 or x1 >= 1535 or y1 >= 1023:
+                sys.exit(f'{pafta} {ad}: parça pafta kenarına değiyor: paftayı yeniden ürettir')
+            h = resim.copy()
+            h.putalpha(Image.fromarray(np.where(maske, a, 0).astype('uint8')))
+            h = h.crop((x0, y0, x1, y1))
+            oran = uzun / max(h.size)
+            h = h.resize((max(1, round(h.width * oran)), max(1, round(h.height * oran))), Image.LANCZOS)
+            h.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+            liste[ad] = [h.width, h.height]
+        print(f'✓ {pafta} (totem kuleler)')
 
 
 

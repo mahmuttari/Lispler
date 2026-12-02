@@ -253,7 +253,7 @@
   let sonIlerleme = performance.now(), sonIlerlemeKonum = null, kurtarmaAsama = 0;
   const sandikSure = new WeakMap();       // sandık -> bekleme başlangıcı
   const vazgecilen = new WeakSet();
-  let silahSon = {}, balonSon = 0;
+  let silahSon = {}, balonSon = 0, totemSon = 0;
 
   function ekrandaMi(o) { const c = oyun().camera, W = oyun().W, H = oyun().H; return o.x > c.x - 30 && o.x < c.x + W + 30 && o.y > c.y - 30 && o.y < c.y + H + 30; }
   function kullan() {
@@ -285,6 +285,18 @@
       balonSon = now;
       const b = document.getElementById("balon-btn");
       if (b) b.click(); else if (typeof balonKullan === "function") balonKullan();
+    }
+    // Süreli totem kuleler (TOT1): açık ve hazırsa; saldırı totemleri yakında hayalet varken, kalkan yakında kalabalık/boss varken
+    if (typeof totemAcikMi === "function" && now - totemSon > 3000) {
+      const durum = typeof totemDurum === "function" ? totemDurum() : null;
+      for (const tur of ["kalkan", "simsek", "ok"]) {
+        if (!durum || durum.t[tur] || durum.bekle[tur] > 0 || !totemAcikMi(tur)) continue;
+        if (!(tur === "kalkan" ? (yakin >= 2 || (boss && bossD < 300)) : (yakin >= 1 || ekran >= 2))) continue;
+        totemSon = now;
+        const b = document.getElementById("totem-" + tur);
+        if (b) b.click(); else totemKullan(tur);
+        break;
+      }
     }
   }
 

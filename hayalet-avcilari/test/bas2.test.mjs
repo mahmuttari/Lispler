@@ -37,7 +37,10 @@ const OZET = `
     const goruldu = new WeakSet();
     const rep = function (k, v) {
       if (typeof v === 'function') return undefined;
-      if (typeof k === 'string' && /^_(resim|olcek|isinma|onbellek|tuval|cizim)/.test(k)) return undefined;
+      // Çalışma anı durumu düzen sayılmaz: önbellekler ve çizim/güncelleme döngüsünün nesneye yazdığı alanlar (sönme _solma*, ses _sesVerildi,
+      // animasyon _anim*, kıyı _komsu/_dalgalar, yuva doğuş anı _dogumAn). Bunlar yalnız bir kare çizilmişse vardır: eşzamanlı yolda hiç kare
+      // çizilmez, parçalı yolda yükleme bitince ilk kare çizilebilir; düzen (konum, boyut, tohum, _gecit*/_sablon*) iki yolda aynıdır.
+      if (typeof k === 'string' && /^_(resim|olcek|isinma|onbellek|tuval|cizim|solma|sesVerildi|anim|komsu|dalgalar|dogumAn)/.test(k)) return undefined;
       if (v && typeof v === 'object') {
         if (typeof HTMLElement !== 'undefined' && (v instanceof HTMLElement || v instanceof Node)) return undefined;
         if (v instanceof Map) return [...v];

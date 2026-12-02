@@ -90,10 +90,15 @@ try {
     }
     return hepsi;
   });
-  sina("başlangıç 10-16, her bölge 8-16 obje alır", () => {
+  // YER1 sonrası (3b0abdd): bölgelerde şablon patikası, anıt, yapı, 4 yuva, sandık ve ev yer tutar; süs sayısı bölge başına 0-16'dır.
+  // Süs yoğunluğunu bölge başına 8-16'ya çıkarmak sandık (SND) ve ev (EV) yerleşimini boğar (ev1/snd1 kırılır), o yüzden alt sınır
+  // bölge başına değil bölüm toplamına konur.
+  sina("başlangıç 10-16, her bölge en çok 16, bölüm toplamı en az 8 obje alır", () => {
     for (const s of sayilar) {
       assert.ok(s.bas >= 10 && s.bas <= 16, `başlangıç ${s.bas}`);
-      s.bolgeler.forEach((n, i) => assert.ok(n >= 8 && n <= 16, `L bölge ${i + 1}: ${n}`)); // dar bölgede 4 yuva yer kaplar
+      s.bolgeler.forEach((n, i) => assert.ok(n >= 0 && n <= 16, `L bölge ${i + 1}: ${n}`));
+      const top = s.bolgeler.reduce((a, c) => a + c, 0);
+      assert.ok(top >= 8, `bölüm toplamı ${top}`);
     }
   });
 

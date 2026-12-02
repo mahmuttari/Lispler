@@ -1,5 +1,5 @@
 // Hayalet Avcıları: BUF1 — aktif güçler kenarda dairesel (MOBA tarzı) simge, köprü bildirimi dar şerit.
-// Güç: 44-48 px yuvarlak, sol kenarda (Arapçada sağ), üstünde yazı yok; ad ilk ~2 sn küçük hapta görünür; radyal geri sayım
+// Güç: 40-48 px yuvarlak, sol kenarda (Arapçada sağ), üstünde yazı yok; ad ilk ~2 sn küçük hapta görünür; radyal geri sayım
 // (--ae-p) azalır; güç bitince simge kalkar. Köprü açıldı: ilerleme çubuğunun altında üst ortada şerit, ~2 sn, tıklamayı engellemez.
 // Çalıştırma: node hayalet-avcilari/test/buf1.test.mjs   (Playwright + Chromium; ağ ve Firebase gerekmez)
 import http from 'node:http';
@@ -77,9 +77,9 @@ async function calistir(dil, en, boy) {
   await bekle(500 - (Date.now() - t0));
   const a = await olc();
   const hudSol = a.hudLeft;
-  sina(`${etiket}: güç simgesi yuvarlak (44-48 px) ve kenarda`, () => {
+  sina(`${etiket}: güç simgesi yuvarlak (40-48 px; HUD2: küçültüldü) ve kenarda`, () => {
     assert.ok(a.buf, 'buf yok');
-    assert.ok(a.halka.width >= 44 && a.halka.width <= 48, `genişlik ${a.halka.width}`);
+    assert.ok(a.halka.width >= 40 && a.halka.width <= 48, `genişlik ${a.halka.width}`);
     assert.ok(Math.abs(a.halka.width - a.halka.height) < 1, 'kare değil');
     assert.ok(/50%|9999|999px|23px|24px/.test(a.radius), `yarıçap ${a.radius}`);
     if (!a.rtl) assert.ok(a.halka.left < 80, `sol kenar ${a.halka.left}`);
@@ -105,7 +105,7 @@ async function calistir(dil, en, boy) {
     assert.ok(a2.p < a.p, `halka değişmedi ${a.p} → ${a2.p}`);
     assert.ok(ara.p < a2.p, `halka değişmedi ${a2.p} → ${ara.p}`);
     assert.ok(ara.adOpak < 0.05, `ad hâlâ görünür ${ara.adOpak}`);
-    assert.ok(ara.buf && ara.halka.width >= 44, 'daire kayboldu');
+    assert.ok(ara.buf && ara.halka.width >= 40, 'daire kayboldu');
   });
 
   // köprü bildirimi (güç sürerken)

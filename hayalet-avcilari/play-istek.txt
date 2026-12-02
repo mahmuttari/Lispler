@@ -136,3 +136,7 @@
 
 # istek 2026-12-02 gece: durum (salt okuma; kullanıcı "Değişiklikler incelemeye gönderildi mi?" diye sordu)
 # (yapıldı 2026-12-02, koşu 46954053950: KANAL production 3.26.1 (68) completed; paketler 36, 64-68) durum
+
+# istek 2026-12-03: 3.26.2 (69) üretime yükle, %100 yayın (status completed), incelemeye gönder; 3.26.1 (68)'in yerini alır (kullanıcının açık onayıyla: "İşlemler bitince direkt yayınla"); AAB: hayalet-android koşusu 46986964332 (commit 6ea8255, versionCode 69); mermi ve namlu alevi namlu ucundan, menü yarasası doğal hızda, kayan yıldıza hibrit renkli kuyruk; sürüm notu 3.26.0 ile aynı (magaza/ değişmedi). Firebase kuralları değişmedi. Mağaza görselleri değişmez
+yukle yayinla uygula
+durum

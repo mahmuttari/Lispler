@@ -292,7 +292,7 @@ try {
   // KPR3: tank köprüden geçer (göl ip köprüsü): merkez güverte şeridine sıkışır, korkuluktan/yandan geçmez
   const kopru = await p.evaluate(() => {
     const P = __sahne(); __bin(); const T = aracTank; const cx = game.worldW / 2, cy = game.worldH / 2;
-    game.waters = [{ x: cx - 150, y: cy - 110, w: 300, h: 220 }]; kopruleriKur();
+    game.waters = [{ x: cx - 150, y: cy - 110, w: 300, h: 220 }]; kopruleriKur(); if (game.kopruAcik) game.kopruAcik = game.kopruAcik.map(() => true); // yolculuk kapıları açık: yalnız göl köprüsü sınanır
     const k = game.kopruler[0]; if (!k) return { yok: true };
     const eksen = (s, e) => (k.yatay ? { x: s, y: k.c + e } : { x: k.c + e, y: s });
     const en = (t) => (k.yatay ? t.y : t.x) - k.c, boy = (t) => (k.yatay ? t.x : t.y);
@@ -333,26 +333,28 @@ try {
   // KPR3b: köprü ağzı hunisi: şeritten kaymış, hafif açılı ve yalnız ileri girdiyle yaklaşan tank köprüyü geçer; dik yaklaşan geçmez
   const huni = await p.evaluate(() => {
     const P = __sahne(); __bin(); const T = aracTank; const cx = game.worldW / 2, cy = game.worldH / 2;
-    game.waters = [{ x: cx - 150, y: cy - 110, w: 300, h: 220 }]; kopruleriKur();
+    game.waters = [{ x: cx - 150, y: cy - 110, w: 300, h: 220 }]; kopruleriKur(); if (game.kopruAcik) game.kopruAcik = game.kopruAcik.map(() => true); // yolculuk kapıları açık: yalnız göl köprüsü sınanır
     const k = game.kopruler[0]; if (!k) return { yok: true };
     const eksen = (s, e) => (k.yatay ? { x: s, y: k.c + e } : { x: k.c + e, y: s });
     const en = (t) => (k.yatay ? t.y : t.x) - k.c, boy = (t) => (k.yatay ? t.x : t.y);
     const dir = (i, e) => (k.yatay ? { x: i, y: e } : { x: e, y: i });
     const baslangic = (i, s, e, aci) => { const q = eksen(s, e); T.x = P.x = q.x; T.y = P.y = q.y; T.hiz = 0; T.govdeA = (k.yatay ? (i > 0 ? 0 : Math.PI) : (i > 0 ? Math.PI / 2 : -Math.PI / 2)) + aci; };
     const sonuc = [];
-    { baslangic(1, k.a - 75, -30, 0); game.inputDir = dir(1,0); __ilerle(0.2); sonuc.push({ dbg2: [T.x, T.y, T.hiz, T.govdeA, JSON.stringify(aracGirdi()), game.menude, T.durum, T.icinde, kopruHuniYonu({x:T.x,y:T.y,r:30,dead:false},1.5,0)] }); sonuc.push({ dbg: [T.x, T.y, aracYuruyebilir(T.x, T.y, ARAC.R), collidesWalls(T.x, T.y, ARAC.R), game.worldW, game.worldH, k.a, k.b, k.c, k.yatay, JSON.stringify(game.waters)] }); }
     for (const i of [1, -1]) for (const e of [-38, -30, 30, 38]) for (const aci of [-0.25, 0, 0.25]) {
-      baslangic(i, i > 0 ? k.a - 75 : k.b + 75, e, aci); game.inputDir = dir(i, 0); if (e === -38 && aci === 0 && i === 1) { const r = []; for (const d of [0, 2, 10, 40]) r.push([d, aracYuruyebilir(T.x + d, T.y, ARAC.R), collidesWalls(T.x + d, T.y, ARAC.R), collidesWaters(T.x + d, T.y, ARAC.R), koprudeMi(T.x + d, T.y, ARAC.R), collidesLavas(T.x + d, T.y, ARAC.R), collidesSpikes(T.x + d, T.y, ARAC.R)].join(',')); sonuc.push({ prob: r, h: kopruHuniYonu({ x: T.x, y: T.y, r: 30, dead: false }, 1.5, 0), p: [T.x, T.y] }); } let suyaGirdi = false;
+      baslangic(i, i > 0 ? k.a - 75 : k.b + 75, e, aci); game.inputDir = dir(i, 0); let suyaGirdi = false;
       const tr = []; __ilerle(16, (n) => { if (n % 120 === 0) tr.push([Math.round(boy(T) - k.a), Math.round(en(T)), Math.round(T.hiz)]); if (collidesWaters(T.x, T.y, ARAC.R) && !koprudeMi(T.x, T.y, ARAC.R)) suyaGirdi = true; });
-      sonuc.push({ i, e, aci, tr: tr.join(' '), fin: [Math.round(boy(T)-k.a), Math.round(en(T)), Math.round(T.hiz)], bk: k.b-k.a, gecti: i > 0 ? boy(T) > k.b + 20 : boy(T) < k.a - 20, suyaGirdi });
+      sonuc.push({ i, e, aci, fin: [Math.round(boy(T)-k.a), Math.round(en(T)), Math.round(T.hiz)], bk: k.b-k.a, gecti: i > 0 ? boy(T) > k.b + 20 : boy(T) < k.a - 20, suyaGirdi });
     }
     // dik yaklaşım: ağız hizasında kıyıdan şeride dik (yalnız yan girdi) gider; köprü boyunca ilerlememeli
     baslangic(1, k.a - 20, 70, 0); T.govdeA = k.yatay ? -Math.PI / 2 : Math.PI; game.inputDir = k.yatay ? { x: 0, y: -1 } : { x: -1, y: 0 };
+    const sonde = [[k.a - 75, 30], [k.b + 75, -30]].map(([a, e]) => { const q = eksen(a, e); return [aracYuruyebilir(q.x, q.y, ARAC.R), collidesWalls(q.x, q.y, ARAC.R), collidesWaters(q.x, q.y, ARAC.R), collidesLavas(q.x, q.y, ARAC.R), collidesSpikes(q.x, q.y, ARAC.R), kopruYanEngel(q.x, q.y, ARAC.R), JSON.stringify(game.spikes), JSON.stringify(game.lavas), JSON.stringify(game.walls), JSON.stringify(game.kopruAcik)].join(','); }); if (false) 0;
     const b0 = boy(T); __ilerle(6);
     const dik = { ilerleme: +(boy(T) - b0).toFixed(1), suyaGirdi: collidesWaters(T.x, T.y, ARAC.R) && !koprudeMi(T.x, T.y, ARAC.R) };
     game.inputDir = { x: 0, y: 0 };
-    return { sonuc, dik };
+    return { sonuc, dik, sonde };
   });
+  if (process.env.KPR3_AYRINTI) console.log('SONDE', huni.sonde);
+  if (process.env.KPR3_AYRINTI) console.log('HUNI', JSON.stringify(huni.sonuc.map((r) => [r.i, r.e, r.aci, r.fin.join("/"), r.gecti ? 1 : 0])));
   sina('9) KPR3 huni: şeritten 30-38 px kaymış, ±15° açılı, yalnız ileri girdili tank köprüyü iki yönde geçer', () => {
     if (huni.yok) throw new Error('köprü kurulamadı');
     const kotu = huni.sonuc.filter((r) => !r.gecti || r.suyaGirdi); assert.equal(kotu.length, 0, `geçemeyen ${kotu.length}/${huni.sonuc.length}: ${JSON.stringify(kotu.slice(0, 3))}`);

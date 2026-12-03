@@ -114,7 +114,7 @@ try {
       kar: src('#screen-menu [data-ui-simge="ui-karakterler"] img.ui-simge'),
       para: src('#screen-menu .resource[data-ui-simge="ui-para"] img.ui-simge'),
       dil: src('#screen-menu [data-ui-simge="ui-dil"] img.ui-simge'),
-      sifirla: src('#screen-menu [data-ui-simge="ui-ayar"] img.ui-simge'),
+      sifirla: src('#screen-menu [data-ui-simge="ui-sifirla"] img.ui-simge'),
     };
   });
   sina("menü düğmeleri ve kaynak göstergeleri ui-* resimlerini kullanır", () => {
@@ -122,7 +122,7 @@ try {
     assert.equal(simgeler.kar, "gorsel/ui-karakterler.webp");
     assert.equal(simgeler.para, "gorsel/ui-para.webp");
     assert.equal(simgeler.dil, "gorsel/ui-dil.webp");
-    assert.equal(simgeler.sifirla, "gorsel/ui-ayar.webp");
+    assert.equal(simgeler.sifirla, "gorsel/ui-sifirla.webp");
   });
 
   const yedek = await p.evaluate(() => {

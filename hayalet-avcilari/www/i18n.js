@@ -91,9 +91,10 @@ function openLanguage() {
     <div class="modal-content">
       <h2>🌐 ${t("Dil")}</h2>
       ${dugmeler}
-      <button class="btn btn-small" onclick="closeLanguage()">${DILLER[DIL].yon === "rtl" ? "➡" : "⬅"} ${t("Geri")}</button>
+      <button class="btn btn-geri" data-ui-simge="ui-geri" onclick="closeLanguage()">${DILLER[DIL].yon === "rtl" ? "➡" : "⬅"} ${t("Geri")}</button>
     </div>
   `;
+  if (typeof menuSimgeleriniUygula === "function") menuSimgeleriniUygula(); // MEN8: Geri düğmesindeki ok 3D simge olur
   modal.classList.add("active");
 }
 

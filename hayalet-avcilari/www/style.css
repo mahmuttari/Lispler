@@ -26,8 +26,8 @@
   --yuzey: #1f1238;
   --yuzey-2: rgba(255, 255, 255, 0.06);
   --yuzey-3: rgba(255, 255, 255, 0.10);
-  --cizgi: rgba(255, 255, 255, 0.10);
-  --cizgi-2: rgba(255, 255, 255, 0.18);
+  --cizgi: rgba(255, 255, 255, 0.08);
+  --cizgi-2: rgba(255, 255, 255, 0.13);
   --metin: #f6f3ff;
   --soluk: #b8afd6;
   --altin: #ffc94d;
@@ -3341,3 +3341,83 @@ body.is-tablet .totem-btn { min-width: 56px; min-height: 56px; }
 .char-totem { margin-block-end: 10px; }
 .char-totem-baslik { font-size: 13px; font-weight: 800; margin-block-end: 6px; }
 .totem-kutu { padding: 0 4px 10px; }
+
+/* ====== MEN8: uyumlu alt menü, yumuşak geçişler, güçlü Geri düğmesi ======
+   Kullanıcının isteği (3 Aralık 2026): alt sıradaki düğmeler menüyle bütünleşsin; renkler, çizgiler, geçişler keskin değil
+   flu ve uyumlu olsun; Geri düğmesi ince ve zayıf kalmasın. Düzen ve renk kimliği aynı kalır; yalnız kenarlar, gölgeler
+   ve cam yüzeyler yumuşar. Resimli (baked) düğmelerin sert koyu kenarı iç parıltı katmanıyla (::after) eritilir. */
+:root {
+  --cam-dolgu: linear-gradient(180deg, rgba(160, 130, 240, 0.26) 0%, rgba(84, 48, 170, 0.38) 100%);
+  --cam-kenar: rgba(214, 196, 255, 0.16);
+  --cam-golge: inset 0 1px 8px rgba(255, 255, 255, 0.10), inset 0 -6px 14px rgba(24, 8, 70, 0.32), 0 5px 14px rgba(10, 4, 30, 0.34);
+}
+/* Genel düğme: sert beyaz kontur ve keskin parlama yerine yumuşak iç ışık */
+.btn {
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 7px rgba(255, 255, 255, 0.16), inset 0 -5px 12px rgba(20, 8, 60, 0.22), 0 6px 16px rgba(10, 4, 30, 0.38);
+}
+.btn:active { box-shadow: inset 0 1px 5px rgba(255, 255, 255, 0.10), 0 2px 8px rgba(10, 4, 30, 0.4); }
+.btn .ui-simge { width: 1.5em; height: 1.5em; vertical-align: middle; }
+/* İkincil (cam) düğmeler */
+.btn-small, .btn-geri {
+  background: var(--cam-dolgu);
+  border: 1px solid var(--cam-kenar);
+  box-shadow: var(--cam-golge);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.btn-small:active, .btn-geri:active { background: linear-gradient(180deg, rgba(160, 130, 240, 0.36), rgba(84, 48, 170, 0.5)); }
+.btn-small.btn-play { background: linear-gradient(180deg, rgba(34, 197, 139, 0.9) 0%, var(--yesil-koyu) 100%); border-color: rgba(255, 255, 255, 0.12); }
+/* Geri: kalın, dolgun, belirgin ama yumuşak; simge 28 px */
+.btn-geri {
+  min-height: 52px; padding: 0 24px; gap: 10px; font-size: 17px; font-weight: 800;
+  background: linear-gradient(180deg, rgba(176, 148, 255, 0.40) 0%, rgba(96, 54, 200, 0.46) 100%);
+  border-color: rgba(222, 208, 255, 0.24);
+  box-shadow: inset 0 1px 10px rgba(255, 255, 255, 0.14), inset 0 -7px 14px rgba(28, 10, 80, 0.34), 0 7px 18px rgba(10, 4, 30, 0.42);
+  text-shadow: 0 1px 2px rgba(10, 4, 30, 0.5);
+}
+.btn-geri .ui-simge { width: 28px; height: 28px; flex: none; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(20, 8, 60, 0.4)); }
+html[dir="rtl"] .btn-geri .ui-simge[src*="ui-geri"] { transform: scaleX(-1); }
+.btn-small .ui-simge { width: 24px; height: 24px; flex: none; }
+.modal-content { border-color: rgba(167, 139, 250, 0.22); }
+
+/* Ana menü: üstteki resimli düğmelerin sert koyu kenarı ve gölgesi yumuşar */
+#screen-menu .btn.menu-dugme-resim:not(.btn-small) {
+  position: relative; filter: drop-shadow(0 4px 9px rgba(8, 3, 24, 0.34));
+}
+#screen-menu .btn.menu-dugme-resim:not(.btn-small)::after {
+  content: ""; position: absolute; top: 0; bottom: 0; inset-inline: calc(var(--cap, 20px) * -1); border-radius: 999px; pointer-events: none;
+  box-shadow: inset 0 0 9px 2px var(--m-yumusat, rgba(190, 150, 255, 0.40));
+}
+#screen-menu .menu-dugme-resim[data-menu-dugme="mor"] { --m-yumusat: rgba(196, 156, 255, 0.42); }
+#screen-menu .menu-dugme-resim[data-menu-dugme="yesil"] { --m-yumusat: rgba(188, 255, 130, 0.42); }
+#screen-menu .menu-dugme-resim[data-menu-dugme="turuncu"] { --m-yumusat: rgba(255, 206, 120, 0.46); }
+#screen-menu .menu-dugme-resim[data-menu-dugme="camgobegi"] { --m-yumusat: rgba(130, 255, 236, 0.40); }
+/* Kaynak kartları ve oyuncu etiketi: sert kontur yerine düşük kontrastlı ince kenar ve yumuşak iç ışık */
+#screen-menu .resource {
+  border-color: rgba(255, 255, 255, 0.12); background: linear-gradient(180deg, rgba(40, 22, 84, 0.66), rgba(18, 8, 42, 0.74));
+  box-shadow: inset 0 1px 6px rgba(255, 255, 255, 0.07), 0 3px 10px rgba(8, 3, 24, 0.28);
+}
+#screen-menu .player-tag { border-color: rgba(255, 201, 77, 0.30); box-shadow: inset 0 0 10px rgba(255, 201, 77, 0.07); }
+#screen-menu .character-stats { border-color: rgba(255, 255, 255, 0.10); box-shadow: inset 0 1px 6px rgba(255, 255, 255, 0.06); }
+
+/* Alt sıra: Hesap, Ses, Dil, Sıfırla (+ Gizlilik): menüyle aynı aile; yumuşak cam yüzey, simge üstte, yazı altta */
+#screen-menu .menu-footer-row { gap: 8px; }
+#screen-menu .menu-footer-row .btn,
+#screen-menu .menu-footer-row .btn.menu-dugme-resim {
+  background: var(--cam-dolgu) !important; background-image: var(--cam-dolgu) !important;
+  border: 1px solid var(--cam-kenar); border-radius: 18px; filter: none;
+  box-shadow: var(--cam-golge); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  min-height: 54px; height: max(var(--m-alt), 54px); gap: 1px; padding: 2px 2px 3px;
+  font-size: 13px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(10, 4, 30, 0.5);
+}
+#screen-menu .menu-footer-row .btn:active { background: linear-gradient(180deg, rgba(160, 130, 240, 0.36), rgba(84, 48, 170, 0.5)) !important; background-image: none !important; }
+#screen-menu .menu-footer-row .btn .ui-simge { width: 32px; height: 32px; flex: none; filter: drop-shadow(0 2px 3px rgba(20, 8, 60, 0.38)); }
+@media (max-height: 700px), (max-width: 350px) { #screen-menu .menu-footer-row .btn .ui-simge { width: 30px; height: 30px; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .btn-small, .btn-geri, #screen-menu .menu-footer-row .btn { background-color: rgba(70, 44, 140, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn-small, .btn-geri { transition: none; }
+  .btn:active { transform: none; }
+}

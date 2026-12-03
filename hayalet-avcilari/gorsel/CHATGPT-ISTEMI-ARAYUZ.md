@@ -196,6 +196,53 @@ Cell 5: "Level Up": an upward glowing arrow with sparkles
 Cell 6: "Gift": a wrapped present box with a ghost-shaped bow
 ```
 
+### U11: Alt menü simgeleri (MEN8: Hesap, Ses, Dil, Sıfırla, Geri, Gizlilik)
+
+Kullanıcının isteği (3 Aralık 2026): alt sıradaki düğmelerin simgeleri eski kalmış, 3 boyutlu olsun; Geri düğmesi kalın olsun.
+Üslup referansı: `ui-karakterler`, `ui-magaza`, `ui-dunya` (oyundaki onaylı menü simgeleri).
+Ekler: `www/gorsel/ui-karakterler.webp`, `www/gorsel/ui-magaza.webp`, `www/gorsel/ui-dunya.webp`
+
+Kesim: `ui-hesap`, `ui-ses`, `ui-dil`, `ui-sifirla`, `ui-geri`, `ui-gizlilik` (en uzun kenar 128 px). `ui-ayar` (dişli) kalır.
+
+```
+Sheet U11: six menu icons in exactly the same style as the three attached icons: plump, volumetric, glossy toy-like 3D render
+(vinyl / soft clay), soft studio light from the upper left, gentle rim light, rounded chunky forms, saturated harmonious
+colors. NO thin outlines, NO flat 2D drawing, NO emoji look. TRANSPARENT background, grid 3 x 2 (512 px cells), no disc or
+plate behind the icons, no cast shadow, no text, letters or numbers. Each icon is ONE bold object, centered, about 380 px
+wide, with at least 40 px empty margin inside its cell. Must read clearly at 40 px.
+Cell 1: "Account": a plump glossy purple shield-shaped badge with a small cute hunter bust (round face, no text) on it and a
+  little golden star on top
+Cell 2: "Sound": a chunky glossy speaker with two thick sound-wave arcs and one small golden music note
+Cell 3: "Language": a plump rounded speech bubble with a small glossy blue-green globe inside it
+Cell 4: "Reset": a thick glossy circular refresh arrow (one big arrow bending around nearly 300 degrees, the arrowhead
+  chunky), warm orange-gold
+Cell 5: "Back": a very thick, chubby, rounded arrow pointing LEFT, glossy bright yellow-gold with a soft highlight, short
+  fat shaft and a big chunky arrowhead, seen from the front
+Cell 6: "Privacy": a chunky glossy golden padlock with a thick rounded shackle and a small keyhole
+```
+
+### U12: Ekran düğmesi simgeleri (MEN8 genişleme: Davet, Ev, Sil, Çıkış, Yedekle, Yedeği yükle)
+
+Kullanıcının isteği (3 Aralık 2026): ana menüdeki uyum düzenlemesi bütün ekranlardaki düğmelere uygulansın; 2B/emoji kalan simgeler 3 boyutlu olsun.
+Üslup referansı: `ui-karakterler`, `ui-magaza`, `ui-dunya` (onaylı menü simgeleri; U11 ile aynı çizgi).
+Ekler: `www/gorsel/ui-karakterler.webp`, `www/gorsel/ui-magaza.webp`, `www/gorsel/ui-dunya.webp`
+
+Kesim: `ui-davet`, `ui-ev`, `ui-sil`, `ui-cikis`, `ui-yedek`, `ui-yedek-indir` (en uzun kenar 128 px).
+
+```
+Sheet U12: six button icons in exactly the same style as the three attached icons: plump, volumetric, glossy toy-like 3D render
+(vinyl / soft clay), soft studio light from the upper left, gentle rim light, rounded chunky forms, saturated harmonious
+colors. NO thin outlines, NO flat 2D drawing, NO emoji look. TRANSPARENT background, grid 3 x 2 (512 px cells), no disc or
+plate behind the icons, no cast shadow, no text, letters or numbers. Each icon is ONE bold object, centered, about 380 px
+wide, with at least 40 px empty margin inside its cell. Must read clearly at 40 px.
+Cell 1: "Invite": a plump glossy cream envelope with a small red heart seal on the flap, a tiny golden star peeking out
+Cell 2: "Home": a chubby little house with a glossy red roof, a round door and a chimney
+Cell 3: "Delete": a chunky glossy blue-grey trash bin with a slightly open lid
+Cell 4: "Exit": a glossy wooden door standing slightly open with a chunky green arrow pointing out through it
+Cell 5: "Backup": a plump glossy sky-blue cloud with a thick golden arrow pointing UP out of it
+Cell 6: "Restore": a plump glossy sky-blue cloud with a thick golden arrow pointing DOWN into it
+```
+
 ---
 
 ## Bulut Claude'un yapacakları (ChatGPT'ye gönderilmez)
@@ -210,6 +257,8 @@ Cell 6: "Gift": a wrapped present box with a ghost-shaped bow
 | U06 | `ui-para`, `ui-elmas`, `ui-zumrut`, `ui-kupa`, `ui-madalya`, `ui-sandik` | Kaynak çubukları, şampiyonlar |
 | U07–U08 | `ui-oyna`, `ui-karakterler`, `ui-magaza`, `ui-sampiyon`, `ui-dunya`, `ui-online`, `ui-arkadas`, `ui-hesap`, `ui-ses`, `ui-dil`, `ui-basarim`, `ui-ayar` | Menü düğmeleri |
 | U09 | `giris-kahraman` | Giriş ve menü ekranı |
+| U11 | `ui-hesap`, `ui-ses`, `ui-dil`, `ui-sifirla`, `ui-geri`, `ui-gizlilik` | Alt menü düğmeleri ve Geri düğmeleri (MEN8; U08'in eski hesap/ses/dil simgelerinin yerine geçer) |
+| U12 | `ui-davet`, `ui-ev`, `ui-sil`, `ui-cikis`, `ui-yedek`, `ui-yedek-indir` | Ekran düğmeleri: duraklatma, oyun sonu, hesap, çevrimiçi (MEN8) |
 | U10 | `ui-zafer`, `ui-yenilgi`, `ui-rekor`, `ui-boss`, `ui-seviye`, `ui-hediye` | Oyun sonu, boss uyarısı |
 
 Simge yardımcısı (`esyaSimgesiHTML` gibi) resim varsa `<img>`, yoksa bugünkü emojiyi basar. Kod Evren'e yazdırılır,

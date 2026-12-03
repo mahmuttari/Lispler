@@ -326,22 +326,28 @@ ARAYUZ = {
     'U05': (128, ['gel-hiz', 'gel-hasar', 'gel-atis', 'gel-menzil', 'gel-can', 'gel-miknatis']),
     'U06': (128, ['ui-para', 'ui-elmas', 'ui-zumrut', 'ui-kupa', 'ui-madalya', 'ui-sandik']),
     'U07': (128, ['ui-oyna', 'ui-karakterler', 'ui-magaza', 'ui-sampiyon', 'ui-dunya', 'ui-online']),
-    'U08': (128, ['ui-arkadas', 'ui-hesap', 'ui-ses', 'ui-dil', 'ui-basarim', 'ui-ayar']),
+    # MEN8: U08'in hesap/ses/dil hücreleri U11'in yeni 3D simgeleriyle değişti (None: kesilmez)
+    'U08': (128, ['ui-arkadas', None, None, None, 'ui-basarim', 'ui-ayar']),
     'U10': (256, ['ui-zafer', 'ui-yenilgi', 'ui-rekor', 'ui-boss', 'ui-seviye', 'ui-hediye']),
+    'U12': (128, ['ui-davet', 'ui-ev', 'ui-sil', 'ui-cikis', 'ui-yedek', 'ui-yedek-indir']),  # MEN8: ekran düğmeleri
+    'U11': (128, ['ui-hesap', 'ui-ses', 'ui-dil', 'ui-sifirla', 'ui-geri', 'ui-gizlilik']),  # MEN8: alt menü + Geri düğmeleri
 }
 ARAYUZ_TEK = {'U09': ('giris-kahraman', 768)}  # anahtar, en çok genişlik (px)
 
 
-def arayuz(liste):
-    """U paftalarını (gorsel/hamui) keser: kart-*, guc-*, gel-*, ui-* ve giriş kahramanı. Pafta yoksa sessizce atlanır."""
+def arayuz(liste, sadece=None):
+    """U paftalarını (gorsel/hamui) keser: kart-*, guc-*, gel-*, ui-* ve giriş kahramanı. Pafta yoksa sessizce atlanır.
+    sadece verilirse (--ek U11) yalnız o paftalar kesilir."""
     for pafta, (en, anahtarlar) in ARAYUZ.items():
         yol = os.path.join(HAMUI, f'{pafta}.png')
-        if not os.path.exists(yol):
+        if not os.path.exists(yol) or (sadece and pafta not in sadece):
             continue
         resim = Image.open(yol).convert('RGBA')
         if resim.size != (1536, 1024):
             sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
         for i, anahtar in enumerate(anahtarlar):
+            if not anahtar:
+                continue
             x0, y0 = (i % 3) * 512, (i // 3) * 512
             hucre = soluklari_sil(resim.crop((x0, y0, x0 + 512, y0 + 512)))
             kutu = hucre.getbbox()
@@ -356,7 +362,7 @@ def arayuz(liste):
         print(f'✓ {pafta} (arayüz)')
     for pafta, (anahtar, en) in ARAYUZ_TEK.items():
         yol = os.path.join(HAMUI, f'{pafta}.png')
-        if not os.path.exists(yol):
+        if not os.path.exists(yol) or (sadece and pafta not in sadece):
             continue
         resim = Image.open(yol).convert('RGBA')
         if resim.size != (1024, 1536):
@@ -2002,6 +2008,8 @@ def ek_kes():
     patlama_paftalari(liste)
     fisek_paftalari(liste)
     zemin_parca_paftalari(liste)
+    if SECILI & (set(ARAYUZ) | set(ARAYUZ_TEK)):
+        arayuz(liste, SECILI)  # MEN8: --ek U11
     ek_hucreler(liste)
     yol_hucreleri(liste)
     doku_hucreleri(liste)

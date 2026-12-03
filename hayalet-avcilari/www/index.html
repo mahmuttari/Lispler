@@ -42,7 +42,7 @@
     <input id="name-input" class="name-input" type="text" maxlength="14" placeholder="Adını yaz..." autocomplete="off">
     <p id="name-cost-hint" class="name-cost-hint" style="display:none;" data-i18n-html>💚 İsim değişikliği <b>50 zümrüt</b> tutar (sende <b id="name-zumrut">0</b>).</p>
     <button class="btn btn-big btn-play" onclick="submitName()">TAMAM ▶</button>
-    <button class="btn btn-small" onclick="goToMenu()">⬅ Geri</button>
+    <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
   </div>
 </div>
 
@@ -98,8 +98,8 @@
       <button class="btn btn-small" data-menu-dugme="cam" data-ui-simge="ui-hesap" onclick="openAccount()">👤 Hesap</button>
       <button class="btn btn-small" data-menu-dugme="cam" data-ui-simge="ui-ses" onclick="openSoundSettings()">🎚 Ses</button>
       <button class="btn btn-small" data-menu-dugme="cam" data-ui-simge="ui-dil" onclick="openLanguage()">🌐 Dil</button>
-      <button class="btn btn-small" data-menu-dugme="cam" data-ui-simge="ui-ayar" onclick="resetData()">🔄 Sıfırla</button>
-      <button class="btn btn-small" id="btn-reklam-gizlilik" style="display:none" onclick="reklamGizlilikSecenekleri()">🔒 Gizlilik</button>
+      <button class="btn btn-small" data-menu-dugme="cam" data-ui-simge="ui-sifirla" onclick="resetData()">🔄 Sıfırla</button>
+      <button class="btn btn-small" data-menu-dugme="cam" data-ui-simge="ui-gizlilik" id="btn-reklam-gizlilik" style="display:none" onclick="reklamGizlilikSecenekleri()">🔒 Gizlilik</button>
     </div>
     </div>
   </div>
@@ -118,11 +118,11 @@
     </div>
     <div id="leaderboard-list" class="leaderboard-list"></div>
     <div class="pgs-yalniz" style="display:none">
-      <button class="btn btn-small" onclick="pgsSkorTablosu()">🎮 Play Games skor tablosu</button>
+      <button data-ui-simge="ui-oyna" class="btn btn-small" onclick="pgsSkorTablosu()">🎮 Play Games skor tablosu</button>
       <button class="btn btn-small" data-ui-simge="ui-basarim" onclick="pgsBasarimlar()">🎖 Başarımlar</button>
     </div>
-    <button class="btn btn-small" onclick="clearLeaderboard()">🗑 Yerel Listeyi Temizle</button>
-    <button class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
+    <button data-ui-simge="ui-sil" class="btn btn-small" onclick="clearLeaderboard()">🗑 Yerel Listeyi Temizle</button>
+    <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
   </div>
 </div>
 
@@ -135,7 +135,7 @@
       <div class="resource">💚 <span id="char-zumrut">0</span></div>
     </div>
     <div id="character-list" class="character-list"></div>
-    <button class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
+    <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
   </div>
   <div id="character-detail" class="char-detay" role="dialog" aria-modal="true" aria-labelledby="char-detay-ad" hidden></div>
 </div>
@@ -157,7 +157,7 @@
       <button class="tab-btn" onclick="showShopTab('pets')">🐾 Petler</button>
     </div>
     <div id="shop-content" class="shop-content"></div>
-    <button class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
+    <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
   </div>
 </div>
 
@@ -232,10 +232,10 @@
     <h2 id="pause-title">⏸ Duraklatıldı</h2>
     <p id="pause-not" class="online-sub" style="display:none"></p>
     <p id="pause-kod" class="pause-kod" style="display:none"></p>
-    <button class="btn btn-big" onclick="resumeGame()">▶ Devam</button>
-    <button id="pause-davet" class="btn" style="display:none" onclick="openInviteModal()">📨 Davet et</button>
-    <button class="btn btn-geri" onclick="openSoundSettings()">🎚 Ses Ayarları</button>
-    <button class="btn btn-geri" onclick="quitToMenu()">🏠 Menüye Dön</button>
+    <button data-ui-simge="ui-oyna" class="btn btn-big" onclick="resumeGame()">▶ Devam</button>
+    <button data-ui-simge="ui-davet" id="pause-davet" class="btn" style="display:none" onclick="openInviteModal()">📨 Davet et</button>
+    <button data-ui-simge="ui-ses" class="btn btn-geri" onclick="openSoundSettings()">🎚 Ses Ayarları</button>
+    <button data-ui-simge="ui-ev" class="btn btn-geri" onclick="quitToMenu()">🏠 Menüye Dön</button>
   </div>
 </div>
 
@@ -255,7 +255,7 @@
     <h2>📨 ARKADAŞINI ÇAĞIR</h2>
     <p id="davet-not" class="online-sub"></p>
     <div id="davet-liste" class="arkadas-liste"></div>
-    <button class="btn btn-geri" onclick="closeInviteModal()">⬅ Geri</button>
+    <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="closeInviteModal()">⬅ Geri</button>
   </div>
 </div>
 
@@ -282,10 +282,10 @@
         <div class="account-row"><b id="google-display-name">—</b></div>
         <div class="account-row" style="opacity:0.75;font-size:12px;"><span id="google-email">—</span></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-          <button class="btn btn-small btn-play" onclick="backupAccountGoogle()">⬆ Yedekle</button>
-          <button class="btn btn-small" onclick="restoreAccountGoogle()">⬇ Yedeği Yükle</button>
-          <button class="btn btn-small" onclick="signOutGoogle()">🚪 Çıkış</button>
-          <button class="btn btn-small" onclick="deleteAccountGoogle()">🗑 Hesabı Sil</button>
+          <button data-ui-simge="ui-yedek" class="btn btn-small btn-play" onclick="backupAccountGoogle()">⬆ Yedekle</button>
+          <button data-ui-simge="ui-yedek-indir" class="btn btn-small" onclick="restoreAccountGoogle()">⬇ Yedeği Yükle</button>
+          <button data-ui-simge="ui-cikis" class="btn btn-small" onclick="signOutGoogle()">🚪 Çıkış</button>
+          <button data-ui-simge="ui-sil" class="btn btn-small" onclick="deleteAccountGoogle()">🗑 Hesabı Sil</button>
         </div>
       </div>
     </div>
@@ -296,16 +296,16 @@
       <div class="account-row"><span class="account-label">Kodun:</span> <b id="account-code" class="account-code">—</b></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
         <button class="btn btn-small" onclick="copyAccountCode()">📋 Kopyala</button>
-        <button class="btn btn-small btn-play" onclick="backupAccount()">⬆ Yedekle</button>
+        <button data-ui-simge="ui-yedek" class="btn btn-small btn-play" onclick="backupAccount()">⬆ Yedekle</button>
       </div>
       <p class="online-sub" style="margin-top:12px;font-size:13px">Başka cihazda kod ile geri yükle:</p>
       <input id="restore-code-input" class="name-input" type="text" maxlength="8" placeholder="ABC-D23" autocomplete="off"
              style="font-size:20px;letter-spacing:2px;text-transform:uppercase;">
-      <button class="btn" onclick="restoreAccount()">⬇ Kodla Geri Yükle</button>
+      <button data-ui-simge="ui-yedek-indir" class="btn" onclick="restoreAccount()">⬇ Kodla Geri Yükle</button>
     </div>
 
     <p class="online-sub" style="font-size:11px;opacity:0.7">Manuel kodu kaybedersen ilerleme kurtarılamaz. Güvenli yere not al.</p>
-    <button class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
+    <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
   </div>
 </div>
 
@@ -374,12 +374,12 @@
       <p>💎 Kazanılan elmas: <b id="final-elmas">0</b></p>
       <p>💚 Kazanılan zümrüt: <b id="final-zumrut">0</b></p>
     </div>
-    <button id="btn-tekrar" class="btn btn-big" onclick="tekrarOyna()">🔁 Tekrar Oyna</button>
-    <button id="btn-lobiye-don" class="btn btn-big btn-play" style="display:none" onclick="lobiyeDon()">🎮 Lobiye Dön</button>
+    <button data-ui-simge="ui-sifirla" id="btn-tekrar" class="btn btn-big" onclick="tekrarOyna()">🔁 Tekrar Oyna</button>
+    <button data-ui-simge="ui-online" id="btn-lobiye-don" class="btn btn-big btn-play" style="display:none" onclick="lobiyeDon()">🎮 Lobiye Dön</button>
     <button class="btn btn-play" id="btn-reklam-ikikat" data-ui-simge="ui-hediye" style="display:none" onclick="odulluIzle('para')">🎬 Reklam izle: 2× 💰</button>
     <button class="btn btn-play" id="btn-reklam-odul" data-ui-simge="ui-hediye" style="display:none" onclick="odulluIzle()">🎬 Reklam izle: +10 💚</button>
-    <button class="btn btn-geri" onclick="openLeaderboard()">🏆 Şampiyonlar</button>
-    <button class="btn btn-geri" onclick="quitToMenu()">🏠 Menü</button>
+    <button data-ui-simge="ui-sampiyon" class="btn btn-geri" onclick="openLeaderboard()">🏆 Şampiyonlar</button>
+    <button data-ui-simge="ui-ev" class="btn btn-geri" onclick="quitToMenu()">🏠 Menü</button>
   </div>
 </div>
 
@@ -391,9 +391,9 @@
     <p class="online-sub">Diğer avcılarla birlikte oyna</p>
     <button class="btn btn-big btn-play" onclick="openRoomList()">📋 Oda Listesi</button>
     <button class="btn btn-big" onclick="openCreateRoom()">➕ Oda Kur</button>
-    <button class="btn btn-big" onclick="openFriends()">👫 Arkadaşlar</button>
+    <button data-ui-simge="ui-arkadas" class="btn btn-big" onclick="openFriends()">👫 Arkadaşlar</button>
     <p class="online-status" id="online-status"></p>
-    <button class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
+    <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
   </div>
 </div>
 
@@ -433,7 +433,7 @@
       <div id="arkadas-engellenen" class="arkadas-liste"></div>
     </details>
     <button id="arkadas-google" class="btn btn-small arkadas-google" onclick="openAccount()" style="display:none">🔐 Arkadaşların kaybolmasın: Google ile giriş yap ›</button>
-    <button class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
+    <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
   </div>
 </div>
 
@@ -452,8 +452,8 @@
     <div id="tur-liste" class="tur-liste"></div>
     <div id="tur-pasaport" class="tur-pasaport" style="display:none"></div>
     <div id="tur-defter" class="tur-defter" style="display:none"></div>
-    <button id="tur-basla" class="btn btn-big btn-play" onclick="dunyaTuruBaslat()">▶ Başla</button>
-    <button class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
+    <button data-ui-simge="ui-oyna" id="tur-basla" class="btn btn-big btn-play" onclick="dunyaTuruBaslat()">▶ Başla</button>
+    <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
   </div>
   <div id="tur-yakinda-perde" class="tur-yakinda-perde" style="display:none" role="dialog" aria-modal="true" aria-label="Yakında: Pamukkale"></div>
 </div>
@@ -487,7 +487,7 @@
       <input id="room-code-input" class="name-input kod-input" type="text" maxlength="7" placeholder="Oda kodu" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button class="btn btn-play" onclick="kodlaKatil()">🔑 Kodla Katıl</button>
     </div>
-    <button class="btn btn-geri" onclick="leaveOnlineToOnline()">⬅ Geri</button>
+    <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="leaveOnlineToOnline()">⬅ Geri</button>
   </div>
 </div>
 
@@ -517,7 +517,7 @@
       <button id="oda-ulke-ileri" class="kip-btn" onclick="odaUlkesiKaydir(1)">▶</button>
     </div>
     <button class="btn btn-big btn-play" onclick="submitCreateRoom()">🚀 ODA KUR</button>
-    <button class="btn btn-geri" onclick="leaveOnlineToOnline()">⬅ Geri</button>
+    <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="leaveOnlineToOnline()">⬅ Geri</button>
   </div>
 </div>
 
@@ -535,12 +535,12 @@
     </button>
     <div id="lobby-players" class="lobby-players"></div>
     <p id="lobby-ipucu" class="online-sub lobby-ipucu"></p>
-    <button id="lobby-davet-btn" class="btn" onclick="openInviteModal()">📨 Davet et</button>
+    <button data-ui-simge="ui-davet" id="lobby-davet-btn" class="btn" onclick="openInviteModal()">📨 Davet et</button>
     <div class="lobby-actions">
       <button id="lobby-ready-btn" class="btn btn-big" onclick="toggleReady()">✓ HAZIR</button>
-      <button id="lobby-start-btn" class="btn btn-big btn-play" onclick="startMpGame()" style="display:none;">▶ BAŞLAT</button>
+      <button data-ui-simge="ui-oyna" id="lobby-start-btn" class="btn btn-big btn-play" onclick="startMpGame()" style="display:none;">▶ BAŞLAT</button>
     </div>
-    <button class="btn btn-geri" onclick="leaveRoom()">🚪 Odadan Ayrıl</button>
+    <button data-ui-simge="ui-cikis" class="btn btn-geri" onclick="leaveRoom()">🚪 Odadan Ayrıl</button>
   </div>
 </div>
 

@@ -1,6 +1,6 @@
-🗿 Yeni: Totem kuleleri! Geliştirdikçe açılır; sürükleyip dik, parayla yükselt.
-🛡️ Hayaletler güçlendikçe zırhlanıp şekil değiştiriyor; vurdukça zırh dökülüyor.
-🍌 Yeni hayalet atışları: yaydan atış, büyü, yuvarlanan top ve dinamit!
-👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.
-💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.
-😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.
+🚜 Yeni: 10 araç! Tank, ışık cipi, vakum kamyonu, yürüyen robot, hoverkraft ve sepetli motor.
+🚁 4. bölümden sonra uçan araçlar: helikopter, zeplin, jet çanta ve uçan halı.
+🔫 Her karaktere özel 3D silah, imza atış ve 3 kademeli süper atış.
+👹 Boss'lar evre kalkanı ve öfkeyle daha zorlu; araçlar yalnız vuruldukça yıpranır.
+🌋 Akıcı lav, ateş ve su; hareketli canlılar, ince havai fişek, yeni sesler.
+🎵 Yenilenen ülke müzikleri, yeni menü düğmeleri ve giriş posteri.

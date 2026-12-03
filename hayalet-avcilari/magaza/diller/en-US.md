@@ -44,9 +44,9 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🗿 New: Totem towers! Unlock them by upgrading; drag to place, level up with coins.
-🛡️ Ghosts gain armor and change shape as they grow stronger; hits knock the armor off.
-🍌 New ghost attacks: lobbed shots, magic, rolling balls and dynamite!
-👑 Country elite ghosts, a dressed-up 3D bot and 3D weapons.
-💥 Slower balloon, more bombs, ground-scattering explosions, chest effects.
-😀 Lively ghost faces, a smarter bot, a clearer coin sound, new music for Türkiye.
+🚜 New: 10 vehicles! Tank, light jeep, vacuum truck, walking robot, hovercraft and sidecar bike.
+🚁 Flying vehicles from level 4: helicopter, blimp, jetpack and magic carpet.
+🔫 Unique 3D weapons, signature shots and 3-tier super shots for every hunter.
+👹 Tougher bosses with phase shields and rage; vehicles only wear down when hit.
+🌋 Smooth lava, fire and water; lively creatures, delicate fireworks, new sounds.
+🎵 Refreshed country music, new menu buttons and a title poster.

@@ -43,21 +43,23 @@ EKLEMLER = [
     ('govde', 'kalca', (0, 40, 0)),
     ('bas', 'govde', (0, 61.5, 0.8)),
     ('omuzSag', 'govde', (10.8, 57.6, 0)), ('kolSag', 'omuzSag', (10.8, 57.6, 0)),
-    ('dirsekSag', 'kolSag', (11.8, 47.6, 0)), ('elSag', 'dirsekSag', (12.6, 39.4, 0)),
+    ('dirsekSag', 'kolSag', (13.3, 47.6, 0)), ('elSag', 'dirsekSag', (15.4, 39.6, 0)),
     ('omuzSol', 'govde', (-10.8, 57.6, 0)), ('kolSol', 'omuzSol', (-10.8, 57.6, 0)),
-    ('dirsekSol', 'kolSol', (-11.8, 47.6, 0)), ('elSol', 'dirsekSol', (-12.6, 39.4, 0)),
-    ('bacakSag', 'kalca', (5.6, 38.6, 0)), ('dizSag', 'bacakSag', (5.6, 21.0, 0)), ('bilekSag', 'dizSag', (5.6, 6.0, 0)),
-    ('bacakSol', 'kalca', (-5.6, 38.6, 0)), ('dizSol', 'bacakSol', (-5.6, 21.0, 0)), ('bilekSol', 'dizSol', (-5.6, 6.0, 0)),
+    ('dirsekSol', 'kolSol', (-13.3, 47.6, 0)), ('elSol', 'dirsekSol', (-15.4, 39.6, 0)),
+    ('bacakSag', 'kalca', (6.3, 38.6, 0)), ('dizSag', 'bacakSag', (6.3, 21.0, 0)), ('bilekSag', 'dizSag', (6.3, 6.0, 0)),
+    ('bacakSol', 'kalca', (-6.3, 38.6, 0)), ('dizSol', 'bacakSol', (-6.3, 21.0, 0)), ('bilekSol', 'dizSol', (-6.3, 6.0, 0)),
 ]
 BAS_EGIM = -0.30          # baş hafif kalkık (oyun kamerası yukarıdan bakar)
 KONTUR = 0.7              # kontur kabuğu kalınlığı
 
 # kafa ve saç hacmi
-KAFA = dict(cy=74.6, ry=10.9, rx=9.2, zon=9.3, zarka=9.6, cz=0.5, cene=0.34, p_on=2.4)
-HC = Vector((0, 79.0, -2.8))          # saç hacmi merkezi
-HR = (14.8, 13.8, 14.6)               # saç hacmi yarıçapları
+KAFA = dict(cy=74.6, ry=10.9, rx=9.1, zon=9.3, zarka=9.6, cz=0.5, cene=0.15, p_on=2.4, alt_us=3.4)
+HC = Vector((0, 78.4, -2.9))          # saç hacmi merkezi
+HR = (14.9, 15.2, 14.7)               # saç hacmi yarıçapları
 GOM = 0.985                           # perçem orta çizgisi (taban kütlesi 0.93'te)
-SAC_CIZGI = Y.cizgi_ara([(0, 81.4), (40, 80.6), (62, 78.6), (78, 76.6), (100, 75.6), (118, 72.5), (138, 65), (180, 58)])
+UC_KALK = 0.10                        # perçem ucunun en çok kalkması (hacim oranı)
+SAC_CIZGI = Y.cizgi_ara([(0, 80.8), (40, 80.2), (54, 77.6), (63, 73.2), (69, 73.4), (76, 76.2), (100, 75.8), (118, 72.5), (138, 65),
+                         (180, 58)])   # (|az|, y): alın, favori, kulak üstü, ense
 
 # gövde kesitleri: (y, rx, rz, cz)
 GOVDE = [(38.4, 8.7, 5.8, 0.2), (42.0, 9.0, 6.0, 0.3), (46.0, 9.4, 6.3, 0.4), (50.5, 9.9, 6.6, 0.6), (54.4, 10.0, 6.4, 0.5),
@@ -141,15 +143,15 @@ def govde_kur():
         Y.tup2('serit_omuz', [(yon * 5.2, 59.8, 0.6), (yon * 7.6, 59.6, 0.4), (yon * 9.4, 59.0, 0.3)], lambda t: 0.34, 'ust_acik', 'govde',
                yan_f=lambda p, t: (0, 0, 1), yassi=0.6, n=6, kenar=5, kontur=False)
         # bombeli omuzluk: yuvarlak köşeli levha + üstte kubbe + kenar pervazı
-        A.kutu('omuzluk', (yon * 10.7, 59.4, 0.1), (5.8, 1.7, 6.3), 'ust_acik', 'govde', yr=0.75, don=(0, 0, -yon * 0.36))
-        A.kure('omuzluk_kubbe', (yon * 10.75, 60.05, 0.1), (2.55, 0.75, 2.8), 'ust_acik', 'govde', don=(0, 0, -yon * 0.36),
+        A.kutu('omuzluk', (yon * 11.0, 59.5, 0.1), (6.6, 2.0, 7.0), 'ust_acik', 'govde', yr=0.85, don=(0, 0, -yon * 0.38))
+        A.kure('omuzluk_kubbe', (yon * 11.05, 60.3, 0.1), (2.9, 0.85, 3.1), 'ust_acik', 'govde', don=(0, 0, -yon * 0.38),
                seg=12, halka_sayi=7, kontur=False)
-        A.kutu('omuzluk_kenar', (yon * 13.35, 58.3, 0.1), (0.7, 1.9, 6.5), 'ust_acik', 'govde', yr=0.3, don=(0, 0, -yon * 0.36),
+        A.kutu('omuzluk_kenar', (yon * 14.0, 58.2, 0.1), (0.8, 2.2, 7.2), 'ust_acik', 'govde', yr=0.35, don=(0, 0, -yon * 0.38),
                kontur=False)
 
 
 def kalca_kur():
-    A.loft('kalca_pant', [A.dikey(31.2, 7.4, 4.8, 0, 0.2, 3), A.dikey(33.4, 8.9, 5.8, 0, 0.2, 3), A.dikey(37.0, 9.5, 6.2, 0, 0.3, 3),
+    A.loft('kalca_pant', [A.dikey(31.2, 8.0, 4.8, 0, 0.2, 3), A.dikey(33.4, 9.6, 5.8, 0, 0.2, 3), A.dikey(37.0, 9.8, 6.2, 0, 0.3, 3),
                           A.dikey(40.6, 9.45, 6.2, 0, 0.3, 3), A.dikey(42.6, 9.0, 6.0, 0, 0.3, 3)], 'pant', 'kalca', seg=24)
     # arka cepler (kapaklı)
     for yon in (-1, 1):
@@ -158,9 +160,9 @@ def kalca_kur():
 
 # ---------------------------------------------------------------- bacaklar
 def bacak_kur(yon):
-    X = yon * 5.6
+    X = yon * 6.3
     ad = lambda n: A.yan_ad(n, yon)
-    A.kapsul('uyluk', (X, 38.0, 0.2), (X, 21.0, 0.2), 4.45, 4.1, 'pant', ad('bacak'), genis=1.04, seg=16, halka_sayi=5)
+    A.kapsul('uyluk', (X, 38.0, 0.2), (X, 21.0, 0.2), 4.7, 4.35, 'pant', ad('bacak'), genis=1.04, seg=16, halka_sayi=5)
     # kargo cebi: dış-ön yanda, kapaklı ve düğmeli
     yaw = yon * math.radians(58)
     n = Vector((math.sin(yaw), 0, math.cos(yaw)))
@@ -171,38 +173,40 @@ def bacak_kur(yon):
     A.kutu('cep_kenar', Vector((X, 28.0 - 1.8, 0.2)) + n * (4.25 + 1.05), (4.2, 0.22, 0.2), 'pant', ad('bacak'), yr=0.08,
            don=(0, yaw, 0), kontur=False)
     # diz altı: paça botun üstünde toplanır
-    A.kapsul('baldir', (X, 21.0, 0.2), (X, 16.0, 0.3), 4.1, 4.35, 'pant', ad('diz'), genis=1.03, seg=16, halka_sayi=5)
-    A.kure('pac', (X, 16.6, 0.3), (4.75, 1.75, 4.9), 'pant', ad('diz'), seg=18, halka_sayi=7)
-    # bot konçu: kalın, üstü kıvrık; iki metal kayış ve tokası
-    A.loft('konc', [A.dikey(3.6, 3.95, 4.3, X, 0.2, 2.6), A.dikey(6.0, 4.0, 4.35, X, 0.2, 2.6), A.dikey(12.0, 4.0, 4.35, X, 0.2, 2.6),
-                    A.dikey(15.6, 4.15, 4.5, X, 0.2, 2.6), A.dikey(16.3, 4.5, 4.85, X, 0.2, 2.6), A.dikey(17.0, 4.4, 4.75, X, 0.2, 2.6),
-                    A.dikey(17.3, 3.9, 4.25, X, 0.2, 2.6)], 'bot', ad('diz'), seg=18)
-    for y0 in (8.4, 12.6):
-        A.loft('kayis', [A.dikey(y0 - 0.65, 4.0, 4.35, X, 0.2, 2.6), A.dikey(y0 - 0.45, 4.25, 4.6, X, 0.2, 2.6),
-                         A.dikey(y0 + 0.45, 4.25, 4.6, X, 0.2, 2.6), A.dikey(y0 + 0.65, 4.0, 4.35, X, 0.2, 2.6)],
-                'bot_metal', ad('diz'), seg=18, kontur=False)
-        a = yon * math.radians(28)
-        c = Vector((X + 4.3 * math.sin(a), y0, 0.2 + 4.65 * math.cos(a)))
-        A.kutu('kayis_toka', c, (2.3, 1.9, 0.6), 'bot_metal', ad('diz'), yr=0.3, don=(0, a, 0), kontur=False)
-        A.kutu('kayis_toka_ic', c + Vector((math.sin(a), 0, math.cos(a))) * 0.3, (1.2, 0.9, 0.4), 'bot', ad('diz'), yr=0.15,
-               don=(0, a, 0), kontur=False)
+    A.kapsul('baldir', (X, 21.0, 0.2), (X, 16.4, 0.3), 4.35, 4.6, 'pant', ad('diz'), genis=1.03, seg=16, halka_sayi=5)
+    A.kure('pac', (X, 16.9, 0.3), (5.15, 1.9, 5.3), 'pant', ad('diz'), seg=18, halka_sayi=7)
+    # bot konçu: iri, üstü kıvrık; üstte metal kayış ve tokası, önde metal levha
+    A.loft('konc', [A.dikey(3.6, 4.35, 4.7, X, 0.3, 2.6), A.dikey(6.0, 4.45, 4.8, X, 0.3, 2.6), A.dikey(12.0, 4.5, 4.85, X, 0.3, 2.6),
+                    A.dikey(15.4, 4.7, 5.05, X, 0.3, 2.6), A.dikey(16.2, 5.05, 5.4, X, 0.3, 2.6), A.dikey(16.9, 4.95, 5.3, X, 0.3, 2.6),
+                    A.dikey(17.2, 4.4, 4.75, X, 0.3, 2.6)], 'bot', ad('diz'), seg=18)
+    y0 = 13.6
+    A.loft('kayis', [A.dikey(y0 - 0.75, 4.5, 4.85, X, 0.3, 2.6), A.dikey(y0 - 0.55, 4.75, 5.1, X, 0.3, 2.6),
+                     A.dikey(y0 + 0.55, 4.75, 5.1, X, 0.3, 2.6), A.dikey(y0 + 0.75, 4.5, 4.85, X, 0.3, 2.6)],
+            'bot_metal', ad('diz'), seg=18, kontur=False)
+    a = yon * math.radians(22)
+    c = Vector((X + 4.8 * math.sin(a), y0, 0.3 + 5.15 * math.cos(a)))
+    A.kutu('kayis_toka', c, (2.6, 2.1, 0.7), 'bot_metal', ad('diz'), yr=0.3, don=(0, a, 0), kontur=False)
+    A.kutu('kayis_toka_ic', c + Vector((math.sin(a), 0, math.cos(a))) * 0.32, (1.4, 1.0, 0.45), 'bot', ad('diz'), yr=0.15,
+           don=(0, a, 0), kontur=False)
+    A.kutu('bot_levha', (X + yon * 0.6, 9.2, 0.3 + 4.85), (3.0, 2.2, 0.7), 'bot_metal', ad('diz'), yr=0.35, don=(0, yon * 0.12, 0),
+           kontur=False)
     # ayak: yuvarlak burun, kalın taban, bağcık sırtı
-    z_h = [(-4.4, 4.0, 3.5, 3.0), (-3.2, 4.6, 4.0, 3.9), (0.0, 5.0, 4.2, 4.3), (3.0, 4.3, 4.35, 3.4), (6.0, 3.5, 4.3, 2.7),
-           (8.3, 3.15, 3.7, 2.2), (9.5, 3.0, 2.5, 1.5)]
+    z_h = [(-4.6, 4.0, 3.9, 3.0), (-3.4, 4.6, 4.4, 3.9), (0.0, 5.0, 4.6, 4.3), (3.0, 4.4, 4.75, 3.5), (6.2, 3.7, 4.75, 2.9),
+           (8.7, 3.3, 4.1, 2.4), (10.0, 3.1, 2.8, 1.6)]
     A.loft('ayak', [A.ileri(z, rx, ry, X, cy, 2.8) for z, cy, rx, ry in z_h], 'bot', ad('bilek'), seg=16)
-    taban = [(-4.8, 3.4), (-3.9, 4.25), (-1.0, 4.6), (4.0, 4.7), (7.4, 4.25), (9.4, 3.3), (10.3, 1.9)]
+    taban = [(-5.0, 3.8), (-4.1, 4.65), (-1.0, 5.0), (4.0, 5.15), (7.8, 4.7), (9.9, 3.6), (10.8, 2.1)]
     A.loft('taban', [A.ileri(z, rx, 1.1, X, 1.1, 3.4) for z, rx in taban], 'bot', ad('bilek'), seg=16)
     A.loft('taban_ser', [A.ileri(z, rx + 0.12, 0.28, X, 2.2, 3.4) for z, rx in taban], 'bot_metal', ad('bilek'), seg=16, kontur=False)
     for i in range(3):
         z = 2.4 + i * 1.5
         y = 7.0 - i * 0.95
-        A.kutu('bagcik', (X, y, z), (2.6, 0.45, 0.55), 'bot_metal', ad('bilek'), yr=0.2, don=(0.9 - i * 0.12, 0, 0), kontur=False)
+        A.kutu('bagcik', (X, y + 0.25, z + 0.2), (2.8, 0.45, 0.55), 'bot_metal', ad('bilek'), yr=0.2, don=(0.9 - i * 0.12, 0, 0), kontur=False)
 
 
 # ---------------------------------------------------------------- kollar
 def kol_kur(yon):
     ad = lambda n: A.yan_ad(n, yon)
-    o, d, e = Vector((yon * 10.8, 57.6, 0)), Vector((yon * 11.8, 47.6, 0)), Vector((yon * 12.6, 39.4, 0))
+    o, d, e = (A.eklem_konum(ad(n)) for n in ('kol', 'dirsek', 'el'))
     A.kapsul('kol_ust', o + Vector((0, 0.4, 0)), d + Vector((0, 0.5, 0)), 3.3, 3.0, 'ust', ad('kol'), seg=16, halka_sayi=5)
 
     def eksen(y):
@@ -222,23 +226,23 @@ def bas_kur():
     K = Y.Kafa(**KAFA)
     # yüz biçimi: yanak dolgunluğu, çene, burun, göz çukuru (kur'dan önce)
     for s in (-1, 1):
-        K.cikinti((s * 5.5, 68.4), (2.9, 2.5, 2.6), 0.5)
+        K.cikinti((s * 6.0, 68.2), (3.0, 2.8, 3.0), 0.55, yon=(s * 0.55, 0, 0.84))
     K.cikinti((0, 64.6), (2.4, 1.5, 2.0), 0.35, yon=(0, -0.3, 1))
-    Y.burun(K, 70.3, boy=1.2)
+    Y.burun(K, 70.2, boy=1.35)
     gozler = []
     for yon in (1, -1):
-        gozler.append((yon,) + Y.goz(K, yon * 4.55, 73.55, yon, 'bas', rx=2.05, ry=2.6, cukur=0.4))
+        gozler.append((yon,) + Y.goz(K, yon * 4.65, 73.5, yon, 'bas', rx=2.3, ry=3.0, kapak=0.70, iris=(0.88, 0.95), cukur=0.42, kapak_r=0.42))
     kafa = K.kur('kafa', 'ten', 'bas')
     # boyun
     A.loft('boyun', [A.dikey(57.6, 3.5, 3.4, 0, 0.9), A.dikey(61, 3.4, 3.3, 0, 1.1), A.dikey(66, 3.6, 3.5, 0, 1.4)], 'ten', 'bas',
            seg=16, kontur=False)
     kulaklar = []
     for yon in (-1, 1):
-        kulaklar += Y.kulak(K, yon, 71.0, 'bas', boy=7.2, en=4.2, kalin=1.4, dis=3.2, z_kay=-0.9, egim=0.5)
+        kulaklar += Y.kulak(K, yon, 71.0, 'bas', boy=7.2, en=4.2, kalin=1.4, dis=3.6, z_kay=-0.9, egim=0.75)
         # kaş: kalın, kararlı; iç uç alçak ve küt, dışa doğru incelir
-        Y.kas(K, yon, [(1.25, 76.35), (2.6, 77.25), (4.4, 77.95), (6.2, 78.05), (7.6, 77.7), (8.5, 77.2)], 'bas', r0=1.02, kalk=0.32)
+        Y.kas(K, yon, [(1.25, 76.35), (2.6, 77.25), (4.4, 77.95), (6.2, 78.05), (7.6, 77.7), (8.5, 77.2)], 'bas', r0=1.15, kalk=0.36)
     # ağız: kendinden emin yarım gülümseme (+X yanı kalkık), uçlarda küçük kıvrım
-    yol = [(-2.9, 67.85), (-2.55, 67.45), (-1.4, 66.75), (0.2, 66.45), (1.8, 66.7), (3.1, 67.3), (3.85, 67.95), (4.0, 68.4)]
+    yol = [(-2.5, 67.55), (-2.2, 67.2), (-1.2, 66.75), (0.3, 66.55), (1.8, 66.75), (3.0, 67.25), (3.7, 67.9), (3.85, 68.35)]
 
     def rf(t):
         return 0.08 + 0.34 * math.sin(math.pi * min(max(t, 0.0), 1.0)) ** 0.6 * (0.75 + 0.45 * t) * (1 - 0.5 * max(0.0, t - 0.85) / 0.15)
@@ -258,9 +262,10 @@ def _hp(az, el, kalk=0.0):
     return HC + Vector((d.x * HR[0], d.y * HR[1], d.z * HR[2])) * (GOM + kalk)
 
 
-def kilit(yol, genis, kalin, kivrim=0.30, burgu=0.0, n=11, kenar=8, wf=None):
+def kilit(yol, genis, kalin, kivrim=0.30, burgu=0.0, n=11, kenar=8, wf=None, uc=None):
     """yol: (az, el, kalk) ara noktaları -> perçem (hacim yüzeyine yatık)."""
-    nok = [_hp(*p) for p in yol]
+    uc = UC_KALK if uc is None else uc
+    nok = [_hp(az, el, min(kalk, uc) if i else kalk) for i, (az, el, kalk) in enumerate(yol)]
     return Y.percem('percem', nok, genis, kalin, HC, 'bas', n=n, kenar=kenar, kivrim=kivrim, burgu=burgu, wf=wf, kontur=False)
 
 
@@ -268,40 +273,43 @@ def sac_kur():
     Y.sac_taban('sac_taban', (HC, HR), 0.93, SAC_CIZGI, kontur=False)
     P = []
     # --- büyük ön perçem: sağ tepeden (+X) alına süpürülür, sol şakakta sivri ucu dışa kalkar
-    P.append(kilit([(48, 62, -0.04), (30, 44, 0.02), (10, 27, 0.05), (-14, 18, 0.06), (-38, 13, 0.07), (-58, 12, 0.10), (-72, 16, 0.2)],
-                   4.5, 2.0, kivrim=0.2, n=15, kenar=10))
+    P.append(kilit([(62, 72, -0.04), (36, 50, 0.03), (12, 30, 0.06), (-12, 21, 0.07), (-36, 15, 0.08), (-56, 12, 0.10), (-70, 15, 0.16),
+                    (-78, 22, 0.28)], 5.6, 2.5, kivrim=0.22, n=17, kenar=10, uc=0.2,
+                   wf=lambda t: (0.8 + 0.2 * min(1.0, t / 0.15)) * (1 + 0.45 * math.sin(math.pi * min(t / 0.7, 1.0) * 0.9)) * (1 - t) ** 0.85))
     # ön perçemin altındaki ikinci katman (sağ alında sağa kıvrılan) ve sol şakaktaki kısa kat
     P.append(kilit([(20, 46, -0.04), (40, 30, 0.02), (58, 20, 0.04), (72, 14, 0.08), (82, 15, 0.16)], 3.5, 1.7, n=12))
     P.append(kilit([(-34, 40, -0.04), (-54, 26, 0.02), (-70, 14, 0.05), (-82, 10, 0.14)], 3.2, 1.6, n=11))
-    # --- tepe: öne-sağa kıvrılan kabarık katmanlar
-    P.append(kilit([(-30, 70, -0.04), (0, 82, 0.05), (36, 76, 0.08), (60, 60, 0.11), (72, 52, 0.2)], 4.3, 2.0, n=13))
-    P.append(kilit([(-80, 62, -0.04), (-40, 84, 0.05), (16, 84, 0.07), (46, 70, 0.1), (56, 62, 0.2)], 4.1, 1.9, n=13))
-    P.append(kilit([(150, 66, -0.04), (100, 80, 0.05), (40, 80, 0.06), (8, 72, 0.1), (-4, 64, 0.2)], 4.0, 1.9, n=12))
-    P.append(kilit([(200, 72, -0.04), (240, 76, 0.05), (290, 70, 0.07), (318, 58, 0.1), (326, 50, 0.2)], 4.0, 1.9, n=12))
+    # --- tepe: arkadaki girdaptan öne ve yanlara yatan kabarık katmanlar (uçları aşağı-dışa)
+    P.append(kilit([(180, 62, -0.04), (180, 82, 0.05), (20, 82, 0.07), (30, 64, 0.08), (40, 50, 0.1), (46, 42, 0.18)], 4.4, 2.0, n=14))
+    P.append(kilit([(140, 64, -0.04), (120, 82, 0.05), (70, 76, 0.06), (80, 58, 0.08), (86, 46, 0.18)], 4.2, 1.9, n=13))
+    P.append(kilit([(220, 64, -0.04), (240, 82, 0.05), (290, 76, 0.06), (282, 58, 0.08), (276, 46, 0.18)], 4.2, 1.9, n=13))
+    P.append(kilit([(200, 70, -0.04), (300, 84, 0.05), (336, 70, 0.07), (332, 56, 0.09), (326, 46, 0.18)], 4.0, 1.9, n=12))
+    # tepe kıvrımı: üstte sağa kalkan küçük uç (paftadaki tepe perçemi)
+    P.append(kilit([(-30, 78, -0.04), (0, 86, 0.06), (40, 84, 0.09), (62, 80, 0.12)], 3.4, 1.6, n=10))
     # --- sol yan (-X): dışa ve aşağı yatan katlar, uçları dışa kalkık
     for az0, el0, g in ((-56, 50, 3.9), (-70, 26, 3.7), (-92, 6, 3.4), (-116, 40, 3.8), (-126, 10, 3.6)):
         P.append(kilit([(az0, el0, -0.04), (az0 - 14, el0 - 12, 0.02), (az0 - 24, el0 - 22, 0.05), (az0 - 30, el0 - 28, 0.08),
-                        (az0 - 32, el0 - 31, 0.18)], g, 1.8, n=12, burgu=-0.25))
+                        (az0 - 32, el0 - 31, 0.24)], g, 1.9, n=12, burgu=-0.25, uc=0.2))
     # --- sağ yan (+X)
     for az0, el0, g in ((62, 44, 3.9), (76, 22, 3.7), (92, 4, 3.4), (116, 42, 3.8), (126, 12, 3.6)):
         P.append(kilit([(az0, el0, -0.04), (az0 + 14, el0 - 12, 0.02), (az0 + 24, el0 - 22, 0.05), (az0 + 30, el0 - 28, 0.08),
-                        (az0 + 32, el0 - 31, 0.18)], g, 1.8, n=12, burgu=0.25))
+                        (az0 + 32, el0 - 31, 0.24)], g, 1.9, n=12, burgu=0.25, uc=0.2))
     # --- arka: aşağı inen, uçları dışa kalkan katmanlar (üç sıra)
     for i, az in enumerate((142, 168, 194, 218)):
         s = 1 if i % 2 else -1
         P.append(kilit([(az, 56, -0.04), (az + s * 7, 40, 0.02), (az + s * 12, 26, 0.05), (az + s * 15, 17, 0.09), (az + s * 16, 13, 0.2)],
-                       4.0, 1.9, n=12, burgu=0.2 * s))
+                       4.7, 2.1, kivrim=0.32, n=12, burgu=0.2 * s, uc=0.15))
     for i, az in enumerate((130, 156, 180, 204, 230)):
         s = -1 if i % 2 else 1
         P.append(kilit([(az, 22, -0.04), (az + s * 6, 6, 0.02), (az + s * 10, -10, 0.05), (az + s * 13, -20, 0.09), (az + s * 14, -25, 0.2)],
-                       4.0, 1.9, n=12, burgu=0.2 * s))
+                       4.7, 2.1, kivrim=0.32, n=12, burgu=0.2 * s, uc=0.16))
     for i, az in enumerate((146, 168, 192, 214)):
         s = 1 if i % 2 else -1
         P.append(kilit([(az, -14, -0.04), (az + s * 4, -30, 0.02), (az + s * 7, -45, 0.04), (az + s * 9, -54, 0.08), (az + s * 10, -58, 0.16)],
-                       3.6, 1.7, n=11, burgu=0.15 * s))
+                       4.3, 1.9, kivrim=0.3, n=11, burgu=0.15 * s))
     # --- taç (tepe arkası) girdabı
-    for az in (110, 180, 250):
-        P.append(kilit([(az, 84, -0.04), (az + 30, 70, 0.04), (az + 46, 56, 0.07), (az + 52, 48, 0.16)], 3.8, 1.8, n=11))
+    for az in (120, 200, 260):
+        P.append(kilit([(az, 76, -0.04), (az + 26, 68, 0.04), (az + 40, 58, 0.07), (az + 46, 50, 0.16)], 3.8, 1.8, n=11))
     # kontur kaynağı: perçemler + taban birleşiminin zarfı (yalnız dış siluet çizgisi; perçem iç kenarlarında çizgi olmaz)
     taban = [o for o, _ in A._parca['bas'] if o.name.startswith('sac_taban')]
     zarf = Y.sac_zarf(P + taban, 'sac_zarf', voksel=0.85, yumusat=(0.6, 6), hedef=1400)
@@ -329,13 +337,13 @@ def kostum_kur():
         ad = 'sag' if yon > 0 else 'sol'
         o = A.kutu('e', (yon * 10.75, 60.6, 0.1), (6.0, 1.1, 6.6), 'altin', 'govde', yr=0.45, don=(0, 0, -yon * 0.36), ozel=True)
         A.ozel_birlestir([o], f'kostum2_omuz_{ad}', (yon * 10.75, 60.6, 0.1), gizli=1, kostum=2)
-        xe = yon * 12.45
+        xe = yon * 14.9
         o = A.loft('m', [A.dikey(40.4, 2.15, 2.15, xe, 0.15), A.dikey(40.8, 2.55, 2.55, xe, 0.15), A.dikey(42.4, 2.6, 2.6, xe, 0.15),
                          A.dikey(42.8, 2.25, 2.25, xe, 0.15)], 'altin', A.yan_ad('dirsek', yon), seg=12, ozel=True)
         A.ozel_birlestir([o], f'kostum2_manset_{ad}', (xe, 41.6, 0.15), gizli=1, kostum=2)
-        X = yon * 5.6
-        o = A.loft('b', [A.dikey(15.0, 4.25, 4.6, X, 0.2), A.dikey(15.4, 4.6, 4.95, X, 0.2), A.dikey(17.2, 4.7, 5.05, X, 0.2),
-                         A.dikey(17.6, 4.4, 4.75, X, 0.2)], 'altin', A.yan_ad('diz', yon), seg=16, ozel=True)
+        X = yon * 6.3
+        o = A.loft('b', [A.dikey(15.0, 4.85, 5.2, X, 0.3), A.dikey(15.4, 5.2, 5.55, X, 0.3), A.dikey(17.2, 5.3, 5.65, X, 0.3),
+                         A.dikey(17.6, 5.0, 5.35, X, 0.3)], 'altin', A.yan_ad('diz', yon), seg=16, ozel=True)
         A.ozel_birlestir([o], f'kostum2_bot_{ad}', (X, 16.3, 0.2), gizli=1, kostum=2)
     dug = []
     for sut in (-2.7, 2.7):
@@ -353,15 +361,15 @@ def kostum_kur():
         p = [A.kure('z', (yon * 11.2, 60.6, 0.1), (5.6, 2.8, 6.3), 'altin', 'govde', don=(0, 0, -yon * 0.42), seg=10, halka_sayi=6, ozel=True),
              A.kure('z2', (yon * 13.4, 58.0, 0.1), (3.2, 1.7, 5.0), 'altin', 'govde', don=(0, 0, -yon * 0.75), seg=8, halka_sayi=5, ozel=True)]
         A.ozel_birlestir(p, f'kostum3_omuz_{ad}', (yon * 11.2, 60.2, 0.1), gizli=1, kostum=3)
-        xe = yon * 12.3
+        xe = yon * 14.5
         o = A.loft('m', [A.dikey(41.6, 2.3, 2.3, xe, 0.15), A.dikey(42.1, 2.75, 2.75, xe, 0.15), A.dikey(44.6, 2.85, 2.85, xe, 0.15),
                          A.dikey(45.1, 2.45, 2.45, xe, 0.15)], 'altin', A.yan_ad('dirsek', yon), seg=12, ozel=True)
         A.ozel_birlestir([o], f'kostum3_manset_{ad}', (xe, 43.3, 0.15), gizli=1, kostum=3)
-        X = yon * 5.6
-        k = [A.kure('k', (X, 21.0, 4.6), (3.3, 3.6, 1.3), 'altin', A.yan_ad('diz', yon), seg=10, halka_sayi=7, ozel=True)]
-        A.ozel_birlestir(k, f'kostum3_diz_{ad}', (X, 21.0, 4.6), gizli=1, kostum=3)
-        b = A.loft('bt', [A.dikey(5.0, 4.15, 4.5, X, 0.2), A.dikey(5.5, 4.5, 4.85, X, 0.2), A.dikey(7.2, 4.5, 4.85, X, 0.2),
-                          A.dikey(7.7, 4.15, 4.5, X, 0.2)], 'altin', A.yan_ad('diz', yon), seg=16, ozel=True)
+        X = yon * 6.3
+        k = [A.kure('k', (X, 21.0, 4.85), (3.4, 3.7, 1.3), 'altin', A.yan_ad('diz', yon), seg=10, halka_sayi=7, ozel=True)]
+        A.ozel_birlestir(k, f'kostum3_diz_{ad}', (X, 21.0, 4.85), gizli=1, kostum=3)
+        b = A.loft('bt', [A.dikey(5.0, 4.6, 4.95, X, 0.3), A.dikey(5.5, 4.95, 5.3, X, 0.3), A.dikey(7.2, 4.95, 5.3, X, 0.3),
+                          A.dikey(7.7, 4.6, 4.95, X, 0.3)], 'altin', A.yan_ad('diz', yon), seg=16, ozel=True)
         A.ozel_birlestir([b], f'kostum3_bot_{ad}', (X, 6.4, 0.2), gizli=1, kostum=3)
     v = []
     for yon in (-1, 1):

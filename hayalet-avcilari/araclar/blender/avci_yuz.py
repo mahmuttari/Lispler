@@ -4,8 +4,8 @@ Bütün konumlar OYUN koordinatıdır (x yan, y yukarı, +z ön; Sag = +X). Par�
 (bitir() birleştirir) ya da ozel=True ile adlı düğüm olur (göz). Doku yok: her şey geometri + düz malzeme rengi.
 
 API (hepsi parametreli; varsayılanlar Kinkin ölçüsündedir, ~95 birim boy):
-  Kafa(cy, ry, rx, zon, zarka, cz=0, cene=0.36, p_on=2.4)
-        Stilize kafa: yanaklı, çeneye daralan, belirgin çeneli süperelips kesitli loft.
+  Kafa(cy, ry, rx, zon, zarka, cz=0, cene=0.16, p_on=2.4, alt_us=2.5)
+        Stilize kafa: yanaklı, çeneye daralan (alt yarı süperelips; alt_us büyük = köşeli çene, cene = uçta daralma), belirgin çeneli loft.
         .z(x, y) ön yüzey derinliği   .nokta(x, y, kay=0) yüzey noktası (+normal yönünde kay)   .normal(x, y)
         .yari(y) -> (rx, zon, zarka, dz) o yükseklikteki kesit
         .cikinti(merkez, r, h, yon=None)  yüzey şişkinliği/çukuru (burun, yanak, çene, göz çukuru); kur()'dan ÖNCE
@@ -126,19 +126,25 @@ def uc_yuvarla(r0, ic=0.1, dis=0.1, incel=0.2):
 # ---------------------------------------------------------------- kafa
 class Kafa:
     """Stilize kafa. cy merkez yüksekliği, ry yarı boy (çene ucu cy-ry), rx en geniş yarı en (yanak), zon/zarka ön/arka derinlik.
-    cene: çene ucundaki genişlik oranı (küçük = sivri çene); p_on: ön yüz süperelips üssü (büyük = düz yüz)."""
+    cene: çene ucuna doğru ek daralma, alt_us: alt yarının süperelips üssü; p_on: ön yüz süperelips üssü (büyük = düz yüz)."""
 
-    def __init__(self, cy, ry, rx, zon, zarka, cz=0.0, cene=0.36, p_on=2.4, p_arka=2.0, cene_one=0.10):
+    def __init__(self, cy, ry, rx, zon, zarka, cz=0.0, cene=0.16, p_on=2.4, p_arka=2.0, cene_one=0.10, alt_us=2.5):
         self.cy, self.ry, self.rx, self.zon, self.zarka, self.cz = cy, ry, rx, zon, zarka, cz
-        self.cene, self.p_on, self.p_arka, self.cene_one = cene, p_on, p_arka, cene_one
+        self.cene, self.p_on, self.p_arka, self.cene_one, self.alt_us = cene, p_on, p_arka, cene_one, alt_us
         self.cikintilar = []
 
     def yari(self, y):
         v = max(-1.0, min(1.0, (y - self.cy) / self.ry))
         s = math.sqrt(max(0.0, 1 - v * v))
         alt = _ss(0.12, 1.0, -v)                      # 0 üstte, 1 çene ucunda
-        rx = self.rx * s ** 0.8 * (1 - (1 - self.cene) * 0.55 * alt ** 1.4)
-        zon = self.zon * s ** 0.72 * (1 - 0.18 * alt)
+        if v < 0:                                     # alt yarı süperelips: yanaklı, yuvarlak (U) çene hattı
+            n = self.alt_us
+            b = (1 - abs(v) ** n) ** (1 / n)
+            rx = self.rx * b * (1 - self.cene * alt ** 1.5)
+            zon = self.zon * (1 - abs(v) ** 2.3) ** (1 / 2.3) * (1 - 0.12 * alt)
+        else:
+            rx = self.rx * s ** 0.8
+            zon = self.zon * s ** 0.72
         zarka = self.zarka * s ** 0.9 * (1 - 0.38 * alt)
         dz = self.cz + self.zon * self.cene_one * alt  # çene öne çıkar
         return rx, zon, zarka, dz
@@ -391,7 +397,7 @@ def kulak(kafa, yon, y, eklem, boy=6.4, en=3.6, kalin=1.3, dis=2.4, z_kay=-0.6, 
         u = math.cos(th) * en * 0.42              # fw
         v = math.sin(th) * boy * 0.44             # up
         pts.append(c + out * (kalin * 0.32) + fw * u + up * v)
-    nes.append(tup2('kulak_kenar', pts, uc_yuvarla(0.42, 0.18, 0.25, 0.25), mat, eklem, yan_f=lambda p, t: out, genis=0.85,
+    nes.append(tup2('kulak_kenar', pts, uc_yuvarla(0.55, 0.18, 0.25, 0.25), mat, eklem, yan_f=lambda p, t: out, genis=0.85,
                     yassi=1.0, n=12, kenar=6, kontur=False))
     pts = []
     for i in range(6):
@@ -423,8 +429,8 @@ def percem(ad, noktalar, genis, kalin, merkez, eklem='bas', mat='sac', n=11, ken
     Kesit eni hacim merkezinden dışa yöne diktir (şerit kafaya yatık durur); kivrim kenarları içe büker; burgu (rad) uca doğru döndürür."""
     eg = A._catmull(noktalar, n)
     mz = Vector(merkez)
-    wf = wf or (lambda t: (0.72 + 0.28 * min(1.0, t / 0.18)) * (1 + 0.25 * math.sin(math.pi * t)) * (1 - t) ** 0.7)
-    tf = tf or (lambda t: (0.55 + 0.45 * min(1.0, t / 0.2)) * (0.22 + 0.78 * (1 - t) ** 0.55))
+    wf = wf or (lambda t: (0.75 + 0.25 * min(1.0, t / 0.18)) * (1 + 0.3 * math.sin(math.pi * t)) * (1 - t) ** 0.65)
+    tf = tf or (lambda t: (0.6 + 0.4 * min(1.0, t / 0.2)) * (0.35 + 0.65 * (1 - t) ** 0.6))
     sira = []
     for i, p in enumerate(eg):
         t = i / (n - 1)
@@ -573,8 +579,8 @@ def parcaya_ekle(o, eklem, kontur=True):
 
 
 # ---------------------------------------------------------------- el
-def el(eklem, yon, bilek, mat='ten', avuc_boy=4.1, avuc_en=3.9, avuc_kalin=1.75, parmak_boy=(3.4, 3.8, 3.6, 2.9),
-       parmak_r=(0.52, 0.55, 0.52, 0.45), kivrim=(0.22, 0.36, 0.30), bas_parmak=3.2, yay=0.06):
+def el(eklem, yon, bilek, mat='ten', avuc_boy=4.4, avuc_en=4.3, avuc_kalin=2.0, parmak_boy=(3.6, 4.0, 3.8, 3.1),
+       parmak_r=(0.6, 0.63, 0.6, 0.52), kivrim=(0.22, 0.36, 0.30), bas_parmak=3.2, yay=0.06):
     """Açık, rahat el: avuç gövdeye (-yon X) bakar, parmaklar aşağı; işaret parmağı önde (+Z), başparmak önde ayrı.
     bilek: bilek eklemi oyun konumu. Dönüş: avuç merkezi (silah tutamağı için)."""
     B = Vector(bilek)

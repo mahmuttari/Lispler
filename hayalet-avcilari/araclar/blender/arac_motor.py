@@ -31,12 +31,12 @@ from arac_ortak import Kova, Kutle, M, Z2X, Z2Y, yon_don, bos, ebeveyn, sgn  # n
 CIKTI = os.path.join(O.MODEL_KLASOR, 'arac-motor.glb')
 
 WR, WG = 7.0, 6.4                 # motor tekerleği
-XF, XR = 19.0, -18.2              # ön / arka motor tekerleği x
-SR, SG = 5.0, 5.8                 # sepet tekerleği
-SX, SYW = -14.0, 26.0             # sepet tekerleği x, y
-SY = 19.2                         # sepet gövdesi merkez y
-SEP_X = -10.8                     # sepet gövdesi merkez x
-LAMBA = (4.0, SY - 0.6, 10.4)     # sepet far pivotu
+XF, XR = 18.6, -17.6              # ön / arka motor tekerleği x
+SR, SG = 6.2, 5.2                 # sepet tekerleği
+SX, SYW = -15.8, 25.2             # sepet tekerleği x, y
+SY = 17.0                         # sepet gövdesi merkez y
+SEP_X = -8.8                     # sepet gövdesi merkez x
+LAMBA = (4.4, SY, 12.6)     # sepet far pivotu
 
 
 def malzemeler():
@@ -56,7 +56,7 @@ def malzemeler():
         'sari': O.malzeme('sari', '#fde047', 0.2, 0.0, isik='#fde047', isik_guc=2.0),
         'stop': O.malzeme('stop', '#e63a2c', 0.3, 0.0, isik='#ef4444', isik_guc=0.8),
         'turuncu': O.malzeme('turuncu', '#f5821c', 0.36),
-        'cam': O.malzeme('cam', '#a9d9ef', 0.06, 0.0, alfa=0.45),
+        'cam': O.malzeme('cam', '#a9d9ef', 0.06, 0.0, alfa=0.8),
     }
 
 
@@ -70,8 +70,11 @@ def halka_yol(cx, cy, z, a, b, n, N=40):
 
 
 # sepet gövdesi (pembe tekne) ve skuter arka kasası: süper elips loftlar
-SEPET = Kutle([(5.2, SEP_X + 0.5, 11.2, 8.8, 3.0), (7.4, SEP_X + 0.3, 12.6, 10.2, 3.0), (11.2, SEP_X, 12.8, 10.6, 2.9),
-               (14.4, SEP_X - 0.4, 12.0, 10.0, 2.7), (16.6, SEP_X - 0.8, 10.4, 8.4, 2.5), (17.6, SEP_X - 1.0, 8.4, 6.4, 2.3)])
+SEPET = Kutle([(5.2, SEP_X + 0.5, 13.0, 7.6, 3.0), (7.4, SEP_X + 0.3, 14.6, 9.0, 3.0), (11.2, SEP_X, 15.0, 9.2, 2.9),
+               (14.4, SEP_X - 0.4, 14.0, 8.7, 2.7), (16.6, SEP_X - 0.8, 11.8, 7.4, 2.5), (17.6, SEP_X - 1.0, 9.6, 5.6, 2.3)])
+# ön kalkan (ince, geriye yatık bacak siperi)
+KALKAN = Kutle([(5.0, 8.8, 1.8, 5.6, 2.6), (10.0, 9.8, 2.0, 6.0, 2.6), (16.0, 11.8, 2.3, 6.4, 2.6), (22.0, 13.6, 2.7, 6.8, 2.6),
+                (24.6, 14.8, 2.9, 6.6, 2.4)])
 KASA = Kutle([(8.0, -14.5, 7.6, 6.4, 2.8), (12.0, -14.0, 9.0, 7.8, 2.8), (17.0, -13.4, 9.2, 8.4, 2.7),
               (21.0, -12.6, 8.4, 7.6, 2.5), (23.2, -12.0, 6.6, 6.0, 2.3)])
 
@@ -82,16 +85,16 @@ def govde(K, mz):
 
     # ================= sepet
     K.ekle(g, pem, SEPET.bm(SEPET.zler(1), 30), M((0, SY, 0)), 0.6)
-    K.boru(g, halka_yol(SEP_X - 0.9, SY, 17.0, 10.8, 8.4, 2.7), 1.5, pem, 0, 10, kapali=True)                # pembe üst kenar
-    K.boru(g, halka_yol(SEP_X + 0.3, SY, 6.3, 13.0, 10.8, 3.0), 2.1, nan, 0, 10, kapali=True)       # nane etek
-    K.kemer(g, (SX, SYW + 0.3, SR), SR + 1.7, 2.6, SG + 1.0, -10, 190, nan, adim=8)           # sepet tekerleği çamurluğu
+    K.boru(g, halka_yol(SEP_X - 0.9, SY, 17.0, 11.8, 7.3, 2.7), 1.5, pem, 0, 10, kapali=True)                # pembe üst kenar
+    K.boru(g, halka_yol(SEP_X + 0.3, SY, 6.3, 15.4, 9.8, 3.0), 2.1, nan, 0, 10, kapali=True)       # nane etek
+    K.kemer(g, (SX, SYW + 0.3, SR), SR + 1.4, 2.6, SG + 1.0, -10, 190, nan, adim=8)           # sepet tekerleği çamurluğu
     # koltuk (dikişli deri) ve sırt
-    K.kutu(g, (10.0, 11.0, 3.0), (SEP_X - 0.6, SY, 18.8), deri, 1.4, seg=4)
-    K.kutu(g, (3.2, 11.0, 7.4), (SEP_X - 6.8, SY, 21.8), deri, 1.4, don=(0, math.radians(-10), 0), seg=4)
-    for dy in (-3.4, -1.1, 1.1, 3.4):
-        K.kutu(g, (0.5, 0.6, 5.4), (SEP_X - 8.0, SY + dy, 21.9), mz['deri_koyu'], 0.2, don=(0, math.radians(-10), 0), seg=1)
+    K.kutu(g, (7.4, 9.4, 3.0), (SEP_X - 5.2, SY, 18.8), deri, 1.4, seg=4)
+    K.kutu(g, (3.2, 9.4, 7.4), (SEP_X - 7.4, SY, 21.8), deri, 1.4, don=(0, math.radians(-10), 0), seg=4)
+    for dy in (-2.6, -0.9, 0.9, 2.6):
+        K.kutu(g, (0.5, 0.6, 5.4), (SEP_X - 8.6, SY + dy, 21.9), mz['deri_koyu'], 0.2, don=(0, math.radians(-10), 0), seg=1)
     # krom korkuluk
-    ry = 9.8
+    ry = 7.5
     K.boru(g, [(SEP_X + 11.0, SY - ry, 18.6), (SEP_X + 5.0, SY - ry, 22.2), (SEP_X - 8.0, SY - ry, 23.0), (SEP_X - 8.6, SY - ry, 19.8),
                (SEP_X - 8.6, SY + ry, 19.8), (SEP_X - 8.0, SY + ry, 23.0), (SEP_X + 5.0, SY + ry, 22.2), (SEP_X + 11.0, SY + ry, 18.6)],
            0.95, krom, 4.0, 8, uc='yuvarlak', kontur=0.25)
@@ -102,12 +105,12 @@ def govde(K, mz):
         yy = SY + SEPET.yan(dx, dz, 1).y
         K.civata(g, (dx, yy + 0.3, dz), (0, 1, 0), metal, 0.65, 0.5, 6)
     # arka panel perçinleri
-    for dy in (-5.5, 5.5):
+    for dy in (-4.0, 4.0):
         for dz in (8.8, 13.5):
             x = SEPET.on(dy, dz, -1)
             K.civata(g, (x.x - 0.3, SY + dy, dz), (-1, 0, 0), metal, 0.65, 0.5, 6)
     # anten (koyu çubuk + turuncu top), sepet arka dış köşesi
-    ax, ay = SEP_X - 10.6, SY + 6.4
+    ax, ay = SEP_X - 12.0, SY + 6.6
     K.kutu(g, (2.0, 2.0, 1.6), (ax, ay, 14.6), gk, 0.6, seg=1)
     K.donel(g, A.yuv_profil(0, 0.55, 0, 9.6, 0.2, 1), gk, M((ax, ay, 15.2)), 8)
     K.kure(g, (ax, ay, 25.0), 1.55, mz['turuncu'], seg=12, halka=8)
@@ -123,30 +126,31 @@ def govde(K, mz):
     K.kutu(g, (13.0, 9.0, 1.8), (6.0, 0, 7.8), nan, 0.8, seg=3)                             # zemin
     K.kure(g, (-0.5, 0, 14.0), 1.0, nan, (4.6, 7.0, 7.2), 12, 8)                             # iç siperlik
     # ön gövde (pembe yuvarlak siperlik) + far
-    K.kure(g, (16.6, 0, 22.8), 1.0, pem, (5.6, 8.4, 8.6), 20, 12, kontur=0.5, don=(0, math.radians(-10), 0))
-    K.kure(g, (13.8, 0, 14.6), 1.0, pem, (5.8, 7.8, 8.8), 20, 11, kontur=0.5, don=(0, math.radians(14), 0))
-    p = Vector((21.4, 0, 24.4))
+    K.kure(g, (15.8, 0, 25.4), 1.0, pem, (4.9, 7.2, 5.6), 20, 12, kontur=0.5, don=(0, math.radians(-8), 0))
+    K.ekle(g, pem, KALKAN.bm(KALKAN.zler(1), 24), None, 0.5)
+    p = Vector((20.8, 0, 25.4))
     K.tor(g, tuple(p), Z2X, 3.6, 1.0, nan, 18, 7)
     K.kubbe(g, tuple(p - Vector((0.6, 0, 0))), Z2X, 3.3, 2.4, mz['sari'], 16, 5, 0.6)
-    for dy, dz in ((-4.6, 18.5), (4.6, 18.5), (0.0, 14.6)):
-        K.civata(g, (18.9, dy, dz), (1, 0, 0), metal, 0.6, 0.5, 6)
+    for sy in (1, -1):
+        K.civata(g, (15.6, sy * 7.0, 24.0), (0, sy, 0), metal, 0.7, 0.5, 6)
+        K.civata(g, (12.4, sy * 6.3, 15.0), (0, sy, 0), metal, 0.6, 0.5, 6)
     # çatal (pembe) ve ön çamurluk
     for sy in (1, -1):
-        K.boru(g, [(17.6, sy * 4.5, 20.5), (18.6, sy * 4.5, 12.0), (XF, sy * 4.2, WR)], 1.25, pem, 3.0, 8, uc='duz')
+        K.boru(g, [(18.2, sy * 4.5, 21.5), (18.8, sy * 4.5, 12.0), (XF, sy * 4.2, WR)], 1.25, pem, 3.0, 8, uc='duz')
     K.kemer(g, (XF, 0, WR), WR + 1.7, 2.6, WG + 1.4, -18, 150, nan, kontur=0.45, adim=9)
     # gidon: krom boru, siyah tutacaklar, aynalar
-    K.boru(g, [(15.0, 0, 28.8), (7.0, 0, 28.6)], 0.8, krom, 0, 8, uc='duz')
-    K.boru(g, [(6.0, -9.0, 28.2), (5.4, 0, 28.6), (6.0, 9.0, 28.2)], 0.85, krom, 2.0, 8, uc='duz')
+    K.boru(g, [(14.0, 0, 28.6), (6.2, 0, 28.6)], 1.1, krom, 0, 8, uc='duz')
+    K.boru(g, [(5.2, -9.0, 28.2), (4.6, 0, 28.6), (5.2, 9.0, 28.2)], 0.85, krom, 2.0, 8, uc='duz')
     for sy in (1, -1):
-        K.boru(g, [(6.0, sy * 8.0, 28.2), (6.3, sy * 12.4, 28.0)], 1.35, gk, 0, 8, uc='yuvarlak', kontur=0.3)
-        K.boru(g, [(6.0, sy * 9.0, 28.5), (5.0, sy * 10.4, 31.5), (4.4, sy * 10.8, 34.2)], 0.45, krom, 0, 6, uc='duz')
-        K.donel(g, A.yuv_profil(0, 2.7, 0, 0.7, 0.25, 1), gri, M((4.0, sy * 10.9, 34.9), Z2X.inverted()), 16, False, 0.2)
-        K.donel(g, A.yuv_profil(0, 2.2, 0.5, 0.9, 0.15, 1), krom, M((4.0, sy * 10.9, 34.9), Z2X.inverted()), 14)
+        K.boru(g, [(5.2, sy * 8.0, 28.2), (5.5, sy * 12.2, 28.0)], 1.55, gk, 0, 8, uc='yuvarlak', kontur=0.3)
+        K.boru(g, [(5.2, sy * 9.0, 28.5), (4.4, sy * 10.4, 31.5), (3.8, sy * 10.8, 33.8)], 0.45, krom, 0, 6, uc='duz')
+        K.donel(g, A.yuv_profil(0, 3.0, 0, 0.8, 0.25, 1), gri, M((3.4, sy * 10.9, 34.4), Z2X.inverted()), 16, False, 0.2)
+        K.donel(g, A.yuv_profil(0, 2.5, 0.5, 1.0, 0.15, 1), krom, M((3.4, sy * 10.9, 34.4), Z2X.inverted()), 14)
     # ön cam (çerçeveli, geriye yatık)
-    don = (0, math.radians(35), 0)
-    K.kutu(g, (0.7, 11.0, 7.6), (11.6, 0, 31.8), mz['cam'], 0.3, don=don, seg=2)
-    K.kutu(g, (1.1, 11.8, 1.1), (13.6, 0, 28.8), krom, 0.4, don=don, seg=2)
-    K.kutu(g, (1.1, 11.8, 1.1), (9.4, 0, 35.0), krom, 0.4, don=don, seg=2)
+    don = (0, math.radians(33), 0)
+    K.kutu(g, (0.7, 10.4, 7.6), (11.0, 0, 32.8), mz['cam'], 0.3, don=don, seg=2)
+    K.kutu(g, (1.1, 11.2, 1.1), (13.1, 0, 29.6), krom, 0.4, don=don, seg=2)
+    K.kutu(g, (1.1, 11.2, 1.1), (8.9, 0, 36.0), krom, 0.4, don=don, seg=2)
     # arka: stop, egzoz
     K.kutu(g, (1.2, 5.6, 4.8), (-21.2, 0, 17.6), mz['stop'], 0.9, seg=3)
     K.kure(g, (-20.4, -5.6, 17.6), 0.9, mz['turuncu'], seg=8, halka=6)
@@ -162,7 +166,7 @@ def lamba(K, mz):
     g = 'silah'
     px, py, pz = LAMBA
     K.silindir_x(g, px - 0.2, px + 1.6, 3.7, mz['gri'], (py, pz), 0.5, 0.3, 18)
-    K.halka_x(g, px + 1.2, px + 2.5, 2.9, 4.2, mz['krom'], (py, pz), 0.4, None, 18)
+    K.halka_x(g, px + 1.2, px + 2.5, 2.7, 3.7, mz['krom'], (py, pz), 0.4, None, 18)
     K.kubbe(g, (px + 1.8, py, pz), Z2X, 3.0, 2.0, mz['sari'], 16, 5, 0.6)
 
 

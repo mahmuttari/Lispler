@@ -8,6 +8,11 @@ gpt kullan, yerel oturumu kullan"*.
 > Devam eden işi bozma."* Bu listedeki **bütün** paftalar Chrome'da chatgpt.com sohbetinde ürettirilir. Oyun koduna (`www/`, `test/`)
 > dokunulmaz (bulutta Evren görevleri yazılıyor); yalnız PNG ve DURUM.md commit edilir, `git pull --no-rebase` sonra push.
 
+> **EN ÖNCE — MESHY 3B KARAKTER PİLOTU (3 Aralık 2026, kullanıcı: "Yine pencereden API'siz çalışırız"):** Karakterlerin 3B
+> modelleri Chrome'da meshy.ai web uygulamasıyla üretilir. Ayrıntılı adımlar, ayarlar ve bütçe sınırları **`araclar/MESHY-PENCERE-SIRA.md`**
+> dosyasında. Girdiler `gorsel/meshy-girdi/<kod>/` altında; çıktılar `gorsel/hammeshy/<kod>.glb` ve `DURUM.md`. **Önce yalnız Kinkin**,
+> sonra dur ve bildir. Aboneliği kullanıcı kendisi alır; yerel Claude ödeme yapmaz. Oyun koduna dokunma.
+>
 0. **Z02–Z07 (EN ÖNCE, HEMEN; Z01 yapıldı ve kullanıcı onayladı, 26 Kasım 2026: "zeminleri neden ChatGPT'ye ürettirmiyorsun"):** `CHATGPT-ISTEMI-ZEMIN.md` — zemin süsleri ve yollar ("donatılar zemin
    ile uyum içinde olsun, kenarlarda çimenler kayalarla, zeminde yollar ... harita zeminlerini çevre ile uyumlu hale getirelim").
    Z04: patika ayrımlarına tabelalar (yazısız) ve yol kenarı taş/çimen süsleri ("yollar kaotik, patika gibi olmalı").

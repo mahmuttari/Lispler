@@ -73,13 +73,16 @@ _ml = re.search(r'const AVCI_GLB = \{([^}]*)\};', _ujs)
 assert _ml, 'uc-avci.js AVCI_GLB listesi bulunamadı'
 assert 'window.MODEL_PAKET[ad]' in _ujs, 'uc-avci.js avcı GLB yükleyicisi paketi okumuyor'
 AVCI_LISTE = set(re.findall(r'(\w+)\s*:\s*true', _ml.group(1)))
+# Kostüme göre ayrı dosyalar (AVCI_GLB_DOSYA: kinkin kostüm 2/3 -> avci-kinkin-blender) de pakete girer
+_md2 = re.search(r'const AVCI_GLB_DOSYA = \{(.*?)\};', _ujs, re.S)
+AVCI_DOSYA_EK = set(re.findall(r'"(avci-[\w-]+)"', _md2.group(1))) if _md2 else set()
 AVCI_PAKETTE = []
 if os.path.isdir(_md):
     _mp = {}
     for _f in sorted(os.listdir(_md)):
         if not _f.endswith('.glb'): continue
         if _f.startswith('avci-'):
-            if _f[len('avci-'):-4] not in AVCI_LISTE:
+            if _f[len('avci-'):-4] not in AVCI_LISTE and _f[:-4] not in AVCI_DOSYA_EK:
                 os.remove(os.path.join(_md, _f)); continue
             AVCI_PAKETTE.append(_f[:-4])
         _veri = open(os.path.join(_md, _f), 'rb').read()

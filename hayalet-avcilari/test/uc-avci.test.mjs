@@ -105,7 +105,9 @@ try {
     const kutle = (d) => { let sol = 0, sag = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 128) { if (x < W / 2) sol++; else sag++; } return { sol, sag }; };
     const on = ciz(0, 'c-on'), arka = ciz(Math.PI, 'c-arka');
     const sag = ciz(Math.PI / 2, 'c-sag'), sol = ciz(-Math.PI / 2, 'c-sol');
-    return { farkOnArka: fark(on, arka), sag: kutle(sag), sol: kutle(sol) };
+    // Yatay ayna: sağ profilin yatay çevrilmişi, sol profile düz halinden daha yakın olmalı (kütle dengesi ~%50 olan modellerde yarı kütle ölçüsü kararsızdır)
+    const cevir = (d) => { const o = new Uint8ClampedArray(d.length); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, j = (y * W + (W - 1 - x)) * 4; for (let k = 0; k < 4; k++) o[i + k] = d[j + k]; } return o; };
+    return { farkOnArka: fark(on, arka), sag: kutle(sag), sol: kutle(sol), aynaFark: fark(cevir(sag), sol), duzFark: fark(sag, sol) };
   });
   sina('aci 0 ile π farklı görüntü verir (ön/arka)', () => {
     assert.ok(yon.farkOnArka > 300, `fark=${yon.farkOnArka}`);
@@ -113,8 +115,7 @@ try {
   sina('aci π/2 ile -π/2 yatay ayna: sağ/sol piksel kütlesi yer değiştirir', () => {
     // AVC1: kütlenin hangi yarıda ağır olduğu modele bağlıdır (kod iskeletinde silah/gövde önde, GLB Kinkin'de saç arkada); sınanan şey ayna:
     // iki yönde ağır yarı zıt tarafa düşer ve iki kütle benzerdir.
-    assert.ok(yon.sag.sag !== yon.sag.sol && yon.sol.sol !== yon.sol.sag, JSON.stringify(yon));
-    assert.ok((yon.sag.sag > yon.sag.sol) === (yon.sol.sol > yon.sol.sag), `ayna değil: ${JSON.stringify(yon)}`);
+    assert.ok(yon.aynaFark < yon.duzFark, `ayna değil: ${JSON.stringify(yon)}`);
     assert.ok(Math.abs(yon.sag.sag - yon.sol.sol) < Math.max(yon.sag.sag, yon.sag.sol) * 0.25, `${yon.sag.sag} / ${yon.sol.sol}`);
   });
 

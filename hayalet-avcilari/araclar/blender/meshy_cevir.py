@@ -35,13 +35,12 @@ KOK = A.KOK
 
 # ---------------------------------------------------------------- karaktere özgü ayarlar (yeni karakter = yeni satır)
 AYAR_VARSAYILAN = dict(
-    boy=99.0,               # oyun birimi (saç dahil toplam boy); şimdiki Blender modeli ~99, kod iskeleti ~108
+    boy=98.0,               # oyun birimi (saç dahil toplam boy); şimdiki Blender modeli ~99, kod iskeleti ~108
     kol_aci=(14.0, 15.0),   # düşeyden derece: üst kol, ön kol (şimdiki Blender modelinde omuz->dirsek 14, dirsek->el 15)
     bacak_aci=0.0,          # düşeyden derece (bacaklar dik)
     goz=(0.083, 1.311),     # |x|, z metre (ham model; boş düğüm, kırpma şimdilik yok); yüzeye ışın atılarak ön yüze oturur
     doku=1024,              # baseColor kenar px
     fazla_parmak=True,
-    parmak_kes=0.06,        # metre: bileğe bu uzaklıktan ötesi "parmak" sayılır (palm dışı)
     etek={},                # {('kol','dirsek'): birim}: eklem çifti etek uzaklığı (varsayılanı ETEK)
     kontur_kalin=0.7, kontur_oran=0.3,
 )
@@ -139,12 +138,26 @@ def ice_aktar(yol):
         pb.scale = (1, 1, 1)
     arm.data.pose_position = 'POSE'
     bpy.context.view_layer.update()
-    # özel (Meshy) normallerden vazgeç: poz ve parçalamadan sonra bütün ağdan yeniden hesaplanır
+    return ana, arm
+
+
+def kaynakla(ana):
+    """Konumu aynı köşeleri birleştirir (Meshy UV dikişlerinde köşeleri çoğaltır: delik kapatma ve komşuluk kaynaklı ağ ister).
+    UV'ler yüz köşesi (loop) verisidir, birleştirme doku eşlemesini bozmaz; dışa aktarımda dikişler yeniden ayrılır.
+    Özel (Meshy) normaller atılır: poz ve parçalamadan sonra bütün ağdan yeniden hesaplanır."""
+    me = ana.data
+    ilk = len(me.vertices)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6)
+    bm.to_mesh(me)
+    bm.free()
     try:
-        ana.data.free_normals_split()
+        me.free_normals_split()
     except Exception:
         pass
-    return ana, arm
+    me.update()
+    return ilk, len(me.vertices)
 
 
 def doku_goruntusu(ana):
@@ -169,69 +182,63 @@ def omurga_agirlik(ana):
     return [{gn[g.group]: g.weight for g in v.groups} for v in ana.data.vertices]
 
 
-def parmak_bilesenleri(ana, arm, yan, kes):
+PARMAKLAR = ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky')
+
+
+def fazla_parmak_bul(ana, arm, yan):
+    """Fazla parmağın köşeleri. Meshy parmak kemiklerini karıştırır (kemik ADI güvenilmez) ama kemik zincirlerinin KONUMU doğrudur:
+    beş parmak zincirinden (baş 1 -> uç 4) en çok dışa bakanı (zincir yönünün elin dışına bileşeni) fazla parmaktır; normal parmaklar
+    aşağı sarkar. Köşeleri: o zincirin kemiklerine en ağır bağlı olanlar. Doğrulama: köşelerin hepsi zincire 5 cm içinde olmalı."""
     me = ana.data
     on = {1: 'Left', -1: 'Right'}[yan]
-    W = kemik_bul(arm, 'Hand', yan).head.copy()
+    zincir = {}
+    for f in PARMAKLAR:
+        h = [kemik_bul(arm, f'Hand{f}{i}', yan).head.copy() for i in (1, 2, 3, 4)]
+        v = h[3] - h[0]
+        zincir[f] = (h, v.x * yan / max(1e-6, v.length), h[3].z)
+    sec = max(zincir, key=lambda f: zincir[f][1])
+    oran = zincir[sec][1]
+    if oran < 0.5:
+        raise SystemExit(f'fazla parmak seçilemedi (yan {yan}); zincir dışa oranları: ' + str({f: round(z[1], 2) for f, z in zincir.items()}))
+    adlar = {f'{on}Hand{sec}{i}' for i in (1, 2, 3, 4)}
     agirlik = omurga_agirlik(ana)
-    aile = set()
+    koseler = set()
     for i, w in enumerate(agirlik):
-        if not w:
-            continue
-        en = max(w, key=w.get)
-        if temel(en).startswith(on + 'Hand'):
-            aile.add(i)
-    sec = {i for i in aile if (me.vertices[i].co - W).length > kes}
-    komsu = {i: [] for i in sec}
-    for e in me.edges:
-        a, b = e.vertices
-        if a in sec and b in sec:
-            komsu[a].append(b)
-            komsu[b].append(a)
-    goruldu, bilesen = set(), []
-    for s in sec:
-        if s in goruldu:
-            continue
-        st, c = [s], []
-        goruldu.add(s)
-        while st:
-            x = st.pop()
-            c.append(x)
-            for y in komsu[x]:
-                if y not in goruldu:
-                    goruldu.add(y)
-                    st.append(y)
-        if len(c) >= 12:
-            bilesen.append(c)
-    return W, bilesen
+        if w and temel(max(w, key=w.get)) in adlar:
+            koseler.add(i)
+    h = zincir[sec][0]
+    uzak = 0.0
+    for i in koseler:
+        c = me.vertices[i].co
+        d = min((c - h[j]).length for j in range(4))
+        uzak = max(uzak, d)
+    bilgi = {'parmak': sec, 'oran': round(oran, 2), 'koseler': len(koseler), 'en_uzak_cm': round(uzak * 100, 1),
+             'oranlar': {f: round(z[1], 2) for f, z in zincir.items()}}
+    if not koseler or uzak > 0.06:
+        raise SystemExit(f'fazla parmak doğrulanamadı: {bilgi}')
+    return koseler, bilgi
 
 
-def fazla_parmak_sil(ana, arm, yan, kes):
-    """Bir elde en dışa bakan, en üstte biten parmak bileşenini siler; (silinen köşe sayısı, bilgi) döner."""
+def fazla_parmak_sil(ana, arm, yan, kes=None):
+    """Fazla parmağı siler, deliği kapatır; (silinen köşe sayısı, bilgi)."""
     me = ana.data
-    W, bilesenler = parmak_bilesenleri(ana, arm, yan, kes)
-    bilgi = []
-    for c in bilesenler:
-        uc = max(c, key=lambda i: (me.vertices[i].co - W).length)
-        d = me.vertices[uc].co - W
-        bilgi.append((c, me.vertices[uc].co.z, d.x * yan / max(1e-6, d.length)))
-    # fazla parmak: dışa bakan (|x| bileşeni baskın) ve ucu en yüksekte olan
-    adaylar = [b for b in bilgi if b[2] > 0.5]
-    if not adaylar:
-        raise SystemExit(f'fazla parmak bulunamadı (yan {yan}); bileşenler: {[(len(b[0]), round(b[1], 3), round(b[2], 2)) for b in bilgi]}')
-    sec = max(adaylar, key=lambda b: b[1])
-    uyari = [(len(b[0]), round(b[1], 3), round(b[2], 2)) for b in bilgi]
-    silinen = set(sec[0])
+    silinen, uyari = fazla_parmak_bul(ana, arm, yan)
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.verts.ensure_lookup_table()
     bm.faces.ensure_lookup_table()
-    sil = [f for f in bm.faces if all(v.index in silinen for v in f.verts)]
+    sv = {bm.verts[i] for i in silinen}
+    sil = [f for f in bm.faces if any(v in sv for v in f.verts)]   # temiz kesim: halka komşu köşelerden geçer
+    sinir_v = {v for f in sil for v in f.verts}
     bmesh.ops.delete(bm, geom=sil, context='FACES')
-    artik = [v for v in bm.verts if v.index in silinen and not v.link_faces]
-    bmesh.ops.delete(bm, geom=artik, context='VERTS')
+    artik = [v for v in sv if v.is_valid and not v.link_faces]
+    if artik:
+        bmesh.ops.delete(bm, geom=artik, context='VERTS')
     # sınır halkaları -> delik kapat
-    kenarlar = [e for e in bm.edges if len(e.link_faces) == 1]
+    kenarlar = [e for e in bm.edges if len(e.link_faces) == 1 and all(v in sinir_v for v in e.verts)]
+    if os.environ.get('MESHY_DEBUG'):
+        print('  sınır kenarı (tümü / süzülmüş):', sum(1 for e in bm.edges if len(e.link_faces) == 1), len(kenarlar),
+              'sıfır yüzlü kenar', sum(1 for e in bm.edges if not e.link_faces), 'sinir_v', len(sinir_v))
     halkalar = []
     kalan = set(kenarlar)
     while kalan:
@@ -249,14 +256,36 @@ def fazla_parmak_sil(ana, arm, yan, kes):
     yeni = []
     for h in halkalar:
         r = bmesh.ops.holes_fill(bm, edges=h, sides=len(h) + 2)
+        if os.environ.get('MESHY_DEBUG'):
+            print('  delik kenarı', len(h), 'dolgu yüzü', len(r['faces']), 'silinen yüz', len(sil))
         yeni += r['faces']
+    # kapatma yüzlerinin sarımı komşu yüzlerle uyumlu olmalı (ortak kenar iki yüzde ters yönde dolaşılır)
+    ters = []
+    for f in yeni:
+        for l in f.loops:
+            m = l.link_loop_radial_next
+            if m is not l and m.face not in yeni:
+                if m.vert == l.vert:
+                    ters.append(f)
+                break
+    if ters:
+        bmesh.ops.reverse_faces(bm, faces=ters)
+    # doku: kapatma yüzleri komşu ten dokusundan tek bir noktayı alır (düz ten rengi; yeni boya yok)
     uv = bm.loops.layers.uv.active
-    if uv:
+    if uv and yeni:
+        komsu = None
         for f in yeni:
             for l in f.loops:
-                digerleri = [m for m in l.vert.link_loops if m.face not in yeni]
-                if digerleri:
-                    l[uv].uv = digerleri[0][uv].uv.copy()
+                m = l.link_loop_radial_next
+                if m is not l and m.face not in yeni:
+                    komsu = m[uv].uv.copy()
+                    break
+            if komsu is not None:
+                break
+        if komsu is not None:
+            for f in yeni:
+                for l in f.loops:
+                    l[uv].uv = komsu
     bm.normal_update()
     bm.to_mesh(me)
     bm.free()
@@ -272,6 +301,12 @@ def duz_aci(v, yan):
 
 def don_y(pb, pivot, aci):
     R = Matrix.Translation(pivot) @ Matrix.Rotation(aci, 4, 'Y') @ Matrix.Translation(-pivot)
+    pb.matrix = R @ pb.matrix
+    bpy.context.view_layer.update()
+
+
+def don_x(pb, pivot, aci):
+    R = Matrix.Translation(pivot) @ Matrix.Rotation(aci, 4, 'X') @ Matrix.Translation(-pivot)
     pb.matrix = R @ pb.matrix
     bpy.context.view_layer.update()
 
@@ -294,6 +329,9 @@ def durus_ver(arm, a):
         tb = math.radians(a['bacak_aci'])
         don_y(ub, ub.head.copy(), yan * (duz_aci(dz.head - ub.head, yan) - tb))
         don_y(dz, dz.head.copy(), yan * (duz_aci(ft.head - dz.head, yan) - tb))
+        # yan görünüşte de baldır dik: bilek dizin tam altına gelir (IK zinciri ve kemik doğrultusu düşey ister)
+        v = ft.head - dz.head
+        don_x(dz, dz.head.copy(), math.atan2(-v.y, -v.z))
         ft.matrix = Matrix.Translation(ft.head.copy()) @ ayak_don.to_4x4()
         bpy.context.view_layer.update()
 
@@ -436,11 +474,21 @@ def normal_tablosu(me):
     return {k: v.normalized() for k, v in acc.items()}
 
 
-def parca_ag(me, yuzler, ad, normaller):
+def parca_ag(me, yuzler, oz, ad, normaller, icer=0.1):
+    """yuzler: parçadaki bütün yüzler; oz: parçanın kendi yüzleri (gerisi etek). Etek yüzlerinin yalnız etekte kalan köşeleri
+    yüzeyin icer birim içine alınır: komşu parçanın aynı yüzeyiyle çakışmaz (z-savaşı ve Cycles'ta kendi gölgesi olmaz)."""
     bm = bmesh.new()
     bm.from_mesh(me)
+    kat = bm.verts.layers.float_vector.new('nrm_')     # katman eklemek BMVert başvurularını geçersiz kılar: önce eklenir
+    bm.verts.ensure_lookup_table()
     bm.faces.ensure_lookup_table()
     sil = [f for f in bm.faces if f.index not in yuzler]
+    oz_v = {v for f in bm.faces if f.index in oz for v in f.verts}
+    ic = [v for f in bm.faces if f.index in yuzler and f.index not in oz for v in f.verts if v not in oz_v]
+    for v in bm.verts:
+        v[kat] = normaller[kaynak_anahtar(v.co)]
+    for v in set(ic):
+        v.co = v.co - v[kat] * icer
     bmesh.ops.delete(bm, geom=sil, context='FACES')
     pm = bpy.data.meshes.new(ad)
     bm.to_mesh(pm)
@@ -452,15 +500,40 @@ def parca_ag(me, yuzler, ad, normaller):
         pm.auto_smooth_angle = math.pi
     except AttributeError:
         pass
-    if not os.environ.get('MESHY_NONORM'):
-      pm.normals_split_custom_set_from_vertices([normaller[kaynak_anahtar(v.co)] for v in pm.vertices])
+    pm.normals_split_custom_set_from_vertices([Vector(d.vector) for d in pm.attributes['nrm_'].data])
+    pm.attributes.remove(pm.attributes['nrm_'])
     return pm
 
 
 # ---------------------------------------------------------------- malzeme (yalnız baseColor)
+def taban_yay(img, tur=12):
+    """Dikiş taşması: atlas adaları arasındaki SİYAH dolgu, küçültme ve mip-map'te ada kenarlarına karışıp dikişlerde koyu çizgi yapar.
+    Dolgu piksellerine (tam siyaha yakın) en yakın ada renginin kenarı yayılır (yalnız Meshy'nin kendi renkleri, yeni boya yok)."""
+    import numpy as np
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    dolgu = (px[..., :3].max(axis=2) < 0.01)
+    for _ in range(tur):
+        if not dolgu.any():
+            break
+        gecerli = ~dolgu
+        top = np.zeros((h, w, 3), np.float32)
+        say = np.zeros((h, w), np.float32)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            g = np.roll(np.roll(gecerli, dy, 0), dx, 1)
+            c = np.roll(np.roll(px[..., :3], dy, 0), dx, 1)
+            top += c * g[..., None]
+            say += g
+        yeni = dolgu & (say > 0)
+        px[..., :3][yeni] = top[yeni] / say[yeni][:, None]
+        dolgu = dolgu & ~yeni
+    img.pixels[:] = px.reshape(-1)
+
+
 def doku_malzemesi(img, px, gecici):
     boy = img.size[0]
     kopya = img.copy()
+    taban_yay(kopya)
     if boy != px:
         kopya.scale(px, px)
     sc = bpy.context.scene
@@ -564,6 +637,7 @@ def main():
     ana, arm = ice_aktar(ham)
     tris0 = sum(len(p.vertices) - 2 for p in ana.data.polygons)
     img = doku_goruntusu(ana)
+    print('köşe kaynaklama (önce, sonra):', kaynakla(ana))
     print(f'ham: {len(ana.data.polygons)} yüz, {len(arm.pose.bones)} kemik, boy z {ana.dimensions.z:.3f} m, doku {img.size[0]}x{img.size[1]}')
     if kanit:
         os.makedirs(kanit, exist_ok=True)
@@ -572,8 +646,8 @@ def main():
     # 2) fazla parmak
     if a['fazla_parmak']:
         for yan in (1, -1):
-            n, bil = fazla_parmak_sil(ana, arm, yan, a['parmak_kes'])
-            print(f'fazla parmak silindi: yan {yan:+d}, {n} köşe; bileşenler (köşe, uç z, dışa oran): {bil}')
+            n, bil = fazla_parmak_sil(ana, arm, yan)
+            print(f'fazla parmak silindi: yan {yan:+d}, {n} köşe; {bil}')
         bpy.context.view_layer.update()
         if kanit:
             el_goruntusu(kanit, 'el-sonra', arm)
@@ -628,7 +702,8 @@ def main():
     sayac = {}
     for eklem in sorted(set(ek)):
         yuzler = {i for i, e in enumerate(ek) if e == eklem} | etek.get(eklem, set())
-        pmesh = parca_ag(pm, yuzler, 'm_' + eklem, normaller)
+        oz = {i for i, e in enumerate(ek) if e == eklem}
+        pmesh = parca_ag(pm, yuzler, oz, 'm_' + eklem, normaller)
         pmesh.materials.append(mat)
         o = bpy.data.objects.new('m_' + eklem, pmesh)
         bpy.context.collection.objects.link(o)

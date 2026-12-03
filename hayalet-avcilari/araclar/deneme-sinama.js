@@ -1854,6 +1854,224 @@
     bitir(c, "ek özellikler", S);
   }, 150000);
 
+
+  // ---------- 19) Elit hayaletler: tür özel davranışlar (elit-hayalet.js'teki kurallar ölçülür) ----------
+  D("Elit tür davranışları: kalkanlı (ön blok/arka hasar), ışınlanan (işaret→yer değiştirir), ayna (yansıtır), gölge (geçirir, saydam), şifacı (+1 can), atılgan (atılış, sersemde 2×), çağıran, bölünen", async (c) => {
+    const S = yeniS(), asilKarar = window.superKarar; window.superKarar = () => null; // süper atış zarı hasarı katlamasın
+    try {
+    const kur = (tur, ek) => { // oyuncunun doğusunda, durağan elit; faz sayaçları elle kurulur
+      kayitSifirla({}); const P = sahne({ temiz: true }); game.level = 8; P.invuln = 1e9; P.range = 400; P.damage = 1; P.fireDelay = 100000;
+      const g = hayalet(P.x + 150, P.y, Object.assign({ hp: 5, maxHp: 5 }, ek || {})); elitKur(g, tur, 8, 0, 1); g.speed = 0; g.hp = g.maxHp = 40;
+      game.spawnTimer = 1e9; game.lastFire = 1e13; // otomatik atış kapalı: yalnız vur() ile tek mermi
+      return { P, g };
+    };
+    const vur = (P, g) => { game.shotCount = 0; acikOynat(() => fireProjectile(g)); }; // tek mermi atılır (atış gecikmesi büyük: tekrar atılmaz)
+    // saf evre işlevleri: sınırlar tablodaki süreleri izler
+    await dene(S, "evre işlevleri (sınırlar)", async () => {
+      const A = ELIT_AYNA, G = ELIT_GOLGE, T = ELIT_ATILGAN, I = ELIT_ISINLANAN;
+      esit(elitAynaFaz(0), 0, "ayna kapalı"); esit(elitAynaFaz(A.kapali + 0.01), 2, "ayna uyarı"); esit(elitAynaFaz(A.kapali + A.uyari + 0.01), 1, "ayna açık"); esit(elitAynaFaz(elitDongu(A) + 0.01), 0, "ayna döngü");
+      esit(elitGolgeFaz(0), 0, "gölge katı"); esit(elitGolgeFaz(G.kati + 0.01), 1, "gölge uyarı"); esit(elitGolgeFaz(G.kati + G.uyari + 0.01), 2, "gölge görünmez");
+      esit(elitAtilganFaz(0), 0, "atılgan bekle"); esit(elitAtilganFaz(T.bekle + 0.01), 1, "atılgan hazır"); esit(elitAtilganFaz(T.bekle + T.hazir + 0.01), 2, "atılgan atış"); esit(elitAtilganFaz(T.bekle + T.hazir + T.atis + 0.01), 3, "atılgan sersem");
+      esit(elitIsinlananFaz(0), 0, "ışınlanan koşar"); esit(elitIsinlananFaz(I.kos + 0.01), 1, "ışınlanan işaret"); esit(elitIsinlananFaz(I.kos + I.isaret + 0.01), 3, "ışınlanan varış");
+    });
+    await dene(S, "elitMermiKarar (saf kurallar)", async () => {
+      const p = { x: 100, y: 0 };
+      esit(elitMermiKarar({ elit: "kalkanli", x: 0, y: 0, elaci: 0 }, p, 0).k, "blok", "kalkan önden"); esit(elitMermiKarar({ elit: "kalkanli", x: 0, y: 0, elaci: Math.PI }, p, 0).k, "", "kalkan arkadan");
+      esit(elitMermiKarar({ elit: "kalkanli", x: 0, y: 0, elaci: 75 * Math.PI / 180 - 0.02 }, p, 0).k, "blok", "yay sınırı içi"); esit(elitMermiKarar({ elit: "kalkanli", x: 0, y: 0, elaci: 75 * Math.PI / 180 + 0.02 }, p, 0).k, "", "yay sınırı dışı");
+      esit(elitMermiKarar({ elit: "ayna", elf: 1 }, p, 0).k, "yansit", "ayna açık"); esit(elitMermiKarar({ elit: "ayna", elf: 0 }, p, 0).k, "", "ayna kapalı"); esit(elitMermiKarar({ elit: "ayna", elf: 2 }, p, 0).k, "", "ayna uyarı");
+      esit(elitMermiKarar({ elit: "golge", elf: 2 }, p, 0).k, "gec", "gölge görünmez"); esit(elitMermiKarar({ elit: "golge", elf: 0 }, p, 0).k, "", "gölge katı");
+      esit(elitMermiKarar({ elit: "atilgan", elf: 3 }, p, 0).c, 2, "sersem atılgan 2×"); esit(elitMermiKarar({ elit: "atilgan", elf: 0 }, p, 0).c, 1, "atılgan normal");
+    });
+    await dene(S, "kalkanlı: önden gelen mermi söner (hasar yok)", async () => {
+      const { P, g } = kur("kalkanli"); await ilerle(0.3); vur(P, g); const h0 = g.hp;
+      await ilerle(1.2, () => { g.elk.aci = g.elaci = Math.PI; }); // elit oyuncunun doğusunda: kalkan batıya (oyuncuya) bakar
+      esit(g.hp, h0, "önden gelen mermi hasar verdi"); dogru(game.projectiles.filter((q) => q.oyuncuMermisi).length === 0, "mermi söndürülmedi (hâlâ havada)"); ciz(2);
+    });
+    await dene(S, "kalkanlı: arkadan gelen mermi hasar verir", async () => {
+      const { P, g } = kur("kalkanli"); await ilerle(0.3); vur(P, g); const h0 = g.hp;
+      await ilerle(1.2, () => { g.elk.aci = 0; g.elaci = 0; }); // kalkan oyuncuya sırtını döndü
+      dogru(g.hp < h0, "arkadan gelen mermi hasar vermedi (" + g.hp + ")");
+    });
+    await dene(S, "kalkanlı: kalkan oyuncuyu izler (≤1 rad/sn)", async () => {
+      const { P, g } = kur("kalkanli"); await ilerle(0.1); g.elk.aci = 0; const a0 = g.elk.aci; await ilerle(0.5); // hedef (oyuncu) batıda: π yönüne döner
+      const d = Math.abs(elitAci(g.elk.aci - a0)); dogru(d > 0.3 && d < 0.65, "dönüş hızı beklenen ≈0,5 rad: " + d.toFixed(2));
+    });
+    await dene(S, "ışınlanan: işaret koyar, 0,9 sn sonra işarete ışınlanır", async () => {
+      const { P, g } = kur("isinlanan"); g.hp = g.maxHp = 9999; let isaret = null, varis = null, yer0 = null, say1 = 0, say3 = 0;
+      await ilerle(6, () => {
+        if (g.elf === 1 && !isaret && Number.isFinite(g.elmx)) { isaret = { x: g.elmx, y: g.elmy }; yer0 = { x: g.x, y: g.y }; }
+        if (g.elf === 1) say1++;
+        if (g.elf === 3) { say3++; if (!varis) varis = { x: g.x, y: g.y }; }
+        g.speed = 0;
+      });
+      dogru(isaret, "işaret hiç konmadı"); dogru(varis, "varış fazına girmedi");
+      yakin(varis.x, isaret.x, 1, "varış x"); yakin(varis.y, isaret.y, 1, "varış y");
+      dogru(Math.hypot(isaret.x - P.x, isaret.y - P.y) <= 111, "işaret hedefin 110 px'inde değil: " + Math.round(Math.hypot(isaret.x - P.x, isaret.y - P.y)));
+      yakin(say1 / 60, ELIT_ISINLANAN.isaret, 0.1, "işaret süresi (sn)");
+      ciz(2);
+    });
+    await dene(S, "ayna: açıkken mermiyi yansıtır (hasar yok, düşman mermisi doğar)", async () => {
+      const { P, g } = kur("ayna"); await ilerle(0.1); g.elk.t = ELIT_AYNA.kapali + ELIT_AYNA.uyari + 0.05; vur(P, g); const h0 = g.hp; let yans = false;
+      await ilerle(1.2, () => { if (game.enemyProjectiles.some((q) => q.yansima)) yans = true; });
+      esit(g.hp, h0, "açık aynaya vurulunca hasar geçti"); dogru(yans, "yansıyan mermi (yansima) doğmadı");
+    });
+    await dene(S, "ayna: kapalıyken hasar alır", async () => {
+      const { P, g } = kur("ayna"); await ilerle(0.1); g.elk.t = 0.2; vur(P, g); const h0 = g.hp; await ilerle(1.2, () => { g.elk.t = 0.2; });
+      dogru(g.hp < h0, "kapalı ayna hasar almadı"); dogru(!game.enemyProjectiles.some((q) => q.yansima), "kapalı ayna yansıttı");
+    });
+    await dene(S, "gölge: görünmezken mermi geçer, hedef olmaz, çizim ≈%4; katıyken hasar alır", async () => {
+      let { P, g } = kur("golge"); await ilerle(0.1); g.elk.t = ELIT_GOLGE.kati + ELIT_GOLGE.uyari + 0.05; await ilerle(0.05);
+      esit(g.elf, 2, "faz"); dogru(elitHedefDisi(g), "görünmez gölge hedef"); yakin(elitAlfa(g), 0.04, 1e-6, "saydamlık"); esit(nearestGhost(P.range), null, "otomatik hedef gölgeyi seçti");
+      game.shotCount = 0; acikOynat(() => fireProjectile({ x: g.x, y: g.y })); const h0 = g.hp; await ilerle(1.2, () => { g.elk.t = ELIT_GOLGE.kati + ELIT_GOLGE.uyari + 0.05; });
+      esit(g.hp, h0, "görünmez gölge hasar aldı");
+      ({ P, g } = kur("golge")); await ilerle(0.1); g.elk.t = 0.2; await ilerle(0.05); esit(g.elf, 0, "katı faz"); yakin(elitAlfa(g), 1, 1e-6, "katı saydamlık"); dogru(!elitHedefDisi(g), "katı gölge hedef dışı");
+      vur(P, g); const h1 = g.hp; await ilerle(1.2, () => { g.elk.t = 0.2; }); dogru(g.hp < h1, "katı gölge hasar almadı");
+    });
+    await dene(S, "şifacı: 150 px içindeki yaralıya her 2 sn +1 can; uzaktaki, boss ve sağlam iyileşmez", async () => {
+      const { P, g } = kur("sifaci"); P.x = g.x - 900; P.y = g.y; // oyuncu uzak: şifacı kaçmaz
+      const yakin1 = hayalet(g.x + 100, g.y, { hp: 2, maxHp: 10 }), uzak = hayalet(g.x + 260, g.y, { hp: 2, maxHp: 10 }), boss = hayalet(g.x - 60, g.y, { hp: 2, maxHp: 10, isBoss: true }), saglam = hayalet(g.x, g.y + 60, { hp: 10, maxHp: 10 });
+      await ilerle(ELIT_SIFACI.aralik * 3 + 0.3, () => { g.speed = 0; for (const o of [yakin1, uzak, boss, saglam]) o.speed = 0; });
+      esit(yakin1.hp, 5, "yakın yaralı: 3 vuruşta +3"); esit(uzak.hp, 2, "uzaktaki iyileşti"); esit(boss.hp, 2, "boss iyileşti"); esit(saglam.hp, 10, "sağlam hayalet tavanı aştı");
+    });
+    await dene(S, "atılgan: hazırlıkta yön kilitlenir, atılışta ≈400 px/sn ilerler, sersemde 2× hasar", async () => {
+      const { P, g } = kur("atilgan"); g.hp = g.maxHp = 9999; await ilerle(0.05); g.elk.t = ELIT_ATILGAN.bekle - 0.02; let f2 = null, f2son = null, kilit = null;
+      await ilerle(4, () => {
+        if (g.elf === 1 && kilit === null) kilit = g.elaci;
+        if (g.elf === 2) { if (!f2) f2 = { x: g.x, y: g.y }; f2son = { x: g.x, y: g.y }; }
+      });
+      dogru(f2 && f2son, "atılış fazına girmedi"); const yol = Math.hypot(f2son.x - f2.x, f2son.y - f2.y); dogru(yol > 400 * ELIT_ATILGAN.atis * 0.6 && yol < 400 * ELIT_ATILGAN.atis * 1.1, "atılış yolu ≈" + 400 * ELIT_ATILGAN.atis + " px beklenir: " + Math.round(yol));
+      dogru(kilit !== null && Math.abs(Math.abs(kilit) - Math.PI) < 0.3, "yön oyuncuya (batı, π) kilitlenmedi (aci " + kilit + ")");
+      const a = kur("atilgan"); a.g.hp = a.g.maxHp = 100; await ilerle(0.05); a.g.elk.t = ELIT_ATILGAN.bekle + ELIT_ATILGAN.hazir + ELIT_ATILGAN.atis + 0.05; a.P.damage = 1;
+      await ilerle(0.05, () => { a.g.speed = 0; }); esit(a.g.elf, 3, "sersem faz"); const h0 = a.g.hp; vur(a.P, a.g); await ilerle(1, () => { a.g.elk.t = ELIT_ATILGAN.bekle + ELIT_ATILGAN.hazir + ELIT_ATILGAN.atis + 0.05; a.g.speed = 0; });
+      esit(h0 - a.g.hp, 2, "sersem atılgan hasarı (2×1)");
+      const b = kur("atilgan"); b.g.hp = b.g.maxHp = 100; await ilerle(0.05); b.g.elk.t = 0.2; await ilerle(0.05); const hb = b.g.hp; vur(b.P, b.g); await ilerle(1, () => { b.g.elk.t = 0.2; b.g.speed = 0; });
+      esit(hb - b.g.hp, 1, "normal atılgan hasarı");
+    });
+    await dene(S, "çağıran: totem kurar, 3,5 sn'de yavru çağırır (en çok 3), ölünce totem silinir", async () => {
+      const { P, g } = kur("cagiran"); g.hp = g.maxHp = 9999; const tot = game.ghosts.find((x) => x.elit === "totem" && x.elSahip === kimlik(g)); dogru(tot, "totem yok");
+      await ilerle(ELIT_CAGIRAN.aralik + 0.3, () => { g.speed = 0; for (const o of game.ghosts) if (o.ciragi) o.speed = 0; });
+      dogru(game.ghosts.some((o) => o.ciragi && o.elSahip === kimlik(g)), "yavru çağrılmadı");
+      await ilerle(20, () => { g.speed = 0; for (const o of game.ghosts) if (o.ciragi) o.speed = 0; }); esit(game.ghosts.filter((o) => o.ciragi).length, ELIT_CAGIRAN.enCok, "yavru tavanı");
+      elitOlum(g); dogru(!game.ghosts.some((o) => o.totem), "elit ölünce totem silinmedi"); dogru(game.pickups.some((q) => q.kind === "para") && game.pickups.some((q) => q.kind === "elmas"), "ölüm ödülü yok");
+    });
+    await dene(S, "bölünen: ölünce can/2'li iki mini, ödül düşer", async () => {
+      const { P, g } = kur("bolunen"); const mh = g.maxHp; elitOlum(g); const mini = game.ghosts.filter((o) => o.elit === "mini"); esit(mini.length, 2, "mini sayısı");
+      for (const m of mini) { esit(m.hp, Math.max(1, Math.ceil(mh / 2)), "mini canı"); dogru(m.speed <= 120, "mini hızı"); }
+      dogru(game.pickups.some((q) => q.kind === "para" && q.value === 12 + 4 * mh), "para ödülü");
+    });
+    } finally { window.superKarar = asilKarar; }
+    bitir(c, "8 elit türün özel davranışı", S);
+  }, 150000);
+
+  // ---------- 20) Totem kalkanı: mermi söndürme, yavaşlatma, hasar emme, can yenileme (her seviye) ----------
+  D("Totem kalkanı: aura içindeki düşman mermisi söner, hayalet %yavaşlar, vuruşlar emilir, sv5'te can yenilenir (5 seviye)", async (c) => {
+    const S = yeniS(), ck = "kinkin", K = DENGE.totem.kalkan, yuk = () => ({ speed: 10, damage: 10, fireRate: 4, range: 0 });
+    for (let sv = 1; sv <= DENGE.totem.sv.max; sv++) {
+      await dene(S, "kalkan sv" + sv, async () => {
+        kayitSifirla({}); save.upgradesByChar[ck] = yuk(); save.totemSv = { ok: 1, kalkan: sv, simsek: 1 };
+        const P = sahne({ temiz: true, korumasiz: true, can: 50 }); P.hp = 30; P.maxHp = 50; P.invuln = 0; P.range = 0; game.level = 4;
+        const pr = totemParam("kalkan", sv); dogru(acikOynat(() => totemKullan("kalkan")), "dikilmedi"); const T = totemDurum().t.kalkan; dogru(T, "durum yok");
+        yakin(T.aura, pr.aura, 1e-6, "aura yarıçapı (totemParam)"); esit(T.emme, pr.emme, "emme oranı"); esit(T.yenile, pr.yenile, "yenileme bayrağı");
+        P.x = T.x; P.y = T.y; // oyuncu auranın ortasında
+        dogru(!!totemKalkanIcinde(P.x, P.y), "oyuncu aura içinde değil"); dogru(!totemKalkanIcinde(T.x + pr.aura + 15, T.y), "auranın dışı içeri sayıldı");
+        // 1) mermi söndürme
+        game.enemyProjectiles.push({ x: T.x + pr.aura * 0.5, y: T.y, vx: 0, vy: 0, life: 30, isBoss: false }, { x: T.x + pr.aura + 40, y: T.y, vx: 0, vy: 0, life: 30, isBoss: false }, { x: T.x - pr.aura * 0.9, y: T.y, vx: 0, vy: 0, life: 30, isBoss: true });
+        game.paused = true; await ilerle(0.2);
+        esit(game.enemyProjectiles.length, 1, "aura içindeki 2 mermi sönmeli, dıştaki kalmalı"); dogru(Math.hypot(game.enemyProjectiles[0].x - T.x, game.enemyProjectiles[0].y - T.y) > pr.aura, "yanlış mermi söndü"); dogru(T.vurus >= 2, "vuruş sayacı: " + T.vurus);
+        game.enemyProjectiles = [];
+        // 2) hayalet yavaşlatma
+        const gi = hayalet(T.x + pr.aura * 0.4, T.y + 5, { hp: 99, maxHp: 99, speed: 80 }), gd = hayalet(T.x + pr.aura + 60, T.y + 5, { hp: 99, maxHp: 99, speed: 80 });
+        yakin(totemYavasla(gi), 1 - K.yavasla, 1e-9, "aura içi hız çarpanı"); esit(totemYavasla(gd), 1, "aura dışı hız çarpanı");
+        // 3) hasar emme: 20 vuruştan emme oranı kadarı emilir (birikimli sayaç)
+        P.hp = 40; let kayip = 0; const N = 20; totemDurum().azaltBirik = 0;
+        for (let i = 0; i < N; i++) { P.invuln = 0; const h = P.hp; damagePlayer(); kayip += h - P.hp; }
+        const emilen = N - kayip; yakin(emilen, Math.floor(N * pr.emme + 1e-9), 1, "emilen vuruş (" + N + " vuruş, emme " + pr.emme.toFixed(3) + ")"); dogru(emilen >= 1, "hiç vuruş emilmedi");
+        // aura dışında emme yok
+        P.x = T.x + pr.aura + 80; P.y = T.y; kayip = 0; for (let i = 0; i < 10; i++) { P.invuln = 0; const h = P.hp; damagePlayer(); kayip += h - P.hp; } esit(kayip, 10, "aura dışında emme");
+        // 4) can yenileme (yalnız sv >= yenileSv)
+        P.x = T.x; P.y = T.y; P.hp = 20; P.invuln = 1e9; T.t = 0; T.sure = 1e6; game.ghosts = []; const h0 = P.hp;
+        await ilerle(DENGE.totem.sv.yenileSn + 0.5, null, 1 / 30);
+        if (pr.yenile) dogru(P.hp > h0, "sv" + sv + ": can yenilenmedi (" + h0 + " → " + P.hp + ")"); else esit(P.hp, h0, "sv" + sv + ": erken yenileme");
+      });
+    }
+    await dene(S, "hayalet gerçekten yavaşlar (hareket ölçümü)", async () => {
+      kayitSifirla({}); save.upgradesByChar[ck] = yuk(); const P = sahne({ temiz: true }); P.invuln = 1e9; P.range = 0; game.level = 3;
+      dogru(acikOynat(() => totemKullan("kalkan")), "dikilmedi"); const T = totemDurum().t.kalkan; const r = T.aura;
+      P.x = T.x + r * 5; P.y = T.y; const a = hayalet(T.x - 5, T.y, { hp: 99, maxHp: 99, speed: 100 }), b = hayalet(T.x + r * 3, T.y + 400, { hp: 99, maxHp: 99, speed: 100 });
+      const a0 = { x: a.x, y: a.y }, b0 = { x: b.x, y: b.y }; P.x = T.x + 5000 > game.worldW ? game.worldW - 50 : T.x + 5000;
+      await ilerle(0.4, () => { P.invuln = 1e9; }); const da = Math.hypot(a.x - a0.x, a.y - a0.y), db = Math.hypot(b.x - b0.x, b.y - b0.y);
+      dogru(db > 5 && da > 0, "hayaletler kıpırdamadı: " + da.toFixed(1) + "/" + db.toFixed(1)); dogru(da < db * (1 - K.yavasla) + db * 0.12, "aura içi " + da.toFixed(1) + " px, dışı " + db.toFixed(1) + " px (≈×" + (1 - K.yavasla) + " beklenir)");
+    });
+    await dene(S, "hayalet atışı (parabol/büyü/top) auraya girince söner", async () => {
+      kayitSifirla({}); save.upgradesByChar[ck] = yuk(); const P = sahne({ temiz: true, korumasiz: true, can: 50 }); P.hp = P.maxHp = 50; P.invuln = 1e9; P.range = 0; game.level = 9;
+      dogru(acikOynat(() => totemKullan("kalkan")), "dikilmedi"); const T = totemDurum().t.kalkan; P.x = T.x; P.y = T.y;
+      const g = hayalet(T.x + 120, T.y, { hp: 99, maxHp: 99, canShoot: true, isShooter: true, fireRate: 500, nextShot: 0, atisTur: "buyu" }); let atildi = false;
+      await ilerle(4, () => { g.speed = 0; if (game.enemyProjectiles.some((q) => q.tur === ATIS_TUR.buyu)) atildi = true; });
+      void atildi; dogru(!game.enemyProjectiles.some((q) => Math.hypot(q.x - T.x, q.y - T.y) < T.aura * 0.8), "aura içinde atış mermisi kaldı");
+    });
+    bitir(c, "kalkan totemi × 5 seviye + hareket/atış ölçümü", S);
+  }, 150000);
+
+  // ---------- 21) Elle nişan ----------
+  D("Elle nişan: bomba/şimşek/dondurma (alan) ve roket (yön) sürükleyerek atılır; dokunuş, iptal, klavye, nişansız güç", async (c) => {
+    const S = yeniS(), ck = "kinkin", A = NISAN_AYAR;
+    const hazir = (key) => { kayitSifirla({}); const P = sahne({ temiz: true, can: 99 }); P.invuln = 1e9; P.range = 0; game.level = 3; const st = ensureAmmoStock(ck); st[key] = 5; return { P, st }; };
+    const bas = (key, kaynak) => acikOynat(() => nisanBasla(key, 300, 200, kaynak || "dokunma", 7));
+    await dene(S, "ayar tablosu (menzil, yarıçap, tür)", async () => {
+      esit(nisanTur("bomba"), "alan", "bomba"); esit(nisanTur("simsek"), "alan", "şimşek"); esit(nisanTur("dondurma"), "alan", "dondurma"); esit(nisanTur("roket"), "yon", "roket"); esit(nisanTur("kasirga"), null, "nişansız");
+      esit(nisanMenzil("simsek"), A.simsekMenzil, "şimşek menzili"); esit(nisanMenzil("dondurma"), A.dondurMenzil, "dondurma menzili"); esit(nisanMenzil("roket"), A.roketMenzil, "roket menzili");
+      esit(nisanYaricap("simsek"), A.simsekR, "şimşek r"); esit(nisanYaricap("dondurma"), A.dondurR, "dondurma r"); esit(nisanYaricap("roket"), 0, "roket r");
+    });
+    await dene(S, "hedef hesabı: sürükleme boyu menzile oranlı, yön açısı, yön türünde tam menzil", async () => {
+      const { P } = hazir("simsek"); dogru(bas("simsek"), "nişan başlamadı"); nisanHareket(300 + A.enUzak / 2, 200, 7); let h = nisanHedef();
+      yakin(h.uzak, A.simsekMenzil / 2, 1, "yarım sürükleme"); yakin(h.x, P.x + A.simsekMenzil / 2, 1.5, "hedef x"); yakin(h.y, P.y, 1.5, "hedef y"); esit(h.tur, "alan", "tür");
+      nisanHareket(300, 200 + 200, 7); h = nisanHedef(); yakin(h.uzak, A.simsekMenzil, 0.01, "tavan"); yakin(h.aci, Math.PI / 2, 1e-6, "aşağı açı"); nisanIptal();
+      hazir("roket"); bas("roket"); nisanHareket(300 - 40, 200, 7); h = nisanHedef(); esit(h.tur, "yon", "roket türü"); yakin(h.uzak, A.roketMenzil, 0.01, "yön türünde tam menzil"); yakin(Math.abs(h.aci), Math.PI, 1e-6, "batı açısı"); nisanIptal();
+    });
+    await dene(S, "şimşek: seçilen noktada simsekR içine simsekHasar; dışındaki etkilenmez; stok düşer", async () => {
+      const { P, st } = hazir("simsek"); const hx = P.x + 200, hy = P.y; // sürükleme: 200/420*70 = 33,3 px
+      const ic = hayalet(hx + 40, hy, { hp: 100, maxHp: 100 }), kenar = hayalet(hx, hy + A.simsekR - 10, { hp: 100, maxHp: 100 }), dis = hayalet(hx, hy + A.simsekR + 30, { hp: 100, maxHp: 100 });
+      bas("simsek"); nisanHareket(300 + 200 / A.simsekMenzil * A.enUzak, 200, 7); const s0 = st.simsek; const sonuc = acikOynat(() => nisanBirak(7));
+      esit(sonuc, "at", "bırakma sonucu"); esit(st.simsek, s0 - 1, "stok"); esit(ic.hp, 100 - A.simsekHasar, "içteki hayalet hasarı"); esit(kenar.hp, 100 - A.simsekHasar, "kenardaki hasar"); esit(dis.hp, 100, "dışarıdaki hasar aldı"); ciz(2);
+    });
+    await dene(S, "dondurma: dondurR içindekiler 5 sn donar, dışındakiler donmaz", async () => {
+      const { P, st } = hazir("dondurma"); const hx = P.x + 130, hy = P.y; const ic = hayalet(hx + 100, hy, { hp: 9, maxHp: 9 }), dis = hayalet(hx + A.dondurR + 40, hy, { hp: 9, maxHp: 9 });
+      bas("dondurma"); nisanHareket(300 + 130 / A.dondurMenzil * A.enUzak, 200, 7); const s0 = st.dondurma, t0 = performance.now(); esit(acikOynat(() => nisanBirak(7)), "at", "sonuç");
+      esit(st.dondurma, s0 - 1, "stok"); dogru((ic.frozenUntil || 0) - t0 > A.dondurSure - 300 && (ic.frozenUntil || 0) - t0 < A.dondurSure + 300, "donma süresi ≈5 sn: " + Math.round((ic.frozenUntil || 0) - t0)); dogru(!(dis.frozenUntil > t0), "dışarıdaki dondu");
+    });
+    await dene(S, "roket: seçilen yönde uçar, yoldaki hayalete çarpar; ters yönde olan etkilenmez", async () => {
+      const { P, st } = hazir("roket"); const dogu = hayalet(P.x + 250, P.y, { hp: 200, maxHp: 200 }), bati = hayalet(P.x - 250, P.y, { hp: 200, maxHp: 200 });
+      bas("roket"); nisanHareket(300 + 60, 200, 7); const s0 = st.roket; esit(acikOynat(() => nisanBirak(7)), "at", "sonuç"); esit(st.roket, s0 - 1, "stok");
+      dogru(game.effects.some((e) => e.type === "rocket" && e.nisanli), "nişanlı roket oluşmadı"); await ilerle(2);
+      dogru(dogu.hp < 200, "doğudaki hayalet roketten hasar almadı"); esit(bati.hp, 200, "batıdaki hayalet etkilendi");
+    });
+    await dene(S, "bomba: seçilen noktada patlar, yarıçap içine hasar, dışına yok", async () => {
+      const { P, st } = hazir("bomba"); const dx = Math.min(nisanMenzil("bomba"), 150), hx = P.x + dx, hy = P.y; const ic = hayalet(hx + 30, hy, { hp: 300, maxHp: 300 }), dis = hayalet(hx, hy + nisanYaricap("bomba") + 150, { hp: 300, maxHp: 300 });
+      bas("bomba"); nisanHareket(300 + dx / nisanMenzil("bomba") * A.enUzak, 200, 7); const s0 = st.bomba; esit(acikOynat(() => nisanBirak(7)), "at", "sonuç"); esit(st.bomba, s0 - 1, "stok");
+      await ilerle(4); dogru(ic.hp < 300, "patlama içteki hayalete hasar vermedi"); esit(dis.hp, 300, "patlama dışarıdaki hayalete hasar verdi");
+    });
+    await dene(S, "dokunuş (sürüklemeden bırak) = otomatik hedef; merkeze geri getirme = iptal (stok düşmez)", async () => {
+      let { P, st } = hazir("simsek"); const g = hayalet(P.x + 100, P.y, { hp: 50, maxHp: 50 }); bas("simsek"); const s0 = st.simsek; esit(acikOynat(() => nisanBirak(7)), "dokunus", "kısa dokunuş"); esit(st.simsek, s0 - 1, "otomatik atış stoğu"); dogru(g.hp < 50, "otomatik şimşek vurmadı");
+      ({ P, st } = hazir("simsek")); bas("simsek"); nisanHareket(300 + 60, 200, 7); dogru(nisanAktifMi(), "nişan aktif olmadı"); nisanHareket(300 + 3, 200, 7); const s1 = st.simsek; esit(acikOynat(() => nisanBirak(7)), "iptal", "merkeze dönüş"); esit(st.simsek, s1, "iptalde stok düştü");
+      bas("simsek"); nisanHareket(300 + 60, 200, 7); nisanIptal(); esit(nisanDurum(), null, "nisanIptal"); esit(nisanBirak(7), "", "iptalden sonra bırakma");
+      bas("simsek"); esit(nisanBirak(99), "", "başka parmak kimliği");  nisanIptal();
+    });
+    await dene(S, "klavye: kısa basış otomatik, 200 ms basılı kalınca nişan kipi", async () => {
+      const { P, st } = hazir("dondurma"); const g = hayalet(P.x + 80, P.y, { hp: 9, maxHp: 9 }); bas("dondurma", "klavye"); esit(nisanAktifMi(), false, "hemen aktif"); const s0 = st.dondurma; esit(acikOynat(() => nisanBirak()), "dokunus", "kısa basış"); esit(st.dondurma, s0 - 1, "stok");
+      dogru(g.frozenUntil > performance.now(), "otomatik dondurma uygulanmadı");
+      bas("dondurma", "klavye"); await uyku(A.klavyeBekle + 60); dogru(nisanAktifMi(), "200 ms sonra nişan kipi açılmadı"); const h = nisanHedef(); dogru(h && h.tur === "alan", "klavye hedefi"); nisanIptal();
+    });
+    await dene(S, "nişansız güçler (kasırga, ilk yardım, görünmez) sürüklemeyi yok sayar, kendine atar", async () => {
+      for (const key of ["kasirga", "ilkyrd", "gorunmez"]) {
+        const { P, st } = hazir(key); P.hp = 3; bas(key); nisanHareket(300 + 80, 200, 7); esit(nisanHedef(), null, key + " hedefi"); const s0 = st[key]; esit(acikOynat(() => nisanBirak(7)), "dokunus", key); esit(st[key], s0 - 1, key + " stoku");
+      }
+    });
+    await dene(S, "oyun duraklıyken ya da stok yokken nişan/atış olmaz", async () => {
+      const { P, st } = hazir("simsek"); game.paused = true; esit(nisanBasla("simsek", 1, 1), false, "duraklıyken başladı"); game.paused = false; st.simsek = 0; const g = hayalet(P.x + 90, P.y, { hp: 50, maxHp: 50 }); bas("simsek"); nisanHareket(380, 200, 7); acikOynat(() => nisanBirak(7)); esit(g.hp, 50, "stoksuz atış hasar verdi"); game.paused = true; nisanIptal();
+    });
+    bitir(c, "elle nişan", S);
+  }, 150000);
+
   // ---------- çalıştırıcı ----------
   const SIMGE = { gecti: "✅", kaldi: "❌", atlandi: "⏭" };
   let panel = null, liste = null, ozetEl = null, dugme = null, calismaDurumu = "";

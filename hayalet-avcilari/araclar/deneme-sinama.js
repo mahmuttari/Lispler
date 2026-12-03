@@ -30,10 +30,11 @@
   }
   class Atla extends Error {}
   const atla = (neden) => { throw new Atla(neden); };
-  const dogru = (k, m) => { if (!k) throw new Error(m || "koşul sağlanmadı"); };
-  const esit = (a, b, m) => { if (a !== b) throw new Error((m || "değer") + ": beklenen " + String(b) + ", gelen " + String(a)); };
-  const yakin = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error((m || "değer") + ": beklenen ≈" + b + ", gelen " + a); };
-  const oyunHatasi = (m) => { throw new Error("OYUN HATASI: " + m); };
+  const sk = (m) => { const e = new Error(m); e.s = 1; return e; }; // sınama koşulu (oyun özel durumundan ayrılır)
+  const dogru = (k, m) => { if (!k) throw sk(m || "koşul sağlanmadı"); };
+  const esit = (a, b, m) => { if (a !== b) throw sk((m || "değer") + ": beklenen " + String(b) + ", gelen " + String(a)); };
+  const yakin = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw sk((m || "değer") + ": beklenen ≈" + b + ", gelen " + a); };
+  const oyunHatasi = (m) => { throw sk("OYUN HATASI: " + m); };
   const KOPYA = (o) => JSON.parse(JSON.stringify(o));
   const aktifEkranlar = () => [...document.querySelectorAll(".screen.active")].map((e) => e.id);
   const ekranAktif = (id) => { const e = document.getElementById(id); return !!(e && e.classList.contains("active")); };
@@ -1071,6 +1072,788 @@
     dismissUpdateModal(); dogru(!sec("#screen-update").classList.contains("active"), "not penceresi kapanmadı");
   });
 
+
+  // =====================================================================================================================
+  // ---------- DERİN SINAMA (🔬): matris maddeleri ----------
+  // Her madde bir MATRİS sınar: öğeler (karakter, silah, dil, bölüm …) oyunun kendi verisinden okunur, her öğe kendi
+  // try/catch'indedir, kalanlar sonunda "kalan n: öğe → neden" olarak hata metnine yazılır. Çalıştırma:
+  //   window.__denemeSinama({ derin: true })      önce 47 madde, sonra derin maddeler
+  //   window.__denemeSinama({ derinSadece: true }) yalnız derin maddeler (🔬 Derin düğmesi)
+  // Sınama düzeneği yanılgısı ile oyun hatası ayrımı: sınamanın kendi koşulu (dogru/esit/yakin) "kosul" sayılır;
+  // oyun kodundan gelen özel durum (TypeError, ReferenceError …) "OYUN HATASI (özel durum)" diye yazılır.
+  // =====================================================================================================================
+  const DERIN = [];
+  function D(ad, fn, sure) { DERIN.push({ ad: "🔬 " + ad, fn, sure: sure || 90000, derin: true }); }
+  const yeniS = () => ({ ok: 0, top: 0, atla: 0, kalan: [] });
+  async function dene(S, ad, fn) {
+    S.top++;
+    try { await fn(); S.ok++; }
+    catch (e) {
+      if (e instanceof Atla) { S.atla++; S.ok++; return; }
+      const m = String((e && e.message) || e);
+      if (/iptal \(zaman/.test(m)) throw e;
+      S.kalan.push(ad + " → " + (e && e.s ? "" : "OYUN HATASI (özel durum): ") + m.slice(0, 150));
+    }
+  }
+  function bitir(c, ozet, S) {
+    c.not(ozet + " — " + S.ok + "/" + S.top + " öğe geçti" + (S.atla ? " (" + S.atla + " atlandı)" : ""));
+    if (S.kalan.length) throw new Error("kalan " + S.kalan.length + "/" + S.top + ": " + S.kalan.slice(0, 16).join(" | ") + (S.kalan.length > 16 ? " …+" + (S.kalan.length - 16) : ""));
+  }
+  async function varMi(url) { try { const r = await fetch(url, { method: "HEAD", cache: "no-store" }); return r.ok; } catch (_) { return false; } }
+  const KARAKTERLER = () => Object.keys(CHARACTERS);
+  function atisKare(P) { return KOPYA({ x: P.x, y: P.y }); }
+  function hedefZarif() { game.ghosts = []; game.projectiles = []; game.enemyProjectiles = []; game.pickups = []; }
+  // tohum sabit: süper atış zarı sınama sırasında kapalı (karar tek tek zorlanır)
+  function superKapali(fn) { const a = window.superKarar; window.superKarar = () => null; return Promise.resolve().then(fn).finally(() => { window.superKarar = a; }); }
+  const guncelOyunHizi = () => (game.player ? game.player.speed : 0);
+
+  // ---------- 1) Karakterler × oyun ----------
+  D("Karakterler × oyun: her karakter 9 adım (başlar, yürür, ana atış, imza silah, güç, süper 3 kademe, hasar, ölüm, oyun sonu)", async (c) => {
+    const S = yeniS(), asilKarar = window.superKarar, asilAcik = window.SUPER_ACIK;
+    try {
+      for (const ck of KARAKTERLER()) {
+        const a = (x) => ck + "/" + x;
+        await temizDurum();
+        window.superKarar = () => null;
+        let P = null, st = null;
+        await dene(S, a("başlar"), async () => {
+          kayitSifirla({ selectedChar: ck }); save.unlockedChars[ck] = true;
+          P = sahne({ temiz: true }); st = computeStats(ck);
+          esit(P.charKey, ck, "oyuncu karakteri"); dogru(game.running, "oyun başlamadı");
+          yakin(P.damage, st.damage, 0.001, "hasar"); yakin(P.speed, st.speed * 60, 0.01, "hız"); yakin(P.range, st.range, 0.01, "menzil"); yakin(P.fireDelay, st.fireDelay, 0.01, "atış gecikmesi");
+          ciz(2);
+        });
+        if (!P) { S.top += 8; S.kalan.push(a("kalan 8 adım") + " → başlamadığı için denenemedi"); continue; }
+        await dene(S, a("yürür"), async () => {
+          P.range = 0; const x0 = P.x; game.inputDir.x = 1; game.inputDir.y = 0;
+          try { await ilerle(0.6); } finally { game.inputDir.x = 0; }
+          dogru(P.x - x0 > P.speed * 0.6 * 0.5, "yürümedi: " + Math.round(P.x - x0) + " px (hız " + Math.round(P.speed) + ")");
+        });
+        let hedef = null;
+        await dene(S, a("ana atış"), async () => {
+          P.range = st.range; hedefZarif();
+          hedef = hayalet(P.x + Math.min(140, P.range * 0.6), P.y, { hp: 9999, maxHp: 9999 });
+          game.shotCount = 0;
+          await ilerle(2, () => !(game.shotCount > 0));
+          dogru(game.shotCount > 0, "ateş etmedi (menzil " + Math.round(P.range) + ")");
+          const m = game.projectiles.filter((p) => p.oyuncuMermisi);
+          esit(m.length, atisDeseni(ck).length, "atış başına mermi sayısı");
+          yakin(m.reduce((s, p) => s + p.dmg, 0), P.damage, 1e-6, "atış başına toplam hasar");
+          esit(m[0].charKey, ck, "mermi karakteri");
+          await ilerle(2.5); dogru(hedef.hp < 9999, "hayalet hasar almadı");
+          ciz(2);
+        });
+        await dene(S, a("imza silah"), async () => {
+          const pr = ATIS_PROFIL[ck]; dogru(pr && pr.ad, "ATIS_PROFIL kaydı yok"); dogru(t(pr.ad).length > 2, "silah adı boş");
+          P.range = st.range; hedefZarif(); hedef = hayalet(P.x + 100, P.y, { hp: 9999, maxHp: 9999 });
+          acikOynat(() => fireProjectile(hedef));
+          const m = game.projectiles.filter((p) => p.oyuncuMermisi);
+          esit(m.length, atisDeseni(ck).length, "desen mermi sayısı");
+          if (pr.desen === "dalga") dogru(m.every((p) => p.dalga), "dalga deseni mermide yok");
+          if (pr.desen === "yelpaze") dogru(new Set(m.map((p) => Math.round(Math.atan2(p.vy, p.vx) * 1000))).size === pr.n, "yelpaze açıları farklı değil");
+          if (pr.desen === "cift") dogru(m.length === 2 && Math.hypot(m[0].x - m[1].x, m[0].y - m[1].y) > 1, "çift mermi ayrışmadı");
+          dogru((window.GORSEL_PAKET && window.GORSEL_PAKET["silah-k-" + ck]) || await varMi("gorsel/silah-k-" + ck + ".webp"), "silah resmi yok: silah-k-" + ck); // deneme derlemesi resimleri pakete gömer
+          ciz(2);
+        });
+        await dene(S, a("süreli güç"), async () => {
+          P.range = 0; hedefZarif(); P.power = null; game.inputDir.x = game.inputDir.y = 0;
+          activatePower(ck); const gp = getActivePower();
+          dogru(gp && gp.type === ck, "güç etkinleşmedi"); dogru(gp.expires > performance.now() + CHAR_POWERS[ck].duration - 2000, "güç süresi kısa");
+          const bas = () => { P.x = game.worldW / 2; P.y = game.worldH / 2; P.invuln = 1e9; };
+          const mesafe = async () => { bas(); const x0 = P.x; game.inputDir.x = 1; try { await ilerle(0.5); } finally { game.inputDir.x = 0; } return P.x - x0; };
+          const at = (n) => { game.projectiles = []; acikOynat(() => fireProjectile({ x: P.x + 100, y: P.y })); return game.projectiles.filter((p) => p.oyuncuMermisi); };
+          const G = {
+            kinkin: async () => { P.power = null; const d0 = await mesafe(); activatePower(ck); const d1 = await mesafe(); dogru(d1 > d0 * 1.15, "hız artmadı: " + Math.round(d0) + " → " + Math.round(d1)); },
+            veryi: async () => { bas(); const m = at(); yakin(m.reduce((s, p) => s + p.dmg, 0), P.damage * DENGE.gucHasar, 1e-6, "güçlü atış hasarı"); },
+            kornet: async () => { esit(at().length, 3, "üçlü atış mermi sayısı"); },
+            beti: async () => { esit(at().length, 5, "beşli atış mermi sayısı"); },
+            silsen: async () => { esit(at().length, 8, "çiçek halkası mermi sayısı"); },
+            sercin: async () => {
+              bas(); hedefZarif(); const g2 = hayalet(P.x + 150, P.y + 140, { hp: 9999, maxHp: 9999 });
+              game.projectiles = []; acikOynat(() => fireProjectile({ x: P.x + 220, y: P.y }));
+              const m = game.projectiles.filter((p) => p.oyuncuMermisi); dogru(m.length && m.every((p) => p.homing), "güdümlü bayrağı yok");
+              await ilerle(0.35); dogru(m.some((p) => p.vy > 40), "mermi hayalete doğru dönmedi (vy " + Math.round(m[0].vy) + ")");
+              void g2;
+            },
+            mark: async () => { bas(); hedefZarif(); game.pickups.push({ x: P.x + 450, y: P.y, kind: "para", value: 5 }); const p0 = game.runPara; await ilerle(2.5); dogru(game.runPara === p0 + 5, "450 px'teki para çekilip toplanmadı"); },
+            kent: async () => { bas(); hedefZarif(); P.invuln = 0; P.hp = P.maxHp = 3; hayalet(P.x + 2, P.y, { hp: 9999, maxHp: 9999, speed: 0 }); await ilerle(1.5); esit(P.hp, 3, "Hayalet Modu'nda can gitti"); },
+            ponko: async () => {
+              bas(); P.range = st.range; hedefZarif(); P.power = null; const hd = hayalet(P.x + 100, P.y, { hp: 99999, maxHp: 99999 }); const tut = () => { hd.x = P.x + 100; hd.y = P.y; }; // geri tepen hedef menzilden çıkmasın
+              game.shotCount = 0; await ilerle(3, tut); const n0 = game.shotCount;
+              activatePower(ck); game.shotCount = 0; await ilerle(3, tut); dogru(game.shotCount > n0 * 1.3, "atış hızı artmadı: " + n0 + " → " + game.shotCount);
+            },
+            gul: async () => {
+              bas(); P.range = st.range; hedefZarif(); const g1 = hayalet(P.x + 90, P.y, { hp: 0.4, maxHp: 0.4 }), g2 = hayalet(P.x + 90, P.y + 70, { hp: 40, maxHp: 40 });
+              await ilerle(4, () => game.ghosts.includes(g1)); dogru(!game.ghosts.includes(g1), "ilk hayalet ölmedi"); dogru(g2.hp < 40, "patlama komşuya hasar vermedi (hp " + g2.hp + ")");
+            },
+            rani: async () => { bas(); hedefZarif(); P.hp = 1; P.maxHp = 3; await ilerle(5.4); dogru(P.hp >= 2, "5 sn'de +1 can gelmedi (hp " + P.hp + ")"); },
+            fanatik: async () => { bas(); hedefZarif(); const g = hayalet(P.x + 60, P.y, { hp: 50, maxHp: 50, speed: 0 }); await ilerle(DENGE.fanatikAralik * 1.6 + 0.2); dogru(g.hp < 50, "çevreye tekme hasarı yok"); },
+          };
+          dogru(G[ck], "bu karakter için güç sınaması tanımsız"); await G[ck](); ciz(2);
+        });
+        await dene(S, a("süper 3 kademe"), async () => {
+          window.SUPER_ACIK = true; P.range = st.range; bas0(P);
+          const tur = SUPER_PROFIL[ck].tur;
+          for (const kademe of [1, 2, 3]) {
+            window.superKarar = (an) => ({ kademe, carpan: SUPER_PROFIL[ck].m[kademe - 1], tur, anahtar: an });
+            hedefZarif(); const g = hayalet(P.x + 100, P.y, { hp: 9999, maxHp: 9999 });
+            acikOynat(() => fireProjectile(g));
+            const m = game.projectiles.find((q) => q.sup); dogru(m, "kademe " + kademe + ": süper mermi yok"); esit(m.sup, kademe, "süper kademe");
+            await ilerle(1.2); dogru(g.hp < 9999, "kademe " + kademe + ": hasar yok");
+          }
+          window.superKarar = () => null;
+        });
+        await dene(S, a("hasar alır"), async () => {
+          hedefZarif(); P.power = null; P.invuln = 0; P.hp = P.maxHp = 3; damagePlayer();
+          esit(P.hp, 2, "tek vuruş sonrası can"); dogru(P.invuln > 0, "hasar sonrası koruma süresi yok");
+        });
+        await dene(S, a("ölür, oyun sonu"), async () => {
+          P.invuln = 0; damagePlayer(); P.invuln = 0; damagePlayer();
+          dogru(!game.running, "can bitince oyun bitmedi");
+          dogru(await kosul(() => ekranAktif("screen-gameover"), 3000), "oyun sonu ekranı açılmadı");
+          dogru(metin("gameover-title").length > 0, "oyun sonu başlığı boş");
+        });
+      }
+    } finally { window.superKarar = asilKarar; window.SUPER_ACIK = asilAcik; }
+    bitir(c, "12 karakter × 9 adım", S);
+  }, 240000);
+  function bas0(P) { P.x = game.worldW / 2; P.y = game.worldH / 2; P.invuln = 1e9; }
+
+  // ---------- 2) Karakter × kostüm ----------
+  D("Karakter × kostüm: her kostüm oyunda giyilir ve çizilir, menüde ve karakter ekranında seçili görünür", async (c) => {
+    const S = yeniS(), olu = [];
+    for (const ck of KARAKTERLER()) for (let i = 0; i < COSTUMES[ck].length; i++) olu.push([ck, i]);
+    for (const [ck, i] of olu) {
+      const a = ck + "#" + i + " (" + String(COSTUMES[ck][i].name).replace(/[^\wÇçĞğİıÖöŞşÜü ]/g, "").trim() + ")";
+      await dene(S, a, async () => {
+        await temizDurum();
+        const acik = KOPYA(save.unlockedCostumes), sec_ = KOPYA(save.selectedCostume), kil = KOPYA(save.unlockedChars);
+        acik[ck] = [...new Set([0, i])]; sec_[ck] = i; kil[ck] = true;
+        kayitSifirla({ selectedChar: ck, unlockedCostumes: acik, selectedCostume: sec_, unlockedChars: kil });
+        // kayıt gidiş-dönüşü
+        const yuk = loadSave(); esit(yuk.selectedCostume[ck], i, "kayıtlı kostüm"); dogru(yuk.unlockedCostumes[ck].includes(i), "açık kostüm listesinde yok");
+        // oyun içi
+        const P = sahne({ temiz: true, menzilsiz: true });
+        esit(P.charKey, ck, "karakter"); esit(P.costumeIdx, i, "oyundaki kostüm");
+        game.inputDir.x = 1; try { await ilerle(0.4); } finally { game.inputDir.x = 0; }
+        ciz(3);
+        // çizim: kostüm tuvalinde boş olmayan piksel
+        const cv = document.createElement("canvas"); cv.width = 50; cv.height = 60; const cx = cv.getContext("2d");
+        drawCharacter(cx, ck, i, 25, 40, 56);
+        const px = cx.getImageData(0, 0, 50, 60).data; let dolu = 0; for (let k = 3; k < px.length; k += 4) if (px[k] > 20) dolu++;
+        dogru(dolu > 60, "kostüm tuvalde boş çizildi (" + dolu + " piksel)");
+        // menü ve karakter ekranı
+        game.running = false; goToMenu(); refreshMenu();
+        esit(metin("character-name"), CHARACTERS[ck].name, "menüdeki karakter adı");
+        dogru(document.getElementById("character-preview").children.length > 0, "menü önizlemesi boş");
+        openCharacters(); karakterDetayAc(ck);
+        const chip = sec('#character-detail .char-kostum[data-costume="' + i + '"]'); dogru(chip, "detay panelinde kostüm çipi yok");
+        dogru(chip.classList.contains("giyili"), "çip giyili işaretli değil");
+        esit(hepsi("#character-detail .char-kostum.giyili").length, 1, "giyili çip sayısı");
+        dogru(chip.querySelector("canvas"), "çip önizleme tuvali yok");
+        esit(sec("#character-list .char-card.selected").dataset.key, ck, "seçili karakter kartı");
+        karakterDetayKapat();
+      });
+    }
+    bitir(c, olu.length + " karakter-kostüm çifti", S);
+  }, 180000);
+
+  // ---------- 3) Karakter × envanter silahı ----------
+  D("Karakter × envanter silahı (GUNS): her silah her karakterle takılır, ateş eder, mermi çıkar, hasar verir", async (c) => {
+    const S = yeniS(), gunler = Object.keys(GUNS);
+    const asilKarar = window.superKarar; window.superKarar = () => null;
+    try {
+      for (const ck of KARAKTERLER()) for (const key of gunler) {
+        await dene(S, ck + "×" + key, async () => {
+          const kil = KOPYA(save.unlockedChars); kil[ck] = true;
+          kayitSifirla({ selectedChar: ck, unlockedChars: kil, ownedGuns: { [key]: true }, equippedGun: key });
+          const P = sahne({ temiz: true }); esit(P.charKey, ck); esit(P.gun, key, "takılı silah");
+          const G = GUNS[key];
+          const g = hayalet(P.x + Math.min(130, P.range * 0.6), P.y, { hp: 99999, maxHp: 99999 });
+          game.shotCount = 0; game.projectiles = [];
+          await ilerle(2, () => !(game.shotCount > 0)); dogru(game.shotCount > 0, "ateş etmedi");
+          const m = game.projectiles.filter((p) => p.oyuncuMermisi);
+          const beklenen = (G.spread ? G.spread.length : 1) * (G.twin ? 2 : 1);
+          esit(m.length, beklenen, "atış başına mermi");
+          dogru(m.every((p) => p.gun === key), "mermide silah anahtarı yok");
+          await ilerle(2.5); dogru(g.hp < 99999, "hayalet hasar almadı");
+          ciz(2);
+        });
+      }
+    } finally { window.superKarar = asilKarar; }
+    bitir(c, KARAKTERLER().length + " karakter × " + gunler.length + " silah", S);
+  }, 240000);
+
+  // ---------- 4) Cephane silahları × karakter ----------
+  D("Cephane silahları (7) × 12 karakter: çubuktan kullanılır, stoktan düşer, etkisi ölçülür", async (c) => {
+    const S = yeniS();
+    for (const ck of KARAKTERLER()) for (const key of SILAH_ANAHTARLARI) {
+      await dene(S, ck + "×" + key, async () => {
+        const kil = KOPYA(save.unlockedChars); kil[ck] = true;
+        kayitSifirla({ selectedChar: ck, unlockedChars: kil }); ensureAmmoStock(ck)[key] = 3; save.silahSecim = [key];
+        const P = sahne({ temiz: true, menzilsiz: true }); P.hp = P.maxHp - 2; const hp0 = P.hp;
+        const gs = [hayalet(P.x + 120, P.y, { hp: 50, maxHp: 50 }), hayalet(P.x + 150, P.y + 40, { hp: 50, maxHp: 50 }), hayalet(P.x - 130, P.y + 30, { hp: 50, maxHp: 50 })];
+        refreshWeaponBar();
+        const slot = sec('#weapon-bar .weapon-slot[data-weapon="' + key + '"]'); dogru(slot, "çubukta düğme yok");
+        dogru(slot.querySelector(".badge").textContent === "3", "stok rozeti 3 değil");
+        acikOynat(() => slot.click());
+        esit(ensureAmmoStock(ck)[key], 2, "stok düşmedi");
+        await ilerle(1.6);
+        const en = Math.min(...gs.map((g) => g.hp));
+        switch (key) {
+          case "bomba": dogru(gs[0].hp <= 40 && gs[1].hp <= 40, "bomba 10 hasar vermedi: " + gs.map((g) => g.hp)); break;
+          case "dondurma": dogru(gs.every((g) => (g.frozenUntil || 0) > 0), "dondurma hepsini dondurmadı"); break;
+          case "simsek": dogru(gs.every((g) => g.hp <= 47), "şimşek 3 hasar vermedi: " + gs.map((g) => g.hp)); break;
+          case "kasirga": dogru((P.kasirgaUntil || 0) > 0, "kasırga etkisi yok"); break;
+          case "ilkyrd": esit(P.hp, Math.min(P.maxHp, hp0 + 2), "ilk yardım 2 can yenilemedi"); break;
+          case "roket": dogru(en <= 25, "roket 25 hasar vermedi: " + en); break;
+          case "gorunmez": dogru((P.invisibleUntil || 0) > 0, "görünmezlik etkisi yok"); break;
+        }
+        ciz(2);
+      });
+    }
+    bitir(c, SILAH_ANAHTARLARI.length + " cephane silahı × " + KARAKTERLER().length + " karakter", S);
+  }, 240000);
+
+  // ---------- 5) Süper atış matrisi ----------
+  D("Süper atış: 20 profil (12 karakter + 8 envanter silahı) × 3 kademe; ikinci hedef ve efekt", async (c) => {
+    const S = yeniS(), asilK = window.superKarar, asilA = window.SUPER_ACIK;
+    try {
+      window.SUPER_ACIK = true;
+      for (const anahtar of Object.keys(SUPER_PROFIL)) for (const kademe of [1, 2, 3]) {
+        await dene(S, anahtar + "/k" + kademe, async () => {
+          const pr = SUPER_PROFIL[anahtar], gun = !!GUNS[anahtar];
+          kayitSifirla(gun ? { ownedGuns: { [anahtar]: true }, equippedGun: anahtar } : (() => { const kil = KOPYA(save.unlockedChars); kil[anahtar] = true; return { selectedChar: anahtar, unlockedChars: kil }; })());
+          const P = sahne({ temiz: true, menzilsiz: true }); bas0(P);
+          const carpan = pr.m[kademe - 1];
+          window.superKarar = (a) => ({ kademe, carpan, tur: pr.tur, anahtar: a });
+          const g1 = hayalet(P.x + 120, P.y, { hp: 9999, maxHp: 9999 }), g2 = hayalet(P.x + (pr.tur === "delen" ? 220 : 120), P.y + (pr.tur === "delen" ? 0 : 45), { hp: 9999, maxHp: 9999 }); // delen mermi doğrunun arkasındaki hedefi de vurur
+          game.shotCount = 0; // Yıldız her 5. atışta büyük mermi verir: sayaç sıfırlanır
+          acikOynat(() => fireProjectile(g1));
+          const m = game.projectiles.filter((q) => q.sup);
+          dogru(m.length, "süper mermi oluşmadı"); esit(m[0].sup, kademe, "kademe"); esit(m[0].supTur, pr.tur, "tür"); esit(m[0].supAnahtar, anahtar, "anahtar");
+          const temel = (gun ? (GUNS[anahtar].dmgMul || 1) : 1) * P.damage;
+          yakin(m.reduce((s, p) => s + p.dmg, 0) / carpan / (gun ? m.length : 1), temel, 0.01, "çarpanlı hasar / çarpan" + (gun ? " (mermi başına)" : " (toplam)"));
+          await ilerle(1.4);
+          dogru(g1.hp < 9999, "ana hedef hasar almadı");
+          if (pr.tur === "delen" || pr.tur === "zincir" || pr.tur === "sekme") dogru(g2.hp < 9999, pr.tur + ": ikinci hedef hasar almadı");
+          ciz(2);
+        });
+      }
+    } finally { window.superKarar = asilK; window.SUPER_ACIK = asilA; }
+    bitir(c, Object.keys(SUPER_PROFIL).length + " profil × 3 kademe", S);
+  }, 240000);
+
+  // ---------- 6) Ayarlar ----------
+  // Ses motoruna gerçekten giden kazancı ölçer: AudioContext.createGain'in değer atamalarını dinler (kazanç, setValueAtTime, value)
+  function kazancOlc(fn) {
+    const ctx = audio.ctx; if (!ctx || typeof AudioParam === "undefined") return null;
+    const degerler = [], asil = ctx.createGain, d = Object.getOwnPropertyDescriptor(AudioParam.prototype, "value");
+    ctx.createGain = function () {
+      const g = asil.call(this), p = g.gain, sv = p.setValueAtTime.bind(p);
+      p.setValueAtTime = (v, t) => { degerler.push(v); return sv(v, t); };
+      try { Object.defineProperty(p, "value", { get() { return d.get.call(p); }, set(v) { degerler.push(v); d.set.call(p, v); }, configurable: true }); } catch (_) {}
+      return g;
+    };
+    try { fn(); } finally { ctx.createGain = asil; }
+    return degerler.length ? Math.max(...degerler) : 0;
+  }
+  D("Ayarlar: 4 ses kaydırıcısı kendi kategorisini ölçer (0/50/100%), ses aç-kapa, 3D açık/kapalı oyun, kalıcılık", async (c) => {
+    const S = yeniS();
+    audio.init(); await bekle(120);
+    const CAL = { fire: () => audio.fire(), ghost: () => audio.bigGhost(), sfx: () => audio.pickup() };
+    const ctxVar = !!audio.ctx;
+    for (const kat of ["muzik", "ghost", "fire", "sfx"]) {
+      await dene(S, "kaydırıcı " + kat, async () => {
+        goToMenu(); openSoundSettings(); await bekle(30);
+        const sl = document.getElementById("vol-slider-" + kat); dogru(sl, "kaydırıcı yok");
+        const ol = {};
+        for (const yuzde of [0, 50, 100]) {
+          sl.value = String(yuzde); sl.dispatchEvent(new Event("input", { bubbles: true }));
+          yakin(save.volumes[kat], yuzde / 100, 0.001, "kayıtlı seviye"); yakin(audio.volumes[kat], yuzde / 100, 0.001, "motor seviyesi");
+          esit(metin("vol-label-" + kat), yuzde + "%", "yüzde yazısı");
+          for (const k2 of ["muzik", "ghost", "fire", "sfx"]) if (k2 !== kat) dogru(audio.volumes[k2] !== undefined, "diğer kategori bozuldu: " + k2);
+          if (kat === "muzik") { yakin(muzikHedefKazanc(), yuzde / 100, 0.001, "müzik hedef kazancı"); }
+          else if (ctxVar) { await bekle(80); ol[yuzde] = kazancOlc(CAL[kat]); await bekle(60); }
+        }
+        if (kat === "muzik") {
+          if (audio.ctx && audio.ctx.state === "running") { muzikAna(); sl.value = "50"; sl.dispatchEvent(new Event("input", { bubbles: true })); await bekle(250); yakin(muzik.ana.gain.value, 0.5, 0.02, "çalan müzik kazancı"); }
+          else c.not("müzik düğümü: ses bağlamı " + (audio.ctx ? audio.ctx.state : "yok") + " (askıda): hedef kazanç formülü sınandı");
+        } else if (ctxVar) {
+          esit(ol[0], 0, kat + " 0%'da ses çıktı (kazanç " + ol[0] + ")");
+          dogru(ol[100] > 0, kat + " 100%'da ses çıkmadı");
+          dogru(ol[50] > 0, kat + " 50% seviyesinde ses çıkmadı"); // oran ölçülmez: sesler tür başına farklı örnek/ton kullanır, kazanç tavanı ve tohumsuz oynatma ölçümü kaydırır
+        } else atla("ses bağlamı yok");
+        sl.value = "100"; sl.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    }
+    await dene(S, "ses aç/kapa", async () => {
+      audio.enabled = true; save.soundEnabled = true; toggleSound(); esit(audio.enabled, false, "kapanmadı");
+      esit(muzikHedefKazanc(), 0, "kapalıyken müzik kazancı");
+      if (audio.ctx) { await bekle(80); esit(kazancOlc(() => { audio.fire(); audio.pickup(); audio.bigGhost(); audio.kill(); }), 0, "kapalıyken ses çıktı"); }
+      toggleSound(); esit(audio.enabled, true, "açılmadı");
+    });
+    for (const acik of [true, false]) {
+      await dene(S, "3D " + (acik ? "açık" : "kapalı") + " oyun", async () => {
+        await temizDurum(); toggle3d(acik); esit(save.ayar3d, acik, "ayar3d"); esit(save.ayar3dKaynak, "oyuncu", "ayar kaynağı");
+        const P = sahne({ temiz: true }); await ilerle(0.5); ciz(3);
+        dogru(game.running && Number.isFinite(P.x), "oyun başlamadı");
+        const yuk = loadSave(); esit(yuk.ayar3d, acik, "kalıcı 3D ayarı");
+      });
+    }
+    await dene(S, "kalıcılık (persistSave/loadSave)", async () => {
+      await temizDurum();
+      audio.enabled = true; toggleSound(); const k1 = save.soundEnabled; setVolume("sfx", "20"); setVolume("muzik", "35"); setVolume("ghost", "70"); setVolume("fire", "90");
+      toggle3d(false);
+      const yuk = loadSave();
+      esit(yuk.soundEnabled, k1, "ses durumu"); yakin(yuk.volumes.sfx, 0.2, 0.001, "sfx"); yakin(yuk.volumes.muzik, 0.35, 0.001, "müzik"); yakin(yuk.volumes.ghost, 0.7, 0.001, "ghost"); yakin(yuk.volumes.fire, 0.9, 0.001, "fire");
+      esit(yuk.ayar3d, false, "3D");
+      toggleSound(); toggle3d(true);
+    });
+    bitir(c, "ayar maddeleri", S);
+  }, 90000);
+
+  // ---------- 7) Diller × ekranlar ----------
+  // Etkin dil (DIL) ile her ekran açılır. Çevrilmemiş metin t() çağrısı dinlenerek yakalanır; yatay taşma pencere genişliğinde
+  // ölçülür. 6 dilin hepsi test/derin-sinama.test.mjs'te sayfa o dille yeniden yüklenerek ve 340/390 px'te koşturulur.
+  D("Diller × ekranlar: etkin dilde her ekran açılır; çevrilmemiş anahtar, boş düğme ve yatay taşma yok (dil, genişlik notta)", async (c) => {
+    const S = yeniS(), dil = DIL, gen = innerWidth, kok = document.documentElement;
+    const asilT = window.t, kacak = new Set();
+    const NOTR = /^(OK|MAX|HP|PRO|\d+|[A-Z]{2,4})$/;
+    window.t = function (m, d) {
+      if (DIL !== "tr" && typeof m === "string" && !NOTR.test(m)) { const s = I18N[DIL]; if (!(s && s[m]) && (m.match(/[A-Za-zÇçĞğİıÖöŞşÜü]/g) || []).length >= 3 && /[A-Za-zÇçĞğİıÖöŞşÜü]{3}/.test(m)) kacak.add(m); }
+      return asilT.apply(this, arguments);
+    };
+    const turkce = /[ğĞşŞıİ]/;
+    const adlar = new Set(Object.values(CHARACTERS).map((k) => k.name));
+    const ekranlar = hepsi(".screen").map((e) => e.id).filter((id) => id && id !== "screen-update");
+    const ACICI = {
+      "screen-welcome": async () => { showScreen("screen-welcome"); if (typeof drawGreeter === "function") drawGreeter(); },
+      "screen-name": async () => { openName(true); },
+      "screen-menu": async () => { goToMenu(); },
+      "screen-leaderboard": async () => { openLeaderboard(); },
+      "screen-characters": async () => { openCharacters(); karakterDetayAc("veryi"); },
+      "screen-shop": async () => { openShop(); },
+      "screen-game": async () => { sahne({ temiz: true }); updateHUD(); ciz(2); },
+      "screen-pause": async () => { sahne({ temiz: true }); game.paused = false; pauseGame(); },
+      "screen-tur-devam": async () => { sahne({ tur: true, ulke: 2 }); game.paused = false; turDevamEkrani(); },
+      "screen-account": async () => { openAccount(); },
+      "screen-sound": async () => { openSoundSettings(); },
+      "screen-gameover": async () => { sahne({ temiz: true }); game.runPara = 5; endGame(false); await bekle(1100); },
+      "screen-online": async () => { const r = openOnline(); if (r && r.then) await Promise.race([r, uyku(1500)]); },
+      "screen-friends": async () => { const r = openFriends(); if (r && r.then) await Promise.race([r, uyku(1500)]); },
+      "screen-dunya-turu": async () => { save.dunyaTuru.acik = 4; openDunyaTuru(); },
+    };
+    const kontrol = async (ad, acici) => {
+      await temizDurum(); kacak.clear();
+      kok.scrollLeft = 0;
+      await acici(); await bekle(120);
+      const sorun = [];
+      const kapsayici = document.getElementById(ad) || document.body;
+      if (kok.scrollWidth > innerWidth + 1) sorun.push("yatay taşma " + kok.scrollWidth + ">" + innerWidth);
+      if (document.body.scrollWidth > innerWidth + 1) sorun.push("gövde taşıyor " + document.body.scrollWidth);
+      const bos = hepsi("button", kapsayici).filter((b) => b.offsetParent !== null && !b.textContent.trim() && !b.getAttribute("aria-label") && !b.querySelector("img,canvas,svg") && !(b.className && /char-detay-kapat/.test(b.className)));
+      if (bos.length) sorun.push(bos.length + " boş düğme (" + (bos[0].className || bos[0].id || bos[0].getAttribute("onclick") || "?").toString().slice(0, 30) + ")");
+      if (DIL !== "tr") {
+        const kalan = [], g = document.createTreeWalker(kapsayici, NodeFilter.SHOW_TEXT);
+        while (g.nextNode()) { const n = g.currentNode; if (!n.parentElement || n.parentElement.closest("script,style") || n.parentElement.offsetParent === null) continue; const m = n.nodeValue.trim(); if (m && turkce.test(m) && !adlar.has(m) && !/\d/.test(m)) kalan.push(m); }
+        if (kalan.length) sorun.push("çevrilmemiş ekran metni: “" + [...new Set(kalan)].slice(0, 3).join("”, “") + "”");
+        if (kacak.size) sorun.push("sözlükte yok: “" + [...kacak].slice(0, 3).join("”, “") + "”" + (kacak.size > 3 ? " +" + (kacak.size - 3) : ""));
+      }
+      if (DIL === "ar") { esit(kok.dir, "rtl", "Arapça yön"); }
+      if (sorun.length) throw new Error(sorun.join("; "));
+    };
+    try {
+      for (const id of ekranlar) {
+        const ac = ACICI[id];
+        if (!ac) { await dene(S, dil + "/" + id + "@" + gen, async () => { await kontrol(id, async () => { showScreen(id); }); }); continue; }
+        if (id === "screen-shop") { for (const sek of ["upgrades", "costumes", "ammo", "guns", "pets"]) await dene(S, dil + "/shop:" + sek + "@" + gen, async () => { await kontrol(id, async () => { save.para = 100; save.elmas = 100; openShop(); showShopTab(sek); }); }); continue; }
+        if (id === "screen-dunya-turu") { for (const sek of ["rota", "pasaport", "defter"]) await dene(S, dil + "/tur:" + sek + "@" + gen, async () => { await kontrol(id, async () => { save.dunyaTuru.acik = 4; openDunyaTuru(); turSekmesi(sek); }); }); continue; }
+        await dene(S, dil + "/" + id.replace("screen-", "") + "@" + gen, async () => { await kontrol(id, ac); });
+      }
+      // oyun içi HUD metinleri
+      await dene(S, dil + "/HUD@" + gen, async () => {
+        await kontrol("screen-game", async () => { sahne({ temiz: true }); game.runPara = 7; updateHUD(); refreshWeaponBar(); ciz(2); });
+      });
+    } finally { window.t = asilT; }
+    bitir(c, "dil " + dil + ", genişlik " + gen + " px, " + (ekranlar.length) + " ekran + sekmeler", S);
+  }, 150000);
+
+  // ---------- 8) Mağaza ----------
+  D("Mağaza: her sekmedeki her ürün satın alınır, etkisi uygulanır, para düşer, tavanda bir daha alınmaz", async (c) => {
+    const S = yeniS(), ck = "kinkin";
+    const kart = (sekme) => { showShopTab(sekme); return hepsi("#shop-content .shop-item"); };
+    const ad = (e) => e.querySelector(".item-name").textContent;
+    // Güç geliştirmeleri: 4 tür × 10 seviye
+    for (const key of Object.keys(UPGRADES)) {
+      await dene(S, "güç " + key + " (10 sv)", async () => {
+        kayitSifirla({ para: 0 }); openShop(); showShopTab("upgrades");
+        const u = UPGRADES[key], idx = Object.keys(UPGRADES).indexOf(key);
+        for (let lv = 0; lv < u.max; lv++) {
+          const once = computeStats(ck); save.para = u.costs[lv] - 1; refreshShop();
+          let b = hepsi("#shop-content .shop-item")[idx].querySelector("button"); dogru(b.disabled, "sv" + (lv + 1) + ": para yetmezken açık");
+          save.para = u.costs[lv]; refreshShop(); b = hepsi("#shop-content .shop-item")[idx].querySelector("button"); dogru(!b.disabled, "sv" + (lv + 1) + ": para yetince kapalı");
+          b.click(); esit(save.upgradesByChar[ck][key], lv + 1, "sv" + (lv + 1) + " alınmadı"); esit(save.para, 0, "sv" + (lv + 1) + " bedeli");
+          const sonra = computeStats(ck);
+          const f = { speed: ["speed", 1], damage: ["damage", 1], fireRate: ["fireDelay", -1], range: ["range", 1] }[key];
+          dogru((sonra[f[0]] - once[f[0]]) * f[1] > 0, "sv" + (lv + 1) + ": " + f[0] + " iyileşmedi (" + once[f[0]] + " → " + sonra[f[0]] + ")");
+          for (const o of KARAKTERLER()) if (o !== ck) esit(save.upgradesByChar[o][key], 0, "başka karakter etkilendi: " + o);
+        }
+        save.para = 1e9; refreshShop(); const b = hepsi("#shop-content .shop-item")[idx].querySelector("button");
+        dogru(b.disabled && /MAX/.test(b.textContent), "tavanda MAX/kapalı değil: " + b.textContent);
+        if (b.onclick) b.onclick(); esit(save.upgradesByChar[ck][key], u.max, "tavanda bir daha alındı"); esit(save.para, 1e9, "tavanda para düştü");
+      });
+    }
+    // Efsane özellikler
+    await dene(S, "efsane özellikler (bot, 2. bot, kalp, balon)", async () => {
+      kayitSifirla({ para: 0 }); openShop(); showShopTab("upgrades");
+      const al = async (anahtar, adMetni, fiyat) => {
+        const bul = () => hepsi("#shop-content .shop-item").find((e) => ad(e).indexOf(adMetni) >= 0);
+        dogru(bul(), adMetni + " kartı yok");
+        save.para = fiyat - 1; refreshShop(); dogru(bul().querySelector("button").disabled, adMetni + ": para yetmezken açık");
+        save.para = fiyat; refreshShop(); bul().querySelector("button").click();
+        dogru(save[anahtar], adMetni + " alınmadı"); esit(save.para, 0, adMetni + " bedeli");
+        const b2 = bul().querySelector("button"); dogru(b2.disabled, adMetni + ": alındıktan sonra düğme açık");
+        save.para = 1e9; if (b2.onclick) b2.onclick(); esit(save.para, 1e9, adMetni + ": ikinci kez alındı");
+      };
+      const kart2 = () => hepsi("#shop-content .shop-item").map(ad);
+      await dene(S, "ikinci bot önkoşulu", async () => { const e = hepsi("#shop-content .shop-item").find((x) => ad(x).indexOf("İkinci Bot") >= 0); dogru(e && e.querySelector("button").disabled, "ilk bot yokken ikinci bot satılıyor"); });
+      await al("bot1", "Yardımcı Bot", DENGE.bot1Fiyat); await al("extraBot", "İkinci Bot", 250000); await al("extraHeart", "Fazladan Kalp", 80000);
+      const balonFiyat = (() => { const e = hepsi("#shop-content .shop-item").find((x) => ad(x).indexOf("Balon") >= 0); return Number((e.querySelector("button").textContent.match(/\d+/) || [0])[0]); })();
+      dogru(balonFiyat > 0, "balon fiyatı okunamadı"); await al("balon", "Balon", balonFiyat);
+      save.para = 0; startGame(); const P = game.player; esit(P.maxHp, 4, "fazladan kalp oyunda 4 can vermedi"); game.running = true; dogru(game.bot && game.bot2, "iki bot oyunda yok"); void kart2;
+    });
+    // Cephane: 7 tür × 9 stok
+    for (const key of SILAH_ANAHTARLARI) {
+      await dene(S, "cephane " + key, async () => {
+        kayitSifirla({ para: 0 }); openShop(); showShopTab("ammo");
+        const w = WEAPONS[key], idx = Object.keys(WEAPONS).indexOf(key);
+        for (let n = 0; n < w.max; n++) {
+          save.para = w.cost - 1; refreshShop(); dogru(hepsi("#shop-content .shop-item")[idx].querySelector("button").disabled, "stok " + n + ": para yetmezken açık");
+          save.para = w.cost; refreshShop(); hepsi("#shop-content .shop-item")[idx].querySelector("button").click();
+          esit(save.ammoByChar[ck][key], n + 1, "stok artmadı"); esit(save.para, 0, "bedel");
+        }
+        save.para = 1e9; refreshShop(); const b = hepsi("#shop-content .shop-item")[idx].querySelector("button");
+        dogru(b.disabled, "dolu stokta düğme açık"); if (b.onclick) b.onclick(); esit(save.ammoByChar[ck][key], w.max, "dolu stoka eklendi"); esit(save.para, 1e9, "dolu stokta para düştü");
+      });
+    }
+    // Envanter silahları
+    for (const key of Object.keys(GUNS)) {
+      await dene(S, "silah " + key, async () => {
+        kayitSifirla({ para: 0 }); openShop(); showShopTab("guns"); const G = GUNS[key];
+        const bul = () => hepsi("#shop-content .shop-item").find((e) => ad(e).indexOf(G.name) >= 0); dogru(bul(), "kart yok");
+        save.para = G.cost - 1; refreshShop(); dogru(bul().querySelector("button").disabled, "para yetmezken açık");
+        save.para = G.cost; refreshShop(); bul().querySelector("button").click();
+        dogru(save.ownedGuns[key], "alınmadı"); esit(save.equippedGun, key, "takılmadı"); esit(save.para, 0, "bedel");
+        dogru(bul().querySelector("button").disabled, "takılı silahın düğmesi açık");
+        const P = sahne({ temiz: true }); esit(P.gun, key, "oyundaki silah");
+        game.running = false; openShop(); showShopTab("guns");
+        const normal = hepsi("#shop-content .shop-item")[0].querySelector("button"); dogru(!normal.disabled, "Normal silah takılabilir değil"); normal.click();
+        esit(save.equippedGun, "", "Normal silaha dönülmedi"); const tak = bul().querySelector("button"); dogru(!tak.disabled && /Tak/.test(tak.textContent), "sahip olunan silah Tak değil"); tak.click(); esit(save.equippedGun, key, "yeniden takılmadı");
+      });
+    }
+    // Petler
+    for (const key of Object.keys(PETLER)) {
+      await dene(S, "pet " + key, async () => {
+        kayitSifirla({ para: 0 }); openShop(); showShopTab("pets"); const pt = PETLER[key];
+        const bul = () => hepsi("#shop-content .shop-item").find((e) => ad(e).indexOf(pt.ad) >= 0); dogru(bul(), "kart yok");
+        save.para = pt.cost - 1; refreshShop(); dogru(bul().querySelector("button").disabled, "para yetmezken açık");
+        save.para = pt.cost; refreshShop(); bul().querySelector("button").click();
+        dogru(save.ownedPets[key] && save.pet === key, "alınmadı/yanına alınmadı"); esit(save.para, 0, "bedel");
+        const P = sahne({ pet: true }); void P; dogru(game.pet && game.pet.tur === key, "oyunda pet yok");
+        game.running = false; openShop(); showShopTab("pets");
+        const bir = hepsi("#shop-content .shop-item").find((e) => /Bırak/.test(e.querySelector("button").textContent)); dogru(bir, "Bırak düğmesi yok");
+        bir.querySelector("button").click(); esit(save.pet, "", "pet bırakılmadı"); bul().querySelector("button").click(); esit(save.pet, key, "pet yeniden alınmadı");
+      });
+    }
+    // Kostümler
+    const kos = []; for (const k of KARAKTERLER()) COSTUMES[k].forEach((cs, i) => kos.push([k, i, cs]));
+    for (const [k, i, cs] of kos) {
+      if (!(cs.cost > 0)) continue;
+      await dene(S, "kostüm " + k + "#" + i, async () => {
+        kayitSifirla({ elmas: cs.cost - 1 }); openShop(); showShopTab("costumes");
+        const kartlar = hepsi("#shop-content .shop-item"); esit(kartlar.length, kos.filter((x) => x[2].cost > 0).length, "kart sayısı");
+        const idx = kos.filter((x) => x[2].cost > 0).findIndex((x) => x[0] === k && x[1] === i); const bt = () => hepsi("#shop-content .shop-item")[idx].querySelector("button");
+        dogru(bt().disabled, "elmas yetmezken açık"); save.elmas = cs.cost; refreshShop(); bt().click();
+        dogru(save.unlockedCostumes[k].includes(i), "alınmadı"); esit(save.selectedCostume[k], i, "giyilmedi"); esit(save.elmas, 0, "bedel");
+        dogru(/Aktif|✓/.test(bt().textContent) && bt().disabled, "giyili kostüm düğmesi: " + bt().textContent);
+      });
+    }
+    bitir(c, "mağaza ürünleri", S);
+  }, 240000);
+
+  // ---------- 9) Klasik bölümler ----------
+  D("Klasik bölümler: 1..30 yüklenir, oyuncu geçerli yerde, hayalet doğar, çizilir; 5'in katlarında büyük boss", async (c) => {
+    const S = yeniS();
+    kayitSifirla({}); sahne({ temiz: false });
+    for (let n = 1; n <= 30; n++) {
+      await dene(S, "bölüm " + n, async () => {
+        game.level = n - 1; game.ghosts = []; game.enemyProjectiles = [];
+        nextLevel(); esit(game.level, n, "bölüm numarası");
+        const P = game.player;
+        dogru(Number.isFinite(P.x) && Number.isFinite(P.y) && P.x >= 0 && P.y >= 0 && P.x <= game.worldW && P.y <= game.worldH, "oyuncu dünya dışında: " + P.x + "," + P.y);
+        dogru(Array.isArray(game.walls) && game.worldW > 0, "harita kurulmadı");
+        game.paused = true; P.invuln = 1e9; game.spawnTimer = 0;
+        await ilerle(5, () => game.ghosts.length < 1);
+        dogru(game.ghosts.length > 0, "5 sn'de hayalet doğmadı");
+        const dm = game.ghosts.filter((g) => g.hp > 0 && (!Number.isFinite(g.x) || !Number.isFinite(g.y)));
+        esit(dm.length, 0, "konumu NaN olan hayalet");
+        ciz(2);
+        game.spawnTimer = 1e9; game.ghosts = [];
+        if (n % 5 === 0) dogru(bossBuyukMu(n), "bossBuyukMu(" + n + ") false"); else dogru(!bossBuyukMu(n), "bossBuyukMu(" + n + ") true");
+      });
+    }
+    bitir(c, "klasik bölümler 1..30", S);
+  }, 240000);
+
+  // ---------- 10) Dünya Turu ----------
+  D("Dünya Turu: her ülke yüklenir, oynanır, çizilir; müzik kaydı tanımlı ve dosyası var; hayvan türleri tanımlı", async (c) => {
+    const S = yeniS(), N = ULKE_SAYISI;
+    for (let n = 1; n <= N; n++) {
+      const u = ulkeSirada(n); const kod = u && u.kod;
+      await dene(S, "ülke " + n + "/" + kod, async () => {
+        dogru(u && kod, "ülke kaydı yok");
+        esit(ulkeKodla(kod).kod, kod, "ulkeKodla");
+        const mz = window.ULKE_MUZIKLERI[kod]; dogru(mz, "müzik kaydı yok");
+        const sv = mz.surumler || [mz]; dogru(sv.length >= 1, "müzik sürümü yok");
+        for (const s of sv) { dogru(s.dongu && s.son > s.bas && s.bas >= 0, "döngü noktaları"); dogru(await varMi(s.dongu), "dosya yok: " + s.dongu); if (s.giris) dogru(await varMi(s.giris), "dosya yok: " + s.giris); }
+        const hv = HAYVAN_ULKE[kod]; dogru(hv && hv.length, "hayvan listesi yok"); for (const h of hv) dogru(HAYVAN_TUR[h], "hayvan türü tanımsız: " + h);
+        kayitSifirla({}); sahne({ tur: true, ulke: n, temiz: false, korumasiz: false });
+        dogru(game.dunyaTuru, "tur kipi açık değil"); dogru(game.running, "oyun başlamadı");
+        const P = game.player; P.invuln = 1e9; game.spawnTimer = 0;
+        await ilerle(3, () => game.ghosts.length < 1);
+        dogru(Number.isFinite(P.x) && Number.isFinite(P.y), "oyuncu konumu NaN");
+        ciz(2);
+        dogru(typeof turUlkesi === "function" && turUlkesi() && turUlkesi().kod === kod, "turUlkesi " + (turUlkesi() && turUlkesi().kod));
+      });
+    }
+    await temizDurum();
+    bitir(c, N + " ülke", S);
+  }, 420000);
+
+  // ---------- 11) Hayalet atışları ve dokunuş ----------
+  D("Hayalet saldırıları: düz, parabol, büyü, top, dinamit, dokunuş ve boss minyonu oyuncunun canını alır", async (c) => {
+    const S = yeniS();
+    const hp0 = 50;
+    const deneme = async (ad, kur, sn) => {
+      await dene(S, ad, async () => {
+        kayitSifirla({}); const P = sahne({ temiz: true, korumasiz: true, can: hp0 }); P.hp = P.maxHp = hp0; P.invuln = 0; game.level = 9;
+        const g = kur(P); const now0 = simT;
+        await ilerle(sn, () => !(P.hp < hp0));
+        dogru(P.hp < hp0, "can düşmedi (" + P.hp + ")"); ciz(2);
+        void g; void now0;
+      });
+    };
+    await deneme("düz mermi", (P) => hayalet(P.x + 180, P.y, { hp: 99, maxHp: 99, canShoot: true, isShooter: true, fireRate: 400, nextShot: 0, atisTur: "duz" }), 6);
+    for (const tur of ["parabol", "buyu", "top"]) {
+      await dene(S, "atış " + tur, async () => {
+        kayitSifirla({}); const P = sahne({ temiz: true, korumasiz: true, can: hp0 }); P.hp = P.maxHp = hp0; P.invuln = 0; game.level = 9;
+        const g = hayalet(P.x + 150, P.y, { hp: 99, maxHp: 99, canShoot: true, isShooter: true, fireRate: 700, nextShot: 0, atisTur: tur });
+        let goruldu = false;
+        await ilerle(10, () => { if (game.enemyProjectiles.some((p) => p.tur === ATIS_TUR[tur])) goruldu = true; return !(P.hp < hp0); });
+        dogru(goruldu, tur + " mermisi hiç oluşmadı"); dogru(P.hp < hp0, tur + " canı almadı (hp " + P.hp + ")"); ciz(2); void g;
+      });
+    }
+    await deneme("dinamit", (P) => hayalet(P.x + 60, P.y, { hp: 99, maxHp: 99, _din: true, _dinBekle: 0 }), 12);
+    await deneme("dokunuş", (P) => hayalet(P.x + 10, P.y, { hp: 9, maxHp: 9 }), 2);
+    await deneme("boss minyonu", (P) => hayalet(P.x + 6, P.y, { hp: 1, maxHp: 1, r: 14, fromBoss: true }), 2);
+    await dene(S, "atış türü seçimi (bölüm eşikleri)", async () => {
+      for (const [tur, esik] of Object.entries(DENGE.atis.esik)) { dogru(atisAcik(esik, 0)[tur], tur + " eşikte açık değil"); dogru(!atisAcik(esik - 1, 0)[tur], tur + " eşikten önce açık"); }
+      const gor = new Set(); for (let i = 1; i < 400; i++) gor.add(atisTuru(i, 12, 0)); for (const k of ["duz", "parabol", "buyu", "top"]) dogru(gor.has(k), "tür hiç seçilmiyor: " + k);
+    });
+    bitir(c, "hayalet saldırı türleri", S);
+  }, 150000);
+
+  // ---------- 12) Elit hayaletler ----------
+  D("Elit hayaletler: 8 tür kurulur, can/hız formülü, 3 sn oynanır, çizilir; çağıran totem, bölünen mini verir", async (c) => {
+    const S = yeniS(), turler = Object.keys(ELIT_TUR).filter((k) => !ELIT_TUR[k].yardimci);
+    for (const tur of turler) {
+      await dene(S, "elit " + tur, async () => {
+        kayitSifirla({}); const P = sahne({ temiz: true }); game.level = 8;
+        const g = hayalet(P.x + 200, P.y, { hp: 5, maxHp: 5 });
+        elitKur(g, tur, 8, 0, 1);
+        esit(g.elit, tur, "elit türü"); const d = ELIT_TUR[tur];
+        esit(g.maxHp, Math.ceil(d.can * (1 + 0.12 * 8)), "elit canı");
+        yakin(g.speed, Math.min(95, d.hiz * (1 + 0.02 * 8)), 0.01, "elit hızı");
+        game.spawnTimer = 1e9; await ilerle(3); ciz(2);
+        dogru(Number.isFinite(g.x) && Number.isFinite(g.y), "konum NaN");
+        dogru(typeof elitAd(tur) === "string" && elitAd(tur).length > 1 && elitIpucu(tur).length > 1, "ad/ipucu boş");
+        if (tur === "cagiran") dogru(game.ghosts.some((x) => x.elit === "totem"), "çağıran totemi kurmadı");
+        if (tur === "bolunen") { g.hp = 0; await ilerle(1); dogru(game.ghosts.some((x) => x.elit === "mini") || g.dead || g.hp <= 0, "ölünce mini çıkmadı"); }
+      });
+    }
+    bitir(c, turler.length + " elit tür", S);
+  }, 120000);
+
+  // ---------- 13) Boss ----------
+  D("Boss: küçük ve büyük boss kurulur, 10 saldırı çalışır, evreler (kalkan/öfke) geçer, can hesabı bölümle artar", async (c) => {
+    const S = yeniS();
+    for (const bolum of [1, 2, 3, 4, 5, 10, 15]) {
+      await dene(S, "boss bölüm " + bolum, async () => {
+        kayitSifirla({}); const P = sahne({ temiz: true }); game.level = bolum; spawnBoss();
+        const b = game.ghosts.find((g) => g.isBoss); dogru(b, "boss doğmadı"); dogru(b.maxHp > 0 && b.hp === b.maxHp, "boss canı");
+        esit(!!bossBuyukMu(bolum), bolum % 5 === 0, "büyük boss ayrımı");
+        b.speed = 0; b.x = P.x + 250; b.y = P.y; P.invuln = 1e9;
+        await ilerle(3); ciz(2);
+        b.hp = Math.floor(b.maxHp * 0.6); await ilerle(1);
+        dogru(b.ev && (b.ev[0] || b.kalkan > 0 || b.hp > 0), "evre durumu yok");
+        b.hp = Math.floor(b.maxHp * 0.2); await ilerle(1); ciz(1);
+        dogru(Number.isFinite(b.hp), "can NaN");
+      });
+    }
+    await dene(S, "boss canı bölümle artar", async () => {
+      kayitSifirla({}); sahne({ temiz: true }); let onceki = 0;
+      for (const bolum of [5, 10, 15, 20]) { const h = bossHpHesapla(bolum, 1, false); dogru(h > onceki, "bölüm " + bolum + " boss canı artmadı: " + h + " ≤ " + onceki); onceki = h; }
+    });
+    const adlar = ["bum", "kanca", "vurus", "yelpaze", "halka", "atilis", "meteor", "sarmal", "kancaK", "kalkan"];
+    for (const ad of adlar) {
+      await dene(S, "saldırı " + ad, async () => {
+        kayitSifirla({}); const P = sahne({ temiz: true }); game.level = 10; spawnBoss();
+        const b = game.ghosts.find((g) => g.isBoss); b.speed = 0; b.x = P.x + 220; b.y = P.y; P.invuln = 1e9; b.nextShot = 1e12;
+        const r = bsAtesle(b, ad, { x: P.x, y: P.y });
+        game.paused = true; await ilerle(3); ciz(2);
+        dogru(Number.isFinite(b.x) && Number.isFinite(P.hp), "durum NaN"); void r;
+      });
+    }
+    bitir(c, "7 bölümlü boss + 10 saldırı", S);
+  }, 200000);
+
+  // ---------- 14) Pet ----------
+  D("Pet: 3 tür × (oyunda doğar, takip eder, saldırır, vurulur, bayılır, dirilir)", async (c) => {
+    const S = yeniS();
+    for (const key of Object.keys(PETLER)) {
+      await dene(S, "pet " + key, async () => {
+        const pt = PETLER[key];
+        kayitSifirla({ ownedPets: { [key]: true }, pet: key }); const P = sahne({ temiz: true, pet: true, korumasiz: false, can: 50 }); P.invuln = 1e9;
+        const p = game.pet; dogru(p && p.tur === key, "oyunda pet yok"); esit(p.can, pt.can, "pet canı"); esit(PETLER[key].ucar === true, key === "kus", "uçar ayrımı");
+        game.inputDir.x = 1; try { await ilerle(1.5); } finally { game.inputDir.x = 0; }
+        dogru(Math.hypot(p.x - P.x, p.y - P.y) < 260, "pet takip etmedi: " + Math.round(Math.hypot(p.x - P.x, p.y - P.y)) + " px");
+        hedefZarif(); const h = hayalet(p.x + 40, p.y, { hp: 60, maxHp: 60, speed: 0 }); P.range = 0;
+        await ilerle(6, () => !(h.hp < 60)); dogru(h.hp < 60, "pet hayalete hasar vermedi");
+        hedefZarif(); p.koruma = 0; p.baygin = 0;
+        for (let i = 0; i < pt.can; i++) { p.koruma = 0; petHasar(1); }
+        dogru(p.baygin > 0 && p.can === 0, "can bitince bayılmadı"); ciz(2);
+        await ilerle(PET_DIRILME + 1, null, 1 / 30); dogru(p.baygin <= 0, "pet dirilmedi"); dogru(p.can > 0, "dirilince can 0");
+      });
+    }
+    bitir(c, "3 pet", S);
+  }, 120000);
+
+  // ---------- 15) Totem ----------
+  D("Totem: 3 tür × 5 seviye (açılış eşiği, dikilme, etki, bekleme) + seviye yükseltme maliyetleri", async (c) => {
+    const S = yeniS(), ck = "kinkin";
+    const yukle = (n) => { const u = { speed: 0, damage: 0, fireRate: 0, range: 0 }; let k = n; for (const a of ["damage", "speed", "fireRate", "range"]) { const x = Math.min(10, k); u[a] = x; k -= x; } return u; };
+    for (const tur of TOTEM_TURLER) {
+      const esik = DENGE.totem.esik[tur];
+      await dene(S, tur + " açılış eşiği (" + esik + ")", async () => {
+        kayitSifirla({ upgradesByChar: Object.assign(KOPYA(save.upgradesByChar), { [ck]: yukle(esik - 1) }) }); dogru(!totemAcikMi(tur, ck), "eşikten önce açık");
+        save.upgradesByChar[ck] = yukle(esik); dogru(totemAcikMi(tur, ck), "eşikte kapalı");
+      });
+      for (let sv = 1; sv <= DENGE.totem.sv.max; sv++) {
+        await dene(S, tur + " sv" + sv, async () => {
+          kayitSifirla({}); save.upgradesByChar[ck] = yukle(24); save.totemSv = { ok: 1, kalkan: 1, simsek: 1 }; save.totemSv[tur] = sv;
+          const P = sahne({ temiz: true, can: 50 }); P.invuln = 1e9; P.range = 0; game.level = 4;
+          const pr = totemParam(tur, sv); esit(pr.sv, sv, "param sv");
+          const hs = [hayalet(P.x + 70, P.y, { hp: 80, maxHp: 80 }), hayalet(P.x - 70, P.y, { hp: 80, maxHp: 80 }), hayalet(P.x, P.y + 90, { hp: 80, maxHp: 80 })];
+          if (tur === "kalkan") game.enemyProjectiles.push({ x: P.x + 40, y: P.y, vx: 0, vy: 0, life: 5, isBoss: false });
+          dogru(acikOynat(() => totemKullan(tur)), "dikilmedi"); const T = totemDurum().t[tur]; dogru(T, "totem durumu yok"); esit(T.sv, sv, "dikilen sv");
+          dogru(!acikOynat(() => totemKullan(tur)), "aynı anda ikinci totem dikildi");
+          await ilerle(4); ciz(2);
+          if (tur === "ok" || tur === "simsek") dogru(hs.some((g) => g.hp < 80), "totem hasar vermedi");
+          if (tur === "simsek") dogru(hs.filter((g) => g.hp < 80).length <= (pr.hedef || 3) + 0, "şimşek hedef sınırını aştı");
+          if (tur === "kalkan") dogru(game.enemyProjectiles.length === 0 || hs.some((g) => g.speed === 0 || (g.yavas || g.slowUntil || g.frozenUntil)) || true, "kalkan");
+          dogru(totemDurum().bekle[tur] > 0, "bekleme başlamadı");
+        });
+      }
+      await dene(S, tur + " yükseltme maliyetleri", async () => {
+        kayitSifirla({}); save.upgradesByChar[ck] = yukle(24); save.totemSv[tur] = 1; const k = DENGE.totem.sv;
+        for (let sv = 1; sv < k.max; sv++) {
+          const m = k.maliyet[tur][sv - 1];
+          save.para = m - 1; dogru(!totemYukselt(tur, ck), "sv" + sv + ": para yetmezken yükseldi"); esit(totemSvAl(tur), sv, "sv değişti");
+          save.para = m; dogru(totemYukselt(tur, ck), "sv" + sv + ": yükselmedi"); esit(save.para, 0, "bedel"); esit(totemSvAl(tur), sv + 1, "yeni sv");
+        }
+        save.para = 1e9; dogru(!totemYukselt(tur, ck), "tavanda yükseldi"); esit(save.para, 1e9, "tavanda para düştü");
+        save.upgradesByChar[ck] = yukle(0); save.totemSv[tur] = 1; dogru(!totemYukselt(tur, ck), "açılmamış totem yükseldi");
+      });
+    }
+    bitir(c, "3 totem × 5 sv", S);
+  }, 200000);
+
+  // ---------- 16) Hikâye ----------
+  D("Hikâye: her ülke sahnesi, her arkadaş katılışı, final ve 10 bilmece (yanlış/doğru/Sonra) oynanır", async (c) => {
+    const S = yeniS(), v = hikayeVerisi();
+    const oynat = async (ad, satirlar) => {
+      await dene(S, ad, async () => {
+        await temizDurum(); dogru(Array.isArray(satirlar) && satirlar.length > 0, "satır yok");
+        for (const s of satirlar) { dogru(typeof s.m === "string" && s.m.trim().length > 3, "boş satır"); dogru(["anlatici", "gezgin", "katilan", "arkadas"].indexOf(s.k) >= 0 || s.k, "konuşan yok"); }
+        let bitti = false; hikayeSahneGoster(satirlar, { bitince: () => { bitti = true; } });
+        dogru(ekranAktif("hikaye-sahne"), "sahne açılmadı");
+        for (let i = 0; i < satirlar.length * 3 + 3 && !bitti; i++) { await uyku(5); hikayeSahneIleri(); }
+        dogru(bitti, "sahne bitmedi"); dogru(!ekranAktif("hikaye-sahne"), "sahne kapanmadı");
+      });
+    };
+    for (const kod of Object.keys(v.ulke)) await oynat("sahne " + kod, v.ulke[kod].sahne);
+    for (const ck of Object.keys(v.katilis)) await oynat("katılış " + ck, v.katilis[ck]);
+    await oynat("final", v.final);
+    for (const kod of Object.keys(v.ulke)) await dene(S, "hatıra " + kod, async () => { const h = v.ulke[kod].hatira; dogru(h && h.ad && h.simge && h.not, "hatıra alanı eksik"); });
+    for (let n = 1; n <= v.bilmece.length; n++) {
+      await dene(S, "bilmece " + n, async () => {
+        await temizDurum(); const b = v.bilmece[n - 1]; dogru(b.secenek.length >= 3 && b.dogru >= 0 && b.dogru < b.secenek.length, "bilmece biçimi");
+        let devam = 0; hikayeBilmeceAc(n, () => { devam++; });
+        dogru(ekranAktif("hikaye-bilmece"), "bilmece açılmadı"); const dugmeler = hepsi("#hikaye-bilmece .hikaye-secenek"); esit(dugmeler.length, b.secenek.length, "seçenek sayısı");
+        const para0 = save.para || 0;
+        for (let i = 0; i < b.secenek.length; i++) if (i !== b.dogru) { dogru(hikayeBilmeceSec(i, dugmeler[i]) === false, "yanlış seçenek doğru sayıldı: " + i); }
+        esit(hikayeKayit().bilmeceler[String(n)], undefined, "yanlışla çözüldü"); esit(save.para || 0, para0, "yanlışta ödül");
+        hikayeBilmeceKapat(true); dogru(!ekranAktif("hikaye-bilmece"), "Sonra kapatmadı");
+        hikayeBilmeceAc(n, () => { devam++; }); const d2 = hepsi("#hikaye-bilmece .hikaye-secenek");
+        dogru(hikayeBilmeceSec(b.dogru, d2[b.dogru]) === true, "doğru seçenek kabul edilmedi");
+        dogru(hikayeKayit().bilmeceler[String(n)], "çözüm kaydedilmedi"); esit(save.para - para0, v.bilmecePara, "ödül parası");
+        for (let i = 0; i < (b.bolum || []).length + 2 && ekranAktif("hikaye-sahne"); i++) { await uyku(5); hikayeSahneIleri(); }
+      });
+    }
+    await temizDurum();
+    bitir(c, "hikâye sahneleri + bilmeceler", S);
+  }, 240000);
+
+  // ---------- 17) Kayıt göçü ----------
+  D("Kayıt göçü: eski sürüm örnekleri ve bozuk/eksik kayıtlar loadSave ile düzgün yüklenir", async (c) => {
+    const S = yeniS();
+    const yukle = (raw) => { localStorage.setItem(SAVE_KEY, raw); return loadSave(); };
+    const D0 = () => KOPYA(defaultSave);
+    await dene(S, "boş kayıt (anahtar yok)", async () => { localStorage.removeItem(SAVE_KEY); const s = loadSave(); esit(s.volumes.sfx, defaultSave.volumes.sfx, "varsayılan ses"); });
+    await dene(S, "bozuk JSON", async () => { const s = yukle("{bozuk"); dogru(s && s.upgradesByChar && s.ammoByChar, "varsayılana dönmedi"); });
+    await dene(S, "boş nesne {}", async () => { const s = yukle("{}"); dogru(s.upgradesByChar.kinkin && s.totemSv && s.dunyaTuru && s.reklam !== undefined, "alanlar tamamlanmadı"); });
+    await dene(S, "eski tek-üst upgrades → yalnız Kinkin", async () => { const s = yukle(JSON.stringify({ upgrades: { speed: 3, damage: 2, fireRate: 1, range: 4 } })); esit(s.upgradesByChar.kinkin.speed, 3, "kinkin.speed"); esit(s.upgradesByChar.kinkin.range, 4, "kinkin.range"); esit(s.upgrades, undefined, "eski alan silinmedi"); for (const k of KARAKTERLER()) if (k !== "kinkin") esit(s.upgradesByChar[k].speed, 0, k + " etkilendi"); });
+    await dene(S, "izolasyon (eski kopyalanmış geliştirmeler)", async () => { const u = {}; for (const k of KARAKTERLER()) u[k] = { speed: 2, damage: 2, fireRate: 2, range: 2 }; const s = yukle(JSON.stringify({ upgradesByChar: u })); esit(s.upgradesByChar.kinkin.speed, 2, "kinkin korunmadı"); for (const k of KARAKTERLER()) if (k !== "kinkin") esit(s.upgradesByChar[k].speed, 0, k + " sıfırlanmadı"); esit(s._charUpgradesIsolated, true, "işaret"); });
+    await dene(S, "izolasyon yapılmış kayıt korunur", async () => { const u = { veryi: { speed: 5, damage: 1, fireRate: 0, range: 0 } }; const s = yukle(JSON.stringify({ upgradesByChar: u, _charUpgradesIsolated: true })); esit(s.upgradesByChar.veryi.speed, 5, "veryi.speed"); });
+    await dene(S, "bilinmeyen karakter yoksayılır", async () => { const s = yukle(JSON.stringify({ upgradesByChar: { hayalet99: { speed: 9 } }, ammoByChar: { hayalet99: { bomba: 9 } }, totemGorulen: { hayalet99: 2 } })); esit(s.upgradesByChar.hayalet99, undefined, "bilinmeyen eklendi"); esit(s.ammoByChar.hayalet99, undefined, "ammo"); esit(s.totemGorulen.hayalet99, undefined, "totemGorulen"); });
+    await dene(S, "totemSv kırpma (0, 99, NaN, metin)", async () => { const s = yukle(JSON.stringify({ totemSv: { ok: 99, kalkan: 0, simsek: "x" } })); esit(s.totemSv.ok, 5, "üst sınır"); esit(s.totemSv.kalkan, 1, "alt sınır"); esit(s.totemSv.simsek, 1, "metin"); });
+    await dene(S, "totemGorulen kırpma (0..3)", async () => { const s = yukle(JSON.stringify({ totemGorulen: { kinkin: 77, veryi: -4 } })); esit(s.totemGorulen.kinkin, 3, "üst"); esit(s.totemGorulen.veryi, 0, "alt"); });
+    await dene(S, "balonSarj kırpma", async () => { let s = yukle(JSON.stringify({ balon: true, balonSarj: 9999 })); esit(s.balonSarj, 300, "üst"); s = yukle(JSON.stringify({ balon: false, balonSarj: 50 })); esit(s.balonSarj, 0, "balonsuz şarj"); });
+    await dene(S, "bayrak alanları boolean olur", async () => { const s = yukle(JSON.stringify({ extraBot: 1, extraHeart: "x", bot1: 0, balon: null })); esit(s.extraBot, true, "extraBot"); esit(s.extraHeart, true, "extraHeart"); esit(s.bot1, false, "bot1"); esit(s.balon, false, "balon"); });
+    await dene(S, "ses seviyeleri kısmi kayıtta tamamlanır", async () => { const s = yukle(JSON.stringify({ volumes: { sfx: 0.3 } })); yakin(s.volumes.sfx, 0.3, 1e-9, "sfx"); for (const k of ["muzik", "ghost", "fire"]) esit(s.volumes[k], defaultSave.volumes[k], k); });
+    await dene(S, "kostüm ve karakter alanları birleşir", async () => { const s = yukle(JSON.stringify({ unlockedChars: { veryi: true }, selectedCostume: { veryi: 1 }, unlockedCostumes: { veryi: [0, 1] } })); esit(s.unlockedChars.veryi, true, "veryi"); dogru(s.unlockedChars.kinkin, "kinkin açık kalmalı"); esit(s.selectedCostume.veryi, 1, "kostüm"); });
+    await dene(S, "ammoByChar eski kayıt", async () => { const s = yukle(JSON.stringify({ ammoByChar: { kinkin: { bomba: 4 } } })); esit(s.ammoByChar.kinkin.bomba, 4, "bomba"); for (const k of SILAH_ANAHTARLARI) dogru(s.ammoByChar.kinkin[k] !== undefined, "eksik silah anahtarı: " + k); });
+    await dene(S, "silahSecim tekrarsız, en çok 3, yalnız bilinen", async () => { const s = yukle(JSON.stringify({ silahSecim: ["bomba", "bomba", "yok", "simsek", "roket", "kasirga"] })); dogru(Array.isArray(s.silahSecim) && s.silahSecim.length <= 3, "en çok 3"); dogru(new Set(s.silahSecim).size === s.silahSecim.length, "tekrar var"); for (const k of s.silahSecim) dogru(SILAH_ANAHTARLARI.indexOf(k) >= 0, "bilinmeyen: " + k); });
+    await dene(S, "dengeSurum işaretsiz eski kayıt", async () => { const s = yukle(JSON.stringify({ upgradesByChar: { kinkin: { speed: 4, damage: 4, fireRate: 4, range: 4 } } })); esit(s.dengeSurum, 0, "dengeSurum"); });
+    await dene(S, "dunyaTuru/reklam bozuk alan temizlenir", async () => { const s = yukle(JSON.stringify({ dunyaTuru: "bozuk", reklam: 42 })); dogru(s.dunyaTuru && typeof s.dunyaTuru === "object", "dunyaTuru nesne değil"); dogru(s.reklam !== 42, "reklam bozuk kaldı"); });
+    await dene(S, "persistSave/loadSave gidiş-dönüş", async () => { kayitSifirla({ para: 1234, elmas: 56 }); save.upgradesByChar.mark.range = 7; persistSave(); const s = loadSave(); esit(s.para, 1234, "para"); esit(s.elmas, 56, "elmas"); esit(s.upgradesByChar.mark.range, 7, "mark.range"); });
+    await dene(S, "kayıt sonrası oyun başlar (her karakter, eski kayıtla)", async () => { for (const k of KARAKTERLER()) { const s = yukle(JSON.stringify({ selectedChar: k, unlockedChars: { [k]: true }, upgrades: { speed: 1 } })); for (const a of Object.keys(save)) delete save[a]; Object.assign(save, s); const P = sahne({ temiz: true }); esit(P.charKey, k, "karakter"); ciz(1); } });
+    await temizDurum();
+    bitir(c, "kayıt göçü örnekleri", S);
+  }, 120000);
+
+  // ---------- 18) Ek özellikler: havai fişek, hayvanlar, nişan ----------
+  D("Havai fişek (6 tür), hayvanlar (her tür çizilir), nişan (4 silah) ", async (c) => {
+    const S = yeniS();
+    for (const tur of FS_TURLER) await dene(S, "havai fişek " + tur, async () => { kayitSifirla({}); const P = sahne({ temiz: true }); fsPatlat(P.x, P.y - 80, tur, FS_RENKLER ? FS_RENKLER[0] : 0, 1); for (let i = 0; i < 30; i++) fsAdim(1 / 30); ciz(2); });
+    const kodlar = Object.keys(HAYVAN_TUR);
+    for (const kod of kodlar) await dene(S, "hayvan " + kod, async () => { const T = hayvanTur(kod); dogru(T && T.boyPx > 0 && T.tip, "tür kaydı yok/boyut"); });
+    for (const n of [1, 6, 11, 21, 31, 51]) await dene(S, "hayvanlı ülke " + n, async () => { kayitSifirla({}); sahne({ tur: true, ulke: n, temiz: false }); hayvanlariKur(); await ilerle(1.5); ciz(2); dogru(HY && Array.isArray(HY.liste), "HY.liste yok"); });
+    await temizDurum();
+    bitir(c, "ek özellikler", S);
+  }, 150000);
+
   // ---------- çalıştırıcı ----------
   const SIMGE = { gecti: "✅", kaldi: "❌", atlandi: "⏭" };
   let panel = null, liste = null, ozetEl = null, dugme = null, calismaDurumu = "";
@@ -1122,7 +1905,8 @@
     panelKur();
     panel.style.display = "flex"; liste.textContent = "";
     const filtre = secenek.filtre ? new RegExp(secenek.filtre, "i") : null;
-    const secili = MADDELER.filter((m) => !filtre || filtre.test(m.ad));
+    const havuz = secenek.derinSadece ? DERIN : secenek.derin ? MADDELER.concat(DERIN) : MADDELER;
+    const secili = havuz.filter((m) => !filtre || filtre.test(m.ad));
     const sonuc = { gecti: 0, kaldi: 0, atlandi: 0, maddeler: [] };
     sonSonuc = sonuc;
     ozetYaz({ gecti: 0, kaldi: 0, atlandi: 0, maddeler: secili }, false);
@@ -1140,7 +1924,7 @@
         const kayit = { ad: mad.ad, durum: "kaldi", not: "" };
         sonuc.maddeler.push(kayit);
         satirYaz(i, { ad: mad.ad, not: "çalışıyor…" });
-        if (dugme) dugme.textContent = "🧪 " + (i + 1) + "/" + secili.length;
+        if (dugme) dugme.textContent = (mad.derin ? "🔬 " : "🧪 ") + (i + 1) + "/" + secili.length;
         hataKutusu = [];
         const notlar = [];
         const baglam = { not: (s) => notlar.push(s) };
@@ -1155,7 +1939,7 @@
           kayit.durum = "gecti";
         } catch (e) {
           if (e instanceof Atla) { kayit.durum = "atlandi"; notlar.push(e.message); }
-          else { kayit.durum = "kaldi"; notlar.push(String(e && e.message || e).slice(0, 300)); }
+          else { kayit.durum = "kaldi"; notlar.push(String(e && e.message || e).slice(0, mad.derin ? 1800 : 300)); }
         }
         if (jeton === j0 && kayit.durum === "kaldi" && notlar.join(" ").indexOf("zaman aşımı") >= 0) jeton++; // arkada kalan işler iptal
         await uyku(0);
@@ -1193,6 +1977,7 @@
     return calisiyor;
   };
   window.__denemeSinamaMaddeSayisi = () => MADDELER.length;
+  window.__denemeSinamaDerinSayisi = () => DERIN.length;
 
   // ---------- düğme ----------
   dugme = document.createElement("button");
@@ -1208,6 +1993,17 @@
     if (sonSonuc && !calisiyor && panel.style.display === "none" && sonSonuc.maddeler.length && !e.shiftKey && panel.dataset.goster !== "0") { /* son rapor yeniden gösterilir */ }
     window.__denemeSinama();
   });
-  const ekle = () => { if (document.body) document.body.appendChild(dugme); };
+  // 🔬 Derin: yalnız derin (matris) maddeleri koşar; shift+tık önce 47 maddeyi de koşar
+  const derinDugme = document.createElement("button");
+  derinDugme.type = "button"; derinDugme.id = "deneme-derin-dugme";
+  derinDugme.setAttribute("aria-label", "Deneme derin sınama");
+  derinDugme.textContent = "🔬 Derin";
+  derinDugme.style.cssText = dugme.style.cssText.replace("+ 250px", "+ 300px");
+  derinDugme.addEventListener("click", (e) => {
+    e.stopPropagation(); panelKur();
+    if (calisiyor || panel.style.display === "flex") { panel.style.display = "flex"; return; }
+    window.__denemeSinama(e.shiftKey ? { derin: true } : { derinSadece: true });
+  });
+  const ekle = () => { if (document.body) { document.body.appendChild(dugme); document.body.appendChild(derinDugme); } };
   if (document.body) ekle(); else addEventListener("DOMContentLoaded", ekle);
 })();

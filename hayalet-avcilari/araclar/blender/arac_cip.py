@@ -52,7 +52,7 @@ def malzemeler():
         'metal': O.malzeme('metal', '#d0d0d8', 0.35, 0.5),
         'koyu': O.malzeme('koyu', '#15121b', 0.7),
         'sari': O.malzeme('sari', '#fde047', 0.2, 0.0, isik='#fde047', isik_guc=2.0),
-        'stop': O.malzeme('stop', '#ef4a3a', 0.3, 0.0, isik='#ef4444', isik_guc=1.2),
+        'stop': O.malzeme('stop', '#e63a2c', 0.3, 0.0, isik='#ef4444', isik_guc=0.6),
         'cam': O.malzeme('cam', '#37cfe6', 0.12, 0.0, isik='#22d3ee', isik_guc=0.45),
         'cam_lamba': O.malzeme('cam_lamba', '#7cf3ff', 0.1, 0.0, isik='#67e8f9', isik_guc=2.4),
     }
@@ -146,8 +146,8 @@ def govde(K, mz):
     # ---- anten (koyu gri çubuk, turuncu top)
     ax, ay = -12.4, 10.0
     K.kutu(g, (2.2, 2.2, 1.6), (ax, ay, 22.6 + U), gk, 0.6, seg=1)
-    K.donel(g, A.yuv_profil(0, 0.55, 0, 17.0, 0.2, 1), gk, M((ax, ay, 22.8 + U)), 8)
-    K.kure(g, (ax, ay, 40.8 + U), 1.7, tur, seg=12, halka=8)
+    K.donel(g, A.yuv_profil(0, 0.55, 0, 11.6, 0.2, 1), gk, M((ax, ay, 22.8 + U)), 8)
+    K.kure(g, (ax, ay, 36.6 + U), 1.7, tur, seg=12, halka=8)
 
     # ---- roll bar çatı tabanı (turuncu, UV lamba altında)
     K.kutu(g, (9.0, 12.0, 1.8), (PIVOT[0], 0, PIVOT[2] - 0.9), tur, 0.8, seg=3, kontur=0.4)

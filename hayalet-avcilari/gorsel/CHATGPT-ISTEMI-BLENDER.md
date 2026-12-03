@@ -176,3 +176,152 @@ LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same character
 
 POSE: neutral relaxed A-pose for rigging: standing straight, legs slightly apart, arms held away from the body at about 35 degrees, elbows slightly bent, hands open, relaxed and EMPTY (NO weapon, nothing held), looking straight ahead with a friendly confident smile. Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
 ```
+
+## Araçlar TR02-TR10 (kullanıcı, 3 Aralık 2026: "toplamda 10 adet farklı araç olsun, kimisi uçabilir olsun, sen türet")
+
+Tank (TR01) ile aynı üslup ve ölçek. Uçanlar: TR07 helikopter, TR08 zeplin, TR09 jet çanta, TR10 uçan halı.
+Üretim: `CODEX_ISTEM=CHATGPT-ISTEMI-BLENDER.md CODEX_CIKIS=gorsel/hamblender python3 araclar/codex_gorsel.py TR02 … TR10`
+
+### TR02
+
+Işık cipi (hızlı yer aracı).
+
+Ekler: `gorsel/hamblender/TR01.png`, `gorsel/hamblender/ref-kinkin.png`
+
+```
+VEHICLE MODEL SHEET (turnaround) for a 3D modeler: a cute chunky cartoon OFF-ROAD JEEP with a roof-mounted round UV LIGHT CANNON (big lamp in a small rotating ring turret) for a cheerful children's ghost-hunting game. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO numbers, NO grid, NO logos, NO flags, NO people or characters in or on the vehicle (empty seat/cockpit).
+
+STYLE: exactly the same glossy stylized 3D render look as the attached toy tank and characters (soft clay/vinyl toy, rounded bevelled edges, saturated colours, soft studio light from the upper left). Chunky, friendly, slightly exaggerated toy proportions so it belongs next to the attached boy hero and the attached tank; NOT realistic, nothing military-looking or scary, no weapons that look like real guns (the 'cannons' are cartoon light/bubble/water emitters).
+
+COLOURS AND DETAILS: lime green body (#84cc16) with darker green panels, bright orange roll bar and trim, big chunky dark grey knobbly tyres with light grey hubs, round yellow headlights, cyan glass windscreen, a spare tyre on the back, a small antenna. The roof lamp has a glowing pale cyan lens.
+
+LAYOUT: six orthographic views (no perspective) of the SAME vehicle at the SAME scale, arranged in a 3 x 2 grid with generous spacing, all sitting on the same ground line within their row: top row 1) FRONT view, 2) LEFT SIDE view (front pointing left), 3) BACK view; bottom row 4) TOP view (seen straight from above, front pointing left), 5) THREE-QUARTER FRONT view (from front-left, slightly above), 6) THREE-QUARTER BACK view. Only a faint soft contact shadow under each view.
+```
+
+### TR03
+
+Vakum kamyonu (hayalet emen yer aracı).
+
+Ekler: `gorsel/hamblender/TR01.png`, `gorsel/hamblender/ref-kinkin.png`
+
+```
+VEHICLE MODEL SHEET (turnaround) for a 3D modeler: a cute chunky cartoon GHOST VACUUM TRUCK: short cab in front, a big transparent round glass GHOST TANK on the back bed with a few faint swirls inside, and a flexible ribbed vacuum hose with a wide funnel nozzle mounted at the front bumper for a cheerful children's ghost-hunting game. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO numbers, NO grid, NO logos, NO flags, NO people or characters in or on the vehicle (empty seat/cockpit).
+
+STYLE: exactly the same glossy stylized 3D render look as the attached toy tank and characters (soft clay/vinyl toy, rounded bevelled edges, saturated colours, soft studio light from the upper left). Chunky, friendly, slightly exaggerated toy proportions so it belongs next to the attached boy hero and the attached tank; NOT realistic, nothing military-looking or scary, no weapons that look like real guns (the 'cannons' are cartoon light/bubble/water emitters).
+
+COLOURS AND DETAILS: purple cab and chassis (#8b5cf6) with lighter lilac panels, warm yellow trim and hose rings, dark grey wheels with light grey hubs, round yellow headlights, cyan glass windows, pale mint glow in the glass tank, small dials and pipes on the tank base.
+
+LAYOUT: six orthographic views (no perspective) of the SAME vehicle at the SAME scale, arranged in a 3 x 2 grid with generous spacing, all sitting on the same ground line within their row: top row 1) FRONT view, 2) LEFT SIDE view (front pointing left), 3) BACK view; bottom row 4) TOP view (seen straight from above, front pointing left), 5) THREE-QUARTER FRONT view (from front-left, slightly above), 6) THREE-QUARTER BACK view. Only a faint soft contact shadow under each view.
+```
+
+### TR04
+
+Yürüyen robot (iki bacaklı).
+
+Ekler: `gorsel/hamblender/TR01.png`, `gorsel/hamblender/ref-kinkin.png`
+
+```
+VEHICLE MODEL SHEET (turnaround) for a 3D modeler: a cute chunky cartoon TWO-LEGGED WALKER ROBOT (small mech suit) with a round glass cockpit dome on top, short sturdy legs with big round feet, and two big round padded fists for a cheerful children's ghost-hunting game. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO numbers, NO grid, NO logos, NO flags, NO people or characters in or on the vehicle (empty seat/cockpit).
+
+STYLE: exactly the same glossy stylized 3D render look as the attached toy tank and characters (soft clay/vinyl toy, rounded bevelled edges, saturated colours, soft studio light from the upper left). Chunky, friendly, slightly exaggerated toy proportions so it belongs next to the attached boy hero and the attached tank; NOT realistic, nothing military-looking or scary, no weapons that look like real guns (the 'cannons' are cartoon light/bubble/water emitters).
+
+COLOURS AND DETAILS: red body (#ef4444) with white rounded armour plates, dark grey joints, yellow lights on the shoulders, cyan glass cockpit dome (empty seat inside), a small exhaust on the back, rivets and a round hatch. Friendly, toy-like, NOT a combat robot.
+
+LAYOUT: six orthographic views (no perspective) of the SAME vehicle at the SAME scale, arranged in a 3 x 2 grid with generous spacing, all sitting on the same ground line within their row: top row 1) FRONT view, 2) LEFT SIDE view (front pointing left), 3) BACK view; bottom row 4) TOP view (seen straight from above, front pointing left), 5) THREE-QUARTER FRONT view (from front-left, slightly above), 6) THREE-QUARTER BACK view. Only a faint soft contact shadow under each view.
+```
+
+### TR05
+
+Hoverkraft (su ve lav üstünden geçer).
+
+Ekler: `gorsel/hamblender/TR01.png`, `gorsel/hamblender/ref-kinkin.png`
+
+```
+VEHICLE MODEL SHEET (turnaround) for a 3D modeler: a cute chunky cartoon HOVERCRAFT on a puffy black rubber air-cushion skirt, with a big caged rear fan and a small front bubble-blaster nozzle for a cheerful children's ghost-hunting game. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO numbers, NO grid, NO logos, NO flags, NO people or characters in or on the vehicle (empty seat/cockpit).
+
+STYLE: exactly the same glossy stylized 3D render look as the attached toy tank and characters (soft clay/vinyl toy, rounded bevelled edges, saturated colours, soft studio light from the upper left). Chunky, friendly, slightly exaggerated toy proportions so it belongs next to the attached boy hero and the attached tank; NOT realistic, nothing military-looking or scary, no weapons that look like real guns (the 'cannons' are cartoon light/bubble/water emitters).
+
+COLOURS AND DETAILS: teal body (#14b8a6) with darker teal panels, bright orange fan cage and trim, dark rubbery skirt, cyan glass canopy over an open cockpit seat, two small yellow lights at the front, little rudder fins behind the fan.
+
+LAYOUT: six orthographic views (no perspective) of the SAME vehicle at the SAME scale, arranged in a 3 x 2 grid with generous spacing, all sitting on the same ground line within their row: top row 1) FRONT view, 2) LEFT SIDE view (front pointing left), 3) BACK view; bottom row 4) TOP view (seen straight from above, front pointing left), 5) THREE-QUARTER FRONT view (from front-left, slightly above), 6) THREE-QUARTER BACK view. Only a faint soft contact shadow under each view.
+```
+
+### TR06
+
+Sepetli motosiklet (en hızlı).
+
+Ekler: `gorsel/hamblender/TR01.png`, `gorsel/hamblender/ref-kinkin.png`
+
+```
+VEHICLE MODEL SHEET (turnaround) for a 3D modeler: a cute chunky cartoon SCOOTER-STYLE MOTORCYCLE WITH A SIDECAR; a small round light-beam emitter is mounted on the sidecar's nose for a cheerful children's ghost-hunting game. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO numbers, NO grid, NO logos, NO flags, NO people or characters in or on the vehicle (empty seat/cockpit).
+
+STYLE: exactly the same glossy stylized 3D render look as the attached toy tank and characters (soft clay/vinyl toy, rounded bevelled edges, saturated colours, soft studio light from the upper left). Chunky, friendly, slightly exaggerated toy proportions so it belongs next to the attached boy hero and the attached tank; NOT realistic, nothing military-looking or scary, no weapons that look like real guns (the 'cannons' are cartoon light/bubble/water emitters).
+
+COLOURS AND DETAILS: bubblegum pink body (#ec4899) with mint green (#6ee7b7) trim, chunky dark grey tyres with light grey hubs, round yellow headlight, small windscreen, chrome-grey handlebars and exhaust, a little pennant-free antenna on the sidecar.
+
+LAYOUT: six orthographic views (no perspective) of the SAME vehicle at the SAME scale, arranged in a 3 x 2 grid with generous spacing, all sitting on the same ground line within their row: top row 1) FRONT view, 2) LEFT SIDE view (front pointing left), 3) BACK view; bottom row 4) TOP view (seen straight from above, front pointing left), 5) THREE-QUARTER FRONT view (from front-left, slightly above), 6) THREE-QUARTER BACK view. Only a faint soft contact shadow under each view.
+```
+
+### TR07
+
+Helikopter (uçar).
+
+Ekler: `gorsel/hamblender/TR01.png`, `gorsel/hamblender/ref-kinkin.png`
+
+```
+VEHICLE MODEL SHEET (turnaround) for a 3D modeler: a cute chunky cartoon HELICOPTER with a round glass bubble cockpit, a big main rotor with four wide rounded blades, a short tail with a small tail rotor, two landing skids and a round SEARCHLIGHT under the belly for a cheerful children's ghost-hunting game. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO numbers, NO grid, NO logos, NO flags, NO people or characters in or on the vehicle (empty seat/cockpit).
+
+STYLE: exactly the same glossy stylized 3D render look as the attached toy tank and characters (soft clay/vinyl toy, rounded bevelled edges, saturated colours, soft studio light from the upper left). Chunky, friendly, slightly exaggerated toy proportions so it belongs next to the attached boy hero and the attached tank; NOT realistic, nothing military-looking or scary, no weapons that look like real guns (the 'cannons' are cartoon light/bubble/water emitters).
+
+COLOURS AND DETAILS: sunny yellow body (#facc15) with sky blue (#38bdf8) stripes and rotor hub, dark grey skids and rotor blades with light grey tips, cyan glass bubble (empty seat inside), pale cyan glowing searchlight lens, small round windows on the tail.
+
+LAYOUT: six orthographic views (no perspective) of the SAME flying vehicle at the SAME scale, arranged in a 3 x 2 grid with generous spacing, each view centred in its cell and hovering (no ground line, no landing pad): top row 1) FRONT view, 2) LEFT SIDE view (front pointing left), 3) BACK view; bottom row 4) TOP view (seen straight from above, front pointing left), 5) THREE-QUARTER FRONT view (from front-left, slightly above), 6) THREE-QUARTER BACK view. Only a faint soft round shadow below each view.
+```
+
+### TR08
+
+Zeplin (yavaş uçar, su balonu bırakır).
+
+Ekler: `gorsel/hamblender/TR01.png`, `gorsel/hamblender/ref-kinkin.png`
+
+```
+VEHICLE MODEL SHEET (turnaround) for a 3D modeler: a cute chunky cartoon small BLIMP: a rounded airship balloon with four little tail fins, a small gondola cabin hanging underneath with round windows, two side propellers, and a hatch under the gondola that drops water balloons for a cheerful children's ghost-hunting game. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO numbers, NO grid, NO logos, NO flags, NO people or characters in or on the vehicle (empty seat/cockpit).
+
+STYLE: exactly the same glossy stylized 3D render look as the attached toy tank and characters (soft clay/vinyl toy, rounded bevelled edges, saturated colours, soft studio light from the upper left). Chunky, friendly, slightly exaggerated toy proportions so it belongs next to the attached boy hero and the attached tank; NOT realistic, nothing military-looking or scary, no weapons that look like real guns (the 'cannons' are cartoon light/bubble/water emitters).
+
+COLOURS AND DETAILS: cream white balloon with red (#ef4444) stripes, red fins, warm wooden-brown and brass gondola, cyan glass windows (empty inside), small yellow lights, light grey propellers.
+
+LAYOUT: six orthographic views (no perspective) of the SAME flying vehicle at the SAME scale, arranged in a 3 x 2 grid with generous spacing, each view centred in its cell and hovering (no ground line, no landing pad): top row 1) FRONT view, 2) LEFT SIDE view (front pointing left), 3) BACK view; bottom row 4) TOP view (seen straight from above, front pointing left), 5) THREE-QUARTER FRONT view (from front-left, slightly above), 6) THREE-QUARTER BACK view. Only a faint soft round shadow below each view.
+```
+
+### TR09
+
+Jet çanta (sırtta taşınan, uçar).
+
+Ekler: `gorsel/hamblender/TR01.png`, `gorsel/hamblender/ref-kinkin.png`
+
+```
+VEHICLE MODEL SHEET (turnaround) for a 3D modeler: a cute chunky cartoon JETPACK (a backpack, shown on its own without any wearer): two rounded rocket thrusters with flared nozzles, two small stubby wings, padded shoulder straps and a chunky control handle on each side for a cheerful children's ghost-hunting game. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO numbers, NO grid, NO logos, NO flags, NO people or characters in or on the vehicle (empty seat/cockpit).
+
+STYLE: exactly the same glossy stylized 3D render look as the attached toy tank and characters (soft clay/vinyl toy, rounded bevelled edges, saturated colours, soft studio light from the upper left). Chunky, friendly, slightly exaggerated toy proportions so it belongs next to the attached boy hero and the attached tank; NOT realistic, nothing military-looking or scary, no weapons that look like real guns (the 'cannons' are cartoon light/bubble/water emitters).
+
+COLOURS AND DETAILS: bright orange body (#f97316) with silver-grey thrusters, dark grey straps, yellow warning stripes, small cyan gauge, soft pale blue flame-shaped glow coming out of both nozzles (short, cartoon, not fire).
+
+LAYOUT: six orthographic views (no perspective) of the SAME flying vehicle at the SAME scale, arranged in a 3 x 2 grid with generous spacing, each view centred in its cell and hovering (no ground line, no landing pad): top row 1) FRONT view, 2) LEFT SIDE view (front pointing left), 3) BACK view; bottom row 4) TOP view (seen straight from above, front pointing left), 5) THREE-QUARTER FRONT view (from front-left, slightly above), 6) THREE-QUARTER BACK view. Only a faint soft round shadow below each view.
+```
+
+### TR10
+
+Uçan halı (uçar).
+
+Ekler: `gorsel/hamblender/TR01.png`, `gorsel/hamblender/ref-kinkin.png`
+
+```
+VEHICLE MODEL SHEET (turnaround) for a 3D modeler: a cute chunky cartoon FLYING CARPET: a thick rectangular woven rug gently curled up at the front, with soft tassels on both short ends, and a small brass oil-lamp shaped emitter fixed at the front edge for a cheerful children's ghost-hunting game. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO numbers, NO grid, NO logos, NO flags, NO people or characters in or on the vehicle (empty seat/cockpit).
+
+STYLE: exactly the same glossy stylized 3D render look as the attached toy tank and characters (soft clay/vinyl toy, rounded bevelled edges, saturated colours, soft studio light from the upper left). Chunky, friendly, slightly exaggerated toy proportions so it belongs next to the attached boy hero and the attached tank; NOT realistic, nothing military-looking or scary, no weapons that look like real guns (the 'cannons' are cartoon light/bubble/water emitters).
+
+COLOURS AND DETAILS: deep red carpet (#b91c1c) with a traditional Anatolian kilim-style geometric pattern in gold, dark blue and cream (diamond and zig-zag motifs), golden tassels, warm brass lamp with a pale cyan glowing tip. The carpet looks thick and soft like a cushion, slightly wavy.
+
+LAYOUT: six orthographic views (no perspective) of the SAME flying vehicle at the SAME scale, arranged in a 3 x 2 grid with generous spacing, each view centred in its cell and hovering (no ground line, no landing pad): top row 1) FRONT view, 2) LEFT SIDE view (front pointing left), 3) BACK view; bottom row 4) TOP view (seen straight from above, front pointing left), 5) THREE-QUARTER FRONT view (from front-left, slightly above), 6) THREE-QUARTER BACK view. Only a faint soft round shadow below each view.
+```

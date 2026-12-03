@@ -32,12 +32,13 @@ DOKU = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'veri', 'hali-do
 
 X0, X1, YH, RK = -28.4, 29.0, 21.4, 4.5          # dış dikdörtgen (yuvarlak köşeli)
 PX0, PX1, PY = -24.6, 21.4, 17.4                  # desen dikdörtgeni
-DALGA = [(-29.0, 11.0), (-25.5, 9.8), (-19.7, 6.2), (-9.3, -0.6), (2.3, 1.2), (15.0, 7.4), (23.0, 11.2), (29.0, 12.4)]
+# S dalgası (paftanın yan görünüşü): önü kıvrık kalkık, ortada sığ çukur, arkada hafif tümsek, kuyruk alçak
+DALGA = [(-29.0, 1.6), (-24.0, 2.4), (-16.0, 3.4), (-7.0, 1.6), (3.0, 0.0), (12.0, 1.4), (20.0, 4.6), (25.5, 7.6), (29.0, 9.4)]
 LX, LY = 31.4, 0.0                                # lamba x, y
 
 
 def top(x, y):
-    return egri(DALGA, max(min(x, 29.0), -29.0)) + 2.0 * (y / YH) ** 2
+    return egri(DALGA, max(min(x, 29.0), -29.0)) + 1.6 * (y / YH) ** 2
 
 
 LZ = top(29.0, 0.0) + 1.4
@@ -181,7 +182,7 @@ def duvar_nesne(mz):
     n = 150
     pts, L = cevre(X0 + 0.4, X1 - 0.4, YH - 0.4, RK - 0.4, n)
     tekrar = max(round(L / 25.7), 1)
-    z_ust, z_alt = -3.2, -6.2
+    z_ust, z_alt = -2.9, -9.1   # kalın yastık gövde: bordür bandı paftadaki gibi geniş
     verts, faces, uvs = [], [], []
     for i in range(n):
         p = pts[i]
@@ -242,7 +243,7 @@ def govde(K, mz):
     kir, kirk, altin = mz['kirmizi'], mz['kirmizi_koyu'], mz['altin']
     # ---- üst: kırmızı dolgu (desenin altında, yuvarlatılmış kenara kadar), alt yüz
     K.ekle(g, kir, izgara_bm(lambda x, y: top(x, y) - 0.1, X0, X1, -YH, YH, 28, 20, ic_yuvarlak(1.5)))
-    K.ekle(g, kirk, izgara_bm(lambda x, y: top(x, y) - 7.0, X0, X1, -YH, YH, 16, 12, ic_yuvarlak(1.5), ters=True))
+    K.ekle(g, kirk, izgara_bm(lambda x, y: top(x, y) - 10.4, X0, X1, -YH, YH, 16, 12, ic_yuvarlak(1.5), ters=True))
     # ---- kırmızı yastık kenar (ön yüzde daha kalın) + altın borular
     n = 64
     pts, _ = cevre(X0 + 2.0, X1 - 2.0, YH - 2.0, RK - 2.0, n)
@@ -253,11 +254,11 @@ def govde(K, mz):
         olc.append(1.0 + 0.5 * f)
     K.sweep(g, daire(2.0, 8), yol3(pts, -0.9), kir, olc, Vector((0, 0, 1)), True, 0.4)
     pts, _ = cevre(X0 + 1.1, X1 - 1.1, YH - 1.1, RK - 1.1, n)
-    K.sweep(g, daire(1.1, 8), yol3(pts, -2.8), altin, None, Vector((0, 0, 1)), True, 0.3)
+    K.sweep(g, daire(1.1, 8), yol3(pts, -2.6), altin, None, Vector((0, 0, 1)), True, 0.3)
     pts, _ = cevre(X0 + 0.8, X1 - 0.8, YH - 0.8, RK - 0.8, n)
-    K.sweep(g, daire(0.8, 6), yol3(pts, -5.6), altin, None, Vector((0, 0, 1)), True)
+    K.sweep(g, daire(0.8, 6), yol3(pts, -9.3), altin, None, Vector((0, 0, 1)), True)
     pts, _ = cevre(X0 + 0.9, X1 - 0.9, YH - 0.9, RK - 0.9, n)
-    K.sweep(g, daire(0.95, 6), yol3(pts, -6.9), kirk, None, Vector((0, 0, 1)), True, 0.35)
+    K.sweep(g, daire(1.25, 6), yol3(pts, -10.4), kirk, None, Vector((0, 0, 1)), True, 0.35)
     # desen çerçevesi (altın sırma şerit)
     pts, _ = cevre(PX0 - 0.5, PX1 + 0.5, PY + 0.5, 2.0, 56)
     K.sweep(g, daire(0.7, 6), yol3(pts, 0.25), altin, None, Vector((0, 0, 1)), True)

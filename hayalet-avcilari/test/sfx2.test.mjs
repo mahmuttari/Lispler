@@ -27,6 +27,8 @@ function sina(ad, fn) {
 // (a) dosya düzeni: ses-sentez.js'teki sentez adları ve sürüm sayıları, kayıt dosyası, boyut
 const kayit = JSON.parse(fs.readFileSync(path.join(KOK, 'araclar', 'sfx-oyun-kayit.json'), 'utf8'));
 const kaynak = fs.readFileSync(path.join(WWW, 'ses-sentez.js'), 'utf8');
+// Kaybetme müziği (Suno, 3 Aralık 2026: "Kaybetme müziğini değiştir. Daha düzgün bir şey."): kısa bir ezgi, efekt değil; 5-9 sn ve 120 KB'a kadar
+const MUZIK_SES = { lose: { sure: 9.0, bayt: 120 * 1024 } };
 const SENTEZ = [...kaynak.matchAll(/^\s*tanim\("(\w+)",\s*([\d.]+)/gm)].map((m) => [m[1], parseFloat(m[2])]);
 sina('ses-sentez.js en az 36 sentez sesi tanımlar', () => assert.ok(SENTEZ.length >= 36, String(SENTEZ.length)));
 sina('her sentez sesine karşılık kayıtta ve diskte en az 1 dosya var; boyut 1..30 KB', () => {
@@ -37,7 +39,7 @@ sina('her sentez sesine karşılık kayıtta ve diskte en az 1 dosya var; boyut 
       const f = path.join(WWW, 'sfx', 'oyun', `${ad}-${n}.m4a`);
       assert.ok(fs.existsSync(f), `dosya yok: ${ad}-${n}`);
       const b = fs.statSync(f).size;
-      assert.ok(b > 1000 && b <= 30 * 1024, `${ad}-${n}: ${b} bayt`);
+      assert.ok(b > 1000 && b <= (MUZIK_SES[ad] ? MUZIK_SES[ad].bayt : 30 * 1024), `${ad}-${n}: ${b} bayt`);
       assert.ok(e.surumler[n - 1].istem, `istem yok: ${ad}-${n}`);
     }
   }
@@ -53,7 +55,7 @@ sina('kayıttaki ölçümler: tepe 0.35..0.95, başta sessizlik < 30 ms, süre 0
     const o = s.olcum; assert.ok(o, `${ad}: ölçüm yok`);
     assert.ok(o.tepe >= 0.35 && o.tepe <= 0.95, `${ad}: tepe ${o.tepe}`);
     assert.ok(o.bas_sessizlik_ms < 30, `${ad}: baş sessizlik ${o.bas_sessizlik_ms}`);
-    assert.ok(o.sure >= 0.15 && o.sure <= 3.2, `${ad}: süre ${o.sure}`);
+    assert.ok(o.sure >= 0.15 && o.sure <= (MUZIK_SES[ad] ? MUZIK_SES[ad].sure : 3.2), `${ad}: süre ${o.sure}`);
   }
 });
 sina('kredi kaydı var ve harcanan 15.000 bütçesini aşmaz', () => {

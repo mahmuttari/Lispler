@@ -2714,14 +2714,14 @@
      "dosya": "sfx/oyun/lose-1.m4a",
      "istem": "Suno: game over jingle (piano, strings, celesta)",
      "uretilen_sure": 37.4,
-     "en_cok_sure": 7.3,
+     "en_cok_sure": 6.8,
      "olcum": {
-      "sure": 7.314,
-      "tepe": 0.782,
-      "rms_db": -18.7,
-      "bas_sessizlik_ms": 4.5,
-      "baskin_hz": 124,
-      "bayt": 90060
+      "sure": 6.8,
+      "tepe": 0.567,
+      "rms_db": -17.6,
+      "bas_sessizlik_ms": 2.6,
+      "baskin_hz": 331,
+      "bayt": 83849
      }
     }
    ]

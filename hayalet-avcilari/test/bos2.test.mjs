@@ -300,9 +300,9 @@ try {
       const kural = { hp: bo.hp, r: bo.r, canShoot: bo.canShoot, speed: bo.speed };
       bossSaldiriSifirla(); bsEkle(BS_VURUS, 500, 500, 0, 60, 0.9, bo, 0, 0);
       killGhost(bo, 0);
-      return { kural, kalan: bossSaldiriEtkinSayi(), hizBeklenen: Math.min(DENGE.bossHizTavan, 38 + 3 * 5) };
+      return { kural, kalan: bossSaldiriEtkinSayi(), hizBeklenen: Math.min(DENGE.bossHizTavan, 38 + 3 * 5), hpBeklenen: bossHpHesapla(3, 1, !!game.bot) };
     });
-    assert.equal(r.kural.hp, 8 + 3 * 4); assert.equal(r.kural.r, 44); assert.equal(r.kural.canShoot, true); assert.equal(r.kural.speed, r.hizBeklenen); assert.equal(r.kalan, 0);
+    assert.equal(r.kural.hp, r.hpBeklenen); /* BOS5: yeni can formülü */ assert.equal(r.kural.r, 44); assert.equal(r.kural.canShoot, true); assert.equal(r.kural.speed, r.hizBeklenen); assert.equal(r.kalan, 0);
   });
 
   // =================== Ekran görüntüleri (390x844) ===================

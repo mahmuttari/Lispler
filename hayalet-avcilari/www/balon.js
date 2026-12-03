@@ -309,7 +309,7 @@ function balonBombaPatlat(bm) {
     if (dx * dx + dy * dy >= r2) continue;
     vurulan++;
     if (istemci) { online.vurduklarim.set(g._idx, performance.now()); }
-    else g.hp -= g.isBoss ? Math.min(BALON.hasar, bossTavan(g)) : BALON.hasar;
+    else g.hp -= bossHasarSinirla(g, g.isBoss ? Math.min(BALON.hasar, bossTavan(g)) : BALON.hasar);
   }
   if (istemci) online.pendingEvents.push({ type: "areaDmg", x: Math.round(x), y: Math.round(y), r, dmg: BALON.hasar, by: online.uid });
   else if (typeof hayaletItmeUygula === "function") hayaletItmeUygula(x, y, r, "balon"); // BAL2: dönerek, sekerek saçılma; boss itilmez

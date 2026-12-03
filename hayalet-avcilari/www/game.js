@@ -1511,6 +1511,19 @@ const DENGE = {
   hayaletHizTavan: 130, // normal hayaletin taban hızı (50 + L·6) bu değerde kalır
   bossHizTavan: 150,    // boss hızı (38 + L·5)
   minyonHizTavan: 165,  // boss minyonu hızı (90 + L·5)
+  // BOS5: boss canı, evreleri ve hasar sınırı (www/boss-evre.js). hp: [bölüm, can] tablosu, aralarda doğrusal; tipik oyuncunun boss'a
+  // ortalama DPS'i × hedef süre (bölüm 1 ≈ 40 sn, 10 ≈ 64 sn, 20 ≈ 80 sn, 30 ≈ 86 sn; kalkan evreleri ≈ +5 sn dahil). Ölçüm: test/bos5.test.mjs.
+  bossSuperTavan: 1.5,  // SLH3 süper atışın boss'a karşı çarpanı en çok bu (1,5× / 2× / 3× → en çok 1,5×)
+  bossAracCarpan: 0.5,  // ARC1 tank topu ve infilakı boss'a bu çarpanla vurur
+  boss: {
+    hp: [[1, 55], [5, 300], [10, 850], [20, 1600], [30, 2030]],
+    hpSonrasi: 25,      // 30. bölümden sonra bölüm başına ek can
+    oyuncuArtis: 0.75,  // her fazladan insan oyuncu için taban canın bu oranı kadar artış
+    botArtis: 0.12,     // 6. bölümden sonra yanında bot varsa (ilk 5 bölümde bot tablonun içinde)
+    tekVurus: 0.06,     // tek seferlik hasar en çok maxHp'nin bu oranı
+    kalkan: { esik: [0.66, 0.33], sn: 3, azalt: 0.8, minyon: 3, minyonTavan: 6 }, // evre kalkanı: hasarın %80'i emilir, minyon dalgası
+    ofke: { esik: 0.25, hiz: 1.15, atis: 0.8, atisEn: 1100 }, // %25 altında bir kez: hız ×1,15 (tavanlı), atış aralığı ×0,8 (en az 1100 ms)
+  },
   fanatikAralik: 0.75,  // Tornado Tekme darbe aralığı (sn; eski 0,5)
   mikYaricap: 600,      // Dev Mıknatıs çekim yarıçapı (px; eski 5000)
   bot1Fiyat: 60000,     // Yardımcı Bot (ilk bot) kalıcı satın alma bedeli
@@ -1995,7 +2008,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
       } else {
         for (const g of game.ghosts) {
           if (!visible(g)) continue;
-          g.hp -= 3;
+          g.hp -= bossHasarSinirla(g, 3);
           spawnHitParticles(g.x, g.y);
           game.effects.push({ type: "spark", x: g.x, y: g.y, ghost: g, life: 0.5, maxLife: 0.5 });
           if (typeof aeSimsekVur === "function") aeSimsekVur(g, hit); // gökten inen yıldırım (40 ms arayla)
@@ -2135,7 +2148,7 @@ function updateEffects(dt) {
       if (t && t.hp > 0 && game.ghosts.indexOf(t) !== -1) {
         if (!(e.oyuncuSilahi && gorunurPencereDisi(t.x, t.y)) &&
             Math.hypot(t.x - e.x, t.y - e.y) < (t.r || 22) + 14) {
-          t.hp -= e.damage;
+          t.hp -= bossHasarSinirla(t, e.damage, e.arac ? "arac" : undefined);
           if (e.uzak) t.uzakVurdu = true;
           showFloat("🚀 -" + e.damage, t.x, t.y - 30);
           exploded = true;
@@ -2162,7 +2175,7 @@ function updateEffects(dt) {
             if (e.oyuncuSilahi && gorunurPencereDisi(og.x, og.y)) continue; // görünüm dışına hasar yok
             const ddx = og.x - e.x, ddy = og.y - e.y;
             if (ddx * ddx + ddy * ddy < splashR2) {
-              og.hp -= splashDmg;
+              og.hp -= bossHasarSinirla(og, splashDmg, e.arac ? "arac" : undefined);
               if (e.uzak) og.uzakVurdu = true;
               spawnHitParticles(og.x, og.y);
             }
@@ -5766,7 +5779,7 @@ function applyHostEvent(ev) {
   if (ev.type === "hit") {
     const g = hayaletBul(ev.gi);
     if (g) {
-      g.hp -= (ev.dmg || 1);
+      g.hp -= bossHasarSinirla(g, ev.dmg || 1);
       g.uzakVurdu = true; // ölürse host'un yakaladıklarına sayılmaz (vuran oyuncu kendine sayar)
       spawnHitParticles(g.x, g.y);
       // Vuruş sesini vuran oyuncunun cihazı çalar: kurucu da çalsaydı 6 kişilik odada saniyede ~25 kare dalga, olaylar
@@ -5806,7 +5819,7 @@ function applyHostEvent(ev) {
       if (dx * dx + dy * dy < r2) {
         // BAL1: balon bombası (r = BALON_BOMBA_R) boss'a hasarı tavanlanır (altı bombada toplam ≤ BALON.bossOran × maxHp)
         const balB = typeof BALON_BOMBA_R === "number" && ev.r === BALON_BOMBA_R;
-        g.hp -= balB && g.isBoss ? Math.min(ev.dmg || 1, g.maxHp * BALON.bossOran / BALON.bomba) : (ev.dmg || 1);
+        g.hp -= bossHasarSinirla(g, balB && g.isBoss ? Math.min(ev.dmg || 1, g.maxHp * BALON.bossOran / BALON.bomba) : (ev.dmg || 1));
         g.uzakVurdu = true;
         spawnHitParticles(g.x, g.y);
         if (g.hp <= 0) killGhost(g, i);
@@ -5860,7 +5873,7 @@ function applyHostEvent(ev) {
         const g = game.ghosts[i];
         const dx = g.x - (ev.x || 0), dy = g.y - (ev.y || 0);
         if (dx * dx + dy * dy < sr2) {
-          g.hp -= 12;
+          g.hp -= bossHasarSinirla(g, 12);
           g.uzakVurdu = true;
           spawnHitParticles(g.x, g.y);
           if (g.hp <= 0) killGhost(g, i);
@@ -8588,7 +8601,7 @@ function bombaPatlat(e) {
     } else {
       for (const g of game.ghosts) {
         const dx = g.x - x, dy = g.y - y;
-        if (dx * dx + dy * dy < r2) { g.hp -= BOMBA_HASAR; hit++; spawnHitParticles(g.x, g.y); }
+        if (dx * dx + dy * dy < r2) { g.hp -= bossHasarSinirla(g, BOMBA_HASAR); hit++; spawnHitParticles(g.x, g.y); }
       }
       hayaletItmeUygula(x, y, r, "bomba");
     }
@@ -8951,7 +8964,7 @@ function update(dt, now) {
       if (now >= (g.burnNext || 0)) {
         g.burnNext = now + 500;
         if (online.mode !== "client") {
-          g.hp -= 1;
+          g.hp -= bossHasarSinirla(g, 1);
           if (g.hp <= 0) { killGhost(g, game.ghosts.indexOf(g)); continue; }
         }
       }
@@ -8979,7 +8992,7 @@ function update(dt, now) {
       // Kasırga donmuş hayaleti de ezsin (hayalet oyuncu kasırga kullanamaz)
       if (playerKasirga && !game.player.dead) {
         const ddx = g.x - game.player.x, ddy = g.y - game.player.y;
-        if (ddx * ddx + ddy * ddy < KASIRGA_R * KASIRGA_R) g.hp -= (g.isBoss ? KASIRGA_DPS : KASIRGA_YAKALA_DPS) * dt;
+        if (ddx * ddx + ddy * ddy < KASIRGA_R * KASIRGA_R) g.hp -= bossHasarSinirla(g, (g.isBoss ? KASIRGA_DPS : KASIRGA_YAKALA_DPS) * dt);
       }
       g.itme = null; // donmuş hayalet itilmez
       continue;
@@ -9034,7 +9047,7 @@ function update(dt, now) {
     // Kasırga: oyuncuya yakın hayaletlere DPS (hayalet oyuncu kasırga kullanamaz)
     if (playerKasirga && !game.player.dead) {
       const ddx = g.x - game.player.x, ddy = g.y - game.player.y;
-      if (ddx * ddx + ddy * ddy < KASIRGA_R * KASIRGA_R) g.hp -= KASIRGA_DPS * dt;
+      if (ddx * ddx + ddy * ddy < KASIRGA_R * KASIRGA_R) g.hp -= bossHasarSinirla(g, KASIRGA_DPS * dt);
     }
 
     // Oyuncuya değme (görünmezken hasar yok, spectator iken yok)
@@ -9084,6 +9097,7 @@ function update(dt, now) {
       }
     }
   }
+  bossEvreAdim(dt); // BOS5: boss evre kalkanı (%66/%33) ve öfke (%25)
   if (typeof bossSaldiriAdim === "function") bossSaldiriAdim(dt); // BOS2: bumerang, kanca, halka, meteor … ilerler (kurucu / tek kişilik)
   if (game.player.invuln > 0) game.player.invuln -= dt;
 
@@ -9121,7 +9135,7 @@ function update(dt, now) {
       for (const g of game.ghosts) {
         if (g.cikis > 0) continue;
         if (Math.hypot(g.x - game.player.x, g.y - game.player.y) < 110) {
-          g.hp -= game.player.damage;
+          g.hp -= bossHasarSinirla(g, game.player.damage);
           any = true;
           // Itme efekti
           const ax = g.x - game.player.x, ay = g.y - game.player.y;
@@ -9381,7 +9395,7 @@ function update(dt, now) {
           for (const g2 of yildizlar) {
             if (online.mode === "client") uzaktanVur(g2, p.dmg);
             else {
-              g2.hp -= p.dmg;
+              g2.hp -= bossHasarSinirla(g2, p.dmg);
               if (g2.hp <= 0) killGhost(g2, game.ghosts.indexOf(g2));
             }
           }
@@ -9404,7 +9418,7 @@ function update(dt, now) {
           uzaktanVur(g, p.dmg);
           if (!(typeof zirhVurus === "function" && zirhVurus(g, p.x, p.y))) audio.hit(); // ZIR2: zırhlıda demir sesi
         } else {
-          g.hp -= p.dmg;
+          g.hp -= bossHasarSinirla(g, p.dmg);
           if (p.yaki) {
             g.burnUntil = Math.max(g.burnUntil || 0, now + 1500);
             if (!g.burnNext || g.burnNext < now) g.burnNext = now + 500;
@@ -9769,7 +9783,8 @@ function spawnBoss() {
     x = tx; y = ty; placed = true; break;
   }
   if (!placed) ({ x, y } = freeSpot(x, y, 60, (px, py, pr) => collidesWalls(px, py, pr) || collidesWaters(px, py, pr)));
-  const hp = 8 + game.level * 4;
+  const insan = 1 + (online.mode === "host" ? Object.values(online.remotePlayers).filter((rp) => rp && !rp.dead).length : 0); // BOS5: çok oyunculuda can artar
+  const hp = bossHpHesapla(game.level, insan, !!game.bot);
   const fireRate = Math.max(1500, 2600 - (game.level - 1) * 80);
   game.ghosts.push({
     x, y, r: 44,
@@ -9785,6 +9800,7 @@ function spawnBoss() {
     // Minion state machine: spawn'dan 1.5 sn sonra ilk parti gelir
     minionState: "waiting",
     minionTimer: 1.5,
+    ev: [false, false], kalkan: 0, // BOS5: evre eşikleri (boss-evre.js)
   });
   if (typeof bossSaldiriKur === "function") bossSaldiriKur(game.ghosts[game.ghosts.length - 1]); // BOS2: boss vuruşları (boss-saldiri.js)
   const u = turUlkesi();
@@ -10092,7 +10108,7 @@ function killGhost(g, idx) {
     for (const other of game.ghosts) {
       if (other === g) continue;
       if (Math.hypot(other.x - g.x, other.y - g.y) < 90) {
-        other.hp -= Math.max(1, game.player.damage);
+        other.hp -= bossHasarSinirla(other, Math.max(1, game.player.damage));
         if (other.hp <= 0) other._explodedFrom = true; // yalnız bu patlamada ölen zincirlemesin
       }
     }
@@ -10434,7 +10450,8 @@ function fireProjectile(target) {
 // SLH3: süper atışın ikinci hedef hasarı (zincir, sekme): çevrimiçi istemcide hit olayı (mevcut alanlar), kurucuda/tek kişide doğrudan
 function superHasar(g, dmg) {
   if (!g || !(dmg > 0)) return;
-  if (online.mode === "client") { uzaktanVur(g, dmg); return; }
+  if (online.mode === "client") { uzaktanVur(g, dmg); return; } // kurucu "hit" olayında boss sınırını uygular
+  if (g.isBoss && typeof bossHasarSinirla === "function") dmg = bossHasarSinirla(g, dmg); // BOS5: tek vuruş tavanı ve evre kalkanı
   g.hp -= dmg;
   g.uzakVurdu = false;
   if (g.hp <= 0) killGhost(g, game.ghosts.indexOf(g));
@@ -11147,6 +11164,7 @@ function render() {
   for (const g of game.ghosts) if (!g.isBoss) drawGhost(ctx, g);
   for (const g of game.ghosts) if (g.isBoss) drawGhost(ctx, g);
   if (typeof zirhEfektCiz === "function") zirhEfektCiz(ctx); // ZIR2: kıvılcım ve uçan zırh parçaları
+  if (typeof bossEvreUstCiz === "function") bossEvreUstCiz(ctx); // BOS5: evre kalkanı kabarcığı, öfke halkası
   if (typeof bossSaldiriUstCiz === "function") bossSaldiriUstCiz(ctx); // BOS2: bumerang, boss kalkanı
   if (typeof elitUstCiz === "function") elitUstCiz(ctx); // BEC1: kalkan, ayna parlaması
   if (typeof aeOlumPoplariCiz === "function") aeOlumPoplariCiz(ctx, performance.now()); // ölüm popu (AKI1)

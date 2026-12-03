@@ -215,7 +215,7 @@ function totemVur(tt, g, dmg) {
   tt.vurus++;
   if (typeof spawnHitParticles === "function") spawnHitParticles(g.x, g.y);
   if (online.mode === "client") { uzaktanVur(g, Math.round(dmg * 100) / 100); return dmg; }
-  g.hp -= dmg;
+  g.hp -= bossHasarSinirla(g, dmg);
   g.uzakVurdu = false;
   if (g.hp <= 0) killGhost(g, game.ghosts.indexOf(g));
   else if (typeof hasarPuani === "function") hasarPuani(g, dmg, false);

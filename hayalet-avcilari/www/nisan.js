@@ -116,7 +116,7 @@ function nisanSimsek(h) {
     if (g.hp <= 0 || g.cikis > 0 || gorunurPencereDisi(g.x, g.y)) continue;
     const dx = g.x - h.x, dy = g.y - h.y;
     if (dx * dx + dy * dy >= r2) continue;
-    if (client) online.vurduklarim.set(g._idx, now); else g.hp -= dmg;
+    if (client) online.vurduklarim.set(g._idx, now); else g.hp -= bossHasarSinirla(g, dmg);
     spawnHitParticles(g.x, g.y);
     game.effects.push({ type: "spark", x: g.x, y: g.y, ghost: g, life: 0.5, maxLife: 0.5 });
     if (typeof aeSimsekVur === "function") aeSimsekVur(g, hit);

@@ -152,7 +152,7 @@ function atisDinamitPatlat(p, erken, now) {
   if (erken && online.mode !== "client") { // yalnız erken patlamada hayaletler de zarar görür
     for (const g of game.ghosts) {
       if (!(g.hp > 0) || g.cikis > 0) continue;
-      if (Math.hypot(g.x - p.x, g.y - p.y) < c.yaricap + g.r * 0.5) g.hp -= g.isBoss ? Math.min(c.hayaletHasar, g.maxHp * 0.05) : c.hayaletHasar;
+      if (Math.hypot(g.x - p.x, g.y - p.y) < c.yaricap + g.r * 0.5) g.hp -= bossHasarSinirla(g, g.isBoss ? Math.min(c.hayaletHasar, g.maxHp * 0.05) : c.hayaletHasar);
     }
     if (typeof hayaletItmeUygula === "function") hayaletItmeUygula(p.x, p.y, c.yaricap, "bomba");
   }

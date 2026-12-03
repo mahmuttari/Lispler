@@ -81,7 +81,7 @@ function petDarbeleri(now) {
 function petVur(g, dmg) {
   spawnHitParticles(g.x, g.y);
   if (online.mode === "client") { uzaktanVur(g, dmg); audio.hit(); return; }
-  g.hp -= dmg;
+  g.hp -= bossHasarSinirla(g, dmg);
   g.uzakVurdu = false;
   if (g.hp <= 0) killGhost(g, game.ghosts.indexOf(g));
   else audio.hit();

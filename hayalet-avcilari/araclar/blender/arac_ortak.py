@@ -688,3 +688,104 @@ def disa_aktar(cikti, kod):
                 print('  ', o.name, o.data.name, len(m.loop_triangles))
     print(f'GLB {kod}: {os.path.getsize(cikti)} bayt, {top} üçgen çizilir ({essiz} benzersiz)')
     return top, essiz
+
+
+# ------------------------------------------------------------------ EKLER (uçan araçlar: TR07-TR10)
+def loft_x(tablo, K=24, ek=1):
+    """X ekseni boyunca süper elips loft (gövde, kuyruk bumu). tablo = [(x, yc, zc, ry, rz, n)] (x artan ya da azalan olabilir).
+    Uçlar kapalı (tek köşeli yelpaze). Dönüş: bmesh (kapalı, tutarlı normal)."""
+    xs = [r[0] for r in tablo]
+    sira = sorted(range(len(tablo)), key=lambda i: xs[i])
+    T = [tablo[i] for i in sira]
+    yc = [(r[0], r[1]) for r in T]
+    zc = [(r[0], r[2]) for r in T]
+    ry = [(r[0], r[3]) for r in T]
+    rz = [(r[0], r[4]) for r in T]
+    nn = [(r[0], r[5]) for r in T]
+    xl = []
+    for i in range(len(T) - 1):
+        for k in range(ek + 1):
+            xl.append(T[i][0] + (T[i + 1][0] - T[i][0]) * k / (ek + 1))
+    xl.append(T[-1][0])
+    bm = bmesh.new()
+    hal = []
+    for x in xl:
+        y0, z0, a, b, n = egri(yc, x), egri(zc, x), egri(ry, x), egri(rz, x), max(egri(nn, x), 1.5)
+        h = []
+        for k in range(K):
+            t = 2 * math.pi * k / K
+            c, s = math.cos(t), math.sin(t)
+            h.append(bm.verts.new((x, y0 + a * sgn(c) * abs(c) ** (2 / n), z0 + b * sgn(s) * abs(s) ** (2 / n))))
+        hal.append(h)
+    for i in range(len(hal) - 1):
+        for k in range(K):
+            k2 = (k + 1) % K
+            bm.faces.new([hal[i][k], hal[i + 1][k], hal[i + 1][k2], hal[i][k2]])
+    for h, x in ((hal[0], xl[0]), (hal[-1], xl[-1])):
+        c = bm.verts.new((x, egri(yc, x), egri(zc, x)))
+        for k in range(K):
+            bm.faces.new([h[k], h[(k + 1) % K], c] if x == xl[0] else [h[(k + 1) % K], h[k], c])
+    duzelt(bm)
+    return bm
+
+
+def bool_islem(bm_a, bm_b, islem='DIFFERENCE'):
+    """İki KAPALI bmesh arasında Boolean (EXACT). Dönüş: (bm_a_yuzleri, bm_b_yuzleri): sonuçta A'dan kalan yüzler ve B'den gelen
+    yüzler (kesit duvarları) ayrı bmesh'lerde. bm_a ve bm_b tüketilir."""
+    def nesne(bm, ad, idx):
+        me = bpy.data.meshes.new(ad)
+        bm.to_mesh(me)
+        bm.free()
+        for p in me.polygons:
+            p.material_index = idx
+        o = bpy.data.objects.new(ad, me)
+        bpy.context.collection.objects.link(o)
+        return o
+    a = nesne(bm_a, 'bool_a', 0)
+    b = nesne(bm_b, 'bool_b', 1)
+    for o in (a, b):
+        for _ in range(2):
+            o.data.materials.append(bpy.data.materials.get('bool_gecici') or bpy.data.materials.new('bool_gecici'))
+    md = a.modifiers.new('bool', 'BOOLEAN')
+    md.operation = islem
+    md.object = b
+    md.solver = 'EXACT'
+    try:
+        md.material_mode = 'INDEX'
+    except Exception:
+        pass
+    bpy.context.view_layer.objects.active = a
+    bpy.ops.object.modifier_apply(modifier=md.name)
+    sonuc = []
+    for idx in (0, 1):
+        bm = bmesh.new()
+        bm.from_mesh(a.data)
+        sil = [f for f in bm.faces if f.material_index != idx]
+        if sil:
+            bmesh.ops.delete(bm, geom=sil, context='FACES')
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        sonuc.append(bm)
+    for o in (a, b):
+        me = o.data
+        bpy.data.objects.remove(o)
+        bpy.data.meshes.remove(me)
+    return sonuc[0], sonuc[1]
+
+
+def elipsoid_bm(yer, rx, ry, rz, seg=32, halka=20, don=(0, 0, 0)):
+    """Kapalı elipsoid bmesh (yer, yarı eksenler)."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=halka, radius=1.0)
+    duzelt(bm)
+    for v in bm.verts:
+        v.co = M(yer, don, (rx, ry, rz)) @ v.co
+    return bm
+
+
+def bm_olcekle(bm, merkez, s):
+    """bmesh'i merkez etrafında (sx, sy, sz) ölçekler (yerinde)."""
+    c = Vector(merkez)
+    for v in bm.verts:
+        d = v.co - c
+        v.co = c + Vector((d.x * s[0], d.y * s[1], d.z * s[2]))
+    return bm

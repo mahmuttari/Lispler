@@ -26,8 +26,8 @@ const yorumsuz = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, 
 
 // ---------------- (a) dosyalar, kayıt, ölçüm ----------------
 const kayit = JSON.parse(fs.readFileSync(path.join(KOK, 'araclar', 'sfx-oyun-kayit.json'), 'utf8'));
-const SURUM = { bombaDus: 10, bomba: 10, hAtis: 10, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10, pickup: 6 };
-sina('her yeni ad için en az 10 (pickup 6) dosya diskte ve kayıtta; boyut 1..30 KB; istem var', () => {
+const SURUM = { bombaDus: 10, bomba: 10, hAtis: 10, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10, pickup: 10 };
+sina('her yeni ad için en az 10 (pickup 10) dosya diskte ve kayıtta; boyut 1..30 KB; istem var', () => {
   for (const [ad, en] of Object.entries(SURUM)) {
     const e = kayit.sesler[ad];
     assert.ok(e && e.surum_sayisi >= en, `${ad}: kayıtta ${e && e.surum_sayisi}`);

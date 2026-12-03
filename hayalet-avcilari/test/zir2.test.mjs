@@ -24,7 +24,7 @@ function ok(ad, kosul, ek = '') { sonuclar.push(`${kosul ? '✓' : '✗'} ${ad}$
 // 1) dosyalar
 const kayit = JSON.parse(fs.readFileSync(path.join(KOK, 'araclar', 'sfx-oyun-kayit.json'), 'utf8'));
 let dosyaOk = true, kayitOk = true, boyutOk = true;
-for (const [ad, n] of [['zirh', 12], ['zirhDus', 3]]) {
+for (const [ad, n] of [['zirh', 12], ['zirhDus', 10]]) {
   const e = kayit.sesler[ad];
   if (!e || e.surum_sayisi !== n) { kayitOk = false; continue; }
   for (let i = 1; i <= n; i++) {
@@ -40,7 +40,7 @@ ok('15 ses kayıtta (istem, ölçüm: süre ≤ 0,55 sn, baskın frekans ≤ 9 k
 ok('dosya boyutları 1..30 KB', boyutOk);
 ok('zirh-efekt.js: Math.random yok', !/Math\.random/.test(fs.readFileSync(path.join(WWW, 'zirh-efekt.js'), 'utf8')));
 const ss = fs.readFileSync(path.join(WWW, 'ses-sentez.js'), 'utf8');
-ok('SES_DOSYALARI zirh 12, zirhDus 3; sürüm döngüsü 3 ile sınırlı değil', /zirh: 12, zirhDus: 3/.test(ss) && !/for \(let n = 1; n <= 3; n\+\+\)/.test(ss));
+ok('SES_DOSYALARI zirh 12, zirhDus 10; sürüm döngüsü 3 ile sınırlı değil', /zirh: 12, zirhDus: 10/.test(ss) && !/for \(let n = 1; n <= 3; n\+\+\)/.test(ss));
 
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
 try {

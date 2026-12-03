@@ -17,11 +17,19 @@
   const SS_FADE = 0.002;        // baş/son 2 ms yumuşatma
   const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald", "bomba", "bombaDus"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026; SFX3: 12-14 balon bombası sınıra takılmasın, ama MAKS_AYNI ile sınırlı)
   const BOSLUK = { hit: 35, kill: 60, pickup: 40, zirh: 45, zirhDus: 80, bomba: 90,
-    bombaDus: 120, hAtis: 70, bossAtis: 90, firlat: 80, buyu: 80, yuvarlan: 150, fitil: 150 };  // efekt başına en az ara (ms); SFX3: kalabalıkta aynı ses üst üste binmesin
-  const MAKS_AYNI = { bombaDus: 3, bomba: 4 };              // SFX3: aynı efektten aynı anda en çok (düşüş ıslığı 3)
+    bombaDus: 120, hAtis: 70, bossAtis: 90, firlat: 80, buyu: 80, yuvarlan: 150, fitil: 150,
+    damage: 80, gem: 40, emerald: 60, heart: 100, guc: 150, buz: 150, simsek: 120, kasirga: 400, roket: 120, sifa: 150, gorunmez: 150,
+    yildiz: 50, su: 70, kopru: 150, timsahCik: 150, timsahIsir: 100, gok: 500 };  // SFX4: yeni çok sürümlü efektler için de ara  // efekt başına en az ara (ms); SFX3: kalabalıkta aynı ses üst üste binmesin
+  const MAKS_AYNI = { bombaDus: 3, bomba: 4, simsek: 3, buz: 3, roket: 4, guc: 3, kasirga: 2, gok: 2, sifa: 2, gorunmez: 2, timsahCik: 2, kopru: 2, su: 4, gem: 6, emerald: 4, heart: 3, yildiz: 5, damage: 3 };              // SFX3: aynı efektten aynı anda en çok (düşüş ıslığı 3)
   // SFX3: perde (playbackRate) aralıkları: kalın ↔ ince. Aralık, çağrıda ikinci bağımsız değişkenle ([en, en]) değiştirilebilir.
   const PERDE = { bomba: [0.72, 1.35], bombaDus: [0.78, 1.32], hAtis: [0.88, 1.12], bossAtis: [0.88, 1.12],
-    firlat: [0.88, 1.12], buyu: [0.88, 1.12], yuvarlan: [0.88, 1.12], fitil: [0.88, 1.12], pickup: [0.95, 1.05] };
+    firlat: [0.88, 1.12], buyu: [0.88, 1.12], yuvarlan: [0.88, 1.12], fitil: [0.88, 1.12], pickup: [0.95, 1.05],
+    // SFX4: atışlar ve vuruşlar ±%10-12, ödül sesleri ±%5, büyük güçler ±%15
+    fire: [0.89, 1.11], fireBaloncuk: [0.89, 1.11], fireLazer: [0.89, 1.11], fireYesil: [0.89, 1.11], firePompali: [0.89, 1.11], fireBazuka: [0.88, 1.12],
+    hit: [0.89, 1.11], kill: [0.9, 1.1], damage: [0.9, 1.1], zirh: [0.9, 1.1], zirhDus: [0.89, 1.11], timsahIsir: [0.9, 1.1],
+    gem: [0.95, 1.05], emerald: [0.95, 1.05], heart: [0.95, 1.05], yildiz: [0.95, 1.05],
+    simsek: [0.85, 1.15], kasirga: [0.85, 1.15], buz: [0.85, 1.15], roket: [0.85, 1.15], gok: [0.85, 1.15],
+    guc: [0.9, 1.1], sifa: [0.93, 1.07], gorunmez: [0.93, 1.07], su: [0.9, 1.1], kopru: [0.9, 1.1], timsahCik: [0.9, 1.1] };
   const perdeDurum = Object.create(null);                   // ad -> son altın-oran dilimi (0..1)
   const aktifSay = Object.create(null);                     // ad -> çalan ses sayısı
 
@@ -432,10 +440,11 @@
   // Her ses için sürüm sayısı; yükleme sırası: sık sesler (a) önce, sonra b, sonra seyrekler (c). Dosya yüklenmemişse
   // (çevrimdışı/ilk açılış/404) sentez tamponu, o da yoksa eski bip yöntemi çalar.
   const SES_DOSYALARI = {
-    a: { click: 3, fire: 3, fireBaloncuk: 3, fireLazer: 3, fireYesil: 3, firePompali: 3, hit: 3, kill: 3, pickup: 6, bomba: 10, bombaDus: 10, hAtis: 10, simsek: 2, buz: 2 }, // SFX3: pickup 6 (çın çın), bomba/bombaDus/hAtis 10
-    b: { toast: 2, damage: 2, gem: 2, emerald: 2, buy: 2, fireBazuka: 2, roket: 2, zirh: 12, zirhDus: 3, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10 }, // SFX3: atış sesleri 10'ar sürüm; ZIR2: zırh vuruşu 12, kopma 3 sürüm
-    c: { boss: 1, bossDie: 1, unlock: 1, heart: 1, levelUp: 1, win: 1, lose: 1, guc: 1, kasirga: 1, sifa: 1, gorunmez: 1,
-         gok: 1, su: 1, kopru: 1, timsahCik: 1, timsahIsir: 1, yildiz: 1 },
+    a: { click: 3, fire: 10, fireBaloncuk: 10, fireLazer: 10, fireYesil: 10, firePompali: 10, hit: 10, kill: 10, pickup: 10, damage: 10, gem: 10,
+         bomba: 10, bombaDus: 10, hAtis: 10, simsek: 10, buz: 10 }, // SFX4: tekrar tekrar çalan her efekt 10 sürüm (click arayüz sesi: 3 kalır)
+    b: { toast: 2, emerald: 10, buy: 2, fireBazuka: 10, roket: 10, zirh: 12, zirhDus: 10, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10 }, // SFX3: atış sesleri 10'ar sürüm; ZIR2: zırh vuruşu 12
+    c: { boss: 1, bossDie: 1, unlock: 1, heart: 10, levelUp: 1, win: 1, lose: 1, guc: 10, kasirga: 10, sifa: 10, gorunmez: 10,
+         gok: 10, su: 10, kopru: 10, timsahCik: 10, timsahIsir: 10, yildiz: 10 }, // seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm
   };
   const DOSYA_SURUM = Object.create(null);   // ad -> sürüm sayısı
   for (const g of ["a", "b", "c"]) Object.assign(DOSYA_SURUM, SES_DOSYALARI[g]);

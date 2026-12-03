@@ -4,6 +4,7 @@
 # Anahtar dosyada yok: bulut ortamında vekil ekler; başka yerde ELEVENLABS_API_KEY ortam değişkeni xi-api-key başlığına konur.
 #   python3 araclar/sfx_oyun.py [ad ...]        → www/sfx/oyun/<ad>-<n>.m4a (mevcut dosyaya dokunmaz)
 #   python3 araclar/sfx_oyun.py --yeniden ad-n  → o dosyayı yeniden üretir (ör. bomba-1)
+#   python3 araclar/sfx_oyun.py --duzelt ad-n alt üst sıkıştırma → kredi harcamadan yerel süzgeç + yumuşak sıkıştırma (SFX4)
 #   python3 araclar/sfx_oyun.py --olc           → yalnız ölçüm (kredi harcamaz), kaydı günceller
 # Her dosya: baştaki sessizlik kırpılır, en fazla KES sn, son 60 ms yumuşar, mono, tepe 0,7'ye normalize (sentez tamponlarıyla
 # aynı düzey; karışım SES_HACIM ile yapılır), AAC 64k. Kayıt: araclar/sfx-oyun-kayit.json (istem, sürüm, ölçüm, kredi).
@@ -48,7 +49,7 @@ S = {
  'kill': ('a', [
    (0.8, 0.50, 'a cute ghost defeated poof with a rising sparkle chime'),
    (0.8, 0.50, 'a little cartoon pop and twinkly upward swirl, ghost vanishing'),
-   (0.8, 0.50, 'a puff of smoke pop followed by tiny sparkle, ghost banished')]),
+   (0.8, 0.50, 'a puff of smoke pop followed by tiny sparkle, ghost banished, warm and mid pitched, not shrill')]),
  'pickup': ('a', [
    # SFX3 (3 Aralık 2026): kullanıcı "altın toplama sesi daha belirgin, çın çın olmalı" dedi: iki vuruşlu metalik zil/madeni para (6 sürüm).
    (0.5, 0.38, 'two quick warm metallic bell dings in a row, ching ching, handbell tone, the second one higher, not shrill, mid pitched'),
@@ -212,8 +213,261 @@ S = {
  'kopru': ('c', [(1.0, 0.75, 'a wooden bridge creaking and sliding into place, short creak and thump')]),
  'timsahCik': ('c', [(1.0, 0.75, 'a cartoon crocodile rising out of the water, splash and a low gurgle')]),
  'timsahIsir': ('c', [(0.6, 0.35, 'a cartoon crocodile snapping jaws chomp, quick snap')]),
- 'yildiz': ('c', [(0.8, 0.60, 'a magical star collected, bright twinkling sparkle sweep')]),
+ 'yildiz': ('c', [(0.8, 0.60, 'a magical star collected, bright twinkling sparkle sweep, warm and mid pitched, not shrill')]),
 }
+
+# SFX4 (3 Aralık 2026): kullanıcı "bütün rastgele olması gereken ses efektlerini aynı şekilde çeşitlendir" dedi: oyun içinde tekrar
+# tekrar çalan her efekt en az 10 sürüm (renk/karakter sabit, doku ve perde farklı). Yeni sürümler mevcutların ARKASINA eklenir;
+# ad: (üretilen_süre, kes_süre, [istem, ...]).
+EK = {
+ 'fire': (0.5, 0.30, [
+   'a tiny rubbery boing zap shot from a toy ghost blaster',
+   'a soft whistling puff pew, light airy toy shot',
+   'a crisp little plastic click-pew, snappy toy gun, loud and punchy',
+   'a cute sparkly zip with a tiny chime tail, magic shot, warm and mid pitched, not shrill',
+   'a squishy short pew with a wet pop, playful',
+   'a high pitched piccolo like pew blip, bright',
+   'a low friendly thwump pew, rounded blaster']),
+ 'fireBaloncuk': (0.5, 0.35, [
+   'a tiny high bubble blip and a soft pop',
+   'a low glubby bubble bloop with a wet pop',
+   'a squeaky soap bubble blow, quick fweep and pop',
+   'a bouncy rubber bubble boing, round and cute',
+   'a fizzy champagne bubble burst shot',
+   'a watery bloop blup blup shot, three tiny bubbles',
+   'a light airy balloon pop with a small whoosh']),
+ 'fireLazer': (0.5, 0.35, [
+   'a thin high pitched laser pew, quick bright zip',
+   'a low fat laser zwoom blast, cute and chunky',
+   'a rising laser zap, pitch going up, toy ray gun',
+   'a twin quick pew pew laser blip',
+   'a buzzy retro arcade laser shot, falling blip',
+   'a glassy electric laser ping, short bright zing',
+   'a wobbly sci-fi toy laser, vibrato zap']),
+ 'fireYesil': (0.5, 0.40, [
+   'two quick wet slime plops, squelch squelch',
+   'a thick gooey double splurt shot, low and juicy',
+   'a high pitched squishy squeak pop pop',
+   'a bubbling green goo spit, blorp blorp',
+   'a rubbery double boing slime shot',
+   'two sticky splat pops, one high one low',
+   'a fast gloopy pew pew, wet and cute']),
+ 'firePompali': (0.8, 0.50, [
+   'a chunky cartoon cannon boom with a cork pop, not violent',
+   'a deep thump and a quick shower of tiny pellets, toy blaster',
+   'a punchy snappy blast with a short echo, cartoon shotgun',
+   'a woody boom and click clack pump, toy shotgun',
+   'a puffy confetti cannon pop with a thud',
+   'a bass thump and a rattle of beads, cartoon scatter shot',
+   'a rubbery boom with a springy tail, chunky toy gun']),
+ 'fireBazuka': (1.0, 0.65, [
+   'a toy bazooka launch, deep fwump and a long whoosh',
+   'a cartoon rocket launcher thoomp with a hissing trail',
+   'a big cork pop and a rushing air blast, bazooka toy',
+   'a bass boom followed by a short rising whistle',
+   'a chunky pneumatic launch, pssht and thump',
+   'a low rumbling whoomp with a soft crackle',
+   'a bouncy rubber cannon fwoomp and swoosh',
+   'a deep drum thump and fast whoosh, cartoon launcher']),
+ 'hit': (0.5, 0.22, [
+   'a soft cartoon thwack, rubbery slap',
+   'a quick wooden knock bonk, hollow',
+   'a plush pillow thump impact, dull and cute',
+   'a small cartoon boink hit with a tiny spring',
+   'a squishy water balloon smack',
+   'a crisp light tap and a tiny pop impact',
+   'a deep rounded thud punch, friendly']),
+ 'kill': (0.8, 0.50, [
+   'a cute ghost defeated pop with a falling bell twinkle',
+   'a soft balloon deflating poof with a happy chime',
+   'a bubbly burst and a sparkly rising glissando, ghost vanishing',
+   'a puff and a tiny cheerful xylophone run up',
+   'a gentle whoosh poof and glittery sparkle fade, warm and mid pitched, not shrill',
+   'a ghost sneeze poof then tiny chimes',
+   'a magical pop with fairy dust shimmer, banished']),
+ 'damage': (0.8, 0.55, [
+   'a cartoon ouch boing with a falling wobble',
+   'a dull bonk and a sad descending trombone blip',
+   'a rubber squeak hit and a small downward slide',
+   'a thud and a sad tuba note falling, gentle',
+   'a puff of air and a low wobbly womp',
+   'a muffled bump and a short descending whistle',
+   'a soft crunch thud and a sad pitch drop boop',
+   'a funny springy ow doing, descending wobble']),
+ 'gem': (0.8, 0.60, [
+   'a crystal chime arpeggio rising, shiny gem pickup, high',
+   'a glassy bell triplet, ting ting ting, sparkly',
+   'a harp glissando up with a final glitter, gem collected',
+   'a sparkling music box run, quick ascending notes',
+   'a bright celesta twinkle phrase, gem reward',
+   'a glitter shimmer swoosh and a clear ding',
+   'a quick xylophone ascend with sparkle',
+   'a magical wind chime flick, bright and short']),
+ 'emerald': (1.0, 0.70, [
+   'a deep green gem reward, warm swelling chime and sparkle',
+   'a magical emerald shimmer, harp sweep and soft bells',
+   'a mystical glassy singing bowl swell with twinkles',
+   'a rich celesta arpeggio with a long shimmering tail',
+   'a warm marimba run up and sparkle burst',
+   'a bright fairy chime cascade, precious gem reward',
+   'a glowing magical swell and bell sparkle, treasure',
+   'a soft choir like pad swell with glittering bells']),
+ 'heart': (1.2, 0.95, [
+   'a warm heart restored, soft harp sparkle up, healing',
+   'a sweet music box lullaby phrase, life up',
+   'a gentle ascending marimba and twinkle, heart gained',
+   'a soft bubbly heal bloop and a warm chime',
+   'a tender glockenspiel two note rise with shimmer',
+   'a cozy warm bell swell with sparkles',
+   'a cute heartbeat thump and a rising sparkle',
+   'a soft flute like twinkle rise, healing',
+   'a happy little pop and sweet chime cascade']),
+ 'guc': (1.5, 1.20, [
+   'a power up charge, rising synth energy whoosh and sparkle',
+   'a magical surge, swelling hum and bright chimes up',
+   'a retro arcade power up arpeggio, bright and rising',
+   'a whooshing energy burst with a glittery pop',
+   'a deep rising hum and a sparkly zing, power activated',
+   'a cheerful ascending bell run with an air whoosh',
+   'a bubbly energy fizz rising with a shiny ding',
+   'a warm swelling magic pad and a bright sparkle sweep',
+   'a quick electric charge crackle rising to a chime']),
+ 'buz': (1.5, 1.00, [
+   'a deep ice cracking freeze, low glassy crack and cold shimmer',
+   'a high tinkling icicles chime freeze spell, warm and mid pitched, not shrill',
+   'a whooshing frosty blast with crystal sparkle',
+   'a crunchy snow crystallizing sound with a bell ting',
+   'a glassy crackle spreading and a chill wind',
+   'a frozen breath whoosh and a clink of ice cubes, loud',
+   'an icy harp sweep with cold twinkles',
+   'a crackling frost with a low hum and tiny chimes']),
+ 'simsek': (1.2, 0.80, [
+   'a deep thunder crack and electric zap, big cartoon lightning',
+   'a high pitched electric buzz zap with a snap',
+   'a sizzling lightning bolt, long crackle and a boom tail',
+   'a quick double electric zap zap crackle',
+   'a buzzing tesla coil zap with a pop',
+   'a bright sharp thunderclap with a crackling tail',
+   'a rising electric charge and a loud zap',
+   'a wobbling static zap with a thunder rumble']),
+ 'kasirga': (2.5, 2.20, [
+   'a deep howling tornado wind, low rotating whoosh',
+   'a high whistling whirlwind swirl, cartoon',
+   'a gusty swirling storm with leaves rustling',
+   'a rising and falling wind howl with a faint rumble',
+   'a spinning airy vortex whoosh, soft and wide',
+   'a fluttering windy swirl with whistling tones',
+   'a thick rumbling twister with swirling gusts',
+   'a playful whooshing cyclone with a mild whistle',
+   'a roaring wind gust sweeping by, cartoon storm']),
+ 'roket': (1.5, 1.00, [
+   'a cartoon rocket zooming by, rising hissing whoosh',
+   'a firework rocket whistle rising and a pop',
+   'a deep roaring rocket flyby, fiery rumble',
+   'a high pitched whistling rocket zip upward',
+   'a spluttering sparkly rocket trail with tiny crackles',
+   'a toy rocket fizz and a rising whoosh with a pop',
+   'a long soft whoosh with a crackling fire tail',
+   'a rubber band like rocket zing and a puff']),
+ 'sifa': (1.2, 0.95, [
+   'a healing spell, warm harp twinkle and soft glow',
+   'a gentle sparkling shimmer with a calm bell',
+   'a soft angelic chime wash, restoring health',
+   'a tender music box sparkle rise',
+   'a warm glowing hum swell with tiny twinkles',
+   'a green leafy magic swish with a soft ding',
+   'a bubbly healing fizz and a gentle chime',
+   'a calm flute twinkle and warm sparkles, mid pitched, not shrill',
+   'a soft sparkling rain of chimes, healing']),
+ 'gorunmez': (1.2, 0.95, [
+   'an invisibility spell, airy fading shimmer, vanishing whoosh',
+   'a magical poof with a soft evaporating sparkle',
+   'a whispery wind fade out with a high glissando',
+   'a glassy shimmer descending and fading',
+   'a soft breathy swoosh with a faint tinkle, warm and mid pitched, not shrill',
+   'a ghostly airy sigh and twinkling fade',
+   'a quick magic wand swish and a vanishing pop',
+   'a mysterious low hum fading with sparkles',
+   'a bubbly pop and a shimmering fade away']),
+ 'yildiz': (0.8, 0.60, [
+   'a magical star collected, twinkling bell sparkle up',
+   'a bright shooting star chime sweep, warm and mid pitched, not shrill',
+   'a glittery fairy ding run, star pickup, warm and mid pitched, not shrill',
+   'a high celesta twinkle triplet',
+   'a shiny sparkling wand ting with a shimmer',
+   'a glassy star chime with a soft whoosh',
+   'a quick harp flick up with sparkle',
+   'a cheerful xylophone ping ping sparkle',
+   'a tinkling wind chime sweep, bright star, warm and mid pitched, not shrill']),
+ 'su': (0.8, 0.50, [
+   'a cute small water splash, light sploosh',
+   'a deeper bloop plunk into water',
+   'a quick droplet splash with a tiny gurgle',
+   'a big cartoon splash and fizz',
+   'a watery slosh and bubbles',
+   'a tiny pebble plop and ripple',
+   'a squishy wet splat splash',
+   'a bright splashy sploosh with dripping',
+   'a bathtub like gentle splash and glug']),
+ 'kopru': (1.0, 0.75, [
+   'a wooden bridge creaking into place, slow creak and soft thump',
+   'wooden planks sliding and clunking down, short rattle',
+   'a rope bridge stretching with a creak and twang',
+   'a heavy wooden thud and a few planks rattling',
+   'a squeaky wooden hinge swing and a knock',
+   'a hollow wooden drawbridge lowering, creak and thump',
+   'a quick plank clatter and a small creak',
+   'a bouncy wooden boing and creaking settle',
+   'a long wooden slide and a gentle bump']),
+ 'timsahCik': (1.0, 0.75, [
+   'a cartoon crocodile surfacing, water splash and a low gurgle',
+   'a big swampy bubbly rise and a deep growl',
+   'a slow murky water swirl and a soft croc grunt',
+   'a bubbling lurch out of the water with a splash',
+   'a heavy wet splash and a funny low hum',
+   'a sploshing crocodile emerging, deep burble',
+   'a watery whoosh and a comical low rumble',
+   'a swamp gloop and a rising splash',
+   'a quick surfacing splash with a gurgling bubble']),
+ 'timsahIsir': (0.6, 0.35, [
+   'a cartoon crocodile jaws snapping, loud chomp clack',
+   'a wooden clap snap, quick chomp',
+   'a double clacking jaw snap, chomp chomp',
+   'a deep toothy chomp with a thud',
+   'a snappy hollow clack and a tiny growl',
+   'a bear trap like springy snap, cartoon',
+   'a bouncy rubber chomp with a squeak',
+   'a sharp castanet like double clack',
+   'a big comical gulp and snap']),
+ 'zirhDus': (0.8, 0.50, [
+   'a metal armor plate dropping and rattling to a stop',
+   'a helmet falling off and rolling, clang and ring',
+   'a shield piece clattering and spinning down, tinny',
+   'armor pieces tumbling with several small clinks',
+   'a heavy metal clunk and a bouncing clatter',
+   'a tin bucket like clang falling then rattle',
+   'a breastplate crash, deep metallic thud and ring, low and dull, not shrill']),
+ 'pickup': (0.5, 0.38, [
+   'two bright metallic bell dings, ting ting, the second higher, shiny coin pickup, mid pitched',
+   'a loud brass handbell chin chin, two quick strikes rising, bright, loud and punchy, mid pitched',
+   'two crisp small cymbal like metal ting ting, the second higher, punchy, warm and mid pitched, not shrill, loud',
+   'two quick bright vibraphone bell notes, ding ding, rising, clear and punchy']),
+ 'gok': (3.0, 2.60, [
+   'a deep long rolling thunder rumble with a far crack, cartoon storm',
+   'a sharp close thunder crack and a rolling tail',
+   'a soft distant grumbling thunder, low and slow',
+   'a big booming thunderclap with echoing rumble',
+   'a double thunder rumble, one after another, cartoon',
+   'a rumbling thunder with a crackling electric tail',
+   'a low drum like thunder roll fading',
+   'a bright cracking thunder bolt with a short rumble',
+   'a long wide sky rumble with a gentle crack']),
+}
+for _ad, (_d, _kes, _ist) in EK.items():
+    S[_ad][1].extend((_d, _kes, _p) for _p in _ist)
+# SFX4: damage ve gem sık çalar: yükleme sırasında 'a' grubuna alınır
+for _ad in ('damage', 'gem'):
+    S[_ad] = ('a', S[_ad][1])
 
 
 def anahtar_baslik():
@@ -316,6 +570,26 @@ def kayit_yaz(k):
     open(KAYIT, 'a').write('\n')
 
 
+def duzelt(dosya, alt, ust, sk):
+    """SFX4: kötü ölçümlü dosyayı kredi harcamadan düzeltir: FFT bant süzgeci (alt/ust Hz, yumuşak kenar) + yumuşak sıkıştırma (tanh, sk)."""
+    yol = os.path.join(CIKTI, dosya + '.m4a')
+    x = coz(yol)
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    m = np.ones_like(f)
+    if ust:
+        m *= np.clip((ust * 1.25 - f) / (ust * 0.25), 0, 1)
+    if alt:
+        m *= np.clip((f - alt * 0.75) / (alt * 0.25), 0, 1)
+    x = np.fft.irfft(X * m, len(x)).astype(np.float32)
+    x = x / float(np.max(np.abs(x)))
+    x = np.tanh(sk * x) / np.tanh(sk)
+    x = x - float(np.mean(x))
+    x = x * (0.7 / float(np.max(np.abs(x))))
+    yaz_m4a(x.astype(np.float32), yol)
+    return f'FFT süzgeci alt={alt} üst={ust}, yumuşak sıkıştırma {sk}'
+
+
 def main():
     arg = sys.argv[1:]
     yeniden = set()
@@ -324,6 +598,16 @@ def main():
         yeniden = set(arg[1:]); arg = []
     elif arg and arg[0] == '--olc':
         yalniz_olc = True; arg = []
+    elif arg and arg[0] == '--duzelt':
+        dosya, alt, ust, sk = arg[1], float(arg[2]), float(arg[3]), float(arg[4])
+        ad, n = dosya.rsplit('-', 1)
+        k = kayit_oku(); kayit_yaz(k)
+        not_ = duzelt(dosya, int(alt), int(ust), sk)
+        k['sesler'][ad]['surumler'][int(n) - 1]['olcum'] = olc(os.path.join(CIKTI, dosya + '.m4a'))
+        k['sesler'][ad]['surumler'][int(n) - 1]['yerel_duzeltme'] = not_
+        json.dump(k, open(KAYIT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        open(KAYIT, 'a').write('\n')
+        print(dosya, not_, k['sesler'][ad]['surumler'][int(n) - 1]['olcum']); return
     adlar = arg or list(S)
     os.makedirs(CIKTI, exist_ok=True)
     k = kayit_oku()

@@ -43,7 +43,8 @@ Kodlar ve cinsiyetler:
 
 1. **Model.** meshy.ai → **Image to 3D**, model **Meshy 7.1**.
    - Ana görsel olarak `1-on.jpg` yükle.
-   - **Multi-view** açık olsun; `2-yan.jpg`, `3-arka.jpg` ve `4-uc-ceyrek.jpg`'yi ek görünüş olarak ekle.
+   - **Multi-view** açık olsun. Web arayüzündeki yuvalar Sol / Arka / Sağ diye adlandırılmış; Kinkin pilotunda işe yarayan eşleme:
+     **Sağ** yuvası `2-yan.jpg`, **Arka** yuvası `3-arka.jpg`, **Sol** yuvası `4-uc-ceyrek.jpg`. Bütün karakterlerde aynısı.
 2. **Ayarlar:**
 
    | Ayar | Değer |
@@ -79,6 +80,13 @@ Kodlar ve cinsiyetler:
    |---|---|---|---|---|---|---|
 
 9. **Gönder:** `git pull --no-rebase`, ardından yalnız `gorsel/hammeshy/` dosyalarıyla commit + push.
+
+## Pilottan öğrenilenler (3 Aralık 2026, bulut)
+
+- Kinkin ilk denemede onaylandı (30 kredi). Elde 6 parmak çıktı. Fazla parmağı **bulut, Blender'da** siler
+  (`araclar/blender/meshy_cevir.py`). Yerelde Blender gerekmez; ham GLB'ye dokunma, olduğu gibi gönder.
+- Meshy'nin karışık parmak kemikleri sorun değil; oyun kendi animasyonunu kullanır, parmaklar el parçasına katılır.
+- Kalan 12 karaktere kullanıcı Kinkin'i oyunda görüp "devam" deyince geçilir.
 
 ## Bütçe bekçisi
 

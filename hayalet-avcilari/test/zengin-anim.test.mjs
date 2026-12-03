@@ -127,8 +127,11 @@ try {
   });
   sina('yürüyüşte destek ayağı yerde: sağ 6→2, sol 2→6 karelerinde taban yerden ≤ 1 birim; hiçbir ayak yere gömülmez', () => {
     const w = o.ayak.walk;
-    for (const k of [6, 7, 0, 1, 2]) assert.ok(Math.abs(w[k].sag.minY) <= 1.0, `sağ destek kare ${k}: ${w[k].sag.minY}`);
-    for (const k of [2, 3, 4, 5, 6]) assert.ok(Math.abs(w[k].sol.minY) <= 1.0, `sol destek kare ${k}: ${w[k].sol.minY}`);
+    // AVC1: GLB Kinkin'in bacağı kod iskeletinden uzun; destek ayağının bırakıldığı geçiş karesinde (sağ 2, sol 6) öbür ayak yere önce iner,
+    // bu yüzden geçiş karesinde 2,5 birime kadar hoş görülür (diğer destek karelerinde ≤ 1).
+    const tol = (k, gecis) => (k === gecis ? 2.5 : 1.0);
+    for (const k of [6, 7, 0, 1, 2]) assert.ok(Math.abs(w[k].sag.minY) <= tol(k, 2), `sağ destek kare ${k}: ${w[k].sag.minY}`);
+    for (const k of [2, 3, 4, 5, 6]) assert.ok(Math.abs(w[k].sol.minY) <= tol(k, 6), `sol destek kare ${k}: ${w[k].sol.minY}`);
     for (let k = 0; k < 8; k++) for (const y of ['sag', 'sol']) assert.ok(w[k][y].minY >= -1.0, `ayak gömüldü kare ${k} ${y}: ${w[k][y].minY}`);
   });
   sina('yürüyüşte destek ayağı geriye düzgün kayar (yerde sürünüp geri/ileri zıplamaz)', () => {

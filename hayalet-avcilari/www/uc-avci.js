@@ -2283,12 +2283,30 @@ function avciGlbIskelet(charKey, costumeIdx, gunKey) {
     n.material = ad === "kontur" ? avciKonturMalzeme() : toonMalzeme(tablo[ad] || n.userData.malRenk);
   });
   const j = (ad) => kok.getObjectByName(ad);
+  for (const ad of AVCI_EKLEM) { const e = j(ad).rotation; e.set(e.x + 0, e.y + 0, e.z + 0); } // yükleyici kuaterniyondan -0 üretebilir: +0'a çevrilir
   const r = renkler(charKey, costumeIdx);
   const K = KARAKTER_3D[charKey] || KARAKTER_3D.kinkin;
   const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb(charKey, K.silah ? K.silah(r, costumeIdx) : silahKur(charKey)));
   const elSag = j("elSag");
   elSag.add(silah.grup); // kod iskeletiyle aynı: silah grubu elSag başlangıcında (kabza avuçta durur)
-  const taban = (bilek) => { const t = new THREE.Object3D(); t.position.set(0, -4, 0); bilek.add(t); return t; }; // ayak kilidi ölçümü: taban noktası
+  // Taban noktası (ayak kilidi ölçümü): bilek altındaki düğüm, GLB'nin gerçek tabanında (dinlenme duruşunda kontur dışı ağların en alçak noktası).
+  // Kod iskeletinde bu -4 sabitti; GLB'nin ayak ölçüsü modelden modele değişir.
+  kok.updateMatrixWorld(true);
+  const _c = new THREE.Vector3();
+  const taban = (bilek) => {
+    let alt = Infinity;
+    bilek.traverse((n) => {
+      if (!n.isMesh || n.userData.malAd === "kontur" || !n.visible) return;
+      if (!n.geometry.boundingBox) n.geometry.computeBoundingBox();
+      const bb = n.geometry.boundingBox;
+      for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
+        _c.set(x, y, z).applyMatrix4(n.matrixWorld); if (_c.y < alt) alt = _c.y;
+      }
+    });
+    const t = new THREE.Object3D();
+    t.position.set(0, Number.isFinite(alt) ? alt - bilek.getWorldPosition(_c).y : -4, 0);
+    bilek.add(t); return t;
+  };
   const rig = {
     glb: true,
     kok, kalca: j("kalca"), govde: j("govde"), bas: j("bas"),
@@ -2302,6 +2320,7 @@ function avciGlbIskelet(charKey, costumeIdx, gunKey) {
     silahOk: silah.ok || null,
     silahAci: silah.dinlen !== undefined ? { dinlen: silah.dinlen, nisan: silah.nisan || 0 } : null,
     silahDunya: silah.silahDunya || null,
+    bacakY0: j("bacakSag").position.y,
   };
   rig.tabanNokSag = taban(rig.bilekSag); rig.tabanNokSol = taban(rig.bilekSol);
   return rig;
@@ -2562,7 +2581,28 @@ const ZENGIN_KLIP = {"kinkin":{"idle":{"n":4,"kok":[[0.7,-0.28,0.0],[0.0,-0.12,0
 // ==== ZENGIN-KLIP-BITIS ====
 function klipBagla(charKey, rig) {
   const v = ZENGIN_ANIM[charKey] && ZENGIN_KLIP[charKey];
-  if (v && rig.dirsekSag && rig.dizSag) { rig.klip = v; rig.klipKalca0 = rig.kalca.position.clone(); }
+  if (v && rig.dirsekSag && rig.dizSag) {
+    rig.klip = v; rig.klipKalca0 = rig.kalca.position.clone();
+    if (rig.glb) avciGlbZemin(rig);
+  }
+}
+// GLB rig'inde klip kalça yüksekliği: klipler kod iskeletinin ölçülerine (kalça 32) göre IK ile yere kilitlidir; GLB'nin bacak/kalça ölçüsü
+// farklı olabilir (örn. kalça 40). Dinlenme klibinin ilk karesinde ayak tabanı yere (y=0) oturacak biçimde kalça ofseti bir kez ayarlanır.
+function avciGlbZemin(rig) {
+  const kl = rig.klip.idle;
+  if (!kl) return;
+  const adlar = Object.keys(kl.eklem);
+  for (const ad of adlar) { const j = rig[ad], v = kl.eklem[ad][0]; if (j && v) j.rotation.set(v[0], v[1], v[2], "XYZ"); }
+  rig.bacakSag.position.y = rig.bacakSol.position.y = rig.bacakY0;
+  const c0 = rig.klipKalca0, orijin = c0.clone(), ko = kl.kok ? kl.kok[0] : [0, 0, 0];
+  rig.kalca.position.set(c0.x + ko[0], c0.y + ko[1], c0.z + ko[2]);
+  rig.kok.updateMatrixWorld(true);
+  const v = new THREE.Vector3();
+  const y = Math.min(rig.tabanNokSag.getWorldPosition(v).y, rig.tabanNokSol.getWorldPosition(v).y);
+  if (Number.isFinite(y) && Math.abs(y) < 30) rig.klipKalca0.y -= y;
+  rig.zeminOfs = Number.isFinite(y) ? y : 0;
+  for (const ad of adlar) if (rig[ad]) rig[ad].rotation.set(0, 0, 0);
+  rig.kalca.position.copy(orijin); // modelin kendi dinlenme konumu; kare başına klipUygula zaten yeniden kurar
 }
 // Önizleme ve sınama için açma/kapama: iskelet ve o avcının pişmiş duruşları atılır.
 function zenginAnimAyarla(charKey, acik) {
@@ -2593,7 +2633,7 @@ function klipUygula(rig, kl, nisanAgirlik, rec, salinim) {
   const ks = kl.klip.kokS ? kl.klip.kokS[i] : null;
   rig.kok.scale.set(ks ? ks[0] : 1, ks ? ks[1] : 1, ks ? ks[2] : 1);
   rig.govde.scale.y = 1;
-  rig.bacakSag.position.y = 0; rig.bacakSol.position.y = 0;
+  rig.bacakSag.position.y = rig.bacakY0 || 0; rig.bacakSol.position.y = rig.bacakY0 || 0; // GLB: kalçaya göre bacak eklemi y farkı modelden gelir
   if (w > 0) {
     const yaw = 1 - 0.8 * w; // nişanda gövde dönüşü sönümlenir: silah baktığı yönde kalır
     rig.kalca.rotation.y *= yaw; rig.govde.rotation.y *= yaw;
@@ -2603,7 +2643,15 @@ function klipUygula(rig, kl, nisanAgirlik, rec, salinim) {
     ds.set(L(ds.x, -0.06 - 0.12 * rec), ds.y * (1 - w), ds.z * (1 - w), "XYZ");
     es.set(L(es.x, -0.15 * rec), es.y * (1 - w), es.z * (1 - w), "XYZ");
   }
+  // GLB rig'inde bacak uzunlukları kliplerin yazıldığı kod iskeletininkinden farklı olabilir: yerde duran duruşlarda (boşta, yürüyüş, ateş)
+  // alçak ayak tabanı yere (y=0) oturtulur; koşu ve özel karelerde (havada kalma, zıplama) klibin kendi yüksekliği korunur.
+  if (rig.glb && kl.poz !== "run" && kl.poz.indexOf("ozel:") !== 0) {
+    rig.kok.updateMatrixWorld(true);
+    const y = Math.min(_zeminKutu.setFromObject(rig.bilekSag, true).min.y, _zeminKutu.setFromObject(rig.bilekSol, true).min.y); // ayak ağlarının gerçek alt noktası (topuk/burun dahil)
+    if (Number.isFinite(y) && Math.abs(y) < 8) rig.kalca.position.y -= y;
+  }
 }
+const _zeminKutu = new THREE.Box3();
 // Klipli iskelette sabit ölçek ve zemin için dinlenme duruşunun (boşta kare 0) ölçüleri: yön ve nişan başına bir kez.
 // yuk: ekran boyu (NDC, zoom 1), yer: en alçak ayak noktası ile kök noktasının ekran farkı. Uçan karelerde (koşu, sevinç)
 // zemin bu farkla kökten türetilir; sprite en alçak noktaya yapışsaydı zıplama görünmezdi.
@@ -2688,8 +2736,8 @@ function canlandir(rig, d, o, dt, simdi) {
   rig.bacakSol.rotation.z = 0;
   // ADM1: öne sallanan (havadaki) bacak biraz kalkar; destek bacağı yerde kalır, ayak yere sürtünüp kaymaz
   const kaldir = yuru && !tekme ? (rig.bacakBoyu || 26) * 0.16 : 0;
-  rig.bacakSag.position.y = kaldir * Math.max(0, -Math.cos(fazA));
-  rig.bacakSol.position.y = kaldir * Math.max(0, Math.cos(fazA));
+  rig.bacakSag.position.y = (rig.bacakY0 || 0) + kaldir * Math.max(0, -Math.cos(fazA));
+  rig.bacakSol.position.y = (rig.bacakY0 || 0) + kaldir * Math.max(0, Math.cos(fazA));
   rig.omuzSag.rotation.x = d.omuzSagX;
   rig.omuzSol.rotation.x = d.omuzSolX;
   rig.elSag.rotation.x = d.elSagX;

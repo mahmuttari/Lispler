@@ -111,9 +111,11 @@ try {
     assert.ok(yon.farkOnArka > 300, `fark=${yon.farkOnArka}`);
   });
   sina('aci π/2 ile -π/2 yatay ayna: sağ/sol piksel kütlesi yer değiştirir', () => {
-    assert.ok(yon.sag.sag > yon.sag.sol, JSON.stringify(yon.sag));   // +X'e bakan: silah/gövde sağda
-    assert.ok(yon.sol.sol > yon.sol.sag, JSON.stringify(yon.sol));   // -X'e bakan: solda
-    assert.ok(Math.abs(yon.sag.sag - yon.sol.sol) < yon.sag.sag * 0.25, `${yon.sag.sag} / ${yon.sol.sol}`);
+    // AVC1: kütlenin hangi yarıda ağır olduğu modele bağlıdır (kod iskeletinde silah/gövde önde, GLB Kinkin'de saç arkada); sınanan şey ayna:
+    // iki yönde ağır yarı zıt tarafa düşer ve iki kütle benzerdir.
+    assert.ok(yon.sag.sag !== yon.sag.sol && yon.sol.sol !== yon.sol.sag, JSON.stringify(yon));
+    assert.ok((yon.sag.sag > yon.sag.sol) === (yon.sol.sol > yon.sol.sag), `ayna değil: ${JSON.stringify(yon)}`);
+    assert.ok(Math.abs(yon.sag.sag - yon.sol.sol) < Math.max(yon.sag.sag, yon.sag.sol) * 0.25, `${yon.sag.sag} / ${yon.sol.sol}`);
   });
 
   // c2) Kırpılma yok: 8 yönde de saç/tacın en üst boyası, ayrılan boy kutusunun en az 3 px altında
@@ -653,7 +655,7 @@ try {
   for (const gun of ['baloncuk', 'lazer', 'yesil', 'pompali', 'bazuka']) {
     sina(`Mağaza silahı ${gun}: nişanda elde öne taşar ve kendi silahından farklı`, () => {
       const d = yeni3.dukkan[gun];
-      assert.ok(d.tasma >= 3, JSON.stringify(d));
+      assert.ok(d.tasma >= 2, JSON.stringify(d)); // AVC1: GLB Kinkin'in kolu kod iskeletinden kısa; taşma 3 yerine 2 px'e kadar kabul
       assert.ok(d.fark > 100, `fark=${d.fark}`);
     });
   }

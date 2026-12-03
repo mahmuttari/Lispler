@@ -435,20 +435,45 @@ function glbUygula(kayit) {
     silahUcuBul(s);
   }
   susHizala(s);
+  if (kayit.kar) karSilahDuzelt(s, kayit.kar);
   return true;
+}
+// SLH2: karakter imza silahı GLB'si geldi: kod yedeğinin (asa, yay…) dünya açısı, ok ve ölçeği bırakılır; GLB, mağaza silahları gibi
+// namlu önde, tutma yeri elde durur. Yedekle kurulmuş iskeletlerin kayıtları (silahDunya/silahAci/silahOk) yerinde temizlenir.
+function karSilahDuzelt(s, charKey) {
+  s.silahDunya = null; s.dinlen = undefined; s.nisan = undefined; s.ok = null;
+  s.grup.scale.setScalar(1);
+  s.grup.position.set(0, 0, 0);
+  for (const r of rigler.values()) {
+    if (r.silahGrup !== s.grup) continue;
+    r.silahDunya = null; r.silahAci = null; r.silahOk = null;
+    r.silahGrup.rotation.set(0, 0, 0);
+  }
+}
+// Karakterin imza silahı (Blender GLB: www/model/silah-k-<karakter>.glb). Yedek: kodla kurulmuş eski silah.
+const GLB_KAR = ["kinkin", "veryi", "kornet", "mark", "kent", "ponko", "gul", "rani", "beti", "fanatik", "silsen", "sercin"];
+function karSilahGlb(charKey, s) {
+  if (!s || !GLB_KAR.includes(charKey)) return s;
+  s.grup.userData.karKey = charKey;
+  glbBagla(s, "k-" + charKey, charKey);
+  return s;
 }
 function glbDegistir(anahtar) {
   // GLB şimdi geldi: bu silahı tutan iskeletler değişir, o silaha (ve ondan türeyen efsane silaha) ait pişmiş duruşlar atılır
-  const anahtarlar = new Set();
+  const anahtarlar = new Set(), karlar = new Set();
   for (const k of _glbSilahlar) {
-    if (k.anahtar === anahtar && glbUygula(k)) { anahtarlar.add(k.s.grup.userData.gunKey || anahtar); anahtarlar.add(anahtar); }
+    if (k.anahtar === anahtar && glbUygula(k)) {
+      if (k.kar) karlar.add(k.kar);
+      else { anahtarlar.add(k.s.grup.userData.gunKey || anahtar); anahtarlar.add(anahtar); }
+    }
   }
-  if (!anahtarlar.size) return;
-  for (const [ak, v] of [..._onbellek]) if (anahtarlar.has(v.gunKey)) onbellekSil(ak, v);
-  for (const g of [..._isinmaBasladi]) if (anahtarlar.has(g.split("|")[2])) _isinmaBasladi.delete(g);
+  if (!anahtarlar.size && !karlar.size) return;
+  const eslesir = (kar, gun) => (!gun && karlar.has(kar)) || (anahtarlar.size && anahtarlar.has(gun));
+  for (const [ak, v] of [..._onbellek]) if (eslesir(v.charKey, v.gunKey)) onbellekSil(ak, v);
+  for (const g of [..._isinmaBasladi]) { const a = g.split("|"); if (eslesir(a[0], a[2])) _isinmaBasladi.delete(g); }
 }
-function glbBagla(s, anahtar) {
-  const kayit = { s, anahtar, yedek: s.grup.children.filter((c) => c !== s.namlu), uygulandi: false };
+function glbBagla(s, anahtar, kar) {
+  const kayit = { s, anahtar, kar: kar || "", yedek: s.grup.children.filter((c) => c !== s.namlu), uygulandi: false };
   _glbSilahlar.push(kayit);
   if (_glbSilahlar.length > 64) _glbSilahlar.splice(0, _glbSilahlar.length - 64);
   if (_glbModel.get(anahtar)) glbUygula(kayit);
@@ -946,7 +971,7 @@ function kinkinIskelet(costumeIdx, gunKey) {
     return { omuz, kol, el };
   };
   const sag = kolKur(1), sol = kolKur(-1);
-  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || kinkinSilahKur());
+  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb("kinkin", kinkinSilahKur()));
   sag.el.add(silah.grup);
 
   // Bacaklar: bol kargo pantolon, cep, kalın bot (konç, burun, taban, kayış)
@@ -1130,7 +1155,7 @@ function yumKur(charKey, costumeIdx, gunKey, T) {
     return { omuz, kol, el };
   };
   const sag = kolKur(1), sol = kolKur(-1);
-  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || T.silah(c));
+  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb(charKey, T.silah(c)));
   sag.el.add(silah.grup);
 
   // Bacaklar
@@ -2182,7 +2207,7 @@ function iskelet(charKey, costumeIdx, gunKey) {
   kolSag.add(konturla(kutu(8, 21, 8, kolRenk, 0, -10, 0), 1.05));
   const elSag = grup(0, -20, 0); kolSag.add(elSag);
   elSag.add(kutu(9, 9, 9, elRenk, 0, -2, 0)); // sağ yumruk (silah burada)
-  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || (K.silah ? K.silah(r, costumeIdx) : silahKur(charKey)));
+  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb(charKey, K.silah ? K.silah(r, costumeIdx) : silahKur(charKey)));
   elSag.add(silah.grup);
 
   const omuzSol = grup(-15, 24, 0); govde.add(omuzSol);
@@ -3375,9 +3400,11 @@ const api = {
     },
     // SLH1: GLB silah durumu (yüklenen/yedekte kalan anahtarlar, iskeletlere uygulanan silah sayısı)
     glbDurum: () => ({
-      yuklenen: [..._glbModel].filter((e) => e[1]).map((e) => e[0]),
-      yedek: [..._glbModel].filter((e) => !e[1]).map((e) => e[0]),
+      yuklenen: [..._glbModel].filter((e) => e[1] && !String(e[0]).startsWith("k-")).map((e) => e[0]),
+      yedek: [..._glbModel].filter((e) => !e[1] && !String(e[0]).startsWith("k-")).map((e) => e[0]),
       uygulanan: _glbSilahlar.filter((k) => k.uygulandi).length,
+      // SLH2: karakter imza silahları ("k-<karakter>")
+      karYuklenen: [..._glbModel].filter((e) => e[1] && String(e[0]).startsWith("k-")).map((e) => e[0]),
     }),
     // NML1: namlu noktası ile görünen namlu ucunun (silah geometrisinin namlu hattındaki en uç noktası) ekran farkı.
     // gercekYerel verilirse (oyun yerel [x, y, z], silah grubu çerçevesi) görünen uç o noktadır (GLB: Blender'daki namlu ağzı).

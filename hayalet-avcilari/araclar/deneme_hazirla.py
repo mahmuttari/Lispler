@@ -60,11 +60,13 @@ html = html[:_m.end()] + '\n' + PERDE + html[_m.end():]
 open(os.path.join(HEDEF, 'index.html'), 'w').write(html)
 for gereksiz in ('service-worker.js',):
     pass
-# Artifact sunucusu .glb uzantısını sunmuyor: denemede her GLB, gömülü (base64) glTF JSON'a çevrilir (model/silah-x.json); GLTFLoader
-# içeriği kendisi tanır. uc-avci.js'teki yol .json'a çevrilir. Oyunun kendisi (www/) GLB'yi kullanmaya devam eder.
+# Artifact sunucusu .glb uzantısını sunmuyor ve sürüm dosya sayısı sınırlı (en çok 509): denemede bütün GLB'ler tek pakete gömülü glTF
+# JSON olur (gorsel-paket.js sonuna window.MODEL_PAKET = {<anahtar>: glTF}); uc-avci.js yüklemeyi paketten parse ile yapar, paket
+# yoksa dosyayı ister. 17 GLB (5 temel + 12 karakter imza silahı) tek dosyaya iner. Oyunun kendisi (www/) GLB'yi kullanmaya devam eder.
 import struct as _st2, base64 as _b64
 _md = os.path.join(HEDEF, 'model')
 if os.path.isdir(_md):
+    _mp = {}
     for _f in sorted(os.listdir(_md)):
         if not _f.endswith('.glb'): continue
         _veri = open(os.path.join(_md, _f), 'rb').read()
@@ -76,11 +78,17 @@ if os.path.isdir(_md):
         if _js is None: continue
         if _js.get('buffers'):
             _js['buffers'][0]['uri'] = 'data:application/octet-stream;base64,' + _b64.b64encode(_bin).decode('ascii')
-        json.dump(_js, open(os.path.join(_md, _f[:-4] + '.json'), 'w'), separators=(',', ':'))
+        _mp[_f[len('silah-'):-4]] = _js
         os.remove(os.path.join(_md, _f))
-    _uj = os.path.join(HEDEF, 'uc-avci.js'); _ut = open(_uj, encoding='utf-8').read()
-    if '.glb`' in _ut:
-        open(_uj, 'w', encoding='utf-8').write(_ut.replace('/model/silah-${anahtar}.glb`', '/model/silah-${anahtar}.json`'))
+    if _mp:
+        with open(os.path.join(HEDEF, PAKET_ADLARI[0]), 'a') as _h:
+            _h.write('window.MODEL_PAKET=' + json.dumps(_mp, separators=(',', ':')) + ';\n')
+        _uj = os.path.join(HEDEF, 'uc-avci.js'); _ut = open(_uj, encoding='utf-8').read()
+        _eski = 'return new Promise((coz, red) => _glbYukleyici.load(`./model/silah-${anahtar}.glb`, coz, undefined, red));'
+        assert _eski in _ut, 'uc-avci.js GLB yükleme satırı değişmiş'
+        _yeni = ('return new Promise((coz, red) => (window.MODEL_PAKET && window.MODEL_PAKET[anahtar]) ? '
+                 '_glbYukleyici.parse(JSON.stringify(window.MODEL_PAKET[anahtar]), "", coz, red) : _glbYukleyici.load(`./model/silah-${anahtar}.glb`, coz, undefined, red));')
+        open(_uj, 'w', encoding='utf-8').write(_ut.replace(_eski, _yeni))
 dosyalar = [os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs]
 dosyalar = [d for d in dosyalar if d != 'index.html']
 json.dump({d: d for d in sorted(dosyalar)}, open(os.path.join(os.path.dirname(HEDEF), 'deneme-files.json'), 'w'))

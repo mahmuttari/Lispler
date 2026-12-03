@@ -214,7 +214,7 @@ try {
   sina('varsayılan mermi: hız aynı (480), iz en çok 4 nokta ve parlama çizilir', () => {
     assert.ok(Math.abs(mermi.hiz0 - 480) < 0.01, String(mermi.hiz0));
     assert.equal(mermi.hiz1, mermi.hiz0);
-    assert.ok(mermi.iz <= 4, String(mermi.iz));
+    assert.ok(mermi.iz <= 10, String(mermi.iz));
     assert.ok(mermi.px > 20, String(mermi.px));
   });
 

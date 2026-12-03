@@ -3704,7 +3704,7 @@ function drawProjectile(ctx, p) {
   if (!p.gun && p.charKey) {
     const yaricap = { kinkin: 8, veryi: 8, kornet: 9, mark: 13, gul: 13, kent: 9, ponko: 8, rani: 5.5, beti: 7, fanatik: 10, silsen: 7, sercin: 18 }[p.charKey];
     if (yaricap && typeof gorsel === "function" && gorsel("mermi-" + p.charKey) && typeof gorselKutuya === "function") {
-      const boy = yaricap * 2.6;
+      const boy = yaricap * 2.6 * (p.k || 1); // ATS2: çok mermili atışta küçük mermi
       ctx.save();
       if (p.charKey === "kent" || p.charKey === "silsen") { if (typeof aeAzHareket !== "function" || !aeAzHareket()) ctx.rotate(performance.now() / 90); }
       else ctx.rotate(ang);
@@ -6049,12 +6049,18 @@ function uzaktakiAtislar(dt, simdi) {
         kimlik: uid, charKey: rp.charKey || "kinkin", costumeIdx: rp.costumeIdx || 0, gunKey: "", size: 70,
         x: rp.x, y: rp.y, aci3d: Math.atan2(hedef.x - rp.x, hedef.y - rp.y), bakisSol: hedef.x < rp.x, walk: rp.yurume || 0,
       }));
-      for (const off of ((gucAcik && UZAK_GUC_DESEN[rp.charKey]) || UZAK_TEK_ATIS)) {
-        const a = a0 + off;
-        game.projectiles.push({
-          x: mz.x, y: mz.y, yeni: true, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
-          life: Math.min(1.5, en / 480 + 0.15), dmg: 0, charKey: rp.charKey, gorsel: true,
-        });
+      const gucDesen = gucAcik && UZAK_GUC_DESEN[rp.charKey];
+      // ATS2: öbür oyuncunun atışı da karakterine özel görünür (desen karakter anahtarından türer; ağdan alan gelmez, hasar yok)
+      const uzakListe = gucDesen ? null : atisDeseni(rp.charKey);
+      for (const off of (gucDesen || UZAK_TEK_ATIS)) {
+        for (const e of (uzakListe || ATIS_TEK)) {
+          const a = a0 + off + e.aci;
+          game.projectiles.push({
+            x: mz.x - Math.sin(a) * e.yan, y: mz.y + Math.cos(a) * e.yan, yeni: true, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
+            life: Math.min(1.5, en / 480 + 0.15), dmg: 0, charKey: rp.charKey, gorsel: true,
+            k: e.olcek !== 1 ? e.olcek : undefined, dalga: uzakListe ? atisDalga(rp.charKey, (rp.sonAtis | 0) >> 8) : undefined,
+          });
+        }
       }
     }
   }
@@ -6904,7 +6910,9 @@ function karakterDetayCiz() {
         `<p>${escapeHtml(detay.guc || "")}</p></div>` +
       (typeof totemListeHTML === "function" ? `<div class="char-totem"><div class="char-totem-baslik">${escapeHtml(t("🗿 Totem Kuleler"))}</div>${totemListeHTML(key)}</div>` : "") +
       `<div class="char-bilgi">` +
-        `<p><strong>${escapeHtml(t("Silah"))}:</strong> ${escapeHtml(detay.silah || "")}</p>` +
+        `<p><strong>${escapeHtml(t("Silah"))}:</strong> ` +
+          (ATIS_PROFIL[key] ? `<img src="gorsel/silah-k-${key}.webp" alt="" width="40" style="vertical-align:middle;margin-inline-end:6px"><strong>${escapeHtml(ATIS_PROFIL[key].ad)}</strong>: ` : "") +
+          `${escapeHtml(detay.silah || "")}</p>` +
         `<p class="char-hikaye">${escapeHtml(detay.hikaye || "")}</p>` +
         `<p class="char-ipucu">💡 ${escapeHtml(detay.ipucu || "")}</p></div>` +
       `<button type="button" class="btn btn-big char-eylem"></button>` +
@@ -9285,7 +9293,7 @@ function update(dt, now) {
     const p = game.projectiles[i];
     if (p.homing) steerHoming(p, dt);
     if (p.yeni) p.yeni = false; // NML1: doğduğu karede ilerlemez (ilk çizim namlu ucunda)
-    else { p.x += p.vx * dt; p.y += p.vy * dt; }
+    else { p.x += p.vx * dt; p.y += p.vy * dt; if (p.dalga) atisDalgaIlerle(p, dt); }
     if (typeof aeMermiIziGuncelle === "function") aeMermiIziGuncelle(p); // kısa iz (en çok 4 nokta)
     // Oyuncu mermisi görünür alanın (24 px pay) dışına çıkınca silinir; ekran dışına hasar gitmez
     if (p.oyuncuMermisi && gorunurPencereDisi(p.x, p.y)) {
@@ -10297,6 +10305,53 @@ function ucNamluAlevi(ctx, kimlik, s, shootRecoil) {
   ctx.restore();
 }
 
+// ===== ATS2: karakterin normal atışı (imza silah) =====
+// Her karakterin atışı kendine özel görünür (mermi resmi + atış izi: anim-ek.js atisIziStil) ve hafif oynanış farkı taşır. DENGE: atış başına
+// toplam hasar (Σ pay = 1), atış aralığı (baseFireDelay) ve menzil (baseRange) değişmez; çok mermili atışta hasar bölünür. Görünüm yalnız
+// karakter anahtarından türer (ağa yeni alan girmez). Envanter silahı takılıysa ya da güç deseni (üçlü, beşli, çiçek) açıksa profil uygulanmaz.
+const ATIS_PROFIL = {
+  kinkin: { desen: "tek", ad: t("Enerji Tabancası") },
+  veryi: { desen: "tek", ad: t("Dev Savaş Çekici"), olcek: 1.25 },
+  kornet: { desen: "dalga", ad: t("Kristal Asa"), genlik: 5, hiz: 11 },
+  mark: { desen: "tek", ad: t("Kompakt Arbalet"), olcek: 0.95 },
+  kent: { desen: "yelpaze", ad: t("Gölge Hançeri"), n: 3, aci: 0.12 },
+  ponko: { desen: "tek", ad: t("Kovboy Tabancası") },
+  gul: { desen: "cift", ad: t("Kraliyet Yayı"), yan: 4 },
+  rani: { desen: "tek", ad: t("Taş Sapan"), olcek: 1.05 },
+  beti: { desen: "yelpaze", ad: t("Lolipop Asası"), n: 3, aci: 0.08 },
+  fanatik: { desen: "cift", ad: t("Nunçaku"), yan: 5 },
+  silsen: { desen: "tek", ad: t("Çiçekli Bayrak Asa"), olcek: 1.1 },
+  sercin: { desen: "dalga", ad: t("Kanat Tüyleri"), genlik: 3.5, hiz: 9 },
+};
+const ATIS_TEK = [{ aci: 0, yan: 0, pay: 1, olcek: 1 }];
+const ATIS_IKIZ = [-3.5, 3.5].map((y) => ({ aci: 0, yan: y, pay: 1, olcek: 1 }));
+const _atisDesenOnbellek = {};
+// Karakterin atış deseni: [{ aci (rad), yan (px, namlu eksenine dik), pay (hasar payı; Σ = 1), olcek (görünüm) }]
+function atisDeseni(charKey) {
+  const pr = ATIS_PROFIL[charKey];
+  if (!pr) return ATIS_TEK;
+  if (_atisDesenOnbellek[charKey]) return _atisDesenOnbellek[charKey];
+  let l;
+  if (pr.desen === "cift") l = [-1, 1].map((y) => ({ aci: 0, yan: y * pr.yan / 2, pay: 0.5, olcek: 0.8 }));
+  else if (pr.desen === "yelpaze") l = Array.from({ length: pr.n }, (_, i) => ({ aci: (i - (pr.n - 1) / 2) * pr.aci, yan: 0, pay: 1 / pr.n, olcek: 0.75 }));
+  else l = [{ aci: 0, yan: 0, pay: 1, olcek: pr.olcek || 1 }];
+  return (_atisDesenOnbellek[charKey] = l);
+}
+// Hafif dalgalı yol (kornet, güllü, serçin): yan kayma sinüstür, hız ve menzil aynı kalır; mermi o yolda vurur.
+function atisDalga(charKey, tohum) {
+  const pr = ATIS_PROFIL[charKey];
+  if (!pr || pr.desen !== "dalga") return undefined;
+  return { g: pr.genlik * (tohum % 2 ? 1 : -1), h: pr.hiz, t: 0, o: 0 };
+}
+function atisDalgaIlerle(p, dt) {
+  const d = p.dalga;
+  d.t += dt;
+  const o = d.g * Math.sin(d.h * d.t) * Math.min(1, d.t * 6);
+  const sp = Math.hypot(p.vx, p.vy) || 1, k = (o - d.o) / sp;
+  p.x += -p.vy * k; p.y += p.vx * k;
+  d.o = o;
+}
+
 function fireProjectile(target) {
   game.shotCount = (game.shotCount || 0) + 1;
   const yildizBuyuk = game.player.gun === "yildiz" && game.shotCount % 5 === 0;
@@ -10325,13 +10380,15 @@ function fireProjectile(target) {
   else if (power && power.type === "silsen") offsets = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i * Math.PI) / 4); // 8 yöne çiçek
   const gunOffsets = (gun && gun.spread) || [0];
   const homing = !!(power && power.type === "sercin");
+  const atisListe = gun ? null : (offsets.length === 1 ? atisDeseni(game.player.charKey) : null); // ATS2
 
   for (const off of offsets) {
     for (const goff of gunOffsets) {
-      const a = baseAng + off + goff;
+      const a0 = baseAng + off + goff;
       // Yeşil Çiftli: namlunun iki yanından paralel iki mermi
-      const yanlar = (gun && gun.twin) ? [-3.5, 3.5] : [0]; // NML1: iki namlunun ağzı arası (model: ±3.3 birim)
-      for (const yan of yanlar) {
+      const yanlar = (gun && gun.twin) ? ATIS_IKIZ : (atisListe || ATIS_TEK); // NML1: iki namlunun ağzı arası (model: ±3.3 birim)
+      for (const e of yanlar) {
+        const a = a0 + e.aci, yan = e.yan;
         game.projectiles.push({
           x: mz.x - Math.sin(a) * yan,
           y: mz.y + Math.cos(a) * yan,
@@ -10339,7 +10396,9 @@ function fireProjectile(target) {
           vx: Math.cos(a) * speed,
           vy: Math.sin(a) * speed,
           life: homing ? 2.2 : ((gun && gun.life) || 1.5),
-          dmg: yildizBuyuk ? dmg * 2 : dmg,
+          dmg: (yildizBuyuk ? dmg * 2 : dmg) * e.pay,
+          k: e.olcek !== 1 ? e.olcek : undefined, // ATS2: görünüm ölçeği
+          dalga: atisListe && !homing ? atisDalga(game.player.charKey, game.shotCount) : undefined,
           charKey: game.player.charKey,
           gun: game.player.gun || undefined,
           pierce: (gun && gun.pierce) || 0,
@@ -11031,6 +11090,7 @@ function render() {
   if (typeof haritaDunyaCiz === "function") haritaDunyaCiz(ctx);
 
   // Mermiler
+  if (typeof atisIzleriCiz === "function") atisIzleriCiz(ctx, performance.now()); // ATS2: havuzlu ince atış izleri
   for (const p of game.projectiles) drawProjectile(ctx, p);
 
   // Düşman mermileri (boss + shooter ghost)

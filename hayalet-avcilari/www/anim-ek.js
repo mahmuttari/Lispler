@@ -653,47 +653,206 @@ function aeGorunmezParilti(ctx, player, now = performance.now()) {
 }
 
 // ---- Mermiler: iz, parlama ve yeni kareler ----
+// ===== ATS2: atış izleri =====
+// Her mermiye (envanter silahı ya da karakterin normal atışı) kendine özel, İNCE bir iz çizilir. Yalnız görüntü: hasar, hız, ağ yok.
+// Bellek: iz kayıtları açılışta bir kez ayrılan havuzdan verilir (96 kayıt × 10 nokta, Float64Array); kare başına yeni nesne üretilmez.
+// Mermi ölünce kaydı 0,22 sn boyunca solarak çizilir, sonra havuza döner. "Az hareket" açıkken iz 3 noktaya iner ve tek ince çizgi olur.
+const IZ_HAVUZ = 96;
+const IZ_NOKTA = 10;
+const IZ_SONME = 220; // ms
+const _izHavuz = Array.from({ length: IZ_HAVUZ }, () => ({
+  n: 0, length: 0, x: new Float64Array(IZ_NOKTA), y: new Float64Array(IZ_NOKTA), t: new Float64Array(IZ_NOKTA),
+  son: -1e12, sahip: null, stil: null, tohum: 0,
+}));
+let _izTohum = 0;
+let _izx = 1, _izy = 0, _ipx = 0, _ipy = 1, _iac = 0; // izin baş yönü, dik yönü ve açısı (izCiz ayarlar)
+const _IZ_GOK = ["#ef4444", "#f59e0b", "#facc15", "#22c55e", "#3b82f6", "#a855f7"];
+// Stil tablosu. uz: en çok nokta (≤ 10); serit: ince şeritler [{renk, w, a, yan, dal}]; parca: noktalarda küçük parçacıklar
+// {sekil, renk[], r, buyume, yan, a, adim, w}; duman: kısa çizgiler; alev: ince alev dili; az: az hareket rengi.
+const ATIS_IZ = {
+  // envanter silahları
+  lazer: { uz: 8, serit: [{ renk: "#f87171", w: 2, a: 0.5 }, { renk: "#fff1f2", w: 0.8, a: 0.9 }], az: "#f87171" },
+  baloncuk: { uz: 8, parca: { sekil: "halka", renk: ["#bfdbfe", "#93c5fd"], r: 1.1, buyume: 2.6, yan: 3, a: 0.7, adim: 2 }, az: "#93c5fd" },
+  yesil: { uz: 8, serit: [{ renk: "#4ade80", w: 1.6, a: 0.55, dal: 1.4 }, { renk: "#dcfce7", w: 0.6, a: 0.8, dal: 1.4 }], az: "#4ade80" },
+  pompali: { uz: 4, duman: { renk: "#e5e7eb", a: 0.45 }, az: "#e5e7eb" },
+  bazuka: { uz: 10, parca: { sekil: "duman", renk: ["#9ca3af", "#d1d5db"], r: 1.6, buyume: 5, yan: 1.5, a: 0.28, adim: 1 },
+    serit: [{ renk: "#fdba74", w: 1, a: 0.6 }], kivilcim: "#fb923c", az: "#9ca3af" },
+  yildiz: { uz: 8, parca: { sekil: "arti", renk: ["#fde047", "#fef9c3"], r: 2.2, buyume: 1.6, yan: 3, a: 0.9, adim: 2 }, az: "#fde047" },
+  ejder: { uz: 6, alev: true, az: "#fb923c" },
+  gokkusagi: { uz: 9, serit: _IZ_GOK.map((r, i) => ({ renk: r, w: 0.9, a: 0.75, yan: (i - 2.5) * 1.3 })), az: "#a855f7" },
+  // karakterlerin normal atışları
+  kinkin: { uz: 7, serit: [{ renk: "#67e8f9", w: 1.3, a: 0.55 }], parca: { sekil: "daire", renk: ["#ecfeff"], r: 0.9, buyume: 0, yan: 2.4, a: 0.9, adim: 3 }, az: "#67e8f9" },
+  veryi: { uz: 6, parca: { sekil: "yay", renk: ["#e7e5e4", "#a8a29e"], r: 3, buyume: 6, yan: 0, a: 0.6, adim: 2, w: 1.1 }, duman: { renk: "#a8a29e", a: 0.3 }, az: "#a8a29e" },
+  kornet: { uz: 9, serit: [{ renk: "#c084fc", w: 0.9, a: 0.35, dal: 1.2 }], parca: { sekil: "arti", renk: ["#e879f9", "#f5d0fe", "#c084fc"], r: 2, buyume: 1.2, yan: 3.2, a: 0.85, adim: 2 }, az: "#c084fc" },
+  mark: { uz: 8, serit: [{ renk: "#e5e7eb", w: 0.9, a: 0.55 }, { renk: "#d6b88a", w: 0.5, a: 0.4, yan: 1.6 }], az: "#e5e7eb" },
+  kent: { uz: 6, serit: [{ renk: "#a78bfa", w: 0.7, a: 0.45 }], parca: { sekil: "girdap", renk: ["#cbd5e1", "#e9d5ff"], r: 4.5, buyume: 1.5, yan: 0, a: 0.8, adim: 2, w: 0.8 }, az: "#cbd5e1" },
+  ponko: { uz: 5, serit: [{ renk: "#fbbf24", w: 1.4, a: 0.65 }, { renk: "#fff7ed", w: 0.6, a: 0.9 }], parca: { sekil: "daire", renk: ["#fde68a"], r: 0.8, buyume: 0, yan: 3.4, a: 0.9, adim: 2 }, az: "#fbbf24" },
+  gul: { uz: 8, serit: [{ renk: "#fbcfe8", w: 0.8, a: 0.5 }], parca: { sekil: "yaprak", renk: ["#4ade80", "#f9a8d4", "#86efac"], r: 1.3, buyume: 0.8, yan: 3.6, a: 0.8, adim: 3 }, az: "#fbcfe8" },
+  rani: { uz: 8, serit: [{ renk: "#fde68a", w: 0.7, a: 0.3 }], parca: { sekil: "daire", renk: ["#fde68a", "#a5f3fc", "#ffffff"], r: 1, buyume: 0.5, yan: 3.4, a: 0.9, adim: 1 }, az: "#fde68a" },
+  beti: { uz: 8, parca: { sekil: "daire", renk: ["#f43f5e", "#fbbf24", "#22d3ee", "#a855f7"], r: 1.2, buyume: 0.6, yan: 3.2, a: 0.9, adim: 1 }, az: "#f9a8d4" },
+  fanatik: { uz: 9, parca: { sekil: "yay", renk: ["#dc2626", "#fca5a5"], r: 2.6, buyume: 2.4, yan: 0, a: 0.7, adim: 1, w: 1.3 }, az: "#fca5a5" },
+  silsen: { uz: 8, parca: { sekil: "yaprak", renk: ["#ffffff", "#ffffff", "#fbbf24"], r: 1.3, buyume: 0.6, yan: 3.4, a: 0.85, adim: 2 }, az: "#ffffff" },
+  sercin: { uz: 8, parca: { sekil: "tuy", renk: ["#fef3c7", "#ffffff"], r: 3, buyume: 1, yan: 3.2, a: 0.7, adim: 2, w: 0.8 }, az: "#fef3c7" },
+};
+function atisIziStil(p) {
+  if (!p || p.charKey === "bot") return null;
+  return ATIS_IZ[p.gun || p.charKey] || null;
+}
+function izUzunluk(st) {
+  return Math.min(IZ_NOKTA, aeAzHareket() ? Math.min(3, st.uz) : st.uz);
+}
+function izAl(p, now) {
+  const st = atisIziStil(p);
+  p.iz = null;
+  if (!st) return;
+  for (let i = 0; i < IZ_HAVUZ; i++) {
+    const s = _izHavuz[i];
+    if (s.sahip === null || now - s.son > IZ_SONME) {
+      s.sahip = p; s.stil = st; s.n = 0; s.length = 0; s.son = now; s.tohum = (_izTohum = (_izTohum + 7) % 997);
+      p.iz = s;
+      return;
+    }
+  }
+}
 function aeMermiIziGuncelle(p) {
   if (!p) return;
-  if (!p.iz) p.iz = [];
-  p.iz.push({ x: p.x, y: p.y });
-  while (p.iz.length > 4) p.iz.shift(); // en çok 4 nokta
+  const now = performance.now();
+  if (p.iz === undefined) izAl(p, now);
+  const s = p.iz;
+  if (!s || s.sahip !== p) return;
+  const uz = izUzunluk(s.stil);
+  while (s.n >= uz) { // en eski nokta düşer (tamponda yerinde kaydırma: yeni nesne yok)
+    s.x.copyWithin(0, 1, s.n); s.y.copyWithin(0, 1, s.n); s.t.copyWithin(0, 1, s.n); s.n--;
+  }
+  s.x[s.n] = p.x; s.y[s.n] = p.y; s.t[s.n] = now; s.n++;
+  s.length = s.n;
+  s.son = now;
 }
+function izYon(s) {
+  const n = s.n, dx = s.x[n - 1] - s.x[0], dy = s.y[n - 1] - s.y[0], d = Math.hypot(dx, dy) || 1;
+  _izx = dx / d; _izy = dy / d; _ipx = -_izy; _ipy = _izx; _iac = Math.atan2(_izy, _izx);
+}
+function izSerit(ctx, s, f, sr, now) {
+  const n = s.n, yan = sr.yan || 0, dal = sr.dal || 0, kes = 3;
+  ctx.strokeStyle = sr.renk;
+  for (let c = 0; c < kes; c++) {
+    const i0 = Math.floor(c * (n - 1) / kes), i1 = Math.floor((c + 1) * (n - 1) / kes);
+    if (i1 <= i0) continue;
+    const k = (c + 1) / kes;
+    ctx.globalAlpha = sr.a * f * k;
+    ctx.lineWidth = sr.w * (0.45 + 0.55 * k);
+    ctx.beginPath();
+    for (let i = i0; i <= i1; i++) {
+      const o = yan + (dal ? dal * Math.sin(i * 1.3 + now / 80 + s.tohum) : 0);
+      if (i === i0) ctx.moveTo(s.x[i] + _ipx * o, s.y[i] + _ipy * o); else ctx.lineTo(s.x[i] + _ipx * o, s.y[i] + _ipy * o);
+    }
+    ctx.stroke();
+  }
+}
+function izParca(ctx, s, f, now, pa) {
+  const n = s.n, rl = pa.renk.length;
+  for (let i = 0; i < n; i += pa.adim) {
+    const k = n > 1 ? i / (n - 1) : 1, g = 1 - k;        // k: 0 kuyruk, 1 baş
+    const rs = aeRast(s.tohum * 0.37 + i * 1.7);
+    const o = (rs - 0.5) * 2 * pa.yan * (0.35 + g);
+    const x = s.x[i] + _ipx * o, y = s.y[i] + _ipy * o, r = pa.r + pa.buyume * g;
+    const a = pa.a * f * (0.12 + 0.88 * k);
+    if (a <= 0.01) continue;
+    const renk = pa.renk[(i + s.tohum) % rl];
+    ctx.globalAlpha = a;
+    switch (pa.sekil) {
+      case "daire": ctx.fillStyle = renk; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); break;
+      case "duman": ctx.globalAlpha = a * 0.6; ctx.fillStyle = renk; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); break;
+      case "halka": ctx.strokeStyle = renk; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.stroke(); break;
+      case "arti": {
+        const tw = 0.55 + 0.45 * Math.sin(now / 70 + i * 1.7);
+        ctx.globalAlpha = a * tw; ctx.strokeStyle = renk; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); ctx.stroke(); break;
+      }
+      case "cizgi": {
+        const an = rs * 3.1416 * 2;
+        ctx.strokeStyle = renk; ctx.lineWidth = pa.w || 1.5; ctx.lineCap = "butt";
+        ctx.beginPath(); ctx.moveTo(x - Math.cos(an) * r, y - Math.sin(an) * r); ctx.lineTo(x + Math.cos(an) * r, y + Math.sin(an) * r); ctx.stroke(); ctx.lineCap = "round"; break;
+      }
+      case "yaprak": ctx.fillStyle = renk; ctx.beginPath(); ctx.ellipse(x, y, r * 1.5, r * 0.65, rs * 6.28 + g * 3, 0, 6.2832); ctx.fill(); break;
+      case "yay": ctx.strokeStyle = renk; ctx.lineWidth = pa.w || 0.9; ctx.beginPath(); ctx.arc(x, y, r, _iac - 0.85, _iac + 0.85); ctx.stroke(); break;
+      case "girdap": { const b = now / 60 + i; ctx.strokeStyle = renk; ctx.lineWidth = pa.w || 0.8; ctx.beginPath(); ctx.arc(x, y, r, b, b + 1.7); ctx.stroke(); break; }
+      case "tuy": {
+        ctx.strokeStyle = renk; ctx.lineWidth = pa.w || 0.8;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x - _izx * r * 0.5 + _ipx * r * 0.7, y - _izy * r * 0.5 + _ipy * r * 0.7, x - _izx * r * 1.4, y - _izy * r * 1.4); ctx.stroke(); break;
+      }
+      default: break;
+    }
+  }
+}
+function izDuman(ctx, s, f, du) {
+  const n = s.n, hx = s.x[n - 1], hy = s.y[n - 1];
+  ctx.strokeStyle = du.renk; ctx.lineWidth = 0.9;
+  for (let k = -1; k <= 1; k++) {
+    const u = 9 + (k === 0 ? 7 : 0), yo = k * 3;
+    ctx.globalAlpha = du.a * f * (k === 0 ? 1 : 0.7);
+    ctx.beginPath(); ctx.moveTo(hx - _izx * 5 + _ipx * yo, hy - _izy * 5 + _ipy * yo); ctx.lineTo(hx - _izx * (5 + u) + _ipx * yo * 1.3, hy - _izy * (5 + u) + _ipy * yo * 1.3); ctx.stroke();
+  }
+}
+function izAlev(ctx, s, f, now) {
+  const n = s.n;
+  for (let kat = 0; kat < 2; kat++) {
+    const gen = kat === 0 ? 2.6 : 1.2;
+    ctx.globalAlpha = (kat === 0 ? 0.75 : 0.9) * f;
+    ctx.fillStyle = kat === 0 ? "#fb923c" : "#fde68a";
+    ctx.beginPath();
+    ctx.moveTo(s.x[n - 1] + _izx * 3, s.y[n - 1] + _izy * 3);
+    for (let i = n - 1; i >= 0; i--) { const w = gen * (i / (n - 1)) * (1 + 0.3 * Math.sin(now / 45 + i * 1.3)); ctx.lineTo(s.x[i] + _ipx * w, s.y[i] + _ipy * w); }
+    for (let i = 0; i < n; i++) { const w = gen * (i / (n - 1)) * (1 + 0.3 * Math.sin(now / 50 + i * 1.7 + 2)); ctx.lineTo(s.x[i] - _ipx * w, s.y[i] - _ipy * w); }
+    ctx.closePath(); ctx.fill();
+  }
+}
+const _IZ_AZ = { renk: "", w: 1.1, a: 0.5 };
+function izCiz(ctx, s, f, now) {
+  const st = s.stil, n = s.n;
+  if (n < 2 || !st) return;
+  izYon(s);
+  if (aeAzHareket()) { _IZ_AZ.renk = st.az; izSerit(ctx, s, f, _IZ_AZ, now); return; }
+  if (st.alev) { izAlev(ctx, s, f, now); return; }
+  if (st.duman) izDuman(ctx, s, f, st.duman);
+  if (st.serit) for (let i = 0; i < st.serit.length; i++) izSerit(ctx, s, f, st.serit[i], now);
+  if (st.parca) izParca(ctx, s, f, now, st.parca);
+  if (st.kivilcim) { // bazuka: baş çevresinde iki küçük kıvılcım
+    ctx.fillStyle = st.kivilcim;
+    for (let k = 0; k < 2; k++) {
+      const r = aeRast(s.tohum + k * 3.1 + Math.floor(now / 50)), o = (r - 0.5) * 6, b = 4 + r * 8;
+      ctx.globalAlpha = 0.85 * f; ctx.beginPath(); ctx.arc(s.x[n - 1] - _izx * b + _ipx * o, s.y[n - 1] - _izy * b + _ipy * o, 0.9, 0, 6.2832); ctx.fill();
+    }
+  }
+}
+// Bütün izleri bir geçişte çizer (game.js: mermilerden önce). Mermisi bitmiş kayıtlar IZ_SONME sürede solar.
+function atisIzleriCiz(ctx, now) {
+  ctx.save();
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (let i = 0; i < IZ_HAVUZ; i++) {
+    const s = _izHavuz[i];
+    if (s.sahip === null) continue;
+    const yas = now - s.son;
+    if (yas > IZ_SONME) { s.sahip = null; s.n = 0; s.length = 0; continue; }
+    if (s.n < 2) continue;
+    izCiz(ctx, s, yas > 60 ? 1 - (yas - 60) / (IZ_SONME - 60) : 1, now);
+  }
+  ctx.restore();
+}
+const _izParlama = (() => { // yumuşak parlama sprite'ı bir kez çizilir (kare başına gradyan üretilmez)
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas"); c.width = c.height = 32;
+  const g = c.getContext("2d"), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, "rgba(255,255,255,0.7)"); gr.addColorStop(0.5, "rgba(125,211,252,0.32)"); gr.addColorStop(1, "rgba(125,211,252,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  return c;
+})();
 function aeMermiIziCiz(ctx, p) {
   if (!p || p.charKey === "bot") return;
   const t = performance.now() / 1000;
-  // ChatGPT kuyruklu yıldız izi (W): özel silahsız avcı mermisinin arkasında, mermi yönüne döndürülür
-  if (!p.gun && p.charKey && typeof gorsel === "function" && gorsel("mermi-" + p.charKey)) {
-    const im = gorsel("mermi-iz-parilti");
-    if (im) {
-      const yaricap = { kinkin: 8, veryi: 8, kornet: 9, mark: 13, gul: 13, kent: 9, ponko: 8, rani: 5.5, beti: 7, fanatik: 10, silsen: 7, sercin: 18 }[p.charKey] || 7;
-      const uz = yaricap * 3, yuk = uz * (im.naturalHeight || im.height) / (im.naturalWidth || im.width);
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      if (!aeAzHareket()) ctx.rotate(Math.atan2(p.vy, p.vx));
-      ctx.globalAlpha = 0.7;
-      ctx.drawImage(im, -uz, -yuk / 2, uz, yuk);
-      ctx.restore();
-    }
-  }
-  // İz: eskiden yeniye solan noktalar
-  if (p.iz && p.iz.length > 1) {
-    for (let i = 0; i < p.iz.length - 1; i++) {
-      const k = (i + 1) / p.iz.length;
-      ctx.globalAlpha = 0.18 + k * 0.35;
-      ctx.fillStyle = p.gun === "lazer" ? "#fca5a5" : p.gun === "yesil" ? "#86efac" : p.gun === "bazuka" ? "#fdba74" : "#bae6fd";
-      ctx.beginPath(); ctx.arc(p.iz[i].x, p.iz[i].y, 1 + k * 2.4, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  // Yumuşak parlama (nabız); çok mermide bile ucuz kalsın diye küçük radyal
+  // Yumuşak parlama (nabız): önceden çizilmiş sprite
   const r = 10 + Math.sin(t * 10 + p.x * 0.05) * 2;
-  const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-  gr.addColorStop(0, "rgba(255,255,255,0.55)");
-  gr.addColorStop(0.5, "rgba(125,211,252,0.28)");
-  gr.addColorStop(1, "rgba(125,211,252,0)");
-  ctx.globalAlpha = 0.8;
-  ctx.fillStyle = gr;
-  ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+  if (_izParlama) { ctx.globalAlpha = 0.8; ctx.drawImage(_izParlama, p.x - r, p.y - r, r * 2, r * 2); }
   // Veryi gücü: mermide kırmızı hale
   const pw = (typeof getActivePower === "function") ? getActivePower() : null;
   if (pw && pw.type === "veryi") {

@@ -20,5 +20,5 @@
   Evren hesabı aynı anda en çok 1 istek kabul eder (26 Kasım 2026 akşamı ölçüldü; ikinci istek "model yoğun" hatası alır).
 - **Yayın:** Kullanıcı açıkça **"yayınla"** demeden Play'e hiçbir şey yüklenmez, yayınlanmaz, incelemeye gönderilmez ("gönder",
   "hazırla" yayın izni değildir).
-- Ses efektleri ElevenLabs ile; müzik Suno (kredi biterse ElevenLabs müzik).
+- Ses efektleri ElevenLabs ile. **Müzik YALNIZ Suno ile üretilir; ElevenLabs ile müzik üretilmez** (kullanıcı, 3 Aralık 2026: "Eleven Labs ile müzik üretme artık"). Suno API kredisi yoksa Mac/yerel oturumun Suno penceresi kullanılır ya da kullanıcıya sorulur.
 - Gizli anahtarlar hiçbir dosyaya, commit'e ya da sohbete yazılmaz.

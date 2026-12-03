@@ -20,6 +20,15 @@ gpt kullan, yerel oturumu kullan"*.
    J02-J12'nin 3. hücresi de artık düz köprü + kilitli kapı (istem dosyası güncellendi).
 0c. **K14 (K13'ten hemen sonra, kullanıcı istedi 26 Kasım 2026):** `CHATGPT-ISTEMI-EK.md` › K14 yuvanın fareleri (koşu ve
    bekleme kareleri; "hayaletlerin çıktığı yere yaklaşınca fareler, yarasalar kaçışsın"). Kayıt `gorsel/hamek/K14.png`.
+> **EN ÖNCE — SUNO TÜRKİYE MODERN SENTEZ ALTERNATİFLERİ (3 Aralık 2026, kullanıcı: "Türkiye müziklerinin biri iyi biri kötü; modern sentez iki alternatif daha üret"; "Eleven Labs ile müzik üretme artık" — yalnız Suno):**
+> `git pull --no-rebase`. Chrome'da suno.com → Create → **Custom**, **Instrumental açık**. Title: `Hayalet Avcilari - Turkiye Modern`.
+> - **Style** (olduğu gibi yapıştır): `Modern Turkish electronic folk fusion instrumental, driving electronic beat around 112 BPM, punchy synth bass and bright arpeggiated synths, Black Sea kemenche playing a fast catchy melody, baglama saz answering, tulum drone accents, davul and darbuka layered with electronic drums, joyful energetic video game adventure music, steady groove from start to end, clean modern mix`
+> - **Exclude Styles**: `vocals, singing, choir, rap, slow, ballad, sad, ambient, orchestra`
+> - Bir kez üret (Suno 2 sürüm verir); gerekirse bir kez daha (toplam 4 aday). **İndirme hakkı harcama.**
+> - Adayları kullanıcıya Suno uygulamasında (aynı hesap) dinlet; şu an oyundaki iki modern sürümle (4d954397…, c9d7a08a…) karşılaştırsın. Hangisi kalsın, hangisi gitsin, hangi yeni aday girsin sor.
+> - Seçilenleri tarayıcıda MediaRecorder ile kaydet (audio/webm Opus, 48 kHz, 192 kbps) → `TR-1.webm`, `TR-2.webm` (oyunda kalacak eski sürüm de seçildiyse onun kaydı yerelde `suno_tr_potpori_kayit\` klasöründe).
+> - Kullanıcı "oyuna koy" derse: `python3 hayalet-avcilari/araclar/muzik_kes.py isle --kod TR --gorev suno-tr-modern-2026-12 TR-1.webm TR-2.webm`, `node hayalet-avcilari/test/muzik-surum.test.mjs`, commit + push (yalnız `www/muzik/TR-*`, `www/ulke-muzikleri.js`, `araclar/muzik-kayit.json`). Oyun koduna dokunma. Bulut oturumu yayını yapar.
+>
 > **TAMAMLANDI (7094dde, modern iki sürüm oyunda) — SUNO TÜRKİYE POTPORİSİ DENEMESİ (2 Aralık 2026, kullanıcı: "Türk müziğini kemençe, bağlama ve tulumla karışık hareketli bir potpori müzik yap, deneyelim"; ardından "Suno'yu pencereden kullan"):**
 > `git pull --no-rebase`. Chrome'da suno.com → Create → **Custom**, **Instrumental açık**. Title: `Hayalet Avcilari - Turkiye Potpori`.
 > - **Style** (olduğu gibi yapıştır): `Upbeat instrumental Turkish folk medley, lively potpourri of Anatolian and Black Sea dance tunes, Black Sea kemenche (small three-string bowed fiddle) leading a fast 7/16 horon section, strummed and plucked baglama saz leading a halay section with davul, tulum (Turkish bagpipe) with buzzing drone leading a Laz dance section, grand finale with kemenche, baglama and tulum in call and response, davul and def frame drum, hand claps, joyful and energetic, around 132 BPM, acoustic traditional live performance, crisp clear mix`

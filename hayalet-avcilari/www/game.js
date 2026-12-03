@@ -8049,6 +8049,7 @@ function* startGameAdim(secenek, parcali) {
   game.bossDefeated = false;
   game.levelTransitioning = false;
   game.gec1 = null; // yeni oyun önceki geçişin perdesini/kartını devralmaz
+  if (typeof fsTemizle === "function") fsTemizle(); // FSK1: önceki kutlamanın fişekleri yeni oyuna taşmaz
   if (typeof gec1BannerKapat === "function") gec1BannerKapat();
 
   updateHUD();
@@ -9513,7 +9514,9 @@ function gec1Fisek(s, now) {
   while (s.fisekIdx < ates.length && gecen >= ates[s.fisekIdx]) {
     const i = s.fisekIdx++;
     const x = game.player.x + ofs[i][0], y = game.player.y + ofs[i][1];
-    if (typeof animHazir === "function" && animHazir("havai-fisek") && typeof animEfektEkle === "function") {
+    if (typeof fsKutlamaAt === "function") { // FSK1: roketlar farklı yerlerden kalkar, farklı türlerde patlar (havai-fisek.js); eski kare efekti yalnız yedek
+      fsKutlamaAt(i, game.player.x, game.player.y, false);
+    } else if (typeof animHazir === "function" && animHazir("havai-fisek") && typeof animEfektEkle === "function") {
       animEfektEkle("kare", x, y, { ad: "havai-fisek", sure: 0.8, boyut: 120 });
     } else {
       for (let j = 0; j < 18; j++) {
@@ -10209,6 +10212,8 @@ function efsaneKutlama() {
     game.effects.push({ type: "efsane", x, y, life: 0.9, maxLife: 0.9 });
   }
   if (typeof animEfektEkle === "function") animEfektEkle("kare", x, y, { ad: "efsane-parilti", sure: 0.6, boyut: 90 });
+  // FSK1: efsane kutlamasında daha bol ve büyük fişek dizisi (altın-mor)
+  if (typeof fsKutlamaAt === "function") for (let i = 0; i < 3; i++) fsKutlamaAt(i, x, y, true, i * 0.45);
 }
 
 // ===== NML1: mermi doğum noktası = görünen namlu ucu =====
@@ -11049,6 +11054,7 @@ function render() {
   if (typeof aeEfektleriCiz === "function") aeEfektleriCiz(ctx, performance.now()); // şifa, yıldırım, duman, hasar (anim-ek.js)
   if (typeof aePatlamaCiz === "function") aePatlamaCiz(ctx, performance.now()); // PTL2: halka, enkaz, duman, parlama (kare dizisinin üstünde)
   if (typeof ppCiz === "function") ppCiz(ctx, performance.now()); // BOM2: zemine göre savrulan resimli parçalar (patlama-parca.js)
+  if (typeof fsCiz === "function") fsCiz(ctx, performance.now()); // FSK1: gerçekçi havai fişek (roket, ince izli yıldızlar, çıtırtı, duman; havai-fisek.js)
   if (typeof totemUstCiz === "function") totemUstCiz(ctx); // TOT1: totem okları, şimşek çizgisi
   if (typeof atisUstCiz === "function") atisUstCiz(ctx); // ATS1: havadaki parabol topu
   if (typeof balonUstCiz === "function") balonUstCiz(ctx); // BAL1: balon, sepet, pervane, düşen bombalar (en üstte)

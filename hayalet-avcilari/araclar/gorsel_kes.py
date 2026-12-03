@@ -2000,6 +2000,7 @@ def ek_kes():
     kayan_paftalari(liste)
     donati_paftalari(liste, donati)
     patlama_paftalari(liste)
+    fisek_paftalari(liste)
     zemin_parca_paftalari(liste)
     ek_hucreler(liste)
     yol_hucreleri(liste)
@@ -2334,6 +2335,53 @@ def patlama_paftalari(liste):
             h.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
             liste[ad] = [h.width, h.height]
         print(f'✓ {pafta} (patlama kiti)')
+
+
+# Havai fişek ışık parçaları (FSK1; gorsel/CHATGPT-ISTEMI-FISEK.md): tek pafta FS01, SİYAH zeminli, 4 sütun × 3 satır (hücre 384 × 341 px).
+# Saydamlık siyahtan çıkarılır: alfa = en parlak kanal, renk = ham renk / alfa (ışık gibi; oyunda ekleme karışımıyla çizilir ve renk tonu kodla verilir).
+# Çıktı kutusu içeriğin merkezli kare kutusudur (dönen/ölçeklenen parçalarda merkez kaymaz); fs-cizgi kıvılcım çizgisi içerik kutusuna kırpılır.
+HAMFISEK = os.path.join(KOK, 'gorsel', 'hamfisek')
+FISEK_PAFTALAR = {
+    'FS01': [('fs-nokta', 64, 'k'), ('fs-cizgi', 128, 'b'), ('fs-yildiz', 160, 'k'), ('fs-parilti', 96, 'k'),
+             ('fs-duman-1', 224, 'k'), ('fs-duman-2', 224, 'k'), ('fs-kor', 64, 'k'), ('fs-yildiz6', 192, 'k'),
+             ('fs-isik', 192, 'k'), ('fs-catirti', 64, 'k'), ('fs-duman-3', 224, 'k'), ('fs-patlak', 256, 'k')],
+}
+
+
+def fisek_paftalari(liste):
+    import numpy as np
+    for pafta, hucreler in FISEK_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMFISEK, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        ham = np.asarray(Image.open(yol).convert('RGB')).astype('float32')
+        for i, (ad, uzun, mod) in enumerate(hucreler):
+            r, c = divmod(i, 4)
+            y0, y1 = round(r * PATLAMA_HUCRE_Y), round((r + 1) * PATLAMA_HUCRE_Y)
+            h = ham[y0:y1, c * 384:(c + 1) * 384]
+            m = h.max(axis=2)
+            alfa = np.clip((m - 5) / 250.0, 0, 1) ** 0.9
+            rgb = np.where(m[..., None] > 1, h / np.maximum(m[..., None], 1) * 255, 255)
+            cik = np.dstack([rgb, alfa * 255]).clip(0, 255).astype('uint8')
+            ys, xs = np.nonzero(m > 12)
+            if not len(ys):
+                sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+            x0, x1, ya, yb = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+            im = Image.fromarray(cik, 'RGBA')
+            if mod == 'k':  # içerik merkezli kare kutu
+                cx, cy, yar = (x0 + x1) / 2, (ya + yb) / 2, max(x1 - x0, yb - ya) / 2 + 2
+                kare = Image.new('RGBA', (round(2 * yar), round(2 * yar)), (0, 0, 0, 0))
+                kare.paste(im, (round(yar - cx), round(yar - cy)))
+                im = kare
+            else:
+                im = im.crop((x0, ya, x1, yb))
+            oran = uzun / max(im.size)
+            im = im.resize((max(1, round(im.width * oran)), max(1, round(im.height * oran))), Image.LANCZOS)
+            im.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=90, method=6)
+            liste[ad] = [im.width, im.height]
+        print(f'✓ {pafta} (havai fişek ışık parçaları)')
 
 
 # Patlamada zemine göre savrulan parçalar (BOM2; gorsel/CHATGPT-ISTEMI-PARCA.md): PC01-PC02, 6 sütun × 4 satır (hücre 256 px).

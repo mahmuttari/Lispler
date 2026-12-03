@@ -65,10 +65,23 @@ for gereksiz in ('service-worker.js',):
 # yoksa dosyayı ister. 17 GLB (5 temel + 12 karakter imza silahı) tek dosyaya iner. Oyunun kendisi (www/) GLB'yi kullanmaya devam eder.
 import struct as _st2, base64 as _b64
 _md = os.path.join(HEDEF, 'model')
+# AVC1: avcı GLB'leri (avci-<kod>.glb) uc-avci.js'teki AVCI_GLB listesinde adı geçenlerle sınırlı pakete girer (anahtar 'avci-<kod>'; uc-avci.js
+# yükleyicisi window.MODEL_PAKET['avci-<kod>']'u kendisi okur, metin değiştirmesi gerekmez). Listede olmayan avcı GLB'leri kopyadan silinir:
+# oyun onları açmaz, paket ve dosya sayısı boşuna şişmesin. Yeni model gelince AVCI_GLB'ye ad eklenmesi yeter, bu betik değişmez.
+_ujs = open(os.path.join(HEDEF, 'uc-avci.js'), encoding='utf-8').read()
+_ml = re.search(r'const AVCI_GLB = \{([^}]*)\};', _ujs)
+assert _ml, 'uc-avci.js AVCI_GLB listesi bulunamadı'
+assert 'window.MODEL_PAKET[ad]' in _ujs, 'uc-avci.js avcı GLB yükleyicisi paketi okumuyor'
+AVCI_LISTE = set(re.findall(r'(\w+)\s*:\s*true', _ml.group(1)))
+AVCI_PAKETTE = []
 if os.path.isdir(_md):
     _mp = {}
     for _f in sorted(os.listdir(_md)):
         if not _f.endswith('.glb'): continue
+        if _f.startswith('avci-'):
+            if _f[len('avci-'):-4] not in AVCI_LISTE:
+                os.remove(os.path.join(_md, _f)); continue
+            AVCI_PAKETTE.append(_f[:-4])
         _veri = open(os.path.join(_md, _f), 'rb').read()
         _uz = _st2.unpack_from('<I', _veri, 8)[0]; _o = 12; _js = None; _bin = b''
         while _o < _uz:
@@ -92,6 +105,7 @@ if os.path.isdir(_md):
 dosyalar = [os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs]
 dosyalar = [d for d in dosyalar if d != 'index.html']
 json.dump({d: d for d in sorted(dosyalar)}, open(os.path.join(os.path.dirname(HEDEF), 'deneme-files.json'), 'w'))
+print('avcı GLB pakette:', ', '.join(AVCI_PAKETTE) or '-', '(AVCI_GLB:', ', '.join(sorted(AVCI_LISTE)) + ')')
 print(len(paket), 'görsel pakette;', len(dosyalar), 'ek dosya; paket parçaları:', ', '.join(f'{ad} {os.path.getsize(os.path.join(HEDEF, ad)) / 1e6:.1f} MB' for ad in PAKET_ADLARI))
 # Artifact m4a sunmaz: sesler mp3'e çevrilir, kodda uzantı değiştirilir (yalnız kopya)
 import subprocess

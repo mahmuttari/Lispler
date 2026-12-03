@@ -2190,10 +2190,133 @@ const YUMUSAK_AVCI = {
   rani: raniIskelet, beti: betiIskelet, fanatik: fanatikIskelet, silsen: silsenIskelet, sercin: sercinIskelet,
 };
 
+// ===== AVC1: avcılar Blender'da modellenmiş GLB'lerden gelir (araclar/blender/avci_<kod>.py → www/model/avci-<kod>.glb) =====
+// Hangi avcıların GLB'si olduğu AVCI_GLB'de tek listedir: yeni model gelince yalnız ad eklenir (yükleyici, rig kurucu, kostüm hepsi ortak).
+// Yükleme eşzamansız (ac() ile başlar; deneme paketinde window.MODEL_PAKET['avci-<kod>'] ya da dosya). GLB gelene, dosya yoksa ya da
+// sözleşme eksikse kodla kurulan iskelet aynen çalışır; GLB gelince o avcının rig'leri, pişmiş duruşları ve ısınma kaydı atılır, yeniden pişer.
+// Eklem sözleşmesi (araclar/blender/avci_ortak.py): kok > kalca > govde > bas; govde > omuz* > kol* > dirsek* > el*; kalca > bacak* > diz* > bilek*.
+// Ağlar 'm_<eklem>' ve 'kontur_<eklem>'; göz düğümleri goz_sag/goz_sol; silah tutamağı 'silah_tutamak'. Kostüm: düğümün glTF extras'ında
+// kostum=N (gizli=1): yalnız o kostümde görünür. Kostüm renkleri AVCI_KOSTUM tablosundan (malzeme adı → renk; araclar/avci_kostum_uret.py
+// her avci_<kod>.py KOSTUM sözlüğünden üretir); kostüm 1 GLB'nin kendi renkleridir.
+const AVCI_GLB = { kinkin: true };
+// ==== AVCI-KOSTUM-BASLA (üretilen: araclar/avci_kostum_uret.py; elle düzenleme) ====
+const AVCI_KOSTUM = {
+  beti: {"1":{"ten":"#f3c9a0","sac":"#5a3320","ust":"#d9335a","ust_acik":"#f59a62","pant":"#7a2bc0","bot":"#6d28c9","bot_metal":"#f1eef3","kemer":"#fb923c","toka":"#e8b030","kas":"#3a2010","altin":"#e8b030","bere":"#7a2bd0","bere_beyaz":"#f6f0fa","goz_iris":"#3a2316"},"2":{"ten":"#f3c9a0","sac":"#5a3320","ust":"#7a4224","ust_acik":"#e59a3a","pant":"#7a2bc0","bot":"#6d28c9","bot_metal":"#f1eef3","kemer":"#fb923c","toka":"#e8b030","kas":"#3a2010","altin":"#e8b030","bere":"#f08a12","bere_beyaz":"#f6f0fa","goz_iris":"#3a2316"},"3":{"ten":"#f3c9a0","sac":"#5a3320","ust":"#22b8dc","ust_acik":"#8fe0f2","pant":"#7a2bc0","bot":"#6d28c9","bot_metal":"#f1eef3","kemer":"#fb923c","toka":"#e8b030","kas":"#3a2010","altin":"#e8b030","bere":"#f472b6","bere_beyaz":"#f6f0fa","goz_iris":"#3a2316"}},
+  fanatik: {"1":{"ten":"#f4cba3","sac":"#33282b","ust":"#f3f0f2","ust_acik":"#dcd8de","pant":"#f1eef0","bot":"#1f1f26","bot_metal":"#f0eef2","kemer":"#131216","toka":"#c4ccd8","kas":"#1c1417","bant":"#e0262e","agiz":"#9a4a38","goz_iris":"#1a110f"},"2":{"ten":"#f4cba3","sac":"#33282b","ust":"#d92b2b","ust_acik":"#b32020","pant":"#f1eef0","bot":"#1f1f26","bot_metal":"#f0eef2","kemer":"#131216","toka":"#c4ccd8","kas":"#1c1417","bant":"#e0262e"},"3":{"ten":"#f4cba3","sac":"#e8b23a","ust":"#27304d","ust_acik":"#3a4468","pant":"#f1eef0","bot":"#1f1f26","bot_metal":"#f0eef2","kemer":"#131216","toka":"#c4ccd8","kas":"#a8741c","bant":"#e0262e","altin":"#f0b830"}},
+  gul: {"1":{"ten":"#f3c9a0","sac":"#7d4527","ust":"#d6247f","ust_acik":"#e65aa3","pant":"#7a1f4e","bot":"#5b3a2e","bot_metal":"#7d5646","kemer":"#5b3a21","toka":"#e8b030","kas":"#4a2716","altin":"#e8b030","sapka_siyah":"#2b2a33","taban":"#34211d","goz_iris":"#4a2a16"},"2":{"ten":"#f3c9a0","sac":"#7d4527","ust":"#a23be0","ust_acik":"#bb6aee","pant":"#7a1f4e","bot":"#5b3a2e","bot_metal":"#7d5646","kemer":"#5b3a21","toka":"#e8b030","kas":"#4a2716","altin":"#e8b030","sapka_siyah":"#2b2a33","taban":"#34211d","goz_iris":"#4a2a16"},"3":{"ten":"#f3c9a0","sac":"#e8a818","ust":"#f0abfc","ust_acik":"#f7c9fd","pant":"#7a1f4e","bot":"#5b3a2e","bot_metal":"#7d5646","kemer":"#5b3a21","toka":"#e8b030","kas":"#7a4a14","altin":"#e8b030","sapka_siyah":"#2b2a33","taban":"#34211d","goz_iris":"#4a2a16"}},
+  kent: {"1":{"ten":"#08080c","sac":"#1f1f1f","ust":"#2f2735","ust_acik":"#4a4057","pant":"#2a2530","bot":"#2d2832","bot_metal":"#4a475c","kemer":"#26222c","toka":"#b8bfc9","kas":"#1f1f1f","goz_beyaz":"#8a0f0f","goz_iris":"#ff2b2b","goz_bebek":"#ffd5d5","agiz":"#ffffff","taban":"#18161d","gumus":"#cbd5e1","mucevher":"#9333ea"},"2":{"ten":"#08080c","sac":"#1f1f1f","ust":"#8b1c20","ust_acik":"#b02d30","pant":"#2a2530","bot":"#2d2832"},"3":{"ten":"#08080c","sac":"#0f172a","ust":"#6b2fa8","ust_acik":"#8a55c8","pant":"#3a2860","bot":"#2d2832","kemer":"#2a1c4a"}},
+  kinkin: {"1":{"ten":"#f3c9a0","sac":"#7d4527","ust":"#2447c9","ust_acik":"#6fa8ea","pant":"#33437a","bot":"#4c4652","bot_metal":"#8d96a6","kemer":"#5b3a21","toka":"#c4ccd8","kas":"#4a2716"},"2":{"ten":"#f3c9a0","sac":"#f0a30e","ust":"#c72859","ust_acik":"#f0a818","pant":"#b52250","bot":"#513428","bot_metal":"#e59c0a","kemer":"#6a3a22","toka":"#f0b020","kas":"#7a3e12","altin":"#e8a010"},"3":{"ten":"#f3c9a0","sac":"#f8deb5","ust":"#a9650c","ust_acik":"#e5a52a","pant":"#84500e","bot":"#b26b0a","bot_metal":"#e29d22","kemer":"#c47b08","toka":"#f0c040","kas":"#6c3908","altin":"#e5a52a"}},
+  kornet: {"1":{"ten":"#f6f6f8","sac":"#ffffff","ust":"#8d2fd4","ust_acik":"#a352e2","pant":"#8228c4","bot":"#6c1fa6","bot_metal":"#6c1fa6","kemer":"#6c1fa6","toka":"#6c1fa6","kas":"#0b0b12","goz_beyaz":"#ffffff","goz_iris":"#0b0b12","goz_bebek":"#0b0b12","agiz":"#0b0b12","taban":"#4f1580","sapka":"#6d28d9","altin":"#e8b030"},"2":{"ten":"#f6f6f8","sac":"#fff7d6","ust":"#13d9a6","ust_acik":"#4be8bd","pant":"#8228c4","bot":"#6c1fa6"},"3":{"ten":"#f6f6f8","sac":"#a78bfa","ust":"#1a9ee6","ust_acik":"#4cb6f0","pant":"#8228c4","bot":"#6c1fa6","sapka":"#6d28d9","altin":"#e8b030"}},
+  mark: {"1":{"ten":"#f3c9a0","sac":"#8d5632","ust":"#4b8a3a","ust_acik":"#63a24c","sac_acik":"#a8693c","goz_iris":"#2a1a10","goz_iris2":"#6a4224","ten_koyu":"#dca27a","pant":"#6c6a72","bot":"#6a4228","bot_metal":"#9aa3af","kemer":"#7a4a2a","toka":"#b8bfc9","kas":"#4a2716","ic":"#c9d9b0","serit":"#3f7632","taban":"#3a2616","bag":"#e0b050","canta":"#7c4a1e"},"2":{"ten":"#f3c9a0","sac":"#1f2937","ust":"#2c4fe0","ust_acik":"#4a6af0","pant":"#6c6a72","bot":"#6a4228","kas":"#161616","serit":"#2540b8","ic":"#c9d0ee"},"3":{"ten":"#f3c9a0","sac":"#7c2d12","ust":"#d79a10","ust_acik":"#f0b82a","pant":"#6c6a72","bot":"#6a4228","kas":"#4a1c08","altin":"#f0b82a","serit":"#b07c08","ic":"#f0e2b0","toka":"#f0c040"}},
+  ponko: {"1":{"ten":"#f3c9a0","sac":"#4a2412","ust":"#d62f3a","ust_acik":"#e65660","pant":"#4a4048","bot":"#7b4423","bot_metal":"#a8693c","kemer":"#5c3a14","toka":"#e8b030","kas":"#3a1d0a","altin":"#e8b030","sapka":"#6e3b25","sapka_tepe":"#7d4129","sapka_bant":"#e8b030","kilif":"#8a5530","taban":"#3a2210"},"2":{"ten":"#f3c9a0","sac":"#4a2412","ust":"#ee8a1c","ust_acik":"#f7a53a","pant":"#4a4048","bot":"#7b4423","bot_metal":"#a8693c","kemer":"#5c3a14","toka":"#e8b030","kas":"#3a1d0a","altin":"#e8b030","sapka":"#6e3b25","sapka_tepe":"#7d4129","sapka_bant":"#e8b030","kilif":"#8a5530","taban":"#3a2210"},"3":{"ten":"#f3c9a0","sac":"#4a2208","ust":"#f0b818","ust_acik":"#f8d34a","pant":"#4a4048","bot":"#7b4423","bot_metal":"#a8693c","kemer":"#5c3a14","toka":"#e8b030","kas":"#3a1d0a","altin":"#e8b030","sapka":"#e59c0a","sapka_tepe":"#f0b020","sapka_bant":"#7c2d12","kilif":"#8a5530","taban":"#3a2210"}},
+  rani: {"1":{"ten":"#f3c9a0","sac":"#2a2830","ust":"#18b8a8","ust_acik":"#86dcd4","pant":"#1d6a78","bot":"#1f7f90","bot_metal":"#f1eef3","kemer":"#4a2c1a","toka":"#e8b030","kas":"#1a1a1a","altin":"#e8b030","goz_iris":"#3a2316"},"2":{"ten":"#f3c9a0","sac":"#2a2830","ust":"#8fcf1a","ust_acik":"#c8ee72","pant":"#1d6a78","bot":"#1f7f90","bot_metal":"#f1eef3","kemer":"#4a2c1a","toka":"#e8b030","kas":"#1a1a1a","altin":"#e8b030","goz_iris":"#3a2316"},"3":{"ten":"#f3c9a0","sac":"#7c3aed","ust":"#f2c40f","ust_acik":"#f9e27a","pant":"#1d6a78","bot":"#f2c01a","bot_metal":"#f1eef3","kemer":"#4a2c1a","toka":"#e8b030","kas":"#1a1a1a","altin":"#e8b030","goz_iris":"#3a2316"}},
+  sercin: {"1":{"ten":"#f4cba3","pant":"#6b3a22","bot":"#6b3d26","bot_metal":"#d9bd9c","kemer":"#5a3a22","toka":"#e8a82a","kas":"#2a1a18","agiz":"#a34a3a","goz_iris":"#2a1810","altin":"#f4a817","maske":"#f7c394","sac":"#2d2628","ust":"#d9961a","ust_acik":"#eab030"},"2":{"ten":"#f4cba3","pant":"#6b3a22","bot":"#6b3d26","bot_metal":"#d9bd9c","kemer":"#5a3a22","toka":"#e8a82a","kas":"#4a2716","agiz":"#a34a3a","goz_iris":"#2a1810","altin":"#f4a817","maske":"#f7c394","sac":"#7a3a24","ust":"#f07d2a","ust_acik":"#f6a04e"},"3":{"ten":"#f4cba3","pant":"#6b3a22","bot":"#6b3d26","bot_metal":"#d9bd9c","kemer":"#5a3a22","toka":"#f6d060","kas":"#4a2716","agiz":"#a34a3a","goz_iris":"#2a1810","altin":"#f4a817","maske":"#f7c394","sac":"#7a3a24","ust":"#eab030","ust_acik":"#f6d060"}},
+  silsen: {"1":{"ten":"#f4cba3","pant":"#4a2c25","bot":"#6a3a27","bot_metal":"#d6b896","kemer":"#5e3a22","toka":"#e8b030","kas":"#4a2716","agiz":"#a34a3a","goz_iris":"#3a2014","altin":"#f2c230","sac":"#7a3a28","ust":"#34a046","ust_acik":"#58bd66"},"2":{"ten":"#f4cba3","pant":"#4a2c25","bot":"#6a3a27","bot_metal":"#d6b896","kemer":"#5e3a22","toka":"#e8b030","kas":"#241618","agiz":"#a34a3a","goz_iris":"#3a2014","altin":"#f2c230","sac":"#2a2426","ust":"#d9283e","ust_acik":"#ee5266"},"3":{"ten":"#f4cba3","pant":"#4a2c25","bot":"#6a3a27","bot_metal":"#d6b896","kemer":"#5e3a22","toka":"#f4d56a","kas":"#4a2716","agiz":"#a34a3a","goz_iris":"#3a2014","altin":"#f2c230","sac":"#7a3a28","ust":"#e6a923","ust_acik":"#f3c95c"}},
+  veryi: {"1":{"ten":"#f3c9a0","sac":"#8a4526","ust":"#6a3820","ust_acik":"#845030","pant":"#5f7e2c","bot":"#5a3a22","bot_metal":"#9aa3af","kemer":"#5a3a20","toka":"#b8bfc9","kas":"#4a2716","ic":"#dcb274","serit":"#6e6a66","taban":"#3a2616","bag":"#d38a46","goz_iris":"#3a2112","goz_iris2":"#7a4a24","ten_koyu":"#d9a47a","sac_acik":"#a35a30"},"2":{"ten":"#f3c9a0","sac":"#1f1f1f","ust":"#1f5e1a","ust_acik":"#2f7a28","pant":"#244d1e","bot":"#3a2a20","kas":"#161616","kemer":"#6a4a22","toka":"#d4a017","altin":"#d4a017","ic":"#c9b27a","serit":"#3d5a37"},"3":{"ten":"#f3c9a0","sac":"#fbbf24","ust":"#92400e","ust_acik":"#b5651d","pant":"#3f6d24","bot":"#8a5a2a","kemer":"#6a3a14","toka":"#fbbf24","altin":"#fbbf24","kas":"#7a4a10","ic":"#dcb274"}},
+};
+// ==== AVCI-KOSTUM-BITIS ====
+const AVCI_EKLEM = ["kok", "kalca", "govde", "bas", "omuzSag", "kolSag", "dirsekSag", "elSag", "omuzSol", "kolSol", "dirsekSol", "elSol",
+  "bacakSag", "dizSag", "bilekSag", "bacakSol", "dizSol", "bilekSol"];
+// Baş eğimi: GLB'de dinlenme eğimi (-0,30, eklem_don('bas')) modele pişmiştir; kliplerin başa verdiği açı (-0,25) onun ÜSTÜNE biner (net
+// yaklaşık -0,55). Ölçüldü: klip açısı çıkarılıp yalnız pişmiş eğim kalırsa (-0,30) yüz yere bakar, 47° yukarıdan bakan oyun kamerasında
+// yüz görünmez; klip olduğu gibi uygulanınca kod iskeletiyle aynı bakış (yüz kameraya dönük) elde edilir. Bu yüzden klipUygula'da ayar yok.
+const _avciGlb = new Map();         // charKey -> şablon (kok düğümü) | null (dosya yok / sözleşme eksik: kod iskeleti)
+const _avciGlbBekleyen = new Map(); // charKey -> Promise
+let _avciKontur = null;
+function avciKonturMalzeme() {
+  if (!_avciKontur) _avciKontur = new THREE.MeshBasicMaterial({ color: new THREE.Color("#1b1030") }); // ters kabuk: yüzler içe bakar
+  return _avciKontur;
+}
+// Şablonu bir kez hazırlar: gerekli eklemler yoksa null; ağların malzeme adı ve rengi userData'ya alınır (rig başına yeniden boyanır).
+function avciGlbSablon(sahneGlb) {
+  const kok = sahneGlb.getObjectByName("kok");
+  if (!kok) return null;
+  for (const ad of AVCI_EKLEM) if (!kok.getObjectByName(ad)) return null;
+  kok.removeFromParent();
+  kok.traverse((n) => {
+    if (!n.isMesh || Array.isArray(n.material)) return;
+    n.userData.malAd = n.material.name;
+    n.userData.malRenk = "#" + n.material.color.getHexString();
+  });
+  return kok;
+}
+function avciGlbYukle(charKey) {
+  if (!AVCI_GLB[charKey] || _avciGlb.has(charKey) || _avciGlbBekleyen.has(charKey)) return;
+  const ad = "avci-" + charKey;
+  const p = import("./lib/GLTFLoader.js").then(({ GLTFLoader }) => {
+    if (!_glbYukleyici) _glbYukleyici = new GLTFLoader();
+    // Deneme paketi (araclar/deneme_hazirla.py): GLB'ler window.MODEL_PAKET içine gömülü glTF JSON olur; yoksa dosya istenir
+    return new Promise((coz, red) => (window.MODEL_PAKET && window.MODEL_PAKET[ad])
+      ? _glbYukleyici.parse(JSON.stringify(window.MODEL_PAKET[ad]), "", coz, red)
+      : _glbYukleyici.load(`./model/${ad}.glb`, coz, undefined, red));
+  }).then((gltf) => {
+    const sablon = avciGlbSablon(gltf.scene);
+    _avciGlb.set(charKey, sablon);
+    if (sablon) avciGlbGecis(charKey);
+  }).catch(() => {
+    _avciGlb.set(charKey, null); // yedek: kodla kurulu iskelet kalır
+  });
+  _avciGlbBekleyen.set(charKey, p);
+}
+// GLB şimdi geldi: o avcının kod iskeletli rig'leri, pişmiş duruşları, ısınma kaydı ve adım bilgisi atılır (yeniden pişer).
+function avciGlbGecis(charKey) {
+  for (const k of [...rigler.keys()]) {
+    if (!k.startsWith(charKey + "|")) continue;
+    const rig = rigler.get(k);
+    if (aktifRig === rig) { try { sahne.remove(rig.kok); } catch (_) { /* sessiz */ } aktifRig = null; }
+    rigler.delete(k);
+  }
+  for (const [ak, v] of [..._onbellek]) if (v.charKey === charKey) onbellekSil(ak, v);
+  for (const g of [..._isinmaBasladi]) if (g.split("|")[0] === charKey) _isinmaBasladi.delete(g);
+  _adimOnb.clear();
+}
+// GLB şablonundan (karakter, kostüm, silah) rig'i: eklem düğümleri adla rig alanlarına eşlenir; malzemeler oyunun toon malzemesine çevrilir.
+function avciGlbIskelet(charKey, costumeIdx, gunKey) {
+  const kok = _avciGlb.get(charKey).clone(true);
+  const kn = costumeIdx + 1;
+  const tablo = (kn > 1 && AVCI_KOSTUM[charKey] && AVCI_KOSTUM[charKey][kn]) || {};
+  kok.traverse((n) => {
+    if (n.userData.kostum !== undefined) n.visible = n.userData.kostum === kn; // kostüm eklentileri yalnız kendi kostümünde
+    else if (n.userData.gizli) n.visible = false;
+    if (!n.isMesh) return;
+    const ad = n.userData.malAd;
+    n.material = ad === "kontur" ? avciKonturMalzeme() : toonMalzeme(tablo[ad] || n.userData.malRenk);
+  });
+  const j = (ad) => kok.getObjectByName(ad);
+  const r = renkler(charKey, costumeIdx);
+  const K = KARAKTER_3D[charKey] || KARAKTER_3D.kinkin;
+  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb(charKey, K.silah ? K.silah(r, costumeIdx) : silahKur(charKey)));
+  const elSag = j("elSag");
+  elSag.add(silah.grup); // kod iskeletiyle aynı: silah grubu elSag başlangıcında (kabza avuçta durur)
+  const taban = (bilek) => { const t = new THREE.Object3D(); t.position.set(0, -4, 0); bilek.add(t); return t; }; // ayak kilidi ölçümü: taban noktası
+  const rig = {
+    glb: true,
+    kok, kalca: j("kalca"), govde: j("govde"), bas: j("bas"),
+    gozler: ["goz_sag", "goz_sol"].map(j).filter(Boolean),
+    namlu: silah.namlu,
+    omuzSag: j("omuzSag"), kolSag: j("kolSag"), dirsekSag: j("dirsekSag"), elSag,
+    omuzSol: j("omuzSol"), kolSol: j("kolSol"), dirsekSol: j("dirsekSol"), elSol: j("elSol"),
+    bacakSag: j("bacakSag"), dizSag: j("dizSag"), bilekSag: j("bilekSag"),
+    bacakSol: j("bacakSol"), dizSol: j("dizSol"), bilekSol: j("bilekSol"),
+    silahGrup: silah.grup,
+    silahOk: silah.ok || null,
+    silahAci: silah.dinlen !== undefined ? { dinlen: silah.dinlen, nisan: silah.nisan || 0 } : null,
+    silahDunya: silah.silahDunya || null,
+  };
+  rig.tabanNokSag = taban(rig.bilekSag); rig.tabanNokSol = taban(rig.bilekSol);
+  return rig;
+}
+
 // (karakter, kostüm) iskeleti: kok → kalca → govde → bas, govde → omuz → kol → el, kalca → bacak.
 // Ortak gövde/baş/kol/bacak burada kurulur; karaktere özel saç, başlık, kıyafet ve silah KARAKTER_3D'den gelir.
 function iskelet(charKey, costumeIdx, gunKey) {
   if (charKey === "bot") return botIskelet(costumeIdx);
+  if (AVCI_GLB[charKey]) { // AVC1: GLB geldiyse rig GLB'den; gelmediyse (dosya yok, yükleniyor, sözleşme eksik) kod iskeleti yedek
+    avciGlbYukle(charKey);
+    if (_avciGlb.get(charKey)) {
+      try { return avciGlbIskelet(charKey, costumeIdx, gunKey); } catch (_) { _avciGlb.set(charKey, null); }
+    }
+  }
   if (charKey === "kinkin") return kinkinIskelet(costumeIdx, gunKey);
   if (YUMUSAK_AVCI[charKey]) return YUMUSAK_AVCI[charKey](costumeIdx, gunKey);
   const r = renkler(charKey, costumeIdx);
@@ -3407,6 +3530,7 @@ function ac() {
     hazir = true;
     kapali = false;
     aktifRig = null;
+    for (const k in AVCI_GLB) avciGlbYukle(k); // AVC1: GLB avcılar menü açılmadan yüklenmeye başlar
     _yavasPencere.length = 0;
     _hafif = false;
     _hafifSeviye = 0;
@@ -3545,6 +3669,15 @@ const api = {
       rig.kok.traverse((m) => { if (!m.isMesh) return; const g = m.geometry; out.push({ yol: yol(m.parent && m.parent.isMesh ? m.parent : m) || "kok", ucgen: (g.index ? g.index.count : g.attributes.position.count) / 3, kontur: !!(m.parent && m.parent.isMesh) }); });
       return out;
     },
+    // AVC1: GLB avcı durumu (yüklenen / yedekte kalan karakter anahtarları, liste)
+    avciGlbDurum: () => ({
+      liste: Object.keys(AVCI_GLB),
+      yuklenen: [..._avciGlb].filter((e) => e[1]).map((e) => e[0]),
+      yedek: [..._avciGlb].filter((e) => !e[1]).map((e) => e[0]),
+      bekleyen: [..._avciGlbBekleyen.keys()].filter((k) => !_avciGlb.has(k)),
+      kostumTablo: AVCI_KOSTUM,
+    }),
+    avciGlbBekle: (k) => _avciGlbBekleyen.get(k) || Promise.resolve(),
     // SLH1: GLB silah durumu (yüklenen/yedekte kalan anahtarlar, iskeletlere uygulanan silah sayısı)
     glbDurum: () => ({
       yuklenen: [..._glbModel].filter((e) => e[1] && !String(e[0]).startsWith("k-")).map((e) => e[0]),

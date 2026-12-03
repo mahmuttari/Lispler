@@ -6,13 +6,17 @@
    nişanı yapar, düşenleri toplar, sandıkların ve evin yanında durur, köprü geçitlerinden ilerler, silah çubuğu ve balon düğmesine
    tıklar, hikâye/bilmece/oyun sonu pencerelerini kapatır, ölünce yeniden başlar. Satın alma YAPMAZ, çevrimiçi ekranlara girmez.
    Sınama kaydı: window.__denemeOtoRapor() (takilma-kaydi.js belgeye "oto" olarak yazar). 🤖 açılınca 💪 de açılır.
+   Her açılışta KAPALI başlar (kullanıcı, 3 Aralık 2026: "Bot daha oyunun başında açık geldi"); yalnız ilerleme saklanır.
+   Tank (ARC1, kullanıcı 3 Aralık 2026: "Otomatik oyuncu tankı kullanmayı bilsin"): park halindeki tanka yürür, gerçek "Bin" düğmesine
+   basar, içindeyken joystick'le sürer (aracGirdi aynı girdiyi okur), hayaletlere top menzilinde durup "Ateş" düğmesine basar,
+   dayanım bitmeden ("Tank yanıyor" eşiği) "İn" düğmesiyle iner; takılırsa da iner.
    Rastgelelik: yalnız tohumlu mulberry32 (Math.random yok). */
 (function () {
   "use strict";
   const ANAHTAR = "deneme-oto", ILERLEME = "deneme-oto-ilerleme";
   const depoOku = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const depoYaz = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
-  let acik = depoOku(ANAHTAR) === "1";
+  let acik = false; // her açılışta kapalı (eski sürümün sakladığı "1" yok sayılır)
 
   // ---------- tohumlu rastgelelik ----------
   let ilr = { faz: "tur", ulke: 1, kalan: 0, rs: 20261202, bolumTamam: 0, ulkeTamam: 0, olum: 0, oldurme: 0, takilma: 0 };
@@ -30,7 +34,7 @@
   const hatalar = [];
   let hataSay = 0, girdiSay = 0, satinAlma = 0, bolumBas = 0, toplamBas = performance.now();
   let takilmaSon = null;
-  const oturum = { oldurme: 0, olum: 0, takilma: 0, bolumTamam: 0, ulkeTamam: 0, yenidenBaslat: 0 };
+  const oturum = { oldurme: 0, olum: 0, takilma: 0, bolumTamam: 0, ulkeTamam: 0, yenidenBaslat: 0, tankBin: 0, tankIn: 0, tankAtes: 0, tankPatladi: 0 };
   function hataYaz(m) {
     hataSay++;
     hatalar.push(String(m).slice(0, 200));
@@ -51,7 +55,7 @@
     return {
       acik, faz: ilr.faz, mod: mod(), ulke, bolum: g && g.running ? g.level : null,
       oldurme: ilr.oldurme, olum: ilr.olum, takilma: ilr.takilma, bolumTamam: ilr.bolumTamam, ulkeTamam: ilr.ulkeTamam,
-      oturum: Object.assign({}, oturum), girdi: girdiSay, satinAlma, hataSay, sonHatalar: hatalar.slice(), takilmaSon,
+      oturum: Object.assign({}, oturum), tankInNeden: Object.assign({}, tankInNeden), girdi: girdiSay, satinAlma, hataSay, sonHatalar: hatalar.slice(), takilmaSon,
       sureSn: Math.round((performance.now() - toplamBas) / 1000),
     };
   };
@@ -67,6 +71,7 @@
   sar("killGhost", () => { ilr.oldurme++; oturum.oldurme++; sonIlerleme = performance.now(); });
   sar("oyunSonu", (won) => { if (!won && oyun() && !oyun().turBitti) { ilr.olum++; oturum.olum++; } kaydet(); });
   sar("turDevamTeklifi", () => { ilr.olum++; oturum.olum++; });
+  sar("aracPatlat", () => { if (acik) oturum.tankPatladi++; });
   // Bot mağazaya, karakter seçimine ve çevrimiçi ekranlara hiç girmez; açılırsa sayılır (satın alma kapıları bu ekranlardadır)
   for (const ad of ["openShop", "openCharacters", "openOnline", "openCreateRoom", "openRoomList", "openFriends"]) sar(ad, () => { satinAlma++; });
 
@@ -82,7 +87,6 @@
   const yaz = () => { rozet.textContent = acik ? "🤖 Oto" : "🤖 Kapalı"; rozet.style.opacity = acik ? ".9" : ".45"; durumEl.style.display = acik ? "" : "none"; };
   rozet.addEventListener("click", (e) => {
     e.stopPropagation(); acik = !acik;
-    depoYaz(ANAHTAR, acik ? "1" : "0");
     if (acik) gucuAc(); else joystickBirak();
     yaz();
   });
@@ -98,7 +102,8 @@
     const g = oyun(), r = window.__denemeOtoRapor();
     const modAd = r.mod === "tur" ? "Dünya Turu" : r.mod === "klasik" ? "Klasik" : "Menü";
     durumEl.textContent = "🤖 " + modAd + (r.ulke && r.mod === "tur" ? " · " + r.ulke : "") + (g && g.running ? " · bölüm " + g.level : "") + " · " + bicim(r.sureSn) +
-      " · 👻" + ilr.oldurme + (ilr.olum ? " · 💀" + ilr.olum : "") + (ilr.takilma ? " · ⚠" + ilr.takilma : "");
+      " · 👻" + ilr.oldurme + (ilr.olum ? " · 💀" + ilr.olum : "") + (ilr.takilma ? " · ⚠" + ilr.takilma : "") +
+      (tank() && tank().icinde ? " · 🚜 " + Math.round(tankOran() * 100) + "%" : oturum.tankBin ? " · 🚜×" + oturum.tankBin : "");
   }
 
   // ---------- sanal joystick (gerçek işaretçi olayları) ----------
@@ -131,9 +136,12 @@
 
   // ---------- yürünebilirlik ızgarası ve yol bulma ----------
   const CH = 20;
+  // yol bulma yarıçapı: tankın içindeyken tankın gövdesi (ARAC.R), yoksa oyuncu
+  const yaricap = () => { const p = oyun().player; return game._aracIci && typeof ARAC === "object" ? ARAC.R + 2 : p.r; };
   let Z = null; // { nx, ny, yur: Int8Array(-1 bilinmiyor), anahtar }
   const ONLUK = 3;
   function yurunur(x, y, r) {
+    if (game._aracIci && typeof aracYuruyebilir === "function") return aracYuruyebilir(x, y, r); // tank: köprüye/suya giremez
     if (collidesWalls(x, y, r)) return false;
     if (!oyun().player.waterImmune && typeof kopruluSuCarpar === "function" && kopruluSuCarpar(x, y, r)) return false;
     if (typeof kopruYanEngel === "function" && kopruYanEngel(x, y, r)) return false;
@@ -142,7 +150,7 @@
   }
   function izgara() {
     const g = oyun(), p = g.player;
-    const a = [g.worldW, g.worldH, (g.kopruAcik || []).join(","), p.r].join("|");
+    const a = [g.worldW, g.worldH, (g.kopruAcik || []).join(","), yaricap()].join("|");
     if (!Z || Z.walls !== g.walls || Z.nlen !== g.walls.length || Z.waters !== g.waters || Z.anahtar !== a || Z.lavas !== g.lavas) {
       const nx = Math.ceil(g.worldW / CH), ny = Math.ceil(g.worldH / CH);
       Z = { nx, ny, yur: new Int8Array(nx * ny).fill(-1), anahtar: a, walls: g.walls, nlen: g.walls.length, waters: g.waters, lavas: g.lavas };
@@ -152,7 +160,7 @@
   function hucreYur(ix, iy) {
     if (ix < 0 || iy < 0 || ix >= Z.nx || iy >= Z.ny) return false;
     const c = iy * Z.nx + ix;
-    if (Z.yur[c] < 0) Z.yur[c] = yurunur((ix + 0.5) * CH, (iy + 0.5) * CH, oyun().player.r + ONLUK) ? 1 : 0;
+    if (Z.yur[c] < 0) Z.yur[c] = yurunur((ix + 0.5) * CH, (iy + 0.5) * CH, yaricap() + ONLUK) ? 1 : 0;
     return Z.yur[c] === 1;
   }
   const ix0 = (x) => Math.floor(x / CH), iy0 = (y) => Math.floor(y / CH);
@@ -235,7 +243,7 @@
     return secilen;
   }
   function yonSec(tx, ty, enIyi) { // tercih vektörüne en yakın, önü yürünebilir yön (16 yön)
-    const p = oyun().player, r = p.r + 2;
+    const p = oyun().player, r = yaricap() + 2;
     let bs = -1e9, by = null;
     for (let k = 0; k < 16; k++) {
       const a = (k / 16) * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a);
@@ -279,6 +287,54 @@
       const d = totemDurum();
       return !!(d && d.t[tur]);
     } catch (e) { return false; }
+  }
+
+  // ---------- tank (ARC1) ----------
+  const TANK_BIN_ORAN = 0.35;   // dayanımı bunun altındaki tanka binilmez
+  const TANK_IN_ORAN = 0.18;    // içindeyken bunun altına düşünce inilir (infilak bir kalp götürür)
+  let tankSonBas = 0, tankAtesSon = 0, tankHareketsiz = 0, tankSonKonum = null, tankVazgec = null;
+  const tank = () => (typeof aracTank !== "undefined" && aracTank ? aracTank : null);
+  const tankOran = () => (typeof aracOran === "function" ? aracOran() : 0);
+  function dugmeBas(id) { // oyunun kendi HUD düğmesine gerçek işaretçi olayı (oyun pointerdown dinler)
+    const el = document.getElementById(id);
+    if (!el || el.style.display === "none") return false;
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const ol = (tip) => el.dispatchEvent(new PointerEvent(tip, { pointerId: 9200, pointerType: "touch", isPrimary: true, button: 0, buttons: tip === "pointerup" ? 0 : 1, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+    ol("pointerdown"); ol("pointerup");
+    return true;
+  }
+  function tankBin() {
+    const T = tank(), now = performance.now();
+    if (!T || T.icinde || now - tankSonBas < 800) return false;
+    if (typeof aracYakin === "function" && !aracYakin()) return false;
+    tankSonBas = now;
+    if (dugmeBas("arac-bin") && T.icinde) { oturum.tankBin++; tankHareketsiz = 0; tankSonKonum = null; return true; }
+    return false;
+  }
+  const tankInNeden = {};
+  function tankIn(neden) {
+    const T = tank(), now = performance.now();
+    if (!T || !T.icinde || now - tankSonBas < 800) return false;
+    tankSonBas = now;
+    if (dugmeBas("arac-bin") && !T.icinde) { oturum.tankIn++; tankInNeden[neden] = (tankInNeden[neden] || 0) + 1; tankVazgec = T; joystickBirak(); return true; }
+    return false;
+  }
+  // içindeyken: yanmaya başladıysa ya da uzun süre kıpırdamıyorsa in; hedef namlunun önündeyse "Ateş"e bas
+  function tankYonet() {
+    const T = tank(), g = oyun(), now = performance.now();
+    if (!T || !T.icinde || T.durum === "patliyor") return;
+    if (tankOran() < TANK_IN_ORAN) { tankIn("yanıyor"); return; }
+    if (tankSonKonum && Math.hypot(T.x - tankSonKonum.x, T.y - tankSonKonum.y) < 2 && Math.hypot(g.inputDir.x, g.inputDir.y) > 0.3) {
+      if (!tankHareketsiz) tankHareketsiz = now;
+      if (now - tankHareketsiz > 4000) { tankIn("takıldı"); tankHareketsiz = 0; return; }
+    } else tankHareketsiz = 0;
+    tankSonKonum = { x: T.x, y: T.y };
+    const h = T.hedef;
+    if (h && T.topT <= 0 && now - tankAtesSon > 300) {
+      const a = Math.atan2(h.y - T.y, h.x - T.x);
+      let d = (a - T.taretA) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
+      if (Math.abs(d) < 0.3 && dugmeBas("arac-ates")) { tankAtesSon = now; oturum.tankAtes++; }
+    }
   }
 
   function kullan() {
@@ -366,8 +422,20 @@
     let enAc = null, enAD = 1e9;
     for (const a of acilacak) { const d = mesafeAl(a.x, a.y); if (d < enAD) { enAD = d; enAc = a; } }
 
+    // 4) tank: park halinde, dayanımı yeterli ve ulaşılabilirse ona yürü, yanına gelince bin
+    const T = tank(), tankta = !!(T && T.icinde);
+    let tankHedef = null;
+    if (T && !tankta && T.durum === "park" && T !== tankVazgec && tankOran() >= TANK_BIN_ORAN) {
+      const td = mesafeAl(T.x, T.y);
+      if (td < 1400) tankHedef = { x: T.x, y: T.y, d: td };
+    }
+    if (tankHedef && Math.hypot(tankHedef.x - p.x, tankHedef.y - p.y) <= ((typeof ARAC === "object" && ARAC.BIN_MESAFE) || 74) - 8) {
+      girdi(0, 0); tankBin(); return "tank-bin";
+    }
+
     // karar
-    if (enTopla && ((enHay && enEuc < 150 && enTD < 150) || (enTD < 260 && enEuc > 160) || (!enHay && enTD < 1200) || enTD < 90)) { tur = "topla"; hx = enTopla.x; hy = enTopla.y; }
+    if (tankHedef && !(enHay && enEuc < 140) && !(enTopla && enTD < 90)) { tur = "tank"; hx = tankHedef.x; hy = tankHedef.y; }
+    else if (enTopla && ((enHay && enEuc < 150 && enTD < 150) || (enTD < 260 && enEuc > 160) || (!enHay && enTD < 1200) || enTD < 90)) { tur = "topla"; hx = enTopla.x; hy = enTopla.y; }
     else if (enHay) { tur = "avla"; hx = enHay.x; hy = enHay.y; hedef = enHay; }
     else if (enAc && enAD < 900) { tur = "ac"; hx = enAc.a = enAc.x; hy = enAc.y; hedef = enAc; }
     if (tur === "ac" && enHay && enEuc < 220) tur = "avla";
@@ -379,6 +447,11 @@
         else { hx = d.arena.x0 + 460; hy = g.worldH / 2; }
       } else { hx = g.worldW / 2; hy = g.worldH / 2; }
       tur = "ilerle";
+    }
+    // tankla ilerlenecek yer erişilemiyorsa (köprü, su geçidi) in, yürüyerek geç
+    if (tankta && tur === "ilerle") {
+      const c = hedefHucre(hx, hy);
+      if (c < 0 || Math.hypot(((c % Z.nx) + 0.5) * CH - hx, (Math.floor(c / Z.nx) + 0.5) * CH - hy) > 90) { girdi(0, 0); tankIn("geçit"); return "tank-in"; }
     }
     // sandık/ev bekleme: yarıçapın içindeyse dur
     let dx = 0, dy = 0;
@@ -398,7 +471,13 @@
       const vx = a.x - p.x, vy = a.y - p.y, m = Math.hypot(vx, vy) || 1;
       return { x: vx / m, y: vy / m, m, son: !!a.son };
     };
-    if (tur === "avla" && hedef) {
+    if (tur === "avla" && hedef && tankta) { // tankla: top menzilinde (~260-380 px) dur, taret döner; çok yaklaşanı geri çekilerek karşıla
+      const ed = Math.hypot(hx - p.x, hy - p.y), gorus = hatAcikMermi(p.x, p.y, hx, hy);
+      if (gorus && ed < 150) {
+        const ax = p.x - hx, ay = p.y - hy, m = Math.hypot(ax, ay) || 1, y = yonSec(ax / m, ay / m);
+        if (y) { dx = y.x; dy = y.y; }
+      } else if (!(gorus && ed < 360)) { const q = yolYon(); if (q) { dx = q.x; dy = q.y; } }
+    } else if (tur === "avla" && hedef) {
       const ed = Math.hypot(hx - p.x, hy - p.y);
       const gorus = hatAcikMermi(p.x, p.y, hx, hy);
       const kopruda = typeof koprudeMi === "function" && koprudeMi(p.x, p.y, p.r);
@@ -603,7 +682,7 @@
       bolumIzle();
       if (g.running && g.player && !(online && online.mode)) {
         const tur = karar();
-        if (tur !== "gecis") kullan();
+        if (tur !== "gecis") { kullan(); tankYonet(); }
         takilmaIzle(tur);
       }
       kurulumHata = false;

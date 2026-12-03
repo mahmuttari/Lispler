@@ -41,18 +41,20 @@ const sunucu = http.createServer((q, r) => {
 const adres = `http://127.0.0.1:${sunucu.address().port}/index.html`;
 
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-const hatalar = [];
+const hatalar = [], acilisDurum = [];
 async function sayfa(oto) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => hatalar.push(e.message));
   await p.addInitScript((oto) => {
     localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9');
-    if (oto) localStorage.setItem('deneme-oto', '1');
+    localStorage.setItem('deneme-oto', '1'); // eski sürümün sakladığı tercih: artık yok sayılır, 🤖 her açılışta kapalı başlar
   }, oto);
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForFunction(() => typeof startGame === 'function' && typeof window.__denemeOtoRapor === 'function', null, { timeout: 60000 });
+  acilisDurum.push(await p.evaluate(() => window.__denemeOto()));
+  if (oto) await p.evaluate(() => { for (const bt of document.querySelectorAll('button')) if (/🤖/.test(bt.textContent)) { bt.click(); break; } });
   return p;
 }
 const rapor = (p) => p.evaluate(() => {
@@ -80,7 +82,19 @@ try {
     console.log(`[${Math.round((Date.now() - bas) / 1000)}s] ${son.mod} bolum=${son.bolum} ulke=${son.ulke} tamam=${son.bolumTamam}/${son.ulkeTamam} öldürme=${son.oldurme} ölüm=${son.olum} takılma=${son.takilma} girdi=${son.girdi} hata=${son.hataSay} x=${son.x}`);
   }
   console.log('RAPOR', JSON.stringify(son));
+  sina('🤖 her açılışta kapalı başlar (saklı "1" tercihi yok sayılır)', () => assert.equal(acilisDurum[0], false));
   sina('🤖 açılınca 💪 de açık', () => assert.equal(son.guc, true));
+  // ARC1: tank zorla çıkarılır; oynatıcı gerçek Bin düğmesiyle biner, sürer, bir nedenle (geçit/yanıyor/takıldı) iner
+  await p.evaluate(() => { if (game.running && !game.levelTransitioning) aracKur(true); });
+  let tk = null;
+  for (let i = 0; i < 40; i++) {
+    await p.waitForTimeout(1000);
+    tk = await p.evaluate(() => ({ o: window.__denemeOtoRapor().oturum, neden: window.__denemeOtoRapor().tankInNeden, var: !!aracTank, icinde: !!(aracTank && aracTank.icinde) }));
+    if (tk.o.tankBin >= 1 && !tk.icinde) break;
+  }
+  console.log('TANK', JSON.stringify(tk));
+  sina('tanka biner (Bin düğmesi)', () => assert.ok(tk.o.tankBin >= 1, JSON.stringify(tk)));
+  sina('tanktan iner ya da sürmeyi sürdürür; patlatmadan', () => { assert.ok(tk.o.tankIn >= 1 || tk.icinde, JSON.stringify(tk)); assert.equal(tk.o.tankPatladi, 0); });
   sina('en az bir Dünya Turu bölümü bitti, sıradakine geçildi', () => assert.ok(son.ulkeTamam >= 1, 'ulkeTamam=' + son.ulkeTamam));
   sina('öldürme > 20', () => assert.ok(son.oldurme > 20, 'oldurme=' + son.oldurme));
   sina('avcı konumu değişti (çok bölgede bulundu)', () => assert.ok(konumlar.size >= 5, 'bölge=' + konumlar.size));

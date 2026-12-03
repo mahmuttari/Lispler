@@ -21,9 +21,9 @@ import avci_yz1013 as Y  # noqa: E402
 SCRATCH = os.environ.get('AVCI_SCRATCH', '/tmp/claude-0/-home-user/814d5ae9-595f-526b-863f-b830bf5007a1/scratchpad/avci3d/fanatik')
 
 KOSTUM = {
-    1: {'ten': '#f4cba3', 'sac': '#241c20', 'ust': '#f3f0f2', 'ust_acik': '#dcd8de', 'pant': '#f1eef0', 'bot': '#1f1f26', 'bot_metal': '#f0eef2',
-        'kemer': '#131216', 'toka': '#c4ccd8', 'kas': '#1c1417', 'bant': '#e0262e', 'agiz': '#9a4a38', 'goz_iris': '#2a1810'},
-    2: {'ten': '#f4cba3', 'sac': '#241c20', 'ust': '#d92b2b', 'ust_acik': '#b32020', 'pant': '#f1eef0', 'bot': '#1f1f26', 'bot_metal': '#f0eef2',
+    1: {'ten': '#f4cba3', 'sac': '#33282b', 'ust': '#f3f0f2', 'ust_acik': '#dcd8de', 'pant': '#f1eef0', 'bot': '#1f1f26', 'bot_metal': '#f0eef2',
+        'kemer': '#131216', 'toka': '#c4ccd8', 'kas': '#1c1417', 'bant': '#e0262e', 'agiz': '#9a4a38', 'goz_iris': '#1a110f'},
+    2: {'ten': '#f4cba3', 'sac': '#33282b', 'ust': '#d92b2b', 'ust_acik': '#b32020', 'pant': '#f1eef0', 'bot': '#1f1f26', 'bot_metal': '#f0eef2',
         'kemer': '#131216', 'toka': '#c4ccd8', 'kas': '#1c1417', 'bant': '#e0262e'},
     3: {'ten': '#f4cba3', 'sac': '#e8b23a', 'ust': '#27304d', 'ust_acik': '#3a4468', 'pant': '#f1eef0', 'bot': '#1f1f26', 'bot_metal': '#f0eef2',
         'kemer': '#131216', 'toka': '#c4ccd8', 'kas': '#a8741c', 'bant': '#e0262e', 'altin': '#f0b830'},
@@ -101,7 +101,7 @@ def kol_kur(yon):
 
 def bas_kur():
     Y.kafa_kur(B, boyun=(55.5, 65.0), boyun_r=4.2)
-    Y.yuz_kur(B, gx=5.5, gdy=-0.9, goz=(2.3, 3.0), goz_don=0.42, kas=[(2.0, 74.4 + 2.7), (5.2, 74.4 + 4.3), (8.4, 74.4 + 4.6)], kas_r=1.5)
+    Y.yuz_kur(B, gx=5.5, gdy=-0.9, goz=(2.5, 3.1), goz_don=0.42, kas=[(1.6, 74.4 + 2.4), (5.0, 74.4 + 4.1), (8.8, 74.4 + 5.0)], kas_r=2.0, kirpik=1.2)
 
 
 def bant_kur():
@@ -116,28 +116,28 @@ def bant_kur():
 
 
 def sac_kur():
-    ilk = len(A._parca['bas'])
-
     def e_fn(az):
         c = math.cos(az)
         return 12 + 22 * c ** 1.4 if c > 0 else 12 + 52 * c
 
-    Y.kupu('sac_kutle', HC, HR, e_fn)
-    for az, el, r in ((0, 80, 8.4), (70, 66, 7.8), (140, 62, 8.4), (220, 62, 8.4), (290, 66, 7.8), (30, 50, 7.4), (110, 40, 7.8), (180, 30, 9.0),
-                      (250, 40, 7.8), (330, 50, 7.4)):
-        a_, e_ = math.radians(az), math.radians(el)
-        c = HC + Vector((math.sin(a_) * math.cos(e_) * HR[0], math.sin(e_) * HR[1], math.cos(a_) * math.cos(e_) * HR[2])) * 0.88
-        A.kure('hacim', c, (r, r * 0.9, r), 'sac', 'bas', seg=10, halka_sayi=7)
-    A.kutle_birlestir('bas', ilk, 'sac_kutle', voksel=0.8, yumusat=(0.7, 5), hedef_ucgen=SAC_UCGEN)
-    T = lambda *a, **k: Y.tutam(HC, HR, 't', *a, **k)
-    # dikleşen, uçları savrulan tutamlar (kaş bandının üstünde yelpaze)
-    for az, el, boy, en, ca, ce in ((0, 72, 11.5, 5.4, 0.9, 0.3), (-40, 62, 11.0, 5.2, -0.5, 0.3), (40, 62, 11.0, 5.2, 0.9, 0.2),
-                                    (-75, 50, 10.0, 5.0, -0.6, 0.1), (75, 50, 10.0, 5.0, 0.7, 0.1), (150, 56, 11.0, 5.4, 0.3, 0.0),
-                                    (-150, 56, 11.0, 5.4, -0.3, 0.0), (180, 66, 10.5, 5.2, 0.0, 0.4), (20, 40, 9.5, 5.0, 1.2, 0.0),
-                                    (-22, 40, 9.5, 5.0, -1.0, 0.0)):
-        T(az, el, boy, en, ca=ca, ce=ce, g=0.15, out=0.8, rf=Y.sivri(en, 0.45))
+    Y.kupu('sac_kutle', HC, HR, e_fn)                      # iç kütle (yalnız dış siluet konturu için)
+    T = lambda *a, **k: Y.tutam(HC, HR, 't', *a, kontur=False, **k)
+    # kökten uca incelen, ucu savrulan ayrık perçemler: iki kat (iç alt kat kalın, üst kat uzun)
+    alt = [(0, 60, 9.0, 6.0, 0.8, 0.2), (45, 55, 9.0, 6.0, 0.9, 0.1), (-45, 55, 9.0, 6.0, -0.9, 0.1), (90, 45, 8.0, 5.6, 0.8, 0.0), (-90, 45, 8.0, 5.6, -0.8, 0.0),
+           (135, 50, 9.0, 6.0, 0.5, 0.0), (-135, 50, 9.0, 6.0, -0.5, 0.0), (180, 55, 9.0, 6.0, 0.0, 0.0)]
+    for az, el, boy, en, ca, ce in alt:
+        T(az, el, boy * 0.9, en * 1.2, ca=ca * 0.4, ce=ce * 0.5, g=0.3, out=0.9, gom=0.86, rf=Y.sivri(en * 1.2, 0.5), n=6, kenar=8, yassi=1.0)
+    ust = [(0, 74, 13.0, 5.0, 1.0, 0.5), (-30, 68, 13.5, 5.0, -0.9, 0.6), (30, 68, 12.5, 5.0, 1.1, 0.4), (-62, 62, 12.0, 4.8, -1.0, 0.3),
+           (62, 62, 12.0, 4.8, 1.0, 0.3), (-100, 56, 11.0, 4.8, -0.9, 0.2), (100, 56, 11.0, 4.8, 0.9, 0.2), (150, 62, 12.5, 5.0, 0.5, 0.3),
+           (-150, 62, 12.5, 5.0, -0.5, 0.3), (180, 72, 12.5, 5.0, 0.0, 0.5), (12, 52, 11.0, 4.6, 1.3, -0.1), (-14, 52, 11.0, 4.6, -1.2, -0.1),
+           (-50, 48, 10.0, 4.4, -1.1, -0.2), (50, 48, 10.0, 4.4, 1.1, -0.2), (120, 40, 10.0, 4.6, 0.6, 0.0), (-120, 40, 10.0, 4.6, -0.6, 0.0)]
+    for az, el, boy, en, ca, ce in ust:
+        T(az, el, boy * 0.78, en * 1.25, ca=ca * 0.55, ce=ce * 0.5, g=0.5, ha=0.5 if ca > 0 else -0.5, out=1.0, gom=0.92, rf=Y.sivri(en * 1.25, 0.45), n=7, kenar=8, yassi=0.95)
+    for az, el, ca, he in ((18, 62, 1.0, -0.3), (-24, 66, -1.0, -0.3), (2, 76, 0.8, 0.2)):
+        T(az, el, 15.0, 6.2, ca=ca, ce=0.2, g=0.55, he=he, out=0.55, gom=0.9, rf=Y.sivri(6.2, 0.3), n=8, kenar=9, yassi=0.8)
     for yon in (-1, 1):                                              # favori ve şakak sarkıtı
-        T(yon * 86, 4, 7.0, 3.4, g=1.2, gom=0.92, kenar=6, yassi=0.8, out=0.3, rf=Y.sivri(3.4, 0.3))
+        T(yon * 88, 8, 7.0, 3.6, g=1.2, gom=0.94, kenar=7, yassi=0.8, out=0.25, rf=Y.sivri(3.6, 0.3))
+        T(yon * 76, 18, 8.0, 4.0, g=0.9, gom=0.94, kenar=7, yassi=0.8, out=0.3, rf=Y.sivri(4.0, 0.25))
     for az in (155, 205):                                            # ense
         T(az, -14, 8.0, 5.0, g=0.9, gom=0.85, out=0.3, rf=Y.sivri(5.0, 0.3))
 
@@ -186,8 +186,9 @@ def main():
         A.disa_aktar('fanatik')
     if 'render' in bayrak:
         os.makedirs(SCRATCH, exist_ok=True)
+        Y.isik_olcek(0.45)
         if os.environ.get('AVCI_KAFA'):
-            A.render_gorunumler(os.path.join(SCRATCH, 'kafa'), {'on': (0, -1, 0), 'uc4': (-1, -1, 0.25), 'yan': (1, 0, 0), 'arka': (0, 1, 0)}, 640, 640, 52, (0, 0, 76), ornek=24)
+            A.render_gorunumler(os.path.join(SCRATCH, 'kafa'), {'on': (0, -1, 0), 'uc4': (-1, -1, 0.25), 'yan': (1, 0, 0), 'arka': (0, 1, 0)}, 640, 640, 36, (0, 0, 76), ornek=24)
         else:
             Y.isik_olcek(0.45)
             A.render_gorunumler(os.path.join(SCRATCH, 'r'), ornek=24)

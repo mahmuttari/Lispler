@@ -78,20 +78,41 @@ def kafa(B=BAS, mat='ten'):
 def kulak(B=BAS, y=72.2, x=None, mat='ten'):
     for yon in (-1, 1):
         cx = yon * (x if x else B['rx'] + 1.0)
-        A.kure('kulak', (cx, y, B['cz'] - 0.1), (1.6, 3.0, 2.4), mat, 'bas', don=(0, 0, yon * 0.12), seg=10, halka_sayi=7)
-        A.kure('kulak_ic', (cx + yon * 0.7, y - 0.1, B['cz'] + 0.2), (0.8, 1.8, 1.4), mat, 'bas', seg=8, halka_sayi=5, kontur=False)
+        A.kure('kulak', (cx, y, B['cz'] - 0.1), (1.6, 3.1, 2.5), mat, 'bas', don=(0, 0, yon * 0.12), seg=12, halka_sayi=7)
+        # iç kıvrım: kulak kenarında ince halka (helix) ve çukur
+        nok = [(cx + yon * 0.5, y + 2.4, B['cz'] + 0.2), (cx + yon * 1.2, y + 0.4, B['cz'] + 0.9), (cx + yon * 0.9, y - 1.8, B['cz'] + 0.6)]
+        A.tup('helix', nok, lambda t: 0.5, mat, 'bas', yan=(0, 0, 1), n=6, kenar=5, kontur=False)
+        A.kure('kulak_ic', (cx + yon * 0.8, y - 0.1, B['cz'] + 0.5), (0.7, 1.7, 1.2), 'agiz', 'bas', seg=8, halka_sayi=5, kontur=False)
 
 
-def yuz(B=BAS, kadin=False, gx=5.9, gy=72.1, gs=0.9, kas_y=77.0, kas_mat='kas', kas_kalin=1.35, kas_ic=2.4, kas_dis=9.2, kas_aci=1.8,
-        agiz_y=65.3, agiz_gen=3.2, goz_don=0.40, kirpik=False, burun_y=69.3):
-    """Kaş, burun, ağız ve goz_sag/goz_sol düğümleri. kadin: kirpik çizgisi gözün içinde (göz kırpınca birlikte kapanır)."""
+def yuz(B=BAS, kadin=False, gx=5.9, gy=72.1, gs=0.9, kas_y=77.0, kas_mat='kas', kas_kalin=1.9, kas_ic=2.4, kas_dis=9.2, kas_aci=1.8,
+        agiz_y=65.3, agiz_gen=3.2, goz_don=0.40, kirpik=False, burun_y=69.3, agiz_kalin=0.55, yanak=True):
+    """Kalın kaş, kaynaşık burun, yanak/çene, kalınlaşan ağız çizgisi ve katmanlı goz_sag/goz_sol düğümleri (beyaz, iki tonlu iris, bebek,
+    iki parıltı, kalın üst kapak, ince alt kapak). Ek malzeme: goz_iris2 (iris alt ışığı, yoksa bu işlevde yaratılır)."""
+    if 'goz_iris2' not in A._mat:
+        A.malzeme('goz_iris2', '#c98a4a')
     for yon in (-1, 1):
-        yol = [(yon * kas_ic, kas_y), (yon * (kas_ic + kas_dis) / 2, kas_y + kas_aci * 0.85), (yon * kas_dis, kas_y + kas_aci)]
-        A.tup('kas', [(x, y, yuz_z(B, x, y, 0.45)) for x, y in yol], uc_yuvarla(kas_kalin), kas_mat, 'bas', yan=(1, 0, 0), yassi=0.6,
-              n=7, kenar=7, kontur=False)
-    A.kure('burun', (0, burun_y, yuz_z(B, 0, burun_y, 0.35)), (1.4, 1.15, 1.35), 'ten', 'bas', seg=10, halka_sayi=7, kontur=False)
-    yol = [(-agiz_gen, agiz_y + 1.3), (-agiz_gen * 0.5, agiz_y + 0.2), (0.1, agiz_y - 0.2), (agiz_gen * 0.55, agiz_y + 0.3), (agiz_gen, agiz_y + 1.5)]
-    A.tup('agiz', [(x, y, yuz_z(B, x, y, 0.2)) for x, y in yol], uc_yuvarla(0.4), 'agiz', 'bas', yan=(0, 1, 0), n=9, kenar=6, kontur=False)
+        ym = kas_y + kas_aci * 0.55 + (0.5 if kadin else 0.0)
+        yol = [(yon * kas_ic, kas_y), (yon * (kas_ic + kas_dis) * 0.5, ym), (yon * kas_dis, kas_y + kas_aci)]
+        yol = [(yon * kas_ic, kas_y), (yon * (kas_ic * 0.4 + kas_dis * 0.6), ym + 0.2), (yon * kas_dis, kas_y + kas_aci)]
+        A.tup('kas', [(x, y, yuz_z(B, x, y, 0.35)) for x, y in yol], lambda t, k=kas_kalin: k * (1 - 0.38 * t) * max(0.3, math.sqrt(max(0.0, 1 - (2 * t - 1) ** 6))),
+              kas_mat, 'bas', yan=(1, 0, 0), yassi=0.7, genis=1.0, n=9, kenar=8, kontur=False)
+    # yanak ve çene dolgusu
+    if yanak:
+        for yon in (-1, 1):
+            A.kure('yanak', (yon * 6.9, 67.4, yuz_z(B, yon * 6.9, 67.4, -0.9)), (2.8, 2.4, 1.2), 'ten', 'bas', seg=12, halka_sayi=7, kontur=False)
+        A.kure('cene', (0, 62.9, yuz_z(B, 0, 62.9, -1.5)), (3.8, 2.4, 2.8), 'ten', 'bas', seg=12, halka_sayi=7, kontur=False)
+    # burun: yüze gömülü küçük çıkıntı + kanatlar
+    zb = yuz_z(B, 0, burun_y, 0.0)
+    A.kure('burun', (0, burun_y, zb + 0.15), (1.5, 1.3, 1.55), 'ten', 'bas', seg=12, halka_sayi=8, kontur=False)
+    for yon in (-1, 1):
+        A.kure('burun_kanat', (yon * 1.05, burun_y - 0.5, zb - 0.25), (0.95, 0.85, 0.9), 'ten', 'bas', seg=8, halka_sayi=5, kontur=False)
+    # ağız: ortada kalın, uçlarda ince; köşe çukurları
+    yol = [(-agiz_gen, agiz_y + 1.35), (-agiz_gen * 0.55, agiz_y + 0.15), (0.1, agiz_y - 0.25), (agiz_gen * 0.55, agiz_y + 0.2), (agiz_gen, agiz_y + 1.6)]
+    A.tup('agiz', [(x, y, yuz_z(B, x, y, 0.15)) for x, y in yol], lambda t: agiz_kalin * (0.3 + 0.7 * math.sin(math.pi * t) ** 0.8), 'agiz', 'bas', yan=(0, 1, 0), yassi=0.85,
+          n=11, kenar=6, kontur=False)
+    for yon, (ex, ey) in ((-1, yol[0][:2]), (1, yol[-1][:2])):
+        A.kure('agiz_kose', (ex + yon * 0.25, ey + 0.35, yuz_z(B, ex + yon * 0.25, ey + 0.35, 0.0)), (0.5, 0.5, 0.35), 'agiz', 'bas', seg=6, halka_sayi=4, kontur=False)
     for yon in (1, -1):
         gz = yuz_z(B, gx * yon, gy) - 0.85
         c = Vector((gx * yon, gy, gz))
@@ -102,18 +123,50 @@ def yuz(B=BAS, kadin=False, gx=5.9, gy=72.1, gs=0.9, kas_y=77.0, kas_mat='kas', 
         def parca(ad, ofs, r, mat, **kw):
             p = c + Rm @ Vector(ofs)
             r = tuple(v * gs for v in r)
-            par.append(A.kure(ad, p, r, mat, 'bas', don=don, ozel=True, seg=10 if ad == 'beyaz' else 8, halka_sayi=7 if ad == 'beyaz' else 6, **kw))
-        parca('beyaz', (0, 0, 0), (2.85, 3.5, 1.5), 'goz_beyaz')
-        parca('iris', (yon * 0.12, -0.15, 0.35), (2.7, 3.3, 1.2), 'goz_iris')
-        parca('bebek', (yon * 0.2, -0.2, 0.8), (1.55, 1.95, 1.0), 'goz_bebek')
-        parca('parilti', (-yon * 0.2 + 0.7, 1.2, 1.55), (0.85, 0.95, 0.5), 'goz_beyaz')
-        if kirpik:           # üst kapak çizgisi + dış uçta küçük kıvrım (makyaj değil, göz çerçevesi)
-            R_ = Rm
-            pts = [c + R_ @ Vector((-yon * 0.0 + dx, dy, dz)) for dx, dy, dz in
-                   ((-3.1 * gs * yon, 1.2 * gs, 1.0), (-1.6 * gs * yon, 3.1 * gs, 1.3), (0.8 * gs * yon, 3.6 * gs, 1.35),
-                    (2.9 * gs * yon, 2.4 * gs, 1.15), (3.6 * gs * yon, 1.5 * gs, 0.95))]
-            par.append(A.tup('kapak', pts, uc_yuvarla(0.5), 'goz_bebek', 'bas', yan=(0, 0, 1), n=7, kenar=5, ozel=True))
+            par.append(A.kure(ad, p, r, mat, 'bas', don=don, ozel=True, seg=12 if ad in ('beyaz', 'iris') else 8, halka_sayi=8 if ad in ('beyaz', 'iris') else 6, **kw))
+        parca('beyaz', (0, 0, 0), (3.05, 3.7, 1.4), 'goz_beyaz')
+        parca('iris', (yon * 0.1, -0.1, 0.3), (2.8, 3.4, 1.3), 'goz_iris')
+        parca('iris2', (yon * 0.1, -1.05, 0.62), (2.15, 1.7, 1.0), 'goz_iris2')
+        parca('bebek', (yon * 0.15, -0.1, 0.95), (1.5, 1.9, 0.9), 'goz_bebek')
+        parca('parilti', (-yon * 0.2 + 0.9, 1.4, 1.75), (0.95, 1.05, 0.5), 'goz_beyaz')
+        parca('parilti2', (yon * 0.4 - 0.9, -1.4, 1.65), (0.5, 0.5, 0.4), 'goz_beyaz')
+        # kalın üst kapak çizgisi (dış uçta kıvrım) ve ince alt kapak çizgisi
+        def yay(a0, a1, rx_, ry_, n=8, dz=1.35, oy=0.0):
+            pts = []
+            for i in range(n):
+                t = a0 + (a1 - a0) * i / (n - 1)
+                pts.append(c + Rm @ Vector((math.cos(t) * rx_ * gs * 1.02, math.sin(t) * ry_ * gs * 1.02 + oy, dz)))
+            return pts
+        ust_ = yay(math.radians(200), math.radians(-12), 3.15, 3.8, 9)
+        ust_ = [p for p in ust_]
+        par.append(A.tup('kapak', ust_, lambda t: gs * (0.35 + 0.8 * math.sin(math.pi * min(1.0, t * 1.05)) ** 0.7) * (1.25 if kadin else 1.0), 'goz_bebek', 'bas', yan=(0, 0, 1), n=9, kenar=6, ozel=True))
+        if kadin or kirpik:
+            dis = ust_[-1]
+            par.append(A.tup('kirpik', [ust_[-2], dis, dis + Rm @ Vector((yon * 1.1 * gs, 0.55 * gs, 0.0))], lambda t: 0.45 * gs * (1 - 0.7 * t), 'goz_bebek', 'bas', yan=(0, 0, 1), n=4,
+                             kenar=5, ozel=True))
+        alt_ = yay(math.radians(205), math.radians(335), 3.0, 3.6, 7, dz=1.2)
+        par.append(A.tup('alt_kapak', alt_, lambda t: 0.22 * gs, 'goz_bebek', 'bas', yan=(0, 0, 1), n=7, kenar=4, ozel=True))
         A.ozel_birlestir(par, 'goz_sag' if yon > 0 else 'goz_sol', (gx * yon, gy, gz))
+
+
+def perceme_yuzey(B, a, y0, boy, k=1.9, flare=0.0, curl=0.0, r0=1.5, genis=1.5, yassi=0.5, cz_fn=None, n=7, mat='sac', kenar=6, eklem='bas', cekis=0.0, dalga=0.0):
+    """Kökten uca incelen ayrık perçem (eğri boyunca süpürülmüş şerit): kafa yüzeyinden k kadar dışta başlar, boy kadar aşağı iner;
+    flare dışa açılma, curl azimutta kıvrım (rad), cekis ucu içe/dışa çeker. Kontur kabuğu üretmez (kontur yalnız saç kabuğunda)."""
+    cyb = B['cy'] - 0.74 * B['ry']
+    nok = []
+    for i in range(5):
+        t = i / 4
+        y = y0 - boy * t
+        yc = max(y, cyb)
+        rx, rz, cz = bas_halka(B, yc)
+        rx, rz = max(rx, B['rx'] * 0.62), max(rz, B['rz'] * 0.62)
+        kk = k + flare * t * t + cekis * t
+        aa = a + curl * t * t + dalga * math.sin(t * math.pi * 3.0)
+        dz = cz_fn(y) if cz_fn else 0.0
+        nok.append((math.sin(aa) * (rx + kk), y, cz + dz + math.cos(aa) * (rz + kk)))
+    yan = Vector((math.cos(a), 0, -math.sin(a)))
+    return A.tup('perceme', nok, lambda t: r0 * (1 - 0.82 * t ** 1.3) * (1 + 0.25 * math.sin(math.pi * min(1, t * 1.2))), mat, eklem, yan=yan, yassi=yassi, genis=genis,
+                 n=n, kenar=kenar, kontur=False)
 
 
 # ---------------------------------------------------------------- bacak, ayak
@@ -325,3 +378,39 @@ def levha(kod, pafta, w=1536):
     yol = os.path.join(k, 'karsilastirma.png')
     out.save(yol)
     return yol
+
+
+def yuz_levha(kod, pafta, kutu_on, kutu_uc4, olcek=40, merkez_y=76.0, ornek=40):
+    """Yüz yakın levhası: pafta ön baş | render ön baş | pafta 3/4 baş | render 3/4 baş. kutu_*: pafta üzerinde kırpma (x0,y0,x1,y1)
+    (ön panel 0-384, 3/4 panel 1152-1536 piksel). Render yakın çekimi bu işlevden önce yuz_render() ile alınmış olmalı."""
+    from PIL import Image
+    k = os.path.join(SCR, kod)
+    kok = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+    p = Image.open(os.path.join(kok, 'gorsel', 'hamblender', pafta + '.png')).convert('RGB')
+    H = 560
+    def fit(im, w=None):
+        r = H / im.height
+        return im.resize((int(im.width * r), H), Image.LANCZOS)
+    parcalar = [fit(p.crop(kutu_on))]
+    r1 = Image.open(os.path.join(k, 'yuzr-on.png')).convert('RGBA')
+    bg = Image.new('RGBA', r1.size, (214, 214, 214, 255)); bg.alpha_composite(r1)
+    parcalar.append(fit(bg.convert('RGB')))
+    parcalar.append(fit(p.crop(kutu_uc4)))
+    r2 = Image.open(os.path.join(k, 'yuzr-uc4.png')).convert('RGBA')
+    bg2 = Image.new('RGBA', r2.size, (214, 214, 214, 255)); bg2.alpha_composite(r2)
+    parcalar.append(fit(bg2.convert('RGB')))
+    W = sum(x.width for x in parcalar)
+    out = Image.new('RGB', (W, H), (214, 214, 214))
+    x = 0
+    for x_ in parcalar:
+        out.paste(x_, (x, 0)); x += x_.width
+    yol = os.path.join(k, 'yuz.png')
+    out.save(yol)
+    return yol
+
+
+def yuz_render(kod, merkez=(0, 0, 77), olcek=44, ornek=40):
+    """Baş yakın çekim render'ı (ön ve 3/4): scratch/<kod>/yuzr-on.png, yuzr-uc4.png."""
+    k = os.path.join(SCR, kod)
+    os.makedirs(k, exist_ok=True)
+    A.render_gorunumler(os.path.join(k, 'yuzr'), {'on': (0, -1, 0), 'uc4': (-1, -1, 0.25)}, 640, 640, olcek, merkez, ornek)

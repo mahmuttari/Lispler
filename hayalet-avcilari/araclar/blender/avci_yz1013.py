@@ -58,57 +58,98 @@ def uc_yuvarla(r0):
     return f
 
 
-def kafa_kur(B, boyun=(55.5, 66.0), boyun_r=4.0, kulak_y=None, kulak_x=None, kulak_boy=1.0):
-    N = 13
+def _mat(ad, hexa):
+    if ad not in A._mat:
+        A.malzeme(ad, hexa)
+    return A.M(ad)
+
+
+def kafa_kur(B, boyun=(55.5, 66.0), boyun_r=4.0, kulak_y=None, kulak_x=None, kulak_boy=1.0, yanak=0.5, ten_koyu='#d99a78'):
+    """Kafa (çeneye daralan loft) + yanak yastıkları + boyun + iç kıvrımlı kulaklar."""
+    N = 15
     hl = []
     for i in range(N + 1):
         v = -math.cos(math.pi * i / N)
         y = B.cy + B.ry * v
         rx, rz, cz = B.halka(y)
         hl.append(A.dikey(y, rx, rz, 0, cz, 2.0))
-    A.loft('kafa', hl, 'ten', 'bas', seg=24, kapak=(False, False))
+    A.loft('kafa', hl, 'ten', 'bas', seg=28, kapak=(False, False))
     A.loft('boyun', [A.dikey(boyun[0], boyun_r, boyun_r - 0.1, 0, 1.5), A.dikey((boyun[0] + boyun[1]) / 2, boyun_r - 0.1, boyun_r - 0.2, 0, 1.7),
                      A.dikey(boyun[1], boyun_r, boyun_r - 0.1, 0, 2.0)], 'ten', 'bas', seg=14, kontur=False)
+    s = B.rx / 13.0
+    for yon in (-1, 1):                                    # yanak yastıkları
+        y = B.cy - 4.6 * s
+        A.kure('yanak', (yon * 6.0 * s, y, B.z(yon * 6.0 * s, y, -1.0)), (3.6 * s, 3.0 * s, 2.6 * s * yanak * 2), 'ten', 'bas', seg=10, halka_sayi=7, kontur=False)
     ky = B.cy - 1.3 if kulak_y is None else kulak_y
     kx = B.rx * 1.0 if kulak_x is None else kulak_x
-    s = B.rx / 13.0 * kulak_boy
+    k = s * kulak_boy
+    _mat('ten_koyu', ten_koyu)
     for yon in (-1, 1):
-        A.kure('kulak', (yon * kx, ky, B.cz - 0.3), (1.7 * s, 3.1 * s, 2.5 * s), 'ten', 'bas', don=(0, 0, yon * 0.12), seg=10, halka_sayi=7)
-        A.kure('kulak_ic', (yon * (kx + 0.6 * s), ky - 0.1, B.cz), (0.9 * s, 1.9 * s, 1.4 * s), 'ten', 'bas', seg=8, halka_sayi=5, kontur=False)
+        A.kure('kulak', (yon * kx, ky, B.cz - 0.3), (1.9 * k, 3.2 * k, 2.6 * k), 'ten', 'bas', don=(0, 0, yon * 0.12), seg=12, halka_sayi=8)
+        A.kure('kulak_ic', (yon * (kx + 1.1 * k), ky - 0.1, B.cz + 0.2), (0.8 * k, 2.1 * k, 1.5 * k), 'ten_koyu', 'bas', seg=10, halka_sayi=6, kontur=False)
+        A.kure('kulak_kivrim', (yon * (kx + 1.5 * k), ky + 0.5 * k, B.cz - 0.2), (0.7 * k, 1.3 * k, 1.0 * k), 'ten', 'bas', seg=8, halka_sayi=5, kontur=False)
 
 
-def yuz_kur(B, gx=6.0, gdy=-1.3, goz=(2.7, 3.4), goz_don=0.4, kas=None, kas_r=1.35, burun=True, agiz=None, agiz_r=0.4, kas_mat='kas',
-            iris='goz_iris', parilti=True):
-    """kas: yol [(|x|, y), ...] yarım (sağ) yan; agiz: (x,y) yolu. Gözler goz_sag/goz_sol özel düğüm."""
+def bell(r0, ince=0.2):
+    return lambda t: r0 * (ince + (1 - ince) * math.sin(math.pi * min(max(t, 0), 1)) ** 0.8)
+
+
+def yuz_kur(B, gx=6.0, gdy=-1.3, goz=(2.7, 3.4), goz_don=0.4, kas=None, kas_r=1.8, burun=True, agiz=None, agiz_r=0.5, kas_mat='kas',
+            iris='goz_iris', iris2='#4a3430', parilti=True, kirpik=1.0, dis=False):
+    """Yüz: kalın kaşlar, katmanlı göz (çukura oturan beyaz, iki tonlu iris, bebek, iki parıltı, kalın üst kapak, ince alt kapak),
+    yüze kaynaşmış burun, bellenmiş (uçlara incelen) ağız. goz_sag / goz_sol özel düğümleri korunur."""
     s = B.rx / 13.0
     gy = B.cy + gdy
     if kas is None:
-        kas = [(2.6 * s, gy + 4.6 * s), (5.8 * s, gy + 6.0 * s), (9.3 * s, gy + 6.0 * s)]
+        kas = [(2.4 * s, gy + 4.6 * s), (5.8 * s, gy + 6.0 * s), (9.2 * s, gy + 5.8 * s)]
     for yon in (-1, 1):
-        A.tup('kas', [(yon * x, y, B.z(yon * x, y, 0.45)) for x, y in kas], uc_yuvarla(kas_r), kas_mat, 'bas', yan=(1, 0, 0), yassi=0.6,
-              n=7, kenar=7, kontur=False)
+        A.tup('kas', [(yon * x, y, B.z(yon * x, y, 0.55)) for x, y in kas], bell(kas_r, 0.55), kas_mat, 'bas', yan=(1, 0, 0), yassi=0.7,
+              genis=1.0, n=9, kenar=8, kontur=False)
     if burun:
-        A.kure('burun', (0, B.cy - 4.2 * s, B.z(0, B.cy - 4.2 * s, 0.35)), (1.4 * s, 1.15 * s, 1.35 * s), 'ten', 'bas', seg=10, halka_sayi=7, kontur=False)
+        by = B.cy - 4.0 * s
+        A.kure('burun', (0, by, B.z(0, by, -0.1)), (1.7 * s, 1.4 * s, 1.7 * s), 'ten', 'bas', seg=12, halka_sayi=7, kontur=False)
+        A.tup('burun_sirt', [(0, by + 2.2, B.z(0, by + 2.2, 0.0)), (0, by + 0.6, B.z(0, by + 0.6, 0.4))], lambda t: 0.9 + 0.5 * t, 'ten', 'bas', n=4, kenar=6,
+              kontur=False)
     if agiz is None:
-        agiz = [(-2.9 * s, B.cy - 7.2 * s), (-1.4 * s, B.cy - 8.3 * s), (0.2 * s, B.cy - 8.6 * s), (1.9 * s, B.cy - 8.1 * s), (3.4 * s, B.cy - 6.7 * s)]
-    A.tup('agiz', [(x, y, B.z(x, y, 0.2)) for x, y in agiz], uc_yuvarla(agiz_r), 'agiz', 'bas', yan=(0, 1, 0), n=9, kenar=6, kontur=False)
+        agiz = [(-3.0 * s, B.cy - 7.1 * s), (-1.5 * s, B.cy - 8.2 * s), (0.2 * s, B.cy - 8.6 * s), (1.9 * s, B.cy - 8.1 * s), (3.5 * s, B.cy - 6.6 * s)]
+    A.tup('agiz', [(x, y, B.z(x, y, 0.2)) for x, y in agiz], bell(agiz_r, 0.3), 'agiz', 'bas', yan=(0, 1, 0), n=11, kenar=6, kontur=False)
+    for yon in (-1, 1):                                     # ağız köşesi gamzesi
+        x, y = agiz[0 if yon < 0 else -1]
+        A.kure('gamze', (x + yon * 0.5, y + 0.3, B.z(x + yon * 0.5, y + 0.3, 0.0)), (0.7, 0.7, 0.4), 'agiz', 'bas', seg=6, halka_sayi=4, kontur=False)
+    _mat('goz_iris2', iris2)
+    _mat('goz_kapak', '#1b0f0b')
+    gw, gh = goz
     for yon in (1, -1):
         x, y = yon * gx, gy
-        z = B.z(x, y) - 0.8
+        z = B.z(x, y) - 0.9
         c = Vector((x, y, z))
         don = (0, yon * goz_don, 0)
         Rm = A._don(don)
         par = []
 
-        def parca(ad, ofs, r, mat, sg=8, hs=6):
+        def parca(ad, ofs, r, mat, sg=10, hs=7):
             p = c + Rm @ Vector(ofs)
-            par.append(A.kure(ad, p, r, mat, 'bas', don=don, ozel=True, seg=sg, halka_sayi=hs))
-        gw, gh = goz
-        parca('beyaz', (0, 0, 0), (gw, gh, 1.5), 'goz_beyaz', 10, 7)
-        parca('iris', (yon * 0.1, -0.1, 0.35), (gw * 0.95, gh * 0.95, 1.2), iris)
-        parca('bebek', (yon * 0.15, -0.15, 0.8), (gw * 0.56, gh * 0.57, 1.0), 'goz_bebek')
+            par.append(A.kure(ad, p, r, mat, 'bas', don=don, ozel=True, seg=sg, halka_sayi=hs, kontur=False))
+
+        def W(px, py, pz=1.0):
+            return c + Rm @ Vector((px, py, pz))
+        parca('beyaz', (0, 0, 0), (gw, gh, 1.5), 'goz_beyaz', 12, 8)
+        parca('iris', (yon * 0.1, -0.2, 0.4), (gw * 0.92, gh * 0.92, 1.2), iris, 12, 8)
+        parca('iris2', (yon * 0.12, -0.55, 0.75), (gw * 0.68, gh * 0.64, 1.0), 'goz_iris2', 10, 7)
+        parca('bebek', (yon * 0.12, -0.1, 1.05), (gw * 0.46, gh * 0.47, 0.9), 'goz_bebek', 10, 7)
         if parilti:
-            parca('parilti', (-yon * 0.2 + 0.6, gh * 0.35, 1.5), (0.8, 0.9, 0.5), 'goz_beyaz')
+            parca('parilti', (-yon * 0.25 + 0.45, gh * 0.38, 1.7), (gw * 0.3, gh * 0.27, 0.5), 'goz_beyaz', 8, 5)
+            parca('parilti2', (yon * 0.55, -gh * 0.42, 1.6), (gw * 0.16, gh * 0.14, 0.4), 'goz_beyaz', 6, 4)
+        ust = []
+        for a in (6, 28, 55, 90, 125, 152, 172):
+            r_ = math.radians(a)
+            ust.append(W(yon * math.cos(r_) * gw * 1.04, math.sin(r_) * gh * 1.03 + 0.15, 1.1))
+        ust.insert(0, W(yon * gw * 1.32, gh * 0.05, 0.9))
+        par.append(A.tup('kapak', [(p.x, p.y, p.z) for p in ust], bell(0.95 * kirpik, 0.35), 'goz_kapak', 'bas', yan=Rm @ Vector((0, 0, 1)),
+                         yassi=0.7, n=10, kenar=6, ozel=True, kontur=False))
+        alt = [W(yon * math.cos(math.radians(a)) * gw * 0.98, math.sin(math.radians(a)) * gh * 0.98 - 0.1, 1.0) for a in (200, 235, 270, 305, 340)]
+        par.append(A.tup('alt_kapak', [(p.x, p.y, p.z) for p in alt], bell(0.3, 0.3), 'goz_kapak', 'bas', yan=Rm @ Vector((0, 0, 1)), n=7, kenar=5,
+                         ozel=True, kontur=False))
         A.ozel_birlestir(par, 'goz_sag' if yon > 0 else 'goz_sol', (x, y, z))
 
 
@@ -169,7 +210,7 @@ def sivri(r0, uc=0.12, ust=0.15):
 
 
 def tutam(HC, HR, ad, az, el, boy, en, ca=0.0, ce=0.0, g=0.0, ha=0.0, he=0.0, gom=0.8, yassi=0.92, genis=1.0, out=0.6, n=5, kenar=7,
-          rf=None, mat='sac', eklem='bas'):
+          rf=None, mat='sac', eklem='bas', kontur=True):
     """Kinkin tutamının kopyası: kubbe yüzeyinde az/el noktasından çıkan, akışlı ve sarkık tutam (HC merkez, HR yarıçaplar)."""
     a, e = math.radians(az), math.radians(el)
     d = Vector((math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)))
@@ -182,7 +223,7 @@ def tutam(HC, HR, ad, az, el, boy, en, ca=0.0, ce=0.0, g=0.0, ha=0.0, he=0.0, go
     for i in range(4):
         t = i / 3
         nok.append(p0 + boy * (nrm * out * t + (ea * ca + ee * ce) * t + yer * g * t * t + (ea * ha + ee * he) * t ** 3))
-    return A.tup(ad, nok, rf or sivri(en), mat, eklem, yan=ea, yassi=yassi, genis=genis, n=n, kenar=kenar)
+    return A.tup(ad, nok, rf or sivri(en), mat, eklem, yan=ea, yassi=yassi, genis=genis, n=n, kenar=kenar, kontur=kontur)
 
 
 def isik_olcek(f):
@@ -196,3 +237,14 @@ def isik_olcek(f):
             pass
         return eski(sc, ad, enerji * f, *a, **k)
     A._isik = yeni
+
+
+def yuzey_seridi(ad, HC, HR, az, el0, el1, r, n=8, mat='sac', eklem='bas', kontur=False, gom=1.02, genis=1.0, yassi=0.6, rf=None):
+    """Kubbe yüzeyinde (az sabit) el0'dan el1'e (derece) inen şerit/perçem: kâkül ve ense için ayrık, düz perçemler."""
+    a = math.radians(az)
+    nok = []
+    for i in range(5):
+        e = math.radians(el0 + (el1 - el0) * i / 4)
+        nok.append(HC + Vector((math.sin(a) * math.cos(e) * HR[0], math.sin(e) * HR[1], math.cos(a) * math.cos(e) * HR[2])) * gom)
+    ea = Vector((math.cos(a), 0, -math.sin(a)))
+    return A.tup(ad, nok, rf or uc_yuvarla(r), mat, eklem, yan=ea, yassi=yassi, genis=genis, n=n, kenar=8, kontur=kontur)

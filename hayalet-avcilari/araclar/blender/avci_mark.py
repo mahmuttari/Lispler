@@ -21,7 +21,7 @@ A, K = Y.A, Y.K
 SCRATCH = os.path.join(Y.SCR, 'mark')
 
 KOSTUM = {
-    1: {'ten': '#f3c9a0', 'sac': '#8d5632', 'ust': '#4b8a3a', 'ust_acik': '#63a24c', 'pant': '#6c6a72', 'bot': '#6a4228', 'bot_metal': '#9aa3af',
+    1: {'ten': '#f3c9a0', 'sac': '#8d5632', 'ust': '#4b8a3a', 'ust_acik': '#63a24c', 'sac_acik': '#a8693c', 'goz_iris': '#2a1a10', 'goz_iris2': '#6a4224', 'ten_koyu': '#dca27a', 'pant': '#6c6a72', 'bot': '#6a4228', 'bot_metal': '#9aa3af',
         'kemer': '#7a4a2a', 'toka': '#b8bfc9', 'kas': '#4a2716', 'ic': '#c9d9b0', 'serit': '#3f7632', 'taban': '#3a2616', 'bag': '#e0b050',
         'canta': '#7c4a1e'},
     2: {'ten': '#f3c9a0', 'sac': '#1f2937', 'ust': '#2c4fe0', 'ust_acik': '#4a6af0', 'pant': '#6c6a72', 'bot': '#6a4228', 'kas': '#161616',
@@ -36,19 +36,19 @@ EKL = [(a, b, tuple(14 if v == 15 else (-14 if v == -15 else v) for v in c) if a
 
 
 def sac_kur():
-    # omuza inen dalgalı saç: kütle + yan sarkıtlar + arka kütle; kâkül yana taranmış
-    hac = [((0, 83, 1), (9.0, 7.0, 9.0)), ((-6, 82, 8), (7.5, 5.5, 6.0)), ((7, 81, 6), (6.5, 5.0, 6.0)),
-           ((0, 70, -10), (13.5, 14.0, 7.5)), ((0, 60, -12), (12.0, 9.0, 6.0))]
-    for yon in (-1, 1):
-        hac += [((yon * 15.0, 71, 1.5), (5.2, 9.5, 8.0)), ((yon * 15.6, 62, 0.0), (5.4, 7.0, 6.8)), ((yon * 14.4, 55, -1.5), (5.8, 5.4, 5.8)),
-                ((yon * 13.0, 56, -8), (6.5, 6.0, 5.5))]
-    Y.sac_kutlesi(hacim=hac, hedef=3000, voksel=0.55, yumusat=(0.8, 12))
-    Y.tutam('k', 14, 60, 15.5, 8.4, ca=-1.3, ce=-0.5, g=0.25, gom=0.9, out=0.15, n=7, ha=-0.3, kenar=9)
-    Y.tutam('k', -18, 56, 14.5, 8.0, ca=-1.1, ce=-0.45, g=0.3, gom=0.9, out=0.15, n=7, kenar=9)
-    # kirpikler (göz dış köşesinde)
-    for yon in (-1, 1):
-        yol = [(yon * 9.4, 74.3), (yon * 10.8, 75.4), (yon * 12.0, 76.6)]
-        A.tup('kirpik', [(x, y, K.yuz_z(x, y, 0.2)) for x, y in yol], K.uc_yuvarla(0.5), 'goz_bebek', 'bas', yan=(0, 1, 0), n=5, kenar=5, kontur=False)
+    # omuza inen dalgalı saç: kabuk + kökten uca incelen uzun perçemler (voksel yok); kâkül yana taranmış
+    Y.sac_kabuk(carp=1.0)
+    P = Y.perceme
+    for i, az in enumerate(range(70, 300, 22)):                        # yanlar ve arka: uzun, dalgalı, omuza iner
+        P('u', az, 20 + (i % 3) * 8, 21.0, 5.6, ca=0.35 * (1 if i % 2 else -1), g=1.25, ha=0.25, out=0.55, mat='sac_acik' if i % 2 else 'sac', genis=1.5)
+    for i, az in enumerate(range(100, 270, 28)):                       # alt kıvrım katmanı
+        P('a', az, 4, 14.0, 5.2, ca=0.3, g=1.2, out=0.65, mat='sac')
+    for i, az in enumerate(range(20, 360, 60)):                        # tepe
+        P('t', az, 66 + (i % 2) * 8, 11.0, 4.8, ca=0.6, ce=-0.1, g=0.2, ha=0.4, out=0.28, mat='sac_acik' if i % 2 else 'sac')
+    for k, (az, el, boy, en) in enumerate([(34, 62, 13.0, 5.2), (12, 66, 14.0, 5.4), (-10, 64, 13.5, 5.2), (-32, 58, 12.5, 5.0), (54, 54, 12.0, 4.6)]):
+        P('k', az, el, boy, en, ca=-1.2, ce=-0.22, g=0.08, gom=0.93, out=0.2, n=8, kenar=8, mat='sac_acik' if k % 2 else 'sac', genis=1.35)
+    for yon in (-1, 1):                                                # yüzü saran uzun yan perçem
+        P('y', yon * 88, 14, 17.0, 4.4, ca=0.0, g=1.3, gom=0.93, out=0.28, mat='sac')
 
 
 def canta_kur():
@@ -92,7 +92,7 @@ def kur():
     for yon in (1, -1):
         Y.bacak_gen(yon, bag='bag', pr=(5.6, 5.1))
         Y.kol_gen(yon, ust='ust', manset='ust_acik', Xk=14.0)
-    K.bas_kur()
+    Y.bas_yuz_kur(kadin=True, kas_kal=1.7, kas_aci=0.8, agiz_aci=1.1)
     sac_kur()
     Y.olcekle('bas', 0.80, (0, 62, 1.5))
     kostum_kur()
@@ -109,7 +109,10 @@ def main():
     if 'glb' in bayrak:
         A.disa_aktar('mark')
     if 'render' in bayrak:
-        Y.render4(SCRATCH)
+        if os.environ.get('AVCI_KAFA'):
+            Y.render_kafa(SCRATCH, z=float(os.environ['AVCI_KAFA']))
+        else:
+            Y.render4(SCRATCH)
 
 
 if __name__ == '__main__':

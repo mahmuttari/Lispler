@@ -88,7 +88,7 @@ def kol_kur(yon):
 def bas_kur():
     Y.kafa(B)
     Y.kulak(B, 72.0)
-    Y.yuz(B, kadin=True, gx=5.7, gy=71.8, gs=0.95, kas_y=76.6, kas_ic=2.6, kas_dis=9.0, kas_aci=1.0, kas_kalin=1.0, agiz_y=65.2, agiz_gen=3.0,
+    Y.yuz(B, kadin=True, gx=5.7, gy=71.8, gs=0.72, kas_y=76.6, kas_ic=2.6, kas_dis=9.0, kas_aci=1.0, kas_kalin=1.5, agiz_y=65.2, agiz_gen=3.0,
           kirpik=True, burun_y=69.1)
 
     def alt(a):
@@ -154,6 +154,11 @@ def main():
     print('ÜÇGEN (kostüm eklentileri hariç):', A.ucgen_say(('kostum',)), ' hepsi:', A.ucgen_say())
     if 'glb' in bayrak:
         A.disa_aktar('gul')
+    if 'yuz' in bayrak:
+        os.makedirs(SCRATCH, exist_ok=True)
+        Y.SCR = os.path.dirname(SCRATCH)
+        Y.yuz_render('gul', ornek=int(os.environ.get('AVCI_ORNEK', '40')))
+        print('YUZ', Y.yuz_levha('gul', 'MS07', (90, 135, 400, 430), (1150, 135, 1480, 430)))
     if 'render' in bayrak:
         os.makedirs(SCRATCH, exist_ok=True)
         A.render_gorunumler(os.path.join(SCRATCH, 'r'), ornek=int(os.environ.get('AVCI_ORNEK', '24')))

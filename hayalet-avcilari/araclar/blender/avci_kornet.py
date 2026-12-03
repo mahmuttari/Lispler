@@ -150,7 +150,10 @@ def main():
     if 'glb' in bayrak:
         A.disa_aktar('kornet')
     if 'render' in bayrak:
-        Y.render4(SCRATCH)
+        if os.environ.get('AVCI_KAFA'):
+            Y.render_kafa(SCRATCH, z=float(os.environ['AVCI_KAFA']))
+        else:
+            Y.render4(SCRATCH)
 
 
 if __name__ == '__main__':

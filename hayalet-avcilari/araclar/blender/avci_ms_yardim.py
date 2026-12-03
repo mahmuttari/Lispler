@@ -206,3 +206,132 @@ def render4(klasor, ornek=None, olcek=136, z=41.0):
     """Paftanın hücre oranında (3:8) dört görünüş render'ı: <klasor>/r-<ad>.png"""
     os.makedirs(klasor, exist_ok=True)
     A.render_gorunumler(os.path.join(klasor, 'r'), None, 576, 1536, olcek, (0, 0, z), ornek or int(os.environ.get('AVCI_ORNEK', '32')))
+
+
+# ================================================================ YÜZ ve SAÇ (yeni ölçüt: kalın kaş, katmanlı göz, kaynaşık burun, perçem saçı)
+def _kafa_ve_boyun():
+    N = 13
+    halk = []
+    for i in range(N + 1):
+        v = -math.cos(math.pi * i / N)
+        y = K.R_BAS['cy'] + K.R_BAS['ry'] * v
+        rx, rz, cz = K.bas_halka(y)
+        halk.append(A.dikey(y, rx, rz, 0, cz, 2.0))
+    A.loft('kafa', halk, 'ten', 'bas', seg=28, kapak=(False, False))
+    A.loft('boyun', [A.dikey(57.2, 4.4, 4.3, 0, 1.6), A.dikey(61, 4.3, 4.2, 0, 1.7), A.dikey(66, 4.5, 4.4, 0, 2.0)], 'ten', 'bas', seg=14, kontur=False)
+
+
+def goz_yap(yon, gx=6.0, gy=72.2, kadin=False, kapak_kal=0.8, sc=0.84):
+    """Katmanlı göz düğümü: çukurda beyaz, iki tonlu iris, bebek, iki parıltı, kalın koyu üst kapak (dış köşede kıvrık), ince alt kapak."""
+    gx = yon * gx
+    gz = K.yuz_z(gx, gy) - 1.0
+    c = Vector((gx, gy, gz))
+    don = (0, yon * 0.42, 0)
+    Rm = A._don(don)
+    par = []
+
+    def P(o):
+        return c + Rm @ (Vector(o) * sc)
+
+    def k(ad, ofs, r, mat):
+        r = tuple(v * sc for v in r)
+        par.append(A.kure(ad, P(ofs), r, mat, 'bas', don=don, ozel=True, seg=12 if ad == 'beyaz' else 9, halka_sayi=8 if ad == 'beyaz' else 6))
+    k('beyaz', (0, 0, 0), (2.95, 3.75, 1.6), 'goz_beyaz')
+    k('iris', (yon * 0.1, -0.2, 0.45), (2.7, 3.45, 1.25), 'goz_iris')
+    k('iris_ic', (yon * 0.12, -0.45, 0.9), (1.95, 2.55, 1.0), 'goz_iris2')
+    k('bebek', (yon * 0.18, -0.35, 1.3), (1.2, 1.75, 0.8), 'goz_bebek')
+    k('parilti', (-yon * 0.2 + 0.85, 1.35, 1.9), (0.9, 1.0, 0.5), 'goz_beyaz')
+    k('parilti2', (-yon * 0.7, -1.3, 1.7), (0.5, 0.5, 0.4), 'goz_beyaz')
+    # üst kapak: kalın, dışa doğru kalınlaşan
+    ust = [(-yon * 3.0, 0.2, 1.7), (-yon * 1.8, 2.9, 1.9), (yon * 0.4, 3.9, 1.95), (yon * 2.5, 3.0, 1.9), (yon * 3.5, 1.1, 1.7)]
+    par.append(A.tup('kapak', [P(o) for o in ust], lambda t: kapak_kal * (0.55 + 0.6 * t), 'goz_bebek', 'bas', yan=(0, 1, 0), yassi=0.8, n=8, kenar=6,
+                     ozel=True))
+    if kadin:
+        par.append(A.tup('kirpik', [P((yon * 3.3, 1.2, 1.7)), P((yon * 4.5, 1.9, 1.5)), P((yon * 5.5, 3.0, 1.2))], K.uc_yuvarla(0.5), 'goz_bebek', 'bas',
+                         yan=(0, 1, 0), n=4, kenar=5, ozel=True))
+    alt = [(-yon * 2.6, -1.6, 1.6), (-yon * 0.8, -3.3, 1.8), (yon * 1.6, -3.1, 1.7), (yon * 3.0, -1.7, 1.6)]
+    par.append(A.tup('alt', [P(o) for o in alt], lambda t: 0.22, 'kas', 'bas', yan=(0, 1, 0), n=6, kenar=5, ozel=True))
+    A.ozel_birlestir(par, 'goz_sag' if yon > 0 else 'goz_sol', (gx, gy, gz))
+
+
+def bas_yuz_kur(kadin=False, kas_kal=2.1, kas_aci=1.0, agiz_aci=1.0, yanak=True):
+    """Yeni yüz: yanaklı kafa, kalın ifadeli kaş, kaynaşık burun, incelip kalınlaşan gülümseme, iç kıvrımlı kulak, katmanlı göz."""
+    _kafa_ve_boyun()
+    for yon in (-1, 1):
+        # kulak: dış kulak + iç çukur + kıvrım halkası
+        A.kure('kulak', (yon * 13.0, 72.3, 2.2), (1.8, 3.3, 2.7), 'ten', 'bas', don=(0, 0, yon * 0.12), seg=12, halka_sayi=8)
+        A.kure('kulak_ic', (yon * 14.0, 72.1, 2.5), (0.8, 2.0, 1.4), 'ten_koyu', 'bas', seg=8, halka_sayi=6, kontur=False)
+        halka('kulak_kivrim', (yon * 14.3, 72.5, 2.4), 1.2, 2.5, 0.45, 'ten', 'bas', don=(0, yon * 1.5, 0), seg=14, kes=5, kontur=False)
+        if yanak:
+            A.kure('yanak', (yon * 8.4, 67.4, K.yuz_z(yon * 8.4, 67.4, -1.1)), (3.7, 3.2, 2.6), 'ten', 'bas', seg=10, halka_sayi=7, kontur=False)
+        # kaş: kalın, hacimli, dış uç tepeli, iç uç alçak (kas_aci ifade)
+        yol = [(yon * 2.3, 76.6 - 0.3 * (kas_aci - 1)), (yon * 5.6, 78.5 + 0.4 * (kas_aci - 1)), (yon * 9.9, 78.0 - 0.9 * (kas_aci - 1))]
+        A.tup('kas', [(x, y, K.yuz_z(x, y, 0.7)) for x, y in yol], lambda t, r=kas_kal: r * (0.6 + 0.65 * math.sin(math.pi * (t * 0.85 + 0.05))) *
+              (1 - 0.35 * t), 'kas', 'bas', yan=(1, 0, 0), yassi=0.7, genis=1.0, n=8, kenar=8, kontur=False)
+        goz_yap(yon, kadin=kadin)
+    # burun: sırttan uca kaynaşan çıkıntı + burun kanatları
+    nz = lambda y, k: K.yuz_z(0, y, k)
+    A.tup('burun', [(0, 73.4, nz(73.4, 0.1)), (0, 71.2, nz(71.2, 0.7)), (0, 69.5, nz(69.5, 1.5))], lambda t: 0.6 + 0.9 * t, 'ten', 'bas', yan=(1, 0, 0),
+          yassi=0.95, n=6, kenar=7, kontur=False)
+    for yon in (-1, 1):
+        A.kure('burun_kanat', (yon * 1.3, 69.4, nz(69.4, 0.4)), (0.95, 0.85, 0.9), 'ten', 'bas', seg=8, halka_sayi=5, kontur=False)
+    # ağız: uçlarda ince, ortada kalın; köşelerde gülümseme çukuru
+    yol = [(-3.7, 67.3 + (agiz_aci - 1) * 0.8), (-2.0, 65.9), (0.1, 65.4), (2.2, 65.9), (3.9, 67.5 + (agiz_aci - 1) * 0.8)]
+    A.tup('agiz', [(x, y, K.yuz_z(x, y, 0.25)) for x, y in yol], lambda t: 0.18 + 0.5 * math.sin(math.pi * t) ** 0.8, 'agiz', 'bas', yan=(0, 1, 0), yassi=1.0,
+          n=10, kenar=6, kontur=False)
+    A.tup('agiz_alt', [(-1.6, 63.7, K.yuz_z(-1.6, 63.7, 0.1)), (0.3, 63.2, K.yuz_z(0.3, 63.2, 0.1)), (1.8, 63.6, K.yuz_z(1.8, 63.6, 0.1))], lambda t: 0.2,
+          'ten_koyu', 'bas', yan=(0, 1, 0), n=5, kenar=5, kontur=False)
+
+
+def perceme(ad, az, el, boy, en, ca=0.0, ce=0.0, g=0.0, ha=0.0, he=0.0, gom=0.85, out=0.5, yassi=0.8, genis=1.25, n=7, kenar=8, mat='sac'):
+    """Kökten uca incelen ayrık saç perçemi (kontursuz; siluet kontur kütle kabuğundan gelir). K.tutam ile aynı yerleşim, yassı ve geniş kesit."""
+    a, e = math.radians(az), math.radians(el)
+    HC, HR = K.HC, K.HR
+    d = Vector((math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)))
+    p0 = HC + Vector((d.x * HR[0], d.y * HR[1], d.z * HR[2])) * gom
+    nrm = Vector((d.x / HR[0] ** 2, d.y / HR[1] ** 2, d.z / HR[2] ** 2)).normalized()
+    ea = Vector((math.cos(a), 0, -math.sin(a)))
+    ee = Vector((-math.sin(a) * math.sin(e), math.cos(e), -math.cos(a) * math.sin(e)))
+    yer = Vector((0, -1, 0))
+    nok = []
+    for i in range(5):
+        t = i / 4
+        nok.append(p0 + boy * (nrm * out * t + (ea * ca + ee * ce) * t + yer * g * t * t + (ea * ha + ee * he) * t ** 3))
+    rf = lambda t: en * (0.45 + 0.55 * math.sin(math.pi * (0.5 - 0.5 * min(1.0, t * 1.0)) * 1.0)) * (1 - 0.82 * t ** 2.4) + 0.12
+    return A.tup(ad, nok, rf, mat, 'bas', yan=ea, yassi=yassi, genis=genis, n=n, kenar=kenar, kontur=False)
+
+
+def sac_kabuk(NA=28, NR=8, alt_e0=(-26, 38.0, 36), carp=1.0):
+    """Perçemlerin altındaki yumuşak saç kabuğu (remesh/voksel YOK): saç çizgisini izleyen kubbe; siluet kontur kaynağı bu kabuktur."""
+    HC, HR = K.HC, K.HR
+    bm = bmesh.new()
+    satir = [[] for _ in range(NR + 1)]
+    for i in range(NA):
+        az = 2 * math.pi * i / NA
+        c = math.cos(az)
+        e0 = alt_e0[0] + alt_e0[1] * (c ** 1.3 if c > 0 else 0) + (alt_e0[2] * c if c < 0 else 0)
+        for j in range(NR + 1):
+            el = math.radians(e0 + (90 - e0) * (j / (NR - 1)) if j < NR else 90)
+            k = carp
+            if j == 0:
+                el -= math.radians(7)
+                k = 0.9 * carp
+            satir[j].append(HC + Vector((math.sin(az) * math.cos(el) * HR[0] * k, math.sin(el) * HR[1] * (1 if j else 0.95) * k,
+                                         math.cos(az) * math.cos(el) * HR[2] * k)))
+    ust = bm.verts.new(A.G(HC + Vector((0, HR[1] * carp, 0))))
+    vs = [[bm.verts.new(A.G(p)) for p in r] for r in satir[:NR]]
+    for j in range(NR - 1):
+        for i in range(NA):
+            bm.faces.new((vs[j][i], vs[j][(i + 1) % NA], vs[j + 1][(i + 1) % NA], vs[j + 1][i]))
+    for i in range(NA):
+        bm.faces.new((vs[NR - 1][i], vs[NR - 1][(i + 1) % NA], ust))
+    alt = bm.verts.new(A.G(HC - Vector((0, 4.0, 0))))
+    for i in range(NA):
+        bm.faces.new((vs[0][(i + 1) % NA], vs[0][i], alt))
+    return A._nesne('sac_kabuk', bm, 'sac', 'bas', aci=60)
+
+
+def render_kafa(klasor, z=76.0, olcek=44):
+    """Baş yakın çekim: ön ve 3/4 (kafa-on.png, kafa-uc4.png), 640x640."""
+    os.makedirs(klasor, exist_ok=True)
+    A.render_gorunumler(os.path.join(klasor, 'kafa'), {'on': (0, -1, 0), 'uc4': (-1, -1, 0.25)}, 640, 640, olcek, (0, 0, z), int(os.environ.get('AVCI_ORNEK', '32')))

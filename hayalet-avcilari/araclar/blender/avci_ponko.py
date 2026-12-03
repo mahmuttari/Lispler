@@ -109,19 +109,21 @@ def kol_kur(yon):
 def bas_kur():
     Y.kafa(B)
     Y.kulak(B, 72.2)
-    Y.yuz(B, kadin=False, gx=5.9, gy=72.0, gs=0.92, kas_y=76.3, kas_ic=2.4, kas_dis=9.3, kas_aci=1.9, kas_kalin=1.5, agiz_y=65.2, agiz_gen=3.3)
+    Y.yuz(B, kadin=False, gx=5.9, gy=72.0, gs=0.68, kas_y=76.3, kas_ic=2.4, kas_dis=9.3, kas_aci=1.9, kas_kalin=2.1, agiz_y=65.2, agiz_gen=3.3)
     # saç: kafatasını saran kabuk; şapkanın altından alın perçemi, favori, ense
     def alt(a):
         s = min(a, 2 * math.pi - a)
         return 79.8 - 10.4 * Y.sstep(0.42, 1.05, s) - 1.6 * Y.sstep(1.8, 2.7, s) + 0.9 * math.sin(a * 9) * Y.sstep(0.5, 1.0, s)
     Y.sac_kabuk('sac_kabuk', B, 'sac', 85.0, alt, lambda y, a: 1.7 + 0.5 * math.sin(a * 5 + 1) + 0.9 * Y.sstep(1.6, 2.8, min(a, 2 * math.pi - a)),
                 oluk=0.28, oluk_f=15, ny=8)
-    for (x, y, rr) in ((-3.0, 79.6, 2.0), (3.0, 79.8, 2.0)):
-        A.kure('perceme', (x, y, Y.yuz_z(B, x, y, 1.0)), (rr, rr * 1.25, rr * 0.85), 'sac', 'bas', don=(0, 0, 0.35 * (1 if x < 4 else -1)), seg=10, halka_sayi=6)
-    for yon in (-1, 1):
-        A.kure('favori', (yon * 12.1, 71.2, 2.0), (2.5, 4.2, 3.2), 'sac', 'bas', seg=10, halka_sayi=6)
-        A.kure('ense', (yon * 5.8, 69.0, -8.0), (4.6, 3.6, 3.6), 'sac', 'bas', seg=10, halka_sayi=6)
-    A.kure('ense', (0, 68.4, -9.4), (5.2, 3.4, 3.2), 'sac', 'bas', seg=10, halka_sayi=6)
+    for i, aa in enumerate((-0.62, -0.36, -0.1, 0.16, 0.42, 0.66)):     # alın perçemleri (sola taranmış)
+        Y.perceme_yuzey(B, aa, 83.5, 5.6 + (i % 2) * 0.8, k=2.2, flare=1.2, curl=-0.5, r0=1.9, genis=1.5, cekis=0.4)
+    for yon in (-1, 1):                                                   # favoriler
+        Y.perceme_yuzey(B, yon * 1.42, 77.0, 8.5, k=1.8, flare=0.9, curl=yon * 0.2, r0=2.1, genis=1.2)
+        Y.perceme_yuzey(B, yon * 1.15, 78.5, 7.0, k=1.9, flare=0.6, curl=yon * 0.1, r0=1.9, genis=1.2)
+    for i in range(9):                                                    # ense ve yan dalgalı perçemler
+        aa = 1.95 + i * 0.27
+        Y.perceme_yuzey(B, aa, 77.0, 10.5 + (i % 3) * 1.4, k=1.9, flare=2.0, curl=(0.35 if i % 2 else -0.35), r0=2.1, genis=1.4)
 
 
 DY = -3.0     # şapka alçaltma
@@ -161,6 +163,11 @@ def main():
     print('ÜÇGEN (kostüm eklentileri hariç):', A.ucgen_say(('kostum',)), ' hepsi:', A.ucgen_say())
     if 'glb' in bayrak:
         A.disa_aktar('ponko')
+    if 'yuz' in bayrak:
+        os.makedirs(SCRATCH, exist_ok=True)
+        Y.SCR = os.path.dirname(SCRATCH)
+        Y.yuz_render('ponko', ornek=int(os.environ.get('AVCI_ORNEK', '40')))
+        print('YUZ', Y.yuz_levha('ponko', 'MS06', (50, 140, 410, 430), (1140, 140, 1500, 430)))
     if 'render' in bayrak:
         os.makedirs(SCRATCH, exist_ok=True)
         A.render_gorunumler(os.path.join(SCRATCH, 'r'), ornek=int(os.environ.get('AVCI_ORNEK', '24')))

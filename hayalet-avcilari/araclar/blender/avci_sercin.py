@@ -31,9 +31,9 @@ KOSTUM = {
 }
 PALET = dict(KOSTUM[1])
 
-B = Y.Bas(10.8, 10.8, 10.4, 74.2, 2.4, jaw=0.27)
+B = Y.Bas(11.8, 10.9, 10.6, 74.2, 2.4, jaw=0.3)
 HC = Vector((0, 76.0, -1.2))
-HR = (13.6, 13.4, 14.0)
+HR = (14.4, 13.4, 14.0)
 
 GOVDE = [(30.5, 10.0, 6.8, 0.3), (36.0, 10.2, 7.0, 0.4), (43.0, 10.9, 7.3, 0.5), (50.0, 11.7, 7.6, 0.6),
          (55.5, 12.0, 7.2, 0.5), (58.4, 10.0, 6.4, 0.4), (59.8, 6.0, 5.2, 0.4)]
@@ -99,15 +99,15 @@ def kol_kur(yon):
 def bas_kur():
     Y.kafa_kur(B, boyun=(55.5, 65.0), boyun_r=3.7)
     gy = B.cy - 1.0
-    Y.yuz_kur(B, gx=5.2, gdy=-1.0, goz=(2.3, 2.9), goz_don=0.4, kas=[(2.6, gy + 4.8), (5.4, gy + 5.9), (8.4, gy + 4.9)], kas_r=0.8, burun=False,
-              agiz=[(-3.0, B.cy - 7.6), (-1.4, B.cy - 8.6), (0.4, B.cy - 9.0), (2.2, B.cy - 8.5), (3.8, B.cy - 7.0)], agiz_r=0.45)
+    Y.yuz_kur(B, gx=5.7, gdy=-1.0, goz=(2.6, 3.2), goz_don=0.4, kas=[(2.4, gy + 4.7), (5.4, gy + 5.9), (8.8, gy + 4.8)], kas_r=1.45, burun=False,
+              agiz=[(-3.0, B.cy - 7.6), (-1.4, B.cy - 8.6), (0.4, B.cy - 9.0), (2.2, B.cy - 8.5), (3.8, B.cy - 7.0)], agiz_r=0.75)
     # göz çevresi hafif turuncu maske şeridi
     A.tup('maske', [(x, B.cy - 0.3, B.z(x, B.cy - 0.3, 0.1)) for x in (-9.0, -5.0, 0.0, 5.0, 9.0)], lambda t: 1.9, 'maske', 'bas', yan=(0, 1, 0),
           yassi=0.35, genis=1.0, n=9, kenar=6, kontur=False, ozel=True)
     A.ozel_birlestir([o for o in A._ozel if o.name.startswith('maske')], 'maske', (0, B.cy - 0.3, B.z(0, B.cy - 0.3)))
     # küçük turuncu gaga: burun yerinde öne ve aşağı kıvrık koni
     z0 = B.z(0, B.cy - 3.2, 0.2)
-    g = A.kapsul('gaga', (0, B.cy - 3.0, z0 - 1.2), (0, B.cy - 4.6, z0 + 2.4), 3.5, 1.3, 'altin', 'bas', ince=0.85, seg=12, halka_sayi=7, ozel=True, kontur=False)
+    g = A.kapsul('gaga', (0, B.cy - 1.4, z0 - 1.6), (0, B.cy - 6.0, z0 + 3.4), 4.2, 1.5, 'altin', 'bas', genis=1.25, ince=0.9, seg=12, halka_sayi=7, ozel=True, kontur=False)
     A.ozel_birlestir([g], 'gaga', (0, B.cy - 3.8, z0 + 1.0))
 
 
@@ -116,12 +116,21 @@ def sac_kur():
         c = math.cos(az)
         return 6 + 5 * c ** 2.5 if c >= 0 else 6 + 40 * c
     Y.kupu('sac_kupu', HC, HR, e_fn, NA=28, NR=8)
+    for az in range(-56, 57, 14):                       # kâkül: tepeden kaşa inen ayrık, küt uçlu perçemler
+        Y.yuzey_seridi('kakul', HC, HR, az, 78, 8, 1.9, n=9, gom=1.015, genis=1.0, yassi=0.55)
     # arka perde: omuz arasına kadar inen düz, uçları yuvarlak uzun saç
-    hl = [(80.0, 11.0, 10.0, -2.5), (76.0, 12.6, 11.2, -3.2), (74.0, 13.0, 11.4, -3.4), (68.0, 13.8, 11.6, -4.4), (60.0, 14.2, 10.2, -5.6), (53.0, 14.0, 9.2, -5.8), (48.0, 13.0, 8.2, -5.6),
+    hl = [(80.0, 11.8, 10.0, -2.5), (76.0, 13.4, 11.2, -3.2), (74.0, 13.8, 11.4, -3.4), (68.0, 14.6, 11.6, -4.4), (60.0, 14.8, 10.2, -5.6), (53.0, 14.4, 9.2, -5.8), (48.0, 13.2, 8.2, -5.6),
           (45.2, 10.8, 6.6, -5.4), (44.0, 6.0, 4.0, -5.2)]
     A.loft('sac_perde', [A.dikey(y, rx, rz, 0, cz, 2.3) for y, rx, rz, cz in hl], 'sac', 'bas', seg=26, kapak=(False, True))
+    for xx in (-10.5, -7.0, -3.5, 0.0, 3.5, 7.0, 10.5):  # arka perde üzerinde saç telleri (gölge oluklar)
+        yol = []
+        for yy in (76.0, 68.0, 60.0, 53.0, 48.0, 45.6):
+            rx_, rz_, cz_ = Y.ip([(h[0], h[1], h[2], h[3]) for h in hl[::-1]], yy)
+            q = min(abs(xx) / rx_, 0.97)
+            yol.append((xx * (1 + 0.02), yy, cz_ - rz_ * (1 - q ** 2.3) ** (1 / 2.3) - 0.25))
+        A.tup('tel', yol, lambda t: 1.15 * (1 - 0.5 * t ** 3), 'sac', 'bas', yan=(1, 0, 0), yassi=0.5, n=9, kenar=6, kontur=False)
     for yon in (-1, 1):      # yüzü çevreleyen düz yan saç
-        yol = [(yon * 12.2, 76.0, 3.0), (yon * 12.2, 68.0, 4.6), (yon * 12.8, 58.0, 6.6), (yon * 13.2, 48.5, 6.2)]
+        yol = [(yon * 13.4, 76.0, 3.0), (yon * 13.4, 68.0, 4.6), (yon * 13.6, 58.0, 6.6), (yon * 13.8, 48.5, 6.2)]
         A.tup('yan_sac', yol, lambda t: 2.3 * (1 - 0.4 * t ** 3) * min(1, 1.0 - max(0, t - 0.88) * 5) + 0.1, 'sac', 'bas', yan=(1, 0, 0), yassi=0.6, genis=1.0,
               n=8, kenar=8)
 
@@ -174,7 +183,7 @@ def main():
                 if o.get('kostum') == int(k):
                     o['gizli'] = 0
         if os.environ.get('AVCI_KAFA'):
-            A.render_gorunumler(os.path.join(SCRATCH, 'kafa'), {'on': (0, -1, 0), 'yan': (1, 0, 0), 'uc4': (-1, -1, 0.25)}, 640, 640, 52, (0, 0, 70), ornek=24)
+            A.render_gorunumler(os.path.join(SCRATCH, 'kafa'), {'on': (0, -1, 0), 'yan': (1, 0, 0), 'uc4': (-1, -1, 0.25)}, 640, 640, 36, (0, 0, 75), ornek=24)
         else:
             A.render_gorunumler(os.path.join(SCRATCH, 'r'), ornek=24)
 

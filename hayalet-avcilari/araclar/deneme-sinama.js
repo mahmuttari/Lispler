@@ -2126,8 +2126,40 @@
     ozetEl.style.color = bitti ? (s.kaldi ? "#fecaca" : "#bbf7d0") : "#fff";
   }
 
+  // Sınama bitince sonuç sayfanın veri deposuna da yazılır (koleksiyon "sinama", belge "s" + zaman damgası): kullanıcı raporu
+  // kopyalayıp iletemese de Claude okuyabilir. Yöntem araclar/takilma-kaydi.js ile aynı (window.claude.use("db")); depo yoksa sessiz atlanır.
+  // Belge 200 000 karakteri (sınır 256 KiB) aşmaz: uzun hata metinleri kısaltılır.
+  const KAYIT_SINIR = 200000;
+  function sinamaBelgesi(sonuc, sureMs, secenek, filtre) {
+    const belge = {
+      zaman: Date.now(), tarih: new Date().toISOString(),
+      tur: secenek.derinSadece ? "derin" : secenek.derin ? "tam+derin" : "tam", filtre: filtre || null,
+      sureMs: Math.round(sureMs),
+      ozet: { gecti: sonuc.gecti, kaldi: sonuc.kaldi, atlandi: sonuc.atlandi, toplam: sonuc.maddeler.length },
+      ekran: [innerWidth, innerHeight], dpr: devicePixelRatio, ua: navigator.userAgent.slice(0, 160),
+      maddeler: sonuc.maddeler.map((m) => ({ ad: String(m.ad).slice(0, 200), durum: m.durum, not: String(m.not || "") })),
+    };
+    for (const sinir of [1800, 600, 200, 60, 0]) {
+      for (const m of belge.maddeler) m.not = m.not.length > sinir ? m.not.slice(0, sinir) + (sinir ? "…" : "") : m.not;
+      if (JSON.stringify(belge).length <= KAYIT_SINIR) break;
+      belge.kirpildi = sinir;
+    }
+    return belge;
+  }
+  async function sonucuKaydet(sonuc, sureMs, secenek, filtre) {
+    try {
+      const db = window.claude && (await window.claude.use("db"));
+      if (!db) return false;
+      const belge = sinamaBelgesi(sonuc, sureMs, secenek, filtre);
+      const yaz = db.collection("sinama").doc("s" + Date.now().toString(36)).set(belge);
+      await Promise.race([yaz, new Promise((_, red) => setTimeout(() => red(new Error("db zaman aşımı")), 8000))]);
+      return true;
+    } catch (_) { return false; }
+  }
+
   async function calistir(secenek) {
     secenek = secenek || {};
+    const basla = performance.now();
     panelKur();
     panel.style.display = "flex"; liste.textContent = "";
     const filtre = secenek.filtre ? new RegExp(secenek.filtre, "i") : null;
@@ -2194,6 +2226,7 @@
     ozetYaz({ gecti: sonuc.gecti, kaldi: sonuc.kaldi, atlandi: sonuc.atlandi, maddeler: sonuc.maddeler }, true);
     ozetEl.textContent += (filtre ? " (filtreli)" : "");
     if (dugme) dugme.textContent = "🧪 " + sonuc.gecti + "/" + sonuc.maddeler.length + (sonuc.kaldi ? " ❌" : " ✅");
+    sonuc.kaydedildi = await sonucuKaydet(sonuc, performance.now() - basla, secenek, secenek.filtre || null);
     return sonuc;
   }
 

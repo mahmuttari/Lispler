@@ -2712,16 +2712,16 @@
    "surumler": [
     {
      "dosya": "sfx/oyun/lose-1.m4a",
-     "istem": "a game over sad descending wobbly trombone womp womp, cute and gentle",
-     "uretilen_sure": 2.5,
-     "en_cok_sure": 1.9,
+     "istem": "Suno: game over jingle (piano, strings, celesta)",
+     "uretilen_sure": 37.4,
+     "en_cok_sure": 7.3,
      "olcum": {
-      "sure": 1.904,
-      "tepe": 0.716,
-      "rms_db": -14.3,
-      "bas_sessizlik_ms": 0.6,
-      "baskin_hz": 523,
-      "bayt": 16812
+      "sure": 7.3,
+      "tepe": 0.782,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 4.5,
+      "baskin_hz": 124,
+      "bayt": 90060
      }
     }
    ]

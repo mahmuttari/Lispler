@@ -320,6 +320,7 @@ function kopruGuncelle(dt, yurudu) {
     }
     return;
   }
+  if (game._aracIci) { game._kopruDurma = 0; game._kopruUyardi = false; return; } // KPR3: tankın içindeki oyuncu köprüde sallanmaz/düşmez (tank ağır; sürerken ya da dururken)
   const k = !p.dead && koprudeki(p.x, p.y);
   if (!k || enYakinSu(p.x, p.y).d >= 0) { game._kopruDurma = 0; game._kopruUyardi = false; return; }
   game._kopruDurma = yurudu ? Math.max(0, game._kopruDurma - dt * 2) : game._kopruDurma + dt;

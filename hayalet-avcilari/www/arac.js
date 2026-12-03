@@ -73,15 +73,28 @@ function aracOran() { return aracTank ? Math.max(0, aracTank.hp) / aracTank.maxH
 function aracHasarSeviyesi(oran) { return oran < ARAC.ATES_ESIK ? 2 : oran < ARAC.DUMAN_ESIK ? 1 : 0; }
 function aracBossCarpan(g) { return g && g.isBoss ? ARAC_BOSS_CARPAN : 1; }
 
-// Tank (ve onun gibi yarıçaplı gövde) bu noktaya girebilir mi: duvar/bina, lav, su, diken, köprü güvertesi ve köprü korkuluğu yasak
+// Tank (ve onun gibi yarıçaplı gövde) bu noktaya girebilir mi: duvar/bina, lav, su, diken yasak.
+// Köprü (KPR3): tankın gövdesi (çap 60) güverteden dar ya da ona yakın olduğundan köprüde gövde yerine MERKEZ güverte
+// şeridine sıkıştırılır: koprudeMi(x, y, r) şeridi göl köprüsünde KOPRU.serbest (18), geçit köprüsünde güverte yarısı eksi r (~18)
+// kadardır. Merkez bu şeritteyken (köprünün boyuna ekseninde) su ve yan kuleler sayılmaz; merkez şeritten çıkarsa su/korkuluk
+// normal yasaktır, yani tank yandan düşmez ve korkuluğun içinden geçmez. Duvar denetimi köprüde küçük yarıçapla yapılır
+// (gövde güverteden taşar ama kıyıdaki engellere değmez); kapalı köprü kapısı ise tam yarıçapla durdurur.
+const ARAC_KOPRU_DUVAR_R = 8;
 function aracYuruyebilir(x, y, r) {
   if (typeof game === "undefined" || !game.worldW) return false;
   if (x < r + 12 || y < r + 12 || x > game.worldW - r - 12 || y > game.worldH - r - 12) return false;
+  const kopruda = typeof koprudeMi === "function" && koprudeMi(x, y, r);
+  if (kopruda) {
+    if (typeof yolculukKopruKapaliNokta === "function" && yolculukKopruKapaliNokta(x, y, r)) return false; // kilitli kapı tankı da durdurur
+    if (typeof collidesWalls === "function" && collidesWalls(x, y, Math.min(r, ARAC_KOPRU_DUVAR_R))) return false;
+    if (typeof collidesLavas === "function" && collidesLavas(x, y, r)) return false;
+    if (typeof collidesSpikes === "function" && collidesSpikes(x, y, r)) return false;
+    return true;
+  }
   if (typeof collidesWalls === "function" && collidesWalls(x, y, r)) return false;
   if (typeof collidesLavas === "function" && collidesLavas(x, y, r)) return false;
   if (typeof collidesWaters === "function" && collidesWaters(x, y, r)) return false;
   if (typeof collidesSpikes === "function" && collidesSpikes(x, y, r)) return false;
-  if (typeof koprudeMi === "function" && koprudeMi(x, y, r + 12)) return false;
   if (typeof kopruYanEngel === "function" && kopruYanEngel(x, y, r)) return false;
   return true;
 }
@@ -593,8 +606,12 @@ function aracCiz(ctx) {
   const kuvvet = T.geriT > 0 ? T.geriT / 0.22 : 0;
   const durum = { govdeA: T.govdeA, taretA: T.taretA, tekerA: T.tekerA, paletFaz: T.paletFaz, kararma: T.kararma, kizil, taretYok: false, taretOf: null, govdeYok: false, geriTepme: kuvvet * 3.2 };
   let cizildi = false;
+  // KPR3: geçit köprüsünün kemerinde tank da yükselir (yalnız çizim); köprü zaten tankın altında, tank sonradan çizilir
+  const yuk = typeof kopruYukselti === "function" ? kopruYukselti(T.x, T.y) : 0;
+  if (yuk) { ctx.save(); ctx.translate(0, -yuk); }
   if (window.Arac3D && window.Arac3D.hazir) cizildi = window.Arac3D.ciz(ctx, T.x, T.y, ARAC.OLCEK, durum);
   if (!cizildi) aracYedekCiz(ctx, T, kizil);
+  if (yuk) ctx.restore();
   // park halinde vurgu halkası (yakınsa binme ipucu)
   if (T.durum === "park" && aracYakin() && !aracAz()) {
     ctx.save(); ctx.globalAlpha = 0.45 + 0.25 * Math.sin(now / 220); ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);

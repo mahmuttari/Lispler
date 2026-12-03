@@ -277,7 +277,7 @@ try {
     game.lavas = [{ x: cx + 140, y: cy - 150, w: 200, h: 300 }]; game.inputDir = { x: 1, y: 0 }; __ilerle(5);
     const lav = { x: T.x - cx, giriyor: collidesLavas(T.x, T.y, ARAC.R) };
     T.x = P.x = cx; T.y = P.y = cy; T.govdeA = 0; T.hiz = 0; game.lavas = [];
-    game.waters = [{ x: cx + 140, y: cy - 150, w: 200, h: 300 }]; __ilerle(5);
+    game.waters = [{ x: cx + 140, y: cy - 150, w: 200, h: 300 }]; game.kopruler = []; game._kopruSular = game.waters; __ilerle(5); // köprüsüz göl (KPR3: köprülü gölden tank geçer)
     const su = { x: T.x - cx, giriyor: collidesWaters(T.x, T.y, ARAC.R) };
     T.x = P.x = cx; T.y = P.y = cy; T.govdeA = 0; T.hiz = 0; game.waters = [];
     game.walls = [{ x: cx + 140, y: cy - 150, w: 200, h: 300 }]; __ilerle(5);
@@ -289,15 +289,78 @@ try {
     for (const k of ['lav', 'su', 'duvar']) { assert.equal(engel[k].giriyor, false, k); assert.ok(engel[k].x > 40 && engel[k].x < 140, `${k} x ${engel[k].x}`); }
     assert.equal(engel.hp, 5);
   });
+  // KPR3: tank köprüden geçer (göl ip köprüsü): merkez güverte şeridine sıkışır, korkuluktan/yandan geçmez
   const kopru = await p.evaluate(() => {
-    __sahne(); const cx = game.worldW / 2, cy = game.worldH / 2;
-    const orijinal = window.koprudeMi; window.koprudeMi = (x, y) => Math.abs(x - (cx + 200)) < 60;
-    const guverte = aracYuruyebilir(cx + 200, cy, ARAC.R);
-    const yan = aracYuruyebilir(cx - 200, cy, ARAC.R);
-    window.koprudeMi = orijinal;
-    return { guverte, yan };
+    const P = __sahne(); __bin(); const T = aracTank; const cx = game.worldW / 2, cy = game.worldH / 2;
+    game.waters = [{ x: cx - 150, y: cy - 110, w: 300, h: 220 }]; kopruleriKur();
+    const k = game.kopruler[0]; if (!k) return { yok: true };
+    const eksen = (s, e) => (k.yatay ? { x: s, y: k.c + e } : { x: k.c + e, y: s });
+    const en = (t) => (k.yatay ? t.y : t.x) - k.c, boy = (t) => (k.yatay ? t.x : t.y);
+    const dir = (i) => (k.yatay ? { x: i, y: 0 } : { x: 0, y: i });
+    const koy = (s, e, a) => { const q = eksen(s, e); T.x = P.x = q.x; T.y = P.y = q.y; T.govdeA = a; T.hiz = 0; };
+    const ac = (i) => (k.yatay ? (i > 0 ? 0 : Math.PI) : (i > 0 ? Math.PI / 2 : -Math.PI / 2));
+    const r = { yatay: k.yatay, serbest: KOPRU.serbest };
+    const gec = (i, e0) => {
+      koy(i > 0 ? k.a - 50 : k.b + 50, e0, ac(i)); game.inputDir = dir(i);
+      let enBuyuk = 0, suUstunde = false;
+      __ilerle(14, () => { enBuyuk = Math.max(enBuyuk, Math.abs(en(T))); if (collidesWaters(T.x, T.y, 1)) suUstunde = true; });
+      game.inputDir = { x: 0, y: 0 };
+      return { bitti: i > 0 ? boy(T) > k.b + 20 : boy(T) < k.a - 20, enBuyuk: +enBuyuk.toFixed(1), suUstunde, dusus: !!game.player.dusus };
+    };
+    r.ileri = gec(1, 6); r.geri = gec(-1, -9);
+    // ortada dur: oyuncu tankın içindeyken sallanıp suya düşmez (KOPRU.dusme sn'den uzun beklenir)
+    koy((k.a + k.b) / 2, 0, ac(1)); game.player.invuln = 1e9; __ilerle(KOPRU.dusme + 1.5);
+    r.durunca = { dusus: !!game.player.dusus, durma: game._kopruDurma, hala: Math.abs(boy(T) - (k.a + k.b) / 2) < 1 };
+    // yana bas: korkuluktan/yandan geçilmez (merkez şeritte kalır, suya binmez)
+    koy((k.a + k.b) / 2, 0, k.yatay ? Math.PI / 2 : 0); game.inputDir = k.yatay ? { x: 0, y: 1 } : { x: 1, y: 0 }; __ilerle(6);
+    r.yan = { en: +en(T).toFixed(1) }; game.inputDir = k.yatay ? { x: 0, y: -1 } : { x: -1, y: 0 }; __ilerle(12); r.yan.en2 = +en(T).toFixed(1);
+    game.inputDir = { x: 0, y: 0 };
+    // doğrudan: şeridin yanı (korkuluk dışı, su üstü) yasak; şerit içi serbest; kıyıda su yasak
+    const orta = (k.a + k.b) / 2;
+    r.dogrudan = { serit: aracYuruyebilir(eksen(orta, 0).x, eksen(orta, 0).y, ARAC.R), yan: aracYuruyebilir(eksen(orta, KOPRU.serbest + 12).x, eksen(orta, KOPRU.serbest + 12).y, ARAC.R),
+      yanEksi: aracYuruyebilir(eksen(orta, -(KOPRU.serbest + 12)).x, eksen(orta, -(KOPRU.serbest + 12)).y, ARAC.R) };
+    return r;
   });
-  sina('9) köprü güvertesi tank için kapalı', () => { assert.equal(kopru.guverte, false); assert.equal(kopru.yan, true); });
+  sina('9) KPR3 tank göl köprüsünden iki yönde geçer (şeritte kalır, suya düşmez, üstünde durunca da düşmez)', () => {
+    if (kopru.yok) throw new Error('köprü kurulamadı');
+    for (const y of ['ileri', 'geri']) { assert.equal(kopru[y].bitti, true, `${y} ${JSON.stringify(kopru[y])}`); assert.ok(kopru[y].enBuyuk <= kopru.serbest + 1, `${y} ${kopru[y].enBuyuk}`); assert.equal(kopru[y].suUstunde, true, `${y} su üstünden geçmeli`); assert.equal(kopru[y].dusus, false); }
+    assert.equal(kopru.durunca.dusus, false); assert.equal(kopru.durunca.durma, 0); assert.equal(kopru.durunca.hala, true);
+  });
+  sina('9) KPR3 tank köprü korkuluğundan geçemez, yandan suya düşmez', () => {
+    assert.ok(Math.abs(kopru.yan.en) <= kopru.serbest + 1, JSON.stringify(kopru.yan)); assert.ok(Math.abs(kopru.yan.en2) <= kopru.serbest + 1, JSON.stringify(kopru.yan));
+    assert.equal(kopru.dogrudan.serit, true); assert.equal(kopru.dogrudan.yan, false); assert.equal(kopru.dogrudan.yanEksi, false);
+  });
+  // KPR3: geçit köprüsü (yolculuk nehri): kilitli kapı tankı da durdurur, açılınca geçer; yan kuleler/korkuluk geçilmez
+  const gecit = await p.evaluate(() => {
+    save.playerName = save.playerName || 'Deniz'; startGame(); game.paused = false; game.running = true; game.spawnTimer = 1e9; game.bot = null; game.bossSpawnTimer = 1e9;
+    const k = (game.kopruler || []).find((x) => x.su && x.su.gecit);
+    if (!k) return { yok: true };
+    game.ghosts = []; game.pickups = []; game.projectiles = []; game.enemyProjectiles = []; game.effects = []; game.particles = []; game.pet = null;
+    const P = game.player; P.dead = false; P.invuln = 1e9; P.hp = 5; P.maxHp = 5;
+    const T = aracKur(true); if (!T) return { yok: 'tank' };
+    P.x = T.x + 30; P.y = T.y + 10; if (!aracBin()) return { yok: 'bin' };
+    const eksen = (s, e) => (k.yatay ? { x: s, y: k.c + e } : { x: k.c + e, y: s });
+    const boy = (t) => (k.yatay ? t.x : t.y), en = (t) => (k.yatay ? t.y : t.x) - k.c;
+    const koy = (s, e) => { const q = eksen(s, e); T.x = P.x = q.x; T.y = P.y = q.y; T.govdeA = k.yatay ? 0 : Math.PI / 2; T.hiz = 0; };
+    const dir = k.yatay ? { x: 1, y: 0 } : { x: 0, y: 1 };
+    const r = { yatay: k.yatay, sira: k.sira, a: k.a, b: k.b };
+    game.kopruAcik = new Array(game._yolculukDuzen.zones.length).fill(false);
+    koy(k.a - 70, 5); game.inputDir = dir; __ilerle(8);
+    r.kapaliDurdu = boy(T) < k.a + 5; r.kapaliBoy = Math.round(boy(T) - k.a);
+    game.kopruAcik[k.sira] = true;
+    let enBuyuk = 0; __ilerle(14, () => { enBuyuk = Math.max(enBuyuk, Math.abs(en(T))); });
+    r.acikGecti = boy(T) > k.b + 20; r.enBuyuk = +enBuyuk.toFixed(1); r.yariCap = Math.round(yolculukKopruYurumeYari(ARAC.R)); r.suda = collidesWaters(T.x, T.y, 1);
+    game.inputDir = { x: 0, y: 0 };
+    const orta = (k.a + k.b) / 2, yari = yolculukKopruYurumeYari(ARAC.R);
+    r.dogrudan = { serit: aracYuruyebilir(eksen(orta, 0).x, eksen(orta, 0).y, ARAC.R), yan: aracYuruyebilir(eksen(orta, yari + 14).x, eksen(orta, yari + 14).y, ARAC.R) };
+    return r;
+  });
+  if (process.env.KPR3_AYRINTI) console.log(JSON.stringify(gecit), JSON.stringify(kopru));
+  sina('9) KPR3 kilitli köprü kapısı tankı durdurur; açılınca geçer; korkuluk dışı kapalı', () => {
+    if (gecit.yok) return; // bu haritada nehir geçidi/tank yoksa denenecek köprü de yok
+    assert.equal(gecit.kapaliDurdu, true, JSON.stringify(gecit)); assert.equal(gecit.acikGecti, true, JSON.stringify(gecit));
+    assert.ok(gecit.enBuyuk <= gecit.yariCap + 1, JSON.stringify(gecit)); assert.equal(gecit.dogrudan.serit, true); assert.equal(gecit.dogrudan.yan, false);
+  });
 
   // ---------------- 10) çizim ve durumlar ----------------
   const cizim = await p.evaluate(() => {

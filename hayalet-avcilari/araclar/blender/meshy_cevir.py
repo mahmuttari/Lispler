@@ -6,9 +6,9 @@
 
 Hat (hepsi genel; karaktere özgü ayarlar AYAR sözlüğünde):
   1. İçe aktar, animasyonu ve fazla ağları at, normalleri ve duruşu sıfırla (dinlenme/A-poz).
-  2. FAZLA PARMAK: her elde parmakları GEOMETRİYLE ayırır (bileğe uzaklığı eşikten büyük, kemik ailesine ağır bağlı köşelerin bağlı
-     bileşenleri); en dışa bakan ve en üstte biten bileşen fazla parmaktır (kemik adına güvenilmez: Meshy parmak kemiklerini
-     karıştırıyor). Yüzleri silinir, delik kapatılır, UV kapatma yüzlerine komşu doku koordinatından verilir (boyasız).
+  2. FAZLA PARMAK: yalnız GEOMETRİYLE bulunur (kemik adı ya da parmak kemiği yok sayılır; el tek kemik olabilir). Elin ekseninden dışa
+     en çok çıkıntı yapan köşeden başlayıp, parmak boyunu (parmak_boy) aşmayan bağlı çıkıntı bileşeni fazla parmaktır. Yüzleri silinir,
+     delik kapatılır, UV kapatma yüzlerine komşu doku koordinatından verilir (boyasız).
   3. DURUŞ: A-pozdaki kollar sözleşmenin dinlenme duruşuna (kol_aci) indirilir, bacaklar dik yapılır (ayak yönü korunur);
      armatür değiştiricisi uygulanır (deformasyon pişer). Ölçek ve zemin: boy -> oyun birimi, ayak tabanı y=0, kalça z=0 çevresi.
   4. PARÇALAMA: her yüz, köşelerinin en ağır kemiğinin sözleşme eklemine atanır; eklem başına sert ağ m_<eklem>. Eklem sınırlarında
@@ -182,41 +182,56 @@ def omurga_agirlik(ana):
     return [{gn[g.group]: g.weight for g in v.groups} for v in ana.data.vertices]
 
 
-PARMAKLAR = ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky')
-
-
-def fazla_parmak_bul(ana, arm, yan):
-    """Fazla parmağın köşeleri. Meshy parmak kemiklerini karıştırır (kemik ADI güvenilmez) ama kemik zincirlerinin KONUMU doğrudur:
-    beş parmak zincirinden (baş 1 -> uç 4) en çok dışa bakanı (zincir yönünün elin dışına bileşeni) fazla parmaktır; normal parmaklar
-    aşağı sarkar. Köşeleri: o zincirin kemiklerine en ağır bağlı olanlar. Doğrulama: köşelerin hepsi zincire 5 cm içinde olmalı."""
+def fazla_parmak_bul(ana, arm, yan, parmak_boy=0.075):
+    """Fazla parmağın köşeleri; yalnız GEOMETRİYE dayanır (parmak kemiği ya da kemik adı yok: Meshy'nin el kemiği tek olabilir).
+    Normal parmaklar elin ekseni boyunca aşağı sarkar; fazla parmak eksenden DIŞA doğru çıkıntı yapar. El köşeleri = en ağır kemiği
+    bu yanın el kemiği olanlar. Çıkıntının ucu = eksene dik, elden dışa doğru en uzak köşe. Oradan, dışa eşiği (oc) adım adım
+    indirilir; uçu içeren bağlı bileşen büyür. Bileşenin boyu (herhangi bir eksende) parmak_boy'u aşınca bileşen avuca/parmak
+    sırasına kaynamıştır: bir önceki eşikteki bileşen fazla parmaktır. Doğrulama: bileşen en az 6 köşe ve boy <= parmak_boy."""
     me = ana.data
-    on = {1: 'Left', -1: 'Right'}[yan]
-    zincir = {}
-    for f in PARMAKLAR:
-        h = [kemik_bul(arm, f'Hand{f}{i}', yan).head.copy() for i in (1, 2, 3, 4)]
-        v = h[3] - h[0]
-        zincir[f] = (h, v.x * yan / max(1e-6, v.length), h[3].z)
-    sec = max(zincir, key=lambda f: zincir[f][1])
-    oran = zincir[sec][1]
-    if oran < 0.5:
-        raise SystemExit(f'fazla parmak seçilemedi (yan {yan}); zincir dışa oranları: ' + str({f: round(z[1], 2) for f, z in zincir.items()}))
-    adlar = {f'{on}Hand{sec}{i}' for i in (1, 2, 3, 4)}
-    agirlik = omurga_agirlik(ana)
-    koseler = set()
-    for i, w in enumerate(agirlik):
-        if w and temel(max(w, key=w.get)) in adlar:
-            koseler.add(i)
-    h = zincir[sec][0]
-    uzak = 0.0
-    for i in koseler:
-        c = me.vertices[i].co
-        d = min((c - h[j]).length for j in range(4))
-        uzak = max(uzak, d)
-    bilgi = {'parmak': sec, 'oran': round(oran, 2), 'koseler': len(koseler), 'en_uzak_cm': round(uzak * 100, 1),
-             'oranlar': {f: round(z[1], 2) for f, z in zincir.items()}}
-    if not koseler or uzak > 0.06:
-        raise SystemExit(f'fazla parmak doğrulanamadı: {bilgi}')
-    return koseler, bilgi
+    gn = {g.index: g.name for g in ana.vertex_groups}
+    el = {v.index for v in me.vertices if v.groups and yan_ve_tur(gn[max(v.groups, key=lambda g: g.weight).group]) == ('el', yan)}
+    hb = kemik_bul(arm, 'Hand', yan)
+    h, t = hb.head.copy(), hb.tail.copy()
+    ax = (t - h).normalized()
+    dis = Vector((yan, 0, 0))
+    dis = (dis - ax * dis.dot(ax)).normalized()
+    adj = {}
+    for p in me.polygons:
+        for a in p.vertices:
+            adj.setdefault(a, set()).update(b for b in p.vertices if b != a)
+    aday = [i for i in el if (me.vertices[i].co - h).dot(ax) > 0.04]
+    if not aday:
+        raise SystemExit(f'fazla parmak: el köşesi yok (yan {yan})')
+    uc = max(aday, key=lambda i: (me.vertices[i].co - h).dot(dis))
+    o_uc = (me.vertices[uc].co - h).dot(dis)
+
+    def bilesen(oc):
+        comp, st = {uc}, [uc]
+        while st:
+            u = st.pop()
+            for w in adj.get(u, ()):
+                if w in el and w not in comp and (me.vertices[w].co - h).dot(dis) > oc:
+                    comp.add(w)
+                    st.append(w)
+        return comp
+
+    def boy(comp):
+        cs = [me.vertices[i].co for i in comp]
+        return max(max(c[k] for c in cs) - min(c[k] for c in cs) for k in range(3))
+
+    onceki, oc_onceki = {uc}, o_uc
+    for k in range(1, 60):
+        oc = o_uc - 0.002 * k
+        comp = bilesen(oc)
+        if boy(comp) > parmak_boy:
+            break
+        onceki, oc_onceki = comp, oc
+    bilgi = {'uc_dis_cm': round(o_uc * 100, 1), 'kesit_dis_cm': round(oc_onceki * 100, 1), 'koseler': len(onceki),
+             'boy_cm': round(boy(onceki) * 100, 1)}
+    if len(onceki) < 6 or o_uc < 0.04:
+        raise SystemExit(f'fazla parmak doğrulanamadı (yan {yan}): {bilgi}')
+    return onceki, bilgi
 
 
 def fazla_parmak_sil(ana, arm, yan, kes=None):
@@ -270,6 +285,28 @@ def fazla_parmak_sil(ana, arm, yan, kes=None):
                 break
     if ters:
         bmesh.ops.reverse_faces(bm, faces=ters)
+    # kapak: halka düzlemsel değildir; çokgen üçgenlenince kıvrılıp koyu kanatlar yapıyordu. Merkeze dışa doğru hafif tepe (poke) ile
+    # koni biçimli kapak yapılır, sonra halka ve merkez gevşetilir (yumuşak, parmaksız bir eklem kıvrımı).
+    if yeni:
+        bm.normal_update()
+        el_basi = kemik_bul(arm, 'Hand', yan).head
+        halka_v = {v for f in yeni for v in f.verts}
+        pk = bmesh.ops.poke(bm, faces=[f for f in yeni if f.is_valid], offset=0.0, center_mode='MEAN')
+        merkezler = list(pk['verts'])
+        for c in merkezler:
+            n = sum((f.normal for f in c.link_faces), Vector())
+            dis = c.co - el_basi
+            hal = [v for v in halka_v if v.is_valid and v is not c]
+            ort = sum((v.co for v in hal), Vector()) / max(1, len(hal))
+            r = max((v.co - ort).length for v in hal) if hal else 0.01
+            yon = (ort - el_basi).normalized()
+            c.co = ort + yon * (0.35 * r)          # dışa doğru tepe
+        bm.normal_update()
+        yeni = [f for c in merkezler for f in c.link_faces]
+        smooth_v = list(halka_v | set(merkezler))
+        for _ in range(4):
+            bmesh.ops.smooth_vert(bm, verts=smooth_v, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        bm.normal_update()
     # doku: kapatma yüzleri komşu ten dokusundan tek bir noktayı alır (düz ten rengi; yeni boya yok)
     uv = bm.loops.layers.uv.active
     if uv and yeni:
@@ -328,6 +365,8 @@ def durus_ver(arm, a):
         ayak_don = ft.matrix.to_3x3().copy()
         tb = math.radians(a['bacak_aci'])
         don_y(ub, ub.head.copy(), yan * (duz_aci(dz.head - ub.head, yan) - tb))
+        v = dz.head - ub.head                      # uyluk da yan görünüşte dik (diz kalçanın tam altında)
+        don_x(ub, ub.head.copy(), math.atan2(-v.y, -v.z))
         don_y(dz, dz.head.copy(), yan * (duz_aci(ft.head - dz.head, yan) - tb))
         # yan görünüşte de baldır dik: bilek dizin tam altına gelir (IK zinciri ve kemik doğrultusu düşey ister)
         v = ft.head - dz.head
@@ -482,8 +521,10 @@ def parca_ag(me, yuzler, oz, ad, normaller, icer=0.1):
     kat = bm.verts.layers.float_vector.new('nrm_')     # katman eklemek BMVert başvurularını geçersiz kılar: önce eklenir
     bm.verts.ensure_lookup_table()
     bm.faces.ensure_lookup_table()
-    sil = [f for f in bm.faces if f.index not in yuzler]
     oz_v = {v for f in bm.faces if f.index in oz for v in f.verts}
+    # köşelerinin hepsi parçanın kendi yüzlerine değen etek yüzü içeri çekilemez (kendi köşeleri oynatılamaz): komşu parçanın aynı
+    # yüzüyle çakışıp koyu (z-savaşı/kendi gölgesi) yama yapar; böyle yüz etekten çıkarılır (komşu parça zaten çiziyor).
+    sil = [f for f in bm.faces if f.index not in yuzler or (f.index not in oz and all(v in oz_v for v in f.verts))]
     ic = [v for f in bm.faces if f.index in yuzler and f.index not in oz for v in f.verts if v not in oz_v]
     for v in bm.verts:
         v[kat] = normaller[kaynak_anahtar(v.co)]
@@ -659,8 +700,7 @@ def main():
     for yan in (1, -1):
         for ad in ('Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot'):
             kemik_baslari[(ad, yan)] = kemik_bul(arm, ad, yan).head.copy()
-        for ad in ('Index1', 'Middle1', 'Ring1', 'Pinky1', 'Thumb1'):
-            kemik_baslari[('Hand' + ad, yan)] = kemik_bul(arm, 'Hand' + ad, yan).head.copy()
+        kemik_baslari[('HandTail', yan)] = kemik_bul(arm, 'Hand', yan).tail.copy()
     for ad in ('Hips', 'Neck', 'Head'):
         kemik_baslari[(ad, 0)] = kemik_bul(arm, ad, 0).head.copy()
     pm = pisir(ana)
@@ -725,8 +765,7 @@ def main():
         y = hit[0].y if hit[0] else (T @ Vector((0, -0.12, 0))).y
         A.bos(ad, (round(p0.x, 3), round(p0.z, 3), round(-y - 0.5, 3)), 'bas')
     W = E[('Hand', 1)]
-    ort = (E[('HandPinky1', 1)] + E[('HandRing1', 1)] + E[('HandIndex1', 1)]) / 3
-    A.bos('silah_tutamak', oyun(W + (ort - W) * 0.5), 'elSag')
+    A.bos('silah_tutamak', oyun(W + (E[('HandTail', 1)] - W) * 0.25), 'elSag')   # avuç ortası: bilekten el kemiği boyunun dörtte biri
     A.bitir(kontur_kalin=a['kontur_kalin'], kontur_oran=a['kontur_oran'])
     # ham ağ, armatür ve ham malzeme/dokular çıkışa girmez
     bpy.data.objects.remove(ana)

@@ -118,6 +118,11 @@ shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-oto
 _t = open(_ix, encoding='utf-8').read()
 if 'deneme-oto.js' not in _t:
     open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="deneme-guc.js"></script>', '<script src="deneme-guc.js"></script>\n<script src="deneme-oto.js"></script>', 1))
+# Tam işlev sınaması (yalnız deneme): sol üstte 🧪 Sına düğmesi; oyunun bütün işlevlerini sırayla dener, rapor paneli gösterir
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-sinama.js'), os.path.join(HEDEF, 'deneme-sinama.js'))
+_t = open(_ix, encoding='utf-8').read()
+if 'deneme-sinama.js' not in _t:
+    open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="deneme-oto.js"></script>', '<script src="deneme-oto.js"></script>\n<script src="deneme-sinama.js"></script>', 1))
 # Artifact sürümü en çok 511 dosya taşır: denemede ElevenLabs oyun seslerinin (sfx/oyun) yalnız 1. sürümü kalır (-2 ... -12 hepsi silinir), ses-sentez.js
 # sürüm sayıları 1'e indirilir (oyunun kendisi 2-3 sürümü kullanır; deneme yalnız dinleme/akış içindir).
 import re as _re

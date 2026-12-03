@@ -15,6 +15,9 @@ CIKTI = os.path.join(KOK, 'www', 'sfx', 'oyun')
 KAYIT = os.path.join(KOK, 'araclar', 'sfx-oyun-kayit.json')
 SR = 44100
 ORTAK = ', short clean game sound effect for a cute cozy cartoon kids game, friendly, not scary, no music, no voice'
+# Başka araçla üretilen dosyalar (kullanıcı, 3 Aralık 2026: kaybetme müziği Suno'dan): kayıtları korunur, bu betik onları
+# yeniden üretmez ve istemlerini ezmez; --olc yalnız ölçümü günceller.
+HARICI = {'lose'}
 # ad: (öncelik grubu, [(üretilen_süre, kes_süre, istem), ...]); sürüm sayısı = liste uzunluğu
 S = {
  # sık çalanlar: 3 sürüm
@@ -204,6 +207,7 @@ S = {
  'levelUp': ('c', [(1.8, 1.40, 'a level up fanfare, cheerful rising little arpeggio with sparkle, game')]),
  'win': ('c', [(2.5, 2.10, 'a victory jingle, cheerful short triumphant fanfare with sparkles, level complete')]),
  'lose': ('c', [(2.5, 1.90, 'a game over sad descending wobbly trombone womp womp, cute and gentle')]),
+ # SFX5: 'lose' artık Suno ezgisi (HARICI); bu istem yalnız tarihçe, ElevenLabs'le yeniden üretilmez
  'guc': ('c', [(1.5, 1.20, 'a power up activated, rising energy whoosh with sparkly chimes, magical')]),
  'kasirga': ('c', [(2.5, 2.20, 'a whirling tornado wind swirl, rising and falling gusts, cartoon storm')]),
  'sifa': ('c', [(1.2, 0.95, 'a healing spell, soft glowing twinkles and gentle warm chime, restoring health')]),
@@ -607,6 +611,8 @@ def kayit_oku():
 def kayit_yaz(k):
     # sürüm sayıları ve gruplar tarifler tablosundan (S) yenilenir
     for ad, (grup, surumler) in S.items():
+        if ad in HARICI and ad in k['sesler']:
+            continue
         e = k['sesler'].setdefault(ad, {})
         e['grup'] = grup
         e['surum_sayisi'] = len(surumler)
@@ -673,6 +679,8 @@ def main():
             yol = os.path.join(CIKTI, dosya + '.m4a')
             if yeniden and dosya not in yeniden:
                 continue
+            if ad in HARICI and not yalniz_olc:
+                print(dosya, 'başka araçla üretildi (HARICI), atlandı'); continue
             if not yalniz_olc and (dosya in yeniden or not os.path.exists(yol)):
                 try:
                     mp3 = uret(d, ist)

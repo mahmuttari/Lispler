@@ -38,7 +38,7 @@ const BEKLENEN = {
   guc: 0.10, sifa: 0.07, gorunmez: 0.07, su: 0.10, kopru: 0.10, timsahCik: 0.10,
 };
 const ARAYUZ = { click: 3, toast: 2, buy: 2, unlock: 1, levelUp: 1, win: 1, lose: 1, boss: 1, bossDie: 1 };
-const ARAYUZ_OZET = { 'click-1': '1da68835fff5c454', 'click-2': '0537fb342af220ec', 'click-3': '8fb5dfdb049072d8', 'toast-1': '31c8b9b5a9229668', 'toast-2': 'eb4b2c764737c038', 'buy-1': '1da74797fff2ed0f', 'buy-2': '8f711efd5b78181e', 'unlock-1': 'fa40eacdd502a641', 'levelUp-1': '66e75b9975f1df0a', 'win-1': 'b33ff2d9f9851638', 'lose-1': 'ae2c1559a8005d7c', 'boss-1': 'fbd72b6ba0e125dc', 'bossDie-1': '3e8f2215ffbdd07b' };
+const ARAYUZ_OZET = { 'click-1': '1da68835fff5c454', 'click-2': '0537fb342af220ec', 'click-3': '8fb5dfdb049072d8', 'toast-1': '31c8b9b5a9229668', 'toast-2': 'eb4b2c764737c038', 'buy-1': '1da74797fff2ed0f', 'buy-2': '8f711efd5b78181e', 'unlock-1': 'fa40eacdd502a641', 'levelUp-1': '66e75b9975f1df0a', 'win-1': 'b33ff2d9f9851638', 'lose-1': '18a676f24c253eb7', 'boss-1': 'fbd72b6ba0e125dc', 'bossDie-1': '3e8f2215ffbdd07b' };
 
 // ---------------- (a) dosyalar, kayıt, ölçüm ----------------
 const kayit = JSON.parse(fs.readFileSync(path.join(KOK, 'araclar', 'sfx-oyun-kayit.json'), 'utf8'));

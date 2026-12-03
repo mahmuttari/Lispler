@@ -86,7 +86,7 @@ try {
   // ---- dosyalar yüklenir ve çalma yolu dosyayı seçer ----
   const p = await sayfa(false);
   await p.evaluate(() => audio.sesDosyalariYukle());
-  const d = await p.evaluate(() => {
+  const d = await p.evaluate((MUZIK) => {
     const adlar = window.SES_ADLARI, eksik = [], kisa = [];
     let toplam = 0;
     for (const ad of adlar) {
@@ -96,12 +96,14 @@ try {
         const t = audio.sesDosyaTampon(ad, n);
         if (!t) { eksik.push(`${ad}-${n}`); continue; }
         toplam++;
-        if (t.numberOfChannels !== 1 || t.duration < 0.15 || t.duration > 3.2) kisa.push(`${ad}-${n}:${t.duration.toFixed(2)}`);
+        // SFX5: müzik niteliğindeki sesler (lose: Suno ezgisi) stereo ve uzun olabilir
+        const m = MUZIK[ad];
+        if ((!m && t.numberOfChannels !== 1) || t.duration < 0.15 || t.duration > (m ? m.sure : 3.2)) kisa.push(`${ad}-${n}:${t.duration.toFixed(2)}`);
       }
     }
     return { eksik, kisa, toplam, adSayisi: adlar.length };
-  });
-  sina('tarayıcı bütün dosyaları çözer (mono, 0.15..3.2 sn)', () => {
+  }, MUZIK_SES);
+  sina('tarayıcı bütün dosyaları çözer (mono, 0.15..3.2 sn; müzik sesleri kendi sınırıyla)', () => {
     assert.deepEqual(d.eksik, []); assert.deepEqual(d.kisa, []);
     assert.ok(d.toplam >= d.adSayisi, `${d.toplam}`);
   });

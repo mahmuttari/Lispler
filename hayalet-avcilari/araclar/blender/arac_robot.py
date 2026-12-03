@@ -31,11 +31,12 @@ from arac_ortak import Kova, M, Z2X, Z2Y, yon_don, bos, ebeveyn  # noqa: E402
 CIKTI = os.path.join(O.MODEL_KLASOR, 'arac-robot.glb')
 
 BZ = 33.0                      # gövde merkezi z
-BR = (16.8, 16.2, 12.6)        # gövde elipsoid yarıçapları
+BR = (15.4, 16.6, 12.8)        # gövde elipsoid yarıçapları
 HIP = (0.0, 11.0, 25.5)        # kalça (sol); sağ y eksi
 ANKLE_Z = 11.6
-SHO = (0.0, 19.8, 37.0)        # omuz (sol)
-FIST = (16.5, 24.0, 21.0)      # yumruk merkezi (sol)
+BX = 2.5                       # gövde (kubbe, halka, havalandırma) kalçaya göre öne kayık
+SHO = (2.5, 17.8, 36.0)        # omuz (sol)
+FIST = (16.5, 20.8, 21.5)      # yumruk merkezi (sol)
 
 
 def malzemeler():
@@ -67,21 +68,22 @@ def govde(K, mz):
     g = 'govde'
     kir, bey, gk, gri, kut, metal, alt, koyu = (mz[k] for k in ('kirmizi', 'beyaz', 'gri_koyu', 'gri', 'gri_kutu', 'metal', 'altin', 'koyu'))
     C = (0, 0, BZ)
-    K.kure(g, C, 1.0, kir, BR, 26, 14, kontur=0.5)                       # ana gövde (tombul elipsoid)
+    K.kure(g, C, 1.0, kir, BR, 24, 13, kontur=0.5)                       # ana gövde (tombul elipsoid)
     K.kure(g, (0, 0, BZ - 3.5), 1.0, kir, (15.4, 15.0, 10.2), 20, 10)     # alt şişkinlik
 
+    K.kure(g, (0, 0, 20.0), 1.0, mz['gri_koyu'], (8.2, 9.6, 6.2), 16, 8)          # leğen (bacak arası)
     # ---- beyaz halka (kubbe tabanı)
-    K.donel(g, A.yuv_profil(10.6, 15.6, BZ + 11.0, BZ + 14.3, 1.45, 2), bey, M(), 32, True, 0.5)
+    K.donel(g, A.yuv_profil(10.6, 15.6, BZ + 11.0, BZ + 14.3, 1.45, 2), bey, M((2.0, 0, 0)), 28, True, 0.5)
     for k in range(9):
         a = math.radians(20 + 40 * k)
-        K.civata(g, (13.2 * math.cos(a), 13.2 * math.sin(a), BZ + 14.3), (0, 0, 1), metal, 0.8, 0.6, 6)
+        K.civata(g, (2.0 + 13.2 * math.cos(a), 13.2 * math.sin(a), BZ + 14.3), (0, 0, 1), metal, 0.8, 0.6, 6)
     # ---- cam kubbe (yarı saydam) + koltuk
-    K.kubbe(g, (0, 0, BZ + 13.2), (0, 0, 0), 11.2, 12.0, mz['cam'], 24, 6, 1.0)
+    K.kubbe(g, (2.0, 0, BZ + 13.2), (0, 0, 0), 11.2, 12.0, mz['cam'], 24, 6, 1.0)
     zt = BZ + 14.0
-    K.kutu(g, (8.2, 11.4, 3.6), (-1.2, 0, zt + 1.8), mz['koltuk'], 1.6, seg=4)         # oturak
-    K.kutu(g, (3.6, 11.4, 9.5), (-5.6, 0, zt + 5.4), mz['koltuk'], 1.7, seg=4)          # sırt
+    K.kutu(g, (8.2, 11.4, 3.6), (0.8, 0, zt + 1.8), mz['koltuk'], 1.6, seg=4)         # oturak
+    K.kutu(g, (3.6, 11.4, 9.5), (-3.6, 0, zt + 5.4), mz['koltuk'], 1.7, seg=4)          # sırt
     for sy in (1, -1):
-        K.kutu(g, (8.0, 2.6, 4.6), (-1.0, sy * 5.6, zt + 5.0), mz['koltuk'], 1.1, seg=3)  # kol dayama
+        K.kutu(g, (8.0, 2.6, 4.6), (1.0, sy * 5.6, zt + 5.0), mz['koltuk'], 1.1, seg=3)  # kol dayama
 
     # ---- sarı farlar (beyaz halkalı)
     for sy in (1, -1):
@@ -96,23 +98,23 @@ def govde(K, mz):
         K.kutu(g, (0.8, 1.5, 4.0), (18.0, dy, gz), koyu, 0.6, seg=2)
 
     # ---- sırt: gri havalandırma kutusu (3 yuva) ve arka kapak
-    K.kutu(g, (8.0, 12.4, 9.0), (-16.8, 0, BZ + 9.6), kut, 2.8, seg=4, kontur=0.4)
-    K.kutu(g, (8.6, 6.0, 3.0), (-16.8, 0, BZ + 14.6), kut, 1.2, seg=3)
+    K.kutu(g, (8.0, 12.4, 9.0), (-15.2, 0, BZ + 9.6), kut, 2.8, seg=4, kontur=0.4)
+    K.kutu(g, (8.6, 6.0, 3.0), (-15.2, 0, BZ + 14.6), kut, 1.2, seg=3)
     for dz in (-2.6, 0.0, 2.6):
-        K.kutu(g, (0.9, 8.6, 1.3), (-20.7, 0, BZ + 9.6 + dz), koyu, 0.4, seg=2)
+        K.kutu(g, (0.9, 8.6, 1.3), (-19.0, 0, BZ + 9.6 + dz), koyu, 0.4, seg=2)
     hz = 28.4
-    K.halka_x(g, -17.3, -14.6, 5.2, 8.4, bey, (0, hz), 1.0, 0.4, 26)
-    K.silindir_x(g, -16.6, -14.0, 5.4, kir, (0, hz), 0.8, None, 22)
-    K.tor(g, (-16.9, 0, hz), Z2X, 2.3, 0.55, alt, 16, 6)
-    K.kutu(g, (1.2, 1.8, 1.6), (-16.2, 0, hz + 2.7), metal, 0.3, seg=1)
+    K.halka_x(g, -15.9, -13.2, 5.2, 8.4, bey, (0, hz), 1.0, 0.4, 26)
+    K.silindir_x(g, -15.2, -12.6, 5.4, kir, (0, hz), 0.8, None, 22)
+    K.tor(g, (-15.5, 0, hz), Z2X, 2.3, 0.55, alt, 16, 6)
+    K.kutu(g, (1.2, 1.8, 1.6), (-14.8, 0, hz + 2.7), metal, 0.3, seg=1)
     for k in range(8):
         a = math.radians(22 + 45 * k)
-        K.civata(g, (-17.3, 6.8 * math.cos(a), hz + 6.8 * math.sin(a)), (-1, 0, 0), metal, 0.7, 0.55, 6)
+        K.civata(g, (-15.9, 6.8 * math.cos(a), hz + 6.8 * math.sin(a)), (-1, 0, 0), metal, 0.7, 0.55, 6)
 
     # ---- omuz küreleri (beyaz, perçinli)
     for sy in (1, -1):
-        c = (SHO[0] - 0.5, sy * SHO[1], SHO[2] + 0.5)
-        r = (7.4, 5.8, 6.8)
+        c = (SHO[0] - 3.0, sy * SHO[1], SHO[2] + 0.5)
+        r = (7.4, 6.4, 7.4)
         K.kure(g, c, 1.0, bey, r, 18, 10, kontur=0.45)
         for dz, dy in ((0.5, 0.2), (-0.5, -0.2)):
             pass
@@ -144,7 +146,7 @@ def ayak(K, mz, sy):
     K.kure(g, (0, hy, ANKLE_Z), 3.8, gk, seg=12, halka=8)                    # bilek
     K.kure(g, (1.0, hy, ANKLE_Z - 0.6), 4.5, gri, (1.0, 1.15, 0.8), 12, 8)
     # ayak gövdesi: şişkin kırmızı elipsoid + taban plakası + beyaz burun
-    K.kure(g, (1.6, hy, 6.2), 1.0, kir, (11.2, 9.4, 5.6), 20, 11, kontur=0.5)
+    K.kure(g, (1.6, hy, 6.2), 1.0, kir, (11.2, 9.4, 5.6), 18, 10, kontur=0.5)
     K.kure(g, (1.2, hy, 2.2), 1.0, kir, (12.0, 10.2, 2.6), 20, 7)
     K.kure(g, (4.6, hy, 7.4), 1.0, bey, (9.2, 8.4, 5.2), 20, 11)
     for ang in (40, 90, 140):
@@ -176,7 +178,7 @@ def yumruk(K, mz, sy, g):
     f = Vector((FIST[0], sy * FIST[1], FIST[2]))
     # kırmızı iri yumruk gövdesi (kolun yönünde uzun) + beyaz ön kapak + beyaz bilek halkası
     don = (0, math.radians(-14), math.radians(sy * -4))
-    K.kure(g, tuple(f + Vector((-1.0, 0, 0))), 1.0, kir, (9.4, 8.0, 7.6), 22, 12, kontur=0.5, don=don)
+    K.kure(g, tuple(f + Vector((-1.0, 0, 0))), 1.0, kir, (9.4, 8.0, 7.6), 20, 11, kontur=0.5, don=don)
     K.kure(g, tuple(f + Vector((4.6, 0, -0.4))), 1.0, bey, (6.0, 8.2, 7.6), 20, 11)
     K.kure(g, tuple(f + Vector((-6.0, 0, 3.2))), 1.0, bey, (3.2, 6.2, 6.0), 14, 8)       # bilek manşeti
     c, r = tuple(f + Vector((4.6, 0, -0.4))), (6.0, 8.2, 7.6)
@@ -204,6 +206,8 @@ def kur():
     def topla(g):
         return K.nesneler(g, g + '_'), K.konturlar(g, 'kontur_' + g)
     p_govde, k_govde = topla('govde')
+    for o in p_govde + k_govde:
+        o.location.x += BX
     ebeveyn(p_govde + k_govde, kok)
 
     for sy in (1, -1):
@@ -228,7 +232,7 @@ def kur():
             ebeveyn(pk + kk + [sil], kl)
         ebeveyn([kl], kok)
 
-    isikler = [bos('isik_far_s', (11.4, 12.2, 38.0)), bos('isik_far_d', (11.4, -12.2, 38.0))]
+    isikler = [bos('isik_far_s', (11.4 + BX, 12.2, 38.0)), bos('isik_far_d', (11.4 + BX, -12.2, 38.0))]
     ebeveyn(isikler, kok)
     return kok
 

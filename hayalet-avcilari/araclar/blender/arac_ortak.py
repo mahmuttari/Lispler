@@ -789,3 +789,17 @@ def bm_olcekle(bm, merkez, s):
         d = v.co - c
         v.co = c + Vector((d.x * s[0], d.y * s[1], d.z * s[2]))
     return bm
+
+
+def disa_aktar_doku(cikti, kod, kalite=85):
+    """disa_aktar ile aynı, ama UV'ler ve JPEG dokular GLB'ye gömülür (uçan halı kilim dokusu)."""
+    os.makedirs(os.path.dirname(cikti), exist_ok=True)
+    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.export_scene.gltf(
+        filepath=cikti, export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
+        export_materials='EXPORT', export_image_format='JPEG', export_jpeg_quality=kalite, export_cameras=False, export_texcoords=True,
+        export_lights=False, export_draco_mesh_compression_enable=False,
+    )
+    top, essiz = ucgen_say()
+    print(f'GLB {kod}: {os.path.getsize(cikti)} bayt, {top} üçgen çizilir ({essiz} benzersiz)')
+    return top, essiz

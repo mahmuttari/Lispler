@@ -47,6 +47,23 @@ sina('çevrimiçi olay alanları aynı: hit {gi,dmg,by}, mermi {gi,by}', () => {
   assert.ok(!/online\.|pendingEvents|rtdb/.test(blok), 'atış profili ağa dokunmamalı');
 });
 
+// 2b) Silah adları beş dilde çevrili; tablo Türkçe anahtar tutar, ekrana t() ile basılır (dil sonradan değişse de doğru dil)
+sina('karakter silahlarının adları en/es/zh/hi/ar sözlüklerinde var ve Türkçe kalmamış', () => {
+  const blok = oyun.slice(oyun.indexOf('const ATIS_PROFIL'), oyun.indexOf('const ATIS_TEK'));
+  const adlar = [...blok.matchAll(/ad: "([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(adlar.length, 12, `ad sayısı ${adlar.length}`);
+  assert.ok(!/ad: t\(/.test(blok), 'adlar yükleme anında çevrilmemeli (t() yerine düz metin)');
+  assert.ok(/escapeHtml\(t\(ATIS_PROFIL\[key\]\.ad\)\)/.test(oyun), 'karakter ekranı adı t() ile basmalı');
+  for (const dil of ['en', 'es', 'zh', 'hi', 'ar']) {
+    const s = fs.readFileSync(path.join(WWW, 'i18n', `${dil}.js`), 'utf8');
+    for (const ad of adlar) {
+      const m = s.match(new RegExp(`^\\s*"${ad}":\\s*"([^"]+)"`, 'm'));
+      assert.ok(m, `${dil}: "${ad}" yok`);
+      assert.ok(m[1] !== ad && !/[ğışçöüĞİŞÇÖÜ]/.test(m[1]), `${dil}: "${ad}" çevrilmemiş (${m[1]})`);
+    }
+  }
+});
+
 // 3) Tarayıcı
 const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.webp': 'image/webp', '.m4a': 'audio/mp4', '.glb': 'model/gltf-binary' };
 const sunucu = http.createServer((q, r) => {

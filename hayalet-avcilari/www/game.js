@@ -6927,7 +6927,7 @@ function karakterDetayCiz() {
       (typeof totemListeHTML === "function" ? `<div class="char-totem"><div class="char-totem-baslik">${escapeHtml(t("🗿 Totem Kuleler"))}</div>${totemListeHTML(key)}</div>` : "") +
       `<div class="char-bilgi">` +
         `<p><strong>${escapeHtml(t("Silah"))}:</strong> ` +
-          (ATIS_PROFIL[key] ? `<img src="gorsel/silah-k-${key}.webp" alt="" width="40" style="vertical-align:middle;margin-inline-end:6px"><strong>${escapeHtml(ATIS_PROFIL[key].ad)}</strong>: ` : "") +
+          (ATIS_PROFIL[key] ? `<img src="gorsel/silah-k-${key}.webp" alt="" width="40" style="vertical-align:middle;margin-inline-end:6px"><strong>${escapeHtml(t(ATIS_PROFIL[key].ad))}</strong>: ` : "") +
           `${escapeHtml(detay.silah || "")}</p>` +
         `<p class="char-hikaye">${escapeHtml(detay.hikaye || "")}</p>` +
         `<p class="char-ipucu">💡 ${escapeHtml(detay.ipucu || "")}</p></div>` +
@@ -7130,7 +7130,7 @@ function refreshShop() {
       { key: "bot1", ad: t("🤖 Yardımcı Bot"), desc: t("6. bölümden sonra da yanında savaşır. (İlk 5 bölümde herkese gelir.)"), cost: DENGE.bot1Fiyat },
       { key: "extraBot", ad: t("🤖 İkinci Bot"), desc: t("Yanında ikinci bir yardımcı bot savaşır."), cost: 250000 },
       { key: "extraHeart", ad: t("❤️ Fazladan Kalp"), desc: t("Bütün karakterlerde azami kalp 3 yerine 4 olur."), cost: 80000 },
-      { key: "balon", ad: t("🎈 Bombardıman Balonu"), desc: t("Arkadan gelip hayaletlerin üstüne bomba yağdırır. Her kullanımdan sonra 5 dakikada şarj olur."), cost: DENGE.balonFiyat },
+      { key: "balon", ad: t("🎈 Bombardıman Balonu"), desc: t("Çevrende hayalet toplanınca yanında belirir ve üstlerine bomba yağdırır. Her kullanımdan sonra 5 dakikada şarj olur."), cost: DENGE.balonFiyat },
     ];
     ozellikler.forEach((oz) => {
       const item = document.createElement("div");
@@ -10340,19 +10340,19 @@ function ucNamluAlevi(ctx, kimlik, s, shootRecoil) {
 // Her karakterin atışı kendine özel görünür (mermi resmi + atış izi: anim-ek.js atisIziStil) ve hafif oynanış farkı taşır. DENGE: atış başına
 // toplam hasar (Σ pay = 1), atış aralığı (baseFireDelay) ve menzil (baseRange) değişmez; çok mermili atışta hasar bölünür. Görünüm yalnız
 // karakter anahtarından türer (ağa yeni alan girmez). Envanter silahı takılıysa ya da güç deseni (üçlü, beşli, çiçek) açıksa profil uygulanmaz.
-const ATIS_PROFIL = {
-  kinkin: { desen: "tek", ad: t("Enerji Tabancası") },
-  veryi: { desen: "tek", ad: t("Dev Savaş Çekici"), olcek: 1.25 },
-  kornet: { desen: "dalga", ad: t("Kristal Asa"), genlik: 5, hiz: 11 },
-  mark: { desen: "tek", ad: t("Kompakt Arbalet"), olcek: 0.95 },
-  kent: { desen: "yelpaze", ad: t("Gölge Hançeri"), n: 3, aci: 0.12 },
-  ponko: { desen: "tek", ad: t("Kovboy Tabancası") },
-  gul: { desen: "cift", ad: t("Kraliyet Yayı"), yan: 4 },
-  rani: { desen: "tek", ad: t("Taş Sapan"), olcek: 1.05 },
-  beti: { desen: "yelpaze", ad: t("Lolipop Asası"), n: 3, aci: 0.08 },
-  fanatik: { desen: "cift", ad: t("Nunçaku"), yan: 5 },
-  silsen: { desen: "tek", ad: t("Çiçekli Bayrak Asa"), olcek: 1.1 },
-  sercin: { desen: "dalga", ad: t("Kanat Tüyleri"), genlik: 3.5, hiz: 9 },
+const ATIS_PROFIL = { // ad: Türkçe anahtar; ekrana t() ile basılır (dil sonradan değişse de doğru dil)
+  kinkin: { desen: "tek", ad: "Enerji Tabancası" },
+  veryi: { desen: "tek", ad: "Dev Savaş Çekici", olcek: 1.25 },
+  kornet: { desen: "dalga", ad: "Kristal Asa", genlik: 5, hiz: 11 },
+  mark: { desen: "tek", ad: "Kompakt Arbalet", olcek: 0.95 },
+  kent: { desen: "yelpaze", ad: "Gölge Hançeri", n: 3, aci: 0.12 },
+  ponko: { desen: "tek", ad: "Kovboy Tabancası" },
+  gul: { desen: "cift", ad: "Kraliyet Yayı", yan: 4 },
+  rani: { desen: "tek", ad: "Taş Sapan", olcek: 1.05 },
+  beti: { desen: "yelpaze", ad: "Lolipop Asası", n: 3, aci: 0.08 },
+  fanatik: { desen: "cift", ad: "Nunçaku", yan: 5 },
+  silsen: { desen: "tek", ad: "Çiçekli Bayrak Asa", olcek: 1.1 },
+  sercin: { desen: "dalga", ad: "Kanat Tüyleri", genlik: 3.5, hiz: 9 },
 };
 const ATIS_TEK = [{ aci: 0, yan: 0, pay: 1, olcek: 1 }];
 const ATIS_IKIZ = [-3.5, 3.5].map((y) => ({ aci: 0, yan: y, pay: 1, olcek: 1 }));

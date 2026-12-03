@@ -42,7 +42,7 @@ FIST = (16.5, 20.8, 21.5)      # yumruk merkezi (sol)
 def malzemeler():
     return {
         'kirmizi': O.malzeme('kirmizi', '#e0301f', 0.34),
-        'beyaz': O.malzeme('beyaz', '#efefeb', 0.38),
+        'beyaz': O.malzeme('beyaz', '#c4bcbb', 0.5),
         'gri_koyu': O.malzeme('gri_koyu', '#3f3d46', 0.5),
         'gri': O.malzeme('gri', '#7a7983', 0.42, 0.3),
         'gri_kutu': O.malzeme('gri_kutu', '#5b5a62', 0.45),

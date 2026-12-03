@@ -151,8 +151,10 @@ try {
     for (let xx = 0; xx < W; xx++) for (let yy = 0; yy < H; yy++) {
       if (d[(yy * W + xx) * 4 + 3] > 128) { sayilar[xx]++; if (xx > sag) sag = xx; }
     }
-    let govdeSag = -1; // gövde sütunları kalın; ince silah namlusu bu eşiğin altında kalır
-    for (let xx = 0; xx < W; xx++) if (sayilar[xx] >= 14) govdeSag = xx;
+    // Gövde sütunları kalın; ince silah namlusu bu eşiğin altında kalır. Gövde kenarı, karakter merkezinden (x=110) sağa
+    // kesintisiz kalın sütunların sonudur: namlu ucundaki kalın çan (ince namluyla gövdeden ayrılır) gövde sayılmaz.
+    let govdeSag = 110;
+    while (govdeSag + 1 < W && sayilar[govdeSag + 1] >= 14) govdeSag++;
     return { sag, govdeSag, fark: sag - govdeSag };
   });
   sina('nişanda (aci π/2) silah gövdenin sağına taşar (opak piksel var)', () => {
@@ -431,9 +433,9 @@ try {
   // ---- 3D-4: Güllu'nun yayı ve Kornet'in asası nişanda omuz üstünde, yerde değil ----
   const silahUst = await p.evaluate(async () => {
     const W = 220, H = 260, OX = 110, OY = 170, size = 80;
-    const ciz = (ch, kim) => {
+    const ciz = (ch, kim, aci = 0) => {
       const c = document.createElement('canvas'); c.width = W; c.height = H;
-      drawCharacter(c.getContext('2d'), ch, 0, OX, OY, size, 0, 0, 1, 0, '', null, 0.55, kim);
+      drawCharacter(c.getContext('2d'), ch, 0, OX, OY, size, aci, 0, 1, 0, '', null, 0.55, kim);
       return c.getContext('2d').getImageData(0, 0, W, H).data;
     };
     // Silaha özgü renklerin siluetin üst bandındaki sayısı ve sağ kenar taşması.
@@ -463,10 +465,10 @@ try {
     // (ustBant 0, taşma eksi). Her silah en çok 6 kez, 250 ms arayla yeniden çizilir; ilk ölçüt tutan sonuç alınır.
     // Gerçek bir gerileme (silah hep yerde) 6 denemede de tutmaz ve sınama yine kırmızı olur.
     const tamam = (o) => o.ustBant > 4 || o.tasma >= 6;
-    const dene = async (ch, kim, test) => {
+    const dene = async (ch, kim, test, aci = 0) => {
       let o;
       for (let k = 0; k < 6; k++) {
-        o = olc(ciz(ch, kim), test);
+        o = olc(ciz(ch, kim, aci), test);
         if (tamam(o)) break;
         await new Promise((r) => setTimeout(r, 250));
       }
@@ -474,14 +476,16 @@ try {
     };
     return {
       gul: await dene('gul', 'silah-ust-gul', (r, g, b) => r > 60 && g < 100 && b < 80 && r > g * 1.3),    // yay ahşabı
-      kornet: await dene('kornet', 'silah-ust-kornet', (r, g, b) => r > 175 && g < 70 && b > 175),        // mor kristal
+      // SLH2'den beri asa silah GLB'si (tahta sap, pembe kristal ≈ 240,136,240) ve öteki silahlar gibi nişan yönüne doğrultulur:
+      // önden bakışta (aci 0) kristal izleyiciye, yani aşağı bakar. Bu yüzden sağa bakışta (π/2) kristal gövdenin önüne taşmalı.
+      kornet: await dene('kornet', 'silah-ust-kornet', (r, g, b) => r > 200 && b > 200 && g > 90 && g < 185 && r > g * 1.25, Math.PI / 2), // pembe kristal
     };
   });
   sina('Güllu\'nun yayı nişanda omuz üstünde görünür (yerde yatmıyor)', () => {
     const g = silahUst.gul;
     assert.ok(g.ustBant > 10 || g.tasma >= 6, JSON.stringify(g));
   });
-  sina('Kornet\'in mor kristali nişanda baş/gövde üstünde görünür (asa yerde değil)', () => {
+  sina('Kornet\'in kristali nişanda gövdenin önüne taşar (asa yerde değil)', () => {
     const k = silahUst.kornet;
     assert.ok(k.ustBant > 4 || k.tasma >= 6, JSON.stringify(k));
   });

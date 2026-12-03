@@ -2489,6 +2489,7 @@ function klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan) {
   rig.klipRefOnb = rig.klipRefOnb || [];
   let v = rig.klipRefOnb[a];
   if (v) return v;
+  const t0 = performance.now();
   const z0 = kamera.zoom;
   canlandir(rig, bakeDurum(dir), bakeSecenek(charKey, costumeIdx, gunKey || "", "idle", 0, nisan), 0, bakeSimdi("idle", 0));
   rig.kok.updateMatrixWorld(true);
@@ -2498,6 +2499,7 @@ function klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan) {
   kamera.zoom = z0; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
   v = { yuk: Math.max(1e-3, sn.maxY - sn.minY), yer: sn.yerY - kok.y };
   rig.klipRefOnb[a] = v;
+  _tekSeferMs += performance.now() - t0; // UC3K: bir kerelik ölçüm pişirme süresi tahminine girmez
   return v;
 }
 // Ayağın taban noktası (dünya): klipli iskelette bilek altındaki düğüm (diz bükülünce de ayağı izler), öbürlerinde düz bacağın ucu.
@@ -2696,7 +2698,8 @@ const KARE_BUTCE_MS = 16;
 let _pisirmeTahminMs = 4;
 let _bostaBekliyor = false; // UC3K: aynı anda en çok bir boş zaman isteği
 let _bostaBakeSay = 0; // UC3K: oyun içinde boş zamanda yapılan pişirmeler
-function pisirmeOlc(ms) { _pisirmeTahminMs = _pisirmeTahminMs * 0.8 + Math.max(0, ms) * 0.2; }
+let _tekSeferMs = 0; // UC3K: ölçülen pişirme aralığına düşen bir kerelik işler (klipRef); tahmine katılmaz
+function pisirmeOlc(ms) { ms -= _tekSeferMs; _tekSeferMs = 0; _pisirmeTahminMs = _pisirmeTahminMs * 0.8 + Math.max(0, ms) * 0.2; }
 let _hafif = false;
 let _hafifSeviye = 0;
 

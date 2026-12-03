@@ -17,6 +17,7 @@ API (hepsi parametreli; varsayılanlar Kinkin ölçüsündedir, ~95 birim boy):
   kulak(kafa, yon, y, eklem, boy=6.4, en=3.6, ...) iç kıvrımlı kulak (kepçe + kıvrık kenar + iç kıvrım)
   percem(ad, noktalar, genis, kalin, merkez, eklem, ...)  kökten uca incelen, C kesitli kıvrık şerit perçem
   percem_kure(hacim, az, el, akis, boy, ...)    hacim elipsoidine sarılan perçemin kontrol noktaları (percem'e verilir)
+  sac_taban(ad, hacim, gom, sinir, ...)          saç taban kütlesi; saç çizgisinin altı kafatasına gömülür (sinir: cizgi_ara)
   sac_zarf(nesneler, ad, voksel=0.9, ...)        perçem birleşiminin yumuşak zarfı (boşluk dolgusu + yalnız dış siluet konturu)
   el(eklem, yon, bilek, ...)                      beş parmaklı açık el (başparmak ayrı, boğumlu); dönüş: avuç merkezi
   elipsoit(ad, c, (a0, a1, a2), (r0, r1, r2), mat, eklem)  serbest eksenli elipsoit
@@ -422,8 +423,8 @@ def percem(ad, noktalar, genis, kalin, merkez, eklem='bas', mat='sac', n=11, ken
     Kesit eni hacim merkezinden dışa yöne diktir (şerit kafaya yatık durur); kivrim kenarları içe büker; burgu (rad) uca doğru döndürür."""
     eg = A._catmull(noktalar, n)
     mz = Vector(merkez)
-    wf = wf or (lambda t: (1 + 0.28 * math.sin(math.pi * t)) * (1 - t) ** 0.72)
-    tf = tf or (lambda t: 0.25 + 0.75 * (1 - t) ** 0.5)
+    wf = wf or (lambda t: (0.72 + 0.28 * min(1.0, t / 0.18)) * (1 + 0.25 * math.sin(math.pi * t)) * (1 - t) ** 0.7)
+    tf = tf or (lambda t: (0.55 + 0.45 * min(1.0, t / 0.2)) * (0.22 + 0.78 * (1 - t) ** 0.55))
     sira = []
     for i, p in enumerate(eg):
         t = i / (n - 1)
@@ -481,6 +482,45 @@ def percem_kure(hacim, az, el, akis, boy, kalk=0.10, uc_kalk=0.25, kivir=0.0, go
         q2 = HC + dq * (hedef / max(k, 1e-6))
         pts.append(q.lerp(q2, sarma))
     return pts
+
+
+def sac_taban(ad, hacim, gom, sinir, eklem='bas', mat='sac', seg=44, halka=26, ic=0.6, gecis=(1.4, 0.8), **kw):
+    """Saç taban kütlesi: hacim elipsoidi (gom ölçeğinde); sinir(|az|) -> saç çizgisi yüksekliği. Çizginin altında kalan yüzey
+    yumuşak geçişle kafatasının içine (ic oranına) çekilir: alın, şakak, kulak ve ense saç çizgisi kendiliğinden oluşur."""
+    HC, HR = Vector(hacim[0]), hacim[1]
+
+    def nokta(az, el):
+        a, e = math.radians(az), math.radians(el)
+        d = Vector((math.sin(a) * math.cos(e) * HR[0], math.sin(e) * HR[1], math.cos(a) * math.cos(e) * HR[2]))
+        y = HC.y + d.y * gom
+        H = sinir(abs(((az + 180) % 360) - 180))
+        m = 1 - _ss(H - gecis[0], H + gecis[1], y)
+        return HC + d * (gom * (1 - m) + gom * ic * m)
+    bm = bmesh.new()
+    rings = [[nokta(-180 + 360 * i / seg, -90 + 180 * j / halka) for i in range(seg)] for j in range(1, halka)]
+    vv = [_ize(r, bm) for r in rings]
+    for k in range(len(vv) - 1):
+        for i in range(seg):
+            j = (i + 1) % seg
+            bm.faces.new((vv[k][i], vv[k][j], vv[k + 1][j], vv[k + 1][i]))
+    ma, mu = bm.verts.new(G(nokta(0, -90))), bm.verts.new(G(nokta(0, 90)))
+    for i in range(seg):
+        j = (i + 1) % seg
+        bm.faces.new((vv[0][j], vv[0][i], ma))
+        bm.faces.new((vv[-1][i], vv[-1][j], mu))
+    return nesne(ad, bm, mat, eklem, aci=80, **kw)
+
+
+def cizgi_ara(noktalar):
+    """[(x, y), ...] kırık çizgisinden doğrusal ara değer işlevi (saç çizgisi için)."""
+    def f(x):
+        if x <= noktalar[0][0]:
+            return noktalar[0][1]
+        for (x0, y0), (x1, y1) in zip(noktalar, noktalar[1:]):
+            if x <= x1:
+                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+        return noktalar[-1][1]
+    return f
 
 
 def sac_zarf(nesneler, ad, voksel=0.9, yumusat=(0.6, 6), hedef=1600, iceri=0.0):

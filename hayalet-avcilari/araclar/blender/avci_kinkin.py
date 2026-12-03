@@ -34,7 +34,7 @@ KOSTUM = {
 }
 
 # yeni malzemeler (kostümle değişmez): göz kapağı/kirpik çizgisi, irisin açık iç tonu
-PALET = dict(KOSTUM[1], goz_kapak='#2a1610', iris_acik='#8a5530', goz_iris='#4a2814', agiz='#7a3326')
+PALET = dict(KOSTUM[1], goz_kapak='#22120c', iris_acik='#74462a', goz_iris='#3e2212', agiz='#5c2418')
 
 # ---------------------------------------------------------------- eklemler (paftaya göre; adlar ve hiyerarşi sözleşme)
 EKLEMLER = [
@@ -54,9 +54,10 @@ KONTUR = 0.7              # kontur kabuğu kalınlığı
 
 # kafa ve saç hacmi
 KAFA = dict(cy=74.6, ry=10.9, rx=9.2, zon=9.3, zarka=9.6, cz=0.5, cene=0.34, p_on=2.4)
-HC = Vector((0, 79.2, -2.6))          # saç hacmi merkezi
-HR = (14.0, 13.6, 14.2)               # saç hacmi yarıçapları
-GOM = 0.94
+HC = Vector((0, 79.0, -2.8))          # saç hacmi merkezi
+HR = (14.8, 13.8, 14.6)               # saç hacmi yarıçapları
+GOM = 0.985                           # perçem orta çizgisi (taban kütlesi 0.93'te)
+SAC_CIZGI = Y.cizgi_ara([(0, 81.4), (40, 80.6), (62, 78.6), (78, 76.6), (100, 75.6), (118, 72.5), (138, 65), (180, 58)])
 
 # gövde kesitleri: (y, rx, rz, cz)
 GOVDE = [(38.4, 8.7, 5.8, 0.2), (42.0, 9.0, 6.0, 0.3), (46.0, 9.4, 6.3, 0.4), (50.5, 9.9, 6.6, 0.6), (54.4, 10.0, 6.4, 0.5),
@@ -223,7 +224,7 @@ def bas_kur():
     for s in (-1, 1):
         K.cikinti((s * 5.5, 68.4), (2.9, 2.5, 2.6), 0.5)
     K.cikinti((0, 64.6), (2.4, 1.5, 2.0), 0.35, yon=(0, -0.3, 1))
-    Y.burun(K, 70.3, boy=0.95)
+    Y.burun(K, 70.3, boy=1.2)
     gozler = []
     for yon in (1, -1):
         gozler.append((yon,) + Y.goz(K, yon * 4.55, 73.55, yon, 'bas', rx=2.05, ry=2.6, cukur=0.4))
@@ -233,14 +234,14 @@ def bas_kur():
            seg=16, kontur=False)
     kulaklar = []
     for yon in (-1, 1):
-        kulaklar += Y.kulak(K, yon, 70.7, 'bas', boy=6.5, en=3.7, kalin=1.35, dis=2.5, z_kay=-0.9, egim=0.42)
+        kulaklar += Y.kulak(K, yon, 71.0, 'bas', boy=7.2, en=4.2, kalin=1.4, dis=3.2, z_kay=-0.9, egim=0.5)
         # kaş: kalın, kararlı; iç uç alçak ve küt, dışa doğru incelir
-        Y.kas(K, yon, [(1.25, 76.35), (2.6, 77.25), (4.4, 77.95), (6.2, 78.05), (7.6, 77.7), (8.5, 77.2)], 'bas', r0=0.88, kalk=0.3)
+        Y.kas(K, yon, [(1.25, 76.35), (2.6, 77.25), (4.4, 77.95), (6.2, 78.05), (7.6, 77.7), (8.5, 77.2)], 'bas', r0=1.02, kalk=0.32)
     # ağız: kendinden emin yarım gülümseme (+X yanı kalkık), uçlarda küçük kıvrım
-    yol = [(-3.05, 67.75), (-2.65, 67.4), (-1.5, 66.9), (0.2, 66.62), (1.9, 66.86), (3.3, 67.35), (4.05, 67.95), (4.2, 68.35)]
+    yol = [(-2.9, 67.85), (-2.55, 67.45), (-1.4, 66.75), (0.2, 66.45), (1.8, 66.7), (3.1, 67.3), (3.85, 67.95), (4.0, 68.4)]
 
     def rf(t):
-        return 0.07 + 0.30 * math.sin(math.pi * min(max(t, 0.0), 1.0)) ** 0.6 * (0.75 + 0.45 * t) * (1 - 0.5 * max(0.0, t - 0.85) / 0.15)
+        return 0.08 + 0.34 * math.sin(math.pi * min(max(t, 0.0), 1.0)) ** 0.6 * (0.75 + 0.45 * t) * (1 - 0.5 * max(0.0, t - 0.85) / 0.15)
     Y.agiz(K, yol, 'bas', rf=rf, kalk=0.12, n=16)
     # alt dudak gölgesi gibi kısa çizgi (gülüş çukuru)
     Y.agiz(K, [(-0.6, 65.75), (0.4, 65.6), (1.3, 65.72)], 'bas', rf=lambda t: 0.10 * math.sin(math.pi * t) + 0.02, kalk=0.02,
@@ -264,48 +265,46 @@ def kilit(yol, genis, kalin, kivrim=0.30, burgu=0.0, n=11, kenar=8, wf=None):
 
 
 def sac_kur():
+    Y.sac_taban('sac_taban', (HC, HR), 0.93, SAC_CIZGI, kontur=False)
     P = []
     # --- büyük ön perçem: sağ tepeden (+X) alına süpürülür, sol şakakta sivri ucu dışa kalkar
-    P.append(kilit([(46, 66, 0.02), (28, 50, 0.05), (8, 36, 0.08), (-16, 27, 0.09), (-40, 22, 0.10), (-60, 21, 0.16), (-72, 25, 0.30)],
-                   4.1, 1.45, kivrim=0.26, n=15, kenar=10))
-    # ön perçemin altındaki ikinci katman (sağ alında sağa kıvrılan)
-    P.append(kilit([(22, 52, 0.0), (40, 36, 0.05), (58, 24, 0.08), (72, 18, 0.14), (82, 19, 0.28)], 3.0, 1.1, n=12))
-    # sol alında ön perçemin ucunun altında kısa kat
-    P.append(kilit([(-30, 44, 0.0), (-50, 30, 0.04), (-68, 18, 0.08), (-80, 14, 0.22)], 2.7, 1.0, n=11))
+    P.append(kilit([(48, 62, -0.04), (30, 44, 0.02), (10, 27, 0.05), (-14, 18, 0.06), (-38, 13, 0.07), (-58, 12, 0.10), (-72, 16, 0.2)],
+                   4.5, 2.0, kivrim=0.2, n=15, kenar=10))
+    # ön perçemin altındaki ikinci katman (sağ alında sağa kıvrılan) ve sol şakaktaki kısa kat
+    P.append(kilit([(20, 46, -0.04), (40, 30, 0.02), (58, 20, 0.04), (72, 14, 0.08), (82, 15, 0.16)], 3.5, 1.7, n=12))
+    P.append(kilit([(-34, 40, -0.04), (-54, 26, 0.02), (-70, 14, 0.05), (-82, 10, 0.14)], 3.2, 1.6, n=11))
     # --- tepe: öne-sağa kıvrılan kabarık katmanlar
-    P.append(kilit([(-30, 72, 0.0), (0, 84, 0.10), (36, 78, 0.16), (62, 62, 0.22), (74, 54, 0.36)], 3.6, 1.4, kivrim=0.3, n=13))
-    P.append(kilit([(-80, 66, 0.0), (-40, 86, 0.10), (20, 84, 0.14), (48, 72, 0.22), (58, 64, 0.38)], 3.4, 1.35, n=13))
-    P.append(kilit([(150, 70, 0.0), (100, 82, 0.10), (40, 82, 0.12), (10, 74, 0.2), (-2, 66, 0.34)], 3.2, 1.3, n=12))
-    P.append(kilit([(200, 74, 0.0), (240, 78, 0.10), (290, 72, 0.14), (318, 60, 0.22), (326, 52, 0.36)], 3.2, 1.3, n=12))
+    P.append(kilit([(-30, 70, -0.04), (0, 82, 0.05), (36, 76, 0.08), (60, 60, 0.11), (72, 52, 0.2)], 4.3, 2.0, n=13))
+    P.append(kilit([(-80, 62, -0.04), (-40, 84, 0.05), (16, 84, 0.07), (46, 70, 0.1), (56, 62, 0.2)], 4.1, 1.9, n=13))
+    P.append(kilit([(150, 66, -0.04), (100, 80, 0.05), (40, 80, 0.06), (8, 72, 0.1), (-4, 64, 0.2)], 4.0, 1.9, n=12))
+    P.append(kilit([(200, 72, -0.04), (240, 76, 0.05), (290, 70, 0.07), (318, 58, 0.1), (326, 50, 0.2)], 4.0, 1.9, n=12))
     # --- sol yan (-X): dışa ve aşağı yatan katlar, uçları dışa kalkık
-    for az0, el0, g in ((-52, 56, 3.3), (-64, 32, 3.2), (-82, 8, 3.0), (-112, 44, 3.2), (-120, 14, 3.0), (-98, -16, 2.6)):
-        P.append(kilit([(az0, el0, 0.0), (az0 - 18, el0 - 14, 0.05), (az0 - 30, el0 - 26, 0.09), (az0 - 36, el0 - 33, 0.16),
-                        (az0 - 38, el0 - 36, 0.30)], g, 1.2, n=12, burgu=-0.3))
+    for az0, el0, g in ((-56, 50, 3.9), (-70, 26, 3.7), (-92, 6, 3.4), (-116, 40, 3.8), (-126, 10, 3.6)):
+        P.append(kilit([(az0, el0, -0.04), (az0 - 14, el0 - 12, 0.02), (az0 - 24, el0 - 22, 0.05), (az0 - 30, el0 - 28, 0.08),
+                        (az0 - 32, el0 - 31, 0.18)], g, 1.8, n=12, burgu=-0.25))
     # --- sağ yan (+X)
-    for az0, el0, g in ((60, 46, 3.3), (74, 24, 3.2), (88, 2, 3.0), (114, 46, 3.2), (122, 16, 3.0), (100, -18, 2.6)):
-        P.append(kilit([(az0, el0, 0.0), (az0 + 16, el0 - 15, 0.05), (az0 + 27, el0 - 27, 0.09), (az0 + 33, el0 - 34, 0.16),
-                        (az0 + 35, el0 - 37, 0.30)], g, 1.2, n=12, burgu=0.3))
-    # --- arka: aşağı inen, uçları dışa kalkan katmanlar (üç sıra) + ense
-    for i, az in enumerate((140, 166, 194, 220)):
+    for az0, el0, g in ((62, 44, 3.9), (76, 22, 3.7), (92, 4, 3.4), (116, 42, 3.8), (126, 12, 3.6)):
+        P.append(kilit([(az0, el0, -0.04), (az0 + 14, el0 - 12, 0.02), (az0 + 24, el0 - 22, 0.05), (az0 + 30, el0 - 28, 0.08),
+                        (az0 + 32, el0 - 31, 0.18)], g, 1.8, n=12, burgu=0.25))
+    # --- arka: aşağı inen, uçları dışa kalkan katmanlar (üç sıra)
+    for i, az in enumerate((142, 168, 194, 218)):
         s = 1 if i % 2 else -1
-        P.append(kilit([(az, 56, 0.0), (az + s * 8, 40, 0.05), (az + s * 14, 26, 0.09), (az + s * 18, 18, 0.18), (az + s * 19, 15, 0.32)],
-                       3.4, 1.3, n=12, burgu=0.25 * s))
-    for i, az in enumerate((128, 154, 180, 206, 232)):
+        P.append(kilit([(az, 56, -0.04), (az + s * 7, 40, 0.02), (az + s * 12, 26, 0.05), (az + s * 15, 17, 0.09), (az + s * 16, 13, 0.2)],
+                       4.0, 1.9, n=12, burgu=0.2 * s))
+    for i, az in enumerate((130, 156, 180, 204, 230)):
         s = -1 if i % 2 else 1
-        P.append(kilit([(az, 24, 0.0), (az + s * 7, 6, 0.05), (az + s * 12, -10, 0.09), (az + s * 15, -20, 0.18), (az + s * 16, -24, 0.32)],
-                       3.4, 1.3, n=12, burgu=0.25 * s))
-    for i, az in enumerate((146, 170, 192, 214)):
+        P.append(kilit([(az, 22, -0.04), (az + s * 6, 6, 0.02), (az + s * 10, -10, 0.05), (az + s * 13, -20, 0.09), (az + s * 14, -25, 0.2)],
+                       4.0, 1.9, n=12, burgu=0.2 * s))
+    for i, az in enumerate((146, 168, 192, 214)):
         s = 1 if i % 2 else -1
-        P.append(kilit([(az, -12, 0.0), (az + s * 5, -30, 0.04), (az + s * 9, -46, 0.08), (az + s * 11, -55, 0.16), (az + s * 12, -58, 0.26)],
-                       3.0, 1.15, n=11, burgu=0.2 * s))
+        P.append(kilit([(az, -14, -0.04), (az + s * 4, -30, 0.02), (az + s * 7, -45, 0.04), (az + s * 9, -54, 0.08), (az + s * 10, -58, 0.16)],
+                       3.6, 1.7, n=11, burgu=0.15 * s))
     # --- taç (tepe arkası) girdabı
     for az in (110, 180, 250):
-        P.append(kilit([(az, 84, 0.0), (az + 30, 70, 0.08), (az + 46, 56, 0.14), (az + 52, 48, 0.3)], 3.2, 1.25, n=11))
-    # boşluk dolgusu: perçem birleşiminin içe alınmış zarfı (saç rengi; perçem araları kafa derisi göstermez)
-    dolgu = Y.sac_zarf(P, 'sac_dolgu', voksel=0.85, yumusat=(0.6, 6), hedef=1400, iceri=0.45)
-    Y.parcaya_ekle(dolgu, 'bas', kontur=False)
-    # kontur kaynağı: içe alınmamış zarf (yalnız dış siluet çizgisi; perçem iç kenarlarında çizgi olmaz)
-    zarf = Y.sac_zarf(P, 'sac_zarf', voksel=0.85, yumusat=(0.6, 6), hedef=1400)
+        P.append(kilit([(az, 84, -0.04), (az + 30, 70, 0.04), (az + 46, 56, 0.07), (az + 52, 48, 0.16)], 3.8, 1.8, n=11))
+    # kontur kaynağı: perçemler + taban birleşiminin zarfı (yalnız dış siluet çizgisi; perçem iç kenarlarında çizgi olmaz)
+    taban = [o for o, _ in A._parca['bas'] if o.name.startswith('sac_taban')]
+    zarf = Y.sac_zarf(P + taban, 'sac_zarf', voksel=0.85, yumusat=(0.6, 6), hedef=1400)
     return zarf
 
 
@@ -488,8 +487,10 @@ def main():
     ornek = int(os.environ.get('AVCI_ORNEK', '28'))
     if 'kafa' in bayrak:
         # yüz levhası: pafta kırpıntısıyla aynı ölçek (7.5 px/birim kabulü): ön 34.7, 3/4 37.3 birim kare; merkez y 77.3
-        render(os.path.join(SCRATCH, 'k'), {'on': (0, -1, 0)}, 520, 520, 34.7, (0, 0.0, 77.3), ornek)
-        render(os.path.join(SCRATCH, 'k'), {'uc4': (-1, -1, 0.05)}, 520, 520, 37.3, (0, 0.0, 77.3), ornek)
+        # kamera baş eğimi kadar yukarıdan (pafta başı dik; modelin başı BAS_EGIM kadar kalkık)
+        e = math.tan(-BAS_EGIM)
+        render(os.path.join(SCRATCH, 'k'), {'on': (0, -1, e)}, 520, 520, 34.7, (0, 0.0, 77.3), ornek)
+        render(os.path.join(SCRATCH, 'k'), {'uc4': (-1, -1, 1.41 * e)}, 520, 520, 37.3, (0, 0.0, 77.3), ornek)
     if 'render' in bayrak:
         render(os.path.join(SCRATCH, 'r'), {'on': (0, -1, 0), 'yan': (1, 0, 0), 'arka': (0, 1, 0), 'uc4': (-1, -1, 0.05)},
                560, 760, 104, (0, 0, 48), ornek)

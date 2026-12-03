@@ -67,9 +67,9 @@ Kodlar ve cinsiyetler:
    Kullanıcıya ekran görüntüsünü göster ve onay iste. Beğenilmezse aynı ayarlarla yeniden üret.
    - Karakter başına **en çok 3 deneme** (en çok 90 kredi).
    - Üçü de kötüyse en iyisini al ve DURUM'a not düş.
-4. **Remesh** (web uygulamasında ücretsiz):
-   - Triangle topology;
-   - hedef **15.000 üçgen**;
+4. **Remesh** (web uygulamasında ücretsiz; kullanıcı Kinkin'de karşılaştırıp bunu seçti, 3 Aralık 2026):
+   - **Quad** (dörtgen) topology;
+   - **sabit 7.500 dörtgen** (GLB'de yaklaşık 15 bin üçgen olur);
    - doku korunur.
 5. **Rigging** (ücretsiz): **Humanoid**. Meshy iskelet takamazsa (özellikle `bot`, `kornet`) remesh'li modeli iskeletsiz indir ve DURUM'a "iskelet yok" yaz.
 6. **İndir:** biçim **GLB**. İskeletli sonucu indir; doku ve iskelet dosyanın içindedir. Hazır animasyon gerekmez, oyunun kendi animasyonları var.
@@ -83,7 +83,7 @@ Kodlar ve cinsiyetler:
 
 ## Pilottan öğrenilenler (3 Aralık 2026, bulut)
 
-- Kinkin ilk denemede onaylandı (30 kredi). Elde 6 parmak çıktı. Fazla parmağı **bulut, Blender'da** siler
+- Kinkin ilk denemede onaylandı (30 kredi). Kullanıcı dörtgen remesh'i seçti (7.500 dörtgen; bu sürümde parmak kemiği yok, el tek kemik). Elde 6 parmak çıktı. Fazla parmağı **bulut, Blender'da** siler (kullanıcının kararı, 3 Aralık 2026)
   (`araclar/blender/meshy_cevir.py`). Yerelde Blender gerekmez; ham GLB'ye dokunma, olduğu gibi gönder.
 - Meshy'nin karışık parmak kemikleri sorun değil; oyun kendi animasyonunu kullanır, parmaklar el parçasına katılır.
 - Kalan 12 karaktere kullanıcı Kinkin'i oyunda görüp "devam" deyince geçilir.

@@ -55,14 +55,14 @@ function kur() {
 // Düğümleri ada göre bağlar (araclar/MODEL-ARACLARI.md sözleşmesi): taret/silah, namlu_ucu, egzoz, tekerlek_s<i>/d<i>, palet_*_f<i>,
 // robotta bacak_s/d + kol_s/d, hoverda pervane + etek, uçanlarda pervane*
 function dugumleriBul(kok, kod) {
-  const dugum = { taret: null, namluUcu: null, egzoz: null, kok: null, tekS: [], tekD: [], paletS: [], paletD: [], hepsi: [], pervane: [], etek: null, bacakS: null, bacakD: null, kolS: null, kolD: null };
+  const dugum = { taret: null, namluUcu: null, egzoz: null, kok: null, tekS: [], tekD: [], paletS: [], paletD: [], hepsi: [], pervane: [], alev: [], yuzey: null, etek: null, bacakS: null, bacakD: null, kolS: null, kolD: null };
   kok.traverse((n) => {
     const ad = n.name || '';
     if (ad === kod) dugum.kok = n;
     if (ad === 'taret' || (ad === 'silah' && !dugum.taret)) { dugum.taret = n; dugum.tabanPos = n.position.clone(); }
     else if (ad === 'namlu_ucu') dugum.namluUcu = n;
     else if (ad === 'egzoz') dugum.egzoz = n;
-    else if (/^tekerlek_s\d/.test(ad)) dugum.tekS.push(n);
+    else if (/^tekerlek_s\d/.test(ad) || ad === 'tekerlek_sepet') dugum.tekS.push(n);
     else if (/^tekerlek_d\d/.test(ad)) dugum.tekD.push(n);
     else if (/^palet_s_f\d/.test(ad)) dugum.paletS[+ad.slice(-1)] = n;
     else if (/^palet_d_f\d/.test(ad)) dugum.paletD[+ad.slice(-1)] = n;
@@ -70,7 +70,9 @@ function dugumleriBul(kok, kod) {
     else if (ad === 'bacak_d') dugum.bacakD = n;
     else if (ad === 'kol_s') dugum.kolS = n;
     else if (ad === 'kol_d') dugum.kolD = n;
-    else if (/^pervane/.test(ad)) dugum.pervane.push(n);
+    else if (/^pervane/.test(ad)) dugum.pervane.push(n);      // hover: glTF X ekseninde; heli: dikey (Y); zeplin pervane_s/d: ileri eksen (X); pervane_kuyruk: yan eksen
+    else if (/^alev_[sd]$/.test(ad)) dugum.alev.push(n);      // jet: ölçek titreşimi
+    else if (ad === 'hali_yuzey') dugum.yuzey = n;            // uçan halı: dalga
     else if (ad === 'etek') dugum.etek = n;
     if (n.isMesh) { n.material = malzeme(n.material); dugum.hepsi.push(n.material); }
   });
@@ -82,7 +84,7 @@ function yukle(kod) {
   if (!renderer) return;
   let M = modeller[kod];
   if (M && (M.yukleniyor || M.hazir || M.hata)) return;
-  if (!M) M = modeller[kod] = { kok: null, dugum: null, hazir: false, yukleniyor: false, hata: false };
+  if (!M) M = modeller[kod] = { kod, kok: null, dugum: null, hazir: false, yukleniyor: false, hata: false };
   M.yukleniyor = true;
   if (kod === 'tank') yukleniyor = true;
   const ad = 'arac-' + kod;
@@ -139,8 +141,15 @@ function uygula(d, M) {
     if (dugum.kolS) dugum.kolS.rotation.z = -sal * gen * 0.8;
     if (dugum.kolD) dugum.kolD.rotation.z = sal * gen * 0.8 - Math.sin(Math.min(1, (d.yumrukT || 0) / 0.35) * Math.PI) * 1.2;
   }
-  for (const pv of dugum.pervane) pv.rotation.y = d.pervaneA || 0;
-  if (dugum.etek) { const k = 1 + 0.03 * Math.sin(d.etekFaz || 0); dugum.etek.scale.set(k, 1, k); }
+  for (const pv of dugum.pervane) { // düğüm yoksa sessizce atlanır
+    const ad = pv.name, a = d.pervaneA || 0;
+    if (ad === 'pervane_kuyruk') { if (M.kod === 'heli') pv.rotation.z = a * 1.3; else pv.rotation.x = a * 1.3; }
+    else if (M.kod === 'hover' || M.kod === 'zeplin') pv.rotation.x = a;
+    else pv.rotation.y = a;
+  }
+  if (dugum.etek) { const k = 1 + 0.03 * Math.sin(d.etekFaz || 0); dugum.etek.scale.set(k, 1 + 0.06 * Math.sin((d.etekFaz || 0) * 1.7 + 1), k); }
+  for (let i = 0; i < dugum.alev.length; i++) { const k = 0.8 + 0.35 * Math.abs(Math.sin((d.pervaneA || 0) * 0.9 + i * 1.7)); dugum.alev[i].scale.set(k, 1, 1); }
+  if (dugum.yuzey) { const f = d.etekFaz || 0; dugum.yuzey.rotation.x = 0.06 * Math.sin(f); dugum.yuzey.rotation.z = 0.05 * Math.sin(f * 0.8 + 1.3); }
   for (const m of dugum.hepsi) {
     if (!m.userData.taban) continue;
     const k = 1 - 0.55 * Math.min(1, d.kararma);

@@ -82,9 +82,9 @@ try {
     for (const k of TURLER) { const s = tablo.satir[k]; assert.equal(s.kod, k); assert.equal(s.model, 'arac-' + k); assert.ok(s.hp > 0 && s.hiz > 0 && s.r > 0 && s.silah, k); }
     assert.deepEqual(Object.values(tablo.tankAyni), [true, true, true, true, true, true]);
   });
-  sina('1) uçanlar: heli, zeplin, jet, hali; ARAC_HAZIR yalnız modeli var olan türler (şimdilik tank, cip, vakum)', () => {
+  sina('1) uçanlar: heli, zeplin, jet, hali; ARAC_HAZIR yalnız modeli var olan türler (şimdilik tank, cip, vakum, robot, hover, motor)', () => {
     assert.deepEqual(TURLER.filter((k) => tablo.satir[k].ucar).sort(), UCAR.slice().sort());
-    assert.deepEqual(tablo.hazir, ['tank', 'cip', 'vakum']);
+    assert.deepEqual(tablo.hazir, ['tank', 'cip', 'vakum', 'robot', 'hover', 'motor']);
     for (const k of tablo.hazir) assert.ok(fs.existsSync(path.join(WWW, 'model', `arac-${k}.glb`)), k);
   });
   sina('1) dayanım sırası: jet/motor en düşük, zeplin en yüksek; hız: motor en hızlı, zeplin en yavaş', () => {
@@ -116,8 +116,8 @@ try {
   });
   sina('2) tür seçimi yalnız ARAC_HAZIR\'dan, tohumlu (aynı tohum aynı tür), her hazır tür çıkar', () => {
     assert.equal(sec.disarda, 0); assert.equal(sec.tutarsiz, 0);
-    for (const k of ['tank', 'cip', 'vakum']) assert.ok(sec.say[k] > 22000 * 0.2, `${k} ${sec.say[k]}`);
-    assert.deepEqual(Object.keys(sec.gercek).sort(), ['cip', 'tank', 'vakum']);
+    for (const k of tablo.hazir) assert.ok(sec.say[k] > 22000 / tablo.hazir.length * 0.6 - 1, `${k} ${sec.say[k]}`);
+    assert.deepEqual(Object.keys(sec.gercek).sort(), tablo.hazir.slice().sort());
   });
   sina('2) uçan türler (listeye eklenirse) 4. bölümden önce çıkmaz', () => { assert.equal(sec.ucanErken, 0); assert.equal(sec.erkenUcan, 0); assert.ok(sec.geciUcan > 100, `geç ${sec.geciUcan}`); });
 
@@ -161,7 +161,7 @@ try {
   sina('4) en yüksek hız tablodaki değeri aşmaz ve hız sırası: zeplin < robot < vakum < tank < hali < heli < hover < cip < jet < motor', () => {
     for (const k of TURLER) { assert.ok(hiz[k].en <= hiz[k].tr + 1, `${k} ${hiz[k].en} > ${hiz[k].tr}`); assert.ok(hiz[k].yol > 30, `${k} yol ${hiz[k].yol}`); }
     const sira = ['zeplin', 'robot', 'vakum', 'tank', 'hali', 'heli', 'hover', 'cip', 'jet', 'motor'];
-    for (let i = 1; i < sira.length; i++) assert.ok(hiz[sira[i - 1]].yol < hiz[sira[i]].yol, `${sira[i - 1]} (${hiz[sira[i - 1]].yol}) < ${sira[i]} (${hiz[sira[i]].yol})`);
+    for (let i = 1; i < sira.length; i++) assert.ok(hiz[sira[i - 1]].en < hiz[sira[i]].en, `${sira[i - 1]} (${hiz[sira[i - 1]].en}) < ${sira[i]} (${hiz[sira[i]].en})`);
   });
   sina('4) hoverkraft kaygan: girdi kesilince tankın tersine uzun süre kayar', async () => {});
   const kayma = await p.evaluate(() => {
@@ -391,26 +391,28 @@ try {
   sina('9) 10 türde de çizim hatasız (sürüş, atış, duman, ateş, iniş, infilak; modeli olmayan türler yedek çizimle)', () => assert.deepEqual(cizim.hata, []));
 
   // ---------------- 10) 3B: cip ve vakum GLB\'si ----------------
-  await p.evaluate(() => { Arac3D.yukle('cip'); Arac3D.yukle('vakum'); Arac3D.yukle('robot'); });
-  await p.waitForFunction(() => Arac3D.hazirMi('cip') && Arac3D.hazirMi('vakum') && Arac3D.hazirMi('robot'), null, { timeout: 20000 }).catch(() => {});
+  await p.evaluate(() => { Arac3D.yukle('cip'); Arac3D.yukle('vakum'); Arac3D.yukle('robot'); Arac3D.yukle('hover'); Arac3D.yukle('motor'); });
+  await p.waitForFunction(() => Arac3D.hazirMi('cip') && Arac3D.hazirMi('vakum') && Arac3D.hazirMi('robot') && Arac3D.hazirMi('hover') && Arac3D.hazirMi('motor'), null, { timeout: 20000 }).catch(() => {});
   const gd = await p.evaluate(() => {
     const r = {};
-    for (const k of ['tank', 'cip', 'vakum', 'robot']) {
+    for (const k of ['tank', 'cip', 'vakum', 'robot', 'hover', 'motor']) {
       const M = Arac3D.modeller[k]; if (!M || !M.hazir) { r[k] = { hazir: false }; continue; }
       const d = M.dugum;
       const c = document.createElement('canvas'); c.width = c.height = 300; const ctx = c.getContext('2d');
       const ciz = Arac3D.ciz(ctx, 150, 170, 1.3, { govdeA: -0.4, taretA: 0.3, tekerA: 1, paletFaz: 0, kararma: 0, kizil: 0, adimFaz: 0.5, hiz: 80, yumrukT: 0.2, sil: k !== 'robot' }, k);
       const px = ctx.getImageData(0, 0, 300, 300).data; let dolu = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 10) dolu++;
-      r[k] = { hazir: true, silah: !!d.taret, namlu: !!d.namluUcu, egzoz: !!d.egzoz, tekS: d.tekS.length, tekD: d.tekD.length, bacak: !!(d.bacakS && d.bacakD), kol: !!(d.kolS && d.kolD), ciz, dolu, ikon: !!Arac3D.ikon(k) };
+      r[k] = { hazir: true, silah: !!d.taret, namlu: !!d.namluUcu, egzoz: !!d.egzoz, tekS: d.tekS.length, tekD: d.tekD.length, pervane: d.pervane.length, etek: !!d.etek, bacak: !!(d.bacakS && d.bacakD), kol: !!(d.kolS && d.kolD), ciz, dolu, ikon: !!Arac3D.ikon(k) };
     }
     return r;
   });
-  sina('10) tank, cip, vakum ve robot GLB\'si yüklenir; silah/taret, namlu_ucu, egzoz ve tekerlek düğümleri adıyla bulunur; çizim boş değil; ikon üretilir', () => {
+  sina('10) tank, cip, vakum, robot, hover ve motor GLB\'si yüklenir; silah/taret, namlu_ucu, egzoz ve tekerlek düğümleri adıyla bulunur; çizim boş değil; ikon üretilir', () => {
     for (const k of ['tank', 'cip', 'vakum']) { const g = gd[k]; assert.ok(g.hazir, `${k} yüklenmedi`); assert.ok(g.silah && g.namlu && g.egzoz, k); assert.ok(g.tekS >= 2 && g.tekD >= 2, `${k} tekerlek ${g.tekS}/${g.tekD}`); assert.ok(g.ciz && g.dolu > 2500, `${k} çizim ${g.dolu}`); assert.ok(g.ikon, k); }
+    assert.ok(gd.hover.hazir && gd.hover.pervane >= 1 && gd.hover.etek && gd.hover.silah && gd.hover.namlu && gd.hover.ciz && gd.hover.dolu > 2500, JSON.stringify(gd.hover));
+    assert.ok(gd.motor.hazir && gd.motor.tekS >= 3 && gd.motor.silah && gd.motor.namlu && gd.motor.egzoz && gd.motor.ciz && gd.motor.dolu > 2500, JSON.stringify(gd.motor));
     assert.ok(gd.robot.hazir && gd.robot.bacak && gd.robot.kol && gd.robot.ciz && gd.robot.dolu > 2500, JSON.stringify(gd.robot));
   });
   sina('10) 3B: model dosyaları ≤ 640 KB ve sözleşme düğümleri (kök adı = tür kodu, silah, namlu_ucu)', () => {
-    for (const k of ['tank', 'cip', 'vakum']) {
+    for (const k of ['tank', 'cip', 'vakum', 'robot', 'hover', 'motor']) {
       const f = path.join(WWW, 'model', `arac-${k}.glb`), buf = fs.readFileSync(f); assert.ok(buf.length <= 640 * 1024, `${k} ${buf.length}`);
       const jl = buf.readUInt32LE(12), j = JSON.parse(buf.slice(20, 20 + jl).toString());
       const adlar = j.nodes.map((n) => n.name); assert.ok(adlar.includes(k), `${k} kök adı`); assert.ok(adlar.includes('namlu_ucu') && (adlar.includes('silah') || adlar.includes('taret')), `${k} düğümler`);

@@ -56,24 +56,24 @@ const ARAC_TURLERI = {
     vurus: ARAC.VURUS, silah: "emme", bekleme: 0, menzil: 220, oto: "surekli", engel: ARAC_ENGEL_YER, ucar: false, kayma: false, palet: false, golge: 46,
     emme: { koni: 70, dps: 4, carpan: 2, cek: 150, agiz: 34, yutHp: 8, yutCarpan: 6, yavas: 0.6 },
     namlu: { piv: 27, L: 15, h: 9.8, dy: -5 }, egzoz: { x: -13.6, l: 14.6, dy: -17 }, ses: { rolanti: 0.85, yuru: 0.85, atis: [0.5, 0.56] }, minSeviye: 2, sira: 2 },
-  robot: { kod: "robot", model: "arac-robot", ikon: "🤖", hp: 130, hiz: 85, ivme: 3.0, donus: 2.4, taretDonus: 0, r: 30, olcek: 1.3,
-    vurus: ARAC.VURUS, silah: "yumruk", bekleme: 1.1, menzil: 130, oto: "yakin", engel: Object.assign({}, ARAC_ENGEL_YER, { diken: false }), ucar: false, kayma: false, palet: false, golge: 44, silahDon: false,
+  robot: { kod: "robot", model: "arac-robot", ikon: "🤖", hp: 130, hiz: 85, ivme: 3.0, donus: 2.4, taretDonus: 6.0, r: 30, olcek: 1.3,
+    vurus: ARAC.VURUS, silah: "yumruk", bekleme: 1.1, menzil: 130, oto: "yakin", engel: Object.assign({}, ARAC_ENGEL_YER, { diken: false }), ucar: false, kayma: false, palet: false, golge: 44,
     yumruk: { alan: 110, taban: 8, carpan: 10 },
-    namlu: { piv: 0, L: 0, h: 21, dy: -10 }, egzoz: { x: -10, l: 0, dy: -20 }, ses: { rolanti: 0.8, yuru: 0.75, atis: [0.6, 0.7] }, minSeviye: 2, sira: 3 },
+    namlu: { piv: 2.5, pl: -17.8, L: 24.8, h: 21.1, dy: -11 }, egzoz: { x: -10, l: 0, dy: -20 }, ses: { rolanti: 0.8, yuru: 0.75, atis: [0.6, 0.7] }, minSeviye: 2, sira: 3 },
   hover: { kod: "hover", model: "arac-hover", ikon: "🚤", hp: 90, hiz: 140, ivme: 1.5, donus: 3.0, taretDonus: 6.0, r: 28, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "su", bekleme: 0.45, menzil: 380, oto: "hizali", engel: Object.assign({}, ARAC_ENGEL_YER, { su: false, lav: false }), ucar: false, kayma: true, palet: false, golge: 42,
     mermi: { tip: "su", hiz: 520, omur: 0.8, alan: 46, taban: 2, carpan: 3, r: 10, alanCarpan: 0.5 },
-    namlu: { piv: 0, L: 20, h: 18, dy: -9 }, egzoz: { x: -20, l: 0, dy: -10 }, ses: { rolanti: 1.4, yuru: 1.3, atis: [1.1, 1.3] }, minSeviye: 3, sira: 4 },
-  motor: { kod: "motor", model: "arac-motor", ikon: "🏍️", hp: 45, hiz: 190, ivme: 6.5, donus: 5.0, taretDonus: 8.0, r: 20, olcek: 1.3,
-    vurus: ARAC.VURUS, silah: "isik", bekleme: 0.18, menzil: 340, oto: "hizali", engel: ARAC_ENGEL_YER, ucar: false, kayma: false, palet: false, golge: 30,
+    namlu: { piv: 20.5, L: 9.2, h: 18.3, dy: -9.5 }, egzoz: { x: -20, l: 0, dy: -10 }, ses: { rolanti: 1.4, yuru: 1.3, atis: [1.1, 1.3] }, minSeviye: 3, sira: 4 },
+  motor: { kod: "motor", model: "arac-motor", ikon: "🏍️", hp: 45, hiz: 190, ivme: 6.5, donus: 5.0, taretDonus: 8.0, r: 24, olcek: 1.3,
+    vurus: ARAC.VURUS, silah: "isik", bekleme: 0.18, menzil: 340, oto: "hizali", engel: ARAC_ENGEL_YER, ucar: false, kayma: false, palet: false, golge: 38,
     mermi: { tip: "isik", hiz: 620, omur: 0.6, alan: 0, taban: 1, carpan: 1.2, r: 8 },
-    namlu: { piv: 0, L: 10, h: 18, dy: -9 }, egzoz: { x: -18, l: 0, dy: -8 }, ses: { rolanti: 1.7, yuru: 1.6, atis: [1.5, 1.8] }, minSeviye: 2, sira: 5 },
+    namlu: { piv: 4, pl: 18.6, L: 4.2, h: 10.4, dy: -5.5 }, egzoz: { x: -24.8, l: -8.4, dy: -4 }, ses: { rolanti: 1.7, yuru: 1.6, atis: [1.5, 1.8] }, minSeviye: 2, sira: 5 },
   heli: { kod: "heli", model: "arac-heli", ikon: "🚁", hp: 85, hiz: 135, ivme: 2.2, donus: 2.6, taretDonus: 6.0, r: 28, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "isik", bekleme: 0.2, menzil: 380, oto: "hizali", engel: ARAC_ENGEL_YOK, ucar: true, yuk: 44, kayma: true, palet: false, golge: 40,
     mermi: { tip: "isik", hiz: 560, omur: 0.7, alan: 0, taban: 1, carpan: 1.4, r: 9, duvarGec: true }, ara: { koni: 22, menzil: 300 },
     namlu: { piv: 8, L: 4, h: 14, dy: -6 }, egzoz: { x: -24, l: 0, dy: -10 }, ses: { rolanti: 1.1, yuru: 1.0, atis: [1.4, 1.6] }, minSeviye: 4, sira: 6 },
   zeplin: { kod: "zeplin", model: "arac-zeplin", ikon: "🎈", hp: 170, hiz: 70, ivme: 1.0, donus: 1.3, taretDonus: 4.0, r: 34, olcek: 1.2,
-    vurus: ARAC.VURUS, silah: "balon", bekleme: 1.6, menzil: 420, oto: "menzilde", engel: ARAC_ENGEL_YOK, ucar: true, yuk: 54, kayma: true, palet: false, golge: 54,
+    vurus: ARAC.VURUS, silah: "balon", bekleme: 1.6, menzil: 420, oto: "menzilde", engel: ARAC_ENGEL_YOK, ucar: true, yuk: 54, kayma: true, palet: false, golge: 54, silahDon: false,
     mermi: { tip: "balon", sure: 0.95, alan: 130, taban: 5, carpan: 6, r: 0, duvarGec: true, tamAlan: true },
     namlu: { piv: 0, L: 0, h: 0, dy: 0 }, egzoz: { x: -30, l: 0, dy: -14 }, ses: { rolanti: 0.7, yuru: 0.65, atis: [0.8, 0.9] }, minSeviye: 4, sira: 7 },
   jet: { kod: "jet", model: "arac-jet", ikon: "🚀", hp: 55, hiz: 175, ivme: 5.0, donus: 5.5, taretDonus: 8.0, r: 22, olcek: 1.3,
@@ -86,7 +86,7 @@ const ARAC_TURLERI = {
     namlu: { piv: 14, L: 4, h: 14, dy: -6 }, egzoz: { x: -22, l: 0, dy: -8 }, ses: { rolanti: 1.2, yuru: 1.0, atis: [1.3, 1.5] }, minSeviye: 4, sira: 9 },
 };
 // Oyuna çıkabilen (Blender modeli hazır olan) türler. Yeni model gelince YALNIZ o türün kodunu bu listeye ekle (örn. "robot").
-const ARAC_HAZIR = ["tank", "cip", "vakum"];
+const ARAC_HAZIR = ["tank", "cip", "vakum", "robot", "hover", "motor"];
 function aracTr(T) { return ARAC_TURLERI[(T && T.tur) || "tank"] || ARAC_TURLERI.tank; }
 // Tür adı (çeviri anahtarları düz t("…") çağrılarıyla bulunur)
 function aracAdi(kod) {
@@ -349,7 +349,8 @@ function aracOyuncuHasari() { return Math.max(1, (game.player && game.player.dam
 // Namlu ucunun gövde merkezine göre konumu (türe göre; tankta eski değerler). Ekran yukarı kayması tr.namlu.dy (px).
 function aracNamluYer(T) {
   const tr = aracTr(T), n = tr.namlu, o = tr.olcek;
-  const gx = Math.cos(T.govdeA) * n.piv * o, gy = Math.sin(T.govdeA) * n.piv * o;
+  const pl = (n.pl || 0) * o;                    // taretin gövdede yana ofseti (sola +): sepetli motor, robotun sağ kolu
+  const gx = Math.cos(T.govdeA) * n.piv * o + Math.sin(T.govdeA) * pl, gy = Math.sin(T.govdeA) * n.piv * o - Math.cos(T.govdeA) * pl;
   return { x: T.x + gx + Math.cos(T.taretA) * n.L * o, y: T.y + gy + Math.sin(T.taretA) * n.L * o };
 }
 function aracNamluUcu(T) {

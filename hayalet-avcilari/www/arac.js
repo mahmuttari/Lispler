@@ -393,13 +393,34 @@ function aracSur(dt, now) {
   T.hiz += (hedefHiz - T.hiz) * Math.min(1, ARAC.IVME * dt);
   if (Math.abs(T.hiz) < 1) T.hiz = 0;
   const yon = aracYon(T.govdeA);
-  const dx = yon.x * T.hiz * dt, dy = yon.y * T.hiz * dt;
+  let dx = yon.x * T.hiz * dt, dy = yon.y * T.hiz * dt;
   const ox = T.x, oy = T.y;
   if (dx || dy) {
+    // KPR3: köprü ağzı hunisi (oyuncudakiyle aynı yardımcılar, kopru.js): ağza yakın ve köprü yönünde ilerleyen tankın adımı
+    // orta çizgiye doğru bükülür (yandan gidene etki yok; kapalı köprüde yok). Tank gövde yönünde gider, yalnız adım kayar.
+    const ao = { x: T.x, y: T.y, r: ARAC.R, dead: false };
+    const ham = [dx, dy];
+    if (typeof kopruHuniYonu === "function") { const b = kopruHuniYonu(ao, dx, dy); dx = b[0]; dy = b[1]; }
     if (aracYuruyebilir(T.x + dx, T.y + dy, ARAC.R)) { T.x += dx; T.y += dy; }
     else if (aracYuruyebilir(T.x + dx, T.y, ARAC.R)) { T.x += dx; T.hiz *= 0.85; }
     else if (aracYuruyebilir(T.x, T.y + dy, ARAC.R)) { T.y += dy; T.hiz *= 0.85; }
-    else { T.hiz *= 0.4; }
+    else {
+      // engellendi: köprü ağzındaysa merkezi şeride doğru yanal kaydır (köşe kurtarma), değilse yavaşla
+      let kurtuldu = false;
+      const h = typeof kopruAgizHedefi === "function" ? kopruAgizHedefi(ao, ham[0], ham[1]) : null;
+      if (h) {
+        const boy = Math.hypot(ham[0], ham[1]);
+        for (const [vx, vy] of [[h.ux, h.uy], [h.x - T.x, h.y - T.y]]) {
+          const vl = Math.hypot(vx, vy); if (!(vl > 1e-6)) continue;
+          for (const m of [1, 0.5]) {
+            const nx = T.x + vx / vl * boy * m, ny = T.y + vy / vl * boy * m;
+            if (aracYuruyebilir(nx, ny, ARAC.R)) { T.x = nx; T.y = ny; T.hiz *= 0.85; kurtuldu = true; break; }
+          }
+          if (kurtuldu) break;
+        }
+      }
+      if (!kurtuldu) T.hiz *= 0.4;
+    }
   }
   const adim = Math.hypot(T.x - ox, T.y - oy);
   T.tekerA += adim / 5.75 / ARAC.OLCEK;

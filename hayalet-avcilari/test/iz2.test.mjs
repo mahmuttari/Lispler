@@ -1,4 +1,4 @@
-// Hayalet Avcıları — IZ2: bombanın düştüğü yerde 60 sn kalan, zamanla soğuyan iz (kızgın → kızıl → koyu yanık → silinir).
+// Hayalet Avcıları — IZ2 (BAL3'te yumuşatıldı): bombanın düştüğü yerde 10 sn kalan, zamanla soğuyan soluk iz (kızgın → kızıl → koyu yanık → silinir; alfa <= 0,45).
 // Çalıştırma: node test/iz2.test.mjs   (IZ2_PNG=<klasör> verilirse 0,5 / 10 / 40 sn anları PNG olarak kaydedilir)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -62,9 +62,9 @@ try {
     const P = __sahne(), t0 = window.__t, x = P.x + 80, y = P.y;
     aePatlamaEkle(x, y, 200, 'bomba', false, t0);
     const olc = (sn) => { const S = __sayan(); let kor = 0; const fr = S.ctx.fillRect.bind(S.ctx); S.ctx.fillRect = (...a) => { kor++; return fr(...a); }; S.ctx.translate(-game.camera.x, -game.camera.y); aePatlamaZeminCiz(S.ctx, t0 + sn * 1000); return { iz: AE.izler.length, img: S.drawImage, fill: S.fill, kor, grad: S.grad }; };
-    const o = { a05: olc(0.5), a10: olc(10), a24: olc(24), a40: olc(40), a59: olc(59.5) };
+    const o = { a05: olc(0.5), a10: olc(2.5), a24: olc(3.5), a40: olc(6), a59: olc(9.5) };
     const ikinci = olc(5); o.grad2 = ikinci.grad;
-    o.a61 = olc(61);
+    o.a61 = olc(10.5);
     // Az hareket: soğuma yine görünür (nabız/titreşim yok)
     AE.izler.length = 0; aePatlamaEkle(x, y, 200, 'bomba', false, t0);
     const eski = window.aeAzHareket; window.aeAzHareket = () => true;
@@ -74,17 +74,17 @@ try {
     o.sinir = AE.izler.length;
     return o;
   });
-  sina('iz 60 sn boyunca kalır, 61. sn\'de silinir', () => { assert.equal(r.a59.iz, 1); assert.equal(r.a61.iz, 0); });
-  sina('ilk anlarda kızgın ışıma + korlar (sprite ve noktalar çizilir)', () => { assert.ok(r.a05.img >= 3, JSON.stringify(r.a05)); assert.ok(r.a05.kor >= 5, JSON.stringify(r.a05)); }); // img: çatlak leke (BAL2) + 2 ışıma sprite'ı
+  sina('iz 10 sn boyunca kalır, 10,5. sn\'de silinir', () => { assert.equal(r.a59.iz, 1); assert.equal(r.a61.iz, 0); });
+  sina('ilk anlarda kızgın ışıma + korlar (sprite ve noktalar çizilir)', () => { assert.ok(r.a05.img >= 4, JSON.stringify(r.a05)); assert.ok(r.a05.kor >= 5, JSON.stringify(r.a05)); }); // img: çatlak leke (BAL2) + yumuşak yanık + 2 ışıma sprite'ı
   sina('soğudukça ışıma ve korlar azalır', () => { assert.ok(r.a10.kor < r.a05.kor, JSON.stringify([r.a05, r.a10])); assert.ok(r.a24.img >= 1); });
-  sina('25 sn sonra yalnız koyu yanık + çatlak leke kalır (ışıma yok)', () => { assert.equal(r.a40.img, 1); assert.equal(r.a40.kor, 0); assert.equal(r.a40.fill, 1); assert.equal(r.a59.fill, 1); });
+  sina('4 sn sonra yalnız koyu yanık + çatlak leke kalır (ışıma yok)', () => { assert.equal(r.a40.img, 2); assert.equal(r.a40.kor, 0); assert.equal(r.a40.fill, 0); assert.equal(r.a59.img, 2); });
   sina('karede gradyan üretilmez (sprite önbellekli)', () => assert.equal(r.grad2, 0));
-  sina('az harekette de soğuma görünür (yalnız çatlak leke resmi, kor yok, renkli dolgu)', () => { assert.equal(r.az.img, 1); assert.equal(r.az.kor, 0); assert.equal(r.az.fill, 2, JSON.stringify(r.az)); });
-  sina('iz sayısı sınırlı (en çok 18: 12-14 balon bombası + normal bombalar)', () => assert.ok(r.sinir <= 18, String(r.sinir)));
+  sina('az harekette de soğuma görünür (çatlak leke + yanık resmi, kor yok, renkli dolgu)', () => { assert.equal(r.az.img, 2); assert.equal(r.az.kor, 0); assert.equal(r.az.fill, 1, JSON.stringify(r.az)); });
+  sina('iz sayısı sınırlı (en çok 12; yakın izler tazelenir)', () => assert.ok(r.sinir <= 12 && r.sinir >= 1, String(r.sinir)));
   if (process.env.IZ2_PNG) {
     fs.mkdirSync(process.env.IZ2_PNG, { recursive: true });
     await p.setViewportSize({ width: 390, height: 844 });
-    for (const sn of [0.5, 10, 40]) {
+    for (const sn of [0.5, 3, 7]) {
       await p.evaluate((sn) => { const P = __sahne(); AE.izler.length = 0; aePatlamaEkle(P.x, P.y - 120, 200, 'bomba', false, window.__t - sn * 1000); render(); }, sn);
       await p.waitForTimeout(150);
       await p.screenshot({ path: path.join(process.env.IZ2_PNG, `iz2-${String(sn).replace('.', '')}.png`) });

@@ -56,11 +56,13 @@ async function sayfa(en = 844, boy = 390, azHareket = false, dsf = 1) {
     };
     window.__gh = (x, y, ek = {}) => { const g = Object.assign({ x, y, r: 22, speed: 0, hp: 5, maxHp: 5, size: 40 }, ek); game.ghosts.push(g); return g; };
     window.__ilerle = (sn, fn, dt = 1 / 60) => { const n = Math.round(sn / dt); for (let i = 0; i < n; i++) { window.__t += dt * 1000; update(dt, window.__t); if (fn) fn(i); } };
-    window.__kume = (P) => {
+    window.__sabit = null; // BAL3: savrulan hayaletler yarım saniyede ilk yerlerine döner (gerçek oyunda oyuncuya yürürler)
+    { const _il = window.__ilerle; window.__ilerle = (sn, fn, dt) => _il(sn, (i) => { if (window.__sabit && i % 30 === 0) for (const [g, x, y] of window.__sabit) if (g.hp > 0 && Math.hypot(g.x - x, g.y - y) > 50) { g.x = x; g.y = y; } if (fn) fn(i); }, dt); }
+    window.__kume = (P, hp = 5) => { // BAL3: balonun ulaşabildiği (menzil 200, pencerenin alt bölgesi) kümeler
       const o = [];
-      for (const [dx, dy] of [[130, -50], [170, -30], [150, -85], [190, -60]]) o.push(__gh(P.x + dx, P.y + dy));
-      for (const [dx, dy] of [[400, 50], [430, 70], [380, 80]]) o.push(__gh(P.x + dx, P.y + dy));
-      for (const [dx, dy] of [[-260, 80], [-230, 100], [-290, 110]]) o.push(__gh(P.x + dx, P.y + dy));
+      for (const [dx, dy] of [[110, 60], [150, 80], [130, 100], [165, 70]]) o.push(__gh(P.x + dx, P.y + dy, { hp, maxHp: hp }));
+      for (const [dx, dy] of [[-120, 90], [-150, 110], [-100, 120]]) o.push(__gh(P.x + dx, P.y + dy, { hp, maxHp: hp }));
+      for (const [dx, dy] of [[20, 140], [50, 150], [-10, 150]]) o.push(__gh(P.x + dx, P.y + dy, { hp, maxHp: hp }));
       return o;
     };
     window.__sayan = () => {
@@ -79,67 +81,51 @@ async function sayfa(en = 844, boy = 390, azHareket = false, dsf = 1) {
 try {
   const p = await sayfa();
 
-  // ---------------- 1) balon yavaş: hız eskisinin ~%50'si ----------------
+  // ---------------- 1) BAL3: dümenleme hızı <= 150 px/sn (BAL2'de sabit 150), uçuş 7-16 sn ----------------
   const hiz = await p.evaluate(() => {
     const sonuc = {};
     for (const [ad, aci] of [['sag', 0], ['sol', Math.PI], ['asagi', Math.PI / 2]]) {
-      const P = __sahne({ facing: aci }); __kume(P); balonKullan();
-      const B = balonDurum();
-      // eski hız: BAL1'de 5-6 bomba, yol 4,8 sn'de alınırdı (aynı sahnede eski ayarla yol uzunluğu)
-      const eb = BALON.bomba, ee = BALON.bombaEnaz; BALON.bomba = 6; BALON.bombaEnaz = 5;
-      const eskiYol = balonKur(P.x, P.y, aci).toplam; BALON.bomba = eb; BALON.bombaEnaz = ee;
-      const eskiHiz = eskiYol / 4.8, yeniHiz = B.toplam / B.dur;
-      let t = 0, uc = 0; const n0 = B.bomba.length;
-      __ilerle(25, () => { if (balonAktifMi()) t += 1 / 60; });
-      sonuc[ad] = { oran: yeniHiz / eskiHiz, dur: B.dur, ucus: t, hiz: yeniHiz, bomba: n0, bitti: !balonAktifMi() };
+      const P = __sahne({ facing: aci }); __kume(P, 400); window.__sabit = game.ghosts.map((g) => [g, g.x, g.y]); balonKullan();
+      const B = balonDurum(); let t = 0, enHiz = 0;
+      __ilerle(25, () => { if (balonAktifMi()) { t += 1 / 60; enHiz = Math.max(enHiz, Math.hypot(B.vx, B.vy)); } });
+      window.__sabit = null;
+      sonuc[ad] = { ucus: t, enHiz, bitti: !balonAktifMi() };
     }
     return sonuc;
   });
-  sina('1) balon hızı eski hızın ~%50\'si (±%15), her yönde; balon ekranda ~2 kat uzun kalır', () => {
+  sina('1) balon en çok 150 px/sn ile süzülür (BAL2 hızı korunur), uçuş 7-16 sn (BAL3: giriş + bomba aralıkları + çıkış)', () => {
     for (const k of Object.keys(hiz)) {
       const h = hiz[k], G = k + JSON.stringify(h);
-      assert.ok(h.oran >= 0.35 && h.oran <= 0.65, 'oran ' + G);
-      assert.ok(h.ucus >= 7.4 && h.ucus <= 17, 'süre ' + G); // 4,8 sn → ~2 kat
-      assert.equal(h.bitti, true, G);
+      assert.ok(h.enHiz <= 150 * 1.5 + 1, 'hız ' + G); // kıstırma payı: oyuncu/pencere sınırı hız ekleyebilir
+      assert.ok(h.ucus >= 7 && h.ucus <= 16, 'süre ' + G); assert.equal(h.bitti, true, G);
     }
   });
 
-  // ---------------- 2) bomba sayısı 12-14, belirlenimli, hepsi düşer ----------------
+  // ---------------- 2) planlı bomba sayısı 12-14, belirlenimli ----------------
   const kosu = () => p.evaluate(() => {
     const out = {};
-    const P = __sahne({ facing: 0.3 }); __kume(P);
+    const P = __sahne({ facing: 0.3 }); __kume(P, 400); window.__sabit = game.ghosts.map((g) => [g, g.x, g.y]);
     let rastgele = 0; const eski = Math.random; Math.random = () => { rastgele++; return eski(); };
     balonKur(P.x, P.y, 0.3); Math.random = eski;
     balonKullan();
-    const B = balonDurum();
-    out.kume = { n: B.bomba.length, hedef: B.bomba.map((m) => [Math.round(m.x * 100) / 100, Math.round(m.y * 100) / 100, Math.round(m.s * 100) / 100]), rastgele };
-    let patlayan = 0; const bp = window.balonBombaPatlat;
-    __ilerle(25, () => {}); out.kume.durum = B.bomba.map((m) => m.durum);
+    const B = balonDurum(); const hedef = []; const on = B.bomba.map(() => 0);
+    __ilerle(16, () => { B.bomba.forEach((m, i) => { if (on[i] === 0 && m.durum === 1) hedef.push([Math.round(m.x * 100) / 100, Math.round(m.y * 100) / 100]); on[i] = m.durum; }); });
+    window.__sabit = null;
+    out.kume = { n: B.bomba.length, hedef, rastgele, patlayan: B.bomba.filter((m) => m.durum === 2).length, atlanan: B.bomba.filter((m) => m.durum === 3).length };
     const P2 = __sahne({ facing: 0 }); balonKullan(); out.bos = { n: balonDurum().bomba.length };
     const P3 = __sahne({ facing: 0 }); for (let i = 0; i < 30; i++) __gh(P3.x + 100 + (i % 6) * 70, P3.y - 120 + Math.floor(i / 6) * 60); balonKullan(); out.kalabalik = { n: balonDurum().bomba.length };
     return out;
   });
   const k1 = await kosu(), k2 = await kosu();
-  sina('2) bomba sayısı 12-14 (12 hayaletli sahne 13, boş sahne 12, kalabalık 14); hepsi düşüp patlar', () => {
+  sina('2) planlı bomba sayısı 12-14 (10 hayaletli sahne 13, boş sahne 12, kalabalık 14); her bomba ya patlar ya iptal olur', () => {
     assert.ok(k1.kume.n >= 12 && k1.kume.n <= 14, JSON.stringify(k1.kume.n));
-    assert.ok(k1.bos.n >= 12 && k1.bos.n <= 14 && k1.kalabalik.n >= 12 && k1.kalabalik.n <= 14, JSON.stringify([k1.bos, k1.kalabalik]));
     assert.equal(k1.kalabalik.n, 14); assert.equal(k1.bos.n, 12); assert.equal(k1.kume.n, 13);
-    assert.ok(k1.kume.durum.every((d) => d === 2), JSON.stringify(k1.kume.durum));
+    assert.equal(k1.kume.patlayan + k1.kume.atlanan, k1.kume.n); assert.ok(k1.kume.patlayan >= 4, JSON.stringify(k1.kume));
   });
-  sina('2) belirlenimli: aynı durum → aynı hedefler; Math.random çağrısı yok (balon.js)', () => {
-    assert.deepEqual(k1.kume.hedef, k2.kume.hedef); assert.equal(k1.kume.rastgele, 0);
+  sina('2) belirlenimli: aynı durum → aynı bomba noktaları; Math.random çağrısı yok (balon.js)', () => {
+    assert.ok(k1.kume.hedef.length >= 4); assert.deepEqual(k1.kume.hedef, k2.kume.hedef); assert.equal(k1.kume.rastgele, 0);
     const kaynak = fs.readFileSync(path.join(WWW, 'balon.js'), 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     assert.ok(!/Math\.random\s*\(/.test(kaynak));
-  });
-  const yakin = await p.evaluate(() => {
-    const P = __sahne({ facing: 0 }); const g = __kume(P); balonKullan(); const B = balonDurum();
-    const yakin = B.bomba.filter((m) => g.some((x) => Math.hypot(x.x - m.x, x.y - m.y) < BALON.bombaR * 0.9)).length;
-    // yol boyunca sıklık: ardışık bombalar arası yol uzunluğu
-    const ara = []; for (let i = 1; i < B.bomba.length; i++) ara.push(B.bomba[i].s - B.bomba[i - 1].s);
-    return { yakin, n: B.bomba.length, enBuyukAra: Math.max(...ara), ort: ara.reduce((a, c) => a + c, 0) / ara.length };
-  });
-  sina('2) bombalar hayaletlerin yanına düşer (10 hayaletli sahnede ≥ 10/13 bomba hayalete yakın) ve yol boyunca sık', () => {
-    assert.ok(yakin.yakin >= 10, JSON.stringify(yakin)); assert.ok(yakin.ort < 160, JSON.stringify(yakin));
   });
 
   // ---------------- 3) hasar dengesi ----------------
@@ -149,10 +135,11 @@ try {
   });
   const boss = await p.evaluate(() => {
     const P = __sahne({ facing: 0 });
-    const bo = __gh(P.x + 220, P.y - 20, { isBoss: true, r: 44, hp: 1000, maxHp: 1000, size: 95 });
-    for (const [dx, dy] of [[150, -40], [180, 0], [210, 40], [250, -60]]) __gh(P.x + dx, P.y + dy, { hp: 5000, maxHp: 5000 });
+    const bo = __gh(P.x + 130, P.y + 90, { isBoss: true, r: 44, hp: 1000, maxHp: 1000, size: 95 });
+    for (const [dx, dy] of [[110, 60], [150, 120], [90, 110], [-120, 100]]) __gh(P.x + dx, P.y + dy, { hp: 5000, maxHp: 5000 });
+    window.__sabit = game.ghosts.map((g) => [g, g.x, g.y]);
     const bx = bo.x, by = bo.y;
-    balonKullan(); __ilerle(25);
+    balonKullan(); __ilerle(25); window.__sabit = null;
     return { kayip: 1000 - bo.hp, tavan: 1000 * BALON.bossOran, itildi: Math.hypot(bo.x - bx, bo.y - by) };
   });
   sina('3) boss: tüm bombalardan toplam hasar ≤ %14 ve boss itilmez', () => {
@@ -279,14 +266,14 @@ try {
 
   // ---------------- 8) ses: 3 patlamada bir tam, aradakiler kısık ----------------
   const ses = await p.evaluate(() => {
-    const P = __sahne(); __kume(P);
+    const P = __sahne(); __kume(P, 400); window.__sabit = game.ghosts.map((g) => [g, g.x, g.y]);
     const cagri = []; const eski = audio.bomba; audio.bomba = (v) => { cagri.push(v === undefined ? 1 : v); return true; };
     balonKullan(); __ilerle(25);
-    audio.bomba = eski;
+    audio.bomba = eski; window.__sabit = null;
     return { cagri, n: BALON.bomba, aralik: BALON.sesAralik };
   });
-  sina('8) 12-14 bombada her 3. patlama tam ses, aradakiler kısık (0,45); hepsi ses çağırır', () => {
-    assert.ok(ses.cagri.length >= 12 && ses.cagri.length <= 14, JSON.stringify(ses));
+  sina('8) bombalarda her 3. patlama tam ses, aradakiler kısık (0,45); her patlama ses çağırır', () => {
+    assert.ok(ses.cagri.length >= 4 && ses.cagri.length <= 14, JSON.stringify(ses));
     ses.cagri.forEach((v, i) => assert.equal(v, i % 3 === 0 ? 1 : 0.45, `${i}: ${v}`));
   });
   await p.context().close();

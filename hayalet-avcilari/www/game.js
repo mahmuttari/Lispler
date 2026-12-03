@@ -9496,6 +9496,7 @@ function update(dt, now) {
 
   // Kamera takibi: kare hızından bağımsız yumuşatma + ileri bakış (AKI1)
   kameraGuncelle(dt, false);
+  if (typeof balonSikistir === "function") balonSikistir(); // BAL3: balon konumu oyuncu ve kamera güncellendikten sonra menzile ve pencereye yeniden kıstırılır (balon.js)
   if (typeof yon1Guncelle === "function") yon1Guncelle(dt); // YON1: hayaletler bitince "bu yöne git" ipucu (yalnız görüntü)
 
   updateHUD();
@@ -11081,6 +11082,10 @@ function render() {
     }
   }
 
+  // BAL3: patlama yanık/krater izi YALNIZ zemin katmanındadır: zemin dokusundan hemen sonra, yollar/su/köprü/bina/engel/toplanabilir/
+  // karakter/hayalet/mermi hepsinden ÖNCE çizilir (hiçbirini örtmez). Soluk (alfa <= 0,45), birkaç sn'de söner (anim-ek.js).
+  if (typeof aePatlamaZeminCiz === "function") aePatlamaZeminCiz(ctx, performance.now()); // PTL2: patlamanın yanık izi
+
   // Engeller: su, diken, lav, duvar ve objeler — eğri hatlı, temaya özel, önbellekli (engeller.js)
   if (typeof zeminKatmaniCiz === "function") zeminKatmaniCiz(ctx); // zemin yolları (zemin-katmani.js)
   engelleriCiz(ctx, "arka");
@@ -11112,7 +11117,6 @@ function render() {
 
   // Ölen hayaletlerin solan izleri (canlı hayaletlerin altında)
   drawGhostFades(ctx);
-  if (typeof aePatlamaZeminCiz === "function") aePatlamaZeminCiz(ctx, performance.now()); // PTL2: patlamanın yanık izi (varlıkların altında)
   if (typeof aeTozlariCiz === "function") aeTozlariCiz(ctx, performance.now()); // ayak tozları (AKI1)
   if (typeof balonZeminCiz === "function") balonZeminCiz(ctx); // BAL1: balonun yer gölgesi, bomba hedef halkaları
   if (typeof totemZeminCiz === "function") totemZeminCiz(ctx); // TOT1: totem gövdesi, kalkan aurası

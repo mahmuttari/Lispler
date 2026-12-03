@@ -155,10 +155,10 @@ try {
     }
     return { sayac, enCok, anlar };
   });
-  sina('1) 5 patlama: tam katmanlı en çok 3, parçacık ≤ 90, duman ≤ 16, iz ≤ 18 (IZ2/BAL2)', () => {
+  sina('1) 5 patlama: tam katmanlı en çok 3, parçacık ≤ 90, duman ≤ 16, iz ≤ 12 (IZ2/BAL2/BAL3)', () => {
     assert.equal(bes.sayac.patlama, 3, JSON.stringify(bes.sayac));
-    assert.ok(bes.sayac.enkaz <= 90 && bes.sayac.duman <= 16 && bes.sayac.iz <= 18, JSON.stringify(bes.sayac));
-    assert.equal(bes.sayac.iz, 5);
+    assert.ok(bes.sayac.enkaz <= 90 && bes.sayac.duman <= 16 && bes.sayac.iz <= 12, JSON.stringify(bes.sayac));
+    assert.ok(bes.sayac.iz >= 1, JSON.stringify(bes.sayac)); // BAL3: yakın izler tazelenir, birikmez
   });
   sina('1) kare başı en çok 100 çizim çağrısı (BAL2: 74 → 100; 5 patlama + füze namlu parlaması; kare dizisi/halka/yıldız/çatlak resimleri tek drawImage, bütçe testi 10 kare süresini ayrıca ölçer)', () => {
     assert.ok(bes.enCok.cagri > 20, `sahne boş görünüyor: ${JSON.stringify(bes.anlar)}`);
@@ -212,11 +212,11 @@ try {
     const c = document.createElement('canvas').getContext('2d');
     const an = (dt) => { aePatlamaZeminCiz(c, t0 + dt); aePatlamaCiz(c, t0 + dt); animEfektleriCiz(c, t0 + dt); return { ...aePatlamaSayac(), kalkis: AE.kalkis.length, kare: animEfektleri.length }; };
     const k1500 = an(1500);   // tam katman bitti, iz kalır
-    const k5900 = an(59500);  // iz son saniyede (IZ2: 60 sn)
-    const k6100 = an(60500);  // iz de bitti
+    const k5900 = an(9500);   // iz son saniyede (BAL3: 10 sn)
+    const k6100 = an(10500);  // iz de bitti
     return { k1500, k5900, k6100 };
   });
-  sina('1) süre bitince temizlenir: 1,5 sn\'de enkaz/duman/halka/kare yok, iz 60 sn\'de silinir (IZ2)', () => {
+  sina('1) süre bitince temizlenir: 1,5 sn\'de enkaz/duman/halka/kare yok, iz 10 sn\'de silinir (BAL3)', () => {
     const a = temiz.k1500;
     assert.deepEqual([a.patlama, a.enkaz, a.duman, a.kalkis, a.kare], [0, 0, 0, 0, 0], JSON.stringify(a));
     assert.equal(a.iz, 1); assert.equal(temiz.k5900.iz, 1);
@@ -319,7 +319,7 @@ try {
   sina('2) az hareket: enkaz 0, sarsıntı ve ekran parlaması 0, yerel parlama çizilmez', () => {
     assert.equal(az.sayac.enkaz, 0); assert.equal(az.sars, 0); assert.equal(az.parlama, 0);
     assert.deepEqual(az.ofset, { x: 0, y: 0 });
-    assert.equal(az.erken.drawImage, 2, JSON.stringify(az.erken)); // BAL2: tek durağan kare + çatlak leke; ekleme parlaması (lighter) yok
+    assert.equal(az.erken.drawImage, 3, JSON.stringify(az.erken)); // BAL2/BAL3: tek durağan kare + çatlak leke + yumuşak yanık; ekleme parlaması (lighter) yok
     assert.equal(az.kalkis, 0);
   });
   sina('2) az hareket: aeItmeDonusum null, kayıt tutulmaz', () => {

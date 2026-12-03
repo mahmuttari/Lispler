@@ -176,8 +176,8 @@ try {
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   sina('4) az hareket: kor/duman/ateş topu/parlama/sarsıntı/dönme yok; yalnız halka (stroke) ve iz (fill)', () => {
     assert.equal(az.sayac.enkaz, 0); assert.equal(az.sayac.duman, 0); assert.equal(az.sayac.iz, 1); assert.equal(az.sayac.patlama, 1);
-    assert.equal(az.drawImage, 2, JSON.stringify(az)); assert.equal(az.lighter, 0); // tek durağan kare + çatlak leke
-    assert.equal(az.stroke, 1); assert.equal(az.fill, 2, JSON.stringify(az)); // iz (fill) + IZ2 soğuma dolgusu (fill)
+    assert.equal(az.drawImage, 3, JSON.stringify(az)); assert.equal(az.lighter, 0); // tek durağan kare + çatlak leke + yumuşak yanık (BAL3)
+    assert.equal(az.stroke, 1); assert.equal(az.fill, 1, JSON.stringify(az)); // IZ2 soğuma dolgusu (fill); yanık artık yumuşak sprite (BAL3)
     assert.deepEqual(az.ofset, { x: 0, y: 0 }); assert.equal(az.sars, 0); assert.equal(az.parlama, 0);
     assert.equal(az.itme, null); assert.equal(az.donus, null);
   });

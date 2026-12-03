@@ -130,7 +130,8 @@ async function sayfa(ses) {
       window.__t = performance.now();
       return P;
     };
-    window.__ilerle = (sn, fn, dt = 1 / 60) => { const n = Math.round(sn / dt); for (let i = 0; i < n; i++) { window.__t += dt * 1000; update(dt, window.__t); if (fn) fn(i); } };
+    window.__ilerle = (sn, fn, dt = 1 / 60) => { const n = Math.round(sn / dt); for (let i = 0; i < n; i++) { if (window.__sabit && i % 30 === 0) for (const [g, x, y] of window.__sabit) if (g.hp > 0 && Math.hypot(g.x - x, g.y - y) > 50) { g.x = x; g.y = y; } window.__t += dt * 1000; update(dt, window.__t); if (fn) fn(i); } };
+    window.__sabit = null;
     window.__atici = (dx, dy, ek = {}) => {
       const P = game.player, g = Object.assign({ x: P.x + dx, y: P.y + dy, r: 22, speed: 0, hp: 9, maxHp: 9, size: 40, isShooter: true, canShoot: true, fireRate: 1e9, nextShot: 0 }, ek);
       game.ghosts.push(g); return g;
@@ -149,18 +150,21 @@ try {
   // ---- 1) balon: düşüşte bombaDus, yere değince bomba (3'te bir tam ses), her bomba için önce düşüş ----
   const p = await sayfa(false);
   const bal = await p.evaluate(() => {
-    __sahne({ level: 3 }); __kaydet(); __cagri.length = 0;
+    const P = __sahne({ level: 3 }); __kaydet(); __cagri.length = 0;
+    for (const [dx, dy] of [[110, 60], [150, 80], [130, 100], [-120, 90], [-150, 110], [20, 140], [50, 150], [-60, 130]]) game.ghosts.push({ x: P.x + dx, y: P.y + dy, r: 22, speed: 0, hp: 4000, maxHp: 4000, size: 40 }); // BAL3: bomba yalnız hayalete yakın atılır
+    window.__sabit = game.ghosts.map((g) => [g, g.x, g.y]);
     balonKullan();
     const n = balonDurum().bomba.length;
     const olay = [];
     const ilk = window.__cagri;
     __ilerle(30, () => { while (ilk.length) olay.push(ilk.shift()); });
+    window.__sabit = null;
     return { n, olay, sesPerde: BALON.sesPerde, dusPerde: BALON.sesDusPerde, bitti: !balonAktifMi() };
   });
-  sina('balon: 12-14 bomba; her biri için düşüşte bombaDus, yere değince bomba; düşüş patlamadan önce', () => {
+  sina('balon: planlı 12-14 bomba; atılan her biri için düşüşte bombaDus, yere değince bomba; düşüş patlamadan önce', () => {
     assert.ok(bal.bitti && bal.n >= 12 && bal.n <= 14, JSON.stringify({ n: bal.n, bitti: bal.bitti }));
     const dus = bal.olay.filter((o) => o.ad === 'bombaDus'), pat = bal.olay.filter((o) => o.ad === 'bomba');
-    assert.equal(dus.length, bal.n); assert.equal(pat.length, bal.n);
+    assert.ok(dus.length >= 4 && dus.length <= bal.n, 'atılan ' + dus.length); assert.equal(pat.length, dus.length); // BAL3: süre dolunca kalan bombalar iptal
     let d = 0, k = 0;
     for (const o of bal.olay) { if (o.ad === 'bombaDus') d++; else if (o.ad === 'bomba') { k++; assert.ok(d >= k, `${k}. patlama düşüşten önce`); } }
     assert.ok(Math.max(...bal.olay.map((o, i) => bal.olay.slice(0, i + 1).filter((x) => x.ad === 'bombaDus').length - bal.olay.slice(0, i + 1).filter((x) => x.ad === 'bomba').length)) >= 1);

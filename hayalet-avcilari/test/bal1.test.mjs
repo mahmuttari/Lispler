@@ -53,12 +53,13 @@ async function sayfa(en = 844, boy = 390, azHareket = false, dil = 'tr') {
     };
     window.__gh = (x, y, ek = {}) => { const g = Object.assign({ x, y, r: 22, speed: 0, hp: 5, maxHp: 5, size: 40 }, ek); game.ghosts.push(g); return g; };
     window.__ilerle = (sn, fn, dt = 1 / 60) => { const n = Math.round(sn / dt); for (let i = 0; i < n; i++) { window.__t += dt * 1000; update(dt, window.__t); if (fn) fn(i); } };
-    window.__kume = (P) => { // iki iyi küme + iki küçük küme (ekranda, oyuncunun çevresinde)
+    window.__sabit = null; // BAL3: savrulan hayaletler yarım saniyede ilk yerlerine döner (gerçek oyunda oyuncuya yürürler)
+    { const _il = window.__ilerle; window.__ilerle = (sn, fn, dt) => _il(sn, (i) => { if (window.__sabit && i % 30 === 0) for (const [g, x, y] of window.__sabit) if (g.hp > 0 && Math.hypot(g.x - x, g.y - y) > 50) { g.x = x; g.y = y; } if (fn) fn(i); }, dt); }
+    window.__kume = (P) => { // BAL3: balon yalnız menzildeki (200 px) ve pencerenin ulaşılabilir (alt) bölgesindeki hayaletlere atar: kümeler orada
       const o = [];
-      for (const [dx, dy] of [[130, -50], [170, -30], [150, -85], [190, -60]]) o.push(__gh(P.x + dx, P.y + dy));
-      for (const [dx, dy] of [[400, 50], [430, 70], [380, 80]]) o.push(__gh(P.x + dx, P.y + dy));
-      for (const [dx, dy] of [[-260, 80], [-230, 100], [-290, 110]]) o.push(__gh(P.x + dx, P.y + dy));
-      for (const [dx, dy] of [[300, -140], [330, -150]]) o.push(__gh(P.x + dx, P.y + dy));
+      for (const [dx, dy] of [[110, 60], [150, 80], [130, 100], [165, 70]]) o.push(__gh(P.x + dx, P.y + dy));
+      for (const [dx, dy] of [[-120, 90], [-150, 110], [-100, 120]]) o.push(__gh(P.x + dx, P.y + dy));
+      for (const [dx, dy] of [[20, 140], [50, 150], [-10, 150]]) o.push(__gh(P.x + dx, P.y + dy));
       return o;
     };
   });
@@ -169,30 +170,28 @@ try {
     assert.equal(sarj.sBitis, 0); assert.equal(sarj.hazirSon, true); assert.equal(sarj.k3, true);
   });
 
-  // ---------------- 4) arkadan giriş, geçiş, çıkış ----------------
+  // ---------------- 4) BAL3: oyuncunun yakınında belirir, yerinde solar (ayrıntılı sınama: bal3.test.mjs) ----------------
   const gecis = await p.evaluate(() => {
     const sonuc = {};
     for (const [ad, aci] of [['sag', 0], ['sol', Math.PI], ['asagi', Math.PI / 2]]) {
       save.balonSarj = 0;
-      const P = __sahne({ facing: aci });
-      const d = { x: Math.cos(aci), y: Math.sin(aci) };
+      const P = __sahne({ facing: aci }); __kume(P);
       balonKullan();
       const B = balonDurum();
       const cam = game.camera;
-      const disarida = (x, y) => x < cam.x - 20 || x > cam.x + game.W + 20 || y < cam.y - 20 || y > cam.y + game.H + 20;
-      const bas = { x: B.x, y: B.y };
-      const basArka = (bas.x - P.x) * d.x + (bas.y - P.y) * d.y; // negatif: oyuncunun arkasında
-      let ortada = false, enIleri = -1e9, sallanMax = 0; const sonKonum = { x: 0, y: 0 };
-      __ilerle(20, () => { if (!balonAktifMi()) return; if (!disarida(B.x, B.y - B.irtifa)) ortada = true; enIleri = Math.max(enIleri, (B.x - P.x) * d.x + (B.y - P.y) * d.y); sonKonum.x = B.x; sonKonum.y = B.y; sallanMax = Math.max(sallanMax, Math.abs(B.sallan)); });
-      sonuc[ad] = { basDisarida: disarida(bas.x, bas.y), basArka, ortada, enIleri, bitti: !balonAktifMi(), sonDisarida: disarida(sonKonum.x, sonKonum.y), sallanMax };
+      const ekranda = (x, y) => x > cam.x && x < cam.x + game.W && y > cam.y && y < cam.y + game.H;
+      const bas = { mesafe: Math.hypot(B.x - P.x, B.y - P.y), alfa: B.alfa, ekranda: ekranda(B.x, B.y - B.irtifa) };
+      let hep = true, sallanMax = 0, t = 0;
+      __ilerle(20, () => { if (!balonAktifMi()) return; t += 1 / 60; if (!ekranda(B.x, B.y - B.irtifa)) hep = false; sallanMax = Math.max(sallanMax, Math.abs(B.sallan)); });
+      sonuc[ad] = { bas, hep, bitti: !balonAktifMi(), sallanMax, sure: t };
     }
     return sonuc;
   });
-  sina('4) balon oyuncunun baktığı yönün TERSİNDEN, ekran dışından girer (sağ/sol/aşağı)', () => {
-    for (const k of Object.keys(gecis)) { assert.equal(gecis[k].basDisarida, true, k + ' başlangıç ekran içinde'); assert.ok(gecis[k].basArka < -200, k + ' ' + gecis[k].basArka); }
+  sina('4) balon oyuncunun YAKININDA belirir (ekran dışından değil): mesafe <= 200, ekranda, alfa 0\'dan başlar', () => {
+    for (const k of Object.keys(gecis)) { const G = k + JSON.stringify(gecis[k]); assert.ok(gecis[k].bas.mesafe <= 200.5 && gecis[k].bas.ekranda && gecis[k].bas.alfa < 0.05, G); }
   });
-  sina('4) ekranın ortasından geçer, öbür ucundan çıkar, ~8-10 sn sonra biter (BAL2: yavaş)', () => {
-    for (const k of Object.keys(gecis)) { const G = JSON.stringify(gecis[k]); assert.equal(gecis[k].ortada, true, k + G); assert.equal(gecis[k].bitti, true, k + G); assert.equal(gecis[k].sonDisarida, true, k + ' çıkış ekran içinde' + G); assert.ok(gecis[k].enIleri > 150, k + G); assert.ok(gecis[k].sallanMax > 0.02, 'normalde sepet sallanır'); }
+  sina('4) uçuş boyunca ekranda kalır, 7-16 sn sonra biter, sepet sallanır', () => {
+    for (const k of Object.keys(gecis)) { const G = k + JSON.stringify(gecis[k]); assert.equal(gecis[k].hep, true, G); assert.equal(gecis[k].bitti, true, G); assert.ok(gecis[k].sure >= 7 && gecis[k].sure <= 16, G); assert.ok(gecis[k].sallanMax > 0.02, 'normalde sepet sallanır'); }
   });
 
   // ---------------- 5) bombalar kümelere düşer, normal hayaletler ölür ----------------
@@ -205,28 +204,30 @@ try {
     __ilerle(20);
     return { n0, hedefler, kalan: game.ghosts.filter((x) => x.hp > 0).length, toplam: game.ghosts.length, bombaSayisi: hedefler.length };
   });
-  sina('5) 12-14 bomba (BAL2); her bomba bir hayalet kümesinin üstüne; küme hayaletlerinin hepsi ölür', () => {
+  sina('5) planlı 12-14 bomba (BAL2); bombalar hayalet kümelerine düşer; küme hayaletlerinin hepsi ölür (ölünce kalan bombalar iptal: BAL3)', () => {
     assert.ok(kume.bombaSayisi >= 12 && kume.bombaSayisi <= 14, 'bomba ' + kume.bombaSayisi);
     assert.equal(kume.kalan, 0, `kalan ${kume.kalan}/${kume.n0}`);
   });
   const dagilim = await p.evaluate(() => {
     const P = __sahne({ facing: 0 });
-    const g = __kume(P); balonKullan();
-    const B = balonDurum();
-    const yakin = B.bomba.filter((m) => g.some((x) => Math.hypot(x.x - m.x, x.y - m.y) < BALON.bombaR * 0.9)).length;
-    return { yakin, n: B.bomba.length };
+    for (const [dx, dy] of [[110, 60], [150, 80], [130, 100], [165, 70], [-120, 90], [-150, 110], [-100, 120], [20, 140], [50, 150]]) __gh(P.x + dx, P.y + dy, { hp: 400, maxHp: 400 });
+    window.__sabit = game.ghosts.map((g) => [g, g.x, g.y]);
+    balonKullan(); const B = balonDurum(); const on = B.bomba.map(() => 0); let yakin = 0, en = 0, say = 0;
+    __ilerle(16, () => { B.bomba.forEach((m, i) => { if (on[i] === 0 && m.durum === 1) { say++; const d = Math.min(...game.ghosts.map((g) => Math.hypot(g.x - m.x, g.y - m.y))); en = Math.max(en, d); if (d <= 57) yakin++; } on[i] = m.durum; }); });
+    window.__sabit = null;
+    return { yakin, say, en };
   });
-  sina('5) hedeflenen noktaların hepsi kümelerin içinde (boşa bomba yok: 4 küme var, 4 bomba kümede)', () => assert.ok(dagilim.yakin >= 4, JSON.stringify(dagilim)));
+  sina('5) bombaların hepsi hayaletlerin yanına düşer (en yakın hayalete <= 40 + bombaR x 0,1) ve en az 6 bomba atılır', () => assert.ok(dagilim.say >= 6 && dagilim.yakin === dagilim.say, JSON.stringify(dagilim)));
 
   // ---------------- 6) boss: sınırlı hasar ----------------
   const boss = await p.evaluate(() => {
     const P = __sahne({ facing: 0 });
-    const bo = __gh(P.x + 220, P.y - 20, { isBoss: true, r: 44, hp: 1000, maxHp: 1000, size: 95 });
+    const bo = __gh(P.x + 120, P.y + 90, { isBoss: true, r: 44, hp: 1000, maxHp: 1000, size: 95 });
     balonKullan(); __ilerle(20);
     const tek = bo.hp;
     // kümelerle birlikte: boss en çok bomba payını aşmaz
     const P2 = __sahne({ facing: 0 });
-    const bo2 = __gh(P2.x + 220, P2.y - 20, { isBoss: true, r: 44, hp: 1000, maxHp: 1000, size: 95 });
+    const bo2 = __gh(P2.x + 120, P2.y + 90, { isBoss: true, r: 44, hp: 1000, maxHp: 1000, size: 95 });
     __kume(P2); balonKullan(); __ilerle(20);
     return { tek, karisik: bo2.hp };
   });
@@ -243,15 +244,14 @@ try {
     balonKur(P.x, P.y, 0.3);
     Math.random = eski;
     balonKullan();
-    const B = balonDurum();
-    const hedef = B.bomba.map((m) => [Math.round(m.x * 100) / 100, Math.round(m.y * 100) / 100, Math.round(m.s * 100) / 100]);
-    const yol = B.nokta.map((n) => [Math.round(n.x * 100) / 100, Math.round(n.y * 100) / 100]);
-    return { hedef, yol, rastgele, kaynak: '' };
+    const B = balonDurum(); const hedef = []; const on = B.bomba.map(() => 0);
+    __ilerle(16, () => { B.bomba.forEach((m, i) => { if (on[i] === 0 && m.durum === 1) hedef.push([Math.round(m.x * 100) / 100, Math.round(m.y * 100) / 100]); on[i] = m.durum; }); });
+    return { hedef, yol: hedef.length, rastgele, kaynak: '' };
   });
   const k1 = await kosu(); const k2 = await kosu();
   const kaynak = fs.readFileSync(path.join(WWW, 'balon.js'), 'utf8').split('\n').filter((s) => !/^\s*(\/\/|\/\*|\*)/.test(s)).join('\n');
-  sina('7) aynı durum → aynı hedef ve yol; kurulumda Math.random çağrısı yok', () => {
-    assert.deepEqual(k1.hedef, k2.hedef); assert.deepEqual(k1.yol, k2.yol); assert.equal(k1.rastgele, 0, 'rastgele ' + k1.rastgele);
+  sina('7) aynı durum → aynı bomba noktaları; kurulumda Math.random çağrısı yok', () => {
+    assert.ok(k1.hedef.length >= 3); assert.deepEqual(k1.hedef, k2.hedef); assert.equal(k1.rastgele, 0, 'rastgele ' + k1.rastgele);
     assert.ok(!/Math\.random\s*\(/.test(kaynak.replace(/\/\/.*$/gm, '')), 'balon.js Math.random çağırıyor');
   });
 
@@ -260,14 +260,14 @@ try {
     const P = __sahne({ facing: 0 });
     for (let i = 0; i < 6; i++) __gh(P.x + 600 + i * 30, P.y + 900); // ekran dışı hayaletler: patlama yok
     balonKullan();
-    const B = balonDurum(), bomba0 = B.bomba, nokta0 = B.nokta;
+    const B = balonDurum(), bomba0 = B.bomba;
     const say = () => game.effects.length + game.particles.length + game.projectiles.length + game.enemyProjectiles.length + game.ghosts.length + game.pickups.length;
     const bas = say(); let enFazla = 0, ayni = true;
     // yalnız ilk bomba düşene dek (ilk 0.8 sn'de bomba yok): uçuş kare başına nesne üretmez
-    __ilerle(0.5, () => { enFazla = Math.max(enFazla, Math.abs(say() - bas)); if (B.bomba !== bomba0 || B.nokta !== nokta0 || balonDurum() !== B) ayni = false; });
+    __ilerle(0.5, () => { enFazla = Math.max(enFazla, Math.abs(say() - bas)); if (B.bomba !== bomba0 || balonDurum() !== B) ayni = false; });
     return { bas, enFazla, ayni };
   });
-  sina('8) uçuş sırasında (bomba patlamadan) nesne sayısı sabit; yol/bomba dizileri yeniden kurulmaz', () => {
+  sina('8) uçuş sırasında (bomba patlamadan) nesne sayısı sabit; bomba dizisi yeniden kurulmaz', () => {
     assert.equal(nesne.enFazla, 0, JSON.stringify(nesne)); assert.equal(nesne.ayni, true, 'dizi yeniden kuruldu');
   });
 
@@ -313,10 +313,10 @@ try {
   const az = await pa.evaluate(() => {
     save.balon = true; save.balonSarj = 0; const P = __sahne({ facing: 0 }); __kume(P); balonKullan();
     const B = balonDurum(); let sallan = 0, irt = 0;
-    __ilerle(5, () => { if (balonAktifMi()) { sallan = Math.max(sallan, Math.abs(B.sallan)); irt = Math.max(irt, Math.abs(B.irtifa - BALON.irtifa)); } });
+    __ilerle(5, () => { if (balonAktifMi()) { sallan = Math.max(sallan, Math.abs(B.sallan)); irt = Math.max(irt, Math.abs(B.irtifa - B.irtBaz - B.ek)); } });
     return { sallan, irt, az: aeAzHareket() };
   });
-  sina('11) az hareket tercihinde balon sallanmaz ve süzülme salınımı yok', () => { assert.equal(az.az, true); assert.equal(az.sallan, 0); assert.equal(az.irt, 0); });
+  sina('11) az hareket tercihinde balon sallanmaz ve süzülme salınımı yok', () => { assert.equal(az.az, true); assert.equal(az.sallan, 0); assert.ok(az.irt < 1e-9, String(az.irt)); });
   await pa.context().close();
 
   // ---------------- 12) dar telefon, Arapça: düğme ekranda, sayfa hatasız ----------------

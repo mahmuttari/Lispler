@@ -1,5 +1,7 @@
 /* Hayalet Avcıları — 简体中文 (zh). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.zh = {
+  "Evet": "是",
+  "Vazgeç": "取消",
   "✨ Menüde avcın artık kaidesinin üstünde, spot ışığının içinde parlıyor.": "✨ 菜单中，你的猎人现在站在底座上，在聚光灯下闪耀。",
   "🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!": "🎯 技能可瞄准：拖动炸弹、冰冻、闪电和火箭，想打哪里就打哪里！",
   "👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!": "👑 每座岛都有一只特殊幽灵：护盾、瞬移、分裂、反射……每只都有弱点！",

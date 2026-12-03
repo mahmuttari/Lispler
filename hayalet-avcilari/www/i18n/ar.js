@@ -1,5 +1,7 @@
 /* Hayalet Avcıları — العربية (ar). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.ar = {
+  "Evet": "نعم",
+  "Vazgeç": "إلغاء",
   "✨ Menüde avcın artık kaidesinin üstünde, spot ışığının içinde parlıyor.": "✨ في القائمة، يقف صيادك الآن على المنصة متوهجًا في ضوء الأضواء.",
   "🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!": "🎯 صوّب قواك: اسحب القنبلة والتجميد والبرق والصاروخ إلى المكان الذي تريده!",
   "👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!": "👑 شبح خاص في كل جزيرة: بدرع، ينتقل، ينقسم، عاكس… ولكل منهم نقطة ضعف!",

@@ -1,5 +1,7 @@
 /* Hayalet Avcıları — हिन्दी (hi). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.hi = {
+  "Evet": "हाँ",
+  "Vazgeç": "रद्द करें",
   "✨ Menüde avcın artık kaidesinin üstünde, spot ışığının içinde parlıyor.": "✨ मेनू में तुम्हारा शिकारी अब मंच पर खड़ा है, स्पॉटलाइट में चमकता हुआ।",
   "🎯 Güçlere nişan: bombayı, dondurmayı, şimşeği ve roketi sürükleyip istediğin yere at!": "🎯 शक्तियों से निशाना लगाओ: बम, जमाना, बिजली और रॉकेट को खींचकर जहाँ चाहो वहाँ फेंको!",
   "👑 Her adada özel bir hayalet: kalkanlı, ışınlanan, bölünen, aynalı… Her birinin bir zayıf yanı var!": "👑 हर द्वीप पर एक खास भूत: ढाल वाला, गायब होकर आने वाला, बँटने वाला, दर्पण वाला… हर एक की कमजोरी है!",

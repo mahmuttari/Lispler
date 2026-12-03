@@ -1464,6 +1464,9 @@ body.is-tablet .name-input { font-size: 26px; max-width: 400px; }
 }
 .modal-content > .btn { display: flex; width: 100%; margin: 10px 0 0; }
 .modal-content > .btn-big { min-height: 56px; font-size: 20px; }
+/* Oyun içi onay penceresi (game.js oyunOnay; tarayıcının confirm() kutusu yerine): karakter paneli, mağaza ve öteki pencerelerin üstünde */
+.oyun-onay { z-index: 190; }
+.oyun-onay-metin { white-space: pre-line; font-size: 18px; line-height: 1.45; margin: 4px 0 6px; overflow-wrap: anywhere; }
 
 .rewards {
   background: var(--yuzey-2);

@@ -1265,8 +1265,60 @@ function persistSave() {
   localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 }
 
-function resetData() {
-  if (confirm(t("Tüm ilerleme silinsin mi?"))) {
+// Oyun içi onay penceresi (tarayıcının confirm() kutusu yerine). Claude denemesi korumalı çerçevede (sandbox) çalışır; orada confirm()
+// soru göstermeden false döner ve karakter açma gibi onaylı işler hiç gerçekleşmezdi (kullanıcı, 3 Aralık 2026: "Deneme oyununda
+// diğer karakterleri seçemiyoruz"). Söz (Promise) döner: Evet → true, Vazgeç / Escape / perdeye dokunma → false.
+let _oyunOnayAcik = null;
+function oyunOnay(metin, { evet, hayir } = {}) {
+  if (_oyunOnayAcik) _oyunOnayAcik(false); // üst üste açılmaz: önceki soru vazgeçilmiş sayılır
+  return new Promise((coz) => {
+    const perde = document.createElement("div");
+    perde.className = "screen modal active oyun-onay";
+    perde.setAttribute("role", "alertdialog");
+    perde.setAttribute("aria-modal", "true");
+    const kart = document.createElement("div");
+    kart.className = "modal-content";
+    const yazi = document.createElement("p");
+    yazi.className = "oyun-onay-metin";
+    yazi.id = "oyun-onay-metin";
+    yazi.dir = "auto";
+    yazi.textContent = metin;
+    perde.setAttribute("aria-describedby", yazi.id);
+    const dEvet = document.createElement("button");
+    dEvet.type = "button";
+    dEvet.className = "btn btn-big btn-play";
+    dEvet.textContent = evet || t("Evet");
+    const dHayir = document.createElement("button");
+    dHayir.type = "button";
+    dHayir.className = "btn btn-geri";
+    dHayir.textContent = hayir || t("Vazgeç");
+    kart.append(yazi, dEvet, dHayir);
+    perde.appendChild(kart);
+    const onceki = document.activeElement;
+    const bitir = (sonuc) => {
+      if (_oyunOnayAcik !== bitir) return;
+      _oyunOnayAcik = null;
+      document.removeEventListener("keydown", tus, true);
+      perde.remove();
+      if (onceki && typeof onceki.focus === "function" && document.contains(onceki)) onceki.focus();
+      coz(sonuc);
+    };
+    const tus = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); bitir(false); }
+      else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === dEvet ? dHayir : dEvet).focus(); }
+    };
+    dEvet.addEventListener("click", () => { if (typeof audio === "object" && audio.click) audio.click(); bitir(true); });
+    dHayir.addEventListener("click", () => bitir(false));
+    perde.addEventListener("click", (e) => { if (e.target === perde) bitir(false); });
+    document.addEventListener("keydown", tus, true);
+    _oyunOnayAcik = bitir;
+    document.body.appendChild(perde);
+    dEvet.focus();
+  });
+}
+
+async function resetData() {
+  if (await oyunOnay(t("Tüm ilerleme silinsin mi?"))) {
     save = JSON.parse(JSON.stringify(defaultSave));
     persistSave();
     refreshMenu();
@@ -6387,8 +6439,8 @@ async function refreshLeaderboard() {
   }
 }
 
-function clearLeaderboard() {
-  if (confirm(t("Şampiyon listesi temizlensin mi?"))) {
+async function clearLeaderboard() {
+  if (await oyunOnay(t("Şampiyon listesi temizlensin mi?"))) {
     saveLeaderboard([]);
     refreshLeaderboard();
     showToast(t("Liste temizlendi."));
@@ -6847,12 +6899,12 @@ function karakterMagazaKostum() {
 }
 
 // Satın alma/seçme: eski kart davranışının tek yeri (aynı bildirim metinleri korunur)
-function karakterAlVeyaSec(key) {
+async function karakterAlVeyaSec(key) {
   const c = CHARACTERS[key];
   if (!c) return;
   if (!save.unlockedChars[key]) {
     if (save.zumrut >= c.cost) {
-      if (confirm(t("{ad} {n} 💚 zümrüt karşılığında alınsın mı?", { ad: c.name, n: c.cost }))) {
+      if (await oyunOnay(t("{ad} {n} 💚 zümrüt karşılığında alınsın mı?", { ad: c.name, n: c.cost })) && !save.unlockedChars[key] && save.zumrut >= c.cost) {
         save.zumrut -= c.cost;
         save.unlockedChars[key] = true;
         save.selectedChar = key;
@@ -11996,7 +12048,7 @@ async function signOutGoogle() {
 async function deleteAccountGoogle() {
   const u = currentFirebaseUser();
   if (!u) { showToast(t("Önce Google ile giriş yap")); return; }
-  if (!confirm(t("Google hesabına bağlı bulut yedeğin ve oyundaki hesabın kalıcı olarak silinecek.\nBu cihazdaki ilerleme kalır. Devam edilsin mi?"))) return;
+  if (!await oyunOnay(t("Google hesabına bağlı bulut yedeğin ve oyundaki hesabın kalıcı olarak silinecek.\nBu cihazdaki ilerleme kalır. Devam edilsin mi?"))) return;
   // Önce arkadaşlık verisi (arkadaslar.js): hesap silinince bu kayıtları kimse silemez. Silinemezse hesap da silinmez;
   // kurallar yayınlanmamışsa ("izin") arkadaşlık verisi hiç yazılamamıştır
   if (!(await arkadaslikVerisiniSil()) && sosyal.hata !== "izin") { showToast(t("⚠ Bağlanılamadı, yeniden dene")); return; }
@@ -12058,7 +12110,7 @@ async function restoreAccountGoogle() {
   const data = await rtdb.get(`accounts_google/${u.uid}`);
   if (!data || !data.save) { showToast(t("Bu Google hesabı için yedek yok")); return; }
   const who = data.name || googleAdi(u) || "?";
-  if (!confirm(t("Bu cihazdaki ilerleme silinip \"{ad}\" hesabıyla değiştirilecek.\nDevam edilsin mi?", { ad: who }))) return;
+  if (!await oyunOnay(t("Bu cihazdaki ilerleme silinip \"{ad}\" hesabıyla değiştirilecek.\nDevam edilsin mi?", { ad: who }))) return;
   try {
     const parsed = JSON.parse(data.save);
     for (const k of Object.keys(save)) delete save[k];
@@ -12181,7 +12233,7 @@ async function restoreAccount() {
   const data = await rtdb.get(`accounts/${key}`);
   if (!data || !data.save) { showToast(t("❌ Hesap bulunamadı")); return; }
   const who = data.name || "?";
-  if (!confirm(t("Bu cihazdaki ilerleme silinip \"{ad}\" hesabıyla değiştirilecek.\nDevam edilsin mi?", { ad: who }))) return;
+  if (!await oyunOnay(t("Bu cihazdaki ilerleme silinip \"{ad}\" hesabıyla değiştirilecek.\nDevam edilsin mi?", { ad: who }))) return;
   try {
     const parsed = JSON.parse(data.save);
     // Sıfırdan yükle: parsed save'i mevcut save'in üzerine yaz, accountCode'u koru

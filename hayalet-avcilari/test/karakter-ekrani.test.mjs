@@ -158,8 +158,20 @@ try {
   const kentCost = await p.evaluate(() => CHARACTERS.kent.cost);
   await p.evaluate(() => { save.zumrut = 999; karakterDetayAc('kent'); });
   await p.waitForSelector('#character-detail.open');
-  p.once('dialog', (d) => d.accept());
+  // Onay tarayıcının confirm() kutusuyla değil oyun içi pencereyle (oyunOnay) alınır: Claude denemesinin korumalı
+  // çerçevesinde confirm() soru göstermeden false döner ve karakter açılmıyordu (3 Aralık 2026)
+  await p.evaluate(() => { window.confirm = () => false; });
   await p.click('#character-detail .char-eylem');
+  await p.waitForSelector('.oyun-onay .oyun-onay-metin');
+  const onayMetni = await p.textContent('.oyun-onay .oyun-onay-metin');
+  await p.click('.oyun-onay .btn-geri');
+  const vazgecildi = await p.evaluate(() => ({ pencere: document.querySelectorAll('.oyun-onay').length, sahip: !!save.unlockedChars.kent, zumrut: save.zumrut }));
+  sina('4) satın alma onayı oyun içi pencerede sorulur; Vazgeç zümrüt harcamaz', () => {
+    assert.ok(onayMetni.includes(String(kentCost)) && onayMetni.includes('💚'), onayMetni);
+    assert.deepEqual(vazgecildi, { pencere: 0, sahip: false, zumrut: 999 });
+  });
+  await p.click('#character-detail .char-eylem');
+  await p.click('.oyun-onay .btn-play');
   await p.waitForFunction(() => save.unlockedChars.kent === true && save.selectedChar === 'kent');
   const satin = await p.evaluate(() => ({ zumrut: save.zumrut, secili: save.selectedChar, sahip: save.unlockedChars.kent }));
   sina('4) satın alınca karakter sahipli ve seçili, zümrüt maliyet kadar düşer', () => {

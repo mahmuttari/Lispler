@@ -58,7 +58,9 @@ export function sozlesmeDenetle(o, tur) {
     if (!adlar.some((a) => a.startsWith('govde'))) hata.push('govde_* parçası yok');
     const ts = adlar.filter((a) => /^tekerlek_s\d+$/.test(a)), td = adlar.filter((a) => /^tekerlek_d\d+$/.test(a));
     const pv = adlar.filter((a) => a.startsWith('pervane'));
-    if (ts.length !== td.length) hata.push(`tekerlek sol ${ts.length} / sağ ${td.length} eşit değil`);
+    // tek sıra tekerlek (motor: tekerlek_s0/s1 + tekerlek_sepet) serbest; iki sıra varsa sol ve sağ eşit olmalı
+    if (ts.length && td.length && ts.length !== td.length) hata.push(`tekerlek sol ${ts.length} / sağ ${td.length} eşit değil`);
+    else if (ts.length !== td.length) not.push(`tek sıra tekerlek (${ts.length + td.length}) + ${adlar.filter((a) => /^tekerlek_(?![sd]\d)/.test(a)).join(', ') || 'ek yok'}`);
     if (!ts.length && !pv.length && !adlar.some((a) => /^(bacak|ayak|etek|jet)/.test(a))) not.push('uyarı: tekerlek_*, pervane_*, bacak/ayak/etek/jet düğümü yok (hareket animasyonu bağlanamaz)');
     const silah = ad.has('taret') ? 'taret' : ad.has('silah') ? 'silah' : null;
     if (!silah) hata.push("döner 'taret' ya da 'silah' düğümü yok");

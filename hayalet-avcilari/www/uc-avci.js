@@ -2199,6 +2199,8 @@ const YUMUSAK_AVCI = {
 // kostum=N (gizli=1): yalnız o kostümde görünür. Kostüm renkleri AVCI_KOSTUM tablosundan (malzeme adı → renk; araclar/avci_kostum_uret.py
 // her avci_<kod>.py KOSTUM sözlüğünden üretir); kostüm 1 GLB'nin kendi renkleridir.
 const AVCI_GLB = { kinkin: true };
+// GLB avcı boyu / kod iskeleti boyu düzeltmesi (ekranda öncekiyle aynı boy): kod iskeleti ~108, GLB Kinkin ~99 birim; ölçülen görünür boy oranı 0,84-0,94; tam 108/99 yapılsa baş çizim kutusunun üst payına (uc-avci kırpılma sınaması) değer, bu yüzden 1,05.
+const AVCI_GLB_BOY = 1.05;
 // ==== AVCI-KOSTUM-BASLA (üretilen: araclar/avci_kostum_uret.py; elle düzenleme) ====
 const AVCI_KOSTUM = {
   beti: {"1":{"ten":"#f3c9a0","sac":"#5a3320","ust":"#d9335a","ust_acik":"#f59a62","pant":"#7a2bc0","bot":"#6d28c9","bot_metal":"#f1eef3","kemer":"#fb923c","toka":"#e8b030","kas":"#3a2010","altin":"#e8b030","bere":"#7a2bd0","bere_beyaz":"#f6f0fa","goz_iris":"#3a2316"},"2":{"ten":"#f3c9a0","sac":"#5a3320","ust":"#7a4224","ust_acik":"#e59a3a","pant":"#7a2bc0","bot":"#6d28c9","bot_metal":"#f1eef3","kemer":"#fb923c","toka":"#e8b030","kas":"#3a2010","altin":"#e8b030","bere":"#f08a12","bere_beyaz":"#f6f0fa","goz_iris":"#3a2316"},"3":{"ten":"#f3c9a0","sac":"#5a3320","ust":"#22b8dc","ust_acik":"#8fe0f2","pant":"#7a2bc0","bot":"#6d28c9","bot_metal":"#f1eef3","kemer":"#fb923c","toka":"#e8b030","kas":"#3a2010","altin":"#e8b030","bere":"#f472b6","bere_beyaz":"#f6f0fa","goz_iris":"#3a2316"}},
@@ -2645,7 +2647,7 @@ function klipUygula(rig, kl, nisanAgirlik, rec, salinim) {
   }
   // GLB rig'inde bacak uzunlukları kliplerin yazıldığı kod iskeletininkinden farklı olabilir: yerde duran duruşlarda (boşta, yürüyüş, ateş)
   // alçak ayak tabanı yere (y=0) oturtulur; koşu ve özel karelerde (havada kalma, zıplama) klibin kendi yüksekliği korunur.
-  if (rig.glb && kl.poz !== "run" && kl.poz.indexOf("ozel:") !== 0) {
+  if (kl.poz !== "run" && kl.poz.indexOf("ozel:") !== 0) { // yedek kod iskeleti de aynı: klipler GLB ölçüsünden piştiği için bacak farkı burada giderilir
     rig.kok.updateMatrixWorld(true);
     const y = Math.min(_zeminKutu.setFromObject(rig.bilekSag, true).min.y, _zeminKutu.setFromObject(rig.bilekSol, true).min.y); // ayak ağlarının gerçek alt noktası (topuk/burun dahil)
     if (Number.isFinite(y) && Math.abs(y) < 8) rig.kalca.position.y -= y;
@@ -3060,10 +3062,10 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   const ustPx = pxY(maxY), altPx = pxY(minY);
   const ayak = new THREE.Vector3(); rig.kok.getWorldPosition(ayak); ayak.project(kamera);
   const ayakX = pxX(ayak.x);
-  const gorunum = (kk.alt - kk.ust) * sRef * 1.06 * 0.92;
+  const gorunum = (kk.alt - kk.ust) * sRef * 1.06 * 0.92 * (rig.glb ? AVCI_GLB_BOY : 1); // GLB boyu kod iskeletinden kısa: ekranda aynı boy için büyütülür
   // Klipli iskelet: uçan duruşlarda (koşu, özel) zemin kök noktasından türer; ölçek dinlenme boyundan sabit (ezme/uzatma görünsün)
   const uc = !!kr && !!rig.klip[poz] && (poz === "run" || poz.indexOf("ozel:") === 0);
-  const yerPx = uc ? pxY(ayak.y / z + kr.yer) : pxY(yerSec(sn0, (kk.alt - kk.ust) * sRef * 1.06 * 0.92));
+  const yerPx = uc ? pxY(ayak.y / z + kr.yer) : pxY(yerSec(sn0, gorunum));
   const izH = kr ? Math.max(1, kr.yuk * z * boyut / 2) : Math.max(1, altPx - ustPx);
   const olcek = gorunum / izH;
   const cv = havuzdanTuval(); // boyu aşağıda yeniden kurulur: içerik sıfırlanır

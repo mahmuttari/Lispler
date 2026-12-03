@@ -117,6 +117,142 @@ function kopruYanEngel(x, y, r) {
 function kopruluSuCarpar(x, y, r) { return collidesWaters(x, y, r) && !koprudeMi(x, y, r); }
 function kopruluSuMesafesi(x, y, r) { return koprudeMi(x, y) ? Infinity : engelMesafesi(game.waters, x, y, r); }
 
+// ---------- KPR2: köprü ağızlarında huni yönlendirmesi (yalnız yazılım; görüntü değişmez) ----------
+// Kullanıcı: "Köprü giriş çıkışları huni gibi olsun. Girerken istemsizce köprünün içine doğru yönlenilsin. Köşede takılınıp
+// kalınıyor." Her köprü ağzının önünde, eksende dışa uzanan, köprü genişliğinden başlayıp oran kat açılan bir bölge vardır.
+// Oyuncu (ve bot) bu bölgedeyken köprüye doğru yürüyorsa yürüyüş yönü ağzın orta çizgisine doğru bükülür; büküm ağza yaklaştıkça
+// artar. Büküm konumdan hesaplanan durağan bir yön eşlemesidir (dt'den bağımsız, sıçramasız); adımın uzunluğu korunur.
+// Köprüden çıkarken aynı mantık son KOPRU_HUNI.cikis px'te çalışır. Yan geçen ya da uzaklaşana hiçbir etki yoktur.
+const KOPRU_HUNI = {
+  uzun: 120,    // huninin dış uzunluğu (px)
+  oran: 2.5,    // dış genişlik / ağız genişliği
+  cikis: 48,    // çıkış ağzından geriye doğru bölge (px)
+  iceri: 40,    // giriş bölgesinin ağızdan köprü içine uzanan payı (px): suyun kıyısı ağızdan ~12-30 px içeride
+  agirlik: 0.97, // ağızdaki en çok büküm oranı (1 = tam hedef yönü)
+  cosAlt: 0.2,  // köprüye doğru bileşen (cos) bunun altında etki yok
+  cosUst: 0.5,  // bunun üstünde tam etki; arası yumuşak geçiş
+  hedefIc: 40,  // yönelinen nokta: ağızdan köprünün içine bu kadar (px)
+  sicrama: 14,  // köşe kurtarmada en çok yanal kaydırma (px)
+  kurtar: 0.25, // adımın bundan azı ilerlediyse köşe kurtarma
+};
+
+function kopruKapaliMi(k) { return k.sira != null && !!game.kopruAcik && !game.kopruAcik[k.sira]; }
+
+function kopruYumusak(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); }
+
+// k köprüsünün iki ağzı: sm = ağzın eksen koordinatı (dar uç), dis = dışa yön (-1 ya da +1), h = yürünebilir yarı genişlik
+function kopruAgizlari(k, r) {
+  const gecit = k.su && k.su.gecit && typeof yolculukKopruYurumeYari === "function";
+  const h0 = gecit ? yolculukKopruYurumeYari(r) : KOPRU.serbest;
+  let sa = k.a, sb = k.b;
+  if (gecit && typeof yolculukKopruKutu === "function" && typeof yolculukKopruTabloAnahtari === "function") {
+    // Yan kuleler resmin dışına kadar uzanır: ağız kulelerin dış kenarıdır
+    const K = yolculukKopruKutu(yolculukKopruTabloAnahtari(), (k.a + k.b) / 2, k.c);
+    sa = Math.min(sa, K.x + 6); sb = Math.max(sb, K.x + K.w - 6);
+  }
+  return [{ sm: sa, dis: -1, h: h0 }, { sm: sb, dis: 1, h: h0 }];
+}
+
+// (dx, dy) adımını köprü ağızlarına göre büker. [dx, dy, etki] döner; etki 0..1 (bükümün en büyük ağırlığı)
+function kopruHuniYonu(o, dx, dy) {
+  const boy = Math.hypot(dx, dy);
+  if (!(boy > 1e-9) || !o || o.dead) return [dx, dy, 0];
+  const H = KOPRU_HUNI;
+  let en = 0;
+  for (const k of koprulerHazir()) {
+    if (kopruKapaliMi(k)) continue;
+    const ax = k.yatay ? 1 : 0, ay = k.yatay ? 0 : 1;
+    for (const g of kopruAgizlari(k, o.r)) {
+      const s = k.yatay ? o.x : o.y, e = (k.yatay ? o.y : o.x) - k.c;
+      const d = (s - g.sm) * g.dis; // > 0: ağzın dışında (kara), < 0: köprü tarafında
+      const dis = (dx * ax + dy * ay) / boy * g.dis; // adımın dışa bileşeni (cos)
+      let w, hedefYon;
+      const hm = Math.max(g.h * 2.5, KOPRU.kalin / 2);
+      if (d >= -H.iceri && d <= H.uzun && dis < 0) { // giriş: köprüye doğru yürüyor (suyun kıyısına kadar içeride de)
+        const cos = -dis;
+        const hw = hm * (1 + (H.oran - 1) * Math.max(0, d) / H.uzun);
+        const oran = Math.abs(e) / hw;
+        w = H.agirlik * kopruYumusak((cos - H.cosAlt) / (H.cosUst - H.cosAlt)) * (1 - kopruYumusak((oran - 1) / 0.35)) * (1 - 0.35 * Math.max(0, d) / H.uzun);
+        hedefYon = -g.dis;
+      } else if (d < 0 && d >= -H.cikis) { // çıkış: köprüden ağza doğru yürüyor
+        const cos = dis;
+        const oran = Math.abs(e) / hm;
+        w = H.agirlik * kopruYumusak((cos - H.cosAlt) / (H.cosUst - H.cosAlt)) * (1 - kopruYumusak((oran - 0.9) / 0.3)) * (1 + d / H.cikis);
+        hedefYon = g.dis;
+      } else continue;
+      if (!(w > 1e-4)) continue;
+      // Hedef: orta çizgide, ağızdan hedefYon yönünde hedefIc ileride
+      const hs = g.sm + hedefYon * (hedefYon === -g.dis ? Math.max(H.hedefIc, 40 - d) : H.hedefIc); // giriş: oyuncunun hep önünde
+      const tx = k.yatay ? hs : k.c, ty = k.yatay ? k.c : hs;
+      const a0 = Math.atan2(dy, dx);
+      let fark = Math.atan2(ty - o.y, tx - o.x) - a0;
+      while (fark > Math.PI) fark -= 2 * Math.PI;
+      while (fark < -Math.PI) fark += 2 * Math.PI;
+      const a1 = a0 + fark * w;
+      dx = Math.cos(a1) * boy; dy = Math.sin(a1) * boy;
+      if (w > en) en = w;
+    }
+  }
+  return [dx, dy, en];
+}
+
+// Oyuncu/bot adımı: huni + kayarak yürüme + köşe kurtarma. engel/mesafe: kayarakYuru'daki gibi. Yürüdüyse true.
+// huni = false: köprü yönlendirmesi kapalı (su bağışık oyuncu)
+function kopruAdimi(o, dx, dy, engel, mesafe, huni = true) {
+  if (!huni) return kayarakYuru(o, dx, dy, engel, mesafe);
+  const boy = Math.hypot(dx, dy), x0 = o.x, y0 = o.y;
+  const [bx, by, etki] = kopruHuniYonu(o, dx, dy);
+  let yurudu = kayarakYuru(o, bx, by, engel, mesafe);
+  if (!(etki > 0) && !kopruAgizYakin(o, dx, dy)) return yurudu;
+  if (Math.hypot(o.x - x0, o.y - y0) >= boy * KOPRU_HUNI.kurtar) return yurudu;
+  // Köşe kurtarma: adım neredeyse hiç ilerlemedi ve köprüye bastırıyor: ağzın orta çizgisine doğru kaydır (engel denetimli)
+  const hedef = kopruAgizHedefi(o, dx, dy);
+  if (!hedef) return yurudu;
+  const hx = hedef.x - o.x, hy = hedef.y - o.y, hl = Math.hypot(hx, hy);
+  if (!(hl > 1e-6)) return yurudu;
+  // Adaylar: ağız noktasına doğru, orta çizgiye saf yanal, yanal + biraz ileri; engel denetimi her adayda (suya/kuleye girilmez)
+  const adaylar = [[hx / hl, hy / hl], [hedef.ux, hedef.uy], [hedef.ux * 0.8 + (hx / hl) * 0.6, hedef.uy * 0.8 + (hy / hl) * 0.6]];
+  for (const [vx, vy] of adaylar) {
+    const vl = Math.hypot(vx, vy);
+    if (!(vl > 1e-6)) continue;
+    for (const m of [1, 0.5]) {
+      const nx = o.x + (vx / vl) * boy * m, ny = o.y + (vy / vl) * boy * m;
+      if (!engel(nx, ny, o.r)) { o.x = nx; o.y = ny; return true; }
+    }
+  }
+  // Son çare: suyla şerit arasındaki ölü bölge (merkez şeridin hemen dışı; daire suya değiyor, şeride girmek de suya batıyor):
+  // en çok KOPRU_HUNI.sicrama px yanal kaydırarak merkezi şeridin içine al (hedef engel denetimli; su üstüne itme yok)
+  const fark = Math.abs(hedef.e) - (hedef.h - 2);
+  if (fark > 0 && fark <= KOPRU_HUNI.sicrama) {
+    const nx = o.x + hedef.ux * fark, ny = o.y + hedef.uy * fark;
+    if (!engel(nx, ny, o.r)) { o.x = nx; o.y = ny; return true; }
+  }
+  return yurudu;
+}
+
+// Adım köprü ağzına doğru bastırıyorsa (huni bölgesinde, cos > cosAlt) o ağzın hedef noktası; yoksa null
+function kopruAgizHedefi(o, dx, dy) {
+  const boy = Math.hypot(dx, dy), H = KOPRU_HUNI;
+  if (!(boy > 1e-9)) return null;
+  for (const k of koprulerHazir()) {
+    if (kopruKapaliMi(k)) continue;
+    const ax = k.yatay ? 1 : 0, ay = k.yatay ? 0 : 1;
+    for (const g of kopruAgizlari(k, o.r)) {
+      const s = k.yatay ? o.x : o.y, e = (k.yatay ? o.y : o.x) - k.c;
+      const d = (s - g.sm) * g.dis;
+      const cos = -(dx * ax + dy * ay) / boy * g.dis;
+      if (d < -H.iceri || d > H.uzun * 0.8 || cos <= H.cosAlt) continue;
+      if (Math.abs(e) > Math.max(g.h, KOPRU.kalin / 2) * (1 + (H.oran - 1) * Math.max(0, d) / H.uzun) + 12) continue;
+      // ağız ağzında merkez çizgiye doğru; ağza henüz varmadıysa ağız noktasına, varmışsa köprü içine
+      const hs = g.sm - g.dis * (d > 6 ? 6 : H.hedefIc);
+      const yu = e > 0 ? -1 : 1; // orta çizgiye doğru yanal birim
+      return k.yatay ? { x: hs, y: k.c, ux: 0, uy: yu, e, h: g.h } : { x: k.c, y: hs, ux: yu, uy: 0, e, h: g.h };
+    }
+  }
+  return null;
+}
+function kopruAgizYakin(o, dx, dy) { return !!kopruAgizHedefi(o, dx, dy); }
+
 function kopruUclari(k) {
   return k.yatay ? [{ x: k.a, y: k.c }, { x: k.b, y: k.c }] : [{ x: k.c, y: k.a }, { x: k.c, y: k.b }];
 }

@@ -8826,7 +8826,11 @@ function update(dt, now) {
       // Köprünün şeridinde su engel değil (kopru.js)
       const engel = (x, y, r) => collidesWalls(x, y, r) || (waterBlock && kopruluSuCarpar(x, y, r)) || (yanAcik && kopruYanEngel(x, y, r));
       const mesafe = (x, y, r) => Math.min(engelMesafesi(game.walls, x, y, r), waterBlock ? kopruluSuMesafesi(x, y, r) : Infinity);
-      if (kayarakYuru(game.player, nx - game.player.x, ny - game.player.y, engel, mesafe)) movedThisFrame = true;
+      // KPR2: köprü ağızlarında huni yönlendirmesi + köşe kurtarma (kopru.js); su bağışık oyuncuya uygulanmaz
+      const adimYurudu = typeof kopruAdimi === "function"
+        ? kopruAdimi(game.player, nx - game.player.x, ny - game.player.y, engel, mesafe, waterBlock)
+        : kayarakYuru(game.player, nx - game.player.x, ny - game.player.y, engel, mesafe);
+      if (adimYurudu) movedThisFrame = true;
       else if (typeof yolculukKopruKapaliNokta === "function" && yolculukKopruKapaliNokta(nx, ny, game.player.r)) {
         const simdi = performance.now();
         if (simdi - (game._kopruKilitSes || 0) > 1500) {
@@ -10816,7 +10820,7 @@ function updateBot(dt, now, b = game.bot) {
   const botX0 = b.x, botY0 = b.y; // ADM1
   if (d > durMesafe) {
     const adim = P.speed * 0.95 * dt;
-    yurudu = kayarakYuru(b, (dx / d) * adim, (dy / d) * adim, botEngel, botMesafe);
+    yurudu = typeof kopruAdimi === "function" ? kopruAdimi(b, (dx / d) * adim, (dy / d) * adim, botEngel, botMesafe) : kayarakYuru(b, (dx / d) * adim, (dy / d) * adim, botEngel, botMesafe); // KPR2: aynı huni
   }
   const botYolX = b.x - botX0, botYolY = b.y - botY0; // ADM1: ışınlanmadan önceki gerçek yol
   // İlerleme: kalan yol 2,5 sn'de 20 px azalmadıysa (ya da bot 60 px'ten fazla yer değiştirmediyse) önce yol alanı yenilenir,

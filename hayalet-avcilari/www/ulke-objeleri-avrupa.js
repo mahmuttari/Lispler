@@ -156,33 +156,83 @@ window.ULKE_OBJELERI = window.ULKE_OBJELERI || {};
   }
 
   // ---------- TR: lale bahçesi ----------
-  // Hattı izleyen mavi-beyaz çini bordür, koyu toprak tarh, sıra sıra kırmızı ve sarı laleler
+  // Hattı izleyen mavi-beyaz çini bordür, koyu toprak tarh, sıra sıra kırmızı ve sarı laleler.
+  // LAV2: nesne başına tohumlu ~%30 düzenli kalır (ENGEL.duzenliMi); kalanı dağınık: kenar girintili çıkıntılı kıvrılır
+  // (toprak lekeleri), çini bordür kesintili ve yer yer eksik, sıra düzeni kenara doğru bozulur ve seyrelir, bazı laleler
+  // sınırın dışına taşar. Çarpışma biçimi (B) değişmez; bu yalnız görünüştür (resim yüklenemeyince yedek çizim).
+  function lale(ctx, x, y, renk) {
+    ctx.strokeStyle = "#3f8f3a"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 7); ctx.stroke();
+    elips(ctx, x - 2.4, y - 2.5, 1.4, 3.6, "#4d9a2a"); elips(ctx, x + 2.4, y - 2, 1.3, 3.2, "#4d9a2a");
+    ctx.fillStyle = renk; ctx.beginPath();
+    ctx.moveTo(x - 3, y - 7.5); ctx.quadraticCurveTo(x - 3.4, y - 11.5, x - 1.6, y - 12); ctx.lineTo(x, y - 10);
+    ctx.lineTo(x + 1.6, y - 12); ctx.quadraticCurveTo(x + 3.4, y - 11.5, x + 3, y - 7.5); ctx.quadraticCurveTo(x, y - 6, x - 3, y - 7.5); ctx.fill();
+    elips(ctx, x - 1, y - 9.5, 0.7, 1.4, acik(renk, 0.4));
+  }
   function laleBahcesi(ctx, w, h, r, p, B) {
     const cini = p.vurgu1 || "#2a7fbf";
+    const duzenli = B && B.tohum !== undefined ? window.ENGEL.duzenliMi(B.tohum) : r() < 0.3;
+    const kirmizi = p.vurgu2 || "#d6453d", sari = "#f2c94c";
+    if (duzenli) { // eski düzenli bahçe
+      doldur(ctx, B, koyu(cini, 0.45), 0, 0, 3);
+      doldur(ctx, B, "#f4f1ea", 0, 0, 1.5);
+      kenarNoktalari(B, 5, 0).forEach((k, i) => {
+        ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(Math.atan2(k.ny, k.nx));
+        ctx.fillStyle = i % 2 ? "#f4f1ea" : cini; ctx.fillRect(-1.6, -2, 3.2, 4);
+        ctx.restore();
+      });
+      doldur(ctx, B, "#5a3a24", 0, 0, -2);
+      kirp(ctx, B, () => {
+        ctx.strokeStyle = koyu("#5a3a24", 0.25); ctx.lineWidth = 1.6;
+        for (let y = 6; y < h; y += 9) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y + 1.5); ctx.stroke(); }
+      }, 0, 0, -2);
+      for (let y = 14, j = 0; y < h - 4; y += 13, j++) {
+        for (let x = 7 + (j % 2) * 5.5; x < w - 4; x += 11) {
+          if (window.engelUzaklik(B, x, y) > -6 || window.engelUzaklik(B, x, y - 11) > -3) continue;
+          lale(ctx, x, y, (j + Math.floor(x / 11)) % 3 === 0 ? sari : kirmizi);
+        }
+      }
+      return [];
+    }
+    // --- dağınık bahçe ---
+    const uzak = (x, y) => window.engelUzaklik(B, x, y);
     doldur(ctx, B, koyu(cini, 0.45), 0, 0, 3);
+    // kıvrılan kenar: hattan dışa küçük toprak ve bordür kabarcıkları
+    const hat = kenarNoktalari(B, 5, 0);
+    for (const k of hat) if (r() < 0.3) { const d = 1 + r() * 2.5, s = 1.6 + r() * 2.2; elips(ctx, k.x + k.nx * d, k.y + k.ny * d, s, s * 0.8, r() < 0.5 ? koyu(cini, 0.45) : "#f4f1ea"); }
     doldur(ctx, B, "#f4f1ea", 0, 0, 1.5);
-    kenarNoktalari(B, 5, 0).forEach((k, i) => {
-      ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(Math.atan2(k.ny, k.nx));
-      ctx.fillStyle = i % 2 ? "#f4f1ea" : cini; ctx.fillRect(-1.6, -2, 3.2, 4);
+    // kesintili çini bordür: üç-beş karolu parçalar, aralarda boşluk, karolar hafif eğik ve farklı boyda
+    let boslukta = 0, i = 0;
+    for (const k of hat) {
+      if (boslukta > 0) { boslukta--; continue; }
+      if (r() < 0.07) { boslukta = 2 + Math.floor(r() * 4); continue; }
+      ctx.save(); ctx.translate(k.x + k.nx * (r() - 0.5) * 1.2, k.y + k.ny * (r() - 0.5) * 1.2); ctx.rotate(Math.atan2(k.ny, k.nx) + (r() - 0.5) * 0.5);
+      ctx.fillStyle = i++ % 2 ? "#f4f1ea" : cini; ctx.fillRect(-1.6, -2, 3.2 * (0.8 + r() * 0.5), 4);
       ctx.restore();
-    });
+    }
     doldur(ctx, B, "#5a3a24", 0, 0, -2);
     kirp(ctx, B, () => {
       ctx.strokeStyle = koyu("#5a3a24", 0.25); ctx.lineWidth = 1.6;
       for (let y = 6; y < h; y += 9) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y + 1.5); ctx.stroke(); }
     }, 0, 0, -2);
-    const kirmizi = p.vurgu2 || "#d6453d", sari = "#f2c94c";
+    // laleler: sıra kenara yaklaştıkça bozulur (yer ve açı sapması artar), seyrelir
     for (let y = 14, j = 0; y < h - 4; y += 13, j++) {
       for (let x = 7 + (j % 2) * 5.5; x < w - 4; x += 11) {
-        if (window.engelUzaklik(B, x, y) > -6 || window.engelUzaklik(B, x, y - 11) > -3) continue;
-        const renk = (j + Math.floor(x / 11)) % 3 === 0 ? sari : kirmizi;
-        ctx.strokeStyle = "#3f8f3a"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 7); ctx.stroke();
-        elips(ctx, x - 2.4, y - 2.5, 1.4, 3.6, "#4d9a2a"); elips(ctx, x + 2.4, y - 2, 1.3, 3.2, "#4d9a2a");
-        ctx.fillStyle = renk; ctx.beginPath();
-        ctx.moveTo(x - 3, y - 7.5); ctx.quadraticCurveTo(x - 3.4, y - 11.5, x - 1.6, y - 12); ctx.lineTo(x, y - 10);
-        ctx.lineTo(x + 1.6, y - 12); ctx.quadraticCurveTo(x + 3.4, y - 11.5, x + 3, y - 7.5); ctx.quadraticCurveTo(x, y - 6, x - 3, y - 7.5); ctx.fill();
-        elips(ctx, x - 1, y - 9.5, 0.7, 1.4, acik(renk, 0.4));
+        const ic = Math.min(1, Math.max(0, (-uzak(x, y) - 2) / 14)); // 0 kenarda, 1 içeride
+        const bozuk = 1 - ic;
+        const px = x + (r() - 0.5) * 9 * bozuk, py = y + (r() - 0.5) * 7 * bozuk;
+        if (uzak(px, py) > -3 || uzak(px, py - 11) > -1.5) continue;
+        if (r() < 0.5 * bozuk) continue; // kenarda seyrelir
+        lale(ctx, px, py, (j + Math.floor(x / 11)) % 3 === 0 ? sari : kirmizi);
       }
+    }
+    // sınırın dışına taşan laleler (yalnız kenarın yanına, kendi tuvalinin içinde)
+    const tas = 3 + Math.floor(r() * 3);
+    for (let n = 0, k = 0; n < tas && k < 40; k++) {
+      const q = hat[Math.floor(r() * hat.length)];
+      if (!q || q.ny < -0.5) continue; // üst kenar değil: laleler yanlara ve öne taşar
+      const d = 3 + r() * 5, px = q.x + q.nx * d, py = q.y + q.ny * d;
+      if (px < 6 || px > w - 6 || py < 14 || py > h - 1) continue;
+      lale(ctx, px, py, r() < 0.4 ? sari : kirmizi); n++;
     }
     return [];
   }

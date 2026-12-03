@@ -411,8 +411,34 @@ try {
     assert.ok(gd.motor.hazir && gd.motor.tekS >= 3 && gd.motor.silah && gd.motor.namlu && gd.motor.egzoz && gd.motor.ciz && gd.motor.dolu > 2500, JSON.stringify(gd.motor));
     assert.ok(gd.robot.hazir && gd.robot.bacak && gd.robot.kol && gd.robot.ciz && gd.robot.dolu > 2500, JSON.stringify(gd.robot));
   });
+  // ---------------- 10b) 3B: uçan dörtlü (heli, zeplin, jet, halı) ----------------
+  await p.evaluate(() => { for (const k of ['heli', 'zeplin', 'jet', 'hali']) Arac3D.yukle(k); });
+  await p.waitForFunction(() => ['heli', 'zeplin', 'jet', 'hali'].every((k) => Arac3D.hazirMi(k)), null, { timeout: 30000 }).catch(() => {});
+  const gu = await p.evaluate(() => {
+    const r = {};
+    for (const k of ['heli', 'zeplin', 'jet', 'hali']) {
+      const M = Arac3D.modeller[k]; if (!M || !M.hazir) { r[k] = { hazir: false }; continue; }
+      const d = M.dugum;
+      const kare = (faz) => { const c = document.createElement('canvas'); c.width = c.height = 260; const x = c.getContext('2d');
+        Arac3D.ciz(x, 130, 170, 1.6, { govdeA: -0.45, pervaneA: faz, etekFaz: faz * 2 }, k); return x.getImageData(0, 0, 260, 260).data; };
+      const a = kare(0), b2 = kare(0.6); let dolu = 0, fark = 0;
+      for (let i = 0; i < a.length; i += 4) { if (a[i + 3] > 10) dolu++; if (Math.abs(a[i] - b2[i]) + Math.abs(a[i + 1] - b2[i + 1]) + Math.abs(a[i + 2] - b2[i + 2]) + Math.abs(a[i + 3] - b2[i + 3]) > 60) fark++; }
+      let doku = false; M.kok.traverse((n) => { if (n.isMesh && n.material && n.material.map) doku = true; });
+      r[k] = { hazir: true, pervane: d.pervane.map((n) => n.name).sort(), alev: d.alev.length, yuzey: !!d.yuzey, silah: !!d.taret, namlu: !!d.namluUcu, dolu, fark: fark / Math.max(1, dolu), doku };
+    }
+    return r;
+  });
+  sina('10b) uçan dörtlü yüklenir; yalnız denetim düğümleri döner (heli: pervane + pervane_kuyruk; zeplin: pervane_s/d + kuyruk; malzeme alt ağları dönmez); jette 2 alev, halıda dalga yüzeyi ve kilim dokusu; evreler arası hareket görünür', () => {
+    for (const k of ['heli', 'zeplin', 'jet', 'hali']) { const g = gu[k]; assert.ok(g.hazir && g.silah && g.namlu && g.dolu > 2500, `${k} ${JSON.stringify(g)}`); }
+    assert.deepEqual(gu.heli.pervane, ['pervane', 'pervane_kuyruk']);
+    assert.deepEqual(gu.zeplin.pervane, ['pervane_d', 'pervane_kuyruk', 'pervane_s']);
+    assert.ok(gu.heli.fark > 0.2, `heli rotoru dönmüyor ${gu.heli.fark}`);
+    assert.ok(gu.zeplin.fark > 0.01, `zeplin pervaneleri dönmüyor ${gu.zeplin.fark}`);
+    assert.equal(gu.jet.alev, 2);
+    assert.ok(gu.hali.yuzey && gu.hali.doku && gu.hali.fark > 0.05, `halı ${JSON.stringify(gu.hali)}`);
+  });
   sina('10) 3B: model dosyaları ≤ 640 KB ve sözleşme düğümleri (kök adı = tür kodu, silah, namlu_ucu)', () => {
-    for (const k of ['tank', 'cip', 'vakum', 'robot', 'hover', 'motor']) {
+    for (const k of TURLER) {
       const f = path.join(WWW, 'model', `arac-${k}.glb`), buf = fs.readFileSync(f); assert.ok(buf.length <= 640 * 1024, `${k} ${buf.length}`);
       const jl = buf.readUInt32LE(12), j = JSON.parse(buf.slice(20, 20 + jl).toString());
       const adlar = j.nodes.map((n) => n.name); assert.ok(adlar.includes(k), `${k} kök adı`); assert.ok(adlar.includes('namlu_ucu') && (adlar.includes('silah') || adlar.includes('taret')), `${k} düğümler`);

@@ -24,7 +24,7 @@ function rampaAl() {
 }
 function malzeme(m) {
   if (m.name === 'kontur') return new THREE.MeshBasicMaterial({ color: new THREE.Color('#1b1030') });
-  const t = new THREE.MeshToonMaterial({ color: m.color.clone(), gradientMap: rampaAl() });
+  const t = new THREE.MeshToonMaterial({ color: m.color.clone(), gradientMap: rampaAl(), map: m.map || null }); // uçan halı: kilim dokusu korunur
   if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.001) { t.emissive = m.emissive.clone(); t.emissiveIntensity = Math.min(m.emissiveIntensity || 1, 2.5); }
   if (m.transparent && m.opacity < 1) { t.transparent = true; t.opacity = m.opacity; t.depthWrite = false; } // saydam camlar, duman
   t.userData.taban = t.color.clone();
@@ -70,7 +70,7 @@ function dugumleriBul(kok, kod) {
     else if (ad === 'bacak_d') dugum.bacakD = n;
     else if (ad === 'kol_s') dugum.kolS = n;
     else if (ad === 'kol_d') dugum.kolD = n;
-    else if (/^pervane/.test(ad)) dugum.pervane.push(n);      // hover: glTF X ekseninde; heli: dikey (Y); zeplin pervane_s/d: ileri eksen (X); pervane_kuyruk: yan eksen
+    else if (/^pervane(_s|_d|_kuyruk)?$/.test(ad)) dugum.pervane.push(n); // yalnız denetim düğümleri; pervane_gri gibi malzeme alt ağları ebeveynle döner      // hover: glTF X ekseninde; heli: dikey (Y); zeplin pervane_s/d: ileri eksen (X); pervane_kuyruk: yan eksen
     else if (/^alev_[sd]$/.test(ad)) dugum.alev.push(n);      // jet: ölçek titreşimi
     else if (ad === 'hali_yuzey') dugum.yuzey = n;            // uçan halı: dalga
     else if (ad === 'etek') dugum.etek = n;
@@ -148,7 +148,7 @@ function uygula(d, M) {
     else pv.rotation.y = a;
   }
   if (dugum.etek) { const k = 1 + 0.03 * Math.sin(d.etekFaz || 0); dugum.etek.scale.set(k, 1 + 0.06 * Math.sin((d.etekFaz || 0) * 1.7 + 1), k); }
-  for (let i = 0; i < dugum.alev.length; i++) { const k = 0.8 + 0.35 * Math.abs(Math.sin((d.pervaneA || 0) * 0.9 + i * 1.7)); dugum.alev[i].scale.set(k, 1, 1); }
+  for (let i = 0; i < dugum.alev.length; i++) { const k = 0.8 + 0.35 * Math.abs(Math.sin((d.pervaneA || 0) * 0.9 + i * 1.7)); dugum.alev[i].scale.set(0.85 + 0.15 * k, 0.5 + 1.1 * k, 0.85 + 0.15 * k); } // alev boyu glTF Y (aşağı) ekseninde
   if (dugum.yuzey) { const f = d.etekFaz || 0; dugum.yuzey.rotation.x = 0.06 * Math.sin(f); dugum.yuzey.rotation.z = 0.05 * Math.sin(f * 0.8 + 1.3); }
   for (const m of dugum.hepsi) {
     if (!m.userData.taban) continue;

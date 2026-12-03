@@ -887,6 +887,8 @@ function aracZeminCiz(ctx) {
   ctx.restore();
 }
 
+// jet çanta sırtta: oyuncu boyuna göre küçültme ve omuz yüksekliği (px)
+const ARAC_JET_SIRT = { k: 0.62, dy: 30 };
 function aracGolgeCiz(ctx, x, y, r, alfa) {
   ctx.save(); ctx.globalAlpha = alfa; ctx.fillStyle = "#000";
   ctx.beginPath(); ctx.ellipse(x, y + 6, r, r * 0.55, 0, 0, 6.283); ctx.fill(); ctx.restore();
@@ -894,17 +896,18 @@ function aracGolgeCiz(ctx, x, y, r, alfa) {
 
 // Araç gövdesi (park halinde ve sürerken; oyuncu çizilirken gizlenir). Uçan araçta burada yalnız gölge ve ipucu halkası çizilir;
 // gövde en üst katmanda (aracUstCiz → aracGovdeCiz) çizilir ki her şeyin üstünde dursun.
-function aracGovdeCiz(ctx, T, yukselti) {
+// ek: { olcek, govdeA } — jet çantada çanta oyuncunun sırtında küçük ve kameraya dönük (askılı yüz oyuncuya) çizilir
+function aracGovdeCiz(ctx, T, yukselti, ek) {
   const tr = aracTr(T), now = performance.now(), sev = T.seviye || 0;
   const kizil = sev >= 2 ? (Math.floor(now / 160) % 2 ? 0.9 : 0.15) : 0; // uyarı: %15 altında kırmızı yanıp söner
   const kuvvet = T.geriT > 0 ? T.geriT / 0.22 : 0;
   const sal = tr.ucar ? Math.sin(now / 420 + T.x * 0.01) * 3 : 0;          // uçanlarda hafif süzülme salınımı
-  const durum = { govdeA: T.govdeA, taretA: T.taretA, tekerA: T.tekerA, paletFaz: T.paletFaz, kararma: T.kararma, kizil, taretYok: false, taretOf: null, govdeYok: false, geriTepme: kuvvet * 3.2,
+  const durum = { govdeA: ek && ek.govdeA != null ? ek.govdeA : T.govdeA, taretA: T.taretA, tekerA: T.tekerA, paletFaz: T.paletFaz, kararma: T.kararma, kizil, taretYok: false, taretOf: null, govdeYok: false, geriTepme: kuvvet * 3.2,
     adimFaz: T.adimFaz, yumrukT: T.yumrukT || 0, pervaneA: T.pervaneA || 0, etekFaz: T.etekFaz || 0, hiz: T.hiz, sil: tr.silahDon !== false };
   let cizildi = false;
   const yuk = (typeof kopruYukselti === "function" ? kopruYukselti(T.x, T.y) : 0) + (yukselti || 0) + sal;
   if (yuk) { ctx.save(); ctx.translate(0, -yuk); }
-  if (window.Arac3D && window.Arac3D.hazir) cizildi = window.Arac3D.ciz(ctx, T.x, T.y, tr.olcek, durum, tr.kod);
+  if (window.Arac3D && window.Arac3D.hazir) cizildi = window.Arac3D.ciz(ctx, T.x, T.y, (ek && ek.olcek) || tr.olcek, durum, tr.kod);
   if (!cizildi) aracYedekCiz(ctx, T, kizil);
   if (yuk) ctx.restore();
   if (T.vurusParla > 0) { ctx.save(); ctx.globalAlpha = T.vurusParla * 2.2; ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "#ff9d6b"; ctx.beginPath(); ctx.ellipse(T.x, T.y - 6 - yuk, 40, 28, 0, 0, 6.283); ctx.fill(); ctx.restore(); }
@@ -924,6 +927,7 @@ function aracCiz(ctx) {
       ctx.beginPath(); ctx.ellipse(T.x, T.y + 6, 50, 34, 0, 0, 6.283); ctx.stroke(); ctx.restore();
     }
   };
+  if (tr.ucar && tr.oyuncuGorunur && T.icinde) { aracGovdeCiz(ctx, T, (T.yukA || 0) + ARAC_JET_SIRT.dy, { olcek: tr.olcek * ARAC_JET_SIRT.k, govdeA: Math.PI / 2 }); return; } // jet: oyuncunun arkasında (oyuncu sonra çizilir)
   if (tr.ucar) { halka(); return; } // gövde üst katmanda
   // KPR3: geçit köprüsünün kemerinde araç da yükselir (yalnız çizim); köprü zaten aracın altında, araç sonradan çizilir
   aracGovdeCiz(ctx, T, 0);
@@ -965,7 +969,7 @@ function aracUstCiz(ctx) {
   // enkaz gölgeleri
   for (const e of F.parca) if (gor(e.x, e.y, 80)) aracGolgeCiz(ctx, e.x, e.y, 10, Math.max(0, 0.25 - e.z / 900));
   // uçan araç gövdesi: her şeyin üstünde (gölge yerde aracCiz'de)
-  if (T && T.durum !== "patliyor" && aracTr(T).ucar && gor(T.x, T.y, 120)) aracGovdeCiz(ctx, T, T.yukA || 0);
+  if (T && T.durum !== "patliyor" && aracTr(T).ucar && !(aracTr(T).oyuncuGorunur && T.icinde) && gor(T.x, T.y, 120)) aracGovdeCiz(ctx, T, T.yukA || 0);
   aracIsinCiz(ctx, T, now);
   // hasarlı aracın ateşi (< %15): gövdenin üstünde alev dilleri
   if (T && T.durum !== "patliyor" && (T.seviye || 0) >= 2 && gor(T.x, T.y, 80)) {

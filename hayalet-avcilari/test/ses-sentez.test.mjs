@@ -29,6 +29,8 @@ const BEKLENEN = {
   timsahCik: 0.40, timsahIsir: 0.20, yildiz: 0.40,
   firlat: 0.35, buyu: 0.50, yuvarlan: 0.35, fitil: 0.35, // ATS1
   bombaDus: 0.60, hAtis: 0.25, bossAtis: 0.35, // SFX3
+  superEnerji: 0.30, superYildirim: 0.50, superYay: 0.30, superOk: 0.50, superKristal: 0.35, superKristalYagmur: 0.55, superSekme: 0.25, superSekmeBuyuk: 0.45, // SLH3
+  superSok: 0.35, superSokBuyuk: 0.55, superPatla: 0.35, superPatlaBuyuk: 0.55,
 };
 
 const sonuclar = [];

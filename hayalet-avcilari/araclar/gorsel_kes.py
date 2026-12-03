@@ -2009,6 +2009,7 @@ def ek_kes():
     totem_paftalari(liste)
     atis_paftalari(liste)
     kayan_paftalari(liste)
+    super_paftalari(liste)  # SLH3
     donati_paftalari(liste, donati)
     patlama_paftalari(liste)
     fisek_paftalari(liste)
@@ -2226,6 +2227,26 @@ def kayan_paftalari(liste):
     global HAMATIS, ATIS_PAFTALAR
     eski = (HAMATIS, ATIS_PAFTALAR)
     HAMATIS, ATIS_PAFTALAR = HAMKAYAN, KAYAN_PAFTALAR  # aynı hücre kesicisi (atis_paftalari) kullanılır
+    try:
+        atis_paftalari(liste)
+    finally:
+        HAMATIS, ATIS_PAFTALAR = eski
+
+
+# Süper atış efekt parçaları (SLH3; gorsel/CHATGPT-ISTEMI-SUPER.md): üç pafta (SU01 sade, SU02 belirgin, SU03 görkemli), her biri 3 sütun × 2 satır.
+# Renksiz inci beyazı çizilir; oyun (www/super-atis.js) her silahın rengine boyar. Aynı hücre kesicisi (atis_paftalari) kullanılır.
+HAMSUPER = os.path.join(KOK, 'gorsel', 'hamsuper')
+SUPER_PAFTALAR = {
+    f'SU0{k}': {(0, 0): (f'super-t{k}-isik', b[0]), (0, 1): (f'super-t{k}-halka', b[1]), (0, 2): (f'super-t{k}-yildiz', b[2]),
+                (1, 0): (f'super-t{k}-parca1', b[3]), (1, 1): (f'super-t{k}-parca2', b[4]), (1, 2): (f'super-t{k}-iz', b[5])}
+    for k, b in ((1, (96, 128, 96, 64, 64, 112)), (2, (128, 160, 128, 96, 96, 144)), (3, (160, 192, 160, 128, 128, 160)))
+}
+
+
+def super_paftalari(liste):
+    global HAMATIS, ATIS_PAFTALAR
+    eski = (HAMATIS, ATIS_PAFTALAR)
+    HAMATIS, ATIS_PAFTALAR = HAMSUPER, SUPER_PAFTALAR
     try:
         atis_paftalari(liste)
     finally:

@@ -214,6 +214,19 @@ S = {
  'timsahCik': ('c', [(1.0, 0.75, 'a cartoon crocodile rising out of the water, splash and a low gurgle')]),
  'timsahIsir': ('c', [(0.6, 0.35, 'a cartoon crocodile snapping jaws chomp, quick snap')]),
  'yildiz': ('c', [(0.8, 0.60, 'a magical star collected, bright twinkling sparkle sweep, warm and mid pitched, not shrill')]),
+ # SLH3 (3 Aralık 2026): süper atış sesleri, 12 FARKLI efekt (tek sürüm; www/super-atis.js). Kademe 3 sesleri daha güçlü: yanında '...Buyuk' ikizi var.
+ 'superEnerji': ('c', [(1.0, 0.8, 'a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot')]),
+ 'superYildirim': ('c', [(1.4, 1.1, 'a huge thunder crack with a loud electric zap and rolling boom, mighty lightning special attack')]),
+ 'superYay': ('c', [(1.0, 0.8, 'a bow string twang with a fast whistling arrow whoosh, strong special arrow shot')]),
+ 'superOk': ('c', [(1.4, 1.1, 'a heavy powerful arrow release, deep twang and a long piercing whistle with an echoing thud')]),
+ 'superKristal': ('c', [(1.0, 0.8, 'a magical crystal chime burst, glassy sparkling bell shimmer, special wand spell')]),
+ 'superKristalYagmur': ('c', [(1.4, 1.1, 'a cascade of crystal shards raining down, glassy tinkling bells and a bright magical swell')]),
+ 'superSekme': ('c', [(0.9, 0.7, 'a metallic ricochet ping bouncing off stone, bright whining boing and a tiny clink')]),
+ 'superSekmeBuyuk': ('c', [(1.3, 1.0, 'a loud double ricochet, long whining ping bouncing twice with a metallic ring and a whoosh')]),
+ 'superSok': ('c', [(1.0, 0.8, 'a heavy hammer shockwave thump, deep ground impact with a rippling pressure wave')]),
+ 'superSokBuyuk': ('c', [(1.5, 1.2, 'a massive earth shaking boom, giant shockwave blast with deep sub bass and rumbling debris')]),
+ 'superPatla': ('c', [(1.0, 0.8, 'a bright magical burst pop, sparkling little explosion with a bubbly whoosh')]),
+ 'superPatlaBuyuk': ('c', [(1.5, 1.2, 'a big firework style blast, powerful boom with crackling sparkles and a shimmering tail')]),
 }
 
 # SFX4 (3 Aralık 2026): kullanıcı "bütün rastgele olması gereken ses efektlerini aynı şekilde çeşitlendir" dedi: oyun içinde tekrar

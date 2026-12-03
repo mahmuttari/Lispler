@@ -3697,8 +3697,10 @@ function efsaneAuraCiz(ctx, x, y, now = performance.now()) {
 
 function drawProjectile(ctx, p) {
   if (typeof aeMermiIziCiz === "function") aeMermiIziCiz(ctx, p); // iz ve parlama (anim-ek.js)
+  if (p.sup && typeof superMermiCiz === "function") superMermiCiz(ctx, p); // SLH3: süper mermi ışığı, izi, pırıltıları
   ctx.save();
   ctx.translate(p.x, p.y);
+  if (p.sup && typeof superMermiOlcek === "function") { const so = superMermiOlcek(p); ctx.scale(so, so); } // SLH3: kademe büyüklüğü
   const ang = Math.atan2(p.vy, p.vx);
   if (typeof aeMermiKareCiz === "function" && aeMermiKareCiz(ctx, p, ang)) { ctx.restore(); return; }
   if (!p.gun && p.charKey) {
@@ -9355,6 +9357,7 @@ function update(dt, now) {
       if (p.oyuncuMermisi && gorunurPencereDisi(g.x, g.y)) continue; // görünüm dışındaki hayalete hasar yok
       if (Math.hypot(p.x - g.x, p.y - g.y) < g.r + 6) {
         let _elitPd = p.dmg;
+        if (p.sup && g.isBoss && typeof superVurusHasari === "function") p.dmg = superVurusHasari(p, g); // SLH3/BOS5: boss'a süper çarpanı ≤ 1,5×
         if (g.elit && typeof elitMermiKarar === "function") { // BEC1: kalkan söndürür, ayna yansıtır, gölge geçirir, sersem elit 2 kat hasar alır
           const ek = elitMermiKarar(g, p, now);
           if (ek.k === "gec") continue;
@@ -9387,6 +9390,7 @@ function update(dt, now) {
             game.particles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 0.45, color: "#fde047" });
           }
           audio.hit();
+          if (p.sup && typeof superVurus === "function") superVurus(p, g, now); // SLH3
           break;
         }
         if (p.maksVurus > 0) {
@@ -9415,6 +9419,7 @@ function update(dt, now) {
             if (!(typeof zirhVurus === "function" && zirhVurus(g, p.x, p.y))) audio.hit(); // ZIR2
           }
         }
+        if (p.sup && typeof superVurus === "function") superVurus(p, g, now); // SLH3: süper vuruş (patlama, zincir, sekme, geri itme)
         p.dmg = _elitPd;
         break;
       }
@@ -10382,6 +10387,9 @@ function fireProjectile(target) {
   const gunOffsets = (gun && gun.spread) || [0];
   const homing = !!(power && power.type === "sercin");
   const atisListe = gun ? null : (offsets.length === 1 ? atisDeseni(game.player.charKey) : null); // ATS2
+  // SLH3: atış başına tek zar (tohumlu; super-atis.js). Süperse bu atışın bütün mermileri çarpanla hasar verir; ağa yeni alan girmez
+  const sup = typeof superKarar === "function" ? superKarar(game.player.gun || game.player.charKey) : null;
+  const supCarpan = sup ? sup.carpan : 1;
 
   for (const off of offsets) {
     for (const goff of gunOffsets) {
@@ -10397,12 +10405,13 @@ function fireProjectile(target) {
           vx: Math.cos(a) * speed,
           vy: Math.sin(a) * speed,
           life: homing ? 2.2 : ((gun && gun.life) || 1.5),
-          dmg: (yildizBuyuk ? dmg * 2 : dmg) * e.pay,
+          dmg: (yildizBuyuk ? dmg * 2 : dmg) * e.pay * supCarpan,
+          sup: sup ? sup.kademe : undefined, supTur: sup ? sup.tur : undefined, supAnahtar: sup ? sup.anahtar : undefined, supCarpan: sup ? supCarpan : undefined, // SLH3
           k: e.olcek !== 1 ? e.olcek : undefined, // ATS2: görünüm ölçeği
           dalga: atisListe && !homing ? atisDalga(game.player.charKey, game.shotCount) : undefined,
           charKey: game.player.charKey,
           gun: game.player.gun || undefined,
-          pierce: (gun && gun.pierce) || 0,
+          pierce: ((gun && gun.pierce) || 0) + (sup && sup.tur === "delen" ? 1 : 0), // SLH3: delen süper ok bir hayalet daha deler
           maksVurus: game.player.gun === "gokkusagi" ? 3 : 0,
           homing,
           buyukYildiz: yildizBuyuk,
@@ -10419,6 +10428,17 @@ function fireProjectile(target) {
   // Takılı envanter silahı varsa sesine anahtarı verilir; yoksa eski çağrı aynen kalır
   const _aeSilah = typeof equippedGun === "function" ? equippedGun() : "";
   if (_aeSilah) audio.fire(_aeSilah); else audio.fire();
+  if (sup && typeof superSes === "function") superSes(sup); // SLH3: süper atış sesi (12 efekt, tür ve kademeye göre)
+}
+
+// SLH3: süper atışın ikinci hedef hasarı (zincir, sekme): çevrimiçi istemcide hit olayı (mevcut alanlar), kurucuda/tek kişide doğrudan
+function superHasar(g, dmg) {
+  if (!g || !(dmg > 0)) return;
+  if (online.mode === "client") { uzaktanVur(g, dmg); return; }
+  g.hp -= dmg;
+  g.uzakVurdu = false;
+  if (g.hp <= 0) killGhost(g, game.ghosts.indexOf(g));
+  else hasarPuani(g, dmg, false);
 }
 
 // Oyuncu mermisi kamera görünümünün 24 px dışına çıktı mı? (görünüm dışındaki hayaletlere hasar yok)
@@ -11138,6 +11158,7 @@ function render() {
   if (typeof nisanCiz === "function") nisanCiz(ctx); // BEC1: elle nişan önizlemesi (nisan.js)
   if (typeof aeBombalariCiz === "function") aeBombalariCiz(ctx, performance.now()); // PTL2: havadaki ve fitildeki bombalar
   if (typeof animEfektleriCiz === "function") animEfektleriCiz(ctx); // toplama halkası, boss iniş dalgası (anim.js)
+  if (typeof superEfektleriCiz === "function") superEfektleriCiz(ctx); // SLH3: süper atış vuruş efektleri (super-atis.js)
   if (typeof aeEfektleriCiz === "function") aeEfektleriCiz(ctx, performance.now()); // şifa, yıldırım, duman, hasar (anim-ek.js)
   if (typeof aePatlamaCiz === "function") aePatlamaCiz(ctx, performance.now()); // PTL2: halka, enkaz, duman, parlama (kare dizisinin üstünde)
   if (typeof ppCiz === "function") ppCiz(ctx, performance.now()); // BOM2: zemine göre savrulan resimli parçalar (patlama-parca.js)

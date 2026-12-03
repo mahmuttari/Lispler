@@ -5531,12 +5531,255 @@
      }
     }
    ]
+  },
+  "superEnerji": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superEnerji-1.m4a",
+     "istem": "a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.714,
+      "rms_db": -18.3,
+      "bas_sessizlik_ms": 0.9,
+      "baskin_hz": 33,
+      "bayt": 7749
+     }
+    }
+   ]
+  },
+  "superYildirim": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superYildirim-1.m4a",
+     "istem": "a huge thunder crack with a loud electric zap and rolling boom, mighty lightning special attack",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.745,
+      "rms_db": -17.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 19,
+      "bayt": 10074
+     }
+    }
+   ]
+  },
+  "superYay": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superYay-1.m4a",
+     "istem": "a bow string twang with a fast whistling arrow whoosh, strong special arrow shot",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.752,
+      "rms_db": -22.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1014,
+      "bayt": 7837
+     }
+    }
+   ]
+  },
+  "superOk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superOk-1.m4a",
+     "istem": "a heavy powerful arrow release, deep twang and a long piercing whistle with an echoing thud",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.677,
+      "rms_db": -26.0,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 92,
+      "bayt": 10092
+     }
+    }
+   ]
+  },
+  "superKristal": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superKristal-1.m4a",
+     "istem": "a magical crystal chime burst, glassy sparkling bell shimmer, special wand spell",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.636,
+      "rms_db": -22.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 400,
+      "bayt": 7739
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=250 üst=5500, yumuşak sıkıştırma 1.3"
+    }
+   ]
+  },
+  "superKristalYagmur": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superKristalYagmur-1.m4a",
+     "istem": "a cascade of crystal shards raining down, glassy tinkling bells and a bright magical swell",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.703,
+      "rms_db": -22.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 4686,
+      "bayt": 10205
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=250 üst=5500, yumuşak sıkıştırma 1.3"
+    }
+   ]
+  },
+  "superSekme": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superSekme-1.m4a",
+     "istem": "a metallic ricochet ping bouncing off stone, bright whining boing and a tiny clink",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.625,
+      "rms_db": -25.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 2433,
+      "bayt": 6827
+     }
+    }
+   ]
+  },
+  "superSekmeBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superSekmeBuyuk-1.m4a",
+     "istem": "a loud double ricochet, long whining ping bouncing twice with a metallic ring and a whoosh",
+     "uretilen_sure": 1.3,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.701,
+      "rms_db": -18.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1416,
+      "bayt": 9326
+     }
+    }
+   ]
+  },
+  "superSok": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superSok-1.m4a",
+     "istem": "a heavy hammer shockwave thump, deep ground impact with a rippling pressure wave",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.706,
+      "rms_db": -24.6,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 31,
+      "bayt": 7775
+     }
+    }
+   ]
+  },
+  "superSokBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superSokBuyuk-1.m4a",
+     "istem": "a massive earth shaking boom, giant shockwave blast with deep sub bass and rumbling debris",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.701,
+      "rms_db": -15.6,
+      "bas_sessizlik_ms": 1.0,
+      "baskin_hz": 17,
+      "bayt": 11013
+     }
+    }
+   ]
+  },
+  "superPatla": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superPatla-1.m4a",
+     "istem": "a bright magical burst pop, sparkling little explosion with a bubbly whoosh",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.717,
+      "rms_db": -20.2,
+      "bas_sessizlik_ms": 0.6,
+      "baskin_hz": 2961,
+      "bayt": 7753
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=250 üst=5500, yumuşak sıkıştırma 1.3"
+    }
+   ]
+  },
+  "superPatlaBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/superPatlaBuyuk-1.m4a",
+     "istem": "a big firework style blast, powerful boom with crackling sparkles and a shimmering tail",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.703,
+      "rms_db": -22.9,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 77,
+      "bayt": 11024
+     }
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 354753,
-  "son": 363523,
-  "harcanan": 8770,
+  "son": 363611,
+  "harcanan": 8858,
   "limit": 406000
  }
 }

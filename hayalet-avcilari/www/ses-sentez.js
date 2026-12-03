@@ -19,7 +19,8 @@
   const BOSLUK = { hit: 35, kill: 60, pickup: 40, zirh: 45, zirhDus: 80, bomba: 90,
     bombaDus: 120, hAtis: 70, bossAtis: 90, firlat: 80, buyu: 80, yuvarlan: 150, fitil: 150,
     damage: 80, gem: 40, emerald: 60, heart: 100, guc: 150, buz: 150, simsek: 120, kasirga: 400, roket: 120, sifa: 150, gorunmez: 150,
-    yildiz: 50, su: 70, kopru: 150, timsahCik: 150, timsahIsir: 100, gok: 500 };  // SFX4: yeni çok sürümlü efektler için de ara  // efekt başına en az ara (ms); SFX3: kalabalıkta aynı ses üst üste binmesin
+    yildiz: 50, su: 70, kopru: 150, timsahCik: 150, timsahIsir: 100, gok: 500,
+    superEnerji: 150, superYildirim: 250, superYay: 150, superOk: 250, superKristal: 150, superKristalYagmur: 250, superSekme: 150, superSekmeBuyuk: 250, superSok: 150, superSokBuyuk: 250, superPatla: 150, superPatlaBuyuk: 250 };  // SFX4: yeni çok sürümlü efektler için de ara  // efekt başına en az ara (ms); SFX3: kalabalıkta aynı ses üst üste binmesin
   const MAKS_AYNI = { bombaDus: 3, bomba: 4, simsek: 3, buz: 3, roket: 4, guc: 3, kasirga: 2, gok: 2, sifa: 2, gorunmez: 2, timsahCik: 2, kopru: 2, su: 4, gem: 6, emerald: 4, heart: 3, yildiz: 5, damage: 3 };              // SFX3: aynı efektten aynı anda en çok (düşüş ıslığı 3)
   // SFX3: perde (playbackRate) aralıkları: kalın ↔ ince. Aralık, çağrıda ikinci bağımsız değişkenle ([en, en]) değiştirilebilir.
   const PERDE = { bomba: [0.72, 1.35], bombaDus: [0.78, 1.32], hAtis: [0.88, 1.12], bossAtis: [0.88, 1.12],
@@ -421,6 +422,55 @@
     gurultu(b, { filtre: "lowpass", ff: 1400, ff1: 300, sure: 0.30, gain: 0.16, yumusak: true });
   });
 
+  // SLH3: süper atış sesleri (12 efekt; ElevenLabs dosyası yüklenmemişse bu yedekler çalar; çağıran: super-atis.js superSes)
+  tanim("superEnerji", 0.30, "fire", (b) => {
+    nota(b, { tur: "sawtooth", f0: 1800, f1: 400, sure: 0.22, gain: 0.14, filtre: "bandpass", ff: 2000, q: 1.5 });
+    gurultu(b, { filtre: "highpass", ff: 2500, sure: 0.20, gain: 0.10 });
+  });
+  tanim("superYildirim", 0.50, "fire", (b) => {
+    gurultu(b, { filtre: "lowpass", ff: 3000, ff1: 200, sure: 0.45, gain: 0.30, yumusak: true });
+    nota(b, { tur: "sawtooth", f0: 2400, f1: 200, sure: 0.30, gain: 0.14 });
+  });
+  tanim("superYay", 0.30, "fire", (b) => {
+    nota(b, { tur: "triangle", f0: 220, f1: 140, sure: 0.12, gain: 0.30 });
+    gurultu(b, { filtre: "bandpass", ff: 1500, ff1: 3500, q: 1, sure: 0.26, gain: 0.12, yumusak: true });
+  });
+  tanim("superOk", 0.50, "fire", (b) => {
+    nota(b, { tur: "triangle", f0: 160, f1: 90, sure: 0.2, gain: 0.34 });
+    gurultu(b, { filtre: "bandpass", ff: 900, ff1: 3000, q: 1, sure: 0.45, gain: 0.14, yumusak: true });
+  });
+  tanim("superKristal", 0.35, "fire", (b) => {
+    [1320, 1760, 2200].forEach((f, i) => nota(b, { tur: "sine", f0: f, sure: 0.25, gain: 0.12, t0: i * 0.04 }));
+  });
+  tanim("superKristalYagmur", 0.55, "fire", (b) => {
+    [1000, 1320, 1760, 2200, 2640].forEach((f, i) => nota(b, { tur: "triangle", f0: f, sure: 0.22, gain: 0.10, t0: i * 0.07 }));
+  });
+  tanim("superSekme", 0.25, "fire", (b) => {
+    nota(b, { tur: "sine", f0: 2400, f1: 1200, sure: 0.2, gain: 0.18, atak: 0.002 });
+    nota(b, { tur: "triangle", f0: 3300, f1: 1800, sure: 0.12, gain: 0.08 });
+  });
+  tanim("superSekmeBuyuk", 0.45, "fire", (b) => {
+    nota(b, { tur: "sine", f0: 2400, f1: 1200, sure: 0.18, gain: 0.18, atak: 0.002 });
+    nota(b, { tur: "sine", f0: 2900, f1: 1500, sure: 0.22, gain: 0.16, t0: 0.15, atak: 0.002 });
+  });
+  tanim("superSok", 0.35, "fire", (b) => {
+    nota(b, { tur: "sine", f0: 120, f1: 45, sure: 0.32, gain: 0.40, atak: 0.004 });
+    gurultu(b, { filtre: "lowpass", ff: 800, ff1: 200, sure: 0.2, gain: 0.18, yumusak: true });
+  });
+  tanim("superSokBuyuk", 0.55, "fire", (b) => {
+    nota(b, { tur: "sine", f0: 90, f1: 30, sure: 0.5, gain: 0.45, atak: 0.004 });
+    gurultu(b, { filtre: "lowpass", ff: 1200, ff1: 120, sure: 0.5, gain: 0.26, yumusak: true });
+  });
+  tanim("superPatla", 0.35, "fire", (b) => {
+    nota(b, { tur: "sine", f0: 500, f1: 180, sure: 0.18, gain: 0.26 });
+    gurultu(b, { filtre: "bandpass", ff: 2200, ff1: 700, q: 0.8, sure: 0.25, gain: 0.14, yumusak: true });
+  });
+  tanim("superPatlaBuyuk", 0.55, "fire", (b) => {
+    nota(b, { tur: "sine", f0: 260, f1: 60, sure: 0.4, gain: 0.36 });
+    gurultu(b, { filtre: "lowpass", ff: 2500, ff1: 300, sure: 0.5, gain: 0.22, yumusak: true });
+    [1800, 2400].forEach((f, i) => nota(b, { tur: "triangle", f0: f, sure: 0.15, gain: 0.06, t0: 0.1 + i * 0.07 }));
+  });
+
   const SES_ADLARI = Object.keys(SES_TARIFLERI);
   const SES_HACIM = {
     click: 0.50, toast: 0.50, fire: 0.45, fireBaloncuk: 0.45, fireLazer: 0.45,
@@ -434,6 +484,8 @@
     kopru: 0.55, timsahCik: 0.55, timsahIsir: 0.65, yildiz: 0.55,
     firlat: 0.55, buyu: 0.55, yuvarlan: 0.60, fitil: 0.85, // ATS1 (fitil dosyası sessiz kayıtlı: yüksek hacim)
     bombaDus: 0.60, hAtis: 0.50, bossAtis: 0.65, // SFX3
+    superEnerji: 0.60, superYildirim: 0.80, superYay: 0.60, superOk: 0.80, superKristal: 0.60, superKristalYagmur: 0.80, // SLH3 süper atış (kademe 3 daha gür)
+    superSekme: 0.60, superSekmeBuyuk: 0.80, superSok: 0.65, superSokBuyuk: 0.90, superPatla: 0.60, superPatlaBuyuk: 0.85,
   };
 
   // ---------- ElevenLabs dosyaları (www/sfx/oyun/<ad>-<n>.m4a; araclar/sfx_oyun.py, kayıt araclar/sfx-oyun-kayit.json) ----------
@@ -444,7 +496,9 @@
          bomba: 10, bombaDus: 10, hAtis: 10, simsek: 10, buz: 10 }, // SFX4: tekrar tekrar çalan her efekt 10 sürüm (click arayüz sesi: 3 kalır)
     b: { toast: 2, emerald: 10, buy: 2, fireBazuka: 10, roket: 10, zirh: 12, zirhDus: 10, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10 }, // SFX3: atış sesleri 10'ar sürüm; ZIR2: zırh vuruşu 12
     c: { boss: 1, bossDie: 1, unlock: 1, heart: 10, levelUp: 1, win: 1, lose: 1, guc: 10, kasirga: 10, sifa: 10, gorunmez: 10,
-         gok: 10, su: 10, kopru: 10, timsahCik: 10, timsahIsir: 10, yildiz: 10 }, // seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm
+         gok: 10, su: 10, kopru: 10, timsahCik: 10, timsahIsir: 10, yildiz: 10,
+         superEnerji: 1, superYildirim: 1, superYay: 1, superOk: 1, superKristal: 1, superKristalYagmur: 1, superSekme: 1, superSekmeBuyuk: 1,
+         superSok: 1, superSokBuyuk: 1, superPatla: 1, superPatlaBuyuk: 1 }, // seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm
   };
   const DOSYA_SURUM = Object.create(null);   // ad -> sürüm sayısı
   for (const g of ["a", "b", "c"]) Object.assign(DOSYA_SURUM, SES_DOSYALARI[g]);

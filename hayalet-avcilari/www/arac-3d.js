@@ -1,9 +1,12 @@
-// Hayalet Avcıları ARC1: tank (araç) 3D çizimi. Blender modeli www/model/arac-tank.glb (araclar/blender/arac_tank.py), three.js ile
+// Hayalet Avcıları ARC1/ARC2: tank (araç) 3D çizimi. Blender modeli www/model/arac-tank.glb (araclar/blender/arac_tank.py), three.js ile
 // gizli bir WebGL tuvaline çizilir, oradan 2D oyun tuvaline basılır (uc-avci.js ile aynı yol). Tek örnek: oyunda tek tank vardır.
 // WebGL ya da GLB yoksa hazir=false kalır; arac.js kodla çizilmiş 2D yedeği kullanır.
 import * as THREE from './lib/three.module.min.js';
 
-const TUVAL = 256;     // gizli tuval kenarı (px)
+const TUVAL = 384;     // gizli tuval kenarı (px). ARC2: ayrıntılı model; ekranda (≤ ~260 px) küçültülerek basılır, ince ayrıntı titremez
+// ARC2: palet evresi. arac.js paletFaz'ı 3,4 px'te bir artırır (= 3,4 / 1,3 model birimi yol). Tırnak aralığı
+// PALET_CEVRE / TIRNAK_SAY (araclar/blender/arac_tank.py: 2·48 + 2π·6, 30 tırnak); evre başına aralığın 1/3'ü kayar.
+const PALET_KAT = (3.4 / 1.3) / ((2 * 48 + 2 * Math.PI * 6) / 30 / 3);
 const YARI = 50;       // ortografik kamera yarı genişliği (model birimi): gövde dönerken 64 uzunluk sığar
 let renderer = null, sahne = null, kamera = null, tuval = null;
 let model = null;       // yüklenen kök
@@ -103,7 +106,7 @@ function uygula(d) {
   }
   for (const w of dugum.tekS) w.rotation.z = -d.tekerA;
   for (const w of dugum.tekD) w.rotation.z = -d.tekerA;
-  const f = ((Math.floor(d.paletFaz) % 3) + 3) % 3;
+  const f = ((Math.floor(d.paletFaz * PALET_KAT) % 3) + 3) % 3;
   for (let i = 0; i < 3; i++) { if (dugum.paletS[i]) dugum.paletS[i].visible = i === f; if (dugum.paletD[i]) dugum.paletD[i].visible = i === f; }
   for (const m of dugum.hepsi) {
     if (!m.userData.taban) continue;

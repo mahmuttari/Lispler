@@ -1,6 +1,6 @@
 // Hayalet Avcıları — ARC1: tank (arac.js, arac-3d.js): ~%25 bölüm olasılığı (tohumlu, boss ve ilk bölümde yok), yerleşim, binme/inme,
 // vuruşun tanka gitmesi, dayanım azalması, %30/%15 eşikleri, infilak (içerideyken 1 kalp, dışarıdayken hasar yok), yarıçaptaki hayaletler,
-// boss ×0,5, lav/su/duvar engeli, GLB (≤150 KB, düğümler), ses dosyaları, az hareket, Math.random yok, i18n, sayfa hatası yok.
+// boss ×0,5, lav/su/duvar engeli, GLB (ARC2: ≤600 KB, ≤25.000 üçgen, düğümler, ayrıntı), ses dosyaları, az hareket, Math.random yok, i18n, sayfa hatası yok.
 // Çalıştırma: node test/arc1.test.mjs   (Playwright + Chromium gerekir; WebGL için swiftshader)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -357,11 +357,24 @@ try {
 
   // ---------------- 13) dosyalar ----------------
   const glb = fs.readFileSync(path.join(WWW, 'model', 'arac-tank.glb'));
-  sina('13) arac-tank.glb ≤ 150 KB ve gerekli düğümler var', () => {
-    assert.ok(glb.length <= 150 * 1024, `boyut ${glb.length}`);
+  sina('13) arac-tank.glb ≤ 600 KB ve gerekli düğümler var', () => {
+    assert.ok(glb.length <= 600 * 1024, `boyut ${glb.length}`);
     const jsonUz = glb.readUInt32LE(12); const j = JSON.parse(glb.slice(20, 20 + jsonUz).toString('utf8'));
     const adlar = j.nodes.map((n) => n.name);
     for (const a of ['tank', 'taret', 'namlu_ucu', 'egzoz', 'tekerlek_s0', 'tekerlek_d4', 'palet_s_f0', 'palet_s_f2', 'palet_d_f1']) assert.ok(adlar.includes(a), `düğüm ${a}`);
+  });
+  sina('13) ARC2: tank ayrıntılı ama hafif (çizilen ≤ 25.000 üçgen, 8\'er tekerlek, kontur ve namlu ucu yerinde)', () => {
+    const jsonUz = glb.readUInt32LE(12); const j = JSON.parse(glb.slice(20, 20 + jsonUz).toString('utf8'));
+    const ucgen = (mi) => j.meshes[mi].primitives.reduce((t, p) => t + j.accessors[p.indices].count / 3, 0);
+    const cizilen = j.nodes.filter((n) => n.mesh !== undefined).reduce((t, n) => t + ucgen(n.mesh), 0);
+    assert.ok(cizilen >= 12000 && cizilen <= 25000, `üçgen ${cizilen}`);
+    const adlar = j.nodes.map((n) => n.name);
+    for (const ek of ['s', 'd']) for (let i = 0; i < 8; i++) assert.ok(adlar.includes(`tekerlek_${ek}${i}`), `tekerlek_${ek}${i}`);
+    assert.ok(adlar.some((a) => a.startsWith('kontur_govde')) && adlar.some((a) => a.startsWith('kontur_taret')), 'kontur');
+    assert.ok(j.materials.some((m) => m.name === 'kontur'), 'kontur malzemesi');
+    // namlu ucu oyunun sabitiyle aynı yerde (arac-3d.js namluUzun 38,3): taret düğümüne göre +X 38,3
+    const nu = j.nodes.find((n) => n.name === 'namlu_ucu');
+    assert.ok(Math.abs(nu.translation[0] - 38.3) < 0.01, `namlu_ucu ${nu.translation}`);
   });
   const SESLER = { aracAtis: 3, aracVurus: 2, aracInfilak: 2, aracAlarm: 1, aracBin: 1, aracIn: 1, aracRolanti: 1, aracYuru: 1 };
   sina('13) tank ses dosyaları (12 m4a) var, kayıtta ve SES_DOSYALARI\'nda tanımlı', () => {

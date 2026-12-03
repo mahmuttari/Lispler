@@ -254,9 +254,9 @@ window.ULKE_OBJELERI = window.ULKE_OBJELERI || {};
     const sari = p.vurgu1 || "#f5c518";
     yamaZemin(ctx, B, w, h, r, "#4f6b2a", "#7fa04a", 900);
     kirp(ctx, B, () => { ctx.strokeStyle = "rgba(60, 40, 20, 0.35)"; ctx.lineWidth = 3; for (let y = 10; y < h; y += 13) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); } });
-    for (let y = 13, j = 0; y < h - 2; y += 13, j++) for (let x = 7 + (j % 2) * 6.5; x < w - 3; x += 13) {
-      if (uz(B, x, y) > -6 || uz(B, x, y - 12) > -6) continue;
-      aycicegi(ctx, x, y, 4.6 + r() * 1.2, r() < 0.15, sari);
+    // LAV3a: jitterli ızgara (sıralar hafif kıvrılır, çiçekler sapar, kenara doğru seyrelir); düzenli seçilen tarla eski ızgarada
+    for (const k of window.ENGEL.izgaraNoktalari(B, 13, 0.22, B.tohum || 0, { x0: 7, y0: 13, x1: w - 3.01, y1: h - 2.01, satirAdim: 13, kaydir: 6.5, pay: 6, kivrim: 2.2, uygun: (x, y) => uz(B, x, y - 12) <= -6 })) {
+      aycicegi(ctx, k.x, k.y, (4.6 + r() * 1.2) * (B.duzenli ? 1 : 0.85 + 0.2 * k.ic), r() < 0.15, sari);
     }
     return [];
   }
@@ -573,12 +573,15 @@ window.ULKE_OBJELERI = window.ULKE_OBJELERI || {};
     const mor = p.vurgu1 || "#8e6cc2";
     yamaZemin(ctx, B, w, h, r, "#7a5a3a", null);
     kirp(ctx, B, () => {
-      for (let y = 8, j = 0; y < h + 8; y += 11, j++) {
-        const kavis = (x) => y + Math.sin((x / w) * Math.PI) * 3;
+      const dz = B.duzenli !== false; // LAV3a: dağınık tarlada sıralar farklı kıvrılır, aralık ve çalı boyu sapar
+      for (let y = 8, j = 0; y < h + 8; y += dz ? 11 : 9.5 + r() * 3, j++) {
+        const fz = dz ? 0 : r() * 6.28, fa = dz ? 0 : 1 + r() * 1.8, fy = dz ? 0 : (r() - 0.5) * 2.4;
+        const kavis = (x) => y + fy + Math.sin((x / w) * Math.PI) * 3 + (dz ? 0 : Math.sin(x / 17 + fz) * fa);
         ctx.strokeStyle = "#3f6a2c"; ctx.lineWidth = 7; ctx.lineCap = "round";
         ctx.beginPath(); for (let x = -4; x <= w + 4; x += 6) ctx.lineTo(x, kavis(x) + 1.5); ctx.stroke();
-        for (let x = (j % 2) * 3; x < w + 4; x += 4.2) {
+        for (let x = (j % 2) * 3; x < w + 4; x += dz ? 4.2 : 3.4 + r() * 1.7) {
           const yy = kavis(x);
+          if (!dz && r() < 0.07) continue;
           elips(ctx, x, yy, 2.6 + r() * 0.6, 2.2, karistir(mor, "#3b2a5c", 0.25 + r() * 0.15));
           elips(ctx, x - 0.6, yy - 0.8, 1.5, 1.2, karistir(mor, "#ffffff", 0.2 + r() * 0.2));
         }

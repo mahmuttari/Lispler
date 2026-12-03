@@ -220,9 +220,11 @@
     suTabani(ctx, w, h, r, B, () => {
       doldur(ctx, B, koyu(p.duvar, 0.35), 0, 0, 9);
       doldur(ctx, B, acik(p.duvar, 0.35), 0, 0, 7.5);
+      const dz = B.duzenli !== false, kr = window.ENGEL.karma01, th = B.tohum | 0; // LAV3a: dağınık havuzda çini bordür kopuk, karo boyu ve eğimi sapmalı
       kenarNoktalari(B, 5, 4).forEach((k, i) => {
-        ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(Math.atan2(k.ny, k.nx));
-        ctx.fillStyle = i % 2 ? "#f4f1ea" : p.vurgu1; ctx.fillRect(-2, -2.2, 4, 4.4);
+        if (!dz && kr(th, i * 3) < 0.06) return;
+        ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(Math.atan2(k.ny, k.nx) + (dz ? 0 : (kr(th, i * 3 + 1) - 0.5) * 0.4));
+        ctx.fillStyle = i % 2 ? "#f4f1ea" : p.vurgu1; ctx.fillRect(-2, -2.2, 4 * (dz ? 1 : 0.8 + 0.5 * kr(th, i * 3 + 2)), 4.4);
         ctx.restore();
       });
     }, koyu(p.vurgu1, 0.55));

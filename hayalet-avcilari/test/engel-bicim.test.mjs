@@ -440,7 +440,7 @@ try {
     const gercek = (P, x, y) => {                                           // biçim dışındaki noktanın gerçek uzaklığı
       let m = Infinity;
       for (const q of P) {
-        if (q.t !== 'e') { m = Math.min(m, ENGEL.parcaUzaklik(q, x, y)); continue; }
+        if (q.t !== 'e' || q.g) { m = Math.min(m, ENGEL.parcaUzaklik(q, x, y)); continue; } // LAV3a: gürültülü parçada görünen kenar = parcaUzaklik seviye eğrisi
         const k = Math.hypot((x - q.x) / q.rx, (y - q.y) / q.ry);
         m = Math.min(m, k <= 1 ? -1 : elipsUzakligi(x - q.x, y - q.y, q.rx, q.ry));
       }

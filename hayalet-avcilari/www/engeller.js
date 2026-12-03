@@ -37,6 +37,121 @@
   const koyu = (c, k) => karistir(c, "#000000", k);
   const sinirla = (v, a, b) => Math.max(a, Math.min(b, v));
 
+
+  // ---------- LAV3a: tohumlu, düşük frekanslı gürültülü kenar ----------
+  // Gürültülü parçada (q.g = { A, p1, p2, p3, s }) kenar, parça merkezinden bakılan açıya (θ) göre en çok A px içe ya da dışa
+  // kayar: A · (0,5 sin(2θ+p1) + 0,3 sin(3θ+p2) + 0,2 sin(4θ+p3)), yani |kayma| ≤ A ve eğim ≈ 2,7·A/yarıçap. Görünen çokgen
+  // (gurultuNoktalari) ile çarpışma uzaklığı (parcaUzaklik) AYNI seviye eğrisidir: görünmez duvar ya da içine girilen kenar yok.
+  // Çokgen parça başına ve b başına bir kez kurulur (WeakMap önbellek): karede yeni yol kurulmaz.
+  const TAM = Math.PI * 2;
+  function gurultu(g, th) { return g.A * (0.5 * Math.sin(2 * th + g.p1) + 0.3 * Math.sin(3 * th + g.p2) + 0.2 * Math.sin(4 * th + g.p3)); }
+  // Karma (rastgele üretici tüketmez): (tohum, i) → [0,1)
+  function karma01(a, i) {
+    let h = Math.imul((a | 0) ^ 0x2545f491, 0x9e3779b1) ^ Math.imul((i | 0) + 0x7f4a7c15, 0x85ebca6b);
+    h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15;
+    return (h >>> 0) / 4294967296;
+  }
+  const _gYol = new WeakMap();
+  let _gYolSay = 0;
+  function gurultuNoktalari(q, b) {
+    let m = _gYol.get(q);
+    if (!m) _gYol.set(q, m = new Map());
+    let p = m.get(b);
+    if (p) return p;
+    _gYolSay++;
+    const cx = q.t === "k" ? q.x + q.w / 2 : q.x, cy = q.t === "k" ? q.y + q.h / 2 : q.y, g = q.g;
+    const R = q.t === "d" ? q.r : q.t === "e" ? Math.max(q.rx, q.ry) : Math.hypot(q.w, q.h) / 2;
+    const n = Math.max(28, Math.min(180, Math.round(TAM * (R + Math.abs(b)) / 3)));
+    p = [];
+    for (let i = 0; i < n; i++) {
+      const th = (i / n) * TAM, ux = Math.cos(th), uy = Math.sin(th), hedef = gurultu(g, th) + b;
+      let lo = 0, hi = R + Math.abs(b) + g.A + 2;
+      for (let k = 0; k < 18; k++) { const mid = (lo + hi) / 2; if (temelUzaklik(q, cx + ux * mid, cy + uy * mid) < hedef) lo = mid; else hi = mid; }
+      const rho = (lo + hi) / 2;
+      p.push({ x: cx + ux * rho, y: cy + uy * rho });
+    }
+    for (let i = 0; i < n; i++) { // dış normal (ekranda saat yönündeki çokgen için sağ yan)
+      const a = p[(i + n - 1) % n], c = p[(i + 1) % n], tx = c.x - a.x, ty = c.y - a.y, L = Math.hypot(tx, ty) || 1;
+      p[i].nx = ty / L; p[i].ny = -tx / L;
+    }
+    m.set(b, p);
+    return p;
+  }
+  // Kapalı çokgeni yay uzunluğuna göre aralik aralıkla yeniden örnekler (normal ara değerlenir). tohum verilirse aralık her
+  // adımda ±%25 sapar (kayalık, kamış, kıyı taşı dizilimi düzgün saat gibi olmaz).
+  function yayOrnekle(p, aralik, tohum) {
+    const n = p.length, out = [], jit = (k) => (tohum ? aralik * (0.75 + 0.5 * karma01(tohum, k)) : aralik);
+    let sonraki = tohum ? aralik * karma01(tohum, 9999) : 0, yol = 0, k = 1;
+    for (let i = 0; i < n; i++) {
+      const a = p[i], c = p[(i + 1) % n], L = Math.hypot(c.x - a.x, c.y - a.y);
+      while (L > 1e-9 && sonraki <= yol + L) {
+        const t = (sonraki - yol) / L, nx = a.nx + (c.nx - a.nx) * t, ny = a.ny + (c.ny - a.ny) * t, nl = Math.hypot(nx, ny) || 1;
+        out.push({ x: a.x + (c.x - a.x) * t, y: a.y + (c.y - a.y) * t, nx: nx / nl, ny: ny / nl });
+        sonraki += jit(k++);
+      }
+      yol += L;
+    }
+    return out;
+  }
+  // Parçanın kutu kenarlarına payı (parça kutunun içinde kalır; gürültü dışarı taşarsa çarpışma ön elemesi (dikdörtgen) kaçırırdı)
+  function parcaPayi(q, w, h) {
+    if (q.t === "d") return Math.min(q.x - q.r, w - q.x - q.r, q.y - q.r, h - q.y - q.r);
+    if (q.t === "e") return Math.min(q.x - q.rx, w - q.x - q.rx, q.y - q.ry, h - q.y - q.ry);
+    return Math.min(q.x, w - q.x - q.w, q.y, h - q.y - q.h);
+  }
+  // Gürültü genliği: küçük nesnelerde (kısa kenar < 100) ≤ boyutun %8'i, büyüklerde ≤ %12'si; ayrıca parçanın yarı boyunun ≤ %18'i
+  // (eğim sınırı) ve kutu payı (nesne dikdörtgeninin dışına taşmaz). genislet: çarpışma biçiminin parçaya eklediği büyütme.
+  const GURULTU_KUCUK = 0.08, GURULTU_BUYUK = 0.12;
+  function gurultuOrani(w, h) { return Math.min(w, h) < 100 ? GURULTU_KUCUK : GURULTU_BUYUK; }
+  function gurultuUygula(P, w, h, tohum, genislet = 0) {
+    const ust = Math.min(w, h) * gurultuOrani(w, h), r = engelRastgele((tohum ^ 0x3a8f05c5) >>> 0);
+    P.forEach((q, i) => {
+      const yari = q.t === "d" ? q.r : q.t === "e" ? Math.min(q.rx, q.ry) : Math.min(q.w, q.h) / 2;
+      const A = Math.min(ust * (0.6 + 0.4 * r()), yari * 0.18, parcaPayi(q, w, h) - genislet - 0.3);
+      const f1 = r() * TAM, f2 = r() * TAM, f3 = r() * TAM;
+      if (A >= 0.5) q.g = { A, p1: f1, p2: f2, p3: f3, s: ((tohum >>> 0) ^ Math.imul(i + 1, 0x9e3779b1)) | 0 };
+    });
+    return P;
+  }
+  // Biçimin sınır kutusu (gürültü genliği dahil); önbellekli
+  function bicimSiniri(B) {
+    if (B._bb) return B._bb;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const q of B) {
+      const a = q.g ? q.g.A : 0;
+      if (q.t === "d") { x0 = Math.min(x0, q.x - q.r - a); x1 = Math.max(x1, q.x + q.r + a); y0 = Math.min(y0, q.y - q.r - a); y1 = Math.max(y1, q.y + q.r + a); }
+      else if (q.t === "e") { x0 = Math.min(x0, q.x - q.rx - a); x1 = Math.max(x1, q.x + q.rx + a); y0 = Math.min(y0, q.y - q.ry - a); y1 = Math.max(y1, q.y + q.ry + a); }
+      else { x0 = Math.min(x0, q.x - a); x1 = Math.max(x1, q.x + q.w + a); y0 = Math.min(y0, q.y - a); y1 = Math.max(y1, q.y + q.h + a); }
+    }
+    return (B._bb = { x0, y0, x1, y1 });
+  }
+  // Jitterli ızgara: biçimin içinde (kenardan en az "pay" içeride) yaklaşık "adim" aralıklı noktalar. sapma > 0 ve biçim
+  // düzenli seçilmediyse (B.duzenli): satırlar hafif kıvrılır, her nokta ± sapma·adim kayar, kenara doğru seyrelir (seyrek),
+  // satır başı tohumlu kayar. Rastgele sayılar her hücre için çekilir (süzgeçten bağımsız): sonuç her cihazda aynı.
+  // secenek: { x0, y0, x1, y1 (varsayılan: biçim kutusu), pay, satirAdim, kaydir (tek satırlar), ilkY, kivrim, seyrek, uygun(x, y) }
+  // Dönüş: [{ x, y, j (satır), i (sütun), ic (0 kenarda … 1 içeride) }], y'ye göre sıralı.
+  function izgaraNoktalari(B, adim, sapma, tohum, secenek = {}) {
+    const bb = bicimSiniri(B), o = secenek;
+    const x0 = o.x0 !== undefined ? o.x0 : bb.x0, x1 = o.x1 !== undefined ? o.x1 : bb.x1, y0 = o.y0 !== undefined ? o.y0 : bb.y0, y1 = o.y1 !== undefined ? o.y1 : bb.y1;
+    const pay = o.pay || 0, sy = o.satirAdim || adim, kaydir = o.kaydir || 0, duz = !(sapma > 0) || !!B.duzenli;
+    const kiv = duz ? 0 : (o.kivrim !== undefined ? o.kivrim : adim * 0.4), seyrek = duz ? 0 : (o.seyrek !== undefined ? o.seyrek : 0.55);
+    const r = engelRastgele((tohum ^ 0x6d2b79f5) >>> 0), out = [];
+    for (let y = o.ilkY !== undefined ? o.ilkY : y0, j = 0; y <= y1; y += sy, j++) {
+      const faz = r() * TAM, ofs = (r() - 0.5) * adim * 0.5, dalga = 0.025 + r() * 0.03;
+      for (let x = x0 + (j % 2) * kaydir + (duz ? 0 : ofs), i = 0; x <= x1; x += adim, i++) {
+        const jx = (r() * 2 - 1) * sapma * adim, jy = (r() * 2 - 1) * sapma * adim * 0.8, kes = r();
+        const px = duz ? x : x + jx, py = duz ? y : y + Math.sin(x * dalga + faz) * kiv + jy;
+        const d = engelUzaklik(B, px, py);
+        if (d > -pay) continue;
+        const ic = sinirla((-d - pay) / (adim * 1.1), 0, 1);
+        if (kes < seyrek * (1 - ic)) continue; // kenara doğru seyrelir
+        if (o.uygun && !o.uygun(px, py)) continue;
+        out.push({ x: px, y: py, j, i, ic });
+      }
+    }
+    return out.sort((a, c) => a.y - c.y);
+  }
+
   // ---------- şekil yolları ----------
   function elips(ctx, x, y, rx, ry, renk) { ctx.fillStyle = renk; ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, Math.PI * 2); ctx.fill(); }
   // yuvarlak köşeli kutu alt yolu (beginPath yok: birleşim yoluna eklenir; saat yönünde → nonzero ile birleşim)
@@ -48,7 +163,12 @@
   }
   function yuvarlak(ctx, x, y, w, h, rr) { ctx.beginPath(); kutuYolu(ctx, x, y, w, h, rr); }
   function parcaYolu(ctx, q, ox, oy, b) {
-    if (q.t === "d") { ctx.moveTo(ox + q.x + q.r + b, oy + q.y); ctx.arc(ox + q.x, oy + q.y, Math.max(0.1, q.r + b), 0, Math.PI * 2); }
+    if (q.g) { // LAV3a: gürültülü kenar: tohumlu çokgen (gurultuNoktalari önbellekli; karede yeni yol kurulmaz)
+      const p = gurultuNoktalari(q, b);
+      ctx.moveTo(ox + p[0].x, oy + p[0].y);
+      for (let i = 1; i < p.length; i++) ctx.lineTo(ox + p[i].x, oy + p[i].y);
+      ctx.closePath();
+    } else if (q.t === "d") { ctx.moveTo(ox + q.x + q.r + b, oy + q.y); ctx.arc(ox + q.x, oy + q.y, Math.max(0.1, q.r + b), 0, Math.PI * 2); }
     else if (q.t === "e") { ctx.moveTo(ox + q.x + q.rx + b, oy + q.y); ctx.ellipse(ox + q.x, oy + q.y, Math.max(0.1, q.rx + b), Math.max(0.1, q.ry + b), 0, 0, Math.PI * 2); }
     else kutuYolu(ctx, ox + q.x - b, oy + q.y - b, q.w + 2 * b, q.h + 2 * b, q.rr + b);
   }
@@ -60,7 +180,7 @@
   // ---------- uzaklık, hat, iç noktalar ----------
   // işaretli uzaklık (içeride eksi). Elips yaklaşık: (k − 1) / |∇k| (eksenlerde tam, dışarıda birkaç px içinde);
   // eski (k − 1) × min(rx, ry) uzun eksende uzaklığı yarıya indirip ~21 px görünmez duvar yapıyordu
-  function parcaUzaklik(q, x, y) {
+  function temelUzaklik(q, x, y) {
     if (q.t === "d") return Math.hypot(x - q.x, y - q.y) - q.r;
     if (q.t === "e") {
       const px = (x - q.x) / q.rx, py = (y - q.y) / q.ry, k0 = Math.hypot(px, py), k1 = Math.hypot(px / q.rx, py / q.ry);
@@ -68,6 +188,13 @@
     }
     const cx = q.x + q.w / 2, cy = q.y + q.h / 2, qx = Math.abs(x - cx) - (q.w / 2 - q.rr), qy = Math.abs(y - cy) - (q.h / 2 - q.rr);
     return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - q.rr;
+  }
+  // LAV3a: gürültülü parçada kenar, parça merkezinden bakılan açıya göre içe/dışa kayar (görünen çokgenle aynı seviye eğrisi)
+  function parcaUzaklik(q, x, y) {
+    const d = temelUzaklik(q, x, y);
+    if (!q.g) return d;
+    const c = q.t === "k" ? q.x + q.w / 2 : q.x, e = q.t === "k" ? q.y + q.h / 2 : q.y;
+    return d - gurultu(q.g, Math.atan2(y - e, x - c));
   }
   function engelUzaklik(P, x, y) { let m = Infinity; for (const q of P) m = Math.min(m, parcaUzaklik(q, x, y)); return m; }
   // Birleşimin dış hattı boyunca noktalar (her parçanın b kadar büyütülmüş çevresinden, başka parçanın içinde
@@ -77,7 +204,9 @@
     const out = [];
     for (const q of P) {
       const ekle = (x, y, nx, ny) => { if (engelUzaklik(P, x, y) > b - 0.8) out.push({ x, y, nx, ny }); };
-      if (q.t === "d" || q.t === "e") {
+      if (q.g) { // LAV3a: gürültülü kenar boyunca, aralık ±%25 sapmalı
+        for (const k of yayOrnekle(gurultuNoktalari(q, b), aralik, q.g.s)) ekle(k.x, k.y, k.nx, k.ny);
+      } else if (q.t === "d" || q.t === "e") {
         const rx = (q.t === "d" ? q.r : q.rx) + b, ry = (q.t === "d" ? q.r : q.ry) + b;
         const n = Math.max(6, Math.round((2 * Math.PI * (rx + ry) / 2) / aralik));
         for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; const nx = Math.cos(a), ny = Math.sin(a); ekle(q.x + nx * rx, q.y + ny * ry, nx, ny); }
@@ -92,7 +221,9 @@
   // Yalnız birleşimin DIŞ hattını çizer (parçaların iç çemberleri görünmez)
   function parcaCevresi(q, b, adim) {
     const out = [];
-    if (q.t === "d" || q.t === "e") {
+    if (q.g) {
+      for (const k of yayOrnekle(gurultuNoktalari(q, b), adim, 0)) out.push({ x: k.x, y: k.y });
+    } else if (q.t === "d" || q.t === "e") {
       const rx = (q.t === "d" ? q.r : q.rx) + b, ry = (q.t === "d" ? q.r : q.ry) + b;
       const n = Math.max(12, Math.round(Math.PI * (rx + ry) / adim));
       for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; out.push({ x: q.x + Math.cos(a) * rx, y: q.y + Math.sin(a) * ry }); }
@@ -106,17 +237,36 @@
     }
     return out;
   }
+  // LAV3a: biçim düzenli seçilmediyse (P.duzenli === false) çizgi tohumlu dilimlere ayrılır: her dilimin kalınlığı ±%20 sapar,
+  // dilim sınırı yarım kalınlık kadar yanal kayar, ara sıra (~%5) dilim eksik kalır (çit ve bordür yer yer kopuk).
   function hatCiz(ctx, P, renk, kal, ox = 0, oy = 0, b = 0) {
     ctx.strokeStyle = renk; ctx.lineWidth = kal; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const jit = P.duzenli === false;
     for (const q of P) {
       const nok = parcaCevresi(q, b, 3);
-      ctx.beginPath(); let acikYol = false;
-      for (let i = 0; i <= nok.length; i++) {
-        const n = nok[i % nok.length];
-        const dis = P.every((o) => o === q || parcaUzaklik(o, n.x, n.y) - b > -0.4);
-        if (dis) { if (acikYol) ctx.lineTo(ox + n.x, oy + n.y); else { ctx.moveTo(ox + n.x, oy + n.y); acikYol = true; } } else acikYol = false;
+      const disMi = (n) => P.every((o) => o === q || parcaUzaklik(o, n.x, n.y) - b > -0.4);
+      if (!jit) {
+        ctx.beginPath(); let acikYol = false;
+        for (let i = 0; i <= nok.length; i++) {
+          const n = nok[i % nok.length];
+          if (disMi(n)) { if (acikYol) ctx.lineTo(ox + n.x, oy + n.y); else { ctx.moveTo(ox + n.x, oy + n.y); acikYol = true; } } else acikYol = false;
+        }
+        ctx.stroke();
+        continue;
       }
-      ctx.stroke();
+      const tohum = q.g ? q.g.s : ((P.tohum | 0) ^ 0x5bd1e995);
+      for (let i = 0, kk = 0; i < nok.length; kk++) {
+        const boy = 6 + Math.floor(karma01(tohum, kk * 3) * 8), bos = karma01(tohum, kk * 3 + 1) < 0.05;
+        ctx.lineWidth = kal * (0.8 + 0.4 * karma01(tohum, kk * 3 + 2));
+        ctx.beginPath(); let acikYol = false;
+        for (let j = i; j <= Math.min(i + boy, nok.length); j++) {
+          const n = nok[j % nok.length];
+          if (disMi(n)) { if (acikYol) ctx.lineTo(ox + n.x, oy + n.y); else { ctx.moveTo(ox + n.x, oy + n.y); acikYol = true; } } else acikYol = false;
+        }
+        if (!bos) ctx.stroke();
+        i += boy;
+      }
+      ctx.lineWidth = kal;
     }
   }
   // Biçimin içinde, kenardan en az "pay" uzak, birbirine en az "ara" uzak noktalar (süs yerleşimi); y'ye göre sıralı
@@ -145,25 +295,37 @@
   function gorselVar(k) { return !!(k && typeof gorsel === "function" && gorsel(k)); }
   // Kenar şeridini noktalar dizisi boyunca sarar. nok: [{x,y}] sıralı; isaret +1: dış yön (ty,-tx), -1: tersi.
   // Şeridin üst kenarı dışa bakar; dilimler 1 birim bindirilir. kal: şerit kalınlığı, dis: şeridin hattın dışına taşan kısmı.
-  function seritDizi(ctx, nok, im, kal, isaret, dis) {
+  // LAV3a: jit (tohum, 0 değil) verilirse aynı resim eşit adımla döşenmez: kalınlık (±%22) ve dışa taşma (±%30) yumuşak
+  // gürültüyle kayar (ölçek en-boy oranıyla birlikte), her ~26 px'te kaynak şeritte tohumlu atlama olur, ara sıra (~%5) bir
+  // parça eksik kalır. Nehir şeridi (yolculuk.js) jit vermez: eski görünüm.
+  function seritDizi(ctx, nok, im, kal, isaret, dis, jit) {
     const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
     if (!(iw > 0 && ih > 0) || nok.length < 2) return;
     const sc = kal / ih;
     let toplam = 0;
     for (let i = 0; i + 1 < nok.length; i++) toplam += Math.hypot(nok[i + 1].x - nok[i].x, nok[i + 1].y - nok[i].y);
-    let c = 0;
+    let c = 0, kaynak = jit ? karma01(jit, 77) * iw : 0, sonKume = -1, bos = false;
+    const ruz = (cc, k) => { const q = cc / 17, i = Math.floor(q), f = q - i, t = f * f * (3 - 2 * f); return (karma01(jit, k * 1009 + i) * 2 - 1) * (1 - t) + (karma01(jit, k * 1009 + i + 1) * 2 - 1) * t; };
     for (let i = 0; i + 1 < nok.length; i++) {
       const a = nok[i], b = nok[i + 1], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
       if (L < 1e-6) continue;
       let tx = dx / L, ty = dy / L;
       if (isaret < 0) { tx = -tx; ty = -ty; }
       const u = isaret < 0 ? toplam - c - L : c; // kaynak şeritteki konum (yol parametresi)
+      let kK = kal, dK = dis, scK = sc, sx;
+      if (jit) {
+        const kume = Math.floor(c / 26);
+        if (kume !== sonKume) { sonKume = kume; kaynak += karma01(jit, 300 + kume) * iw * 0.6; bos = karma01(jit, 500 + kume) < 0.05; }
+        kK = kal * (1 + 0.22 * ruz(c, 1)); dK = dis * (1 + 0.3 * ruz(c, 2)); scK = kK / ih;
+        sx = ((kaynak % iw) + iw) % iw;
+        kaynak += (L + 1) / scK;
+      } else sx = (((u / sc) % iw) + iw) % iw;
       c += L;
-      const dw = L + 1, sw = dw / sc;
-      const sx = (((u / sc) % iw) + iw) % iw;
+      if (jit && bos) { kK *= 0.5; dK = Math.min(dK, kK * 0.5 + 1.2); scK = kK / ih; } // "boşluk": şerit incelir (kenar tümden çıplak kalmaz; çarpışma alanı boyalı kalır)
+      const dw = L + 1, sw = dw / scK;
       ctx.save(); ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2); ctx.rotate(Math.atan2(ty, tx));
-      if (sx + sw <= iw) ctx.drawImage(im, sx, 0, sw, ih, -dw / 2, -dis, dw, kal);
-      else { const w1 = iw - sx; ctx.drawImage(im, sx, 0, w1, ih, -dw / 2, -dis, w1 * sc, kal); ctx.drawImage(im, 0, 0, sw - w1, ih, -dw / 2 + w1 * sc, -dis, (sw - w1) * sc, kal); }
+      if (sx + sw <= iw) ctx.drawImage(im, sx, 0, sw, ih, -dw / 2, -dK, dw, kK);
+      else { const w1 = iw - sx; ctx.drawImage(im, sx, 0, w1, ih, -dw / 2, -dK, w1 * scK, kK); ctx.drawImage(im, 0, 0, sw - w1, ih, -dw / 2 + w1 * scK, -dK, (sw - w1) * scK, kK); }
       ctx.restore();
     }
   }
@@ -175,7 +337,9 @@
       let bas = dist.findIndex((d) => !d), halka = false;
       if (bas < 0) { bas = 0; halka = true; }
       let yay = [];
-      const bitir = () => { if (yay.length > 1) seritDizi(ctx, yay, im, kal, 1, dis); yay = []; };
+      const jit = P.duzenli === false ? (((q.g ? q.g.s : (P.tohum | 0)) ^ Math.imul(Math.round(nok[0].x * 7 + nok[0].y * 13) | 0, 0x9e3779b1)) | 1) : 0; // LAV3a: dağınık biçimde şerit sapmalı
+      let yayNo = 0;
+      const bitir = () => { if (yay.length > 1) seritDizi(ctx, yay, im, kal, 1, dis, jit ? jit + yayNo++ * 7919 : 0); yay = []; };
       for (let j = 1; j <= n; j++) {
         const i = (bas + j) % n;
         if (dist[i]) yay.push(nok[i]); else bitir();
@@ -309,8 +473,25 @@
     return P;
   }
   // Yama (objeler): dikdörtgeni büyük ölçüde dolduran yuvarlak çekirdek ve kenarda taşan daireler
-  function bicimYama(w, h, r, pay = 7) {
-    const P = [{ t: "k", x: pay + w * 0.1, y: pay + h * 0.1, w: w - 2 * pay - w * 0.2, h: h - 2 * pay - h * 0.2, rr: Math.min(w, h) * 0.22 }];
+  // LAV3a: kaotik = true ise yuvarlak köşeli dikdörtgen çekirdek kaçınılır: kenarları ayrı ayrı içe çekilir, köşeleri çok daha
+  // yuvarlaktır; çevresindeki dairelerin açı, uzaklık ve boyu sapar (düzenli seçilen ~%30 nesne eski biçimle aynı kalır).
+  function bicimYama(w, h, r, pay = 7, kaotik = false) {
+    const m = Math.min(w, h);
+    let P;
+    if (kaotik) {
+      const u = engelRastgele((Math.floor(r() * 4294967296) ^ 0x1b873593) >>> 0), ic = () => 0.05 + u() * 0.11;
+      const sol = pay + w * ic(), ust = pay + h * ic(), sag = w - pay - w * ic(), alt = h - pay - h * ic();
+      P = [{ t: "k", x: sol, y: ust, w: sag - sol, h: alt - ust, rr: m * (0.28 + u() * 0.16) }];
+      const n = 5 + Math.floor(u() * 4), a0 = u() * Math.PI * 2, enCok = (m - 2 * pay) / 2;
+      for (let i = 0; i < n; i++) {
+        const R = Math.min(m * (0.16 + u() * 0.2), enCok), a = a0 + ((i + (u() - 0.5) * 0.8) / n) * Math.PI * 2, uz = 0.3 + u() * 0.16;
+        P.push({ t: "d", r: R,
+          x: sinirla(w / 2 + Math.cos(a) * w * uz, R + pay, w - R - pay),
+          y: sinirla(h / 2 + Math.sin(a) * h * uz, R + pay, h - R - pay) });
+      }
+      return P;
+    }
+    P = [{ t: "k", x: pay + w * 0.1, y: pay + h * 0.1, w: w - 2 * pay - w * 0.2, h: h - 2 * pay - h * 0.2, rr: Math.min(w, h) * 0.22 }];
     const n = 5 + Math.floor(r() * 3), a0 = r() * Math.PI * 2, enCok = (Math.min(w, h) - 2 * pay) / 2;
     for (let i = 0; i < n; i++) {
       const R = Math.min(Math.min(w, h) * (0.2 + r() * 0.12), enCok), a = a0 + (i / n) * Math.PI * 2;
@@ -379,8 +560,18 @@
     return P;
   }
   // Diken plakası: elips ve iki yanında taşan daireler
-  function bicimPlaka(w, h, r) {
+  function bicimPlaka(w, h, r, kaotik = false) {
     const P = [{ t: "e", x: w / 2, y: h / 2, rx: w / 2 - 6, ry: h / 2 - 8 }];
+    if (kaotik) { // LAV3a: ortadaki elips küçülür ve kayar; çevrede 3–5 farklı boyda daire
+      const u = engelRastgele((Math.floor(r() * 4294967296) ^ 0x68e31da4) >>> 0), cx = w / 2 + (u() - 0.5) * w * 0.06, cy = h / 2 + (u() - 0.5) * h * 0.06;
+      P[0] = { t: "e", x: cx, y: cy, rx: Math.max(6, Math.min(w / 2 - 6, cx - 6, w - cx - 6) * (0.82 + u() * 0.18)), ry: Math.max(6, Math.min(h / 2 - 8, cy - 8, h - cy - 8) * (0.8 + u() * 0.2)) };
+      const n = 3 + Math.floor(u() * 3), a0 = u() * Math.PI * 2;
+      for (let i = 0; i < n; i++) {
+        const R = Math.min(w, h) * (0.14 + u() * 0.16), a = a0 + ((i + (u() - 0.5) * 0.7) / n) * Math.PI * 2, uz = 0.24 + u() * 0.1;
+        P.push({ t: "d", r: R, x: sinirla(w / 2 + Math.cos(a) * w * uz, R + 3, w - R - 3), y: sinirla(h / 2 + Math.sin(a) * h * uz, R + 3, h - R - 3) });
+      }
+      return P;
+    }
     for (let i = 0; i < 3; i++) {
       const R = Math.min(w, h) * (0.2 + r() * 0.08), a = r() * Math.PI * 2;
       P.push({ t: "d", r: R, x: sinirla(w / 2 + Math.cos(a) * w * 0.3, R + 3, w - R - 3), y: sinirla(h / 2 + Math.sin(a) * h * 0.3, R + 3, h - R - 3) });
@@ -400,6 +591,7 @@
     P.yon = yon;
     return P;
   }
+  const GURULTULU_AILE = { gol: 1, yama: 1, plaka: 1, kaya: 1 }; // LAV3a: doğal alan biçimleri; kale/harabe/kütük/istasyon mimaridir, düzgün kalır
   const AILELER = { kale: bicimKale, harabe: bicimHarabe, kutuk: bicimKutuk, kaya: bicimKaya, istasyon: bicimIstasyon, yama: (w, h, r) => bicimYama(w, h, r) };
   // Görselin biçim dışına taşma payı (kıyı, kenar süsü, gölge)
   const PAY = { kale: 4, harabe: 4, kutuk: 4, kaya: 4, istasyon: 4, yama: 7, plaka: 2.5, sinir: 0 };
@@ -424,10 +616,17 @@
       P = bicimLav(o.w, o.h, r, pay, bicimAlani(bicimGol(o.w, o.h, engelRastgele(tohum), pay), o.w, o.h));
     }
     else if (tur === "su") { aile = "gol"; pay = 9; P = bicimGol(o.w, o.h, r, pay); }
-    else if (tur === "diken") { aile = "plaka"; P = bicimPlaka(o.w, o.h, r); }
-    else { aile = set[tur] || (tur === "duvar" ? "kale" : "yama"); P = AILELER[aile](o.w, o.h, r); }
+    else if (tur === "diken") { aile = "plaka"; }
+    else { aile = set[tur] || (tur === "duvar" ? "kale" : "yama"); }
+    // LAV3a: düzenli seçilen (~%30) nesne eski düzgün biçimle kalır; kalanı gürültülü kenarlı (yama: kaotik çekirdek)
+    const duzenli = tur === "sinir" ? true : tur === "lav" ? false : duzenliMi(tohum);
+    if (tur === "diken") P = bicimPlaka(o.w, o.h, r, !duzenli);
+    else if (aile === "yama" && tur !== "sinir" && tur !== "lav" && tur !== "su") P = bicimYama(o.w, o.h, r, 7, !duzenli);
+    else if (!P) P = AILELER[aile](o.w, o.h, r);
     if (pay === undefined) pay = PAY[aile];
     P.tohum = tohum; // LAV2: ressamlar (lale bahçesi, lav) kendi tohumlu seçimlerini buradan türetir
+    P.duzenli = duzenli; // LAV3a: ressamlar (jitterli ızgara, kıyı taşı, şerit) aynı seçimi kullanır
+    if (!duzenli && GURULTULU_AILE[aile] && tur !== "lav") gurultuUygula(P, o.w, o.h, tohum, aile === "yama" ? 3 : aile === "plaka" ? 2.5 : 0);
     P.ox = o.x; P.oy = o.y; // ressamlar için dünya konumu (suyun renk geçişi dünya y'sinde)
     const derinlik = P.derinlik || 0;
     // Çarpışma: duvar ailesinde ön yüz dahil (biçim + derinlik kadar aşağı kaydırılmış kopyası); objede kenar süsü (+3);
@@ -569,9 +768,16 @@
 
   // ---------- ortak ressamlar: kıyı taşları, su tabanı, diken, lav ----------
   // Biçimin hattına dizili yuvarlak taşlar (b: hattan dışarı kayma, en: en büyük taş)
+  // LAV3a: dağınık biçimde (P.duzenli === false) taşlar ara sıra (~%6) eksik kalır, normal boyunca ±%30 kayar
   function kayalikKenar(ctx, P, renk, r, aralik = 9, b = 3, en = 7) {
-    for (const k of kenarNoktalari(P, aralik, b)) {
+    const jit = P.duzenli === false;
+    for (let k of kenarNoktalari(P, aralik, b)) {
       const s = 4 + r() * (en - 4);
+      if (jit) {
+        const u1 = r(), u2 = r();
+        if (u1 < 0.06) continue;
+        k = { x: k.x + k.nx * (u2 - 0.5) * 0.6 * s, y: k.y + k.ny * (u2 - 0.5) * 0.6 * s, nx: k.nx, ny: k.ny };
+      }
       elips(ctx, k.x + 1, k.y + 1.5, s, s * 0.8, "rgba(0,0,0,0.35)");
       elips(ctx, k.x, k.y, s, s * 0.8, karistir(renk, "#000000", r() * 0.25));
       elips(ctx, k.x - s * 0.3, k.y - s * 0.3, s * 0.4, s * 0.3, acik(renk, 0.25));
@@ -617,12 +823,9 @@
       // Öbekler kaydırmalı ızgarada: taban noktası kenardan >= 8, uç (üstteki nokta) ve yanlar biçimin içinde
       const iw = oge.naturalWidth || oge.width, ih = oge.naturalHeight || oge.height;
       const gen0 = DIKEN_BOY * iw / ih;
-      const nok = [];
-      for (let y = 14, k = 0; y < h + 6; y += DIKEN_ADIM, k++) for (let x = 10 + (k % 2) * (DIKEN_ADIM / 2); x < w; x += DIKEN_ADIM) {
-        if (engelUzaklik(B, x, y) > -8 || engelUzaklik(B, x, y - DIKEN_BOY * 0.8) > -4 ||
-          engelUzaklik(B, x - gen0 / 2, y - 2) > -2 || engelUzaklik(B, x + gen0 / 2, y - 2) > -2) continue;
-        nok.push({ x, y });
-      }
+      // LAV3a: jitterli ızgara (satırlar kıvrılır, noktalar sapar, kenara doğru seyrelir); düzenli seçilen biçimde eski ızgara
+      const nok = izgaraNoktalari(B, DIKEN_ADIM, 0.2, B.tohum || 0, { x0: 10, y0: 14, x1: w - 0.01, y1: h + 5.99, kaydir: DIKEN_ADIM / 2, pay: 8, kivrim: 4,
+        uygun: (x, y) => !(engelUzaklik(B, x, y - DIKEN_BOY * 0.8) > -4 || engelUzaklik(B, x - gen0 / 2, y - 2) > -2 || engelUzaklik(B, x + gen0 / 2, y - 2) > -2) });
       nok.forEach((k) => { const f = 0.88 + r() * 0.24; susBas(ctx, `tema${n}-diken`, k.x, k.y + 3, gen0 * f, "alt"); });
       seritSar(ctx, B, serit, DIKEN_SERIT, 3);
       return [];
@@ -653,8 +856,7 @@
   }
   function dikenUclari(ctx, w, h, B) {
     const s = 12;
-    for (let y = 6, k = 0; y < h + 6; y += s, k++) for (let x = 4 + (k % 2) * (s / 2); x < w; x += s) {
-      if (engelUzaklik(B, x, y) > -5) continue;
+    for (const { x, y } of izgaraNoktalari(B, s, 0.2, B.tohum || 0, { x0: 4, y0: 6, x1: w - 0.01, y1: h + 5.99, kaydir: s / 2, pay: 5, kivrim: 2.5 })) {
       elips(ctx, x, y + 3, 4, 1.6, "rgba(0,0,0,0.5)");
       const g = ctx.createLinearGradient(x - 4, 0, x + 4, 0); g.addColorStop(0, "#f1f5f9"); g.addColorStop(1, "#64748b");
       ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 4, y + 3); ctx.lineTo(x, y - 7); ctx.lineTo(x + 4, y + 3); ctx.closePath(); ctx.fill();
@@ -702,7 +904,8 @@
     const ara = [];
     for (const q of P) {
       if (q.t === "k") continue;
-      const rx = (q.t === "d" ? q.r : q.rx) - ic, ry = (q.t === "d" ? q.r : q.ry) - ic, dy = y - q.y;
+      const ga = q.g ? q.g.A : 0; // LAV3a: gürültü dışa taşan kenarı da güvenli tutar
+      const rx = (q.t === "d" ? q.r : q.rx) - ic - ga, ry = (q.t === "d" ? q.r : q.ry) - ic - ga, dy = y - q.y;
       if (rx <= 0 || ry <= 0 || Math.abs(dy) >= ry) continue;
       const yari = rx * Math.sqrt(1 - (dy / ry) * (dy / ry));
       ara.push([q.x - yari, q.x + yari]);
@@ -1335,13 +1538,90 @@
     ctx.drawImage(cv, rect[0] - M, rect[1] - M, rw + 2 * M, rh + 2 * M);
     return true;
   }
+  // LAV3a: alan nesnelerinin (tarla, bahçe, göl, tepe) ChatGPT resimleri; laleDaginik'in genelleştirmesi. Resim DEĞİŞMEZ:
+  // yalnız kenarı dağıtılır. Resmin alfa kanalından bir kez (resim başına) kenar haritası çıkarılır; nesne tohumuyla (düzenli
+  // seçilmeyen ~%70'inde) yan ve alt kenarda yumuşak oyuklar açılır, resmin kendi kenar parçalarından yumuşak maskeli parçalar
+  // kenarın dışına serpilir. Çarpışma ve yerleşim değişmez. Parçalı (canlı) objelerde de çalışır: aynı rect ve tohumla hem
+  // dinlenme kompozitinde hem hareket sırasındaki taban önbelleğinde aynı oyuklar açılır (rect tabanın dikdörtgenidir).
+  const DAGINIK_RESIM = new Set(["ulke-UA-1", "ulke-FR-2", "ulke-DZ-1", "ulke-KE-2", "ulke-SA-1", "ulke-PS-1", "ulke-AF-2", "ulke-PK-2",
+    "ulke-IN-2", "ulke-ID-2", "ulke-PH-1", "ulke-MX-2", "tema1-obje2", "tema3-obje1"]);
+  const _kenarHaritasi = new WeakMap();
+  function resimKenari(im) {
+    let m = _kenarHaritasi.get(im);
+    if (m !== undefined) return m;
+    m = null;
+    try {
+      const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, N = 48, M = Math.max(8, Math.round(N * ih / iw));
+      const c = document.createElement("canvas"); c.width = N; c.height = M;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      if (x && iw > 0 && ih > 0) {
+        x.drawImage(im, 0, 0, N, M);
+        const d = x.getImageData(0, 0, N, M).data, dolu = (i, j) => (i < 0 || j < 0 || i >= N || j >= M ? 0 : d[(j * N + i) * 4 + 3] > 100 ? 1 : 0);
+        m = [];
+        for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) {
+          if (!dolu(i, j) || (dolu(i - 1, j) && dolu(i + 1, j) && dolu(i, j - 1) && dolu(i, j + 1))) continue;
+          let nx = 0, ny = 0;
+          for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) if (!dolu(i + di, j + dj)) { nx += di; ny += dj; }
+          const L = Math.hypot(nx, ny);
+          if (L > 1e-6) m.push({ u: (i + 0.5) / N, v: (j + 0.5) / M, nx: nx / L, ny: ny / L });
+        }
+      }
+    } catch (_) { m = null; }
+    _kenarHaritasi.set(im, m);
+    return m;
+  }
+  // Çizilmiş resmin (rect: [x, y, w, h], ctx'te) kenarını dağıtır; lim: tuvalde güvenli sınırlar { x0, x1, y0, y1 }. Dağıtılamazsa false.
+  // guvenli(x, y, yaricap): oyuk çarpışma alanının içine (boyalı kalması gereken yere) değiyorsa false döner; o oyuk atlanır
+  function resimDaginik(ctx, im, rect, tohum, lim, guvenli) {
+    const E = resimKenari(im);
+    if (!E || E.length < 16) return false;
+    const aday = E.filter((k) => k.ny > -0.2), yan = E.filter((k) => k.ny > -0.05);
+    if (aday.length < 8 || yan.length < 4) return false;
+    const r = engelRastgele((tohum ^ 0x3c6ef372) >>> 0), rx = rect[0], ry = rect[1], rw = rect[2], rh = rect[3];
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = engelOlcegi();
+    const dunya = (k) => [rx + k.u * rw, ry + k.v * rh];
+    // 1) oyuklar: yumuşak kenarlı, 2–3 örtüşen elips; merkez kenarın biraz içinde
+    ctx.save(); ctx.globalCompositeOperation = "destination-out";
+    const oyuk = 6 + Math.floor(r() * 5);
+    for (let i = 0; i < oyuk; i++) {
+      const k = aday[Math.floor(r() * aday.length)], [px, py] = dunya(k), rr = rw * (0.028 + r() * 0.034);
+      for (let j = 0, m = 2 + Math.floor(r() * 2); j < m; j++) {
+        const cx = px - k.nx * rr * 0.2 + (r() - 0.5) * rr, cy = py - k.ny * rr * 0.2 + (r() - 0.5) * rr * 0.7, ex = rr * (0.6 + r() * 0.6), ey = rr * (0.45 + r() * 0.4), a = r() * 3;
+        if (guvenli && !guvenli(cx, cy, Math.max(ex, ey))) continue;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.scale(ex, ey);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.62, "rgba(0,0,0,0.92)"); g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAM); ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+    // 2) serpilen parçalar: resmin kendi kenar parçası (yumuşak maskeli), kenarın dışına, biraz küçük ve eğik
+    const sp = 4 + Math.floor(r() * 3);
+    for (let i = 0; i < sp; i++) {
+      const k = yan[Math.floor(r() * yan.length)], [px, py] = dunya(k), pr = rw * (0.042 + r() * 0.03);
+      const sxm = px - k.nx * pr * 1.05, sym = py - k.ny * pr * 1.05; // kaynak: kenarın içinde
+      const pw = Math.max(8, Math.ceil(2 * pr * s));
+      let t = null, x = null;
+      try { t = document.createElement("canvas"); t.width = pw; t.height = pw; x = t.getContext("2d"); } catch (_) { x = null; }
+      if (!x) continue;
+      x.drawImage(im, ((sxm - pr - rx) / rw) * iw, ((sym - pr - ry) / rh) * ih, (2 * pr / rw) * iw, (2 * pr / rh) * ih, 0, 0, pw, pw);
+      x.globalCompositeOperation = "destination-in";
+      const g = x.createRadialGradient(pw / 2, pw / 2, 0, pw / 2, pw / 2, pw / 2); g.addColorStop(0, "#000"); g.addColorStop(0.6, "#000"); g.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = g; x.fillRect(0, 0, pw, pw);
+      const sc = 0.55 + r() * 0.3, d = pr * (0.6 + r() * 0.6);
+      const cx = sinirla(px + k.nx * d, lim.x0 + pr, lim.x1 - pr), cy = sinirla(py + k.ny * d, lim.y0 + pr, lim.y1 - pr);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate((r() - 0.5) * 0.8); ctx.drawImage(t, -pr * sc, -pr * sc, 2 * pr * sc, 2 * pr * sc); ctx.restore();
+      tuvalBirak(t);
+    }
+    return true;
+  }
   // Obje resmi: dönmez, kırpılmaz; tek resim en-boy oranı korunarak kutuya (×1.15, alt-orta hizalı) sığdırılır.
   // Çarpışma alanı koyu renkle doldurulmaz; yerde yumuşak bir gölge elipsi kalır. Resim kutunun üstünden/yanından taşabilir.
   // Parçalı objede (OBJE_PARCA, ANM2) dinlenme pozu (taban + dinlenmedeki parçalar) TEK resme pişirilir ve eski durağan resmin
   // kutusuna (×1.15, alt-orta) sığacak biçimde ölçeklenir: boy tavanı (BOY1) ve yerleşim (UST1) eski resimle aynı kalır.
   // Animasyonda kullanılan yalnız-taban önbelleği (sadeTaban) aynı ölçekte gölge + taban içerir; tabanın dikdörtgeni
   // _objeYerlesim.taban, birleşik dikdörtgen kayit[0]'dır. Parçalı objenin gölgesi tabanın ayak izindedir.
-  function objeResmi(ctx, w, h, p, B, k, sadeTaban) {
+  function objeResmi(ctx, w, h, p, B, k, sadeTaban, tohumVer) {
     const P = objeParcaHazir(k);
     const im = engelGorsel(P ? P.taban : k);
     const iw = im ? (im.naturalWidth || im.width) : 0, ih = im ? (im.naturalHeight || im.height) : 0;
@@ -1378,6 +1658,7 @@
       if (B) B._objeYerlesim = { kapak: false, kayit: [rect] };
       if (k === "ulke-TR-2" && B && B.tohum !== undefined && !sadeTaban && !duzenliMi(B.tohum) && laleDaginik(ctx, im, rect, B)) return [];
       ctx.drawImage(im, rect[0], rect[1], rect[2], rect[3]);
+      daginikSon(ctx, im, rect, k, B ? B.tohum : tohumVer, w, h, B);
       return [];
     }
     const kutu = [rect[0] + comp[0] * olcek, rect[1] + comp[1] * olcek, (comp[2] - comp[0]) * olcek, (comp[3] - comp[1]) * olcek];
@@ -1385,7 +1666,14 @@
     const baki = sadeTaban ? null : objeParcaBaki(k, P, comp, kutu[2], kutu[3]);
     if (baki) ctx.drawImage(baki, kutu[0], kutu[1], kutu[2], kutu[3]);
     else ctx.drawImage(im, rect[0], rect[1], rect[2], rect[3]);
+    daginikSon(ctx, im, rect, k, B ? B.tohum : tohumVer, w, h, B);
     return [];
+  }
+  // LAV3a: resim çizildikten sonra kenarını dağıtır (nesne tohumlu; ~%30 düzenli kalır). Tuval payı: objePayi (yanlar %30, üst %40, alt %30)
+  function daginikSon(ctx, im, rect, k, tohum, w, h, B) {
+    if (tohum === undefined || !DAGINIK_RESIM.has(k) || duzenliMi(tohum)) return;
+    // çarpışma alanı (kenar süsü +3 dahil) boyalı kalmalı: oyuk biçime en az yarıçap kadar uzak olmalı
+    resimDaginik(ctx, im, rect, tohum, { x0: -0.28 * w, x1: 1.28 * w, y0: -0.38 * h, y1: 1.28 * h }, B ? (x, y, yr) => engelUzaklik(B, x, y) > yr * 0.9 + 1.5 : null);
   }
   function golResmi(ctx, w, h, p, B, k) {
     doldur(ctx, B, engelKoyuRenk(p));
@@ -2064,7 +2352,7 @@
       const x = c.getContext("2d");
       if (x && c.width === R.c.width) {
         x.scale(s, s); x.translate(p.x, p.y);
-        objeResmi(x, o.w, o.h, null, null, objeAnahtar(o), true);
+        objeResmi(x, o.w, o.h, null, null, objeAnahtar(o), true, o.tohum);
         R.taban = c;
       }
     } catch (_) { R.taban = null; }
@@ -2212,5 +2500,8 @@
     engelOlcegi, engelTuvalleriBirak, tuvalBirak, engelResmi, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI,
     CANLI_SES, canliObjeSesi, OBJE_PARCA, OBJE_PARCA_HAREKET, objeParcaHazir, objeParcaDurum, objeParcaCiz });
   window.ENGEL = { dalgaSatiri, lavKarisim, duzenliMi, bicimGol, bicimLav, bicimAlani, yol, doldur, cizgi, kirp, hatCiz, kenarNoktalari, icNoktalar, karistir, acik, koyu, elips, yuvarlak, kutuYolu, tasOrgu, gozler, cimTutami, sinirla, parcaUzaklik,
-    kayalikKenar, suTabani, dikenCiz, lavCiz, seritDizi, seritSar, susBas, gorselVar, kenarAnahtari };
+    kayalikKenar, suTabani, dikenCiz, lavCiz, seritDizi, seritSar, susBas, gorselVar, kenarAnahtari,
+    // LAV3a
+    izgaraNoktalari, gurultuNoktalari, yayOrnekle, karma01, gurultu, gurultuUygula, gurultuOrani, resimKenari, resimDaginik, DAGINIK_RESIM, bicimSiniri, bicimYama, bicimPlaka,
+    gurultuSayaci: () => _gYolSay };
 })();

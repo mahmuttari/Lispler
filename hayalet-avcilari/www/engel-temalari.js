@@ -129,7 +129,9 @@
     doldur(ctx, B, p.tarla);
     kirp(ctx, B, () => {
       ctx.strokeStyle = koyu(p.tarla, 0.3); ctx.lineWidth = 2;
-      for (let y = 6; y < h; y += 11) { ctx.beginPath(); for (let x = 0; x <= w; x += 8) ctx.lineTo(x, y + Math.sin(x / 13 + y) * 1.4); ctx.stroke(); }
+      // LAV3a: dağınık tarlada sıra aralığı ve kıvrımı sapar
+      const dz = B.duzenli !== false;
+      for (let y = 6; y < h; y += dz ? 11 : 9 + r() * 4.5) { const fz = dz ? y : r() * 6.28, fa = dz ? 1.4 : 1 + r() * 2.2; ctx.beginPath(); for (let x = 0; x <= w; x += 8) ctx.lineTo(x, y + Math.sin(x / (dz ? 13 : 10 + (fz % 5) * 2) + fz) * fa); ctx.stroke(); }
     });
     const n = Math.max(2, Math.min(7, Math.round(w * h / 3100)));
     const yerler = icNoktalar(B, w, h, n, 14, 26, r);

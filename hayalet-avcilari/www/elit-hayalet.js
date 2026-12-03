@@ -1,0 +1,545 @@
+/* ============================================================
+   HAYALET AVCILARI — ELİT HAYALETLER (BEC1, gorsel/BECERI-SARTNAME.md)
+   Her bölgede (yolculuk haritası, bölge 1-6) tam bir elit hayalet; klasik haritada bölüm başına bir. Her elitin TEK yeteneği var,
+   yetenek görünür bir uyarıyla başlar, karşı hamlesi vardır. Yetenek zamanlayıcıları ve seçim Math.random kullanmaz:
+   elitRnd(tohum, n) karma işlevi ve saf evre işlevleri (elitAynaFaz, elitGolgeFaz, ...) kullanılır.
+   Kurucu (ve tek kişilik) simüle eder; istemci anlık görüntüden (state.g[].el/ef/ex/ey, hepsi isteğe bağlı) yalnız çizer ve kendi
+   mermisini kalkan/yansıma/görünmezlik kuralıyla süzer. Eski 3.23.x istemci alanları yoksayar, hayalet sıradan görünür.
+   ============================================================ */
+
+// Tür tablosu: no (ağ kodu 1-8; 9 totem, 10 bölünenin küçüğü), küme (zorluk basamağı 0-2), can ve hız (bölüm 0 tabanı)
+const ELIT_TUR = {
+  kalkanli:  { no: 1, kume: 0, icon: "🛡", can: 6, hiz: 52, resim: "elit-kalkanli" },
+  isinlanan: { no: 2, kume: 1, icon: "✨", can: 5, hiz: 48, resim: "elit-isinlanan" },
+  bolunen:   { no: 3, kume: 0, icon: "💥", can: 6, hiz: 50, resim: "elit-bolunen" },
+  cagiran:   { no: 4, kume: 1, icon: "🗿", can: 5, hiz: 44, resim: "elit-cagiran" },
+  atilgan:   { no: 5, kume: 0, icon: "🐗", can: 5, hiz: 54, resim: "elit-atilgan" },
+  ayna:      { no: 6, kume: 2, icon: "🪞", can: 7, hiz: 46, resim: "elit-ayna" },
+  golge:     { no: 7, kume: 2, icon: "🌫", can: 6, hiz: 50, resim: "elit-golge" },
+  sifaci:    { no: 8, kume: 1, icon: "💚", can: 4, hiz: 56, resim: "elit-sifaci" },
+  totem:     { no: 9, icon: "🗿", can: 5, hiz: 0, resim: "elit-totem", temassiz: true, yardimci: true },
+  mini:      { no: 10, icon: "💥", can: 1, hiz: 80, resim: "elit-bolunen-mini", yardimci: true },
+};
+const ELIT_NO_TUR = {};
+for (const k of Object.keys(ELIT_TUR)) ELIT_NO_TUR[ELIT_TUR[k].no] = k;
+const ELIT_KUMELER = [["kalkanli", "bolunen", "atilgan"], ["isinlanan", "cagiran", "sifaci"], ["ayna", "golge"]];
+
+// Gösterilen ad ve ipucu (çeviri anahtarları düz yazılı: araclar/anahtarlar.mjs buradan toplar)
+function elitAd(tur) {
+  switch (tur) {
+    case "kalkanli": return t("Kalkanlı");
+    case "isinlanan": return t("Işınlanan");
+    case "bolunen": return t("Bölünen");
+    case "cagiran": return t("Çağıran");
+    case "atilgan": return t("Atılgan");
+    case "ayna": return t("Aynalı");
+    case "golge": return t("Gölge");
+    case "sifaci": return t("Şifacı");
+    default: return "";
+  }
+}
+function elitIpucu(tur) {
+  switch (tur) {
+    case "kalkanli": return t("Arkadan vur!");
+    case "isinlanan": return t("İşaretten kaç!");
+    case "bolunen": return t("Küçüklere dikkat!");
+    case "cagiran": return t("Totemi yık!");
+    case "atilgan": return t("Çizgiden kaç!");
+    case "ayna": return t("Parlarken ateş etme!");
+    case "golge": return t("Gölgeye bomba at!");
+    case "sifaci": return t("Şifacıyı vur!");
+    default: return "";
+  }
+}
+
+// ---- Belirlenimli yardımcılar ----
+function elitRnd(tohum, n) {
+  const s = `${tohum}|${n}`;
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
+function elitAci(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+
+// Evre işlevleri (saf): döngü içindeki süreden evre. Aynalı: 0 kapalı, 2 uyarı, 1 açık. Gölge: 0 katı, 1 solma uyarısı, 2 görünmez.
+const ELIT_AYNA = { kapali: 3.0, uyari: 0.6, acik: 2.5 };
+const ELIT_GOLGE = { kati: 3.0, uyari: 0.5, gorunmez: 3.0 };
+const ELIT_ATILGAN = { bekle: 2.2, hazir: 1.0, atis: 0.7, sersem: 1.2 }; // 0 bekle, 1 hazırlık çizgisi, 2 atılış, 3 sersem
+const ELIT_ISINLANAN = { kos: 3.1, isaret: 0.9, sersem: 0.6 };            // 0 koşar, 1 işaret, 3 varış sonrası şaşkın
+const ELIT_CAGIRAN = { aralik: 3.5, uyari: 0.5, enCok: 3 };
+const ELIT_SIFACI = { aralik: 2.0, yaricap: 150, uzak: 220 };
+const ELIT_KALKAN = { donus: 1.0, yay: 75 * Math.PI / 180 };             // dönüş rad/sn; ön yarım açı
+function elitDongu(c) { let n = 0; for (const k in c) n += c[k]; return n; }
+function elitAynaFaz(t) {
+  t = t % elitDongu(ELIT_AYNA);
+  return t < ELIT_AYNA.kapali ? 0 : t < ELIT_AYNA.kapali + ELIT_AYNA.uyari ? 2 : 1;
+}
+function elitGolgeFaz(t) {
+  t = t % elitDongu(ELIT_GOLGE);
+  return t < ELIT_GOLGE.kati ? 0 : t < ELIT_GOLGE.kati + ELIT_GOLGE.uyari ? 1 : 2;
+}
+function elitAtilganFaz(t) {
+  const C = ELIT_ATILGAN; t = t % elitDongu(C);
+  return t < C.bekle ? 0 : t < C.bekle + C.hazir ? 1 : t < C.bekle + C.hazir + C.atis ? 2 : 3;
+}
+function elitIsinlananFaz(t) {
+  const C = ELIT_ISINLANAN; t = t % elitDongu(C);
+  return t < C.kos ? 0 : t < C.kos + C.isaret ? 1 : 3;
+}
+
+// ---- Tür seçimi (tohumlu; her cihaz aynı sonucu bulur) ----
+// Yolculukta bölge 1-2 → küme 0, 3-4 → küme 1, 5-6 → küme 2. Küme içinde tohumla sıralanır, aynı bölümde tür tekrarlanmaz.
+function elitTurSec(bolum, ulke, bolge) {
+  const kume = Math.max(0, Math.min(2, Math.floor((bolge - 1) / 2)));
+  const sira = ELIT_KUMELER[kume].slice().sort((a, b) => elitRnd(`${bolum}|${ulke}|${kume}`, a) - elitRnd(`${bolum}|${ulke}|${kume}`, b));
+  return sira[(bolge - 1) % 2 % sira.length];
+}
+// Klasik harita (yolculuk açık değil): bölüm başına bir elit; zorluk bölümle artar
+function elitTurKlasik(bolum, ulke) {
+  const kume = Math.max(0, Math.min(2, Math.floor((bolum - 1) / 4)));
+  const k = ELIT_KUMELER[kume];
+  return k[Math.floor(elitRnd(`k|${bolum}|${ulke}`, kume) * k.length) % k.length];
+}
+// Elit, bölge kotasının yaklaşık %45'inci doğumudur (kota içinde: hayalet sayısı artmaz)
+function elitDogumNo(kota) { return Math.max(1, Math.min(kota, Math.round(kota * 0.45))); }
+
+function elitIzinli() {
+  if (typeof window !== "undefined" && window.ELIT_KAPALI) return false;
+  if (typeof online === "undefined" || !online || !online.mode) return true;
+  return online.mode === "host" && !online._elYok;
+}
+function elitUlke() { return typeof yolculukUlkeKodu === "function" ? yolculukUlkeKodu() : "-"; }
+
+// Sıradan bir hayaleti elite çevirir (kurucu / tek kişilik)
+function elitKur(g, tur, bolum, bolge, ulke) {
+  const d = ELIT_TUR[tur];
+  if (!d || !g) return g;
+  bolum = bolum || game.level || 1;
+  const Z = typeof YOLCULUK_AYAR !== "undefined" && YOLCULUK_AYAR.zorluk;
+  g.elit = tur;
+  g.elSeed = `${bolum}|${ulke == null ? elitUlke() : ulke}|${bolge || 0}|${tur}`;
+  g.elk = { t: 0, faz: 0, n: 0 };
+  g.maxHp = g.hp = Math.ceil(d.can * (1 + 0.12 * bolum)) + (bolge || 0);
+  g.speed = Math.min(95, d.hiz * (1 + 0.02 * bolum) * (bolge && Z ? Z.hiz(bolge) : 1));
+  g.size = 52; g.r = 26;
+  g.isShooter = false; g.canShoot = false; delete g.fireRate; delete g.nextShot;
+  g._yumusakBas = 0;
+  if (tur === "cagiran") elitTotemKur(g);
+  elitBanner(tur);
+  return g;
+}
+
+function elitTotemKur(sahip) {
+  const a = elitRnd(sahip.elSeed, "totem") * Math.PI * 2;
+  let x = sahip.x + Math.cos(a) * 90, y = sahip.y + Math.sin(a) * 90;
+  ({ x, y } = freeSpot(x, y, 22, (px, py, pr) => collidesWalls(px, py, pr) || (typeof collidesWaters === "function" && collidesWaters(px, py, pr))));
+  const totem = { x, y, r: 22, size: 44, speed: 0, hp: 5, maxHp: 5, elit: "totem", elSeed: sahip.elSeed + "|t", elk: { t: 0, faz: 0, n: 0 },
+    totem: true, temassiz: true, elSahip: kimlik(sahip), nextSound: performance.now() + 4000 };
+  game.ghosts.push(totem);
+  return totem;
+}
+
+// yolculuk.js: bölge doğumundan sonra çağırır (sayaç artırıldıktan sonra, doğan hayalet listenin sonundadır)
+function elitDogumKontrol(bolge, ghost) {
+  if (!ghost || !elitIzinli() || !game.bolgeDogan || !game.bolgeKota) return false;
+  if (game.bolgeDogan[bolge] !== elitDogumNo(game.bolgeKota[bolge])) return false;
+  elitKur(ghost, elitTurSec(game.level, elitUlke(), bolge), game.level, bolge);
+  return true;
+}
+// Klasik harita: bölüm başına bir elit (25. sn'den sonra, boss gelmeden)
+function elitKlasikGuncelle() {
+  if (game.levelTimer < (game._elitSonT || 0)) game._klasikElit = false; // yeni bölüm: sayaç sıfırlandı
+  game._elitSonT = game.levelTimer;
+  if (!elitIzinli() || game._klasikElit || game.bossDefeated || game.levelTimer < 25 || !game.ghosts.length) return;
+  const g = game.ghosts.find((o) => !o.isBoss && !o.elit && !o.fromBoss);
+  if (!g) return;
+  game._klasikElit = true;
+  elitKur(g, elitTurKlasik(game.level, elitUlke()), game.level, 0);
+}
+function elitSifirla() { if (game) game._klasikElit = false; }
+
+// Kurucu devri: hayaletlerin yapay zekâ alanları yeniden kurulur
+function elitHostOl() {
+  for (const g of game.ghosts) {
+    const d = g.elit && ELIT_TUR[g.elit];
+    if (!d) continue;
+    g.elk = g.elk || { t: 0, faz: 0, n: 0 };
+    g.elSeed = g.elSeed || `${game.level}|${elitUlke()}|${g.bolge || 0}|${g.elit}`;
+    if (g.elit === "totem") { g.speed = 0; g.r = 22; g.totem = true; g.temassiz = true; }
+    else if (g.elit === "mini") { g.speed = d.hiz; g.r = 14; }
+    else { g.speed = Math.min(95, d.hiz * (1 + 0.02 * game.level)); g.r = 26; }
+  }
+}
+// Kural elit alanlarını reddetti: bu odada elit yok, canlı elitler sıradan hayalete döner
+function elitleriSoy() {
+  for (let i = game.ghosts.length - 1; i >= 0; i--) {
+    const g = game.ghosts[i];
+    if (g.totem) { game.ghosts.splice(i, 1); continue; }
+    if (g.elit) { delete g.elit; delete g.elk; g.size = 40; g.r = 22; delete g.temassiz; }
+  }
+}
+
+// ---- Kurucu: evre makinesi + hareket ----
+// game.js hayalet döngüsünden çağrılır; { tx, ty, hiz } ile hareketi değiştirir ya da null (normal kovalama)
+function elitHareket(g, hedef, dt, now, hiz) {
+  const d = ELIT_TUR[g.elit];
+  if (!d) return null;
+  const k = g.elk || (g.elk = { t: 0, faz: 0, n: 0 });
+  g.temassiz = !!d.temassiz;
+  const evre = (f) => { if (f !== k.faz) { k.faz = f; g._elfT = now; return true; } return false; };
+  switch (g.elit) {
+    case "totem": g.elf = 0; return { hiz: 0 };
+    case "kalkanli": {
+      if (k.aci === undefined) k.aci = hedef ? Math.atan2(hedef.y - g.y, hedef.x - g.x) : 0;
+      if (hedef) {
+        const f = elitAci(Math.atan2(hedef.y - g.y, hedef.x - g.x) - k.aci), m = ELIT_KALKAN.donus * dt;
+        k.aci += Math.max(-m, Math.min(m, f));
+      }
+      g.elaci = k.aci; g.elf = 1;
+      return null;
+    }
+    case "atilgan": {
+      if (k.aci === undefined) k.aci = 0;
+      if (!hedef && k.faz === 0 && k.t >= ELIT_ATILGAN.bekle - 0.01) return null; // hedefsiz atılmaz
+      k.t = (k.t + dt) % elitDongu(ELIT_ATILGAN);
+      const f = elitAtilganFaz(k.t);
+      if (evre(f) && f === 1 && hedef) k.aci = Math.atan2(hedef.y - g.y, hedef.x - g.x); // yön hazırlıkta kilitlenir
+      g.elf = f; g.elaci = k.aci;
+      if (f === 2) return { tx: g.x + Math.cos(k.aci) * 500, ty: g.y + Math.sin(k.aci) * 500, hiz: 400 };
+      if (f === 1 || f === 3) return { hiz: 0 };
+      return null;
+    }
+    case "isinlanan": {
+      if (!hedef && k.faz === 0 && k.t >= ELIT_ISINLANAN.kos - 0.01) return null;
+      k.t = (k.t + dt) % elitDongu(ELIT_ISINLANAN);
+      const f = elitIsinlananFaz(k.t);
+      if (evre(f)) {
+        if (f === 1) { // işaret: hedefin yakınında tohumlu bir nokta
+          k.mx = undefined;
+          const ba = hedef ? hedef : g;
+          for (let i = 0; i < 8 && k.mx === undefined; i++) {
+            const a = elitRnd(g.elSeed, k.n * 8 + i) * Math.PI * 2;
+            const mx = ba.x + Math.cos(a) * 110, my = ba.y + Math.sin(a) * 110;
+            const bol = typeof hangiBolge === "function" ? hangiBolge(mx) === hangiBolge(g.x) : true;
+            if (bol && mx > 40 && my > 40 && mx < game.worldW - 40 && my < game.worldH - 40 && !collidesWalls(mx, my, g.r) &&
+                !(typeof collidesWaters === "function" && collidesWaters(mx, my, g.r))) { k.mx = mx; k.my = my; }
+          }
+          k.n++;
+        } else if (f === 3 && k.mx !== undefined) { // varış
+          g.x = k.mx; g.y = k.my; g.itme = null; g.detourTime = 0; g._kacisT = 0; g._bfsUntil = 0; g._bfsHedef = null;
+          g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisSay = 0; g._sikisT = 0;
+          if (typeof spawnDeathParticles === "function") spawnDeathParticles(g.x, g.y);
+        }
+      }
+      if (f !== 1 && f !== 3) { g.elmx = undefined; } else if (f === 1) { g.elmx = k.mx; g.elmy = k.my; }
+      g.elf = f === 1 && k.mx === undefined ? 0 : f;
+      if (f === 1 || f === 3) return { hiz: 0 };
+      return null;
+    }
+    case "ayna": {
+      k.t += dt;
+      const f = elitAynaFaz(k.t);
+      evre(f); g.elf = f;
+      return null;
+    }
+    case "golge": {
+      k.t += dt;
+      const f = elitGolgeFaz(k.t);
+      evre(f); g.elf = f;
+      return null;
+    }
+    case "cagiran": {
+      const totemVar = game.ghosts.some((o) => o.totem && o.elSahip === g.id);
+      if (!totemVar) { g.elf = 0; return null; }
+      k.t += dt;
+      if (k.t >= ELIT_CAGIRAN.aralik) {
+        k.t -= ELIT_CAGIRAN.aralik;
+        const say = game.ghosts.filter((o) => o.ciragi && o.elSahip === g.id).length;
+        if (say < ELIT_CAGIRAN.enCok) elitMinikCagir(g, k);
+      }
+      g.elf = k.t >= ELIT_CAGIRAN.aralik - ELIT_CAGIRAN.uyari ? 1 : 0;
+      return null;
+    }
+    case "sifaci": {
+      g.elf = 1;
+      k.t += dt;
+      if (k.t >= ELIT_SIFACI.aralik) {
+        k.t -= ELIT_SIFACI.aralik;
+        for (const o of game.ghosts) {
+          if (o === g || o.isBoss || o.totem || o.hp <= 0 || o.hp >= o.maxHp) continue;
+          if (Math.hypot(o.x - g.x, o.y - g.y) <= ELIT_SIFACI.yaricap) {
+            o.hp = Math.min(o.maxHp, o.hp + 1);
+            showFloat("+1 💚", o.x, o.y - 30, "#86efac");
+          }
+        }
+      }
+      if (hedef) {
+        const dx = g.x - hedef.x, dy = g.y - hedef.y, dist = Math.hypot(dx, dy) || 1;
+        if (dist < ELIT_SIFACI.uzak) return { tx: g.x + dx / dist * 200, ty: g.y + dy / dist * 200, hiz };
+        if (dist < ELIT_SIFACI.uzak + 80) return { hiz: 0 };
+      }
+      return null;
+    }
+    default: g.elf = 0; return null;
+  }
+}
+
+function elitMinikCagir(g, k) {
+  const a = elitRnd(g.elSeed, "m" + (k.n++)) * Math.PI * 2;
+  let x = g.x + Math.cos(a) * 50, y = g.y + Math.sin(a) * 50;
+  ({ x, y } = freeSpot(x, y, 14, (px, py, pr) => collidesWalls(px, py, pr) || (typeof collidesWaters === "function" && collidesWaters(px, py, pr))));
+  game.ghosts.push({ x, y, r: 14, size: 26, speed: Math.min(100, 70 + game.level * 2), hp: 1, maxHp: 1, ciragi: true,
+    elSahip: kimlik(g), cikis: 0.5, nextSound: performance.now() + 3000 });
+}
+
+// ---- Ölüm: bölünme, totem temizliği, ödül (killGhost, yalnız kurucu / tek kişilik) ----
+function elitOlum(g) {
+  if (!g.elit) return;
+  if (g.elit === "bolunen") {
+    for (let i = 0; i < 2; i++) {
+      const a = elitRnd(g.elSeed, "b" + i) * Math.PI + i * Math.PI;
+      let x = g.x + Math.cos(a) * 26, y = g.y + Math.sin(a) * 26;
+      ({ x, y } = freeSpot(x, y, 14, (px, py, pr) => collidesWalls(px, py, pr) || (typeof collidesWaters === "function" && collidesWaters(px, py, pr))));
+      const hp = Math.max(1, Math.ceil(g.maxHp / 2));
+      const m = { x, y, r: 14, size: 30, speed: Math.min(120, g.speed * 1.5), hp, maxHp: hp, elit: "mini", elSeed: g.elSeed + "|m" + i, elk: { t: 0, faz: 0, n: 0 },
+        nextSound: performance.now() + 2000 };
+      if (g.bolge != null) m.bolge = g.bolge;
+      game.ghosts.push(m);
+    }
+    if (typeof spawnDeathParticles === "function") spawnDeathParticles(g.x, g.y);
+  } else if (g.elit === "cagiran") {
+    const id = g.id;
+    for (let i = game.ghosts.length - 1; i >= 0; i--) if (game.ghosts[i].totem && game.ghosts[i].elSahip === id) game.ghosts.splice(i, 1);
+  } else if (g.elit === "totem") {
+    showFloat("🗿 ✓", g.x, g.y - 30);
+    return;
+  }
+  if (g.elit === "mini") return;
+  // Ödül: yalnızca var olan para ve elmas (yeni kazanım türü yok)
+  game.pickups.push({ x: g.x, y: g.y - 6, kind: "para", value: 12 + 4 * g.maxHp });
+  game.pickups.push({ x: g.x + 14, y: g.y - 6, kind: "elmas", value: 1 });
+  if (game.level >= 4 && elitRnd(g.elSeed, "z") < 0.4) game.pickups.push({ x: g.x - 14, y: g.y - 6, kind: "zumrut", value: 1 });
+  if (typeof showToast === "function") showToast(`${ELIT_TUR[g.elit].icon} ${t("ELİT YENİLDİ!")}`);
+}
+
+// ---- Mermi süzme (hem kurucu hem istemci; kalkan/yansıma/görünmezlik) ----
+// Dönüş: { k: "" | "gec" | "blok" | "yansit", c: hasar çarpanı }
+function elitMermiKarar(g, p, now) {
+  const r = { k: "", c: 1 };
+  switch (g.elit) {
+    case "kalkanli": {
+      const a = Math.atan2(p.y - g.y, p.x - g.x);
+      if (Math.abs(elitAci(a - (g.elaci || 0))) < ELIT_KALKAN.yay) r.k = "blok";
+      break;
+    }
+    case "ayna": if (g.elf === 1) r.k = "yansit"; break;
+    case "golge": if (g.elf === 2) r.k = "gec"; break;
+    case "atilgan": if (g.elf === 3) r.c = 2; break;
+  }
+  return r;
+}
+// Süzme sonucunun uygulanması: söner (kıvılcım) ya da yansır (kurucuda düşman mermisi, istemcide olay)
+function elitMermiSondur(g, p, k) {
+  game.particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.25, color: k === "yansit" ? "#e5e7eb" : "#93c5fd" });
+  for (let i = 0; i < 6; i++) {
+    const a = elitRnd(`${Math.round(p.x)}|${Math.round(p.y)}`, i) * Math.PI * 2;
+    game.particles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, life: 0.3, color: k === "yansit" ? "#ffffff" : "#60a5fa" });
+  }
+  if (typeof audio !== "undefined" && audio.hit) audio.hit();
+  if (k !== "yansit") return;
+  const now = performance.now();
+  if (now - (g._yansitSon || 0) < 400) return;
+  g._yansitSon = now;
+  if (typeof online !== "undefined" && online.mode === "client") {
+    if (typeof g._idx === "number") online.pendingEvents.push({ type: "yansit", x: Math.round(g.x), y: Math.round(g.y), gi: g._idx, by: online.uid });
+  } else {
+    elitYansitMermisi(g, game.player.x, game.player.y);
+  }
+}
+function elitYansitMermisi(g, hx, hy) {
+  const a = Math.atan2(hy - g.y, hx - g.x), sp = 170;
+  game.enemyProjectiles.push({ x: g.x, y: g.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 3, isBoss: false, yansima: true });
+}
+// Kurucu: istemcinin "yansit" olayı
+function elitYansitOlayi(ev) {
+  const g = typeof hayaletBul === "function" ? hayaletBul(ev.gi) : null;
+  if (!g || g.elit !== "ayna" || g.elf !== 1) return;
+  const now = performance.now();
+  if (now - (g._yansitSon || 0) < 400) return;
+  g._yansitSon = now;
+  const rp = online.remotePlayers && online.remotePlayers[ev.by];
+  const hx = rp && Number.isFinite(rp.x) ? rp.x : game.player.x, hy = rp && Number.isFinite(rp.y) ? rp.y : game.player.y;
+  elitYansitMermisi(g, hx, hy);
+}
+// Otomatik hedef bunu atlar (gölge görünmezken hedef olmaz)
+function elitHedefDisi(g) { return g.elit === "golge" && g.elf === 2; }
+
+// ---- Ağ: kurucu paketler, istemci uygular ----
+function elitPaketle(g, o) {
+  const d = ELIT_TUR[g.elit];
+  if (!d) return;
+  o.el = d.no; o.ef = g.elf || 0;
+  if (g.elit === "kalkanli" || g.elit === "atilgan") o.ex = Math.round((g.elaci || 0) * 100);
+  else if (g.elit === "isinlanan" && Number.isFinite(g.elmx)) { o.ex = Math.round(g.elmx); o.ey = Math.round(g.elmy); }
+}
+function elitIstemciUygula(g, s) {
+  const tur = Number.isFinite(s.el) ? ELIT_NO_TUR[s.el] : null;
+  if (!tur) { if (g.elit) { delete g.elit; delete g.temassiz; delete g.totem; } return; }
+  const d = ELIT_TUR[tur], yeni = g.elit !== tur;
+  g.elit = tur; g.totem = tur === "totem"; g.temassiz = !!d.temassiz;
+  if (g.elf !== (s.ef || 0)) g._elfT = performance.now();
+  g.elf = s.ef || 0;
+  if (tur === "kalkanli" || tur === "atilgan") g.elaci = (s.ex || 0) / 100;
+  g.elmx = tur === "isinlanan" && Number.isFinite(s.ex) ? s.ex : undefined;
+  g.elmy = tur === "isinlanan" && Number.isFinite(s.ey) ? s.ey : undefined;
+  if (tur === "totem") g.r = 22;
+  else if (tur === "mini") g.r = 14;
+  else g.r = 26;
+  if (yeni && !d.yardimci) elitBanner(tur);
+}
+
+// ---- Çizim ----
+// KAR2: Dünya Turu'nda sekiz elit türün (totem ve bölünenin küçüğü hariç) o ülkeye özel resmi (elit-<tür>-<kod küçük>); resim listede yoksa ya da henüz
+// yüklenmediyse (gorsel() ülkenin resimlerini tembel yükler) genel resim. Klasik oyunda hiç ülke resmi istenmez. Ağ paketine alan eklenmez: ülke kodu zaten bilinir.
+function elitResimAnahtari(g) {
+  const d = g.elit && ELIT_TUR[g.elit];
+  if (!d) return null;
+  if (!d.yardimci && typeof game !== "undefined" && game.dunyaTuru && typeof olumUlkeKodu === "function") {
+    const kod = olumUlkeKodu();
+    const k = kod ? `${d.resim}-${kod.toLowerCase()}` : null;
+    if (k && typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && GORSEL_LISTESI[k] && typeof gorsel === "function" && gorsel(k)) return k;
+  }
+  return d.resim;
+}
+function elitAlfa(g) {
+  if (g.elit !== "golge") return 1;
+  const now = performance.now();
+  if (g.elf === 2) return 0.04;
+  if (g.elf === 1) return 1 - 0.96 * Math.min(1, (now - (g._elfT || now)) / (ELIT_GOLGE.uyari * 1000));
+  return 1;
+}
+function elitGorunur(g, pay = 200) {
+  const c = game.camera;
+  return g.x > c.x - pay && g.x < c.x + game.W + pay && g.y > c.y - pay && g.y < c.y + game.H + pay;
+}
+// Hayaletlerin altında: şifa halkası, ışınlanma işareti, atılış çizgisi, gölge, totem bağı
+function elitAltCiz(ctx) {
+  if (!game || !game.ghosts) return;
+  const now = performance.now();
+  for (const g of game.ghosts) {
+    if (!g.elit || !elitGorunur(g)) continue;
+    if (g.elit === "sifaci") {
+      const R = ELIT_SIFACI.yaricap;
+      const gr = ctx.createRadialGradient(g.x, g.y + 10, R * 0.2, g.x, g.y + 10, R);
+      gr.addColorStop(0, "rgba(74, 222, 128, 0.05)"); gr.addColorStop(1, "rgba(74, 222, 128, 0.26)");
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(g.x, g.y + 10, R, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.strokeStyle = "rgba(134, 239, 172, 0.9)"; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.lineDashOffset = -now / 60;
+      ctx.beginPath(); ctx.arc(g.x, g.y + 10, R, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    } else if (g.elit === "isinlanan" && g.elf === 1 && Number.isFinite(g.elmx)) {
+      const nb = 1 + 0.08 * Math.sin(now / 90), w = 130 * nb, h = w * 0.75;
+      ctx.save(); ctx.globalAlpha = 0.9;
+      if (!gorselKutuya(ctx, "elit-isaret", g.elmx - w / 2, g.elmy - h / 2, w, h)) {
+        ctx.strokeStyle = "#e879f9"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(g.elmx, g.elmy, 50 * nb, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.setLineDash([8, 8]); ctx.strokeStyle = "rgba(232, 121, 249, 0.6)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(g.elmx, g.elmy); ctx.stroke(); ctx.restore();
+    } else if (g.elit === "atilgan" && g.elf === 1) {
+      const L = 420, W = 44, a = g.elaci || 0, p = 0.5 + 0.5 * Math.sin(now / 70);
+      ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(a);
+      ctx.fillStyle = `rgba(239, 68, 68, ${0.18 + 0.22 * p})`; ctx.fillRect(0, -W / 2, L, W);
+      ctx.strokeStyle = `rgba(254, 202, 202, ${0.6 + 0.3 * p})`; ctx.lineWidth = 3; ctx.strokeRect(0, -W / 2, L, W);
+      ctx.fillStyle = "rgba(254, 226, 226, 0.85)";
+      for (let x = 40; x < L; x += 70) { ctx.beginPath(); ctx.moveTo(x, -10); ctx.lineTo(x + 18, 0); ctx.lineTo(x, 10); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+    } else if (g.elit === "golge" && g.elf >= 1) {
+      ctx.save(); ctx.fillStyle = `rgba(30, 20, 60, ${g.elf === 2 ? 0.55 : 0.3})`;
+      ctx.beginPath(); ctx.ellipse(g.x, g.y + 22, 30, 9, 0, 0, Math.PI * 2); ctx.fill();
+      if (g.elf === 2) { ctx.strokeStyle = "rgba(167, 139, 250, 0.5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(g.x, g.y + 22, 30 + 5 * Math.sin(now / 160), 9, 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.restore();
+    } else if (g.elit === "cagiran") {
+      const totem = game.ghosts.find((o) => o.totem && o.elSahip === g.id);
+      if (totem) {
+        ctx.save(); ctx.strokeStyle = `rgba(192, 132, 252, ${g.elf === 1 ? 0.9 : 0.35})`; ctx.lineWidth = g.elf === 1 ? 4 : 2; ctx.setLineDash([6, 8]);
+        ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(totem.x, totem.y); ctx.stroke(); ctx.restore();
+      }
+    }
+  }
+}
+// Hayaletlerin üstünde: kalkan, ayna parlaması
+function elitUstCiz(ctx) {
+  if (!game || !game.ghosts) return;
+  const now = performance.now();
+  for (const g of game.ghosts) {
+    if (!g.elit || !elitGorunur(g)) continue;
+    if (g.elit === "kalkanli") {
+      const a = g.elaci || 0, bx = g.x + Math.cos(a) * 36, by = g.y + Math.sin(a) * 36 - 2;
+      ctx.save();
+      if (!gorselKutuya(ctx, "elit-kalkan", bx - 30, by - 30, 60, 60)) {
+        ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.arc(bx, by, 28, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = "rgba(147, 197, 253, 0.8)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(g.x, g.y - 2, 44, a - ELIT_KALKAN.yay, a + ELIT_KALKAN.yay); ctx.stroke();
+      ctx.restore();
+    } else if (g.elit === "ayna" && g.elf >= 1) {
+      const ac = g.elf === 1, titre = g.elf === 2 ? (Math.floor(now / 70) % 2 ? 1 : 0.35) : 1;
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      const R = 54, gr = ctx.createRadialGradient(g.x, g.y - 2, 8, g.x, g.y - 2, R);
+      gr.addColorStop(0, `rgba(255,255,255,${(ac ? 0.55 : 0.3) * titre})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(g.x, g.y - 2, R, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = `rgba(241, 245, 249, ${(ac ? 0.95 : 0.6) * titre})`; ctx.lineWidth = ac ? 4 : 2;
+      ctx.beginPath(); ctx.arc(g.x, g.y - 2, 40 + (ac ? 3 * Math.sin(now / 100) : 0), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    } else if (g.elit === "cagiran" && g.elf === 1) {
+      ctx.save(); ctx.strokeStyle = "rgba(192, 132, 252, 0.9)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(g.x, g.y - 2, 36 + 6 * Math.sin(now / 60), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+  }
+}
+
+// ---- Doğuş bandı (ad + simge + tek satır ipucu) ----
+let _elitBantZamani = 0;
+// DON2: bandın biçim sayfası ve öğesi sayfa açılırken bir kez kurulur. Eskiden ilk elit doğduğu KAREDE belgeye yeni bir
+// biçim sayfası ekleniyor (tarayıcı bütün sayfanın biçimini baştan hesaplar) ve hemen ardından yerleşim zorlanıyordu:
+// her oyunda ilk elitte belirgin bir takılma. Kurulamazsa (belge henüz yok) elitBanner ilk çağrıda yine kurar.
+function elitBantKur() {
+  if (typeof document === "undefined" || !document.head || !document.body) return null;
+  if (!document.getElementById("elit-bant-stil")) {
+    const st = document.createElement("style");
+    st.id = "elit-bant-stil";
+    st.textContent = `#elit-bant{position:fixed;top:calc(78px + env(safe-area-inset-top,0px));inset-inline:12px;margin-inline:auto;width:max-content;max-width:calc(100vw - 24px);
+    z-index:30;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;color:#fff;font:800 15px Nunito,"Baloo Bhaijaan 2",sans-serif;
+    background:linear-gradient(90deg,rgba(124,58,237,.94),rgba(190,24,93,.94));border:2px solid #fde047;box-shadow:0 4px 16px rgba(0,0,0,.45);
+    opacity:0;transform:translateY(-12px);transition:opacity .25s,transform .25s}
+    #elit-bant.show{opacity:1;transform:none}
+    #elit-bant .eb-ik{font-size:26px;line-height:1}#elit-bant .eb-ip{font-weight:700;font-size:13px;opacity:.92}
+    @media (prefers-reduced-motion:reduce){#elit-bant{transition:none}}`;
+    document.head.appendChild(st);
+  }
+  let el = document.getElementById("elit-bant");
+  if (!el) { el = document.createElement("div"); el.id = "elit-bant"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  return el;
+}
+try { elitBantKur(); } catch (e) { /* belge hazır değil: ilk bantta kurulur */ }
+function elitBanner(tur) {
+  const d = ELIT_TUR[tur];
+  if (!d || d.yardimci || typeof document === "undefined") return;
+  const now = performance.now();
+  if (now - _elitBantZamani < 600) return;
+  _elitBantZamani = now;
+  const el = elitBantKur();
+  if (!el) return;
+  el.innerHTML = "";
+  const ik = document.createElement("span"); ik.className = "eb-ik"; ik.textContent = d.icon;
+  const ad = document.createElement("span"); ad.className = "eb-ad"; ad.textContent = `${t("⚔ ELİT")}: ${elitAd(tur)}`;
+  const ip = document.createElement("span"); ip.className = "eb-ip"; ip.textContent = elitIpucu(tur);
+  el.append(ik, ad, ip);
+  // DON2: geçişin başlaması için yerleşim zorlanmaz (void el.offsetWidth oyun karesinde eşzamanlı yerleşimdi);
+  // "show" bir sonraki karede eklenir, tarayıcı gizli hâli arada kendisi hesaplamış olur.
+  const goster = () => el.classList.add("show");
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(goster); else goster();
+  clearTimeout(elitBanner._z);
+  elitBanner._z = setTimeout(() => el.classList.remove("show"), 2800);
+  if (typeof audio !== "undefined" && audio.bigGhost) { try { audio.bigGhost(game.player ? game.player.x : 0, game.player ? game.player.y : 0, false); } catch (e) { /* ses yok */ } }
+}

@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""Hayalet Avcıları — Dünya Turu müzik kesim hattı (3.14.0)
+"""Hayalet Avcıları — Dünya Turu müzik kesim hattı (3.15.0)
 
-Suno'nun (sunoapi.org) bir istekte verdiği iki parçayı ölçer, birini seçer ve oyunun iki dosyasını üretir:
-  www/muzik/<KOD>-dongu.ogg  27–34 sn'lik, ek yeri duyulmayan döngü (dosyanın başında ve sonunda 0,1 sn pay)
-  www/muzik/<KOD>-giris.ogg  ~5 sn'lik teaser: parçanın en canlı ~4 sn'si ve 1,2 sn sönüş
-Ölçümler araclar/muzik-kayit.json'a, oyunun okuduğu kesim değerleri www/ulke-muzikleri.js'e yazılır.
+Her ülke için iki sürüm (Suno "Aksiyon 2" kümesi): iki parçanın İKİSİ de işlenir, oyun girişte birini çalar
+(ilk seçim rastgele, sonraki girişte diğeri; bkz. www/muzik.js). Her sürüm için iki dosya üretilir:
+  www/muzik/<KOD>-<N>-dongu.ogg  27–34 sn'lik, ek yeri duyulmayan döngü (dosyanın başında ve sonunda 0,1 sn pay)
+  www/muzik/<KOD>-<N>-giris.ogg  ~5 sn'lik teaser: parçanın en canlı ~4 sn'si ve 1,2 sn sönüş      (N = 1, 2)
+Girdi: mp3 ya da tarayıcı kaydı (.webm, Opus 48 kHz) — ffmpeg ne okuyorsa.
+Ölçümler araclar/muzik-kayit.json'a (ülke başına `surumler` listesi), oyunun okuduğu kesim değerleri
+www/ulke-muzikleri.js'e (`KOD: { surumler: [ {dongu, bas, son, giris, girisSure, tempo}, … ] }`) yazılır.
+--sec verilirse eski tek sürümlü kip (<KOD>-dongu.ogg, <KOD>-giris.ogg) çalışır; yalnız geriye dönük uyum içindir.
 Yöntem: docs/superpowers/specs/2026-10-24-hayalet-ulke-muzikleri-design.md §5. Yalnız numpy + ffmpeg.
 
   python3 hayalet-avcilari/araclar/muzik_kes.py --sina
   python3 hayalet-avcilari/araclar/muzik_kes.py olc <mp3>…
   python3 hayalet-avcilari/araclar/muzik_kes.py isle --kod KOD --gorev GÖREV [--kredi KALAN] [--sec 1|2]
-        [--dinleme KLASÖR] [--kok KÖK] <parça-1.mp3> [<parça-2.mp3>]
+        [--dinleme KLASÖR] [--kok KÖK] <parça-1.webm> [<parça-2.webm>]
+    örnek: isle --kod TR --gorev suno-aksiyon2-2026-11 TR-1.webm TR-2.webm
   python3 hayalet-avcilari/araclar/muzik_kes.py yaz [--kok KÖK]
 """
 import json
@@ -324,15 +329,27 @@ def kayit_yaz(kok, kayit):
         f.write('\n')
 
 
+def oyun_girdisi(d, dosyalar=None):
+    """Bir sürümün oyun satırı ({dongu, bas, son, giris, girisSure, tempo})."""
+    dosyalar = dosyalar or d['dosyalar']
+    return (f'{{ dongu: "{dosyalar["dongu"]}", bas: {d["bas"]}, son: {d["son"]}, '
+            f'giris: "{dosyalar["giris"]}", girisSure: {d["girisSure"]}, tempo: {d["tempo"]} }}')
+
+
 def oyun_verisi_yaz(kok, kayit):
-    """www/ulke-muzikleri.js: oyunun okuduğu kesim değerleri (elle düzenlenmez)."""
+    """www/ulke-muzikleri.js: oyunun okuduğu kesim değerleri (elle düzenlenmez). Sürümlü kayıt `surumler` listesi,
+    eski tek sürümlü kayıt eski düz biçim olarak yazılır (oyun ikisini de okur)."""
     satirlar = []
     for kod in sorted(kayit):
         k = kayit[kod]
-        satirlar.append(f'  {kod}: {{ dongu: "{k["dosyalar"]["dongu"]}", bas: {k["bas"]}, son: {k["son"]}, '
-                        f'giris: "{k["dosyalar"]["giris"]}", girisSure: {k["girisSure"]}, tempo: {k["tempo"]} }},')
-    metin = ('/* HAYALET AVCILARI — DÜNYA TURU MÜZİKLERİ (3.14.0). araclar/muzik_kes.py üretir; elle düzenlenmez.\n'
-             '   bas/son: döngünün loopStart/loopEnd değeri (sn); girisSure: teaser süresi. Ek tasarım §7. */\n'
+        if k.get('surumler'):
+            ic = ',\n'.join(f'      {oyun_girdisi(v)}' for v in k['surumler'])
+            satirlar.append(f'  {kod}: {{ surumler: [\n{ic},\n  ] }},')
+        else:
+            satirlar.append(f'  {kod}: {oyun_girdisi(k)},')
+    metin = ('/* HAYALET AVCILARI — DÜNYA TURU MÜZİKLERİ (3.15.0). araclar/muzik_kes.py üretir; elle düzenlenmez.\n'
+             '   bas/son: döngünün loopStart/loopEnd değeri (sn); girisSure: teaser süresi. Ülke başına ya da tek giriş\n'
+             '   (eski biçim) ya da `surumler` listesi (iki sürüm; oyun girişte sırayla çalar). Ek tasarım §7. */\n'
              'window.ULKE_MUZIKLERI = {\n' + '\n'.join(satirlar) + ('\n' if satirlar else '') + '};\n')
     yol = os.path.join(kok, 'www', 'ulke-muzikleri.js')
     os.makedirs(os.path.dirname(yol), exist_ok=True)
@@ -341,7 +358,8 @@ def oyun_verisi_yaz(kok, kayit):
 
 
 def suno_kaydi(dosya):
-    """Parçanın klasöründeki suno.mjs kaydından parça kimliği ve etiketleri (varsa)."""
+    """Parçanın klasöründeki suno.mjs kaydından parça kimliği ve etiketleri (varsa). Dosya etiketi (ID3) okunmaz:
+    tarayıcı kaydı (.webm) gibi kayıt dışı girdilerde sessizce boş döner."""
     yol = os.path.join(os.path.dirname(os.path.abspath(dosya)), 'kayit.json')
     try:
         with open(yol, encoding='utf-8') as f:
@@ -349,7 +367,7 @@ def suno_kaydi(dosya):
         for p in k.get('parcalar', []):
             if p.get('dosya') == os.path.basename(dosya):
                 return {'id': p.get('id'), 'etiketler': p.get('etiketler')}
-    except (OSError, ValueError):
+    except (OSError, ValueError, AttributeError, TypeError):
         pass
     return {}
 
@@ -422,7 +440,18 @@ def islenmis_yaz(A, olcum, hedef_dongu, hedef_giris):
     return {**en['bilgi'], 'girisSure': round(len(en['g']) / SR, 4), 'P': en['P'], 'ekOrani': round(en['oran'], 3)}
 
 
+def eski_dosyalari_sil(muzik, kod):
+    """Sürümlü kayıt yazılınca ülkenin eski tek sürümlü dosyalarını (ve varsa aynı kalıptaki mp3 dinleme kopyalarını) siler."""
+    for ad in (f'{kod}-dongu.ogg', f'{kod}-giris.ogg', f'{kod}-dongu.mp3', f'{kod}-giris.mp3'):
+        try:
+            os.remove(os.path.join(muzik, ad))
+        except FileNotFoundError:
+            pass
+
+
 def isle(kod, gorev, parcalar, kok=KOK, kredi=None, sec=None, dinleme=None):
+    """İki parça verilir ve --sec yoksa İKİSİ de işlenir (sürümlü kayıt: <KOD>-1-*, <KOD>-2-*). --sec ya da tek parça:
+    eski tek sürümlü kip (seçilen parça <KOD>-dongu.ogg / <KOD>-giris.ogg)."""
     if not re.fullmatch(r'[A-Z]{2}', kod or ''):
         raise ValueError('kod iki büyük harf olmalı (ISO 3166-1)')
     olcumler, sesler = [], []
@@ -431,11 +460,34 @@ def isle(kod, gorev, parcalar, kok=KOK, kredi=None, sec=None, dinleme=None):
         o.update(suno_kaydi(p))
         olcumler.append(o)
         sesler.append(A)
+    muzik = os.path.join(kok, 'www', 'muzik')
+    os.makedirs(muzik, exist_ok=True)
+
+    def temizle(x):
+        x['dongu'] = {k: v for k, v in x['dongu'].items() if k not in ('basOrnek', 'ornek')}
+
+    if sec is None and len(olcumler) == 2:
+        surumler = []
+        for i, (o, A) in enumerate(zip(olcumler, sesler), 1):
+            bilgi = islenmis_yaz(A, o, os.path.join(muzik, f'{kod}-{i}-dongu.ogg'), os.path.join(muzik, f'{kod}-{i}-giris.ogg'))
+            P = bilgi.pop('P')
+            surumler.append({
+                **bilgi, 'surum': i, 'parca': o,
+                'dosyalar': {'dongu': f'muzik/{kod}-{i}-dongu.ogg', 'giris': f'muzik/{kod}-{i}-giris.ogg'},
+                'bas': round(P / SR, 4), 'son': round((P + int(round(o['dongu']['uzunluk'] * SR))) / SR, 5), 'tempo': o['tempo'],
+            })
+        for v in surumler:
+            temizle(v['parca'])
+        eski_dosyalari_sil(muzik, kod)
+        kayit = kayit_oku(kok)
+        kayit[kod] = {'gorev': gorev, 'surumler': surumler, 'kredi': {'kalan': kredi} if kredi is not None else {}}
+        kayit_yaz(kok, kayit)
+        oyun_verisi_yaz(kok, kayit)
+        return kayit[kod]
+
     secilen = sec if sec else 1 + int(np.argmax([o['puan'] for o in olcumler]))
     if not 1 <= secilen <= len(olcumler):
         raise ValueError(f'--sec 1..{len(olcumler)} olmalı')
-    muzik = os.path.join(kok, 'www', 'muzik')
-    os.makedirs(muzik, exist_ok=True)
     if dinleme:
         os.makedirs(dinleme, exist_ok=True)
         for i, (o, A) in enumerate(zip(olcumler, sesler), 1):
@@ -444,7 +496,14 @@ def isle(kod, gorev, parcalar, kok=KOK, kredi=None, sec=None, dinleme=None):
     bilgi = islenmis_yaz(sesler[secilen - 1], o, os.path.join(muzik, f'{kod}-dongu.ogg'), os.path.join(muzik, f'{kod}-giris.ogg'))
     P = bilgi.pop('P')
     for x in olcumler:
-        x['dongu'] = {k: v for k, v in x['dongu'].items() if k not in ('basOrnek', 'ornek')}
+        temizle(x)
+    # tek sürümlü kip: aynı ülkenin eski sürümlü dosyaları kalmasın
+    for i in (1, 2):
+        for t in ('dongu', 'giris'):
+            try:
+                os.remove(os.path.join(muzik, f'{kod}-{i}-{t}.ogg'))
+            except FileNotFoundError:
+                pass
     kayit = kayit_oku(kok)
     kayit[kod] = {
         'gorev': gorev, 'secilen': secilen, 'parcalar': olcumler, **bilgi,
@@ -513,11 +572,11 @@ def sina():
         mp3_yaz(x1, p1)
         mp3_yaz(x2, p2)
         kok = os.path.join(gecici, 'kok')
-        k = isle('XX', 'sina-gorevi', [p1, p2], kok=kok, kredi=100.0)
+        k = isle('XX', 'sina-gorevi', [p1, p2], kok=kok, kredi=100.0, sec=1)  # eski tek sürümlü kip
         o1, o2 = k['parcalar']
         s_('1. parçanın temposu 128 ± 1', abs(o1['tempo'] - 128) <= 1, o1['tempo'])
         s_('2. parçanın temposu 112 ± 1', abs(o2['tempo'] - 112) <= 1, o2['tempo'])
-        s_('puanı yüksek 1. parça seçilir', k['secilen'] == 1, k['secilen'])
+        s_('tek sürümlü kip: --sec 1 seçilir; 1. parçanın puanı daha yüksek', k['secilen'] == 1 and o1['puan'] >= o2['puan'], (k['secilen'], o1['puan'], o2['puan']))
         d = o1['dongu']
         s_('döngü 64 vuruş', d['vurus'] == 64, d['vurus'])
         s_('döngü uzunluğu 30,0 sn (en çok vuruşun %1\'i fark)', abs(d['uzunluk'] - 30.0) <= 0.01 * 60 / 128, d['uzunluk'])
@@ -554,6 +613,37 @@ def sina():
            0.1 <= veri.get('bas', 0) <= 0.12 and abs(veri.get('son', 0) - veri.get('bas', 0) - d['uzunluk']) <= 0.0001, veri)
         s_('kayıtta çözülmüş ek yeri oranı ≤ 1', isinstance(k.get('ekOrani'), float) and k['ekOrani'] <= 1, k.get('ekOrani'))
         s_('kayıt kredi ve görevi tutar', k.get('kredi', {}).get('kalan') == 100.0 and k.get('gorev') == 'sina-gorevi', k.get('kredi'))
+
+        # ---- iki sürümlü yazım: 2. girdi tarayıcı kaydı (webm, Opus 48 kHz stereo 192 kbps) ----
+        w2 = os.path.join(gecici, 'parca-2.webm')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-',
+                        '-c:a', 'libopus', '-b:a', '192k', w2], input=np.ascontiguousarray(x2, np.float32).tobytes(), check=True)
+        muz = os.path.join(kok, 'www', 'muzik')
+        # önceden tek sürümlü dosyalar (XX-dongu.ogg, XX-giris.ogg) yukarıdan duruyor: sürümlü yazım bunları silmeli
+        eski_var = all(os.path.exists(os.path.join(muz, f'XX-{t}.ogg')) for t in ('dongu', 'giris'))
+        s_('sürümlü yazımdan önce eski tek sürümlü dosyalar duruyor', eski_var)
+        k2 = isle('XX', 'sina-iki-surum', [p1, w2], kok=kok, kredi=90.0)
+        dosyalar = [os.path.join(muz, f'XX-{n}-{t}.ogg') for n in (1, 2) for t in ('dongu', 'giris')]
+        s_('4 ogg dosyası yazıldı (XX-1/2-dongu/giris)', all(os.path.getsize(d) > 1000 for d in dosyalar if os.path.exists(d)) and all(os.path.exists(d) for d in dosyalar))
+        s_('eski tek sürümlü dosyalar silindi', not any(os.path.exists(os.path.join(muz, f'XX-{t}.ogg')) for t in ('dongu', 'giris')))
+        sv = k2.get('surumler', [])
+        s_('kayıtta 2 sürüm; her birinde bas/son/girisSure/tempo var',
+           len(sv) == 2 and all(all(isinstance(v.get(a), (int, float)) for a in ('bas', 'son', 'girisSure', 'tempo')) for v in sv), sv and [list(v) for v in sv])
+        s_('webm girdisi (2. sürüm) tempo 112 ± 1', len(sv) == 2 and abs(sv[1]['tempo'] - 112) <= 1, sv and sv[1].get('tempo'))
+        s_('webm sürümünün döngüsü 27–34 sn', len(sv) == 2 and 27 <= sv[1]['son'] - sv[1]['bas'] <= 34, sv and (sv[1]['bas'], sv[1]['son']))
+        d1 = coz(os.path.join(muz, 'XX-1-dongu.ogg'), SR, 2)
+        s_('1. sürüm döngüsünde ses düzeyi −18 ± 0,5 LUFS', len(sv) == 2 and abs(ses_duzeyi(d1[int(sv[0]['bas'] * SR):int(sv[0]['son'] * SR)])[0] + 18) <= 0.5)
+        kayit_dosya = kayit_oku(kok).get('XX', {})
+        s_('muzik-kayit.json\'da XX için surumler listesi (2)', len(kayit_dosya.get('surumler', [])) == 2)
+        r = subprocess.run(['node', '-e', 'global.window={};require(process.argv[1]);console.log(JSON.stringify(window.ULKE_MUZIKLERI))', js],
+                           capture_output=True, text=True)
+        v2 = json.loads(r.stdout or '{}').get('XX', {})
+        sl = v2.get('surumler', [])
+        yeni_tur = len(sl) == 2 and all(isinstance(q.get(a), str) for q in sl for a in ('dongu', 'giris')) and \
+            all(isinstance(q.get(a), (int, float)) for q in sl for a in ('bas', 'son', 'girisSure', 'tempo'))
+        s_('ulke-muzikleri.js yeni biçim: XX: { surumler: [ {dongu, bas, son, giris, girisSure, tempo} ×2 ] }', yeni_tur and 'dongu' not in v2, v2)
+        s_('ulke-muzikleri.js adresleri XX-1/XX-2 dosyalarını gösterir',
+           len(sl) == 2 and sl[0]['dongu'] == 'muzik/XX-1-dongu.ogg' and sl[1]['giris'] == 'muzik/XX-2-giris.ogg', sl)
     except Exception as e:  # noqa: BLE001 — sınama akışı yarıda kalırsa raporla
         sonuclar.append(f'✗ akış yarıda kaldı: {type(e).__name__}: {e}')
     finally:
@@ -603,7 +693,11 @@ def main(argv):
         k = isle(secenek['kod'], secenek['gorev'], dosyalar, kok=kok,
                  kredi=float(secenek['kredi']) if 'kredi' in secenek else None,
                  sec=int(secenek['sec']) if 'sec' in secenek else None, dinleme=secenek.get('dinleme'))
-        print(json.dumps({x: k[x] for x in ('secilen', 'tempo', 'bas', 'son', 'girisSure', 'lufs', 'tepe', 'sinirlayici')}, ensure_ascii=False))
+        if k.get('surumler'):
+            for v in k['surumler']:
+                print(json.dumps({'surum': v['surum'], **{x: v[x] for x in ('tempo', 'bas', 'son', 'girisSure', 'lufs', 'tepe', 'sinirlayici')}}, ensure_ascii=False))
+        else:
+            print(json.dumps({x: k[x] for x in ('secilen', 'tempo', 'bas', 'son', 'girisSure', 'lufs', 'tepe', 'sinirlayici')}, ensure_ascii=False))
         return 0
     raise SystemExit(f'bilinmeyen komut: {komut}')
 

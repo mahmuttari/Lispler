@@ -44,8 +44,9 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🎬 Out of lives on the World Tour? Watch an ad and carry on where you left off (3 times per game).
-🐊 Crocodiles now lurk in the water: linger on the shore and they may bite!
-🌉 Swaying rope bridges over the lakes: cross quickly, linger in the middle and you'll fall in!
-🐾 Pets are here: take a cat, dog or bird along and fight ghosts together!
-🌿 Hide in bushes where ghosts can't see you; ghosts no longer spawn right next to you.
+🚜 New: 10 vehicles! Tank, light jeep, vacuum truck, walking robot, hovercraft and sidecar bike.
+🚁 Flying vehicles from level 4: helicopter, blimp, jetpack and magic carpet.
+🔫 Unique 3D weapons, signature shots and 3-tier super shots for every hunter.
+👹 Tougher bosses with phase shields and rage; vehicles only wear down when hit.
+🌋 Smooth lava, fire and water; lively creatures, delicate fireworks, new sounds.
+🎵 Refreshed country music, new menu buttons and a title poster.

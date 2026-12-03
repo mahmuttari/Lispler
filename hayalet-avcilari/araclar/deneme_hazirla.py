@@ -1,0 +1,195 @@
+# Deneme yayını için www kopyası: kodla yüklenen görseller tek pakete, Firebase betikleri çıkarılır (yalnız kopya).
+import os, re, shutil, base64, json, sys
+KAYNAK = sys.argv[2] if len(sys.argv) > 2 else '/home/user/Lispler/hayalet-avcilari/www'
+HEDEF = sys.argv[1]
+shutil.rmtree(HEDEF, ignore_errors=True)
+shutil.copytree(KAYNAK, HEDEF)
+gd = os.path.join(HEDEF, 'gorsel')
+GERCEK = ('esya-', 'ui-', 'kart-', 'guc-', 'gel-')
+paket = {}
+for f in sorted(os.listdir(gd)):
+    if not f.endswith('.webp'): continue
+    k = f[:-5]
+    if k.startswith(GERCEK) or k in ('menu-arka', 'giris-kahraman'): continue
+    with open(os.path.join(gd, f), 'rb') as h:
+        paket[k] = 'data:image/webp;base64,' + base64.b64encode(h.read()).decode()
+    os.remove(os.path.join(gd, f))
+# Artifact tek dosya sınırı 16 MB: paket en çok ~7 MB'lık parçalara bölünür (gorsel-paket.js, gorsel-paket-2.js …)
+parcalar, simdiki, boy = [], {}, 0
+for k, v in paket.items():
+    if boy + len(v) > 7_000_000 and simdiki:
+        parcalar.append(simdiki); simdiki, boy = {}, 0
+    simdiki[k] = v; boy += len(v) + len(k) + 6
+if simdiki: parcalar.append(simdiki)
+PAKET_ADLARI = []
+for i, parca in enumerate(parcalar):
+    ad = 'gorsel-paket.js' if i == 0 else f'gorsel-paket-{i + 1}.js'
+    PAKET_ADLARI.append(ad)
+    with open(os.path.join(HEDEF, ad), 'w') as h:
+        h.write('window.GORSEL_PAKET=Object.assign(window.GORSEL_PAKET||{},' + json.dumps(parca, separators=(',', ':')) + ');\n')
+        h.write('window.__dp=(window.__dp||0)+1;(function(e){if(e)e.textContent=window.__dp+"/"+window.__dpN;})(document.getElementById("deneme-yukle-say"));\n')
+g = open(os.path.join(HEDEF, 'gorsel.js')).read()
+eski = 'im.src = `gorsel/${k}.webp`;'
+assert eski in g
+g = g.replace(eski, 'im.src = (window.GORSEL_PAKET && window.GORSEL_PAKET[k]) || `gorsel/${k}.webp`;')
+open(os.path.join(HEDEF, 'gorsel.js'), 'w').write(g)
+html = open(os.path.join(HEDEF, 'index.html')).read()
+html = re.sub(r'<script src="https://www\.gstatic\.com/[^"]+"></script>\n?', '', html)
+assert '<script src="gorsel/liste.js"></script>' in html
+# Sayfadaki <img src="gorsel/<ad>.webp"> (mağaza simgeleri uiSimgeHTML, hikâye kartları…) dosyası pakete gömülüp silinen
+# resmi isterse paketteki data: adresine yönlendirilir; sonradan eklenen etiketler MutationObserver ile yakalanır.
+COZUCU = ('<script>(function(){var P=function(s){var m=/(?:^|\\/)gorsel\\/([^\\/?#]+)\\.webp(?:[?#].*)?$/.exec(s||"");'
+          'return m&&window.GORSEL_PAKET&&window.GORSEL_PAKET[decodeURIComponent(m[1])];};'
+          'var d=function(i){var v=P(i.getAttribute("src"));if(v)i.setAttribute("src",v);};'
+          'var t=function(n){if(!n||n.nodeType!==1)return;if(n.tagName==="IMG")d(n);'
+          'if(n.querySelectorAll)n.querySelectorAll(\'img[src*="gorsel/"]\').forEach(d);};'
+          'new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes")d(m.target);'
+          'else m.addedNodes.forEach(t);});}).observe(document.documentElement,{subtree:true,childList:true,'
+          'attributes:true,attributeFilter:["src"]});t(document.documentElement);})();</script>\n')
+html = html.replace('<script src="gorsel/liste.js"></script>', ''.join(f'<script src="{ad}"></script>\n' for ad in PAKET_ADLARI) + COZUCU + '<script src="gorsel/liste.js"></script>')
+# Telefonda ~70 MB görsel paketi oyun kodundan önce yüklenir: yükleme bitene dek (DOMContentLoaded) dokunmayı engelleyen
+# ilerleme perdesi (yoksa BAŞLA'ya erken basılınca "welcomeContinue is not defined" çıkıyordu; kullanıcı, 2 Aralık 2026 akşamı)
+PERDE = ('<div id="deneme-yukle" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;'
+         'justify-content:center;gap:12px;background:#140a2c;color:#fff;font:600 18px system-ui,sans-serif">'
+         '<div style="font-size:44px">👻</div><div>Deneme yükleniyor…</div>'
+         '<div id="deneme-yukle-say" style="font-size:15px;opacity:.75">0/%d</div></div>'
+         '<script>window.__dpN=%d;document.addEventListener("DOMContentLoaded",function(){var e=document.getElementById("deneme-yukle");'
+         'if(e)e.remove();});</script>\n') % (len(PAKET_ADLARI), len(PAKET_ADLARI))
+_m = re.search(r'<body[^>]*>', html)
+html = html[:_m.end()] + '\n' + PERDE + html[_m.end():]
+open(os.path.join(HEDEF, 'index.html'), 'w').write(html)
+for gereksiz in ('service-worker.js',):
+    pass
+# Artifact sunucusu .glb uzantısını sunmuyor ve sürüm dosya sayısı sınırlı (en çok 509): denemede bütün GLB'ler tek pakete gömülü glTF
+# JSON olur (gorsel-paket.js sonuna window.MODEL_PAKET = {<anahtar>: glTF}); uc-avci.js yüklemeyi paketten parse ile yapar, paket
+# yoksa dosyayı ister. 17 GLB (5 temel + 12 karakter imza silahı) tek dosyaya iner. Oyunun kendisi (www/) GLB'yi kullanmaya devam eder.
+import struct as _st2, base64 as _b64
+_md = os.path.join(HEDEF, 'model')
+# AVC1: avcı GLB'leri (avci-<kod>.glb) uc-avci.js'teki AVCI_GLB listesinde adı geçenlerle sınırlı pakete girer (anahtar 'avci-<kod>'; uc-avci.js
+# yükleyicisi window.MODEL_PAKET['avci-<kod>']'u kendisi okur, metin değiştirmesi gerekmez). Listede olmayan avcı GLB'leri kopyadan silinir:
+# oyun onları açmaz, paket ve dosya sayısı boşuna şişmesin. Yeni model gelince AVCI_GLB'ye ad eklenmesi yeter, bu betik değişmez.
+_ujs = open(os.path.join(HEDEF, 'uc-avci.js'), encoding='utf-8').read()
+_ml = re.search(r'const AVCI_GLB = \{([^}]*)\};', _ujs)
+assert _ml, 'uc-avci.js AVCI_GLB listesi bulunamadı'
+assert 'window.MODEL_PAKET[ad]' in _ujs, 'uc-avci.js avcı GLB yükleyicisi paketi okumuyor'
+AVCI_LISTE = set(re.findall(r'(\w+)\s*:\s*true', _ml.group(1)))
+# Kostüme göre ayrı dosyalar (AVCI_GLB_DOSYA: kinkin kostüm 2/3 -> avci-kinkin-blender) de pakete girer
+_md2 = re.search(r'const AVCI_GLB_DOSYA = \{(.*?)\};', _ujs, re.S)
+AVCI_DOSYA_EK = set(re.findall(r'"(avci-[\w-]+)"', _md2.group(1))) if _md2 else set()
+AVCI_PAKETTE = []
+if os.path.isdir(_md):
+    _mp = {}
+    for _f in sorted(os.listdir(_md)):
+        if not _f.endswith('.glb'): continue
+        if _f.startswith('avci-'):
+            if _f[len('avci-'):-4] not in AVCI_LISTE and _f[:-4] not in AVCI_DOSYA_EK:
+                os.remove(os.path.join(_md, _f)); continue
+            AVCI_PAKETTE.append(_f[:-4])
+        _veri = open(os.path.join(_md, _f), 'rb').read()
+        _uz = _st2.unpack_from('<I', _veri, 8)[0]; _o = 12; _js = None; _bin = b''
+        while _o < _uz:
+            _cl, _ct = _st2.unpack_from('<II', _veri, _o); _parca = _veri[_o + 8:_o + 8 + _cl]; _o += 8 + _cl
+            if _ct == 0x4E4F534A: _js = json.loads(_parca.decode('utf-8'))
+            elif _ct == 0x004E4942: _bin = _parca
+        if _js is None: continue
+        if _js.get('buffers'):
+            _js['buffers'][0]['uri'] = 'data:application/octet-stream;base64,' + _b64.b64encode(_bin).decode('ascii')
+        _mp[_f[len('silah-'):-4] if _f.startswith('silah-') else _f[:-4]] = _js  # ARC1: silah-<ad> anahtarı <ad>; öteki modeller (arac-tank) dosya adıyla
+        os.remove(os.path.join(_md, _f))
+    if _mp:
+        with open(os.path.join(HEDEF, PAKET_ADLARI[0]), 'a') as _h:
+            _h.write('window.MODEL_PAKET=' + json.dumps(_mp, separators=(',', ':')) + ';\n')
+        _uj = os.path.join(HEDEF, 'uc-avci.js'); _ut = open(_uj, encoding='utf-8').read()
+        _eski = 'return new Promise((coz, red) => _glbYukleyici.load(`./model/silah-${anahtar}.glb`, coz, undefined, red));'
+        assert _eski in _ut, 'uc-avci.js GLB yükleme satırı değişmiş'
+        _yeni = ('return new Promise((coz, red) => (window.MODEL_PAKET && window.MODEL_PAKET[anahtar]) ? '
+                 '_glbYukleyici.parse(JSON.stringify(window.MODEL_PAKET[anahtar]), "", coz, red) : _glbYukleyici.load(`./model/silah-${anahtar}.glb`, coz, undefined, red));')
+        open(_uj, 'w', encoding='utf-8').write(_ut.replace(_eski, _yeni))
+dosyalar = [os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs]
+dosyalar = [d for d in dosyalar if d != 'index.html']
+json.dump({d: d for d in sorted(dosyalar)}, open(os.path.join(os.path.dirname(HEDEF), 'deneme-files.json'), 'w'))
+print('avcı GLB pakette:', ', '.join(AVCI_PAKETTE) or '-', '(AVCI_GLB:', ', '.join(sorted(AVCI_LISTE)) + ')')
+print(len(paket), 'görsel pakette;', len(dosyalar), 'ek dosya; paket parçaları:', ', '.join(f'{ad} {os.path.getsize(os.path.join(HEDEF, ad)) / 1e6:.1f} MB' for ad in PAKET_ADLARI))
+# Artifact m4a sunmaz: sesler mp3'e çevrilir, kodda uzantı değiştirilir (yalnız kopya)
+import subprocess
+for r, _, fs in os.walk(os.path.join(HEDEF, 'sfx')):
+    for f in fs:
+        if f.endswith('.m4a'):
+            a = os.path.join(r, f); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-c:a', 'libmp3lame', '-b:a', '96k', a[:-4] + '.mp3'], check=True); os.remove(a)
+for js in os.listdir(HEDEF):
+    if js.endswith('.js'):
+        p = os.path.join(HEDEF, js); t = open(p).read()
+        if '.m4a' in t: open(p, 'w').write(t.replace('.m4a"', '.mp3"')); print('m4a→mp3:', js)
+# Takılma kaydedici (yalnız deneme; sayfanın db deposuna yazar, Claude okur; yayında capabilities {db, user} gerekir)
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'takilma-kaydi.js'), os.path.join(HEDEF, 'takilma-kaydi.js'))
+_ix = os.path.join(HEDEF, 'index.html'); _t = open(_ix, encoding='utf-8').read()
+if 'takilma-kaydi.js' not in _t:
+    _t = _t.replace('<script src="game.js"></script>', '<script src="game.js"></script>\n<script src="takilma-kaydi.js"></script>', 1)
+    open(_ix, 'w', encoding='utf-8').write(_t)
+# Tam güç kipi (yalnız deneme, kullanıcı 2 Aralık 2026): hasar almaz, 25 kat hasar; 💪 rozetiyle açılıp kapanır
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-guc.js'), os.path.join(HEDEF, 'deneme-guc.js'))
+if 'deneme-guc.js' not in _t:
+    open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="takilma-kaydi.js"></script>', '<script src="takilma-kaydi.js"></script>\n<script src="deneme-guc.js"></script>', 1))
+# Otomatik oynatıcı (yalnız deneme, OTO1): 🤖 düğmesi; menüden başlar, kendi kendine oynar, sınama kaydını takilma belgesine yazar
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-oto.js'), os.path.join(HEDEF, 'deneme-oto.js'))
+_t = open(_ix, encoding='utf-8').read()
+if 'deneme-oto.js' not in _t:
+    open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="deneme-guc.js"></script>', '<script src="deneme-guc.js"></script>\n<script src="deneme-oto.js"></script>', 1))
+# Tam işlev sınaması (yalnız deneme): sol üstte 🧪 Sına düğmesi; oyunun bütün işlevlerini sırayla dener, rapor paneli gösterir
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-sinama.js'), os.path.join(HEDEF, 'deneme-sinama.js'))
+_t = open(_ix, encoding='utf-8').read()
+if 'deneme-sinama.js' not in _t:
+    open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="deneme-oto.js"></script>', '<script src="deneme-oto.js"></script>\n<script src="deneme-sinama.js"></script>', 1))
+# Artifact sürümü en çok 511 dosya taşır: denemede ElevenLabs oyun seslerinin (sfx/oyun) yalnız 1. sürümü kalır (-2 ... -12 hepsi silinir), ses-sentez.js
+# sürüm sayıları 1'e indirilir (oyunun kendisi 2-3 sürümü kullanır; deneme yalnız dinleme/akış içindir).
+import re as _re
+_so = os.path.join(HEDEF, 'sfx', 'oyun')
+if os.path.isdir(_so):
+    for _f in os.listdir(_so):
+        if _re.search(r'-([2-9]|\d{2,})\.(mp3|m4a)$', _f): os.remove(os.path.join(_so, _f))
+    _ss = os.path.join(HEDEF, 'ses-sentez.js'); _st = open(_ss, encoding='utf-8').read()
+    _bas = _st.find('const SES_DOSYALARI'); _son = _st.find('};', _bas)
+    if _bas >= 0 and _son > _bas:
+        _st = _st[:_bas] + _re.sub(r'(\w+): ([2-9]|\d{2,})\b', r'\1: 1', _st[_bas:_son]) + _st[_son:]
+        open(_ss, 'w', encoding='utf-8').write(_st)
+# ARC1: tank sesleri (8 dosya) dosya sınırına sığmaz: tek bir JS paketine gömülür (window.SES_PAKET, görsel paketinin sonunda); ses-sentez.js
+# dosyaYukle() önce pakete bakar (data: adresi fetch ile okunur). Dosyalar silinir, ek dosya sayısı artmaz.
+_ARAC_SES = ('aracRolanti', 'aracYuru', 'aracPalet', 'aracPaletB', 'aracAtis', 'aracVurus', 'aracAlarm', 'aracBin', 'aracIn', 'aracInfilak')
+if os.path.isdir(_so):
+    _sp = {}
+    for _ad in _ARAC_SES:
+        for _uz in ('mp3', 'm4a'):
+            _f = os.path.join(_so, f'{_ad}-1.{_uz}')
+            if os.path.exists(_f):
+                _sp[f'{_ad}-1'] = 'data:audio/' + ('mpeg' if _uz == 'mp3' else 'mp4') + ';base64,' + base64.b64encode(open(_f, 'rb').read()).decode()
+                os.remove(_f)
+                break
+    if _sp:
+        with open(os.path.join(HEDEF, PAKET_ADLARI[0]), 'a') as _h:
+            _h.write('window.SES_PAKET=' + json.dumps(_sp, separators=(',', ':')) + ';\n')
+        _ss = os.path.join(HEDEF, 'ses-sentez.js'); _st = open(_ss, encoding='utf-8').read()
+        _m = _re.search(r'await fetch\((\"sfx/oyun/\" \+ ad \+ \"-\" \+ n \+ \"\.(?:mp3|m4a)\")\)', _st)
+        assert _m, 'ses-sentez.js dosyaYukle fetch satırı değişmiş'
+        _st = _st.replace(_m.group(0), 'await fetch((window.SES_PAKET && window.SES_PAKET[ad + "-" + n]) || ' + _m.group(1) + ')')
+        open(_ss, 'w', encoding='utf-8').write(_st)
+# Fare sesleri (FSE1) 10'ar sürüm: denemede 3'er sürüm kalır (dosya sınırı; 2 Aralık 2026, ATS1/SLH1/YUZ1 sonrası 515 dosya)
+_sc = os.path.join(HEDEF, 'sfx', 'canli')
+if os.path.isdir(_sc):
+    for _f in os.listdir(_sc):
+        _m = _re.match(r'fare-(cik|kac)-(\d+)\.(mp3|m4a)$', _f)
+        if _m and int(_m.group(2)) > 3: os.remove(os.path.join(_sc, _f))
+    _gj = os.path.join(HEDEF, 'game.js'); _gt = open(_gj, encoding='utf-8').read()
+    if 'const FARE_SURUM = 10;' in _gt:
+        open(_gj, 'w', encoding='utf-8').write(_gt.replace('const FARE_SURUM = 10;', 'const FARE_SURUM = 3;', 1))
+# Hayvan sesleri (hy-<grup>-1|2) 2'şer sürüm: denemede 1 sürüm kalır (dosya sınırı; 3 Aralık 2026, MEN8 ui simgeleri sonrası 515 dosya)
+if os.path.isdir(_sc):
+    for _f in os.listdir(_sc):
+        _m = _re.match(r'hy-[a-z]+-(\d+)\.(mp3|m4a)$', _f)
+        if _m and int(_m.group(1)) > 1: os.remove(os.path.join(_sc, _f))
+    _hj = os.path.join(HEDEF, 'hayvanlar.js')
+    if os.path.exists(_hj):
+        _ht = open(_hj, encoding='utf-8').read()
+        _ht2 = _re.sub(r'const HAYVAN_SES_SURUM = \d+;', 'const HAYVAN_SES_SURUM = 1;', _ht, count=1)
+        if _ht2 != _ht: open(_hj, 'w', encoding='utf-8').write(_ht2)
+dosyalar =[os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs if f != 'index.html' or r != HEDEF]
+json.dump({d: d for d in sorted(dosyalar)}, open(os.path.join(os.path.dirname(HEDEF), 'deneme-files.json'), 'w'))

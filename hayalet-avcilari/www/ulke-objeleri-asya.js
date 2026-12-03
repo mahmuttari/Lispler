@@ -192,8 +192,9 @@ window.ULKE_OBJELERI = window.ULKE_OBJELERI || {};
       ctx.strokeStyle = koyu(toprak, 0.12); ctx.lineWidth = 1; for (let y = 8; y < h; y += 8) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y + 1); ctx.stroke(); }
       for (let y = 20; y < h; y += 34) { ctx.fillStyle = "#6b4a2a"; ctx.fillRect(0, y - 2.5, w, 5); ctx.fillStyle = "#1e7fd6"; ctx.fillRect(0, y - 1.3, w, 2.6); }   // ark (aynı mavi)
     });
-    for (let y = 26, j = 0; y < h + 4; y += 24, j++) for (let x = 14 + (j % 2) * 14; x < w - 6; x += 28) {
-      const taban = Math.min(y, h - 6), boy = Math.min(30, ustBosluk(B, x, taban) - 3);
+    // LAV3a: jitterli ızgara (satırlar kıvrılır, ağaçlar sapar, kenara doğru seyrelir); düzenli seçilen bahçe eski ızgarada
+    for (const k of window.ENGEL.izgaraNoktalari(B, 28, 0.2, B.tohum || 0, { x0: 14, y0: 26, x1: w - 6.01, y1: h + 3.99, satirAdim: 24, kaydir: 14, pay: 0, seyrek: 0.4, kivrim: 3 })) {
+      const x = k.x, taban = Math.min(k.y, h - 6), boy = Math.min(30, ustBosluk(B, x, taban) - 3) * (B.duzenli ? 1 : 0.88 + 0.16 * k.ic);
       if (boy > 12 && uz(B, x, taban) < -5) yanHurma(ctx, x, taban, boy);
     }
     return [];
@@ -1355,7 +1356,11 @@ window.ULKE_OBJELERI = window.ULKE_OBJELERI || {};
   function pirincTeraslari(ctx, w, h, r, p, B) {
     yamaZemin(ctx, B, w, h, r, "#5f9a3a", null);
     const n = Math.max(4, Math.round(h / 15)), kx = w * (0.4 + r() * 0.2);
-    const egri = (i, x) => { const u = (x - kx) / (w * 0.62); return (i * h) / n + h * 0.1 * u * u * (1.2 - i / (n * 2)) + Math.sin(x / (w * 0.3) + i * 0.9) * h * 0.02 + Math.sin(x / 13 + i) * 1.2; };
+    // LAV3a: dağınık terasta her seddenin kendi kıvrımı (faz ve genlik) ve kayması olur; düzenli seçilende eski çizgiler
+    const dz = B.duzenli !== false, kf = [], ka = [], ky = [];
+    if (!dz) for (let i = 0; i < n + 4; i++) { kf.push(r() * 6.28); ka.push(0.6 + r() * 1.5); ky.push((r() - 0.5) * h * 0.025); }
+    const egri = (i, x) => { const u = (x - kx) / (w * 0.62); return (i * h) / n + h * 0.1 * u * u * (1.2 - i / (n * 2)) + Math.sin(x / (w * 0.3) + i * 0.9) * h * 0.02 + Math.sin(x / 13 + i) * 1.2
+      + (dz ? 0 : ky[i + 1] + Math.sin(x / (9 + (i + 3) % 4 * 3) + kf[i + 1]) * ka[i + 1]); };
     kirp(ctx, B, () => {
       for (let i = -1; i < n + 1; i++) {
         const sulu = (i + 3) % 3 === 1, yol = (fn) => { ctx.beginPath(); for (let x = -2; x <= w + 2; x += 4) ctx.lineTo(x, fn(x)); };

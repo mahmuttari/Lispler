@@ -89,6 +89,7 @@ const olaylar = (by) => [                     // online.pendingEvents.push(...)
   { type: "areaDmg", x: 200, y: 210, r: 150, dmg: 10, by },
   { type: "freezeAll", duration: 5000, by },
   { type: "hit", gi: 0, dmg: 3, by },
+  { type: "stun", gi: 2, duration: 5000, by }, // BEC1: alan dondurma (hayalet başına, 5 sn) ve köpek sersemletmesi
   { type: "rocketShot", x: 220, y: 230, gi: 1, by },
   { type: "pickup", pi: 1, by },
   { type: "mermi", gi: 43, by },              // 3.12.0: istemci düşman mermisini vurdu ya da mermi ona çarptı
@@ -159,12 +160,17 @@ describe("rooms — girişli oda (3.10.2, anonim giriş)", () => {
     await assertSucceeds(u.ref(`rooms/${ODA}/players/${UCUNCU}`).set(giris(true)));
     await assertSucceeds(h.ref(`rooms/${ODA}/state`).update(kimlikliDurum(true)));  // durumuGonder
     await assertSucceeds(h.ref(`rooms/${ODA}/state`).update(kimlikliDurum(false))); // paralar değişmedi
+    await assertSucceeds(h.ref(`rooms/${ODA}/state`).update({ ald: [[51, KONUK]] })); // değerli toplama onayı
+    await assertFails(h.ref(`rooms/${ODA}/state`).update({ ald: [[51, KONUK, 1]] })); // üçüncü alan yok
     await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ x: 640, y: 388, walk: 0.3 })); // yalnız değişen alanlar
     await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ dead: 1, hp: 0, lastSeen: SUNUCU }));
     await assertSucceeds(k.ref(`rooms/${ODA}/events`).push().set({ type: "mermi", gi: 43, by: KONUK }));
     await assertFails(k.ref(`rooms/${ODA}/state`).update(kimlikliDurum(false)));    // durumu yalnız host yazar
     await assertFails(k.ref(`rooms/${ODA}`).update({ status: "lobby", lastSeen: SUNUCU })); // turu yalnız host bitirir
     await assertFails(k.ref(`rooms/${ODA}/events`).push().set({ type: "mermi", gi: 43, by: HOST }));
+    await assertSucceeds(k.ref(`rooms/${ODA}/events`).push().set({ type: "stun", gi: 1, duration: 600, by: KONUK })); // köpek sersemletmesi
+    await assertFails(k.ref(`rooms/${ODA}/events`).push().set({ type: "stun", gi: 1, duration: 60000, by: KONUK })); // BEC1: süre en çok 5 sn
+    await assertFails(k.ref(`rooms/${ODA}/events`).push().set({ type: "stun", gi: 1, duration: -5, by: KONUK }));
     await assertFails(k.ref(`rooms/${ODA}/state/g/0`).update({ i: 17, x: 1, y: 1, kimlik: 9 }));
     await assertSucceeds(h.ref(`rooms/${ODA}`).update({ status: "lobby", lastSeen: SUNUCU })); // turuBitir
     await assertSucceeds(h.ref(`rooms/${ODA}/state`).set(null));
@@ -381,12 +387,69 @@ describe("rooms — Dünya Turu odası (3.14.0)", () => {
       await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).update(bozuk));
     }
   });
+  test("GUC1: etkin güç (gc, 0-255 sayı) yalnız kendi kaydına; bozuk değer ret", async () => {
+    await odaKur(HOST, [KONUK]);
+    const h = anonim(HOST), k = anonim(KONUK);
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ gc: 3 }));
+    await assertSucceeds(h.ref(`rooms/${ODA}/players/${HOST}`).update({ gc: 0 }));
+    await assertFails(h.ref(`rooms/${ODA}/players/${KONUK}`).update({ gc: 1 }));   // başkasının kaydı
+    for (const bozuk of [{ gc: -1 }, { gc: 256 }, { gc: "1" }, { gc: true }]) {
+      await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).update(bozuk));
+    }
+  });
   test("eski oda (tur alanı yok) bugünkü gibi çalışır", async () => {
     await odaAkisi(anonim(HOST), anonim(KONUK), HOST, KONUK);
     await odaKur(HOST, [KONUK]);
     const h = anonim(HOST);
     await assertSucceeds(h.ref(`rooms/${ODA}`).update({ status: "playing", lastSeen: 0 }));
     await assertSucceeds(h.ref(`rooms/${ODA}`).update({ status: "lobby", lastSeen: Date.now() }));
+  });
+});
+
+describe("rooms — çevrimiçi yolculuk (Y3)", () => {
+  const yjOda = (now, host = HOST) => ({
+    ...yeniOda(now, host), yj: 1,
+    players: { [host]: { ...oyuncuGirisi(true, now), sv: 2 } },
+  });
+  test("oda yj ve oyuncu sv ile kurulur; metin/sayı olmayan ret", async () => {
+    const h = anonim(HOST), now = Date.now();
+    await assertSucceeds(h.ref("rooms/ZZZZZZ").set(yjOda(now)));                    // submitCreateRoom
+    await assertSucceeds(h.ref("rooms/ZZZZZZ").remove());
+    for (const yj of ["1", true]) await assertFails(h.ref("rooms/ZZZZZZ").set({ ...yjOda(now), yj }));
+  });
+  test("yj odada yeni oyuncu sv >= 2 ister; sv'siz/sv=1 ret, mevcut oyuncu etkilenmez", async () => {
+    const now = Date.now();
+    await assertSucceeds(anonim(HOST).ref(`rooms/${ODA}`).set(yjOda(now)));          // submitCreateRoom
+    const k = anonim(KONUK);
+    const giris = oyuncuGirisi(false, now);
+    await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).set(giris));            // sv yok
+    await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).set({ ...giris, sv: 1 }));
+    await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).set({ ...giris, sv: "2" }));
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).set({ ...giris, sv: 2 })); // joinRoom
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ x: 500, y: 300 })); // mevcut kayıt
+  });
+  test("yj 2 odada yeni oyuncu sv >= 3 ister (sv 2 ret); yj 1 odada sv 2 geçer", async () => {
+    const now = Date.now(), giris = oyuncuGirisi(false, now);
+    await assertSucceeds(anonim(HOST).ref(`rooms/${ODA}`).set({ ...yjOda(now), yj: 2, players: { [HOST]: { ...oyuncuGirisi(true, now), sv: 3 } } }));
+    const k = anonim(KONUK);
+    await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).set({ ...giris, sv: 2 }));  // 3.21.0 istemcisi
+    await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).set(giris));                // sv yok
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).set({ ...giris, sv: 3 })); // joinRoom
+    await assertSucceeds(anonim(HOST).ref(`rooms/ZZZZZZ`).set(yjOda(now)));              // yj 1 oda: sv 2 hâlâ geçer
+    await assertSucceeds(anonim(YABANCI).ref(`rooms/ZZZZZZ/players/${YABANCI}`).set({ ...giris, sv: 2 }));
+  });
+  test("eski oda (yj yok) sv'siz yeni oyuncu kabul eder", async () => {
+    await odaKur(HOST, [KONUK]);
+    await assertSucceeds(anonim(YABANCI).ref(`rooms/${ODA}/players/${YABANCI}`).set(oyuncuGirisi(false, Date.now())));
+  });
+  test("durum kp/bz/ab/aw sayı kabul eder; metin ret", async () => {
+    const now = Date.now();
+    await assertSucceeds(anonim(HOST).ref(`rooms/${ODA}`).set(yjOda(now)));
+    const h = anonim(HOST);
+    await assertSucceeds(h.ref(`rooms/${ODA}/state`).update({ ...hostDurumu(), kp: 5, bz: 3, ab: 1, aw: 4200 }));
+    for (const alan of ["kp", "bz", "ab", "aw"]) {
+      await assertFails(h.ref(`rooms/${ODA}/state`).update({ [alan]: "x" }));
+    }
   });
 });
 

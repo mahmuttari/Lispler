@@ -67,7 +67,7 @@ async function sayfaAc(b, ad) {
     await r.fulfill({ status: 200, contentType: 'text/javascript', body: govde });
   });
   await p.route(/firestore\.googleapis\.com|googlesyndication|doubleclick/, (r) => r.abort());
-  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); });
+  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForTimeout(300);
   await p.evaluate((ad) => { save.playerName = ad; persistSave(); try { localStorage.setItem(VERSION_KEY, APP_VERSION); } catch (_) {} }, ad);
@@ -444,7 +444,7 @@ try {
     window._reklam = 0;
     const asil = reklamOyunBitti;
     reklamOyunBitti = () => { window._reklam++; asil(); };
-    window.confirm = () => true;
+    window.oyunOnay = async () => true;
     startGame(); game.player.invuln = 1e9; game.runPara = 120;
     return save.para;
   });
@@ -534,7 +534,7 @@ try {
   // Silme, dinleyicinin o an yüklediğine değil sunucudaki kayda dayanır (son inceleme: ilk yükleme gelmeden silinirse ya
   // da istekler en yeni 30'la sınırlıyken arkadaşların listesinde ad kalıyordu): Bora'nın yerel listeleri boşaltılır
   await B.p.evaluate(() => { sosyal.arkadaslar = {}; sosyal.istekler = {}; sosyal.gonderilen = {}; });
-  await B.p.evaluate(async () => { window.confirm = () => true; await deleteAccountGoogle(); });
+  await B.p.evaluate(async () => { window.oyunOnay = async () => true; await deleteAccountGoogle(); });
   const listedenCikti = await bekle(A, (u) => !sosyal.arkadaslar[u], bora, 5000);
   const yeniKimlik = await bekle(B, (u) => !!sosyal.uid && sosyal.uid !== u, bora, 15000);
   const boraDugum = await oku(`users/${bora}`);

@@ -1,0 +1,28 @@
+# Model araçları (kredisiz)
+
+3B model işlerinde (araç, avcı, donatı) göz kararı yerine ölçüm kullanılır. Bu araçlar hiçbir dış hizmete bağlanmaz,
+kredi harcamaz; ChatGPT/Codex paftasını yalnız keser, ölçer ve dizer (çizim yok).
+
+| Araç | Ne yapar | Örnek |
+|---|---|---|
+| `araclar/pafta.py kes` | Paftayı görünüşlere böler (TR 3x2: on, yan, arka, ust, on_uc_ceyrek, arka_uc_ceyrek; MS: on, yan, arka, uc_ceyrek) | `python3 araclar/pafta.py kes gorsel/hamblender/TR02.png /tmp/tr02` |
+| `araclar/pafta.py renk` | Baskın renkler: hex, pay, **Blender doğrusal RGB** (malzemeye doğrudan yazılır) | `python3 araclar/pafta.py renk gorsel/hamblender/TR02.png --k 8 --gorunus yan` |
+| `araclar/pafta.py benzerlik` | İki görüntünün siluet örtüşmesi (IoU) ve en/boy farkı | `python3 araclar/pafta.py benzerlik pafta_on.png render_on.png` |
+| `araclar/blender/glb_alti_gorunus.py` | GLB'yi paftanın açılarından render eder (Cycles CPU, ~20 sn) + `oyun` açısı | `blender -b -P araclar/blender/glb_alti_gorunus.py -- www/model/arac-tank.glb /tmp/r oyun=1` |
+| `araclar/model_karsilastir.py` | Hepsi bir arada: render → kes → puan → levha (`karsilastirma.png`, `puan.json`, `oyun-90px.png`). Başka Blender çalışıyorsa bekler | `python3 araclar/model_karsilastir.py gorsel/hamblender/TR01.png www/model/arac-tank.glb --cikis /tmp/k` |
+| `araclar/glb_denetle.mjs` | GLB düğüm ağacı, üçgen, KB, malzeme; araç/avcı sözleşmesi denetimi (ihlalde çıkış 1) | `node araclar/glb_denetle.mjs www/model/arac-tank.glb --sozlesme arac --kb 600 --ucgen 25000 --agac` |
+
+Puan okuma: IoU ≥ 0,85 siluet iyi; 0,75–0,85 oran ya da çıkıntı farkı; < 0,75 biçim farklı. `oran_fark_yuzde` artıysa model paftadan geniş.
+Pafta üç çeyrek görünüşleri perspektifli, render ortografik: üç çeyrekte 0,75–0,80 normaldir; asıl ölçüt on, yan, arka ve ust.
+Karakter paftalarında `--gorunus ms` ve önü `--on -Y` (avcı modellerinde ön -Y).
+
+Akış: modelle → `model_karsilastir.py` → en düşük puanlı görünüşe bak, farkı kapat → yeniden ölç → `glb_denetle.mjs` ile bütçe ve sözleşme.
+Sınama: `python3 araclar/test_pafta.py`.
+
+## Bütün sınamalar
+
+`node araclar/tum_sinama.mjs [--es 2] [--yalniz desen] [--atla desen]`: test/*.test.mjs ve araclar/test_*.py dosyalarının hepsini koşar,
+kalanları sonda yük yokken tek başına yeniden dener (süreye duyarlı sınamaları gerçek hatadan ayırır), raporu
+`$SCRATCHPAD/tum-sinama.json`'a yazar (kalan dosyaların son 60 satırıyla). Çıkış kodu gerçek kalan varsa 1.
+Akış (kullanıcı, 3 Aralık 2026): bütün işler bitince tam sınama → hataları düzelt → düzeltilenleri ve sonra hepsini yeniden sına →
+temizse tekrar etme → yayınla.

@@ -1,0 +1,217 @@
+// Hayalet Avcıları AVC1: avcı GLB modelleri (Kinkin pilot; AVCI_GLB listesi) — çevrimdışı sınama.
+// Sınananlar: tek liste ve kostüm tablosunun güncelliği, GLB yüklenince rig'in GLB'den kurulması ve eklem adlarının eşleşmesi, kostüm düğümleri
+// ve renkleri (kostüm 1 Meshy modeli: dokulu toon; kostüm 2 ve 3 Blender modeli), klip animasyonu, pişirme kare sayıları, dosya yokken kod iskeleti yedeği, geç gelen GLB'nin geçişi, konsol/sayfa hatası yok.
+// Çalıştırma: node test/avci-glb.test.mjs   (Playwright + Chromium; ağ gerekmez)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const WWW = path.join(KOK, 'www');
+const PW = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
+const { chromium } = await import(pathToFileURL(PW).href);
+const CHROMIUM = process.env.CHROMIUM || '/opt/pw-browsers/chromium';
+const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.webp': 'image/webp', '.m4a': 'audio/mp4' };
+const sunucu = http.createServer((q, r) => {
+  const f = path.join(WWW, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
+  if (!f.startsWith(WWW) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TUR[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+}).listen(0);
+const adres = `http://127.0.0.1:${sunucu.address().port}/index.html`;
+const sonuclar = [];
+function sina(ad, fn) {
+  try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); }
+}
+const kaynak = fs.readFileSync(path.join(WWW, 'uc-avci.js'), 'utf8');
+
+// 1) Kaynak: tek liste, kostüm tablosu
+sina('AVCI_GLB tek listede ve yalnız kinkin açık', () => {
+  const m = kaynak.match(/const AVCI_GLB = \{([^}]*)\};/);
+  assert.ok(m, 'AVCI_GLB yok');
+  assert.deepEqual([...m[1].matchAll(/(\w+)\s*:\s*true/g)].map((x) => x[1]), ['kinkin']);
+});
+sina('AVCI_KOSTUM bloğu araclar/blender/avci_*.py KOSTUM sözlükleriyle güncel (avci_kostum_uret.py --kontrol)', () => {
+  execFileSync('python3', [path.join(KOK, 'araclar', 'avci_kostum_uret.py'), '--kontrol'], { stdio: 'pipe' });
+});
+sina('AVCI_GLB_DOSYA: kostüm 2 ve 3 avci-kinkin-blender, kostüm 1 avci-kinkin (dosyalar mevcut)', () => {
+  const m = kaynak.match(/const AVCI_GLB_DOSYA = \{ kinkin: \{ 2: "([^"]+)", 3: "([^"]+)" \} \};/);
+  assert.ok(m, 'AVCI_GLB_DOSYA yok');
+  assert.deepEqual([m[1], m[2]], ['avci-kinkin-blender', 'avci-kinkin-blender']);
+  for (const d of ['avci-kinkin', m[1]]) assert.ok(fs.existsSync(path.join(WWW, 'model', d + '.glb')), d);
+});
+const glbJson = (ad) => { const b = fs.readFileSync(path.join(WWW, 'model', ad + '.glb')); return JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))); };
+sina('avci-kinkin-blender.glb kostüm düğümleri extras taşır', () => {
+  assert.ok(glbJson('avci-kinkin-blender').nodes.some((n) => n.extras && n.extras.kostum === 2 && n.extras.gizli === 1));
+});
+sina('avci-kinkin.glb (Meshy): tek malzeme ten_doku, yalnız baseColor dokusu, iskelet ve animasyon yok, boyut ≤ 1,2 MB', () => {
+  const j = glbJson('avci-kinkin');
+  assert.deepEqual(j.materials.map((m) => m.name).sort(), ['kontur', 'ten_doku']);
+  const mt = j.materials.find((m) => m.name === 'ten_doku');
+  assert.ok(mt && mt.pbrMetallicRoughness.baseColorTexture && !mt.normalTexture && !mt.pbrMetallicRoughness.metallicRoughnessTexture);
+  assert.ok(!j.skins && !j.animations);
+  assert.ok(fs.statSync(path.join(WWW, 'model', 'avci-kinkin.glb')).size <= 1.2 * 1024 * 1024);
+});
+
+async function sayfaAc(b, { engelle = false, tut = false } = {}) {
+  const hatalar = [];
+  let birak = () => {};
+  const kapi = new Promise((r) => { birak = r; });
+  const p = await b.newPage({ viewport: { width: 844, height: 390 } });
+  p.on('pageerror', (e) => hatalar.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|Firebase SDK/.test(m.text())) hatalar.push(m.text()); });
+  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
+  await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
+  if (engelle) await p.route(/\/model\/avci-.*\.glb/, (r) => r.abort());
+  else if (tut) await p.route(/\/model\/avci-.*\.glb/, async (r) => { await kapi; r.continue().catch(() => {}); }); // GLB isteği birak() çağrılana dek tutulur
+  await p.goto(adres, { waitUntil: 'load' });
+  await p.waitForFunction(() => typeof startGame === 'function' && !!window.UcAvci && window.UcAvci.hazir === true, null, { timeout: 20000 });
+  return { p, hatalar, birak };
+}
+const ciz = (p, kost) => p.evaluate((kost) => {
+  const c = document.createElement('canvas'); c.width = 440; c.height = 480;
+  const ctx = c.getContext('2d');
+  const ok = UcAvci.ciz(ctx, { charKey: 'kinkin', costumeIdx: kost, x: 220, y: 340, size: 100, aci: 0, aimRaise: 0.5, kimlik: `g-${kost}`, onizleme: true });
+  const d = ctx.getImageData(0, 0, 440, 480).data;
+  let dolu = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) dolu++;
+  return { ok, dolu };
+}, kost);
+
+const b = await chromium.launch({ executablePath: CHROMIUM, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+try {
+  // 2) GLB yüklenir, rig GLB'den
+  const A = await sayfaAc(b);
+  await A.p.evaluate(() => window.UcAvci._test.avciGlbBekle('kinkin'));
+  const durum = await A.p.evaluate(() => { const d = window.UcAvci._test.avciGlbDurum(); delete d.kostumTablo; return d; });
+  const sirali = (d) => ({ ...d, yuklenen: [...d.yuklenen].sort(), yedek: [...d.yedek].sort(), bekleyen: [...d.bekleyen].sort() });
+delete durum.dosya;
+sina('GLB yüklenir (kinkin ve kinkin-blender yüklenen, yedek yok)', () => assert.deepEqual(sirali(durum), { liste: ['kinkin'], yuklenen: ['kinkin', 'kinkin-blender'], yedek: [], bekleyen: [] }));
+  const rigBilgi = await A.p.evaluate(() => {
+    const rig = window.UcAvci._test.rigAl('kinkin', 0, '');
+    const alanlar = ['kok', 'kalca', 'govde', 'bas', 'omuzSag', 'kolSag', 'dirsekSag', 'elSag', 'omuzSol', 'kolSol', 'dirsekSol', 'elSol',
+      'bacakSag', 'dizSag', 'bilekSag', 'bacakSol', 'dizSol', 'bilekSol'];
+    const ad = {}; for (const a of alanlar) ad[a] = rig[a] && rig[a].name;
+    const goz = rig.gozler.map((g) => g.name);
+    const gizliMesh = []; let mesh = 0, toon = 0, kontur = 0, dokulu = 0;
+    rig.kok.traverse((n) => { if (n.isMesh) { mesh++; if (n.material.isMeshToonMaterial) toon++; if (n.userData.malAd === 'ten_doku' && n.material.map) dokulu++; if (n.userData.malAd === 'kontur') { kontur++; if (!n.material.isMeshBasicMaterial) gizliMesh.push(n.name); } } });
+    let silahElde = false; for (let n = rig.silahGrup; n; n = n.parent) if (n === rig.elSag) silahElde = true;
+    return { glb: rig.glb, dokulu, ad, goz, klip: !!rig.klip, mesh, toon, kontur, konturHata: gizliMesh, silahElde, namlu: !!rig.namlu,
+      taban: !!(rig.tabanNokSag && rig.tabanNokSag.parent === rig.bilekSag && rig.tabanNokSol.parent === rig.bilekSol), kalca0: rig.klipKalca0 && rig.klipKalca0.y, bacakBoyu: rig.bacakBoyu };
+  });
+  sina('rig GLB\'den kurulur (rig.glb) ve zengin klip açık', () => { assert.equal(rigBilgi.glb, true); assert.equal(rigBilgi.klip, true); });
+  sina('eklem adları rig alanlarına eşlenir (alan adı = düğüm adı), gözler goz_sag/goz_sol', () => {
+    for (const [a, n] of Object.entries(rigBilgi.ad)) assert.equal(n, a, `${a} -> ${n}`);
+    assert.deepEqual(rigBilgi.goz, ['goz_sag', 'goz_sol']);
+  });
+  sina('malzemeler toon, kontur ağları düz koyu malzeme; silah elSag altında, namlu ve taban düğümleri var', () => {
+    // Meshy modeli: 15 sert parça (m_<eklem>) + 15 kontur kabuğu; ten malzemesi dokulu (baseColor map korunur)
+    assert.ok(rigBilgi.mesh >= 28 && rigBilgi.toon >= 14 && rigBilgi.kontur >= 14, JSON.stringify(rigBilgi));
+    assert.ok(rigBilgi.dokulu >= 14, 'ten_doku haritası: ' + rigBilgi.dokulu);
+    assert.deepEqual(rigBilgi.konturHata, []);
+    assert.equal(rigBilgi.silahElde, true); assert.equal(rigBilgi.namlu, true); assert.equal(rigBilgi.taban, true);
+    assert.ok(rigBilgi.kalca0 > 25 && rigBilgi.kalca0 < 55, `kalca0=${rigBilgi.kalca0}`); // GLB'nin kendi kalça yüksekliği (zemin ofseti klipBagla'da ayarlanır)
+    assert.ok(rigBilgi.bacakBoyu > 20 && rigBilgi.bacakBoyu < 60, `bacakBoyu=${rigBilgi.bacakBoyu}`);
+  });
+
+  // 3) kostüm: düğümler ve renk
+  const kost = await A.p.evaluate(() => {
+    const tablo = window.UcAvci._test.avciGlbDurum().kostumTablo.kinkin;
+    const o = {};
+    for (const k of [0, 1, 2]) {
+      const rig = window.UcAvci._test.rigAl('kinkin', k, '');
+      const g = { gorunen: [], gizli: [], ust: new Set(), sac: new Set() };
+      rig.kok.traverse((n) => {
+        if (n.userData.kostum !== undefined) (n.visible ? g.gorunen : g.gizli).push(n.name);
+        if (n.isMesh && n.userData.malAd === 'ust') g.ust.add('#' + n.material.color.getHexString());
+        if (n.isMesh && n.userData.malAd === 'sac') g.sac.add('#' + n.material.color.getHexString());
+      });
+      g.ust = [...g.ust]; g.sac = [...g.sac]; o[k] = g;
+    }
+    const dosyalar = [0, 1, 2].map((k) => {
+      const rig = window.UcAvci._test.rigAl('kinkin', k, '');
+      const ad = {}; let mesh = 0;
+      for (const a of ['kok', 'kalca', 'govde', 'bas', 'kolSag', 'dirsekSol', 'dizSag', 'bilekSol']) ad[a] = rig[a] && rig[a].name;
+      rig.kok.traverse((n) => { if (n.isMesh) mesh++; });
+      return { glb: rig.glb, ad, mesh };
+    }).filter((_, k) => k !== 2);
+    return { o, tablo, dosyalar: [dosyalar[0], dosyalar[1]] };
+  });
+  sina('kostüm 1 (Meshy): kostüm düğümü yok, ust/sac malzemesi yok (doku kendi renkleri)', () => {
+    assert.equal(kost.o[0].gorunen.length + kost.o[0].gizli.length, 0); assert.equal(kost.o[0].ust.length, 0);
+  });
+  sina('kostüm 2: Blender GLB; yalnız kostum2_* görünür (en az 8), kostum3_* gizli', () => {
+    const g = kost.o[1];
+    assert.ok(g.gorunen.length >= 8 && g.gorunen.every((n) => n.startsWith('kostum2_')), g.gorunen.join());
+    assert.ok(g.gizli.length >= 8 && g.gizli.every((n) => n.startsWith('kostum3_')));
+  });
+  sina('kostüm 3: Blender GLB; yalnız kostum3_* görünür', () => {
+    const g = kost.o[2];
+    assert.ok(g.gorunen.length >= 8 && g.gorunen.every((n) => n.startsWith('kostum3_')), g.gorunen.join());
+  });
+  sina('kostüm 2 ve 3: ust/sac renkleri KOSTUM tablosundan', () => {
+    assert.equal(kost.o[1].ust.length, 1); assert.equal(kost.o[1].ust[0], kost.tablo['2'].ust);
+    assert.equal(kost.o[2].ust[0], kost.tablo['3'].ust); assert.equal(kost.o[2].sac[0], kost.tablo['3'].sac);
+  });
+  sina('kostüm 2 ve 3 rig\'i Blender GLB\'sinden (kostüm 1\'den ayrı şablon), eklem adları eşleşir', () => {
+    assert.equal(kost.dosyalar[0].glb, true); assert.equal(kost.dosyalar[1].glb, true);
+    assert.notEqual(kost.dosyalar[0].mesh, kost.dosyalar[1].mesh);
+    for (const d of kost.dosyalar) for (const [a, n] of Object.entries(d.ad)) assert.equal(n, a);
+  });
+
+  // 4) animasyon: klip, ayak yerde, çizim dolu, kare sayıları
+  const ayak = await A.p.evaluate(() => ['idle', 'walk', 'run'].map((poz) => { const k = window.UcAvci._test.klipAyak('kinkin', poz, 2); return [poz, k.sag.y, k.sol.y]; }));
+  sina('klip çalışır: idle/walk karesinde taban düğümleri yere yakın (|y| ≤ 12), koşu karesi sonlu', () => {
+    for (const [poz, a, c] of ayak) { assert.ok(Number.isFinite(a) && Number.isFinite(c), poz); if (poz !== 'run') assert.ok(Math.abs(a) <= 12 && Math.abs(c) <= 12, `${poz}: ${a}/${c}`); }
+  });
+  const cizimler = [];
+  for (const k of [0, 1, 2]) cizimler.push(await ciz(A.p, k));
+  sina('GLB ile üç kostümde çizim dolu', () => { for (const c of cizimler) assert.ok(c.ok !== false && c.dolu > 800, JSON.stringify(c)); });
+  const kare = await A.p.evaluate(() => Object.fromEntries(['idle', 'walk', 'run', 'shoot', 'ozel:sevinc'].map((p) => [p, window.UcAvci._test.kareSay(p).length])));
+  sina('pişmiş kare sayıları aynı (idle 4, walk 8, run 8, shoot 2, ozel 8)', () => assert.deepEqual(kare, { idle: 4, walk: 8, run: 8, shoot: 2, 'ozel:sevinc': 8 }));
+  const oyunda = await A.p.evaluate(() => { startGame(); game.player.invuln = 1e9; return true; });
+  await A.p.waitForTimeout(1500);
+  const oyunDurum = await A.p.evaluate(() => ({ glb: window.UcAvci._test.rigAl('kinkin', 0, '').glb, bake: window.UcAvci._sayac().bake }));
+  sina('oyun içinde (startGame) GLB rig ile pişirme sürer', () => { assert.ok(oyunda); assert.equal(oyunDurum.glb, true); assert.ok(oyunDurum.bake > 0); });
+  sina('sayfa/konsol hatası yok (GLB)', () => assert.deepEqual(A.hatalar, []));
+
+  // 5) dosya yok: kod iskeleti yedeği
+  const Y = await sayfaAc(b, { engelle: true });
+  await Y.p.evaluate(() => window.UcAvci._test.avciGlbBekle('kinkin'));
+  const yedek = await Y.p.evaluate(() => { const d = window.UcAvci._test.avciGlbDurum(); const rig = window.UcAvci._test.rigAl('kinkin', 0, ''); return { yedek: d.yedek, yuklenen: d.yuklenen, glb: !!rig.glb, klip: !!rig.klip, bas: !!rig.bas && !!rig.dirsekSag }; });
+  const yc = [];
+  for (const k of [0, 1, 2]) yc.push(await ciz(Y.p, k));
+  const yKare = await Y.p.evaluate(() => Object.fromEntries(['idle', 'walk', 'run', 'shoot', 'ozel:sevinc'].map((p) => [p, window.UcAvci._test.kareSay(p).length])));
+  sina('GLB dosyası yokken: yedek işaretlenir, rig kod iskeleti (glb yok, klip çalışır), çizim dolu, kare sayıları aynı', () => {
+    assert.deepEqual([...yedek.yedek].sort(), ['kinkin', 'kinkin-blender']); assert.deepEqual(yedek.yuklenen, []);
+    assert.equal(yedek.glb, false); assert.equal(yedek.klip, true); assert.equal(yedek.bas, true);
+    for (const c of yc) assert.ok(c.dolu > 800, JSON.stringify(c));
+    assert.deepEqual(yKare, kare);
+  });
+  sina('GLB dosyası yokken sayfa hatası yok', () => assert.deepEqual(Y.hatalar.filter((m) => !/aborted|net::/i.test(m)), []));
+
+  // 6) geç gelen GLB: önce kod yedeği çizilir, sonra rig ve pişmiş duruşlar GLB'ye geçer
+  const G = await sayfaAc(b, { tut: true });
+  const once = await G.p.evaluate(() => { const rig = window.UcAvci._test.rigAl('kinkin', 0, ''); return { glb: !!rig.glb, bekleyen: window.UcAvci._test.avciGlbDurum().bekleyen }; });
+  const c0 = await ciz(G.p, 0);
+  const onbellekOnce = await G.p.evaluate(() => window.UcAvci._sayac().onbellekSay);
+  G.birak();
+  await G.p.evaluate(() => window.UcAvci._test.avciGlbBekle('kinkin'));
+  const sonra = await G.p.evaluate(() => { const rig = window.UcAvci._test.rigAl('kinkin', 0, ''); return { glb: !!rig.glb, onbellek: window.UcAvci._sayac().onbellekSay }; });
+  const c1 = await ciz(G.p, 0);
+  sina('geç gelen GLB: önce kod yedeği (çizim dolu), gelince rig GLB olur ve eski pişmiş duruşlar atılır', () => {
+    assert.equal(once.glb, false, JSON.stringify(once)); assert.deepEqual([...once.bekleyen].sort(), ['kinkin', 'kinkin-blender']);
+    assert.ok(c0.dolu > 800 && c1.dolu > 800, `${c0.dolu}/${c1.dolu}`);
+    assert.ok(onbellekOnce > 0 && sonra.onbellek < onbellekOnce, `${onbellekOnce} -> ${sonra.onbellek}`);
+    assert.equal(sonra.glb, true, JSON.stringify(sonra));
+  });
+  sina('geç gelen GLB: sayfa hatası yok', () => assert.deepEqual(G.hatalar, []));
+} finally {
+  await b.close();
+  sunucu.close();
+}
+console.log(sonuclar.join('\n'));
+const hata = sonuclar.filter((s) => s.startsWith('✗')).length;
+console.log(`${sonuclar.length - hata} ✓ / ${hata} ✗`);
+process.exit(hata ? 1 : 0);

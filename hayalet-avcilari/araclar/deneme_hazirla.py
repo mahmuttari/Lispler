@@ -131,5 +131,15 @@ if os.path.isdir(_sc):
     _gj = os.path.join(HEDEF, 'game.js'); _gt = open(_gj, encoding='utf-8').read()
     if 'const FARE_SURUM = 10;' in _gt:
         open(_gj, 'w', encoding='utf-8').write(_gt.replace('const FARE_SURUM = 10;', 'const FARE_SURUM = 3;', 1))
+# Hayvan sesleri (hy-<grup>-1|2) 2'şer sürüm: denemede 1 sürüm kalır (dosya sınırı; 3 Aralık 2026, MEN8 ui simgeleri sonrası 515 dosya)
+if os.path.isdir(_sc):
+    for _f in os.listdir(_sc):
+        _m = _re.match(r'hy-[a-z]+-(\d+)\.(mp3|m4a)$', _f)
+        if _m and int(_m.group(1)) > 1: os.remove(os.path.join(_sc, _f))
+    _hj = os.path.join(HEDEF, 'hayvanlar.js')
+    if os.path.exists(_hj):
+        _ht = open(_hj, encoding='utf-8').read()
+        _ht2 = _re.sub(r'const HAYVAN_SES_SURUM = \d+;', 'const HAYVAN_SES_SURUM = 1;', _ht, count=1)
+        if _ht2 != _ht: open(_hj, 'w', encoding='utf-8').write(_ht2)
 dosyalar =[os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs if f != 'index.html' or r != HEDEF]
 json.dump({d: d for d in sorted(dosyalar)}, open(os.path.join(os.path.dirname(HEDEF), 'deneme-files.json'), 'w'))

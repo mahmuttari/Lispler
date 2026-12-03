@@ -262,11 +262,19 @@ class Kova:
             pass
         self.ekle(grup, m, bm, None, kontur)
 
-    def boru(self, grup, pts, r, m, kose=3.0, nv=10, kapali=False, kontur=None, uc='yuvarlak', olcek_fn=None, ad_adim=6):
+    def boru(self, grup, pts, r, m, kose=3.0, nv=10, kapali=False, kontur=None, uc='yuvarlak', olcek_fn=None, ad_adim=6, ara=1):
         """Yuvarlak köşeli tüp. pts: köşe noktaları (Vector/tuple); kose: köşe yuvarlama (kesme uzaklığı); uc: 'yuvarlak' ya da 'duz'.
-        olcek_fn(t) (t = 0..1 yol boyunca) verilirse yarıçap çarpanı (körük için)."""
+        olcek_fn(t) (t = 0..1 yol boyunca) verilirse yarıçap çarpanı (körük için). kose <= 0: köşe yuvarlama yok; ara: her doğru parçasını
+        bu kadar parçaya böler (körük/ibre için daha fazla halka)."""
         P = [Vector(p) for p in pts]
-        yol = yol_yuvarla(P, kose, ad_adim, kapali)
+        yol = yol_yuvarla(P, kose, ad_adim, kapali) if kose > 0 else P
+        if ara > 1:
+            yeni_yol = []
+            for i in range(len(yol) - 1):
+                for k in range(ara):
+                    yeni_yol.append(yol[i] + (yol[i + 1] - yol[i]) * (k / ara))
+            yeni_yol.append(yol[-1])
+            yol = yeni_yol
         olc = [1.0] * len(yol)
         if olcek_fn:
             toplam = [0.0]

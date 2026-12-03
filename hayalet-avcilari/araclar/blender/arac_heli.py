@@ -54,12 +54,12 @@ def malzemeler():
     }
 
 
-HULL = Kutle([(5.8, -3.5, 5.5, 4.5, 2.4), (8.0, -3.5, 9.5, 7.8, 2.5), (11.0, -2.5, 13.0, 11.6, 2.6), (14.0, -0.5, 16.0, 13.9, 2.5), (18.0, 1.0, 17.6, 15.3, 2.5),
+HULL = Kutle([(4.4, -3.5, 3.4, 2.8, 2.2), (5.8, -3.5, 5.5, 4.5, 2.4), (8.0, -3.5, 9.5, 7.8, 2.5), (11.0, -2.5, 13.0, 11.6, 2.6), (14.0, -0.5, 16.0, 13.9, 2.5), (18.0, 1.0, 17.6, 15.3, 2.5),
               (23.0, 1.5, 17.9, 16.4, 2.5), (28.0, 0.5, 16.0, 14.8, 2.5), (32.0, -1.5, 12.5, 11.5, 2.5),
               (36.2, -2.5, 7.6, 6.5, 2.3)])
 BUM = [(-10.0, 0, 22.5, 12.0, 13.0, 2.4), (-14.0, 0, 23.6, 8.0, 8.8, 2.4), (-19.0, 0, 24.2, 5.2, 6.2, 2.4),
        (-26.0, 0, 24.4, 4.0, 4.6, 2.4), (-32.0, 0, 24.5, 3.3, 3.8, 2.4), (-35.4, 0, 24.6, 2.4, 2.8, 2.0)]
-FIN = Kutle([(0.0, 0, 7.0, 2.9, 2.3), (5.0, 0, 6.0, 3.0, 2.3), (10.0, 0, 5.0, 3.0, 2.2), (17.0, 0, 4.2, 2.7, 2.1)])
+FIN = Kutle([(0.0, 0, 7.0, 2.9, 2.3), (5.0, 0, 6.2, 3.0, 2.3), (10.0, 0, 5.4, 3.0, 2.2), (17.0, 0, 4.8, 2.8, 2.1), (19.6, 0, 3.8, 2.3, 2.0)])
 FIN_YER = (-28.4, 0.0, 21.0)
 FIN_DON = Euler((0, math.radians(-33), 0), 'XYZ')
 
@@ -73,14 +73,14 @@ def govde(K, mz):
     sari, mavi, koltuk, ic, gri_k, metal = (mz[k] for k in ('sari', 'mavi', 'koltuk', 'ic', 'gri_koyu', 'metal'))
     ct, (rx, ry, rz) = KABIN
     # ---- gövde + oyuk (Boolean): sarı yüzler govde, kesit duvarı iç (camgöbeği)
-    govde_bm = HULL.bm(HULL.zler(1), 32)
+    govde_bm = HULL.bm(HULL.zler(1), 26)
     kont = govde_bm.copy()
     kesen = A.elipsoid_bm(ct, rx, ry, rz, 32, 20)
     a, b = A.bool_islem(govde_bm, kesen, 'DIFFERENCE')
     K.ekle(g, sari, a, None, 0.55, kont)
     K.ekle(g, ic, b)
     # çerçeve: gövdenin %4 şişkini ∩ oyuğun %8 büyüğü − oyuk; cam: gövdenin %3 şişkini ∩ oyuk (gövde biçimini izleyen yarı saydam kabuk)
-    G = lambda: HULL.bm(HULL.zler(1), 32)
+    G = lambda: HULL.bm(HULL.zler(1), 26)
     sis = A.bm_olcekle(G(), (1.5, 0, 22.0), (1.04, 1.04, 1.0))
     c1 = A.elipsoid_bm(ct, rx * 1.08, ry * 1.08, rz * 1.08, 32, 20)
     kes_bm, _ = A.bool_islem(sis, c1, 'INTERSECT')
@@ -156,9 +156,9 @@ def govde(K, mz):
 
     # ---- kızaklar (gri, tombul borular) ve bacaklar
     for sy in (1, -1):
-        K.boru(g, [(15.8, sy * 13.3, 4.8), (12.6, sy * 13.3, 2.6), (-17.5, sy * 13.3, 2.6), (-20.4, sy * 13.3, 4.0)], 2.5, mz['gri_koyu'], 2.6, 10, kontur=0.4)
-        for x in (5.4, -12.6):
-            K.boru(g, [(x, sy * 6.2, 11.5), (x, sy * 13.0, 3.8)], 1.9, mz['gri_koyu'], 0, 10, kontur=0.35)
+        K.boru(g, [(14.4, sy * 13.0, 4.8), (11.4, sy * 13.0, 2.6), (-15.5, sy * 13.0, 2.6), (-18.4, sy * 13.0, 4.0)], 2.5, mz['gri_koyu'], 2.6, 10, kontur=0.4)
+        for x in (5.4, -11.6):
+            K.boru(g, [(x, sy * 6.2, 11.5), (x, sy * 12.7, 3.8)], 1.9, mz['gri_koyu'], 0, 10, kontur=0.35)
 
 
 def pervane(K, mz):
@@ -166,11 +166,11 @@ def pervane(K, mz):
     gri, acik, mavi = mz['gri'], mz['gri_acik'], mz['mavi']
     for k in range(4):
         a = math.radians(45 + 90 * k)
-        dr = math.radians(6 if math.cos(a) > 0 else -9)        # ön çift aşağı sarkık, arka çift yatık: iki kat görünüm
+        dr = math.radians(2 if math.cos(a) > 0 else -9)        # ön çift aşağı sarkık, arka çift yatık: iki kat görünüm
         mat = M((RX, 0, RZ), Euler((0, 0, a), 'XYZ').to_quaternion() @ Euler((0, dr, 0), 'XYZ').to_quaternion())
-        kan = [(2.0, 0, 0, 2.5, 1.3, 2.6), (5.0, 0, 0, 3.1, 1.45, 2.6), (19.5, 0, 0, 3.3, 1.45, 2.6), (22.4, 0, 0, 3.3, 1.45, 2.6)]
+        kan = [(2.0, 0, 0, 2.7, 1.4, 2.6), (5.0, 0, 0, 3.4, 1.55, 2.6), (19.5, 0, 0, 3.6, 1.55, 2.6), (22.4, 0, 0, 3.6, 1.55, 2.6)]
         K.ekle(g, gri, A.loft_x(kan, 12, 1), mat, 0.38)
-        uc = [(22.0, 0, 0, 3.45, 1.55, 2.6), (24.2, 0, 0, 3.5, 1.55, 2.5), (26.1, 0, 0, 3.2, 1.45, 2.3), (27.3, 0, 0, 2.0, 1.1, 2.0)]
+        uc = [(22.0, 0, 0, 3.75, 1.65, 2.6), (24.2, 0, 0, 3.8, 1.65, 2.5), (26.1, 0, 0, 3.5, 1.55, 2.3), (27.3, 0, 0, 2.2, 1.2, 2.0)]
         K.ekle(g, acik, A.loft_x(uc, 12, 1), mat)
     K.kubbe(g, (RX, 0, RZ - 0.2), (0, 0, 0), 5.6, 4.9, mavi, 24, 6, 0.6, kontur=0.45)
     K.donel(g, A.yuv_profil(0, 2.2, RZ - 1.8, RZ + 0.2, 0.4, 1), mz['gri_koyu'], M((RX, 0, 0)), 14)

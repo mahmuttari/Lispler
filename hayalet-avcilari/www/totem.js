@@ -412,13 +412,15 @@ function totemDugmeKonumla() {
   if (ir.width === 0) return;
   const bar = document.getElementById("weapon-bar");
   const boy = (bar && parseFloat(getComputedStyle(bar).getPropertyValue("--kn-slot"))) || 47;
-  const rtl = getComputedStyle(document.documentElement).direction === "rtl";
+  const rtl = typeof dugmeAyna === "function" ? dugmeAyna() : getComputedStyle(document.documentElement).direction === "rtl"; // DUG1: true = yay sağa açılır
   const cx = ir.left + ir.width / 2, cy = ir.top + ir.height / 2;
-  const balonYar = Math.max(boy * 1.8, ir.width / 2 + boy / 2 + 10) + boy + 8;
+  const bo = boy * (typeof dugmeOlcek === "function" ? dugmeOlcek() : 1); // DUG1
+  const balonYar = Math.max(bo * 1.8, ir.width / 2 + bo / 2 + 10) + bo + 8;
   const yaricap = balonYar + 22;
-  const w = window.innerWidth, h = window.innerHeight, sz = Math.max(44, boy + 2);
+  const w = window.innerWidth, h = window.innerHeight, sz = typeof dugmeBoy === "function" ? dugmeBoy("totem") : Math.max(44, boy + 2);
   const acilar = [232, 262, 292];
   const els = totemDugmeler();
+  if (typeof dugmeSatir === "function" && dugmeSatir("totem", els)) return; // DUG1: özel yerleşim
   els.forEach((el, i) => {
     if (!el || el.style.display === "none") return;
     const aci = (rtl ? 180 - acilar[i] : acilar[i]) * Math.PI / 180;

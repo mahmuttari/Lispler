@@ -3487,3 +3487,67 @@ body.is-tablet .arac-btn { min-width: 60px; min-height: 60px; }
   /* Balon ve düğmeler posterin hemen altındaki koyu alanda ortalanır (uzun telefonda arada boş şerit kalmaz) */
   #screen-welcome.poster-hazir .welcome-content { padding-top: min(112vw, 62vh); align-content: start; }
 }
+
+/* ====== DUG1: düğme yerleşimi (dugme-duzen.js) ====== */
+/* Hazır ayarda yön tersine çevrilir (dd-ters): joystick ile ana eylem düğmesi yan değiştirir. Değerler yukarıdaki KNT1 / tablet kurallarının aynası. */
+body.dd-ters .joystick { inset-inline-start: auto; inset-inline-end: calc(14px + var(--sag)); }
+body.dd-ters .inv-btn { inset-inline-end: auto; inset-inline-start: calc(24px + var(--sol)); }
+body.dd-ters .inv-panel { inset-inline-end: auto; inset-inline-start: calc(24px + var(--sol)); }
+@media (max-width: 360px) { body.dd-ters .joystick { inset-inline-end: calc(10px + var(--sag)); } }
+@media (orientation: landscape) and (min-width: 700px) {
+  body.dd-ters .joystick { inset-inline-end: calc(28px + var(--sag)); }
+  body.dd-ters .inv-btn { inset-inline-start: calc(32px + var(--sol)); }
+  body.dd-ters .inv-panel { inset-inline-start: calc(32px + var(--sol)); }
+}
+body.is-tablet.dd-ters .joystick { inset-inline-start: auto; inset-inline-end: calc(40px + var(--sag)); }
+body.is-tablet.dd-ters .inv-btn { inset-inline-end: auto; inset-inline-start: calc(44px + var(--sol)); }
+body.is-tablet.dd-ters .inv-panel { inset-inline-end: auto; inset-inline-start: calc(44px + var(--sol)); }
+/* Boy: yalnız ≠ 1 iken --dugme-olcek tanımlı (yoksa bildirim geçersiz sayılır, scale hiç uygulanmaz) */
+.joystick, .inv-btn, .weapon-bar .weapon-slot, .weapon-bar .weapon-more { scale: var(--dugme-olcek); }
+#screen-game.dd-olcum { display: block !important; visibility: hidden !important; pointer-events: none; }
+
+.dd-ekran { z-index: 150; background: rgba(8, 5, 24, 0.82); display: none; }
+.dd-ekran.active { display: block; }
+.dd-sahne { position: absolute; inset: 0; touch-action: none; }
+.dd-sahne.dd-izgara {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.dd-guvenli { position: absolute; border: 1px dashed rgba(255, 255, 255, 0.18); border-radius: 10px; pointer-events: none; }
+.dd-kutu { position: absolute; border-radius: 16px; touch-action: none; }
+.dd-ozelmod .dd-kutu { border: 2px dashed rgba(253, 224, 71, 0.8); cursor: grab; background: rgba(253, 224, 71, 0.06); }
+.dd-ozelmod .dd-kutu.tutulu { border-style: solid; background: rgba(253, 224, 71, 0.16); cursor: grabbing; }
+.dd-parca {
+  position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: rgba(120, 170, 255, 0.28); border: 2px solid rgba(255, 255, 255, 0.45); pointer-events: none; line-height: 1;
+}
+.dd-p-ana { background: rgba(0, 0, 0, 0.5); }
+.dd-p-yay { background: rgba(0, 0, 0, 0.4); border-width: 1.5px; }
+.dd-panel {
+  position: absolute; inset-inline: 0; top: calc(8px + var(--ust)); margin-inline: auto;
+  width: min(calc(100% - 16px), 640px); box-sizing: border-box; padding: 10px 12px;
+  background: rgba(16, 9, 34, 0.94); border: 1px solid var(--cizgi-2); border-radius: 16px; box-shadow: var(--golge);
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; z-index: 2;
+}
+.dd-ekran.dd-alta .dd-panel { top: auto; bottom: calc(8px + var(--alt)); }
+.dd-satir { display: flex; gap: 8px; align-items: center; }
+.dd-cip {
+  min-height: 44px; padding: 0 14px; border-radius: 999px; font: 800 15px var(--font-baslik, Nunito, sans-serif);
+  color: #fff; background: var(--yuzey-2); border: 1px solid var(--cizgi-2); cursor: pointer;
+}
+.dd-cip.secili { background: rgba(253, 224, 71, 0.22); border-color: var(--altin); color: var(--altin); }
+.dd-boyrow label { font: 700 15px var(--font-baslik, Nunito, sans-serif); color: #fff; white-space: nowrap; }
+.dd-boyrow .vol-slider { width: 130px; }
+.dd-islem .btn { min-height: 44px; min-width: 44px; margin: 0; }
+.dd-ipucu { display: none; flex-basis: 100%; margin: 0; text-align: center; font-weight: 800; color: #fde68a; }
+.dd-ozelmod .dd-ipucu { display: block; }
+@media (max-width: 520px) { .dd-boyrow .vol-slider { width: 100px; } }
+/* Güç çubuğu (BUF1) eylem düğmelerinin KARŞI tarafında durur: sol elde sağ kenarda (üst üste binmez); otomatikte bugünkü yerinde */
+html body.dd-guc-sag .power-bar, html body.is-tablet.dd-guc-sag .power-bar { inset-inline-start: auto; inset-inline-end: auto; left: auto; right: calc(12px + var(--sag)); align-items: flex-end; }
+html body.dd-guc-sol .power-bar, html body.is-tablet.dd-guc-sol .power-bar { inset-inline-start: auto; inset-inline-end: auto; right: auto; left: calc(12px + var(--sol)); align-items: flex-start; }
+html body.is-tablet.dd-guc-sag .power-bar { right: calc(22px + var(--sag)); }
+html body.is-tablet.dd-guc-sol .power-bar { left: calc(22px + var(--sol)); }
+html body.dd-guc-sag .buf { flex-direction: row-reverse; }
+html body.dd-guc-sol .buf { flex-direction: row; }
+.dd-kutu.dd-arac { opacity: 0.8; }
+.dd-p-arac { border-color: rgba(34, 197, 94, 0.85); background: rgba(21, 128, 61, 0.35); }

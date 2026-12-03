@@ -1189,20 +1189,21 @@ function aracHudGizle() {
 function aracHudKonumla() {
   const H = aracHud, inv = document.getElementById("inv-btn"), T = aracTank;
   if (!H || !T) return;
-  const rtl = getComputedStyle(document.documentElement).direction === "rtl";
+  const rtl = typeof dugmeAyna === "function" ? dugmeAyna() : getComputedStyle(document.documentElement).direction === "rtl"; // DUG1: true = yay sağa açılır
   const w = window.innerWidth, h = window.innerHeight;
   const koy = (el, cx, cy, boy) => {
     cx = Math.max(boy / 2 + 4, Math.min(w - boy / 2 - 4, cx)); cy = Math.max(boy / 2 + 4, Math.min(h - boy / 2 - 4, cy));
     el.style.setProperty("--bd", boy + "px"); el.style.left = Math.round(cx - boy / 2) + "px"; el.style.top = Math.round(cy - boy / 2) + "px";
   };
+  if (T.icinde && typeof dugmeSatir === "function" && dugmeSatir("arac", [H.ates, H.bin])) return; // DUG1: özel yerleşim
   if (T.icinde && inv) {
     const ir = inv.getBoundingClientRect();
     if (ir.width > 0) {
-      const cx = ir.left + ir.width / 2, cy = ir.top + ir.height / 2, boy = 56;
+      const cx = ir.left + ir.width / 2, cy = ir.top + ir.height / 2, boy = 56 * (typeof dugmeOlcek === "function" ? dugmeOlcek() : 1);
       const yaricap = Math.max(boy * 1.8, ir.width / 2 + boy / 2 + 10);
       const ac = (d) => { const a = (rtl ? 180 - d : d) * Math.PI / 180; return [cx + Math.cos(a) * yaricap, cy + Math.sin(a) * yaricap]; };
-      let p = ac(216); koy(H.ates, p[0], p[1], 66);
-      p = ac(256); koy(H.bin, p[0], p[1], 52);
+      let p = ac(216); koy(H.ates, p[0], p[1], typeof dugmeBoy === "function" ? dugmeBoy("ates") : 66);
+      p = ac(256); koy(H.bin, p[0], p[1], typeof dugmeBoy === "function" ? dugmeBoy("bin") : 52);
       return;
     }
   }

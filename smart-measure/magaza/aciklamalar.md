@@ -10,12 +10,12 @@ reklamlar açıkça anlatılır (`test/magaza.test.mjs` denetler).
 ## Ortak
 
 - **Uygulama adı:** Ölçü Kutusu – Terazi, Cetvel
-- **Geliştirici adı:** Poyraz Workshop
+- **Geliştirici adı:** MARFEN
 - **Paket adı:** `com.poyrazworkshop.smartmeasure`
 - **Tür ve kategori:** Uygulama · Araçlar
 - **Hedef kitle:** 13-15, 16-17, 18 ve üzeri (13 altı seçilmez)
 - **Gizlilik politikası:** https://mahmuttari.github.io/Lispler/smart-measure/gizlilik.html
-- **Destek e-postası:** mahmuttari@gmail.com
+- **Destek e-postası:** info@marfen.com.tr
 - **Mağaza dilleri:** tr-TR (varsayılan), en-US — uygulamanın iki diliyle bire bir
 - **Abonelik:** `adfree` (temel planlar `monthly`, `yearly`) — fiyatlar ve Console adımları [`fiyatlandirma.md`](fiyatlandirma.md)
 
@@ -122,5 +122,7 @@ Play'in "toplama" tanımı (cihazdan dışarı aktarım), cihazda işleme ve öd
 
 **CSV:** form [`veri-guvenligi.csv`](veri-guvenligi.csv) ile de yazılabilir (Console'da "CSV'den içe aktar" ya da
 `play-istek.txt` › `veriguvenligi uygula`). CSV'yi elle düzenleme: [`../araclar/veri-guvenligi.mjs`](../araclar/veri-guvenligi.mjs)
-bu tabloyla üretir (`--denetle` farkı yakalar). Hesap bölümü CSV'ye yazılmaz: "hesap oluşturma yok" yanıtı Console'da bir
-kez işaretlenir. API ile yazım formun tamamını değiştirdiği için o yanıt sonradan boşalırsa Console'da yeniden işaretlenir.
+bu tabloyla üretir (`--denetle` farkı yakalar). Hesap oluşturma sorusu CSV'de "Uygulamam kullanıcıların hesap
+oluşturmasına izin vermiyor" (`PSL_ACM_NONE`) diye yanıtlanır; Play bu satır olmadan CSV'yi reddeder. Console'un
+şablonda olmayan iki sorusu (uygulama dışında açılmış hesapla giriş, veri silme isteği yolu) Console'da "Hayır" diye
+işaretlenir; API ile yazım formun tamamını değiştirdiği için boşalırlarsa Console'da yeniden işaretlenir.

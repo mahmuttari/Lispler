@@ -1857,4 +1857,13 @@ I18N.es = {
   "Lolipop Asası": "Bastón de piruleta",
   "Çiçekli Bayrak Asa": "Bastón de estandarte florido",
   "Kanat Tüyleri": "Plumas de ala",
+  // DUG1: düğme yerleşimi
+  "🎮 Düğmeler": "🎮 Botones",
+  "✋ Sağ el": "✋ Diestro",
+  "🤚 Sol el": "🤚 Zurdo",
+  "✏️ Özel": "✏️ Libre",
+  "🔍 Boy": "🔍 Tamaño",
+  "↺ Sıfırla": "↺ Restablecer",
+  "✓ Bitti": "✓ Listo",
+  "👆 Sürükle": "👆 Arrastra",
 };

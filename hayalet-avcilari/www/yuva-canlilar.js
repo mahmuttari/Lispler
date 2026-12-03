@@ -598,11 +598,9 @@ function yuvaCanliFareCiz(ctx, c, az) {
   if (c.olcek !== 1) ctx.scale(c.olcek, c.olcek);
   let resimli = false;
   if (kos && typeof animHazir === "function" && typeof animCiz === "function" && animHazir("fare-kos") >= 3 && typeof animDongu === "function") {
-    const k = animDongu("fare-kos", YC.zaman + c.faz, 8);
-    resimli = animCiz(ctx, "fare-kos", k, -11, -9, 22, 16);
+    resimli = typeof animCizKarisik === "function" ? animCizKarisik(ctx, "fare-kos", YC.zaman + c.faz, 8, -11, -9, 22, 16) : animCiz(ctx, "fare-kos", animDongu("fare-kos", YC.zaman + c.faz, 8), -11, -9, 22, 16);
   } else if (!kos && typeof animHazir === "function" && typeof animCiz === "function" && animHazir("fare-bekle") >= 3 && typeof animDongu === "function") {
-    const k = animDongu("fare-bekle", YC.zaman + c.faz, 3);
-    resimli = animCiz(ctx, "fare-bekle", k, -11, -9, 22, 16);
+    resimli = typeof animCizKarisik === "function" ? animCizKarisik(ctx, "fare-bekle", YC.zaman + c.faz, 3, -11, -9, 22, 16) : animCiz(ctx, "fare-bekle", animDongu("fare-bekle", YC.zaman + c.faz, 3), -11, -9, 22, 16);
   }
   if (!resimli) {
     // Küçük kod yedeği: gri-kahve gövde, koyu baş, pembe ince kuyruk, iki kulak.
@@ -638,8 +636,7 @@ function yuvaCanliYarasaCiz(ctx, c) {
     resimli = yarasaKanatCiz(ctx, c.kf, -13.6, -7, 27.2, 14, gen);
   }
   if (!resimli && typeof animHazir === "function" && typeof animCiz === "function" && typeof animDongu === "function" && animHazir("yarasa") >= 3) {
-    const k = animDongu("yarasa", YC.zaman + c.faz, 7);
-    resimli = animCiz(ctx, "yarasa", k, -17, -7, 34, 14);
+    resimli = typeof animCizKarisik === "function" ? animCizKarisik(ctx, "yarasa", YC.zaman + c.faz, 7, -17, -7, 34, 14) : animCiz(ctx, "yarasa", animDongu("yarasa", YC.zaman + c.faz, 7), -17, -7, 34, 14);
   } else if (!resimli && typeof gorsel === "function" && typeof gorselKutuya === "function" && gorsel("yarasa")) {
     resimli = gorselKutuya(ctx, "yarasa", -17, -7, 34, 14);
   }

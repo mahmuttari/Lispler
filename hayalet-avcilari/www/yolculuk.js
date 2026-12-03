@@ -1441,6 +1441,7 @@ function yolculukDonatilariCiz(ctx, kip) {
   if (!yolculukAcik() || !game || !Array.isArray(game._yolculukDonatilar) || !game._yolculukDonatilar.length) return;
   const cam = game.camera || { x: 0, y: 0 }, W = game.W || 0, H = game.H || 0;
   const Z = window.ZEM3A;
+  const t0 = performance.now() / 1000, az0 = yolculukAzHareket();
   for (const p of game._yolculukDonatilar) {
     if (p.x + p.w / 2 < cam.x || p.x - p.w / 2 > cam.x + W || p.y + p.h / 2 < cam.y || p.y - p.h / 2 > cam.y + H) continue;
     const k = p.tur === "sandik" ? "fici" : p.tur; // SND2: kapalı sandık görünen her şey açılabilir; süs sandığı fıçı çizilir
@@ -1452,9 +1453,64 @@ function yolculukDonatilariCiz(ctx, kip) {
     if (!on) p._solma = 1;
     const eski = ctx.globalAlpha;
     if (on) { const a = Z.alfa(p, bx, by, p.w, p.h); if (a !== 1) ctx.globalAlpha = eski * a; }
-    gorselKutuya(ctx, "donati-" + k, bx, by, p.w, p.h, true);
+    if (!yolculukSusCiz(ctx, k, p, bx, by, t0, az0)) gorselKutuya(ctx, "donati-" + k, bx, by, p.w, p.h, true);
     ctx.globalAlpha = eski;
   }
+}
+
+// LAV3b: harita süslerinde ince hareket. mum ve fener: alev ışıması + titreme (alfa, ölçek); örümcek: iplikte sarkma; korkuluk,
+// çiçeklik, mantar: tabandan hafif sallanma; yaprak: yerinde hafif süzülme. Evre süsün konumundan türer (hepsi aynı anda
+// oynamaz), hareket ortak ulkeDonatiHareket'ten gelir (yoksa yerel). Az hareket: sabit. Dönüş true = çizildi.
+const YOLCULUK_SUS_HAREKET = { mum: 1, fener: 1, orumcek: 1, korkuluk: 1, ciceklik: 1, mantar: 1, yaprak: 1 };
+const YOLCULUK_SUS_ALEV = { mum: [[0.51, 0.12, 0.5], [0.29, 0.42, 0.4], [0.71, 0.52, 0.4]], fener: [[0.62, 0.5, 0.9]] }; // [x, y, ışıma boyu/genişlik]
+let _susIsik = null;
+function yolculukSusIsik() {
+  if (_susIsik !== null) return _susIsik;
+  _susIsik = false;
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 48;
+    const x = c.getContext("2d"), g = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+    g.addColorStop(0, "rgba(255,225,140,0.95)"); g.addColorStop(0.35, "rgba(255,170,60,0.4)"); g.addColorStop(1, "rgba(255,120,20,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 48, 48); _susIsik = c;
+  } catch (e) { _susIsik = false; }
+  return _susIsik;
+}
+const _susH = { tip: "yal", faz: 0, hz: 0.5, h: 40, w: 40, yon: 1 };
+function yolculukSusCiz(ctx, k, p, bx, by, t, az) {
+  if (!YOLCULUK_SUS_HAREKET[k]) return false;
+  const im = gorsel("donati-" + k);
+  if (!im) return false;
+  if (p._faz === undefined) { const f = Math.sin(p.x * 12.9898 + p.y * 78.233) * 43758.5453; p._faz = f - Math.floor(f); p._hz = ((p.x * 0.013 + p.y * 0.007) % 1 + 1) % 1; }
+  const f = p._faz, kw = im.naturalWidth || im.width, kh = im.naturalHeight || im.height, o = Math.min(p.w / kw, p.h / kh), dw = kw * o, dh = kh * o;
+  const dx = bx + (p.w - dw) / 2, dy = by + p.h - dh;
+  const alev = YOLCULUK_SUS_ALEV[k];
+  let aci = 0, px = dx + dw / 2, py = dy + dh, yuk = 0;
+  if (!az) {
+    const H = _susH; H.faz = f; H.hz = p._hz; H.h = dh; H.w = dw; H.yon = 1;
+    if (k === "orumcek") { H.tip = "sal"; aci = 0.03 * Math.sin(t * (1.1 + p._hz * 0.4) + f * 6.283) + 0.012 * Math.sin(t * 2.7 + f * 3); px = dx + dw * 0.74; py = dy + dh * 0.12; }
+    else if (k === "yaprak") { yuk = Math.sin(t * 0.9 + f * 6.283) * 0.8; aci = 0.012 * Math.sin(t * 0.7 + f * 5); py = dy + dh / 2; }
+    else if (alev) aci = 0;
+    else { H.tip = "yal"; aci = (typeof ulkeDonatiHareket === "function" ? ulkeDonatiHareket(H, t, false).a : 0.07 * Math.sin(t * 1.3 + f * 6.283)) * (k === "korkuluk" ? 0.5 : 0.6); }
+  }
+  ctx.save();
+  if (aci !== 0 || yuk !== 0) { ctx.translate(px, py + yuk); if (aci) ctx.rotate(aci); ctx.translate(-px, -py); }
+  ctx.drawImage(im, dx, dy, dw, dh);
+  ctx.restore();
+  if (alev) { // ışıma: toplamsal, titreyen; her alevin kendi evresi
+    const S = yolculukSusIsik();
+    if (S) {
+      const e = ctx.globalAlpha;
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < alev.length; i++) {
+        const a = alev[i], fl = az ? 0.5 : 0.5 + 0.25 * Math.sin(t * (9 + i * 1.7) + f * 40 + i * 2) + 0.2 * Math.sin(t * (5.3 + i) + f * 17);
+        const r = dw * a[2] * (0.5 + 0.12 * fl), cx = dx + dw * a[0], cy = dy + dh * a[1] - (az ? 0 : (fl - 0.5) * dh * 0.02);
+        ctx.globalAlpha = e * (0.28 + 0.4 * fl);
+        ctx.drawImage(S, cx - r, cy - r, r * 2, r * 2);
+      }
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = e;
+    }
+  }
+  return true;
 }
 
 // SND2: açılabilir hazine sandıkları (sandik.js). Bölüm başına SANDIK.adet: biri 1-3., biri 4-6. bölgede; bölge ve konum yalnız
@@ -1665,13 +1721,33 @@ function yolculukArenaKapida(d, x, y, w, h) {
 
 // GOR1C: tema parçaları — arena girişi, başlangıç tabelası, temizlenen bölgenin bayrağı. Yalnız ekranda olan çizilir;
 // hiçbiri duvar/çarpışma eklemez, oyuncunun arkasında (hayaletlerden ve oyuncudan önce) çizilir.
+// LAV3b: köprü bayrağı rüzgârda sallanır. Resim yatay şeritlere bölünür; bayrak bezinin bölgesinde (üst çubuğun altı, direk
+// kökünün üstü) şeritler aşağı doğru artan genlikle yana kayar (dalga). Üst topuz, çubuk ve kaide sabit. Az hareket: düz çizim.
+// Saf: bayrakKayma(t, faz, oran) → px (testlenir). Ortak nesne yok, sayı döner.
+function bayrakKayma(t, faz, oran, genlik = 1.6) {
+  const a = Math.min(1, Math.max(0, (oran - 0.16) / 0.38)); // 0.16..0.54 arası bez: aşağı doğru genlik artar
+  return genlik * a * (Math.sin(t * 2.2 - oran * 5 + faz * 6.283) * 0.75 + Math.sin(t * 3.7 + faz * 9 - oran * 3) * 0.25);
+}
+function yolculukBayrakCiz(ctx, anahtar, x, y, w, h, t, faz) {
+  const im = gorsel(anahtar);
+  if (!im) return false;
+  const kw = im.naturalWidth || im.width, kh = im.naturalHeight || im.height, o = Math.min(w / kw, h / kh), dw = kw * o, dh = kh * o;
+  const dx = x + (w - dw) / 2, dy = y + h - dh;
+  if (yolculukAzHareket()) { ctx.drawImage(im, dx, dy, dw, dh); return true; }
+  const N = 14, sh = kh / N, dsh = dh / N;
+  for (let i = 0; i < N; i++) {
+    const oran = (i + 0.5) / N, kay = bayrakKayma(t, faz, oran, dw * 0.055);
+    ctx.drawImage(im, 0, i * sh, kw, sh + 0.5, dx + kay, dy + i * dsh, dw, dsh + 0.5);
+  }
+  return true;
+}
 function yolculukTemaParcalariCiz(ctx, kip) {
   if (!yolculukAcik() || !game || !game._yolculukDuzen) return;
   const cam = game.camera || { x: 0, y: 0 }, W = game.W || 0, H = game.H || 0, A = YOLCULUK_AYAR, d = game._yolculukDuzen;
   const gorunur = (x, y, w, h) => !(x + w < cam.x || x > cam.x + W || y + h < cam.y || y > cam.y + H);
   const Z = window.ZEM3A;
   const durumlar = game._zem3aTema || (game._zem3aTema = {});
-  const parca = (anahtar, x, y, w, h, alt) => {
+  const parca = (anahtar, x, y, w, h, alt, sal) => {
     const on = Z ? Z.onKutu(x, y, w, h, alt == null ? y + h : alt) : false;
     if (kip === "arka" && on) return;
     if (kip === "on" && !on) return;
@@ -1679,7 +1755,7 @@ function yolculukTemaParcalariCiz(ctx, kip) {
     if (!on) durum._solma = 1;
     const eski = ctx.globalAlpha;
     if (on) { const a = Z.alfa(durum, x, y, w, h); if (a !== 1) ctx.globalAlpha = eski * a; }
-    gorselKutuya(ctx, anahtar, x, y, w, h, anahtar !== yolculukTemaParca("arena"));
+    if (!(sal && yolculukBayrakCiz(ctx, anahtar, x, y, w, h, performance.now() / 1000, x * 0.0173 + y * 0.0071))) gorselKutuya(ctx, anahtar, x, y, w, h, anahtar !== yolculukTemaParca("arena"));
     ctx.globalAlpha = eski;
   };
   const arenaK = window.__kapiYok ? null : yolculukTemaParca("arena"); // __kapiYok: sınama kancası (kapı maliyeti ölçümü)
@@ -1697,7 +1773,7 @@ function yolculukTemaParcalariCiz(ctx, kip) {
     for (let i = 0; i < d.zones.length; i++) {
       if (!game.kopruAcik[i]) continue;
       const g = d.zones[i].gate, bw = 56, bh = 56, bx = g.x1 + 10, by = g.cy - bh;
-      if (gorunur(bx, by, bw, bh)) parca(bayrakK, bx, by, bw, bh, by + bh);
+      if (gorunur(bx, by, bw, bh)) parca(bayrakK, bx, by, bw, bh, by + bh, true);
     }
   }
 }
@@ -1957,8 +2033,29 @@ function yolculukNehirDesen(ctx, im) {
     const o = (im._karo || NEHIR_SU_KARO) / (im.naturalWidth || im.width || 1);
     if (desen && desen.setTransform && typeof DOMMatrix === "function") desen.setTransform(new DOMMatrix([o, 0, 0, o, 0, 0]));
   } catch (e) { desen = null; }
-  _gecitNehirDesen = { im, desen };
+  _gecitNehirDesen = { im, desen, o: desen ? (im._karo || NEHIR_SU_KARO) / (im.naturalWidth || im.width || 1) : 1, ofsY: 0, ofsX: 0 };
   return desen;
+}
+// LAV3b: nehir ve dere suyu akar. Desen dönüşümü (ölçek + kayma) zamanla değişir: dokunun karo boyu içinde aşağı doğru kayar,
+// hafif yanal salınır; bölge başına faz. Ortak DOMMatrix yeniden kullanılır (karede yeni nesne yok). Az hareket: sabit.
+// Saf: kayma değeri nehirAkisOfseti(zaman, faz, karo) → {x, y} (testlenir).
+const NEHIR_AKIS_HIZ = 16; // px/sn (karo boyundan bağımsız, yavaş akış)
+const _nehirOfs = { x: 0, y: 0 };
+function nehirAkisOfseti(zaman, faz, karo) {
+  _nehirOfs.y = (((zaman * NEHIR_AKIS_HIZ + faz * karo) % karo) + karo) % karo;
+  _nehirOfs.x = Math.sin(zaman * 0.37 + faz * 6.283) * 3.2;
+  return _nehirOfs;
+}
+let _nehirMat = null;
+function yolculukNehirAkit(desen, zaman, faz) {
+  const G = _gecitNehirDesen;
+  if (!desen || !G || G.desen !== desen || !desen.setTransform || typeof DOMMatrix !== "function") return;
+  const karo = G.im._karo || NEHIR_SU_KARO;
+  const of = nehirAkisOfseti(zaman, faz, karo);
+  G.ofsX = of.x; G.ofsY = of.y;
+  if (!_nehirMat) _nehirMat = new DOMMatrix();
+  _nehirMat.a = G.o; _nehirMat.d = G.o; _nehirMat.e = of.x; _nehirMat.f = of.y;
+  try { desen.setTransform(_nehirMat); } catch (e) { /* eski tarayıcı: sabit doku */ }
 }
 // KLT1: köprünün kilidi açılınca ortasında belirgin bir "kilit açıldı" görseli (1,4 sn): açık kilit resmi (kilit-acik) büyüyerek
 // belirir, altın parıltı ve sekiz kıvılcım saçar, sonra yükselip söner. Kullanıcı (28 Kasım): "kilit açıldı da bir görsel çıkmıyor"
@@ -2217,6 +2314,10 @@ function yolculukSelaleCiz(ctx, d, egri, vy0, vy1, zt) {
       const ust = d.y - boy * 0.5;
       const sol = cx - gen / 2;
       const boyaRenk = typeof yolculukSelaleRengi === "function" ? yolculukSelaleRengi() : null;
+      // LAV3b: kareler çapraz karışımla akar (6 kare/sn kesik oynuyordu); her şelalenin fazı tohumlu
+      if (typeof animCizKarisik === "function" && animCizKarisik(ctx, ad, zt + d.tohum * 7.3, 6, sol, ust, gen, boy, false, 0, "dongu", boyaRenk)) {
+        return;
+      }
       const boyali = boyaRenk && typeof gorselRenkli === "function" ? gorselRenkli("an-" + ad + "-" + kare, boyaRenk) : null;
       if (boyali) {
         ctx.drawImage(boyali, sol, ust, gen, boy);
@@ -2252,6 +2353,7 @@ function yolculukSelaleCiz(ctx, d, egri, vy0, vy1, zt) {
     const boy = gen * sim.naturalHeight / sim.naturalWidth;
     const kare = typeof animDongu === "function" ? animDongu("selale", zt + d.tohum, 6) : 0;
     const boyaRenk = kare ? (typeof yolculukSelaleRengi === "function" ? yolculukSelaleRengi() : null) : null;
+    if (kare && typeof animCizKarisik === "function" && animCizKarisik(ctx, "selale", zt + d.tohum * 7.3, 6, cx - gen / 2, d.y - boy * 0.55, gen, boy, false, 0, "dongu", boyaRenk)) return;
     const boyali = boyaRenk && typeof gorselRenkli === "function" ? gorselRenkli("an-selale-" + kare, boyaRenk) : null;
     if (boyali) {
       ctx.drawImage(boyali, cx - gen / 2, d.y - boy * 0.55, gen, boy);
@@ -2385,7 +2487,9 @@ function yolculukGecitCiz(ctx) {
     ctx.clip(yol);
     const nehirIm = yolculukNehirSuyu();
     const nehirDesen = nehirIm ? yolculukNehirDesen(ctx, nehirIm) : null;
+    const nehirFaz = (((z.i || 0) * 0.381966) % 1);
     if (nehirDesen) {
+      yolculukNehirAkit(nehirDesen, azHareket ? 0 : zaman, nehirFaz);
       ctx.fillStyle = nehirDesen;
       ctx.fillRect(z.gecitSol, vy0, z.gecitSag - z.gecitSol, vy1 - vy0);
     } else {
@@ -2407,9 +2511,12 @@ function yolculukGecitCiz(ctx) {
     // İki yan çizgi aynı biçimde: tek yolda toplanıp bir kez çizilir (orta çizgi ayrı)
     ctx.strokeStyle = "rgba(255,255,255,0.10)"; ctx.lineWidth = 1;
     ctx.beginPath();
+    // LAV3b: üç çizginin evresi, hızı ve genliği ayrı (bölge tohumuyla); hepsi aynı anda aynı biçimde kıpırdamaz
+    const zf = nehirFaz * 6.283, zt2 = azHareket ? 0 : zaman;
     for (const k of [-1, 1]) {
+      const hz = k < 0 ? 1.15 : 1.45, ev = zf + (k < 0 ? 0 : 2.1), ge = k < 0 ? 2.2 : 3.1;
       for (let y = vy0; y <= vy1; y += 6) {
-        const x = egri.merkez + egri.offset(y) + k * 18 + Math.sin(y / 23 + zaman * 1.3 + k) * 2.5;
+        const x = egri.merkez + egri.offset(y) + k * 18 + Math.sin(y / 23 + zt2 * hz + ev) * ge;
         if (y === vy0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
     }
@@ -2417,7 +2524,7 @@ function yolculukGecitCiz(ctx) {
     ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1.6;
     ctx.beginPath();
     for (let y = vy0; y <= vy1; y += 6) {
-      const x = egri.merkez + egri.offset(y) + Math.sin(y / 23 + zaman * 1.3) * 2.5;
+      const x = egri.merkez + egri.offset(y) + Math.sin(y / 23 + zt2 * 1.3 + zf + 4.2) * (2.5 + 0.8 * Math.sin(zt2 * 0.4 + zf));
       if (y === vy0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
@@ -2454,6 +2561,17 @@ function yolculukGecitCiz(ctx) {
     ctx.restore();
   }
 }
+// LAV3b: köprü açılış karışımı (saf). ilerleme 0..1 → n görüntü (0 = kapalı … n-1 = açık) arasında sürekli geçiş.
+// Sonuç {i0, i1 (0 tabanlı), a0, a1 (çizim alfaları), w1}. n = 2: kapalı/açık yarısında değil 0,25–0,75 arasında karışır.
+const _kopruK = { i0: 0, i1: 0, a0: 1, a1: 0, w1: 0 };
+function yolculukKopruKarisim(ilerleme, n) {
+  const K = _kopruK, p = Math.min(1, Math.max(0, ilerleme));
+  let v = p * (n - 1);
+  if (n === 2) v = Math.min(1, Math.max(0, (p - 0.25) / 0.5));
+  const t = Math.min(n - 2, Math.floor(v)), f = v - t, s = f * f * (3 - 2 * f);
+  K.i0 = t; K.i1 = t + 1; K.w1 = s; K.a0 = Math.min(1, 2 * (1 - s)); K.a1 = Math.min(1, 2 * s);
+  return K;
+}
 // Kapalı köprü: kalkık asma köprü / parlayan kapı (tema renklerinde, sade)
 function yolculukCiz(ctx) {
   if (!yolculukAcik() || !game._yolculukDuzen) return;
@@ -2484,17 +2602,25 @@ function yolculukCiz(ctx) {
       ctx.restore(); continue;
     }
     // Tema köprüsü varsa açılış: %50'ye kadar kapalı, sonra açık resim (an-kopru-in-* yalnız genel köprüde)
-    if (acik && anim > 0 && temaKapali && temaAcik) {
+    // LAV3b: açılış sert atlamaz; komşu görüntüler alfa ile karışır (yolculukKopruKarisim)
+    if (acik && anim > 0 && temaKapali && temaAcik && gorsel(temaKapali) && gorsel(temaAcik)) {
       const ilerleme = Math.min(1, Math.max(0, 1 - anim / 0.6));
-      const kare = ilerleme < 0.5 ? temaKapali : temaAcik;
-      gorselKutuya(ctx, kare, acikX, acikY, acikW, boyResim, kare === temaKapali);
+      const k = yolculukKopruKarisim(ilerleme, 2), e0 = ctx.globalAlpha;
+      if (k.a0 < 1) ctx.globalAlpha = e0 * k.a0;
+      gorselKutuya(ctx, k.i0 === 0 ? temaKapali : temaAcik, acikX, acikY, acikW, boyResim, k.i0 === 0);
+      if (k.a1 > 0.004) { ctx.globalAlpha = e0 * k.a1; gorselKutuya(ctx, k.i1 === 0 ? temaKapali : temaAcik, acikX, acikY, acikW, boyResim, k.i1 === 0); }
+      ctx.globalAlpha = e0;
       ctx.restore(); continue;
     }
     // Açılış kareleri: kapalı → in-1 → in-2 → açık
     if (acik && anim > 0 && gorsel("kopru-kapali") && gorsel("kopru-acik") && animHazir("kopru-in") >= 2) {
       const ilerleme = Math.min(1, Math.max(0, 1 - anim / 0.6));
-      const kare = ilerleme < 0.25 ? "kopru-kapali" : ilerleme < 0.5 ? "an-kopru-in-1" : ilerleme < 0.75 ? "an-kopru-in-2" : "kopru-acik";
-      gorselKutuya(ctx, kare, acikX, acikY, acikW, boyResim, true);
+      const k = yolculukKopruKarisim(ilerleme, 4), e0 = ctx.globalAlpha;
+      const ad = (i) => i === 0 ? "kopru-kapali" : i === 3 ? "kopru-acik" : `an-kopru-in-${i}`;
+      if (k.a0 < 1) ctx.globalAlpha = e0 * k.a0;
+      gorselKutuya(ctx, ad(k.i0), acikX, acikY, acikW, boyResim, true);
+      if (k.a1 > 0.004) { ctx.globalAlpha = e0 * k.a1; gorselKutuya(ctx, ad(k.i1), acikX, acikY, acikW, boyResim, true); }
+      ctx.globalAlpha = e0;
       ctx.restore(); continue;
     }
     // Kalkan köprünün gölgesi

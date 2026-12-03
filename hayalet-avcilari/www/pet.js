@@ -248,7 +248,8 @@ function petResmi(ctx, tur, s, durum = {}) {
   if (kare) {
     ctx.save();
     ctx.translate(saldiri * 5 * s, 0);
-    animGovdeCiz(ctx, tur, kare, kutu[0] * s, kutu[1] * s, kutu[2] * s, kutu[3] * s, true);
+    // LAV3b: adım kareleri çapraz karışır (3 kare/tur kesik görünürdü)
+    if (!(typeof animGovdeCizKarisik === "function" && animGovdeCizKarisik(ctx, tur, evre, 3, kutu[0] * s, kutu[1] * s, kutu[2] * s, kutu[3] * s, true))) animGovdeCiz(ctx, tur, kare, kutu[0] * s, kutu[1] * s, kutu[2] * s, kutu[3] * s, true);
     ctx.restore();
     petSaldiriIzi(ctx, tur, s, saldiri);
     return;

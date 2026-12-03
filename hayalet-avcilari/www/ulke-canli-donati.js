@@ -112,6 +112,54 @@ function ulkeDonatiKur(cizCak, cizEkle) {
   game._ulkeDonatilar = liste;
 }
 
+// LAV3b: 'yuk' donatıları: ateş (kıvılcım + ince duman) ya da buhar/duman (yumuşak puflar). Sınıflandırma ülke koduyla.
+const ULKE_DONATI_ATES = { KE: 1, PK: 1, CA: 1, FR: 1, GH: 1, PL: 1 };
+const ULKE_DONATI_PARCACIK_MAX = 40; // kare başına en çok çizilen parçacık (ekrandaki bütün donatılar toplamı)
+// Ekranda n 'yuk' donatı varken donatı başına parçacık sayısı (saf): toplam her zaman ULKE_DONATI_PARCACIK_MAX'ı aşmaz.
+function ulkeDonatiParcacikButcesi(n) {
+  const kiv = n <= 4 ? 3 : n <= 8 ? 2 : 1, dum = n <= 8 ? 2 : 1;
+  const topla = (kiv + dum) * n;
+  if (n > 0 && topla > ULKE_DONATI_PARCACIK_MAX) { const k = Math.max(0, Math.floor(ULKE_DONATI_PARCACIK_MAX / n)); return { kivilcim: Math.min(kiv, Math.max(0, k - 1)), duman: Math.min(dum, k > 0 ? 1 : 0) }; }
+  return { kivilcim: kiv, duman: dum };
+}
+// Havuzlu sprite'lar (bir kez kurulur; karede yeni nesne ya da gradyan yok)
+let _udSpr;
+function ulkeDonatiSprite() {
+  if (_udSpr !== undefined) return _udSpr;
+  _udSpr = null;
+  try {
+    const mk = (c0, c1, c2) => { const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, c0); g.addColorStop(0.4, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return c; };
+    _udSpr = { kivilcim: mk("rgba(255,245,200,1)", "rgba(255,170,50,0.7)", "rgba(255,90,10,0)"), duman: mk("rgba(120,118,125,0.55)", "rgba(110,108,115,0.25)", "rgba(100,100,105,0)"), buhar: mk("rgba(255,255,255,0.7)", "rgba(240,244,250,0.32)", "rgba(235,240,248,0)") };
+  } catch (e) { _udSpr = null; }
+  return _udSpr;
+}
+function _udKarma(a, b) { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }
+// Parçacıklar: ox, oy (parçanın çıkış noktası, dünya), her biri (t + evre·T) / T içinde bir döngü; evre ve yön tohumlu
+function ulkeDonatiParcacik(ctx, p, ox, oy, t, but) {
+  const S = ulkeDonatiSprite();
+  if (!S) return 0;
+  const f = p.faz * 97.13, boy = p.h, ates = !!ULKE_DONATI_ATES[p.kod], e = ctx.globalAlpha;
+  let say = 0;
+  for (let j = 0; j < but.duman; j++) { // ince duman / buhar: yavaş, büyüyen, çok saydam
+    const T = 2.6 + _udKarma(f, j + 5) * 1.4, v = (t + _udKarma(f, j + 9) * T) / T, u = v - Math.floor(v);
+    const x = ox + Math.sin(u * 4 + f + j) * boy * 0.07 + (_udKarma(f, j + 2) - 0.5) * boy * 0.1 * u, y = oy - boy * (0.12 + 0.55 * u), r = boy * (0.09 + 0.16 * u);
+    ctx.globalAlpha = e * Math.min(1, u * 5) * (1 - u) * (ates ? 0.35 : 0.5);
+    ctx.drawImage(ates ? S.duman : S.buhar, x - r, y - r, r * 2, r * 2); say++;
+  }
+  if (ates && but.kivilcim > 0) {
+    ctx.globalCompositeOperation = "lighter";
+    for (let j = 0; j < but.kivilcim; j++) { // kıvılcım: kısa ömürlü, hızlı yükselir, yana savrulur
+      const T = 0.8 + _udKarma(f, j + 21) * 0.9, v = (t + _udKarma(f, j + 25) * T) / T, u = v - Math.floor(v);
+      const x = ox + (_udKarma(f, j + 31) - 0.5) * boy * 0.18 + Math.sin(u * 7 + j) * boy * 0.04 * u, y = oy - boy * (0.1 + 0.5 * Math.pow(u, 0.8)), r = Math.max(1.2, boy * 0.032) * (1 - 0.5 * u);
+      ctx.globalAlpha = e * Math.min(1, u * 8) * (1 - u) * 0.9;
+      ctx.drawImage(S.kivilcim, x - r * 1.6, y - r * 1.6, r * 3.2, r * 3.2); say++;
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+  ctx.globalAlpha = e;
+  return say;
+}
+
 // Hareket: zaman sn, p tohumlu parametreler. Sonuç ortak nesneye yazılır (kare başına nesne üretilmez).
 const _udH = { x: 0, y: 0, a: 0, al: 1, ol: 1, k: 0 };
 function ulkeDonatiHareket(p, t, az) {
@@ -125,7 +173,14 @@ function ulkeDonatiHareket(p, t, az) {
     case "sal": if (!az) h.a = 0.15 * ruzgar * (0.7 * Math.sin(t * (1.5 + p.hz * 0.7) + f * ULKE_DONATI_TAU) + 0.3 * Math.sin(t * 3.4 + f * 3)); break;
     case "yal": if (!az) h.a = 0.075 * ruzgar * (0.7 * Math.sin(t * (1.1 + p.hz * 0.5) + f * ULKE_DONATI_TAU) + 0.3 * Math.sin(t * 2.6 + f * 3)); break;
     case "bob": if (!az) { h.y = Math.sin(t * 1.7 + f * 6.28) * boy * 0.03; h.a = 0.05 * Math.sin(t * 1.3 + f * 6.28 + 1); h.x = Math.sin(t * 0.7 + f * 5) * boy * 0.02; } break;
-    case "yuk": { const u = az ? 0.45 : (t * 0.3 + f) % 1; h.y = -u * boy * 0.5; h.ol = 0.55 + 0.65 * u; h.al = Math.min(1, u * 4) * (1 - u) * 1.4; if (h.al > 0.85) h.al = 0.85; break; }
+    case "yuk": { // LAV3b: yükselirken yana yalpalar (u ile büyür); ateşte ölçek ve alfa hafif titrer
+      const u = az ? 0.45 : (t * 0.3 + f) % 1; h.y = -u * boy * 0.5; h.ol = 0.55 + 0.65 * u; h.al = Math.min(1, u * 4) * (1 - u) * 1.4; if (h.al > 0.85) h.al = 0.85;
+      if (!az) {
+        h.x = Math.sin(t * 1.3 + f * 6.28) * boy * 0.045 * u;
+        if (ULKE_DONATI_ATES[p.kod]) { h.ol *= 1 + 0.05 * Math.sin(t * 11 + f * 30) + 0.03 * Math.sin(t * 17.3 + f * 11); h.al *= 0.9 + 0.1 * Math.sin(t * 13 + f * 21); }
+      }
+      break;
+    }
     case "dus": { const u = az ? 0.3 : (t * 0.85 + f) % 1; h.y = u * u * boy * 0.4; h.al = u < 0.8 ? 1 : (1 - u) * 5; h.ol = 0.55; break; } // damla resmi şişman çiziliyor: yarıya yakın küçültülür
     case "kay": if (!az) h.x = Math.sin(t * 0.55 + f * 6.28) * p.w * 0.22; break;
   }
@@ -150,6 +205,9 @@ function ulkeDonatiCiz(ctx, kip) {
   const t = performance.now() / 1000;
   const mt = ctx.getTransform ? ctx.getTransform() : null, olcek = mt ? Math.hypot(mt.a, mt.b) || 1 : 1;
   const L = game._ulkeDonatilar;
+  let yukSay = 0; // ekrandaki 'yuk' donatı sayısı: parçacık bütçesi buna göre
+  for (let i = 0; i < L.length; i++) { const p = L[i], K = p.kutu; if (p.tip === "yuk" && !(K.x + K.w < cam.x || K.x > cam.x + W || K.y + K.h < cam.y || K.y > cam.y + H)) yukSay++; }
+  const but = ulkeDonatiParcacikButcesi(yukSay);
   for (let i = 0; i < L.length; i++) {
     const p = L[i], K = p.kutu;
     if (K.x + K.w < cam.x || K.x > cam.x + W || K.y + K.h < cam.y || K.y > cam.y + H) continue; // ekran dışı: çizilmez
@@ -163,6 +221,7 @@ function ulkeDonatiCiz(ctx, kip) {
     const eski = ctx.globalAlpha;
     if (on) { const a = Z.alfa(p, bx, by, b.gw, b.gh); if (a !== 1) ctx.globalAlpha = eski * a; }
     const ga = ctx.globalAlpha;
+    let ga0 = ga;
     resmiKutuyaCizKucuk(ctx, gim, bx, by, b.gw, b.gh, olcek, true);
     const h = ulkeDonatiHareket(p, t, az), mf = ULKE_DONATI_MAFSAL[p.tip];
     const pw = b.pw * h.ol, ph = b.ph * h.ol;
@@ -170,14 +229,50 @@ function ulkeDonatiCiz(ctx, kip) {
     ctx.translate(bx + b.ax * b.gw + h.x, by + b.ay * b.gh + h.y);
     if (h.a !== 0) ctx.rotate(h.a);
     if (h.al !== 1) ctx.globalAlpha = ga * h.al;
-    let cim = pim;
-    if (p.tip === "eks") { // tek kare çizilir: zamandan kare; dizi tam yüklenmediyse eski tek resim SABİT (yanlış dönme yok)
+    let cim = pim, cim2 = null, a2 = 0;
+    if (p.tip === "eks") { // zamandan kare; dizi tam yüklenmediyse eski tek resim SABİT (yanlış dönme yok)
       const kd = ulkeDonatiKareler(p);
-      if (kd) { const tur = h.k * (p.eksSim || 1); let u = tur - Math.floor(tur); if (u >= 1) u = 0; cim = kd[Math.floor(u * kd.length) % kd.length]; }
+      if (kd) { // LAV3b: iki bitişik kare alfa ile karışır (2–5 kare/sn kesik görünürdü); dizi döngüsel
+        const tur = h.k * (p.eksSim || 1); let u = tur - Math.floor(tur); if (u >= 1) u = 0;
+        const n = kd.length, pos = u * n, i0 = Math.floor(pos) % n, K = animKarisimUlke(pos - Math.floor(pos), az);
+        cim = kd[i0]; if (K.a1 > 0.004) { cim2 = kd[(i0 + 1) % n]; a2 = K.a1; } ga0 = ga * K.a0;
+      }
     }
-    const e = gorselKucuk(cim, b.pw, b.ph, olcek); // önbellek her zaman taban boyda (yuk ölçeği karede değişir)
-    if (e) ctx.drawImage(e.c, -mf[0] * pw, -mf[1] * ph, pw, ph); else ctx.drawImage(cim, -mf[0] * pw, -mf[1] * ph, pw, ph);
+    if (ga0 !== ga) ctx.globalAlpha = ga0;
+    ulkeDonatiParcaCiz(ctx, cim, b, olcek, mf, pw, ph);
+    if (cim2) { ctx.globalAlpha = ga * a2; ulkeDonatiParcaCiz(ctx, cim2, b, olcek, mf, pw, ph); }
     ctx.restore();
     ctx.globalAlpha = eski;
+    if (p.tip === "yuk" && !az) { // faz kaydırmalı ikinci kopya (yarım döngü sonra) ve kodla ince parçacıklar
+      const ox = bx + b.ax * b.gw + h.x, oy = by + b.ay * b.gh;
+      const h2 = ulkeDonatiYukIkinci(p, t);
+      ctx.save();
+      ctx.translate(bx + b.ax * b.gw + h2.x, by + b.ay * b.gh + h2.y);
+      ctx.globalAlpha = ga * h2.al * 0.6;
+      ulkeDonatiParcaCiz(ctx, pim, b, olcek, mf, b.pw * h2.ol, b.ph * h2.ol);
+      ctx.restore();
+      ctx.globalAlpha = ga;
+      ulkeDonatiParcacik(ctx, p, ox, oy, t, but);
+      ctx.globalAlpha = eski;
+    }
   }
+}
+// 'eks' karışımı (saf): f 0..1 kesir → taban kare alfa a0 (yarıdan sonra söner), sonraki kare a1 (yarıya dek belirir); az hareket: karışım yok
+const _ukK = { a0: 1, a1: 0, w1: 0 };
+function animKarisimUlke(f, az) {
+  const s = az ? 0 : f * f * (3 - 2 * f);
+  _ukK.w1 = s; _ukK.a0 = Math.min(1, 2 * (1 - s)); _ukK.a1 = Math.min(1, 2 * s);
+  return _ukK;
+}
+function ulkeDonatiParcaCiz(ctx, cim, b, olcek, mf, pw, ph) {
+  const e = gorselKucuk(cim, b.pw, b.ph, olcek); // önbellek her zaman taban boyda (yuk ölçeği karede değişir)
+  if (e) ctx.drawImage(e.c, -mf[0] * pw, -mf[1] * ph, pw, ph); else ctx.drawImage(cim, -mf[0] * pw, -mf[1] * ph, pw, ph);
+}
+// 'yuk' ikinci kopyası: ilk kopyanın yarım döngü gerisindeki evre (faz + 0.5), kendi yalpası; ortak nesne
+const _udH2 = { x: 0, y: 0, ol: 1, al: 1 };
+function ulkeDonatiYukIkinci(p, t) {
+  const h = _udH2, f = p.faz + 0.5, boy = p.h, u = (t * 0.3 + f) % 1;
+  h.y = -u * boy * 0.5; h.ol = 0.55 + 0.65 * u; h.al = Math.min(0.85, Math.min(1, u * 4) * (1 - u) * 1.4);
+  h.x = Math.sin(t * 1.1 + f * 6.28 + 2) * boy * 0.05 * u;
+  return h;
 }

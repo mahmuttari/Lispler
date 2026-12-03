@@ -929,6 +929,68 @@ function animDongu(ad, sn, fps) {
   return 1 + (Math.floor(sn * fps) % n + n) % n;
 }
 function animBirKez(ad, k) { const n = animHazir(ad); return n ? 1 + Math.max(0, Math.min(n - 1, Math.floor(k * n))) : 0; }
+// LAV3b — çapraz kare karışımı: kesik (düşük fps) kare dizileri iki komşu kareyi alfa ile karıştırarak akıcı oynar.
+// u: kare cinsinden zaman (sn × fps). Kare numaraları 1 tabanlı. kip: "dongu" (1..n, sonra yine 1: döngüsel), "pingpong"
+// (1..n..2) ya da "klemp" (döngü yok; u >= n-1'de son kare). Saf işlev: sonuç ortak nesneye yazılır (karede yeni nesne yok).
+//   i0, i1 : karışan iki kare; f: kesirli ilerleme (0..1)
+//   w0, w1 : ideal ağırlıklar (yumuşak adım, w0 + w1 = 1)
+//   a0, a1 : çizim alfaları. Taban kare i0 yarıdan sonra söner, sonraki kare i1 yarıya kadar belirir: iki kare de opak
+//            piksellerde kaplama düşmez (min(1, 2·w)); kare değişiminde de hareket sürekli kalır.
+const _ak = { i0: 1, i1: 1, f: 0, w0: 1, w1: 0, a0: 1, a1: 0 };
+function animKarisim(n, u, kip = "dongu") {
+  const A = _ak;
+  if (!(n > 1) || !isFinite(u)) { A.i0 = A.i1 = 1; A.f = 0; A.w0 = 1; A.w1 = 0; A.a0 = 1; A.a1 = 0; return A; }
+  let a, b, f;
+  if (kip === "klemp") {
+    const v = Math.max(0, Math.min(n - 1, u)), t = Math.min(n - 2, Math.floor(v));
+    a = t; b = t + 1; f = v - t;
+  } else {
+    const m = kip === "pingpong" ? 2 * n - 2 : n, t = Math.floor(u);
+    f = u - t;
+    a = ((t % m) + m) % m; b = (a + 1) % m;
+    if (kip === "pingpong") { if (a >= n) a = m - a; if (b >= n) b = m - b; }
+  }
+  const s = f * f * (3 - 2 * f);
+  A.i0 = a + 1; A.i1 = b + 1; A.f = f; A.w1 = s; A.w0 = 1 - s;
+  A.a0 = Math.min(1, 2 * A.w0); A.a1 = Math.min(1, 2 * A.w1);
+  return A;
+}
+// Karışık kare çizimi: animCiz'in çapraz karışımlı hali. boya (isteğe bağlı) gorselRenkli ile boyanmış kareleri kullanır
+// (küçük şelalede dere rengi). Kod sınıfında (K) karışım yok (zaten akıcı); "az hareket"te kare 1 sabit. Kare yoksa false.
+function animCizKarisik(ctx, ad, sn, fps, x, y, w, h, alt = false, olcek = 0, kip = "dongu", boya = null) {
+  const n = animHazir(ad);
+  if (!n) return false;
+  const K = ANIM_KOD[ad];
+  if (K && !K.kapali) return animCiz(ctx, ad, animDongu(ad, sn, fps), x, y, w, h, alt, olcek);
+  const anah = animAnahtarlari(ad);
+  const az = typeof animAzHareket === "function" && animAzHareket();
+  const k = animKarisim(n, az ? 0 : sn * fps, kip);
+  const cizAnah = (ak) => {
+    const im = boya && typeof gorselRenkli === "function" ? (gorselRenkli(ak, boya) || gorsel(ak)) : gorsel(ak);
+    if (!im) return false;
+    if (olcek > 0) resmiKutuyaCizKucuk(ctx, im, x, y, w, h, olcek, alt); else resmiKutuyaCiz(ctx, im, x, y, w, h, alt);
+    return true;
+  };
+  const eski = ctx.globalAlpha, a0 = k.a0, a1 = k.a1, i0 = k.i0, i1 = k.i1;
+  if (a0 < 1) ctx.globalAlpha = eski * a0;
+  const ok = cizAnah(anah[i0 - 1] || `an-${ad}-${i0}`);
+  ctx.globalAlpha = eski;
+  if (ok && a1 > 0.004 && i1 !== i0) { ctx.globalAlpha = eski * a1; cizAnah(anah[i1 - 1] || `an-${ad}-${i1}`); ctx.globalAlpha = eski; }
+  return ok;
+}
+// Gövde kutulu (ANIM_GOVDE) kare dizileri için aynı karışım (evcil hayvan, kasırga): animGovdeCiz iki kez, alfa ile
+function animGovdeCizKarisik(ctx, ad, sn, fps, x, y, w, h, alt = true, kip = "dongu") {
+  const n = animHazir(ad);
+  if (!n) return false;
+  const az = typeof animAzHareket === "function" && animAzHareket();
+  if (animKodVar(ad) || az || n < 2) return animGovdeCiz(ctx, ad, az ? 1 : animDongu(ad, sn, fps), x, y, w, h, alt);
+  const k = animKarisim(n, sn * fps, kip), a0 = k.a0, a1 = k.a1, i0 = k.i0, i1 = k.i1, eski = ctx.globalAlpha;
+  if (a0 < 1) ctx.globalAlpha = eski * a0;
+  const ok = animGovdeCiz(ctx, ad, i0, x, y, w, h, alt);
+  ctx.globalAlpha = eski;
+  if (ok && a1 > 0.004 && i1 !== i0) { ctx.globalAlpha = eski * a1; animGovdeCiz(ctx, ad, i1, x, y, w, h, alt); ctx.globalAlpha = eski; }
+  return ok;
+}
 function animCiz(ctx, ad, i, x, y, w, h, alt = false, olcek = 0) {
   const K = ANIM_KOD[ad];
   if (K && !K.kapali) { // kod: kare numarası yok sayılır, tabloda yazan kare + dönüşüm (i = 0 → hazır değil)

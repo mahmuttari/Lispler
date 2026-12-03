@@ -343,7 +343,7 @@ function hortumCiz(ctx, x, y, t, olcek, alfa, az) {
   if (kare) {
     ctx.save();
     ctx.globalAlpha *= alfa;
-    animGovdeCiz(ctx, "kasirga", kare, x - 34 * olcek, y - 66 * olcek, 68 * olcek, 70 * olcek, true);
+    if (!(typeof animGovdeCizKarisik === "function" && animGovdeCizKarisik(ctx, "kasirga", az ? 0 : t + x * 0.001, 10, x - 34 * olcek, y - 66 * olcek, 68 * olcek, 70 * olcek, true))) animGovdeCiz(ctx, "kasirga", kare, x - 34 * olcek, y - 66 * olcek, 68 * olcek, 70 * olcek, true);
     ctx.restore();
     return;
   }

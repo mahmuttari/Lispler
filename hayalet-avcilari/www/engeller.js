@@ -967,15 +967,32 @@
   // Suyun içinde kayan dalgalar (eski drawWater'ın dalgaları): her satırda biçimin 4 px içindeki aralıklara, kırpmasız.
   // Satırlar ve evre dünya koordinatında: kesişen göllerin dalgaları birbirinin devamıdır.
   function dalgalar(ctx, o, zaman) {
-    const t = zaman * 2.5; // performance.now() / 400
     if (!o._dalgalar) {
       o._dalgalar = [];
       for (let y = Math.ceil((o.y + 10) / 14) * 14; y < o.y + o.h - 4; y += 14) o._dalgalar.push([y - o.y, satirAraliklari(o.bicim, y - o.y, 4)]);
     }
-    ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 1.5;
+    // LAV3b: satır başına tohumlu genlik, evre, hız, dalga boyu ve saydamlık (14 px aralıklı aynı satırlar yerine doğal dalgalanma).
+    // Tohum dünya satırından (y) türer: kesişen göllerin dalgaları yine birbirinin devamıdır. Az hareket: dalga durur.
+    const az = typeof animAzHareket === "function" && animAzHareket();
+    ctx.lineWidth = 1.5;
     for (const [satir, araliklar] of o._dalgalar) { // satır satır: ince yolların taranması tek büyük yoldan ucuz
-      ctx.beginPath(); sinusYolu(ctx, o.x, o.y + satir, araliklar, 8, (x) => Math.sin((o.x + x + t * 30) / 22) * 2.5); ctx.stroke();
+      const D = dalgaSatiri(o.y + satir), ox = o.x;
+      const tt = az ? 0 : zaman * D.hiz;
+      ctx.strokeStyle = D.renk;
+      ctx.beginPath(); sinusYolu(ctx, o.x, o.y + satir, araliklar, 8, (x) => Math.sin((ox + x) / D.boy + tt + D.faz) * D.gen + Math.sin((ox + x) / (D.boy * 0.43) - tt * 1.7 + D.faz * 2) * D.gen * 0.22); ctx.stroke();
     }
+  }
+  // Dünya satırı y'nin dalga parametreleri (karma; önbellekli, satır sayısı sınırlı değil ama küçük): gen px, boy px, hiz rad/sn, faz rad
+  const _dalgaOnb = new Map();
+  function dalgaSatiri(y) {
+    const a = Math.round(y);
+    let D = _dalgaOnb.get(a);
+    if (D) return D;
+    const r1 = lavKarma(a, 11, 3), r2 = lavKarma(a, 23, 7), r3 = lavKarma(a, 37, 5), r4 = lavKarma(a, 51, 9);
+    D = { gen: 1.2 + r1 * 2.3, boy: 16 + r2 * 14, hiz: (0.55 + r3 * 0.95) * (lavKarma(a, 5, 1) < 0.5 ? -1 : 1) * 2.5 * 0.45, faz: r4 * 6.283, renk: `rgba(255,255,255,${(0.24 + r3 * 0.2).toFixed(2)})` };
+    if (_dalgaOnb.size > 4000) _dalgaOnb.clear();
+    _dalgaOnb.set(a, D);
+    return D;
   }
 
   // ---------- canlı katman: ressamların bıraktığı noktalara her karede küçük şekiller ----------
@@ -2193,6 +2210,6 @@
   Object.assign(window, { engelRastgele, engelTohumu, engelUzaklik, engelOlustur, objeKutusuUydur, objeResimAnahtari, engelBicimleriniKur, engelCarpisir, engelMesafesi, ENGEL_AILELERI,
     engelOlcegi, engelTuvalleriBirak, tuvalBirak, engelResmi, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI,
     CANLI_SES, canliObjeSesi, OBJE_PARCA, objeParcaHazir, objeParcaDurum, objeParcaCiz });
-  window.ENGEL = { lavKarisim, duzenliMi, bicimGol, bicimLav, bicimAlani, yol, doldur, cizgi, kirp, hatCiz, kenarNoktalari, icNoktalar, karistir, acik, koyu, elips, yuvarlak, kutuYolu, tasOrgu, gozler, cimTutami, sinirla, parcaUzaklik,
+  window.ENGEL = { dalgaSatiri, lavKarisim, duzenliMi, bicimGol, bicimLav, bicimAlani, yol, doldur, cizgi, kirp, hatCiz, kenarNoktalari, icNoktalar, karistir, acik, koyu, elips, yuvarlak, kutuYolu, tasOrgu, gozler, cimTutami, sinirla, parcaUzaklik,
     kayalikKenar, suTabani, dikenCiz, lavCiz, seritDizi, seritSar, susBas, gorselVar, kenarAnahtari };
 })();

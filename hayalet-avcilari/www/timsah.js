@@ -530,7 +530,7 @@ function timsahGezKareCiz(ctx, tm) {
     } else if ((faz === "cik" || faz === "gir") && cik) {
       ok = animCiz(ctx, "timsah-cik", 1 + (Math.floor((tm.ft || 0) * 8) % cik), -48, -42, 96, 48, true);
     } else if (yuru) {
-      ok = animCiz(ctx, "timsah-yuru", 1 + (Math.floor(yolcu / 12) % yuru), -48, -42, 96, 48, true);
+      ok = yurur && typeof animCizKarisik === "function" ? animCizKarisik(ctx, "timsah-yuru", yolcu / 12, 1, -48, -42, 96, 48, true) : animCiz(ctx, "timsah-yuru", 1 + (Math.floor(yolcu / 12) % yuru), -48, -42, 96, 48, true);
     } else if (dur && !yurur) {
       ok = animCiz(ctx, "timsah-dur", 1, -48, -42, 96, 48, true);
     } else ok = timsahKirpikKare(ctx, 3);

@@ -18,3 +18,11 @@ Karakter paftalarında `--gorunus ms` ve önü `--on -Y` (avcı modellerinde ön
 
 Akış: modelle → `model_karsilastir.py` → en düşük puanlı görünüşe bak, farkı kapat → yeniden ölç → `glb_denetle.mjs` ile bütçe ve sözleşme.
 Sınama: `python3 araclar/test_pafta.py`.
+
+## Bütün sınamalar
+
+`node araclar/tum_sinama.mjs [--es 2] [--yalniz desen] [--atla desen]`: test/*.test.mjs ve araclar/test_*.py dosyalarının hepsini koşar,
+kalanları sonda yük yokken tek başına yeniden dener (süreye duyarlı sınamaları gerçek hatadan ayırır), raporu
+`$SCRATCHPAD/tum-sinama.json`'a yazar (kalan dosyaların son 60 satırıyla). Çıkış kodu gerçek kalan varsa 1.
+Akış (kullanıcı, 3 Aralık 2026): bütün işler bitince tam sınama → hataları düzelt → düzeltilenleri ve sonra hepsini yeniden sına →
+temizse tekrar etme → yayınla.

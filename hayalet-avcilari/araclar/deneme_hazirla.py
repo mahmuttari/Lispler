@@ -137,7 +137,7 @@ if os.path.isdir(_so):
         open(_ss, 'w', encoding='utf-8').write(_st)
 # ARC1: tank sesleri (8 dosya) dosya sınırına sığmaz: tek bir JS paketine gömülür (window.SES_PAKET, görsel paketinin sonunda); ses-sentez.js
 # dosyaYukle() önce pakete bakar (data: adresi fetch ile okunur). Dosyalar silinir, ek dosya sayısı artmaz.
-_ARAC_SES = ('aracRolanti', 'aracYuru', 'aracAtis', 'aracVurus', 'aracAlarm', 'aracBin', 'aracIn', 'aracInfilak')
+_ARAC_SES = ('aracRolanti', 'aracYuru', 'aracPalet', 'aracPaletB', 'aracAtis', 'aracVurus', 'aracAlarm', 'aracBin', 'aracIn', 'aracInfilak')
 if os.path.isdir(_so):
     _sp = {}
     for _ad in _ARAC_SES:

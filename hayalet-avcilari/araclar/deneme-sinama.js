@@ -907,7 +907,11 @@
     P.x = T.x + 400; P.y = T.y; dogru(!aracBin(), "uzaktan tanka binildi");
     P.x = T.x + 30; P.y = T.y + 10; dogru(aracYakin(), "yakında değil"); dogru(aracBin(), "tanka binilemedi");
     dogru(game._aracIci === true, "oyuncu içeride değil");
-    const x0 = T.x; game.inputDir.x = 1; game.inputDir.y = 0; await ilerle(2); game.inputDir.x = 0;
+    const x0 = T.x; game.inputDir.x = 1; game.inputDir.y = 0; await ilerle(2);
+    // ARC3: motor döngüsü çalabiliyorsa iki palet döngüsü de ("vıcık vıcık") sürüş sırasında açılmış olmalı
+    const paletSes = aracSes.yuru ? (aracSes.palet && aracSes.paletB ? "palet 2 katman" : "YOK") : "ses kapalı";
+    game.inputDir.x = 0;
+    dogru(paletSes !== "YOK", "sürerken palet sesi döngüleri açılmadı");
     dogru(T.x > x0 + 30, "tank sürülmedi: " + (T.x - x0));
     const g = hayalet(T.x + 150, T.y, { hp: 12, maxHp: 12 });
     aracAtesIstek = true; await ilerle(4, () => game.ghosts.indexOf(g) >= 0);
@@ -918,7 +922,7 @@
     aracPatlat(); await ilerle(0.3); esit(T.durum, "patliyor", "patlama başlamadı");
     await ilerle(9); dogru(aracTank === null, "patlayan tank kalkmadı");
     esit(game._aracIci, false, "patlayınca oyuncu tankta kaldı");
-    c.not("binme, sürüş, ateş, iniş, patlama tamam");
+    c.not("binme, sürüş (" + paletSes + "), ateş, iniş, patlama tamam");
   }, 20000);
 
   // 6) Dünya Turu ve hikâye

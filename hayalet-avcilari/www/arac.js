@@ -60,7 +60,7 @@ const aracFx = {                      // havuzlar (yer ve üst katman)
 };
 let aracAtesBasili = false, aracAtesIstek = false;
 let aracHud = null;
-const aracSes = { rolanti: null, yuru: null, alarmT: 0 };
+const aracSes = { rolanti: null, yuru: null, palet: null, paletB: null, alarmT: 0 };
 const aracGuncel = { dt: 0 };
 
 function aracAz() { return typeof aeAzHareket === "function" && aeAzHareket(); }
@@ -853,9 +853,16 @@ function aracSesGuncelle(hiz, icinde) {
   const hareket = Math.min(1, hiz / (ARAC.HIZ * 0.6));
   if (aracSes.rolanti) aracSes.rolanti.gain.gain.setTargetAtTime(v * (1 - 0.7 * hareket), t0, 0.12);
   if (aracSes.yuru) { aracSes.yuru.gain.gain.setTargetAtTime(v * hareket, t0, 0.12); aracSes.yuru.src.playbackRate.setTargetAtTime(0.9 + 0.25 * hareket, t0, 0.2); }
+  // ARC3: palet sesi ("vıcık vıcık"), motordan ayrı iki katman. Farklı boyda iki döngü farklı hızlarda üst üste çalar, böylece
+  // karışık ve kendini kısa sürede tekrar etmeyen bir doku çıkar; hız arttıkça ikisi de hızlanır. Yalnız tank ilerlerken duyulur.
+  if (!aracSes.palet) aracSes.palet = aracDongu("aracPalet");
+  if (!aracSes.paletB) aracSes.paletB = aracDongu("aracPaletB");
+  const palet = hareket < 0.05 ? 0 : Math.min(1, 0.35 + 0.65 * hareket);
+  if (aracSes.palet) { aracSes.palet.gain.gain.setTargetAtTime(v * 1.15 * palet, t0, 0.08); aracSes.palet.src.playbackRate.setTargetAtTime(0.8 + 0.35 * hareket, t0, 0.15); }
+  if (aracSes.paletB) { aracSes.paletB.gain.gain.setTargetAtTime(v * 0.85 * palet, t0, 0.08); aracSes.paletB.src.playbackRate.setTargetAtTime(0.92 + 0.42 * hareket, t0, 0.15); }
 }
 function aracSesDurdur() {
-  for (const k of ["rolanti", "yuru"]) {
+  for (const k of ["rolanti", "yuru", "palet", "paletB"]) {
     const o = aracSes[k];
     if (!o) continue;
     try { o.gain.gain.setTargetAtTime(0, o.src.context.currentTime, 0.05); o.src.stop(o.src.context.currentTime + 0.3); } catch (_) {}

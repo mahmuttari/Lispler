@@ -526,7 +526,7 @@
          gok: 10, su: 10, kopru: 10, timsahCik: 10, timsahIsir: 10, yildiz: 10,
          superEnerji: 1, superYildirim: 1, superYay: 1, superOk: 1, superKristal: 1, superKristalYagmur: 1, superSekme: 1, superSekmeBuyuk: 1,
          superSok: 1, superSokBuyuk: 1, superPatla: 1, superPatlaBuyuk: 1,
-         aracRolanti: 1, aracYuru: 1, aracAtis: 3, aracVurus: 2, aracAlarm: 1, aracBin: 1, aracIn: 1, aracInfilak: 2 }, // ARC1: tank (rölanti/yürüyüş döngüleri arac.js'te çalar); seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm
+         aracRolanti: 1, aracYuru: 1, aracPalet: 1, aracPaletB: 1, aracAtis: 3, aracVurus: 2, aracAlarm: 1, aracBin: 1, aracIn: 1, aracInfilak: 2 }, // ARC1: tank (rölanti/yürüyüş döngüleri arac.js'te çalar); seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm
   };
   const DOSYA_SURUM = Object.create(null);   // ad -> sürüm sayısı
   for (const g of ["a", "b", "c"]) Object.assign(DOSYA_SURUM, SES_DOSYALARI[g]);

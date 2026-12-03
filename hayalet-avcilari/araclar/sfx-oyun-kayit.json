@@ -5990,12 +5990,52 @@
      }
     }
    ]
+  },
+  "aracPalet": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracPalet-1.m4a",
+     "istem": "toy tank tracks rolling: continuous squishy wet rubbery squelching, vicik vicik vicik vicik rhythm, mixed with clattering metal track links, creaking sprocket wheels and small pebbles crunching, busy layered texture, steady seamless loop, no engine",
+     "uretilen_sure": 3.0,
+     "en_cok_sure": 2.4,
+     "olcum": {
+      "sure": 2.252,
+      "tepe": 0.691,
+      "rms_db": -29.6,
+      "bas_sessizlik_ms": 8.5,
+      "baskin_hz": 1738,
+      "bayt": 19843
+     }
+    }
+   ]
+  },
+  "aracPaletB": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracPaletB-1.m4a",
+     "istem": "muddy caterpillar treads churning: rapid squelchy gooey mud squish squish squish, rattling chain links, squeaky road wheels and grinding gravel, dense complex layered texture, steady seamless loop, no engine",
+     "uretilen_sure": 3.0,
+     "en_cok_sure": 1.9,
+     "olcum": {
+      "sure": 1.765,
+      "tepe": 0.691,
+      "rms_db": -29.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 6203,
+      "bayt": 15542
+     }
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 354753,
-  "son": 363902,
-  "harcanan": 9149,
+  "son": 363968,
+  "harcanan": 9215,
   "limit": 406000
  }
 }

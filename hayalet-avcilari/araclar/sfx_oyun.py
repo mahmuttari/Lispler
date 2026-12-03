@@ -501,7 +501,16 @@ S.update({
    (3.5, 3.00, 'a huge cartoon vehicle explosion, giant boom, rumbling fireball, then metal debris clattering down and a long fading tail, layered'),
    (3.5, 3.00, 'a massive toy tank blowing up, deep bass blast, crackling fire roar, heavy metal pieces falling, long echoing tail')]),
 })
-DONGU = {'aracRolanti', 'aracYuru'}
+# ARC3 (3 Aralık 2026, kullanıcı: "Tank yürürken vıcık vıcık vıcık vıcık palet sesi çıksın. Palet sesi epey karışık olsun."):
+# iki ayrı palet döngüsü (motordan bağımsız katman). arac.js ikisini farklı hızlarda üst üste çalar; döngü boyları farklı (2,4 / 1,9 sn)
+# olduğundan birleşim kısa sürede kendini tekrar etmez. Denemede -2.. sürümleri silindiği için ikinci katman ayrı ad (aracPaletB).
+S.update({
+ 'aracPalet': ('c', [(3.0, 2.4, 'toy tank tracks rolling: continuous squishy wet rubbery squelching, vicik vicik vicik vicik rhythm, '
+                     'mixed with clattering metal track links, creaking sprocket wheels and small pebbles crunching, busy layered texture, steady seamless loop, no engine')]),
+ 'aracPaletB': ('c', [(3.0, 1.9, 'muddy caterpillar treads churning: rapid squelchy gooey mud squish squish squish, rattling chain links, '
+                      'squeaky road wheels and grinding gravel, dense complex layered texture, steady seamless loop, no engine')]),
+})
+DONGU = {'aracRolanti', 'aracYuru', 'aracPalet', 'aracPaletB'}
 
 
 def anahtar_baslik():

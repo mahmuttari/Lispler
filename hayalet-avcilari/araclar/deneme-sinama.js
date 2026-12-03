@@ -185,6 +185,14 @@
     dogru(bas && dil, "BAŞLA ya da Dil düğmesi yok");
     dogru(bas.getBoundingClientRect().height >= 30, "BAŞLA düğmesi görünmüyor");
     dogru(document.getElementById("kinkin-greeter").children.length > 0, "karşılayıcı avcı grubu çizilmedi");
+    // PST1: poster yüklenir; yüklenince canlı grup gizlenir, başlık üstte, BAŞLA posterin altında; yüklenemezse canlı grup görünür
+    const poster = await kosul(() => ek.classList.contains("poster-hazir"), 4000);
+    dogru(poster, "giriş posteri yüklenmedi");
+    dogru(gizliMi(document.getElementById("kinkin-greeter")), "poster varken canlı avcı grubu da görünüyor");
+    const tb = ek.querySelector(".title").getBoundingClientRect(), bb = bas.getBoundingClientRect();
+    dogru(tb.top >= 0 && tb.bottom < innerHeight * 0.35, "başlık posterin üstünde değil");
+    dogru(bb.bottom <= innerHeight && bb.top > tb.bottom, "BAŞLA ekranın dışında ya da başlığın üstünde");
+    dogru(document.documentElement.scrollWidth <= innerWidth, "giriş ekranında yatay taşma");
     dogru(metin("welcome-text").length > 5, "Kinkin konuşma balonu boş");
     tikla(dil); dogru(ekranAktif("screen-language"), "Dil penceresi açılmadı"); closeLanguage(); dogru(!ekranAktif("screen-language"), "Dil penceresi kapanmadı");
   });

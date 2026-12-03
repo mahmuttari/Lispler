@@ -6451,8 +6451,35 @@ async function clearLeaderboard() {
 // Açılışta 3D avcılardan bir grup (kullanıcı: "burada karakterlerin 3D görünümleri olmalı"): seçili avcı ortada ve
 // büyük, dört arkadaşı iki yanında; her biri canlı önizleme (gorsel.js canliOnizleme; 3D hazır değilse 2D yedek).
 // Atış kıpırtıları sırayla kaydırılır, hep birlikte ateş etmezler.
+// PST1: giriş posteri (kullanıcı, 3 Aralık 2026: "Bu giriş ekranına güzel bir poster yap. Arkada hayaletler, yeni yaptığımız o
+// modeller, bu karakterler arasında güzel bir ilişki varmış gibi bir görüntü."). ChatGPT posteri: telefonda dikey, geniş ekranda
+// yatay. Resim yüklenince ekran "poster-hazir" olur (canlı avcı grubu gizlenir, başlık üste, balon ve düğmeler alta); yüklenemezse
+// bugünkü canlı avcı grubu kalır.
+let _girisPosterYon = null;
+function girisPosterKur() {
+  const ekran = document.getElementById("screen-welcome");
+  const bg = ekran && ekran.querySelector(".welcome-bg");
+  if (!bg) return;
+  const yon = window.innerWidth > window.innerHeight * 1.05 ? "yatay" : "dikey";
+  if (yon === _girisPosterYon) return;
+  _girisPosterYon = yon;
+  const k = "giris-poster-" + yon;
+  const src = (window.GORSEL_PAKET && window.GORSEL_PAKET[k]) || `gorsel/${k}.webp`;
+  const im = new Image();
+  im.onload = () => {
+    if (_girisPosterYon !== yon) return;
+    bg.style.backgroundImage = `linear-gradient(180deg, rgba(12, 6, 24, 0.35) 0%, rgba(12, 6, 24, 0) 22%, rgba(12, 6, 24, 0) 62%, rgba(12, 6, 24, 0.6) 100%), url("${src}")`;
+    bg.classList.add("giris-poster");
+    ekran.classList.add("poster-hazir");
+  };
+  im.onerror = () => { if (_girisPosterYon === yon) _girisPosterYon = null; };
+  im.src = src;
+}
+window.addEventListener("resize", () => { if (document.getElementById("screen-welcome")?.classList.contains("active")) girisPosterKur(); });
+
 function drawGreeter() {
   welcomeAmblemiKur();
+  girisPosterKur();
   const el = document.getElementById("kinkin-greeter");
   if (!el) return;
   canliOnizlemeTemizle(el);

@@ -5774,12 +5774,228 @@
      }
     }
    ]
+  },
+  "aracRolanti": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracRolanti-1.m4a",
+     "istem": "a low steady toy tank engine idling, soft rumbling chug chug, seamless loop, no gear changes",
+     "uretilen_sure": 3.0,
+     "en_cok_sure": 2.4,
+     "olcum": {
+      "sure": 2.252,
+      "tepe": 0.651,
+      "rms_db": -24.6,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 4050,
+      "bayt": 19570
+     }
+    }
+   ]
+  },
+  "aracYuru": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracYuru-1.m4a",
+     "istem": "a chunky toy tank engine driving along, deeper rumbling motor with soft clanking tracks, steady seamless loop",
+     "uretilen_sure": 3.0,
+     "en_cok_sure": 2.4,
+     "olcum": {
+      "sure": 2.252,
+      "tepe": 0.713,
+      "rms_db": -21.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2770,
+      "bayt": 19795
+     }
+    }
+   ]
+  },
+  "aracAtis": {
+   "grup": "b",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracAtis-1.m4a",
+     "istem": "a big cartoon tank cannon boom, deep thump and a short rolling echo, punchy, not violent",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.676,
+      "rms_db": -17.6,
+      "bas_sessizlik_ms": 0.6,
+      "baskin_hz": 32,
+      "bayt": 6836
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracAtis-2.m4a",
+     "istem": "a heavy toy cannon blast, bass thoomp with a metallic ring and a small shell whistle tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.751,
+      "rms_db": -13.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 3488,
+      "bayt": 6836
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracAtis-3.m4a",
+     "istem": "a deep chunky cartoon artillery boom with a springy echo",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.695,
+      "rms_db": -17.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 19,
+      "bayt": 6816
+     }
+    }
+   ]
+  },
+  "aracVurus": {
+   "grup": "b",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracVurus-1.m4a",
+     "istem": "a metal clang on a tank armor plate, short ringing bonk",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.713,
+      "rms_db": -19.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 352,
+      "bayt": 4497
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracVurus-2.m4a",
+     "istem": "a heavy tin can clank impact, dull metallic hit with a small ring",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.708,
+      "rms_db": -20.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1268,
+      "bayt": 4427
+     }
+    }
+   ]
+  },
+  "aracAlarm": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracAlarm-1.m4a",
+     "istem": "a repeating electronic warning alarm, beep beep beep, urgent but cute, mid pitched, not shrill",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.709,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1051,
+      "bayt": 11093
+     }
+    }
+   ]
+  },
+  "aracBin": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracBin-1.m4a",
+     "istem": "a metal hatch clunk and a toy tank engine starting up with a short rev",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.685,
+      "rms_db": -23.3,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 154,
+      "bayt": 6059
+     }
+    }
+   ]
+  },
+  "aracIn": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracIn-1.m4a",
+     "istem": "a toy tank engine winding down and a metal hatch clank",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.656,
+      "rms_db": -23.5,
+      "bas_sessizlik_ms": 3.4,
+      "baskin_hz": 4320,
+      "bayt": 6120
+     }
+    }
+   ]
+  },
+  "aracInfilak": {
+   "grup": "c",
+   "surum_sayisi": 2,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracInfilak-1.m4a",
+     "istem": "a huge cartoon vehicle explosion, giant boom, rumbling fireball, then metal debris clattering down and a long fading tail, layered",
+     "uretilen_sure": 3.5,
+     "en_cok_sure": 3.0,
+     "olcum": {
+      "sure": 3.019,
+      "tepe": 0.674,
+      "rms_db": -18.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 19,
+      "bayt": 25949
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracInfilak-2.m4a",
+     "istem": "a massive toy tank blowing up, deep bass blast, crackling fire roar, heavy metal pieces falling, long echoing tail",
+     "uretilen_sure": 3.5,
+     "en_cok_sure": 3.0,
+     "olcum": {
+      "sure": 3.019,
+      "tepe": 0.759,
+      "rms_db": -18.9,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 58,
+      "bayt": 25699
+     }
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 354753,
-  "son": 363611,
-  "harcanan": 8858,
+  "son": 363902,
+  "harcanan": 9149,
   "limit": 406000
  }
 }

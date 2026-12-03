@@ -1825,4 +1825,9 @@ I18N.hi = {
   "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 हर देश के खास भूत, सजा 3D बॉट और 3D हथियार।",
   "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 धीमा गुब्बारा, ज़्यादा बम, ज़मीन उछालते धमाके, संदूक प्रभाव।",
   "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 जीवंत भूत चेहरे, समझदार बॉट, साफ़ सिक्का आवाज़, तुर्किये का नया संगीत।",
+  // ARC1: tank
+  "Bin": "चढ़ें",
+  "İn": "उतरें",
+  "Ateş": "दागें",
+  "Tank yanıyor!": "टैंक में आग!",
 };

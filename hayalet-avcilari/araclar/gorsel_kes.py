@@ -2012,6 +2012,7 @@ def ek_kes():
     super_paftalari(liste)  # SLH3
     donati_paftalari(liste, donati)
     patlama_paftalari(liste)
+    arac_paftalari(liste)
     fisek_paftalari(liste)
     zemin_parca_paftalari(liste)
     if SECILI & (set(ARAYUZ) | set(ARAYUZ_TEK)):
@@ -2309,6 +2310,61 @@ PATLAMA_PAFTALAR = {
              ('ptl-ates-5', 192, 0), ('ptl-ates-6', 192, 0), ('ptl-ates-7', 192, 0), ('ptl-ates-8', 192, 0),
              ('ptl-duman', 128, 1), ('ptl-yildiz', 96, 1), ('ptl-sok', 256, 0), ('ptl-catlak', 192, 1)],
 }
+
+
+# Tank (araç) efektleri (ARC1; gorsel/CHATGPT-ISTEMI-ARAC.md): AR01 (4 sütun × 3 satır, hücre 384 × 341: infilak kare dizisi, duman, alev, şok halkası, yanık iz)
+# ve AR02 (3 sütun × 2 satır, hücre 512: metal parçalar, palet izi, namlu alevi, kıvılcım). (ad, en uzun kenar, kırp): kırp=0 ise hücre merkezli
+# sabit kutu (kare dizisinde merkez kaymaz), kırp=1 ise içeriğe kırpılır.
+HAMARAC = os.path.join(KOK, 'gorsel', 'hamarac')
+ARAC_PAFTALAR = {
+    'AR01': (4, 3, [('arac-ates-1', 256, 0), ('arac-ates-2', 256, 0), ('arac-ates-3', 256, 0), ('arac-ates-4', 256, 0),
+                    ('arac-ates-5', 256, 0), ('arac-ates-6', 256, 0), ('arac-ates-7', 256, 0), ('arac-ates-8', 256, 0),
+                    ('arac-duman', 160, 1), ('arac-alev', 128, 1), ('arac-sok', 256, 0), ('arac-yanik', 224, 1)]),
+    'AR02': (3, 2, [('arac-parca-1', 128, 1), ('arac-parca-2', 128, 1), ('arac-parca-3', 128, 1),
+                    ('arac-palet', 256, 1), ('arac-namlu', 192, 1), ('arac-kivilcim', 96, 1)]),
+}
+
+
+def arac_paftalari(liste):
+    import numpy as np
+    from scipy import ndimage
+    for pafta, (sut, sat, hucreler) in ARAC_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMARAC, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        ham = Image.open(yol).convert('RGBA')
+        resim, yumusak = sisi_sil(ham), sisi_sil(ham, True)
+        hw, hh = 1536 / sut, 1024 / sat
+        a = np.asarray(yumusak.getchannel('A')) > ALFA_ESIK
+        etiket, n = ndimage.label(ndimage.binary_dilation(a, iterations=12), structure=np.ones((3, 3)))
+        sahip = {}
+        for k in range(1, n + 1):
+            alan = (etiket == k) & a
+            if alan.sum() < a.sum() * 0.0008:
+                continue
+            cy, cx = ndimage.center_of_mass(alan)
+            sahip.setdefault((min(sat - 1, int(cy // hh)), min(sut - 1, int(cx // hw))), []).append(k)
+        for i, (ad, uzun, kirp) in enumerate(hucreler):
+            r, c = divmod(i, sut)
+            if not sahip.get((r, c)):
+                sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
+            maske = np.isin(etiket, sahip[(r, c)])
+            kaynak = yumusak if ad in ('arac-ates-8', 'arac-ates-7', 'arac-duman') else resim
+            h = kaynak.copy()
+            h.putalpha(Image.fromarray(np.where(maske & (np.asarray(kaynak.getchannel('A')) > 0), np.asarray(kaynak.getchannel('A')), 0).astype('uint8')))
+            mx, my = round(c * hw + hw / 2), round(r * hh + hh / 2)
+            h = h.crop((mx - 256, my - 256, mx + 256, my + 256))
+            if kirp:
+                h = h.crop(h.getbbox())
+                oran = uzun / max(h.size)
+            else:
+                oran = uzun / 384
+            h = h.resize((max(1, round(h.width * oran)), max(1, round(h.height * oran))), Image.LANCZOS)
+            h.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+            liste[ad] = [h.width, h.height]
+        print(f'✓ {pafta} (tank efektleri)')
 
 
 def sisi_sil(resim, yumusak=False):

@@ -1825,4 +1825,9 @@ I18N.ar = {
   "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 أشباح نخبة لكل بلد وروبوت ثلاثي الأبعاد بزيّه وأسلحة ثلاثية الأبعاد.",
   "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 منطاد أبطأ وقنابل أكثر وانفجارات تتطاير معها قطع الأرض ومؤثرات للصناديق.",
   "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 وجوه أشباح حيّة وروبوت أذكى وصوت عملات أوضح وموسيقى جديدة لتركيا.",
+  // ARC1: tank
+  "Bin": "اركب",
+  "İn": "انزل",
+  "Ateş": "أطلق",
+  "Tank yanıyor!": "الدبابة تحترق!",
 };

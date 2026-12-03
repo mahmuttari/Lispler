@@ -1825,4 +1825,9 @@ I18N.en = {
   "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 Country elite ghosts, a dressed-up 3D bot and 3D weapons.",
   "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 Slower balloon, more bombs, ground-scattering explosions, chest effects.",
   "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 Lively ghost faces, a smarter bot, a clearer coin sound, new music for Türkiye.",
+  // ARC1: tank
+  "Bin": "Board",
+  "İn": "Exit",
+  "Ateş": "Fire",
+  "Tank yanıyor!": "Tank on fire!",
 };

@@ -482,6 +482,27 @@ for _ad, (_d, _kes, _ist) in EK.items():
 for _ad in ('damage', 'gem'):
     S[_ad] = ('a', S[_ad][1])
 
+# ARC1 (3 Aralık 2026): tank (araç) sesleri. Döngü sesleri (aracRolanti, aracYuru) uç uca eklenir: son 0,15 sn baştaki 0,15 sn ile çapraz
+# harmanlanır (isle(dongu=True)); oyun bunları ses-sentez.js'in audio.dosyaTamponAl'ı ile alıp kendi döngü kaynağında çalar (arac.js).
+S.update({
+ 'aracRolanti': ('c', [(3.0, 2.4, 'a low steady toy tank engine idling, soft rumbling chug chug, seamless loop, no gear changes')]),
+ 'aracYuru': ('c', [(3.0, 2.4, 'a chunky toy tank engine driving along, deeper rumbling motor with soft clanking tracks, steady seamless loop')]),
+ 'aracAtis': ('b', [
+   (0.9, 0.70, 'a big cartoon tank cannon boom, deep thump and a short rolling echo, punchy, not violent'),
+   (0.9, 0.70, 'a heavy toy cannon blast, bass thoomp with a metallic ring and a small shell whistle tail'),
+   (0.9, 0.70, 'a deep chunky cartoon artillery boom with a springy echo')]),
+ 'aracVurus': ('b', [
+   (0.6, 0.40, 'a metal clang on a tank armor plate, short ringing bonk'),
+   (0.6, 0.40, 'a heavy tin can clank impact, dull metallic hit with a small ring')]),
+ 'aracAlarm': ('c', [(1.5, 1.20, 'a repeating electronic warning alarm, beep beep beep, urgent but cute, mid pitched, not shrill')]),
+ 'aracBin': ('c', [(0.8, 0.60, 'a metal hatch clunk and a toy tank engine starting up with a short rev')]),
+ 'aracIn': ('c', [(0.8, 0.60, 'a toy tank engine winding down and a metal hatch clank')]),
+ 'aracInfilak': ('c', [
+   (3.5, 3.00, 'a huge cartoon vehicle explosion, giant boom, rumbling fireball, then metal debris clattering down and a long fading tail, layered'),
+   (3.5, 3.00, 'a massive toy tank blowing up, deep bass blast, crackling fire roar, heavy metal pieces falling, long echoing tail')]),
+})
+DONGU = {'aracRolanti', 'aracYuru'}
+
 
 def anahtar_baslik():
     k = os.environ.get('ELEVENLABS_API_KEY')
@@ -507,7 +528,7 @@ def coz(yol):
     return np.frombuffer(ham, dtype=np.float32).copy()
 
 
-def isle(x, kes):
+def isle(x, kes, dongu=False):
     """Baştaki sessizliği kırp, kes sn'ye sınırla, sonu yumuşat, tepeyi 0,7'ye getir."""
     tepe0 = float(np.max(np.abs(x))) if len(x) else 0.0
     if tepe0 < 1e-4:
@@ -517,11 +538,17 @@ def isle(x, kes):
     ilk = max(0, ilk - int(SR * 0.004))
     x = x[ilk:]
     x = x[:int(SR * kes)]
-    n = int(SR * 0.06)
-    if len(x) > n:
-        x[-n:] *= np.linspace(1, 0, n, dtype=np.float32)
-    a = int(SR * 0.002)
-    x[:a] *= np.linspace(0, 1, a, dtype=np.float32)
+    if dongu and len(x) > int(SR * 0.6):
+        c = int(SR * 0.15)  # son c örnek baştaki c örnekle çapraz harmanlanır: uç uca eklenince dikiş duyulmaz
+        y = x[:len(x) - c].copy()
+        y[:c] = y[:c] * np.linspace(0, 1, c, dtype=np.float32) + x[len(x) - c:] * np.linspace(1, 0, c, dtype=np.float32)
+        x = y
+    else:
+        n = int(SR * 0.06)
+        if len(x) > n:
+            x[-n:] *= np.linspace(1, 0, n, dtype=np.float32)
+        a = int(SR * 0.002)
+        x[:a] *= np.linspace(0, 1, a, dtype=np.float32)
     x = x - float(np.mean(x))
     x = x * (0.7 / float(np.max(np.abs(x))))
     return x
@@ -644,7 +671,7 @@ def main():
                     print(dosya, 'HATA', e, getattr(e, 'read', lambda: b'')()[:300]); continue
                 with tempfile.NamedTemporaryFile(suffix='.mp3', delete=False) as f:
                     f.write(mp3); gecici = f.name
-                x = isle(coz(gecici), kes)
+                x = isle(coz(gecici), kes, ad in DONGU)
                 os.unlink(gecici)
                 if x is None:
                     print(dosya, 'BOŞ ses, atlandı'); continue

@@ -15,8 +15,8 @@
   const SS_MAKS_SES = 10;       // aynı anda en çok ses
   const SS_TEPE = 0.7;          // her tamponun tepe genliği (0.3..0.9 arası)
   const SS_FADE = 0.002;        // baş/son 2 ms yumuşatma
-  const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald", "bomba", "bombaDus"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026; SFX3: 12-14 balon bombası sınıra takılmasın, ama MAKS_AYNI ile sınırlı)
-  const BOSLUK = { hit: 35, kill: 60, pickup: 40, zirh: 45, zirhDus: 80, bomba: 90,
+  const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald", "bomba", "bombaDus", "aracInfilak", "aracAtis"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026; SFX3: 12-14 balon bombası sınıra takılmasın, ama MAKS_AYNI ile sınırlı)
+  const BOSLUK = { aracAtis: 150, aracVurus: 60, aracAlarm: 400, hit: 35, kill: 60, pickup: 40, zirh: 45, zirhDus: 80, bomba: 90,
     bombaDus: 120, hAtis: 70, bossAtis: 90, firlat: 80, buyu: 80, yuvarlan: 150, fitil: 150,
     damage: 80, gem: 40, emerald: 60, heart: 100, guc: 150, buz: 150, simsek: 120, kasirga: 400, roket: 120, sifa: 150, gorunmez: 150,
     yildiz: 50, su: 70, kopru: 150, timsahCik: 150, timsahIsir: 100, gok: 500,
@@ -471,6 +471,32 @@
     [1800, 2400].forEach((f, i) => nota(b, { tur: "triangle", f0: f, sure: 0.15, gain: 0.06, t0: 0.1 + i * 0.07 }));
   });
 
+  // ARC1: tank (arac.js); ElevenLabs dosyası yüklenmemişse bu yedekler çalar. Rölanti ve yürüyüş döngüleri yalnız dosyadır (arac.js)
+  tanim("aracAtis", 0.45, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 150, f1: 42, sure: 0.34, gain: 0.42, atak: 0.004 });
+    gurultu(b, { filtre: "lowpass", ff: 2200, ff1: 260, sure: 0.38, gain: 0.26, yumusak: true });
+  });
+  tanim("aracVurus", 0.35, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 240, f1: 70, sure: 0.26, gain: 0.30, atak: 0.004 });
+    gurultu(b, { filtre: "bandpass", ff: 1600, ff1: 500, q: 0.8, sure: 0.28, gain: 0.18, yumusak: true });
+  });
+  tanim("aracAlarm", 0.50, "sfx", (b) => {
+    [880, 660, 880].forEach((f, i) => nota(b, { tur: "square", f0: f, sure: 0.12, gain: 0.10, atak: 0.004, t0: i * 0.16 }));
+  });
+  tanim("aracBin", 0.25, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 180, f1: 340, sure: 0.2, gain: 0.22, atak: 0.01 });
+    gurultu(b, { filtre: "highpass", ff: 2500, sure: 0.05, gain: 0.08 });
+  });
+  tanim("aracIn", 0.25, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 340, f1: 170, sure: 0.2, gain: 0.22, atak: 0.01 });
+    gurultu(b, { filtre: "highpass", ff: 2500, sure: 0.05, gain: 0.08 });
+  });
+  tanim("aracInfilak", 1.6, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 95, f1: 26, sure: 1.45, gain: 0.52, atak: 0.006 });
+    gurultu(b, { filtre: "lowpass", ff: 1500, ff1: 110, sure: 1.5, gain: 0.34, yumusak: true });
+    gurultu(b, { filtre: "bandpass", ff: 2600, ff1: 600, q: 0.7, sure: 0.5, gain: 0.16, t0: 0.05, yumusak: true });
+  });
+
   const SES_ADLARI = Object.keys(SES_TARIFLERI);
   const SES_HACIM = {
     click: 0.50, toast: 0.50, fire: 0.45, fireBaloncuk: 0.45, fireLazer: 0.45,
@@ -486,6 +512,7 @@
     bombaDus: 0.60, hAtis: 0.50, bossAtis: 0.65, // SFX3
     superEnerji: 0.60, superYildirim: 0.80, superYay: 0.60, superOk: 0.80, superKristal: 0.60, superKristalYagmur: 0.80, // SLH3 süper atış (kademe 3 daha gür)
     superSekme: 0.60, superSekmeBuyuk: 0.80, superSok: 0.65, superSokBuyuk: 0.90, superPatla: 0.60, superPatlaBuyuk: 0.85,
+    aracAtis: 0.85, aracVurus: 0.75, aracAlarm: 0.55, aracBin: 0.55, aracIn: 0.55, aracInfilak: 1.0, // ARC1
   };
 
   // ---------- ElevenLabs dosyaları (www/sfx/oyun/<ad>-<n>.m4a; araclar/sfx_oyun.py, kayıt araclar/sfx-oyun-kayit.json) ----------
@@ -498,7 +525,8 @@
     c: { boss: 1, bossDie: 1, unlock: 1, heart: 10, levelUp: 1, win: 1, lose: 1, guc: 10, kasirga: 10, sifa: 10, gorunmez: 10,
          gok: 10, su: 10, kopru: 10, timsahCik: 10, timsahIsir: 10, yildiz: 10,
          superEnerji: 1, superYildirim: 1, superYay: 1, superOk: 1, superKristal: 1, superKristalYagmur: 1, superSekme: 1, superSekmeBuyuk: 1,
-         superSok: 1, superSokBuyuk: 1, superPatla: 1, superPatlaBuyuk: 1 }, // seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm
+         superSok: 1, superSokBuyuk: 1, superPatla: 1, superPatlaBuyuk: 1,
+         aracRolanti: 1, aracYuru: 1, aracAtis: 3, aracVurus: 2, aracAlarm: 1, aracBin: 1, aracIn: 1, aracInfilak: 2 }, // ARC1: tank (rölanti/yürüyüş döngüleri arac.js'te çalar); seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm
   };
   const DOSYA_SURUM = Object.create(null);   // ad -> sürüm sayısı
   for (const g of ["a", "b", "c"]) Object.assign(DOSYA_SURUM, SES_DOSYALARI[g]);

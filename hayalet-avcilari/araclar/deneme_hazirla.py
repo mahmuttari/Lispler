@@ -78,7 +78,7 @@ if os.path.isdir(_md):
         if _js is None: continue
         if _js.get('buffers'):
             _js['buffers'][0]['uri'] = 'data:application/octet-stream;base64,' + _b64.b64encode(_bin).decode('ascii')
-        _mp[_f[len('silah-'):-4]] = _js
+        _mp[_f[len('silah-'):-4] if _f.startswith('silah-') else _f[:-4]] = _js  # ARC1: silah-<ad> anahtarı <ad>; öteki modeller (arac-tank) dosya adıyla
         os.remove(os.path.join(_md, _f))
     if _mp:
         with open(os.path.join(HEDEF, PAKET_ADLARI[0]), 'a') as _h:
@@ -129,6 +129,26 @@ if os.path.isdir(_so):
     _bas = _st.find('const SES_DOSYALARI'); _son = _st.find('};', _bas)
     if _bas >= 0 and _son > _bas:
         _st = _st[:_bas] + _re.sub(r'(\w+): ([2-9]|\d{2,})\b', r'\1: 1', _st[_bas:_son]) + _st[_son:]
+        open(_ss, 'w', encoding='utf-8').write(_st)
+# ARC1: tank sesleri (8 dosya) dosya sınırına sığmaz: tek bir JS paketine gömülür (window.SES_PAKET, görsel paketinin sonunda); ses-sentez.js
+# dosyaYukle() önce pakete bakar (data: adresi fetch ile okunur). Dosyalar silinir, ek dosya sayısı artmaz.
+_ARAC_SES = ('aracRolanti', 'aracYuru', 'aracAtis', 'aracVurus', 'aracAlarm', 'aracBin', 'aracIn', 'aracInfilak')
+if os.path.isdir(_so):
+    _sp = {}
+    for _ad in _ARAC_SES:
+        for _uz in ('mp3', 'm4a'):
+            _f = os.path.join(_so, f'{_ad}-1.{_uz}')
+            if os.path.exists(_f):
+                _sp[f'{_ad}-1'] = 'data:audio/' + ('mpeg' if _uz == 'mp3' else 'mp4') + ';base64,' + base64.b64encode(open(_f, 'rb').read()).decode()
+                os.remove(_f)
+                break
+    if _sp:
+        with open(os.path.join(HEDEF, PAKET_ADLARI[0]), 'a') as _h:
+            _h.write('window.SES_PAKET=' + json.dumps(_sp, separators=(',', ':')) + ';\n')
+        _ss = os.path.join(HEDEF, 'ses-sentez.js'); _st = open(_ss, encoding='utf-8').read()
+        _m = _re.search(r'await fetch\((\"sfx/oyun/\" \+ ad \+ \"-\" \+ n \+ \"\.(?:mp3|m4a)\")\)', _st)
+        assert _m, 'ses-sentez.js dosyaYukle fetch satırı değişmiş'
+        _st = _st.replace(_m.group(0), 'await fetch((window.SES_PAKET && window.SES_PAKET[ad + "-" + n]) || ' + _m.group(1) + ')')
         open(_ss, 'w', encoding='utf-8').write(_st)
 # Fare sesleri (FSE1) 10'ar sürüm: denemede 3'er sürüm kalır (dosya sınırı; 2 Aralık 2026, ATS1/SLH1/YUZ1 sonrası 515 dosya)
 _sc = os.path.join(HEDEF, 'sfx', 'canli')

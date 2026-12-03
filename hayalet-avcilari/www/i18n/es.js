@@ -1825,4 +1825,9 @@ I18N.es = {
   "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 Fantasmas élite de cada país, bot 3D con atuendo y armas 3D.",
   "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 Globo más lento, más bombas, explosiones que levantan el suelo, efectos de cofres.",
   "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 Caras de fantasma con vida, bot más listo, sonido de moneda más claro, música nueva de Turquía.",
+  // ARC1: tank
+  "Bin": "Subir",
+  "İn": "Salir",
+  "Ateş": "Fuego",
+  "Tank yanıyor!": "¡Tanque en llamas!",
 };

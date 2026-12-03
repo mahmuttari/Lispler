@@ -5898,6 +5898,7 @@ function clientApplyLevel(newLevel) {
   }
   petKur(); // yanına alınan pet (pet.js): baygın pet yeni bölüme tam canla başlar
   havaKur(); // yarasalar ve fırtına bulutu (hava.js)
+  if (typeof aracKur === "function") aracKur(); // ARC1: çevrimiçi bölüm değişiminde tank sıfırlanır (çevrimdışıysa ~%25 çıkar)
   ensurePlayerSafe();
   kameraAniKonumla();
   if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
@@ -8066,6 +8067,7 @@ function* startGameAdim(secenek, parcali) {
   spawnBot();
   petKur(); // yanına alınan pet (pet.js)
   havaKur(); // yarasalar ve fırtına bulutu (hava.js)
+  if (typeof aracKur === "function") aracKur(); // ARC1: bölümde ~%25 tank (arac.js)
   yield;
   closeInventory();
   refreshInventoryButton();
@@ -8772,6 +8774,7 @@ function update(dt, now) {
   if (typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
   if (typeof balonGuncelle === "function") balonGuncelle(dt); // BAL1: bombardıman balonu uçuşu ve şarjı (balon.js)
   if (typeof totemGuncelle === "function") totemGuncelle(dt); // TOT1: süreli totem kuleler (totem.js)
+  if (typeof aracGuncelle === "function") aracGuncelle(dt, now); // ARC1: tank sürüşü, top, dayanım, infilak (arac.js)
   if (typeof atisGuncelle === "function") atisGuncelle(dt, now); // ATS1: hayalet atış efektleri; istemcide yerel parabol ilerlemesi, iniş, dinamit patlaması (hayalet-atis.js)
   // Oyuncu hareketi
   let dirX = game.inputDir.x;
@@ -8779,6 +8782,7 @@ function update(dt, now) {
   const kb = readKeyboardInput();
   if (kb) { dirX = kb.x; dirY = kb.y; }
   if (game.menude) { dirX = 0; dirY = 0; } // çevrimiçi menü açıkken oyun sürer, oyuncu durur
+  if (game._aracIci) { dirX = 0; dirY = 0; } // ARC1: tankın içindeyken tank sürülür (arac.js), oyuncu yürümez
   // EV (sandik.js, ev işi): perdedeki oyuncu yürümez, ateş etmez; hasar ve hayalet hedeflemesi Görünmezlik alanıyla
   // (invisibleUntil) atlanır, perde bitince 0,4 sn daha sürer. game.evPerde yoksa (null) hiçbir şey değişmez.
   if (game.evPerde) {
@@ -9718,6 +9722,7 @@ function* nextLevelAdim() {
   spawnBot();
   petKur(); // yanına alınan pet (pet.js)
   havaKur(); // yarasalar ve fırtına bulutu (hava.js)
+  if (typeof aracKur === "function") aracKur(); // ARC1: bölümde ~%25 tank (arac.js)
   if (online.mode) yenidenDog();
   showToast(bolumBildirimi());
   // DNG2 (K1): deneme bitti, botsuz 6. bölüme giren oyuncuya bir kez (bölüm bildiriminin ardından; yeni bölümde bir daha tetiklenmez)
@@ -11050,6 +11055,7 @@ function damagePlayer() {
   if (game.player.dead || game.devamBekliyor) return;
   if (game.evPerde) return; // EV: perdedeki oyuncu lav/timsah gibi temaslardan da hasar almaz (hayalet ve mermi invisibleUntil ile atlanır)
   if (game._turGeciste) return; // ülkeden ülkeye uçak geçişinde oyuncu güvende
+  if (typeof aracHasarYut === "function" && aracHasarYut()) return; // ARC1: tankın içindeyken vuruşu tank yer
   if (typeof totemHasarSoger === "function" && totemHasarSoger()) return; // TOT1: kalkan totemi aurasında her ikinci vuruş emilir
   game.player.hp--;
   game.player.invuln = 1.2;
@@ -11138,6 +11144,7 @@ function render() {
   if (typeof hayvanlariCiz === "function") hayvanlariCiz(ctx, "arka"); // HAY1: gezen hayvanlar (hayvanlar.js)
   timsahlariCiz(ctx); // sudaki timsahlar (timsah.js)
   calilariCiz(ctx);   // saklanma çalıları (cali.js)
+  if (typeof aracZeminCiz === "function") aracZeminCiz(ctx); // ARC1: palet izi, yanık leke, şok halkası (yer katmanı: altın, hayalet ve oyuncuyu örtmez)
 
   // Toplanabilirler
   for (const p of game.pickups) drawPickup(ctx, p);
@@ -11264,6 +11271,7 @@ function render() {
   const aktifGucAura = typeof getActivePower === "function" ? getActivePower() : null;
   if (typeof aeGucAuraCiz === "function" && !game.player.dead) aeGucAuraCiz(ctx, game.player, aktifGucAura, performance.now());
 
+  if (typeof aracCiz === "function") aracCiz(ctx); // ARC1: tank gövdesi (park ya da sürülürken)
   // Oyuncu (yanıp sönme efekti yaralandığında, görünmez iken yarı saydam, ölü iken hayalet)
   const blink = !game.player.dead && game.player.invuln > 0 && Math.floor(game.player.invuln * 10) % 2 === 0;
   const batma = kopruBatma(); // köprüden suya düşen: belinden aşağısı suda (kopru.js)
@@ -11278,7 +11286,7 @@ function render() {
   const portalaGirer = typeof aePortalOyuncu === "function" && aePortalOyuncu(ctx, game.player); // PRT1: avcı portala çekilir
   const _cosEfs = !game.player.dead && (COSTUMES[game.player.charKey] || [])[game.player.costumeIdx];
   if (_cosEfs && _cosEfs.efsane) efsaneAuraCiz(ctx, game.player.x, game.player.y, performance.now());
-  if (game.evPerde && !game.player.dead) { /* EV: içeride arıyor, oyuncu çizilmez */ }
+  if ((game.evPerde || game._aracIci) && !game.player.dead) { /* EV: içeride arıyor; ARC1: tankın içinde. Oyuncu çizilmez */ }
   else if (game.player.gizli && !game.player.dead) gizliCiz(ctx); // çalıda yalnız gözler (cali.js)
   else if (!blink) {
     const isInvisible = (game.player.invisibleUntil || 0) > performance.now();
@@ -11338,6 +11346,7 @@ function render() {
   if (typeof aePuanlariCiz === "function") aePuanlariCiz(ctx, performance.now()); // uçan hasar/ödül sayıları (AKI1)
   havaCiz(ctx); // yarasalar, fırtına bulutu ve şimşek (hava.js)
   if (typeof gec1DunyaCiz === "function") gec1DunyaCiz(ctx, performance.now()); // portal + konfeti (GEC1)
+  if (typeof aracUstCiz === "function") aracUstCiz(ctx); // ARC1: tank dumanı, ateşi, infilak, enkaz, kabuklar, dayanım çubuğu
 
   ctx.restore();
   // ZEM3B: oyuncu çevresinde ekran uzayında yumuşak ışık halkası (dünyanın üstünde, HUD'un altında)

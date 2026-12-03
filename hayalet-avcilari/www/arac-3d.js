@@ -1,5 +1,6 @@
-// Hayalet Avcıları ARC1/ARC2/ARC4: tank (araç) 3D çizimi. Blender modeli www/model/arac-tank.glb (araclar/blender/arac_tank.py), three.js ile
-// gizli bir WebGL tuvaline çizilir, oradan 2D oyun tuvaline basılır (uc-avci.js ile aynı yol). Tek örnek: oyunda tek tank vardır.
+// Hayalet Avcıları ARC1/ARC2/ARC4/ARC6: araç 3D çizimi. Blender modelleri www/model/arac-<kod>.glb (tank, cip, vakum, robot, hover, motor, heli, zeplin, jet, hali;
+// araclar/blender/arac_*.py), three.js ile gizli bir WebGL tuvaline çizilir, oradan 2D oyun tuvaline basılır (uc-avci.js ile aynı yol).
+// Oyunda en çok bir araç vardır; modeller türe göre tembel yüklenir (tank açılışta).
 // WebGL ya da GLB yoksa hazir=false kalır; arac.js kodla çizilmiş 2D yedeği kullanır.
 import * as THREE from './lib/three.module.min.js';
 
@@ -10,9 +11,9 @@ const PALET_KAT = (3.4 / 1.3) / ((2 * 37 + 2 * Math.PI * 7.9) / 20 / 3);
 const KAM_Y = 18;      // kameranın baktığı yükseklik (ARC4: model uzun, namlu ve kubbe dengelensin)
 const YARI = 50;       // ortografik kamera yarı genişliği (model birimi): gövde dönerken 64 uzunluk sığar
 let renderer = null, sahne = null, kamera = null, tuval = null;
-let model = null;       // yüklenen kök
-let hazir = false, yukleniyor = false, hata = false;
-const dugum = { taret: null, namluUcu: null, egzoz: null, tekS: [], tekD: [], paletS: [], paletD: [], hepsi: [] };
+// ARC6: tür başına bir model (arac-<kod>.glb): { kok, dugum, hazir, yukleniyor, hata }. Aynı sahnede durur, çizerken yalnız çizilen görünür.
+const modeller = {};
+let hazir = false, yukleniyor = false, hata = false;   // tank (eski sınamalar ve modelHazir bunu okur)
 let _rampa = null;
 
 function rampaAl() {
@@ -25,6 +26,7 @@ function malzeme(m) {
   if (m.name === 'kontur') return new THREE.MeshBasicMaterial({ color: new THREE.Color('#1b1030') });
   const t = new THREE.MeshToonMaterial({ color: m.color.clone(), gradientMap: rampaAl() });
   if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.001) { t.emissive = m.emissive.clone(); t.emissiveIntensity = Math.min(m.emissiveIntensity || 1, 2.5); }
+  if (m.transparent && m.opacity < 1) { t.transparent = true; t.opacity = m.opacity; t.depthWrite = false; } // saydam camlar, duman
   t.userData.taban = t.color.clone();
   t.userData.emTaban = t.emissive.clone();
   t.userData.emGuc = t.emissiveIntensity;
@@ -50,52 +52,72 @@ function kur() {
   if (!renderer.getContext()) throw new Error('WebGL yok');
 }
 
-function dugumleriBul(kok) {
-  dugum.hepsi.length = 0; dugum.tekS.length = 0; dugum.tekD.length = 0; dugum.paletS.length = 0; dugum.paletD.length = 0;
+// Düğümleri ada göre bağlar (araclar/MODEL-ARACLARI.md sözleşmesi): taret/silah, namlu_ucu, egzoz, tekerlek_s<i>/d<i>, palet_*_f<i>,
+// robotta bacak_s/d + kol_s/d, hoverda pervane + etek, uçanlarda pervane*
+function dugumleriBul(kok, kod) {
+  const dugum = { taret: null, namluUcu: null, egzoz: null, kok: null, tekS: [], tekD: [], paletS: [], paletD: [], hepsi: [], pervane: [], etek: null, bacakS: null, bacakD: null, kolS: null, kolD: null };
   kok.traverse((n) => {
     const ad = n.name || '';
-    if (ad === 'tank') dugum.kok = n;
-    if (ad === 'taret') { dugum.taret = n; dugum.tabanPos = n.position.clone(); }
+    if (ad === kod) dugum.kok = n;
+    if (ad === 'taret' || (ad === 'silah' && !dugum.taret)) { dugum.taret = n; dugum.tabanPos = n.position.clone(); }
     else if (ad === 'namlu_ucu') dugum.namluUcu = n;
     else if (ad === 'egzoz') dugum.egzoz = n;
     else if (/^tekerlek_s\d/.test(ad)) dugum.tekS.push(n);
     else if (/^tekerlek_d\d/.test(ad)) dugum.tekD.push(n);
     else if (/^palet_s_f\d/.test(ad)) dugum.paletS[+ad.slice(-1)] = n;
     else if (/^palet_d_f\d/.test(ad)) dugum.paletD[+ad.slice(-1)] = n;
+    else if (ad === 'bacak_s') dugum.bacakS = n;
+    else if (ad === 'bacak_d') dugum.bacakD = n;
+    else if (ad === 'kol_s') dugum.kolS = n;
+    else if (ad === 'kol_d') dugum.kolD = n;
+    else if (/^pervane/.test(ad)) dugum.pervane.push(n);
+    else if (ad === 'etek') dugum.etek = n;
     if (n.isMesh) { n.material = malzeme(n.material); dugum.hepsi.push(n.material); }
   });
+  return dugum;
 }
 
-function yukle() {
-  if (yukleniyor || hazir || hata) return;
-  yukleniyor = true;
+function yukle(kod) {
+  kod = kod || 'tank';
+  if (!renderer) return;
+  let M = modeller[kod];
+  if (M && (M.yukleniyor || M.hazir || M.hata)) return;
+  if (!M) M = modeller[kod] = { kok: null, dugum: null, hazir: false, yukleniyor: false, hata: false };
+  M.yukleniyor = true;
+  if (kod === 'tank') yukleniyor = true;
+  const ad = 'arac-' + kod;
   import('./lib/GLTFLoader.js').then(({ GLTFLoader }) => {
     const yk = new GLTFLoader();
     return new Promise((coz, red) => {
       // Deneme paketi (araclar/deneme_hazirla.py): GLB'ler window.MODEL_PAKET içine gömülü glTF JSON olur
-      if (window.MODEL_PAKET && window.MODEL_PAKET['arac-tank']) yk.parse(JSON.stringify(window.MODEL_PAKET['arac-tank']), '', coz, red);
-      else yk.load('./model/arac-tank.glb', coz, undefined, red);
+      if (window.MODEL_PAKET && window.MODEL_PAKET[ad]) yk.parse(JSON.stringify(window.MODEL_PAKET[ad]), '', coz, red);
+      else yk.load('./model/' + ad + '.glb', coz, undefined, red);
     });
   }).then((gltf) => {
-    model = gltf.scene;
-    dugumleriBul(model);
-    sahne.add(model);
-    hazir = true;
+    M.kok = gltf.scene;
+    M.dugum = dugumleriBul(M.kok, kod);
+    M.kok.visible = false;
+    sahne.add(M.kok);
+    M.hazir = true; M.yukleniyor = false;
+    if (kod === 'tank') { hazir = true; yukleniyor = false; }
     window.dispatchEvent(new Event('arac-3d-hazir'));
-  }).catch(() => { hata = true; });
+  }).catch(() => { M.hata = true; M.yukleniyor = false; if (kod === 'tank') { hata = true; yukleniyor = false; } });
 }
 
 // Çizim durumu: govdeA, taretA (ekran açısı, radyan; 0 = sağa), tekerA (tekerlek dönüşü), paletFaz (0..2),
 // kararma (0..1 kurum), kizil (0..1 uyarı parıltısı), taretYok (taret görünmez), geriTepme (taret geri kayması, model birimi), taretOf (kopan taret: dünya ofseti {x,y,z,don}), govdeYok (yalnız taret çizilir)
-const _durum = { govdeA: 0, taretA: 0, tekerA: 0, paletFaz: 0, kararma: 0, kizil: 0, taretYok: false, taretOf: null, govdeYok: false };
+// ARC6: adimFaz (robot yürüyüşü), yumrukT (robot yumruk animasyonu, 0..0,35 sn kalan), pervaneA, etekFaz, hiz, sil (silah/taret dönsün mü; robotta hayır)
+const _durum = { govdeA: 0, taretA: 0, tekerA: 0, paletFaz: 0, kararma: 0, kizil: 0, taretYok: false, taretOf: null, govdeYok: false, adimFaz: 0, yumrukT: 0, pervaneA: 0, etekFaz: 0, hiz: 0, sil: true };
 
-function uygula(d) {
+function uygula(d, M) {
+  const dugum = M.dugum, model = M.kok;
   const kopuk = !!d.taretOf;
   model.rotation.set(0, kopuk ? 0 : -d.govdeA, 0);
   for (const c of (dugum.kok || model).children) if (c !== dugum.taret) c.visible = !d.govdeYok;
   if (dugum.taret) {
     dugum.taret.visible = !d.taretYok || kopuk;
-    if (kopuk) {
+    if (!d.sil) { /* robot: silah (yumruk) kolda; gövdeyle birlikte durur */ }
+    else if (kopuk) {
       // kopan taret: dünya (ekran) ofseti x sağ, y aşağı, z yukarı; yatay yaw + ekran yatay ekseninde takla
       dugum.taret.position.set(dugum.tabanPos.x + d.taretOf.x, dugum.tabanPos.y + d.taretOf.z, dugum.tabanPos.z + d.taretOf.y);
       dugum.taret.rotation.set(d.taretOf.don || 0, -d.taretA, 0);
@@ -109,6 +131,16 @@ function uygula(d) {
   for (const w of dugum.tekD) w.rotation.z = -d.tekerA;
   const f = ((Math.floor(d.paletFaz * PALET_KAT) % 3) + 3) % 3;
   for (let i = 0; i < 3; i++) { if (dugum.paletS[i]) dugum.paletS[i].visible = i === f; if (dugum.paletD[i]) dugum.paletD[i].visible = i === f; }
+  // robot: bacaklar ve kollar zıt fazda salınır (yalnız yürürken), yumrukta sağ kol öne savrulur
+  if (dugum.bacakS || dugum.bacakD) {
+    const gen = Math.min(1, (d.hiz || 0) / 50) * 0.55, sal = Math.sin(d.adimFaz * Math.PI);
+    if (dugum.bacakS) dugum.bacakS.rotation.z = sal * gen;
+    if (dugum.bacakD) dugum.bacakD.rotation.z = -sal * gen;
+    if (dugum.kolS) dugum.kolS.rotation.z = -sal * gen * 0.8;
+    if (dugum.kolD) dugum.kolD.rotation.z = sal * gen * 0.8 - Math.sin(Math.min(1, (d.yumrukT || 0) / 0.35) * Math.PI) * 1.2;
+  }
+  for (const pv of dugum.pervane) pv.rotation.y = d.pervaneA || 0;
+  if (dugum.etek) { const k = 1 + 0.03 * Math.sin(d.etekFaz || 0); dugum.etek.scale.set(k, 1, k); }
   for (const m of dugum.hepsi) {
     if (!m.userData.taban) continue;
     const k = 1 - 0.55 * Math.min(1, d.kararma);
@@ -118,37 +150,47 @@ function uygula(d) {
   }
 }
 
-// ctx'e (cx, cy) ground merkezli, olcek = piksel / model birimi. Çizilirse true.
-function ciz(ctx, cx, cy, olcek, d) {
-  if (!hazir || hata) { if (!yukleniyor) yukle(); return false; }
+function modelGoster(kod) {
+  for (const k in modeller) if (modeller[k].kok) modeller[k].kok.visible = k === kod;
+}
+
+// ctx'e (cx, cy) ground merkezli, olcek = piksel / model birimi. Çizilirse true. kod: araç türü (varsayılan tank)
+function ciz(ctx, cx, cy, olcek, d, kod) {
+  kod = kod || 'tank';
+  const M = modeller[kod];
+  if (!M || !M.hazir || M.hata) { if (!M || (!M.yukleniyor && !M.hata)) yukle(kod); return false; }
   try {
-    uygula(Object.assign(_durum, d));
+    modelGoster(kod);
+    uygula(Object.assign(_durum, { adimFaz: 0, yumrukT: 0, pervaneA: 0, etekFaz: 0, hiz: 0, sil: true }, d), M);
     renderer.render(sahne, kamera);
     // Kamera 53° eğik: yer derinliği 0,8 ile kısalır; dikeyde 1,25 gererek oyunun üstten (düzgün oranlı) yer düzlemine oturtulur.
     // Kök (model başlangıcı, yer) tuval merkezinin KAM_Y birim altındadır (kamera lookAt y=KAM_Y): KAM_Y × 0,6 birim aşağıda görünür.
     const kenar = 2 * YARI * olcek, yuks = kenar * 1.25;
     ctx.drawImage(tuval, cx - kenar / 2, cy - yuks / 2 - KAM_Y * 0.6 * 1.25 * olcek, kenar, yuks);
     return true;
-  } catch (_) { hata = true; return false; }
+  } catch (_) { M.hata = true; if (kod === 'tank') hata = true; return false; }
 }
 
 // Düğme simgesi için küçük kare görüntü (dataURL)
-function ikon() {
-  if (!hazir) return null;
+function ikon(kod) {
+  kod = kod || 'tank';
+  const M = modeller[kod];
+  if (!M || !M.hazir) { if (!M || (!M.yukleniyor && !M.hata)) yukle(kod); return null; }
   try {
-    uygula(Object.assign(_durum, { govdeA: -0.5, taretA: -0.5, tekerA: 0, paletFaz: 0, kararma: 0, kizil: 0, taretYok: false, taretOf: null, govdeYok: false }));
+    modelGoster(kod);
+    uygula(Object.assign(_durum, { govdeA: -0.5, taretA: -0.5, tekerA: 0, paletFaz: 0, kararma: 0, kizil: 0, taretYok: false, taretOf: null, govdeYok: false, adimFaz: 0, yumrukT: 0, pervaneA: 0, etekFaz: 0, hiz: 0, sil: true }), M);
     renderer.render(sahne, kamera);
     return tuval.toDataURL('image/png');
   } catch (_) { return null; }
 }
 
 // Namlu ucunun gövde merkezine göre yerel konumu (ekran düzleminde; açı = taret ekran açısı): arac.js yedek sabit kullanır
-const api = { hazir: false, yukle, ciz, ikon, namluUzun: 38.3, _durum };
+const api = { hazir: false, yukle, ciz, ikon, namluUzun: 38.3, _durum, modeller, hazirMi: (kod) => !!(modeller[kod || 'tank'] && modeller[kod || 'tank'].hazir) };
 window.Arac3D = api;
 try {
   kur();
   api.hazir = true;
-  yukle();
+  yukle('tank');
   Object.defineProperty(api, 'modelHazir', { get: () => hazir });
 } catch (_) {
   api.hazir = false;

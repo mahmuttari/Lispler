@@ -8938,7 +8938,7 @@ function update(dt, now) {
   }
 
   // Tehlike temasları (spectator iken atla)
-  if (!isSpectator && collidesSpikes(game.player.x, game.player.y, game.player.r)) {
+  if (!isSpectator && !(typeof aracTehlikeBagisik === "function" && aracTehlikeBagisik("diken")) && collidesSpikes(game.player.x, game.player.y, game.player.r)) { // ARC6: robot ve uçanlar dikenden etkilenmez
     if (!game.player.spikeContact) {
       game.player.frozenUntil = now + 1000;
       showFloat(t("❄️ Donduruldu!"), game.player.x, game.player.y - 30);
@@ -8949,7 +8949,7 @@ function update(dt, now) {
   } else {
     game.player.spikeContact = false;
   }
-  if (!isSpectator && game.player.invuln <= 0 && collidesLavas(game.player.x, game.player.y, game.player.r)) {
+  if (!isSpectator && game.player.invuln <= 0 && !(typeof aracTehlikeBagisik === "function" && aracTehlikeBagisik("lav")) && collidesLavas(game.player.x, game.player.y, game.player.r)) { // ARC6: hoverkraft ve uçanlar lavdan etkilenmez
     damagePlayer();
     showFloat(t("🔥 Lav!"), game.player.x, game.player.y - 30);
   }
@@ -9118,6 +9118,7 @@ function update(dt, now) {
       g._yumusakBas -= dt;
       hiz *= 0.5;
     }
+    if ((g._aracYavasSon || 0) > now) hiz *= 0.5; // ARC6: ışık cipinin UV ışını / vakum huni yavaşlatır (arac.js)
     if (typeof totemYavasla === "function") hiz *= totemYavasla(g); // TOT1: kalkan totemi aurasında %30 yavaş
     // FIX4: yol alanı + kayarak adım + süzülerek kurtulma (hayaletHareket)
     g.temassiz = false;
@@ -11364,12 +11365,12 @@ function render() {
     ctx.translate(0, batma);
   }
   // KPR1: oyuncu köprü kemerinde yükselir (düşerken/ölüyken değil)
-  const yuk = (typeof kopruYukselti === "function" && !game.player.dusus && !game.player.dead) ? kopruYukselti(game.player.x, game.player.y) : 0;
+  const yuk = ((typeof kopruYukselti === "function" && !game.player.dusus && !game.player.dead) ? kopruYukselti(game.player.x, game.player.y) : 0) + (typeof aracOyuncuYuk === "function" ? aracOyuncuYuk() : 0); // ARC6: jet çantadaki oyuncu havada
   if (yuk) { ctx.save(); ctx.translate(0, -yuk); }
   const portalaGirer = typeof aePortalOyuncu === "function" && aePortalOyuncu(ctx, game.player); // PRT1: avcı portala çekilir
   const _cosEfs = !game.player.dead && (COSTUMES[game.player.charKey] || [])[game.player.costumeIdx];
   if (_cosEfs && _cosEfs.efsane) efsaneAuraCiz(ctx, game.player.x, game.player.y, performance.now());
-  if ((game.evPerde || game._aracIci) && !game.player.dead) { /* EV: içeride arıyor; ARC1: tankın içinde. Oyuncu çizilmez */ }
+  if ((game.evPerde || (game._aracIci && !(typeof aracOyuncuGorunur === "function" && aracOyuncuGorunur()))) && !game.player.dead) { /* EV: içeride arıyor; ARC1: tankın içinde. Oyuncu çizilmez */ }
   else if (game.player.gizli && !game.player.dead) gizliCiz(ctx); // çalıda yalnız gözler (cali.js)
   else if (!blink) {
     const isInvisible = (game.player.invisibleUntil || 0) > performance.now();

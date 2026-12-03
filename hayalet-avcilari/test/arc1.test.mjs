@@ -153,21 +153,28 @@ try {
   sina('4) tankın dışındayken vuruş normal: oyuncu kalbi azalır, tank dokunulmaz', () => { assert.equal(dis.hp, dis.hp0 - 1); assert.equal(dis.th, 100); });
 
   // ---------------- 5) dayanım azalması ----------------
+  // KURAL DEĞİŞİKLİĞİ (kullanıcı): içinde olmak dayanımı azaltmaz; yalnız isabet düşürür; ateş eşiğinin altında (yanarken) tank kendiliğinden tükenir
   const azal = await p.evaluate(() => {
-    __sahne(); __bin(); const T = aracTank; const h0 = T.hp; __ilerle(10);
-    const on = T.hp; __ilerle(20); const otuz = T.hp;
-    // tam süre: ~75 sn'de infilak
-    __sahne(); __bin(); const T2 = aracTank; let patlama = -1; __ilerle(80, (i) => { if (patlama < 0 && T2.durum === 'patliyor') patlama = (i + 1) / 60; });
-    // parkta dayanım düşmez
+    __sahne(); __bin(); const T = aracTank; const h0 = T.hp; game.inputDir = { x: 1, y: 0 }; __ilerle(60); game.inputDir = { x: 0, y: 0 }; const altmis = T.hp; const sev = T.seviye;
     __sahne(); const T3 = aracKur(true); __ilerle(15); const park = T3.hp;
-    return { h0, on, otuz, patlama, park };
+    // isabet: VURUS kadar düşer
+    const P = __sahne(); __bin(); const T4 = aracTank; P.invuln = 0; const v0 = T4.hp; aracHasarYut(); const v1 = T4.hp;
+    // ateş eşiğinin altı (%14): YANMA_SURE civarında kendiliğinden patlar (bindi, içinde)
+    __sahne(); __bin(); const T5 = aracTank; T5.hp = T5.maxHp * (ARAC.ATES_ESIK - 0.01); let patlama = -1; __ilerle(ARAC.YANMA_SURE + 3, (i) => { if (patlama < 0 && T5.durum === 'patliyor') patlama = (i + 1) / 60; });
+    // dışarı inmiş (bindi) ve yanan tank da tükenir
+    __sahne(); __bin(); const T6 = aracTank; aracIn(); T6.hp = T6.maxHp * ARAC.ATES_ESIK * 0.5; let patlama2 = -1; __ilerle(ARAC.YANMA_SURE + 3, (i) => { if (patlama2 < 0 && T6.durum === 'patliyor') patlama2 = (i + 1) / 60; });
+    // duman ile ateş eşiği arasında (%20) kendiliğinden tükenmez
+    __sahne(); __bin(); const T7 = aracTank; T7.hp = T7.maxHp * 0.2; __ilerle(40); const dumanda = T7.hp, dumanDurum = T7.durum;
+    return { h0, altmis, sev, park, v0, v1, vurus: ARAC.VURUS, patlama, patlama2, dumanda, dumanDurum, maxHp: T7.maxHp, yanma: ARAC.YANMA_SURE, ates: ARAC.ATES_ESIK };
   });
-  sina('5) içindeyken dayanım ~75 sn\'de tükenir (10 sn ≈ −13,3); parktaki sağlam tank azalmaz', () => {
-    assert.ok(Math.abs((azal.h0 - azal.on) - 13.33) < 0.6, `10 sn düşüş ${azal.h0 - azal.on}`);
-    assert.ok(azal.otuz < azal.on);
-    assert.ok(azal.patlama > 73 && azal.patlama < 77, `infilak ${azal.patlama}`);
-    assert.equal(azal.park, 100);
+  sina('5) içinde 60 sn isabetsiz dolaşan tankın dayanımı değişmez; parktaki de değişmez', () => { assert.equal(azal.altmis, azal.h0); assert.equal(azal.sev, 0); assert.equal(azal.park, 100); });
+  sina('5) isabet alınca dayanım VURUS kadar düşer', () => { assert.ok(Math.abs((azal.v0 - azal.v1) - azal.vurus) < 0.01, `düşüş ${azal.v0 - azal.v1}`); });
+  sina('5) ateş eşiğinin altındaki (yanan) tank YANMA_SURE civarında kendiliğinden patlar (içinde ve dışarıda)', () => {
+    const beklenen = (azal.ates - 0.01) / azal.ates * azal.yanma;
+    assert.ok(azal.patlama > beklenen - 1 && azal.patlama < beklenen + 1, `içinde patlama ${azal.patlama} (beklenen ~${beklenen.toFixed(1)})`);
+    assert.ok(azal.patlama2 > 0 && azal.patlama2 < azal.yanma / 2 + 1, `dışarıda patlama ${azal.patlama2}`);
   });
+  sina('5) duman ve ateş eşikleri arasındaki tank kendiliğinden tükenmez', () => { assert.equal(azal.dumanda, azal.maxHp * 0.2); assert.notEqual(azal.dumanDurum, 'patliyor'); });
 
   // ---------------- 6) hasar eşikleri ----------------
   const esik = await p.evaluate(() => {
@@ -222,7 +229,7 @@ try {
 
   // ---------------- 8) hayaletler ve boss ----------------
   const alan = await p.evaluate(() => {
-    __sahne(); const T = aracKur(true);
+    __sahne(); game.player.range = 0; /* oyuncunun kendi otomatik atışı ölçümü bozmasın */ const T = aracKur(true);
     const yak = __gh(T.x + 90, T.y, { hp: 200, maxHp: 200 }), uzak = __gh(T.x + 520, T.y, { hp: 200, maxHp: 200 });
     const boss = __gh(T.x - 90, T.y, { hp: 200, maxHp: 200, isBoss: true });
     aracPatlat(); __ilerle(0.1);
@@ -342,19 +349,16 @@ try {
     const sonuc = [];
     for (const i of [1, -1]) for (const e of [-38, -30, 30, 38]) for (const aci of [-0.25, 0, 0.25]) {
       baslangic(i, i > 0 ? k.a - 75 : k.b + 75, e, aci); game.inputDir = dir(i, 0); let suyaGirdi = false;
-      const tr = []; __ilerle(16, (n) => { if (n % 120 === 0) tr.push([Math.round(boy(T) - k.a), Math.round(en(T)), Math.round(T.hiz)]); if (collidesWaters(T.x, T.y, ARAC.R) && !koprudeMi(T.x, T.y, ARAC.R)) suyaGirdi = true; });
+      __ilerle(16, () => { if (collidesWaters(T.x, T.y, ARAC.R) && !koprudeMi(T.x, T.y, ARAC.R)) suyaGirdi = true; });
       sonuc.push({ i, e, aci, fin: [Math.round(boy(T)-k.a), Math.round(en(T)), Math.round(T.hiz)], bk: k.b-k.a, gecti: i > 0 ? boy(T) > k.b + 20 : boy(T) < k.a - 20, suyaGirdi });
     }
     // dik yaklaşım: ağız hizasında kıyıdan şeride dik (yalnız yan girdi) gider; köprü boyunca ilerlememeli
     baslangic(1, k.a - 20, 70, 0); T.govdeA = k.yatay ? -Math.PI / 2 : Math.PI; game.inputDir = k.yatay ? { x: 0, y: -1 } : { x: -1, y: 0 };
-    const sonde = [[k.a - 75, 30], [k.b + 75, -30]].map(([a, e]) => { const q = eksen(a, e); return [aracYuruyebilir(q.x, q.y, ARAC.R), collidesWalls(q.x, q.y, ARAC.R), collidesWaters(q.x, q.y, ARAC.R), collidesLavas(q.x, q.y, ARAC.R), collidesSpikes(q.x, q.y, ARAC.R), kopruYanEngel(q.x, q.y, ARAC.R), JSON.stringify(game.spikes), JSON.stringify(game.lavas), JSON.stringify(game.walls), JSON.stringify(game.kopruAcik)].join(','); }); if (false) 0;
     const b0 = boy(T); __ilerle(6);
     const dik = { ilerleme: +(boy(T) - b0).toFixed(1), suyaGirdi: collidesWaters(T.x, T.y, ARAC.R) && !koprudeMi(T.x, T.y, ARAC.R) };
     game.inputDir = { x: 0, y: 0 };
-    return { sonuc, dik, sonde };
+    return { sonuc, dik };
   });
-  if (process.env.KPR3_AYRINTI) console.log('SONDE', huni.sonde);
-  if (process.env.KPR3_AYRINTI) console.log('HUNI', JSON.stringify(huni.sonuc.map((r) => [r.i, r.e, r.aci, r.fin.join("/"), r.gecti ? 1 : 0])));
   sina('9) KPR3 huni: şeritten 30-38 px kaymış, ±15° açılı, yalnız ileri girdili tank köprüyü iki yönde geçer', () => {
     if (huni.yok) throw new Error('köprü kurulamadı');
     const kotu = huni.sonuc.filter((r) => !r.gecti || r.suyaGirdi); assert.equal(kotu.length, 0, `geçemeyen ${kotu.length}/${huni.sonuc.length}: ${JSON.stringify(kotu.slice(0, 3))}`);

@@ -13,7 +13,7 @@ const ARAC = {
   R: 30,                 // çarpışma yarıçapı (px)
   OLCEK: 1.3,            // model birimi → px (tank ~83 px uzunluk)
   HP: 100,               // dayanım (oyuncunun ~4,5 katı: oyuncu vuruşunun 22 birim aldığı tank 4,5 vuruş taşır)
-  SURE: 75,              // sn: içindeyken dayanımın kendiliğinden tükenme süresi (tam dayanım → 0)
+  YANMA_SURE: 10,        // sn: ateş eşiğinin altına inen (yanan) tankın kalan dayanımının kendiliğinden tükenme süresi (eşik → 0); eşiğin üstünde dayanım yalnız isabetle düşer
   VURUS: 22,             // bir hayalet vuruşunun tanka verdiği hasar
   VURUS_BEKLEME: 0.45,   // sn: art arda gelen vuruşlar tek sayılır
   DUMAN_ESIK: 0.30,      // altında duman
@@ -323,9 +323,10 @@ function aracGuncelle(dt, now) {
   T.vurusParla = Math.max(0, T.vurusParla - dt);
   if (T.durum === "patliyor") { aracPatlamaGuncelle(dt); aracHudGuncelle(); aracSesGuncelle(0, false); return; }
   if (T.icinde && game.player.dead) aracOyuncuyuGeriVer(true), T.durum = "park";
-  // dayanım: içindeyken (ya da bir kez binilmiş ve yanıyorsa) kendiliğinden azalır
-  const yaniyor = T.hp / T.maxHp < ARAC.DUMAN_ESIK;
-  if (T.icinde || (T.bindi && yaniyor)) T.hp -= (T.maxHp / ARAC.SURE) * dt;
+  // dayanım: içinde olmak dayanımı azaltmaz, yalnız isabet düşürür (aracHasarYut). Tek kendiliğinden azalma YANMA: dayanım ateş eşiğinin
+  // altına inince (ateş görseli ve alarm başladığı an) binilmiş tank, içinde olsun olmasın, YANMA_SURE sn'de tükenir. Duman eşiği yalnız görsel.
+  const yaniyor = T.hp / T.maxHp < ARAC.ATES_ESIK;
+  if (T.bindi && yaniyor) T.hp -= (ARAC.ATES_ESIK * T.maxHp / ARAC.YANMA_SURE) * dt;
   // uyarı eşikleri
   const sev = aracHasarSeviyesi(aracOran());
   if (sev >= 1 && !T.ilkDuman) { T.ilkDuman = true; }

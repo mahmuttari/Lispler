@@ -1857,4 +1857,13 @@ I18N.zh = {
   "Lolipop Asası": "棒棒糖法杖",
   "Çiçekli Bayrak Asa": "花旗法杖",
   "Kanat Tüyleri": "翼羽",
+  // DUG1: düğme yerleşimi
+  "🎮 Düğmeler": "🎮 按键",
+  "✋ Sağ el": "✋ 右手",
+  "🤚 Sol el": "🤚 左手",
+  "✏️ Özel": "✏️ 自定义",
+  "🔍 Boy": "🔍 大小",
+  "↺ Sıfırla": "↺ 重置",
+  "✓ Bitti": "✓ 完成",
+  "👆 Sürükle": "👆 拖动",
 };

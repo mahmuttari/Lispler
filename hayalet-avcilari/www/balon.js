@@ -496,11 +496,13 @@ function balonDugmeKonumla() {
   if (ir.width === 0) return;
   const bar = document.getElementById("weapon-bar");
   const boy = (bar && parseFloat(getComputedStyle(bar).getPropertyValue("--kn-slot"))) || 47;
-  const rtl = getComputedStyle(document.documentElement).direction === "rtl";
+  const rtl = typeof dugmeAyna === "function" ? dugmeAyna() : getComputedStyle(document.documentElement).direction === "rtl"; // DUG1: true = yay sağa açılır
   const cx = ir.left + ir.width / 2, cy = ir.top + ir.height / 2;
-  const yaricap = Math.max(boy * 1.8, ir.width / 2 + boy / 2 + 10) + boy + 8; // yayın bir halka dışı
+  const bo = boy * (typeof dugmeOlcek === "function" ? dugmeOlcek() : 1); // DUG1
+  const yaricap = Math.max(bo * 1.8, ir.width / 2 + bo / 2 + 10) + bo + 8; // yayın bir halka dışı
   const aci = (rtl ? 180 - 198 : 198) * Math.PI / 180; // RTL'de yalnız x aynalanır
-  const w = window.innerWidth, h = window.innerHeight, sz = boy + 6;
+  const w = window.innerWidth, h = window.innerHeight, sz = typeof dugmeBoy === "function" ? dugmeBoy("balon") : boy + 6;
+  if (typeof dugmeSatir === "function" && dugmeSatir("balon", [el])) return; // DUG1: özel yerleşim
   let x = cx + Math.cos(aci) * yaricap, y = cy + Math.sin(aci) * yaricap;
   x = Math.max(sz / 2 + 4, Math.min(w - sz / 2 - 4, x)); y = Math.max(sz / 2 + 4, Math.min(h - sz / 2 - 4, y));
   el.style.setProperty("--bd", sz + "px");

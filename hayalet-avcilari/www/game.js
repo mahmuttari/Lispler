@@ -1166,6 +1166,7 @@ const defaultSave = {
   bot1: false, // DNG2 (K1): Yardımcı Bot kalıcı satın alındı mı (ilk DENGE.botDeneme bölüm herkese bedava)
   dengeSurum: 3, // DNG2: 2'den eskide hız iadesi, 3'ten eskide bot1 = true (kurucu oyuncu hakkı) — dengeGocuUygula
   silahSecim: [], // silah çubuğunda gösterilecek en çok 3 tek kullanımlık silah
+  dugmeDuzen: { mod: "otomatik", olcek: 1, konum: {} }, // DUG1 (dugme-duzen.js): düğme yerleşimi; mod otomatik | sag | sol | ozel
   // Petler (pet.js): sahip olunanlar ve yanına alınan ("" = petsiz)
   ownedPets: {},
   pet: "",
@@ -1241,6 +1242,7 @@ function loadSave() {
     merged.dunyaTuru = turKaydiniTemizle(data.dunyaTuru);
     // silahSecim: yalnız bilinen silahlar, en çok 3, tekrarsız
     merged.silahSecim = silahSeciminiTemizle(data.silahSecim);
+    merged.dugmeDuzen = dugmeDuzenTemizle(data.dugmeDuzen); // DUG1: alan yoksa / bozuksa otomatik
     // SND2: bulunan silahlar yalnız bilinen anahtar, tam sayı, toplam ≤ tavan; alanı olmayan eski kayıt boş başlar
     merged.bulunanSilah = typeof bulunanSilahTemizle === "function" ? bulunanSilahTemizle(data.bulunanSilah) : {};
     merged.sandikSayac = Number.isFinite(data.sandikSayac) && data.sandikSayac >= 0 ? Math.floor(data.sandikSayac) : 0;
@@ -1778,6 +1780,7 @@ function toggleInventory() {
   }
   if (typeof bulunanSilahYuvalari === "function") bulunanSilahYuvalari(panel); // SND2: bulunan silahlar + olasılıklar
   panel.classList.add("open");
+  if (typeof dugmeInvPanelKonumla === "function") dugmeInvPanelKonumla(); // DUG1: özel yerleşimde panel ana düğmenin üstünde
   const bar = document.getElementById("weapon-bar");
   if (bar) bar.classList.add("inv-acik");
 }
@@ -1792,7 +1795,7 @@ function layoutWeaponBar() {
   if (!bar || !inv) return;
   const invR = inv.getBoundingClientRect();
   if (invR.width === 0) return;
-  const rtl = getComputedStyle(document.documentElement).direction === "rtl";
+  const rtl = typeof dugmeAyna === "function" ? dugmeAyna() : getComputedStyle(document.documentElement).direction === "rtl"; // DUG1: true = yay sağa açılır
   const cx = invR.left + invR.width / 2, cy = invR.top + invR.height / 2;
   bar.style.left = Math.round(cx) + "px";
   bar.style.top = Math.round(cy) + "px";
@@ -1800,13 +1803,15 @@ function layoutWeaponBar() {
   bar.style.bottom = "auto";
   const cocuklar = [...bar.children];
   const boy = parseFloat(getComputedStyle(bar).getPropertyValue("--kn-slot")) || 56;
-  const yaricap = Math.max(boy * 1.8, invR.width / 2 + boy / 2 + 10);
+  const bo = boy * (typeof dugmeOlcek === "function" ? dugmeOlcek() : 1); // DUG1: düğme boyu ölçeği
+  const yaricap = Math.max(bo * 1.8, invR.width / 2 + bo / 2 + 10);
   cocuklar.forEach((c, i) => {
     const aci = (KNT_YAY_ACILAR[Math.min(i, KNT_YAY_ACILAR.length - 1)] * Math.PI) / 180;
     const dx = Math.cos(aci) * yaricap * (rtl ? -1 : 1), dy = Math.sin(aci) * yaricap;
     c.style.left = Math.round(dx - boy / 2) + "px";
     c.style.top = Math.round(dy - boy / 2) + "px";
   });
+  if (typeof dugmeSlotOlcekle === "function") dugmeSlotOlcekle(cocuklar); // DUG1: boy ölçeği (en az 44 px)
 }
 
 const SILAH_SECIM_MAX = 3;
@@ -1838,10 +1843,10 @@ function silahSecPanelKonumla() {
   const inv = document.getElementById("inv-btn");
   if (!p || !inv) return;
   const h = window.innerHeight, w = window.innerWidth;
-  const rtl = getComputedStyle(document.documentElement).direction === "rtl";
+  const rtl = typeof dugmeAyna === "function" ? dugmeAyna() : getComputedStyle(document.documentElement).direction === "rtl"; // DUG1: true = yay sağa açılır
   const ir = inv.getBoundingClientRect();
   const bar = document.getElementById("weapon-bar");
-  const boy = (bar && parseFloat(getComputedStyle(bar).getPropertyValue("--kn-slot"))) || 56;
+  const boy = ((bar && parseFloat(getComputedStyle(bar).getPropertyValue("--kn-slot"))) || 56) * (typeof dugmeOlcek === "function" ? dugmeOlcek() : 1);
   const yaricap = Math.max(boy * 1.8, ir.width / 2 + boy / 2 + 10);
   // Panel yayın üstünde açılır; ana düğmeyle aynı kenara yaslanır.
   const yayUst = ir.top + ir.height / 2 - yaricap - boy / 2;
@@ -8052,6 +8057,7 @@ function* startGameAdim(secenek, parcali) {
   oyunTuvalleriniBirak();
   cozOyunBasi();
   setupCanvas();
+  if (typeof dugmeDuzenUygula === "function") dugmeDuzenUygula(); // DUG1: kayıtlı düğme yerleşimi (kayıt geri yüklenmiş olabilir)
 
   game.running = true;
   game.paused = false;
@@ -8358,7 +8364,8 @@ function setupJoystick() {
     const dist = Math.hypot(dx, dy);
     const maxR = getMaxR();
     if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; } // halkaya kenetle, yön vektörden
-    knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    const os = typeof dugmeOlcek === "function" ? dugmeOlcek() : 1; // DUG1: halka ölçekli; topuz ekran pikseliyle oynar
+    knob.style.transform = `translate(calc(-50% + ${dx / os}px), calc(-50% + ${dy / os}px))`;
     game.inputDir.x = dx / maxR;
     game.inputDir.y = dy / maxR;
   }

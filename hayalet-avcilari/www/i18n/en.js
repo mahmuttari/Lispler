@@ -1857,4 +1857,13 @@ I18N.en = {
   "Lolipop Asası": "Lollipop Staff",
   "Çiçekli Bayrak Asa": "Flower Banner Staff",
   "Kanat Tüyleri": "Wing Feathers",
+  // DUG1: düğme yerleşimi
+  "🎮 Düğmeler": "🎮 Buttons",
+  "✋ Sağ el": "✋ Right hand",
+  "🤚 Sol el": "🤚 Left hand",
+  "✏️ Özel": "✏️ Custom",
+  "🔍 Boy": "🔍 Size",
+  "↺ Sıfırla": "↺ Reset",
+  "✓ Bitti": "✓ Done",
+  "👆 Sürükle": "👆 Drag",
 };

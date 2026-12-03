@@ -24,6 +24,9 @@ await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); 
 await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
 await p.goto(`http://127.0.0.1:${sunucu.address().port}/index.html`, { waitUntil: 'load' });
 await p.waitForFunction(() => window.UcAvci && window.UcAvci.hazir === true, null, { timeout: 20000 });
+// GLB kipi: avcı AVCI_GLB listesindeyse iskelet GLB'den okunur (oyundaki iskelet o), değilse kod iskeleti
+const glbKipi = await p.evaluate(async (ak) => { const u = window.UcAvci._test; if (!u.avciGlbDurum || !u.avciGlbDurum().liste.includes(ak)) return false; await u.avciGlbBekle(ak); return u.avciGlbDurum().yuklenen.includes(ak); }, avci);
+console.log('iskelet kaynağı:', glbKipi ? 'GLB' : 'kod iskeleti');
 const veri = await p.evaluate((ak) => {
   const rig = window.UcAvci._test.bosRig(ak, 0, '');
   const olc = window.UcAvci._test.rigAl(ak, 0, '');
@@ -41,10 +44,19 @@ const veri = await p.evaluate((ak) => {
     eklemler.push({ ad, ebeveyn, donme: [g.rotation.x, g.rotation.y, g.rotation.z].map((n) => Math.round(n * 10000) / 10000), konum: [w[0] - wp[0], w[1] - wp[1], w[2] - wp[2]].map((n) => Math.round(n * 1000) / 1000), dunya: w });
   }
   const taban = (n) => (n ? dunya(n) : null);
+  // ayak ölçüsü (bilekten topuk ve ayak ucu z ofseti): anim_avci.py ayak devrilme eksenlerini bundan alır; kontur ağları hariç
+  let ayak = null;
+  if (rig.bilekSag) {
+    let mn = 1e9, mx = -1e9, mny = 1e9;
+    rig.bilekSag.traverse((o) => { if (!o.isMesh || /kontur/i.test(o.name || '') || (o.material && o.material.side === 1 && o.material.isMeshBasicMaterial)) return; o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); mn = Math.min(mn, bb.min.z); mx = Math.max(mx, bb.max.z); mny = Math.min(mny, bb.min.y); });
+    const bz = dunya(rig.bilekSag)[2];
+    if (mn < 1e8) ayak = { topuk: Math.round((mn - bz) * 100) / 100, burun: Math.round((mx - bz) * 100) / 100, tabanY: Math.round(mny * 100) / 100 };
+  }
   return {
-    avci: ak, birim: 'three.js (Y yukarı, model +Z yönüne bakar; kok zeminde)',
+    avci: ak, kaynak: window.UcAvci._test.avciGlbDurum && window.UcAvci._test.avciGlbDurum().yuklenen.includes(ak) ? 'glb' : 'kod', birim: 'three.js (Y yukarı, model +Z yönüne bakar; kok zeminde)',
     eklemler,
     bacakBoyu: olc.bacakBoyu, adimGenlik: olc.adimGenlik,
+    ayak,
     tabanSag: taban(rig.tabanNokSag), tabanSol: taban(rig.tabanNokSol),
   };
 }, avci);

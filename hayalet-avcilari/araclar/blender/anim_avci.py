@@ -92,6 +92,11 @@ class Iskelet:
             self.w_dinlenme[ad] = (self.w_dinlenme[p] @ r) if p else r
         self.ters = {a: 'Tb' for a in ASAGI}
         self.bacakBoyu = veri.get('bacakBoyu', 32)
+        ay = veri.get('ayak')
+        if ay:   # ayak ölçüsü iskeletten (GLB ayağı kod ayağından farklı): topuk / ayak ucu devrilme eksenleri
+            PIVOT['topuk'] = (ay['topuk'], PIVOT['topuk'][1])
+            PIVOT['burun'] = (ay['burun'], PIVOT['burun'][1])
+            PIVOT['top'] = (ay['burun'] - (11.9 - 8.5), PIVOT['top'][1])
         self.adimGenlik = veri.get('adimGenlik', 0.52)
 
     def tb(self, ad):
@@ -294,13 +299,19 @@ def klip_walk(isk):
     return k
 
 
+def _taban_bilek_y(aci, by):
+    """Ayak burun-yukarı `aci` derece döndüğünde en alçak taban noktası (topuk ya da ayak ucu) yerde kalacak bilek yüksekliği."""
+    a = D(aci)
+    return -min(dondur(PIVOT[p][0], -by, a)[1] for p in ('topuk', 'burun'))
+
+
 def _kos_ayak(t, by):
     """Koşu: sağ ayak için t = (kare - 6) % 8: 0 temas, 1 aşağı, 2 orta duruş, 3 itme/uçuş, 4-6 uçuş (arkadan öne), 7 öne uzanma.
     (z, y, eğim derece)."""
     tablo = {
-        0: (11.5, by + 1.2, 18.0),     # temas: topuk
+        0: (11.5, _taban_bilek_y(18.0, by), 18.0),     # temas: topuk (yükseklik ayak ölçüsünden)
         1: (5.5, by, 0.0),             # aşağı: ayak düz
-        2: (-2.0, by + 0.8, -8.0),     # orta duruş sonu
+        2: (-2.0, _taban_bilek_y(-8.0, by), -8.0),     # orta duruş sonu (ayak ucu yerde)
         3: (-10.5, by + 11.0, -45.0),  # uçuş: ayak arkada, topuk yukarıda
         4: (-6.0, by + 10.0, -50.0),   # toparlama: diz öne
         5: (4.0, by + 7.0, -25.0),

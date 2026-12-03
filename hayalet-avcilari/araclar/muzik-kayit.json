@@ -370,75 +370,75 @@
     "kredi": {}
   },
   "GB": {
-    "gorev": "suno-aksiyon2-2026-11",
+    "gorev": "suno-zurnasiz-2026-12",
     "surumler": [
       {
         "lufs": -18.0,
-        "tepe": -6.3,
+        "tepe": -5.3,
         "sinirlayici": false,
         "deneme": 1,
         "tuttu": true,
-        "girisSure": 5.0313,
-        "ekOrani": 0.233,
+        "girisSure": 4.9384,
+        "ekOrani": 0.194,
         "surum": 1,
         "parca": {
           "dosya": "GB-1.webm",
-          "sure": 132.06,
-          "tempo": 108.68,
+          "sure": 113.28,
+          "tempo": 111.57,
           "dongu": {
-            "bas": 74.3043,
-            "uzunluk": 28.66485,
-            "vurus": 52
+            "bas": 38.908,
+            "uzunluk": 30.10169,
+            "vurus": 56
           },
-          "ekYeri": 0.9841,
-          "sabitlik": 0.9101,
-          "puan": 0.8685,
+          "ekYeri": 0.9786,
+          "sabitlik": 0.7782,
+          "puan": 0.8406,
           "teaser": {
-            "bas": 109.0465,
-            "son": 112.8778
+            "bas": 83.9843,
+            "son": 87.7227
           }
         },
         "dosyalar": {
           "dongu": "muzik/GB-1-dongu.ogg",
           "giris": "muzik/GB-1-giris.ogg"
         },
-        "bas": 0.105,
-        "son": 28.76985,
-        "tempo": 108.68
+        "bas": 0.1,
+        "son": 30.20169,
+        "tempo": 111.57
       },
       {
-        "lufs": -18.0,
-        "tepe": -7.4,
+        "lufs": -17.9,
+        "tepe": -2.6,
         "sinirlayici": false,
         "deneme": 1,
         "tuttu": true,
-        "girisSure": 5.0313,
-        "ekOrani": 0.192,
+        "girisSure": 5.0545,
+        "ekOrani": 0.046,
         "surum": 2,
         "parca": {
           "dosya": "GB-2.webm",
-          "sure": 126.24,
-          "tempo": 109.19,
+          "sure": 137.7,
+          "tempo": 109.22,
           "dongu": {
-            "bas": 73.6422,
-            "uzunluk": 30.71777,
+            "bas": 25.0076,
+            "uzunluk": 30.73846,
             "vurus": 56
           },
-          "ekYeri": 0.9871,
-          "sabitlik": 0.8713,
-          "puan": 0.8609,
+          "ekYeri": 0.977,
+          "sabitlik": 0.8064,
+          "puan": 0.8365,
           "teaser": {
-            "bas": 62.6613,
-            "son": 66.4926
+            "bas": 112.3813,
+            "son": 116.2358
           }
         },
         "dosyalar": {
           "dongu": "muzik/GB-2-dongu.ogg",
           "giris": "muzik/GB-2-giris.ogg"
         },
-        "bas": 0.1025,
-        "son": 30.82027,
-        "tempo": 109.19
+        "bas": 0.1,
+        "son": 30.83846,
+        "tempo": 109.22
       }
     ],
     "kredi": {}
@@ -666,75 +666,75 @@
     "kredi": {}
   },
   "MA": {
-    "gorev": "suno-aksiyon2-2026-11",
+    "gorev": "suno-zurnasiz-2026-12",
     "surumler": [
       {
         "lufs": -18.0,
-        "tepe": -2.3,
+        "tepe": -4.1,
         "sinirlayici": false,
         "deneme": 1,
         "tuttu": true,
-        "girisSure": 5.3796,
-        "ekOrani": 0.094,
+        "girisSure": 5.4261,
+        "ekOrani": 0.489,
         "surum": 1,
         "parca": {
           "dosya": "MA-1.webm",
-          "sure": 217.98,
-          "tempo": 129.36,
+          "sure": 186.42,
+          "tempo": 128.15,
           "dongu": {
-            "bas": 97.2511,
-            "uzunluk": 27.83762,
-            "vurus": 60
+            "bas": 45.3203,
+            "uzunluk": 29.94385,
+            "vurus": 64
           },
-          "ekYeri": 0.9898,
-          "sabitlik": 0.7774,
-          "puan": 0.9213,
+          "ekYeri": 0.9802,
+          "sabitlik": 0.7211,
+          "puan": 0.9057,
           "teaser": {
-            "bas": 183.044,
-            "son": 187.2236
+            "bas": 143.7092,
+            "son": 147.9353
           }
         },
         "dosyalar": {
           "dongu": "muzik/MA-1-dongu.ogg",
           "giris": "muzik/MA-1-giris.ogg"
         },
-        "bas": 0.1,
-        "son": 27.93763,
-        "tempo": 129.36
+        "bas": 0.105,
+        "son": 30.04885,
+        "tempo": 128.15
       },
       {
         "lufs": -18.0,
-        "tepe": -5.9,
+        "tepe": -4.7,
         "sinirlayici": false,
         "deneme": 1,
         "tuttu": true,
-        "girisSure": 5.3563,
-        "ekOrani": 0.373,
+        "girisSure": 4.9849,
+        "ekOrani": 0.174,
         "surum": 2,
         "parca": {
           "dosya": "MA-2.webm",
-          "sure": 188.82,
-          "tempo": 129.21,
+          "sure": 182.46,
+          "tempo": 126.91,
           "dongu": {
-            "bas": 88.9732,
-            "uzunluk": 27.75685,
+            "bas": 55.352,
+            "uzunluk": 28.35985,
             "vurus": 60
           },
-          "ekYeri": 0.9819,
-          "sabitlik": 0.8127,
-          "puan": 0.9287,
+          "ekYeri": 0.9832,
+          "sabitlik": 0.7514,
+          "puan": 0.9116,
           "teaser": {
-            "bas": 143.9578,
-            "son": 148.1141
+            "bas": 160.8097,
+            "son": 164.5946
           }
         },
         "dosyalar": {
           "dongu": "muzik/MA-2-dongu.ogg",
           "giris": "muzik/MA-2-giris.ogg"
         },
-        "bas": 0.1025,
-        "son": 27.85935,
-        "tempo": 129.21
+        "bas": 0.105,
+        "son": 28.46485,
+        "tempo": 126.91
       }
     ],
     "kredi": {}

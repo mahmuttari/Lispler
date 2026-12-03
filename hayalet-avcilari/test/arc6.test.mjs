@@ -82,9 +82,9 @@ try {
     for (const k of TURLER) { const s = tablo.satir[k]; assert.equal(s.kod, k); assert.equal(s.model, 'arac-' + k); assert.ok(s.hp > 0 && s.hiz > 0 && s.r > 0 && s.silah, k); }
     assert.deepEqual(Object.values(tablo.tankAyni), [true, true, true, true, true, true]);
   });
-  sina('1) uçanlar: heli, zeplin, jet, hali; ARAC_HAZIR yalnız modeli var olan türler (şimdilik tank, cip, vakum, robot, hover, motor)', () => {
+  sina('1) uçanlar: heli, zeplin, jet, hali; ARAC_HAZIR yalnız modeli var olan türler (10 türün hepsi)', () => {
     assert.deepEqual(TURLER.filter((k) => tablo.satir[k].ucar).sort(), UCAR.slice().sort());
-    assert.deepEqual(tablo.hazir, ['tank', 'cip', 'vakum', 'robot', 'hover', 'motor']);
+    assert.deepEqual(tablo.hazir, ['tank', 'cip', 'vakum', 'robot', 'hover', 'motor', 'heli', 'zeplin', 'jet', 'hali']);
     for (const k of tablo.hazir) assert.ok(fs.existsSync(path.join(WWW, 'model', `arac-${k}.glb`)), k);
   });
   sina('1) dayanım sırası: jet/motor en düşük, zeplin en yüksek; hız: motor en hızlı, zeplin en yavaş', () => {

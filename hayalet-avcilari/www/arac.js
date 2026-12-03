@@ -86,7 +86,7 @@ const ARAC_TURLERI = {
     namlu: { piv: 14, L: 4, h: 14, dy: -6 }, egzoz: { x: -22, l: 0, dy: -8 }, ses: { rolanti: 1.2, yuru: 1.0, atis: [1.3, 1.5] }, minSeviye: 4, sira: 9 },
 };
 // Oyuna çıkabilen (Blender modeli hazır olan) türler. Yeni model gelince YALNIZ o türün kodunu bu listeye ekle (örn. "robot").
-const ARAC_HAZIR = ["tank", "cip", "vakum", "robot", "hover", "motor"];
+const ARAC_HAZIR = ["tank", "cip", "vakum", "robot", "hover", "motor", "heli", "zeplin", "jet", "hali"];
 function aracTr(T) { return ARAC_TURLERI[(T && T.tur) || "tank"] || ARAC_TURLERI.tank; }
 // Tür adı (çeviri anahtarları düz t("…") çağrılarıyla bulunur)
 function aracAdi(kod) {

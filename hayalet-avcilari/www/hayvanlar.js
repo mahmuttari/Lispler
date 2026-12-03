@@ -894,7 +894,8 @@ function hayvanCiz1(ctx, h) {
     }
     ctx.globalAlpha = a0 * h.alfa * u;
     const s = 1.15 - 0.15 * u;
-    ctx.drawImage(T.im.yatan, -yw * s / 2, -yh * s + 2, yw * s, yh * s);
+    const nf = window.canliNefesOrani ? canliNefesOrani(HY.zaman, h.faz) : 1; // CAN1: yatan hayvan soluk alır (canli-anim.js; az hareket: 1)
+    ctx.drawImage(T.im.yatan, -yw * s / 2, -yh * s * nf + 2, yw * s, yh * s * nf);
   } else {
     ctx.globalAlpha = a0 * h.alfa;
     const tv = !h.parcali ? hayvanAyaktaTuval(T) : null;

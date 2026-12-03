@@ -346,6 +346,7 @@
   }
   // Su: taş kenarlı koi göleti; nilüfer yaprakları ve turuncu-beyaz koi balıkları
   function koiGoleti(ctx, w, h, r, p, B) {
+    const canliKoi = []; // CAN1: koi resmi yüklüyse balıklar pişirilmez, canlı listede yüzer (canli-anim.js koiCiz)
     suTabani(ctx, w, h, r, B, () => {
       doldur(ctx, B, koyu(p.duvarKoyu, 0.4), 0, 0, 8);
       kayalikKenar(ctx, B, acik(p.duvarKoyu, 0.25), r, 8, 4, 6.5);
@@ -360,7 +361,9 @@
       }
       for (const k of icNoktalar(B, w, h, Math.max(1, Math.min(4, Math.round(w * h / 3000))), 10, 16, r)) {   // koi
         const a = r() * Math.PI * 2, s = 5 + r() * 2;
-        if (susBas(ctx, "gol-sus-koi", k.x, k.y, 26 + r() * 6, "orta", a)) continue; // ChatGPT koi (tepeden)
+        const kg = 26 + r() * 6;
+        if (typeof gorsel === "function" && gorsel("gol-sus-koi") && window.ENGEL_CANLI && ENGEL_CANLI.koi) { canliKoi.push({ tur: "koi", x: k.x, y: k.y, g: kg, a, n: a / (Math.PI * 2) }); continue; }
+        if (susBas(ctx, "gol-sus-koi", k.x, k.y, kg, "orta", a)) continue; // ChatGPT koi (tepeden)
         ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(a);
         ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.beginPath(); ctx.ellipse(1.2, 1.6, s, s * 0.42, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.moveTo(-s, 0); ctx.lineTo(-s - 3.5, -2.4); ctx.lineTo(-s - 3.5, 2.4); ctx.closePath(); ctx.fill();
@@ -371,7 +374,7 @@
         ctx.restore();
       }
     });
-    return [];
+    return canliKoi;
   }
   // Zemin: taş döşeme (kaydırmalı sıralarda yuvarlak köşeli taşlar) ve yosun noktaları; sıralar 96'yı tam böler
   function tasDoseme(ctx, n, p) {

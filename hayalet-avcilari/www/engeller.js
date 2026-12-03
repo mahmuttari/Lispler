@@ -2202,6 +2202,7 @@
         canliCiz(ctx, o, resimCiz(ctx, o), zaman);
         canliObjeSesi(o, null, true, zaman, true); // SES1: parçası olmayan canlı obje durağan + ses (tohumlu 6-10 sn düzeni)
       }
+      if (window.canliAnimUst) canliAnimUst(ctx, o, zaman); // CAN1: gömülü canlıların nefes/sallanma katmanı (canli-anim.js)
       ctx.globalAlpha = eskiAlfa;
     }
     if (kip !== "on") onbellegiIsit(t0, s);
@@ -2209,7 +2210,7 @@
 
   Object.assign(window, { engelRastgele, engelTohumu, engelUzaklik, engelOlustur, objeKutusuUydur, objeResimAnahtari, engelBicimleriniKur, engelCarpisir, engelMesafesi, ENGEL_AILELERI,
     engelOlcegi, engelTuvalleriBirak, tuvalBirak, engelResmi, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI,
-    CANLI_SES, canliObjeSesi, OBJE_PARCA, objeParcaHazir, objeParcaDurum, objeParcaCiz });
+    CANLI_SES, canliObjeSesi, OBJE_PARCA, OBJE_PARCA_HAREKET, objeParcaHazir, objeParcaDurum, objeParcaCiz });
   window.ENGEL = { dalgaSatiri, lavKarisim, duzenliMi, bicimGol, bicimLav, bicimAlani, yol, doldur, cizgi, kirp, hatCiz, kenarNoktalari, icNoktalar, karistir, acik, koyu, elips, yuvarlak, kutuYolu, tasOrgu, gozler, cimTutami, sinirla, parcaUzaklik,
     kayalikKenar, suTabani, dikenCiz, lavCiz, seritDizi, seritSar, susBas, gorselVar, kenarAnahtari };
 })();

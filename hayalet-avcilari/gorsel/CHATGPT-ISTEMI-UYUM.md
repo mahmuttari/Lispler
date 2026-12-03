@@ -2483,3 +2483,176 @@ Yeni işlev, `engeller.js` içinde, örneğin `seritSar(ctx, P, im, kalinlik, ic
 4. **Dünya Turu'nda taban ve diken eşlemesi** (5.3 K1) varsayımdır; ailelerin kendi tabanı istenirse iki pafta daha gerekir.
 5. **Zemin referansı olarak WebP** dosyaları öneriliyor; ChatGPT penceresi WebP ekini kabul etmezse aynı dosyalar PNG'ye
    çevrilip eklenir (içerik değişmez).
+
+
+### CA01: guguklu saat ve okapi, taban + parça (saydam, 2 obje x 3 hücre) — CAN1
+
+Kullanıcı (3 Aralık 2026): "Oyundaki görsellerde hiçbir canlı yaratık hareketsiz kalmasın; kod ve resim hibrit." 1. satır guguklu saat
+(ulke-DE-1, pencereden çıkıp giren guguk kuşu; resim 204 x 256), 2. satır okapi (ulke-CD-1, kulak kıpırdatma; resim 256 x 240).
+Ekler: `U06.png`, `www/gorsel/ulke-DE-1.webp`, `www/gorsel/ulke-CD-1.webp`.
+Kesim: 1 pr-ulke-DE-1-taban, 2 pr-ulke-DE-1-kus, 3 boş; 4 pr-ulke-CD-1-taban, 5 pr-ulke-CD-1-kulak, 6 boş;
+her satırda taban en büyük kenar 256 px, parçalar o satırın tabanıyla aynı ölçekte.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (a wooden cuckoo clock with a little yellow bird in its window, and an okapi
+standing on grass in front of a tree): the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight, seen
+from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only. The attached pictures are squashed into
+squares; keep the true proportions of the objects as you know them from the pictures.
+
+Sheet CA01: TWO PROPS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px
+cells). ROW 1 (cells 1-3) is the cuckoo clock, ROW 2 (cells 4-6) is the okapi. The game stacks these parts and moves them, so every
+part must be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with nothing else in its cell. NO cast
+shadow on the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4) must fit completely inside the
+central 380 x 380 px of its 512 px cell, with at least 66 px of empty transparent space on EVERY side (also on the right); nothing may
+touch or cross a cell border, and no cell may spill into the next one. If a drawing would be bigger, draw it smaller. Cells 3 and 6 stay
+completely EMPTY and transparent.
+1. CUCKOO CLOCK BASE WITHOUT THE BIRD: the same wooden cuckoo clock as in the first attached picture (red tiled roof, chimney, two open
+   yellow shutters, round clock face, green leaves with red flowers, two pine-cone weights). The little window under the roof is EMPTY:
+   show only the dark wooden inside of the small window (a plain dark brown wooden interior, nothing in it), the shutters stay open as
+   before. Everything else stays exactly as it was. About 270 x 340 px, centred in the cell.
+2. THE CUCKOO BIRD ONLY: the small round yellow-orange cuckoo bird with a little orange beak and a dark eye, facing front-left as in the
+   attached picture, drawn complete (full round body and tail tip), sitting upright as if it just popped out of the window. Its flat
+   bottom is the pivot. About 60 px wide and 70 px tall in the scale of cell 1.
+3. EMPTY.
+4. OKAPI BASE WITHOUT ITS RIGHT EAR: the same scene as the second attached picture: the okapi with a reddish-brown body, striped legs,
+   white face stripe and big dark eye standing on grass in front of the tree with green leaf clusters, jungle plants and two grey stones.
+   The okapi's big RIGHT EAR (the ear on the right side of the picture, the one pointing up and to the right) is missing: the head has
+   only a small rounded dark-brown ear base (a short stub, about 14 px wide) where the ear joins. The LEFT ear (the one pointing
+   up-left) stays exactly as it was. Everything else (tree, plants, stones, grass) stays exactly the same. About 340 x 320 px, centred
+   in the cell.
+5. THE OKAPI'S RIGHT EAR ONLY: the large oval ear, pinkish inside with brown outside and a dark rim, pointing up and to the right as in
+   the attached picture, drawn alone and complete. Its lower end (where it joins the head) is rounded and is the pivot. About 55 px wide
+   and 85 px long in the scale of cell 4.
+6. EMPTY.
+SCALE IS CRITICAL: use ONE pixel scale per row, the one of the base in that row. Row 1: the whole clock base is about 270 px wide and 340
+px tall, the bird only about 60 x 70 px. Row 2: the whole base is about 340 px wide, the ear only about 55 x 85 px. Do NOT enlarge the
+parts to fill their cells: they will look small in their 512 px cells and that is correct.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 30 degrees. No text.
+```
+
+### CA02: dans ejderi ve deve kervanı, taban + parça (saydam, 2 obje x 3 hücre) — CAN1
+
+Kullanıcı (3 Aralık 2026): aynı karar (CA01). 1. satır ejder dansı (ulke-CN-2, kuyruk ucundaki alevli tutam; resim 256 x 228),
+2. satır deve kervanı (ulke-UZ-1, öndeki devenin başı ve boynu; resim 256 x 226).
+Ekler: `U06.png`, `www/gorsel/ulke-CN-2.webp`, `www/gorsel/ulke-UZ-1.webp`.
+Kesim: 1 pr-ulke-CN-2-taban, 2 pr-ulke-CN-2-kuyruk, 3 boş; 4 pr-ulke-UZ-1-taban, 5 pr-ulke-UZ-1-bas, 6 boş;
+her satırda taban en büyük kenar 256 px, parçalar o satırın tabanıyla aynı ölçekte.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (a red and yellow Chinese dragon-dance costume held up on poles, and a
+camel caravan with a man in a turban walking on sand in front of a turquoise-domed building): the same cute, chunky, hand-painted
+3D-cartoon look, the same colours and outline weight, seen from the same high three-quarter angle, one soft light from the UPPER LEFT.
+Original art only. The attached pictures are squashed into squares; keep the true proportions of the objects as you know them from the
+pictures.
+
+Sheet CA02: TWO PROPS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px
+cells). ROW 1 (cells 1-3) is the dragon dance, ROW 2 (cells 4-6) is the camel caravan. The game stacks these parts and moves them, so
+every part must be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with nothing else in its cell.
+NO cast shadow on the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4) must fit completely inside the
+central 380 x 380 px of its 512 px cell, with at least 66 px of empty transparent space on EVERY side (also on the right); nothing may
+touch or cross a cell border, and no cell may spill into the next one. If a drawing would be bigger, draw it smaller. Cells 3 and 6 stay
+completely EMPTY and transparent.
+1. DRAGON BASE WITHOUT THE TAIL TUFT: the same dragon costume as in the first attached picture (golden horned head with open mouth,
+   red and yellow scaled body held up on three wooden poles with gold feet). The flaming golden-yellow and orange TAIL TUFT at the right
+   end (the curled flame-like tip) is missing: the body simply ends at the right in a rounded red scaled tail stub where the tuft joins.
+   Everything else stays exactly as it was. About 340 x 300 px, centred in the cell.
+2. THE TAIL TUFT ONLY: the flame-shaped golden-yellow and orange tuft with a small teal-green scale collar at its lower end, drawn alone
+   and complete as in the attached picture. Its lower end is the pivot. About 70 px wide and 100 px tall in the scale of cell 1.
+3. EMPTY.
+4. CAMEL CARAVAN BASE WITHOUT THE FRONT CAMEL'S HEAD AND NECK: the same scene as the second attached picture (man in a blue coat and
+   white turban with a stick, a long caravan of camels with colourful saddle blankets and bundles on a sandy track, rocks and shrubs,
+   a turquoise-domed building behind). The FIRST camel (the big one in front, right behind the man) has NO neck and NO head: its body
+   with the saddle and hump stays, and its shoulders end in a short rounded golden-brown neck stub (about 20 px long). Everything the
+   neck and head used to cover (sand, the man's rope and the camels behind) is painted completely. The man, the other camels and all
+   the rest stay exactly as they were. About 340 x 300 px, centred in the cell.
+5. THE FRONT CAMEL'S NECK AND HEAD ONLY: the long curved golden-brown neck with the head (dark eye, nostril, small ear and the halter
+   rope hanging from it), facing LEFT as in the attached picture, drawn alone and complete. Its lower end is a rounded stub and is the
+   pivot. About 55 px wide and 100 px tall in the scale of cell 4.
+6. EMPTY.
+SCALE IS CRITICAL: use ONE pixel scale per row, the one of the base in that row. Row 1: the whole base is about 340 px wide, the tuft
+only about 70 x 100 px. Row 2: the whole base is about 340 px wide, the neck with the head only about 55 x 100 px. Do NOT enlarge the
+parts to fill their cells: they will look small in their 512 px cells and that is correct.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 25 degrees. No text.
+```
+
+
+### CA03: deve kervanı, taban + parça (saydam, tek obje x 3 hücre) — CAN1
+
+CA02'nin deve satırı taban hücresinin sağına taştı (kervan 340 px'ten geniş çizildi); bu pafta yalnız onu, daha küçük ve soldan boşluklu ister.
+Tek satır (hücre 1-3): ulke-UZ-1, öndeki devenin başı ve boynu; resim 256 x 226.
+Ekler: `U06.png`, `www/gorsel/ulke-UZ-1.webp`.
+Kesim: 1 pr-ulke-UZ-1-taban, 2 pr-ulke-UZ-1-bas, 3 boş (tek satır; taban en büyük kenar 256 px, parça tabanla aynı ölçekte).
+
+```
+STYLE FOR THIS SHEET: match the attached object exactly (a camel caravan with a man in a blue coat and white turban walking on a sandy
+patch in front of a turquoise-domed building): the same cute, chunky, hand-painted 3D-cartoon look, the same colours and outline weight,
+seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only. The attached picture is squashed
+into a square; keep the true proportions of the object as you know them from the picture.
+
+Sheet CA03: ONE PROP SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px
+cells); ONLY the cells 1 and 2 (top row) are used, cell 3 and the whole bottom row stay completely EMPTY and transparent. The game
+stacks these parts and moves them, so every part must be a clean separate cut-out, drawn at exactly the SAME SCALE as the base, with
+nothing else in its cell. NO cast shadow on the ground (the game draws it), no text. FRAMING IS CRITICAL: the base (cell 1) must be
+SMALL and fit completely inside the central 320 x 280 px of its 512 px cell, with at least 96 px of empty transparent space on EVERY side
+(also on the RIGHT: the last camel must end at least 96 px before the right edge of the cell); nothing may touch or cross a cell
+border. If a drawing would be bigger, draw it smaller.
+1. CAMEL CARAVAN BASE WITHOUT THE FRONT CAMEL'S HEAD AND NECK: the same scene as the attached picture (the man with a stick, a short
+   caravan of THREE camels with colourful saddle blankets and bundles on a sandy track, a few rocks and shrubs, the turquoise-domed
+   building behind). The FIRST camel (the big one in front, right behind the man) has NO neck and NO head: its body with the saddle and
+   hump stays, and its shoulders end in a short rounded golden-brown neck stub (about 14 px long). Everything the neck and head used to
+   cover (sand, the man's rope and the camels behind) is painted completely. The man, the other camels and all the rest stay exactly as
+   they were. The whole base is only about 300 px wide and 260 px tall, centred in the cell.
+2. THE FRONT CAMEL'S NECK AND HEAD ONLY: the long curved golden-brown neck with the head (dark eye, nostril, small ear and the halter
+   rope hanging from it), facing LEFT as in the attached picture, drawn alone and complete. Its lower end is a rounded stub and is the
+   pivot. About 45 px wide and 80 px tall in the scale of cell 1.
+3. EMPTY.
+SCALE IS CRITICAL: the base is only about 300 px wide (it will look small in its 512 px cell and that is correct), the neck with the
+head only about 45 x 80 px. Do NOT enlarge anything to fill its cell.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 25 degrees. No text.
+```
+
+
+### CA04: dağ gorilleri ve balıkçı, taban + parça (saydam, 2 obje x 3 hücre) — CAN1
+
+Kullanıcı (3 Aralık 2026): aynı karar (CA01). 1. satır dağ gorilleri (ulke-UG-1, sırttaki yavrunun başı; resim 256 x 220),
+2. satır sandalda balıkçı (ulke-MM-1, yukarı kaldırdığı balık sepeti; resim 256 x 221).
+Ekler: `U06.png`, `www/gorsel/ulke-UG-1.webp`, `www/gorsel/ulke-MM-1.webp`.
+Kesim: 1 pr-ulke-UG-1-taban, 2 pr-ulke-UG-1-bas, 3 boş; 4 pr-ulke-MM-1-taban, 5 pr-ulke-MM-1-sepet, 6 boş;
+her satırda taban en büyük kenar 256 px, parçalar o satırın tabanıyla aynı ölçekte.
+
+```
+STYLE FOR THIS SHEET: match the two attached objects exactly (a family of three cute mountain gorillas in green jungle leaves, and a
+boy in a straw hat standing on a wooden boat holding up a bamboo fish trap): the same cute, chunky, hand-painted 3D-cartoon look, the
+same colours and outline weight, seen from the same high three-quarter angle, one soft light from the UPPER LEFT. Original art only.
+The attached pictures are squashed into squares; keep the true proportions of the objects as you know them from the pictures.
+
+Sheet CA04: TWO PROPS SPLIT INTO ANIMATION PARTS for a cute top-down ghost-hunting game. TRANSPARENT background, grid 3 x 2 (512 px
+cells). ROW 1 (cells 1-3) is the gorilla family, ROW 2 (cells 4-6) is the boat. The game stacks these parts and moves them, so every
+part must be a clean separate cut-out, drawn at exactly the SAME SCALE as the base of its own row, with nothing else in its cell. NO cast
+shadow on the ground (the game draws it), no text. FRAMING IS CRITICAL: each base (cells 1 and 4) must be SMALL and fit completely
+inside the central 320 x 290 px of its 512 px cell, with at least 96 px of empty transparent space on EVERY side (also on the right);
+nothing may touch or cross a cell border, and no cell may spill into the next one. If a drawing would be bigger, draw it smaller.
+Cells 3 and 6 stay completely EMPTY and transparent.
+1. GORILLA BASE WITHOUT THE TOP BABY'S HEAD: the same scene as the first attached picture: the big silver-back gorilla with a smiling
+   face, the baby gorilla on the left in front, jungle leaves and mossy grass. The small baby gorilla that rides on the big gorilla's
+   shoulder (upper right) keeps its body, arms and hands resting on the big gorilla's shoulder, but it has NO HEAD: its body ends in a
+   short rounded dark-grey neck stub (about 14 px long). Everything the head used to cover (the leaves behind it) is painted
+   completely. All other gorillas and the leaves stay exactly as they were. The whole base is about 300 px wide and 260 px tall.
+2. THE BABY'S HEAD ONLY: the small round dark-grey baby gorilla head with a happy closed-eyes smile and little round ears, drawn alone and
+   complete as in the attached picture. The lower end (neck) is a rounded stub and is the pivot. About 58 px wide and 62 px tall in the
+   scale of cell 1.
+3. EMPTY.
+4. BOAT BASE WITHOUT THE FISH TRAP: the same scene as the second attached picture (the boy in a straw hat and purple skirt standing on
+   one leg on the long wooden boat with a paddle, pink water lilies on the water). The big conical bamboo FISH TRAP that he holds up
+   in his raised right hand is missing: his hand (the one on the right side of the picture) is open and raised, holding nothing.
+   Everything the trap used to cover (the water, the boat edge, the lilies and the background) is painted completely. The whole base is
+   about 300 px wide and 270 px tall.
+5. THE FISH TRAP ONLY: the conical woven bamboo fish trap (round open rim on top with a small handle ring, wide round open bottom),
+   hanging straight down, drawn alone and complete as in the attached picture. The handle ring at the top is the pivot. About 80 px wide
+   and 100 px tall in the scale of cell 4.
+6. EMPTY.
+SCALE IS CRITICAL: use ONE pixel scale per row, the one of the base in that row. Row 1: the whole base is about 300 px wide, the head only
+about 58 x 62 px. Row 2: the whole base is about 300 px wide, the trap only about 80 x 100 px. Do NOT enlarge anything to fill its cell:
+everything will look small in its 512 px cell and that is correct.
+Evenly lit parts, no highlights that would look wrong when the part rotates by 25 degrees. No text.
+```

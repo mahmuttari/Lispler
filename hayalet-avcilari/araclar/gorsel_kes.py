@@ -1203,7 +1203,7 @@ def yol_hucreleri(liste):
 # Z34-Z35 (CHATGPT-ISTEMI-UYUM.md): animasyon pilotunun parça resimleri. 1. hücre taban (parçasız nesne), öbürleri tabanla
 # AYNI ölçekte ayrı parça; tek ölçek = en / taban kutusunun en büyük kenarı, bütün hücrelere aynı (parça yerinde kalır).
 # Çıktı pr-<obje>-<parça>.webp; PARCA_YER: parça kutusunun merkezi, taban kutusuna oranla [x, y] (liste.js).
-PARCA_PAFTALAR = {
+PARCA_PAFTALAR_OBJE = {
     'Z34': ('ulke-PL-2', ['taban', 'govde', 'bas', 'kanat-kapali', 'kanat-on', 'kanat-arka'], 256),
     'Z35': ('ulke-ES-1', ['taban', 'pervane', None, None, None, None], 256),
     # Parti 1: iki obje bir paftada (üst satır, alt satır); her satırın kendi tabanı kendi ölçeğini belirler (taban en büyük kenar 256 px)
@@ -1218,6 +1218,11 @@ PARCA_PAFTALAR = {
     'Z43': [('ulke-MX-2', ['taban', 'solungac-sol', 'solungac-sag'], 256), ('ulke-BD-2', ['taban', 'kuyruk', None], 256)],
     'Z44': [('ulke-ID-1', ['taban', 'dil', None], 256), ('ulke-ET-2', ['taban', 'kol', None], 256)],
     'Z52': [('ulke-SD-2', ['taban', 'bas', None], 256), ('ulke-CI-2', ['taban', None, None], 256)],
+    # CAN1 (3 Aralık 2026): bütün canlılar hareketli; taban + parça yeni objeler
+    'CA01': [('ulke-DE-1', ['taban', 'kus', None], 256), ('ulke-CD-1', ['taban', 'kulak', None], 256)],
+    'CA02': [('ulke-CN-2', ['taban', 'kuyruk', None], 256)],
+    'CA03': ('ulke-UZ-1', ['taban', 'bas', None], 256),
+    'CA04': [('ulke-UG-1', ['taban', 'bas', None], 256), ('ulke-MM-1', ['taban', 'sepet', None], 256)],
     # Sandık: 1-4 ortak ölçek (taban en büyük kenar 192 px), 5-6 kendi ölçeğinde (en büyük kenar 128 / 96 px); anahtarlar tam yazılı
     'Z40': {'adlar': ['pr-sandik-taban', 'pr-sandik-kapak', 'sandik-kapali', 'sandik-acik', 'pk-esya', 'ui-sureli'], 'en': 192, 'tek': {4: 128, 5: 96}},
     # Girilebilir evler (EV-SARTNAME.md §7): sütun sütun; üst satır taban (kapalı kapı), alt satır aynı sütunun açık kapı parçası
@@ -1379,7 +1384,7 @@ def ev_hucreleri(liste, yer, pafta, tarif, resim, hucreler):
 
 
 def parca_paftalari(liste, yer):
-    for pafta, tarif in PARCA_PAFTALAR.items():
+    for pafta, tarif in PARCA_PAFTALAR_OBJE.items():
         if not secili_mi(pafta):
             continue
         yol = os.path.join(HAMZEMIN, f'{pafta}.png')

@@ -2163,7 +2163,7 @@ function updateEffects(dt) {
         game.effects.push({ type: "boom", x: e.x, y: e.y, r: 0, rMax: splashR, life: 0.45, maxLife: 0.45 }); // kare yokken ateş yedeği
         if (typeof aePatlamaEkle === "function") aePatlamaEkle(e.x, e.y, splashR, "roket", !e.uzak && !e.izle);
         spawnDeathParticles(e.x, e.y);
-        if (typeof audio.bomba === "function") audio.bomba(); else audio.bossDie();
+        if (typeof audio.bomba === "function") audio.bomba(1, [0.95, 1.35]); else audio.bossDie();
         if (!e.izle) navigator.vibrate?.(60);
         game.effects.splice(i, 1);
       }
@@ -8549,6 +8549,7 @@ function bombaAt(px, py, aci, izle, hedef) {
   const h = hedef && typeof nisanBombaNokta === "function" ? nisanBombaNokta(px, py, hedef) : bombaHedefSec(px, py, aci); // BEC1: elle nişan
   game.effects.push({ type: "bomba", x0: px, y0: py, x1: h.x, y1: h.y, life: BOMBA_UCUS + BOMBA_FITIL, izle });
   if (typeof aeBombaAt === "function") aeBombaAt(px, py, h.x, h.y, BOMBA_UCUS, BOMBA_FITIL);
+  if (!izle && typeof audio.bombaDus === "function") audio.bombaDus(0.9, [0.72, 1.0]); // SFX3: kısa düşüş ıslığı (büyük bomba: kalın); patlama bombaPatlat'ta
 }
 
 // Uçuş + fitil bitti: hasar (BOMBA_R içinde BOMBA_HASAR), saçılma, patlama görseli
@@ -8580,7 +8581,7 @@ function bombaPatlat(e) {
     const sp = 120 + Math.random() * 160;
     game.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.6, color: "#fb923c" });
   }
-  if (typeof audio.bomba === "function") audio.bomba(); else audio.bossDie();
+  if (typeof audio.bomba === "function") audio.bomba(1, [0.72, 1.05]); else audio.bossDie();
 }
 
 // Öbür oyuncunun füzesi (gc bit 3): en yakın hayalete uçan, hasarsız görsel füze
@@ -9054,7 +9055,7 @@ function update(dt, now) {
             isBoss: !!g.isBoss,
           });
         }
-        if (benimEkranimda && atisTur === "duz") audio.fire();
+        if (benimEkranimda && atisTur === "duz") { if (g.isBoss && typeof audio.bossAtis === "function") audio.bossAtis(); else if (typeof audio.hAtis === "function") audio.hAtis(); else audio.fire(); } // SFX3: hayalet atışı kendi sesi
         g.nextShot = now + (atisTur !== "duz" && !atisAtildi ? 600 : (g.fireRate || 2400));
       } else {
         // Görüş yoksa kısa beklet

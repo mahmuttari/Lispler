@@ -37,6 +37,10 @@ const BS_KUCUK = ["bum", "kanca", "vurus", "yelpaze"];
 const BS_BUYUK = [["halka", "atilis", "kancaK"], ["meteor", "kalkan", "atilis", "kancaK"], ["sarmal", "meteor", "halka", "kalkan"]];
 function bsRnd(tohum, n) { return typeof elitRnd === "function" ? elitRnd(tohum, n) : ((Math.sin(String(tohum).length * 12.9898 + (Number(n) || 0) * 78.233) * 43758.5453) % 1 + 1) % 1; }
 // Küçük boss: dört vuruştan ikisi, bölüm ve ülke tohumuyla (her cihaz aynı ikiliyi bulur)
+function bsAtisSes(x, y) { // SFX3: boss mermi atışı sesi; yalnız ekrandaysa (uzak atış sessiz), sıklığı ses-sentez.js BOSLUK sınırlar
+  if (typeof audio === "undefined" || typeof audio.bossAtis !== "function" || !game || !game.camera) return;
+  if (x > game.camera.x - 100 && x < game.camera.x + game.W + 100 && y > game.camera.y - 100 && y < game.camera.y + game.H + 100) audio.bossAtis();
+}
 function bossKucukVurusSec(tohum) {
   const sira = BS_KUCUK.slice().sort((a, b) => bsRnd(tohum, a) - bsRnd(tohum, b));
   return [sira[0], sira[1]];
@@ -344,6 +348,7 @@ function bossSaldiriAdim(dt) {
       case BS_YELPAZE:
         if (!s.n && s.t >= s.d) {
           s.n = 1;
+          bsAtisSes(s.x, s.y); // SFX3
           for (let j = -1; j <= 1; j++) {
             const an = s.a + j * 0.32;
             game.enemyProjectiles.push({ x: s.x, y: s.y, vx: Math.cos(an) * 250, vy: Math.sin(an) * 250, life: 3, isBoss: true });
@@ -364,6 +369,7 @@ function bossSaldiriAdim(dt) {
         if (s.t >= s.d && s.t < s.d + BS_AC[BS_SARMAL] && game.enemyProjectiles.length < 70) {
           const hedefN = Math.floor((s.t - s.d) / BS_ARALIK) + 1;
           while (s.n < hedefN) {
+            bsAtisSes(g ? g.x : s.x, g ? g.y : s.y); // SFX3 (BOSLUK sıklığı sınırlar)
             const taban = s.a + s.n * 0.5; // her atışta dönen üç kol; kollar arası boşluk güvenli koridor
             for (let j = 0; j < 3; j++) {
               const an = taban + j * (Math.PI * 2 / 3);

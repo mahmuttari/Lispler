@@ -15,8 +15,15 @@
   const SS_MAKS_SES = 10;       // aynı anda en çok ses
   const SS_TEPE = 0.7;          // her tamponun tepe genliği (0.3..0.9 arası)
   const SS_FADE = 0.002;        // baş/son 2 ms yumuşatma
-  const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026)
-  const BOSLUK = { hit: 35, kill: 60, pickup: 40, zirh: 45, zirhDus: 80, bomba: 90 };            // efekt başına en az ara (ms)
+  const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald", "bomba", "bombaDus"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026; SFX3: 12-14 balon bombası sınıra takılmasın, ama MAKS_AYNI ile sınırlı)
+  const BOSLUK = { hit: 35, kill: 60, pickup: 40, zirh: 45, zirhDus: 80, bomba: 90,
+    bombaDus: 120, hAtis: 70, bossAtis: 90, firlat: 80, buyu: 80, yuvarlan: 150, fitil: 150 };  // efekt başına en az ara (ms); SFX3: kalabalıkta aynı ses üst üste binmesin
+  const MAKS_AYNI = { bombaDus: 3, bomba: 4 };              // SFX3: aynı efektten aynı anda en çok (düşüş ıslığı 3)
+  // SFX3: perde (playbackRate) aralıkları: kalın ↔ ince. Aralık, çağrıda ikinci bağımsız değişkenle ([en, en]) değiştirilebilir.
+  const PERDE = { bomba: [0.72, 1.35], bombaDus: [0.78, 1.32], hAtis: [0.88, 1.12], bossAtis: [0.88, 1.12],
+    firlat: [0.88, 1.12], buyu: [0.88, 1.12], yuvarlan: [0.88, 1.12], fitil: [0.88, 1.12], pickup: [0.95, 1.05] };
+  const perdeDurum = Object.create(null);                   // ad -> son altın-oran dilimi (0..1)
+  const aktifSay = Object.create(null);                     // ad -> çalan ses sayısı
 
   const SES_TARIFLERI = Object.create(null); // ad -> { sure, kategori, uret(b, sure) }
   const tamponlar = Object.create(null);      // ad -> AudioBuffer
@@ -392,26 +399,41 @@
     gurultu(b, { filtre: "highpass", ff: 4000, sure: 0.30, gain: 0.10, boz: 0.5 });
   });
 
+  // SFX3: düşen bomba ıslığı, hayalet düz atışı, boss mermisi (ElevenLabs dosyası yüklenmemişse bu yedekler çalar)
+  tanim("bombaDus", 0.60, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 1900, f1: 320, sure: 0.58, gain: 0.22, atak: 0.02 });
+    nota(b, { tur: "triangle", f0: 1250, f1: 220, sure: 0.58, gain: 0.08, atak: 0.02 });
+  });
+  tanim("hAtis", 0.25, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 420, f1: 250, sure: 0.22, gain: 0.18, atak: 0.02 });
+    gurultu(b, { filtre: "bandpass", ff: 1200, ff1: 500, q: 0.9, sure: 0.2, gain: 0.10, yumusak: true });
+  });
+  tanim("bossAtis", 0.35, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 180, f1: 70, sure: 0.30, gain: 0.34, atak: 0.008 });
+    gurultu(b, { filtre: "lowpass", ff: 1400, ff1: 300, sure: 0.30, gain: 0.16, yumusak: true });
+  });
+
   const SES_ADLARI = Object.keys(SES_TARIFLERI);
   const SES_HACIM = {
     click: 0.50, toast: 0.50, fire: 0.45, fireBaloncuk: 0.45, fireLazer: 0.45,
     fireYesil: 0.45, firePompali: 0.50, fireBazuka: 0.55,
     hit: 0.60, kill: 0.55, zirh: 0.65, zirhDus: 0.70, boss: 0.85, bossDie: 0.80, damage: 0.60,
-    pickup: 0.80, gem: 0.65, emerald: 0.65, // altın sesi ateş ve vuruş arasında kayboluyordu (kullanıcı, 2 Aralık 2026)
+    pickup: 0.85, gem: 0.65, emerald: 0.65, // altın sesi ateş ve vuruş arasında kayboluyordu (kullanıcı, 2 Aralık 2026)
     buy: 0.55, unlock: 0.60,
     heart: 0.60, levelUp: 0.60, win: 0.70, lose: 0.65,
     guc: 0.60, bomba: 0.75, buz: 0.60, simsek: 0.65, kasirga: 0.60,
     roket: 0.65, sifa: 0.50, gorunmez: 0.50, gok: 0.80, su: 0.50,
     kopru: 0.55, timsahCik: 0.55, timsahIsir: 0.65, yildiz: 0.55,
     firlat: 0.55, buyu: 0.55, yuvarlan: 0.60, fitil: 0.85, // ATS1 (fitil dosyası sessiz kayıtlı: yüksek hacim)
+    bombaDus: 0.60, hAtis: 0.50, bossAtis: 0.65, // SFX3
   };
 
   // ---------- ElevenLabs dosyaları (www/sfx/oyun/<ad>-<n>.m4a; araclar/sfx_oyun.py, kayıt araclar/sfx-oyun-kayit.json) ----------
   // Her ses için sürüm sayısı; yükleme sırası: sık sesler (a) önce, sonra b, sonra seyrekler (c). Dosya yüklenmemişse
   // (çevrimdışı/ilk açılış/404) sentez tamponu, o da yoksa eski bip yöntemi çalar.
   const SES_DOSYALARI = {
-    a: { click: 3, fire: 3, fireBaloncuk: 3, fireLazer: 3, fireYesil: 3, firePompali: 3, hit: 3, kill: 3, pickup: 3, bomba: 2, simsek: 2, buz: 2 },
-    b: { toast: 2, damage: 2, gem: 2, emerald: 2, buy: 2, fireBazuka: 2, roket: 2, zirh: 12, zirhDus: 3, firlat: 2, buyu: 2, yuvarlan: 2, fitil: 2 }, // ZIR2: zırh vuruşu 12, kopma 3 sürüm
+    a: { click: 3, fire: 3, fireBaloncuk: 3, fireLazer: 3, fireYesil: 3, firePompali: 3, hit: 3, kill: 3, pickup: 6, bomba: 10, bombaDus: 10, hAtis: 10, simsek: 2, buz: 2 }, // SFX3: pickup 6 (çın çın), bomba/bombaDus/hAtis 10
+    b: { toast: 2, damage: 2, gem: 2, emerald: 2, buy: 2, fireBazuka: 2, roket: 2, zirh: 12, zirhDus: 3, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10 }, // SFX3: atış sesleri 10'ar sürüm; ZIR2: zırh vuruşu 12, kopma 3 sürüm
     c: { boss: 1, bossDie: 1, unlock: 1, heart: 1, levelUp: 1, win: 1, lose: 1, guc: 1, kasirga: 1, sifa: 1, gorunmez: 1,
          gok: 1, su: 1, kopru: 1, timsahCik: 1, timsahIsir: 1, yildiz: 1 },
   };
@@ -490,6 +512,16 @@
     return anaZincir;
   }
 
+  // Altın-oran dizisi: ardışık iki çağrı aralığın en az ~%38'i kadar uzak perdeye düşer, 12-14 çağrı bütün aralığı tarar
+  // (kalın ↔ ince sırası); küçük rastgele sapma tekrarı gizler. Rastgelelik yalnız sestedir, oyun mantığına girmez.
+  function perdeSec(ad, aralik) {
+    let x = perdeDurum[ad];
+    x = x === undefined ? Math.random() : (x + 0.6180339887) % 1;
+    perdeDurum[ad] = x;
+    const u = Math.min(1, Math.max(0, x + (Math.random() - 0.5) * 0.06));
+    return aralik[0] + u * (aralik[1] - aralik[0]);
+  }
+
   // ---------- çalma: ses sınırı, efekt arası, kategori sesi ----------
   function play(ad, vol, opts) {
     if (!audio.enabled || !audio.ctx) return false;
@@ -502,6 +534,7 @@
     const bosluk = ad.indexOf("fire") === 0 ? 45 : (BOSLUK[ad] || 0);
     if (bosluk && simdi - (sonZaman[ad] || -1e9) < bosluk) return false;
     if (!ONCELIK.has(ad) && sesSayaci >= SS_MAKS_SES) return false;
+    if (MAKS_AYNI[ad] && (aktifSay[ad] || 0) >= MAKS_AYNI[ad]) return false;
     const kazanc = Math.min(1, Math.max(0, (vol == null ? 0.5 : vol) * audio._v(tarif.kategori)));
     if (!(kazanc > 0)) return false;
     const kaynak = audio.ctx.createBufferSource();
@@ -511,8 +544,11 @@
     kaynak.connect(g).connect(ana());
     const det = opts && opts.detune != null ? opts.detune : 0;
     kaynak.detune.value = det + (Math.random() * 2 - 1) * 8;
-    const oran = opts && opts.rate != null ? opts.rate : 1 + (Math.random() * 2 - 1) * 0.03;
+    const aralik = (opts && opts.aralik) || PERDE[ad];
+    const oran = opts && opts.rate != null ? opts.rate : aralik ? perdeSec(ad, aralik) : 1 + (Math.random() * 2 - 1) * 0.03;
     kaynak.playbackRate.value = oran;
+    if (audio.sesGunlugu) audio.sesGunlugu.push({ ad, rate: oran, vol: kazanc, surum: dSurum });   // sınama günlüğü (varsayılan kapalı)
+    aktifSay[ad] = (aktifSay[ad] || 0) + 1;
     sonZaman[ad] = simdi;
     if (dSurum) dosyaSurumu(ad, true); // çalma kesinleşti: torbadan düş
     sesSayaci++;
@@ -521,6 +557,7 @@
       if (bitti) return;
       bitti = true;
       sesSayaci = Math.max(0, sesSayaci - 1);
+      aktifSay[ad] = Math.max(0, (aktifSay[ad] || 0) - 1);
       try { g.disconnect(); } catch (_) {}
     };
     kaynak.onended = bitir;
@@ -536,7 +573,7 @@
     const eski = typeof audio[ad] === "function" ? audio[ad].bind(audio) : null;
     if (eski) ESKI[ad] = eski;
     if (ad.indexOf("fire") === 0 && ad !== "fire" && eskiFire && !ESKI[ad]) ESKI[ad] = eskiFire;
-    audio[ad] = function (carp) { return play(ad, SES_HACIM[ad] * (carp > 0 && carp < 1 ? carp : 1)); }; // carp: isteğe bağlı kısma (BAL2: art arda balon bombaları)
+    audio[ad] = function (carp, aralik) { return play(ad, SES_HACIM[ad] * (carp > 0 && carp < 1 ? carp : 1), Array.isArray(aralik) ? { aralik } : undefined); }; // carp: isteğe bağlı kısma (BAL2: art arda balon bombaları); aralik: SFX3 perde aralığı [en, en]
   }
   const FIRE_VARYANT = {
     baloncuk: "fireBaloncuk", lazer: "fireLazer", yesil: "fireYesil",
@@ -611,6 +648,8 @@
   audio.sesSure = (ad) => (tamponlar[ad] ? tamponlar[ad].duration : (SES_TARIFLERI[ad] ? SES_TARIFLERI[ad].sure : 0));
   audio.sesTampon = (ad) => tamponlar[ad] || null;
   audio.sesAdlari = SES_ADLARI.slice();
+  audio.sesAktif = (ad) => aktifSay[ad] || 0;                   // SFX3: o efektten çalan ses sayısı (sınama)
+  audio.sesSayisi = () => sesSayaci;                            // SFX3: çalan toplam ses
   audio.sesDosyalariYukle = dosyalariYukle;                     // sınama/önden yükleme: hepsi yüklenince çözülür
   audio.sesDosyaSurumu = dosyaSurumu;                           // (ad, tuket) -> sıradaki sürüm no (0: dosya yok)
   audio.sesDosyaSayisi = (ad) => (dosyaTampon[ad] ? Object.keys(dosyaTampon[ad]).length : 0);

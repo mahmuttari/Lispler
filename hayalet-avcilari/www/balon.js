@@ -24,6 +24,8 @@ const BALON = {
   dusus: 0.62,      // sn: bombanın havada kalışı
   sesAralik: 3,     // her bu kadar patlamadan biri tam ses; aradakiler kısık (ses sınırına takılmasın)
   sesKisik: 0.45,   // kısık patlama sesinin çarpanı
+  sesPerde: [0.76, 1.35],     // SFX3: patlama sesi perde aralığı (kalın ↔ ince; küçük bombalar inceye yatkın, ardışık iki bomba uzak perdeye düşer)
+  sesDusPerde: [0.80, 1.32],  // SFX3: düşüş ıslığı perde aralığı
   irtifa: 80,       // px: sepetin yerden görünür yüksekliği (gövde bunun üstünde ~100 px)
   kayitAralik: 5,   // sn: şarj sayacının kayda yazılma sıklığı
 };
@@ -195,7 +197,7 @@ function balonBombaPatlat(bm) {
   // Ses: her sesAralik patlamadan biri tam, aradakiler kısık (aynı anda çok ses sınırına takılmasın)
   const tam = !_balon || _balon.sesSay % BALON.sesAralik === 0;
   if (_balon) _balon.sesSay++;
-  if (typeof audio === "object" && typeof audio.bomba === "function") audio.bomba(tam ? 1 : BALON.sesKisik); else if (typeof audio === "object" && audio.bossDie) audio.bossDie();
+  if (typeof audio === "object" && typeof audio.bomba === "function") audio.bomba(tam ? 1 : BALON.sesKisik, BALON.sesPerde); else if (typeof audio === "object" && audio.bossDie) audio.bossDie();
 }
 
 // Her kare (update): uçuşu ilerletir, bombaları bırakır/patlatır, şarjı sayar. Duraklatmada update çağrılmaz: şarj durur.
@@ -213,7 +215,7 @@ function balonGuncelle(dt) {
     b.sallan = az ? 0 : Math.sin(b.t * 5.2) * 0.07;
     b.irtifa = BALON.irtifa + (az ? 0 : Math.sin(b.t * 3.1) * 7);
     for (const bm of b.bomba) {
-      if (bm.durum === 0 && s >= bm.s - 4) { bm.durum = 1; bm.t = 0; }
+      if (bm.durum === 0 && s >= bm.s - 4) { bm.durum = 1; bm.t = 0; if (typeof audio === "object" && typeof audio.bombaDus === "function") audio.bombaDus(1, BALON.sesDusPerde); } // SFX3: düşüş ıslığı (aynı anda en çok 3, ses-sentez.js)
       if (bm.durum === 1) { bm.t += dt; if (bm.t >= BALON.dusus) { bm.durum = 2; balonBombaPatlat(bm); } }
     }
     if (k >= 1) {

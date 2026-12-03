@@ -43,7 +43,8 @@ sina('her sentez sesine karşılık kayıtta ve diskte en az 1 dosya var; boyut 
   }
 });
 sina('sık çalanlar (fire*, hit, kill, pickup, click) 3 sürümlü; adı geçen bomba/simsek/buz en az 2', () => {
-  for (const ad of ['click', 'fire', 'fireBaloncuk', 'fireLazer', 'fireYesil', 'firePompali', 'hit', 'kill', 'pickup']) assert.equal(kayit.sesler[ad].surum_sayisi, 3, ad);
+  for (const ad of ['click', 'fire', 'fireBaloncuk', 'fireLazer', 'fireYesil', 'firePompali', 'hit', 'kill']) assert.equal(kayit.sesler[ad].surum_sayisi, 3, ad);
+  assert.ok(kayit.sesler.pickup.surum_sayisi >= 6, 'pickup (SFX3: çın çın, en az 6 sürüm)');
   for (const ad of ['bomba', 'simsek', 'buz']) assert.ok(kayit.sesler[ad].surum_sayisi >= 2, ad);
 });
 sina('kayıttaki ölçümler: tepe 0.35..0.95, başta sessizlik < 30 ms, süre 0.15..3.2 sn', () => {

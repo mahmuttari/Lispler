@@ -166,7 +166,7 @@ function atisDinamitYerel(p, now) {
   game.effects.push({ type: "boom", x: p.x, y: p.y, r: 0, rMax: c.yaricap, life: 0.55, maxLife: 0.55 }); // kare yokken ateş yedeği
   if (typeof aePatlamaEkle === "function") aePatlamaEkle(p.x, p.y, c.yaricap, "bomba", true); // BOM1 patlaması + IZ2 yanık izi
   atisParcacik(p.x, p.y, 10, "#fb923c", 200, 0.5);
-  if (typeof audio === "object" && typeof audio.bomba === "function" && atisEkranda(p.x, p.y)) audio.bomba();
+  if (typeof audio === "object" && typeof audio.bomba === "function" && atisEkranda(p.x, p.y)) audio.bomba(1, [0.72, 1.05]); // SFX3: dinamit büyük patlama: kalına yatkın
   atisAlanHasari(p.x, p.y, c.yaricap, now);
 }
 function atisSondu(p) { // fitil söndü: gri puf, patlama ve hasar yok

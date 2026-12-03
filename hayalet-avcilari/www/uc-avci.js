@@ -955,47 +955,64 @@ function kinkinIskelet(costumeIdx, gunKey) {
     K.basAksesuar(tac, r, costumeIdx);
   }
 
-  // Kollar: kısa tulum kolu, açık kıvrık kol ağzı, çıplak ön kol, yumruk
+  // Kollar: kısa tulum kolu, açık kıvrık kol ağzı, çıplak ön kol, yumruk.
+  // Zengin animasyon (klip) için kol ikiye ayrılır: üst kol (kol) + dirsek eklemi (dirsek) + ön kol ve el. Dinlenme duruşunda
+  // eski tek parça kolla aynı görünür (dirsek -11'de, ön kol ve el aynı dünya konumunda).
   const kolKur = (yon) => {
     const omuz = grup(yon * 15, 24, 0); govde.add(omuz);
     const kol = grup(); omuz.add(kol);
     yapi()
       .ekle(YG.kapsul(4.7, 7, 8), ust, 0, -5, 0)
       .ekle(YG.silindir(1, 1, 8), acikMavi, 0, -10.4, 0, { s: [5.5, 3.8, 5.5], kontur: 0 })
-      .ekle(YG.kapsul(3.9, 6.5, 8), ten, 0, -15.2, 0)
       .bitir(kol);
-    const el = grup(0, -20, 0); kol.add(el);
+    const dirsek = grup(0, -11, 0); kol.add(dirsek);
+    yapi()
+      .ekle(YG.kapsul(3.9, 6.5, 8), ten, 0, -4.2, 0)
+      .bitir(dirsek);
+    const el = grup(0, -9, 0); dirsek.add(el);
     yapi()
       .ekle(YG.kure(10, 6), ten, 0, -2.4, 0, { s: [5, 5.2, 5.2] })
       .bitir(el);
-    return { omuz, kol, el };
+    return { omuz, kol, dirsek, el };
   };
   const sag = kolKur(1), sol = kolKur(-1);
   const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb("kinkin", kinkinSilahKur()));
   sag.el.add(silah.grup);
 
-  // Bacaklar: bol kargo pantolon, cep, kalın bot (konç, burun, taban, kayış)
+  // Bacaklar: bol kargo pantolon, cep, kalın bot (konç, burun, taban, kayış).
+  // Klip için üç parça: uyluk (bacak) > baldır + konç (diz, y -16,5) > ayak (bilek, y -28). Dinlenmede eski tek parça bacakla aynıdır.
   const bacakKur = (yon) => {
     const b = grup(yon * 7, 0, 0); kalca.add(b);
     yapi()
       .ekle(YG.kutu(11, 19, 12, 0.42, 3), pant, 0, -8.5, 0)
-      .ekle(YG.kutu(11.8, 5, 12.8, 0.45, 2), pant, 0, -17, 0.2, { kontur: 0 })                                   // bota giren büzgü
       .ekle(YG.kutu(2.4, 7, 7.4, 0.35, 1), pantKoyu, yon * 5.2, -9.5, 0.2, { kontur: 0 })        // kargo cebi
       .ekle(YG.kutu(2.8, 2.4, 7.8, 0.4, 1), pant, yon * 5.3, -6.6, 0.2, { kontur: 0 })
-      .ekle(YG.kutu(11.2, 9, 12, 0.35, 2), bot, 0, -22.6, 0.3)                                     // konç
-      .ekle(YG.kutu(12, 8.4, 17.6, 0.46, 3), bot, 0, -26.6, 2.6)                                   // burun
-      .ekle(YG.kutu(10.4, 4, 7, 0.5, 1), botAcik, 0, -24.4, 7.6, { kontur: 0 })                    // burun parlaması
-      .ekle(YG.kutu(12.8, 3, 18.6, 0.4, 2), botKoyu, 0, -30.5, 2.6, { kontur: 0 })                                // taban
-      .ekle(YG.kutu(11.9, 2.4, 12.7, 0.3, 1), kayis, 0, -20.4, 0.3, { kontur: 0 })               // konç kayışı
-      .ekle(YG.kutu(3.4, 3.2, 1.4, 0.3, 1), "#7b8494", 0, -20.4, 6.6, { kontur: 0 })
       .bitir(b);
-    return b;
+    const diz = grup(0, -16.5, 0); b.add(diz);
+    yapi()
+      .ekle(YG.kutu(11.8, 5, 12.8, 0.45, 2), pant, 0, -0.5, 0.2, { kontur: 0 })                                  // bota giren büzgü
+      .ekle(YG.kutu(11.2, 9, 12, 0.35, 2), bot, 0, -6.1, 0.3)                                      // konç
+      .ekle(YG.kutu(11.9, 2.4, 12.7, 0.3, 1), kayis, 0, -3.9, 0.3, { kontur: 0 })               // konç kayışı
+      .ekle(YG.kutu(3.4, 3.2, 1.4, 0.3, 1), "#7b8494", 0, -3.9, 6.6, { kontur: 0 })
+      .bitir(diz);
+    const bilek = grup(0, -11.5, 0); diz.add(bilek);
+    yapi()
+      .ekle(YG.kutu(12, 8.4, 17.6, 0.46, 3), bot, 0, 1.4, 2.6)                                   // burun
+      .ekle(YG.kutu(10.4, 4, 7, 0.5, 1), botAcik, 0, 3.6, 7.6, { kontur: 0 })                    // burun parlaması
+      .ekle(YG.kutu(12.8, 3, 18.6, 0.4, 2), botKoyu, 0, -2.5, 2.6, { kontur: 0 })                                // taban
+      .bitir(bilek);
+    const taban = new THREE.Object3D(); taban.position.set(0, -4, 0); bilek.add(taban); // taban noktası (ayak kilidi ölçümü)
+    return { b, diz, bilek, taban };
   };
-  const bacakSag = bacakKur(1), bacakSol = bacakKur(-1);
+  const bSag = bacakKur(1), bSol = bacakKur(-1);
 
   return {
     kok, kalca, govde, bas, gozler, namlu: silah.namlu,
-    omuzSag: sag.omuz, kolSag: sag.kol, elSag: sag.el, omuzSol: sol.omuz, kolSol: sol.kol, elSol: sol.el, bacakSag, bacakSol,
+    omuzSag: sag.omuz, kolSag: sag.kol, elSag: sag.el, omuzSol: sol.omuz, kolSol: sol.kol, elSol: sol.el,
+    bacakSag: bSag.b, bacakSol: bSol.b,
+    // Klip eklemleri (dönüşleri yalnız rig.klip varken canlandir sürer; yoksa 0'da kalır)
+    dirsekSag: sag.dirsek, dirsekSol: sol.dirsek, dizSag: bSag.diz, dizSol: bSol.diz, bilekSag: bSag.bilek, bilekSol: bSol.bilek,
+    tabanNokSag: bSag.taban, tabanNokSol: bSol.taban,
     silahGrup: silah.grup,
     silahOk: silah.ok || null,
     silahAci: silah.dinlen !== undefined ? { dinlen: silah.dinlen, nisan: silah.nisan || 0 } : null,
@@ -2235,7 +2252,7 @@ function rigAl(charKey, costumeIdx, gunKey) {
   const k = `${charKey}|${costumeIdx}|${gunKey || ""}`;
   let rig = rigler.get(k);
   if (!rig) {
-    rig = iskelet(charKey, costumeIdx, gunKey); bacakOlc(rig); rigler.set(k, rig);
+    rig = iskelet(charKey, costumeIdx, gunKey); bacakOlc(rig); klipBagla(charKey, rig); rigler.set(k, rig);
     if (charKey === "bot" && costumeIdx > 0) ulkeRigSiniri(k);
   } else if (charKey === "bot" && costumeIdx > 0) { // LRU: son kullanılan sona
     const i = _ulkeRigSira.indexOf(k);
@@ -2353,6 +2370,7 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
   kamera.zoom = 1; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
   const gorunum = (kk.alt - kk.ust) * (size / 100) * 1.06 * 0.92;
   const v = new THREE.Vector3();
+  const kr = rig.klip ? klipRef(rig, charKey, costumeIdx, gunKey || "", dir, nisan) : null;
   // Her karede iki ayağın taban noktası: x kökten, y duruşun en alt noktasından (sprite alt noktasından yere oturur)
   const fx = [new Float64Array(8), new Float64Array(8)], fy = [new Float64Array(8), new Float64Array(8)]; // [sağ, sol]
   const ayakEkran = (kare) => {
@@ -2361,9 +2379,9 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
     rig.kok.updateMatrixWorld(true);
     const sn = ekranSinir(rig.kok, rig.silahGrup), { minY, maxY } = sn;
     const yer = yerSec(sn, gorunum); // sprite bu çizgiden yere oturur (modelPise'daki yerPx ile aynı)
-    const ekranNdc = gorunum / Math.max(1e-3, maxY - minY); // piksel / NDC (modelPise: olcek * z * boyut/2)
+    const ekranNdc = gorunum / Math.max(1e-3, kr ? kr.yuk : maxY - minY); // piksel / NDC (modelPise: olcek * z * boyut/2)
     [rig.bacakSag, rig.bacakSol].forEach((bacak, i) => {
-      v.set(0, -(rig.bacakBoyu || 26), 0); bacak.localToWorld(v); v.project(kamera);
+      tabanDunya(rig, bacak, v); v.project(kamera);
       fx[i][kare] = v.x * ekranNdc; fy[i][kare] = -(v.y - yer) * ekranNdc;
     });
   };
@@ -2408,6 +2426,87 @@ function adimDevir(charKey, costumeIdx, gunKey, size, dx, dy, bakisAci, nisan) {
   return { ileri: (dx * b.ex + dy * b.ey) / (2 * b.uz * b.uz), mutlak: D / b.cevrim };
 }
 
+// ===== Zengin animasyon (klip) =====
+// Blender'da elle yazılmış, Bezier yumuşatmalı ve ayakları IK ile yere kilitli klipler (araclar/blender/anim_avci.py) kare kare
+// pişirilip aşağıdaki veriye yazılır. Bir avcıda klip yalnız ZENGIN_ANIM[charKey] açıkken ve veri varsa çalışır (rig.klip);
+// öbür avcılar eski kod yolunu aynen kullanır. Eklem adları sözleşmedir: klipteki her ad rig'de aynı adlı grubu sürer
+// (kalca, govde, bas, omuzSag/Sol, dirsekSag/Sol, elSag/Sol, bacakSag/Sol, dizSag/Sol, isteğe bağlı bilekSag/Sol).
+// Veri: poz -> { n: kare sayısı, kok: [x,y,z] kalça ofseti (kare başına), kokS: [x,y,z] kök ölçeği, eklem: { ad: [[x,y,z] euler XYZ radyan] } }.
+// Poz ve kare indeksi pozAl/kareAl'dan gelir: pişirme (bakeSecenek/bakeSimdi) ile canlı çizim aynı kareyi seçer.
+const ZENGIN_ANIM = { kinkin: true };
+// ==== ZENGIN-KLIP-BASLA (üretilen: araclar/blender/anim_avci.py; elle düzenleme) ====
+const ZENGIN_KLIP = {"kinkin":{"idle":{"n":4,"kok":[[0.7,-0.28,0.0],[0.0,-0.12,0.0],[-0.7,-0.28,0.0],[-0.0,-0.24,0.0]],"kokS":[[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0]],"eklem":{"kalca":[[-0.0,0.0,0.0227],[-0.0,0.0,0.0],[-0.0,0.0,-0.0227],[-0.0,0.0,-0.0]],"govde":[[-0.0,0.014,-0.0175],[-0.0227,0.0,-0.0],[-0.0,-0.014,0.0175],[0.0227,-0.0,0.0]],"bas":[[-0.2548,-0.0087,-0.0363],[-0.2356,-0.0,0.0209],[-0.2548,0.0087,0.0363],[-0.274,0.0,-0.0209]],"omuzSag":[[-0.2262,0.0,0.0384],[-0.2548,0.0,0.0524],[-0.2625,0.0,0.0384],[-0.2339,0.0,0.0244]],"dirsekSag":[[-0.1717,-0.0,0.0],[-0.2313,-0.0,0.0],[-0.2472,-0.0,0.0],[-0.1876,0.0,0.0]],"elSag":[[0.0,0.0,-0.0],[-0.0,0.0,0.0],[-0.0,0.0,0.0],[0.0,0.0,0.0]],"omuzSol":[[0.053,-0.0,-0.0384],[0.0244,-0.0,-0.0524],[0.0168,-0.0,-0.0384],[0.0454,-0.0,-0.0244]],"dirsekSol":[[-0.1018,-0.0,0.0],[-0.1614,-0.0,0.0],[-0.1774,0.0,-0.0],[-0.1178,0.0,0.0]],"elSol":[[-0.0,-0.0,0.0],[0.0,0.0,-0.0],[-0.0,0.0,-0.0],[0.0,0.0,0.0]],"bacakSag":[[-0.0884,-0.003,-0.0481],[-0.0773,-0.0,-0.0],[-0.1314,0.0009,0.0488],[-0.1093,-0.0,-0.0]],"dizSag":[[0.1799,0.0,-0.0],[0.1883,-0.0,-0.0],[0.3555,-0.0,-0.0],[0.2664,-0.0,-0.0]],"bilekSag":[[-0.0917,0.0072,0.0249],[-0.111,0.0,-0.0],[-0.2243,-0.0073,-0.0256],[-0.1571,0.0,0.0]],"bacakSol":[[-0.167,0.0007,-0.0485],[-0.1071,-0.0,-0.0],[-0.1124,0.002,0.0479],[-0.1411,-0.0,-0.0]],"dizSol":[[0.354,0.0,-0.0],[0.1736,-0.0,0.0],[0.1511,-0.0,-0.0],[0.2562,-0.0,-0.0]],"bilekSol":[[-0.1872,0.0074,0.0253],[-0.0665,0.0,-0.0],[-0.0389,-0.0073,-0.0247],[-0.1151,0.0,-0.0]]}},"walk":{"n":8,"kok":[[1.0,-0.7,0.0],[0.707,-0.3,0.0],[0.0,-1.8,0.0],[-0.707,-2.4,0.0],[-1.0,-0.7,0.0],[-0.707,-0.3,0.0],[-0.0,-1.8,0.0],[0.707,-2.4,0.0]],"kokS":[[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0]],"eklem":{"kalca":[[0.0087,0.0,0.0524],[0.0087,0.0617,0.037],[0.0087,0.0873,0.0],[0.0087,0.0617,-0.037],[0.0087,0.0,-0.0524],[0.0087,-0.0617,-0.037],[0.0087,-0.0873,-0.0],[0.0087,-0.0617,0.037]],"govde":[[0.0349,0.0,-0.0314],[0.014,-0.1111,-0.0222],[0.0349,-0.1571,-0.0],[0.0559,-0.1111,0.0222],[0.0349,-0.0,0.0314],[0.014,0.1111,0.0222],[0.0349,0.1571,0.0],[0.0559,0.1111,-0.0222]],"bas":[[-0.2949,-0.0,0.0148],[-0.2809,0.0444,0.0209],[-0.2949,0.0628,0.0148],[-0.3089,0.0444,-0.0],[-0.2949,0.0,-0.0148],[-0.2809,-0.0444,-0.0209],[-0.2949,-0.0628,-0.0148],[-0.3089,-0.0444,-0.0]],"omuzSag":[[-0.4538,0.0,0.0611],[-0.5032,0.0,0.0611],[-0.5236,-0.0,0.0611],[-0.5032,0.0,0.0611],[-0.4538,0.0,0.0611],[-0.4044,0.0,0.0611],[-0.384,0.0,0.0611],[-0.4044,0.0,0.0611]],"dirsekSag":[[-0.3346,0.0,-0.0],[-0.384,-0.0,-0.0],[-0.4333,-0.0,0.0],[-0.4538,-0.0,0.0],[-0.4333,0.0,-0.0],[-0.384,-0.0,-0.0],[-0.3346,0.0,-0.0],[-0.3142,-0.0,-0.0]],"elSag":[[-0.0,-0.0,0.0],[-0.0,0.0,-0.0],[0.0,0.0,-0.0],[-0.0,0.0,0.0],[-0.0,0.0,-0.0],[0.0,0.0,0.0],[0.0,0.0,-0.0],[-0.0,-0.0,-0.0]],"omuzSol":[[-0.0,-0.0,-0.0611],[0.2962,-0.0,-0.0611],[0.4189,-0.0,-0.0611],[0.2962,-0.0,-0.0611],[-0.0,-0.0,-0.0611],[-0.2962,-0.0,-0.0611],[-0.4189,-0.0,-0.0611],[-0.2962,-0.0,-0.0611]],"dirsekSol":[[-0.4273,0.0,-0.0],[-0.2793,-0.0,0.0],[-0.1312,0.0,0.0],[-0.0698,-0.0,0.0],[-0.1312,0.0,-0.0],[-0.2793,-0.0,0.0],[-0.4273,-0.0,0.0],[-0.4887,0.0,0.0]],"elSol":[[0.0494,0.0,-0.0],[-0.0,0.0,0.0],[-0.0494,-0.0,-0.0],[-0.0698,0.0,0.0],[-0.0494,0.0,-0.0],[0.0,0.0,-0.0],[0.0494,0.0,-0.0],[0.0698,-0.0,0.0]],"bacakSag":[[-0.1344,0.0013,-0.0887],[0.0048,-0.0684,-0.0636],[-0.0375,-0.0871,-0.0019],[-0.1675,-0.0694,0.0666],[-0.5676,-0.0451,0.0862],[-0.7533,0.0057,0.0947],[-0.5708,0.0733,0.0481],[-0.508,0.0762,-0.0279]],"dizSag":[[0.3057,0.0,-0.0],[0.4651,-0.0,-0.0],[1.1592,-0.0,-0.0],[1.506,-0.0,-0.0],[1.3019,0.0,0.0],[0.9276,-0.0,0.0],[0.2822,0.0,-0.0],[0.6401,-0.0,-0.0]],"bilekSag":[[-0.1805,0.0103,0.0358],[-0.3243,0.0102,0.0258],[-0.6768,-0.0007,-0.0011],[-0.7346,-0.0265,-0.0307],[-0.5323,-0.0171,-0.042],[-0.271,-0.0045,-0.0287],[0.0687,-0.0001,-0.001],[-0.1396,0.0085,0.0246]],"bacakSol":[[-0.5676,0.0451,-0.0862],[-0.7533,-0.0057,-0.0947],[-0.5708,-0.0733,-0.0481],[-0.508,-0.0762,0.0279],[-0.1344,-0.0013,0.0887],[0.0048,0.0684,0.0636],[-0.0375,0.0871,0.0019],[-0.1675,0.0694,-0.0666]],"dizSol":[[1.3019,-0.0,-0.0],[0.9276,-0.0,-0.0],[0.2822,-0.0,0.0],[0.6401,-0.0,0.0],[0.3057,0.0,0.0],[0.4651,-0.0,0.0],[1.1592,0.0,0.0],[1.506,0.0,0.0]],"bilekSol":[[-0.5323,0.0171,0.042],[-0.271,0.0045,0.0287],[0.0687,0.0001,0.001],[-0.1396,-0.0085,-0.0246],[-0.1805,-0.0103,-0.0358],[-0.3243,-0.0102,-0.0258],[-0.6768,0.0007,0.0011],[-0.7346,0.0265,0.0307]]}},"run":{"n":8,"kok":[[0.9,-3.2,0.0],[0.636,3.6,0.0],[0.0,-1.6,0.0],[-0.636,-5.2,0.0],[-0.9,-3.2,0.0],[-0.636,3.6,0.0],[-0.0,-1.6,0.0],[0.636,-5.2,0.0]],"kokS":[[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0]],"eklem":{"kalca":[[0.0524,0.0,0.0611],[0.0524,0.0864,0.0432],[0.0524,0.1222,0.0],[0.0524,0.0864,-0.0432],[0.0524,0.0,-0.0611],[0.0524,-0.0864,-0.0432],[0.0524,-0.1222,-0.0],[0.0524,-0.0864,0.0432]],"govde":[[0.192,-0.0,-0.0349],[0.1571,-0.1481,-0.0247],[0.192,-0.2094,0.0],[0.2269,-0.1481,0.0247],[0.192,0.0,0.0349],[0.1571,0.1481,0.0247],[0.192,0.2094,-0.0],[0.2269,0.1481,-0.0247]],"bas":[[-0.4171,-0.0,0.0262],[-0.4171,0.0617,0.0185],[-0.4171,0.0873,0.0],[-0.4171,0.0617,-0.0185],[-0.4171,0.0,-0.0262],[-0.4171,-0.0617,-0.0185],[-0.4171,-0.0873,-0.0],[-0.4171,-0.0617,0.0185]],"omuzSag":[[-0.5236,0.0,0.0698],[-0.6223,-0.0,0.0698],[-0.6632,-0.0,0.0698],[-0.6223,-0.0,0.0698],[-0.5236,-0.0,0.0698],[-0.4249,0.0,0.0698],[-0.384,0.0,0.0698],[-0.4249,0.0,0.0698]],"dirsekSag":[[-0.7739,0.0,-0.0],[-0.8727,0.0,0.0],[-0.9714,0.0,-0.0],[-1.0123,-0.0,-0.0],[-0.9714,-0.0,0.0],[-0.8727,-0.0,-0.0],[-0.7739,0.0,0.0],[-0.733,-0.0,0.0]],"elSag":[[0.0,0.0,-0.0],[-0.0,0.0,-0.0],[-0.0,0.0,0.0],[-0.0,0.0,-0.0],[-0.0,-0.0,0.0],[-0.0,0.0,0.0],[0.0,0.0,-0.0],[0.0,0.0,-0.0]],"omuzSol":[[-0.0,-0.0,-0.0698],[0.5183,-0.0,-0.0698],[0.733,-0.0,-0.0698],[0.5183,-0.0,-0.0698],[-0.0,-0.0,-0.0698],[-0.5183,-0.0,-0.0698],[-0.733,-0.0,-0.0698],[-0.5183,-0.0,-0.0698]],"dirsekSol":[[-1.4932,-0.0,-0.0],[-1.2217,0.0,0.0],[-0.9502,-0.0,-0.0],[-0.8378,0.0,0.0],[-0.9502,-0.0,0.0],[-1.2217,0.0,0.0],[-1.4932,-0.0,0.0],[-1.6057,-0.0,0.0]],"elSol":[[-0.0,-0.0,0.0],[0.0,0.0,0.0],[0.0,-0.0,0.0],[-0.0,-0.0,0.0],[0.0,-0.0,-0.0],[0.0,-0.0,-0.0],[-0.0,-0.0,-0.0],[0.0,-0.0,-0.0]],"bacakSag":[[-0.3814,0.0258,-0.0948],[-0.098,-0.0809,-0.0802],[-0.4464,-0.1114,-0.0496],[-1.0611,-0.1122,-0.0278],[-1.0212,-0.0791,0.0626],[-0.7353,0.0223,0.1124],[-0.6406,0.0977,0.0748],[-0.7234,0.1021,0.0007]],"dizSag":[[1.0249,-0.0,-0.0],[1.2146,-0.0,-0.0],[1.858,-0.0,-0.0],[1.953,-0.0,-0.0],[1.2431,0.0,0.0],[0.5913,0.0,-0.0],[0.4503,-0.0,0.0],[1.1589,0.0,0.0]],"bilekSag":[[-0.5556,0.0145,0.0354],[-0.3877,0.0207,0.0203],[-0.5942,-0.0025,-0.002],[-0.5099,-0.0222,-0.0354],[-0.1852,-0.0135,-0.0386],[-0.1198,0.0013,-0.0259],[-0.1797,-0.0001,-0.0019],[-0.4873,0.0081,0.0244]],"bacakSol":[[-1.0212,0.0791,-0.0626],[-0.7353,-0.0223,-0.1124],[-0.6406,-0.0977,-0.0748],[-0.7234,-0.1021,-0.0007],[-0.3814,-0.0258,0.0948],[-0.098,0.0809,0.0802],[-0.4464,0.1114,0.0496],[-1.0611,0.1122,0.0278]],"dizSol":[[1.2431,-0.0,-0.0],[0.5913,-0.0,-0.0],[0.4503,0.0,-0.0],[1.1589,-0.0,-0.0],[1.0249,0.0,0.0],[1.2146,-0.0,-0.0],[1.858,0.0,0.0],[1.953,0.0,0.0]],"bilekSol":[[-0.1852,0.0135,0.0386],[-0.1198,-0.0013,0.0259],[-0.1797,0.0001,0.0019],[-0.4873,-0.0081,-0.0244],[-0.5556,-0.0145,-0.0354],[-0.3877,-0.0207,-0.0203],[-0.5942,0.0025,0.002],[-0.5099,0.0222,0.0354]]}},"shoot":{"n":2,"kok":[[0.2,-1.4,0.3],[0.0,-2.4,-1.0]],"kokS":[[1.0,1.0,1.0],[1.0,1.0,1.0]],"eklem":{"kalca":[[-0.0,0.0349,-0.0],[0.0175,0.0611,-0.0]],"govde":[[0.0698,-0.0524,0.0],[-0.0524,-0.0873,0.0]],"bas":[[-0.2164,-0.0349,-0.0],[-0.3298,-0.0524,0.0175]],"omuzSag":[[-1.5708,-0.0,0.0349],[-1.5708,-0.0,0.0349]],"dirsekSag":[[-0.0611,-0.0,0.0],[-0.1833,-0.0,-0.0]],"elSag":[[-0.0,-0.0,-0.0],[-0.1501,0.0,-0.0]],"omuzSol":[[-0.4538,-0.0,-0.0873],[-0.6632,-0.0,-0.0873]],"dirsekSol":[[-0.2967,-0.0,0.0],[-0.5236,0.0,-0.0]],"elSol":[[-0.0,-0.0,0.0],[0.0,0.0,-0.0]],"bacakSag":[[-0.3631,-0.0461,-0.0041],[-0.5093,-0.0695,-0.0143]],"dizSag":[[0.6008,-0.0,-0.0],[0.7682,-0.0,-0.0]],"bilekSag":[[-0.238,0.0097,-0.0126],[-0.2774,0.0069,-0.0213]],"bacakSol":[[-0.0406,-0.0218,-0.0441],[-0.2006,-0.0404,-0.047]],"dizSol":[[0.5322,0.0,-0.0],[0.799,-0.0,-0.0]],"bilekSol":[[-0.4911,-0.0114,0.0432],[-0.6155,-0.0128,0.0378]]}},"ozel:sevinc":{"n":8,"kok":[[0.0,-4.2,0.0],[0.0,3.4,0.0],[0.0,9.0,0.0],[0.0,5.5,0.0],[0.0,-1.8,0.0],[0.0,-4.8,0.0],[0.0,-1.0,0.0],[0.0,-3.0,0.0]],"kokS":[[1.055,0.9,1.055],[0.945,1.1,0.945],[0.967,1.06,0.967],[0.989,1.02,0.989],[1.0385,0.93,1.0385],[1.066,0.88,1.066],[1.0055,0.99,1.0055],[1.033,0.94,1.033]],"eklem":{"kalca":[[0.0698,0.0,-0.0],[-0.0,0.0,-0.0],[-0.0349,0.0,-0.0],[-0.0,0.0,-0.0],[-0.0,0.0,-0.0],[0.0698,0.0,-0.0],[-0.0,0.0,-0.0],[-0.0,0.0,-0.0]],"govde":[[0.1396,0.0,-0.0],[-0.1047,0.0617,-0.0],[-0.1047,0.0873,-0.0],[-0.1047,0.0617,-0.0],[0.0349,0.0,-0.0],[0.1396,-0.0617,-0.0],[0.0349,-0.0873,-0.0],[0.1396,-0.0617,-0.0]],"bas":[[-0.1553,-0.0,0.0441],[-0.3298,-0.0494,0.0512],[-0.4694,-0.0698,0.0283],[-0.3996,-0.0494,-0.0112],[-0.2949,0.0,-0.0441],[-0.1902,0.0494,-0.0512],[-0.26,0.0698,-0.0283],[-0.1727,0.0494,0.0112]],"omuzSag":[[0.4887,0.0,0.1047],[-2.0944,-0.0,0.5236],[-2.8798,-0.0,0.5236],[-2.7925,-0.0,0.5236],[-2.618,-0.0,0.5236],[-2.3038,-0.0,0.2618],[-2.7227,-0.0,0.5236],[-2.1293,-0.0,0.2618]],"dirsekSag":[[-0.4363,0.0,-0.0],[-0.2443,0.0,-0.0],[-0.2443,0.0,-0.0],[-0.2443,0.0,-0.0],[-0.2443,0.0,-0.0],[-0.2443,0.0,-0.0],[-0.2443,-0.0,-0.0],[-0.2443,0.0,0.0]],"elSag":[[0.0,0.0,0.0],[0.0,0.0,-0.0],[-0.0,-0.0,0.0],[0.0,-0.0,-0.0],[0.0,-0.0,-0.0],[-0.0,0.0,-0.0],[0.0,-0.0,-0.0],[0.0,-0.0,-0.0]],"omuzSol":[[0.4887,-0.0,-0.1047],[-2.0944,-0.0,-0.5236],[-2.8798,-0.0,-0.5236],[-2.7925,-0.0,-0.5236],[-2.618,-0.0,-0.5236],[-2.3038,-0.0,-0.2618],[-2.7227,-0.0,-0.5236],[-2.1293,-0.0,-0.2618]],"dirsekSol":[[-0.4363,-0.0,-0.0],[-0.2443,0.0,-0.0],[-0.2443,0.0,-0.0],[-0.2443,-0.0,-0.0],[-0.2443,-0.0,0.0],[-0.2443,0.0,0.0],[-0.2443,0.0,-0.0],[-0.2443,0.0,-0.0]],"elSol":[[0.0,-0.0,-0.0],[0.0,0.0,-0.0],[0.0,-0.0,0.0],[-0.0,0.0,-0.0],[0.0,-0.0,-0.0],[0.0,-0.0,-0.0],[-0.0,0.0,-0.0],[-0.0,-0.0,-0.0]],"bacakSag":[[-0.5221,-0.0,0.0],[-0.4207,0.0176,-0.0145],[-0.5785,0.0268,-0.011],[-0.5255,0.0217,-0.0131],[-0.3142,-0.0,-0.0],[-0.5522,-0.0,0.0],[-0.2227,-0.0,-0.0],[-0.3837,-0.0,-0.0]],"dizSag":[[1.1299,-0.0,0.0],[0.964,-0.0,0.0],[1.472,-0.0,0.0],[1.234,0.0,0.0],[0.7736,-0.0,-0.0],[1.2106,-0.0,0.0],[0.5451,-0.0,-0.0],[0.9508,-0.0,-0.0]],"bilekSag":[[-0.6777,0.0,-0.0],[0.2945,0.0084,0.0212],[-0.5093,-0.0063,0.0282],[-0.7955,-0.0141,0.021],[-0.4594,0.0,0.0],[-0.7283,0.0,-0.0],[-0.3224,0.0,0.0],[-0.5671,0.0,0.0]],"bacakSol":[[-0.5221,-0.0,-0.0],[-0.3565,-0.0161,0.0151],[-0.5023,-0.0246,0.0124],[-0.456,-0.0199,0.014],[-0.3142,-0.0,-0.0],[-0.5522,-0.0,-0.0],[-0.2227,-0.0,-0.0],[-0.3837,-0.0,-0.0]],"dizSol":[[1.1299,-0.0,0.0],[0.964,0.0,0.0],[1.472,0.0,-0.0],[1.234,-0.0,-0.0],[0.7736,-0.0,-0.0],[1.2106,-0.0,0.0],[0.5451,-0.0,-0.0],[0.9508,-0.0,-0.0]],"bilekSol":[[-0.6777,0.0,0.0],[0.2303,-0.0081,-0.0205],[-0.5855,0.006,-0.0269],[-0.865,0.0135,-0.0202],[-0.4594,0.0,0.0],[-0.7283,0.0,0.0],[-0.3224,0.0,0.0],[-0.5671,0.0,0.0]]}}}};
+// ==== ZENGIN-KLIP-BITIS ====
+function klipBagla(charKey, rig) {
+  const v = ZENGIN_ANIM[charKey] && ZENGIN_KLIP[charKey];
+  if (v && rig.dirsekSag && rig.dizSag) { rig.klip = v; rig.klipKalca0 = rig.kalca.position.clone(); }
+}
+// Önizleme ve sınama için açma/kapama: iskelet ve o avcının pişmiş duruşları atılır.
+function zenginAnimAyarla(charKey, acik) {
+  ZENGIN_ANIM[charKey] = !!acik;
+  for (const k of [...rigler.keys()]) {
+    if (!k.startsWith(charKey + "|")) continue;
+    const rig = rigler.get(k);
+    if (aktifRig === rig) { sahne.remove(rig.kok); aktifRig = null; }
+    rigler.delete(k);
+  }
+  for (const [ak, v] of [..._onbellek]) if (v.charKey === charKey) onbellekSil(ak, v);
+  _adimOnb.clear();
+}
+function klipSec(rig, o, simdi) {
+  const { poz, rec } = pozAl(o);
+  const klip = rig.klip[poz];
+  if (!klip) return null;
+  const kare = kareAl(poz, o, rec, simdi);
+  return { klip, kare: Math.min(klip.n - 1, kare), poz };
+}
+// Klibi eklemlere uygular; üstüne nişan (sağ kol ileri, dirsek düze yakın, geri tepme) ve gövde dönüşü sönümü biner.
+function klipUygula(rig, kl, nisanAgirlik, rec, salinim) {
+  const w = Math.max(0, Math.min(1, nisanAgirlik));
+  const i = kl.kare, e = kl.klip.eklem;
+  for (const ad in e) { const j = rig[ad], v = e[ad][i]; if (j && v) j.rotation.set(v[0], v[1], v[2], "XYZ"); }
+  const ko = kl.klip.kok ? kl.klip.kok[i] : null, c0 = rig.klipKalca0;
+  rig.kalca.position.set(c0.x + (ko ? ko[0] : 0), c0.y + (ko ? ko[1] : 0), c0.z + (ko ? ko[2] : 0));
+  const ks = kl.klip.kokS ? kl.klip.kokS[i] : null;
+  rig.kok.scale.set(ks ? ks[0] : 1, ks ? ks[1] : 1, ks ? ks[2] : 1);
+  rig.govde.scale.y = 1;
+  rig.bacakSag.position.y = 0; rig.bacakSol.position.y = 0;
+  if (w > 0) {
+    const yaw = 1 - 0.8 * w; // nişanda gövde dönüşü sönümlenir: silah baktığı yönde kalır
+    rig.kalca.rotation.y *= yaw; rig.govde.rotation.y *= yaw;
+    const L = (a, b) => a + (b - a) * w;
+    const os = rig.omuzSag.rotation, ds = rig.dirsekSag.rotation, es = rig.elSag.rotation;
+    os.set(L(os.x, -Math.PI / 2 - 0.35 * rec + salinim * 0.03), os.y * (1 - w), os.z * (1 - w), "XYZ");
+    ds.set(L(ds.x, -0.06 - 0.12 * rec), ds.y * (1 - w), ds.z * (1 - w), "XYZ");
+    es.set(L(es.x, -0.15 * rec), es.y * (1 - w), es.z * (1 - w), "XYZ");
+  }
+}
+// Klipli iskelette sabit ölçek ve zemin için dinlenme duruşunun (boşta kare 0) ölçüleri: yön ve nişan başına bir kez.
+// yuk: ekran boyu (NDC, zoom 1), yer: en alçak ayak noktası ile kök noktasının ekran farkı. Uçan karelerde (koşu, sevinç)
+// zemin bu farkla kökten türetilir; sprite en alçak noktaya yapışsaydı zıplama görünmezdi.
+function klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan) {
+  const a = dir * 2 + (nisan ? 1 : 0);
+  rig.klipRefOnb = rig.klipRefOnb || [];
+  let v = rig.klipRefOnb[a];
+  if (v) return v;
+  const z0 = kamera.zoom;
+  canlandir(rig, bakeDurum(dir), bakeSecenek(charKey, costumeIdx, gunKey || "", "idle", 0, nisan), 0, bakeSimdi("idle", 0));
+  rig.kok.updateMatrixWorld(true);
+  kamera.zoom = 1; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
+  const sn = ekranSinir(rig.kok, rig.silahGrup);
+  const kok = new THREE.Vector3(); rig.kok.getWorldPosition(kok); kok.project(kamera);
+  kamera.zoom = z0; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
+  v = { yuk: Math.max(1e-3, sn.maxY - sn.minY), yer: sn.yerY - kok.y };
+  rig.klipRefOnb[a] = v;
+  return v;
+}
+// Ayağın taban noktası (dünya): klipli iskelette bilek altındaki düğüm (diz bükülünce de ayağı izler), öbürlerinde düz bacağın ucu.
+function tabanDunya(rig, bacak, v) {
+  const n = rig.klip ? (bacak === rig.bacakSag ? rig.tabanNokSag : bacak === rig.bacakSol ? rig.tabanNokSol : null) : null;
+  if (n) return n.getWorldPosition(v);
+  v.set(0, -(rig.bacakBoyu || 26), 0); return bacak.localToWorld(v);
+}
+
 // Animasyon: yürü/koş bacak salınımı, boş kol, nişan ve geri tepme; eklem açıları ~10/sn ile yumuşatılır.
 function canlandir(rig, d, o, dt, simdi) {
   const fazA = (o.walkPhase || 0) * 12; // radyan; bir devir = bir tam adım çifti (ADM1: faz yoldan akar)
@@ -2448,8 +2547,14 @@ function canlandir(rig, d, o, dt, simdi) {
   const nefes = Math.sin(simdi / 1000 * (2 * Math.PI / 1.6)) * 0.02;
   let zipla = yuru ? Math.abs(faz) * (kos ? 2.2 : 1.6) : 0;
   if (sevinc) zipla = Math.abs(Math.sin(simdi / 140)) * 5;
-  rig.kok.position.y = zipla;
+  // Zengin klip (yalnız rig.klip olan avcı): bu duruş ve kare için klip örneklenir; yoksa eski kod yolu aynen işler.
+  const kl = rig.klip ? klipSec(rig, o, simdi) : null;
+  rig.kok.position.y = kl ? 0 : zipla;
   rig.kok.rotation.y = d.aci + (tekme ? simdi * 0.02 : 0); // tornado: kendi çevresinde hızla döner
+  if (kl) {
+    klipUygula(rig, kl, d.nisan, rec, salinim);
+    rig.bacakSag.rotation.z += tekme ? 1.15 : 0;
+  } else {
   rig.govde.rotation.x = d.govdeX;
   rig.govde.scale.y = 1 + nefes;
   rig.bacakSag.rotation.x = d.bacakSagX;
@@ -2463,11 +2568,12 @@ function canlandir(rig, d, o, dt, simdi) {
   rig.omuzSag.rotation.x = d.omuzSagX;
   rig.omuzSol.rotation.x = d.omuzSolX;
   rig.elSag.rotation.x = d.elSagX;
+  }
   // Çekici olan karakterde silah dinlenirken omuzda, nişanda önde: tutuş açısı yumuşak geçer.
   // Dünya açısı istenen silahlarda (Güllu'nun yayı, Kornet'in asası) kol dönüşü telafi edilir.
   if (rig.silahGrup && rig.silahDunya) {
     const istenen = rig.silahDunya.dinlen + (rig.silahDunya.nisan - rig.silahDunya.dinlen) * d.nisan;
-    rig.silahGrup.rotation.x = istenen - (rig.omuzSag.rotation.x + rig.elSag.rotation.x);
+    rig.silahGrup.rotation.x = istenen - (rig.omuzSag.rotation.x + (rig.dirsekSag ? rig.dirsekSag.rotation.x : 0) + rig.elSag.rotation.x);
   } else if (rig.silahGrup && rig.silahAci) {
     rig.silahGrup.rotation.x = rig.silahAci.dinlen + (rig.silahAci.nisan - rig.silahAci.dinlen) * d.nisan;
   }
@@ -2762,6 +2868,7 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   }
   const d = bakeDurum(dir);
   const so = bakeSecenek(charKey, costumeIdx, gunKey, poz, kare, nisan);
+  const kr = rig.klip ? klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan) : null; // sabit ölçek ve zemin (klip)
   canlandir(rig, d, so, 0, bakeSimdi(poz, kare));
   boyutAyarla(boyut);
   rig.kok.updateMatrixWorld(true);
@@ -2780,8 +2887,11 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   const ayak = new THREE.Vector3(); rig.kok.getWorldPosition(ayak); ayak.project(kamera);
   const ayakX = pxX(ayak.x);
   const gorunum = (kk.alt - kk.ust) * sRef * 1.06 * 0.92;
-  const yerPx = pxY(yerSec(sn0, (kk.alt - kk.ust) * sRef * 1.06 * 0.92));
-  const olcek = gorunum / Math.max(1, altPx - ustPx);
+  // Klipli iskelet: uçan duruşlarda (koşu, özel) zemin kök noktasından türer; ölçek dinlenme boyundan sabit (ezme/uzatma görünsün)
+  const uc = !!kr && !!rig.klip[poz] && (poz === "run" || poz.indexOf("ozel:") === 0);
+  const yerPx = uc ? pxY(ayak.y / z + kr.yer) : pxY(yerSec(sn0, (kk.alt - kk.ust) * sRef * 1.06 * 0.92));
+  const izH = kr ? Math.max(1, kr.yuk * z * boyut / 2) : Math.max(1, altPx - ustPx);
+  const olcek = gorunum / izH;
   const cv = havuzdanTuval(); // boyu aşağıda yeniden kurulur: içerik sıfırlanır
   renderer.render(sahne, kamera);
   _renderSay++; _bakeSay++;
@@ -2800,15 +2910,14 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   const m = new THREE.Vector3(); rig.namlu.getWorldPosition(m); m.project(kamera);
   // ADM1: iki ayağın taban noktası (pişirme tuvali pikseli); oyunCiz bunu ekrana çevirip ayak kayması ölçümüne verir
   const tabanPx = (bacak) => {
-    const v = new THREE.Vector3(0, -(rig.bacakBoyu || 26), 0);
-    bacak.localToWorld(v); v.project(kamera); // zoom izdüşüm matrisinde zaten var: pxX/pxY'deki ikinci z çarpımı yapılmaz
+    const v = tabanDunya(rig, bacak, new THREE.Vector3()); v.project(kamera); // zoom izdüşüm matrisinde zaten var: pxX/pxY'deki ikinci z çarpımı yapılmaz
     return { x: (v.x + 1) / 2 * boyut, y: (1 - v.y) / 2 * boyut };
   };
   const s = {
     canvas: cv, charKey, costumeIdx, gunKey: gunKey || "", dir, poz, nisan: !!nisan, kare, boyut,
     ayakX, altPx: yerPx, ox: sx, oy: sy, w: sw, h: sh, tabanSag: tabanPx(rig.bacakSag), tabanSol: tabanPx(rig.bacakSol),
     namluX0: (m.x + 1) / 2 * boyut - sx, namluY0: (1 - m.y) / 2 * boyut - sy, // NML1: project() zoom'u içerir; pxX'teki ikinci z çarpımı uygulanmaz
-    olcek, refS: sRef, kkBoy: kk.alt - kk.ust, izH: Math.max(1, altPx - ustPx),
+    olcek, refS: sRef, kkBoy: kk.alt - kk.ust, izH,
   };
   return s;
 }
@@ -3372,6 +3481,41 @@ const api = {
   ulkeBotTablo: ULKE_BOT,
   ulkeBotNo,
   _test: {
+    // Zengin klip sınaması ve önizleme: iskelet, açma/kapama anahtarı ve pişmiş duruşun resmi
+    rigAl: (charKey, costumeIdx, gunKey) => rigAl(charKey, costumeIdx || 0, gunKey || ""),
+    bosRig: (charKey, costumeIdx, gunKey) => iskelet(charKey, costumeIdx || 0, gunKey || ""), // önbelleksiz, dinlenme duruşunda taze iskelet
+    // Bir pozun pişirme kare indeksleri (kareAl taraması): idle [0..3], walk/run [0..7], shoot [0,1], ozel [0..7]
+    kareSay: (poz) => {
+      const s = new Set();
+      for (let i = 0; i < 400; i++) {
+        const o = poz === "idle" ? {} : (poz === "walk" || poz === "run") ? { yuruyor: true, kosuyor: poz === "run", walkPhase: (i / 400) * (Math.PI * 2) / 12 + 1e-4 }
+          : poz === "shoot" ? { shootRecoil: i % 2 ? 1 : 0.45 } : { ozel: poz.slice(5) };
+        s.add(kareAl(poz, o, Math.max(0, Math.min(1, o.shootRecoil || 0)), i * 4.01));
+      }
+      return [...s].sort((a, b) => a - b);
+    },
+    // Klip karesindeki ayak ölçümü: iki ayağın en alçak noktası (dünya y) ve taban düğümünün z'si
+    klipAyak: (charKey, poz, kare, nisan) => {
+      const rig = rigAl(charKey, 0, "");
+      const d = bakeDurum(0);
+      canlandir(rig, d, bakeSecenek(charKey, 0, "", poz, kare, !!nisan), 0, bakeSimdi(poz, kare));
+      rig.kok.updateMatrixWorld(true);
+      const o = {};
+      for (const [ad, bilek, taban] of [["sag", rig.bilekSag, rig.tabanNokSag], ["sol", rig.bilekSol, rig.tabanNokSol]]) {
+        const kutu = new THREE.Box3().setFromObject(bilek, true);
+        const v = taban.getWorldPosition(new THREE.Vector3());
+        o[ad] = { minY: kutu.min.y, z: v.z, y: v.y };
+      }
+      const k = rig.kalca.getWorldPosition(new THREE.Vector3());
+      o.kalca = { x: k.x, y: k.y, z: k.z };
+      return o;
+    },
+    zenginAnim: (ad, acik) => zenginAnimAyarla(ad, acik),
+    pozResmi: (charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut) => {
+      const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 };
+      const c = modelPise(charKey, costumeIdx || 0, gunKey || "", dir, poz, kare, !!nisan, boyut || 192, 0.7, kk, true);
+      return { png: c.canvas.toDataURL("image/png"), ayakX: c.ayakX, altPx: c.altPx, olcek: c.olcek, boyut: c.boyut, tabanSag: c.tabanSag, tabanSol: c.tabanSol };
+    },
     ilkOyunCiz: (ms) => { _ilkOyunCizMs = Number(ms) || 0; },
     // Modelin parça ve üçgen sayısı (kontur kabukları dahil); başarım karşılaştırması için.
     // Mesh başına üçgen listesi (hata ayıklama): eklem yolu ve kontur kabuğu işareti

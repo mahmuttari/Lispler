@@ -1,0 +1,322 @@
+{
+ "avci": "kinkin",
+ "birim": "three.js (Y yukarı, model +Z yönüne bakar; kok zeminde)",
+ "eklemler": [
+  {
+   "ad": "kok",
+   "ebeveyn": null,
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    0,
+    0
+   ],
+   "dunya": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "ad": "kalca",
+   "ebeveyn": "kok",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    32,
+    0
+   ],
+   "dunya": [
+    0,
+    32,
+    0
+   ]
+  },
+  {
+   "ad": "govde",
+   "ebeveyn": "kalca",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    0,
+    0
+   ],
+   "dunya": [
+    0,
+    32,
+    0
+   ]
+  },
+  {
+   "ad": "bas",
+   "ebeveyn": "govde",
+   "donme": [
+    -0.26,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    28,
+    5
+   ],
+   "dunya": [
+    0,
+    60,
+    5
+   ]
+  },
+  {
+   "ad": "omuzSag",
+   "ebeveyn": "govde",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    15,
+    24,
+    0
+   ],
+   "dunya": [
+    15,
+    56,
+    0
+   ]
+  },
+  {
+   "ad": "dirsekSag",
+   "ebeveyn": "omuzSag",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    -11,
+    0
+   ],
+   "dunya": [
+    15,
+    45,
+    0
+   ]
+  },
+  {
+   "ad": "elSag",
+   "ebeveyn": "dirsekSag",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    -9,
+    0
+   ],
+   "dunya": [
+    15,
+    36,
+    0
+   ]
+  },
+  {
+   "ad": "omuzSol",
+   "ebeveyn": "govde",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    -15,
+    24,
+    0
+   ],
+   "dunya": [
+    -15,
+    56,
+    0
+   ]
+  },
+  {
+   "ad": "dirsekSol",
+   "ebeveyn": "omuzSol",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    -11,
+    0
+   ],
+   "dunya": [
+    -15,
+    45,
+    0
+   ]
+  },
+  {
+   "ad": "elSol",
+   "ebeveyn": "dirsekSol",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    -9,
+    0
+   ],
+   "dunya": [
+    -15,
+    36,
+    0
+   ]
+  },
+  {
+   "ad": "bacakSag",
+   "ebeveyn": "kalca",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    7,
+    0,
+    0
+   ],
+   "dunya": [
+    7,
+    32,
+    0
+   ]
+  },
+  {
+   "ad": "dizSag",
+   "ebeveyn": "bacakSag",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    -16.5,
+    0
+   ],
+   "dunya": [
+    7,
+    15.5,
+    0
+   ]
+  },
+  {
+   "ad": "bilekSag",
+   "ebeveyn": "dizSag",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    -11.5,
+    0
+   ],
+   "dunya": [
+    7,
+    4,
+    0
+   ]
+  },
+  {
+   "ad": "bacakSol",
+   "ebeveyn": "kalca",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    -7,
+    0,
+    0
+   ],
+   "dunya": [
+    -7,
+    32,
+    0
+   ]
+  },
+  {
+   "ad": "dizSol",
+   "ebeveyn": "bacakSol",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    -16.5,
+    0
+   ],
+   "dunya": [
+    -7,
+    15.5,
+    0
+   ]
+  },
+  {
+   "ad": "bilekSol",
+   "ebeveyn": "dizSol",
+   "donme": [
+    0,
+    0,
+    0
+   ],
+   "konum": [
+    0,
+    -11.5,
+    0
+   ],
+   "dunya": [
+    -7,
+    4,
+    0
+   ]
+  }
+ ],
+ "bacakBoyu": 32,
+ "adimGenlik": 0.52,
+ "tabanSag": [
+  7,
+  0,
+  0
+ ],
+ "tabanSol": [
+  -7,
+  0,
+  0
+ ]
+}

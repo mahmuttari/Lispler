@@ -30,12 +30,12 @@ from arac_ortak import Kova, M, Z2X, Z2Y, yon_don, bos, ebeveyn  # noqa: E402
 
 CIKTI = os.path.join(O.MODEL_KLASOR, 'arac-cip.glb')
 
-WR, WG, WY = 7.25, 8.2, 10.9          # tekerlek yarıçapı, genişlik, orta hattın y'si
-WX = (-12.5, 13.0)                    # arka, ön tekerlek x'i
-PIVOT = (0.2, 0.0, 31.7)              # lamba dönme noktası (taban üstü)
+WR, WG, WY = 8.2, 9.0, 12.3          # tekerlek yarıçapı, genişlik, orta hattın y'si
+WX = (-11.2, 11.8)                    # arka, ön tekerlek x'i
+PIVOT = (0.2, 0.0, 33.3)              # lamba dönme noktası (taban üstü)
 LAMBA_Z = 3.1                         # pivota göre lamba ekseni yüksekliği
-ROLL_Z = 28.5
-ROLL_Y = 10.9
+ROLL_Z = 30.6
+ROLL_Y = 11.6
 TUP = 1.9                             # roll bar tüp yarıçapı
 
 
@@ -62,98 +62,94 @@ def malzemeler():
 def govde(K, mz):
     g = 'govde'
     yes, kos, tur, gri, gk, koyu, metal = mz['yesil'], mz['yesil_koyu'], mz['turuncu'], mz['gri'], mz['gri_koyu'], mz['koyu'], mz['metal']
+    BH = 11.9          # gövde yarı genişlik (yan duvar dışı)
 
     # ---- ana lime gövde: kaput, kabin tabanı, yan duvarlar, arka duvar, torpido
-    K.kutu(g, (19.8, 21.2, 12.4), (11.6, 0, 15.6), yes, 3.4, kontur=0.6, seg=4)            # kaput + burun
-    K.kutu(g, (21.6, 22.6, 5.0), (-7.2, 0, 10.0), yes, 1.6, seg=3)                        # kabin tabanı
+    K.kutu(g, (18.4, 2 * 11.3, 13.4), (10.8, 0, 17.2), yes, 3.6, kontur=0.6, seg=4)         # kaput + burun (z 10,5..23,9)
+    K.kutu(g, (20.4, 2 * BH, 5.0), (-6.6, 0, 11.0), yes, 1.6, seg=3)                       # kabin tabanı
     for sy in (1, -1):
-        K.kutu(g, (21.4, 2.5, 11.6), (-7.3, sy * 10.05, 14.6), yes, 1.9, kontur=0.5, seg=3)   # yan duvar (tavan z 20,4)
-    K.kutu(g, (3.4, 22.6, 11.6), (-16.3, 0, 14.6), yes, 1.9, kontur=0.5, seg=3)            # arka duvar
-    K.kutu(g, (4.4, 22.0, 10.6), (2.6, 0, 17.3), yes, 1.8, seg=3)                          # torpido / alın
-    # kabin zemini (koyu)
-    K.kutu(g, (14.8, 17.6, 0.8), (-7.2, 0, 12.6), koyu, 0.2, seg=1)
-    # alt koruma (karın)
-    K.kutu(g, (36.0, 17.0, 4.0), (1.5, 0, 7.0), gri, 1.0, seg=2)
+        K.kutu(g, (20.4, 2.5, 12.6), (-6.6, sy * (BH - 1.25), 16.6), yes, 2.0, kontur=0.5, seg=3)   # yan duvar (tavan z 22,9)
+    K.kutu(g, (3.4, 2 * BH, 12.6), (-15.3, 0, 16.6), yes, 2.0, kontur=0.5, seg=3)           # arka duvar
+    K.kutu(g, (4.6, 2 * BH - 0.6, 11.6), (2.8, 0, 18.4), yes, 1.8, seg=3)                  # torpido / alın
+    K.kutu(g, (14.0, 2 * (BH - 2.6), 0.8), (-7.0, 0, 13.6), koyu, 0.2, seg=1)              # kabin zemini
+    K.kutu(g, (34.0, 17.0, 4.2), (2.0, 0, 8.0), gri, 1.0, seg=2)                           # alt koruma (karın)
 
     # ---- kaput levhası (koyu yeşil, iki perçinli) ve ızgara yuvaları
-    K.kutu(g, (5.6, 10.2, 0.9), (7.8, 0, 22.0), kos, 0.4, seg=2)
+    K.kutu(g, (5.6, 10.6, 0.9), (7.6, 0, 23.9), kos, 0.4, seg=2)
     for sy in (1, -1):
-        K.civata(g, (7.8, sy * 3.7, 22.4), (0, 0, 1), metal, 0.7, 0.5, 6)
-    for yy in (-3.6, -1.8, 0.0, 1.8, 3.6):
-        K.kutu(g, (0.8, 1.0, 5.0), (21.9, yy, 14.6), kos, 0.3, seg=1)
-    # kaput önü: iki küçük koyu yeşil perçin levhası (ön görünüş)
-    for sy in (1, -1):
-        K.kutu(g, (0.9, 3.4, 0.9), (19.0, sy * 6.2, 22.0), kos, 0.3, seg=1)
+        K.civata(g, (7.6, sy * 3.9, 24.3), (0, 0, 1), metal, 0.7, 0.5, 6)
+    for yy in (-3.8, -1.9, 0.0, 1.9, 3.8):
+        K.kutu(g, (0.8, 1.0, 5.2), (20.1, yy, 16.0), kos, 0.3, seg=1)
 
     # ---- kapı levhaları (koyu yeşil, iki perçinli)
     for sy in (1, -1):
-        K.kutu(g, (9.2, 0.9, 5.6), (-5.2, sy * 11.6, 15.6), kos, 0.5, seg=2)
+        K.kutu(g, (9.4, 0.9, 5.8), (-5.0, sy * (BH + 0.2), 16.8), kos, 0.5, seg=2)
         for dx in (-3.0, 3.0):
-            K.civata(g, (-5.2 + dx * 0.95, sy * 12.1, 15.6), (0, sy, 0), metal, 0.65, 0.5, 6)
+            K.civata(g, (-5.0 + dx * 0.95, sy * (BH + 0.65), 16.8), (0, sy, 0), metal, 0.65, 0.5, 6)
 
-    # ---- çamurluk kemerleri (koyu yeşil): her tekerleğin üstünde yay
+    # ---- çamurluk kemerleri (koyu yeşil, kalın): her tekerleğin üstünde yay
     for x in WX:
         for sy in (1, -1):
-            K.kemer(g, (x, sy * 11.4, WR), 9.3, 1.9, 9.6, -6, 186, kos, kontur=0.45)
+            K.kemer(g, (x, sy * (WY + 0.4), WR), WR + 2.1, 2.6, 9.6, -12, 192, kos)
 
     # ---- turuncu eşik tüpü (tekerlekler arasında)
     for sy in (1, -1):
-        K.boru(g, [(-5.6, sy * 11.8, 9.6), (5.8, sy * 11.8, 9.6)], 1.2, tur, 1.0, 8)
+        K.boru(g, [(WX[0] + WR + 0.5, sy * (BH + 0.1), 10.2), (WX[1] - WR - 0.5, sy * (BH + 0.1), 10.2)], 1.3, tur, 1.0, 8)
 
     # ---- ön: sarı farlar (lime yuvalı), turuncu tampon tüpü, üç yuvalı gri koruma
     for sy in (1, -1):
-        K.tor(g, (21.4, sy * 7.7, 15.9), Z2X, 3.4, 0.85, yes, 18, 6)
-        K.kubbe(g, (20.9, sy * 7.7, 15.9), Z2X, 3.0, 1.9, mz['sari'], 16, 5, 0.6)
-    K.boru(g, [(10.5, 14.2, 14.6), (21.4, 13.6, 14.6), (23.2, 11.2, 9.8), (23.2, -11.2, 9.8), (21.4, -13.6, 14.6), (10.5, -14.2, 14.6)],
-           2.15, tur, 4.2, 10, kontur=0.4)
-    K.kutu(g, (3.0, 13.4, 3.3), (22.0, 0, 6.4), gri, 1.0, seg=2)
-    for yy in (-3.6, 0.0, 3.6):
-        K.kutu(g, (0.7, 2.6, 1.7), (23.6, yy, 6.5), koyu, 0.3, seg=1)
+        K.tor(g, (19.5, sy * 7.9, 17.4), Z2X, 3.5, 0.9, yes, 16, 6)
+        K.kubbe(g, (19.0, sy * 7.9, 17.4), Z2X, 3.1, 2.0, mz['sari'], 16, 5, 0.6)
+    K.boru(g, [(9.0, 15.0, 15.6), (20.8, 14.0, 15.6), (22.4, 11.8, 10.8), (22.4, -11.8, 10.8), (20.8, -14.0, 15.6), (9.0, -15.0, 15.6)],
+           2.3, tur, 4.2, 8)
+    K.kutu(g, (3.2, 14.0, 3.6), (21.2, 0, 6.8), gri, 1.0, seg=2)
+    for yy in (-3.8, 0.0, 3.8):
+        K.kutu(g, (0.7, 2.8, 1.8), (22.9, yy, 6.9), koyu, 0.3, seg=1)
 
     # ---- yan aynalar (koyu gri)
     for sy in (1, -1):
-        K.kutu(g, (0.9, 2.6, 0.9), (3.4, sy * 11.9, 23.2), gk, 0.2, seg=1)
-        K.kutu(g, (1.7, 1.7, 4.8), (3.4, sy * 13.3, 23.6), gk, 0.7, seg=2)
+        K.kutu(g, (0.9, 2.8, 0.9), (3.0, sy * 12.4, 25.0), gk, 0.2, seg=1)
+        K.kutu(g, (1.8, 1.8, 5.0), (3.0, sy * 14.0, 25.4), gk, 0.7, seg=2)
 
     # ---- ön cam: lime çerçeve + camgöbeği cam, geriye yatık
     don = (0, -math.radians(20), 0)
-    K.kutu(g, (1.9, 18.2, 8.6), (2.0, 0, 26.0), yes, 0.7, don=don, seg=2)
-    K.kutu(g, (0.7, 15.2, 5.8), (2.95, 0, 26.35), mz['cam'], 0.3, don=don, seg=2)
+    K.kutu(g, (1.9, 2 * 9.7, 9.2), (1.6, 0, 27.9), yes, 0.7, don=don, seg=2)
+    K.kutu(g, (0.7, 2 * 8.0, 6.4), (2.55, 0, 28.3), mz['cam'], 0.3, don=don, seg=2)
 
     # ---- koltuklar (gri koyu), direksiyon
     for sy in (1, -1):
-        K.kutu(g, (6.4, 7.0, 3.0), (-7.2, sy * 5.0, 14.6), gk, 1.0, seg=2)
-        K.kutu(g, (2.8, 7.0, 9.2), (-10.6, sy * 5.0, 19.0), gk, 1.1, don=(0, -math.radians(9), 0), seg=2)
-    K.donel(g, A.yuv_profil(0, 0.6, 0, 3.8, 0.2, 1), gk, M((0.6, 5.0, 20.1), yon_don((-0.8, 0, 0.55))), 8)
-    K.tor(g, (-1.4, 5.0, 21.6), yon_don((-0.8, 0, 0.6)), 2.4, 0.5, gk, 18, 6)
-    K.donel(g, A.yuv_profil(0, 0.8, 0, 1.2, 0.3, 1), gk, M((-1.4, 5.0, 21.6), yon_don((-0.8, 0, 0.6))), 8)
+        K.kutu(g, (6.6, 7.4, 3.2), (-6.8, sy * 5.2, 15.8), gk, 1.0, seg=2)
+        K.kutu(g, (3.0, 7.4, 10.0), (-10.4, sy * 5.2, 20.6), gk, 1.1, don=(0, -math.radians(9), 0), seg=2)
+    K.donel(g, A.yuv_profil(0, 0.6, 0, 3.8, 0.2, 1), gk, M((0.6, 5.2, 21.6), yon_don((-0.8, 0, 0.55))), 8)
+    K.tor(g, (-1.4, 5.2, 23.0), yon_don((-0.8, 0, 0.6)), 2.5, 0.55, gk, 16, 6)
+    K.donel(g, A.yuv_profil(0, 0.8, 0, 1.2, 0.3, 1), gk, M((-1.4, 5.2, 23.0), yon_don((-0.8, 0, 0.6))), 8)
 
     # ---- roll bar (turuncu tüp): çatı döngüsü, ön ve arka direkler
     r = ROLL_Y
-    K.boru(g, [(1.0, r, ROLL_Z), (-15.6, r, ROLL_Z), (-15.6, -r, ROLL_Z), (1.0, -r, ROLL_Z)], TUP, tur, 3.6, 10, kapali=True, kontur=0.4)
+    K.boru(g, [(1.0, r, ROLL_Z), (-14.8, r, ROLL_Z), (-14.8, -r, ROLL_Z), (1.0, -r, ROLL_Z)], TUP, tur, 3.8, 8, kapali=True, kontur=0.4)
     for sy in (1, -1):
-        K.boru(g, [(1.0, sy * r, ROLL_Z), (4.2, sy * r, 21.0), (4.2, sy * r, 19.0)], TUP, tur, 3.0, 10, uc='duz', kontur=0.4)
-        K.boru(g, [(-15.6, sy * r, ROLL_Z), (-15.6, sy * r, 12.0)], TUP, tur, 3.0, 10, uc='duz', kontur=0.4)
+        K.boru(g, [(1.0, sy * r, ROLL_Z), (4.0, sy * r, 23.0), (4.0, sy * r, 20.5)], TUP, tur, 3.0, 8, uc='duz')
+        K.boru(g, [(-14.8, sy * r, ROLL_Z), (-14.8, sy * r, 13.0)], TUP, tur, 3.0, 8, uc='duz')
 
     # ---- arka: stoplar, turuncu tampon tüpü, üç yuvalı gri koruma, çekme halkası, yedek teker braketi
     for sy in (1, -1):
-        K.kutu(g, (1.1, 4.4, 6.6), (-18.3, sy * 9.8, 16.6), mz['stop'], 0.5, seg=2)
-    K.boru(g, [(-14.5, 13.8, 11.0), (-19.6, 13.0, 10.2), (-19.9, 10.5, 10.0), (-19.9, -10.5, 10.0), (-19.6, -13.0, 10.2), (-14.5, -13.8, 11.0)],
-           2.0, tur, 3.6, 10, kontur=0.4)
-    K.kutu(g, (2.8, 18.4, 3.4), (-19.1, 0, 6.6), gri, 1.0, seg=2)
-    for yy in (-4.0, 0.0, 4.0):
-        K.kutu(g, (0.7, 3.0, 1.7), (-20.6, yy, 6.7), koyu, 0.3, seg=1)
-    K.tor(g, (-21.0, 0, 7.2), Z2X, 1.5, 0.5, tur, 14, 6)
-    K.kutu(g, (2.4, 3.2, 2.8), (-19.2, 0, 16.6), gk, 0.8, seg=2)      # yedek teker braketi
+        K.kutu(g, (1.1, 4.6, 7.0), (-16.9, sy * 9.4, 18.2), mz['stop'], 0.5, seg=2)
+    K.boru(g, [(-14.0, 14.0, 12.0), (-20.0, 13.2, 11.0), (-20.5, 10.5, 10.6), (-20.5, -10.5, 10.6), (-20.0, -13.2, 11.0), (-14.0, -14.0, 12.0)],
+           2.2, tur, 3.6, 8)
+    K.kutu(g, (2.8, 19.0, 3.6), (-18.6, 0, 7.4), gri, 1.0, seg=2)
+    for yy in (-4.2, 0.0, 4.2):
+        K.kutu(g, (0.7, 3.2, 1.8), (-20.1, yy, 7.5), koyu, 0.3, seg=1)
+    K.tor(g, (-21.0, 0, 8.0), Z2X, 1.6, 0.55, tur, 14, 6)
+    K.kutu(g, (2.6, 3.4, 3.0), (-18.4, 0, 18.4), gk, 0.8, seg=2)      # yedek teker braketi
 
     # ---- anten (koyu gri çubuk, turuncu top)
-    ax, ay = -12.8, 9.4
-    K.kutu(g, (2.2, 2.2, 1.6), (ax, ay, 20.6), gk, 0.6, seg=1)
-    K.donel(g, A.yuv_profil(0, 0.55, 0, 16.0, 0.2, 1), gk, M((ax, ay, 20.8)), 8)
-    K.kure(g, (ax, ay, 37.2), 1.6, tur, seg=12, halka=8)
+    ax, ay = -12.4, 10.0
+    K.kutu(g, (2.2, 2.2, 1.6), (ax, ay, 22.6), gk, 0.6, seg=1)
+    K.donel(g, A.yuv_profil(0, 0.55, 0, 16.0, 0.2, 1), gk, M((ax, ay, 22.8)), 8)
+    K.kure(g, (ax, ay, 39.2), 1.7, tur, seg=12, halka=8)
 
     # ---- roll bar çatı tabanı (turuncu, UV lamba altında)
-    K.kutu(g, (9.0, 11.6, 1.8), (PIVOT[0], 0, 30.8), tur, 0.8, seg=3, kontur=0.4)
+    K.kutu(g, (9.0, 12.0, 1.8), (PIVOT[0], 0, PIVOT[2] - 0.9), tur, 0.8, seg=3, kontur=0.4)
 
 
 # ------------------------------------------------------------------ dönen UV lamba (silah düğümü)
@@ -186,8 +182,8 @@ def kur():
 
     govde(K, mz)
     lamba(K, mz)
-    K.teker('teker', mz, WR, WG, lug=12, sira=2, jant=0.5)
-    K.teker('yedek', mz, WR, 7.0, lug=10, sira=2, jant=0.5)
+    K.teker('teker', mz, WR, WG, lug=9, sira=2, jant=0.5, seg=18)
+    K.teker('yedek', mz, WR, 7.2, lug=8, sira=2, jant=0.5, seg=16)
 
     govde_parca = K.nesneler('govde', 'govde_')
     govde_kontur = K.konturlar('govde', 'kontur_govde')
@@ -200,15 +196,15 @@ def kur():
     bpy.data.objects.remove(ag, do_unlink=True)
     yedek = yag
     yedek.name = 'yedek_teker'
-    yedek.location = (-22.0, 0, 16.6)
+    yedek.location = (-21.0, 0, 18.4)
     yedek.rotation_euler = (0, 0, math.radians(90))
 
     silah = bos('silah', PIVOT)
     namlu_ucu = bos('namlu_ucu', (PIVOT[0] + 3.5, PIVOT[1], PIVOT[2] + LAMBA_Z))
     isik_lamba = bos('isik_lamba', (PIVOT[0] + 3.0, PIVOT[1], PIVOT[2] + LAMBA_Z))
-    egzoz = bos('egzoz', (-20.6, -7.5, 8.6))
-    isikler = [bos('isik_far_s', (22.8, 7.7, 15.9)), bos('isik_far_d', (22.8, -7.7, 15.9)),
-               bos('isik_stop_s', (-19.2, 9.8, 16.6)), bos('isik_stop_d', (-19.2, -9.8, 16.6))]
+    egzoz = bos('egzoz', (-21.4, -7.5, 9.0))
+    isikler = [bos('isik_far_s', (21.2, 7.9, 17.4)), bos('isik_far_d', (21.2, -7.9, 17.4)),
+               bos('isik_stop_s', (-17.8, 9.4, 18.2)), bos('isik_stop_d', (-17.8, -9.4, 18.2))]
     ebeveyn(govde_parca + govde_kontur + [egzoz, yedek] + isikler + tekerlekler, kok)
     ebeveyn(silah_parca + silah_kontur + [namlu_ucu, isik_lamba], silah)
     ebeveyn([silah], kok)

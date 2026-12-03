@@ -287,14 +287,14 @@ class Kova:
             olc = list(reversed(onl)) + olc + sol
         self.sweep(grup, daire(r, nv), yol, m, olc, None if not kapali else Vector((0, 0, 1)), kapali, kontur)
 
-    def kemer(self, grup, merk, R, kalin, genis, a0, a1, m, kontur=None, adim=14, yuvarlak=0.9):
+    def kemer(self, grup, merk, R, kalin, genis, a0, a1, m, kontur=None, adim=10, yuvarlak=0.9):
         """Tekerlek üstü yay çamurluk: merk=(x, y, z) merkezli, XZ düzleminde R yarıçaplı (orta hat), a0..a1 derece (+X'ten +Z'ye),
         radyal kalınlık kalin, y yönünde genişlik genis; uçlar yuvarlak."""
         cx, cy, cz = merk
         yol, olc = [], []
         ek = [(-1, 35), (-1, 62), (-1, 82)]
         # uç kapakları: yay boyunca uzatma
-        pr = yuvarlak_dikdortgen(kalin / 2, genis / 2, min(kalin, genis) / 2 * yuvarlak, 3)
+        pr = yuvarlak_dikdortgen(kalin / 2, genis / 2, min(kalin, genis) / 2 * yuvarlak, 2)
         aci = [a0 + (a1 - a0) * i / adim for i in range(adim + 1)]
         de = math.degrees(min(kalin, genis) / 2 / R)
         sg = 1 if a1 > a0 else -1
@@ -329,12 +329,12 @@ class Kova:
             + [(r, 0.0), (r, -taban), (0.0, -taban)]
         self.donel(grup, pr, m, M(yer, don), seg, False, kontur)
 
-    def teker(self, grup, mz, R, G, lug=12, sira=2, jant=0.5, lug_h=1.2, omuz=True, seg=24):
+    def teker(self, grup, mz, R, G, lug=10, sira=2, jant=0.5, lug_h=1.2, omuz=True, seg=20):
         """Köken = tekerlek merkezi, dış yüz +Y. Tırnaklı koyu lastik (sira sıra tırnak, yarım adım kaydırılmış) + omuz blokları + gümüş jant.
         mz: lastik, jant, jant_ic, metal malzemeleri."""
         rb = R - lug_h * 0.55
         # lastik gövdesi (simit)
-        self.donel(grup, yuv_profil(R * 0.40, rb, -G / 2, G / 2, G * 0.40, 3), mz['lastik'], M((0, 0, 0), Z2Y), seg, True)
+        self.donel(grup, yuv_profil(R * 0.40, rb, -G / 2, G / 2, G * 0.40, 2), mz['lastik'], M((0, 0, 0), Z2Y), seg, True)
         # sırt tırnakları
         sw = (G * 0.94) / sira
         for s in range(sira):
@@ -357,7 +357,6 @@ class Kova:
                     yer = (math.cos(a) * rr, sy * G * 0.5, math.sin(a) * rr)
                     bm = bmesh.new()
                     bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Diagonal(Vector((rb * 0.2, G * 0.12, gen, 1.0))))
-                    bm = pahla(bm, G * 0.04, 1)
                     self.ekle(grup, mz['lastik'], bm, M(yer, Euler((0, -a, 0), 'XYZ').to_quaternion()))
         # jant: gümüş halka, içte çökük koyu disk, ortada gümüş göbek
         rj = R * jant
@@ -672,5 +671,12 @@ def disa_aktar(cikti, kod):
         export_draco_mesh_compression_enable=False,
     )
     top, essiz = ucgen_say()
+    if os.environ.get('ARAC_AYRINTI'):
+        dg = bpy.context.evaluated_depsgraph_get()
+        for o in bpy.data.objects:
+            if o.type == 'MESH':
+                m = o.evaluated_get(dg).to_mesh()
+                m.calc_loop_triangles()
+                print('  ', o.name, o.data.name, len(m.loop_triangles))
     print(f'GLB {kod}: {os.path.getsize(cikti)} bayt, {top} üçgen çizilir ({essiz} benzersiz)')
     return top, essiz

@@ -224,7 +224,7 @@ function aracOyuncuHasari() { return Math.max(1, (game.player && game.player.dam
 // ---------- top ----------
 function aracNamluUcu(T) {
   const L = 38.3 * ARAC.OLCEK;
-  return { x: T.x + Math.cos(T.taretA) * L, y: T.y + Math.sin(T.taretA) * L - 6 };
+  return { x: T.x + Math.cos(T.taretA) * L, y: T.y + Math.sin(T.taretA) * L - 19 };   // ARC4: namlu daha yüksekte (z 37)
 }
 function aracAtes() {
   const T = aracTank;
@@ -355,7 +355,7 @@ function aracGuncelle(dt, now) {
 }
 function aracEgzoz(T) {
   const f = aracYon(T.govdeA), sol = { x: Math.sin(T.govdeA), y: -Math.cos(T.govdeA) };
-  return { x: T.x - f.x * 27.2 * ARAC.OLCEK + sol.x * 9.5 * ARAC.OLCEK, y: T.y - f.y * 27.2 * ARAC.OLCEK + sol.y * 9.5 * ARAC.OLCEK - 20 };
+  return { x: T.x - f.x * 21.8 * ARAC.OLCEK + sol.x * 14.5 * ARAC.OLCEK, y: T.y - f.y * 21.8 * ARAC.OLCEK + sol.y * 14.5 * ARAC.OLCEK - 31 };
 }
 
 function aracGirdi() {
@@ -389,7 +389,7 @@ function aracSur(dt, now) {
     else { T.hiz *= 0.4; }
   }
   const adim = Math.hypot(T.x - ox, T.y - oy);
-  T.tekerA += adim / 5.4 / ARAC.OLCEK;
+  T.tekerA += adim / 5.75 / ARAC.OLCEK;
   T.paletFaz += adim / 3.4;
   // palet izi
   T.izMesafe += adim;

@@ -1,12 +1,13 @@
-// Hayalet Avcıları ARC1/ARC2: tank (araç) 3D çizimi. Blender modeli www/model/arac-tank.glb (araclar/blender/arac_tank.py), three.js ile
+// Hayalet Avcıları ARC1/ARC2/ARC4: tank (araç) 3D çizimi. Blender modeli www/model/arac-tank.glb (araclar/blender/arac_tank.py), three.js ile
 // gizli bir WebGL tuvaline çizilir, oradan 2D oyun tuvaline basılır (uc-avci.js ile aynı yol). Tek örnek: oyunda tek tank vardır.
 // WebGL ya da GLB yoksa hazir=false kalır; arac.js kodla çizilmiş 2D yedeği kullanır.
 import * as THREE from './lib/three.module.min.js';
 
 const TUVAL = 384;     // gizli tuval kenarı (px). ARC2: ayrıntılı model; ekranda (≤ ~260 px) küçültülerek basılır, ince ayrıntı titremez
 // ARC2: palet evresi. arac.js paletFaz'ı 3,4 px'te bir artırır (= 3,4 / 1,3 model birimi yol). Tırnak aralığı
-// PALET_CEVRE / TIRNAK_SAY (araclar/blender/arac_tank.py: 2·48 + 2π·6, 30 tırnak); evre başına aralığın 1/3'ü kayar.
-const PALET_KAT = (3.4 / 1.3) / ((2 * 48 + 2 * Math.PI * 6) / 30 / 3);
+// PALET_CEVRE / TIRNAK_SAY (araclar/blender/arac_tank.py ARC4: 2·37 + 2π·7,9, 20 tırnak); evre başına aralığın 1/3'ü kayar.
+const PALET_KAT = (3.4 / 1.3) / ((2 * 37 + 2 * Math.PI * 7.9) / 20 / 3);
+const KAM_Y = 18;      // kameranın baktığı yükseklik (ARC4: model uzun, namlu ve kubbe dengelensin)
 const YARI = 50;       // ortografik kamera yarı genişliği (model birimi): gövde dönerken 64 uzunluk sığar
 let renderer = null, sahne = null, kamera = null, tuval = null;
 let model = null;       // yüklenen kök
@@ -43,7 +44,7 @@ function kur() {
   sahne.add(gunes);
   kamera = new THREE.OrthographicCamera(-YARI, YARI, YARI, -YARI, 0.1, 600);
   kamera.position.set(0, 100, 72); // yaklaşık 54° yukarıdan, önden
-  kamera.lookAt(0, 4, 0);
+  kamera.lookAt(0, KAM_Y, 0);
   kamera.updateProjectionMatrix();
   renderer.render(sahne, kamera);
   if (!renderer.getContext()) throw new Error('WebGL yok');
@@ -124,9 +125,9 @@ function ciz(ctx, cx, cy, olcek, d) {
     uygula(Object.assign(_durum, d));
     renderer.render(sahne, kamera);
     // Kamera 53° eğik: yer derinliği 0,8 ile kısalır; dikeyde 1,25 gererek oyunun üstten (düzgün oranlı) yer düzlemine oturtulur.
-    // Kök (model başlangıcı, yer) tuval merkezinin 4 birim altındadır (kamera lookAt y=4): 4 × 0,6 birim aşağıda görünür.
+    // Kök (model başlangıcı, yer) tuval merkezinin KAM_Y birim altındadır (kamera lookAt y=KAM_Y): KAM_Y × 0,6 birim aşağıda görünür.
     const kenar = 2 * YARI * olcek, yuks = kenar * 1.25;
-    ctx.drawImage(tuval, cx - kenar / 2, cy - yuks / 2 - 4 * 0.6 * 1.25 * olcek, kenar, yuks);
+    ctx.drawImage(tuval, cx - kenar / 2, cy - yuks / 2 - KAM_Y * 0.6 * 1.25 * olcek, kenar, yuks);
     return true;
   } catch (_) { hata = true; return false; }
 }

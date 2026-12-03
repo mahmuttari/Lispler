@@ -363,13 +363,13 @@ try {
     const adlar = j.nodes.map((n) => n.name);
     for (const a of ['tank', 'taret', 'namlu_ucu', 'egzoz', 'tekerlek_s0', 'tekerlek_d4', 'palet_s_f0', 'palet_s_f2', 'palet_d_f1']) assert.ok(adlar.includes(a), `düğüm ${a}`);
   });
-  sina('13) ARC2: tank ayrıntılı ama hafif (çizilen ≤ 25.000 üçgen, 8\'er tekerlek, kontur ve namlu ucu yerinde)', () => {
+  sina('13) ARC4 (TR01 tasarımı): tank ayrıntılı ama hafif (çizilen ≤ 25.000 üçgen, 5\'er tekerlek: avara + 3 yol + çekici, kontur ve namlu ucu yerinde)', () => {
     const jsonUz = glb.readUInt32LE(12); const j = JSON.parse(glb.slice(20, 20 + jsonUz).toString('utf8'));
     const ucgen = (mi) => j.meshes[mi].primitives.reduce((t, p) => t + j.accessors[p.indices].count / 3, 0);
     const cizilen = j.nodes.filter((n) => n.mesh !== undefined).reduce((t, n) => t + ucgen(n.mesh), 0);
     assert.ok(cizilen >= 12000 && cizilen <= 25000, `üçgen ${cizilen}`);
     const adlar = j.nodes.map((n) => n.name);
-    for (const ek of ['s', 'd']) for (let i = 0; i < 8; i++) assert.ok(adlar.includes(`tekerlek_${ek}${i}`), `tekerlek_${ek}${i}`);
+    for (const ek of ['s', 'd']) for (let i = 0; i < 5; i++) assert.ok(adlar.includes(`tekerlek_${ek}${i}`), `tekerlek_${ek}${i}`);
     assert.ok(adlar.some((a) => a.startsWith('kontur_govde')) && adlar.some((a) => a.startsWith('kontur_taret')), 'kontur');
     assert.ok(j.materials.some((m) => m.name === 'kontur'), 'kontur malzemesi');
     // namlu ucu oyunun sabitiyle aynı yerde (arac-3d.js namluUzun 38,3): taret düğümüne göre +X 38,3

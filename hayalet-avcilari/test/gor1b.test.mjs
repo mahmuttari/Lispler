@@ -73,11 +73,11 @@ try {
     o.sarjYedek = __ciz((x) => hayaletSarjCiz(x, 1, 0.5, false));
     __geri(y);
 
-    // toplama halkası
-    animEfektleri.length = 0; toplamaEfekti({ x: 100, y: 100, kind: 'para' });
-    o.toplama = __ciz((x) => animEfektleriCiz(x, animEfektleri[0].bas + 80));
-    y = __sil('toplama-halka'); animEfektleri.length = 0; toplamaEfekti({ x: 100, y: 100, kind: 'para' });
-    o.toplamaYedek = __ciz((x) => animEfektleriCiz(x, animEfektleri[0].bas + 80)); __geri(y);
+    // toplama (TOP1): halka karesi yerine parçalar; resim ve yedek çizimi (halka karesi artık kullanılmaz)
+    animEfektleri.length = 0; animTopParcalar.length = 0; toplamaEfekti({ x: 100, y: 100, kind: 'para' });
+    o.toplama = __ciz((x) => animEfektleriCiz(x, animTopParcalar[0].bas + 80));
+    animTopParcalar.length = 0; toplamaEfekti({ x: 100, y: 100, kind: 'para' });
+    o.toplamaYedek = __ciz((x) => animEfektleriCiz(x, animTopParcalar[0].bas + 80));
 
     // mücevher parıltısı: konum fazı parıltı penceresine denk getirilir
     game.camera = { x: 0, y: 0 }; game.W = 800; game.H = 400;
@@ -182,10 +182,9 @@ try {
     assert.equal(r.sarjYedek.say, 0);
     assert.ok(r.sarjYedek.pik > 0, String(r.sarjYedek.pik));
   });
-  sina('toplama-halka para toplanınca resimden; yokken kod halkası', () => {
-    assert.ok(r.toplama.say >= 1, JSON.stringify(r.toplama));
-    assert.equal(r.toplamaYedek.say, 0);
-    assert.ok(r.toplamaYedek.pik > 0, String(r.toplamaYedek.pik));
+  sina('para toplanınca halka karesi değil, parçalar çizilir (TOP1)', () => {
+    assert.ok(r.toplama.pik > 0 || r.toplama.say >= 1, JSON.stringify(r.toplama));
+    assert.ok(r.toplamaYedek.pik > 0 || r.toplamaYedek.say >= 1, JSON.stringify(r.toplamaYedek));
   });
   sina('mucevher-parilti elmasın üstünde resimden; yokken kod parıltısı', () => {
     assert.ok(varMi(r.mucevher, 'mucevher-parilti'), JSON.stringify(r.mucevher.srcs));

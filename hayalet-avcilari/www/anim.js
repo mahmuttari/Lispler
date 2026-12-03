@@ -268,13 +268,120 @@ function animEfektEkle(tur, x, y, secenek = {}) {
     ad: secenek.ad, sure: secenek.sure, boyut: secenek.boyut });
 }
 
+// ---- TOP1: para / elmas / zümrüt toplama efekti, küçük parçalardan (tek parça halka resmi bırakıldı) ----
+// Parçalar (PC03 paftası, www/gorsel/tp-<tür>-<1..6>): yumuşak ışıma (tp-isima), saçılan altın pul ve kıvılcım (tp-altin, tp-kivilcim)
+// ve 1-2 minik pırıltı (tp-parilti). Hareket kodla: her parça kendi yönünde ve hızında yavaşlayarak uçar, hafif yerçekimi, dönme, solarak
+// küçülme. Resim yüklenmediyse küçük yumuşak noktalar çizilir (yedek). Elmas mavi, zümrüt yeşil tonlu (TOPLA_RENK; kodla boyanır).
+// Rastgelelik efekt başına tohumludur (Math.random yok). Toplam parçacık en çok TOP_PARCA_SINIR; az harekette yalnız kısa ışıma.
+const TOP_PARCA_SINIR = 60;
+const animTopParcalar = [];
+let _topSayac = 0;
+const _topRast = (s) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const TOP_SPRITE = { isima: "tp-isima", altin: "tp-altin", kivilcim: "tp-kivilcim", parilti: "tp-parilti" };
+
+function animTopParcaEkle(o) {
+  while (animTopParcalar.length >= TOP_PARCA_SINIR) animTopParcalar.shift();
+  animTopParcalar.push(o);
+}
+
+function animToplamaParcalari(p, now = performance.now()) {
+  const renk = TOPLA_RENK[p.kind] || TOPLA_RENK.para;
+  const tohum = ++_topSayac * 7.31 + p.x * 0.013 + p.y * 0.017;
+  const r = (i) => _topRast(tohum + i * 3.77);
+  const az = animAzHareket();
+  // (a) çok hafif, düşük saydamlıkta yumuşak ışıma
+  animTopParcaEkle({ tur: "isima", x: p.x, y: p.y, bas: now, sure: az ? 0.3 : 0.4, renk, boyut: az ? 34 : 40, alfa: az ? 0.2 : 0.26,
+    ad: TOP_SPRITE.isima + "-" + (1 + Math.floor(r(0) * 6)), donus: 0, dh: 0 });
+  if (az) return;
+  // (b) 5-8 küçük parça: farklı yönlere, kendi hızında
+  const n = 5 + Math.floor(r(1) * 4);
+  for (let i = 0; i < n; i++) {
+    const aci = ((i + r(10 + i) * 0.7) / n) * Math.PI * 2 + r(2);
+    const hiz = 38 + r(20 + i) * 42;                 // px/sn
+    const kiv = i % 2 === 1;                         // tek sıra kıvılcım, çift sıra pul
+    animTopParcaEkle({ tur: "parca", x: p.x, y: p.y, bas: now, sure: 0.36 + r(30 + i) * 0.14, renk,
+      vx: Math.cos(aci) * hiz, vy: Math.sin(aci) * hiz - 14, boyut: 13 + r(40 + i) * 8, alfa: 0.85,
+      ad: (kiv ? TOP_SPRITE.kivilcim : TOP_SPRITE.altin) + "-" + (1 + Math.floor(r(50 + i) * 6)),
+      donus: r(60 + i) * 6.28, dh: (r(70 + i) - 0.5) * 9 });
+  }
+  // (c) 1-2 minik yıldız pırıltısı
+  const y = 1 + Math.floor(r(3) * 2);
+  for (let i = 0; i < y; i++) {
+    const aci = r(80 + i) * 6.28, d = 8 + r(90 + i) * 12;
+    animTopParcaEkle({ tur: "parilti", x: p.x + Math.cos(aci) * d, y: p.y + Math.sin(aci) * d - 4, bas: now + r(100 + i) * 90, sure: 0.34,
+      renk, boyut: 12 + r(110 + i) * 5, alfa: 0.7, ad: TOP_SPRITE.parilti + "-" + (1 + Math.floor(r(120 + i) * 6)), donus: 0, dh: 0 });
+  }
+}
+
+// Altın sprite'ı elmas/zümrüt için kodla boyar (önbellekli; boyama başarısız olursa özgün resim)
+const _topBoya = new Map();
+function animTopBoyali(im, ad, renk) {
+  if (renk === TOPLA_RENK.para) return im;
+  const an = ad + "|" + renk;
+  let c = _topBoya.get(an);
+  if (c === undefined) {
+    try {
+      c = document.createElement("canvas"); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+      const x = c.getContext("2d");
+      x.drawImage(im, 0, 0);
+      x.globalCompositeOperation = "source-atop";
+      x.fillStyle = `rgba(${renk}, 0.72)`;
+      x.fillRect(0, 0, c.width, c.height);
+    } catch (e) { c = null; }
+    _topBoya.set(an, c);
+  }
+  return c || im;
+}
+
+function animTopParcaCiz(ctx, e, now) {
+  const t = (now - e.bas) / 1000, k = t / e.sure;
+  if (k < 0 || k >= 1) return;
+  const im = typeof gorsel === "function" ? gorsel(e.ad) : null;
+  ctx.save();
+  if (e.tur === "isima") {
+    const b = e.boyut * (0.55 + 0.75 * animYumusak(k));
+    ctx.globalAlpha = e.alfa * Math.pow(1 - k, 1.6);
+    if (im) { const bi = animTopBoyali(im, e.ad, e.renk); resmiKutuyaCiz(ctx, bi, e.x - b / 2, e.y - b / 2, b, b); }
+    else {
+      const g = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, b / 2);
+      g.addColorStop(0, `rgba(${e.renk}, 0.55)`); g.addColorStop(0.5, `rgba(${e.renk}, 0.2)`); g.addColorStop(1, `rgba(${e.renk}, 0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, b / 2, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (e.tur === "parca") {
+    const sd = 3.2;                                           // sürtünme: hız üstel yavaşlar
+    const yol = (1 - Math.exp(-sd * t)) / sd;
+    const px = e.x + e.vx * yol, py = e.y + e.vy * yol + 0.5 * 80 * t * t; // hafif yerçekimi (80 px/sn²)
+    const b = e.boyut * (1 - 0.55 * k);
+    ctx.globalAlpha = e.alfa * Math.min(1, (1 - k) * 1.6);
+    ctx.translate(px, py); ctx.rotate(e.donus + e.dh * t);
+    if (im) { const bi = animTopBoyali(im, e.ad, e.renk); resmiKutuyaCiz(ctx, bi, -b / 2, -b / 2, b, b); }
+    else {
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, b * 0.45);
+      g.addColorStop(0, `rgba(${e.renk}, 0.9)`); g.addColorStop(1, `rgba(${e.renk}, 0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, b * 0.45, 0, Math.PI * 2); ctx.fill();
+    }
+  } else {
+    const s = Math.sin(k * Math.PI), b = e.boyut * (0.5 + 0.6 * s);
+    ctx.globalAlpha = e.alfa * s;
+    ctx.translate(e.x, e.y); ctx.rotate(0.4 * k);
+    if (im) { const bi = animTopBoyali(im, e.ad, e.renk); resmiKutuyaCiz(ctx, bi, -b / 2, -b / 2, b, b); }
+    else { ctx.fillStyle = `rgba(${e.renk}, 0.85)`; animYildiz(ctx, 0, 0, b * 0.38); }
+  }
+  ctx.restore();
+}
+
+function animTopParcalariCiz(ctx, now) {
+  for (let i = animTopParcalar.length - 1; i >= 0; i--) {
+    const e = animTopParcalar[i];
+    if ((now - e.bas) / 1000 >= e.sure) { animTopParcalar.splice(i, 1); continue; }
+    animTopParcaCiz(ctx, e, now);
+  }
+}
+
 function toplamaEfekti(p) {
   if (!p) return;
-  // Para/elmas/zümrüt: altın toplama halkası (N13) hazırsa o, değilse renkli halka
-  if ((p.kind === "para" || p.kind === "elmas" || p.kind === "zumrut") && typeof animHazir === "function" && animHazir("toplama-halka")) {
-    animEfektEkle("kare", p.x, p.y, { ad: "toplama-halka", sure: 0.35, boyut: 70 });
-    return;
-  }
+  // Para/elmas/zümrüt: küçük parçalardan yumuşak efekt (TOP1); resimler yüklenmediyse parçalar kod noktalarıyla çizilir
+  if (p.kind === "para" || p.kind === "elmas" || p.kind === "zumrut") { animToplamaParcalari(p); return; }
   // Kalp ve güç yıldızı: ChatGPT toplama kareleri (N13) hazırsa onlar, değilse renkli halka
   const ad = p.kind === "kalp" ? "kalp-topla" : p.kind === "guc" ? "yildiz-topla" : null;
   if (ad && typeof animHazir === "function" && animHazir(ad)) { animEfektEkle("kare", p.x, p.y, { ad, sure: 0.45, boyut: 52 }); return; }
@@ -282,6 +389,7 @@ function toplamaEfekti(p) {
 }
 
 function animEfektleriCiz(ctx, now = performance.now()) {
+  animTopParcalariCiz(ctx, now);
   for (let i = animEfektleri.length - 1; i >= 0; i--) {
     const e = animEfektleri[i];
     const sure = e.tur === "dalga" ? ANIM.dalgaSn : e.tur === "kare" ? (e.sure || 0.4) : ANIM.toplaSn;

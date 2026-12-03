@@ -78,7 +78,7 @@ try {
     const sxs = []; for (let t = 0; t < 2000; t += 40) sxs.push(paraDonusu(T + t, 10).sx);
     o.para = { en: Math.min(...sxs), ec: Math.max(...sxs) };
     animEfektleri.length = 0;
-    toplamaEfekti({ kind: 'elmas', x: 10, y: 10 });
+    toplamaEfekti({ kind: 'kalp', x: 10, y: 10 }); // TOP1: para/elmas/zümrüt artık parçalı (top1.test.mjs); kalp eski yolda
     // N13: an-elmas/toplama-halka kareleri yüklüyse efekt ChatGPT kare efektidir (tur 'kare', renk alanı yok); yoksa renkli halka
     o.topla = { sayi: animEfektleri.length, renk: animEfektleri[0] && animEfektleri[0].renk, tur: animEfektleri[0] && animEfektleri[0].tur, ad: animEfektleri[0] && animEfektleri[0].ad };
     const cv = document.createElement('canvas'); const c = cv.getContext('2d');
@@ -109,8 +109,8 @@ try {
   sina('para döner (kenardan görünüşte incelir)', () => { assert.ok(r.para.en < 0.3 && r.para.ec > 0.95, JSON.stringify(r.para)); });
   sina('toplanınca renkli halka açılır ve süresi bitince silinir; liste taşmaz', () => {
     assert.equal(r.topla.sayi, 1);
-    if (r.topla.tur === 'kare') assert.equal(r.topla.ad, 'toplama-halka'); // kare efekti: ad var, süresi bitince silinir
-    else { assert.equal(r.topla.tur, 'topla'); assert.equal(r.topla.renk, '96, 165, 250'); }
+    if (r.topla.tur === 'kare') assert.equal(r.topla.ad, 'kalp-topla'); // kare efekti: ad var, süresi bitince silinir
+    else { assert.equal(r.topla.tur, 'topla'); assert.equal(r.topla.renk, '239, 68, 68'); }
     assert.equal(r.toplaSurer, 1); assert.equal(r.toplaBitti, 0); assert.ok(r.tavan <= 61, String(r.tavan));
   });
   sina('avcı dururken nefes alır, yürürken almaz', () => { assert.equal(r.nefes.dur, true); assert.equal(r.nefes.yuru, 0); });

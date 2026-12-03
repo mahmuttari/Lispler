@@ -1,4 +1,4 @@
-# Hayalet Avcıları: Patlamada zemine göre savrulan parçalar için ChatGPT istem paketi (PC01-PC02)
+# Hayalet Avcıları: Patlamada zemine göre savrulan parçalar için ChatGPT istem paketi (PC01-PC03)
 
 Hazırlandı: 2 Aralık 2026 (BOM2). Kullanıcının isteği: *"Bomba patlama efekti parçalı resimlerden oluşsun; mesela zeminden, o zemine göre
 materyaller etrafa uçuşsun; zırhlar vs. etrafa saçılsın."*
@@ -96,4 +96,47 @@ grey ash piece; 18 a small chunk of dark volcanic rock with glowing orange edges
 ROW 4 (cells 19-24), FOREST FLOOR: 19 a single green leaf with a visible midrib; 20 a short brown twig branch piece with a small
 side shoot; 21 a small brown pine cone; 22 a red-orange autumn leaf; 23 a small tight group of three green leaves; 24 a small tuft of
 dark pine needles with a bit of moss.
+```
+
+### PC03: Altın toplama parçaları (saydam, 6 × 4)
+
+Hazırlandı: 3 Aralık 2026 (TOP1). Kullanıcının isteği: *"Altını topladıktan sonra oluşan efekti biraz daha soft hale getirelim. Çok fazla
+belirginleşiyor ve yine tek parça halinde bir görsel. Onu parçalayalım."* Para, elmas ve zümrüt toplanınca tek parça halka yerine bu
+küçük parçalar saçılır (hareket kodla: yön, yavaşlama, dönme, solma; elmas ve zümrüt için kodla mavi ve yeşile boyanır). Çıktı:
+`www/gorsel/tp-<tür>-<1..6>.webp` (tür: altin, kivilcim, isima, parilti), uzun kenar 96 px. Kesim: `python3 araclar/gorsel_kes.py --ek PC03`.
+
+Satırlar (yukarıdan aşağı): 1 altın pul ve kırıntılar, 2 altın kıvılcım damlaları, 3 yumuşak ışıma lekeleri, 4 minik pırıltılar.
+Her satır soldan sağa 6 parça. Üretim: `CODEX_ISTEM=CHATGPT-ISTEMI-PARCA.md CODEX_CIKIS=<kök>/hayalet-avcilari/gorsel/hamparca python3 araclar/codex_gorsel.py PC03`
+
+Ekler: `www/gorsel/esya-bomba.webp`, `www/gorsel/efekt-parilti-kucuk.webp`, `www/gorsel/an-toplama-halka-2.webp`.
+
+```
+STYLE FOR THIS SHEET: match the attached game art loosely: the same cute, soft, hand-painted cartoon look of a premium casual children's
+game, but these are TINY, DELICATE, SOFT effect particles, not chunky objects: gentle, light, airy. One soft light from the UPPER LEFT.
+Original art only: no existing game's, film's or brand's art.
+
+Sheet PC03: TINY GOLD SPARKLE PARTICLES SCATTERED WHEN A GAME COIN IS COLLECTED, for a children's video game (2D illustrated sprite art;
+fun, cheerful, subtle). TRANSPARENT background everywhere outside the objects. No ground, no cast shadows, no text, no letters, no
+numbers, no logos, no people, no grid lines, no frames, no borders. Colour: warm golden yellow and soft amber only, with a few pale
+cream-yellow highlights. NO pure white filled shapes, NO hard black outlines, NO full circles or rings with hard edges.
+
+LAYOUT (very important: the sheet is cut by a machine). The 1536 x 1024 image is an INVISIBLE grid of 6 COLUMNS x 4 ROWS (each cell
+256 px). All 24 cells are filled. Each cell holds exactly ONE small particle, centred exactly in the middle of its cell, filling about
+45 percent of the cell, with at least 24 px of empty transparent space on every side. Particles never touch, never overlap and never
+cross into a neighbouring cell. Every particle is clearly different from its row neighbours and readable at a tiny size.
+
+ROW 1 (cells 1-6), GOLD FLAKES: 1 a small thin curved gold foil flake; 2 a tiny irregular gold glitter chip with one bright edge;
+3 a small diamond-shaped gold sequin; 4 a tiny crescent-shaped gold flake; 5 a small triangular gold glitter shard; 6 a tiny rounded
+gold petal-shaped flake. Soft, thin, lightly shaded gold with a delicate lighter rim, a very thin darker-gold edge at most.
+ROW 2 (cells 7-12), GOLD SPARKS: 7 a small elongated teardrop-shaped golden spark with a soft tail; 8 a tiny short golden streak with
+a glowing head; 9 a small round golden dot with a soft fading edge; 10 a small slim golden spark shaped like a leaf; 11 a tiny comma-
+shaped golden spark; 12 a small soft golden ember dot with a faint trail. Edges fade softly into transparency.
+ROW 3 (cells 13-18), SOFT GLOW SPOTS: 13 a soft round warm golden glow, brightest in the middle and fading smoothly to fully
+transparent at the edge; 14 a soft oval golden glow; 15 a very faint wide amber haze blob; 16 a small soft glow with a slightly
+brighter cream-yellow core; 17 a soft golden glow stretched slightly diagonal; 18 a tiny soft round golden glow. No hard edge anywhere,
+no outline, no ring; low opacity, gentle.
+ROW 4 (cells 19-24), TINY TWINKLES: 19 a small four-pointed golden twinkle star with thin slender points; 20 a tiny eight-pointed
+sparkle with two long and two short points; 21 a small plus-shaped golden glint with a soft glow; 22 a very small diamond-shaped
+golden twinkle; 23 a tiny five-pointed golden star with rounded soft tips; 24 a small four-pointed twinkle slightly tilted with a faint
+glow. Delicate, thin, soft.
 ```

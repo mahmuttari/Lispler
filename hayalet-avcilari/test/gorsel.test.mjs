@@ -132,7 +132,7 @@ try {
     animEfektleri.length = 0; animEfektEkle('kare', 50, 50, { ad: 'vurus', sure: 0.3, boyut: 30, now: 1000 });
     say = 0; animEfektleriCiz(x, 1100); o.kareEfekt = say; animEfektleriCiz(x, 1500); o.kareBitti = animEfektleri.length;
     // Toplama: kalp ve yıldızda kare efekti, parada toplama halkası karesi
-    toplamaEfekti({ kind: 'kalp', x: 0, y: 0 }); toplamaEfekti({ kind: 'para', x: 0, y: 0 });
+    toplamaEfekti({ kind: 'kalp', x: 0, y: 0 }); toplamaEfekti({ kind: 'para', x: 0, y: 0 }); // para: TOP1 parçalı (animTopParcalar), kare efekti eklemez
     o.toplama = animEfektleri.map((e) => e.tur + (e.ad ? ':' + e.ad : '')); animEfektleri.length = 0;
     // Atıcı: şarjda küre karesi (2-5), dururken 1
     const g = { x: 0, y: 0, hp: 2, maxHp: 2, size: 40, isShooter: true, canShoot: true, fireRate: 2400, nextShot: performance.now() + 100000, __dogus: -1e9 };
@@ -146,7 +146,7 @@ try {
   });
   sina('ölen hayalet ve boss "puf" kareleriyle; Dünya Turu bossu kodla', () => { assert.equal(an.puf, true); assert.equal(an.bossYenilgi, true); assert.equal(an.turBossu, false); });
   sina('efekt kareleri çizilir, süresi bitince silinir; kalpte toplama karesi, parada toplama halkası karesi', () => {
-    assert.equal(an.kareEfekt, 1); assert.equal(an.kareBitti, 0); assert.deepEqual(an.toplama, ['kare:kalp-topla', 'kare:toplama-halka']); // para: ChatGPT toplama halkası (R05)
+    assert.equal(an.kareEfekt, 1); assert.equal(an.kareBitti, 0); assert.deepEqual(an.toplama, ['kare:kalp-topla']); // para: TOP1 parçalı efekt, halka karesi yok
   });
   sina('atıcı hayalet kare kare çizilir', () => { assert.ok(an.atici >= 1, String(an.atici)); });
   sina('hayaletin can kademesi rengi ve donma rengi resimde de görünür; renkli kopya önbellekte', () => {

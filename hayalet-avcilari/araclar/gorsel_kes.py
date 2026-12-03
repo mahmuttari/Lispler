@@ -2405,7 +2405,9 @@ PARCA_BOYUT = 96
 PARCA_PAFTALAR = {
     'PC01': ['cimen', 'tas', 'kum', 'kar'],
     'PC02': ['tahta', 'su', 'kul', 'orman'],
+    'PC03': ['altin', 'kivilcim', 'isima', 'parilti'],  # TOP1: altın toplama parçaları (tp-<tür>-<n>)
 }
+PARCA_ONEK = {'PC03': 'tp'}  # varsayılan 'pp'
 
 
 def zemin_parca_paftalari(liste):
@@ -2430,7 +2432,7 @@ def zemin_parca_paftalari(liste):
             sahip.setdefault((min(3, int(cy // 256)), min(5, int(cx // 256))), []).append(k)
         for r, tur in enumerate(turler):
             for c in range(6):
-                ad = f'pp-{tur}-{c + 1}'
+                ad = f'{PARCA_ONEK.get(pafta, "pp")}-{tur}-{c + 1}'
                 if not sahip.get((r, c)):
                     sys.exit(f'{pafta} {ad}: hücre boş: paftayı yeniden ürettir')
                 maske = np.isin(etiket, sahip[(r, c)])

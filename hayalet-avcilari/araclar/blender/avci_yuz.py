@@ -12,6 +12,7 @@ API (hepsi parametreli; varsayılanlar Kinkin ölçüsündedir, ~95 birim boy):
         .kur(ad, mat, eklem, seg=52, halka=34, yogun=-0.3) -> nesne
   burun(kafa, y, boy=1.0)                         küçük, yüze kaynaşmış burun (kafa.cikinti ile; ayrı top değil)
   goz(kafa, x, y, yon, rx, ry, eklem, ...)       katmanlı göz parçaları (ozel=True): A.ozel_birlestir ile goz_sag/goz_sol yapılır
+                                                  kirpik_ucu=False (varsayılan, erkek): kapakta dışa kalkık kirpik kanadı yok
   kas(kafa, yon, yol, eklem, r0=0.85, ...)       kalın, dışa incelen, kabarık kaş (yol: iç uçtan dış uca (x, y); x yönle çarpılır)
   agiz(kafa, yol, eklem, rf=None, ...)            incelip kalınlaşan ağız çizgisi (yol: (x, y) soldan sağa)
   kulak(kafa, yon, y, eklem, boy=6.4, en=3.6, ...) iç kıvrımlı kulak (kepçe + kıvrık kenar + iç kıvrım)
@@ -246,10 +247,12 @@ def burun(kafa, y, boy=1.0, x=0.0):
 
 # ---------------------------------------------------------------- göz
 def goz(kafa, x, y, yon, eklem, rx=2.1, ry=2.55, kapak=0.74, kapak_egim=0.10, iris=(0.80, 0.90), iris_kay=(0.0, -0.06),
-        bombe=0.42, gom=-0.22, on_karisim=0.45, cukur=0.42, kapak_r=0.36, kirpik_uc=0.55, alt_kapak=True,
+        bombe=0.42, gom=-0.22, on_karisim=0.45, cukur=0.42, kapak_r=0.36, kirpik_ucu=False, kirpik_uc=0.55, alt_kapak=True,
         mat_beyaz='goz_beyaz', mat_iris='goz_iris', mat_iris_acik='iris_acik', mat_bebek='goz_bebek', mat_kapak='goz_kapak'):
     """Katmanlı göz. (x, y) göz merkezi yüzeyde; yon +1 (+X gözü) / -1. rx, ry açıklığın yarı en/boyu.
     kapak: üst kapak çizgisinin yüksekliği (ry oranı; üstü kesilir), kapak_egim: dış uç yükselmesi.
+    kirpik_ucu: True ise üst kapağın dış ucuna yukarı kalkan kirpik kanadı eklenir (kadın karakterler; kirpik_uc yüksekliği).
+    False (varsayılan, erkek): kapak kalın, düz-hafif kavisli biter, dış uçta kalkış yok.
     Dönüş: (parçalar, merkez). Parçalar ozel=True; çağıran A.ozel_birlestir(parcalar, 'goz_sag', merkez) yapar.
     cukur > 0 ise kafaya göz çukuru ekler (kafa.kur'dan ÖNCE çağrılmalı)."""
     if cukur:
@@ -324,24 +327,30 @@ def goz(kafa, x, y, yon, eklem, rx=2.1, ry=2.55, kapak=0.74, kapak_egim=0.10, ir
     for (pu, pv, r_) in ((yon * 0.36 * ix, 0.30 * iy, 0.30 * rx), (-yon * 0.32 * ix, -0.42 * iy, 0.14 * rx)):
         par.append(mercek('parilti', cevre(iu + pu, iv + pv, r_, r_ * 1.12, kes=False, m=12), lambda u, v: skl(u, v) + 0.18,
                           lambda u, v: skl(u, v) + 0.0, mat_beyaz, 2))
-    # üst kapak / kirpik çizgisi: iç köşeden dış köşeye, dış uçta hafif kalkık
+    # üst kapak / kirpik çizgisi: iç köşeden dış köşeye (kirpik_ucu ile dış uçta kalkık kanat)
     yol = []
     m = 9
+    s_dis = 0.97 if kirpik_ucu else 0.93
     for i in range(m):
-        s = -0.97 + 1.94 * i / (m - 1)              # iç (-) -> dış (+)
+        s = -0.95 + (0.95 + s_dis) * i / (m - 1)    # iç (-) -> dış (+)
         u = yon * s * rx
         ust = ry * math.sqrt(max(0.0, 1 - s * s))
         v = min(lid(u), ust) + 0.12
         yol.append(dunya(u, v, gom + bombe * 0.35 + 0.18))
-    u_dis = yon * rx * 1.18
-    yol.append(dunya(u_dis, lid(yon * rx) * 0.55 + ry * 0.12 + kirpik_uc * 0.6, gom + 0.25))
+    if kirpik_ucu:
+        u_dis = yon * rx * 1.18
+        yol.append(dunya(u_dis, lid(yon * rx) * 0.55 + ry * 0.12 + kirpik_uc * 0.6, gom + 0.25))
     rk = kapak_r
 
     def rf_kapak(t):
         bas = min(1.0, math.sqrt(t / 0.08 + 1e-6))
-        govde = 0.45 + 0.55 * math.sin(math.pi * min(1.0, t / 0.86) * 0.5) ** 0.7
-        uc = math.sqrt(max(0.0, 1 - ((t - 0.80) / 0.20) ** 2)) if t > 0.80 else 1.0
-        return rk * bas * govde * max(uc, 0.18)
+        if kirpik_ucu:
+            govde = 0.45 + 0.55 * math.sin(math.pi * min(1.0, t / 0.86) * 0.5) ** 0.7
+            uc = math.sqrt(max(0.0, 1 - ((t - 0.80) / 0.20) ** 2)) if t > 0.80 else 1.0
+            return rk * bas * govde * max(uc, 0.18)
+        govde = 0.55 + 0.45 * math.sin(math.pi * min(1.0, t / 0.6) * 0.5) ** 0.8      # içte ince, ortadan dışa kalın
+        uc = math.sqrt(max(0.0, 1 - ((t - 0.88) / 0.12) ** 2)) if t > 0.88 else 1.0     # dış uç yuvarlak, kalkışsız
+        return rk * bas * govde * max(uc, 0.45)
     par.append(tup2('kapak', yol, rf_kapak, mat_kapak, eklem, yan_f=lambda p, t: Vv, genis=1.0, yassi=0.55, n=16, kenar=6, ozel=True))
     if alt_kapak:
         yol = []

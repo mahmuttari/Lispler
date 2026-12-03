@@ -11128,6 +11128,7 @@ function render() {
   // BAL3: patlama yanık/krater izi YALNIZ zemin katmanındadır: zemin dokusundan hemen sonra, yollar/su/köprü/bina/engel/toplanabilir/
   // karakter/hayalet/mermi hepsinden ÖNCE çizilir (hiçbirini örtmez). Soluk (alfa <= 0,45), birkaç sn'de söner (anim-ek.js).
   if (typeof aePatlamaZeminCiz === "function") aePatlamaZeminCiz(ctx, performance.now()); // PTL2: patlamanın yanık izi
+  if (typeof aracZeminCiz === "function") aracZeminCiz(ctx); // ARC1: palet izi, yanık leke, şok halkası (bomba iziyle aynı zemin katmanı; hiçbir şeyi örtmez)
 
   // Engeller: su, diken, lav, duvar ve objeler — eğri hatlı, temaya özel, önbellekli (engeller.js)
   if (typeof zeminKatmaniCiz === "function") zeminKatmaniCiz(ctx); // zemin yolları (zemin-katmani.js)
@@ -11144,7 +11145,6 @@ function render() {
   if (typeof hayvanlariCiz === "function") hayvanlariCiz(ctx, "arka"); // HAY1: gezen hayvanlar (hayvanlar.js)
   timsahlariCiz(ctx); // sudaki timsahlar (timsah.js)
   calilariCiz(ctx);   // saklanma çalıları (cali.js)
-  if (typeof aracZeminCiz === "function") aracZeminCiz(ctx); // ARC1: palet izi, yanık leke, şok halkası (yer katmanı: altın, hayalet ve oyuncuyu örtmez)
 
   // Toplanabilirler
   for (const p of game.pickups) drawPickup(ctx, p);

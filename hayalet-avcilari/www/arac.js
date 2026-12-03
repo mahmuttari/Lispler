@@ -443,7 +443,7 @@ function aracPatlat() {
   if (typeof hayaletItmeUygula === "function") { try { hayaletItmeUygula(px, py, ARAC.PATLAMA_R, "bomba"); } catch (_) {} }
   // 3) görsel ve ses
   aracFx.sok.push({ x: px, y: py, t: 0, omur: azH ? 0.5 : 0.85, r: ARAC.PATLAMA_R * 1.25, ince: false });
-  aracFx.yanik.push({ x: px, y: py, t: 0, omur: 26, boy: ARAC.PATLAMA_R * 1.15 });
+  aracFx.yanik.push({ x: px, y: py, t: 0, omur: 10, boy: ARAC.PATLAMA_R * 1.15 }); // bomba izi kuralı: 10 sn, son 4 sn solar, alfa ≤0,45
   aracFx.parlama.push({ x: px, y: py, t: 0, omur: azH ? 0.2 : 0.3 });
   aracFx.ates.push({ tur: "top", x: px, y: py, t: 0, omur: azH ? 1.0 : 1.55, olcek: 1 });
   if (!azH) {
@@ -545,7 +545,7 @@ function aracZeminCiz(ctx) {
   ctx.save();
   for (const e of F.yanik) {
     if (!gor(e.x, e.y, 260)) continue;
-    const a = Math.min(1, e.t / 0.12) * 0.88 * Math.max(0, 1 - Math.pow(e.t / e.omur, 2));
+    const a = Math.min(1, e.t / 0.12) * 0.45 * Math.max(0, Math.min(1, (e.omur - e.t) / 4));
     if (!aracSprite(ctx, "arac-yanik", e.x, e.y + 4, e.boy * 1.75, a, 0)) {
       ctx.globalAlpha = a * 0.6; ctx.fillStyle = "#1f1308"; ctx.beginPath(); ctx.ellipse(e.x, e.y + 4, e.boy * 0.8, e.boy * 0.62, 0, 0, 6.283); ctx.fill();
     }

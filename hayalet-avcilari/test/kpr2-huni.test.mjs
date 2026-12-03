@@ -125,6 +125,18 @@ try {
       }
     });
   }
+  // Dağınık kıyı (LAV3a): köprünün yanındaki kara ağızdan 40 px'ten derine girebiliyor; huni o cebe kadar uzanmalı
+  const kiyi = await p.evaluate(() => {
+    const o = [];
+    for (const L of [1, 3]) for (const dikey of [false, true]) {
+      const k = __gol(L, dikey); if (!k) continue;
+      for (const g of kopruAgizlari(k, game.player.r)) o.push(kopruKiyiDerinligi(k, g));
+    }
+    return o;
+  });
+  sina(`a) dağınık kıyı: en derin kara cebi ${Math.max(...kiyi)} px (40 px'ten derin cepler de yukarıdaki yaklaşmalarda geçildi)`, () => {
+    assert.ok(Math.max(...kiyi) > 40, `kıyı derinlikleri ${kiyi.join(',')}`);
+  });
   sina('d) hiçbir karede suya ya da kuleye girilmez (yeni, bütün yaklaşmalar)', () => {
     assert.equal(yeni.reduce((s, r) => s + r.ihlal, 0), 0);
   });

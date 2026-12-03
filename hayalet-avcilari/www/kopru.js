@@ -127,18 +127,43 @@ const KOPRU_HUNI = {
   uzun: 120,    // huninin dış uzunluğu (px)
   oran: 2.5,    // dış genişlik / ağız genişliği
   cikis: 48,    // çıkış ağzından geriye doğru bölge (px)
-  iceri: 40,    // giriş bölgesinin ağızdan köprü içine uzanan payı (px): suyun kıyısı ağızdan ~12-30 px içeride
+  iceri: 40,    // giriş bölgesinin ağızdan köprü içine en az uzanan payı (px); dağınık kıyıda kopruIceriPayi derine uzatır
   agirlik: 0.97, // ağızdaki en çok büküm oranı (1 = tam hedef yönü)
   cosAlt: 0.2,  // köprüye doğru bileşen (cos) bunun altında etki yok
   cosUst: 0.5,  // bunun üstünde tam etki; arası yumuşak geçiş
   hedefIc: 40,  // yönelinen nokta: ağızdan köprünün içine bu kadar (px)
   sicrama: 14,  // köşe kurtarmada en çok yanal kaydırma (px)
   kurtar: 0.25, // adımın bundan azı ilerlediyse köşe kurtarma
+  kiyiTara: 120, // dağınık kıyı (LAV3a): ağızdan köprü içine en çok bu kadar kara aranır (px)
 };
 
 function kopruKapaliMi(k) { return k.sira != null && !!game.kopruAcik && !game.kopruAcik[k.sira]; }
 
 function kopruYumusak(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); }
+
+// Dağınık kıyı (LAV3a): suyun kenarı girintili olduğundan köprünün iki yanındaki kara, ağızdan 20-80 px içeri girebilir.
+// Ağzın içinde, şeridin yanında (|e| serbest..huni ağzı) son kara noktasının derinliği (px, >= 0). Köprü başına bir kez ölçülür.
+function kopruKiyiDerinligi(k, g) {
+  const ad = g.dis < 0 ? "_kiyiA" : "_kiyiB";
+  if (k[ad] && k[ad].su === game.waters && k[ad].sm === g.sm) return k[ad].d;
+  let enDerin = 0;
+  if (typeof collidesWaters === "function") {
+    const hm = Math.max(g.h * 2.5, KOPRU.kalin / 2);
+    for (let d = 4; d <= KOPRU_HUNI.kiyiTara; d += 4) {
+      const s = g.sm - g.dis * d;
+      for (let e = g.h + 2; e <= hm; e += 4) {
+        const kara = (x, y) => !collidesWaters(x, y, 1);
+        const p1 = k.yatay ? kara(s, k.c + e) : kara(k.c + e, s);
+        const p2 = k.yatay ? kara(s, k.c - e) : kara(k.c - e, s);
+        if (p1 || p2) { enDerin = d; break; }
+      }
+    }
+  }
+  k[ad] = { su: game.waters, sm: g.sm, d: enDerin };
+  return enDerin;
+}
+// Giriş bölgesinin ağızdan köprü içine uzanan payı: en az KOPRU_HUNI.iceri, kıyı daha derindeyse oraya kadar (+ oyuncu yarıçapı payı)
+function kopruIceriPayi(k, g, r) { return Math.max(KOPRU_HUNI.iceri, kopruKiyiDerinligi(k, g) + (r || 0) * 0.5 + 6); }
 
 // k köprüsünün iki ağzı: sm = ağzın eksen koordinatı (dar uç), dis = dışa yön (-1 ya da +1), h = yürünebilir yarı genişlik
 function kopruAgizlari(k, r) {
@@ -168,13 +193,15 @@ function kopruHuniYonu(o, dx, dy) {
       const dis = (dx * ax + dy * ay) / boy * g.dis; // adımın dışa bileşeni (cos)
       let w, hedefYon;
       const hm = Math.max(g.h * 2.5, KOPRU.kalin / 2);
-      if (d >= -H.iceri && d <= H.uzun && dis < 0) { // giriş: köprüye doğru yürüyor (suyun kıyısına kadar içeride de)
+      const iceri = kopruIceriPayi(k, g, o.r);
+      const yanCep = d < 0 && Math.abs(e) > g.h; // ağzın içinde, şeridin yanındaki kara cebi (dağınık kıyı)
+      if (d >= -iceri && d <= H.uzun && dis < 0) { // giriş: köprüye doğru yürüyor (suyun kıyısına kadar içeride de)
         const cos = -dis;
         const hw = hm * (1 + (H.oran - 1) * Math.max(0, d) / H.uzun);
         const oran = Math.abs(e) / hw;
         w = H.agirlik * kopruYumusak((cos - H.cosAlt) / (H.cosUst - H.cosAlt)) * (1 - kopruYumusak((oran - 1) / 0.35)) * (1 - 0.35 * Math.max(0, d) / H.uzun);
         hedefYon = -g.dis;
-      } else if (d < 0 && d >= -H.cikis) { // çıkış: köprüden ağza doğru yürüyor
+      } else if (d < 0 && d >= -H.cikis && !yanCep) { // çıkış: köprüden ağza doğru yürüyor
         const cos = dis;
         const oran = Math.abs(e) / hm;
         w = H.agirlik * kopruYumusak((cos - H.cosAlt) / (H.cosUst - H.cosAlt)) * (1 - kopruYumusak((oran - 0.9) / 0.3)) * (1 + d / H.cikis);
@@ -182,7 +209,9 @@ function kopruHuniYonu(o, dx, dy) {
       } else continue;
       if (!(w > 1e-4)) continue;
       // Hedef: orta çizgide, ağızdan hedefYon yönünde hedefIc ileride
-      const hs = g.sm + hedefYon * (hedefYon === -g.dis ? Math.max(H.hedefIc, 40 - d) : H.hedefIc); // giriş: oyuncunun hep önünde
+      // Yan cepte hedef aynı eksen konumunda orta çizgi: yanlamasına şeride (önündeki nokta kıyıya bindirir)
+      const hs = yanCep && hedefYon === -g.dis ? s
+        : g.sm + hedefYon * (hedefYon === -g.dis ? Math.max(H.hedefIc, 40 - d) : H.hedefIc); // giriş: oyuncunun hep önünde
       const tx = k.yatay ? hs : k.c, ty = k.yatay ? k.c : hs;
       const a0 = Math.atan2(dy, dx);
       let fark = Math.atan2(ty - o.y, tx - o.x) - a0;
@@ -241,10 +270,10 @@ function kopruAgizHedefi(o, dx, dy) {
       const s = k.yatay ? o.x : o.y, e = (k.yatay ? o.y : o.x) - k.c;
       const d = (s - g.sm) * g.dis;
       const cos = -(dx * ax + dy * ay) / boy * g.dis;
-      if (d < -H.iceri || d > H.uzun * 0.8 || cos <= H.cosAlt) continue;
+      if (d < -kopruIceriPayi(k, g, o.r) || d > H.uzun * 0.8 || cos <= H.cosAlt) continue;
       if (Math.abs(e) > Math.max(g.h, KOPRU.kalin / 2) * (1 + (H.oran - 1) * Math.max(0, d) / H.uzun) + 12) continue;
       // ağız ağzında merkez çizgiye doğru; ağza henüz varmadıysa ağız noktasına, varmışsa köprü içine
-      const hs = g.sm - g.dis * (d > 6 ? 6 : H.hedefIc);
+      const hs = d < 0 && Math.abs(e) > g.h ? s : g.sm - g.dis * (d > 6 ? 6 : H.hedefIc); // yan cepte: yanlamasına
       const yu = e > 0 ? -1 : 1; // orta çizgiye doğru yanal birim
       return k.yatay ? { x: hs, y: k.c, ux: 0, uy: yu, e, h: g.h } : { x: k.c, y: hs, ux: yu, uy: 0, e, h: g.h };
     }

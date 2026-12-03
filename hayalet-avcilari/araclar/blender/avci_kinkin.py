@@ -50,6 +50,7 @@ EKLEMLER = [
     ('bacakSol', 'kalca', (-5.6, 38.6, 0)), ('dizSol', 'bacakSol', (-5.6, 21.0, 0)), ('bilekSol', 'dizSol', (-5.6, 6.0, 0)),
 ]
 BAS_EGIM = -0.30          # baş hafif kalkık (oyun kamerası yukarıdan bakar)
+KONTUR = 0.7              # kontur kabuğu kalınlığı
 
 # kafa ve saç hacmi
 KAFA = dict(cy=74.6, ry=10.9, rx=9.2, zon=9.3, zarka=9.6, cz=0.5, cene=0.34, p_on=2.4)
@@ -82,9 +83,9 @@ def govde_z(x, y, yon=1, kay=0.12):
 def yuzey_kutu(ad, x, y, boyut, mat, eklem, yon=1, kay=0.0, yr=0.7, egim=0.0, **kw):
     """Gövde yüzeyine teğet oturan kutu (kese, kapak): yüzey normaline göre döndürülür."""
     e = 0.3
-    z0 = govde_z(x, y, yon, 0)
-    dzx = (govde_z(x + e, y, yon, 0) - govde_z(x - e, y, yon, 0)) / (2 * e)
-    yaw = math.atan2(-dzx * yon, 1.0) * yon if yon > 0 else math.atan2(dzx, -1.0)
+    z0 = govde_z(x, y, 1, 0)
+    dzx = (govde_z(x + e, y, 1, 0) - govde_z(x - e, y, 1, 0)) / (2 * e)
+    yaw = math.atan2(-dzx, 1.0)
     n = Vector((math.sin(yaw), 0, math.cos(yaw)))
     c = Vector((x, y, z0)) + n * (boyut[2] * 0.5 + kay)
     return A.kutu(ad, c, boyut, mat, eklem, yr=yr, don=(egim, yaw, 0), **kw), c, n
@@ -305,7 +306,6 @@ def sac_kur():
     Y.parcaya_ekle(dolgu, 'bas', kontur=False)
     # kontur kaynağı: içe alınmamış zarf (yalnız dış siluet çizgisi; perçem iç kenarlarında çizgi olmaz)
     zarf = Y.sac_zarf(P, 'sac_zarf', voksel=0.85, yumusat=(0.6, 6), hedef=1400)
-    Y.parcaya_ekle(zarf, 'bas', kontur=True)
     return zarf
 
 
@@ -387,6 +387,7 @@ def _bas_egimi(aci):
         if o.parent == A._eklem['bas'] and '_merkez' in o:
             q = M4 @ A.G(*o['_merkez'])
             o['_merkez'] = [q.x, q.z, -q.y]
+    return M4
 
 
 def kur():
@@ -401,32 +402,16 @@ def kur():
         if yon > 0:
             avuc_sag = avuc
     K, kafa, kulaklar = bas_kur()
-    sac_kur()
+    zarf = sac_kur()
     kostum_kur()
-    _bas_egimi(BAS_EGIM)
+    M4 = _bas_egimi(BAS_EGIM)
+    zarf.data.transform(M4)
+    # baş konturu: yüz + kulak + saç zarfı (saçta yalnız dış siluet); zarf görünür ağa girmez
+    A.kontur_kabuk([kafa, zarf] + kulaklar, 'kontur_bas', 'bas', KONTUR, 0.3)
+    bpy.data.objects.remove(zarf)
     # silah tutamağı: sağ elin avucu (silah grubu oyunda elSag başlangıcına konur)
     A.bos('silah_tutamak', tuple(avuc_sag), 'elSag')
-    A.bitir(kontur_kalin=0.7, kontur_oran=0.32, oranlar={'bas': 0.3, 'elSag': 0.5, 'elSol': 0.5})
-    # saç zarfı yalnız kontur kaynağıydı: görünür ağdan çıkar (m_bas içinde kalmasın)
-    _zarfi_cikar()
-
-
-def _zarfi_cikar():
-    """m_bas içine birleşen 'sac_zarf' köşelerini siler (kontur_bas zaten üretildi). Zarf, malzeme yuvası 'sac' olan ama
-    ayrı bir ada sahip parça olduğundan birleştirmeden önce işaretlenir: köşe grubu 'zarf'."""
-    o = bpy.data.objects.get('m_bas')
-    if not o or 'zarf' not in o.vertex_groups:
-        return
-    import bmesh
-    g = o.vertex_groups['zarf'].index
-    bm = bmesh.new()
-    bm.from_mesh(o.data)
-    dl = bm.verts.layers.deform.active
-    sil = [v for v in bm.verts if dl and g in v[dl]]
-    bmesh.ops.delete(bm, geom=sil, context='VERTS')
-    bm.to_mesh(o.data)
-    bm.free()
-    o.vertex_groups.remove(o.vertex_groups['zarf'])
+    A.bitir(kontur_kalin=KONTUR, kontur_oran=0.32, kontursuz=('bas',), oranlar={'elSag': 0.5, 'elSol': 0.5})
 
 
 # ---------------------------------------------------------------- önizleme render'ı

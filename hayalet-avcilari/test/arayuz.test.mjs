@@ -101,8 +101,8 @@ try {
     resumeGame(); quitToMenu();
     return { g, ikincil };
   });
-  sina('duraklat penceresi: düğmeler eşit genişlikte; Ses ve Menü ikincil', () => {
-    assert.ok(pencere.g.length >= 3); assert.equal(new Set(pencere.g).size, 1, pencere.g.join(',')); assert.equal(pencere.ikincil, 2);
+  sina('duraklat penceresi: düğmeler eşit genişlikte; Ses, Düğmeler ve Menü ikincil (U13: Düğmeler de 3D simgeli)', () => {
+    assert.ok(pencere.g.length >= 3); assert.equal(new Set(pencere.g).size, 1, pencere.g.join(',')); assert.equal(pencere.ikincil, 3);
   });
 
   // Ana menü süsü: ui-* resimleri, dekoratif katmanlar, oyun açıkken durma

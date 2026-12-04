@@ -200,7 +200,7 @@
   <div id="bekleme" class="bekleme">⏳ Host bekleniyor…</div>
 
   <!-- Çevrimiçi Dünya Turu: hayalet olan oyuncu reklam izleyip dirilir (dunya-turu.js › turDirilTeklifi) -->
-  <button id="btn-tur-diril" class="btn btn-play diril-btn" style="display:none" onclick="turDirilIzle()">🎬 Reklam izle, diril</button>
+  <button data-ui-simge="ui-reklam" id="btn-tur-diril" class="btn btn-play diril-btn" style="display:none" onclick="turDirilIzle()">🎬 Reklam izle, diril</button>
 
   <!-- Aktif güçler: kenarda dairesel simgeler (BUF1) -->
   <div id="power-bar" class="power-bar"></div>
@@ -235,7 +235,7 @@
     <button data-ui-simge="ui-oyna" class="btn btn-big" onclick="resumeGame()">▶ Devam</button>
     <button data-ui-simge="ui-davet" id="pause-davet" class="btn" style="display:none" onclick="openInviteModal()">📨 Davet et</button>
     <button data-ui-simge="ui-ses" class="btn btn-geri" onclick="openSoundSettings()">🎚 Ses Ayarları</button>
-    <button class="btn btn-small" onclick="dugmeDuzenAc()">🎮 Düğmeler</button>
+    <button data-ui-simge="ui-dugmeler" class="btn btn-geri" onclick="dugmeDuzenAc()">🎮 Düğmeler</button>
     <button data-ui-simge="ui-ev" class="btn btn-geri" onclick="quitToMenu()">🏠 Menüye Dön</button>
   </div>
 </div>
@@ -245,8 +245,8 @@
   <div class="modal-content">
     <h2>💔 Canların bitti!</h2>
     <p id="tur-devam-kalan" class="online-sub"></p>
-    <button id="btn-tur-devam" class="btn btn-big btn-play" onclick="turDevamIzle()">🎬 Reklam izle, devam et</button>
-    <button class="btn btn-geri" onclick="turDevamVazgec()">🏁 Oyunu bitir</button>
+    <button data-ui-simge="ui-reklam" id="btn-tur-devam" class="btn btn-big btn-play" onclick="turDevamIzle()">🎬 Reklam izle, devam et</button>
+    <button data-ui-simge="ui-bitir" class="btn btn-geri" onclick="turDevamVazgec()">🏁 Oyunu bitir</button>
   </div>
 </div>
 
@@ -353,7 +353,7 @@
       </div>
       <button class="btn btn-3d-toggle" id="btn-ayar3d" onclick="toggle3d()">Açık</button>
     </div>
-    <button class="btn" id="btn-dugmeler" onclick="dugmeDuzenAc()">🎮 Düğmeler</button>
+    <button data-ui-simge="ui-dugmeler" class="btn" id="btn-dugmeler" onclick="dugmeDuzenAc()">🎮 Düğmeler</button>
     <button class="btn btn-big" onclick="closeSoundSettings()">✓ TAMAM</button>
   </div>
 </div>

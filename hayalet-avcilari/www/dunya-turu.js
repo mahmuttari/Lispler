@@ -583,6 +583,7 @@ function turDirilTeklifi() {
   btn.style.display = uygun ? "" : "none";
   if (!uygun) return;
   btn.textContent = t("🎬 Reklam izle, diril ({n}/{toplam})", { n: game.turDevamKalan, toplam: TUR_DEVAM_HAKKI });
+  delete btn.dataset.uiSimgeUygulandi; if (typeof menuSimgeleriniUygula === "function") menuSimgeleriniUygula(); // 🎬 → ui-reklam simgesi
   btn.disabled = !reklamDevamHazir() || !!reklam.devamSonucu;
 }
 

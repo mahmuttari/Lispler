@@ -243,6 +243,29 @@ Cell 5: "Backup": a plump glossy sky-blue cloud with a thick golden arrow pointi
 Cell 6: "Restore": a plump glossy sky-blue cloud with a thick golden arrow pointing DOWN into it
 ```
 
+### U13: Duraklatma ve oyun sonu düğmeleri (Düğmeler, Reklam, Oyunu bitir)
+
+Kullanıcının isteği (4 Aralık 2026, duraklatma menüsü ekran görüntüsü): "Düğmelerin yanındaki sembolü büyüt." Simge 🎮 emojisiydi;
+aynı menüdeki Ses Ayarları ve Menüye Dön 3D simgeli. Aynı yerlerdeki öteki emoji düğmeler (🎬 reklam, 🏁 oyunu bitir) de bu paftada.
+Üslup referansı: `ui-ses`, `ui-ev`, `ui-karakterler` (onaylı menü simgeleri).
+Ekler: `www/gorsel/ui-ses.webp`, `www/gorsel/ui-ev.webp`, `www/gorsel/ui-karakterler.webp`
+
+Kesim: `ui-dugmeler`, `ui-reklam`, `ui-bitir` (en uzun kenar 128 px); alt sıra boş.
+
+```
+Sheet U13: three button icons in exactly the same style as the three attached icons: plump, volumetric, glossy toy-like 3D
+render (vinyl / soft clay), soft studio light from the upper left, gentle rim light, rounded chunky forms, saturated harmonious
+colors. NO thin outlines, NO flat 2D drawing, NO emoji look. TRANSPARENT background, grid 3 x 2 (512 px cells): the three icons
+are in the TOP row, the BOTTOM row is completely EMPTY (transparent). No disc or plate behind the icons, no cast shadow, no text,
+letters or numbers. Each icon is ONE bold object, centered in its cell, about 380 px wide, with at least 40 px empty margin.
+Must read clearly at 40 px.
+Cell 1: "Controls": a chunky glossy purple game controller (rounded gamepad) with a golden plus-shaped D-pad on the left and
+  four round colorful buttons on the right, seen slightly from above
+Cell 2: "Watch ad": a plump glossy film clapperboard, black and white striped top slightly open, with a small golden play
+  triangle on its front
+Cell 3: "Finish game": a chunky glossy checkered finish flag (black and white squares) waving on a short golden pole
+```
+
 ---
 
 ## Bulut Claude'un yapacakları (ChatGPT'ye gönderilmez)
@@ -259,6 +282,7 @@ Cell 6: "Restore": a plump glossy sky-blue cloud with a thick golden arrow point
 | U09 | `giris-kahraman` | Giriş ve menü ekranı |
 | U11 | `ui-hesap`, `ui-ses`, `ui-dil`, `ui-sifirla`, `ui-geri`, `ui-gizlilik` | Alt menü düğmeleri ve Geri düğmeleri (MEN8; U08'in eski hesap/ses/dil simgelerinin yerine geçer) |
 | U12 | `ui-davet`, `ui-ev`, `ui-sil`, `ui-cikis`, `ui-yedek`, `ui-yedek-indir` | Ekran düğmeleri: duraklatma, oyun sonu, hesap, çevrimiçi (MEN8) |
+| U13 | `ui-dugmeler`, `ui-reklam`, `ui-bitir` | Duraklatma menüsü, ses ayarları ve oyun sonu düğmeleri (4 Aralık 2026) |
 | U10 | `ui-zafer`, `ui-yenilgi`, `ui-rekor`, `ui-boss`, `ui-seviye`, `ui-hediye` | Oyun sonu, boss uyarısı |
 
 Simge yardımcısı (`esyaSimgesiHTML` gibi) resim varsa `<img>`, yoksa bugünkü emojiyi basar. Kod Evren'e yazdırılır,

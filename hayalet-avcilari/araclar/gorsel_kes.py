@@ -331,6 +331,7 @@ ARAYUZ = {
     'U10': (256, ['ui-zafer', 'ui-yenilgi', 'ui-rekor', 'ui-boss', 'ui-seviye', 'ui-hediye']),
     'U12': (128, ['ui-davet', 'ui-ev', 'ui-sil', 'ui-cikis', 'ui-yedek', 'ui-yedek-indir']),  # MEN8: ekran düğmeleri
     'U11': (128, ['ui-hesap', 'ui-ses', 'ui-dil', 'ui-sifirla', 'ui-geri', 'ui-gizlilik']),  # MEN8: alt menü + Geri düğmeleri
+    'U13': (128, ['ui-dugmeler', 'ui-reklam', 'ui-bitir', None, None, None]),  # duraklatma/oyun sonu düğmeleri (4 Aralık 2026)
 }
 ARAYUZ_TEK = {'U09': ('giris-kahraman', 768)}  # anahtar, en çok genişlik (px)
 

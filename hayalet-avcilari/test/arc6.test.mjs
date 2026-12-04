@@ -445,6 +445,36 @@ try {
     }
   });
 
+  // ---------------- JET1: jet çanta sırtta ----------------
+  const jet1 = await p.evaluate(() => {
+    if (game.running) endGame(false);
+    startGame(); game.level = 5; game.ghosts = []; game.spawnTimer = 1e9; game.bossSpawnTimer = 1e9;
+    const T = aracKur(true, 'jet'); game.player.x = T.x; game.player.y = T.y; aracBin();
+    const o = {};
+    const asil = window.aracGovdeCiz; let cagri = [];
+    window.aracGovdeCiz = (ctx, TT, yuk, ek) => { cagri.push({ yuk, olcek: ek && ek.olcek }); };
+    const cv = document.createElement('canvas').getContext('2d');
+    for (const [ad, a] of [['asagi', Math.PI / 2], ['yukari', -Math.PI / 2], ['sag', 0], ['sol', Math.PI]]) {
+      T.govdeA = a; T.taretA = a; T.hedefA = a; aracGuncelle(1 / 60);
+      const s = aracJetSirt(game.player);
+      cagri = []; aracCiz(cv); const alt = cagri.length; cagri = []; aracUstCiz(cv); const ust = cagri.length;
+      o[ad] = { aci3d: game.player.aci3d, onde: s.onde, dx: s.dx, alt, ust, walk: game.player.walkTimer || 0 };
+    }
+    window.aracGovdeCiz = asil;
+    o.sirt = Object.assign({}, ARAC_JET_SIRT); o.olcek = ARAC_TURLERI.jet.olcek;
+    aracIn(); return o;
+  });
+  sina('JET1: jet çantada avcı nişan yönüne bakar; çanta sırtta (bakışın tersine kayar), arkası dönükse önde, yoksa arkada bir kez çizilir; havada yürümez', () => {
+    const y = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.05;
+    assert.ok(y(jet1.asagi.aci3d, 0) && y(jet1.yukari.aci3d, Math.PI) && y(jet1.sag.aci3d, Math.PI / 2) && y(jet1.sol.aci3d, -Math.PI / 2), JSON.stringify(jet1));
+    assert.ok(jet1.yukari.onde && !jet1.asagi.onde && !jet1.sag.onde && !jet1.sol.onde, 'önde/arkada');
+    for (const k of ['asagi', 'yukari', 'sag', 'sol']) assert.equal(jet1[k].alt + jet1[k].ust, 1, `${k}: çanta ${jet1[k].alt}+${jet1[k].ust} kez çizildi`);
+    assert.equal(jet1.yukari.ust, 1); assert.equal(jet1.asagi.alt, 1);
+    assert.ok(jet1.sag.dx < 0 && jet1.sol.dx > 0, 'sağa bakarken çanta solda (sırtta)');
+    assert.ok(jet1.sirt.dy <= 12 && jet1.sirt.k <= 0.6, `çanta başın üstünde değil: ${JSON.stringify(jet1.sirt)}`);
+    for (const k of ['asagi', 'yukari', 'sag', 'sol']) assert.equal(jet1[k].walk, 0, `${k}: havada yürüyor`);
+  });
+
   // ---------------- 11) kod ve metinler ----------------
   const temiz = (ad) => fs.readFileSync(path.join(WWW, ad), 'utf8').replace(/\/\/[^\n]*/g, '');
   sina('11) arac.js ve arac-3d.js kodunda Math.random yok', () => { assert.ok(!/Math\.random/.test(temiz('arac.js'))); assert.ok(!/Math\.random/.test(temiz('arac-3d.js'))); });

@@ -701,6 +701,9 @@ function aracSur(dt, now) {
     const f2 = aracAciFark(T.taretA, hA), tAdim = tr.taretDonus * dt;
     T.taretA += Math.max(-tAdim, Math.min(tAdim, f2));
   }
+  if (tr.oyuncuGorunur) { // JET1: jet çantadaki avcı nişan (taret) yönüne bakar; gövde ekseni 3D bakışa çevrilir (aci3d = atan2(x, y))
+    P.aci3d = Math.atan2(Math.cos(T.taretA), Math.sin(T.taretA)); P.bakisSol = Math.cos(T.taretA) < 0;
+  }
   // atış: ateş düğmesi/Space; ya da türün otomatik kuralı
   const elle = aracAtesBasili || aracAtesIstek || (typeof keys !== "undefined" && keys[" "]);
   const hizali = hedef && Math.abs(aracAciFark(T.taretA, hA)) < 0.12;
@@ -887,8 +890,21 @@ function aracZeminCiz(ctx) {
   ctx.restore();
 }
 
-// jet çanta sırtta: oyuncu boyuna göre küçültme ve omuz yüksekliği (px)
-const ARAC_JET_SIRT = { k: 0.62, dy: 30 };
+// jet çanta sırtta: oyuncu boyuna göre küçültme ve çantanın ayaktan yüksekliği (px). JET1 (4 Aralık 2026, kullanıcının ekran görüntüsü):
+// önce k 0.62, dy 30 idi; çanta başın üstünde ayrı bir nesne gibi asılı duruyordu. Artık sırtta (omuzdan kalçaya) oturur, bakış yönünün
+// tersine kayar (sırt), avcı arkasını dönünce önde çizilir.
+const ARAC_JET_SIRT = { k: 0.58, dy: 6, geri: 8, derin: 3 };
+// Bakış yönüne göre çantanın ekran kayması ve önde mi çizileceği (avcı kameraya sırtını dönmüşse çanta önde görünür)
+function aracJetSirt(P) {
+  const a = P && Number.isFinite(P.aci3d) ? P.aci3d : 0; // aci3d = atan2(x, y): 0 kameraya (aşağı), π uzağa (yukarı)
+  return { dx: -Math.sin(a) * ARAC_JET_SIRT.geri, dy: -Math.cos(a) * ARAC_JET_SIRT.derin, onde: Math.cos(a) < -0.25 };
+}
+function aracJetCiz(ctx, T, tr) {
+  const P = game.player, s = aracJetSirt(P);
+  ctx.save(); ctx.translate(s.dx, s.dy);
+  aracGovdeCiz(ctx, T, (T.yukA || 0) + ARAC_JET_SIRT.dy, { olcek: tr.olcek * ARAC_JET_SIRT.k, govdeA: Math.PI / 2 });
+  ctx.restore();
+}
 function aracGolgeCiz(ctx, x, y, r, alfa) {
   ctx.save(); ctx.globalAlpha = alfa; ctx.fillStyle = "#000";
   ctx.beginPath(); ctx.ellipse(x, y + 6, r, r * 0.55, 0, 0, 6.283); ctx.fill(); ctx.restore();
@@ -927,7 +943,7 @@ function aracCiz(ctx) {
       ctx.beginPath(); ctx.ellipse(T.x, T.y + 6, 50, 34, 0, 0, 6.283); ctx.stroke(); ctx.restore();
     }
   };
-  if (tr.ucar && tr.oyuncuGorunur && T.icinde) { aracGovdeCiz(ctx, T, (T.yukA || 0) + ARAC_JET_SIRT.dy, { olcek: tr.olcek * ARAC_JET_SIRT.k, govdeA: Math.PI / 2 }); return; } // jet: oyuncunun arkasında (oyuncu sonra çizilir)
+  if (tr.ucar && tr.oyuncuGorunur && T.icinde) { if (!aracJetSirt(game.player).onde) aracJetCiz(ctx, T, tr); return; } // jet: sırtta, oyuncunun arkasında (oyuncu sonra çizilir); arkası dönükse aracUstCiz önde çizer
   if (tr.ucar) { halka(); return; } // gövde üst katmanda
   // KPR3: geçit köprüsünün kemerinde araç da yükselir (yalnız çizim); köprü zaten aracın altında, araç sonradan çizilir
   aracGovdeCiz(ctx, T, 0);
@@ -970,6 +986,7 @@ function aracUstCiz(ctx) {
   for (const e of F.parca) if (gor(e.x, e.y, 80)) aracGolgeCiz(ctx, e.x, e.y, 10, Math.max(0, 0.25 - e.z / 900));
   // uçan araç gövdesi: her şeyin üstünde (gölge yerde aracCiz'de)
   if (T && T.durum !== "patliyor" && aracTr(T).ucar && !(aracTr(T).oyuncuGorunur && T.icinde) && gor(T.x, T.y, 120)) aracGovdeCiz(ctx, T, T.yukA || 0);
+  else if (T && T.durum !== "patliyor" && aracTr(T).oyuncuGorunur && T.icinde && aracJetSirt(game.player).onde && gor(T.x, T.y, 120)) aracJetCiz(ctx, T, aracTr(T)); // JET1: avcının arkası dönük: çanta önde
   aracIsinCiz(ctx, T, now);
   // hasarlı aracın ateşi (< %15): gövdenin üstünde alev dilleri
   if (T && T.durum !== "patliyor" && (T.seviye || 0) >= 2 && gor(T.x, T.y, 80)) {

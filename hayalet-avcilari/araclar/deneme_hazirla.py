@@ -94,6 +94,15 @@ if os.path.isdir(_md):
             if _ct == 0x4E4F534A: _js = json.loads(_parca.decode('utf-8'))
             elif _ct == 0x004E4942: _bin = _parca
         if _js is None: continue
+        # CSP1 (4 Aralık 2026): Claude uygulamasının sayfa kuralı (CSP connect-src) fetch ile data:/blob: okumayı yasaklıyor; GLTFLoader
+        # tamponu data: adresinden fetch'le, dokuyu blob: adresinden okuyordu: Android'de GLB açılmıyor, avcılar koddan kurulan eski
+        # iskelete düşüyordu (kullanıcı: "Karakterler hala eski tip"). Doku resimleri data: adresli <img> ile açılır (img-src paketteki
+        # görsellerde zaten çalışıyor); tampon base64 olarak durur, yükleyici onu fetch'siz ikili GLB'ye çevirir (window.modelPaketGlb).
+        for _im in _js.get('images', []):
+            if 'bufferView' in _im:
+                _bv = _js['bufferViews'][_im.pop('bufferView')]
+                _ib = _bin[_bv.get('byteOffset', 0):_bv.get('byteOffset', 0) + _bv['byteLength']]
+                _im['uri'] = 'data:' + _im.get('mimeType', 'image/png') + ';base64,' + _b64.b64encode(_ib).decode('ascii')
         if _js.get('buffers'):
             _js['buffers'][0]['uri'] = 'data:application/octet-stream;base64,' + _b64.b64encode(_bin).decode('ascii')
         _mp[_f[len('silah-'):-4] if _f.startswith('silah-') else _f[:-4]] = _js  # ARC1: silah-<ad> anahtarı <ad>; öteki modeller (arac-tank) dosya adıyla
@@ -111,6 +120,32 @@ if os.path.isdir(_md):
         _yeni = ('return new Promise((coz, red) => (window.MODEL_PAKET && window.MODEL_PAKET[anahtar]) ? '
                  '_glbYukleyici.parse(JSON.stringify(window.MODEL_PAKET[anahtar]), "", coz, red) : _glbYukleyici.load(`./model/silah-${anahtar}.glb`, coz, undefined, red));')
         open(_uj, 'w', encoding='utf-8').write(_ut.replace(_eski, _yeni))
+        # CSP1: paketteki glTF JSON'u fetch'siz ikili GLB'ye çeviren yardımcı (tampon base64'ten atob ile çözülür, BIN öbeği olur;
+        # GLTFLoader GLB'de tamponu fetch etmez). Bütün paket yükleyicileri (avcı, silah, araç) JSON.stringify yerine bunu verir.
+        _glb_js = ('window.modelPaketGlb=function(a){var m=window.MODEL_PAKET[a],j=Object.assign({},m),b=new Uint8Array(0);'
+                   'if(m.buffers&&m.buffers[0]&&m.buffers[0].uri){var r=m.buffers[0].uri,s=atob(r.slice(r.indexOf(",")+1));'
+                   'b=new Uint8Array(s.length);for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i);'
+                   'j.buffers=m.buffers.map(function(x,q){var y=Object.assign({},x);if(q===0)delete y.uri;return y;});}'
+                   'var t=new TextEncoder().encode(JSON.stringify(j)),tl=(t.length+3)&~3,bl=(b.length+3)&~3,n=20+tl+(b.length?8+bl:0),'
+                   'o=new ArrayBuffer(n),d=new DataView(o),u=new Uint8Array(o);d.setUint32(0,0x46546C67,true);d.setUint32(4,2,true);'
+                   'd.setUint32(8,n,true);d.setUint32(12,tl,true);d.setUint32(16,0x4E4F534A,true);u.set(t,20);'
+                   'for(var k=20+t.length;k<20+tl;k++)u[k]=32;if(b.length){var p=20+tl;d.setUint32(p,bl,true);'
+                   'd.setUint32(p+4,0x004E4942,true);u.set(b,p+8);}return o;};\n')
+        with open(os.path.join(HEDEF, _en_kucuk_paket()), 'a') as _h:
+            _h.write(_glb_js)
+        _say = 0
+        for _jf in os.listdir(HEDEF):
+            if not _jf.endswith('.js'): continue
+            _jp = os.path.join(HEDEF, _jf); _jt = open(_jp, encoding='utf-8').read()
+            _jy, _n = re.subn(r'JSON\.stringify\(window\.MODEL_PAKET\[(\w+)\]\)', r'window.modelPaketGlb(\1)', _jt)
+            if _n: open(_jp, 'w', encoding='utf-8').write(_jy); _say += _n
+        assert _say >= 3, f'paket yükleyicilerinden yalnız {_say} tanesi fetch\'siz GLB\'ye çevrildi (avcı, silah, araç beklenir)'
+        # Dokular: ImageBitmapLoader fetch kullanır (connect-src); TextureLoader <img> kullanır (img-src, data: açık)
+        _gl = os.path.join(HEDEF, 'lib', 'GLTFLoader.js'); _gt = open(_gl, encoding='utf-8').read()
+        _ge = "if ( typeof createImageBitmap === 'undefined' ||"
+        assert _ge in _gt, 'GLTFLoader doku yükleyici seçimi değişmiş'
+        open(_gl, 'w', encoding='utf-8').write(_gt.replace(_ge, "if ( true || typeof createImageBitmap === 'undefined' ||", 1))
+        print('CSP1: paket yükleyicileri fetch\'siz GLB:', _say, '· GLTFLoader dokuları <img> ile')
 dosyalar = [os.path.relpath(os.path.join(r, f), HEDEF) for r, _, fs in os.walk(HEDEF) for f in fs]
 dosyalar = [d for d in dosyalar if d != 'index.html']
 json.dump({d: d for d in sorted(dosyalar)}, open(os.path.join(os.path.dirname(HEDEF), 'deneme-files.json'), 'w'))

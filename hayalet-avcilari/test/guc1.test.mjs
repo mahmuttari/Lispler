@@ -182,7 +182,7 @@ try {
       }, kk);
       assert.equal(n, say, `${kk}: ${n} mermi`);
     }
-    // Ponko: atış aralığı ÷ 3 (en az 60 ms): aralığın yarısı sonra güç açıkken atar, kapalıyken atmaz
+    // Ponko: atış aralığı ÷ DENGE.gucAtis (yereldeki gibi; en az 60 ms; SLH4): güçlü aralığın 1,1 katı sonra güç açıkken atar, kapalıyken atmaz
     const ponko = await p.evaluate(() => {
       const c = CHARACTERS.ponko;
       const sonuc = {};
@@ -190,7 +190,7 @@ try {
         window.__ver('u2', { charKey: 'ponko', gc }, 80, 0);
         game.projectiles = [];
         const t0 = performance.now();
-        online.remotePlayers.u2.sonAtis = t0 - Math.max(70, c.baseFireDelay / 2.5);
+        online.remotePlayers.u2.sonAtis = t0 - Math.max(70, c.baseFireDelay / DENGE.gucAtis * 1.1);
         uzaktakiAtislar(0.016, t0);
         sonuc[gc] = game.projectiles.filter((m) => m.gorsel).length;
       }

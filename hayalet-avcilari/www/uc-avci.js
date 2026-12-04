@@ -2295,22 +2295,27 @@ function avciGlbYukle1(charKey, anahtar) {
   }).then((gltf) => {
     const sablon = avciGlbSablon(gltf.scene);
     _avciGlb.set(anahtar, sablon);
-    if (sablon) avciGlbGecis(charKey);
+    if (sablon) avciGlbGecis(charKey, anahtar);
   }).catch(() => {
     _avciGlb.set(anahtar, null); // yedek: kodla kurulu iskelet kalır
   });
   _avciGlbBekleyen.set(anahtar, p);
 }
-// GLB şimdi geldi: o avcının kod iskeletli rig'leri, pişmiş duruşları, ısınma kaydı ve adım bilgisi atılır (yeniden pişer).
-function avciGlbGecis(charKey) {
+// GLB şimdi geldi: o GLB'yi kullanan kostümlerin kod iskeletli rig'leri, pişmiş duruşları, ısınma kaydı ve adım bilgisi atılır
+// (yeniden pişer). SLH4: kostüm başına tembel yüklemede öbür kostümlerin (kendi GLB'siyle pişmiş) duruşlarına dokunulmaz;
+// atılan duruşlar da hemen silinmez, yenisi boş zamanda pişene kadar yedek olarak basılır (_eskiOnb): oyun karesinde ağır
+// ilk pişirme (100-160 ms) olmaz.
+function avciGlbGecis(charKey, anahtar) {
+  const etkilenir = (ci) => anahtar === undefined || avciGlbAnahtar(charKey, ci) === anahtar;
   for (const k of [...rigler.keys()]) {
-    if (!k.startsWith(charKey + "|")) continue;
+    const a = k.split("|");
+    if (a[0] !== charKey || !etkilenir(+a[1])) continue;
     const rig = rigler.get(k);
     if (aktifRig === rig) { try { sahne.remove(rig.kok); } catch (_) { /* sessiz */ } aktifRig = null; }
     rigler.delete(k);
   }
-  for (const [ak, v] of [..._onbellek]) if (v.charKey === charKey) onbellekSil(ak, v, true);
-  for (const g of [..._isinmaBasladi]) if (g.split("|")[0] === charKey) _isinmaBasladi.delete(g);
+  for (const [ak, v] of [..._onbellek]) if (v.charKey === charKey && etkilenir(v.costumeIdx)) eskiyeTasi(ak, v);
+  for (const g of [..._isinmaBasladi]) { const a = g.split("|"); if (a[0] === charKey && etkilenir(+a[1])) _isinmaBasladi.delete(g); }
   _adimOnb.clear();
 }
 // GLB şablonundan (karakter, kostüm, silah) rig'i: eklem düğümleri adla rig alanlarına eşlenir; malzemeler oyunun toon malzemesine çevrilir.
@@ -2740,7 +2745,7 @@ function canlandir(rig, d, o, dt, simdi) {
   const bacakGenlik = kos ? Math.max(0.87, rig.adimGenlik || 0.52) : (rig.adimGenlik || ADIM_GENLIK_AZ);
   const kolOran = Math.min(1.5, bacakGenlik / 0.52);
   const onizleme = !!o.onizleme; // önizlemeler her zaman nişanda, yavaş bir salınımla
-  const yakin = o.charKey === "veryi" || o.charKey === "kent"; // çekiç/hançer: ateşte yay çizerek iner
+  const yakin = (o.charKey === "veryi" || o.charKey === "kent") && !o.gunKey; // çekiç/hançer: ateşte yay çizerek iner; SLH4: envanter silahı takılıysa nişan alır
   const tekme = o.ozel === "tekme"; // Fanatik'in Tornado Tekme gücü
   const sevinc = o.ozel === "sevinc"; // bölüm sonu kutlaması
   d.nisan += ((onizleme || o.nisan || (o.aimRaise || 0) > 0.4 || rec > 0.05 ? 1 : 0) - d.nisan) * (dt > 0 ? 1 - Math.exp(-10 * dt) : 1);
@@ -2943,8 +2948,16 @@ const KARE_BUTCE_MS = 16;
 let _pisirmeTahminMs = 4;
 let _bostaBekliyor = false; // UC3K: aynı anda en çok bir boş zaman isteği
 let _bostaBakeSay = 0; // UC3K: oyun içinde boş zamanda yapılan pişirmeler
+const BOSTA_ACLIK_MS = 400; // SLH4: bu kadar süre pişirme olmazsa boş zaman payı yetmese de bir duruş pişer
 let _tekSeferMs = 0; // UC3K: ölçülen pişirme aralığına düşen bir kerelik işler (klipRef); tahmine katılmaz
-function pisirmeOlc(ms) { ms -= _tekSeferMs; _tekSeferMs = 0; _pisirmeTahminMs = _pisirmeTahminMs * 0.8 + Math.max(0, ms) * 0.2; }
+// SLH4/UC3K: tek bir sıçrama (modelin ilk çizimi: gölgelendirici derleme, doku yükleme; Meshy modellerinde 100-160 ms) tahmini
+// 25-40 ms'ye çıkarıp oyun içi pişirmeyi tümden durduruyordu (kare bütçesi 16 ms, boş zaman payı da tahmine bakar). Örnek,
+// tahminin 3 katı + 10 ms ile sınırlanır: tek sıçrama tahmini az oynatır, gerçekten yavaş cihazda tahmin birkaç örnekte yükselir.
+function pisirmeOlc(ms) {
+  ms -= _tekSeferMs; _tekSeferMs = 0;
+  ms = Math.min(Math.max(0, ms), _pisirmeTahminMs * 3 + 10);
+  _pisirmeTahminMs = _pisirmeTahminMs * 0.8 + ms * 0.2;
+}
 let _hafif = false;
 let _hafifSeviye = 0;
 
@@ -3049,6 +3062,8 @@ function havuzdanTuval() {
 
 function onbellekKoy(anahtar, s) {
   s.grup = grupYap(s.charKey, s.costumeIdx, s.gunKey);
+  const es = _eskiOnb.get(anahtar);
+  if (es) eskiSil(anahtar, es); // SLH4: yeni model bu duruşu pişirdi; eski modelin yedeği gider
   const eski = _onbellek.get(anahtar);
   if (eski) { baytEkle(eski, -1); _onbellek.delete(anahtar); }
   _onbellek.set(anahtar, s);
@@ -3076,9 +3091,30 @@ function onbellekAl(anahtar) {
 }
 
 // Aynı avcının en yakın yönlü, sonra aynı duruşun herhangi karesi, yoksa herhangi duruşu.
-function yakinOnbellek(charKey, costumeIdx, gunKey, dir, poz, kare, boyut) {
+// SLH4: model değişince (tembel GLB geldi) eski modelin duruşları ESKI_OMUR_MS boyunca yedek kalır.
+const _eskiOnb = new Map(); // anahtar → pişmiş duruş (eski model)
+const ESKI_OMUR_MS = 4000;
+let _eskiSupurMs = 0;
+function eskiyeTasi(k, v) {
+  baytEkle(v, -1); _onbellek.delete(k); _gecersizSay++;
+  const onceki = _eskiOnb.get(k);
+  if (onceki && onceki !== v) eskiSil(k, onceki);
+  v.eskiMs = performance.now();
+  _eskiOnb.set(k, v);
+}
+function eskiSil(k, v) {
+  _eskiOnb.delete(k);
+  const b = v.canvas.width * v.canvas.height * 4;
+  if (_tuvalHavuzBayt + b <= TUVAL_HAVUZ_BAYT) { _tuvalHavuz.push(v.canvas); _tuvalHavuzBayt += b; }
+}
+function eskiSupur(simdi) {
+  if (simdi - _eskiSupurMs < 500) return;
+  _eskiSupurMs = simdi;
+  for (const [k, v] of [..._eskiOnb]) if (simdi - v.eskiMs > ESKI_OMUR_MS) eskiSil(k, v);
+}
+function yakinOnbellek(charKey, costumeIdx, gunKey, dir, poz, kare, boyut, harita = _onbellek) {
   let enIyi = null, enIyiSkor = Infinity;
-  for (const s of _onbellek.values()) {
+  for (const s of harita.values()) {
     if (s.charKey !== charKey || s.costumeIdx !== costumeIdx || s.gunKey !== (gunKey || "") || s.boyut !== boyut) continue;
     const dd = Math.min(Math.abs(s.dir - dir), DIR_SAY - Math.abs(s.dir - dir));
     let skor = (s.poz === poz ? 0 : 100) + dd;
@@ -3252,7 +3288,10 @@ function bostaPisir(son) {
   _bostaBekliyor = false;
   if (!hazir || kapali || oyunDisi()) return;
   if (_hafif && performance.now() - _sonBakeMs < HAFIF_ARALIK[_hafifSeviye]) return;
-  while (_isinmaKuyruk.length && son.timeRemaining() >= _pisirmeTahminMs) {
+  // SLH4: açlık önlemi. Ağır modelde (Meshy) tahmin boş zaman payını hep aşınca oyun boyunca hiçbir duruş pişmiyordu (avcı tek
+  // duruşta kalıyor, uzak oyuncular pişmiyordu). BOSTA_ACLIK_MS boyunca pişirme olmadıysa bu çağrıda pay yetmese de bir duruş pişer.
+  let acIzin = !_hafif && performance.now() - _sonBakeMs >= BOSTA_ACLIK_MS;
+  while (_isinmaKuyruk.length && (son.timeRemaining() >= _pisirmeTahminMs || acIzin)) {
     const simdi = performance.now();
     const ilk = _isinmaKuyruk.findIndex((g) => simdi - (_grupCizim.get(g.grup) || -1e9) < 2000);
     if (ilk < 0) break;
@@ -3266,6 +3305,7 @@ function bostaPisir(son) {
       pisirmeOlc(performance.now() - bas);
       _isinmaBakeSay++;
       _bostaBakeSay++;
+      acIzin = false;
       _sonBakeMs = performance.now();
       if (_hafif) break;
     } catch (_) { /* UC3K: sessiz */ }
@@ -3287,7 +3327,7 @@ function isinmaDongu() {
     const disarda = oyunDisi();
     if (!disarda) {
       if (typeof requestIdleCallback === "function") {
-        if (!_bostaBekliyor) { _bostaBekliyor = true; requestIdleCallback(bostaPisir); }
+        if (!_bostaBekliyor) { _bostaBekliyor = true; requestIdleCallback(bostaPisir, { timeout: BOSTA_ACLIK_MS }); } // SLH4: boş an hiç gelmese de çağrılır
         isinmaDongu(); return;
       }
       if (_hafif) {
@@ -3440,6 +3480,12 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
   };
   let s = onbellekAl(anahtar);
   if (s) { bas(s); return true; }
+  // SLH4: model az önce değişti (tembel GLB): yeni duruş boş zamanda pişene kadar eski modelin en yakın duruşu basılır
+  if (_eskiOnb.size) {
+    eskiSupur(performance.now());
+    const e = _eskiOnb.get(anahtar) || yakinOnbellek(charKey, costumeIdx, gunKey, dir, poz, kare, boyut, _eskiOnb);
+    if (e) { hafifIste(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk); bas(e); return true; }
+  }
 
   // Ilk görünüşte/oyun kimliğinde arka planda en çok gereken duruşları pişir.
   const kimlik = secenek.kimlik || "";
@@ -3735,6 +3781,7 @@ const api = {
   ulkeBotTablo: ULKE_BOT,
   ulkeBotNo,
   _test: {
+    tahminAyarla: (ms) => { _pisirmeTahminMs = ms; }, // SLH4: bütçe mantığı sınamasında makine hızından bağımsız tahmin
     // Zengin klip sınaması ve önizleme: iskelet, açma/kapama anahtarı ve pişmiş duruşun resmi
     rigAl: (charKey, costumeIdx, gunKey) => rigAl(charKey, costumeIdx || 0, gunKey || ""),
     bosRig: (charKey, costumeIdx, gunKey) => iskelet(charKey, costumeIdx || 0, gunKey || ""), // önbelleksiz, dinlenme duruşunda taze iskelet

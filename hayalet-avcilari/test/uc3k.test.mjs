@@ -288,12 +288,16 @@ try {
     ctx.clearRect(0, 0, 240, 260);
     drawCharacter(ctx, 'kinkin', 0, 120, 180, 80, 0, 0.5, 0, 0, 'uc3k-f', null, 0.6, 'ben'); // yürüme: önbellekte yok
     const yavas = { oyunBake: sy().oyunBake - b0, dolu: dolu(), yedek: window.__uc3k.yedek - y0, hafif: sy().hafif };
+    const olculenTahmin = sy().pisirmeTahmin;
+    // SLH4: bütçe mantığı makine hızından bağımsız sınanır: SwiftShader'da Meshy modelinin pişirmesi ~10-15 ms ölçülür,
+    // 2 ms'lik kareyle 16 ms'lik bütçeyi sınırda aşar. Tahmin 6 ms'ye sabitlenir (hızlı cihaz); yavaş kare dalı yukarıda sınandı.
+    UcAvci._test.tahminAyarla(6);
     UcAvci.kareBitti(2); // hızlı kare
     const b1 = sy().oyunBake;
     ctx.clearRect(0, 0, 240, 260);
     drawCharacter(ctx, 'kinkin', 0, 120, 180, 80, 0, 0, 1, 1, 'uc3k-f', null, 0.6, 'ben'); // ateş: önbellekte yok
     const hizli = { oyunBake: sy().oyunBake - b1, dolu: dolu() };
-    return { yavas, hizli, tahmin: sy().pisirmeTahmin };
+    return { yavas, hizli, tahmin: olculenTahmin };
   });
   sina('f) normal kipte yavaş karede eksik duruş kare içinde pişmez; en yakın 3D duruş basılır', () => {
     assert.equal(f1.yavas.hafif, false);

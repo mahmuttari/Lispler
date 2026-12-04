@@ -48,6 +48,8 @@ async function sayfaAc(dil = 'tr', w = 390, h = 844, ek = {}) {
       game.player.invuln = 1e9; game.player.dead = false; game.player.dusus = null;
       game.level = level; buildWalls(); buildWaters(); buildHazards();
       game.ghosts = []; game.spawnTimer = 1e9; game.bossSpawnTimer = 1e9;
+      // Yardımcı bot sınama hayaletlerine ateş ederdi (kalkanı yandan geçen, şimşek hasarına eklenen mermi): bu sınamalarda bot yok
+      game.bot = null; game.bot2 = null; game.projectiles = [];
       return game;
     };
     window.__donat = (g) => { g.frozenUntil = performance.now() + 1e9; return g; };
@@ -139,7 +141,7 @@ try {
   await sina('(a7) şimşek odaklı: seçilen noktanın 150 px içine 6 hasar, dışına 0', async () => {
     const d = await dugme('simsek'); await dinle();
     await p.evaluate(() => {
-      game.lastFire = performance.now() + 1e9;
+      game.lastFire = performance.now() + 1e9; game.projectiles = []; game.bot = null; game.bot2 = null; // önceki sınamadan kalan mermi ve bot ateşi yok
       game.camera.x = Math.max(0, game.player.x - game.W / 2); game.camera.y = Math.max(0, game.player.y - game.H / 2);
       const px = game.player.x, py = game.player.y;
       window.__ss = { yakin: __donat(__hayalet(px + 120, py + 10, { hp: 20, maxHp: 20 })), uzak: __donat(__hayalet(px - 110, py, { hp: 20, maxHp: 20 })) };
@@ -147,7 +149,7 @@ try {
     // 120 px sağa: sürükleme 70 px'in 120/420'si → 20 px
     await p.mouse.move(d.x, d.y); await p.mouse.down(); await p.mouse.move(d.x + 70 * 120 / 420, d.y, { steps: 4 }); await p.mouse.up();
     const s = await p.evaluate(() => ({ yakin: window.__ss.yakin.hp, uzak: window.__ss.uzak.hp, h: window.__cagri[0].h }));
-    assert.equal(s.h.tur, 'alan'); assert.equal(s.yakin, 14); assert.equal(s.uzak, 20);
+    assert.equal(s.h.tur, 'alan', JSON.stringify(s)); assert.equal(s.yakin, 14, JSON.stringify(s)); assert.equal(s.uzak, 20, JSON.stringify(s));
   });
   await sina('(a8) klavye: 1 tuşu basılı + fare imleci = nişan; bırakınca atılır; kısa basış otomatik; Esc iptal', async () => {
     const d = await dugme('bomba'); await dinle();
@@ -330,7 +332,7 @@ try {
       await new Promise((r) => setTimeout(r, 400));
       return { hp0, onden, arkadan: g.hp };
     });
-    assert.equal(r.onden, r.hp0, 'kalkan mermiyi geçirdi'); assert.ok(r.arkadan < r.hp0, 'arkadan hasar yemedi');
+    assert.equal(r.onden, r.hp0, 'kalkan mermiyi geçirdi ' + JSON.stringify(r)); assert.ok(r.arkadan < r.hp0, 'arkadan hasar yemedi');
   });
   await sina('(c2) Işınlanan: 3,1 sn sonra işaret (hedefin 110 px yakınında), 0,9 sn sonra işarete ışınlanır, 0,6 sn şaşkın', async () => {
     const r = await p.evaluate(() => {

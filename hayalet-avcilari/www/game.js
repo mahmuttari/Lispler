@@ -1678,12 +1678,12 @@ function getActivePower() {
 
 // Tek kullanımlık silahlar — karakter başına ayrı stok
 const WEAPONS = {
-  bomba:    { name: t("Bomba"),       icon: "💣", cost: 80,  desc: t("200 px alandaki tüm hayaletlere 10 hasar."), max: 9 },
-  dondurma: { name: t("Dondurma"),    icon: "❄️", cost: 100, desc: t("Tüm hayaletleri 5 sn dondurur."),          max: 9 },
-  simsek:   { name: t("Şimşek"),      icon: "⚡", cost: 60,  desc: t("Ekrandaki tüm hayaletlere 3 hasar."),       max: 9 },
-  kasirga:  { name: t("Kasırga"),     icon: "🌪️", cost: 120, desc: t("8 sn kasırga: yakındaki hayaletleri içine çeker, döndürür, savurur."), max: 9 },
+  bomba:    { name: t("Bomba"),       icon: "💣", cost: 80,  desc: t("200 px alandaki tüm hayaletlere 10 hasar. Sürükleyip bırakırsan seçtiğin yere atılır."), max: 9 },
+  dondurma: { name: t("Dondurma"),    icon: "❄️", cost: 100, desc: t("Tüm hayaletleri 5 sn dondurur. Sürükleyip bırakırsan yalnız seçtiğin yerin 200 px çevresini."),          max: 9 },
+  simsek:   { name: t("Şimşek"),      icon: "⚡", cost: 60,  desc: t("Ekrandaki tüm hayaletlere 3 hasar. Sürükleyip bırakırsan seçtiğin yerin 150 px çevresine 6 hasar."),       max: 9 },
+  kasirga:  { name: t("Kasırga"),     icon: "🌪️", cost: 120, desc: t("8 sn kasırga: yakındaki hayaletleri içine çeker, döndürerek hasar verir."), max: 9 },
   ilkyrd:   { name: t("İlk Yardım"),  icon: "❤️", cost: 50,  desc: t("Anında 2 can yeniler (max'ı geçemez)."),   max: 9 },
-  roket:    { name: t("Roket"),       icon: "🚀", cost: 90,  desc: t("En yakın hayalete 25 hasar."),              max: 9 },
+  roket:    { name: t("Roket"),       icon: "🚀", cost: 90,  desc: t("En yakın hayalete 25 hasar, çevresine 12. Sürükleyip bırakırsan seçtiğin yöne uçar."),              max: 9 },
   gorunmez: { name: t("Görünmezlik"), icon: "🕵", cost: 70,  desc: t("5 sn hayaletler seni göremez."),            max: 9 },
 };
 
@@ -1709,6 +1709,13 @@ const GUNS = {
   ejder:     { name: t("🐉 Ejder Nefesi"),   cost: 60000, desc: t("Kısa menzilli alev konisi; hayaletleri 1,5 sn yakar."),           delayMul: 1,    dmgMul: 1.2, speed: 330, spread: [-0.2, 0, 0.2], life: 0.32, efsane: true, emoji: "🐉" },
   gokkusagi: { name: t("🌈 Gökkuşağı Işını"), cost: 150000, desc: t("Üç hayaleti delen gökkuşağı ışını."),                  delayMul: 0.9,  dmgMul: 1, speed: 720, pierce: 3, efsane: true, emoji: "🌈" },
 };
+
+// SLH4: otomatik atışın hedef arama yarıçapı. Kısa ömürlü mermili silah (Saçmalı Top, Ejder Nefesi) merminin gerçekten gidebildiği
+// yoldan (hız × ömür) uzağa ateş etmez; yoksa mermi hayalete varmadan söner (görünüşte ateş, gerçekte boşa atış).
+function silahErisim() {
+  const P = game.player, gun = GUNS[P.gun];
+  return gun && gun.life ? Math.min(P.range, gun.speed * gun.life + 56) : P.range; // +56: namlu ucu (~30) + vuruş payı (g.r + 6)
+}
 
 // Takılı ve sahip olunan silahın anahtarı; yoksa "" (karakterin kendi silahı)
 function equippedGun() {
@@ -2051,7 +2058,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
         const sp = 60 + Math.random() * 100;
         game.particles.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.8, color: "#bae6fd" });
       }
-      showFloat(t("❄️ Donduruldu!"), px, py - 36);
+      showFloat(t("❄️ Hayaletler dondu!"), px, py - 36); // SLH4: donan oyuncu değil hayaletler
       if (typeof animEfektEkle === "function") animEfektEkle("kare", px, py, { ad: "buz", sure: 0.6, boyut: 220 }); // N09
       // Her donan hayalete buz kaplaması: önce "donma", sonra blok, son 0,4 sn "cozulme" (anim-ek.js)
       if (typeof aeDonmaBasladi === "function") for (const g of game.ghosts) if ((g.frozenUntil || 0) > now) aeDonmaBasladi(g, g.frozenUntil);
@@ -2062,7 +2069,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
       if (nisanHdf && typeof nisanSimsek === "function") { nisanSimsek(nisanHdf); break; } // BEC1: odaklı yıldırım
       const camX = game.camera.x, camY = game.camera.y;
       let hit = 0;
-      const visible = (g) => g.x > camX - 40 && g.x < camX + game.W + 40 && g.y > camY - 40 && g.y < camY + game.H + 40;
+      const visible = (g) => !(g.cikis > 0) && g.x > camX - 40 && g.x < camX + game.W + 40 && g.y > camY - 40 && g.y < camY + game.H + 40;
       if (online.mode === "client") {
         // Ekrandaki her hayalete ayrı hit event (host gerçekten hp düşürür)
         for (let i = 0; i < game.ghosts.length; i++) {
@@ -2090,6 +2097,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
       break;
     }
     case "kasirga": {
+      if ((game.player.kasirgaUntil || 0) > now) { showFloat(t("Zaten açık"), px, py - 36); consumed = false; break; } // SLH4: süre uzamıyordu, stok boşa gidiyordu
       game.player.kasirgaUntil = now + 8000;
       showFloat(t("🌪️ Kasırga!"), px, py - 36);
       if (typeof audio.kasirga === "function") audio.kasirga(); else audio.unlock();
@@ -2152,6 +2160,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
       break;
     }
     case "gorunmez": {
+      if ((game.player.invisibleUntil || 0) > now) { showFloat(t("Zaten açık"), px, py - 36); consumed = false; break; } // SLH4
       game.player.invisibleUntil = now + 5000;
       showFloat(t("🕵 Görünmez!"), px, py - 36);
       if (typeof aeGorunmezBasla === "function") aeGorunmezBasla(px, py, 5000); // başta ve sonda parıltı
@@ -2217,10 +2226,12 @@ function updateEffects(dt) {
       if (t && t.hp > 0 && game.ghosts.indexOf(t) !== -1) {
         if (!(e.oyuncuSilahi && gorunurPencereDisi(t.x, t.y)) &&
             Math.hypot(t.x - e.x, t.y - e.y) < (t.r || 22) + 14) {
-          t.hp -= bossHasarSinirla(t, e.damage, e.arac ? "arac" : undefined);
+          const vurus = bossHasarSinirla(t, e.damage, e.arac ? "arac" : undefined);
+          t.hp -= vurus;
           if (e.uzak) t.uzakVurdu = true;
-          showFloat("🚀 -" + e.damage, t.x, t.y - 30);
+          if (vurus > 0) showFloat("🚀 -" + Math.round(vurus), t.x, t.y - 30); // SLH4: boss tavanından sonra gerçekte düşen hasar
           exploded = true;
+          e.dogrudan = true;
         }
       }
       // Duvara çarptı veya zaman doldu
@@ -2240,7 +2251,8 @@ function updateEffects(dt) {
         const splashR = ROKET_R, splashR2 = splashR * splashR, splashDmg = 12;
         if (!e.izle) { // izle: öbür oyuncunun roketi, yalnız görsel (hasar ve itme kurucuda)
           for (const og of game.ghosts) {
-            if (og === t) continue; // ana hedef direct hit yedi
+            if (og === t && e.dogrudan) continue; // ana hedef doğrudan vuruşu yedi (ıskaladıysa sıçramadan payını alır; SLH4)
+            if (og.cikis > 0) continue; // SLH4: belirmekte olan hayalet vurulamaz
             if (e.oyuncuSilahi && gorunurPencereDisi(og.x, og.y)) continue; // görünüm dışına hasar yok
             const ddx = og.x - e.x, ddy = og.y - e.y;
             if (ddx * ddx + ddy * ddy < splashR2) {
@@ -6007,6 +6019,7 @@ function applyHostEvent(ev) {
     const r2 = (ev.r || 100) * (ev.r || 100);
     for (let i = game.ghosts.length - 1; i >= 0; i--) {
       const g = game.ghosts[i];
+      if (g.cikis > 0) continue; // SLH4: yuvasından belirmekte olan hayalet vurulamaz (mermide olduğu gibi)
       const dx = g.x - (ev.x || 0), dy = g.y - (ev.y || 0);
       if (dx * dx + dy * dy < r2) {
         // BAL1: balon bombası (r = BALON_BOMBA_R) boss'a hasarı tavanlanır (altı bombada toplam ≤ BALON.bossOran × maxHp)
@@ -6247,7 +6260,7 @@ function uzaktakiAtislar(dt, simdi) {
     else if (typeof rp.aci3d !== "number") rp.aci3d = rp.bakisSol ? -Math.PI / 2 : Math.PI / 2;
     rp.recoil = Math.max(0, (rp.recoil || 0) - dt * 6);
     const gucAcik = !!(rp.gcGuc && rp.guc && simdi < rp.guc.expires);
-    const aralik = gucAcik && rp.charKey === "ponko" ? Math.max(60, c.baseFireDelay / 3) : c.baseFireDelay; // Ponko: ateş ÷ 3
+    const aralik = gucAcik && rp.charKey === "ponko" ? Math.max(60, c.baseFireDelay / DENGE.gucAtis) : c.baseFireDelay; // Ponko: yereldeki gibi ÷DENGE.gucAtis (SLH4)
     if (hedef && simdi - (rp.sonAtis || 0) >= aralik) {
       rp.sonAtis = simdi;
       rp.recoil = 1;
@@ -7142,12 +7155,14 @@ function karakterDetayCiz() {
         `<span class="char-guc">${uiSimgeHTML(`guc-${key}`, power.icon, power.name)}</span>` +
         `<strong>${escapeHtml(power.name)}</strong>` +
         `<span class="char-guc-sure">${escapeHtml(t("{n} sn", { n: power.duration / 1000 }))}</span></div>` +
-        `<p>${escapeHtml(detay.guc || "")}</p></div>` +
+        `<p>${escapeHtml((detay.guc || "").replace(/\{sn\}/g, String(power.duration / 1000)))}</p></div>` + // SLH4: süre koddan (rozetle aynı)
       (typeof totemListeHTML === "function" ? `<div class="char-totem"><div class="char-totem-baslik">${escapeHtml(t("🗿 Totem Kuleler"))}</div>${totemListeHTML(key)}</div>` : "") +
       `<div class="char-bilgi">` +
         `<p><strong>${escapeHtml(t("Silah"))}:</strong> ` +
-          (ATIS_PROFIL[key] ? `<img src="gorsel/silah-k-${key}.webp" alt="" width="40" style="vertical-align:middle;margin-inline-end:6px"><strong>${escapeHtml(t(ATIS_PROFIL[key].ad))}</strong>: ` : "") +
-          `${escapeHtml(detay.silah || "")}</p>` +
+          (ATIS_PROFIL[key] ? `<img src="gorsel/silah-k-${key}.webp" alt="" width="40" style="vertical-align:middle;margin-inline-end:6px"><strong>${escapeHtml(t(ATIS_PROFIL[key].ad))}</strong>` : "") +
+          // SLH4: imza silahının adı ile detay.silah aynı silahı anlatır; ikisi aynıysa ad iki kez yazılmaz
+          ((ATIS_PROFIL[key] && detay.silah && t(ATIS_PROFIL[key].ad).toLocaleLowerCase(DIL) === detay.silah.toLocaleLowerCase(DIL)) ? "" :
+            `${ATIS_PROFIL[key] ? ": " : ""}${escapeHtml(detay.silah || "")}`) + `</p>` +
         `<p class="char-hikaye">${escapeHtml(detay.hikaye || "")}</p>` +
         `<p class="char-ipucu">💡 ${escapeHtml(detay.ipucu || "")}</p></div>` +
       `<button type="button" class="btn btn-big char-eylem"></button>` +
@@ -8819,11 +8834,13 @@ function bombaPatlat(e) {
       online.pendingEvents.push({ type: "areaDmg", x, y, r, dmg: BOMBA_HASAR, by: online.uid });
       for (const g of game.ghosts) {
         const dx = g.x - x, dy = g.y - y;
+        if (g.cikis > 0) continue; // SLH4: belirmekte olan hayalet vurulamaz
         if (dx * dx + dy * dy < r2) { hit++; spawnHitParticles(g.x, g.y); online.vurduklarim.set(g._idx, performance.now()); }
       }
     } else {
       for (const g of game.ghosts) {
         const dx = g.x - x, dy = g.y - y;
+        if (g.cikis > 0) continue; // SLH4: belirmekte olan hayalet vurulamaz
         if (dx * dx + dy * dy < r2) { g.hp -= bossHasarSinirla(g, BOMBA_HASAR); hit++; spawnHitParticles(g.x, g.y); }
       }
       hayaletItmeUygula(x, y, r, "bomba");
@@ -9440,18 +9457,22 @@ function update(dt, now) {
     const fanatik = cpower && cpower.type === "fanatik";
     const kasirga = (game.player.kasirgaUntil || 0) > now;
     if (!game.player.dead && (fanatik || kasirga)) {
-      game.pulseTimer = (game.pulseTimer || 0) + dt;
-      if (game.pulseTimer >= (kasirga ? 0.5 : DENGE.fanatikAralik)) { // DNG2: kasırga silahının aralığı değişmez
-        game.pulseTimer = 0;
+      // SLH4: iki ayrı sayaç; ikisi birlikte açıkken Fanatik tekmesi kasırganın 0,5 sn aralığına inmez (tek kişilik oyunla aynı)
+      const tekmeVakti = fanatik && (game.pulseTimer = (game.pulseTimer || 0) + dt) >= DENGE.fanatikAralik;
+      const kasirgaVakti = kasirga && (game.kasirgaTimer = (game.kasirgaTimer || 0) + dt) >= 0.5; // DNG2: kasırga silahının aralığı değişmez
+      if (tekmeVakti) game.pulseTimer = 0;
+      if (kasirgaVakti) game.kasirgaTimer = 0;
+      if (tekmeVakti || kasirgaVakti) {
         let any = false;
         for (const g of game.ghosts) {
+          if (g.cikis > 0) continue; // belirmekte olan hayalet vurulamaz
           const d = Math.hypot(g.x - game.player.x, g.y - game.player.y);
           let dmg = 0;
-          if (fanatik && d < 110) dmg += game.player.damage;
-          if (kasirga && d < KASIRGA_R) dmg += (g.isBoss ? KASIRGA_DPS : KASIRGA_YAKALA_DPS) * 0.5;
+          if (tekmeVakti && d < 110) dmg += game.player.damage;
+          if (kasirgaVakti && d < KASIRGA_R) dmg += (g.isBoss ? KASIRGA_DPS : KASIRGA_YAKALA_DPS) * 0.5;
           if (dmg > 0) { uzaktanVur(g, dmg); spawnHitParticles(g.x, g.y); any = true; }
         }
-        if (fanatik) {
+        if (tekmeVakti) {
           for (let k = 0; k < 12; k++) {
             const a = Math.random() * Math.PI * 2;
             const r = 60 + Math.random() * 50;
@@ -9511,7 +9532,7 @@ function update(dt, now) {
   havaGuncelle(dt); // yarasalar ve fırtına bulutu: yalnız görsel (hava.js)
   if (online.mode) uzakPetleriGuncelle(dt);
   if (keys["b"] && game.bot) game.player.botTargetUntil = now + 300; // klavye: B'ye basılıyken Bot'a ateş
-  let fireTarget = (!game.player.dead && !game.player.gizli && !game.evPerde) ? nearestGhost(game.player.range) : null; // çalıda ve ev perdesinde ateş yok
+  let fireTarget = (!game.player.dead && !game.player.gizli && !game.evPerde) ? nearestGhost(silahErisim()) : null; // çalıda ve ev perdesinde ateş yok; SLH4: kısa menzilli silah erişemediğine ateş etmez
   const bot = game.bot;
   if (bot && !game.player.dead && !game.evPerde && game.player.botTargetUntil > now &&
       Math.hypot(bot.x - game.player.x, bot.y - game.player.y) < game.player.range * 1.5) {
@@ -9620,12 +9641,15 @@ function update(dt, now) {
           const yildizlar = [];
           for (const g2 of game.ghosts) {
             if (g2.cikis > 0) continue;
+            if (p.oyuncuMermisi && g2 !== g && gorunurPencereDisi(g2.x, g2.y)) continue; // SLH4: görünüm dışına hasar yok (tek mermide olduğu gibi)
             if (Math.hypot(p.x - g2.x, p.y - g2.y) < p.alan + g2.r) yildizlar.push(g2);
           }
           for (const g2 of yildizlar) {
-            if (online.mode === "client") uzaktanVur(g2, p.dmg);
+            // SLH4: çarpılan hayaletin elit/boss düzeltmesi (p.dmg) yalnız ona; alandaki ötekiler ham hasarı, boss ise süper tavanını alır
+            const yd = g2 === g ? p.dmg : (p.sup && g2.isBoss && typeof superVurusHasari === "function" ? superVurusHasari({ ...p, dmg: _elitPd }, g2) : _elitPd);
+            if (online.mode === "client") uzaktanVur(g2, yd);
             else {
-              g2.hp -= bossHasarSinirla(g2, p.dmg);
+              g2.hp -= bossHasarSinirla(g2, yd);
               if (g2.hp <= 0) killGhost(g2, game.ghosts.indexOf(g2));
             }
           }
@@ -10620,7 +10644,7 @@ function fireProjectile(target) {
     x: game.player.x, y: game.player.y, aci3d: Math.atan2(dx, dy), bakisSol: dx < 0, walk: game.player.walkTimer || 0,
   }));
   const power = getActivePower();
-  // Güç ve silah hasar çarpanları çarpılmaz, toplanır: Veryi (×3) + Bazuka (×3) → ×5
+  // Güç ve silah hasar çarpanları çarpılmaz, toplanır: Veryi (×DENGE.gucHasar = ×2) + Bazuka (×3) → ×4
   let dmgCarpani = 1;
   if (power && power.type === "veryi") dmgCarpani += DENGE.gucHasar - 1;
   if (gun) dmgCarpani += gun.dmgMul - 1;
@@ -10651,7 +10675,7 @@ function fireProjectile(target) {
           yeni: true, // ilk karede namlu ucunda görünsün: doğduğu karede ilerletilmez
           vx: Math.cos(a) * speed,
           vy: Math.sin(a) * speed,
-          life: homing ? 2.2 : ((gun && gun.life) || 1.5),
+          life: (gun && gun.life) || (homing ? 2.2 : 1.5), // SLH4: kısa menzilli silah (saçmalı, ejder) güdümlü tüyde de kısa kalır
           dmg: (yildizBuyuk ? dmg * 2 : dmg) * e.pay * supCarpan,
           sup: sup ? sup.kademe : undefined, supTur: sup ? sup.tur : undefined, supAnahtar: sup ? sup.anahtar : undefined, supCarpan: sup ? supCarpan : undefined, // SLH3
           k: e.olcek !== 1 ? e.olcek : undefined, // ATS2: görünüm ölçeği

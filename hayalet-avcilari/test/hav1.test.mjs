@@ -181,9 +181,10 @@ try {
   sina('hareketi azalt: çarpılma efekti hatasız çizilir (parlama yok)', () => {
     assert.equal(azR.az, true); assert.equal(azR.hata, null); assert.equal(azR.aktif, true);
   });
-  // YAG1: bulut yağmuru (görsel)
+  // YAG1: bulut yağmuru (görsel). Bulut ekranın 140 px dışında rastgele hızla doğar; en yavaş hızda 2 sn'de görüşe
+  // girmeyebiliyordu (60 denemede 4). Yağmur sınaması doğuş hızını değil yağmuru ölçer: bulut görüşün ortasına konur.
   const yag = await p.evaluate(() => {
-    __bolum(1); const bl = __bulutKur(); bl.sayac = 1e9;
+    __bolum(1); const bl = __bulutKur(); bl.sayac = 1e9; bl.x = game.camera.x + game.W / 2;
     for (let i = 0; i < 60; i++) havaGuncelle(1 / 30); // 2 sn
     const d = bl.yagmur.damlalar, kam = game.camera;
     return { adet: d.length, hepsiAltta: d.every((x) => x.y >= 0 && x.y <= 230),

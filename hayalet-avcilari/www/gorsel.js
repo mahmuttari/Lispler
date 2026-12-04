@@ -70,6 +70,7 @@ function gorselYukle() {
   if (window.GORSEL_HEPSI) _gorselHepsi = true;
   for (const k of Object.keys(GORSEL_LISTESI)) {
     if (!_gorselHepsi && _ulkeKoduBul(k)) continue; // ülkeye özel: ülke belli olunca (gorselUlkeHazirla)
+    if (!_gorselHepsi && k === "arac-kare") continue; // ARC8: araç kare tablosu yalnız 3D çizilemezse yüklenir (aracKareCiz)
     if (!_gorselHepsi && k.startsWith("hayvan-")) continue; // HAY1: gezen hayvan resimleri açılışta yüklenmez (hayvanResimleriIste); GORSEL_HEPSI hepsini yükler
     _gorselBaslat(k, "");
   }

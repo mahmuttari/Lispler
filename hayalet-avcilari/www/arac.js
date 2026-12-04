@@ -924,6 +924,7 @@ function aracGovdeCiz(ctx, T, yukselti, ek) {
   const yuk = (typeof kopruYukselti === "function" ? kopruYukselti(T.x, T.y) : 0) + (yukselti || 0) + sal;
   if (yuk) { ctx.save(); ctx.translate(0, -yuk); }
   if (window.Arac3D && window.Arac3D.hazir) cizildi = window.Arac3D.ciz(ctx, T.x, T.y, (ek && ek.olcek) || tr.olcek, durum, tr.kod);
+  if (!cizildi) cizildi = aracKareCiz(ctx, T.x, T.y, (ek && ek.olcek) || tr.olcek, durum.govdeA, durum.taretA, tr.kod); // ARC8: WebGL yok / model yükleniyor
   if (!cizildi) aracYedekCiz(ctx, T, kizil);
   if (yuk) ctx.restore();
   if (T.vurusParla > 0) { ctx.save(); ctx.globalAlpha = T.vurusParla * 2.2; ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "#ff9d6b"; ctx.beginPath(); ctx.ellipse(T.x, T.y - 6 - yuk, 40, 28, 0, 0, 6.283); ctx.fill(); ctx.restore(); }
@@ -961,6 +962,22 @@ function aracPatlamaTaretCiz(ctx) {
 }
 
 // 3D yokken kodla çizilen yedek tank
+// ARC8: 3D çizilemezse (WebGL yok, model henüz yüklenmedi) aracın kendi modelinden 16 yönde işlenmiş kare tablosu
+// (gorsel/arac-kare.webp, araclar/arac_kare.mjs) Arac3D.ciz ile aynı yere ve ölçeğe basılır. Tablo tembel yüklenir (yalnız
+// gerekince); hazır değilse false döner ve eski yedek çizim kullanılır.
+function aracKareYon(a) { return ((Math.round(a / (Math.PI / 8)) % 16) + 16) % 16; }
+function aracKareCiz(ctx, cx, cy, olcek, govdeA, taretA, kod) {
+  const K = window.ARAC_KARE, k = K && K.k && K.k[kod];
+  if (!k || typeof gorsel !== "function") return false;
+  const im = gorsel("arac-kare");
+  if (!im) { if (typeof _gorselBaslat === "function") _gorselBaslat("arac-kare", ""); return false; }
+  const s = (2 * 50 * olcek) / K.F;                                   // Arac3D: kenar = 2·YARI·olcek
+  const x0 = cx - 50 * olcek, y0 = cy - (100 * olcek * 1.25) / 2 - 18 * 0.6 * 1.25 * olcek; // tam karenin sol üstü (KAM_Y = 18)
+  const bas = (f) => ctx.drawImage(im, f[0], f[1], f[2], f[3], x0 + f[4] * s, y0 + f[5] * s, f[2] * s, f[3] * s);
+  bas(k.g[aracKareYon(govdeA || 0)]);
+  if (k.t) bas(k.t[aracKareYon(taretA == null ? govdeA || 0 : taretA)]);
+  return true;
+}
 function aracYedekCiz(ctx, T, kizil) {
   ctx.save();
   ctx.translate(T.x, T.y); ctx.rotate(T.govdeA);

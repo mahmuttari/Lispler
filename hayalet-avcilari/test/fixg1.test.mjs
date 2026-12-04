@@ -61,16 +61,28 @@ try {
       return { iw: 60, ih: 100 };
     };
     window.__sahteBirak = () => { if (window.__gercekGorsel) window.gorsel = window.__gercekGorsel; };
-    // Tek objeyi engelBoya ile çiz; clip/rotate çağrılarını ve drawImage dikdörtgenini topla.
+    // Tek objeyi engelBoya ile çiz; clip çağrılarını ve OBJE RESMİNİN drawImage dikdörtgenini topla.
+    // LAV3a'dan beri resimli alan nesnelerinin kenarına (DAGINIK_RESIM) eğik serpilen küçük parçalar ve döndürülmüş oyuk
+    // elipsleri eklenir; bunlar resmin kopyası değil, ayrı küçük tuvallerdir. "Resim döndürülmez" ölçütü bu yüzden
+    // rotate çağrısı sayarak değil, obje resmi çizilirken dönüşüm matrisinin eksene hizalı olup olmadığına bakılarak ölçülür.
     window.__boya = (tur, tema, w, h, tohum) => {
       const o = engelOlustur({ x: 300, y: 200, w, h }, tur, tema, tohum);
       const cv = document.createElement('canvas'); cv.width = Math.ceil(w * 2 + 160); cv.height = Math.ceil(h * 2 + 160);
       const ctx = cv.getContext('2d'); ctx.translate(80, 80);
       let kirp = 0, donme = 0; const cizimler = [];
-      const ok = ctx.clip.bind(ctx), or = ctx.rotate.bind(ctx), od = ctx.drawImage.bind(ctx);
+      const ok = ctx.clip.bind(ctx), od = ctx.drawImage.bind(ctx);
       ctx.clip = (...a) => { kirp++; return ok(...a); };
-      ctx.rotate = (...a) => { donme++; return or(...a); };
-      ctx.drawImage = (im, ...a) => { cizimler.push(a.slice(-4)); return od(im, ...a); };
+      ctx.drawImage = (im, ...a) => {
+        // Serpilen parçalar en çok kutunun ~%12'si boyundadır (resimDaginik: 2·pr·sc, pr ≤ 0,072·en); obje resmi
+        // (tek resim ya da parçalı objenin pişmiş dinlenme pozu) kutunun en az yarısıdır.
+        const r4 = a.slice(-4);
+        if (Math.abs(r4[2]) >= w * 0.3 || Math.abs(r4[3]) >= h * 0.3) {
+          cizimler.push(r4);
+          const m = ctx.getTransform();
+          if (Math.abs(m.b) > 1e-9 || Math.abs(m.c) > 1e-9) donme++;
+        }
+        return od(im, ...a);
+      };
       engelBoya(ctx, o);
       return { o, kirp, donme, cizimler, Y: o.bicim && o.bicim._objeYerlesim };
     };

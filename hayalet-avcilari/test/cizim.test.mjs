@@ -127,10 +127,12 @@ try {
     await t.evaluate(() => { save.playerName = 'Defne'; persistSave(); startGame({ tur: true, ulke: ulkeKodla('KE').sira }); game.player.invuln = 1e9; });
     await t.waitForFunction(() => game.ghosts.length >= 3, null, { timeout: 30000 });
     const zeminli = [], zeminsiz = [];
-    for (let i = 0; i < 2; i++) {
-      zeminli.push(await dolasOlc(1500));
+    // dpr 2'de ~5 fps: 1,5 sn'lik pencere yalnız ~7 kare sayar (tek kare %14 oynatır, 0,85 eşiğinin altına düşürebilir).
+    // Bu yüzden 4 sıra × 2 sn ölçülür; taban sürüm (3.26.2) de eski 2 × 1,5 sn ölçümde 0,85–0,86 arasında dalgalanıyordu.
+    for (let i = 0; i < 4; i++) {
+      zeminli.push(await dolasOlc(2000));
       await t.evaluate(() => { window.__zemin = turZeminCiz; window.turZeminCiz = () => false; });
-      zeminsiz.push(await dolasOlc(1500));
+      zeminsiz.push(await dolasOlc(2000));
       await t.evaluate(() => { window.turZeminCiz = __zemin; });
     }
     const ort = (a) => +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1);

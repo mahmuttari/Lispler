@@ -1030,7 +1030,7 @@
   // Isınma: lavın sprite'ları ve kenar resmi bölüm başında kurulur (gezerken ilk çizimde yeni tuval açılmaz)
   function lavIsit(o) {
     if (!o.bicim) return;
-    try { if (lavSpriteKur()) { const L = lavDurum(o.bicim, o.x, o.y, o.w, o.h); lavKenarResmi(L, o.bicim, o.w, o.h); } } catch (_) { /* yedek çizim yolu */ }
+    try { if (lavSpriteKur()) { const L = lavDurum(o.bicim, o.x, o.y, o.w, o.h); lavKenarResmi(L, o.bicim, o.w, o.h); lavIcTuvali(L, o.w, o.h); lavParcaTuvali(L, o.w, o.h); } } catch (_) { /* yedek çizim yolu */ }
   }
   const _lavDesen = {};
   function lavDesen(ctx, ad) {
@@ -1052,14 +1052,8 @@
     ctx.fillStyle = desen; ctx.fillRect(vx - L2, vy - L2, 2 * L2, 2 * L2);
     ctx.restore();
   }
-  function lavHibrit(ctx, x, y, w, h, B, n) {
-    const L = lavDurum(B, x, y, w, h), az = typeof animAzHareket === "function" && animAzHareket();
-    const T = az ? 0 : performance.now() / 1000 + L.faz;
-    const S = lavSpriteKur();
-    ctx.save(); ctx.translate(x, y);
-    // --- iç magma (kırpma yolu önbellekte) ---
-    ctx.save();
-    if (L.yol) ctx.clip(L.yol); else { ctx.beginPath(); ctx.rect(7, 7, w - 14, h - 14); ctx.clip(); }
+  // Lav içi (kırpma çağıranda): koyu taban, kaynayan kareler (çapraz karışım), iki akan magma dokusu, ışıma, kabarcıklar
+  function lavIcBoya(ctx, L, w, h, T, n, az, S) {
     ctx.fillStyle = "#6a1708"; ctx.fillRect(0, 0, w, h);
     const kr = lavKarisim(az ? 0 : T * 1.9, n), i0 = kr.i0, sm = kr.alfa;
     const kare = (k) => { const im = typeof gorsel === "function" ? gorsel(`an-lav-${k + 1}`) : null; if (!im) return; const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; ctx.drawImage(im, iw * LAV_KIRP[0], ih * LAV_KIRP[1], iw * LAV_KIRP[2], ih * LAV_KIRP[3], 5, 5, w - 10, h - 10); };
@@ -1091,35 +1085,145 @@
         }
       }
     }
-    ctx.restore();
-    // --- iç gölge ve kenar çatlakları (hazır resim) ---
-    const kn = lavKenarResmi(L, B, w, h);
-    if (kn) ctx.drawImage(kn, 0, 0, w, h);
-    // --- kenarda titreyen alev dilleri ---
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  }
+  // Ara tuval yenileme aralığı (sn): magma yavaş akar (doku 5-8 px/sn, kare karışımı 1,9 kare/sn) → 15 Hz; alev ve kor daha hızlı → 30 Hz
+  const LAV_MAGMA_ADIM = 1 / 15, LAV_IC_ADIM = 1 / 30;
+  // Ara tuval ve biçim maskesi (lav başına, ölçek başına bir kez)
+  function lavIcTuvali(L, w, h) {
+    const s = engelOlcegi();
+    if (L.ic !== undefined && L.icOlcek === s) return L.ic;
+    if (L.ic) { tuvalBirak(L.ic.c); tuvalBirak(L.ic.m); }
+    L.ic = null; L.icOlcek = s; L.icT = null;
+    try {
+      const W = Math.ceil(w * s), H = Math.ceil(h * s);
+      const c = document.createElement("canvas"), m = document.createElement("canvas");
+      c.width = m.width = W; c.height = m.height = H;
+      const mx = m.getContext("2d");
+      if (!mx || !c.getContext("2d")) return null;
+      mx.scale(s, s); mx.fillStyle = "#fff";
+      if (L.yol) mx.fill(L.yol); else mx.fillRect(7, 7, w - 14, h - 14);
+      L.ic = { c, m, s };
+    } catch (_) { L.ic = null; }
+    return L.ic;
+  }
+  // Önceden eğilmiş alev dili resimleri (kademe 0,06; |k| ≤ 0,72): taban (y 64) sabit, uç k × 64 px kayar
+  const ALEV_EGIM_ADIM = 0.06, ALEV_EGIM_KADEME = 12;
+  function alevEgik(S, k) {
+    if (!S.egik) S.egik = [];
+    const i = Math.max(-ALEV_EGIM_KADEME, Math.min(ALEV_EGIM_KADEME, Math.round(k / ALEV_EGIM_ADIM)));
+    const j = i + ALEV_EGIM_KADEME;
+    if (S.egik[j] !== undefined) return S.egik[j];
+    S.egik[j] = null;
+    try {
+      const kk = i * ALEV_EGIM_ADIM, ek = Math.ceil(64 * Math.abs(kk)), sol = kk > 0 ? ek : 0;
+      const c = document.createElement("canvas"); c.width = 32 + ek; c.height = 64;
+      const x = c.getContext("2d");
+      if (!x) return null;
+      // (xs, ys) → (xs + kk × (ys − 64), ys): taban satırı yerinde, uç eğilir
+      x.setTransform(1, 0, kk, 1, sol - 64 * kk, 0); x.drawImage(S.alev, 0, 0);
+      S.egik[j] = { c, sol };
+    } catch (_) { S.egik[j] = null; }
+    return S.egik[j];
+  }
+  // Alev dilleri ve kor (lav yerel koordinatında); K kor sayısı
+  function lavParcaBoya(ctx, L, T, az, S, K) {
+    ctx.globalCompositeOperation = "lighter";
+    for (const a of L.alev) {
+      const t1 = az ? 0.5 : Math.sin(T * a.hiz + a.faz) * 0.5 + 0.5, t2 = az ? 0.5 : Math.sin(T * a.hiz * 1.7 + a.faz * 2.1) * 0.5 + 0.5;
+      const boy = a.boy * (0.65 + 0.5 * t1), gen = a.gen * (0.85 + 0.3 * t2), sal = az ? 0 : Math.sin(T * a.hiz * 0.6 + a.faz) * a.sal;
+      ctx.globalAlpha = 0.45 + 0.4 * t2;
+      // Eğim (tabandan yukarı kayma, sal × yükseklik) önceden eğilmiş resimden: eğik dönüşümle örnekleme yazılım çiziminde pahalı.
+      // Resim uzayındaki eğim k = sal × (boy / 64) / (2 × gen / 32); kademesi 0,06 (en çok ~1,9 px fark).
+      const e = alevEgik(S, sal * boy / (4 * gen)), sx = gen / 16;
+      if (e) ctx.drawImage(e.c, a.x - gen - e.sol * sx, a.y + 3 - boy, e.c.width * sx, boy);
+      else { ctx.save(); ctx.translate(a.x, a.y + 3); ctx.transform(1, 0, sal, 1, 0, 0); ctx.drawImage(S.alev, -gen, -boy, gen * 2, boy); ctx.restore(); }
+    }
+    ctx.globalAlpha = 1;
+    // --- yükselen kıvılcım ve kor (sayı lav sayısına göre sınırlı) ---
+    if (!az) {
+      for (let k = 0; k < K; k++) {
+        const q = L.kor[k], v = (T + q.ph) / q.L, c = Math.floor(v), e = v - c, src = L.kaynak[Math.floor(lavKarma(L.tohum, k + 31, c) * L.kaynak.length)];
+        const a = Math.min(1, e * 8) * Math.pow(1 - e, 1.3), sz = q.kuvvet ? 5.5 * (1 - 0.5 * e) : 3.6 * (1 - 0.4 * e);
+        const px = src.x + q.drift * e + Math.sin(e * 5 + q.ph) * 2.2, py = src.y - q.rise * Math.pow(e, 0.8);
+        ctx.globalAlpha = a * 0.9;
+        ctx.drawImage(q.kuvvet ? S.kuvvet : S.kor, px - sz / 2, py - sz / 2, sz, sz);
+      }
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  }
+  // Toplamsal katman payı: alev dili (boy ≤ ~29 px, eğim ≤ ~13 px), kor (≤ ~47 px yükselir, ±9 px savrulur)
+  const LAV_PAY_X = 28, LAV_PAY_UST = 52, LAV_PAY_ALT = 8;
+  function lavParcaTuvali(L, w, h) {
+    const s = engelOlcegi();
+    if (L.pk !== undefined && L.pkOlcek === s) return L.pk;
+    if (L.pk) tuvalBirak(L.pk.c);
+    L.pk = null; L.pkOlcek = s; L.pkT = null;
+    try {
+      const c = document.createElement("canvas");
+      c.width = Math.ceil((w + 2 * LAV_PAY_X) * s); c.height = Math.ceil((h + LAV_PAY_UST + LAV_PAY_ALT) * s);
+      if (!c.getContext("2d")) return null;
+      L.pk = { c, s };
+    } catch (_) { L.pk = null; }
+    return L.pk;
+  }
+  function lavHibrit(ctx, x, y, w, h, B, n) {
+    const L = lavDurum(B, x, y, w, h), az = typeof animAzHareket === "function" && animAzHareket();
+    const T = az ? 0 : performance.now() / 1000 + L.faz;
+    const S = lavSpriteKur();
+    // --- iç magma: lav başına ara tuvalde boyanır, biçim maskesiyle bir kez kırpılır, ana tuvale tek resim olarak basılır.
+    // Karmaşık kırpma yolu altında doğrudan boyamak (kare karışımı, iki akan doku, ışıma, kabarcık) yazılım çiziminde
+    // ekrandaki tek lav için kare başına ~1,4 ms tutuyordu (PERF1). İç akış yavaş olduğundan ara tuval en çok 15 Hz yenilenir.
+    const ic = lavIcTuvali(L, w, h);
+    if (ic && (L.icT === null || (az ? L.icT !== 0 : Math.abs(T - L.icT) >= LAV_MAGMA_ADIM))) {
+      const cx = ic.c.getContext("2d");
+      cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = "source-over"; cx.globalAlpha = 1; cx.clearRect(0, 0, ic.c.width, ic.c.height);
+      cx.setTransform(ic.s, 0, 0, ic.s, 0, 0);
+      lavIcBoya(cx, L, w, h, T, n, az, S);
+      cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = "destination-in"; cx.drawImage(ic.m, 0, 0);
+      cx.globalCompositeOperation = "source-over";
+      // iç gölge ve kenar çatlakları (hazır resim, biçimin içinde) ara tuvale eklenir: karede ayrı basılmaz
+      const kn = lavKenarResmi(L, B, w, h);
+      if (kn) cx.drawImage(kn, 0, 0, ic.c.width, ic.c.height);
+      L.icT = az ? 0 : T;
+    }
+    // Ara tuvaller piksele hizalı ve tam boyutta basılır (bas): kesirli konumda süzgeçli örnekleme yazılım çiziminde pahalı
+    if (ic) bas(ctx, ic.c, x, y, w, h);
+    ctx.save(); ctx.translate(x, y);
+    if (!ic) {
+      ctx.save();
+      if (L.yol) ctx.clip(L.yol); else { ctx.beginPath(); ctx.rect(7, 7, w - 14, h - 14); ctx.clip(); }
+      lavIcBoya(ctx, L, w, h, T, n, az, S);
+      ctx.restore();
+      // --- iç gölge ve kenar çatlakları (hazır resim) ---
+      const kn = lavKenarResmi(L, B, w, h);
+      if (kn) ctx.drawImage(kn, 0, 0, w, h);
+    }
+    // --- kenarda titreyen alev dilleri, yükselen kıvılcım ve kor (sayı ekrandaki lav sayısına göre sınırlı): toplamsal katman.
+    // 22 küçük çizim yerine ara tuvalde (saydam üstüne "lighter") toplanıp ana tuvale tek "lighter" çizimiyle basılır; toplama
+    // birleşmeli olduğundan sonuç tek tek basmakla aynıdır. Yazılım çiziminde çağrı başına yük (~5 µs) baskın; en çok 30 Hz yenilenir.
+    let pkCiz = null;
     if (S) {
-      ctx.globalCompositeOperation = "lighter";
-      for (const a of L.alev) {
-        const t1 = az ? 0.5 : Math.sin(T * a.hiz + a.faz) * 0.5 + 0.5, t2 = az ? 0.5 : Math.sin(T * a.hiz * 1.7 + a.faz * 2.1) * 0.5 + 0.5;
-        const boy = a.boy * (0.65 + 0.5 * t1), gen = a.gen * (0.85 + 0.3 * t2), sal = az ? 0 : Math.sin(T * a.hiz * 0.6 + a.faz) * a.sal;
-        ctx.save(); ctx.globalAlpha = 0.45 + 0.4 * t2;
-        ctx.translate(a.x, a.y + 3); ctx.transform(1, 0, sal, 1, 0, 0);
-        ctx.drawImage(S.alev, -gen, -boy, gen * 2, boy);
-        ctx.restore();
-      }
-      // --- yükselen kıvılcım ve kor (sayı lav sayısına göre sınırlı) ---
-      if (!az) {
-        const K = Math.min(_lavButce, L.kor.length);
-        for (let k = 0; k < K; k++) {
-          const q = L.kor[k], v = (T + q.ph) / q.L, c = Math.floor(v), e = v - c, src = L.kaynak[Math.floor(lavKarma(L.tohum, k + 31, c) * L.kaynak.length)];
-          const a = Math.min(1, e * 8) * Math.pow(1 - e, 1.3), sz = q.kuvvet ? 5.5 * (1 - 0.5 * e) : 3.6 * (1 - 0.4 * e);
-          const px = src.x + q.drift * e + Math.sin(e * 5 + q.ph) * 2.2, py = src.y - q.rise * Math.pow(e, 0.8);
-          ctx.globalAlpha = a * 0.9;
-          ctx.drawImage(q.kuvvet ? S.kuvvet : S.kor, px - sz / 2, py - sz / 2, sz, sz);
+      const K = az ? 0 : Math.min(_lavButce, L.kor.length);
+      const pk = lavParcaTuvali(L, w, h);
+      if (pk) {
+        if (L.pkT === null || L.pkK !== K || (az ? L.pkT !== 0 : Math.abs(T - L.pkT) >= LAV_IC_ADIM)) {
+          const cx = pk.c.getContext("2d");
+          cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = "source-over"; cx.globalAlpha = 1; cx.clearRect(0, 0, pk.c.width, pk.c.height);
+          cx.setTransform(pk.s, 0, 0, pk.s, LAV_PAY_X * pk.s, LAV_PAY_UST * pk.s);
+          lavParcaBoya(cx, L, T, az, S, K);
+          cx.setTransform(1, 0, 0, 1, 0, 0);
+          L.pkT = az ? 0 : T; L.pkK = K;
         }
-      }
-      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+        pkCiz = pk;
+      } else lavParcaBoya(ctx, L, T, az, S, K);
     }
     ctx.restore();
+    if (pkCiz) {
+      ctx.globalCompositeOperation = "lighter";
+      bas(ctx, pkCiz.c, x - LAV_PAY_X, y - LAV_PAY_UST, w + 2 * LAV_PAY_X, h + LAV_PAY_UST + LAV_PAY_ALT);
+      ctx.globalCompositeOperation = "source-over";
+    }
   }
   function lavCanli(ctx, x, y, w, h, B) {
     // ChatGPT lav kareleri hazırsa hibrit çizim (resim + kod); biçim yoksa dikdörtgene sığdırılmış kare; hiçbiri yoksa kod lavı
@@ -1331,6 +1435,8 @@
     if (R) { tuvalBirak(R.c); tuvalBirak(R.ic); tuvalBirak(R.serit); }
     if (o._parlama) { tuvalBirak(o._parlama); o._parlama = null; o._parlamaOlcek = 0; }
     const L2 = o.bicim && o.bicim._lav2; if (L2 && L2.kenar) { tuvalBirak(L2.kenar); L2.kenar = null; }
+    if (L2 && L2.ic) { tuvalBirak(L2.ic.c); tuvalBirak(L2.ic.m); L2.ic = undefined; }
+    if (L2 && L2.pk) { tuvalBirak(L2.pk.c); L2.pk = undefined; }
     o._resim = null;
   }
   // Bölüm yeniden kurulmadan önce (game.js buildWallsAdim, startGame): eldeki bütün engel önbellekleri bırakılır

@@ -124,22 +124,36 @@ try {
     assert.equal(taze.once, false); assert.equal(taze.sonra, true);
   });
 
-  // 4) Kare süresi: uzun harita eski haritanın 1,3 katını geçmez
+  // 4) Kare süresi: uzun harita eski haritanın 1,3 katını geçmez. Ölçüm perf1.test.mjs ve zem3b (g) ile aynıdır: engel önbelleği
+  // ısınana kadar (en az 60 kare) render edilir, her karede tuval okunur (getImageData: çizim boşaltılır), 7 koşunun medyanı alınır.
+  // Eskiden tuval okunmadan 15 ısınma karesiyle 3 × 120 kare ölçülüyordu: çizim ertelendiğinden yalnız komut kaydı (~0,1-0,3 ms/kare)
+  // ölçülüyor, ~25 ms'lik pencerede çöp toplayıcı gürültüsü sonucu belirliyordu (3.26.2 tabanında 4 koşudan 1'i geçti: 1,25 / 2,14 / 1,87 / 1,55).
   const sure = await p.evaluate(() => {
-    const olc = (fn, n = 120) => { const bas = performance.now(); for (let i = 0; i < n; i++) fn(); return performance.now() - bas; };
+    const gid = (c) => c.getImageData(0, 0, game.W, game.H);
+    const olc = (fn, n = 120) => {
+      const a = [];
+      for (let r = 0; r < 7; r++) { const bas = performance.now(); for (let i = 0; i < n; i++) { fn(); gid(game.ctx); } a.push(performance.now() - bas); }
+      a.sort((x, y) => x - y); return a[3];
+    };
+    const isit = () => {
+      for (let kare = 1; kare <= 400; kare++) {
+        render();
+        if (kare >= 60 && ![game.walls, game.waters, game.spikes, game.lavas].some((l) => (l || []).some((o) => o.bicim && !o.gecit && !o.donati && !o._isinma))) return;
+      }
+    };
     const hazir = () => { game.paused = true; game.ghosts = []; game.pickups = []; game.projectiles = []; game.enemyProjectiles = []; game.effects = []; game.bot = null; };
     online.mode = 'host'; startGame(); hazir();
     game.player.x = game.worldW / 2; game.player.y = game.worldH / 2;
     game.camera.x = game.player.x - game.W / 2; game.camera.y = game.player.y - game.H / 2;
-    for (let i = 0; i < 15; i++) render();
-    const eski = Math.min(olc(render), olc(render), olc(render));
+    isit();
+    const eski = olc(render);
     online.mode = null; endGame(false);
     __kur(3);
     const z = game._yolculukDuzen.zones[2];
     game.player.x = (z.x0 + z.gate.x0) / 2; game.player.y = game.worldH / 2;
     game.camera.x = game.player.x - game.W / 2; game.camera.y = game.player.y - game.H / 2;
-    for (let i = 0; i < 15; i++) render();
-    const yeni = Math.min(olc(render), olc(render), olc(render));
+    isit();
+    const yeni = olc(render);
     return { eski, yeni };
   });
   console.log(`kare süresi: eski ${sure.eski.toFixed(1)} ms, uzun ${sure.yeni.toFixed(1)} ms (${(sure.yeni / sure.eski).toFixed(2)}x)`);

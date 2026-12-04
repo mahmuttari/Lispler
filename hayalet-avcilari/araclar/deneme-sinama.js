@@ -103,6 +103,9 @@
     try { if (typeof audio === "object") { audio.enabled = yedek.sesAcik; if (yedek.sesSeviye) audio.volumes = yedek.sesSeviye; } } catch (_) {}
     try { if (typeof DIL !== "undefined" && yedek.dil) DIL = yedek.dil; } catch (_) {}
     try { if (yedek.capacitor === undefined) delete window.Capacitor; else window.Capacitor = yedek.capacitor; } catch (_) {}
+    // Ayar maddeleri toggle3d ile 3D'yi kapatıp açar; kayıt geri gelse de modül kapalı kalıyordu (oturumun geri kalanı eski
+    // görünüm; kullanıcı ekran görüntüsü, 4 Aralık 2026). 3D modülü geri yüklenen kayda göre yeniden kurulur.
+    try { if (typeof uc3dUygula === "function") uc3dUygula(); } catch (_) {}
   }
   function rozetDugmesi(simge) { return [...document.querySelectorAll("button")].find((b) => b.textContent.indexOf(simge) >= 0 && b.id !== "deneme-sinama-dugme"); }
 

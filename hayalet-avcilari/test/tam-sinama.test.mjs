@@ -42,13 +42,13 @@ try {
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForFunction(() => typeof window.__denemeSinama === 'function' && typeof startGame === 'function', null, { timeout: 30000 });
   await p.waitForTimeout(1500);
-  rapor = await p.evaluate((f) => window.__denemeSinama(f ? { filtre: f } : undefined), process.env.FILTRE || null);
+  rapor = await p.evaluate(([f, d]) => window.__denemeSinama(d || f ? Object.assign(d ? { derinSadece: true } : {}, f ? { filtre: f } : {}) : undefined), [process.env.FILTRE || null, !!process.env.DERIN]); // DERIN=1: 🔬 Derin maddeleri
 } catch (e) { sonuclar.push('✗ düzenek çalışmadı: ' + e.message.split('\n')[0]); }
 
 if (rapor) {
   rapor.maddeler.forEach((m, i) => console.log(`${{ gecti: '✅', kaldi: '❌', atlandi: '⏭' }[m.durum]} ${i + 1}. ${m.ad}${m.not ? ' — ' + m.not : ''}`));
   console.log(`\n${rapor.gecti}/${rapor.maddeler.length} geçti, ${rapor.kaldi} kaldı, ${rapor.atlandi} atlandı`);
-  sina('sınama en az 40 madde içerir', () => { if (!process.env.FILTRE && rapor.maddeler.length < 40) throw new Error('madde sayısı ' + rapor.maddeler.length); });
+  sina('sınama en az 40 madde içerir', () => { if (!process.env.FILTRE && !process.env.DERIN && rapor.maddeler.length < 40) throw new Error('madde sayısı ' + rapor.maddeler.length); });
   sina('hiçbir madde ❌ kalmadı', () => { if (rapor.kaldi) throw new Error(rapor.kaldi + ' madde kaldı: ' + rapor.maddeler.filter((m) => m.durum === 'kaldi').map((m) => m.ad).join(' | ')); });
   // Sınama sonrası kullanıcı kaydı eski haline döner
   const durum = await p.evaluate(() => ({ menu: document.getElementById('screen-menu').classList.contains('active'), dil: DIL, rtl: document.documentElement.dir }));

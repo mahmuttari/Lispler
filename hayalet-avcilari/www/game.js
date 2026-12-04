@@ -8909,7 +8909,8 @@ function update(dt, now) {
           // Gökkuşağı: tam 3 hayaleti deler (pierce alanı yine 3 kalır)
           (p.hits || (p.hits = [])).push(g);
           if (p.hits.length >= p.maksVurus) game.projectiles.splice(i, 1);
-        } else if (p.pierce > 0) { p.pierce--; (p.hits || (p.hits = [])).push(g); }
+          else delenYonu(p);
+        } else if (p.pierce > 0) { p.pierce--; (p.hits || (p.hits = [])).push(g); delenYonu(p); }
         else game.projectiles.splice(i, 1);
         if (online.mode === "client") {
           // Client: host'a hit event gönder
@@ -9795,6 +9796,16 @@ function ucNamluAlevi(ctx, kimlik, s, shootRecoil) {
   ctx.restore();
 }
 
+// DLN1 (4 Aralık 2026; telefondaki derin sınama: "mark/gul/sercin → delen: ikinci hedef hasar almadı"): mermi namludan hedefe gider (NML2);
+// namlu gövdenin yanında/üstünde olduğundan bu çizgi hedeften sonra avcı→hedef doğrusundan ayrılır. Oyuncunun gözünde "arkadaki" hayalet
+// o doğrudadır: delip geçen mermi (delen süper ok, lazer, gökkuşağı) ilk vuruşta avcı→hedef doğrultusuna döner. Güdümlü mermi kendi yolunda kalır.
+function delenYonu(p) {
+  if (p.mAci === undefined || p.homing) return;
+  const sp = Math.hypot(p.vx, p.vy) || 0;
+  p.vx = Math.cos(p.mAci) * sp; p.vy = Math.sin(p.mAci) * sp;
+  p.mAci = undefined; // bir kez
+}
+
 // ===== ATS2: karakterin normal atışı (imza silah) =====
 // Her karakterin atışı kendine özel görünür (mermi resmi + atış izi: anim-ek.js atisIziStil) ve hafif oynanış farkı taşır. DENGE: atış başına
 // toplam hasar (Σ pay = 1), atış aralığı (baseFireDelay) ve menzil (baseRange) değişmez; çok mermili atışta hasar bölünür. Görünüm yalnız
@@ -9935,6 +9946,7 @@ function fireProjectile(target) {
           charKey: game.player.charKey,
           gun: game.player.gun || undefined,
           pierce: ((gun && gun.pierce) || 0) + (sup && sup.tur === "delen" ? 1 : 0), // SLH3: delen süper ok bir hayalet daha deler
+          mAci: Math.atan2(dy, dx) + off + goff + e.aci, // DLN1: delip geçince avcı→hedef doğrultusunda sürer (namlu yana kaymış olsa da arkadaki hayalete)
           maksVurus: game.player.gun === "gokkusagi" ? 3 : 0,
           homing,
           buyukYildiz: yildizBuyuk,

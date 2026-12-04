@@ -1326,6 +1326,10 @@
     bitir(c, SILAH_ANAHTARLARI.length + " cephane silahı × " + KARAKTERLER().length + " karakter", S);
   }, 240000);
 
+  // DLN1: avcıdan görünür pencerenin sağ kenarına uzaklık (dikey telefonda ~190 px). Oyun görünmeyen hayalete hasar vermez (gorunurPencereDisi);
+  // sınama hedefleri yatay ekrana göre 220-250 px'e konunca telefonda pencere dışında kalıyordu.
+  const gorunurSag = (P) => Math.max(120, game.camera.x + game.W - P.x);
+
   // ---------- 5) Süper atış matrisi ----------
   D("Süper atış: 20 profil (12 karakter + 8 envanter silahı) × 3 kademe; ikinci hedef ve efekt", async (c) => {
     const S = yeniS(), asilK = window.superKarar, asilA = window.SUPER_ACIK;
@@ -1338,7 +1342,8 @@
           const P = sahne({ temiz: true, menzilsiz: true }); bas0(P);
           const carpan = pr.m[kademe - 1];
           window.superKarar = (a) => ({ kademe, carpan, tur: pr.tur, anahtar: a });
-          const g1 = hayalet(P.x + 120, P.y, { hp: 9999, maxHp: 9999 }), g2 = hayalet(P.x + (pr.tur === "delen" ? 220 : 120), P.y + (pr.tur === "delen" ? 0 : 45), { hp: 9999, maxHp: 9999 }); // delen mermi doğrunun arkasındaki hedefi de vurur
+          const sag = gorunurSag(P), d1 = Math.min(120, sag * 0.55), d2 = Math.min(220, sag - 20); // DLN1: dar (dikey) ekranda ikinci hedef görünür pencerede kalır; görünmeyen hayalete hasar yok kuralı
+          const g1 = hayalet(P.x + d1, P.y, { hp: 9999, maxHp: 9999 }), g2 = hayalet(P.x + (pr.tur === "delen" ? d2 : d1), P.y + (pr.tur === "delen" ? 0 : 45), { hp: 9999, maxHp: 9999 }); // delen mermi doğrunun arkasındaki hedefi de vurur
           game.shotCount = 0; // Yıldız her 5. atışta büyük mermi verir: sayaç sıfırlanır
           acikOynat(() => fireProjectile(g1));
           const m = game.projectiles.filter((q) => q.sup);
@@ -2040,9 +2045,9 @@
       hazir("roket"); bas("roket"); nisanHareket(300 - 40, 200, 7); h = nisanHedef(); esit(h.tur, "yon", "roket türü"); yakin(h.uzak, A.roketMenzil, 0.01, "yön türünde tam menzil"); yakin(Math.abs(h.aci), Math.PI, 1e-6, "batı açısı"); nisanIptal();
     });
     await dene(S, "şimşek: seçilen noktada simsekR içine simsekHasar; dışındaki etkilenmez; stok düşer", async () => {
-      const { P, st } = hazir("simsek"); const hx = P.x + 200, hy = P.y; // sürükleme: 200/420*70 = 33,3 px
+      const { P, st } = hazir("simsek"); const dx = Math.min(200, gorunurSag(P) - 60), hx = P.x + dx, hy = P.y; // DLN1: içteki hayalet (hx+40) dar ekranda da görünür pencerede
       const ic = hayalet(hx + 40, hy, { hp: 100, maxHp: 100 }), kenar = hayalet(hx, hy + A.simsekR - 10, { hp: 100, maxHp: 100 }), dis = hayalet(hx, hy + A.simsekR + 30, { hp: 100, maxHp: 100 });
-      bas("simsek"); nisanHareket(300 + 200 / A.simsekMenzil * A.enUzak, 200, 7); const s0 = st.simsek; const sonuc = acikOynat(() => nisanBirak(7));
+      bas("simsek"); nisanHareket(300 + dx / A.simsekMenzil * A.enUzak, 200, 7); const s0 = st.simsek; const sonuc = acikOynat(() => nisanBirak(7));
       esit(sonuc, "at", "bırakma sonucu"); esit(st.simsek, s0 - 1, "stok"); esit(ic.hp, 100 - A.simsekHasar, "içteki hayalet hasarı"); esit(kenar.hp, 100 - A.simsekHasar, "kenardaki hasar"); esit(dis.hp, 100, "dışarıdaki hasar aldı"); ciz(2);
     });
     await dene(S, "dondurma: dondurR içindekiler 5 sn donar, dışındakiler donmaz", async () => {
@@ -2051,7 +2056,7 @@
       esit(st.dondurma, s0 - 1, "stok"); dogru((ic.frozenUntil || 0) - t0 > A.dondurSure - 300 && (ic.frozenUntil || 0) - t0 < A.dondurSure + 300, "donma süresi ≈5 sn: " + Math.round((ic.frozenUntil || 0) - t0)); dogru(!(dis.frozenUntil > t0), "dışarıdaki dondu");
     });
     await dene(S, "roket: seçilen yönde uçar, yoldaki hayalete çarpar; ters yönde olan etkilenmez", async () => {
-      const { P, st } = hazir("roket"); const dogu = hayalet(P.x + 250, P.y, { hp: 200, maxHp: 200 }), bati = hayalet(P.x - 250, P.y, { hp: 200, maxHp: 200 });
+      const { P, st } = hazir("roket"); const ru = Math.min(250, gorunurSag(P) - 20); const dogu = hayalet(P.x + ru, P.y, { hp: 200, maxHp: 200 }), bati = hayalet(P.x - ru, P.y, { hp: 200, maxHp: 200 }); // DLN1: dar ekranda görünür pencerede
       bas("roket"); nisanHareket(300 + 60, 200, 7); const s0 = st.roket; esit(acikOynat(() => nisanBirak(7)), "at", "sonuç"); esit(st.roket, s0 - 1, "stok");
       dogru(game.effects.some((e) => e.type === "rocket" && e.nisanli), "nişanlı roket oluşmadı"); await ilerle(2);
       dogru(dogu.hp < 200, "doğudaki hayalet roketten hasar almadı"); esit(bati.hp, 200, "batıdaki hayalet etkilendi");

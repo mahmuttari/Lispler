@@ -180,6 +180,29 @@ try {
   });
   sina('delen süper ok bir hayalet daha deler (pierce +1)', () => { for (const k of HEPSI.filter((x) => pr[x].tur === 'delen')) assert.ok(atis[k].pierce >= 1, k); });
 
+  // DLN1: delip geçen mermi ilk vuruşta avcı→hedef doğrultusuna döner (namlu merkezden kaymış olsa da arkadaki hayalete gider)
+  const dln = await p.evaluate(() => {
+    const o = {}, asil = window.superKarar;
+    for (const k of Object.keys(SUPER_PROFIL).filter((x) => SUPER_PROFIL[x].tur === 'delen')) {
+      const gun = !!GUNS[k];
+      game.player.charKey = gun ? 'kinkin' : k; game.player.gun = gun ? k : ''; game.projectiles.length = 0; game.shotCount = 0;
+      window.superKarar = (a) => ({ kademe: 1, carpan: SUPER_PROFIL[k].m[0], tur: 'delen', anahtar: a });
+      fireProjectile({ x: game.player.x + 150, y: game.player.y });
+      const q = game.projectiles[0], once = Math.atan2(q.vy, q.vx), hiz0 = Math.hypot(q.vx, q.vy);
+      delenYonu(q); const sonra = Math.atan2(q.vy, q.vx), hiz1 = Math.hypot(q.vx, q.vy);
+      const vx = q.vx; delenYonu(q); // ikinci çağrı değiştirmez
+      o[k] = { once, sonra, hiz0, hiz1, ikinci: q.vx === vx };
+    }
+    const h = { vx: 3, vy: 4, mAci: 0, homing: true }; delenYonu(h); o.gudumlu = h.vx === 3 && h.vy === 4;
+    window.superKarar = asil; game.projectiles.length = 0;
+    return o;
+  });
+  sina('DLN1: delen mermi vuruştan sonra avcı→hedef doğrultusunda, hızı aynı, bir kez döner; güdümlü mermi kendi yolunda kalır', () => {
+    const k = Object.keys(dln).filter((x) => x !== 'gudumlu'); assert.ok(k.length >= 3, k.join());
+    for (const x of k) { const d = dln[x]; assert.ok(Math.abs(d.sonra) < 0.12, `${x}: ${d.once} → ${d.sonra}`); assert.ok(Math.abs(d.hiz1 - d.hiz0) < 1e-6, x); assert.ok(d.ikinci, x); }
+    assert.ok(dln.gudumlu, 'güdümlü mermi döndü');
+  });
+
   // Davranışlar
   const dav = await p.evaluate(() => {
     const yap = (x, y) => ({ x, y, r: 16, hp: 1000, cikis: 0, id: Math.floor(Math.random() * 1e9) });

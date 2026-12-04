@@ -3443,7 +3443,7 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
     return true;
   }
   const kkBoy = kk.alt - kk.ust;
-  const bas = (s) => {
+  const bas = (s, eski) => {
     const oran = sRef / s.refS;
     // Isınmada kutu henüz ölçülmemişse varsayılan kutuyla pişirildi: ölçek o anki kutuyla modelPise'ın formülünden,
     // aynı işlem sırasıyla yeniden kurulur (o kutuyla pişirilmiş gibi; kayan nokta farkı örneklemeyi kaydırmasın).
@@ -3477,6 +3477,7 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
     d.ayakSag = s.tabanSag ? { x: dx + s.tabanSag.x * olcek, y: dy + s.tabanSag.y * olcek } : null;
     d.ayakSol = s.tabanSol ? { x: dx + s.tabanSol.x * olcek, y: dy + s.tabanSol.y * olcek } : null;
     d.sonKareNo = s.kare; d.sonPoz = s.poz; d.sonDirNo = s.dir; d.istenenKare = kare; d.istenenDir = dir;
+    d.sonEski = !!eski; // eski modelin yedeği: istenen duruş henüz pişmedi (ayaklar().tam yanlış)
   };
   let s = onbellekAl(anahtar);
   if (s) { bas(s); return true; }
@@ -3484,7 +3485,7 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
   if (_eskiOnb.size) {
     eskiSupur(performance.now());
     const e = _eskiOnb.get(anahtar) || yakinOnbellek(charKey, costumeIdx, gunKey, dir, poz, kare, boyut, _eskiOnb);
-    if (e) { hafifIste(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk); bas(e); return true; }
+    if (e) { hafifIste(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk); bas(e, true); return true; }
   }
 
   // Ilk görünüşte/oyun kimliğinde arka planda en çok gereken duruşları pişir.
@@ -3644,7 +3645,7 @@ function ciz(ctx, o) {
 
 function ayaklar(kimlik) {
   const d = durumlar.get(kimlik || "ben");
-  return d && d.ayakSag ? { sag: d.ayakSag, sol: d.ayakSol, kare: d.sonKareNo, poz: d.sonPoz, tam: d.sonKareNo === d.istenenKare && d.sonDirNo === d.istenenDir } : null;
+  return d && d.ayakSag ? { sag: d.ayakSag, sol: d.ayakSol, kare: d.sonKareNo, poz: d.sonPoz, tam: !d.sonEski && d.sonKareNo === d.istenenKare && d.sonDirNo === d.istenenDir } : null;
 }
 
 function namlu(kimlik) {

@@ -139,3 +139,6 @@
 
 # istek 2026-12-03: 3.26.2 (69) üretime yükle, %100 yayın (status completed), incelemeye gönder; 3.26.1 (68)'in yerini alır (kullanıcının açık onayıyla: "İşlemler bitince direkt yayınla"); AAB: hayalet-android koşusu 46986964332 (commit 6ea8255, versionCode 69); mermi ve namlu alevi namlu ucundan, menü yarasası doğal hızda, kayan yıldıza hibrit renkli kuyruk; sürüm notu 3.26.0 ile aynı (magaza/ değişmedi). Firebase kuralları değişmedi. Mağaza görselleri değişmez
 # (yapıldı 2026-12-03, koşu 46987692462: AAB 69 (derleme 46986964332, commit 6ea8255) yüklendi, üretim 3.26.1 (68) → 3.26.2 (69) completed (%100), düzenleme onaylandı; durum: KANAL production 3.26.2 (69)) yukle yayinla uygula / durum
+
+# istek 2026-12-04: 3.27.0 (71) üretime yükle, %100 yayın (status completed), incelemeye gönder; 3.26.2 (69)'un yerini alır (kullanıcının açık onayıyla: "Google play", tam sınamadan sonra); AAB: aynı daldaki son başarılı hayalet-android koşusu, versionCode 71 (47264810935, commit 3a4e2a5; sonraki commit'ler oyun kodunu değiştirmez); lav başarımı, müzik düzeltmeleri, sağ/sol el düğme düzeni. Firebase kuralları değişmedi. Mağaza görselleri değişmez
+yukle yayinla uygula

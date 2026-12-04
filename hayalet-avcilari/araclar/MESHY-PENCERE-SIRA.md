@@ -37,7 +37,7 @@ Kodlar ve cinsiyetler:
 
 1. **PİLOT: yalnız `kinkin`.** Bitince DUR. Commit + push yap, kullanıcıya bildir. Bulut oturumu modeli oyuna bağlayıp kullanıcıya gösterecek.
 2. Kullanıcı ve bulut "devam" derse geri kalanlar bu sırayla yapılır: veryi, kornet, mark, kent, ponko, gul, rani, beti, fanatik, silsen, sercin, bot.
-3. **Kostüm 2 ve 3 şimdilik YOK.** Kullanıcının kararı bekleniyor: ya yalnız renk değişecek (AI Texturing) ya da aksesuarlı ayrı modeller yapılacak.
+3. **Kostüm 2 ve 3: her kostüm ayrı Meshy modeli** (kullanıcının kararı "C", 4 Aralık 2026; 22 kostüm). Dört görünüşlü paftalar `gorsel/hammeshy/pafta/<kod>-<n>.png` (Codex üretti; istemler `gorsel/hammeshy/KOSTUM-ISTEM.md`). Her pafta `meshy_girdi.py` mantığıyla dört görünüşe bölünür ve kostüm 1 ile aynı ayarlarla üretilir. Sıra: önce o karakterin kostüm 1 modeli, sonra -2 ve -3.
 
 ## Bir karakterin adımları
 

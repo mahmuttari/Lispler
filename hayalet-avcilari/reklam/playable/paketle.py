@@ -12,6 +12,8 @@ from PIL import Image
 
 KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "www" / "gorsel"
+# MSH5: eski ChatGPT Kinkin kareleri oyundan kalktı; yalnız bu reklam kullanır (reklam/playable/ekler)
+EK_KAYNAK = Path(__file__).resolve().parent / "ekler"
 SIMGE_KAYNAK = KOK / "www" / "icon-512.png"
 BETIK_KLASORU = Path(__file__).resolve().parent
 DIST = KOK / "dist" / "playable"
@@ -65,6 +67,8 @@ def gorselleri_kopyala():
     eksik = []
     for anahtar in WEBP_ANAHTARLAR:
         kaynak = KAYNAK / (anahtar + ".webp")
+        if not kaynak.exists():
+            kaynak = EK_KAYNAK / (anahtar + ".webp")
         if not kaynak.exists():
             eksik.append(str(kaynak))
             continue

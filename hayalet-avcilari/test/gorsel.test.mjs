@@ -116,16 +116,14 @@ try {
     o.govde = Object.keys(BEKLENEN).filter((ad) => !(ANIM_GOVDE[ad] && ANIM_GOVDE[ad].length === 4));
     const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d');
     let say = 0; const asil = x.drawImage.bind(x); x.drawImage = (...a) => { say++; return asil(...a); };
-    // Karakter: resim kod çiziminin boyunda; yürürken bacaklar ayrı (3 parça), Kenit'te (cüppe) tek parça
+    // MSH5: karakter yalnız Meshy modeli: 3D çizilemezse durağan Meshy karesi (tek drawImage), kod/ChatGPT resmi yok
     o.boy = []; o.yuruyus = {};
-    for (const k of Object.keys(GORSEL_LISTESI).filter((k) => k.startsWith('kar-'))) {
-      const [, ck, i] = k.split('-'); const kk = karakterKodKutusu(ck, +i);
-      if (!(kk.alt > 30 && kk.alt < 60 && kk.ust < -25 && kk.ust > -90)) o.boy.push(`${k}: ${kk.ust}..${kk.alt}`);
+    for (const ck of Object.keys(CHARACTERS)) for (let i = 0; i < 4; i++) {
+      const kk = karakterKodKutusu(ck, i);
+      if (!(kk.alt > 30 && kk.alt < 60 && kk.ust < -25 && kk.ust > -90)) o.boy.push(`${ck}/${i}: ${kk.ust}..${kk.alt}`);
+      if (!window.meshyKare(ck, i)) o.boy.push(`${ck}/${i}: Meshy karesi yok`);
     }
-    // Gerçek 3D kareler (k3/s3) yüklenmişken kar- paftasının bacak bölünmesini sınamak için geçici kaldırılıyor
-    const uclu = {}; for (const k of Object.keys(GORSEL)) if (/^(k3|s3)-/.test(k)) { uclu[k] = GORSEL[k]; delete GORSEL[k]; }
     for (const k of ['kinkin', 'kent', 'fanatik']) { say = 0; x.save(); drawCharacter(x, k, 0, 120, 140, 70, 0, 0.13); x.restore(); o.yuruyus[k] = say; }
-    Object.assign(GORSEL, uclu); // geri koy
     // Ölüm kareleri: normal ve boss resimden; Dünya Turu bossu kodla
     o.puf = olumAnimCiz(x, { x: 100, y: 100, size: 40, maxHp: 1, life: 0.5, maxLife: 1 }, 0.5);
     o.bossYenilgi = olumAnimCiz(x, { x: 100, y: 100, size: 80, isBoss: true, life: 0.5, maxLife: 1 }, 0.5);
@@ -142,9 +140,9 @@ try {
     return o;
   });
   sina('20 animasyonun bütün kareleri yüklü ve gövde kutuları var', () => { assert.deepEqual(an.eksikAnim, []); assert.deepEqual(an.govde, []); });
-  sina('karakter resmi kod çiziminin boyunda ve ayak hizasında', () => { assert.deepEqual(an.boy, []); });
-  sina('yürürken bacaklar ayrı çizilir (3 parça); Kenit\'in cüppesi tek parça', () => {
-    assert.ok(an.yuruyus.kinkin >= 3, String(an.yuruyus.kinkin)); assert.ok(an.yuruyus.fanatik >= 3, String(an.yuruyus.fanatik)); assert.equal(an.yuruyus.kent, 1);
+  sina('karakter ölçü kutusu ve her (karakter, kostüm) için Meshy karesi var', () => { assert.deepEqual(an.boy, []); });
+  sina('3D yokken drawCharacter durağan Meshy karesini tek parça basar (bacak bölme/cüppe kod çizimi kalmadı)', () => {
+    for (const k of ['kinkin', 'kent', 'fanatik']) assert.equal(an.yuruyus[k], 1, `${k}: ${an.yuruyus[k]}`);
   });
   sina('ölen hayalet ve boss "puf" kareleriyle; Dünya Turu bossu kodla', () => { assert.equal(an.puf, true); assert.equal(an.bossYenilgi, true); assert.equal(an.turBossu, false); });
   sina('efekt kareleri çizilir, süresi bitince silinir; kalpte toplama karesi, parada toplama halkası karesi', () => {

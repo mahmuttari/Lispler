@@ -119,10 +119,12 @@ try {
   });
   if (a3.atlandi) { /* 3D ölçülemedi */ }
   const a2 = await ayakTesti(false);
-  sina('(a) 2D: ayak tabanı ile temas gölgesi <= 2 px, yatay <= 3 px', () => {
+  // MSH5: 3D çizilemezse drawCharacter durağan Meshy karesini basar (bekleme duruşu; en alt satırın merkezi hangi ayağın tabanına denk
+  // geldiğine göre birkaç piksel oynar), bu yüzden yatay payı 4 px
+  sina('(a) 3D kapalı (Meshy karesi): ayak tabanı ile temas gölgesi <= 2 px, yatay <= 4 px', () => {
     for (const q of a2.sonuc) {
       assert.ok(Math.abs(q.fark) <= 2, `${q.k}/${q.ci}: dikey ${q.fark}`);
-      assert.ok(Math.abs(q.xfark) <= 3, `${q.k}/${q.ci}: yatay ${q.xfark}`);
+      assert.ok(Math.abs(q.xfark) <= 4, `${q.k}/${q.ci}: yatay ${q.xfark}`);
     }
   });
 
@@ -149,8 +151,6 @@ try {
 
   // (c) yürürken gölge sallanmaz, gövde tepesi yukarı çıkar
   const cT = await p.evaluate(() => {
-    const e3 = window.karakter3dCiz, er = window.karakterResmiCiz;
-    window.karakter3dCiz = null; window.karakterResmiCiz = null; // kod gövdesi (sallanma ölçümü)
     const ciz = (wp) => {
       const cv = document.createElement('canvas'); cv.width = 600; cv.height = 600;
       const c = cv.getContext('2d');
@@ -166,7 +166,6 @@ try {
     const nf = window.avciNefes; window.avciNefes = () => 0; // nefes ölçeği durana da boy ekler: sallanmayı ayırmak için kapalı
     const sonuc = { duran: ciz(0), yuruyen: ciz(0.13) };
     window.avciNefes = nf;
-    window.karakter3dCiz = e3; window.karakterResmiCiz = er;
     return sonuc;
   });
   sina('(c) yürürken gölge y aynı, gövde tepesi yukarı', () => {

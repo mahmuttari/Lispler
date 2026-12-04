@@ -4,7 +4,7 @@
 //     ağzı → modelin ekran izdüşümü) ekran farkı ≤ 6 px; namlu alevi aynı noktada; çizilen namlu ucu (UcAvci.namlu) ile de ≤ 6 px
 //  2) GLB yüklenemezse (kod yedeği): aynı silahlar × 4 yön; görünen uç = silah geometrisinin namlu hattındaki en uç noktası
 //  3) karakter imza silahları (12 karakter) ve bot × 4 yön; uzak oyuncunun görsel mermisi
-//  4) 2D yedek çizim (3D kapalı): silahlı ve silahsız çizim farkından silüet; mermi/alev silüetin namlu ucunda
+//  4) 3D kapalı (MSH5): durağan Meshy karesi; mermi doğum noktası avcı karesinin üstünde
 //  5) gerçek oyun döngüsü: hedef verilince ilk çizilen mermi namlu ucunda; ekran görüntüleri (NML1_EKRAN=<klasör>)
 //  6) GLB'lerde 'namlu_ucu' düğümü; sayfa hatası yok
 // Çalıştırma: node test/nml1.test.mjs
@@ -91,8 +91,7 @@ async function sayfaAc(b, { glbEngelle = false, gorselHepsi = false, uc3d = true
     window.__kare = (o) => {
       const c = __ctx; c.setTransform(1.4, 0, 0, 1.4, -(yer.x * 1.4 - 450), -(yer.y * 1.4 - 350)); c.clearRect(-2000, -2000, 5000, 5000);
       window.__alev = null;
-      // Bot oyunda drawBot → ucCizOlc ile robot olarak çizilir; drawCharacter 'bot' anahtarını tanımaz (CHARACTERS'ta yok) ve
-      // Kinkin çizerdi. Kinkin kod iskeletiyken namlusu tesadüfen robotunkiyle örtüşüyordu; GLB Kinkin'de 12-17 px ayrıştı.
+      // Bot oyunda drawBot → ucCizOlc ile robot olarak çizilir; drawCharacter 'bot' anahtarını tanımaz (CHARACTERS'ta yok).
       if (o.charKey === 'bot') {
         const s = (o.size || 62) / 100;
         c.save(); c.translate(o.x, o.y);
@@ -265,69 +264,46 @@ try {
     tumHatalar.push(...hatalar);
     await p.context().close();
   }
-  // ---- 4) 2D yedek çizim ----
+  // ---- 4) 3D kapalı (MSH5): durağan Meshy karesi; mermi doğum noktası karenin (avcının) üstünde ----
+  // Kodla silah çizimi kalmadı: silah, karenin içindeki Meshy imza silahıdır (bekleme duruşunda aşağıda tutulur). Mermi doğum noktası 3D
+  // yoldakiyle aynı atış duruşunun namlu ucudur (meshyKareNamlu); bu yüzden avcıdan birkaç on px öndedir. Sınananlar: avcı karesine yakın
+  // (≤ 45 ekran px), bakış yönünde (sağda sağ, solda sol) ve sola bakışta tam aynalı.
   {
     const { p, hatalar } = await sayfaAc(b1, { uc3d: false, gorselHepsi: true });
     const sonuc = await p.evaluate(async () => {
       const W = 900, H = 700;
       const x = __yer.x, y = __yer.y;
-      const oku = () => __ctx.getImageData(0, 0, W, H).data;
-      const ciz = (charKey, gunKey, sol, silahsiz) => {
-        const eskiA = window.drawCharWeapon, eskiB = window.drawGunInHand;
-        if (silahsiz) { window.drawCharWeapon = () => {}; window.drawGunInHand = () => {}; }
-        try { __kare({ charKey, gunKey, x, y, aim: 1, rec: 0.9, sol, aci: undefined, kimlik: undefined }); } finally { window.drawCharWeapon = eskiA; window.drawGunInHand = eskiB; }
-      };
       const sonuc = {};
       const durumlar = [];
-      for (const g of ['baloncuk', 'lazer', 'yesil', 'pompali', 'bazuka', 'yildiz', 'ejder', 'gokkusagi']) for (const sol of [false, true]) durumlar.push(['kinkin', g, sol]);
       for (const c of ['kinkin', 'veryi', 'mark', 'kornet', 'kent', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin']) for (const sol of [false, true]) durumlar.push([c, '', sol]);
       for (const [charKey, gunKey, sol] of durumlar) {
-        ciz(charKey, gunKey, sol, false); const A = new Uint8ClampedArray(oku());
-        const alev = window.__alev;
-        ciz(charKey, gunKey, sol, true); const B = oku();
+        __kare({ charKey, gunKey, x, y, aim: 1, rec: 0.9, sol, aci: undefined, kimlik: undefined });
+        const A = __ctx.getImageData(0, 0, W, H).data;
         const pk = [];
-        for (let i = 0; i < A.length; i += 4) {
-          if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) + Math.abs(A[i + 3] - B[i + 3]) > 24) {
-            const q = i / 4; pk.push([q % W, Math.floor(q / W)]);
-          }
-        }
-        // ateş
+        for (let i = 0; i < A.length; i += 4) if (A[i + 3] > 40) { const q = i / 4; pk.push([q % W, Math.floor(q / W)]); }
         game.projectiles.length = 0; game.shotCount = 0;
         game.player.x = x; game.player.y = y; game.player.charKey = charKey; game.player.costumeIdx = 0; game.player.gun = gunKey; game.player.walkTimer = 0; game.player.dead = false;
         fireProjectile({ x: x + (sol ? -100 : 100), y: y + 5 });
         const ps = game.projectiles.filter((p) => p.yeni);
         const sp = __T(ps.reduce((a, p) => a + p.x, 0) / ps.length, ps.reduce((a, p) => a + p.y, 0) / ps.length);
-        let enYakin = Infinity, ucPk = null, ucSkor = -Infinity;
-        const baz = -0.315, u = [sol ? -Math.cos(baz) : Math.cos(baz), Math.sin(baz)];
-        for (const [px, py] of pk) {
-          const d = Math.hypot(px - sp.x, py - sp.y);
-          if (d < enYakin) enYakin = d;
-          const sk = px * u[0] + py * u[1];
-          if (sk > ucSkor) { ucSkor = sk; ucPk = [px, py]; }
-        }
-        sonuc[`${charKey}|${gunKey}|${sol ? 'sol' : 'sag'}`] = {
-          piksel: pk.length, enYakin, ucFark: ucPk ? Math.hypot(ucPk[0] - sp.x, ucPk[1] - sp.y) : null,
-          alevFark: alev ? Math.hypot(alev.x - sp.x, alev.y - sp.y) : null, alevVar: !!alev,
-        };
+        let enYakin = Infinity, sagUc = -Infinity, solUc = Infinity;
+        for (const [px, py] of pk) { const d = Math.hypot(px - sp.x, py - sp.y); if (d < enYakin) enYakin = d; if (px > sagUc) sagUc = px; if (px < solUc) solUc = px; }
+        sonuc[`${charKey}|${sol ? 'sol' : 'sag'}`] = { piksel: pk.length, enYakin, spx: sp.x };
       }
       return sonuc;
     });
-    const gorunen = Object.entries(sonuc).filter(([, r]) => r.piksel > 120);
-    sina(`2D yedek: ${gorunen.length}/${Object.keys(sonuc).length} silah silüeti ölçüldü`, () => assert.ok(gorunen.length >= 24, `ölçülen=${gorunen.length}`));
-    sina(`2D yedek: mermi doğum noktası silah silüetinin üstünde (en yakın silüet pikseli ≤ ${TOL} px)`, () => {
-      const kotu = gorunen.filter(([, r]) => r.enYakin > TOL);
+    const hepsi = Object.entries(sonuc);
+    sina(`3D kapalı: ${hepsi.length} (karakter × yön) için durağan Meshy karesi çizildi`, () => assert.ok(hepsi.every(([, r]) => r.piksel > 500), hepsi.filter(([, r]) => r.piksel <= 500).map(([a]) => a).join(', ')));
+    sina('3D kapalı: mermi doğum noktası avcı karesine yakın (en yakın piksel ≤ 45 ekran px)', () => {
+      const kotu = hepsi.filter(([, r]) => r.enYakin > 45);
       assert.equal(kotu.length, 0, kotu.map(([a, r]) => `${a} ${r.enYakin.toFixed(1)}`).join(', '));
     });
-    const yatay = gorunen.filter(([a]) => /^kinkin\|(baloncuk|lazer|yesil|pompali|bazuka|yildiz|ejder|gokkusagi)\|/.test(a) || /^(kinkin|ponko|mark)\|\|/.test(a));
-    sina(`2D yedek: yatay silahlarda mermi silüetin namlu ucunda (en uç piksel ≤ ${TOL + 1.5} px; ${yatay.length} durum)`, () => {
-      const kotu = yatay.filter(([, r]) => r.ucFark > TOL + 1.5); // resim kenarındaki saydam pay (lazer ~6,6 px)
-      assert.equal(kotu.length, 0, kotu.map(([a, r]) => `${a} ${r.ucFark.toFixed(1)}`).join(', '));
-    });
-    const alevli = gorunen.filter(([, r]) => r.alevVar);
-    sina(`2D yedek: namlu alevi mermiyle aynı noktada (${alevli.length} durum)`, () => {
-      assert.ok(alevli.length >= 8, `alevli=${alevli.length}`);
-      const kotu = alevli.filter(([, r]) => r.alevFark > TOL);
-      assert.equal(kotu.length, 0, kotu.map(([a, r]) => `${a} ${r.alevFark.toFixed(1)}`).join(', '));
+    sina('3D kapalı: mermi bakış yönünde çıkar; sola bakışta sağın tam aynası', () => {
+      const yonHata = [];
+      for (const [a, r] of hepsi) { const sol = a.endsWith('|sol'); if (sol ? r.spx >= 450 : r.spx <= 450) yonHata.push(a); }
+      assert.deepEqual(yonHata, []);
+      const aynaHata = hepsi.filter(([a, r]) => a.endsWith('|sag')).filter(([a, r]) => Math.abs((r.spx - 450) + (sonuc[a.replace('|sag', '|sol')].spx - 450)) > 0.6).map(([a]) => a);
+      assert.deepEqual(aynaHata, []);
     });
     if (process.env.NML1_RAPOR) console.log(JSON.stringify(sonuc, null, 1));
     tumHatalar.push(...hatalar);

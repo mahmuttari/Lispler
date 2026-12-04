@@ -83,14 +83,14 @@ function olumBoyaliKare(anahtar, ton, sinir) {
 }
 
 // ---- Dünya Turu ülke karakterleri (KAR1): resim anahtarı seçimi ----
-// tur: "bot" | "normal" | "mini" | "atici". Dünya Turu'ndaysa ve o ülkenin resmi yüklüyse "bot-tr" / "hayalet-normal-tr", yoksa
+// tur: "normal" | "mini" | "atici". Dünya Turu'ndaysa ve o ülkenin resmi yüklüyse "hayalet-normal-tr", yoksa
 // null (çağıran genel resme düşer). Klasik oyunda hiç istenmez: ülke resimleri yüklenmez. Resim istenince gorsel() ülkenin
 // resimlerini tembel yükler (gorsel.js _ULKE_TEMBEL; bellekte en çok 3 ülke).
 function ulkeKarakterAnahtari(tur) {
   if (typeof game === "undefined" || !game.dunyaTuru) return null;
   const kod = olumUlkeKodu();
   if (!kod) return null;
-  const k = tur === "bot" ? `bot-${kod.toLowerCase()}` : `hayalet-${tur}-${kod.toLowerCase()}`;
+  const k = `hayalet-${tur}-${kod.toLowerCase()}`; // MSH5: bot için ülke resmi yok (bot yalnız Meshy modeli)
   if (typeof GORSEL_LISTESI !== "object" || !GORSEL_LISTESI || !GORSEL_LISTESI[k]) return null;
   return typeof gorsel === "function" && gorsel(k) ? k : null;
 }

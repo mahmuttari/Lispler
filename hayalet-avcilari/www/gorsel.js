@@ -17,7 +17,7 @@ let _gorselOlayUlkeler = new Set(); // TAK1: bu olay grubunda yüklenen ülke ko
 // Resim gelene dek gorsel() null döner: çağıran bugünkü kod çizimi yedeğini çizer, gelince "gorsel-yuklendi" olayı
 // önbellekleri tazeler. Harita kurulumu resme bakmaz (boylar GORSEL_LISTESI'nden): belirlenim yüklemeden bağımsızdır.
 // Sınama/araç için window.GORSEL_HEPSI = true (sayfa betiklerinden önce) ya da gorselHepsiniYukle() eski "hepsi açılışta" yoludur.
-const _ULKE_TEMBEL = /^(?:pr-)?ulke-|^yapi-|^yuva-[a-z]{2}-\d|^(?:bot|hayalet-(?:normal|mini|atici))-[a-z]{2}$|^hayalet-(?:normal|atici)-[a-z]{2}-s[12]$|^hayalet-(?:normal|mini|atici)-[a-z]{2}-(?:kirp|aci)$|^elit-(?:kalkanli|isinlanan|bolunen|cagiran|atilgan|ayna|golge|sifaci)-[a-z]{2}$|^donati-[a-z]{2}-\d-/; // KAR2: elit-<tür>-<kod> ülke elitleri; YUV4: yuva-<kod küçük>-<1..4> ülkeye özel hayalet yuvaları; KAR1: bot-<kod>, hayalet-<tür>-<kod> ülke karakterleri
+const _ULKE_TEMBEL = /^(?:pr-)?ulke-|^yapi-|^yuva-[a-z]{2}-\d|^hayalet-(?:normal|mini|atici)-[a-z]{2}$|^hayalet-(?:normal|atici)-[a-z]{2}-s[12]$|^hayalet-(?:normal|mini|atici)-[a-z]{2}-(?:kirp|aci)$|^elit-(?:kalkanli|isinlanan|bolunen|cagiran|atilgan|ayna|golge|sifaci)-[a-z]{2}$|^donati-[a-z]{2}-\d-/; // KAR2: elit-<tür>-<kod> ülke elitleri; YUV4: yuva-<kod küçük>-<1..4> ülkeye özel hayalet yuvaları; KAR1: hayalet-<tür>-<kod> ülke hayaletleri (MSH5: bot-<kod> resimleri kaldırıldı; bot yalnız Meshy)
 const _ULKE_EN_COK = 3;
 let _ulkeDizin = null;       // ülke kodu → [anahtar…] (GORSEL_LISTESI'nden, ilk istekte kurulur)
 const _ulkeYuklu = [];       // bellekteki ülke kodları, en son istenen sonda
@@ -28,7 +28,7 @@ function _ulkeKoduBul(k) {
   let kod = _tembelKod.get(k);
   if (kod === undefined) {
     kod = "";
-    if (_ULKE_TEMBEL.test(k)) { const p = k.split("-"); kod = (k.startsWith("pr-") ? p[2] : p[1]) || ""; if (k.startsWith("yuva-") || k.startsWith("donati-")) kod = kod.toUpperCase(); else if (/^(?:bot|hayalet|elit)-/.test(k)) kod = p[/-(?:s[12]|kirp|aci)$/.test(k) ? p.length - 2 : p.length - 1].toUpperCase(); } // SEK1: hayalet-<tür>-<kod>-s1|s2
+    if (_ULKE_TEMBEL.test(k)) { const p = k.split("-"); kod = (k.startsWith("pr-") ? p[2] : p[1]) || ""; if (k.startsWith("yuva-") || k.startsWith("donati-")) kod = kod.toUpperCase(); else if (/^(?:hayalet|elit)-/.test(k)) kod = p[/-(?:s[12]|kirp|aci)$/.test(k) ? p.length - 2 : p.length - 1].toUpperCase(); } // SEK1: hayalet-<tür>-<kod>-s1|s2
     _tembelKod.set(k, kod);
   }
   return kod;
@@ -1010,75 +1010,101 @@ function animCiz(ctx, ad, i, x, y, w, h, alt = false, olcek = 0) {
   return true;
 }
 
-// ---- Karakterler (KS1–KS6; kar-<anahtar>-<kostüm>.webp) ----
-// Resim, aynı karakterin kod çiziminin boyunda ve ayak hizasında çizilir (oranlar oyunla aynı kalır). Yürürken resmin
-// bacak bölümü ikiye ayrılıp sırayla kaldırılır (kod yürüyüşünün aynısı); silahı drawCharacter kodla çizer.
+// ---- Avcılar: yalnız Meshy (MSH5, 4 Aralık 2026) ----
+// Kullanıcı kararı: "Sadece Meshy AI'da oluşturduğumuz karakterler olsun. Eskilerini tamamen kaldıralım." Koddan çizilen avcı, ChatGPT
+// karakter kareleri (kar-, k3-, kart-) ve kod boyutu ölçümü kalktı. Avcı canlı 3D (uc-avci.js, Meshy GLB) çizilir; 3D çizilemezse
+// (model yükleniyor, 3D kapalı, WebGL yok) Meshy modelinin durağan karesi (araclar/meshy_kare.mjs; meshy-<kod>[-<n>].webp, meta:
+// gorsel/meshy-kare.js) çizilir; o da yoksa yalnız gölge kalır.
+// Avcı boy kutusu (s = 1 biriminde, ayak çizgisi kk.alt): eski kod çiziminin ölçülmüş dikey kapsamı SABİT tablo olarak korundu; 3D avcının
+// ölçeği ve ayak hizası buna göre kurulur (oyun dengesi, ayak hizası ve gölge değişmesin diye). Bilinmeyen karakter/kostüm → kostüm 1, o da yoksa Kinkin.
 const _karKutu = {};
-const _karBacak = {};
-let _karKodla = false;
-// Kod çiziminin dikey kapsamı (s = 1 biriminde): { ust, alt }. Gölge ve yarı saydam hale sayılmaz.
+{
+  const T = {
+  "kinkin|0": [-46, 50],
+  "kinkin|1": [-45, 50],
+  "kinkin|2": [-45, 50],
+  "kinkin|3": [-45, 50],
+  "veryi|0": [-44, 50],
+  "veryi|1": [-44, 50],
+  "veryi|2": [-44, 50],
+  "veryi|3": [-44, 50],
+  "kornet|0": [-39, 50],
+  "kornet|1": [-39, 50],
+  "kornet|2": [-39, 50],
+  "kornet|3": [-39, 50],
+  "mark|0": [-46, 50],
+  "mark|1": [-46, 50],
+  "mark|2": [-46, 50],
+  "mark|3": [-46, 50],
+  "kent|0": [-45, 50],
+  "kent|1": [-45, 50],
+  "kent|2": [-45, 50],
+  "kent|3": [-45, 50],
+  "ponko|0": [-54, 50],
+  "ponko|1": [-54, 50],
+  "ponko|2": [-54, 50],
+  "ponko|3": [-54, 50],
+  "gul|0": [-52, 50],
+  "gul|1": [-52, 50],
+  "gul|2": [-52, 50],
+  "gul|3": [-52, 50],
+  "rani|0": [-47, 50],
+  "rani|1": [-45, 50],
+  "rani|2": [-45, 50],
+  "rani|3": [-45, 50],
+  "beti|0": [-51, 50],
+  "beti|1": [-51, 50],
+  "beti|2": [-51, 50],
+  "beti|3": [-51, 50],
+  "fanatik|0": [-46, 50],
+  "fanatik|1": [-45, 50],
+  "fanatik|2": [-45, 50],
+  "fanatik|3": [-45, 50],
+  "silsen|0": [-46, 50],
+  "silsen|1": [-46, 50],
+  "silsen|2": [-46, 50],
+  "silsen|3": [-46, 50],
+  "sercin|0": [-45, 50],
+  "sercin|1": [-57, 50],
+  "sercin|2": [-57, 50],
+  "sercin|3": [-45, 50],
+};
+  for (const k of Object.keys(T)) _karKutu[k] = { ust: T[k][0], alt: T[k][1] };
+}
 function karakterKodKutusu(charKey, idx) {
-  const k = `${charKey}|${idx}`;
-  if (_karKutu[k]) return _karKutu[k];
-  const W = 200, H = 240, OY = 130;
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const x = c.getContext("2d");
-  _karKodla = true;
-  try { drawCharacter(x, charKey, idx, W / 2, OY, 100); } finally { _karKodla = false; }
-  const d = x.getImageData(0, 0, W, H).data;
-  let ust = H, alt = 0;
-  for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) if (d[(yy * W + xx) * 4 + 3] > 120) { if (yy < ust) ust = yy; if (yy > alt) alt = yy; }
-  if (alt <= ust) { ust = OY - 40; alt = OY + 42; }
-  return (_karKutu[k] = { ust: ust - OY, alt: alt + 1 - OY });
+  return _karKutu[`${charKey}|${idx}`] || _karKutu[`${charKey}|0`] || _karKutu["kinkin|0"];
 }
-// Resimde bacakların yeri: { oran: bacakların başladığı yükseklik (0-1), ayir: iki bacağı ayıran sütun (0-1) }.
-// Bacakların arasında saydam boşluk yok (koyu kontur çizgisi ayırır): eksen en alttaki dolu bölgenin ortası; bacakların
-// tepesi, alttan yukarı çıkarken dolu genişliğin %30'dan fazla arttığı satır (gövdenin başladığı yer). Bulunamazsa null.
-function karakterBacaklari(anahtar, im) {
-  if (_karBacak[anahtar] !== undefined) return _karBacak[anahtar];
-  let sonuc = null;
-  try {
-    const W = im.naturalWidth, H = im.naturalHeight;
-    const c = document.createElement("canvas"); c.width = W; c.height = H;
-    const x = c.getContext("2d"); x.drawImage(im, 0, 0);
-    const d = x.getImageData(0, 0, W, H).data;
-    const aralik = (yy) => {
-      let sol = -1, sag = -1;
-      for (let xx = 0; xx < W; xx++) if (d[(yy * W + xx) * 4 + 3] >= 128) { if (sol < 0) sol = xx; sag = xx; }
-      return sol < 0 ? null : [sol, sag];
-    };
-    const alt = aralik(Math.floor(H * 0.96));
-    if (alt) {
-      const bacakGen = alt[1] - alt[0] + 1, eksen = (alt[0] + alt[1]) / 2;
-      for (let yy = Math.floor(H * 0.96); yy > H * 0.5; yy--) {
-        const a = aralik(yy);
-        if (a && a[1] - a[0] + 1 > bacakGen * 1.3) {
-          const oran = (yy + 1) / H;
-          if (oran > 0.55 && oran < 0.95) sonuc = { oran, ayir: eksen / W };
-          break;
-        }
-      }
-    }
-  } catch (_) { sonuc = null; }
-  return (_karBacak[anahtar] = sonuc);
+// Durağan Meshy karesi: { im, ayakX, altPx, izH, ox, oy, w, h } (piksel, pişirme tuvali), yoksa null. Anahtar "<karakter>|<kostüm>".
+const MESHY_KARE_BOY = 1.05; // uc-avci.js AVCI_GLB_BOY ile aynı
+function meshyKare(charKey, idx) {
+  if (typeof MESHY_KARE !== "object" || !MESHY_KARE) return null;
+  const m = MESHY_KARE[`${charKey}|${idx}`] || MESHY_KARE[`${charKey}|0`];
+  const im = m ? gorsel(m[0]) : null;
+  return im ? { im, ayakX: m[1], altPx: m[2], izH: m[3], ox: m[4], oy: m[5], w: m[6], h: m[7], namluX: m[8], namluY: m[9] } : null;
 }
-// drawCharacter çağırır (gölgeden sonra, gövde yerine). Çizdiyse true.
-function karakterResmiCiz(ctx, charKey, idx, s, swing) {
-  if (_karKodla) return false;
-  const anahtar = `kar-${charKey}-${idx}`;
-  const im = gorsel(anahtar);
-  if (!im) return false;
+// Durağan Meshy karesini (0, kk.alt * s) ayak noktasına oturtarak çizer; aynala true ise yatay aynalar (sola bakış). Çizdiyse true.
+// Ölçek 3D avcıyla aynı formülden (uc-avci.js modelPise): boy = (kk.alt - kk.ust) * s * 1.06 * 0.92 * MESHY_KARE_BOY.
+function meshyKareCiz(ctx, charKey, idx, s, aynala) {
+  const k = meshyKare(charKey, idx);
+  if (!k) return false;
   const kk = karakterKodKutusu(charKey, idx);
-  const h = (kk.alt - kk.ust) * s, w = h * im.naturalWidth / im.naturalHeight;
-  const x0 = -w / 2, y0 = kk.alt * s - h;
-  const bacak = swing && charKey !== "kent" ? karakterBacaklari(anahtar, im) : null; // Kenit: cüppe, bacak yok
-  if (!bacak) { ctx.drawImage(im, x0, y0, w, h); return true; }
-  const iw = im.naturalWidth, ih = im.naturalHeight, kes = bacak.oran, ky = ih * kes, ax = iw * bacak.ayir, wx = w * bacak.ayir;
-  const kalkSol = Math.max(0, swing) * 4 * s, kalkSag = Math.max(0, -swing) * 4 * s;
-  ctx.drawImage(im, 0, ky, ax, ih - ky, x0, y0 + h * kes - kalkSol, wx, h * (1 - kes) - kalkSol * 0.6);
-  ctx.drawImage(im, ax, ky, iw - ax, ih - ky, x0 + wx, y0 + h * kes - kalkSag, w - wx, h * (1 - kes) - kalkSag * 0.6);
-  ctx.drawImage(im, 0, 0, iw, ky, x0, y0, w, h * kes);
+  const olcek = (kk.alt - kk.ust) * s * 1.06 * 0.92 * MESHY_KARE_BOY / k.izH;
+  ctx.save();
+  if (aynala) ctx.scale(-1, 1);
+  ctx.drawImage(k.im, (k.ox - k.ayakX) * olcek, kk.alt * s + (k.oy - k.altPx) * olcek, k.w * olcek, k.h * olcek);
+  ctx.restore();
   return true;
+}
+
+// Durağan karenin atış duruşundaki namlu ucu (3D yoldaki mermi doğum noktasıyla aynı), avcının çizim noktasına göre (ctx birimi; aynala true ise x ters). Kare yoksa null.
+// 3D çizilmediğinde mermi bu noktadan çıkar (3D yolda UcAvci.namluAtis kullanılır).
+function meshyKareNamlu(charKey, idx, s, aynala) {
+  const k = meshyKare(charKey, idx);
+  if (!k || !Number.isFinite(k.namluX)) return null;
+  const kk = karakterKodKutusu(charKey, idx);
+  const olcek = (kk.alt - kk.ust) * s * 1.06 * 0.92 * MESHY_KARE_BOY / k.izH;
+  const x = k.namluX * olcek; // namluX/Y: atış duruşunun namlu ucu, ayak noktasına göre (pişirme pikseli)
+  return { x: aynala ? -x : x, y: kk.alt * s + k.namluY * olcek };
 }
 
 // Animasyon karesini gövdesi (ilk karenin dolu alanı, ANIM_GOVDE) (x, y, w, h) kutusuna oturacak biçimde çizer; karenin
@@ -1100,40 +1126,6 @@ function animGovdeCiz(ctx, ad, i, x, y, w, h, alt = true, kaynak = null) {
     return true;
   }
   ctx.drawImage(im, bx - g[0] * W * o, by - g[1] * H * o, W * o, H * o);
-  return true;
-}
-
-// ---- 3D görünümlü karakterler (A paftaları; k3-<karakter>-<kostüm>-<n>.webp) ----
-// Kareler: 1-4 yürüyüş döngüsü, 5-6 duruş nefesi, 7-8 atış (toparlanma, geri tepme). 8 kare aynı kutudan kesildiği
-// için karakter kareden kareye zıplamaz; gövde kod çiziminin boyunda ve ayak hizasında çizilir, silahı kod çizer.
-// SAF işlev (DOM yok): duruma göre kare numarası (1-8). Yürüyüş ritmi oyunun salınımıyla aynı (Math.sin(walkPhase*12)):
-// walkPhase'in bir tam dönüsü (2π/12) yürüyüş döngüsünün bir turudur.
-function karakter3dKare(durum) {
-  if (durum.shootRecoil > 0.55) return 8;  // geri tepme
-  if (durum.shootRecoil > 0.05) return 7;  // toparlanma
-  if (durum.yuruyor) {
-    const dongu = durum.walkPhase * 12 / (2 * Math.PI);
-    return 1 + ((Math.floor(dongu * 4) % 4) + 4) % 4; // negatife karşı güvenli mod
-  }
-  return 5 + ((Math.floor(durum.zamanSn / 0.55) % 2) + 2) % 2; // nefes: 5 ↔ 6
-}
-// Karakterin 8 karesi de yüklüyse true (eksik kareyle yarı yolda kalmasın; pafta gelmediyse false)
-function karakter3dHazir(charKey, idx) {
-  for (let n = 1; n <= 8; n++) if (!gorsel(`k3-${charKey}-${idx}-${n}`)) return false;
-  return true;
-}
-// drawCharacter çağırır (gölgeden sonra, gövde yerine). Kareyi karakter3dKare seçer; boy ve ayak hizası kod çiziminin
-// (karakterKodKutusu): resmin alt-ortası (0, kk.alt * s) noktasına gelir. Çizdiyse true.
-function karakter3dCiz(ctx, charKey, idx, s, durum) {
-  if (_karKodla) return false;
-  if (!karakter3dHazir(charKey, idx)) return false;
-  const kare = karakter3dKare(durum);
-  const im = gorsel(`k3-${charKey}-${idx}-${kare}`);
-  if (!im) return false;
-  const kk = karakterKodKutusu(charKey, idx);
-  const h = (kk.alt - kk.ust) * s * 1.06; // 3D kareler biraz uzun: saç ve taca yer kalsın
-  const w = h * im.naturalWidth / im.naturalHeight;
-  ctx.drawImage(im, -w / 2, kk.alt * s - h, w, h);
   return true;
 }
 

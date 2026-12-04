@@ -23,7 +23,7 @@ const sonuclar = [];
 function sina(ad, fn) {
   try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); }
 }
-const TURLER = ['bot', 'hayalet-normal', 'hayalet-mini', 'hayalet-atici'];
+const TURLER = ['hayalet-normal', 'hayalet-mini', 'hayalet-atici']; // MSH5: bot-<kod> ülke resimleri kaldırıldı (bot yalnız Meshy)
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
 const hatalar = [];
 try {
@@ -56,7 +56,8 @@ try {
   const liste = await p.evaluate(() => GORSEL_LISTESI);
 
   // 1) 51 ülke × (bot + 3 hayalet): dosya, liste girdisi, uzun kenar ≤ 160 px
-  sina('51 ülkenin bot ve normal/mini/atıcı hayalet resmi var (dosya + liste), uzun kenar ≤ 160 px', () => {
+  sina('51 ülkenin normal/mini/atıcı hayalet resmi var (dosya + liste), uzun kenar ≤ 160 px; bot-<kod> resmi kalmadı', () => {
+    for (const k of kodlar) { const ad = `bot-${k.toLowerCase()}`; assert.ok(!fs.existsSync(path.join(WWW, 'gorsel', `${ad}.webp`)) && !liste[ad], ad); }
     const eksik = [], buyuk = [];
     for (const k of kodlar) for (const t of TURLER) {
       const ad = `${t}-${k.toLowerCase()}`;
@@ -71,10 +72,10 @@ try {
   const tembel = await p.evaluate(() => ({
     bot: _ulkeKoduBul('bot-tr'), normal: _ulkeKoduBul('hayalet-normal-jp'), mini: _ulkeKoduBul('hayalet-mini-ke'), atici: _ulkeKoduBul('hayalet-atici-ar'),
     genelBot: _ulkeKoduBul('bot'), genelH: _ulkeKoduBul('hayalet-normal'), genelA: _ulkeKoduBul('hayalet-atici'), boss: _ulkeKoduBul('boss-TR'),
-    puf: _ulkeKoduBul('an-hayalet-puf-1'), yukluMu: !!GORSEL['bot-jp'],
+    puf: _ulkeKoduBul('an-hayalet-puf-1'), yukluMu: !!GORSEL['hayalet-normal-jp'],
   }));
-  sina('bot-<kod> ve hayalet-<tür>-<kod> ülke resmi gibi tembel yüklenir; genel resimler etkilenmez', () => {
-    assert.deepEqual([tembel.bot, tembel.normal, tembel.mini, tembel.atici], ['TR', 'JP', 'KE', 'AR']);
+  sina('hayalet-<tür>-<kod> ülke resmi gibi tembel yüklenir (bot-<kod> artık ülke resmi değil); genel resimler etkilenmez', () => {
+    assert.deepEqual([tembel.bot, tembel.normal, tembel.mini, tembel.atici], ['', 'JP', 'KE', 'AR']);
     assert.deepEqual([tembel.genelBot, tembel.genelH, tembel.genelA, tembel.puf], ['', '', '', '']);
     assert.equal(tembel.yukluMu, false);
   });
@@ -84,7 +85,6 @@ try {
     const s = {};
     for (const k of ['TR', 'JP', 'BR']) {
       __kur(k);
-      await __bekle(`bot-${k.toLowerCase()}`);
       await __bekle(`hayalet-atici-${k.toLowerCase()}`);
       s[k] = {
         bot: ulkeKarakterAnahtari('bot'), normal: hayaletResmiAnahtari({ size: 40, maxHp: 1 }),
@@ -94,10 +94,10 @@ try {
     }
     return s;
   });
-  sina('Dünya Turu\'nda ülkeye göre bot ve hayalet resmi seçilir (boss genel kalır)', () => {
+  sina('Dünya Turu\'nda ülkeye göre hayalet resmi seçilir (bot: ülke resmi yok; boss genel kalır)', () => {
     for (const [k, v] of Object.entries(secim)) {
       const o = k.toLowerCase();
-      assert.deepEqual([v.bot, v.normal, v.mini, v.atici, v.boss], [`bot-${o}`, `hayalet-normal-${o}`, `hayalet-mini-${o}`, `hayalet-atici-${o}`, 'hayalet-boss']);
+      assert.deepEqual([v.bot, v.normal, v.mini, v.atici, v.boss], [null, `hayalet-normal-${o}`, `hayalet-mini-${o}`, `hayalet-atici-${o}`, 'hayalet-boss']);
     }
   });
 
@@ -105,11 +105,12 @@ try {
   const klasik = await p.evaluate(async () => {
     __kur(null);
     const k = { bot: ulkeKarakterAnahtari('bot'), normal: hayaletResmiAnahtari({ size: 40, maxHp: 1 }), mini: hayaletResmiAnahtari({ size: 24, maxHp: 1, fromBoss: true }), atici: hayaletResmiAnahtari({ size: 40, maxHp: 2, isShooter: true }) };
-    __kur('TR'); await __bekle('bot-tr');
+    __kur('TR'); await __bekle('hayalet-normal-tr');
     const yedek = { b: GORSEL_LISTESI['bot-tr'], h: GORSEL_LISTESI['hayalet-normal-tr'] };
     delete GORSEL_LISTESI['bot-tr']; delete GORSEL_LISTESI['hayalet-normal-tr'];
     const d = { bot: ulkeKarakterAnahtari('bot'), normal: hayaletResmiAnahtari({ size: 40, maxHp: 1 }), atici: hayaletResmiAnahtari({ size: 40, maxHp: 2, isShooter: true }) };
-    GORSEL_LISTESI['bot-tr'] = yedek.b; GORSEL_LISTESI['hayalet-normal-tr'] = yedek.h;
+    if (yedek.b) GORSEL_LISTESI['bot-tr'] = yedek.b;
+    GORSEL_LISTESI['hayalet-normal-tr'] = yedek.h;
     return { k, d };
   });
   sina('klasik modda genel bot ve hayalet resmi (ülke resmi istenmez)', () => {
@@ -124,10 +125,10 @@ try {
 
   // 5) Bellek: yalnız son 3 ülkenin resimleri yüklü; ülke değişince eskisi bırakılır
   const bellek = await p.evaluate(async (kodlar) => {
-    for (const k of ['TR', 'UA', 'PL', 'DE']) { __kur(k); await __bekle(`bot-${k.toLowerCase()}`); }
+    for (const k of ['TR', 'UA', 'PL', 'DE']) { __kur(k); await __bekle(`hayalet-normal-${k.toLowerCase()}`); }
     await new Promise((r) => setTimeout(r, 500)); // geç gelen yüklemeler yerleşsin
-    const yuklu = kodlar.filter((k) => GORSEL[`bot-${k.toLowerCase()}`] || GORSEL[`hayalet-normal-${k.toLowerCase()}`]);
-    return { yuklu, de: !!GORSEL['bot-de'] && !!GORSEL['hayalet-atici-de'] };
+    const yuklu = kodlar.filter((k) => GORSEL[`hayalet-normal-${k.toLowerCase()}`]);
+    return { yuklu, de: !!GORSEL['hayalet-normal-de'] && !!GORSEL['hayalet-atici-de'] };
   }, kodlar);
   sina('bellek bütçesi: ülke resimlerinden en çok 3 ülke yüklü, sonuncu (DE) yüklü; eskiler bırakılır', () => {
     assert.ok(bellek.yuklu.length <= 3, `yüklü ülkeler: ${bellek.yuklu}`);
@@ -137,7 +138,7 @@ try {
 
   // 6) Çizim: ülke hayaleti (üç tür) ve ülke botu hatasız çizilir ve piksel basar
   const cizim = await p.evaluate(async () => {
-    __kur('JP'); await __bekle('bot-jp'); await __bekle('hayalet-normal-jp'); await __bekle('hayalet-mini-jp'); await __bekle('hayalet-atici-jp');
+    __kur('JP'); await __bekle('hayalet-normal-jp'); await __bekle('hayalet-mini-jp'); await __bekle('hayalet-atici-jp');
     const cv = document.createElement('canvas'); cv.width = 200; cv.height = 200; const c = cv.getContext('2d');
     const piksel = () => { const d = c.getImageData(0, 0, 200, 200).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) n++; return n; };
     const sonuc = {};
@@ -145,13 +146,12 @@ try {
     for (const [t, g] of Object.entries(hayaletler)) { c.clearRect(0, 0, 200, 200); drawGhost(c, g); sonuc[t] = piksel(); }
     game.bot = { x: 100, y: 100, r: 18, hp: 10, maxHp: 10, walkTimer: 0, lastFire: 0, aimRaise: 0, shootRecoil: 0, hitFlash: 0 };
     c.clearRect(0, 0, 200, 200); drawBot(c, game.bot); sonuc.bot = piksel();
-    // ülke botu resimden çizilir: kendi resmi ile aynı alanı kaplar (3D model değil)
-    sonuc.botResim = ulkeKarakterAnahtari('bot');
+    sonuc.botResim = ulkeKarakterAnahtari('bot'); // MSH5: ülke botu için resim yok (Meshy)
     return sonuc;
   });
   sina('ülke hayaleti (normal, mini, atıcı) ve ülke botu hatasız çizilir', () => {
     for (const t of ['normal', 'mini', 'atici', 'bot']) assert.ok(cizim[t] > 200, `${t}: ${cizim[t]}`);
-    assert.equal(cizim.botResim, 'bot-jp');
+    assert.equal(cizim.botResim, null);
   });
 
   // 7) Ölüm tonu: çeşitli, tohumlu, host ve istemci aynı; boss sabit

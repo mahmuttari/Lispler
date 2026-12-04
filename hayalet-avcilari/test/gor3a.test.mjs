@@ -157,32 +157,32 @@ try {
     const eski = window.UcAvci; window.UcAvci = { hazir: false };
     const bb = { x: 300, y: 300, walkTimer: 0, hitFlash: 0, hp: 3, maxHp: 3, aimRaise: 0, shootRecoil: 0 };
     const a = __kayit((x) => drawBot(x, bb));
-    const y = __sil(['bot']);
+    const y = __sil(['meshy-bot']);
     const b2 = __kayit((x) => drawBot(x, bb));
     __geri(y);
     window.UcAvci = eski;
     return { a, b2 };
   });
-  sina('bot: resim oranı korunur, ayaklar b.y+44*0.62, etiket çizilir', () => {
-    const d = kutu(bot.a, '/bot.webp');
+  sina('bot: MSH5 durağan Meshy karesi (meshy-bot) oranı korunur, ayaklar b.y+kk.alt*0.62, etiket çizilir', () => {
+    const d = kutu(bot.a, '/meshy-bot.webp');
     assert.ok(d, JSON.stringify(bot.a.draws.map((q) => q.src)));
     assert.ok(yakin(d.dest[2] / d.dest[3], d.nw / d.nh, 0.02), `oran ${d.dest}`);
-    assert.ok(Math.abs((300 + d.dest[1] + d.dest[3]) - (300 + 44 * 0.62)) <= 2, `alt ${300 + d.dest[1] + d.dest[3]}`);
+    assert.ok(Math.abs((300 + d.dest[1] + d.dest[3]) - (300 + 50 * 0.62)) <= 3, `alt ${300 + d.dest[1] + d.dest[3]}`);
   });
 
   // bot resmi yokken kod çizimi (fillRect > 5)
   const botKod = await p.evaluate(() => {
     __kur(1);
     const eski = window.UcAvci; window.UcAvci = { hazir: false };
-    const y = __sil(['bot']);
+    const y = __sil(['meshy-bot']);
     const cv = document.createElement('canvas'); cv.width = 600; cv.height = 600; const x = cv.getContext('2d');
     let rect = 0; const or = x.fillRect.bind(x); x.fillRect = (...a) => { rect++; return or(...a); };
     drawBot(x, { x: 300, y: 300, walkTimer: 0, hitFlash: 0, hp: 3, maxHp: 3, aimRaise: 0, shootRecoil: 0 });
     __geri(y); window.UcAvci = eski;
     return rect;
   });
-  sina('bot: resim yokken kod robotu çizilir (fillRect > 5)', () => {
-    assert.ok(botKod > 5, `fillRect ${botKod}`);
+  sina('bot: Meshy karesi de yokken kod robotu çizilmez (fillRect <= 5; yalnız gölge)', () => {
+    assert.ok(botKod <= 5, `fillRect ${botKod}`);
   });
 
   // (e) Seviye rozeti

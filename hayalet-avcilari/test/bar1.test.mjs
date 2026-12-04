@@ -32,7 +32,7 @@ try {
   await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
-  await p.waitForFunction(() => typeof gorsel === 'function' && !!gorsel('ui-can-cubugu') && !!gorsel('kilit') && !!gorsel('kart-beti'), null, { timeout: 20000 });
+  await p.waitForFunction(() => typeof gorsel === 'function' && !!gorsel('ui-can-cubugu') && !!gorsel('kilit') && !!gorsel('meshy-beti'), null, { timeout: 20000 });
 
   const durum = () => p.evaluate(() => {
     const h = document.getElementById('yolculuk-hud');

@@ -1,7 +1,7 @@
 """Hayalet Avcıları AVC1: 12 avcı + robot için ortak Blender yardımcıları (gerçek 3B karakter modelleri).
 
-Çalıştırma (başsız): blender -b -P hayalet-avcilari/araclar/blender/avci_kinkin.py [-- glb|render|onizleme]
-Her avcı betiği bu modülü içe aktarır (sys.path.insert + import avci_ortak as A) ve şunları kullanır:
+MSH5 (4 Aralık 2026): avcı üreticileri (avci_<kod>.py) silindi, avcılar yalnız Meshy modelidir; bu modül yalnız meshy_cevir.py'nin
+kullandığı yardımcıları için kaldı. Eski kullanım: Her avcı betiği bu modülü içe aktarır (sys.path.insert + import avci_ortak as A) ve şunları kullanır:
   * EKLEM SÖZLEŞMESİ: kok > kalca > govde > bas; govde > omuz{Sag,Sol} > kol > dirsek > el; kalca > bacak > diz > bilek.
     Eklemler boş nesnedir (GLB'de Object3D düğümü); ağlar eklemin sert çocuğudur (deri/kemik yok). Hepsi 0 dönüşte (dinlenme
     duruşu: kollar aşağıda). Oyun düğümleri adıyla bulup döndürür (uc-avci.js iskeleti ile aynı ad ve eksen).

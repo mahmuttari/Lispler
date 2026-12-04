@@ -2576,9 +2576,7 @@ function ucCizOlc(ctx, o) {
 // GLG1: karakterin ayak çizgisi (yerel birim). 3D model ayakları y + kk.alt*s'te durur; 2D kod gövdesinin tabanı 45*s.
 const AYAK_DUZELT_3D = 0; // ölçüldü: 3D ayak tabanı ile kk.alt farkı <= 2 px (gölge yine tabana oturur)
 function ayakY(charKey, costumeIdx, s) {
-  // _karKodla sırasında karakterKodKutusu kendini yeniden ölçmesin (sonsuz döngü)
-  const kk = (typeof karakterKodKutusu === "function" && !(typeof _karKodla !== "undefined" && _karKodla))
-    ? karakterKodKutusu(charKey, costumeIdx) : null;
+  const kk = typeof karakterKodKutusu === "function" ? karakterKodKutusu(charKey, costumeIdx) : null;
   const duzelt = (window.UcAvci && UcAvci.hazir && typeof UcAvci.destek === "function" && UcAvci.destek()) ? AYAK_DUZELT_3D : 0;
   return (kk && Number.isFinite(kk.alt) ? kk.alt : 45) * s + duzelt;
 }
@@ -2593,13 +2591,6 @@ function zeminGolgesi(ctx, x, y, s, yumusak = true) {
 }
 function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPhase = 0, aimRaise = 0, shootRecoil = 0, gunKey = "", bakisSol = null, aci3d = null, kimlik3d = null, ozel3d = null, sadeceOnbellek = false) {
   if (!CHARACTERS[charKey] || !COSTUMES[charKey]) charKey = "kinkin"; // yeni sürümden gelen oyuncunun karakteri bende yoksa
-  const c = CHARACTERS[charKey];
-  const cos = COSTUMES[charKey][costumeIdx] || COSTUMES[charKey][0];
-  const hair = cos.hair;
-  const body = cos.body;
-  const skin = c.color.skin;
-  const legs = c.color.legs;
-
   const s = size / 100;
   const isWalking = walkPhase > 0;
   const swing = isWalking ? Math.sin(walkPhase * 12) : 0;
@@ -2617,8 +2608,10 @@ function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPh
   const nefes = typeof avciNefes === "function" ? avciNefes(performance.now(), isWalking) : 0;
   if (nefes) { ctx.translate(0, 45 * s); ctx.scale(1 - nefes * 0.5, 1 + nefes); ctx.translate(0, -45 * s); }
 
-  // Gerçek 3D avcı (uc-avci.js): gölgeden sonra model; çizdiyse 2D gövdeye hiç girilmez. Ölçüm sırasında (_karKodla) kapalı.
-  if (window.UcAvci && window.UcAvci.hazir && (typeof _karKodla === "undefined" || !_karKodla)) {
+  // MSH5: avcı YALNIZ Meshy modelidir. Önce canlı 3D (uc-avci.js, Meshy GLB); çizemezse (model yükleniyor, 3D kapalı, WebGL yok)
+  // Meshy modelinin durağan karesi (gorsel.js meshyKareCiz: sola bakarken yatay aynalı); kare de yoksa yalnız gölge kalır.
+  // Kod çizimi, ChatGPT karakter resmi ve kodla silah yoktur.
+  if (window.UcAvci && window.UcAvci.hazir) {
     const kimlik = kimlik3d || (aci3d !== null ? "ben" : _onizlemeKimlik(ctx));
     if (ucCizOlc(ctx, {
       charKey, costumeIdx, x: 0, y: 0, size, aci: aci3d,
@@ -2626,516 +2619,9 @@ function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPh
       aimRaise, nisan: aimRaise > 0.4, gunKey, kimlik, ozel: ozel3d || undefined, sadeceOnbellek,
     })) { ucNamluAlevi(ctx, kimlik, s, shootRecoil); ctx.restore(); return; } // NML1: alev görünen namlu ucunda
   }
-
-  // ChatGPT 3D karakter kareleri (A paftaları, gorsel.js): gövde kare kare resimden, silah koddan (nişan, geri tepme)
-  // Kareler yandan, sağa dönük çizildi: sola bakarken (bakisSol) karakter ve silah birlikte yatay aynalanır. bakisSol
-  // null ise faceDir'den karar verilir (cos < 0). Aynalama karakter3dCiz çağrısından önce kurulmalı (karakter3dHazir ile
-  // önceden sınanır); gölge bu bloktan önce çizildiği için aynalanmaz. KS resimleri ve kod çizimi önden, aynalanmaz.
-  if (typeof karakter3dCiz === "function" && typeof karakter3dHazir === "function" && karakter3dHazir(charKey, costumeIdx)) {
-    const solaBakar = bakisSol === null ? Math.cos(faceDir) < 0 : !!bakisSol;
-    if (solaBakar) { ctx.save(); ctx.scale(-1, 1); }
-    if (karakter3dCiz(ctx, charKey, costumeIdx, s, { yuruyor: isWalking, walkPhase, shootRecoil, zamanSn: performance.now() / 1000 })) {
-      karakterSilahiCiz(ctx, charKey, c, s, swing, aimRaise, shootRecoil, gunKey);
-      if (solaBakar) ctx.restore();
-      ctx.restore();
-      return;
-    }
-    if (solaBakar) ctx.restore();
-  }
-
-  // ChatGPT karakter resmi (elleri boş, KS paftaları; gorsel.js): gövde resimden, silah koddan (nişan, geri tepme)
-  if (typeof karakterResmiCiz === "function" && karakterResmiCiz(ctx, charKey, costumeIdx, s, swing)) {
-    karakterSilahiCiz(ctx, charKey, c, s, swing, aimRaise, shootRecoil, gunKey);
-    ctx.restore();
-    return;
-  }
-
-  // Mark için sırt çantası askıları (vücudun arkasında)
-  if (charKey === "mark") {
-    ctx.fillStyle = "#7c2d12";
-    ctx.fillRect(-22 * s, -4 * s, 6 * s, 26 * s);
-    ctx.fillRect(16 * s, -4 * s, 6 * s, 26 * s);
-    // Çanta gövdesi (sağ arkaya doğru)
-    ctx.fillStyle = "#92400e";
-    ctx.fillRect(18 * s, 2 * s, 18 * s, 26 * s);
-    ctx.strokeStyle = "#451a03";
-    ctx.lineWidth = 1.5 * s;
-    ctx.strokeRect(18 * s, 2 * s, 18 * s, 26 * s);
-    ctx.fillStyle = "#fde68a";
-    ctx.fillRect(22 * s, 8 * s, 10 * s, 4 * s);
-  }
-
-  // Kent için pelerin (her şeyin altında, geniş)
-  if (charKey === "kent") {
-    // Hayalet aurası
-    const t = performance.now() / 400;
-    const aura = ctx.createRadialGradient(0, 0, 0, 0, 0, 50 * s);
-    aura.addColorStop(0, "rgba(120, 80, 200, 0.25)");
-    aura.addColorStop(1, "rgba(120, 80, 200, 0)");
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.arc(0, 0, 50 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Pelerinin alt kısmı dalgalı
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.moveTo(-26 * s, -10 * s);
-    ctx.lineTo(28 * s, -10 * s);
-    ctx.lineTo(34 * s, 30 * s);
-    // dalgalı alt kenar
-    for (let i = 6; i >= 0; i--) {
-      const wx = 34 * s - (i / 6) * 68 * s;
-      const wy = 30 * s + (i % 2 === 0 ? 8 : 16) * s + Math.sin(t + i) * 2 * s;
-      ctx.lineTo(wx, wy);
-    }
-    ctx.lineTo(-34 * s, 30 * s);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Bacaklar (Kent ve Beti hariç) — yürürken adım animasyonu
-  if (charKey !== "kent" && charKey !== "beti") {
-    ctx.fillStyle = legs;
-    const liftL = Math.max(0,  swing) * 4 * s;
-    const liftR = Math.max(0, -swing) * 4 * s;
-    ctx.fillRect(-12 * s, 18 * s - liftL, 10 * s, 24 * s - liftL * 0.6);
-    ctx.fillRect(2 * s,   18 * s - liftR, 10 * s, 24 * s - liftR * 0.6);
-  }
-
-  if (charKey === "kornet") {
-    // Kornet: Mor kabarık vücut (üzüm/dikenli top)
-    ctx.fillStyle = body;
-    const bumps = 8;
-    for (let i = 0; i < bumps; i++) {
-      const ang = (i / bumps) * Math.PI * 2;
-      const bx = Math.cos(ang) * 16 * s;
-      const by = Math.sin(ang) * 14 * s + 5 * s;
-      ctx.beginPath();
-      ctx.arc(bx, by, 9 * s, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.beginPath();
-    ctx.arc(0, 5 * s, 18 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Beyaz dikişli kafa
-    ctx.fillStyle = "#fafafa";
-    ctx.beginPath();
-    ctx.arc(0, -22 * s, 18 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Dikişler (ağız)
-    ctx.strokeStyle = "#222";
-    ctx.lineWidth = 2 * s;
-    ctx.beginPath();
-    ctx.moveTo(-10 * s, -15 * s);
-    ctx.lineTo(10 * s, -15 * s);
-    ctx.stroke();
-    for (let i = -8; i <= 8; i += 4) {
-      ctx.beginPath();
-      ctx.moveTo(i * s, -18 * s);
-      ctx.lineTo(i * s, -12 * s);
-      ctx.stroke();
-    }
-
-    // Gözler
-    ctx.fillStyle = "#222";
-    ctx.beginPath();
-    ctx.arc(-7 * s, -25 * s, 2.5 * s, 0, Math.PI * 2);
-    ctx.arc(7 * s, -25 * s, 2.5 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Kornet'in büyücü asası (envanterden silah takılıysa o)
-    if (gunKey) drawGunInHand(ctx, gunKey, s, swing, aimRaise, shootRecoil);
-    else drawCharWeapon(ctx, "kornet", s, swing, aimRaise, shootRecoil);
-  } else if (charKey === "kent") {
-    // Kapüşonun iç boşluğu (yüz)
-    ctx.fillStyle = "#0a0a18";
-    ctx.beginPath();
-    ctx.arc(0, -20 * s, 20 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Solgun yüz (kapüşonun içinde küçük)
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.arc(0, -20 * s, 14 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Kapüşon (üstten yarım daire, geniş)
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.arc(0, -22 * s, 24 * s, Math.PI + 0.2, -0.2);
-    ctx.lineTo(20 * s, -8 * s);
-    ctx.lineTo(-20 * s, -8 * s);
-    ctx.closePath();
-    ctx.fill();
-
-    // Parlayan kırmızı gözler
-    const glow = ctx.createRadialGradient(-6 * s, -20 * s, 0, -6 * s, -20 * s, 6 * s);
-    glow.addColorStop(0, "rgba(239,68,68,0.9)");
-    glow.addColorStop(1, "rgba(239,68,68,0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(-14 * s, -28 * s, 16 * s, 16 * s);
-    const glow2 = ctx.createRadialGradient(6 * s, -20 * s, 0, 6 * s, -20 * s, 6 * s);
-    glow2.addColorStop(0, "rgba(239,68,68,0.9)");
-    glow2.addColorStop(1, "rgba(239,68,68,0)");
-    ctx.fillStyle = glow2;
-    ctx.fillRect(-2 * s, -28 * s, 16 * s, 16 * s);
-    ctx.fillStyle = "#dc2626";
-    ctx.beginPath();
-    ctx.arc(-6 * s, -20 * s, 2.5 * s, 0, Math.PI * 2);
-    ctx.arc(6 * s, -20 * s, 2.5 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Bıçak (sağda; envanterden silah takılıysa o)
-    if (gunKey) {
-      drawGunInHand(ctx, gunKey, s, swing, aimRaise, shootRecoil);
-    } else {
-      ctx.fillStyle = c.color.weapon;
-      ctx.fillRect(28 * s, -6 * s, 4 * s, 22 * s);
-      ctx.fillStyle = "#451a03";
-      ctx.fillRect(26 * s, 14 * s, 8 * s, 6 * s);
-    }
-  } else if (charKey === "beti") {
-    // Beti: lolipop kafalı, sevimli vücut
-    // Vücut (kalpli elbise)
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.moveTo(-20 * s, -4 * s);
-    ctx.lineTo(20 * s, -4 * s);
-    ctx.lineTo(24 * s, 28 * s);
-    ctx.lineTo(-24 * s, 28 * s);
-    ctx.closePath();
-    ctx.fill();
-    // Kollar
-    ctx.fillRect(-30 * s, -2 * s, 8 * s, 18 * s);
-    ctx.fillRect(22 * s, -2 * s, 8 * s, 18 * s);
-    // Bacaklar (mor çizgili)
-    ctx.fillStyle = legs;
-    ctx.fillRect(-10 * s, 28 * s, 8 * s, 14 * s);
-    ctx.fillRect(2 * s, 28 * s, 8 * s, 14 * s);
-    // Elbisedeki kalpler
-    ctx.fillStyle = "#fff";
-    drawHeart(ctx, -10 * s, 8 * s, 4 * s);
-    drawHeart(ctx, 10 * s, 8 * s, 4 * s);
-    drawHeart(ctx, 0, 18 * s, 4 * s);
-
-    // Lolipop sopası
-    ctx.fillStyle = "#fafafa";
-    ctx.fillRect(-2 * s, -22 * s, 4 * s, 18 * s);
-
-    // Lolipop kafa (renkli sarmal)
-    const lx = 0, ly = -34 * s, lr = 18 * s;
-    ctx.save();
-    ctx.translate(lx, ly);
-    ctx.beginPath();
-    ctx.arc(0, 0, lr, 0, Math.PI * 2);
-    ctx.fillStyle = hair;
-    ctx.fill();
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 3 * s;
-    ctx.beginPath();
-    for (let a = 0; a < Math.PI * 2; a += 0.4) {
-      const r1 = lr * 0.2;
-      const r2 = lr * 0.95;
-      const x1 = Math.cos(a) * r1, y1 = Math.sin(a) * r1;
-      const x2 = Math.cos(a + 0.6) * r2, y2 = Math.sin(a + 0.6) * r2;
-      ctx.moveTo(x1, y1);
-      ctx.quadraticCurveTo(0, 0, x2, y2);
-    }
-    ctx.stroke();
-    ctx.strokeStyle = "#222";
-    ctx.lineWidth = 2 * s;
-    ctx.beginPath();
-    ctx.arc(0, 0, lr, 0, Math.PI * 2);
-    ctx.stroke();
-    // Sevimli yüz lolipopta
-    ctx.fillStyle = "#222";
-    ctx.beginPath();
-    ctx.arc(-5 * s, -2 * s, 2 * s, 0, Math.PI * 2);
-    ctx.arc(5 * s, -2 * s, 2 * s, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#222";
-    ctx.lineWidth = 2 * s;
-    ctx.beginPath();
-    ctx.arc(0, 3 * s, 4 * s, 0.2, Math.PI - 0.2);
-    ctx.stroke();
-    ctx.restore();
-    if (gunKey) drawGunInHand(ctx, gunKey, s, swing, aimRaise, shootRecoil);
-  } else {
-    // Genel insan kahraman: Kinkin/Veryi/Mark/Ponko/Gül/Rani/Fanatik/Silsen/Serçin
-    if (charKey === "silsen" || charKey === "sercin") {
-      // Uzun saç: sırttan aşağı iner (Serçin'inki bele kadar)
-      const boy = charKey === "sercin" ? 24 : 14;
-      ctx.fillStyle = hair;
-      ctx.beginPath();
-      ctx.moveTo(-20 * s, -28 * s);
-      ctx.lineTo(20 * s, -28 * s);
-      ctx.lineTo(24 * s, boy * s);
-      ctx.lineTo(-24 * s, boy * s);
-      ctx.closePath();
-      ctx.fill();
-    }
-    if (cos.wings) {
-      // Tüylü kanatlar: kolların dışına açılan üçer tüy
-      ctx.fillStyle = "#fff7ed";
-      ctx.strokeStyle = "#9a3412";
-      ctx.lineWidth = 1.2 * s;
-      for (const yon of [-1, 1]) {
-        for (let i = 0; i < 3; i++) {
-          const yy = (4 + i * 7) * s;
-          ctx.beginPath();
-          ctx.moveTo(yon * 26 * s, yy - 4 * s);
-          ctx.quadraticCurveTo(yon * (44 + i * 3) * s, yy - 2 * s, yon * (50 - i * 4) * s, yy + 8 * s);
-          ctx.quadraticCurveTo(yon * 38 * s, yy + 4 * s, yon * 26 * s, yy + 3 * s);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        }
-      }
-    }
-    // Vücut (tişört / gi)
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.moveTo(-22 * s, -8 * s);
-    ctx.lineTo(22 * s, -8 * s);
-    ctx.lineTo(18 * s, 22 * s);
-    ctx.lineTo(-18 * s, 22 * s);
-    ctx.closePath();
-    ctx.fill();
-
-    // Kollar
-    ctx.fillStyle = body;
-    ctx.fillRect(-30 * s, -6 * s, 10 * s, 22 * s);
-    ctx.fillRect(20 * s, -6 * s, 10 * s, 22 * s);
-
-    // Fanatik için siyah kuşak
-    if (charKey === "fanatik") {
-      ctx.fillStyle = "#0a0a0a";
-      ctx.fillRect(-22 * s, 12 * s, 44 * s, 7 * s);
-      // Kuşak ucu sarkık
-      ctx.fillRect(-2 * s, 18 * s, 4 * s, 10 * s);
-      // V yakası
-      ctx.fillStyle = "#0a0a0a";
-      ctx.beginPath();
-      ctx.moveTo(-10 * s, -8 * s);
-      ctx.lineTo(0, 4 * s);
-      ctx.lineTo(10 * s, -8 * s);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Yüz
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.arc(0, -22 * s, 18 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Saç
-    ctx.fillStyle = hair;
-    if (charKey === "kinkin") {
-      for (let i = 0; i < 5; i++) {
-        const angle = -Math.PI / 2 + (i - 2) * 0.4;
-        const sx = Math.cos(angle) * 18 * s;
-        const sy = Math.sin(angle) * 18 * s - 22 * s;
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(angle + Math.PI / 2);
-        ctx.fillRect(-3 * s, -2 * s, 14 * s, 5 * s);
-        ctx.restore();
-      }
-      ctx.beginPath();
-      ctx.arc(0, -32 * s, 14 * s, Math.PI, 0);
-      ctx.fill();
-    } else if (charKey === "mark") {
-      // Mark: uzun saç (omuza kadar inen)
-      ctx.beginPath();
-      ctx.arc(0, -28 * s, 19 * s, Math.PI, 0);
-      ctx.fill();
-      ctx.fillRect(-19 * s, -28 * s, 38 * s, 14 * s);
-      ctx.fillRect(-22 * s, -22 * s, 8 * s, 22 * s);
-      ctx.fillRect(14 * s, -22 * s, 8 * s, 22 * s);
-    } else if (charKey === "gul") {
-      // Gül: saç + üstte düz şapka (kepi)
-      ctx.beginPath();
-      ctx.arc(0, -28 * s, 18 * s, Math.PI, 0);
-      ctx.fill();
-      ctx.fillRect(-18 * s, -28 * s, 36 * s, 14 * s);
-      // Düz tepeli şapka
-      ctx.fillStyle = "#1f2937";
-      ctx.fillRect(-16 * s, -42 * s, 32 * s, 8 * s);
-      ctx.fillRect(-12 * s, -52 * s, 24 * s, 12 * s);
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 2 * s;
-      ctx.strokeRect(-12 * s, -52 * s, 24 * s, 12 * s);
-    } else if (charKey === "ponko") {
-      // Ponko: küçük saç + DEV güneş şapkası
-      ctx.beginPath();
-      ctx.arc(0, -28 * s, 17 * s, Math.PI, 0);
-      ctx.fill();
-      // Şapka kenarı (geniş)
-      ctx.fillStyle = "#7c2d12";
-      ctx.beginPath();
-      ctx.ellipse(0, -36 * s, 38 * s, 7 * s, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Şapka tepesi
-      ctx.fillStyle = "#92400e";
-      ctx.beginPath();
-      ctx.arc(0, -42 * s, 14 * s, Math.PI, 0);
-      ctx.fill();
-      ctx.fillRect(-14 * s, -42 * s, 28 * s, 6 * s);
-      // Şapka bandı
-      ctx.fillStyle = "#fbbf24";
-      ctx.fillRect(-14 * s, -38 * s, 28 * s, 3 * s);
-    } else if (charKey === "rani") {
-      // Rani: yuvarlak yüzlü, küçük tepe saç
-      ctx.beginPath();
-      ctx.arc(0, -32 * s, 14 * s, Math.PI, 0);
-      ctx.fill();
-      // İki küçük "kulak gibi" topuz
-      ctx.beginPath();
-      ctx.arc(-14 * s, -32 * s, 5 * s, 0, Math.PI * 2);
-      ctx.arc(14 * s, -32 * s, 5 * s, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (charKey === "fanatik") {
-      // Fanatik: sade siyah saç + kırmızı kafa bandı
-      ctx.beginPath();
-      ctx.arc(0, -28 * s, 18 * s, Math.PI, 0);
-      ctx.fill();
-      ctx.fillRect(-18 * s, -28 * s, 36 * s, 8 * s);
-      // Kafa bandı (kırmızı)
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(-18 * s, -26 * s, 36 * s, 5 * s);
-      // Bandın yanlardan sarkan ucu
-      ctx.fillRect(-20 * s, -26 * s, 4 * s, 14 * s);
-    } else if (charKey === "silsen") {
-      // Silsen: tepede saç, alnında tırtıklı kahkül, yanlarda omuza inen perçemler
-      ctx.beginPath();
-      ctx.arc(0, -28 * s, 19 * s, Math.PI, 0);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-18 * s, -32 * s);
-      ctx.lineTo(18 * s, -32 * s);
-      for (let i = 0; i <= 8; i++) {
-        ctx.lineTo((18 - i * 4.5) * s, (i % 2 === 0 ? -28 : -25) * s);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(-20 * s, -30 * s, 6 * s, 26 * s);
-      ctx.fillRect(14 * s, -30 * s, 6 * s, 26 * s);
-    } else if (charKey === "sercin") {
-      // Serçin: ortadan ayrılmış düz saç, yüzün iki yanından uzun iner
-      ctx.beginPath();
-      ctx.arc(0, -27 * s, 19 * s, Math.PI, 0);
-      ctx.fill();
-      ctx.fillRect(-20 * s, -28 * s, 7 * s, 34 * s);
-      ctx.fillRect(13 * s, -28 * s, 7 * s, 34 * s);
-      ctx.strokeStyle = "rgba(255,255,255,0.25)";
-      ctx.lineWidth = 1 * s;
-      ctx.beginPath();
-      ctx.moveTo(0, -46 * s);
-      ctx.lineTo(0, -36 * s);
-      ctx.stroke();
-    } else {
-      // Veryi: kısa düz saç
-      ctx.beginPath();
-      ctx.arc(0, -28 * s, 17 * s, Math.PI, 0);
-      ctx.fill();
-      ctx.fillRect(-17 * s, -28 * s, 34 * s, 8 * s);
-    }
-    if (cos.ears) {
-      // Sivri kedi kulakları (içi pembe)
-      for (const yon of [-1, 1]) {
-        ctx.fillStyle = body;
-        ctx.beginPath();
-        ctx.moveTo(yon * 6 * s, -42 * s);
-        ctx.lineTo(yon * 13 * s, -60 * s);
-        ctx.lineTo(yon * 19 * s, -38 * s);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#fda4af";
-        ctx.beginPath();
-        ctx.moveTo(yon * 9 * s, -42 * s);
-        ctx.lineTo(yon * 13 * s, -54 * s);
-        ctx.lineTo(yon * 16 * s, -41 * s);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-
-    // Gözler (Rani için büyük)
-    ctx.fillStyle = "#222";
-    const eyeR = charKey === "rani" ? 3.5 * s : 2.5 * s;
-    const eyeY = charKey === "rani" ? -22 * s : -22 * s;
-    ctx.beginPath();
-    ctx.arc(-6 * s, eyeY, eyeR, 0, Math.PI * 2);
-    ctx.arc(6 * s, eyeY, eyeR, 0, Math.PI * 2);
-    ctx.fill();
-    if (charKey === "rani") {
-      // Göz parıltısı
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.arc(-5 * s, -23 * s, 1.2 * s, 0, Math.PI * 2);
-      ctx.arc(7 * s, -23 * s, 1.2 * s, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    if (charKey === "sercin") {
-      // Serçe gagası gibi üçgen burun
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath();
-      ctx.moveTo(-3.5 * s, -19 * s);
-      ctx.lineTo(3.5 * s, -19 * s);
-      ctx.lineTo(0, -13 * s);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#92400e";
-      ctx.lineWidth = 1 * s;
-      ctx.stroke();
-    } else if (charKey === "silsen") {
-      // Açık gülüş
-      ctx.fillStyle = "#7f1d1d";
-      ctx.beginPath();
-      ctx.moveTo(-6 * s, -17 * s);
-      ctx.lineTo(6 * s, -17 * s);
-      ctx.arc(0, -17 * s, 6 * s, 0, Math.PI);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(-4 * s, -17 * s, 8 * s, 1.6 * s);
-    } else {
-      // Gülümseme
-      ctx.strokeStyle = "#222";
-      ctx.lineWidth = 2 * s;
-      ctx.beginPath();
-      ctx.arc(0, -16 * s, 6 * s, 0.2, Math.PI - 0.2);
-      ctx.stroke();
-    }
-
-    // Karaktere özel silah (envanterden silah takılıysa o)
-    if (gunKey) drawGunInHand(ctx, gunKey, s, swing, aimRaise, shootRecoil);
-    else drawCharWeapon(ctx, charKey, s, swing, aimRaise, shootRecoil);
-  }
-
+  const solaBakar = bakisSol === null ? Math.cos(faceDir) < 0 : !!bakisSol;
+  if (typeof meshyKareCiz === "function") meshyKareCiz(ctx, charKey, costumeIdx, s, solaBakar);
   ctx.restore();
-}
-
-// Resimli karakterde silah: kod çizimindeki gibi (envanter silahı, yoksa karakterin kendi silahı; Kenit'te bıçak,
-// Beti'de yalnız envanter silahı)
-function karakterSilahiCiz(ctx, charKey, c, s, swing, aimRaise, shootRecoil, gunKey) {
-  if (gunKey) { drawGunInHand(ctx, gunKey, s, swing, aimRaise, shootRecoil); return; }
-  if (charKey === "beti") return;
-  if (charKey === "kent") {
-    // 3D bıçak resmi (W2 paftası, gorsel.js) varsa omuz pivotuyla nişan da yapar; yoksa kod çizimindeki dik bıçak
-    if (typeof silah3d === "function" && silah3d("kent")) { drawCharWeapon(ctx, "kent", s, swing, aimRaise, shootRecoil); return; }
-    ctx.fillStyle = c.color.weapon;
-    ctx.fillRect(28 * s, -6 * s, 4 * s, 22 * s);
-    ctx.fillStyle = "#451a03";
-    ctx.fillRect(26 * s, 14 * s, 8 * s, 6 * s);
-    return;
-  }
-  drawCharWeapon(ctx, charKey, s, swing, aimRaise, shootRecoil);
 }
 
 // Hayalet olan oyuncunun görüntüsü (çevrimiçi oyunda ölen oyuncu): karakter bir kez ayrı bir tuvale çizilip mavi tonla
@@ -3166,288 +2652,6 @@ function hayaletOyuncuCiz(ctx, charKey, costumeIdx, x, y, alpha) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.drawImage(g.cv, x - g.ox, y - g.oy + suzul, g.w, g.h);
-  ctx.restore();
-}
-
-// 3D silah resimlerinin uzunluğu (s birimi; W paftaları, gorsel.js): resim tutma yerinden namlu ucuna kadar bu uzunlukta.
-// Güllu'nun yayı paftada dik durur (47 × 192): uzunluk resmin genişliğidir, boyu (49) kod yayınınki kadardır.
-const SILAH3D_UZUNLUK = { kinkin: 20, veryi: 30, mark: 24, ponko: 20, gul: 12, rani: 20, fanatik: 24, kornet: 36, kent: 14, silsen: 30, sercin: 24 };
-
-// Karaktere özel silah çizimleri — her biri sağ elin hizasında, walkPhase ile hafif sallanır.
-// aimRaise (0..1): hedef yokken silah aşağıda, varken yukarıda. shootRecoil (0..1): atış geri tepmesi.
-function drawCharWeapon(ctx, charKey, s, swing, aimRaise = 0, shootRecoil = 0) {
-  const sway = swing * 0.06;
-  // Omuz pivotu etrafında silahı çevir: aimRaise=0 → aşağı bakar, aimRaise=1 → yatay, recoil → geri tekme
-  const lowerAngle = 0.85;
-  const recoilKick = -0.35;
-  const baseRot = lowerAngle * (1 - aimRaise) + recoilKick * shootRecoil;
-  ctx.save();
-  // Omuz noktası civarında dönüş (rough shoulder: 18, 2)
-  ctx.translate(18 * s, 2 * s);
-  ctx.rotate(baseRot);
-  ctx.translate(-18 * s, -2 * s);
-  // ChatGPT 3D silah resmi (W paftaları, gorsel.js): tutma yeri elde, namlu sağa; ateş anında namlu alevi.
-  // _karKodla (gorsel.js) karakterKodKutusu ölçerken kod silahı çizilir: kutu silah resimleri yüklü olsa da değişmesin
-  if (typeof silah3d === "function" && silah3d(charKey) && !_karKodla) {
-    const uzunluk = SILAH3D_UZUNLUK[charKey] || 22;
-    ctx.translate(26 * s, 8 * s);
-    ctx.rotate(sway);
-    silah3dCiz(ctx, charKey, s, uzunluk);
-    namluAlevi(ctx, s, shootRecoil, uzunluk * s);
-    ctx.restore();
-    return;
-  }
-  switch (charKey) {
-    case "kinkin": {
-      // Enerji tabancası (gümüş gövde + camgöbeği çekirdek)
-      ctx.translate(28 * s, 8 * s);
-      ctx.rotate(sway);
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(0, -3 * s, 14 * s, 7 * s);
-      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1 * s;
-      ctx.strokeRect(0, -3 * s, 14 * s, 7 * s);
-      ctx.fillStyle = "#1e3a8a";
-      ctx.fillRect(12 * s, -2 * s, 7 * s, 5 * s);
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(3 * s, 4 * s, 4 * s, 5 * s);
-      // Enerji çekirdeği (parlayan halo)
-      const glow = ctx.createRadialGradient(7 * s, 0, 0, 7 * s, 0, 4 * s);
-      glow.addColorStop(0, "rgba(34, 211, 238, 0.95)");
-      glow.addColorStop(1, "rgba(34, 211, 238, 0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(7 * s, 0, 4 * s, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#06b6d4";
-      ctx.beginPath(); ctx.arc(7 * s, 0, 1.5 * s, 0, Math.PI * 2); ctx.fill();
-      break;
-    }
-    case "veryi": {
-      // Devasa savaş çekici
-      ctx.translate(26 * s, 6 * s);
-      ctx.rotate(-0.35 + sway);
-      // Sap (ahşap)
-      ctx.fillStyle = "#7c2d12";
-      ctx.fillRect(-2 * s, 0, 4 * s, 28 * s);
-      ctx.strokeStyle = "#451a03"; ctx.lineWidth = 1 * s;
-      ctx.strokeRect(-2 * s, 0, 4 * s, 28 * s);
-      // Çekiç başlığı
-      ctx.fillStyle = "#525252";
-      ctx.fillRect(-13 * s, -10 * s, 26 * s, 14 * s);
-      ctx.strokeStyle = "#1f1f1f"; ctx.lineWidth = 1.5 * s;
-      ctx.strokeRect(-13 * s, -10 * s, 26 * s, 14 * s);
-      // Metalik parıltı şeridi
-      ctx.fillStyle = "#a3a3a3";
-      ctx.fillRect(-11 * s, -8 * s, 22 * s, 2 * s);
-      // Yan çiviler
-      ctx.fillStyle = "#262626";
-      ctx.beginPath(); ctx.arc(-9 * s, -3 * s, 1.5 * s, 0, Math.PI * 2);
-      ctx.arc(9 * s, -3 * s, 1.5 * s, 0, Math.PI * 2); ctx.fill();
-      break;
-    }
-    case "mark": {
-      // Tatar yayı (kompakt yay + yatay ok)
-      ctx.translate(30 * s, 6 * s);
-      ctx.rotate(sway);
-      // Yay gövdesi (ahşap)
-      ctx.strokeStyle = "#5a3825"; ctx.lineWidth = 3 * s;
-      ctx.beginPath();
-      ctx.moveTo(0, -10 * s);
-      ctx.quadraticCurveTo(10 * s, 0, 0, 10 * s);
-      ctx.stroke();
-      // Yay teli
-      ctx.strokeStyle = "#e5e7eb"; ctx.lineWidth = 1 * s;
-      ctx.beginPath();
-      ctx.moveTo(0, -10 * s);
-      ctx.lineTo(0, 10 * s);
-      ctx.stroke();
-      // Ok
-      ctx.fillStyle = "#92400e";
-      ctx.fillRect(0, -1 * s, 16 * s, 2 * s);
-      ctx.fillStyle = "#9ca3af";
-      ctx.beginPath();
-      ctx.moveTo(16 * s, -3 * s);
-      ctx.lineTo(20 * s, 0);
-      ctx.lineTo(16 * s, 3 * s);
-      ctx.closePath(); ctx.fill();
-      // Tüy
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath();
-      ctx.moveTo(-2 * s, -2 * s);
-      ctx.lineTo(2 * s, 0);
-      ctx.lineTo(-2 * s, 2 * s);
-      ctx.closePath(); ctx.fill();
-      break;
-    }
-    case "ponko": {
-      // Çift tabanca — biri sağda büyük, biri solda küçük
-      // Sağ
-      ctx.save();
-      ctx.translate(28 * s, 8 * s);
-      ctx.rotate(0.1 + sway);
-      ctx.fillStyle = "#1f2937";
-      ctx.fillRect(0, -3 * s, 14 * s, 6 * s);
-      ctx.fillStyle = "#7c2d12";
-      ctx.fillRect(2 * s, 3 * s, 5 * s, 7 * s); // kabza ahşap
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(13 * s, -1.5 * s, 5 * s, 3 * s); // namlu ucu
-      ctx.fillStyle = "#fbbf24"; // tetik koruyucu
-      ctx.beginPath(); ctx.arc(5 * s, 4 * s, 2 * s, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      // Sol
-      ctx.save();
-      ctx.translate(-28 * s, 8 * s);
-      ctx.rotate(-0.15 - sway);
-      ctx.fillStyle = "#1f2937";
-      ctx.fillRect(-12 * s, -3 * s, 12 * s, 5 * s);
-      ctx.fillStyle = "#7c2d12";
-      ctx.fillRect(-7 * s, 2 * s, 4 * s, 6 * s);
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(-16 * s, -1.5 * s, 4 * s, 3 * s);
-      ctx.restore();
-      break;
-    }
-    case "gul": {
-      // Klasik yay (uzun, dik)
-      ctx.translate(28 * s, 4 * s);
-      ctx.rotate(sway);
-      ctx.strokeStyle = "#7c2d12"; ctx.lineWidth = 3 * s;
-      ctx.beginPath();
-      ctx.moveTo(0, -22 * s);
-      ctx.quadraticCurveTo(14 * s, 0, 0, 22 * s);
-      ctx.stroke();
-      // Tel
-      ctx.strokeStyle = "#e5e7eb"; ctx.lineWidth = 1 * s;
-      ctx.beginPath(); ctx.moveTo(0, -22 * s); ctx.lineTo(0, 22 * s); ctx.stroke();
-      // Tutamak (orta sarı bant)
-      ctx.fillStyle = "#fbbf24";
-      ctx.fillRect(-2 * s, -3 * s, 4 * s, 8 * s);
-      break;
-    }
-    case "rani": {
-      // Y şeklinde sapan — taş yüklü
-      ctx.translate(28 * s, 8 * s);
-      ctx.rotate(sway);
-      // Sap (Y'nin alt kolu)
-      ctx.strokeStyle = "#7c2d12"; ctx.lineWidth = 3 * s;
-      ctx.beginPath();
-      ctx.moveTo(0, 10 * s);
-      ctx.lineTo(0, 0);
-      ctx.stroke();
-      // Y'nin iki kolu
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-7 * s, -10 * s);
-      ctx.moveTo(0, 0);
-      ctx.lineTo(7 * s, -10 * s);
-      ctx.stroke();
-      // Lastik
-      ctx.strokeStyle = "#451a03"; ctx.lineWidth = 1.5 * s;
-      ctx.beginPath();
-      ctx.moveTo(-7 * s, -10 * s);
-      ctx.lineTo(0, -3 * s);
-      ctx.lineTo(7 * s, -10 * s);
-      ctx.stroke();
-      // Taş
-      ctx.fillStyle = "#fde68a";
-      ctx.beginPath(); ctx.arc(0, -3 * s, 2 * s, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#a16207"; ctx.lineWidth = 0.5 * s;
-      ctx.stroke();
-      break;
-    }
-    case "fanatik": {
-      // Nunchaku — iki kırmızı sopa zincirle bağlı
-      ctx.translate(28 * s, 8 * s);
-      ctx.rotate(0.4 + sway * 2);
-      // Üst sopa (elinde)
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(-2 * s, -2 * s, 4 * s, 16 * s);
-      ctx.strokeStyle = "#7f1d1d"; ctx.lineWidth = 1 * s;
-      ctx.strokeRect(-2 * s, -2 * s, 4 * s, 16 * s);
-      // Zincir (3 halka)
-      ctx.fillStyle = "#9ca3af";
-      ctx.beginPath();
-      ctx.arc(0, 16 * s, 1.5 * s, 0, Math.PI * 2);
-      ctx.arc(2 * s, 19 * s, 1.5 * s, 0, Math.PI * 2);
-      ctx.arc(4 * s, 22 * s, 1.5 * s, 0, Math.PI * 2);
-      ctx.fill();
-      // Alt sopa (sallanan)
-      ctx.save();
-      ctx.translate(4 * s, 22 * s);
-      ctx.rotate(0.6 + Math.sin(swing * 4) * 0.3);
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(-2 * s, 0, 4 * s, 16 * s);
-      ctx.strokeStyle = "#7f1d1d"; ctx.lineWidth = 1 * s;
-      ctx.strokeRect(-2 * s, 0, 4 * s, 16 * s);
-      ctx.restore();
-      break;
-    }
-    case "kornet": {
-      // Büyücü asası — uzun ahşap, ucunda mor kristal
-      ctx.translate(28 * s, -2 * s);
-      ctx.rotate(-0.15 + sway);
-      // Sap
-      ctx.fillStyle = "#7c2d12";
-      ctx.fillRect(-2 * s, 0, 4 * s, 32 * s);
-      ctx.strokeStyle = "#451a03"; ctx.lineWidth = 1 * s;
-      ctx.strokeRect(-2 * s, 0, 4 * s, 32 * s);
-      // Sarmal sarı bant
-      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.2 * s;
-      for (let i = 4; i < 30; i += 6) {
-        ctx.beginPath();
-        ctx.moveTo(-2 * s, i * s);
-        ctx.lineTo(2 * s, (i + 3) * s);
-        ctx.stroke();
-      }
-      // Çatal (3 uç)
-      ctx.fillStyle = "#7c2d12";
-      ctx.beginPath();
-      ctx.moveTo(-6 * s, 0);
-      ctx.lineTo(-3 * s, -8 * s);
-      ctx.lineTo(0, 0);
-      ctx.lineTo(3 * s, -8 * s);
-      ctx.lineTo(6 * s, 0);
-      ctx.closePath(); ctx.fill();
-      // Kristal (mor parlayan)
-      const cglow = ctx.createRadialGradient(0, -10 * s, 0, 0, -10 * s, 8 * s);
-      cglow.addColorStop(0, "rgba(192, 132, 252, 0.95)");
-      cglow.addColorStop(1, "rgba(192, 132, 252, 0)");
-      ctx.fillStyle = cglow;
-      ctx.beginPath(); ctx.arc(0, -10 * s, 8 * s, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#9d4edd";
-      ctx.beginPath();
-      ctx.moveTo(0, -16 * s);
-      ctx.lineTo(4 * s, -10 * s);
-      ctx.lineTo(0, -4 * s);
-      ctx.lineTo(-4 * s, -10 * s);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "#581c87"; ctx.lineWidth = 1 * s; ctx.stroke();
-      break;
-    }
-    case "silsen": {
-      // Çiçekli bayrak: sap, damalı bayrak, tepede papatya
-      ctx.translate(28 * s, 4 * s);
-      ctx.rotate(-0.2 + sway);
-      ctx.fillStyle = "#7c2d12";
-      ctx.fillRect(-1.5 * s, -18 * s, 3 * s, 30 * s);
-      const kare = 4 * s;
-      for (let i = 0; i < 3; i++) {
-        for (let j = 0; j < 2; j++) {
-          ctx.fillStyle = (i + j) % 2 === 0 ? "#111827" : "#fafafa";
-          ctx.fillRect(1.5 * s + i * kare, -17 * s + j * kare, kare, kare);
-        }
-      }
-      ctx.strokeStyle = "#111827"; ctx.lineWidth = 0.8 * s;
-      ctx.strokeRect(1.5 * s, -17 * s, 3 * kare, 2 * kare);
-      drawFlower(ctx, 0, -21 * s, 5 * s, performance.now() / 600);
-      break;
-    }
-    case "sercin": {
-      // Kocaman tüy (fırlatılacak tüylerden biri elinde)
-      ctx.translate(28 * s, 6 * s);
-      ctx.rotate(-0.5 + sway);
-      drawFeather(ctx, 0, -6 * s, 22 * s);
-      break;
-    }
-  }
   ctx.restore();
 }
 
@@ -3550,21 +2754,6 @@ function drawGunShape(ctx, gunKey, s) {
       ctx.strokeRect(-6 * s, -8 * s, 30 * s, 10 * s);
       break;
   }
-}
-
-// Takılı envanter silahı — drawCharWeapon ile aynı omuz pivotu ve nişan/geri tepme hareketi
-function drawGunInHand(ctx, gunKey, s, swing, aimRaise = 0, shootRecoil = 0) {
-  const baseRot = 0.85 * (1 - aimRaise) - 0.35 * shootRecoil;
-  ctx.save();
-  ctx.translate(18 * s, 2 * s);
-  ctx.rotate(baseRot);
-  ctx.translate(-18 * s, -2 * s);
-  ctx.translate(26 * s, 8 * s);
-  ctx.rotate(swing * 0.06);
-  drawGunShape(ctx, gunKey, s * 0.9);
-  // 3D dükkân silahının ateş alevi (W3 paftası, gorsel.js): namlu ucunda
-  if (typeof silah3d === "function" && silah3d(gunKey)) namluAlevi(ctx, s * 0.9, shootRecoil, (SILAH3D_DUKKAN[gunKey] || 22) * s * 0.9);
-  ctx.restore();
 }
 
 function drawHeart(ctx, x, y, r) {
@@ -6980,21 +6169,12 @@ function karakterStatEnBuyuk() {
 function karakterKartResmi(key) {
   const kap = document.createElement("div");
   kap.className = "char-kart-canli";
-  const im = typeof gorsel === "function" ? gorsel(`kart-${key}`) : null;
-  if (im) {
-    const el = document.createElement("img");
-    el.className = "char-kart-resim";
-    el.src = im.src; // paketli denemede data URL, uygulamada dosya
-    el.alt = "";
-    el.draggable = false;
-    kap.appendChild(el);
-  } else {
-    const cv = document.createElement("canvas");
-    cv.className = "char-kart-tuval";
-    cv.width = 160; cv.height = 180;
-    drawCharacter(cv.getContext("2d"), key, save.selectedCostume[key] || 0, 80, 120, 160);
-    kap.appendChild(cv);
-  }
+  // MSH5: ChatGPT kart resmi kalktı; 3D çizilene dek avcının durağan Meshy karesi (drawCharacter yedeği) görünür
+  const cv = document.createElement("canvas");
+  cv.className = "char-kart-tuval";
+  cv.width = 160; cv.height = 180;
+  drawCharacter(cv.getContext("2d"), key, save.selectedCostume[key] || 0, 80, 120, 160);
+  kap.appendChild(cv);
   return kap;
 }
 
@@ -10555,55 +9735,23 @@ function efsaneKutlama() {
 }
 
 // ===== NML1: mermi doğum noktası = görünen namlu ucu =====
-// 3D avcı çiziliyorsa pişmiş atış duruşunun namlu ucu (UcAvci.namluAtis: önbellekten okunur, atışta hesap yok); 3D yoksa
-// (2D yedek) silahın çizim uzunluğuyla aynı ofset (drawCharWeapon / drawGunInHand dönüşümleri). Namlu alevi aynı noktada çizilir.
-// Kodla çizilen karakter silahlarında namlu ucu: [yerel çevirme x, y, yerel dönme, uç x, uç y] (s birimi; drawCharWeapon'daki dallar)
-const SILAH2D_KOD_UC = {
-  kinkin: [28, 8, 0, 19, 0.5], veryi: [26, 6, -0.35, 0, -10], mark: [30, 6, 0, 20, 0], ponko: [28, 8, 0.1, 18, 0],
-  gul: [28, 4, 0, 7, 0], rani: [28, 8, 0, 0, -3], fanatik: [28, 8, 0.4, -5, 35.2], kornet: [28, -2, -0.15, 0, -16],
-  silsen: [28, 4, -0.2, 0, -26], sercin: [28, 6, -0.5, 11, -6],
-};
-// Kodla çizilen dükkân silahlarında (resim yokken) namlu ucu: [x, y] (drawGunShape'teki ölçülerle, s birimi)
-const SILAH2D_DUKKAN_KOD_UC = { baloncuk: [19, -2], lazer: [23, -2.5], yesil: [15, -2], pompali: [24, -2.5], bazuka: [24, -3] };
-// Silahın 2D çiziminde namlu ucu, avcının çizim noktasına göre (aim: nişan 0..1, rec: geri tepme 0..1, swing: yürüyüş salınımı)
-function silahUc2D(charKey, gunKey, s, aim, rec, swing) {
-  const sway = (swing || 0) * 0.06;
-  let tx = 26 * s, ty = 8 * s, rot = sway, ux = 0, uy = 0;
-  if (gunKey) { // drawGunInHand: translate(26s, 8s) rotate(sway), drawGunShape(s * 0.9)
-    const k = s * 0.9;
-    const kutu = typeof SILAH_KUTU !== "undefined" ? SILAH_KUTU[gunKey] : null;
-    if (typeof silah3d === "function" && silah3d(gunKey)) ux = (SILAH3D_DUKKAN[gunKey] || 22) * k;
-    else if (kutu && typeof gorsel === "function" && gorsel(`silah-${gunKey}`)) { ux = (kutu[0] + kutu[2]) * k; uy = (kutu[1] + kutu[3] / 2) * k; }
-    else { const u = SILAH2D_DUKKAN_KOD_UC[gunKey] || [22, 0]; ux = u[0] * k; uy = u[1] * k; }
-  } else if (typeof silah3d === "function" && silah3d(charKey) && !(typeof _karKodla !== "undefined" && _karKodla)) {
-    ux = (SILAH3D_UZUNLUK[charKey] || 22) * s; // resim: tutma yeri elde, namlu ucu resmin sağ kenarı
-  } else {
-    const k = SILAH2D_KOD_UC[charKey];
-    if (k) { tx = k[0] * s; ty = k[1] * s; rot = k[2] + sway * (charKey === "fanatik" ? 2 : 1); ux = k[3] * s; uy = k[4] * s; }
-    else ux = 22 * s;
-  }
-  const c1 = Math.cos(rot), s1 = Math.sin(rot);
-  const qx = tx + ux * c1 - uy * s1, qy = ty + ux * s1 + uy * c1;
-  const base = 0.85 * (1 - aim) - 0.35 * rec; // omuz pivotu (18s, 2s) etrafında nişan/geri tepme dönüşü
-  const px = 18 * s, py = 2 * s, c2 = Math.cos(base), s2 = Math.sin(base);
-  return { x: px + (qx - px) * c2 - (qy - py) * s2, y: py + (qx - px) * s2 + (qy - py) * c2 };
-}
+// 3D avcı çiziliyorsa pişmiş atış duruşunun namlu ucu (UcAvci.namluAtis: önbellekten okunur, atışta hesap yok). Namlu alevi aynı noktada çizilir.
 // Atış anında namlu ucunun dünya noktası. o: { kimlik, charKey, costumeIdx, gunKey, size, x, y, aci3d (hedefe bakış, atan2(dx, dy)),
 // bakisSol, walk }. Atıştan sonraki karede çizilecek duruş: nişan 1, geri tepme ~1.
+// MSH5: avcı yalnız Meshy'dir. 3D çiziliyorsa pişmiş atış duruşunun namlu ucu; durağan Meshy karesi çiziliyorsa (model yükleniyor,
+// 3D kapalı) bakış yönünde yaklaşık nokta (kodla silah çizimi yok).
 function atisNoktasi(o) {
   const uc = typeof window !== "undefined" ? window.UcAvci : null;
-  const uc3d = !!(uc && uc.hazir && typeof uc.destek === "function" && uc.destek() && (typeof _karKodla === "undefined" || !_karKodla));
+  const uc3d = !!(uc && uc.hazir && typeof uc.destek === "function" && uc.destek());
   if (uc3d) {
     const n = uc.namluAtis ? uc.namluAtis(o.kimlik, o.aci3d, 1 - (game._sonDt || 0.016) * 6) : null; // atıştan sonra çizilecek geri tepme
     if (n) return { x: o.x + n.x, y: o.y + n.y };
-    const a = Number.isFinite(o.aci3d) ? o.aci3d : 0.5; // 3D çiziliyor ama duruş bilgisi yok (ilk kare): bakış yönünde yaklaşık
-    return { x: o.x + Math.sin(a) * 22, y: o.y + Math.cos(a) * 12 - 8 };
   }
-  const s = (o.size || 70) / 100;
-  const swing = o.walk > 0 ? Math.sin(o.walk * 12) : 0;
-  const u = silahUc2D(o.charKey, o.gunKey || "", s, 1, 0.9, swing);
-  const aynala = !!o.bakisSol && typeof karakter3dHazir === "function" && karakter3dHazir(o.charKey, o.costumeIdx || 0);
-  return { x: o.x + (aynala ? -u.x : u.x), y: o.y + u.y };
+  // MSH5: 3D çizilmiyorsa avcı durağan Meshy karesidir: mermi karedeki imza silahın görünen namlu ucundan çıkar
+  const n = typeof meshyKareNamlu === "function" ? meshyKareNamlu(o.charKey, o.costumeIdx || 0, (o.size || 70) / 100, !!o.bakisSol) : null;
+  if (n) return { x: o.x + n.x, y: o.y + n.y };
+  const a = Number.isFinite(o.aci3d) ? o.aci3d : 0.5;
+  return { x: o.x + Math.sin(a) * 22, y: o.y + Math.cos(a) * 12 - 8 };
 }
 // Namlu ucu duvarın içine düşerse (oyuncu duvara yaslanmışken) mermi, oyuncu ile namlu ucu arasındaki en uzak boş noktadan çıkar
 function namluDuvarKontrol(px, py, m) {
@@ -10614,7 +9762,7 @@ function namluDuvarKontrol(px, py, m) {
   }
   return { x: px, y: py };
 }
-// 3D avcıda namlu alevi (vurus kareleri) görünen namlu ucunda; 2D yedekte drawCharWeapon / drawGunInHand kendi çizer
+// 3D avcıda namlu alevi (vurus kareleri) görünen namlu ucunda
 function ucNamluAlevi(ctx, kimlik, s, shootRecoil) {
   if (!(shootRecoil > 0.6) || typeof namluAlevi !== "function" || !window.UcAvci || !window.UcAvci.namluYerel) return;
   const n = window.UcAvci.namluYerel(kimlik);
@@ -11252,9 +10400,8 @@ function drawBot(ctx, b) {
   if (b.walkTimer > 0 && typeof anmYalpa === "function") { // ANM1: yürürken hafif yalpa (ayak hizasından)
     ctx.translate(0, 45 * s); ctx.rotate(anmYalpa(b.walkTimer * 6, 0.045)); ctx.translate(0, -45 * s);
   }
-  // KAR3: Dünya Turu'nda bot yine 3D modelle (yürüme/nişan animasyonu) çizilir; model ülkenin gövde tonunu ve ülkeye has 3D
-  // aksesuarını taşır (ulke: kod). 3D hazır değilse / kapalıysa KAR1 ülke resmi, o da yoksa genel resim yedeği.
-  const ukBot = typeof ulkeKarakterAnahtari === "function" ? ulkeKarakterAnahtari("bot") : null;
+  // KAR3: Dünya Turu'nda bot yine 3D modelle (yürüme/nişan animasyonu) çizilir; MSH5: ülke botu da bot'un Meshy modelidir (ülke yalnız
+  // önbellek anahtarını ayırır). 3D hazır değilse / kapalıysa bot'un durağan Meshy karesi çizilir.
   const turKodu = game.dunyaTuru && typeof olumUlkeKodu === "function" ? olumUlkeKodu() : null;
   // 3D bot (uc-avci.js): hazırsa gövdeyi UcAvci çizer, etiket yine burada kalır.
   if (window.UcAvci && window.UcAvci.hazir) {
@@ -11269,75 +10416,8 @@ function drawBot(ctx, b) {
       shootRecoil: b.shootRecoil || 0, kimlik: "bot", ulke: turKodu || undefined,
     })) { ucNamluAlevi(ctx, "bot", s, b.shootRecoil || 0); ctx.restore(); botEtiketi(ctx, b); return; }
   }
-  // ChatGPT bot resmi: gövde resimden, etiket yine burada; vuruş parlaması resmin üstüne
-  if (typeof gorselKutuya === "function" && typeof gorsel === "function" && gorsel(ukBot || "bot")) {
-    gorselKutuya(ctx, ukBot || "bot", -34 * s, -50 * s, 68 * s, 94 * s, true);
-    if (b.hitFlash > 0) {
-      ctx.globalAlpha = 0.55 * Math.min(1, b.hitFlash / 0.25);
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.ellipse(0, -4 * s, 34 * s, 46 * s, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-    ctx.restore();
-    botEtiketi(ctx, b);
-    return;
-  }
-  // Sırttaki uzun saç
-  ctx.fillStyle = "#27272a";
-  ctx.fillRect(-21 * s, -30 * s, 42 * s, 38 * s);
-  // Bacaklar
-  ctx.fillStyle = "#475569";
-  ctx.fillRect(-12 * s, 18 * s - Math.max(0, walk) * 4 * s, 10 * s, 24 * s);
-  ctx.fillRect(2 * s, 18 * s - Math.max(0, -walk) * 4 * s, 10 * s, 24 * s);
-  // Gövde + göğüs paneli
-  ctx.fillStyle = "#64748b";
-  ctx.fillRect(-18 * s, -8 * s, 36 * s, 30 * s);
-  ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.5 * s;
-  ctx.strokeRect(-18 * s, -8 * s, 36 * s, 30 * s);
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillRect(-9 * s, -2 * s, 18 * s, 12 * s);
-  ctx.fillStyle = "#22d3ee";
-  ctx.beginPath(); ctx.arc(-4 * s, 4 * s, 2 * s, 0, Math.PI * 2); ctx.arc(4 * s, 4 * s, 2 * s, 0, Math.PI * 2); ctx.fill();
-  // Köşeli kollar ve kare eller
-  ctx.fillStyle = "#64748b";
-  ctx.fillRect(-28 * s, -6 * s, 10 * s, 18 * s);
-  ctx.fillRect(18 * s, -6 * s, 10 * s, 18 * s);
-  ctx.fillStyle = "#cbd5e1";
-  ctx.fillRect(-30 * s, 12 * s, 13 * s, 11 * s);
-  ctx.fillRect(17 * s, 12 * s, 13 * s, 11 * s);
-  // Kafa
-  ctx.fillStyle = "#e2e8f0";
-  ctx.beginPath(); ctx.arc(0, -22 * s, 18 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.2 * s; ctx.stroke();
-  // Saç: tepe + yüzün iki yanından inen perçemler
-  ctx.fillStyle = "#27272a";
-  ctx.beginPath(); ctx.arc(0, -28 * s, 19 * s, Math.PI, 0); ctx.fill();
-  ctx.fillRect(-20 * s, -30 * s, 6 * s, 26 * s);
-  ctx.fillRect(14 * s, -30 * s, 6 * s, 26 * s);
-  // Kocaman gözler
-  ctx.fillStyle = "#111827";
-  ctx.beginPath(); ctx.arc(-6 * s, -24 * s, 3.6 * s, 0, Math.PI * 2); ctx.arc(6 * s, -24 * s, 3.6 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#fff";
-  ctx.beginPath(); ctx.arc(-5 * s, -25 * s, 1.2 * s, 0, Math.PI * 2); ctx.arc(7 * s, -25 * s, 1.2 * s, 0, Math.PI * 2); ctx.fill();
-  // Tırtıklı (dişli) ağız
-  ctx.fillStyle = "#fafafa";
-  ctx.strokeStyle = "#111827"; ctx.lineWidth = 1.4 * s;
-  ctx.beginPath();
-  ctx.moveTo(-9 * s, -16 * s);
-  for (let i = 0; i <= 6; i++) ctx.lineTo((-9 + i * 3) * s, (i % 2 === 0 ? -16 : -12) * s);
-  for (let i = 6; i >= 0; i--) ctx.lineTo((-9 + i * 3) * s, (i % 2 === 0 ? -10 : -13) * s);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  // Sağ elde küçük blaster (nişan/geri tepme ile)
-  ctx.save();
-  ctx.translate(24 * s, 16 * s);
-  ctx.rotate(0.85 * (1 - b.aimRaise) - 0.35 * b.shootRecoil);
-  ctx.fillStyle = "#334155";
-  ctx.fillRect(0, -3 * s, 16 * s, 6 * s);
-  ctx.fillStyle = "#67e8f9";
-  ctx.fillRect(15 * s, -2 * s, 3 * s, 4 * s);
-  ctx.restore();
+  // MSH5: bot da yalnız Meshy modelidir: 3D çizilemezse (model yükleniyor, 3D kapalı) bot'un durağan Meshy karesi; kod çizimi yok.
+  if (typeof meshyKareCiz === "function") meshyKareCiz(ctx, "bot", 0, s, false);
   // Vuruş parlaması: üstüne beyaz ışık (eskiden ctx.filter brightness idi; tuval filtresi her çizime ayrı uygulanıp
   // vurulurken oyunu donduruyordu — test/cizim.test.mjs)
   if (b.hitFlash > 0) {
@@ -11721,7 +10801,7 @@ function ycKapiGuncelle(cubuk, el, i, acik, sonraki) {
 // BAR1: çubuktaki oyuncu işareti. Kart resminden yuvarlak kırpma (CSS); resim yoksa avcının renginde daire ve baş harf.
 function ycAvatar(el, charKey, ad) {
   const ch = typeof CHARACTERS !== "undefined" && CHARACTERS[charKey];
-  ycFoto(el, charKey ? "kart-" + charKey : "");
+  ycFoto(el, charKey ? `meshy-${charKey}` : ""); // MSH5: avcının Meshy durağan karesi (kostüm 1)
   if (el.dataset.k) {
     if (el.textContent) el.textContent = "";
     if (el.dataset.bg) { el.style.backgroundColor = ""; delete el.dataset.bg; }

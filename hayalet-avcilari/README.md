@@ -423,6 +423,7 @@ Evren kullan."* Seçim: 3D görünümlü (2.5D; ChatGPT 3D model üretemez). İs
 `gorsel.js` (karakter3dKare: atış 8/7, yürüyüş 1-4, nefes 5-6; karakter3dCiz, silah3dCiz, namluAlevi), `game.js`
 (drawCharacter, drawCharWeapon, drawGunShape, drawGunInHand kancaları), `test/gorsel3d.test.mjs` (13 sınama). Paftalar
 gelene kadar oyun KS karakterleriyle çalışır.
+*(MSH5, 4 Aralık 2026: bu yol kaldırıldı. Avcılar yalnız Meshy modelidir; karakter3dKare/karakter3dCiz, kod çizimi, ChatGPT karakter kareleri ve kodla silah çizimi yok; 3D çizilmezse durağan Meshy karesi: `araclar/meshy_kare.mjs`, `test/msh5.test.mjs`.)*
 **Tamamlandı (23 Kasım 2026, 3.19.0):** yerel Claude 43 paftanın hepsini üretti (D01–D06 kullanıcı onaylı, A01–A34,
 W1–W3) ve kareleri Evren'le bağladı (272 karakter karesi, 16 silah; görseller toplam 7,1 MB). Kareler yandan, sağa
 dönük çizildiği için karakter ve silahı sola bakarken birlikte yatay aynalanır (Evren): ateşte hedefe, yoksa yürüdüğü

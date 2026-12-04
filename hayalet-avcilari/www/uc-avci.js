@@ -1,7 +1,7 @@
 // Hayalet Avcıları: kodla kurulan gerçek 3D avcılar (three.js, UC-BOYUT.md).
 // Tek gizli WebGL tuvali; her avcı sırayla buraya çizilir ve hemen ctx.drawImage ile 2D tuvale basılır.
 import * as THREE from './lib/three.module.min.js';
-import { ULKE_BOT, ulkeBotNo, ulkeBotKodu } from './uc-ulke-bot.js';
+import { ulkeBotNo } from './uc-ulke-bot.js';
 
 const BOY = 100; // model dünya birimi: ayak 0, baş tepesi ~100 (kostüm tacı taşabilir)
 let hazir = false;
@@ -146,22 +146,6 @@ function karistir(a, b, t) {
 }
 function acik(h, t = 0.45) { return karistir(h, "#ffffff", t); }
 function koyu(h, t = 0.22) { return karistir(h, "#000000", t); }
-// Top-level betiklerdeki sözlükler (game.js) pencere üzerinden okunur.
-function renkler(charKey, costumeIdx) {
-  // CHARACTERS ve COSTUMES game.js'te üst düzey const: window'un özelliği değiller ama modülden adıyla erişilir
-  const C = (typeof CHARACTERS !== "undefined" && CHARACTERS) || {};
-  const K = (typeof COSTUMES !== "undefined" && COSTUMES) || {};
-  const c = C[charKey] || C.kinkin || { color: { skin: "#f4d6b5", legs: "#374151" } };
-  const liste = K[charKey] || K.kinkin || [{ body: "#1d4ed8", hair: "#7a3e1d" }];
-  const cos = liste[costumeIdx] || liste[0] || { body: "#1d4ed8", hair: "#7a3e1d" };
-  return {
-    c, cos, body: cos.body || "#1d4ed8", hair: cos.hair || "#7a3e1d",
-    skin: (c.color && c.color.skin) || "#f4d6b5",
-    legs: (c.color && c.color.legs) || "#374151",
-    weapon: (c.color && c.color.weapon) || "#9ca3af",
-  };
-}
-
 function kameraKur() {
   kamera = new THREE.OrthographicCamera(-52.5, 52.5, 52.5, -52.5, 0.1, 600);
   kamera.position.set(0, 110, 60); // yaklaşık 47° yukarıdan, önden (+Z)
@@ -189,22 +173,6 @@ function kur() {
   if (!renderer.getContext()) throw new Error("WebGL yok");
 }
 
-// Kinkin'in enerji tabancası (gümüş gövde, camgöbeği parlayan çekirdek). Namlu yerel -Y yönünde;
-// kol nişanda -Y'yi +Z'ye çevirdiği için silah ileri (baktığı yön) bakar. Boy yaklaşık baş genişliği.
-function silahKur(charKey) {
-  switch (charKey) {
-    case "veryi": return veryiSilahKur();
-    case "kornet": return kornetSilahKur();
-    case "mark": return markSilahKur();
-    case "kent": return kentSilahKur();
-    case "ponko": return ponkoSilahKur();
-    case "gul": return gulSilahKur();
-    case "rani": return raniSilahKur();
-    case "beti": return betiSilahKur();
-    case "bot": return botSilahKur();
-    default: return kinkinSilahKur();
-  }
-}
 // Kinkin'in enerji tabancası (gümüş gövde, camgöbeği parlayan çekirdek). Namlu yerel -Y yönünde;
 // kol nişanda -Y'yi +Z'ye çevirdiği için silah ileri (baktığı yön) bakar. Boy yaklaşık baş genişliği.
 function kinkinSilahKur() {
@@ -526,84 +494,6 @@ function silahDukkanKurKod(gunKey) {
   }
 }
 
-// Karaktere özel parçalar: yalnız saç/başlık, kıyafet ve silah burada; gövde, yüz, eller ve bacaklar ortak.
-const KARAKTER_3D = {
-  kinkin: {
-    govde(govde, r) {
-      const omuzRenk = acik(r.body, 0.7);
-      govde.add(kutu(15, 16, 1.8, acik(r.body, 0.35), 0, 15, 8.4)); // tulum göğsü
-      for (const x of [-13, 13]) {                                   // açık omuzluklar
-        govde.add(kutu(11, 8, 18, omuzRenk, x, 24, 0));
-        govde.add(kutu(12, 2, 19, acik(omuzRenk, 0.25), x, 28, 0));
-      }
-      govde.add(kutu(28, 4.5, 17, "#6b3f1d", 0, 1, 0));   // kahverengi kemer
-      govde.add(kutu(5, 3, 1.8, "#fbbf24", 0, 1, 8.7));   // altın toka
-      govde.add(kutu(9, 11, 7, "#7c4a1e", 12, 3, -8));    // yan çanta
-      govde.add(kutu(10, 2.5, 8, "#5c3a14", 12, 9, -8));  // çanta kapağı
-    },
-    sac(bas, r) {
-      const sac = r.hair;
-      bas.add(konturla(kutu(42, 13, 40, sac, 0, 37, 0)));  // saç tepesi
-      bas.add(kutu(7, 17, 38, sac, -20, 29, 0));           // yan saçlar
-      bas.add(kutu(7, 17, 38, sac, 20, 29, 0));
-      // Dağınık saç tutamları: birkaç eğik kutu (düz tek kutu değil)
-      const tutamlar = [[-14, -3, 0.35, 12, 11, 12], [-3, 3, -0.4, 14, 13, 14], [9, -4, 0.45, 12, 10, 12],
-        [17, 6, -0.25, 8, 9, 10], [-18, 7, 0.2, 8, 9, 10], [4, 9, 0.15, 10, 10, 11]];
-      for (const [x, z, egim, w, h, d] of tutamlar) {
-        const t = kutu(w, h, d, sac, x, 43 + h * 0.25, z);
-        t.rotation.z = egim; t.rotation.x = z * 0.012;
-        bas.add(t);
-      }
-      // Alnın üstüne düşen kahküller
-      for (const [x, y, egim, w, h] of [[-14, 33, -0.3, 9, 10], [-5, 31, 0.2, 10, 12], [4, 32, -0.25, 9, 11], [13, 34, 0.35, 8, 9]]) {
-        const k = kutu(w, h, 5, sac, x, y, 19.6);
-        k.rotation.z = egim;
-        bas.add(k);
-      }
-    },
-    basAksesuar(bas, r, costumeIdx) {
-      if (costumeIdx === 1) { // Pembe Prenses: küçük altın taç
-        bas.add(konturla(kutu(15, 4, 15, "#fbbf24", 0, 45, 0), 1.05));
-        for (const x of [-5, 0, 5]) bas.add(kutu(3, 6, 3, "#fbbf24", x, 48.5, 0));
-      }
-    },
-    silah() { return kinkinSilahKur(); },
-  },
-};
-
-// Ortak yüz (gözler, gülümseme, yanaklar). KARAKTER_3D.yuz === false olanlar kendi yüzünü kurar.
-function yuzCiz(bas, r, gozler, gozRenk = "#111827") {
-  const sac = r.hair;
-  for (const yon of [-1, 1]) {
-    bas.add(kutu(10, 12, 2.5, "#ffffff", yon * 9, 23, 19.2));           // beyaz göz
-    const goz = kutu(5.4, 7, 2, gozRenk, yon * 9, 22.5, 20.4);          // bebek
-    bas.add(goz); gozler.push(goz);
-    bas.add(kutu(2.2, 2.2, 1, "#ffffff", yon * 9 - 1.8, 25.6, 21.2));   // parlak nokta
-    bas.add(kutu(6, 1.8, 1.6, sac, yon * 9, 31, 19.8));                 // küçük kaş
-  }
-  bas.add(kutu(6, 1.6, 1.4, "#7c2d12", 0, 15.5, 19.7));                 // gülümseme ortası
-  for (const yon of [-1, 1]) {
-    const dudak = kutu(3.5, 1.5, 1.2, "#7c2d12", yon * 4.2, 16.3, 19.6);
-    dudak.rotation.z = yon * 0.5;
-    bas.add(dudak);
-  }
-  for (const yon of [-1, 1]) bas.add(kutu(6, 3.5, 1.4, "#f9a8d4", yon * 14, 16, 19.2)); // pembe yanaklar
-}
-// Ortak bacak: üst parça, bot ve taban. K.bot === false ise ayak da giysi renginde.
-function bacakCiz(g, renk, K, r) {
-  const boy = K.bacakBoy || 26;
-  g.add(kutu(9, boy, 10, renk, 0, -boy / 2, 0));
-  if (K.bot === false) {
-    g.add(kutu(10, 6, 12, K.ayakRenk ? K.ayakRenk(r || {}) : renk, 0, -boy - 1, 1)); // yalınayak
-  } else {
-    g.add(kutu(10, 8, 13, K.botRenk || "#374151", 0, -boy - 1, 1));   // bot (varsayılan koyu gri)
-    g.add(kutu(11, 3, 14, K.tabanRenk || "#9ca3af", 0, -boy - 4.5, 1)); // açık taban
-  }
-}
-
-// ===== Yumuşak model kurucusu (3D1: yeniden kurulan Kinkin) =====
-// Bir eklemin bütün parçaları tek geometride birleştirilir (renk köşe renginde), kontur da tek kabuktur.
-// Böylece çizim çağrısı azalır; üçgenler kutu köşelerine değil yuvarlak yüzeylere harcanır.
 let _rampaYumusak = null;
 function rampaYumusakAl() {
   if (_rampaYumusak) return _rampaYumusak;
@@ -837,1372 +727,17 @@ function yapi() {
 // Kinkin'in yeniden kurulan modeli (hedef görünüm: gorsel/kart-kinkin.webp ve k3-kinkin-0-*.webp).
 // İri yuvarlak baş, dağınık sivri kahverengi saç, mavi tulum (açık omuzluk ve kıvrık kol ağzı), kahverengi kemer ve
 // keseler, lacivert kargo pantolon, kalın gri bot. Eklem adları ve eksenleri ortak iskeletle aynıdır (canlandir).
-function kinkinIskelet(costumeIdx, gunKey) {
-  const r = renkler("kinkin", costumeIdx);
-  const K = KARAKTER_3D.kinkin;
-  const ten = r.skin, ust = r.body, sac = r.hair;
-  const ustKoyu = koyu(ust, 0.2), acikMavi = acik(ust, 0.3);
-  const pant = karistir(ust, "#1b1a4a", 0.42), pantKoyu = koyu(pant, 0.22);
-  const kemer = "#5b3a21", kese = "#74482a", keseKoyu = "#4e3019", toka = "#cfd6e0";
-  const bot = "#544e5a", botKoyu = "#2f2b34", botAcik = "#6d6672", kayis = "#b3b9c6";
-  const sacAcik = acik(sac, 0.16), sacKoyu = koyu(sac, 0.2);
-
-  const kok = grup();
-  const kalca = grup(0, 32, 0); kok.add(kalca);
-  const govde = grup(); kalca.add(govde);
-  yapi().ekle(YG.kutu(23, 10, 15, 0.45, 2), pant, 0, -3, 0, { kontur: 0 }).bitir(kalca); // kalça (bacak başlarını örter)
-
-  // Gövde: tulum üstü, yaka, fermuar, omuzluklar, kemer ve keseler
-  const gv = yapi();
-  gv.ekle(YG.kutu(25, 27, 16.5, 0.42, 3), ust, 0, 14.5, 0);
-  gv.ekle(YG.silindir(1, 1, 10), ten, 0, 28, 0, { s: [5.6, 4, 5.6], kontur: 0 });                 // boyun
-  gv.ekle(YG.kutu(9, 6, 5, 0.4, 1), ustKoyu, -5.2, 27.2, 4.6, { r: [0.25, 0.35, 0.45], kontur: 0 }); // dik yaka (iki kanat)
-  gv.ekle(YG.kutu(9, 6, 5, 0.4, 1), ustKoyu, 5.2, 27.2, 4.6, { r: [0.25, -0.35, -0.45], kontur: 0 });
-  gv.ekle(YG.kutu(12, 5, 5, 0.4, 1), ustKoyu, 0, 27, -5.2, { kontur: 0 });
-  gv.ekle(YG.kutu(1.5, 20, 1.2, 0.3, 1), acikMavi, 0, 15, 8.2, { kontur: 0 });                     // fermuar
-  for (const yon of [-1, 1]) {
-    gv.ekle(YG.kutu(1, 16, 1, 0.3, 1), ustKoyu, yon * 6.5, 15, 8.15, { r: [0, 0, yon * 0.1], kontur: 0 }); // dikişler
-    gv.ekle(YG.kutu(9.6, 4.6, 12.4, 0.45, 2), acikMavi, yon * 12.6, 26, 0, { r: [0, 0, -yon * 0.32] });    // omuzluk
-    gv.ekle(YG.kutu(8, 1.4, 10.6, 0.45, 1), acik(acikMavi, 0.28), yon * 13.2, 28.1, 0, { r: [0, 0, -yon * 0.32], kontur: 0 });
-  }
-  gv.ekle(YG.kutu(26.4, 4.8, 17.8, 0.4, 2), kemer, 0, 1.6, 0, { kontur: 0 });
-  gv.ekle(YG.kutu(6.4, 5.6, 1.8, 0.25, 1), toka, 0, 1.6, 8.8, { kontur: 0 });
-  gv.ekle(YG.kutu(3.2, 2.6, 2, 0.25, 1), "#7b8494", 0, 1.6, 9.1, { kontur: 0 });
-  gv.ekle(YG.kutu(8.6, 8.4, 5.4, 0.35, 2), kese, -9, 0.2, 9.2, { kontur: 0.8 });                   // ön kese
-  gv.ekle(YG.kutu(9, 3.4, 5.8, 0.4, 1), keseKoyu, -9, 3.2, 9.3, { kontur: 0 });
-  gv.ekle(YG.kutu(1.6, 1.6, 1, 0.3, 1), toka, -9, 1.6, 12.3, { kontur: 0 });
-  gv.ekle(YG.kutu(5.4, 8, 8.4, 0.35, 2), kese, 13.4, 0.4, -1.5, { kontur: 0 });                  // yan kese
-  gv.ekle(YG.kutu(5.8, 3.2, 8.8, 0.4, 1), keseKoyu, 13.5, 3.2, -1.5, { kontur: 0 });
-  gv.bitir(govde);
-
-  // Baş: yuvarlak kafa, kulaklar, burun, kaş, gülümseme, yanak
-  const bas = grup(0, 28, 5); govde.add(bas); // öne alındı: kalkık başın ağırlığı gövdenin üstünde kalsın
-  bas.rotation.x = -0.26; // kamera yukarıdan bakar: yüz görünsün diye baş hafif kalkık
-  const BM = [0, 20, 0], BR = [21, 19.6, 19.6]; // baş merkezi ve yarıçapları
-  const yuzZ = (x, y) => BM[2] + BR[2] * Math.sqrt(Math.max(0.05, 1 - (x / BR[0]) ** 2 - ((y - BM[1]) / BR[1]) ** 2));
-  const bs = yapi();
-  bs.ekle(YG.kure(18, 11), ten, BM[0], BM[1], BM[2], { s: BR });
-  const tenGolge = karistir(ten, "#d9906f", 0.4);
-  for (const yon of [-1, 1]) {
-    bs.ekle(YG.kure(8, 6), ten, yon * 20.6, 17.5, -1, { s: [3.4, 5, 3.2], kontur: 0 });          // kulak
-    bs.ekle(YG.kure(6, 4), tenGolge, yon * 21.8, 17.5, -0.4, { s: [2, 3, 1.8], kontur: 0 });
-    bs.ekle(YG.kutu(9, 3, 2.4, 0.45, 2), sacKoyu, yon * 8.4, 25.3, yuzZ(8.4, 25.3) + 0.1,
-      { r: [-0.3, yon * 0.42, yon * 0.3], kontur: 0 });                                            // kararlı kaş
-    bs.ekle(YG.kure(8, 4), karistir(ten, "#f2928c", 0.4), yon * 13.2, 13.6, yuzZ(13.2, 13.6) - 0.5,
-      { s: [3.3, 2, 0.9], r: [0.3, yon * 0.7, 0], kontur: 0 });                                    // hafif yanak
-  }
-  bs.ekle(YG.kure(6, 4), tenGolge, 0, 16, yuzZ(0, 16) - 0.3, { s: [1.7, 1.4, 1.5], kontur: 0 });   // burun
-  bs.ekle(YG.yay(2.3), "#7a2f1c", 0.8, 14.6, yuzZ(0.8, 11.4) + 0.2,
-    { s: [4.2, 4.2, 4.6], r: [0.35, 0, -Math.PI / 2 - 1.15 + 0.12], kontur: 0 });                    // tek yana kalkık gülümseme
-  bs.bitir(bas);
-
-  // Gözler ayrı ağ: canlandir göz kırpmada scale.y'yi kısar
-  const gozler = [];
-  for (const yon of [-1, 1]) {
-    const gx = 8.3, gy = 19.2;
-    const g = yapi()
-      .ekle(YG.kure(10, 6), "#ffffff", 0, 0, 0, { s: [4.5, 5.6, 1.1], kontur: 0 })
-      .ekle(YG.kure(10, 6), "#2a160d", yon * 0.5, -0.2, 0.6, { s: [3.6, 4.9, 1], kontur: 0 })
-      .bitir(bas);
-    g.add(new THREE.Mesh(YG.kure(6, 4), parlakMalzeme("#ffffff")));
-    g.children[0].scale.set(1.25, 1.5, 0.5);
-    g.children[0].position.set(yon * 0.5 - 1.2, 1.8, 1.35);
-    g.position.set(yon * gx, gy, yuzZ(gx, gy) - 0.55);
-    g.rotation.y = yon * 0.4;
-    gozler.push(g);
-  }
-
-  // Saç: arkaya yatık kapak + tepeden dışa savrulan sivri tutamlar + alna düşen kâkül (tek ağ, tek kontur)
-  const sc = yapi();
-  sc.ekle(YG.kapak(16, 6, 1.72), sac, 0, 21.2, -0.4, { s: [22.4, 21, 21.4], r: [-0.42, 0, 0] });
-  const SM = new THREE.Vector3(0, 21, 0);
-  const _X = new THREE.Vector3(), _Y = new THREE.Vector3(), _Z = new THREE.Vector3(), _d = new THREE.Vector3();
-  // az: 0 ön (+Z), 90 = +X; yuk: yükseklik açısı. savur: büyüme yönüne eklenen vektör; buk: ucun kıvrıldığı yön.
-  const tutam = (az, yuk, boy, en, o = {}) => {
-    const a = az * Math.PI / 180, e = yuk * Math.PI / 180;
-    _d.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
-    const taban = new THREE.Vector3(_d.x * 22.4, _d.y * 21, _d.z * 21.4).multiplyScalar(o.gomme || 0.8).add(SM);
-    const sv = o.savur || [0, 0, 0], donme = o.donme === undefined ? 0.35 : o.donme;
-    _Y.set(_d.x + sv[0] + Math.cos(a) * donme, _d.y + sv[1], _d.z + sv[2] - Math.sin(a) * donme).normalize();
-    const b = o.buk || [0, -1, 0];
-    _X.set(b[0], b[1], b[2]); _X.addScaledVector(_Y, -_X.dot(_Y));
-    if (_X.lengthSq() < 1e-4) _X.set(1, 0, 0).addScaledVector(_Y, -_Y.x);
-    _X.normalize(); _Z.crossVectors(_X, _Y);
-    const m = new THREE.Matrix4().makeBasis(_X.clone().multiplyScalar(en), _Y.clone().multiplyScalar(boy), _Z.clone().multiplyScalar(en * (o.yassi || 0.72)));
-    m.setPosition(taban);
-    sc.ekle(YG.tutam(o.k === undefined ? 0.4 : o.k), o.renk || sac, 0, 0, 0, { m, kontur: o.kontur === undefined ? 1 : o.kontur });
-  };
-  // Tepe: öne-yana kıvrılan büyük tutam ve çevresinde fırıldak gibi yatan dörtlü
-  tutam(15, 74, 12.5, 8.4, { savur: [0.7, -0.1, 0.6], buk: [1, -0.5, 0.6], k: 0.6, renk: sacAcik, donme: 0 });
-  [[70, 56, 11.5, 8.2], [150, 58, 12, 8.6], [225, 58, 12, 8.6], [300, 56, 11.5, 8.2]]
-    .forEach(([az, yuk, boy, en], i) => tutam(az, yuk, boy, en, { donme: 0.9, k: 0.5, renk: i % 2 ? sac : sacAcik }));
-  // Orta halka: yanlara ve arkaya çıkan sivri uçlar (siluetin dikenleri)
-  [[68, 22, 12, 8.2], [108, 26, 13, 8.6], [148, 20, 11.5, 8.8], [180, 28, 11, 8.8], [212, 20, 11.5, 8.8],
-    [252, 26, 13, 8.6], [292, 22, 12, 8.2]]
-    .forEach(([az, yuk, boy, en], i) => tutam(az, yuk, boy, en, { savur: [0, 0.15, 0], donme: 0.55, k: 0.5, renk: i % 3 === 1 ? sacAcik : sac }));
-  // Ense: aşağı sarkan kısa uçlar
-  [[130, -8, 9.5, 7.6], [180, -6, 10, 8], [230, -8, 9.5, 7.6]]
-    .forEach(([az, yuk, boy, en]) => tutam(az, yuk, boy, en, { savur: [0, -0.75, 0], buk: [0, -1, 0], k: 0.3, renk: sacKoyu, donme: 0.15 }));
-  for (const yon of [-1, 1]) // favoriler
-    tutam(yon * 74, 6, 9, 4.6, { savur: [0, -1.3, 0.25], buk: [0, 0, 1], k: 0.25, renk: sacKoyu, donme: 0, gomme: 0.9, kontur: 0 });
-  // Kâkül: alnın üstünden +X'e taranmış, uçları aşağı bakan üç tutam
-  [[-30, 52, 9.5, 7.6, sac], [0, 56, 10.5, 8.4, sacAcik], [30, 52, 9.5, 7.6, sac]]
-    .forEach(([az, yuk, boy, en, renk]) => tutam(az, yuk, boy, en,
-      { savur: [0.5, -1.5, 0.3], buk: [1, -0.4, 0], k: 0.45, renk, donme: 0, gomme: 0.9, yassi: 0.6, kontur: 0 }));
-  sc.bitir(bas);
-  if (K.basAksesuar && costumeIdx === 1) { // Pembe Prenses tacı: tutamların üstünde dursun
-    const tac = grup(0, 4.5, -1); bas.add(tac);
-    K.basAksesuar(tac, r, costumeIdx);
-  }
-
-  // Kollar: kısa tulum kolu, açık kıvrık kol ağzı, çıplak ön kol, yumruk.
-  // Zengin animasyon (klip) için kol ikiye ayrılır: üst kol (kol) + dirsek eklemi (dirsek) + ön kol ve el. Dinlenme duruşunda
-  // eski tek parça kolla aynı görünür (dirsek -11'de, ön kol ve el aynı dünya konumunda).
-  const kolKur = (yon) => {
-    const omuz = grup(yon * 15, 24, 0); govde.add(omuz);
-    const kol = grup(); omuz.add(kol);
-    yapi()
-      .ekle(YG.kapsul(4.7, 7, 8), ust, 0, -5, 0)
-      .ekle(YG.silindir(1, 1, 8), acikMavi, 0, -10.4, 0, { s: [5.5, 3.8, 5.5], kontur: 0 })
-      .bitir(kol);
-    const dirsek = grup(0, -11, 0); kol.add(dirsek);
-    yapi()
-      .ekle(YG.kapsul(3.9, 6.5, 8), ten, 0, -4.2, 0)
-      .bitir(dirsek);
-    const el = grup(0, -9, 0); dirsek.add(el);
-    yapi()
-      .ekle(YG.kure(10, 6), ten, 0, -2.4, 0, { s: [5, 5.2, 5.2] })
-      .bitir(el);
-    return { omuz, kol, dirsek, el };
-  };
-  const sag = kolKur(1), sol = kolKur(-1);
-  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb("kinkin", kinkinSilahKur()));
-  sag.el.add(silah.grup);
-
-  // Bacaklar: bol kargo pantolon, cep, kalın bot (konç, burun, taban, kayış).
-  // Klip için üç parça: uyluk (bacak) > baldır + konç (diz, y -16,5) > ayak (bilek, y -28). Dinlenmede eski tek parça bacakla aynıdır.
-  const bacakKur = (yon) => {
-    const b = grup(yon * 7, 0, 0); kalca.add(b);
-    yapi()
-      .ekle(YG.kutu(11, 19, 12, 0.42, 3), pant, 0, -8.5, 0)
-      .ekle(YG.kutu(2.4, 7, 7.4, 0.35, 1), pantKoyu, yon * 5.2, -9.5, 0.2, { kontur: 0 })        // kargo cebi
-      .ekle(YG.kutu(2.8, 2.4, 7.8, 0.4, 1), pant, yon * 5.3, -6.6, 0.2, { kontur: 0 })
-      .bitir(b);
-    const diz = grup(0, -16.5, 0); b.add(diz);
-    yapi()
-      .ekle(YG.kutu(11.8, 5, 12.8, 0.45, 2), pant, 0, -0.5, 0.2, { kontur: 0 })                                  // bota giren büzgü
-      .ekle(YG.kutu(11.2, 9, 12, 0.35, 2), bot, 0, -6.1, 0.3)                                      // konç
-      .ekle(YG.kutu(11.9, 2.4, 12.7, 0.3, 1), kayis, 0, -3.9, 0.3, { kontur: 0 })               // konç kayışı
-      .ekle(YG.kutu(3.4, 3.2, 1.4, 0.3, 1), "#7b8494", 0, -3.9, 6.6, { kontur: 0 })
-      .bitir(diz);
-    const bilek = grup(0, -11.5, 0); diz.add(bilek);
-    yapi()
-      .ekle(YG.kutu(12, 8.4, 17.6, 0.46, 3), bot, 0, 1.4, 2.6)                                   // burun
-      .ekle(YG.kutu(10.4, 4, 7, 0.5, 1), botAcik, 0, 3.6, 7.6, { kontur: 0 })                    // burun parlaması
-      .ekle(YG.kutu(12.8, 3, 18.6, 0.4, 2), botKoyu, 0, -2.5, 2.6, { kontur: 0 })                                // taban
-      .bitir(bilek);
-    const taban = new THREE.Object3D(); taban.position.set(0, -4, 0); bilek.add(taban); // taban noktası (ayak kilidi ölçümü)
-    return { b, diz, bilek, taban };
-  };
-  const bSag = bacakKur(1), bSol = bacakKur(-1);
-
-  return {
-    kok, kalca, govde, bas, gozler, namlu: silah.namlu,
-    omuzSag: sag.omuz, kolSag: sag.kol, elSag: sag.el, omuzSol: sol.omuz, kolSol: sol.kol, elSol: sol.el,
-    bacakSag: bSag.b, bacakSol: bSol.b,
-    // Klip eklemleri (dönüşleri yalnız rig.klip varken canlandir sürer; yoksa 0'da kalır)
-    dirsekSag: sag.dirsek, dirsekSol: sol.dirsek, dizSag: bSag.diz, dizSol: bSol.diz, bilekSag: bSag.bilek, bilekSol: bSol.bilek,
-    tabanNokSag: bSag.taban, tabanNokSol: bSol.taban,
-    silahGrup: silah.grup,
-    silahOk: silah.ok || null,
-    silahAci: silah.dinlen !== undefined ? { dinlen: silah.dinlen, nisan: silah.nisan || 0 } : null,
-    silahDunya: silah.silahDunya || null,
-  };
-}
-
-// ===== 3D2: bütün avcılar için ortak yumuşak kurucu (Kinkin'in yapısı) =====
-// Aynı iskelet (kok > kalca > govde > bas, omuz > kol > el, bacak), aynı ölçüler, aynı kontur ve gölge.
-// Her avcı yalnız kendine özgü parçaları kancalarla verir; gövde, baş, kol ve bacak ortak yapı taşlarıyla kurulur.
-YG.koni = (kenar = 8) => tabanGeo(`n|${kenar}`, () => new THREE.ConeGeometry(1, 1, kenar));
-YG.halka = (tup = 0.22, kenar = 6, seg = 14) => tabanGeo(`h|${tup}|${kenar}|${seg}`, () => new THREE.TorusGeometry(1, tup, kenar, seg));
-YG.sekiz = () => tabanGeo("o", () => new THREE.OctahedronGeometry(1, 0));
-// Eğri boyunca boru (yay gövdesi); anahtar geometri önbelleği içindir.
-YG.boru = (anahtar, noktalar, yaricap, seg = 20, kenar = 6) => tabanGeo(`b|${anahtar}`, () =>
-  new THREE.TubeGeometry(new THREE.CatmullRomCurve3(noktalar.map(([x, y, z]) => new THREE.Vector3(x, y, z))), seg, yaricap, kenar, false));
-
-// Saç tutamı yerleştirici: Kinkin'deki tutam() işlevinin genel hali. SM baş merkezi, R yarıçaplar.
-function tutamci(sc, SM, R) {
-  const _X = new THREE.Vector3(), _Y = new THREE.Vector3(), _Z = new THREE.Vector3(), _d = new THREE.Vector3();
-  return (az, yuk, boy, en, o = {}) => {
-    const a = az * Math.PI / 180, e = yuk * Math.PI / 180;
-    _d.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
-    const taban = new THREE.Vector3(_d.x * R[0], _d.y * R[1], _d.z * R[2]).multiplyScalar(o.gomme || 0.8).add(SM);
-    const sv = o.savur || [0, 0, 0], donme = o.donme === undefined ? 0.35 : o.donme;
-    _Y.set(_d.x + sv[0] + Math.cos(a) * donme, _d.y + sv[1], _d.z + sv[2] - Math.sin(a) * donme).normalize();
-    const b = o.buk || [0, -1, 0];
-    _X.set(b[0], b[1], b[2]); _X.addScaledVector(_Y, -_X.dot(_Y));
-    if (_X.lengthSq() < 1e-4) _X.set(1, 0, 0).addScaledVector(_Y, -_Y.x);
-    _X.normalize(); _Z.crossVectors(_X, _Y);
-    const m = new THREE.Matrix4().makeBasis(_X.clone().multiplyScalar(en), _Y.clone().multiplyScalar(boy), _Z.clone().multiplyScalar(en * (o.yassi || 0.72)));
-    m.setPosition(taban);
-    sc.ekle(YG.tutam(o.k === undefined ? 0.4 : o.k), o.renk, 0, 0, 0, { m, kontur: o.kontur === undefined ? 1 : o.kontur });
-  };
-}
-// Ortak yüz: kulak, kaş, yanak, burun, gülümseme (ten ağına eklenir). Yüz yüzeyi z'sini döndürür.
-function yumYuz(bs, c, BR, o = {}) {
-  const yuzZ = (x, y) => BR[2] * Math.sqrt(Math.max(0.05, 1 - (x / BR[0]) ** 2 - ((y - 20) / BR[1]) ** 2));
-  const ten = c.ten, tenGolge = karistir(ten, "#d9906f", 0.4);
-  const kas = o.kas || koyu(c.sac, 0.2);
-  for (const yon of [-1, 1]) {
-    if (o.kulak !== false) {
-      bs.ekle(YG.kure(7, 5), ten, yon * (BR[0] - 0.4), 17.5, -1, { s: [3.4, 5, 3.2], kontur: 0 });
-      bs.ekle(YG.kure(5, 3), tenGolge, yon * (BR[0] + 0.8), 17.5, -0.4, { s: [2, 3, 1.8], kontur: 0 });
-    }
-    if (o.kas !== null) {
-      const ks = o.kasS || 1;
-      bs.ekle(YG.kutu(9 * ks, 3 * ks, 2.4, 0.45, 1), kas, yon * 8.4, 25.3 + (o.kasY || 0), yuzZ(8.4, 25.3) + 0.1,
-        { r: [-0.3, yon * 0.42, yon * (o.kasAci === undefined ? 0.3 : o.kasAci)], kontur: 0 });
-    }
-    if (o.yanak !== false) {
-      bs.ekle(YG.kure(6, 3), karistir(ten, "#f2928c", 0.4), yon * 13.2, 13.6, yuzZ(13.2, 13.6) - 0.5,
-        { s: [3.3, 2, 0.9], r: [0.3, yon * 0.7, 0], kontur: 0 });
-    }
-  }
-  if (o.burun !== false) bs.ekle(YG.kure(6, 4), tenGolge, 0, 16, yuzZ(0, 16) - 0.3, { s: [1.7, 1.4, 1.5], kontur: 0 });
-  if (o.agiz !== false) {
-    bs.ekle(YG.yay(2.3), o.agizRenk || "#7a2f1c", o.agizX || 0, 14.6, yuzZ(0.8, 11.4) + 0.2,
-      { s: [4.2, 4.2, 4.6], r: [0.35, 0, -Math.PI / 2 - 1.15 + (o.agizEgim || 0)], kontur: 0 });
-  }
-  return yuzZ;
-}
-// Gözler ayrı ağ: canlandir göz kırpmada scale.y'yi kısar.
-function yumGozler(bas, yuzZ, o = {}) {
-  const gozler = [];
-  const bebek = o.bebek || "#2a160d", es = o.boy || 1;
-  for (const yon of [-1, 1]) {
-    const gx = 8.3, gy = o.gy || 19.2;
-    const g = yapi()
-      .ekle(YG.kure(10, 6), "#ffffff", 0, 0, 0, { s: [4.5 * es, 5.6 * es, 1.1], kontur: 0 })
-      .ekle(YG.kure(10, 6), bebek, yon * 0.5, -0.2, 0.6, { s: [3.6 * es, 4.9 * es, 1], kontur: 0 })
-      .bitir(bas);
-    g.add(new THREE.Mesh(YG.kure(6, 4), parlakMalzeme("#ffffff")));
-    g.children[0].scale.set(1.25, 1.5, 0.5);
-    g.children[0].position.set(yon * 0.5 - 1.2, 1.8, 1.35);
-    g.position.set(yon * gx, gy, yuzZ(gx, gy) - 0.55);
-    g.rotation.y = yon * 0.4;
-    gozler.push(g);
-  }
-  return gozler;
-}
-// Bacak üstü (pantolon) ve bot: kalça yüksekliği K'ya göre; K=32 Kinkin'le aynıdır.
-function pantCiz(by, K, renk, yon, o = {}) {
-  const alt = o.alt === undefined ? -K + 14 : o.alt, L = 1 - alt;
-  by.ekle(YG.kutu(o.gen || 11, L, 12, 0.42, 3), renk, 0, 1 - L / 2, 0);
-  by.ekle(YG.kutu((o.gen || 11) + 0.8, 5, 12.8, 0.45, 2), renk, 0, alt + 1, 0.2, { kontur: 0 });
-  if (o.cep) {
-    by.ekle(YG.kutu(2.4, 7, 7.4, 0.35, 1), koyu(renk, 0.22), yon * 5.2, -9.5, 0.2, { kontur: 0 });
-    by.ekle(YG.kutu(2.8, 2.4, 7.8, 0.4, 1), renk, yon * 5.3, -6.6, 0.2, { kontur: 0 });
-  }
-}
-function botCiz(by, K, o = {}) {
-  const B = -K, kb = o.kb || 9, bot = o.bot || "#544e5a";
-  by.ekle(YG.kutu(11.2, kb, 12, 0.35, 2), bot, 0, B + 5 + kb / 2 - 0.1, 0.3);                       // konç
-  by.ekle(YG.kutu(12, 8.4, 17.6, 0.46, 3), bot, 0, B + 5.4, 2.6);                                  // burun
-  if (o.botAcik) by.ekle(YG.kutu(10.4, 4, 7, 0.5, 1), o.botAcik, 0, B + 7.6, 7.6, { kontur: 0 });   // burun parlaması
-  by.ekle(YG.kutu(12.8, 3, 18.6, 0.4, 2), o.taban || "#2f2b34", 0, B + 1.5, 2.6, { kontur: 0 });     // taban
-  if (o.kayis) {
-    by.ekle(YG.kutu(11.9, 2.4, 12.7, 0.3, 1), o.kayis, 0, B + 5 + kb - 1.2, 0.3, { kontur: 0 });   // konç bandı
-    if (o.toka) by.ekle(YG.kutu(3.4, 3.2, 1.4, 0.3, 1), o.toka, 0, B + 5 + kb - 1.2, 6.6, { kontur: 0 });
-  }
-  if (o.bag) { // bağcık: ön yüzde iki sıra küçük bant
-    for (let i = 0; i < 3; i++) by.ekle(YG.kutu(5.4, 0.9, 1, 0.3, 1), o.bag, 0, B + 8 + i * 2.6, 6.4 + i * 0.1, { r: [0.2, 0, 0], kontur: 0 });
-  }
-}
-
-// Ortak kurucu. T: renk(r, idx) -> c'ye eklenir; govde(gv, c); govdeEk(govde, c); bas(bs, c, yuzZ); sac(bas, c, yuzZ);
-// kol(c) -> {ust, manset, mansetY, on, el}; kolEk(ky, yon, c); bacak(by, yon, c); kalca(kalca, c); silah(c).
-function yumKur(charKey, costumeIdx, gunKey, T) {
-  const r = renkler(charKey, costumeIdx);
-  const c = { r, idx: costumeIdx, ten: r.skin, ust: r.body, sac: r.hair, cos: r.cos, K: T.kalcaY || 32 };
-  if (T.renk) Object.assign(c, T.renk(r, costumeIdx));
-  const K = c.K, BR = T.basR || [21, 19.6, 19.6];
-  c.BR = BR;
-  const pant = c.pant || koyu(c.ust, 0.3);
-  const kok = grup();
-  const kalca = grup(0, K, 0); kok.add(kalca);
-  const govde = grup(); kalca.add(govde);
-  if (T.kalca) T.kalca(kalca, c);
-  else yapi().ekle(YG.kutu(23, 10, 15, 0.45, 2), pant, 0, -3, 0, { kontur: 0 }).bitir(kalca);
-
-  // Gövde
-  const gd = T.govdeBoyut || [25, 27, 16.5];
-  const gv = yapi();
-  if (T.govdeTemel !== false) gv.ekle(YG.kutu(gd[0], gd[1], gd[2], 0.42, 3), c.govdeRenk || c.ust, 0, 14.5, 0);
-  if (T.boyun !== false) gv.ekle(YG.silindir(1, 1, 10), c.ten, 0, 28, 0, { s: [5.6, 4, 5.6], kontur: 0 });
-  if (T.govde) T.govde(gv, c);
-  gv.bitir(govde);
-  if (T.govdeEk) T.govdeEk(govde, c);
-
-  // Baş: yuvarlak kafa; kamera yukarıdan baktığı için hafif kalkık
-  const bas = grup(0, T.basY === undefined ? 28 : T.basY, T.basZ === undefined ? 5 : T.basZ); govde.add(bas);
-  bas.rotation.x = T.basEgim === undefined ? -0.26 : T.basEgim;
-  const bs = yapi();
-  if (T.basKur) T.basKur(bs, c);
-  else bs.ekle(YG.kure(18, 11), c.basRenk || c.ten, 0, 20, 0, { s: BR });
-  const yuzZ = T.yuz === false ? ((x, y) => BR[2] * Math.sqrt(Math.max(0.05, 1 - (x / BR[0]) ** 2 - ((y - 20) / BR[1]) ** 2)))
-    : yumYuz(bs, c, BR, T.yuzOpt || {});
-  if (T.bas) T.bas(bs, c, yuzZ);
-  bs.bitir(bas);
-  const gozler = T.goz ? T.goz(bas, c, yuzZ) : (T.yuz === false ? [] : yumGozler(bas, yuzZ, T.gozOpt || {}));
-  if (T.sac) T.sac(bas, c, yuzZ);
-
-  // Kollar
-  const KL = Object.assign({ ust: c.ust, manset: acik(c.ust, 0.3), mansetY: -10.4, on: c.ten, el: c.ten }, T.kol ? T.kol(c) : {});
-  const kolKur = (yon) => {
-    const omuz = grup(yon * (T.omuzX || 14), 24, 0); govde.add(omuz);
-    const kol = grup(); omuz.add(kol);
-    const ky = yapi();
-    ky.ekle(YG.kapsul(4.7, 7, 6), KL.ust, 0, -5, 0);
-    if (KL.manset) ky.ekle(YG.silindir(1, 1, 8), KL.manset, 0, KL.mansetY, 0, { s: [5.5, 3.8, 5.5], kontur: 0 });
-    ky.ekle(YG.kapsul(3.9, 6.5, 6), KL.on, 0, -15.2, 0);
-    if (T.kolEk) T.kolEk(ky, yon, c);
-    ky.bitir(kol);
-    const el = grup(0, -20, 0); kol.add(el);
-    yapi().ekle(YG.kure(10, 6), KL.el, 0, -2.4, 0, { s: [5, 5.2, 5.2] }).bitir(el);
-    return { omuz, kol, el };
-  };
-  const sag = kolKur(1), sol = kolKur(-1);
-  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb(charKey, T.silah(c)));
-  sag.el.add(silah.grup);
-
-  // Bacaklar
-  const bacakKur = (yon) => {
-    const b = grup(yon * (T.bacakX || 7), 0, 0); kalca.add(b);
-    const by = yapi();
-    if (T.bacak) T.bacak(by, yon, c);
-    else { pantCiz(by, K, pant, yon, c.pantOpt || {}); botCiz(by, K, c.botOpt || {}); }
-    by.bitir(b);
-    return b;
-  };
-  const bacakSag = bacakKur(1), bacakSol = bacakKur(-1);
-
-  return {
-    kok, kalca, govde, bas, gozler, namlu: silah.namlu,
-    omuzSag: sag.omuz, kolSag: sag.kol, elSag: sag.el, omuzSol: sol.omuz, kolSol: sol.kol, elSol: sol.el, bacakSag, bacakSol,
-    silahGrup: silah.grup,
-    silahOk: silah.ok || null,
-    silahAci: silah.dinlen !== undefined ? { dinlen: silah.dinlen, nisan: silah.nisan || 0 } : null,
-    silahDunya: silah.silahDunya || null,
-  };
-}
-// Kemer: deri bant ve toka (gövde ağına eklenir)
-function kemerEkle(gv, renk, toka, gen = 6.4) {
-  gv.ekle(YG.kutu(26.4, 4.8, 17.8, 0.4, 2), renk, 0, 1.6, 0, { kontur: 0 });
-  gv.ekle(YG.kutu(gen, 5.6, 1.8, 0.25, 1), toka, 0, 1.6, 8.8, { kontur: 0 });
-  gv.ekle(YG.kutu(gen * 0.5, 2.8, 2, 0.25, 1), koyu(toka, 0.35), 0, 1.6, 9.1, { kontur: 0 });
-}
-// Yaka kanatları (iki yana açık)
-function yakaEkle(gv, renk, y = 27.2) {
-  for (const yon of [-1, 1]) gv.ekle(YG.kutu(9, 6, 5, 0.4, 1), renk, yon * 5.2, y, 4.6, { r: [0.25, -yon * 0.35, -yon * 0.45], kontur: 0 });
-  gv.ekle(YG.kutu(12, 5, 5, 0.4, 1), renk, 0, y - 0.2, -5.2, { kontur: 0 });
-}
-
-// ===== Silahlar (yumuşak) =====
-// Veryi'nin büyük savaş çekici: sarmallı tahta sap, çivili çelik baş. Dinlenirken ters (omuzda), nişanda öne bakar.
-function veryiSilahKur() {
-  const g = grup();
-  const ahsap = "#7a4a24", sargi = "#5a3417", celik = "#9aa3af", celikAcik = "#c9d1dc", celikKoyu = "#5b6573", bronz = "#c08a3e";
-  const sap = yapi();
-  sap.ekle(YG.silindir(1, 1, 10), ahsap, 0, -16, 0, { s: [2.7, 50, 2.7] });
-  for (let i = 0; i < 7; i++) sap.ekle(YG.halka(0.3, 5, 10), sargi, 0, 5 - i * 5.6, 0, { s: [3, 3, 3], r: [Math.PI / 2 + (i % 2 ? 0.35 : -0.35), 0, 0], kontur: 0 });
-  sap.ekle(YG.silindir(1, 1, 12), celik, 0, 9.4, 0, { s: [3.9, 2.4, 3.9] });                         // sap ucu başlığı
-  sap.ekle(YG.kure(8, 6), celikAcik, 0, 11.2, 0, { s: 3.3, kontur: 0 });
-  sap.ekle(YG.silindir(1, 1, 12), bronz, 0, -1, 0, { s: [3.6, 3, 3.6], kontur: 0 });                  // tutamak bileziği
-  sap.bitir(g);
-  const bas = grup(); bas.rotation.z = 0.3; g.add(bas);
-  const hb = yapi();
-  hb.ekle(YG.kutu(28, 14, 14, 0.3, 3), celik, 0, -38, 0);                                             // çelik baş
-  hb.ekle(YG.kutu(30, 3.4, 15, 0.3, 1), celikAcik, 0, -33.6, 0, { kontur: 0 });                       // parlak üst şerit
-  hb.ekle(YG.kutu(9.4, 15.6, 15.6, 0.3, 1), celikKoyu, 0, -38, 0, { kontur: 0 });                     // merkez göbek
-  hb.ekle(YG.kutu(10.6, 3, 7.4, 0.3, 1), bronz, 0, -38, 0, { kontur: 0 });                            // bronz halka
-  for (const x of [-10.5, -4.2, 4.2, 10.5]) for (const z of [-7.4, 7.4]) hb.ekle(YG.kure(6, 4), celikKoyu, x, -38, z, { s: [1.9, 1.9, 1.3], kontur: 0 });
-  for (const x of [-10.5, -4.2, 4.2, 10.5]) hb.ekle(YG.kure(6, 4), celikKoyu, x, -44.8, 0, { s: [1.9, 1.3, 1.9], kontur: 0 });
-  hb.bitir(bas);
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, -48, 0);
-  g.add(namlu);
-  return { grup: g, namlu, dinlen: Math.PI, nisan: -0.78 };
-}
-// Marli'nin küçük arbaleti: tahta gövde, çelik yay kolları, takılı ok.
-function markSilahKur() {
-  const g = grup();
-  const ahsap = "#8a5330", koyuAhsap = "#5a3825", celik = "#9aa3af", altin = "#f2b632";
-  const y = yapi();
-  y.ekle(YG.kutu(5.4, 30, 6.4, 0.4, 2), ahsap, 0, -12, 0);                                          // gövde
-  y.ekle(YG.kutu(6.2, 10, 7, 0.4, 2), koyuAhsap, 0, 0, -1.2, { r: [0.25, 0, 0] });                  // kabza
-  y.ekle(YG.kutu(6.6, 5, 7.6, 0.3, 1), celik, 0, -22, 0, { kontur: 0 });                            // yay yuvası
-  y.ekle(YG.kutu(16, 3.4, 3.8, 0.45, 1), celik, 0, -22.4, 0);                                       // yay kirişi
-  for (const yon of [-1, 1]) {
-    y.ekle(YG.kapsul(1.9, 9.4, 6), celik, yon * 9.6, -23.6, 0, { r: [0, 0, yon * 0.75] });          // kollar öne kıvrılır
-    y.ekle(YG.kutu(0.9, 21, 0.9, 0.4, 1), "#e5e7eb", yon * 5.2, -14.6, 0, { r: [0, 0, yon * 0.45], kontur: 0 }); // kiriş teli
-  }
-  y.ekle(YG.silindir(1, 1, 8), "#8a6a45", 0, -27, 2.6, { s: [1.3, 28, 1.3] });                      // ok gövdesi
-  y.ekle(YG.koni(8), celik, 0, -43, 2.6, { s: [2.8, 7, 2.8], r: [Math.PI, 0, 0] });                  // ok ucu
-  for (const a of [0, Math.PI / 2]) y.ekle(YG.kutu(5.6, 6.4, 0.9, 0.3, 1), altin, 0, -17, 2.6, { r: [0, a, 0], kontur: 0 }); // tüyler
-  y.bitir(g);
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, -46, 2.6);
-  g.add(namlu);
-  g.scale.setScalar(0.9);
-  return { grup: g, namlu };
-}
-// Kornet'in kristal asası: tahta sap, sarı sarmal bant, altın çatal içinde parlayan mor kristal.
-function kornetSilahKur() {
-  const g = grup();
-  const asa = grup(15, 0, 0);
-  const altin = "#f4b631", altinKoyu = "#c98a14", ahsap = "#8b5a2b";
-  const y = yapi();
-  y.ekle(YG.silindir(1, 1, 10), ahsap, 0, 33, 0, { s: [2.6, 82, 2.6] });                           // sap
-  y.ekle(YG.kure(8, 6), "#a06a34", 0, -8.5, 0, { s: [4.4, 4, 4.4] });                              // alt topuz
-  for (let i = 0; i < 6; i++) y.ekle(YG.halka(0.34, 4, 8), "#f59e0b", 0, 5 + i * 9.4, 0, { s: [3, 3, 3], r: [Math.PI / 2 + (i % 2 ? 0.5 : -0.5), 0, 0], kontur: 0.5 }); // sarmal bant
-  y.ekle(YG.silindir(1, 1, 10), altin, 0, 72, 0, { s: [3.6, 3.4, 3.6] });                          // kavrama halkası
-  for (const yon of [-1, 1]) {                                                                       // çatal kolları
-    y.ekle(YG.kapsul(1.6, 13, 6), altin, yon * 8.4, 81, 0, { r: [0, 0, yon * 0.3], kontur: 0.5 });
-    y.ekle(YG.kure(7, 5), altinKoyu, yon * 11.2, 88.6, 0, { s: 2.6, kontur: 0 });
-  }
-  y.bitir(asa);
-  const isik = yapi();
-  isik.ekle(YG.sekiz(), "#c026d3", 0, 84, 0, { s: [7, 11, 7], kontur: 0 });                                  // kristal (konturlu, ışık saçar)
-  isik.ekle(YG.sekiz(), "#f0abfc", 0, 85.6, 2.6, { s: [1.5, 2.6, 1.5], kontur: 0 });                  // iç parıltı
-  isik.bitir(asa, 1, _isikMalzemeAl());
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, 96, 0);
-  asa.add(namlu);
-  g.add(asa);
-  yapi().ekle(YG.kutu(12, 5, 5, 0.4, 1), ahsap, 8.4, 0, 0).ekle(YG.kutu(5, 7, 6, 0.4, 1), altin, 0, 0, 0).bitir(g); // boyun ve kabza bandı
-  return { grup: g, namlu, silahDunya: { dinlen: 0, nisan: 0.78 } };
-}
-// Kenit'in küçük hançeri: bağlı kabza, altın balçak, sivri gümüş bıçak.
-function kentSilahKur() {
-  const g = grup();
-  const altin = "#f2b632", deri = "#8a4b26";
-  const y = yapi();
-  y.ekle(YG.silindir(1, 1, 10), deri, 0, -1.4, 0, { s: [2.5, 9.6, 2.5] });                              // kabza
-  for (let i = 0; i < 3; i++) y.ekle(YG.halka(0.3, 5, 10), "#5a2f16", 0, 1.8 - i * 3.4, 0, { s: [2.7, 2.7, 2.7], r: [Math.PI / 2 + 0.3, 0, 0], kontur: 0 });
-  y.ekle(YG.kure(8, 6), altin, 0, 4.2, 0, { s: [3.4, 3.2, 3.4] });                                  // kabza topuzu
-  y.ekle(YG.kutu(12, 3.4, 4.4, 0.45, 2), altin, 0, -7, 0);                                         // balçak
-  for (const yon of [-1, 1]) y.ekle(YG.kure(7, 5), altin, yon * 6, -7, 0, { s: 2.3, kontur: 0 });
-  y.ekle(YG.koni(4), "#d1d5db", 0, -15.2, 0, { s: [5, 16, 1.8], r: [Math.PI, 0, 0.0] });            // bıçak
-  y.ekle(YG.kutu(1.4, 9, 0.8, 0.3, 1), "#f8fafc", 0, -14, 1.1, { kontur: 0 });                      // parlak sırt çizgisi
-  y.bitir(g);
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, -24, 0);
-  g.add(namlu);
-  return { grup: g, namlu };
-}
-// Ponko'nun kovboy tabancası: çelik namlu ve kovan, tahta kabza üzerinde altın yıldız, altın tetik korkuluğu.
-function ponkoSilahKur() {
-  const g = grup();
-  const metal = "#8d96a3", metalKoyu = "#4b5563", ahsap = "#8b4a22", altin = "#f4b631";
-  const y = yapi();
-  y.ekle(YG.silindir(1, 1, 10), metal, 0, -19, 0, { s: [2.8, 31, 2.8] });                            // namlu
-  y.ekle(YG.kutu(5.8, 5, 6.4, 0.4, 1), metalKoyu, 0, -33.4, 0, { kontur: 0.6 });                    // arpacık altlığı
-  y.ekle(YG.silindir(1, 1, 12), metal, 0, -3, 0, { s: [4.8, 9, 4.8] });                              // kovan silindiri
-  y.ekle(YG.kutu(6.4, 7, 6.6, 0.4, 2), metal, 0, -3, 0.2, { kontur: 0 });
-  for (const a of [0, 1, 2]) y.ekle(YG.kutu(1.4, 7, 1.2, 0.3, 1), metalKoyu, Math.sin(a * 2.1) * 5, -3, Math.cos(a * 2.1) * 5, { kontur: 0 });
-  y.ekle(YG.kutu(6.4, 13, 6.8, 0.42, 2), ahsap, 0, 6, -3, { r: [-0.35, 0, 0] });                    // tahta kabza
-  y.ekle(YG.silindir(1, 1, 10), altin, 0, 6, -6.4, { s: [2.5, 0.9, 2.5], r: [Math.PI / 2 - 0.35, 0, 0], kontur: 0 }); // yıldız madalyonu
-  y.ekle(YG.halka(0.22, 5, 12), altin, 0, -5.4, -4.4, { s: [2.8, 3.2, 2.8], r: [0, Math.PI / 2, 0], kontur: 0 });   // tetik korkuluğu
-  y.ekle(YG.kure(6, 4), altin, 0, -1.4, -5.4, { s: [1.4, 2.4, 1.4], kontur: 0 });                   // horoz
-  y.ekle(YG.kure(6, 4), altin, 0, -33.6, 0, { s: [1.5, 1.5, 1.5], kontur: 0 });                      // altın arpacık
-  y.bitir(g);
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, -36, 0);
-  g.add(namlu);
-  return { grup: g, namlu };
-}
-// Güllu'nun uzun yayı: kavisli ahşap gövde, altın kabza sargısı, ucu kıvrık altın topuzlar; ok yalnız ateşte görünür.
-function gulSilahKur() {
-  const g = grup();
-  const ahsap = "#8a4a22", altin = "#f4b631";
-  yapi().ekle(YG.kutu(16, 5, 5, 0.4, 1), ahsap, 7, -2, 4).bitir(g);                                  // yumruktan yaya boyun
-  const yay = grup(16, -2, 8);
-  const Boy = 60, noktalar = [];
-  for (let i = 0; i <= 16; i++) {
-    const t = i / 16;
-    noktalar.push([0, -Boy + 2 * Boy * t, 7 * Math.sin(Math.PI * t) - 7]);                           // alt uç → üst uç, kavis arkaya
-  }
-  const yy = yapi();
-  yy.ekle(YG.boru("gul-yay", noktalar, 2.6, 20, 6), ahsap, 0, 0, 0);
-  yy.ekle(YG.kutu(1.2, 2 * Boy, 1.2, 0.4, 1), "#e5e7eb", 0, 0, -7, { kontur: 0 });                  // kiriş
-  yy.ekle(YG.silindir(1, 1, 10), altin, 0, 0, 0, { s: [3.8, 14, 3.8] });                             // altın kabza sargısı
-  yy.ekle(YG.silindir(1, 1, 10), "#6b3410", 0, 0, 0, { s: [3.1, 4.6, 3.1], kontur: 0 });
-  for (const yon of [-1, 1]) yy.ekle(YG.kure(7, 5), altin, 0, yon * (Boy + 1), -7, { s: 3.1 });      // kıvrık uç topuzları
-  yy.bitir(yay);
-  const ok = grup();
-  yapi()
-    .ekle(YG.silindir(1, 1, 8), "#92400e", 0, 0, 14, { s: [1.2, 36, 1.2], r: [Math.PI / 2, 0, 0] })
-    .ekle(YG.koni(6), altin, 0, 0, 33, { s: [2.8, 6, 2.8], r: [Math.PI / 2, 0, 0] })
-    .ekle(YG.kutu(6, 3, 1.4, 0.3, 1), "#dc2626", 0, 0, -4, { kontur: 0 })
-    .bitir(ok);
-  ok.visible = false;
-  yay.add(ok);
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, 0, 38);
-  yay.add(namlu);
-  g.add(yay);
-  return { grup: g, namlu, ok, silahDunya: { dinlen: 0, nisan: 0 } };
-}
-// Rani'nin Y biçimli sapanı: tahta gövde, altın bantlı iki kol, sarı lastik, deri kese içinde taş. Namlu yerel -Y'de.
-function raniSilahKur() {
-  const g = grup();
-  const ahsap = "#8a4a22", altin = "#f4b631";
-  const y = yapi();
-  y.ekle(YG.kapsul(2.4, 11, 6), ahsap, 0, -4, 0);                                                    // sap
-  for (const yon of [-1, 1]) {
-    y.ekle(YG.kapsul(2.1, 14, 6), ahsap, yon * 5.6, -17, 0, { r: [0, 0, yon * -0.4] });            // Y'nin iki kolu
-    y.ekle(YG.silindir(1, 1, 8), altin, yon * 7.4, -22, 0, { s: [3, 3.6, 3], r: [0, 0, yon * -0.4], kontur: 0 }); // altın bant
-    y.ekle(YG.kutu(1.1, 13, 1.1, 0.4, 1), "#f59e0b", yon * 3.8, -26, 0, { r: [0, 0, yon * 0.3], kontur: 0 });    // lastik bant
-  }
-  y.ekle(YG.kure(8, 6), "#8a4a22", 0, -29.5, 0, { s: [5.4, 4, 5], kontur: 1 });                    // deri kese
-  y.ekle(YG.kure(7, 5), "#9ca3af", 0, -28, 0.4, { s: [4.4, 4, 4], kontur: 1 });                      // taş
-  y.ekle(YG.kure(6, 4), "#d1d5db", -1.4, -29.2, 1.8, { s: 1.5, kontur: 0 });
-  y.bitir(g);
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, -34, 0);
-  g.add(namlu);
-  return { grup: g, namlu };
-}
-// Beri'nin sarmal lolipop asası: beyaz çubuk, disk şeker, yüzünde beyaz sarmal.
-function betiSilahKur(r) {
-  const g = grup();
-  const seker = (r && r.weapon) || "#ec4899";
-  const y = yapi();
-  y.ekle(YG.silindir(1, 1, 10), "#f8fafc", 0, -9, 0, { s: [1.5, 26, 1.5] });                         // beyaz çubuk
-  y.ekle(YG.silindir(1, 1, 10), seker, 0, 3, 0, { s: [2.2, 4, 2.2], kontur: 0 });                    // tutamak halkası
-  y.ekle(YG.silindir(1, 1, 18), seker, 0, -28, 0, { s: [13, 4.4, 13], r: [0, 0, Math.PI / 2] });     // disk şeker: yüzü kameraya bakar
-  y.ekle(YG.halka(0.12, 5, 22), "#f8fafc", 0, -28, 0, { s: [12.6, 12.6, 4.4], r: [0, Math.PI / 2, 0], kontur: 0 }); // kenar parıltısı
-  y.bitir(g);
-  const sar = yapi();
-  for (let i = 0; i < 9; i++) {                                                                      // beyaz sarmal: disk yüzünde dönen noktalar
-    const aci = i * 0.95, rad = 1.6 + i * 1.28;
-    sar.ekle(YG.kure(6, 4), "#ffffff", -2.8, -28 + Math.cos(aci) * rad, Math.sin(aci) * rad, { s: [1.1, 1.5, 1.5], kontur: 0 });
-  }
-  sar.bitir(g);
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, -38, 0);
-  g.add(namlu);
-  return { grup: g, namlu };
-}
-// Fanatik'in kırmızı nunçakusu: elde çelik başlıklı bir çubuk, zincir ve sallanan ikinci çubuk. Namlu yerel -Y'de.
-function fanatikSilahKur() {
-  const g = grup();
-  const cubuk = "#dc2626", celik = "#9aa3af", celikKoyu = "#6b7280";
-  const y = yapi();
-  y.ekle(YG.silindir(1, 1, 10), cubuk, 0, -9, 0, { s: [2.4, 17, 2.4] });
-  y.ekle(YG.silindir(1, 1, 10), celik, 0, -1, 0, { s: [2.8, 2.6, 2.8] });
-  y.ekle(YG.silindir(1, 1, 10), celik, 0, -17, 0, { s: [2.8, 2.6, 2.8] });
-  for (let i = 0; i < 3; i++) y.ekle(YG.halka(0.3, 4, 8), "#9ca3af", 0, -20.6 - i * 3, 0, { s: [1.6, 1.6, 1.6], r: [0, (i % 2) * Math.PI / 2, 0], kontur: 0 });
-  y.bitir(g);
-  const alt = grup(0, -29, 0);
-  yapi()
-    .ekle(YG.silindir(1, 1, 10), cubuk, 0, -8, 0, { s: [2.4, 16, 2.4] })
-    .ekle(YG.silindir(1, 1, 10), celik, 0, 0, 0, { s: [2.8, 2.6, 2.8] })
-    .ekle(YG.silindir(1, 1, 10), celikKoyu, 0, -16, 0, { s: [2.8, 2.6, 2.8] })
-    .bitir(alt);
-  g.add(alt);
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, -38, 0);
-  g.add(namlu);
-  return { grup: g, namlu };
-}
-// Silsen'in çiçekli bayrak asası: ince sap, altın uçlar, damalı bayrak, tepede papatya. Namlu yerel -Y'de.
-function silsenSilahKur() {
-  const g = grup();
-  const altin = "#f4b631";
-  const y = yapi();
-  y.ekle(YG.silindir(1, 1, 10), "#8a4a22", 0, -18, 0, { s: [1.5, 46, 1.5] });                         // ince sap
-  y.ekle(YG.kure(8, 6), altin, 0, 6, 0, { s: 3.2 });                                                 // altın topuz
-  y.ekle(YG.silindir(1, 1, 10), altin, 0, -40, 0, { s: [2.4, 4, 2.4] });                              // altın bilezik
-  const kare = 5, bx = 2.6, by = -31;
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {                                           // damalı bayrak
-    y.ekle(YG.kutu(kare, kare, 1.3, 0.3, 1), (i + j) % 2 === 0 ? "#1f2937" : "#fafafa", bx + i * kare, by + j * kare, 0, { kontur: i + j === 0 ? 1 : 0 });
-  }
-  y.bitir(g);
-  const ciceks = yapi();
-  for (let i = 0; i < 7; i++) {                                                                       // papatya yaprakları
-    const a = i / 7 * Math.PI * 2;
-    ciceks.ekle(YG.kure(7, 5), "#ffffff", Math.cos(a) * 5.2, -47 + Math.sin(a) * 5.2, 0, { s: [2.7, 2.7, 1.8] });
-  }
-  ciceks.ekle(YG.kure(7, 5), "#facc15", 0, -47, 1.4, { s: [3, 3, 2], kontur: 0 });                    // sarı göbek
-  ciceks.ekle(YG.kure(7, 5), "#4ade80", 5, -42, -1, { s: [4, 2, 1], r: [0, 0, -0.7], kontur: 0 });   // yaprak
-  ciceks.bitir(g);
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, -52, 0);
-  g.add(namlu);
-  return { grup: g, namlu };
-}
-// Serçin'in büyük çizgili tüyü: açık sap, yukarı genişleyen turuncu-krem tüy gövdesi. Namlu yerel -Y'de.
-function sercinSilahKur(r) {
-  const g = grup();
-  const tuy = (r && r.weapon) || "#fef3c7";
-  const turuncu = "#f97316";
-  const y = yapi();
-  y.ekle(YG.silindir(1, 1, 8), "#d9b98b", 0, -16, 0, { s: [1.2, 40, 1.2] });                         // tüy sapı
-  // Tüy: uzun yaprak gövde, üstünde krem çapraz çizgiler ve sapı boyunca ince orta damar
-  y.ekle(YG.kure(10, 6), turuncu, 0, -33, 0, { s: [6.4, 19, 1.5] });
-  [[-25, 5.8], [-32, 6.4], [-39, 5.2]].forEach(([yy, gen]) => y.ekle(YG.kure(10, 6), tuy, 0, yy, 0.9, { s: [gen, 2.6, 1], r: [0, 0, 0.55], kontur: 0 }));
-  y.ekle(YG.kutu(1, 36, 1, 0.4, 1), "#d9b98b", 0, -32, 1.5, { kontur: 0 });
-  y.bitir(g);
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, -50, 0);
-  g.add(namlu);
-  return { grup: g, namlu };
-}
-// Bot'un küçük blaster'ı: gövde, kabza ve camgöbeği uç. Namlu yerel -Y'de.
-function botSilahKur() {
-  const g = grup();
-  yapi()
-    .ekle(YG.kutu(6, 20, 8, 0.4, 2), "#475569", 0, -10, 0)
-    .ekle(YG.kutu(5, 8, 6, 0.4, 2), "#1e293b", 0, 1, -1)
-    .ekle(YG.kutu(2.2, 12, 4.6, 0.4, 1), "#94a3b8", 0, -9, 1.6, { kontur: 0 })
-    .bitir(g);
-  yapi().ekle(YG.kure(7, 5), "#67e8f9", 0, -20.6, 0, { s: 2.6, kontur: 0 }).bitir(g, 1, _isikMalzemeAl());
-  const namlu = new THREE.Object3D();
-  namlu.position.set(0, -22, 0);
-  g.add(namlu);
-  return { grup: g, namlu };
-}
-
-// ===== Avcılar (3D2): her biri yumKur'a kendi parçalarını verir =====
-// Saç yapısı ortak kurulum: baş merkezine göre yarıçaplar R. Önce kapak (sac/şapka tabanı), sonra tutamlar.
-function sacKur() {
-  const sc = yapi();
-  const SM = new THREE.Vector3(0, 21, 0), R = [22.4, 21, 21.4];
-  return { sc, SM, R, tut: tutamci(sc, SM, R) };
-}
-// Altın dikey kıvrım yok: sade yardımcılar
-const ALTIN = "#f4b631";
-
-function veryiIskelet(idx, gunKey) {
-  return yumKur("veryi", idx, gunKey, {
-    renk: (r) => ({
-      pant: idx === 0 ? r.legs : koyu(r.body, 0.3), yaka: acik(r.body, 0.4), cep: koyu(r.body, 0.25),
-      pantOpt: { cep: true },
-      botOpt: { bot: "#5a3417", taban: "#2c1b0d", botAcik: "#7d4c26", kayis: "#3a2412", bag: "#e8c58a", kb: 10 },
-    }),
-    govde(gv, c) {
-      yakaEkle(gv, c.yaka);
-      gv.ekle(YG.kutu(1.6, 20, 1.2, 0.3, 1), c.cep, 0, 15, 8.2, { kontur: 0 });                               // düğme şeridi
-      for (const y of [22.2, 16.6, 11]) gv.ekle(YG.kure(6, 4), "#e0b33a", 0, y, 8.9, { s: [1.3, 1.3, 0.8], kontur: 0 });
-      for (const yon of [-1, 1]) {
-        gv.ekle(YG.kutu(6.6, 6.2, 1.6, 0.3, 1), c.cep, yon * 6.8, 17.4, 8.3, { kontur: 0 });                  // göğüs cepleri
-        gv.ekle(YG.kutu(7, 2.2, 2, 0.3, 1), idx === 1 ? "#d4a017" : c.yaka, yon * 6.8, 20.8, 8.5, { kontur: 0 }); // kapaklar
-      }
-      kemerEkle(gv, "#3f2712", "#cbd5e1");
-      gv.ekle(YG.kutu(6.6, 7.6, 4.6, 0.35, 2), "#6b4423", -10.2, 0.2, 9, { kontur: 0.8 });                    // kemer kesesi
-      gv.ekle(YG.kutu(6.8, 2.8, 5, 0.35, 1), "#4e3019", -10.2, 3, 9.1, { kontur: 0 });
-      if (idx === 1) for (const yon of [-1, 1]) gv.ekle(YG.kutu(9, 1.8, 8, 0.3, 1), "#d4a017", yon * 12.6, 26.8, 0, { r: [0, 0, -yon * 0.32], kontur: 0 }); // apolet
-      if (idx === 2) {                                                                                         // Bronz Şampiyon madalyası
-        gv.ekle(YG.silindir(1, 1, 12), "#fbbf24", 7.8, 12.4, 8.9, { s: [2.8, 1.2, 2.8], r: [Math.PI / 2, 0, 0], kontur: 0 });
-        gv.ekle(YG.kutu(2.4, 6, 1, 0.3, 1), "#dc2626", 7.8, 16.4, 8.6, { kontur: 0 });
-      }
-    },
-    sac(bas, c) {
-      const { sc, tut } = sacKur(), s = c.sac, sa = acik(s, 0.07), sk = koyu(s, 0.2);
-      sc.ekle(YG.kapak(16, 6, 1.9), s, 0, 21.2, -0.4, { s: [22.4, 21, 21.4], r: [-0.7, 0, 0] });
-      [[-36, 44, 8, 7.2], [-10, 48, 8.4, 7.8], [16, 46, 8.2, 7.4], [42, 40, 7.2, 6.6]].forEach(([az, yuk, boy, en], i) =>
-        tut(az, yuk, boy, en, { savur: [0.55, -1.4, 0.3], buk: [1, -0.4, 0], k: 0.45, renk: i % 2 ? s : sa, donme: 0, gomme: 0.9, yassi: 0.6 }));
-      tut(10, 80, 9, 7.5, { savur: [0.5, -0.1, 0.3], buk: [1, -0.5, 0.4], k: 0.5, renk: sa, donme: 0 });
-      for (const yon of [-1, 1]) tut(yon * 78, 4, 8, 4.4, { savur: [0, -1.2, 0.2], buk: [0, 0, 1], k: 0.25, renk: sk, donme: 0, gomme: 0.92, kontur: 0 });
-      if (c.idx === 1) {                                                                                      // Asker: küçük asker şapkası
-        sc.ekle(YG.silindir(13.6, 15.6, 14), "#143d14", 0, 43.4, 0.4, { s: [1, 7, 1] });
-        sc.ekle(YG.kure(10, 6), "#0f2d0f", 0, 40.4, 16, { s: [15, 1.8, 10], kontur: 0 });
-        sc.ekle(YG.kure(8, 5), "#d4a017", 0, 44, 15.4, { s: [3.2, 3.2, 1.4], kontur: 0 });
-      }
-      if (c.idx === 2) {                                                                                      // Bronz Şampiyon: altın çelenk
-        for (let i = 0; i < 9; i++) {
-          const a = (50 + i * 32.5) * Math.PI / 180;
-          sc.ekle(YG.kure(8, 5), "#fbbf24", Math.sin(a) * 20.4, 30.5, Math.cos(a) * 20 - 1, { s: [3.8, 1.6, 2.2], r: [0, a, 0.5], kontur: 0 });
-        }
-      }
-      sc.bitir(bas);
-    },
-    silah() { return veryiSilahKur(); },
-  });
-}
-
-function markIskelet(idx, gunKey) {
-  return yumKur("mark", idx, gunKey, {
-    yuzOpt: { kasS: 0.78, kasAci: -0.08, kasY: 0.4 },
-    renk: (r) => ({
-      pant: r.legs, pantOpt: { cep: true }, yaka: acik(r.body, 0.35), cep: koyu(r.body, 0.22),
-      botOpt: { bot: "#6b4226", taban: "#2c1b0d", botAcik: "#8a5a32", kayis: "#c8a97e", bag: "#e8c58a", kb: 10 },
-    }),
-    govde(gv, c) {
-      yakaEkle(gv, c.yaka);
-      gv.ekle(YG.kutu(6.8, 6.4, 1.6, 0.3, 1), c.cep, -6.8, 17.2, 8.3, { kontur: 0 });                          // göğüs cebi
-      gv.ekle(YG.kutu(7.2, 2.2, 2, 0.3, 1), c.yaka, -6.8, 20.6, 8.5, { kontur: 0 });
-      for (const yon of [-1, 1]) gv.ekle(YG.kutu(3, 26, 1.4, 0.3, 1), "#5c3a14", yon * 10.6, 14.5, 8.5, { r: [0, 0, yon * 0.04], kontur: 0 }); // çanta askıları
-      kemerEkle(gv, "#4a3521", "#cbd5e1");
-      // Sırtta kahverengi çanta, üstünde rulo ve tokalar
-      gv.ekle(YG.kutu(23, 22, 10.5, 0.4, 2), "#7c4a1e", 0, 13.5, -13);
-      gv.ekle(YG.kutu(22, 7.4, 11.6, 0.4, 2), "#5c3a14", 0, 23.4, -13, { kontur: 0 });
-      for (const x of [-6, 6]) gv.ekle(YG.kutu(3, 6, 1.6, 0.3, 1), "#d4a017", x, 17, -18.6, { kontur: 0 });
-      gv.ekle(YG.silindir(1, 1, 12), "#c8a97e", 0, 28, -13, { s: [5.2, 25, 5.2], r: [0, 0, Math.PI / 2] });
-      gv.ekle(YG.silindir(1, 1, 8), "#8a6a45", 0, 28, -13, { s: [1.9, 26.6, 1.9], r: [0, 0, Math.PI / 2], kontur: 0 });
-    },
-    kol: (c) => ({ ust: c.ust, manset: acik(c.ust, 0.3), mansetY: -18, on: koyu(c.ust, 0.08) }),
-    sac(bas, c) {
-      const { sc, tut } = sacKur(), s = c.sac, sa = acik(s, 0.07), sk = koyu(s, 0.18);
-      sc.ekle(YG.kapak(16, 6, 1.95), s, 0, 21.2, -0.6, { s: [22.4, 21, 21.4], r: [-0.82, 0, 0] });
-      sc.ekle(YG.kure(10, 6), s, 0, 9, -9.5, { s: [18.6, 22, 10.4] });                                           // omza inen arka saç
-      for (const yon of [-1, 1]) {
-        sc.ekle(YG.kapsul(4.5, 13, 6), yon > 0 ? sa : s, yon * 19, 11, 1.5, { r: [0, 0, yon * 0.1] });      // yüzü saran uzun yan saç
-        sc.ekle(YG.kure(7, 5), s, yon * 19.4, -2.6, 2.2, { s: [4.8, 4.4, 4.4] });                           // dalgalı uç
-        sc.ekle(YG.kure(7, 5), sk, yon * 17, -4, -6, { s: [6, 6, 5] });
-      }
-      [[-38, 46, 7, 7.6], [-14, 50, 7.6, 8.2], [10, 50, 7.6, 8.2], [34, 46, 7, 7.4]].forEach(([az, yuk, boy, en], i) =>
-        tut(az, yuk, boy, en, { savur: [-0.5, -1.4, 0.3], buk: [-1, -0.4, 0], k: 0.4, renk: i % 2 ? sa : s, donme: 0, gomme: 0.9, yassi: 0.6 }));
-      sc.bitir(bas);
-    },
-    silah() { return markSilahKur(); },
-  });
-}
-
-function kentIskelet(idx, gunKey) {
-  return yumKur("kent", idx, gunKey, {
-    kalcaY: 26, govdeTemel: true, yuz: false,
-    renk: (r) => ({
-      cape: r.body, capeKoyu: koyu(r.body, 0.4), capeAcik: karistir(r.body, "#8b7fa8", 0.22), basRenk: "#0b0b12", pant: koyu(r.body, 0.2),
-      botOpt: { bot: "#2d2b3a", taban: "#15141d", botAcik: "#4a475c" },
-    }),
-    govde(gv, c) {
-      gv.ekle(YG.kure(14, 10), c.cape, 0, 22.5, -1, { s: [14.6, 9.5, 13] });                                  // omuz pelerini
-      gv.ekle(YG.silindir(13, 16, 16), c.cape, 0, -8, 0, { s: [1, 22, 1] });                                   // geniş, dökümlü etek
-      gv.ekle(YG.halka(0.14, 5, 18), "#2a2a35", 0, 0.6, 0, { s: [13.8, 13.8, 12], r: [Math.PI / 2, 0, 0], kontur: 0 }); // kemer
-      gv.ekle(YG.kutu(6.4, 5.6, 1.8, 0.25, 1), "#cbd5e1", 0, 0.6, 14.1, { kontur: 0 });                       // gümüş toka
-      gv.ekle(YG.kutu(3.2, 2.6, 2, 0.25, 1), "#475569", 0, 0.6, 14.5, { kontur: 0 });
-      for (let i = 0; i < 9; i++) {                                                                            // yırtık etek ucu: aşağı bakan sivri dişler
-        const a = i / 9 * Math.PI * 2, x = Math.sin(a) * 15.4, z = Math.cos(a) * 15.4;
-        gv.ekle(YG.koni(5), c.capeKoyu, x, -16.4 - (i % 3), z, { s: [4, 8 + (i % 3) * 1.6, 4], r: [Math.PI, 0, 0] });
-      }
-      yakaEkle(gv, c.capeAcik, 26.4);
-    },
-    kol: (c) => ({ ust: c.cape, manset: null, on: c.cape, el: "#2a2a38" }),
-    bas(bs, c, yuzZ) {
-      bs.ekle(YG.yay(2.2), "#f8fafc", 0, 17.2, yuzZ(0, 11) + 0.4, { s: [6.6, 6.6, 3.4], r: [0.2, 0, -Math.PI / 2 - 1.1], kontur: 0 }); // parlak gülüş
-    },
-    goz(bas, c, yuzZ) {
-      const gozler = [];
-      for (const yon of [-1, 1]) {
-        const g = yapi()
-          .ekle(YG.kure(10, 6), "#6b1212", 0, 0, -0.5, { s: [7, 5.6, 1], kontur: 0 })
-          .ekle(YG.kure(10, 6), "#ff2b2b", 0, 0, 0.3, { s: [4.8, 3.4, 1.2], kontur: 0 })
-          .ekle(YG.kure(6, 4), "#ffd0d0", yon * -1.2, 0.8, 1, { s: [1.5, 1, 0.8], kontur: 0 })
-          .bitir(bas, 1, _isikMalzemeAl());
-        g.position.set(yon * 8.6, 20, yuzZ(8.6, 20) - 0.6);
-        g.rotation.set(0, yon * 0.42, yon * 0.34);
-        gozler.push(g);
-      }
-      return gozler;
-    },
-    sac(bas, c) {
-      const sc = yapi();
-      sc.ekle(YG.kapak(18, 8, 2.15), c.cape, 0, 21, -2.2, { s: [23.4, 23, 23], r: [-0.85, 0, 0] });         // kapüşon: açıklık öne-aşağı bakar
-      sc.ekle(YG.koni(8), c.cape, 0, 46.4, -14, { s: [8, 20, 8], r: [-0.85, 0, 0] });                        // kapüşonun sivri ucu
-      sc.bitir(bas);
-    },
-    bacak(by, yon, c) { pantCiz(by, 26, c.pant, yon, {}); botCiz(by, 26, c.botOpt); },
-    silah() { return kentSilahKur(); },
-  });
-}
-
-function kornetIskelet(idx, gunKey) {
-  return yumKur("kornet", idx, gunKey, {
-    kalcaY: 20, govdeTemel: false, boyun: false, yuz: false,
-    basR: [19.4, 18.6, 18.2],
-    renk: (r) => {
-      const b = r.body;
-      return { pant: b, basRenk: "#f8fafc", botOpt: { bot: koyu(b, 0.12), taban: koyu(b, 0.45), botAcik: acik(b, 0.18), kb: 7 } };
-    },
-    govde(gv, c) {
-      const b = c.ust;
-      // İri bulut gövde: yuvarlak, kabarık kürelerden oluşur
-      [[18, 15, 0, 0, 1], [14, 26, 0, 0, 0.95], [12, 15, 10, 0, 0.92], [12, 15, -10, 0, 0.92], [12, 6, 0, 7, 0.88], [11, 22, 0, -9, 0.9]]
-        .forEach(([rad, y, x, z, oran]) => gv.ekle(YG.kure(8, 6), oran < 1 ? koyu(b, 0.2) : acik(b, 0.06), x, y, z, { s: [rad, rad * 0.95, rad] }));
-      for (const yon of [-1, 1]) gv.ekle(YG.kure(8, 5), acik(b, 0.1), yon * 13, 16, 2, { s: 10.5 });        // yan kabarıklıklar
-    },
-    kol: (c) => ({ ust: c.ust, manset: null, on: c.ust, el: c.ust }),
-    bas(bs, c, yuzZ) {
-      for (const yon of [-1, 1]) {
-        bs.ekle(YG.kure(8, 6), "#0b0b12", yon * 8, 22, yuzZ(8, 22) - 0.4, { s: [3.8, 4.6, 1.4], kontur: 0 }); // siyah göz oyukları
-        bs.ekle(YG.kure(6, 4), "#ffffff", yon * 8 - 1.2, 23.8, yuzZ(8, 22) + 0.5, { s: [1.2, 1.4, 0.8], kontur: 0 });
-      }
-      bs.ekle(YG.kure(6, 4), "#0b0b12", 0, 15.8, yuzZ(0, 15.8) - 0.3, { s: [1.7, 2, 1.1], kontur: 0 });        // burun oyuğu
-      for (let i = -2; i <= 2; i++) {                                                                          // dikişli gülüş
-        const x = i * 3.7;
-        bs.ekle(YG.kutu(4.6, 2.4, 1.6, 0.4, 1), "#0b0b12", x, 10.4, yuzZ(x, 10.4) - 0.2, { r: [0, -x * 0.07, 0], kontur: 0 });
-        bs.ekle(YG.kutu(1.2, 5.8, 1.8, 0.3, 1), "#f8fafc", x + 1.85, 10.4, yuzZ(x + 1.85, 10.4) + 0.2, { r: [0, -x * 0.07, 0], kontur: 0 });
-      }
-    },
-    sac(bas, c) {
-      const sc = yapi(), b = c.ust;
-      for (let i = 0; i < 9; i++) {                                                                           // yüzü saran bulut: arkada ve çevrede kabarık küreler
-        const a = i / 9 * Math.PI * 2, rad = i % 2 ? 8.4 : 9.6;
-        sc.ekle(YG.kure(8, 5), i % 3 === 0 ? koyu(b, 0.22) : (i % 3 === 1 ? b : acik(b, 0.1)), Math.sin(a) * 21.4, 20 + Math.cos(a) * 20.6, -3.4 - (i % 2) * 2, { s: rad });
-      }
-      for (const [x, y, z, rad] of [[-12, 41, -3, 6.6], [0, 43, 1, 7.4], [12, 41, -2, 6.6], [-6, 40, 7, 5.4], [6, 40, 8, 5.4]])
-        sc.ekle(YG.kure(8, 5), c.sac, x, y, z, { s: rad });                                                   // başın üstü kabarık tüyler
-      sc.bitir(bas);
-    },
-    bacak(by, yon, c) { pantCiz(by, 20, c.pant, yon, { alt: -20 + 12 }); botCiz(by, 20, c.botOpt); },
-    silah() { return kornetSilahKur(); },
-  });
-}
-
-function ponkoIskelet(idx, gunKey) {
-  return yumKur("ponko", idx, gunKey, {
-    renk: (r) => ({
-      pant: r.legs, pantOpt: { cep: true }, yaka: koyu(r.body, 0.28),
-      botOpt: { bot: "#7b4423", taban: "#3a2210", botAcik: "#a0643a", kayis: "#5c3a14", kb: 13 },
-    }),
-    govde(gv, c) {
-      yakaEkle(gv, c.yaka);
-      gv.ekle(YG.kutu(16, 14, 1.4, 0.3, 1), acik(c.ust, 0.18), 0, 16, 8.2, { kontur: 0 });                     // gömlek önü
-      for (const x of [-7, 7]) gv.ekle(YG.kutu(6, 6, 1.6, 0.3, 1), koyu(c.ust, 0.2), x, 17.6, 8.4, { kontur: 0 }); // göğüs cepleri
-      for (const y of [22.6, 14.6, 8.4]) gv.ekle(YG.kure(6, 4), "#fde68a", 0, y, 8.6, { s: [1.1, 1.1, 0.7], kontur: 0 });
-      kemerEkle(gv, "#5c3a14", ALTIN, 8);
-      gv.ekle(YG.kutu(6.8, 9.6, 4.6, 0.35, 2), "#7b4a22", -12.4, -3.4, 4.6, { kontur: 0.8 });                // tabanca kılıfı
-      gv.ekle(YG.kutu(7, 2.6, 5, 0.35, 1), "#5c3a14", -12.4, 1.2, 4.7, { kontur: 0 });
-    },
-    sac(bas, c) {
-      const { sc, tut } = sacKur(), s = c.sac;
-      sc.ekle(YG.kapak(16, 6, 1.9), s, 0, 21.2, -0.4, { s: [22.4, 21, 21.4], r: [-0.7, 0, 0] });
-      [[-36, 44, 7.6, 7], [-10, 48, 8.2, 7.6], [18, 46, 7.8, 7], [42, 40, 7, 6.4]].forEach(([az, yuk, boy, en], i) =>
-        tut(az, yuk, boy, en, { savur: [0.45, -1.4, 0.3], buk: [1, -0.4, 0], k: 0.4, renk: i % 2 ? s : acik(s, 0.07), donme: 0, gomme: 0.9, yassi: 0.6 }));
-      const altin = c.idx === 2;
-      const kenar = altin ? "#f59e0b" : "#6b4226", tepe = altin ? "#fbbf24" : "#8b3a1a", bant = altin ? "#7c2d12" : ALTIN;
-      sc.ekle(YG.silindir(31, 34, 22), kenar, 0, 41.6, 1, { s: [1, 3, 1] });                                  // geniş şapka kenarı
-      sc.ekle(YG.halka(0.05, 5, 24), koyu(kenar, 0.16), 0, 42.8, 1, { s: [33.6, 33.6, 33.6], r: [Math.PI / 2, 0, 0], kontur: 0 });
-      sc.ekle(YG.silindir(15.4, 17.6, 18), tepe, 0, 50, 0.4, { s: [1, 15, 1] });                              // şapka tepesi
-      sc.ekle(YG.kure(14, 6), koyu(tepe, 0.14), 0, 57.2, 0.4, { s: [15.4, 3.6, 15.4], kontur: 0 });           // tepe çukuru
-      sc.ekle(YG.silindir(18, 18, 18), bant, 0, 45.6, 0.4, { s: [1, 3.8, 1] });                               // şapka bandı
-      sc.ekle(YG.kutu(5, 4.4, 1.6, 0.3, 1), "#fde68a", 0, 45.6, 18.3, { kontur: 0 });
-      sc.bitir(bas);
-    },
-    silah() { return ponkoSilahKur(); },
-  });
-}
-
-function gulIskelet(idx, gunKey) {
-  return yumKur("gul", idx, gunKey, {
-    yuzOpt: { kasS: 0.78, kasAci: -0.08, kasY: 0.4 },
-    renk: (r) => ({
-      pant: r.legs, yaka: acik(r.body, 0.45),
-      botOpt: { bot: "#6b4226", taban: "#2c1b0d", botAcik: "#8a5a32", kayis: "#8a5a32", kb: 14 },
-    }),
-    govde(gv, c) {
-      gv.ekle(YG.kutu(27, 6, 17.6, 0.4, 2), koyu(c.ust, 0.14), 0, 0.4, 0);                                     // tunik eteği
-      yakaEkle(gv, c.yaka, 27);
-      gv.ekle(YG.halka(0.12, 4, 14), ALTIN, 0, 26.4, 0, { s: [6.4, 6.4, 6.4], r: [Math.PI / 2, 0, 0], kontur: 0 }); // altın yaka halkası
-      kemerEkle(gv, "#5b3a1e", ALTIN, 7.6);
-    },
-    kol: (c) => ({ ust: c.ust, manset: ALTIN, mansetY: -17.6, on: c.ust }),
-    sac(bas, c) {
-      const { sc, tut } = sacKur(), s = c.sac, sa = acik(s, 0.07);
-      sc.ekle(YG.kapak(16, 6, 2.0), s, 0, 21.2, -0.6, { s: [22.4, 21, 21.4], r: [-0.85, 0, 0] });
-      sc.ekle(YG.kure(10, 6), s, 0, 12, -10, { s: [20, 19, 10.5] });                                         // küt arka saç
-      for (const yon of [-1, 1]) {
-        sc.ekle(YG.kapsul(5.2, 11, 6), s, yon * 20, 11, 1, { r: [0, 0, yon * -0.06] });                      // omza küt yan saç
-        sc.ekle(YG.kure(7, 5), sa, yon * 20, 4.2, 1, { s: [5.4, 3.2, 5.2], kontur: 0 });
-      }
-      [[-30, 46, 6.6, 8], [-10, 50, 7, 8.4], [10, 50, 7, 8.4], [30, 46, 6.6, 8]].forEach(([az, yuk, boy, en], i) =>
-        tut(az, yuk, boy, en, { savur: [0, -1.5, 0.35], buk: [i < 2 ? -1 : 1, -0.2, 0], k: 0.2, renk: i % 3 ? s : sa, donme: 0, gomme: 0.9, yassi: 0.6 }));
-      // Taç: altın halka, beş sivri diş, kırmızı-pembe taşlar
-      sc.ekle(YG.silindir(15.4, 16.6, 18), ALTIN, 0, 41.6, 0.6, { s: [1, 4.6, 1] });
-      sc.ekle(YG.silindir(16.8, 16.8, 18), "#fde68a", 0, 43.6, 0.6, { s: [1, 1.6, 1], kontur: 0 });
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2, x = Math.sin(a) * 12.6, z = Math.cos(a) * 12.6;
-        sc.ekle(YG.koni(6), ALTIN, x, 48.4, z + 0.6, { s: [3.2, 9.4, 3.2] });
-        sc.ekle(YG.kure(6, 4), i % 2 ? "#f472b6" : "#ef4444", x * 1.2, 42.4, z * 1.2 + 0.6, { s: 1.7, kontur: 0 });
-      }
-      sc.ekle(YG.kure(7, 5), "#ef4444", 0, 42, 16.8, { s: 2.4, kontur: 0 });
-      sc.bitir(bas);
-    },
-    silah() { return gulSilahKur(); },
-  });
-}
-
-function raniIskelet(idx, gunKey) {
-  return yumKur("rani", idx, gunKey, {
-    yuzOpt: { kasS: 0.78, kasAci: -0.08, kasY: 0.4 },
-    renk: (r) => ({
-      pant: r.legs, pantOpt: { cep: true, alt: -22 }, yaka: acik(r.body, 0.45), cizgi: acik(r.body, 0.5),
-      botOpt: { bot: koyu(r.body, 0.1), taban: "#f1f5f9", botAcik: "#f8fafc", kb: 5, bag: "#ffffff" },
-    }),
-    govde(gv, c) {
-      yakaEkle(gv, c.yaka);
-      gv.ekle(YG.kutu(1.4, 21, 1.2, 0.3, 1), c.cizgi, 0, 15.5, 8.3, { kontur: 0 });                            // fermuar şeridi
-      for (const yon of [-1, 1]) gv.ekle(YG.kutu(1, 18, 1, 0.3, 1), c.cizgi, yon * 7.2, 15.4, 8.2, { r: [0, 0, yon * 0.06], kontur: 0 }); // şerit
-      kemerEkle(gv, "#6b3f1d", ALTIN, 7);
-      gv.ekle(YG.kutu(26.2, 2.6, 17.2, 0.4, 1), c.cizgi, 0, 28, 0, { kontur: 0 });                              // omuz şeridi
-    },
-    kol: (c) => ({ ust: c.ust, manset: c.cizgi, mansetY: -17.4, on: c.ust }),
-    sac(bas, c) {
-      const { sc, tut } = sacKur(), s = c.sac, sa = acik(s, 0.07);
-      sc.ekle(YG.kapak(16, 6, 1.95), s, 0, 21.2, -0.6, { s: [22.4, 21, 21.4], r: [-0.82, 0, 0] });
-      sc.ekle(YG.kure(10, 6), s, 0, 14, -10, { s: [19, 16, 9.5] });
-      for (const yon of [-1, 1]) {
-        sc.ekle(YG.kure(10, 6), s, yon * 22.6, 38, -3, { s: 9.8 });                                           // iri yan topuzlar
-        sc.ekle(YG.kure(7, 5), sa, yon * 24, 41.6, 3.4, { s: [3.8, 2.8, 2.4], kontur: 0 });                  // topuz parıltısı
-        sc.ekle(YG.kapsul(4.4, 11, 6), s, yon * 20.4, 15, 1.4, { r: [0, 0, yon * 0.08] });                   // yüzü saran yan saç
-      }
-      [[-34, 46, 6.6, 7.6], [-10, 50, 7, 8.2], [14, 50, 7, 8.2], [36, 46, 6.6, 7.4]].forEach(([az, yuk, boy, en], i) =>
-        tut(az, yuk, boy, en, { savur: [0.35, -1.5, 0.3], buk: [1, -0.3, 0], k: 0.3, renk: s, donme: 0, gomme: 0.9, yassi: 0.6 }));
-      sc.bitir(bas);
-    },
-    silah() { return raniSilahKur(); },
-  });
-}
-
-function betiIskelet(idx, gunKey) {
-  return yumKur("beti", idx, gunKey, {
-    yuzOpt: { kasS: 0.78, kasAci: -0.08, kasY: 0.4 },
-    renk: (r) => ({
-      pant: r.legs, pantOpt: { alt: -22 }, yaka: acik(r.body, 0.5), bant: acik(r.body, 0.3),
-      botOpt: { bot: koyu(r.legs, 0.12), taban: "#f1f5f9", botAcik: acik(r.legs, 0.2), kb: 5, bag: "#ffffff" },
-    }),
-    govde(gv, c) {
-      yakaEkle(gv, c.yaka);
-      gv.ekle(YG.kutu(26.2, 4.6, 17.2, 0.4, 2), c.bant, 0, 0.8, 0, { kontur: 0 });                              // süveter etek bandı
-      const kalp = "#ffffff";
-      for (const x of [-5.6, 5.6]) {                                                                           // göğüste iki küçük kalp
-        for (const yon of [-1, 1]) gv.ekle(YG.kure(6, 4), kalp, x + yon * 1.3, 19.4, 8.7, { s: [1.7, 1.7, 0.8], kontur: 0 });
-        gv.ekle(YG.koni(4), kalp, x, 17.6, 8.7, { s: [3.2, 3.4, 0.9], r: [Math.PI, 0, Math.PI / 4], kontur: 0 });
-      }
-    },
-    kol: (c) => ({ ust: c.ust, manset: c.bant, mansetY: -18, on: c.ust }),
-    sac(bas, c) {
-      const { sc, tut } = sacKur(), s = c.sac, sk = koyu(s, 0.1);
-      sc.ekle(YG.kapak(16, 6, 1.95), s, 0, 21.2, -0.6, { s: [22.4, 21, 21.4], r: [-0.82, 0, 0] });
-      sc.ekle(YG.kure(10, 6), s, 0, 8, -10, { s: [20.5, 24, 11] });                                          // uzun arka saç
-      for (const yon of [-1, 1]) {
-        sc.ekle(YG.kapsul(4.8, 14, 6), s, yon * 20, 10, 0.8, { r: [0, 0, yon * 0.08] });                     // uzun yan saç
-        for (let i = 0; i < 3; i++) sc.ekle(YG.kure(7, 5), i % 2 ? sk : s, yon * (21.6 - (i % 2) * 2), 0 - i * 5.4, -1.5 - i * 2, { s: [5.6, 5.2, 5.4], kontur: i === 2 ? 1 : 0 }); // dalgalı tutamlar
-      }
-      [[-34, 46, 6.4, 7.4], [-10, 50, 6.8, 8], [12, 50, 6.8, 8], [34, 46, 6.4, 7.4]].forEach(([az, yuk, boy, en], i) =>
-        tut(az, yuk, boy, en, { savur: [0.2, -1.1, 0.35], buk: [i < 2 ? -1 : 1, -0.4, 0], k: 0.4, renk: s, donme: 0, gomme: 0.9, yassi: 0.6 }));
-      // Lolipop gibi sarmal çizgili bere: sekiz dilim, saç rengi ile beyaz sırayla
-      for (let i = 0; i < 6; i++)
-        sc.ekle(YG.beretDilim(), i % 2 ? "#ffffff" : acik(s, 0.12), 0, 42, 0.4, { s: [21, 11, 21], r: [0, i * Math.PI / 3, -0.12] });
-      sc.ekle(YG.silindir(19.6, 19.6, 12), s, 0, 39.4, 0.4, { s: [1, 3.8, 1], r: [0, 0, -0.12] });
-      sc.ekle(YG.kure(7, 5), s, 0, 52.2, 0.4, { s: 3.4 });                                                   // tepe düğmesi
-      sc.ekle(YG.kure(7, 5), "#ffffff", 11, 41.4, 17.2, { s: [4.2, 4.2, 1.6], kontur: 0 });                  // yan rozet
-      sc.bitir(bas);
-    },
-    silah(c) { return betiSilahKur(c.r); },
-  });
-}
-// Bere dilimi: yarım küreyi sekiz bölen çeyrek-dilim; her biri farklı renk alır.
-YG.beretDilim = () => tabanGeo("beret", () => new THREE.SphereGeometry(1, 4, 6, 0, Math.PI / 3, 0, 1.85));
-
-function fanatikIskelet(idx, gunKey) {
-  return yumKur("fanatik", idx, gunKey, {
-    renk: (r) => ({
-      pant: r.body, pantOpt: { gen: 12.4, alt: -22 }, yaka: acik(r.body, 0.14),
-      botOpt: { bot: "#1f2937", taban: "#f1f5f9", botAcik: "#374151", kb: 5 },
-    }),
-    govde(gv, c) {
-      for (const yon of [-1, 1]) gv.ekle(YG.kutu(6, 26, 2.2, 0.4, 1), c.yaka, yon * 6, 16, 8.4, { r: [0, 0, yon * 0.22], kontur: 0 }); // karate gi yakası (V)
-      gv.ekle(YG.kutu(18, 2.6, 2.2, 0.4, 1), koyu(c.ust, 0.18), 0, 27.4, 8, { kontur: 0 });
-      gv.ekle(YG.kutu(28, 5, 17.6, 0.4, 2), "#0a0a0a", 0, 1, 0, { kontur: 0 });                                // siyah kuşak
-      gv.ekle(YG.kutu(7, 7, 2.6, 0.4, 1), "#0a0a0a", 0, 1, 8.8, { r: [0, 0, 0.4], kontur: 0 });                // kuşak düğümü
-      gv.ekle(YG.kutu(3, 10, 1.8, 0.4, 1), "#0a0a0a", -5, -5, 8.6, { r: [0, 0, 0.1], kontur: 0 });             // kuşak uçları
-      gv.ekle(YG.kutu(3, 9, 1.8, 0.4, 1), "#0a0a0a", -8, -4, 8.4, { r: [0, 0, -0.1], kontur: 0 });
-    },
-    kol: (c) => ({ ust: c.ust, manset: koyu(c.ust, 0.12), mansetY: -9.6 }),
-    sac(bas, c) {
-      const { sc, tut } = sacKur(), s = c.sac;
-      sc.ekle(YG.kapak(16, 6, 1.9), s, 0, 21.2, -0.5, { s: [22.4, 21, 21.4], r: [-0.62, 0, 0] });
-      // Dikleşen sivri saçlar: tepeden dağılan, ucu savrulan tutamlar
-      [[0, 74, 14, 8.4, [0.1, 0.5, 0]], [-40, 66, 13, 8, [-0.6, 0.3, 0]], [40, 66, 13, 8, [0.6, 0.3, 0]],
-        [-70, 58, 11, 7.4, [-0.6, 0.3, 0]], [70, 58, 11, 7.4, [0.6, 0.3, 0]], [150, 60, 13, 8.2, [0.3, 0.3, -0.6]],
-        [-150, 60, 13, 8.2, [-0.3, 0.3, -0.6]], [180, 70, 12, 8, [0, 0.4, -0.4]], [-18, 60, 10, 7, [-0.3, 0.2, 0.4]], [24, 60, 10, 7, [0.3, 0.2, 0.4]]]
-        .forEach(([az, yuk, boy, en, sv], i) => tut(az, yuk, boy, en, { savur: sv, buk: [i % 2 ? 1 : -1, -0.2, -0.2], k: 0.3, renk: i % 3 === 0 ? acik(s, 0.1) : s, donme: 0.2, gomme: 0.82 }));
-      // Kırmızı alın bandı ve arkada iki uç
-      sc.ekle(YG.halka(0.08, 6, 40), "#dc2626", 0, 30.6, -0.4, { s: [19.6, 19, 44], r: [Math.PI / 2, 0, 0], kontur: 0 });
-      for (const yon of [-1, 1]) {
-        sc.ekle(YG.kutu(5.4, 16, 1.5, 0.4, 1), "#dc2626", yon * 4.6, 24.6, -16.6, { r: [0.2, yon * 0.5, yon * 0.35], kontur: 0.7 });
-        sc.ekle(YG.kutu(5.4, 2.4, 1.7, 0.4, 1), "#7f1d1d", yon * 7.6, 17.6, -19, { r: [0.2, yon * 0.5, yon * 0.35], kontur: 0 });
-      }
-      sc.bitir(bas);
-    },
-    silah() { return fanatikSilahKur(); },
-  });
-}
-
-function silsenIskelet(idx, gunKey) {
-  return yumKur("silsen", idx, gunKey, {
-    yuzOpt: { kasS: 0.78, kasAci: -0.08, kasY: 0.4 },
-    renk: (r) => {
-      const tayt = karistir(koyu(r.body, 0.55), "#3a2a22", 0.5);
-      return { pant: tayt, yaka: acik(r.body, 0.5), etek: koyu(r.body, 0.06), botOpt: { bot: "#6b4226", taban: "#2c1b0d", botAcik: "#8a5a32", kayis: ALTIN, kb: 14 } };
-    },
-    govde(gv, c) {
-      gv.ekle(YG.silindir(13.5, 17, 18), c.etek, 0, -5, 0, { s: [1, 16, 1] });                                // genişleyen kısa etek
-      gv.ekle(YG.silindir(17.1, 17.3, 18), acik(c.etek, 0.18), 0, -11.6, 0, { s: [1, 3, 1], kontur: 0 });     // etek ucu şeridi
-      gv.ekle(YG.kutu(28, 4.2, 18, 0.4, 2), acik(c.ust, 0.1), 0, 1.2, 0, { kontur: 0 });                       // bel kuşağı
-      gv.ekle(YG.kutu(26.6, 3.6, 17.6, 0.4, 1), "#6b3f1d", 0, 1.6, 0, { kontur: 0 });                          // deri kemer
-      gv.ekle(YG.kutu(6.4, 5, 1.8, 0.25, 1), ALTIN, 0, 1.6, 9, { kontur: 0 });
-      yakaEkle(gv, c.yaka, 27);
-      for (let i = 0; i < 5; i++) {                                                                            // göğüste küçük papatya
-        const a = i / 5 * Math.PI * 2;
-        gv.ekle(YG.kure(6, 4), "#ffffff", Math.cos(a) * 2.1, 18.4 + Math.sin(a) * 2.1, 8.6, { s: [1.2, 1.2, 0.7], kontur: 0 });
-      }
-      gv.ekle(YG.kure(6, 4), "#facc15", 0, 18.4, 8.8, { s: [1.1, 1.1, 0.7], kontur: 0 });
-    },
-    kol: (c) => ({ ust: c.ust, manset: acik(c.ust, 0.25), mansetY: -17.4, on: c.ust }),
-    sac(bas, c) {
-      const { sc, tut } = sacKur(), s = c.sac, sa = acik(s, 0.07);
-      sc.ekle(YG.kapak(16, 6, 2.0), s, 0, 21.2, -0.6, { s: [22.4, 21, 21.4], r: [-0.85, 0, 0] });
-      sc.ekle(YG.kure(10, 6), s, 0, 4, -10.5, { s: [20.5, 30, 10.5] });                                      // uzun arka saç
-      for (const yon of [-1, 1]) sc.ekle(YG.kapsul(4.8, 16, 6), yon > 0 ? sa : s, yon * 20.2, 7, 0.6, { r: [0, 0, yon * -0.06] });
-      [[-32, 46, 6.6, 8], [-11, 50, 7, 8.4], [11, 50, 7, 8.4], [32, 46, 6.6, 8]].forEach(([az, yuk, boy, en], i) =>
-        tut(az, yuk, boy, en, { savur: [0, -1.5, 0.35], buk: [i < 2 ? -1 : 1, -0.2, 0], k: 0.2, renk: i % 2 ? sa : s, donme: 0, gomme: 0.9, yassi: 0.6 }));
-      sc.bitir(bas);
-    },
-    silah() { return silsenSilahKur(); },
-  });
-}
-
-function sercinIskelet(idx, gunKey) {
-  return yumKur("sercin", idx, gunKey, {
-    renk: (r) => ({
-      pant: r.legs, yaka: koyu(r.body, 0.2), etek: koyu(r.body, 0.08),
-      botOpt: { bot: "#6b4226", taban: "#2c1b0d", botAcik: "#8a5a32", kayis: ALTIN, kb: 10 },
-    }),
-    yuzOpt: { agiz: false, burun: false, kasS: 0.78, kasAci: -0.08, kasY: 0.4 },
-    govde(gv, c) {
-      gv.ekle(YG.silindir(12.6, 16, 16), c.etek, 0, -1.2, 0, { s: [1, 8, 1] });                                  // kısa tunik eteği
-      gv.ekle(YG.silindir(7.8, 8.6, 14), c.yaka, 0, 27, 0, { s: [1, 3.6, 1], kontur: 0 });                     // yuvarlak yaka
-      kemerEkle(gv, "#4a2a10", ALTIN, 6);
-      if (c.cos && c.cos.wings) {                                                                              // Kanatlı Kedi: sırtta iki küçük kanat
-        const kanat = c.idx === 2 ? acik(c.ust, 0.55) : "#ffffff";
-        for (const yon of [-1, 1]) for (let i = 0; i < 3; i++)
-          gv.ekle(YG.kure(7, 5), kanat, yon * (11 + i * 3.4), 19 - i * 5, -10 - i * 2, { s: [3.2, 9.4 - i * 1.6, 1.3], r: [0, 0, yon * (0.55 + i * 0.22)] });
-      }
-    },
-    kol: (c) => ({ ust: c.ust, manset: ALTIN, mansetY: -17.6, on: c.ust }),
-    bas(bs, c, yuzZ) {
-      bs.ekle(YG.kure(8, 6), "#fdba74", 0, 17.6, yuzZ(0, 17.6) - 0.5, { s: [7, 4.6, 2.2], kontur: 0 });        // maske bandı
-      bs.ekle(YG.koni(7), "#fb923c", 0, 15.6, yuzZ(0, 15.6) + 2.4, { s: [4.4, 9, 3.4], r: [Math.PI / 2 + 0.12, 0, 0] }); // küçük turuncu gaga
-      if (c.cos && c.cos.ears) {                                                                               // kedi kulakları
-        for (const yon of [-1, 1]) {
-          bs.ekle(YG.koni(5), c.ust, yon * 13, 42, -1, { s: [6, 12, 4.6], r: [0, 0, yon * -0.2] });
-          bs.ekle(YG.koni(4), "#f9a8d4", yon * 13, 41.4, 0.6, { s: [3, 7, 2], r: [0, 0, yon * -0.2], kontur: 0 });
-        }
-      }
-    },
-    sac(bas, c) {
-      const { sc, tut } = sacKur(), s = c.sac, sa = acik(s, 0.07);
-      sc.ekle(YG.kapak(16, 6, 2.0), s, 0, 21.2, -0.6, { s: [22.4, 21, 21.4], r: [-0.85, 0, 0] });
-      sc.ekle(YG.kure(10, 6), s, 0, 6, -10.5, { s: [20.5, 27, 10.5] });                                      // düz uzun arka saç
-      for (const yon of [-1, 1]) sc.ekle(YG.kapsul(4.6, 15, 6), s, yon * 20.2, 8, 0.6, { r: [0, 0, yon * -0.05] });
-      [[-34, 46, 6.6, 8], [-12, 50, 7, 8.4], [10, 50, 7, 8.4], [32, 46, 6.6, 8]].forEach(([az, yuk, boy, en], i) =>
-        tut(az, yuk, boy, en, { savur: [0, -1.5, 0.35], buk: [i < 2 ? -1 : 1, -0.2, 0], k: 0.2, renk: i % 2 ? sa : s, donme: 0, gomme: 0.9, yassi: 0.6 }));
-      sc.bitir(bas);
-    },
-    silah(c) { return sercinSilahKur(c.r); },
-  });
-}
-
-// ===== KAR3: Dünya Turu botunun ülkeye özel 3D giysisi (uc-ulke-bot.js tablosu) =====
-// 13 parametrik aksesuar ailesi; baş aileleri kafa kemiğine (rig.bas), gövde aileleri gövde kemiğine (rig.govde) birleştirilmiş
-// tek ağ olarak eklenir (yapi): yürürken ve nişan alırken modelle birlikte oynar. Gövde tonu kayış, omuzluk ve göğüs yan
-// şeridine verilir (gözler ve ışıklar cyan kalır). Baş tepesi y=36 (kutu), yüz ekranı z=17.2 önde, gövde üstü y=27.5.
-const ULKE_SAC_ACIK = new Set(["tac", "bant"]); // bu baş aileleri saç tutamlarını örtmez
-const ULKE_GOVDE_AILE = new Set(["atki", "yaka", "kusak", "sal", "aski"]);
-const A_B = "#f4efe0";
-function _yazac() { // ekle sayısını tutan yapi
-  const y = yapi(); let n = 0; const e = y.ekle;
-  y.ekle = function (...a) { n++; return e.apply(y, a); };
-  y.say = () => n;
-  return y;
-}
-function _halka(n, rx, rz, f) { for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; f(i, t, rx * Math.sin(t), rz * Math.cos(t)); } }
-function _dongu(a, i) { return a[i % a.length]; }
-
-function _cicekKur(o, B, G) {
-  const Y = o.govde ? G : B, dik = !!(o.govde || o.onde);
-  const x = o.x || 0, yy = o.y === undefined ? 38.5 : o.y, z = o.z || 0, tur = o.tur;
-  const yap = o.yaprak || "#4f9a45";
-  // yerel (lx, ly=yukarı/dışa, lz) -> dünya
-  const P = (lx, ly, lz) => dik ? [x + lx, yy + lz, z + ly] : [x + lx, yy + ly, z + lz];
-  const S = (sx, sy, sz) => dik ? [sx, sz, sy] : [sx, sy, sz];
-  const rz = (a) => dik ? [0, a, 0] : [0, 0, a];   // yerel z çevresinde dönüş
-  const ry = (a) => dik ? [0, 0, a] : [0, a, 0];   // yerel y çevresinde dönüş
-  const ek = (geo, renk, lx, ly, lz, s, r) => Y.ekle(geo, renk, ...P(lx, ly, lz), { s: S(...s), r, kontur: 0 });
-  const kure = YG.kure(8, 5);
-  if (!dik && tur !== "lavanta") ek(kure, yap, 0, -1.4, 0, [3.6, 1.2, 2.8], [0, 0, 0]); // taban yaprağı
-  if (tur === "lale") {
-    for (let i = 0; i < 3; i++) { const t = i * Math.PI * 2 / 3; ek(kure, o.r, Math.sin(t) * 2.4, 4.6, Math.cos(t) * 2.4, [4, 7, 3.4], [0, 0, 0]); }
-    ek(YG.kutu(1.4, 5, 1.4, 0.4, 1), yap, 0, -0.6, 0, [1, 1, 1], [0, 0, 0]);
-    for (const yon of [-1, 1]) ek(kure, yap, yon * 3.8, 0.8, 0, [1.7, 6.4, 1.2], rz(-yon * 0.7));
-  } else if (tur === "lavanta") {
-    ek(YG.kutu(0.7, 10, 0.7, 0.4, 1), yap, 0, 3.5, 0, [1, 1, 1], [0, 0, 0]);
-    for (let i = 0; i < 5; i++) ek(kure, o.r, (i % 2 ? 0.5 : -0.5), 3 + i * 1.7, 0, [1.3, 1.1, 1.3], [0, 0, 0]);
-    ek(kure, yap, 2, 1, 0, [0.8, 3.4, 0.7], rz(-0.5));
-  } else if (tur === "karanfil") {
-    _halka(8, 2.6, 2.6, (i, t, px, pz) => ek(kure, yap, px, 0, pz, [1.7, 1.5, 1.7], [0, 0, 0]));
-    ek(kure, o.r, 0, 0.8, 0, [3.4, 2.8, 3.4], [0, 0, 0]);
-    _halka(5, 1.5, 1.5, (i, t, px, pz) => ek(kure, o.r, px, 1.9, pz, [1.3, 1.2, 1.3], [0, 0, 0]));
-  } else if (tur === "orkide") {
-    for (let i = 0; i < 3; i++) { const t = i * Math.PI * 2 / 3 + 0.5; ek(kure, o.r, Math.sin(t) * 3, 0.6, Math.cos(t) * 3, [3.2, 1.1, 1.8], ry(t)); }
-    for (const yon of [-1, 1]) ek(kure, "#e9a0dc", yon * 2, 1.4, -2, [2, 1, 1.5], ry(yon * 0.8));
-    ek(kure, "#f2c12a", 0, 1.2, 0, [1.4, 1.2, 1.4], [0, 0, 0]);
-  } else if (tur === "lotus" || tur === "nilufer") {
-    const n = tur === "lotus" ? 5 : 7;
-    for (let i = 0; i < n; i++) { const a = (i / (n - 1) - 0.5) * 2.0; ek(kure, i % 2 ? o.r : "#f8c6d8", Math.sin(a) * 2.6, 2 + Math.cos(a) * 1.4, 0, [1.6, 3.8, 1.1], rz(-a)); }
-    ek(kure, "#f2c12a", 0, 0.8, 0, [1.4, 1.2, 1.4], [0, 0, 0]);
-    if (tur === "nilufer") ek(kure, yap, 0, -1.2, 0, [4.4, 0.9, 3.4], [0, 0, 0]);
-  } else if (tur === "disk") {
-    Y.ekle(YG.silindir(1, 1, 14), o.r, ...P(0, 0, 0), { s: S(3.6, 1, 3.6), r: dik ? [Math.PI / 2, 0, 0] : [0, 0, 0], kontur: 0 });
-    Y.ekle(YG.silindir(1, 1, 14), "#f4efe0", ...P(0, 0.4, 0), { s: S(1.6, 0.6, 1.6), r: dik ? [Math.PI / 2, 0, 0] : [0, 0, 0], kontur: 0 });
-  } else { // papatya / sakura: 6 yassı yaprak
-    for (let i = 0; i < 6; i++) { const t = i * Math.PI / 3; ek(kure, o.r, Math.sin(t) * 2.5, 0.4, Math.cos(t) * 2.5, [2.5, 1, 1.4], ry(t + Math.PI / 2)); }
-    ek(kure, "#f2c12a", 0, 1.1, 0, [1.5, 1.2, 1.5], [0, 0, 0]);
-  }
-}
-
-const ULKE_AILE = {
-  bere(o, B) {
-    const yan = !!o.yan, x = yan ? -3 : 0, yas = !!o.yassi;
-    const rx = yas ? 22.5 : 21.5, ry = yas ? 5.5 : 8, rzz = yas ? 21 : 20.5;
-    B.ekle(YG.kure(14, 8), o.r, x, 37.2, -0.5, { s: [rx, ry, rzz], r: yan ? [0.1, 0, -0.28] : [0.08, 0, 0] });
-    (o.desen || []).forEach((c, i) => {
-      const yy = 34.6 + i * 2.6, k = Math.sqrt(Math.max(0, 1 - ((yy - 37.2) / ry) ** 2));
-      B.ekle(YG.silindir(1, 1, 16), c, x, yy, -0.5, { s: [rx * k + 0.5, 1.6, rzz * k + 0.5], kontur: 0 });
-    });
-    if (o.ponpon) B.ekle(YG.kure(10, 6), o.ponpon, x, 45.2, -0.5, { s: 3.6, kontur: 0 });
-    else if (!yas && !o.kulak) B.ekle(YG.kutu(1.6, 2.6, 1.6, 0.4, 1), koyu(o.r, 0.35), x, 45.4, -0.5, { kontur: 0 });
-    if (o.kulak) for (const yon of [-1, 1]) {
-      B.ekle(YG.kutu(3.4, 14, 9, 0.35, 2), o.r, yon * 19.9, 25, 0, {});
-      B.ekle(YG.kure(8, 5), "#f2c12a", yon * 19.9, 17, 0, { s: 2.2, kontur: 0 });
-    }
-  },
-  kep(o, B) {
-    const h = o.yuk || 10, ust = o.ust || 0.8, top = 36 + h;
-    if (o.kare) B.ekle(YG.kutu(37.6, h, 34.4, 0.3, 2), o.r, 0, 35.5 + h / 2, 0, {});
-    else B.ekle(YG.silindir(ust, 1, 18), o.r, 0, 35.5 + h / 2, 0, { s: [19.8, h, 18.6] });
-    if (o.bant) B.ekle(YG.silindir(1, 1, 18), o.bant, 0, 36.9, 0, { s: [o.kare ? 19.2 : 20.3, 2.6, o.kare ? 17.6 : 19.1], kontur: 0 });
-    if (o.kurk) B.ekle(YG.silindir(1, 1, 18), o.kurk, 0, 37.2, 0, { s: [20.9, 3.8, 19.7] });
-    const dy = 36 + h * 0.55, f = 1 - (1 - ust) * 0.55;
-    if (o.desen) {
-      if (o.kare) for (let i = -5; i <= 5; i++) { B.ekle(YG.kutu(2.4, 2.4, 1.2, 0.3, 1), _dongu(o.desen, i + 5), i * 3.3, dy, 17.6, { kontur: 0 }); B.ekle(YG.kutu(2.4, 2.4, 1.2, 0.3, 1), _dongu(o.desen, i + 5), i * 3.3, dy, -17.6, { kontur: 0 }); }
-      else _halka(14, 19.8 * f + 0.6, 18.6 * f + 0.6, (i, t, px, pz) => B.ekle(YG.kutu(2.4, 2.4, 1.2, 0.3, 1), _dongu(o.desen, i), px, dy, pz, { r: [0, t, 0], kontur: 0 }));
-    }
-    if (o.tuy) B.ekle(YG.kapsul(1.4, 11, 5), o.tuy, -12, top + 3, -2, { r: [0.2, 0, 0.45], kontur: 0 });
-    if (o.cicekler) o.cicekler.forEach((c, i) => B.ekle(YG.kure(8, 5), c, (i - 1) * 4.6, top + 1.2, 0, { s: 3, kontur: 0 }));
-    if (o.kurdele) o.kurdele.forEach((c, i) => B.ekle(YG.kutu(2.2, 16, 0.8, 0.3, 1), c, (i - 1) * 6, 27, -18.2, { r: [0, 0, (i - 1) * 0.12], kontur: 0 }));
-    if (o.kulak) for (const yon of [-1, 1]) {
-      B.ekle(YG.kutu(3.6, 14, 10, 0.35, 2), o.r, yon * 19.8, 28, 0, {});
-      B.ekle(YG.kutu(4, 3.6, 10.4, 0.35, 1), o.kurk || o.r, yon * 19.8, 21, 0, { kontur: 0 });
-    }
-    if (o.tepe) _halka(12, 17.8, 16.8, (i, t, px, pz) => B.ekle(YG.kure(8, 5), A_B, px, top + 0.3, pz, { s: 1.9, kontur: 0 }));
-  },
-  genis(o, B) {
-    const R = o.kenar || 25, h = o.yuk || 9, ust = o.ust || 0.78;
-    B.ekle(YG.silindir(1, 1, 22), o.r, 0, 36.8, 0.5, { s: [R, 1.8, R * 0.95], r: o.kivrik ? [-0.05, 0, 0] : [0, 0, 0] });
-    B.ekle(YG.silindir(ust, 1, 18), o.r, 0, 37.5 + h / 2, 0, { s: [14.5, h, 14] });
-    B.ekle(YG.silindir(1, 1, 18), o.ser, 0, 38.9, 0, { s: [15.1, 2.4, 14.6], kontur: 0 });
-    if (o.desen) _halka(14, 15.2, 14.7, (i, t, px, pz) => B.ekle(YG.kutu(2.2, 1.8, 1.2, 0.3, 1), o.desen[0], px, 38.9 + (i % 2 ? 0.9 : -0.9), pz, { r: [0, t, 0], kontur: 0 }));
-    if (o.kagit) _halka(18, R - 0.6, (R - 0.6) * 0.95, (i, t, px, pz) => B.ekle(YG.koni(3), _dongu(o.kagit, i), px, 34.6, pz + 0.5, { s: [1.8, 4.2, 1.8], r: [Math.PI, t, 0], kontur: 0 }));
-  },
-  koni(o, B) {
-    const R = o.yaricap || 16, h = o.yuk || 15, kn = o.kenar || 12;
-    B.ekle(YG.koni(kn), o.r, 0, 36.4 + h / 2, 0, { s: [R, h, R * 0.95], r: [0, kn === 3 ? 0.5 : 0, -(o.egim || 0)] });
-    const rr = R * (1 - 1.4 / h) + 0.4;
-    if (o.bant) B.ekle(YG.silindir(1, 1, 18), o.bant, 0, 37.8, 0, { s: [rr, 2.2, rr * 0.95], kontur: 0 });
-    if (o.fayans) _halka(12, rr + 0.9, (rr + 0.9) * 0.95, (i, t, px, pz) => B.ekle(YG.kutu(2.8, 2.8, 1.4, 0.3, 1), _dongu(o.fayans, i), px, 38.4, pz, { r: [0, t, 0], kontur: 0 }));
-    if (o.kivrim) B.ekle(YG.yay(Math.PI * 1.7), o.kivrim, 5, 36.4 + h * 0.62, 6, { s: 4.5, r: [0.4, 0.6, 0.2], kontur: 0 });
-  },
-  tac(o, B) {
-    const yaprak2 = o.yaprak2 || o.yaprak, n = 11, kt = o.cicek || [];
-    _halka(n, 16.8, 15.8, (i, t, px, pz) => {
-      if (i % 2 === 0 || !kt.length) B.ekle(YG.kure(8, 5), i % 4 ? o.yaprak : yaprak2, px, 36.7, pz, { s: [3.6, 1.5, 2.4], r: [0, t + Math.PI / 2, 0], kontur: 0 });
-      else {
-        B.ekle(YG.kure(8, 5), _dongu(kt, i >> 1), px, 37.7, pz, { s: 2.7, kontur: 0 });
-        B.ekle(YG.kure(6, 4), "#f2c12a", px, 39.2, pz, { s: 1.0, kontur: 0 });
-      }
-    });
-    if (o.tuy) o.tuy.forEach((c, j, a) => B.ekle(YG.kapsul(1.5, 12, 5), c, (j - (a.length - 1) / 2) * 5, 42, -13, { r: [-0.5, 0, (j - (a.length - 1) / 2) * 0.5], kontur: 0 }));
-    if (o.kurdele) o.kurdele.forEach((c, i) => B.ekle(YG.kutu(2.2, 14, 0.8, 0.3, 1), c, (i ? 1 : -1) * 5, 27, -18.2, { r: [0, 0, (i ? 1 : -1) * 0.14], kontur: 0 }));
-  },
-  sargi(o, B) {
-    B.ekle(YG.kure(14, 8), o.r, 0, 36.4, -0.4, { s: [20.8, 9.2, 19.6] });
-    B.ekle(YG.silindir(1, 1, 18), o.bag, 0, 37.4, -0.4, { s: [20.9, 1.7, 19.7], kontur: 0 });
-    if (o.seritli) B.ekle(YG.silindir(1, 1, 18), o.bag, 0, 40.6, -0.4, { s: [18.6, 1.5, 17.5], kontur: 0 });
-    if (o.dugum === "kelebek") {
-      for (const yon of [-1, 1]) B.ekle(YG.kure(8, 5), o.bag, yon * 5.4, 45, 1, { s: [5.4, 3, 2.6], r: [0, 0, yon * 0.6], kontur: 0 });
-      B.ekle(YG.kure(8, 5), o.bag, 0, 44.6, 1, { s: 2.2, kontur: 0 });
-    } else if (o.dugum === "yan") B.ekle(YG.kure(8, 5), o.bag, 10, 44.4, 0, { s: [6, 3.4, 3], r: [0, 0, -0.7], kontur: 0 });
-    if (o.uc) {
-      B.ekle(YG.kutu(2.4, 19, 10, 0.3, 1), o.r, -20.4, 20, -4, {});
-      B.ekle(YG.kutu(2.8, 2, 10.4, 0.25, 1), o.bag, -20.4, 11.4, -4, { kontur: 0 });
-    }
-  },
-  bant(o, B) {
-    const c = o.renkler;
-    B.ekle(YG.kutu(39.2, 3.2, 1.4, 0.3, 1), c[0], 0, 33.6, 17.7, { kontur: 0 });
-    B.ekle(YG.kutu(39.2, 3.2, 1.4, 0.3, 1), c[0], 0, 33.6, -17.7, { kontur: 0 });
-    for (const yon of [-1, 1]) B.ekle(YG.kutu(1.4, 3.2, 35.4, 0.3, 1), c[0], yon * 19.7, 33.6, 0, { kontur: 0 });
-    if (c.length > 1) for (let i = 0; i < 7; i++) B.ekle(YG.kure(8, 5), _dongu(c, i), -12 + i * 4, 33.6, 18.6, { s: 1.6, kontur: 0 });
-    if (o.kuyruk) o.kuyruk.forEach((k, i) => B.ekle(YG.kutu(2.4, 15, 0.8, 0.3, 1), k, -14 + i * 5, 25 - i, -18.5, { r: [0, 0, (i ? 1 : -1) * 0.15], kontur: 0 }));
-  },
-  cicek: _cicekKur,
-  atki(o, B, G) {
-    G.ekle(YG.kutu(33.4, 4.4, 21, 0.35, 2), o.r, 0, 25.6, 0.2, {});
-    (o.cizgi || []).forEach((c, j) => { for (const yon of [-1, 1]) G.ekle(YG.kutu(1.7, 4.8, 21.6, 0.2, 1), c, yon * (5 + j * 4.6), 25.6, 0.2, { kontur: 0 }); });
-    const uc = o.uc || "kuyruk";
-    if (uc === "ucgen") {
-      G.ekle(YG.koni(3), o.r, 0, 20, 10.6, { s: [6.8, 9, 1.8], r: [Math.PI, 0, 0], kontur: 0 });
-      if (o.nokta) for (const [px, py] of [[0, 21.4], [-2.2, 19.8], [2.2, 19.8]]) G.ekle(YG.kure(6, 4), o.nokta, px, py, 11.6, { s: 0.8, kontur: 0 });
-    } else {
-      G.ekle(YG.kutu(6, 15, 2.2, 0.3, 1), o.r, -11.5, 17.8, 10.4, {});
-      (o.cizgi || []).slice(0, 1).forEach((c) => { G.ekle(YG.kutu(6.4, 1.6, 2.6, 0.2, 1), c, -11.5, 14.5, 10.4, { kontur: 0 }); G.ekle(YG.kutu(6.4, 1.6, 2.6, 0.2, 1), c, -11.5, 19.5, 10.4, { kontur: 0 }); });
-    }
-  },
-  yaka(o, B, G) {
-    const n = o.n || 16, g = o.genis || 1, rad = o.yaricap || 2.2, c = o.renkler;
-    _halka(n, 15.8 * g, 10.2 * g, (i, t, px, pz) => {
-      if (o.sekil === "kutu") G.ekle(YG.kutu(rad * 1.8, rad * 1.4, rad * 1.4, 0.3, 1), _dongu(c, i), px, 26.3, pz, { r: [0, t, 0], kontur: 0 });
-      else G.ekle(YG.kure(8, 5), _dongu(c, i), px, 26.3, pz, { s: rad, kontur: 0 });
-    });
-  },
-  kusak(o, B, G) {
-    G.ekle(YG.kutu(32.6, 3.8, 19.6, 0.3, 2), o.r, 0, 5.6, 0, {});
-    G.ekle(YG.kutu(33, 1.1, 20, 0.2, 1), o.c2, 0, 5.6, 0, { kontur: 0 });
-    if (o.c3) { G.ekle(YG.kutu(33, 0.8, 20, 0.2, 1), o.c3, 0, 7.4, 0, { kontur: 0 }); G.ekle(YG.kutu(33, 0.8, 20, 0.2, 1), o.c3, 0, 3.8, 0, { kontur: 0 }); }
-    if (o.toka) G.ekle(YG.silindir(1, 1, 14), o.toka, 0, 5.6, 10.3, { s: [2.4, 0.9, 2.4], r: [Math.PI / 2, 0, 0], kontur: 0 });
-    if (o.dugum) {
-      const u = o.uzun ? 16 : 9;
-      G.ekle(YG.kure(8, 5), o.c2, -11, 5.6, 10.2, { s: [2.6, 2.4, 1.6], kontur: 0 });
-      G.ekle(YG.kutu(2.6, u, 1, 0.3, 1), o.r, -12.6, 5.6 - u / 2, 10.3, { r: [0, 0, 0.18], kontur: 0 });
-      G.ekle(YG.kutu(2.6, u, 1, 0.3, 1), o.c2, -9.4, 5.6 - u / 2, 10.3, { r: [0, 0, -0.18], kontur: 0 });
-    }
-  },
-  sal(o, B, G) {
-    G.ekle(YG.kutu(35.6, 4.6, 22.6, 0.35, 2), o.r, 0, 25, 0, {});
-    G.ekle(YG.kutu(36, 1.3, 23, 0.2, 1), o.c2, 0, 22.8, 0, { kontur: 0 });
-    G.ekle(YG.kutu(31, 15, 2.2, 0.3, 2), o.r, 0, 16.5, -10.2, {});
-    G.ekle(YG.kutu(31.2, 2.2, 2.6, 0.2, 1), o.c2, 0, 10.2, -10.2, { kontur: 0 });
-    if (o.c3) G.ekle(YG.kutu(31.2, 1, 2.6, 0.2, 1), o.c3, 0, 12.6, -10.2, { kontur: 0 });
-    G.ekle(YG.kutu(6, 13, 2, 0.3, 1), o.r, -12.5, 17.5, 10.2, {});
-    G.ekle(YG.kutu(6.3, 1.8, 2.4, 0.2, 1), o.c2, -12.5, 11.8, 10.2, { kontur: 0 });
-  },
-  aski(o, B, G) {
-    for (const yon of [-1, 1]) {
-      G.ekle(YG.kutu(3, 26, 1.4, 0.3, 1), o.r, yon * 10.5, 14.5, 9.6, { kontur: 0 });
-      G.ekle(YG.kutu(3, 26, 1.4, 0.3, 1), o.r, yon * 10.5, 14.5, -9.6, { kontur: 0 });
-      G.ekle(YG.kutu(3, 1.4, 19.6, 0.3, 1), o.r, yon * 10.5, 28.1, 0, { kontur: 0 });
-      if (o.toka) G.ekle(YG.kure(8, 5), o.toka, yon * 10.5, 8, 10.4, { s: 1.5, kontur: 0 });
-    }
-  },
-};
-
-// Gövde tonu: bel kayışı, göğüs yan şeritleri ve omuzluklar (omuz kemiğine bağlı: kolla birlikte sallanır).
-function _tonEkle(rig, ton) {
-  const g = _yazac();
-  g.ekle(YG.kutu(32.8, 2.4, 19.8, 0.3, 2), ton, 0, 0.7, 0, { kontur: 0 });
-  for (const yon of [-1, 1]) g.ekle(YG.kutu(2, 13, 1.2, 0.3, 1), ton, yon * 13.4, 14, 9.5, { kontur: 0 });
-  g.bitir(rig.govde);
-  for (const [omuz, yon] of [[rig.omuzSag, 1], [rig.omuzSol, -1]]) {
-    yapi().ekle(YG.kure(10, 6), ton, yon * 1.2, 2.4, 0, { s: [6.2, 3.4, 6] })
-      .ekle(YG.silindir(1, 1, 14), ton, 0, -10.4, 0, { s: [5.9, 1.4, 5.9], kontur: 0 }).bitir(omuz);
-  }
-}
-function ulkeGiydir(rig, kod) {
-  const T = ULKE_BOT[kod];
-  if (!T) return;
-  const B = _yazac(), G = _yazac();
-  for (const o of T.ogeler) ULKE_AILE[o.f](o, B, G);
-  if (B.say()) B.bitir(rig.bas);
-  if (G.say()) G.bitir(rig.govde);
-  if (T.ton) _tonEkle(rig, T.ton);
-  rig.ulke = kod;
-}
-// Saç tutamları: baş örten aksesuar (şapka, baş bağı, tepede çiçek) varsa gizlenir; taç ve alın bandında kalır.
-function ulkeSacAcik(kod) {
-  const T = ULKE_BOT[kod];
-  if (!T) return true;
-  return !T.ogeler.some((o) => !ULKE_GOVDE_AILE.has(o.f) && !ULKE_SAC_ACIK.has(o.f) && !(o.f === "cicek" && (o.govde || o.onde)));
-}
-
-// Yardımcı robot: gri metal gövde, mavi ışıklar, dişli ekran yüz, siyah saç tutamı, küçük blaster.
-function botIskelet(costumeIdx = 0) {
-  const kod = costumeIdx > 0 ? ulkeBotKodu(costumeIdx) : null, sacAcik = !kod || ulkeSacAcik(kod);
-  const metal = "#64748b", acikMetal = "#cbd5e1", koyuMetal = "#334155", cyan = "#22d3ee";
-  const rig = yumKur("bot", 0, "", {
-    kalcaY: 30, omuzX: 17, bacakX: 8, basY: 26, basZ: 0, basEgim: 0, yuz: false, boyun: false,
-    govdeBoyut: [30, 26, 18],
-    renk: () => ({ ust: metal, ten: acikMetal, pant: koyuMetal }),
-    kalca: (kalca) => yapi().ekle(YG.kutu(26, 8, 16, 0.4, 2), koyuMetal, 0, -2, 0, { kontur: 0 }).bitir(kalca),
-    govde(gv) {
-      gv.ekle(YG.kutu(16, 14, 1.6, 0.35, 2), acikMetal, 0, 13.4, 9.2, { kontur: 0 });                          // göğüs paneli
-      gv.ekle(YG.kutu(32, 4, 19, 0.4, 2), koyuMetal, 0, 0, 0, { kontur: 0 });                                  // bel halkası
-      for (const yon of [-1, 1]) gv.ekle(YG.kutu(5, 3, 1.2, 0.3, 1), "#94a3b8", yon * 10.4, 22, 9.2, { kontur: 0 });
-    },
-    govdeEk(govde) {
-      yapi().ekle(YG.kutu(4, 4, 1.2, 0.35, 1), cyan, -4, 13.4, 10.2, { kontur: 0 })                           // iki mavi ışık
-        .ekle(YG.kutu(4, 4, 1.2, 0.35, 1), cyan, 4, 13.4, 10.2, { kontur: 0 }).bitir(govde, 1, _isikMalzemeAl());
-    },
-    basKur(bs) { bs.ekle(YG.kutu(38, 34, 34, 0.32, 3), acikMetal, 0, 19, 0); },
-    sac(bas) {
-      const sc = yapi(), sac = "#27272a";
-      sc.ekle(YG.kure(10, 6), sac, 0, 35.4, -1, { s: [14.6, 4.6, 13.6] });
-      if (sacAcik) [[-9, -2, 0.4], [0, 2, -0.3], [9, -3, 0.5]].forEach(([x, z, e]) => sc.ekle(YG.koni(6), sac, x, 41, z, { s: [4.8, 9.4, 4.8], r: [0, 0, -e] }));
-      // Dişli ekran: koyu ekran + beyaz dişler + koyu aralıklar
-      sc.ekle(YG.kutu(28, 22, 2, 0.4, 2), "#0f172a", 0, 20, 17.2, { kontur: 0 });
-      sc.ekle(YG.kutu(17, 9, 1.4, 0.35, 1), "#f8fafc", 0, 13, 18.4, { kontur: 0 });
-      for (const x of [-6, -2, 2, 6]) sc.ekle(YG.kutu(1.4, 9, 1.6, 0.3, 1), "#0f172a", x, 13, 18.9, { kontur: 0 });
-      sc.bitir(bas);
-      const g = yapi();
-      for (const yon of [-1, 1]) g.ekle(YG.kutu(7, 8, 1.4, 0.4, 1), cyan, yon * 7, 24, 18.6, { kontur: 0 });   // mavi gözler
-      g.bitir(bas, 1, _isikMalzemeAl());
-    },
-    kol: () => ({ ust: metal, manset: koyuMetal, on: metal, el: acikMetal }),
-    bacak(by) {
-      by.ekle(YG.kutu(9.6, 24, 10.4, 0.35, 2), koyuMetal, 0, -11, 0);
-      by.ekle(YG.kutu(12, 7, 14.6, 0.4, 2), "#1e293b", 0, -26.5, 1.2);
-      by.ekle(YG.kutu(12.6, 2.6, 15.4, 0.4, 1), "#0f172a", 0, -29.2, 1.2, { kontur: 0 });
-      by.ekle(YG.silindir(5.4, 5.4, 10), "#94a3b8", 0, -22, 0, { s: [1, 2.4, 1], kontur: 0 });
-    },
-    silah() { return botSilahKur(); },
-  });
-  if (kod) ulkeGiydir(rig, kod);
-  return rig;
-}
-
-// Avcı anahtarı -> kurucu. kinkin için kinkinIskelet aynen kullanılır; öbürleri yumKur ile kurulur.
-const YUMUSAK_AVCI = {
-  veryi: veryiIskelet, mark: markIskelet, kent: kentIskelet, kornet: kornetIskelet, ponko: ponkoIskelet, gul: gulIskelet,
-  rani: raniIskelet, beti: betiIskelet, fanatik: fanatikIskelet, silsen: silsenIskelet, sercin: sercinIskelet,
-};
-
-// ===== AVC1: avcılar Blender'da modellenmiş GLB'lerden gelir (araclar/blender/avci_<kod>.py → www/model/avci-<kod>.glb) =====
-// Hangi avcıların GLB'si olduğu AVCI_GLB'de tek listedir: yeni model gelince yalnız ad eklenir (yükleyici, rig kurucu, kostüm hepsi ortak).
-// Yükleme eşzamansız (ac() ile başlar; deneme paketinde window.MODEL_PAKET['avci-<kod>'] ya da dosya). GLB gelene, dosya yoksa ya da
-// sözleşme eksikse kodla kurulan iskelet aynen çalışır; GLB gelince o avcının rig'leri, pişmiş duruşları ve ısınma kaydı atılır, yeniden pişer.
-// Eklem sözleşmesi (araclar/blender/avci_ortak.py): kok > kalca > govde > bas; govde > omuz* > kol* > dirsek* > el*; kalca > bacak* > diz* > bilek*.
-// Ağlar 'm_<eklem>' ve 'kontur_<eklem>'; göz düğümleri goz_sag/goz_sol; silah tutamağı 'silah_tutamak'. Kostüm: düğümün glTF extras'ında
-// kostum=N (gizli=1): yalnız o kostümde görünür. Kostüm renkleri AVCI_KOSTUM tablosundan (malzeme adı → renk; araclar/avci_kostum_uret.py
-// her avci_<kod>.py KOSTUM sözlüğünden üretir); kostüm 1 GLB'nin kendi renkleridir.
+// ===== MSH5: avcılar YALNIZ Meshy modelidir (www/model/avci-<kod>[-<n>].glb; meshy_cevir.py) =====
+// Kullanıcı kararı (4 Aralık 2026): "Sadece Meshy AI'da oluşturduğumuz karakterler olsun. Eskilerini tamamen kaldıralım."
+// Koddan kurulan iskeletler (kutulardan avcı, ülke botu giysileri) kaldırıldı. GLB henüz yüklenmediyse rig kurulmaz ve ciz() false döner:
+// çağıran (game.js drawCharacter) o avcının Meshy durağan karesini çizer. GLB yüklenemezse de kod iskeletine düşülmez.
+// Yükleme eşzamansız (ac() ile başlar; deneme paketinde window.MODEL_PAKET['avci-<kod>'] ya da dosya). GLB gelince o avcının pişmiş duruşları
+// ve ısınma kaydı atılır, yeniden pişer.
+// Eklem sözleşmesi: kok > kalca > govde > bas; govde > omuz* > kol* > dirsek* > el*; kalca > bacak* > diz* > bilek*.
+// Ağlar 'm_<eklem>' ve 'kontur_<eklem>'; göz düğümleri goz_sag/goz_sol. Meshy modeli tek baseColor dokusu taşır.
 const AVCI_GLB = { kinkin: true, veryi: true, kornet: true, mark: true, kent: true, ponko: true, gul: true, rani: true, beti: true, fanatik: true, silsen: true, sercin: true, bot: true };
-// Kostüme göre ayrı GLB (yoksa 'avci-<kod>'). Anahtar kostüm numarası (1 tabanlı). Eski Blender modeli avci-kinkin-blender artık bağlı değil
-// (kostüm düğümü/renk tablosu yolu, extras.kostum, kostümlü bir GLB gelirse yine çalışır).
-// MSH3 (4 Aralık 2026, kullanıcı kararı "C"): her kostüm ayrı Meshy modelidir (avci-<kod>-<n>; meshy_cevir.py). Burada yazılı
-// olmayan kostüm 2/3, AVCI_GLB_YALNIZ_K1'deki avcılarda kendi modeli gelene kadar kod iskeletinde kalır.
+// Kostüme göre ayrı Meshy modeli (avci-<kod>-<n>); yazılı olmayan kostüm karakterin kostüm-1 modelini kullanır
+// (bot'ta Dünya Turu ülke botları: kostüm numarası ülke sırasıdır, hepsi bot'un Meshy modeli).
 const AVCI_GLB_DOSYA = {
   kinkin: { 2: "avci-kinkin-2", 3: "avci-kinkin-3" },
   veryi: { 2: "avci-veryi-2", 3: "avci-veryi-3" },
@@ -2217,37 +752,22 @@ const AVCI_GLB_DOSYA = {
   silsen: { 2: "avci-silsen-2", 3: "avci-silsen-3" },
   sercin: { 2: "avci-sercin-2", 3: "avci-sercin-3" },
 };
-// MSH2 (4 Aralık 2026): bu avcılarda yalnız kostüm 1 Meshy modelidir (avci-<kod>; meshy_cevir.py). Öteki kostümler (bot'ta Dünya Turu ülke
-// botları) kendi Meshy modelleri gelene kadar kodla kurulan iskelette kalır: anahtar null döner, iskelet() kod yoluna düşer.
-const AVCI_GLB_YALNIZ_K1 = { veryi: true, kornet: true, mark: true, kent: true, ponko: true, gul: true, rani: true, beti: true, fanatik: true, silsen: true, sercin: true, bot: true };
-// GLB anahtarı ('avci-' öneksiz ad): _avciGlb / _avciGlbBekleyen bu anahtarla tutulur; asıl dosyanın anahtarı karakter anahtarıdır.
+// GLB anahtarı ('avci-' öneksiz ad): _avciGlb / _avciGlbBekleyen bu anahtarla tutulur; kostüm-1 modelinin anahtarı karakter anahtarıdır.
 function avciGlbAnahtar(charKey, costumeIdx) {
+  if (!AVCI_GLB[charKey]) return null;
   const d = AVCI_GLB_DOSYA[charKey] && AVCI_GLB_DOSYA[charKey][costumeIdx + 1];
-  if (d) return d.replace(/^avci-/, "");
-  if (AVCI_GLB_YALNIZ_K1[charKey] && costumeIdx > 0) return null;
-  return charKey;
+  return d ? d.replace(/^avci-/, "") : charKey;
 }
 function avciGlbAnahtarlar(charKey) {
   return [...new Set([charKey, ...Object.keys(AVCI_GLB_DOSYA[charKey] || {}).map((k) => avciGlbAnahtar(charKey, k - 1))])].filter(Boolean);
 }
-// GLB avcı boyu / kod iskeleti boyu düzeltmesi (ekranda öncekiyle aynı boy): kod iskeleti ~108, GLB Kinkin ~99 birim; ölçülen görünür boy oranı 0,84-0,94; tam 108/99 yapılsa baş çizim kutusunun üst payına (uc-avci kırpılma sınaması) değer, bu yüzden 1,05.
+// Model hazır mı (şablon yüklendi ve eklem sözleşmesi tamam)? Rig yalnız o zaman kurulur.
+function avciModelHazir(charKey, costumeIdx) {
+  const k = avciGlbAnahtar(charKey, costumeIdx);
+  return !!(k && _avciGlb.get(k));
+}
+// GLB avcı boyu düzeltmesi (eski kod iskeletinin ekran boyuyla aynı kalsın diye; ölçülen görünür boy oranı 0,84-0,94)
 const AVCI_GLB_BOY = 1.05;
-// ==== AVCI-KOSTUM-BASLA (üretilen: araclar/avci_kostum_uret.py; elle düzenleme) ====
-const AVCI_KOSTUM = {
-  beti: {"1":{"ten":"#f3c9a0","sac":"#5a3320","ust":"#d9335a","ust_acik":"#f59a62","pant":"#7a2bc0","bot":"#6d28c9","bot_metal":"#f1eef3","kemer":"#fb923c","toka":"#e8b030","kas":"#3a2010","altin":"#e8b030","bere":"#7a2bd0","bere_beyaz":"#f6f0fa","goz_iris":"#3a2316"},"2":{"ten":"#f3c9a0","sac":"#5a3320","ust":"#7a4224","ust_acik":"#e59a3a","pant":"#7a2bc0","bot":"#6d28c9","bot_metal":"#f1eef3","kemer":"#fb923c","toka":"#e8b030","kas":"#3a2010","altin":"#e8b030","bere":"#f08a12","bere_beyaz":"#f6f0fa","goz_iris":"#3a2316"},"3":{"ten":"#f3c9a0","sac":"#5a3320","ust":"#22b8dc","ust_acik":"#8fe0f2","pant":"#7a2bc0","bot":"#6d28c9","bot_metal":"#f1eef3","kemer":"#fb923c","toka":"#e8b030","kas":"#3a2010","altin":"#e8b030","bere":"#f472b6","bere_beyaz":"#f6f0fa","goz_iris":"#3a2316"}},
-  fanatik: {"1":{"ten":"#f4cba3","sac":"#33282b","ust":"#f3f0f2","ust_acik":"#dcd8de","pant":"#f1eef0","bot":"#1f1f26","bot_metal":"#f0eef2","kemer":"#131216","toka":"#c4ccd8","kas":"#1c1417","bant":"#e0262e","agiz":"#9a4a38","goz_iris":"#1a110f"},"2":{"ten":"#f4cba3","sac":"#33282b","ust":"#d92b2b","ust_acik":"#b32020","pant":"#f1eef0","bot":"#1f1f26","bot_metal":"#f0eef2","kemer":"#131216","toka":"#c4ccd8","kas":"#1c1417","bant":"#e0262e"},"3":{"ten":"#f4cba3","sac":"#e8b23a","ust":"#27304d","ust_acik":"#3a4468","pant":"#f1eef0","bot":"#1f1f26","bot_metal":"#f0eef2","kemer":"#131216","toka":"#c4ccd8","kas":"#a8741c","bant":"#e0262e","altin":"#f0b830"}},
-  gul: {"1":{"ten":"#f3c9a0","sac":"#7d4527","ust":"#d6247f","ust_acik":"#e65aa3","pant":"#7a1f4e","bot":"#5b3a2e","bot_metal":"#7d5646","kemer":"#5b3a21","toka":"#e8b030","kas":"#4a2716","altin":"#e8b030","sapka_siyah":"#2b2a33","taban":"#34211d","goz_iris":"#4a2a16"},"2":{"ten":"#f3c9a0","sac":"#7d4527","ust":"#a23be0","ust_acik":"#bb6aee","pant":"#7a1f4e","bot":"#5b3a2e","bot_metal":"#7d5646","kemer":"#5b3a21","toka":"#e8b030","kas":"#4a2716","altin":"#e8b030","sapka_siyah":"#2b2a33","taban":"#34211d","goz_iris":"#4a2a16"},"3":{"ten":"#f3c9a0","sac":"#e8a818","ust":"#f0abfc","ust_acik":"#f7c9fd","pant":"#7a1f4e","bot":"#5b3a2e","bot_metal":"#7d5646","kemer":"#5b3a21","toka":"#e8b030","kas":"#7a4a14","altin":"#e8b030","sapka_siyah":"#2b2a33","taban":"#34211d","goz_iris":"#4a2a16"}},
-  kent: {"1":{"ten":"#08080c","sac":"#1f1f1f","ust":"#2f2735","ust_acik":"#4a4057","pant":"#2a2530","bot":"#2d2832","bot_metal":"#4a475c","kemer":"#26222c","toka":"#b8bfc9","kas":"#1f1f1f","goz_beyaz":"#8a0f0f","goz_iris":"#ff2b2b","goz_bebek":"#ffd5d5","agiz":"#ffffff","taban":"#18161d","gumus":"#cbd5e1","mucevher":"#9333ea"},"2":{"ten":"#08080c","sac":"#1f1f1f","ust":"#8b1c20","ust_acik":"#b02d30","pant":"#2a2530","bot":"#2d2832"},"3":{"ten":"#08080c","sac":"#0f172a","ust":"#6b2fa8","ust_acik":"#8a55c8","pant":"#3a2860","bot":"#2d2832","kemer":"#2a1c4a"}},
-  kinkin: {"1":{"ten":"#f3c9a0","sac":"#7d4527","ust":"#2447c9","ust_acik":"#6fa8ea","pant":"#33437a","bot":"#4c4652","bot_metal":"#8d96a6","kemer":"#5b3a21","toka":"#c4ccd8","kas":"#4a2716"},"2":{"ten":"#f3c9a0","sac":"#f0a30e","ust":"#c72859","ust_acik":"#f0a818","pant":"#b52250","bot":"#513428","bot_metal":"#e59c0a","kemer":"#6a3a22","toka":"#f0b020","kas":"#7a3e12","altin":"#e8a010"},"3":{"ten":"#f3c9a0","sac":"#f8deb5","ust":"#a9650c","ust_acik":"#e5a52a","pant":"#84500e","bot":"#b26b0a","bot_metal":"#e29d22","kemer":"#c47b08","toka":"#f0c040","kas":"#6c3908","altin":"#e5a52a"}},
-  kornet: {"1":{"ten":"#f6f6f8","sac":"#ffffff","ust":"#8d2fd4","ust_acik":"#a352e2","pant":"#8228c4","bot":"#6c1fa6","bot_metal":"#6c1fa6","kemer":"#6c1fa6","toka":"#6c1fa6","kas":"#0b0b12","goz_beyaz":"#ffffff","goz_iris":"#0b0b12","goz_bebek":"#0b0b12","agiz":"#0b0b12","taban":"#4f1580","sapka":"#6d28d9","altin":"#e8b030"},"2":{"ten":"#f6f6f8","sac":"#fff7d6","ust":"#13d9a6","ust_acik":"#4be8bd","pant":"#8228c4","bot":"#6c1fa6"},"3":{"ten":"#f6f6f8","sac":"#a78bfa","ust":"#1a9ee6","ust_acik":"#4cb6f0","pant":"#8228c4","bot":"#6c1fa6","sapka":"#6d28d9","altin":"#e8b030"}},
-  mark: {"1":{"ten":"#f3c9a0","sac":"#8d5632","ust":"#4b8a3a","ust_acik":"#63a24c","sac_acik":"#a8693c","goz_iris":"#2a1a10","goz_iris2":"#6a4224","ten_koyu":"#dca27a","pant":"#6c6a72","bot":"#6a4228","bot_metal":"#9aa3af","kemer":"#7a4a2a","toka":"#b8bfc9","kas":"#4a2716","ic":"#c9d9b0","serit":"#3f7632","taban":"#3a2616","bag":"#e0b050","canta":"#7c4a1e"},"2":{"ten":"#f3c9a0","sac":"#1f2937","ust":"#2c4fe0","ust_acik":"#4a6af0","pant":"#6c6a72","bot":"#6a4228","kas":"#161616","serit":"#2540b8","ic":"#c9d0ee"},"3":{"ten":"#f3c9a0","sac":"#7c2d12","ust":"#d79a10","ust_acik":"#f0b82a","pant":"#6c6a72","bot":"#6a4228","kas":"#4a1c08","altin":"#f0b82a","serit":"#b07c08","ic":"#f0e2b0","toka":"#f0c040"}},
-  ponko: {"1":{"ten":"#f3c9a0","sac":"#4a2412","ust":"#d62f3a","ust_acik":"#e65660","pant":"#4a4048","bot":"#7b4423","bot_metal":"#a8693c","kemer":"#5c3a14","toka":"#e8b030","kas":"#3a1d0a","altin":"#e8b030","sapka":"#6e3b25","sapka_tepe":"#7d4129","sapka_bant":"#e8b030","kilif":"#8a5530","taban":"#3a2210"},"2":{"ten":"#f3c9a0","sac":"#4a2412","ust":"#ee8a1c","ust_acik":"#f7a53a","pant":"#4a4048","bot":"#7b4423","bot_metal":"#a8693c","kemer":"#5c3a14","toka":"#e8b030","kas":"#3a1d0a","altin":"#e8b030","sapka":"#6e3b25","sapka_tepe":"#7d4129","sapka_bant":"#e8b030","kilif":"#8a5530","taban":"#3a2210"},"3":{"ten":"#f3c9a0","sac":"#4a2208","ust":"#f0b818","ust_acik":"#f8d34a","pant":"#4a4048","bot":"#7b4423","bot_metal":"#a8693c","kemer":"#5c3a14","toka":"#e8b030","kas":"#3a1d0a","altin":"#e8b030","sapka":"#e59c0a","sapka_tepe":"#f0b020","sapka_bant":"#7c2d12","kilif":"#8a5530","taban":"#3a2210"}},
-  rani: {"1":{"ten":"#f3c9a0","sac":"#2a2830","ust":"#18b8a8","ust_acik":"#86dcd4","pant":"#1d6a78","bot":"#1f7f90","bot_metal":"#f1eef3","kemer":"#4a2c1a","toka":"#e8b030","kas":"#1a1a1a","altin":"#e8b030","goz_iris":"#3a2316"},"2":{"ten":"#f3c9a0","sac":"#2a2830","ust":"#8fcf1a","ust_acik":"#c8ee72","pant":"#1d6a78","bot":"#1f7f90","bot_metal":"#f1eef3","kemer":"#4a2c1a","toka":"#e8b030","kas":"#1a1a1a","altin":"#e8b030","goz_iris":"#3a2316"},"3":{"ten":"#f3c9a0","sac":"#7c3aed","ust":"#f2c40f","ust_acik":"#f9e27a","pant":"#1d6a78","bot":"#f2c01a","bot_metal":"#f1eef3","kemer":"#4a2c1a","toka":"#e8b030","kas":"#1a1a1a","altin":"#e8b030","goz_iris":"#3a2316"}},
-  sercin: {"1":{"ten":"#f4cba3","pant":"#6b3a22","bot":"#6b3d26","bot_metal":"#d9bd9c","kemer":"#5a3a22","toka":"#e8a82a","kas":"#2a1a18","agiz":"#a34a3a","goz_iris":"#2a1810","altin":"#f4a817","maske":"#f7c394","sac":"#2d2628","ust":"#d9961a","ust_acik":"#eab030"},"2":{"ten":"#f4cba3","pant":"#6b3a22","bot":"#6b3d26","bot_metal":"#d9bd9c","kemer":"#5a3a22","toka":"#e8a82a","kas":"#4a2716","agiz":"#a34a3a","goz_iris":"#2a1810","altin":"#f4a817","maske":"#f7c394","sac":"#7a3a24","ust":"#f07d2a","ust_acik":"#f6a04e"},"3":{"ten":"#f4cba3","pant":"#6b3a22","bot":"#6b3d26","bot_metal":"#d9bd9c","kemer":"#5a3a22","toka":"#f6d060","kas":"#4a2716","agiz":"#a34a3a","goz_iris":"#2a1810","altin":"#f4a817","maske":"#f7c394","sac":"#7a3a24","ust":"#eab030","ust_acik":"#f6d060"}},
-  silsen: {"1":{"ten":"#f4cba3","pant":"#4a2c25","bot":"#6a3a27","bot_metal":"#d6b896","kemer":"#5e3a22","toka":"#e8b030","kas":"#4a2716","agiz":"#a34a3a","goz_iris":"#3a2014","altin":"#f2c230","sac":"#7a3a28","ust":"#34a046","ust_acik":"#58bd66"},"2":{"ten":"#f4cba3","pant":"#4a2c25","bot":"#6a3a27","bot_metal":"#d6b896","kemer":"#5e3a22","toka":"#e8b030","kas":"#241618","agiz":"#a34a3a","goz_iris":"#3a2014","altin":"#f2c230","sac":"#2a2426","ust":"#d9283e","ust_acik":"#ee5266"},"3":{"ten":"#f4cba3","pant":"#4a2c25","bot":"#6a3a27","bot_metal":"#d6b896","kemer":"#5e3a22","toka":"#f4d56a","kas":"#4a2716","agiz":"#a34a3a","goz_iris":"#3a2014","altin":"#f2c230","sac":"#7a3a28","ust":"#e6a923","ust_acik":"#f3c95c"}},
-  veryi: {"1":{"ten":"#f3c9a0","sac":"#8a4526","ust":"#6a3820","ust_acik":"#845030","pant":"#5f7e2c","bot":"#5a3a22","bot_metal":"#9aa3af","kemer":"#5a3a20","toka":"#b8bfc9","kas":"#4a2716","ic":"#dcb274","serit":"#6e6a66","taban":"#3a2616","bag":"#d38a46","goz_iris":"#3a2112","goz_iris2":"#7a4a24","ten_koyu":"#d9a47a","sac_acik":"#a35a30"},"2":{"ten":"#f3c9a0","sac":"#1f1f1f","ust":"#1f5e1a","ust_acik":"#2f7a28","pant":"#244d1e","bot":"#3a2a20","kas":"#161616","kemer":"#6a4a22","toka":"#d4a017","altin":"#d4a017","ic":"#c9b27a","serit":"#3d5a37"},"3":{"ten":"#f3c9a0","sac":"#fbbf24","ust":"#92400e","ust_acik":"#b5651d","pant":"#3f6d24","bot":"#8a5a2a","kemer":"#6a3a14","toka":"#fbbf24","altin":"#fbbf24","kas":"#7a4a10","ic":"#dcb274"}},
-};
-// ==== AVCI-KOSTUM-BITIS ====
 const AVCI_EKLEM = ["kok", "kalca", "govde", "bas", "omuzSag", "kolSag", "dirsekSag", "elSag", "omuzSol", "kolSol", "dirsekSol", "elSol",
   "bacakSag", "dizSag", "bilekSag", "bacakSol", "dizSol", "bilekSol"];
 // Baş eğimi: GLB'de dinlenme eğimi (-0,30, eklem_don('bas')) modele pişmiştir; kliplerin başa verdiği açı (-0,25) onun ÜSTÜNE biner (net
@@ -2326,21 +846,15 @@ function avciDokuMalzeme(hid) { // Meshy dokusu: oyunun toon malzemesine (aynı 
 }
 function avciGlbIskelet(charKey, costumeIdx, gunKey) {
   const kok = _avciGlb.get(avciGlbAnahtar(charKey, costumeIdx)).clone(true);
-  const kn = costumeIdx + 1;
-  const tablo = (kn > 1 && AVCI_KOSTUM[charKey] && AVCI_KOSTUM[charKey][kn]) || {};
   kok.traverse((n) => {
-    if (n.userData.kostum !== undefined) n.visible = n.userData.kostum === kn; // kostüm eklentileri yalnız kendi kostümünde
-    else if (n.userData.gizli) n.visible = false;
     if (!n.isMesh) return;
     const ad = n.userData.malAd;
     n.material = ad === "kontur" ? avciKonturMalzeme()
-      : n.userData.malHarita ? avciDokuMalzeme(n.userData.malHarita) : toonMalzeme(tablo[ad] || n.userData.malRenk);
+      : n.userData.malHarita ? avciDokuMalzeme(n.userData.malHarita) : toonMalzeme(n.userData.malRenk);
   });
   const j = (ad) => kok.getObjectByName(ad);
   for (const ad of AVCI_EKLEM) { const e = j(ad).rotation; e.set(e.x + 0, e.y + 0, e.z + 0); } // yükleyici kuaterniyondan -0 üretebilir: +0'a çevrilir
-  const r = renkler(charKey, costumeIdx);
-  const K = KARAKTER_3D[charKey] || KARAKTER_3D.kinkin;
-  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb(charKey, K.silah ? K.silah(r, costumeIdx) : silahKur(charKey)));
+  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb(charKey, kinkinSilahKur()));
   const elSag = j("elSag");
   elSag.add(silah.grup); // kod iskeletiyle aynı: silah grubu elSag başlangıcında (kabza avuçta durur)
   // Taban noktası (ayak kilidi ölçümü): bilek altındaki düğüm, GLB'nin gerçek tabanında (dinlenme duruşunda kontur dışı ağların en alçak noktası).
@@ -2380,76 +894,24 @@ function avciGlbIskelet(charKey, costumeIdx, gunKey) {
   return rig;
 }
 
-// (karakter, kostüm) iskeleti: kok → kalca → govde → bas, govde → omuz → kol → el, kalca → bacak.
-// Ortak gövde/baş/kol/bacak burada kurulur; karaktere özel saç, başlık, kıyafet ve silah KARAKTER_3D'den gelir.
+// (karakter, kostüm) iskeleti: yalnız Meshy GLB'den. Model henüz yüklenmediyse (ya da yüklenemediyse) null: kod iskeleti YOK (MSH5).
 function iskelet(charKey, costumeIdx, gunKey) {
-  if (AVCI_GLB[charKey]) { // AVC1: GLB geldiyse rig GLB'den; gelmediyse (dosya yok, yükleniyor, sözleşme eksik) kod iskeleti yedek
-    avciGlbYukle(charKey, costumeIdx);
-    const gk = avciGlbAnahtar(charKey, costumeIdx);
-    if (gk && _avciGlb.get(gk)) {
-      try { return avciGlbIskelet(charKey, costumeIdx, gunKey); } catch (_) { _avciGlb.set(gk, null); }
-    }
+  if (!AVCI_GLB[charKey]) return null;
+  avciGlbYukle(charKey, costumeIdx);
+  const gk = avciGlbAnahtar(charKey, costumeIdx);
+  if (gk && _avciGlb.get(gk)) {
+    try { return avciGlbIskelet(charKey, costumeIdx, gunKey); } catch (_) { _avciGlb.set(gk, null); }
   }
-  if (charKey === "bot") return botIskelet(costumeIdx);
-  if (charKey === "kinkin") return kinkinIskelet(costumeIdx, gunKey);
-  if (YUMUSAK_AVCI[charKey]) return YUMUSAK_AVCI[charKey](costumeIdx, gunKey);
-  const r = renkler(charKey, costumeIdx);
-  const K = KARAKTER_3D[charKey] || KARAKTER_3D.kinkin;
-  const kolRenk = K.kolRenk ? K.kolRenk(r) : koyu(r.body, 0.2);   // kollar biraz koyu
-  const elRenk = K.elRenk ? K.elRenk(r) : r.skin;
-  const govdeRenk = K.govdeRenk ? K.govdeRenk(r) : r.body;
-  const bacakRenk = K.bacakRenk ? K.bacakRenk(r) : r.body;
-  const kalcaY = K.kalcaY || 32;
-  const kok = grup();
-  const kalca = grup(0, kalcaY, 0); kok.add(kalca);
-  const govde = grup(); kalca.add(govde);
-  if (K.govdeTemel !== false) govde.add(konturla(kutu(26, 28, 16, govdeRenk, 0, 14, 0)));
-  if (K.govde) K.govde(govde, r, costumeIdx);
-
-  const bas = grup(0, 28, 0); govde.add(bas);
-  const basRenk = K.basRenk ? K.basRenk(r) : r.skin;
-  bas.add(konturla(kutu(40, 40, 38, basRenk, 0, 20, 0)));
-  if (K.kulak !== false) for (const yon of [-1, 1]) bas.add(kutu(6, 11, 9, basRenk, yon * 21, 20, 0)); // kulaklar
-  const gozler = [];
-  if (K.yuz !== false) yuzCiz(bas, r, gozler, K.gozRenk ? K.gozRenk(r) : "#111827");
-  if (K.yuzEk) K.yuzEk(bas, r, gozler, costumeIdx);
-  if (K.sac) K.sac(bas, r, costumeIdx);
-  if (K.basAksesuar) K.basAksesuar(bas, r, costumeIdx);
-
-  const omuzSag = grup(15, 24, 0); govde.add(omuzSag);
-  const kolSag = grup(); omuzSag.add(kolSag);
-  kolSag.add(konturla(kutu(8, 21, 8, kolRenk, 0, -10, 0), 1.05));
-  const elSag = grup(0, -20, 0); kolSag.add(elSag);
-  elSag.add(kutu(9, 9, 9, elRenk, 0, -2, 0)); // sağ yumruk (silah burada)
-  const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb(charKey, K.silah ? K.silah(r, costumeIdx) : silahKur(charKey)));
-  elSag.add(silah.grup);
-
-  const omuzSol = grup(-15, 24, 0); govde.add(omuzSol);
-  const kolSol = grup(); omuzSol.add(kolSol);
-  kolSol.add(konturla(kutu(8, 21, 8, kolRenk, 0, -10, 0), 1.05));
-  const elSol = grup(0, -20, 0); kolSol.add(elSol);
-  elSol.add(kutu(9, 9, 9, elRenk, 0, -2, 0)); // öbür yumruk
-
-  const bacakSag = grup(7, 0, 0); kalca.add(bacakSag); bacakCiz(bacakSag, bacakRenk, K, r);
-  const bacakSol = grup(-7, 0, 0); kalca.add(bacakSol); bacakCiz(bacakSol, bacakRenk, K, r);
-
-  return {
-    kok, kalca, govde, bas, gozler, namlu: silah.namlu,
-    omuzSag, kolSag, elSag, omuzSol, kolSol, elSol, bacakSag, bacakSol,
-    silahGrup: silah.grup,
-    silahOk: silah.ok || null,
-    silahAci: silah.dinlen !== undefined ? { dinlen: silah.dinlen, nisan: silah.nisan || 0 } : null,
-    silahDunya: silah.silahDunya || null, // dünya ekseninde istenen silah açısı (kol dönüşünü telafi eder)
-  };
+  return null;
 }
-
-
 
 function rigAl(charKey, costumeIdx, gunKey) {
   const k = `${charKey}|${costumeIdx}|${gunKey || ""}`;
   let rig = rigler.get(k);
   if (!rig) {
-    rig = iskelet(charKey, costumeIdx, gunKey); bacakOlc(rig); klipBagla(charKey, rig); rigler.set(k, rig);
+    rig = iskelet(charKey, costumeIdx, gunKey);
+    if (!rig) return null; // MSH5: Meshy modeli hazır değil; kod iskeleti yok
+    bacakOlc(rig); klipBagla(charKey, rig); rigler.set(k, rig);
     if (charKey === "bot" && costumeIdx > 0) ulkeRigSiniri(k);
   } else if (charKey === "bot" && costumeIdx > 0) { // LRU: son kullanılan sona
     const i = _ulkeRigSira.indexOf(k);
@@ -2486,7 +948,7 @@ function ulkeBotHazirla(kod) {
   const no = ulkeBotNo(kod);
   if (!no) return false;
   try {
-    rigAl("bot", no, "");
+    if (!rigAl("bot", no, "")) return false;
     if (!cevrimici()) {
       const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu("bot", 0)) || { ust: -40, alt: 46 };
       rolAta("bot", "bot", no, "", 160, 0.62, kk, dirAl(0.5), false);
@@ -3142,6 +1604,7 @@ function isinmaSogukAdim(g) {
   const rigVar = rigler.has(`${g.charKey}|${g.costumeIdx}|${g.gunKey || ""}`);
   if (rigVar && _derlendi) return -1;
   const rig = rigAl(g.charKey, g.costumeIdx, g.gunKey);
+  if (!rig) return -1;
   if (!rigVar) return performance.now() - bas; // iskelet bu karenin işi
   if (aktifRig !== rig) {
     if (aktifRig) sahne.remove(aktifRig.kok);
@@ -3219,6 +1682,8 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
 // Isınma kümesi: oyunda görülen bütün duruşlar; 16 yön × (yürüme 8 + boşta 4, nişanlı ve nişansız) + ateş 2 = 416.
 // Sıra: önce bakılan yön ve iki yanındaki ikişer yön, o nişan durumuyla; kalanlar yön yakınlığına göre.
 function isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir) {
+  avciGlbYukle(charKey, costumeIdx);
+  if (!avciModelHazir(charKey, costumeIdx)) return; // MSH5: Meshy modeli gelmeden ısınma kurulmaz (gelince avciGlbGecis kaydı sıfırlar)
   const grup = grupYap(charKey, costumeIdx, gunKey);
   if (_isinmaBasladi.has(grup)) return;
   _isinmaBasladi.add(grup);
@@ -3416,6 +1881,7 @@ function menuIsinma() {
 
 // UC3K: eksik duruşu yinelemeden ısınma kuyruğuna al.
 function hafifIste(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk) {
+  if (!avciModelHazir(charKey, costumeIdx)) return;
   const grup = grupYap(charKey, costumeIdx, gunKey);
   if (_onbellek.has(anahtarYap(charKey, costumeIdx, gunKey, dir, poz, nisan, kare, boyut))) return;
   if (_isinmaKuyruk.some((g) => g.grup === grup && g.dir === dir && g.poz === poz && g.kare === kare && g.nisan === !!nisan && g.boyut === boyut)) return;
@@ -3558,6 +2024,8 @@ function ciz(ctx, o) {
   const charKey = secenek.charKey || "kinkin";
   let costumeIdx = secenek.costumeIdx || 0;
   if (charKey === "bot" && secenek.ulke) costumeIdx = ulkeBotNo(secenek.ulke) || costumeIdx; // KAR3: Dünya Turu botu
+  avciGlbYukle(charKey, costumeIdx);
+  if (!avciModelHazir(charKey, costumeIdx)) return false; // MSH5: Meshy modeli yüklenene dek çağıran durağan Meshy karesini çizer
   const size = Number.isFinite(secenek.size) ? secenek.size : 70;
   const s = size / 100;
   const x = secenek.x || 0, y = secenek.y || 0;
@@ -3576,7 +2044,9 @@ function ciz(ctx, o) {
     const adim = Math.min(Math.abs(fark), 12 * dt) * Math.sign(fark);
     d.aci += adim;
   }
-  if (!onizleme) return oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi);
+  if (!onizleme) {
+    try { return oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi); } catch (_) { return false; } // rig kurulamadıysa (model geçersiz) durağan kare
+  }
 
   // Önizleme: eski canlı yol (en çok 20 fps), aradaki karelerde son görüntü basılır.
   const yuru = !!secenek.yuruyor || (secenek.walkPhase || 0) > 0;
@@ -3788,7 +2258,6 @@ const api = {
   adimDevir,
   adimBilgi,
   ulkeBotHazirla,
-  ulkeBotTablo: ULKE_BOT,
   ulkeBotNo,
   _test: {
     tahminAyarla: (ms) => { _pisirmeTahminMs = ms; },
@@ -3837,6 +2306,19 @@ const api = {
       const c = modelPise(charKey, costumeIdx || 0, gunKey || "", dir, poz, kare, !!nisan, boyut || 192, 0.7, kk, true);
       return { png: c.canvas.toDataURL("image/png"), ayakX: c.ayakX, altPx: c.altPx, olcek: c.olcek, boyut: c.boyut, tabanSag: c.tabanSag, tabanSol: c.tabanSol };
     },
+    // MSH5: araclar/meshy_kare.mjs durağan Meshy karesi için: varsayılan duruş (bekleme, nişansız, imza silahı, bakış 0,5), kırpılmış saydam kare
+    // ve yerleşim ölçüleri (gorsel.js meshyKareCiz bunlarla çizer). Model ve imza silah GLB'si yüklenmiş olmalı.
+    meshyKare: (charKey, costumeIdx, boyut) => {
+      const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 };
+      const c = modelPise(charKey, costumeIdx || 0, "", dirAl(0.5), "idle", 0, false, boyut || 512, 0.7, kk, false);
+      // Namlu: 3D yolda mermi doğum noktası atış duruşunun (shoot, kare 1, nişanlı, sağa bakış) namlu ucudur (namluKonum); 3D yokken de aynı nokta
+      const a = modelPise(charKey, costumeIdx || 0, "", dirAl(Math.PI / 2), "shoot", 1, true, boyut || 512, 0.7, kk, false);
+      return { png: c.canvas.toDataURL("image/png"), ayakX: c.ayakX, altPx: c.altPx, izH: c.izH, ox: c.ox, oy: c.oy, w: c.w, h: c.h, boyut: c.boyut,
+        namluX: a.ox + a.namluX0 - a.ayakX, namluY: a.oy + a.namluY0 - a.altPx };
+    },
+    modelAnahtar: (charKey, costumeIdx) => avciGlbAnahtar(charKey, costumeIdx || 0),
+    modelHazir: (charKey, costumeIdx) => avciModelHazir(charKey, costumeIdx || 0),
+    silahBekle: () => Promise.all([..._glbBekleyen.values()]),
     ilkOyunCiz: (ms) => { _ilkOyunCizMs = Number(ms) || 0; },
     // Modelin parça ve üçgen sayısı (kontur kabukları dahil); başarım karşılaştırması için.
     // Mesh başına üçgen listesi (hata ayıklama): eklem yolu ve kontur kabuğu işareti
@@ -3870,7 +2352,6 @@ const api = {
       yuklenen: [..._avciGlb].filter((e) => e[1]).map((e) => e[0]),
       yedek: [..._avciGlb].filter((e) => !e[1]).map((e) => e[0]),
       bekleyen: [..._avciGlbBekleyen.keys()].filter((k) => !_avciGlb.has(k)),
-      kostumTablo: AVCI_KOSTUM,
     }),
     avciGlbBekle: (k) => Promise.all(avciGlbAnahtarlar(k).map((a) => _avciGlbBekleyen.get(a) || Promise.resolve())),
     // SLH1: GLB silah durumu (yüklenen/yedekte kalan anahtarlar, iskeletlere uygulanan silah sayısı)
@@ -3950,7 +2431,6 @@ const api = {
     // NML1: avcının çizilen (yumuşatılmış) bakış açısı
     aciOku: (kimlik) => { const d = durumlar.get(kimlik); return d ? d.aci : null; },
     ulkeRigler: () => _ulkeRigSira.slice(),
-    ulkeBotAksesuar: (kod) => { const r = rigAl("bot", ulkeBotNo(kod), ""); return { ulke: r.ulke || null, bas: r.bas.children.length, govde: r.govde.children.length, omuzSag: r.omuzSag.children.length }; },
     modelSay: (charKey, costumeIdx, gunKey) => {
       const o = { parca: 0, ucgen: 0, geo: new Set(), malzeme: new Set() };
       rigAl(charKey, costumeIdx || 0, gunKey || "").kok.traverse((m) => {

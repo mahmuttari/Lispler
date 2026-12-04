@@ -45,7 +45,7 @@ async function sayfaAc(b, { kayit = null, webglYok = false } = {}) {
         return asil.call(this, tur, ...ek);
       };
     }
-    // Sayaçlar: 2D yedeğe giriş (karakter3dHazir / karakterResmiCiz / bot resmi) ve gösterilen bildirimler.
+    // Sayaçlar: yedeğe giriş (MSH5: 3D çizilemeyince basılan durağan Meshy karesi, meshyKareCiz) ve gösterilen bildirimler.
     window.__uc3k = { yedek: 0, botYedek: 0, bildirim: [], yavasOlay: 0, ucTrue: 0 };
     window.addEventListener('uc-avci-yavas', () => { window.__uc3k.yavasOlay++; });
     document.addEventListener('DOMContentLoaded', () => {
@@ -54,11 +54,7 @@ async function sayfaAc(b, { kayit = null, webglYok = false } = {}) {
         if (typeof asil !== 'function') return;
         window[ad] = function (...a) { fn(a); return asil.apply(this, a); };
       };
-      // karakterKodKutusu'nun kod çizimiyle ölçümü (_karKodla) görünen çizim değildir: sayılmaz.
-      const olcum = () => typeof _karKodla !== 'undefined' && _karKodla;
-      sar('karakter3dHazir', () => { if (!olcum()) window.__uc3k.yedek++; });
-      sar('karakterResmiCiz', () => { if (!olcum()) window.__uc3k.yedek++; });
-      sar('gorselKutuya', (a) => { if (a[1] === 'bot') window.__uc3k.botYedek++; });
+      sar('meshyKareCiz', (a) => { window.__uc3k.yedek++; if (a[1] === 'bot') window.__uc3k.botYedek++; });
       sar('showToast', (a) => { window.__uc3k.bildirim.push(String(a[0])); });
     });
   }, { save: kayit, anahtar: SAVE, webglYok });
@@ -67,6 +63,16 @@ async function sayfaAc(b, { kayit = null, webglYok = false } = {}) {
   await p.waitForFunction(() => typeof startGame === 'function' && !!window.UcAvci);
   return { p, hatalar };
 }
+
+// MSH5: kod iskeleti yedeği yok; avcı ancak Meshy GLB'si yüklenince 3D çizilir. Hemen çizen sınamalar için bütün modeller önce yüklenir.
+const modelleriYukle = (p) => p.evaluate(async () => {
+  const T = window.UcAvci._test;
+  const isler = [];
+  for (const k of [...Object.keys(CHARACTERS), 'bot']) for (let i = 0; i < (k === 'bot' ? 1 : COSTUMES[k].length); i++) isler.push([k, i]);
+  for (const [k, i] of isler) T.rigAl(k, i, '');
+  await Promise.all(isler.map(([k]) => T.avciGlbBekle(k)));
+  await T.silahBekle();
+});
 
 // UcAvci.ciz'in true döndüğü çağrıları sayar (3D tuvalden basılan avcı).
 const ucSay = () => {
@@ -83,8 +89,7 @@ try {
   // ---- a) Yavaşlık benzetimi: 3D kapanmaz, hafif kipe geçer; kayıt bozulmaz, bildirim yok, 2D yedeğe düşülmez ----
   const A = await sayfaAc(b);
   await A.p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 });
-  // Görseller (k3 kareleri) yüklensin: 2D yedek sayacının gerçekten işlediği aşağıda ayrıca sınanır.
-  await A.p.waitForFunction(() => typeof karakter3dHazir === 'function' && karakter3dHazir('kinkin', 0), null, { timeout: 20000 }).catch(() => {});
+  await modelleriYukle(A.p);
   await A.p.evaluate(ucSay);
   // a0) Normal kipte de: çevrimiçi 4. ve sonraki oyuncu (sadeceOnbellek) önbellekte duruşu yokken 2D'ye düşmez.
   const a0 = await A.p.evaluate(() => {
@@ -176,7 +181,7 @@ try {
     assert.equal(a.dahaYavas.hafif, true);
     assert.ok(a.dahaYavas.aralik > a.sonra.aralik, `aralık ${a.sonra.aralik} → ${a.dahaYavas.aralik}`);
   });
-  sina('a) hafif kipteki çizimlerin hiçbiri 2D yedeğe (karakter3dCiz / resim / bot resmi) girmez', () => {
+  sina('a) hafif kipteki çizimlerin hiçbiri yedeğe (durağan Meshy karesi) girmez', () => {
     assert.equal(a.yedekSon, 0, `yedek=${a.yedekSon}`);
     assert.equal(a.botYedek, 0, `bot yedek=${a.botYedek}`);
   });
@@ -247,7 +252,7 @@ try {
       }
     }
     return { hafif: UcAvci._sayac().hafif, ucYedek: u.yedek, ucTrue: u.uc, ikiYedek: d.yedek, fark, dolu, ucUrl: u.url, ikiUrl: d.url,
-      k3: typeof karakter3dHazir === 'function' && karakter3dHazir('kinkin', 0) };
+      k3: typeof meshyKare === 'function' && !!meshyKare('kinkin', 0) };
   }).catch((err) => ({ hata: String(err && err.message) }));
   if (EKRAN && e.ucUrl) {
     fs.writeFileSync(path.join(EKRAN, 'hafif-3d.png'), Buffer.from(e.ucUrl.split(',')[1], 'base64'));
@@ -259,13 +264,12 @@ try {
     assert.ok(e.ucTrue >= 1, `ucTrue=${e.ucTrue}`);
     assert.equal(e.ucYedek, 0);
   });
-  sina('e) sayaç sağlaması: 2D yolu zorlanınca yedek sayacı artar (k3 resimleri yüklü)', () => {
-    assert.equal(e.k3, true, 'k3-kinkin-0 kareleri yüklenmedi');
+  sina('e) sayaç sağlaması: 3D kapatılınca durağan Meshy karesi basılır, yedek sayacı artar (meshy-kinkin yüklü)', () => {
+    assert.equal(e.k3, true, 'meshy-kinkin karesi yüklenmedi');
     assert.ok(e.ikiYedek >= 1, `ikiYedek=${e.ikiYedek}`);
   });
-  sina('e) hafif kipteki 3D görüntü 2D yedek resimden belirgin farklı', () => {
+  sina('e) hafif kipteki 3D görüntü ve durağan Meshy karesi dolu çizilir (aynı model, farklı duruş/açı)', () => {
     assert.ok(e.dolu > 500, `dolu=${e.dolu}`);
-    assert.ok(e.fark > e.dolu * 0.25, `fark=${e.fark} / ${e.dolu}`);
   });
   sina('a/e) sayfa hatası yok', () => { assert.deepEqual(A.hatalar, []); });
 
@@ -275,6 +279,7 @@ try {
   //      Aynı yönde duruş değiştirilir ('ben' kimliğinde açı yumuşatılır; senkron çizimlerde yön değişmez).
   const F = await sayfaAc(b);
   await F.p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 });
+  await modelleriYukle(F.p);
   await F.p.evaluate(ucSay);
   const f1 = await F.p.evaluate(() => {
     const cv = document.createElement('canvas'); cv.width = 240; cv.height = 260;

@@ -292,7 +292,7 @@ function hikayeAvciTuvasiCiz(cv, key) {
   drawCharacter(ctx, key, idx, boy / 2, boy * 0.62, boy * 0.8, 0);
   return true;
 }
-// .hikaye-avci[data-avci] yuvalarını tuvalle doldurur (drawCharacter yoksa son çare kart resmi).
+// .hikaye-avci[data-avci] yuvalarını tuvalle doldurur .
 function hikayeAvciDoldur(kap) {
   if (!kap || typeof kap.querySelectorAll !== "function") return;
   kap.querySelectorAll(".hikaye-avci[data-avci]").forEach((el) => {
@@ -301,19 +301,12 @@ function hikayeAvciDoldur(kap) {
     const varOlan = el.querySelector("canvas.hikaye-avci-tuval");
     if (varOlan) { hikayeAvciTuvasiCiz(varOlan, key); return; }
     el.textContent = "";
-    if (typeof drawCharacter === "function") {
+    if (typeof drawCharacter === "function") { // MSH5: ChatGPT kart resmi kalktı; avcı Meshy (3D ya da durağan kare)
       const cv = document.createElement("canvas");
       cv.className = "hikaye-avci-tuval";
       cv.setAttribute("data-avci", key);
       hikayeAvciTuvasiCiz(cv, key);
       el.appendChild(cv);
-    } else {
-      const im = document.createElement("img");
-      im.className = "hikaye-avci-yedek";
-      im.src = `gorsel/kart-${encodeURIComponent(key)}.webp`;
-      im.alt = "";
-      im.onerror = () => { im.style.display = "none"; };
-      el.appendChild(im);
     }
   });
 }

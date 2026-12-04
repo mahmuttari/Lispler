@@ -91,6 +91,14 @@ try {
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForFunction(() => window.UcAvci && window.UcAvci.hazir === true, null, { timeout: 20000 });
 
+  // MSH5: kod iskeleti yedeği yok; rig'ler GLB yüklenince kurulur. Önce bütün modelleri iste ve yüklenmelerini bekle.
+  await p.evaluate(async () => {
+    const T = window.UcAvci._test;
+    const tum = ['kinkin', 'veryi', 'mark', 'kent', 'kornet', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin', 'bot'];
+    for (const ad of tum) T.rigAl(ad, 0, '');
+    await Promise.all(tum.map((ad) => T.avciGlbBekle(ad)));
+    await T.silahBekle();
+  });
   const o = await p.evaluate(() => {
     const T = window.UcAvci._test;
     const out = { kareSay: {}, ayak: {}, rig: {} };
@@ -160,7 +168,7 @@ try {
     assert.ok(Math.max(...xs) - Math.min(...xs) > 1, 'kalça yalpası yok');
   });
   // MSH2: öbür 12 avcı da Meshy GLB'si gelince dirsek/diz eklemli rig'e geçer (eklem sözleşmesi), ama zengin klip yalnız Kinkin'de
-  sina('öbür avcılarda klip yok; dirsek ve diz yalnız GLB rig\'inde (kod iskeletinde yok); Kinkin\'de bayrak açıkken klip var', () => {
+  sina('öbür avcılarda klip yok; dirsek ve diz GLB rig\'inde (kod iskeleti yok); Kinkin\'de bayrak açıkken klip var', () => {
     for (const r of o.rig.diger) { assert.equal(r.klip, false, r.ad + ' klip'); assert.equal(r.dirsek, r.glb, r.ad + ' dirsek'); assert.equal(r.diz, r.glb, r.ad + ' diz'); }
     assert.deepEqual(o.rig.kinkin, { klip: true, dirsek: true, diz: true, bilek: true });
   });

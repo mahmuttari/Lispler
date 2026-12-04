@@ -604,7 +604,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.26.3";
+const APP_VERSION = "3.27.0";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -625,6 +625,18 @@ const UPDATE_NOTES = {
   // 3.24.1 (kullanıcı, 1 Aralık: "Bu hâliyle tekrar yayınla"): MEN4 menü avcısı kaidede, ışığın içinde
   // 3.25.0 (kullanıcı, 2 Aralık: "Tüm işler bitince yayınla"): bombardıman balonu, ülkeye özel hayalet/bot/yuva/donatı,
   // boss vuruşları, kodla patlama ve soğuyan iz, ElevenLabs ses efektleri, menü düzeni, akıcılık
+  // 3.27.0 (kullanıcı, 3 Aralık: "Google play"; tam sınama temiz çıkınca): 10 araç ve uçan araçlar (ARC1-7), karakter 3D silahları,
+  // imza ve süper atış (SLH2/SLH3), boss dengesi (BOS5), akıcı lav/ateş/su ve hareketli canlılar (LAV2/LAV3, CAN1), düğme yerleşimi
+  // (DUG1: sağ/sol el), yenilenen ülke müzikleri, menü düğmeleri ve giriş posteri; mağaza notu aynı satırlar (≤ 500)
+  "3.27.0": [
+    t("🚜 Yeni: 10 araç! Tank, ışık cipi, vakum kamyonu, robot, hoverkraft ve sepetli motor."),
+    t("🚁 4. bölümden sonra uçan araçlar: helikopter, zeplin, jet çanta ve uçan halı."),
+    t("🔫 Her karaktere özel 3D silah, imza atış ve 3 kademeli süper atış."),
+    t("👹 Boss'lar evre kalkanı ve öfkeyle daha zorlu; araçlar yalnız vuruldukça yıpranır."),
+    t("🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler."),
+    t("🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı."),
+    t("🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri."),
+  ],
   // 3.26.3 (kullanıcı, 3 Aralık: "İşlemler bitince direkt yayınla"): SFX3 bomba düşüşü/patlama perdesi, hayalet atış sesleri, altın çın çın;
   // FSK1 gerçekçi ince havai fişek; notlar 3.26.0 ile aynı (mağaza notu 500 sınırında)
   "3.26.3": [

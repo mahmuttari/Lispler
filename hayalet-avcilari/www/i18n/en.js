@@ -1827,6 +1827,14 @@ I18N.en = {
   "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 Country elite ghosts, a dressed-up 3D bot and 3D weapons.",
   "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 Slower balloon, more bombs, ground-scattering explosions, chest effects.",
   "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 Lively ghost faces, a smarter bot, a clearer coin sound, new music for Türkiye.",
+  // 3.27.0 sürüm notu
+  "🚜 Yeni: 10 araç! Tank, ışık cipi, vakum kamyonu, robot, hoverkraft ve sepetli motor.": "🚜 New: 10 vehicles! Tank, light jeep, vacuum truck, robot, hovercraft and sidecar bike.",
+  "🚁 4. bölümden sonra uçan araçlar: helikopter, zeplin, jet çanta ve uçan halı.": "🚁 Flying vehicles from level 4: helicopter, blimp, jetpack and magic carpet.",
+  "🔫 Her karaktere özel 3D silah, imza atış ve 3 kademeli süper atış.": "🔫 Every hunter gets a 3D weapon, signature shot and 3-tier super shot.",
+  "👹 Boss'lar evre kalkanı ve öfkeyle daha zorlu; araçlar yalnız vuruldukça yıpranır.": "👹 Tougher bosses with phase shields and rage; vehicles only wear down when hit.",
+  "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Smooth lava, fire and water; lively creatures, new sounds.",
+  "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Move and resize buttons: right- and left-hand presets.",
+  "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 New country music, menu buttons and a title poster.",
   // ARC1: tank
   "Bin": "Board",
   "İn": "Exit",

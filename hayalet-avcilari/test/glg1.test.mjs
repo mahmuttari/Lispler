@@ -86,7 +86,7 @@ try {
       const eskiHazir = window.UcAvci ? UcAvci.hazir : false;
       if (window.UcAvci) UcAvci.hazir = !!uc;
       const karakterler = ['kinkin', 'veriyi', 'kornet', 'ponko'];
-      const durumlar = karakterler.map((k) => [k, 0]).concat([['ponko', 2]]);
+      const durumlar = karakterler.map((k) => [k, 0]).concat([['ponko', 2], ['kinkin', 1]]); // kinkin/0 Meshy GLB, kinkin/1 Blender GLB
       const sonuc = [];
       for (const [k, ci] of durumlar) {
         let kayit, geri;
@@ -112,8 +112,9 @@ try {
   if (a3.atlandi) sonuclar.push(`- (a) 3D atlandı: ${a3.atlandi}`);
   else sina('(a) 3D: ayak tabanı ile temas gölgesi <= 2 px, yatay <= 3 px', () => {
     for (const q of a3.sonuc) {
-      assert.ok(Math.abs(q.fark) <= 2, `${q.k}/${q.ci}: dikey ${q.fark}`);
-      assert.ok(Math.abs(q.xfark) <= 3, `${q.k}/${q.ci}: yatay ${q.xfark}`);
+      const hepsi = a3.sonuc.filter((s) => s.k === q.k && s.ci === q.ci).map((s) => `${s.fark}/${s.xfark}`).join(' ');
+      assert.ok(Math.abs(q.fark) <= 2, `${q.k}/${q.ci}: dikey ${q.fark} (dikey/yatay her ölçüm: ${hepsi})`);
+      assert.ok(Math.abs(q.xfark) <= 3, `${q.k}/${q.ci}: yatay ${q.xfark} (dikey/yatay her ölçüm: ${hepsi})`);
     }
   });
   if (a3.atlandi) { /* 3D ölçülemedi */ }

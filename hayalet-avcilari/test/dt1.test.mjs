@@ -86,7 +86,8 @@ try {
       const ad = x.drawImage.bind(x);
       x.drawImage = (im, ...a) => {
         const m = x.getTransform();
-        const sw = im.naturalWidth || im.width || 0, sh = im.naturalHeight || im.height || 0;
+        // 9 değişkenli çağrıda kaynak dikdörtgeni (LAV3b: sallanan bayrak şeritleri), yoksa resmin tamamı
+        const sw = a.length >= 8 ? a[2] : (im.naturalWidth || im.width || 0), sh = a.length >= 8 ? a[3] : (im.naturalHeight || im.height || 0);
         const dw = a.length >= 8 ? a[6] : a[2], dh = a.length >= 8 ? a[7] : a[3];
         ims.push({ src: im.src || '', sw, sh, dw, dh, b: m.b, c: m.c });
         if (im.src) srcs.push(im.src);

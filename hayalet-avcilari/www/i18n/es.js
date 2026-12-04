@@ -1827,6 +1827,14 @@ I18N.es = {
   "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 Fantasmas élite de cada país, bot 3D con atuendo y armas 3D.",
   "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 Globo más lento, más bombas, explosiones que levantan el suelo, efectos de cofres.",
   "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 Caras de fantasma con vida, bot más listo, sonido de moneda más claro, música nueva de Turquía.",
+  // 3.27.0 sürüm notu
+  "🚜 Yeni: 10 araç! Tank, ışık cipi, vakum kamyonu, robot, hoverkraft ve sepetli motor.": "🚜 ¡Nuevo: 10 vehículos! Tanque, jeep, camión aspiradora, robot, aerodeslizador y moto con sidecar.",
+  "🚁 4. bölümden sonra uçan araçlar: helikopter, zeplin, jet çanta ve uçan halı.": "🚁 Vehículos voladores desde el nivel 4: helicóptero, zepelín, mochila jet y alfombra mágica.",
+  "🔫 Her karaktere özel 3D silah, imza atış ve 3 kademeli süper atış.": "🔫 Armas 3D únicas y superdisparos de 3 niveles para cada cazador.",
+  "👹 Boss'lar evre kalkanı ve öfkeyle daha zorlu; araçlar yalnız vuruldukça yıpranır.": "👹 Jefes más duros con escudos y furia; los vehículos solo se gastan con golpes.",
+  "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Lava, fuego y agua fluidos; criaturas vivas.",
+  "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Mueve y ajusta los botones: modo diestro y zurdo.",
+  "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 Música nueva, nuevos botones y póster de inicio.",
   // ARC1: tank
   "Bin": "Subir",
   "İn": "Salir",

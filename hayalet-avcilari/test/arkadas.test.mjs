@@ -265,7 +265,8 @@ try {
     const e = document.querySelector(`#arkadas-liste [data-uid="${u}"] .arkadas-ad`);
     return !!e && e.textContent === ad;
   }, [bora, KOTU], 5000);
-  const imgYok = await C.p.evaluate(() => document.querySelectorAll('#screen-friends img').length === 0);
+  // MEN8: ⬅ Geri düğmesinin ui-simge resmi oyunun kendi resmidir; adın içinden gelen img (src="x") ya da listede img aranır
+  const imgYok = await C.p.evaluate(() => document.querySelectorAll('#arkadas-liste img, #screen-friends img[src="x"]').length === 0);
   await B.p.evaluate(() => { save.playerName = 'Bora'; durumumuYaz(); });
   sina('adında HTML olan arkadaş listede düz metin görünür', () => {
     assert.ok(duzMetin, 'ad düz metin olarak görünmedi');

@@ -76,7 +76,8 @@ try {
           const s = iz.get(g);
           if (!game.ghosts.includes(g)) return;
           const adim = Math.hypot(g.x - onc[k][0], g.y - onc[k][1]);
-          if (adim > Math.max(g.speed, 60) * dt * 3 + 6) s.zipla = Math.max(s.zipla, adim);
+          // Patlama savurması (PTL2, g.itme: ör. ATS1 hayalet dinamiti) tasarım gereği ilk karelerde hızlı iter; ışınlanma sayılmaz
+          if (!g.itme && adim > Math.max(g.speed, 60) * dt * 3 + 6) s.zipla = Math.max(s.zipla, adim);
           if (g._suzul) s.suzul += dt;
           const dp = Math.hypot(g.x - game.player.x, g.y - game.player.y);
           if (s.yakinT < 0 && dp < s.d0 - 50) s.yakinT = (i + 1) * dt;

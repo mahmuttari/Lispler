@@ -1737,7 +1737,9 @@ function yolculukBayrakCiz(ctx, anahtar, x, y, w, h, t, faz) {
   const N = 14, sh = kh / N, dsh = dh / N;
   for (let i = 0; i < N; i++) {
     const oran = (i + 0.5) / N, kay = bayrakKayma(t, faz, oran, dw * 0.055);
-    ctx.drawImage(im, 0, i * sh, kw, sh + 0.5, dx + kay, dy + i * dsh, dw, dsh + 0.5);
+    // şeritler 0,5 ekran pikseli bindirilir (ek yeri görünmesin); kaynakta aynı oranda bindirilir ki resim basılmasın
+    const pd = i < N - 1 ? 0.5 : 0, ps = pd * sh / dsh;
+    ctx.drawImage(im, 0, i * sh, kw, sh + ps, dx + kay, dy + i * dsh, dw, dsh + pd);
   }
   return true;
 }

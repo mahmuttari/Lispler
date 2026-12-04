@@ -42,7 +42,7 @@ try {
       const cv = document.createElement('canvas'); cv.width = cv.height = 220;
       const x = cv.getContext('2d');
       let say = 0, rot = 0; const scale = [];
-      const ad = x.drawImage.bind(x); x.drawImage = (...a) => { say++; return ad(...a); };
+      const ad = x.drawImage.bind(x); x.drawImage = (...a) => { if (a[0] && a[0].src) say++; return ad(...a); }; // yalnız resim (src); önceden çizilmiş tuval (ATS2 parlaması) sayılmaz
       const ar = x.rotate.bind(x); x.rotate = (a) => { rot++; return ar(a); };
       const asc = x.scale.bind(x); x.scale = (a, c) => { scale.push([a, c]); return asc(a, c); };
       fn(x);

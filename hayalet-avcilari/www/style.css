@@ -3201,7 +3201,7 @@ body.is-tablet .pause-btn svg { width: 20px; height: 20px; }
 .inv-btn .inv-badge { width: 22px; height: 22px; font-size: 12px; }
 .inv-panel { bottom: calc(106px + var(--alt)); }
 .harita-cip { width: 54px; height: 30px; }
-.harita-cip::after { inset: -7px -5px; }
+.harita-cip::after { inset: -8px -5px; } /* kenarlık (1px) dolgu kutusunu daraltır: 28 + 16 = 44 px dokunma */
 .harita-cip-tuval { width: 24px; height: 16px; }
 @media (orientation: landscape) and (min-width: 700px) {
   .weapon-bar { --kn-slot: 50px; }

@@ -1827,6 +1827,14 @@ I18N.hi = {
   "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 हर देश के खास भूत, सजा 3D बॉट और 3D हथियार।",
   "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 धीमा गुब्बारा, ज़्यादा बम, ज़मीन उछालते धमाके, संदूक प्रभाव।",
   "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 जीवंत भूत चेहरे, समझदार बॉट, साफ़ सिक्का आवाज़, तुर्किये का नया संगीत।",
+  // 3.27.0 sürüm notu
+  "🚜 Yeni: 10 araç! Tank, ışık cipi, vakum kamyonu, robot, hoverkraft ve sepetli motor.": "🚜 नया: 10 वाहन! टैंक, लाइट जीप, वैक्यूम ट्रक, चलने वाला रोबोट, होवरक्राफ्ट और साइडकार बाइक।",
+  "🚁 4. bölümden sonra uçan araçlar: helikopter, zeplin, jet çanta ve uçan halı.": "🚁 लेवल 4 से उड़ने वाले वाहन: हेलिकॉप्टर, ज़ेपेलिन, जेटपैक और उड़ता कालीन।",
+  "🔫 Her karaktere özel 3D silah, imza atış ve 3 kademeli süper atış.": "🔫 हर शिकारी के लिए अनोखे 3D हथियार, खास शॉट और 3 स्तर के सुपर शॉट।",
+  "👹 Boss'lar evre kalkanı ve öfkeyle daha zorlu; araçlar yalnız vuruldukça yıpranır.": "👹 फेज़ ढाल और गुस्से के साथ कठिन बॉस; वाहन सिर्फ़ चोट लगने पर घिसते हैं।",
+  "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 बहता लावा, आग और पानी; जीवंत जीव, नाज़ुक आतिशबाज़ी, नई आवाज़ें।",
+  "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 बटन खिसकाएँ और आकार बदलें: दाएँ और बाएँ हाथ के प्रीसेट।",
+  "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 नया देशी संगीत, नए मेन्यू बटन और शुरुआती पोस्टर।",
   // ARC1: tank
   "Bin": "चढ़ें",
   "İn": "उतरें",

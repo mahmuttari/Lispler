@@ -298,20 +298,20 @@ try {
     });
     sina('erken bölümler değişmedi', () => {
       // L1: [32,52] -> max ≤ 52, min ≥ 32 (ateş eden yok)
-      assert.ok(r.L1.max <= 52 + 1e-6);
-      assert.ok(r.L1.min >= 32);
+      assert.ok(r.L1.max <= 52 + 1e-6, JSON.stringify(r));
+      assert.ok(r.L1.min >= 32, JSON.stringify(r));
       // L2: [30,50]
-      assert.ok(r.L2.max <= 50 + 1e-6);
-      assert.ok(r.L2.min >= 30);
+      assert.ok(r.L2.max <= 50 + 1e-6, JSON.stringify(r));
+      assert.ok(r.L2.min >= 30, JSON.stringify(r));
       // L3: [26,46]
-      assert.ok(r.L3.max <= 46 + 1e-6);
-      assert.ok(r.L3.min >= 26);
+      assert.ok(r.L3.max <= 46 + 1e-6, JSON.stringify(r));
+      assert.ok(r.L3.min >= 26 * 0.7 - 1e-6, JSON.stringify(r)); // ATS1: L3-4'te az atıcı (×0,7)
       // L4: [44,64]
-      assert.ok(r.L4.max <= 64 + 1e-6);
-      assert.ok(r.L4.min >= 44);
+      assert.ok(r.L4.max <= 64 + 1e-6, JSON.stringify(r));
+      assert.ok(r.L4.min >= 44 * 0.7 - 1e-6, JSON.stringify(r));
       // L5: [80,100] (ateş eden ×0.7 olabilir, en az 80*0.7=56, ama en büyük ≥ 80)
-      assert.ok(r.L5.max <= 100 + 1e-6);
-      assert.ok(r.L5.max >= 80);
+      assert.ok(r.L5.max <= 100 + 1e-6, JSON.stringify(r));
+      assert.ok(r.L5.max >= 80, JSON.stringify(r));
     });
   }
 

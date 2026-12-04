@@ -88,9 +88,34 @@ try {
     window.__pet = (sn) => { for (let z = 0; z < sn; z += 1 / 60) petGuncelle(1 / 60, (window.__saat = (window.__saat || 1e6) + 1000 / 60)); };
     // Gölün kıyısında bir nokta ve gölün içinde bir nokta
     window.__gol = () => {
+      // Hayalet, kıyıdaki kedinin uzanamayacağı derinlikte olmalı: kedinin merkezi kıyıdan en az kendi yarıçapı kadar
+      // dışarıda kalır, menzili hayalet + kedi yarıçapı + uzanma; gereken derinlik hayalet yarıçapı + uzanma (38 px) + pay. LAV3a
+      // kıyı gürültüsü açıya bağlı olduğundan suUzakligi içeride gerçek (Öklid) uzaklık değildir; derinlik ışın atılarak
+      // ölçülür ve her gölün en derin noktası seçilir. Kedi ip köprüden meşru olarak yetişebileceği için köprü şeridine
+      // yakın noktalar seçilmez (kopru.js).
+      const DERIN = 22 + PETLER.kedi.uzanma + 10;
+      const kopruler = typeof koprulerHazir === 'function' ? koprulerHazir() : [];
+      const kopruYakin = (x, y) => kopruler.some((k) => {
+        const boy = k.yatay ? x : y, en = k.yatay ? y : x;
+        return boy >= k.a - 60 && boy <= k.b + 60 && Math.abs(en - k.c) < KOPRU.serbest + 22 + 14 + PETLER.kedi.uzanma + 10;
+      });
+      const derinlik = (o, x, y) => {
+        let m = Infinity;
+        for (let i = 0; i < 32 && m > 0; i++) {
+          const a = (i / 32) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
+          let s = 0; while (s < m && suUzakligi(o, x + c * s, y + sn * s) <= 0) s += 2;
+          m = Math.min(m, s);
+        }
+        return m;
+      };
       for (const o of game.waters) {
-        const ic = { x: o.x + o.w / 2, y: o.y + o.h / 2 };
-        if (suUzakligi(o, ic.x, ic.y) > -30) continue;
+        let ic = null, en = DERIN;
+        for (let x = o.x; x <= o.x + o.w; x += 10) for (let y = o.y; y <= o.y + o.h; y += 10) {
+          if (suUzakligi(o, x, y) > -DERIN || kopruYakin(x, y)) continue;
+          const d = derinlik(o, x, y);
+          if (d >= en) { en = d; ic = { x, y }; }
+        }
+        if (!ic) continue;
         for (let yon = 0; yon < 16; yon++) {
           const a = (yon / 16) * Math.PI * 2;
           for (let s = 0; s < 400; s += 4) {
@@ -167,8 +192,9 @@ try {
   sina('oyuncudan uzaktaki hayaletle uğraşmaz', () => { assert.equal(saldiri.tasma, 0); });
   sina('canı biten hayalet yakalanır ve sayılır', () => { assert.equal(saldiri.oldurdu, true); });
   sina('kuş gölün üstündeki hayalete yetişir, kedi yetişemez', () => {
-    assert.equal(saldiri.golVar, true);
-    assert.notEqual(saldiri.sudaKus, null, 'gölün ortası tasma içinde değil'); assert.ok(saldiri.sudaKus > 0); assert.equal(saldiri.sudaKedi, 0);
+    const v = JSON.stringify({ golVar: saldiri.golVar, kus: saldiri.sudaKus, kedi: saldiri.sudaKedi });
+    assert.equal(saldiri.golVar, true, v);
+    assert.notEqual(saldiri.sudaKus, null, 'gölün ortası tasma içinde değil'); assert.ok(saldiri.sudaKus > 0, v); assert.equal(saldiri.sudaKedi, 0, v);
   });
   sina('çevrimiçi istemcide vuruş kurucuya olay olarak gider', () => {
     assert.ok(saldiri.istemci.olay >= 2); assert.equal(saldiri.istemci.can, 100);

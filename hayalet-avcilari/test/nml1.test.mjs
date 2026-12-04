@@ -91,6 +91,17 @@ async function sayfaAc(b, { glbEngelle = false, gorselHepsi = false, uc3d = true
     window.__kare = (o) => {
       const c = __ctx; c.setTransform(1.4, 0, 0, 1.4, -(yer.x * 1.4 - 450), -(yer.y * 1.4 - 350)); c.clearRect(-2000, -2000, 5000, 5000);
       window.__alev = null;
+      // Bot oyunda drawBot → ucCizOlc ile robot olarak çizilir; drawCharacter 'bot' anahtarını tanımaz (CHARACTERS'ta yok) ve
+      // Kinkin çizerdi. Kinkin kod iskeletiyken namlusu tesadüfen robotunkiyle örtüşüyordu; GLB Kinkin'de 12-17 px ayrıştı.
+      if (o.charKey === 'bot') {
+        const s = (o.size || 62) / 100;
+        c.save(); c.translate(o.x, o.y);
+        ucCizOlc(c, { charKey: 'bot', costumeIdx: 0, x: 0, y: 0, size: o.size || 62, aci: o.aci === undefined ? null : o.aci,
+          yuruyor: false, walkPhase: 0, aimRaise: o.aim, nisan: o.aim > 0.4, shootRecoil: o.rec, kimlik: o.kimlik || 'bot' });
+        ucNamluAlevi(c, o.kimlik || 'bot', s, o.rec);
+        c.restore();
+        return;
+      }
       drawCharacter(c, o.charKey, o.costumeIdx || 0, o.x, o.y, o.size || 70, o.faceDir || 0, 0, o.aim, o.rec, o.gunKey || '', !!o.sol, o.aci === undefined ? null : o.aci, o.kimlik === undefined ? null : o.kimlik, null, false);
     };
     window.__tamam = (a, b2) => Math.hypot(a.x - b2.x, a.y - b2.y);
@@ -413,8 +424,10 @@ try {
       const d = kayit.filter((r) => !r.hata).map((r) => r.spawnNamlu).sort((x, y) => x - y);
       assert.ok(d.length === kayit.length && d[Math.floor(d.length / 2)] <= TOL, `ortanca=${d[Math.floor(d.length / 2)]}`);
     });
-    sina('gerçek döngü: mermi karakter merkezinden değil namludan çıkar (ilk karede merkezden > 10 px)', () => {
-      const kotu = kayit.filter((r) => !r.hata && !(r.merkezUzak > 10));
+    // Eşik 6 px (eskiden 10): Meshy Kinkin'in (MSH1) kolu kısa; kameraya doğru nişanda (yön 14) namlu perspektifle gövdeye 8-10 px
+    // yaklaşır. Mermi yine görünen namlu ucundadır (üstteki ≤ 6 px sınaması); bu sınama yalnız gövde merkezindeki yedek noktayı ayıklar.
+    sina('gerçek döngü: mermi karakter merkezinden değil namludan çıkar (ilk karede merkezden > 6 px)', () => {
+      const kotu = kayit.filter((r) => !r.hata && !(r.merkezUzak > 6));
       assert.equal(kotu.length, 0, kotu.map((r) => `${r.ad} merkez=${r.merkezUzak && r.merkezUzak.toFixed(1)}`).join(', '));
     });
     if (process.env.NML1_RAPOR) console.log(JSON.stringify(kayit[0].dbg), kayit.map((r) => `${r.ad} uc=${r.spawnUc && r.spawnUc.toFixed(1)} namlu=${r.spawnNamlu && r.spawnNamlu.toFixed(1)} merkez=${r.merkezUzak && r.merkezUzak.toFixed(1)}`).join('\n'));

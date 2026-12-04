@@ -1827,6 +1827,14 @@ I18N.ar = {
   "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 أشباح نخبة لكل بلد وروبوت ثلاثي الأبعاد بزيّه وأسلحة ثلاثية الأبعاد.",
   "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 منطاد أبطأ وقنابل أكثر وانفجارات تتطاير معها قطع الأرض ومؤثرات للصناديق.",
   "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 وجوه أشباح حيّة وروبوت أذكى وصوت عملات أوضح وموسيقى جديدة لتركيا.",
+  // 3.27.0 sürüm notu
+  "🚜 Yeni: 10 araç! Tank, ışık cipi, vakum kamyonu, robot, hoverkraft ve sepetli motor.": "🚜 جديد: 10 مركبات! دبابة، وجيب الضوء، وشاحنة الشفط، وروبوت ماشٍ، وحوامة، ودراجة بعربة جانبية.",
+  "🚁 4. bölümden sonra uçan araçlar: helikopter, zeplin, jet çanta ve uçan halı.": "🚁 مركبات طائرة من المرحلة 4: مروحية، ومنطاد، وحقيبة نفاثة، وبساط طائر.",
+  "🔫 Her karaktere özel 3D silah, imza atış ve 3 kademeli süper atış.": "🔫 لكل صياد سلاح ثلاثي الأبعاد خاص، وطلقة مميزة، وطلقات خارقة بثلاث درجات.",
+  "👹 Boss'lar evre kalkanı ve öfkeyle daha zorlu; araçlar yalnız vuruldukça yıpranır.": "👹 زعماء أصعب بدروع المراحل والغضب؛ والمركبات لا تتآكل إلا عند إصابتها.",
+  "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 حمم ونار وماء بانسيابية؛ مخلوقات حية، وأصوات جديدة.",
+  "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 حرّك الأزرار وغيّر حجمها: إعداد لليد اليمنى واليسرى.",
+  "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 موسيقى بلدان جديدة، وأزرار قائمة جديدة، وملصق افتتاحي.",
   // ARC1: tank
   "Bin": "اركب",
   "İn": "انزل",

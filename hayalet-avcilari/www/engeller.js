@@ -626,7 +626,8 @@
     if (pay === undefined) pay = PAY[aile];
     P.tohum = tohum; // LAV2: ressamlar (lale bahçesi, lav) kendi tohumlu seçimlerini buradan türetir
     P.duzenli = duzenli; // LAV3a: ressamlar (jitterli ızgara, kıyı taşı, şerit) aynı seçimi kullanır
-    if (!duzenli && GURULTULU_AILE[aile] && tur !== "lav") gurultuUygula(P, o.w, o.h, tohum, aile === "yama" ? 3 : aile === "plaka" ? 2.5 : 0);
+    // Resimli obje (obje1/obje2) gürültüsüz: çarpışma resmin içinde kalmalı (fix3 kapsama; gürültü kubbe/kenar dışına taşıyordu)
+    if (!duzenli && GURULTULU_AILE[aile] && tur !== "lav" && tur !== "obje1" && tur !== "obje2") gurultuUygula(P, o.w, o.h, tohum, aile === "yama" ? 3 : aile === "plaka" ? 2.5 : 0);
     P.ox = o.x; P.oy = o.y; // ressamlar için dünya konumu (suyun renk geçişi dünya y'sinde)
     const derinlik = P.derinlik || 0;
     // Çarpışma: duvar ailesinde ön yüz dahil (biçim + derinlik kadar aşağı kaydırılmış kopyası); objede kenar süsü (+3);
@@ -824,8 +825,17 @@
       const iw = oge.naturalWidth || oge.width, ih = oge.naturalHeight || oge.height;
       const gen0 = DIKEN_BOY * iw / ih;
       // LAV3a: jitterli ızgara (satırlar kıvrılır, noktalar sapar, kenara doğru seyrelir); düzenli seçilen biçimde eski ızgara
-      const nok = izgaraNoktalari(B, DIKEN_ADIM, 0.2, B.tohum || 0, { x0: 10, y0: 14, x1: w - 0.01, y1: h + 5.99, kaydir: DIKEN_ADIM / 2, pay: 8, kivrim: 4,
-        uygun: (x, y) => !(engelUzaklik(B, x, y - DIKEN_BOY * 0.8) > -4 || engelUzaklik(B, x - gen0 / 2, y - 2) > -2 || engelUzaklik(B, x + gen0 / 2, y - 2) > -2) });
+      const izSec = { x0: 10, y0: 14, x1: w - 0.01, y1: h + 5.99, kaydir: DIKEN_ADIM / 2, pay: 8, kivrim: 4,
+        uygun: (x, y) => !(engelUzaklik(B, x, y - DIKEN_BOY * 0.8) > -4 || engelUzaklik(B, x - gen0 / 2, y - 2) > -2 || engelUzaklik(B, x + gen0 / 2, y - 2) > -2) };
+      let nok = izgaraNoktalari(B, DIKEN_ADIM, 0.2, B.tohum || 0, izSec);
+      // Küçük plakada seyrelme ve sapma öbekleri 1-2'ye düşürebiliyor (zuy1): önce seyrelmesiz, yetmezse düz ızgara.
+      // Yedek yollarda yan sınama en geniş öbeğe (ölçek ≤ 1,12) ve öbeğin çizilen tabanına (y + 3) göre yapılır: öbek kenardan taşmaz.
+      if (nok.length < 3) {
+        const yg = gen0 * 0.56, sec2 = { ...izSec, seyrek: 0, uygun: (x, y) => izSec.uygun(x, y) && engelUzaklik(B, x - yg, y + 1) <= -2 && engelUzaklik(B, x + yg, y + 1) <= -2 };
+        const n2 = izgaraNoktalari(B, DIKEN_ADIM, 0.2, B.tohum || 0, sec2); if (n2.length > nok.length) nok = n2;
+        if (nok.length < 3) { const n3 = izgaraNoktalari(B, DIKEN_ADIM, 0, B.tohum || 0, sec2); if (n3.length > nok.length) nok = n3; }
+        if (nok.length < 3) { const n4 = izgaraNoktalari(B, DIKEN_ADIM * 0.75, 0, B.tohum || 0, { ...sec2, kaydir: DIKEN_ADIM * 0.375 }); if (n4.length > nok.length) nok = n4; }
+      }
       nok.forEach((k) => { const f = 0.88 + r() * 0.24; susBas(ctx, `tema${n}-diken`, k.x, k.y + 3, gen0 * f, "alt"); });
       seritSar(ctx, B, serit, DIKEN_SERIT, 3);
       return [];

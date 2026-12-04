@@ -211,10 +211,12 @@ try {
     assert.ok(r.imza.rot >= 1, `rot ${r.imza.rot}`);
     assert.ok(!varMi(r.imzaYedek, 'guc-imza-kinkin'));
   });
-  sina('mermi-iz-parilti avcı mermisinin arkasında resimden ve döner; yokken kod izi', () => {
-    assert.ok(varMi(r.mermi, 'mermi-iz-parilti'), JSON.stringify(r.mermi.srcs));
-    assert.ok(r.mermi.rot >= 1, `rot ${r.mermi.rot}`);
-    assert.equal(r.mermiYedek.say, 0);
+  // SLH2 (3 Aralık 2026): mermi-iz-parilti kuyruklu yıldız resmi kaldırıldı; avcı mermisinin izi karaktere özel ince ATS2 izi
+  // (anim-ek.js ATIS_IZ, kod) ve önceden çizilmiş parlama tuvalidir. Dış resim kullanılmaz, parlama her zaman görünür.
+  sina('avcı mermisi: SLH2 ince izi ve parlaması (mermi-iz-parilti resmi kullanılmaz)', () => {
+    assert.ok(!varMi(r.mermi, 'mermi-iz-parilti'), JSON.stringify(r.mermi.srcs));
+    assert.equal(r.mermi.srcs.length, 0, JSON.stringify(r.mermi.srcs));
+    assert.ok(r.mermi.pik > 0, String(r.mermi.pik));
     assert.ok(r.mermiYedek.pik > 0, String(r.mermiYedek.pik));
   });
   // ZUY1 (28 Kasım 2026): tuzak = tema<n>-diken-taban deseni + tema<n>-diken öbekleri + tema<n>-kenar şeridi (hepsi ChatGPT);

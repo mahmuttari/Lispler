@@ -2824,14 +2824,37 @@ function ekranSinir(kok, haric) {
     if (!g.boundingBox) g.computeBoundingBox();
     const bb = g.boundingBox;
     if (!bb) return;
+    // GLB ayak ağı (m_bilek*, kontur_bilek*): zemin çizgisi kutu köşelerinden değil ağın gerçek köşe noktalarından. Eğik ve düzensiz
+    // ayakta (Meshy) kutu köşesi 54° kameradan tabanın 2-3 px altına düşer, model o kadar havada kalırdı (GLG1).
+    const nok = yerde && /bilek|ayak/i.test(parca.name) ? glbYerNok(g) : null;
+    if (nok) yerde = false;
     for (const cx of [bb.min.x, bb.max.x]) for (const cy of [bb.min.y, bb.max.y]) for (const cz of [bb.min.z, bb.max.z]) {
       kose.set(cx, cy, cz).applyMatrix4(parca.matrixWorld); isle();
+    }
+    if (nok) for (let i = 0; i < nok.length; i += 3) {
+      kose.set(nok[i], nok[i + 1], nok[i + 2]).applyMatrix4(parca.matrixWorld).project(kamera);
+      if (kose.y < yerY) yerY = kose.y;
     }
   });
   // GLG1: ayak çizgisi (yerY) silah dışı en alçak noktadır; hiç yoksa bütün sınırın altına düşer.
   return { minX, maxX, minY, maxY, yerY: Number.isFinite(yerY) ? Math.max(yerY, minY) : minY };
 }
 const _silahParca = new Set();
+// GLB ayak ağının köşe noktaları (en çok ~2000, eşit aralıkla seçilir); geometri başına bir kez (WeakMap: clone userData'yı JSON'la kopyalar)
+const _glbYerNok = new WeakMap();
+function glbYerNok(g) {
+  let n = _glbYerNok.get(g);
+  if (n !== undefined) return n;
+  const p = g.attributes && g.attributes.position;
+  n = null;
+  if (p && p.count) {
+    const adim = Math.max(1, Math.ceil(p.count / 2000)), d = [];
+    for (let i = 0; i < p.count; i += adim) d.push(p.getX(i), p.getY(i), p.getZ(i));
+    n = new Float32Array(d);
+  }
+  _glbYerNok.set(g, n);
+  return n;
+}
 // Zemin çizgisi (NDC, zoom 1): silah dışı en alçak nokta; ama elde sarkan silah ayaktan en çok YER_SILAH_PX piksel aşağı inebilir,
 // daha fazlası çizginin altında kalır (nişanda silah kameraya dönükken ayak o kadar havada kalır, silah yere batmaz).
 const YER_SILAH_PX = 4;

@@ -1827,6 +1827,14 @@ I18N.zh = {
   "👑 Ülkeye özel elit hayaletler, giyinmiş 3D bot ve 3D silahlar.": "👑 各国精英幽灵、换装3D机器人和3D武器。",
   "💥 Yavaş balon, bol bomba, zemine göre saçılan patlamalar, sandık efektleri.": "💥 气球更慢、炸弹更多，爆炸掀起地面碎片，宝箱新特效。",
   "😀 Canlı hayalet yüzleri, akıllı bot, net altın sesi, Türkiye'ye yeni müzik.": "😀 生动的幽灵表情、更聪明的机器人、更清脆的金币声、土耳其新音乐。",
+  // 3.27.0 sürüm notu
+  "🚜 Yeni: 10 araç! Tank, ışık cipi, vakum kamyonu, robot, hoverkraft ve sepetli motor.": "🚜 新增：10 种载具！坦克、光束吉普、吸尘卡车、步行机器人、气垫船和边斗摩托。",
+  "🚁 4. bölümden sonra uçan araçlar: helikopter, zeplin, jet çanta ve uçan halı.": "🚁 第 4 关起解锁飞行载具：直升机、飞艇、喷气背包和魔毯。",
+  "🔫 Her karaktere özel 3D silah, imza atış ve 3 kademeli süper atış.": "🔫 每位猎人都有专属 3D 武器、招牌射击和三级超级射击。",
+  "👹 Boss'lar evre kalkanı ve öfkeyle daha zorlu; araçlar yalnız vuruldukça yıpranır.": "👹 Boss 拥有阶段护盾和狂暴，更具挑战；载具只在被击中时损耗。",
+  "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 流动的熔岩、火焰和水；生动的小动物、精致烟花、全新音效。",
+  "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 按钮可拖动和缩放：右手与左手预设。",
+  "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 焕新的各国音乐、新菜单按钮和开场海报。",
   // ARC1: tank
   "Bin": "上车",
   "İn": "下车",

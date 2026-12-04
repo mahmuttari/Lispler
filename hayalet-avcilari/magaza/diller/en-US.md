@@ -44,9 +44,10 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🚜 New: 10 vehicles! Tank, light jeep, vacuum truck, walking robot, hovercraft and sidecar bike.
+🚜 New: 10 vehicles! Tank, light jeep, vacuum truck, robot, hovercraft and sidecar bike.
 🚁 Flying vehicles from level 4: helicopter, blimp, jetpack and magic carpet.
-🔫 Unique 3D weapons, signature shots and 3-tier super shots for every hunter.
+🔫 Every hunter gets a 3D weapon, signature shot and 3-tier super shot.
 👹 Tougher bosses with phase shields and rage; vehicles only wear down when hit.
-🌋 Smooth lava, fire and water; lively creatures, delicate fireworks, new sounds.
-🎵 Refreshed country music, new menu buttons and a title poster.
+🌋 Smooth lava, fire and water; lively creatures, new sounds.
+🎮 Move and resize buttons: right- and left-hand presets.
+🎵 New country music, menu buttons and a title poster.

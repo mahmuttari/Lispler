@@ -141,7 +141,13 @@ const ulkeResimleri = (p, kodlar) => p.evaluate((kodlar) => {
   const out = [];
   for (const kod of kodlar) {
     game.level = ulkeKodla(kod).sira; buildWalls(); buildWaters(); buildHazards();
-    for (const o of [game.walls, game.waters, game.spikes, game.lavas].flat()) { const R = engelResmi(o); out.push(`${kod}/${o.tur}/${o.tema}:${R ? ozet(R.c.toDataURL()) : 'yok'}`); }
+    for (const o of [game.walls, game.waters, game.spikes, game.lavas].flat()) {
+      const R = engelResmi(o);
+      // LAV3a dağınık kenarlı obje resmi: kenar haritası küçültülmüş örneklemeden çıkar (Chromium resmi sayfadan sayfaya farklı
+      // ölçekte çözebiliyor); bu resimlerde yalnız "çizildi" karşılaştırılır (~ işareti)
+      const dag = (o.tur === 'obje1' || o.tur === 'obje2') && o.bicim && !o.bicim.duzenli && ENGEL.DAGINIK_RESIM.has(`ulke-${kod}-${o.tur === 'obje1' ? 1 : 2}`);
+      out.push(`${kod}/${o.tur}/${o.tema}${dag ? '~' : ''}:${R ? ozet(R.c.toDataURL()) : 'yok'}`);
+    }
   }
   online.mode = null; game.dunyaTuru = false; game.level = 1;
   return out;
@@ -328,14 +334,19 @@ try {
   sina(`canlı katmanın türleri ENGEL_CANLI'da (${kapsama.canliTurler.join(', ') || 'yok'})`, () => { assert.deepEqual(canliTanimli, []); });
 
   const p2 = await sayfaAc();
+  // İkinci sayfa yeni açıldı: büyük ülke resimleri (ör. ulke-UA-1, ulke-SA-1) henüz inmemiş olabilir; inmeyen resim yedek görünümle
+  // çizilir ve özet farklı çıkar. Bütün resimler inene (ya da hata verene) kadar beklenir.
+  await p2.waitForFunction(() => typeof GORSEL === 'object' && Object.values(GORSEL).every((im) => im.complete), null, { timeout: 120000 });
+  // Isınma: ilk çizimde sus/şerit resimlerinin küçültme önbellekleri kurulur (ilk ve sonraki çizim pikselde ayrışabiliyor)
+  await ulkeResimleri(p2, CIZILEN_ULKELER);
   const [u1, u2] = await Promise.all([ulkeResimleri(p, CIZILEN_ULKELER), ulkeResimleri(p2, CIZILEN_ULKELER)]);
   await p2.close();
   sina(`iki sayfada ülke resimleri aynı (${u1.length} resim)`, () => {
     assert.ok(u1.length > 20 && !u1.some((x) => x.endsWith(':yok')));
-    assert.ok(u1.every((x) => { const [kod, , tema] = x.split(/[/:]/); return tema === kod || ['diken', 'lav'].includes(x.split('/')[1]); }), 'tema ülke kodu değil');
+    assert.ok(u1.every((x) => { const [kod, , tema] = x.split(/[/:]/); return tema.replace('~', '') === kod || ['diken', 'lav'].includes(x.split('/')[1]); }), 'tema ülke kodu değil');
     // KOD1: sınır şeridi artık büyük aile-<A>-duvar resminin küçültülerek döşenmesi; iki sayfada görüntü aynı ama piksel
     // örnekleme (resim küçültme) bire bir aynı çıkmayabiliyor. Sınırda yalnız "çizildi" karşılaştırılır, öbürlerinde özet.
-    const sade = (u) => u.map((x) => (x.split(/[/:]/)[1] === 'sinir' ? x.split(':')[0] + ':var' : x));
+    const sade = (u) => u.map((x) => (x.split(/[/:]/)[1] === 'sinir' || x.split(':')[0].endsWith('~') ? x.split(':')[0] + ':var' : x));
     assert.deepEqual(sade(u1), sade(u2));
   });
   const zemin = await p.evaluate((ulkeler) => ulkeler.map((kod) => {

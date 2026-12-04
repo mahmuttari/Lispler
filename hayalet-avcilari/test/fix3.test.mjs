@@ -56,7 +56,8 @@ try {
   // FIXG1: kopyalama kaldırıldı; her obje tek, kırpmasız resim olarak çizilir (eski "≥2 kopya" denetimi değişti)
   sina(`lale bahçesi (ulke-TR-2) tek kopya, resim ×1.15 kutuda`, () => {
     assert.equal(lale.length, 1, `kopya ${lale.length}`);
-    for (const q of lale) assert.ok(Math.max(q.dw, q.dh) <= 200 * 1.15 + 1e-6, JSON.stringify(q));
+    // LAV2: dağınık lale bahçesi tek tuvaldir; tuval her yanda 24 px serpme payı taşır (laleler kenarın dışına serpilir)
+    for (const q of lale) assert.ok(Math.max(q.dw, q.dh) <= 200 * 1.15 + 2 * 24 + 1e-6, JSON.stringify(q));
   });
   const anit = await p.evaluate(() => __ciz('obje1', 'FR', 300, 300));
   // FIXG1: anıt da doğal boy tablosundan bağımsız, tek ve kırpmasız çizilir (eski "doğal 250 px" denetimi değişti)

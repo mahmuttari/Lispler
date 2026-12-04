@@ -320,7 +320,9 @@ try {
   for (const ulke of PARCALI) {
     const r = await p.evaluate((ulke) => window.__kutu(ulke, null), ulke);
     const [ex, ey, ew, eh] = r.eski, [k0, k1, k2, k3] = r.kayit0, [px0, py0, px1, py1] = r.piksel;
-    const ic = (x0, y0, x1, y1) => x0 >= ex - 2 && y0 >= ey - 2 && x1 <= ex + ew + 2 && y1 <= ey + eh + 2;
+    // LAV3a: kenarı dağıtılan resimlerde (DAGINIK_RESIM: IN-2, KE-2, MX-2) kenar parçaları yanlara ve alta serpilir: 14 px pay
+    const pay = ['IN', 'KE2', 'MX'].includes(ulke) ? 14 : 2;
+    const ic = (x0, y0, x1, y1) => x0 >= ex - pay && y0 >= ey - 2 && x1 <= ex + ew + pay && y1 <= ey + eh + pay;
     sina(`${ulke} dinlenme: kayit[0] eski kutunun içinde`, ic(k0, k1, k0 + k2, k1 + k3), `eski=${JSON.stringify(r.eski.map(Math.round))} kayit0=${JSON.stringify(r.kayit0.map(Math.round))}`);
     sina(`${ulke} dinlenme: çizilen piksel sınırı eski kutunun içinde`, ic(px0, py0, px1, py1), `piksel=${JSON.stringify(r.piksel)}`);
   }

@@ -4,6 +4,7 @@
 Her pafta (gorsel/hamblender/MSnn.png) soldan sağa: ön, yan, arka, 3/4. Her görünüş kendi sütunundan kırpılır,
 paftanın kendi arka plan rengiyle kare tuvale ortalanır: gorsel/meshy-girdi/<kod>/{1-on,2-yan,3-arka,4-uc-ceyrek}.jpg (kalite 95)
 Kullanım: python3 araclar/meshy_girdi.py [kod…]   (kod verilmezse 13 karakterin hepsi)
+Hayvanlar (timsah, kedi, kopek, kus) gorsel/hammeshy/pafta/<kod>.png'den, yalnız adıyla istenince bölünür.
 """
 import sys
 from pathlib import Path
@@ -31,15 +32,18 @@ def sutunlar(d):
     return [g for g in segs if g[1] - g[0] > 20]
 
 
+HAYVAN = ["timsah", "kedi", "kopek", "kus"]  # gorsel/hammeshy/pafta/<kod>.png
+
+
 def bol(no, kod):
-    yol = KOK / f"gorsel/hamblender/MS{no:02d}.png"
+    yol = KOK / (f"gorsel/hammeshy/pafta/{kod}.png" if no is None else f"gorsel/hamblender/MS{no:02d}.png")
     im = Image.open(yol).convert("RGB")
     a = np.asarray(im).astype(int)
     bg = tuple(int(v) for v in a[5, 5])
     d = np.abs(a - np.array(bg)).sum(2) > 40
     segs = sutunlar(d)
     if len(segs) != 4:
-        raise SystemExit(f"MS{no:02d}: 4 görünüş beklenirdi, {len(segs)} bulundu")
+        raise SystemExit(f"{kod}: 4 görünüş beklenirdi, {len(segs)} bulundu")
     cik = KOK / "gorsel/meshy-girdi" / kod
     cik.mkdir(parents=True, exist_ok=True)
     for ad, (x0, x1) in zip(ADLAR, segs):
@@ -50,7 +54,7 @@ def bol(no, kod):
         tuval = Image.new("RGB", (kenar, kenar), bg)
         tuval.paste(par, ((kenar - par.width) // 2, (kenar - par.height) // 2))
         tuval.save(cik / f"{ad}.jpg", quality=95)
-    print(f"{kod}: MS{no:02d} -> {cik.relative_to(KOK)} ({kenar}px)")
+    print(f"{kod}: {yol.name} -> {cik.relative_to(KOK)} ({kenar}px)")
 
 
 if __name__ == "__main__":
@@ -58,3 +62,6 @@ if __name__ == "__main__":
     for no, kod in ESLEME.items():
         if not istek or kod in istek:
             bol(no, kod)
+    for kod in HAYVAN:
+        if kod in istek:
+            bol(None, kod)

@@ -95,3 +95,18 @@ Kodlar ve cinsiyetler:
 - Tahmin: 13 karakter, karakter başına ortalama 2–3 deneme, yani 780–1.170 kredi.
   - Pro'nun 1.000 kredisi ortalama 2 denemeye yeter.
   - Daha fazlası için Premium (yaklaşık 40 $/ay, 3.000 kredi) gerekir; bu fiyat Meshy'nin kendi sayfasında değil, üçüncü taraf bir kaynakta görüldü.
+
+## Hayvanlar: timsah ve 3 pet (kullanıcı, 4 Aralık 2026: "Timsah'a da 3 boyutlu bir model yapsın Meshy AI", "petlerin de 3 boyutlularını ürettirelim")
+
+Paftalar bulutta Codex ile üretildi: `gorsel/hammeshy/pafta/{timsah,kedi,kopek,kus}.png` (istemler `gorsel/hammeshy/HAYVAN-MODEL-ISTEM.md`;
+tasarım oyundaki 2B resimden). Her pafta soldan sağa ön, sol yan, arka, 3/4: kostüm paftaları gibi `meshy_girdi.py` mantığıyla dört
+görünüşe böl (`gorsel/meshy-girdi/<kod>/`).
+
+Sıra: **timsah**, kedi, kopek, kus. Adımlar karakterlerle aynı, şu farklarla:
+- **Pose:** A-Pose seçme (hayvan); "None" ya da poz seçeneğini kapalı bırak. Kuş paftada kanatlar yana açık.
+- **Remesh:** dörtgen, **sabit 5.000 dörtgen** (hayvanlar ekranda avcıdan küçük).
+- **Rigging:** Meshy'nin dört ayaklı (Quadruped) seçeneği varsa onu seç; yoksa iskeletsiz indir. Oyun hayvanı kendi parçalarına
+  böler ve kendisi canlandırır, iskelet zorunlu değil. Kuşta iskelet gerekmez.
+- **Değerlendir:** yüz paftadaki gibi büyük, parlak, simetrik gözlü; renkler paftayla aynı; bacaklar ayrık (timsah, kedi, köpek dörder bacak).
+- **Kaydet:** `gorsel/hammeshy/hayvan-<kod>.glb` (ör. `hayvan-timsah.glb`), DURUM.md'ye satır.
+- **Bütçe:** hayvan başına en çok 2 deneme (60 kredi); 4 hayvan en çok 240 kredi. Kalan kredi yetmezse dur ve kullanıcıya sor.

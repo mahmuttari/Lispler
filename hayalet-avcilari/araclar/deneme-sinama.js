@@ -1390,10 +1390,19 @@
           esit(metin("vol-label-" + kat), yuzde + "%", "yüzde yazısı");
           for (const k2 of ["muzik", "ghost", "fire", "sfx"]) if (k2 !== kat) dogru(audio.volumes[k2] !== undefined, "diğer kategori bozuldu: " + k2);
           if (kat === "muzik") { yakin(muzikHedefKazanc(), yuzde / 100, 0.001, "müzik hedef kazancı"); }
-          else if (ctxVar) { await bekle(80); ol[yuzde] = kazancOlc(CAL[kat]); await bekle(60); }
+          else if (ctxVar) {
+            // Ses motoru aynı sesi kısa arayla ve eşzamanlı sayı sınırıyla keser (BOSLUK, MAKS_AYNI): ses çıkması beklenen
+            // seviyede ölçüm birkaç kez, aralıklı denenir; 0%'da tek ölçüm yeter (sessizlik beklenir)
+            await bekle(80); ol[yuzde] = kazancOlc(CAL[kat]);
+            for (let i = 0; yuzde > 0 && !(ol[yuzde] > 0) && i < 6; i++) { await bekle(220); ol[yuzde] = kazancOlc(CAL[kat]); }
+            await bekle(60);
+          }
         }
         if (kat === "muzik") {
-          if (audio.ctx && audio.ctx.state === "running") { muzikAna(); sl.value = "50"; sl.dispatchEvent(new Event("input", { bubbles: true })); await bekle(250); yakin(muzik.ana.gain.value, 0.5, 0.02, "çalan müzik kazancı"); }
+          if (audio.ctx && audio.ctx.state === "running") { muzikAna(); sl.value = "50"; sl.dispatchEvent(new Event("input", { bubbles: true }));
+            // kazanç doğrusal rampayla iner (muzikSesiniUygula): yavaş cihazda 250 ms yetmeyebilir, 1,5 sn'ye kadar beklenir
+            for (let t = 0; t < 1500 && Math.abs(muzik.ana.gain.value - 0.5) > 0.02; t += 100) await bekle(100);
+            yakin(muzik.ana.gain.value, 0.5, 0.02, "çalan müzik kazancı"); }
           else c.not("müzik düğümü: ses bağlamı " + (audio.ctx ? audio.ctx.state : "yok") + " (askıda): hedef kazanç formülü sınandı");
         } else if (ctxVar) {
           esit(ol[0], 0, kat + " 0%'da ses çıktı (kazanç " + ol[0] + ")");

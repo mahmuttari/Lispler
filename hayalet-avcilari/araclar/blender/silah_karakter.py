@@ -238,6 +238,9 @@ def gul():
         O.kutu('kiris', (0.5, 0.5, 31.6), (-11.8, 0, 0), kiris, 0.1),
         O.kure('ucust', 1.8, (-11.6, 0, 16.0), altin, parca=6, halka=4),
         O.kure('ucalt', 1.8, (-11.6, 0, -16.0), altin, parca=6, halka=4),
+    ]
+    # GUL2: ok ayrı düğüm ('ok' boş nesnesinin çocukları): oyun oku dinlenirken gizler, nişanda ve atışta gösterir
+    ok = [
         O.silindir('ok', 0.6, 40, (14, 0, 0), ahsap, 'x', 6),
         O.silindir('okucu', 1.6, 5, (36.5, 0, 0), celik, 'x', 6, 0.1),
         plaka('tuy1', [(0, 0), (-4, 1.8), (-4, 0.2), (0, -0.2)], 0.4, (-5.6, 0, 0), kirmizi, 'xz', 0.0),
@@ -247,6 +250,14 @@ def gul():
     for i, (dx, dz) in enumerate([(-1.4, 3.8), (0, 4.6), (1.4, 3.8)]):
         d.append(O.silindir(f'tac{i}', 0.7, 2.4, (-11.6 + dx, 0, 16.0 + dz), altin, 'z', 5, 0.1))
     d.append(O.kure('tacci', 0.9, (-11.6, 0, 19.6), pembe, parca=5, halka=3))
+    ok_parca = O.grupla(ok)
+    for o in ok_parca:
+        o.name = 'ok_' + o.name  # önce yeniden adlandır: yay grubu 'ahsap', boş nesne 'ok' adını alabilsin
+    bpy.ops.object.empty_add(type='PLAIN_AXES', location=(0, 0, 0), radius=0.6)
+    ok_dugum = bpy.context.object
+    ok_dugum.name = 'ok'
+    for o in ok_parca:
+        o.parent = ok_dugum
     O.kontur(ana, 0.5)
     O.grupla(ana + d)
     O.namlu_ucu((39.2, 0, 0.0))

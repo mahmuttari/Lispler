@@ -258,9 +258,16 @@ function timsahSusle() {
   return null;
 }
 
+// TMS9: oyuncu uçan araçtaysa (helikopter, zeplin, jet, halı) havadadır: timsah ısıramaz, kıyıda pusu kurmaz, gezintiye çıkmaz
+function timsahUcanAracta() {
+  return typeof aracTank !== "undefined" && !!aracTank && !!aracTank.icinde &&
+    typeof aracTr === "function" && !!aracTr(aracTank).ucar;
+}
+
 function timsahIsirir(tm, menzil = TIMSAH.menzil) {
   const p = game.player;
   if (!p || p.dead || p.invuln > 0 || game.devamBekliyor) return false;
+  if (timsahUcanAracta()) return false;
   if ((p.invisibleUntil || 0) > performance.now()) return false;
   const k = timsahKonum(tm);
   return Math.hypot(p.x - k.x, p.y - k.y) < menzil;
@@ -309,7 +316,7 @@ function timsahGuncelle(dt) {
   if (game._timsahGez <= 0) {
     game._timsahGez = TIMSAH.gez.ara[0] + timsahRast() * (TIMSAH.gez.ara[1] - TIMSAH.gez.ara[0]);
     const cam = game.camera || { x: 0, y: 0 }, W = game.W || game.worldW || 0, H = game.H || game.worldH || 0;
-    if (p && !p.dead && !p.dusus && !game.devamBekliyor && !koprudeMi(p.x, p.y) &&
+    if (p && !p.dead && !p.dusus && !game.devamBekliyor && !koprudeMi(p.x, p.y) && !timsahUcanAracta() &&
       !game.timsahlar.some((tm) => tm.tur === "saldiri" || tm.tur === "gez") && game._timsahAra <= 0) {
       const y = enYakinSu(p.x, p.y);
       const n = y.su && y.d <= TIMSAH.gez.yakin ? kiyidaNokta(y.su, p.x, p.y) : null;
@@ -321,7 +328,7 @@ function timsahGuncelle(dt) {
   // Kıyıda duran oyuncu
   game._timsahAra = Math.max(0, game._timsahAra - dt);
   // Köprüdeki ya da köprüden düşmüş oyuncuya kıyı saldırısı yok: köprüde kural düşmedir (kopru.js)
-  if (!p || p.dead || game.devamBekliyor || p.dusus || koprudeMi(p.x, p.y)) { game._timsahKiyi = 0; return; }
+  if (!p || p.dead || game.devamBekliyor || p.dusus || koprudeMi(p.x, p.y) || timsahUcanAracta()) { game._timsahKiyi = 0; return; }
   const { su, d } = enYakinSu(p.x, p.y);
   if (!su || d - p.r > TIMSAH.yakin) { game._timsahKiyi = 0; return; }
   const kop = suKopru(su);

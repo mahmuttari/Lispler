@@ -501,15 +501,8 @@ function aeGucAuraCiz(ctx, player, power, now = performance.now()) {
   }
   // ChatGPT guc-aura kareleri (beyaz kare boyanır); karakterin kendi imza halkası varsa o kullanılır
   const imza = typeof gorsel === "function" ? gorsel(`guc-imza-${charKey}`) : null;
-  if (imza) {
-    const boy = 126; // ~1,8 × oyuncunun çizilen boyu (70)
-    ctx.save();
-    ctx.globalAlpha = alfa * 0.85;
-    ctx.translate(player.x, player.y - 6);
-    if (!aeAzHareket()) ctx.rotate(t * 0.6); // yavaş dönüş; az harekette sabit
-    resmiKutuyaCiz(ctx, imza, -boy / 2, -boy / 2, boy, boy);
-    ctx.restore();
-  } else if (typeof animHazir === "function" && animHazir("guc-aura") && !aeAzHareket()) {
+  if (imza) aeGucImzaHalkaCiz(ctx, imza, player, power, renk, alfa, t, now);
+  else if (typeof animHazir === "function" && animHazir("guc-aura") && !aeAzHareket()) {
     const kare = animDongu("guc-aura", t, 8);
     const im = kare ? aeRenkliKare("guc-aura", kare, renk) : null;
     if (im) {
@@ -520,6 +513,77 @@ function aeGucAuraCiz(ctx, player, power, now = performance.now()) {
   aeGucImzaCiz(ctx, player, charKey, renk, t, now);
   ctx.restore();
   return true;
+}
+
+// AUR2 (4 Aralık 2026, "güç halkaları daha hareketli olsun; sabit resim dönüyor, resim kod karışık hareketli olsun"): ChatGPT imza
+// halkası katmanlı canlanır: açılışta büyüyerek belirir (sıçrama), ana halka döner ve solur, ikinci kopya ters yönde ışıltıyla
+// (toplamsal) döner, halka üstünde izli yörünge kıvılcımları ve dönen ışık yayı, ara ara dışa yayılan nabız halkası; son 2 sn'de
+// yanıp söner (gücün bittiği belli olur). Az harekette yalnız sabit resim.
+function aeGucImzaHalkaCiz(ctx, imza, player, power, renk, alfa, t, now) {
+  const boy = 126; // ~1,8 × oyuncunun çizilen boyu (70)
+  const cx = player.x, cy = player.y - 6;
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (aeAzHareket()) {
+    ctx.globalAlpha = alfa * 0.85;
+    resmiKutuyaCiz(ctx, imza, -boy / 2, -boy / 2, boy, boy);
+    ctx.restore();
+    return;
+  }
+  const sure = Math.max(1, power.duration || 12000);
+  const gecen = Math.max(0, now - (power.expires - sure)) / 1000; // gücün açılışından beri (sn)
+  const kalan = (power.expires - now) / 1000;
+  // açılış sıçraması: 0,45 sn'de 0,35 → 1,12 → 1 (yay gibi oturur)
+  const ac = Math.min(1, gecen / 0.45);
+  const sicra = ac < 1 ? 0.35 + 0.77 * Math.sin(ac * Math.PI / 2) : 1 + 0.12 * Math.exp(-(gecen - 0.45) * 7) * Math.cos((gecen - 0.45) * 18);
+  const nefes = 1 + Math.sin(t * 3.1) * 0.06;
+  const son = kalan < 2 ? 0.45 + 0.55 * Math.abs(Math.cos(kalan * Math.PI * (kalan < 1 ? 5 : 3))) : 1; // bitişe doğru yanıp söner
+  const a0 = alfa * son;
+  // 1) ana halka: dönüş + soluma
+  ctx.save();
+  ctx.globalAlpha = a0 * 0.85;
+  ctx.rotate(t * 0.9);
+  const b1 = boy * sicra * nefes;
+  resmiKutuyaCiz(ctx, imza, -b1 / 2, -b1 / 2, b1, b1);
+  ctx.restore();
+  // 2) ters dönen küçük kopya, toplamsal ışıltı (renkler parlar)
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = a0 * (0.28 + 0.18 * Math.sin(t * 5.3));
+  ctx.rotate(-t * 1.7 + 0.5);
+  const b2 = boy * 0.78 * sicra * (2 - nefes);
+  resmiKutuyaCiz(ctx, imza, -b2 / 2, -b2 / 2, b2, b2);
+  ctx.restore();
+  // 3) dönen ışık yayı (halkanın üstünde süpüren parlak kuyruk)
+  const R = boy * 0.42 * sicra;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+  const bas = t * 3.4;
+  for (let i = 0; i < 6; i++) {
+    ctx.globalAlpha = a0 * 0.5 * (1 - i / 6);
+    ctx.strokeStyle = i < 2 ? "#ffffff" : renk;
+    ctx.lineWidth = 3.2 - i * 0.4;
+    ctx.beginPath(); ctx.arc(0, 0, R, bas - i * 0.16, bas - i * 0.16 + 0.17); ctx.stroke();
+  }
+  // 4) yörünge kıvılcımları: halka üstünde, iz bırakarak, farklı hızlarda
+  for (let k = 0; k < 4; k++) {
+    const hiz = k % 2 ? -2.2 : 1.6, faz = k * (Math.PI / 2);
+    for (let j = 0; j < 4; j++) {
+      const a = t * hiz + faz - Math.sign(hiz) * j * 0.12;
+      const rr = R * (0.92 + 0.1 * Math.sin(t * 4 + k));
+      ctx.globalAlpha = a0 * (0.9 - j * 0.2);
+      ctx.fillStyle = j === 0 ? "#ffffff" : renk;
+      aeYildiz(ctx, Math.cos(a) * rr, Math.sin(a) * rr, (j === 0 ? 3.2 : 2.2 - j * 0.4) * (1 + 0.25 * Math.sin(t * 9 + k)));
+    }
+  }
+  // 5) nabız halkası: her 1,1 sn'de dışa yayılıp söner
+  const np = (gecen % 1.1) / 1.1;
+  ctx.globalAlpha = a0 * 0.55 * (1 - np);
+  ctx.strokeStyle = renk; ctx.lineWidth = 2.5 * (1 - np) + 0.5;
+  ctx.beginPath(); ctx.arc(0, 0, R * (0.7 + np * 0.75), 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  ctx.restore();
 }
 
 function aeGucImzaCiz(ctx, player, charKey, renk, t, now) {

@@ -103,7 +103,8 @@ try {
       await p.waitForTimeout(150);
       await p.evaluate(() => { game.ghosts[0].hp = 24; }); // %40 hasar → 2 damlama
       await p.waitForTimeout(400);
-      const n = await p.evaluate(() => { const c = game.pickups.filter((q) => q.kind === 'para').length; game.paused = true; online.mode = null; return c; });
+      // yalnız boss vuruş ödülü sayılır (değer 3 + bölüm): boss'un çağırdığı 1 canlı yardımcıları bot ya da oto-atış öldürürse onların rastgele parası karışmasın
+      const n = await p.evaluate(() => { const c = game.pickups.filter((q) => q.kind === 'para' && q.value === 3 + (game.level || 1)).length; game.paused = true; online.mode = null; return c; });
       if (mod === 'client') assert.equal(n, 0, 'istemci üretmemeli'); else assert.equal(n, 4, `${mod}: ${n}`);
     }
   });

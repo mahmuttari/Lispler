@@ -156,6 +156,11 @@ function aracBossCarpan(g) { return g && g.isBoss ? ARAC_BOSS_CARPAN : 1; }
 // normal yasaktır, yani tank yandan düşmez ve korkuluğun içinden geçmez. Duvar denetimi köprüde küçük yarıçapla yapılır
 // (gövde güverteden taşar ama kıyıdaki engellere değmez); kapalı köprü kapısı ise tam yarıçapla durdurur.
 const ARAC_KOPRU_DUVAR_R = 8;
+// ARC9: geçit köprüsünün resmi oyuncunun ayağına göre aşağıda çizilir (görünen güverte merkez çizgisinin ~5..51 px
+// altı); araç gövdesi yer noktasının üstünde durduğu için kuzey yarıdaki araç güvertenin dışında, suyun üstünde
+// görünüyordu. Yerdeki araç yatay geçit köprüsünde merkez çizgisinin en az ARAC_KOPRU_KUZEY px güneyinde kalır
+// (güney sınırı olduğu gibi); köprü ağzı hunisi aracı merkezin ARAC_KOPRU_ORTA px güneyine yöneltir, düz giren takılmaz.
+const ARAC_KOPRU_KUZEY = 6, ARAC_KOPRU_ORTA = 12;
 // tr (isteğe bağlı): araç türü satırı; verilmezse tank kuralı. ARC6: ucar = yalnız dünya sınırı; hover su/lav, robot diken geçer.
 function aracYuruyebilir(x, y, r, tr) {
   if (typeof game === "undefined" || !game.worldW) return false;
@@ -164,6 +169,10 @@ function aracYuruyebilir(x, y, r, tr) {
   if (tr && tr.ucar) return true;
   const kopruda = typeof koprudeMi === "function" && koprudeMi(x, y, r);
   if (kopruda) {
+    if (tr && E.su && typeof koprudeki === "function") { // yalnız araç; yaya oyuncunun kuralı (tr yok) değişmez
+      const k = koprudeki(x, y, r);
+      if (k && k.su && k.su.gecit && k.yatay && y - k.c < ARAC_KOPRU_KUZEY) return false;
+    }
     if (typeof yolculukKopruKapaliNokta === "function" && yolculukKopruKapaliNokta(x, y, r)) return false; // kilitli kapı tankı da durdurur
     if (E.duvar && typeof collidesWalls === "function" && collidesWalls(x, y, Math.min(r, ARAC_KOPRU_DUVAR_R))) return false;
     if (E.lav && typeof collidesLavas === "function" && collidesLavas(x, y, r)) return false;
@@ -654,7 +663,7 @@ function aracSur(dt, now) {
   if (dx || dy) {
     // KPR3: köprü ağzı hunisi (oyuncudakiyle aynı yardımcılar, kopru.js): ağza yakın ve köprü yönünde ilerleyen aracın adımı
     // orta çizgiye doğru bükülür (yandan gidene etki yok; kapalı köprüde yok). Araç gövde yönünde gider, yalnız adım kayar.
-    const ao = { x: T.x, y: T.y, r: tr.r, dead: false };
+    const ao = { x: T.x, y: T.y, r: tr.r, dead: false, kopruOfs: tr.engel && tr.engel.su ? ARAC_KOPRU_ORTA : 0 }; // ARC9
     const ham = [dx, dy];
     if (!tr.ucar && typeof kopruHuniYonu === "function") { const b = kopruHuniYonu(ao, dx, dy); dx = b[0]; dy = b[1]; }
     if (aracYuruyebilir(T.x + dx, T.y + dy, tr.r, tr)) { T.x += dx; T.y += dy; }

@@ -408,13 +408,20 @@ function glbUygula(kayit) {
 }
 // SLH2: karakter imza silahı GLB'si geldi: kod yedeğinin (asa, yay…) dünya açısı, ok ve ölçeği bırakılır; GLB, mağaza silahları gibi
 // namlu önde, tutma yeri elde durur. Yedekle kurulmuş iskeletlerin kayıtları (silahDunya/silahAci/silahOk) yerinde temizlenir.
+// GUL2 (4 Aralık 2026, "elinde oku tabanca gibi tutuyor"): yay tabanca gibi tutulmaz. Dinlenirken ve nişanda yay dikey durur
+// (namlu ekseni yatay: dünya açısı 0, kol dönüşü telafi edilir); GLB'nin 'ok' düğümü (ayrı ok) yalnız nişanda ve atışta görünür.
+// dunya: namlunun yatayla açısı (radyan; nişanda Kinkin'in silahı kadar kalkık); yan: dinlenirken namlunun karakterin sağına dönüşü
+// (yayın yüzü öne döner, önden bakınca kavisi görünür; nişanda 0)
+const KAR_TUTUS = { gul: { dunya: { dinlen: 0.12, nisan: 0.69, yan: 1.1 }, ok: true } };
 function karSilahDuzelt(s, charKey) {
-  s.silahDunya = null; s.dinlen = undefined; s.nisan = undefined; s.ok = null;
+  const tutus = KAR_TUTUS[charKey] || null;
+  const okDugum = tutus && tutus.ok ? s.grup.getObjectByName("ok") || null : null;
+  s.silahDunya = tutus ? tutus.dunya : null; s.dinlen = undefined; s.nisan = undefined; s.ok = okDugum;
   s.grup.scale.setScalar(1);
   s.grup.position.set(0, 0, 0);
   for (const r of rigler.values()) {
     if (r.silahGrup !== s.grup) continue;
-    r.silahDunya = null; r.silahAci = null; r.silahOk = null;
+    r.silahDunya = s.silahDunya; r.silahAci = null; r.silahOk = okDugum;
     r.silahGrup.rotation.set(0, 0, 0);
   }
 }
@@ -1264,17 +1271,37 @@ function canlandir(rig, d, o, dt, simdi) {
   // Çekici olan karakterde silah dinlenirken omuzda, nişanda önde: tutuş açısı yumuşak geçer.
   // Dünya açısı istenen silahlarda (Güllu'nun yayı, Kornet'in asası) kol dönüşü telafi edilir.
   if (rig.silahGrup && rig.silahDunya) {
-    const istenen = rig.silahDunya.dinlen + (rig.silahDunya.nisan - rig.silahDunya.dinlen) * d.nisan;
-    rig.silahGrup.rotation.x = istenen - (rig.omuzSag.rotation.x + (rig.dirsekSag ? rig.dirsekSag.rotation.x : 0) + rig.elSag.rotation.x);
-  } else if (rig.silahGrup && rig.silahAci) {
+    const sd = rig.silahDunya;
+    silahDunyaYonu(rig, sd.dinlen + (sd.nisan - sd.dinlen) * d.nisan, (sd.yan || 0) * (1 - d.nisan));
+  }
+  else if (rig.silahGrup && rig.silahAci) {
     rig.silahGrup.rotation.x = rig.silahAci.dinlen + (rig.silahAci.nisan - rig.silahAci.dinlen) * d.nisan;
   }
-  // Ok yalnız ateş ederken görünür (Güllu'nun yayı)
-  if (rig.silahOk) rig.silahOk.visible = rec > 0.05;
+  // Ok yalnız nişanda ve ateş ederken görünür (Güllu'nun yayı; GUL2: nişanda da)
+  if (rig.silahOk) rig.silahOk.visible = rec > 0.05 || d.nisan > 0.5;
   // Ara sıra göz kırpma (göz kutuları dikeyde kısalır)
   const dongu = (simdi / 1000 + (o.kimlik || "").length * 0.37) % 3.4;
   const kirp = dongu < 0.1 ? 0.12 : 1;
   for (const goz of rig.gozler) goz.scale.y = kirp;
+}
+
+// GUL2: silahın yönü karakter gövdesine göre kurulur (kol eklemlerinin hangi eksende döndüğünden bağımsız; Meshy klipleri
+// kolları her eksende döndürür). Karakter çerçevesinde ileri +Z, yukarı +Y; aci = namlunun yatayla açısı (+ yukarı).
+// Silah yerelinde namlu -Y, yukarı +Z: namlu (0, sin, cos), yukarı (0, cos, -sin) olur, silahın yanı +X kalır; yan = namlunun
+// dikey eksen çevresinde karakterin sağına (-X) dönüşü.
+const _sdQ = new THREE.Quaternion(), _sdQ2 = new THREE.Quaternion(), _sdQ3 = new THREE.Quaternion(), _sdM = new THREE.Matrix4(), _sdDik = new THREE.Vector3(0, 1, 0);
+const _sdX = new THREE.Vector3(1, 0, 0), _sdY = new THREE.Vector3(), _sdZ = new THREE.Vector3();
+function silahDunyaYonu(rig, aci, yan = 0) {
+  const g = rig.silahGrup, ust = g.parent;
+  if (!ust) return;
+  const sn = Math.sin(aci), cs = Math.cos(aci);
+  _sdY.set(0, -sn, -cs); _sdZ.set(0, cs, -sn);
+  _sdQ.setFromRotationMatrix(_sdM.makeBasis(_sdX, _sdY, _sdZ)); // karakter çerçevesinde istenen
+  if (yan) _sdQ.premultiply(_sdQ3.setFromAxisAngle(_sdDik, -yan));
+  rig.kok.updateMatrixWorld(true);
+  rig.kok.getWorldQuaternion(_sdQ2).invert();
+  ust.getWorldQuaternion(g.quaternion);
+  g.quaternion.premultiply(_sdQ2).invert().multiply(_sdQ); // ust^-1 (kok çerçevesinde) × istenen
 }
 
 // Modelin kameradaki (NDC) sınırı: her ağın kutu köşeleri yansıtılır. Birleştirilmiş ağlar (yapi) parça parça

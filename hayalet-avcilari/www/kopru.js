@@ -178,6 +178,10 @@ function kopruAgizlari(k, r) {
   return [{ sm: sa, dis: -1, h: h0 }, { sm: sb, dis: 1, h: h0 }];
 }
 
+// ARC9: yatay geçit köprüsünde hunin hedeflediği orta çizgi o.kopruOfs px güneye kayar (yerdeki araç güvertenin
+// görünen ortasına yönelir); yaya oyuncu ve botlarda 0
+function kopruOrtaCizgi(k, o) { return k.c + (k.yatay && k.su && k.su.gecit && o && o.kopruOfs ? o.kopruOfs : 0); }
+
 // (dx, dy) adımını köprü ağızlarına göre büker. [dx, dy, etki] döner; etki 0..1 (bükümün en büyük ağırlığı)
 function kopruHuniYonu(o, dx, dy) {
   const boy = Math.hypot(dx, dy);
@@ -188,7 +192,7 @@ function kopruHuniYonu(o, dx, dy) {
     if (kopruKapaliMi(k)) continue;
     const ax = k.yatay ? 1 : 0, ay = k.yatay ? 0 : 1;
     for (const g of kopruAgizlari(k, o.r)) {
-      const s = k.yatay ? o.x : o.y, e = (k.yatay ? o.y : o.x) - k.c;
+      const kc = kopruOrtaCizgi(k, o), s = k.yatay ? o.x : o.y, e = (k.yatay ? o.y : o.x) - kc;
       const d = (s - g.sm) * g.dis; // > 0: ağzın dışında (kara), < 0: köprü tarafında
       const dis = (dx * ax + dy * ay) / boy * g.dis; // adımın dışa bileşeni (cos)
       let w, hedefYon;
@@ -212,7 +216,7 @@ function kopruHuniYonu(o, dx, dy) {
       // Yan cepte hedef aynı eksen konumunda orta çizgi: yanlamasına şeride (önündeki nokta kıyıya bindirir)
       const hs = yanCep && hedefYon === -g.dis ? s
         : g.sm + hedefYon * (hedefYon === -g.dis ? Math.max(H.hedefIc, 40 - d) : H.hedefIc); // giriş: oyuncunun hep önünde
-      const tx = k.yatay ? hs : k.c, ty = k.yatay ? k.c : hs;
+      const tx = k.yatay ? hs : kc, ty = k.yatay ? kc : hs;
       const a0 = Math.atan2(dy, dx);
       let fark = Math.atan2(ty - o.y, tx - o.x) - a0;
       while (fark > Math.PI) fark -= 2 * Math.PI;
@@ -267,7 +271,7 @@ function kopruAgizHedefi(o, dx, dy) {
     if (kopruKapaliMi(k)) continue;
     const ax = k.yatay ? 1 : 0, ay = k.yatay ? 0 : 1;
     for (const g of kopruAgizlari(k, o.r)) {
-      const s = k.yatay ? o.x : o.y, e = (k.yatay ? o.y : o.x) - k.c;
+      const kc = kopruOrtaCizgi(k, o), s = k.yatay ? o.x : o.y, e = (k.yatay ? o.y : o.x) - kc;
       const d = (s - g.sm) * g.dis;
       const cos = -(dx * ax + dy * ay) / boy * g.dis;
       if (d < -kopruIceriPayi(k, g, o.r) || d > H.uzun * 0.8 || cos <= H.cosAlt) continue;
@@ -275,7 +279,7 @@ function kopruAgizHedefi(o, dx, dy) {
       // ağız ağzında merkez çizgiye doğru; ağza henüz varmadıysa ağız noktasına, varmışsa köprü içine
       const hs = d < 0 && Math.abs(e) > g.h ? s : g.sm - g.dis * (d > 6 ? 6 : H.hedefIc); // yan cepte: yanlamasına
       const yu = e > 0 ? -1 : 1; // orta çizgiye doğru yanal birim
-      return k.yatay ? { x: hs, y: k.c, ux: 0, uy: yu, e, h: g.h } : { x: k.c, y: hs, ux: yu, uy: 0, e, h: g.h };
+      return k.yatay ? { x: hs, y: kc, ux: 0, uy: yu, e, h: g.h } : { x: kc, y: hs, ux: yu, uy: 0, e, h: g.h };
     }
   }
   return null;

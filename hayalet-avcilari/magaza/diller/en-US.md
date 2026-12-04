@@ -44,10 +44,11 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🚜 New: 10 vehicles! Tank, light jeep, vacuum truck, robot, hovercraft and sidecar bike.
-🚁 Flying vehicles from level 4: helicopter, blimp, jetpack and magic carpet.
-🔫 Every hunter gets a 3D weapon, signature shot and 3-tier super shot.
-👹 Tougher bosses with phase shields and rage; vehicles only wear down when hit.
-🌋 Smooth lava, fire and water; lively creatures, new sounds.
-🎮 Move and resize buttons: right- and left-hand presets.
-🎵 New country music, menu buttons and a title poster.
+🧑‍🎤 All hunters and 24 costumes with brand-new 3D models!
+📱 Hunters walk, turn and shoot even on phones without 3D.
+🎯 Shots hit their target exactly in portrait mode.
+🚶 A more natural walk; powerful guns now recoil.
+⭐ Stronger legendary guns; the tornado no longer finishes a boss at once.
+👀 Friends show up holding their equipped gun.
+🔊 Softer coin and hit sounds.
+🏹 Gullu holds a real bow; lively power rings; crocodiles can't bite flying vehicles.

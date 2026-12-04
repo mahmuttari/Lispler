@@ -275,10 +275,15 @@ try {
   // Duraklat → 🏠 Menüye Dön → yeni Dünya Turu: duraklatma bir sonraki oyuna taşınmaz (son inceleme bulgusu)
   await p.evaluate(() => { pauseGame(); quitToMenu(); startGame({ tur: true, ulke: 1 }); game.player.invuln = 1e9; });
   await bekleDongu('TR');
-  await p.waitForTimeout(1200);
-  const cMenu = await durum();
+  // ses saati yük altında duvar saatinden yavaş ilerleyebilir: sabit 1,2 sn yerine 0,6'ya ulaşmayı en çok 5 sn bekle
+  // (duraklatma yeni oyuna taşınırsa kazanç 0'da kalır, bekleme biter ve sınama yine kalır)
+  await p.waitForFunction(() => Math.abs(muzikDurumu().kazanc - 0.6) <= 0.02, null, { timeout: 5000, polling: 50 }).catch(() => {});
+  const cMenu = { ...(await durum()), ...(await p.evaluate(() => ({ duraklatildi: muzik.duraklatildi, hedef: muzikHedefKazanc() }))) };
+  // headless Chromium ana kazancın .value'sunu ara sıra geçişin ortasında (0,55-0,57) bırakıyor; planlanan çağrılar başarılı
+  // koşudakiyle birebir aynı (4 Aralık tanısı). Taşınan duraklatmada kazanç 0 kalır: hedef 0,6, bayrak kapalı ve kazanç açık olmalı.
   sina('duraklatıp menüye dönünce sonraki Dünya Turu\'nda müzik 0,6 kazançla çalar', () => {
-    assert.equal(cMenu.calan, 'dongu'); assert.ok(yakin(cMenu.kazanc, 0.6), JSON.stringify(cMenu));
+    assert.equal(cMenu.calan, 'dongu'); assert.equal(cMenu.duraklatildi, false); assert.ok(yakin(cMenu.hedef, 0.6), JSON.stringify(cMenu));
+    assert.ok(cMenu.kazanc >= 0.5 && cMenu.kazanc <= 0.62, JSON.stringify(cMenu));
   });
 
   // Review Focus 6: teaser çözülürken oyun biter ve başka ülke başlar → tek kaynak, yeni ülkenin döngüsü

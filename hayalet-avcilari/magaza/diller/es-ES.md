@@ -44,10 +44,11 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-🚜 ¡Nuevo: 10 vehículos! Tanque, 4x4, camión aspirador, robot, aerodeslizador y moto con sidecar.
-🚁 Vehículos voladores desde el nivel 4: helicóptero, zepelín, mochila cohete y alfombra mágica.
-🔫 Armas 3D únicas y superdisparos de 3 niveles para cada cazador.
-👹 Jefes más duros con escudos y furia; los vehículos solo se gastan con impactos.
-🌋 Lava, fuego y agua fluidos; criaturas vivas.
-🎮 Mueve y ajusta los botones: modo diestro y zurdo.
-🎵 Música nueva, nuevos botones y póster de inicio.
+🧑‍🎤 ¡Todos los cazadores y 24 trajes con modelos 3D nuevos!
+📱 Los cazadores caminan, giran y disparan incluso en móviles sin 3D.
+🎯 En vertical, los disparos dan justo en el blanco.
+🚶 Andar más natural; las armas potentes tienen retroceso.
+⭐ Armas legendarias más fuertes; el tornado ya no acaba con un jefe de golpe.
+👀 Tus amigos aparecen con su arma equipada.
+🔊 Sonidos de monedas y golpes más suaves.
+🏹 Güllu usa un arco real; anillos de poder animados; el cocodrilo no muerde lo que vuela.

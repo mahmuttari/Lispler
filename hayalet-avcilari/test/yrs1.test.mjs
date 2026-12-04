@@ -39,6 +39,12 @@ async function sayfa(az) {
   await p.waitForFunction(() => typeof startGame === 'function' && typeof yarasaKanatCiz === 'function' && typeof gorsel === 'function');
   await p.waitForFunction(() => !!gorsel('an-yarasa-2'), null, { timeout: 15000 });
   await p.evaluate(() => {
+    // YRS2: belirlenimci başlangıç (rastgele süzülme evresine denk gelip kanat az oynamasın): süzülmesiz evre, kanat 0
+    window.__duzle = (bt, uc) => {
+      if (uc === 'max') { bt.kanatHiz = HAVA.yarasaKanat[1] * 1.06; bt.hiz = HAVA.yarasaHiz[1] * 1.18; }
+      if (uc === 'min') { bt.kanatHiz = HAVA.yarasaKanat[0] * 0.94; bt.hiz = HAVA.yarasaHiz[0] * 0.82; }
+      bt.faz = (-Math.PI / 2 - bt.kanatHiz) / 0.45; bt.kanat = 0; return bt;
+    };
     // n kare üretir: her karede bir yarasa çizilir. tur: 'gok' | 'yuva'. Dönüş: parmak izleri + şerit PNG (2x büyütülmüş)
     window.__sirala = (tur, n, dt) => {
       const HW = 120, HH = 80;
@@ -51,7 +57,7 @@ async function sayfa(az) {
         while (game.level < 2) nextLevel();
         game.paused = true; game.ghosts = []; havaKur();
         game.camera.x = Math.max(0, game.player.x - game.W / 2); game.camera.y = Math.max(0, game.player.y - game.H / 2);
-        game.hava.suruSayac = 1e9; yarasaSurusu(); bat = game.hava.yarasalar[0];
+        game.hava.suruSayac = 1e9; yarasaSurusu(); bat = __duzle(game.hava.yarasalar[0]);
       } else {
         const yv = game.yuvalar[0]; const st = yuvaCanliDurum(yv, 0);
         c = st.critterlar.find((q) => q.tur === 'yarasa'); c.alfa = 1; c.ox = 0; c.oy = 0; c.olcek = 3; c.durum = 'bekle';
@@ -79,9 +85,9 @@ async function sayfa(az) {
       bx.drawImage(sc, 0, 0, HW * n, HH, 0, 0, HW * n * 2, HH * 2);
       return { izler, png: buyuk.toDataURL('image/png') };
     };
-    window.__hz = () => { // 1 sn'de kaç tam çırpış döngüsü
+    window.__hz = (uc) => { // 1 sn'de kaç tam çırpış döngüsü (uc: 'max' en hızlı, 'min' en yavaş yarasa)
       startGame(); game.paused = true; game.ghosts = []; while (game.level < 2) nextLevel(); game.paused = true; havaKur();
-      game.hava.suruSayac = 1e9; yarasaSurusu(); const bt = game.hava.yarasalar[0], k0 = bt.kanat;
+      game.hava.suruSayac = 1e9; yarasaSurusu(); const bt = __duzle(game.hava.yarasalar[0], uc), k0 = bt.kanat;
       for (let i = 0; i < 60; i++) havaGuncelle(1 / 60);
       return (bt.kanat - k0) / 6.2832;
     };
@@ -102,14 +108,14 @@ try {
   sina('(b) yuva yarasası: 8 ardışık karede kanat duruşu değişiyor (>=4 farklı görüntü)', () => assert.ok(benzersiz(yuva) >= 4, JSON.stringify(yuva.izler)));
   const oynak = (r) => { const a = r.izler.map((i) => i.alan); return (Math.max(...a) - Math.min(...a)) / Math.max(...a); };
   sina('(c) gökte kanat açıklığı belirgin değişiyor (kaplanan alan >=%8 oynar)', () => assert.ok(oynak(gok) >= 0.08, JSON.stringify(gok.izler)));
-  const hz = await p.evaluate(() => __hz());
-  sina('(d) gökte çırpış sıklığı uçuşta 4-17 Hz (süzülme dahil)', () => assert.ok(hz >= 4 && hz <= 17, `hz=${hz}`));
+  const hz = await p.evaluate(() => __hz('min')), hzMax = await p.evaluate(() => __hz('max'));
+  sina('(d) gökte çırpış sıklığı uçuşta 4-17 Hz (en yavaş ve en hızlı yarasa; YRS2)', () => assert.ok(hz >= 4 && hzMax <= 17 && hz <= hzMax, `min=${hz} max=${hzMax}`));
   await p.close();
 
   const q = await sayfa(true);
   const gokAz = await q.evaluate(() => __sirala('gok', 8, 1 / 60));
   const yuvaAz = await q.evaluate(() => __sirala('yuva', 8, 1 / 60));
-  const hzAz = await q.evaluate(() => __hz());
+  const hzAz = await q.evaluate(() => __hz('max'));
   sina('(e) az hareket: gökte çırpış sıklığı <=2 Hz ve normalden çok yavaş', () => assert.ok(hzAz > 0 && hzAz <= 2 && hzAz < hz / 4, `az=${hzAz} normal=${hz}`));
   sina('(f) az hareket: 8 karede (0,13 sn) kanat açıklığı titremez (alan oynaması normalin yarısından az)', () => {
     assert.ok(oynak(gokAz) < oynak(gok) / 2, `${oynak(gokAz)} / ${oynak(gok)}`); assert.ok(oynak(yuvaAz) < oynak(yuva) / 2, `${oynak(yuvaAz)} / ${oynak(yuva)}`);

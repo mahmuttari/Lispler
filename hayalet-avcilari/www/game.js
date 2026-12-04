@@ -604,7 +604,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.27.0";
+const APP_VERSION = "3.28.0";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -625,6 +625,23 @@ const UPDATE_NOTES = {
   // 3.24.1 (kullanıcı, 1 Aralık: "Bu hâliyle tekrar yayınla"): MEN4 menü avcısı kaidede, ışığın içinde
   // 3.25.0 (kullanıcı, 2 Aralık: "Tüm işler bitince yayınla"): bombardıman balonu, ülkeye özel hayalet/bot/yuva/donatı,
   // boss vuruşları, kodla patlama ve soğuyan iz, ElevenLabs ses efektleri, menü düzeni, akıcılık
+  // 3.28.0 (kullanıcı, 4 Aralık: "Yayınla"; tam sınama temiz çıkınca): Meshy 3D avcılar ve 24 kostüm (MSH2-6), 3D'siz telefonda kare
+  // tablosu (avcı ve araç: MSH6, ARC8), jet çanta sırtta (JET1), Güllu yay tutuşu (GUL2), canlı güç halkası (AUR2), timsah uçan
+  // aracı ısırmaz ve araçlar köprü kenarına çıkmaz (ARC9), silah dengesi (DNG5), delen mermi (DLN1); mağaza notu 8 satır (≤ 500)
+  "3.28.0": [
+    t("🧑‍🎤 Bütün avcılar ve 24 kostüm yepyeni 3D modellerle!"),
+    t("📱 3D açılmayan telefonlarda da avcılar yürür, döner, ateş eder."),
+    t("🎒 Jet çanta avcının sırtında; 3D açılmayan telefonlarda araçlar kendi modeliyle görünür."),
+    t("🏹 Güllu yayını gerçek bir yay gibi tutar."),
+    t("✨ Güç halkaları artık canlı ve hareketli."),
+    t("🚁 Timsah uçan araçtakini ısırmaz; araçlar köprü kenarına çıkmaz."),
+    t("⭐ Efsane silahlar daha güçlü; ikiz ve saçmalı silahlar dengelendi."),
+    t("🌪️ Kasırga boss'u tek seferde bitirmiyor; savaş daha adil."),
+    t("🎯 Dikey ekranda mermiler hedefi tam vurur."),
+    t("🚶 Daha doğal, sakin yürüyüş."),
+    t("🔊 Daha yumuşak altın ve vuruş sesleri."),
+    t("👀 Arkadaşın, taktığı silahla görünür."),
+  ],
   // 3.27.0 (kullanıcı, 3 Aralık: "Google play"; tam sınama temiz çıkınca): 10 araç ve uçan araçlar (ARC1-7), karakter 3D silahları,
   // imza ve süper atış (SLH2/SLH3), boss dengesi (BOS5), akıcı lav/ateş/su ve hareketli canlılar (LAV2/LAV3, CAN1), düğme yerleşimi
   // (DUG1: sağ/sol el), yenilenen ülke müzikleri, menü düğmeleri ve giriş posteri; mağaza notu aynı satırlar (≤ 500)

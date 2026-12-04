@@ -192,7 +192,7 @@ function havaGuncelle(dt) {
     // YRS1: hız arttıkça sık çırpar; ara sıra kısa süzülme (yavaş, küçük çırpış). Az hareket: yumuşak ve yavaş.
     const suz = Math.max(0, Math.sin(b.faz * 0.45 + b.kanatHiz) - 0.55) / 0.45; // 0 (çırpıyor) .. 1 (süzülüyor)
     b.kanatGen = havaAzHareket() ? 0.45 : 1 - 0.7 * suz;
-    b.kanat += dt * b.kanatHiz * (havaAzHareket() ? 0.09 : (1 - 0.65 * suz) * (0.85 + 0.3 * b.hiz / 120));
+    b.kanat += dt * b.kanatHiz * (havaAzHareket() ? 0.09 : (1 - 0.65 * suz) * (0.85 + 0.15 * b.hiz / 120)); // YRS2: hız çarpanı ortalamada ~1 (eski 0,85+0,3·h/120 hızlı yarasayı ~19,6 Hz'e çıkarıyordu; tasarım 11-15 Hz, şimdi en çok ~16,5)
     const u = Math.min(1, b.s / b.uzun);
     const yolOfs = b.yol === 1 ? b.genlik * Math.sin(Math.PI * u) : b.yol === 2 ? Math.abs(b.genlik) * 0.8 * (1 - Math.cos(2 * Math.PI * u)) * 0.5 : 0;
     b.y = b.y0 + yolOfs + Math.sin(b.faz) * b.dalga * (b.yol === 0 ? 1 : 0.35);

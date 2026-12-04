@@ -3481,12 +3481,6 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
   };
   let s = onbellekAl(anahtar);
   if (s) { bas(s); return true; }
-  // SLH4: model az önce değişti (tembel GLB): yeni duruş boş zamanda pişene kadar eski modelin en yakın duruşu basılır
-  if (_eskiOnb.size) {
-    eskiSupur(performance.now());
-    const e = _eskiOnb.get(anahtar) || yakinOnbellek(charKey, costumeIdx, gunKey, dir, poz, kare, boyut, _eskiOnb);
-    if (e) { hafifIste(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk); bas(e, true); return true; }
-  }
 
   // Ilk görünüşte/oyun kimliğinde arka planda en çok gereken duruşları pişir.
   const kimlik = secenek.kimlik || "";
@@ -3528,6 +3522,13 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
     hafifIste(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk);
     bas(s);
     return true;
+  }
+  // SLH4: model az önce değişti (tembel GLB) ve bu karede pişirilemiyor: yeni modelin hiç duruşu yoksa, yeni duruş boş
+  // zamanda pişene kadar eski modelin duruşu basılır (oyun karesinde zorunlu ağır pişirme yerine)
+  if (_eskiOnb.size) {
+    eskiSupur(performance.now());
+    const e = _eskiOnb.get(anahtar) || yakinOnbellek(charKey, costumeIdx, gunKey, dir, poz, kare, boyut, _eskiOnb);
+    if (e) { hafifIste(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk); bas(e, true); return true; }
   }
   // UC3K: grubun hiç duruşu yoksa ilk görünüşte bir kez pişir.
   const pisirmeBas = performance.now();

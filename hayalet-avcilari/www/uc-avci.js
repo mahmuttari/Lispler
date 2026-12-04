@@ -2208,6 +2208,14 @@ const AVCI_GLB_DOSYA = {
   veryi: { 2: "avci-veryi-2", 3: "avci-veryi-3" },
   kornet: { 2: "avci-kornet-2", 3: "avci-kornet-3" },
   mark: { 2: "avci-mark-2", 3: "avci-mark-3" },
+  kent: { 2: "avci-kent-2", 3: "avci-kent-3" },
+  ponko: { 2: "avci-ponko-2", 3: "avci-ponko-3" },
+  gul: { 2: "avci-gul-2", 3: "avci-gul-3" },
+  rani: { 2: "avci-rani-2", 3: "avci-rani-3" },
+  beti: { 2: "avci-beti-2", 3: "avci-beti-3" },
+  fanatik: { 2: "avci-fanatik-2", 3: "avci-fanatik-3" },
+  silsen: { 2: "avci-silsen-2" },
+  sercin: { 2: "avci-sercin-2" },
 };
 // MSH2 (4 Aralık 2026): bu avcılarda yalnız kostüm 1 Meshy modelidir (avci-<kod>; meshy_cevir.py). Öteki kostümler (bot'ta Dünya Turu ülke
 // botları) kendi Meshy modelleri gelene kadar kodla kurulan iskelette kalır: anahtar null döner, iskelet() kod yoluna düşer.

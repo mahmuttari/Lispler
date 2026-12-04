@@ -33,8 +33,9 @@ const glbJson = (ad) => { const b = fs.readFileSync(path.join(WWW, 'model', ad +
 const MESHY12 = ['veryi', 'kornet', 'mark', 'kent', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin', 'bot'];
 const TUM = ['kinkin', ...MESHY12];
 // MSH3: kostüm 2/3'ü kendi Meshy modeli olan avcılar (avci-<kod>-<n>.glb); ötekilerin kostüm 2/3'ü kod iskeleti
-const KOSTUMLU = ['kinkin', 'veryi', 'kornet', 'mark'];
-const KOSTUM_DOSYA = KOSTUMLU.flatMap((k) => [`${k}-2`, `${k}-3`]);
+// silsen ve sercin'in yalnız 2 kostümü var; bot'un öteki kostümleri Dünya Turu ülke botları (kod iskeleti)
+const KOSTUMLU = TUM.filter((k) => k !== 'bot');
+const KOSTUM_DOSYA = KOSTUMLU.flatMap((k) => (['silsen', 'sercin'].includes(k) ? [`${k}-2`] : [`${k}-2`, `${k}-3`]));
 const TUM_DOSYA = [...TUM, ...KOSTUM_DOSYA].sort();
 sina('AVCI_GLB tek listede: kinkin + 12 Meshy karakteri', () => {
   const m = kaynak.match(/const AVCI_GLB = \{([^}]*)\};/);
@@ -57,14 +58,14 @@ sina('12 Meshy GLB: tek malzeme ten_doku + kontur, yalnız baseColor, iskelet/an
 sina('AVCI_KOSTUM bloğu araclar/blender/avci_*.py KOSTUM sözlükleriyle güncel (avci_kostum_uret.py --kontrol)', () => {
   execFileSync('python3', [path.join(KOK, 'araclar', 'avci_kostum_uret.py'), '--kontrol'], { stdio: 'pipe' });
 });
-sina('AVCI_GLB_DOSYA: kinkin/veryi/kornet/mark kostüm 2 ve 3 kendi Meshy modeli (avci-<kod>-<n>, dosyalar mevcut)', () => {
+sina('AVCI_GLB_DOSYA: bot dışındaki 12 avcının kostüm 2/3\'ü kendi Meshy modeli (avci-<kod>-<n>, dosyalar mevcut)', () => {
   const m = kaynak.match(/const AVCI_GLB_DOSYA = \{(.*?)\};/s);
   assert.ok(m, 'AVCI_GLB_DOSYA yok');
   const ad = [...m[1].matchAll(/"(avci-[\w-]+)"/g)].map((x) => x[1]);
   assert.deepEqual(ad, KOSTUM_DOSYA.map((d) => 'avci-' + d));
   for (const d of ad) assert.ok(fs.existsSync(path.join(WWW, 'model', d + '.glb')), d);
 });
-sina('8 kostüm GLB: tek malzeme ten_doku + kontur, yalnız baseColor, iskelet/animasyon/kostüm düğümü yok, her biri ≤ 1,2 MB', () => {
+sina('22 kostüm GLB: tek malzeme ten_doku + kontur, yalnız baseColor, iskelet/animasyon/kostüm düğümü yok, her biri ≤ 1,2 MB', () => {
   for (const d of KOSTUM_DOSYA) {
     const j = glbJson('avci-' + d);
     assert.deepEqual(j.materials.map((m) => m.name).sort(), ['kontur', 'ten_doku'], d);
@@ -115,7 +116,7 @@ try {
   const durum = await A.p.evaluate(() => { const d = window.UcAvci._test.avciGlbDurum(); delete d.kostumTablo; return d; });
   const sirali = (d) => ({ ...d, yuklenen: [...d.yuklenen].sort(), yedek: [...d.yedek].sort(), bekleyen: [...d.bekleyen].sort() });
 delete durum.dosya;
-sina('GLB yüklenir (13 avcı ve 8 kostüm modeli yüklenen, yedek yok)', () => assert.deepEqual(sirali(durum), { liste: TUM, yuklenen: TUM_DOSYA, yedek: [], bekleyen: [] }, JSON.stringify(sirali(durum))));
+sina('GLB yüklenir (13 avcı ve 22 kostüm modeli yüklenen, yedek yok)', () => assert.deepEqual(sirali(durum), { liste: TUM, yuklenen: TUM_DOSYA, yedek: [], bekleyen: [] }, JSON.stringify(sirali(durum))));
   const rigBilgi = await A.p.evaluate(() => {
     const rig = window.UcAvci._test.rigAl('kinkin', 0, '');
     const alanlar = ['kok', 'kalca', 'govde', 'bas', 'omuzSag', 'kolSag', 'dirsekSag', 'elSag', 'omuzSol', 'kolSol', 'dirsekSol', 'elSol',
@@ -210,7 +211,7 @@ sina('GLB yüklenir (13 avcı ve 8 kostüm modeli yüklenen, yedek yok)', () => 
       assert.ok(r.dokulu >= 14 && r.kontur >= 14, JSON.stringify(r));
     }
   });
-  sina('kostüm 2: kinkin/veryi/kornet/mark kendi Meshy modeli, ötekiler (bot: ülke botu) kod iskeletinde', () => { for (const r of m12) assert.equal(r.k2glb, KOSTUMLU.includes(r.k), r.k); });
+  sina('kostüm 2: bot dışındakiler kendi Meshy modeli, bot\'ta ülke botu kod iskeletinde', () => { for (const r of m12) assert.equal(r.k2glb, KOSTUMLU.includes(r.k), r.k); });
   sina('12 Meshy karakteri: kostüm 1 çizimi dolu', () => { for (const r of m12) assert.ok(r.ok !== false && r.dolu > 800, JSON.stringify(r)); });
   const ayak12 = await A.p.evaluate((liste) => liste.map((k) => { try { const a = window.UcAvci._test.klipAyak(k, 'idle', 2); return [k, a.sag.y, a.sol.y]; } catch (e) { return [k, String(e.message), null]; } }), MESHY12);
   sina('12 Meshy karakteri: duruş karesinde ayaklar yerde (|y| ≤ 12)', () => { for (const [k, a, c] of ayak12) assert.ok(Math.abs(a) <= 12 && Math.abs(c) <= 12, `${k}: ${a}/${c}`); });

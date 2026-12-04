@@ -117,6 +117,8 @@ try {
   await p.waitForFunction(() => typeof startGame === 'function' && !!window.UcAvci);
   await p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 });
   await p.evaluate(() => { UcAvci.ayar.esikMs = 1e9; }); // yavaş SwiftShader UC3K hafif kipe düşmesin (eksik duruş yerine yakını basılır)
+  // MSH2: ölçülen avcıların ve botun GLB'si önce yüklensin; yoksa ölçüm ortasında gelen GLB pişmiş duruşları atar (eksik duruş)
+  await p.evaluate(() => { const k = ['kinkin', 'rani', 'kornet', 'bot']; for (const a of k) UcAvci._test.rigAl(a, 0, ''); return Promise.all(k.map((a) => UcAvci._test.avciGlbBekle(a))); });
 
   const taban = await p.evaluate(() => Object.fromEntries(['kinkin', 'rani', 'kornet'].map((k) => [k, CHARACTERS[k].baseSpeed * 60])));
   taban.bot = taban.kinkin * 0.95;

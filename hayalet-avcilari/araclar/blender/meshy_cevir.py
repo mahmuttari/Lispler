@@ -45,6 +45,11 @@ AYAR_VARSAYILAN = dict(
     kontur_kalin=0.7, kontur_oran=0.3,
 )
 AYAR = {'kinkin': dict()}
+# MSH2 (4 Aralık 2026): 12 karakterin elleri önce/sonra render'ıyla tek tek denetlendi; hiçbirinde fazla parmak YOK. Araç Kornet, bot ve
+# Beti'de başparmağı (en dışa çıkan parça) siliyordu; Güllü, Ponko, Rani, Silsen, Veryi'de görünmez kırıntı; Mark, Kenit, Fanatik, Serçin'de
+# parça bulamayıp duruyordu. Bu yüzden hepsinde kapalı (Kinkin'de gerçek 6. parmak vardı, onda açık kalır).
+for _k in ('veryi', 'kornet', 'mark', 'kent', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin', 'bot'):
+    AYAR[_k] = dict(fazla_parmak=False)
 
 # etek uzaklığı (oyun birimi): iki parçanın birbirine bindirdiği şerit genişliği (bükülmede dış taraftaki açıklığı kapatır)
 ETEK = {('govde', 'kol'): 3.5, ('dirsek', 'kol'): 4.5, ('dirsek', 'el'): 3.0, ('bacak', 'kalca'): 4.5, ('bacak', 'diz'): 5.0,

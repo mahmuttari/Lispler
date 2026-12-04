@@ -99,10 +99,12 @@ if os.path.isdir(_md):
         _mp[_f[len('silah-'):-4] if _f.startswith('silah-') else _f[:-4]] = _js  # ARC1: silah-<ad> anahtarı <ad>; öteki modeller (arac-tank) dosya adıyla
         os.remove(os.path.join(_md, _f))
     if _mp:
-        # modeller (10 araç + avcı + silah GLB'leri ~10 MB) en küçük pakete yazılır: ilk paket 7 MB görselle doluydu, üstüne
-        # eklenince 16 MB dosya sınırını aşıyordu (ARC6 sonrası 17,4 MB). Ayrı dosya açılmaz (511 dosya sınırı).
-        with open(os.path.join(HEDEF, _en_kucuk_paket()), 'a') as _h:
-            _h.write('window.MODEL_PAKET=' + json.dumps(_mp, separators=(',', ':')) + ';\n')
+        # modeller (10 araç + avcı + silah GLB'leri) her biri ayrı ayrı, o an EN KÜÇÜK pakete eklenir: ilk paket 7 MB görselle doluydu,
+        # hepsi tek pakete yazılınca 16 MB dosya sınırını aşıyordu (ARC6 sonrası 17,4 MB; MSH2'de 13 Meshy avcısıyla 26,5 MB).
+        # Ayrı dosya açılmaz (511 dosya sınırı). Büyükten küçüğe dağıtılır; her ek window.MODEL_PAKET'e Object.assign ile birleşir.
+        for _k in sorted(_mp, key=lambda k: -len(json.dumps(_mp[k], separators=(',', ':')))):
+            with open(os.path.join(HEDEF, _en_kucuk_paket()), 'a') as _h:
+                _h.write('window.MODEL_PAKET=Object.assign(window.MODEL_PAKET||{},' + json.dumps({_k: _mp[_k]}, separators=(',', ':')) + ');\n')
         _uj = os.path.join(HEDEF, 'uc-avci.js'); _ut = open(_uj, encoding='utf-8').read()
         _eski = 'return new Promise((coz, red) => _glbYukleyici.load(`./model/silah-${anahtar}.glb`, coz, undefined, red));'
         assert _eski in _ut, 'uc-avci.js GLB yükleme satırı değişmiş'

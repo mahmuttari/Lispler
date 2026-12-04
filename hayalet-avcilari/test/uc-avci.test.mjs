@@ -896,6 +896,9 @@ try {
   const onbellekOyun = await p.evaluate(async () => {
     save.ayar3d = true; persistSave();
     if (window.UcAvci.ac) UcAvci.ac();
+    // MSH2: ac() bütün GLB avcıları yüklemeye başlatır; ölçülen iki avcınınki (kent, mark) ısınmadan önce gelsin (gelen GLB o avcının
+    // pişmiş duruşlarını atar; ısınma ortasında gelirse ısınma yeniden başlar). Oyunda bu ilk açılışta menüde olur.
+    await Promise.all(['kent', 'mark'].map((k) => UcAvci._test.avciGlbBekle(k)));
     const c = document.createElement('canvas'); c.width = 844; c.height = 390;
     const ctx = c.getContext('2d');
     const d = { aci: 0 };

@@ -121,13 +121,19 @@ try {
 
   // 3) Ağ ölçüm: model üçgen/parça sayısı ülkeler arasında farklı; klasik bot ülkesiz
   const model = await p.evaluate((grup) => {
-    const o = { klasik: UcAvci._test.modelSay('bot', 0, '') };
-    for (const k of grup) o[k] = UcAvci._test.modelSay('bot', UcAvci.ulkeBotNo(k), '');
+    const o = { klasik: UcAvci._test.modelSay('bot', 0, ''), klasikGlb: !!UcAvci._test.rigAl('bot', 0, '').glb, ulkeGlb: [] };
+    for (const k of grup) { o[k] = UcAvci._test.modelSay('bot', UcAvci.ulkeBotNo(k), ''); if (UcAvci._test.rigAl('bot', UcAvci.ulkeBotNo(k), '').glb) o.ulkeGlb.push(k); }
     return o;
   }, GRUP);
-  sina('ülke botunun modeli klasik bottan fazla parça/üçgen taşır; ülkeler farklı üçgen sayısında', () => {
+  // MSH2: klasik bot (kostüm 1) Meshy GLB'si yüklüyse onun üçgen sayısı kod iskeletiyle kıyaslanmaz (çok daha yoğun ağ);
+  // ülke botları kod iskeletinde kalır. Kod iskeletli klasik botla kıyas yalnız GLB yokken yapılır.
+  sina('ülke botları kod iskeletinde; (GLB yokken) klasik bottan fazla parça/üçgen taşır; ülkeler farklı üçgen sayısında', () => {
     const ucg = new Set();
-    for (const k of GRUP) { assert.ok(model[k].parca > model.klasik.parca - 1, k); assert.ok(model[k].ucgen > model.klasik.ucgen * 0.9, `${k}: ${model[k].ucgen} / ${model.klasik.ucgen}`); ucg.add(model[k].ucgen); }
+    assert.deepEqual(model.ulkeGlb, [], 'ülke botu GLB\'ye geçmemeli');
+    for (const k of GRUP) {
+      if (!model.klasikGlb) { assert.ok(model[k].parca > model.klasik.parca - 1, k); assert.ok(model[k].ucgen > model.klasik.ucgen * 0.9, `${k}: ${model[k].ucgen} / ${model.klasik.ucgen}`); }
+      ucg.add(model[k].ucgen);
+    }
     assert.ok(ucg.size >= 5, `ayrı üçgen sayısı: ${ucg.size}`);
   });
 

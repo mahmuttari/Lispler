@@ -2198,17 +2198,21 @@ const YUMUSAK_AVCI = {
 // Ağlar 'm_<eklem>' ve 'kontur_<eklem>'; göz düğümleri goz_sag/goz_sol; silah tutamağı 'silah_tutamak'. Kostüm: düğümün glTF extras'ında
 // kostum=N (gizli=1): yalnız o kostümde görünür. Kostüm renkleri AVCI_KOSTUM tablosundan (malzeme adı → renk; araclar/avci_kostum_uret.py
 // her avci_<kod>.py KOSTUM sözlüğünden üretir); kostüm 1 GLB'nin kendi renkleridir.
-const AVCI_GLB = { kinkin: true };
+const AVCI_GLB = { kinkin: true, veryi: true, kornet: true, mark: true, kent: true, ponko: true, gul: true, rani: true, beti: true, fanatik: true, silsen: true, sercin: true, bot: true };
 // Kostüme göre ayrı GLB (yoksa 'avci-<kod>'): kinkin kostüm 1 Meshy modeli (avci-kinkin; araclar/blender/meshy_cevir.py), kostüm 2 ve 3 Blender modeli
 // (avci-kinkin-blender; araclar/blender/avci_kinkin.py, kostüm eklentileri ve renk tablosu onda). Anahtar kostüm numarası (1 tabanlı).
 const AVCI_GLB_DOSYA = { kinkin: { 2: "avci-kinkin-blender", 3: "avci-kinkin-blender" } };
+// MSH2 (4 Aralık 2026): bu avcılarda yalnız kostüm 1 Meshy modelidir (avci-<kod>; meshy_cevir.py). Öteki kostümler (bot'ta Dünya Turu ülke
+// botları) kendi Meshy modelleri gelene kadar kodla kurulan iskelette kalır: anahtar null döner, iskelet() kod yoluna düşer.
+const AVCI_GLB_YALNIZ_K1 = { veryi: true, kornet: true, mark: true, kent: true, ponko: true, gul: true, rani: true, beti: true, fanatik: true, silsen: true, sercin: true, bot: true };
 // GLB anahtarı ('avci-' öneksiz ad): _avciGlb / _avciGlbBekleyen bu anahtarla tutulur; asıl dosyanın anahtarı karakter anahtarıdır.
 function avciGlbAnahtar(charKey, costumeIdx) {
+  if (AVCI_GLB_YALNIZ_K1[charKey] && costumeIdx > 0) return null;
   const d = AVCI_GLB_DOSYA[charKey] && AVCI_GLB_DOSYA[charKey][costumeIdx + 1];
   return d ? d.replace(/^avci-/, "") : charKey;
 }
 function avciGlbAnahtarlar(charKey) {
-  return [...new Set([charKey, ...Object.keys(AVCI_GLB_DOSYA[charKey] || {}).map((k) => avciGlbAnahtar(charKey, k - 1))])];
+  return [...new Set([charKey, ...Object.keys(AVCI_GLB_DOSYA[charKey] || {}).map((k) => avciGlbAnahtar(charKey, k - 1))])].filter(Boolean);
 }
 // GLB avcı boyu / kod iskeleti boyu düzeltmesi (ekranda öncekiyle aynı boy): kod iskeleti ~108, GLB Kinkin ~99 birim; ölçülen görünür boy oranı 0,84-0,94; tam 108/99 yapılsa baş çizim kutusunun üst payına (uc-avci kırpılma sınaması) değer, bu yüzden 1,05.
 const AVCI_GLB_BOY = 1.05;
@@ -2356,14 +2360,14 @@ function avciGlbIskelet(charKey, costumeIdx, gunKey) {
 // (karakter, kostüm) iskeleti: kok → kalca → govde → bas, govde → omuz → kol → el, kalca → bacak.
 // Ortak gövde/baş/kol/bacak burada kurulur; karaktere özel saç, başlık, kıyafet ve silah KARAKTER_3D'den gelir.
 function iskelet(charKey, costumeIdx, gunKey) {
-  if (charKey === "bot") return botIskelet(costumeIdx);
   if (AVCI_GLB[charKey]) { // AVC1: GLB geldiyse rig GLB'den; gelmediyse (dosya yok, yükleniyor, sözleşme eksik) kod iskeleti yedek
     avciGlbYukle(charKey);
     const gk = avciGlbAnahtar(charKey, costumeIdx);
-    if (_avciGlb.get(gk)) {
+    if (gk && _avciGlb.get(gk)) {
       try { return avciGlbIskelet(charKey, costumeIdx, gunKey); } catch (_) { _avciGlb.set(gk, null); }
     }
   }
+  if (charKey === "bot") return botIskelet(costumeIdx);
   if (charKey === "kinkin") return kinkinIskelet(costumeIdx, gunKey);
   if (YUMUSAK_AVCI[charKey]) return YUMUSAK_AVCI[charKey](costumeIdx, gunKey);
   const r = renkler(charKey, costumeIdx);

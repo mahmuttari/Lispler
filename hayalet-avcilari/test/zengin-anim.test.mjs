@@ -98,7 +98,7 @@ try {
     const KARE = { idle: 4, walk: 8, run: 8, shoot: 2, 'ozel:sevinc': 8 };
     for (const [poz, n] of Object.entries(KARE)) { out.ayak[poz] = []; for (let k = 0; k < n; k++) out.ayak[poz].push(T.klipAyak('kinkin', poz, k, poz === 'shoot')); }
     const diger = ['veryi', 'mark', 'kent', 'kornet', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin', 'bot'];
-    out.rig.diger = diger.map((ad) => { const r = T.rigAl(ad, 0, ''); return { ad, klip: r.klip !== undefined, dirsek: !!r.dirsekSag, diz: !!r.dizSag }; });
+    out.rig.diger = diger.map((ad) => { const r = T.rigAl(ad, 0, ''); return { ad, klip: r.klip !== undefined, dirsek: !!r.dirsekSag, diz: !!r.dizSag, glb: !!r.glb }; });
     out.rig.kinkin = (() => { const r = T.rigAl('kinkin', 0, ''); return { klip: !!r.klip, dirsek: !!r.dirsekSag, diz: !!r.dizSag, bilek: !!r.bilekSag }; })();
     // nişan katmanı: yürürken sağ kol ileri, dirsek düze yakın; geri tepmede kol biraz kalkar
     T.klipAyak('kinkin', 'walk', 3, true);
@@ -159,8 +159,9 @@ try {
     assert.ok(gen > 1.2 && gen < 6, 'kalça yüksekliği oynaması ' + gen.toFixed(2));
     assert.ok(Math.max(...xs) - Math.min(...xs) > 1, 'kalça yalpası yok');
   });
-  sina('öbür avcıların iskeletinde klip, dirsek ve diz yok; Kinkin\'de bayrak açıkken klip var', () => {
-    for (const r of o.rig.diger) { assert.equal(r.klip, false, r.ad + ' klip'); assert.equal(r.dirsek, false, r.ad + ' dirsek'); assert.equal(r.diz, false, r.ad + ' diz'); }
+  // MSH2: öbür 12 avcı da Meshy GLB'si gelince dirsek/diz eklemli rig'e geçer (eklem sözleşmesi), ama zengin klip yalnız Kinkin'de
+  sina('öbür avcılarda klip yok; dirsek ve diz yalnız GLB rig\'inde (kod iskeletinde yok); Kinkin\'de bayrak açıkken klip var', () => {
+    for (const r of o.rig.diger) { assert.equal(r.klip, false, r.ad + ' klip'); assert.equal(r.dirsek, r.glb, r.ad + ' dirsek'); assert.equal(r.diz, r.glb, r.ad + ' diz'); }
     assert.deepEqual(o.rig.kinkin, { klip: true, dirsek: true, diz: true, bilek: true });
   });
   sina('nişan katmanı: sağ kol ileri (≈ -π/2), dirsek düze yakın, gövde dönüşü sönük; geri tepme kolu kaldırır', () => {

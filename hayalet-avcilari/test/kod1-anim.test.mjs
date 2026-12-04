@@ -52,7 +52,7 @@ const OLC = async (p) => p.evaluate(() => {
     const c = document.createElement('canvas'); c.width = 300; c.height = 300; const x = c.getContext('2d');
     const k = { cizim: [], yildiz: 0, noktalar: new Set() };
     const d = x.drawImage.bind(x);
-    x.drawImage = (im, ...a) => { const m = x.getTransform(); k.cizim.push({ src: im && im.src ? im.src.split('/').pop() : 'tuval', m: [m.a, m.b, m.c, m.d, m.e, m.f].map((v) => v.toFixed(3)).join(','), ga: x.globalAlpha.toFixed(3), op: x.globalCompositeOperation }); return d(im, ...a); };
+    x.drawImage = (im, ...a) => { const m = x.getTransform(); k.cizim.push({ src: im && (im.src || im.__kaynak) ? (im.src || im.__kaynak).split('/').pop() : 'tuval', m: [m.a, m.b, m.c, m.d, m.e, m.f].map((v) => v.toFixed(3)).join(','), ga: x.globalAlpha.toFixed(3), op: x.globalCompositeOperation }); return d(im, ...a); };
     const mv = x.moveTo.bind(x); x.moveTo = (a, b2) => { k.noktalar.add(`${a.toFixed(2)},${b2.toFixed(2)}`); return mv(a, b2); };
     const fi = x.fill.bind(x); x.fill = (...a) => { k.yildiz++; return fi(...a); };
     return { x, k };
@@ -123,7 +123,7 @@ const OLC2 = async (p) => p.evaluate(() => {
   const P = CanvasRenderingContext2D.prototype, asil = P.drawImage;
   let kayit = null;
   P.drawImage = function (im, ...a) {
-    if (kayit) { const m = this.getTransform(); kayit.push({ src: im && im.src ? im.src.split('/').pop() : 'tuval', m: [m.a, m.b, m.c, m.d, m.e, m.f].map((v) => v.toFixed(3)).join(','), ga: this.globalAlpha.toFixed(3), t: T }); }
+    if (kayit) { const m = this.getTransform(); kayit.push({ src: im && (im.src || im.__kaynak) ? (im.src || im.__kaynak).split('/').pop() : 'tuval', m: [m.a, m.b, m.c, m.d, m.e, m.f].map((v) => v.toFixed(3)).join(','), ga: this.globalAlpha.toFixed(3), t: T }); }
     return asil.call(this, im, ...a);
   };
   const tuval = () => { const c = document.createElement('canvas'); c.width = 300; c.height = 300; return c.getContext('2d'); };

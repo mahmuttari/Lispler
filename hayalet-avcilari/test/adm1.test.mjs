@@ -68,15 +68,19 @@ async function benzet(p, ayar) {
       const ay = UcAvci.ayaklar(kim);
       kayit.push({ bx: o.x, by: o.y, sag: ay.sag, sol: ay.sol, kare: ay.kare, poz: ay.poz, tam: ay.tam, fz });
     }
-    return { kayit, ux, uy };
+    return { kayit, ux, uy, mod: a.mod };
   }, ayar);
 }
 
 // Destek ayağı koşuları: gerçek faza göre sağ ayak kare 6 → 2 (kf ≥ 6 ya da < 2), sol ayak 2 → 6 aralığında gövdeye göre
 // geriye gider. Baştan sona eksiksiz geçilen her koşuda ayağın yerdeki konumu ölçülür (gidiş ekseni: kayma; yan: gidiş
 // eksenine dik oynama, ayrıca raporlanır). Yalnız pişmiş duruşu istenen karede basılan koşular güvenilir sayılır.
+// YRY1 (4 Aralık 2026): adım sıklığı ADM_KADANS ile seyrekleşti; destek ayağı gövdenin yolunun (1 − k) kadarını yerde düzgünce
+// kayar. Ölçüm bu doğrusal kaymayı çıkarır: geriye kalan sapma titreme/sıçramadır ve SINIR_PX içinde kalmalı.
+let KAYMA = 0;
 function surusAnaliz(r) {
   const { kayit, ux, uy } = r;
+  const kay = r.mod === 'eski' ? 0 : KAYMA;
   const sonuc = [];
   const kf = kayit.map((k) => { let q = (k.fz * 12 / (2 * Math.PI)) * 8; q -= Math.floor(q / 8) * 8; return q; });
   for (const ad of ['sag', 'sol']) {
@@ -89,11 +93,12 @@ function surusAnaliz(r) {
       if (j + 1 < kayit.length && j - i >= 2) {
         const n = j - i + 1;
         let sx = 0, sy = 0;
-        for (let q = i; q <= j; q++) { sx += kayit[q][ad].x; sy += kayit[q][ad].y; }
+        const ax = (q) => kayit[q][ad].x - kay * (kayit[q].bx - kayit[i].bx), ay2 = (q) => kayit[q][ad].y - kay * (kayit[q].by - kayit[i].by);
+        for (let q = i; q <= j; q++) { sx += ax(q); sy += ay2(q); }
         sx /= n; sy /= n;
         let uzun = 0, yan = 0;
         for (let q = i; q <= j; q++) {
-          const dx = kayit[q][ad].x - sx, dy = kayit[q][ad].y - sy;
+          const dx = ax(q) - sx, dy = ay2(q) - sy;
           uzun = Math.max(uzun, Math.abs(dx * ux + dy * uy));
           yan = Math.max(yan, Math.abs(-dx * uy + dy * ux));
         }
@@ -120,6 +125,7 @@ try {
   // MSH2: ölçülen avcıların ve botun GLB'si önce yüklensin; yoksa ölçüm ortasında gelen GLB pişmiş duruşları atar (eksik duruş)
   await p.evaluate(() => { const k = ['kinkin', 'rani', 'kornet', 'bot']; for (const a of k) UcAvci._test.rigAl(a, 0, ''); return Promise.all(k.map((a) => UcAvci._test.avciGlbBekle(a))); });
 
+  KAYMA = 1 - await p.evaluate(() => (typeof ADM_KADANS === 'number' ? ADM_KADANS : 1));
   const taban = await p.evaluate(() => Object.fromEntries(['kinkin', 'rani', 'kornet'].map((k) => [k, CHARACTERS[k].baseSpeed * 60])));
   taban.bot = taban.kinkin * 0.95;
   const hizlar = (ck) => {
@@ -194,7 +200,14 @@ try {
       for (let i = 0; i < 60; i++) adimIlerlet(o, 'faz', 20, 0, dt, { charKey: 'kornet', costumeIdx: 0, gunKey: '', size: 70, aci: Math.PI / 2 });
       return o.faz / (2 * Math.PI / 12);
     });
-    sina('adım sıklığı saniyede 8 devri aşmaz', () => assert.ok(tavan <= 8.05, `bir saniyede ${tavan.toFixed(2)} devir`));
+    sina('adım sıklığı saniyede 4 devri aşmaz (YRY1)', () => assert.ok(tavan <= 4.05, `bir saniyede ${tavan.toFixed(2)} devir`));
+    // YRY1: taban hızda adım sıklığı makul (pır pır değil): 1,4-2,6 devir/sn (saniyede 3-5 adım)
+    const kadans = await p.evaluate(() => {
+      const o = { faz: 0 }, dt = 1 / 60, v = CHARACTERS.kinkin.baseSpeed * 60;
+      for (let i = 0; i < 60; i++) adimIlerlet(o, 'faz', v * dt, 0, dt, { charKey: 'kinkin', costumeIdx: 0, gunKey: '', size: 70, aci: Math.PI / 2 });
+      return o.faz / (2 * Math.PI / 12);
+    });
+    sina(`taban hızda saniyede 1,4-2,6 tam adım çifti (ölçülen ${kadans.toFixed(2)})`, () => assert.ok(kadans >= 1.4 && kadans <= 2.6, String(kadans)));
 
   }
   sina('sayfa hatasız çalıştı', () => assert.equal(hatalar.length, 0, hatalar.join(' | ')));

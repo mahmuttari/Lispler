@@ -51,7 +51,8 @@ function dilUygula(kok) {
   kok.querySelectorAll("[data-i18n-html]").forEach((el) => {
     const anahtar = el.getAttribute("data-i18n-html") || el.innerHTML.trim();
     el.setAttribute("data-i18n-html", anahtar);
-    el.innerHTML = t(anahtar);
+    // data-i18n-ad: anahtar {ad} yer tutuculu (oyuncu adıyla karşılama); ad zaten kaçışlı
+    el.innerHTML = el.hasAttribute("data-i18n-ad") ? t(anahtar, { ad: el.getAttribute("data-i18n-ad") }) : t(anahtar);
   });
   const gezgin = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n.parentElement && n.parentElement.closest("script,style,[data-i18n-html]"))

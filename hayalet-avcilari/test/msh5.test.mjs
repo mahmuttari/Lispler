@@ -114,7 +114,7 @@ const CASUS = `(args) => {
   const ctx = c.getContext('2d');
   const say = { drawImage: 0, yol: 0, kaynaklar: [] };
   const di = ctx.drawImage.bind(ctx);
-  ctx.drawImage = (im, ...r) => { say.drawImage++; say.kaynaklar.push(im && im.src ? im.src.split('/').pop() : (im && im.tagName) || '?'); return di(im, ...r); };
+  ctx.drawImage = (im, ...r) => { say.drawImage++; say.kaynaklar.push(im && (im.src || im.__kaynak) ? (im.src || im.__kaynak).split('/').pop() : (im && im.tagName) || '?'); return di(im, ...r); };
   for (const ad of ['fillRect', 'arc', 'stroke', 'fill', 'strokeRect']) { const f = ctx[ad].bind(ctx); ctx[ad] = (...r) => { if (ad === 'fill' && say.golge) return f(...r); say.yol++; return f(...r); }; }
   return { c, ctx, say };
 }`;

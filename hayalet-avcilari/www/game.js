@@ -4848,9 +4848,14 @@ function aradegerle(o, simdi, gecikme) {
 // Kinkin gücü, joystick'in kısmi eğimi hep aynı yoldan geçer). Duruşta ayaklar en yakın "bacaklar yan yana" duruşuna
 // oturur (ani sıçrama olmaz). bilgi: { charKey, costumeIdx, gunKey, size, aci } (aci: modelin bakış açısı, yoksa gidiş yönü).
 const ADM_PERIYOT = 2 * Math.PI / 12;
-const ADM_EN_COK_DEVIR = 8;   // saniyede en çok 8 tam adım çifti (8 kare/devir ile 64 duruş/sn: ekran hızını geçmez)
+const ADM_EN_COK_DEVIR = 4;   // YRY1: saniyede en çok 4 tam adım çifti (önce 8)
+// YRY1 (4 Aralık 2026, kullanıcı: "yürüyüş ... daha makul gerçekçi bir hız olsun, böyle pır pır hızlı olması iyi değil"): avcı
+// taban hızda (≈190 px/sn) bacak boyuna göre saniyede 5-6 tam adım çifti (10-12 adım) atıyordu. Kısa (chibi) bacak o hızı ayak
+// kaymadan ancak çok sık adımla karşılar; adım sıklığı bu çarpanla seyrekleşir (≈2 devir/sn, saniyede 4 adım: koşar adım),
+// destek ayağı gövdeyle birlikte yerde (1 − ADM_KADANS) oranında düzgünce kayar (titremez; test/adm1 bunu ölçer).
+const ADM_KADANS = 0.38;
 const ADM_OTURMA_HIZ = 2.5;   // durunca oturma hızı: devir/sn
-const ADM_YEDEK_CEVRIM = 44;  // 3D yokken (2D yedek çizim) bir devir için yol, size 70'te piksel
+const ADM_YEDEK_CEVRIM = 96;  // 3D yokken (kare tablosu yedeği) bir devir için yol, size 70'te piksel (YRY1: 44 → 96, ≈2 devir/sn)
 // bilgi.cevrimPx verilirse (2D petler) adım uzunluğu o sabittir, bilgi.periyot fazın bir devrinin birimidir.
 function adimIlerlet(o, alan, dx, dy, dt, bilgi) {
   let faz = o[alan] || 0;
@@ -4870,6 +4875,7 @@ function adimIlerlet(o, alan, dx, dy, dt, bilgi) {
       // ve taban hız (mutlak'ın %60'ı) korunur: ayaklar yan yürürken donmaz.
       if (Math.abs(r.ileri) > 0.35 * r.mutlak) o._admYon = r.ileri >= 0 ? 1 : -1;
       devir = Math.max(Math.abs(r.ileri), 0.6 * r.mutlak) * (o._admYon || 1);
+      devir *= ADM_KADANS; // YRY1
     } else {
       devir = mesafe / (ADM_YEDEK_CEVRIM * (bilgi.size || 70) / 70);
     }
@@ -5483,12 +5489,12 @@ function uzaktakiAtislar(dt, simdi) {
     if (hedef && simdi - (rp.sonAtis || 0) >= aralik) {
       rp.sonAtis = simdi;
       rp.recoil = 1;
-      const a0 = Math.atan2(hedef.y - rp.y, hedef.x - rp.x);
       // NML1: görsel mermi öbür oyuncunun görünen namlu ucundan çıkar (ağdan yeni alan gelmez; yerelde hesaplanır)
       const mz = namluDuvarKontrol(rp.x, rp.y, atisNoktasi({
         kimlik: uid, charKey: rp.charKey || "kinkin", costumeIdx: rp.costumeIdx || 0, gunKey: rp.gun || "", size: 70,
         x: rp.x, y: rp.y, aci3d: Math.atan2(hedef.x - rp.x, hedef.y - rp.y), bakisSol: hedef.x < rp.x, walk: rp.yurume || 0,
       }));
+      const a0 = Math.hypot(hedef.x - mz.x, hedef.y - mz.y) > 24 ? Math.atan2(hedef.y - mz.y, hedef.x - mz.x) : Math.atan2(hedef.y - rp.y, hedef.x - rp.x); // NML2
       const gucDesen = gucAcik && UZAK_GUC_DESEN[rp.charKey];
       // ATS2: öbür oyuncunun atışı da karakterine özel görünür (desen karakter anahtarından türer; ağdan alan gelmez, hasar yok)
       // DNG5: silahlıysa yereldeki gibi silahın deseni (saçma yelpazesi, ikiz namlu) ve mermi biçimi
@@ -8227,7 +8233,12 @@ function oyuncuCiz(...a) {
       ctx.translate(-p.x, -p.y);
     } else q = 0;
   }
+  // TPM1: görsel geri tepme: atış anında avcı nişanın tersine birkaç piksel sıçrar (güçle büyür), hafif silahta da hissedilir
+  const P = game.player, tq = (P.shootRecoil || 0) * (P.tepmeGuc || 0);
+  const tx = tq > 0.02 && Number.isFinite(P.tepmeAci) && !(typeof aeAzHareket === "function" && aeAzHareket()) ? tq * 7 : 0;
+  if (tx) { ctx.save(); ctx.translate(-Math.cos(P.tepmeAci) * tx, -Math.sin(P.tepmeAci) * tx * 0.6); }
   drawCharacter(...a);
+  if (tx) ctx.restore();
   if (q > 0) ctx.restore();
 }
 
@@ -8303,6 +8314,13 @@ function update(dt, now) {
         }
       }
     }
+  }
+  // TPM1: silah tepmesi (hayalet seyirci ve araçtayken yok)
+  if (!isSpectator && (game.player.tepVx || game.player.tepVy)) {
+    const P = game.player, suEngel = !P.waterImmune;
+    tepmeIlerlet(P, dt, (x, y, r) => collidesWalls(x, y, r) || (suEngel && kopruluSuCarpar(x, y, r)),
+      (x, y, r) => Math.min(engelMesafesi(game.walls, x, y, r), suEngel ? kopruluSuMesafesi(x, y, r) : Infinity));
+    P.x = Math.max(20, Math.min(game.worldW - 20, P.x)); P.y = Math.max(20, Math.min(game.worldH - 20, P.y));
   }
   // 3D bakış: hedef yokken hareket yönü (atan2(dx, dy)); dururken önceki yön korunur
   if (movedThisFrame) game.player.aci3d = Math.atan2(dirX, dirY);
@@ -9824,6 +9842,41 @@ function atisDalgaIlerle(p, dt) {
   d.o = o;
 }
 
+// TPM1 (4 Aralık 2026, kullanıcı: "silahlara gücüne göre tepme ekleyelim"): her atış avcıyı nişanın tersine iter. Güç, atışın
+// bir defada verdiği hasarla orantılı (bazuka 3× tek mermi en güçlü, saçmalı top 3 saçma; baloncuk hızlı ama hafif).
+// Toplam itme ≈ TEPME_HIZ · itme / TEPME_SONUM piksel (bazuka ≈ 14 px, saçmalı ≈ 10 px; hafif silah itmez); duvar ve su engeli kayarakYuru ile
+// gözetilir, ayak adımı sayılmaz. Güçlü atışta (≥ 0,6) ekran da kısa sarsılır; görsel tepme (shootRecoil) güçle büyür.
+const TEPME = { "": 0.25, baloncuk: 0.15, lazer: 0.2, yesil: 0.3, pompali: 0.8, bazuka: 1, yildiz: 0.4, ejder: 0.5, gokkusagi: 0.45 };
+const TEPME_HIZ = 200, TEPME_SONUM = 14;
+function tepmeGucu(gun, sup, buyukYildiz) {
+  let g = TEPME[gun || ""] !== undefined ? TEPME[gun || ""] : TEPME[""];
+  if (buyukYildiz) g = Math.max(g, 0.8);
+  if (sup && sup.kademe) g = Math.min(1.4, g + 0.25 * sup.kademe);
+  return g;
+}
+// Fiziksel itme yalnız güçlü atışta (güç > TEPME_ESIK): hafif silahla dururken sürekli ateş avcıyı geriye kaydırıp hedefi menzilden
+// çıkarmasın; hafif atış yalnız görsel sıçrama (oyuncuCiz) verir.
+const TEPME_ESIK = 0.3;
+function tepmeVer(o, aci, guc) {
+  if (!o || !(guc > 0)) return;
+  o.tepmeGuc = guc; o.tepmeAci = aci;
+  const itme = Math.max(0, guc - TEPME_ESIK) / (1 - TEPME_ESIK);
+  if (itme <= 0) return;
+  o.tepVx = (o.tepVx || 0) - Math.cos(aci) * TEPME_HIZ * itme;
+  o.tepVy = (o.tepVy || 0) - Math.sin(aci) * TEPME_HIZ * itme;
+  if (guc >= 0.6 && typeof aeSarsinti === "function") aeSarsinti(0.08 + 0.06 * guc, 1.5 * guc); // az harekette kendiliğinden keser
+}
+// Her karede: tepme hızı sönümlenerek avcıyı iter (engellere çarpmadan kayar)
+function tepmeIlerlet(o, dt, engel, mesafe) {
+  if (!o || !(o.tepVx || o.tepVy) || !(dt > 0)) return;
+  const dx = o.tepVx * dt, dy = o.tepVy * dt;
+  if (engel && mesafe) kayarakYuru(o, dx, dy, engel, mesafe);
+  else { o.x += dx; o.y += dy; }
+  const k = Math.exp(-TEPME_SONUM * dt);
+  o.tepVx *= k; o.tepVy *= k;
+  if (Math.hypot(o.tepVx, o.tepVy) < 4) { o.tepVx = 0; o.tepVy = 0; }
+}
+
 function fireProjectile(target) {
   game.shotCount = (game.shotCount || 0) + 1;
   const yildizBuyuk = game.player.gun === "yildiz" && game.shotCount % 5 === 0;
@@ -9832,12 +9885,16 @@ function fireProjectile(target) {
   const d = Math.hypot(dx, dy) || 1;
   const gun = GUNS[game.player.gun];
   const speed = gun ? gun.speed : 480;
-  const baseAng = Math.atan2(dy, dx);
   // NML1: mermi görünen namlu ucundan çıkar (karakter merkezinden değil)
   const mz = namluDuvarKontrol(game.player.x, game.player.y, atisNoktasi({
     kimlik: "ben", charKey: game.player.charKey, costumeIdx: game.player.costumeIdx || 0, gunKey: game.player.gun || "", size: 70,
     x: game.player.x, y: game.player.y, aci3d: Math.atan2(dx, dy), bakisSol: dx < 0, walk: game.player.walkTimer || 0,
   }));
+  // NML2 (4 Aralık 2026): yön namlu ucundan hedefe ölçülür. Önce merkezden ölçülüyordu: mermi namludan merkez→hedef çizgisine
+  // paralel gidiyor, namlu merkezden ~25 px yukarıdaysa (dikey telefon ekranı, kare tablosu yedeği) hayaletin üstünden ıskalıyordu
+  // (kullanıcının telefonundaki sınama: "bazuka/kinkin/yagmur: hayalet hasar almadı"). Hedef namluya çok yakınsa merkez yönü kalır.
+  const mdx = target.x - mz.x, mdy = target.y - mz.y;
+  const baseAng = Math.hypot(mdx, mdy) > 24 ? Math.atan2(mdy, mdx) : Math.atan2(dy, dx);
   const power = getActivePower();
   // Güç ve silah hasar çarpanları çarpılmaz, toplanır: Veryi (×DENGE.gucHasar = ×2) + Bazuka (×3) → ×4
   let dmgCarpani = 1;
@@ -9891,6 +9948,7 @@ function fireProjectile(target) {
   }
   game.player.shootRecoil = 1;
   game.player.aimRaise = 1;
+  tepmeVer(game.player, baseAng, tepmeGucu(game.player.gun, sup, yildizBuyuk)); // TPM1: silahın gücüne göre geri tepme
   // Takılı envanter silahı varsa sesine anahtarı verilir; yoksa eski çağrı aynen kalır
   const _aeSilah = typeof equippedGun === "function" ? equippedGun() : "";
   if (_aeSilah) audio.fire(_aeSilah); else audio.fire();
@@ -10302,12 +10360,12 @@ function updateBot(dt, now, b = game.bot) {
   adimIlerlet(b, "walkTimer", yurudu ? botYolX : 0, yurudu ? botYolY : 0, dt,
     { charKey: "bot", costumeIdx: 0, gunKey: "", size: 62, aci: b.bakisAci, nisan: (b.aimRaise || 0) > 0.4 });
   if (hedef && now - b.lastFire >= 750) {
-    const a = Math.atan2(hedef.y - b.y, hedef.x - b.x);
     // NML1: bot mermisi de botun görünen namlu ucundan çıkar (drawBot ile aynı açı: hedefe dönük)
     const mz = namluDuvarKontrol(b.x, b.y, atisNoktasi({
       kimlik: "bot", charKey: "bot", costumeIdx: 0, gunKey: "", size: 62, x: b.x, y: b.y,
       aci3d: b.bakisAci, bakisSol: Math.sin(b.bakisAci) < 0, walk: b.walkTimer || 0,
     }));
+    const a = Math.hypot(hedef.x - mz.x, hedef.y - mz.y) > 24 ? Math.atan2(hedef.y - mz.y, hedef.x - mz.x) : Math.atan2(hedef.y - b.y, hedef.x - b.x); // NML2
     game.projectiles.push({
       x: mz.x, y: mz.y, yeni: true, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460, life: 1.2,
       dmg: 1 + Math.floor(game.level / 5), charKey: "bot",
@@ -11274,8 +11332,9 @@ function init() {
   ekranGorselleriKur(); // dükkân/karakter/hesap ve çevrimiçi ekranlarının arka planı, joystick resimleri
   // Hoşgeldin ekranında ismi varsa göster
   if (save.playerName) {
-    document.getElementById("welcome-text").innerHTML =
-      t("Merhaba <b>{ad}</b>! Ben <b>Kinkin</b>, hadi hayalet avına!", { ad: escapeHtml(save.playerName) });
+    const hg = document.getElementById("welcome-text"), hgAnahtar = "Merhaba <b>{ad}</b>! Ben <b>Kinkin</b>, hadi hayalet avına!";
+    hg.setAttribute("data-i18n-html", hgAnahtar); hg.setAttribute("data-i18n-ad", escapeHtml(save.playerName)); // dil değişince adla yeniden çevrilir
+    hg.innerHTML = t(hgAnahtar, { ad: escapeHtml(save.playerName) });
   }
   // İsim ekranında Enter ile gönder
   const nameInput = document.getElementById("name-input");

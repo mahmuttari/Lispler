@@ -28,8 +28,14 @@ const sonuclar = [];
 function sina(ad, fn) { try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); } }
 
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
-const p = await b.newPage({ viewport: { width: 844, height: 390 } });
+const [EG, EY] = (process.env.EKRAN || '844x390').split('x').map(Number); // EKRAN=384x711: kullanıcının telefonu (dikey)
+const p = await b.newPage({ viewport: { width: EG, height: EY }, deviceScaleFactor: Number(process.env.DPR || 1) });
 await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); });
+// ADLI=1: kayıtta oyuncu adı var (karşılama satırı adla yazılır; kullanıcının telefonu gibi)
+if (process.env.ADLI) await p.addInitScript(() => { try { const k = 'hayaletAvcilariSave_v1'; const s = JSON.parse(localStorage.getItem(k) || '{}'); if (!s.playerName) { s.playerName = 'Deneme'; localStorage.setItem(k, JSON.stringify(s)); } } catch (_) {} });
+// WEBGLSIZ=1: telefondaki Claude uygulaması gibi WebGL yok; YAVAS=n: işlemci n kat yavaş (CDP)
+if (process.env.WEBGLSIZ) await p.addInitScript(() => { const a = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...r) { return /webgl/i.test(String(t)) ? null : a.call(this, t, ...r); }; });
+if (process.env.YAVAS) { const cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.YAVAS) }); }
 await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
 let rapor = null;
 try {

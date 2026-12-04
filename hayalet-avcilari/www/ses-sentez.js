@@ -16,7 +16,7 @@
   const SS_TEPE = 0.7;          // her tamponun tepe genliği (0.3..0.9 arası)
   const SS_FADE = 0.002;        // baş/son 2 ms yumuşatma
   const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald", "bomba", "bombaDus", "aracInfilak", "aracAtis"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026; SFX3: 12-14 balon bombası sınıra takılmasın, ama MAKS_AYNI ile sınırlı)
-  const BOSLUK = { aracAtis: 150, aracVurus: 60, aracAlarm: 400, hit: 35, kill: 60, pickup: 40, zirh: 45, zirhDus: 80, bomba: 90,
+  const BOSLUK = { aracAtis: 150, aracVurus: 60, aracAlarm: 400, hit: 35, kill: 60, pickup: 90, zirh: 45, zirhDus: 80, bomba: 90,
     bombaDus: 120, hAtis: 70, bossAtis: 90, firlat: 80, buyu: 80, yuvarlan: 150, fitil: 150,
     damage: 80, gem: 40, emerald: 60, heart: 100, guc: 150, buz: 150, simsek: 120, kasirga: 400, roket: 120, sifa: 150, gorunmez: 150,
     yildiz: 50, su: 70, kopru: 150, timsahCik: 150, timsahIsir: 100, gok: 500,
@@ -24,10 +24,11 @@
   const MAKS_AYNI = { bombaDus: 3, bomba: 4, simsek: 3, buz: 3, roket: 4, guc: 3, kasirga: 2, gok: 2, sifa: 2, gorunmez: 2, timsahCik: 2, kopru: 2, su: 4, gem: 6, emerald: 4, heart: 3, yildiz: 5, damage: 3 };              // SFX3: aynı efektten aynı anda en çok (düşüş ıslığı 3)
   // SFX3: perde (playbackRate) aralıkları: kalın ↔ ince. Aralık, çağrıda ikinci bağımsız değişkenle ([en, en]) değiştirilebilir.
   const PERDE = { bomba: [0.72, 1.35], bombaDus: [0.78, 1.32], hAtis: [0.88, 1.12], bossAtis: [0.88, 1.12],
-    firlat: [0.88, 1.12], buyu: [0.88, 1.12], yuvarlan: [0.88, 1.12], fitil: [0.88, 1.12], pickup: [0.95, 1.05],
+    firlat: [0.88, 1.12], buyu: [0.88, 1.12], yuvarlan: [0.88, 1.12], fitil: [0.88, 1.12], pickup: [0.98, 1.02],
     // SFX4: atışlar ve vuruşlar ±%10-12, ödül sesleri ±%5, büyük güçler ±%15
     fire: [0.89, 1.11], fireBaloncuk: [0.89, 1.11], fireLazer: [0.89, 1.11], fireYesil: [0.89, 1.11], firePompali: [0.89, 1.11], fireBazuka: [0.88, 1.12],
-    hit: [0.89, 1.11], kill: [0.9, 1.1], damage: [0.9, 1.1], zirh: [0.9, 1.1], zirhDus: [0.89, 1.11], timsahIsir: [0.9, 1.1],
+    hit: [0.95, 1.05], kill: [0.96, 1.04], // SES5: vuruş/yok etme perdesi dar (geniş perde tuhaf tını veriyordu)
+    damage: [0.9, 1.1], zirh: [0.9, 1.1], zirhDus: [0.89, 1.11], timsahIsir: [0.9, 1.1],
     gem: [0.95, 1.05], emerald: [0.95, 1.05], heart: [0.95, 1.05], yildiz: [0.95, 1.05],
     simsek: [0.85, 1.15], kasirga: [0.85, 1.15], buz: [0.85, 1.15], roket: [0.85, 1.15], gok: [0.85, 1.15],
     guc: [0.9, 1.1], sifa: [0.93, 1.07], gorunmez: [0.93, 1.07], su: [0.9, 1.1], kopru: [0.9, 1.1], timsahCik: [0.9, 1.1] };
@@ -528,6 +529,11 @@
          superSok: 1, superSokBuyuk: 1, superPatla: 1, superPatlaBuyuk: 1,
          aracRolanti: 1, aracYuru: 1, aracPalet: 1, aracPaletB: 1, aracAtis: 3, aracVurus: 2, aracAlarm: 1, aracBin: 1, aracIn: 1, aracInfilak: 2 }, // ARC1: tank (rölanti/yürüyüş döngüleri arac.js'te çalar); seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm
   };
+  // SES5 (4 Aralık 2026): kullanıcı "altın toplama efektleri, vuruş efektleri çok garip sesler çıkıyor" dedi. Bu adların 10 sürümü
+  // birbirinden çok farklı tınılı (zil, üçgen, ksilofon, eski oyun bipi, cızırtılı pof); torba rastgele karıştırınca tuhaf duyuluyor.
+  // Ölçümle (araclar/ses_secim.py: spektral merkez, gürültü düzlüğü) tonal, orta perdeli, birbirine benzeyen sürümler seçildi;
+  // ötekiler yüklenmez ve çalmaz (dosyalar kayıt için yerinde durur).
+  const SES_SECIM = { pickup: [6, 10], hit: [1, 3, 4], kill: [2, 4, 7, 9] };
   const DOSYA_SURUM = Object.create(null);   // ad -> sürüm sayısı
   for (const g of ["a", "b", "c"]) Object.assign(DOSYA_SURUM, SES_DOSYALARI[g]);
   const dosyaTampon = Object.create(null);   // ad -> { 1: AudioBuffer, 2: ... } (yalnız yüklenenler)
@@ -559,7 +565,7 @@
   }
 
   async function dosyaYukle(ad, n) {
-    if (!audio.ctx || (dosyaTampon[ad] && dosyaTampon[ad][n])) return;
+    if (!audio.ctx || (dosyaTampon[ad] && dosyaTampon[ad][n]) || (SES_SECIM[ad] && !SES_SECIM[ad].includes(n))) return;
     try {
       const res = await fetch("sfx/oyun/" + ad + "-" + n + ".m4a");
       if (!res.ok) return;
@@ -574,7 +580,7 @@
     const sira = [];
     for (const g of ["a", "b", "c"]) {
       const enCok = Math.max(...Object.values(SES_DOSYALARI[g])); // ZIR2: sürüm sayısı 3'ten büyük olabilir (zirh 12)
-      for (let n = 1; n <= enCok; n++) for (const ad of Object.keys(SES_DOSYALARI[g])) if (n <= SES_DOSYALARI[g][ad]) sira.push([ad, n]);
+      for (let n = 1; n <= enCok; n++) for (const ad of Object.keys(SES_DOSYALARI[g])) if (n <= SES_DOSYALARI[g][ad] && (!SES_SECIM[ad] || SES_SECIM[ad].includes(n))) sira.push([ad, n]);
     }
     dosyaYukleniyor = (async () => {
       for (const [ad, n] of sira) {
@@ -746,6 +752,7 @@
   audio.sesDosyaSayisi = (ad) => (dosyaTampon[ad] ? Object.keys(dosyaTampon[ad]).length : 0);
   audio.sesDosyaTampon = (ad, n) => (dosyaTampon[ad] && dosyaTampon[ad][n]) || null;
   window.SES_DOSYA_SURUM = Object.assign({}, DOSYA_SURUM);
+  window.SES_SECIM = SES_SECIM; // SES5: yalnız bu sürümler çalar
   window.SES_ADLARI = SES_ADLARI.slice();
   window.sesDene = (ad) => audio[ad] && audio[ad]();
   if (audio.ctx) hazirligiBaslat();

@@ -92,7 +92,9 @@ try {
     for (const ad of adlar) {
       const sayi = window.SES_DOSYA_SURUM[ad] || 0;
       if (!sayi) { eksik.push(ad + ':tablo'); continue; }
-      for (let n = 1; n <= sayi; n++) {
+      // SES5: seçimi olan adlarda yalnız seçili sürümler yüklenir
+      const nler = (window.SES_SECIM && window.SES_SECIM[ad]) || Array.from({ length: sayi }, (_, i) => i + 1);
+      for (const n of nler) {
         const t = audio.sesDosyaTampon(ad, n);
         if (!t) { eksik.push(`${ad}-${n}`); continue; }
         toplam++;
@@ -132,7 +134,7 @@ try {
     for (const ad of ['click', 'fire', 'hit', 'kill', 'pickup', 'bomba', 'simsek', 'buz', 'gem']) {
       const dizi = [];
       for (let i = 0; i < 300; i++) dizi.push(audio.sesDosyaSurumu(ad, true));
-      out[ad] = { sayi: window.SES_DOSYA_SURUM[ad], dizi };
+      out[ad] = { sayi: (window.SES_SECIM && window.SES_SECIM[ad] || []).length || window.SES_DOSYA_SURUM[ad], dizi };
     }
     return out;
   });

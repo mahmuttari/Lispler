@@ -32,8 +32,8 @@ const SURUM = {
 };
 // perde aralıkları (beklenen): atışlar ve vuruşlar ±%10-12, ödül ±%5, büyük güçler ±%15
 const BEKLENEN = {
-  fire: 0.11, fireBaloncuk: 0.11, fireLazer: 0.11, fireYesil: 0.11, firePompali: 0.11, fireBazuka: 0.12, hit: 0.11, kill: 0.10, damage: 0.10, zirh: 0.10, zirhDus: 0.11, timsahIsir: 0.10,
-  gem: 0.05, emerald: 0.05, heart: 0.05, yildiz: 0.05, pickup: 0.05,
+  fire: 0.11, fireBaloncuk: 0.11, fireLazer: 0.11, fireYesil: 0.11, firePompali: 0.11, fireBazuka: 0.12, hit: 0.05, kill: 0.04, damage: 0.10, zirh: 0.10, zirhDus: 0.11, timsahIsir: 0.10,
+  gem: 0.05, emerald: 0.05, heart: 0.05, yildiz: 0.05, pickup: 0.02,
   simsek: 0.15, kasirga: 0.15, buz: 0.15, roket: 0.15, gok: 0.15,
   guc: 0.10, sifa: 0.07, gorunmez: 0.07, su: 0.10, kopru: 0.10, timsahCik: 0.10,
 };
@@ -96,6 +96,12 @@ const blok = (ad) => { const i = ss.indexOf('const ' + ad + ' = '); return ss.sl
 const degerlendir = (ad) => new Function('return ' + blok(ad).replace(/^const \w+ = /, '').replace(/;$/, ''))();
 const PERDE = degerlendir('PERDE'), BOSLUK = degerlendir('BOSLUK');
 const DOSYALAR = degerlendir('SES_DOSYALARI');
+// SES5 (4 Aralık 2026, "altın toplama, vuruş ... çok garip sesler"): bu adlarda yalnız seçilmiş, tınısı birbirine yakın sürümler çalar
+const SECIM = degerlendir('SES_SECIM');
+sina('SES5: altın/vuruş/yok etme sesleri yalnız seçilmiş tutarlı sürümlerden; altın sesi sık üst üste binmez', () => {
+  for (const ad of ['pickup', 'hit', 'kill']) { assert.ok(Array.isArray(SECIM[ad]) && SECIM[ad].length >= 2 && SECIM[ad].length <= 4, ad); for (const n of SECIM[ad]) assert.ok(fs.existsSync(path.join(WWW, 'sfx', 'oyun', `${ad}-${n}.m4a`)), `${ad}-${n}`); }
+  assert.ok(BOSLUK.pickup >= 80, 'pickup arası ' + BOSLUK.pickup);
+});
 sina('SES_DOSYALARI: listedeki her ad için en az 10 sürüm; arayüz sesleri aynı', () => {
   const hepsi = Object.assign({}, DOSYALAR.a, DOSYALAR.b, DOSYALAR.c);
   for (const [ad, n] of Object.entries(SURUM)) assert.ok(hepsi[ad] >= n, `SES_DOSYALARI ${ad}: ${hepsi[ad]}`);
@@ -135,7 +141,7 @@ try {
   await p.waitForFunction(() => audio.sesHazirSayisi() === window.SES_ADLARI.length, null, { timeout: 90000 });
   await p.evaluate(() => audio.sesDosyalariYukle());
   const yuklu = await p.evaluate((adlar) => Object.fromEntries(adlar.map((ad) => [ad, audio.sesDosyaSayisi(ad)])), Object.keys(SURUM));
-  sina('tarayıcıda her adın 10 dosyası yüklendi ve çözüldü', () => { for (const [ad, n] of Object.entries(yuklu)) assert.ok(n >= 10, `${ad}: ${n}`); });
+  sina('tarayıcıda her adın 10 dosyası (SES5 seçimli adlarda yalnız seçilenler) yüklendi ve çözüldü', () => { for (const [ad, n] of Object.entries(yuklu)) { if (SECIM[ad]) assert.equal(n, SECIM[ad].length, `${ad}: ${n}`); else assert.ok(n >= 10, `${ad}: ${n}`); } });
 
   const ADLAR = Object.keys(SURUM).concat(['zirh']);
   const gercek = await p.evaluate(async ({ adlar, bosluk }) => {
@@ -169,7 +175,8 @@ try {
     for (const ad of Object.keys(SURUM)) {
       const s = gercek.log.filter((x) => x.ad === ad).map((x) => x.surum);
       assert.ok(s.length >= 18, `${ad}: ${s.length} çalma`);
-      assert.ok(new Set(s).size >= 6, `${ad}: ${[...new Set(s)]}`);
+      if (SECIM[ad]) assert.deepEqual([...new Set(s)].sort((x, y) => x - y), SECIM[ad].slice().sort((x, y) => x - y), `${ad}: ${[...new Set(s)]}`);
+      else assert.ok(new Set(s).size >= 6, `${ad}: ${[...new Set(s)]}`);
       assert.ok(!s.includes(0), `${ad}: dosya yerine sentez çalmış`);
     }
   });

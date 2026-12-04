@@ -110,7 +110,7 @@ try {
     __kur('JP');
     const yol = [];
     const ctxProto = CanvasRenderingContext2D.prototype, asilDraw = ctxProto.drawImage;
-    ctxProto.drawImage = function (im, ...r) { yol.push(im && im.src ? im.src.split('/').pop() : 'tuval'); return asilDraw.call(this, im, ...r); };
+    ctxProto.drawImage = function (im, ...r) { yol.push(im && (im.src || im.__kaynak) ? (im.src || im.__kaynak).split('/').pop() : 'tuval'); return asilDraw.call(this, im, ...r); };
     UcAvci.kapat();
     const kapaliPiksel = __piksel().n;
     ctxProto.drawImage = asilDraw;

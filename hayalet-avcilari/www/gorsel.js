@@ -1126,9 +1126,34 @@ function meshyAtlasCiz(ctx, charKey, idx, s, d) {
   const olcek = (kk.alt - kk.ust) * s * 1.06 * 0.92 * MESHY_KARE_BOY / k[6];
   ctx.save();
   if (r.aynala) ctx.scale(-1, 1);
-  ctx.drawImage(r.im, k[0], k[1], k[2], k[3], -k[4] * olcek, kk.alt * s - k[5] * olcek, k[2] * olcek, k[3] * olcek);
+  const kaynak = _maKucuk(ctx, r.im, k, olcek);
+  if (kaynak) ctx.drawImage(kaynak, -k[4] * olcek, kk.alt * s - k[5] * olcek, k[2] * olcek, k[3] * olcek);
+  else ctx.drawImage(r.im, k[0], k[1], k[2], k[3], -k[4] * olcek, kk.alt * s - k[5] * olcek, k[2] * olcek, k[3] * olcek);
   ctx.restore();
   return true;
+}
+// DNM1 (4 Aralık 2026, "muhtelif donmalar"): WebGL'siz cihazda her karede büyük kare tablosundan (≈1400 px) küçültme yapılıyordu
+// (avcı + bot + öbür oyuncular, her biri her karede yeniden örnekleme). Kare, ekrandaki cihaz boyutunda (4 px'e yuvarlı) bir kez
+// küçültülüp saklanır; sonra 1:1'e yakın çizilir. Önbellek en çok _MA_ONB_EN girdi (en eski düşer).
+const _maOnb = new Map(), _MA_ONB_EN = 240;
+function _maKucuk(ctx, im, k, olcek) {
+  let dev = 1;
+  try { const t = ctx.getTransform(); dev = Math.hypot(t.a, t.b) || 1; } catch (_) {}
+  const tw = Math.max(4, Math.round(k[2] * olcek * dev / 4) * 4), th = Math.max(4, Math.round(k[3] * olcek * dev / 4) * 4);
+  if (tw > 768 || th > 768 || tw >= k[2]) return null; // büyütmede ya da çok büyükte doğrudan çiz
+  const anahtar = (im.src || "") + "|" + k[0] + "," + k[1] + "|" + tw + "x" + th;
+  let c = _maOnb.get(anahtar);
+  if (c) { _maOnb.delete(anahtar); _maOnb.set(anahtar, c); return c; }
+  if (typeof document === "undefined") return null;
+  c = document.createElement("canvas"); c.width = tw; c.height = th;
+  const x = c.getContext("2d");
+  if (!x) return null;
+  x.imageSmoothingQuality = "high";
+  x.drawImage(im, k[0], k[1], k[2], k[3], 0, 0, tw, th);
+  c.__kaynak = im.src || ""; // sınama ve hata ayıklama için: hangi tablodan küçültüldü
+  _maOnb.set(anahtar, c);
+  if (_maOnb.size > _MA_ONB_EN) _maOnb.delete(_maOnb.keys().next().value);
+  return c;
 }
 // Atış karesinin namlu ucu (avcının çizim noktasına göre); tablo yoksa null
 function meshyAtlasNamlu(charKey, idx, s, aci) {

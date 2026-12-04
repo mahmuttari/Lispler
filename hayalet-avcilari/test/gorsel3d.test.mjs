@@ -45,7 +45,7 @@ try {
       const scaleler = []; const asilScale = x.scale.bind(x);
       x.scale = (a, b) => { scaleler.push([a, b]); return asilScale(a, b); };
       const kaynaklar = []; const asil = x.drawImage.bind(x);
-      x.drawImage = (im, ...a) => { kaynaklar.push(im && im.src ? im.src.split('/').pop() : 'tuval'); return asil(im, ...a); };
+      x.drawImage = (im, ...a) => { kaynaklar.push(im && (im.src || im.__kaynak) ? (im.src || im.__kaynak).split('/').pop() : 'tuval'); return asil(im, ...a); };
       x.save(); drawCharacter(x, 'kinkin', 0, 120, 150, 70, 0, 0, 0, 0, '', bakisSol); x.restore();
       return { scaleler, kaynaklar };
     };

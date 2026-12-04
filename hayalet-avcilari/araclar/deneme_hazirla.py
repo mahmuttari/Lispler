@@ -22,6 +22,8 @@ for k, v in paket.items():
     simdiki[k] = v; boy += len(v) + len(k) + 6
 if simdiki: parcalar.append(simdiki)
 PAKET_ADLARI = []
+def _en_kucuk_paket():
+    return min(PAKET_ADLARI, key=lambda ad: os.path.getsize(os.path.join(HEDEF, ad)))
 for i, parca in enumerate(parcalar):
     ad = 'gorsel-paket.js' if i == 0 else f'gorsel-paket-{i + 1}.js'
     PAKET_ADLARI.append(ad)
@@ -97,7 +99,9 @@ if os.path.isdir(_md):
         _mp[_f[len('silah-'):-4] if _f.startswith('silah-') else _f[:-4]] = _js  # ARC1: silah-<ad> anahtarı <ad>; öteki modeller (arac-tank) dosya adıyla
         os.remove(os.path.join(_md, _f))
     if _mp:
-        with open(os.path.join(HEDEF, PAKET_ADLARI[0]), 'a') as _h:
+        # modeller (10 araç + avcı + silah GLB'leri ~10 MB) en küçük pakete yazılır: ilk paket 7 MB görselle doluydu, üstüne
+        # eklenince 16 MB dosya sınırını aşıyordu (ARC6 sonrası 17,4 MB). Ayrı dosya açılmaz (511 dosya sınırı).
+        with open(os.path.join(HEDEF, _en_kucuk_paket()), 'a') as _h:
             _h.write('window.MODEL_PAKET=' + json.dumps(_mp, separators=(',', ':')) + ';\n')
         _uj = os.path.join(HEDEF, 'uc-avci.js'); _ut = open(_uj, encoding='utf-8').read()
         _eski = 'return new Promise((coz, red) => _glbYukleyici.load(`./model/silah-${anahtar}.glb`, coz, undefined, red));'
@@ -165,7 +169,7 @@ if os.path.isdir(_so):
                 os.remove(_f)
                 break
     if _sp:
-        with open(os.path.join(HEDEF, PAKET_ADLARI[0]), 'a') as _h:
+        with open(os.path.join(HEDEF, _en_kucuk_paket()), 'a') as _h:
             _h.write('window.SES_PAKET=' + json.dumps(_sp, separators=(',', ':')) + ';\n')
         _ss = os.path.join(HEDEF, 'ses-sentez.js'); _st = open(_ss, encoding='utf-8').read()
         _m = _re.search(r'await fetch\((\"sfx/oyun/\" \+ ad \+ \"-\" \+ n \+ \"\.(?:mp3|m4a)\")\)', _st)

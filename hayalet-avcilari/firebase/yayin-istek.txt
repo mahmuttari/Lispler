@@ -42,5 +42,4 @@
 # (yapıldı 2026-12-01, koşu 46771861195: 3 ekleme — state/bs, state/g/$i/bk, ba; silinen yok; {"status":"ok"}; geri okunan kurallar depodakiyle AYNI) durum, yayinla
 
 # istek 2026-12-04: DNG5 kuralı (kullanıcının açık onayı, 4 Aralık: "Yayınla" — 3.28.0 ve kurallar): rooms/$id/players/$uid/gn (envanter silahı, en çok 12 harf metin; 8d37ccc). Yalnız ekleme; yayındaki 3.27.0 ile geriye uyumlu. 3.28.0 bu alanı yazdığı için uygulamadan ÖNCE yayınlanır. Jar öykünücüleriyle kurallar sınaması 39/39
-durum
-yayinla
+# (yapıldı 2026-12-04, koşu 47446072804: 1 ekleme — players/$uid/gn; silinen yok; {"status":"ok"}; geri okunan kurallar depodakiyle AYNI) durum, yayinla

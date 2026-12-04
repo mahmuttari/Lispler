@@ -144,4 +144,4 @@
 # (yapıldı 2026-12-04, koşu 47266672260: AAB 71 (derleme 47264810935, commit 3a4e2a5, 98,9 MB) yüklendi, üretim 3.26.2 (69) → 3.27.0 (71) completed (%100), düzenleme onaylandı) yukle yayinla uygula
 
 # istek 2026-12-04: 3.28.0 (72) üretime yükle, %100 yayın (status completed), incelemeye gönder; 3.27.0 (71)'in yerini alır (kullanıcının açık onayıyla: "Yayınla", tam sınamadan sonra); AAB: hayalet-android koşusu 47445977314 (commit 03afb10, versionCode 72); Meshy 3D avcılar ve 24 kostüm, 3D'siz telefonda avcı ve araç kare tablosu, jet çanta sırtta, Güllu yay tutuşu, canlı güç halkası, timsah uçan aracı ısırmaz, araçlar köprü kenarına çıkmaz, silah dengesi. Firebase kuralı (gn) önce yayınlandı (koşu 47446072804). Mağaza görselleri değişmez
-yukle yayinla uygula
+# (yapıldı 2026-12-04, koşu 47446670819: AAB 72 (derleme 47445977314, commit 03afb10, 122,8 MB) yüklendi, üretim 3.27.0 (71) → 3.28.0 (72) completed (%100), düzenleme onaylandı) yukle yayinla uygula

@@ -33,7 +33,8 @@ async function sayfa(ayar = {}) {
     localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1');
   }, ayar.dil || 'tr');
   await p.route(CIHAZ, (r) => r.abort());
-  if (ayar.resimYok) await p.route(/\/gorsel\/menu-(sayac|konfeti|parilti)\.webp/, (r) => r.abort());
+  if (ayar.resimYok) await p.route(/\/gorsel\/(menu-(sayac|konfeti|parilti)|kf-[a-z]+-\d)\.webp/, (r) => r.abort());
+  if (ayar.kfYok) await p.route(/\/gorsel\/kf-[a-z]+-\d\.webp/, (r) => r.abort()); // KNF1 parçaları yok: eski tek resim yedeği
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForFunction(() => typeof showScreen === 'function' && typeof refreshMenu === 'function');
   return { p, hatalar };
@@ -106,9 +107,9 @@ try {
     await p.close();
   }
 
-  // 4) R49 görselleri: yüklenince gorsel(k).src uygulanır
+  // 4) R49 görselleri: yüklenince gorsel(k).src uygulanır (KNF1 parçaları yokken konfeti eski tek resimle patlar)
   {
-    const { p, hatalar } = await sayfa();
+    const { p, hatalar } = await sayfa({ kfYok: true });
     await p.waitForFunction(() => gorsel('menu-sayac') && gorsel('menu-konfeti') && gorsel('menu-parilti'));
     const r = await p.evaluate(() => {
       showScreen('screen-menu');
@@ -132,12 +133,70 @@ try {
       assert.equal(r.sayacVar, true);
       assert.ok(r.sayacSrc.includes(r.kaynak), r.sayacSrc);
     });
-    sina('menu-konfeti gorsel("menu-konfeti").src ile patlar', () => assert.ok(r.konfetiSrc.includes('menu-konfeti.webp'), r.konfetiSrc));
+    sina('KNF1 parçaları yokken yedek: menu-konfeti gorsel("menu-konfeti").src ile patlar', () => assert.ok(r.konfetiSrc.includes('menu-konfeti.webp'), r.konfetiSrc));
     sina('menu-parilti gorsel("menu-parilti").src ile eklenir (seçili kartta da)', () => {
       assert.ok(r.pariltiSrc.includes('menu-parilti.webp'), r.pariltiSrc);
       assert.equal(r.seciliPirilti, true);
     });
     sina('R49 sayfa hatası üretmez', () => assert.deepEqual(hatalar, []));
+    await p.close();
+  }
+
+  // 4b) KNF1: parça resimleri (kf-*) varken konfeti tek resim değil, tuvalde ayrı ayrı uçan parçalardır
+  {
+    const { p, hatalar } = await sayfa();
+    await p.waitForFunction(() => ['yildiz', 'kurdele', 'kagit', 'isilti'].every((t) => gorsel(`kf-${t}-1`)), null, { timeout: 20000 });
+    const r = await p.evaluate(async () => {
+      showScreen('screen-menu');
+      // son dokunuş sol altta: parçalar oradan çıkar, koni ekranın ortasına (sağa) eğilir
+      document.dispatchEvent(new PointerEvent('pointerdown', { clientX: 40, clientY: 600, bubbles: true }));
+      konfetiPatlat();
+      const tuval = document.querySelector('.aki-konfeti-tuval');
+      const ps = _knf ? _knf.parcalar.slice() : [];
+      const turler = {};
+      for (const q of ps) turler[q.tur] = (turler[q.tur] || 0) + 1;
+      const srcs = [...new Set(ps.map((q) => q.im.src.split('/').pop()))];
+      const res = {
+        eski: !!document.querySelector('.aki-konfeti'), tuval: !!tuval,
+        olay: tuval ? getComputedStyle(tuval).pointerEvents : '', adet: ps.length, turler, srcs,
+        cikis: ps.length ? Math.max(...ps.map((q) => Math.hypot(q.x - 40, q.y - 600))) : -1,
+        sagaGiden: ps.filter((q) => q.vx > 0).length,
+      };
+      // birkaç kare sonra parçalar hareket etmiş, dönmüş ve en az biri takla atmış olmalı
+      const ilk = ps.map((q) => ({ x: q.x, y: q.y, don: q.don }));
+      await new Promise((ok) => setTimeout(ok, 350));
+      res.hareket = ps.filter((q, i) => Math.hypot(q.x - ilk[i].x, q.y - ilk[i].y) > 20).length;
+      res.donen = ps.filter((q, i) => Math.abs(q.don - ilk[i].don) > 0.05).length;
+      // iki patlama üst üste: tek tuval, parçalar eklenir
+      konfetiPatlat({ x: 200, y: 400 });
+      res.tuvalSayisi = document.querySelectorAll('.aki-konfeti-tuval').length;
+      res.ikinciAdet = _knf ? _knf.parcalar.length : 0;
+      await new Promise((ok) => setTimeout(ok, 3200));
+      res.bitince = !!document.querySelector('.aki-konfeti-tuval') || !!_knf;
+      return res;
+    });
+    sina('KNF1: eski tek resim yerine tuvalde ayrı parçalar (4 tür, en az 40 parça)', () => {
+      assert.equal(r.eski, false); assert.equal(r.tuval, true);
+      assert.ok(r.adet >= 40, String(r.adet));
+      assert.deepEqual(Object.keys(r.turler).sort(), ['isilti', 'kagit', 'kurdele', 'yildiz']);
+    });
+    sina('KNF1: parçalar kf-* resimleri, karışık seçilir (en az 10 farklı resim)', () => {
+      assert.ok(r.srcs.every((x) => /^kf-(yildiz|kurdele|kagit|isilti)-[1-6]\.webp/.test(x)), r.srcs.join(','));
+      assert.ok(r.srcs.length >= 10, String(r.srcs.length));
+    });
+    sina('KNF1: son dokunulan noktadan çıkar, kenarda koni ortaya eğilir', () => {
+      assert.ok(r.cikis >= 0 && r.cikis < 20, String(r.cikis));
+      assert.ok(r.sagaGiden > r.adet * 0.6, `${r.sagaGiden}/${r.adet}`);
+    });
+    sina('KNF1: parçalar hareket eder ve döner (kodla)', () => {
+      assert.ok(r.hareket > r.adet * 0.8, `${r.hareket}/${r.adet}`);
+      assert.ok(r.donen > r.adet * 0.5, `${r.donen}/${r.adet}`);
+    });
+    sina('KNF1: tuval dokunuşu engellemez; üst üste patlamada tek tuval', () => {
+      assert.equal(r.olay, 'none'); assert.equal(r.tuvalSayisi, 1); assert.ok(r.ikinciAdet > r.adet, String(r.ikinciAdet));
+    });
+    sina('KNF1: bitince tuval kaldırılır', () => assert.equal(r.bitince, false));
+    sina('KNF1 sayfa hatası üretmez', () => assert.deepEqual(hatalar, []));
     await p.close();
   }
 
@@ -153,7 +212,7 @@ try {
       return {
         sayacVar: document.querySelector('#screen-menu .resources').classList.contains('aki-sayac-cerceve'),
         arka: document.querySelector('#screen-menu .resources').style.backgroundImage,
-        konfeti: !!document.querySelector('.aki-konfeti'),
+        konfeti: !!document.querySelector('.aki-konfeti') || !!document.querySelector('.aki-konfeti-tuval'),
         parilti: !!kap.querySelector('.aki-parilti'),
       };
     });

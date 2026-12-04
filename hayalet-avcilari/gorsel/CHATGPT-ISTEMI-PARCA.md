@@ -140,3 +140,45 @@ sparkle with two long and two short points; 21 a small plus-shaped golden glint 
 golden twinkle; 23 a tiny five-pointed golden star with rounded soft tips; 24 a small four-pointed twinkle slightly tilted with a faint
 glow. Delicate, thin, soft.
 ```
+
+### PC04: Satın alma kutlaması konfeti parçaları (saydam, 6 × 4)
+
+Hazırlandı: 4 Aralık 2026 (KNF1). Kullanıcının isteği (mağazada yükseltme alınca çıkan tek parça `menu-konfeti` resmi için): *"Bu hiç
+güzel değil, daha küçük parçalardan ayrı ayrı üretip kodla karışık çalıştır."* Tek resim yerine bu küçük parçalar basılan düğmeden
+saçılır; hareket kodla (fırlama, yerçekimi, hava direnci, dönme, kâğıt parçalarında takla/yaprak salınımı, yıldızlarda pırıltı, solma),
+parçalar her patlamada karışık seçilir. Çıktı: `www/gorsel/kf-<tür>-<1..6>.webp` (tür: yildiz, kurdele, kagit, isilti), uzun kenar
+96 px. Kesim: `python3 araclar/gorsel_kes.py --ek PC04`.
+
+Satırlar (yukarıdan aşağı): 1 altın yıldızlar, 2 kıvrık kurdeleler, 3 renkli konfeti kâğıtları, 4 minik pırıltılar.
+Üretim: `CODEX_ISTEM=CHATGPT-ISTEMI-PARCA.md CODEX_CIKIS=<kök>/hayalet-avcilari/gorsel/hamparca python3 araclar/codex_gorsel.py PC04`
+
+Ekler: `www/gorsel/menu-konfeti.webp`, `www/gorsel/ikon-guc-yildiz.webp`.
+
+```
+STYLE FOR THIS SHEET: match the attached game art: the same glossy, soft, hand-painted 3D-cartoon look of a premium casual children's
+game, saturated candy colours, soft rounded shapes, one soft light from the UPPER LEFT, a small soft highlight on each piece. These are
+SMALL, LIGHT celebration confetti pieces, each one simple and readable at a tiny size (about 20 to 40 pixels on screen). Original art
+only: no existing game's, film's or brand's art. Attached image 1 shows the colours and gloss to match, but it is ONE big clump: do NOT
+copy its composition; draw every piece SEPARATELY and SMALL.
+
+Sheet PC04: SEPARATE CONFETTI PIECES FOR A PURCHASE CELEBRATION BURST, for a children's video game (2D illustrated sprite art; fun,
+cheerful). TRANSPARENT background everywhere outside the objects. No ground, no cast shadows, no glow halos, no motion blur, no text,
+no letters, no numbers, no logos, no people, no grid lines, no frames, no borders.
+
+LAYOUT (very important: the sheet is cut by a machine). The 1536 x 1024 image is an INVISIBLE grid of 6 COLUMNS x 4 ROWS (each cell
+256 px). All 24 cells are filled. Each cell holds exactly ONE small piece, centred exactly in the middle of its cell, filling about
+50 percent of the cell, with at least 24 px of empty transparent space on every side. Pieces never touch, never overlap and never cross
+into a neighbouring cell. Every piece is clearly different from its row neighbours.
+
+ROW 1 (cells 1-6), GOLDEN STARS: 1 a chunky glossy five-pointed gold star with rounded tips, seen from the front; 2 the same kind of
+star turned slightly to the side (a little narrower); 3 a smaller glossy gold star tilted about 20 degrees; 4 a slim four-pointed gold
+twinkle star; 5 a glossy gold star seen almost edge-on (very narrow, like a coin turning); 6 a small puffy gold star with a pale yellow
+highlight.
+ROW 2 (cells 7-12), CURLY RIBBON STREAMERS (each a short narrow glossy ribbon with one or two soft curls, no knots, no bows): 7 golden
+yellow; 8 hot pink; 9 sky blue; 10 lime green; 11 violet purple; 12 orange.
+ROW 3 (cells 13-18), PAPER CONFETTI (flat glossy paper bits, slightly bent): 13 a red rectangle; 14 a green rectangle tilted; 15 a
+blue square seen at an angle; 16 a purple rectangle slightly curled; 17 a yellow small circle disc; 18 a cyan triangle.
+ROW 4 (cells 19-24), TINY SPARKLES (no halo, crisp): 19 a small white-and-gold four-pointed sparkle; 20 a tiny pink round candy bead
+with a shine dot; 21 a tiny purple round candy bead with a shine dot; 22 a small cyan diamond-shaped gem chip; 23 a small gold round
+sequin with a shine dot; 24 a tiny eight-pointed white-gold glint with thin points.
+```

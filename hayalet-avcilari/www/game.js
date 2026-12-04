@@ -4329,9 +4329,132 @@ function menuSayacCercevesi() {
   el.style.backgroundImage = `url("${im.src}")`;
 }
 
-// R49 konfeti: satın alma ve bölüm kutlamasında ortada bir kez patlar (resim yoksa sessizce atlanır).
-function konfetiPatlat() {
+// KNF1 konfeti (kullanıcı, 4 Aralık 2026: "Bu hiç güzel değil, daha küçük parçalardan ayrı ayrı üretip kodla karışık çalıştır"):
+// ChatGPT'nin ayrı ayrı çizdiği küçük parçalar (PC04: kf-yildiz/kurdele/kagit/isilti-1..6) son dokunulan noktadan (dokunuş yoksa
+// ortadan) yukarı saçılır. Hareket kodla: fırlama, yerçekimi, hava direnci, dönme; kâğıt takla atıp yaprak gibi salınır, kurdele
+// dalgalanır, yıldız döner ve pırıldar; parçalar her patlamada karışık seçilir. Tek tuval, pointer-events yok; bitince kaldırılır.
+// Parça resimleri yoksa eski tek resim (R49 menu-konfeti) yedek olarak patlar.
+const KNF_TURLER = ["yildiz", "kurdele", "kagit", "isilti"];
+const KNF_ADET = { yildiz: 7, kurdele: 8, kagit: 20, isilti: 10 };
+// tür → [boy px (en az, en çok), hava direnci, ömür sn (en az, en çok)]
+const KNF_AYAR = {
+  yildiz: { boy: [20, 32], surtunme: 0.9, omur: [1.5, 2.1] },
+  kurdele: { boy: [28, 40], surtunme: 1.5, omur: [1.7, 2.3] },
+  kagit: { boy: [13, 20], surtunme: 2.1, omur: [1.8, 2.5] },
+  isilti: { boy: [10, 17], surtunme: 2.4, omur: [0.9, 1.4] },
+};
+let _knf = null;      // { tuval, ctx, parcalar, raf, son } (çalışırken)
+let _knfDokunus = null; // son dokunuş { x, y, t }: patlamanın çıkış noktası
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", (e) => { _knfDokunus = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+}
+function knfResimleri() {
+  if (typeof gorsel !== "function") return null;
+  const r = {};
+  let n = 0;
+  for (const tur of KNF_TURLER) {
+    r[tur] = [];
+    for (let i = 1; i <= 6; i++) { const im = gorsel(`kf-${tur}-${i}`); if (im) { r[tur].push(im); n++; } }
+  }
+  return n ? r : null;
+}
+const knfAra = (a, b) => a + Math.random() * (b - a);
+// kaynak: { x, y } (ekran px) verilmezse son dokunuş (0,8 sn içinde), o da yoksa ekranın ortası
+function konfetiParcali(resimler, kaynak) {
+  const W = window.innerWidth, H = window.innerHeight;
+  const d = _knfDokunus && performance.now() - _knfDokunus.t < 800 ? _knfDokunus : null;
+  const ox = kaynak ? kaynak.x : d ? d.x : W / 2, oy = kaynak ? kaynak.y : d ? d.y : H * 0.45;
+  const olcek = Math.max(0.75, Math.min(1.3, Math.min(W, H) / 420)); // küçük ekranda biraz küçülür
+  if (!_knf) {
+    const tuval = document.createElement("canvas");
+    tuval.className = "aki-konfeti-tuval";
+    tuval.setAttribute("aria-hidden", "true");
+    document.body.appendChild(tuval);
+    _knf = { tuval, ctx: tuval.getContext("2d"), parcalar: [], raf: 0, son: performance.now() };
+  }
+  const parcalar = _knf.parcalar;
+  // kenara yakın düğmede koni ekranın ortasına doğru eğilir (parçalar ekrandan kaçmasın)
+  const egim = Math.max(-0.6, Math.min(0.6, ((W / 2 - ox) / W) * 1.4));
+  for (const tur of KNF_TURLER) {
+    const liste = resimler[tur];
+    if (!liste.length) continue;
+    const A = KNF_AYAR[tur];
+    for (let i = 0; i < KNF_ADET[tur]; i++) {
+      const aci = -Math.PI / 2 + egim + knfAra(-1.05, 1.05); // yukarı doğru geniş koni
+      const hiz = knfAra(330, 720) * olcek * (tur === "isilti" ? 0.8 : 1);
+      parcalar.push({
+        tur, im: liste[Math.floor(Math.random() * liste.length)],
+        x: ox + knfAra(-10, 10), y: oy + knfAra(-6, 6),
+        vx: Math.cos(aci) * hiz, vy: Math.sin(aci) * hiz,
+        boy: knfAra(A.boy[0], A.boy[1]) * olcek,
+        don: knfAra(0, Math.PI * 2), donHiz: knfAra(-1, 1) * (tur === "kagit" ? 7 : tur === "yildiz" ? 5 : 3),
+        takla: knfAra(0, Math.PI * 2), taklaHiz: knfAra(6, 12), // kâğıt ve kurdelede kendi ekseninde dönüş (görünen en daralır)
+        salin: knfAra(0, Math.PI * 2), salinHiz: knfAra(2.5, 4.5), salinGenlik: knfAra(18, 42) * olcek,
+        yas: 0, omur: knfAra(A.omur[0], A.omur[1]), gecikme: tur === "isilti" ? knfAra(0, 0.25) : knfAra(0, 0.06),
+      });
+    }
+  }
+  if (!_knf.raf) { _knf.son = performance.now(); _knf.raf = requestAnimationFrame(konfetiKare); }
+}
+function konfetiKare(simdi) {
+  const k = _knf;
+  if (!k) return;
+  const dt = Math.min(0.05, Math.max(0, (simdi - k.son) / 1000));
+  k.son = simdi;
+  const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (k.tuval.width !== Math.round(W * dpr) || k.tuval.height !== Math.round(H * dpr)) {
+    k.tuval.width = Math.round(W * dpr); k.tuval.height = Math.round(H * dpr);
+  }
+  const c = k.ctx;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+  const g = 980 * Math.max(0.75, Math.min(1.3, Math.min(W, H) / 420));
+  let kalan = 0;
+  for (const p of k.parcalar) {
+    if (p.gecikme > 0) { p.gecikme -= dt; kalan++; continue; }
+    p.yas += dt;
+    if (p.yas >= p.omur) continue;
+    kalan++;
+    const A = KNF_AYAR[p.tur];
+    const sur = Math.exp(-A.surtunme * dt);
+    p.vx *= sur; p.vy = p.vy * sur + g * dt * (p.tur === "kagit" || p.tur === "kurdele" ? 0.55 : p.tur === "isilti" ? 0.4 : 1);
+    if (p.tur === "kagit" || p.tur === "kurdele") p.vy = Math.min(p.vy, 150); // düşüşte yaprak gibi yavaş süzülür
+    p.salin += p.salinHiz * dt;
+    // düşmeye geçince yana salınım (yükselirken yok)
+    const sal = (p.tur === "kagit" || p.tur === "kurdele") && p.vy > 0 ? Math.sin(p.salin) * p.salinGenlik * dt * 3 : 0;
+    p.x += p.vx * dt + sal; p.y += p.vy * dt;
+    p.don += p.donHiz * dt; p.takla += p.taklaHiz * dt;
+    const kalanOran = (p.omur - p.yas) / Math.min(0.45, p.omur * 0.4);
+    let alfa = Math.min(1, kalanOran, p.yas / 0.06);
+    let sx = 1, sy = 1;
+    if (p.tur === "kagit") sx = Math.cos(p.takla);                 // takla: kâğıt dönerken incelir, ters yüzü görünür
+    else if (p.tur === "kurdele") { sy = 0.75 + 0.25 * Math.cos(p.takla); sx = Math.cos(p.takla * 0.5) > 0 ? 1 : -1; }
+    else if (p.tur === "yildiz") sx = 0.55 + 0.45 * Math.abs(Math.cos(p.takla * 0.35)); // yavaş döner, ara sıra daralır
+    else if (p.tur === "isilti") { const t = 0.5 + 0.5 * Math.sin(p.yas * 18 + p.salin); alfa *= 0.45 + 0.55 * t; sx = sy = 0.7 + 0.5 * t; }
+    if (alfa <= 0.01) continue;
+    const r = p.im.naturalWidth && p.im.naturalHeight ? p.im.naturalWidth / p.im.naturalHeight : 1;
+    const w = r >= 1 ? p.boy : p.boy * r, h = r >= 1 ? p.boy / r : p.boy;
+    c.globalAlpha = alfa;
+    c.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr);
+    c.rotate(p.don);
+    c.scale(Math.abs(sx) < 0.08 ? (sx < 0 ? -0.08 : 0.08) : sx, sy);
+    if (p.tur === "kagit" && Math.cos(p.takla) < 0) c.filter = "brightness(0.78)"; // arka yüz biraz koyu
+    c.drawImage(p.im, -w / 2, -h / 2, w, h);
+    c.filter = "none";
+  }
+  c.globalAlpha = 1;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  if (!kalan) { k.tuval.remove(); _knf = null; return; }
+  k.parcalar = k.parcalar.filter((p) => p.gecikme > 0 || p.yas < p.omur);
+  k.raf = requestAnimationFrame(konfetiKare);
+}
+
+// R49 konfeti yedeği: parça resimleri (PC04) yoksa satın alma ve bölüm kutlamasında ortada tek resim bir kez patlar
+// (o da yoksa sessizce atlanır).
+function konfetiPatlat(kaynak) {
   if (akiAzHareket()) return;
+  const parcalar = knfResimleri();
+  if (parcalar) { konfetiParcali(parcalar, kaynak); return; }
   const im = typeof gorsel === "function" ? gorsel("menu-konfeti") : null;
   if (!im) return;
   const kap = document.createElement("div");

@@ -2483,8 +2483,9 @@ PARCA_PAFTALAR = {
     'PC01': ['cimen', 'tas', 'kum', 'kar'],
     'PC02': ['tahta', 'su', 'kul', 'orman'],
     'PC03': ['altin', 'kivilcim', 'isima', 'parilti'],  # TOP1: altın toplama parçaları (tp-<tür>-<n>)
+    'PC04': ['yildiz', 'kurdele', 'kagit', 'isilti'],  # KNF1: satın alma kutlaması konfeti parçaları (kf-<tür>-<n>)
 }
-PARCA_ONEK = {'PC03': 'tp'}  # varsayılan 'pp'
+PARCA_ONEK = {'PC03': 'tp', 'PC04': 'kf'}  # varsayılan 'pp'
 
 
 def zemin_parca_paftalari(liste):

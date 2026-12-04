@@ -2526,6 +2526,9 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
   to { opacity: 1; transform: scale(1); }
 }
 
+/* KNF1 konfeti: parçaların çizildiği tam ekran tuval (dokunuşu engellemez) */
+.aki-konfeti-tuval { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 300; }
+
 /* Konfeti (R49 menu-konfeti): ortada bir kez patlar */
 .aki-konfeti {
   position: fixed;
@@ -2570,7 +2573,7 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
   .char-detay:not([hidden]) .char-detay-kart, .aki-konfeti, .aki-parilti { animation: none !important; }
   .aki-giris { opacity: 1; transform: none; }
   .screen.screen-cikis { display: none; }
-  .aki-konfeti { display: none; }
+  .aki-konfeti, .aki-konfeti-tuval { display: none; }
   .aki-parilti { opacity: 0.7; }
 }
 

@@ -1876,4 +1876,7 @@ I18N.es = {
   "↺ Sıfırla": "↺ Restablecer",
   "✓ Bitti": "✓ Listo",
   "👆 Sürükle": "👆 Arrastra",
+  "savurdukça önüne şok dalgası fırlatır": "cada golpe lanza una onda de choque",
+  "savurdukça üç gölge girdabı fırlatır": "cada tajo lanza tres remolinos de sombra",
+  "döndükçe iki kızıl yay fırlatır": "cada giro lanza dos arcos carmesí",
 };

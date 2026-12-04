@@ -161,7 +161,7 @@ try {
       if (!bulunan) { o[k] = null; continue; }
       const q0 = bulunan[0];
       o[k] = { kademe: q0.sup, tur: q0.supTur, carpan: q0.supCarpan, hepsiSup: bulunan.every((q) => q.sup === q0.sup), pierce: q0.pierce,
-        toplamOran: bulunan.reduce((s, q) => s + q.dmg, 0) / q0.supCarpan, mermiOran: q0.dmg / q0.supCarpan, dmgMul: gun ? GUNS[k].dmgMul : 1, gun, adet: bulunan.length, sayi };
+        toplamOran: bulunan.reduce((s, q) => s + q.dmg, 0) / q0.supCarpan, mermiOran: q0.dmg / q0.supCarpan, dmgMul: gun ? GUNS[k].dmgMul * (GUNS[k].pay || 1) : 1, gun, adet: bulunan.length, sayi };
     }
     return o;
   });

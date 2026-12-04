@@ -1876,4 +1876,7 @@ I18N.en = {
   "↺ Sıfırla": "↺ Reset",
   "✓ Bitti": "✓ Done",
   "👆 Sürükle": "👆 Drag",
+  "savurdukça önüne şok dalgası fırlatır": "each swing hurls a shockwave ahead",
+  "savurdukça üç gölge girdabı fırlatır": "each slash hurls three shadow vortices",
+  "döndükçe iki kızıl yay fırlatır": "each spin hurls two crimson arcs",
 };

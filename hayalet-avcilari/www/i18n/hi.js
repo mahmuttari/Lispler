@@ -1876,4 +1876,7 @@ I18N.hi = {
   "↺ Sıfırla": "↺ रीसेट",
   "✓ Bitti": "✓ हो गया",
   "👆 Sürükle": "👆 खींचें",
+  "savurdukça önüne şok dalgası fırlatır": "हर वार पर आगे शॉकवेव फेंकता है",
+  "savurdukça üç gölge girdabı fırlatır": "हर वार पर तीन छाया भँवर फेंकता है",
+  "döndükçe iki kızıl yay fırlatır": "हर घुमाव पर दो लाल चाप फेंकता है",
 };

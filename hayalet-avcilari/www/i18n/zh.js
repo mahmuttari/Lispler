@@ -1876,4 +1876,7 @@ I18N.zh = {
   "↺ Sıfırla": "↺ 重置",
   "✓ Bitti": "✓ 完成",
   "👆 Sürükle": "👆 拖动",
+  "savurdukça önüne şok dalgası fırlatır": "每次挥动都向前射出冲击波",
+  "savurdukça üç gölge girdabı fırlatır": "每次挥砍射出三道暗影漩涡",
+  "döndükçe iki kızıl yay fırlatır": "每次旋转射出两道赤红弧光",
 };

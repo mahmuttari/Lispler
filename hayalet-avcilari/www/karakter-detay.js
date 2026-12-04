@@ -15,7 +15,7 @@ const KARAKTER_DETAY = {
   veryi: {
     unvan: t("Çekiç Ustası"),
     hikaye: t("Dedesinin demirci dükkânında büyüyen Veryi, dev savaş çekicini tek eliyle sallar. Biraz yavaştır ama vurduğu hayalet bir daha geri gelmez."),
-    silah: t("Dev savaş çekici"),
+    silah: t("savurdukça önüne şok dalgası fırlatır"), // DNG5: yakın dövüş silahı uzağa vurur; ad imza atış kartında, burada ne yaptığı
     guc: t("Süper Hasar: {sn} saniye boyunca her atışı iki kat hasar verir; boss bile dayanamaz."),
     ipucu: t("Boss savaşlarının yıldızı: gücünü boss gelene kadar sakla, sonra hiç durmadan vur."),
     zorluk: 2,
@@ -39,7 +39,7 @@ const KARAKTER_DETAY = {
   kent: {
     unvan: t("Gölge Lordu"),
     hikaye: t("Kenit bir zamanlar hayaletlerin dünyasında kaybolmuş, geri dönmeyi başaran tek çocuktur. Kapüşonunun altındaki kırmızı gözler, hayaletleri ondan korkutan tek şeydir."),
-    silah: t("Gölge hançeri"),
+    silah: t("savurdukça üç gölge girdabı fırlatır"), // DNG5
     guc: t("Hayalet Modu: {sn} saniye boyunca hayaletler ona hiç hasar veremez; aralarından geçip avlar."),
     ipucu: t("Hızlı ve sert vurur ama gücü kısa sürer: sıkıştığında kurtulmak için kullan."),
     zorluk: 3,
@@ -79,7 +79,7 @@ const KARAKTER_DETAY = {
   fanatik: {
     unvan: t("Efsane Kunfucu"),
     hikaye: t("Siyah kuşağını dağlardaki ustasından alan Fanatik, avcıların en güçlüsüdür. Nunçakusu öyle hızlı döner ki hayaletler neye uğradığını şaşırır."),
-    silah: t("Nunçaku"),
+    silah: t("döndükçe iki kızıl yay fırlatır"), // DNG5
     guc: t("Tornado Tekme: {sn} saniye boyunca 0,75 saniyede bir yakınındaki bütün hayaletlere vurur ve onları iter."),
     ipucu: t("En pahalı ama en güçlü avcı: kalabalığın ortasına dal, tornado tekmeyle hepsini savur."),
     zorluk: 3,

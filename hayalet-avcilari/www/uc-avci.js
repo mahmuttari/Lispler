@@ -2214,8 +2214,8 @@ const AVCI_GLB_DOSYA = {
   rani: { 2: "avci-rani-2", 3: "avci-rani-3" },
   beti: { 2: "avci-beti-2", 3: "avci-beti-3" },
   fanatik: { 2: "avci-fanatik-2", 3: "avci-fanatik-3" },
-  silsen: { 2: "avci-silsen-2" },
-  sercin: { 2: "avci-sercin-2" },
+  silsen: { 2: "avci-silsen-2", 3: "avci-silsen-3" },
+  sercin: { 2: "avci-sercin-2", 3: "avci-sercin-3" },
 };
 // MSH2 (4 Aralık 2026): bu avcılarda yalnız kostüm 1 Meshy modelidir (avci-<kod>; meshy_cevir.py). Öteki kostümler (bot'ta Dünya Turu ülke
 // botları) kendi Meshy modelleri gelene kadar kodla kurulan iskelette kalır: anahtar null döner, iskelet() kod yoluna düşer.
@@ -2587,7 +2587,7 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
   // Ayak köküne göre ekranda: kare 2'de arkada, 6'da önde (sağ ayak); y yerden ölçüldüğünden köke göre değil altına göre
   let ex = fx[0][6] - fx[0][2], ey = (fy[0][6] - fy[0][2]); // ileri yönde bir adım (piksel)
   let uz = Math.hypot(ex, ey);
-  if (uz < 1) { ex = Math.sin(dirAci(dir)); ey = Math.cos(dirAci(dir)); uz = 1; } // bacak görünmüyorsa (dikey) tabana yaslan
+  if (uz < 1) { ex = Math.sin(dirAci(dir)); ey = Math.cos(dirAci(dir)) * KAMERA_KISALMA; uz = Math.hypot(ex, ey); } // DNG5: ekranda kısalmış // bacak görünmüyorsa (dikey) tabana yaslan
   // Sprite alt noktasından yere oturur: destek ayağı kareden kareye hem adım yönüne dik (bot eğilmesi, kalça düşmesi) hem de
   // yön boyunca doğrusal olmayan (alt nokta ayağın kendisiyken sprite ona yapışır) oynar. Her karede destek ayağının
   // gerçek konumuyla "doğrusal ideal" (nötr duruştan, adım çizgisi boyunca eşit hızla) arasındaki fark tutulur; sprite o kadar kayar.
@@ -2961,9 +2961,17 @@ function pisirmeOlc(ms) {
 let _hafif = false;
 let _hafifSeviye = 0;
 
+// DNG5: kamera yere ~47° eğik bakar: yerdeki Z (ekranda dikey) doğrultusu ekranda KAMERA_KISALMA (≈0,735) kadar kısalır, X kısalmaz.
+// Oyunun açıları ekran açısıdır (atan2(dx, dy), ekran pikseli); 3D modelin dönüşü ise yerdeki açıdır. Ekranda (dx, dy) yönüne
+// bakan model yerde (dx, dy / KAMERA_KISALMA) yönüne dönmelidir; yoksa çaprazda (≈40°) ~9° sapar ve namlu hedefi ıskalar.
+const KAMERA_KISALMA = (110 - 45) / Math.hypot(110 - 45, 60); // kamera (0, 110, 60) → bakış (0, 45, 0): sin(eğim)
+function ekranDunyaAci(aci) { return Math.atan2(Math.sin(aci), Math.cos(aci) / KAMERA_KISALMA); }
+
+// Ekran açısından (atan2(dx, dy)) en yakın pişmiş yön: pişirme yönü dir, yerde dirAci(dir) açısına döner
 function dirAl(aci) {
   const ikiPi = Math.PI * 2;
-  const t = ((aci % ikiPi) + ikiPi) % ikiPi;
+  const y = ekranDunyaAci(aci);
+  const t = ((y % ikiPi) + ikiPi) % ikiPi;
   return Math.round(t / ikiPi * DIR_SAY) % DIR_SAY;
 }
 function dirAci(dir) { return dir / DIR_SAY * Math.PI * 2; }
@@ -3783,7 +3791,17 @@ const api = {
   ulkeBotTablo: ULKE_BOT,
   ulkeBotNo,
   _test: {
-    tahminAyarla: (ms) => { _pisirmeTahminMs = ms; }, // SLH4: bütçe mantığı sınamasında makine hızından bağımsız tahmin
+    tahminAyarla: (ms) => { _pisirmeTahminMs = ms; },
+    // DNG5: kamera kısalması. dirAl/ekranDunyaAci ve yerdeki açının kameradan geçen gerçek ekran açısı (atan2(dx, dy), ekran pikseli)
+    dirAl: (aci) => dirAl(aci),
+    ekranDunyaAci: (aci) => ekranDunyaAci(aci),
+    kisalma: () => KAMERA_KISALMA,
+    yerdenEkranAci: (yerAci) => {
+      if (!kamera) return null;
+      kamera.updateMatrixWorld();
+      const o = new THREE.Vector3(0, 0, 0).project(kamera), u = new THREE.Vector3(Math.sin(yerAci) * 10, 0, Math.cos(yerAci) * 10).project(kamera);
+      return Math.atan2(u.x - o.x, -(u.y - o.y)); // NDC y yukarı, ekran y aşağı
+    }, // SLH4: bütçe mantığı sınamasında makine hızından bağımsız tahmin
     // Zengin klip sınaması ve önizleme: iskelet, açma/kapama anahtarı ve pişmiş duruşun resmi
     rigAl: (charKey, costumeIdx, gunKey) => rigAl(charKey, costumeIdx || 0, gunKey || ""),
     bosRig: (charKey, costumeIdx, gunKey) => iskelet(charKey, costumeIdx || 0, gunKey || ""), // önbelleksiz, dinlenme duruşunda taze iskelet

@@ -1581,6 +1581,7 @@ const DENGE = {
   // ortalama DPS'i × hedef süre (bölüm 1 ≈ 40 sn, 10 ≈ 64 sn, 20 ≈ 80 sn, 30 ≈ 86 sn; kalkan evreleri ≈ +5 sn dahil). Ölçüm: test/bos5.test.mjs.
   bossSuperTavan: 1.5,  // SLH3 süper atışın boss'a karşı çarpanı en çok bu (1,5× / 2× / 3× → en çok 1,5×)
   bossAracCarpan: 0.5,  // ARC1 tank topu ve infilakı boss'a bu çarpanla vurur
+  kasirgaBossOran: 0.12, // DNG5: bir kasırga boss'a toplam en çok canının bu payı kadar hasar verir (eski: düz 64 → 1. bölüm boss'u tek kasırgada ölüyordu)
   boss: {
     hp: [[1, 55], [5, 300], [10, 850], [20, 1600], [30, 2030]],
     hpSonrasi: 25,      // 30. bölümden sonra bölüm başına ek can
@@ -1700,14 +1701,17 @@ function ensureAmmoStock(charKey) {
 // karakterin kendi silahı envanterde "Normal silah" olarak kalır (çizimler: 5 silah + envanter).
 const GUNS = {
   baloncuk: { name: t("Baloncuk Tabancası"), cost: 200,  desc: t("Hızlı atar: mavi baloncuklar."),             delayMul: 0.65, dmgMul: 1, speed: 460 },
-  lazer:    { name: t("Kırmızı Lazer"),      cost: 350,  desc: t("Çok hızlı ışın, iki hayaleti birden deler."), delayMul: 1,    dmgMul: 1, speed: 820, pierce: 1 },
-  yesil:    { name: t("Yeşil Çiftli"),       cost: 500,  desc: t("Her atışta yan yana iki mermi."),             delayMul: 1,    dmgMul: 1, speed: 500, twin: true },
-  pompali:  { name: t("Saçmalı Top"),        cost: 800,  desc: t("Bir atışta üç saçma, kısa menzil."),          delayMul: 1.15, dmgMul: 1, speed: 520, spread: [-0.22, 0, 0.22], life: 0.4 },
+  lazer:    { name: t("Kırmızı Lazer"),      cost: 350,  desc: t("Çok hızlı ışın, iki hayaleti birden deler."), delayMul: 0.85, dmgMul: 1, speed: 820, pierce: 1 },
+  yesil:    { name: t("Yeşil Çiftli"),       cost: 500,  desc: t("Her atışta yan yana iki mermi."),             delayMul: 1,    dmgMul: 1, speed: 500, twin: true, pay: 0.85 },
+  pompali:  { name: t("Saçmalı Top"),        cost: 800,  desc: t("Bir atışta üç saçma, kısa menzil."),          delayMul: 1.15, dmgMul: 1, speed: 520, spread: [-0.22, 0, 0.22], life: 0.4, pay: 0.75 },
   bazuka:   { name: t("Dev Bazuka"),         cost: 1200, desc: t("Yavaş ama üç kat hasar."),                    delayMul: 1.3,  dmgMul: 3, speed: 400 },
-  // Efsane silahlar: pahalı, görünür biçimde özel ama yalnızca hafif güçlü
-  yildiz:    { name: t("⭐ Yıldız Tüfeği"),  cost: 25000, desc: t("Her 5. atış büyük bir yıldız fırlatır; küçük alanda iki kat hasar."), delayMul: 0.65, dmgMul: 1, speed: 460, efsane: true, emoji: "⭐" },
-  ejder:     { name: t("🐉 Ejder Nefesi"),   cost: 60000, desc: t("Kısa menzilli alev konisi; hayaletleri 1,5 sn yakar."),           delayMul: 1,    dmgMul: 1.2, speed: 330, spread: [-0.2, 0, 0.2], life: 0.32, efsane: true, emoji: "🐉" },
-  gokkusagi: { name: t("🌈 Gökkuşağı Işını"), cost: 150000, desc: t("Üç hayaleti delen gökkuşağı ışını."),                  delayMul: 0.9,  dmgMul: 1, speed: 720, pierce: 3, efsane: true, emoji: "🌈" },
+  // Efsane silahlar: pahalı, görünür biçimde özel; tek hedefte dükkân silahlarının biraz üstünde (DNG5: fiyatına değsin ama oyunu
+  // bozmasın). pay: çok mermili silahta mermi başına hasar payı (DNG5) — ikiz/saçma mermiler hasarı katlamasın, yalnız biraz artırsın.
+  // Tek hedefte saniyelik hasar (taban = 1): baloncuk 1,54 · lazer 1,18 (+1 delme) · yeşil 1,70 · saçmalı 1,96 (yakın) · bazuka 2,31 ·
+  // yıldız 2,77 (+alan) · gökkuşağı 2,67 (+3 delme) · ejder 3,06 (kısa menzil, +yanma)
+  yildiz:    { name: t("⭐ Yıldız Tüfeği"),  cost: 25000, desc: t("Her 5. atış büyük bir yıldız fırlatır; küçük alanda iki kat hasar."), delayMul: 0.65, dmgMul: 1.5, speed: 460, efsane: true, emoji: "⭐" },
+  ejder:     { name: t("🐉 Ejder Nefesi"),   cost: 60000, desc: t("Kısa menzilli alev konisi; hayaletleri 1,5 sn yakar."),           delayMul: 1,    dmgMul: 1.2, speed: 330, spread: [-0.2, 0, 0.2], life: 0.32, pay: 0.85, efsane: true, emoji: "🐉" },
+  gokkusagi: { name: t("🌈 Gökkuşağı Işını"), cost: 150000, desc: t("Üç hayaleti delen gökkuşağı ışını."),                  delayMul: 0.9,  dmgMul: 2.4, speed: 720, pierce: 3, efsane: true, emoji: "🌈" },
 };
 
 // SLH4: otomatik atışın hedef arama yarıçapı. Kısa ömürlü mermili silah (Saçmalı Top, Ejder Nefesi) merminin gerçekten gidebildiği
@@ -4945,6 +4949,7 @@ function kaydimiTazele(zorla) {
   _sonOyuncuKaydi = {}; // sonraki yazımda bütün alanlar yeniden gider
   _sonAv = -1;
   _sonGc = -1; _gcBeklet = 0;
+  _sonGn = null; _gnBeklet = 0;
   rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, kayit);
 }
 
@@ -5198,6 +5203,7 @@ function startMpSync() {
   _sonTamKayit = 0;
   _sonAv = -1;
   _sonGc = -1; _gcBeklet = 0;
+  _sonGn = null; _gnBeklet = 0;
   _sonPickupImza = "";
   online.pushTimer = setInterval(mpPush, MP_PUSH_MS);
   if (online.mode === "host") startEventsListener();
@@ -5305,6 +5311,7 @@ async function kaydimiGonder() {
   }
   ekleriGonder();
   gucuGonder();
+  silahiGonder();
   if (!Object.keys(degisen).length) return;
   Object.assign(_sonOyuncuKaydi, degisen);
   delete _sonOyuncuKaydi.lastSeen;
@@ -5348,6 +5355,22 @@ async function gucuGonder() {
     if (await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { gc })) _sonGc = gc;
     else _gcBeklet = performance.now() + 30000;
   } finally { _gcYolda = false; }
+}
+
+// DNG5: elimdeki envanter silahı (gn: GUNS anahtarı, yoksa "") — öbür oyuncular avcımı elinde bu silahla görür. Ayrı yazım:
+// kural satırı yayınlanmamış bir veritabanında reddedilirse öteki yazımlar bozulmasın; reddedilince 30 sn denenmez.
+// Yalnız görünüştür: hasar ve atış deseni ağdan gelmez
+let _sonGn = null, _gnBeklet = 0, _gnYolda = false;
+async function silahiGonder() {
+  const simdi = performance.now();
+  if (_gnYolda || simdi < _gnBeklet || !online.roomId || !online.uid || !game.player) return;
+  const gn = game.player.gun && GUNS[game.player.gun] ? game.player.gun : "";
+  if (gn === _sonGn) return;
+  _gnYolda = true;
+  try {
+    if (await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { gn })) _sonGn = gn;
+    else _gnBeklet = performance.now() + 30000;
+  } finally { _gnYolda = false; }
 }
 
 // Host: hayaletler, düşman mermileri ve bölüm bilgisi her seferinde; paralar yalnız değişince
@@ -5688,7 +5711,7 @@ function uzakDurus(rp, ox, oy, dt) {
   else if (rp._hiz > UZAK_YURU_HIZ) rp._yuruyor = true;
   // ADM1: adım, ekrandaki (ara değerlenmiş, yumuşatılmış) gerçek yer değiştirmeden akar; ham anlık görüntüden değil
   if (rp._yuruyor && !rp.dead && Number.isFinite(ox) && Number.isFinite(rp.x)) {
-    adimIlerlet(rp, "yurume", rp.x - ox, rp.y - oy, dt, { charKey: rp.charKey || "kinkin", costumeIdx: rp.costumeIdx || 0, gunKey: "", size: 70, aci: typeof rp.aci3d === "number" ? rp.aci3d : undefined, nisan: (rp.aimRaise || 0) > 0.4 });
+    adimIlerlet(rp, "yurume", rp.x - ox, rp.y - oy, dt, { charKey: rp.charKey || "kinkin", costumeIdx: rp.costumeIdx || 0, gunKey: rp.gun || "", size: 70, aci: typeof rp.aci3d === "number" ? rp.aci3d : undefined, nisan: (rp.aimRaise || 0) > 0.4 });
   } else if (rp.yurume > 0 && !rp.dead) adimIlerlet(rp, "yurume", 0, 0, dt, null);
   else rp.yurume = 0;
   const y = rp._yon;
@@ -6190,6 +6213,7 @@ function uzakOyunculariGuncelle(players) {
     rp.name = np.name;
     rp.charKey = np.charKey;
     rp.costumeIdx = np.costumeIdx || 0;
+    rp.gun = typeof np.gn === "string" && GUNS[np.gn] ? np.gn : ""; // DNG5: envanter silahı (eski sürüm/kural: alan yok → "")
     rp.hp = typeof np.hp === "number" ? np.hp : 3;
     rp.maxHp = np.maxHp || 3;
     rp.dead = !!np.dead;
@@ -6260,25 +6284,31 @@ function uzaktakiAtislar(dt, simdi) {
     else if (typeof rp.aci3d !== "number") rp.aci3d = rp.bakisSol ? -Math.PI / 2 : Math.PI / 2;
     rp.recoil = Math.max(0, (rp.recoil || 0) - dt * 6);
     const gucAcik = !!(rp.gcGuc && rp.guc && simdi < rp.guc.expires);
-    const aralik = gucAcik && rp.charKey === "ponko" ? Math.max(60, c.baseFireDelay / DENGE.gucAtis) : c.baseFireDelay; // Ponko: yereldeki gibi ÷DENGE.gucAtis (SLH4)
+    const ugun = GUNS[rp.gun]; // DNG5: elindeki envanter silahı (görünüş: hız, desen, mermi biçimi; hasar yok)
+    // Ponko gücü ve silah hızı yereldeki gibi toplanır: 1 + (DENGE.gucAtis - 1) + (1 / delayMul - 1) (SLH4, DNG5)
+    const uHiz = 1 + (gucAcik && rp.charKey === "ponko" ? DENGE.gucAtis - 1 : 0) + (ugun ? 1 / ugun.delayMul - 1 : 0);
+    const aralik = Math.max(60, c.baseFireDelay / uHiz);
     if (hedef && simdi - (rp.sonAtis || 0) >= aralik) {
       rp.sonAtis = simdi;
       rp.recoil = 1;
       const a0 = Math.atan2(hedef.y - rp.y, hedef.x - rp.x);
       // NML1: görsel mermi öbür oyuncunun görünen namlu ucundan çıkar (ağdan yeni alan gelmez; yerelde hesaplanır)
       const mz = namluDuvarKontrol(rp.x, rp.y, atisNoktasi({
-        kimlik: uid, charKey: rp.charKey || "kinkin", costumeIdx: rp.costumeIdx || 0, gunKey: "", size: 70,
+        kimlik: uid, charKey: rp.charKey || "kinkin", costumeIdx: rp.costumeIdx || 0, gunKey: rp.gun || "", size: 70,
         x: rp.x, y: rp.y, aci3d: Math.atan2(hedef.x - rp.x, hedef.y - rp.y), bakisSol: hedef.x < rp.x, walk: rp.yurume || 0,
       }));
       const gucDesen = gucAcik && UZAK_GUC_DESEN[rp.charKey];
       // ATS2: öbür oyuncunun atışı da karakterine özel görünür (desen karakter anahtarından türer; ağdan alan gelmez, hasar yok)
-      const uzakListe = gucDesen ? null : atisDeseni(rp.charKey);
-      for (const off of (gucDesen || UZAK_TEK_ATIS)) {
-        for (const e of (uzakListe || ATIS_TEK)) {
-          const a = a0 + off + e.aci;
+      // DNG5: silahlıysa yereldeki gibi silahın deseni (saçma yelpazesi, ikiz namlu) ve mermi biçimi
+      const uzakListe = gucDesen || ugun ? null : atisDeseni(rp.charKey);
+      const uHizPx = ugun ? ugun.speed : 480;
+      for (const off of (gucDesen || UZAK_TEK_ATIS)) for (const goff of ((ugun && ugun.spread) || UZAK_TEK_ATIS)) {
+        for (const e of (ugun && ugun.twin ? ATIS_IKIZ : (uzakListe || ATIS_TEK))) {
+          const a = a0 + off + goff + e.aci;
           game.projectiles.push({
-            x: mz.x - Math.sin(a) * e.yan, y: mz.y + Math.cos(a) * e.yan, yeni: true, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
-            life: Math.min(1.5, en / 480 + 0.15), dmg: 0, charKey: rp.charKey, gorsel: true,
+            x: mz.x - Math.sin(a) * e.yan, y: mz.y + Math.cos(a) * e.yan, yeni: true, vx: Math.cos(a) * uHizPx, vy: Math.sin(a) * uHizPx,
+            life: ugun && ugun.life ? ugun.life : Math.min(1.5, en / uHizPx + 0.15), dmg: 0, charKey: rp.charKey, gorsel: true,
+            gun: rp.gun || undefined,
             k: e.olcek !== 1 ? e.olcek : undefined, dalga: uzakListe ? atisDalga(rp.charKey, (rp.sonAtis | 0) >> 8) : undefined,
           });
         }
@@ -8739,6 +8769,19 @@ function enYakinHedef(g, hedefler) {
 const KASIRGA_R = 130;           // 3.18.0: 110'du; hayaletler biraz daha uzaktan içine çekilir
 const KASIRGA_DPS = 8;           // boss'a (yakalanmaz, yerinde hasar alır)
 const KASIRGA_YAKALA_DPS = 3;    // yakalanan hayalete: hemen ölmesin, birkaç tur dönüp savrulsun
+
+// DNG5: kasırganın boss'a bütçesi. Her kasırga (kasirgaUntil kimliği) boss başına en çok maxHp × DENGE.kasirgaBossOran hasar verir;
+// bütçe dolunca boss kasırgadan hasar almaz. Boss değilse dmg aynen döner. Dönüş: düşülecek (ya da host'a gönderilecek) hasar
+function kasirgaBossPay(g, dmg) {
+  if (!g || !g.isBoss || !(dmg > 0)) return dmg;
+  const id = game.player.kasirgaUntil || 0;
+  if (g._kasId !== id) { g._kasId = id; g._kasHasar = 0; }
+  const kalan = (g.maxHp || g.hp) * DENGE.kasirgaBossOran - g._kasHasar;
+  if (!(kalan > 0)) return 0;
+  const v = Math.min(dmg, kalan);
+  g._kasHasar += v;
+  return v;
+}
 const KASIRGA_DONUS = 3.4;       // rad/sn; yörüngede dönüş hızı (içe yaklaştıkça artar)
 const KASIRGA_CEKIM = 2.4;       // yörünge yarıçapına yaklaşma hızı
 const KASIRGA_YORUNGE = [58, 92]; // px; yakalanan hayaletin döndüğü yarıçap aralığı (oyuncuya değmez)
@@ -9238,7 +9281,7 @@ function update(dt, now) {
       // Kasırga donmuş hayaleti de ezsin (hayalet oyuncu kasırga kullanamaz)
       if (playerKasirga && !game.player.dead) {
         const ddx = g.x - game.player.x, ddy = g.y - game.player.y;
-        if (ddx * ddx + ddy * ddy < KASIRGA_R * KASIRGA_R) g.hp -= bossHasarSinirla(g, (g.isBoss ? KASIRGA_DPS : KASIRGA_YAKALA_DPS) * dt);
+        if (ddx * ddx + ddy * ddy < KASIRGA_R * KASIRGA_R) g.hp -= bossHasarSinirla(g, kasirgaBossPay(g, (g.isBoss ? KASIRGA_DPS : KASIRGA_YAKALA_DPS) * dt));
       }
       g.itme = null; // donmuş hayalet itilmez
       continue;
@@ -9294,7 +9337,7 @@ function update(dt, now) {
     // Kasırga: oyuncuya yakın hayaletlere DPS (hayalet oyuncu kasırga kullanamaz)
     if (playerKasirga && !game.player.dead) {
       const ddx = g.x - game.player.x, ddy = g.y - game.player.y;
-      if (ddx * ddx + ddy * ddy < KASIRGA_R * KASIRGA_R) g.hp -= bossHasarSinirla(g, KASIRGA_DPS * dt);
+      if (ddx * ddx + ddy * ddy < KASIRGA_R * KASIRGA_R) g.hp -= bossHasarSinirla(g, kasirgaBossPay(g, KASIRGA_DPS * dt));
     }
 
     // Oyuncuya değme (görünmezken hasar yok, spectator iken yok)
@@ -9469,7 +9512,7 @@ function update(dt, now) {
           const d = Math.hypot(g.x - game.player.x, g.y - game.player.y);
           let dmg = 0;
           if (tekmeVakti && d < 110) dmg += game.player.damage;
-          if (kasirgaVakti && d < KASIRGA_R) dmg += (g.isBoss ? KASIRGA_DPS : KASIRGA_YAKALA_DPS) * 0.5;
+          if (kasirgaVakti && d < KASIRGA_R) dmg += kasirgaBossPay(g, (g.isBoss ? KASIRGA_DPS : KASIRGA_YAKALA_DPS) * 0.5); // DNG5: boss bütçesi
           if (dmg > 0) { uzaktanVur(g, dmg); spawnHitParticles(g.x, g.y); any = true; }
         }
         if (tekmeVakti) {
@@ -10648,7 +10691,7 @@ function fireProjectile(target) {
   let dmgCarpani = 1;
   if (power && power.type === "veryi") dmgCarpani += DENGE.gucHasar - 1;
   if (gun) dmgCarpani += gun.dmgMul - 1;
-  let dmg = game.player.damage * dmgCarpani;
+  let dmg = game.player.damage * dmgCarpani * ((gun && gun.pay) || 1); // DNG5: çok mermili silahta mermi başına pay
 
   // Mermi deseni
   let offsets = [0]; // tek mermi varsayılan
@@ -11481,7 +11524,7 @@ function render() {
           aeGucAuraCiz(ctx, rp, gg, cizimAni);
         }
         drawCharacter(ctx, rp.charKey || "kinkin", rp.costumeIdx || 0, rp.x, rp.y, 70, rp.facing || 0, rp.yurume || 0,
-          rp.aimRaise || 0, rp.recoil || 0, "", !!rp.bakisSol,
+          rp.aimRaise || 0, rp.recoil || 0, rp.gun || "", !!rp.bakisSol,
           typeof rp.aci3d === "number" ? rp.aci3d : null, uid, null, sira >= 3);
         ctx.restore();
       }

@@ -397,6 +397,16 @@ describe("rooms — Dünya Turu odası (3.14.0)", () => {
       await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).update(bozuk));
     }
   });
+  test("DNG5: envanter silahı (gn, en çok 12 harf metin) yalnız kendi kaydına; bozuk değer ret", async () => {
+    await odaKur(HOST, [KONUK]);
+    const h = anonim(HOST), k = anonim(KONUK);
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ gn: "gokkusagi" }));
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ gn: "" }));
+    await assertFails(h.ref(`rooms/${ODA}/players/${KONUK}`).update({ gn: "bazuka" }));   // başkasının kaydı
+    for (const bozuk of [{ gn: 3 }, { gn: true }, { gn: "x".repeat(13) }]) {
+      await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).update(bozuk));
+    }
+  });
   test("eski oda (tur alanı yok) bugünkü gibi çalışır", async () => {
     await odaAkisi(anonim(HOST), anonim(KONUK), HOST, KONUK);
     await odaKur(HOST, [KONUK]);

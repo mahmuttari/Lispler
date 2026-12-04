@@ -1876,4 +1876,7 @@ I18N.ar = {
   "↺ Sıfırla": "↺ إعادة ضبط",
   "✓ Bitti": "✓ تم",
   "👆 Sürükle": "👆 اسحب",
+  "savurdukça önüne şok dalgası fırlatır": "كل ضربة تقذف موجة صدمية إلى الأمام",
+  "savurdukça üç gölge girdabı fırlatır": "كل طعنة تقذف ثلاث دوامات ظلّ",
+  "döndükçe iki kızıl yay fırlatır": "كل دورة تقذف قوسين قرمزيين",
 };

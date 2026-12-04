@@ -33,9 +33,9 @@ const glbJson = (ad) => { const b = fs.readFileSync(path.join(WWW, 'model', ad +
 const MESHY12 = ['veryi', 'kornet', 'mark', 'kent', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin', 'bot'];
 const TUM = ['kinkin', ...MESHY12];
 // MSH3: kostüm 2/3'ü kendi Meshy modeli olan avcılar (avci-<kod>-<n>.glb); ötekilerin kostüm 2/3'ü kod iskeleti
-// silsen ve sercin'in yalnız 2 kostümü var; bot'un öteki kostümleri Dünya Turu ülke botları (kod iskeleti)
+// MSH4: silsen ve sercin dahil 12 avcının 2. ve 3. kostümü Meshy; bot'un öteki kostümleri Dünya Turu ülke botları (kod iskeleti)
 const KOSTUMLU = TUM.filter((k) => k !== 'bot');
-const KOSTUM_DOSYA = KOSTUMLU.flatMap((k) => (['silsen', 'sercin'].includes(k) ? [`${k}-2`] : [`${k}-2`, `${k}-3`]));
+const KOSTUM_DOSYA = KOSTUMLU.flatMap((k) => [`${k}-2`, `${k}-3`]); // MSH4: silsen-3 ve sercin-3 de Meshy (24 kostüm)
 const TUM_DOSYA = [...TUM, ...KOSTUM_DOSYA].sort();
 sina('AVCI_GLB tek listede: kinkin + 12 Meshy karakteri', () => {
   const m = kaynak.match(/const AVCI_GLB = \{([^}]*)\};/);
@@ -65,7 +65,7 @@ sina('AVCI_GLB_DOSYA: bot dışındaki 12 avcının kostüm 2/3\'ü kendi Meshy 
   assert.deepEqual(ad, KOSTUM_DOSYA.map((d) => 'avci-' + d));
   for (const d of ad) assert.ok(fs.existsSync(path.join(WWW, 'model', d + '.glb')), d);
 });
-sina('22 kostüm GLB: tek malzeme ten_doku + kontur, yalnız baseColor, iskelet/animasyon/kostüm düğümü yok, her biri ≤ 1,2 MB', () => {
+sina('24 kostüm GLB: tek malzeme ten_doku + kontur, yalnız baseColor, iskelet/animasyon/kostüm düğümü yok, her biri ≤ 1,2 MB', () => {
   for (const d of KOSTUM_DOSYA) {
     const j = glbJson('avci-' + d);
     assert.deepEqual(j.materials.map((m) => m.name).sort(), ['kontur', 'ten_doku'], d);
@@ -119,7 +119,7 @@ try {
   const durum = await A.p.evaluate(() => { const d = window.UcAvci._test.avciGlbDurum(); delete d.kostumTablo; return d; });
   const sirali = (d) => ({ ...d, yuklenen: [...d.yuklenen].sort(), yedek: [...d.yedek].sort(), bekleyen: [...d.bekleyen].sort() });
 delete durum.dosya;
-sina('GLB yüklenir (13 avcı ve 22 kostüm modeli yüklenen, yedek yok)', () => assert.deepEqual(sirali(durum), { liste: TUM, yuklenen: TUM_DOSYA, yedek: [], bekleyen: [] }, JSON.stringify(sirali(durum))));
+sina('GLB yüklenir (13 avcı ve 24 kostüm modeli yüklenen, yedek yok)', () => assert.deepEqual(sirali(durum), { liste: TUM, yuklenen: TUM_DOSYA, yedek: [], bekleyen: [] }, JSON.stringify(sirali(durum))));
   const rigBilgi = await A.p.evaluate(() => {
     const rig = window.UcAvci._test.rigAl('kinkin', 0, '');
     const alanlar = ['kok', 'kalca', 'govde', 'bas', 'omuzSag', 'kolSag', 'dirsekSag', 'elSag', 'omuzSol', 'kolSol', 'dirsekSol', 'elSol',

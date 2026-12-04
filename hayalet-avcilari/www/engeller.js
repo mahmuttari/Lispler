@@ -966,6 +966,8 @@
           x.fillStyle = g2; x.beginPath(); x.moveTo(11, 62); x.bezierCurveTo(10, 48, 14, 38, 16, 26); x.bezierCurveTo(19, 38, 22, 48, 21, 62); x.closePath(); x.fill();
         }),
       };
+      // önceden eğilmiş alev dilleri de burada kurulur: oyun sırasında yeni tuval açılmaz (engel-bicim önbellek ısınması)
+      for (let i = -ALEV_EGIM_KADEME; i <= ALEV_EGIM_KADEME; i++) alevEgik(_lavSprite, i * ALEV_EGIM_ADIM);
     } catch (_) { _lavSprite = null; }
     return _lavSprite;
   }

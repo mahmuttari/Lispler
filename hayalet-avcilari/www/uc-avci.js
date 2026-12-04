@@ -2199,17 +2199,25 @@ const YUMUSAK_AVCI = {
 // kostum=N (gizli=1): yalnız o kostümde görünür. Kostüm renkleri AVCI_KOSTUM tablosundan (malzeme adı → renk; araclar/avci_kostum_uret.py
 // her avci_<kod>.py KOSTUM sözlüğünden üretir); kostüm 1 GLB'nin kendi renkleridir.
 const AVCI_GLB = { kinkin: true, veryi: true, kornet: true, mark: true, kent: true, ponko: true, gul: true, rani: true, beti: true, fanatik: true, silsen: true, sercin: true, bot: true };
-// Kostüme göre ayrı GLB (yoksa 'avci-<kod>'): kinkin kostüm 1 Meshy modeli (avci-kinkin; araclar/blender/meshy_cevir.py), kostüm 2 ve 3 Blender modeli
-// (avci-kinkin-blender; araclar/blender/avci_kinkin.py, kostüm eklentileri ve renk tablosu onda). Anahtar kostüm numarası (1 tabanlı).
-const AVCI_GLB_DOSYA = { kinkin: { 2: "avci-kinkin-blender", 3: "avci-kinkin-blender" } };
+// Kostüme göre ayrı GLB (yoksa 'avci-<kod>'). Anahtar kostüm numarası (1 tabanlı). Eski Blender modeli avci-kinkin-blender artık bağlı değil
+// (kostüm düğümü/renk tablosu yolu, extras.kostum, kostümlü bir GLB gelirse yine çalışır).
+// MSH3 (4 Aralık 2026, kullanıcı kararı "C"): her kostüm ayrı Meshy modelidir (avci-<kod>-<n>; meshy_cevir.py). Burada yazılı
+// olmayan kostüm 2/3, AVCI_GLB_YALNIZ_K1'deki avcılarda kendi modeli gelene kadar kod iskeletinde kalır.
+const AVCI_GLB_DOSYA = {
+  kinkin: { 2: "avci-kinkin-2", 3: "avci-kinkin-3" },
+  veryi: { 2: "avci-veryi-2", 3: "avci-veryi-3" },
+  kornet: { 2: "avci-kornet-2", 3: "avci-kornet-3" },
+  mark: { 2: "avci-mark-2", 3: "avci-mark-3" },
+};
 // MSH2 (4 Aralık 2026): bu avcılarda yalnız kostüm 1 Meshy modelidir (avci-<kod>; meshy_cevir.py). Öteki kostümler (bot'ta Dünya Turu ülke
 // botları) kendi Meshy modelleri gelene kadar kodla kurulan iskelette kalır: anahtar null döner, iskelet() kod yoluna düşer.
 const AVCI_GLB_YALNIZ_K1 = { veryi: true, kornet: true, mark: true, kent: true, ponko: true, gul: true, rani: true, beti: true, fanatik: true, silsen: true, sercin: true, bot: true };
 // GLB anahtarı ('avci-' öneksiz ad): _avciGlb / _avciGlbBekleyen bu anahtarla tutulur; asıl dosyanın anahtarı karakter anahtarıdır.
 function avciGlbAnahtar(charKey, costumeIdx) {
-  if (AVCI_GLB_YALNIZ_K1[charKey] && costumeIdx > 0) return null;
   const d = AVCI_GLB_DOSYA[charKey] && AVCI_GLB_DOSYA[charKey][costumeIdx + 1];
-  return d ? d.replace(/^avci-/, "") : charKey;
+  if (d) return d.replace(/^avci-/, "");
+  if (AVCI_GLB_YALNIZ_K1[charKey] && costumeIdx > 0) return null;
+  return charKey;
 }
 function avciGlbAnahtarlar(charKey) {
   return [...new Set([charKey, ...Object.keys(AVCI_GLB_DOSYA[charKey] || {}).map((k) => avciGlbAnahtar(charKey, k - 1))])].filter(Boolean);

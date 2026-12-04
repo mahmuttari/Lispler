@@ -58,7 +58,13 @@ ETEK_VARSAYILAN = 3.0
 
 
 def ayar(kod):
+    """Kostüm modeli (<kod>-<n>) karakterin ayarını alır; fazla parmak silme kapalı başlar (her model ayrı
+    Meshy üretimi, eli resimle denetlenir; gerekirse AYAR['<kod>-<n>'] ile açılır)."""
     a = dict(AYAR_VARSAYILAN)
+    temel_kod, _, kostum = kod.rpartition('-')
+    if temel_kod and kostum.isdigit():
+        a.update(AYAR.get(temel_kod, {}))
+        a['fazla_parmak'] = False
     a.update(AYAR.get(kod, {}))
     return a
 

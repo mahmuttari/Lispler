@@ -1,6 +1,6 @@
 // Hayalet Avcıları AVC1: avcı GLB modelleri (Kinkin pilot; AVCI_GLB listesi) — çevrimdışı sınama.
 // Sınananlar: tek liste ve kostüm tablosunun güncelliği, GLB yüklenince rig'in GLB'den kurulması ve eklem adlarının eşleşmesi, kostüm düğümleri
-// ve renkleri (kostüm 1 Meshy modeli: dokulu toon; kostüm 2 ve 3 Blender modeli), klip animasyonu, pişirme kare sayıları, dosya yokken kod iskeleti yedeği, geç gelen GLB'nin geçişi, konsol/sayfa hatası yok.
+// ve renkleri (her kostüm ayrı Meshy modeli: dokulu toon; MSH3), klip animasyonu, pişirme kare sayıları, dosya yokken kod iskeleti yedeği, geç gelen GLB'nin geçişi, konsol/sayfa hatası yok.
 // Çalıştırma: node test/avci-glb.test.mjs   (Playwright + Chromium; ağ gerekmez)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -32,7 +32,10 @@ const glbJson = (ad) => { const b = fs.readFileSync(path.join(WWW, 'model', ad +
 // MSH2: Kinkin'e ek 12 karakterin Meshy modeli (yalnız kostüm 1; öteki kostümler kod iskeleti)
 const MESHY12 = ['veryi', 'kornet', 'mark', 'kent', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin', 'bot'];
 const TUM = ['kinkin', ...MESHY12];
-const TUM_DOSYA = [...TUM, 'kinkin-blender'].sort();
+// MSH3: kostüm 2/3'ü kendi Meshy modeli olan avcılar (avci-<kod>-<n>.glb); ötekilerin kostüm 2/3'ü kod iskeleti
+const KOSTUMLU = ['kinkin', 'veryi', 'kornet', 'mark'];
+const KOSTUM_DOSYA = KOSTUMLU.flatMap((k) => [`${k}-2`, `${k}-3`]);
+const TUM_DOSYA = [...TUM, ...KOSTUM_DOSYA].sort();
 sina('AVCI_GLB tek listede: kinkin + 12 Meshy karakteri', () => {
   const m = kaynak.match(/const AVCI_GLB = \{([^}]*)\};/);
   assert.ok(m, 'AVCI_GLB yok');
@@ -54,14 +57,21 @@ sina('12 Meshy GLB: tek malzeme ten_doku + kontur, yalnız baseColor, iskelet/an
 sina('AVCI_KOSTUM bloğu araclar/blender/avci_*.py KOSTUM sözlükleriyle güncel (avci_kostum_uret.py --kontrol)', () => {
   execFileSync('python3', [path.join(KOK, 'araclar', 'avci_kostum_uret.py'), '--kontrol'], { stdio: 'pipe' });
 });
-sina('AVCI_GLB_DOSYA: kostüm 2 ve 3 avci-kinkin-blender, kostüm 1 avci-kinkin (dosyalar mevcut)', () => {
-  const m = kaynak.match(/const AVCI_GLB_DOSYA = \{ kinkin: \{ 2: "([^"]+)", 3: "([^"]+)" \} \};/);
+sina('AVCI_GLB_DOSYA: kinkin/veryi/kornet/mark kostüm 2 ve 3 kendi Meshy modeli (avci-<kod>-<n>, dosyalar mevcut)', () => {
+  const m = kaynak.match(/const AVCI_GLB_DOSYA = \{(.*?)\};/s);
   assert.ok(m, 'AVCI_GLB_DOSYA yok');
-  assert.deepEqual([m[1], m[2]], ['avci-kinkin-blender', 'avci-kinkin-blender']);
-  for (const d of ['avci-kinkin', m[1]]) assert.ok(fs.existsSync(path.join(WWW, 'model', d + '.glb')), d);
+  const ad = [...m[1].matchAll(/"(avci-[\w-]+)"/g)].map((x) => x[1]);
+  assert.deepEqual(ad, KOSTUM_DOSYA.map((d) => 'avci-' + d));
+  for (const d of ad) assert.ok(fs.existsSync(path.join(WWW, 'model', d + '.glb')), d);
 });
-sina('avci-kinkin-blender.glb kostüm düğümleri extras taşır', () => {
-  assert.ok(glbJson('avci-kinkin-blender').nodes.some((n) => n.extras && n.extras.kostum === 2 && n.extras.gizli === 1));
+sina('8 kostüm GLB: tek malzeme ten_doku + kontur, yalnız baseColor, iskelet/animasyon/kostüm düğümü yok, her biri ≤ 1,2 MB', () => {
+  for (const d of KOSTUM_DOSYA) {
+    const j = glbJson('avci-' + d);
+    assert.deepEqual(j.materials.map((m) => m.name).sort(), ['kontur', 'ten_doku'], d);
+    assert.ok(!j.skins && !j.animations, d);
+    assert.ok(!j.nodes.some((n) => n.extras && n.extras.kostum !== undefined), d);
+    assert.ok(fs.statSync(path.join(WWW, 'model', `avci-${d}.glb`)).size <= 1.2 * 1024 * 1024, d);
+  }
 });
 sina('avci-kinkin.glb (Meshy): tek malzeme ten_doku, yalnız baseColor dokusu, iskelet ve animasyon yok, boyut ≤ 1,2 MB', () => {
   const j = glbJson('avci-kinkin');
@@ -105,7 +115,7 @@ try {
   const durum = await A.p.evaluate(() => { const d = window.UcAvci._test.avciGlbDurum(); delete d.kostumTablo; return d; });
   const sirali = (d) => ({ ...d, yuklenen: [...d.yuklenen].sort(), yedek: [...d.yedek].sort(), bekleyen: [...d.bekleyen].sort() });
 delete durum.dosya;
-sina('GLB yüklenir (13 avcı ve kinkin-blender yüklenen, yedek yok)', () => assert.deepEqual(sirali(durum), { liste: TUM, yuklenen: TUM_DOSYA, yedek: [], bekleyen: [] }, JSON.stringify(sirali(durum))));
+sina('GLB yüklenir (13 avcı ve 8 kostüm modeli yüklenen, yedek yok)', () => assert.deepEqual(sirali(durum), { liste: TUM, yuklenen: TUM_DOSYA, yedek: [], bekleyen: [] }, JSON.stringify(sirali(durum))));
   const rigBilgi = await A.p.evaluate(() => {
     const rig = window.UcAvci._test.rigAl('kinkin', 0, '');
     const alanlar = ['kok', 'kalca', 'govde', 'bas', 'omuzSag', 'kolSag', 'dirsekSag', 'elSag', 'omuzSol', 'kolSol', 'dirsekSol', 'elSol',
@@ -152,29 +162,17 @@ sina('GLB yüklenir (13 avcı ve kinkin-blender yüklenen, yedek yok)', () => as
       const ad = {}; let mesh = 0;
       for (const a of ['kok', 'kalca', 'govde', 'bas', 'kolSag', 'dirsekSol', 'dizSag', 'bilekSol']) ad[a] = rig[a] && rig[a].name;
       rig.kok.traverse((n) => { if (n.isMesh) mesh++; });
-      return { glb: rig.glb, ad, mesh };
-    }).filter((_, k) => k !== 2);
-    return { o, tablo, dosyalar: [dosyalar[0], dosyalar[1]] };
+      let dosya = null; rig.kok.traverse((n) => { if (!dosya && n.isMesh && n.geometry) dosya = n.geometry.uuid; });
+      return { glb: rig.glb, ad, mesh, dosya };
+    });
+    return { o, tablo, dosyalar: [dosyalar[0], dosyalar[1], dosyalar[2]] };
   });
-  sina('kostüm 1 (Meshy): kostüm düğümü yok, ust/sac malzemesi yok (doku kendi renkleri)', () => {
-    assert.equal(kost.o[0].gorunen.length + kost.o[0].gizli.length, 0); assert.equal(kost.o[0].ust.length, 0);
+  sina('üç kostümde de kostüm düğümü yok, ust/sac malzemesi yok (her kostüm kendi dokulu Meshy modeli)', () => {
+    for (const k of [0, 1, 2]) { assert.equal(kost.o[k].gorunen.length + kost.o[k].gizli.length, 0, k); assert.equal(kost.o[k].ust.length, 0, k); }
   });
-  sina('kostüm 2: Blender GLB; yalnız kostum2_* görünür (en az 8), kostum3_* gizli', () => {
-    const g = kost.o[1];
-    assert.ok(g.gorunen.length >= 8 && g.gorunen.every((n) => n.startsWith('kostum2_')), g.gorunen.join());
-    assert.ok(g.gizli.length >= 8 && g.gizli.every((n) => n.startsWith('kostum3_')));
-  });
-  sina('kostüm 3: Blender GLB; yalnız kostum3_* görünür', () => {
-    const g = kost.o[2];
-    assert.ok(g.gorunen.length >= 8 && g.gorunen.every((n) => n.startsWith('kostum3_')), g.gorunen.join());
-  });
-  sina('kostüm 2 ve 3: ust/sac renkleri KOSTUM tablosundan', () => {
-    assert.equal(kost.o[1].ust.length, 1); assert.equal(kost.o[1].ust[0], kost.tablo['2'].ust);
-    assert.equal(kost.o[2].ust[0], kost.tablo['3'].ust); assert.equal(kost.o[2].sac[0], kost.tablo['3'].sac);
-  });
-  sina('kostüm 2 ve 3 rig\'i Blender GLB\'sinden (kostüm 1\'den ayrı şablon), eklem adları eşleşir', () => {
+  sina('kostüm 2 ve 3 rig\'i kendi GLB\'sinden (kostüm 1\'den ayrı şablon), eklem adları eşleşir', () => {
     assert.equal(kost.dosyalar[0].glb, true); assert.equal(kost.dosyalar[1].glb, true);
-    assert.notEqual(kost.dosyalar[0].mesh, kost.dosyalar[1].mesh);
+    assert.notEqual(kost.dosyalar[0].dosya, kost.dosyalar[1].dosya);
     for (const d of kost.dosyalar) for (const [a, n] of Object.entries(d.ad)) assert.equal(n, a);
   });
 
@@ -212,7 +210,7 @@ sina('GLB yüklenir (13 avcı ve kinkin-blender yüklenen, yedek yok)', () => as
       assert.ok(r.dokulu >= 14 && r.kontur >= 14, JSON.stringify(r));
     }
   });
-  sina('12 Meshy karakteri: kostüm 2 (bot: ülke botu) kod iskeletinde kalır', () => { for (const r of m12) assert.equal(r.k2glb, false, r.k); });
+  sina('kostüm 2: kinkin/veryi/kornet/mark kendi Meshy modeli, ötekiler (bot: ülke botu) kod iskeletinde', () => { for (const r of m12) assert.equal(r.k2glb, KOSTUMLU.includes(r.k), r.k); });
   sina('12 Meshy karakteri: kostüm 1 çizimi dolu', () => { for (const r of m12) assert.ok(r.ok !== false && r.dolu > 800, JSON.stringify(r)); });
   const ayak12 = await A.p.evaluate((liste) => liste.map((k) => { try { const a = window.UcAvci._test.klipAyak(k, 'idle', 2); return [k, a.sag.y, a.sol.y]; } catch (e) { return [k, String(e.message), null]; } }), MESHY12);
   sina('12 Meshy karakteri: duruş karesinde ayaklar yerde (|y| ≤ 12)', () => { for (const [k, a, c] of ayak12) assert.ok(Math.abs(a) <= 12 && Math.abs(c) <= 12, `${k}: ${a}/${c}`); });
@@ -226,7 +224,7 @@ sina('GLB yüklenir (13 avcı ve kinkin-blender yüklenen, yedek yok)', () => as
   for (const k of [0, 1, 2]) yc.push(await ciz(Y.p, k));
   const yKare = await Y.p.evaluate(() => Object.fromEntries(['idle', 'walk', 'run', 'shoot', 'ozel:sevinc'].map((p) => [p, window.UcAvci._test.kareSay(p).length])));
   sina('GLB dosyası yokken: yedek işaretlenir, rig kod iskeleti (glb yok, klip çalışır), çizim dolu, kare sayıları aynı', () => {
-    assert.ok(['kinkin', 'kinkin-blender'].every((k) => yedek.yedek.includes(k)), yedek.yedek.join()); assert.deepEqual(yedek.yuklenen, []);
+    assert.ok(['kinkin', 'kinkin-2', 'kinkin-3'].every((k) => yedek.yedek.includes(k)), yedek.yedek.join()); assert.deepEqual(yedek.yuklenen, []);
     assert.equal(yedek.glb, false); assert.equal(yedek.klip, true); assert.equal(yedek.bas, true);
     for (const c of yc) assert.ok(c.dolu > 800, JSON.stringify(c));
     assert.deepEqual(yKare, kare);
@@ -243,7 +241,7 @@ sina('GLB yüklenir (13 avcı ve kinkin-blender yüklenen, yedek yok)', () => as
   const sonra = await G.p.evaluate(() => { const rig = window.UcAvci._test.rigAl('kinkin', 0, ''); return { glb: !!rig.glb, onbellek: window.UcAvci._sayac().onbellekSay }; });
   const c1 = await ciz(G.p, 0);
   sina('geç gelen GLB: önce kod yedeği (çizim dolu), gelince rig GLB olur ve eski pişmiş duruşlar atılır', () => {
-    assert.equal(once.glb, false, JSON.stringify(once)); assert.ok(['kinkin', 'kinkin-blender'].every((k) => once.bekleyen.includes(k)), once.bekleyen.join());
+    assert.equal(once.glb, false, JSON.stringify(once)); assert.ok(['kinkin', 'kinkin-2', 'kinkin-3'].every((k) => once.bekleyen.includes(k)), once.bekleyen.join());
     assert.ok(c0.dolu > 800 && c1.dolu > 800, `${c0.dolu}/${c1.dolu}`);
     assert.ok(onbellekOnce > 0 && sonra.onbellek < onbellekOnce, `${onbellekOnce} -> ${sonra.onbellek}`);
     assert.equal(sonra.glb, true, JSON.stringify(sonra));

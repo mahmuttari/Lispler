@@ -112,7 +112,10 @@ try {
   // 2) GLB yüklenir, rig GLB'den
   const A = await sayfaAc(b);
   // GLB'ler avcı ilk çizildiğinde (iskelet kurulurken) istenir: önce her birinin rig'i istenir, sonra yüklenmeleri beklenir
-  await A.p.evaluate((t) => { for (const k of t) window.UcAvci._test.rigAl(k, 0, ''); return Promise.all(t.map((k) => window.UcAvci._test.avciGlbBekle(k))); }, TUM);
+  // MSH3: yalnız çizilen kostümün modeli yüklenir; önce yalnız kostüm 1 istenir, kostüm dosyaları istenmemiş olmalı
+  const yalnizK1 = await A.p.evaluate(async (t) => { for (const k of t) window.UcAvci._test.rigAl(k, 0, ''); await Promise.all(t.map((k) => window.UcAvci._test.avciGlbBekle(k))); return window.UcAvci._test.avciGlbDurum().yuklenen; }, TUM);
+  sina('yalnız çizilen kostümün modeli yüklenir (kostüm 1 istenince kostüm dosyaları yüklenmez)', () => assert.deepEqual([...yalnizK1].sort(), [...TUM].sort()));
+  await A.p.evaluate((t) => { for (const k of t) for (const c of [1, 2]) window.UcAvci._test.rigAl(k, c, ''); return Promise.all(t.map((k) => window.UcAvci._test.avciGlbBekle(k))); }, TUM);
   const durum = await A.p.evaluate(() => { const d = window.UcAvci._test.avciGlbDurum(); delete d.kostumTablo; return d; });
   const sirali = (d) => ({ ...d, yuklenen: [...d.yuklenen].sort(), yedek: [...d.yedek].sort(), bekleyen: [...d.bekleyen].sort() });
 delete durum.dosya;
@@ -219,7 +222,7 @@ sina('GLB yüklenir (13 avcı ve 22 kostüm modeli yüklenen, yedek yok)', () =>
 
   // 5) dosya yok: kod iskeleti yedeği
   const Y = await sayfaAc(b, { engelle: true });
-  await Y.p.evaluate(() => window.UcAvci._test.avciGlbBekle('kinkin'));
+  await Y.p.evaluate(() => { for (const c of [0, 1, 2]) window.UcAvci._test.rigAl('kinkin', c, ''); return window.UcAvci._test.avciGlbBekle('kinkin'); });
   const yedek = await Y.p.evaluate(() => { const d = window.UcAvci._test.avciGlbDurum(); const rig = window.UcAvci._test.rigAl('kinkin', 0, ''); return { yedek: d.yedek, yuklenen: d.yuklenen, glb: !!rig.glb, klip: !!rig.klip, bas: !!rig.bas && !!rig.dirsekSag }; });
   const yc = [];
   for (const k of [0, 1, 2]) yc.push(await ciz(Y.p, k));
@@ -234,7 +237,7 @@ sina('GLB yüklenir (13 avcı ve 22 kostüm modeli yüklenen, yedek yok)', () =>
 
   // 6) geç gelen GLB: önce kod yedeği çizilir, sonra rig ve pişmiş duruşlar GLB'ye geçer
   const G = await sayfaAc(b, { tut: true });
-  const once = await G.p.evaluate(() => { const rig = window.UcAvci._test.rigAl('kinkin', 0, ''); return { glb: !!rig.glb, bekleyen: window.UcAvci._test.avciGlbDurum().bekleyen }; });
+  const once = await G.p.evaluate(() => { for (const c of [1, 2]) window.UcAvci._test.rigAl('kinkin', c, ''); const rig = window.UcAvci._test.rigAl('kinkin', 0, ''); return { glb: !!rig.glb, bekleyen: window.UcAvci._test.avciGlbDurum().bekleyen }; });
   const c0 = await ciz(G.p, 0);
   const onbellekOnce = await G.p.evaluate(() => window.UcAvci._sayac().onbellekSay);
   G.birak();

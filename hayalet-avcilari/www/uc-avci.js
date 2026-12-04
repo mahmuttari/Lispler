@@ -2277,9 +2277,11 @@ function avciGlbSablon(sahneGlb) {
   });
   return kok;
 }
-function avciGlbYukle(charKey) {
+// MSH3: yalnız çizilen kostümün dosyası yüklenir (her kostüm 1024² dokulu ayrı model; 35 modelin hepsi birden ~185 MB ekran belleği olur).
+function avciGlbYukle(charKey, costumeIdx = 0) {
   if (!AVCI_GLB[charKey]) return;
-  for (const k of avciGlbAnahtarlar(charKey)) avciGlbYukle1(charKey, k);
+  const k = avciGlbAnahtar(charKey, costumeIdx);
+  if (k) avciGlbYukle1(charKey, k);
 }
 function avciGlbYukle1(charKey, anahtar) {
   if (_avciGlb.has(anahtar) || _avciGlbBekleyen.has(anahtar)) return;
@@ -2377,7 +2379,7 @@ function avciGlbIskelet(charKey, costumeIdx, gunKey) {
 // Ortak gövde/baş/kol/bacak burada kurulur; karaktere özel saç, başlık, kıyafet ve silah KARAKTER_3D'den gelir.
 function iskelet(charKey, costumeIdx, gunKey) {
   if (AVCI_GLB[charKey]) { // AVC1: GLB geldiyse rig GLB'den; gelmediyse (dosya yok, yükleniyor, sözleşme eksik) kod iskeleti yedek
-    avciGlbYukle(charKey);
+    avciGlbYukle(charKey, costumeIdx);
     const gk = avciGlbAnahtar(charKey, costumeIdx);
     if (gk && _avciGlb.get(gk)) {
       try { return avciGlbIskelet(charKey, costumeIdx, gunKey); } catch (_) { _avciGlb.set(gk, null); }
@@ -3655,7 +3657,7 @@ function ac() {
     hazir = true;
     kapali = false;
     aktifRig = null;
-    for (const k in AVCI_GLB) avciGlbYukle(k); // AVC1: GLB avcılar menü açılmadan yüklenmeye başlar
+    for (const k in AVCI_GLB) avciGlbYukle(k); // AVC1: GLB avcılar menü açılmadan yüklenmeye başlar (kostüm 1; öteki kostümler çizilince)
     _yavasPencere.length = 0;
     _hafif = false;
     _hafifSeviye = 0;

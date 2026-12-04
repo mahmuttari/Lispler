@@ -2620,7 +2620,10 @@ function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPh
     })) { ucNamluAlevi(ctx, kimlik, s, shootRecoil); ctx.restore(); return; } // NML1: alev görünen namlu ucunda
   }
   const solaBakar = bakisSol === null ? Math.cos(faceDir) < 0 : !!bakisSol;
-  if (typeof meshyKareCiz === "function") meshyKareCiz(ctx, charKey, costumeIdx, s, solaBakar);
+  // MSH6: 3D açılamazsa (WebGL yok) Meshy modelinin kare tablosu: bakış yönüne döner, yürür, ateş eder. Açı yoksa yalnız sağ/sol bakış.
+  const aciA = typeof aci3d === "number" ? aci3d : (bakisSol === null && !faceDir ? 0.8 : (solaBakar ? -0.8 : 0.8) * (isWalking ? 2 : 1));
+  if (!(typeof meshyAtlasCiz === "function" && meshyAtlasCiz(ctx, charKey, costumeIdx, s, { aci: aciA, walkPhase, rec: shootRecoil })) &&
+    typeof meshyKareCiz === "function") meshyKareCiz(ctx, charKey, costumeIdx, s, solaBakar);
   ctx.restore();
 }
 
@@ -9748,7 +9751,8 @@ function atisNoktasi(o) {
     if (n) return { x: o.x + n.x, y: o.y + n.y };
   }
   // MSH5: 3D çizilmiyorsa avcı durağan Meshy karesidir: mermi karedeki imza silahın görünen namlu ucundan çıkar
-  const n = typeof meshyKareNamlu === "function" ? meshyKareNamlu(o.charKey, o.costumeIdx || 0, (o.size || 70) / 100, !!o.bakisSol) : null;
+  const n = (Number.isFinite(o.aci3d) && typeof meshyAtlasNamlu === "function" ? meshyAtlasNamlu(o.charKey, o.costumeIdx || 0, (o.size || 70) / 100, o.aci3d) : null) || // MSH6: atış karesinin namlusu
+    (typeof meshyKareNamlu === "function" ? meshyKareNamlu(o.charKey, o.costumeIdx || 0, (o.size || 70) / 100, !!o.bakisSol) : null);
   if (n) return { x: o.x + n.x, y: o.y + n.y };
   const a = Number.isFinite(o.aci3d) ? o.aci3d : 0.5;
   return { x: o.x + Math.sin(a) * 22, y: o.y + Math.cos(a) * 12 - 8 };
@@ -10417,7 +10421,13 @@ function drawBot(ctx, b) {
     })) { ucNamluAlevi(ctx, "bot", s, b.shootRecoil || 0); ctx.restore(); botEtiketi(ctx, b); return; }
   }
   // MSH5: bot da yalnız Meshy modelidir: 3D çizilemezse (model yükleniyor, 3D kapalı) bot'un durağan Meshy karesi; kod çizimi yok.
-  if (typeof meshyKareCiz === "function") meshyKareCiz(ctx, "bot", 0, s, false);
+  { // MSH6: 3D yoksa bot da kare tablosuyla döner, yürür, ateş eder
+    const px = (game.player && Number.isFinite(game.player.x)) ? game.player.x : b.x;
+    const py = (game.player && Number.isFinite(game.player.y)) ? game.player.y : b.y + 1;
+    const aci = Number.isFinite(b.bakisAci) ? b.bakisAci : Math.atan2(px - b.x, py - b.y);
+    if (!(typeof meshyAtlasCiz === "function" && meshyAtlasCiz(ctx, "bot", 0, s, { aci, walkPhase: b.walkTimer > 0 ? b.walkTimer : 0, rec: b.shootRecoil || 0 })) &&
+      typeof meshyKareCiz === "function") meshyKareCiz(ctx, "bot", 0, s, false);
+  }
   // Vuruş parlaması: üstüne beyaz ışık (eskiden ctx.filter brightness idi; tuval filtresi her çizime ayrı uygulanıp
   // vurulurken oyunu donduruyordu — test/cizim.test.mjs)
   if (b.hitFlash > 0) {

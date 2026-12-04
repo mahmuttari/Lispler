@@ -1096,6 +1096,50 @@ function meshyKareCiz(ctx, charKey, idx, s, aynala) {
   return true;
 }
 
+// MSH6: kare tablosu (MESHY_ATLAS) ile 3D'siz canlı avcı. d: { aci (ekran açısı, atan2(dx, dy); 0 aşağı, π/2 sağ), walkPhase, rec (geri tepme) }.
+// Kamera yere eğik bakar (uc-avci.js KAMERA_KISALMA): ekran açısı yer açısına çevrilip en yakın 8 yönden biri seçilir; sol yarı aynalanır.
+const _MA_KISALMA = (110 - 45) / Math.hypot(110 - 45, 60);
+function meshyAtlasKare(charKey, idx, d) {
+  if (typeof MESHY_ATLAS !== "object" || !MESHY_ATLAS) return null;
+  const m = MESHY_ATLAS[`${charKey}|${idx}`] || MESHY_ATLAS[`${charKey}|0`];
+  const im = m ? gorsel(m[0]) : null;
+  if (!im) return null;
+  const ikiPi = Math.PI * 2;
+  const a = Number.isFinite(d.aci) ? d.aci : 0.8;
+  const yer = Math.atan2(Math.sin(a), Math.cos(a) / _MA_KISALMA);
+  const y8 = Math.round((((yer % ikiPi) + ikiPi) % ikiPi) / ikiPi * 8) % 8; // 0 aşağı, 2 sağ, 4 yukarı, 6 sol
+  const aynala = y8 > 4;
+  const satir = aynala ? 8 - y8 : y8;
+  let sutun = 0;
+  if ((d.rec || 0) > 0.05) sutun = 5;
+  else if ((d.walkPhase || 0) > 0) {
+    const t = (((d.walkPhase * 12) % ikiPi) + ikiPi) % ikiPi;
+    sutun = 1 + Math.round(t / ikiPi * 4) % 4;
+  }
+  const k = m[1][satir] && m[1][satir][sutun];
+  return k ? { im, k, aynala } : null;
+}
+function meshyAtlasCiz(ctx, charKey, idx, s, d) {
+  const r = meshyAtlasKare(charKey, idx, d);
+  if (!r) return false;
+  const k = r.k, kk = karakterKodKutusu(charKey, idx);
+  const olcek = (kk.alt - kk.ust) * s * 1.06 * 0.92 * MESHY_KARE_BOY / k[6];
+  ctx.save();
+  if (r.aynala) ctx.scale(-1, 1);
+  ctx.drawImage(r.im, k[0], k[1], k[2], k[3], -k[4] * olcek, kk.alt * s - k[5] * olcek, k[2] * olcek, k[3] * olcek);
+  ctx.restore();
+  return true;
+}
+// Atış karesinin namlu ucu (avcının çizim noktasına göre); tablo yoksa null
+function meshyAtlasNamlu(charKey, idx, s, aci) {
+  const r = meshyAtlasKare(charKey, idx, { aci, rec: 1 });
+  if (!r || !r.k[7]) return null;
+  const k = r.k, kk = karakterKodKutusu(charKey, idx);
+  const olcek = (kk.alt - kk.ust) * s * 1.06 * 0.92 * MESHY_KARE_BOY / k[6];
+  const x = (k[7] - k[4]) * olcek;
+  return { x: r.aynala ? -x : x, y: kk.alt * s + (k[8] - k[5]) * olcek };
+}
+
 // Durağan karenin atış duruşundaki namlu ucu (3D yoldaki mermi doğum noktasıyla aynı), avcının çizim noktasına göre (ctx birimi; aynala true ise x ters). Kare yoksa null.
 // 3D çizilmediğinde mermi bu noktadan çıkar (3D yolda UcAvci.namluAtis kullanılır).
 function meshyKareNamlu(charKey, idx, s, aynala) {

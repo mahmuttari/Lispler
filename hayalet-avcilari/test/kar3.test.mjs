@@ -121,9 +121,9 @@ try {
     for (let i = 0; i < 3; i++) { __piksel(); await __bekleKare(); }
     return { kapali, acik: __cagri.filter((x) => x.kimlik === 'bot').map((x) => x.ulke), hazir: UcAvci.hazir };
   });
-  sina('3D kapalıyken Dünya Turu botu durağan Meshy karesini basar (meshy-bot.webp); 3D açılınca yine 3D ve ülke JP', () => {
+  sina('3D kapalıyken Dünya Turu botu Meshy kare tablosunu basar (MSH6: meshy-atlas-bot.webp); 3D açılınca yine 3D ve ülke JP', () => {
     assert.equal(yedek.kapali.hazir, false, JSON.stringify(yedek));
-    assert.ok(yedek.kapali.yol.includes('meshy-bot.webp') && !yedek.kapali.yol.some((y) => /^bot-[a-z]{2}\.webp$/.test(y)), `yol: ${yedek.kapali.yol}`);
+    assert.ok(yedek.kapali.yol.includes('meshy-atlas-bot.webp') && !yedek.kapali.yol.some((y) => /^bot-[a-z]{2}\.webp$/.test(y)), `yol: ${yedek.kapali.yol}`);
     assert.ok(yedek.kapali.piksel > 200, JSON.stringify(yedek));
     assert.equal(yedek.hazir, true);
     assert.ok(yedek.acik.length >= 1 && yedek.acik.every((u) => u === 'JP'), `açık: ${yedek.acik}`);

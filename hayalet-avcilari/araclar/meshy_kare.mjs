@@ -5,6 +5,8 @@
 // Bu bir MODELİN render'ıdır: elle ya da kodla çizim yapılmaz. 3D çizilemediğinde (model yükleniyor, 3D kapalı, WebGL yok)
 // game.js drawCharacter bu kareyi (sola bakarken aynalı) çizer.
 // Kullanım: node araclar/meshy_kare.mjs        (Playwright + Chromium + Pillow gerekir; ağ gerekmez)
+// MSH6: ayrıca her model için kare tablosu (www/gorsel/meshy-atlas-<model>.webp; MESHY_ATLAS): 3D açılamayan cihazda avcı yürür,
+// döner ve ateş eder (5 yön, sola bakışlar aynalı).
 // Yeni model eklenince ya da kamera/ışık değişince yeniden çalıştırılır.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -48,13 +50,20 @@ const sonuc = await p.evaluate(async (BOYUT) => {
   await T.silahBekle();
   await new Promise((r) => setTimeout(r, 300));
   for (const { k, i, m } of isler) kareler[m] = T.meshyKare(k, i, BOYUT);
-  return { kareler, esleme };
+  // MSH6: WebGL'siz cihazlar için kare tablosu (5 yön × bekleme, 4 yürüme, atış); 256 px pişirme
+  const atlaslar = {};
+  for (const { k, i, m } of isler) atlaslar[m] = T.meshyAtlas(k, i, 256);
+  return { kareler, esleme, atlaslar };
 }, BOYUT);
 
 const gecici = fs.mkdtempSync(path.join(os.tmpdir(), 'meshy-kare-'));
 for (const [m, k] of Object.entries(sonuc.kareler)) {
   fs.writeFileSync(path.join(gecici, m + '.png'), Buffer.from(k.png.split(',')[1], 'base64'));
   delete k.png;
+}
+for (const [m, a] of Object.entries(sonuc.atlaslar)) {
+  fs.writeFileSync(path.join(gecici, 'atlas-' + m + '.png'), Buffer.from(a.png.split(',')[1], 'base64'));
+  delete a.png;
 }
 const girdi = path.join(gecici, 'girdi.json');
 fs.writeFileSync(girdi, JSON.stringify(sonuc));

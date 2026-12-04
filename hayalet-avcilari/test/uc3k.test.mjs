@@ -55,6 +55,7 @@ async function sayfaAc(b, { kayit = null, webglYok = false } = {}) {
         window[ad] = function (...a) { fn(a); return asil.apply(this, a); };
       };
       sar('meshyKareCiz', (a) => { window.__uc3k.yedek++; if (a[1] === 'bot') window.__uc3k.botYedek++; });
+      sar('meshyAtlasCiz', (a) => { window.__uc3k.yedek++; if (a[1] === 'bot') window.__uc3k.botYedek++; }); // MSH6: 3D yoksa önce kare tablosu
       sar('showToast', (a) => { window.__uc3k.bildirim.push(String(a[0])); });
     });
   }, { save: kayit, anahtar: SAVE, webglYok });

@@ -89,7 +89,12 @@
     if (!db || !kareler) return;
     const belge = {
       oturum, parca: parca++, zaman: Date.now(), ekranGen: innerWidth, ekranYuk: innerHeight, dpr: devicePixelRatio,
-      ua: navigator.userAgent.slice(0, 160), tuval: (() => { try { const c = document.querySelector('canvas'); return c ? [c.width, c.height] : null; } catch (_) { return null; } })(), kareler, ortMs: Math.round(top / kareler * 10) / 10,
+      ua: navigator.userAgent.slice(0, 160), uc3d: (() => { try { // MSH6: 3D neden açılmadı (WebGL, motor hatası, ayar, GLB durumu)
+        const U = window.UcAvci || {}; const gl = (tur) => { try { const c = document.createElement('canvas'); const x = c.getContext(tur); if (!x) return false; const e = x.getExtension('WEBGL_debug_renderer_info'); const r = e ? x.getParameter(e.UNMASKED_RENDERER_WEBGL) : x.getParameter(x.RENDERER); const k = x.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); return String(r || true).slice(0, 80); } catch (e2) { return 'hata: ' + String(e2 && e2.message || e2).slice(0, 80); } };
+        const T = U._test || {}; const g = typeof T.avciGlbDurum === 'function' ? T.avciGlbDurum() : null;
+        return { hazir: !!U.hazir, destek: typeof U.destek === 'function' ? !!U.destek() : null, hata: window.__ucAvciHata || null, ayar3d: (typeof save === 'object' && save) ? save.ayar3d : null,
+          ...(window.__glTeshis || (window.__glTeshis = { gl2: gl('webgl2'), gl1: gl('webgl') })), glb: g ? { y: g.yuklenen.length, e: g.yedek, b: g.bekleyen.length } : null, atlas: typeof MESHY_ATLAS === 'object' };
+      } catch (e) { return { hata2: String(e && e.message || e).slice(0, 120) }; } })(), tuval: (() => { try { const c = document.querySelector('canvas'); return c ? [c.width, c.height] : null; } catch (_) { return null; } })(), kareler, ortMs: Math.round(top / kareler * 10) / 10,
       a33, a50, a100, enUzun: Math.round(enUzun), jsOrt: jsKare ? Math.round(jsTop / jsKare * 10) / 10 : null, jsMax: Math.round(jsMax), dagilim10ms: dagilim.slice(), olaylar: olaylar.splice(0), simdi: durum(), oto: (() => { try { return window.__denemeOtoRapor ? window.__denemeOtoRapor() : null; } catch (_) { return null; } })(), loafSon: loaf.slice(-25),
     };
     kareler = 0; top = 0; jsTop = 0; jsMax = 0; jsKare = 0; a33 = 0; a50 = 0; a100 = 0; enUzun = 0; dagilim.fill(0);

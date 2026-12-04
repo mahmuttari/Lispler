@@ -63,7 +63,7 @@ sina('eski karakter görselleri silindi: kar-*, k3-*, kart-*, bot-<ülke>', () =
 
 // (c) Her (karakter, kostüm) için durağan Meshy karesi
 const kare = oku('gorsel', 'meshy-kare.js');
-const meshyKare = JSON.parse(kare.match(/const MESHY_KARE = (\{[\s\S]*\});/)[1]);
+const meshyKare = JSON.parse(kare.match(/const MESHY_KARE = (\{[\s\S]*?\});/)[1]);
 const liste = JSON.parse(oku('gorsel', 'liste.js').match(/const GORSEL_LISTESI = (\{.*?\});\n/s)[1]);
 sina('MESHY_KARE: 12 avcı × 4 kostüm + bot, her biri için webp dosyası var ve liste.js\'te', () => {
   const beklenen = [];
@@ -137,7 +137,7 @@ try {
       return sonuc;
     });
     for (const [anahtar, r] of Object.entries(o)) {
-      const beklenen = meshyKare[anahtar][0] + '.webp';
+      const beklenen = meshyKare[anahtar][0].replace('meshy-', 'meshy-atlas-') + '.webp'; // MSH6: 3D yokken kare tablosu
       assert.deepEqual(r.kaynaklar, [beklenen], anahtar + ' ' + JSON.stringify(r));
       assert.ok(r.dolu > 1500, `${anahtar} dolu piksel ${r.dolu}`);
     }
@@ -180,7 +180,7 @@ try {
       return { ulke, kaynaklar: say.kaynaklar };
     });
     assert.deepEqual(o.ulke, ['bot', 'bot', 'bot']);
-    assert.ok(o.kaynaklar.includes('meshy-bot.webp'), JSON.stringify(o));
+    assert.ok(o.kaynaklar.includes('meshy-atlas-bot.webp'), JSON.stringify(o));
     assert.ok(!o.kaynaklar.some((k) => /^bot-[a-z]{2}\.webp$/.test(k) || k === 'bot.webp'), 'eski bot resmi: ' + JSON.stringify(o));
   });
   await asina('3D kapalı: Dünya Turu ülke botu (ulke: TR) UcAvci.ciz false → drawBot durağan Meshy karesi', async () => {
@@ -219,7 +219,7 @@ try {
     });
     assert.equal(o.ucOk, false); assert.equal(o.ucOk2, false);
     assert.equal(o.rig, null); assert.equal(o.hazir, false);
-    assert.deepEqual(o.kaynaklar, ['meshy-kinkin.webp']);
+    assert.deepEqual(o.kaynaklar, ['meshy-atlas-kinkin.webp']);
   });
   await asina('GLB yüklenemedi: sayfa hatası yok', () => assert.deepEqual(B.hatalar, []));
 

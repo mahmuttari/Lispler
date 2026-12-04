@@ -49,7 +49,11 @@ try {
       let say = 0, rot = 0; const srcs = [];
       const ad = x.drawImage.bind(x); x.drawImage = (im, ...a) => { say++; if (im && im.src) srcs.push(im.src); return ad(im, ...a); };
       const ar = x.rotate.bind(x); x.rotate = (a) => { rot++; return ar(a); };
-      fn(x);
+      // Ara tuvallere (ör. lavın iç magması 15 Hz'de ara tuvalde boyanıp tek resim olarak basılır) çizilen resimler de
+      // aynı çağrının kaynağıdır: çağrı süresince bütün 2B bağlamlardaki drawImage kaynakları da toplanır.
+      const P = CanvasRenderingContext2D.prototype, pd = P.drawImage;
+      P.drawImage = function (im, ...a) { if (this !== x && im && im.src) srcs.push(im.src); return pd.call(this, im, ...a); };
+      try { fn(x); } finally { P.drawImage = pd; }
       const d = x.getImageData(0, 0, 220, 220).data; let pik = 0;
       for (let i = 3; i < d.length; i += 4) if (d[i] > 8) pik++;
       return { say, rot, pik, srcs };

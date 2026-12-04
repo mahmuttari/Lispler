@@ -4867,10 +4867,12 @@ function adimIlerlet(o, alan, dx, dy, dt, bilgi) {
     if (mesafe > tavan) { dx *= tavan / mesafe; dy *= tavan / mesafe; mesafe = tavan; }
     const uc = typeof window !== "undefined" ? window.UcAvci : null;
     let devir;
+    // ADM2: avcının Meshy modeli henüz yüklenmediyse adimDevir null döner; o karede yedek çevrim kullanılır
+    const r = !bilgi.cevrimPx && uc && uc.hazir && typeof uc.adimDevir === "function"
+      ? uc.adimDevir(bilgi.charKey, bilgi.costumeIdx || 0, bilgi.gunKey || "", bilgi.size || 70, dx, dy, bilgi.aci, bilgi.nisan) : null;
     if (bilgi.cevrimPx) {
       devir = mesafe / bilgi.cevrimPx;
-    } else if (uc && uc.hazir && typeof uc.adimDevir === "function") {
-      const r = uc.adimDevir(bilgi.charKey, bilgi.costumeIdx || 0, bilgi.gunKey || "", bilgi.size || 70, dx, dy, bilgi.aci, bilgi.nisan);
+    } else if (r) {
       // Bakış ekseniyle uyumlu yürüyüşte faz ilerler, geri yürüyüşte geri akar; yan yürüyüşte yön son değerinde kalır
       // ve taban hız (mutlak'ın %60'ı) korunur: ayaklar yan yürürken donmaz.
       if (Math.abs(r.ileri) > 0.35 * r.mutlak) o._admYon = r.ileri >= 0 ? 1 : -1;

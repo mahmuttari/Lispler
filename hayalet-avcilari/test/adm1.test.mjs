@@ -209,6 +209,25 @@ try {
     });
     sina(`taban hızda saniyede 1,4-2,6 tam adım çifti (ölçülen ${kadans.toFixed(2)})`, () => assert.ok(kadans >= 1.4 && kadans <= 2.6, String(kadans)));
 
+    // ADM2: modeli henüz yüklenmemiş avcı yürürken adım hesabı çökmez (derin sınama: "veryi/yürür → null 'klip'"); yedek çevrimle ilerler
+    const yuklenmemis = await p.evaluate(() => {
+      const k = 'sercin', ci = 2; // sınamanın başında yüklenmeyen model
+      const once = UcAvci._test.rigAl(k, ci, '') ? 'yuklu' : 'yok';
+      let r = 'atla', faz = 0, hata = '';
+      try {
+        r = once === 'yok' ? UcAvci.adimDevir(k, ci, '', 70, 3, 0, Math.PI / 2, false) : 'yuklu';
+        const o = { faz: 0 };
+        for (let i = 0; i < 30; i++) adimIlerlet(o, 'faz', 3, 0, 1 / 60, { charKey: k, costumeIdx: ci, gunKey: '', size: 70, aci: Math.PI / 2 });
+        faz = o.faz;
+      } catch (e) { hata = String(e && e.message); }
+      return { once, r, faz, hata };
+    });
+    sina('ADM2: modeli yüklenmemiş avcıda adimDevir null döner, adimIlerlet çökmeden yedek çevrimle ilerler', () => {
+      assert.equal(yuklenmemis.hata, '', yuklenmemis.hata);
+      assert.equal(yuklenmemis.once, 'yok', 'model önceden yüklenmiş: sınama yedek yolu denemedi'); assert.equal(yuklenmemis.r, null);
+      assert.ok(yuklenmemis.faz > 0, JSON.stringify(yuklenmemis));
+    });
+
   }
   sina('sayfa hatasız çalıştı', () => assert.equal(hatalar.length, 0, hatalar.join(' | ')));
   console.log(tablo.join('\n'));

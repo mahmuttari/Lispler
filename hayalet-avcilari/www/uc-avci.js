@@ -1025,6 +1025,7 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
   let b = _adimOnb.get(anahtar);
   if (b) return b;
   const rig = rigAl(charKey, costumeIdx, gunKey || "");
+  if (!rig) return null; // ADM2: Meshy modeli henüz yüklenmedi (MSH5: kod iskeleti yok); çağıran yedek adım hesabına düşer, önbelleğe yazılmaz
   const z0 = kamera.zoom;
   kamera.zoom = 1; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
   const gorunum = (kk.alt - kk.ust) * (size / 100) * 1.06 * 0.92;
@@ -1082,6 +1083,7 @@ function adimDevir(charKey, costumeIdx, gunKey, size, dx, dy, bakisAci, nisan) {
   if (!(D > 0)) return { ileri: 0, mutlak: 0 };
   const dir = dirAl(Number.isFinite(bakisAci) ? bakisAci : Math.atan2(dx, dy)); // çizimdeki gibi 22,5° adımlı yön
   const b = adimBilgi(charKey, costumeIdx, gunKey, size, dir, !!nisan);
+  if (!b) return null; // ADM2: model hazır değil
   return { ileri: (dx * b.ex + dy * b.ey) / (2 * b.uz * b.uz), mutlak: D / b.cevrim };
 }
 
@@ -1936,14 +1938,16 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
       if (fark > 0.6) fark = 0.6; else if (fark < -0.6) fark = -0.6;
       if (d.admDir !== s.dir || d.admNisan !== !!nisan || d.admSize !== size || d.admChar !== charKey || d.admCos !== costumeIdx || d.admGun !== gunKey || d.admKk !== kkBoy) {
         d.admB = adimBilgi(charKey, costumeIdx, gunKey, size, s.dir, !!nisan);
-        d.admDir = s.dir; d.admNisan = !!nisan; d.admSize = size; d.admChar = charKey; d.admCos = costumeIdx; d.admGun = gunKey; d.admKk = kkBoy;
+        if (d.admB) { d.admDir = s.dir; d.admNisan = !!nisan; d.admSize = size; d.admChar = charKey; d.admCos = costumeIdx; d.admGun = gunKey; d.admKk = kkBoy; } // ADM2: null ise sonraki karede yeniden
       }
+      if (d.admB) {
       dx -= fark * 0.25 * d.admB.ex;
       dy -= fark * 0.25 * d.admB.ey;
       // Adım yönüne dik oynama (destek ayağının bot eğilmesi ve kalça düşmesiyle yükselip alçalması) da giderilir.
       const ft = kf >= 6 || kf < 2 ? 0 : 1; // destek ayağı: sağ 6→2, sol 2→6
       dx += d.admB.sh[ft][s.kare * 2];
       dy += d.admB.sh[ft][s.kare * 2 + 1];
+      }
     }
     ctx.drawImage(s.canvas, dx + s.ox * olcek, dy + s.oy * olcek, s.w * olcek, s.h * olcek);
     namluYaz(ctx, d, dx + (s.ox + s.namluX0) * olcek, dy + (s.oy + s.namluY0) * olcek);

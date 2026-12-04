@@ -80,7 +80,7 @@ sina('SES_DOSYALARI / SES_HACIM / BOSLUK / tanim yedekleri yeni adlar için tan�
   for (const ad of ['bombaDus', 'hAtis', 'bossAtis', 'firlat', 'buyu', 'yuvarlan', 'fitil']) assert.ok(new RegExp(`BOSLUK = \\{[^}]*\\b${ad}: \\d+`).test(ss), `BOSLUK ${ad}`);
   assert.ok(/pickup: 0\.8[05]/.test(ss), 'SES_HACIM pickup 0,80-0,85');
   assert.ok(/ONCELIK = new Set\(\[[^\]]*"pickup"/.test(ss), 'pickup ONCELIK\'te');
-  assert.ok(/pickup: \[0\.95, 1\.05\]/.test(ss), 'pickup perde ±%5');
+  assert.ok(/pickup: \[0\.98, 1\.02\]/.test(ss), 'pickup perde ±%2 (SES5: altın sesinde perde oynaması garip duyuluyordu, 4 Aralık 2026)');
 });
 sina('Math.random oyun mantığına eklenmedi (balon.js, hayalet-atis.js, boss-saldiri.js temiz; game.js\'te yalnız eski kullanımlar)', () => {
   for (const f of ['balon.js', 'hayalet-atis.js', 'boss-saldiri.js']) assert.ok(!/Math\.random/.test(yorumsuz(oku(f))), `${f}: Math.random`);
@@ -265,6 +265,7 @@ try {
     for (let i = 0; i < 40; i++) { await bekle(50); audio.hAtis(); audio.hit(); audio.fire(); audio.kill(); enCokT = Math.max(enCokT, audio.sesSayisi()); }
     sonuc.toplam = enCokT;
     sonuc.log = log;
+    sonuc.secim = window.SES_SECIM ? JSON.parse(JSON.stringify(window.SES_SECIM)) : null; // SES5
     // yeniden başlatma: sürümler farklı dosya mı
     return sonuc;
   });
@@ -287,18 +288,21 @@ try {
     assert.ok(genislik(r) >= 0.4, `genişlik ${genislik(r).toFixed(3)}`);
     for (let i = 1; i < r.length; i++) assert.ok(Math.abs(r[i] - r[i - 1]) >= 0.1, `${i}`);
   });
-  sina('hayalet atış sesleri hafif perde değişimi: rate 0,88-1,12 ve her seferinde aynı değil; altın ±%5', () => {
+  sina('hayalet atış sesleri hafif perde değişimi: rate 0,88-1,12 ve her seferinde aynı değil; altın ±%2', () => {
     for (const ad of ['hAtis', 'bossAtis', 'firlat', 'buyu', 'yuvarlan', 'fitil']) {
       const r = oranlar(ad); assert.ok(r.length >= 15, `${ad}: ${r.length} çalma`);
       assert.ok(Math.min(...r) >= 0.88 - 1e-6 && Math.max(...r) <= 1.12 + 1e-6, `${ad} aralık dışı`);
       assert.ok(genislik(r) >= 0.12, `${ad}: perde değişmiyor`);
     }
     const r = oranlar('pickup'); assert.ok(r.length >= 15);
-    assert.ok(Math.min(...r) >= 0.95 - 1e-6 && Math.max(...r) <= 1.05 + 1e-6, 'pickup ±%5 dışında');
+    assert.ok(Math.min(...r) >= 0.98 - 1e-6 && Math.max(...r) <= 1.02 + 1e-6, 'pickup ±%2 dışında'); // SES5
   });
-  sina('her yeni sesin birden çok sürümü çalıyor (torba): ≥ 6 farklı sürüm / 20 çalma', () => {
+  sina('her yeni sesin birden çok sürümü çalıyor (torba): ≥ 6 farklı sürüm / 20 çalma; SES_SECIM\'li seste seçilenlerin hepsi', () => {
     for (const ad of ['hAtis', 'bossAtis', 'firlat', 'buyu', 'yuvarlan', 'fitil', 'pickup']) {
-      const s = new Set(gercek.log.filter((x) => x.ad === ad).map((x) => x.surum)); assert.ok(s.size >= 6, `${ad}: ${[...s]}`);
+      const secim = gercek.secim && gercek.secim[ad]; // SES5: altın sesinde yalnız yumuşak sürümler (6, 10) seçili
+      const s = new Set(gercek.log.filter((x) => x.ad === ad).map((x) => x.surum));
+      if (secim) assert.deepEqual([...s].sort((a, b) => a - b), [...secim].sort((a, b) => a - b), `${ad}: ${[...s]} / seçim ${secim}`);
+      else assert.ok(s.size >= 6, `${ad}: ${[...s]}`);
       assert.ok(!s.has(0), `${ad}: dosya yerine sentez çalmış`);
     }
   });

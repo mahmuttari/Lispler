@@ -86,7 +86,7 @@ try {
         else if (a.length >= 4) dest = a.slice(-4).map(Number);
         else if (a.length >= 2) dest = [Number(a[0]), Number(a[1]), im.naturalWidth, im.naturalHeight];
         const m = x.getTransform();
-        r.draws.push({ src: (im && im.src) || '', dest, b: m.b, c: m.c, nw: im && im.naturalWidth, nh: im && im.naturalHeight });
+        r.draws.push({ src: (im && (im.src || im.__kaynak)) || '', dest, kaynak: a.length >= 8 ? a.slice(0, 4).map(Number) : null, b: m.b, c: m.c, nw: im && (im.naturalWidth || im.width), nh: im && (im.naturalHeight || im.height) }); // DNM1: Meshy kareleri küçültülmüş önbellek tuvalinden çizilir (__kaynak)
         return od(im, ...a);
       };
       const org = x.createRadialGradient.bind(x);
@@ -157,6 +157,7 @@ try {
     const eski = window.UcAvci; window.UcAvci = { hazir: false };
     const bb = { x: 300, y: 300, walkTimer: 0, hitFlash: 0, hp: 3, maxHp: 3, aimRaise: 0, shootRecoil: 0 };
     const a = __kayit((x) => drawBot(x, bb));
+    const ak = typeof meshyAtlasKare === 'function' ? meshyAtlasKare('bot', 0, { aci: 0, walkPhase: 0, rec: 0 }) : null; a.atlasOran = ak && ak.k ? ak.k[2] / ak.k[3] : null; a.atlasK = ak && ak.k ? ak.k.slice(0, 7) : null; // DNM1: önbellek tuvali 4 px'e yuvarlanır; oran özgün kareden
     const y = __sil(['meshy-bot']);
     const b2 = __kayit((x) => drawBot(x, bb));
     __geri(y);
@@ -164,10 +165,13 @@ try {
     return { a, b2 };
   });
   sina('bot: MSH5 durağan Meshy karesi (meshy-bot) oranı korunur, ayaklar b.y+kk.alt*0.62, etiket çizilir', () => {
-    const d = kutu(bot.a, '/meshy-bot.webp');
+    const d = kutu(bot.a, '/meshy-bot.webp') || kutu(bot.a, '/meshy-atlas-bot.webp'); // MSH5: yürüme kare tablosu (atlas) varsa o, yoksa durağan kare
     assert.ok(d, JSON.stringify(bot.a.draws.map((q) => q.src)));
-    assert.ok(yakin(d.dest[2] / d.dest[3], d.nw / d.nh, 0.02), `oran ${d.dest}`);
-    assert.ok(Math.abs((300 + d.dest[1] + d.dest[3]) - (300 + 50 * 0.62)) <= 3, `alt ${300 + d.dest[1] + d.dest[3]}`);
+    const oran = /meshy-atlas/.test(d.src) && bot.a.atlasOran ? bot.a.atlasOran : d.kaynak ? d.kaynak[2] / d.kaynak[3] : d.nw / d.nh; // kare tablosunda özgün kare oranı
+    assert.ok(yakin(d.dest[2] / d.dest[3], oran, 0.02), `oran ${d.dest} / ${d.kaynak || [d.nw, d.nh]}`);
+    const k = /meshy-atlas/.test(d.src) ? bot.a.atlasK : null; // kare tablosunda ayak noktası karenin altında değil k[5]'te (gölge payı)
+    const ayak = k ? d.dest[1] + (k[5] - k[1]) * d.dest[3] / k[3] : d.dest[1] + d.dest[3];
+    assert.ok(Math.abs((300 + ayak) - (300 + 50 * 0.62)) <= 3, `alt ${300 + ayak} k=${k}`);
   });
 
   // bot resmi yokken kod çizimi (fillRect > 5)

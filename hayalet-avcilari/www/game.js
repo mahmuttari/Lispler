@@ -10944,9 +10944,6 @@ function updateBot(dt, now, b = game.bot) {
       b.isinlanma = (b.isinlanma || 0) + 1; // yalnız sınama için sayaç
     }
   }
-  // ADM1: bot adımı da gidilen yoldan akar; bot oyuncuya bakar (drawBot ile aynı bakış)
-  adimIlerlet(b, "walkTimer", yurudu ? botYolX : 0, yurudu ? botYolY : 0, dt,
-    { charKey: "bot", costumeIdx: 0, gunKey: "", size: 62, aci: Math.atan2(game.player.x - b.x, game.player.y - b.y), nisan: (b.aimRaise || 0) > 0.4 });
   // En yakın hayalete ateş
   let hedef = null, en = 240;
   for (const g of game.ghosts) {
@@ -10954,12 +10951,20 @@ function updateBot(dt, now, b = game.bot) {
     if (gd < en) { en = gd; hedef = g; }
   }
   b.aimRaise = hedef ? Math.min(1, b.aimRaise + dt * 6) : Math.max(0, b.aimRaise - dt * 4);
+  // BAK1: bot nişan alırken hedefine döner (oyuncunun ateşte hedefe bakması gibi); hedef kaybolunca silah inene
+  // kadar son hedef yönünde kalır, sonra yine oyuncuya bakar. drawBot, adım ve namlu ucu bu tek açıyı kullanır.
+  if (hedef) b.hedefAci = Math.atan2(hedef.x - b.x, hedef.y - b.y);
+  else if ((b.aimRaise || 0) <= 0.4) b.hedefAci = null;
+  b.bakisAci = Number.isFinite(b.hedefAci) ? b.hedefAci : Math.atan2(P.x - b.x, P.y - b.y);
+  // ADM1: bot adımı da gidilen yoldan akar; bakış drawBot ile aynı
+  adimIlerlet(b, "walkTimer", yurudu ? botYolX : 0, yurudu ? botYolY : 0, dt,
+    { charKey: "bot", costumeIdx: 0, gunKey: "", size: 62, aci: b.bakisAci, nisan: (b.aimRaise || 0) > 0.4 });
   if (hedef && now - b.lastFire >= 750) {
     const a = Math.atan2(hedef.y - b.y, hedef.x - b.x);
-    // NML1: bot mermisi de botun görünen namlu ucundan çıkar (bot oyuncuya bakar: drawBot ile aynı açı)
+    // NML1: bot mermisi de botun görünen namlu ucundan çıkar (drawBot ile aynı açı: hedefe dönük)
     const mz = namluDuvarKontrol(b.x, b.y, atisNoktasi({
       kimlik: "bot", charKey: "bot", costumeIdx: 0, gunKey: "", size: 62, x: b.x, y: b.y,
-      aci3d: Math.atan2(P.x - b.x, P.y - b.y), bakisSol: P.x < b.x, walk: b.walkTimer || 0,
+      aci3d: b.bakisAci, bakisSol: Math.sin(b.bakisAci) < 0, walk: b.walkTimer || 0,
     }));
     game.projectiles.push({
       x: mz.x, y: mz.y, yeni: true, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460, life: 1.2,
@@ -11065,7 +11070,8 @@ function drawBot(ctx, b) {
   if (window.UcAvci && window.UcAvci.hazir) {
     const px = (game.player && Number.isFinite(game.player.x)) ? game.player.x : b.x;
     const py = (game.player && Number.isFinite(game.player.y)) ? game.player.y : b.y + 1;
-    const aci = Math.atan2(px - b.x, py - b.y);
+    // BAK1: updateBot'un bakış açısı (nişanda hedefe, yoksa oyuncuya); henüz hesaplanmadıysa oyuncuya
+    const aci = Number.isFinite(b.bakisAci) ? b.bakisAci : Math.atan2(px - b.x, py - b.y);
     if (ucCizOlc(ctx, {
       charKey: "bot", costumeIdx: 0, x: 0, y: 0, size, aci,
       yuruyor: b.walkTimer > 0, walkPhase: b.walkTimer,

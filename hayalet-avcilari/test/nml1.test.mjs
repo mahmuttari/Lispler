@@ -137,11 +137,11 @@ window.__vur3d = async (o) => {
     game.player.walkTimer = 0; game.player.dead = false;
     fireProjectile({ x: x + hedefDx, y: y + hedefDy });
   } else if (rol === 'bot') {
-    // bot oyuncuya bakar: oyuncuyu botun k yönüne koy, hayalet menzilde
+    // BAK1: bot nişanda hedefine bakar: hayaleti botun k yönüne koy (menzilde), oyuncu ters yanda
     const b = game.bot || (game.bot = yeniBot({ x, y }));
     b.x = x; b.y = y; b.lastFire = -1e9; b.walkTimer = 0; b.hp = 99;
-    game.player.x = x + Math.sin(aci) * 200; game.player.y = y + Math.cos(aci) * 200;
-    game.ghosts = [{ x: x + 60, y: y + 40, hp: 9, maxHp: 9, size: 40 }];
+    game.player.x = x - Math.sin(aci) * 200; game.player.y = y - Math.cos(aci) * 200;
+    game.ghosts = [{ x: x + hedefDx, y: y + hedefDy, hp: 9, maxHp: 9, size: 40 }];
     updateBot(0.0001, performance.now() + 5000);
   } else {
     online.remotePlayers = { [kimlik]: { x, y, charKey, costumeIdx: 0, hp: 3, maxHp: 3, aimRaise: 1, recoil: 0, bakisSol: false, aci3d: aci, yurume: 0, name: 'u' } };

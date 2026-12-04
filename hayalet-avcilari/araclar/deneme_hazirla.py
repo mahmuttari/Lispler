@@ -186,6 +186,17 @@ if 'deneme-sinama.js' not in _t:
 import re as _re
 _so = os.path.join(HEDEF, 'sfx', 'oyun')
 if os.path.isdir(_so):
+    # SES5: SES_SECIM'li adlarda (pickup, hit, kill) seçili ilk sürüm 1. sürümün yerine konur, denemedeki seçim [1] olur
+    _ss0 = os.path.join(HEDEF, 'ses-sentez.js'); _st0 = open(_ss0, encoding='utf-8').read()
+    _ms = _re.search(r'const SES_SECIM = \{([^}]*)\};', _st0)
+    if _ms:
+        for _ad, _liste in _re.findall(r'(\w+): \[([\d, ]+)\]', _ms.group(1)):
+            _ilk = int(_liste.split(',')[0])
+            for _uz in ('mp3', 'm4a'):
+                _kay = os.path.join(_so, f'{_ad}-{_ilk}.{_uz}')
+                if _ilk != 1 and os.path.exists(_kay): shutil.copy(_kay, os.path.join(_so, f'{_ad}-1.{_uz}'))
+        _st0 = _st0.replace(_ms.group(0), 'const SES_SECIM = {' + _re.sub(r'\[[\d, ]+\]', '[1]', _ms.group(1)) + '};', 1)
+        open(_ss0, 'w', encoding='utf-8').write(_st0)
     for _f in os.listdir(_so):
         if _re.search(r'-([2-9]|\d{2,})\.(mp3|m4a)$', _f): os.remove(os.path.join(_so, _f))
     _ss = os.path.join(HEDEF, 'ses-sentez.js'); _st = open(_ss, encoding='utf-8').read()

@@ -469,7 +469,7 @@ function glbDegistir(anahtar) {
   }
   if (!anahtarlar.size && !karlar.size) return;
   const eslesir = (kar, gun) => (!gun && karlar.has(kar)) || (anahtarlar.size && anahtarlar.has(gun));
-  for (const [ak, v] of [..._onbellek]) if (eslesir(v.charKey, v.gunKey)) onbellekSil(ak, v);
+  for (const [ak, v] of [..._onbellek]) if (eslesir(v.charKey, v.gunKey)) onbellekSil(ak, v, true);
   for (const g of [..._isinmaBasladi]) { const a = g.split("|"); if (eslesir(a[0], a[2])) _isinmaBasladi.delete(g); }
 }
 function glbBagla(s, anahtar, kar) {
@@ -2287,7 +2287,7 @@ function avciGlbGecis(charKey) {
     if (aktifRig === rig) { try { sahne.remove(rig.kok); } catch (_) { /* sessiz */ } aktifRig = null; }
     rigler.delete(k);
   }
-  for (const [ak, v] of [..._onbellek]) if (v.charKey === charKey) onbellekSil(ak, v);
+  for (const [ak, v] of [..._onbellek]) if (v.charKey === charKey) onbellekSil(ak, v, true);
   for (const g of [..._isinmaBasladi]) if (g.split("|")[0] === charKey) _isinmaBasladi.delete(g);
   _adimOnb.clear();
 }
@@ -2641,7 +2641,7 @@ function zenginAnimAyarla(charKey, acik) {
     if (aktifRig === rig) { sahne.remove(rig.kok); aktifRig = null; }
     rigler.delete(k);
   }
-  for (const [ak, v] of [..._onbellek]) if (v.charKey === charKey) onbellekSil(ak, v);
+  for (const [ak, v] of [..._onbellek]) if (v.charKey === charKey) onbellekSil(ak, v, true);
   _adimOnb.clear();
 }
 function klipSec(rig, o, simdi) {
@@ -2891,6 +2891,7 @@ let _onbellekBayt = 0;
 const _grupBayt = new Map(); // "karakter|kostüm|silah" -> o grubun önbellekteki baytı
 const _rolGrup = { ben: null, bot: null }; // korunan gruplar: oyuncunun ve botun ısınma kümesi tahliye edilmez
 let _tahliyeSay = 0;
+let _gecersizSay = 0; // GLB/animasyon değişince geçersizleşen (yeniden pişecek) duruş
 let _oyunBakeSay = 0; // oyun karesi içinde (oyunCiz) yapılan pişirme
 let _isinmaBakeSay = 0; // ısınma döngüsünün pişirmesi
 let _kutuDuzeltSay = 0; // varsayılan kutuyla pişmiş duruşun o anki kutuyla basılması (sınama sayacı)
@@ -3010,8 +3011,10 @@ function onbellekSiniri() {
 const _tuvalHavuz = [];
 let _tuvalHavuzBayt = 0;
 const TUVAL_HAVUZ_BAYT = 4 * 1024 * 1024;
-function onbellekSil(k, v) {
-  baytEkle(v, -1); _onbellek.delete(k); _tahliyeSay++;
+// gecersiz: duruş yer açmak için değil, modeli değiştiği için atılır (GLB geldi, zengin animasyon açıldı); tahliye sayılmaz
+function onbellekSil(k, v, gecersiz) {
+  baytEkle(v, -1); _onbellek.delete(k);
+  if (gecersiz) _gecersizSay++; else _tahliyeSay++;
   const b = v.canvas.width * v.canvas.height * 4;
   if (_tuvalHavuzBayt + b <= TUVAL_HAVUZ_BAYT) { _tuvalHavuz.push(v.canvas); _tuvalHavuzBayt += b; }
 }
@@ -3330,7 +3333,10 @@ function menuIsinma() {
   const gun = typeof equippedGun === "function" ? (equippedGun() || "") : "";
   const cevrim = cevrimici();
   const imza = `${ch}|${ci}|${gun}|${cevrim ? 1 : 0}`;
-  if (imza === _menuImza) return;
+  // Seçim aynı olsa da GLB (silah/avcı) geç inip grubun pişmiş duruşlarını ve ısınma kaydını sildiyse (glbDegistir, avciGlbGecis)
+  // ısınma menüde yeniden başlar; yoksa atılan duruşlar oyun sırasında pişerdi (pis1: 60 sn'de 9 pişirme)
+  const isinmis = _isinmaBasladi.has(grupYap(ch, ci, gun)) && (cevrim || _isinmaBasladi.has(grupYap("bot", 0, "")));
+  if (imza === _menuImza && isinmis) return;
   _menuImza = imza;
   const kutu = (c, i) => (typeof _karKutu !== "undefined" && _karKutu && _karKutu[`${c}|${i}`]) || { ust: -40, alt: 46 };
   const dir = dirAl(0.5); // oyun başında avcı bu yöne bakar (ciz: açı yoksa 0,5)
@@ -3700,7 +3706,7 @@ const api = {
     isinmaKalan: _isinmaKuyruk.length, isinmaCalisiyor: _isinmaCalisiyor,
     hafif: _hafif, hafifSeviye: _hafifSeviye, hafifAralik: HAFIF_ARALIK[_hafifSeviye],
     bostaBake: _bostaBakeSay, pisirmeTahmin: Math.round(_pisirmeTahminMs * 10) / 10,
-    oyunBake: _oyunBakeSay, isinmaBake: _isinmaBakeSay, tahliye: _tahliyeSay, onbellekSinir: onbellekSiniri(), kutuDuzelt: _kutuDuzeltSay }),
+    oyunBake: _oyunBakeSay, isinmaBake: _isinmaBakeSay, tahliye: _tahliyeSay, gecersiz: _gecersizSay, onbellekSinir: onbellekSiniri(), kutuDuzelt: _kutuDuzeltSay }),
   adimDevir,
   adimBilgi,
   ulkeBotHazirla,

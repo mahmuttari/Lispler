@@ -3,7 +3,7 @@
 // Varlıklar (MUZIKLI_ULKELER; Görev 5 ve 7–13 doldurur): kayıt ve iki dosya var, Chromium'da çözülür; döngü 27–34 sn,
 // teaser 3–8 sn; ek yerinde örnek sıçraması döngü içinin 99. yüzdeliğini, spektral akı 99. yüzdeliği ya da aynı noktanın
 // kesintisiz akısının 1,15 katını aşmaz (ek yeri vuruş atağına yakındır); döngülerin ses düzeyi ortancadan ±2 dB;
-// www/muzik toplamı ≤ 14 MB.
+// www/muzik toplamı ≤ 24 MB (3.23.0'dan beri her ülkenin iki sürümü var: 51 × 2 döngü + teaser ≈ 21 MB; tek sürümde bütçe 14 MB'tı).
 // Çalar (muzik.js): teaser sonra döngü, söndürme, Müzik kaydırıcısı, ses kapalı/açık, normal oyunda sessizlik,
 // duraklatma, arka plan, hızlı yeniden başlatma (tek kaynak), uçak geçişinde sıradaki ülkenin teaser'ı, dosya hatası.
 // Tasarım: docs/superpowers/specs/2026-10-24-hayalet-ulke-muzikleri-design.md §3, §4, §6, §8, §12
@@ -190,10 +190,10 @@ try {
       for (const [kod, v] of Object.entries(duzeyler)) assert.ok(Math.abs(v - orta) <= 2, `${kod}: ${(v - orta).toFixed(2)} dB`);
     });
   }
-  sina('www/muzik toplamı ≤ 14 MB', () => {
+  sina('www/muzik toplamı ≤ 24 MB (ülke başına iki sürüm)', () => {
     const k = path.join(WWW, 'muzik');
     const toplam = fs.existsSync(k) ? fs.readdirSync(k).reduce((t, f) => t + fs.statSync(path.join(k, f)).size, 0) : 0;
-    assert.ok(toplam <= 14 * 1024 * 1024, `${(toplam / 1048576).toFixed(2)} MB`);
+    assert.ok(toplam <= 24 * 1024 * 1024, `${(toplam / 1048576).toFixed(2)} MB`);
   });
 
   // --- 4) Çalar (ek spec §3, §8) ---

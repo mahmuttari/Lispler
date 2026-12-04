@@ -3,7 +3,7 @@
    (eski biçim) ya da `surumler` listesi (iki sürüm; oyun girişte sırayla çalar). Ek tasarım §7. */
 window.ULKE_MUZIKLERI = {
   AF: { surumler: [
-      { dongu: "muzik/AF-1-dongu.ogg", bas: 0.1, son: 30.86038, giris: "muzik/AF-1-giris.ogg", girisSure: 4.9849, tempo: 94.34 },
+      { dongu: "muzik/AF-1-dongu.ogg", bas: 0.10792, son: 30.86829, giris: "muzik/AF-1-giris.ogg", girisSure: 4.9849, tempo: 94.34 },
       { dongu: "muzik/AF-2-dongu.ogg", bas: 0.1075, son: 28.19365, giris: "muzik/AF-2-giris.ogg", girisSure: 5.3796, tempo: 128.81 },
   ] },
   AO: { surumler: [
@@ -44,14 +44,14 @@ window.ULKE_MUZIKLERI = {
   ] },
   DE: { surumler: [
       { dongu: "muzik/DE-1-dongu.ogg", bas: 0.105, son: 33.56381, giris: "muzik/DE-1-giris.ogg", girisSure: 5.4028, tempo: 114.51 },
-      { dongu: "muzik/DE-2-dongu.ogg", bas: 0.11, son: 29.08946, giris: "muzik/DE-2-giris.ogg", girisSure: 5.3331, tempo: 115.15 },
+      { dongu: "muzik/DE-2-dongu.ogg", bas: 0.1175, son: 29.09696, giris: "muzik/DE-2-giris.ogg", girisSure: 5.3331, tempo: 115.15 },
   ] },
   DZ: { surumler: [
       { dongu: "muzik/DZ-1-dongu.ogg", bas: 0.105, son: 27.47362, giris: "muzik/DZ-1-giris.ogg", girisSure: 5.2171, tempo: 149.01 },
       { dongu: "muzik/DZ-2-dongu.ogg", bas: 0.1, son: 32.57887, giris: "muzik/DZ-2-giris.ogg", girisSure: 4.9848, tempo: 141.17 },
   ] },
   EG: { surumler: [
-      { dongu: "muzik/EG-1-dongu.ogg", bas: 0.1125, son: 29.26227, giris: "muzik/EG-1-giris.ogg", girisSure: 5.1242, tempo: 106.7 },
+      { dongu: "muzik/EG-1-dongu.ogg", bas: 0.10583, son: 29.2556, giris: "muzik/EG-1-giris.ogg", girisSure: 5.1242, tempo: 106.7 },
       { dongu: "muzik/EG-2-dongu.ogg", bas: 0.1, son: 31.75683, giris: "muzik/EG-2-giris.ogg", girisSure: 5.1706, tempo: 106.47 },
   ] },
   ES: { surumler: [
@@ -75,8 +75,8 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/GH-2-dongu.ogg", bas: 0.1, son: 31.04215, giris: "muzik/GH-2-giris.ogg", girisSure: 5.0545, tempo: 124.26 },
   ] },
   ID: { surumler: [
-      { dongu: "muzik/ID-1-dongu.ogg", bas: 0.105, son: 27.93854, giris: "muzik/ID-1-giris.ogg", girisSure: 5.1009, tempo: 136.76 },
-      { dongu: "muzik/ID-2-dongu.ogg", bas: 0.1, son: 27.6971, giris: "muzik/ID-2-giris.ogg", girisSure: 5.2868, tempo: 146.13 },
+      { dongu: "muzik/ID-1-dongu.ogg", bas: 0.10708, son: 27.94063, giris: "muzik/ID-1-giris.ogg", girisSure: 5.1009, tempo: 136.76 },
+      { dongu: "muzik/ID-2-dongu.ogg", bas: 0.1075, son: 27.7046, giris: "muzik/ID-2-giris.ogg", girisSure: 5.2868, tempo: 146.13 },
   ] },
   IN: { surumler: [
       { dongu: "muzik/IN-1-dongu.ogg", bas: 0.1, son: 33.14979, giris: "muzik/IN-1-giris.ogg", girisSure: 5.2403, tempo: 153.43 },
@@ -139,7 +139,7 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/PE-2-dongu.ogg", bas: 0.1025, son: 33.1866, giris: "muzik/PE-2-giris.ogg", girisSure: 5.0313, tempo: 108.93 },
   ] },
   PH: { surumler: [
-      { dongu: "muzik/PH-1-dongu.ogg", bas: 0.1025, son: 30.48092, giris: "muzik/PH-1-giris.ogg", girisSure: 4.9849, tempo: 110.98 },
+      { dongu: "muzik/PH-1-dongu.ogg", bas: 0.11625, son: 30.49467, giris: "muzik/PH-1-giris.ogg", girisSure: 4.9849, tempo: 110.98 },
       { dongu: "muzik/PH-2-dongu.ogg", bas: 0.1025, son: 33.8644, giris: "muzik/PH-2-giris.ogg", girisSure: 5.4492, tempo: 113.85 },
   ] },
   PK: { surumler: [
@@ -163,7 +163,7 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/SA-2-dongu.ogg", bas: 0.1075, son: 28.44854, giris: "muzik/SA-2-giris.ogg", girisSure: 5.0313, tempo: 110.04 },
   ] },
   SD: { surumler: [
-      { dongu: "muzik/SD-1-dongu.ogg", bas: 0.1, son: 30.06217, giris: "muzik/SD-1-giris.ogg", girisSure: 5.2403, tempo: 103.89 },
+      { dongu: "muzik/SD-1-dongu.ogg", bas: 0.11708, son: 30.07925, giris: "muzik/SD-1-giris.ogg", girisSure: 5.2403, tempo: 103.89 },
       { dongu: "muzik/SD-2-dongu.ogg", bas: 0.1, son: 27.91056, giris: "muzik/SD-2-giris.ogg", girisSure: 5.2867, tempo: 103.07 },
   ] },
   TH: { surumler: [
@@ -203,7 +203,7 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/YE-2-dongu.ogg", bas: 0.11, son: 28.7009, giris: "muzik/YE-2-giris.ogg", girisSure: 5.2635, tempo: 117.4 },
   ] },
   ZA: { surumler: [
-      { dongu: "muzik/ZA-1-dongu.ogg", bas: 0.1, son: 28.04277, giris: "muzik/ZA-1-giris.ogg", girisSure: 5.1242, tempo: 137.4 },
-      { dongu: "muzik/ZA-2-dongu.ogg", bas: 0.11, son: 28.85125, giris: "muzik/ZA-2-giris.ogg", girisSure: 5.2635, tempo: 133.42 },
+      { dongu: "muzik/ZA-1-dongu.ogg", bas: 0.11958, son: 28.06235, giris: "muzik/ZA-1-giris.ogg", girisSure: 5.1242, tempo: 137.4 },
+      { dongu: "muzik/ZA-2-dongu.ogg", bas: 0.10292, son: 28.84417, giris: "muzik/ZA-2-giris.ogg", girisSure: 5.2635, tempo: 133.42 },
   ] },
 };

@@ -801,7 +801,7 @@ async function bolumC() {
         assert.equal(r.cip.gorunur, true); assert.ok(r.cip.w <= 62.5, `en ${r.cip.w}`); assert.ok(r.cip.h >= 30 && r.cip.h <= 36, `yükseklik ${r.cip.h}`);
         assert.ok(r.dokunma.w >= 44 && r.dokunma.h >= 44, JSON.stringify(r.dokunma)); assert.equal(r.pe, 'auto'); assert.equal(r.vurus, true); assert.equal(r.duraklatVurus, true);
         for (const [s, a] of Object.entries(r.kesisim)) assert.equal(a, 0, `${s} ile kesişim ${a}`);
-        assert.equal(r.sayi, '12'); assert.equal(r.tasma, 0); assert.ok(r.tuval.w >= 26 && r.tuval.w <= 30 && r.tuval.h >= 17 && r.tuval.h <= 21, JSON.stringify(r.tuval));
+        assert.equal(r.sayi, '12'); assert.equal(r.tasma, 0); assert.ok(r.tuval.w >= 22 && r.tuval.w <= 30 && r.tuval.h >= 15 && r.tuval.h <= 21, JSON.stringify(r.tuval)); // HUD küçültmesi (92fca67): dar ekranda 24 × 16
       });
     }
     sina(`C9 klasik oyunda çip gizli (${gen} ${dil})`, () => { assert.equal(klasik, 'none'); });

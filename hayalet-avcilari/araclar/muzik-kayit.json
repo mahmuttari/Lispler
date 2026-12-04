@@ -339,7 +339,7 @@
         "deneme": 1,
         "tuttu": true,
         "girisSure": 5.3331,
-        "ekOrani": 1.013,
+        "ekOrani": 0.706,
         "surum": 2,
         "parca": {
           "dosya": "DE-2.webm",
@@ -362,8 +362,8 @@
           "dongu": "muzik/DE-2-dongu.ogg",
           "giris": "muzik/DE-2-giris.ogg"
         },
-        "bas": 0.11,
-        "son": 29.08946,
+        "bas": 0.1175,
+        "son": 29.09696,
         "tempo": 115.15
       }
     ],
@@ -1045,7 +1045,7 @@
         "deneme": 1,
         "tuttu": true,
         "girisSure": 5.2403,
-        "ekOrani": 0.123,
+        "ekOrani": 0.28,
         "surum": 1,
         "parca": {
           "dosya": "SD-1.webm",
@@ -1068,8 +1068,8 @@
           "dongu": "muzik/SD-1-dongu.ogg",
           "giris": "muzik/SD-1-giris.ogg"
         },
-        "bas": 0.1,
-        "son": 30.06217,
+        "bas": 0.11708,
+        "son": 30.07925,
         "tempo": 103.89
       },
       {
@@ -1119,7 +1119,7 @@
         "deneme": 1,
         "tuttu": true,
         "girisSure": 5.1242,
-        "ekOrani": 1.431,
+        "ekOrani": 0.557,
         "surum": 1,
         "parca": {
           "dosya": "EG-1.webm",
@@ -1142,8 +1142,8 @@
           "dongu": "muzik/EG-1-dongu.ogg",
           "giris": "muzik/EG-1-giris.ogg"
         },
-        "bas": 0.1125,
-        "son": 29.26227,
+        "bas": 0.10583,
+        "son": 29.2556,
         "tempo": 106.7
       },
       {
@@ -1341,7 +1341,7 @@
         "deneme": 1,
         "tuttu": true,
         "girisSure": 5.1242,
-        "ekOrani": 0.373,
+        "ekOrani": 0.054,
         "surum": 1,
         "parca": {
           "dosya": "ZA-1.webm",
@@ -1364,8 +1364,8 @@
           "dongu": "muzik/ZA-1-dongu.ogg",
           "giris": "muzik/ZA-1-giris.ogg"
         },
-        "bas": 0.1,
-        "son": 28.04277,
+        "bas": 0.11958,
+        "son": 28.06235,
         "tempo": 137.4
       },
       {
@@ -1375,7 +1375,7 @@
         "deneme": 1,
         "tuttu": true,
         "girisSure": 5.2635,
-        "ekOrani": 0.249,
+        "ekOrani": 0.109,
         "surum": 2,
         "parca": {
           "dosya": "ZA-2.webm",
@@ -1398,8 +1398,8 @@
           "dongu": "muzik/ZA-2-dongu.ogg",
           "giris": "muzik/ZA-2-giris.ogg"
         },
-        "bas": 0.11,
-        "son": 28.85125,
+        "bas": 0.10292,
+        "son": 28.84417,
         "tempo": 133.42
       }
     ],
@@ -2303,7 +2303,7 @@
         "deneme": 1,
         "tuttu": true,
         "girisSure": 4.9849,
-        "ekOrani": 0.432,
+        "ekOrani": 0.781,
         "surum": 1,
         "parca": {
           "dosya": "AF-1.webm",
@@ -2326,8 +2326,8 @@
           "dongu": "muzik/AF-1-dongu.ogg",
           "giris": "muzik/AF-1-giris.ogg"
         },
-        "bas": 0.1,
-        "son": 30.86038,
+        "bas": 0.10792,
+        "son": 30.86829,
         "tempo": 94.34
       },
       {
@@ -2821,7 +2821,7 @@
         "deneme": 1,
         "tuttu": true,
         "girisSure": 5.1009,
-        "ekOrani": 1.802,
+        "ekOrani": 0.715,
         "surum": 1,
         "parca": {
           "dosya": "ID-1.webm",
@@ -2844,8 +2844,8 @@
           "dongu": "muzik/ID-1-dongu.ogg",
           "giris": "muzik/ID-1-giris.ogg"
         },
-        "bas": 0.105,
-        "son": 27.93854,
+        "bas": 0.10708,
+        "son": 27.94063,
         "tempo": 136.76
       },
       {
@@ -2855,7 +2855,7 @@
         "deneme": 1,
         "tuttu": true,
         "girisSure": 5.2868,
-        "ekOrani": 1.113,
+        "ekOrani": 0.636,
         "surum": 2,
         "parca": {
           "dosya": "ID-2.webm",
@@ -2878,8 +2878,8 @@
           "dongu": "muzik/ID-2-dongu.ogg",
           "giris": "muzik/ID-2-giris.ogg"
         },
-        "bas": 0.1,
-        "son": 27.6971,
+        "bas": 0.1075,
+        "son": 27.7046,
         "tempo": 146.13
       }
     ],
@@ -2895,7 +2895,7 @@
         "deneme": 1,
         "tuttu": true,
         "girisSure": 4.9849,
-        "ekOrani": 0.241,
+        "ekOrani": 0.362,
         "surum": 1,
         "parca": {
           "dosya": "PH-1.webm",
@@ -2918,8 +2918,8 @@
           "dongu": "muzik/PH-1-dongu.ogg",
           "giris": "muzik/PH-1-giris.ogg"
         },
-        "bas": 0.1025,
-        "son": 30.48092,
+        "bas": 0.11625,
+        "son": 30.49467,
         "tempo": 110.98
       },
       {

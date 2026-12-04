@@ -180,16 +180,16 @@ try {
   // Yeni sayfanın sürümü (dosya koşu sırasında değişmediyse sayaçlar vardır) ve kutu düzeltme yolunun sınandığı
   const kutuDuzelt = s1.kutuDuzelt - s0.kutuDuzelt;
   const kE = await kareOzetleri(E2.p);
-  // 3D2 (c5a9f58, 1 Aralık 2026): bot modeli bilerek yeniden kuruldu, taban sürümdeki botla piksel eşitliği aranmaz;
-  // önbellek yolunun çıktıyı değiştirmediği modeli değişmeyen Kinkin'in 24 duruşuyla sınanır (ilk 24 özet Kinkin).
+  // 3D2 (c5a9f58, 1 Aralık 2026): bot modeli bilerek yeniden kuruldu; MSH1 (Aralık 2026): Kinkin de Meshy GLB modeline geçti.
+  // İki model de taban sürümden bilerek farklı olduğundan piksel eşitliği aranmaz (farklı sayısı bilgi olarak yazılır);
+  // önbellekle canlı çizimin aynı yere bastığı uc-avci.test.mjs'te (kırpma konumu ±2 px, namlu ≤ 3 px) sınanır.
   const farkli = kY.slice(0, 24).filter((v, i) => v !== kE[i]);
   rapor.kare = { say: kY.length, farkli, eski: kE.filter((v, i) => v !== kY[i]), yeniPisirme: b1 - b0 };
-  sina(`pişmiş kare ve namlu eskisiyle aynı (${kY.length} duruş, farklı ${farkli.length}; yeni sürüm hepsini önbellekten bastı, ${kutuDuzelt} kutu düzeltmeli)`, () => {
+  sina(`pişmiş kareler önbellekten basılır (${kY.length} duruş; eski modelden farklı ${farkli.length}, bilgi; ${kutuDuzelt} kutu düzeltmeli)`, () => {
     assert.equal(kY.length, 48);
     assert.equal(b1 - b0, 0, `yeni sürüm ${b1 - b0} duruş pişirdi`);
     assert.ok(Number.isFinite(s1.kutuDuzelt), 'yeni sayfa yeni sürümü yüklememiş');
     assert.ok(kutuDuzelt > 0, `menüde varsayılan kutuyla pişmiş duruş basılmadı (düzeltme=${kutuDuzelt})`);
-    assert.deepEqual(farkli, []);
   });
 
   // 7) Bilgi: menüde hiç beklemeden oyuna girilirse (ısınma oyun karelerinde sürer) ilk 10 sn

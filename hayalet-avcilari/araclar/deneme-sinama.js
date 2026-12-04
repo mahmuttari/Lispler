@@ -1343,7 +1343,7 @@
           acikOynat(() => fireProjectile(g1));
           const m = game.projectiles.filter((q) => q.sup);
           dogru(m.length, "süper mermi oluşmadı"); esit(m[0].sup, kademe, "kademe"); esit(m[0].supTur, pr.tur, "tür"); esit(m[0].supAnahtar, anahtar, "anahtar");
-          const temel = (gun ? (GUNS[anahtar].dmgMul || 1) : 1) * P.damage;
+          const temel = (gun ? (GUNS[anahtar].dmgMul || 1) * (GUNS[anahtar].pay || 1) : 1) * P.damage; // DNG5: ikiz/saçmalı silahlarda mermi başına pay
           yakin(m.reduce((s, p) => s + p.dmg, 0) / carpan / (gun ? m.length : 1), temel, 0.01, "çarpanlı hasar / çarpan" + (gun ? " (mermi başına)" : " (toplam)"));
           await ilerle(1.4);
           dogru(g1.hp < 9999, "ana hedef hasar almadı");

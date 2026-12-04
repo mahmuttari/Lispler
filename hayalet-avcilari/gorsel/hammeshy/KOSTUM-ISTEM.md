@@ -276,3 +276,33 @@ LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same character
 
 POSE: neutral relaxed A-pose for rigging: standing straight, legs slightly apart, arms held away from the body at about 35 degrees, elbows slightly bent, hands open, relaxed and EMPTY (the weapon in image 1 is NOT part of the costume: NO weapon, nothing held), looking straight ahead with a friendly confident smile. Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
 ```
+
+### silsen-3
+
+Ekler: `gorsel/hammeshy/pafta/silsen-2.png`, `gorsel/hamblender/MS11.png`
+
+Kostüm "✨ Altın Lale" (oyunda body #fbbf24, hair #4a2511). Tasarım kesiti yok (D01-D06'da hücresi yoktu); ek 1 kostüm 2'nin
+(Lale) model paftası, kesimi oradan alınır, renk altına çevrilir.
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler. Attached image 1 is the approved model sheet of the game hero "Silsen" in the costume "Tulip". Make the premium golden version of it, the costume "Golden Tulip": the same knee-length dress cut, but in shiny warm gold (#fbbf24) with a slightly deeper gold trim, a small white-and-gold flower on the chest, a golden-brown belt with a gold buckle, dark tights, brown boots with small gold cuffs; long straight hair with bangs in dark chestnut brown (#4a2511) instead of black. Attached image 2 is the approved model sheet of the SAME character in the default costume. Keep from image 2: exactly the same face, body shape, proportions (head about 30% of body height), height, gender (girl), A-pose, four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the cut and every piece of the outfit, the hairstyle and the accessories, but recolour the outfit as described. Do NOT keep any piece of the default costume that image 1 does not show. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, whole figure visible with head, headwear and feet inside the image.
+
+POSE: neutral relaxed A-pose for rigging: standing straight, legs slightly apart, arms held away from the body at about 35 degrees, elbows slightly bent, hands open, relaxed and EMPTY (the weapon in image 1 is NOT part of the costume: NO weapon, nothing held), looking straight ahead with a friendly confident smile. Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### sercin-3
+
+Ekler: `gorsel/hammeshy/pafta/sercin-2.png`, `gorsel/hamblender/MS12.png`
+
+Kostüm "✨ Altın Kanat" (oyunda body #fbbf24, hair #7c2d12, kulak ve kanat var). Tasarım kesiti yok; ek 1 kostüm 2'nin
+(Kanatlı Kedi) model paftası, kesimi oradan alınır, renk altına çevrilir.
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler. Attached image 1 is the approved model sheet of the game hero "Sercin" in the costume "Winged Cat". Make the premium golden version of it, the costume "Golden Wing": the same knee-length dress cut, but in shiny warm gold (#fbbf24) with a slightly deeper gold trim, a small white flower on the chest, brown belt with a gold buckle, small feathered wings on her back in gold and cream, cat ears on top of the head in gold with soft pink inner ears, NO beak mask, brown boots with gold cuffs; long hair in deep auburn red-brown (#7c2d12). Attached image 2 is the approved model sheet of the SAME character in the default costume. Keep from image 2: exactly the same face, body shape, proportions (head about 30% of body height), height, gender (girl), A-pose, four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the cut and every piece of the outfit, the hairstyle and the accessories, but recolour the outfit as described. Do NOT keep any piece of the default costume that image 1 does not show. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, whole figure visible with head, headwear and feet inside the image.
+
+POSE: neutral relaxed A-pose for rigging: standing straight, legs slightly apart, arms held away from the body at about 35 degrees, elbows slightly bent, hands open, relaxed and EMPTY (the weapon in image 1 is NOT part of the costume: NO weapon, nothing held), looking straight ahead with a friendly confident smile. Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```

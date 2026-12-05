@@ -1837,6 +1837,8 @@ I18N.zh = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 流动的熔岩、火焰和水；生动的小动物、精致烟花、全新音效。",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 按钮可拖动和缩放：右手与左手预设。",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 焕新的各国音乐、新菜单按钮和开场海报。",
+  // 3.28.2 sürüm notu
+  "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 机器人的拳头会落在目标上；吸尘车不再把强壮的幽灵吸到自己身上。",
   // 3.28.1 sürüm notu
   "🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.": "🛡️ 持盾幽灵的盾牌挨5枪就会碎裂。",
   // 3.28.0 sürüm notu

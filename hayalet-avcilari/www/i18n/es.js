@@ -1837,6 +1837,8 @@ I18N.es = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Lava, fuego y agua fluidos; criaturas vivas.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Mueve y ajusta los botones: modo diestro y zurdo.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 Música nueva, nuevos botones y póster de inicio.",
+  // 3.28.2 sürüm notu
+  "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 El puñetazo del robot cae sobre el objetivo; la aspiradora ya no atrae fantasmas fuertes hacia sí.",
   // 3.28.1 sürüm notu
   "🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.": "🛡️ El escudo del fantasma se rompe con 5 disparos.",
   // 3.28.0 sürüm notu

@@ -58,7 +58,7 @@ const ARAC_TURLERI = {
     namlu: { piv: 27, L: 15, h: 9.8, dy: -5 }, egzoz: { x: -13.6, l: 14.6, dy: -17 }, ses: { rolanti: 0.85, yuru: 0.85, atis: [0.5, 0.56] }, minSeviye: 2, sira: 2 },
   robot: { kod: "robot", model: "arac-robot", ikon: "🤖", hp: 130, hiz: 85, ivme: 3.0, donus: 2.4, taretDonus: 6.0, r: 30, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "yumruk", bekleme: 1.1, menzil: 130, oto: "yakin", engel: Object.assign({}, ARAC_ENGEL_YER, { diken: false }), ucar: false, kayma: false, palet: false, golge: 44,
-    yumruk: { alan: 110, taban: 8, carpan: 10 },
+    yumruk: { alan: 80, uzanma: 70, taban: 8, carpan: 10 }, // YMR1: alan darbe noktasının çevresi
     namlu: { piv: 2.5, pl: -17.8, L: 24.8, h: 21.1, dy: -11 }, egzoz: { x: -10, l: 0, dy: -20 }, ses: { rolanti: 0.8, yuru: 0.75, atis: [0.6, 0.7] }, minSeviye: 2, sira: 3 },
   hover: { kod: "hover", model: "arac-hover", ikon: "🚤", hp: 90, hiz: 140, ivme: 1.5, donus: 3.0, taretDonus: 6.0, r: 28, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "su", bekleme: 0.45, menzil: 380, oto: "hizali", engel: Object.assign({}, ARAC_ENGEL_YER, { su: false, lav: false }), ucar: false, kayma: true, palet: false, golge: 42,
@@ -410,20 +410,31 @@ function aracBalonAt(T, tr) {
   if (typeof aeSarsinti === "function") aeSarsinti(0.05, 1.2);
   return true;
 }
-// Robot yumruğu: yakın alanda şok dalgası, büyük hasar + itme (kenarda hasar azalır)
+// Robot yumruğu (YMR1): darbe robotun kendi ortasına değil, menzildeki en yakın hayaletin üstüne (yoksa önüne, kolun ucuna) iner;
+// şok dalgası, kıvılcım ve hasar alanı o noktada. İtme robottan dışa doğru (yumruk hayaleti geri savurur).
+function aracYumrukYeri(T, tr) {
+  const y = tr.yumruk, h = T.hedef && !T.hedef.temassiz && game.ghosts.includes(T.hedef) ? T.hedef : (typeof nearestGhost === "function" ? nearestGhost(tr.menzil) : null);
+  if (h) {
+    const dx = h.x - T.x, dy = h.y - T.y, d = Math.hypot(dx, dy) || 1, uz = Math.max(y.uzanma * 0.6, Math.min(tr.menzil, d));
+    return { x: T.x + dx / d * uz, y: T.y + dy / d * uz, a: Math.atan2(dy, dx) };
+  }
+  const yon = aracYon(T.govdeA);
+  return { x: T.x + yon.x * y.uzanma, y: T.y + yon.y * y.uzanma, a: T.govdeA };
+}
 function aracYumruk(T, tr) {
-  const y = tr.yumruk, hasar = y.taban + y.carpan * aracOyuncuHasari();
-  T.yumrukT = 0.35; T.geriT = 0.18;
+  const y = tr.yumruk, hasar = y.taban + y.carpan * aracOyuncuHasari(), u = aracYumrukYeri(T, tr);
+  T.yumrukT = 0.35; T.geriT = 0.18; T.yumrukA = u.a;
   for (const g of game.ghosts.slice()) {
     if (g.temassiz) continue;
-    const d = Math.hypot(g.x - T.x, g.y - T.y);
+    const d = Math.hypot(g.x - u.x, g.y - u.y);
     if (d > y.alan + g.r) continue;
     aracHayaletVur(g, hasar * (1 - 0.35 * Math.min(1, d / y.alan)));
   }
-  if (typeof hayaletItmeUygula === "function") { try { hayaletItmeUygula(T.x, T.y, y.alan, "bomba"); } catch (_) {} }
-  aracFx.sok.push({ x: T.x, y: T.y, t: 0, omur: aracAz() ? 0.3 : 0.5, r: y.alan * 1.2, ince: false });
-  aracKivilcimSac(T.x, T.y, 14, 1.2);
-  aracDumanSac(T.x, T.y + 4, 0.7, 4);
+  if (typeof hayaletItmeUygula === "function") { try { hayaletItmeUygula(T.x, T.y, Math.hypot(u.x - T.x, u.y - T.y) + y.alan, "bomba"); } catch (_) {} }
+  aracFx.sok.push({ x: u.x, y: u.y, t: 0, omur: aracAz() ? 0.3 : 0.5, r: y.alan * 1.2, ince: false });
+  aracFx.ates.push({ tur: "vurus", x: u.x, y: u.y, t: 0, omur: 0.3, olcek: 0.8 });
+  aracKivilcimSac(u.x, u.y, 14, 1.2);
+  aracDumanSac(u.x, u.y + 4, 0.7, 4);
   aracAtesSes(T, tr, 1);
   if (typeof aeSarsinti === "function") aeSarsinti(0.2, 4);
   navigator.vibrate?.(40);
@@ -440,7 +451,12 @@ function aracKabukPatla(k, hedef) {
     else if (g === hedef) aracHayaletVur(g, hasar);
     else if (alan > 0 && ac > 0 && d < alan + g.r) aracHayaletVur(g, hasar * ac);
   }
-  if (k.tip === "balon" && typeof hayaletItmeUygula === "function") { try { hayaletItmeUygula(k.x, k.y, alan, "balon"); } catch (_) {} }
+  if (k.tip === "balon" && typeof hayaletItmeUygula === "function") {
+    // VKM1: itme merkezi düşüş noktasından araca doğru 40 px kayar: hayaletler zepline doğru değil, ondan uzağa savrulur
+    let ox = k.x, oy = k.y; const T = aracTank;
+    if (T) { const dx = T.x - k.x, dy = T.y - k.y, d = Math.hypot(dx, dy); if (d > 1) { const s = Math.min(d, 40) / d; ox += dx * s; oy += dy * s; } }
+    try { hayaletItmeUygula(ox, oy, alan + 40, "balon"); } catch (_) {}
+  }
   const buyuk = k.tip === "balon" || k.tip === "top";
   aracFx.ates.push({ tur: "vurus", x: k.x, y: k.y, t: 0, omur: buyuk ? 0.4 : 0.25, olcek: buyuk ? 1 : 0.55 });
   if (alan > 0) aracFx.sok.push({ x: k.x, y: k.y, t: 0, omur: 0.3, r: alan * 1.1, ince: true });
@@ -511,7 +527,13 @@ function aracSurekliGuncelle(dt, T, tr, aktif, now) {
       // emme: ağıza çeker (duvara girmez); boss çekilmez, elit yarı güçle
       if (!g.isBoss && !(g.frozenUntil > now)) {
         const adim = P.cek * (g.elit ? 0.5 : 1) * dt, dd = Math.max(1, d), ox = g.x, oy = g.y;
-        const mx = -dx / dd * Math.min(adim, Math.max(0, d - P.agiz * 0.5)), my = -dy / dd * Math.min(adim, Math.max(0, d - P.agiz * 0.5));
+        let yol = Math.min(adim, Math.max(0, d - P.agiz * 0.5));
+        // VKM1: yutulamayacak güçlü hayalet aracın temas mesafesine çekilmez (ağzın önünde durur; yoksa aracı içeriden vurur)
+        if (!(g.hp <= P.yutHp + P.yutCarpan * aracOyuncuHasari())) {
+          const sinir = Math.max(1, tr.r - 6) + (g.r || 0) + 6, dT = Math.hypot(g.x - T.x, g.y - T.y);
+          if (dT - yol < sinir) yol = Math.max(0, Math.min(yol, dT - sinir));
+        }
+        const mx = -dx / dd * yol, my = -dy / dd * yol;
         if (!(typeof collidesWalls === "function" && collidesWalls(ox + mx, oy, g.r))) g.x = ox + mx;
         if (!(typeof collidesWalls === "function" && collidesWalls(g.x, oy + my, g.r))) g.y = oy + my;
       }
@@ -723,7 +745,7 @@ function aracSur(dt, now) {
     let oto = false;
     if (tr.oto === "hizali") oto = !!hizali;
     else if (tr.oto === "menzilde") oto = !!hedef;
-    else if (tr.oto === "yakin") oto = game.ghosts.some((q) => !q.temassiz && Math.hypot(q.x - T.x, q.y - T.y) < tr.yumruk.alan * 0.9 + q.r);
+    else if (tr.oto === "yakin") oto = game.ghosts.some((q) => !q.temassiz && Math.hypot(q.x - T.x, q.y - T.y) < tr.menzil + q.r * 0.5); // YMR1: kolun yettiği yer
     if (elle || oto) aracAtes();
   }
   aracAtesIstek = false;

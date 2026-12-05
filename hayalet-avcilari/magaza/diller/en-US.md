@@ -44,6 +44,7 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
+🤖 The robot's punch lands on the target; the vacuum no longer pulls strong ghosts onto itself.
 🛡️ The shielded ghost's shield shatters after 5 hits.
 🧑‍🎤 All hunters and 24 costumes with brand-new 3D models!
 📱 Hunters walk, turn and shoot even on phones without 3D.
@@ -51,4 +52,3 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 🚶 A more natural walk; powerful guns now recoil.
 ⭐ Stronger legendary guns; the tornado no longer finishes a boss at once.
 👀 Friends show up holding their equipped gun.
-🏹 Gullu holds a real bow; lively power rings; crocodiles can't bite flying vehicles.

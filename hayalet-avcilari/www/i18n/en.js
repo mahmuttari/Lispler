@@ -1837,6 +1837,8 @@ I18N.en = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Smooth lava, fire and water; lively creatures, new sounds.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Move and resize buttons: right- and left-hand presets.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 New country music, menu buttons and a title poster.",
+  // 3.28.2 sürüm notu
+  "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 The robot's punch lands on the target; the vacuum no longer pulls strong ghosts onto itself.",
   // 3.28.1 sürüm notu
   "🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.": "🛡️ The shielded ghost's shield shatters after 5 hits.",
   // 3.28.0 sürüm notu

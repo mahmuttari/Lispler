@@ -1837,6 +1837,8 @@ I18N.ar = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 حمم ونار وماء بانسيابية؛ مخلوقات حية، وأصوات جديدة.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 حرّك الأزرار وغيّر حجمها: إعداد لليد اليمنى واليسرى.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 موسيقى بلدان جديدة، وأزرار قائمة جديدة، وملصق افتتاحي.",
+  // 3.28.2 sürüm notu
+  "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 لكمة الروبوت تصيب الهدف؛ والمكنسة لم تعد تسحب الأشباح القوية نحوها.",
   // 3.28.1 sürüm notu
   "🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.": "🛡️ درع الشبح المدرّع يتحطم بعد 5 طلقات.",
   // 3.28.0 sürüm notu

@@ -1837,6 +1837,8 @@ I18N.hi = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 बहता लावा, आग और पानी; जीवंत जीव, नाज़ुक आतिशबाज़ी, नई आवाज़ें।",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 बटन खिसकाएँ और आकार बदलें: दाएँ और बाएँ हाथ के प्रीसेट।",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 नया देशी संगीत, नए मेन्यू बटन और शुरुआती पोस्टर।",
+  // 3.28.2 sürüm notu
+  "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 रोबोट का मुक्का अब निशाने पर पड़ता है; वैक्यूम ताकतवर भूतों को अपने ऊपर नहीं खींचता।",
   // 3.28.1 sürüm notu
   "🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.": "🛡️ ढाल वाले भूत की ढाल 5 वार में टूट जाती है।",
   // 3.28.0 sürüm notu

@@ -44,11 +44,10 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
+🤖 El puñetazo del robot cae sobre el objetivo; la aspiradora ya no atrae fantasmas fuertes hacia sí.
 🛡️ El escudo del fantasma se rompe con 5 disparos.
 🧑‍🎤 ¡Todos los cazadores y 24 trajes con modelos 3D nuevos!
 📱 Los cazadores caminan, giran y disparan incluso en móviles sin 3D.
 🎯 En vertical, los disparos dan justo en el blanco.
 🚶 Andar más natural; las armas potentes retroceden.
 ⭐ Armas legendarias más fuertes; el tornado ya no acaba con un jefe de golpe.
-👀 Tus amigos aparecen con su arma equipada.
-🏹 Güllu usa un arco real; anillos animados; el cocodrilo no muerde lo que vuela.

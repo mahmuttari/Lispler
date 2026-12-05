@@ -1,7 +1,7 @@
 // Hayalet Avcıları MSH5: avcılar YALNIZ Meshy modelidir (kullanıcı, 4 Aralık 2026: "Sadece Meshy AI'da oluşturduğumuz karakterler olsun.
 // Eskilerini tamamen kaldıralım."). Sınananlar: uc-avci.js'te koddan kurulan iskelet ve 2D kod çizimi kalmadı; 3D çizilemezse
 // (3D kapalı, GLB yüklenemedi/yüklenmedi) drawCharacter Meshy durağan karesini çizer (kod/ChatGPT resmi değil; Kinkin ve bot ülke
-// kostümüyle); her (karakter, kostüm) için durağan kare dosyası var; ülke botu bot'un Meshy modelini kullanır; kartta ChatGPT kart resmi yok.
+// kostümüyle); her (karakter, kostüm) için durağan kare dosyası var; ülke botu bot'un Meshy modelini kullanır (UBT1: üstüne ülke aksesuarı takılır, WebGL'siz yolda düz Bot karesi); kartta ChatGPT kart resmi yok.
 // Çalıştırma: node test/msh5.test.mjs   (Playwright + Chromium; ağ gerekmez)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -33,11 +33,13 @@ const uc = oku('uc-avci.js'), game = oku('game.js'), gorsel = oku('gorsel.js');
 const TUM = ['kinkin', 'veryi', 'kornet', 'mark', 'kent', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin'];
 
 // (a) Kaynak: kod iskeleti ve 2D çizim kalmadı
-sina('uc-avci.js: *Iskelet kurucusu, KARAKTER_3D, YUMUSAK_AVCI, ülke botu giysisi, AVCI_KOSTUM kalmadı', () => {
+sina('uc-avci.js: *Iskelet kurucusu, KARAKTER_3D, YUMUSAK_AVCI, parametrik ülke botu gövdesi, AVCI_KOSTUM kalmadı (UBT1: ülke aksesuarı ayrı modülde, gövde Meshy)', () => {
   assert.ok(!/function \w*[Ii]skelet\(/.test(uc.replace(/function (iskelet|avciGlbIskelet)\(/g, '')), 'kod iskeleti kurucusu var');
-  for (const ad of ['kinkinIskelet', 'veryiIskelet', 'botIskelet', 'sercinIskelet', 'KARAKTER_3D', 'YUMUSAK_AVCI', 'ulkeGiydir', 'ULKE_AILE', 'AVCI_KOSTUM', 'AVCI_GLB_YALNIZ_K1', 'yumKur', 'silahKur(charKey)'])
+  for (const ad of ['kinkinIskelet', 'veryiIskelet', 'botIskelet', 'sercinIskelet', 'KARAKTER_3D', 'YUMUSAK_AVCI', 'ULKE_AILE', 'ulkeSacAcik', 'AVCI_KOSTUM', 'AVCI_GLB_YALNIZ_K1', 'yumKur', 'silahKur(charKey)'])
     assert.ok(!uc.includes(ad), ad);
-  assert.ok(!oku('uc-ulke-bot.js').includes('ULKE_BOT_AILELERI'));
+  // UBT1: ülke botu = Meshy Bot + takılan aksesuarlar; tablo uc-ulke-bot.js'te, kurucular uc-ulke-aksesuar.js'te (gövde kodla kurulmaz)
+  assert.ok(uc.includes('ulkeAksesuarKur') && uc.includes('.ulkeGiydir(rig'));
+  assert.ok(oku('uc-ulke-bot.js').includes('export const ULKE_BOT = {') && !/botSilahKur|basKur\(/.test(oku('uc-ulke-aksesuar.js')));
 });
 sina('iskelet(): model yoksa null (kod iskeleti yok); rigAl null döner', () => {
   assert.match(uc, /function iskelet\(charKey, costumeIdx, gunKey\) \{\s*if \(!AVCI_GLB\[charKey\]\) return null;/);
@@ -170,7 +172,7 @@ try {
     });
     assert.ok(Math.abs(o.alt - o.beklenen) <= 6, JSON.stringify(o));
   });
-  await asina('bot: ülke kostümü bot\'un Meshy modelini kullanır (modelAnahtar bot); 3D kapalıyken drawBot meshy-bot karesini basar', async () => {
+  await asina('bot: ülke kostümü bot\'un Meshy modelini kullanır (modelAnahtar bot; aksesuar ayrı parçalar); 3D kapalıyken drawBot meshy-bot karesini basar', async () => {
     const o = await A.p.evaluate(() => {
       const T = UcAvci._test;
       const ulke = ['TR', 'DE', 'JP'].map((k) => T.modelAnahtar('bot', UcAvci.ulkeBotNo(k)));

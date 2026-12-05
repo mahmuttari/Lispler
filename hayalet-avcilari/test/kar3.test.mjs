@@ -1,5 +1,5 @@
-// Hayalet Avcıları KAR3 (MSH5 sonrası): Dünya Turu'nda yardımcı bot, bot'un Meshy modeliyle 3D çizilir (ülke yalnız önbellek
-// anahtarını ayırır; aksesuar/giysi kod iskeleti kalmadı); 3D kapalıyken bot'un durağan Meshy karesi basılır (kod çizimi/ülke resmi yok).
+// Hayalet Avcıları KAR3 (MSH5 sonrası): Dünya Turu'nda yardımcı bot, bot'un Meshy modeliyle 3D çizilir (ülke önbellek
+// anahtarını ayırır; UBT1: gövde Meshy, ülkenin aksesuarları üstüne takılır, kod gövdesi yok); 3D kapalıyken bot'un durağan Meshy karesi basılır (kod çizimi/ülke resmi yok).
 // Çalıştırma: node test/kar3.test.mjs (Playwright + Chromium; SwiftShader)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -69,7 +69,7 @@ try {
 
   // 1) Her ülkenin bot numarası var (önbellek anahtarı) ve ülke botu bot'un Meshy modelidir (tek model)
   const no = await p.evaluate((k) => ({ nolar: k.map((x) => UcAvci.ulkeBotNo(x)), model: k.map((x) => UcAvci._test.modelAnahtar('bot', UcAvci.ulkeBotNo(x))), klasik: UcAvci._test.modelAnahtar('bot', 0) }), kodlar);
-  sina('51 ülkenin bot numarası var; hepsi bot\'un tek Meshy modelini kullanır (kod iskeleti/aksesuar yok)', () => {
+  sina('51 ülkenin bot numarası var; hepsi bot\'un tek Meshy modelini kullanır (aksesuarlar ayrı parça; kod gövdesi yok)', () => {
     assert.equal(new Set(no.nolar).size, 51); assert.ok(no.nolar.every((n) => Number.isInteger(n) && n >= 1));
     assert.ok(no.model.every((m) => m === 'bot') && no.klasik === 'bot', JSON.stringify([no.klasik, [...new Set(no.model)]]));
   });

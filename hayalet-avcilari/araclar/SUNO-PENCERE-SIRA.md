@@ -11,6 +11,33 @@ Kullanıcı 27 Kasım 2026: *"Suno aylık aboneliği aldım ama onu Chrome'da pe
 hazırlat, tek seferde indirebilirsin. O sanatsal güzel müzikleri hazırla."* Amaç: Dünya Turu ülke müziklerini her ülkenin kendi
 **sanatsal** müzik geleneğiyle, sakin ve melodik yeniden üretmek. **Türkiye olduğu gibi kalır** (listede yok).
 
+## ÖNCELİKLİ — MNM1: menü ekranları için sakin, sanatsal orkestra müziği, 2 alternatif (kullanıcı, 5 Aralık 2026)
+
+Kullanıcı: *"Ekrana da bir müzik ekleyelim, böyle sakin bir intro, yine sanatsal güzel bir orkestra müziği."*
+Oyun kodu hazır (`www/muzik.js` `menuMuzigiDenetle`): `ULKE_MUZIKLERI.MN` varsa ana menü, karakter, mağaza, ayarlar, Dünya Turu
+ve lobi ekranlarında çalar (ekranlar arasında kesintisiz), oyun başlayınca oyunun müziğine geçer. Bulut oturumunda Suno API
+kredisi 3,1 (bir üretim ~12): üretim bu pencereden yapılır.
+
+**Her biri ayrı üretim; her üretimden yalnız 1 parça indirilir (toplam 2 indirme).** Instrumental açık, Lyrics boş, Model en
+yeni sürüm, More Options → Duration → Custom **2:30**. Seçim: girişi sakin ve kısa (5-10 sn), sonra düzenli ve yumuşak akan,
+ani vuruş ya da sessizlik olmayan parça.
+
+**Exclude Styles (ikisinde de aynı):** `vocals, singing, choir, lyrics, spoken words, zurna, surnay, mizmar, shawm, oboe, suona, shehnai, piri, hichiriki, duduk, bagpipe, tulum, gaida, hurdy-gurdy, kazoo, harmonica, accordion, clarinet, didgeridoo, nasal reed, buzzing reed, shrill wind, EDM, dubstep, trap, rock, drums, epic, aggressive, distorted guitar, lo-fi, fade-out, long silence`
+
+| # | Başlık | Style of Music | Durum |
+|---|---|---|---|
+| MN-1 | Hayalet Avcilari - MN1 | `calm artistic cinematic orchestral main menu theme, gentle intro with solo piano and harp, warm legato strings, soft French horn melody, celesta sparkles, magical and slightly mysterious but friendly and warm, dreamy storybook atmosphere, 84 BPM, steady gentle harp and pizzicato pulse, loopable, no big drums` | bekliyor |
+| MN-2 | Hayalet Avcilari - MN2 | `serene orchestral waltz for a family video game title screen, music-box celesta intro, flowing strings and solo flute melody, soft harp arpeggios, warm cello countermelody, tender and elegant, moonlit enchanted night mood, 3/4 time around 90 BPM, steady and loopable, no percussion hits` | bekliyor |
+
+**İndirdikten sonra (Mac, depo kökünden):** ikisi birlikte tek kayıt olarak işlenir:
+
+```
+python3 hayalet-avcilari/araclar/muzik_kes.py isle --kod MN --gorev suno-pencere-menu-2026-12 ~/Downloads/MN1.mp3 ~/Downloads/MN2.mp3
+```
+
+Bu `www/muzik/MN-1..2-dongu.ogg`, `MN-1..2-giris.ogg` ve `www/ulke-muzikleri.js`'e `MN` kaydını yazar; commit + push.
+Araç yoksa MP3'leri `suno-ham` dalına `muzik-ham/MN1.mp3`, `MN2.mp3` olarak push et; bulut oturumu işler.
+
 ## ÖNCELİKLİ — KLM1: klasik (düz) oyun için evrensel orkestra müziği, 4 alternatif (kullanıcı, 5 Aralık 2026)
 
 Kullanıcı: *"Düz oyun için evrensel bir orkestra müziği, derler aksiyonlu 4 alternatif. Suno ile, Chrome penceresiyle."*

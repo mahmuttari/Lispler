@@ -1,5 +1,16 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 (bulut) — MNM1: menü ekranlarına sakin orkestra müziği (kod hazır, Suno bekleniyor)
+- Kullanıcı: "Ekrana da bir müzik; sakin bir intro, sanatsal güzel bir orkestra müziği." `www/muzik.js` `menuMuzigiDenetle`:
+  `ULKE_MUZIKLERI.MN` varsa oyun dışı ekranlarda (oyun ve oyun sonu ekranı hariç) çalar; showScreen, ilk dokunuş ve ses açma
+  çağırır; çalıyorsa yeniden başlatmaz. Kayıt yokken hiçbir şey yapmaz. `muzik.test`: MN maddesi (KL kaydını MN adıyla sınar).
+- Suno API kredisi 3,1: üretim Mac penceresinde, `araclar/SUNO-PENCERE-SIRA.md` en üstte MN-1, MN-2 (2:30, 1'er indirme);
+  işleme `muzik_kes.py isle --kod MN --gorev suno-pencere-menu-2026-12`. Dosyalar gelince muzik.test'in "oyun bitince müzik
+  söner" maddesi menüde MN çalacağı için gözden geçirilmeli.
+- Emülatör bu ortamda vekil değişkenleri kaldırılarak açılıyor: `env -u HTTPS_PROXY -u https_proxy -u npm_config_https_proxy
+  -u GLOBAL_AGENT_HTTPS_PROXY -u YARN_HTTPS_PROXY -u JAVA_TOOL_OPTIONS npx firebase emulators:start --only auth,database
+  --project demo-hayalet-avcilari` (NO_PROXY='*' ile kurallar yüklenemiyor: "refusing t…").
+
 ## 5 Aralık 2026 (bulut) — TIS11: 🧪 raporu (10:59) iki kırmızı, ikisi de sınama aracının kusuru
 - "kaydırıcı muzik → çalan kazanç 0,6": saat işliyordu ama hiç müzik çalmıyordu (kaynak 0); Chrome girişsiz kazanç düğümünü
   işlemez, gain.value son çalınan değerde (varsayılan 0,6) kalır. Oyun hatası değil (müzik başlayınca zaman çizelgesi uygulanır).

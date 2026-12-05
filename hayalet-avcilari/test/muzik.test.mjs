@@ -137,7 +137,7 @@ try {
   // --- 2) Oyun verisi ---
   const veri = await p.evaluate(() => (window.ULKE_MUZIKLERI && typeof window.ULKE_MUZIKLERI === 'object' ? JSON.parse(JSON.stringify(window.ULKE_MUZIKLERI)) : null));
   // KL: klasik oyunun orkestra müziği (KLM1); ülke değil, ayrı anahtar.
-  const OZEL_ANAHTAR = ['KL'];
+  const OZEL_ANAHTAR = ['KL', 'MN'];
   sina('ULKE_MUZIKLERI yüklü; anahtarlar ülke kodu (klasik oyun için KL ayrıca)', () => { assert.ok(veri); for (const k of Object.keys(veri)) assert.ok(kodlar.includes(k) || OZEL_ANAHTAR.includes(k), k); });
   sina('51 ülkenin hepsinin müziği var', () => { assert.equal(MUZIKLI_ULKELER.length, 51); assert.equal(Object.keys(veri || {}).filter((k) => !OZEL_ANAHTAR.includes(k)).length, 51); });
   sina('klasik oyun müziği (KL) 4 sürüm', () => { assert.equal(((veri || {}).KL || {}).surumler?.length, 4); });
@@ -259,6 +259,29 @@ try {
   await bekleDongu('KL').catch(() => {});
   const c6a = await durum();
   sina('düz oyunda ses kapanınca KL söner, açılınca teaser\'sız döner', () => { assert.equal(c6k.calan, null); assert.equal(c6a.kod, 'KL'); assert.equal(c6a.calan, 'dongu'); });
+
+  // MNM1: menü müziği. Suno dosyaları gelene kadar MN kaydı yok; sınama KL kaydını MN adıyla geçici olarak kullanır.
+  const mnGercek = await p.evaluate(() => !!(window.ULKE_MUZIKLERI && ULKE_MUZIKLERI.MN));
+  await p.evaluate(() => { if (!ULKE_MUZIKLERI.MN) { ULKE_MUZIKLERI.MN = ULKE_MUZIKLERI.KL; window.__mnSahte = true; } endGame(false); });
+  await p.waitForTimeout(300);
+  const mnSonu = await durum();
+  await p.evaluate(() => goToMenu());
+  await bekleDongu('MN').catch(() => {});
+  const mnMenu = await durum();
+  await p.evaluate(() => { document.getElementById('screen-sound') && showScreen('screen-sound'); });
+  await p.waitForTimeout(600);
+  const mnAyar = await durum();
+  await p.evaluate(() => { goToMenu(); startGame(); game.player.invuln = 1e9; });
+  await p.waitForTimeout(1500);
+  const mnOyun = await durum();
+  await p.evaluate(() => { if (window.__mnSahte) { delete ULKE_MUZIKLERI.MN; delete window.__mnSahte; } });
+  sina('menü müziği (MN): oyun sonu ekranında çalmaz, menüde döngü, ekran değişince kesintisiz, oyunda oyunun müziğine geçer', () => {
+    assert.notEqual(mnSonu.kod, 'MN');
+    assert.equal(mnMenu.kod, 'MN'); assert.equal(mnMenu.calan, 'dongu');
+    assert.equal(mnAyar.kod, 'MN'); assert.equal(mnAyar.calan, 'dongu');
+    assert.equal(mnOyun.kod, 'KL');
+  });
+  if (!mnGercek) sonuclar.push('ℹ MN kaydı henüz yok (Suno bekleniyor): menü müziği KL kaydıyla sınandı');
 
   await p.evaluate(() => { endGame(false); startGame({ tur: true, ulke: 1 }); game.player.invuln = 1e9; });
   await bekleDongu('TR');

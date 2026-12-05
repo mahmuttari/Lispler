@@ -191,6 +191,19 @@ function turMuzigiBaslat(kod, { giris = true } = {}) {
   }
 }
 
+// MNM1 (5 Aralık 2026, kullanıcı: "ekrana da bir müzik; sakin bir intro, sanatsal güzel bir orkestra müziği"): oyun dışındaki
+// ekranlarda (ana menü, karakter, mağaza, ayarlar, Dünya Turu, çevrimiçi lobi…) "MN" kaydı çalar. Oyun ekranı ve oyun sonu
+// ekranı hariç; oyun sürerken (duraklatma dahil) çalmaz. Kayıt yoksa (Suno dosyaları gelmeden) hiçbir şey yapmaz. Ekran
+// değişince (showScreen), ilk dokunuşta ve ses açılınca çağrılır; zaten çalıyorsa yeniden başlatmaz (ekranlar arası kesintisiz).
+const MENU_MUZIGI_DISI = ["screen-game", "screen-gameover"];
+function menuMuzigiDenetle() {
+  if (!window.ULKE_MUZIKLERI || !ULKE_MUZIKLERI.MN || !audio.enabled || !audio.ctx) return;
+  if (typeof game !== "undefined" && game && game.running) return;
+  const ekran = document.querySelector(".screen.active");
+  if (!ekran || MENU_MUZIGI_DISI.includes(ekran.id)) return;
+  if (muzik.kod !== "MN") turMuzigiBaslat("MN");
+}
+
 // Müziği sure saniyede söndürür ve kaynakları durdurur; bekleyen başlatma iptal olur. Sönen kaynak durana kadar
 // muzikDurumu().kaynak'ta sayılır (iki müziğin üst üste çalmadığı böyle görülür). Zaten sönmekte olan kaynak daha
 // kısa bir söndürme gelirse (oyun bitti, hemen yeni oyun) yeniden kısılır: eski müzik yenisinin altında sürmez.

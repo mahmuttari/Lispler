@@ -3778,6 +3778,7 @@ function showScreen(id) {
   if (!yeni) return;
   yeni.classList.remove("screen-cikis");
   yeni.classList.add("active"); // .active her zaman eşzamanlı (testler ve kod bunu bekler)
+  if (typeof menuMuzigiDenetle === "function") setTimeout(menuMuzigiDenetle, 0); // MNM1: oyun dışı ekranlarda menü müziği
   if (!az) {
     yeni.classList.remove("screen-giris");
     void yeni.offsetWidth;
@@ -11455,6 +11456,7 @@ function init() {
     audio.init();
     const btn = e.target.closest("button");
     if (btn) audio.click();
+    if (typeof menuMuzigiDenetle === "function") setTimeout(menuMuzigiDenetle, 0); // MNM1: ses bağlamı ilk dokunuşta açılır
   }, true);
   document.addEventListener("touchstart", () => { audio.init(); }, { once: true, passive: true });
   // Çift dokunmayla zoom engelle
@@ -11798,6 +11800,7 @@ function toggleSound() {
   else if (u) turMuzigiBaslat(u.kod, { giris: false });
   // KLM2: düz oyunda ses yeniden açılınca orkestra (KL) teaser'sız döner
   else if (game.running && !game.dunyaTuru && window.ULKE_MUZIKLERI && ULKE_MUZIKLERI.KL && muzik.kod !== "KL") turMuzigiBaslat("KL", { giris: false });
+  else if (!game.running && typeof menuMuzigiDenetle === "function") menuMuzigiDenetle(); // MNM1
 }
 
 function refreshSoundButtons() {

@@ -70,8 +70,10 @@ async function sayfa(genislik = 844, yukseklik = 390, dil = 'tr', az = false) {
 try {
   const p = await sayfa();
   // --- açılışta hayvan resmi istenmez
-  const acilis = istekler.filter((u) => u.includes('hayvan-')).length;
-  sina('açılışta hayvan- resmi istenmez', () => assert.equal(acilis, 0, String(acilis)));
+  // HYV1: hayvan-3d.js betiği ve model/hayvan-*.glb (timsah/pet 3B) gezen hayvan resmi değildir; yalnız .webp resimler sayılır.
+  const hayvanResmi = (u) => /hayvan-[^/]*\.webp$/.test(u);
+  const acilis = istekler.filter(hayvanResmi);
+  sina('açılışta hayvan- resmi istenmez', () => assert.equal(acilis.length, 0, acilis.join(', ')));
 
   // --- yerleşim: TR, KE, JP
   const yer = {};
@@ -109,7 +111,7 @@ try {
   await pt.evaluate(() => __ulke('TR'));
   await pt.waitForFunction(() => Object.keys(GORSEL).some((k) => k.startsWith('hayvan-tiftik-kecisi-')));
   await pt.close();
-  const istenen = [...new Set(istekler.filter((u) => u.includes('hayvan-')).map((u) => u.split('hayvan-')[1].replace(/-(govde|bas|on-bacak|arka-bacak|kuyruk|yatan|bacak|kanat)\.webp$/, '')))];
+  const istenen = [...new Set(istekler.filter(hayvanResmi).map((u) => u.split('hayvan-')[1].replace(/-(govde|bas|on-bacak|arka-bacak|kuyruk|yatan|bacak|kanat)\.webp$/, '')))];
   sina('TR bölümünde yalnız TR türlerinin resmi istenir', () => {
     assert.ok(istenen.length >= 1 && istenen.every((t) => ['tiftik-kecisi', 'van-kedisi'].includes(t)), JSON.stringify(istenen));
   });

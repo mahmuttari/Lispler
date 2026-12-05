@@ -66,7 +66,12 @@ try {
       out['shoot' + dir.toFixed(1)] = olc('gul', 'shoot', 1, true, dir);
       out['walkN' + dir.toFixed(1)] = olc('gul', 'walk', 3, true, dir);
     }
-    out.kinkinShoot = olc('kinkin', 'shoot', 1, true, Math.PI / 2);
+    // TPM2: atış karesinde Kinkin'in gövdesi geri yaslanır, eldeki silah da kalkar (Güllu'nun yayı dünyaya sabit). Nişan yönü
+    // karşılaştırması gövde tepmesi kapalıyken yapılır; açıkken namlunun yaslanma kadar kalktığı ayrıca ölçülür.
+    out.kinkinTepmeli = olc('kinkin', 'shoot', 1, true, Math.PI / 2);
+    T.rigAl('kinkin', 0, '').tepYakin = true;
+    out.kinkinShoot = olc('kinkin', 'shoot', 1, true, 1.6);
+    T.rigAl('kinkin', 0, '').tepYakin = false;
     out.kinkinIdle = olc('kinkin', 'idle', 0, false, Math.PI / 2);
     return out;
   });
@@ -93,6 +98,10 @@ try {
     }
   });
   await sina('Güllu nişanda Kinkin\'in silahıyla aynı yöne bakar', () => { yakin(r['shoot1.6'].ileri, r.kinkinShoot.ileri, 0.05, 'namlu'); });
+  await sina('TPM2: atışta Kinkin\'in namlusu gövde yaslanmasıyla kalkar (0,1-0,3 rad)', () => {
+    const a = Math.atan2(r.kinkinShoot.ileri[2], r.kinkinShoot.ileri[1]), t = Math.atan2(r.kinkinTepmeli.ileri[2], r.kinkinTepmeli.ileri[1]);
+    assert.ok(Math.abs(a - t) > 0.1 && Math.abs(a - t) < 0.3, `${a.toFixed(3)} / ${t.toFixed(3)}`);
+  });
   await sina('Kinkin dinlenirken silahı eskisi gibi elle birlikte aşağı bakar', () => { assert.ok(r.kinkinIdle.ileri[1] < -0.5, String(r.kinkinIdle.ileri)); });
 } finally {
   await b.close(); sunucu.close();

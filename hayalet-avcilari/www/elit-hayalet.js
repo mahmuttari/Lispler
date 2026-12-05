@@ -69,7 +69,7 @@ const ELIT_ATILGAN = { bekle: 2.2, hazir: 1.0, atis: 0.7, sersem: 1.2 }; // 0 be
 const ELIT_ISINLANAN = { kos: 3.1, isaret: 0.9, sersem: 0.6 };            // 0 koşar, 1 işaret, 3 varış sonrası şaşkın
 const ELIT_CAGIRAN = { aralik: 3.5, uyari: 0.5, enCok: 3 };
 const ELIT_SIFACI = { aralik: 2.0, yaricap: 150, uzak: 220 };
-const ELIT_KALKAN = { donus: 1.0, yay: 75 * Math.PI / 180 };             // dönüş rad/sn; ön yarım açı
+const ELIT_KALKAN = { donus: 1.0, yay: 75 * Math.PI / 180, kirilma: 5 }; // dönüş rad/sn; ön yarım açı; KLK1: kalkan 5 engellemede parçalanır
 function elitDongu(c) { let n = 0; for (const k in c) n += c[k]; return n; }
 function elitAynaFaz(t) {
   t = t % elitDongu(ELIT_AYNA);
@@ -329,6 +329,7 @@ function elitMermiKarar(g, p, now) {
   const r = { k: "", c: 1 };
   switch (g.elit) {
     case "kalkanli": {
+      if ((g.kalkanVur || 0) >= ELIT_KALKAN.kirilma) break; // KLK1: kalkan kırıldı, her yönden vurulur
       const a = Math.atan2(p.y - g.y, p.x - g.x);
       if (Math.abs(elitAci(a - (g.elaci || 0))) < ELIT_KALKAN.yay) r.k = "blok";
       break;
@@ -340,7 +341,23 @@ function elitMermiKarar(g, p, now) {
   return r;
 }
 // Süzme sonucunun uygulanması: söner (kıvılcım) ya da yansır (kurucuda düşman mermisi, istemcide olay)
+// KLK1: kalkanlı hayaletin kalkanı her engellemede çatlar, ELIT_KALKAN.kirilma'ncı engellemede parçalanır
+function elitKalkanVurus(g) {
+  if (g.elit !== "kalkanli" || (g.kalkanVur || 0) >= ELIT_KALKAN.kirilma) return;
+  g.kalkanVur = (g.kalkanVur || 0) + 1;
+  g._kalkanSars = performance.now();
+  if (g.kalkanVur >= ELIT_KALKAN.kirilma) elitKalkanKirildi(g);
+}
+function elitKalkanKirildi(g) {
+  const a = g.elaci || 0, bx = g.x + Math.cos(a) * 36, by = g.y + Math.sin(a) * 36 - 2;
+  for (let i = 0; i < 16; i++) {
+    const t = elitRnd(`${Math.round(g.x)}|${Math.round(g.y)}|kk`, i) * Math.PI * 2, v = 80 + 120 * elitRnd(`${i}|kh`, i);
+    game.particles.push({ x: bx, y: by, vx: Math.cos(t) * v, vy: Math.sin(t) * v - 40, life: 0.6, color: i % 3 ? "#93c5fd" : "#e2e8f0" });
+  }
+  if (typeof audio !== "undefined" && audio.zirhDus) audio.zirhDus();
+}
 function elitMermiSondur(g, p, k) {
+  if (k === "blok") elitKalkanVurus(g);
   game.particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.25, color: k === "yansit" ? "#e5e7eb" : "#93c5fd" });
   for (let i = 0; i < 6; i++) {
     const a = elitRnd(`${Math.round(p.x)}|${Math.round(p.y)}`, i) * Math.PI * 2;
@@ -381,6 +398,7 @@ function elitPaketle(g, o) {
   if (!d) return;
   o.el = d.no; o.ef = g.elf || 0;
   if (g.elit === "kalkanli" || g.elit === "atilgan") o.ex = Math.round((g.elaci || 0) * 100);
+  if (g.elit === "kalkanli" && g.kalkanVur) o.ey = g.kalkanVur; // KLK1: kalkan sayacı (kalkanlıda ey boş; kural değişmez)
   else if (g.elit === "isinlanan" && Number.isFinite(g.elmx)) { o.ex = Math.round(g.elmx); o.ey = Math.round(g.elmy); }
 }
 function elitIstemciUygula(g, s) {
@@ -391,6 +409,10 @@ function elitIstemciUygula(g, s) {
   if (g.elf !== (s.ef || 0)) g._elfT = performance.now();
   g.elf = s.ef || 0;
   if (tur === "kalkanli" || tur === "atilgan") g.elaci = (s.ex || 0) / 100;
+  if (tur === "kalkanli" && (s.ey || 0) > (g.kalkanVur || 0)) { // KLK1: kurucunun sayacı; istemcinin kendi engellemesi de sayılır (büyük olan)
+    const kirildi = s.ey >= ELIT_KALKAN.kirilma && (g.kalkanVur || 0) < ELIT_KALKAN.kirilma;
+    g.kalkanVur = Math.min(ELIT_KALKAN.kirilma, s.ey); if (kirildi) elitKalkanKirildi(g);
+  }
   g.elmx = tur === "isinlanan" && Number.isFinite(s.ex) ? s.ex : undefined;
   g.elmy = tur === "isinlanan" && Number.isFinite(s.ey) ? s.ey : undefined;
   if (tur === "totem") g.r = 22;
@@ -473,8 +495,12 @@ function elitUstCiz(ctx) {
   for (const g of game.ghosts) {
     if (!g.elit || !elitGorunur(g)) continue;
     if (g.elit === "kalkanli") {
-      const a = g.elaci || 0, bx = g.x + Math.cos(a) * 36, by = g.y + Math.sin(a) * 36 - 2;
+      const kv = g.kalkanVur || 0;
+      if (kv >= ELIT_KALKAN.kirilma) continue; // KLK1: kırık kalkan çizilmez
+      const sars = Math.max(0, 1 - (now - (g._kalkanSars || 0)) / 180), ti = sars * 3 * Math.sin(now / 18);
+      const a = g.elaci || 0, bx = g.x + Math.cos(a) * 36 + ti, by = g.y + Math.sin(a) * 36 - 2;
       ctx.save();
+      ctx.globalAlpha = 1 - 0.13 * kv; // her engellemede soluklaşır (5'te kırılır)
       if (!gorselKutuya(ctx, "elit-kalkan", bx - 30, by - 30, 60, 60)) {
         ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.arc(bx, by, 28, 0, Math.PI * 2); ctx.fill();
       }

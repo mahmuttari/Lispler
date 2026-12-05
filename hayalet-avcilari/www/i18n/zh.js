@@ -1837,6 +1837,8 @@ I18N.zh = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 流动的熔岩、火焰和水；生动的小动物、精致烟花、全新音效。",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 按钮可拖动和缩放：右手与左手预设。",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 焕新的各国音乐、新菜单按钮和开场海报。",
+  // 3.28.1 sürüm notu
+  "🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.": "🛡️ 持盾幽灵的盾牌挨5枪就会碎裂。",
   // 3.28.0 sürüm notu
   "🧑‍🎤 Bütün avcılar ve 24 kostüm yepyeni 3D modellerle!": "🧑‍🎤 所有猎手和24套服装都换上全新3D模型！",
   "📱 3D açılmayan telefonlarda da avcılar yürür, döner, ateş eder.": "📱 不支持3D的手机上，猎手也能走动、转身和射击。",

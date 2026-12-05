@@ -604,7 +604,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.28.0";
+const APP_VERSION = "3.28.1";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -628,6 +628,23 @@ const UPDATE_NOTES = {
   // 3.28.0 (kullanıcı, 4 Aralık: "Yayınla"; tam sınama temiz çıkınca): Meshy 3D avcılar ve 24 kostüm (MSH2-6), 3D'siz telefonda kare
   // tablosu (avcı ve araç: MSH6, ARC8), jet çanta sırtta (JET1), Güllu yay tutuşu (GUL2), canlı güç halkası (AUR2), timsah uçan
   // aracı ısırmaz ve araçlar köprü kenarına çıkmaz (ARC9), silah dengesi (DNG5), delen mermi (DLN1); mağaza notu 8 satır (≤ 500)
+  // 3.28.1 (kullanıcı, 4 Aralık: "Kalkanı 5 atışta parçalansın … Hepsi bitince yayınla"): KLK1 kalkan 5 engellemede kırılır;
+  // 3.28.0 henüz güncellemeyenler için onun satırları da gösterilir (ilk satır yeni)
+  "3.28.1": [
+    t("🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır."),
+    t("🧑‍🎤 Bütün avcılar ve 24 kostüm yepyeni 3D modellerle!"),
+    t("📱 3D açılmayan telefonlarda da avcılar yürür, döner, ateş eder."),
+    t("🎒 Jet çanta avcının sırtında; 3D açılmayan telefonlarda araçlar kendi modeliyle görünür."),
+    t("🏹 Güllu yayını gerçek bir yay gibi tutar."),
+    t("✨ Güç halkaları artık canlı ve hareketli."),
+    t("🚁 Timsah uçan araçtakini ısırmaz; araçlar köprü kenarına çıkmaz."),
+    t("⭐ Efsane silahlar daha güçlü; ikiz ve saçmalı silahlar dengelendi."),
+    t("🌪️ Kasırga boss'u tek seferde bitirmiyor; savaş daha adil."),
+    t("🎯 Dikey ekranda mermiler hedefi tam vurur."),
+    t("🚶 Daha doğal, sakin yürüyüş."),
+    t("🔊 Daha yumuşak altın ve vuruş sesleri."),
+    t("👀 Arkadaşın, taktığı silahla görünür."),
+  ],
   "3.28.0": [
     t("🧑‍🎤 Bütün avcılar ve 24 kostüm yepyeni 3D modellerle!"),
     t("📱 3D açılmayan telefonlarda da avcılar yürür, döner, ateş eder."),

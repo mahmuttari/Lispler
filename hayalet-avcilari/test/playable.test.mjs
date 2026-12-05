@@ -70,13 +70,13 @@ await sina('yeni yolculuk görselleri pakette, eski tek ekran görselleri yok', 
     'gorsel/yuva-mezarlik.webp', 'gorsel/yuva-magara.webp', 'gorsel/yuva-izbe.webp',
     'gorsel/an-timsah-1.webp', 'gorsel/hayalet-atici.webp',
     'gorsel/boss-TR.webp', 'gorsel/hayalet-boss.webp',
-    'gorsel/k3-kinkin-0-1.webp', 'gorsel/k3-kinkin-0-8.webp', 'gorsel/kart-kinkin.webp',
+    'gorsel/avci-0.webp', 'gorsel/avci-1.webp', 'gorsel/avci-4.webp', 'gorsel/avci-5.webp',
     'gorsel/menu-amblem.webp', 'gorsel/menu-dugme-yesil.webp', 'gorsel/menu-konfeti.webp',
     'gorsel/an-para-1.webp', 'gorsel/an-elmas-1.webp', 'gorsel/an-hayalet-puf-1.webp'
   ];
   for (const ad of gerekli) assert.ok(adlar.includes(ad), ad + ' yok');
   for (const ad of adlar) {
-    assert.ok(!/s3-kinkin|kinkin-dur|kinkin-kos|kasirga/.test(ad), 'Eski görsel pakette: ' + ad);
+    assert.ok(!/s3-kinkin|k3-kinkin|kart-kinkin|kar-|kinkin-dur|kinkin-kos|kasirga/.test(ad), 'Eski görsel pakette: ' + ad); // YAY329: avcı yalnız Meshy kare tablosundan
   }
 });
 

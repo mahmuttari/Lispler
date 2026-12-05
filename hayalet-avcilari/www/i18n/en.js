@@ -1837,6 +1837,8 @@ I18N.en = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Smooth lava, fire and water; lively creatures, new sounds.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Move and resize buttons: right- and left-hand presets.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 New country music, menu buttons and a title poster.",
+  // 3.28.1 sürüm notu
+  "🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.": "🛡️ The shielded ghost's shield shatters after 5 hits.",
   // 3.28.0 sürüm notu
   "🧑‍🎤 Bütün avcılar ve 24 kostüm yepyeni 3D modellerle!": "🧑‍🎤 All hunters and 24 costumes with brand-new 3D models!",
   "📱 3D açılmayan telefonlarda da avcılar yürür, döner, ateş eder.": "📱 Hunters walk, turn and shoot even on phones without 3D.",

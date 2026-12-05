@@ -34,7 +34,7 @@
   const hatalar = [];
   let hataSay = 0, girdiSay = 0, satinAlma = 0, bolumBas = 0, toplamBas = performance.now();
   let takilmaSon = null;
-  const oturum = { oldurme: 0, olum: 0, takilma: 0, bolumTamam: 0, ulkeTamam: 0, yenidenBaslat: 0, tankBin: 0, tankIn: 0, tankAtes: 0, tankPatladi: 0 };
+  const oturum = { oldurme: 0, olum: 0, takilma: 0, bolumTamam: 0, ulkeTamam: 0, yenidenBaslat: 0, tankBin: 0, tankIn: 0, tankAtes: 0, tankPatladi: 0, hasar: 0, cekil: 0, temkin: 0, kacis: 0 };
   function hataYaz(m) {
     hataSay++;
     hatalar.push(String(m).slice(0, 200));
@@ -72,6 +72,7 @@
   sar("oyunSonu", (won) => { if (!won && oyun() && !oyun().turBitti) { ilr.olum++; oturum.olum++; } kaydet(); });
   sar("turDevamTeklifi", () => { ilr.olum++; oturum.olum++; });
   sar("aracPatlat", () => { if (acik) oturum.tankPatladi++; });
+  sar("damagePlayer", () => { const g = oyun(); if (acik && g && g.player && !(g.player.invuln > 0) && !g.player.dead) oturum.hasar++; }); // DKK1: alınan vuruş
   // Bot mağazaya, karakter seçimine ve çevrimiçi ekranlara hiç girmez; açılırsa sayılır (satın alma kapıları bu ekranlardadır)
   for (const ad of ["openShop", "openCharacters", "openOnline", "openCreateRoom", "openRoomList", "openFriends"]) sar(ad, () => { satinAlma++; });
 
@@ -263,6 +264,37 @@
   const vazgecilen = new WeakSet();
   let silahSon = {}, balonSon = 0, totemSon = 0;
 
+  // ---------- DKK1: dikkatli oyun (kullanıcı, 4 Aralık 2026: "Bot biraz akıllı olsun, dalıyor her yere. Biraz daha dikkatli oynasın insan gibi.") ----------
+  // Tehlike haritası: hayaletlerin temas halkası (boss daha geniş ve ağır) ve düz düşman mermilerinin 0,6 sn'lik yolu.
+  // Hareket yönü 16 aday arasından "tercih − ağırlık × risk" ile seçilir; tepki insan gibi yumuşatılır (anında dönüş yok).
+  let oncekiX = 0, oncekiY = 0, hedefSon = null, hedefSonZaman = 0;
+  function riskNokta(x, y) {
+    const g = oyun(), p = g.player, pr = p.r || 18;
+    let r = 0;
+    for (const h of g.ghosts) {
+      if (h.temassiz || h.cikis > 0) continue;
+      const R = h.isBoss ? 210 : 125, d = Math.hypot(h.x - x, h.y - y) - (h.r || 22) - pr;
+      if (d < R) { const w = 1 - Math.max(0, d) / R; r += w * w * (h.isBoss ? 2.4 : 1); }
+    }
+    for (const ep of g.enemyProjectiles || []) {
+      if (ep.tur === 2 || ep.tur === 5 || !Number.isFinite(ep.vx) || !Number.isFinite(ep.vy)) continue;
+      for (const t of [0.12, 0.3, 0.55]) {
+        const d = Math.hypot(ep.x + ep.vx * t - x, ep.y + ep.vy * t - y);
+        if (d < 48) { r += 0.4 + 1.4 * (1 - d / 48); break; }
+      }
+    }
+    return r;
+  }
+  function guvenliYon(tx, ty, agirlik) { // tercih yönü + tehlikeden kaçınma; hiç yürünebilir yön yoksa null
+    const p = oyun().player;
+    return yonSec(tx, ty, (dx, dy) => -agirlik * (riskNokta(p.x + dx * 34, p.y + dy * 34) * 0.6 + riskNokta(p.x + dx * 68, p.y + dy * 68) * 0.4));
+  }
+  function toplamaGuvenli(k, temkin) { // düşen eşyanın yanında hayalet yoksa (dalmadan) toplanır
+    if (k.u) return true; // mıknatısla uçan eşya zaten gelir
+    let en = 1e9;
+    for (const h of oyun().ghosts) { if (h.temassiz) continue; en = Math.min(en, Math.hypot(h.x - k.x, h.y - k.y) - (h.r || 22)); }
+    return en > (k.kalp && temkin ? 70 : temkin ? 150 : 105);
+  }
   function ekrandaMi(o) { const c = oyun().camera, W = oyun().W, H = oyun().H; return o.x > c.x - 30 && o.x < c.x + W + 30 && o.y > c.y - 30 && o.y < c.y + H + 30; }
   // TOT2: saldırı/kalkan totemini hayaletlerin en yoğun olduğu yere sürükleyerek diker (sentetik pointer olaylarıyla); olmazsa false (dokun-bırak kalır)
   function totemSurukleDene(tur, b) {
@@ -388,29 +420,38 @@
     if (p.dead || gecis || g.evPerde) { girdi(0, 0); return gecis ? "gecis" : "bekle"; }
 
     const bas = alanHesapla();
-    const D = Math.min((p.range || 250) * 0.7, 150);
+    // DKK1: canı azsa temkinli; menzil daha iyi kullanılır (eskiden 150 px'te dalıyordu)
+    const temkin = (p.maxHp > 1 && p.hp <= 1) || p.hp / Math.max(1, p.maxHp) <= 0.34;
+    const D = Math.min((p.range || 250) * (temkin ? 0.88 : 0.76), 260);
     // adaylar
     let hedef = null, tur = "", hx = 0, hy = 0;
     // 1) yakındaki toplanabilirler (para, elmas, kalp, güç, silah, eşya) ve hatıra/harita parçası
     const topla = [];
-    for (const k of g.pickups || []) topla.push({ x: k.x, y: k.y, u: k.ucus > 0 });
+    for (const k of g.pickups || []) topla.push({ x: k.x, y: k.y, u: k.ucus > 0, kalp: k.kind === "heart" || k.kind === "kalp" });
     if (g.hatira) topla.push({ x: g.hatira.x, y: g.hatira.y });
     if (g.haritaParca && !g.haritaParca.ucus) topla.push({ x: g.haritaParca.x, y: g.haritaParca.y });
     let enTopla = null, enTD = 1e9;
     for (const k of topla) {
       const ed = Math.hypot(k.x - p.x, k.y - p.y);
-      if (ed > 900) continue;
+      if (ed > 900 || !toplamaGuvenli(k, temkin)) continue;
       const d = mesafeAl(k.x, k.y);
       if (d < enTD) { enTD = d; enTopla = k; }
     }
     // 2) hayaletler: en yakın yol mesafesi
-    let enHay = null, enHD = 1e9, enEuc = 1e9, merkezX = 0, merkezY = 0, yakinSay = 0;
+    let enHay = null, enHD = 1e9, enEuc = 1e9, merkezX = 0, merkezY = 0, yakinSay = 0, kalabalik = 0, kmX = 0, kmY = 0;
     for (const h of g.ghosts) {
       const ed = Math.hypot(h.x - p.x, h.y - p.y);
       if (ed < 130) { merkezX += h.x; merkezY += h.y; yakinSay++; }
+      if (ed < 240 && !h.temassiz) { const w = h.isBoss ? 3 : 1; kmX += h.x * w; kmY += h.y * w; kalabalik += w; }
       const d = mesafeAl(h.x, h.y);
       if (d < enHD) { enHD = d; enHay = h; enEuc = ed; }
     }
+    // DKK1: hedefe bağlılık: az önce seçilen hayalet hâlâ varsa ve yenisi belirgin yakın değilse hedef değişmez (insan gibi odak)
+    if (hedefSon && g.ghosts.includes(hedefSon) && enHay && hedefSon !== enHay && performance.now() - hedefSonZaman < 2500) {
+      const ed = Math.hypot(hedefSon.x - p.x, hedefSon.y - p.y);
+      if (ed < enEuc * 1.35 && ed < (p.range || 250)) { enHay = hedefSon; enEuc = ed; }
+    }
+    if (enHay && enHay !== hedefSon) { hedefSon = enHay; hedefSonZaman = performance.now(); }
     // 3) sandıklar ve ev
     const acilacak = [];
     for (const s of g.sandiklar || []) {
@@ -434,7 +475,7 @@
     }
 
     // karar
-    if (tankHedef && !(enHay && enEuc < 140) && !(enTopla && enTD < 90)) { tur = "tank"; hx = tankHedef.x; hy = tankHedef.y; }
+    if (tankHedef && !(enHay && enEuc < 200) && !(enTopla && enTD < 90)) { tur = "tank"; hx = tankHedef.x; hy = tankHedef.y; }
     else if (enTopla && ((enHay && enEuc < 150 && enTD < 150) || (enTD < 260 && enEuc > 160) || (!enHay && enTD < 1200) || enTD < 90)) { tur = "topla"; hx = enTopla.x; hy = enTopla.y; }
     else if (enHay) { tur = "avla"; hx = enHay.x; hy = enHay.y; hedef = enHay; }
     else if (enAc && enAD < 900) { tur = "ac"; hx = enAc.a = enAc.x; hy = enAc.y; hedef = enAc; }
@@ -477,23 +518,36 @@
         const ax = p.x - hx, ay = p.y - hy, m = Math.hypot(ax, ay) || 1, y = yonSec(ax / m, ay / m);
         if (y) { dx = y.x; dy = y.y; }
       } else if (!(gorus && ed < 360)) { const q = yolYon(); if (q) { dx = q.x; dy = q.y; } }
+    } else if (!tankta && kalabalik >= (temkin ? 2 : 3) && tur !== "tank") { // DKK1: kalabalığa dalma: ağırlık merkezinden geri çekil, menzilden vur
+      const ax = p.x - kmX / kalabalik, ay = p.y - kmY / kalabalik, m = Math.hypot(ax, ay) || 1;
+      const y = guvenliYon(ax / m, ay / m, 1.6);
+      if (y) { dx = y.x; dy = y.y; }
+      if (tur !== "cekil") oturum.cekil++;
+      tur = "cekil";
     } else if (tur === "avla" && hedef) {
       const ed = Math.hypot(hx - p.x, hy - p.y);
       const gorus = hatAcikMermi(p.x, p.y, hx, hy);
       const kopruda = typeof koprudeMi === "function" && koprudeMi(p.x, p.y, p.r);
-      if (gorus && ed < D * 0.55 && !kopruda) { // fazla yakın: uzaklaş
+      const W = temkin ? 1.5 : 1.0; // tehlike ağırlığı
+      if (temkin) oturum.temkin++;
+      if (gorus && ed < D * 0.62 && !kopruda) { // fazla yakın: uzaklaş (tehlikesi az yöne)
         const ax = p.x - (yakinSay ? merkezX / yakinSay : hx), ay = p.y - (yakinSay ? merkezY / yakinSay : hy), m = Math.hypot(ax, ay) || 1;
-        const y = yonSec(ax / m, ay / m);
+        const y = guvenliYon(ax / m, ay / m, W);
         if (y) { dx = y.x; dy = y.y; } else { const q = yolYon(); if (q) { dx = q.x; dy = q.y; } }
-      } else if (gorus && ed < D * 1.25 && !kopruda) { // uygun aralık: yanlara dön
+      } else if (gorus && ed < D * 1.08 && !kopruda) { // uygun aralık: yanlara dön, otomatik nişan vursun
         if (now - yanDegis > 1800 + rnd() * 1500) { yanDegis = now; if (rnd() < 0.5) yanYon = -yanYon; }
         const vx = hx - p.x, vy = hy - p.y, m = Math.hypot(vx, vy) || 1;
-        let y = yonSec(-vy / m * yanYon, vx / m * yanYon);
-        if (!y) { yanYon = -yanYon; y = yonSec(-vy / m * yanYon, vx / m * yanYon); }
-        if (y) { dx = y.x * 0.85; dy = y.y * 0.85; }
+        let y = guvenliYon(-vy / m * yanYon, vx / m * yanYon, W);
+        if (!y) { yanYon = -yanYon; y = guvenliYon(-vy / m * yanYon, vx / m * yanYon, W); }
+        if (y) { dx = y.x * 0.7; dy = y.y * 0.7; }
+      } else if (temkin && gorus && ed < (p.range || 250) * 1.15) { // temkinli: kovalamaz, menzile girmesini bekler
+        if (riskNokta(p.x, p.y) > 0.25) { const y = guvenliYon(0, 0, 2); if (y) { dx = y.x * 0.6; dy = y.y * 0.6; } }
       } else {
         const q = yolYon();
-        if (q) { dx = q.x; dy = q.y; }
+        if (q) {
+          const y = guvenliYon(q.x, q.y, 0.8 * W); // yolda tehlikeye girmeden yaklaş
+          if (y && y.x * q.x + y.y * q.y > 0.2) { dx = y.x; dy = y.y; } else { dx = q.x; dy = q.y; }
+        }
       }
     } else {
       const q = yolYon();
@@ -514,8 +568,23 @@
       const m = Math.hypot(kx, ky), y = yonSec(kx / m, ky / m);
       if (y) { dx = y.x; dy = y.y; }
     }
+    // DKK1: üstüne gelen düz mermi: bulunduğu yer tehlikeliyse en güvenli yana kay
+    if (!(kx || ky) && !tankta) {
+      let mermi = false;
+      for (const ep of g.enemyProjectiles || []) {
+        if (ep.tur === 2 || ep.tur === 5 || !Number.isFinite(ep.vx)) continue;
+        for (const t of [0.12, 0.3, 0.55]) if (Math.hypot(ep.x + ep.vx * t - p.x, ep.y + ep.vy * t - p.y) < 40) { mermi = true; break; }
+        if (mermi) break;
+      }
+      if (mermi) { const y = guvenliYon(dx, dy, 3); if (y) { dx = y.x; dy = y.y; oturum.kacis++; kx = 1e-9; } }
+    }
     // takılma kurtarma: seçilen rastgele yön
     if (zorlaYon && now < zorlaBitis && !(kx || ky)) { dx = zorlaYon.x; dy = zorlaYon.y; }
+    // DKK1: insan gibi tepki: yön ani değişmez (kaçışta daha hızlı)
+    const k = (kx || ky) ? 0.7 : (zorlaYon && now < zorlaBitis) ? 1 : 0.45;
+    dx = oncekiX + (dx - oncekiX) * k; dy = oncekiY + (dy - oncekiY) * k;
+    if (Math.hypot(dx, dy) < 0.05) { dx = 0; dy = 0; }
+    oncekiX = dx; oncekiY = dy;
     girdi(dx, dy);
     return tur;
   }

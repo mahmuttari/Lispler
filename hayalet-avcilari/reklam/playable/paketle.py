@@ -12,8 +12,13 @@ from PIL import Image
 
 KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "www" / "gorsel"
-# MSH5: eski ChatGPT Kinkin kareleri oyundan kalktı; yalnız bu reklam kullanır (reklam/playable/ekler)
-EK_KAYNAK = Path(__file__).resolve().parent / "ekler"
+# YAY329 (kullanıcı, 4 Aralık: "oyunla aynı olsun, saçma sapan eski karakterler olmasın"): avcı, oyunun Meshy kare
+# tablosundan (www/gorsel/meshy-atlas-kinkin.webp, MESHY_ATLAS "kinkin|0", sağ-ön çapraz satır: yüz görünür) kesilir: 0 bekleme, 1-4 yürüyüş,
+# 5 atış. Her kare ayak noktası alt-ortada (yüksekliğin AYAK_ORAN'ı) olacak biçimde ortak tuvale konur. Eski ChatGPT kareleri yok.
+EK_KAYNAK = Path(__file__).resolve().parent / "ekler"  # artık boş (eski kareler YAY329 ile silindi); yedek olarak aranır
+MESHY_KARE_JS = KOK / "www" / "gorsel" / "meshy-kare.js"
+MESHY_ATLAS_ANAHTAR = "kinkin|0"
+AYAK_ORAN = 0.96
 SIMGE_KAYNAK = KOK / "www" / "icon-512.png"
 BETIK_KLASORU = Path(__file__).resolve().parent
 DIST = KOK / "dist" / "playable"
@@ -34,8 +39,6 @@ WEBP_ANAHTARLAR += ["an-timsah-%d" % i for i in range(1, 7)]
 WEBP_ANAHTARLAR += ["an-hayalet-suzul-%d" % i for i in range(1, 7)]
 WEBP_ANAHTARLAR += ["an-hayalet-puf-%d" % i for i in range(1, 7)]
 WEBP_ANAHTARLAR += ["hayalet-atici", "boss-TR", "hayalet-boss"]
-WEBP_ANAHTARLAR += ["k3-kinkin-0-%d" % i for i in range(1, 9)]
-WEBP_ANAHTARLAR += ["kart-kinkin"]
 WEBP_ANAHTARLAR += ["an-para-%d" % i for i in range(1, 7)]
 WEBP_ANAHTARLAR += ["an-elmas-%d" % i for i in range(1, 4)]
 WEBP_ANAHTARLAR += ["an-vurus-%d" % i for i in range(1, 4)]
@@ -87,6 +90,38 @@ def gorselleri_kopyala():
         kucuk.save(DIST / "gorsel" / "simge.png", optimize=True)
 
 
+def meshy_avci_kareleri():
+    import json
+    import re
+    metin = MESHY_KARE_JS.read_text(encoding="utf-8")
+    metin = metin[metin.index("const MESHY_ATLAS"):]  # aynı anahtar MESHY_KARE'de de var
+    m = re.search(r'^\s*"' + re.escape(MESHY_ATLAS_ANAHTAR) + r'": (\[.*\]),\s*$', metin, re.M)
+    if not m:
+        print("HATA: MESHY_ATLAS içinde " + MESHY_ATLAS_ANAHTAR + " yok")
+        sys.exit(1)
+    veri = json.loads(m.group(1))
+    resim_adi, satirlar = veri[0], veri[1]
+    kareler = satirlar[1]  # sağ-ön çapraz bakış (yüz görünür)
+    ust = max(k[5] for k in kareler)
+    alt = max(k[3] - k[5] for k in kareler)
+    yan = max(max(k[4], k[2] - k[4]) for k in kareler)
+    H = int(round(max(ust / AYAK_ORAN, ust + alt + 2)))
+    ayak_y = H * AYAK_ORAN
+    W = int(round(2 * yan + 4))
+    with Image.open(KAYNAK / (resim_adi + ".webp")) as ham:
+        atlas = ham.convert("RGBA")
+        for i, k in enumerate(kareler):
+            parca = atlas.crop((k[0], k[1], k[0] + k[2], k[1] + k[3]))
+            tuval = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            tuval.paste(parca, (int(round(W / 2 - k[4])), int(round(ayak_y - k[5]))), parca)
+            tuval.save(DIST / "gorsel" / ("avci-%d.webp" % i), "WEBP", quality=88, method=6)
+    atis = kareler[5]
+    # namlu: atış karesinde ayak noktasına göre, tuval yüksekliği birimiyle (oyun.js NAMLU_X/NAMLU_Y ile karşılaştırılır)
+    print("Meshy avcı: %d kare, tuval %dx%d, ayak %.2f, namlu x=%.3f y=%.3f (boy oranı)" % (
+        len(kareler), W, H, AYAK_ORAN, (atis[7] - atis[4]) / H, (atis[5] - atis[8]) / H))
+    return W / H
+
+
 def html_ve_js_kopyala():
     for ad in ("index.html", "oyun.js"):
         kaynak = BETIK_KLASORU / ad
@@ -109,6 +144,7 @@ def zip_uret():
 def main():
     temizle_ve_hazirla()
     gorselleri_kopyala()
+    meshy_avci_kareleri()
     html_ve_js_kopyala()
     adlar = zip_uret()
 

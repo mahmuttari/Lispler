@@ -48,8 +48,8 @@
   ANAHTARLAR.push('hayalet-atici');
   ANAHTARLAR.push('boss-TR');
   ANAHTARLAR.push('hayalet-boss');
-  for (i = 1; i <= 8; i++) ANAHTARLAR.push('k3-kinkin-0-' + i);
-  ANAHTARLAR.push('kart-kinkin');
+  // YAY329: avcı oyunun Meshy kare tablosundan (paketle.py kesip avci-0..5 yazar): 0 bekleme, 1-4 yürüyüş, 5 atış
+  for (i = 0; i <= 5; i++) ANAHTARLAR.push('avci-' + i);
   for (i = 1; i <= 6; i++) ANAHTARLAR.push('an-para-' + i);
   for (i = 1; i <= 3; i++) ANAHTARLAR.push('an-elmas-' + i);
   for (i = 1; i <= 3; i++) ANAHTARLAR.push('an-vurus-' + i);
@@ -197,6 +197,7 @@
     ctx.closePath();
   }
   function sY(worldY) { return worldY - O.kamera.y; }
+  var AVCI_AYAK = 0.96;
   function oyuncuBoy() { return sinirla(Math.min(G.w * 0.34, G.h * 0.18), 58, 360); }
   function hayaletBoy() { return sinirla(Math.min(G.w * 0.20, G.h * 0.115), 40, 230); }
   function bossBoy() { return sinirla(Math.min(G.w * 0.58, G.h * 0.32), 110, 420); }
@@ -419,8 +420,8 @@
     var p = O.oyuncu;
     var boy = oyuncuBoy();
     return {
-      x: p.x + p.yuz * boy * 0.22,
-      y: p.sy - boy * 0.56
+      x: p.x + p.yuz * boy * 0.30, // Meshy atış karesinin namlusu (paketle.py çıktısı: x 0,299, y 0,530)
+      y: p.sy - boy * 0.53
     };
   }
 
@@ -1082,28 +1083,24 @@
   }
 
   function oyuncuKare(hareket) {
-    if (O.oyuncu.namlu > 0) return O.oyuncu.geriTepme > 0.08 ? 7 : 8;
+    if (O.oyuncu.namlu > 0) return 5;
     if (hareket) {
       return 1 + (((Math.floor(O.oyuncu.yurume) % 4) + 4) % 4);
     }
-    return 5 + (Math.floor(O.saat / 0.55) % 2);
+    return 0;
   }
 
   function oyuncuCiz() {
     var p = O.oyuncu;
     var boy = oyuncuBoy();
-    var anahtar = 'k3-kinkin-0-' + oyuncuKare(p.yurume > 0);
+    var anahtar = 'avci-' + oyuncuKare(p.yurume > 0);
+    // Yedek: bekleme karesi.
+    if (!resimHazir(anahtar)) anahtar = 'avci-0';
     var im = GORSEL[anahtar];
-    var oran = (im && im.naturalWidth > 0 && im.naturalHeight > 0) ? im.naturalWidth / im.naturalHeight : 0.566;
-    // Yedek: kart-kinkin.
-    if (!resimHazir(anahtar)) {
-      anahtar = 'kart-kinkin';
-      im = GORSEL[anahtar];
-      oran = (im && im.naturalWidth > 0 && im.naturalHeight > 0) ? im.naturalWidth / im.naturalHeight : 1;
-    }
+    var oran = (im && im.naturalWidth > 0 && im.naturalHeight > 0) ? im.naturalWidth / im.naturalHeight : 0.86;
     var en = boy * oran;
     var geri = p.geriTepme > 0 ? boy * 0.03 : 0;
-    var bob = p.yurume > 0 ? Math.abs(Math.sin(O.saat * 14)) * boy * 0.04 : Math.sin(O.saat * 3) * boy * 0.01;
+    var bob = p.yurume > 0 ? Math.abs(Math.sin(O.saat * 14)) * boy * 0.012 : Math.sin(O.saat * 3) * boy * 0.01;
     var gozuken = !(p.olumsuz > 0 && Math.floor(p.olumsuz * 12) % 2 === 0);
     var x0 = p.x - p.yuz * geri;
 
@@ -1119,7 +1116,7 @@
     ctx.translate(x0, p.sy - bob);
     ctx.scale(p.yuz, 1);
     if (resimHazir(anahtar)) {
-      ctx.drawImage(GORSEL[anahtar], -en / 2, -boy, en, boy);
+      ctx.drawImage(GORSEL[anahtar], -en / 2, -boy * AVCI_AYAK, en, boy); // ayak noktası tuvalin %96'sında (paketle.py AYAK_ORAN)
     } else {
       ctx.fillStyle = '#7dd3fc';
       ctx.beginPath();

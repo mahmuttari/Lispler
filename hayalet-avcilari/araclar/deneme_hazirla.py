@@ -186,29 +186,10 @@ shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-sin
 _t = open(_ix, encoding='utf-8').read()
 if 'deneme-sinama.js' not in _t:
     open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="deneme-oto.js"></script>', '<script src="deneme-oto.js"></script>\n<script src="deneme-sinama.js"></script>', 1))
-# Artifact sürümü en çok 511 dosya taşır: denemede ElevenLabs oyun seslerinin (sfx/oyun) yalnız 1. sürümü kalır (-2 ... -12 hepsi silinir), ses-sentez.js
-# sürüm sayıları 1'e indirilir (oyunun kendisi 2-3 sürümü kullanır; deneme yalnız dinleme/akış içindir).
+# SES6 (5 Aralık 2026): denemede de BÜTÜN ses sürümleri çalar (kullanıcı "atışlarda her zaman çeşitli ses efektleri olsun");
+# eskiden dosya sınırı yüzünden yalnız 1. sürüm kalıyordu. Sesler aşağıda JS paketlerine gömülür, dosya sayısı artmaz.
 import re as _re
 _so = os.path.join(HEDEF, 'sfx', 'oyun')
-if os.path.isdir(_so):
-    # SES5: SES_SECIM'li adlarda (pickup, hit, kill) seçili ilk sürüm 1. sürümün yerine konur, denemedeki seçim [1] olur
-    _ss0 = os.path.join(HEDEF, 'ses-sentez.js'); _st0 = open(_ss0, encoding='utf-8').read()
-    _ms = _re.search(r'const SES_SECIM = \{([^}]*)\};', _st0)
-    if _ms:
-        for _ad, _liste in _re.findall(r'(\w+): \[([\d, ]+)\]', _ms.group(1)):
-            _ilk = int(_liste.split(',')[0])
-            for _uz in ('mp3', 'm4a'):
-                _kay = os.path.join(_so, f'{_ad}-{_ilk}.{_uz}')
-                if _ilk != 1 and os.path.exists(_kay): shutil.copy(_kay, os.path.join(_so, f'{_ad}-1.{_uz}'))
-        _st0 = _st0.replace(_ms.group(0), 'const SES_SECIM = {' + _re.sub(r'\[[\d, ]+\]', '[1]', _ms.group(1)) + '};', 1)
-        open(_ss0, 'w', encoding='utf-8').write(_st0)
-    for _f in os.listdir(_so):
-        if _re.search(r'-([2-9]|\d{2,})\.(mp3|m4a)$', _f): os.remove(os.path.join(_so, _f))
-    _ss = os.path.join(HEDEF, 'ses-sentez.js'); _st = open(_ss, encoding='utf-8').read()
-    _bas = _st.find('const SES_DOSYALARI'); _son = _st.find('};', _bas)
-    if _bas >= 0 and _son > _bas:
-        _st = _st[:_bas] + _re.sub(r'(\w+): ([2-9]|\d{2,})\b', r'\1: 1', _st[_bas:_son]) + _st[_son:]
-        open(_ss, 'w', encoding='utf-8').write(_st)
 # ARC1: tank sesleri (8 dosya) dosya sınırına sığmaz: tek bir JS paketine gömülür (window.SES_PAKET, görsel paketinin sonunda); ses-sentez.js
 # dosyaYukle() önce pakete bakar (data: adresi fetch ile okunur). Dosyalar silinir, ek dosya sayısı artmaz.
 # DNM 3.28.2 (5 Aralık 2026): SLS1 silah sesleri + KLK2 kalkan sesleriyle paket 537 dosyaya çıktı (sınır 511): artık sfx/oyun'daki BÜTÜN
@@ -216,13 +197,20 @@ if os.path.isdir(_so):
 if os.path.isdir(_so):
     _sp = {}
     for _f in sorted(os.listdir(_so)):
-        _m = _re.match(r'(.+-1)\.(mp3|m4a)$', _f)
+        _m = _re.match(r'(.+-\d+)\.(mp3|m4a)$', _f)
         if not _m: continue
         _sp[_m.group(1)] = 'data:audio/' + ('mpeg' if _m.group(2) == 'mp3' else 'mp4') + ';base64,' + base64.b64encode(open(os.path.join(_so, _f), 'rb').read()).decode()
         os.remove(os.path.join(_so, _f))
     if _sp:
-        with open(os.path.join(HEDEF, _en_kucuk_paket()), 'a') as _h:
-            _h.write('window.SES_PAKET=' + json.dumps(_sp, separators=(',', ':')) + ';\n')
+        # SES6: bütün sürümler (~10 MB) tek pakete sığmaz (artifact dosyası ≤ 16 MB): ~1,5 MB'lık parçalar en küçük pakete eklenir
+        _parca, _boy = {}, 0
+        def _yaz(_d):
+            with open(os.path.join(HEDEF, _en_kucuk_paket()), 'a') as _h:
+                _h.write('window.SES_PAKET=Object.assign(window.SES_PAKET||{},' + json.dumps(_d, separators=(',', ':')) + ');\n')
+        for _k, _v in _sp.items():
+            _parca[_k] = _v; _boy += len(_v)
+            if _boy > 1_500_000: _yaz(_parca); _parca, _boy = {}, 0
+        if _parca: _yaz(_parca)
         _ss = os.path.join(HEDEF, 'ses-sentez.js'); _st = open(_ss, encoding='utf-8').read()
         _m = _re.search(r'await fetch\((\"sfx/oyun/\" \+ ad \+ \"-\" \+ n \+ \"\.(?:mp3|m4a)\")\)', _st)
         assert _m, 'ses-sentez.js dosyaYukle fetch satırı değişmiş'

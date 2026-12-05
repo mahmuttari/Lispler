@@ -26,6 +26,13 @@
   yükleyip çözüyordu, süresi (~100-120 sn) takılma süresiyle örtüşüyor: artık ilk geçişte her sesin yalnız 3 sürümü
   (`ILK_SURUM`), kalanı o ses ilk çalınınca boşta sırayla. (3) Menü canlı önizleme döngüsü oyun sürerken (duraklatılmamışken)
   atlanır (offsetParent denetimi her karede yerleşim hesaplatıyordu, saniyede ~137 çağrı).
+- **Deneme:** `deneme_hazirla.py` artık bütün ses sürümlerini (842 dosya, ~10 MB) ~1,5 MB'lık parçalarla görsel paketlerine gömüyor
+  (eskiden yalnız 1. sürüm kalıyordu, denemede çeşitlilik duyulmuyordu). 466 dosya, en büyük paket 12,7 MB. Deneme sürüm 192
+  (36 dosya, 4 parti). Tarayıcıda: tank topu 10 atışta 9, su topu 10 atışta 10 farklı sürüm; sayfa hatası yok.
+- Sınama: ses6 (11), ulk2 (7), dunya-turu (47), ses-sentez (13), sls1 (16), klk2 (10), sfx2/3/4, arc1, arc6, ats1 (29), ats2 (15),
+  efs1, dil, denge, muzik (30) temiz. hrt1'de süre ölçümleri (D5 ≤ 400 ms, D21 kare oranı, B12) yük altında birkaç ms aşıyor;
+  aynı maddeler değişiklik öncesi commit'te (1deed0a) de aşıyor, değişiklikten kaynaklanmıyor.
+- MNM1 2. üretim (98ae701) ve TRK1 aksiyonlu 2. üretim (0cf5470) Mac penceresinden geldi, birleşti, denemede. Play'e hiçbir şey yüklenmedi.
 
 ## 5 Aralık 2026 (bulut) — BOT4 + TNK1: bot yana açılır; tank topu haşmetli, isabeti bomba; TRK1 müziği oyunda
 

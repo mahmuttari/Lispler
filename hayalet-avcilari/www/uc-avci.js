@@ -1187,11 +1187,23 @@ const _zeminKutu = new THREE.Box3();
 // gücüyle büyür (game.js tepmeGucu: baloncuk ~9°, bazuka ~18°). Zamanlama ciz()'dedir: atış anında kare 1 (tam yatma), sonra kare 0
 // (yarı yatma) daha uzun kalır, en sonda nişan duruşuna döner.
 function govdeTepmesi(rig, rec) {
-  if (!(rec > 0.01) || rig.tepYakin || !rig.govde) return;
-  const g = typeof tepmeGucu === "function" ? tepmeGucu(rig.tepGun || "") : 0.25;
-  const yat = (0.12 + 0.2 * Math.min(1, g)) * rec;
-  rig.govde.rotation.x -= yat;
-  if (rig.bas) rig.bas.rotation.x += yat * 0.35;
+  // Birikme olmasın: eklemi bu karede kimse yeniden kurmadıysa (kod iskeletinde baş, klipte olmayan eklem) önceki tepme payı geri alınır.
+  // Yoksa her atış karesinde açı birikir; sınır kutusu, ölçek ve pişmiş atış duruşunun namlu ucu kayar (NML1 uzak oyuncu, 5 Aralık).
+  const ekle = (j, ad, pay) => {
+    if (!j) return;
+    const t = rig._tep || (rig._tep = {});
+    const o = t[ad];
+    if (o && j.rotation.x === o.son) j.rotation.x -= o.pay;
+    j.rotation.x += pay;
+    t[ad] = { pay, son: j.rotation.x };
+  };
+  let yat = 0;
+  if (rec > 0.01 && !rig.tepYakin && rig.govde) {
+    const g = typeof tepmeGucu === "function" ? tepmeGucu(rig.tepGun || "") : 0.25;
+    yat = (0.12 + 0.2 * Math.min(1, g)) * rec;
+  }
+  ekle(rig.govde, "govde", -yat);
+  ekle(rig.bas, "bas", yat * 0.35);
 }
 const TEPME_ANI_MS = 70, TEPME_TOPLAN_MS = 290; // TPM2: tam yatma süresi; yarı yatmadan nişana dönüş anı
 // Klipli iskelette sabit ölçek ve zemin için dinlenme duruşunun (boşta kare 0) ölçüleri: yön ve nişan başına bir kez.
@@ -2517,12 +2529,12 @@ const api = {
       };
     },
     // TPM2: gövde tepmesi sınaması: iskelet eklemlerine rec kadar yatma uygulanınca gövde/baş/bacak açıları; atış duruşunun resmi
-    tepmeEklem: (charKey, costumeIdx, gunKey, rec) => {
+    tepmeEklem: (charKey, costumeIdx, gunKey, rec, tekrar) => {
       avciGlbYukle(charKey, costumeIdx || 0); // model gelmediyse yüklemeyi başlatır (null döner, çağıran bekler)
       const rig = rigAl(charKey, costumeIdx || 0, gunKey || "");
       if (!rig) return null;
       for (const j of [rig.govde, rig.bas, rig.bacakSag, rig.bacakSol, rig.kalca]) j && j.rotation.set(0, 0, 0);
-      govdeTepmesi(rig, rec);
+      for (let i = 0; i < (tekrar || 1); i++) govdeTepmesi(rig, rec); // tekrar: eklemler kurulmadan art arda (birikme olmamalı)
       const r = (j) => j ? [j.rotation.x, j.rotation.y, j.rotation.z] : null;
       return { govde: r(rig.govde), bas: r(rig.bas), bacakSag: r(rig.bacakSag), bacakSol: r(rig.bacakSol), kalca: r(rig.kalca), kalcaPos: rig.kalca ? [rig.kalca.position.x, rig.kalca.position.y, rig.kalca.position.z] : null };
     },

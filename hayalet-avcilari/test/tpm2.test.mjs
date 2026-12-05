@@ -29,11 +29,12 @@ try {
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(`http://127.0.0.1:${sunucu.address().port}/index.html`, { waitUntil: 'load' });
   await p.waitForFunction(() => window.UcAvci && window.UcAvci.hazir && window.UcAvci._test && typeof startGame === 'function', null, { timeout: 40000 });
-  await p.waitForFunction(() => ['kinkin', 'veryi', 'sercin'].every((k) => UcAvci._test.tepmeEklem(k, 0, '', 0)), null, { timeout: 60000 });
+  await p.waitForFunction(() => ['kinkin', 'veryi', 'sercin', 'ponko'].every((k) => UcAvci._test.tepmeEklem(k, 0, '', 0)), null, { timeout: 60000 });
 
   const e = await p.evaluate(() => {
     const T = UcAvci._test, o = {};
     for (const [k, g] of [['kinkin', 'baloncuk'], ['kinkin', 'bazuka'], ['kinkin', ''], ['veryi', ''], ['veryi', 'lazer'], ['sercin', 'bazuka']]) o[k + '|' + g] = { tam: T.tepmeEklem(k, 0, g, 1), yari: T.tepmeEklem(k, 0, g, 0.45), sifir: T.tepmeEklem(k, 0, g, 0) };
+    for (const k of ['ponko', 'sercin']) o['tekrar|' + k] = { bir: T.tepmeEklem(k, 0, '', 1), elli: T.tepmeEklem(k, 0, '', 1, 50) };
     return o;
   });
   const yat = (x) => -x.govde[0];
@@ -55,6 +56,15 @@ try {
   });
   sina('kod klipsiz (Meshy) avcıda da gövde yatar, bacaklar dönmez', () => {
     const a = e['sercin|bazuka']; assert.ok(yat(a.tam) > 0.25); for (const j of ['bacakSag', 'bacakSol']) assert.deepEqual(a.tam[j].map((v) => Math.round(v * 1e6)), [0, 0, 0], j);
+  });
+  // NML1 uzak oyuncu (5 Aralık): baş kod iskeletinde her karede yeniden kurulmuyordu; tepme açısı her atışta birikip pişmiş atış duruşunun
+  // ölçeğini ve namlu ucunu 15 px'e kadar kaydırıyordu. Eklemler kurulmadan 50 kez art arda uygulanan tepme, tek tepme kadar kalmalı.
+  sina('tepme art arda uygulanınca birikmez (baş ve gövde, 50 kare)', () => {
+    for (const k of ['ponko', 'sercin']) {
+      const a = e['tekrar|' + k];
+      assert.ok(Math.abs(a.elli.bas[0] - a.bir.bas[0]) < 1e-9, `${k} baş ${a.bir.bas[0]} → ${a.elli.bas[0]}`);
+      assert.ok(Math.abs(a.elli.govde[0] - a.bir.govde[0]) < 1e-9, `${k} gövde ${a.bir.govde[0]} → ${a.elli.govde[0]}`);
+    }
   });
   sina('Veryi çekiçle (yakın dövüş, yay çizen vuruş) gövdesi yatmaz; silah takınca yatar', () => {
     assert.ok(Math.abs(yat(e['veryi|'].tam)) < 1e-9); assert.ok(yat(e['veryi|lazer'].tam) > 0.1);

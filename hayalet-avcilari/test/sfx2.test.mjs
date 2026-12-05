@@ -86,6 +86,7 @@ try {
   // ---- dosyalar yüklenir ve çalma yolu dosyayı seçer ----
   const p = await sayfa(false);
   await p.evaluate(() => audio.sesDosyalariYukle());
+  await p.evaluate(() => Promise.all(Object.keys(window.SES_DOSYA_SURUM).map((ad) => audio.silahHazirla(ad)))); // SLS1: silah sesleri tembel yüklenir
   const d = await p.evaluate((MUZIK) => {
     const adlar = window.SES_ADLARI, eksik = [], kisa = [];
     let toplam = 0;

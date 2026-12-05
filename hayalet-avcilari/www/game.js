@@ -1783,6 +1783,7 @@ function equipGun(key) {
   save.equippedGun = (key && GUNS[key] && save.ownedGuns[key]) ? key : "";
   persistSave();
   if (game.player) game.player.gun = save.equippedGun;
+  if (typeof audio !== "undefined" && audio.silahHazirla) audio.silahHazirla(save.equippedGun || (game.player && game.player.charKey) || save.selectedChar); // SLS1: yeni silahın sesleri önceden yüklenir
 }
 
 const _gunIconCache = {};
@@ -7562,6 +7563,7 @@ function* startGameAdim(secenek, parcali) {
     gun: equippedGun(),
     botTargetUntil: 0,
   };
+  if (typeof audio !== "undefined" && audio.silahHazirla) audio.silahHazirla(game.player.gun || game.player.charKey); // SLS1: oyuncunun silah sesleri (10 sürüm) açılışta tembel yüklenir
   game.healTimer = 0;
   game.pulseTimer = 0;
   // Oyuncu duvar/su içinde kalmasın
@@ -10020,7 +10022,7 @@ function fireProjectile(target) {
   tepmeVer(game.player, baseAng, tepmeGucu(game.player.gun, sup, yildizBuyuk)); // TPM1: silahın gücüne göre geri tepme
   // Takılı envanter silahı varsa sesine anahtarı verilir; yoksa eski çağrı aynen kalır
   const _aeSilah = typeof equippedGun === "function" ? equippedGun() : "";
-  if (_aeSilah) audio.fire(_aeSilah); else audio.fire();
+  audio.fire(_aeSilah || game.player.charKey); // SLS1: her silahın (karakter ana silahı ya da envanter silahı) kendi ses kümesi
   if (sup && typeof superSes === "function") superSes(sup); // SLH3: süper atış sesi (12 efekt, tür ve kademeye göre)
 }
 
@@ -11830,7 +11832,7 @@ function setVolume(cat, valStr) {
   const now = performance.now();
   if (!audio._lastPreview || now - audio._lastPreview > 200) {
     audio._lastPreview = now;
-    if (cat === "fire") audio.fire();
+    if (cat === "fire") audio.fire(typeof equippedGun === "function" && equippedGun() || (typeof game !== "undefined" && game && game.player ? game.player.charKey : save.selectedChar));
     else if (cat === "ghost") audio.bigGhost();
     else audio.pickup();
   }

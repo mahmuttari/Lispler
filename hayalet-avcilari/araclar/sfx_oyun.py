@@ -5,14 +5,15 @@
 #   python3 araclar/sfx_oyun.py [ad ...]        → www/sfx/oyun/<ad>-<n>.m4a (mevcut dosyaya dokunmaz)
 #   python3 araclar/sfx_oyun.py --yeniden ad-n  → o dosyayı yeniden üretir (ör. bomba-1)
 #   python3 araclar/sfx_oyun.py --duzelt ad-n alt üst sıkıştırma → kredi harcamadan yerel süzgeç + yumuşak sıkıştırma (SFX4)
+#   python3 araclar/sfx_oyun.py --esitle -15 ad ... → kredisiz rms düzey eşitleme + yumuşak sınırlayıcı (SLS1)
 #   python3 araclar/sfx_oyun.py --olc           → yalnız ölçüm (kredi harcamaz), kaydı günceller
 # Her dosya: baştaki sessizlik kırpılır, en fazla KES sn, son 60 ms yumuşar, mono, tepe 0,7'ye normalize (sentez tamponlarıyla
 # aynı düzey; karışım SES_HACIM ile yapılır), AAC 64k. Kayıt: araclar/sfx-oyun-kayit.json (istem, sürüm, ölçüm, kredi).
 import json, os, subprocess, sys, tempfile, time, urllib.request
 import numpy as np
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CIKTI = os.path.join(KOK, 'www', 'sfx', 'oyun')
-KAYIT = os.path.join(KOK, 'araclar', 'sfx-oyun-kayit.json')
+CIKTI = os.environ.get('SFX_CIKTI') or os.path.join(KOK, 'www', 'sfx', 'oyun')  # SLS1: hazırlık klasörü ortam değişkeniyle verilebilir
+KAYIT = os.environ.get('SFX_KAYIT') or os.path.join(KOK, 'araclar', 'sfx-oyun-kayit.json')
 SR = 44100
 ORTAK = ', short clean game sound effect for a cute cozy cartoon kids game, friendly, not scary, no music, no voice'
 # Başka araçla üretilen dosyalar (kullanıcı, 3 Aralık 2026: kaybetme müziği Suno'dan): kayıtları korunur, bu betik onları
@@ -482,6 +483,211 @@ EK = {
 }
 for _ad, (_d, _kes, _ist) in EK.items():
     S[_ad][1].extend((_d, _kes, _p) for _p in _ist)
+# SLS1 (5 Aralık 2026): kullanıcı "bir 'vurj' gibi atış sesi bütün silahlarda çıkıyor, baskın, güzel değil; her silahın kendi sesi olsun,
+# rastgele, en az 10 farklı tonda" dedi. Kök neden: 12 karakterin ana silahı ve 3 efsane silah ortak 'fire' kümesini çalıyordu (içinde
+# hışırtılı, tıslamalı, hava süpürmesi gibi sürümler vardı); 'yildiz' silahı altın-yıldız toplama sesine yönleniyordu; fireBazuka'nın
+# 3-10. sürümleri timsah sıçraması istemleriyle üretilmişti. Çözüm: her silaha kendi 10 sürümlü kümesi (grup 'd': silah seçilince
+# tembel yüklenir), bozuk kümeler (lazer, yeşil, saçmalı, bazuka, balon 8/10) yeniden üretilir. Her istem tonal/yumuşak: tıslama yok.
+SLS1_SON = ', soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise'
+SLS1_YENI = {
+ 'fireKinkin': (0.30, [  # Enerji Tabancası
+   'a soft round energy pew, warm sine blip dropping in pitch',
+   'a bouncy rubbery boing zap, cute toy blaster',
+   'a gentle marimba plink pew, wooden mallet tone',
+   'a tiny retro chiptune blip shot, soft square wave',
+   'a glassy ping shot, small crystal tick with a short ring',
+   'a plucky synth bass bloop shot, round and low',
+   'a toy ukulele pluck pew, cute string blip',
+   'a squishy spring doing shot, playful',
+   'a soft electric spark pop, mellow and rounded',
+   'a xylophone tick with a tiny magic sparkle tail']),
+ 'fireVeryi': (0.40, [  # Dev Savaş Çekici
+   'a big soft wooden mallet bonk, deep round thud',
+   'a chunky toy hammer smash on a drum, tok boom',
+   'a rubber mallet boing thump, comical heavy swing',
+   'a deep cartoon anvil clonk, muffled metal bong',
+   'a stone hammer thud with a small pebble clack',
+   'a soft gong bong hit, round and warm',
+   'a padded giant fist thump, dull and heavy',
+   'a wood block double knock tok tok with a low thud',
+   'a bass marimba whomp, big wooden note',
+   'a thick cardboard tube whack with a boing']),
+ 'fireKornet': (0.35, [  # Kristal Asa
+   'a glassy crystal chime ting, magic wand shot',
+   'a soft glockenspiel two note sparkle pling',
+   'a crystal wine glass ping with a quick shimmer',
+   'a celesta twinkle blip, tiny music box note',
+   'a harp pluck with a sparkle tail, magical',
+   'a tiny tubular bell bing, warm',
+   'a magical bubble pop with a bell tone',
+   'a vibraphone tap ding with a soft tremolo',
+   'a kalimba pluck sparkle, thumb piano note',
+   'a fairy bell tinkle, three tiny notes rising fast']),
+ 'fireMark': (0.30, [  # Kompakt Arbalet
+   'a small crossbow thwack with a short twang',
+   'a rubber band snap and a wooden click',
+   'a soft bowstring pluck twang, rounded',
+   'a toy crossbow trigger click and a muted boing',
+   'a tight wooden clack and a thin short zing',
+   'a low guitar string pluck thunk, quick',
+   'a springy ruler twang on a desk',
+   'a bamboo snap tok with a tiny ring',
+   'a double bass string pluck thump',
+   'a cork pop thwip with a light twang']),
+ 'fireKent': (0.30, [  # Gölge Hançeri (üçlü)
+   'three quick tiny soft thip thip thip knife throws, muffled',
+   'a soft stealthy tick tick tick, little wooden taps',
+   'a trio of tiny metal tings, toy ninja stars lightly tapping',
+   'a soft triple pizzicato pluck, quick',
+   'a muted stab thud with a tiny shing ring',
+   'three small felt drum ticks, rolling',
+   'a quick triplet of kalimba notes, mysterious but cute',
+   'a short low pizzicato double bass stab with a ting',
+   'a soft castanet triple click',
+   'a cute woodblock triple tick, descending']),
+ 'firePonko': (0.30, [  # Kovboy Tabancası
+   'a cartoon cap gun pop, small crisp bang',
+   'a toy cowboy pistol pow, soft round bang with a tiny echo',
+   'a cork gun pop, hollow round thock',
+   'a western banjo pluck twang bang',
+   'a snare drum rim tick, quick and tight',
+   'a bouncy bubble wrap pop, single pop',
+   'a wooden clap bang, cartoon sheriff gun',
+   'a deep round pop like a toy cannon bang, low',
+   'a toy revolver click and pop with a short ricochet ping',
+   'a soft party popper pop with a tiny confetti rustle']),
+ 'fireGul': (0.35, [  # Kraliyet Yayı (çift ok)
+   'a royal harp string pluck twang, golden bow shot',
+   'a gentle bow string thum with a short bell ring',
+   'a lute pluck twang, medieval, soft',
+   'a kanun like plucked string pling, quick',
+   'a soft arrow twang with two tiny strings plucked together',
+   'a low cello pizzicato twang, warm',
+   'a double harp pluck, two quick notes, regal',
+   'a zither twang pling, bright but soft',
+   'a violin pizzicato pluck with a sparkle',
+   'a guitar harmonic pluck, glassy chime twang']),
+ 'fireRani': (0.30, [  # Taş Sapan
+   'a rubber slingshot thwip snap, bouncy',
+   'a rubber band boing release, springy',
+   'a leather sling snap and a small pebble tok',
+   'a stretchy elastic twang, rounded boing',
+   'a pebble plop and a rubbery snap',
+   'a jaw harp boing spring release',
+   'a small stone thunk with a wood tok',
+   'a springy door stopper boing, cartoon',
+   'a slide whistle upward blip with a snap, very short',
+   'a bouncing rubber ball tok boing']),
+ 'fireBeti': (0.30, [  # Lolipop Asası
+   'a candy sparkle pop, sugary little ding',
+   'a music box note, sweet tinkle shot',
+   'a soft bubblegum pop, round and cute',
+   'a tiny sleigh bell jingle, short',
+   'a toy piano plink, candy shop',
+   'a glittery candy crunch pop with a bell',
+   'a cotton candy marimba pluck, three quick rising notes',
+   'a tiny ukulele strum, happy and sweet',
+   'a rubber duck squeak pop, very short and gentle',
+   'a sweet sugar bell ding with a tiny soft thump']),
+ 'fireFanatik': (0.30, [  # Nunçaku (çift)
+   'two quick wooden clacks, clack clack, bamboo sticks',
+   'a wood block double tok tok, hollow',
+   'a pair of drumsticks tapping, tick tock',
+   'two bamboo knocks with a soft low thud',
+   'a xylophone double tap, tok tok rising',
+   'a coconut shell clop clop, cute',
+   'a wooden spoon tapping a pot, double tonk',
+   'a pair of claves, crisp double click, warm',
+   'a marimba double mallet bonk, low and round',
+   'a soft castanet double clack']),
+ 'fireSilsen': (0.35, [  # Çiçekli Bayrak Asa
+   'a soft flower bloom plink, marimba pluck with a gentle sparkle',
+   'a little harp glissando blossom, three quick notes up',
+   'a tiny wind chime tinkle, mellow',
+   'a soft pizzicato pluck with a happy chime',
+   'a gentle bell tree ting with a soft cloth flap',
+   'a kalimba bloom, two soft notes up',
+   'a water drop plink, round and gentle',
+   'a ukulele pluck with a tiny giggle sparkle',
+   'a vibraphone soft note with a sparkle tail, spring garden',
+   'a bright bubble and bell pop, happy bloom']),
+ 'fireSercin': (0.30, [  # Kanat Tüyleri
+   'a soft harp flutter, two quick plucked notes like feather wings',
+   'a gentle tweet chirp of a tiny bird, cute and short',
+   'a soft cotton pillow pat with a bell sparkle',
+   'a soft quick kalimba flutter, three tiny notes',
+   'a hummingbird like quick wobbly tweet blip',
+   'a gentle celesta flutter, feather light',
+   'a soft felt piano note with a sparkle, dreamy',
+   'a light triangle tap ting with a soft pluck',
+   'a small music box flutter run, four quick notes',
+   'a baby chick peep and a soft pop']),
+ 'fireYildiz': (0.35, [  # Yıldız Tüfeği
+   'a twinkling star ting ling, bright bell pair',
+   'a glockenspiel star blip with a sparkle tail, magical',
+   'a sparkly chime swirl with a soft pop',
+   'a celesta two note twinkle, rising',
+   'a magic wand tap with starlight shimmer, warm',
+   'a soft triangle ting and a pluck',
+   'a toy star wand boing with a bell',
+   'a bright vibraphone ping with a shimmer tail',
+   'a tiny three note twinkle, quick and sweet',
+   'a crystal bell pop with fairy dust sparkle']),
+ 'fireEjder': (0.45, [  # Ejder Nefesi
+   'a cute baby dragon roar blast, short warm rawr, friendly',
+   'a warm low fwump fireball, soft round whomp',
+   'a baby dragon sneeze with a spark pop',
+   'a bassy soft drum thump with a crackle spark, flame burst',
+   'a cute dragon growl with a lava bubble plop',
+   'a low marimba boom with a warm fireplace pop',
+   'a bubbling fire ball bloop, round and warm',
+   'a toy dragon squeak roar, funny and cute',
+   'a fiery crackle pop with a rounded low thump',
+   'a deep gentle cartoon blast, warm and round with a tiny ember crackle']),
+ 'fireGokkusagi': (0.40, [  # Gökkuşağı Işını
+   'a rainbow rising glissando, bright sparkling blip, warm',
+   'a colorful harp sweep up with a pop',
+   'a rising xylophone run of five notes, quick',
+   'a happy synth arpeggio zap, soft chiptune rainbow',
+   'a glockenspiel sweep with a shimmer',
+   'a slide whistle up with a sparkle pop, cartoon',
+   'a rainbow marimba cascade, quick and bright',
+   'a magical bell run up, then a soft pop',
+   'a smooth rising pew with bell tones',
+   'a sparkling kalimba run, rainbow bubbles']),
+}
+# Var olan kümelerin yeniden yazılan sürümleri: ad: (kes, {sürüm_no: istem})
+SLS1_DEGIS = {
+ 'fireBaloncuk': (0.35, {8: 'a soft round bubble pop with a gentle marimba tone', 10: 'a squishy water drop bloop, rounded pop'}),
+ 'fireLazer': (0.35, {1: 'a short bright laser pew, smooth falling sine zap, rounded, warm',
+   2: 'a toy ray gun zap, soft descending blip with a ping', 3: 'a cute sci-fi blaster pew, fat low mid synth, quick',
+   4: 'a double quick pew pew, soft and tonal', 5: 'a retro arcade laser, soft falling square blip',
+   6: 'a glassy electric ping zap, short and round', 7: 'a wobbly vibrato toy laser, mellow',
+   8: 'a rising pew with a bell tone, smooth', 9: 'a plucky synth laser shot, bass forward',
+   10: 'a bouncy boing laser, cartoon spring zap'}),
+ 'fireYesil': (0.40, {1: 'two quick wet slime plops, squelch squelch, round', 2: 'a thick gooey double blorp, low and juicy',
+   3: 'a squeaky squishy double pop, high but soft', 4: 'a bubbling green goo spit, blorp blorp',
+   5: 'a rubbery double boing slime shot', 6: 'two sticky splat pops, one high one low',
+   8: 'two jelly wobble thumps, boing boing', 9: 'a double plastic bottle pop, tok tok, rounded',
+   10: 'a pair of soft marimba bloops with a wet pop'}),
+ 'firePompali': (0.45, {1: 'a short chunky cartoon pop boom, round low thump, not violent', 2: 'a deep toy cannon thump with a cork pop',
+   3: 'a snappy drum boom with a tiny rattle of beads', 4: 'a woody boom and a click clack, toy shotgun',
+   5: 'a confetti cannon pop with a thud', 6: 'a bass drum thump with a bouncy spring tail',
+   7: 'a rubber boom with a tiny coin rattle', 8: 'a soft bongo slap boom, round',
+   9: 'a muffled cartoon blast with a short echo, low and warm', 10: 'a cushioned pillow thud boom with a tiny sparkle pop'}),
+ 'fireBazuka': (0.55, {1: 'a deep round cartoon thump launch, big soft boom', 2: 'a giant toy cannon cork pop, deep thoomp',
+   3: 'a bass drum hit with a rising pop', 4: 'a big bouncy rubber boing boom',
+   5: 'a deep marimba bass whomp with a soft pop', 6: 'a deep timpani thump with a soft boing',
+   7: 'a chunky pneumatic thump pop, round', 8: 'a low gong bonk with a soft thud',
+   9: 'a big wooden barrel thump, hollow boom', 10: 'a deep sub bass bloop launch, round and cute'}),
+}
+for _ad, (_kes, _l) in SLS1_YENI.items():
+    S[_ad] = ('d', [(0.5, _kes, _p + SLS1_SON) for _p in _l])
+for _ad, (_kes, _d) in SLS1_DEGIS.items():
+    _u = S[_ad][1]
+    for _n, _p in _d.items():
+        _u[_n - 1] = (0.5 if _ad != 'fireBazuka' else 1.0, _kes, _p + SLS1_SON)
+
 # SFX4: damage ve gem sık çalar: yükleme sırasında 'a' grubuna alınır
 for _ad in ('damage', 'gem'):
     S[_ad] = ('a', S[_ad][1])
@@ -597,8 +803,13 @@ def olc(yol):
     ilk = int(np.argmax(np.abs(x) > tepe * 0.03))
     sp = np.abs(np.fft.rfft(x * np.hanning(len(x))))
     baskin = float(np.fft.rfftfreq(len(x), 1 / SR)[int(np.argmax(sp[1:])) + 1])
+    fr = np.fft.rfftfreq(len(x), 1 / SR)
+    sp1 = sp + 1e-9
+    merkez = float((sp1 * fr).sum() / sp1.sum())      # SLS1: spektral ağırlık merkezi (tizlik)
+    duzluk = float(np.exp(np.log(sp1).mean()) / sp1.mean())  # SLS1: spektral düzlük (1'e yakın = gürültü/tıslama, 0'a yakın = tonal)
     return {'sure': round(len(x) / SR, 3), 'tepe': round(tepe, 3), 'rms_db': round(float(20 * np.log10(max(rms, 1e-9))), 1),
-            'bas_sessizlik_ms': round(ilk / SR * 1000, 1), 'baskin_hz': round(baskin), 'bayt': os.path.getsize(yol)}
+            'bas_sessizlik_ms': round(ilk / SR * 1000, 1), 'baskin_hz': round(baskin), 'bayt': os.path.getsize(yol),
+            'merkez_hz': round(merkez), 'duzluk': round(duzluk, 3)}
 
 
 def kayit_oku():
@@ -645,6 +856,27 @@ def duzelt(dosya, alt, ust, sk):
     return f'FFT süzgeci alt={alt} üst={ust}, yumuşak sıkıştırma {sk}'
 
 
+def esitle(dosya, hedef_db=-15.0, sinir=0.62):
+    """SLS1: ses düzeyi eşitleme (kredisiz): 90 Hz altı (telefon hoparlörü çalamaz) süzülür, rms hedef_db'ye getirilir, tepeler yumuşak
+    sınırlayıcıyla (tanh) bükülür; AAC kodla-çöz sonrası tepe 0,85'i aşarsa kazanç düşürülüp yeniden kodlanır.
+    ElevenLabs sürümleri arasında 15 dB'ye varan düzey farkı vardı (biri kulak patlatır, biri duyulmaz)."""
+    yol = os.path.join(CIKTI, dosya + '.m4a')
+    x = coz(yol)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    x = np.fft.irfft(np.fft.rfft(x) * np.clip((f - 60) / 30, 0, 1), len(x)).astype(np.float32)
+    rms = float(np.sqrt(np.mean(x ** 2)))
+    x = x * (10 ** (hedef_db / 20) / max(rms, 1e-6))
+    x = sinir * np.tanh(x / sinir)
+    x = x - float(np.mean(x))
+    for _ in range(5):
+        yaz_m4a_ham(x.astype(np.float32), yol)
+        tepe = float(np.max(np.abs(coz(yol))))
+        if tepe <= 0.85:
+            break
+        x = x * (0.8 / tepe)
+    return f'90 Hz altı süzüldü, rms {hedef_db} dB hedefli düzey eşitleme, yumuşak sınırlayıcı {sinir}'
+
+
 def main():
     arg = sys.argv[1:]
     yeniden = set()
@@ -652,7 +884,22 @@ def main():
     if arg and arg[0] == '--yeniden':
         yeniden = set(arg[1:]); arg = []
     elif arg and arg[0] == '--olc':
-        yalniz_olc = True; arg = []
+        yalniz_olc = True; arg = arg[1:]  # SLS1: ad verilirse yalnız o adların ölçümü
+    elif arg and arg[0] == '--esitle':
+        hedef = float(arg[1]); adlar_e = arg[2:]
+        k = kayit_oku(); kayit_yaz(k)
+        for ad in adlar_e:
+            for i in range(len(S[ad][1])):
+                dosya = f'{ad}-{i + 1}'
+                if not os.path.exists(os.path.join(CIKTI, dosya + '.m4a')):
+                    continue
+                not_ = esitle(dosya, hedef)
+                k['sesler'][ad]['surumler'][i]['olcum'] = olc(os.path.join(CIKTI, dosya + '.m4a'))
+                k['sesler'][ad]['surumler'][i]['yerel_duzeltme'] = not_
+                print(dosya, k['sesler'][ad]['surumler'][i]['olcum'])
+        json.dump(k, open(KAYIT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        open(KAYIT, 'a').write('\n')
+        return
     elif arg and arg[0] == '--duzelt':
         dosya, alt, ust, sk = arg[1], float(arg[2]), float(arg[3]), float(arg[4])
         ad, n = dosya.rsplit('-', 1)
@@ -705,4 +952,5 @@ def main():
     open(KAYIT, 'a').write('\n')
 
 
-main()
+if __name__ == '__main__':
+    main()

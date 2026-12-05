@@ -31,6 +31,8 @@ const BEKLENEN = {
   bombaDus: 0.60, hAtis: 0.25, bossAtis: 0.35, // SFX3
   superEnerji: 0.30, superYildirim: 0.50, superYay: 0.30, superOk: 0.50, superKristal: 0.35, superKristalYagmur: 0.55, superSekme: 0.25, superSekmeBuyuk: 0.45, // SLH3
   superSok: 0.35, superSokBuyuk: 0.55, superPatla: 0.35, superPatlaBuyuk: 0.55,
+  fireKinkin: 0.12, fireVeryi: 0.18, fireKornet: 0.20, fireMark: 0.10, fireKent: 0.08, firePonko: 0.09, fireGul: 0.20, fireRani: 0.08, // SLS1
+  fireBeti: 0.12, fireFanatik: 0.07, fireSilsen: 0.14, fireSercin: 0.12, fireYildiz: 0.16, fireEjder: 0.22, fireGokkusagi: 0.18,
   aracAtis: 0.45, aracVurus: 0.35, aracAlarm: 0.50, aracBin: 0.25, aracIn: 0.25, aracInfilak: 1.6, // ARC1
 };
 

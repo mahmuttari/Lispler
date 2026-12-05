@@ -110,3 +110,11 @@ Sıra: **timsah**, kedi, kopek, kus. Adımlar karakterlerle aynı, şu farklarla
 - **Değerlendir:** yüz paftadaki gibi büyük, parlak, simetrik gözlü; renkler paftayla aynı; bacaklar ayrık (timsah, kedi, köpek dörder bacak).
 - **Kaydet:** `gorsel/hammeshy/hayvan-<kod>.glb` (ör. `hayvan-timsah.glb`), DURUM.md'ye satır.
 - **Bütçe:** hayvan başına en çok 2 deneme (60 kredi); 4 hayvan en çok 240 kredi. Kalan kredi yetmezse dur ve kullanıcıya sor.
+
+## Dünya Turu ülke botları: Meshy'de YAPILMAZ (kullanıcı kararı "A", 5 Aralık 2026)
+
+- 51 ülke × 30 kredi = 1.530 kredi gerekiyordu, kalan 520. Kullanıcı kredisiz yolu seçti: gövde Bot'un tek Meshy modeli
+  (`www/model/avci-bot.glb`) kalır; her ülkenin aksesuarı ve rengi oyun kodunda bu modelin üstüne takılır/boyanır.
+- İş bulut oturumunda (oyun kodu). Veri: `6de059cd^` sürümündeki `www/uc-ulke-bot.js` (`ULKE_BOT`: ton + 1–3 aksesuar öğesi),
+  `gorsel/ULKEKARAKTER-SARTNAME.md` "Ülke tablosu"; görsel referans `6de059cd^:hayalet-avcilari/www/gorsel/bot-<kod>.webp`.
+- Bu pencere (yerel Meshy oturumu) ülke botu için pafta ya da Meshy modeli üretmez.

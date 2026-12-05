@@ -161,6 +161,13 @@ const ARAC_KOPRU_DUVAR_R = 8;
 // görünüyordu. Yerdeki araç yatay geçit köprüsünde merkez çizgisinin en az ARAC_KOPRU_KUZEY px güneyinde kalır
 // (güney sınırı olduğu gibi); köprü ağzı hunisi aracı merkezin ARAC_KOPRU_ORTA px güneyine yöneltir, düz giren takılmaz.
 const ARAC_KOPRU_KUZEY = 6, ARAC_KOPRU_ORTA = 12;
+// ROB2: robotun yürüyüşü modelden ölçülür (www/model/arac-robot.glb): kalça pivotu yerden 25,5 model birimi yukarıda (bacak_s/d düğümü, y = 25,5; taban y ≈ 0),
+// bacak kalçadan döner (rotation.z, ±genlik). Ayak yere basarken gövdeye göre kalça açısıyla L·sin(açı) kadar geri kayar: bir adımda (bir bacağın basma evresi)
+// ayağın ileri-geri yolu 2·L·sin(genlik) model birimi. Evre (adimFaz) her adımda 1 artar: gidilen yol / adım uzunluğu (px = model birimi × tür ölçeği).
+// Bu yüzden her hızda "attığı adım = gidilen yol"; genlik hıza bağlı değil (yavaşken aynı yolda daha çok adım görünmez). Duruşta bacak durus sn'de nötre döner.
+// kaldir: salınım (havadaki) bacağın kalça yüksekliğinden kalktığı en çok model birimi (yerde sürünmesin).
+const ARAC_ROBOT_YURUYUS = { kalca: 25.5, genlik: 0.55, kaldir: 2.0, durus: 0.15 };
+function aracRobotAdimPx(olcek) { return 2 * ARAC_ROBOT_YURUYUS.kalca * Math.sin(ARAC_ROBOT_YURUYUS.genlik) * olcek; }
 // tr (isteğe bağlı): araç türü satırı; verilmezse tank kuralı. ARC6: ucar = yalnız dünya sınırı; hover su/lav, robot diken geçer.
 function aracYuruyebilir(x, y, r, tr) {
   if (typeof game === "undefined" || !game.worldW) return false;
@@ -185,6 +192,26 @@ function aracYuruyebilir(x, y, r, tr) {
   if (E.diken && typeof collidesSpikes === "function" && collidesSpikes(x, y, r)) return false;
   if (E.kopruYan && typeof kopruYanEngel === "function" && kopruYanEngel(x, y, r)) return false;
   return true;
+}
+// KPR4: yer aracının engele işaretli uzaklığı (kayarakYuru için; collidesX ile aynı kurallar). Köprüde su sayılmaz, duvar küçük yarıçapla
+// ölçülür (aracYuruyebilir ile aynı); r - yarıçap farkı eklenir ki "d < r" çarpışma sınaması aracYuruyebilir'in kararıyla örtüşsün.
+function aracEngelMesafesi(tr, x, y, r) {
+  const E = (tr && tr.engel) || ARAC_ENGEL_YER;
+  const kopruda = typeof koprudeMi === "function" && koprudeMi(x, y, r);
+  let m = Infinity;
+  if (E.duvar && typeof engelMesafesi === "function") {
+    const rr = kopruda ? Math.min(r, ARAC_KOPRU_DUVAR_R) : r;
+    m = Math.min(m, engelMesafesi(game.walls, x, y, rr) + (r - rr));
+  }
+  if (!kopruda && typeof engelMesafesi === "function") {
+    if (E.su) m = Math.min(m, engelMesafesi(game.waters, x, y, r));
+    if (E.lav) m = Math.min(m, engelMesafesi(game.lavas, x, y, r));
+    if (E.diken) m = Math.min(m, engelMesafesi(game.spikes, x, y, r));
+  } else if (kopruda && typeof engelMesafesi === "function") {
+    if (E.lav) m = Math.min(m, engelMesafesi(game.lavas, x, y, r));
+    if (E.diken) m = Math.min(m, engelMesafesi(game.spikes, x, y, r));
+  }
+  return m;
 }
 // Oyuncunun (yaya) bu noktada durabilmesi: tankın kuralı (duvar, su, lav, diken yok); suya bağışık oyuncu su sayılmaz
 function aracOyuncuYuruyebilir(x, y, r) {
@@ -241,7 +268,7 @@ function aracKur(zorla, zorlaTur) {
     tur: kod, x: yer.x, y: yer.y, govdeA: yer.a, taretA: yer.a, hiz: 0, hp: tr.hp, maxHp: tr.hp, durum: "park", icinde: false, bindi: false,
     tekerA: 0, paletFaz: 0, topT: 0, vurusT: 0, geriT: 0, kararma: 0, ilkDuman: false, uyar15: false, dumanT: 0, egzozT: 0, izMesafe: 0,
     hedef: null, vurusParla: 0, seviye: 0,
-    vx: 0, vy: 0, adimFaz: 0, pervaneA: 0, etekFaz: 0, yukA: 0, yumrukT: 0, isinAktif: false, isinFade: 0, tikT: 0, sesT: 0, hedefA: yer.a,
+    vx: 0, vy: 0, adimFaz: 0, yuruK: 0, pervaneA: 0, etekFaz: 0, yukA: 0, yumrukT: 0, isinAktif: false, isinFade: 0, tikT: 0, sesT: 0, hedefA: yer.a,
   };
   return aracTank;
 }
@@ -621,7 +648,7 @@ function aracGuncelle(dt, now) {
   T.kararma = Math.min(1, Math.max(0, (1 - aracOran()) * 1.25));
   if (T.hp <= 0) { aracPatlat(); aracHudGuncelle(); return; }
   if (T.icinde) aracSur(dt, now);
-  else { T.hiz = 0; T.vx = T.vy = 0; if (T.isinAktif || T.isinFade > 0) aracSurekliGuncelle(dt, T, tr, false, now); }
+  else { T.hiz = 0; T.vx = T.vy = 0; T.yuruK = Math.max(0, (T.yuruK || 0) - dt / ARAC_ROBOT_YURUYUS.durus); if (T.isinAktif || T.isinFade > 0) aracSurekliGuncelle(dt, T, tr, false, now); }
   // egzoz dumanı
   if (T.icinde) {
     T.egzozT -= dt;
@@ -686,33 +713,28 @@ function aracSur(dt, now) {
     // KPR3: köprü ağzı hunisi (oyuncudakiyle aynı yardımcılar, kopru.js): ağza yakın ve köprü yönünde ilerleyen aracın adımı
     // orta çizgiye doğru bükülür (yandan gidene etki yok; kapalı köprüde yok). Araç gövde yönünde gider, yalnız adım kayar.
     const ao = { x: T.x, y: T.y, r: tr.r, dead: false, kopruOfs: tr.engel && tr.engel.su ? ARAC_KOPRU_ORTA : 0 }; // ARC9
-    const ham = [dx, dy];
-    if (!tr.ucar && typeof kopruHuniYonu === "function") { const b = kopruHuniYonu(ao, dx, dy); dx = b[0]; dy = b[1]; }
-    if (aracYuruyebilir(T.x + dx, T.y + dy, tr.r, tr)) { T.x += dx; T.y += dy; }
-    else if (aracYuruyebilir(T.x + dx, T.y, tr.r, tr)) { T.x += dx; yavasla(0.85); if (tr.kayma) T.vy *= 0.3; }
-    else if (aracYuruyebilir(T.x, T.y + dy, tr.r, tr)) { T.y += dy; yavasla(0.85); if (tr.kayma) T.vx *= 0.3; }
-    else {
-      // engellendi: köprü ağzındaysa merkezi şeride doğru yanal kaydır (köşe kurtarma), değilse yavaşla
-      let kurtuldu = false;
-      const h = !tr.ucar && typeof kopruAgizHedefi === "function" ? kopruAgizHedefi(ao, ham[0], ham[1]) : null;
-      if (h) {
-        const boy = Math.hypot(ham[0], ham[1]);
-        for (const [vx, vy] of [[h.ux, h.uy], [h.x - T.x, h.y - T.y]]) {
-          const vl = Math.hypot(vx, vy); if (!(vl > 1e-6)) continue;
-          for (const m of [1, 0.5]) {
-            const nx = T.x + vx / vl * boy * m, ny = T.y + vy / vl * boy * m;
-            if (aracYuruyebilir(nx, ny, tr.r, tr)) { T.x = nx; T.y = ny; yavasla(0.85); kurtuldu = true; break; }
-          }
-          if (kurtuldu) break;
-        }
-      }
-      if (!kurtuldu) yavasla(0.4);
+    if (tr.ucar) {
+      // uçanlar: yalnız dünya sınırı; eksen eksen dene (engel yok, yavaşlatma yalnız sınırda)
+      if (aracYuruyebilir(T.x + dx, T.y + dy, tr.r, tr)) { T.x += dx; T.y += dy; }
+      else if (aracYuruyebilir(T.x + dx, T.y, tr.r, tr)) { T.x += dx; yavasla(0.85); if (tr.kayma) T.vy *= 0.3; }
+      else if (aracYuruyebilir(T.x, T.y + dy, tr.r, tr)) { T.y += dy; yavasla(0.85); if (tr.kayma) T.vx *= 0.3; }
+      else yavasla(0.4);
+    } else {
+      // KPR4: yer aracı da oyuncu gibi yürür (kopru.js kopruAdimi: huni + engel yüzeyi boyunca kayma + köşe kurtarma). Eskiden eksen eksen
+      // denenip her engellenen karede hız %15-60 kırpılıyordu: köprü ağzında ve kıyıda araç kesintisiz yavaşlayıp duruyordu.
+      const boy = Math.hypot(dx, dy);
+      kopruAdimi(ao, dx, dy, (x, y, r) => !aracYuruyebilir(x, y, r, tr), (x, y, r) => aracEngelMesafesi(tr, x, y, r));
+      T.x = ao.x; T.y = ao.y;
+      const yol = Math.hypot(T.x - ox, T.y - oy);
+      if (yol < boy * 0.25) yavasla(0.4);          // gerçekten sıkıştı: dur
+      else if (yol < boy * 0.95 && tr.kayma) { T.vx = (T.x - ox) / dt; T.vy = (T.y - oy) / dt; } // süzülen araç engel boyunca kayar: hız yüzeye paralel
     }
   }
   const adim = Math.hypot(T.x - ox, T.y - oy);
   T.tekerA += adim / 5.75 / tr.olcek;
   T.paletFaz += adim / 3.4;
-  T.adimFaz += adim / 16;                       // robot: bacak salınımı (adım başına)
+  T.adimFaz += adim / aracRobotAdimPx(tr.olcek);  // ROB2: robot bacak evresi, adım başına 1 (adım uzunluğu modelden: aracRobotAdimPx)
+  T.yuruK += Math.max(-dt / ARAC_ROBOT_YURUYUS.durus, Math.min(dt / ARAC_ROBOT_YURUYUS.durus, (adim > 5 * dt ? 1 : 0) - T.yuruK)); // ROB2: yürüyüş genliği (0 = nötr, 1 = tam); dururken 0,15 sn'de nötre
   // palet izi (yalnız tank)
   T.izMesafe += adim;
   if (tr.palet && T.izMesafe >= ARAC.IZ_ARALIK) {
@@ -950,7 +972,7 @@ function aracGovdeCiz(ctx, T, yukselti, ek) {
   const kuvvet = T.geriT > 0 ? T.geriT / 0.22 : 0;
   const sal = tr.ucar ? Math.sin(now / 420 + T.x * 0.01) * 3 : 0;          // uçanlarda hafif süzülme salınımı
   const durum = { govdeA: ek && ek.govdeA != null ? ek.govdeA : T.govdeA, taretA: T.taretA, tekerA: T.tekerA, paletFaz: T.paletFaz, kararma: T.kararma, kizil, taretYok: false, taretOf: null, govdeYok: false, geriTepme: kuvvet * 3.2,
-    adimFaz: T.adimFaz, yumrukT: T.yumrukT || 0, pervaneA: T.pervaneA || 0, etekFaz: T.etekFaz || 0, hiz: T.hiz, sil: tr.silahDon !== false };
+    adimFaz: T.adimFaz, adimK: T.yuruK || 0, adimGen: ARAC_ROBOT_YURUYUS.genlik, adimKaldir: ARAC_ROBOT_YURUYUS.kaldir, yumrukT: T.yumrukT || 0, pervaneA: T.pervaneA || 0, etekFaz: T.etekFaz || 0, hiz: T.hiz, sil: tr.silahDon !== false };
   let cizildi = false;
   const yuk = (typeof kopruYukselti === "function" ? kopruYukselti(T.x, T.y) : 0) + (yukselti || 0) + sal;
   if (yuk) { ctx.save(); ctx.translate(0, -yuk); }

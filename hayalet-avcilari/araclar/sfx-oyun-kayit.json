@@ -6030,12 +6030,261 @@
      }
     }
    ]
+  },
+  "kalkanVurus1": {
+   "grup": "b",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/kalkanVurus1-1.m4a",
+     "istem": "a small magic bolt hitting a wooden shield with a steel rim: a clear mid pitched metallic ting with one tiny hairline crack snap, tonal, not hissy",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.684,
+      "rms_db": -27.2,
+      "bas_sessizlik_ms": 1.3,
+      "baskin_hz": 1985,
+      "bayt": 4891
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=120 üst=3800, yumuşak sıkıştırma 1.5"
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus1-2.m4a",
+     "istem": "a light crystal like chime tap on a metal shield rim and a faint wood crackle",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.7,
+      "rms_db": -13.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 803,
+      "bayt": 4905
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus1-3.m4a",
+     "istem": "a clear steel clink on a buckler with a very small dry wooden crack, light and short, tonal, no hiss, no white noise",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.732,
+      "rms_db": -24.3,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 2610,
+      "bayt": 4864
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=120 üst=3800, yumuşak sıkıştırma 1.5"
+    }
+   ]
+  },
+  "kalkanVurus2": {
+   "grup": "b",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/kalkanVurus2-1.m4a",
+     "istem": "a metal shield hit with a ringing tink and two quick crackling snaps of wood splitting",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.689,
+      "rms_db": -22.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1456,
+      "bayt": 5231
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus2-2.m4a",
+     "istem": "a mid pitched glassy chime and a dry woody crackle spreading across a cracked wooden shield, warm, not shrill, no hiss",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.681,
+      "rms_db": -24.6,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1517,
+      "bayt": 5377
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=120 üst=3800, yumuşak sıkıştırma 1.5"
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus2-3.m4a",
+     "istem": "a steel clang on a shield followed by a thin crackling split, a little splinter tick",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.7,
+      "rms_db": -20.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 623,
+      "bayt": 5290
+     }
+    }
+   ]
+  },
+  "kalkanVurus3": {
+   "grup": "b",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/kalkanVurus3-1.m4a",
+     "istem": "a heavy hit on a badly cracked wooden shield: dull metal clank with a loud crunchy splintering wood crack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.675,
+      "rms_db": -20.2,
+      "bas_sessizlik_ms": 0.9,
+      "baskin_hz": 36,
+      "bayt": 5805
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus3-2.m4a",
+     "istem": "a deep woody thud on a damaged shield, a long cracking wooden crunch and a rattle of loose splinters, low and warm, not hissy",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.733,
+      "rms_db": -20.9,
+      "bas_sessizlik_ms": 3.7,
+      "baskin_hz": 144,
+      "bayt": 5655
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=100 üst=4200, yumuşak sıkıştırma 1.5"
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus3-3.m4a",
+     "istem": "a steel rim dented with a clank and a big crackling split of planks, low and crunchy",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.72,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 540,
+      "bayt": 5633
+     }
+    }
+   ]
+  },
+  "kalkanVurus4": {
+   "grup": "b",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/kalkanVurus4-1.m4a",
+     "istem": "a shield about to fall apart hit once more: heavy crunch, several cracks, a creaking groan and loose pieces rattling",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.703,
+      "rms_db": -23.1,
+      "bas_sessizlik_ms": 1.7,
+      "baskin_hz": 1246,
+      "bayt": 6633
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=100 üst=4200, yumuşak sıkıştırma 1.5"
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus4-2.m4a",
+     "istem": "a last hit on a nearly broken shield, loud crumbling crack, metal rim bending and a nervous rattle of pieces",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.734,
+      "rms_db": -20.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 158,
+      "bayt": 6475
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=100 üst=4200, yumuşak sıkıştırma 1.5"
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus4-3.m4a",
+     "istem": "a deep splintering crunch with creaking wood, a weak dull clank and small pieces clattering, almost breaking",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.844,
+      "rms_db": -22.1,
+      "bas_sessizlik_ms": 1.6,
+      "baskin_hz": 1941,
+      "bayt": 6878
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=100 üst=4200, yumuşak sıkıştırma 1.5"
+    }
+   ]
+  },
+  "kalkanKirilma": {
+   "grup": "b",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/kalkanKirilma-1.m4a",
+     "istem": "a big wooden shield with a steel rim shattering into pieces: sharp crack, crashing splinters and metal bits scattering and bouncing on the floor",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 1.161,
+      "tepe": 0.66,
+      "rms_db": -20.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 804,
+      "bayt": 10614
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=100 üst=4200, yumuşak sıkıştırma 1.5"
+    },
+    {
+     "dosya": "sfx/oyun/kalkanKirilma-2.m4a",
+     "istem": "a round shield bursting apart, loud wood smash, a low metal clang and many wooden fragments clattering down, warm and low, no hiss, no white noise",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 1.161,
+      "tepe": 0.717,
+      "rms_db": -19.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 676,
+      "bayt": 10670
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanKirilma-3.m4a",
+     "istem": "a cartoon shield breaking into many pieces, big crunchy crash, shiny metal ring and a scatter of small clatters",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 1.161,
+      "tepe": 0.67,
+      "rms_db": -20.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2874,
+      "bayt": 10623
+     },
+     "yerel_duzeltme": "FFT süzgeci alt=120 üst=3800, yumuşak sıkıştırma 1.5"
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 354753,
-  "son": 363968,
-  "harcanan": 9215,
+  "son": 364139,
+  "harcanan": 9386,
   "limit": 406000
  }
 }

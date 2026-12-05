@@ -31,6 +31,7 @@ const BEKLENEN = {
   bombaDus: 0.60, hAtis: 0.25, bossAtis: 0.35, // SFX3
   superEnerji: 0.30, superYildirim: 0.50, superYay: 0.30, superOk: 0.50, superKristal: 0.35, superKristalYagmur: 0.55, superSekme: 0.25, superSekmeBuyuk: 0.45, // SLH3
   superSok: 0.35, superSokBuyuk: 0.55, superPatla: 0.35, superPatlaBuyuk: 0.55,
+  kalkanVurus1: 0.26, kalkanVurus2: 0.30, kalkanVurus3: 0.34, kalkanVurus4: 0.38, kalkanKirilma: 0.60, // KLK2
   aracAtis: 0.45, aracVurus: 0.35, aracAlarm: 0.50, aracBin: 0.25, aracIn: 0.25, aracInfilak: 1.6, // ARC1
 };
 

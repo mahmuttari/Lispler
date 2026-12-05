@@ -70,6 +70,14 @@ const ELIT_ISINLANAN = { kos: 3.1, isaret: 0.9, sersem: 0.6 };            // 0 k
 const ELIT_CAGIRAN = { aralik: 3.5, uyari: 0.5, enCok: 3 };
 const ELIT_SIFACI = { aralik: 2.0, yaricap: 150, uzak: 220 };
 const ELIT_KALKAN = { donus: 1.0, yay: 75 * Math.PI / 180, kirilma: 5 }; // dönüş rad/sn; ön yarım açı; KLK1: kalkan 5 engellemede parçalanır
+// KLK2: kalkan vuruldukça çatlar, hasarlı resme geçer, kırılınca parçalara ayrılıp saçılır. Görünüş yalnız `ey` sayacından (kalkanVur) türer:
+// yeni ağ alanı yok. kalkanVur 0..5 → hasar resmi (elit-kalkan-h0 sağlam, h1 hafif çatlak, h2 derin çatlak, h3 kırılmak üzere).
+const ELIT_KALKAN_KADEME = [0, 1, 1, 2, 3];
+const ELIT_KALKAN_OLCEK = 0.5;      // resim pikseli → oyun pikseli (araclar/gorsel_kes.py KALKAN_UZUN: sağlam kalkan 120 px → 60 px)
+const ELIT_KALKAN_PARCA = { sayi: 8, enCok: 24, omur: [0.9, 1.4], yercekimi: 360, surtunme: 1.7 }; // parça havuzu: en çok 24, ömrü biter bitmez silinir
+const _elitKalkanParca = [];
+let _elitKalkanParcaT = 0;
+function elitKalkanAz() { return typeof animAzHareket === "function" ? animAzHareket() : !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
 function elitDongu(c) { let n = 0; for (const k in c) n += c[k]; return n; }
 function elitAynaFaz(t) {
   t = t % elitDongu(ELIT_AYNA);
@@ -157,7 +165,7 @@ function elitKlasikGuncelle() {
   game._klasikElit = true;
   elitKur(g, elitTurKlasik(game.level, elitUlke()), game.level, 0);
 }
-function elitSifirla() { if (game) game._klasikElit = false; }
+function elitSifirla() { if (game) game._klasikElit = false; elitKalkanParcaTemizle(); }
 
 // Kurucu devri: hayaletlerin yapay zekâ alanları yeniden kurulur
 function elitHostOl() {
@@ -342,28 +350,134 @@ function elitMermiKarar(g, p, now) {
 }
 // Süzme sonucunun uygulanması: söner (kıvılcım) ya da yansır (kurucuda düşman mermisi, istemcide olay)
 // KLK1: kalkanlı hayaletin kalkanı her engellemede çatlar, ELIT_KALKAN.kirilma'ncı engellemede parçalanır
+// KLK2: her engelleme kademesinin kendi sesi vardır (kalkanVurus1..4, kırılmada kalkanKirilma; her biri 3 sürüm, sürümü ses katmanı seçer)
+function elitKalkanSes(kv) {
+  if (typeof audio === "undefined" || !audio) return false;
+  const ad = kv >= ELIT_KALKAN.kirilma ? "kalkanKirilma" : "kalkanVurus" + Math.max(1, Math.min(4, kv));
+  if (typeof audio[ad] === "function") { audio[ad](); return true; }
+  return false;
+}
 function elitKalkanVurus(g) {
-  if (g.elit !== "kalkanli" || (g.kalkanVur || 0) >= ELIT_KALKAN.kirilma) return;
+  if (g.elit !== "kalkanli" || (g.kalkanVur || 0) >= ELIT_KALKAN.kirilma) return false;
   g.kalkanVur = (g.kalkanVur || 0) + 1;
   g._kalkanSars = performance.now();
-  if (g.kalkanVur >= ELIT_KALKAN.kirilma) elitKalkanKirildi(g);
+  if (g.kalkanVur >= ELIT_KALKAN.kirilma) { elitKalkanKirildi(g); return true; }
+  elitKalkanKivilcim(g, g.kalkanVur);
+  return elitKalkanSes(g.kalkanVur);
+}
+// KLK2: çatlayan kalkandan kıvılcım ve küçük ahşap kırıntıları (kademe arttıkça çoğalır; az harekette azalır)
+function elitKalkanKivilcim(g, kv) {
+  if (typeof game === "undefined" || !game || !game.particles) return;
+  const a = g.elaci || 0, bx = g.x + Math.cos(a) * 36, by = g.y + Math.sin(a) * 36 - 2, az = elitKalkanAz();
+  const nk = az ? 2 : 3 + kv * 2, nr = az ? 1 : kv + 1;
+  for (let i = 0; i < nk; i++) {
+    const t = elitRnd(`${Math.round(g.x)}|${Math.round(g.y)}|kv${kv}`, i) * Math.PI * 2, v = 90 + 90 * elitRnd(`${kv}|kk`, i);
+    game.particles.push({ x: bx, y: by, vx: Math.cos(t) * v, vy: Math.sin(t) * v - 30, life: 0.35, color: i % 2 ? "#fde68a" : "#f8fafc" });
+  }
+  for (let i = 0; i < nr; i++) {
+    const t = elitRnd(`${Math.round(g.y)}|${Math.round(g.x)}|kr${kv}`, i) * Math.PI * 2, v = 60 + 70 * elitRnd(`${kv}|kr`, i);
+    game.particles.push({ x: bx, y: by, vx: Math.cos(t) * v, vy: Math.sin(t) * v - 20, life: 0.55, color: i % 2 ? "#b45309" : "#d97706" });
+  }
 }
 function elitKalkanKirildi(g) {
   const a = g.elaci || 0, bx = g.x + Math.cos(a) * 36, by = g.y + Math.sin(a) * 36 - 2;
-  for (let i = 0; i < 16; i++) {
-    const t = elitRnd(`${Math.round(g.x)}|${Math.round(g.y)}|kk`, i) * Math.PI * 2, v = 80 + 120 * elitRnd(`${i}|kh`, i);
-    game.particles.push({ x: bx, y: by, vx: Math.cos(t) * v, vy: Math.sin(t) * v - 40, life: 0.6, color: i % 3 ? "#93c5fd" : "#e2e8f0" });
+  const resimli = elitKalkanParcalariAc(g, bx, by, a);
+  if (!resimli) { // yedek (resimler yüklenmediyse): KLK1'in 16 renkli parçacığı
+    for (let i = 0; i < 16; i++) {
+      const t = elitRnd(`${Math.round(g.x)}|${Math.round(g.y)}|kk`, i) * Math.PI * 2, v = 80 + 120 * elitRnd(`${i}|kh`, i);
+      game.particles.push({ x: bx, y: by, vx: Math.cos(t) * v, vy: Math.sin(t) * v - 40, life: 0.6, color: i % 3 ? "#93c5fd" : "#e2e8f0" });
+    }
   }
-  if (typeof audio !== "undefined" && audio.zirhDus) audio.zirhDus();
+  if (!elitKalkanSes(ELIT_KALKAN.kirilma) && typeof audio !== "undefined" && audio.zirhDus) audio.zirhDus();
+}
+// KLK2: kırık kalkan parçaları (kalkan-parca-1..8) fizikle saçılır: hız, dönme, yerçekimi, sürtünme, solma. Resimlerden biri yoksa false (yedek çalışır).
+function elitKalkanParcalariAc(g, bx, by, a) {
+  if (typeof gorsel !== "function") return false;
+  const imgler = [];
+  for (let n = 1; n <= ELIT_KALKAN_PARCA.sayi; n++) { const im = gorsel("kalkan-parca-" + n); if (!im) return false; imgler.push(im); }
+  const az = elitKalkanAz(), tohum = `${Math.round(g.x)}|${Math.round(g.y)}|kp`;
+  for (let i = 0; i < imgler.length; i++) {
+    const t = (i / imgler.length) * Math.PI * 2 + (elitRnd(tohum, i) - 0.5) * 0.7;
+    const omur = ELIT_KALKAN_PARCA.omur[0] + (ELIT_KALKAN_PARCA.omur[1] - ELIT_KALKAN_PARCA.omur[0]) * elitRnd(tohum, i + 40);
+    const hiz = 120 + 130 * elitRnd(tohum, i + 20), donme = (elitRnd(tohum, i + 60) < 0.5 ? -1 : 1) * (4 + 5 * elitRnd(tohum, i + 80));
+    const yari = 14 + 14 * elitRnd(tohum, i + 100);
+    _elitKalkanParca.push(az
+      // az hareket: yerinde belirir, kıpırdamaz, kısa sürede solar (uçuş, dönme, yerçekimi yok)
+      ? { im: imgler[i], x: bx + Math.cos(t) * yari, y: by + Math.sin(t) * yari, vx: 0, vy: 0, r: elitRnd(tohum, i + 120) * Math.PI * 2, vr: 0, yas: 0, omur: 0.6, g: 0 }
+      : { im: imgler[i], x: bx, y: by, vx: Math.cos(t) * hiz, vy: Math.sin(t) * hiz - 70, r: a + elitRnd(tohum, i + 120) * 0.6, vr: donme, yas: 0, omur, g: ELIT_KALKAN_PARCA.yercekimi });
+  }
+  while (_elitKalkanParca.length > ELIT_KALKAN_PARCA.enCok) _elitKalkanParca.shift();
+  _elitKalkanParcaT = performance.now();
+  // küçük kırıntılar parçacık sisteminden
+  for (let i = 0; i < (az ? 3 : 8); i++) {
+    const t = elitRnd(`${tohum}|k`, i) * Math.PI * 2, v = 70 + 120 * elitRnd(`${tohum}|v`, i);
+    game.particles.push({ x: bx, y: by, vx: Math.cos(t) * v, vy: Math.sin(t) * v - 40, life: 0.5, color: i % 2 ? "#b45309" : "#cbd5e1" });
+  }
+  return true;
+}
+function elitKalkanParcaTemizle() { _elitKalkanParca.length = 0; }
+function elitKalkanParcaSay() { return _elitKalkanParca.length; }
+// Parçaları ilerletir ve çizer (oyun duraklatılmışsa dondurur; kare süresi 50 ms ile sınırlı). Süresi dolan parça silinir.
+function elitKalkanParcaCiz(ctx, now) {
+  if (!_elitKalkanParca.length) return;
+  const dt = (typeof game !== "undefined" && game && game.paused) ? 0 : Math.min(0.05, Math.max(0, (now - _elitKalkanParcaT) / 1000));
+  _elitKalkanParcaT = now;
+  const sd = Math.exp(-ELIT_KALKAN_PARCA.surtunme * dt);
+  for (let i = _elitKalkanParca.length - 1; i >= 0; i--) {
+    const p = _elitKalkanParca[i];
+    p.yas += dt;
+    if (p.yas >= p.omur) { _elitKalkanParca.splice(i, 1); continue; }
+    p.vy += p.g * dt; p.vx *= sd; p.vy *= sd;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.vr *= sd;
+    const f = p.yas / p.omur, alfa = f < 0.6 ? 1 : Math.max(0, 1 - (f - 0.6) / 0.4);
+    const w = (p.im.naturalWidth || p.im.width) * ELIT_KALKAN_OLCEK, h = (p.im.naturalHeight || p.im.height) * ELIT_KALKAN_OLCEK;
+    ctx.save(); ctx.globalAlpha = alfa; ctx.translate(p.x, p.y); ctx.rotate(p.r);
+    ctx.drawImage(p.im, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+}
+// KLK2: kalkandaki ince çatlak parıltısı (kodla): kademe arttıkça çatlak sayısı artar, vuruşta parlar. Çatlaklar kalkanın kendi
+// koordinatında belirlenimlidir (aynı hayalet hep aynı çatlakları taşır).
+function elitKalkanCatlakCiz(ctx, bx, by, kv, g, now, sars) {
+  if (kv < 1) return;
+  const az = elitKalkanAz(), tohum = `${Math.round(g.elSeed || 0)}|ck`, nc = Math.min(6, 1 + kv);
+  const nabiz = az ? 0.5 : 0.5 + 0.5 * Math.sin(now / 260 + kv);
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (let c = 0; c < nc; c++) {
+    let ang = elitRnd(tohum, c) * Math.PI * 2, x = bx + Math.cos(ang) * 5, y = by + Math.sin(ang) * 5;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    for (let k = 0; k < 4; k++) {
+      ang += (elitRnd(tohum, c * 10 + k + 20) - 0.5) * 1.1;
+      const uz = 6 + 4 * elitRnd(tohum, c * 10 + k + 40);
+      x += Math.cos(ang) * uz; y += Math.sin(ang) * uz; ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = `rgba(186, 230, 253, ${0.18 + 0.12 * nabiz + 0.6 * sars})`; ctx.lineWidth = 1.2 + 1.6 * sars;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// KLK2: kalkan resmi: hasar kademesine göre (ey sayacından), kademe değişince 140 ms çapraz geçiş; resim yoksa eski tek resim, o da yoksa daire
+function elitKalkanResimCiz(ctx, g, bx, by, kv, now) {
+  const kad = ELIT_KALKAN_KADEME[Math.min(kv, ELIT_KALKAN_KADEME.length - 1)], box = 136 * ELIT_KALKAN_OLCEK, az = elitKalkanAz();
+  if (g._kKad !== kad) { g._kKadOnce = g._kKad; g._kKad = kad; g._kKadT = now; }
+  const key = (k) => `elit-kalkan-h${k}`, f = az ? 1 : Math.min(1, (now - (g._kKadT || 0)) / 140);
+  if (!gorsel(key(kad))) return false;
+  if (f < 1 && g._kKadOnce !== undefined && gorsel(key(g._kKadOnce))) gorselKutuya(ctx, key(g._kKadOnce), bx - box / 2, by - box / 2, box, box);
+  const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * (g._kKadOnce !== undefined ? f : 1);
+  gorselKutuya(ctx, key(kad), bx - box / 2, by - box / 2, box, box);
+  ctx.globalAlpha = a0;
+  return true;
 }
 function elitMermiSondur(g, p, k) {
-  if (k === "blok") elitKalkanVurus(g);
+  const kademeSesi = k === "blok" && elitKalkanVurus(g); // KLK2: kademenin kendi sesi çaldıysa genel vuruş sesi çalmaz
   game.particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.25, color: k === "yansit" ? "#e5e7eb" : "#93c5fd" });
   for (let i = 0; i < 6; i++) {
     const a = elitRnd(`${Math.round(p.x)}|${Math.round(p.y)}`, i) * Math.PI * 2;
     game.particles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, life: 0.3, color: k === "yansit" ? "#ffffff" : "#60a5fa" });
   }
-  if (typeof audio !== "undefined" && audio.hit) audio.hit();
+  if (!kademeSesi && typeof audio !== "undefined" && audio.hit) audio.hit();
   if (k !== "yansit") return;
   const now = performance.now();
   if (now - (g._yansitSon || 0) < 400) return;
@@ -411,7 +525,9 @@ function elitIstemciUygula(g, s) {
   if (tur === "kalkanli" || tur === "atilgan") g.elaci = (s.ex || 0) / 100;
   if (tur === "kalkanli" && (s.ey || 0) > (g.kalkanVur || 0)) { // KLK1: kurucunun sayacı; istemcinin kendi engellemesi de sayılır (büyük olan)
     const kirildi = s.ey >= ELIT_KALKAN.kirilma && (g.kalkanVur || 0) < ELIT_KALKAN.kirilma;
-    g.kalkanVur = Math.min(ELIT_KALKAN.kirilma, s.ey); if (kirildi) elitKalkanKirildi(g);
+    g.kalkanVur = Math.min(ELIT_KALKAN.kirilma, s.ey);
+    if (kirildi) elitKalkanKirildi(g);
+    else { g._kalkanSars = performance.now(); elitKalkanKivilcim(g, g.kalkanVur); elitKalkanSes(g.kalkanVur); } // KLK2: başkasının vuruşu da çatlatır ve ses verir
   }
   g.elmx = tur === "isinlanan" && Number.isFinite(s.ex) ? s.ex : undefined;
   g.elmy = tur === "isinlanan" && Number.isFinite(s.ey) ? s.ey : undefined;
@@ -497,13 +613,17 @@ function elitUstCiz(ctx) {
     if (g.elit === "kalkanli") {
       const kv = g.kalkanVur || 0;
       if (kv >= ELIT_KALKAN.kirilma) continue; // KLK1: kırık kalkan çizilmez
-      const sars = Math.max(0, 1 - (now - (g._kalkanSars || 0)) / 180), ti = sars * 3 * Math.sin(now / 18);
+      const sars = Math.max(0, 1 - (now - (g._kalkanSars || 0)) / 180), ti = elitKalkanAz() ? 0 : sars * 3 * Math.sin(now / 18);
       const a = g.elaci || 0, bx = g.x + Math.cos(a) * 36 + ti, by = g.y + Math.sin(a) * 36 - 2;
       ctx.save();
-      ctx.globalAlpha = 1 - 0.13 * kv; // her engellemede soluklaşır (5'te kırılır)
-      if (!gorselKutuya(ctx, "elit-kalkan", bx - 30, by - 30, 60, 60)) {
+      // KLK2: hasar resimleri varsa görünüş onlardan (hafif solma), yoksa KLK1'in tek resmi kademe kademe soluklaşır (5'te kırılır)
+      const kademeResmi = typeof gorsel === "function" && !!gorsel(`elit-kalkan-h${ELIT_KALKAN_KADEME[Math.min(kv, 4)]}`);
+      ctx.globalAlpha = kademeResmi ? 1 - 0.03 * kv : 1 - 0.13 * kv;
+      if (!(kademeResmi && elitKalkanResimCiz(ctx, g, bx, by, kv, now)) && !gorselKutuya(ctx, "elit-kalkan", bx - 30, by - 30, 60, 60)) {
         ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.arc(bx, by, 28, 0, Math.PI * 2); ctx.fill();
       }
+      ctx.globalAlpha = 1;
+      elitKalkanCatlakCiz(ctx, bx, by, kv, g, now, Math.max(0, 1 - (now - (g._kalkanSars || 0)) / 350));
       ctx.strokeStyle = "rgba(147, 197, 253, 0.8)"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(g.x, g.y - 2, 44, a - ELIT_KALKAN.yay, a + ELIT_KALKAN.yay); ctx.stroke();
       ctx.restore();
@@ -522,6 +642,7 @@ function elitUstCiz(ctx) {
       ctx.beginPath(); ctx.arc(g.x, g.y - 2, 36 + 6 * Math.sin(now / 60), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
   }
+  elitKalkanParcaCiz(ctx, now); // KLK2: kırık kalkan parçaları
 }
 
 // ---- Doğuş bandı (ad + simge + tek satır ipucu) ----

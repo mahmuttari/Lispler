@@ -82,8 +82,8 @@ try {
     assert.equal(r.hp, hp0, 'kalkan arkasındaki hayalet hasar aldı ' + JSON.stringify(r));
     assert.equal(r.kv, 4, 'kv ' + JSON.stringify(r)); assert.equal(r.karar, 'blok');
   });
-  await sina('(b) 5. atış kalkanı parçalar (parçacık + zirhDus sesi); sonra önden gelen mermi hasar verir', async () => {
-    const r0 = await p.evaluate(() => { window.__ses = 0; const a = audio.zirhDus; audio.zirhDus = function () { window.__ses++; return a && a.apply(this, arguments); }; return game.particles.length; });
+  await sina('(b) 5. atış kalkanı parçalar (parçacık + kalkanKirilma sesi; KLK2: zirhDus yerine); sonra önden gelen mermi hasar verir', async () => {
+    const r0 = await p.evaluate(() => { window.__ses = 0; const a = audio.kalkanKirilma; audio.kalkanKirilma = function () { window.__ses++; return a && a.apply(this, arguments); }; return game.particles.length; });
     const r = await vur(null, 1);
     assert.equal(r.kv, 5); assert.equal(r.karar, '', 'kırık kalkan hâlâ engelliyor');
     const ses = await p.evaluate(() => window.__ses); assert.equal(ses, 1, 'kırılma sesi');
@@ -111,8 +111,8 @@ try {
     const r = await p.evaluate(() => {
       const g = game.ghosts[0]; g.kalkanVur = 5; g.elaci = 0; const o = {}; elitPaketle(g, o);
       const k = { x: 0, y: 0 }; elitIstemciUygula(k, { el: o.el, ef: o.ef, ex: o.ex, ey: 3 }); const ara = k.kalkanVur;
-      const n0 = game.particles.length; elitIstemciUygula(k, { el: o.el, ef: o.ef, ex: o.ex, ey: 5 });
-      return { o, ara, son: k.kalkanVur, parca: game.particles.length - n0, karar: elitMermiKarar(k, { x: 30, y: 0 }, 0).k, anahtar: Object.keys(o).sort().join(',') };
+      const n0 = game.particles.length + elitKalkanParcaSay(); elitIstemciUygula(k, { el: o.el, ef: o.ef, ex: o.ex, ey: 5 });
+      return { o, ara, son: k.kalkanVur, parca: game.particles.length + elitKalkanParcaSay() - n0, karar: elitMermiKarar(k, { x: 30, y: 0 }, 0).k, anahtar: Object.keys(o).sort().join(',') };
     });
     assert.equal(r.o.ey, 5); assert.equal(r.ara, 3); assert.equal(r.son, 5); assert.ok(r.parca >= 10, 'istemcide kırılma parçacığı yok');
     assert.equal(r.karar, ''); assert.ok(/^(ef,el,ex,ey)$/.test(r.anahtar), r.anahtar);

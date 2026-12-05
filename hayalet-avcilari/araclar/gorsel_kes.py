@@ -1980,6 +1980,49 @@ def yuz_paftalari(liste, govde):
         print(f'✓ {pafta} (yüz ifadeleri: {", ".join(k or "klasik" for k in satirlar)})')
 
 
+# Boss yüz ifadeleri (BYZ1; gorsel/BOSSYUZ-SARTNAME.md, CHATGPT-ISTEMI-BOSSYUZ.md): 13 pafta (BY01-BY13), 5 sütun × 4 satır (hücre 307 × 256); satırlar SEK1 ile aynı
+# (51 ülke yuva sırasında + 52. satır klasik boss). Sütunlar kovala, bekle, kirp, aci, ofke. Çıktı boss-<KOD>-<ifade>.webp, klasik hayalet-boss-<ifade>.webp.
+# Kesilen resim MEVCUT boss resminin boyutuna (boss-<KOD> / hayalet-boss) oranı bozulmadan, alt-orta hizalı oturur (ifade karesi mevcut resmin yerine geçer);
+# ölçek satırın beş karesinin ortancasıdır (kareler arası yüz yeri kaymasın), kenarı aşan kare sığacak kadar küçülür.
+HAMBOSSYUZ = os.path.join(KOK, 'gorsel', 'hambossyuz')
+BOSSYUZ_PAFTALAR = {f'BY{i + 1:02d}': SEKIL_SATIRLAR[i * 4:i * 4 + 4] for i in range(13)}
+BOSSYUZ_SUTUN = ['kovala', 'bekle', 'kirp', 'aci', 'ofke']
+
+
+def bossyuz_paftalari(liste):
+    for pafta, satirlar in BOSSYUZ_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMBOSSYUZ, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        if resim.size != (1536, 1024):
+            sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
+        resim = elit_satir_dikisi(resim)
+        hucreler = yuva_hucreleri(resim, 4, 5)
+        for sat, kod in enumerate(satirlar):
+            taban = f'boss-{kod}' if kod else 'hayalet-boss'
+            bw, bh = liste[taban]
+            kareler = []
+            for sut, ifade in enumerate(BOSSYUZ_SUTUN):
+                hucre = hucreler.get((sat, sut))
+                if hucre is None:
+                    sys.exit(f'{pafta} {taban}-{ifade}: hücre boş: paftayı yeniden ürettir')
+                kareler.append(hucre.crop(hucre.getbbox()))
+            oranlar = sorted(min(bw / k.width, bh / k.height) for k in kareler)
+            satir_orani = oranlar[len(oranlar) // 2]
+            for ifade, k in zip(BOSSYUZ_SUTUN, kareler):
+                o = min(satir_orani, bw / k.width, bh / k.height)
+                k = k.resize((max(1, round(k.width * o)), max(1, round(k.height * o))), Image.LANCZOS)
+                tuval = Image.new('RGBA', (bw, bh), (0, 0, 0, 0))
+                tuval.alpha_composite(k, ((bw - k.width) // 2, bh - k.height))
+                ad = f'{taban}-{ifade}'
+                tuval.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=86, method=6)
+                liste[ad] = [bw, bh]
+        print(f'✓ {pafta} (boss yüz ifadeleri: {", ".join(k or "klasik" for k in satirlar)})')
+
+
 def ek_kes():
     """Yalnız ek paftaları (K01–K04) ve hatıraları (H01–H09) keser; öbür görsellere dokunmaz, liste.js'e ekler.
     Kullanım: python3 hayalet-avcilari/araclar/gorsel_kes.py --ek [PAFTA …]  (pafta verilirse yalnız onlar kesilir)"""
@@ -2005,6 +2048,7 @@ def ek_kes():
     elit_paftalari(liste)
     sekil_paftalari(liste)
     yuz_paftalari(liste, govde)
+    bossyuz_paftalari(liste)  # BYZ1
     balon_paftalari(liste)
     zirh_paftalari(liste)
     totem_paftalari(liste)

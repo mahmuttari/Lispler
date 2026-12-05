@@ -1,5 +1,20 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 (bulut) — BYZ1: boss yüzü sempatik ve hareketli (dalda boss-yuz-ccr, YAYINLANMADI)
+- İstek: "Bölüm sonu boss yüz ifadesi daha sempatik ve hareketli olsun; kovalarken sempatik bir kızgınlık, dururken farklı gibi, daha hareketli bir yapısı olsun." YUZ1 canlılığı elit ve boss'ta yoktu.
+- Resim (Codex, 13 pafta BY01-BY13, 5 sütun × 4 satır, satır = ülke bossu (51) + klasik boss): `boss-<KOD>-<ifade>` ve `hayalet-boss-<ifade>`, ifade = kovala (çatık ama sevimli kaş, kabarık yanak, somurtma),
+  bekle (bir göz kırpık, tek kaş havada, çarpık gülümseme), kirp (bekle yüzü, gözler mutlu kemer: hem kırpma hem kıkırdama), aci (> <, ağız "vaay"), ofke (çok kızgın ama sevimli). 260 resim, +5,6 MB;
+  gorsel.test bütçesi 60 → 64 MB (ölçülen 62,7). Ülke ifadeleri tembel yüklenir (`_ULKE_TEMBEL`), klasik beşi açılışta. Kesim `gorsel_kes.py --ek BY01 …` (BOSSYUZ_PAFTALAR): resim MEVCUT boss resminin
+  boyutuna oranı bozulmadan alt-orta oturur (ölçek satırın beş karesinin ortancası, kareler arası yüz yeri kaymaz). İstem `araclar/bossyuz_istem.py` → gorsel/CHATGPT-ISTEMI-BOSSYUZ.md, BOSSYUZ-SARTNAME.md,
+  ham gorsel/hambossyuz/. Üretim: `CODEX_EK_ORAN=1 CODEX_EK_SINIR=5 CODEX_ISTEM=CHATGPT-ISTEMI-BOSSYUZ.md CODEX_CIKIS=…/gorsel/hambossyuz python3 araclar/codex_gorsel.py BY01` (13 pafta ~1 saat, hepsi ilk seferde kabul edildi).
+- Kod: www/boss-yuz.js (yeni; game.js drawGhost'ta tek kanca `bossYuzUygula`, gorsel.js hayaletResmiCiz'de ifade çizimi; yalnız görüntü, `g.__by`, ağ alanı ve denge yok). Durum makinesi (hız ve oyuncuya yaklaşma hızı çizilen konumlardan,
+  çevrimiçi istemcide de yerel; öfke can < %25'ten türer): kovala (oyuncuya doğru > 16 px/sn; öne 8°e kadar eğilme, zıplama, ez-uzat; kırpma yok), bekle (nefes, hafif sallanma, 2,5-5 sn'de bir sağa sola bakma (aynalama 0,16 sn),
+  2-5 sn'de bir kırpma 0,14 sn, 6-11 sn'de bir 0,75 sn kıkırdama + sallantı), ofke (kızgın yüz + titreme), saldırı ön işareti (BS.havuz uyarısı ya da kalkan uyarısı; istemcide tek boss varsa s.g boş da sayılır) → kovala yüzü + şişme,
+  vurulunca aci yüzü 0,3 sn + sekme (küçük vuruşlarda 0,9 sn aralıkla: sürekli ateşte sürekli acı yok; canın %8'inden büyük vuruş hemen). Taban durum (bekle/kovala/ofke) en az 0,25 sn tutulur; kare değişimi 0,11 sn çapraz solma.
+  Az hareket kipinde salınım yok (dönüşüm sıfır), yalnız ifade resmi değişir. Resim yoksa taban resim; klasik boss'ta kükreme karesi (sarj) önceliklidir, bekle animasyonunun yerine ifade geçer. Boss can çubuğu ve kalkan çizimleri etkilenmez.
+- Test: test/byz1.test.mjs (32 madde; ekran: scratchpad byz1/ boss-ifade-*.png, boss-hareket-*.png). gorsel.test boss maddesi ifade karesini de kabul eder. cizim.test yüklü makinede aralıklı fps eşiğinde düşebiliyor (bu işle ilgisiz, tekrarda geçti).
+- Açık: elit hayaletlerde (KAR2) aynı canlılık yok; ifade ayrımı kovala/öfke arasında ince (öfkede daha kalın kaş, kırmızı yanak, turuncu göz parıltısı); öfke ayrıca kodla titrer.
+
 ## 2 Aralık 2026 (bulut) — ATS1: hayaletlerin yeni atış şekilleri (dalda, YAYINLANMADI)
 - İstek: "Bazıları üstten muz şeklinde atsın (parabolik), bazısı büyü, bazısı top yuvarlasın, bazısı arkasında dinamit bıraksın, sonra patlasın." Kod: www/hayalet-atis.js (yeni; game.js'e küçük kancalar), sayılar DENGE.atis.
 - Türler: 🥜 parabol (balçık topu, yay + gölge + son 0,6 sn kırmızı hedef halkası, yarıçap 40 alan hasarı, duvarın üstünden geçer, oyuncu mermisi vuramaz),

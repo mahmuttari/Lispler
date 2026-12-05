@@ -17,7 +17,7 @@ let _gorselOlayUlkeler = new Set(); // TAK1: bu olay grubunda yüklenen ülke ko
 // Resim gelene dek gorsel() null döner: çağıran bugünkü kod çizimi yedeğini çizer, gelince "gorsel-yuklendi" olayı
 // önbellekleri tazeler. Harita kurulumu resme bakmaz (boylar GORSEL_LISTESI'nden): belirlenim yüklemeden bağımsızdır.
 // Sınama/araç için window.GORSEL_HEPSI = true (sayfa betiklerinden önce) ya da gorselHepsiniYukle() eski "hepsi açılışta" yoludur.
-const _ULKE_TEMBEL = /^(?:pr-)?ulke-|^yapi-|^yuva-[a-z]{2}-\d|^hayalet-(?:normal|mini|atici)-[a-z]{2}$|^hayalet-(?:normal|atici)-[a-z]{2}-s[12]$|^hayalet-(?:normal|mini|atici)-[a-z]{2}-(?:kirp|aci)$|^elit-(?:kalkanli|isinlanan|bolunen|cagiran|atilgan|ayna|golge|sifaci)-[a-z]{2}$|^donati-[a-z]{2}-\d-/; // KAR2: elit-<tür>-<kod> ülke elitleri; YUV4: yuva-<kod küçük>-<1..4> ülkeye özel hayalet yuvaları; KAR1: hayalet-<tür>-<kod> ülke hayaletleri (MSH5: bot-<kod> resimleri kaldırıldı; bot yalnız Meshy)
+const _ULKE_TEMBEL = /^(?:pr-)?ulke-|^yapi-|^yuva-[a-z]{2}-\d|^hayalet-(?:normal|mini|atici)-[a-z]{2}$|^hayalet-(?:normal|atici)-[a-z]{2}-s[12]$|^hayalet-(?:normal|mini|atici)-[a-z]{2}-(?:kirp|aci)$|^boss-[A-Z]{2}-(?:kovala|bekle|kirp|aci|ofke)$|^elit-(?:kalkanli|isinlanan|bolunen|cagiran|atilgan|ayna|golge|sifaci)-[a-z]{2}$|^donati-[a-z]{2}-\d-/; // BYZ1: boss-<KOD>-<ifade> boss yüz ifadeleri; KAR2: elit-<tür>-<kod> ülke elitleri; YUV4: yuva-<kod küçük>-<1..4> ülkeye özel hayalet yuvaları; KAR1: hayalet-<tür>-<kod> ülke hayaletleri (MSH5: bot-<kod> resimleri kaldırıldı; bot yalnız Meshy)
 const _ULKE_EN_COK = 3;
 let _ulkeDizin = null;       // ülke kodu → [anahtar…] (GORSEL_LISTESI'nden, ilk istekte kurulur)
 const _ulkeYuklu = [];       // bellekteki ülke kodları, en son istenen sonda
@@ -368,9 +368,25 @@ function hayaletResmiCiz(ctx, g, s, renk, donmus, an, ulkeKod = null) {
       else { ad = "boss-bekle"; kare = animDongu(ad, snK, 4); }
     }
   }
+  // BYZ1: boss ifade karesi (boss-yuz.js; kovala / bekle / kirp / aci / ofke) varsa taban resmin ve klasik bekle animasyonunun yerine geçer (kükreme karesi kalır)
+  const by = g.isBoss && an && an.byuz && typeof bossYuzResim === "function" ? bossYuzResim(an.byuz, taban) : null;
+  if (by && ad === "boss-bekle") { ad = null; kare = 0; }
   const renkli = (anahtar) => donmus ? gorselRenkli(anahtar, "#bae6fd")
     : ((taban === "hayalet-normal" || /^hayalet-normal-s[12]$/.test(k) || k === "hayalet-normal-kirp" || k === "hayalet-normal-aci") && renk !== "#a78bfa") ? gorselRenkli(anahtar, renk)
     : (ukHay && k.startsWith("hayalet-normal-") && renk !== "#a78bfa") ? gorselRenkli(anahtar, renk, "yari") : gorsel(anahtar); // can kademesi rengi (ülke hayaletinde yarı: aksesuar renkleri bozulmasın)
+  if (by && !kare) { // BYZ1: yüz karesi, önceki kare altta kalıp 0,11 sn'de solar (ani kare atlaması yok)
+    if (by.onceki) resmiKutuyaCiz(ctx, renkli(by.onceki), x * s, y * s, w * s, h * s, true);
+    if (by.k < 1) { ctx.save(); ctx.globalAlpha *= by.k; resmiKutuyaCiz(ctx, renkli(by.a), x * s, y * s, w * s, h * s, true); ctx.restore(); }
+    else resmiKutuyaCiz(ctx, renkli(by.a), x * s, y * s, w * s, h * s, true);
+    if (an && an.beyaz > 0) {
+      ctx.save();
+      ctx.globalAlpha *= an.beyaz * 0.75;
+      resmiKutuyaCiz(ctx, gorselRenkli(by.a, "#ffffff", "doldur"), x * s, y * s, w * s, h * s, true);
+      ctx.restore();
+    }
+    if (typeof hayaletSarjCiz === "function") hayaletSarjCiz(ctx, s, an.sarj, true);
+    return true;
+  }
   if (kare && ky && (ad === "hayalet-suzul" || kare === 1)) { // YUZ1: kare animasyonlu klasik hayalette ifade karesi, 1. karenin gövde kutusuna (aynı yer ve boy) oturur
     const [gx, gy, gw, gh] = (typeof ANIM_GOVDE === "object" && ANIM_GOVDE && ANIM_GOVDE[ad]) || [0, 0, 1, 1];
     const fk = (typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && GORSEL_LISTESI[`an-${ad}-1`]) || [1, 1];

@@ -136,8 +136,11 @@ try {
 
   // --- 2) Oyun verisi ---
   const veri = await p.evaluate(() => (window.ULKE_MUZIKLERI && typeof window.ULKE_MUZIKLERI === 'object' ? JSON.parse(JSON.stringify(window.ULKE_MUZIKLERI)) : null));
-  sina('ULKE_MUZIKLERI yüklü; anahtarlar ülke kodu', () => { assert.ok(veri); for (const k of Object.keys(veri)) assert.ok(kodlar.includes(k), k); });
-  sina('51 ülkenin hepsinin müziği var', () => { assert.equal(MUZIKLI_ULKELER.length, 51); assert.equal(Object.keys(veri || {}).length, 51); });
+  // KL: klasik oyunun orkestra müziği (KLM1); ülke değil, ayrı anahtar.
+  const OZEL_ANAHTAR = ['KL'];
+  sina('ULKE_MUZIKLERI yüklü; anahtarlar ülke kodu (klasik oyun için KL ayrıca)', () => { assert.ok(veri); for (const k of Object.keys(veri)) assert.ok(kodlar.includes(k) || OZEL_ANAHTAR.includes(k), k); });
+  sina('51 ülkenin hepsinin müziği var', () => { assert.equal(MUZIKLI_ULKELER.length, 51); assert.equal(Object.keys(veri || {}).filter((k) => !OZEL_ANAHTAR.includes(k)).length, 51); });
+  sina('klasik oyun müziği (KL) 4 sürüm', () => { assert.equal(((veri || {}).KL || {}).surumler?.length, 4); });
 
   // Ülke kaydı iki biçimde olabilir: düz {dongu, bas, son, giris, girisSure, tempo} ya da { surumler: [ … ] } (ülke başına
   // iki sürüm). Denetimler her girdiye (düz kayıt ya da her sürüm) ayrı uygulanır; ad: "KOD" ya da "KOD-N".

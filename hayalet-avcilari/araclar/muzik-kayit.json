@@ -1,74 +1,74 @@
 {
   "TR": {
-    "gorev": "suno-pencere-tr-aksiyon-2026-12",
+    "gorev": "suno-pencere-tr-modern-2026-12",
     "surumler": [
       {
-        "lufs": -17.9,
-        "tepe": -5.2,
+        "lufs": -18.0,
+        "tepe": -6.3,
         "sinirlayici": false,
         "deneme": 1,
         "tuttu": true,
-        "girisSure": 5.1242,
-        "ekOrani": 0.708,
+        "girisSure": 5.31,
+        "ekOrani": 0.211,
         "surum": 1,
         "parca": {
           "dosya": "TR1-1.webm",
-          "sure": 179.22,
-          "tempo": 136.99,
+          "sure": 177.9,
+          "tempo": 130.06,
           "dongu": {
-            "bas": 15.6286,
-            "uzunluk": 28.18862,
-            "vurus": 64
+            "bas": 59.4866,
+            "uzunluk": 27.62492,
+            "vurus": 60
           },
-          "ekYeri": 0.9926,
-          "sabitlik": 0.8803,
-          "puan": 0.9154,
+          "ekYeri": 0.9781,
+          "sabitlik": 0.9066,
+          "puan": 0.9507,
           "teaser": {
-            "bas": 155.9488,
-            "son": 159.873
+            "bas": 154.5134,
+            "son": 158.6234
           }
         },
         "dosyalar": {
           "dongu": "muzik/TR-1-dongu.ogg",
           "giris": "muzik/TR-1-giris.ogg"
         },
-        "bas": 0.105,
-        "son": 28.29362,
-        "tempo": 136.99
+        "bas": 0.1,
+        "son": 27.72492,
+        "tempo": 130.06
       },
       {
         "lufs": -18.0,
-        "tepe": -5.5,
+        "tepe": -6.9,
         "sinirlayici": false,
         "deneme": 1,
         "tuttu": true,
-        "girisSure": 5.217,
-        "ekOrani": 0.154,
+        "girisSure": 5.0545,
+        "ekOrani": 0.322,
         "surum": 2,
         "parca": {
-          "dosya": "TR2-2.webm",
-          "sure": 178.86,
-          "tempo": 133.71,
+          "dosya": "TR2-1.webm",
+          "sure": 180.0,
+          "tempo": 124.96,
           "dongu": {
-            "bas": 58.3231,
-            "uzunluk": 27.01154,
-            "vurus": 60
+            "bas": 51.9466,
+            "uzunluk": 30.71958,
+            "vurus": 64
           },
-          "ekYeri": 0.9638,
-          "sabitlik": 0.893,
-          "puan": 0.9212,
+          "ekYeri": 0.9791,
+          "sabitlik": 0.7787,
+          "puan": 0.908,
           "teaser": {
-            "bas": 143.6361,
-            "son": 147.6531
+            "bas": 142.6548,
+            "son": 146.5093
           }
         },
         "dosyalar": {
           "dongu": "muzik/TR-2-dongu.ogg",
           "giris": "muzik/TR-2-giris.ogg"
         },
-        "bas": 0.1,
-        "son": 27.11154,
-        "tempo": 133.71
+        "bas": 0.105,
+        "son": 30.82458,
+        "tempo": 124.96
       }
     ],
     "kredi": {}

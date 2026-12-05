@@ -111,7 +111,8 @@ const hatalar = [];
 try {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   p.on('pageerror', (e) => hatalar.push(e.message));
-  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
+  // MUZ2: tam parça yolu kapalı; bu sınama eski yolu (teaser + döngü) ölçer, tam parçayı test/muz2.test.mjs sınar
+  await p.addInitScript(() => { window.MUZIK_TAM_KAPALI = true; localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForTimeout(300);
@@ -193,9 +194,9 @@ try {
       for (const [kod, v] of Object.entries(duzeyler)) assert.ok(Math.abs(v - orta) <= 2, `${kod}: ${(v - orta).toFixed(2)} dB`);
     });
   }
-  sina('www/muzik toplamı ≤ 24 MB (ülke başına iki sürüm)', () => {
+  sina('www/muzik toplamı ≤ 24 MB (ülke başına iki sürüm; tam parçalar hariç, MUZ2 ayrı sınar)', () => {
     const k = path.join(WWW, 'muzik');
-    const toplam = fs.existsSync(k) ? fs.readdirSync(k).reduce((t, f) => t + fs.statSync(path.join(k, f)).size, 0) : 0;
+    const toplam = fs.existsSync(k) ? fs.readdirSync(k).filter((f) => !f.endsWith('-tam.ogg')).reduce((t, f) => t + fs.statSync(path.join(k, f)).size, 0) : 0;
     assert.ok(toplam <= 24 * 1024 * 1024, `${(toplam / 1048576).toFixed(2)} MB`);
   });
 

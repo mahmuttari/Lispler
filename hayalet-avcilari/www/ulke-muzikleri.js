@@ -1,6 +1,7 @@
 /* HAYALET AVCILARI — DÜNYA TURU MÜZİKLERİ (3.15.0). araclar/muzik_kes.py üretir; elle düzenlenmez.
    bas/son: döngünün loopStart/loopEnd değeri (sn); girisSure: teaser süresi. Ülke başına ya da tek giriş
-   (eski biçim) ya da `surumler` listesi (iki sürüm; oyun girişte sırayla çalar). Ek tasarım §7. */
+   (eski biçim) ya da `surumler` listesi (iki sürüm; oyun girişte sırayla çalar). Ek tasarım §7.
+   tam: sürümün tam parçası (MUZ2); varsa oyun parçanın tamamını çalar, yoksa giriş + döngü. */
 window.ULKE_MUZIKLERI = {
   AF: { surumler: [
       { dongu: "muzik/AF-1-dongu.ogg", bas: 0.10792, son: 30.86829, giris: "muzik/AF-1-giris.ogg", girisSure: 4.9849, tempo: 94.34 },
@@ -103,10 +104,10 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/KE-2-dongu.ogg", bas: 0.1075, son: 33.89096, giris: "muzik/KE-2-giris.ogg", girisSure: 5.2171, tempo: 135.1 },
   ] },
   KL: { surumler: [
-      { dongu: "muzik/KL-1-dongu.ogg", bas: 0.105, son: 33.43708, giris: "muzik/KL-1-giris.ogg", girisSure: 5.3796, tempo: 144.01 },
-      { dongu: "muzik/KL-2-dongu.ogg", bas: 0.1125, son: 27.34215, giris: "muzik/KL-2-giris.ogg", girisSure: 5.217, tempo: 149.47 },
-      { dongu: "muzik/KL-3-dongu.ogg", bas: 0.1, son: 28.61675, giris: "muzik/KL-3-giris.ogg", girisSure: 5.2171, tempo: 134.76 },
-      { dongu: "muzik/KL-4-dongu.ogg", bas: 0.1, son: 27.50475, giris: "muzik/KL-4-giris.ogg", girisSure: 5.2403, tempo: 148.38 },
+      { dongu: "muzik/KL-1-dongu.ogg", bas: 0.105, son: 33.43708, giris: "muzik/KL-1-giris.ogg", girisSure: 5.3796, tempo: 144.01, tam: "muzik/KL-1-tam.ogg" },
+      { dongu: "muzik/KL-2-dongu.ogg", bas: 0.1125, son: 27.34215, giris: "muzik/KL-2-giris.ogg", girisSure: 5.217, tempo: 149.47, tam: "muzik/KL-2-tam.ogg" },
+      { dongu: "muzik/KL-3-dongu.ogg", bas: 0.1, son: 28.61675, giris: "muzik/KL-3-giris.ogg", girisSure: 5.2171, tempo: 134.76, tam: "muzik/KL-3-tam.ogg" },
+      { dongu: "muzik/KL-4-dongu.ogg", bas: 0.1, son: 27.50475, giris: "muzik/KL-4-giris.ogg", girisSure: 5.2403, tempo: 148.38, tam: "muzik/KL-4-tam.ogg" },
   ] },
   KR: { surumler: [
       { dongu: "muzik/KR-1-dongu.ogg", bas: 0.105, son: 29.34835, giris: "muzik/KR-1-giris.ogg", girisSure: 5.3331, tempo: 146.86 },
@@ -125,8 +126,8 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/MM-2-dongu.ogg", bas: 0.1, son: 30.70215, giris: "muzik/MM-2-giris.ogg", girisSure: 5.1242, tempo: 141.08 },
   ] },
   MN: { surumler: [
-      { dongu: "muzik/MN-1-dongu.ogg", bas: 0.1025, son: 29.29812, giris: "muzik/MN-1-giris.ogg", girisSure: 5.2171, tempo: 104.93 },
-      { dongu: "muzik/MN-2-dongu.ogg", bas: 0.11, son: 30.11575, giris: "muzik/MN-2-giris.ogg", girisSure: 5.1938, tempo: 104.64 },
+      { dongu: "muzik/MN-1-dongu.ogg", bas: 0.1025, son: 29.29812, giris: "muzik/MN-1-giris.ogg", girisSure: 5.2171, tempo: 104.93, tam: "muzik/MN-1-tam.ogg" },
+      { dongu: "muzik/MN-2-dongu.ogg", bas: 0.11, son: 30.11575, giris: "muzik/MN-2-giris.ogg", girisSure: 5.1938, tempo: 104.64, tam: "muzik/MN-2-tam.ogg" },
   ] },
   MX: { surumler: [
       { dongu: "muzik/MX-1-dongu.ogg", bas: 0.105, son: 27.25098, giris: "muzik/MX-1-giris.ogg", girisSure: 5.3099, tempo: 88.49 },
@@ -181,8 +182,8 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/TH-2-dongu.ogg", bas: 0.1, son: 27.4185, giris: "muzik/TH-2-giris.ogg", girisSure: 5.31, tempo: 131.76 },
   ] },
   TR: { surumler: [
-      { dongu: "muzik/TR-1-dongu.ogg", bas: 0.1, son: 27.72492, giris: "muzik/TR-1-giris.ogg", girisSure: 5.31, tempo: 130.06 },
-      { dongu: "muzik/TR-2-dongu.ogg", bas: 0.105, son: 30.82458, giris: "muzik/TR-2-giris.ogg", girisSure: 5.0545, tempo: 124.96 },
+      { dongu: "muzik/TR-1-dongu.ogg", bas: 0.1, son: 27.72492, giris: "muzik/TR-1-giris.ogg", girisSure: 5.31, tempo: 130.06, tam: "muzik/TR-1-tam.ogg" },
+      { dongu: "muzik/TR-2-dongu.ogg", bas: 0.105, son: 30.82458, giris: "muzik/TR-2-giris.ogg", girisSure: 5.0545, tempo: 124.96, tam: "muzik/TR-2-tam.ogg" },
   ] },
   TZ: { surumler: [
       { dongu: "muzik/TZ-1-dongu.ogg", bas: 0.1, son: 27.34819, giris: "muzik/TZ-1-giris.ogg", girisSure: 5.1938, tempo: 149.82 },

@@ -329,11 +329,14 @@ def kayit_yaz(kok, kayit):
         f.write('\n')
 
 
-def oyun_girdisi(d, dosyalar=None):
-    """Bir sürümün oyun satırı ({dongu, bas, son, giris, girisSure, tempo})."""
+def oyun_girdisi(d, dosyalar=None, kok=None):
+    """Bir sürümün oyun satırı ({dongu, bas, son, giris, girisSure, tempo[, tam]}). MUZ2: www/muzik'te sürümün tam parçası
+    (<KOD>-<n>-tam.ogg, döngü adındaki -dongu yerine -tam) varsa `tam` alanı eklenir; oyun parçanın tamamını çalar."""
     dosyalar = dosyalar or d['dosyalar']
+    tam = dosyalar['dongu'].replace('-dongu.', '-tam.')
+    ek = f', tam: "{tam}"' if kok and tam != dosyalar['dongu'] and os.path.exists(os.path.join(kok, 'www', tam)) else ''
     return (f'{{ dongu: "{dosyalar["dongu"]}", bas: {d["bas"]}, son: {d["son"]}, '
-            f'giris: "{dosyalar["giris"]}", girisSure: {d["girisSure"]}, tempo: {d["tempo"]} }}')
+            f'giris: "{dosyalar["giris"]}", girisSure: {d["girisSure"]}, tempo: {d["tempo"]}{ek} }}')
 
 
 def oyun_verisi_yaz(kok, kayit):
@@ -343,13 +346,14 @@ def oyun_verisi_yaz(kok, kayit):
     for kod in sorted(kayit):
         k = kayit[kod]
         if k.get('surumler'):
-            ic = ',\n'.join(f'      {oyun_girdisi(v)}' for v in k['surumler'])
+            ic = ',\n'.join(f'      {oyun_girdisi(v, kok=kok)}' for v in k['surumler'])
             satirlar.append(f'  {kod}: {{ surumler: [\n{ic},\n  ] }},')
         else:
-            satirlar.append(f'  {kod}: {oyun_girdisi(k)},')
+            satirlar.append(f'  {kod}: {oyun_girdisi(k, kok=kok)},')
     metin = ('/* HAYALET AVCILARI — DÜNYA TURU MÜZİKLERİ (3.15.0). araclar/muzik_kes.py üretir; elle düzenlenmez.\n'
              '   bas/son: döngünün loopStart/loopEnd değeri (sn); girisSure: teaser süresi. Ülke başına ya da tek giriş\n'
-             '   (eski biçim) ya da `surumler` listesi (iki sürüm; oyun girişte sırayla çalar). Ek tasarım §7. */\n'
+             '   (eski biçim) ya da `surumler` listesi (iki sürüm; oyun girişte sırayla çalar). Ek tasarım §7.\n'
+             '   tam: sürümün tam parçası (MUZ2); varsa oyun parçanın tamamını çalar, yoksa giriş + döngü. */\n'
              'window.ULKE_MUZIKLERI = {\n' + '\n'.join(satirlar) + ('\n' if satirlar else '') + '};\n')
     yol = os.path.join(kok, 'www', 'ulke-muzikleri.js')
     os.makedirs(os.path.dirname(yol), exist_ok=True)

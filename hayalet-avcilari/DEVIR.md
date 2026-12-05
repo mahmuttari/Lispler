@@ -1,5 +1,22 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 gece (bulut) — MUZ2: oyun müziği parçanın tamamını çalar
+
+- Kullanıcının kararı (Mac oturumu iletti): "Tamamı çalsın". Mac oturumu tam parçaları gönderdi (4ec424d):
+  `www/muzik/{TR-1,TR-2,MN-1,MN-2,KL-1..4}-tam.ogg` (Opus 40 kbps, −18 LUFS, 8 dosya ≈ 6,2 MB). 100 ülke sürümünün tam
+  dosyaları (~75 MB) kullanıcının boyut kararını bekliyor; gelince `python3 araclar/muzik_kes.py yaz` yeterli.
+- `araclar/muzik_kes.py` → `oyun_girdisi`: `www/muzik/<KOD>-<n>-tam.ogg` varsa girdiye `tam` alanı yazar.
+- `www/muzik.js`: sürümün `tam` dosyası varsa teaser + döngü yerine parça HTMLAudioElement + `createMediaElementSource` ile
+  baştan sona akar (0,6 sn açılış; 3 dk'lık parçayı çözmek ~69 MB PCM tutardı). Bitmesine 8 sn kala sıradaki sürüm yüklenir,
+  son 1 sn'de çapraz geçişle ülkenin öteki sürümüne geçilir (KL dört sürüm sırayla; son çalınan localStorage'a yazılır,
+  sonraki girişte sıra sürer). Dosya açılmazsa, 6 sn'de başlamazsa ya da `play()` reddedilirse eski yol çalar; bozuk adres
+  oturum boyunca denenmez. Arka planda tam parça duraklatılır, dönünce kaldığı yerden sürer. Eski yol `muzikDonguCal`'a
+  ayrıldı; ortak söndürme `muzikKaynakKis`. `window.MUZIK_TAM_KAPALI = true` eski yolu zorlar (eski sınamalar bunu kullanır).
+  Sıradaki ülkenin hazırlığı: tam parçası varsa o yüklenir, yoksa teaser çözülür.
+- Sınama `test/muz2.test.mjs` (15): TR/MN/KL baştan tek kaynak; TR 1→2 ve KL 2→3 geçişi (en çok 2 kaynak, sonra 1);
+  bozuk dosyada döngüye düşme; arka plan; toggleSound; başka müziğe geçiş; yüklenirken söndürme; Math.random yok; bütçe ≤ 12 MB.
+  `muzik.test`, `muzik-surum.test` MUZIK_TAM_KAPALI ile eski yolu ölçer; `alti`, `cizim` 'tam'ı da kabul eder.
+
 ## 5 Aralık 2026 gece (bulut) — BOT5: botlar sakin hareket eder, birbirine girmez
 
 - Kullanıcı: "Botlar çok ani deli deli hareket ediyor daha sakin hareketlerindeki geçişler daha sakin olsun ve birbirlerine girişmesinler"

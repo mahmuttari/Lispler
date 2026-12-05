@@ -81,7 +81,7 @@ try {
   sonuc.tur = {};
   for (const kod of ['FR', 'KE', 'JP']) {
     await p.evaluate((kod) => { startGame({ tur: true, ulke: ulkeKodla(kod).sira }); game.player.invuln = 1e9; }, kod);
-    await p.waitForFunction(() => muzikDurumu().calan === 'dongu' && game.ghosts.length >= 3, null, { timeout: 30000 });
+    await p.waitForFunction(() => ['dongu', 'tam'].includes(muzikDurumu().calan) && game.ghosts.length >= 3, null, { timeout: 30000 });
     const once = await p.evaluate(() => {
       const t0 = performance.now(), dpr = window.devicePixelRatio || 1;
       window.__kamera = { x: game.camera.x, y: game.camera.y, kesirli: 0 };
@@ -168,7 +168,7 @@ assert.ok(sonuc.hayalet.fps >= 0.8 * sonuc.canli.fps,
   `hayalet çizimi canlıdan yavaş: ${sonuc.hayalet.fps} < 0,8 × ${sonuc.canli.fps} fps`);
 for (const [kod, v] of Object.entries(sonuc.tur)) {
   assert.equal(v.kod, kod, `Dünya Turu ${kod} yerine ${v.kod} ülkesinde`);
-  assert.ok(v.calan === 'dongu' && v.bot && v.hayalet >= 3 && v.zemin,
+  assert.ok(['dongu', 'tam'].includes(v.calan) && v.bot && v.hayalet >= 3 && v.zemin,
     `Dünya Turu ${kod}: ölçüm başında müzik ${v.calan}, Bot ${v.bot}, ${v.hayalet} hayalet, zemin deseni ${v.zemin}`);
   assert.ok(v.kamera.yol > 50 && v.kamera.kesirli > 5, `Dünya Turu ${kod}: kamera kaymadı (${JSON.stringify(v.kamera)})`);
   const esikTur = esik(v.taban);

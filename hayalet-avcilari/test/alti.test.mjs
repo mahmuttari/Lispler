@@ -242,7 +242,7 @@ try {
   });
   if (TURDA) {
     const ulkeler = await Promise.all(hepsi.map((s) => s.p.evaluate(() => (game.dunyaTuru && turUlkesi() ? turUlkesi().kod : null))));
-    const muzikler = await Promise.all([H, K].map((s) => s.p.waitForFunction((kod) => muzikDurumu().calan === 'dongu' && muzikDurumu().kod === kod,
+    const muzikler = await Promise.all([H, K].map((s) => s.p.waitForFunction((kod) => ['dongu', 'tam'].includes(muzikDurumu().calan) && muzikDurumu().kod === kod,
       TUR_ULKE, { timeout: 30000 }).then(() => 'dongu', () => s.p.evaluate(() => muzikDurumu().calan))));
     sina(`altısı Dünya Turu'nda ${TUR_ULKE}'da; kurucu ve Ayşe'de ülkenin müziği çalıyor (${ulkeler.join(' ')} · müzik ${muzikler.join(' ')})`, () => {
       assert.deepEqual(ulkeler, hepsi.map(() => TUR_ULKE));

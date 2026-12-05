@@ -15,8 +15,8 @@
   const SS_MAKS_SES = 10;       // aynı anda en çok ses
   const SS_TEPE = 0.7;          // her tamponun tepe genliği (0.3..0.9 arası)
   const SS_FADE = 0.002;        // baş/son 2 ms yumuşatma
-  const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald", "bomba", "bombaDus", "aracInfilak", "aracAtis"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026; SFX3: 12-14 balon bombası sınıra takılmasın, ama MAKS_AYNI ile sınırlı)
-  const BOSLUK = { aracAtis: 150, aracVurus: 60, aracAlarm: 400, hit: 35, kill: 60, pickup: 90, zirh: 45, zirhDus: 80, kalkanVurus1: 70, kalkanVurus2: 70, kalkanVurus3: 70, kalkanVurus4: 70, kalkanKirilma: 150, bomba: 90,
+  const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald", "bomba", "bombaDus", "aracInfilak", "aracAtis", "tankTop", "tankPatlama"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026; SFX3: 12-14 balon bombası sınıra takılmasın, ama MAKS_AYNI ile sınırlı)
+  const BOSLUK = { aracAtis: 150, aracVurus: 60, tankTop: 150, tankPatlama: 90, aracAlarm: 400, hit: 35, kill: 60, pickup: 90, zirh: 45, zirhDus: 80, kalkanVurus1: 70, kalkanVurus2: 70, kalkanVurus3: 70, kalkanVurus4: 70, kalkanKirilma: 150, bomba: 90,
     bombaDus: 120, hAtis: 70, bossAtis: 90, firlat: 80, buyu: 80, yuvarlan: 150, fitil: 150,
     damage: 80, gem: 40, emerald: 60, heart: 100, guc: 150, buz: 150, simsek: 120, kasirga: 400, roket: 120, sifa: 150, gorunmez: 150,
     yildiz: 50, su: 70, kopru: 150, timsahCik: 150, timsahIsir: 100, gok: 500,
@@ -500,6 +500,16 @@
     nota(b, { tur: "sine", f0: 240, f1: 70, sure: 0.26, gain: 0.30, atak: 0.004 });
     gurultu(b, { filtre: "bandpass", ff: 1600, ff1: 500, q: 0.8, sure: 0.28, gain: 0.18, yumusak: true });
   });
+  // TNK1: tank topunun gür atışı ve mermisinin bomba patlaması (ElevenLabs dosyası yüklenmemişse bu yedekler çalar)
+  tanim("tankTop", 0.9, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 120, f1: 32, sure: 0.8, gain: 0.5, atak: 0.003 });
+    gurultu(b, { filtre: "lowpass", ff: 2600, ff1: 180, sure: 0.85, gain: 0.32, yumusak: true });
+  });
+  tanim("tankPatlama", 1.1, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 100, f1: 28, sure: 1.0, gain: 0.5, atak: 0.004 });
+    gurultu(b, { filtre: "lowpass", ff: 1800, ff1: 120, sure: 1.05, gain: 0.34, yumusak: true });
+    gurultu(b, { filtre: "bandpass", ff: 2400, ff1: 700, q: 0.7, sure: 0.4, gain: 0.14, t0: 0.04, yumusak: true });
+  });
   tanim("aracAlarm", 0.50, "sfx", (b) => {
     [880, 660, 880].forEach((f, i) => nota(b, { tur: "square", f0: f, sure: 0.12, gain: 0.10, atak: 0.004, t0: i * 0.16 }));
   });
@@ -552,7 +562,7 @@
     bombaDus: 0.60, hAtis: 0.50, bossAtis: 0.65, // SFX3
     superEnerji: 0.60, superYildirim: 0.80, superYay: 0.60, superOk: 0.80, superKristal: 0.60, superKristalYagmur: 0.80, // SLH3 süper atış (kademe 3 daha gür)
     superSekme: 0.60, superSekmeBuyuk: 0.80, superSok: 0.65, superSokBuyuk: 0.90, superPatla: 0.60, superPatlaBuyuk: 0.85,
-    aracAtis: 0.85, aracVurus: 0.75, aracAlarm: 0.55, aracBin: 0.55, aracIn: 0.55, aracInfilak: 1.0, // ARC1
+    aracAtis: 0.85, aracVurus: 0.75, tankTop: 0.95, tankPatlama: 0.9, aracAlarm: 0.55, aracBin: 0.55, aracIn: 0.55, aracInfilak: 1.0, // ARC1
   };
 
   // ---------- ElevenLabs dosyaları (www/sfx/oyun/<ad>-<n>.m4a; araclar/sfx_oyun.py, kayıt araclar/sfx-oyun-kayit.json) ----------
@@ -561,7 +571,7 @@
   const SES_DOSYALARI = {
     a: { click: 3, fire: 10, fireBaloncuk: 10, fireLazer: 10, fireYesil: 10, firePompali: 10, hit: 10, kill: 10, pickup: 10, damage: 10, gem: 10,
          bomba: 10, bombaDus: 10, hAtis: 10, simsek: 10, buz: 10 }, // SFX4: tekrar tekrar çalan her efekt 10 sürüm (click arayüz sesi: 3 kalır)
-    b: { toast: 2, emerald: 10, buy: 2, fireBazuka: 10, roket: 10, zirh: 12, zirhDus: 10, kalkanVurus1: 3, kalkanVurus2: 3, kalkanVurus3: 3, kalkanVurus4: 3, kalkanKirilma: 3, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10 }, // SFX3: atış sesleri 10'ar sürüm; ZIR2: zırh vuruşu 12
+    b: { toast: 2, emerald: 10, buy: 2, fireBazuka: 10, roket: 10, zirh: 12, zirhDus: 10, kalkanVurus1: 3, kalkanVurus2: 3, kalkanVurus3: 3, kalkanVurus4: 3, kalkanKirilma: 3, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10, tankTop: 4, tankPatlama: 4 }, // SFX3: atış sesleri 10'ar sürüm; ZIR2: zırh vuruşu 12
     c: { boss: 1, bossDie: 1, unlock: 1, heart: 10, levelUp: 1, win: 1, lose: 1, guc: 10, kasirga: 10, sifa: 10, gorunmez: 10,
          gok: 10, su: 10, kopru: 10, timsahCik: 10, timsahIsir: 10, yildiz: 10,
          superEnerji: 1, superYildirim: 1, superYay: 1, superOk: 1, superKristal: 1, superKristalYagmur: 1, superSekme: 1, superSekmeBuyuk: 1,

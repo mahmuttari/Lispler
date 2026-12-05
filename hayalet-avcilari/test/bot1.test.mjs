@@ -49,7 +49,7 @@ try {
     };
     window.__botYap = (x, y) => ({ x, y, r: 18, hp: 6, maxHp: 6, walkTimer: 0, lastFire: 0, aimRaise: 0, shootRecoil: 0, hitFlash: 0, stuck: 0,
       sonMesafe: 1e9, ilerlemeSure: 0, kopru: null, kopruAsama: 0, isinlanma: 0 });
-    // sn saniye oynat; ölçümler: botun suya girdiği kare, en büyük adım, ışınlanma, durak süresi (oyuncudan > 110 px uzakken kımıldamama)
+    // sn saniye oynat; ölçümler: botun suya girdiği kare, en büyük adım, ışınlanma, durak süresi (oyuncudan > 180 px uzakken kımıldamama; BOT4: bot oyuncunun yanında 90-170 px açılır)
     window.__oyna = (sn, oyuncuHareket) => {
       const r = { suda: 0, adimEn: 0, durak: 0, kare: 0 };
       const B = game.bot;
@@ -62,7 +62,7 @@ try {
         if (B.isinlanma === ts) r.adimEn = Math.max(r.adimEn, a);
         if (enYakinSu(B.x, B.y).d < -10 && !koprudeMi(B.x, B.y)) r.suda++;
         const dp = Math.hypot(game.player.x - B.x, game.player.y - B.y);
-        if (a < 0.3 && dp > 110) r.durak += 1 / 60;
+        if (a < 0.3 && dp > 180) r.durak += 1 / 60;
         r.kare++;
       }
       r.isinlanma = B.isinlanma; r.dp = Math.round(Math.hypot(game.player.x - B.x, game.player.y - B.y));
@@ -98,7 +98,7 @@ try {
       assert.equal(r.lavda, 0, JSON.stringify(r));
       assert.ok(r.enDipLav >= r.enDipLav && r.enDipLav > 18, JSON.stringify(r)); // merkez lav yüzeyine 18 px'ten (bot yarıçapı) yakın olmaz
       assert.equal(r.isinlanma, 0, JSON.stringify(r));
-      assert.ok(r.dp <= 110, JSON.stringify(r));
+      assert.ok(r.dp <= 180, JSON.stringify(r));
       assert.ok(r.enYanal > 40, `yol lavı dolanmalı: ${JSON.stringify(r)}`);
     });
   }

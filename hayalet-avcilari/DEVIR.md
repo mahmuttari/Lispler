@@ -1,5 +1,21 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 (bulut) — BOT4 + TNK1: bot yana açılır; tank topu haşmetli, isabeti bomba; TRK1 müziği oyunda
+
+- **BOT4** (kullanıcı: "Bot ... tamamen elemanın arkasına takılıp gidiyor. Kendisi sağa sola gidebilir."): `botKanatNoktasi`
+  (game.js). Bot oyuncuyu görürken ve 340 px içindeyken oyuncunun yanına (sağ/sol, 2,8-4,9 sn'de bir yan değiştirir, 90-138 px,
+  ileri geri salınır) açılır; oyuncunun 330 px çevresinde hayalet varsa hayaleti yandan sıkıştırır (oyuncu-hayalet çizgisine dik).
+  Nokta duvarda, lavda, görüş dışındaysa öbür yan; o da olmazsa eski izleme. Yan noktaya yetişmek için bu kipte hız oyuncunun
+  1,2 katı (önce 0,95). bot2 ters yandan başlar. Rastgelelik yok (sayaçtan). Sınama `test/bot4.test.mjs` (dünya 7200×1000: düz
+  yürüyüşte yana uzaklık ort. 89 px, iki yan da kullanılıyor, hayalete dik 92 px, dar koridorda takılmıyor).
+  bot1/bot2 "vardı" ölçütü 110 → 180 px (bot artık oyuncunun dibinde durmuyor); bak1 bakış sınaması botu her kare yerinde tutuyor.
+- **TNK1** (kullanıcı: "Tankın atışı biraz haşmetli olsun, bomba sesi olsun."): ElevenLabs `tankTop` (derin top gümlemesi) ve
+  `tankPatlama` (bomba patlaması), 4'er sürüm (`araclar/sfx_oyun.py`, eşitlendi). arac.js: tank atışında büyük namlu alevi, şok
+  halkası, bol duman ve kıvılcım, ekran sarsıntısı; mermi düşünce çift patlama, kalın şok halkası, bomba sesi. Öteki araçlar aynı.
+- **TRK1 geldi** (Mac penceresi, 94872910): TR-1 "Karadeniz", TR-2 "Kemence Kanun". Kulakla denetlenmedi (zurna/bağlama baskınlığı).
+- **MNM1:** iletim aracı oturumu ("Suno penceresine MNM1 iletimi") kullanıcının "güvenilir cihaz" kartını bekliyor; bu oturumun
+  kendi kart hakkı doldu (refused_log_too_long). Kart onaylanınca aracı iletir.
+
 ## 5 Aralık 2026 (bulut) — TAK2: bölüm başı takılması yüklemeye taşındı; kaydediciye çevrimiçi ölçüm; TRK1 Suno sırası
 
 - **Veri (deneme db "takilma"):** bölüm başında tek kare 300-700 ms. Profil (CDP, 384×711, dpr 2,8): ilk oyun karesinde avcının,

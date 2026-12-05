@@ -9089,12 +9089,160 @@
      "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     }
    ]
+  },
+  "tankTop": {
+   "grup": "c",
+   "surum_sayisi": 4,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/tankTop-1.m4a",
+     "istem": "a huge majestic tank cannon firing, massive deep bass boom, powerful air blast, then a rolling thunder echo across a valley, cinematic but kid friendly",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.583,
+      "rms_db": -16.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 84,
+      "bayt": 10273,
+      "merkez_hz": 604,
+      "duzluk": 0.005
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/tankTop-2.m4a",
+     "istem": "a mighty heavy artillery cannon shot, thunderous low boom with a punchy blast and a long rumbling echo tail, epic game sound",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.83,
+      "rms_db": -18.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 99,
+      "bayt": 10319,
+      "merkez_hz": 1041,
+      "duzluk": 0.008
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/tankTop-3.m4a",
+     "istem": "a giant cartoon battle tank main gun blast, earth shaking deep boom, short metallic ring of the barrel, booming echo",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.597,
+      "rms_db": -17.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 98,
+      "bayt": 10226,
+      "merkez_hz": 402,
+      "duzluk": 0.004
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/tankTop-4.m4a",
+     "istem": "a grand powerful cannon fire, deep explosive thump, whoosh of the shell leaving, big reverberating echo",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.592,
+      "rms_db": -16.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 77,
+      "bayt": 10319,
+      "merkez_hz": 476,
+      "duzluk": 0.007
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "tankPatlama": {
+   "grup": "c",
+   "surum_sayisi": 4,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/tankPatlama-1.m4a",
+     "istem": "a big bomb explosion, loud deep boom with a fiery blast, dirt and debris raining down, rumbling tail, game sound, not gory",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.59,
+      "rms_db": -16.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 114,
+      "bayt": 11753,
+      "merkez_hz": 452,
+      "duzluk": 0.004
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/tankPatlama-2.m4a",
+     "istem": "a powerful cartoon bomb blast, heavy bass explosion, crackling fire burst and small rocks falling, echoing rumble",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.843,
+      "rms_db": -17.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 83,
+      "bayt": 11740,
+      "merkez_hz": 1408,
+      "duzluk": 0.015
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/tankPatlama-3.m4a",
+     "istem": "an artillery shell exploding on the ground, booming detonation, shockwave whoomp, debris scattering, fading rumble",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.512,
+      "rms_db": -15.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 104,
+      "bayt": 11691,
+      "merkez_hz": 730,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/tankPatlama-4.m4a",
+     "istem": "a huge grenade style explosion, punchy deep kaboom, sizzling sparks and clattering debris, short reverberating tail",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.782,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 92,
+      "bayt": 11747,
+      "merkez_hz": 1269,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 354753,
-  "son": 365390,
-  "harcanan": 10637,
-  "limit": 406000
+  "son": 0,
+  "harcanan": -354753,
+  "limit": 66123
  }
 }

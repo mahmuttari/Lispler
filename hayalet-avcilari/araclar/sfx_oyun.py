@@ -711,6 +711,20 @@ S.update({
    (3.5, 3.00, 'a huge cartoon vehicle explosion, giant boom, rumbling fireball, then metal debris clattering down and a long fading tail, layered'),
    (3.5, 3.00, 'a massive toy tank blowing up, deep bass blast, crackling fire roar, heavy metal pieces falling, long echoing tail')]),
 })
+# TNK1 (5 Aralık 2026, kullanıcı: "Tankın atışı biraz haşmetli olsun, bomba sesi olsun."): tank topunun kendi gür atışı ve
+# mermi çarpınca bomba patlaması (eskiden çarpmada aracVurus metal tıngırtısı çalıyordu). Yalnız "top" silahlı tank kullanır.
+S.update({
+ 'tankTop': ('c', [
+   (1.4, 1.10, 'a huge majestic tank cannon firing, massive deep bass boom, powerful air blast, then a rolling thunder echo across a valley, cinematic but kid friendly'),
+   (1.4, 1.10, 'a mighty heavy artillery cannon shot, thunderous low boom with a punchy blast and a long rumbling echo tail, epic game sound'),
+   (1.4, 1.10, 'a giant cartoon battle tank main gun blast, earth shaking deep boom, short metallic ring of the barrel, booming echo'),
+   (1.4, 1.10, 'a grand powerful cannon fire, deep explosive thump, whoosh of the shell leaving, big reverberating echo')]),
+ 'tankPatlama': ('c', [
+   (1.6, 1.30, 'a big bomb explosion, loud deep boom with a fiery blast, dirt and debris raining down, rumbling tail, game sound, not gory'),
+   (1.6, 1.30, 'a powerful cartoon bomb blast, heavy bass explosion, crackling fire burst and small rocks falling, echoing rumble'),
+   (1.6, 1.30, 'an artillery shell exploding on the ground, booming detonation, shockwave whoomp, debris scattering, fading rumble'),
+   (1.6, 1.30, 'a huge grenade style explosion, punchy deep kaboom, sizzling sparks and clattering debris, short reverberating tail')]),
+})
 # ARC3 (3 Aralık 2026, kullanıcı: "Tank yürürken vıcık vıcık vıcık vıcık palet sesi çıksın. Palet sesi epey karışık olsun."):
 # iki ayrı palet döngüsü (motordan bağımsız katman). arac.js ikisini farklı hızlarda üst üste çalar; döngü boyları farklı (2,4 / 1,9 sn)
 # olduğundan birleşim kısa sürede kendini tekrar etmez. Denemede -2.. sürümleri silindiği için ikinci katman ayrı ad (aracPaletB).

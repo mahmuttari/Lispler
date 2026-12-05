@@ -10453,6 +10453,51 @@ function spawnBot() {
   if (save.extraBot && save.bot1) game.bot2 = yeniBot(freeSpot(game.player.x - 60, game.player.y + 10, 18, botEngel));
 }
 
+// BOT4 (kullanıcı, 5 Aralık 2026: "Bot biraz daha akıllı olsun. Bu tamamen elemanın arkasına takılıp gidiyor. Kendisi sağa sola
+// gidebilir."): oyuncuyu görürken ve yakınken bot artık oyuncunun ardına yapışmaz; oyuncunun yanına (sağına ya da soluna, birkaç
+// saniyede bir yan değiştirerek) açılır, yürürken ileri geri salınır. Oyuncunun çevresinde hayalet varsa hayaleti yandan sıkıştırır
+// (oyuncu-hayalet çizgisine dik konumdan ateş eder). Nokta duvarda, lavda ya da görüş dışındaysa öbür yan denenir; ikisi de
+// olmazsa eski davranış (oyuncuyu izle). Rastgelelik yok: yan, yarıçap ve süre sayaçtan türetilir (bot2 ters yandan başlar).
+function botKanatNoktasi(b, P, G, dt) {
+  if (b._pX === undefined) { b._pX = P.x; b._pY = P.y; b._pvx = 0; b._pvy = 0; b._fx = 0; b._fy = 1; }
+  const idt = 1 / Math.max(dt, 1e-3);
+  b._pvx = b._pvx * 0.9 + (P.x - b._pX) * idt * 0.1; b._pvy = b._pvy * 0.9 + (P.y - b._pY) * idt * 0.1;
+  b._pX = P.x; b._pY = P.y;
+  b.kanatSure = (b.kanatSure || 0) - dt;
+  if (!(b.kanatSure > 0)) {
+    if (b.kanatN === undefined) b.kanatN = b === game.bot2 ? 1 : 0;
+    const n = ++b.kanatN;
+    b.kanatYan = n % 2 ? 1 : -1; b.kanatR = 90 + (n * 37 % 5) * 12; b.kanatSure = 2.8 + (n * 53 % 7) * 0.35;
+  }
+  b.kanatKay = (b.kanatKay || 0) + dt * 0.9;
+  let av = null, avD = 330;
+  for (const g of game.ghosts) {
+    if (g.temassiz) continue;
+    const dg = Math.hypot(g.x - P.x, g.y - P.y);
+    if (dg < avD) { avD = dg; av = g; }
+  }
+  const hz = Math.hypot(b._pvx, b._pvy);
+  if (hz > 25) { b._fx = b._pvx / hz; b._fy = b._pvy / hz; }
+  const nokta = (yan) => {
+    let nx, ny;
+    if (av) { // hayaleti yandan sıkıştır
+      const ax = av.x - P.x, ay = av.y - P.y, ad = Math.hypot(ax, ay) || 1, ux = ax / ad, uy = ay / ad;
+      const uz = Math.min(150, Math.max(90, ad * 0.8));
+      nx = av.x - ux * uz * 0.5 - uy * yan * uz * 0.85; ny = av.y - uy * uz * 0.5 + ux * yan * uz * 0.85;
+    } else { // oyuncunun yanında, ileri geri salınarak
+      const fx = b._fx, fy = b._fy, ileri = 0.3 + Math.sin(b.kanatKay) * 0.4;
+      nx = P.x + (-fy * yan * 0.9 + fx * ileri) * b.kanatR; ny = P.y + (fx * yan * 0.9 + fy * ileri) * b.kanatR;
+    }
+    const dx = nx - P.x, dy = ny - P.y, d = Math.hypot(dx, dy);
+    if (d > 170) { nx = P.x + dx / d * 170; ny = P.y + dy / d * 170; }
+    if (nx < 30 || ny < 30 || nx > game.worldW - 30 || ny > game.worldH - 30) return null;
+    if (botEngel(nx, ny, b.r + 4) || !botGorus(G, P.x, P.y, nx, ny) || !botGorus(G, b.x, b.y, nx, ny)) return null;
+    return { x: nx, y: ny };
+  };
+  const k = nokta(b.kanatYan) || nokta(-b.kanatYan);
+  return k;
+}
+
 function updateBot(dt, now, b = game.bot) {
   if (!b || online.mode) return;
   if (b.hitFlash > 0) b.hitFlash -= dt;
@@ -10466,7 +10511,10 @@ function updateBot(dt, now, b = game.bot) {
   const gorus = botGorus(G, b.x, b.y, P.x, P.y);
   let hedefX = P.x, hedefY = P.y, kalan = dp, durMesafe = 80, kip = 0; // kip 0 düz, 1 yol alanı, 2 yedek (köprü noktası)
   let lavBekle = false; // BOT3: hedef lavın içinde, bot kenarda bekliyor
-  if (!(gorus && (!(b.darSure > 0) || dp < 100))) {
+  // BOT4: görüş açık ve oyuncu yakınsa bot oyuncunun yanına / hayaletin yanına açılır (botKanatNoktasi)
+  const kanat = gorus && dp < 340 && !(b.darSure > 0) && !botLavda(P.x, P.y, 1) ? botKanatNoktasi(b, P, G, dt) : null;
+  if (kanat) { hedefX = kanat.x; hedefY = kanat.y; durMesafe = 8; }
+  if (!kanat && !(gorus && (!(b.darSure > 0) || dp < 100))) {
     const y = ak.ok ? botYol(G, b, P.x, P.y, b.darSure > 0) : null;
     if (y) { hedefX = y.x; hedefY = y.y; kalan = y.kalan; durMesafe = 3; kip = 1; lavBekle = !!y.bekle; }
     else if (!gorus && botLavda(P.x, P.y, 1)) { hedefX = b.x; hedefY = b.y; durMesafe = 3; lavBekle = true; } // açık hücre yok: yerinde bekle
@@ -10481,7 +10529,7 @@ function updateBot(dt, now, b = game.bot) {
   let yurudu = false;
   const botX0 = b.x, botY0 = b.y; // ADM1
   if (d > durMesafe) {
-    const adim = P.speed * 0.95 * dt;
+    const adim = P.speed * (kanat && d > 45 ? 1.2 : 0.95) * dt; // BOT4: yan noktaya yetişmek için biraz hızlı
     yurudu = typeof kopruAdimi === "function" ? kopruAdimi(b, (dx / d) * adim, (dy / d) * adim, botEngel, botMesafe) : kayarakYuru(b, (dx / d) * adim, (dy / d) * adim, botEngel, botMesafe); // KPR2: aynı huni
   }
   const botYolX = b.x - botX0, botYolY = b.y - botY0; // ADM1: ışınlanmadan önceki gerçek yol
@@ -10490,7 +10538,7 @@ function updateBot(dt, now, b = game.bot) {
   if (b.sonMesafe === undefined || b.ilerlemeSure === undefined) { b.sonMesafe = kalan; b.ilerlemeSure = 0; }
   if (b.ankX === undefined) { b.ankX = b.x; b.ankY = b.y; }
   if (b.kip !== kip) { b.kip = kip; b.sonMesafe = kalan; }
-  if ((gorus && dp <= 110) || (lavBekle && dp <= 650)) { // izleme mesafesinde ya da lav kenarında duruyor: takılma sayılmaz
+  if ((gorus && dp <= 110) || (kanat && dp <= 340) || (lavBekle && dp <= 650)) { // izleme mesafesinde ya da lav kenarında duruyor: takılma sayılmaz
     b.sonMesafe = kalan; b.ilerlemeSure = 0; b.ankX = b.x; b.ankY = b.y; b.yolYenilendi = false;
   } else {
     b.ilerlemeSure += dt;

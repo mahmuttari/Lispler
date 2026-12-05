@@ -394,7 +394,10 @@ function aracNamluUcu(T) {
   return { x: u.x, y: u.y + tr.namlu.dy };   // ARC4: namlu daha yüksekte (tankta z 37)
 }
 function aracAtesSes(T, tr, carp) {
-  if (typeof audio !== "undefined" && audio.aracAtis) audio.aracAtis(carp, tr.ses.atis);
+  if (typeof audio === "undefined") return;
+  // TNK1: tank topu (silah "top") kendi gür ElevenLabs atışını çalar (tankTop); öteki araçlar eski aracAtis
+  if (tr.silah === "top" && audio.tankTop) audio.tankTop(carp, tr.ses.atis);
+  else if (audio.aracAtis) audio.aracAtis(carp, tr.ses.atis);
 }
 function aracAtes() {
   const T = aracTank;
@@ -414,12 +417,19 @@ function aracMermiAt(T, tr) {
   const u = tank || !tr.ucar ? aracNamluUcu(T) : aracNamluYer(T), d = aracYon(T.taretA);
   aracFx.kabuk.push({ x: u.x, y: u.y, vx: d.x * m.hiz, vy: d.y * m.hiz, omur: m.omur, izT: 0, don: 0, tip: m.tip, hasar: m.taban + m.carpan * aracOyuncuHasari(), alan: m.alan, r: m.r, alanCarpan: m.alanCarpan == null ? 0.6 : m.alanCarpan,
     duvarGec: !!m.duvarGec, guder: m.guder || 0, z: tr.ucar ? (T.yukA || 0) : 0 });
-  aracFx.ates.push({ tur: "namlu", x: u.x, y: u.y - (tr.ucar ? (T.yukA || 0) : 0), a: T.taretA, t: 0, omur: tank ? 0.16 : 0.1 });
-  if (tank) { aracDumanSac(u.x, u.y, 0.5, 5, T.taretA); aracKivilcimSac(u.x, u.y, 8, 1, T.taretA); }
-  else aracKivilcimSac(u.x, u.y - (tr.ucar ? (T.yukA || 0) : 0), 3, 0.6, T.taretA);
+  // TNK1 (kullanıcı, 5 Aralık 2026: "Tankın atışı biraz haşmetli olsun"): büyük namlu alevi, namlu ağzında şok halkası, bol duman ve kıvılcım,
+  // daha güçlü sarsıntı ve titreşim
+  aracFx.ates.push({ tur: "namlu", x: u.x, y: u.y - (tr.ucar ? (T.yukA || 0) : 0), a: T.taretA, t: 0, omur: tank ? 0.26 : 0.1, olcek: tank ? 1.7 : 1 });
+  if (tank) {
+    T.geriT = 0.32;
+    const az = aracAz();
+    aracFx.sok.push({ x: u.x, y: u.y, t: 0, omur: 0.28, r: 52, ince: false });
+    aracDumanSac(u.x, u.y, 0.95, az ? 5 : 10, T.taretA);
+    aracKivilcimSac(u.x, u.y, az ? 8 : 16, 1.3, T.taretA);
+  } else aracKivilcimSac(u.x, u.y - (tr.ucar ? (T.yukA || 0) : 0), 3, 0.6, T.taretA);
   aracAtesSes(T, tr, tank ? undefined : 0.55);
-  if (typeof aeSarsinti === "function") aeSarsinti(tank ? 0.12 : 0.04, tank ? 2.2 : 1);
-  if (tank) navigator.vibrate?.(25);
+  if (typeof aeSarsinti === "function") aeSarsinti(tank ? 0.24 : 0.04, tank ? 4.5 : 1);
+  if (tank) navigator.vibrate?.(55);
   return true;
 }
 // Zeplin: su balonu hedef bölgeye düşer (uçuş boyunca vurmaz, inince geniş alanda patlar)
@@ -485,6 +495,19 @@ function aracKabukPatla(k, hedef) {
     try { hayaletItmeUygula(ox, oy, alan + 40, "balon"); } catch (_) {}
   }
   const buyuk = k.tip === "balon" || k.tip === "top";
+  if (k.tip === "top") {
+    // TNK1 (kullanıcı, 5 Aralık 2026: "bomba sesi olsun"): tank mermisi bomba gibi patlar: ateş topu kareleri, kalın şok halkası,
+    // bol kıvılcım ve duman, bomba sesi (tankPatlama; eskiden metal tıngırtısı aracVurus çalıyordu)
+    const az = aracAz();
+    aracFx.ates.push({ tur: "vurus", x: k.x, y: k.y, t: 0, omur: 0.55, olcek: 1.8 });
+    aracFx.ikiz.push({ x: k.x, y: k.y + 4, bekle: 0, t: 0, omur: 0.75, olcek: 0.42 });
+    aracFx.sok.push({ x: k.x, y: k.y, t: 0, omur: 0.4, r: Math.max(alan, 40) * 1.5, ince: false });
+    aracKivilcimSac(k.x, k.y, az ? 9 : 18, 1.4);
+    aracDumanSac(k.x, k.y, 1.0, az ? 4 : 8);
+    if (typeof audio !== "undefined") { if (audio.tankPatlama) audio.tankPatlama(); else if (audio.aracVurus) audio.aracVurus(); }
+    if (typeof aeSarsinti === "function") aeSarsinti(0.2, 4);
+    return;
+  }
   aracFx.ates.push({ tur: "vurus", x: k.x, y: k.y, t: 0, omur: buyuk ? 0.4 : 0.25, olcek: buyuk ? 1 : 0.55 });
   if (alan > 0) aracFx.sok.push({ x: k.x, y: k.y, t: 0, omur: 0.3, r: alan * 1.1, ince: true });
   aracKivilcimSac(k.x, k.y, buyuk ? 9 : 4, 1);
@@ -1082,8 +1105,8 @@ function aracUstCiz(ctx) {
       const k = e.t / e.omur;
       ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.a);
       const im = aracImg("arac-namlu");
-      if (im) { ctx.globalAlpha = 1 - k; const w = 74 * (0.7 + k * 0.5), h = w * ((im.naturalHeight || im.height) / (im.naturalWidth || im.width)); ctx.drawImage(im, -4, -h / 2, w, h); }
-      else { ctx.globalAlpha = 1 - k; ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(10, 0, 14 * (1 - k * 0.4), 0, 6.283); ctx.fill(); }
+      if (im) { ctx.globalAlpha = 1 - k; const w = 74 * (e.olcek || 1) * (0.7 + k * 0.5), h = w * ((im.naturalHeight || im.height) / (im.naturalWidth || im.width)); ctx.drawImage(im, -4, -h / 2, w, h); }
+      else { ctx.globalAlpha = 1 - k; ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(10, 0, 14 * (e.olcek || 1) * (1 - k * 0.4), 0, 6.283); ctx.fill(); }
       ctx.restore();
     } else if (e.tur === "vurus") {
       const k = e.t / e.omur, kare = Math.min(7, 1 + Math.floor(k * 4));

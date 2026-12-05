@@ -51,7 +51,7 @@ try {
     };
     window.__botYap = (x, y) => ({ x, y, r: 18, hp: 6, maxHp: 6, walkTimer: 0, lastFire: 0, aimRaise: 0, shootRecoil: 0, hitFlash: 0, stuck: 0,
       sonMesafe: 1e9, ilerlemeSure: 0, kopru: null, kopruAsama: 0, isinlanma: 0 });
-    // sn saniye oynat; ölçümler: botun suya girdiği kare, en büyük adım, ışınlanma, durak süresi (oyuncudan > 110 px uzakken kımıldamama)
+    // sn saniye oynat; ölçümler: botun suya girdiği kare, en büyük adım, ışınlanma, durak süresi (oyuncudan > 180 px uzakken kımıldamama; BOT4: bot oyuncunun yanında 90-170 px açılır)
     window.__oyna = (sn, oyuncuHareket) => {
       const r = { suda: 0, adimEn: 0, durak: 0, kare: 0 };
       const B = game.bot;
@@ -64,7 +64,7 @@ try {
         if (B.isinlanma === ts) r.adimEn = Math.max(r.adimEn, a);
         if (enYakinSu(B.x, B.y).d < -10 && !koprudeMi(B.x, B.y)) r.suda++;
         const dp = Math.hypot(game.player.x - B.x, game.player.y - B.y);
-        if (a < 0.3 && dp > 110) r.durak += 1 / 60;
+        if (a < 0.3 && dp > 180) r.durak += 1 / 60;
         r.kare++;
       }
       r.isinlanma = B.isinlanma; r.dp = Math.round(Math.hypot(game.player.x - B.x, game.player.y - B.y));
@@ -101,7 +101,7 @@ try {
     for (const r of gecerli) {
       assert.equal(r.isinlanma, 0, JSON.stringify(r));
       assert.equal(r.suda, 0, JSON.stringify(r));
-      assert.ok(r.dp <= 110, JSON.stringify(r));
+      assert.ok(r.dp <= 180, JSON.stringify(r));
       assert.ok(r.adimEn < 10, JSON.stringify(r));
     }
   });
@@ -135,7 +135,7 @@ try {
     for (const r of gecerli) {
       assert.equal(r.isinlanma, 0, JSON.stringify(r));
       assert.equal(r.suda, 0, JSON.stringify(r));
-      assert.ok(r.dp <= 110, JSON.stringify(r));
+      assert.ok(r.dp <= 180, JSON.stringify(r));
     }
   });
 
@@ -174,13 +174,13 @@ try {
   });
   for (const bicim of ['sag', 'sol', 'alt']) {
     sina(`b) U cebi (${bicim}): bot dışarı yol bulur, oyuncuya ışınlanmadan ulaşır ${JSON.stringify(bc[bicim])}`, () => {
-      assert.equal(bc[bicim].isinlanma, 0); assert.ok(bc[bicim].dp <= 110); assert.ok(bc[bicim].adimEn < 10);
+      assert.equal(bc[bicim].isinlanma, 0); assert.ok(bc[bicim].dp <= 180); assert.ok(bc[bicim].adimEn < 10);
     });
   }
   for (const ad of ['duz', 'egik']) {
     sina(`c) dar geçit (${ad}): bot geçer, ışınlanmaz ${JSON.stringify(bc[ad])}`, () => {
       assert.equal(bc[ad].sigdi, true, 'ön koşul: geçit botun sığacağı genişlikte değil');
-      assert.equal(bc[ad].isinlanma, 0); assert.ok(bc[ad].dp <= 110);
+      assert.equal(bc[ad].isinlanma, 0); assert.ok(bc[ad].dp <= 180);
     });
   }
 

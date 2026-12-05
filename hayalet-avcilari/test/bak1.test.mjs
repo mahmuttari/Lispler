@@ -58,7 +58,9 @@ try {
       P.x = B.x + oyuncuDx; P.y = B.y + oyuncuDy;
       game.ghosts = gx === null ? [] : [{ x: B.x + gx, y: B.y + gy, hp: 99, maxHp: 99, size: 40, speed: 0 }];
       let mermi = null;
+      const bx = B.x, by = B.y; // BOT4: bot artık yana açılır; bu sınama yalnız bakışı ölçer, bot her kare yerine konur
       for (let i = 0; i < n; i++) {
+        B.x = bx; B.y = by;
         game.projectiles.length = 0;
         B.lastFire = -1e9;
         updateBot(1 / 60, performance.now() + 5000 + i * 800);
@@ -117,7 +119,8 @@ try {
     __durum(-130, 0, 70, 0);
     const B = game.bot, kayit = [];
     game.ghosts = [];
-    for (let i = 0; i < 40; i++) { updateBot(1 / 60, performance.now() + 90000 + i * 17); kayit.push({ aim: B.aimRaise, aci: B.bakisAci }); }
+    const bx = B.x, by = B.y;
+    for (let i = 0; i < 40; i++) { B.x = bx; B.y = by; updateBot(1 / 60, performance.now() + 90000 + i * 17); kayit.push({ aim: B.aimRaise, aci: B.bakisAci }); }
     return kayit;
   });
   sina('d) hedef kaybolunca silah inerken son hedef yönü korunur', () => {

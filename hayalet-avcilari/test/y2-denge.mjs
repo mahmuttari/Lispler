@@ -53,7 +53,7 @@ export function botKur() {
     game.lastFire = 0;
     game.player.hp = game.player.maxHp; game.player.dead = false;
     game.player.invuln = 0; game.player.power = null; game.player.dusus = null; game.player.frozenUntil = 0;
-    window.__y2Stuck = null; window.__y2Hedef = null; window.__y2Rota = null; window.__y2Kor = false; game._y2Sim = 0;
+    window.__y2Stuck = null; window.__y2Hedef = null; window.__y2Rota = null; window.__y2Kor = false; window.__y2Inat = null; game._y2Sim = 0;
     if (typeof ensurePlayerSafe === 'function') ensurePlayerSafe();
     return game;
   };
@@ -182,7 +182,13 @@ export function botKur() {
       else if (enD < ideal - 45) hedef = { x: P.x + vx * 120 - vy * 45, y: P.y + vy * 120 + vx * 45 };
       else hedef = { x: enYakin.x + vx * ideal - vy * 95, y: enYakin.y + vy * ideal + vx * 95 };
       // Savaşırken bile bölge koridoruna / dünya ortasına dön (köşeye sıkışmayı önler)
-      if (zNow >= 1 && zNow <= 6 && !hedef.gor) {
+      // Kararlılık (5 Aralık 2026, KLK1 sonrası): aynı hayalet 10 simülasyon sn'den uzun süredir hedefse (kıyıya yakın,
+      // kendini iyileştiren şifacı) koridora dönüş kapanır; bot hedefe bağlanır. Eskiden koridor ↔ hedef arasında 600 sn
+      // salınıyordu (1. tohum eski kodda, 2-3. tohum kalkan kırılınca sahne kayınca).
+      const Hd = window.__y2Inat, simT = game._y2Sim || 0;
+      if (!Hd || Hd.g !== enYakin) window.__y2Inat = { g: enYakin, t: simT };
+      const inat = simT - window.__y2Inat.t > 10;
+      if (zNow >= 1 && zNow <= 6 && !hedef.gor && !inat) {
         const cy = bolgeY(P.x), fark = Math.abs(P.y - cy);
         // Histerezis: koridora dönüş 200 px'te açılır, 80 px'e girince kapanır. Eşikte aç/kapa
         // yapınca bot aşağı-yukarı salınıp kilitleniyordu (Y2).

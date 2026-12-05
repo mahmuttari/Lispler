@@ -8290,12 +8290,8 @@ function oyuncuCiz(...a) {
       ctx.translate(-p.x, -p.y);
     } else q = 0;
   }
-  // TPM1: görsel geri tepme: atış anında avcı nişanın tersine birkaç piksel sıçrar (güçle büyür), hafif silahta da hissedilir
-  const P = game.player, tq = (P.shootRecoil || 0) * (P.tepmeGuc || 0);
-  const tx = tq > 0.02 && Number.isFinite(P.tepmeAci) && !(typeof aeAzHareket === "function" && aeAzHareket()) ? tq * 7 : 0;
-  if (tx) { ctx.save(); ctx.translate(-Math.cos(P.tepmeAci) * tx, -Math.sin(P.tepmeAci) * tx * 0.6); }
+  // TPM2: geri tepme avcıyı kaydırmaz (ayaklar sabit); belden yukarısı 3D duruşta geri yatar (uc-avci.js govdeTepmesi)
   drawCharacter(...a);
-  if (tx) ctx.restore();
   if (q > 0) ctx.restore();
 }
 
@@ -9910,7 +9906,8 @@ function atisDalgaIlerle(p, dt) {
   d.o = o;
 }
 
-// TPM1 (4 Aralık 2026, kullanıcı: "silahlara gücüne göre tepme ekleyelim"): her atış avcıyı nişanın tersine iter. Güç, atışın
+// TPM1 (4 Aralık 2026, kullanıcı: "silahlara gücüne göre tepme ekleyelim"); TPM2 (5 Aralık): itme kaldırıldı, aşağıdaki itme notu
+// tarihçedir, tepme artık yalnız gövde yatması + sarsıntı. Eski not: her atış avcıyı nişanın tersine iter. Güç, atışın
 // bir defada verdiği hasarla orantılı (bazuka 3× tek mermi en güçlü, saçmalı top 3 saçma; baloncuk hızlı ama hafif).
 // Toplam itme ≈ TEPME_HIZ · itme / TEPME_SONUM piksel (bazuka ≈ 14 px, saçmalı ≈ 10 px; hafif silah itmez); duvar ve su engeli kayarakYuru ile
 // gözetilir, ayak adımı sayılmaz. Güçlü atışta (≥ 0,6) ekran da kısa sarsılır; görsel tepme (shootRecoil) güçle büyür.
@@ -9928,10 +9925,8 @@ const TEPME_ESIK = 0.3;
 function tepmeVer(o, aci, guc) {
   if (!o || !(guc > 0)) return;
   o.tepmeGuc = guc; o.tepmeAci = aci;
-  const itme = Math.max(0, guc - TEPME_ESIK) / (1 - TEPME_ESIK);
-  if (itme <= 0) return;
-  o.tepVx = (o.tepVx || 0) - Math.cos(aci) * TEPME_HIZ * itme;
-  o.tepVy = (o.tepVy || 0) - Math.sin(aci) * TEPME_HIZ * itme;
+  // TPM2 (5 Aralık 2026, kullanıcı: "komple karakteri geri çekerek yapılmış, öyle değil; ayaklar sabit"): avcı itilmez, yerinde kalır.
+  // Tepmeyi gövde yatması (uc-avci.js govdeTepmesi) ve güçlü atışta ekran sarsıntısı verir.
   if (guc >= 0.6 && typeof aeSarsinti === "function") aeSarsinti(0.08 + 0.06 * guc, 1.5 * guc); // az harekette kendiliğinden keser
 }
 // Her karede: tepme hızı sönümlenerek avcıyı iter (engellere çarpmadan kayar)

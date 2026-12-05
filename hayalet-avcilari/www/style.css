@@ -3161,6 +3161,12 @@ body.bnr-acik .toast { top: calc(166px + var(--hud-ofs) + var(--ust)); }
    geniş/yatay ekranda üst ortadaki boş şeritte, çubuğun hemen altında */
 html body #elit-bant { top: calc(var(--ust) + var(--hud-ofs) + 118px); }
 @media (min-width: 600px) { html body #elit-bant { top: calc(var(--ust) + var(--yc-h) + 8px); } }
+/* YZA1 (5 Aralık 2026, kullanıcı: "bu yazıları ekranda biraz daha az görünür yapalım"): elit bandı küçük ve yarı saydam; oyunu örtmez */
+html body #elit-bant { gap: 6px; padding: 4px 11px; font-size: 12px; border-width: 1px; border-color: rgba(253, 224, 71, 0.55);
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.5), rgba(190, 24, 93, 0.5)); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+html body #elit-bant.show { opacity: 0.72; }
+html body #elit-bant .eb-ik { font-size: 18px; }
+html body #elit-bant .eb-ip { font-size: 11px; }
 .buf-halka { width: 40px; height: 40px; }
 body.is-tablet .buf-halka { width: 48px; height: 48px; }
 

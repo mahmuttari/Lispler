@@ -795,12 +795,12 @@ function yapiEtiketleriCiz(ctx, simdi) {
     } catch (_) { e.ust = 0; }
   }
   ctx.save();
-  ctx.font = "800 13px Nunito, \"Baloo Bhaijaan 2\", sans-serif";
+  ctx.font = "700 11px Nunito, \"Baloo Bhaijaan 2\", sans-serif"; // YZA1: yapı adı etiketi küçük ve silik
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   let satirlar = [metin];
   if (ctx.measureText(metin).width + 20 > game.W - 16 && s.sehir) satirlar = [s.ad, s.sehir];
-  const w = Math.max(...satirlar.map((t) => ctx.measureText(t).width)) + 20, h = satirlar.length * 17 + 8;
+  const w = Math.max(...satirlar.map((t) => ctx.measureText(t).width)) + 14, h = satirlar.length * 14 + 6;
   const cx = kutu.x + kutu.w / 2 - game.camera.x;
   const ekranSolX = Math.max(8, Math.min(game.W - 8 - w, cx - w / 2));
   // Üstte yer yoksa etiketi yapının altına yerleştir.
@@ -812,7 +812,7 @@ function yapiEtiketleriCiz(ctx, simdi) {
   }
   ekranUstY = Math.max(e.ust, Math.min(game.H - h - 8, ekranUstY));
   const x = ekranSolX + game.camera.x, y = ekranUstY + game.camera.y;
-  ctx.globalAlpha = e.alfa;
+  ctx.globalAlpha = e.alfa * 0.7;
   ctx.beginPath();
   if (ctx.roundRect) ctx.roundRect(x, y, w, h, 10);
   else {
@@ -823,13 +823,13 @@ function yapiEtiketleriCiz(ctx, simdi) {
     ctx.arcTo(x, y, x + w, y, 10);
     ctx.closePath();
   }
-  ctx.fillStyle = "rgba(10, 5, 24, 0.78)";
+  ctx.fillStyle = "rgba(10, 5, 24, 0.42)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.fillStyle = "#fff";
-  satirlar.forEach((t, j) => ctx.fillText(t, x + w / 2, y + 4 + (j + 0.5) * 17));
+  satirlar.forEach((t, j) => ctx.fillText(t, x + w / 2, y + 3 + (j + 0.5) * 14));
   ctx.restore();
   game._yapiEtiket = { anahtar, metin, alfa: e.alfa, kutu: { x: ekranSolX, y: ekranUstY, w, h } };
 }

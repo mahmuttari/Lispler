@@ -919,6 +919,7 @@ function rigAl(charKey, costumeIdx, gunKey) {
     rig = iskelet(charKey, costumeIdx, gunKey);
     if (!rig) return null; // MSH5: Meshy modeli hazır değil; kod iskeleti yok
     bacakOlc(rig); klipBagla(charKey, rig); rigler.set(k, rig);
+    rig.tepGun = gunKey || ""; rig.tepYakin = (charKey === "veryi" || charKey === "kent") && !gunKey; // TPM2: gövde tepmesinin gücü
     if (charKey === "bot" && costumeIdx > 0) ulkeRigSiniri(k);
   } else if (charKey === "bot" && costumeIdx > 0) { // LRU: son kullanılan sona
     const i = _ulkeRigSira.indexOf(k);
@@ -1150,11 +1151,13 @@ function klipSec(rig, o, simdi) {
   return { klip, kare: Math.min(klip.n - 1, kare), poz };
 }
 // Klibi eklemlere uygular; üstüne nişan (sağ kol ileri, dirsek düze yakın, geri tepme) ve gövde dönüşü sönümü biner.
+const ALT_GOVDE = new Set(["kalca", "bacakSag", "dizSag", "bilekSag", "bacakSol", "dizSol", "bilekSol"]);
 function klipUygula(rig, kl, nisanAgirlik, rec, salinim) {
   const w = Math.max(0, Math.min(1, nisanAgirlik));
   const i = kl.kare, e = kl.klip.eklem;
-  for (const ad in e) { const j = rig[ad], v = e[ad][i]; if (j && v) j.rotation.set(v[0], v[1], v[2], "XYZ"); }
-  const ko = kl.klip.kok ? kl.klip.kok[i] : null, c0 = rig.klipKalca0;
+  const atis = kl.poz === "shoot"; // TPM2: geri tepmede kalça ve bacaklar atışın ilk karesinde kalır (ayaklar sabit), yalnız üst gövde oynar
+  for (const ad in e) { const j = rig[ad], v = e[ad][atis && ALT_GOVDE.has(ad) ? 0 : i]; if (j && v) j.rotation.set(v[0], v[1], v[2], "XYZ"); }
+  const ko = kl.klip.kok ? kl.klip.kok[atis ? 0 : i] : null, c0 = rig.klipKalca0;
   rig.kalca.position.set(c0.x + (ko ? ko[0] : 0), c0.y + (ko ? ko[1] : 0), c0.z + (ko ? ko[2] : 0));
   const ks = kl.klip.kokS ? kl.klip.kokS[i] : null;
   rig.kok.scale.set(ks ? ks[0] : 1, ks ? ks[1] : 1, ks ? ks[2] : 1);
@@ -1169,6 +1172,7 @@ function klipUygula(rig, kl, nisanAgirlik, rec, salinim) {
     ds.set(L(ds.x, -0.06 - 0.12 * rec), ds.y * (1 - w), ds.z * (1 - w), "XYZ");
     es.set(L(es.x, -0.15 * rec), es.y * (1 - w), es.z * (1 - w), "XYZ");
   }
+  govdeTepmesi(rig, rec);
   // GLB rig'inde bacak uzunlukları kliplerin yazıldığı kod iskeletininkinden farklı olabilir: yerde duran duruşlarda (boşta, yürüyüş, ateş)
   // alçak ayak tabanı yere (y=0) oturtulur; koşu ve özel karelerde (havada kalma, zıplama) klibin kendi yüksekliği korunur.
   if (kl.poz !== "run" && kl.poz.indexOf("ozel:") !== 0) { // yedek kod iskeleti de aynı: klipler GLB ölçüsünden piştiği için bacak farkı burada giderilir
@@ -1178,6 +1182,18 @@ function klipUygula(rig, kl, nisanAgirlik, rec, salinim) {
   }
 }
 const _zeminKutu = new THREE.Box3();
+// TPM2 (5 Aralık 2026, kullanıcı: "ayaklar sabit, belden yukarısı eskrim yapar gibi ani geri, sonra daha yavaşça öne"): geri tepme
+// bütün avcıyı kaydırmaz; kalça ve bacaklar yerinde kalır, gövde (bel) nişanın tersine geri yatar, baş biraz telafi eder. Yatma silahın
+// gücüyle büyür (game.js tepmeGucu: baloncuk ~9°, bazuka ~18°). Zamanlama ciz()'dedir: atış anında kare 1 (tam yatma), sonra kare 0
+// (yarı yatma) daha uzun kalır, en sonda nişan duruşuna döner.
+function govdeTepmesi(rig, rec) {
+  if (!(rec > 0.01) || rig.tepYakin || !rig.govde) return;
+  const g = typeof tepmeGucu === "function" ? tepmeGucu(rig.tepGun || "") : 0.25;
+  const yat = (0.12 + 0.2 * Math.min(1, g)) * rec;
+  rig.govde.rotation.x -= yat;
+  if (rig.bas) rig.bas.rotation.x += yat * 0.35;
+}
+const TEPME_ANI_MS = 70, TEPME_TOPLAN_MS = 290; // TPM2: tam yatma süresi; yarı yatmadan nişana dönüş anı
 // Klipli iskelette sabit ölçek ve zemin için dinlenme duruşunun (boşta kare 0) ölçüleri: yön ve nişan başına bir kez.
 // yuk: ekran boyu (NDC, zoom 1), yer: en alçak ayak noktası ile kök noktasının ekran farkı. Uçan karelerde (koşu, sevinç)
 // zemin bu farkla kökten türetilir; sprite en alçak noktaya yapışsaydı zıplama görünmezdi.
@@ -1222,7 +1238,7 @@ function canlandir(rig, d, o, dt, simdi) {
   d.nisan += ((onizleme || o.nisan || (o.aimRaise || 0) > 0.4 || rec > 0.05 ? 1 : 0) - d.nisan) * (dt > 0 ? 1 - Math.exp(-10 * dt) : 1);
   const salinim = Math.sin(simdi / 1200);
   const hedef = {
-    govdeX: (kos ? 0.17 : 0) - 0.08 * rec,
+    govdeX: kos ? 0.17 : 0, // TPM2: geri tepme yatması yumuşatılmadan aşağıda (govdeTepmesi) eklenir
     bacakSagX: yuru ? bacakGenlik * bacakDalga(fazA) : 0,
     bacakSolX: yuru ? -bacakGenlik * bacakDalga(fazA) : 0,
     omuzSolX: (kos ? -0.7 * faz : yuru ? -0.44 * kolOran * faz : 0) + Math.sin(simdi / 900) * 0.04,
@@ -1231,10 +1247,16 @@ function canlandir(rig, d, o, dt, simdi) {
       : (yuru ? -0.85 - 0.12 * faz : -0.45 + salinim * 0.05),
     elSagX: d.nisan > 0.5 ? -0.15 * rec : 0,
   };
+  if (yakin && d.nisan > 0.5 && !(rec > 0.02)) { // NML2: nişanda vuruşa hazır: silah yukarıda-geride, atışta öne savrulur
+    hedef.omuzSagX = -2.3 + salinim * 0.04;
+    hedef.elSagX = 0.35;
+  }
   if (yakin && rec > 0.02) {
-    // Yakın vuruş: kol yukarıdan aşağı yay çizer (geri tepme yerine). rec 1 → yukarı, 0 → dinlenme.
-    hedef.omuzSagX = -0.45 - 2.4 * rec;
-    hedef.elSagX = 0.5 * rec;
+    // NML2 (5 Aralık 2026, kullanıcı: "atış tam elindeki silahının ucundan başlasın, çıkışı nereden olduğu anlaşılmıyor"): yakın vuruş
+    // öne doğrudur. Atış anında (rec 1) kol ve bıçak/çekiç hedefe uzanır, mermi görünen uçtan çıkar; sonra kol biraz aşağı inip
+    // toparlanır. Eskiden kol başın üstüne kalkıyordu: uç yukarıyı/aşağıyı gösterdiği için mermi baş üstünden ya da ayak dibinden doğuyordu.
+    hedef.omuzSagX = -Math.PI / 2 + 0.55 * (1 - rec);
+    hedef.elSagX = 0;
   }
   if (sevinc) { // iki kol havada, küçük zıplama
     hedef.omuzSagX = -2.85;
@@ -1267,6 +1289,7 @@ function canlandir(rig, d, o, dt, simdi) {
   rig.omuzSag.rotation.x = d.omuzSagX;
   rig.omuzSol.rotation.x = d.omuzSolX;
   rig.elSag.rotation.x = d.elSagX;
+  govdeTepmesi(rig, rec);
   }
   // Çekici olan karakterde silah dinlenirken omuzda, nişanda önde: tutuş açısı yumuşak geçer.
   // Dünya açısı istenen silahlarda (Güllu'nun yayı, Kornet'in asası) kol dönüşü telafi edilir.
@@ -2068,6 +2091,14 @@ function ciz(ctx, o) {
   const simdi = performance.now();
   const dt = d.son ? Math.min(0.12, Math.max(0, (simdi - d.son) / 1000)) : 0;
   d.son = simdi;
+  if (!onizleme) { // TPM2: atış anı (geri tepme sıçraması) algılanır; ani geri yatma kısa, yarı yatmadan toparlanma daha uzun sürer
+    const rg = Math.max(0, Math.min(1, secenek.shootRecoil || 0));
+    if (rg > (d.tepRec || 0) + 0.3) d.tepT0 = simdi;
+    d.tepRec = rg;
+    const tt = d.tepT0 ? simdi - d.tepT0 : Infinity;
+    if (tt < TEPME_ANI_MS) secenek.shootRecoil = 1;
+    else if (tt < TEPME_TOPLAN_MS && rg <= 0.8) secenek.shootRecoil = Math.max(rg, 0.45); // yalnız uzatır: gerçek tepme hiç kısalmaz
+  }
   const hedefAci = (secenek.aci === null || secenek.aci === undefined) ? 0.5 : secenek.aci;
   if (d.aci === null || dt === 0) d.aci = hedefAci; // ilk kare / aynı anda ikinci çizim: yumuşatma yok
   else {
@@ -2484,6 +2515,23 @@ const api = {
         namluYerelOyun: { x: (nmDogru.x - c.ayakX) * ol, y: kk.alt * sRef + (nmDogru.y - c.altPx) * ol },
         ol, yerelNamlu: ek,
       };
+    },
+    // TPM2: gövde tepmesi sınaması: iskelet eklemlerine rec kadar yatma uygulanınca gövde/baş/bacak açıları; atış duruşunun resmi
+    tepmeEklem: (charKey, costumeIdx, gunKey, rec) => {
+      avciGlbYukle(charKey, costumeIdx || 0); // model gelmediyse yüklemeyi başlatır (null döner, çağıran bekler)
+      const rig = rigAl(charKey, costumeIdx || 0, gunKey || "");
+      if (!rig) return null;
+      for (const j of [rig.govde, rig.bas, rig.bacakSag, rig.bacakSol, rig.kalca]) j && j.rotation.set(0, 0, 0);
+      govdeTepmesi(rig, rec);
+      const r = (j) => j ? [j.rotation.x, j.rotation.y, j.rotation.z] : null;
+      return { govde: r(rig.govde), bas: r(rig.bas), bacakSag: r(rig.bacakSag), bacakSol: r(rig.bacakSol), kalca: r(rig.kalca), kalcaPos: rig.kalca ? [rig.kalca.position.x, rig.kalca.position.y, rig.kalca.position.z] : null };
+    },
+    tepmeSure: { ani: TEPME_ANI_MS, toplan: TEPME_TOPLAN_MS },
+    atisResim: (charKey, costumeIdx, gunKey, dir, kare) => {
+      const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 };
+      const poz = kare < 0 ? "idle" : "shoot";
+      const c = modelPise(charKey, costumeIdx || 0, gunKey || "", dir, poz, kare < 0 ? 0 : kare, true, 256, 0.7, kk, true);
+      return c && c.canvas ? { url: c.canvas.toDataURL(), namluX: c.namluX0, namluY: c.namluY0, ayakX: c.ayakX, altPx: c.altPx, tabanSag: c.tabanSag, tabanSol: c.tabanSol, ox: c.ox, oy: c.oy } : null;
     },
     // NML1: bu avcının önbellekteki atış duruşu (shoot, kare 1, nişanlı) sayısı (16 yönde 16 olmalı)
     atisSay: (charKey, costumeIdx, gunKey) => { let n = 0; for (const v of _onbellek.values()) if (v.charKey === charKey && v.costumeIdx === costumeIdx && v.gunKey === (gunKey || "") && v.poz === "shoot" && v.kare === 1 && v.nisan) n++; return n; },

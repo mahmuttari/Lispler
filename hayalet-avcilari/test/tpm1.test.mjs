@@ -1,5 +1,5 @@
-// Hayalet Avcıları TPM1: silah tepmesi (kullanıcı, 4 Aralık 2026: "silahlara gücüne göre tepme ekleyelim"). Atış avcıyı nişanın tersine
-// iter; itme silahın gücüyle orantılı (bazuka > saçmalı > karakter atışı > baloncuk), süper atışta artar; duvar geçilmez.
+// Hayalet Avcıları TPM1: silah tepmesi (kullanıcı, 4 Aralık 2026: "silahlara gücüne göre tepme ekleyelim"). TPM2 (5 Aralık 2026,
+// kullanıcı: "ayaklar sabit, belden yukarısı geri"): atış avcıyı artık itmez; gövde yatması test/tpm2.test.mjs'te. Duvar maddesi kalır.
 // Çalıştırma: node test/tpm1.test.mjs   (Playwright + Chromium; ağ gerekmez)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -65,13 +65,8 @@ const r = await p.evaluate(() => {
   return sonuc;
 });
 sina('boş yer bulundu', () => assert.ok(r.yer, 'yer yok'));
-sina(`bazuka en güçlü, saçmalı top ikinci, hafif silah itmez, süper atış iter: ${JSON.stringify(r.ates)}`, () => {
-  const a = r.ates;
-  assert.ok(a.bazuka >= 10 && a.bazuka <= 20, 'bazuka ' + a.bazuka);
-  assert.ok(a.pompali >= 7 && a.pompali < a.bazuka, 'pompali ' + a.pompali);
-  // hafif silah fiziksel itmez (dururken sürekli ateş avcıyı kaydırıp hedefi menzilden çıkarmasın); yalnız görsel sıçrama
-  assert.ok(Math.abs(a.karakter) < 0.5 && Math.abs(a.baloncuk) < 0.5, 'hafif silah itti ' + a.karakter + ' ' + a.baloncuk);
-  assert.ok(a.superKarakter >= 8, 'süper atış ' + a.superKarakter);
+sina(`TPM2: hiçbir atış avcıyı yerinden itmez (ayaklar sabit; tepme gövde yatmasıyla): ${JSON.stringify(r.ates)}`, () => {
+  for (const [k, v] of Object.entries(r.ates)) assert.ok(Math.abs(v) < 0.5, k + ' itti ' + v);
 });
 sina('duvarın önündeyken tepme avcıyı duvara sokmaz', () => { assert.ok(r.duvar, 'duvar dibi bulunamadı'); assert.equal(r.duvar.icinde, false, JSON.stringify(r.duvar)); });
 sina('sayfa hatası yok', () => assert.deepEqual(hatalar, []));

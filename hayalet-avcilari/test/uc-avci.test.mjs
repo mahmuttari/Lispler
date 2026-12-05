@@ -753,7 +753,7 @@ try {
     }
     return o;
   });
-  sina('Veryi çekici ve Kenit hançeri atışta kol açısını değiştirir (yay çizerek iner)', () => {
+  sina('Veryi çekici ve Kenit hançeri atışta kol açısını değiştirir (NML2: hazır duruştan öne savrulur)', () => {
     for (const ch of ['veryi', 'kent']) {
       assert.ok(yakin[ch].tam > 100, `${ch} tam=${yakin[ch].tam}`);
       assert.ok(yakin[ch].ara > 40, `${ch} ara=${yakin[ch].ara}`);

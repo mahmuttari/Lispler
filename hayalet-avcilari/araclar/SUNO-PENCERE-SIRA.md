@@ -49,12 +49,14 @@ kredisi 3,1 (bir üretim ~12): üretim bu pencereden yapılır.
 yeni sürüm, More Options → Duration → Custom **2:30**. Seçim: girişi sakin ve kısa (5-10 sn), sonra düzenli ve yumuşak akan,
 ani vuruş ya da sessizlik olmayan parça.
 
-**Exclude Styles (ikisinde de aynı):** `vocals, singing, choir, lyrics, spoken words, zurna, surnay, mizmar, shawm, oboe, suona, shehnai, piri, hichiriki, duduk, bagpipe, tulum, gaida, hurdy-gurdy, kazoo, harmonica, accordion, clarinet, didgeridoo, nasal reed, buzzing reed, shrill wind, EDM, dubstep, trap, rock, drums, epic, aggressive, distorted guitar, lo-fi, fade-out, long silence`
+**Exclude Styles (ikisinde de aynı; 5 Ara 2. üretim, flüt ve bakır üflemeliler eklendi):** `vocals, singing, choir, lyrics, spoken words, zurna, surnay, mizmar, shawm, oboe, suona, shehnai, piri, hichiriki, duduk, bagpipe, tulum, gaida, hurdy-gurdy, kazoo, harmonica, accordion, clarinet, didgeridoo, nasal reed, buzzing reed, shrill wind, flute, piccolo, recorder, pan flute, tin whistle, ocarina, trumpet, trombone, tuba, saxophone, brass fanfare, woodwind solo, EDM, dubstep, trap, rock, drums, epic, aggressive, distorted guitar, lo-fi, fade-out, long silence`
 
 | # | Başlık | Style of Music | Durum |
 |---|---|---|---|
-| MN-1 | Hayalet Avcilari - MN1 | `calm artistic cinematic orchestral main menu theme, gentle intro with solo piano and harp, warm legato strings, soft French horn melody, celesta sparkles, magical and slightly mysterious but friendly and warm, dreamy storybook atmosphere, 84 BPM, steady gentle harp and pizzicato pulse, loopable, no big drums` | indirildi 5 Ara (çalınarak kaydedildi, işlendi: `792d3420`, 2:59) |
-| MN-2 | Hayalet Avcilari - MN2 | `serene orchestral waltz for a family video game title screen, music-box celesta intro, flowing strings and solo flute melody, soft harp arpeggios, warm cello countermelody, tender and elegant, moonlit enchanted night mood, 3/4 time around 90 BPM, steady and loopable, no percussion hits` | indirildi 5 Ara (çalınarak kaydedildi, işlendi: `3f20cba7`, 2:59) |
+| MN-1 | Hayalet Avcilari - MN1 | `cheerful whimsical fantasy orchestral main menu theme for a family video game, playful pizzicato and bouncy staccato strings carry the melody, sparkling celesta and glockenspiel, bright harp glissandi, light piano, magical joyful storybook adventure, very few wind instruments, no flute and no brass solos, 104 BPM, steady bouncy rhythm, short gentle intro, loopable, no big drums, no fade-out` | indirildi 5 Ara, 2. üretim (çalınarak kaydedildi, işlendi: `5eed02d4`, 2:59; 1. sürüm `fdb7f4a4`'ün döngü ek yeri 1,89 çıktı) |
+| MN-2 | Hayalet Avcilari - MN2 | `joyful fantasy orchestral waltz for a family video game title screen, music-box celesta intro, lively sweeping strings carry the melody, sparkling glockenspiel and harp arpeggios, warm cello countermelody, magical enchanted castle with fairy lights, cheerful and full of wonder, strings harp and keyboards, very few wind instruments, no flute, 3/4 time around 108 BPM, steady and loopable, short intro, no fade-out` | indirildi 5 Ara, 2. üretim (çalınarak kaydedildi, işlendi: `8ac0a954`, 3:00) |
+
+**5 Ara 2. üretim:** Kullanıcı ilk MN-1/MN-2'yi (`792d3420`, `3f20cba7`; sakin, korno ve flüt ezgili) dinledi: *"Menü müziklerine üflemeli çalgıları azalt, neşeli fantastik olsun."* Ezgi yaylı, arp, çelesta, glokenşpil ve piyanoya geçti; flüt ailesi ve bakır üflemeliler Exclude'a eklendi; tempo 104 / 108. Duration Custom 3:00.
 
 **İndirdikten sonra (Mac, depo kökünden):** ikisi birlikte tek kayıt olarak işlenir:
 

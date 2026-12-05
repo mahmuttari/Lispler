@@ -3916,75 +3916,75 @@
     "kredi": {}
   },
   "MN": {
-    "gorev": "suno-pencere-menu-2026-12",
+    "gorev": "suno-pencere-menu2-2026-12",
     "surumler": [
       {
         "lufs": -18.0,
-        "tepe": -6.6,
+        "tepe": -4.3,
         "sinirlayici": false,
         "deneme": 1,
         "tuttu": true,
-        "girisSure": 5.0081,
-        "ekOrani": 0.236,
+        "girisSure": 5.2171,
+        "ekOrani": 0.503,
         "surum": 1,
         "parca": {
-          "dosya": "MN1-1.webm",
-          "sure": 178.8,
-          "tempo": 172.28,
+          "dosya": "MN1-2.webm",
+          "sure": 179.28,
+          "tempo": 104.93,
           "dongu": {
-            "bas": 126.0161,
-            "uzunluk": 29.13494,
-            "vurus": 84
+            "bas": 11.9128,
+            "uzunluk": 29.19562,
+            "vurus": 52
           },
-          "ekYeri": 0.9322,
-          "sabitlik": 0.6581,
-          "puan": 0.6635,
+          "ekYeri": 0.9301,
+          "sabitlik": 0.6952,
+          "puan": 0.7583,
           "teaser": {
-            "bas": 146.1126,
-            "son": 149.9207
+            "bas": 155.2192,
+            "son": 159.2363
           }
         },
         "dosyalar": {
           "dongu": "muzik/MN-1-dongu.ogg",
           "giris": "muzik/MN-1-giris.ogg"
         },
-        "bas": 0.1,
-        "son": 29.23494,
-        "tempo": 172.28
+        "bas": 0.1025,
+        "son": 29.29812,
+        "tempo": 104.93
       },
       {
         "lufs": -18.0,
-        "tepe": -6.0,
+        "tepe": -6.8,
         "sinirlayici": false,
         "deneme": 1,
         "tuttu": true,
         "girisSure": 5.1938,
-        "ekOrani": 0.421,
+        "ekOrani": 0.046,
         "surum": 2,
         "parca": {
           "dosya": "MN2-1.webm",
-          "sure": 178.92,
-          "tempo": 90.64,
+          "sure": 179.64,
+          "tempo": 104.64,
           "dongu": {
-            "bas": 53.2655,
-            "uzunluk": 31.87496,
-            "vurus": 48
+            "bas": 131.1345,
+            "uzunluk": 30.00575,
+            "vurus": 52
           },
-          "ekYeri": 0.9521,
-          "sabitlik": 0.6584,
-          "puan": 0.6868,
+          "ekYeri": 0.973,
+          "sabitlik": 0.704,
+          "puan": 0.7809,
           "teaser": {
-            "bas": 133.1187,
-            "son": 137.1125
+            "bas": 87.6157,
+            "son": 91.6095
           }
         },
         "dosyalar": {
           "dongu": "muzik/MN-2-dongu.ogg",
           "giris": "muzik/MN-2-giris.ogg"
         },
-        "bas": 0.1125,
-        "son": 31.98746,
-        "tempo": 90.64
+        "bas": 0.11,
+        "son": 30.11575,
+        "tempo": 104.64
       }
     ],
     "kredi": {}

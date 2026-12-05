@@ -13,8 +13,13 @@
   `tankPatlama` (bomba patlaması), 4'er sürüm (`araclar/sfx_oyun.py`, eşitlendi). arac.js: tank atışında büyük namlu alevi, şok
   halkası, bol duman ve kıvılcım, ekran sarsıntısı; mermi düşünce çift patlama, kalın şok halkası, bomba sesi. Öteki araçlar aynı.
 - **TRK1 geldi** (Mac penceresi, 94872910): TR-1 "Karadeniz", TR-2 "Kemence Kanun". Kulakla denetlenmedi (zurna/bağlama baskınlığı).
-- **MNM1:** iletim aracı oturumu ("Suno penceresine MNM1 iletimi") kullanıcının "güvenilir cihaz" kartını bekliyor; bu oturumun
-  kendi kart hakkı doldu (refused_log_too_long). Kart onaylanınca aracı iletir.
+- **MNM1 geldi** (Mac penceresi, 8960716): MN-1, MN-2 menü müziği; MN-1 temposu 172 ölçüldü (büyük olasılıkla 86'nın iki katı).
+  Kulakla denetlenmedi. muzik + muzik-surum sınamaları temiz (30 + 10).
+- Ek düzeltmeler: efs1 gökkuşağı sınaması botun mermisini saymıyor; ats1 namlu şok halkasını isabet saymıyor (`namlu: true`);
+  sfx_oyun.py ElevenLabs dönem sıfırlanmasını tanıyor (önceki dönem 10.637, yeni dönem sınırı 66.123).
+- Sınama: bot1, bot2, bot4, bak1, nml1, sey1, efs1, bas2, kpr2, arc1, arc6, ats1, ses-sentez, sfx2, sfx4, muzik, muzik-surum temiz
+  (bas2 ve bot2'nin süre eşikleri yalnız paralel yük altında aşıldı; tek başına ve eski commit'le karşılaştırmada temiz).
+- Deneme sürüm 188 (değişen 13 dosya). Play'e hiçbir şey yüklenmedi.
 
 ## 5 Aralık 2026 (bulut) — TAK2: bölüm başı takılması yüklemeye taşındı; kaydediciye çevrimiçi ölçüm; TRK1 Suno sırası
 

@@ -138,7 +138,7 @@ window.__vur3d = async (o) => {
   } else if (rol === 'bot') {
     // BAK1: bot nişanda hedefine bakar: hayaleti botun k yönüne koy (menzilde), oyuncu ters yanda
     const b = game.bot || (game.bot = yeniBot({ x, y }));
-    b.x = x; b.y = y; b.lastFire = -1e9; b.walkTimer = 0; b.hp = 99;
+    b.x = x; b.y = y; b.lastFire = -1e9; b.walkTimer = 0; b.hp = 99; b.bakisAci = null; // BOT5: bakış yumuşak döner; yön değişince baştan
     game.player.x = x - Math.sin(aci) * 200; game.player.y = y - Math.cos(aci) * 200;
     game.ghosts = [{ x: x + hedefDx, y: y + hedefDy, hp: 9, maxHp: 9, size: 40 }];
     updateBot(0.0001, performance.now() + 5000);

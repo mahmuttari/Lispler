@@ -10621,7 +10621,9 @@ function updateBot(dt, now, b = game.bot) {
   // ADM1: bot adımı da gidilen yoldan akar; bakış drawBot ile aynı
   adimIlerlet(b, "walkTimer", yurudu ? botYolX : 0, yurudu ? botYolY : 0, dt,
     { charKey: "bot", costumeIdx: 0, gunKey: "", size: 62, aci: b.bakisAci, nisan: (b.aimRaise || 0) > 0.4 });
-  if (hedef && now - b.lastFire >= 750) {
+  // BOT5: bakış yumuşak döndüğü için bot hedefe aşağı yukarı dönmeden ateş etmez (mermi görünen namludan, hedef yönünde çıksın)
+  const bakisHizali = !Number.isFinite(b.hedefAci) || Math.abs(Math.atan2(Math.sin(b.hedefAci - b.bakisAci), Math.cos(b.hedefAci - b.bakisAci))) < 0.35;
+  if (hedef && bakisHizali && now - b.lastFire >= 750) {
     // NML1: bot mermisi de botun görünen namlu ucundan çıkar (drawBot ile aynı açı: hedefe dönük)
     const mz = namluDuvarKontrol(b.x, b.y, atisNoktasi({
       kimlik: "bot", charKey: "bot", costumeIdx: 0, gunKey: "", size: 62, x: b.x, y: b.y,

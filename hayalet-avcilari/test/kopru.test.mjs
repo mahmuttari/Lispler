@@ -138,7 +138,7 @@ try {
   });
   sina(`yardımcı bot köprüden geçer (dikey ${JSON.stringify(botGecis.dikey)}, yatay ${JSON.stringify(botGecis.yatay)})`, () => {
     for (const r of [botGecis.dikey, botGecis.yatay]) {
-      assert.ok(r.uzaklik <= 100, JSON.stringify(r));
+      assert.ok(r.uzaklik <= 180, JSON.stringify(r)); // BOT4/BOT5: karşıya geçen bot oyuncunun 90–170 px yanına açılır (eskiden ardına yapışırdı)
       assert.ok(r.adim < 10, JSON.stringify(r));
       assert.equal(r.seritte, true, JSON.stringify(r));
     }

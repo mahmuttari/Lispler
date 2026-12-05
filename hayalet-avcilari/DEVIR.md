@@ -10,7 +10,10 @@
   karede en yakına atlamaz (eskisi 70 px'ten fazla uzak değilse kalır); ileri geri salınım daha yavaş ve dar. `b.kanatVar` sınama için.
 - Sınama `test/bot5.test.mjs` (6; `ESKI=1` ile önceki commit ölçülür). Eski → yeni: ivme 95. yüzdelik 1981/10944 → 826/886 px/sn²,
   ani yön dönmesi 14/9 → 0/0 kare, bakış tek karede 180° → ≤ 9 rad/sn, iki bot arası en kısa 1 px (125 kare iç içe) → 47 px (0 kare).
-  bot1, bot2, bot4, bak1 temiz. bec1 a4 (sürükleme iptali) önceki commit'te de ara ara düşüyor, botla ilgisiz.
+  Bot hedefe ≤ 0,35 rad dönmeden ateş etmez (mermi görünen namludan çıksın); nml1 her yönden önce bakışı sıfırlıyor.
+  kopru sınamasında bot-oyuncu uzaklık sınırı 100 → 180 px (BOT4'ten beri bot oyuncunun yanına açılıyor; madde BOT4'ten beri düşüyordu).
+  bot1, bot2, bot4, bak1, nml1, efs1, sey1, kopru, kpr1/2/2-huni/4, pet, anm1, iz2, yon1, gec1 temiz. bec1 a4 (sürükleme iptali)
+  önceki commit'te de ara ara düşüyor, botla ilgisiz.
 
 ## 5 Aralık 2026 gece (bulut) — HVR1: hovercraft su topu gövdenin üstünden geriye dönmez
 

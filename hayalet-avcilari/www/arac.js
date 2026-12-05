@@ -423,7 +423,7 @@ function aracMermiAt(T, tr) {
   if (tank) {
     T.geriT = 0.32;
     const az = aracAz();
-    aracFx.sok.push({ x: u.x, y: u.y, t: 0, omur: 0.28, r: 52, ince: false });
+    aracFx.sok.push({ x: u.x, y: u.y, t: 0, omur: 0.28, r: 52, ince: false, namlu: true }); // namlu şok halkası (isabet değil)
     aracDumanSac(u.x, u.y, 0.95, az ? 5 : 10, T.taretA);
     aracKivilcimSac(u.x, u.y, az ? 8 : 16, 1.3, T.taretA);
   } else aracKivilcimSac(u.x, u.y - (tr.ucar ? (T.yukA || 0) : 0), 3, 0.6, T.taretA);

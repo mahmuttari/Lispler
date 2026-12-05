@@ -9240,9 +9240,10 @@
   }
  },
  "kredi": {
-  "baslangic": 354753,
+  "baslangic": 0,
   "son": 0,
-  "harcanan": -354753,
+  "onceki_donemler": 10637,
+  "harcanan": 10637,
   "limit": 66123
  }
 }

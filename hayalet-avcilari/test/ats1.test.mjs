@@ -56,7 +56,7 @@ try {
       game.player.range = 0; return T;
     };
     // isabet izleri: yeni şok halkası ve vuruş parlamaları (namlu ağzı ve araç dumanı sayılmaz)
-    window.__izler = () => [...aracFx.sok, ...aracFx.ates.filter((a) => a.tur === 'vurus')];
+    window.__izler = () => [...aracFx.sok.filter((s) => !s.namlu), ...aracFx.ates.filter((a) => a.tur === 'vurus')];
     window.__dene = (tur, aci, sure) => {
       __sahne(); const T = __bin(tur); if (!T) return { yok: true };
       const tr = aracTr(T), uz = Math.min(200, tr.menzil * 0.7);

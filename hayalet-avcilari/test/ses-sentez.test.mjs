@@ -34,7 +34,8 @@ const BEKLENEN = {
   kalkanVurus1: 0.26, kalkanVurus2: 0.30, kalkanVurus3: 0.34, kalkanVurus4: 0.38, kalkanKirilma: 0.60, // KLK2
   fireKinkin: 0.12, fireVeryi: 0.18, fireKornet: 0.20, fireMark: 0.10, fireKent: 0.08, firePonko: 0.09, fireGul: 0.20, fireRani: 0.08, // SLS1
   fireBeti: 0.12, fireFanatik: 0.07, fireSilsen: 0.14, fireSercin: 0.12, fireYildiz: 0.16, fireEjder: 0.22, fireGokkusagi: 0.18,
-  aracAtis: 0.45, aracVurus: 0.35, aracAlarm: 0.50, aracBin: 0.25, aracIn: 0.25, aracInfilak: 1.6, // ARC1
+  aracAtis: 0.45, aracVurus: 0.35, tankTop: 0.9, tankPatlama: 1.1, // TNK1
+   aracAlarm: 0.50, aracBin: 0.25, aracIn: 0.25, aracInfilak: 1.6, // ARC1
 };
 
 const sonuclar = [];

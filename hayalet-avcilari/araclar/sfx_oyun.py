@@ -956,6 +956,10 @@ def main():
         bas, lim = kredi()
         if k['kredi']['baslangic'] is None:
             k['kredi']['baslangic'] = bas
+        elif k['kredi'].get('son') is not None and bas < k['kredi']['son']:
+            # TNK1: abonelik dönemi yenilendi (sayaç sıfırlandı): önceki dönemin harcaması saklanır, yeni dönem bas'tan sayılır
+            k['kredi']['onceki_donemler'] = k['kredi'].get('onceki_donemler', 0) + k['kredi']['son'] - k['kredi']['baslangic']
+            k['kredi']['baslangic'] = bas
         k['kredi']['limit'] = lim
         print('kredi sayacı', bas, '/', lim)
     for ad in (list(S) if yeniden else adlar):
@@ -984,7 +988,7 @@ def main():
     if not yalniz_olc:
         son, _ = kredi()
         k['kredi']['son'] = son
-        k['kredi']['harcanan'] = son - k['kredi']['baslangic']
+        k['kredi']['harcanan'] = k['kredi'].get('onceki_donemler', 0) + son - k['kredi']['baslangic']
         print('kredi sayacı', son, 'harcanan', k['kredi']['harcanan'])
     json.dump(k, open(KAYIT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     open(KAYIT, 'a').write('\n')

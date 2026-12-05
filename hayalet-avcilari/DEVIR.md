@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 (bulut) — GL3: 3D desteklemeyen cihaz uygulamayı indiremez (dalda, YAYINLANMADI)
+- Kullanıcı: "3D desteklemeyen cihaz bunu indiremesin." Manifest'e `<uses-feature android:glEsVersion="0x00030000" android:required="true"/>`
+  eklendi: three.js r170 yalnız WebGL2 ile çalışır, WebGL2 OpenGL ES 3.0 ister; Play ES 3.0'ı olmayan cihazlara uygulamayı göstermez.
+  Sınama `test/gl3.test.mjs`. Etkisi bir sonraki Play yayınında başlar (3.28.2'de yok).
+- Sınır: ES 3.0'ı olduğu hâlde WebView'in GPU kara listesi yüzünden WebGL2 açamayan az sayıda cihazı Play süzemez; onlar için
+  oyundaki kodla çizilen yedek görünüm durur.
+
 ## 5 Aralık 2026 (bulut) — 3.28.2 (74) YAYINLANDI
 - Kullanıcının açık onayıyla ("Bitince yayınla"), tam sınamadan sonra: play-hayalet koşusu 47499809307, AAB 74 (derleme 47497649828,
   commit 36720fc, 130,4 MB), üretim 3.28.1 (73) → 3.28.2 (74) completed (%100), düzenleme onaylandı. İçerik: KLK2, SLS1, HYV1, BYZ1, TPM3,

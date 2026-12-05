@@ -181,8 +181,8 @@ window.ULKE_MUZIKLERI = {
       { dongu: "muzik/TH-2-dongu.ogg", bas: 0.1, son: 27.4185, giris: "muzik/TH-2-giris.ogg", girisSure: 5.31, tempo: 131.76 },
   ] },
   TR: { surumler: [
-      { dongu: "muzik/TR-1-dongu.ogg", bas: 0.1, son: 28.40898, giris: "muzik/TR-1-giris.ogg", girisSure: 5.0081, tempo: 110.23 },
-      { dongu: "muzik/TR-2-dongu.ogg", bas: 0.1125, son: 27.39844, giris: "muzik/TR-2-giris.ogg", girisSure: 5.3796, tempo: 113.96 },
+      { dongu: "muzik/TR-1-dongu.ogg", bas: 0.105, son: 28.29362, giris: "muzik/TR-1-giris.ogg", girisSure: 5.1242, tempo: 136.99 },
+      { dongu: "muzik/TR-2-dongu.ogg", bas: 0.1, son: 27.11154, giris: "muzik/TR-2-giris.ogg", girisSure: 5.217, tempo: 133.71 },
   ] },
   TZ: { surumler: [
       { dongu: "muzik/TZ-1-dongu.ogg", bas: 0.1, son: 27.34819, giris: "muzik/TZ-1-giris.ogg", girisSure: 5.1938, tempo: 149.82 },

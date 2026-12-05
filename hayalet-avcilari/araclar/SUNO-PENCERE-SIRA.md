@@ -13,6 +13,8 @@ hazırlat, tek seferde indirebilirsin. O sanatsal güzel müzikleri hazırla."* 
 
 ## EN ÖNCELİKLİ — TRK1 4. iş: kitaplıktaki iki "Pontic Iron Horon"u çek, TR-1/TR-2 yap (kullanıcı, 5 Aralık 2026 akşam)
 
+> **İŞLENDİ (5 Aralık 2026 gece, yerel oturum):** TR-1 = `f00530f5` (2:35), TR-2 = `57017096` (2:43); çalınarak kaydedildi (iç boşluk yok), `--gorev suno-pencere-tr-pontic-2026-12`. Tempo 154 / 154, döngü ek yeri 0,69 / 0,30 (TR-1 döngüsü > 0,5; oyun tam parçayı çaldığı için döngü yalnız yedek yol, başka nokta denenmedi). Tam dosyalar `TR-1/2-tam.ogg` da yenilendi.
+
 Kullanıcı (bulut oturumunda, telefondaki Suno kitaplığının ekran görüntüsüyle): *"Bu ikisini çek kullan"*. Yeni üretim YOK; parçalar
 kullanıcının Suno kitaplığında hazır.
 

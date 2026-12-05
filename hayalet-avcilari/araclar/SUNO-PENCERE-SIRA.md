@@ -24,10 +24,10 @@ Klasik kipte bugün müzik yok; oyun kodu hazır (`www/game.js`: `ULKE_MUZIKLERI
 
 | # | Başlık | Style of Music | Durum |
 |---|---|---|---|
-| KL-1 | Hayalet Avcilari - KL1 | `epic cinematic orchestral action adventure, full symphony orchestra, driving staccato strings ostinato, bold French horns and trumpets heroic theme, timpani and taiko hits, playful and heroic, family-friendly video game battle music, 140 BPM, steady loopable groove, short intro, no ending fade` | bekliyor |
-| KL-2 | Hayalet Avcilari - KL2 | `fast spooky-fun orchestral chase, pizzicato and spiccato strings, celesta and glockenspiel sparkles, muted brass stabs, snare and orchestral percussion, mischievous Halloween adventure for kids, energetic video game level music, 150 BPM, constant momentum, loopable` | bekliyor |
-| KL-3 | Hayalet Avcilari - KL3 | `heroic orchestral hybrid action, soaring string melody over pounding orchestral drums, brass fanfares, light synth pulse under the orchestra, triumphant and upbeat, modern mobile game boss-free action theme, 132 BPM, energetic and loopable, short intro` | bekliyor |
-| KL-4 | Hayalet Avcilari - KL4 | `swashbuckling orchestral adventure, galloping strings in 6/8 feel, bright brass melody, harp glissandi, cymbal swells, timpani rolls, joyful treasure-hunt energy, cartoon-style action video game music, 144 BPM, driving and loopable, no fade-out` | bekliyor |
+| KL-1 | Hayalet Avcilari - KL1 | `epic cinematic orchestral action adventure, full symphony orchestra, driving staccato strings ostinato, bold French horns and trumpets heroic theme, timpani and taiko hits, playful and heroic, family-friendly video game battle music, 140 BPM, steady loopable groove, short intro, no ending fade` | işlendi 5 Ara (`027dfc1e`, 2:30) |
+| KL-2 | Hayalet Avcilari - KL2 | `fast spooky-fun orchestral chase, pizzicato and spiccato strings, celesta and glockenspiel sparkles, muted brass stabs, snare and orchestral percussion, mischievous Halloween adventure for kids, energetic video game level music, 150 BPM, constant momentum, loopable` | işlendi 5 Ara (`023ca9f3`, 1:34) |
+| KL-3 | Hayalet Avcilari - KL3 | `heroic orchestral hybrid action, soaring string melody over pounding orchestral drums, brass fanfares, light synth pulse under the orchestra, triumphant and upbeat, modern mobile game boss-free action theme, 132 BPM, energetic and loopable, short intro` | işlendi 5 Ara (`f1fdf0d0`, 2:03) |
+| KL-4 | Hayalet Avcilari - KL4 | `swashbuckling orchestral adventure, galloping strings in 6/8 feel, bright brass melody, harp glissandi, cymbal swells, timpani rolls, joyful treasure-hunt energy, cartoon-style action video game music, 144 BPM, driving and loopable, no fade-out` | işlendi 5 Ara (`77be1d65`, 2:30; 1. sürümün döngü ek yeri 1,40 çıktı, 2. sürüm alındı) |
 
 **İndirdikten sonra (Mac, depo kökünden; numpy + ffmpeg):** dördü birlikte tek kayıt olarak işlenir:
 
@@ -38,6 +38,8 @@ python3 hayalet-avcilari/araclar/muzik_kes.py isle --kod KL --gorev suno-pencere
 Bu `www/muzik/KL-1..4-dongu.ogg`, `KL-1..4-giris.ogg` ve `www/ulke-muzikleri.js`'e `KL` kaydını yazar; commit + push.
 Araç yoksa MP3'leri `suno-ham` dalına `muzik-ham/KL1.mp3 … KL4.mp3` olarak push et; bulut oturumu işler.
 Yasak çalgı duyulan parça indirilmez, yeniden üretilir.
+
+**5 Ara notu (KLM1 yapıldı):** Duration "Auto" ~1 dakikalık parça verdi; KL1/3/4 More Options → Duration → Custom **2:30** ile yeniden üretildi (KL2'nin 2. sürümü 1:34 ile zaten uydu). Parçalar indirme hakkıyla değil, tarayıcıda çalınarak kaydedildi (webm Opus 48 kHz) ve `muzik_kes.py isle --kod KL --gorev suno-pencere-klasik-2026-12` ile işlendi; dört döngünün ek yeri oranı ≤ 0,41.
 
 ## İndirme sınırı (önemli)
 

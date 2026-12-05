@@ -116,23 +116,32 @@ try {
   });
   sina('Veryi gücü + Bazuka hasarı 4 × taban (çarpım değil)', () => { assert.equal(hasar.dolu, 40); assert.equal(hasar.yalnizBazuka, 30); });
 
-  // 17b) Ponko (÷1,75 DNG2) + Baloncuk (0.65) hız çarpanları toplanır ve gecikme 60 ms'nin altına inmez
+  // 17b) Ponko (÷1,75 DNG2) + Baloncuk (0.65) hız çarpanları toplanır; gecikme 60 ms'nin altına inmez.
+  // TPM3: tepme döngüsünden (baloncuk 199 ms) kısa aralık döngüye çekilir, hasar aynı oranda büyür.
   const atis = await p.evaluate(() => {
     __sahne(); const P = game.player;
-    P.gun = 'baloncuk'; P.damage = 10; P.range = 1000; P.fireDelay = 100; // 100/2.288 ≈ 44 ms (eskiden 28 ms); 60 ms'ye kırpılmalı
+    P.gun = 'baloncuk'; P.damage = 10; P.range = 1000; P.fireDelay = 100; // 100/2.288 ≈ 44 ms → 60 ms → tepme döngüsü
     P.power = { type: 'ponko', expires: performance.now() + 1e7 };
     __hayalet(P.x + 100, P.y, 1000);
     game.projectiles = []; game.lastFire = 0;
     update(1 / 60, 1e9);
     const ilk = game.projectiles.length;
+    const dmg = ilk ? game.projectiles[0].dmg : 0;
+    const D = tepmeDonguMs('baloncuk');
     update(1 / 60, 1e9 + 55);
     const elliBes = game.projectiles.length;
-    update(1 / 60, 1e9 + 66);
-    const altmisAlti = game.projectiles.length;
-    return { ilk, elliBes, altmisAlti };
+    update(1 / 60, 1e9 + D - 8);
+    const donguOnce = game.projectiles.length;
+    update(1 / 60, 1e9 + D + 8);
+    const donguSonra = game.projectiles.length;
+    return { ilk, elliBes, donguOnce, donguSonra, D, dmg, ayar: P.tepAyar };
   });
-  sina('Ponko + Baloncuk: ilk atış olur, 55 ms\'de ikinci atış yok (gecikme ≥ 60 ms), 66 ms\'de var', () => {
-    assert.ok(atis.ilk > 0, String(atis.ilk)); assert.equal(atis.elliBes, atis.ilk); assert.ok(atis.altmisAlti > atis.elliBes);
+  sina('Ponko + Baloncuk: ilk atış olur, 55 ms\'de ikinci atış yok (gecikme ≥ 60 ms)', () => {
+    assert.ok(atis.ilk > 0, String(atis.ilk)); assert.equal(atis.elliBes, atis.ilk);
+  });
+  sina('Ponko + Baloncuk (TPM3): ikinci atış tepme döngüsünden önce yok, sonra var; hasar döngü/60 katı', () => {
+    assert.equal(atis.donguOnce, atis.ilk, JSON.stringify(atis)); assert.ok(atis.donguSonra > atis.donguOnce, JSON.stringify(atis));
+    assert.ok(atis.ayar && Math.abs(atis.ayar.carpan - atis.D / 60) < 1e-6, JSON.stringify(atis.ayar));
   });
 
   // 20a) Oyun bitti: 800 ms bekleyen geçiş reklamı, 300 ms'de başlayan ödüllü reklamla iptal olur

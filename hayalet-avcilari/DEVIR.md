@@ -1,5 +1,21 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 6 Aralık 2026 (yerel, 2. bilgisayar) — 3.28.3 (75) YAYINLANDI; BAS3 ve yerel tam sınama
+- Kullanıcının açık onayıyla ("bitince yayınla", "A, Play'e sen yükle"), yerel tam sınama ve canlı denemeden sonra: play-hayalet koşusu
+  47571052259, AAB 75 (derleme 47570496149, commit 8d71c23, 141,5 MB), üretim 3.28.2 (74) → 3.28.3 (75) completed (%100), düzenleme
+  onaylandı. İçerik: TAK2/BAS3, ULK2, MNM1, TRK1 + MUZ2 (yalnız TR/MN/KL tam parça; kullanıcı kararı "c", b1897de: 100 ülke tam parçası
+  AAB'yi 215 MB'a çıkarıyordu, sınır 200), BOT4/BOT5, SES6/TNK1, HVR1/ATS2, GL3. Firebase kuralları ve mağaza görselleri değişmedi.
+- BAS3 (3092f9a): soğuk OYNA'da envanter simgesi (charIconUrl, 3D önizleme) TAK2 ısıtmasından SONRA çiziliyordu; renderer.setSize
+  bekleyen GL işini boşalttığı için tek adım 160-200 ms sürüyordu (bas2 düşüyordu). Simge artık ısıtmadan önce kendi adımında,
+  müzik başlatma da ayrı adımda: en uzun adım ~43 ms. bas2 soğuk ölçümden önce gerçek OYNA gibi tıklar (ses bağlamı tıklamada açılır).
+- Eskimiş sınamalar uyarlandı: gorsel (bütçe 68 MB; ULK2 kartları 512 px), slh3 (süper atış 10 sürüm), ses1 (sahte bağlamda
+  sıkıştırıcı, detune, playbackRate), tot1 (ses-sentez.js rastgeleliği sayılmaz).
+- Yerel tam sınama (Windows, yazılım GL, Firebase emülatörü): kalanlar bu makinenin ortamına bağlı (3.28.2 kodunda da düşüyor:
+  duman, engel-bicim, glg1, gul2, hrt1, nml1, slh1, uc8, ulke-cizim, yap1, zemt), kare hızı (alti, cevrimici-akicilik) ve zamanlama
+  (hud2, kar3, ulk2 3b: eski kodla da düşüyor). Bulutta yeniden koşulmaları iyi olur.
+- Canlı deneme (deneme paketi, 🤖 otomatik oynatıcı, 6 dk, video): sayfa hatası 0, ölüm 0, 48 öldürme, kare başı JS ort. 4,6 ms
+  (en çok 9). Deneme paketinde balon-simge ve totem-ok için zararsız 404 (uiSimgeHTML'in img'i paket çözücüsünden önce istek atıyor).
+
 ## 5 Aralık 2026 gece (bulut) — MUZ2: oyun müziği parçanın tamamını çalar
 
 - Kullanıcının kararı (Mac oturumu iletti): "Tamamı çalsın". Mac oturumu tam parçaları gönderdi (4ec424d):

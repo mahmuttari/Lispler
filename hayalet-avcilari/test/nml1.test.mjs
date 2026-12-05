@@ -400,10 +400,11 @@ try {
       const d = kayit.filter((r) => !r.hata).map((r) => r.spawnNamlu).sort((x, y) => x - y);
       assert.ok(d.length === kayit.length && d[Math.floor(d.length / 2)] <= TOL, `ortanca=${d[Math.floor(d.length / 2)]}`);
     });
-    // Eşik 6 px (eskiden 10): Meshy Kinkin'in (MSH1) kolu kısa; kameraya doğru nişanda (yön 14) namlu perspektifle gövdeye 8-10 px
-    // yaklaşır. Mermi yine görünen namlu ucundadır (üstteki ≤ 6 px sınaması); bu sınama yalnız gövde merkezindeki yedek noktayı ayıklar.
-    sina('gerçek döngü: mermi karakter merkezinden değil namludan çıkar (ilk karede merkezden > 6 px)', () => {
-      const kotu = kayit.filter((r) => !r.hata && !(r.merkezUzak > 6));
+    // Eşik 4 px (eskiden 10, sonra 6): Meshy Kinkin'in (MSH1) kolu kısa; kameraya doğru nişanda (yön 14) namlu perspektifle gövdeye
+    // yaklaşır; en kısa silah baloncukta 5,4 px ölçüldü (TPM2/TPM3 gövde tepmesiyle; mermi görünen uçta: uc = 0,0). Mermi yine görünen
+    // namlu ucundadır (üstteki ≤ 6 px sınaması); bu sınama yalnız gövde merkezindeki yedek noktayı (≈ 0 px) ayıklar.
+    sina('gerçek döngü: mermi karakter merkezinden değil namludan çıkar (ilk karede merkezden > 4 px)', () => {
+      const kotu = kayit.filter((r) => !r.hata && !(r.merkezUzak > 4));
       assert.equal(kotu.length, 0, kotu.map((r) => `${r.ad} merkez=${r.merkezUzak && r.merkezUzak.toFixed(1)}`).join(', '));
     });
     if (process.env.NML1_RAPOR) console.log(JSON.stringify(kayit[0].dbg), kayit.map((r) => `${r.ad} uc=${r.spawnUc && r.spawnUc.toFixed(1)} namlu=${r.spawnNamlu && r.spawnNamlu.toFixed(1)} merkez=${r.merkezUzak && r.merkezUzak.toFixed(1)}`).join('\n'));

@@ -148,4 +148,4 @@
 
 # istek 2026-12-05: 3.28.1 (73) üretime yükle, %100 yayın (status completed), incelemeye gönder; 3.28.0 (72)'nin yerini alır (kullanıcının açık onayıyla: "Hepsi bitince yayınla", tam sınamadan sonra); AAB: hayalet-android koşusu 47462298518 (commit d7b8b50, versionCode 73); kalkanlı hayaletin kalkanı 5 atışta parçalanır (KLK1). Firebase kuralları değişmedi. Mağaza görselleri değişmez
 # (ilk deneme 2026-12-05, koşu 47462929348: yükleme yapılmadan durdu, es-419 sürüm notu 503/500; not kısaltıldı, test/magaza-not.test.mjs eklendi; yeniden deneme)
-yukle yayinla uygula
+# (yapıldı 2026-12-05, koşu 47463345547: AAB 73 (derleme 47462298518, commit d7b8b50, 122,8 MB) yüklendi, üretim 3.28.0 (72) → 3.28.1 (73) completed (%100), düzenleme onaylandı) yukle yayinla uygula

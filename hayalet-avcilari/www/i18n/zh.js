@@ -1844,6 +1844,7 @@ I18N.zh = {
   "👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar.": "👻 首领表情更生动：追击时生气，停下时眨眼。",
   "💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler.": "💥 射速过快时，每发威力更大、范围更广。",
   "🎻 Klasik oyunda orkestra müziği.": "🎻 经典模式加入管弦乐配乐。",
+  "🌍 Dünya Turu botları ülkesinin şapkası ve renkleriyle.": "🌍 环球之旅的机器人戴上本国的帽子和色彩。",
   "🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur.": "🌉 载具顺畅通过桥梁；机器人的步伐与地面同步。",
   "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 机器人的拳头会落在目标上；吸尘车不再把强壮的幽灵吸到自己身上。",
   // 3.28.1 sürüm notu

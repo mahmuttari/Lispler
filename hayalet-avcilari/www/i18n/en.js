@@ -1844,6 +1844,7 @@ I18N.en = {
   "👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar.": "👻 Bosses have lively faces: angry when chasing, blinking when they rest.",
   "💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler.": "💥 Very fast firing now hits harder over a wider area.",
   "🎻 Klasik oyunda orkestra müziği.": "🎻 Orchestral music in Classic mode.",
+  "🌍 Dünya Turu botları ülkesinin şapkası ve renkleriyle.": "🌍 World Tour bots wear their country's hats and colours.",
   "🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur.": "🌉 Vehicles cross bridges smoothly; the robot's steps match the ground.",
   "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 The robot's punch lands on the target; the vacuum no longer pulls strong ghosts onto itself.",
   // 3.28.1 sürüm notu

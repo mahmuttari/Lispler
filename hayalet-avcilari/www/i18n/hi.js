@@ -1844,6 +1844,7 @@ I18N.hi = {
   "👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar.": "👻 बॉस के चेहरे अब जीवंत हैं: पीछा करते समय गुस्सा, रुकने पर पलकें झपकाते हैं।",
   "💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler.": "💥 बहुत तेज़ फ़ायरिंग में वार ज़्यादा ताकतवर और दायरा चौड़ा होता है।",
   "🎻 Klasik oyunda orkestra müziği.": "🎻 क्लासिक मोड में ऑर्केस्ट्रा संगीत।",
+  "🌍 Dünya Turu botları ülkesinin şapkası ve renkleriyle.": "🌍 विश्व यात्रा के बॉट अपने देश की टोपी और रंगों में।",
   "🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur.": "🌉 वाहन पुलों से आसानी से गुज़रते हैं; रोबोट के कदम ज़मीन से मेल खाते हैं।",
   "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 रोबोट का मुक्का अब निशाने पर पड़ता है; वैक्यूम ताकतवर भूतों को अपने ऊपर नहीं खींचता।",
   // 3.28.1 sürüm notu

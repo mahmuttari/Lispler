@@ -1844,6 +1844,7 @@ I18N.ar = {
   "👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar.": "👻 وجوه الزعماء حيّة: تغضب أثناء المطاردة وترمش عند التوقف.",
   "💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler.": "💥 عند الإطلاق السريع جدًا تصبح الضربة أقوى ونطاقها أوسع.",
   "🎻 Klasik oyunda orkestra müziği.": "🎻 موسيقى أوركسترا في اللعبة الكلاسيكية.",
+  "🌍 Dünya Turu botları ülkesinin şapkası ve renkleriyle.": "🌍 روبوتات الجولة العالمية ترتدي قبعة بلدها وألوانه.",
   "🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur.": "🌉 تعبر المركبات الجسور بسلاسة، وخطوات الروبوت تطابق الأرض.",
   "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 لكمة الروبوت تصيب الهدف؛ والمكنسة لم تعد تسحب الأشباح القوية نحوها.",
   // 3.28.1 sürüm notu

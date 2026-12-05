@@ -632,7 +632,7 @@ const UPDATE_NOTES = {
   // 3.28.0 henüz güncellemeyenler için onun satırları da gösterilir (ilk satır yeni)
   // 3.28.2 (kullanıcı, 5 Aralık: "Robotun atışı kendi üstünde patlıyor"): YMR1 yumruk hedefe iner, VKM1 vakum güçlü hayaleti
   // temas mesafesine çekmez, zeplin balonu hayaleti zepline savurmaz (ATS1: 10 aracın atışı); 3.28.1 satırları da gösterilir.
-  // Ekler (5 Aralık): KLK2 kalkan çatlar, SLS1 silah sesleri, HYV1 3D timsah/pet, BYZ1 boss yüzü, TPM3 tepme, KLM1 orkestra, KPR4/ROB2
+  // Ekler (5 Aralık): KLK2 kalkan çatlar, SLS1 silah sesleri, HYV1 3D timsah/pet, BYZ1 boss yüzü, TPM3 tepme, KLM1 orkestra, KPR4/ROB2, UBT1 ülke botu aksesuarları
   "3.28.2": [
     t("🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır."),
     t("🔫 Her silahın kendi sesi var."),
@@ -640,6 +640,7 @@ const UPDATE_NOTES = {
     t("👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar."),
     t("💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler."),
     t("🎻 Klasik oyunda orkestra müziği."),
+    t("🌍 Dünya Turu botları ülkesinin şapkası ve renkleriyle."),
     t("🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur."),
     t("🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez."),
     t("🧑‍🎤 Bütün avcılar ve 24 kostüm yepyeni 3D modellerle!"),

@@ -51,4 +51,4 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 🚶 Andar más natural; las armas potentes retroceden.
 ⭐ Armas legendarias más fuertes; el tornado ya no acaba con un jefe de golpe.
 👀 Tus amigos aparecen con su arma equipada.
-🏹 Güllu usa un arco real; anillos de poder animados; el cocodrilo no muerde lo que vuela.
+🏹 Güllu usa un arco real; anillos animados; el cocodrilo no muerde lo que vuela.

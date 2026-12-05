@@ -1904,4 +1904,14 @@ I18N.ar = {
   "savurdukça önüne şok dalgası fırlatır": "كل ضربة تقذف موجة صدمية إلى الأمام",
   "savurdukça üç gölge girdabı fırlatır": "كل طعنة تقذف ثلاث دوامات ظلّ",
   "döndükçe iki kızıl yay fırlatır": "كل دورة تقذف قوسين قرمزيين",
+  // ATS2: araca binince silah açıklaması
+  "Top mermisi: patlayıp çevresini vurur": "قذيفة مدفع: تنفجر وتصيب ما حولها",
+  "UV ışını: hayaletleri yakar ve yavaşlatır": "شعاع فوق بنفسجي: يحرق الأشباح ويبطئها",
+  "Emme hunisi: hayaletleri çeker, zayıfı yutar": "قمع الشفط: يسحب الأشباح ويبتلع الضعيف",
+  "Roket yumruk: yakındaki hayalete fırlatır": "قبضة صاروخية: تنطلق نحو الأشباح القريبة",
+  "Su topu: hızlı su mermisi": "مدفع ماء: طلقة ماء سريعة",
+  "Işık topu: seri ışık mermisi": "كرة ضوء: طلقات ضوء متتالية",
+  "Su balonu: hedefe düşüp geniş alanı ıslatır": "بالون ماء: يسقط على الهدف ويبلل مساحة واسعة",
+  "Plazma: güçlü enerji mermisi": "بلازما: طلقة طاقة قوية",
+  "Güdümlü küre: hayaleti kendisi bulur": "كرة موجّهة: تجد الشبح بنفسها",
 };

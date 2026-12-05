@@ -1904,4 +1904,14 @@ I18N.zh = {
   "savurdukça önüne şok dalgası fırlatır": "每次挥动都向前射出冲击波",
   "savurdukça üç gölge girdabı fırlatır": "每次挥砍射出三道暗影漩涡",
   "döndükçe iki kızıl yay fırlatır": "每次旋转射出两道赤红弧光",
+  // ATS2: araca binince silah açıklaması
+  "Top mermisi: patlayıp çevresini vurur": "炮弹：爆炸并波及四周",
+  "UV ışını: hayaletleri yakar ve yavaşlatır": "紫外光束：灼烧并减缓幽灵",
+  "Emme hunisi: hayaletleri çeker, zayıfı yutar": "吸力漏斗：吸住幽灵，吞掉弱小的",
+  "Roket yumruk: yakındaki hayalete fırlatır": "火箭拳：飞向附近的幽灵",
+  "Su topu: hızlı su mermisi": "水炮：快速水弹",
+  "Işık topu: seri ışık mermisi": "光球：连发光弹",
+  "Su balonu: hedefe düşüp geniş alanı ıslatır": "水气球：落在目标上，浸湿大片区域",
+  "Plazma: güçlü enerji mermisi": "等离子：强力能量弹",
+  "Güdümlü küre: hayaleti kendisi bulur": "追踪球：自己找到幽灵",
 };

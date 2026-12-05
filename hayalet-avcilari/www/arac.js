@@ -129,6 +129,7 @@ const aracFx = {                      // havuzlar (yer ve üst katman)
   iz: [], izKalan: 0,                 // palet izleri (yer)
   yanik: [],                          // yanık lekeler (yer)
   sok: [],                            // yer şok halkaları
+  hale: [],                           // ATS2: isabet yerinde ≥3 sn kalan, silahın renginde parlayan halka (yer)
   kabuk: [],                          // top mermileri
   duman: [], alev: [], kivilcim: [], parca: [], ates: [], parlama: [], ikiz: [], // üst katman
   rn: 0,                              // efekt rastgelelik sayacı
@@ -139,6 +140,27 @@ let aracHud = null;
 const aracSes = { rolanti: null, yuru: null, palet: null, paletB: null, alarmT: 0 };
 const aracGuncel = { dt: 0 };
 
+// ATS2 (kullanıcı, 5 Aralık 2026: "araç atışları çok çabuk açılıp kapanıyor … bu açılış ve kapanışlar görsel olarak fark edilsin en az 3 sn"):
+// sürekli ışınlar açılınca en az ISIN_MIN sn açık kalır, ISIN_AC sn'de uzayarak açılır, ISIN_KAPA sn'de kısalarak kapanır; her isabet yerinde
+// silahın renginde ≥3 sn kalan halka, iz (yanık / ıslaklık) ve uzun duman kalır. Hasar ve bekleme süreleri değişmedi.
+const ARAC_IZ = { ISIN_MIN: 3, ISIN_AC: 0.6, ISIN_KAPA: 1.0, HALE: 3.2, IZ: 4.5, DUMAN: 3 };
+const ARAC_IZ_RENK = { top: [255, 140, 40], su: [56, 189, 248], balon: [56, 189, 248], isik: [253, 224, 120], plazma: [217, 70, 239], kure: [167, 139, 250], yumruk: [251, 191, 36] };
+// İsabet yerine kalıcı iz bırakır. tip: mermi tipi (top, su, isik, plazma, kure, balon, yumruk); r: halkanın yarıçapı (px)
+function aracIzBirak(x, y, tip, r) {
+  const F = aracFx, renk = ARAC_IZ_RENK[tip] || ARAC_IZ_RENK.top, islak = tip === "su" || tip === "balon";
+  // seri atışta (ışık topu 0,18 sn) aynı yere düşen isabetler yeni halka açmaz: var olan halka tazelenir (açık kalır, 3 sn sonra kapanır)
+  const yakin = F.hale.find((e) => e.renk === renk && Math.hypot(e.x - x, e.y - y) < e.r * 0.6);
+  if (yakin) { yakin.t = Math.min(yakin.t, 0.5); yakin.x += (x - yakin.x) * 0.3; yakin.y += (y - yakin.y) * 0.3; }
+  else { while (F.hale.length >= 28) F.hale.shift(); F.hale.push({ x, y, t: 0, omur: ARAC_IZ.HALE, r: Math.max(26, r), renk }); }
+  const boy = Math.max(18, r * 0.55), iz = F.yanik.find((e) => e.kucuk && e.islak === islak && Math.hypot(e.x - x, e.y - y) < e.boy * 0.7);
+  if (iz) iz.t = Math.min(iz.t, 0.2);
+  else {
+    while (F.yanik.length >= 24) { const i = F.yanik.findIndex((e) => e.kucuk); if (i < 0) break; F.yanik.splice(i, 1); }
+    F.yanik.push({ x, y, t: 0, omur: ARAC_IZ.IZ, boy, kucuk: true, islak });
+  }
+  if (yakin && iz) return; // aynı yere seri atış: duman da her isabette eklenmez
+  if (!islak) aracDumanSac(x, y - 4, tip === "top" ? 0.9 : 0.55, aracAz() ? 1 : (tip === "top" ? 4 : 2), null, true);
+}
 function aracAz() { return typeof aeAzHareket === "function" && aeAzHareket(); }
 function aracRn() { return aracRng(game._aracTohum | 0, ++aracFx.rn); }
 function aracYon(a) { return { x: Math.cos(a), y: Math.sin(a) }; }
@@ -156,7 +178,7 @@ function aracBossCarpan(g) { return g && g.isBoss ? ARAC_BOSS_CARPAN : 1; }
 // normal yasaktır, yani tank yandan düşmez ve korkuluğun içinden geçmez. Duvar denetimi köprüde küçük yarıçapla yapılır
 // (gövde güverteden taşar ama kıyıdaki engellere değmez); kapalı köprü kapısı ise tam yarıçapla durdurur.
 const ARAC_KOPRU_DUVAR_R = 8;
-// ARC9: geçit köprüsünün resmi oyuncunun ayağına göre aşağıda çizilir (görünen güverte merkez çizgisinin ~5..51 px
+// ATS2: geçit köprüsünün resmi oyuncunun ayağına göre aşağıda çizilir (görünen güverte merkez çizgisinin ~5..51 px
 // altı); araç gövdesi yer noktasının üstünde durduğu için kuzey yarıdaki araç güvertenin dışında, suyun üstünde
 // görünüyordu. Yerdeki araç yatay geçit köprüsünde merkez çizgisinin en az ARAC_KOPRU_KUZEY px güneyinde kalır
 // (güney sınırı olduğu gibi); köprü ağzı hunisi aracı merkezin ARAC_KOPRU_ORTA px güneyine yöneltir, düz giren takılmaz.
@@ -242,7 +264,7 @@ function aracYerBul(tohum, seviye, tr) {
 function aracSifirla() {
   if (typeof game !== "undefined" && game._aracIci && game.player && aracTank && aracTank._oyuncu === game.player) aracOyuncuyuGeriVer(false);
   aracTank = null;
-  for (const k of ["iz", "yanik", "sok", "kabuk", "duman", "alev", "kivilcim", "parca", "ates", "parlama", "ikiz"]) aracFx[k].length = 0;
+  for (const k of ["iz", "yanik", "sok", "hale", "kabuk", "duman", "alev", "kivilcim", "parca", "ates", "parlama", "ikiz"]) aracFx[k].length = 0;
   aracFx.taret = null; aracFx.izKalan = 0; aracFx.rn = 0;
   aracAtesBasili = aracAtesIstek = false;
   if (typeof game !== "undefined") game._aracIci = false;
@@ -292,7 +314,15 @@ function aracBin() {
   T.hiz = 0; T.vx = 0; T.vy = 0;
   if (typeof audio !== "undefined" && audio.aracBin) audio.aracBin();
   navigator.vibrate?.(30);
+  if (typeof showToast === "function") { const a = aracSilahAciklama(tr); if (a) showToast(a); } // ATS2: araca binince silahı ne yapar
   return true;
+}
+// ATS2 (kullanıcı: "robotun atışını hala anlamadım ne yapıyor ne atıyor?"): her silahın tek satırlık açıklaması (binince bildirim)
+function aracSilahAciklama(tr) {
+  const ac = { top: ["💥", "Top mermisi: patlayıp çevresini vurur"], uv: ["🔦", "UV ışını: hayaletleri yakar ve yavaşlatır"], emme: ["🌀", "Emme hunisi: hayaletleri çeker, zayıfı yutar"],
+    yumruk: ["🤜", "Roket yumruk: yakındaki hayalete fırlatır"], su: ["💧", "Su topu: hızlı su mermisi"], isik: ["✨", "Işık topu: seri ışık mermisi"],
+    balon: ["🎈", "Su balonu: hedefe düşüp geniş alanı ıslatır"], plazma: ["🟣", "Plazma: güçlü enerji mermisi"], kure: ["🔮", "Güdümlü küre: hayaleti kendisi bulur"] }[tr && tr.silah];
+  return ac ? ac[0] + " " + (typeof t === "function" ? t(ac[1]) : ac[1]) : "";
 }
 // Oyuncunun (yaya) araçtan inebileceği yer: uçan araçta yalnız altındaki nokta, yürünebilirse; yer araçlarında (hoverkraft dahil)
 // aracın yanında yürünebilir bir nokta. Yoksa null (inme olmaz). Oyuncunun kendi yarıçapı (T._r) kullanılır.
@@ -453,29 +483,44 @@ function aracYumrukYeri(T, tr) {
   const y = tr.yumruk, h = T.hedef && !T.hedef.temassiz && game.ghosts.includes(T.hedef) ? T.hedef : (typeof nearestGhost === "function" ? nearestGhost(tr.menzil) : null);
   if (h) {
     const dx = h.x - T.x, dy = h.y - T.y, d = Math.hypot(dx, dy) || 1, uz = Math.max(y.uzanma * 0.6, Math.min(tr.menzil, d));
-    return { x: T.x + dx / d * uz, y: T.y + dy / d * uz, a: Math.atan2(dy, dx) };
+    return { x: T.x + dx / d * uz, y: T.y + dy / d * uz, a: Math.atan2(dy, dx), h };
   }
   const yon = aracYon(T.govdeA);
-  return { x: T.x + yon.x * y.uzanma, y: T.y + yon.y * y.uzanma, a: T.govdeA };
+  return { x: T.x + yon.x * y.uzanma, y: T.y + yon.y * y.uzanma, a: T.govdeA, h: null };
 }
+// ATS2 (kullanıcı, 5 Aralık 2026: "robotun atışını hala anlamadım ne yapıyor ne atıyor?"): robot ROKET YUMRUK fırlatır. Yumruk (🤜) kolundan
+// kopar, kabloyla hedefe uçar (yolda hedefi izler), çarptığı yerde şok dalgası + hasar alanı + 3 sn kalan iz bırakır, sonra kola geri döner.
+// Hasar, alan ve bekleme değişmedi (YMR1); hasar yalnız ~0,1-0,15 sn'lik uçuş kadar gecikir.
+const ARAC_YUMRUK_UCUS = { hiz: 900, enAz: 0.1, donus: 0.35 };
 function aracYumruk(T, tr) {
-  const y = tr.yumruk, hasar = y.taban + y.carpan * aracOyuncuHasari(), u = aracYumrukYeri(T, tr);
+  const y = tr.yumruk, hasar = y.taban + y.carpan * aracOyuncuHasari(), u = aracYumrukYeri(T, tr), kol = aracNamluYer(T);
   T.yumrukT = 0.35; T.geriT = 0.18; T.yumrukA = u.a;
+  const sure = Math.max(ARAC_YUMRUK_UCUS.enAz, Math.hypot(u.x - kol.x, u.y - kol.y) / ARAC_YUMRUK_UCUS.hiz);
+  aracFx.kabuk.push({ x: kol.x, y: kol.y, x0: kol.x, y0: kol.y, hx: u.x, hy: u.y, hedef: u.h, vx: 0, vy: 0, omur: sure, sure, izT: 0, don: 0, tip: "yumruk", hasar, alan: y.alan, r: 0,
+    alanCarpan: 1, duvarGec: true, guder: 0, z: 0, a: u.a });
+  aracFx.ates.push({ tur: "namlu", x: kol.x, y: kol.y, a: u.a, t: 0, omur: 0.12, olcek: 0.7 });
+  aracAtesSes(T, tr, 0.6);
+  return true;
+}
+// Roket yumruk çarptı: hasar alanı, itme, şok dalgası ve kalıcı iz (eski aracYumruk'un vuruş bölümü)
+function aracYumrukVur(k) {
+  const T = aracTank, tr = T ? aracTr(T) : ARAC_TURLERI.robot, y = tr.yumruk || ARAC_TURLERI.robot.yumruk;
   for (const g of game.ghosts.slice()) {
     if (g.temassiz) continue;
-    const d = Math.hypot(g.x - u.x, g.y - u.y);
+    const d = Math.hypot(g.x - k.x, g.y - k.y);
     if (d > y.alan + g.r) continue;
-    aracHayaletVur(g, hasar * (1 - 0.35 * Math.min(1, d / y.alan)));
+    aracHayaletVur(g, k.hasar * (1 - 0.35 * Math.min(1, d / y.alan)));
   }
-  if (typeof hayaletItmeUygula === "function") { try { hayaletItmeUygula(T.x, T.y, Math.hypot(u.x - T.x, u.y - T.y) + y.alan, "bomba"); } catch (_) {} }
-  aracFx.sok.push({ x: u.x, y: u.y, t: 0, omur: aracAz() ? 0.3 : 0.5, r: y.alan * 1.2, ince: false });
-  aracFx.ates.push({ tur: "vurus", x: u.x, y: u.y, t: 0, omur: 0.3, olcek: 0.8 });
-  aracKivilcimSac(u.x, u.y, 14, 1.2);
-  aracDumanSac(u.x, u.y + 4, 0.7, 4);
-  aracAtesSes(T, tr, 1);
+  const ox = T ? T.x : k.x0, oy = T ? T.y : k.y0;
+  if (typeof hayaletItmeUygula === "function") { try { hayaletItmeUygula(ox, oy, Math.hypot(k.x - ox, k.y - oy) + y.alan, "bomba"); } catch (_) {} }
+  aracFx.sok.push({ x: k.x, y: k.y, t: 0, omur: aracAz() ? 0.5 : 0.9, r: y.alan * 1.3, ince: false });
+  aracFx.ates.push({ tur: "vurus", x: k.x, y: k.y, t: 0, omur: 0.5, olcek: 1.1 });
+  aracKivilcimSac(k.x, k.y, aracAz() ? 8 : 16, 1.3);
+  aracDumanSac(k.x, k.y + 4, 0.8, 4);
+  aracIzBirak(k.x, k.y, "yumruk", y.alan);
+  if (typeof audio !== "undefined") { if (audio.tankPatlama) audio.tankPatlama(0.55); else if (audio.aracVurus) audio.aracVurus(); }
   if (typeof aeSarsinti === "function") aeSarsinti(0.2, 4);
   navigator.vibrate?.(40);
-  return true;
 }
 function aracKabukPatla(k, hedef) {
   const hasar = k.hasar != null ? k.hasar : ARAC.TOP_TABAN + ARAC.TOP_CARPAN * aracOyuncuHasari();
@@ -506,12 +551,14 @@ function aracKabukPatla(k, hedef) {
     aracDumanSac(k.x, k.y, 1.0, az ? 4 : 8);
     if (typeof audio !== "undefined") { if (audio.tankPatlama) audio.tankPatlama(); else if (audio.aracVurus) audio.aracVurus(); }
     if (typeof aeSarsinti === "function") aeSarsinti(0.2, 4);
+    aracIzBirak(k.x, k.y, "top", Math.max(alan, 40) * 1.1);
     return;
   }
   aracFx.ates.push({ tur: "vurus", x: k.x, y: k.y, t: 0, omur: buyuk ? 0.4 : 0.25, olcek: buyuk ? 1 : 0.55 });
   if (alan > 0) aracFx.sok.push({ x: k.x, y: k.y, t: 0, omur: 0.3, r: alan * 1.1, ince: true });
   aracKivilcimSac(k.x, k.y, buyuk ? 9 : 4, 1);
   if (buyuk) aracDumanSac(k.x, k.y, 0.6, 3);
+  aracIzBirak(k.x, k.y, k.tip, Math.max(alan, 24) * (buyuk ? 1 : 0.9));
   if (typeof audio !== "undefined" && audio.aracVurus) audio.aracVurus();
   if (typeof aeSarsinti === "function") aeSarsinti(buyuk ? 0.1 : 0.03, buyuk ? 2.5 : 1);
 }
@@ -520,6 +567,24 @@ function aracKabuklariGuncelle(dt) {
     const k = aracFx.kabuk[i];
     k.izT += dt; k.don += dt * 14;
     if (k.z > 0 && k.tip !== "balon") k.z = Math.max(0, k.z - dt * 160);
+    if (k.tip === "yumruk") { // ATS2: roket yumruk hedefe uçar (hedefi izler), çarpınca vurur, sonra kola döner
+      const T = aracTank;
+      if (k.geri) {
+        k.omur -= dt; const kol = T ? aracNamluYer(T) : { x: k.x0, y: k.y0 }, u = Math.min(1, 1 - k.omur / k.sure);
+        k.x = k.hx + (kol.x - k.hx) * u; k.y = k.hy + (kol.y - k.hy) * u; k.x0 = kol.x; k.y0 = kol.y;
+        if (k.omur <= 0) aracFx.kabuk.splice(i, 1);
+        continue;
+      }
+      if (k.hedef && game.ghosts.includes(k.hedef) && T) { // hedef kaçarsa izler (menzil içinde)
+        const dx = k.hedef.x - T.x, dy = k.hedef.y - T.y, d = Math.hypot(dx, dy) || 1, uz = Math.min(aracTr(T).menzil, d);
+        k.hx = T.x + dx / d * uz; k.hy = T.y + dy / d * uz;
+      }
+      if (T) { const kol = aracNamluYer(T); k.x0 = kol.x; k.y0 = kol.y; }
+      k.omur -= dt; const u = Math.min(1, 1 - k.omur / k.sure);
+      k.x = k.x0 + (k.hx - k.x0) * u; k.y = k.y0 + (k.hy - k.y0) * u; k.a = Math.atan2(k.hy - k.y0, k.hx - k.x0);
+      if (k.omur <= 0) { k.x = k.hx; k.y = k.hy; aracYumrukVur(k); k.geri = true; k.omur = k.sure = ARAC_YUMRUK_UCUS.donus; }
+      continue;
+    }
     if (k.tip === "balon") { // yay çizerek hedef noktaya iner; uçarken kimseye değmez
       k.omur -= dt; const u = Math.min(1, 1 - k.omur / k.sure);
       k.x = k.x0 + (k.hx - k.x0) * u; k.y = k.y0 + (k.hy - k.y0) * u;
@@ -555,7 +620,12 @@ function aracKabuklariGuncelle(dt) {
 function aracSurekliGuncelle(dt, T, tr, aktif, now) {
   const sol = tr.silah === "uv";
   const P = sol ? tr.uv : tr.emme;
-  T.isinFade = aktif ? Math.min(1, T.isinFade + dt * 6) : Math.max(0, T.isinFade - dt * 5);
+  // ATS2: açılan ışın en az ARAC_IZ.ISIN_MIN sn açık kalır (araçtan inince ya da araç patlayınca hemen kapanır); uzayarak açılır, kısalarak kapanır
+  const surucu = T.icinde && T.durum === "surus";
+  T.isinKalan = surucu ? Math.max(0, (T.isinKalan || 0) - dt) : 0;
+  if (aktif && !T.isinAktif) T.isinKalan = ARAC_IZ.ISIN_MIN;
+  aktif = surucu && (aktif || T.isinKalan > 0);
+  T.isinFade = aktif ? Math.min(1, T.isinFade + dt / ARAC_IZ.ISIN_AC) : Math.max(0, T.isinFade - dt / ARAC_IZ.ISIN_KAPA);
   T.isinAktif = aktif;
   if (!aktif) { T.tikT = 0; return; }
   T.isinT = (T.isinT || 0) + dt;
@@ -604,11 +674,12 @@ function aracSurekliGuncelle(dt, T, tr, aktif, now) {
 }
 
 // ---------- parçacık havuzları ----------
-function aracDumanSac(x, y, olcek, adet, yonA) {
+function aracDumanSac(x, y, olcek, adet, yonA, uzun) {
   for (let i = 0; i < adet; i++) {
-    if (aracFx.duman.length >= 70) aracFx.duman.shift();
+    if (aracFx.duman.length >= 110) aracFx.duman.shift();
     const r = aracRn(), r2 = aracRn();
     const a = yonA != null ? yonA + (r - 0.5) * 1.2 : r * Math.PI * 2;
+    if (uzun) { aracFx.duman.push({ x: x + (r2 - 0.5) * 14, y: y + (r - 0.5) * 8, vx: (r2 - 0.5) * 14, vy: -10 - r * 10, t: 0, omur: ARAC_IZ.DUMAN + r * 0.8, s0: olcek * 0.6, s1: olcek * 1.7, a: 0.55, koyu: 0 }); continue; }
     aracFx.duman.push({ x: x + (r2 - 0.5) * 8, y: y + (r - 0.5) * 8, vx: Math.cos(a) * 26 * r2, vy: Math.sin(a) * 26 * r2 - 24, t: 0, omur: 0.7 + r * 0.7, s0: olcek * 0.5, s1: olcek * 1.2, a: 0.7, koyu: 0 });
   }
 }
@@ -735,7 +806,7 @@ function aracSur(dt, now) {
   if (dx || dy) {
     // KPR3: köprü ağzı hunisi (oyuncudakiyle aynı yardımcılar, kopru.js): ağza yakın ve köprü yönünde ilerleyen aracın adımı
     // orta çizgiye doğru bükülür (yandan gidene etki yok; kapalı köprüde yok). Araç gövde yönünde gider, yalnız adım kayar.
-    const ao = { x: T.x, y: T.y, r: tr.r, dead: false, kopruOfs: tr.engel && tr.engel.su ? ARAC_KOPRU_ORTA : 0 }; // ARC9
+    const ao = { x: T.x, y: T.y, r: tr.r, dead: false, kopruOfs: tr.engel && tr.engel.su ? ARAC_KOPRU_ORTA : 0 }; // ATS2
     if (tr.ucar) {
       // uçanlar: yalnız dünya sınırı; eksen eksen dene (engel yok, yavaşlatma yalnız sınırda)
       if (aracYuruyebilir(T.x + dx, T.y + dy, tr.r, tr)) { T.x += dx; T.y += dy; }
@@ -888,6 +959,7 @@ function aracEfektleriGuncelle(dt) {
   for (let i = F.iz.length - 1; i >= 0; i--) { F.iz[i].t += dt; if (F.iz[i].t > 7) F.iz.splice(i, 1); }
   for (let i = F.yanik.length - 1; i >= 0; i--) { F.yanik[i].t += dt; if (F.yanik[i].t > F.yanik[i].omur) F.yanik.splice(i, 1); }
   for (let i = F.sok.length - 1; i >= 0; i--) { F.sok[i].t += dt; if (F.sok[i].t > F.sok[i].omur) F.sok.splice(i, 1); }
+  for (let i = F.hale.length - 1; i >= 0; i--) { F.hale[i].t += dt; if (F.hale[i].t > F.hale[i].omur) F.hale.splice(i, 1); }
   for (let i = F.ates.length - 1; i >= 0; i--) { F.ates[i].t += dt; if (F.ates[i].t > F.ates[i].omur) F.ates.splice(i, 1); }
   for (let i = F.parlama.length - 1; i >= 0; i--) { F.parlama[i].t += dt; if (F.parlama[i].t > F.parlama[i].omur) F.parlama.splice(i, 1); }
   for (let i = F.ikiz.length - 1; i >= 0; i--) { const e = F.ikiz[i]; if (e.bekle > 0) e.bekle -= dt; else { e.t += dt; if (e.t > e.omur) F.ikiz.splice(i, 1); } }
@@ -932,13 +1004,18 @@ function aracSprite(ctx, ad, x, y, boy, alfa, don) {
 // Yer katmanı: palet izleri, yanık lekeler, şok halkaları. Oyuncudan, hayaletlerden ve altından önce çizilir (hiçbirini örtmez).
 function aracZeminCiz(ctx) {
   const F = aracFx;
-  if (!F.iz.length && !F.yanik.length && !F.sok.length) return;
+  if (!F.iz.length && !F.yanik.length && !F.sok.length && !F.hale.length) return;
   const cam = game.camera, W = game.W, H = game.H;
   const gor = (x, y, pay) => x > cam.x - pay && x < cam.x + W + pay && y > cam.y - pay && y < cam.y + H + pay;
   ctx.save();
   for (const e of F.yanik) {
     if (!gor(e.x, e.y, 260)) continue;
-    const a = Math.min(1, e.t / 0.12) * 0.45 * Math.max(0, Math.min(1, (e.omur - e.t) / 4));
+    const a = Math.min(1, e.t / 0.12) * 0.45 * Math.max(0, Math.min(1, (e.omur - e.t) / (e.kucuk ? 1.5 : 4)));
+    if (e.islak) { // ATS2: su ve balon isabetinde yerde ıslaklık (yanık değil)
+      ctx.globalAlpha = a * 1.3; ctx.fillStyle = "rgba(30,110,170,0.55)"; ctx.beginPath(); ctx.ellipse(e.x, e.y + 4, e.boy * 0.95, e.boy * 0.7, 0, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = a; ctx.fillStyle = "rgba(150,220,255,0.6)"; ctx.beginPath(); ctx.ellipse(e.x - e.boy * 0.2, e.y, e.boy * 0.3, e.boy * 0.18, -0.3, 0, 6.283); ctx.fill();
+      continue;
+    }
     if (!aracSprite(ctx, "arac-yanik", e.x, e.y + 4, e.boy * 1.75, a, 0)) {
       ctx.globalAlpha = a * 0.6; ctx.fillStyle = "#1f1308"; ctx.beginPath(); ctx.ellipse(e.x, e.y + 4, e.boy * 0.8, e.boy * 0.62, 0, 0, 6.283); ctx.fill();
     }
@@ -950,6 +1027,18 @@ function aracZeminCiz(ctx) {
     ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.a); ctx.globalAlpha = Math.max(0, a);
     if (im) ctx.drawImage(im, -24, -28, 48, 56);
     else { ctx.fillStyle = "#3b2a1a"; ctx.fillRect(-12, -26, 24, 9); ctx.fillRect(-12, 17, 24, 9); }
+    ctx.restore();
+  }
+  // ATS2: isabet halesi: 0,5 sn'de büyüyerek açılır, nabız gibi atar, son 1,2 sn'de küçülerek kapanır (≥3 sn görünür)
+  for (const e of F.hale) {
+    if (!gor(e.x, e.y, e.r + 40)) continue;
+    const ac = Math.min(1, e.t / 0.5), kapa = Math.max(0, Math.min(1, (e.omur - e.t) / 1.2)), g = Math.min(ac, kapa);
+    const r = e.r * (0.35 + 0.65 * (1 - Math.pow(1 - ac, 3))) * (0.6 + 0.4 * kapa), nabiz = 0.8 + 0.2 * Math.sin(e.t * 9), [cr, cg, cb] = e.renk;
+    ctx.save(); ctx.translate(e.x, e.y + 6); ctx.scale(1, 0.82); ctx.globalCompositeOperation = "lighter";
+    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    gr.addColorStop(0, `rgba(${cr},${cg},${cb},${0.42 * g * nabiz})`); gr.addColorStop(0.7, `rgba(${cr},${cg},${cb},${0.16 * g})`); gr.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = 0.85 * g; ctx.strokeStyle = `rgb(${cr},${cg},${cb})`; ctx.lineWidth = 2 + 3 * g * nabiz; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.stroke();
     ctx.restore();
   }
   for (const e of F.sok) {
@@ -1184,6 +1273,19 @@ function aracMermiCiz(ctx, k, now) {
     ctx.fillStyle = "rgba(255,255,255,0.65)"; ctx.beginPath(); ctx.ellipse(-4, -5, 3.5, 5, -0.4, 0, 6.283); ctx.fill();
     ctx.restore(); return;
   }
+  if (k.tip === "yumruk") { // ATS2: kol ile yumruk arasında kablo, arkada roket alevi, yumruk emojisi (🤜) uçuş yönüne bakar
+    const kx = k.x0, ky = k.y0 - 14, yx = k.x, yy = k.y - 14, a = Math.atan2(yy - ky, yx - kx);
+    ctx.strokeStyle = "rgba(30,41,59,0.9)"; ctx.lineWidth = 4; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(yx, yy); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle = "rgba(148,163,184,0.9)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(yx, yy); ctx.stroke();
+    if (!k.geri) { // roket alevi
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      for (let j = 1; j <= 3; j++) { ctx.globalAlpha = 0.55 / j; ctx.fillStyle = j === 1 ? "#fde047" : "#fb923c"; ctx.beginPath(); ctx.arc(yx - Math.cos(a) * 14 * j, yy - Math.sin(a) * 14 * j, 11 - j * 2 + Math.sin(now / 40 + j) * 2, 0, 6.283); ctx.fill(); }
+      ctx.restore();
+    }
+    ctx.translate(yx, yy); if (Math.cos(a) < 0) { ctx.scale(-1, 1); ctx.rotate(Math.PI - a); } else ctx.rotate(a);
+    ctx.font = "38px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("🤜", 0, 0);
+    ctx.restore(); return;
+  }
   ctx.translate(k.x, k.y - 12 - z);
   if (k.tip === "su") {
     ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "rgba(56,189,248,0.5)"; ctx.beginPath(); ctx.arc(0, 0, 14, 0, 6.283); ctx.fill();
@@ -1212,7 +1314,7 @@ function aracIsinCiz(ctx, T, now) {
   const tr = aracTr(T), yuk = T.yukA || 0;
   const u = aracNamluYer(T), uy = u.y + tr.namlu.dy - (tr.ucar ? yuk : 0);
   if ((tr.silah === "uv" || tr.silah === "emme") && T.isinFade > 0.02) {
-    const sol = tr.silah === "uv", P = sol ? tr.uv : tr.emme, yar = P.koni * Math.PI / 360, L = tr.menzil, f = T.isinFade;
+    const sol = tr.silah === "uv", P = sol ? tr.uv : tr.emme, f = T.isinFade, uzan = 1 - Math.pow(1 - f, 2), yar = P.koni * Math.PI / 360 * (0.35 + 0.65 * uzan), L = Math.max(8, tr.menzil * uzan); // ATS2
     const a0 = T.taretA - yar, a1 = T.taretA + yar, titre = 0.8 + 0.2 * Math.sin(now / 45);
     ctx.save(); ctx.globalCompositeOperation = "lighter";
     const gr = ctx.createRadialGradient(u.x, uy, 4, u.x, uy, L);

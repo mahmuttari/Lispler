@@ -1904,4 +1904,14 @@ I18N.es = {
   "savurdukça önüne şok dalgası fırlatır": "cada golpe lanza una onda de choque",
   "savurdukça üç gölge girdabı fırlatır": "cada tajo lanza tres remolinos de sombra",
   "döndükçe iki kızıl yay fırlatır": "cada giro lanza dos arcos carmesí",
+  // ATS2: araca binince silah açıklaması
+  "Top mermisi: patlayıp çevresini vurur": "Proyectil de cañón: explota y golpea alrededor",
+  "UV ışını: hayaletleri yakar ve yavaşlatır": "Rayo UV: quema y frena a los fantasmas",
+  "Emme hunisi: hayaletleri çeker, zayıfı yutar": "Embudo de succión: atrae fantasmas y traga a los débiles",
+  "Roket yumruk: yakındaki hayalete fırlatır": "Puño cohete: sale disparado hacia fantasmas cercanos",
+  "Su topu: hızlı su mermisi": "Cañón de agua: disparo de agua rápido",
+  "Işık topu: seri ışık mermisi": "Orbe de luz: disparos de luz en ráfaga",
+  "Su balonu: hedefe düşüp geniş alanı ıslatır": "Globo de agua: cae sobre el objetivo y empapa una zona amplia",
+  "Plazma: güçlü enerji mermisi": "Plasma: potente disparo de energía",
+  "Güdümlü küre: hayaleti kendisi bulur": "Orbe guiado: encuentra al fantasma solo",
 };

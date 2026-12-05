@@ -1904,4 +1904,14 @@ I18N.hi = {
   "savurdukça önüne şok dalgası fırlatır": "हर वार पर आगे शॉकवेव फेंकता है",
   "savurdukça üç gölge girdabı fırlatır": "हर वार पर तीन छाया भँवर फेंकता है",
   "döndükçe iki kızıl yay fırlatır": "हर घुमाव पर दो लाल चाप फेंकता है",
+  // ATS2: araca binince silah açıklaması
+  "Top mermisi: patlayıp çevresini vurur": "तोप का गोला: फटकर आसपास सबको मारता है",
+  "UV ışını: hayaletleri yakar ve yavaşlatır": "UV किरण: भूतों को जलाती और धीमा करती है",
+  "Emme hunisi: hayaletleri çeker, zayıfı yutar": "सक्शन कीप: भूतों को खींचती है, कमज़ोर को निगलती है",
+  "Roket yumruk: yakındaki hayalete fırlatır": "रॉकेट मुक्का: पास के भूत पर उड़कर लगता है",
+  "Su topu: hızlı su mermisi": "पानी की तोप: तेज़ पानी की बौछार",
+  "Işık topu: seri ışık mermisi": "रोशनी का गोला: लगातार रोशनी की गोलियाँ",
+  "Su balonu: hedefe düşüp geniş alanı ıslatır": "पानी का गुब्बारा: निशाने पर गिरकर बड़ा इलाका भिगोता है",
+  "Plazma: güçlü enerji mermisi": "प्लाज़्मा: ताकतवर ऊर्जा वार",
+  "Güdümlü küre: hayaleti kendisi bulur": "खोजी गोला: भूत को खुद ढूँढता है",
 };

@@ -1904,4 +1904,14 @@ I18N.en = {
   "savurdukça önüne şok dalgası fırlatır": "each swing hurls a shockwave ahead",
   "savurdukça üç gölge girdabı fırlatır": "each slash hurls three shadow vortices",
   "döndükçe iki kızıl yay fırlatır": "each spin hurls two crimson arcs",
+  // ATS2: araca binince silah açıklaması
+  "Top mermisi: patlayıp çevresini vurur": "Cannon shell: explodes and hits all around",
+  "UV ışını: hayaletleri yakar ve yavaşlatır": "UV beam: burns and slows ghosts",
+  "Emme hunisi: hayaletleri çeker, zayıfı yutar": "Suction funnel: pulls ghosts in, swallows the weak",
+  "Roket yumruk: yakındaki hayalete fırlatır": "Rocket fist: launches at nearby ghosts",
+  "Su topu: hızlı su mermisi": "Water cannon: fast water shot",
+  "Işık topu: seri ışık mermisi": "Light orb: rapid light shots",
+  "Su balonu: hedefe düşüp geniş alanı ıslatır": "Water balloon: drops on target, soaks a wide area",
+  "Plazma: güçlü enerji mermisi": "Plasma: powerful energy shot",
+  "Güdümlü küre: hayaleti kendisi bulur": "Homing orb: finds the ghost by itself",
 };

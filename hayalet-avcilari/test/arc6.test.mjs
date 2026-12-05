@@ -201,7 +201,7 @@ try {
       T.hedef = null; T.taretA = 0;
       const tr = ARAC_TURLERI[k];
       if (tr.silah === 'uv' || tr.silah === 'emme') { for (let i = 0; i < 6; i++) { aracSurekliGuncelle(0.2, T, tr, true, performance.now() + 1e6 + i); } }
-      else if (tr.silah === 'yumruk') aracYumruk(T, tr);
+      else if (tr.silah === 'yumruk') { aracYumruk(T, tr); for (let i = 0; i < 20; i++) aracKabuklariGuncelle(1 / 60); } // ATS2: roket yumruk önce uçar, sonra vurur
       else if (tr.silah === 'balon') { aracKabukPatla({ x: T.x + uz, y: T.y, tip: 'balon', hasar: tr.mermi.taban + tr.mermi.carpan, alan: tr.mermi.alan, tamAlan: true, alanCarpan: 1 }, null); }
       else { const m = tr.mermi, h = m.taban + m.carpan; aracKabukPatla({ x: a.x, y: a.y, tip: m.tip, hasar: h, alan: m.alan, alanCarpan: m.alanCarpan == null ? 0.6 : m.alanCarpan }, a); aracKabukPatla({ x: b.x, y: b.y, tip: m.tip, hasar: h, alan: m.alan, alanCarpan: m.alanCarpan == null ? 0.6 : m.alanCarpan }, b); }
       r[k] = { normal: 99999 - a.hp, boss: 99999 - b.hp };

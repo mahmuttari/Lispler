@@ -4,7 +4,7 @@
 // teaser 3–8 sn; ek yerinde örnek sıçraması döngü içinin 99. yüzdeliğini, spektral akı 99. yüzdeliği ya da aynı noktanın
 // kesintisiz akısının 1,15 katını aşmaz (ek yeri vuruş atağına yakındır); döngülerin ses düzeyi ortancadan ±2 dB;
 // www/muzik toplamı ≤ 24 MB (3.23.0'dan beri her ülkenin iki sürümü var: 51 × 2 döngü + teaser ≈ 21 MB; tek sürümde bütçe 14 MB'tı).
-// Çalar (muzik.js): teaser sonra döngü, söndürme, Müzik kaydırıcısı, ses kapalı/açık, normal oyunda sessizlik,
+// Çalar (muzik.js): teaser sonra döngü, söndürme, Müzik kaydırıcısı, ses kapalı/açık, düz oyunda KL (KLM2),
 // duraklatma, arka plan, hızlı yeniden başlatma (tek kaynak), uçak geçişinde sıradaki ülkenin teaser'ı, dosya hatası.
 // Tasarım: docs/superpowers/specs/2026-10-24-hayalet-ulke-muzikleri-design.md §3, §4, §6, §8, §12
 // Çalıştırma: node hayalet-avcilari/test/muzik.test.mjs   (Playwright + Chromium + ffmpeg; ağ gerekmez)
@@ -245,10 +245,20 @@ try {
   sina('ses kapalıyken müzik çalmaz; açılınca teaser\'sız döngü (1,5 sn içinde)', () => {
     assert.equal(c4.kaynak, 0); assert.equal(c5.calan, 'dongu'); assert.equal(c5.kaynak, 1);
   });
+  // KLM2: düz oyun (çevrimdışı her zaman yolculuk haritası) orkestra müziği KL'yi çalar; ses kapatılıp açılınca KL döner
   await p.evaluate(() => { endGame(false); startGame(); game.player.invuln = 1e9; });
-  await p.waitForTimeout(1000);
+  await bekleDongu('KL').catch(() => {});
+  await p.waitForTimeout(1000); // önceki Dünya Turu müziği 0,8 sn'de söner; tek kaynak kalsın
   const c6 = await durum();
-  sina('normal oyunda müzik yok', () => { assert.equal(c6.kaynak, 0); assert.equal(c6.calan, null); });
+  const c6y = await p.evaluate(() => !!game.yolculuk);
+  sina('düz oyunda (yolculuk haritası) orkestra müziği KL çalar', () => { assert.equal(c6y, true); assert.equal(c6.kod, 'KL'); assert.equal(c6.calan, 'dongu'); assert.equal(c6.kaynak, 1); });
+  await p.evaluate(() => toggleSound());
+  await p.waitForTimeout(400);
+  const c6k = await durum();
+  await p.evaluate(() => toggleSound());
+  await bekleDongu('KL').catch(() => {});
+  const c6a = await durum();
+  sina('düz oyunda ses kapanınca KL söner, açılınca teaser\'sız döner', () => { assert.equal(c6k.calan, null); assert.equal(c6a.kod, 'KL'); assert.equal(c6a.calan, 'dongu'); });
 
   await p.evaluate(() => { endGame(false); startGame({ tur: true, ulke: 1 }); game.player.invuln = 1e9; });
   await bekleDongu('TR');

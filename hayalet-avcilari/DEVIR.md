@@ -1,5 +1,14 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 (bulut) — KLM2: düz oyunun orkestra müziği hiç çalmıyordu (dalda, YAYINLANMADI)
+- Kullanıcı: "Düz oyun müzikleri ne oldu?" Kök neden: KLM1 (3.28.2) müziği `!game.dunyaTuru && !game.yolculuk` şartıyla bağlamıştı,
+  ama düz oyun çevrimdışı HER ZAMAN yolculuk haritasıdır (`yolculukAcik()` çevrimdışı true) ve `game.yolculuk` hiç sıfırlanmaz:
+  KL hiç çalmadı (3.28.2'nin "klasik oyunda orkestra müziği" notu Play'de karşılıksız kaldı). Eski `muzik.test` maddesi "normal
+  oyunda müzik yok" hatayı doğru sanıyordu.
+- Düzeltme (`www/game.js`): `!game.yolculuk` şartı kaldırıldı, Dünya Turu dışındaki her oyun KL çalar; ses düğmesi açılınca düz
+  oyunda KL teaser'sız yeniden başlar (eskiden yalnız Dünya Turu müziği dönüyordu). Sınama `muzik.test`: 2 yeni madde (KL döngüsü,
+  ses kapat-aç), 29/29. Deneme sayfası sürüm 184 (yalnız game.js) — orada da KL-4 döngü/giriş istekleri ölçüldü.
+
 ## 5 Aralık 2026 (bulut) — GL3: 3D desteklemeyen cihaz uygulamayı indiremez (dalda, YAYINLANMADI)
 - Kullanıcı: "3D desteklemeyen cihaz bunu indiremesin." Manifest'e `<uses-feature android:glEsVersion="0x00030000" android:required="true"/>`
   eklendi: three.js r170 yalnız WebGL2 ile çalışır, WebGL2 OpenGL ES 3.0 ister; Play ES 3.0'ı olmayan cihazlara uygulamayı göstermez.

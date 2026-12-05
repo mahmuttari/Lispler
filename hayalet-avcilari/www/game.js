@@ -7620,9 +7620,11 @@ function* startGameAdim(secenek, parcali) {
   updateHUD();
   refreshWeaponBar();
   // Dünya Turu'nda ülkenin teaser'ı ve döngüsü (muzik.js). KLM1: klasik (düz) oyunda evrensel orkestra müziği "KL"
-  // (4 sürüm, sırayla); ULKE_MUZIKLERI.KL yoksa (dosyalar gelmeden) eskisi gibi müziksiz. Yolculuk kipi müziksiz kalır.
+  // (4 sürüm, sırayla); ULKE_MUZIKLERI.KL yoksa (dosyalar gelmeden) eskisi gibi müziksiz.
+  // KLM2 (5 Aralık 2026): düz oyun çevrimdışı HER ZAMAN yolculuk haritasıdır (yolculukAcik), game.yolculuk da hiç sıfırlanmaz;
+  // eski "!game.yolculuk" şartı yüzünden KL hiç çalmıyordu. Şart kaldırıldı: Dünya Turu dışındaki her oyun KL çalar.
   if (game.dunyaTuru && !game.turOrtadan) turMuzigiBaslat(turUlkesi().kod);
-  else if (!game.dunyaTuru && !game.yolculuk && window.ULKE_MUZIKLERI && ULKE_MUZIKLERI.KL) turMuzigiBaslat("KL");
+  else if (!game.dunyaTuru && window.ULKE_MUZIKLERI && ULKE_MUZIKLERI.KL) turMuzigiBaslat("KL");
   else turMuzigiSondur(0);
   if (typeof hikayeBolumBasladi === "function") hikayeBolumBasladi(); // hikâye: hatıra, gezgin, sahne (hikaye.js)
   game.lastFrame = performance.now();
@@ -11794,6 +11796,8 @@ function toggleSound() {
   const u = turMuzikUlkesi();
   if (!audio.enabled) turMuzigiSondur(0.2);
   else if (u) turMuzigiBaslat(u.kod, { giris: false });
+  // KLM2: düz oyunda ses yeniden açılınca orkestra (KL) teaser'sız döner
+  else if (game.running && !game.dunyaTuru && window.ULKE_MUZIKLERI && ULKE_MUZIKLERI.KL && muzik.kod !== "KL") turMuzigiBaslat("KL", { giris: false });
 }
 
 function refreshSoundButtons() {

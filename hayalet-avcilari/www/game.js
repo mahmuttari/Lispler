@@ -2264,7 +2264,7 @@ function updateEffects(dt) {
         e.x = e.ghost.x; e.y = e.ghost.y;
       }
       if (e.life <= 0) game.effects.splice(i, 1);
-    } else if (e.type === "boom") {
+    } else if (e.type === "boom" || e.type === "tepAlan") {
       const t = 1 - Math.max(0, e.life / e.maxLife);
       e.r = e.rMax * (1 - Math.pow(1 - t, 2));
       if (e.life <= 0) game.effects.splice(i, 1);
@@ -2502,6 +2502,17 @@ function drawEffects(ctx) {
         ctx.arc(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, 1.5 + Math.random() * 1.5, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
+    } else if (e.type === "tepAlan") { // TPM3: hızlı atışın yavaşlatılınca kazandığı vuruş alanı: genişleyip sönen ince halka
+      const alpha = Math.max(0, e.life / e.maxLife);
+      ctx.save();
+      ctx.strokeStyle = `rgba(233, 213, 255, ${alpha * 0.8})`;
+      ctx.lineWidth = 2 + 2 * alpha;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, Math.max(e.r, 1), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(196, 181, 253, ${alpha * 0.18})`;
+      ctx.fill();
       ctx.restore();
     } else if (e.type === "boom") {
       if (typeof aePatlamaEkle === "function") continue; // BOM1: patlama tamamen kodla çizilir (anim-ek.js); bu yalnız anim-ek yokken yedek
@@ -5540,7 +5551,7 @@ function uzaktakiAtislar(dt, simdi) {
     const ugun = GUNS[rp.gun]; // DNG5: elindeki envanter silahı (görünüş: hız, desen, mermi biçimi; hasar yok)
     // Ponko gücü ve silah hızı yereldeki gibi toplanır: 1 + (DENGE.gucAtis - 1) + (1 / delayMul - 1) (SLH4, DNG5)
     const uHiz = 1 + (gucAcik && rp.charKey === "ponko" ? DENGE.gucAtis - 1 : 0) + (ugun ? 1 / ugun.delayMul - 1 : 0);
-    const aralik = Math.max(60, c.baseFireDelay / uHiz);
+    const aralik = tepmeAtisAyari(rp.gun || "", Math.max(60, c.baseFireDelay / uHiz)).aralik; // TPM3: yereldeki gibi tepme döngüsünden hızlı değil
     if (hedef && simdi - (rp.sonAtis || 0) >= aralik) {
       rp.sonAtis = simdi;
       rp.recoil = 1;
@@ -8824,6 +8835,8 @@ function update(dt, now) {
   if (firePower && firePower.type === "ponko") hizCarpani += DENGE.gucAtis - 1;
   if (GUNS[game.player.gun]) hizCarpani += 1 / GUNS[game.player.gun].delayMul - 1;
   fireDelay = Math.max(60, fireDelay / hizCarpani);
+  game.player.tepAyar = tepmeAtisAyari(game.player.gun || "", fireDelay); // TPM3: tepme döngüsünden hızlı atış hasara ve alana çevrilir
+  fireDelay = game.player.tepAyar.aralik;
   updateBot(dt, now);
   if (game.bot2) updateBot(dt, now, game.bot2);
   petGuncelle(dt, now); // pet: oyuncuyu izler, yakındaki hayalete saldırır (pet.js)
@@ -8954,8 +8967,9 @@ function update(dt, now) {
           }
           for (let z = 0; z < 14; z++) {
             const a = Math.random() * Math.PI * 2;
-            game.particles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 0.45, color: "#fde047" });
+            game.particles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 0.45, color: p.buyukYildiz ? "#fde047" : "#e9d5ff" });
           }
+          if (!p.buyukYildiz) game.effects.push({ type: "tepAlan", x: p.x, y: p.y, r: 0, rMax: p.alan, life: 0.28, maxLife: 0.28 }); // TPM3: vuruş alanı görünsün (hafif halka; patlama izi bırakmaz)
           audio.hit();
           if (p.sup && typeof superVurus === "function") superVurus(p, g, now); // SLH3
           break;
@@ -9921,6 +9935,21 @@ function tepmeGucu(gun, sup, buyukYildiz) {
   if (sup && sup.kademe) g = Math.min(1.4, g + 0.25 * sup.kademe);
   return g;
 }
+// TPM3 (5 Aralık 2026, kullanıcı: "tepme ile atış hızı arasında bir tezatlık olursa atış hızını azaltıp vuruş gücünü ve etki alanını
+// genişlet"): bir tepme döngüsü (ani geri yatma + yavaş toparlanma) silahın gücüyle uzar: baloncuk ~200 ms, karakter silahı 225 ms,
+// saçmalı ~370 ms, bazuka 420 ms. Atış aralığı bu döngüden kısa olursa (atış hızı yükseltmesi, Ponko gücü, hızlı silah birlikte) avcı
+// toparlanamadan yeniden yatar. Böyle bir çelişkide aralık döngüye çekilir; kaybolan atışlar hasara (çarpan = döngü / aralık, saniyelik
+// hasar aynı kalır) ve vuruş alanına çevrilir (çarpan ≥ 1,2 iken çarpılan noktada alan hasarı; delen silahlar zaten çok hedef vurduğu için
+// alan almaz). Görsel döngü uc-avci.js ciz()'de aynı süreden okunur (tepmeDonguMs).
+const TEPME_DONGU_TABAN = 160, TEPME_DONGU_EK = 260;
+function tepmeDonguMs(gun) { return TEPME_DONGU_TABAN + TEPME_DONGU_EK * Math.min(1, tepmeGucu(gun)); }
+function tepmeAtisAyari(gun, aralik) {
+  const D = tepmeDonguMs(gun);
+  if (!(aralik < D)) return { aralik, carpan: 1, alan: 0 };
+  const carpan = D / aralik, g = GUNS[gun];
+  const delen = !!(g && (g.pierce || gun === "gokkusagi"));
+  return { aralik: D, carpan, alan: !delen && carpan >= 1.2 ? Math.round(Math.min(72, 22 + 30 * (carpan - 1))) : 0 };
+}
 // Fiziksel itme yalnız güçlü atışta (güç > TEPME_ESIK): hafif silahla dururken sürekli ateş avcıyı geriye kaydırıp hedefi menzilden
 // çıkarmasın; hafif atış yalnız görsel sıçrama (oyuncuCiz) verir.
 const TEPME_ESIK = 0.3;
@@ -9965,7 +9994,8 @@ function fireProjectile(target) {
   let dmgCarpani = 1;
   if (power && power.type === "veryi") dmgCarpani += DENGE.gucHasar - 1;
   if (gun) dmgCarpani += gun.dmgMul - 1;
-  let dmg = game.player.damage * dmgCarpani * ((gun && gun.pay) || 1); // DNG5: çok mermili silahta mermi başına pay
+  const tepAyar = game.player.tepAyar && game.player.tepAyar.carpan > 1 ? game.player.tepAyar : null; // TPM3
+  let dmg = game.player.damage * dmgCarpani * ((gun && gun.pay) || 1) * (tepAyar ? tepAyar.carpan : 1); // DNG5: çok mermili silahta mermi başına pay
 
   // Mermi deseni
   let offsets = [0]; // tek mermi varsayılan
@@ -10004,7 +10034,7 @@ function fireProjectile(target) {
           maksVurus: game.player.gun === "gokkusagi" ? 3 : 0,
           homing,
           buyukYildiz: yildizBuyuk,
-          alan: yildizBuyuk ? 85 : 0,
+          alan: yildizBuyuk ? 85 : (tepAyar ? tepAyar.alan : 0), // TPM3: yavaşlatılan hızlı atışın vuruş alanı
           yaki: game.player.gun === "ejder",
           atBot: target === game.bot,
           oyuncuMermisi: true,

@@ -1205,7 +1205,12 @@ function govdeTepmesi(rig, rec) {
   ekle(rig.govde, "govde", -yat);
   ekle(rig.bas, "bas", yat * 0.35);
 }
-const TEPME_ANI_MS = 70, TEPME_TOPLAN_MS = 290; // TPM2: tam yatma süresi; yarı yatmadan nişana dönüş anı
+// TPM2/TPM3: tam yatma süresi ve yarı yatmadan nişana dönüş anı. Döngü silahın gücüyle uzar (game.js tepmeDonguMs: baloncuk ~200 ms,
+// bazuka 420 ms); oyundaki atış aralığı bu döngüden kısa olamaz (tepmeAtisAyari), avcı her atıştan önce toparlanır.
+function tepmeSureleri(gunKey) {
+  const D = typeof tepmeDonguMs === "function" ? tepmeDonguMs(gunKey || "") : 290;
+  return { ani: Math.max(40, Math.round(D * 0.22)), toplan: D };
+}
 // Klipli iskelette sabit ölçek ve zemin için dinlenme duruşunun (boşta kare 0) ölçüleri: yön ve nişan başına bir kez.
 // yuk: ekran boyu (NDC, zoom 1), yer: en alçak ayak noktası ile kök noktasının ekran farkı. Uçan karelerde (koşu, sevinç)
 // zemin bu farkla kökten türetilir; sprite en alçak noktaya yapışsaydı zıplama görünmezdi.
@@ -2108,8 +2113,9 @@ function ciz(ctx, o) {
     if (rg > (d.tepRec || 0) + 0.3) d.tepT0 = simdi;
     d.tepRec = rg;
     const tt = d.tepT0 ? simdi - d.tepT0 : Infinity;
-    if (tt < TEPME_ANI_MS) secenek.shootRecoil = 1;
-    else if (tt < TEPME_TOPLAN_MS && rg <= 0.8) secenek.shootRecoil = Math.max(rg, 0.45); // yalnız uzatır: gerçek tepme hiç kısalmaz
+    const ts = tepmeSureleri(secenek.gunKey);
+    if (tt < ts.ani) secenek.shootRecoil = 1;
+    else if (tt < ts.toplan && rg <= 0.8) secenek.shootRecoil = Math.max(rg, 0.45); // yalnız uzatır: gerçek tepme hiç kısalmaz
   }
   const hedefAci = (secenek.aci === null || secenek.aci === undefined) ? 0.5 : secenek.aci;
   if (d.aci === null || dt === 0) d.aci = hedefAci; // ilk kare / aynı anda ikinci çizim: yumuşatma yok
@@ -2538,7 +2544,7 @@ const api = {
       const r = (j) => j ? [j.rotation.x, j.rotation.y, j.rotation.z] : null;
       return { govde: r(rig.govde), bas: r(rig.bas), bacakSag: r(rig.bacakSag), bacakSol: r(rig.bacakSol), kalca: r(rig.kalca), kalcaPos: rig.kalca ? [rig.kalca.position.x, rig.kalca.position.y, rig.kalca.position.z] : null };
     },
-    tepmeSure: { ani: TEPME_ANI_MS, toplan: TEPME_TOPLAN_MS },
+    tepmeSure: tepmeSureleri,
     atisResim: (charKey, costumeIdx, gunKey, dir, kare) => {
       const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 };
       const poz = kare < 0 ? "idle" : "shoot";

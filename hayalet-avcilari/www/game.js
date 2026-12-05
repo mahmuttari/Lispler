@@ -7600,6 +7600,7 @@ function* startGameAdim(secenek, parcali) {
   havaKur(); // yarasalar ve fırtına bulutu (hava.js)
   if (typeof aracKur === "function") aracKur(); // ARC1: bölümde ~%25 tank (arac.js)
   yield;
+  yield* ilkCizimIsitAdim(); // TAK2: ilk oyun karesi senkron 3D pişirmesin
   closeInventory();
   refreshInventoryButton();
   if (typeof sureliDugmeGuncelle === "function") sureliDugmeGuncelle(); // önceki oyunun süre halkası kalmasın
@@ -7609,6 +7610,7 @@ function* startGameAdim(secenek, parcali) {
 
   setupJoystick();
   setupKeyboard();
+  yield; // TAK2: kalan kurulum (HUD, silah çubuğu, müzik, hikâye) ayrı adımda; tek adım 80 ms'yi aşmasın
 
   // Boss bölüm seviyesine göre belli bir süre sonra gelir
   game.bossSpawnTimer = getBossTimerForLevel(game.level);
@@ -7631,6 +7633,57 @@ function* startGameAdim(secenek, parcali) {
   game.lastFrame = performance.now();
   const no = ++_donguNo;
   requestAnimationFrame((zaman) => gameLoop(zaman, no));
+}
+
+// TAK2 (5 Aralık 2026, kullanıcı: "oynarken takılmalar oluyor"; deneme takılma kaydı): oyunun ilk karesinde çizilecek 3D
+// avcıların (oyuncu, bot, ikinci bot) ve aracın hiç pişmiş duruşu yoksa ilk oyun karesi senkron pişiriyordu (cihazda ilk
+// karelerde 50-110 ms betik, masaüstü yazılım GL'de tek karede 240 ms bot + 110 ms araç). Dünya Turu'nda bot her ülkede yeni
+// giysiyle yeni gruptur, yani her ülkenin başında bu oluyordu. Bölüm yüklenirken (perde arkasında, her biri ayrı karede) aynı
+// çizim yolu görünmeyen bir tuvale bir kez çalıştırılır: duruş önbelleğe girer, ilk oyun karesi hazır resmi basar.
+let _isitTuval = null;
+function* ilkCizimIsitAdim() {
+  if (!game.running || online.mode === "client" && !game.player) return;
+  try {
+    if (!_isitTuval) { _isitTuval = document.createElement("canvas"); _isitTuval.width = _isitTuval.height = 320; } // >= 256 px: Chrome tuvali GPU'da tutar (küçük yazılım tuvaline GPU resmi basmak geri okuma ister)
+  } catch (_) { return; }
+  const c = _isitTuval.getContext("2d");
+  if (!c) return;
+  const ciz = (f) => { try { c.save(); f(c); } catch (_) { /* ısıtma yan iştir: hata oyunu durdurmaz */ } finally { try { c.restore(); } catch (_) {} } };
+  const p = game.player;
+  if (p && !p.dead && window.UcAvci && UcAvci.hazir) {
+    ciz((x) => oyuncuCiz(x, p.charKey, p.costumeIdx, p.x, p.y, 70, p.facing, 0, 0, 0, p.gun, !!p.bakisSol, p.aci3d, "ben", null));
+    yield;
+  }
+  for (const b of [game.bot, game.bot2]) {
+    if (!b || !(window.UcAvci && UcAvci.hazir)) continue;
+    ciz((x) => drawBot(x, b));
+    yield;
+  }
+  if (typeof aracTank !== "undefined" && aracTank && typeof aracCiz === "function") { ciz((x) => aracCiz(x)); yield; }
+  // Görünür zemin parçaları: zeminKatmaniCiz karede en çok birini kurar; ilk karelerde 4-6 parça art arda kurulup
+  // ilk oyun karelerini uzatıyordu (ölçüm: ~30-60 ms). Kamera bölüm başı konumuna oturtulur, parçalar burada yükleme
+  // sırasında adım başına bir tane kurulur; hiçbir şey çizilmez (zeminGorunurKur, zemin-katmani.js).
+  // Zemin dokusu deseni (temaZeminiCiz / turZeminCiz) ilk karede ekran ölçeğinde bir kez hazırlanıyordu (ölçüm: 30-57 ms).
+  // Desenin anahtarı tuvalin ölçeğidir: oyun tuvalinin dönüşümü kopyalanıp burada hazırlanır.
+  if (game.ctx && typeof game.ctx.getTransform === "function") {
+    ciz((x) => {
+      x.setTransform(game.ctx.getTransform());
+      x.translate(-(game.camera ? game.camera.x : 0), -(game.camera ? game.camera.y : 0));
+      if (window.turZeminCiz && turZeminCiz(x)) return;
+      const th = typeof getTheme === "function" ? getTheme() : null;
+      if (th && typeof temaZeminiCiz === "function") temaZeminiCiz(x, LEVEL_THEMES.indexOf(th) + 1, game.camera.x, game.camera.y, 2, 2);
+    });
+    yield;
+  }
+  if (typeof zeminGorunurKur === "function" && game.player && typeof kameraAniKonumla === "function") {
+    try { kameraAniKonumla(); } catch (_) {}
+    for (let i = 0; i < 16; i++) {
+      let kurdu = false;
+      try { kurdu = zeminGorunurKur(); } catch (_) {}
+      if (!kurdu) break;
+      yield;
+    }
+  }
 }
 
 function setupCanvas() {
@@ -9300,6 +9353,8 @@ function* nextLevelAdim() {
   havaKur(); // yarasalar ve fırtına bulutu (hava.js)
   if (typeof aracKur === "function") aracKur(); // ARC1: bölümde ~%25 tank (arac.js)
   if (online.mode) yenidenDog();
+  yield;
+  yield* ilkCizimIsitAdim(); // TAK2: yeni bölümün ilk karesi senkron 3D pişirmesin (Dünya Turu'nda bot her ülkede yeni giysi)
   showToast(bolumBildirimi());
   // DNG2 (K1): deneme bitti, botsuz 6. bölüme giren oyuncuya bir kez (bölüm bildiriminin ardından; yeni bölümde bir daha tetiklenmez)
   if (game.level === DENGE.botDeneme + 1 && !save.bot1 && !game.dunyaTuru && !online.mode) {

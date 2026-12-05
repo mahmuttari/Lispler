@@ -1,5 +1,31 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 (bulut) — TAK2: bölüm başı takılması yüklemeye taşındı; kaydediciye çevrimiçi ölçüm; TRK1 Suno sırası
+
+- **Veri (deneme db "takilma"):** bölüm başında tek kare 300-700 ms. Profil (CDP, 384×711, dpr 2,8): ilk oyun karesinde avcının,
+  botun ve aracın 3D duruşları eşzamanlı pişiyor (modelPise 236 ms, araç 3D 113 ms), ardından görünür zemin parçaları (karede bir,
+  ~30 ms) ve zemin dokusu deseni (createPattern 30-57 ms). Bir oturumda kalıcı GPU yavaşlaması (20-31 ms kare, JS ~2 ms) vardı;
+  sayfa yenilenince geçti (ısınma ya da sürücü; kod kaynaklı değil). 13:33-13:58 kayıtları 🧪 sınamaya ait.
+- **Düzeltme (oyun, dalda, YAYINLANMADI):** `ilkCizimIsitAdim` (game.js): startGameAdim ve bölüm geçişi üreteçlerinde, yükleme
+  ekranı sürerken avcı, bot, araç bir kez 64 px'lik gizli tuvale çizilir (3D duruşlar pişer); zemin dokusu deseni oyun tuvalinin
+  dönüşümüyle hazırlanır; kamera bölüm başı konumuna oturtulup görünür zemin parçaları adım başına bir tane kurulur
+  (`zeminGorunurKur`, zemin-katmani.js; hiçbir şey çizmez). Ölçüm (parçalı yükleme, gerçek akış): bölüm başından sonra 100 ms'yi
+  aşan kare kalmadı (önce ilk oyun karesi 517-565 ms). Yükleme ~0,9 sn, en uzun yükleme adımı ~90 ms (yükleme ekranında).
+- bas2: yükleme birkaç kare uzadığı için çizim/animasyon önbellekleri özetten önce yazılabiliyor: `_tv/_tvIm` (leke tuvali),
+  `_balik*` (balık sıçraması), nehir geçidinin çizim önbellekleri (`_gecitYol`, kıyı yolları, süs, şerit, desen) yok sayıldı;
+  düzen alanları (`_gecitEgri/_gecitDilimler/_gecitDusmeler`) sınanmaya devam ediyor. `bas2-duzen.json` yenilendi: HEAD koduyla
+  yeni yok sayma listesiyle üretilen dosya bayt bayt aynı (düzen değişmedi). startGameAdim'de setupKeyboard'dan sonra bir adım
+  arası eklendi (bölüm "başladı" işaretinden ÖNCE; sonrasına konunca eski döngü araya giriyor, düzen sınaması bozuluyordu).
+- Ölçüm notu: denemede (her bölümde araç) en uzun yükleme adımı botun (~185 ms) ve aracın (~115 ms) ilk 3D çizimi; tek parça
+  pişirme bölünemiyor, yükleme ekranında kalıyor. Isınma tuvali 320 px (Chrome ≥ 256 px tuvali GPU'da tutar).
+- **Çevrimiçi:** kaydedicide çevrimiçi veri hiç yoktu. `araclar/takilma-kaydi.js` artık "ag" alanı yazar: kip, uzak oyuncu
+  sayısı, host durumunun geliş aralığı (ort/en uzun, 250/600 ms üstü boşluk sayısı), onayı beklenen yazım tavanı
+  (`_mpYolda`/`_durumYolda`), oynatma gecikmesi (`durumAkis`); ayrıca `sinama` bayrağı, DOM ve tuval sayısı. Kullanıcı deneme
+  sayfasından çevrimiçi oyun oynayınca kök neden bu verilerle aranacak. Uzak oyuncu duruşları zaten kare bütçeli (karede ≤ 1 pişirme).
+- **TRK1 (Suno, Mac penceresi):** `araclar/SUNO-PENCERE-SIRA.md` en üstte TR-1 "Karadeniz" (kemençe horonu, kısık uzak tulum,
+  kanun-ud bölümü, bağlama hafif) ve TR-2 "Kemence Kanun" (fasıl ve Karadeniz kemençesi, kanun/tambur solo, kısa horonda uzak tulum).
+  İşleme: `muzik_kes.py isle --kod TR --gorev suno-pencere-tr-kemence-2026-12 TR1.mp3 TR2.mp3`.
+
 ## 5 Aralık 2026 (bulut) — BAL4 + DNM-HEPSİ: balon karakterin üstünde saydamlaşır; denemede her şey açık, her bölümde araç
 
 - **BAL4 (oyun, dalda, YAYINLANMADI):** uçan balon karakterlerin altında çiziliyordu. `balonUstCiz` artık `aracUstCiz`'den

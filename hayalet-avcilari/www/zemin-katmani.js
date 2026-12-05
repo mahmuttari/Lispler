@@ -1405,6 +1405,29 @@
     ctx.imageSmoothingEnabled = eskiDuz;
   }
 
+  // TAK2: yükleme sırasında görünür parçalardan eksik olan BİRİNİ kurar, hiçbir şey çizmez (bölüm başının ilk oyun
+  // karelerinde art arda parça kurulmasın). Kurduysa true, görünür parça eksik değilse false.
+  function zeminGorunurKur() {
+    if (typeof game === "undefined" || !game) return false;
+    const zemin = game._zeminKatmani;
+    if (!zemin || !Array.isArray(zemin.yollar) || !zemin.yollar.length || typeof engelOlcegi !== "function") return false;
+    const s = engelOlcegi() || 1;
+    if (!game._zeminParcalari || typeof game._zeminParcalari.get !== "function") game._zeminParcalari = new Map();
+    const onbellek = game._zeminParcalari;
+    const cam = game.camera || { x: 0, y: 0 };
+    const W = game.W || 0, H = game.H || 0;
+    const x0 = Math.floor(cam.x / PARCA), x1 = Math.floor((cam.x + W) / PARCA);
+    const y0 = Math.floor(cam.y / PARCA), y1 = Math.floor((cam.y + H) / PARCA);
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
+      const anahtar = cx + "|" + cy + "|" + s;
+      if (onbellek.has(anahtar)) continue;
+      onbellek.set(anahtar, parcaKur(zemin, cx, cy, s) || 0);
+      _sayac.senkron++;
+      return true;
+    }
+    return false;
+  }
+
   function zeminKatmaniYolMu(x, y) {
     if (typeof game === "undefined" || !game || !game._zeminKatmani) return false;
     const z = game._zeminKatmani;
@@ -1493,7 +1516,7 @@
   window.addEventListener("gorsel-yuklendi", (e) => { if (window.gorselOlayiBaskaUlke && window.gorselOlayiBaskaUlke(e)) return; zeminKatmaniSil(); }); // TAK1: başka ülkenin resmi önbelleği silmez
 
   Object.assign(window, {
-    zeminKatmaniKur, zeminKatmaniKurAdim, zeminKatmaniCiz, zeminKatmaniSil, zeminKatmaniYolMu,
+    zeminKatmaniKur, zeminKatmaniKurAdim, zeminKatmaniCiz, zeminKatmaniSil, zeminKatmaniYolMu, zeminGorunurKur,
     zeminKatmaniSayac: () => ({ ..._sayac, arkaSuruyor: !!_arka }),
     zeminParcaOzet,
     zeminKatmaniTest,

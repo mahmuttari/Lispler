@@ -11,6 +11,33 @@ Kullanıcı 27 Kasım 2026: *"Suno aylık aboneliği aldım ama onu Chrome'da pe
 hazırlat, tek seferde indirebilirsin. O sanatsal güzel müzikleri hazırla."* Amaç: Dünya Turu ülke müziklerini her ülkenin kendi
 **sanatsal** müzik geleneğiyle, sakin ve melodik yeniden üretmek. **Türkiye olduğu gibi kalır** (listede yok).
 
+## EN ÖNCELİKLİ — TRK1: Türkiye potporisi kemençe ve Karadeniz tulumuyla, 2 alternatif (kullanıcı, 5 Aralık 2026)
+
+Kullanıcı: *"Türk müziğini kemençe ile de yap. İçinde sadece bağlama var. Türk müziği bağlamadan ibaret değil. Kemençe de koy
+içine. Karadeniz kemençe. Karadeniz tulum."* Bugünkü TR-1/TR-2 (2 Aralık, ~112 BPM) bağlama ağırlıklı; ikisinin **yerine** geçer.
+Kural (CLAUDE.md, Türkiye istisnası): bağlama baskın olmaz, öncü çalgı bölümden bölüme değişir; **Karadeniz tulumu yalnız horon
+bölümünde** girer, ezgiyi kemençeyle paylaşır ama boğmaz (kemençenin altında, kısık). Zurna ve öteki yasaklar TR'de de geçerli.
+Oyun döngüsü için ~112 BPM, düzenli akan; Bulut oturumunda Suno API kredisi 3,1 (bir üretim ~12): üretim bu pencereden.
+
+**Her biri ayrı üretim; her üretimden yalnız 1 parça indirilir (toplam 2 indirme).** Instrumental açık, Lyrics boş, Model en
+yeni sürüm, More Options → Duration → Custom **3:00**. Seçim: kemençe ve tulum gerçekten duyulan, tulumun tiz ya da baskın
+olmadığı, girişi kısa (5-10 sn), sessizliği ve fade-out'u olmayan parça. Zurna duyulan parça indirilmez, yeniden üretilir.
+
+**Exclude Styles (TR'ye özel; `tulum`/`bagpipe` YOK):** `vocals, singing, choir, lyrics, spoken words, zurna, surnay, mizmar, shawm, oboe, suona, shehnai, piri, hichiriki, duduk, gaida, hurdy-gurdy, kazoo, harmonica, accordion, clarinet, didgeridoo, nasal reed, buzzing reed, shrill wind, EDM, dubstep, trap, rock, distorted guitar, lo-fi, fade-out, long silence`
+
+| # | Başlık | Style of Music | Durum |
+|---|---|---|---|
+| TR-1 | Hayalet Avcilari - TR Karadeniz | `lively Turkish instrumental folk medley for a video game, opens with Black Sea kemence (Karadeniz kemenche, small bowed fiddle) playing a fast horon dance melody with darbuka and davul, then a soft Black Sea tulum bagpipe joins quietly under the kemence as a distant warm drone with short answering phrases, never louder than the kemence, middle section led by kanun with oud answering, baglama only as light rhythmic strumming in the background, returns to the kemence horon theme, bright and joyful, around 112 BPM, steady loopable groove, short intro, no fade-out` | bekliyor |
+| TR-2 | Hayalet Avcilari - TR Kemence Kanun | `energetic Anatolian and Black Sea instrumental potpourri, Turkish classical kemence (fasil kemence) and Karadeniz kemence trading melodies, kanun and tanbur solos in turn, oud countermelody, darbuka, bendir and kudum rhythm, a short horon passage where a soft Black Sea tulum plays far in the background beneath the kemence, baglama very light and not leading, colorful and festive but clear and not shrill, around 112 BPM, constant momentum, loopable, short intro, no fade-out` | bekliyor |
+
+**İndirdikten sonra (Mac, depo kökünden):** ikisi birlikte tek kayıt olarak işlenir (eski TR-1/TR-2'nin yerine yazar):
+
+```
+python3 hayalet-avcilari/araclar/muzik_kes.py isle --kod TR --gorev suno-pencere-tr-kemence-2026-12 ~/Downloads/TR1.mp3 ~/Downloads/TR2.mp3
+```
+
+Araç yoksa MP3'leri `suno-ham` dalına `muzik-ham/TR1.mp3`, `TR2.mp3` olarak push et; bulut oturumu işler.
+
 ## ÖNCELİKLİ — MNM1: menü ekranları için sakin, sanatsal orkestra müziği, 2 alternatif (kullanıcı, 5 Aralık 2026)
 
 Kullanıcı: *"Ekrana da bir müzik ekleyelim, böyle sakin bir intro, yine sanatsal güzel bir orkestra müziği."*

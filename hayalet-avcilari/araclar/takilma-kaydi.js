@@ -1,6 +1,8 @@
 /* Deneme sayfası takılma kaydedici (yalnız deneme; oyuna girmez).
    Her kareyi ölçer; 40 ms'den uzun kareleri o anki oyun durumuyla birlikte toplar ve 15 sn'de bir
-   sayfanın veri deposuna (db, "takilma" koleksiyonu) tek belge olarak yazar. Claude bu kayıtları okur. */
+   sayfanın veri deposuna (db, "takilma" koleksiyonu) tek belge olarak yazar. Claude bu kayıtları okur.
+   TAK2 (5 Aralık 2026): çevrimiçi akış ölçümü ("ag": durum geliş aralığı ort/en uzun, 250/600 ms üstü boşluk, onay bekleyen
+   yazım tavanı, oynatma gecikmesi), 🧪 sınama bayrağı ("sinama"), DOM ve tuval sayısı. */
 (function () {
   "use strict";
   const ESIK = 40, YAZ_MS = 15000, EN_COK = 60;
@@ -39,6 +41,38 @@
     }).observe({ type: "long-animation-frame", buffered: true });
   } catch (_) {}
   let bakeOnce = 0;
+  // Çevrimiçi akış: host'tan durumun geliş aralığı (istemci), onayı beklenen yazımlar (host ve istemci)
+  const NET = { sonDurum: 0, aralikTop: 0, aralikSay: 0, aralikMax: 0, a250: 0, a600: 0, mpYoldaMax: 0, durumYoldaMax: 0 };
+  const netOku = () => {
+    try {
+      if (typeof online === "undefined" || !online || !online.mode) return;
+      const sd = online.sonDurum || 0;
+      if (sd && sd !== NET.sonDurum) {
+        if (NET.sonDurum) {
+          const a = sd - NET.sonDurum;
+          if (a > 0 && a < 10000) { NET.aralikTop += a; NET.aralikSay++; if (a > NET.aralikMax) NET.aralikMax = a; if (a > 250) NET.a250++; if (a > 600) NET.a600++; }
+        }
+        NET.sonDurum = sd;
+      }
+      if (typeof _mpYolda === "number" && _mpYolda > NET.mpYoldaMax) NET.mpYoldaMax = _mpYolda;
+      if (typeof _durumYolda === "number" && _durumYolda > NET.durumYoldaMax) NET.durumYoldaMax = _durumYolda;
+    } catch (_) {}
+  };
+  const netOzet = (sifirla) => {
+    try {
+      if (typeof online === "undefined" || !online || !online.mode) return null;
+      const a = online.durumAkis, o = {
+        kip: online.mode, oda: online.roomId ? String(online.roomId).slice(0, 6) : null,
+        uzak: Object.keys(online.remotePlayers || {}).length,
+        gelen: NET.aralikSay, aralikOrt: NET.aralikSay ? Math.round(NET.aralikTop / NET.aralikSay) : null, aralikMax: Math.round(NET.aralikMax),
+        a250: NET.a250, a600: NET.a600, mpYoldaMax: NET.mpYoldaMax, durumYoldaMax: NET.durumYoldaMax,
+        sessiz: online.sonDurum ? Math.round(performance.now() - online.sonDurum) : null,
+        akis: a ? { ort: Math.round(a.ort), sap: Math.round(a.sap), gecikme: Math.round(a.gecikme), gec: Math.round(a.gec), ust: Math.round(a.ust), damgali: a.damgali } : null,
+      };
+      if (sifirla) Object.assign(NET, { aralikTop: 0, aralikSay: 0, aralikMax: 0, a250: 0, a600: 0, mpYoldaMax: 0, durumYoldaMax: 0 });
+      return o;
+    } catch (e) { return { hata: String(e && e.message || e).slice(0, 80) }; }
+  };
   const durum = () => {
     const g = typeof game !== "undefined" ? game : null, o = {};
     try {
@@ -54,7 +88,9 @@
         if (typeof window.__cozunurluk === "function") { try { const c = window.__cozunurluk(); o.cozKat = c && (c.kat != null ? c.kat : c.dpr); } catch (_) {} }
         if (g.oyunNo != null) o.oyunNo = g.oyunNo;
       }
-      if (typeof online !== "undefined" && online) o.cevrimici = !!online.active;
+      if (typeof online !== "undefined" && online) { o.cevrimici = !!(online.active || online.mode); if (online.mode) { o.kip = online.mode; o.uzak = Object.keys(online.remotePlayers || {}).length; o.sessiz = online.sonDurum ? Math.round(performance.now() - online.sonDurum) : null; } }
+      if (window.__denemeSinamaCalisiyor) o.sinama = true; // 🧪 sınama sürüyor: bu kayıtlar oyuncu oyunu değil
+      o.dom = document.getElementsByTagName("*").length; o.tuvalSay = document.getElementsByTagName("canvas").length;
       if (window.__denemeGuc) o.guc = window.__denemeGuc();
       if (window.__denemeOtoRapor) { try { o.oto = window.__denemeOtoRapor(); } catch (_) {} }
       if (window.UcAvci && UcAvci._sayac) { const s = UcAvci._sayac(); o.bake = s.bake; o.bakeFark = s.bake - bakeOnce; bakeOnce = s.bake; o.onbellek = s.onbellekSay; o.isinma = s.isinmaKalan; }
@@ -64,6 +100,7 @@
     return o;
   };
   function kare(t) {
+    netOku();
     if (son) {
       const dt = t - son;
       if (!document.hidden && dt < 2000) {
@@ -95,7 +132,7 @@
         return { hazir: !!U.hazir, destek: typeof U.destek === 'function' ? !!U.destek() : null, hata: window.__ucAvciHata || null, ayar3d: (typeof save === 'object' && save) ? save.ayar3d : null,
           ...(window.__glTeshis || (window.__glTeshis = { gl2: gl('webgl2'), gl1: gl('webgl') })), glb: g ? { y: g.yuklenen.length, e: g.yedek, b: g.bekleyen.length } : null, atlas: typeof MESHY_ATLAS === 'object' };
       } catch (e) { return { hata2: String(e && e.message || e).slice(0, 120) }; } })(), tuval: (() => { try { const c = document.querySelector('canvas'); return c ? [c.width, c.height] : null; } catch (_) { return null; } })(), kareler, ortMs: Math.round(top / kareler * 10) / 10,
-      a33, a50, a100, enUzun: Math.round(enUzun), jsOrt: jsKare ? Math.round(jsTop / jsKare * 10) / 10 : null, jsMax: Math.round(jsMax), dagilim10ms: dagilim.slice(), olaylar: olaylar.splice(0), simdi: durum(), oto: (() => { try { return window.__denemeOtoRapor ? window.__denemeOtoRapor() : null; } catch (_) { return null; } })(), loafSon: loaf.slice(-25),
+      a33, a50, a100, enUzun: Math.round(enUzun), jsOrt: jsKare ? Math.round(jsTop / jsKare * 10) / 10 : null, jsMax: Math.round(jsMax), dagilim10ms: dagilim.slice(), ag: netOzet(true), sinama: !!window.__denemeSinamaCalisiyor, olaylar: olaylar.splice(0), simdi: durum(), oto: (() => { try { return window.__denemeOtoRapor ? window.__denemeOtoRapor() : null; } catch (_) { return null; } })(), loafSon: loaf.slice(-25),
     };
     kareler = 0; top = 0; jsTop = 0; jsMax = 0; jsKare = 0; a33 = 0; a50 = 0; a100 = 0; enUzun = 0; dagilim.fill(0);
     const ref = db.collection("takilma").doc(oturum + "-" + String(belge.parca).padStart(4, "0"));

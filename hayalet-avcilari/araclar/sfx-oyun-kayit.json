@@ -63,7 +63,9 @@
       "rms_db": -15.3,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 1663,
-      "bayt": 3564
+      "bayt": 3564,
+      "merkez_hz": 3865,
+      "duzluk": 0.036
      }
     },
     {
@@ -77,7 +79,9 @@
       "rms_db": -23.0,
       "bas_sessizlik_ms": 0.1,
       "baskin_hz": 1557,
-      "bayt": 3593
+      "bayt": 3593,
+      "merkez_hz": 4754,
+      "duzluk": 0.073
      }
     },
     {
@@ -91,7 +95,9 @@
       "rms_db": -14.8,
       "bas_sessizlik_ms": 0.1,
       "baskin_hz": 1229,
-      "bayt": 3620
+      "bayt": 3620,
+      "merkez_hz": 1833,
+      "duzluk": 0.012
      }
     },
     {
@@ -105,7 +111,9 @@
       "rms_db": -11.9,
       "bas_sessizlik_ms": 0.2,
       "baskin_hz": 1620,
-      "bayt": 3618
+      "bayt": 3618,
+      "merkez_hz": 1828,
+      "duzluk": 0.012
      }
     },
     {
@@ -119,7 +127,9 @@
       "rms_db": -10.8,
       "bas_sessizlik_ms": 0.1,
       "baskin_hz": 1590,
-      "bayt": 3594
+      "bayt": 3594,
+      "merkez_hz": 2144,
+      "duzluk": 0.021
      }
     },
     {
@@ -133,7 +143,9 @@
       "rms_db": -26.9,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 4419,
-      "bayt": 3564
+      "bayt": 3564,
+      "merkez_hz": 4781,
+      "duzluk": 0.093
      },
      "yerel_duzeltme": "FFT süzgeci alt=0 üst=0, yumuşak sıkıştırma 6.0"
     },
@@ -148,7 +160,9 @@
       "rms_db": -15.6,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 6023,
-      "bayt": 3616
+      "bayt": 3616,
+      "merkez_hz": 7251,
+      "duzluk": 0.056
      }
     },
     {
@@ -162,7 +176,9 @@
       "rms_db": -17.7,
       "bas_sessizlik_ms": 0.7,
       "baskin_hz": 464,
-      "bayt": 3608
+      "bayt": 3608,
+      "merkez_hz": 2577,
+      "duzluk": 0.037
      }
     },
     {
@@ -176,7 +192,9 @@
       "rms_db": -15.5,
       "bas_sessizlik_ms": 0.2,
       "baskin_hz": 3144,
-      "bayt": 3586
+      "bayt": 3586,
+      "merkez_hz": 4368,
+      "duzluk": 0.043
      }
     },
     {
@@ -190,7 +208,9 @@
       "rms_db": -18.3,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 7,
-      "bayt": 3586
+      "bayt": 3586,
+      "merkez_hz": 6022,
+      "duzluk": 0.079
      }
     }
    ]
@@ -206,12 +226,15 @@
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.701,
-      "rms_db": -16.0,
-      "bas_sessizlik_ms": 1.7,
+      "tepe": 0.576,
+      "rms_db": -16.6,
+      "bas_sessizlik_ms": 1.2,
       "baskin_hz": 670,
-      "bayt": 4068
-     }
+      "bayt": 4221,
+      "merkez_hz": 1144,
+      "duzluk": 0.016
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBaloncuk-2.m4a",
@@ -220,12 +243,15 @@
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.712,
-      "rms_db": -19.4,
-      "bas_sessizlik_ms": 0.1,
-      "baskin_hz": 1227,
-      "bayt": 4049
-     }
+      "tepe": 0.807,
+      "rms_db": -17.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1381,
+      "bayt": 4221,
+      "merkez_hz": 1596,
+      "duzluk": 0.019
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBaloncuk-3.m4a",
@@ -234,12 +260,15 @@
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.705,
-      "rms_db": -14.3,
-      "bas_sessizlik_ms": 0.0,
+      "tepe": 0.806,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.1,
       "baskin_hz": 441,
-      "bayt": 4046
-     }
+      "bayt": 4193,
+      "merkez_hz": 769,
+      "duzluk": 0.003
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBaloncuk-4.m4a",
@@ -248,12 +277,15 @@
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.705,
-      "rms_db": -16.3,
-      "bas_sessizlik_ms": 1.0,
-      "baskin_hz": 697,
-      "bayt": 4066
-     }
+      "tepe": 0.547,
+      "rms_db": -16.7,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 861,
+      "bayt": 4193,
+      "merkez_hz": 1128,
+      "duzluk": 0.009
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBaloncuk-5.m4a",
@@ -262,12 +294,15 @@
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.711,
-      "rms_db": -17.0,
+      "tepe": 0.548,
+      "rms_db": -16.4,
       "bas_sessizlik_ms": 0.1,
       "baskin_hz": 240,
-      "bayt": 3970
-     }
+      "bayt": 4175,
+      "merkez_hz": 359,
+      "duzluk": 0.002
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBaloncuk-6.m4a",
@@ -276,12 +311,15 @@
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.706,
+      "tepe": 0.545,
       "rms_db": -16.6,
-      "bas_sessizlik_ms": 4.0,
+      "bas_sessizlik_ms": 1.7,
       "baskin_hz": 571,
-      "bayt": 4011
-     }
+      "bayt": 4195,
+      "merkez_hz": 1341,
+      "duzluk": 0.015
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBaloncuk-7.m4a",
@@ -290,26 +328,32 @@
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.701,
-      "rms_db": -16.5,
-      "bas_sessizlik_ms": 4.0,
+      "tepe": 0.557,
+      "rms_db": -16.8,
+      "bas_sessizlik_ms": 0.7,
       "baskin_hz": 223,
-      "bayt": 4125
-     }
+      "bayt": 4188,
+      "merkez_hz": 510,
+      "duzluk": 0.001
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBaloncuk-8.m4a",
-     "istem": "a fizzy champagne bubble burst shot",
+     "istem": "a soft round bubble pop with a gentle marimba tone, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.708,
-      "rms_db": -23.0,
-      "bas_sessizlik_ms": 0.6,
-      "baskin_hz": 388,
-      "bayt": 3996
-     }
+      "tepe": 0.548,
+      "rms_db": -16.7,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 587,
+      "bayt": 4140,
+      "merkez_hz": 787,
+      "duzluk": 0.011
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBaloncuk-9.m4a",
@@ -318,26 +362,32 @@
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.705,
-      "rms_db": -14.8,
-      "bas_sessizlik_ms": 0.8,
+      "tepe": 0.502,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.4,
       "baskin_hz": 552,
-      "bayt": 4043
-     }
+      "bayt": 4175,
+      "merkez_hz": 802,
+      "duzluk": 0.002
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBaloncuk-10.m4a",
-     "istem": "a light airy balloon pop with a small whoosh",
+     "istem": "a squishy water drop bloop, rounded pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.693,
-      "rms_db": -22.0,
-      "bas_sessizlik_ms": 0.1,
-      "baskin_hz": 3,
-      "bayt": 4050
-     }
+      "tepe": 0.635,
+      "rms_db": -17.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2452,
+      "bayt": 4191,
+      "merkez_hz": 3768,
+      "duzluk": 0.045
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     }
    ]
   },
@@ -347,143 +397,173 @@
    "surumler": [
     {
      "dosya": "sfx/oyun/fireLazer-1.m4a",
-     "istem": "a cartoon laser blaster pew, bright falling zap",
+     "istem": "a short bright laser pew, smooth falling sine zap, rounded, warm, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.674,
-      "rms_db": -14.2,
-      "bas_sessizlik_ms": 0.1,
-      "baskin_hz": 880,
-      "bayt": 4013
-     }
+      "tepe": 0.69,
+      "rms_db": -17.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 116,
+      "bayt": 4182,
+      "merkez_hz": 713,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireLazer-2.m4a",
-     "istem": "a sci-fi toy ray gun zap, quick descending pew",
+     "istem": "a toy ray gun zap, soft descending blip with a ping, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.647,
-      "rms_db": -13.8,
-      "bas_sessizlik_ms": 0.5,
-      "baskin_hz": 902,
-      "bayt": 4020
-     }
+      "tepe": 0.68,
+      "rms_db": -17.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 724,
+      "bayt": 4152,
+      "merkez_hz": 1526,
+      "duzluk": 0.01
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireLazer-3.m4a",
-     "istem": "a short zippy laser beam shot, cute space blaster",
+     "istem": "a cute sci-fi blaster pew, fat low mid synth, quick, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.688,
-      "rms_db": -16.2,
-      "bas_sessizlik_ms": 0.3,
-      "baskin_hz": 1895,
-      "bayt": 4124
-     }
+      "tepe": 0.533,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 689,
+      "bayt": 4135,
+      "merkez_hz": 1028,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireLazer-4.m4a",
-     "istem": "a thin high pitched laser pew, quick bright zip",
+     "istem": "a double quick pew pew, soft and tonal, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.78,
-      "rms_db": -16.8,
-      "bas_sessizlik_ms": 0.0,
-      "baskin_hz": 2751,
-      "bayt": 4043
-     }
+      "tepe": 0.669,
+      "rms_db": -15.9,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 506,
+      "bayt": 4219,
+      "merkez_hz": 1707,
+      "duzluk": 0.025
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireLazer-5.m4a",
-     "istem": "a low fat laser zwoom blast, cute and chunky",
+     "istem": "a retro arcade laser, soft falling square blip, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.701,
-      "rms_db": -17.9,
-      "bas_sessizlik_ms": 0.2,
-      "baskin_hz": 794,
-      "bayt": 4001
-     }
+      "tepe": 0.538,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 740,
+      "bayt": 4069,
+      "merkez_hz": 1042,
+      "duzluk": 0.003
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireLazer-6.m4a",
-     "istem": "a rising laser zap, pitch going up, toy ray gun",
+     "istem": "a glassy electric ping zap, short and round, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.658,
-      "rms_db": -16.1,
-      "bas_sessizlik_ms": 0.4,
-      "baskin_hz": 2143,
-      "bayt": 4096
-     }
+      "tepe": 0.723,
+      "rms_db": -16.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 132,
+      "bayt": 4139,
+      "merkez_hz": 1957,
+      "duzluk": 0.023
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireLazer-7.m4a",
-     "istem": "a twin quick pew pew laser blip",
+     "istem": "a wobbly vibrato toy laser, mellow, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.635,
-      "rms_db": -21.1,
-      "bas_sessizlik_ms": 0.1,
-      "baskin_hz": 700,
-      "bayt": 4059
-     }
+      "tepe": 0.739,
+      "rms_db": -15.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 654,
+      "bayt": 4125,
+      "merkez_hz": 3005,
+      "duzluk": 0.039
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireLazer-8.m4a",
-     "istem": "a buzzy retro arcade laser shot, falling blip",
+     "istem": "a rising pew with a bell tone, smooth, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.754,
-      "rms_db": -14.4,
-      "bas_sessizlik_ms": 0.0,
-      "baskin_hz": 1580,
-      "bayt": 4086
-     }
+      "tepe": 0.568,
+      "rms_db": -15.5,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 1887,
+      "bayt": 4191,
+      "merkez_hz": 1915,
+      "duzluk": 0.014
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireLazer-9.m4a",
-     "istem": "a glassy electric laser ping, short bright zing",
+     "istem": "a plucky synth laser shot, bass forward, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.72,
-      "rms_db": -18.0,
+      "tepe": 0.673,
+      "rms_db": -15.7,
       "bas_sessizlik_ms": 0.0,
-      "baskin_hz": 1394,
-      "bayt": 3961
-     }
+      "baskin_hz": 105,
+      "bayt": 4257,
+      "merkez_hz": 302,
+      "duzluk": 0.007
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireLazer-10.m4a",
-     "istem": "a wobbly sci-fi toy laser, vibrato zap",
+     "istem": "a bouncy boing laser, cartoon spring zap, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.35,
      "olcum": {
       "sure": 0.372,
-      "tepe": 0.75,
-      "rms_db": -14.8,
-      "bas_sessizlik_ms": 0.7,
-      "baskin_hz": 3846,
-      "bayt": 4074
-     }
+      "tepe": 0.699,
+      "rms_db": -17.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1069,
+      "bayt": 4166,
+      "merkez_hz": 1841,
+      "duzluk": 0.023
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     }
    ]
   },
@@ -493,87 +573,105 @@
    "surumler": [
     {
      "dosya": "sfx/oyun/fireYesil-1.m4a",
-     "istem": "two quick squishy green slime blaster shots, pew pew",
+     "istem": "two quick wet slime plops, squelch squelch, round, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.4,
      "olcum": {
       "sure": 0.418,
-      "tepe": 0.67,
-      "rms_db": -17.6,
-      "bas_sessizlik_ms": 0.3,
-      "baskin_hz": 1026,
-      "bayt": 4349
-     }
+      "tepe": 0.761,
+      "rms_db": -18.2,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 2780,
+      "bayt": 4551,
+      "merkez_hz": 3338,
+      "duzluk": 0.065
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireYesil-2.m4a",
-     "istem": "a double wet slime splat shot, quick two part squelch zap",
+     "istem": "a thick gooey double blorp, low and juicy, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.4,
      "olcum": {
       "sure": 0.418,
-      "tepe": 0.666,
-      "rms_db": -17.6,
+      "tepe": 0.575,
+      "rms_db": -16.4,
       "bas_sessizlik_ms": 0.0,
-      "baskin_hz": 2,
-      "bayt": 4373
-     }
+      "baskin_hz": 132,
+      "bayt": 4509,
+      "merkez_hz": 722,
+      "duzluk": 0.019
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireYesil-3.m4a",
-     "istem": "two fast gooey toy blaster pops in a row",
+     "istem": "a squeaky squishy double pop, high but soft, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.4,
      "olcum": {
       "sure": 0.418,
-      "tepe": 0.743,
-      "rms_db": -17.4,
-      "bas_sessizlik_ms": 0.2,
-      "baskin_hz": 794,
-      "bayt": 4504
-     }
+      "tepe": 0.675,
+      "rms_db": -17.6,
+      "bas_sessizlik_ms": 0.6,
+      "baskin_hz": 2306,
+      "bayt": 4534,
+      "merkez_hz": 3390,
+      "duzluk": 0.045
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireYesil-4.m4a",
-     "istem": "two quick wet slime plops, squelch squelch",
+     "istem": "a bubbling green goo spit, blorp blorp, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.4,
      "olcum": {
       "sure": 0.418,
-      "tepe": 0.685,
-      "rms_db": -23.2,
-      "bas_sessizlik_ms": 0.6,
-      "baskin_hz": 1163,
-      "bayt": 4594
-     }
+      "tepe": 0.454,
+      "rms_db": -19.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 952,
+      "bayt": 4494,
+      "merkez_hz": 1314,
+      "duzluk": 0.009
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireYesil-5.m4a",
-     "istem": "a thick gooey double splurt shot, low and juicy",
+     "istem": "a rubbery double boing slime shot, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.4,
      "olcum": {
       "sure": 0.418,
-      "tepe": 0.713,
-      "rms_db": -20.3,
-      "bas_sessizlik_ms": 0.3,
-      "baskin_hz": 758,
-      "bayt": 4574
-     }
+      "tepe": 0.735,
+      "rms_db": -18.2,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1500,
+      "bayt": 4576,
+      "merkez_hz": 3017,
+      "duzluk": 0.029
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireYesil-6.m4a",
-     "istem": "a high pitched squishy squeak pop pop",
+     "istem": "two sticky splat pops, one high one low, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.4,
      "olcum": {
       "sure": 0.418,
-      "tepe": 0.702,
-      "rms_db": -21.7,
+      "tepe": 0.827,
+      "rms_db": -19.4,
       "bas_sessizlik_ms": 0.0,
-      "baskin_hz": 2,
-      "bayt": 4384
-     }
+      "baskin_hz": 1134,
+      "bayt": 4525,
+      "merkez_hz": 2973,
+      "duzluk": 0.066
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireYesil-7.m4a",
@@ -582,54 +680,66 @@
      "en_cok_sure": 0.4,
      "olcum": {
       "sure": 0.418,
-      "tepe": 0.698,
-      "rms_db": -17.0,
-      "bas_sessizlik_ms": 0.3,
+      "tepe": 0.552,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.2,
       "baskin_hz": 1292,
-      "bayt": 4597
-     }
+      "bayt": 4608,
+      "merkez_hz": 1541,
+      "duzluk": 0.007
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireYesil-8.m4a",
-     "istem": "a rubbery double boing slime shot",
+     "istem": "two jelly wobble thumps, boing boing, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.4,
      "olcum": {
       "sure": 0.418,
-      "tepe": 0.75,
-      "rms_db": -17.4,
-      "bas_sessizlik_ms": 1.5,
-      "baskin_hz": 1000,
-      "bayt": 4500
-     }
+      "tepe": 0.718,
+      "rms_db": -20.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 371,
+      "bayt": 4620,
+      "merkez_hz": 630,
+      "duzluk": 0.011
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireYesil-9.m4a",
-     "istem": "two sticky splat pops, one high one low",
+     "istem": "a double plastic bottle pop, tok tok, rounded, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.4,
      "olcum": {
       "sure": 0.418,
-      "tepe": 0.679,
-      "rms_db": -20.1,
+      "tepe": 0.619,
+      "rms_db": -16.6,
       "bas_sessizlik_ms": 0.0,
-      "baskin_hz": 2,
-      "bayt": 4451
-     }
+      "baskin_hz": 148,
+      "bayt": 4596,
+      "merkez_hz": 2511,
+      "duzluk": 0.054
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireYesil-10.m4a",
-     "istem": "a fast gloopy pew pew, wet and cute",
+     "istem": "a pair of soft marimba bloops with a wet pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 0.5,
      "en_cok_sure": 0.4,
      "olcum": {
       "sure": 0.418,
-      "tepe": 0.717,
-      "rms_db": -16.6,
-      "bas_sessizlik_ms": 0.2,
-      "baskin_hz": 1172,
-      "bayt": 4513
-     }
+      "tepe": 0.538,
+      "rms_db": -18.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 431,
+      "bayt": 4557,
+      "merkez_hz": 662,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     }
    ]
   },
@@ -639,143 +749,173 @@
    "surumler": [
     {
      "dosya": "sfx/oyun/firePompali-1.m4a",
-     "istem": "a cartoon shotgun blast, punchy pump boom with a short rattle, not violent",
-     "uretilen_sure": 0.8,
-     "en_cok_sure": 0.5,
+     "istem": "a short chunky cartoon pop boom, round low thump, not violent, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
      "olcum": {
-      "sure": 0.511,
-      "tepe": 0.686,
-      "rms_db": -20.4,
-      "bas_sessizlik_ms": 0.4,
-      "baskin_hz": 25,
-      "bayt": 5390
-     }
+      "sure": 0.464,
+      "tepe": 0.828,
+      "rms_db": -18.1,
+      "bas_sessizlik_ms": 0.8,
+      "baskin_hz": 652,
+      "bayt": 4959,
+      "merkez_hz": 1116,
+      "duzluk": 0.003
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/firePompali-2.m4a",
-     "istem": "a deep toy cannon boom and quick pump click, punchy",
-     "uretilen_sure": 0.8,
-     "en_cok_sure": 0.5,
+     "istem": "a deep toy cannon thump with a cork pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
      "olcum": {
-      "sure": 0.511,
-      "tepe": 0.669,
-      "rms_db": -25.3,
-      "bas_sessizlik_ms": 0.5,
-      "baskin_hz": 16,
-      "bayt": 5352
-     }
+      "sure": 0.464,
+      "tepe": 0.762,
+      "rms_db": -21.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 603,
+      "bayt": 5000,
+      "merkez_hz": 1465,
+      "duzluk": 0.03
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/firePompali-3.m4a",
-     "istem": "a chunky cartoon scatter blast, thump with sprinkle of pellets",
-     "uretilen_sure": 0.8,
-     "en_cok_sure": 0.5,
+     "istem": "a snappy drum boom with a tiny rattle of beads, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
      "olcum": {
-      "sure": 0.511,
-      "tepe": 0.623,
-      "rms_db": -25.0,
-      "bas_sessizlik_ms": 0.4,
-      "baskin_hz": 863,
-      "bayt": 5414
-     }
+      "sure": 0.464,
+      "tepe": 0.81,
+      "rms_db": -18.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2754,
+      "bayt": 4863,
+      "merkez_hz": 3448,
+      "duzluk": 0.045
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/firePompali-4.m4a",
-     "istem": "a chunky cartoon cannon boom with a cork pop, not violent",
-     "uretilen_sure": 0.8,
-     "en_cok_sure": 0.5,
+     "istem": "a woody boom and a click clack, toy shotgun, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
      "olcum": {
-      "sure": 0.511,
-      "tepe": 0.687,
-      "rms_db": -17.1,
-      "bas_sessizlik_ms": 0.2,
-      "baskin_hz": 35,
-      "bayt": 5229
-     }
+      "sure": 0.464,
+      "tepe": 0.816,
+      "rms_db": -20.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1309,
+      "bayt": 4920,
+      "merkez_hz": 2496,
+      "duzluk": 0.043
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/firePompali-5.m4a",
-     "istem": "a deep thump and a quick shower of tiny pellets, toy blaster",
-     "uretilen_sure": 0.8,
-     "en_cok_sure": 0.5,
+     "istem": "a confetti cannon pop with a thud, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
      "olcum": {
-      "sure": 0.511,
-      "tepe": 0.647,
-      "rms_db": -24.9,
-      "bas_sessizlik_ms": 4.0,
-      "baskin_hz": 3165,
-      "bayt": 5374
-     }
+      "sure": 0.464,
+      "tepe": 0.565,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 975,
+      "bayt": 4971,
+      "merkez_hz": 4178,
+      "duzluk": 0.06
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/firePompali-6.m4a",
-     "istem": "a punchy snappy blast with a short echo, cartoon shotgun",
-     "uretilen_sure": 0.8,
-     "en_cok_sure": 0.5,
+     "istem": "a bass drum thump with a bouncy spring tail, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
      "olcum": {
-      "sure": 0.511,
-      "tepe": 0.747,
-      "rms_db": -27.1,
-      "bas_sessizlik_ms": 0.5,
-      "baskin_hz": 2,
-      "bayt": 5291
-     }
+      "sure": 0.464,
+      "tepe": 0.674,
+      "rms_db": -18.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 62,
+      "bayt": 4989,
+      "merkez_hz": 2144,
+      "duzluk": 0.044
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/firePompali-7.m4a",
-     "istem": "a woody boom and click clack pump, toy shotgun",
-     "uretilen_sure": 0.8,
-     "en_cok_sure": 0.5,
+     "istem": "a rubber boom with a tiny coin rattle, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
      "olcum": {
-      "sure": 0.511,
-      "tepe": 0.713,
-      "rms_db": -22.8,
-      "bas_sessizlik_ms": 0.3,
-      "baskin_hz": 25,
-      "bayt": 5398
-     }
+      "sure": 0.464,
+      "tepe": 0.747,
+      "rms_db": -16.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 3458,
+      "bayt": 4860,
+      "merkez_hz": 3035,
+      "duzluk": 0.028
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/firePompali-8.m4a",
-     "istem": "a puffy confetti cannon pop with a thud",
-     "uretilen_sure": 0.8,
-     "en_cok_sure": 0.5,
+     "istem": "a soft bongo slap boom, round, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
      "olcum": {
-      "sure": 0.511,
-      "tepe": 0.729,
-      "rms_db": -19.8,
-      "bas_sessizlik_ms": 0.1,
-      "baskin_hz": 8,
-      "bayt": 5365
-     }
+      "sure": 0.464,
+      "tepe": 0.581,
+      "rms_db": -19.7,
+      "bas_sessizlik_ms": 1.5,
+      "baskin_hz": 323,
+      "bayt": 4919,
+      "merkez_hz": 879,
+      "duzluk": 0.021
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/firePompali-9.m4a",
-     "istem": "a bass thump and a rattle of beads, cartoon scatter shot",
-     "uretilen_sure": 0.8,
-     "en_cok_sure": 0.5,
+     "istem": "a muffled cartoon blast with a short echo, low and warm, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
      "olcum": {
-      "sure": 0.511,
-      "tepe": 0.68,
-      "rms_db": -21.0,
-      "bas_sessizlik_ms": 0.1,
-      "baskin_hz": 37,
-      "bayt": 5331
-     }
+      "sure": 0.464,
+      "tepe": 0.532,
+      "rms_db": -16.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 215,
+      "bayt": 4933,
+      "merkez_hz": 310,
+      "duzluk": 0.004
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/firePompali-10.m4a",
-     "istem": "a rubbery boom with a springy tail, chunky toy gun",
-     "uretilen_sure": 0.8,
-     "en_cok_sure": 0.5,
+     "istem": "a cushioned pillow thud boom with a tiny sparkle pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
      "olcum": {
-      "sure": 0.511,
-      "tepe": 0.622,
-      "rms_db": -23.3,
-      "bas_sessizlik_ms": 0.5,
-      "baskin_hz": 2236,
-      "bayt": 5392
-     }
+      "sure": 0.464,
+      "tepe": 0.636,
+      "rms_db": -18.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 116,
+      "bayt": 4953,
+      "merkez_hz": 1162,
+      "duzluk": 0.004
+     },
+     "yerel_duzeltme": "FFT alçak geçiren 3300 Hz + 90 Hz altı süzgeç + düzey eşitleme -15 dB"
     }
    ]
   },
@@ -1734,143 +1874,173 @@
    "surumler": [
     {
      "dosya": "sfx/oyun/fireBazuka-1.m4a",
-     "istem": "a cartoon bazooka launch, deep thump and rushing whoosh",
+     "istem": "a deep round cartoon thump launch, big soft boom, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 1.0,
-     "en_cok_sure": 0.65,
+     "en_cok_sure": 0.55,
      "olcum": {
-      "sure": 0.65,
-      "tepe": 0.705,
-      "rms_db": -19.8,
-      "bas_sessizlik_ms": 0.1,
-      "baskin_hz": 168,
-      "bayt": 6441
-     }
+      "sure": 0.557,
+      "tepe": 0.757,
+      "rms_db": -17.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 83,
+      "bayt": 5644,
+      "merkez_hz": 524,
+      "duzluk": 0.013
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBazuka-2.m4a",
-     "istem": "a toy rocket launcher fwoomp, big soft boom and air blast",
+     "istem": "a giant toy cannon cork pop, deep thoomp, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 1.0,
-     "en_cok_sure": 0.65,
+     "en_cok_sure": 0.55,
      "olcum": {
-      "sure": 0.65,
-      "tepe": 0.684,
-      "rms_db": -20.1,
+      "sure": 0.557,
+      "tepe": 0.666,
+      "rms_db": -16.8,
       "bas_sessizlik_ms": 0.0,
-      "baskin_hz": 741,
-      "bayt": 6447
-     }
+      "baskin_hz": 913,
+      "bayt": 5651,
+      "merkez_hz": 1651,
+      "duzluk": 0.018
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBazuka-3.m4a",
-     "istem": "a toy bazooka launch, deep fwump and a long whoosh",
+     "istem": "a bass drum hit with a rising pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 1.0,
-     "en_cok_sure": 0.65,
+     "en_cok_sure": 0.55,
      "olcum": {
-      "sure": 0.65,
-      "tepe": 0.752,
-      "rms_db": -14.3,
-      "bas_sessizlik_ms": 0.1,
-      "baskin_hz": 811,
-      "bayt": 6446
-     }
+      "sure": 0.557,
+      "tepe": 0.801,
+      "rms_db": -18.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 66,
+      "bayt": 5662,
+      "merkez_hz": 2276,
+      "duzluk": 0.04
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBazuka-4.m4a",
-     "istem": "a cartoon rocket launcher thoomp with a hissing trail",
+     "istem": "a big bouncy rubber boing boom, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 1.0,
-     "en_cok_sure": 0.65,
+     "en_cok_sure": 0.55,
      "olcum": {
-      "sure": 0.65,
-      "tepe": 0.686,
-      "rms_db": -21.2,
+      "sure": 0.557,
+      "tepe": 0.546,
+      "rms_db": -15.8,
       "bas_sessizlik_ms": 0.0,
-      "baskin_hz": 2807,
-      "bayt": 6509
-     }
+      "baskin_hz": 81,
+      "bayt": 5662,
+      "merkez_hz": 401,
+      "duzluk": 0.011
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBazuka-5.m4a",
-     "istem": "a big cork pop and a rushing air blast, bazooka toy",
+     "istem": "a deep marimba bass whomp with a soft pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 1.0,
-     "en_cok_sure": 0.65,
+     "en_cok_sure": 0.55,
      "olcum": {
-      "sure": 0.65,
-      "tepe": 0.705,
-      "rms_db": -16.5,
-      "bas_sessizlik_ms": 0.1,
-      "baskin_hz": 1541,
-      "bayt": 6504
-     }
+      "sure": 0.557,
+      "tepe": 0.644,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 74,
+      "bayt": 5663,
+      "merkez_hz": 970,
+      "duzluk": 0.022
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBazuka-6.m4a",
-     "istem": "a bass boom followed by a short rising whistle",
+     "istem": "a deep timpani thump with a soft boing, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 1.0,
-     "en_cok_sure": 0.65,
+     "en_cok_sure": 0.55,
      "olcum": {
-      "sure": 0.65,
-      "tepe": 0.696,
-      "rms_db": -10.6,
+      "sure": 0.557,
+      "tepe": 0.455,
+      "rms_db": -15.7,
       "bas_sessizlik_ms": 0.0,
-      "baskin_hz": 48,
-      "bayt": 6375
-     }
+      "baskin_hz": 93,
+      "bayt": 5654,
+      "merkez_hz": 352,
+      "duzluk": 0.008
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBazuka-7.m4a",
-     "istem": "a chunky pneumatic launch, pssht and thump",
+     "istem": "a chunky pneumatic thump pop, round, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 1.0,
-     "en_cok_sure": 0.65,
+     "en_cok_sure": 0.55,
      "olcum": {
-      "sure": 0.65,
-      "tepe": 0.701,
-      "rms_db": -20.5,
-      "bas_sessizlik_ms": 0.4,
-      "baskin_hz": 32,
-      "bayt": 6499
-     }
+      "sure": 0.557,
+      "tepe": 0.48,
+      "rms_db": -19.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 167,
+      "bayt": 5670,
+      "merkez_hz": 3633,
+      "duzluk": 0.056
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBazuka-8.m4a",
-     "istem": "a low rumbling whoomp with a soft crackle",
+     "istem": "a low gong bonk with a soft thud, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 1.0,
-     "en_cok_sure": 0.65,
+     "en_cok_sure": 0.55,
      "olcum": {
-      "sure": 0.65,
-      "tepe": 0.702,
-      "rms_db": -15.6,
-      "bas_sessizlik_ms": 0.2,
-      "baskin_hz": 18,
-      "bayt": 6482
-     }
+      "sure": 0.557,
+      "tepe": 0.732,
+      "rms_db": -17.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 124,
+      "bayt": 5656,
+      "merkez_hz": 269,
+      "duzluk": 0.005
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBazuka-9.m4a",
-     "istem": "a bouncy rubber cannon fwoomp and swoosh",
+     "istem": "a big wooden barrel thump, hollow boom, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 1.0,
-     "en_cok_sure": 0.65,
+     "en_cok_sure": 0.55,
      "olcum": {
-      "sure": 0.65,
-      "tepe": 0.751,
-      "rms_db": -15.9,
-      "bas_sessizlik_ms": 1.3,
-      "baskin_hz": 46,
-      "bayt": 6445
-     }
+      "sure": 0.557,
+      "tepe": 0.565,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 100,
+      "bayt": 5576,
+      "merkez_hz": 841,
+      "duzluk": 0.021
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     },
     {
      "dosya": "sfx/oyun/fireBazuka-10.m4a",
-     "istem": "a deep drum thump and fast whoosh, cartoon launcher",
+     "istem": "a deep sub bass bloop launch, round and cute, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
      "uretilen_sure": 1.0,
-     "en_cok_sure": 0.65,
+     "en_cok_sure": 0.55,
      "olcum": {
-      "sure": 0.65,
-      "tepe": 0.707,
-      "rms_db": -13.6,
-      "bas_sessizlik_ms": 1.2,
-      "baskin_hz": 23,
-      "bayt": 6462
-     }
+      "sure": 0.557,
+      "tepe": 0.666,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 99,
+      "bayt": 5601,
+      "merkez_hz": 968,
+      "duzluk": 0.017
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
     }
    ]
   },
@@ -6279,12 +6449,2652 @@
      "yerel_duzeltme": "FFT süzgeci alt=120 üst=3800, yumuşak sıkıştırma 1.5"
     }
    ]
+  },
+  "fireKinkin": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireKinkin-1.m4a",
+     "istem": "a soft round energy pew, warm sine blip dropping in pitch, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.393,
+      "rms_db": -15.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1444,
+      "bayt": 3541,
+      "merkez_hz": 1457,
+      "duzluk": 0.009
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKinkin-2.m4a",
+     "istem": "a bouncy rubbery boing zap, cute toy blaster, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.636,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1805,
+      "bayt": 3596,
+      "merkez_hz": 3036,
+      "duzluk": 0.037
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKinkin-3.m4a",
+     "istem": "a gentle marimba plink pew, wooden mallet tone, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.842,
+      "rms_db": -15.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 351,
+      "bayt": 3586,
+      "merkez_hz": 603,
+      "duzluk": 0.009
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKinkin-4.m4a",
+     "istem": "a tiny retro chiptune blip shot, soft square wave, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.739,
+      "rms_db": -17.0,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 523,
+      "bayt": 3555,
+      "merkez_hz": 874,
+      "duzluk": 0.009
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKinkin-5.m4a",
+     "istem": "a glassy ping shot, small crystal tick with a short ring, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.709,
+      "rms_db": -15.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 553,
+      "bayt": 3607,
+      "merkez_hz": 680,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKinkin-6.m4a",
+     "istem": "a plucky synth bass bloop shot, round and low, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.572,
+      "rms_db": -15.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 129,
+      "bayt": 3575,
+      "merkez_hz": 230,
+      "duzluk": 0.005
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKinkin-7.m4a",
+     "istem": "a toy ukulele pluck pew, cute string blip, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.54,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 527,
+      "bayt": 3527,
+      "merkez_hz": 1346,
+      "duzluk": 0.017
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKinkin-8.m4a",
+     "istem": "a squishy spring doing shot, playful, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.749,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 957,
+      "bayt": 3516,
+      "merkez_hz": 3605,
+      "duzluk": 0.08
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKinkin-9.m4a",
+     "istem": "a soft electric spark pop, mellow and rounded, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.66,
+      "rms_db": -18.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 928,
+      "bayt": 3572,
+      "merkez_hz": 3274,
+      "duzluk": 0.038
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKinkin-10.m4a",
+     "istem": "a xylophone tick with a tiny magic sparkle tail, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.615,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1398,
+      "bayt": 3535,
+      "merkez_hz": 3312,
+      "duzluk": 0.034
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireVeryi": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireVeryi-1.m4a",
+     "istem": "a big soft wooden mallet bonk, deep round thud, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.468,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 136,
+      "bayt": 4528,
+      "merkez_hz": 845,
+      "duzluk": 0.022
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireVeryi-2.m4a",
+     "istem": "a chunky toy hammer smash on a drum, tok boom, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.689,
+      "rms_db": -18.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2366,
+      "bayt": 4474,
+      "merkez_hz": 3068,
+      "duzluk": 0.059
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireVeryi-3.m4a",
+     "istem": "a rubber mallet boing thump, comical heavy swing, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.546,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 129,
+      "bayt": 4502,
+      "merkez_hz": 253,
+      "duzluk": 0.004
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireVeryi-4.m4a",
+     "istem": "a deep cartoon anvil clonk, muffled metal bong, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.545,
+      "rms_db": -16.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 325,
+      "bayt": 4633,
+      "merkez_hz": 466,
+      "duzluk": 0.003
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireVeryi-5.m4a",
+     "istem": "a stone hammer thud with a small pebble clack, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.703,
+      "rms_db": -19.7,
+      "bas_sessizlik_ms": 1.4,
+      "baskin_hz": 1957,
+      "bayt": 4232,
+      "merkez_hz": 2825,
+      "duzluk": 0.048
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireVeryi-6.m4a",
+     "istem": "a soft gong bong hit, round and warm, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.428,
+      "rms_db": -20.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 739,
+      "bayt": 4522,
+      "merkez_hz": 970,
+      "duzluk": 0.01
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireVeryi-7.m4a",
+     "istem": "a padded giant fist thump, dull and heavy, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.36,
+      "rms_db": -22.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 69,
+      "bayt": 4579,
+      "merkez_hz": 1152,
+      "duzluk": 0.028
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireVeryi-8.m4a",
+     "istem": "a wood block double knock tok tok with a low thud, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.632,
+      "rms_db": -20.1,
+      "bas_sessizlik_ms": 2.7,
+      "baskin_hz": 1005,
+      "bayt": 4579,
+      "merkez_hz": 1912,
+      "duzluk": 0.032
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireVeryi-9.m4a",
+     "istem": "a bass marimba whomp, big wooden note, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.559,
+      "rms_db": -16.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 364,
+      "bayt": 4506,
+      "merkez_hz": 509,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireVeryi-10.m4a",
+     "istem": "a thick cardboard tube whack with a boing, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.762,
+      "rms_db": -21.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 156,
+      "bayt": 4585,
+      "merkez_hz": 1277,
+      "duzluk": 0.029
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireKornet": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireKornet-1.m4a",
+     "istem": "a glassy crystal chime ting, magic wand shot, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.521,
+      "rms_db": -15.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2818,
+      "bayt": 4105,
+      "merkez_hz": 2965,
+      "duzluk": 0.023
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKornet-2.m4a",
+     "istem": "a soft glockenspiel two note sparkle pling, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.669,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1771,
+      "bayt": 4099,
+      "merkez_hz": 3011,
+      "duzluk": 0.028
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKornet-3.m4a",
+     "istem": "a crystal wine glass ping with a quick shimmer, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.653,
+      "rms_db": -16.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 783,
+      "bayt": 4097,
+      "merkez_hz": 3092,
+      "duzluk": 0.06
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKornet-4.m4a",
+     "istem": "a celesta twinkle blip, tiny music box note, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.557,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1755,
+      "bayt": 4091,
+      "merkez_hz": 1967,
+      "duzluk": 0.01
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKornet-5.m4a",
+     "istem": "a harp pluck with a sparkle tail, magical, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.745,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1050,
+      "bayt": 4162,
+      "merkez_hz": 1253,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKornet-6.m4a",
+     "istem": "a tiny tubular bell bing, warm, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.53,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 2231,
+      "bayt": 4184,
+      "merkez_hz": 2529,
+      "duzluk": 0.011
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKornet-7.m4a",
+     "istem": "a magical bubble pop with a bell tone, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.481,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 544,
+      "bayt": 4201,
+      "merkez_hz": 1846,
+      "duzluk": 0.02
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKornet-8.m4a",
+     "istem": "a vibraphone tap ding with a soft tremolo, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.56,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 261,
+      "bayt": 4167,
+      "merkez_hz": 735,
+      "duzluk": 0.014
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKornet-9.m4a",
+     "istem": "a kalimba pluck sparkle, thumb piano note, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.59,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 525,
+      "bayt": 4110,
+      "merkez_hz": 874,
+      "duzluk": 0.011
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKornet-10.m4a",
+     "istem": "a fairy bell tinkle, three tiny notes rising fast, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.611,
+      "rms_db": -17.4,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 2094,
+      "bayt": 4158,
+      "merkez_hz": 2311,
+      "duzluk": 0.012
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireMark": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireMark-1.m4a",
+     "istem": "a small crossbow thwack with a short twang, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.698,
+      "rms_db": -17.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 3300,
+      "bayt": 3534,
+      "merkez_hz": 2396,
+      "duzluk": 0.031
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireMark-2.m4a",
+     "istem": "a rubber band snap and a wooden click, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.724,
+      "rms_db": -15.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 192,
+      "bayt": 3584,
+      "merkez_hz": 1040,
+      "duzluk": 0.025
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireMark-3.m4a",
+     "istem": "a soft bowstring pluck twang, rounded, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.828,
+      "rms_db": -15.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 146,
+      "bayt": 3629,
+      "merkez_hz": 502,
+      "duzluk": 0.013
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireMark-4.m4a",
+     "istem": "a toy crossbow trigger click and a muted boing, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.823,
+      "rms_db": -17.5,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 1524,
+      "bayt": 3590,
+      "merkez_hz": 2824,
+      "duzluk": 0.03
+     },
+     "yerel_duzeltme": "FFT alçak geçiren 3300 Hz + 90 Hz altı süzgeç + düzey eşitleme -15 dB"
+    },
+    {
+     "dosya": "sfx/oyun/fireMark-5.m4a",
+     "istem": "a tight wooden clack and a thin short zing, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.761,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 1.0,
+      "baskin_hz": 1246,
+      "bayt": 3571,
+      "merkez_hz": 3921,
+      "duzluk": 0.086
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireMark-6.m4a",
+     "istem": "a low guitar string pluck thunk, quick, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.631,
+      "rms_db": -15.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 222,
+      "bayt": 3634,
+      "merkez_hz": 493,
+      "duzluk": 0.011
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireMark-7.m4a",
+     "istem": "a springy ruler twang on a desk, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.564,
+      "rms_db": -18.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 358,
+      "bayt": 3562,
+      "merkez_hz": 4103,
+      "duzluk": 0.063
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireMark-8.m4a",
+     "istem": "a bamboo snap tok with a tiny ring, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.759,
+      "rms_db": -20.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 119,
+      "bayt": 3570,
+      "merkez_hz": 2089,
+      "duzluk": 0.018
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireMark-9.m4a",
+     "istem": "a double bass string pluck thump, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.72,
+      "rms_db": -19.0,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 209,
+      "bayt": 3549,
+      "merkez_hz": 1289,
+      "duzluk": 0.029
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireMark-10.m4a",
+     "istem": "a cork pop thwip with a light twang, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.591,
+      "rms_db": -17.0,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 292,
+      "bayt": 3528,
+      "merkez_hz": 984,
+      "duzluk": 0.022
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireKent": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireKent-1.m4a",
+     "istem": "three quick tiny soft thip thip thip knife throws, muffled, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.674,
+      "rms_db": -17.1,
+      "bas_sessizlik_ms": 3.0,
+      "baskin_hz": 851,
+      "bayt": 3657,
+      "merkez_hz": 3684,
+      "duzluk": 0.051
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKent-2.m4a",
+     "istem": "a soft stealthy tick tick tick, little wooden taps, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.802,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 2.1,
+      "baskin_hz": 1888,
+      "bayt": 3585,
+      "merkez_hz": 3531,
+      "duzluk": 0.073
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKent-3.m4a",
+     "istem": "a trio of tiny metal tings, toy ninja stars lightly tapping, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.65,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 103,
+      "bayt": 3539,
+      "merkez_hz": 1635,
+      "duzluk": 0.007
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKent-4.m4a",
+     "istem": "a soft triple pizzicato pluck, quick, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.47,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 368,
+      "bayt": 3633,
+      "merkez_hz": 745,
+      "duzluk": 0.01
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKent-5.m4a",
+     "istem": "a muted stab thud with a tiny shing ring, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.581,
+      "rms_db": -17.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 162,
+      "bayt": 3526,
+      "merkez_hz": 2862,
+      "duzluk": 0.049
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKent-6.m4a",
+     "istem": "three small felt drum ticks, rolling, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.633,
+      "rms_db": -15.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 222,
+      "bayt": 3531,
+      "merkez_hz": 1270,
+      "duzluk": 0.033
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKent-7.m4a",
+     "istem": "a quick triplet of kalimba notes, mysterious but cute, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.465,
+      "rms_db": -15.9,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 394,
+      "bayt": 3557,
+      "merkez_hz": 638,
+      "duzluk": 0.007
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKent-8.m4a",
+     "istem": "a short low pizzicato double bass stab with a ting, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.663,
+      "rms_db": -15.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 129,
+      "bayt": 3579,
+      "merkez_hz": 770,
+      "duzluk": 0.019
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKent-9.m4a",
+     "istem": "a soft castanet triple click, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.665,
+      "rms_db": -18.2,
+      "bas_sessizlik_ms": 2.2,
+      "baskin_hz": 1279,
+      "bayt": 3573,
+      "merkez_hz": 2598,
+      "duzluk": 0.047
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireKent-10.m4a",
+     "istem": "a cute woodblock triple tick, descending, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.638,
+      "rms_db": -17.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 686,
+      "bayt": 3635,
+      "merkez_hz": 2530,
+      "duzluk": 0.047
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "firePonko": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/firePonko-1.m4a",
+     "istem": "a cartoon cap gun pop, small crisp bang, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.604,
+      "rms_db": -15.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1898,
+      "bayt": 3534,
+      "merkez_hz": 1328,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "FFT alçak geçiren 3300 Hz + 90 Hz altı süzgeç + düzey eşitleme -15 dB"
+    },
+    {
+     "dosya": "sfx/oyun/firePonko-2.m4a",
+     "istem": "a toy cowboy pistol pow, soft round bang with a tiny echo, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.733,
+      "rms_db": -23.6,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1468,
+      "bayt": 3574,
+      "merkez_hz": 3063,
+      "duzluk": 0.07
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/firePonko-3.m4a",
+     "istem": "a cork gun pop, hollow round thock, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.654,
+      "rms_db": -17.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 941,
+      "bayt": 3601,
+      "merkez_hz": 2584,
+      "duzluk": 0.064
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/firePonko-4.m4a",
+     "istem": "a western banjo pluck twang bang, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.711,
+      "rms_db": -17.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 805,
+      "bayt": 3617,
+      "merkez_hz": 991,
+      "duzluk": 0.004
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/firePonko-5.m4a",
+     "istem": "a snare drum rim tick, quick and tight, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.844,
+      "rms_db": -20.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 321,
+      "bayt": 3565,
+      "merkez_hz": 3930,
+      "duzluk": 0.065
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/firePonko-6.m4a",
+     "istem": "a bouncy bubble wrap pop, single pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.848,
+      "rms_db": -23.5,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 116,
+      "bayt": 3646,
+      "merkez_hz": 3975,
+      "duzluk": 0.083
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/firePonko-7.m4a",
+     "istem": "a wooden clap bang, cartoon sheriff gun, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.766,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1617,
+      "bayt": 3544,
+      "merkez_hz": 2219,
+      "duzluk": 0.021
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/firePonko-8.m4a",
+     "istem": "a deep round pop like a toy cannon bang, low, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.753,
+      "rms_db": -20.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 212,
+      "bayt": 3571,
+      "merkez_hz": 432,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/firePonko-9.m4a",
+     "istem": "a toy revolver click and pop with a short ricochet ping, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.727,
+      "rms_db": -18.0,
+      "bas_sessizlik_ms": 1.8,
+      "baskin_hz": 2180,
+      "bayt": 3517,
+      "merkez_hz": 2998,
+      "duzluk": 0.038
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/firePonko-10.m4a",
+     "istem": "a soft party popper pop with a tiny confetti rustle, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.785,
+      "rms_db": -21.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 89,
+      "bayt": 3616,
+      "merkez_hz": 3330,
+      "duzluk": 0.078
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireGul": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireGul-1.m4a",
+     "istem": "a royal harp string pluck twang, golden bow shot, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.827,
+      "rms_db": -16.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 380,
+      "bayt": 4165,
+      "merkez_hz": 1752,
+      "duzluk": 0.029
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGul-2.m4a",
+     "istem": "a gentle bow string thum with a short bell ring, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.464,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 355,
+      "bayt": 4051,
+      "merkez_hz": 1860,
+      "duzluk": 0.015
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGul-3.m4a",
+     "istem": "a lute pluck twang, medieval, soft, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.796,
+      "rms_db": -20.7,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 398,
+      "bayt": 4183,
+      "merkez_hz": 908,
+      "duzluk": 0.009
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGul-4.m4a",
+     "istem": "a kanun like plucked string pling, quick, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.608,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 468,
+      "bayt": 4140,
+      "merkez_hz": 2514,
+      "duzluk": 0.042
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGul-5.m4a",
+     "istem": "a soft arrow twang with two tiny strings plucked together, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.679,
+      "rms_db": -17.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1943,
+      "bayt": 4119,
+      "merkez_hz": 2531,
+      "duzluk": 0.022
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGul-6.m4a",
+     "istem": "a low cello pizzicato twang, warm, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.566,
+      "rms_db": -17.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 127,
+      "bayt": 4138,
+      "merkez_hz": 312,
+      "duzluk": 0.005
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGul-7.m4a",
+     "istem": "a double harp pluck, two quick notes, regal, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.652,
+      "rms_db": -17.1,
+      "bas_sessizlik_ms": 0.8,
+      "baskin_hz": 393,
+      "bayt": 4171,
+      "merkez_hz": 2247,
+      "duzluk": 0.033
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGul-8.m4a",
+     "istem": "a zither twang pling, bright but soft, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.687,
+      "rms_db": -19.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1287,
+      "bayt": 4156,
+      "merkez_hz": 3617,
+      "duzluk": 0.081
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGul-9.m4a",
+     "istem": "a violin pizzicato pluck with a sparkle, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.704,
+      "rms_db": -18.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 503,
+      "bayt": 4186,
+      "merkez_hz": 1238,
+      "duzluk": 0.019
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGul-10.m4a",
+     "istem": "a guitar harmonic pluck, glassy chime twang, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.497,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 719,
+      "bayt": 4128,
+      "merkez_hz": 1075,
+      "duzluk": 0.007
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireRani": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireRani-1.m4a",
+     "istem": "a rubber slingshot thwip snap, bouncy, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.786,
+      "rms_db": -17.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 2170,
+      "bayt": 3534,
+      "merkez_hz": 2852,
+      "duzluk": 0.032
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireRani-2.m4a",
+     "istem": "a rubber band boing release, springy, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.707,
+      "rms_db": -15.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 106,
+      "bayt": 3515,
+      "merkez_hz": 669,
+      "duzluk": 0.017
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireRani-3.m4a",
+     "istem": "a leather sling snap and a small pebble tok, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.828,
+      "rms_db": -19.9,
+      "bas_sessizlik_ms": 0.6,
+      "baskin_hz": 2601,
+      "bayt": 3569,
+      "merkez_hz": 4069,
+      "duzluk": 0.063
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireRani-4.m4a",
+     "istem": "a stretchy elastic twang, rounded boing, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.607,
+      "rms_db": -17.5,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1080,
+      "bayt": 3528,
+      "merkez_hz": 841,
+      "duzluk": 0.007
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireRani-5.m4a",
+     "istem": "a pebble plop and a rubbery snap, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.753,
+      "rms_db": -24.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 102,
+      "bayt": 3180,
+      "merkez_hz": 2129,
+      "duzluk": 0.039
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireRani-6.m4a",
+     "istem": "a jaw harp boing spring release, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.594,
+      "rms_db": -16.4,
+      "bas_sessizlik_ms": 2.0,
+      "baskin_hz": 977,
+      "bayt": 3566,
+      "merkez_hz": 1546,
+      "duzluk": 0.014
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireRani-7.m4a",
+     "istem": "a small stone thunk with a wood tok, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.63,
+      "rms_db": -17.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 99,
+      "bayt": 3638,
+      "merkez_hz": 475,
+      "duzluk": 0.008
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireRani-8.m4a",
+     "istem": "a springy door stopper boing, cartoon, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.715,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1010,
+      "bayt": 3533,
+      "merkez_hz": 3810,
+      "duzluk": 0.045
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireRani-9.m4a",
+     "istem": "a slide whistle upward blip with a snap, very short, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.695,
+      "rms_db": -15.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 2475,
+      "bayt": 3530,
+      "merkez_hz": 3445,
+      "duzluk": 0.03
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireRani-10.m4a",
+     "istem": "a bouncing rubber ball tok boing, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.715,
+      "rms_db": -15.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 73,
+      "bayt": 3566,
+      "merkez_hz": 1197,
+      "duzluk": 0.031
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireBeti": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireBeti-1.m4a",
+     "istem": "a candy sparkle pop, sugary little ding, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.632,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 2349,
+      "bayt": 3547,
+      "merkez_hz": 3296,
+      "duzluk": 0.032
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireBeti-2.m4a",
+     "istem": "a music box note, sweet tinkle shot, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.478,
+      "rms_db": -15.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1262,
+      "bayt": 3561,
+      "merkez_hz": 2406,
+      "duzluk": 0.02
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireBeti-3.m4a",
+     "istem": "a soft bubblegum pop, round and cute, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.67,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1209,
+      "bayt": 3672,
+      "merkez_hz": 3045,
+      "duzluk": 0.061
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireBeti-4.m4a",
+     "istem": "a tiny sleigh bell jingle, short, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.565,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 1.2,
+      "baskin_hz": 2372,
+      "bayt": 3627,
+      "merkez_hz": 3114,
+      "duzluk": 0.026
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireBeti-5.m4a",
+     "istem": "a toy piano plink, candy shop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.572,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2283,
+      "bayt": 3563,
+      "merkez_hz": 2538,
+      "duzluk": 0.023
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireBeti-6.m4a",
+     "istem": "a glittery candy crunch pop with a bell, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.655,
+      "rms_db": -19.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 99,
+      "bayt": 3529,
+      "merkez_hz": 1977,
+      "duzluk": 0.008
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireBeti-7.m4a",
+     "istem": "a cotton candy marimba pluck, three quick rising notes, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.621,
+      "rms_db": -17.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 394,
+      "bayt": 3546,
+      "merkez_hz": 719,
+      "duzluk": 0.009
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireBeti-8.m4a",
+     "istem": "a tiny ukulele strum, happy and sweet, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.838,
+      "rms_db": -17.7,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 295,
+      "bayt": 3628,
+      "merkez_hz": 671,
+      "duzluk": 0.005
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireBeti-9.m4a",
+     "istem": "a rubber duck squeak pop, very short and gentle, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.679,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 199,
+      "bayt": 3604,
+      "merkez_hz": 3707,
+      "duzluk": 0.055
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireBeti-10.m4a",
+     "istem": "a sweet sugar bell ding with a tiny soft thump, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.583,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 3213,
+      "bayt": 3613,
+      "merkez_hz": 3363,
+      "duzluk": 0.014
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireFanatik": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireFanatik-1.m4a",
+     "istem": "two quick wooden clacks, clack clack, bamboo sticks, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.789,
+      "rms_db": -18.5,
+      "bas_sessizlik_ms": 1.1,
+      "baskin_hz": 2263,
+      "bayt": 3668,
+      "merkez_hz": 3617,
+      "duzluk": 0.084
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireFanatik-2.m4a",
+     "istem": "a wood block double tok tok, hollow, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.635,
+      "rms_db": -17.1,
+      "bas_sessizlik_ms": 2.7,
+      "baskin_hz": 1199,
+      "bayt": 3583,
+      "merkez_hz": 2826,
+      "duzluk": 0.041
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireFanatik-3.m4a",
+     "istem": "a pair of drumsticks tapping, tick tock, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.752,
+      "rms_db": -18.8,
+      "bas_sessizlik_ms": 1.8,
+      "baskin_hz": 1964,
+      "bayt": 3560,
+      "merkez_hz": 3625,
+      "duzluk": 0.081
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireFanatik-4.m4a",
+     "istem": "two bamboo knocks with a soft low thud, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.815,
+      "rms_db": -15.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 156,
+      "bayt": 3605,
+      "merkez_hz": 1909,
+      "duzluk": 0.038
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireFanatik-5.m4a",
+     "istem": "a xylophone double tap, tok tok rising, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.623,
+      "rms_db": -16.8,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 699,
+      "bayt": 3542,
+      "merkez_hz": 1066,
+      "duzluk": 0.008
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireFanatik-6.m4a",
+     "istem": "a coconut shell clop clop, cute, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.661,
+      "rms_db": -18.2,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1398,
+      "bayt": 3559,
+      "merkez_hz": 2670,
+      "duzluk": 0.025
+     },
+     "yerel_duzeltme": "FFT alçak geçiren 3300 Hz + 90 Hz altı süzgeç + düzey eşitleme -15 dB"
+    },
+    {
+     "dosya": "sfx/oyun/fireFanatik-7.m4a",
+     "istem": "a wooden spoon tapping a pot, double tonk, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.754,
+      "rms_db": -19.2,
+      "bas_sessizlik_ms": 2.4,
+      "baskin_hz": 1193,
+      "bayt": 3599,
+      "merkez_hz": 4088,
+      "duzluk": 0.094
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireFanatik-8.m4a",
+     "istem": "a pair of claves, crisp double click, warm, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.666,
+      "rms_db": -17.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2054,
+      "bayt": 3575,
+      "merkez_hz": 2442,
+      "duzluk": 0.028
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireFanatik-9.m4a",
+     "istem": "a marimba double mallet bonk, low and round, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.661,
+      "rms_db": -15.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 262,
+      "bayt": 3554,
+      "merkez_hz": 415,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireFanatik-10.m4a",
+     "istem": "a soft castanet double clack, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.769,
+      "rms_db": -18.4,
+      "bas_sessizlik_ms": 1.3,
+      "baskin_hz": 2352,
+      "bayt": 3515,
+      "merkez_hz": 3737,
+      "duzluk": 0.064
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireSilsen": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireSilsen-1.m4a",
+     "istem": "a soft flower bloom plink, marimba pluck with a gentle sparkle, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.845,
+      "rms_db": -21.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1050,
+      "bayt": 4195,
+      "merkez_hz": 1151,
+      "duzluk": 0.014
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSilsen-2.m4a",
+     "istem": "a little harp glissando blossom, three quick notes up, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.839,
+      "rms_db": -18.0,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1340,
+      "bayt": 4177,
+      "merkez_hz": 2138,
+      "duzluk": 0.026
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSilsen-3.m4a",
+     "istem": "a tiny wind chime tinkle, mellow, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.634,
+      "rms_db": -16.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2772,
+      "bayt": 4134,
+      "merkez_hz": 2352,
+      "duzluk": 0.019
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSilsen-4.m4a",
+     "istem": "a soft pizzicato pluck with a happy chime, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.725,
+      "rms_db": -19.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 396,
+      "bayt": 4185,
+      "merkez_hz": 777,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSilsen-5.m4a",
+     "istem": "a gentle bell tree ting with a soft cloth flap, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.656,
+      "rms_db": -16.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 199,
+      "bayt": 4099,
+      "merkez_hz": 1728,
+      "duzluk": 0.007
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSilsen-6.m4a",
+     "istem": "a kalimba bloom, two soft notes up, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.557,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 393,
+      "bayt": 4074,
+      "merkez_hz": 775,
+      "duzluk": 0.014
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSilsen-7.m4a",
+     "istem": "a water drop plink, round and gentle, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.811,
+      "rms_db": -21.0,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 950,
+      "bayt": 4173,
+      "merkez_hz": 2082,
+      "duzluk": 0.02
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSilsen-8.m4a",
+     "istem": "a ukulele pluck with a tiny giggle sparkle, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.755,
+      "rms_db": -19.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 659,
+      "bayt": 4245,
+      "merkez_hz": 2656,
+      "duzluk": 0.03
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSilsen-9.m4a",
+     "istem": "a vibraphone soft note with a sparkle tail, spring garden, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.823,
+      "rms_db": -17.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 393,
+      "bayt": 4261,
+      "merkez_hz": 1761,
+      "duzluk": 0.023
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSilsen-10.m4a",
+     "istem": "a bright bubble and bell pop, happy bloom, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.49,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 869,
+      "bayt": 4206,
+      "merkez_hz": 1319,
+      "duzluk": 0.007
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireSercin": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireSercin-1.m4a",
+     "istem": "a soft harp flutter, two quick plucked notes like feather wings, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.599,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.8,
+      "baskin_hz": 586,
+      "bayt": 3607,
+      "merkez_hz": 1105,
+      "duzluk": 0.011
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSercin-2.m4a",
+     "istem": "a gentle tweet chirp of a tiny bird, cute and short, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.496,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 1.1,
+      "baskin_hz": 2726,
+      "bayt": 3602,
+      "merkez_hz": 3263,
+      "duzluk": 0.022
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSercin-3.m4a",
+     "istem": "a soft cotton pillow pat with a bell sparkle, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.643,
+      "rms_db": -18.9,
+      "bas_sessizlik_ms": 3.7,
+      "baskin_hz": 202,
+      "bayt": 3561,
+      "merkez_hz": 2591,
+      "duzluk": 0.04
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSercin-4.m4a",
+     "istem": "a soft quick kalimba flutter, three tiny notes, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.406,
+      "rms_db": -19.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 523,
+      "bayt": 3575,
+      "merkez_hz": 1145,
+      "duzluk": 0.015
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSercin-5.m4a",
+     "istem": "a hummingbird like quick wobbly tweet blip, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.408,
+      "rms_db": -15.6,
+      "bas_sessizlik_ms": 1.3,
+      "baskin_hz": 550,
+      "bayt": 3564,
+      "merkez_hz": 803,
+      "duzluk": 0.007
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSercin-6.m4a",
+     "istem": "a gentle celesta flutter, feather light, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.4,
+      "rms_db": -15.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 785,
+      "bayt": 3532,
+      "merkez_hz": 1045,
+      "duzluk": 0.008
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSercin-7.m4a",
+     "istem": "a soft felt piano note with a sparkle, dreamy, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.552,
+      "rms_db": -15.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 785,
+      "bayt": 3513,
+      "merkez_hz": 919,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSercin-8.m4a",
+     "istem": "a light triangle tap ting with a soft pluck, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.722,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2051,
+      "bayt": 3538,
+      "merkez_hz": 3722,
+      "duzluk": 0.035
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSercin-9.m4a",
+     "istem": "a small music box flutter run, four quick notes, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.627,
+      "rms_db": -18.0,
+      "bas_sessizlik_ms": 0.9,
+      "baskin_hz": 1153,
+      "bayt": 3532,
+      "merkez_hz": 3192,
+      "duzluk": 0.055
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireSercin-10.m4a",
+     "istem": "a baby chick peep and a soft pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.3,
+     "olcum": {
+      "sure": 0.302,
+      "tepe": 0.482,
+      "rms_db": -15.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 2408,
+      "bayt": 3622,
+      "merkez_hz": 2240,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireYildiz": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireYildiz-1.m4a",
+     "istem": "a twinkling star ting ling, bright bell pair, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.474,
+      "rms_db": -15.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 888,
+      "bayt": 4197,
+      "merkez_hz": 1347,
+      "duzluk": 0.017
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireYildiz-2.m4a",
+     "istem": "a glockenspiel star blip with a sparkle tail, magical, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.704,
+      "rms_db": -15.9,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 2099,
+      "bayt": 4141,
+      "merkez_hz": 3150,
+      "duzluk": 0.025
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireYildiz-3.m4a",
+     "istem": "a sparkly chime swirl with a soft pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.714,
+      "rms_db": -17.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2861,
+      "bayt": 4212,
+      "merkez_hz": 3200,
+      "duzluk": 0.026
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireYildiz-4.m4a",
+     "istem": "a celesta two note twinkle, rising, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.756,
+      "rms_db": -15.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 934,
+      "bayt": 4191,
+      "merkez_hz": 1278,
+      "duzluk": 0.018
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireYildiz-5.m4a",
+     "istem": "a magic wand tap with starlight shimmer, warm, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.803,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 950,
+      "bayt": 4095,
+      "merkez_hz": 1829,
+      "duzluk": 0.005
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireYildiz-6.m4a",
+     "istem": "a soft triangle ting and a pluck, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.527,
+      "rms_db": -15.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 151,
+      "bayt": 4106,
+      "merkez_hz": 1767,
+      "duzluk": 0.008
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireYildiz-7.m4a",
+     "istem": "a toy star wand boing with a bell, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.553,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1340,
+      "bayt": 4148,
+      "merkez_hz": 1713,
+      "duzluk": 0.012
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireYildiz-8.m4a",
+     "istem": "a bright vibraphone ping with a shimmer tail, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.6,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 783,
+      "bayt": 4143,
+      "merkez_hz": 1266,
+      "duzluk": 0.012
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireYildiz-9.m4a",
+     "istem": "a tiny three note twinkle, quick and sweet, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.593,
+      "rms_db": -15.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1036,
+      "bayt": 4128,
+      "merkez_hz": 2127,
+      "duzluk": 0.016
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireYildiz-10.m4a",
+     "istem": "a crystal bell pop with fairy dust sparkle, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.35,
+     "olcum": {
+      "sure": 0.372,
+      "tepe": 0.66,
+      "rms_db": -16.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 4194,
+      "bayt": 4122,
+      "merkez_hz": 3663,
+      "duzluk": 0.028
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireEjder": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireEjder-1.m4a",
+     "istem": "a cute baby dragon roar blast, short warm rawr, friendly, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.646,
+      "rms_db": -15.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2491,
+      "bayt": 4931,
+      "merkez_hz": 3429,
+      "duzluk": 0.032
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireEjder-2.m4a",
+     "istem": "a warm low fwump fireball, soft round whomp, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.595,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 146,
+      "bayt": 5041,
+      "merkez_hz": 3397,
+      "duzluk": 0.055
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireEjder-3.m4a",
+     "istem": "a baby dragon sneeze with a spark pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.555,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 838,
+      "bayt": 4995,
+      "merkez_hz": 2000,
+      "duzluk": 0.017
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireEjder-4.m4a",
+     "istem": "a bassy soft drum thump with a crackle spark, flame burst, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.591,
+      "rms_db": -17.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 80,
+      "bayt": 4986,
+      "merkez_hz": 634,
+      "duzluk": 0.018
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireEjder-5.m4a",
+     "istem": "a cute dragon growl with a lava bubble plop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.541,
+      "rms_db": -16.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 177,
+      "bayt": 4946,
+      "merkez_hz": 476,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireEjder-6.m4a",
+     "istem": "a low marimba boom with a warm fireplace pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.592,
+      "rms_db": -16.4,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 196,
+      "bayt": 4932,
+      "merkez_hz": 470,
+      "duzluk": 0.01
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireEjder-7.m4a",
+     "istem": "a bubbling fire ball bloop, round and warm, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.487,
+      "rms_db": -15.9,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 211,
+      "bayt": 4886,
+      "merkez_hz": 402,
+      "duzluk": 0.003
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireEjder-8.m4a",
+     "istem": "a toy dragon squeak roar, funny and cute, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.727,
+      "rms_db": -15.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1395,
+      "bayt": 5001,
+      "merkez_hz": 3199,
+      "duzluk": 0.031
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireEjder-9.m4a",
+     "istem": "a fiery crackle pop with a rounded low thump, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.659,
+      "rms_db": -18.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 140,
+      "bayt": 5027,
+      "merkez_hz": 2169,
+      "duzluk": 0.047
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireEjder-10.m4a",
+     "istem": "a deep gentle cartoon blast, warm and round with a tiny ember crackle, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.617,
+      "rms_db": -16.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 86,
+      "bayt": 4982,
+      "merkez_hz": 249,
+      "duzluk": 0.004
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
+  },
+  "fireGokkusagi": {
+   "grup": "d",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/fireGokkusagi-1.m4a",
+     "istem": "a rainbow rising glissando, bright sparkling blip, warm, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.753,
+      "rms_db": -15.5,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 574,
+      "bayt": 4581,
+      "merkez_hz": 1741,
+      "duzluk": 0.019
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGokkusagi-2.m4a",
+     "istem": "a colorful harp sweep up with a pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.772,
+      "rms_db": -16.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 935,
+      "bayt": 4577,
+      "merkez_hz": 1202,
+      "duzluk": 0.01
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGokkusagi-3.m4a",
+     "istem": "a rising xylophone run of five notes, quick, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.486,
+      "rms_db": -15.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 443,
+      "bayt": 4463,
+      "merkez_hz": 1606,
+      "duzluk": 0.009
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGokkusagi-4.m4a",
+     "istem": "a happy synth arpeggio zap, soft chiptune rainbow, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.4,
+      "rms_db": -19.5,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 158,
+      "bayt": 4431,
+      "merkez_hz": 439,
+      "duzluk": 0.003
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGokkusagi-5.m4a",
+     "istem": "a glockenspiel sweep with a shimmer, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.458,
+      "rms_db": -15.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1771,
+      "bayt": 4508,
+      "merkez_hz": 2136,
+      "duzluk": 0.011
+     },
+     "yerel_duzeltme": "FFT alçak geçiren 3300 Hz + 90 Hz altı süzgeç + düzey eşitleme -15 dB"
+    },
+    {
+     "dosya": "sfx/oyun/fireGokkusagi-6.m4a",
+     "istem": "a slide whistle up with a sparkle pop, cartoon, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.55,
+      "rms_db": -15.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1828,
+      "bayt": 4592,
+      "merkez_hz": 3291,
+      "duzluk": 0.028
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGokkusagi-7.m4a",
+     "istem": "a rainbow marimba cascade, quick and bright, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.533,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 395,
+      "bayt": 4538,
+      "merkez_hz": 568,
+      "duzluk": 0.006
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGokkusagi-8.m4a",
+     "istem": "a magical bell run up, then a soft pop, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.518,
+      "rms_db": -15.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2340,
+      "bayt": 4549,
+      "merkez_hz": 3381,
+      "duzluk": 0.028
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGokkusagi-9.m4a",
+     "istem": "a smooth rising pew with bell tones, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.362,
+      "rms_db": -15.4,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 682,
+      "bayt": 4528,
+      "merkez_hz": 713,
+      "duzluk": 0.002
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/fireGokkusagi-10.m4a",
+     "istem": "a sparkling kalimba run, rainbow bubbles, soft rounded attack, warm and mid pitched, not shrill, no whoosh, no hiss, no airy noise",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.639,
+      "rms_db": -17.8,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 727,
+      "bayt": 4529,
+      "merkez_hz": 3155,
+      "duzluk": 0.066
+     },
+     "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 354753,
-  "son": 364139,
-  "harcanan": 9386,
+  "son": 365390,
+  "harcanan": 10637,
   "limit": 406000
  }
 }

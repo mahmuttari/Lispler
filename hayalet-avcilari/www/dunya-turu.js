@@ -201,13 +201,38 @@ function turPerdeleriniKapat() {
   document.querySelectorAll(".tur-perde").forEach((p) => p.classList.remove("active"));
   if (typeof hikayePencereleriKapat === "function") hikayePencereleriKapat(); // hikâye sahnesi ve bilmecesi de (hikaye.js)
 }
+// ULK2 (5 Aralık 2026, kullanıcı: "her ülke sonunda o ülkeye özel bir kutlama görseli de olsun; havai fişeğin hemen sonrasında bir
+// cümle bravo"): havai fişekten sonra ülkenin kutlama kartı açılır: üstte o ülkenin resmi (ChatGPT paftası KT01–KT09,
+// kutlama-<KOD>.webp, ülkeyle birlikte tembel yüklenir), altında o ülkenin dilinde "bravo" sözcüğü (Latin harfle okunuşu,
+// her yazı tipinde çıksın), onun altında oyunun dilinde tek cümle; pasaport damgası kartın köşesine basılır. Resim yoksa
+// (yüklenmedi, çevrimdışı) eski damga perdesi açılır. Kart TUR_KART_MS görünür; geçiş yalnız kartlıyken o kadar bekler.
+const TUR_KART_MS = 2800;
+const TUR_BRAVO = {
+  TR: "Aferin!", UA: "Chudovo!", PL: "Brawo!", DE: "Super!", GB: "Brilliant!", FR: "Bravo !", IT: "Bravissimo!", ES: "¡Olé!",
+  MA: "Mabrouk!", DZ: "Saha!", CI: "Bravo !", GH: "Ayekoo!", NG: "Oshey!", CD: "Malamu!", AO: "Boa!", ZA: "Lekker!",
+  MZ: "Muito bem!", MG: "Tsara!", TZ: "Hongera!", UG: "Weebale!", KE: "Hongera!", ET: "Gobez!", SD: "Mabrouk!", EG: "Brafo!",
+  YE: "Ahsant!", SA: "Mabrouk!", PS: "Yislamu!", IQ: "Ashat!", IR: "Afarin!", UZ: "Barakalla!", AF: "Shabash!", PK: "Shabash!",
+  IN: "Badhiya!", BD: "Darun!", MM: "Kaung de!", TH: "Keng mak!", MY: "Syabas!", ID: "Hebat!", PH: "Galing!", VN: "Giỏi lắm!",
+  CN: "Tài bàng le!", KR: "Daebak!", JP: "Yatta!", RU: "Molodets!", CA: "Way to go!", US: "Awesome!", MX: "¡Órale!", CO: "¡Bacano!",
+  PE: "¡Chévere!", BR: "Mandou bem!", AR: "¡Genial!",
+};
+function kutlamaKartSrc(u) { return u ? turGorselSrc("kutlama-" + u.kod) : ""; }
+// Damga perdesi; kartın resmi hazırsa kutlama kartı. Kart açıldıysa true döner.
 function damgaGoster(u) {
   const el = document.getElementById("tur-damga");
   // Perdede kâğıt kutunun kendisi eğilir ve basılır (içindeki damga kutudan taşmasın)
-  el.innerHTML = `<div class="tur-perde-kutu tur-damga-kutu" style="--aci:${damgaAcisi(u)}deg">${damgaSvg(u)}</div>`;
+  const damga = `<div class="tur-perde-kutu tur-damga-kutu" style="--aci:${damgaAcisi(u)}deg">${damgaSvg(u)}</div>`;
+  const src = kutlamaKartSrc(u);
+  el.innerHTML = src
+    ? `<div class="tur-kutlama-kart"><img class="tur-kutlama-resim" src="${src}" alt="">` +
+      `<div class="tur-kutlama-bravo" dir="ltr">${escapeHtml(TUR_BRAVO[u.kod] || "Bravo!")}</div>` +
+      `<div class="tur-kutlama-cumle"><bdi>${escapeHtml(t("{ulke} hayaletlerden kurtuldu!", { ulke: u.ad }))}</bdi></div>` +
+      `<div class="tur-kutlama-damga">${damga}</div></div>`
+    : damga;
   const no = perdeAc(el);
   damgaYazilariniSigdir(el);
-  setTimeout(() => { if (_perdeNo === no) el.classList.remove("active"); }, TUR_DAMGA_MS);
+  setTimeout(() => { if (_perdeNo === no) el.classList.remove("active"); }, src ? TUR_KART_MS : TUR_DAMGA_MS);
+  return !!src;
 }
 // İki ülke adı arasında kesikli çizgide uçak; bitince perde kapanır ve bitince() çağrılır
 function ucakGecisi(onceki, sonraki, bitince) {
@@ -255,14 +280,16 @@ function turUlkesiBitti() {
   const jeton = (game._turJeton = {});
   // TAK1: sonraki ülkenin resimleri damga ve uçak sırasında yüklenir; yeni bölümde önbellekler resimlerle bir kez kurulur
   if (u.sira < ULKE_SAYISI && window.gorselUlkeHazirla) window.gorselUlkeHazirla(ulkeSirada(u.sira + 1).kod);
+  let kartli = false;
   if (game._turDamgali !== u.kod) { // istemciyken damgası basılmış ülke (geçişin ortasında host olan) tekrar basılmaz
     game._turDamgali = u.kod;
     const { yeni } = damgaBas(u.kod);
     showToast(t("🛂 {ulke} damgası!", { ulke: u.ad }) + (yeni ? ` +${TUR_DAMGA_ELMAS} 💎` : ""));
-    damgaGoster(u);
+    kartli = damgaGoster(u);
   }
   turMuzigiSondur(); // ülkenin müziği damgayla söner
-  turSonra(TUR_BEKLE_MS, jeton, () => {
+  game._turBekleMs = kartli ? TUR_KART_MS : TUR_BEKLE_MS; // ULK2: kutlama kartı açıksa uçak kart kapanınca kalkar
+  turSonra(game._turBekleMs, jeton, () => {
     if (u.sira >= ULKE_SAYISI) { turTamamlandi(); return; }
     ucakGecisi(u, ulkeSirada(u.sira + 1), () => turSonra(0, jeton, () => nextLevel()));
   });
@@ -496,17 +523,18 @@ function istemciGecisi(u) {
   game._turGeciste = true;
   game._turSonraki = null;
   const jeton = (game._turJeton = {});
-  istemciDamgasi(u);
+  const kartli = istemciDamgasi(u);
   turMuzigiSondur();
-  turSonra(TUR_BEKLE_MS, jeton, () => { if (u.sira < ULKE_SAYISI) ucakGecisi(u, ulkeSirada(u.sira + 1)); });
+  turSonra(kartli ? TUR_KART_MS : TUR_BEKLE_MS, jeton, () => { if (u.sira < ULKE_SAYISI) ucakGecisi(u, ulkeSirada(u.sira + 1)); });
 }
 // İstemcinin damgası: kayıt, bildirim ve damga perdesi; perde kapanınca yeni ülkenin tanıtım satırı yeniden görünür
 function istemciDamgasi(u, yeniBolum) {
   game._turDamgali = u.kod;
   const { yeni } = damgaBas(u.kod);
   showToast(t("🛂 {ulke} damgası!", { ulke: u.ad }) + (yeni ? ` +${TUR_DAMGA_ELMAS} 💎` : ""));
-  damgaGoster(u);
-  if (yeniBolum) setTimeout(() => { if (game.running && game.level === yeniBolum) showToast(bolumBildirimi()); }, TUR_DAMGA_MS);
+  const kartli = damgaGoster(u);
+  if (yeniBolum) setTimeout(() => { if (game.running && game.level === yeniBolum) showToast(bolumBildirimi()); }, kartli ? TUR_KART_MS : TUR_DAMGA_MS);
+  return kartli;
 }
 
 // ====== REKLAMLA DEVAM (3.15.0) ======

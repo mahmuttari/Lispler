@@ -16,14 +16,16 @@
   const SS_TEPE = 0.7;          // her tamponun tepe genliği (0.3..0.9 arası)
   const SS_FADE = 0.002;        // baş/son 2 ms yumuşatma
   const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald", "bomba", "bombaDus", "aracInfilak", "aracAtis", "tankTop", "tankPatlama"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026; SFX3: 12-14 balon bombası sınıra takılmasın, ama MAKS_AYNI ile sınırlı)
-  const BOSLUK = { aracAtis: 150, aracVurus: 60, tankTop: 150, tankPatlama: 90, aracAlarm: 400, hit: 35, kill: 60, pickup: 90, zirh: 45, zirhDus: 80, kalkanVurus1: 70, kalkanVurus2: 70, kalkanVurus3: 70, kalkanVurus4: 70, kalkanKirilma: 150, bomba: 90,
+  const BOSLUK = { aracAtis: 150, aracVurus: 60, tankTop: 150, tankPatlama: 90, atisSu: 120, atisIsik: 90, atisBalon: 200, atisPlazma: 150, atisKure: 150, atisYumruk: 200, yumrukVurus: 150, isinUv: 150, isinEmme: 150, // SES6: araç silahlarının kendi sesleri
+    aracAlarm: 400, hit: 35, kill: 60, pickup: 90, zirh: 45, zirhDus: 80, kalkanVurus1: 70, kalkanVurus2: 70, kalkanVurus3: 70, kalkanVurus4: 70, kalkanKirilma: 150, bomba: 90,
     bombaDus: 120, hAtis: 70, bossAtis: 90, firlat: 80, buyu: 80, yuvarlan: 150, fitil: 150,
     damage: 80, gem: 40, emerald: 60, heart: 100, guc: 150, buz: 150, simsek: 120, kasirga: 400, roket: 120, sifa: 150, gorunmez: 150,
     yildiz: 50, su: 70, kopru: 150, timsahCik: 150, timsahIsir: 100, gok: 500,
     superEnerji: 150, superYildirim: 250, superYay: 150, superOk: 250, superKristal: 150, superKristalYagmur: 250, superSekme: 150, superSekmeBuyuk: 250, superSok: 150, superSokBuyuk: 250, superPatla: 150, superPatlaBuyuk: 250 };  // SFX4: yeni çok sürümlü efektler için de ara  // efekt başına en az ara (ms); SFX3: kalabalıkta aynı ses üst üste binmesin
-  const MAKS_AYNI = { fire: 5, fireBaloncuk: 5, fireLazer: 5, fireYesil: 5, firePompali: 5, fireBazuka: 6, fireKinkin: 5, fireVeryi: 5, fireKornet: 5, fireMark: 5, fireKent: 5, firePonko: 5, fireGul: 5, fireRani: 5, fireBeti: 5, fireFanatik: 5, fireSilsen: 5, fireSercin: 5, fireYildiz: 5, fireEjder: 5, fireGokkusagi: 5, bombaDus: 3, bomba: 4, simsek: 3, buz: 3, roket: 4, guc: 3, kasirga: 2, gok: 2, sifa: 2, gorunmez: 2, kalkanVurus1: 2, kalkanVurus2: 2, kalkanVurus3: 2, kalkanVurus4: 2, kalkanKirilma: 2, timsahCik: 2, kopru: 2, su: 4, gem: 6, emerald: 4, heart: 3, yildiz: 5, damage: 3 };              // SFX3: aynı efektten aynı anda en çok (düşüş ıslığı 3)
+  const MAKS_AYNI = { fire: 5, fireBaloncuk: 5, fireLazer: 5, fireYesil: 5, firePompali: 5, fireBazuka: 6, fireKinkin: 5, fireVeryi: 5, fireKornet: 5, fireMark: 5, fireKent: 5, firePonko: 5, fireGul: 5, fireRani: 5, fireBeti: 5, fireFanatik: 5, fireSilsen: 5, fireSercin: 5, fireYildiz: 5, fireEjder: 5, fireGokkusagi: 5, bombaDus: 3, bomba: 4, simsek: 3, buz: 3, roket: 4, guc: 3, kasirga: 2, gok: 2, sifa: 2, gorunmez: 2, kalkanVurus1: 2, kalkanVurus2: 2, kalkanVurus3: 2, kalkanVurus4: 2, kalkanKirilma: 2, atisIsik: 3, atisSu: 3, isinUv: 2, isinEmme: 2, atisPlazma: 3, atisKure: 3, atisBalon: 3, yumrukVurus: 2, timsahCik: 2, kopru: 2, su: 4, gem: 6, emerald: 4, heart: 3, yildiz: 5, damage: 3 };              // SFX3: aynı efektten aynı anda en çok (düşüş ıslığı 3)
   // SFX3: perde (playbackRate) aralıkları: kalın ↔ ince. Aralık, çağrıda ikinci bağımsız değişkenle ([en, en]) değiştirilebilir.
-  const PERDE = { bomba: [0.72, 1.35], bombaDus: [0.78, 1.32], hAtis: [0.88, 1.12], bossAtis: [0.88, 1.12],
+  const PERDE = { atisSu: [0.92, 1.08], atisIsik: [0.92, 1.08], atisBalon: [0.92, 1.1], atisPlazma: [0.92, 1.08], atisKure: [0.93, 1.07], atisYumruk: [0.92, 1.08], yumrukVurus: [0.9, 1.1], isinUv: [0.95, 1.05], isinEmme: [0.95, 1.05], // SES6
+    bomba: [0.72, 1.35], bombaDus: [0.78, 1.32], hAtis: [0.88, 1.12], bossAtis: [0.88, 1.12],
     firlat: [0.88, 1.12], buyu: [0.88, 1.12], yuvarlan: [0.88, 1.12], fitil: [0.88, 1.12], pickup: [0.98, 1.02],
     // SFX4: atışlar ve vuruşlar ±%10-12, ödül sesleri ±%5, büyük güçler ±%15
     fire: [0.89, 1.11], fireKinkin: [0.92, 1.08], fireVeryi: [0.92, 1.08], fireKornet: [0.92, 1.08], fireMark: [0.92, 1.08], fireKent: [0.92, 1.08],
@@ -527,6 +529,44 @@
     gurultu(b, { filtre: "bandpass", ff: 2600, ff1: 600, q: 0.7, sure: 0.5, gain: 0.16, t0: 0.05, yumusak: true });
   });
 
+  // SES6 (5 Aralık 2026, kullanıcı: "Atışlarda her zaman çeşitli ses efektleri olsun"): her araç silahının kendi 10 sürümlü
+  // ElevenLabs sesi (grup d, araca binince yüklenir). Dosya yüklenmemişse bu kısa sentez yedekleri çalar.
+  tanim("atisSu", 0.35, "sfx", (b) => {
+    gurultu(b, { filtre: "bandpass", ff: 1400, ff1: 600, q: 1.1, sure: 0.3, gain: 0.3, yumusak: true });
+    nota(b, { tur: "sine", f0: 420, f1: 220, sure: 0.18, gain: 0.16 });
+  });
+  tanim("atisIsik", 0.25, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 1300, f1: 2300, sure: 0.16, gain: 0.2, atak: 0.003 });
+    nota(b, { tur: "sine", f0: 2600, f1: 1900, sure: 0.12, gain: 0.08, t0: 0.03 });
+  });
+  tanim("atisBalon", 0.4, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 260, f1: 620, sure: 0.22, gain: 0.3, atak: 0.01 });
+    gurultu(b, { filtre: "lowpass", ff: 1200, ff1: 300, sure: 0.25, gain: 0.12, yumusak: true });
+  });
+  tanim("atisPlazma", 0.4, "sfx", (b) => {
+    nota(b, { tur: "square", f0: 700, f1: 160, sure: 0.3, gain: 0.12, atak: 0.003 });
+    nota(b, { tur: "sine", f0: 340, f1: 90, sure: 0.32, gain: 0.25 });
+  });
+  tanim("atisKure", 0.45, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 330, f1: 760, sure: 0.32, gain: 0.24, atak: 0.01 });
+    [1320, 1760].forEach((f, i) => nota(b, { tur: "triangle", f0: f, sure: 0.12, gain: 0.06, t0: 0.08 + i * 0.07 }));
+  });
+  tanim("atisYumruk", 0.45, "sfx", (b) => {
+    gurultu(b, { filtre: "bandpass", ff: 500, ff1: 1600, q: 0.9, sure: 0.38, gain: 0.28, yumusak: true });
+    nota(b, { tur: "sine", f0: 110, f1: 70, sure: 0.2, gain: 0.22 });
+  });
+  tanim("yumrukVurus", 0.6, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 170, f1: 45, sure: 0.5, gain: 0.48, atak: 0.003 });
+    gurultu(b, { filtre: "lowpass", ff: 1800, ff1: 200, sure: 0.45, gain: 0.3, yumusak: true });
+  });
+  tanim("isinUv", 0.25, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 880, f1: 940, sure: 0.22, gain: 0.14, atak: 0.02 });
+    nota(b, { tur: "sine", f0: 1760, sure: 0.2, gain: 0.05, atak: 0.02 });
+  });
+  tanim("isinEmme", 0.25, "sfx", (b) => {
+    gurultu(b, { filtre: "bandpass", ff: 500, ff1: 1500, q: 1.0, sure: 0.22, gain: 0.24, yumusak: true });
+  });
+
   // KLK2: kalkanlı elitin kalkanı her engellemede çatlar: kademe 1-4 çatlama artar, 5. engellemede kırılır (elit-hayalet.js elitKalkanSes).
   // Dosya yoksa bu sentez yedekleri çalar: metal/kristal tıngırtı + çatırtı; kademe arttıkça çatırtı çoğalır.
   [[1, 1760, 1], [2, 1480, 2], [3, 1180, 3], [4, 940, 4]].forEach(([kd, f, n]) => {
@@ -562,7 +602,8 @@
     bombaDus: 0.60, hAtis: 0.50, bossAtis: 0.65, // SFX3
     superEnerji: 0.60, superYildirim: 0.80, superYay: 0.60, superOk: 0.80, superKristal: 0.60, superKristalYagmur: 0.80, // SLH3 süper atış (kademe 3 daha gür)
     superSekme: 0.60, superSekmeBuyuk: 0.80, superSok: 0.65, superSokBuyuk: 0.90, superPatla: 0.60, superPatlaBuyuk: 0.85,
-    aracAtis: 0.85, aracVurus: 0.75, tankTop: 0.95, tankPatlama: 0.9, aracAlarm: 0.55, aracBin: 0.55, aracIn: 0.55, aracInfilak: 1.0, // ARC1
+    aracAtis: 0.85, aracVurus: 0.75, tankTop: 0.95, tankPatlama: 0.9, atisSu: 0.7, atisIsik: 0.6, atisBalon: 0.75, atisPlazma: 0.75, atisKure: 0.75, atisYumruk: 0.8, yumrukVurus: 0.9, isinUv: 0.45, isinEmme: 0.5, // SES6
+     aracAlarm: 0.55, aracBin: 0.55, aracIn: 0.55, aracInfilak: 1.0, // ARC1
   };
 
   // ---------- ElevenLabs dosyaları (www/sfx/oyun/<ad>-<n>.m4a; araclar/sfx_oyun.py, kayıt araclar/sfx-oyun-kayit.json) ----------
@@ -571,16 +612,18 @@
   const SES_DOSYALARI = {
     a: { click: 3, fire: 10, fireBaloncuk: 10, fireLazer: 10, fireYesil: 10, firePompali: 10, hit: 10, kill: 10, pickup: 10, damage: 10, gem: 10,
          bomba: 10, bombaDus: 10, hAtis: 10, simsek: 10, buz: 10 }, // SFX4: tekrar tekrar çalan her efekt 10 sürüm (click arayüz sesi: 3 kalır)
-    b: { toast: 2, emerald: 10, buy: 2, fireBazuka: 10, roket: 10, zirh: 12, zirhDus: 10, kalkanVurus1: 3, kalkanVurus2: 3, kalkanVurus3: 3, kalkanVurus4: 3, kalkanKirilma: 3, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10, tankTop: 4, tankPatlama: 4 }, // SFX3: atış sesleri 10'ar sürüm; ZIR2: zırh vuruşu 12
+    b: { toast: 2, emerald: 10, buy: 2, fireBazuka: 10, roket: 10, zirh: 12, zirhDus: 10, kalkanVurus1: 10, kalkanVurus2: 10, kalkanVurus3: 10, kalkanVurus4: 10, kalkanKirilma: 10, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10, tankTop: 12, tankPatlama: 12 }, // SFX3: atış sesleri 10'ar sürüm; ZIR2: zırh vuruşu 12
     c: { boss: 1, bossDie: 1, unlock: 1, heart: 10, levelUp: 1, win: 1, lose: 1, guc: 10, kasirga: 10, sifa: 10, gorunmez: 10,
          gok: 10, su: 10, kopru: 10, timsahCik: 10, timsahIsir: 10, yildiz: 10,
-         superEnerji: 1, superYildirim: 1, superYay: 1, superOk: 1, superKristal: 1, superKristalYagmur: 1, superSekme: 1, superSekmeBuyuk: 1,
-         superSok: 1, superSokBuyuk: 1, superPatla: 1, superPatlaBuyuk: 1,
-         aracRolanti: 1, aracYuru: 1, aracPalet: 1, aracPaletB: 1, aracAtis: 3, aracVurus: 2, aracAlarm: 1, aracBin: 1, aracIn: 1, aracInfilak: 2 }, // ARC1: tank (rölanti/yürüyüş döngüleri arac.js'te çalar); seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm
+         superEnerji: 10, superYildirim: 10, superYay: 10, superOk: 10, superKristal: 10, superKristalYagmur: 10, superSekme: 10, superSekmeBuyuk: 10,
+         superSok: 10, superSokBuyuk: 10, superPatla: 10, superPatlaBuyuk: 10, // SES6: süper atışlar da 10 sürüm
+         aracRolanti: 1, aracYuru: 1, aracPalet: 1, aracPaletB: 1, aracAtis: 10, aracVurus: 10, aracAlarm: 1, aracBin: 1, aracIn: 1, aracInfilak: 6 }, // ARC1: tank (rölanti/yürüyüş döngüleri arac.js'te çalar); seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm
   };
   // SLS1: silah sesleri (grup d): her silahın kendi 10 sürümü; genel yükleme sırasına GİRMEZ, silah seçilince (audio.silahHazirla) yüklenir
   SES_DOSYALARI.d = { fireKinkin: 10, fireVeryi: 10, fireKornet: 10, fireMark: 10, fireKent: 10, firePonko: 10, fireGul: 10, fireRani: 10,
-    fireBeti: 10, fireFanatik: 10, fireSilsen: 10, fireSercin: 10, fireYildiz: 10, fireEjder: 10, fireGokkusagi: 10 };
+    fireBeti: 10, fireFanatik: 10, fireSilsen: 10, fireSercin: 10, fireYildiz: 10, fireEjder: 10, fireGokkusagi: 10,
+    // SES6: araç silahları; araca binince (audio.aracSesHazirla) ya da ilk çalışta yüklenir
+    atisSu: 10, atisIsik: 10, atisBalon: 10, atisPlazma: 10, atisKure: 10, atisYumruk: 10, yumrukVurus: 10, isinUv: 10, isinEmme: 10 };
   // SES5 (4 Aralık 2026): kullanıcı "altın toplama efektleri, vuruş efektleri çok garip sesler çıkıyor" dedi. Bu adların 10 sürümü
   // birbirinden çok farklı tınılı (zil, üçgen, ksilofon, eski oyun bipi, cızırtılı pof); torba rastgele karıştırınca tuhaf duyuluyor.
   // Ölçümle (araclar/ses_secim.py: spektral merkez, gürültü düzlüğü) tonal, orta perdeli, birbirine benzeyen sürümler seçildi;
@@ -636,18 +679,37 @@
     return (silahYukleme[ad] = Promise.all(isler).then(() => true));
   }
 
+  // Bir adın çalınabilir sürüm numaraları (SES5 seçimi varsa yalnız onlar)
+  function surumleri(ad) {
+    const r = [];
+    for (let n = 1; n <= (DOSYA_SURUM[ad] || 0); n++) if (!SES_SECIM[ad] || SES_SECIM[ad].includes(n)) r.push(n);
+    return r;
+  }
+  const bosta = () => new Promise((r) => (typeof requestIdleCallback === "function" ? requestIdleCallback(r, { timeout: 150 }) : setTimeout(r, 0)));
+  // TAK1/SES6: ilk geçişte her sesin yalnız ILK_SURUM sürümü yüklenir (600+ dosyalık kuyruk oyunun ilk ~2 dakikasını
+  // meşgul ediyordu). Kalan sürümler o ses ilk kez çalınınca, sırayla ve boşta yüklenir; torba onları gelir gelmez katar.
+  const ILK_SURUM = 3;
+  const tamIstendi = Object.create(null);
+  let kalanZincir = Promise.resolve();
+  function tamYukle(ad) {
+    if (tamIstendi[ad]) return tamIstendi[ad];
+    const kalan = surumleri(ad).slice(ILK_SURUM);
+    return (tamIstendi[ad] = (kalanZincir = kalanZincir.then(async () => {
+      for (const n of kalan) { await dosyaYukle(ad, n); await bosta(); }
+    })));
+  }
   // Sıralı yükleme (aynı anda tek istek): önce a'nın 1. sürümleri, sonra 2., 3.; sonra b, sonra c.
   function dosyalariYukle() {
     if (dosyaYukleniyor) return dosyaYukleniyor;
     const sira = [];
     for (const g of ["a", "b", "c"]) {
-      const enCok = Math.max(...Object.values(SES_DOSYALARI[g])); // ZIR2: sürüm sayısı 3'ten büyük olabilir (zirh 12)
-      for (let n = 1; n <= enCok; n++) for (const ad of Object.keys(SES_DOSYALARI[g])) if (n <= SES_DOSYALARI[g][ad] && (!SES_SECIM[ad] || SES_SECIM[ad].includes(n))) sira.push([ad, n]);
+      const adlar = Object.keys(SES_DOSYALARI[g]), listeler = adlar.map((ad) => surumleri(ad).slice(0, ILK_SURUM));
+      for (let i = 0; i < ILK_SURUM; i++) adlar.forEach((ad, j) => { if (listeler[j][i]) sira.push([ad, listeler[j][i]]); });
     }
     dosyaYukleniyor = (async () => {
       for (const [ad, n] of sira) {
         await dosyaYukle(ad, n);
-        await new Promise((r) => (typeof requestIdleCallback === "function" ? requestIdleCallback(r, { timeout: 150 }) : setTimeout(r, 0)));
+        await bosta();
       }
     })();
     return dosyaYukleniyor;
@@ -710,6 +772,7 @@
     aktifSay[ad] = (aktifSay[ad] || 0) + 1;
     sonZaman[ad] = simdi;
     if (dSurum) dosyaSurumu(ad, true); // çalma kesinleşti: torbadan düş
+    if (!tamIstendi[ad] && !SES_DOSYALARI.d[ad] && (DOSYA_SURUM[ad] || 0) > ILK_SURUM) tamYukle(ad); // kalan sürümler
     sesSayaci++;
     let bitti = false;
     const bitir = () => {
@@ -732,7 +795,7 @@
     const eski = typeof audio[ad] === "function" ? audio[ad].bind(audio) : null;
     if (eski) ESKI[ad] = eski;
     if (ad.indexOf("fire") === 0 && ad !== "fire" && eskiFire && !ESKI[ad]) ESKI[ad] = eskiFire;
-    audio[ad] = function (carp, aralik) { return play(ad, SES_HACIM[ad] * (carp > 0 && carp < 1 ? carp : 1), Array.isArray(aralik) ? { aralik } : undefined); }; // carp: isteğe bağlı kısma (BAL2: art arda balon bombaları); aralik: SFX3 perde aralığı [en, en]
+    audio[ad] = function (carp, aralik) { if (SES_DOSYALARI.d[ad] && !silahYukleme[ad] && audio.ctx) silahYukle(ad); return play(ad, SES_HACIM[ad] * (carp > 0 && carp < 1 ? carp : 1), Array.isArray(aralik) ? { aralik } : undefined); }; // carp: isteğe bağlı kısma (BAL2: art arda balon bombaları); aralik: SFX3 perde aralığı [en, en]
   }
   // SLS1: silah anahtarı (envanter silahı ya da karakter anahtarı) → kendi ses kümesi. Karakterin ana silahı için oyun karakter anahtarını verir.
   const FIRE_VARYANT = {
@@ -754,6 +817,16 @@
     if (!ad) return Promise.resolve(false);
     if (!audio.ctx) { bekleyenSilah = ad; return Promise.resolve(false); } // ses bağlamı henüz yok (ilk dokunuştan önce): init sonrası yüklenir
     return silahYukle(ad);
+  };
+  // SES6: araç silahı → kendi ses kümesi (tank topu tankTop; bilinmeyen silah eski aracAtis)
+  const ARAC_SILAH_SES = { top: "tankTop", su: "atisSu", isik: "atisIsik", balon: "atisBalon", plazma: "atisPlazma", kure: "atisKure",
+    yumruk: "atisYumruk", uv: "isinUv", emme: "isinEmme" };
+  audio.aracSilahSesAdi = (silah) => ARAC_SILAH_SES[silah] || "aracAtis";
+  audio.aracSesHazirla = function (silah) {
+    const adlar = [audio.aracSilahSesAdi(silah)];
+    if (silah === "yumruk") adlar.push("yumrukVurus");
+    if (!audio.ctx) return Promise.resolve(false);
+    return Promise.all(adlar.map((ad) => (SES_DOSYALARI.d[ad] ? silahYukle(ad) : tamYukle(ad)))).then(() => true); // tankTop genel kuyrukta: kalan sürümleri de
   };
   audio.silahSesAdi = (gunKey) => (gunKey && (FIRE_VARYANT[gunKey] || (SES_TARIFLERI[gunKey] ? gunKey : null))) || "fire";
 
@@ -824,7 +897,9 @@
   audio.sesAdlari = SES_ADLARI.slice();
   audio.sesAktif = (ad) => aktifSay[ad] || 0;                   // SFX3: o efektten çalan ses sayısı (sınama)
   audio.sesSayisi = () => sesSayaci;                            // SFX3: çalan toplam ses
-  audio.sesDosyalariYukle = dosyalariYukle;                     // sınama/önden yükleme: hepsi yüklenince çözülür
+  audio.sesDosyalariYukle = () => dosyalariYukle().then(() =>   // sınama/önden yükleme: bütün sürümler yüklenince çözülür
+    Promise.all(["a", "b", "c"].flatMap((g) => Object.keys(SES_DOSYALARI[g])).map(tamYukle)));
+  audio.sesIlkYukle = dosyalariYukle;                           // yalnız ilk geçiş (her sesin ILK_SURUM sürümü)
   audio.sesDosyaSurumu = dosyaSurumu;                           // (ad, tuket) -> sıradaki sürüm no (0: dosya yok)
   audio.sesDosyaSayisi = (ad) => (dosyaTampon[ad] ? Object.keys(dosyaTampon[ad]).length : 0);
   audio.sesDosyaTampon = (ad, n) => (dosyaTampon[ad] && dosyaTampon[ad][n]) || null;

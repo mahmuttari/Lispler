@@ -336,6 +336,7 @@ I18N.ar = {
   "🚪 Çıkış": "🚪 خروج",
   "🚪 Odadan Ayrıl": "🚪 مغادرة الغرفة",
   "🛂 {ulke} damgası!": "🛂 ختم {ulke}!",
+  "{ulke} hayaletlerden kurtuldu!": "تحرّرت {ulke} من الأشباح!",
   "🛂 Pasaport": "🛂 جواز السفر",
   "🛂 Ülkeyi geç, pasaportuna damga bas; arkadaşlarınla birlikte gez.": "🛂 اجتز الدولة واختم جواز سفرك؛ تجوّل مع أصدقائك.",
   "🛒 Mağaza": "🛒 المتجر",

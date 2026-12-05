@@ -336,6 +336,7 @@ I18N.en = {
   "🚪 Çıkış": "🚪 Sign Out",
   "🚪 Odadan Ayrıl": "🚪 Leave Room",
   "🛂 {ulke} damgası!": "🛂 {ulke} stamp!",
+  "{ulke} hayaletlerden kurtuldu!": "{ulke} is free of ghosts!",
   "🛂 Pasaport": "🛂 Passport",
   "🛂 Ülkeyi geç, pasaportuna damga bas; arkadaşlarınla birlikte gez.": "🛂 Clear a country to stamp your passport; tour together with friends.",
   "🛒 Mağaza": "🛒 Shop",

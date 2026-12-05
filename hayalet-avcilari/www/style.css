@@ -1881,6 +1881,21 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
   transform: rotate(var(--aci, 0deg)); animation: tur-damga-bas 0.35s ease-out both;
 }
 .tur-damga-kutu .damga-svg { display: block; transform: none; }
+/* ULK2: ülke kutlama kartı (resim + o ülkenin dilinde bravo + tek cümle; damga köşede) */
+.tur-kutlama-kart {
+  position: relative; width: min(80vw, 340px); padding: 10px 10px 14px; border-radius: 22px; background: #fff8e8;
+  box-shadow: 0 12px 34px rgba(0,0,0,0.55), inset 0 0 0 3px #ffd166; text-align: center; animation: tur-kart-ac 0.45s cubic-bezier(.2,1.4,.4,1) both;
+}
+.tur-kutlama-resim { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+.tur-kutlama-bravo {
+  margin-top: 6px; font-family: "Baloo 2", Nunito, sans-serif; font-weight: 800; font-size: clamp(28px, 9vw, 40px); line-height: 1.05;
+  color: #f59e0b; -webkit-text-stroke: 1.5px #7c2d12; paint-order: stroke fill; overflow-wrap: anywhere; animation: tur-bravo 0.6s 0.25s ease-out both;
+}
+.tur-kutlama-cumle { margin-top: 4px; color: #3b2a12; font-weight: 800; font-size: 16px; overflow-wrap: anywhere; }
+.tur-kutlama-damga { position: absolute; top: -14px; inset-inline-end: -14px; width: 96px; }
+.tur-kutlama-damga .tur-damga-kutu { width: 96px; padding: 6px; border-radius: 14px; animation-delay: 0.7s; }
+@keyframes tur-kart-ac { 0% { transform: scale(0.6) translateY(30px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes tur-bravo { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 .tur-gecis-kutu {
   width: min(88vw, 360px); padding: 16px 18px; border-radius: 20px; display: flex; flex-direction: column; gap: 8px;
   background: rgba(15, 10, 35, 0.92); border: 2px solid #ffd166; color: white; font-weight: 800; font-size: 18px;
@@ -1897,7 +1912,7 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 @keyframes tur-damga-bas { 0% { transform: rotate(var(--aci, 0deg)) scale(1.9); opacity: 0; } 70% { transform: rotate(var(--aci, 0deg)) scale(0.94); opacity: 1; } 100% { transform: rotate(var(--aci, 0deg)) scale(1); } }
 @keyframes tur-salla { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) {
-  .tur-damga-kutu, .tur-kart.salla { animation: none; }
+  .tur-damga-kutu, .tur-kart.salla, .tur-kutlama-kart, .tur-kutlama-bravo { animation: none; }
   .tur-ucak { animation: none; inset-inline-start: calc(50% - 14px); }
 }
 

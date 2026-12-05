@@ -271,7 +271,8 @@ try {
   await p.waitForFunction(() => typeof save.dunyaTuru.damgalar.FR === 'number', null, { timeout: 5000, polling: 20 });
   const g2 = await kopya(p, () => ({ fr: typeof save.dunyaTuru.damgalar.FR === 'number', elmas: save.elmas, level: game.level, toast: document.getElementById('toast').textContent }));
   const g2p = await perdeler();
-  await p.waitForTimeout(2000);
+  // ULK2: her ülkenin kutlama kartı var; kart TUR_KART_MS (2,8 sn) açık kalır, sonra uçak
+  await p.waitForTimeout(3000);
   const g3p = await perdeler();
   await p.waitForTimeout(1600);
   const g4 = await kopya(p, () => ({ level: game.level, tema: getTheme().name, toast: document.getElementById('toast').textContent, pgsBolum: _sahte.pgsBolum, acik: save.dunyaTuru.acik }));
@@ -283,8 +284,8 @@ try {
     assert.ok(g2.fr); assert.equal(g2.elmas, 13); assert.equal(g2.level, 6);
     assert.equal(g2.toast, '🛂 Fransa damgası! +3 💎'); assert.deepEqual(g2p, { damga: true, gecis: false });
   });
-  sina('1,8 sn sonra uçak geçişi perdesi', () => { assert.deepEqual(g3p, { damga: false, gecis: true }); });
-  sina('~3,3 sn sonra sıradaki ülke: bölüm 7 İtalya, tanıtım bildirimi, perdeler gizli, pgsBolum yok', () => {
+  sina('kutlama kartından (2,8 sn) sonra uçak geçişi perdesi', () => { assert.deepEqual(g3p, { damga: false, gecis: true }); });
+  sina('~4,6 sn sonra sıradaki ülke: bölüm 7 İtalya, tanıtım bildirimi, perdeler gizli, pgsBolum yok', () => {
     assert.deepEqual(g4, { level: 7, tema: 'İtalya', toast: '✈️ 7. İtalya — Kolezyum ve gondollu kanal iskelesi', pgsBolum: 0, acik: 7 });
     assert.deepEqual(g4p, { damga: false, gecis: false });
   });
@@ -317,7 +318,7 @@ try {
     startGame({ tur: true, ulke: 51 }); game.player.invuln = 1e9; game.bossDefeated = true; game.ghosts = [];
   });
   await p.waitForFunction(() => typeof save.dunyaTuru.damgalar.AR === 'number', null, { timeout: 5000, polling: 20 });
-  await p.waitForTimeout(2200);
+  await p.waitForTimeout(3200); // ULK2: kutlama kartı 2,8 sn
   const s = await kopya(p, () => {
     const r = { ar: typeof save.dunyaTuru.damgalar.AR === 'number', bitti: save.dunyaTuru.bitti, baslik: document.getElementById('gameover-title').textContent,
       reklam: _sahte.reklam.map((b) => b.kutlama), turBitti: game.turBitti, running: game.running,
@@ -357,13 +358,13 @@ try {
     save.dunyaTuru = { acik: 7, damgalar: {}, bitti: 0 };
     startGame({ tur: true, ulke: 6 }); game.player.invuln = 1e9;
     turUlkesiBitti();
-    await bekle(asama === 'ucak' ? TUR_BEKLE_MS + 300 : 300);
+    await bekle(asama === 'ucak' ? TUR_KART_MS + 300 : 300);
     const perde = document.getElementById(asama === 'ucak' ? 'tur-gecis' : 'tur-damga').classList.contains('active');
     pauseGame();
-    await bekle(TUR_BEKLE_MS + TUR_UCAK_MS + 600);
+    await bekle(TUR_KART_MS + TUR_UCAK_MS + 600);
     const durakta = game.level;
     resumeGame();
-    await bekle(TUR_BEKLE_MS + TUR_UCAK_MS + 600);
+    await bekle(TUR_KART_MS + TUR_UCAK_MS + 600);
     const r = { perde, durakta, devamda: game.level };
     endGame(false);
     return r;
@@ -383,7 +384,7 @@ try {
     window.nextLevel = () => { _sayac.sonraki++; return _asil.nextLevel(); };
     turUlkesiBitti(); turUlkesiBitti();
   });
-  await p.waitForTimeout(3700);
+  await p.waitForTimeout(4700); // kart 2,8 sn + uçak 1,5 sn
   const ik = await kopya(p, () => {
     const r = { ..._sayac, level: game.level };
     window.damgaBas = _asil.damgaBas; window.nextLevel = _asil.nextLevel;
@@ -462,7 +463,7 @@ try {
     caldi.length = 0;
     durumGeldi(bos(7, 1));
     const damgada = { perde: document.getElementById('tur-damga').classList.contains('active'), damgalar: Object.keys(save.dunyaTuru.damgalar) };
-    await bekle(TUR_BEKLE_MS + 300);
+    await bekle(TUR_KART_MS + 300);
     const ucakta = { perde: document.getElementById('tur-gecis').classList.contains('active'), muzik: muzik.kod };
     durumGeldi(bos(8));
     await bekle(300);

@@ -17,7 +17,7 @@ let _gorselOlayUlkeler = new Set(); // TAK1: bu olay grubunda yüklenen ülke ko
 // Resim gelene dek gorsel() null döner: çağıran bugünkü kod çizimi yedeğini çizer, gelince "gorsel-yuklendi" olayı
 // önbellekleri tazeler. Harita kurulumu resme bakmaz (boylar GORSEL_LISTESI'nden): belirlenim yüklemeden bağımsızdır.
 // Sınama/araç için window.GORSEL_HEPSI = true (sayfa betiklerinden önce) ya da gorselHepsiniYukle() eski "hepsi açılışta" yoludur.
-const _ULKE_TEMBEL = /^(?:pr-)?ulke-|^yapi-|^yuva-[a-z]{2}-\d|^hayalet-(?:normal|mini|atici)-[a-z]{2}$|^hayalet-(?:normal|atici)-[a-z]{2}-s[12]$|^hayalet-(?:normal|mini|atici)-[a-z]{2}-(?:kirp|aci)$|^boss-[A-Z]{2}-(?:kovala|bekle|kirp|aci|ofke)$|^elit-(?:kalkanli|isinlanan|bolunen|cagiran|atilgan|ayna|golge|sifaci)-[a-z]{2}$|^donati-[a-z]{2}-\d-/; // BYZ1: boss-<KOD>-<ifade> boss yüz ifadeleri; KAR2: elit-<tür>-<kod> ülke elitleri; YUV4: yuva-<kod küçük>-<1..4> ülkeye özel hayalet yuvaları; KAR1: hayalet-<tür>-<kod> ülke hayaletleri (MSH5: bot-<kod> resimleri kaldırıldı; bot yalnız Meshy)
+const _ULKE_TEMBEL = /^(?:pr-)?ulke-|^kutlama-[A-Z]{2}$|^yapi-|^yuva-[a-z]{2}-\d|^hayalet-(?:normal|mini|atici)-[a-z]{2}$|^hayalet-(?:normal|atici)-[a-z]{2}-s[12]$|^hayalet-(?:normal|mini|atici)-[a-z]{2}-(?:kirp|aci)$|^boss-[A-Z]{2}-(?:kovala|bekle|kirp|aci|ofke)$|^elit-(?:kalkanli|isinlanan|bolunen|cagiran|atilgan|ayna|golge|sifaci)-[a-z]{2}$|^donati-[a-z]{2}-\d-/; // ULK2: kutlama-<KOD> ülke kutlama kartı; BYZ1: boss-<KOD>-<ifade> boss yüz ifadeleri; KAR2: elit-<tür>-<kod> ülke elitleri; YUV4: yuva-<kod küçük>-<1..4> ülkeye özel hayalet yuvaları; KAR1: hayalet-<tür>-<kod> ülke hayaletleri (MSH5: bot-<kod> resimleri kaldırıldı; bot yalnız Meshy)
 const _ULKE_EN_COK = 3;
 let _ulkeDizin = null;       // ülke kodu → [anahtar…] (GORSEL_LISTESI'nden, ilk istekte kurulur)
 const _ulkeYuklu = [];       // bellekteki ülke kodları, en son istenen sonda
@@ -629,7 +629,9 @@ function canliOnizlemeCiz(o, an, hareketsiz = false) {
 
 function canliOnizlemeDongu(an) {
   _onizlemeRaf = 0;
-  if (an - _onizlemeSonKare >= 1000 / 30 - 1) { // ~30 kare/sn üst sınır
+  // TAK1: oyun sürerken menü önizlemeleri görünmez; offsetParent denetimi her karede yerleşim (layout) hesaplatıyordu
+  const oyunda = typeof game !== "undefined" && game && game.running && !game.paused;
+  if (!oyunda && an - _onizlemeSonKare >= 1000 / 30 - 1) { // ~30 kare/sn üst sınır
     _onizlemeSonKare = an;
     for (let i = _onizlemeler.length - 1; i >= 0; i--) {
       const o = _onizlemeler[i];

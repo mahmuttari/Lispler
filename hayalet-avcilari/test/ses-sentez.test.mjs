@@ -36,6 +36,7 @@ const BEKLENEN = {
   fireBeti: 0.12, fireFanatik: 0.07, fireSilsen: 0.14, fireSercin: 0.12, fireYildiz: 0.16, fireEjder: 0.22, fireGokkusagi: 0.18,
   aracAtis: 0.45, aracVurus: 0.35, tankTop: 0.9, tankPatlama: 1.1, // TNK1
    aracAlarm: 0.50, aracBin: 0.25, aracIn: 0.25, aracInfilak: 1.6, // ARC1
+  atisSu: 0.35, atisIsik: 0.25, atisBalon: 0.4, atisPlazma: 0.4, atisKure: 0.45, atisYumruk: 0.45, yumrukVurus: 0.6, isinUv: 0.25, isinEmme: 0.25, // SES6 araç silahları
 };
 
 const sonuclar = [];

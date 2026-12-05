@@ -5704,7 +5704,7 @@
   },
   "superEnerji": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superEnerji-1.m4a",
@@ -5717,14 +5717,160 @@
       "rms_db": -18.3,
       "bas_sessizlik_ms": 0.9,
       "baskin_hz": 33,
-      "bayt": 7749
+      "bayt": 7749,
+      "merkez_hz": 6493,
+      "duzluk": 0.069
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superEnerji-2.m4a",
+     "istem": "a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot, slightly higher pitched and tighter",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.735,
+      "rms_db": -17.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 27,
+      "bayt": 7739,
+      "merkez_hz": 6779,
+      "duzluk": 0.062
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superEnerji-3.m4a",
+     "istem": "a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot, slightly deeper and rounder",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.761,
+      "rms_db": -18.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 42,
+      "bayt": 7830,
+      "merkez_hz": 6003,
+      "duzluk": 0.054
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superEnerji-4.m4a",
+     "istem": "a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot, with a shorter, drier tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.726,
+      "rms_db": -18.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 33,
+      "bayt": 7864,
+      "merkez_hz": 6414,
+      "duzluk": 0.047
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superEnerji-5.m4a",
+     "istem": "a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot, with a longer soft echo tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.711,
+      "rms_db": -19.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 28,
+      "bayt": 7825,
+      "merkez_hz": 6940,
+      "duzluk": 0.071
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superEnerji-6.m4a",
+     "istem": "a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot, with a punchier, sharper attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.695,
+      "rms_db": -18.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 31,
+      "bayt": 7823,
+      "merkez_hz": 5883,
+      "duzluk": 0.054
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superEnerji-7.m4a",
+     "istem": "a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot, with a softer, rounded attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.722,
+      "rms_db": -17.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 43,
+      "bayt": 7814,
+      "merkez_hz": 6631,
+      "duzluk": 0.067
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superEnerji-8.m4a",
+     "istem": "a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot, with a little metallic ring in the tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.724,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 42,
+      "bayt": 7802,
+      "merkez_hz": 6785,
+      "duzluk": 0.059
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superEnerji-9.m4a",
+     "istem": "a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot, with a light crackle in the tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.721,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 36,
+      "bayt": 7731,
+      "merkez_hz": 6523,
+      "duzluk": 0.061
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superEnerji-10.m4a",
+     "istem": "a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot, closer and more intimate",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.726,
+      "rms_db": -18.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 60,
+      "bayt": 7824,
+      "merkez_hz": 6392,
+      "duzluk": 0.059
      }
     }
    ]
   },
   "superYildirim": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superYildirim-1.m4a",
@@ -5737,14 +5883,160 @@
       "rms_db": -17.2,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 19,
-      "bayt": 10074
+      "bayt": 10074,
+      "merkez_hz": 4384,
+      "duzluk": 0.046
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYildirim-2.m4a",
+     "istem": "a huge thunder crack with a loud electric zap and rolling boom, mighty lightning special attack, slightly higher pitched and tighter",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.753,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 47,
+      "bayt": 10153,
+      "merkez_hz": 5133,
+      "duzluk": 0.045
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYildirim-3.m4a",
+     "istem": "a huge thunder crack with a loud electric zap and rolling boom, mighty lightning special attack, slightly deeper and rounder",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.654,
+      "rms_db": -20.8,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 34,
+      "bayt": 10264,
+      "merkez_hz": 1419,
+      "duzluk": 0.011
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYildirim-4.m4a",
+     "istem": "a huge thunder crack with a loud electric zap and rolling boom, mighty lightning special attack, with a shorter, drier tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.741,
+      "rms_db": -18.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 24,
+      "bayt": 10264,
+      "merkez_hz": 4060,
+      "duzluk": 0.033
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYildirim-5.m4a",
+     "istem": "a huge thunder crack with a loud electric zap and rolling boom, mighty lightning special attack, with a longer soft echo tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.711,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 112,
+      "bayt": 10084,
+      "merkez_hz": 1577,
+      "duzluk": 0.009
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYildirim-6.m4a",
+     "istem": "a huge thunder crack with a loud electric zap and rolling boom, mighty lightning special attack, with a punchier, sharper attack",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.699,
+      "rms_db": -16.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 29,
+      "bayt": 10038,
+      "merkez_hz": 2441,
+      "duzluk": 0.019
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYildirim-7.m4a",
+     "istem": "a huge thunder crack with a loud electric zap and rolling boom, mighty lightning special attack, with a softer, rounded attack",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.732,
+      "rms_db": -17.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 34,
+      "bayt": 10025,
+      "merkez_hz": 2130,
+      "duzluk": 0.016
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYildirim-8.m4a",
+     "istem": "a huge thunder crack with a loud electric zap and rolling boom, mighty lightning special attack, with a little metallic ring in the tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.676,
+      "rms_db": -17.6,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 13,
+      "bayt": 10293,
+      "merkez_hz": 5032,
+      "duzluk": 0.039
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYildirim-9.m4a",
+     "istem": "a huge thunder crack with a loud electric zap and rolling boom, mighty lightning special attack, with a light crackle in the tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.771,
+      "rms_db": -16.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 26,
+      "bayt": 10120,
+      "merkez_hz": 3890,
+      "duzluk": 0.033
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYildirim-10.m4a",
+     "istem": "a huge thunder crack with a loud electric zap and rolling boom, mighty lightning special attack, closer and more intimate",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.73,
+      "rms_db": -18.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 26,
+      "bayt": 10289,
+      "merkez_hz": 3881,
+      "duzluk": 0.035
      }
     }
    ]
   },
   "superYay": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superYay-1.m4a",
@@ -5757,14 +6049,160 @@
       "rms_db": -22.2,
       "bas_sessizlik_ms": 0.2,
       "baskin_hz": 1014,
-      "bayt": 7837
+      "bayt": 7837,
+      "merkez_hz": 1969,
+      "duzluk": 0.019
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYay-2.m4a",
+     "istem": "a bow string twang with a fast whistling arrow whoosh, strong special arrow shot, slightly higher pitched and tighter",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.744,
+      "rms_db": -18.1,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 1226,
+      "bayt": 7920,
+      "merkez_hz": 2762,
+      "duzluk": 0.026
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYay-3.m4a",
+     "istem": "a bow string twang with a fast whistling arrow whoosh, strong special arrow shot, slightly deeper and rounder",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.703,
+      "rms_db": -22.4,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 370,
+      "bayt": 7767,
+      "merkez_hz": 2728,
+      "duzluk": 0.057
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYay-4.m4a",
+     "istem": "a bow string twang with a fast whistling arrow whoosh, strong special arrow shot, with a shorter, drier tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.727,
+      "rms_db": -23.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 139,
+      "bayt": 7703,
+      "merkez_hz": 4660,
+      "duzluk": 0.069
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYay-5.m4a",
+     "istem": "a bow string twang with a fast whistling arrow whoosh, strong special arrow shot, with a longer soft echo tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.729,
+      "rms_db": -19.9,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1465,
+      "bayt": 7832,
+      "merkez_hz": 1917,
+      "duzluk": 0.015
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYay-6.m4a",
+     "istem": "a bow string twang with a fast whistling arrow whoosh, strong special arrow shot, with a punchier, sharper attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.778,
+      "rms_db": -22.2,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 835,
+      "bayt": 7871,
+      "merkez_hz": 2188,
+      "duzluk": 0.029
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYay-7.m4a",
+     "istem": "a bow string twang with a fast whistling arrow whoosh, strong special arrow shot, with a softer, rounded attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.683,
+      "rms_db": -20.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 867,
+      "bayt": 7656,
+      "merkez_hz": 2276,
+      "duzluk": 0.04
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYay-8.m4a",
+     "istem": "a bow string twang with a fast whistling arrow whoosh, strong special arrow shot, with a little metallic ring in the tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.768,
+      "rms_db": -19.9,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 548,
+      "bayt": 7865,
+      "merkez_hz": 3171,
+      "duzluk": 0.039
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYay-9.m4a",
+     "istem": "a bow string twang with a fast whistling arrow whoosh, strong special arrow shot, with a light crackle in the tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.714,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 1.2,
+      "baskin_hz": 369,
+      "bayt": 7770,
+      "merkez_hz": 2464,
+      "duzluk": 0.03
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superYay-10.m4a",
+     "istem": "a bow string twang with a fast whistling arrow whoosh, strong special arrow shot, closer and more intimate",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.702,
+      "rms_db": -16.7,
+      "bas_sessizlik_ms": 1.0,
+      "baskin_hz": 1600,
+      "bayt": 7886,
+      "merkez_hz": 2475,
+      "duzluk": 0.027
      }
     }
    ]
   },
   "superOk": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superOk-1.m4a",
@@ -5777,14 +6215,160 @@
       "rms_db": -26.0,
       "bas_sessizlik_ms": 0.3,
       "baskin_hz": 92,
-      "bayt": 10092
+      "bayt": 10092,
+      "merkez_hz": 2413,
+      "duzluk": 0.024
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superOk-2.m4a",
+     "istem": "a heavy powerful arrow release, deep twang and a long piercing whistle with an echoing thud, slightly higher pitched and tighter",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.655,
+      "rms_db": -22.7,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 55,
+      "bayt": 10365,
+      "merkez_hz": 1645,
+      "duzluk": 0.021
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superOk-3.m4a",
+     "istem": "a heavy powerful arrow release, deep twang and a long piercing whistle with an echoing thud, slightly deeper and rounder",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.716,
+      "rms_db": -23.8,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 81,
+      "bayt": 10345,
+      "merkez_hz": 3027,
+      "duzluk": 0.032
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superOk-4.m4a",
+     "istem": "a heavy powerful arrow release, deep twang and a long piercing whistle with an echoing thud, with a shorter, drier tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.763,
+      "rms_db": -25.9,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 42,
+      "bayt": 10388,
+      "merkez_hz": 2117,
+      "duzluk": 0.032
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superOk-5.m4a",
+     "istem": "a heavy powerful arrow release, deep twang and a long piercing whistle with an echoing thud, with a longer soft echo tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.705,
+      "rms_db": -25.1,
+      "bas_sessizlik_ms": 0.9,
+      "baskin_hz": 107,
+      "bayt": 10317,
+      "merkez_hz": 3993,
+      "duzluk": 0.039
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superOk-6.m4a",
+     "istem": "a heavy powerful arrow release, deep twang and a long piercing whistle with an echoing thud, with a punchier, sharper attack",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.691,
+      "rms_db": -15.5,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 733,
+      "bayt": 10097,
+      "merkez_hz": 1065,
+      "duzluk": 0.008
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superOk-7.m4a",
+     "istem": "a heavy powerful arrow release, deep twang and a long piercing whistle with an echoing thud, with a softer, rounded attack",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.715,
+      "rms_db": -14.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 2098,
+      "bayt": 10297,
+      "merkez_hz": 3503,
+      "duzluk": 0.034
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superOk-8.m4a",
+     "istem": "a heavy powerful arrow release, deep twang and a long piercing whistle with an echoing thud, with a little metallic ring in the tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.714,
+      "rms_db": -17.6,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1628,
+      "bayt": 10096,
+      "merkez_hz": 3090,
+      "duzluk": 0.027
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superOk-9.m4a",
+     "istem": "a heavy powerful arrow release, deep twang and a long piercing whistle with an echoing thud, with a light crackle in the tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.719,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 2487,
+      "bayt": 10320,
+      "merkez_hz": 3863,
+      "duzluk": 0.038
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superOk-10.m4a",
+     "istem": "a heavy powerful arrow release, deep twang and a long piercing whistle with an echoing thud, closer and more intimate",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.767,
+      "rms_db": -19.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1455,
+      "bayt": 10319,
+      "merkez_hz": 2575,
+      "duzluk": 0.034
      }
     }
    ]
   },
   "superKristal": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superKristal-1.m4a",
@@ -5797,15 +6381,161 @@
       "rms_db": -22.8,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 400,
-      "bayt": 7739
+      "bayt": 7739,
+      "merkez_hz": 4416,
+      "duzluk": 0.018
      },
      "yerel_duzeltme": "FFT süzgeci alt=250 üst=5500, yumuşak sıkıştırma 1.3"
+    },
+    {
+     "dosya": "sfx/oyun/superKristal-2.m4a",
+     "istem": "a magical crystal chime burst, glassy sparkling bell shimmer, special wand spell, slightly higher pitched and tighter",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.693,
+      "rms_db": -18.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 10304,
+      "bayt": 7781,
+      "merkez_hz": 10233,
+      "duzluk": 0.054
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristal-3.m4a",
+     "istem": "a magical crystal chime burst, glassy sparkling bell shimmer, special wand spell, slightly deeper and rounder",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.761,
+      "rms_db": -19.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 10106,
+      "bayt": 7805,
+      "merkez_hz": 8452,
+      "duzluk": 0.028
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristal-4.m4a",
+     "istem": "a magical crystal chime burst, glassy sparkling bell shimmer, special wand spell, with a shorter, drier tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.668,
+      "rms_db": -20.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 10635,
+      "bayt": 7789,
+      "merkez_hz": 8061,
+      "duzluk": 0.018
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristal-5.m4a",
+     "istem": "a magical crystal chime burst, glassy sparkling bell shimmer, special wand spell, with a longer soft echo tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.707,
+      "rms_db": -18.0,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 9740,
+      "bayt": 7816,
+      "merkez_hz": 9612,
+      "duzluk": 0.085
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristal-6.m4a",
+     "istem": "a magical crystal chime burst, glassy sparkling bell shimmer, special wand spell, with a punchier, sharper attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.725,
+      "rms_db": -21.7,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1768,
+      "bayt": 7760,
+      "merkez_hz": 7027,
+      "duzluk": 0.033
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristal-7.m4a",
+     "istem": "a magical crystal chime burst, glassy sparkling bell shimmer, special wand spell, with a softer, rounded attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.632,
+      "rms_db": -19.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 12541,
+      "bayt": 7783,
+      "merkez_hz": 9290,
+      "duzluk": 0.036
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristal-8.m4a",
+     "istem": "a magical crystal chime burst, glassy sparkling bell shimmer, special wand spell, with a little metallic ring in the tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.661,
+      "rms_db": -20.3,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 8152,
+      "bayt": 7778,
+      "merkez_hz": 11015,
+      "duzluk": 0.055
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristal-9.m4a",
+     "istem": "a magical crystal chime burst, glassy sparkling bell shimmer, special wand spell, with a light crackle in the tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.647,
+      "rms_db": -22.2,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 7452,
+      "bayt": 7796,
+      "merkez_hz": 8959,
+      "duzluk": 0.032
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristal-10.m4a",
+     "istem": "a magical crystal chime burst, glassy sparkling bell shimmer, special wand spell, closer and more intimate",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.726,
+      "rms_db": -23.9,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 10544,
+      "bayt": 7814,
+      "merkez_hz": 9239,
+      "duzluk": 0.05
+     }
     }
    ]
   },
   "superKristalYagmur": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superKristalYagmur-1.m4a",
@@ -5818,15 +6548,161 @@
       "rms_db": -22.0,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 4686,
-      "bayt": 10205
+      "bayt": 10205,
+      "merkez_hz": 4706,
+      "duzluk": 0.012
      },
      "yerel_duzeltme": "FFT süzgeci alt=250 üst=5500, yumuşak sıkıştırma 1.3"
+    },
+    {
+     "dosya": "sfx/oyun/superKristalYagmur-2.m4a",
+     "istem": "a cascade of crystal shards raining down, glassy tinkling bells and a bright magical swell, slightly higher pitched and tighter",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.654,
+      "rms_db": -20.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 7160,
+      "bayt": 10264,
+      "merkez_hz": 9527,
+      "duzluk": 0.052
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristalYagmur-3.m4a",
+     "istem": "a cascade of crystal shards raining down, glassy tinkling bells and a bright magical swell, slightly deeper and rounder",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.709,
+      "rms_db": -20.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 11708,
+      "bayt": 10302,
+      "merkez_hz": 10349,
+      "duzluk": 0.048
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristalYagmur-4.m4a",
+     "istem": "a cascade of crystal shards raining down, glassy tinkling bells and a bright magical swell, with a shorter, drier tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.666,
+      "rms_db": -21.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 7006,
+      "bayt": 10253,
+      "merkez_hz": 10038,
+      "duzluk": 0.049
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristalYagmur-5.m4a",
+     "istem": "a cascade of crystal shards raining down, glassy tinkling bells and a bright magical swell, with a longer soft echo tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.708,
+      "rms_db": -21.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 10395,
+      "bayt": 10288,
+      "merkez_hz": 11619,
+      "duzluk": 0.056
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristalYagmur-6.m4a",
+     "istem": "a cascade of crystal shards raining down, glassy tinkling bells and a bright magical swell, with a punchier, sharper attack",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.692,
+      "rms_db": -23.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 7557,
+      "bayt": 10323,
+      "merkez_hz": 9776,
+      "duzluk": 0.057
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristalYagmur-7.m4a",
+     "istem": "a cascade of crystal shards raining down, glassy tinkling bells and a bright magical swell, with a softer, rounded attack",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.672,
+      "rms_db": -22.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 8831,
+      "bayt": 10256,
+      "merkez_hz": 9185,
+      "duzluk": 0.03
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristalYagmur-8.m4a",
+     "istem": "a cascade of crystal shards raining down, glassy tinkling bells and a bright magical swell, with a little metallic ring in the tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.651,
+      "rms_db": -20.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 8815,
+      "bayt": 10261,
+      "merkez_hz": 10003,
+      "duzluk": 0.038
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristalYagmur-9.m4a",
+     "istem": "a cascade of crystal shards raining down, glassy tinkling bells and a bright magical swell, with a light crackle in the tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.678,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 6466,
+      "bayt": 10242,
+      "merkez_hz": 9165,
+      "duzluk": 0.051
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superKristalYagmur-10.m4a",
+     "istem": "a cascade of crystal shards raining down, glassy tinkling bells and a bright magical swell, closer and more intimate",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.645,
+      "rms_db": -19.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 8562,
+      "bayt": 10316,
+      "merkez_hz": 8307,
+      "duzluk": 0.033
+     }
     }
    ]
   },
   "superSekme": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superSekme-1.m4a",
@@ -5839,14 +6715,160 @@
       "rms_db": -25.4,
       "bas_sessizlik_ms": 0.2,
       "baskin_hz": 2433,
-      "bayt": 6827
+      "bayt": 6827,
+      "merkez_hz": 6608,
+      "duzluk": 0.041
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekme-2.m4a",
+     "istem": "a metallic ricochet ping bouncing off stone, bright whining boing and a tiny clink, slightly higher pitched and tighter",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.752,
+      "rms_db": -25.8,
+      "bas_sessizlik_ms": 0.6,
+      "baskin_hz": 2788,
+      "bayt": 6893,
+      "merkez_hz": 5828,
+      "duzluk": 0.097
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekme-3.m4a",
+     "istem": "a metallic ricochet ping bouncing off stone, bright whining boing and a tiny clink, slightly deeper and rounder",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.632,
+      "rms_db": -22.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1998,
+      "bayt": 7040,
+      "merkez_hz": 5673,
+      "duzluk": 0.048
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekme-4.m4a",
+     "istem": "a metallic ricochet ping bouncing off stone, bright whining boing and a tiny clink, with a shorter, drier tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.742,
+      "rms_db": -24.2,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 2413,
+      "bayt": 6933,
+      "merkez_hz": 5965,
+      "duzluk": 0.059
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekme-5.m4a",
+     "istem": "a metallic ricochet ping bouncing off stone, bright whining boing and a tiny clink, with a longer soft echo tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.704,
+      "rms_db": -20.7,
+      "bas_sessizlik_ms": 4.1,
+      "baskin_hz": 1645,
+      "bayt": 6935,
+      "merkez_hz": 1998,
+      "duzluk": 0.018
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekme-6.m4a",
+     "istem": "a metallic ricochet ping bouncing off stone, bright whining boing and a tiny clink, with a punchier, sharper attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.745,
+      "rms_db": -26.7,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1632,
+      "bayt": 6984,
+      "merkez_hz": 3907,
+      "duzluk": 0.027
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekme-7.m4a",
+     "istem": "a metallic ricochet ping bouncing off stone, bright whining boing and a tiny clink, with a softer, rounded attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.683,
+      "rms_db": -21.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 2145,
+      "bayt": 7004,
+      "merkez_hz": 3626,
+      "duzluk": 0.026
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekme-8.m4a",
+     "istem": "a metallic ricochet ping bouncing off stone, bright whining boing and a tiny clink, with a little metallic ring in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.651,
+      "rms_db": -21.9,
+      "bas_sessizlik_ms": 0.6,
+      "baskin_hz": 7199,
+      "bayt": 7017,
+      "merkez_hz": 7675,
+      "duzluk": 0.045
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekme-9.m4a",
+     "istem": "a metallic ricochet ping bouncing off stone, bright whining boing and a tiny clink, with a light crackle in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.693,
+      "rms_db": -21.5,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1643,
+      "bayt": 6861,
+      "merkez_hz": 1954,
+      "duzluk": 0.008
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekme-10.m4a",
+     "istem": "a metallic ricochet ping bouncing off stone, bright whining boing and a tiny clink, closer and more intimate",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.694,
+      "rms_db": -17.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1259,
+      "bayt": 6943,
+      "merkez_hz": 1610,
+      "duzluk": 0.005
      }
     }
    ]
   },
   "superSekmeBuyuk": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superSekmeBuyuk-1.m4a",
@@ -5859,14 +6881,160 @@
       "rms_db": -18.2,
       "bas_sessizlik_ms": 0.2,
       "baskin_hz": 1416,
-      "bayt": 9326
+      "bayt": 9326,
+      "merkez_hz": 1998,
+      "duzluk": 0.013
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekmeBuyuk-2.m4a",
+     "istem": "a loud double ricochet, long whining ping bouncing twice with a metallic ring and a whoosh, slightly higher pitched and tighter",
+     "uretilen_sure": 1.3,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.733,
+      "rms_db": -22.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1317,
+      "bayt": 9375,
+      "merkez_hz": 2167,
+      "duzluk": 0.01
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekmeBuyuk-3.m4a",
+     "istem": "a loud double ricochet, long whining ping bouncing twice with a metallic ring and a whoosh, slightly deeper and rounder",
+     "uretilen_sure": 1.3,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.722,
+      "rms_db": -17.8,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 1305,
+      "bayt": 9385,
+      "merkez_hz": 2180,
+      "duzluk": 0.013
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekmeBuyuk-4.m4a",
+     "istem": "a loud double ricochet, long whining ping bouncing twice with a metallic ring and a whoosh, with a shorter, drier tail",
+     "uretilen_sure": 1.3,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.692,
+      "rms_db": -21.8,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 881,
+      "bayt": 9402,
+      "merkez_hz": 2481,
+      "duzluk": 0.017
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekmeBuyuk-5.m4a",
+     "istem": "a loud double ricochet, long whining ping bouncing twice with a metallic ring and a whoosh, with a longer soft echo tail",
+     "uretilen_sure": 1.3,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.759,
+      "rms_db": -20.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 998,
+      "bayt": 9323,
+      "merkez_hz": 2439,
+      "duzluk": 0.019
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekmeBuyuk-6.m4a",
+     "istem": "a loud double ricochet, long whining ping bouncing twice with a metallic ring and a whoosh, with a punchier, sharper attack",
+     "uretilen_sure": 1.3,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.704,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1031,
+      "bayt": 9325,
+      "merkez_hz": 2064,
+      "duzluk": 0.009
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekmeBuyuk-7.m4a",
+     "istem": "a loud double ricochet, long whining ping bouncing twice with a metallic ring and a whoosh, with a softer, rounded attack",
+     "uretilen_sure": 1.3,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.763,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 969,
+      "bayt": 9394,
+      "merkez_hz": 2157,
+      "duzluk": 0.016
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekmeBuyuk-8.m4a",
+     "istem": "a loud double ricochet, long whining ping bouncing twice with a metallic ring and a whoosh, with a little metallic ring in the tail",
+     "uretilen_sure": 1.3,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.75,
+      "rms_db": -18.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1522,
+      "bayt": 9321,
+      "merkez_hz": 2670,
+      "duzluk": 0.024
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekmeBuyuk-9.m4a",
+     "istem": "a loud double ricochet, long whining ping bouncing twice with a metallic ring and a whoosh, with a light crackle in the tail",
+     "uretilen_sure": 1.3,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.638,
+      "rms_db": -21.1,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 712,
+      "bayt": 9364,
+      "merkez_hz": 1871,
+      "duzluk": 0.008
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSekmeBuyuk-10.m4a",
+     "istem": "a loud double ricochet, long whining ping bouncing twice with a metallic ring and a whoosh, closer and more intimate",
+     "uretilen_sure": 1.3,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.022,
+      "tepe": 0.768,
+      "rms_db": -18.5,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1363,
+      "bayt": 9329,
+      "merkez_hz": 2149,
+      "duzluk": 0.014
      }
     }
    ]
   },
   "superSok": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superSok-1.m4a",
@@ -5879,14 +7047,160 @@
       "rms_db": -24.6,
       "bas_sessizlik_ms": 0.2,
       "baskin_hz": 31,
-      "bayt": 7775
+      "bayt": 7775,
+      "merkez_hz": 2878,
+      "duzluk": 0.046
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSok-2.m4a",
+     "istem": "a heavy hammer shockwave thump, deep ground impact with a rippling pressure wave, slightly higher pitched and tighter",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.699,
+      "rms_db": -22.1,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 46,
+      "bayt": 7803,
+      "merkez_hz": 2563,
+      "duzluk": 0.045
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSok-3.m4a",
+     "istem": "a heavy hammer shockwave thump, deep ground impact with a rippling pressure wave, slightly deeper and rounder",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.646,
+      "rms_db": -20.7,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 26,
+      "bayt": 7802,
+      "merkez_hz": 813,
+      "duzluk": 0.017
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSok-4.m4a",
+     "istem": "a heavy hammer shockwave thump, deep ground impact with a rippling pressure wave, with a shorter, drier tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.702,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 34,
+      "bayt": 7762,
+      "merkez_hz": 2104,
+      "duzluk": 0.044
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSok-5.m4a",
+     "istem": "a heavy hammer shockwave thump, deep ground impact with a rippling pressure wave, with a longer soft echo tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.689,
+      "rms_db": -21.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 37,
+      "bayt": 7803,
+      "merkez_hz": 1422,
+      "duzluk": 0.032
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSok-6.m4a",
+     "istem": "a heavy hammer shockwave thump, deep ground impact with a rippling pressure wave, with a punchier, sharper attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.69,
+      "rms_db": -16.9,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 27,
+      "bayt": 7767,
+      "merkez_hz": 786,
+      "duzluk": 0.019
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSok-7.m4a",
+     "istem": "a heavy hammer shockwave thump, deep ground impact with a rippling pressure wave, with a softer, rounded attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.701,
+      "rms_db": -21.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 30,
+      "bayt": 7721,
+      "merkez_hz": 4929,
+      "duzluk": 0.07
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSok-8.m4a",
+     "istem": "a heavy hammer shockwave thump, deep ground impact with a rippling pressure wave, with a little metallic ring in the tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.69,
+      "rms_db": -21.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 38,
+      "bayt": 7773,
+      "merkez_hz": 6270,
+      "duzluk": 0.044
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSok-9.m4a",
+     "istem": "a heavy hammer shockwave thump, deep ground impact with a rippling pressure wave, with a light crackle in the tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.699,
+      "rms_db": -23.5,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 54,
+      "bayt": 7793,
+      "merkez_hz": 5286,
+      "duzluk": 0.112
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSok-10.m4a",
+     "istem": "a heavy hammer shockwave thump, deep ground impact with a rippling pressure wave, closer and more intimate",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.702,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 27,
+      "bayt": 7787,
+      "merkez_hz": 1219,
+      "duzluk": 0.024
      }
     }
    ]
   },
   "superSokBuyuk": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superSokBuyuk-1.m4a",
@@ -5899,14 +7213,160 @@
       "rms_db": -15.6,
       "bas_sessizlik_ms": 1.0,
       "baskin_hz": 17,
-      "bayt": 11013
+      "bayt": 11013,
+      "merkez_hz": 107,
+      "duzluk": 0.002
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSokBuyuk-2.m4a",
+     "istem": "a massive earth shaking boom, giant shockwave blast with deep sub bass and rumbling debris, slightly higher pitched and tighter",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.691,
+      "rms_db": -13.9,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 20,
+      "bayt": 11023,
+      "merkez_hz": 112,
+      "duzluk": 0.002
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSokBuyuk-3.m4a",
+     "istem": "a massive earth shaking boom, giant shockwave blast with deep sub bass and rumbling debris, slightly deeper and rounder",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.708,
+      "rms_db": -15.3,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 44,
+      "bayt": 10996,
+      "merkez_hz": 103,
+      "duzluk": 0.002
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSokBuyuk-4.m4a",
+     "istem": "a massive earth shaking boom, giant shockwave blast with deep sub bass and rumbling debris, with a shorter, drier tail",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.694,
+      "rms_db": -14.0,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 18,
+      "bayt": 11044,
+      "merkez_hz": 143,
+      "duzluk": 0.003
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSokBuyuk-5.m4a",
+     "istem": "a massive earth shaking boom, giant shockwave blast with deep sub bass and rumbling debris, with a longer soft echo tail",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.702,
+      "rms_db": -14.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 22,
+      "bayt": 11005,
+      "merkez_hz": 138,
+      "duzluk": 0.003
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSokBuyuk-6.m4a",
+     "istem": "a massive earth shaking boom, giant shockwave blast with deep sub bass and rumbling debris, with a punchier, sharper attack",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.694,
+      "rms_db": -17.8,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 53,
+      "bayt": 10989,
+      "merkez_hz": 182,
+      "duzluk": 0.004
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSokBuyuk-7.m4a",
+     "istem": "a massive earth shaking boom, giant shockwave blast with deep sub bass and rumbling debris, with a softer, rounded attack",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.707,
+      "rms_db": -14.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 26,
+      "bayt": 11017,
+      "merkez_hz": 172,
+      "duzluk": 0.003
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSokBuyuk-8.m4a",
+     "istem": "a massive earth shaking boom, giant shockwave blast with deep sub bass and rumbling debris, with a little metallic ring in the tail",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.701,
+      "rms_db": -13.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 31,
+      "bayt": 11002,
+      "merkez_hz": 135,
+      "duzluk": 0.003
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSokBuyuk-9.m4a",
+     "istem": "a massive earth shaking boom, giant shockwave blast with deep sub bass and rumbling debris, with a light crackle in the tail",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.683,
+      "rms_db": -14.2,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 25,
+      "bayt": 11046,
+      "merkez_hz": 157,
+      "duzluk": 0.005
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superSokBuyuk-10.m4a",
+     "istem": "a massive earth shaking boom, giant shockwave blast with deep sub bass and rumbling debris, closer and more intimate",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.698,
+      "rms_db": -12.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 47,
+      "bayt": 11078,
+      "merkez_hz": 116,
+      "duzluk": 0.003
      }
     }
    ]
   },
   "superPatla": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superPatla-1.m4a",
@@ -5919,15 +7379,161 @@
       "rms_db": -20.2,
       "bas_sessizlik_ms": 0.6,
       "baskin_hz": 2961,
-      "bayt": 7753
+      "bayt": 7753,
+      "merkez_hz": 2999,
+      "duzluk": 0.006
      },
      "yerel_duzeltme": "FFT süzgeci alt=250 üst=5500, yumuşak sıkıştırma 1.3"
+    },
+    {
+     "dosya": "sfx/oyun/superPatla-2.m4a",
+     "istem": "a bright magical burst pop, sparkling little explosion with a bubbly whoosh, slightly higher pitched and tighter",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.734,
+      "rms_db": -20.5,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 1046,
+      "bayt": 7725,
+      "merkez_hz": 1736,
+      "duzluk": 0.022
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatla-3.m4a",
+     "istem": "a bright magical burst pop, sparkling little explosion with a bubbly whoosh, slightly deeper and rounder",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.74,
+      "rms_db": -18.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 14,
+      "bayt": 7672,
+      "merkez_hz": 4249,
+      "duzluk": 0.051
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatla-4.m4a",
+     "istem": "a bright magical burst pop, sparkling little explosion with a bubbly whoosh, with a shorter, drier tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.658,
+      "rms_db": -23.9,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 15,
+      "bayt": 7685,
+      "merkez_hz": 6840,
+      "duzluk": 0.071
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatla-5.m4a",
+     "istem": "a bright magical burst pop, sparkling little explosion with a bubbly whoosh, with a longer soft echo tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.698,
+      "rms_db": -26.7,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 1,
+      "bayt": 7718,
+      "merkez_hz": 6569,
+      "duzluk": 0.064
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatla-6.m4a",
+     "istem": "a bright magical burst pop, sparkling little explosion with a bubbly whoosh, with a punchier, sharper attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.772,
+      "rms_db": -23.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1040,
+      "bayt": 7714,
+      "merkez_hz": 7332,
+      "duzluk": 0.077
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatla-7.m4a",
+     "istem": "a bright magical burst pop, sparkling little explosion with a bubbly whoosh, with a softer, rounded attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.714,
+      "rms_db": -20.1,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 1175,
+      "bayt": 7796,
+      "merkez_hz": 5495,
+      "duzluk": 0.05
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatla-8.m4a",
+     "istem": "a bright magical burst pop, sparkling little explosion with a bubbly whoosh, with a little metallic ring in the tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.675,
+      "rms_db": -21.2,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1761,
+      "bayt": 7691,
+      "merkez_hz": 6521,
+      "duzluk": 0.057
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatla-9.m4a",
+     "istem": "a bright magical burst pop, sparkling little explosion with a bubbly whoosh, with a light crackle in the tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.731,
+      "rms_db": -20.4,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 21,
+      "bayt": 7734,
+      "merkez_hz": 4866,
+      "duzluk": 0.048
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatla-10.m4a",
+     "istem": "a bright magical burst pop, sparkling little explosion with a bubbly whoosh, closer and more intimate",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.813,
+      "tepe": 0.71,
+      "rms_db": -21.5,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 2358,
+      "bayt": 7805,
+      "merkez_hz": 3020,
+      "duzluk": 0.024
+     }
     }
    ]
   },
   "superPatlaBuyuk": {
    "grup": "c",
-   "surum_sayisi": 1,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/superPatlaBuyuk-1.m4a",
@@ -5940,7 +7546,153 @@
       "rms_db": -22.9,
       "bas_sessizlik_ms": 0.2,
       "baskin_hz": 77,
-      "bayt": 11024
+      "bayt": 11024,
+      "merkez_hz": 1147,
+      "duzluk": 0.012
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatlaBuyuk-2.m4a",
+     "istem": "a big firework style blast, powerful boom with crackling sparkles and a shimmering tail, slightly higher pitched and tighter",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.688,
+      "rms_db": -26.6,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 43,
+      "bayt": 11091,
+      "merkez_hz": 1595,
+      "duzluk": 0.015
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatlaBuyuk-3.m4a",
+     "istem": "a big firework style blast, powerful boom with crackling sparkles and a shimmering tail, slightly deeper and rounder",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.706,
+      "rms_db": -20.5,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 1,
+      "bayt": 10922,
+      "merkez_hz": 950,
+      "duzluk": 0.014
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatlaBuyuk-4.m4a",
+     "istem": "a big firework style blast, powerful boom with crackling sparkles and a shimmering tail, with a shorter, drier tail",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.733,
+      "rms_db": -26.2,
+      "bas_sessizlik_ms": 1.5,
+      "baskin_hz": 31,
+      "bayt": 11085,
+      "merkez_hz": 1235,
+      "duzluk": 0.012
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatlaBuyuk-5.m4a",
+     "istem": "a big firework style blast, powerful boom with crackling sparkles and a shimmering tail, with a longer soft echo tail",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.713,
+      "rms_db": -26.4,
+      "bas_sessizlik_ms": 1.0,
+      "baskin_hz": 118,
+      "bayt": 11048,
+      "merkez_hz": 1298,
+      "duzluk": 0.024
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatlaBuyuk-6.m4a",
+     "istem": "a big firework style blast, powerful boom with crackling sparkles and a shimmering tail, with a punchier, sharper attack",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.703,
+      "rms_db": -23.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 54,
+      "bayt": 11003,
+      "merkez_hz": 1023,
+      "duzluk": 0.01
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatlaBuyuk-7.m4a",
+     "istem": "a big firework style blast, powerful boom with crackling sparkles and a shimmering tail, with a softer, rounded attack",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.711,
+      "rms_db": -27.4,
+      "bas_sessizlik_ms": 2.0,
+      "baskin_hz": 22,
+      "bayt": 10985,
+      "merkez_hz": 918,
+      "duzluk": 0.006
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatlaBuyuk-8.m4a",
+     "istem": "a big firework style blast, powerful boom with crackling sparkles and a shimmering tail, with a little metallic ring in the tail",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.703,
+      "rms_db": -22.8,
+      "bas_sessizlik_ms": 0.8,
+      "baskin_hz": 28,
+      "bayt": 11064,
+      "merkez_hz": 1265,
+      "duzluk": 0.013
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatlaBuyuk-9.m4a",
+     "istem": "a big firework style blast, powerful boom with crackling sparkles and a shimmering tail, with a light crackle in the tail",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.704,
+      "rms_db": -27.5,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 90,
+      "bayt": 11099,
+      "merkez_hz": 1096,
+      "duzluk": 0.01
+     }
+    },
+    {
+     "dosya": "sfx/oyun/superPatlaBuyuk-10.m4a",
+     "istem": "a big firework style blast, powerful boom with crackling sparkles and a shimmering tail, closer and more intimate",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.2,
+     "olcum": {
+      "sure": 1.207,
+      "tepe": 0.701,
+      "rms_db": -26.6,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 263,
+      "bayt": 11109,
+      "merkez_hz": 1119,
+      "duzluk": 0.01
      }
     }
    ]
@@ -5987,7 +7739,7 @@
   },
   "aracAtis": {
    "grup": "b",
-   "surum_sayisi": 3,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/aracAtis-1.m4a",
@@ -6000,7 +7752,9 @@
       "rms_db": -17.6,
       "bas_sessizlik_ms": 0.6,
       "baskin_hz": 32,
-      "bayt": 6836
+      "bayt": 6836,
+      "merkez_hz": 132,
+      "duzluk": 0.004
      }
     },
     {
@@ -6014,7 +7768,9 @@
       "rms_db": -13.1,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 3488,
-      "bayt": 6836
+      "bayt": 6836,
+      "merkez_hz": 5598,
+      "duzluk": 0.037
      }
     },
     {
@@ -6028,14 +7784,128 @@
       "rms_db": -17.3,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 19,
-      "bayt": 6816
+      "bayt": 6816,
+      "merkez_hz": 557,
+      "duzluk": 0.007
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracAtis-4.m4a",
+     "istem": "a big cartoon tank cannon boom, deep thump and a short rolling echo, punchy, not violent, slightly higher pitched and tighter",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.705,
+      "rms_db": -18.5,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 63,
+      "bayt": 6837,
+      "merkez_hz": 289,
+      "duzluk": 0.008
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracAtis-5.m4a",
+     "istem": "a big cartoon tank cannon boom, deep thump and a short rolling echo, punchy, not violent, slightly deeper and rounder",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.684,
+      "rms_db": -19.3,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 29,
+      "bayt": 6985,
+      "merkez_hz": 169,
+      "duzluk": 0.004
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracAtis-6.m4a",
+     "istem": "a big cartoon tank cannon boom, deep thump and a short rolling echo, punchy, not violent, with a shorter, drier tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.691,
+      "rms_db": -19.3,
+      "bas_sessizlik_ms": 1.7,
+      "baskin_hz": 65,
+      "bayt": 7034,
+      "merkez_hz": 159,
+      "duzluk": 0.004
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracAtis-7.m4a",
+     "istem": "a big cartoon tank cannon boom, deep thump and a short rolling echo, punchy, not violent, with a longer soft echo tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.709,
+      "rms_db": -23.0,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 79,
+      "bayt": 6980,
+      "merkez_hz": 224,
+      "duzluk": 0.004
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracAtis-8.m4a",
+     "istem": "a big cartoon tank cannon boom, deep thump and a short rolling echo, punchy, not violent, with a punchier, sharper attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.693,
+      "rms_db": -15.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 7,
+      "bayt": 6837,
+      "merkez_hz": 161,
+      "duzluk": 0.005
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracAtis-9.m4a",
+     "istem": "a big cartoon tank cannon boom, deep thump and a short rolling echo, punchy, not violent, with a softer, rounded attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.695,
+      "rms_db": -17.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 33,
+      "bayt": 6957,
+      "merkez_hz": 274,
+      "duzluk": 0.005
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracAtis-10.m4a",
+     "istem": "a big cartoon tank cannon boom, deep thump and a short rolling echo, punchy, not violent, with a little metallic ring in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.7,
+     "olcum": {
+      "sure": 0.72,
+      "tepe": 0.675,
+      "rms_db": -17.9,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 35,
+      "bayt": 6813,
+      "merkez_hz": 187,
+      "duzluk": 0.005
      }
     }
    ]
   },
   "aracVurus": {
    "grup": "b",
-   "surum_sayisi": 2,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/aracVurus-1.m4a",
@@ -6048,7 +7918,9 @@
       "rms_db": -19.6,
       "bas_sessizlik_ms": 0.1,
       "baskin_hz": 352,
-      "bayt": 4497
+      "bayt": 4497,
+      "merkez_hz": 4070,
+      "duzluk": 0.044
      }
     },
     {
@@ -6062,7 +7934,137 @@
       "rms_db": -20.3,
       "bas_sessizlik_ms": 0.1,
       "baskin_hz": 1268,
-      "bayt": 4427
+      "bayt": 4427,
+      "merkez_hz": 1749,
+      "duzluk": 0.017
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracVurus-3.m4a",
+     "istem": "a metal clang on a tank armor plate, short ringing bonk, slightly higher pitched and tighter",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.76,
+      "rms_db": -19.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 404,
+      "bayt": 4530,
+      "merkez_hz": 4887,
+      "duzluk": 0.069
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracVurus-4.m4a",
+     "istem": "a metal clang on a tank armor plate, short ringing bonk, slightly deeper and rounder",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.775,
+      "rms_db": -19.3,
+      "bas_sessizlik_ms": 1.3,
+      "baskin_hz": 770,
+      "bayt": 4400,
+      "merkez_hz": 5024,
+      "duzluk": 0.055
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracVurus-5.m4a",
+     "istem": "a metal clang on a tank armor plate, short ringing bonk, with a shorter, drier tail",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.701,
+      "rms_db": -21.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 471,
+      "bayt": 4377,
+      "merkez_hz": 4372,
+      "duzluk": 0.061
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracVurus-6.m4a",
+     "istem": "a metal clang on a tank armor plate, short ringing bonk, with a longer soft echo tail",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.774,
+      "rms_db": -18.5,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 91,
+      "bayt": 4498,
+      "merkez_hz": 3802,
+      "duzluk": 0.04
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracVurus-7.m4a",
+     "istem": "a metal clang on a tank armor plate, short ringing bonk, with a punchier, sharper attack",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.664,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 524,
+      "bayt": 4531,
+      "merkez_hz": 4333,
+      "duzluk": 0.055
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracVurus-8.m4a",
+     "istem": "a metal clang on a tank armor plate, short ringing bonk, with a softer, rounded attack",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.69,
+      "rms_db": -21.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 450,
+      "bayt": 4606,
+      "merkez_hz": 3752,
+      "duzluk": 0.047
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracVurus-9.m4a",
+     "istem": "a metal clang on a tank armor plate, short ringing bonk, with a little metallic ring in the tail",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.751,
+      "rms_db": -20.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 746,
+      "bayt": 4446,
+      "merkez_hz": 4744,
+      "duzluk": 0.066
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracVurus-10.m4a",
+     "istem": "a metal clang on a tank armor plate, short ringing bonk, with a light crackle in the tail",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.4,
+     "olcum": {
+      "sure": 0.418,
+      "tepe": 0.646,
+      "rms_db": -20.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 435,
+      "bayt": 4543,
+      "merkez_hz": 4082,
+      "duzluk": 0.062
      }
     }
    ]
@@ -6129,7 +8131,7 @@
   },
   "aracInfilak": {
    "grup": "c",
-   "surum_sayisi": 2,
+   "surum_sayisi": 6,
    "surumler": [
     {
      "dosya": "sfx/oyun/aracInfilak-1.m4a",
@@ -6142,7 +8144,9 @@
       "rms_db": -18.1,
       "bas_sessizlik_ms": 0.1,
       "baskin_hz": 19,
-      "bayt": 25949
+      "bayt": 25949,
+      "merkez_hz": 2982,
+      "duzluk": 0.043
      }
     },
     {
@@ -6156,7 +8160,73 @@
       "rms_db": -18.9,
       "bas_sessizlik_ms": 0.1,
       "baskin_hz": 58,
-      "bayt": 25699
+      "bayt": 25699,
+      "merkez_hz": 4474,
+      "duzluk": 0.047
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracInfilak-3.m4a",
+     "istem": "a huge cartoon vehicle explosion, giant boom, rumbling fireball, metal debris clattering down and a long fading tail, slightly higher pitched and tighter",
+     "uretilen_sure": 3.5,
+     "en_cok_sure": 3.0,
+     "olcum": {
+      "sure": 3.019,
+      "tepe": 0.708,
+      "rms_db": -16.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 23,
+      "bayt": 25744,
+      "merkez_hz": 4733,
+      "duzluk": 0.056
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracInfilak-4.m4a",
+     "istem": "a huge cartoon vehicle explosion, giant boom, rumbling fireball, metal debris clattering down and a long fading tail, slightly deeper and rounder",
+     "uretilen_sure": 3.5,
+     "en_cok_sure": 3.0,
+     "olcum": {
+      "sure": 3.019,
+      "tepe": 0.751,
+      "rms_db": -15.9,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 35,
+      "bayt": 25698,
+      "merkez_hz": 2825,
+      "duzluk": 0.045
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracInfilak-5.m4a",
+     "istem": "a huge cartoon vehicle explosion, giant boom, rumbling fireball, metal debris clattering down and a long fading tail, with a shorter, drier tail",
+     "uretilen_sure": 3.5,
+     "en_cok_sure": 3.0,
+     "olcum": {
+      "sure": 3.019,
+      "tepe": 0.762,
+      "rms_db": -18.0,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 20,
+      "bayt": 25853,
+      "merkez_hz": 4140,
+      "duzluk": 0.083
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracInfilak-6.m4a",
+     "istem": "a huge cartoon vehicle explosion, giant boom, rumbling fireball, metal debris clattering down and a long fading tail, with a longer soft echo tail",
+     "uretilen_sure": 3.5,
+     "en_cok_sure": 3.0,
+     "olcum": {
+      "sure": 3.019,
+      "tepe": 0.709,
+      "rms_db": -18.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 20,
+      "bayt": 25971,
+      "merkez_hz": 4469,
+      "duzluk": 0.063
      }
     }
    ]
@@ -6203,7 +8273,7 @@
   },
   "kalkanVurus1": {
    "grup": "b",
-   "surum_sayisi": 3,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/kalkanVurus1-1.m4a",
@@ -6216,7 +8286,9 @@
       "rms_db": -27.2,
       "bas_sessizlik_ms": 1.3,
       "baskin_hz": 1985,
-      "bayt": 4891
+      "bayt": 4891,
+      "merkez_hz": 3116,
+      "duzluk": 0.038
      },
      "yerel_duzeltme": "FFT süzgeci alt=120 üst=3800, yumuşak sıkıştırma 1.5"
     },
@@ -6231,7 +8303,9 @@
       "rms_db": -13.4,
       "bas_sessizlik_ms": 0.1,
       "baskin_hz": 803,
-      "bayt": 4905
+      "bayt": 4905,
+      "merkez_hz": 1473,
+      "duzluk": 0.016
      }
     },
     {
@@ -6245,15 +8319,129 @@
       "rms_db": -24.3,
       "bas_sessizlik_ms": 0.4,
       "baskin_hz": 2610,
-      "bayt": 4864
+      "bayt": 4864,
+      "merkez_hz": 2698,
+      "duzluk": 0.03
      },
      "yerel_duzeltme": "FFT süzgeci alt=120 üst=3800, yumuşak sıkıştırma 1.5"
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus1-4.m4a",
+     "istem": "a small magic bolt hitting a wooden shield with a steel rim: a clear mid pitched metallic ting with one tiny hairline crack snap, tonal, not hissy, slightly higher pitched and tighter",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.658,
+      "rms_db": -26.6,
+      "bas_sessizlik_ms": 2.0,
+      "baskin_hz": 5999,
+      "bayt": 4904,
+      "merkez_hz": 6583,
+      "duzluk": 0.129
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus1-5.m4a",
+     "istem": "a small magic bolt hitting a wooden shield with a steel rim: a clear mid pitched metallic ting with one tiny hairline crack snap, tonal, not hissy, slightly deeper and rounder",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.685,
+      "rms_db": -31.0,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1150,
+      "bayt": 4942,
+      "merkez_hz": 6477,
+      "duzluk": 0.113
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus1-6.m4a",
+     "istem": "a small magic bolt hitting a wooden shield with a steel rim: a clear mid pitched metallic ting with one tiny hairline crack snap, tonal, not hissy, with a shorter, drier tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.701,
+      "rms_db": -26.5,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 50,
+      "bayt": 4994,
+      "merkez_hz": 6646,
+      "duzluk": 0.115
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus1-7.m4a",
+     "istem": "a small magic bolt hitting a wooden shield with a steel rim: a clear mid pitched metallic ting with one tiny hairline crack snap, tonal, not hissy, with a longer soft echo tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.675,
+      "rms_db": -26.6,
+      "bas_sessizlik_ms": 3.7,
+      "baskin_hz": 2771,
+      "bayt": 4874,
+      "merkez_hz": 6879,
+      "duzluk": 0.144
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus1-8.m4a",
+     "istem": "a small magic bolt hitting a wooden shield with a steel rim: a clear mid pitched metallic ting with one tiny hairline crack snap, tonal, not hissy, with a punchier, sharper attack",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.667,
+      "rms_db": -20.5,
+      "bas_sessizlik_ms": 4.8,
+      "baskin_hz": 13,
+      "bayt": 4928,
+      "merkez_hz": 5716,
+      "duzluk": 0.083
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus1-9.m4a",
+     "istem": "a small magic bolt hitting a wooden shield with a steel rim: a clear mid pitched metallic ting with one tiny hairline crack snap, tonal, not hissy, with a softer, rounded attack",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.71,
+      "rms_db": -26.7,
+      "bas_sessizlik_ms": 3.5,
+      "baskin_hz": 1574,
+      "bayt": 4983,
+      "merkez_hz": 4805,
+      "duzluk": 0.096
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus1-10.m4a",
+     "istem": "a small magic bolt hitting a wooden shield with a steel rim: a clear mid pitched metallic ting with one tiny hairline crack snap, tonal, not hissy, with a little metallic ring in the tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.464,
+      "tepe": 0.706,
+      "rms_db": -27.7,
+      "bas_sessizlik_ms": 0.9,
+      "baskin_hz": 9867,
+      "bayt": 4942,
+      "merkez_hz": 8555,
+      "duzluk": 0.2
+     }
     }
    ]
   },
   "kalkanVurus2": {
    "grup": "b",
-   "surum_sayisi": 3,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/kalkanVurus2-1.m4a",
@@ -6266,7 +8454,9 @@
       "rms_db": -22.5,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 1456,
-      "bayt": 5231
+      "bayt": 5231,
+      "merkez_hz": 2556,
+      "duzluk": 0.023
      }
     },
     {
@@ -6280,7 +8470,9 @@
       "rms_db": -24.6,
       "bas_sessizlik_ms": 0.2,
       "baskin_hz": 1517,
-      "bayt": 5377
+      "bayt": 5377,
+      "merkez_hz": 2249,
+      "duzluk": 0.016
      },
      "yerel_duzeltme": "FFT süzgeci alt=120 üst=3800, yumuşak sıkıştırma 1.5"
     },
@@ -6295,14 +8487,128 @@
       "rms_db": -20.4,
       "bas_sessizlik_ms": 0.2,
       "baskin_hz": 623,
-      "bayt": 5290
+      "bayt": 5290,
+      "merkez_hz": 1656,
+      "duzluk": 0.015
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus2-4.m4a",
+     "istem": "a metal shield hit with a ringing tink and two quick crackling snaps of wood splitting, slightly higher pitched and tighter",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.655,
+      "rms_db": -25.0,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 100,
+      "bayt": 5390,
+      "merkez_hz": 7537,
+      "duzluk": 0.051
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus2-5.m4a",
+     "istem": "a metal shield hit with a ringing tink and two quick crackling snaps of wood splitting, slightly deeper and rounder",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.691,
+      "rms_db": -21.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 6,
+      "bayt": 5301,
+      "merkez_hz": 2354,
+      "duzluk": 0.02
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus2-6.m4a",
+     "istem": "a metal shield hit with a ringing tink and two quick crackling snaps of wood splitting, with a shorter, drier tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.691,
+      "rms_db": -24.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1406,
+      "bayt": 5260,
+      "merkez_hz": 2318,
+      "duzluk": 0.027
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus2-7.m4a",
+     "istem": "a metal shield hit with a ringing tink and two quick crackling snaps of wood splitting, with a longer soft echo tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.757,
+      "rms_db": -19.9,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 108,
+      "bayt": 5330,
+      "merkez_hz": 3566,
+      "duzluk": 0.084
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus2-8.m4a",
+     "istem": "a metal shield hit with a ringing tink and two quick crackling snaps of wood splitting, with a punchier, sharper attack",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.69,
+      "rms_db": -24.4,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 37,
+      "bayt": 5401,
+      "merkez_hz": 2715,
+      "duzluk": 0.042
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus2-9.m4a",
+     "istem": "a metal shield hit with a ringing tink and two quick crackling snaps of wood splitting, with a softer, rounded attack",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.655,
+      "rms_db": -20.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 321,
+      "bayt": 5389,
+      "merkez_hz": 2395,
+      "duzluk": 0.035
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus2-10.m4a",
+     "istem": "a metal shield hit with a ringing tink and two quick crackling snaps of wood splitting, with a little metallic ring in the tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.675,
+      "rms_db": -22.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2680,
+      "bayt": 5250,
+      "merkez_hz": 6429,
+      "duzluk": 0.041
      }
     }
    ]
   },
   "kalkanVurus3": {
    "grup": "b",
-   "surum_sayisi": 3,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/kalkanVurus3-1.m4a",
@@ -6315,7 +8621,9 @@
       "rms_db": -20.2,
       "bas_sessizlik_ms": 0.9,
       "baskin_hz": 36,
-      "bayt": 5805
+      "bayt": 5805,
+      "merkez_hz": 2978,
+      "duzluk": 0.077
      }
     },
     {
@@ -6329,7 +8637,9 @@
       "rms_db": -20.9,
       "bas_sessizlik_ms": 3.7,
       "baskin_hz": 144,
-      "bayt": 5655
+      "bayt": 5655,
+      "merkez_hz": 2031,
+      "duzluk": 0.013
      },
      "yerel_duzeltme": "FFT süzgeci alt=100 üst=4200, yumuşak sıkıştırma 1.5"
     },
@@ -6344,14 +8654,128 @@
       "rms_db": -19.8,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 540,
-      "bayt": 5633
+      "bayt": 5633,
+      "merkez_hz": 1556,
+      "duzluk": 0.028
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus3-4.m4a",
+     "istem": "a heavy hit on a badly cracked wooden shield: dull metal clank with a loud crunchy splintering wood crack, slightly higher pitched and tighter",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.769,
+      "rms_db": -19.0,
+      "bas_sessizlik_ms": 4.7,
+      "baskin_hz": 50,
+      "bayt": 5711,
+      "merkez_hz": 3778,
+      "duzluk": 0.07
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus3-5.m4a",
+     "istem": "a heavy hit on a badly cracked wooden shield: dull metal clank with a loud crunchy splintering wood crack, slightly deeper and rounder",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.772,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 5.1,
+      "baskin_hz": 43,
+      "bayt": 5664,
+      "merkez_hz": 3393,
+      "duzluk": 0.054
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus3-6.m4a",
+     "istem": "a heavy hit on a badly cracked wooden shield: dull metal clank with a loud crunchy splintering wood crack, with a shorter, drier tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.743,
+      "rms_db": -19.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 52,
+      "bayt": 5748,
+      "merkez_hz": 3447,
+      "duzluk": 0.059
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus3-7.m4a",
+     "istem": "a heavy hit on a badly cracked wooden shield: dull metal clank with a loud crunchy splintering wood crack, with a longer soft echo tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.691,
+      "rms_db": -18.3,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 54,
+      "bayt": 5719,
+      "merkez_hz": 2371,
+      "duzluk": 0.047
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus3-8.m4a",
+     "istem": "a heavy hit on a badly cracked wooden shield: dull metal clank with a loud crunchy splintering wood crack, with a punchier, sharper attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.779,
+      "rms_db": -15.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 47,
+      "bayt": 5774,
+      "merkez_hz": 3040,
+      "duzluk": 0.05
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus3-9.m4a",
+     "istem": "a heavy hit on a badly cracked wooden shield: dull metal clank with a loud crunchy splintering wood crack, with a softer, rounded attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.749,
+      "rms_db": -19.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 56,
+      "bayt": 5754,
+      "merkez_hz": 4597,
+      "duzluk": 0.061
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus3-10.m4a",
+     "istem": "a heavy hit on a badly cracked wooden shield: dull metal clank with a loud crunchy splintering wood crack, with a little metallic ring in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.55,
+     "olcum": {
+      "sure": 0.557,
+      "tepe": 0.708,
+      "rms_db": -18.9,
+      "bas_sessizlik_ms": 4.6,
+      "baskin_hz": 38,
+      "bayt": 5803,
+      "merkez_hz": 3068,
+      "duzluk": 0.051
      }
     }
    ]
   },
   "kalkanVurus4": {
    "grup": "b",
-   "surum_sayisi": 3,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/kalkanVurus4-1.m4a",
@@ -6364,7 +8788,9 @@
       "rms_db": -23.1,
       "bas_sessizlik_ms": 1.7,
       "baskin_hz": 1246,
-      "bayt": 6633
+      "bayt": 6633,
+      "merkez_hz": 2723,
+      "duzluk": 0.022
      },
      "yerel_duzeltme": "FFT süzgeci alt=100 üst=4200, yumuşak sıkıştırma 1.5"
     },
@@ -6379,7 +8805,9 @@
       "rms_db": -20.9,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 158,
-      "bayt": 6475
+      "bayt": 6475,
+      "merkez_hz": 2060,
+      "duzluk": 0.011
      },
      "yerel_duzeltme": "FFT süzgeci alt=100 üst=4200, yumuşak sıkıştırma 1.5"
     },
@@ -6394,15 +8822,129 @@
       "rms_db": -22.1,
       "bas_sessizlik_ms": 1.6,
       "baskin_hz": 1941,
-      "bayt": 6878
+      "bayt": 6878,
+      "merkez_hz": 2766,
+      "duzluk": 0.026
      },
      "yerel_duzeltme": "FFT süzgeci alt=100 üst=4200, yumuşak sıkıştırma 1.5"
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus4-4.m4a",
+     "istem": "a shield about to fall apart hit once more: heavy crunch, several cracks, a creaking groan and loose pieces rattling, slightly higher pitched and tighter",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.762,
+      "rms_db": -23.9,
+      "bas_sessizlik_ms": 4.5,
+      "baskin_hz": 1441,
+      "bayt": 6384,
+      "merkez_hz": 5712,
+      "duzluk": 0.093
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus4-5.m4a",
+     "istem": "a shield about to fall apart hit once more: heavy crunch, several cracks, a creaking groan and loose pieces rattling, slightly deeper and rounder",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.756,
+      "rms_db": -24.2,
+      "bas_sessizlik_ms": 1.3,
+      "baskin_hz": 1343,
+      "bayt": 6432,
+      "merkez_hz": 4990,
+      "duzluk": 0.089
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus4-6.m4a",
+     "istem": "a shield about to fall apart hit once more: heavy crunch, several cracks, a creaking groan and loose pieces rattling, with a shorter, drier tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.704,
+      "rms_db": -26.0,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 1144,
+      "bayt": 6476,
+      "merkez_hz": 6486,
+      "duzluk": 0.167
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus4-7.m4a",
+     "istem": "a shield about to fall apart hit once more: heavy crunch, several cracks, a creaking groan and loose pieces rattling, with a longer soft echo tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.657,
+      "rms_db": -23.9,
+      "bas_sessizlik_ms": 3.8,
+      "baskin_hz": 1060,
+      "bayt": 6415,
+      "merkez_hz": 4780,
+      "duzluk": 0.071
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus4-8.m4a",
+     "istem": "a shield about to fall apart hit once more: heavy crunch, several cracks, a creaking groan and loose pieces rattling, with a punchier, sharper attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.779,
+      "rms_db": -23.9,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1352,
+      "bayt": 6561,
+      "merkez_hz": 6301,
+      "duzluk": 0.119
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus4-9.m4a",
+     "istem": "a shield about to fall apart hit once more: heavy crunch, several cracks, a creaking groan and loose pieces rattling, with a softer, rounded attack",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.773,
+      "rms_db": -24.1,
+      "bas_sessizlik_ms": 1.9,
+      "baskin_hz": 1132,
+      "bayt": 6551,
+      "merkez_hz": 5274,
+      "duzluk": 0.115
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanVurus4-10.m4a",
+     "istem": "a shield about to fall apart hit once more: heavy crunch, several cracks, a creaking groan and loose pieces rattling, with a little metallic ring in the tail",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.65,
+     "olcum": {
+      "sure": 0.65,
+      "tepe": 0.703,
+      "rms_db": -26.6,
+      "bas_sessizlik_ms": 3.5,
+      "baskin_hz": 1367,
+      "bayt": 6430,
+      "merkez_hz": 5402,
+      "duzluk": 0.051
+     }
     }
    ]
   },
   "kalkanKirilma": {
    "grup": "b",
-   "surum_sayisi": 3,
+   "surum_sayisi": 10,
    "surumler": [
     {
      "dosya": "sfx/oyun/kalkanKirilma-1.m4a",
@@ -6415,7 +8957,9 @@
       "rms_db": -20.3,
       "bas_sessizlik_ms": 0.1,
       "baskin_hz": 804,
-      "bayt": 10614
+      "bayt": 10614,
+      "merkez_hz": 1861,
+      "duzluk": 0.003
      },
      "yerel_duzeltme": "FFT süzgeci alt=100 üst=4200, yumuşak sıkıştırma 1.5"
     },
@@ -6430,7 +8974,9 @@
       "rms_db": -19.7,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 676,
-      "bayt": 10670
+      "bayt": 10670,
+      "merkez_hz": 1753,
+      "duzluk": 0.017
      }
     },
     {
@@ -6444,9 +8990,123 @@
       "rms_db": -20.5,
       "bas_sessizlik_ms": 0.0,
       "baskin_hz": 2874,
-      "bayt": 10623
+      "bayt": 10623,
+      "merkez_hz": 2871,
+      "duzluk": 0.013
      },
      "yerel_duzeltme": "FFT süzgeci alt=120 üst=3800, yumuşak sıkıştırma 1.5"
+    },
+    {
+     "dosya": "sfx/oyun/kalkanKirilma-4.m4a",
+     "istem": "a big wooden shield with a steel rim shattering into pieces: sharp crack, crashing splinters and metal bits scattering and bouncing on the floor, slightly higher pitched and tighter",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 1.161,
+      "tepe": 0.662,
+      "rms_db": -21.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1452,
+      "bayt": 10747,
+      "merkez_hz": 5182,
+      "duzluk": 0.053
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanKirilma-5.m4a",
+     "istem": "a big wooden shield with a steel rim shattering into pieces: sharp crack, crashing splinters and metal bits scattering and bouncing on the floor, slightly deeper and rounder",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 1.161,
+      "tepe": 0.768,
+      "rms_db": -20.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 286,
+      "bayt": 10794,
+      "merkez_hz": 4222,
+      "duzluk": 0.046
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanKirilma-6.m4a",
+     "istem": "a big wooden shield with a steel rim shattering into pieces: sharp crack, crashing splinters and metal bits scattering and bouncing on the floor, with a shorter, drier tail",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 1.161,
+      "tepe": 0.699,
+      "rms_db": -21.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 702,
+      "bayt": 10813,
+      "merkez_hz": 4347,
+      "duzluk": 0.116
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanKirilma-7.m4a",
+     "istem": "a big wooden shield with a steel rim shattering into pieces: sharp crack, crashing splinters and metal bits scattering and bouncing on the floor, with a longer soft echo tail",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 1.161,
+      "tepe": 0.76,
+      "rms_db": -23.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 284,
+      "bayt": 10688,
+      "merkez_hz": 4499,
+      "duzluk": 0.056
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanKirilma-8.m4a",
+     "istem": "a big wooden shield with a steel rim shattering into pieces: sharp crack, crashing splinters and metal bits scattering and bouncing on the floor, with a punchier, sharper attack",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 1.161,
+      "tepe": 0.661,
+      "rms_db": -28.9,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 274,
+      "bayt": 10746,
+      "merkez_hz": 4899,
+      "duzluk": 0.053
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanKirilma-9.m4a",
+     "istem": "a big wooden shield with a steel rim shattering into pieces: sharp crack, crashing splinters and metal bits scattering and bouncing on the floor, with a softer, rounded attack",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 1.161,
+      "tepe": 0.778,
+      "rms_db": -20.2,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 662,
+      "bayt": 10660,
+      "merkez_hz": 4208,
+      "duzluk": 0.033
+     }
+    },
+    {
+     "dosya": "sfx/oyun/kalkanKirilma-10.m4a",
+     "istem": "a big wooden shield with a steel rim shattering into pieces: sharp crack, crashing splinters and metal bits scattering and bouncing on the floor, with a little metallic ring in the tail",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 1.161,
+      "tepe": 0.713,
+      "rms_db": -22.0,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 260,
+      "bayt": 10636,
+      "merkez_hz": 2848,
+      "duzluk": 0.034
+     }
     }
    ]
   },
@@ -9092,7 +11752,7 @@
   },
   "tankTop": {
    "grup": "c",
-   "surum_sayisi": 4,
+   "surum_sayisi": 12,
    "surumler": [
     {
      "dosya": "sfx/oyun/tankTop-1.m4a",
@@ -9161,12 +11821,140 @@
       "duzluk": 0.007
      },
      "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/tankTop-5.m4a",
+     "istem": "a huge majestic tank cannon firing, massive deep bass boom, powerful air blast and a rolling echo, cinematic but kid friendly, slightly higher pitched and tighter",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.702,
+      "rms_db": -20.1,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 29,
+      "bayt": 10109,
+      "merkez_hz": 244,
+      "duzluk": 0.006
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankTop-6.m4a",
+     "istem": "a huge majestic tank cannon firing, massive deep bass boom, powerful air blast and a rolling echo, cinematic but kid friendly, slightly deeper and rounder",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.701,
+      "rms_db": -17.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 48,
+      "bayt": 10104,
+      "merkez_hz": 225,
+      "duzluk": 0.005
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankTop-7.m4a",
+     "istem": "a huge majestic tank cannon firing, massive deep bass boom, powerful air blast and a rolling echo, cinematic but kid friendly, with a shorter, drier tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.676,
+      "rms_db": -19.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 48,
+      "bayt": 10090,
+      "merkez_hz": 174,
+      "duzluk": 0.003
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankTop-8.m4a",
+     "istem": "a huge majestic tank cannon firing, massive deep bass boom, powerful air blast and a rolling echo, cinematic but kid friendly, with a longer soft echo tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.697,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 51,
+      "bayt": 10055,
+      "merkez_hz": 217,
+      "duzluk": 0.004
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankTop-9.m4a",
+     "istem": "a huge majestic tank cannon firing, massive deep bass boom, powerful air blast and a rolling echo, cinematic but kid friendly, with a punchier, sharper attack",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.696,
+      "rms_db": -20.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 51,
+      "bayt": 10329,
+      "merkez_hz": 397,
+      "duzluk": 0.007
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankTop-10.m4a",
+     "istem": "a huge majestic tank cannon firing, massive deep bass boom, powerful air blast and a rolling echo, cinematic but kid friendly, with a softer, rounded attack",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.699,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 57,
+      "bayt": 10078,
+      "merkez_hz": 334,
+      "duzluk": 0.009
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankTop-11.m4a",
+     "istem": "a huge majestic tank cannon firing, massive deep bass boom, powerful air blast and a rolling echo, cinematic but kid friendly, with a little metallic ring in the tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.685,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 25,
+      "bayt": 10136,
+      "merkez_hz": 185,
+      "duzluk": 0.005
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankTop-12.m4a",
+     "istem": "a huge majestic tank cannon firing, massive deep bass boom, powerful air blast and a rolling echo, cinematic but kid friendly, with a light crackle in the tail",
+     "uretilen_sure": 1.4,
+     "en_cok_sure": 1.1,
+     "olcum": {
+      "sure": 1.115,
+      "tepe": 0.706,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 49,
+      "bayt": 10144,
+      "merkez_hz": 597,
+      "duzluk": 0.008
+     }
     }
    ]
   },
   "tankPatlama": {
    "grup": "c",
-   "surum_sayisi": 4,
+   "surum_sayisi": 12,
    "surumler": [
     {
      "dosya": "sfx/oyun/tankPatlama-1.m4a",
@@ -9235,15 +12023,1637 @@
       "duzluk": 0.006
      },
      "yerel_duzeltme": "90 Hz altı süzüldü, rms -15.0 dB hedefli düzey eşitleme, yumuşak sınırlayıcı 0.62"
+    },
+    {
+     "dosya": "sfx/oyun/tankPatlama-5.m4a",
+     "istem": "a big bomb explosion, loud deep boom with a fiery blast and debris falling, rumbling tail, game sound, not gory, slightly higher pitched and tighter",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.717,
+      "rms_db": -13.0,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 52,
+      "bayt": 11792,
+      "merkez_hz": 208,
+      "duzluk": 0.005
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankPatlama-6.m4a",
+     "istem": "a big bomb explosion, loud deep boom with a fiery blast and debris falling, rumbling tail, game sound, not gory, slightly deeper and rounder",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.734,
+      "rms_db": -12.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 42,
+      "bayt": 11739,
+      "merkez_hz": 279,
+      "duzluk": 0.004
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankPatlama-7.m4a",
+     "istem": "a big bomb explosion, loud deep boom with a fiery blast and debris falling, rumbling tail, game sound, not gory, with a shorter, drier tail",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.715,
+      "rms_db": -13.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 45,
+      "bayt": 11733,
+      "merkez_hz": 274,
+      "duzluk": 0.003
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankPatlama-8.m4a",
+     "istem": "a big bomb explosion, loud deep boom with a fiery blast and debris falling, rumbling tail, game sound, not gory, with a longer soft echo tail",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.72,
+      "rms_db": -14.7,
+      "bas_sessizlik_ms": 2.6,
+      "baskin_hz": 35,
+      "bayt": 11693,
+      "merkez_hz": 350,
+      "duzluk": 0.008
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankPatlama-9.m4a",
+     "istem": "a big bomb explosion, loud deep boom with a fiery blast and debris falling, rumbling tail, game sound, not gory, with a punchier, sharper attack",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.721,
+      "rms_db": -12.7,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 54,
+      "bayt": 11803,
+      "merkez_hz": 449,
+      "duzluk": 0.007
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankPatlama-10.m4a",
+     "istem": "a big bomb explosion, loud deep boom with a fiery blast and debris falling, rumbling tail, game sound, not gory, with a softer, rounded attack",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.719,
+      "rms_db": -16.7,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 40,
+      "bayt": 11780,
+      "merkez_hz": 879,
+      "duzluk": 0.011
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankPatlama-11.m4a",
+     "istem": "a big bomb explosion, loud deep boom with a fiery blast and debris falling, rumbling tail, game sound, not gory, with a little metallic ring in the tail",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.691,
+      "rms_db": -17.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 22,
+      "bayt": 11724,
+      "merkez_hz": 207,
+      "duzluk": 0.003
+     }
+    },
+    {
+     "dosya": "sfx/oyun/tankPatlama-12.m4a",
+     "istem": "a big bomb explosion, loud deep boom with a fiery blast and debris falling, rumbling tail, game sound, not gory, with a light crackle in the tail",
+     "uretilen_sure": 1.6,
+     "en_cok_sure": 1.3,
+     "olcum": {
+      "sure": 1.3,
+      "tepe": 0.704,
+      "rms_db": -15.4,
+      "bas_sessizlik_ms": 1.0,
+      "baskin_hz": 65,
+      "bayt": 11842,
+      "merkez_hz": 464,
+      "duzluk": 0.007
+     }
+    }
+   ]
+  },
+  "atisSu": {
+   "grup": "c",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/atisSu-1.m4a",
+     "istem": "a pressurized cartoon water cannon blast, a strong whooshing splash jet spraying water, slightly higher pitched and tighter",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.693,
+      "rms_db": -20.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1314,
+      "bayt": 6139,
+      "merkez_hz": 4973,
+      "duzluk": 0.055
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisSu-2.m4a",
+     "istem": "a pressurized cartoon water cannon blast, a strong whooshing splash jet spraying water, slightly deeper and rounder",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.652,
+      "rms_db": -20.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 340,
+      "bayt": 6106,
+      "merkez_hz": 4227,
+      "duzluk": 0.05
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisSu-3.m4a",
+     "istem": "a pressurized cartoon water cannon blast, a strong whooshing splash jet spraying water, with a shorter, drier tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.686,
+      "rms_db": -20.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 552,
+      "bayt": 6116,
+      "merkez_hz": 4556,
+      "duzluk": 0.048
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisSu-4.m4a",
+     "istem": "a pressurized cartoon water cannon blast, a strong whooshing splash jet spraying water, with a longer soft echo tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.688,
+      "rms_db": -20.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1941,
+      "bayt": 6064,
+      "merkez_hz": 4787,
+      "duzluk": 0.04
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisSu-5.m4a",
+     "istem": "a pressurized cartoon water cannon blast, a strong whooshing splash jet spraying water, with a punchier, sharper attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.753,
+      "rms_db": -16.7,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 275,
+      "bayt": 6096,
+      "merkez_hz": 4748,
+      "duzluk": 0.049
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisSu-6.m4a",
+     "istem": "a pressurized cartoon water cannon blast, a strong whooshing splash jet spraying water, with a softer, rounded attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.774,
+      "rms_db": -21.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 742,
+      "bayt": 6188,
+      "merkez_hz": 4906,
+      "duzluk": 0.054
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisSu-7.m4a",
+     "istem": "a pressurized cartoon water cannon blast, a strong whooshing splash jet spraying water, with a little metallic ring in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.765,
+      "rms_db": -18.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 477,
+      "bayt": 6146,
+      "merkez_hz": 3655,
+      "duzluk": 0.045
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisSu-8.m4a",
+     "istem": "a pressurized cartoon water cannon blast, a strong whooshing splash jet spraying water, with a light crackle in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.658,
+      "rms_db": -20.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 906,
+      "bayt": 6085,
+      "merkez_hz": 4123,
+      "duzluk": 0.051
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisSu-9.m4a",
+     "istem": "a pressurized cartoon water cannon blast, a strong whooshing splash jet spraying water, closer and more intimate",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.692,
+      "rms_db": -20.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2,
+      "bayt": 6063,
+      "merkez_hz": 4648,
+      "duzluk": 0.056
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisSu-10.m4a",
+     "istem": "a pressurized cartoon water cannon blast, a strong whooshing splash jet spraying water, wider and a bit more distant",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.676,
+      "rms_db": -21.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 532,
+      "bayt": 6068,
+      "merkez_hz": 4503,
+      "duzluk": 0.055
+     }
+    }
+   ]
+  },
+  "atisIsik": {
+   "grup": "c",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/atisIsik-1.m4a",
+     "istem": "a bright magical light bolt shot, a shimmering zap with a sparkly bell whoosh, warm and mid pitched, not shrill, slightly higher pitched and tighter",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.708,
+      "rms_db": -18.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 7552,
+      "bayt": 5347,
+      "merkez_hz": 8322,
+      "duzluk": 0.065
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisIsik-2.m4a",
+     "istem": "a bright magical light bolt shot, a shimmering zap with a sparkly bell whoosh, warm and mid pitched, not shrill, slightly deeper and rounder",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.76,
+      "rms_db": -22.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 9293,
+      "bayt": 5304,
+      "merkez_hz": 8126,
+      "duzluk": 0.077
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisIsik-3.m4a",
+     "istem": "a bright magical light bolt shot, a shimmering zap with a sparkly bell whoosh, warm and mid pitched, not shrill, with a shorter, drier tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.662,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 8560,
+      "bayt": 5396,
+      "merkez_hz": 8712,
+      "duzluk": 0.066
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisIsik-4.m4a",
+     "istem": "a bright magical light bolt shot, a shimmering zap with a sparkly bell whoosh, warm and mid pitched, not shrill, with a longer soft echo tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.721,
+      "rms_db": -18.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 6274,
+      "bayt": 5366,
+      "merkez_hz": 7040,
+      "duzluk": 0.058
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisIsik-5.m4a",
+     "istem": "a bright magical light bolt shot, a shimmering zap with a sparkly bell whoosh, warm and mid pitched, not shrill, with a punchier, sharper attack",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.733,
+      "rms_db": -21.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 11017,
+      "bayt": 5319,
+      "merkez_hz": 9438,
+      "duzluk": 0.061
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisIsik-6.m4a",
+     "istem": "a bright magical light bolt shot, a shimmering zap with a sparkly bell whoosh, warm and mid pitched, not shrill, with a softer, rounded attack",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.706,
+      "rms_db": -19.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 10598,
+      "bayt": 5361,
+      "merkez_hz": 8740,
+      "duzluk": 0.049
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisIsik-7.m4a",
+     "istem": "a bright magical light bolt shot, a shimmering zap with a sparkly bell whoosh, warm and mid pitched, not shrill, with a little metallic ring in the tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.719,
+      "rms_db": -19.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 10152,
+      "bayt": 5315,
+      "merkez_hz": 9489,
+      "duzluk": 0.064
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisIsik-8.m4a",
+     "istem": "a bright magical light bolt shot, a shimmering zap with a sparkly bell whoosh, warm and mid pitched, not shrill, with a light crackle in the tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.695,
+      "rms_db": -21.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 3169,
+      "bayt": 5318,
+      "merkez_hz": 7519,
+      "duzluk": 0.058
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisIsik-9.m4a",
+     "istem": "a bright magical light bolt shot, a shimmering zap with a sparkly bell whoosh, warm and mid pitched, not shrill, closer and more intimate",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.688,
+      "rms_db": -20.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 7192,
+      "bayt": 5352,
+      "merkez_hz": 8295,
+      "duzluk": 0.055
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisIsik-10.m4a",
+     "istem": "a bright magical light bolt shot, a shimmering zap with a sparkly bell whoosh, warm and mid pitched, not shrill, wider and a bit more distant",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.679,
+      "rms_db": -18.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1593,
+      "bayt": 5326,
+      "merkez_hz": 6123,
+      "duzluk": 0.054
+     }
+    }
+   ]
+  },
+  "atisBalon": {
+   "grup": "c",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/atisBalon-1.m4a",
+     "istem": "a water balloon bomb launched from an airship, a rubbery pop launch and a soft falling whistle, slightly higher pitched and tighter",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.7,
+      "rms_db": -11.5,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1696,
+      "bayt": 6056,
+      "merkez_hz": 3427,
+      "duzluk": 0.033
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisBalon-2.m4a",
+     "istem": "a water balloon bomb launched from an airship, a rubbery pop launch and a soft falling whistle, slightly deeper and rounder",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.695,
+      "rms_db": -17.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 512,
+      "bayt": 6045,
+      "merkez_hz": 1435,
+      "duzluk": 0.022
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisBalon-3.m4a",
+     "istem": "a water balloon bomb launched from an airship, a rubbery pop launch and a soft falling whistle, with a shorter, drier tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.696,
+      "rms_db": -23.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2,
+      "bayt": 6075,
+      "merkez_hz": 2350,
+      "duzluk": 0.036
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisBalon-4.m4a",
+     "istem": "a water balloon bomb launched from an airship, a rubbery pop launch and a soft falling whistle, with a longer soft echo tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.701,
+      "rms_db": -9.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1065,
+      "bayt": 6011,
+      "merkez_hz": 1841,
+      "duzluk": 0.016
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisBalon-5.m4a",
+     "istem": "a water balloon bomb launched from an airship, a rubbery pop launch and a soft falling whistle, with a punchier, sharper attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.674,
+      "rms_db": -17.5,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 10116,
+      "bayt": 6030,
+      "merkez_hz": 7190,
+      "duzluk": 0.031
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisBalon-6.m4a",
+     "istem": "a water balloon bomb launched from an airship, a rubbery pop launch and a soft falling whistle, with a softer, rounded attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.698,
+      "rms_db": -12.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1277,
+      "bayt": 6082,
+      "merkez_hz": 3943,
+      "duzluk": 0.037
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisBalon-7.m4a",
+     "istem": "a water balloon bomb launched from an airship, a rubbery pop launch and a soft falling whistle, with a little metallic ring in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.686,
+      "rms_db": -20.9,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 441,
+      "bayt": 6043,
+      "merkez_hz": 1148,
+      "duzluk": 0.017
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisBalon-8.m4a",
+     "istem": "a water balloon bomb launched from an airship, a rubbery pop launch and a soft falling whistle, with a light crackle in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.687,
+      "rms_db": -16.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1282,
+      "bayt": 6068,
+      "merkez_hz": 1812,
+      "duzluk": 0.017
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisBalon-9.m4a",
+     "istem": "a water balloon bomb launched from an airship, a rubbery pop launch and a soft falling whistle, closer and more intimate",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.709,
+      "rms_db": -15.0,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 18,
+      "bayt": 6091,
+      "merkez_hz": 842,
+      "duzluk": 0.021
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisBalon-10.m4a",
+     "istem": "a water balloon bomb launched from an airship, a rubbery pop launch and a soft falling whistle, wider and a bit more distant",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.714,
+      "rms_db": -21.0,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 1752,
+      "bayt": 6119,
+      "merkez_hz": 4196,
+      "duzluk": 0.036
+     }
+    }
+   ]
+  },
+  "atisPlazma": {
+   "grup": "c",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/atisPlazma-1.m4a",
+     "istem": "a powerful toy sci-fi plasma cannon shot from a jet, a fat electric zwoom blast with a small crackle, mid pitched, slightly higher pitched and tighter",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.737,
+      "rms_db": -19.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1826,
+      "bayt": 5268,
+      "merkez_hz": 5480,
+      "duzluk": 0.052
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisPlazma-2.m4a",
+     "istem": "a powerful toy sci-fi plasma cannon shot from a jet, a fat electric zwoom blast with a small crackle, mid pitched, slightly deeper and rounder",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.69,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1032,
+      "bayt": 5336,
+      "merkez_hz": 5723,
+      "duzluk": 0.055
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisPlazma-3.m4a",
+     "istem": "a powerful toy sci-fi plasma cannon shot from a jet, a fat electric zwoom blast with a small crackle, mid pitched, with a shorter, drier tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.665,
+      "rms_db": -20.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 1498,
+      "bayt": 5303,
+      "merkez_hz": 5712,
+      "duzluk": 0.043
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisPlazma-4.m4a",
+     "istem": "a powerful toy sci-fi plasma cannon shot from a jet, a fat electric zwoom blast with a small crackle, mid pitched, with a longer soft echo tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.663,
+      "rms_db": -20.5,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 619,
+      "bayt": 5374,
+      "merkez_hz": 6125,
+      "duzluk": 0.063
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisPlazma-5.m4a",
+     "istem": "a powerful toy sci-fi plasma cannon shot from a jet, a fat electric zwoom blast with a small crackle, mid pitched, with a punchier, sharper attack",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.735,
+      "rms_db": -17.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 37,
+      "bayt": 5210,
+      "merkez_hz": 5230,
+      "duzluk": 0.046
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisPlazma-6.m4a",
+     "istem": "a powerful toy sci-fi plasma cannon shot from a jet, a fat electric zwoom blast with a small crackle, mid pitched, with a softer, rounded attack",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.684,
+      "rms_db": -17.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 20,
+      "bayt": 5250,
+      "merkez_hz": 5273,
+      "duzluk": 0.056
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisPlazma-7.m4a",
+     "istem": "a powerful toy sci-fi plasma cannon shot from a jet, a fat electric zwoom blast with a small crackle, mid pitched, with a little metallic ring in the tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.693,
+      "rms_db": -21.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 25,
+      "bayt": 5317,
+      "merkez_hz": 5346,
+      "duzluk": 0.068
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisPlazma-8.m4a",
+     "istem": "a powerful toy sci-fi plasma cannon shot from a jet, a fat electric zwoom blast with a small crackle, mid pitched, with a light crackle in the tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.711,
+      "rms_db": -17.5,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 27,
+      "bayt": 5286,
+      "merkez_hz": 5379,
+      "duzluk": 0.035
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisPlazma-9.m4a",
+     "istem": "a powerful toy sci-fi plasma cannon shot from a jet, a fat electric zwoom blast with a small crackle, mid pitched, closer and more intimate",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.719,
+      "rms_db": -16.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1599,
+      "bayt": 5326,
+      "merkez_hz": 4656,
+      "duzluk": 0.053
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisPlazma-10.m4a",
+     "istem": "a powerful toy sci-fi plasma cannon shot from a jet, a fat electric zwoom blast with a small crackle, mid pitched, wider and a bit more distant",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.511,
+      "tepe": 0.69,
+      "rms_db": -18.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1002,
+      "bayt": 5231,
+      "merkez_hz": 5477,
+      "duzluk": 0.043
+     }
+    }
+   ]
+  },
+  "atisKure": {
+   "grup": "c",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/atisKure-1.m4a",
+     "istem": "a magical orb spell cast from a flying carpet, a swirling mystic whoosh with a deep warm chime, slightly higher pitched and tighter",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.683,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 15,
+      "bayt": 6118,
+      "merkez_hz": 2000,
+      "duzluk": 0.03
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisKure-2.m4a",
+     "istem": "a magical orb spell cast from a flying carpet, a swirling mystic whoosh with a deep warm chime, slightly deeper and rounder",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.71,
+      "rms_db": -18.2,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 33,
+      "bayt": 6103,
+      "merkez_hz": 3442,
+      "duzluk": 0.047
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisKure-3.m4a",
+     "istem": "a magical orb spell cast from a flying carpet, a swirling mystic whoosh with a deep warm chime, with a shorter, drier tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.723,
+      "rms_db": -18.3,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 31,
+      "bayt": 6086,
+      "merkez_hz": 5386,
+      "duzluk": 0.051
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisKure-4.m4a",
+     "istem": "a magical orb spell cast from a flying carpet, a swirling mystic whoosh with a deep warm chime, with a longer soft echo tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.699,
+      "rms_db": -15.1,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 48,
+      "bayt": 6096,
+      "merkez_hz": 4494,
+      "duzluk": 0.039
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisKure-5.m4a",
+     "istem": "a magical orb spell cast from a flying carpet, a swirling mystic whoosh with a deep warm chime, with a punchier, sharper attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.694,
+      "rms_db": -14.8,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 38,
+      "bayt": 6128,
+      "merkez_hz": 3028,
+      "duzluk": 0.043
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisKure-6.m4a",
+     "istem": "a magical orb spell cast from a flying carpet, a swirling mystic whoosh with a deep warm chime, with a softer, rounded attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.688,
+      "rms_db": -17.0,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 38,
+      "bayt": 6139,
+      "merkez_hz": 4904,
+      "duzluk": 0.054
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisKure-7.m4a",
+     "istem": "a magical orb spell cast from a flying carpet, a swirling mystic whoosh with a deep warm chime, with a little metallic ring in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.686,
+      "rms_db": -15.4,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 25,
+      "bayt": 6054,
+      "merkez_hz": 5045,
+      "duzluk": 0.036
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisKure-8.m4a",
+     "istem": "a magical orb spell cast from a flying carpet, a swirling mystic whoosh with a deep warm chime, with a light crackle in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.693,
+      "rms_db": -16.9,
+      "bas_sessizlik_ms": 0.9,
+      "baskin_hz": 27,
+      "bayt": 6087,
+      "merkez_hz": 3103,
+      "duzluk": 0.048
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisKure-9.m4a",
+     "istem": "a magical orb spell cast from a flying carpet, a swirling mystic whoosh with a deep warm chime, closer and more intimate",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.699,
+      "rms_db": -18.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 38,
+      "bayt": 6060,
+      "merkez_hz": 5500,
+      "duzluk": 0.059
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisKure-10.m4a",
+     "istem": "a magical orb spell cast from a flying carpet, a swirling mystic whoosh with a deep warm chime, wider and a bit more distant",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.669,
+      "rms_db": -14.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 23,
+      "bayt": 6058,
+      "merkez_hz": 3769,
+      "duzluk": 0.049
+     }
+    }
+   ]
+  },
+  "atisYumruk": {
+   "grup": "c",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/atisYumruk-1.m4a",
+     "istem": "a robot rocket fist launching, a mechanical clunk then a rocket thruster whoosh, slightly higher pitched and tighter",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.637,
+      "rms_db": -19.0,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 1501,
+      "bayt": 6057,
+      "merkez_hz": 5664,
+      "duzluk": 0.056
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisYumruk-2.m4a",
+     "istem": "a robot rocket fist launching, a mechanical clunk then a rocket thruster whoosh, slightly deeper and rounder",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.763,
+      "rms_db": -15.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 53,
+      "bayt": 6074,
+      "merkez_hz": 4732,
+      "duzluk": 0.057
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisYumruk-3.m4a",
+     "istem": "a robot rocket fist launching, a mechanical clunk then a rocket thruster whoosh, with a shorter, drier tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.677,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 60,
+      "bayt": 6032,
+      "merkez_hz": 4374,
+      "duzluk": 0.035
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisYumruk-4.m4a",
+     "istem": "a robot rocket fist launching, a mechanical clunk then a rocket thruster whoosh, with a longer soft echo tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.747,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 971,
+      "bayt": 6078,
+      "merkez_hz": 4197,
+      "duzluk": 0.047
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisYumruk-5.m4a",
+     "istem": "a robot rocket fist launching, a mechanical clunk then a rocket thruster whoosh, with a punchier, sharper attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.735,
+      "rms_db": -17.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 129,
+      "bayt": 6021,
+      "merkez_hz": 3772,
+      "duzluk": 0.021
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisYumruk-6.m4a",
+     "istem": "a robot rocket fist launching, a mechanical clunk then a rocket thruster whoosh, with a softer, rounded attack",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.622,
+      "rms_db": -18.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 38,
+      "bayt": 6046,
+      "merkez_hz": 3839,
+      "duzluk": 0.037
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisYumruk-7.m4a",
+     "istem": "a robot rocket fist launching, a mechanical clunk then a rocket thruster whoosh, with a little metallic ring in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.702,
+      "rms_db": -16.0,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 3805,
+      "bayt": 6001,
+      "merkez_hz": 4342,
+      "duzluk": 0.027
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisYumruk-8.m4a",
+     "istem": "a robot rocket fist launching, a mechanical clunk then a rocket thruster whoosh, with a light crackle in the tail",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.723,
+      "rms_db": -15.9,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 30,
+      "bayt": 6101,
+      "merkez_hz": 4024,
+      "duzluk": 0.037
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisYumruk-9.m4a",
+     "istem": "a robot rocket fist launching, a mechanical clunk then a rocket thruster whoosh, closer and more intimate",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.697,
+      "rms_db": -18.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1063,
+      "bayt": 6101,
+      "merkez_hz": 3987,
+      "duzluk": 0.042
+     }
+    },
+    {
+     "dosya": "sfx/oyun/atisYumruk-10.m4a",
+     "istem": "a robot rocket fist launching, a mechanical clunk then a rocket thruster whoosh, wider and a bit more distant",
+     "uretilen_sure": 0.9,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.711,
+      "rms_db": -15.1,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 123,
+      "bayt": 6039,
+      "merkez_hz": 3872,
+      "duzluk": 0.03
+     }
+    }
+   ]
+  },
+  "yumrukVurus": {
+   "grup": "c",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/yumrukVurus-1.m4a",
+     "istem": "a giant toy robot rocket fist punching the ground, a heavy metal thud boom with a small shockwave, slightly higher pitched and tighter",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.752,
+      "rms_db": -12.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 22,
+      "bayt": 6047,
+      "merkez_hz": 2510,
+      "duzluk": 0.037
+     }
+    },
+    {
+     "dosya": "sfx/oyun/yumrukVurus-2.m4a",
+     "istem": "a giant toy robot rocket fist punching the ground, a heavy metal thud boom with a small shockwave, slightly deeper and rounder",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.696,
+      "rms_db": -17.6,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 31,
+      "bayt": 6075,
+      "merkez_hz": 1216,
+      "duzluk": 0.014
+     }
+    },
+    {
+     "dosya": "sfx/oyun/yumrukVurus-3.m4a",
+     "istem": "a giant toy robot rocket fist punching the ground, a heavy metal thud boom with a small shockwave, with a shorter, drier tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.677,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 23,
+      "bayt": 6075,
+      "merkez_hz": 399,
+      "duzluk": 0.009
+     }
+    },
+    {
+     "dosya": "sfx/oyun/yumrukVurus-4.m4a",
+     "istem": "a giant toy robot rocket fist punching the ground, a heavy metal thud boom with a small shockwave, with a longer soft echo tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.697,
+      "rms_db": -19.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 30,
+      "bayt": 6154,
+      "merkez_hz": 2127,
+      "duzluk": 0.03
+     }
+    },
+    {
+     "dosya": "sfx/oyun/yumrukVurus-5.m4a",
+     "istem": "a giant toy robot rocket fist punching the ground, a heavy metal thud boom with a small shockwave, with a punchier, sharper attack",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.683,
+      "rms_db": -14.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 25,
+      "bayt": 6022,
+      "merkez_hz": 426,
+      "duzluk": 0.01
+     }
+    },
+    {
+     "dosya": "sfx/oyun/yumrukVurus-6.m4a",
+     "istem": "a giant toy robot rocket fist punching the ground, a heavy metal thud boom with a small shockwave, with a softer, rounded attack",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.712,
+      "rms_db": -18.4,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 27,
+      "bayt": 6043,
+      "merkez_hz": 501,
+      "duzluk": 0.013
+     }
+    },
+    {
+     "dosya": "sfx/oyun/yumrukVurus-7.m4a",
+     "istem": "a giant toy robot rocket fist punching the ground, a heavy metal thud boom with a small shockwave, with a little metallic ring in the tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.699,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 50,
+      "bayt": 6062,
+      "merkez_hz": 1182,
+      "duzluk": 0.02
+     }
+    },
+    {
+     "dosya": "sfx/oyun/yumrukVurus-8.m4a",
+     "istem": "a giant toy robot rocket fist punching the ground, a heavy metal thud boom with a small shockwave, with a light crackle in the tail",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.698,
+      "rms_db": -17.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 48,
+      "bayt": 6119,
+      "merkez_hz": 1101,
+      "duzluk": 0.022
+     }
+    },
+    {
+     "dosya": "sfx/oyun/yumrukVurus-9.m4a",
+     "istem": "a giant toy robot rocket fist punching the ground, a heavy metal thud boom with a small shockwave, closer and more intimate",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.749,
+      "rms_db": -11.2,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 20,
+      "bayt": 6007,
+      "merkez_hz": 1589,
+      "duzluk": 0.027
+     }
+    },
+    {
+     "dosya": "sfx/oyun/yumrukVurus-10.m4a",
+     "istem": "a giant toy robot rocket fist punching the ground, a heavy metal thud boom with a small shockwave, wider and a bit more distant",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.604,
+      "tepe": 0.697,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 35,
+      "bayt": 6205,
+      "merkez_hz": 289,
+      "duzluk": 0.012
+     }
+    }
+   ]
+  },
+  "isinUv": {
+   "grup": "c",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/isinUv-1.m4a",
+     "istem": "a short soft hum pulse of a magic UV flashlight ray, gentle electric buzz, mid pitched, tonal, not shrill, no hiss, slightly higher pitched and tighter",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.691,
+      "rms_db": -19.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2055,
+      "bayt": 3269,
+      "merkez_hz": 8160,
+      "duzluk": 0.093
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinUv-2.m4a",
+     "istem": "a short soft hum pulse of a magic UV flashlight ray, gentle electric buzz, mid pitched, tonal, not shrill, no hiss, slightly deeper and rounder",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.757,
+      "rms_db": -8.2,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 70,
+      "bayt": 3163,
+      "merkez_hz": 241,
+      "duzluk": 0.007
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinUv-3.m4a",
+     "istem": "a short soft hum pulse of a magic UV flashlight ray, gentle electric buzz, mid pitched, tonal, not shrill, no hiss, with a shorter, drier tail",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.629,
+      "rms_db": -10.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 4,
+      "bayt": 3250,
+      "merkez_hz": 98,
+      "duzluk": 0.004
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinUv-4.m4a",
+     "istem": "a short soft hum pulse of a magic UV flashlight ray, gentle electric buzz, mid pitched, tonal, not shrill, no hiss, with a longer soft echo tail",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.743,
+      "rms_db": -7.7,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 254,
+      "bayt": 3133,
+      "merkez_hz": 404,
+      "duzluk": 0.007
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinUv-5.m4a",
+     "istem": "a short soft hum pulse of a magic UV flashlight ray, gentle electric buzz, mid pitched, tonal, not shrill, no hiss, with a punchier, sharper attack",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.722,
+      "rms_db": -18.9,
+      "bas_sessizlik_ms": 1.2,
+      "baskin_hz": 67,
+      "bayt": 3252,
+      "merkez_hz": 2596,
+      "duzluk": 0.066
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinUv-6.m4a",
+     "istem": "a short soft hum pulse of a magic UV flashlight ray, gentle electric buzz, mid pitched, tonal, not shrill, no hiss, with a softer, rounded attack",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.698,
+      "rms_db": -15.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 235,
+      "bayt": 3220,
+      "merkez_hz": 7212,
+      "duzluk": 0.065
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinUv-7.m4a",
+     "istem": "a short soft hum pulse of a magic UV flashlight ray, gentle electric buzz, mid pitched, tonal, not shrill, no hiss, with a little metallic ring in the tail",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.708,
+      "rms_db": -12.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 137,
+      "bayt": 3199,
+      "merkez_hz": 802,
+      "duzluk": 0.019
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinUv-8.m4a",
+     "istem": "a short soft hum pulse of a magic UV flashlight ray, gentle electric buzz, mid pitched, tonal, not shrill, no hiss, with a light crackle in the tail",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.701,
+      "rms_db": -10.5,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 23,
+      "bayt": 3168,
+      "merkez_hz": 2039,
+      "duzluk": 0.019
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinUv-9.m4a",
+     "istem": "a short soft hum pulse of a magic UV flashlight ray, gentle electric buzz, mid pitched, tonal, not shrill, no hiss, closer and more intimate",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.697,
+      "rms_db": -8.0,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 262,
+      "bayt": 3145,
+      "merkez_hz": 386,
+      "duzluk": 0.006
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinUv-10.m4a",
+     "istem": "a short soft hum pulse of a magic UV flashlight ray, gentle electric buzz, mid pitched, tonal, not shrill, no hiss, wider and a bit more distant",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.677,
+      "rms_db": -12.6,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 345,
+      "bayt": 3186,
+      "merkez_hz": 385,
+      "duzluk": 0.004
+     }
+    }
+   ]
+  },
+  "isinEmme": {
+   "grup": "c",
+   "surum_sayisi": 10,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/isinEmme-1.m4a",
+     "istem": "a short suction pulse of a cartoon ghost vacuum cleaner, airy whoosh sucking in, soft and round, slightly higher pitched and tighter",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.676,
+      "rms_db": -17.3,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 1449,
+      "bayt": 3200,
+      "merkez_hz": 6921,
+      "duzluk": 0.052
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinEmme-2.m4a",
+     "istem": "a short suction pulse of a cartoon ghost vacuum cleaner, airy whoosh sucking in, soft and round, slightly deeper and rounder",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.705,
+      "rms_db": -18.5,
+      "bas_sessizlik_ms": 0.6,
+      "baskin_hz": 11009,
+      "bayt": 3183,
+      "merkez_hz": 4900,
+      "duzluk": 0.056
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinEmme-3.m4a",
+     "istem": "a short suction pulse of a cartoon ghost vacuum cleaner, airy whoosh sucking in, soft and round, with a shorter, drier tail",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.71,
+      "rms_db": -16.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1006,
+      "bayt": 3161,
+      "merkez_hz": 3001,
+      "duzluk": 0.053
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinEmme-4.m4a",
+     "istem": "a short suction pulse of a cartoon ghost vacuum cleaner, airy whoosh sucking in, soft and round, with a longer soft echo tail",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.701,
+      "rms_db": -18.4,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 1304,
+      "bayt": 3208,
+      "merkez_hz": 5332,
+      "duzluk": 0.047
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinEmme-5.m4a",
+     "istem": "a short suction pulse of a cartoon ghost vacuum cleaner, airy whoosh sucking in, soft and round, with a punchier, sharper attack",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.687,
+      "rms_db": -17.3,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 1292,
+      "bayt": 3179,
+      "merkez_hz": 4449,
+      "duzluk": 0.075
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinEmme-6.m4a",
+     "istem": "a short suction pulse of a cartoon ghost vacuum cleaner, airy whoosh sucking in, soft and round, with a softer, rounded attack",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.64,
+      "rms_db": -21.2,
+      "bas_sessizlik_ms": 2.5,
+      "baskin_hz": 834,
+      "bayt": 3245,
+      "merkez_hz": 6612,
+      "duzluk": 0.058
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinEmme-7.m4a",
+     "istem": "a short suction pulse of a cartoon ghost vacuum cleaner, airy whoosh sucking in, soft and round, with a little metallic ring in the tail",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.723,
+      "rms_db": -16.5,
+      "bas_sessizlik_ms": 0.9,
+      "baskin_hz": 595,
+      "bayt": 3231,
+      "merkez_hz": 3890,
+      "duzluk": 0.051
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinEmme-8.m4a",
+     "istem": "a short suction pulse of a cartoon ghost vacuum cleaner, airy whoosh sucking in, soft and round, with a light crackle in the tail",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.622,
+      "rms_db": -19.5,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 8836,
+      "bayt": 3188,
+      "merkez_hz": 7119,
+      "duzluk": 0.058
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinEmme-9.m4a",
+     "istem": "a short suction pulse of a cartoon ghost vacuum cleaner, airy whoosh sucking in, soft and round, closer and more intimate",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.754,
+      "rms_db": -14.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 16,
+      "bayt": 3215,
+      "merkez_hz": 5313,
+      "duzluk": 0.071
+     }
+    },
+    {
+     "dosya": "sfx/oyun/isinEmme-10.m4a",
+     "istem": "a short suction pulse of a cartoon ghost vacuum cleaner, airy whoosh sucking in, soft and round, wider and a bit more distant",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.25,
+     "olcum": {
+      "sure": 0.255,
+      "tepe": 0.681,
+      "rms_db": -15.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 955,
+      "bayt": 3193,
+      "merkez_hz": 6182,
+      "duzluk": 0.074
+     }
     }
    ]
   }
  },
  "kredi": {
   "baslangic": 0,
-  "son": 0,
+  "son": 2756,
   "onceki_donemler": 10637,
-  "harcanan": 10637,
+  "harcanan": 13393,
   "limit": 66123
  }
 }

@@ -336,6 +336,7 @@ I18N.zh = {
   "🚪 Çıkış": "🚪 退出",
   "🚪 Odadan Ayrıl": "🚪 离开房间",
   "🛂 {ulke} damgası!": "🛂 获得{ulke}印章！",
+  "{ulke} hayaletlerden kurtuldu!": "{ulke}摆脱了幽灵！",
   "🛂 Pasaport": "🛂 护照",
   "🛂 Ülkeyi geç, pasaportuna damga bas; arkadaşlarınla birlikte gez.": "🛂 通关一个国家就在护照上盖章；和朋友一起环游。",
   "🛒 Mağaza": "🛒 商店",

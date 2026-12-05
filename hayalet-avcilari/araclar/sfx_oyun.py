@@ -758,6 +758,46 @@ S.update({
    (1.6, 1.15, 'a round shield bursting apart, loud wood smash, a low metal clang and many wooden fragments clattering down, warm and low, no hiss, no white noise'),
    (1.6, 1.15, 'a cartoon shield breaking into many pieces, big crunchy crash, shiny metal ring and a scatter of small clatters')]),
 })
+
+# SES6 (5 Aralık 2026, kullanıcı: "Tank atış sesi fena değil. Çeşitlendirelim, en az 10 çeşit ses efekti olsun. Atışlarda her zaman
+# çeşitli ses efektleri olsun. Veya böyle çeşitlenmesi gereken ses efektlerini çeşitlendireceğiz her zaman."): her atış ve tekrar eden
+# vuruş sesi en az 10 sürüm (tank topu ve bomba 12). Sürümler aynı karakteri korur, yalnız perde/doku/kuyruk değişir (SES5 dersi:
+# birbirinden çok farklı tınılar torbada tuhaf duyuluyor). Araç silahlarının her biri artık kendi ses ailesini çalar (eskiden hepsi
+# tank topu aracAtis'i perdesi değişerek çalıyordu). Yeni sürümler mevcutların ARKASINA eklenir.
+SES6_FARK = [
+ 'slightly higher pitched and tighter', 'slightly deeper and rounder', 'with a shorter, drier tail',
+ 'with a longer soft echo tail', 'with a punchier, sharper attack', 'with a softer, rounded attack',
+ 'with a little metallic ring in the tail', 'with a light crackle in the tail', 'closer and more intimate',
+ 'wider and a bit more distant', 'with a tiny whoosh before it', 'with a gentle low rumble under it']
+
+def _ses6_ekle(ad, hedef, d, kes, cekirdek, grup='c'):
+    if ad not in S: S[ad] = (grup, [])
+    u = S[ad][1]
+    i = 0
+    while len(u) < hedef:
+        u.append((d, kes, f'{cekirdek}, {SES6_FARK[i % len(SES6_FARK)]}')); i += 1
+
+_ses6_ekle('tankTop', 12, 1.4, 1.10, 'a huge majestic tank cannon firing, massive deep bass boom, powerful air blast and a rolling echo, cinematic but kid friendly')
+_ses6_ekle('tankPatlama', 12, 1.6, 1.30, 'a big bomb explosion, loud deep boom with a fiery blast and debris falling, rumbling tail, game sound, not gory')
+_ses6_ekle('aracAtis', 10, 0.9, 0.70, 'a big cartoon tank cannon boom, deep thump and a short rolling echo, punchy, not violent')
+_ses6_ekle('aracVurus', 10, 0.6, 0.40, 'a metal clang on a tank armor plate, short ringing bonk')
+_ses6_ekle('aracInfilak', 6, 3.5, 3.00, 'a huge cartoon vehicle explosion, giant boom, rumbling fireball, metal debris clattering down and a long fading tail')
+# araç silahlarının kendi aileleri (arac.js aracAtesSes: silah türü → ad)
+_ses6_ekle('atisSu', 10, 0.9, 0.60, 'a pressurized cartoon water cannon blast, a strong whooshing splash jet spraying water')
+_ses6_ekle('atisIsik', 10, 0.8, 0.50, 'a bright magical light bolt shot, a shimmering zap with a sparkly bell whoosh, warm and mid pitched, not shrill')
+_ses6_ekle('atisBalon', 10, 0.9, 0.60, 'a water balloon bomb launched from an airship, a rubbery pop launch and a soft falling whistle')
+_ses6_ekle('atisPlazma', 10, 0.8, 0.50, 'a powerful toy sci-fi plasma cannon shot from a jet, a fat electric zwoom blast with a small crackle, mid pitched')
+_ses6_ekle('atisKure', 10, 0.9, 0.60, 'a magical orb spell cast from a flying carpet, a swirling mystic whoosh with a deep warm chime')
+_ses6_ekle('atisYumruk', 10, 0.9, 0.60, 'a robot rocket fist launching, a mechanical clunk then a rocket thruster whoosh')
+_ses6_ekle('yumrukVurus', 10, 0.8, 0.60, 'a giant toy robot rocket fist punching the ground, a heavy metal thud boom with a small shockwave')
+_ses6_ekle('isinUv', 10, 0.5, 0.25, 'a short soft hum pulse of a magic UV flashlight ray, gentle electric buzz, mid pitched, tonal, not shrill, no hiss')
+_ses6_ekle('isinEmme', 10, 0.5, 0.25, 'a short suction pulse of a cartoon ghost vacuum cleaner, airy whoosh sucking in, soft and round')
+for _ad in ('kalkanVurus1', 'kalkanVurus2', 'kalkanVurus3', 'kalkanVurus4', 'kalkanKirilma'):
+    _d0, _k0, _i0 = S[_ad][1][0]
+    _ses6_ekle(_ad, 10, _d0, _k0, _i0, 'b')
+for _ad in [a for a in S if a.startswith('super')]:
+    _d0, _k0, _i0 = S[_ad][1][0]
+    _ses6_ekle(_ad, 10, _d0, _k0, _i0)
 DONGU = {'aracRolanti', 'aracYuru', 'aracPalet', 'aracPaletB'}
 
 

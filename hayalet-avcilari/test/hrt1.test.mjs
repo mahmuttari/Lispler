@@ -622,7 +622,7 @@ async function bolumC() {
     HRT.oyun(3, [1, 2]); HRT.hepsiGoruldu(); await HRT.bekle(900); // bölüm kurulumu (zemin, engel resimleri) bitsin: süre ölçümleri onu saymasın
     haritaPerdeAc({ yeni: 3 }); await HRT.bekle(60);
     damgaGoster(u); o.a = { harita: HRT.acik(), damga: dm.classList.contains('active'), icerik: !!dm.querySelector('.tur-damga-kutu .damga-svg') };
-    o.damgaKapanis = await HRT.bekleKosul(() => !dm.classList.contains('active'), 1500);
+    o.damgaKapanis = await HRT.bekleKosul(() => !dm.classList.contains('active'), 3500); o.kartli = !!dm.querySelector('.tur-kutlama-kart'); // ULK2: kutlama kartı 2,8 sn
     // ters sıra (istemci): önce damga, sonra perde
     const t0 = performance.now(); damgaGoster(u); haritaPerdeAc({ yeni: 3 });
     o.b = { harita: HRT.acik(), damga: dm.classList.contains('active'), once: !!(hr.compareDocumentPosition(dm) & Node.DOCUMENT_POSITION_FOLLOWING) };
@@ -633,14 +633,14 @@ async function bolumC() {
     ucakGecisi(u, ulkeSirada(4)); o.c = { harita: HRT.acik(), gecis: gc.classList.contains('active') };
     await HRT.bekle(TUR_UCAK_MS + 100);
     turPerdeleriniKapat();
-    o.sabit = [TUR_DAMGA_MS, TUR_BEKLE_MS, TUR_UCAK_MS];
+    o.sabit = [TUR_DAMGA_MS, TUR_BEKLE_MS, TUR_UCAK_MS, TUR_KART_MS];
     return o;
   });
-  sina(`C5 damga ve uçakla geçim: perde açıkken damga → perde kapalı; önce damga sonra perde → ikisi açık, uçuş ${Math.round(c5.ucusBas)} ms'de (≥ 900); uçak açılınca perde kapalı; damga 900 ms`, () => {
-    assert.deepEqual(c5.a, { harita: false, damga: true, icerik: true }); assert.ok(Math.abs(c5.damgaKapanis - 900) <= 120, `damga süresi ${c5.damgaKapanis}`);
+  sina(`C5 damga ve uçakla geçim: perde açıkken damga → perde kapalı; önce damga sonra perde → ikisi açık, uçuş ${Math.round(c5.ucusBas)} ms'de (≥ 900); uçak açılınca perde kapalı; kutlama kartı 2800 ms (kartsız damga 900)`, () => {
+    assert.deepEqual(c5.a, { harita: false, damga: true, icerik: true }); assert.ok(c5.kartli, 'kutlama kartı yok'); assert.ok(Math.abs(c5.damgaKapanis - 2800) <= 150, `kart süresi ${c5.damgaKapanis}`);
     assert.deepEqual(c5.b, { harita: true, damga: true, once: true }); assert.equal(c5.ucan300, 0); assert.equal(c5.damga300, true); assert.equal(c5.harita300, true);
     assert.ok(c5.ucusBas >= 900 && c5.ucusBas <= 1150, `uçuş başlangıcı ${c5.ucusBas}`); assert.equal(c5.indi, 255);
-    assert.deepEqual(c5.c, { harita: false, gecis: true }); assert.deepEqual(c5.sabit, [900, 1800, 1500]);
+    assert.deepEqual(c5.c, { harita: false, gecis: true }); assert.deepEqual(c5.sabit, [900, 1800, 1500, 2800]);
   });
 
   // ---------- C8 toplu yağış (elle açılan perde: süre sınırı yok; otomatik perdede yağış olmaz, C8b) ----------
@@ -1321,7 +1321,7 @@ async function bolumD() {
   sina(`D4 zaman eklenmez: "bölüm temiz" → nextLevel perdeli ${Math.round(medyan(d4.a))} ms, perdesiz ${Math.round(medyan(d4.b))} ms, fark ${Math.round(medyan(d4.a) - medyan(d4.b))} ms (≤ 100; koşular ${d4.a.map(Math.round)} / ${d4.b.map(Math.round)})`, () => {
     assert.deepEqual(d4.pa, [1, 1, 1]); assert.deepEqual(d4.pb, [0, 0, 0]);
     // tek yönlü: perde süre EKLEMEMELİ (perdesiz koşu yük altında dalgalanır; perdeli koşunun kısa çıkması kusur değildir)
-    assert.ok(medyan(d4.a) - medyan(d4.b) <= 100, `fark ${medyan(d4.a) - medyan(d4.b)}`); assert.ok(Math.abs(medyan(d4.a) - 5500) <= 450, `perdeli geçiş ${medyan(d4.a)} ms (kutlama 2200 + bekleme 1800 + uçak 1500)`);
+    assert.ok(medyan(d4.a) - medyan(d4.b) <= 100, `fark ${medyan(d4.a) - medyan(d4.b)}`); assert.ok(Math.abs(medyan(d4.a) - 6500) <= 450, `perdeli geçiş ${medyan(d4.a)} ms (kutlama 2200 + kart 2800 + uçak 1500)`);
   });
   await p.close();
 }

@@ -1,5 +1,32 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 akşam (bulut) — ATS2 + ULK2 + SES6 + TAK3: 3 sn'lik atış efektleri, ülke kutlama kartları, çeşitli atış sesleri
+
+- **ATS2** (1deed0a; kullanıcı: "araç atışları çok çabuk açılıp kapanıyor ... en az 3 sn, robotun atışını hala anlamadım"):
+  UV ışını ve emme hunisi en az 3 sn açık (0,6 sn açılış, 1 sn kapanış); her mermi isabeti 3,2 sn nabızlı hale + 4,5 sn yer izi;
+  robot artık kabloyla hedefe uçan görünür roket yumruk (🤜) fırlatıyor (130 px içindeki en yakın hayalet, alan hasarı, geri döner);
+  araca binince silahı anlatan tek satır bildirim (6 dil). Sınama `test/ats2.test.mjs` (15); arc6 boss çarpanı yumruğun uçuşunu bekliyor.
+- **ULK2 kutlama kartları** (kullanıcı: "Kutlama kartları devam etsin"): KT02–KT09 paftaları Codex ile üretildi
+  (`gorsel/hamkutlama/`), `araclar/kutlama_kes.py` paftaları beyaz izdüşümüyle panellere böler, kare kırpar, 51 ülke için
+  `www/gorsel/kutlama-<KOD>.webp` (512 px, q82, toplam 3 MB) yazar ve `liste.js`'e ekler (ülke sırası `CHATGPT-ISTEMI-KUTLAMA.md`
+  `### KTnn:` başlıklarından). Resimler ülke resimleriyle tembel yüklenir (`_ULKE_TEMBEL`). dunya-turu.js: ülke bitince
+  `.tur-kutlama-kart` (resim, ülkenin dilinde "Aferin!/Bravissimo!/Daebak!…" (`TUR_BRAVO`, 51 ülke), "{ulke} hayaletlerden kurtuldu!"
+  (6 dil), köşede damga); kart 2,8 sn (`TUR_KART_MS`) görünür, uçak sonra kalkar; resim yoksa eski damga perdesi (0,9 sn) ve eski
+  bekleme. İstemci geçişi de aynı süreyi bekler. Sınama `test/ulk2.test.mjs` (7); dunya-turu sınamasının süreleri karta göre
+  güncellendi (47 sınama temiz).
+- **SES6** (kullanıcı: "en az 10 çeşit ses efekti olsun. Atışlarda her zaman çeşitli ses efektleri olsun" — kalıcı kural: tekrar
+  tekrar çalan her efekt en az 10 sürüm): ElevenLabs ile 268 yeni dosya (`sfx_oyun.py` SES6 bloğu: çekirdek istem + 12 farklılaştırıcı).
+  tankTop 12, tankPatlama 12, aracAtis/aracVurus 10, aracInfilak 6, kalkanVurus1-4 ve kalkanKirilma 10, 12 süper atış sesi 10'ar.
+  Her araç silahının artık kendi kümesi var (10'ar): atisSu (hover), atisIsik (motor, heli), atisBalon (zeplin), atisPlazma (jet),
+  atisKure (halı), atisYumruk + yumrukVurus (robot), isinUv (cip), isinEmme (vakum); tank topu tankTop. `audio.aracSilahSesAdi`,
+  `audio.aracSesHazirla` (araç parktayken ve binince bütün sürümler yüklenir; grup d). Sınama `test/ses6.test.mjs` (11).
+- **TAK1/TAK3 (takılma, klasik kipte ilk ~2 dakika update+render ≈ 35 ms):** kök neden kanıtlanmadı. Yapılanlar:
+  (1) `araclar/takilma-kaydi.js` (yalnız deneme) her uzun karede `alt` (oyun işlevleri ve tuval çağrıları başına ms) ve `ses`
+  (oluşturulan ses düğümü) yazar; kullanıcı klasik kipte oynayınca db'den okunacak. (2) Ses dosyası kuyruğu ~600 dosyayı tek tek
+  yükleyip çözüyordu, süresi (~100-120 sn) takılma süresiyle örtüşüyor: artık ilk geçişte her sesin yalnız 3 sürümü
+  (`ILK_SURUM`), kalanı o ses ilk çalınınca boşta sırayla. (3) Menü canlı önizleme döngüsü oyun sürerken (duraklatılmamışken)
+  atlanır (offsetParent denetimi her karede yerleşim hesaplatıyordu, saniyede ~137 çağrı).
+
 ## 5 Aralık 2026 (bulut) — BOT4 + TNK1: bot yana açılır; tank topu haşmetli, isabeti bomba; TRK1 müziği oyunda
 
 - **BOT4** (kullanıcı: "Bot ... tamamen elemanın arkasına takılıp gidiyor. Kendisi sağa sola gidebilir."): `botKanatNoktasi`

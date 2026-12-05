@@ -292,6 +292,7 @@ function aracKur(zorla, zorlaTur) {
     hedef: null, vurusParla: 0, seviye: 0,
     vx: 0, vy: 0, adimFaz: 0, yuruK: 0, pervaneA: 0, etekFaz: 0, yukA: 0, yumrukT: 0, isinAktif: false, isinFade: 0, tikT: 0, sesT: 0, hedefA: yer.a,
   };
+  if (typeof audio !== "undefined" && audio.aracSesHazirla) audio.aracSesHazirla(tr.silah); // SES6: silah sesleri araç parktayken yüklenir
   return aracTank;
 }
 
@@ -313,6 +314,7 @@ function aracBin() {
   P.x = T.x; P.y = T.y;
   T.hiz = 0; T.vx = 0; T.vy = 0;
   if (typeof audio !== "undefined" && audio.aracBin) audio.aracBin();
+  if (typeof audio !== "undefined" && audio.aracSesHazirla) audio.aracSesHazirla(tr.silah); // SES6: ses bağlamı parkta yoksa şimdi
   navigator.vibrate?.(30);
   if (typeof showToast === "function") { const a = aracSilahAciklama(tr); if (a) showToast(a); } // ATS2: araca binince silahı ne yapar
   return true;
@@ -425,9 +427,11 @@ function aracNamluUcu(T) {
 }
 function aracAtesSes(T, tr, carp) {
   if (typeof audio === "undefined") return;
-  // TNK1: tank topu (silah "top") kendi gür ElevenLabs atışını çalar (tankTop); öteki araçlar eski aracAtis
-  if (tr.silah === "top" && audio.tankTop) audio.tankTop(carp, tr.ses.atis);
-  else if (audio.aracAtis) audio.aracAtis(carp, tr.ses.atis);
+  // TNK1/SES6: her silah kendi 10+ sürümlü ElevenLabs sesini çalar (top → tankTop, su → atisSu, uv → isinUv…); torba
+  // aynı sürümü art arda çalmaz, aracın perde aralığı (tr.ses.atis) aynı silahı taşıyan araçları da ayırır
+  const ad = audio.aracSilahSesAdi ? audio.aracSilahSesAdi(tr.silah) : (tr.silah === "top" ? "tankTop" : "aracAtis");
+  const f = audio[ad] || audio.aracAtis;
+  if (f) f(carp, tr.ses.atis);
 }
 function aracAtes() {
   const T = aracTank;
@@ -518,7 +522,7 @@ function aracYumrukVur(k) {
   aracKivilcimSac(k.x, k.y, aracAz() ? 8 : 16, 1.3);
   aracDumanSac(k.x, k.y + 4, 0.8, 4);
   aracIzBirak(k.x, k.y, "yumruk", y.alan);
-  if (typeof audio !== "undefined") { if (audio.tankPatlama) audio.tankPatlama(0.55); else if (audio.aracVurus) audio.aracVurus(); }
+  if (typeof audio !== "undefined") { const f = audio.yumrukVurus || audio.tankPatlama || audio.aracVurus; if (f) f(audio.yumrukVurus ? undefined : 0.55); } // SES6: yumruğun kendi çarpma sesi
   if (typeof aeSarsinti === "function") aeSarsinti(0.2, 4);
   navigator.vibrate?.(40);
 }

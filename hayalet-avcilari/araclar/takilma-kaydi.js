@@ -21,9 +21,33 @@
     yeni.__olc = true; window[ad] = yeni;
   };
   setTimeout(() => { sar("update"); sar("render"); }, 0);
+  // TAK3 (5 Aralık 2026): uzun karede update+render'ın içini ayırmak için alt ölçüm. Klasik kipte oturumun ilk ~2 dakikası her
+  // uzun karede ~35 ms kod sürüyor, sonra birden 2 ms'ye düşüyor; bulut makinesinde yeniden üretilemedi. Uzun karede en pahalı
+  // 6 alt iş (ms) ve tuval çağrı süreleri "alt" alanına yazılır.
+  const altMs = Object.create(null);
+  const ALT = ["updateBot", "drawBot", "botEtiketi", "drawGhost", "hayaletHareket", "engelleriCiz", "zeminKatmaniCiz", "yolculukGecitCiz",
+    "yolculukYuvalariCiz", "yolculukYuvaSisiCiz", "yuvaCanlilariCiz", "yuvaCanlilariGuncelle", "ucCizOlc", "updateHUD", "lavCanli", "lavHibrit",
+    "drawCharacter", "gorselKucuk", "timsahlariCiz", "hayvanlariCiz", "petleriCiz", "aracGuncelle", "aracCiz", "superKarar", "fireProjectile",
+    "updatePets", "updateHayvanlar", "parcaciklariCiz", "drawParticles", "havaCiz", "isinmaOneAl", "gorselRenkli", "animCiz", "ycKapiGuncelle", "ycFoto"];
+  const altSar = (ad) => {
+    const asil = window[ad]; if (typeof asil !== "function" || asil.__alt) return;
+    const yeni = function () { const t0 = performance.now(); try { return asil.apply(this, arguments); } finally { altMs[ad] = (altMs[ad] || 0) + performance.now() - t0; } };
+    yeni.__alt = true; window[ad] = yeni;
+  };
+  const altHepsi = () => { for (const ad of ALT) altSar(ad); };
+  setTimeout(altHepsi, 0); window.addEventListener("load", altHepsi); setTimeout(altHepsi, 8000);
   try {
     const P = CanvasRenderingContext2D.prototype, di = P.drawImage;
-    P.drawImage = function () { cizimSay++; return di.apply(this, arguments); };
+    P.drawImage = function () { cizimSay++; const t0 = performance.now(); try { return di.apply(this, arguments); } finally { altMs["~drawImage"] = (altMs["~drawImage"] || 0) + performance.now() - t0; } };
+    for (const ad of ["fill", "stroke", "fillText", "strokeText", "getImageData", "putImageData", "fillRect"]) {
+      const f = P[ad]; if (typeof f !== "function") continue;
+      P[ad] = function () { const t0 = performance.now(); try { return f.apply(this, arguments); } finally { altMs["~" + ad] = (altMs["~" + ad] || 0) + performance.now() - t0; } };
+    }
+  } catch (_) {}
+  let sesSay = 0;
+  try {
+    const A = (window.BaseAudioContext || window.AudioContext).prototype;
+    for (const ad of ["createOscillator", "createBufferSource"]) { const f = A[ad]; if (typeof f === "function") A[ad] = function () { sesSay++; return f.apply(this, arguments); }; }
   } catch (_) {}
   // Uzun kare raporu (Long Animation Frame): ana iş parçacığını kimin tuttuğunu söyler (betik, stil/yerleşim, boyama)
   let loaf = [];
@@ -111,13 +135,14 @@
         if (dt > ESIK && olaylar.length < EN_COK) {
           const d = durum(); d.t = Math.round(t); d.dt = Math.round(dt);
           d.uzun = uzunGorevler.filter((u) => u[0] > t - dt - 50).slice(-3);
-          d.js = Math.round(jsMs * 10) / 10; d.cizim = cizimSay;
+          d.js = Math.round(jsMs * 10) / 10; d.cizim = cizimSay; d.ses = sesSay;
+          d.alt = Object.entries(altMs).filter((e) => e[1] >= 0.5).sort((x, y) => y[1] - x[1]).slice(0, 8).map((e) => [e[0], Math.round(e[1] * 10) / 10]);
           d.loaf = loaf.filter((u) => u.t > t - dt - 60).slice(-2);
           olaylar.push(d);
         }
       }
     }
-    son = t; jsMs = 0; cizimSay = 0;
+    son = t; jsMs = 0; cizimSay = 0; sesSay = 0; for (const k in altMs) altMs[k] = 0;
     requestAnimationFrame(kare);
   }
   requestAnimationFrame(kare);

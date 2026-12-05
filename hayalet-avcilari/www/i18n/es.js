@@ -336,6 +336,7 @@ I18N.es = {
   "🚪 Çıkış": "🚪 Salir",
   "🚪 Odadan Ayrıl": "🚪 Salir de la sala",
   "🛂 {ulke} damgası!": "🛂 ¡Sello de {ulke}!",
+  "{ulke} hayaletlerden kurtuldu!": "¡{ulke} se libró de los fantasmas!",
   "🛂 Pasaport": "🛂 Pasaporte",
   "🛂 Ülkeyi geç, pasaportuna damga bas; arkadaşlarınla birlikte gez.": "🛂 Supera un país y sella tu pasaporte; viaja junto a tus amigos.",
   "🛒 Mağaza": "🛒 Tienda",

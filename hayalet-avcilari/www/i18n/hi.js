@@ -336,6 +336,7 @@ I18N.hi = {
   "🚪 Çıkış": "🚪 लॉग आउट",
   "🚪 Odadan Ayrıl": "🚪 रूम छोड़ो",
   "🛂 {ulke} damgası!": "🛂 {ulke} की मुहर!",
+  "{ulke} hayaletlerden kurtuldu!": "{ulke} भूतों से आज़ाद हो गया!",
   "🛂 Pasaport": "🛂 पासपोर्ट",
   "🛂 Ülkeyi geç, pasaportuna damga bas; arkadaşlarınla birlikte gez.": "🛂 देश पार करो, पासपोर्ट पर मुहर लगाओ; दोस्तों के साथ घूमो।",
   "🛒 Mağaza": "🛒 दुकान",

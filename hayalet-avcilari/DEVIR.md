@@ -1,5 +1,17 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 gece (bulut) — BOT5: botlar sakin hareket eder, birbirine girmez
+
+- Kullanıcı: "Botlar çok ani deli deli hareket ediyor daha sakin hareketlerindeki geçişler daha sakin olsun ve birbirlerine girişmesinler"
+- `updateBot` (game.js): düz izlemede (kip 0) hedef noktası yumuşatılır (0,3 sn), hız ivmeyle değişir (0,2 sn), varışta yavaşlar;
+  yetişme hızı uzaklığa göre kademeli (0,9–1,35 × oyuncu hızı). Yol alanı ve köprü kiplerinde yön dolaysız (dar geçitte sapmasın).
+  Yeni `botAyrisma`: botlar birbirinden 95 px, oyuncudan 52 px içinde itilir. Bakış açısı saniyede en çok 9 rad döner.
+  `botKanatNoktasi`: yan 4,5–7,5 sn'de bir değişir (eskisi 2,8–5); iki bot varken yanlar sabit ve karşılıklı; hedef hayalet her
+  karede en yakına atlamaz (eskisi 70 px'ten fazla uzak değilse kalır); ileri geri salınım daha yavaş ve dar. `b.kanatVar` sınama için.
+- Sınama `test/bot5.test.mjs` (6; `ESKI=1` ile önceki commit ölçülür). Eski → yeni: ivme 95. yüzdelik 1981/10944 → 826/886 px/sn²,
+  ani yön dönmesi 14/9 → 0/0 kare, bakış tek karede 180° → ≤ 9 rad/sn, iki bot arası en kısa 1 px (125 kare iç içe) → 47 px (0 kare).
+  bot1, bot2, bot4, bak1 temiz. bec1 a4 (sürükleme iptali) önceki commit'te de ara ara düşüyor, botla ilgisiz.
+
 ## 5 Aralık 2026 gece (bulut) — HVR1: hovercraft su topu gövdenin üstünden geriye dönmez
 
 - Kullanıcı: "Hovercraft namlusu kendi üzerine dönüp ateş edebiliyor. Dönüş açısını kendi üzerine dönemeyecek şekilde kısıtla."

@@ -206,16 +206,15 @@ if os.path.isdir(_so):
         open(_ss, 'w', encoding='utf-8').write(_st)
 # ARC1: tank sesleri (8 dosya) dosya sınırına sığmaz: tek bir JS paketine gömülür (window.SES_PAKET, görsel paketinin sonunda); ses-sentez.js
 # dosyaYukle() önce pakete bakar (data: adresi fetch ile okunur). Dosyalar silinir, ek dosya sayısı artmaz.
-_ARAC_SES = ('aracRolanti', 'aracYuru', 'aracPalet', 'aracPaletB', 'aracAtis', 'aracVurus', 'aracAlarm', 'aracBin', 'aracIn', 'aracInfilak')
+# DNM 3.28.2 (5 Aralık 2026): SLS1 silah sesleri + KLK2 kalkan sesleriyle paket 537 dosyaya çıktı (sınır 511): artık sfx/oyun'daki BÜTÜN
+# 1. sürümler pakete girer (~1 MB), sfx/oyun klasörü denemede boşalır.
 if os.path.isdir(_so):
     _sp = {}
-    for _ad in _ARAC_SES:
-        for _uz in ('mp3', 'm4a'):
-            _f = os.path.join(_so, f'{_ad}-1.{_uz}')
-            if os.path.exists(_f):
-                _sp[f'{_ad}-1'] = 'data:audio/' + ('mpeg' if _uz == 'mp3' else 'mp4') + ';base64,' + base64.b64encode(open(_f, 'rb').read()).decode()
-                os.remove(_f)
-                break
+    for _f in sorted(os.listdir(_so)):
+        _m = _re.match(r'(.+-1)\.(mp3|m4a)$', _f)
+        if not _m: continue
+        _sp[_m.group(1)] = 'data:audio/' + ('mpeg' if _m.group(2) == 'mp3' else 'mp4') + ';base64,' + base64.b64encode(open(os.path.join(_so, _f), 'rb').read()).decode()
+        os.remove(os.path.join(_so, _f))
     if _sp:
         with open(os.path.join(HEDEF, _en_kucuk_paket()), 'a') as _h:
             _h.write('window.SES_PAKET=' + json.dumps(_sp, separators=(',', ':')) + ';\n')

@@ -1,6 +1,16 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 5 Aralık 2026 (bulut) — BYZ1: boss yüzü sempatik ve hareketli (ana dala birleşti 78e1eb1, YAYINLANMADI)
+## 5 Aralık 2026 (bulut) — 3.28.2 (74) YAYINLANDI
+- Kullanıcının açık onayıyla ("Bitince yayınla"), tam sınamadan sonra: play-hayalet koşusu 47499809307, AAB 74 (derleme 47497649828,
+  commit 36720fc, 130,4 MB), üretim 3.28.1 (73) → 3.28.2 (74) completed (%100), düzenleme onaylandı. İçerik: KLK2, SLS1, HYV1, BYZ1, TPM3,
+  KLM1, UBT1, KPR3+ROB2 (sürüm notu 7 dilde). Firebase kuralları ve mağaza görselleri değişmedi.
+- Tam sınama: 229/230; tek kalan `alti` (6 sayfa, 2× CPU yavaşlatma, yazılımsal WebGL ~15 fps) bu makinenin bilinen sınırı, 3.28.1'de de aynı.
+- Deneme sayfası 3.28.2 ile güncellendi (sürüm 179-183). SLS1 + KLK2 sesleriyle paket 537 dosyaya çıkıp 511 sınırını aştı:
+  `deneme_hazirla.py` artık sfx/oyun'daki bütün 1. sürümleri `window.SES_PAKET`'e gömüyor (87 ses, ~1 MB) → 460 dosya; sayfadaki eski
+  57 sfx/oyun dosyası silindi. Sayfa yükleyicisi gorsel-paket-7.js'teki çok sayıda data: adresi yüzünden kuruluş dışındakilere açılmayabilir
+  (yalnız deneme; kullanıcı kendi hesabıyla açıyor).
+
+## 5 Aralık 2026 (bulut) — BYZ1: boss yüzü sempatik ve hareketli (ana dala birleşti 78e1eb1; 3.28.2 ile yayınlandı)
 - İstek: "Bölüm sonu boss yüz ifadesi daha sempatik ve hareketli olsun; kovalarken sempatik bir kızgınlık, dururken farklı gibi, daha hareketli bir yapısı olsun." YUZ1 canlılığı elit ve boss'ta yoktu.
 - Resim (Codex, 13 pafta BY01-BY13, 5 sütun × 4 satır, satır = ülke bossu (51) + klasik boss): `boss-<KOD>-<ifade>` ve `hayalet-boss-<ifade>`, ifade = kovala (çatık ama sevimli kaş, kabarık yanak, somurtma),
   bekle (bir göz kırpık, tek kaş havada, çarpık gülümseme), kirp (bekle yüzü, gözler mutlu kemer: hem kırpma hem kıkırdama), aci (> <, ağız "vaay"), ofke (çok kızgın ama sevimli). 260 resim, +5,6 MB;

@@ -61,6 +61,7 @@ try {
       __sahne(); const T = __bin(tur); if (!T) return { yok: true };
       const tr = aracTr(T), uz = Math.min(200, tr.menzil * 0.7);
       const g = __gh(T.x + Math.cos(aci) * uz, T.y + Math.sin(aci) * uz);
+      if (tr.taretSinir) T.govdeA = T.taretA = aci; // HVR1: sınırlı taretli araç (hover) arkasına ateş etmez; oyuncu gövdeyi hedefe çevirir
       // önce nişan: taret (robotta gövde) hedefe dönsün; oyuncu ateşe nişanlıyken basar
       for (let i = 0; i < 60; i++) { T.topT = Math.max(T.topT, 0.5); __t += 1000 / 60; update(1 / 60, __t); }
       T.topT = 0;

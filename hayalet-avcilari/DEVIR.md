@@ -1,5 +1,15 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 gece (bulut) — HVR1: hovercraft su topu gövdenin üstünden geriye dönmez
+
+- Kullanıcı: "Hovercraft namlusu kendi üzerine dönüp ateş edebiliyor. Dönüş açısını kendi üzerine dönemeyecek şekilde kısıtla."
+- `ARAC_TURLERI.hover.taretSinir = Math.PI / 2`: taret gövdeye göre en çok ±90° döner. Taret güncellemesinde yeni dal: göreli açı
+  ±sınıra kıstırılır, dönüş yay içinde doğrusal ilerler (hedef sağ arkadan sol arkaya geçince taret önden süpürür, arkadan dolaşmaz).
+  Arkadaki hayalete taret yayın ucunda bekler; hizalanmadığı için kendiliğinden ateş etmez, elle ateşte mermi yay içinden çıkar.
+  Öteki araçlar (tank dahil) değişmedi; `taretSinir` alanı başka araca da verilebilir.
+- Sınama `test/hvr1.test.mjs` (7). ats1'de sınırlı taretli araç için gövde hedefe çevriliyor (oyuncu da öyle yapar); 29 sınama temiz.
+  ats2, arc1, arc6, ses6 temiz.
+
 ## 5 Aralık 2026 akşam (bulut) — ATS2 + ULK2 + SES6 + TAK3: 3 sn'lik atış efektleri, ülke kutlama kartları, çeşitli atış sesleri
 
 - **ATS2** (1deed0a; kullanıcı: "araç atışları çok çabuk açılıp kapanıyor ... en az 3 sn, robotun atışını hala anlamadım"):

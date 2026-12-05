@@ -61,6 +61,7 @@ const ARAC_TURLERI = {
     yumruk: { alan: 80, uzanma: 70, taban: 8, carpan: 10 }, // YMR1: alan darbe noktasının çevresi
     namlu: { piv: 2.5, pl: -17.8, L: 24.8, h: 21.1, dy: -11 }, egzoz: { x: -10, l: 0, dy: -20 }, ses: { rolanti: 0.8, yuru: 0.75, atis: [0.6, 0.7] }, minSeviye: 2, sira: 3 },
   hover: { kod: "hover", model: "arac-hover", ikon: "🚤", hp: 90, hiz: 140, ivme: 1.5, donus: 3.0, taretDonus: 6.0, r: 28, olcek: 1.3,
+    taretSinir: Math.PI / 2, // HVR1: su topu baş tarafta; gövdeye göre en çok ±90° döner (kendi üstünden geriye ateş etmez)
     vurus: ARAC.VURUS, silah: "su", bekleme: 0.45, menzil: 380, oto: "hizali", engel: Object.assign({}, ARAC_ENGEL_YER, { su: false, lav: false }), ucar: false, kayma: true, palet: false, golge: 42,
     mermi: { tip: "su", hiz: 520, omur: 0.8, alan: 46, taban: 2, carpan: 3, r: 10, alanCarpan: 0.5 },
     namlu: { piv: 20.5, L: 9.2, h: 18.3, dy: -9.5 }, egzoz: { x: -20, l: 0, dy: -10 }, ses: { rolanti: 1.4, yuru: 1.3, atis: [1.1, 1.3] }, minSeviye: 3, sira: 4 },
@@ -848,7 +849,12 @@ function aracSur(dt, now) {
   T.hedef = hedef;
   const hA = hedef ? Math.atan2(hedef.y - T.y, hedef.x - T.x) : T.govdeA;
   if (tr.silahDon === false) T.taretA = T.govdeA;
-  else {
+  else if (tr.taretSinir) {
+    // HVR1: sınırlı taret. Açılar gövdeye göre ±taretSinir içinde tutulur; dönüş yay içinde doğrusal ilerler (arkadan dolaşmaz)
+    const S = tr.taretSinir, tAdim = tr.taretDonus * dt, sik = (v) => Math.max(-S, Math.min(S, v));
+    const simdi = sik(aracAciFark(T.govdeA, T.taretA)), hedefB = sik(aracAciFark(T.govdeA, hA));
+    T.taretA = T.govdeA + simdi + Math.max(-tAdim, Math.min(tAdim, hedefB - simdi));
+  } else {
     const f2 = aracAciFark(T.taretA, hA), tAdim = tr.taretDonus * dt;
     T.taretA += Math.max(-tAdim, Math.min(tAdim, f2));
   }

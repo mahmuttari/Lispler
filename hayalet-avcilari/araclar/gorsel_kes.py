@@ -22,6 +22,7 @@ HAMUI = os.path.join(KOK, 'gorsel', 'hamui')
 HAMEK = os.path.join(KOK, 'gorsel', 'hamek')
 HAMYENI = os.path.join(KOK, 'gorsel', 'hamyeni')  # yenileme paftaları R01–R49  # ek paftalar (CHATGPT-ISTEMI-EK.md, K01–K04)
 HAMELIT = os.path.join(KOK, 'gorsel', 'hamelit')  # elit hayalet paftaları EL1-EL2 (CHATGPT-ISTEMI-ELIT.md)
+HAMKALKAN = os.path.join(KOK, 'gorsel', 'hamkalkan')  # KLK2: kalkan hasar kademeleri ve kırık parçalar KL1-KL2 (CHATGPT-ISTEMI-KALKAN.md)
 HAMYOL = os.path.join(KOK, 'gorsel', 'hamyol')  # yolculuk paftaları J01–J12 (CHATGPT-ISTEMI-YOLCULUK.md)
 HAMZEMIN = os.path.join(KOK, 'gorsel', 'hamzemin')  # zemin süsleri ve yollar Z01–Z04 (CHATGPT-ISTEMI-ZEMIN.md)
 CIKTI = os.path.join(KOK, 'www', 'gorsel')
@@ -1980,6 +1981,66 @@ def yuz_paftalari(liste, govde):
         print(f'✓ {pafta} (yüz ifadeleri: {", ".join(k or "klasik" for k in satirlar)})')
 
 
+# KLK2 (CHATGPT-ISTEMI-KALKAN.md): KL1 hücre 1-4 = aynı kalkanın dört hasar kademesi (sağlam → hafif → derin çatlak → kırılmak üzere),
+# hücre 5-6 + KL2 hücre 1-6 = kırık kalkan parçaları. Kademeler AYNI kare kutuyla kesilir (kutu, sağlam kalkanın merkezinde; en geniş
+# kademeyi (saçılan kırıntılar) kapsar), böylece aynı boyut ve hizada kalır ve oyunda üst üste bindirilince oynamaz. Ölçek: sağlam kalkanın
+# uzun kenarı KALKAN_UZUN px; parçalar aynı ölçekle küçülür (oyunda hepsi aynı çarpanla çizilir: elit-hayalet.js ELIT_KALKAN_OLCEK).
+KALKAN_UZUN = 120
+KALKAN_PARCALAR = [('KL1', 4), ('KL1', 5), ('KL2', 0), ('KL2', 1), ('KL2', 2), ('KL2', 3), ('KL2', 4), ('KL2', 5)]
+
+
+def kalkan_paftalari(liste):
+    if not (secili_mi('KL1') or secili_mi('KL2')):
+        return
+    hamlar = {}
+    for kod in ('KL1', 'KL2'):
+        yol = os.path.join(HAMKALKAN, f'{kod}.png')
+        if not os.path.exists(yol):
+            continue
+        im = Image.open(yol).convert('RGBA')
+        if im.size != (1536, 1024):
+            sys.exit(f'{kod}: boyut {im.size}, 1536 × 1024 olmalı')
+        hamlar[kod] = im
+
+    def hucre_al(kod, i):
+        x0, y0 = (i % 3) * 512, (i // 3) * 512
+        return soluklari_sil(hamlar[kod].crop((x0, y0, x0 + 512, y0 + 512)))
+
+    olcek = None
+    if 'KL1' in hamlar:
+        kademeler = [hucre_al('KL1', i) for i in range(4)]
+        kutular = [h.getbbox() for h in kademeler]
+        if not all(kutular):
+            sys.exit('KL1: bir hasar kademesi hücresi boş')
+        x0, y0, x1, y1 = kutular[0]
+        merkez = ((x0 + x1) / 2, (y0 + y1) / 2)
+        olcek = KALKAN_UZUN / max(x1 - x0, y1 - y0)
+        yari = max(max(abs(k[0] - merkez[0]), abs(k[2] - merkez[0]), abs(k[1] - merkez[1]), abs(k[3] - merkez[1])) for k in kutular)
+        kenar = round(yari * 2 * olcek / 2) * 2  # çift sayı: merkez tam ortada kalır
+        for n, h in enumerate(kademeler):
+            sol, ust = round(merkez[0] - yari), round(merkez[1] - yari)
+            lado = round(yari * 2)
+            kare = h.crop((sol, ust, sol + lado, ust + lado))  # PIL kırpması görüntü dışını saydam doldurur
+            kare = kare.resize((kenar, kenar), Image.LANCZOS)
+            kare.save(os.path.join(CIKTI, f'elit-kalkan-h{n}.webp'), 'WEBP', quality=88, method=6)
+            liste[f'elit-kalkan-h{n}'] = [kenar, kenar]
+        print(f'✓ KL1 kademeler (h0-h3, {kenar} × {kenar}; ölçek {olcek:.3f})')
+    if olcek is None:
+        sys.exit('KL1 yok: parça ölçeği sağlam kalkandan alınır, önce KL1 üretilmeli')
+    for n, (kod, i) in enumerate(KALKAN_PARCALAR, 1):
+        if kod not in hamlar:
+            continue
+        h = hucre_al(kod, i)
+        kutu = h.getbbox()
+        if not kutu:
+            sys.exit(f'{kod} hücre {i + 1} (kalkan-parca-{n}) boş')
+        h = h.crop(kutu)
+        h = h.resize((max(1, round(h.width * olcek)), max(1, round(h.height * olcek))), Image.LANCZOS)
+        h.save(os.path.join(CIKTI, f'kalkan-parca-{n}.webp'), 'WEBP', quality=88, method=6)
+        liste[f'kalkan-parca-{n}'] = [h.width, h.height]
+        print(f'✓ {kod} hücre {i + 1} → kalkan-parca-{n} ({h.width} × {h.height})')
+
+
 def ek_kes():
     """Yalnız ek paftaları (K01–K04) ve hatıraları (H01–H09) keser; öbür görsellere dokunmaz, liste.js'e ekler.
     Kullanım: python3 hayalet-avcilari/araclar/gorsel_kes.py --ek [PAFTA …]  (pafta verilirse yalnız onlar kesilir)"""
@@ -2003,6 +2064,8 @@ def ek_kes():
     yuva_paftalari(liste)
     karakter_paftalari(liste)
     elit_paftalari(liste)
+    if SECILI & {'KL1', 'KL2'}:
+        kalkan_paftalari(liste)  # KLK2: yalnız adıyla seçilince (--ek KL1 KL2)
     sekil_paftalari(liste)
     yuz_paftalari(liste, govde)
     balon_paftalari(liste)

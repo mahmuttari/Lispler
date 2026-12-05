@@ -514,6 +514,30 @@ S.update({
  'aracPaletB': ('c', [(3.0, 1.9, 'muddy caterpillar treads churning: rapid squelchy gooey mud squish squish squish, rattling chain links, '
                       'squeaky road wheels and grinding gravel, dense complex layered texture, steady seamless loop, no engine')]),
 })
+# KLK2 (5 Aralık 2026, kullanıcı: "Kalkanlı hayaletin kalkanı vuruldukça çatlasın ... Her vuruluşuna 3'er ses efekti üret."):
+# kalkanın 4 engelleme kademesi (her biri 3 sürüm, kademe arttıkça çatlama artar) + kırılma (3 sürüm). www/elit-hayalet.js kademeye göre çalar.
+S.update({
+ 'kalkanVurus1': ('b', [
+   (0.8, 0.45, 'a small magic bolt hitting a wooden shield with a steel rim: a clear mid pitched metallic ting with one tiny hairline crack snap, tonal, not hissy'),
+   (0.8, 0.45, 'a light crystal like chime tap on a metal shield rim and a faint wood crackle'),
+   (0.8, 0.45, 'a clear steel clink on a buckler with a very small dry wooden crack, light and short, tonal, no hiss, no white noise')]),
+ 'kalkanVurus2': ('b', [
+   (0.8, 0.50, 'a metal shield hit with a ringing tink and two quick crackling snaps of wood splitting'),
+   (0.8, 0.50, 'a mid pitched glassy chime and a dry woody crackle spreading across a cracked wooden shield, warm, not shrill, no hiss'),
+   (0.8, 0.50, 'a steel clang on a shield followed by a thin crackling split, a little splinter tick')]),
+ 'kalkanVurus3': ('b', [
+   (0.9, 0.55, 'a heavy hit on a badly cracked wooden shield: dull metal clank with a loud crunchy splintering wood crack'),
+   (0.9, 0.55, 'a deep woody thud on a damaged shield, a long cracking wooden crunch and a rattle of loose splinters, low and warm, not hissy'),
+   (0.9, 0.55, 'a steel rim dented with a clank and a big crackling split of planks, low and crunchy')]),
+ 'kalkanVurus4': ('b', [
+   (1.0, 0.65, 'a shield about to fall apart hit once more: heavy crunch, several cracks, a creaking groan and loose pieces rattling'),
+   (1.0, 0.65, 'a last hit on a nearly broken shield, loud crumbling crack, metal rim bending and a nervous rattle of pieces'),
+   (1.0, 0.65, 'a deep splintering crunch with creaking wood, a weak dull clank and small pieces clattering, almost breaking')]),
+ 'kalkanKirilma': ('b', [
+   (1.6, 1.15, 'a big wooden shield with a steel rim shattering into pieces: sharp crack, crashing splinters and metal bits scattering and bouncing on the floor'),
+   (1.6, 1.15, 'a round shield bursting apart, loud wood smash, a low metal clang and many wooden fragments clattering down, warm and low, no hiss, no white noise'),
+   (1.6, 1.15, 'a cartoon shield breaking into many pieces, big crunchy crash, shiny metal ring and a scatter of small clatters')]),
+})
 DONGU = {'aracRolanti', 'aracYuru', 'aracPalet', 'aracPaletB'}
 
 

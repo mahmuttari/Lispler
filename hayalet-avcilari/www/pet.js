@@ -242,6 +242,8 @@ const PET_KUTU = { kedi: [-24, -31, 48, 42], kopek: [-21, -21, 52, 33], kus: [-2
 function petResmi(ctx, tur, s, durum = {}) {
   const { yurume = 0, saldiri = 0, kanat = 0, zaman = 0 } = durum;
   const kutu = PET_KUTU[tur];
+  // HYV1: Meshy 3B modeli (hayvan-3d.js, pişmiş kare önbelleği); WebGL ya da model yoksa aşağıdaki 2B resim çizimi
+  if (window.Hayvan3D && window.Hayvan3D.pet(ctx, tur, s, { yurume, saldiri, kanat })) { petSaldiriIzi(ctx, tur, s, saldiri); return; }
   // ChatGPT yürüyüş / kanat kareleri (N10, N11): adım ve kanat evresi kod animasyonuyla aynı ritimde
   const evre = tur === "kus" ? kanat * 22 / (Math.PI * 2) : yurume * 16 / (Math.PI * 2);
   const kare = kutu && typeof animDongu === "function" ? animDongu(tur, evre, 3) : 0;

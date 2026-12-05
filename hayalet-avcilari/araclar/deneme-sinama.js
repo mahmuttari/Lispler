@@ -1110,7 +1110,23 @@
     c.not(ozet + " — " + S.ok + "/" + S.top + " öğe geçti" + (S.atla ? " (" + S.atla + " atlandı)" : ""));
     if (S.kalan.length) throw new Error("kalan " + S.kalan.length + "/" + S.top + ": " + S.kalan.slice(0, 16).join(" | ") + (S.kalan.length > 16 ? " …+" + (S.kalan.length - 16) : ""));
   }
-  async function varMi(url) { try { const r = await fetch(url, { method: "HEAD", cache: "no-store" }); return r.ok; } catch (_) { return false; } }
+  // TIS10: deneme sayfasının barındırıcısı art arda çok sayıda HEAD isteğinde (51 ülke × 4 dosya) geçici olarak ret
+  // dönebiliyor (5 Ara raporu: ilk 22 ülke geçti, sonrakilerin hepsi "dosya yok"; dosyalar yayında). Geçici durumda
+  // (ağ hatası, 408/425/429/5xx) artan beklemeyle en çok 4 kez yeniden denenir; HEAD desteklenmezse (405) tek baytlık
+  // GET kullanılır. Son HTTP durumu varMi.son'da (iletiye yazılır).
+  async function varMi(url) {
+    for (let i = 0; i < 5; i++) {
+      try {
+        let r = await fetch(url, { method: "HEAD", cache: "no-store" });
+        if (r.status === 405) r = await fetch(url, { cache: "no-store", headers: { Range: "bytes=0-0" } });
+        varMi.son = r.status;
+        if (r.ok) return true;
+        if (!(r.status === 408 || r.status === 425 || r.status === 429 || r.status >= 500)) return false;
+      } catch (e) { varMi.son = "ağ hatası"; }
+      await bekle(300 * 2 ** i);
+    }
+    return false;
+  }
   const KARAKTERLER = () => Object.keys(CHARACTERS);
   function atisKare(P) { return KOPYA({ x: P.x, y: P.y }); }
   function hedefZarif() { game.ghosts = []; game.projectiles = []; game.enemyProjectiles = []; game.pickups = []; }
@@ -1649,7 +1665,7 @@
         esit(ulkeKodla(kod).kod, kod, "ulkeKodla");
         const mz = window.ULKE_MUZIKLERI[kod]; dogru(mz, "müzik kaydı yok");
         const sv = mz.surumler || [mz]; dogru(sv.length >= 1, "müzik sürümü yok");
-        for (const s of sv) { dogru(s.dongu && s.son > s.bas && s.bas >= 0, "döngü noktaları"); dogru(await varMi(s.dongu), "dosya yok: " + s.dongu); if (s.giris) dogru(await varMi(s.giris), "dosya yok: " + s.giris); }
+        for (const s of sv) { dogru(s.dongu && s.son > s.bas && s.bas >= 0, "döngü noktaları"); dogru(await varMi(s.dongu), "dosya yok: " + s.dongu + " (" + varMi.son + ")"); if (s.giris) dogru(await varMi(s.giris), "dosya yok: " + s.giris + " (" + varMi.son + ")"); }
         const hv = HAYVAN_ULKE[kod]; dogru(hv && hv.length, "hayvan listesi yok"); for (const h of hv) dogru(HAYVAN_TUR[h], "hayvan türü tanımsız: " + h);
         kayitSifirla({}); sahne({ tur: true, ulke: n, temiz: false, korumasiz: false });
         dogru(game.dunyaTuru, "tur kipi açık değil"); dogru(game.running, "oyun başlamadı");

@@ -1125,6 +1125,13 @@
       } catch (e) { varMi.son = "ağ hatası"; }
       await bekle(300 * 2 ** i);
     }
+    // TIS11 (10:59 raporu: KR-1-giris.ogg "ağ hatası", dosya yayında): HEAD beş kez ağ hatası verdiyse 2 sn sonra bir kez
+    // tek baytlık GET denenir (bazı ağlarda HEAD isteği kesiliyor)
+    if (varMi.son === "ağ hatası") {
+      await bekle(2000);
+      try { const r = await fetch(url, { cache: "no-store", headers: { Range: "bytes=0-0" } }); varMi.son = r.status; if (r.ok) return true; }
+      catch (e) { varMi.son = "ağ hatası"; }
+    }
     return false;
   }
   const KARAKTERLER = () => Object.keys(CHARACTERS);
@@ -1423,7 +1430,14 @@
             // kararması): rampa ilerlemez, kazanç ara değerde kalır (5 Ara raporu: 0,6). Saat 0,3 sn'den az ilerlediyse oyunun
             // hedefi (muzikHedefKazanc) sınanır ve durum nota yazılır; saat işliyorsa çalan kazanç ölçülür.
             const saatIlerleme = audio.ctx.currentTime - saat0;
-            if (saatIlerleme < 0.3 && Math.abs(muzik.ana.gain.value - 0.5) > 0.02) {
+            // TIS11 (5 Ara 10:59 raporu: saat işledi, kazanç yine 0,6): hiç müzik çalmıyorken (kaynak 0) Chrome girişsiz kazanç
+            // düğümünü işlemez, rampa hesaplanmaz ve gain.value son çalınan değerde (varsayılan 0,6) kalır. Bu durumda ölçülecek
+            // ses yoktur: oyunun hedefi sınanır, durum nota yazılır. Müzik çalıyorsa çalan kazanç ölçülür.
+            const calanVar = typeof muzikDurumu === "function" && muzikDurumu().kaynak > 0;
+            if (!calanVar && Math.abs(muzik.ana.gain.value - 0.5) > 0.02) {
+              yakin(muzikHedefKazanc(), 0.5, 0.001, "müzik hedef kazancı (çalan müzik yok)");
+              c.not("müzik çalmıyor (kaynak 0): tarayıcı düğümü işlemiyor, gain.value " + Math.round(muzik.ana.gain.value * 1000) / 1000 + " eski değerde; hedef 0,5 doğru");
+            } else if (saatIlerleme < 0.3 && Math.abs(muzik.ana.gain.value - 0.5) > 0.02) {
               yakin(muzikHedefKazanc(), 0.5, 0.001, "müzik hedef kazancı (saat durgun)");
               c.not("ses bağlamı saati 1,5 sn'de yalnız " + Math.round(saatIlerleme * 1000) + " ms ilerledi: rampa beklemede, hedef 0,5 doğru");
             } else yakin(muzik.ana.gain.value, 0.5, 0.02, "çalan müzik kazancı"); }

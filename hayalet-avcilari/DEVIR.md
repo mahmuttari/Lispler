@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 (bulut) — TIS11: 🧪 raporu (10:59) iki kırmızı, ikisi de sınama aracının kusuru
+- "kaydırıcı muzik → çalan kazanç 0,6": saat işliyordu ama hiç müzik çalmıyordu (kaynak 0); Chrome girişsiz kazanç düğümünü
+  işlemez, gain.value son çalınan değerde (varsayılan 0,6) kalır. Oyun hatası değil (müzik başlayınca zaman çizelgesi uygulanır).
+  `deneme-sinama.js`: kaynak 0 ise hedef kazanç sınanır, durum nota yazılır.
+- "KR-1-giris.ogg ağ hatası": dosya deneme sayfasında var (okundu, 33 KB). HEAD beş kez ağ hatası verirse 2 sn sonra tek baytlık
+  GET denenir. Deneme sayfası sürüm 185 (yalnız deneme-sinama.js); Ayarlar maddesi tarayıcıda 8/8.
+
 ## 5 Aralık 2026 (bulut) — KLM2: düz oyunun orkestra müziği hiç çalmıyordu (dalda, YAYINLANMADI)
 - Kullanıcı: "Düz oyun müzikleri ne oldu?" Kök neden: KLM1 (3.28.2) müziği `!game.dunyaTuru && !game.yolculuk` şartıyla bağlamıştı,
   ama düz oyun çevrimdışı HER ZAMAN yolculuk haritasıdır (`yolculukAcik()` çevrimdışı true) ve `game.yolculuk` hiç sıfırlanmaz:

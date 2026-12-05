@@ -15,6 +15,14 @@ let renderer = null, sahne = null, kamera = null, tuval = null;
 const modeller = {};
 let hazir = false, yukleniyor = false, hata = false;   // tank (eski sınamalar ve modelHazir bunu okur)
 let _rampa = null;
+// ROB2: robot bacak evresi (saf işlev; arac.js adimFaz'ı her adımda 1 artırır). Ayağın gövdeye göre ileri konumu x ∈ [-1, 1], düzgün üçgen
+// (basma evresinde doğrusal = ayak yerde sabit, köşelerde yuvarlak): x = asin(k·sin(π·faz)) / asin(k). Kalça açısı asin(x·sin(gen)), yani ayak
+// konumu L·x·sin(gen) doğrusal; genlik gen·sabit (hızdan bağımsız), nötr k = 0. Salınımdaki (ileri giden) bacak kalçadan `kaldir` kadar kalkar.
+const ROBOT_UCGEN = 0.99, ROBOT_UCGEN_ASIN = Math.asin(ROBOT_UCGEN);
+function robotBacak(faz, k, gen, kaldir) {
+  const th = faz * Math.PI, x = Math.asin(ROBOT_UCGEN * Math.sin(th)) / ROBOT_UCGEN_ASIN, a = Math.asin(x * Math.sin(gen)) * k, c = Math.cos(th);
+  return { s: a, d: -a, ks: kaldir * Math.max(0, c) * k, kd: kaldir * Math.max(0, -c) * k };
+}
 
 function rampaAl() {
   if (_rampa) return _rampa;
@@ -66,8 +74,8 @@ function dugumleriBul(kok, kod) {
     else if (/^tekerlek_d\d/.test(ad)) dugum.tekD.push(n);
     else if (/^palet_s_f\d/.test(ad)) dugum.paletS[+ad.slice(-1)] = n;
     else if (/^palet_d_f\d/.test(ad)) dugum.paletD[+ad.slice(-1)] = n;
-    else if (ad === 'bacak_s') dugum.bacakS = n;
-    else if (ad === 'bacak_d') dugum.bacakD = n;
+    else if (ad === 'bacak_s') { dugum.bacakS = n; dugum.bacakSy = n.position.y; }
+    else if (ad === 'bacak_d') { dugum.bacakD = n; dugum.bacakDy = n.position.y; }
     else if (ad === 'kol_s') dugum.kolS = n;
     else if (ad === 'kol_d') dugum.kolD = n;
     else if (/^pervane(_s|_d|_kuyruk)?$/.test(ad)) dugum.pervane.push(n); // yalnız denetim düğümleri; pervane_gri gibi malzeme alt ağları ebeveynle döner      // hover: glTF X ekseninde; heli: dikey (Y); zeplin pervane_s/d: ileri eksen (X); pervane_kuyruk: yan eksen
@@ -135,9 +143,11 @@ function uygula(d, M) {
   for (let i = 0; i < 3; i++) { if (dugum.paletS[i]) dugum.paletS[i].visible = i === f; if (dugum.paletD[i]) dugum.paletD[i].visible = i === f; }
   // robot: bacaklar ve kollar zıt fazda salınır (yalnız yürürken), yumrukta sağ kol öne savrulur
   if (dugum.bacakS || dugum.bacakD) {
-    const gen = Math.min(1, (d.hiz || 0) / 50) * 0.55, sal = Math.sin(d.adimFaz * Math.PI);
-    if (dugum.bacakS) dugum.bacakS.rotation.z = sal * gen;
-    if (dugum.bacakD) dugum.bacakD.rotation.z = -sal * gen;
+    // ROB2: genlik sabit; yalnız yürüme/duruş geçişinde adimK ile 0..1 (adimK yoksa eski çağrılar: hız > 1 ise yürüyor)
+    const k = d.adimK != null ? d.adimK : ((d.hiz || 0) > 1 ? 1 : 0), B = robotBacak(d.adimFaz, k, d.adimGen || 0.55, d.adimKaldir != null ? d.adimKaldir : 2);
+    const gen = 1, sal = B.s;
+    if (dugum.bacakS) { dugum.bacakS.rotation.z = B.s; dugum.bacakS.position.y = dugum.bacakSy + B.ks; }
+    if (dugum.bacakD) { dugum.bacakD.rotation.z = B.d; dugum.bacakD.position.y = dugum.bacakDy + B.kd; }
     if (dugum.kolS) dugum.kolS.rotation.z = -sal * gen * 0.8;
     if (dugum.kolD) dugum.kolD.rotation.z = sal * gen * 0.8 - Math.sin(Math.min(1, (d.yumrukT || 0) / 0.35) * Math.PI) * 1.2;
   }
@@ -170,7 +180,7 @@ function ciz(ctx, cx, cy, olcek, d, kod) {
   if (!M || !M.hazir || M.hata) { if (!M || (!M.yukleniyor && !M.hata)) yukle(kod); return false; }
   try {
     modelGoster(kod);
-    uygula(Object.assign(_durum, { adimFaz: 0, yumrukT: 0, pervaneA: 0, etekFaz: 0, hiz: 0, sil: true }, d), M);
+    uygula(Object.assign(_durum, { adimFaz: 0, adimK: null, adimGen: 0, adimKaldir: null, yumrukT: 0, pervaneA: 0, etekFaz: 0, hiz: 0, sil: true }, d), M);
     renderer.render(sahne, kamera);
     // Kamera 53° eğik: yer derinliği 0,8 ile kısalır; dikeyde 1,25 gererek oyunun üstten (düzgün oranlı) yer düzlemine oturtulur.
     // Kök (model başlangıcı, yer) tuval merkezinin KAM_Y birim altındadır (kamera lookAt y=KAM_Y): KAM_Y × 0,6 birim aşağıda görünür.
@@ -194,7 +204,7 @@ function ikon(kod) {
 }
 
 // Namlu ucunun gövde merkezine göre yerel konumu (ekran düzleminde; açı = taret ekran açısı): arac.js yedek sabit kullanır
-const api = { hazir: false, yukle, ciz, ikon, namluUzun: 38.3, _durum, modeller, hazirMi: (kod) => !!(modeller[kod || 'tank'] && modeller[kod || 'tank'].hazir) };
+const api = { hazir: false, yukle, ciz, ikon, robotBacak, namluUzun: 38.3, _durum, modeller, hazirMi: (kod) => !!(modeller[kod || 'tank'] && modeller[kod || 'tank'].hazir) };
 window.Arac3D = api;
 try {
   kur();

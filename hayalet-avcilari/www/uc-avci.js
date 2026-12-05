@@ -1,7 +1,8 @@
 // Hayalet Avcıları: kodla kurulan gerçek 3D avcılar (three.js, UC-BOYUT.md).
 // Tek gizli WebGL tuvali; her avcı sırayla buraya çizilir ve hemen ctx.drawImage ile 2D tuvale basılır.
 import * as THREE from './lib/three.module.min.js';
-import { ulkeBotNo } from './uc-ulke-bot.js';
+import { ulkeBotNo, ulkeBotKodu } from './uc-ulke-bot.js';
+import { ulkeAksesuarKur } from './uc-ulke-aksesuar.js';
 
 const BOY = 100; // model dünya birimi: ayak 0, baş tepesi ~100 (kostüm tacı taşabilir)
 let hazir = false;
@@ -598,6 +599,7 @@ const YG = {
     return g;
   }),
 };
+YG.koni = (kenar = 8) => tabanGeo(`n|${kenar}`, () => new THREE.ConeGeometry(1, 1, kenar)); // UBT1: şapka, üçgen bandana
 const _dP = new THREE.Vector3(), _dQ = new THREE.Quaternion();
 // Kutu olmayan geometrinin zemin sınırı için uç köşeleri: az köşeli geometride hepsi, çok köşelide 26 yöndeki en uçtakiler.
 function zeminNokta(geo) {
@@ -851,6 +853,8 @@ function avciDokuMalzeme(hid) { // Meshy dokusu: oyunun toon malzemesine (aynı 
   if (!m) { m = new THREE.MeshToonMaterial({ color: 0xffffff, map: _avciHaritalar.get(hid), gradientMap: rampaAl() }); _avciHaritaMal.set(hid, m); }
   return m;
 }
+let _ulkeAks = null;
+function _ulke() { return _ulkeAks || (_ulkeAks = ulkeAksesuarKur({ yapi, YG })); }
 function avciGlbIskelet(charKey, costumeIdx, gunKey) {
   const kok = _avciGlb.get(avciGlbAnahtar(charKey, costumeIdx)).clone(true);
   kok.traverse((n) => {
@@ -898,6 +902,8 @@ function avciGlbIskelet(charKey, costumeIdx, gunKey) {
     bacakY0: j("bacakSag").position.y,
   };
   rig.tabanNokSag = taban(rig.bilekSag); rig.tabanNokSol = taban(rig.bilekSol);
+  // UBT1: Dünya Turu ülke botu = bot'un Meshy modeli + ülkenin aksesuarları (kafa/gövde/omuz kemiğine bağlı küçük parçalar)
+  if (charKey === "bot" && costumeIdx > 0) { const kod = ulkeBotKodu(costumeIdx); if (kod) _ulke().ulkeGiydir(rig, kod); }
   return rig;
 }
 
@@ -2564,6 +2570,33 @@ const api = {
     // NML1: avcının çizilen (yumuşatılmış) bakış açısı
     aciOku: (kimlik) => { const d = durumlar.get(kimlik); return d ? d.aci : null; },
     ulkeRigler: () => _ulkeRigSira.slice(),
+    // UBT1: ülke botu rig'inin aksesuar durumu. Parçalar adla bulunur (ulke_*); hareket sınaması kemikleri döndürüp parçanın
+    // bağlı olduğu kemiğe göre konumunun değişmediğini (birlikte hareket ettiğini) ve dünya konumunun değiştiğini ölçer.
+    ulkeRigDurum: (kod) => {
+      const no = kod ? ulkeBotNo(kod) : 0;
+      const rig = rigAl("bot", no, "");
+      if (!rig) return null;
+      const say = (kok, ad) => { let n = 0; kok.traverse((m) => { if (m.isMesh && m.parent && m.name === ad) n++; }); return n; };
+      const ad = ["ulke_bas", "ulke_govde", "ulke_ton_kulak", "ulke_ton_kusak", "ulke_ton_omuz"];
+      const sayilar = Object.fromEntries(ad.map((a) => [a, say(rig.kok, a)]));
+      const hepsi = []; rig.kok.traverse((m) => { if (m.isMesh && /^ulke_/.test(m.name)) hepsi.push(m); });
+      const baglar = Object.fromEntries(hepsi.map((m) => [m.name + (m.parent === rig.omuzSag ? "_sag" : m.parent === rig.omuzSol ? "_sol" : ""), m.parent === rig.bas ? "bas" : m.parent === rig.govde ? "govde" : m.parent === rig.omuzSag || m.parent === rig.omuzSol ? "omuz" : "?"]));
+      let hareket = null;
+      const bm = rig.bas.getObjectByName("ulke_bas"), gm = rig.govde.getObjectByName("ulke_govde");
+      if (bm || gm) {
+        const goreli = (m, kemik) => { rig.kok.updateMatrixWorld(true); return new THREE.Matrix4().copy(kemik.matrixWorld).invert().multiply(m.matrixWorld).elements.slice(); };
+        const dunya = (m) => { rig.kok.updateMatrixWorld(true); if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); return m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld).toArray(); };
+        const j0 = [rig.govde.rotation.x, rig.bas.rotation.x, rig.kalca.rotation.z];
+        const bas0 = bm && { g: goreli(bm, rig.bas), d: dunya(bm) }, gov0 = gm && { g: goreli(gm, rig.govde), d: dunya(gm) };
+        rig.govde.rotation.x = j0[0] + 0.35; rig.bas.rotation.x = j0[1] - 0.4; rig.kalca.rotation.z = j0[2] + 0.2;
+        const bas1 = bm && { g: goreli(bm, rig.bas), d: dunya(bm) }, gov1 = gm && { g: goreli(gm, rig.govde), d: dunya(gm) };
+        rig.govde.rotation.x = j0[0]; rig.bas.rotation.x = j0[1]; rig.kalca.rotation.z = j0[2]; rig.kok.updateMatrixWorld(true);
+        const fark = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+        hareket = { basGoreli: bas0 ? fark(bas0.g, bas1.g) : null, basDunya: bas0 ? fark(bas0.d, bas1.d) : null,
+          govdeGoreli: gov0 ? fark(gov0.g, gov1.g) : null, govdeDunya: gov0 ? fark(gov0.d, gov1.d) : null };
+      }
+      return { ulke: rig.ulke || null, sayilar, baglar, hareket };
+    },
     modelSay: (charKey, costumeIdx, gunKey) => {
       const o = { parca: 0, ucgen: 0, geo: new Set(), malzeme: new Set() };
       rigAl(charKey, costumeIdx || 0, gunKey || "").kok.traverse((m) => {

@@ -2930,6 +2930,7 @@ function drawGhost(ctx, g) {
   // YUZ1: sıradan hayaletin canlılığı (yöne dönme, ez-uzat, eğilme, vurulma tepkisi, ifade karesi, etek sisi); dönüşüm yalnız gövdeyi kapsar (can çubuğu etkilenmez)
   ctx.save();
   if (typeof yuzUygula === "function" && yuzUygula(ctx, g, s, animSimdi, an, kasirgadaMi(g)) && typeof yuzParcacikCiz === "function") yuzParcacikCiz(ctx, g, s, animSimdi);
+  else if (g.isBoss && typeof bossYuzUygula === "function") bossYuzUygula(ctx, g, s, animSimdi, an, kasirgadaMi(g)); // BYZ1: boss canlılığı ve yüz ifadesi (boss-yuz.js)
   const resimli = typeof hayaletResmiCiz === "function" && hayaletResmiCiz(ctx, g, s, bodyColor, isFrozen, an, kostum ? turUlke.kod : null);
   if (!resimli) {
     // Vücut

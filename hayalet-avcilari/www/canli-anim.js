@@ -319,6 +319,7 @@
   e("yolculuk/balik-sicrama", "sicrama", false, "mevcut", "yolculuk.js:2166");
   e("game/hayalet", "suzulme+goz-kirpma+yuz", false, "mevcut", "game.js:drawGhost > anim.js hayaletAnim, hayalet-yuz.js");
   e("game/boss-elit", "suzulme+saldiri-kareleri", false, "mevcut", "game.js:drawGhost, boss-saldiri.js, elit-hayalet.js");
+  e("game/boss-yuz", "kovala+bekle+kirp+aci+ofke+ez-uzat+egilme+sisme", false, "mevcut", "game.js:drawGhost > boss-yuz.js, gorsel.js hayaletResmiCiz (BYZ1)");
   e("game/avci-bot", "yurume+nisan", false, "mevcut", "game.js:drawCharacter, drawBot (uc-avci.js)");
   e("menu/dekor", "suzulme+yarasa+fener", false, "mevcut", "style.css:dekorSuzul (index.html .menu-dekor)");
   e("hikaye/hayalet", "kare-dizisi", false, "mevcut", "hikaye.js:hikayeAnimImg");

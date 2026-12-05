@@ -11,6 +11,22 @@ Kullanıcı 27 Kasım 2026: *"Suno aylık aboneliği aldım ama onu Chrome'da pe
 hazırlat, tek seferde indirebilirsin. O sanatsal güzel müzikleri hazırla."* Amaç: Dünya Turu ülke müziklerini her ülkenin kendi
 **sanatsal** müzik geleneğiyle, sakin ve melodik yeniden üretmek. **Türkiye olduğu gibi kalır** (listede yok).
 
+## EN ÖNCELİKLİ — TRK1 4. iş: kitaplıktaki iki "Pontic Iron Horon"u çek, TR-1/TR-2 yap (kullanıcı, 5 Aralık 2026 akşam)
+
+Kullanıcı (bulut oturumunda, telefondaki Suno kitaplığının ekran görüntüsüyle): *"Bu ikisini çek kullan"*. Yeni üretim YOK; parçalar
+kullanıcının Suno kitaplığında hazır.
+
+- Suno → **Library → Şarkılarım**, en üstteki iki **"Pontic Iron Horon"** (v6). Açıklama "Black Sea Anatolian action soundtrack,
+  inst…" ile başlıyor. Süreler **2:34** (TR-1) ve **2:43** (TR-2). Altlarındaki "Black Sea Horon" V6-MINI (3:09) parçaları DEĞİL.
+- Çalınarak kaydet (indirme hakkı kullanılmaz), sonra:
+
+```
+python3 hayalet-avcilari/araclar/muzik_kes.py isle --kod TR --gorev suno-pencere-tr-pontic-2026-12 TR1.webm TR2.webm
+```
+
+- Bunlar 3. üretimin (`017d836e`, `7c904c42`, cbdb9035) yerine geçer. Ek yeri kötü çıkarsa (> ~0,5) başka döngü noktası denenir; parça
+  değiştirilmez. Commit + push sonrası commit kimliği Hayalet Avcıları bulut oturumuna bildirilir (müzik sınaması ve deneme orada).
+
 ## EN ÖNCELİKLİ — TRK1: Türkiye potporisi kemençe ve Karadeniz tulumuyla, 2 alternatif (kullanıcı, 5 Aralık 2026)
 
 Kullanıcı: *"Türk müziğini kemençe ile de yap. İçinde sadece bağlama var. Türk müziği bağlamadan ibaret değil. Kemençe de koy

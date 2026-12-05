@@ -44,10 +44,11 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-🤖 El puñetazo del robot cae sobre el objetivo; la aspiradora ya no atrae fantasmas fuertes hacia sí.
-🛡️ El escudo del fantasma se rompe con 5 disparos.
-🧑‍🎤 ¡Todos los cazadores y 24 trajes con modelos 3D nuevos!
-📱 Los cazadores caminan, giran y disparan incluso en móviles sin 3D.
-🎯 En vertical, los disparos dan justo en el blanco.
-🚶 Andar más natural; las armas potentes retroceden.
-⭐ Armas legendarias más fuertes; el tornado ya no acaba con un jefe de golpe.
+🛡️ El escudo se agrieta con cada golpe y se hace añicos al 5.º disparo.
+🔫 Cada arma tiene su propio sonido.
+🐊 ¡El cocodrilo y las mascotas ahora son 3D!
+👻 Jefes con caras vivas: se enfadan al perseguir y parpadean al descansar.
+💥 Los disparos muy rápidos golpean más fuerte y en un área mayor.
+🎻 Música orquestal en el modo clásico.
+🌉 Los vehículos cruzan puentes con fluidez; el robot camina mejor.
+🤖 El puñetazo del robot cae sobre el objetivo.

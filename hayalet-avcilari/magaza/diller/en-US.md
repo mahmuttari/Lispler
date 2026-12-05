@@ -44,11 +44,11 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🤖 The robot's punch lands on the target; the vacuum no longer pulls strong ghosts onto itself.
-🛡️ The shielded ghost's shield shatters after 5 hits.
-🧑‍🎤 All hunters and 24 costumes with brand-new 3D models!
-📱 Hunters walk, turn and shoot even on phones without 3D.
-🎯 Shots hit their target exactly in portrait mode.
-🚶 A more natural walk; powerful guns now recoil.
-⭐ Stronger legendary guns; the tornado no longer finishes a boss at once.
-👀 Friends show up holding their equipped gun.
+🛡️ The shield cracks with every hit and shatters on the 5th shot.
+🔫 Every weapon has its own sound.
+🐊 The crocodile and the pets are now 3D!
+👻 Bosses have lively faces: angry when chasing, blinking when they rest.
+💥 Very fast firing now hits harder over a wider area.
+🎻 Orchestral music in Classic mode.
+🌉 Vehicles cross bridges smoothly; the robot's steps match the ground.
+🤖 The robot's punch lands on the target.

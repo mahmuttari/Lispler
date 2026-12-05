@@ -1838,6 +1838,13 @@ I18N.es = {
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Mueve y ajusta los botones: modo diestro y zurdo.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 Música nueva, nuevos botones y póster de inicio.",
   // 3.28.2 sürüm notu
+  "🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır.": "🛡️ El escudo se agrieta con cada golpe y se hace añicos al 5.º disparo.",
+  "🔫 Her silahın kendi sesi var.": "🔫 Cada arma tiene su propio sonido.",
+  "🐊 Timsah ve evcil hayvanlar 3D!": "🐊 ¡El cocodrilo y las mascotas ahora son 3D!",
+  "👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar.": "👻 Los jefes tienen caras vivas: se enfadan al perseguir y parpadean al descansar.",
+  "💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler.": "💥 Los disparos muy rápidos golpean más fuerte y en un área mayor.",
+  "🎻 Klasik oyunda orkestra müziği.": "🎻 Música orquestal en el modo clásico.",
+  "🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur.": "🌉 Los vehículos cruzan los puentes con fluidez; los pasos del robot encajan con el suelo.",
   "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 El puñetazo del robot cae sobre el objetivo; la aspiradora ya no atrae fantasmas fuertes hacia sí.",
   // 3.28.1 sürüm notu
   "🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.": "🛡️ El escudo del fantasma se rompe con 5 disparos.",

@@ -1,8 +1,8 @@
-🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.
-🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.
-🧑‍🎤 Bütün avcılar ve 24 kostüm yepyeni 3D modellerle!
-📱 3D açılmayan telefonlarda da avcılar yürür, döner, ateş eder.
-🎯 Dikey ekranda mermiler hedefi tam vurur.
-🚶 Daha doğal yürüyüş; güçlü silahlarda tepme.
-⭐ Efsane silahlar daha güçlü; kasırga boss'u tek seferde bitirmiyor.
-👀 Arkadaşın taktığı silahla görünür.
+🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır.
+🔫 Her silahın kendi sesi var.
+🐊 Timsah ve evcil hayvanlar 3D!
+👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar.
+💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler.
+🎻 Klasik oyunda orkestra müziği.
+🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur.
+🤖 Robotun yumruğu hedefe iner.

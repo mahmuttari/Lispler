@@ -1838,6 +1838,13 @@ I18N.en = {
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Move and resize buttons: right- and left-hand presets.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 New country music, menu buttons and a title poster.",
   // 3.28.2 sürüm notu
+  "🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır.": "🛡️ The shield cracks with every hit and shatters on the 5th shot.",
+  "🔫 Her silahın kendi sesi var.": "🔫 Every weapon has its own sound.",
+  "🐊 Timsah ve evcil hayvanlar 3D!": "🐊 The crocodile and the pets are now 3D!",
+  "👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar.": "👻 Bosses have lively faces: angry when chasing, blinking when they rest.",
+  "💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler.": "💥 Very fast firing now hits harder over a wider area.",
+  "🎻 Klasik oyunda orkestra müziği.": "🎻 Orchestral music in Classic mode.",
+  "🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur.": "🌉 Vehicles cross bridges smoothly; the robot's steps match the ground.",
   "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 The robot's punch lands on the target; the vacuum no longer pulls strong ghosts onto itself.",
   // 3.28.1 sürüm notu
   "🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.": "🛡️ The shielded ghost's shield shatters after 5 hits.",

@@ -1838,6 +1838,13 @@ I18N.hi = {
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 बटन खिसकाएँ और आकार बदलें: दाएँ और बाएँ हाथ के प्रीसेट।",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 नया देशी संगीत, नए मेन्यू बटन और शुरुआती पोस्टर।",
   // 3.28.2 sürüm notu
+  "🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır.": "🛡️ ढाल हर वार पर दरकती है और 5वें वार पर टूटकर बिखर जाती है।",
+  "🔫 Her silahın kendi sesi var.": "🔫 हर हथियार की अपनी आवाज़ है।",
+  "🐊 Timsah ve evcil hayvanlar 3D!": "🐊 मगरमच्छ और पालतू जानवर अब 3D में!",
+  "👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar.": "👻 बॉस के चेहरे अब जीवंत हैं: पीछा करते समय गुस्सा, रुकने पर पलकें झपकाते हैं।",
+  "💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler.": "💥 बहुत तेज़ फ़ायरिंग में वार ज़्यादा ताकतवर और दायरा चौड़ा होता है।",
+  "🎻 Klasik oyunda orkestra müziği.": "🎻 क्लासिक मोड में ऑर्केस्ट्रा संगीत।",
+  "🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur.": "🌉 वाहन पुलों से आसानी से गुज़रते हैं; रोबोट के कदम ज़मीन से मेल खाते हैं।",
   "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 रोबोट का मुक्का अब निशाने पर पड़ता है; वैक्यूम ताकतवर भूतों को अपने ऊपर नहीं खींचता।",
   // 3.28.1 sürüm notu
   "🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.": "🛡️ ढाल वाले भूत की ढाल 5 वार में टूट जाती है।",

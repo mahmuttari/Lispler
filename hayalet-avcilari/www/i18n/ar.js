@@ -1838,6 +1838,13 @@ I18N.ar = {
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 حرّك الأزرار وغيّر حجمها: إعداد لليد اليمنى واليسرى.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 موسيقى بلدان جديدة، وأزرار قائمة جديدة، وملصق افتتاحي.",
   // 3.28.2 sürüm notu
+  "🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır.": "🛡️ يتشقق الدرع مع كل إصابة ويتحطم متناثرًا عند الطلقة الخامسة.",
+  "🔫 Her silahın kendi sesi var.": "🔫 لكل سلاح صوته الخاص.",
+  "🐊 Timsah ve evcil hayvanlar 3D!": "🐊 التمساح والحيوانات الأليفة صارت ثلاثية الأبعاد!",
+  "👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar.": "👻 وجوه الزعماء حيّة: تغضب أثناء المطاردة وترمش عند التوقف.",
+  "💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler.": "💥 عند الإطلاق السريع جدًا تصبح الضربة أقوى ونطاقها أوسع.",
+  "🎻 Klasik oyunda orkestra müziği.": "🎻 موسيقى أوركسترا في اللعبة الكلاسيكية.",
+  "🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur.": "🌉 تعبر المركبات الجسور بسلاسة، وخطوات الروبوت تطابق الأرض.",
   "🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez.": "🤖 لكمة الروبوت تصيب الهدف؛ والمكنسة لم تعد تسحب الأشباح القوية نحوها.",
   // 3.28.1 sürüm notu
   "🛡️ Kalkanlı hayaletin kalkanı 5 atışta parçalanır.": "🛡️ درع الشبح المدرّع يتحطم بعد 5 طلقات.",

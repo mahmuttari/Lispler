@@ -7597,8 +7597,11 @@ function* startGameAdim(secenek, parcali) {
 
   updateHUD();
   refreshWeaponBar();
-  // Dünya Turu'nda ülkenin teaser'ı ve döngüsü (muzik.js); normal oyunda müzik yok
-  if (game.dunyaTuru && !game.turOrtadan) turMuzigiBaslat(turUlkesi().kod); else turMuzigiSondur(0);
+  // Dünya Turu'nda ülkenin teaser'ı ve döngüsü (muzik.js). KLM1: klasik (düz) oyunda evrensel orkestra müziği "KL"
+  // (4 sürüm, sırayla); ULKE_MUZIKLERI.KL yoksa (dosyalar gelmeden) eskisi gibi müziksiz. Yolculuk kipi müziksiz kalır.
+  if (game.dunyaTuru && !game.turOrtadan) turMuzigiBaslat(turUlkesi().kod);
+  else if (!game.dunyaTuru && !game.yolculuk && window.ULKE_MUZIKLERI && ULKE_MUZIKLERI.KL) turMuzigiBaslat("KL");
+  else turMuzigiSondur(0);
   if (typeof hikayeBolumBasladi === "function") hikayeBolumBasladi(); // hikâye: hatıra, gezgin, sahne (hikaye.js)
   game.lastFrame = performance.now();
   const no = ++_donguNo;

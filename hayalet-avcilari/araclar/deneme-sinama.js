@@ -1401,8 +1401,16 @@
         if (kat === "muzik") {
           if (audio.ctx && audio.ctx.state === "running") { muzikAna(); sl.value = "50"; sl.dispatchEvent(new Event("input", { bubbles: true }));
             // kazanç doğrusal rampayla iner (muzikSesiniUygula): yavaş cihazda 250 ms yetmeyebilir, 1,5 sn'ye kadar beklenir
+            const saat0 = audio.ctx.currentTime;
             for (let t = 0; t < 1500 && Math.abs(muzik.ana.gain.value - 0.5) > 0.02; t += 100) await bekle(100);
-            yakin(muzik.ana.gain.value, 0.5, 0.02, "çalan müzik kazancı"); }
+            // TIS6: telefonda ses bağlamı "running" görünürken saati neredeyse durabiliyor (ses odağı başka uygulamada, ekran
+            // kararması): rampa ilerlemez, kazanç ara değerde kalır (5 Ara raporu: 0,6). Saat 0,3 sn'den az ilerlediyse oyunun
+            // hedefi (muzikHedefKazanc) sınanır ve durum nota yazılır; saat işliyorsa çalan kazanç ölçülür.
+            const saatIlerleme = audio.ctx.currentTime - saat0;
+            if (saatIlerleme < 0.3 && Math.abs(muzik.ana.gain.value - 0.5) > 0.02) {
+              yakin(muzikHedefKazanc(), 0.5, 0.001, "müzik hedef kazancı (saat durgun)");
+              c.not("ses bağlamı saati 1,5 sn'de yalnız " + Math.round(saatIlerleme * 1000) + " ms ilerledi: rampa beklemede, hedef 0,5 doğru");
+            } else yakin(muzik.ana.gain.value, 0.5, 0.02, "çalan müzik kazancı"); }
           else c.not("müzik düğümü: ses bağlamı " + (audio.ctx ? audio.ctx.state : "yok") + " (askıda): hedef kazanç formülü sınandı");
         } else if (ctxVar) {
           esit(ol[0], 0, kat + " 0%'da ses çıktı (kazanç " + ol[0] + ")");

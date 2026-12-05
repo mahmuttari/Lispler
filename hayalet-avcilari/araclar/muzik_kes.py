@@ -466,7 +466,7 @@ def isle(kod, gorev, parcalar, kok=KOK, kredi=None, sec=None, dinleme=None):
     def temizle(x):
         x['dongu'] = {k: v for k, v in x['dongu'].items() if k not in ('basOrnek', 'ornek')}
 
-    if sec is None and len(olcumler) == 2:
+    if sec is None and len(olcumler) >= 2:  # KLM1: klasik oyunun "KL" kaydı 4 sürümlü
         surumler = []
         for i, (o, A) in enumerate(zip(olcumler, sesler), 1):
             bilgi = islenmis_yaz(A, o, os.path.join(muzik, f'{kod}-{i}-dongu.ogg'), os.path.join(muzik, f'{kod}-{i}-giris.ogg'))

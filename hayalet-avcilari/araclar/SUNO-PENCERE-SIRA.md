@@ -11,6 +11,34 @@ Kullanıcı 27 Kasım 2026: *"Suno aylık aboneliği aldım ama onu Chrome'da pe
 hazırlat, tek seferde indirebilirsin. O sanatsal güzel müzikleri hazırla."* Amaç: Dünya Turu ülke müziklerini her ülkenin kendi
 **sanatsal** müzik geleneğiyle, sakin ve melodik yeniden üretmek. **Türkiye olduğu gibi kalır** (listede yok).
 
+## ÖNCELİKLİ — KLM1: klasik (düz) oyun için evrensel orkestra müziği, 4 alternatif (kullanıcı, 5 Aralık 2026)
+
+Kullanıcı: *"Düz oyun için evrensel bir orkestra müziği, derler aksiyonlu 4 alternatif. Suno ile, Chrome penceresiyle."*
+Klasik kipte bugün müzik yok; oyun kodu hazır (`www/game.js`: `ULKE_MUZIKLERI.KL` varsa klasik oyunda 4 sürüm sırayla çalar).
+Ülke müziklerinden ayrı: yerel çalgı yok, **evrensel sinematik orkestra**, çocuk oyununa uygun neşeli-heyecanlı macera havası.
+
+**Her biri ayrı üretim; her üretimden yalnız 1 parça indirilir (toplam 4 indirme).** Seçim ölçütü yukarıdaki gibi
+(1:30'dan uzun, düzenli akan, girişi kısa). Instrumental açık, Lyrics boş, Model en yeni sürüm.
+
+**Exclude Styles (dördünde de aynı):** `vocals, singing, choir, lyrics, spoken words, zurna, surnay, mizmar, shawm, oboe, suona, shehnai, piri, hichiriki, duduk, bagpipe, tulum, gaida, hurdy-gurdy, kazoo, harmonica, accordion, clarinet, didgeridoo, nasal reed, buzzing reed, shrill wind, EDM, dubstep, trap, rock, distorted guitar, lo-fi, fade-out, long silence`
+
+| # | Başlık | Style of Music | Durum |
+|---|---|---|---|
+| KL-1 | Hayalet Avcilari - KL1 | `epic cinematic orchestral action adventure, full symphony orchestra, driving staccato strings ostinato, bold French horns and trumpets heroic theme, timpani and taiko hits, playful and heroic, family-friendly video game battle music, 140 BPM, steady loopable groove, short intro, no ending fade` | bekliyor |
+| KL-2 | Hayalet Avcilari - KL2 | `fast spooky-fun orchestral chase, pizzicato and spiccato strings, celesta and glockenspiel sparkles, muted brass stabs, snare and orchestral percussion, mischievous Halloween adventure for kids, energetic video game level music, 150 BPM, constant momentum, loopable` | bekliyor |
+| KL-3 | Hayalet Avcilari - KL3 | `heroic orchestral hybrid action, soaring string melody over pounding orchestral drums, brass fanfares, light synth pulse under the orchestra, triumphant and upbeat, modern mobile game boss-free action theme, 132 BPM, energetic and loopable, short intro` | bekliyor |
+| KL-4 | Hayalet Avcilari - KL4 | `swashbuckling orchestral adventure, galloping strings in 6/8 feel, bright brass melody, harp glissandi, cymbal swells, timpani rolls, joyful treasure-hunt energy, cartoon-style action video game music, 144 BPM, driving and loopable, no fade-out` | bekliyor |
+
+**İndirdikten sonra (Mac, depo kökünden; numpy + ffmpeg):** dördü birlikte tek kayıt olarak işlenir:
+
+```
+python3 hayalet-avcilari/araclar/muzik_kes.py isle --kod KL --gorev suno-pencere-klasik-2026-12 ~/Downloads/KL1.mp3 ~/Downloads/KL2.mp3 ~/Downloads/KL3.mp3 ~/Downloads/KL4.mp3
+```
+
+Bu `www/muzik/KL-1..4-dongu.ogg`, `KL-1..4-giris.ogg` ve `www/ulke-muzikleri.js`'e `KL` kaydını yazar; commit + push.
+Araç yoksa MP3'leri `suno-ham` dalına `muzik-ham/KL1.mp3 … KL4.mp3` olarak push et; bulut oturumu işler.
+Yasak çalgı duyulan parça indirilmez, yeniden üretilir.
+
 ## İndirme sınırı (önemli)
 
 Suno 3 Eylül 2026'dan beri aylık **indirme** sınırı uyguluyor: Pro 20, Premier 60 indirme/ay (üretim kredisi ayrı;

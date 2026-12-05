@@ -5948,7 +5948,7 @@ function refreshMenu() {
   const charKey = save.selectedChar;
   const c = CHARACTERS[charKey];
   const costumeIdx = save.selectedCostume[charKey];
-  canliOnizleme(document.getElementById("character-preview"), charKey, costumeIdx, { ayakAlt: MENU_AYAK_ALT, boyOran: MENU_BOY_ORAN });
+  canliOnizleme(document.getElementById("character-preview"), charKey, costumeIdx, { ayakAlt: MENU_AYAK_ALT, boyOran: MENU_BOY_ORAN, silah: true });
 
   document.getElementById("character-name").textContent = c.name;
   const stats = computeStats(charKey);
@@ -6441,7 +6441,7 @@ function karakterDetayCiz() {
       `<button type="button" class="btn btn-big char-eylem"></button>` +
     `</div>`;
 
-  canliOnizleme(panel.querySelector(".char-detay-onizleme"), key, charDetayKostum);
+  canliOnizleme(panel.querySelector(".char-detay-onizleme"), key, charDetayKostum, { silah: true });
 
   // Kostüm çipleri: sahip olunanlar önizlenir/seçilir, olmayanlar yalnız önizlenir
   const chipKap = panel.querySelector(".char-kostumlar");

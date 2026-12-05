@@ -567,6 +567,7 @@ function canliOnizleme(el, charKey, costumeIdx, opts = {}) {
   // MEN4: ayak tabanını kutu yüksekliğinin verilen oranına oturtur (menü kaidesi); boyOran: boy / kutu yüksekliği
   o.ayakAlt = Number(opts.ayakAlt) || 0;
   o.boyOran = Number(opts.boyOran) || 0;
+  o.silah = !!opts.silah; // VSL1: takılı envanter silahı elde görünsün (her çizimde okunur; silah değişince önizleme kendiliğinden yenilenir)
   o.sonAtis = performance.now(); // ilk atış kayıttan 2.6 sn sonra
   if (_onizlemeAzHareket) canliOnizlemeCiz(o, o.sonAtis, true);
   else if (!_onizlemeRaf) _onizlemeRaf = requestAnimationFrame(canliOnizlemeDongu);
@@ -605,7 +606,8 @@ function canliOnizlemeCiz(o, an, hareketsiz = false) {
   // ayakAlt verildiyse gövde merkezi, ayak çizgisi (game.js ayakY: 3D ve 2D için aynı ölçü) tam o hizaya gelecek biçimde kayar
   const y = o.ayakAlt ? h * o.ayakAlt - (typeof ayakY === "function" ? ayakY(o.charKey, o.costumeIdx, boy / 100) : boy * 0.45) : h * o.ayak;
   if (o.ayakAlt && typeof _onizlemeGolgesiz !== "undefined") _onizlemeGolgesiz = true; // gölge kaidenin üstünde, CSS'te
-  try { drawCharacter(o.ctx, o.charKey, o.costumeIdx, w / 2, y, boy, 0, 0, 0, geriTepme); }
+  const silah = o.silah && typeof equippedGun === "function" ? equippedGun() : "";
+  try { drawCharacter(o.ctx, o.charKey, o.costumeIdx, w / 2, y, boy, 0, 0, 0, geriTepme, silah); }
   finally { if (o.ayakAlt && typeof _onizlemeGolgesiz !== "undefined") _onizlemeGolgesiz = false; }
 }
 

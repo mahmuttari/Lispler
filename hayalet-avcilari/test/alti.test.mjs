@@ -73,7 +73,7 @@ async function sayfaAc(b, ad, olcum) {
     await r.fulfill({ status: 200, contentType: 'text/javascript', body: govde });
   });
   await p.route(/firestore\.googleapis\.com|googlesyndication|doubleclick/, (r) => r.abort());
-  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); });
+  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForTimeout(300);
   await p.evaluate((ad) => {
@@ -242,7 +242,7 @@ try {
   });
   if (TURDA) {
     const ulkeler = await Promise.all(hepsi.map((s) => s.p.evaluate(() => (game.dunyaTuru && turUlkesi() ? turUlkesi().kod : null))));
-    const muzikler = await Promise.all([H, K].map((s) => s.p.waitForFunction((kod) => muzikDurumu().calan === 'dongu' && muzikDurumu().kod === kod,
+    const muzikler = await Promise.all([H, K].map((s) => s.p.waitForFunction((kod) => ['dongu', 'tam'].includes(muzikDurumu().calan) && muzikDurumu().kod === kod,
       TUR_ULKE, { timeout: 30000 }).then(() => 'dongu', () => s.p.evaluate(() => muzikDurumu().calan))));
     sina(`altısı Dünya Turu'nda ${TUR_ULKE}'da; kurucu ve Ayşe'de ülkenin müziği çalıyor (${ulkeler.join(' ')} · müzik ${muzikler.join(' ')})`, () => {
       assert.deepEqual(ulkeler, hepsi.map(() => TUR_ULKE));

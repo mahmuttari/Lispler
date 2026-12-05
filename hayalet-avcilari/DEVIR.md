@@ -1,0 +1,831 @@
+# Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
+
+## 5 Aralık 2026 gece (bulut) — MUZ2: oyun müziği parçanın tamamını çalar
+
+- Kullanıcının kararı (Mac oturumu iletti): "Tamamı çalsın". Mac oturumu tam parçaları gönderdi (4ec424d):
+  `www/muzik/{TR-1,TR-2,MN-1,MN-2,KL-1..4}-tam.ogg` (Opus 40 kbps, −18 LUFS, 8 dosya ≈ 6,2 MB). 100 ülke sürümünün tam
+  dosyaları (~75 MB) kullanıcının boyut kararını bekliyor; gelince `python3 araclar/muzik_kes.py yaz` yeterli.
+- `araclar/muzik_kes.py` → `oyun_girdisi`: `www/muzik/<KOD>-<n>-tam.ogg` varsa girdiye `tam` alanı yazar.
+- `www/muzik.js`: sürümün `tam` dosyası varsa teaser + döngü yerine parça HTMLAudioElement + `createMediaElementSource` ile
+  baştan sona akar (0,6 sn açılış; 3 dk'lık parçayı çözmek ~69 MB PCM tutardı). Bitmesine 8 sn kala sıradaki sürüm yüklenir,
+  son 1 sn'de çapraz geçişle ülkenin öteki sürümüne geçilir (KL dört sürüm sırayla; son çalınan localStorage'a yazılır,
+  sonraki girişte sıra sürer). Dosya açılmazsa, 6 sn'de başlamazsa ya da `play()` reddedilirse eski yol çalar; bozuk adres
+  oturum boyunca denenmez. Arka planda tam parça duraklatılır, dönünce kaldığı yerden sürer. Eski yol `muzikDonguCal`'a
+  ayrıldı; ortak söndürme `muzikKaynakKis`. `window.MUZIK_TAM_KAPALI = true` eski yolu zorlar (eski sınamalar bunu kullanır).
+  Sıradaki ülkenin hazırlığı: tam parçası varsa o yüklenir, yoksa teaser çözülür.
+- Sınama `test/muz2.test.mjs` (15): TR/MN/KL baştan tek kaynak; TR 1→2 ve KL 2→3 geçişi (en çok 2 kaynak, sonra 1);
+  bozuk dosyada döngüye düşme; arka plan; toggleSound; başka müziğe geçiş; yüklenirken söndürme; Math.random yok; bütçe ≤ 12 MB.
+  `muzik.test`, `muzik-surum.test` MUZIK_TAM_KAPALI ile eski yolu ölçer; `alti`, `cizim` 'tam'ı da kabul eder.
+
+## 5 Aralık 2026 gece (bulut) — BOT5: botlar sakin hareket eder, birbirine girmez
+
+- Kullanıcı: "Botlar çok ani deli deli hareket ediyor daha sakin hareketlerindeki geçişler daha sakin olsun ve birbirlerine girişmesinler"
+- `updateBot` (game.js): düz izlemede (kip 0) hedef noktası yumuşatılır (0,3 sn), hız ivmeyle değişir (0,2 sn), varışta yavaşlar;
+  yetişme hızı uzaklığa göre kademeli (0,9–1,35 × oyuncu hızı). Yol alanı ve köprü kiplerinde yön dolaysız (dar geçitte sapmasın).
+  Yeni `botAyrisma`: botlar birbirinden 95 px, oyuncudan 52 px içinde itilir. Bakış açısı saniyede en çok 9 rad döner.
+  `botKanatNoktasi`: yan 4,5–7,5 sn'de bir değişir (eskisi 2,8–5); iki bot varken yanlar sabit ve karşılıklı; hedef hayalet her
+  karede en yakına atlamaz (eskisi 70 px'ten fazla uzak değilse kalır); ileri geri salınım daha yavaş ve dar. `b.kanatVar` sınama için.
+- Sınama `test/bot5.test.mjs` (6; `ESKI=1` ile önceki commit ölçülür). Eski → yeni: ivme 95. yüzdelik 1981/10944 → 826/886 px/sn²,
+  ani yön dönmesi 14/9 → 0/0 kare, bakış tek karede 180° → ≤ 9 rad/sn, iki bot arası en kısa 1 px (125 kare iç içe) → 47 px (0 kare).
+  Bot hedefe ≤ 0,35 rad dönmeden ateş etmez (mermi görünen namludan çıksın); nml1 her yönden önce bakışı sıfırlıyor.
+  kopru sınamasında bot-oyuncu uzaklık sınırı 100 → 180 px (BOT4'ten beri bot oyuncunun yanına açılıyor; madde BOT4'ten beri düşüyordu).
+  bot1, bot2, bot4, bak1, nml1, efs1, sey1, kopru, kpr1/2/2-huni/4, pet, anm1, iz2, yon1, gec1 temiz. bec1 a4 (sürükleme iptali)
+  önceki commit'te de ara ara düşüyor, botla ilgisiz.
+
+## 5 Aralık 2026 gece (bulut) — HVR1: hovercraft su topu gövdenin üstünden geriye dönmez
+
+- Kullanıcı: "Hovercraft namlusu kendi üzerine dönüp ateş edebiliyor. Dönüş açısını kendi üzerine dönemeyecek şekilde kısıtla."
+- `ARAC_TURLERI.hover.taretSinir = Math.PI / 2`: taret gövdeye göre en çok ±90° döner. Taret güncellemesinde yeni dal: göreli açı
+  ±sınıra kıstırılır, dönüş yay içinde doğrusal ilerler (hedef sağ arkadan sol arkaya geçince taret önden süpürür, arkadan dolaşmaz).
+  Arkadaki hayalete taret yayın ucunda bekler; hizalanmadığı için kendiliğinden ateş etmez, elle ateşte mermi yay içinden çıkar.
+  Öteki araçlar (tank dahil) değişmedi; `taretSinir` alanı başka araca da verilebilir.
+- Sınama `test/hvr1.test.mjs` (7). ats1'de sınırlı taretli araç için gövde hedefe çevriliyor (oyuncu da öyle yapar); 29 sınama temiz.
+  ats2, arc1, arc6, ses6 temiz.
+
+## 5 Aralık 2026 akşam (bulut) — ATS2 + ULK2 + SES6 + TAK3: 3 sn'lik atış efektleri, ülke kutlama kartları, çeşitli atış sesleri
+
+- **ATS2** (1deed0a; kullanıcı: "araç atışları çok çabuk açılıp kapanıyor ... en az 3 sn, robotun atışını hala anlamadım"):
+  UV ışını ve emme hunisi en az 3 sn açık (0,6 sn açılış, 1 sn kapanış); her mermi isabeti 3,2 sn nabızlı hale + 4,5 sn yer izi;
+  robot artık kabloyla hedefe uçan görünür roket yumruk (🤜) fırlatıyor (130 px içindeki en yakın hayalet, alan hasarı, geri döner);
+  araca binince silahı anlatan tek satır bildirim (6 dil). Sınama `test/ats2.test.mjs` (15); arc6 boss çarpanı yumruğun uçuşunu bekliyor.
+- **ULK2 kutlama kartları** (kullanıcı: "Kutlama kartları devam etsin"): KT02–KT09 paftaları Codex ile üretildi
+  (`gorsel/hamkutlama/`), `araclar/kutlama_kes.py` paftaları beyaz izdüşümüyle panellere böler, kare kırpar, 51 ülke için
+  `www/gorsel/kutlama-<KOD>.webp` (512 px, q82, toplam 3 MB) yazar ve `liste.js`'e ekler (ülke sırası `CHATGPT-ISTEMI-KUTLAMA.md`
+  `### KTnn:` başlıklarından). Resimler ülke resimleriyle tembel yüklenir (`_ULKE_TEMBEL`). dunya-turu.js: ülke bitince
+  `.tur-kutlama-kart` (resim, ülkenin dilinde "Aferin!/Bravissimo!/Daebak!…" (`TUR_BRAVO`, 51 ülke), "{ulke} hayaletlerden kurtuldu!"
+  (6 dil), köşede damga); kart 2,8 sn (`TUR_KART_MS`) görünür, uçak sonra kalkar; resim yoksa eski damga perdesi (0,9 sn) ve eski
+  bekleme. İstemci geçişi de aynı süreyi bekler. Sınama `test/ulk2.test.mjs` (7); dunya-turu sınamasının süreleri karta göre
+  güncellendi (47 sınama temiz).
+- **SES6** (kullanıcı: "en az 10 çeşit ses efekti olsun. Atışlarda her zaman çeşitli ses efektleri olsun" — kalıcı kural: tekrar
+  tekrar çalan her efekt en az 10 sürüm): ElevenLabs ile 268 yeni dosya (`sfx_oyun.py` SES6 bloğu: çekirdek istem + 12 farklılaştırıcı).
+  tankTop 12, tankPatlama 12, aracAtis/aracVurus 10, aracInfilak 6, kalkanVurus1-4 ve kalkanKirilma 10, 12 süper atış sesi 10'ar.
+  Her araç silahının artık kendi kümesi var (10'ar): atisSu (hover), atisIsik (motor, heli), atisBalon (zeplin), atisPlazma (jet),
+  atisKure (halı), atisYumruk + yumrukVurus (robot), isinUv (cip), isinEmme (vakum); tank topu tankTop. `audio.aracSilahSesAdi`,
+  `audio.aracSesHazirla` (araç parktayken ve binince bütün sürümler yüklenir; grup d). Sınama `test/ses6.test.mjs` (11).
+- **TAK1/TAK3 (takılma, klasik kipte ilk ~2 dakika update+render ≈ 35 ms):** kök neden kanıtlanmadı. Yapılanlar:
+  (1) `araclar/takilma-kaydi.js` (yalnız deneme) her uzun karede `alt` (oyun işlevleri ve tuval çağrıları başına ms) ve `ses`
+  (oluşturulan ses düğümü) yazar; kullanıcı klasik kipte oynayınca db'den okunacak. (2) Ses dosyası kuyruğu ~600 dosyayı tek tek
+  yükleyip çözüyordu, süresi (~100-120 sn) takılma süresiyle örtüşüyor: artık ilk geçişte her sesin yalnız 3 sürümü
+  (`ILK_SURUM`), kalanı o ses ilk çalınınca boşta sırayla. (3) Menü canlı önizleme döngüsü oyun sürerken (duraklatılmamışken)
+  atlanır (offsetParent denetimi her karede yerleşim hesaplatıyordu, saniyede ~137 çağrı).
+- **Deneme:** `deneme_hazirla.py` artık bütün ses sürümlerini (842 dosya, ~10 MB) ~1,5 MB'lık parçalarla görsel paketlerine gömüyor
+  (eskiden yalnız 1. sürüm kalıyordu, denemede çeşitlilik duyulmuyordu). 466 dosya, en büyük paket 12,7 MB. Deneme sürüm 192
+  (36 dosya, 4 parti). Tarayıcıda: tank topu 10 atışta 9, su topu 10 atışta 10 farklı sürüm; sayfa hatası yok.
+- Sınama: ses6 (11), ulk2 (7), dunya-turu (47), ses-sentez (13), sls1 (16), klk2 (10), sfx2/3/4, arc1, arc6, ats1 (29), ats2 (15),
+  efs1, dil, denge, muzik (30) temiz. hrt1'de süre ölçümleri (D5 ≤ 400 ms, D21 kare oranı, B12) yük altında birkaç ms aşıyor;
+  aynı maddeler değişiklik öncesi commit'te (1deed0a) de aşıyor, değişiklikten kaynaklanmıyor.
+- MNM1 2. üretim (98ae701) ve TRK1 aksiyonlu 2. üretim (0cf5470) Mac penceresinden geldi, birleşti, denemede. Play'e hiçbir şey yüklenmedi.
+
+## 5 Aralık 2026 (bulut) — BOT4 + TNK1: bot yana açılır; tank topu haşmetli, isabeti bomba; TRK1 müziği oyunda
+
+- **BOT4** (kullanıcı: "Bot ... tamamen elemanın arkasına takılıp gidiyor. Kendisi sağa sola gidebilir."): `botKanatNoktasi`
+  (game.js). Bot oyuncuyu görürken ve 340 px içindeyken oyuncunun yanına (sağ/sol, 2,8-4,9 sn'de bir yan değiştirir, 90-138 px,
+  ileri geri salınır) açılır; oyuncunun 330 px çevresinde hayalet varsa hayaleti yandan sıkıştırır (oyuncu-hayalet çizgisine dik).
+  Nokta duvarda, lavda, görüş dışındaysa öbür yan; o da olmazsa eski izleme. Yan noktaya yetişmek için bu kipte hız oyuncunun
+  1,2 katı (önce 0,95). bot2 ters yandan başlar. Rastgelelik yok (sayaçtan). Sınama `test/bot4.test.mjs` (dünya 7200×1000: düz
+  yürüyüşte yana uzaklık ort. 89 px, iki yan da kullanılıyor, hayalete dik 92 px, dar koridorda takılmıyor).
+  bot1/bot2 "vardı" ölçütü 110 → 180 px (bot artık oyuncunun dibinde durmuyor); bak1 bakış sınaması botu her kare yerinde tutuyor.
+- **TNK1** (kullanıcı: "Tankın atışı biraz haşmetli olsun, bomba sesi olsun."): ElevenLabs `tankTop` (derin top gümlemesi) ve
+  `tankPatlama` (bomba patlaması), 4'er sürüm (`araclar/sfx_oyun.py`, eşitlendi). arac.js: tank atışında büyük namlu alevi, şok
+  halkası, bol duman ve kıvılcım, ekran sarsıntısı; mermi düşünce çift patlama, kalın şok halkası, bomba sesi. Öteki araçlar aynı.
+- **TRK1 geldi** (Mac penceresi, 94872910): TR-1 "Karadeniz", TR-2 "Kemence Kanun". Kulakla denetlenmedi (zurna/bağlama baskınlığı).
+- **MNM1 geldi** (Mac penceresi, 8960716): MN-1, MN-2 menü müziği; MN-1 temposu 172 ölçüldü (büyük olasılıkla 86'nın iki katı).
+  Kulakla denetlenmedi. muzik + muzik-surum sınamaları temiz (30 + 10).
+- Ek düzeltmeler: efs1 gökkuşağı sınaması botun mermisini saymıyor; ats1 namlu şok halkasını isabet saymıyor (`namlu: true`);
+  sfx_oyun.py ElevenLabs dönem sıfırlanmasını tanıyor (önceki dönem 10.637, yeni dönem sınırı 66.123).
+- Sınama: bot1, bot2, bot4, bak1, nml1, sey1, efs1, bas2, kpr2, arc1, arc6, ats1, ses-sentez, sfx2, sfx4, muzik, muzik-surum temiz
+  (bas2 ve bot2'nin süre eşikleri yalnız paralel yük altında aşıldı; tek başına ve eski commit'le karşılaştırmada temiz).
+- Deneme sürüm 188 (değişen 13 dosya). Play'e hiçbir şey yüklenmedi.
+
+## 5 Aralık 2026 (bulut) — TAK2: bölüm başı takılması yüklemeye taşındı; kaydediciye çevrimiçi ölçüm; TRK1 Suno sırası
+
+- **Veri (deneme db "takilma"):** bölüm başında tek kare 300-700 ms. Profil (CDP, 384×711, dpr 2,8): ilk oyun karesinde avcının,
+  botun ve aracın 3D duruşları eşzamanlı pişiyor (modelPise 236 ms, araç 3D 113 ms), ardından görünür zemin parçaları (karede bir,
+  ~30 ms) ve zemin dokusu deseni (createPattern 30-57 ms). Bir oturumda kalıcı GPU yavaşlaması (20-31 ms kare, JS ~2 ms) vardı;
+  sayfa yenilenince geçti (ısınma ya da sürücü; kod kaynaklı değil). 13:33-13:58 kayıtları 🧪 sınamaya ait.
+- **Düzeltme (oyun, dalda, YAYINLANMADI):** `ilkCizimIsitAdim` (game.js): startGameAdim ve bölüm geçişi üreteçlerinde, yükleme
+  ekranı sürerken avcı, bot, araç bir kez 64 px'lik gizli tuvale çizilir (3D duruşlar pişer); zemin dokusu deseni oyun tuvalinin
+  dönüşümüyle hazırlanır; kamera bölüm başı konumuna oturtulup görünür zemin parçaları adım başına bir tane kurulur
+  (`zeminGorunurKur`, zemin-katmani.js; hiçbir şey çizmez). Ölçüm (parçalı yükleme, gerçek akış): bölüm başından sonra 100 ms'yi
+  aşan kare kalmadı (önce ilk oyun karesi 517-565 ms). Yükleme ~0,9 sn, en uzun yükleme adımı ~90 ms (yükleme ekranında).
+- bas2: yükleme birkaç kare uzadığı için çizim/animasyon önbellekleri özetten önce yazılabiliyor: `_tv/_tvIm` (leke tuvali),
+  `_balik*` (balık sıçraması), nehir geçidinin çizim önbellekleri (`_gecitYol`, kıyı yolları, süs, şerit, desen) yok sayıldı;
+  düzen alanları (`_gecitEgri/_gecitDilimler/_gecitDusmeler`) sınanmaya devam ediyor. `bas2-duzen.json` yenilendi: HEAD koduyla
+  yeni yok sayma listesiyle üretilen dosya bayt bayt aynı (düzen değişmedi). startGameAdim'de setupKeyboard'dan sonra bir adım
+  arası eklendi (bölüm "başladı" işaretinden ÖNCE; sonrasına konunca eski döngü araya giriyor, düzen sınaması bozuluyordu).
+- Ölçüm notu: denemede (her bölümde araç) en uzun yükleme adımı botun (~185 ms) ve aracın (~115 ms) ilk 3D çizimi; tek parça
+  pişirme bölünemiyor, yükleme ekranında kalıyor. Isınma tuvali 320 px (Chrome ≥ 256 px tuvali GPU'da tutar).
+- **Çevrimiçi:** kaydedicide çevrimiçi veri hiç yoktu. `araclar/takilma-kaydi.js` artık "ag" alanı yazar: kip, uzak oyuncu
+  sayısı, host durumunun geliş aralığı (ort/en uzun, 250/600 ms üstü boşluk sayısı), onayı beklenen yazım tavanı
+  (`_mpYolda`/`_durumYolda`), oynatma gecikmesi (`durumAkis`); ayrıca `sinama` bayrağı, DOM ve tuval sayısı. Kullanıcı deneme
+  sayfasından çevrimiçi oyun oynayınca kök neden bu verilerle aranacak. Uzak oyuncu duruşları zaten kare bütçeli (karede ≤ 1 pişirme).
+- **TRK1 (Suno, Mac penceresi):** `araclar/SUNO-PENCERE-SIRA.md` en üstte TR-1 "Karadeniz" (kemençe horonu, kısık uzak tulum,
+  kanun-ud bölümü, bağlama hafif) ve TR-2 "Kemence Kanun" (fasıl ve Karadeniz kemençesi, kanun/tambur solo, kısa horonda uzak tulum).
+  İşleme: `muzik_kes.py isle --kod TR --gorev suno-pencere-tr-kemence-2026-12 TR1.mp3 TR2.mp3`.
+
+## 5 Aralık 2026 (bulut) — BAL4 + DNM-HEPSİ: balon karakterin üstünde saydamlaşır; denemede her şey açık, her bölümde araç
+
+- **BAL4 (oyun, dalda, YAYINLANMADI):** uçan balon karakterlerin altında çiziliyordu. `balonUstCiz` artık `aracUstCiz`'den
+  sonra (game.js draw sonu); balonun altında bir karakter (oyuncu, botlar, çevrimiçi oyuncular) varsa balon 0,25 sn'de
+  `BALON.ortuAlfa` = 0,55 saydamlığa iner, çıkınca geri döner (`balonAltindaKarakter`, balon.js). Ölçüm: altında 0,55, uzakta 1.
+- **DNM-HEPSİ (yalnız deneme, `araclar/deneme-hepsi.js`, www/ ve Play'e girmez):** kullanıcı "denemeye özel her bölüme bir araç,
+  bütün karakterler, güçler, silahlar açık". `aracKur` sarılır: her bölümde araç, tür bölüm sırasıyla döner (1 tank, 2 cip … 10 halı,
+  11 yine tank); yer bulunamazsa sıradaki tür. Bütün karakterler/kostümler/envanter silahları/petler, ikinci bot, +1 kalp,
+  yardımcı bot, balon açık; tek kullanımlık güçler her karakterde 9'da tutulur; totemler için her geliştirme en az 6 (toplam 24 =
+  en yüksek eşik), totem seviyeleri 5. 🧪 sınama sürerken (`__denemeSinamaCalisiyor`) ikisi de devre dışı.
+- Sınama: bal1, bal2, bal3, deneme-kayit, arc1 geçti; tarayıcıda 12 bölümde 12 araç, açılışlar doğrulandı.
+
+## 5 Aralık 2026 (bulut) — MNM1: menü ekranlarına sakin orkestra müziği (kod hazır, Suno bekleniyor)
+- Kullanıcı: "Ekrana da bir müzik; sakin bir intro, sanatsal güzel bir orkestra müziği." `www/muzik.js` `menuMuzigiDenetle`:
+  `ULKE_MUZIKLERI.MN` varsa oyun dışı ekranlarda (oyun ve oyun sonu ekranı hariç) çalar; showScreen, ilk dokunuş ve ses açma
+  çağırır; çalıyorsa yeniden başlatmaz. Kayıt yokken hiçbir şey yapmaz. `muzik.test`: MN maddesi (KL kaydını MN adıyla sınar).
+- Suno API kredisi 3,1: üretim Mac penceresinde, `araclar/SUNO-PENCERE-SIRA.md` en üstte MN-1, MN-2 (2:30, 1'er indirme);
+  işleme `muzik_kes.py isle --kod MN --gorev suno-pencere-menu-2026-12`. Dosyalar gelince muzik.test'in "oyun bitince müzik
+  söner" maddesi menüde MN çalacağı için gözden geçirilmeli.
+- Emülatör bu ortamda vekil değişkenleri kaldırılarak açılıyor: `env -u HTTPS_PROXY -u https_proxy -u npm_config_https_proxy
+  -u GLOBAL_AGENT_HTTPS_PROXY -u YARN_HTTPS_PROXY -u JAVA_TOOL_OPTIONS npx firebase emulators:start --only auth,database
+  --project demo-hayalet-avcilari` (NO_PROXY='*' ile kurallar yüklenemiyor: "refusing t…").
+
+## 5 Aralık 2026 (bulut) — TIS11: 🧪 raporu (10:59) iki kırmızı, ikisi de sınama aracının kusuru
+- "kaydırıcı muzik → çalan kazanç 0,6": saat işliyordu ama hiç müzik çalmıyordu (kaynak 0); Chrome girişsiz kazanç düğümünü
+  işlemez, gain.value son çalınan değerde (varsayılan 0,6) kalır. Oyun hatası değil (müzik başlayınca zaman çizelgesi uygulanır).
+  `deneme-sinama.js`: kaynak 0 ise hedef kazanç sınanır, durum nota yazılır.
+- "KR-1-giris.ogg ağ hatası": dosya deneme sayfasında var (okundu, 33 KB). HEAD beş kez ağ hatası verirse 2 sn sonra tek baytlık
+  GET denenir. Deneme sayfası sürüm 185 (yalnız deneme-sinama.js); Ayarlar maddesi tarayıcıda 8/8.
+
+## 5 Aralık 2026 (bulut) — KLM2: düz oyunun orkestra müziği hiç çalmıyordu (dalda, YAYINLANMADI)
+- Kullanıcı: "Düz oyun müzikleri ne oldu?" Kök neden: KLM1 (3.28.2) müziği `!game.dunyaTuru && !game.yolculuk` şartıyla bağlamıştı,
+  ama düz oyun çevrimdışı HER ZAMAN yolculuk haritasıdır (`yolculukAcik()` çevrimdışı true) ve `game.yolculuk` hiç sıfırlanmaz:
+  KL hiç çalmadı (3.28.2'nin "klasik oyunda orkestra müziği" notu Play'de karşılıksız kaldı). Eski `muzik.test` maddesi "normal
+  oyunda müzik yok" hatayı doğru sanıyordu.
+- Düzeltme (`www/game.js`): `!game.yolculuk` şartı kaldırıldı, Dünya Turu dışındaki her oyun KL çalar; ses düğmesi açılınca düz
+  oyunda KL teaser'sız yeniden başlar (eskiden yalnız Dünya Turu müziği dönüyordu). Sınama `muzik.test`: 2 yeni madde (KL döngüsü,
+  ses kapat-aç), 29/29. Deneme sayfası sürüm 184 (yalnız game.js) — orada da KL-4 döngü/giriş istekleri ölçüldü.
+
+## 5 Aralık 2026 (bulut) — GL3: 3D desteklemeyen cihaz uygulamayı indiremez (dalda, YAYINLANMADI)
+- Kullanıcı: "3D desteklemeyen cihaz bunu indiremesin." Manifest'e `<uses-feature android:glEsVersion="0x00030000" android:required="true"/>`
+  eklendi: three.js r170 yalnız WebGL2 ile çalışır, WebGL2 OpenGL ES 3.0 ister; Play ES 3.0'ı olmayan cihazlara uygulamayı göstermez.
+  Sınama `test/gl3.test.mjs`. Etkisi bir sonraki Play yayınında başlar (3.28.2'de yok).
+- Sınır: ES 3.0'ı olduğu hâlde WebView'in GPU kara listesi yüzünden WebGL2 açamayan az sayıda cihazı Play süzemez; onlar için
+  oyundaki kodla çizilen yedek görünüm durur.
+
+## 5 Aralık 2026 (bulut) — 3.28.2 (74) YAYINLANDI
+- Kullanıcının açık onayıyla ("Bitince yayınla"), tam sınamadan sonra: play-hayalet koşusu 47499809307, AAB 74 (derleme 47497649828,
+  commit 36720fc, 130,4 MB), üretim 3.28.1 (73) → 3.28.2 (74) completed (%100), düzenleme onaylandı. İçerik: KLK2, SLS1, HYV1, BYZ1, TPM3,
+  KLM1, UBT1, KPR3+ROB2 (sürüm notu 7 dilde). Firebase kuralları ve mağaza görselleri değişmedi.
+- Tam sınama: 229/230; tek kalan `alti` (6 sayfa, 2× CPU yavaşlatma, yazılımsal WebGL ~15 fps) bu makinenin bilinen sınırı, 3.28.1'de de aynı.
+- Deneme sayfası 3.28.2 ile güncellendi (sürüm 179-183). SLS1 + KLK2 sesleriyle paket 537 dosyaya çıkıp 511 sınırını aştı:
+  `deneme_hazirla.py` artık sfx/oyun'daki bütün 1. sürümleri `window.SES_PAKET`'e gömüyor (87 ses, ~1 MB) → 460 dosya; sayfadaki eski
+  57 sfx/oyun dosyası silindi. Sayfa yükleyicisi gorsel-paket-7.js'teki çok sayıda data: adresi yüzünden kuruluş dışındakilere açılmayabilir
+  (yalnız deneme; kullanıcı kendi hesabıyla açıyor).
+
+## 5 Aralık 2026 (bulut) — BYZ1: boss yüzü sempatik ve hareketli (ana dala birleşti 78e1eb1; 3.28.2 ile yayınlandı)
+- İstek: "Bölüm sonu boss yüz ifadesi daha sempatik ve hareketli olsun; kovalarken sempatik bir kızgınlık, dururken farklı gibi, daha hareketli bir yapısı olsun." YUZ1 canlılığı elit ve boss'ta yoktu.
+- Resim (Codex, 13 pafta BY01-BY13, 5 sütun × 4 satır, satır = ülke bossu (51) + klasik boss): `boss-<KOD>-<ifade>` ve `hayalet-boss-<ifade>`, ifade = kovala (çatık ama sevimli kaş, kabarık yanak, somurtma),
+  bekle (bir göz kırpık, tek kaş havada, çarpık gülümseme), kirp (bekle yüzü, gözler mutlu kemer: hem kırpma hem kıkırdama), aci (> <, ağız "vaay"), ofke (çok kızgın ama sevimli). 260 resim, +5,6 MB;
+  gorsel.test bütçesi 60 → 64 MB (ölçülen 62,7). Ülke ifadeleri tembel yüklenir (`_ULKE_TEMBEL`), klasik beşi açılışta. Kesim `gorsel_kes.py --ek BY01 …` (BOSSYUZ_PAFTALAR): resim MEVCUT boss resminin
+  boyutuna oranı bozulmadan alt-orta oturur (ölçek satırın beş karesinin ortancası, kareler arası yüz yeri kaymaz). İstem `araclar/bossyuz_istem.py` → gorsel/CHATGPT-ISTEMI-BOSSYUZ.md, BOSSYUZ-SARTNAME.md,
+  ham gorsel/hambossyuz/. Üretim: `CODEX_EK_ORAN=1 CODEX_EK_SINIR=5 CODEX_ISTEM=CHATGPT-ISTEMI-BOSSYUZ.md CODEX_CIKIS=…/gorsel/hambossyuz python3 araclar/codex_gorsel.py BY01` (13 pafta ~1 saat, hepsi ilk seferde kabul edildi).
+- Kod: www/boss-yuz.js (yeni; game.js drawGhost'ta tek kanca `bossYuzUygula`, gorsel.js hayaletResmiCiz'de ifade çizimi; yalnız görüntü, `g.__by`, ağ alanı ve denge yok). Durum makinesi (hız ve oyuncuya yaklaşma hızı çizilen konumlardan,
+  çevrimiçi istemcide de yerel; öfke can < %25'ten türer): kovala (oyuncuya doğru > 16 px/sn; öne 8°e kadar eğilme, zıplama, ez-uzat; kırpma yok), bekle (nefes, hafif sallanma, 2,5-5 sn'de bir sağa sola bakma (aynalama 0,16 sn),
+  2-5 sn'de bir kırpma 0,14 sn, 6-11 sn'de bir 0,75 sn kıkırdama + sallantı), ofke (kızgın yüz + titreme), saldırı ön işareti (BS.havuz uyarısı ya da kalkan uyarısı; istemcide tek boss varsa s.g boş da sayılır) → kovala yüzü + şişme,
+  vurulunca aci yüzü 0,3 sn + sekme (küçük vuruşlarda 0,9 sn aralıkla: sürekli ateşte sürekli acı yok; canın %8'inden büyük vuruş hemen). Taban durum (bekle/kovala/ofke) en az 0,25 sn tutulur; kare değişimi 0,11 sn çapraz solma.
+  Az hareket kipinde salınım yok (dönüşüm sıfır), yalnız ifade resmi değişir. Resim yoksa taban resim; klasik boss'ta kükreme karesi (sarj) önceliklidir, bekle animasyonunun yerine ifade geçer. Boss can çubuğu ve kalkan çizimleri etkilenmez.
+- Test: test/byz1.test.mjs (32 madde; ekran: scratchpad byz1/ boss-ifade-*.png, boss-hareket-*.png). gorsel.test boss maddesi ifade karesini de kabul eder. cizim.test yüklü makinede aralıklı fps eşiğinde düşebiliyor (bu işle ilgisiz, tekrarda geçti).
+- Açık: elit hayaletlerde (KAR2) aynı canlılık yok; ifade ayrımı kovala/öfke arasında ince (öfkede daha kalın kaş, kırmızı yanak, turuncu göz parıltısı); öfke ayrıca kodla titrer.
+
+## 2 Aralık 2026 (bulut) — ATS1: hayaletlerin yeni atış şekilleri (dalda, YAYINLANMADI)
+- İstek: "Bazıları üstten muz şeklinde atsın (parabolik), bazısı büyü, bazısı top yuvarlasın, bazısı arkasında dinamit bıraksın, sonra patlasın." Kod: www/hayalet-atis.js (yeni; game.js'e küçük kancalar), sayılar DENGE.atis.
+- Türler: 🥜 parabol (balçık topu, yay + gölge + son 0,6 sn kırmızı hedef halkası, yarıçap 40 alan hasarı, duvarın üstünden geçer, oyuncu mermisi vuramaz),
+  🔮 büyü (güdümlü, dönüş 1,5 rad/sn, 2,5 sn, mermiyle söner), ⚽ top (yerde yuvarlanır, en çok 2 sekme, 2 vuruşta kırılır), 🧨 dinamit (atıcı OLMAYAN %15 hayalet bırakır,
+  hayalet başına 1 aktif, 1,8 sn fitil + geri sayım halkası, yarıçap 70, hayalete zarar yok; mermiyle erken patlar ve o zaman hayaletlere 3 hasar).
+- Açılma (DENGE.atis.esik): L1-2 yalnız düz, L3 parabol, L5 büyü, L7 top, L9 dinamit; Yolculukta (hayalet.bolge) bölge 2/3/4/5; Dünya Turu'nda ülke sırası bölüm sayılır.
+  Atıcı tür tohumu: kimlik + bölüm (Math.random yok). L3-4'te de atıcı çıksın diye erkenAtici %10 eklendi (eskiden atıcı L5'ten başlıyordu).
+- Çevrimiçi: YENİ ALAN YOK, kural dosyası aynı. Düşman mermisinin `isBoss` sayısı tür kodu: 0 normal, 1 boss, 2.xx parabol (xx uçuş yüzdesi), 3 büyü, 4.h top (h = can/10),
+  5.xx dinamit (xx fitil yüzdesi; 5.95 = patlıyor). Eski 3.25.0 istemcileri bunu boss mermisi gibi çizer ve dokunursa hasar alır (kabul edildi). İstemci parabol hedefini
+  x, y, vx, vy ve yüzdeden türetir; alan hasarını kendi oyuncusuna yerelde uygular. Top/dinamit vuruşu mevcut "mermi" olayıyla (kurucuda can düşer / erken patlar).
+- Kalkan Totemi aurası parabol, büyü ve topu söndürür; dinamit auraya girerse SÖNER (patlamaz, hasar vermez). Az hareket: dönme/nabız/toz/iz azalır. Kalabalıkta (>14 mermi) efekt azalır; tür başına havuz sınırı.
+- Resim: gorsel/CHATGPT-ISTEMI-ATIS.md (AT01, 3×2), ham gorsel/hamatis/AT01.png, kesim `gorsel_kes.py --ek AT01` (ATIS_PAFTALAR): atis-balcik, -buyu, -top, -dinamit, -leke, -hedef (+6, liste.js'ten silinen yok, toplam 51,72 MB).
+- Ses (ElevenLabs, araclar/sfx_oyun.py S tablosu, 2 sürüm): firlat, buyu, yuvarlan, fitil (patlama mevcut "bomba"); ses-sentez.js tanim yedekleri + SES_DOSYALARI + SES_HACIM.
+- Deneme oynatıcısı (araclar/deneme-oto.js) parabol halkasından ve dinamit bölgesinden kaçar. Sınama: test/ats1.test.mjs.
+
+## 2 Aralık 2026 (bulut) — YUZ1: hayaletler canlı, yüzler ifadeli (dalda, YAYINLANMADI)
+- İstek: "Hayaletlerin yüzleri böyle donuk olmasın, daha hareketli olsun hayaletler." İki katman.
+- A) Kodla canlılık: www/hayalet-yuz.js (yeni; drawGhost'ta resim çiziminin etrafında ctx.save/restore, can çubuğu etkilenmez; yalnız görüntü, ağ alanı yok, `g.__yz`).
+  Yöne dönme (hız çizilen konumlardan; eşik 22 px/sn, ara bölgede yön korunur, en az 0,3 sn aralık; x ölçeği 120 ms'de 1 → -1, sıfırdan geçerken 0,05), eğilme ≤ 7°,
+  ez-uzat (ivmeden, 0,88-1,14 sınırlı) + nefes nabzı (evre kimlikten), vurulunca 5 px sekme + sarsılma + ağır darbede sersem dönme, atıcıda ateşten 0,3 sn önce şişme ve
+  ateşte geri tepme (nextShot sıçramasından), 2-5 sn'de bir sallanma (takla yok), etek altında 3 sis parçacığı (zamandan türer, havuzsuz; ≥ 40 hayalette ve az hareket kipinde yok,
+  ≥ 40'ta ez-uzat/sallanma da yok). Zırh ve ülke aksesuarı aynı dönüşümde (aynalamada sol/sağ omuz yer değiştirir). Elit, boss, totem, ghostFade kapsam dışı.
+- B) Yüz ifadeleri (Codex): YZ01-YZ13, 6 sütun × 4 satır (normal/mini/atıcı × kırpma/acı), gorsel/CHATGPT-ISTEMI-YUZ.md, YUZ-SARTNAME.md, araclar/yuz_istem.py, ham gorsel/hamyuz/.
+  312 resim: `hayalet-<tür>[-<kod>]-kirp|aci` (+3,1 MB; gorsel.test bütçesi 54 → 58 MB, ölçülen 54,8). Kesim `gorsel_kes.py --ek YZ01 …` (YUZ_PAFTALAR): resim MEVCUT resmin boyutuna
+  (klasik normal ve atıcıda kare animasyonunun gövde kutusuna) oturtulur, çünkü ifade karesi resmin YERİNE geçer (ek drawImage yok). Kırpma 2,5-6 sn'de 120 ms (kimlikten tohumlu,
+  eski K sınıfı kare-4 kırpması yeni sistem varken kapalı), acı vurulunca 250 ms; resim yoksa/yüklenmediyse taban resim; şekil 1-2 (s1/s2) hayaletlerde ifade yok.
+  codex_gorsel.py: CODEX_EK_ORAN=1 (ekler oran korunarak) ve CODEX_EK_SINIR (ek sayısı; Codex görsel aracı en çok 5 referans yoluna izin veriyor, ek 12 verilse de model hepsini görüyor).
+  YZ07 (IQ satırında mini/atıcı aksesuarı yer değiştirmişti) yeniden üretildi.
+- Test: test/yuz1.test.mjs (39 madde).
+
+## 2 Aralık 2026 (bulut) — SEK1: sıradan hayaletler şeklen de değişiyor (dalda, YAYINLANMADI)
+- İstek: "Hayaletler şeklen de değişebilir." Yorum: zırhın yanında silüet de değişir, boy sabit (size 40). Şekil zırh kademesinden türer (istemci maxHp'den;
+  ağ paketine alan girmedi): kademe 0-1 → mevcut resim, 2-3 → şekil 1 "sivri" (boynuz, keskin kaş, dişli etek), 4 → şekil 2 "pençeli" (+ pençeli kollar, alev uçlu etek, parlayan göz).
+- Resimler (ChatGPT/Codex, SK01-SK13; gorsel/CHATGPT-ISTEMI-SEKIL.md, SEKIL-SARTNAME.md, üretici araclar/sekil_istem.py; ham gorsel/hamsekil/): 51 ülke × {normal, atıcı} × {s1, s2}
+  = hayalet-<tür>-<kod>-s1|s2 (204) + klasik hayalet-<tür>-s1|s2 (4); kesim `gorsel_kes.py --ek SK01 …` (SEKIL_PAFTALAR, uzun kenar 160). Mini, elit, boss, totem değişmedi.
+  SK04'ün ilk üretiminde normal sütunları eski noktalı yüzle çıktı: sol yarı yeniden üretildi, sağ yarı (atıcılar) ilk üretimden alındı (iki ham çıktının birleşimi).
+- gorsel.js: hayaletSekli, hayaletResmiAnahtari (resim yok/yüklenmediyse bir alt şekle, sonra mevcut resme düşer), ülke şekil resimleri tembel yüklenir (_ULKE_TEMBEL),
+  zırh artık resmin gerçek (oranı korunmuş, alt-orta hizalı) kutusuna oturur ve şekil 1-2'de alın plakası %3,5 yukarıda (ZIRH_ALIN_SEKIL).
+- test/sek1.test.mjs; gorsel.test.mjs toplam bütçe 52 → 54 MB (SEK1 +2,5 MB, ölçülen 51,7 MB).
+
+## 2 Aralık 2026 (bulut) — TOT1: süreli totem kuleler (dalda, YAYINLANMADI)
+- İstek: "süreli totem kulelerle saldırı savunması; karakterleri geliştirdik, bu gibi özellikler açılsın." Kod: www/totem.js, sayılar DENGE.totem.
+- Açılma (satın alma yok): seçili karakterin toplam geliştirmesi (hız+hasar+atış+menzil, 0-40): ≥8 🏹 Ok (22 sn, 220 px, 0,6 sn'de ok; hasar 1 + hasar sv × 0,3),
+  ≥16 🛡️ Kalkan (18 sn, 140 px aura: düşman mermisi söner, her ikinci vuruş emilir = %50, hayalet %30 yavaş), ≥24 ⚡ Şimşek (15 sn, 1,2 sn'de 3 hayalete zincir; 2 + sv × 0,25).
+  Bekleme 75 sn (dikildiği andan), aynı türden 1, boss'a totem ömründe toplam ≤ %10. Yer: oyuncunun durduğu yer, duvar/su/lav varsa sabit halka düzeniyle en yakın boş nokta (freeSpot'un Math.random'suz kopyası).
+- HUD: #totem-ok/-kalkan/-simsek, balon düğmesinin dışındaki halkada 232°/262°/292° (RTL'de aynalı), bekleme halkası. Karakter ayrıntı paneli ve geliştirme (mağaza) menüsünde "🗿 Totem Kuleler" listesi (kilit + "Toplam geliştirme N (x/N)").
+  Yeni totem açılınca bir kez bildirim (save.totemGorulen[ck]). Deneme oynatıcısı hazır totemleri kullanır.
+- Çevrimiçi: YENİ OLAY/ALAN YOK, Firebase kuralı GEREKMEDİ. İstemci hasarı mevcut "hit" olayıyla (uzaktanVur), söndürdüğü mermiyi mevcut "mermi" olayıyla bitirir;
+  boss payı istemcide tavanlanır. Hayalet yavaşlatması hayaleti yöneten kurucuda/tek kişilikte işler (istemcide yok). Totemi yalnız dikeni görür.
+- Resim: gorsel/CHATGPT-ISTEMI-TOTEM.md (TT01, 3×2: 3 totem, ok, aura yüzüğü, kıvılcım), ham gorsel/hamtotem/TT01.png, kesim `gorsel_kes.py --ek TT01` (TOTEM_PAFTALAR); liste.js'ten hiçbir girdi silinmedi (+6).
+- Sınama: test/tot1.test.mjs (33 madde). Deneme oto oynatıcısı OTO_SURE_SN=120'de bölüm bitirmeye yetmez (bu işten bağımsız; 260 sn'de yeşil).
+
+## 2 Aralık 2026 (bulut) — KAR2: ülkeye özel elit hayaletler / küçük boss'lar (dalda, YAYINLANMADI)
+- İstek: Dünya Turu'ndaki küçük boss'lar (elit hayaletler) her ülkede o ülkeye has olsun.
+- Resimler (Codex): EL01-EL26 (EL26 tek ülkeli), pafta 4 × 4, ülke başına 8 elit (kalkanlı, ışınlanan, bölünen, çağıran, atılgan, aynalı, gölge, şifacı)
+  = 408 resim `elit-<tür>-<kod küçük>.webp` (uzun kenar 192, +7,0 MB; www/gorsel toplamı 49,2 MB, gorsel.test sınırı 52 MB). Gövde tonu ve aksesuar ailesi KAR1 ile aynı.
+  Şartname gorsel/ULKEELIT-SARTNAME.md, istem gorsel/CHATGPT-ISTEMI-ULKEELIT.md (üretici araclar/ulkeelit_istem.py; İtalya, Kanada, ABD için bayrak
+  çağrıştıran öğe yasağı EKSTRA'da), ham paftalar gorsel/hamelit/EL01-EL26.png (EL1/EL2 eski genel elit paftaları).
+- Kod: gorsel_kes.py ELIT_PAFTALAR/elit_paftalari (+ elit_satir_dikisi: satırlar arası değen halka/toz ince temas yerinden ayrılır; yuva_hucreleri satır sayısı
+  parametreli). elit-hayalet.js elitResimAnahtari: Dünya Turu'nda ve resim yüklüyse ülke resmi, yoksa genel; gorsel.js _ULKE_TEMBEL'e elit-<tür>-<kod>.
+  Totem, bölünen-mini, elit-kalkan ve elit-isaret genel kalır. Ağ paketine alan eklenmedi. Test: test/kar2.test.mjs.
+
+## 2 Aralık 2026 (bulut) — KAR1: ülke botları, ülke hayaletleri, çeşitli ölüm rengi (dalda, YAYINLANMADI)
+- İstek: "her ülkenin botlarını o ülkeye has yapalım, hayaletleri de; yakaladığında hepsi aynı renk oluyor, çeşitlendirelim."
+- Resimler (Codex): UK01-UK17, ülke başına bot + normal + mini + atıcı hayalet = 204 resim (`bot-<kod>`, `hayalet-normal|mini|atici-<kod>`,
+  uzun kenar 160). Şartname gorsel/ULKEKARAKTER-SARTNAME.md, istemler gorsel/CHATGPT-ISTEMI-ULKEKARAKTER.md (üretici
+  araclar/ulkekarakter_istem.py), ham paftalar gorsel/hamkarakter/, kesim `gorsel_kes.py --ek UK01…` (KARAKTER_PAFTALAR).
+- Kod: www/olum-renk.js (yeni): `ulkeKarakterAnahtari(tur)` (yalnız Dünya Turu'nda ve resim listedeyse), `olumTonu` (kimlikten tohumlu 8 ton;
+  ülke gövde tonu tablosu OLUM_ULKE_TON), `olumBoyaliKare`. gorsel.js: ülke resimleri yuva gibi tembel yüklenir (bellekte en çok 3 ülke),
+  hayaletResmiAnahtari ülke hayaletini seçer (tek resim; süzülme `hayaletAnim` ile kodla, kare dizisi yok; normal hayalette can kademesi
+  tonu "yari" kipiyle %38), puf kareleri ve ölüm pop'u tonla boyanır; game.js: drawBot ülke botu, killGhost/hayaletGitti izine ton girdisi.
+- Bilinen ödünleşim: bot varsayılan olarak kodla kurulan 3D modelle çizilir; Dünya Turu'nda ülke resmi varsa 3D yerine resim çizilir
+  (3D model ülke aksesuarı taşımaz; resim yürüme kolu/bacağı hareket ettirmez, yalpa ve zıplama kodla sürer). Karar gerekirse 3D'ye ülke
+  rengi/aksesuarı kodla eklenebilir.
+- Sınama: test/gor5.test.mjs.
+
+## 1-2 Aralık 2026 (bulut) — dalda, YAYINLANMADI (devam)
+- BAL1 (Bombardıman Balonu, www/balon.js): mağazada Efsane özellik, 400000 💰 (en pahalı; İkinci Bot 250000), kalıcı. HUD'da balon düğmesi
+  (#balon-btn, yayın dışında 198° halkada), 300 sn şarj (oyun süresi; save.balonSarj, 5 sn'de bir kayda). Arkadan girer, 5-6 bomba
+  (r 170, normal hayalete 40 hasar = kesin ölüm, boss'a altı bombada toplam ≤ %14), ~4,8 sn. Çevrimiçi: istemci mevcut areaDmg olayını
+  yollar (r=170); kurucu boss payını tavanlar (eski kurucu tavanlamaz). Firebase kuralı GEREKMEZ (yeni alan yok). Resim: gorsel/CHATGPT-ISTEMI-BALON.md
+  (BL01), kesim BALON_PAFTALAR. Sınama test/bal1.test.mjs. Öbür oyuncular balonu görmez (yalnız patlama etkisi).
+- AKC1 (0d7ad42): kare tempo ayarı (yetişemeyen ekranda 2'ye bölünmüş sabit tempo, dt yumuşatma), menü ısınma bütçesi.
+- SES3 (2a46fb6): hayalet sesi uzaklığa/yöne göre canlı güncellenir; eğri (140/d)^1,6. FSE1 (897d66e): fare sesleri 10+10 ElevenLabs.
+- BAS2 (eb7e500): OYNA ve portal geçişi parçalı kurulum (Dünya Turu/çevrimiçi/tekrar oyna henüz eşzamanlı).
+- GLG2 (40055b6): 3D ayak çizgisi silahtan değil ayaktan; tüm avcılarda gölge farkı ≤ 1,6 px.
+- Deneme sayfasında takılma kaydedici (araclar/takilma-kaydi.js; db "takilma" koleksiyonu; ArtifactData ile okunur). Sürüm 94.
+- Kullanıcı kararı bekleyen: AKI1 45 ms vuruş duraksaması; kayan yıldız resminin kendi kuyruğu.
+- GPU1 (klasik oyunda 35-80 ms kare, kod 1-2 ms): çizim iki kipte de aynı ölçüldü (kare başına 3,6-4,6 ekran piksel, 55-150
+  drawImage, ~230 tuval / ~170 MB önbellek; yazılım boyamada 9-18 ms). Kip farkı bulunamadı; olası neden ana tuvalin her
+  startGame/resize'da yeniden kurulup işlemcide boyanması (telefonda DOĞRULANMADI: bu makinede GPU tuvali yok). Yapılan: arka
+  tampon boyut değişmedikçe korunur, eski önbellek tuvalleri boyut 0 ile bırakılır, çözünürlük koruması (cozKarar: dpr 2 → 1,5 →
+  1,25 → 1; `window.__cozunurluk()`). Sınama test/gpu1.test.mjs. Telefonda bakılacak: kayıtta `__cozunurluk().kat` ve kare süresi.
+  test/hava.test.mjs sözdizimi hatasıyla açılmıyor (71. satır; bu işten önce de öyle).
+
+## 1 Aralık 2026 gece geç (bulut) — dalda, YAYINLANMADI (3.24.1 sonrası)
+- PRT1 (f377ebd): bölüm geçiş portalı tamamen kodla (kullanıcı istisnası: "kodlarla, resimlerle değil").
+- KYL1 (43b2aa3): menü kayan yıldızına CSS ile animasyonlu kuyruk. YRS1 (ae31d1b): yarasalar kanat çırpar (resim iki kanada bölünür).
+- DON2 (3594b9b): hafif donma nedenleri: her karede HUD yazımı + oyun ortasında ilk kez hazırlıklar (elit bandı, nehir şeritleri).
+  Telefonda bakılacak: 3D poz pişirmenin GPU okuması, çöp toplama, AKI1 45 ms vuruş duraksaması (kullanıcıya soruldu).
+- ADM1 (8258aa3→cc404d3): adım yola bağlı + ayak sabitleme (8 kare kalır), destek ayağı kayması ≤ 1,14 px.
+- Deneme sayfası sürüm 91 (hepsi dahil). Sonraki Play sürümü versionCode 66.
+
+## 1 Aralık 2026 gece (bulut) — 3.24.0 (64) YAYINLANDI; MEN4 dalda (sonraki sürüm)
+- 3.24.0 kullanıcının "Yayınla" komutuyla üretime %100 yüklendi, incelemeye gönderildi (koşu 46617990373, AAB 46606825545,
+  6f674a6). İçerik: BEC1 (elle nişan, elit hayaletler), BEC2 (dondurma nişanı, boss vuruş ödülü).
+- Toplu sınama: 127/137 yeşil; kalanlar önceden de kırmızı ya da yük/süre ölçümü (alti, cizim, don1, glg1 Ponko 2,4 px, muzik DE,
+  pis1, uc3k, yolculuk-perf, yuv2, hrt1 C3 süresi, zem1b oran). dt1 tek başına yeşil.
+- MEN4 (6739b36, Fable): menü avcısı kaidenin üstünde, spot ışığının içinde (hale, ışık havuzu, toz zerreleri, isim altta).
+  3.24.1 (65) olarak yayınlandı (koşu 46640612125, "Bu haliyle tekrar yayınla"). Sonraki sürüm versionCode 66.
+  Deneme sayfası sürüm 90 (MEN4 dahil).
+
+## 1 Aralık 2026 akşam (bulut) — beceri güncellemesi (BEC1, BEC2) dalda, kurallar YAYINLANDI, uygulama sürümü bekliyor
+- BEC1 (d883a93…d0182c1): elle nişan (bomba, şimşek, roket; sürükle-bırak, klavye 1-2-3) + her bölgede bir elit hayalet (8 tür,
+  www/elit-hayalet.js, gorsel/BECERI-SARTNAME.md). BEC2 (e398bf0): dondurmaya alan nişanı (5 sn), boss canının her %20'sinde
+  2 para (en çok 4 kez). Süreli silah araştırması: hata yok; sandıktan bulunan silahlar 45/30 sn süreli, çalışıyor.
+- Firebase kuralları 1 Aralık'ta kullanıcının "1 yayınla" onayıyla yayınlandı (koşu 46584337614): elit alanları ve stun 0–5000.
+- Kullanıcı kararları: karışık odada eski istemcinin elite kalkansız vurması kabul ("sen bildiğin gibi yap"); elit ödülü yeterli.
+- Uygulama sürümü (3.24.0, versionCode 64) henüz yapılmadı; kullanıcı "yayınla" derse. glg1 (a) Ponko gölgesi 2,4 px açık.
+
+## 1 Aralık 2026 (bulut) — 3.23.0 (63) yayınlandı
+- Kullanıcının "Yayınla" komutuyla üretime %100 yüklendi ve incelemeye gönderildi (koşu 46570675973, AAB derleme 46566658044, 4908f44).
+  İçerik: gezen hayvanlar + ElevenLabs sesleri, çevrimiçi akıcılık (ONL1, ONL2), 3D2 avcılar ve bot, iki sürümlü müzik (MUZ2), YUV3.
+- Toplu sınama (137 dosya): 123 yeşil; tekrar koşuda kalan kırmızılar: yolculuk-perf ve uc3k (önceden de), alti (yük),
+  pis1 ısınma zaman aşımı (yük; iki koşuda yeşildi), glg1 (a) Ponko gölgesi 2,4 px > 2 px (yeni model, küçük; düzeltilecek).
+  Uyarlanan sınamalar: hava (iki sürü), pis1 (bot modeli bilerek değişti), gor3b (Yardımcı Bot dükkânda).
+- Sonraki sürüm versionCode 64. Süren iş: BEC1 (nişan çubuğu + her adada özel hayalet), ayrı çalışma kopyasında.
+
+## 1 Aralık 2026 (bulut) — gezen hayvanlara ses (ElevenLabs)
+- 18 ses grubu × 2 sürüm = 36 dosya `www/sfx/canli/hy-<grup>-1|2.m4a` (mono AAC 96k, 0,6-1,5 sn, ~560 KB); üretici `python3 araclar/sfx_canli.py hayvan`
+  (kredi harcar). Tür → grup tablosu `HAYVAN_SES` (hayvanlar.js, 42 tür). Dosyalar ülke bölümünde tembel yüklenir (`hayvanSesYukle`).
+- Kurallar: tepki başlarken (hayvan başına en az 8 sn arayla), seyrek boşta ses (12-25 sn, yalnız ekrandayken), genel 3 sn sınırı,
+  perde ±%6, uzaklık ve kaydırma `audio.canliSes`te; ses kapalıysa sınır tüketilmez. Sınama: test/hayvan.test.mjs (ses bölümü).
+- Kredi: 352288 → 352712 (≈424 kullanıldı).
+
+## 30 Kasım 2026 (bulut) — HAY1 + YUV3 kodu yazıldı (şartname gorsel/HAYVAN-SARTNAME.md)
+- `www/hayvanlar.js` (yeni): 42 tür tablosu, ülke → tür, durum makinesi (yürü, otla, bak, yat), 8 tepki türü, tohumlu yerleşim, parça parça
+  çizim (en yakın 8 hayvan; ötekiler tek tuval). Veri güdümlü: `HAYVAN_PARCA`'sı (resmi) olmayan tür atlanır. Yeni paftalar kesilip
+  `liste.js`'e girince kod değişmeden çalışır. game.js'e 3 satır: update ve çizim "arka"/"on" (+ `canliSes` perde parametresi, 2 satır).
+- `gorsel.js`: `hayvan-*` açılışta yüklenmez; `hayvanResimleriIste/Birak` (GORSEL_HEPSI hepsini yükler).
+- `yuva-canlilar.js`: fare 95-150, yarasa 80-135 px/sn; F1-F6 / Y1-Y6, yuva başına torba, kişisel sayılar, `window.YC_TEST = { rnd }`.
+  Kaçış rastgeleliği özel üreteçle (Math.random dizisine dokunmaz). `hava.js`: gökyüzü sürüsü yavaşladı, 4 dizilim, 3 yol, art arda aynı dizilim yok.
+- Sınamalar: `hayvan`, `hayvan-perf`, `yuv3` yeni; `yuv1`/`yuv2` eski hızlara bağlı yerlerde güncellendi.
+- Açık: kalan 12 paftanın (HY03-HY14) üretimi/kesimi (HAY1-7); ekran görüntüsü ve gerçek cihaz denemesi.
+
+## 30 Kasım 2026 sabah (bulut) — DEVAM EDEN İŞ: izometrik pilot (Türkiye), yatay ekran, sonra Ülkeler serisi
+
+### Durum bir bakışta
+- **Yayında:** Play 3.22.1 (62), üretim %100 (koşu 46301558870); mağaza görselleri 7 dilde 8 kare (koşu 46351140621).
+  Firebase kuralları 3.22.0'dan beri değişmedi. Bu sürüm **yedektir, bozulmayacak** (kullanıcı kararı aşağıda).
+- **Dal:** `ccr-e316a7ca-5sw0ow` (Lispler, taslak PR #14). Son commit'ler: 310efb4 mağaza görselleri, 99e0e86/95d3c61 görsel
+  yayını, db9cd33 pilot tasarımı + I01 istemi + codex_gorsel.py seçenekleri, I01 ham paftası, yatay ölçüler.
+- **Bekleyen kullanıcı kararı:** izometrik ilk paftanın (I01) üslup ve açı onayı. Onay gelmeden öbür paftalar üretilmez.
+- **Deneme sayfası (sürüm 12):** https://claude.ai/artifact/NDdQxYtSfSb1hZzeGPdaCF — bugünkü 3.22.1 + altta
+  "👁 Görünüm" düğmesi (Eğik kamera → İzometrik → Tepe). Yatay telefonda kamera 0,66 ölçekle uzak, tuşlar küçük.
+
+### Kullanıcının kararları (sözleriyle, sırasıyla)
+1. Klasik mod için "ilerleme ve kaldığı yerden devam" istendi; konuşma şuraya vardı: oyunda **Rastgele mod** (bugünkü
+   "Oyna"), **Dünya Turu** ve **Ülkeler serisi** ayrı olacak ("Ülkeler serisi zaten her ülkenin kendi içinde 10 ya da 20'şer
+   bölüm"; amaç "insanlar merak etsin diğer ülkeler nasıl diye"; ileride ülkenin turistik yerlerine özel bölümler: Pamukkale,
+   Yellowstone). Seriler **Dünya Turu damgasıyla açılır** ("B olsun, Dünya Turu'na bağlı açılsın"). Rastgele modun kalıp
+   kalmayacağı kesinleşmedi (öneri: küçük "Hızlı oyun" düğmesi; çevrimiçi odalar ve Şampiyonlar ona dayanıyor).
+2. "ancak başlamadan önce diablo 2 tarzı yatık görünüme de geçmemiz gerek" → deneme görüntüleri ve oynanabilir deneme
+   (eğik / izometrik / tepe) gösterildi.
+3. "oyunu yatay oluşturalım sadece yatay oynansın".
+4. "Mevut önceki son hali bozmadan bir bölümü tüm görselleri ile üretelim yatılığa uygun şekilde sadece o bölümde denene
+   açalım önceki sürüm hiç bozulmadan yedekte kalsın" → pilot: **Türkiye**, **izometrik** ("İlerle").
+5. "Önce ilk paftayı göster, onaylayınca devam et".
+6. Telefonda yatay deneme: "Ekran çok kalabalık bence biraz daha uzaktan bakılmalı tuşlar biraz küçülmeli" → deneme
+   sayfası sürüm 12 (görüş ölçeği 0,66; joystick 104, çanta 68, güç düğmesi 44 px). Kullanıcı yeni hâlini henüz yorumlamadı.
+
+### İzometrik pilot — belgeler ve dosyalar
+- **Tasarım (okunmadan işe başlanmaz):** `docs/superpowers/specs/2026-11-30-hayalet-izometrik-pilot-design.md`.
+  Envanter (89 anahtar), yalıtım (`hayalet-avcilari/pilot/`, `www/` ve Play derlemesi değişmez), izdüşüm, ayak izi
+  çarpışması (yalnız pilotta), izometrik ekrana göre görüş kuralları, yatay ölçüler, 3D avcı kamerası, sınamalar.
+  Gözden geçirici soruları ve Claude'un kararları belgede işaretli.
+- **İş planı henüz yazılmadı:** I01 onayından sonra `superpowers:writing-plans` ile
+  `docs/superpowers/plans/2026-11-30-hayalet-izometrik-pilot.md` yazılacak, sonra uygulanacak.
+- **İstemler:** `gorsel/CHATGPT-ISTEMI-IZO.md` (ortak izometrik kurallar + I01). Üretim:
+  `CODEX_ISTEM=CHATGPT-ISTEMI-IZO.md CODEX_CIKIS=<kök>/hayalet-avcilari/pilot/ham python3 araclar/codex_gorsel.py I01`
+  (`codex_gorsel.py`ye eklenen iki ortam değişkeni; verilmezse bugünkü gibi UYUM/hamzemin).
+- **I01 ham paftası:** `pilot/ham/I01.png` (1536 × 1024, saydam). Ayasofya, Selimiye, Galata, Kız Kulesi, Pamukkale
+  köşeden, 2:1 elmas tabanlı, üslup bugünküyle tutarlı. Kusurlar: **Celsus neredeyse önden** çizilmiş (cephe çapraz değil,
+  nişlerde heykel var); Selimiye minareleri pafta kenarına çok yakın. Onay gelirse Celsus tek başına yeniden çizdirilir.
+- **Kalan paftalar (tahmin 7–8):** ülke objeleri (`ulke-TR-1/2`), aile KS duvar/kule (iki yön), köprü açık/kapalı + arena
+  kapısı, 9 süs (donatı) + çalı, sandık (2 boy, taban/kapak) + ev KS + 3 yuva + 2 tabela, zemin dokuları (tam tepeden düz),
+  zemin süsleri (tam tepeden düz çıkartma). Kesim pilot/gorsel/'e, taban/ayak izi ölçümü pilot/gorsel/liste.js'e.
+- **Deneme kodu (depoda, oyuna girmez):** `pilot/deneme/yatik-deneme.js` (deneme sayfasındaki görünüm düğmesi:
+  render/update/readKeyboardInput sarmalayıcı, iki geçişli çizim, izometrik girdi çevirisi, yatay ölçek ve küçük tuşlar),
+  `pilot/deneme/yatik-oyna.mjs` (üç görünümü tarayıcıda oynatıp ölçer), `pilot/deneme/envanter.mjs` (bir bölümde çizilen
+  bütün resim anahtarlarını çıkarır). Deneme sayfası şöyle kuruldu: `www/` kopyası + `yatik-deneme.js` ve `index.html`'de
+  `ses-sentez.js` satırından sonra `<script src="yatik-deneme.js"></script>` → `python3 araclar/deneme_hazirla.py <çıkış> <kopya/www>`
+  → `node araclar/deneme-sina.mjs <çıkış>` → yalnız değişen dosyalar artifact'a.
+- **Ölçümler:** deneme kodunda izometrik 33 ms/kare (tepe ve eğik 16,7) — genişletilmiş çizim alanı ve nesne başına
+  `engelleriCiz` çağrısı yüzünden; pilot tasarımı (§9.7) bunları doğrudan önbellekten basarak çözer.
+
+### Bu oturumda ayrıca
+- `/dev/null` kazası (29 Kasım gece) zararsız kapandı; bir daha olmasın: komutlarda `/dev/null`'ü silen hiçbir şey yazılmaz.
+- Fable kullanım sınırı 3 Aralık 05:00 UTC'ye kadar; o güne dek akıl yürütme ve sınamayı Opus yönetir (kullanıcı kararı).
+  Kod Codex (`codex exec`), Evren son günlerde 429/502 veriyor.
+
+### Açık kalanlar (eskiden)
+- yolculuk-perf (uzun harita ≈2× kare) ve uc-avci Kornet kristali HEAD'de de kırmızı; eşikler gevşetilmedi.
+- GRS2, defterde fener resmi 50. parçayı örtüyor, çevrimiçi uzak avcılar için kule solması yok, muzik.test DE ek yeri (Mac).
+
+## 30 Kasım 2026 gece (bulut) — "Hâlâ atlamalı görünüyor… kayma da sıkıntı var" (YAYINLANMADI, sürüm numarası değişmedi)
+Telefonda denendikten sonra: donma bitti, ama hareket atlamalı ve kayıyor. Ölçüldü, dört neden bulundu (yalnız `www/game.js`):
+- **Konuğun kendi avcısı zaten yerel** (konumunu kendisi yazar, kurucu düzeltmez): ölçümde ışınlanma 0, kamera düz yürüyüşte
+  0,01 px oynuyor. Kayma oradan DEĞİL; öbür oyuncuların ve hayaletlerin çiziminden.
+- **Neden 1 (atlama):** görüntüler geliş anına göre diziliyordu; ağın oynaklığı hıza yansıyordu (sabit 182 px/sn yürüyen
+  nesne ekranda 120…243 px/sn). **Düzeltme:** gönderen her konum yazımında gönderim anını eski `lastSeen` alanına yazar
+  (kurucu her 100 ms'de); alıcı görüntüyü o ana yerleştirir (`akisGeldi(a, geliş, damga)`), saat farkı en hızlı iletiye oturur.
+  Kurucunun durumu (`state`) için damga, hemen önce yazdığı kendi oyuncu kaydından okunur (aynı bağlantı, sıra korunur;
+  ölçümde 152/152 durumda damga ilerledi). Sonuç 179…191 px/sn.
+- **Neden 2 (kayma):** duran oyuncu son hızıyla 160 ms'lik yol daha gidip orada kalıyordu (durağın 30,6 px ötesi), yeniden
+  yürüyünce geri çekiliyordu. **Düzeltme:** `walk = 0` görüntüsünün hızı sıfır; eğri durağın ötesine taşmaz (0 px).
+- **Neden 3:** gönderen bir süre yazamayınca araya konan durak son hızı kat kat büyütüyor, nesne tek karede 32 px atlıyordu;
+  geç gelen görüntüde nesne 5 kare donuyordu. **Düzeltme:** durak yalnız nesne duruyorduysa konur; ileri kestirim üstel söner
+  (`ILERI_KESTIRIM_MS = 120`'lik yol), sapma `aradegerle` içinde eritilir: yürüyen nesne geri yürümez (`ARA_ERIME_GERI`),
+  geride kalan hızlanarak yetişir (`ARA_ERIME_ILERI`, `ARA_ERIME_IVME`), 200 px'ten büyük sapma oturtulur.
+- **Neden 4:** yürüme canlandırması tek karelik duruşta sıfırlanıyor, bakış yönü konumdan 110-350 ms önce dönüyordu, pet
+  sahibinden önde koşuyordu. **Düzeltme:** `uzakDurus` (yumuşatılmış hız + iki eşik; yön konumla aynı zaman çizgisinde,
+  kısa yoldan döner), pet sahibinin gecikmesiyle ara değerlenir.
+- Ara değerleme doğrusal yerine hız sürekli Hermite eğrisi (`goruntuEgim`, taşmayı önleyen eğim sınırı); düşman mermisi
+  gönderilen `vx, vy` ile. Damgalı akışta gecikme = aralık + geç kalma payı (hızlı büyür, ~5 sn'de yarılanır) + 10 ms.
+  `MP_YOLDA_TAVAN` 3 → 5.
+- **Uyumluluk:** yeni alan yok, kural DEĞİŞMEDİ (`lastSeen` zaten sayı alanı; sınama yazılan her alanı kural dosyasıyla
+  karşılaştırır). 3.22.1 gönderen damga yazmaz: alıcı eski yola (geliş anı) düşer; 3.22.1 alıcı fazladan `lastSeen`
+  yazımını yok sayar. Karışık oda ölçüldü (eski kurucu + yeni konuk, yeni kurucu + eski konuk): hata yok.
+- **Ölçüm** (emülatör + gecikmeli vekil, 20 sn, konuğun ekranında kurucu; önce → sonra): wifi hız p95/medyan 2,0 → 1,26,
+  kareden kareye hız değişimi p95 44 → 18 px/sn, sarsıntı (>150) 8 → 0; mobil hız değişimi p95 68 → 38, sarsıntı 13 → 3,
+  geri çekilme 16 → 0, yürü/dur geçişi 26 → 12 (beklenen 8), hayaletlerde duran kare ‰44 → ‰4,5. Makine başka işlerle
+  yüklüydü (yük 3-13); yüklü turlarda da yön aynı. Vekil artık sırayı koruyor (eskisi yığılan iletileri karıştırıyordu).
+  Düzenek: scratchpad `ak2/` (`kos.sh <profil> <www> [- H K HK]`, `olc3.mjs`; `uret.py` üretir).
+- **Sınama:** `test/cevrimici-akicilik.test.mjs` 8 → 21 sınama (eski kodda 9'u kalır). cevrimici 23, cevrimici-ek 9,
+  arkadas 28 (emülatörlü), cevrimici-tutarlilik 13, cevrimici-tutarlilik2 8, dt0 3, guc1 7: hepsi yeşil.
+- **Bedeli:** kurucu yerinde dururken de saniyede 10 küçük yazım (yalnız `lastSeen`); oynak ağda gecikme 160-310 ms.
+- **Gerçek cihazda bakılacak:** iki telefon (biri mobil veride): arkadaş durunca kayıyor mu, yürürken hızı sabit mi,
+  hayaletler geri çekiliyor mu; bir telefon 3.22.1 (mağaza sürümü) iken birlikte oynanıyor mu; arkadaşın peti yanında mı.
+## 30 Kasım 2026 (bulut) — gezen hayvanlar ve fare/yarasa kaçışları: şartname + istemler + pilot (KOD YAZILMADI)
+- Kullanıcı: "her ülkenin kendine has hayvanları … çayırlarda yürürken, otlarken, yatarken … yaklaşınca hareketlensin, büyüklükleri
+  oranlı olsun, hareketleri kod sağlasın"; "fare ve yarasalar çok hızlı, yavaşlat, en az 5'er çeşit kaçış, aynı olduğu anlaşılmasın".
+- **Şartname:** `gorsel/HAYVAN-SARTNAME.md` (42 tür / 51 ülke, boy tablosu, parça ve mafsal düzeni, durumlar, tepkiler, yerleşim,
+  başarım bütçesi, fare/yarasa bulguları ve 6 + 6 kaçış biçimi, kodlama görevleri ve sınamalar).
+- **İstemler:** `gorsel/CHATGPT-ISTEMI-HAYVAN.md` (HY01–HY14; pafta 6 sütun × 3 satır, satır başına bir tür). Üretim:
+  `CODEX_ISTEM=CHATGPT-ISTEMI-HAYVAN.md CODEX_CIKIS=<kök>/hayalet-avcilari/gorsel/hamhayvan python3 araclar/codex_gorsel.py HY03 …`
+- **Pilot:** HY01 (tiftik keçisi, zebra, benekli geyik) ve HY02 (Van kedisi, devekuşu, turna) üretildi ve kesildi:
+  `www/gorsel/hayvan-<tür>-<parça>.webp` (36 resim), `liste.js` → `HAYVAN_PARCA`. Kesim: `python3 araclar/gorsel_kes.py --ek HY01 HY02`
+  (`HAYVAN_PAFTALAR`; yeni pafta buraya eklenir). Oyun bu resimleri henüz kullanmıyor.
+- **Kalan:** kullanıcının pilot onayı → HY03–HY14 üretimi → HAY1-1…7 ve YUV3-1…2 kod görevleri (şartname §8).
+
+## 30 Kasım 2026 (bulut) — "online oynarken katılımcı oyuncular çok donuyor" (YAYINLANMADI, sürüm numarası değişmedi)
+- **Kök neden 1 (saat):** görüntünün geliş anı `performance.now()`, ara değerleme kare saatiyle yürüyordu; her görüntüden
+  sonraki karede hayaletler ve öbür oyuncular yerinde sayıyordu (kusursuz ağda bile karelerin ~%13'ü). **Kök neden 2
+  (yazım):** `mpPush` bir yazımın onayı gelmeden yenisini göndermiyordu; gidiş-dönüşü 100 ms'yi aşan ağda saniyede 10
+  yerine ~4 görüntü gidiyordu. İşlemci yükü neden DEĞİL (kare başına JS kurucuda 2,8 ms, konukta 3,0 ms).
+- **Düzeltme (yalnız game.js):** `agSaati()` + görüntü tamponu (`goruntuEkle`, `goruntuKonum`, `aradegerle`) + ağa uyan
+  oynatma gecikmesi (`akisYeni/akisGeldi/akisGecikme`, 110-350 ms) + onay beklemeyen yazım (`MP_YOLDA_TAVAN = 3`).
+  **Veri düzeni ve kurallar değişmedi**; eski ve yeni sürümler aynı odada oynar.
+- **Ölçüm (emülatör + gecikmeli TCP vekili, 15 sn):** duran kare, düzenli ağ 111/871 → 0/851; mobil ağ 185/897 → 55/856,
+  saniyedeki durum 3,5 → 8,5, hız %95'i 1550 → 358 px/sn (medyan ~170). Yeni sınama: `test/cevrimici-akicilik.test.mjs`
+  (emülatörsüz; eski kodda 32/192 kare durur).
+- **Emülatör bu kapsayıcıda çalışıyor** (aşağıdaki "çalışmıyor" notu `emulators:exec` içindir):
+  `NO_PROXY='*' firebase emulators:start --only auth,database --project demo-hayalet-avcilari` ayrı süreçte açılır, sınamalar
+  `FIREBASE_SDK=…/firebase/node_modules/firebase FIREBASE_DATABASE_EMULATOR_HOST=… FIREBASE_AUTH_EMULATOR_HOST=… NO_PROXY='*'`
+  ile koşar. Makine yüklüyken `alti` (6 sayfa) kare hızı eşiklerinden kalır; eski kodda da aynı.
+- **Gerçek cihazda bakılacak:** iki telefon, biri mobil veride: hayaletler ve arkadaş kesintisiz yürüyor mu; gecikme hissi
+  (düzensiz ağda görüntü en çok 350 ms geriden gelir).
+
+## 29 Kasım 2026 gece (bulut) — "Zemin takılmasını da düzelt, sonra yayınla" · 3.22.1 (62)
+- **d4a7488 ZEM-T:** zemin parçası (telefonda 1024² tuval) artık adım adım kuruluyor (parcaAdimlari / yolBenekleriAdim
+  üreteçleri; bindirme 4+4 şerit). Çevre halkası oyunda 3 ms, oyun dışında 12 ms bütçeyle kuruluyor. Ekrana giren yarım
+  parçanın kalan adımları tamamlanıyor, zemin silinince yarım iş atılıyor. Yol katmanı tuvali yeniden kullanılıyor.
+  Çizim piksel piksel aynı. Ölçüm (harita gezintisi, 1135 kare): 1× en uzun 19 → 6,5 ms, 6× 107 → 34 ms.
+  test/zemt (10).
+  - Kalan: bu kapta tuval yazılımsal; katmanın ertelenen boyaması ilk bindirme adımına yığılıyor (6×'te ~34 ms).
+    Telefonda bu boyama GPU'da. Daha da bölmek için katman 4 banda ayrılabilir; şimdilik yapılmadı.
+  - Denenip bırakıldı: adım sonunda tuvali 1×1'e çizerek boşaltmak, anlık kopya ve yeniden kopya yüzünden parça
+    süresini 12 → 61 ms yaptı.
+- **2988099 3.22.1 (62):** sürüm notu (🚀 akıcı oyun, 🧊 3D yavaş telefonda da 3D + 3.22.0'ın 🏛️ 🗺️ 📦 🏠 satırları; es 494/500).
+  AAB koşu 46299177680. Play isteği 9a160f4. **YAYINLANDI:** koşu 46301558870, üretim 3.22.0 (61) → 3.22.1 (62) completed %100, düzenleme onaylandı, incelemeye gönderildi. Firebase kuralları değişmedi.
+- Kaza: bir komutta yanlışlıkla `rm -f /dev/null` çalıştı; aygıt yaklaşık bir dakika sonra `mknod -m 666 c 1 3`
+  ile geri kuruldu (o arada arka planda iş yoktu).
+- Deneme sayfası sürüm 10 (S/deneme-yeni9; değişen 7 dosya).
+- **Mağaza görselleri (30 Kasım, kullanıcı: "Yayınla"):** araclar/magaza-gorsel.mjs 3.22 için onarıldı (ülke resimleri
+  gorselHepsiniYukle ile; eskisi 30 sn bekleyip düşüyordu). Dünya Turu karesinde Himeji Kalesi etiketi, yeni 8. kare
+  Dostluk Haritası (23/50). Commit 310efb4; Play koşusu 46351140621: 7 dilde simge, tanıtım ve 8 ekran görüntüsü yüklendi.
+- Açık: klasik mod ilerlemesi ve kaldığı yerden devam (kullanıcı isteği, 30 Kasım) — tasarım konuşması sürüyor.
+
+## 29 Kasım 2026 akşam (bulut) — "Biz bunları 3d yaptık" ve "Hafif donarak oynamaya başladı"
+- **da2973f UC3K:** yavaşlıkta 3D artık kapanmıyor, hafif kipe geçiyor: eksik duruşa en yakın pişmiş duruş basılıyor,
+  pişirme aralığı adım adım büyüyor. Kare içi pişirme yalnız "son kare + tahmin ≤ 16 ms" ise yapılıyor; değilse
+  requestIdleCallback'te ya da menü, duraklatma ve geçişte. 3D'yi yalnız Ayarlar düğmesi kapatıyor (`ayar3dKaynak` =
+  "oyuncu"); kaynağı bilinmeyen `ayar3d:false` açılışta açılıyor. Bildirim, `uc-avci-yavas` olayı ve çeviri anahtarı
+  kalktı. Ölçüm (Tur 8, 4×): kare içi pişirme 77 → 1, 3D medyan 83 → 67 ms (= 3D kapalı taban). test/uc3k (29).
+- **d2a642f TAK1:**
+  - FIX4 yol ızgarası köprü değişince taşınıyor; bölüm kurulurken `hayaletIzgaraHazirla()` dolduruyor.
+  - Sonraki ülkenin resimleri geçişte, seçili ülkeninki tur ekranında yükleniyor.
+  - `gorsel-yuklendi` olayı ülke bildiriyor; başka ülkenin resmi önbellek silmiyor.
+  - Ölçüm: soğuk BFS 6-9 / 20-44 ms → 0-2 / ≤ 2,6 ms; ilk 16 sn tuval 27,4 → 17,8 MP. test/tak1 (15).
+  - Ayrıntı: oturum notu `S/tak1/KOK-NEDEN.md`.
+- Kalan: yavaş cihazda oyun sırasında boş zaman yoksa eksik duruşlar menüye kadar en yakın duruşla gösteriliyor;
+  zemin parçası kurulumu (eskiden kalan, 6×'te parça başına 54-92 ms) ayrı iş; eski sürüm notundaki "yavaş telefonda
+  3D kendiliğinden kapanır" cümlesi artık geçmişi anlatıyor. yolculuk-perf (bilinen) ve uc-avci Kornet kristali HEAD'de
+  de kırmızı. Play'e yüklenmedi (yeni "yayınla" gerekir).
+- Deneme sayfası sürüm 9: https://claude.ai/artifact/NDdQxYtSfSb1hZzeGPdaCF (S/deneme-yeni8; değişen 11 dosya).
+
+## 29 Kasım 2026 gündüz (bulut) — 3.22.0 içeriği tamamlandı, kullanıcı "Bitince yayınla" dedi
+Kullanıcı istekleri ve kararları (kelimesi kelimesine özet): ünlü yapılar "her bölmeye o ülkedeki ünlü mimari
+yapılardan" (6/ülke, her bölgede ayrı; hassas yapı yok; ad ve şehir; 3.22.0 ile); sandıklar "çeşit çeşit irili ufaklı
+… dinle 2 gibi etrafa açılsın … binde bir … her bos bölümünden 3 sandık" (boss'ta 3, kostüm yalnız görünüş); Dostluk
+Haritası "50 parçalı kaotik"; "Hayaletler hala sıkılıp kalıyor"; "karakter kulenin altına giriyor"; "Kodlamada evren
+kullan akıl yürütme ve sınamaları fable yönetsin"; "kodlama için ilave olarak gpt de kullanabilirsin"; Fable kullanım
+sınırı (3 Aralık 05:00 UTC'ye kadar) dolunca "Opus yönetsin"; "Yarım kalan bütün işleri tamamla"; "Bitince yayınla".
+Commit'ler: 35686ea/1010ec3/50ad007 paftalar (S01, S02, H13, Z53-Z103) · **0e1c64d SND3** sandıklar · **519e675 YAP-P**
+51 ülke × 6 yapı (266 resim; görsel bütçe 30 MB) · **69ff525 FIX4** BFS + süzülme, kule ayak izi ve solma ·
+**2421837 FIX5** eski kırmızılar (kpr2, y3, cali, fixg3, fix3, engel-bicim, ulke-cizim, dil damga) + sandık uçuşu +
+nadir hale · **0f561c9 HRT1** Dostluk Haritası · **1419975** 3.22.0 sürüm notu (6 satır, 7 dil, ≤ 500) ·
+e15f454/cfc2767 kural yayını (durum → yayinla).
+- **YAYINLANDI (kullanıcı: "Bitince yayınla"):** önce Firebase kuralları (koşu 46272048771, {"status":"ok"}, geri okunan
+  AYNI: gc, sd, oda sürümü), sonra Play 3.22.0 (61): AAB koşu 46272027102 (commit 1419975), Play koşusu 46272446582,
+  üretim 3.21.0 (60) → 3.22.0 (61) completed %100, düzenleme onaylandı, incelemeye gönderildi. Mağaza görselleri değişmedi.
+- Kod yolu: Evren son saatlerde 429/502 verdi, kodun çoğunu Codex (GPT) yazdı; `S/evren/evren.mjs` (oturum notu) tek
+  isteklik kilitli istemci. Gemini bağlanamadı: kullanıcı API anahtarı formunu reddetti; tarayıcısız Google girişi
+  kodu sohbete yapıştırmayı gerektirir (kural gereği istenmedi). Seçenekler: Mac + Remote Control ya da ortam
+  ayarlarına anahtar (Network secrets, generativelanguage.googleapis.com, x-goog-api-key).
+- Codex görsel istemine "arka plan tam saydam" cümlesi eklendi (7 yapı paftası yarı saydam beyaz gelmişti).
+- Firebase emülatörü bu kapta çalışıyor (RTDB 9000 jar, Auth 9099, Firestore 8080 jar `~/.cache/firebase/emulators`);
+  `FIREBASE_SDK=…/firebase/node_modules/firebase NO_PROXY='*'` ile cevrimici-ek, arkadas; kurallar.test 38/38.
+- Reddedilen deneme: doku-lav-1/2 bağlama, fokurdayan taş kuyuyu düz lekeye çeviriyordu (S/fix5/lav-once-sonra.png);
+  "doku-lav bağlanmadı" notu geçerli.
+- Açık kalanlar: GRS2 (çizilmeyen K kareleri, ~0,5 MB; kod animasyonu panosu kullanıcıya gösterilmedi); defterde fener
+  resmi 50. parçayı örtüyor; çevrimiçi uzak avcılar için kule solması yok; süre testleri (yolculuk-perf, uc-avci UC7b,
+  yuv2, hrt1 D21, cizim) yük altında oynuyor, eşikler gevşetilmedi; muzik.test DE ek yeri (Mac); mağaza görselleri
+  3.22.0 ile yenilenmedi.
+- Deneme sayfası güncellendi: https://claude.ai/artifact/NDdQxYtSfSb1hZzeGPdaCF sürüm 7 (commit 1419975'in paketi;
+  yalnız değişen 22 dosya yayımlandı, S/deneme-yeni6).
+
+Kalıcı kurallar `CLAUDE.md`'de (görseller yalnız ChatGPT, bulutta Codex CLI ile; kod Evren/NVIDIA/ajanlar; akıl yürütme
+Fable; "yayınla" denmeden Play'e hiçbir şey yok). Çalışma dalı `ccr-e316a7ca-5sw0ow` (taslak PR #14). Deneme sayfası:
+**yeni özel sayfa https://claude.ai/artifact/NDdQxYtSfSb1hZzeGPdaCF** (28 Kasım gece, 01ef65b'nin paketi). Eski sayfa
+(3gwhkL7g2QzNyaZWig83pt, sürüm 86) bu bulut oturumundan okunamadı; kullanıcı paylaşırsa oraya da yayımlanır.
+
+## Bu oturumun devamı (28-29 Kasım 2026 gecesi; bulut) — yeni istekler ve dalga 2-3
+Kullanıcı kararları: "Önerilenler olsun, devam et, ilk bot da paralı olsun" (K1-A, K2-A, K3-A; oda ayrımı EVET; pilot
+onaylandı → yaygınlaştırma; Blender denemesi). Yeni istekler: Diablo 2 tarzı sandıklar ("ilave güçler kalpler … süreli
+silahlar … çantaya girer"; KA-A: bulunan silah çantada kalır, en çok 3, 45 sn; KB-A: efsane %0,4), "Bazı evlerin içine
+girilip çıkılır" (seçenek A: sahnesiz, her bölümde bir ev), "bomba füze … gerçek animasyonlarla … patlama etkisi ile
+saçılma etkisi". Şartnameler depoda: `SANDIK-SARTNAME.md`, `EV-SARTNAME.md` (sandık parasını 6 + 5·L yapar),
+`PATLAMA-SARTNAME.md`. Commit'ler (eskiden yeniye):
+- **9fb79b5 DNG2 K1-K3:** ilk bot 60.000 (ilk 5 bölüm herkese, eski kayıt korur), pet 12/30/60 bin, ikinci bot 250.000.
+- **d2e6689 ODA1:** yeni oda yj 2, oyuncu sv 3; eski sürüm odası listede "⚠ eski sürüm", katılım yazmadan durur.
+  **Kural satırı YAYINLANMADI** (aşağıda yayın sırası).
+- **Canlı objeler (E3):** 7b83786 parçası olmayanlarda kare dizisi kapalı; 869785b/fa2beef/03a4cf0 Z36-Z44 + Z52 parça
+  görselleri; cd65dcf/83348b2/7bae3ba kod: **18 canlı objenin hepsi parçalarla** (ejder alevi, papağan, tavus, penguen,
+  flamingo, lemur, kunduz, zürafa, yavru ejder, panda, lama, aksolotl, kaplan, Komodo, gelada, deve, fil). Fil için
+  hortumsuz yeni taban (Z52). Ölü kare yolu (objeAnimKare/objeAnimCiz) kaldırıldı.
+- **d7f2f5f GRS1:** çizilmeyen 54 kare dosyası (1,46 MB) paketten çıktı; görsel bütçesi sınırı 22 MB DEĞİŞMEDİ.
+- **6ae7d7f PIS1b:** çevrimiçinde uzak oyuncuların pozları önbellekte korunur (30 sn'de 2645 tahliye → 0); `cevrimici()`.
+- **SND:** 37cb567 Z40 görselleri, **fbdce01 sandıklar** (www/sandik.js; bölüm başına 2, tohumlu ganimet, süreli silah,
+  çanta, olasılık tablosu "satılmaz"; çevrimiçi `sd` bit maskesi, **kural satırı YAYINLANMADI**; ev kancaları game.js'te).
+- **EV:** 59bf49e Z45-Z50 (16 ev + açık kapı parçası + ui-ev-ara), **f2a419f evler** (game.ev; kapıda 0,5 sn → 1,6 sn
+  perde, hasarsız; bölge 2-5, koridor kuralı yer bulunamazsa kademeli gevşer, yol/kapı önü/yuva her kademede sınanır;
+  harita kurulumu ortalama +11 ms).
+- **PTL:** 5150b66 efektler (anim-ek.js), **9ab8747 oynanış** (bomba en kalabalık kümeye atılır 0,4 + 0,2 sn; sönümlü
+  saçılma, duvara girmez; boss ×0,25; itme yalnız kurucuda; öbür oyuncular gc bit 2-3 ile görür, kural değişmedi).
+- **e9e4cab DT0:** ilk karede eksi dt (−0,40 sn) efekt sürelerini geri sarıyordu (animasyon-ek "bomba" oynaklığının kökü).
+- **b7941bf:** dükkânda efsane kartlarının metni karttan taşıyordu (bütün dillerde); `.shop-content > * { flex-shrink: 0 }`.
+- **51b241f KOD1 parti 1:** K sınıfı 9 animasyon (yuva sisi/dumanı, lav, elmas, zümrüt, fare, görünmezlik ve mücevher
+  parıltısı) kare dizisi yerine kare 1 + kod dönüşümü (gorsel.js ANIM_KOD; anahtar başına `kapali` ile eskiye dönüş).
+- **Çeviri:** 17f9edf (denge + oda), f631b09 (sandık + ev; `araclar/anahtarlar.mjs` sandik.js'i taramıyordu, düzeldi).
+- **Blender (J):** Kinkin bpy ile kuruldu, ölçüler tuttu ama 160 px oyun boyunda fark seçilmiyor; organizatör kararı:
+  Blender'a geçilmez, yeni kart yok (pano kullanıcıya gösterildi; itiraz gelirse konuşulur).
+
+### Açık işler (29 Kasım)
+1. **KOD1 parti 2 sürüyor** (hayalet-suzul, boss-bekle, mermiler, roket, güç ve efsane aurası); sonra GRS2 (artık
+   çizilmeyen K kareleri paketten çıkar, ~0,5 MB) ve kodla animasyon panosu kullanıcıya.
+2. **Yayın sırası (yalnız "yayınla" ile; tek komut, iki adım):** önce kurallar (`gc` GUC1, oda sürümü ODA1, `sd` SND2, `gn` DNG5;
+   hepsi 3.21.0 ile geriye uyumlu; öncesinde CI/Mac'te emülatörlü cevrimici* ve kurallar sınamaları), sonra uygulama
+   3.22.0 (versionCode 61) ve mağaza görselleri. Sıra tersine dönerse oda ayrımı çalışmaz. Sürüm hazırlığı (APP_VERSION,
+   sürüm notları 5+7 dil) KOD1 parti 2'den sonra; `play-istek.txt` / `firebase/yayin-istek.txt`'e "yayınla" denmeden
+   satır yazılmaz.
+3. ~~Kurucu devri normal hayalet hızı~~ KAPANDI: 9fb79b5'te hostOl'a DENGE.hayaletHizTavan / minyonHizTavan eklendi
+   (taban + 10 = normal doğuşun ortalaması). **3.22.0 (61) hazırlığı 3b65256'da** (yayınlanmadı).
+4. Ev parıltısı yeşil kapıda zor seçiliyor (alfa artırılabilir); deve başı parçasının boyun dikişi oyun boyunda zor
+   görünür; lama kulağı küçük. Kullanıcı görünce söylerse ayarlanır.
+5. Çevirilerde emin olunmayanlar (Hintçe "बैग"/"पन्ना", Çince "能力星"): anadili konuşan gözden geçirebilir.
+
+## Önceki bölüm (28 Kasım 2026, gece geç; bulut) — Fable organizasyonuyla
+Kullanıcı: "hangi yapay zeka modelinin hangi eforla çalışacağını tamamen yapılacak işin durumuna göre sen ayarla. Bu
+düşünmeyi Fable yapsın. Organizasyonu Fable yapsın." Organizatör (Fable) iş kartlarını, model/efor seçimini ve dalga
+sırasını yazdı (oturum not klasöründe ORGANIZASYON.md; kalıcı değil). Ana oturum: dağıtım, fark incelemesi, kabul
+testlerini TEMİZ AĞAÇTA kendisi koşma (yalnız o işin dosyalarıyla), commit + push. Gönderilen işler:
+- **272b841 KYB1 + 160ec5b KYB2:** yol köprüye eksende düz bağlanır; köprü yaklaşımında güverte merkezine iner ve köprü
+  başında ışıklı kapı / kule tabanı hizasına genişler (yalnız çizim; koridor ve çarpışma aynı). test/kyb1 (172 sınama).
+- **97cb09c:** leylek (Z34: taban + gövde, baş, 3 kanat) ve yel değirmeni (Z35: taban + pervane) parça görselleri,
+  Codex ile; gorsel_kes.py PARCA_PAFTALAR. Not: liste.js'teki PARCA_YER değerleri işe yaramaz (ChatGPT parçaları hücre
+  ortasına çizdi); yerler OBJE_PARCA'da elle. Tam kesim (`gorsel_kes.py` argümansız) PARCA_YER'i düşürür; zararsız.
+- **e6d5c61 GUC1:** çevrimiçinde öbür oyuncuların gücü görünür (yeni `gc` alanı ayrı yamayla; aura, kasırga, güç
+  atış deseni). **firebase/database.rules.json'a `gc` satırı eklendi, YAYINLANMADI**; yayınlanana dek gc yazımı reddedilir,
+  özellik kapalı kalır (öbür eşitleme bozulmaz). Kural yayını "yayınla" bekler; eski sürümü bozmaz.
+- **1f887d1 UST1 + c35bb54 (UST1 takip + BOY1):** yerleşimde çizilen kutular kesişmez (defter + reddet-yeniden dene +
+  yalnız kaldıran güvenlik ağı). Kullanıcının "kule üstünde yuva" görüntüsünün asıl nedeni bulundu: yuvanın çarpışma
+  kutusu yuva resminin altında kale/duvar olarak çiziliyordu; kutu artık `donati` (çizilmez), biçimi 0,6 r daire (oyuncu
+  yuva resminin alt kenarına biraz girebilir; kullanıcıya bildirildi). Her bölgede 4 yuva (3 yuvalı bölge 1 → 0; ağzı
+  kapalı yuva 64 → 1). BOY1: OBJE_HEDEF_BOY (114 anahtar; avcı K = 68: ayçiçeği ~1,2 K, telefon kulübesi ~1,9 K, anıt
+  3,2 K), objeKutusuUydur yalnız küçültür. Diken ~%5, lav ~%8 arttı (deneme sınırı 200).
+- **9a3d0b1 DNG2 (yalnız K0):** DENGE nesnesi: Veryi ×2, Ponko ÷1,75, Kinkin hız ×1,4; güç süreleri 6-15 sn; yıldız %2,5
+  + güç sonrası 20 sn bekleme; kalıcı hız 10 seviyede +%40 azalan getiri; bileşik hız tavanı taban ×1,8; hayalet/boss/
+  minyon hız tavanı 130/150/165; kuş hasar 2; eski kayıtlara hız harcamasının %50'si bir kez iade (dengeSurum 2).
+  Şartname depoda: `DENGE-SARTNAME.md` (E§/S§ atıfları oturum notundaki ekonomi/sektör raporlarına; raporlar oyuncu
+  kaydı içerdiği için depoya alınmadı). Göç bildirimi metni ("⚖️ Denge güncellemesi…") 7 dilde
+  ayrı iş, eklenmedi (dengeIadeMiktari hazır).
+- **18f99f4 SEL2:** şelale yalnız an-selale2/3 ile, dere genişliğinde, klasikte dere rengine boyalı; derede tohumlu
+  sıçrayan balık (game.baliklar), az harekette yok.
+- **335e4c7 PIS1:** 3D poz pişirmesi oyunun dışında: avcı başına 416 duruşluk tam ısınma kümesi menüde/duraklatmada/
+  geçişte; önbellek oyuncu+bot için korunur (35,2 MB). Menüde ısınınca ilk 10 sn oyun içi pişirme 504-511 → 0. Görünüm
+  piksel piksel aynı (test/pis1, taban sabit commit 5576531). Menüde hiç beklenmezse ısınma oyunun ilk saniyelerinde sürer.
+  Telefonda menü ısınma süresi ölçülmedi.
+- **01ef65b ANM2 pilot:** leylek (baş geri atar, gaga takırdatır, kanat açar) ve yel değirmeni (pervane sürekli, esintiyle
+  hızlanır) parça + kodla; kompozit eski resmin kutusuna sığar. Obje gölgesinin koyu dikdörtgeni giderildi (bütün objeler).
+  Öbür 16 canlı obje bugünkü kare dizisiyle. test/anm2.
+
+### Açık işler ve kullanıcı kararları (o bölümden; 1, 2, 3, 4, 5, 6, 7, 9 KAPANDI — güncel liste yukarıda; 5: eb8a0b6, 6: 9fb79b5, 7: ce3d3f5, 9: uc-avci.js `online`'ı adıyla okuyor, testteki oynaklık düzeltildi)
+1. **K1** ilk bot paralı olsun mu (öneri: 60.000, ilk 5 bölüm herkese bedava, eskiler korur); **K2** fiyat düzeyi (öneri A:
+   kedi 12.000, köpek 30.000, kuş 60.000, bot 60.000, ikinci bot 250.000); **K3** atış hızı da (öneri: bu turda hayır).
+   Karar gelince DENGE-SARTNAME §2c/§4a satırları + denge2 test 15-18 + pet.test/efs1 beklentileri.
+2. **H oda ayrımı (sürümden ÖNCE zorunlu):** UST1/BOY1/KYB harita ve çarpışmayı değiştirdi; bugün sürüm kapısı yok (`sv`
+   hiç okunmuyor, `yj` yalnız ilk katılımda). Öneri: yeni oda yj 2, oyuncu sv 3, kural "yj ≥ 2 odada sv ≥ 3"; kural yeni
+   sürümden önce ya da birlikte yayınlanmalı. Kullanıcı yanıtı bekleniyor.
+3. **E3 yaygınlaştırma: KAPANDI** (7b83786, 869785b/fa2beef/03a4cf0, cd65dcf/83348b2/7bae3ba): 18 canlı objenin hepsi parça + kodla;
+   kare dizisi kapalı ve dosyalar paketten çıktı (d7f2f5f). test/anm2 "parçasız canlı obje kalmadı" sınar.
+4. **Blender:** Fable değerlendirmesi: bugünkü sorunları çözmez; yalnız 3D avcı kalitesi için Kinkin denemesi önerildi
+   (kullanıcı yanıtı bekleniyor; kural değişmez).
+5. **yer1 (c) kırılgan:** şablonlu/boş harita duvar sayısında donatı ve yuva kutularını da sayıyor; öneri: (c) `!o.donati
+   && !o.yuva` saysın (test değişikliği, organizatör kararı bekliyor).
+6. **Kurucu devri normal hayalet hızı** (game.js hostOl, `else` dalı) DNG2 tavanını almıyor (yalnız boss alıyor); küçük iş.
+7. **gorsel.test 6 eski hata** (atıcı, para, elmas, zümrüt, kalp, güç) triyajı yapılmadı (haiku işi).
+8. **Dış model şeritleri:** Evren bu oturumda 502/503 verdi; NVIDIA `nvidia/nemotron-3-ultra-550b-a55b` çalıştı
+   (`Bearer YER_TUTUCU`, vekil anahtarı ekliyor).
+9. **uc-avci testinde Kornet ve UC7b oynak** (HEAD'de de); `online` const olduğu için `window.online` hep tanımsız
+   (uc-avci.js'teki çevrimiçi ısınma denetimi hiç tutmuyor) — küçük hata, dokunulmadı.
+
+**Play:** 3.21.0 (60) 28 Kasım'da kullanıcının "Yayınla" komutuyla üretime %100 yüklendi ve incelemeye gönderildi (koşu
+46129307100). 3.20.1 dalı (hayalet-3-20-1) bu dala birleştirildi. Sonraki sürüm: versionCode 61. Mağaza görselleri bu sürümde
+değişmedi; 28 Kasım gecesi yenilendi (72be41c), yükleme için `gorsel uygula` kullanıcının "yayınla" komutunu bekliyor.
+
+## Önceki oturum (28 Kasım 2026, gece; bulut)
+- **KLP1 bitti (77cd6e1):** çevrimiçi takım listesinde (`takimCiz`) canlar ❤️/🖤 emojisi yerine ChatGPT `kalp` resmiyle
+  (boş can aynı resmin sönük hâli; resim yoksa emoji yedek, ölü oyuncu 👻). Sınama `test/kalp1.test.mjs` (5/5). Böylece
+  CHATGPT-ISTEMI-UYUM.md K7'nin dört maddesi de bitti.
+- **CAN1 bitti (1bc8447):** ChatGPT can çerçevesinin (`ui-can-cubugu`) içi opak koyu oluk; dolgu çerçeveden önce
+  çizildiği için boss/hayalet/bot/oyuncu/pet can çubukları hep boş görünüyordu (3.21.0'da da böyle). Artık önce çerçeve,
+  sonra oluğun içine yuvarlak uçlu dolgu (`canCubuguCiz`; drawGhost da onu kullanıyor). Sınama `test/can1.test.mjs`.
+  Sonraki sürümle (versionCode 61) oyuncuya gider.
+- **Mağaza görselleri yenilendi (72be41c), Play'e YÜKLENMEDİ:** kullanıcı "Market görselleri eski kalmış, onları da
+  güncelle" dedi. `araclar/magaza-gorsel.mjs` yolculuk haritasına uyduruldu (oyuncu 1. bölgede, boss `spawnBoss` ile,
+  hikâye sahnesi kapalı, boss konumu içeride); 7 dilde 7 kare + tanıtım görseli üretildi ve tek tek gözle denetlendi.
+  Yükleme `play-istek.txt` içine `gorsel uygula` satırıyla yapılır; kullanıcı **"yayınla"** demeden yazılmaz.
+- **Deneme sayfası okunamadı:** bu bulut oturumundan `Artifact read` "artifact not found / not shared" döndü; sayfa başka bir
+  hesaba ait ya da bu hesapla paylaşılmamış olabilir. Paket hazırlandı ve sınandı (`deneme_hazirla.py` + `deneme-sina.mjs`,
+  hatalar []), ama aynı adrese yayımlanamadı. Kullanıcı sayfayı paylaşırsa ya da yeni sayfa isterse yayımlanacak.
+- **PR #14 izlemeye alınamadı:** `subscribe_pr_activity` gerekçesiz reddetti (depo bağlı, PR açık). Büyük olasılıkla Claude
+  GitHub uygulaması depoda kurulu değil.
+- **Emülatörlü sınamalar bu kapsayıcıda çalışmıyor:** firebase-tools 15.32.1 (`lib/apiv2.js`) `HTTPS_PROXY` varken her
+  isteği vekile gönderiyor, `NO_PROXY`'ye bakmıyor; emülatöre kural yükleme bile vekilden "refusing…" alıyor. Vekil notu
+  `HTTPS_PROXY`'nin kaldırılmasını yasaklıyor. cevrimici, cevrimici-ek, alti, arkadas, kurallar sınamaları ya Mac'te ya da
+  CI'da çalıştırılmalı.
+
+## Deneme sürümünü güncelleme
+1. `python3 araclar/deneme_hazirla.py <geçici>/deneme-yeni www` (görselleri ~7 MB'lık paket parçalarına koyar, game.js
+   m4a→mp3 dönüşümünü yapar; ham game.js asla doğrudan kopyalanmaz).
+2. `node araclar/deneme-sina.mjs <geçici>/deneme-yeni` (hatalar [] olmalı).
+3. Artifact tool ile aynı URL'ye yayımla (`url` + `files` haritası + `root`). Yeni oturumda önce `action: "read"` gerekir;
+   eski yerel kopya yoksa bütün klasör yeniden yayımlanır. Paket 278 dosya: tek yayın en çok 255 dosya alır, iki
+   parçada gönderilir (önce index.html + 250 dosya, sonra aynı adrese kalanlar; dosyalar korunur, eklenir).
+
+## Kullanıcıdan beklenen geri bildirimler (28 Kasım akşamı)
+- Kinkin 3D denemesi onaylandı (kullanıcı): öteki 11 avcı ve bot bütün kostümleriyle aynı yöntemle yeniden kuruldu (3D2:
+  yumKur ortak kurucusu, yapi() birleşik ağ + tek kontur, silahlar da yumuşak). Ölçüm: UcAvci._test.modelSay / parcaListe.
+- ElevenLabs müzik denemesi (UZ, 30 sn, gerçekçi tarif; 462 kredi kaldı, ~14 kredi/sn; sıfırlanma ~5 Aralık).
+- UZ ve MA müziği tempo (~125-130) kulakla; DE döngü ek yeri (Mac sırası: 2. sürüm indir).
+- Suno: bu ay 10 indirme hakkı kaldı (Premier 60/ay).
+- Sonraki büyük iş seçimi: yatık harita, takılan hayaletler (FIX4), reklam kamerası (REK2), yolculuk-perf yönü.
+
+## Eski not (27 Kasım sabahı) — bitenler
+SES1 (23 ElevenLabs sesi oyunda), YER1 (bölgeler ChatGPT yerleşim planlarıyla; Y01'in 7 planı derlendi), GOR3a (patlama,
+boss halkası, robot, seviye rozeti, zemin süsleri), GOR3b (dükkân/menü/oyun sonu görselleri), J01-J12 yolculuk paftaları
+kesildi, gölet ve diken tuzaklar sınır yöntemiyle (organik leke biçimi + kıyı/çerçeve, içi ChatGPT dokusu; kullanıcı kararı), bot görseli.
+
+## Görsel üretim yolu (kullanıcı, 27 Kasım)
+OpenAI API kredisi bitti (credit_balance_exhausted); kullanıcı: "ChatGPT ile pencereden kullanmaya devam et". Görseller
+yalnız ChatGPT penceresinden, Mac'teki yerel görsel oturumu üretir (YEREL-CLAUDE-SIRA.md); araclar/chatgpt_uret.py kullanılmaz.
+Bulut oturumu Mac oturumuna send_message ile ulaşamıyor (güvenilir cihaz); kullanıcıya iletmesi söylenir. ChatGPT sırası bitti (K17, K18 geldi ve işlendi).
+
+## Süren / kalan işler (28 Kasım 2026 sabahı)
+Bitti ve dalda: MEN2 (ana menü), KNT1 (MOBA kontroller), KPR2 (dere köprü kemerinde), TMS2 (timsah karada kovalar, yakaladığı
+yerde ısırır), TST1 (bot köprüde takılmaz, yan kulelere basmaz; eski kırmızı testlerin çoğu yeşil), BAS1 (evlere giden basamak
+taşları kaotik), K17 (karada yürüyen timsah resimleri bağlandı), K18 (dikey duvarlar kendi resmiyle, üç dilim), MEN3 (menü uzun
+düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azaltıldı; 21 ms → 12-13 ms). Deneme sürümü 78.
+1. Müzik (27 Kasım 2026 akşam, TAMAM): 50 ülke Suno (kullanıcının aboneliği, Mac'te Chrome penceresi) ile yeniden üretildi; tarifler araclar/muzik-secenekleri.json, kullanıcının seçimleri araclar/muzik-secimleri.json (seçim sayfası claude.ai), sıra araclar/SUNO-PENCERE-SIRA.md. Türkiye değişmedi. İkinci ölçüm (özilinti, 28 Kasım): KR, MX, AO, MZ asıl vuruşu hedefte (ilk ölçüm yarım/üçleme hatası); UZ ~130 ve MA ~124 gerçekten hızlı vuruşlu (kulakla doğrulanacak, gerekirse yeniden üretilecek); ET ~74 (hedeften ağır, sakin). test/muzik.test.mjs: DE döngü ek yeri akı sınırını aşıyor (183,8 > 150,8); DE için Mac sırasına iş yazıldı (2. sürümü indir, işle, sına). Suno indirme hakkı: Premier 60/ay, bu ay 50 kullanıldı.
+2. Kulakla denetim kullanıcıda: UZ ve MA müziği (vuruş ~125-130), DE döngüsünün başa dönüşü (tık).
+3. Hâlâ kırmızı testler (eşik gevşetilmedi):
+   - yolculuk-perf "uzun harita ≤ 1,3 × eski": 1,4-2,0 ×. Kalan fark gerçek içerik (yuvalar, sis, yoğun obje; piksel boyama
+     maliyeti). Test asimetrik: __hazir() botu yalnız klasik sahnede siler (bot ~%10). Geçirmek için ya görünen yuva/sis pikseli
+     azaltılmalı ya da eşik kullanıcıyla konuşulmalı.
+   - uc-avci UC7b (CPU 4×, p95 ≤ 20 ms): makine yüküne bağlı rAF titremesi; yüklü makinede 2 geçti 2 düştü.
+   - yuv2 (p) zaman oranı yükte ara sıra 1,25'i aşıyor (dalgalanma).
+   - muzik.test DE ek yeri (yukarıda).
+4. FIX4 (klasik haritada takılan hayaletler) ve REK2 (oynanabilir reklam kamerası): önce Fable şartnamesi.
+5. Diablo 2 tarzı yatık harita: büyük iş, kullanıcı "bu saatten sonra büyük iş olabilir" dedi; istenirse ayrı aşama.
+6. Uzun/yayvan kutudaki obje küçük kalıyor (OBJ1 kutuyu resme uydurdu; yeniden görülürse objePayi).
+7. 3D avcılar ve bot (uc-avci.js, kodla kurulan modeller): kullanıcı 28 Kasım'da "3D kalsın, Sonnet 5.6 çıktıysa onunla yeniden üret" dedi. O tarihte Sonnet 5.6 yoktu (en yeni Sonnet 5.5). Çıkınca 3D modeller onunla yeniden kurdurulacak; "her görsel ChatGPT" kuralının tek istisnası.
+8. Zemin uyumu (ZUY1, 28 Kasım) bitti: Z24-Z29 Codex ile üretildi, kesildi ve bağlandı (diken öbekleri + taban, göl/nehir kıyı şeritleri, göl süsleri). Kalan: kesişen göllerde şerit uçları (kozmetik), doku-lav-1/2 kesildi ama bağlanmadı, Dünya Turu harita sınırı (K4). Kara bulut artık yalnız boss varken (BLT1), şimşek ince kod çizgisi.
+9. Bağlanmayan görseller (gerekçeli): gel-miknatis, giris-kahraman, tur-ucak-ust, sus-tahta-yol.
+
+## Çalışma düzeni
+- Evren tek istek kabul eder; görevler sırayla (`araclar/evren-gorev/`, başlık `bas.txt`).
+- Evren çalışırken commit: temiz ağaçta test, `git hash-object`/`update-index` ile yalnız ilgili dosyalar.
+- Kesimden sonra her zaman temiz ağaçta `node test/gorsel.test.mjs`.
+
+## 30 Kasım 2026 (bulut) — hayvan paftaları HY03–HY14 üretildi ve kesildi
+- 12 pafta Codex ile üretildi (HY06 fil-yatan pafta kenarına değdiği için bir kez yeniden üretildi), `HAYVAN_PAFTALAR`a eklendi, kesildi: 42 tür, `www/gorsel/hayvan-*.webp` (252 dosya, ~1,4 MB), `liste.js` → `HAYVAN_PARCA`.
+- Pilot tutunma düzeltmeleri `HAYVAN_TUTUNMA_TUR`da (tiftik keçisi başı, Van kedisi arka but). Ham paftalar `gorsel/hamhayvan/`. Oyun resimleri henüz kullanmıyor (HAY1-1…7 kod görevleri sırada).
+
+## 1 Aralık 2026 (bulut) — MEN5, BOS2
+- MEN5 (4780781): Dünya Turu ana menüde OYNA'nın hemen üstünde, OYNA kadar geniş (56 px; kısa dikeyde 48). Şampiyonlar tam sıra. men4 gölge denetimi "yüzde <1,2 ya da en çok 2 piksel" payıyla gevşetildi (temelde de sınırdaydı). test/men5.
+- BOS2 (1b24ce1): boss vuruşları, www/boss-saldiri.js, belge gorsel/BOSS-SALDIRI.md. Küçük boss (öbür bölümler): bumerang, kanca (çekme), yer vuruşu, üçlü yelpaze; ikisi tohumla seçilir. Büyük boss (5'in katı bölümler, Dünya Turu son ülke): üç evre (can %100/66/33): dev halka, atılış, kanca+vuruş, meteor, kalkan, sarmal. Hepsi görünür uyarıyla başlar, hasar 1 can. Çevrimiçi: kurucu simüle eder, anlık görüntüde isteğe bağlı bs[] ve boss bk/ba; istemci kendi oyuncusuna değeni bsVurduMu ile yerelde uygular. Kurallar reddederse kurucu alansız yeniden dener (online._bsYok).
+- **Bekleyen:** firebase/database.rules.json'a bs ve bk/ba eklendi, emülatör kural testi 38/38 geçti; YAYINLANMADI (kullanıcı onayı gerekir). Yayınlanana kadar çevrimiçi odalarda boss vuruşları kapalı kalır, oyun bozulmaz.
+- 5 dildeki 10 yeni vuruş adı ajan çevirisi; ana dili konuşan biri bakmalı.
+
+## 2 Aralık 2026 (bulut) — 3.25.0 (66) içeriği
+- MEN6 (455651d): dikey ekranda menü düğmeleri dvh ile küçülür (en az 44 px), 384×711'de istatistik şeridi Dünya Turu'nun altında kalmaz.
+- GPU2 (cf3c905): zemin parça önbelleği görünüm halkasıyla sınırlı (toplam tuval ≈97 MB sabit); telefonda Dünya Turu 17–24 bölümler 8,3 ms akıcı ölçüldü (klasik mod henüz ölçülmedi).
+- YUV4 (1e96506): 51 ülke × 4 özel hayalet yuvası (Codex YV01–YV17; gorsel/YUVA-SARTNAME.md).
+- BOM1 (6af5df3): bomba/füze patlaması tamamen kodla; hayaletler 80–140 px saçılır. IZ2 (e7af040): yanık izi 60 sn, ilk 25 sn kızgın → kızıl soğur.
+- SFX2 (e58c2b2): sentezlenen 36 sesin ElevenLabs karşılığı (64 dosya, www/sfx/oyun; 750 kredi). Deneme kopyasında yalnız 1. sürüm (artifact 511 dosya sınırı).
+- KAR1 (3653107): 51 ülkeye özel yardımcı bot (Dünya Turu'nda 3D yerine resim) ve normal/mini/atıcı hayaletler; ölüm rengi hayalet başına tohumlu ton (www/olum-renk.js).
+- BAL1 (8b85677): Bombardıman Balonu, mağazada 400000 💰, 300 sn şarj, 5–6 bomba (40 hasar, boss'a toplam ≤ %14); kural yayını gerekmedi (areaDmg).
+- DON3 (2ab30aa): 51 ülke × 3 hareketli donatı (gövde + kodla hareket eden parça; araclar/donati_veri.py tek kaynak).
+- DON4: 'eks' türü (parça KENDİ ekseni etrafında döner). Kullanıcı: kuyu makarası komple takla atıyordu. 35 'don' parçası tek tek denetlendi; yanlış eksenli 4 donatı (UA-1 kuyu makarası, MA-2 çömlek çarkı, GB-2 rüzgâr ölçer, YE-2 taraça makarası) Blender kare dizisine çevrildi (araclar/blender/donati_*.py, 42 kare; kullanıcı bu iş için Blender'ı açıkça izinli kıldı). Kareler yoksa eski resim sabit durur. Ayrıntı gorsel/DONATI-SARTNAME.md §5, sınama test/don4.test.mjs.
+- TST1 (7628e47): buf1/bas2/don1 testleri güncel davranışa göre. **Açık karar:** ChatGPT yerleşim planlarından (3b0abdd) beri bölge süsleri 0–5 (eskiden 8–16); artırmak sandık yerleşimini bozuyor.
+- Deneme sayfasında tam güç kipi (araclar/deneme-guc.js; yalnız deneme).
+- Türkiye potporisi: **tamamlandı** (7094dde, 2 Aralık 2026): kullanıcı modern iki sürümü seçti ("Modernleri kullan"); TR-1 198,4 sn / TR-2 213,2 sn, tempo 112,5 / 111,0, döngü 32,1 / 28,4 sn, LUFS −18; eski TR (Aksiyon 2) yerine. muzik-surum yeşil; muzik testindeki MY-1, PL-2 ek yeri ve 14 MB toplam kırmızıları bundan önce de vardı.
+- Altın toplama sesi (7e21fd3): pickup ElevenLabs'te yeniden (metalik iki nota), hacim 0,80, toplama sesleri ses sınırına takılmaz.
+- BOM2 (2 Aralık 2026): patlamada zemine göre resimli parçalar (www/patlama-parca.js; 8 tür: çimen, taş, kum, kar, tahta, su, kül, orman; pp-<tür>-1..6, PC01-PC02 paftaları, gorsel/CHATGPT-ISTEMI-PARCA.md). Kodlu toprak kırıntısı yalnız resim yoksa yedek. Patlamayla düşen/ölen zırhlı hayaletin zırh parçaları merkezden dışa fırlar (zirh-efekt.js zePatlamaAcisi). test/bom2.test.mjs.
+
+## 2 Aralık 2026 akşam (bulut) — 3.26.0 (67) YAYINLANDI
+- Play koşusu 46935599841: AAB 67 (derleme 46933842132, commit 7de465b) üretime %100, incelemeye gönderildi.
+- İçerik: TOT1-3 totem kuleleri (sürükleme, yükseltme), ZIR1-2 + SEK1 zırhlanan/şekil değiştiren hayaletler (metal sesi, dökülme), ATS1 yeni atışlar,
+  KAR2 ülke elitleri, KAR3 3D ülke botu, BOT2 bot yol bulma, SLH1 Blender 3D silahlar, BAL2 yavaş balon + yeni patlama, BOM2 zemine göre parçalar,
+  SAN1 sandık efektleri, YUZ1 canlı hayalet yüzleri, DON4 eksen etrafında dönen donatılar, altın sesi, Türkiye müziği (Suno modern).
+- Play iş akışı düzeltmesi: `gh run list -b <dal> -s success` yeni koşuyu gecikmeli gösterdi, AAB bulunamayınca depodaki eski AAB (vc 36) denendi ve Play 403 verdi.
+  Artık koşular süzgeçsiz listelenip headBranch + conclusion ile seçiliyor (.github/workflows/play-hayalet.yml). Firebase kuralı değişmedi.
+- Açık: YE-2 (Yemen) Blender makarası gövdeye göre büyük/zayıf; kullanıcıya soruldu (eski hâline dönüş ya da yeniden yapım).
+- 3.26.1 (68) YAYINLANDI (Play koşusu 46952091485, derleme 46951079633, commit a8edc12): totem düğmesi erken çağrı düzeltmesi; notlar 3.26.0 ile aynı. Deneme sayfasına yükleme perdesi eklendi (araclar/deneme_hazirla.py; ~70 MB paket oyun kodundan önce yükleniyordu).
+- 3.26.2 (69) YAYINLANDI (Play koşusu 46987692462, derleme 46986964332, commit 6ea8255): NML1 mermi/namlu alevi namlu ucundan, MEN7 menü yarasası ve kayan yıldız. Not: Play Console'da "incelemeye gönderilmeyen değişiklikler" görülebiliyor; 3.26.1'de kullanıcı Yayın özetinden kontrol etti, sonra "İncelenmekte" göründü. Yönetilen yayınlama kapalı.
+- 3.27.0 (71) YAYINLANDI, 4 Aralık 2026 (Play koşusu 47266672260, derleme 47264810935, commit 3a4e2a5, 98,9 MB): üretim 3.26.2 (69) → 3.27.0 (71) completed %100, düzenleme onaylandı. Kullanıcının onayı "Google play"; yayından önce tam sınama (`araclar/tum_sinama.mjs`) temiz çıktı. Bilinen tek kalan: `alti` (6 sayfa) kare hızı eşiği, makine yüküne bağlı; 3.26.2 tabanında da kalıyor. Sınama düzeltmeleri: fixg1 (LAV3a'nın kasıtlı dönük kenar parçaları), cizim (tablet ölçüm penceresi), gor1b (lav ara tuvali), hav1 (bulut ekran içinde doğar). Lav başarımı: kare başına ~1,44 → 0,13 ms, görüntü aynı. Deneme paketleyicisi model/ses paketini en küçük pakete koyar (16 MB dosya sınırı); deneme sayfası sürüm 147.
+- Kostüm 2-3 (kullanıcı kararı C, her kostüm ayrı Meshy modeli): 8 pafta dalda (kinkin, veryi, kornet, mark × 2/3; commit 2089c75). Kalan 14 kostümü kullanıcının talimatıyla alt pencere (yerel/öbür oturum) üretiyor; bulut oturumu bu işe dokunmaz.
+- BAK1 (4 Aralık 2026, commit ca33ba5): yardımcı bot nişanda hedefine döner (önce hep oyuncuya bakıyordu); hedef kaybolunca silah inene kadar son yön, sonra oyuncu. test/bak1.test.mjs; nml1 bot senaryosu uyarlandı; ilgili 12 sınama temiz. Deneme sayfası sürüm 148. 3.27.0'da YOK, sonraki Play sürümüne girer.
+- KNF1 (4 Aralık 2026, commit 7049e60): mağazadaki satın alma konfetisi tek görsel yerine Codex'in ürettiği PC04 paftasından kesilen 24 ayrı parçayla (kf-yildiz/kurdele/kagit/isilti 1-6) kodla oynatılıyor: tek tuval, dokunulan yerden merkeze eğimli koni, yerçekimi, sürtünme, kâğıt takla, kurdele dalgası, ışıltı parıltısı, sonda solma. Parçalar yoksa eski menu-konfeti yedeği çalışır; azaltılmış harekette hiç çıkmaz. 7 çağrı yeri değişmedi. test/aki2 (23/23) + ilgili 20 sınama temiz. Deneme sayfası sürüm 149. 3.27.0'da YOK, sonraki Play sürümüne girer (yeni "yayınla" gerekir).
+- MSH2 (4 Aralık 2026): öbür oturumun ürettiği ve kullanıcının onayladığı 12 Meshy modeli (veryi, kornet, mark, kent, ponko, gul, rani, beti, fanatik, silsen, sercin, bot; ham GLB'ler gorsel/hammeshy/, commit 0b58fb0) `meshy_cevir.py` ile www/model/avci-<kod>.glb'ye çevrildi (her biri 0,88-1,12 MB) ve oyuna bağlandı (`AVCI_GLB`). Yalnız kostüm 1 Meshy; öteki kostümler (bot'ta Dünya Turu ülke botları) kendi Meshy modelleri gelene kadar kod iskeletinde (`AVCI_GLB_YALNIZ_K1`). Parmak: her el önce/sonra render'ıyla denetlendi, hiçbirinde fazla parmak yok; araç Kornet/bot/Beti'de BAŞPARMAĞI siliyordu, 4'ünde duruyordu → 12'sinde `fazla_parmak=False` (Kinkin'de açık). Zengin klip yalnız Kinkin'de; ötekiler kod animasyonuyla. GLB'ler avcı ilk çizildiğinde yüklenir (ac() ön yüklemesi yalnız 3D yeniden açılınca çalışır). Eski Blender avcı GLB'leri (kullanılmıyordu) Meshy çıktısıyla değişti. Deneme paketleyicisi modelleri tek tek en küçük pakete dağıtır (tek pakette 26,5 MB oluyordu). Sınama uyarlamaları: avci-glb (13 avcı), zengin-anim, kar3, adm1, uc-avci UC7b (GLB'yi bekler). uc3k f) eski kodda da kırmızı (makine hızı). 3.27.0'da YOK.
+- MSH3 (4 Aralık 2026): öbür oturumun ürettiği ve kullanıcının onayladığı 8 kostüm modeli (kinkin/veryi/kornet/mark 2-3; ham gorsel/hammeshy/<kod>-<n>.glb, commit 910c35a) `meshy_cevir.py` ile www/model/avci-<kod>-<n>.glb'ye çevrildi (0,95-1,17 MB) ve `AVCI_GLB_DOSYA`'ya bağlandı; `avciGlbAnahtar` önce bu tabloya bakar, yazılı olmayan kostüm 2/3 `AVCI_GLB_YALNIZ_K1` ile kod iskeletinde kalır. `meshy_cevir.py`: <kod>-<n> karakterin ayarını alır, fazla parmak silme KAPALI başlar (8 elin render'ı denetlendi, fazla parmak yok). Kinkin kostüm 2/3 artık Blender modeli (avci-kinkin-blender) değil; dosya www/model'de duruyor ama bağlı değil, deneme paketine girmez. avci-glb sınaması yeni düzene uyarlandı ama ÇALIŞTIRILMADI: kullanıcı "bütün Meshy modelleri gelip işlenene kadar derleme ve sınama yok" dedi. Bekleyen: 14 kostüm (kent/ponko/gul/rani/beti/fanatik 2-3, silsen-2, sercin-2) paftası + Meshy + çevirme; sonra derleme, tam sınama, düzeltme, yeniden sınama.
+- MSH3 devam (4 Aralık 2026): 14 kostüm paftası bu oturumda Codex ile üretildi (d551042); öbür oturum Meshy'de modelledi (3a8243f). Kent/ponko/gul/rani/beti/fanatik 2-3, silsen-2, sercin-2 çevrildi (0,90-1,11 MB), eller denetlendi (fazla parmak yok), `AVCI_GLB_DOSYA`'ya bağlandı. Böylece bot dışındaki 12 avcının 22 kostümü Meshy. Kod iskeletinde kalanlar: silsen-3 "Altın Lale" ve sercin-3 "Altın Kanat" (tasarım kesiti hiç yok, 22'lik plana girmemişti) ve bot'un Dünya Turu ülke botları. Yükleme: yalnız çizilen kostümün modeli yüklenir (`avciGlbYukle(charKey, costumeIdx)`; her model 1024² dokulu, 35'i birden ~185 MB ekran belleği olurdu); ac() ön yüklemesi yalnız kostüm 1. avci-glb 26/26.
+- SLH4 (4 Aralık 2026, commit 5b670e6; kullanıcı: "Silah turşuları atışları detaylı incele paradoks olmasın"): oyuncunun okuduğu/gördüğü ile oyunun yaptığı eşitlendi, **denge sayısına dokunulmadı**. Güç açıklamaları süreyi koddan alır (`{sn}`); yanlış çarpanlar düzeltildi (Kinkin %40 hızlı, Veryi iki kat hasar, Ponko neredeyse iki kat hızlı, Fanatik 0,75 sn'de bir; 6 dil). Silah açıklamaları sürükle-bırak ve sıçramayı anlatır; dondurma yazısı "Hayaletler dondu!"; kasırga/görünmezlik açıkken stok harcanmaz ("Zaten açık"). Kod: uzak Ponko ÷DENGE.gucAtis; güdümlü tüy kısa menzilli silahın ömrünü korur; `silahErisim()` ile kısa menzilli silah varamayacağı hayalete ateş etmez; roket yazısı boss tavanı sonrası hasar, ıska sonrası ana hedefe sıçrama; belirmekte olan hayalet (cikis) alan hasarlarından muaf; Yıldız alanında elit/boss düzeltmesi hedefe özgü; kasırga ile Fanatik tekme zamanlayıcıları ayrı; envanter silahlı Veryi/Kent 3D'de nişan alır. test/slh4.test.mjs (14).
+- UC3K pişirme açlığı (aynı commit): Meshy modelinin ilk çizim sıçraması pişirme tahminini şişirip oyun içi pişirmeyi durduruyordu (uc3k, pis1 kırmızıydı). Örnek sınırı (tahmin×3+10 ms), boş zamanda 400 ms açlık önlemi; tembel GLB gelince yalnız o kostümün duruşları atılır, yenisi pişene kadar eskisi 4 sn yedek. Sınama düzeltmeleri: guc1 (DENGE'den oran), uc3k (makineden bağımsız), bec1 (kurulumda bot yok).
+- ~~Kullanıcıya sorulacak denge soruları~~ (DNG5 ile çözüldü, aşağıda) (SLH4 incelemesinden): kasırganın boss'ta 64 hasarı; ikiz/yelpaze silahlarda hasarın bölünmemesi; efsanevi silah değer/fiyat oranı; yakın dövüş adlı silahların mermi atması; kamera kısalmasıyla nişan açısı; uzak oyuncunun envanter silahının görünmemesi.
+- `alti` kare hızı (4 Aralık ölçümü): yeni kod kurucu 16-26 fps, Meshy öncesi 3a4e2a5 19,7-21,2 fps (aynı makine, tek başına). Kurucu CPU profili: %62,6 tarayıcının kendi tarama/birleştirme işi (yazılım WebGL, 6 sayfa 4 çekirdek), oyun döngüsü %19,6, Meshy pişirme %3,6. Gerileme yok; eşik bu makinede tutmuyor (eskiden beri).
+- Eski-duruş yedeği düzeltmeleri (4 Aralık 2026, b56d54a + 4d0be2d): yedekten basılan kare `ayaklar().tam` sayılmaz; yedek pişirme bütçesinden önce değil, yalnız o karede pişirilemediğinde ve yeni modelin yakın duruşu da yokken denenir (önceden sınama/önizlemede bile eski model basılıyordu: uc-avci, nml1, adm1).
+- Tam sınama (4 Aralık, 208 dosya, 87 dk): 197 ilk koşuda, 5 yük kaynaklı; kalan 6'dan adm1/uc-avci/nml1 yukarıdaki düzeltmeyle, bas2/cizim tek başına geçti. Düzeltme sonrası uc-avci, nml1, adm1, uc3k, pis1, avci-glb, slh4, bas2, cizim temiz. Tek kalan `alti` (makine sınırı, yukarıda ölçüm).
+- Deneme sayfası sürüm 154 (3 parçalı yayın: 10 görsel paketi yeni Meshy kostüm modelleriyle büyüdü, + kod ve 5 dil; 134 MB).
+- DNG5 (4 Aralık 2026; kullanıcı: "Tespitlerini makul bir şekilde sen çöz."): SLH4'ün altı denge/tutarlılık tespiti çözüldü.
+  1. Kasırga boss'a toplam en çok canının %12'si (`DENGE.kasirgaBossOran`, `kasirgaBossPay`; kasırga başına, kasirgaUntil kimliğiyle; donmuş boss ve çevrimiçi istemci de). Eskiden düz 64 hasardı: 1. bölüm boss'u (55 can) tek kasırgada ölüyordu.
+  2-3. Silahlar (`GUNS`, yeni `pay` alanı = çok mermili silahta mermi başına pay): yeşil pay 0,85, saçmalı 0,75, ejder 0,85; lazer delayMul 1 → 0,85; yıldız dmgMul 1 → 1,5; gökkuşağı 1 → 2,4. Tek hedef saniyelik hasar (taban 1): baloncuk 1,54 · lazer 1,18 (+delme) · yeşil 1,70 · saçmalı 1,96 · bazuka 2,31 · yıldız 2,77 · gökkuşağı 2,67 (+3 delme) · ejder 3,06 (kısa menzil). Her efsane her dükkân silahının üstünde, en çok %40 fazla.
+  4. Veryi/Kenit/Fanatik kartında silah satırı ne fırlattığını yazar ("savurdukça önüne şok dalgası fırlatır" vb.; 5 dil). Adı imza atış kartında kalır.
+  5. Kamera kısalması: kamera yere ~47° baktığı için ekrandaki dikey ×0,735 kısalır; `dirAl` artık ekran açısını yer açısına çevirip (`ekranDunyaAci`) en yakın pişmiş yönü seçer. Çaprazda ~9° sapma kalkar; dik/yatay yönler aynı.
+  6. Uzak oyuncunun envanter silahı: ayrı yazımla `gn` alanı gider (`silahiGonder`, yalnız değişince, ret olursa 30 sn beklenir); alıcı geçerli GUNS anahtarını alır, avcıyı o silahla çizer, görsel mermisi silahın deseni/biçimiyle uçar (hasarsız). **firebase/database.rules.json'a `gn` satırı eklendi, YAYINLANMADI**; yayınlanana dek gn yazımı reddedilir ve öbür oyuncular silahsız görür (oyun bozulmaz).
+  test/dng5.test.mjs (14); slh3 (pay'lı çarpan) uyarlandı.
+- MSH4 (4 Aralık 2026): öbür oturumun Silsen-3 "Altın Lale" ve Serçin-3 "Altın Kanat" Meshy modelleri (eb87ea7, kullanıcı onaylı) çevrildi (1,02 / 1,06 MB), eller denetlendi (Silsen beş parmak; Serçin parmakları bitişik eldiven gibi, fazla parmak yok), `AVCI_GLB_DOSYA`'ya bağlandı. Bot dışındaki 12 avcının 24 kostümü Meshy. avci-glb 24 kostüme uyarlandı.
+- MSH5 (4 Aralık 2026; kullanıcı: "Sadece Meshy AI'da oluşturduğumuz karakterler olsun. Eskilerini tamamen kaldıralım."): avcılar ve bot YALNIZ Meshy modelidir.
+  1. `uc-avci.js`: bütün kod iskeletleri (`*Iskelet`), KARAKTER_3D, YUMUSAK_AVCI, ülke botu giysi/aksesuarı ve AVCI_KOSTUM tablosu silindi (~1575 satır). `iskelet()` modeli yoksa null döner; `rigAl` null, `UcAvci.ciz` false (GLB yüklenmedi / hata → kod iskeletine düşülmez). Dünya Turu ülke botu bot'un Meshy modelini kullanır (ülke yalnız önbellek anahtarını ayırır); `uc-ulke-bot.js` yalnız ülke kod listesi. `karakterKodKutusu` (kk) eskiden kod çiziminden ölçülüyordu; ölçek/ayak hizası değişmesin diye ölçülmüş değerler `gorsel.js` `_karKutu` tablosuna sabit yazıldı (oynanışa dokunulmadı).
+  2. `araclar/meshy_kare.mjs` (+ `meshy_kare_yaz.py`, kredisiz): headless Chromium'da oyunun kendi UcAvci'siyle her (karakter, kostüm) Meshy modeli için bir durağan kare (şeffaf, 256 px WebP) → `www/gorsel/meshy-<model>.webp` (37 dosya, ~390 KB), `liste.js`, `www/gorsel/meshy-kare.js` (yerleşim + atış duruşu namlu ölçüleri). Model render'ıdır, çizim yoktur. Yeni model/kamera/ışık değişince yeniden çalıştırılır.
+  3. `game.js drawCharacter`: `karakter3dCiz`, `karakterResmiCiz`, 2D kod çizimi, `drawCharWeapon/drawGunInHand/silahUc2D/karakterSilahiCiz` silindi. 3D çizemezse `meshyKareCiz` (sola bakarken aynalı, ayak hizası 3D ile aynı `kk.alt`); kare de yoksa yalnız gölge. 3D kapalıyken mermi doğum noktası karedeki atış duruşu namlu ucundan (`meshyKareNamlu`; 3D yoldaki `namluAtis` ile aynı nokta). Kartlar/kostüm küçük resimleri/HUD avatarı aynı yoldan Meshy karesine düşer (canlı 3D önizleme aynı); `ycAvatar` `meshy-<karakter>`; hikâyedeki `kart-` yedeği kalktı. `bot` 3D çizilemezse `meshy-bot`.
+  4. Silinen: 369 avcı görseli (kar-*, k3-*, kart-*, bot-<ülke> = 34+272+12+51; ~5,2 MB), `avci-kinkin-blender.glb`, `araclar/avci_kostum_uret.py`, 17 `araclar/blender/avci_*.py` (yalnız `avci_ortak.py` kaldı: `meshy_cevir.py` kullanıyor) = ~4300 py satırı. Reklam playable'ı eski Kinkin karelerine ihtiyaç duyduğu için 9 görsel (`k3-kinkin-0-1..8`, `kart-kinkin`) `reklam/playable/ekler/`e taşındı. Dokunulmayanlar: story/hikâye kartları, ikonlar (`bot.webp` mağaza simgesi dahil), `giris-kahraman`, `guc-*`, `s3-*` silah resimleri, hayalet görselleri, `araclar/gorsel_kes.py` (kesici araç; eski pafta kesimleri artık oyuna bağlı değil).
+  5. Sınama: `test/msh5.test.mjs` (20 madde: iskelet/2D çizim yok, GLB hatası ve `UcAvci.kapat()` sonrası Meshy karesi (kinkin + bot ülke kostümü), her (karakter, kostüm) için kare, ülke botu Meshy modeli, kartta ChatGPT resmi yok). Eski yol sınamaları uyarlandı: avci-glb, bar1, gor3a, gor5, gorsel, gorsel3d (yeniden yazıldı), glg1 (2D yatay pay 4 px), kar3 (yeniden yazıldı), nml1 (2D yedek bölümü yeniden), uc-avci (Meshy yüklenmesi beklenir), uc3k, zengin-anim.
+  Bilinen: 4. kostümün (silsen/sercin dahil 12 avcının 4. kostümü) kendi Meshy modeli yok, kostüm-1 modelini gösterir. 3D çizilmezken mermi atış duruşu namlusundan çıkar (bekleme karesinde silah aşağıda durur). `kpr1 (h)` kare süresi oranı yük altında kendiliğinden oynuyor (MSH5 öncesi de).
+- MSH6 (4 Aralık 2026; kullanıcının Android telefonundaki Claude uygulamasında 3D açılmıyor, deneme kaydında pişirme 0: "yürümüyor ateş etmiyor dönmüyor"): WebGL olmayan cihazda avcı ve bot Meshy modelinin kare tablosuyla (`www/gorsel/meshy-atlas-<model>.webp`, `MESHY_ATLAS`; 5 yön × bekleme, 4 yürüme adımı, atış; sol yarı aynalı) çizilir; mermi atış karesinin namlusundan çıkar (`meshyAtlasNamlu`). Üretim `node araclar/meshy_kare.mjs` (kredisiz). 3D motoru açılamazsa nedeni `window.__ucAvciHata`'ya yazılır; deneme kaydı (`araclar/takilma-kaydi.js`) `uc3d` alanında WebGL1/2 durumunu, motor hatasını, ayarı ve GLB durumunu yazar. Test: `test/msh6.test.mjs` (WebGL kapalı sayfa).
+- 4 Aralık 2026 akşam (kullanıcının telefondaki 🧪 tam işlev sınaması 41/47; ayrıca "yürüyüş pır pır hızlı", "silahlara gücüne göre tepme", "timsah ve petlere Meshy 3D", "muhtelif donmalar", "altın toplama/vuruş sesleri çok garip"):
+  1. CEV (#8 çeviri tamlığı): karşılama yazısı oyuncu adıyla basıldığı için `dilUygula` adı içeren Türkçe metni anahtar sanıyordu. `data-i18n-html` + `data-i18n-ad` ({ad} yer tutucu) eklendi (i18n.js, game.js ~11277). `tam-sinama` `ADLI=1` ile adlı kayıtla sınanır.
+  2. NML2 (#20-22 "hayalet hasar almadı"; dikey 384×711 ekranda): mermi namlu ucundan doğuyor ama açı gövde merkezinden hesaplanıyordu; dikey kamerada namlu ~25 px yana kaydığı için mermi hedefin yanından paralel geçiyordu. Açı artık namludan hedefe (24 px'ten yakınsa merkezden); bot ve uzak oyuncunun görsel atışı da aynı. `tam-sinama` artık `EKRAN=384x711 DPR=3 WEBGLSIZ=1 YAVAS=n ADLI=1 FILTRE=…` ile telefon gibi koşar.
+  3. YRY1 yürüyüş: adım devri 3D'de 5,2-6,2 → ~2,0 adım/sn (`ADM_KADANS` 0,38, `ADM_EN_COK_DEVIR` 8 → 4), 2D yedekte `ADM_YEDEK_CEVRIM` 44 → 96. Hız (px/sn) aynı; ayak kayması ADM sınamasında doğrusal kayma payı düşülerek ölçülür. test/adm1 (+ kadans maddesi, 1,4-2,6).
+  4. TPM1 tepme: `TEPME` tablosu (karakter silahı 0,25, baloncuk 0,15, lazer 0,2, yeşil 0,3, saçmalı 0,8, bazuka 1, yıldız 0,4, ejder 0,5, gökkuşağı 0,45; süper atış kademesi +0,25, büyük yıldız ≥ 0,8). Görsel tepme her silahta (avcı 7 px × güç geri kayar, az harekette yok); bedeni itme yalnız güç > 0,3'te (`TEPME_ESIK`; hafif silahlar sürekli ateşte oyuncuyu hedeften uzaklaştırıyordu), 200 px/sn × itme, üstel sönüm 14/sn, duvar ve suya girmez; güç ≥ 0,6'da hafif ekran sarsıntısı. Ölçülen itme: karakter/baloncuk 0, saçmalı 11,2 px, bazuka 15,7 px. Denge sayısına dokunulmadı. test/tpm1 (4).
+  5. SES5 garip sesler: ElevenLabs sürümlerinin tayf ölçümü (`araclar/ses_secim.py`, kredisiz: ağırlık merkezi, tepe, düzlük, rms). Altın toplama sürümleri 1,5-6,8 kHz arası dağınıktı, bazıları tıslamalı; vuruş/öldürmede gürültülü aykırılar vardı. `SES_SECIM` (pickup 6, 10; hit 1, 3, 4; kill 2, 4, 7, 9) yalnız uyumlu sürümleri yükler; perde oynaması daraltıldı (pickup ±%2, hit ±%5, kill ±%4), pickup aralığı 40 → 90 ms. Yeni ses üretilmedi. test/sfx4 (SES5 maddesi).
+  6. DNM1 donma: kayıtlarda (takilma) gerçek oyunda WebGL'siz yedekte ilk karede 366 ms'ye varan çizim sıçraması vardı: `meshyAtlasCiz` her karede 1024 px tablodan küçültüyordu; artık cihaz boyutunda önbellekli küçük tuval (`_maKucuk`, 4 px kova, LRU 240). Play uygulamasındaki donmaların belirli kaynağı kayıtlardan bulunamadı.
+  7. Timsah + 3 pet Meshy: Codex paftaları `gorsel/hammeshy/pafta/{timsah,kedi,kopek,kus}.png` (istem `gorsel/hammeshy/HAYVAN-MODEL-ISTEM.md`, ek `hayvan-ref/<kod>.png` = oyundaki 2B resim), Meshy girdisi `gorsel/meshy-girdi/<kod>/` (`meshy_girdi.py timsah kedi kopek kus`). Meshy işi öbür pencerede (araclar/MESHY-PENCERE-SIRA.md "Hayvanlar", en çok 240 kredi). GLB'ler gelince: çevir, oyuna 3D bağla, WebGL'siz cihaz için kare tablosu yedeği.
+- 3.28.0 (72) YAYINLANDI, 4 Aralık 2026 (Play koşusu 47446670819, derleme 47445977314, commit 03afb10, 122,8 MB): üretim 3.27.0 (71) → 3.28.0 (72) completed %100, düzenleme onaylandı. Önce Firebase kuralı yayınlandı (koşu 47446072804: tek ekleme `rooms/$roomId/players/$uid/gn`, geri okuma aynı). İçerik: Meshy 3D avcılar ve kostümler (MSH2-6), 3D'siz telefonda avcı ve araç kare tablosu (ARC8), jet çanta sırtta (JET1), Güllu yayı yay gibi tutar (GUL2), katmanlı canlı güç halkası (AUR2: iki resim katmanı, açılış, son 2 sn yanıp sönme; hareketi azaltta durağan), timsah uçan aracı ısırmaz ve araçlar köprünün kuzey korkuluğuna çıkmaz (ARC9), DNG5 silah dengesi, NML2, YRY1, TPM1, SES5, DNM1. Mağaza notu `magaza/surum-notu.txt` ve 6 dil (≤500 karakter).
+  - Tam sınama (`araclar/tum_sinama.mjs --es 3`): yalnız `alti` kalan (kurucu bu kapta 16-26 fps; Meshy öncesi taban da aynı, bilinen sınır). Düzeltilenler: YRS2 (www/hava.js menü yarasası kanat çırpma hızı en çok ~16,5 Hz; eski çarpan en hızlı yarasada ~19,6 Hz veriyordu; test/yrs1 artık belirlenimci `__duzle` ile süzülme evresini dışlar), test/muzik (headless Chromium'da AudioParam.value rampa ortasında donabiliyor; test hedef kazancı ve döngüyü sınar, 0,5-0,62 aralığı; oyun kodu değişmedi).
+  - Kural sınaması bu kapta firebase-tools öykünücüsüyle çalışmıyor (vekil "refusing"); jar'lar doğrudan: `java -jar ~/.cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar --host 127.0.0.1 --port 9000` ve `cloud-firestore-emulator-v1.22.0.jar --port 8080`, sonra firebase/ içinde `NO_PROXY='*' FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:9000 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node --test test/kurallar.test.mjs`.
+  - Deneme sayfası sürüm 174 (JET1, ARC8, ADM2, DLN1, GUL2, AUR2, ARC9, timsah). Kullanıcının 19:28 raporundaki kostüm 'klip' hatası, binmeyen jet çanta ve tabanca tutuşlu ok eski sürüm 171'dendi. 505/511 dosya; yayın 64 MB sınırı yüzünden görsel paketleri parça parça.
+  - Açık: timsah ve 3 pet Meshy GLB'leri öbür pencereden gelince oyuna bağlanacak. Beri suya bağışık (waterImmune, tasarım gereği); kullanıcıya görsel ipucu önerildi.
+- 3.28.1 (73) hazırlığı, 4-5 Aralık 2026 (kullanıcı: "Kalkanlı hayalet çok fena zorluyor. Kalkanı 5 atışta parçalansın … Bu tarz oyunlar için gerekli test skil ne varsa öğren sonra uygula … Bot biraz akıllı olsun … Hepsi bitince yayınla … Playable reklamı hazırla, 2000 liralık Playable reklamı ver"):
+  1. KLK1 (`www/elit-hayalet.js`, onaylı denge değişikliği): kalkanlı elitin kalkanı 5 engellemede parçalanır (`ELIT_KALKAN.kirilma`); arkadan isabet saymaz; her engellemede sarsılır ve %13 solar, kırılınca 16 parça + `audio.zirhDus()`. Çevrimiçi: sayaç `ey` alanıyla taşınır (kurallardaki izinli alan; yeni alan eklenmedi, Firebase kuralı değişmedi). test/klk1.test.mjs (6).
+  2. DKK1 (`araclar/deneme-oto.js`, yalnız deneme otomatik pilotu): risk haritası (hayalet temas halkaları, düz mermilerin 0,12/0,3/0,55 sn sonraki yeri), güvenli yön seçimi, can ≤ %34'te temkin (kovalamaz, menzil kenarında durur), kalabalıktan (≥ 3, temkinde ≥ 2) çekilme, eşya ancak yanında hayalet yoksa toplanır, hedef inadı (2,5 sn), yumuşatılmış girdi. Ölçüm (200 sn, güçsüz, aynı tohum): eski 97 öldürme / 8 ölüm / 16 hasar → yeni 81 / 4 / 6 (öldürme başına hasar 0,165 → 0,074). oto1 temiz (tanka biner, Dünya Turu bölümü bitirir).
+  3. 20:32 raporundaki `Cannot read properties of null (reading 'klip')`: kullanıcının açtığı deneme sayfası eski (ADM2 öncesi) koddu; güncel kodda yok. Yeni DMN1 duman sınaması (test/duman.test.mjs: yükle/boşta/40 rastgele girdi + avcı GLB'leri 3,5 sn geç gelirken 24 karakter-kostüm başlat-yürü) eski kodda bu hatayı yeniden üretir, güncel kodda 5/5.
+  4. Öğrenilen sınama becerileri (yalnız okundu, KURULMADI): game-qa, game-playtest, smoke-testing-web-games, soak-test. Uygulananlar: DMN1 duman ve ISL1 ıslatma (test/islatma.test.mjs: otomatik pilot 150 sn oynar, her 15 sn yığın, DOM, tuval, oyun dizileri, kare süresi; ölçüm 37 → 39 MB, DOM 999 → 994, kare medyanı 16,7 ms sabit).
+  5. Sınama düzeneği notları: oyunun Türkçe metinleri tarayıcı dili tr değilse İngilizceye düşer → kendi koşturucularında `locale: 'tr-TR'`; .css `text/css` sunulmazsa yerleşim bozulur (Diller taşması sahte çıkar).
+  6. Oynanabilir reklam (`reklam/playable`): avcı artık oyunun Meshy kare tablosundan (MESHY_ATLAS "kinkin|0", sağ-ön çapraz satır; 0 bekleme, 1-4 yürüyüş, 5 atış) `paketle.py` ile kesilir; eski ChatGPT Kinkin kareleri (`ekler/`) silindi. Namlu Meshy atış karesinden (x 0,30, y 0,53). test/playable 16/16; 360×640 ekran görüntüleri denetlendi. Zip: dist/HayaletAvcilari-playable.zip (520 KB, 57 dosya).
+  7. Reklam verilemedi: Adplane bağlantısının 14 günlük denemesi bitti (Google/Meta/TikTok çağrıları "trial_ended"). Ayrıca Adplane Google'da yalnız Arama/PMax/Demand Gen kurar; oynanabilir (HTML5) öğe Google Ads'te Uygulama kampanyasına arayüzden yüklenir.
+  8. Tam sınama (`tum_sinama.mjs --es 3`, 219 dosya, 63 dk): 205 ilk koşuda, 8 yük kaynaklı (tek başına geçti). Öykünücülü dördü (arkadas, cevrimici, cevrimici-ek, alti) RTDB/Firestore jar'ları + `firebase emulators:start --only auth` (firebase/ içinde, `NO_PROXY='*'`) ile temiz; `alti` yalnız kare hızı eşiği (bilinen kap sınırı). hrt1 tek başına 88/88. `y2` gerçek kalandı: kalkan hızlı kırılınca 1. tohum 600 → 100 sn'de bitiyor, sıradaki tohumların sahnesi kayıyor ve sınama botu kıyıdaki şifacıyla koridor arasında salınıyordu (eski kodda 1. tohumdaki aynı kilit). `test/y2-denge.mjs`: aynı hayalet 10 simülasyon sn'den uzun hedefse koridora dönüş kapanır (`__y2Inat`). 8 tohumda eski kod 7/8, yeni kod + düzeltme 8/8 (biten ortalama ~170 → ~125 sn).
+  9. Play koşusu 47462929348 yükleme yapmadan durdu: es-419 sürüm notu 503/500 (play.mjs JavaScript uzunluğuyla sayar, emoji 2 birim; Python 495 diyordu). Not kısaltıldı; `test/magaza-not.test.mjs` (MGZ1) Play betiğinin kendi `surumNotlari`/`magazaMetinleri` işlevleriyle sınar. Ayrıca f60fbb9'un Android derlemesi Maven Central 429 ile düştü (geçici); d7b8b50 derlemesi (47462298518) başarılı.
+  10. KLK2, 5 Aralık 2026 (kullanıcı: "Kalkanlı hayaletin kalkanı vuruldukça çatlasın, hasarlı görünüşe dönsün, en sonunda parçalara ayrılıp etrafa saçılsın. Her vuruluşuna 3'er ses efekti üret. Yine kod resim karışık."): kalkanın görünüşü yalnız `ey` (kalkanVur) sayacından türer, yeni ağ alanı ve denge değişikliği yok. Resimler Codex ile üretildi (`gorsel/CHATGPT-ISTEMI-KALKAN.md`: KL1 = 4 hasar kademesi + 2 parça, KL2 = 6 parça; ham `gorsel/hamkalkan/`), `python3 araclar/gorsel_kes.py --ek KL1 KL2` keser: `elit-kalkan-h0..h3` (aynı 136 px kare kutuda, hizalı) ve `kalkan-parca-1..8` (aynı ölçek). `www/elit-hayalet.js`: kademe eşlemesi `ELIT_KALKAN_KADEME = [0,1,1,2,3]` (kalkanVur 0..4 → resim), 140 ms çapraz geçiş, kodla çatlak parıltısı (`elitKalkanCatlakCiz`) ve kıvılcım/ahşap kırıntısı (`elitKalkanKivilcim`); 5. engellemede 8 resimli parça fizikle saçılır (`elitKalkanParcalariAc`/`elitKalkanParcaCiz`: hız, dönme, yerçekimi, sürtünme, solma; havuz en çok 24, ömür 0,9-1,4 sn, duraklatılınca donar). Resimler yüklenmediyse KLK1'in 16 parçacığı ve tek kalkan resmi yedekte. Az harekette (`animAzHareket`) parçalar yerinde belirip 0,6 sn'de solar, sarsıntı ve geçiş yok. Ses: `kalkanVurus1..4` + `kalkanKirilma`, her biri 3 sürüm = 15 ElevenLabs dosyası (`araclar/sfx_oyun.py` S tablosu, `www/ses-sentez.js` SES_DOSYALARI b grubu + sentez yedeği); 1. engelleme kalkanVurus1 … 4. kalkanVurus4, 5. kalkanKirilma (eski zirhDus yerine; genel `hit` kademe sesi çalınca çalmaz); sürümü ses katmanının mevcut karıştırma torbası seçer. Harcama: 20 üretim (15 + tıslamalı 5'inin yeniden üretimi) ≈ 9,4 bin karakter; 9 dosyaya kredisiz FFT süzgeci (`--duzelt`). `araclar/ses_secim.py` eksik `import`ları eklendi. test/klk2.test.mjs (10); test/klk1 kırılma sesi `kalkanKirilma`ya uyarlandı.
+- 3.28.1 (73) YAYINLANDI, 5 Aralık 2026 (Play koşusu 47463345547, derleme 47462298518, commit d7b8b50, 122,8 MB): üretim 3.28.0 (72) → 3.28.1 (73) completed %100, düzenleme onaylandı. Firebase kuralları değişmedi. Deneme sayfası sürüm 175.
+  - Açık: oynanabilir reklamın kampanyası (Adplane denemesi bitti; kullanıcı planı açarsa ya da Google Ads arayüzünden Uygulama kampanyasına `dist/HayaletAvcilari-playable.zip` yüklenir; 2000 TL bütçe kullanıcı onaylı).
+- 3.28.2 (74) hazırlığı, 5 Aralık 2026 (kullanıcı: "Yok bunu kullanamayız, normal reklam çıkarız, mağaza görselleri yenilensin"; "Robotun atışı kendi üstünde patlıyor bu araçların hepsini denememiz gerek"):
+  1. Oynanabilir reklam kullanıcı tarafından REDDEDİLDİ (önizleme denendi). `reklam/playable` ve zip duruyor ama kullanılmayacak; normal görsel reklam yapılacak.
+  2. YMR1 (`www/arac.js`): yürüyen robotun yumruğu hasarı ve izi robotun kendi merkezine koyuyordu. `aracYumrukYeri` darbe noktasını hedefe doğru (uzanma ×0,6 ile menzil arası) hesaplar; hasar bu noktanın `alan` (80) çevresine, sok/vurus/kıvılcım/duman izi de oraya düşer. Oto ateşte yakınlık `menzil + r/2`.
+  3. VKM1 (`www/arac.js`): vakum yutamayacağı güçlü hayaleti (hp > yutHp + yutCarpan·hasar) aracın içine çekiyordu (sınamada araç canı 150 → 18); çekiş artık temas sınırında (`r-6 + g.r + 6`) durur. Zeplin balonu hayaleti zepline doğru savuruyordu; itme merkezi araçtan uzağa (en çok 40 px) kayar, yarıçap alan+40.
+  4. ATS1 araç sınaması (`test/ats1.test.mjs`, yeni bölüm): 10 araç × 4 yön; önce 60 kare nişan, sonra ateş; ilk iz (sok/vurus) ve o anki hedef konumu kaydedilir. Ölçüt: hasar > 0, iz hedefe ≤ max(45, uzaklık×0,35), araca ≥ uzaklık×0,6 (cip/vakum ışın, iz yok), araç canı tam, sayfa hatası yok. 29/29; ekran görüntüleri `test/ekran/ats1-<tür>.png`.
+  5. MGZ2 mağaza görselleri (7 dil: tr kök, en-US, es-ES, es-419, zh-CN, hi-IN, ar): 8 telefon görüntüsü yeniden (5 = evcil sekmesi, 8 = araç/tank; eski `telefon-8-dostluk-haritasi.png` silindi) ve yeni tanıtım görseli 1024×500 (Codex anahtar resmi `magaza/kaynak/tanitim-arka.jpg` + `tanitim-afis.png`, üstüne yalnız yazı). Üretici `araclar/magaza-gorsel.mjs` (`GORSEL_HEPSI` ile bütün ülke resimleri yüklenir; `MGZ_TANITIM=1` yalnız tanıtım görseli).
+  6. Normal reklam görselleri (`reklam/gorsel.mjs`): yeni "afiş" sahnesi (Codex anahtar resmi) + oyun, boss, tur; 1200×628, 1200×1200, 1200×1500 × 6 dil = 72 dosya `reklam/gorseller/<dil>/`. reklam.test 4/4. Yerleştirme bekliyor: Adplane denemesi bitti (kullanıcı "çözüldü" demeden yeniden denenmez); Google Ads Uygulama kampanyasına arayüzden yüklenebilir (`reklam/REKLAM-PLANI.md`).
+  7. Sürüm 3.28.2 (74): APP_VERSION, UPDATE_NOTES (yeni ilk satır 🤖 + 3.28.1 satırları), 5 dil sözlüğü, `magaza/surum-notu.txt` ve 6 dil mağaza notu (MGZ1 3/3), build.gradle 74.
+  8. Play'e yükleme (AAB ve mağaza görselleri `gorsel uygula`) kullanıcının açık "yayınla"sını bekliyor.
+- KPR4 + ROB2, 5 Aralık 2026 (kullanıcı: "Araçlar köprülerden geçerken çok zorlanıyor, normal karakter geçişi ile aynı akıcılıkla geçebilmeliler, dışa taşmadan"; "Robotun yürüyüşü çok tutarsız, attığı adım kadar yürümüyor"):
+  1. KPR4 kök neden (`www/arac.js` aracSur): yer aracı adımı eksen eksen deniyordu ve engellenen her karede hızı kırpıyordu (`yavasla(0.85)`, tam engelde `yavasla(0.4)`); yüzey boyunca kayma yoktu. Kıyıya ya da köprü ağzındaki yan kuleye çapraz değen araç hızını üstel azaltıp duruyordu (göl köprüsünde 35° çapraz yaklaşımda tank/vakum/robot 20 sn'de geçemedi). Oyuncu ise `kopruAdimi` (huni + `kayarakYuru` yüzey kayması + köşe kurtarma) kullanıyordu. Düzeltme: yer araçları (uçanlar hariç, onlar eskisi gibi) aynı `kopruAdimi`yi çağırır; `aracEngelMesafesi(tr, x, y, r)` yeni yardımcı (duvar/su/lav/diken işaretli uzaklığı, köprüde su yok ve duvar küçük yarıçapla: `aracYuruyebilir` ile aynı karar). Hız yalnız adım ilerlemesinin %25'inden azsa (gerçek sıkışma) kırpılır; hover'da hız vektörü kayma yönüne çevrilir. Denge sayıları (hız, ivme, dönüş) ve ARC9 kuzey sınırı (6 px) değişmedi.
+  2. KPR4 ölçümü (`test/kpr4.test.mjs`; yaya + 6 yer aracı × 3 köprü (iki göl ip köprüsü, seviye 1 geçit köprüsü) × iki yön × düz/çapraz yaklaşma = 197 geçiş; ölçüt aynı yolun köprüsüz süresine oran, en çok 1,3): ÖNCE tank 27/28 geçti (en kötü oran 1,49; 1108 yavaş kare = 20 sn takıldı), cip 28/28 (1,18), vakum 26/28 (1,49), robot 26/28 (1,53), hover 28/28 (1,53), motor 28/28 (1,16); SONRA hepsi 28/28, en kötü oran tank 1,09, cip 1,07, vakum 1,10, robot 1,09, hover 1,16, motor 1,07 (yaya 1,05). Bir geçişte en çok yavaş kare (hedef hızın %40'ından az) 16 (0,27 sn, geçit köprüsü kulesine 35° çapraz yaklaşma; huni geometrisi, yaya ile aynı işlev), geri itilme ≤ 1 px, taşma ve suya düşme 0. `KPR4_OLC=1` tablo yazar; `KPR4_ESKI_ARAC=<eski arac.js>` önce/sonra karşılaştırır; `KPR4_IZ=tip,L,dikey,tür,ters,yaklaşma,taraf` tek geçişin kare izini yazar.
+  3. ROB2 kök neden: `adimFaz += adim / 16` model ölçüsüne bağlı değildi (bacak genliği ±0,55 rad, kalça yüksekliği 25,5 model birimi, ölçek 1,3: bir adımda ayağın yolu 34,65 px; evre ise 16 px'te adım atıyordu, yani ayak yere göre ~2,2 kat hızlı kayıyordu); genlik `min(1, hiz/50)` ile hıza bağlıydı (yavaşken küçük bacakla çok adım); dururken evre ve genlik dondu, bacak nötre dönmedi. Düzeltme: `ARAC_ROBOT_YURUYUS` (kalça 25,5, genlik 0,55, kaldırma 2, duruş 0,15 sn; sınama GLB'den doğrular), `aracRobotAdimPx(ölçek) = 2·kalça·sin(genlik)·ölçek` = 34,65 px; evre her adımda 1; `T.yuruK` (0..1) duruşta 0,15 sn'de 0'a iner (park halinde de); `Arac3D.robotBacak(faz, k, genlik, kaldır)` saf işlev: düzgün üçgen ayak konumu (basma evresinde ayak yerde sabit, kayma %8,8), salınımdaki bacak 2 model birimi kalkar. Sınama `test/rob2.test.mjs` (8 sınama).
+  4. WebGL'siz kare tablosunda (ARC8) robot durağan tek karedir (yürüme evresi yok, bacak animasyonu olmadığı için tutarsızlık da yok); evre kareleri render edilmedi (16 yön × evre = atlasın ve yerleşim tablosunun yeniden üretimi, diğer araçların karelerini de değiştirir). Yalnız 3D düzeltildi.
+
+- SLS1 (5 Aralık 2026, bulut): "vurj gibi ortak atış sesi" şikâyeti. Kök neden: `audio.fire()` anahtarsız çağrılınca (12 karakterin ana silahı, Ejder, Gökkuşağı) ortak `fire` kümesi çalıyordu; kümede hışırtılı/tıslamalı sürümler vardı (düzlük 0,4-0,7, ağırlık merkezi 3-6 kHz). Ayrıca `yildiz` silahı altın-yıldız toplama sesine yönleniyordu, fireBazuka 3-10. sürümleri SFX4'te yanlışlıkla timsah sıçraması istemiyle üretilmişti, lazer/yeşil/saçmalı kümelerinde tiz sürümler vardı. Çözüm: 12 karakter + Yıldız/Ejder/Gökkuşağı için 15 yeni küme (`fireKinkin` … `fireGokkusagi`, 10'ar sürüm, grup `d`, tembel yüklenir: `audio.silahHazirla`, oyun açılışında ve `equipGun`'da çağrılır); lazer, yeşil, saçmalı, bazuka yeniden üretildi, balon 8 ve 10 yenilendi; ortak `fire` yalnız [3, 4, 8] sürümüyle (totem, ayar önizlemesi, yedek). Tiz kalan sürümler kredisiz `--duzelt` alçak geçirenle (3,3 kHz), düzey `--esitle -15` ile eşitlendi (araclar/sfx_oyun.py). `game.js` atışta `audio.fire(envanterSilahı || karakterAnahtarı)`. MAKS_AYNI ve BOSLUK bütün atış kümelerinde. Araç silahı (`aracAtis`, 3 sürüm, araç başına perde) ve hayalet atışları (hAtis/bossAtis, zaten 10) bu işte değişmedi. Sınama: test/sls1.test.mjs.
+  9. HYV1 timsah ve 3 pet 3B (kullanıcı: "Timsah ve petler değişmemiş"): Meshy GLB'ler `araclar/blender/hayvan_cevir.py` ile (Decimate ~3-4 bin üçgen, 512² JPEG doku, iskelet korunur) `www/model/hayvan-{timsah,kedi,kopek,kus}.glb` (146-309 KB). Yeni `www/hayvan-3d.js` (`window.Hayvan3D`, index.html'de arac-3d'den sonra): gizli WebGL tuvaline çizer, kareleri PİŞİRİR (önbellek anahtarı yön|evre|ağız; kare başına render yok, bir oyun karesinde en çok 4 yeni kare, bütçe aşılırsa komşu kare basılır). Bacak kemikleri çapraz çift sallanır, kuyruk sallanır, timsah çenesi açılır; kuş iskeletsiz: kanat uçları köşe oynatmayla çırpılır. Petler yan görünüşle (pet.js `petResmi` en başta dener; sola bakış ctx aynalamasıyla), timsah 16 yönde (`timsah.js` `timsah3DCiz`: gezinti, atılış, ısırık; gözler ve süs timsahı 2B kalır; uzak oyuncuların pet ve timsahı aynı yoldan). WebGL ya da GLB yoksa `hazir=false`, çizimler false döner: bugünkü 2B resim çizimi aynen. Denge değişmedi. test/hyv1.test.mjs (15). Açık: kuş yüksekliği ve gölge mantığı pet.js'te aynı; mağaza simgesi (petSimgesi) model ilk açılışta yüklenmediyse 2B kalır.
+- TPM2 düzeltmesi (5 Aralık, bulut): `uc-avci.js govdeTepmesi` kod rig'lerinde baş/gövde dönmesini her karede `+=` ile biriktiriyordu; pişmiş atış pozunun kutusu/ölçeği kayıyor, nml1'de uzak oyuncunun namlu ucu 15 px sapıyordu. Artık önceki eklemi geri alıp yenisini koyar (`rig._tep`). tpm2'ye 50 kare birikmezlik maddesi.
+- TPM3 (5 Aralık, kullanıcı: "Tepme ile atış hızı arasında tezatlık olursa atış hızını azaltıp vuruş gücünü ve etki alanını genişlet"): game.js `tepmeDonguMs(silah) = 160 + 260·min(1, tepmeGucu)` ms (baloncuk 199, karakter 225, lazer 212, yeşil 238, yıldız 264, gökkuşağı 277, ejder 290, saçmalı 368, bazuka 420). `tepmeAtisAyari(silah, aralık)`: aralık döngüden kısaysa aralık = döngü, hasar × döngü/aralık (saniyelik hasar aynı), çarpan ≥ 1,2'de vuruş alanı `alan = min(72, 22 + 30·(c−1))` px (delen lazer ve gökkuşağı alan almaz); alan vuruşu mevcut büyük yıldız dalını kullanır, efekt `tepAlan` (lavanta halka). Görsel tepme süreleri `uc-avci.js tepmeSureleri` aynı döngüden (an = %22, toparlanma = döngü). Uzak oyuncunun görsel atış aralığı da döngüye uyar. Yükseltmesiz oyunda yalnız Fanatik + Yıldız çelişir (228 ms, ×1,16, alansız). test/tpm3 (9); denge.test Ponko + Baloncuk maddesi yeni kurala uyarlandı (55 ms kırpması korunur, ikinci atış döngü sınırında).
+- muzik.test: KLM1'in `KL` anahtarı (klasik oyun, 4 sürüm) ülke kodu sayılmaz.
+
+- UBT1, 5 Aralık 2026 (kullanıcı kararı: Dünya Turu'nun 51 ülke botu Meshy kredisi harcanmadan): ülke botu = bot'un TEK Meshy modeli (`avci-bot.glb`) + ülkenin aksesuar ve tonu. `www/uc-ulke-bot.js` ULKE_BOT tablosu geri geldi (51 ülke: ton + 1-3 aksesuar; aileler bere, kep, genis, koni, tac, sargi, bant, cicek, atki, yaka, kusak, sal, aski; bayrak/yazı/dinî simge/silah yok); yeni `www/uc-ulke-aksesuar.js` (`ulkeAksesuarKur`) parçaları Meshy Bot'un ölçüsüne göre kurar (kafa kutusu x ±17,5, y 3..28, saç tepesi y 48; şapkalar saçı örten kalıp üstüne oturur). Baş parçaları `rig.bas`, gövde parçaları `rig.govde`, ton (kulaklık kapakları, bel kuşağı, omuzluk) kafa/gövde/omuz kemiğine birleşik ağ olarak bağlanır (adlar `ulke_*`); `uc-avci.js avciGlbIskelet` ülke botunda `ulkeGiydir` çağırır, `YG.koni` eklendi, `_test.ulkeRigDurum`. Önbellek anahtarı zaten ülke numarasını içeriyor (rig `bot|<no>|`, en çok 3 ülke rig'i bellekte). Sınama: `test/ubt1.test.mjs` (12), msh5/kar3 maddeleri uyarlandı. WebGL'siz yol: ülke başına kare tablosu üretilmedi (51 × ~108 KB atlas ≈ 5,5 MB ek paket); ülke botu düz Bot karesine düşer (`bot|0`), yalnız 3D açıkken ülkeye özel görünür. Not: `test/nml1.test.mjs` "baloncuk/14 merkez=5.4" maddesi bu işten önce de kırmızıdır (aynı davranış HEAD'de ölçüldü).

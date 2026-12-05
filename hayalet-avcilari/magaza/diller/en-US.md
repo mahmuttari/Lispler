@@ -44,8 +44,11 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🎬 Out of lives on the World Tour? Watch an ad and carry on where you left off (3 times per game).
-🐊 Crocodiles now lurk in the water: linger on the shore and they may bite!
-🌉 Swaying rope bridges over the lakes: cross quickly, linger in the middle and you'll fall in!
-🐾 Pets are here: take a cat, dog or bird along and fight ghosts together!
-🌿 Hide in bushes where ghosts can't see you; ghosts no longer spawn right next to you.
+🛡️ The shield cracks with every hit and shatters on the 5th shot.
+🔫 Every weapon has its own sound.
+🐊 The crocodile and the pets are now 3D!
+👻 Bosses have lively faces: angry when chasing, blinking when they rest.
+💥 Very fast firing now hits harder over a wider area.
+🎻 Orchestral music in Classic mode.
+🌉 Vehicles cross bridges smoothly; the robot's steps match the ground.
+🤖 The robot's punch lands on the target.

@@ -53,7 +53,7 @@ const hatalar = [];
 async function sayfaAc(dil = 'tr', secenek = {}) {
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...secenek });
   p.on('pageerror', (e) => hatalar.push(e.message));
-  await p.addInitScript((dil) => { localStorage.setItem('hayaletAvcilariDil', dil); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); }, dil);
+  await p.addInitScript((dil) => { window.GORSEL_HEPSI = true; /* YUK1: bu test bütün resimleri açılışta yükler */ localStorage.setItem('hayaletAvcilariDil', dil); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); }, dil);
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForTimeout(300);
@@ -68,7 +68,11 @@ function bossOlc(secenek) {
   const yakin = (d, i, r, g, b, tol) => Math.abs(d[i] - r) <= tol && Math.abs(d[i + 1] - g) <= tol && Math.abs(d[i + 2] - b) <= tol && d[i + 3] > 200;
   function ciz(s) {
     ctx.clearRect(0, 0, 200, 200);
-    drawGhost(ctx, { x: 100, y: 110, size: 40 * s, hp: 10, maxHp: 10, isBoss: true });
+    // Kod çiziminin renkleri ölçülür: ChatGPT boss resmi (gorsel.js) bu sınamada kapalı; Dünya Turu bossu zaten kodla çizilir
+    const resimler = typeof GORSEL === 'object' ? { ...GORSEL } : {};
+    if (typeof GORSEL === 'object') for (const k of Object.keys(GORSEL)) delete GORSEL[k];
+    drawGhost(ctx, { x: 100, y: 110, size: 40 * s, hp: 10, maxHp: 10, isBoss: true, __dogus: -1e9 }); // iniş animasyonu bitmiş boss (anim.js)
+    if (typeof GORSEL === 'object') Object.assign(GORSEL, resimler);
     const d = ctx.getImageData(0, 0, 200, 200).data;
     let tac = 0;
     for (let y = Math.floor(110 - 34 * s); y <= Math.ceil(110 - 22 * s); y++) {
@@ -137,7 +141,13 @@ const ulkeResimleri = (p, kodlar) => p.evaluate((kodlar) => {
   const out = [];
   for (const kod of kodlar) {
     game.level = ulkeKodla(kod).sira; buildWalls(); buildWaters(); buildHazards();
-    for (const o of [game.walls, game.waters, game.spikes, game.lavas].flat()) { const R = engelResmi(o); out.push(`${kod}/${o.tur}/${o.tema}:${R ? ozet(R.c.toDataURL()) : 'yok'}`); }
+    for (const o of [game.walls, game.waters, game.spikes, game.lavas].flat()) {
+      const R = engelResmi(o);
+      // LAV3a dağınık kenarlı obje resmi: kenar haritası küçültülmüş örneklemeden çıkar (Chromium resmi sayfadan sayfaya farklı
+      // ölçekte çözebiliyor); bu resimlerde yalnız "çizildi" karşılaştırılır (~ işareti)
+      const dag = (o.tur === 'obje1' || o.tur === 'obje2') && o.bicim && !o.bicim.duzenli && ENGEL.DAGINIK_RESIM.has(`ulke-${kod}-${o.tur === 'obje1' ? 1 : 2}`);
+      out.push(`${kod}/${o.tur}/${o.tema}${dag ? '~' : ''}:${R ? ozet(R.c.toDataURL()) : 'yok'}`);
+    }
   }
   online.mode = null; game.dunyaTuru = false; game.level = 1;
   return out;
@@ -246,7 +256,16 @@ try {
     assert.deepEqual([...CIZILEN_ULKELER].sort(), [...tumu.ulke].sort()); assert.deepEqual([...CIZILEN_AILELER].sort(), [...tumu.aile].sort());
   });
 
-  const kapsama = await p.evaluate(([aileler, ulkeler]) => {
+  // FIX5: TEM1'den (e8a90ba) beri Dünya Turu engelleri ChatGPT resmiyle çizilir (aile-<A>-duvar, ulke-<KOD>-1/2); kod ressamı
+  // yalnız resim yüklenemezse yedektir. Bu sınamanın ölçütleri kod ressamı için yazılmıştı ve resimli yolda eskidi
+  // (YUK1 9acfb4c ile bütün resimler yüklenince 661 "sorun"). Artık iki yol ayrı ölçülür:
+  //   resimsiz (kod yedeği): eski ölçüt aynen (çarpışma içi boyalı, biçim dışı saydam);
+  //   resimli: engel-bicim sınamasındaki kurallar — obje ve duvar resmi bilerek biçimin dışına taşar (FIXG1, FIXG2); obje
+  //   kutusu oyundaki gibi resme uydurulur (OBJ1 objeKutusuUydur); objede zemin gölgesi kutu kenarında sıfıra inen elipstir
+  //   (ANM2 01ef65b), "içi boş" iç elipste aranır; parçalı objede gölge tabanın ayak izindedir (cd65dcf), aranmaz.
+  const kapsamaOlc = ([aileler, ulkeler, resimli]) => {
+    const resimler = { ...GORSEL };
+    if (!resimli) for (const k of Object.keys(GORSEL)) delete GORSEL[k];
     const BOYUTLAR = [[80, 80], [180, 90], [90, 180], [180, 180]];
     const sorun = [], canliTurler = new Set(), canliTasan = [];
     // Canlı süsler (oyundaki gibi dünya koordinatında, iki ayrı anda) engelin dikdörtgeninin en çok 12 px dışına çıkar
@@ -267,13 +286,17 @@ try {
       if (!R || !R.c) { sorun.push(`${ad} resim yok`); return; }
       for (const n of R.canli || []) canliTurler.add(n.tur);
       canliDenetle(o, R, ad);
-      const c = R.c, s = c.width / o.w, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-      const alfa = (x, y) => d[(Math.min(c.height - 1, Math.floor(y * s)) * c.width + Math.min(c.width - 1, Math.floor(x * s))) * 4 + 3];
+      const c = R.c, pay = R.pay || { x: 0, y: 0 }, s = c.width / (o.w + 2 * pay.x), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      // ZUY1: su ve diken önbelleği paylı (kıyı süsü, kenar şeridi); örnekleme pay kadar kaydırılır (duvar ve obje payı da)
+      const alfa = (x, y) => d[(Math.min(c.height - 1, Math.floor((y + pay.y) * s)) * c.width + Math.min(c.width - 1, Math.floor((x + pay.x) * s))) * 4 + 3];
       let bos = null, tasan = null;
+      const obje = o.tur === 'obje1' || o.tur === 'obje2';
+      const parcali = resimli && obje && !!objeParcaHazir(`ulke-${o.tema}-${o.tur === 'obje1' ? 1 : 2}`);
       for (let y = 1; y < o.h; y += 2) for (let x = 1; x < o.w; x += 2) {
-        if (!bos && engelUzaklik(o.carpisma, x, y) < -2 && alfa(x, y) === 0) bos = `${x},${y}`;
+        const golgeDisi = resimli && obje && (parcali || ((x - o.w / 2) / (o.w / 2)) ** 2 + ((y - o.h / 2) / (o.h / 2)) ** 2 >= 0.94);
+        if (!bos && !golgeDisi && engelUzaklik(o.carpisma, x, y) < -2 && alfa(x, y) === 0) bos = `${x},${y}`;
         const dis = o.derinlik ? engelUzaklik(o.carpisma, x, y) : engelUzaklik(o.bicim, x, y);
-        if (!tasan && dis > o.pay + 3 && alfa(x, y) > 0) tasan = `${x},${y} (${dis.toFixed(1)} px)`;
+        if (!(resimli && (obje || o.tur === 'duvar')) && !tasan && dis > o.pay + 3 + (o.tur === 'su' ? 30 : 0) && alfa(x, y) > 0) tasan = `${x},${y} (${dis.toFixed(1)} px)`;
       }
       if (bos) sorun.push(`${ad} çarpışma içi boş: ${bos}`);
       if (tasan) sorun.push(`${ad} biçim dışı boyalı: ${tasan}`);
@@ -286,26 +309,45 @@ try {
       }
     }
     for (const kod of ulkeler) for (const tur of ['obje1', 'obje2']) for (const [w, h] of BOYUTLAR) {
-      denetle(engelOlustur({ x: 300, y: 200, w, h }, tur, kod, 5000 + w * 7 + h), `${kod}/${tur}/${w}x${h}`);
+      const kutu = { x: 300, y: 200, w, h };
+      if (resimli) objeKutusuUydur(kutu, tur, kod);
+      denetle(engelOlustur(kutu, tur, kod, 5000 + w * 7 + h), `${kod}/${tur}/${w}x${h}`);
     }
+    Object.assign(GORSEL, resimler);
     return { sorun, canliTurler: [...canliTurler], canliTasan };
-  }, [CIZILEN_AILELER, CIZILEN_ULKELER]);
+  };
+  const kapsama = await p.evaluate(kapsamaOlc, [CIZILEN_AILELER, CIZILEN_ULKELER, false]);
+  const kapsamaResimli = await p.evaluate(kapsamaOlc, [CIZILEN_AILELER, CIZILEN_ULKELER, true]);
   sina(`canlı süsler engelin dikdörtgeninde kalır (±12 px; ${kapsama.canliTasan.length} sorun)`, () => {
     assert.deepEqual(kapsama.canliTasan.slice(0, 6), [], kapsama.canliTasan.slice(0, 8).join(' | '));
   });
-  sina(`kapsama: çarpışma içi boyalı, biçim dışı saydam (${kapsama.sorun.length} sorun)`, () => {
+  sina(`kapsama (kod yedeği): çarpışma içi boyalı, biçim dışı saydam (${kapsama.sorun.length} sorun)`, () => {
     assert.deepEqual(kapsama.sorun.slice(0, 6), [], kapsama.sorun.slice(0, 8).join(' | '));
+  });
+  sina(`kapsama (resimli): çarpışma içi boyalı, obje/duvar dışında biçim dışı saydam (${kapsamaResimli.sorun.length} sorun)`, () => {
+    assert.deepEqual(kapsamaResimli.sorun.slice(0, 6), [], kapsamaResimli.sorun.slice(0, 8).join(' | '));
+  });
+  sina(`resimli yolda canlı süsler engelin dikdörtgeninde kalır (${kapsamaResimli.canliTasan.length} sorun)`, () => {
+    assert.deepEqual(kapsamaResimli.canliTasan.slice(0, 6), []);
   });
   const canliTanimli = await p.evaluate((turler) => turler.filter((t) => typeof (window.ENGEL_CANLI || {})[t] !== 'function'), kapsama.canliTurler);
   sina(`canlı katmanın türleri ENGEL_CANLI'da (${kapsama.canliTurler.join(', ') || 'yok'})`, () => { assert.deepEqual(canliTanimli, []); });
 
   const p2 = await sayfaAc();
+  // İkinci sayfa yeni açıldı: büyük ülke resimleri (ör. ulke-UA-1, ulke-SA-1) henüz inmemiş olabilir; inmeyen resim yedek görünümle
+  // çizilir ve özet farklı çıkar. Bütün resimler inene (ya da hata verene) kadar beklenir.
+  await p2.waitForFunction(() => typeof GORSEL === 'object' && Object.values(GORSEL).every((im) => im.complete), null, { timeout: 120000 });
+  // Isınma: ilk çizimde sus/şerit resimlerinin küçültme önbellekleri kurulur (ilk ve sonraki çizim pikselde ayrışabiliyor)
+  await ulkeResimleri(p2, CIZILEN_ULKELER);
   const [u1, u2] = await Promise.all([ulkeResimleri(p, CIZILEN_ULKELER), ulkeResimleri(p2, CIZILEN_ULKELER)]);
   await p2.close();
   sina(`iki sayfada ülke resimleri aynı (${u1.length} resim)`, () => {
     assert.ok(u1.length > 20 && !u1.some((x) => x.endsWith(':yok')));
-    assert.ok(u1.every((x) => { const [kod, , tema] = x.split(/[/:]/); return tema === kod || ['diken', 'lav'].includes(x.split('/')[1]); }), 'tema ülke kodu değil');
-    assert.deepEqual(u1, u2);
+    assert.ok(u1.every((x) => { const [kod, , tema] = x.split(/[/:]/); return tema.replace('~', '') === kod || ['diken', 'lav'].includes(x.split('/')[1]); }), 'tema ülke kodu değil');
+    // KOD1: sınır şeridi artık büyük aile-<A>-duvar resminin küçültülerek döşenmesi; iki sayfada görüntü aynı ama piksel
+    // örnekleme (resim küçültme) bire bir aynı çıkmayabiliyor. Sınırda yalnız "çizildi" karşılaştırılır, öbürlerinde özet.
+    const sade = (u) => u.map((x) => (x.split(/[/:]/)[1] === 'sinir' || x.split(':')[0].endsWith('~') ? x.split(':')[0] + ':var' : x));
+    assert.deepEqual(sade(u1), sade(u2));
   });
   const zemin = await p.evaluate((ulkeler) => ulkeler.map((kod) => {
     game.dunyaTuru = true; game.level = ulkeKodla(kod).sira;
@@ -346,12 +388,17 @@ try {
   });
 
   // KS duvarının çini kuşağı palet.kusak ile renklenir: Filistin'de kırmızı işleme, Türkiye'de mavi çini (Görev 10)
+  // FIX5: kuşak kod ressamının (yedek yol) işidir; TEM1'den (e8a90ba) beri duvar aile-KS-duvar resmiyle çizildiği için
+  // resimler yüklüyken ölçülen satırda kuşak yoktu (kırmızı 0,00, mavi 0,00). Ölçüm resimler kapalıyken yapılır. Ayrıca duvar
+  // önbelleği FIXG2'den (75e0512) beri paylıdır (uç kuleler taşabilsin); örnekleme pay kadar kaydırılır (ZUY1 kapsamadaki gibi).
   const kusak = await p.evaluate(() => ['PS', 'TR'].map((kod) => {
+    const resimler = { ...GORSEL }; for (const k of Object.keys(GORSEL)) delete GORSEL[k];
     const o = engelOlustur({ x: 300, y: 200, w: 180, h: 90 }, 'duvar', kod, 4321);
-    const R = engelResmi(o), c = R.c, s = c.width / o.w, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-    const g = o.bicim[0], y = Math.floor((g.y + g.h + 2.5) * s);
+    const R = engelResmi(o); Object.assign(GORSEL, resimler);
+    const c = R.c, pay = R.pay || { x: 0, y: 0 }, s = c.width / (o.w + 2 * pay.x), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    const g = o.bicim[0], y = Math.floor((g.y + g.h + 2.5 + pay.y) * s);
     let kirmizi = 0, mavi = 0, n = 0;
-    for (let x = Math.floor((g.x + 10) * s); x < (g.x + g.w - 10) * s; x += 2) {
+    for (let x = Math.floor((g.x + 10 + pay.x) * s); x < (g.x + g.w - 10 + pay.x) * s; x += 2) {
       const i = (y * c.width + x) * 4; n++;
       if (d[i] > 140 && d[i + 1] < 90 && d[i + 2] < 90) kirmizi++;
       if (d[i + 2] > 140 && d[i] < 90) mavi++;

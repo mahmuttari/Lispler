@@ -196,22 +196,22 @@ try {
   });
   await pa.close();
 
-  // ses dosyaları: 5 kademe × 3 sürüm dosyada, kayıtta ve ses katmanında
+  // ses dosyaları: 5 kademe × 10 sürüm (SES6; KLK2'de 3'tü) dosyada, kayıtta ve ses katmanında
   const ss = fs.readFileSync(path.join(WWW, 'ses-sentez.js'), 'utf8');
   const kayit = JSON.parse(fs.readFileSync(path.join(KOK, 'araclar', 'sfx-oyun-kayit.json'), 'utf8'));
-  await sina('(i) 15 ses: 5 kademe × 3 sürüm dosyada (1..30 KB), kayıtta istemle, SES_DOSYALARI/SES_HACIM/sentez yedeğinde', async () => {
+  await sina('(i) 50 ses: 5 kademe × 10 sürüm dosyada (1..30 KB), kayıtta istemle, SES_DOSYALARI/SES_HACIM/sentez yedeğinde', async () => {
     for (const ad of ['kalkanVurus1', 'kalkanVurus2', 'kalkanVurus3', 'kalkanVurus4', 'kalkanKirilma']) {
-      assert.ok(new RegExp(`${ad}: 3[,\\s]`).test(ss.slice(ss.indexOf('const SES_DOSYALARI'))), `${ad}: SES_DOSYALARI 3 sürüm`);
+      assert.ok(new RegExp(`${ad}: 10[,\\s]`).test(ss.slice(ss.indexOf('const SES_DOSYALARI'))), `${ad}: SES_DOSYALARI 10 sürüm`);
       assert.ok(new RegExp(`${ad}: 0\\.\\d+`).test(ss.slice(ss.indexOf('const SES_HACIM'))), `${ad}: SES_HACIM`);
       assert.ok(ss.includes(ad === 'kalkanKirilma' ? 'tanim("kalkanKirilma"' : 'tanim("kalkanVurus" + kd'), `${ad}: sentez yedeği`);
-      const e = kayit.sesler[ad]; assert.ok(e && e.surum_sayisi === 3, `${ad}: kayıt`);
+      const e = kayit.sesler[ad]; assert.ok(e && e.surum_sayisi === 10, `${ad}: kayıt`);
       const istemler = new Set();
-      for (let n = 1; n <= 3; n++) {
+      for (let n = 1; n <= 10; n++) {
         const f = path.join(WWW, 'sfx', 'oyun', `${ad}-${n}.m4a`); assert.ok(fs.existsSync(f), `dosya yok ${ad}-${n}`);
         const bt = fs.statSync(f).size; assert.ok(bt > 1000 && bt <= 30 * 1024, `${ad}-${n}: ${bt} bayt`);
         assert.ok(e.surumler[n - 1].istem); istemler.add(e.surumler[n - 1].istem);
       }
-      assert.equal(istemler.size, 3, `${ad}: istemler farklı olmalı`);
+      assert.equal(istemler.size, 10, `${ad}: istemler farklı olmalı`);
     }
   });
   await sina('(j) sayfa hatası yok', async () => { assert.deepEqual(hatalar, []); });

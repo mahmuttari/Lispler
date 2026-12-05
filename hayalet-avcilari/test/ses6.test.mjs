@@ -109,7 +109,7 @@ try {
       await audio.aracSesHazirla(tr.silah);
       await bek(150);
       audio.sesGunlugu = [];
-      for (let i = 0; i < 12; i++) { aracAtesSes(T, tr, 0.6); await bek(240); }
+      for (let i = 0; i < 12; i++) { aracAtesSes(T, tr, 0.6); await bek(300); } // 0,6 sn balon sesi MAKS_AYNI 3 sınırına takılmasın
       const log = audio.sesGunlugu.map((x) => ({ ad: x.ad, surum: x.surum, rate: x.rate }));
       audio.sesGunlugu = null;
       return { bindi, silah: tr.silah, yuklu: audio.sesDosyaSayisi(ses), log };

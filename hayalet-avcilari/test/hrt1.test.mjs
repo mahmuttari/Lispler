@@ -1321,7 +1321,7 @@ async function bolumD() {
   sina(`D4 zaman eklenmez: "bölüm temiz" → nextLevel perdeli ${Math.round(medyan(d4.a))} ms, perdesiz ${Math.round(medyan(d4.b))} ms, fark ${Math.round(medyan(d4.a) - medyan(d4.b))} ms (≤ 100; koşular ${d4.a.map(Math.round)} / ${d4.b.map(Math.round)})`, () => {
     assert.deepEqual(d4.pa, [1, 1, 1]); assert.deepEqual(d4.pb, [0, 0, 0]);
     // tek yönlü: perde süre EKLEMEMELİ (perdesiz koşu yük altında dalgalanır; perdeli koşunun kısa çıkması kusur değildir)
-    assert.ok(medyan(d4.a) - medyan(d4.b) <= 100, `fark ${medyan(d4.a) - medyan(d4.b)}`); assert.ok(Math.abs(medyan(d4.a) - 6500) <= 450, `perdeli geçiş ${medyan(d4.a)} ms (kutlama 2200 + kart 2800 + uçak 1500)`);
+    assert.ok(medyan(d4.a) - medyan(d4.b) <= 100, `fark ${medyan(d4.a) - medyan(d4.b)}`); assert.ok(Math.abs(medyan(d4.a) - 6800) <= 450, `perdeli geçiş ${medyan(d4.a)} ms (kutlama 2200 + kart 2800 + uçak 1500 + bölüm yüklemesi ~300)`);
   });
   await p.close();
 }

@@ -473,7 +473,8 @@ try {
     const nu = j.nodes.find((n) => n.name === 'namlu_ucu');
     assert.ok(Math.abs(nu.translation[0] - 38.3) < 0.01, `namlu_ucu ${nu.translation}`);
   });
-  const SESLER = { aracAtis: 3, aracVurus: 2, aracInfilak: 2, aracAlarm: 1, aracBin: 1, aracIn: 1, aracRolanti: 1, aracYuru: 1, aracPalet: 1, aracPaletB: 1 };
+  const SESLER = { aracAtis: 10, aracVurus: 10, aracInfilak: 6, // SES6: çeşitli atış sesleri
+    aracAlarm: 1, aracBin: 1, aracIn: 1, aracRolanti: 1, aracYuru: 1, aracPalet: 1, aracPaletB: 1 };
   sina('13) tank ses dosyaları (14 m4a; ARC3 palet döngüleri dahil) var, kayıtta ve SES_DOSYALARI\'nda tanımlı', () => {
     const kayit = JSON.parse(fs.readFileSync(path.join(KOK, 'araclar', 'sfx-oyun-kayit.json'), 'utf8'));
     const ses = fs.readFileSync(path.join(WWW, 'ses-sentez.js'), 'utf8');

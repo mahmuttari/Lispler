@@ -816,7 +816,7 @@
     const ad = gunKey && (FIRE_VARYANT[gunKey] || (SES_TARIFLERI[gunKey] ? gunKey : null));
     if (!ad) return Promise.resolve(false);
     if (!audio.ctx) { bekleyenSilah = ad; return Promise.resolve(false); } // ses bağlamı henüz yok (ilk dokunuştan önce): init sonrası yüklenir
-    return silahYukle(ad);
+    return SES_DOSYALARI.d[ad] ? silahYukle(ad) : tamYukle(ad).then(() => true); // SES6: genel kuyruktaki silah sesinin kalan sürümleri de
   };
   // SES6: araç silahı → kendi ses kümesi (tank topu tankTop; bilinmeyen silah eski aracAtis)
   const ARAC_SILAH_SES = { top: "tankTop", su: "atisSu", isik: "atisIsik", balon: "atisBalon", plazma: "atisPlazma", kure: "atisKure",
@@ -887,7 +887,7 @@
   audio.init = function () {
     const r = eskiInit();
     hazirligiBaslat();
-    if (bekleyenSilah && audio.ctx) { const s = bekleyenSilah; bekleyenSilah = null; silahYukle(s); }
+    if (bekleyenSilah && audio.ctx) { const s = bekleyenSilah; bekleyenSilah = null; if (SES_DOSYALARI.d[s]) silahYukle(s); else tamYukle(s); }
     return r;
   };
   audio.sesHazirMi = (ad) => !!tamponlar[ad];

@@ -53,8 +53,8 @@ ani vuruş ya da sessizlik olmayan parça.
 
 | # | Başlık | Style of Music | Durum |
 |---|---|---|---|
-| MN-1 | Hayalet Avcilari - MN1 | `calm artistic cinematic orchestral main menu theme, gentle intro with solo piano and harp, warm legato strings, soft French horn melody, celesta sparkles, magical and slightly mysterious but friendly and warm, dreamy storybook atmosphere, 84 BPM, steady gentle harp and pizzicato pulse, loopable, no big drums` | bekliyor |
-| MN-2 | Hayalet Avcilari - MN2 | `serene orchestral waltz for a family video game title screen, music-box celesta intro, flowing strings and solo flute melody, soft harp arpeggios, warm cello countermelody, tender and elegant, moonlit enchanted night mood, 3/4 time around 90 BPM, steady and loopable, no percussion hits` | bekliyor |
+| MN-1 | Hayalet Avcilari - MN1 | `calm artistic cinematic orchestral main menu theme, gentle intro with solo piano and harp, warm legato strings, soft French horn melody, celesta sparkles, magical and slightly mysterious but friendly and warm, dreamy storybook atmosphere, 84 BPM, steady gentle harp and pizzicato pulse, loopable, no big drums` | indirildi 5 Ara (çalınarak kaydedildi, işlendi: `792d3420`, 2:59) |
+| MN-2 | Hayalet Avcilari - MN2 | `serene orchestral waltz for a family video game title screen, music-box celesta intro, flowing strings and solo flute melody, soft harp arpeggios, warm cello countermelody, tender and elegant, moonlit enchanted night mood, 3/4 time around 90 BPM, steady and loopable, no percussion hits` | indirildi 5 Ara (çalınarak kaydedildi, işlendi: `3f20cba7`, 2:59) |
 
 **İndirdikten sonra (Mac, depo kökünden):** ikisi birlikte tek kayıt olarak işlenir:
 

@@ -1838,6 +1838,14 @@ I18N.zh = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 流动的熔岩、火焰和水；生动的小动物、精致烟花、全新音效。",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 按钮可拖动和缩放：右手与左手预设。",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 焕新的各国音乐、新菜单按钮和开场海报。",
+  // 3.28.3 sürüm notu
+  "⚡ Bölüm başlarken ve oynarken takılmalar azaldı.": "⚡ 关卡开始时和游戏中的卡顿减少了。",
+  "🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır.": "🎉 完成一个国家后会打开它的庆祝卡片。",
+  "🎵 Ana menüde neşeli orkestra müziği.": "🎵 主菜单加入欢快的管弦乐。",
+  "🥁 Türkiye'ye yeni horon müziği; menü, klasik oyun ve Türkiye müzikleri baştan sona çalar.": "🥁 土耳其新增霍伦舞曲；主菜单、经典模式和土耳其的音乐完整播放。",
+  "🤖 Botlar yanında sakin dolaşır, birbirine girmez, hedefe dönmeden ateş etmez.": "🤖 机器人伙伴在你身边从容移动，彼此不相撞，瞄准后才开火。",
+  "🔊 Atış sesleri daha çeşitli; tank atışı daha haşmetli.": "🔊 射击音效更丰富；坦克炮击更有气势。",
+  "🚤 Hovercraft'ın su topu ileri doğru atar; araç atışları daha net görünür.": "🚤 气垫船的水炮向前发射；载具射击更清晰。",
   // 3.28.2 sürüm notu
   "🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır.": "🛡️ 护盾每被击中一次就会裂开，第 5 发时碎裂四散。",
   "🔫 Her silahın kendi sesi var.": "🔫 每种武器都有自己的声音。",

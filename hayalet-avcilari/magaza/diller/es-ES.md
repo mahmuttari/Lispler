@@ -44,11 +44,10 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-🛡️ El escudo se agrieta con cada golpe y se hace añicos al 5.º disparo.
-🔫 Cada arma tiene su propio sonido.
-🐊 ¡El cocodrilo y las mascotas ahora son 3D!
-👻 Jefes con caras vivas: se enfadan al perseguir y parpadean al descansar.
-💥 Los disparos muy rápidos golpean más fuerte y en un área mayor.
-🎻 Música orquestal en el modo clásico.
-🌉 Los vehículos cruzan puentes con fluidez; el robot camina mejor.
-🤖 El puñetazo del robot cae sobre el objetivo.
+⚡ Menos tirones al empezar un nivel y al jugar.
+🎉 Al terminar un país se abre su tarjeta de celebración.
+🎵 Alegre música orquestal en el menú principal.
+🥁 Nueva música de horon para Turquía; la música del menú, del clásico y de Turquía suena completa.
+🤖 Los bots se mueven con calma, no chocan entre sí y apuntan antes de disparar.
+🔊 Sonidos de disparo más variados; el disparo del tanque es más imponente.
+🚤 El aerodeslizador dispara agua hacia delante; los disparos de vehículos se ven mejor.

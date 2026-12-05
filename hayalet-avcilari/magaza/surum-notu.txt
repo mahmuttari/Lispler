@@ -1,8 +1,7 @@
-🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır.
-🔫 Her silahın kendi sesi var.
-🐊 Timsah ve evcil hayvanlar 3D!
-👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar.
-💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler.
-🎻 Klasik oyunda orkestra müziği.
-🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur.
-🤖 Robotun yumruğu hedefe iner.
+⚡ Bölüm başlarken ve oynarken takılmalar azaldı.
+🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır.
+🎵 Ana menüde neşeli orkestra müziği.
+🥁 Türkiye'ye yeni horon müziği; menü, klasik oyun ve Türkiye müzikleri baştan sona çalar.
+🤖 Botlar yanında sakin dolaşır, birbirine girmez, hedefe dönmeden ateş etmez.
+🔊 Atış sesleri daha çeşitli; tank atışı daha haşmetli.
+🚤 Hovercraft'ın su topu ileri doğru atar; araç atışları daha net görünür.

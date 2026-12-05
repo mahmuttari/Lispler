@@ -1838,6 +1838,14 @@ I18N.es = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Lava, fuego y agua fluidos; criaturas vivas.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Mueve y ajusta los botones: modo diestro y zurdo.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 Música nueva, nuevos botones y póster de inicio.",
+  // 3.28.3 sürüm notu
+  "⚡ Bölüm başlarken ve oynarken takılmalar azaldı.": "⚡ Menos tirones al empezar un nivel y al jugar.",
+  "🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır.": "🎉 Al terminar un país se abre su tarjeta de celebración.",
+  "🎵 Ana menüde neşeli orkestra müziği.": "🎵 Alegre música orquestal en el menú principal.",
+  "🥁 Türkiye'ye yeni horon müziği; menü, klasik oyun ve Türkiye müzikleri baştan sona çalar.": "🥁 Nueva música de horon para Turquía; la música del menú, del clásico y de Turquía suena completa.",
+  "🤖 Botlar yanında sakin dolaşır, birbirine girmez, hedefe dönmeden ateş etmez.": "🤖 Los bots se mueven con calma, no chocan entre sí y apuntan antes de disparar.",
+  "🔊 Atış sesleri daha çeşitli; tank atışı daha haşmetli.": "🔊 Sonidos de disparo más variados; el disparo del tanque es más imponente.",
+  "🚤 Hovercraft'ın su topu ileri doğru atar; araç atışları daha net görünür.": "🚤 El aerodeslizador dispara agua hacia delante; los disparos de vehículos se ven mejor.",
   // 3.28.2 sürüm notu
   "🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır.": "🛡️ El escudo se agrieta con cada golpe y se hace añicos al 5.º disparo.",
   "🔫 Her silahın kendi sesi var.": "🔫 Cada arma tiene su propio sonido.",

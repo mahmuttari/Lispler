@@ -44,11 +44,10 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🛡️ The shield cracks with every hit and shatters on the 5th shot.
-🔫 Every weapon has its own sound.
-🐊 The crocodile and the pets are now 3D!
-👻 Bosses have lively faces: angry when chasing, blinking when they rest.
-💥 Very fast firing now hits harder over a wider area.
-🎻 Orchestral music in Classic mode.
-🌉 Vehicles cross bridges smoothly; the robot's steps match the ground.
-🤖 The robot's punch lands on the target.
+⚡ Less stutter when a level starts and while playing.
+🎉 Finish a country to open its celebration card.
+🎵 Cheerful orchestral music in the main menu.
+🥁 New horon music for Türkiye; menu, Classic and Türkiye music now play in full.
+🤖 Bots move calmly beside you, don't bump into each other and aim before firing.
+🔊 More varied shot sounds; the tank's shot is mightier.
+🚤 The hovercraft's water cannon fires forward; vehicle shots are easier to see.

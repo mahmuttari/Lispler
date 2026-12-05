@@ -604,7 +604,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.28.2";
+const APP_VERSION = "3.28.3";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -633,6 +633,39 @@ const UPDATE_NOTES = {
   // 3.28.2 (kullanıcı, 5 Aralık: "Robotun atışı kendi üstünde patlıyor"): YMR1 yumruk hedefe iner, VKM1 vakum güçlü hayaleti
   // temas mesafesine çekmez, zeplin balonu hayaleti zepline savurmaz (ATS1: 10 aracın atışı); 3.28.1 satırları da gösterilir.
   // Ekler (5 Aralık): KLK2 kalkan çatlar, SLS1 silah sesleri, HYV1 3D timsah/pet, BYZ1 boss yüzü, TPM3 tepme, KLM1 orkestra, KPR4/ROB2, UBT1 ülke botu aksesuarları
+  // 3.28.3 (kullanıcı, 5 Aralık: "sınamaları sen yap … gecikmeleri gör düzelt", "bitince yayınla", "A, Play'e sen yükle"): TAK2/BAS3 bölüm
+  // başı takılması, ULK2 kutlama kartı, MNM1 menü müziği, TRK1 horon ve MUZ2 tam parça (TR/MN/KL), BOT4/BOT5 sakin bot, SES6/TNK1 sesler,
+  // HVR1/ATS2 araç atışları; 3.28.2 satırları da gösterilir
+  "3.28.3": [
+    t("⚡ Bölüm başlarken ve oynarken takılmalar azaldı."),
+    t("🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır."),
+    t("🎵 Ana menüde neşeli orkestra müziği."),
+    t("🥁 Türkiye'ye yeni horon müziği; menü, klasik oyun ve Türkiye müzikleri baştan sona çalar."),
+    t("🤖 Botlar yanında sakin dolaşır, birbirine girmez, hedefe dönmeden ateş etmez."),
+    t("🔊 Atış sesleri daha çeşitli; tank atışı daha haşmetli."),
+    t("🚤 Hovercraft'ın su topu ileri doğru atar; araç atışları daha net görünür."),
+    t("🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır."),
+    t("🔫 Her silahın kendi sesi var."),
+    t("🐊 Timsah ve evcil hayvanlar 3D!"),
+    t("👻 Boss'ların yüzü canlı: kovalarken kızar, dururken göz kırpar."),
+    t("💥 Çok hızlı atışta vuruş güçlenir ve alanı genişler."),
+    t("🎻 Klasik oyunda orkestra müziği."),
+    t("🌍 Dünya Turu botları ülkesinin şapkası ve renkleriyle."),
+    t("🌉 Araçlar köprüden akıcı geçer; robot adımları yere oturur."),
+    t("🤖 Robotun yumruğu hedefe iner; vakum güçlü hayaleti üstüne çekmez."),
+    t("🧑‍🎤 Bütün avcılar ve 24 kostüm yepyeni 3D modellerle!"),
+    t("📱 3D açılmayan telefonlarda da avcılar yürür, döner, ateş eder."),
+    t("🎒 Jet çanta avcının sırtında; 3D açılmayan telefonlarda araçlar kendi modeliyle görünür."),
+    t("🏹 Güllu yayını gerçek bir yay gibi tutar."),
+    t("✨ Güç halkaları artık canlı ve hareketli."),
+    t("🚁 Timsah uçan araçtakini ısırmaz; araçlar köprü kenarına çıkmaz."),
+    t("⭐ Efsane silahlar daha güçlü; ikiz ve saçmalı silahlar dengelendi."),
+    t("🌪️ Kasırga boss'u tek seferde bitirmiyor; savaş daha adil."),
+    t("🎯 Dikey ekranda mermiler hedefi tam vurur."),
+    t("🚶 Daha doğal, sakin yürüyüş."),
+    t("🔊 Daha yumuşak altın ve vuruş sesleri."),
+    t("👀 Arkadaşın, taktığı silahla görünür."),
+  ],
   "3.28.2": [
     t("🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır."),
     t("🔫 Her silahın kendi sesi var."),

@@ -1838,6 +1838,14 @@ I18N.ar = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 حمم ونار وماء بانسيابية؛ مخلوقات حية، وأصوات جديدة.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 حرّك الأزرار وغيّر حجمها: إعداد لليد اليمنى واليسرى.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 موسيقى بلدان جديدة، وأزرار قائمة جديدة، وملصق افتتاحي.",
+  // 3.28.3 sürüm notu
+  "⚡ Bölüm başlarken ve oynarken takılmalar azaldı.": "⚡ تقطّع أقل عند بدء المرحلة وأثناء اللعب.",
+  "🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır.": "🎉 عند إنهاء كل دولة تظهر بطاقة الاحتفال الخاصة بها.",
+  "🎵 Ana menüde neşeli orkestra müziği.": "🎵 موسيقى أوركسترا مبهجة في القائمة الرئيسية.",
+  "🥁 Türkiye'ye yeni horon müziği; menü, klasik oyun ve Türkiye müzikleri baştan sona çalar.": "🥁 موسيقى هورون جديدة لتركيا؛ موسيقى القائمة واللعبة الكلاسيكية وتركيا تُعزف كاملة.",
+  "🤖 Botlar yanında sakin dolaşır, birbirine girmez, hedefe dönmeden ateş etmez.": "🤖 تتحرك الروبوتات المساعدة بهدوء بجانبك، ولا تتصادم، وتصوّب قبل الإطلاق.",
+  "🔊 Atış sesleri daha çeşitli; tank atışı daha haşmetli.": "🔊 أصوات إطلاق أكثر تنوعًا؛ وطلقة الدبابة أكثر هيبة.",
+  "🚤 Hovercraft'ın su topu ileri doğru atar; araç atışları daha net görünür.": "🚤 مدفع الماء في الحوامة يطلق إلى الأمام؛ وطلقات المركبات أوضح.",
   // 3.28.2 sürüm notu
   "🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır.": "🛡️ يتشقق الدرع مع كل إصابة ويتحطم متناثرًا عند الطلقة الخامسة.",
   "🔫 Her silahın kendi sesi var.": "🔫 لكل سلاح صوته الخاص.",

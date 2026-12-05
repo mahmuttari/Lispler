@@ -1838,6 +1838,14 @@ I18N.hi = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 बहता लावा, आग और पानी; जीवंत जीव, नाज़ुक आतिशबाज़ी, नई आवाज़ें।",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 बटन खिसकाएँ और आकार बदलें: दाएँ और बाएँ हाथ के प्रीसेट।",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 नया देशी संगीत, नए मेन्यू बटन और शुरुआती पोस्टर।",
+  // 3.28.3 sürüm notu
+  "⚡ Bölüm başlarken ve oynarken takılmalar azaldı.": "⚡ लेवल शुरू होते समय और खेलते समय अटकना कम हुआ।",
+  "🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır.": "🎉 कोई देश पूरा करने पर उसका जश्न कार्ड खुलता है।",
+  "🎵 Ana menüde neşeli orkestra müziği.": "🎵 मुख्य मेनू में खुशनुमा ऑर्केस्ट्रा संगीत।",
+  "🥁 Türkiye'ye yeni horon müziği; menü, klasik oyun ve Türkiye müzikleri baştan sona çalar.": "🥁 तुर्किये के लिए नया होरोन संगीत; मेनू, क्लासिक और तुर्किये का संगीत अब पूरा बजता है।",
+  "🤖 Botlar yanında sakin dolaşır, birbirine girmez, hedefe dönmeden ateş etmez.": "🤖 बॉट आपके पास शांति से चलते हैं, आपस में नहीं टकराते और निशाना साधकर ही फ़ायर करते हैं।",
+  "🔊 Atış sesleri daha çeşitli; tank atışı daha haşmetli.": "🔊 फ़ायरिंग की आवाज़ें ज़्यादा विविध; टैंक का वार और दमदार।",
+  "🚤 Hovercraft'ın su topu ileri doğru atar; araç atışları daha net görünür.": "🚤 होवरक्राफ़्ट की पानी की तोप आगे की ओर चलती है; वाहनों के वार साफ़ दिखते हैं।",
   // 3.28.2 sürüm notu
   "🛡️ Kalkan her vuruşta çatlar, 5. atışta parçalanıp saçılır.": "🛡️ ढाल हर वार पर दरकती है और 5वें वार पर टूटकर बिखर जाती है।",
   "🔫 Her silahın kendi sesi var.": "🔫 हर हथियार की अपनी आवाज़ है।",

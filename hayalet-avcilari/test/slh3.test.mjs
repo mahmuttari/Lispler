@@ -38,7 +38,7 @@ sina('12 FARKLI süper atış sesi: dosya var, kayıtta, süre ≤ 1,25 sn, boyu
     const o = kayit.sesler[ad].surumler[0].olcum;
     assert.ok(o.sure > 0.3 && o.sure <= 1.25, `${ad} süre=${o.sure}`);
     assert.ok(o.tepe >= 0.6 && o.tepe <= 0.78, `${ad} tepe=${o.tepe}`);
-    assert.ok(new RegExp(`\\b${ad}: 1\\b`).test(sesMetni), `SES_DOSYALARI ${ad}`);
+    assert.ok(new RegExp(`\\b${ad}: \\d+\\b`).test(sesMetni), `SES_DOSYALARI ${ad}`); // SES6: süper atışlar artık 10 sürüm
     assert.ok(new RegExp(`tanim\\("${ad}"`).test(sesMetni), `sentez yedeği ${ad}`);
     assert.ok(new RegExp(`\\b${ad}: [0-9.]+`).test(sesMetni), `SES_HACIM ${ad}`);
   }

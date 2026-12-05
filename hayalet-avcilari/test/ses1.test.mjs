@@ -65,6 +65,7 @@ try {
         createBufferSource() {
           return {
             buffer: null, loop: false, onended: null, durduruldu: false,
+            detune: { value: 0 }, playbackRate: { value: 1 }, // SES5/SES6: kaynak perdesi ve hızı sürüme göre ayarlanır
             connect(n) { this.hedef = n; return n; },
             start() { kayit.kaynaklar.push(this); },
             stop() { this.durduruldu = true; kayit.durdurulan++; },
@@ -79,6 +80,8 @@ try {
           };
           kayit.gainler.push(g); return g;
         },
+        // SES6: ana çıkışta sıkıştırıcı var (ses-sentez.js ana()); sahte düğüm yalnız bağlanır
+        createDynamicsCompressor() { const p = () => ({ value: 0, setValueAtTime(v) { this.value = v; } }); return { threshold: p(), knee: p(), ratio: p(), attack: p(), release: p(), connect(n) { this.hedef = n; return n; } }; },
         createStereoPanner() {
           const pn = { pan: { value: 0, setValueAtTime(v) { this.value = v; } }, connect(n) { this.hedef = n; return n; } };
           kayit.panlar.push(pn); return pn;

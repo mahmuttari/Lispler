@@ -7600,9 +7600,12 @@ function* startGameAdim(secenek, parcali) {
   havaKur(); // yarasalar ve fırtına bulutu (hava.js)
   if (typeof aracKur === "function") aracKur(); // ARC1: bölümde ~%25 tank (arac.js)
   yield;
-  yield* ilkCizimIsitAdim(); // TAK2: ilk oyun karesi senkron 3D pişirmesin
+  // BAS3: envanter simgesi (charIconUrl) 3D tuvali önizleme boyutuna getirir; TAK2 ısıtmasından SONRA olursa setSize bekleyen
+  // GL işini (ısıtmanın pişirmeleri) boşaltmak zorunda kalıyordu (yazılım GL'de 160-200 ms tek adım). Isıtmadan önce, kendi adımında.
   closeInventory();
   refreshInventoryButton();
+  yield;
+  yield* ilkCizimIsitAdim(); // TAK2: ilk oyun karesi senkron 3D pişirmesin
   if (typeof sureliDugmeGuncelle === "function") sureliDugmeGuncelle(); // önceki oyunun süre halkası kalmasın
   // Dünya Turu'nda önce ülkenin tanıtım satırı; bot bildirimi okunabilsin diye sonra gelir
   if (game.dunyaTuru && !game.turOrtadan) showToast(bolumBildirimi());
@@ -7622,6 +7625,7 @@ function* startGameAdim(secenek, parcali) {
 
   updateHUD();
   refreshWeaponBar();
+  yield; // BAS3: müzik başlatma (ses bağlamı, ilk parça) HUD kurulumuyla aynı adımda olmasın
   // Dünya Turu'nda ülkenin teaser'ı ve döngüsü (muzik.js). KLM1: klasik (düz) oyunda evrensel orkestra müziği "KL"
   // (4 sürüm, sırayla); ULKE_MUZIKLERI.KL yoksa (dosyalar gelmeden) eskisi gibi müziksiz.
   // KLM2 (5 Aralık 2026): düz oyun çevrimdışı HER ZAMAN yolculuk haritasıdır (yolculukAcik), game.yolculuk da hiç sıfırlanmaz;

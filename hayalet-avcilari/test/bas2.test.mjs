@@ -84,6 +84,11 @@ try {
   // ---- (3) soğuk başlangıç: sayfa yeni açıldı, ilk OYNA ----
   const p0 = await sayfaAc(b);
   const soguk = await p0.evaluate(async () => {
+    // BAS3: gerçek oyunda OYNA bir dokunuştur; belgenin yakalama dinleyicisi (game.js "ilk etkileşimde audio başlat") ses
+    // bağlamını tıklama görevinde açar, bölüm kurulumu başlamadan. Sınama da önce o tıklamayı yapar; yoksa AudioContext
+    // kurulumu (~100 ms) müzik adımına düşüyor, cihazda hiç olmayan bir gecikme ölçülüyordu.
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 300));
     startGameParcali();
     while (game._yukle) await new Promise((r) => setTimeout(r, 5));
     const o = game._yukleOlcum;

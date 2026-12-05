@@ -281,7 +281,8 @@ try {
   const kaynak = fs.readFileSync(path.join(WWW, 'totem.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   sina('10) totem.js kodunda Math.random yok', () => assert.ok(!/Math\.random/.test(kaynak)));
   const rnd = await p.evaluate(() => {
-    const P = __sahne({ toplam: 40 }); const eski = Math.random; let say = 0; Math.random = () => { say++; return 0.5; };
+    // SES6: bildirim sesinin sürümünü ve perdesini ses-sentez.js rastgele seçer (yalnız yerelde duyulur, eşzamanlamaya girmez); sayılmaz
+    const P = __sahne({ toplam: 40 }); const eski = Math.random; let say = 0; Math.random = () => { if (!/ses-sentez\.js/.test(new Error().stack || '')) say++; return 0.5; };
     game.walls = [{ x: P.x - 60, y: P.y - 60, w: 120, h: 120 }];
     totemKullan('ok'); totemKullan('kalkan'); totemKullan('simsek');
     const ctx = game.ctx;

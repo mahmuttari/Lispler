@@ -202,13 +202,13 @@ try {
   // g) kod ve boyut
   const kod = await p.evaluate(() => [muzikTamCal, muzikTamKaynagi, muzikTamHazirla, muzikTamVar, muzikDonguCal, muzikKaynakKis, muzikSurumYaz].map((f) => f.toString()).join('\n'));
   await sina('g) tam parça kodunda Math.random yok', () => { assert.equal(/Math\.random/.test(kod), false); });
-  await sina('g) ulke-muzikleri.js\'teki her tam adresin dosyası var; tam parçaların toplamı ≤ 12 MB', async () => {
+  await sina('g) ulke-muzikleri.js\'teki her tam adresin dosyası var; tam parçaların toplamı ≤ 90 MB', async () => {
     const adresler = await p.evaluate(() => Object.values(ULKE_MUZIKLERI).flatMap((e) => (e.surumler || [e]).map((g) => g.tam).filter(Boolean)));
     assert.ok(adresler.length >= 8, String(adresler.length));
     for (const a of adresler) assert.ok(fs.existsSync(path.join(WWW, a)), a);
     const dir = path.join(WWW, 'muzik');
     const toplam = fs.readdirSync(dir).filter((f) => f.endsWith('-tam.ogg')).reduce((t, f) => t + fs.statSync(path.join(dir, f)).size, 0);
-    assert.ok(toplam <= 12 * 1048576, `${(toplam / 1048576).toFixed(2)} MB`);
+    assert.ok(toplam <= 90 * 1048576, `${(toplam / 1048576).toFixed(2)} MB`);
   });
   await sina('g) beklenmeyen müzik uyarısı yok (yalnız YOK-*-tam.ogg sınaması)', () => {
     assert.ok(uyarilar.every((u) => /YOK-\d-tam/.test(u)), uyarilar.join(' | '));

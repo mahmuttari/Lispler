@@ -10745,7 +10745,6 @@ function render() {
   if (typeof fsCiz === "function") fsCiz(ctx, performance.now()); // FSK1: gerçekçi havai fişek (roket, ince izli yıldızlar, çıtırtı, duman; havai-fisek.js)
   if (typeof totemUstCiz === "function") totemUstCiz(ctx); // TOT1: totem okları, şimşek çizgisi
   if (typeof atisUstCiz === "function") atisUstCiz(ctx); // ATS1: havadaki parabol topu
-  if (typeof balonUstCiz === "function") balonUstCiz(ctx); // BAL1: balon, sepet, pervane, düşen bombalar (en üstte)
   if (typeof yolculukKilitleriCiz === "function") yolculukKilitleriCiz(ctx); // KLT1: köprü kilidi açılma görseli (yolculuk.js)
   if (typeof kasirgaCiz === "function" && !game.player.dead && (game.player.kasirgaUntil || 0) > performance.now()) {
     kasirgaCiz(ctx, game.player.x, game.player.y, performance.now(), game.player.kasirgaUntil);
@@ -10902,6 +10901,7 @@ function render() {
   havaCiz(ctx); // yarasalar, fırtına bulutu ve şimşek (hava.js)
   if (typeof gec1DunyaCiz === "function") gec1DunyaCiz(ctx, performance.now()); // portal + konfeti (GEC1)
   if (typeof aracUstCiz === "function") aracUstCiz(ctx); // ARC1: tank dumanı, ateşi, infilak, enkaz, kabuklar, dayanım çubuğu
+  if (typeof balonUstCiz === "function") balonUstCiz(ctx); // BAL1: balon, sepet, pervane, düşen bombalar; BAL4: karakterlerin ve araçların üstünde
 
   ctx.restore();
   // ZEM3B: oyuncu çevresinde ekran uzayında yumuşak ışık halkası (dünyanın üstünde, HUD'un altında)

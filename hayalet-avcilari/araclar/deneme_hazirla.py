@@ -176,6 +176,11 @@ shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-oto
 _t = open(_ix, encoding='utf-8').read()
 if 'deneme-oto.js' not in _t:
     open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="deneme-guc.js"></script>', '<script src="deneme-guc.js"></script>\n<script src="deneme-oto.js"></script>', 1))
+# Her şey açık + her bölümde araç (yalnız deneme; kullanıcı 5 Aralık 2026)
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-hepsi.js'), os.path.join(HEDEF, 'deneme-hepsi.js'))
+_t = open(_ix, encoding='utf-8').read()
+if 'deneme-hepsi.js' not in _t:
+    open(_ix, 'w', encoding='utf-8').write(_t.replace('<script src="deneme-guc.js"></script>', '<script src="deneme-guc.js"></script>\n<script src="deneme-hepsi.js"></script>', 1))
 # Tam işlev sınaması (yalnız deneme): sol üstte 🧪 Sına düğmesi; oyunun bütün işlevlerini sırayla dener, rapor paneli gösterir
 shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deneme-sinama.js'), os.path.join(HEDEF, 'deneme-sinama.js'))
 _t = open(_ix, encoding='utf-8').read()

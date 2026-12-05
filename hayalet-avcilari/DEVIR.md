@@ -1,5 +1,17 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 5 Aralık 2026 (bulut) — BAL4 + DNM-HEPSİ: balon karakterin üstünde saydamlaşır; denemede her şey açık, her bölümde araç
+
+- **BAL4 (oyun, dalda, YAYINLANMADI):** uçan balon karakterlerin altında çiziliyordu. `balonUstCiz` artık `aracUstCiz`'den
+  sonra (game.js draw sonu); balonun altında bir karakter (oyuncu, botlar, çevrimiçi oyuncular) varsa balon 0,25 sn'de
+  `BALON.ortuAlfa` = 0,55 saydamlığa iner, çıkınca geri döner (`balonAltindaKarakter`, balon.js). Ölçüm: altında 0,55, uzakta 1.
+- **DNM-HEPSİ (yalnız deneme, `araclar/deneme-hepsi.js`, www/ ve Play'e girmez):** kullanıcı "denemeye özel her bölüme bir araç,
+  bütün karakterler, güçler, silahlar açık". `aracKur` sarılır: her bölümde araç, tür bölüm sırasıyla döner (1 tank, 2 cip … 10 halı,
+  11 yine tank); yer bulunamazsa sıradaki tür. Bütün karakterler/kostümler/envanter silahları/petler, ikinci bot, +1 kalp,
+  yardımcı bot, balon açık; tek kullanımlık güçler her karakterde 9'da tutulur; totemler için her geliştirme en az 6 (toplam 24 =
+  en yüksek eşik), totem seviyeleri 5. 🧪 sınama sürerken (`__denemeSinamaCalisiyor`) ikisi de devre dışı.
+- Sınama: bal1, bal2, bal3, deneme-kayit, arc1 geçti; tarayıcıda 12 bölümde 12 araç, açılışlar doğrulandı.
+
 ## 5 Aralık 2026 (bulut) — MNM1: menü ekranlarına sakin orkestra müziği (kod hazır, Suno bekleniyor)
 - Kullanıcı: "Ekrana da bir müzik; sakin bir intro, sanatsal güzel bir orkestra müziği." `www/muzik.js` `menuMuzigiDenetle`:
   `ULKE_MUZIKLERI.MN` varsa oyun dışı ekranlarda (oyun ve oyun sonu ekranı hariç) çalar; showScreen, ilk dokunuş ve ses açma

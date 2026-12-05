@@ -38,6 +38,7 @@ const BALON = {
   adayEnCok: 48,    // hedef seçiminde en çok bu kadar aday hayalet
   yorunge: 120, yorungeHiz: 1.0, // hayalet yokken oyuncu çevresinde yörünge yarıçapı (px) ve açısal hız (rad/sn)
   yakin: 25,        // px: hedefe bu kadar yaklaşınca bomba bırakılır
+  ortuAlfa: 0.55,   // BAL4: altında karakter varken balonun saydamlığı (abartısız: balon yine açıkça görünür)
   aralikEnaz: 0.5,  // sn: ardışık bombalar arası en az süre
   hayaletYakin: 40, // px: bomba, menzil ve görüş içindeki bir hayalete en çok bu kadar uzağa düşer; yakın hayalet yoksa bırakılmaz
   hedefEnCok: 4,    // sn: aynı hedefe bu kadar sürede yetişilemezse o hayalet 3 sn kara listeye alınır
@@ -554,7 +555,21 @@ function balonZeminCiz(ctx) {
   }
 }
 
-// Balon, sepet, pervane ve düşen bombalar (her şeyin üstünde)
+// BAL4: balonun ekrandaki kutusu (gövde + sepet, ölçekli) ile bir karakterin gövde kutusu (ayak noktasından ~70 px yukarı)
+// kesişiyor mu. Karakterler: oyuncu, öbür oyuncular, botlar.
+function balonAltindaKarakter(bx, by, olcek, GW, GH, SH) {
+  const x0 = bx - GW / 2 * olcek, x1 = bx + GW / 2 * olcek;
+  const y0 = by + (-GH - SH * 0.55 + 10) * olcek, y1 = by + SH * 0.45 * olcek;
+  const ic = (c) => c && !c.dead && Number.isFinite(c.x) && Number.isFinite(c.y) &&
+    c.x + 22 > x0 && c.x - 22 < x1 && c.y + 8 > y0 && c.y - 70 < y1;
+  if (ic(game.player) || ic(game.bot) || ic(game.bot2)) return true;
+  if (typeof online !== "undefined" && online.mode && online.remotePlayers) {
+    for (const k in online.remotePlayers) if (ic(online.remotePlayers[k])) return true;
+  }
+  return false;
+}
+
+// Balon, sepet, pervane ve düşen bombalar (her şeyin üstünde; BAL4: karakterlerden sonra çizilir)
 function balonUstCiz(ctx) {
   const b = _balon;
   if (!b) return;
@@ -575,14 +590,23 @@ function balonUstCiz(ctx) {
   if (!yerde) return;
   const gG = gorsel("balon-govde"), gS = gorsel("balon-sepet"), gP = gorsel("balon-pervane");
   const bx = b.x, by = b.y - b.irtifa, yon = b.yon;
-  ctx.save();
-  ctx.globalAlpha *= b.alfa; // BAL3: giriş/çıkışta belirme ve solma
-  ctx.translate(bx, by);
-  ctx.scale(b.olcek, b.olcek); // BAL3: giriş/çıkışta büyüme ve küçülme (tutunma noktası etrafında; kutu hesabı aynı ölçüyle)
-  if (yon < 0) ctx.scale(-1, 1); // sola uçarken aynalanır
   // Sepet ve gövde, sepetin tutunma noktasından (üst orta) hafifçe sallanır
   const SW = 58, SH = gS ? SW * gS.naturalHeight / gS.naturalWidth : 54;
   const GW = 118, GH = gG ? GW * gG.naturalHeight / gG.naturalWidth : 150;
+  // BAL4 (5 Aralık 2026, kullanıcı: "uçan balonun altına karakter girince balon hafif saydamlaşsın, abartmadan; karakterin orada
+  // olduğu anlaşılsın"): balon artık karakterlerin üstünde çizilir (game.js draw sonu); altında bir karakter varsa 0,25 sn'de
+  // BALON.ortuAlfa'ya iner, çıkınca geri döner.
+  const ortu = balonAltindaKarakter(bx, by, b.olcek, GW, GH, SH);
+  const simdi = performance.now(), adim = Math.min(0.1, Math.max(0, (simdi - (b._ortuT || simdi)) / 1000));
+  b._ortuT = simdi;
+  const hedefA = ortu ? BALON.ortuAlfa : 1;
+  if (b.ortuA === undefined) b.ortuA = hedefA;
+  b.ortuA += Math.sign(hedefA - b.ortuA) * Math.min(Math.abs(hedefA - b.ortuA), adim * (1 - BALON.ortuAlfa) / 0.25);
+  ctx.save();
+  ctx.globalAlpha *= b.alfa * b.ortuA; // BAL3: giriş/çıkışta belirme ve solma; BAL4: altındaki karakter görünsün
+  ctx.translate(bx, by);
+  ctx.scale(b.olcek, b.olcek); // BAL3: giriş/çıkışta büyüme ve küçülme (tutunma noktası etrafında; kutu hesabı aynı ölçüyle)
+  if (yon < 0) ctx.scale(-1, 1); // sola uçarken aynalanır
   ctx.rotate(b.sallan);
   // gövde: sepetin üstünde; sepet gövdenin boynuna iplerle asılı
   if (gG) ctx.drawImage(gG, -GW / 2, -GH - SH * 0.55 + 10, GW, GH);

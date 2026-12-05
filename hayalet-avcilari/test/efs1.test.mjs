@@ -163,13 +163,13 @@ try {
     update(0.001, now); const s1 = hp();
     game.projectiles[0].x = g2.x; update(0.001, now + 10); const s2 = hp();
     game.projectiles[0].x = g3.x; update(0.001, now + 20); const s3 = hp();
-    return { s1, s2, s3, kaldi: game.projectiles.length };
+    return { s1, s2, s3, kaldi: game.projectiles.filter((q) => q.charKey !== 'bot').length }; // yardımcı botun kendi mermisi sayılmaz
   });
   sina('6) gökkuşağı ışını 3 hayaleti deler', () => {
     assert.ok(gok.s1[0] < 20, 'ilk hayalet vurulmadı: ' + JSON.stringify(gok));
     assert.ok(gok.s2[1] < 20, 'ikinci hayalet vurulmadı');
     assert.ok(gok.s3[2] < 20, 'üçüncü hayalet vurulmadı');
-    assert.equal(gok.kaldi, 0, 'üç vuruştan sonra mermi bitmeli');
+    assert.equal(gok.kaldi, 0, 'üç vuruştan sonra mermi bitmeli ' + JSON.stringify(gok));
   });
   await pg.close();
 

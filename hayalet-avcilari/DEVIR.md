@@ -1,5 +1,19 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 6 Aralık 2026 (yerel, 2. bilgisayar, 4. tur) — SLS2 atış sesleri, J1 sınama düzeltmeleri (NML2, ZMT2)
+- SLS2 (kullanıcı bildirimi + onayı "tutarlı alt kümeleri uygula"): silah başına 10 sürüm tınıca çok dağınıktı; `SES_SECIM`
+  (ses-sentez.js, tek sabit nesne: sfx4 onu ayrıştırır, Object.assign ile ekleme yapma) her sesi en yoğun tını kümesindeki 3–5
+  sürüme kısıtlar. Süreli sandık silahıyla atarken takılı silahın sesi çalıyordu: fireProjectile `game.player.gun || charKey`,
+  sandik.js süreli silahta `audio.silahHazirla`. test/sls2 7/7. ≥10 sürüm kuralına dönmek için ElevenLabs anahtarı (I5) gerekir.
+- oto1: `OTO_SURE_SN` (varsayılan 360), bölüm biterse erken çıkar; 16/16.
+- NML2: `UcAvci._test.modelSay` Meshy modeli yoksa null döner (yüklemeyi başlatır). nml1, slh1, uc8 modeli bekler (MSH5'ten beri kod
+  iskeleti yok). nml1'de "çizilen namlu ucu" karşılaştırması kare hızına bağlı: her kare 50 ms dt tavanındaysa ATLANDI yazar.
+- ZMT2: Windows Chrome tuvali GPU ya da yazılımla tarar (okuma zamanına göre); aynı komutlar farklı yumuşatma verir. zemt farkı ≤ binde
+  5 kabul eder; hrt1 B9 tuvali `willReadFrequently` ile yazılıma sabitler (aynı kipte tr = ar birebir). zemt'in "dörtte biri tek
+  karede" ölçütü parça bütçeden ucuzsa (burada 1 ms) "karede ≤ 6 ms"e döner. duman: yükleme evresi beklenir, yürüyüş oyun zamanıyla.
+- Hâlâ düşen (eski kodda da): engel-bicim, ulke-cizim, yap1 #10, glg1 (h). alti/cevrimici-akicilik emülatör ister (Java 8 var).
+- Play'e bir şey gönderilmedi, sürüm numarası değişmedi.
+
 ## 6 Aralık 2026 (yerel, 2. bilgisayar, 3. tur) — D6, E3–E9, F3, F7, G3, H2–H6, I1–I3 denetimi; NSN1, KLT1, DON5
 - 47 eşleşen sınama tek tek koşuldu: 45 geçti; düşenler bec1 (a4) ve slh1 (2 madde, MSH5 sonrası 2B yedek yok → J1).
 - NSN1: nişan halkası yalnız oyun karesinde gizleniyordu, bırakışta asılı kalıyordu (bec1 a4'ün ara sıra düşme kökü); pointerup/keyup

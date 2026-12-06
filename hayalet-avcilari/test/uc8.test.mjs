@@ -90,6 +90,8 @@ try {
   // c) Isınma sürerken yavaş kareler hafif kipe bile geçirmez; 20 sn sonra hafif kipe geçirir (3D kapanmaz, olay yok)
   const C = await sayfaAc(b, null);
   await C.p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 });
+  // NML2: MSH5'ten beri ısınma kuyruğu Meshy modeli gelmeden kurulmaz (avciModelHazir); önce model beklenir
+  await C.p.waitForFunction(() => !!window.UcAvci._test.modelSay('kinkin', 0, ''), null, { timeout: 30000 });
   const c = await C.p.evaluate(() => {
     let olay = 0;
     window.addEventListener('uc-avci-yavas', () => { olay++; });

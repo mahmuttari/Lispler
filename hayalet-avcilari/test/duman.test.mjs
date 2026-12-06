@@ -102,8 +102,15 @@ try {
         save.selectedCostume = save.selectedCostume || {}; save.selectedCostume[ck] = kos;
         save.unlockedCostumes = save.unlockedCostumes || {}; save.unlockedCostumes[ck] = [...new Set([0, kos, ...(save.unlockedCostumes[ck] || [])])];
         startGame(); game.player.invuln = 1e9; game.spawnTimer = 1e9; game.ghosts = [];
+        // NML2: TAK2'den beri bölüm başında yükleme evresi var (game._yukle; oyuncu yürümez). Yavaş makinede 450 ms'nin çoğunu
+        // yiyordu; yürüyüş yükleme bitince ölçülür (model gecikmesi 3,5 sn: ölçüm yine model gelmeden yapılır).
+        for (let i = 0; i < 60 && game._yukle; i++) await bekle(50);
         const x = game.player.x; game.inputDir.x = 1; game.inputDir.y = 0;
-        await bekle(450); game.inputDir.x = 0;
+        // NML2: 450 ms oyun zamanı (levelTimer) yürünür; yavaş makinede kareler 50 ms dt tavanında kalınca oyun zamanı duvar
+        // saatinden yavaş akar (450 ms duvar saatinde 8-15 px'de kalıyordu). Duvar saati üst sınırı 3 sn.
+        const lt0 = game.levelTimer || 0, t0 = performance.now();
+        while ((game.levelTimer || 0) - lt0 < 0.45 && performance.now() - t0 < 3000) await bekle(20);
+        game.inputDir.x = 0;
         out.push({ ck, kos, yol: Math.round(game.player.x - x), kosuyor: game.running });
       }
     }

@@ -249,6 +249,7 @@ async function yardimciKur(p) {
         for (const o of d.parcalar) { o.sahip = parcaKimlikleri.includes(o.parca); o.canli = !!canli; }
         d.acik = parcaKimlikleri.length; return d;
       },
+      ham(cv) { const v = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let b = ''; for (let i = 0; i < v.length; i += 8192) b += String.fromCharCode.apply(null, v.subarray(i, i + 8192)); return { w: cv.width, h: cv.height, d: btoa(b) }; },
       ozet(cv) { const v = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let h = 2166136261 >>> 0; for (let i = 0; i < v.length; i++) { h ^= v[i]; h = Math.imul(h, 16777619) >>> 0; } return h; },
       defterAc() { openDunyaTuru(); turSekmesi('defter'); return document.getElementById('tur-defter'); },
       kutu(sec) { const e = typeof sec === 'string' ? document.querySelector(sec) : sec; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, sag: r.right, alt: r.bottom, gorunur: getComputedStyle(e).display !== 'none' && r.width > 0 }; },
@@ -407,14 +408,16 @@ async function bolumB() {
     const q = gen === 390 ? p : await sayfaAc(gen, yuk, { dil });
     if (q !== p) await yardimciKur(q);
     const r = await q.evaluate(async () => {
-      const cv = document.createElement('canvas');
+      // ZMT2: tuval yazılım taramasına sabitlenir. Chrome aynı sayfada bile tuvali GPU ya da yazılımla tarayabilir; 2048 px harita
+      // resminin 359 px'e küçültülmesi ikisinde %12 farklı çıkar (ölçüldü). Aynı kipte tr ile ar birebir aynıdır.
+      const cv = document.createElement('canvas'); cv.getContext('2d', { willReadFrequently: true });
       haritaTuvalCiz(cv, haritaDurum(HRT.kayit([1, 2, 3, 4, 5, 6, 7, 20, 33, 50], { 1: 1 })), { en: 359, dpr: 1 });
-      const ozet = HRT.ozet(cv);
+      const ozet = HRT.ozet(cv), ham = HRT.ham(cv);
       HRT.kayit([1, 2, 3, 4, 5, 6, 7], { 1: 1, 2: 1 }); HRT.hepsiGoruldu();
       const el = HRT.defterAc(); await HRT.bekle(120);
       const h = el.querySelector('.defter-harita'), im = h.querySelector('.harita-silik'), f = h.querySelector('.defter-fener');
       const hk = HRT.kutu(h), dk = HRT.kutu(el), fk = HRT.kutu(f), tk = HRT.kutu(h.querySelector('canvas.harita-tuval'));
-      return { ozet, yon: getComputedStyle(h).direction, belgeYon: getComputedStyle(document.documentElement).direction, donusum: getComputedStyle(im).transform,
+      return { ozet, ham, yon: getComputedStyle(h).direction, belgeYon: getComputedStyle(document.documentElement).direction, donusum: getComputedStyle(im).transform,
         fenerSol: fk.x - hk.x, fenerSag: hk.sag - fk.sag, fenerAlt: hk.alt - fk.alt, fenerEn: fk.w / hk.w,
         tasma: document.documentElement.scrollWidth - document.documentElement.clientWidth, icte: hk.x >= dk.x - 1 && hk.sag <= dk.sag + 1, oran: hk.w / hk.h, tuvalUyar: Math.abs(tk.w - hk.w) <= 3 && Math.abs(tk.h - hk.h) <= 3, en: hk.w };
     });
@@ -423,9 +426,17 @@ async function bolumB() {
     if (EKRAN && gen !== 390) await q.screenshot({ path: path.join(EKRAN, `B10-defter-${gen}-${dil}.png`) });
     if (q !== p) await q.close();
   }
-  sina('B9 RTL: ar tuvali tr ile piksel piksel aynı; .defter-harita direction ltr; soluk resim aynalanmamış; fener bugünkü yerinde (satır sonu)', () => {
+  // ZMT2: fark çıkarsa tanı için farklı kanal değeri oranı ve en büyük fark yazılır (ölçüt birebir aynılıktır)
+  const b9 = (() => {
+    const a = ozetler.tr390 && ozetler.tr390.ham, b = ozetler.ar340 && ozetler.ar340.ham;
+    if (!a || !b || a.w !== b.w || a.h !== b.h) return { oran: 1, enBuyuk: 255, boy: [a && a.w, a && a.h, b && b.w, b && b.h] };
+    const x = Buffer.from(a.d, 'base64'), y = Buffer.from(b.d, 'base64'); let n = 0, m = 0;
+    for (let i = 0; i < x.length; i++) { const f = Math.abs(x[i] - y[i]); if (f) { n++; if (f > m) m = f; } }
+    return { oran: n / x.length, enBuyuk: m };
+  })();
+  sina(`B9 RTL: ar tuvali tr ile piksel piksel aynı (yazılım taraması; farklı kanal değeri binde ${(b9.oran * 1000).toFixed(2)}, en büyük fark ${b9.enBuyuk}); .defter-harita direction ltr; soluk resim aynalanmamış; fener bugünkü yerinde (satır sonu)`, () => {
     const tr = ozetler.tr390, ar = ozetler.ar340;
-    assert.equal(ar.belgeYon, 'rtl'); assert.equal(ar.ozet, tr.ozet, 'tuval farklı'); assert.equal(ar.yon, 'ltr'); assert.equal(tr.yon, 'ltr');
+    assert.equal(ar.belgeYon, 'rtl'); assert.equal(ar.ozet, tr.ozet, `tuval farklı: ${JSON.stringify(b9)}`); assert.equal(ar.yon, 'ltr'); assert.equal(tr.yon, 'ltr');
     assert.equal(ar.donusum, 'none'); assert.equal(tr.donusum, 'none');
     assert.ok(tr.fenerSag > 4 && tr.fenerSag < 9 && tr.fenerSol > 100, `tr fener sağda değil: sol ${tr.fenerSol} sağ ${tr.fenerSag}`);
     assert.ok(ar.fenerSol > 4 && ar.fenerSol < 9 && ar.fenerSag > 100, `ar fener solda değil: sol ${ar.fenerSol} sağ ${ar.fenerSag}`);

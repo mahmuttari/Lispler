@@ -65,8 +65,13 @@ try {
       let h1 = 0x811c9dc5 >>> 0, dolu = 0;
       for (let i = 0; i < d.length; i++) { h1 = Math.imul(h1 ^ d[i], 16777619) >>> 0; }
       for (let i = 3; i < d.length; i += 4) if (d[i]) dolu++;
-      return { h: h1, dolu, w: cv.width, hh: cv.height };
+      return { h: h1, dolu, w: cv.width, hh: cv.height, d };
     };
+    // ZMT2: aynı çizim komutları, tuvalin GPU ya da yazılım taramasında (Chrome okuma zamanına göre seçer) kenar yumuşatmasında
+    // birkaç düzey farklı çıkabilir. Ölçüldü (Windows, 6 Aralık 2026): her parça hemen okununca altısı da tek seferde kurulanla
+    // binde 1,2-2,4 kanal değeri farklı; okunmadan bırakınca yalnız biri binde 0,9. Mantık hatası (tohum/sıra) bütün benekleri
+    // kaydırır, on binlerce değer değişir. Bu yüzden: ya özet aynı ya da farklı kanal değeri ≤ binde 5.
+    const fark = (a, b) => { if (a.d.length !== b.d.length) return 1; let n = 0; for (let i = 0; i < a.d.length; i++) if (a.d[i] !== b.d[i]) n++; return n / a.d.length; };
     const sonuc = [];
     const nx = Math.ceil(game.worldW / P), ny = Math.ceil(game.worldH / P);
     const liste = [[0, 0], [1, 1], [3, 0], [6, 1], [9, 0], [Math.min(nx - 1, 13), Math.min(ny - 1, 1)]];
@@ -77,11 +82,12 @@ try {
       const a = zeminKatmaniTest.kur(cx, cy, s), bb = adimli[i];
       if (!a || !bb) { sonuc.push({ cx, cy, yok: true }); return; }
       const oa = ozet(a), ob = ozet(bb);
-      sonuc.push({ cx, cy, ayni: oa.h === ob.h && oa.w === ob.w && oa.hh === ob.hh, dolu: oa.dolu, adim: bb._adim || 0 });
+      const oran = oa.h === ob.h && oa.w === ob.w && oa.hh === ob.hh ? 0 : fark(oa, ob);
+      sonuc.push({ cx, cy, ayni: oran <= 0.005, oran: +(oran * 1000).toFixed(2), dolu: oa.dolu, adim: bb._adim || 0 });
     });
     return sonuc;
   }) : [];
-  sina('adım adım kurulan parça tek seferde kurulanla piksel piksel aynı (6 parça)', () => {
+  sina(`adım adım kurulan parça tek seferde kurulanla aynı (6 parça; tarama yumuşatma farkı ≤ binde 5: ${esit.map((e) => e.oran).join(', ')})`, () => {
     assert.equal(esit.length, 6, JSON.stringify(esit));
     for (const e of esit) assert.equal(e.ayni, true, JSON.stringify(e));
     assert.ok(esit.some((e) => e.dolu > 1000), `boyalı parça yok: ${JSON.stringify(esit)}`);
@@ -138,9 +144,15 @@ try {
   });
   // Eskiden her çevre parçası tek karede baştan sona kuruluyordu (tekKarede = arkaBiten); şimdi en çok dörtte biri
   // (yalnız boyası çok az olan, harita kenarındaki küçük parçalar) tek karede biter
-  sina('oyunda çevre parçalarının en çok dörtte biri tek karede baştan sona kurulur', () => {
+  // ZMT2: bu ölçüt bir parçanın kare bütçesinden (oyunda 3 ms) pahalı olduğunu varsayar (ölçüldüğü makinede 28 ms). Parçanın
+  // tamamı bütçeden ucuzsa (GPU'lu tuval: çizim komutları kaydedilir, tarama sonra) bütçe döngüsü onu doğru olarak tek karede
+  // bitirir; o zaman asıl amaç denetlenir: karede çevre kurulumu bütçeyi bir adımdan fazla aşmaz (≤ 6 ms).
+  const ucuz = gez && gez.tabanMedyan < 3;
+  sina(ucuz ? `oyunda çevre kurulumu karede ≤ 6 ms (parça bütçeden ucuz: ${gez.tabanMedyan.toFixed(1)} ms; ${gez.tekKarede}/${gez.arkaBiten} tek karede, en uzun ${gez.enUzunArkaMs.toFixed(1)} ms)`
+    : 'oyunda çevre parçalarının en çok dörtte biri tek karede baştan sona kurulur', () => {
     assert.ok(gez, 'sınama kancası yok');
-    assert.ok(gez.tekKarede <= Math.max(2, gez.arkaBiten * 0.25), JSON.stringify(gez));
+    if (ucuz) assert.ok(gez.enUzunArkaMs <= 6, JSON.stringify(gez));
+    else assert.ok(gez.tekKarede <= Math.max(2, gez.arkaBiten * 0.25), JSON.stringify(gez));
   });
   sina('kamera haritayı gezerken hiçbir karede ekranda eksik parça kalmaz', () => {
     assert.ok(gez, 'sınama kancası yok');

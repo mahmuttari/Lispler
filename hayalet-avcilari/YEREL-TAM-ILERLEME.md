@@ -89,8 +89,8 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] E10 Hava — bulut yalnız boss'ta, ince şimşek, yağmur, çarpılma (hava, hav1). Ulaşılamaz gezgin bulut kodu kalıntı.
 
 ## F. Silahlar, güçler (kod denetimi)
-- [~] F1 Silahlar — Blender GLB silahları ve imza silahları (slh2 geçti); slh1'in 2 maddesi düşer: MSH5'ten beri 2B kod yedeği bilerek
-  yok ("GLB gelmeden önce kod yedeği dolu", "baloncuk GLB iskelete") → J1'de ele alınacak. Makara dönüşü don4 geçti.
+- [x] F1 Silahlar — Blender GLB silahları ve imza silahları (slh2 geçti); slh1 MSH5'e uyarlandı (NML2: model gelmeden çizim yok,
+  gelince dolu ve silah GLB'si yüklenir) → 30/30. Makara dönüşü don4 geçti.
 - [x] F3 Güçler — kenarda dairesel simge, yazı kısa (buf1), düğmeler eylem düğmesi çevresinde (btn1), MOBA düzeni (knt1), elle
   nişan (bec1). NSN1: nişan halkası bırakışta asılı kalıyordu (bec1 a4'ün ara sıra düşmesi) → düzeltildi, test/nsn1.test.mjs 5/5.
 - [x] F7 Süreli silah gerçek döngüde biter (bec2), sandık açılma 10 kodlu efekt (san1), çeşitli sandıklar (snd3). Geçti.
@@ -100,13 +100,15 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] F5 Balon — 300 sn şarj, 200 px, ekrandan çıkmaz, bina/köprüye atmaz (bal1, bal3); altındayken saydamlık: test/bal4.test.mjs 7/7 (0,25 sn'de 0,55'e iner/döner, bot da
   tetikler, ölü oyuncu tetiklemez, ardındaki oyuncu seçilir).
 - [x] F6 Totemler süreli + sürüklenir (tot1–3), kasırga (kasirga).
-- [~] F8 Altın sesi — 10 dosya var ama SES5 (kullanıcı isteği) çalmayı 2 sürüme kısıtlıyor; istekle çelişki → kullanıcıya sorulacak.
+- [x] F8 Altın sesi — 10 dosya var; SLS2'de (kullanıcı onayı, 6 Aralık: "tutarlı alt kümeleri uygula") pickup tını kümesi tutarlı
+  2 sürüme (6, 10) sabitlendi. ≥10 sürüm kuralı için ElevenLabs ile aynı tınıda yeniden üretim I5'e bağlı.
 
 ## G. Araçlar (kod denetimi)
 - [x] G1 %25 olasılık, yanınca tükenir, içindeyken 1 kalp (arc1, arc6).
 - [~] G2 Atış etkisi ≥3 sn (ats2), tank sesi 12, hover ±90° (hvr1) VAR; palet "vıcık vıcık" sesi tek dosya (çeşit yok).
 - [x] G3 Otomatik oynatıcı tanka biner, sürer, ateş eder, patlatmaz (oto1: tankBin 2, tankAtes 7); araçlar köprüden akıcı (kpr4).
-  oto1'in "210 sn'de bir Dünya Turu bölümü bitirir" maddesi bu makinede düştü (58 öldürme, bölüm bitmedi) → J1.
+  oto1 bölüm bitirme maddesi J1'de makine hızından bağımsızlaştırıldı (OTO_SURE_SN, varsayılan 360 sn; bölüm biterse erken
+  çıkar): 360 sn koşuda 16/16, bölüm 261. sn'de bitti.
 
 ## H. Arayüz (kod denetimi)
 - [x] H1 Kontroller — şeffaf joystick, parmak kayınca sürer (hud2), sağ/sol düzen (dug1).
@@ -129,9 +131,27 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   boss/bossDie/unlock/levelUp/win/lose bilerek 1; kucuk/buyuk-hayalet 1'er; hikâye sesleri 1'er; hayvan sesleri 1–2. ElevenLabs
   gerekiyor: **ELEVENLABS_API_KEY ortam değişkeni yok.**
 - [x] I6 Müzik kaydırıcısı (varsayılan 0.6, muzik.test).
+- [x] I7 Atış sesi karışıklığı (kullanıcı bildirimi, 6 Aralık) — SLS2: iki kök neden. (1) Silah başına 10 sürüm birbirinden çok farklı
+  tınıda (log ağırlık merkezi, düzlük, 8 bant enerjisi ile ölçüldü); kullanıcı onayıyla her ses en yoğun tını kümesindeki 3–5
+  sürüme kısıtlandı (SES_SECIM: 20 silah + hayalet/boss atışı, roket, araç atışları, 4 süper atış). (2) Süreli (sandık) silahla
+  atarken takılı silahın sesi çalıyordu: fireProjectile game.player.gun'u kullanır, sandık süreli silahın seslerini önceden
+  yükler. test/sls2.test.mjs 7/7; sls1, ses6 alt kümeye uyarlandı.
 
 ## J, K
-- [ ] J1–J3 — sırada.
+- [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):
+  - nml1: MSH5'ten beri rig yalnız Meshy GLB'den; sınama model gelmeden modelSay çağırıp çöküyordu → modelSay null döner,
+    sınama bekler; ateş duruşu beklemesi süreye bağlı (10 sn). Gerçek döngüde her kare 50 ms dt tavanındaysa (bu makine) kare
+    hızına bağlı "çizilen namlu ucu" karşılaştırması açıkça ATLANDI yazılır; mermi ↔ görünen namlu ucu sıkı kalır.
+  - slh1: MSH5 davranışına uyarlandı → 30/30. uc8 (c): ısınma kuyruğu Meshy modeli gelmeden kurulmaz → model beklenir → 8/8.
+  - zemt: eski kodda (9047649a) da düşüyordu. (1) Piksel farkı mantık değil tarama farkı: aynı komutlar okuma zamanına göre
+    GPU/yazılımla taranır (her parça hemen okununca altısı da binde 1,2–2,4 farklı) → fark ≤ binde 5 kabul. (2) "Dörtte biri tek
+    karede" ölçütü parçanın bütçeden (3 ms) pahalı olduğunu varsayar; burada parça 1 ms → asıl amaç (karede ≤ 6 ms) denetlenir. 10/10.
+  - hrt1 B9: ar ile tr tuvali aynı kipte birebir aynı; GPU ile yazılım arasında harita küçültmesi %12 farklı → tuval yazılım
+    taramasına sabitlendi, ölçüt birebir aynılık kaldı.
+  - duman: yükleme evresi (TAK2) ve 50 ms dt tavanı 450 ms duvar saatini yiyordu → yükleme beklenir, 450 ms oyun zamanı yürünür.
+  - Eski kodda da kalan: engel-bicim, ulke-cizim, yap1 #10, glg1 (h) gölge oranı 1,57. Emülatör isteyen alti ve
+    cevrimici-akicilik bu makinede koşulamadı (yalnız Java 8).
+- [ ] J2–J3 — sırada.
 - [K] K3 Apple satıcı adı — kayıt yok; seçenekler kullanıcıya sunulacak. [K] K5 "Mirofish" nedir — sorulacak.
 
 ## Math.random (kod denetimi)

@@ -349,6 +349,10 @@
           const m = n.nodeValue.trim();
           if (!m || !turkce.test(m) || adlar.has(m) || /\d/.test(m)) continue; // sayılı metin çalışma anında üretilir (anahtarı {yer tutucu}lu)
           if (Object.keys(I18N.en).some((q) => q === m || q.endsWith(" " + m))) continue; // simge düğmelerinde emoji ayrılmış olabilir: anahtar var, canlı sayfada çevrilir
+          // TIS12 (6 Ara 17:05 raporu): çalışma anında yazılan başlıklar emoji + anahtar biçiminde ("🧑‍🤝‍🧑 Yol arkadaşları");
+          // baştaki harf olmayan önek atılıp anahtar aranır (t() ile yazılmışlar, canlı sayfada çevrilir)
+          const oz = m.replace(/^[^\p{L}]+/u, "");
+          if (oz !== m && Object.prototype.hasOwnProperty.call(I18N.en, oz)) continue;
           kalan.push(m);
         }
         const bosBaslik = hepsi("[data-i18n-html]", k).filter((e) => !e.innerHTML.trim()).length;
@@ -960,7 +964,10 @@
   M("Dünya Turu oyunu: seçilen ülkeden başlar; 1, 2, 10, 26, 51. ülkeler yüklenir ve oynanır", async (c) => {
     kayitSifirla(); save.dunyaTuru.acik = 51;
     openDunyaTuru(); turUlkeSec(4); tikla(sec("#tur-basla"));
-    dogru(game.running && game.dunyaTuru, "Başla turu başlatmadı"); esit(game.level, 4, "seçilen ülkenin bölümü"); esit(turUlkesi().sira, 4, "turUlkesi");
+    // TIS12: ▶ Başla oyunu kare kare yükler (TAK4, startGameParcali); yükleme bitmeden denetlemek hem bu maddeyi düşürüyor
+    // hem de süren yükleme sonraki maddenin sahnesini eziyordu (6 Ara 17:05 raporu, #40 ve #41)
+    await kosul(() => game.running && game.dunyaTuru && !game._yukle, 20000, 50);
+    dogru(game.running && game.dunyaTuru && !game._yukle, "Başla turu başlatmadı"); esit(game.level, 4, "seçilen ülkenin bölümü"); esit(turUlkesi().sira, 4, "turUlkesi");
     game.paused = true; game.player.invuln = 1e9;
     const notlar = [];
     for (const n of [1, 2, 10, 26, 51]) {

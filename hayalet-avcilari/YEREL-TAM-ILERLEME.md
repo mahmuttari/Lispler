@@ -147,6 +147,12 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   bütün efektler ortak son sınırlayıcıdan (sıkıştırıcı −6 dB 20:1 + yumuşak tavan ≤0,92) çıkar. test/vse1.test.mjs 9/9; ses,
   ses1–3, ses6, ses-sentez, sfx2–4, sls1–2, hikaye-ses geçti. Deneme sayfası (bu hesap, NDdQxYtSfSb1hZzeGPdaCF) kullanıcı onayıyla 8966a30d paketine güncellendi:
   sürüm 1796576044-633b, 474 dosya; 103 eski müzik + yatik-deneme.js + 12 kart resmi kaldırıldı.
+- [x] TIS12 Deneme sayfası 🧪 raporu (6 Ara 17:05, 42/47): üç ❌ de sınama düzeneğindendi. #8 Çeviri: hikâye defterinin
+  çalışma anında yazılan "🧑‍🤝‍🧑 Yol arkadaşları" / "🎁 Hatıralar" başlıkları (t() ile, anahtar 5 dilde var) emoji öneki yüzünden
+  çevrilmemiş sayılıyordu → baştaki harf olmayan önek atılıp anahtar aranır. #40 Dünya Turu oyunu: ▶ Başla TAK4'ten beri kare kare
+  yüklüyor (startGameParcali); madde beklemeden denetliyordu → kosul ile _yukle bitişi beklenir. #41 bölüm sonu: #40'tan süren
+  yükleme #41'in sahnesini eziyordu (yerelde yeniden üretildi: gec1 hiç başlamadı); #40 düzelince kutlama → uçak → 3. ülke geçti.
+  test/tis12.test.mjs 3/3; Playwright'ta "Dünya Turu|Çeviri" maddeleri 4/4. Oyun kodu değişmedi.
 
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):

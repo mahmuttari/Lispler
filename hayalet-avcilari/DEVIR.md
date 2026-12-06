@@ -10,6 +10,9 @@
 - test/vse1 9/9. Deneme sayfası https://claude.ai/artifact/NDdQxYtSfSb1hZzeGPdaCF (bu
   hesabınki; 5 Aralık sürüm 185'li sayfa bulut hesabında, buradan görünmüyor) 8966a30d paketine güncellendi: sürüm 1796576044-633b, 474
   dosya, 7 parçada (çağrı başına ≤64 MiB → en çok 4 görsel paketi). Play'e bir şey gönderilmedi.
+- TIS12 (🧪 raporu 17:05, 42/47): üç ❌ sınama düzeneğindendi, oyun kodu değişmedi. araclar/deneme-sinama.js: #8 emoji önekli
+  başlık anahtarı bulunur; #40 ▶ Başla'dan sonra `kosul(... !game._yukle)` beklenir (süren parçalı yükleme #41'i eziyordu).
+  test/tis12 3/3. Deneme sayfasına yalnız deneme-sinama.js yeniden yüklendi.
 - engel-bicim sınaması `--disable-accelerated-2d-canvas` ile açılır (iki sayfa karşılaştırmaları geçti; "kayarak yürüme" hâlâ düşer).
 
 ## 6 Aralık 2026 (yerel, 2. bilgisayar, 4. tur) — SLS2 atış sesleri, J1 sınama düzeltmeleri (NML2, ZMT2)

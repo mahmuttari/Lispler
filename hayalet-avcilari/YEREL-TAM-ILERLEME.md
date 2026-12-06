@@ -189,6 +189,17 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   test/kyt2 7/7, kurallar.test.mjs'e kayitlar testleri eklendi (emülatör Java 21 ister, makinede Java 8: çalıştırılamadı).
   Gizlilik: oyuncuların tanı kayıtları toplanıyor; gizlilik politikası ve Play Veri güvenliği formunda "Uygulama etkinliği /
   tanılama (kilitlenme kayıtları, tanılama)" beyan edilmeli (kullanıcıya bildirildi).
+- [x] MRK1 (kullanıcı: "3 bölümde bir market bulalım haritada orada geliştirme ve silah cephane satın alınabilsin"): www/market.js.
+  3., 6., 9. … bölümde haritanın girilebilir evi (EV2 yerleşimi aynen) market olur: cephesinde kapının üstünde "🛒 MARKET" tabelası,
+  yaklaşınca bir kez ipucu, kapıda 0,5 sn durunca menü mağazası oyunun üstünde açılır (yalnız Güçler, Cephane, Silahlar; fiyatlar
+  aynı, denge değişmedi). Bu oyunda toplanan para da harcanır: açılışta oyun içi para kasaya emanet, kapanışta harcanmayanı geri
+  döner (harcama önce oyun içi paradan). Tek kişilikte oyun duraklar; çevrimiçinde durmaz, marketteyken avcı görünmez ve hasar almaz.
+  Alınan geliştirme o anki oyuna fark kadar yansır, silah kuşanılınca hemen geçer, cephane çubuğu yenilenir. Kapıdan uzaklaşıp
+  dönünce yeniden girilir; o bölümde evin ganimeti yok. Geri tuşu marketi kapatır; oyun biterken market açıksa önce kapanır.
+  Sarılanlar: yolculukEvKur, _evGuncelle, evCiz, goToMenu, endGame, quitToMenu, startGame (mevcut kod değişmedi). 5 dilde çeviri.
+  test/mrk1 6/6; bas2 düzen özetine market işareti çalışma anı alanı olarak eklendi (8/8). ev1, snd1, snd3, san1, kyt1/2, oyn1 geçer.
+  hrt1 (D5/D13/D15) ve tot3 (7: Math.random) market olmadan da başarısız (önceden var olan, dokunulmadı). Çevrimiçi istemcide
+  market elle denenmedi. Ev yerleşemeyen haritada (görsel kaydı yoksa) market de çıkmaz.
 - [x] SLS4 (kullanıcı: "altın toplama efekti çok kötü daha güzel bir ses belirleyip tonu ile çeşitlendirelim, bot atış sesi de
   öyle"): ElevenLabs'ın 10 altın kaydı birbirinden çok farklıydı (pickup 6 ve 10 sırayla çalıyordu). Botun atışının kendi sesi yok;
   duyulan, bot mermisi hayalete değince çalan hit sesiydi (hit 1/3/4: üç ayrı çalgı). araclar/ses_uret_altin_vurus.py iki temiz

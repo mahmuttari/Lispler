@@ -1931,4 +1931,9 @@ I18N.zh = {
   // GWB1: web sitesinde Google girişi
   "Tarayıcı giriş penceresini engelledi; açılır pencerelere izin verip yeniden dene": "浏览器拦截了登录窗口；请允许弹出窗口后重试",
   "Google ile giriş bu sitede henüz açık değil": "本网站暂不支持 Google 登录",
+  "🛒 MARKET": "🛒 商店",
+  "🛒 Market burada! Kapıya gel, alışveriş yap.": "🛒 这里有商店！走到门口去购物。",
+  "🛒 Market — bu oyunda topladığın para da sayılır": "🛒 商店——本局收集的金币也可使用",
+  "Çevrimiçi oyun durmaz; markette hayaletler sana dokunamaz.": "在线游戏不会暂停；在商店里幽灵碰不到你。",
+  "▶ Oyuna dön": "▶ 返回游戏",
 };

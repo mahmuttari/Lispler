@@ -1931,4 +1931,9 @@ I18N.en = {
   // GWB1: web sitesinde Google girişi
   "Tarayıcı giriş penceresini engelledi; açılır pencerelere izin verip yeniden dene": "The browser blocked the sign-in window; allow pop-ups and try again",
   "Google ile giriş bu sitede henüz açık değil": "Google sign-in is not available on this site yet",
+  "🛒 MARKET": "🛒 SHOP",
+  "🛒 Market burada! Kapıya gel, alışveriş yap.": "🛒 A shop is here! Come to the door to buy.",
+  "🛒 Market — bu oyunda topladığın para da sayılır": "🛒 Shop — coins collected this game count too",
+  "Çevrimiçi oyun durmaz; markette hayaletler sana dokunamaz.": "The online game keeps going; ghosts can't touch you in the shop.",
+  "▶ Oyuna dön": "▶ Back to game",
 };

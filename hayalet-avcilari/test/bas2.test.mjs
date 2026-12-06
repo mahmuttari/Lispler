@@ -45,7 +45,8 @@ const OZET = `
       // çizim önbellekleri (_gecitYol, kıyı yolları, süs, şerit, desen; yolculukGecitOnHazirla) de yükleme karelerinde
       // kurulabilir; düzen alanları _gecitEgri/_gecitDilimler/_gecitDusmeler sınanmaya devam eder.
       // Canlı animasyon ayar önbelleği _caCfg (canli-anim.js) ve donatı sallanma evresi _faz/_hz (yolculuk.js, konumdan türer) da ilk çizimde yazılır.
-      if (typeof k === 'string' && (/^_(resim|olcek|isinma|onbellek|tuval|cizim|solma|sesVerildi|anim|komsu|dalgalar|dogumAn|caCfg|balik)/.test(k) || k === '_faz' || k === '_hz' || k === '_tv' || k === '_tvIm' || /^_gecit(Yol|SolBank|SagBank|Orta|Sus|On|OnBitti|Serit|Grad|GradAnahtar|NehirDesen)$/.test(k))) return undefined;
+      // MRK1: 3 bölümde bir ev markettir (market.js evi yerleştirdikten sonra işaretler); yerleşim aynı kalır, işaretler düzen değildir.
+      if (typeof k === 'string' && (/^_(resim|olcek|isinma|onbellek|tuval|cizim|solma|sesVerildi|anim|komsu|dalgalar|dogumAn|caCfg|balik|market)/.test(k) || k === 'market' || k === '_faz' || k === '_hz' || k === '_tv' || k === '_tvIm' || /^_gecit(Yol|SolBank|SagBank|Orta|Sus|On|OnBitti|Serit|Grad|GradAnahtar|NehirDesen)$/.test(k))) return undefined;
       if (v && typeof v === 'object') {
         if (typeof HTMLElement !== 'undefined' && (v instanceof HTMLElement || v instanceof Node)) return undefined;
         if (v instanceof Map) return [...v];

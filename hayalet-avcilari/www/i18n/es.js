@@ -1931,4 +1931,9 @@ I18N.es = {
   // GWB1: web sitesinde Google girişi
   "Tarayıcı giriş penceresini engelledi; açılır pencerelere izin verip yeniden dene": "El navegador bloqueó la ventana de inicio de sesión; permite las ventanas emergentes e inténtalo de nuevo",
   "Google ile giriş bu sitede henüz açık değil": "El inicio de sesión con Google aún no está disponible en este sitio",
+  "🛒 MARKET": "🛒 TIENDA",
+  "🛒 Market burada! Kapıya gel, alışveriş yap.": "🛒 ¡Hay una tienda aquí! Ve a la puerta para comprar.",
+  "🛒 Market — bu oyunda topladığın para da sayılır": "🛒 Tienda — también cuentan las monedas de esta partida",
+  "Çevrimiçi oyun durmaz; markette hayaletler sana dokunamaz.": "La partida en línea sigue; en la tienda los fantasmas no te tocan.",
+  "▶ Oyuna dön": "▶ Volver al juego",
 };

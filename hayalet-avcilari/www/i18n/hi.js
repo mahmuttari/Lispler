@@ -1931,4 +1931,9 @@ I18N.hi = {
   // GWB1: web sitesinde Google girişi
   "Tarayıcı giriş penceresini engelledi; açılır pencerelere izin verip yeniden dene": "ब्राउज़र ने साइन-इन विंडो रोक दी; पॉप-अप की अनुमति दें और फिर से कोशिश करें",
   "Google ile giriş bu sitede henüz açık değil": "इस साइट पर Google साइन-इन अभी उपलब्ध नहीं है",
+  "🛒 MARKET": "🛒 दुकान",
+  "🛒 Market burada! Kapıya gel, alışveriş yap.": "🛒 यहाँ दुकान है! खरीदारी के लिए दरवाज़े पर आओ।",
+  "🛒 Market — bu oyunda topladığın para da sayılır": "🛒 दुकान — इस खेल में जमा किए सिक्के भी गिने जाते हैं",
+  "Çevrimiçi oyun durmaz; markette hayaletler sana dokunamaz.": "ऑनलाइन खेल नहीं रुकता; दुकान में भूत तुम्हें छू नहीं सकते।",
+  "▶ Oyuna dön": "▶ खेल पर लौटो",
 };

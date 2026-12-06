@@ -23,6 +23,7 @@
 - KYT2: sorunlu oturumların kayıtları Firebase'e gider (`kayitlar/{uid}/{oturum}/pN`, yalnız yazılır). Oyuncu sorunlarını okumak için
   `node araclar/kayit_oku.mjs --ozet` sonra ayrıntı (`--hata`, `--ara`, `--gun`); eskileri `--temizle 30 --evet`. Gizlilik politikası /
   Play Veri güvenliği tanılama beyanı yapılmalı.
+- MRK1: 3 bölümde bir ev = market (`www/market.js`, `MARKET.aralik`); menü mağazasını oyun içinde açar, oyun içi para emanet.
 - SLS4: altın (pickup-11) ve vuruş (hit-11) sesleri üretilmiş tek ses + perde; üretici `araclar/ses_uret_altin_vurus.py`.
 - oyundar.net: dal push'u `hayalet-avcilari/www/*` değiştirdiyse Cloudflare Workers Builds ~4 dk'da siteye yükler
   (https://oyundar.net/hayalet-avcilari/). Durum: Cloudflare API builds/workers/<tag>/builds.

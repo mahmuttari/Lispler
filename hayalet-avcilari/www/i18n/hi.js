@@ -1925,6 +1925,8 @@ I18N.hi = {
   "Güdümlü küre: hayaleti kendisi bulur": "खोजी गोला: भूत को खुद ढूँढता है",
   // KYT1: oyun içi kayıt penceresi
   "📋 Kayıtlar": "📋 लॉग",
+  "🐢 Az önce takıldı": "🐢 अभी अटका",
+  "🐢 Takılma işaretlendi, teşekkürler!": "🐢 अटकना दर्ज हुआ, धन्यवाद!",
   "📋 Kayıtlar kopyalandı": "📋 लॉग कॉपी हो गए",
   "📤 Paylaş": "📤 साझा करें",
   "🗑 Temizle": "🗑 साफ़ करें",

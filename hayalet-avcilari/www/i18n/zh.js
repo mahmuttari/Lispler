@@ -1925,6 +1925,8 @@ I18N.zh = {
   "Güdümlü küre: hayaleti kendisi bulur": "追踪球：自己找到幽灵",
   // KYT1: oyun içi kayıt penceresi
   "📋 Kayıtlar": "📋 日志",
+  "🐢 Az önce takıldı": "🐢 刚才卡了",
+  "🐢 Takılma işaretlendi, teşekkürler!": "🐢 已标记卡顿,谢谢!",
   "📋 Kayıtlar kopyalandı": "📋 日志已复制",
   "📤 Paylaş": "📤 分享",
   "🗑 Temizle": "🗑 清除",

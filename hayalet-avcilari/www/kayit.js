@@ -5,7 +5,8 @@
    - hatalar: yakalanmamış hata, yakalanmamış söz (promise) reddi, yüklenemeyen betik/resim/ses, console.error ve console.warn
    - süreçler: ekran geçişleri, oyun başı/sonu, bölüm yüklemeleri (süre ve en uzun görev), çevrimiçi oda/oyun olayları,
      "Host bekleniyor" şeridi, kurucudan durum gelmeyen uzun boşluklar
-   - takılmalar: oyun sürerken 150 ms'den uzun kareler (o anki bölüm, kip, yükleme durumuyla) ve 30 sn'lik kare özeti
+   - takılmalar: oyun sürerken 150 ms'den uzun kareler (o anki bölüm, kip, yükleme durumuyla) ve 30 sn'lik kare özeti;
+     KSL1: hafif kasılmalar, ağ düzensizliği, sıçrayan nesneler ve oyuncunun "takıldı" işareti (aşağıda, takılmalar bölümü)
    Kayıtlar cihazda tutulur (localStorage, en çok 600 satır). Kişisel bilgi yazılmaz (ad, e-posta, oda kodu yok).
    Hesap / Duraklat > 📋 Kayıtlar penceresinden görülür, kopyalanır ya da paylaşılır.
    KYT2 (kullanıcı: "sen o kayıtları okuyabileceğin bir sistem kur, oyuncuların yaşadığı sorunları kayıtlardan okuyabil"): bu
@@ -23,8 +24,9 @@
   try { const eski = JSON.parse(localStorage.getItem(ANAHTAR) || "[]"); if (Array.isArray(eski)) satirlar = eski.slice(-EN_COK); } catch (_) { satirlar = []; }
   const oturum = Date.now().toString(36);
   let kirli = false, kayitZamanlayici = 0;
+  let sonOlay = null; // KSL1 [an, metin]: kasılmadan hemen önceki süreç/ağ/ekran olayı
   // ---------- bulut (KYT2) ----------
-  const ACIL = { "hata": 1, "uyarı": 1, "takılma": 1, "ağ": 1 }, PARCA_EN_COK = 60, PARCA_BOY = 15000;
+  const ACIL = { "hata": 1, "uyarı": 1, "takılma": 1, "ağ": 1, "işaret": 1 }, PARCA_EN_COK = 60, PARCA_BOY = 15000;
   const kuyruk = [];
   let parcaNo = 0, gonderiyor = false, bulutBekle = 0, bulutZamanlayici = 0, sorunVar = false; // sorunsuz oturum hiç gönderilmez
   function bulutPlanla(ms) { if (!bulutZamanlayici) bulutZamanlayici = setTimeout(() => { bulutZamanlayici = 0; bulutGonder(); }, ms); }
@@ -76,6 +78,7 @@
     if (son && son[1] === oturum && son[2] === tur && son[3] === m) { son[4] = (son[4] || 1) + 1; son[0] = Date.now(); }
     else { const yeni = [Date.now(), oturum, tur, m]; satirlar.push(yeni); kuyruk.push(yeni); if (satirlar.length > EN_COK) satirlar.splice(0, satirlar.length - EN_COK); if (kuyruk.length > EN_COK) kuyruk.splice(0, kuyruk.length - EN_COK); }
     kirli = true;
+    if (tur === "süreç" || tur === "ağ" || tur === "ekran") sonOlay = [performance.now(), m.slice(0, 60)];
     if (ACIL[tur]) { sorunVar = true; bulutPlanla(5000); }
     if (!kayitZamanlayici) kayitZamanlayici = setTimeout(kaydet, KAYDET_MS);
   }
@@ -105,6 +108,7 @@
     yaz, metin, durum,
     liste: () => satirlar.slice(),
     gonder: () => { sorunVar = true; return bulutGonder(); }, // KYT2: elle / sınamada hemen gönder
+    isaretle: (k) => isaretle(k || "elle"), // KSL1
     oturum,
     temizle: () => { satirlar = []; kirli = true; kaydet(); yaz("süreç", "kayıt temizlendi"); },
   };
@@ -127,24 +131,145 @@
   }
 
   // ---------- takılmalar ----------
+  // KSL1 (7 Aralık 2026, kullanıcı: "bazen hafif kasılmalar takılmalar oluyor bunları nasıl tespit"): 150 ms altı kasılmalar da yazılır.
+  // - Göreli eşik: cihazın olağan kare süresinin 3 katı (en az 25 ms) üstü kare "kasılma" satırı olur (30 sn'de en çok 5 satır).
+  // - Neden: tarayıcının uzun kare ölçeri (long-animation-frame; yoksa longtask) o karede en uzun süren betiği verir; ayrıca son 3 sn'deki olay.
+  // - Ağ (çevrimiçi): kurucu durumu ve kurucu kaydı arasındaki süreler, tampon boşalması (hareket eden nesnenin yeni görüntüsü gecikti),
+  //   ekranda sıçrayan nesneler. 30 sn özetine eklenir.
+  // - "Takıldı" işareti: oyuncu T tuşuna ya da ⏸ menüsündeki "🐢 Az önce takıldı"ya basınca son 5 sn'nin dökümü "işaret" satırı olur.
+  // Kasılma satırları tek başına oturumu sorunlu saymaz; 30 sn'de 3+ kasılma ya da sıçrama olunca, ya da işaret konunca oturum gönderilir.
+  const KASILMA_EN_AZ = 25, HALKA_MS = 10000, KASILMA_SATIR = 5, ISARET_MS = 5000;
   let sonKare = 0, kareSay = 0, a50 = 0, a150 = 0, enUzun = 0, ozetBas = performance.now(), sonTakilmaYazi = 0;
+  let taban = 0, kasSay = 0, kasYazi = 0;
+  const halka = [];  // son 10 sn: [an, tür, değer]; tür: k kare, a durum aralığı, n kurucu kaydı aralığı, b tampon boş, s sıçrama
+  const halkaEkle = (t, tur, d) => { halka.push([t, tur, d]); while (halka.length && halka[0][0] < t - HALKA_MS) halka.shift(); };
+  function sorunIsaretle() { sorunVar = true; bulutPlanla(5000); }
+  // uzun kare ölçeri: hangi betik / çizim sürdü
+  const uzunKareler = [];
+  function loafBilgi(e) {
+    const p = [];
+    const s = (e.scripts || []).slice().sort((x, y) => y.duration - x.duration).slice(0, 2);
+    for (const k of s) {
+      const dosya = String(k.sourceURL || "").split("/").pop().split("?")[0];
+      const ad = k.sourceFunctionName || k.invoker || k.invokerType || "?";
+      p.push((dosya ? dosya + ":" : "") + String(ad).slice(0, 40) + " " + Math.round(k.duration) + " ms");
+    }
+    if (e.renderStart) { const ciz = e.startTime + e.duration - e.renderStart; if (ciz > 8) p.push("çizim " + Math.round(ciz) + " ms"); }
+    if (e.blockingDuration) p.push("engel " + Math.round(e.blockingDuration) + " ms");
+    return p.join(", ");
+  }
+  try {
+    const turler = (typeof PerformanceObserver === "function" && PerformanceObserver.supportedEntryTypes) || [];
+    if (turler.indexOf("long-animation-frame") >= 0) new PerformanceObserver((l) => { for (const e of l.getEntries()) uzunKareler.push([e.startTime, e.startTime + e.duration, loafBilgi(e)]); if (uzunKareler.length > 30) uzunKareler.splice(0, uzunKareler.length - 30); }).observe({ type: "long-animation-frame" });
+    else if (turler.indexOf("longtask") >= 0) new PerformanceObserver((l) => { for (const e of l.getEntries()) uzunKareler.push([e.startTime, e.startTime + e.duration, "uzun görev " + Math.round(e.duration) + " ms"]); if (uzunKareler.length > 30) uzunKareler.splice(0, uzunKareler.length - 30); }).observe({ type: "longtask" });
+  } catch (_) {}
+  function neden(bas, son) {
+    const p = [];
+    for (const u of uzunKareler) if (u[1] >= bas - 5 && u[0] <= son + 5 && u[2]) { p.push(u[2]); break; }
+    if (sonOlay && son - sonOlay[0] < 3000) p.push(((son - sonOlay[0]) / 1000).toFixed(1) + " sn önce: " + sonOlay[1]);
+    return p.length ? " — " + p.join(" · ") : "";
+  }
+  // ağ ve görüntü ölçümü (çevrimiçi)
+  let ag = null;
+  const agSifir = () => { ag = { aralik: [], nabiz: [], bos: 0, sic: 0, sicEn: 0, sonD: 0, sonN: 0 }; };
+  agSifir();
+  window.__kslDurumGeldi = function () { // durumGeldi sarmalayıcısından (aşağıda)
+    const t = performance.now();
+    if (ag.sonD && t - ag.sonD < 5000) { ag.aralik.push(t - ag.sonD); halkaEkle(t, "a", t - ag.sonD); }
+    ag.sonD = t;
+  };
+  function nesneleriOlc(t) {
+    const om = typeof online !== "undefined" && online ? online : null;
+    if (!om || !om.mode) return;
+    if (om.kurucuNabiz && om.kurucuNabiz !== ag.sonN) { if (ag.sonN && om.kurucuNabiz - ag.sonN < 5000) { ag.nabiz.push(om.kurucuNabiz - ag.sonN); halkaEkle(t, "n", om.kurucuNabiz - ag.sonN); } ag.sonN = om.kurucuNabiz; }
+    let bos = false;
+    const bak = (o) => {
+      if (!o || !Number.isFinite(o.x)) return;
+      const b = o._gt;
+      if (b && o._tr !== undefined && b.t.length > 1) {
+        const n = b.t.length - 1, hiz = Math.hypot(b.x[n] - b.x[n - 1], b.y[n] - b.y[n - 1]) / Math.max(1, b.t[n] - b.t[n - 1]);
+        if (hiz > 0.02 && o._tr > b.t[n] + 40) bos = true;
+      }
+      if (o._kslX !== undefined) {
+        const d = Math.hypot(o.x - o._kslX, o.y - o._kslY), ort = o._kslAdim || 0;
+        if (d > 12 && d < 300 && d > 4 * ort + 2) { ag.sic++; if (d > ag.sicEn) ag.sicEn = d; halkaEkle(t, "s", d); }
+        o._kslAdim = ort + (Math.min(d, 40) - ort) * 0.2;
+      }
+      o._kslX = o.x; o._kslY = o.y;
+    };
+    if (typeof game !== "undefined" && game.ghosts) for (const g of game.ghosts) bak(g);
+    if (om.remotePlayers) for (const k in om.remotePlayers) bak(om.remotePlayers[k]);
+    if (bos) { ag.bos++; halkaEkle(t, "b", 1); }
+  }
+  const yuzde = (a, p) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return Math.round(s[Math.min(s.length - 1, Math.floor(s.length * p))]); };
+  function agOzeti() {
+    if (typeof online === "undefined" || !online || !online.mode) return "";
+    let m = " · ağ:";
+    if (ag.aralik.length) m += " durum aralığı ort " + yuzde(ag.aralik, 0.5) + ", p95 " + yuzde(ag.aralik, 0.95) + ", en uzun " + Math.round(Math.max.apply(null, ag.aralik)) + " ms, 250 ms üstü " + ag.aralik.filter((x) => x > 250).length + ";";
+    if (ag.nabiz.length) m += " kurucu kaydı p95 " + yuzde(ag.nabiz, 0.95) + ", en uzun " + Math.round(Math.max.apply(null, ag.nabiz)) + " ms;";
+    m += " tampon boş " + ag.bos + " kare, sıçrama " + ag.sic + (ag.sic ? " (en büyük " + Math.round(ag.sicEn) + " px)" : "");
+    return m;
+  }
   function kare(t) {
     if (sonKare && !document.hidden) {
       const fark = t - sonKare;
       const oyunda = typeof game !== "undefined" && game && game.running && !game.paused;
       if (oyunda) {
         kareSay++; if (fark > 50) a50++; if (fark > TAKILMA_MS) a150++; if (fark > enUzun) enUzun = fark;
-        if (fark > TAKILMA_MS && t - sonTakilmaYazi > 1000) { sonTakilmaYazi = t; yaz("takılma", Math.round(fark) + " ms kare" + durum()); }
+        if (!taban) taban = Math.min(fark, 34);
+        else if (fark < taban * 1.6) taban += (fark - taban) * 0.05; // olağan kare süresi (uzun kareler katılmaz)
+        else taban += Math.min(fark - taban, 1) * 0.002;           // yenileme hızı düştüyse yavaşça uyar
+        const esik = Math.max(KASILMA_EN_AZ, 3 * taban);
+        if (fark > esik) halkaEkle(t, "k", fark);
+        if (fark > TAKILMA_MS && t - sonTakilmaYazi > 1000) {
+          sonTakilmaYazi = t; const ms = Math.round(fark), bas = t - fark, d = durum();
+          setTimeout(() => yaz("takılma", ms + " ms kare" + d + neden(bas, t)), 300); // uzun kare ölçerin kaydı biraz sonra gelir
+        } else if (fark > esik && fark <= TAKILMA_MS) {
+          kasSay++;
+          if (kasYazi < KASILMA_SATIR) { kasYazi++; const ms = Math.round(fark), tb = taban.toFixed(1), bas = t - fark, d = durum(); setTimeout(() => yaz("kasılma", ms + " ms kare (olağan " + tb + " ms)" + d + neden(bas, t)), 300); }
+        }
       }
+      if (oyunda || (typeof game !== "undefined" && game && game.running)) nesneleriOlc(t);
     }
     sonKare = document.hidden ? 0 : t;
     if (t - ozetBas >= OZET_MS) {
-      if (kareSay > 30) yaz("kare", kareSay + " kare, 50 ms üstü " + a50 + ", 150 ms üstü " + a150 + ", en uzun " + Math.round(enUzun) + " ms" + durum());
-      kareSay = a50 = a150 = enUzun = 0; ozetBas = t;
+      if (kareSay > 30) {
+        yaz("kare", kareSay + " kare, 50 ms üstü " + a50 + ", 150 ms üstü " + a150 + ", en uzun " + Math.round(enUzun) + " ms, olağan " + taban.toFixed(1) + " ms, kasılma " + kasSay + agOzeti() + durum());
+        if (kasSay >= 3 || ag.sic >= 3) sorunIsaretle();
+      }
+      kareSay = a50 = a150 = enUzun = kasSay = kasYazi = 0; ozetBas = t; agSifir();
     }
     requestAnimationFrame(kare);
   }
   requestAnimationFrame(kare);
+  // "Takıldı" işareti: son 5 sn'nin dökümü
+  let sonIsaret = 0;
+  function isaretle(kaynak, son) {
+    const t = performance.now();
+    if (t - sonIsaret < 1000) return false;
+    sonIsaret = t;
+    son = son || t;
+    const p = halka.filter((h) => h[0] >= son - ISARET_MS && h[0] <= son + 50);
+    const sec = (tur) => p.filter((h) => h[1] === tur);
+    const k = sec("k"), a = sec("a").map((h) => h[2]), n = sec("n").map((h) => h[2]), s = sec("s");
+    const enler = k.slice().sort((x, y) => y[2] - x[2]).slice(0, 4).map((h) => "−" + ((son - h[0]) / 1000).toFixed(1) + " sn " + Math.round(h[2]) + " ms");
+    let m = "oyuncu takılma işaretledi (" + kaynak + "), son 5 sn: kasılan kare " + k.length + (enler.length ? " [" + enler.join(", ") + "]" : "") + ", olağan kare " + taban.toFixed(1) + " ms";
+    if (typeof online !== "undefined" && online && online.mode) {
+      m += "; durum aralığı en uzun " + (a.length ? Math.round(Math.max.apply(null, a)) : "-") + " ms (" + a.length + " durum), kurucu kaydı en uzun " + (n.length ? Math.round(Math.max.apply(null, n)) : "-") + " ms" +
+        ", tampon boş " + sec("b").length + " kare, sıçrama " + s.length + (s.length ? " (en büyük " + Math.round(Math.max.apply(null, s.map((h) => h[2]))) + " px)" : "");
+    }
+    const uz = uzunKareler.filter((u) => u[1] >= son - ISARET_MS && u[0] <= son).sort((x, y) => (y[1] - y[0]) - (x[1] - x[0]))[0];
+    if (uz) m += "; en uzun kare: " + Math.round(uz[1] - uz[0]) + " ms " + uz[2];
+    yaz("işaret", m + durum());
+    if (typeof showToast === "function") showToast(tr("🐢 Takılma işaretlendi, teşekkürler!"));
+    return true;
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.repeat || (e.key !== "t" && e.key !== "T")) return;
+    const h = e.target, yazi = h && (h.tagName === "INPUT" || h.tagName === "TEXTAREA" || h.isContentEditable);
+    if (yazi || typeof game === "undefined" || !game.running) return;
+    isaretle("T tuşu");
+  });
   document.addEventListener("visibilitychange", () => { yaz("süreç", document.hidden ? "arka plana alındı" : "öne geldi"); if (document.hidden) { kaydet(); bulutGonder(); } });
   window.addEventListener("pagehide", kaydet);
 
@@ -181,7 +306,19 @@
       };
       yeni.__kayitSure = true; yeni.__kayit = true; window.parcaliCalistir = yeni;
     }
-    sar("pauseGame", () => yaz("süreç", "duraklatıldı" + durum()));
+    let duraklatAni = 0;
+    sar("pauseGame", () => { duraklatAni = performance.now(); yaz("süreç", "duraklatıldı" + durum()); });
+    // KSL1: ⏸ menüsünde "🐢 Az önce takıldı": menü açılmadan önceki 5 sn işaretlenir
+    const kayitDugme = document.querySelector('#screen-pause button[onclick="kayitlariAc()"]');
+    if (kayitDugme && !document.getElementById("btn-takildi")) {
+      const d = document.createElement("button");
+      d.id = "btn-takildi"; d.className = "btn btn-geri"; d.type = "button";
+      d.textContent = tr("🐢 Az önce takıldı");
+      d.onclick = () => { if (isaretle("duraklat menüsü", duraklatAni || performance.now())) d.disabled = true; };
+      kayitDugme.parentNode.insertBefore(d, kayitDugme);
+      new MutationObserver(() => { if (document.getElementById("screen-pause").classList.contains("active")) { d.disabled = false; d.textContent = tr("🐢 Az önce takıldı"); } })
+        .observe(document.getElementById("screen-pause"), { attributes: true, attributeFilter: ["class"] });
+    }
     sar("resumeGame", () => yaz("süreç", "devam" + durum()));
     sar("endGame", (won) => yaz("süreç", "oyun bitti" + (won ? " (kazandı)" : "") + durum()));
     sar("goToMenu", () => { if (typeof game !== "undefined" && game.running) yaz("süreç", "menüye dönüldü" + durum()); });
@@ -197,6 +334,7 @@
     let sonDurumAni = 0;
     sar("durumGeldi", () => {
       const t = performance.now();
+      try { if (typeof online !== "undefined" && online.mode === "client") window.__kslDurumGeldi(); } catch (_) {}
       if (sonDurumAni && t - sonDurumAni > DURUM_BOSLUK_MS && typeof game !== "undefined" && game.running) {
         // NBZ1: kurucunun kendi kaydı gelmeye devam ettiyse durum yalnız değişmemiştir (sakin an), kurucu kopmamıştır
         const nabiz = typeof online !== "undefined" && online.kurucuNabiz ? Math.round(t - online.kurucuNabiz) : -1;

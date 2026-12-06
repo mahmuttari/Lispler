@@ -25,6 +25,7 @@
   Play Veri güvenliği tanılama beyanı yapılmalı.
 - MRK1: 3 bölümde bir ev = market (`www/market.js`, `MARKET.aralik`); menü mağazasını oyun içinde açar, oyun içi para emanet.
 - NBZ1: istemci "Host bekleniyor" kararında kurucunun lastSeen değişimini de canlılık sayar (`online.kurucuNabiz`); durum değişmeyen sakin anlarda sahte şerit çıkmaz. test/nbz1.
+- KSL1: kayit.js hafif kasılma ("kasılma"), ağ ölçümü (kare özetinde "ağ:"), oyuncu işareti ("işaret": T tuşu, ⏸ "🐢 Az önce takıldı"). `node araclar/kayit_oku.mjs --ara işaret`. test/ksl1.
 - SLS4: altın (pickup-11) ve vuruş (hit-11) sesleri üretilmiş tek ses + perde; üretici `araclar/ses_uret_altin_vurus.py`.
 - oyundar.net: dal push'u `hayalet-avcilari/www/*` değiştirdiyse Cloudflare Workers Builds ~4 dk'da siteye yükler
   (https://oyundar.net/hayalet-avcilari/). Durum: Cloudflare API builds/workers/<tag>/builds.

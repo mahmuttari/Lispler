@@ -1925,6 +1925,8 @@ I18N.es = {
   "Güdümlü küre: hayaleti kendisi bulur": "Orbe guiado: encuentra al fantasma solo",
   // KYT1: oyun içi kayıt penceresi
   "📋 Kayıtlar": "📋 Registros",
+  "🐢 Az önce takıldı": "🐢 Se trabó ahora",
+  "🐢 Takılma işaretlendi, teşekkürler!": "🐢 Tirón marcado, ¡gracias!",
   "📋 Kayıtlar kopyalandı": "📋 Registros copiados",
   "📤 Paylaş": "📤 Compartir",
   "🗑 Temizle": "🗑 Borrar",

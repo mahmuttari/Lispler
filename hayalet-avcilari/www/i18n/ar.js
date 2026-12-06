@@ -1925,6 +1925,8 @@ I18N.ar = {
   "Güdümlü küre: hayaleti kendisi bulur": "كرة موجّهة: تجد الشبح بنفسها",
   // KYT1: oyun içi kayıt penceresi
   "📋 Kayıtlar": "📋 السجلات",
+  "🐢 Az önce takıldı": "🐢 تقطّعت اللعبة الآن",
+  "🐢 Takılma işaretlendi, teşekkürler!": "🐢 تم تسجيل التقطّع، شكرًا!",
   "📋 Kayıtlar kopyalandı": "📋 تم نسخ السجلات",
   "📤 Paylaş": "📤 مشاركة",
   "🗑 Temizle": "🗑 مسح",

@@ -60,7 +60,7 @@ const anahtarlar = async (yol) => Object.keys((await istek(yol, "?shallow=true")
 // Oturum kimliği oyunun başladığı anın base36 zamanıdır (Date.now().toString(36)).
 const oturumZamani = (o) => { const n = parseInt(o, 36); return Number.isFinite(n) ? n : 0; };
 const tarih = (ms) => { const d = new Date(ms), i = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${i(d.getMonth() + 1)}-${i(d.getDate())} ${i(d.getHours())}:${i(d.getMinutes())}`; };
-const TURLER = ["hata", "uyarı", "takılma", "ağ", "dış", "kare", "süreç", "ekran"];
+const TURLER = ["hata", "uyarı", "işaret", "takılma", "kasılma", "ağ", "dış", "kare", "süreç", "ekran"];
 
 function oturumuCoz(uid, oturum, veri) {
   const parcalar = Object.keys(veri || {}).filter((k) => /^p\d+$/.test(k)).sort((x, y) => x.slice(1) - y.slice(1)).map((k) => veri[k]);

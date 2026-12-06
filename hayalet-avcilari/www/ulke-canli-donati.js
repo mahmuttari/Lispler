@@ -8,7 +8,7 @@
 
 // Hareket türüne göre parçanın kendi mafsalı: parça kutusuna oranla [x, y]
 const ULKE_DONATI_MAFSAL = { don: [0.5, 0.5], eks: [0.5, 0.5], sal: [0.5, 0], yal: [0.5, 1], bob: [0.5, 0.5], yuk: [0.5, 1], dus: [0.5, 0], kay: [0.5, 0.5] };
-const ULKE_DONATI_BOLGE_ADET = [2, 4]; // bölge başına en az, en çok
+const ULKE_DONATI_BOLGE_ADET = [3, 5]; // bölge başına en az, en çok (E8, 6 Ara 2026: "hareketli donatıları artıralım"; eskiden 2-4)
 const ULKE_DONATI_TAU = Math.PI * 2;
 // DON4 'eks': parça KENDİ ekseni etrafında döner (yatay silindir, düşey eksen…); ekran düzleminde döndürülemez, bu yüzden Blender'dan
 // alınmış kare dizisi oynatılır: donati-<kod>-<n>-parca-k<i> (veri girdisinin 4. ve 5. alanı: kare sayısı, dönüş simetrisi).

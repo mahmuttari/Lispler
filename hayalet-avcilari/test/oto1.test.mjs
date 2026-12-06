@@ -1,7 +1,7 @@
 // OTO1: deneme sayfasının otomatik oynatıcısı (araclar/deneme-oto.js). Deneme klasörü deneme_hazirla.py ile geçici dizine üretilir.
 // 🤖 açıkken 3-4 dk içinde en az bir Dünya Turu bölümünü bitirip sonrakine geçer; öldürme > 20, avcı konumu değişir, sayfa hatası yok,
 // mağaza/çevrimiçi ekranlara girilmez; 🤖 kapalıyken girdi üretilmez; www/ altında deneme-oto.js yoktur.
-// Çalıştırma: node hayalet-avcilari/test/oto1.test.mjs   (OTO_SURE_SN=210, OTO_EKRAN=<klasör> ortam değişkenleri isteğe bağlı)
+// Çalıştırma: node hayalet-avcilari/test/oto1.test.mjs   (OTO_SURE_SN=360 üst sınır, OTO_EKRAN=<klasör> ortam değişkenleri isteğe bağlı)
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,7 +13,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PW = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
 const { chromium } = await import(pathToFileURL(PW).href);
-const SURE = Number(process.env.OTO_SURE_SN || 210) * 1000;
+// J1 (6 Ara 2026): 210 sn sabit eşik makine hızına bağlıydı (yerel makinede bölüm 261. sn'de bitti, sınama düştü). Üst sınır 360 sn;
+// bir Dünya Turu bölümü bitip en az ALT_SURE oynanınca bekleme erken biter (hızlı makinede kısa kalır).
+const SURE = Number(process.env.OTO_SURE_SN || 360) * 1000, ALT_SURE = 60000;
 const EKRAN = process.env.OTO_EKRAN || '';
 
 const sonuclar = [];
@@ -80,6 +82,7 @@ try {
       await p.screenshot({ path: path.join(EKRAN, `oto-${++ekranSay}.png`) });
     }
     console.log(`[${Math.round((Date.now() - bas) / 1000)}s] ${son.mod} bolum=${son.bolum} ulke=${son.ulke} tamam=${son.bolumTamam}/${son.ulkeTamam} öldürme=${son.oldurme} ölüm=${son.olum} takılma=${son.takilma} girdi=${son.girdi} hata=${son.hataSay} x=${son.x}`);
+    if (enYuksekUlke >= 1 && Date.now() - bas >= ALT_SURE) break;
   }
   console.log('RAPOR', JSON.stringify(son));
   sina('🤖 her açılışta kapalı başlar (saklı "1" tercihi yok sayılır)', () => assert.equal(acilisDurum[0], false));

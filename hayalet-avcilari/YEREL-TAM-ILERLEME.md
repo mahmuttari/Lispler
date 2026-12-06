@@ -182,7 +182,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   pencere ve yetkisiz alan adı için 5 dilde ileti; hata kodu oyun kaydına yazılır (e-posta yazılmaz). test/gwb1 6/6.
   Kullanıcının isteğiyle ("sen ekle") oyundar.net ve www.oyundar.net Firebase Authorized domains'e eklendi (firebase-tools
   oturumu + identitytoolkit admin v2 config PATCH updateMask=authorizedDomains; herkese açık getProjectConfig ile doğrulandı);
-  Google sağlayıcısı açık, firebaseapp.com/__/auth/handler 200. Gerçek girişle henüz denenmedi.
+  Google sağlayıcısı açık, firebaseapp.com/__/auth/handler 200. Kullanıcı 6 Ara'da sitede gerçek Google girişiyle denedi: çalıştı.
 
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):

@@ -24,7 +24,7 @@
   (https://oyundar.net/hayalet-avcilari/). Durum: Cloudflare API builds/workers/<tag>/builds.
 - GWB1: sitede Google girişi Firebase açılır penceresiyle (googleWebGiris). oyundar.net ve www.oyundar.net Firebase Authorized
   domains'e eklendi (6 Ara, firebase-tools oturumuyla identitytoolkit admin v2 config PATCH). Denetim: identitytoolkit v3
-  getProjectConfig?key=<apiKey> → authorizedDomains.
+  getProjectConfig?key=<apiKey> → authorizedDomains. Kullanıcı sitede gerçek girişle doğruladı (6 Ara).
 - engel-bicim sınaması `--disable-accelerated-2d-canvas` ile açılır (iki sayfa karşılaştırmaları geçti; "kayarak yürüme" hâlâ düşer).
 
 ## 6 Aralık 2026 (yerel, 2. bilgisayar, 4. tur) — SLS2 atış sesleri, J1 sınama düzeltmeleri (NML2, ZMT2)

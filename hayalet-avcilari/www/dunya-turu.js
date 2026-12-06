@@ -552,7 +552,7 @@ function turDurumGeldi(st) {
   }
   const yeni = ulkeSirada(lvl);
   game._turGeciste = false; game._turSonraki = null; game._turJeton = null; // istemcinin geçişi burada biter
-  clientApplyLevel(lvl);
+  if (typeof clientApplyLevelParcali === "function") clientApplyLevelParcali(lvl); else clientApplyLevel(lvl); // OYN1: karelere bölünmüş
   if (muzik.kod !== yeni.kod) turMuzigiBaslat(yeni.kod, muzikSecenegi); // uçakla başlamış müzik yeniden başlamaz
   // Geçiş görülmediyse (ortadan katılma, kaybolan durum) damga bölüm değişince basılır
   if (!ilk && lvl === onceki + 1 && game._turDamgali !== ulkeSirada(onceki).kod) istemciDamgasi(ulkeSirada(onceki), lvl);

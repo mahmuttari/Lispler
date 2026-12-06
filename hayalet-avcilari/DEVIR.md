@@ -15,6 +15,9 @@
   test/tis12 3/3. Deneme sayfasına yalnız deneme-sinama.js yeniden yüklendi.
 - SLS3 (kullanıcı: atışlar "alakasız", "tüm atışlar benzer şekilde olmalı"): ses-sentez.js `TEK_SURUM` → her atış adı tek kayıt
   (SLS2 kümesinin medoidi), çeşitlilik yalnız perdeden. Yeni atış sesi eklenirse TEK_SURUM'a ve PERDE'ye de yazılmalı (test/sls3).
+- OYN1: çevrimiçi istemcinin bölüm değişimi artık karelere bölünmüş ve ısıtmalı (`clientApplyLevelParcali`); uzak oyuncuların 3D
+  avcısı yüklemede pişer; `startGame` süren parçalı yüklemeyi iptal eder. Gerçek iki cihazlı deneme bekliyor. Açık şüpheliler
+  YEREL-TAM-ILERLEME OYN1'de (ilk haritanın eşzamanlı kurulumu, gorsel-yuklendi önbellek silme).
 - engel-bicim sınaması `--disable-accelerated-2d-canvas` ile açılır (iki sayfa karşılaştırmaları geçti; "kayarak yürüme" hâlâ düşer).
 
 ## 6 Aralık 2026 (yerel, 2. bilgisayar, 4. tur) — SLS2 atış sesleri, J1 sınama düzeltmeleri (NML2, ZMT2)

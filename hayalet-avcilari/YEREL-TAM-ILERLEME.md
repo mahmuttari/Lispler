@@ -159,6 +159,16 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   atış; 42 ad) tek kayıttan çalar, yalnız perde oynar (PERDE ±%8-12; aracAtis, tankTop, super* için aralık eklendi). Kayıt, SLS2
   kümesinin tınıca en ortadaki sürümü (8 bant enerji izi + merkez + düzlük medoidi; Kinkin → fireKinkin-2). Öteki sürümler yüklenmez.
   test/sls3 5/5; ses6, sfx2, sfx4, sls1 tek sürüme uyarlandı; ses, ses1–3, ses6, ses-sentez, sfx2–4, sls1–2, vse1, hikaye-ses geçti.
+- [x] OYN1 (kullanıcı, çevrimiçi deneme: "oyunda ağırlaşmalar oluyor, ekranda harita aniden yükleniyor"): istemci yeni bölümü
+  Firebase iletisinin içinde tek seferde ve ısıtmasız kuruyordu (clientApplyLevel: buildWalls, zeminKatmaniKur); kurucu aynı işi
+  nextLevelAdim ile karelere bölüp zemin parçalarını, desenini ve 3D avcıları önden pişiriyordu. İstemcide ilk kareler zemin parçası
+  ve duvar tuvali kurarken takılıyor, harita parça parça beliriyordu. Artık durumGeldi ve turDurumGeldi clientApplyLevelParcali
+  kullanır (buildWallsAdim, zeminKatmaniKurAdim, ilkCizimIsitAdim; görev ≤10 ms). ilkCizimIsitAdim uzaktaki oyuncuların avcısını da
+  önden çizer (önceden ilk çizimde pişiyordu). startGame süren parçalı yüklemeyi iptal eder (eski yükleme yeni oyunu ezmesin).
+  test/oyn1 7/7; bas2, tak1, tak4, y3, cevrimici-akicilik, cevrimici-tutarlilik(2), dunya-turu geçti. cevrimici ve cevrimici-ek
+  Firebase emülatörü (127.0.0.1:9000) istediği için bu makinede koşulamadı. İki cihazla gerçek çevrimiçi deneme yapılmadı.
+  Kalan şüpheliler (dokunulmadı): istemci ilk haritayı startGame ile eşzamanlı kurar ve kurucu ileri bölümdeyse hemen yeniden kurar;
+  Dünya Turu'nda ülke resimleri gelince gorsel-yuklendi bütün zemin/engel önbelleğini siler (geç yeniden çizim).
 
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):

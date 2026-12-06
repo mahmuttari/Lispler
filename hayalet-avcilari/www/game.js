@@ -5081,7 +5081,7 @@ function durumGeldi(st) {
   }
   if (game.baslangicBolum == null && typeof st.lvl === "number") game.baslangicBolum = st.lvl; // ilk durum: katıldığı bölüm
   const turdaUygulandi = game.dunyaTuru && turDurumGeldi(st); // damga, tur sonu ve müzik (dunya-turu.js)
-  if (!turdaUygulandi && typeof st.lvl === "number" && st.lvl !== game.level) clientApplyLevel(st.lvl);
+  if (!turdaUygulandi && typeof st.lvl === "number" && st.lvl !== game.level) clientApplyLevelParcali(st.lvl); // OYN1: karelere bölünmüş kurulum
   if (st.bd && !game.bossDefeated && typeof haritaBossYenildi === "function") haritaBossYenildi();
   if (st.lt && !game.levelTransitioning && typeof gec1Basla === "function") gec1Basla(); // kurucu bölümü bitirdi: kutlama
   game.bossDefeated = !!st.bd;
@@ -5439,14 +5439,31 @@ function applyHostEvent(ev) {
   }
 }
 
-function clientApplyLevel(newLevel) {
+// OYN1 (kullanıcı, 6 Aralık 2026 çevrimiçi deneme: "oyunda ağırlaşmalar oluyor, ekranda harita aniden yükleniyor"): istemci yeni
+// bölümü Firebase iletisinin içinde TEK SEFERDE ve ısıtmasız kuruyordu (duvarlar, zemin); kurucu aynı işi nextLevelAdim ile karelere
+// bölüp zemin parçalarını, desenini ve 3D avcıları önden pişiriyordu. İstemcide ilk kareler zemin parçası/duvar tuvali kurarken
+// takılıyor, harita parça parça beliriyordu. Artık istemci de aynı adımlarla (parcaliCalistir, kare başına ≤10 ms) ve ısıtmayla kurar.
+function clientApplyLevel(newLevel) { // eşzamanlı sarmalayıcı (sınamalar)
+  const g = clientApplyLevelAdim(newLevel);
+  while (!g.next().done);
+}
+function clientApplyLevelParcali(newLevel) {
+  // başka türlü bir yükleme sürüyorsa eşzamanlı kurulur (eski yol); süren istemci bölüm kurulumunun yerini yenisi alır
+  if (game._yukle && !game._istemciBolumYukle) { clientApplyLevel(newLevel); return; }
+  game._yukle = true; game._yukleOlcum = null; game._istemciBolumYukle = true;
+  game.level = newLevel; // sonraki durum iletisi (ilk adımdan önce gelebilir) aynı bölümü yeniden başlatmasın
+  parcaliCalistir(clientApplyLevelAdim(newLevel), () => { game._istemciBolumYukle = false; });
+}
+function* clientApplyLevelAdim(newLevel) {
   game.level = newLevel;
   game.levelTimer = 0;
   game.ghostsCaught = 0;
+  yield;
   // Engeller bölüme bağlı ve dünya merkezine göre kurulur: herkeste aynı harita
-  buildWalls();
+  yield* buildWallsAdim();
   buildWaters();
   buildHazards();
+  yield;
   // Yolculuk: yeni bölümde herkes (hayalet olanlar dahil) başlangıçtan başlar
   if (typeof yolculukAcik === "function" && yolculukAcik() && typeof yolculukBaslangic === "function" && game.player) {
     const b = yolculukBaslangic();
@@ -5457,8 +5474,11 @@ function clientApplyLevel(newLevel) {
   if (typeof aracKur === "function") aracKur(); // ARC1: çevrimiçi bölüm değişiminde tank sıfırlanır (çevrimdışıysa ~%25 çıkar)
   ensurePlayerSafe();
   kameraAniKonumla();
-  if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
+  yield;
+  if (typeof zeminKatmaniKurAdim === "function") yield* zeminKatmaniKurAdim(); else if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
   yenidenDog();
+  yield;
+  yield* ilkCizimIsitAdim(); // OYN1: görünür zemin parçaları, zemin deseni, 3D avcılar (uzak oyuncular dahil) önden
   showToast(bolumBildirimi());
   // Çevrimiçi istemci: kutlama gördüyse yeni bölümde başlık kartı (perde yok)
   if (game.gec1 && game.gec1.istemci) {
@@ -7523,6 +7543,8 @@ let _donguNo = 0; // her startGame yeni döngü açar; eski döngü kendini biti
 // BAS2: startGame eşzamanlı sarmalayıcıdır (testler ve çevrimiçi yol: dönüşte durum hazır). OYNA düğmesi startGameParcali'yı
 // kullanır: aynı üreteç, adımlar arasında tarayıcıya nefes verilir (hiçbir görev ~50 ms'yi aşmaz); bitince ekran açılır.
 function startGame(secenek) {
+  // OYN1: süren parçalı yükleme (ör. istemcinin bölüm kurulumu) yeni oyunun içine sızmasın: iptal edilir
+  _yukleSayaci++; game._yukle = false; game._istemciBolumYukle = false;
   const g = startGameAdim(secenek, false);
   while (!g.next().done);
 }
@@ -7719,6 +7741,15 @@ function* ilkCizimIsitAdim() {
     if (!b || !(window.UcAvci && UcAvci.hazir)) continue;
     ciz((x) => drawBot(x, b));
     yield;
+  }
+  // OYN1: çevrimiçide uzaktaki oyuncuların avcısı (karakter, kostüm, silah) ilk çizimde pişiyordu; yükleme sırasında önden
+  if (online.mode && online.remotePlayers && window.UcAvci && UcAvci.hazir) {
+    for (const [uid, rp] of Object.entries(online.remotePlayers)) {
+      if (!rp || !rp.charKey || rp.dead) continue;
+      ciz((x) => drawCharacter(x, rp.charKey, rp.costumeIdx || 0, rp.x || 0, rp.y || 0, 70, rp.facing || 0, 0, 0, 0, rp.gun || "", !!rp.bakisSol,
+        typeof rp.aci3d === "number" ? rp.aci3d : null, uid, null, false));
+      yield;
+    }
   }
   if (typeof aracTank !== "undefined" && aracTank && typeof aracCiz === "function") { ciz((x) => aracCiz(x)); yield; }
   // Görünür zemin parçaları: zeminKatmaniCiz karede en çok birini kurar; ilk karelerde 4-6 parça art arda kurulup

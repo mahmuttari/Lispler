@@ -23,6 +23,10 @@
 - SNR1 (`www/engeller.js`): "sinir" engelinin önbelleği 2048 px dilimler (`sinirParca`, `sinirParcaCiz`); ısınma adım başına bir dilim.
   Sınama/tanı için `engelResmiTam(o)` dilimleri tek tuvalde birleştirir (oyun kullanmaz), `ENGEL_TEST = { sinirParca, resimCiz }`.
   Büyük tuval (yazılım) ile dilim (GPU) kırpma kenarında %1,6 pikselde yumuşatma farkı verir, iç pikseller aynı. test/snr1.
+- B3–B6 sınamaları çalıştırıldı ve karakter ekranına bakıldı (hepsi Meshy 3B). Yeni sınamalar: `test/c4.test.mjs` (pet–bot ayrışması,
+  pete hasar, 5 can, 3B pet/timsah), `test/bal4.test.mjs` (balon altında saydamlık).
+- ATK1 (`www/hayalet-atis.js`, D4): `atisKuyruk` + `ATIS_KUYRUK` — büyü, yuvarlanan top ve parabol atışının kuyruğu ve ışıltısı (eskiden
+  yalnız büyü topunun kuyruğu vardı). Kuyruk p._izK'de, dünya koordinatında çizilir (atisCiz'de translate'ten önce). test/atk1.
 - Eski kodda da kalan: engel-bicim ("iki sayfada aynı", "kayarak yürüme"), ulke-cizim ("LA/sinir-alt kapsama", "iki sayfada aynı"), yap1 #10.
 - Tam sınama 2 işçiyle bu makinede yük yaratıyor: bas2, buf1, adm1, ayarlar, btn1 yük altında düştü, tek başına geçer. Emülatör
   isteyen sınamalar (alti, arkadas, cevrimici, cevrimici-ek) emülatör açıkken geçer.

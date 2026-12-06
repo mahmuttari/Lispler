@@ -48,7 +48,9 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] B2 Veryi + envanter silahı — oyunda doğru: lazer/bazuka takılınca elde o silah, çıkarınca Veryi'nin çekici (ekran görüntüsü +
   test/vsl2 (b)). Önizlemede aynı tuvalde silah değişince 50 ms eski silah basılıyordu: VSL2 ile düzeldi (test/vsl2 (a), eski kodda kalır).
   onizleme-silah 5/5. Gövde GLB'lerinde gömülü çekiç yok (çekiç ayrı `silah-k-veryi.glb`).
-- [ ] B3–B6 — sırada.
+- [x] B3–B6 — tpm1 4/4, tpm2 10/10, tpm3 9/9 (B3); msh5 20/20 ve karakter ekranı görüntüsü: bütün kartlar Meshy 3B, eski 2B
+  karakter resmi yok (B4); glg1 9/10 (yalnız (h) gölge maliyet oranı, eski kodda da); yuz1 39/39, kpr1 10/10, kopru 18/18,
+  kpr2-huni 20/20 (B5/B6); kostüm 48/48 derin-sinama 2. maddede.
 - [x] B7 Karakter özellik metinleri — 12 karakter × 5 alan = 60 metin; en/es/zh/hi/ar'da hepsi var (i18n denetimi).
 
 ## C. Botlar ve petler (kod denetimi)
@@ -56,13 +58,15 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [~] C3 Bot davranışı — sakin geçiş/BOT5 (bot5), atış yönüne dönme (bak1), köprü/sıkışık (bot2), lavdan kaçma (bot1), yanlara açılma
   (bot4) VAR. "Oyunun başında açık gelmez": `botGerekli()` ilk 5 bölümde (DENGE.botDeneme) ve Dünya Turu'nda botu bedava açıyor; satın
   alınmadıkça sonra kapalı. İstek "baştan kapalı" ise farklı → **kullanıcıya sorulacak** (denge değişikliği onay ister).
-- [~] C4 Pet — hayalet pete vurur, bütün petler 5 can (pet.test) VAR; pet–bot ayrışması kodda var (`botPetAyir`), sınaması yok.
+- [x] C4 Pet — test/c4.test.mjs 6/6: bütün petler 5 can; aynı noktadaki bot–pet ayrılır; 8 sn oyunda üst üste kare 0/≈1100
+  (kedi, köpek, kuş); hayalet 1, patron 2, mermi 1 can düşürür, can bitince bayılır; üç pet ve timsah Meshy 3B modelle çizilir.
 
 ## D. Hayaletler ve bosslar (kod denetimi)
 - [ ] D1 Ülkeye göre hayaletler / renk çeşitliliği — sırada.
 - [~] D2 Zırh — büyümez (zir1), kademe emaresi, vuruldukça dökülür (zir2), demir sesi 12 sürüm VAR; ışıma yalnız vuruşta (kalıcı değil).
 - [x] D3 Kalkan 5 önden vuruşta kırılır, çatlak kademeleri, 8 parça saçılma, her vuruşa 10 sürüm ses (klk1, klk2).
-- [~] D4 Atış biçimleri — parabol/büyü/top/dinamit ve 10'ar ses VAR; kuyruk yalnız büyü topunda; davranış sınaması yok.
+- [x] D4 Atış biçimleri — parabol/büyü/top/dinamit ve 10'ar ses VAR. ATK1: yuvarlanan top ve parabol atışına da kuyruk +
+  ışıltı (ortak `atisKuyruk`, Math.random yok); kuyruk gidişin tersine uzanır, yön değişince döner. test/atk1.test.mjs 6/6.
 - [~] D5 Doğuş — 4 kenar / bölge başına 4 yuva (mezarlık, mağara, izbe, kovuk, kuyu), sis, sıkışınca başka yol (kay1, sis1, yuv4, fix1)
   VAR; "bina" doğuşu yok (izbe en yakını).
 - [ ] D6 — sırada.
@@ -79,7 +83,8 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] F2 Süper atış — 20 profil × 3 kademe, delen ikinci hedef, 12 ses × 10 sürüm (slh3; derin-sinama madde 5: 60/60).
 - [~] F4 Bomba — zemine göre parça (bom2), savrulma (bom1), sesler 10'ar VAR; **yanık izi 10 sn** (BAL3 ile kısaltılmış; istek 1 dk;
   iz2 sınaması 10 sn'yi doğruluyor) → kullanıcıya sorulacak.
-- [x] F5 Balon — 300 sn şarj, 200 px, ekrandan çıkmaz, bina/köprüye atmaz (bal1, bal3); altındayken saydamlık kodda (sınaması yok).
+- [x] F5 Balon — 300 sn şarj, 200 px, ekrandan çıkmaz, bina/köprüye atmaz (bal1, bal3); altındayken saydamlık: test/bal4.test.mjs 7/7 (0,25 sn'de 0,55'e iner/döner, bot da
+  tetikler, ölü oyuncu tetiklemez, ardındaki oyuncu seçilir).
 - [x] F6 Totemler süreli + sürüklenir (tot1–3), kasırga (kasirga).
 - [~] F8 Altın sesi — 10 dosya var ama SES5 (kullanıcı isteği) çalmayı 2 sürüme kısıtlıyor; istekle çelişki → kullanıcıya sorulacak.
 

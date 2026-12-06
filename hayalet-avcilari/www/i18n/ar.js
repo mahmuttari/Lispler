@@ -1838,6 +1838,13 @@ I18N.ar = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 حمم ونار وماء بانسيابية؛ مخلوقات حية، وأصوات جديدة.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 حرّك الأزرار وغيّر حجمها: إعداد لليد اليمنى واليسرى.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 موسيقى بلدان جديدة، وأزرار قائمة جديدة، وملصق افتتاحي.",
+  // 3.29.0 sürüm notu
+  "🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.": "🛒 كل 3 مستويات متجر على الخريطة: اشترِ التعزيزات والذخيرة والأسلحة.",
+  "🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti.": "🌐 انتقال أسلس بين المستويات عبر الإنترنت؛ لا مزيد من تحذير «انتظار المضيف» الخاطئ.",
+  "🔊 Her silahın atışı tek ses, yalnız tonu değişir; altın ve vuruş sesleri yenilendi.": "🔊 لكل سلاح صوت إطلاق واحد تتغير نبرته فقط؛ أصوات جديدة للعملات والإصابات.",
+  "⚡ Menü ve bölüm geçişlerinde donmalar azaldı.": "⚡ تجمّد أقل في القوائم وبين المستويات.",
+  "☄️ Yuvarlanan top ve büyü topu ışıltılı kuyrukla uçar.": "☄️ الكرات المتدحرجة والكرات السحرية تطير بذيل لامع.",
+  "🐢 Takılma olursa ⏸ menüsünde \"Az önce takıldı\"ya bas, düzeltelim.": "🐢 إذا تقطّعت اللعبة، اضغط «تقطّعت اللعبة الآن» في قائمة ⏸ لنصلحها.",
   // 3.28.3 sürüm notu
   "⚡ Bölüm başlarken ve oynarken takılmalar azaldı.": "⚡ تقطّع أقل عند بدء المرحلة وأثناء اللعب.",
   "🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır.": "🎉 عند إنهاء كل دولة تظهر بطاقة الاحتفال الخاصة بها.",

@@ -44,10 +44,9 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-⚡ Less stutter when a level starts and while playing.
-🎉 Finish a country to open its celebration card.
-🎵 Cheerful orchestral music in the main menu.
-🥁 New horon music for Türkiye; menu, Classic and Türkiye music now play in full.
-🤖 Bots move calmly beside you, don't bump into each other and aim before firing.
-🔊 More varied shot sounds; the tank's shot is mightier.
-🚤 The hovercraft's water cannon fires forward; vehicle shots are easier to see.
+🛒 Every 3 levels, a shop on the map: buy power-ups, ammo and weapons.
+🌐 Smoother level changes online; no more false "waiting for host" warning.
+🔊 Each weapon has one shot sound that only changes pitch; new coin and hit sounds.
+⚡ Fewer freezes in menus and between levels.
+☄️ Rolling balls and magic orbs fly with a sparkling trail.
+🐢 If the game stutters, tap "Just stuttered" in the ⏸ menu so we can fix it.

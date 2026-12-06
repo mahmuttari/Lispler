@@ -1838,6 +1838,13 @@ I18N.en = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Smooth lava, fire and water; lively creatures, new sounds.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Move and resize buttons: right- and left-hand presets.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 New country music, menu buttons and a title poster.",
+  // 3.29.0 sürüm notu
+  "🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.": "🛒 Every 3 levels, a shop on the map: buy power-ups, ammo and weapons.",
+  "🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti.": "🌐 Smoother level changes online; no more false \"waiting for host\" warning.",
+  "🔊 Her silahın atışı tek ses, yalnız tonu değişir; altın ve vuruş sesleri yenilendi.": "🔊 Each weapon has one shot sound that only changes pitch; new coin and hit sounds.",
+  "⚡ Menü ve bölüm geçişlerinde donmalar azaldı.": "⚡ Fewer freezes in menus and between levels.",
+  "☄️ Yuvarlanan top ve büyü topu ışıltılı kuyrukla uçar.": "☄️ Rolling balls and magic orbs fly with a sparkling trail.",
+  "🐢 Takılma olursa ⏸ menüsünde \"Az önce takıldı\"ya bas, düzeltelim.": "🐢 If the game stutters, tap \"Just stuttered\" in the ⏸ menu so we can fix it.",
   // 3.28.3 sürüm notu
   "⚡ Bölüm başlarken ve oynarken takılmalar azaldı.": "⚡ Less stutter when a level starts and while playing.",
   "🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır.": "🎉 Finish a country to open its celebration card.",

@@ -1,7 +1,6 @@
-⚡ Bölüm başlarken ve oynarken takılmalar azaldı.
-🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır.
-🎵 Ana menüde neşeli orkestra müziği.
-🥁 Türkiye'ye yeni horon müziği; menü, klasik oyun ve Türkiye müzikleri baştan sona çalar.
-🤖 Botlar yanında sakin dolaşır, birbirine girmez, hedefe dönmeden ateş etmez.
-🔊 Atış sesleri daha çeşitli; tank atışı daha haşmetli.
-🚤 Hovercraft'ın su topu ileri doğru atar; araç atışları daha net görünür.
+🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.
+🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz "Host bekleniyor" uyarısı gitti.
+🔊 Her silahın atışı tek ses, yalnız tonu değişir; altın ve vuruş sesleri yenilendi.
+⚡ Menü ve bölüm geçişlerinde donmalar azaldı.
+☄️ Yuvarlanan top ve büyü topu ışıltılı kuyrukla uçar.
+🐢 Takılma olursa ⏸ menüsünde "Az önce takıldı"ya bas, düzeltelim.

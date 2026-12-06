@@ -1838,6 +1838,13 @@ I18N.es = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Lava, fuego y agua fluidos; criaturas vivas.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Mueve y ajusta los botones: modo diestro y zurdo.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 Música nueva, nuevos botones y póster de inicio.",
+  // 3.29.0 sürüm notu
+  "🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.": "🛒 Cada 3 niveles, una tienda en el mapa: compra mejoras, munición y armas.",
+  "🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti.": "🌐 Cambios de nivel más fluidos en línea; adiós al falso aviso de «esperando al anfitrión».",
+  "🔊 Her silahın atışı tek ses, yalnız tonu değişir; altın ve vuruş sesleri yenilendi.": "🔊 Cada arma tiene un solo sonido de disparo que solo cambia de tono; nuevos sonidos de monedas y golpes.",
+  "⚡ Menü ve bölüm geçişlerinde donmalar azaldı.": "⚡ Menos congelaciones en menús y entre niveles.",
+  "☄️ Yuvarlanan top ve büyü topu ışıltılı kuyrukla uçar.": "☄️ Las bolas rodantes y los orbes mágicos vuelan con una estela brillante.",
+  "🐢 Takılma olursa ⏸ menüsünde \"Az önce takıldı\"ya bas, düzeltelim.": "🐢 Si el juego se traba, pulsa «Se trabó ahora» en el menú ⏸ para que lo arreglemos.",
   // 3.28.3 sürüm notu
   "⚡ Bölüm başlarken ve oynarken takılmalar azaldı.": "⚡ Menos tirones al empezar un nivel y al jugar.",
   "🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır.": "🎉 Al terminar un país se abre su tarjeta de celebración.",

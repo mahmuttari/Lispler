@@ -629,7 +629,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.28.3";
+const APP_VERSION = "3.29.0";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -661,6 +661,23 @@ const UPDATE_NOTES = {
   // 3.28.3 (kullanıcı, 5 Aralık: "sınamaları sen yap … gecikmeleri gör düzelt", "bitince yayınla", "A, Play'e sen yükle"): TAK2/BAS3 bölüm
   // başı takılması, ULK2 kutlama kartı, MNM1 menü müziği, TRK1 horon ve MUZ2 tam parça (TR/MN/KL), BOT4/BOT5 sakin bot, SES6/TNK1 sesler,
   // HVR1/ATS2 araç atışları; 3.28.2 satırları da gösterilir
+  // 3.29.0 (kullanıcı, 7 Aralık: "devam eden işi bozma play de de yayınla"): MRK1 market, OYN1/NBZ1 çevrimiçi, SLS2-4 sesler, TAK4/SNR1
+  // donmalar, ATK1 kuyruk, KSL1/KYT1-2 kayıt ve takılma işareti; 3.28.3'ün ilk 7 satırı da gösterilir
+  "3.29.0": [
+    t("🛒 Her 3 bölümde haritada market: güç, cephane ve silah al."),
+    t("🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti."),
+    t("🔊 Her silahın atışı tek ses, yalnız tonu değişir; altın ve vuruş sesleri yenilendi."),
+    t("⚡ Menü ve bölüm geçişlerinde donmalar azaldı."),
+    t("☄️ Yuvarlanan top ve büyü topu ışıltılı kuyrukla uçar."),
+    t("🐢 Takılma olursa ⏸ menüsünde \"Az önce takıldı\"ya bas, düzeltelim."),
+    t("⚡ Bölüm başlarken ve oynarken takılmalar azaldı."),
+    t("🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır."),
+    t("🎵 Ana menüde neşeli orkestra müziği."),
+    t("🥁 Türkiye'ye yeni horon müziği; menü, klasik oyun ve Türkiye müzikleri baştan sona çalar."),
+    t("🤖 Botlar yanında sakin dolaşır, birbirine girmez, hedefe dönmeden ateş etmez."),
+    t("🔊 Atış sesleri daha çeşitli; tank atışı daha haşmetli."),
+    t("🚤 Hovercraft'ın su topu ileri doğru atar; araç atışları daha net görünür."),
+  ],
   "3.28.3": [
     t("⚡ Bölüm başlarken ve oynarken takılmalar azaldı."),
     t("🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır."),

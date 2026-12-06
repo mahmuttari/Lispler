@@ -1838,6 +1838,13 @@ I18N.hi = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 बहता लावा, आग और पानी; जीवंत जीव, नाज़ुक आतिशबाज़ी, नई आवाज़ें।",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 बटन खिसकाएँ और आकार बदलें: दाएँ और बाएँ हाथ के प्रीसेट।",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 नया देशी संगीत, नए मेन्यू बटन और शुरुआती पोस्टर।",
+  // 3.29.0 sürüm notu
+  "🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.": "🛒 हर 3 लेवल पर नक्शे में दुकान: पावर-अप, गोला-बारूद और हथियार खरीदें।",
+  "🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti.": "🌐 ऑनलाइन लेवल बदलना आसान; \"होस्ट का इंतज़ार\" की गलत चेतावनी हटी।",
+  "🔊 Her silahın atışı tek ses, yalnız tonu değişir; altın ve vuruş sesleri yenilendi.": "🔊 हर हथियार की गोली की एक ही आवाज़, सिर्फ़ सुर बदलता है; सिक्के और वार की नई आवाज़ें।",
+  "⚡ Menü ve bölüm geçişlerinde donmalar azaldı.": "⚡ मेन्यू में और लेवल के बीच कम अटकना।",
+  "☄️ Yuvarlanan top ve büyü topu ışıltılı kuyrukla uçar.": "☄️ लुढ़कती गेंदें और जादुई गोले चमकती पूँछ के साथ उड़ते हैं।",
+  "🐢 Takılma olursa ⏸ menüsünde \"Az önce takıldı\"ya bas, düzeltelim.": "🐢 गेम अटके तो ⏸ मेन्यू में \"अभी अटका\" दबाएँ, हम ठीक करेंगे।",
   // 3.28.3 sürüm notu
   "⚡ Bölüm başlarken ve oynarken takılmalar azaldı.": "⚡ लेवल शुरू होते समय और खेलते समय अटकना कम हुआ।",
   "🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır.": "🎉 कोई देश पूरा करने पर उसका जश्न कार्ड खुलता है।",

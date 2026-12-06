@@ -1838,6 +1838,13 @@ I18N.zh = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 流动的熔岩、火焰和水；生动的小动物、精致烟花、全新音效。",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 按钮可拖动和缩放：右手与左手预设。",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 焕新的各国音乐、新菜单按钮和开场海报。",
+  // 3.29.0 sürüm notu
+  "🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.": "🛒 每 3 关地图上有商店：购买强化、弹药和武器。",
+  "🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti.": "🌐 联机换关更流畅；不再误报“等待房主”。",
+  "🔊 Her silahın atışı tek ses, yalnız tonu değişir; altın ve vuruş sesleri yenilendi.": "🔊 每种武器只有一种射击声，只变音调；全新金币和命中音效。",
+  "⚡ Menü ve bölüm geçişlerinde donmalar azaldı.": "⚡ 菜单和关卡切换时卡顿更少。",
+  "☄️ Yuvarlanan top ve büyü topu ışıltılı kuyrukla uçar.": "☄️ 滚动的球和魔法球带着闪光尾迹飞行。",
+  "🐢 Takılma olursa ⏸ menüsünde \"Az önce takıldı\"ya bas, düzeltelim.": "🐢 游戏卡顿时，在 ⏸ 菜单点“刚才卡了”，帮我们修复。",
   // 3.28.3 sürüm notu
   "⚡ Bölüm başlarken ve oynarken takılmalar azaldı.": "⚡ 关卡开始时和游戏中的卡顿减少了。",
   "🎉 Her ülkeyi bitirince o ülkenin kutlama kartı açılır.": "🎉 完成一个国家后会打开它的庆祝卡片。",

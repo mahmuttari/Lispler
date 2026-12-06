@@ -44,10 +44,9 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-⚡ Menos tirones al empezar un nivel y al jugar.
-🎉 Al terminar un país se abre su tarjeta de celebración.
-🎵 Alegre música orquestal en el menú principal.
-🥁 Nueva música de horon para Turquía; la música del menú, del clásico y de Turquía suena completa.
-🤖 Los bots se mueven con calma, no chocan entre sí y apuntan antes de disparar.
-🔊 Sonidos de disparo más variados; el disparo del tanque es más imponente.
-🚤 El aerodeslizador dispara agua hacia delante; los disparos de vehículos se ven mejor.
+🛒 Cada 3 niveles, una tienda en el mapa: compra mejoras, munición y armas.
+🌐 Cambios de nivel más fluidos en línea; adiós al falso aviso de «esperando al anfitrión».
+🔊 Cada arma tiene un solo sonido de disparo que solo cambia de tono; nuevos sonidos de monedas y golpes.
+⚡ Menos congelaciones en menús y entre niveles.
+☄️ Las bolas rodantes y los orbes mágicos vuelan con una estela brillante.
+🐢 Si el juego se traba, pulsa «Se trabó ahora» en el menú ⏸ para que lo arreglemos.

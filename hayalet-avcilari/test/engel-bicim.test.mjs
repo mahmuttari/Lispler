@@ -59,7 +59,7 @@ const resimler = (p, bolumler) => p.evaluate((bolumler) => {
   const out = [];
   for (const L of bolumler) {
     game.level = L; buildWalls(); buildWaters(); buildHazards();
-    for (const liste of [game.walls, game.waters, game.spikes, game.lavas]) for (const o of liste) { const R = engelResmi(o); out.push(R ? `${o.tur}:${ozet(R.c.toDataURL())}` : `${o.tur}:yok`); }
+    for (const liste of [game.walls, game.waters, game.spikes, game.lavas]) for (const o of liste) { const R = engelResmiTam(o); out.push(R ? `${o.tur}:${ozet(R.c.toDataURL())}` : `${o.tur}:yok`); }
   }
   online.mode = null;
   return out;
@@ -74,7 +74,7 @@ const olcekDenetimi = (p) => p.evaluate(() => {
   const gor = [...game.walls, ...game.waters, ...game.spikes, ...game.lavas]
     .filter(onbellekli)
     .filter((o) => o.x < cam.x + game.W && o.x + o.w > cam.x && o.y < cam.y + game.H && o.y + o.h > cam.y);
-  const kotu = gor.filter((o) => { const p = o._resim && o._resim.pay; const px = p ? p.x : 0; return o._olcek !== s || !o._resim || o._resim.c.width !== Math.ceil((o.w + 2 * px) * s); });
+  const kotu = gor.filter((o) => { const p = o._resim && o._resim.pay; const px = p ? p.x : 0; return o._olcek !== s || !o._resim || (o._resim.parcali ? o._resim.gw : o._resim.c.width) !== Math.ceil((o.w + 2 * px) * s); }); // SNR1: dilimli kenar şeridinde toplam genişlik
   return { s, vs: game.viewScale, n: gor.length, kotu: kotu.length };
 });
 const oyunBaslat = (p) => p.evaluate(() => { save.playerName = 'Defne'; persistSave(); startGame(); game.player.invuln = 1e9; });
@@ -243,7 +243,7 @@ try {
     const BOYUTLAR = [[80, 80], [180, 90], [90, 180], [180, 180]];
     const sorun = [];
     const denetle = (o, ad) => {
-      const R = engelResmi(o);
+      const R = engelResmiTam(o);
       if (!R || !R.c) { sorun.push(`${ad} resim yok`); return; }
       // FIXG1: obje önbelleği resim/gölge kutunun dışına taşsın diye paylı büyütüldü; örnekleme pay kadar kaydırılır.
       const c = R.c, pay = R.pay || { x: 0, y: 0 }, s = c.width / (o.w + 2 * pay.x), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;

@@ -1434,7 +1434,7 @@
   }
   function engelTuvalBirak(o) {
     const R = o._resim;
-    if (R) { tuvalBirak(R.c); tuvalBirak(R.ic); tuvalBirak(R.serit); }
+    if (R) { tuvalBirak(R.c); tuvalBirak(R.ic); tuvalBirak(R.serit); if (R.parcalar) for (const c of R.parcalar.values()) tuvalBirak(c); }
     if (o._parlama) { tuvalBirak(o._parlama); o._parlama = null; o._parlamaOlcek = 0; }
     const L2 = o.bicim && o.bicim._lav2; if (L2 && L2.kenar) { tuvalBirak(L2.kenar); L2.kenar = null; }
     if (L2 && L2.ic) { tuvalBirak(L2.ic.c); tuvalBirak(L2.ic.m); L2.ic = undefined; }
@@ -1885,6 +1885,10 @@
     const px = pay ? pay.x : 0, py = pay ? pay.y : 0, palt = pay ? pay.alt : 0;
     const gw = Math.ceil((o.w + 2 * px) * s), gh = Math.ceil((o.h + py + palt) * s);
     if (!(gw > 0 && gh > 0)) return null;
+    // SNR1: dünya kenarı şeridi tek tuvalde 14400×60 px'e varıyordu (bir kerede ~25-40 ms, CPU 4× yavaşta 100-150 ms; mobil GPU doku
+    // sınırı 4096/8192'yi aşıp yazılım çizimine düşebiliyordu). Uzun kenar SINIR_PARCA'lık dilimlere bölünür; dilim ilk göründüğünde
+    // kurulur, yalnız görünen dilimler basılır (sinirParcaCiz).
+    if (o.tur === "sinir" && Math.max(gw, gh) > SINIR_PARCA) return (o._resim = { parcali: true, gw, gh, s, yatay: gw >= gh, parcalar: new Map(), canli: [], pay: null });
     let c = null, cx = null;
     try { c = document.createElement("canvas"); c.width = gw; c.height = gh; cx = c.getContext("2d"); } catch (_) { cx = null; }
     if (!cx || c.width !== gw || c.height !== gh) return null;
@@ -1956,8 +1960,46 @@
     if (m && m.bir) ctx.drawImage(c, (Math.round(m.a * x + m.e) - m.e) / m.a, (Math.round(m.a * y + m.f) - m.f) / m.a, c.width / m.a, c.height / m.a);
     else ctx.drawImage(c, x, y, w, h);
   }
+  // SNR1: dilimli kenar şeridi. i. dilim uzun eksende [i·SINIR_PARCA, (i+1)·SINIR_PARCA) cihaz pikselini kaplar; aynı engelBoya
+  // çağrısı dilime kaydırılarak çizilir (tuval dışı kırpılır), görünüm tek tuvaldekiyle aynıdır.
+  const SINIR_PARCA = 2048;
+  function sinirParca(o, R, i) {
+    let c = R.parcalar.get(i);
+    if (c !== undefined) return c;
+    c = null;
+    const bas0 = i * SINIR_PARCA, boy = Math.min(SINIR_PARCA, (R.yatay ? R.gw : R.gh) - bas0);
+    let cx = null;
+    try { c = document.createElement("canvas"); c.width = R.yatay ? boy : R.gw; c.height = R.yatay ? R.gh : boy; cx = c.getContext("2d"); } catch (_) { cx = null; }
+    if (!cx) { R.parcalar.set(i, null); return null; }
+    cx.translate(R.yatay ? -bas0 : 0, R.yatay ? 0 : -bas0); cx.scale(R.s, R.s);
+    _boyanan++;
+    engelBoya(cx, o);
+    R.parcalar.set(i, c);
+    return c;
+  }
+  function sinirParcaCiz(ctx, o, R) {
+    const cam = game.camera || { x: 0, y: 0 }, W = game.W || 0, H = game.H || 0, s = R.s, adim = SINIR_PARCA / s;
+    const a0 = R.yatay ? cam.x - o.x : cam.y - o.y, a1 = a0 + (R.yatay ? W : H);
+    const n = Math.ceil((R.yatay ? R.gw : R.gh) / SINIR_PARCA);
+    for (let i = Math.max(0, Math.floor(a0 / adim) - 1); i < n && i * adim < a1 + adim; i++) {
+      const c = sinirParca(o, R, i);
+      if (!c) continue;
+      if (R.yatay) bas(ctx, c, o.x + i * adim, o.y, c.width / s, c.height / s);
+      else bas(ctx, c, o.x, o.y + i * adim, c.width / s, c.height / s);
+    }
+  }
+  // Sınama/tanı: önbellek resmi tek tuval olarak ({ c, canli, pay }); dilimli kenar şeridi dilimleri birleştirilerek (oyun kullanmaz)
+  function engelResmiTam(o) {
+    const R = engelResmi(o);
+    if (!R || !R.parcali) return R;
+    const c = document.createElement("canvas"); c.width = R.gw; c.height = R.gh;
+    const cx = c.getContext("2d"), n = Math.ceil((R.yatay ? R.gw : R.gh) / SINIR_PARCA);
+    for (let i = 0; i < n; i++) { const p = sinirParca(o, R, i); if (p) cx.drawImage(p, R.yatay ? i * SINIR_PARCA : 0, R.yatay ? 0 : i * SINIR_PARCA); }
+    return { c, canli: R.canli, pay: R.pay, parcali: true };
+  }
   function resimCiz(ctx, o) {
     const R = engelResmi(o);
+    if (R && R.parcali) { sinirParcaCiz(ctx, o, R); return R.canli; }
     if (R) {
       const p = R.pay;
       if (p) bas(ctx, R.c, o.x - p.x, o.y - p.y, o.w + 2 * p.x, o.h + p.y + p.alt);
@@ -2096,8 +2138,14 @@
         if (d < enD) { enD = d; en = o; }
       }
       if (!en) { _isinmaTamam = s; _isinmaN = n; _isinmaW = game.walls; return; }
+      // SNR1: dilimli kenar şeridi her ısınma adımında bir dilim (bütçe aşılmaz); hepsi kurulunca ısınmış sayılır
+      const R0 = engelResmi(en);
+      if (R0 && R0.parcali) {
+        const pn = Math.ceil((R0.yatay ? R0.gw : R0.gh) / SINIR_PARCA);
+        let i = 0; while (i < pn && R0.parcalar.has(i)) i++;
+        if (i < pn) { sinirParca(en, R0, i); if (i + 1 < pn) continue; }
+      }
       en._isinma = s;
-      engelResmi(en);
       if (en.tur === "lav") { parlamaResmi(en); lavIsit(en); }
       else if (en.tur === "su") { if (!suSeritResmi(en) && komsuMu(en)) icResmi(en); }
     }
@@ -2615,8 +2663,9 @@
   }
 
   Object.assign(window, { engelRastgele, engelTohumu, engelUzaklik, engelOlustur, objeKutusuUydur, objeResimAnahtari, engelBicimleriniKur, engelCarpisir, engelMesafesi, ENGEL_AILELERI,
-    engelOlcegi, engelTuvalleriBirak, tuvalBirak, engelResmi, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI,
+    engelOlcegi, engelTuvalleriBirak, tuvalBirak, engelResmi, engelResmiTam, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI,
     CANLI_SES, canliObjeSesi, OBJE_PARCA, OBJE_PARCA_HAREKET, objeParcaHazir, objeParcaDurum, objeParcaCiz });
+  window.ENGEL_TEST = { sinirParca, resimCiz }; // SNR1 sınaması
   window.ENGEL = { dalgaSatiri, lavKarisim, duzenliMi, bicimGol, bicimLav, bicimAlani, yol, doldur, cizgi, kirp, hatCiz, kenarNoktalari, icNoktalar, karistir, acik, koyu, elips, yuvarlak, kutuYolu, tasOrgu, gozler, cimTutami, sinirla, parcaUzaklik,
     kayalikKenar, suTabani, dikenCiz, lavCiz, seritDizi, seritSar, susBas, gorselVar, kenarAnahtari,
     // LAV3a

@@ -25,8 +25,12 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   5. Menüye dönüşte karakter düğmeleri yeniden kuruluyordu → resim aynıysa atlanır (menü dönüşü JS ~300 → ~100 ms; OYNA en uzun
      görev 119 → 58 ms).
   Kanıt: test/tak4 (a–g) 8/8; eski kod a–e'de kalır. dunya-turu 47/47, tak1 15/15, men8.
-  bas2 makine boşken 8/8 (soğuk 41 ms, ılık 48 ms; tam sınamada yük altında düşmüştü). Sırada: oyun içi engel önbellek ısıtması (`onbellegiIsit`,
-  diken desenleri), çok büyük "sinir" önbellek tuvalleri (14400×60), 3D pişirmede GPU geri okuması. Gerçek Android cihazda ölçüm
+  6. SNR1 (harita/obje kod iyileştirmesi): dünya kenarı şeridi tek 14400×60 px önbellek tuvaliydi (bir kerede 22–52 ms; mobil GPU doku
+     sınırını aşıyordu) → 2048 px dilimler, ısınmada adım başına bir dilim, yalnız görünen dilimler basılır. En pahalı dilim 8–15 ms.
+     Oyun içi ölçüm (3 dk, CPU 4×, 🤖): >100 ms karelerde engelleriCiz 309 → 71 ms, uzun görevlerde render 688 → 427 ms.
+     Sınama test/snr1 (a–e; eski kodda kalır); engel-bicim ve ulke-cizim `engelResmiTam` ile uyarlandı.
+  bas2 makine boşken 8/8 (soğuk 41 ms, ılık 48 ms; tam sınamada yük altında düşmüştü). Sırada: timsahın ilk 3D pişirmesi (~80 ms, CPU 4×), menüde ilk karakter önizlemesi
+  (drawCharacter ~150 ms), 3D pişirmede GPU geri okuması. Gerçek Android cihazda ölçüm
   yapılamadı (USB cihaz yok).
 - [x] A2 Çevrimiçi akıcılık — ara değerleme ve titreşim tamponu kodda VAR (`akisGeldi`, `akisGecikme`, `aradegerle`, `ARA_GECIKME_MS`);
   oynak ağ/gecikme/kesinti benzetimleri `cevrimici-akicilik` (21 madde) geçer. Ölçüm düzeltmesi: kamera titreme maddesi "düzenli kare"yi
@@ -106,4 +110,6 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 
 ## Commit'ler
 - 49c52105 TAK4: menü ve geçiş donmaları (Dünya Turu açılışı, Başla/Tekrar Oyna, resim çözme)
-- (bu commit) TAK4 (2) + VSL2 + deneme araçları
+- 5de614e2 TAK4 (2) + VSL2 + deneme araçları
+- 11178b6c AKS3: çevrimiçi akıcılık ölçümü (A2)
+- (bu commit) SNR1: dünya kenarı şeridi dilimlendi

@@ -142,7 +142,7 @@ const ulkeResimleri = (p, kodlar) => p.evaluate((kodlar) => {
   for (const kod of kodlar) {
     game.level = ulkeKodla(kod).sira; buildWalls(); buildWaters(); buildHazards();
     for (const o of [game.walls, game.waters, game.spikes, game.lavas].flat()) {
-      const R = engelResmi(o);
+      const R = engelResmiTam(o);
       // LAV3a dağınık kenarlı obje resmi: kenar haritası küçültülmüş örneklemeden çıkar (Chromium resmi sayfadan sayfaya farklı
       // ölçekte çözebiliyor); bu resimlerde yalnız "çizildi" karşılaştırılır (~ işareti)
       const dag = (o.tur === 'obje1' || o.tur === 'obje2') && o.bicim && !o.bicim.duzenli && ENGEL.DAGINIK_RESIM.has(`ulke-${kod}-${o.tur === 'obje1' ? 1 : 2}`);
@@ -282,7 +282,7 @@ try {
       }
     };
     const denetle = (o, ad) => {
-      const R = engelResmi(o);
+      const R = engelResmiTam(o);
       if (!R || !R.c) { sorun.push(`${ad} resim yok`); return; }
       for (const n of R.canli || []) canliTurler.add(n.tur);
       canliDenetle(o, R, ad);
@@ -394,7 +394,7 @@ try {
   const kusak = await p.evaluate(() => ['PS', 'TR'].map((kod) => {
     const resimler = { ...GORSEL }; for (const k of Object.keys(GORSEL)) delete GORSEL[k];
     const o = engelOlustur({ x: 300, y: 200, w: 180, h: 90 }, 'duvar', kod, 4321);
-    const R = engelResmi(o); Object.assign(GORSEL, resimler);
+    const R = engelResmiTam(o); Object.assign(GORSEL, resimler);
     const c = R.c, pay = R.pay || { x: 0, y: 0 }, s = c.width / (o.w + 2 * pay.x), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     const g = o.bicim[0], y = Math.floor((g.y + g.h + 2.5 + pay.y) * s);
     let kirmizi = 0, mavi = 0, n = 0;

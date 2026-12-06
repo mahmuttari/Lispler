@@ -197,7 +197,12 @@
     let sonDurumAni = 0;
     sar("durumGeldi", () => {
       const t = performance.now();
-      if (sonDurumAni && t - sonDurumAni > DURUM_BOSLUK_MS && typeof game !== "undefined" && game.running) yaz("ağ", "kurucudan " + Math.round(t - sonDurumAni) + " ms durum gelmedi" + durum());
+      if (sonDurumAni && t - sonDurumAni > DURUM_BOSLUK_MS && typeof game !== "undefined" && game.running) {
+        // NBZ1: kurucunun kendi kaydı gelmeye devam ettiyse durum yalnız değişmemiştir (sakin an), kurucu kopmamıştır
+        const nabiz = typeof online !== "undefined" && online.kurucuNabiz ? Math.round(t - online.kurucuNabiz) : -1;
+        if (nabiz >= 0 && nabiz < DURUM_BOSLUK_MS) yaz("süreç", "durum " + Math.round(t - sonDurumAni) + " ms değişmedi, kurucu canlı" + durum());
+        else yaz("ağ", "kurucudan " + Math.round(t - sonDurumAni) + " ms durum gelmedi" + (nabiz >= 0 ? ", kurucu kaydı " + nabiz + " ms önce" : "") + durum());
+      }
       sonDurumAni = t;
     });
     sar("stopMpSync", () => { sonDurumAni = 0; });

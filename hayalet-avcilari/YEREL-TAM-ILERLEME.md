@@ -200,6 +200,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   test/mrk1 6/6; bas2 düzen özetine market işareti çalışma anı alanı olarak eklendi (8/8). ev1, snd1, snd3, san1, kyt1/2, oyn1 geçer.
   hrt1 (D5/D13/D15) ve tot3 (7: Math.random) market olmadan da başarısız (önceden var olan, dokunulmadı). Çevrimiçi istemcide
   market elle denenmedi. Ev yerleşemeyen haritada (görsel kaydı yoksa) market de çıkmaz.
+- [x] NBZ1 (kullanıcı: "denedik, kayıtları kontrol et, hataları bul düzelt", 7 Aralık 2026): kayıtlarda istemcide 2-16 sn "Host bekleniyor" (bölüm sonu, kurucu dururken; markette 16,5 sn). Neden: kurucunun durumu değişmeyince Firebase olay göndermiyor, şerit yalnız durum gelişine bakıyordu. Düzeltme: kurucunun oyuncu kaydındaki lastSeen (her 100 ms yazılır) nabız sayılır (`online.kurucuNabiz`, game.js `oyuncularDegisti`/`hostBeklemeGostergesi`); kayit.js boşluk satırı kurucu canlıysa "süreç" olarak yazar. JS hatası yok; telefon kurucuda bölüm kurulurken 258-283 ms tek kare takılma (dokunulmadı). Sınama: test/nbz1.test.mjs 3/3.
 - [x] SLS4 (kullanıcı: "altın toplama efekti çok kötü daha güzel bir ses belirleyip tonu ile çeşitlendirelim, bot atış sesi de
   öyle"): ElevenLabs'ın 10 altın kaydı birbirinden çok farklıydı (pickup 6 ve 10 sırayla çalıyordu). Botun atışının kendi sesi yok;
   duyulan, bot mermisi hayalete değince çalan hit sesiydi (hit 1/3/4: üç ayrı çalgı). araclar/ses_uret_altin_vurus.py iki temiz

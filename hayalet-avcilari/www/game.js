@@ -573,6 +573,7 @@ const online = {
   remotePlayers: {},     // { uid: { name, charKey, costumeIdx, x, y, hp, maxHp, dead, … ara değerleme tamponu } }
   pendingEvents: [],     // istemci → host olay kuyruğu (vuruş, para alma, cephane)
   sonDurum: 0,           // istemci: host'tan son durumun geldiği an (performance.now)
+  kurucuNabiz: 0,        // NBZ1 istemci: kurucunun oyuncu kaydındaki lastSeen'in son değiştiği an (performance.now)
   durumAkis: null,       // istemci: durum görüntülerinin geliş düzeni ve oynatma gecikmesi (akisYeni)
   sunucuFarki: 0,        // .info/serverTimeOffset
   alinanlar: new Set(),  // istemci: aldığım paraların kimlikleri (host silene kadar yeniden görünmesin)
@@ -4234,6 +4235,11 @@ function oyuncularDegisti(players) {
   const r = online.cachedRoom;
   const onceki = r.players || {};
   r.players = players;
+  // NBZ1 (kayıtlardan, 7 Aralık 2026): kurucu kendi kaydının lastSeen'ini her yazımda (100 ms) değiştirir; değiştikçe kurucu canlıdır.
+  // Oyun durumu değişmeyince (hayalet/mermi yok, bölüm geçişi, kutlama) Firebase durum olayı göndermez; yalnız duruma bakan
+  // "Host bekleniyor" şeridi kurucu canlıyken 2-8 sn açılıyordu.
+  const kurucu = r.hostUid && players[r.hostUid], kls = kurucu && kurucu.lastSeen;
+  if (kls && r.hostUid !== online.uid && kls !== online._kurucuSonLs) { online._kurucuSonLs = kls; online.kurucuNabiz = performance.now(); }
   if (Object.keys(onceki).length) {
     for (const uid of Object.keys(players)) {
       if (!onceki[uid] && uid !== online.uid) showToast(t("👋 {ad} geldi", { ad: players[uid].name || "?" }));
@@ -5669,7 +5675,8 @@ function uzaktakiAtislar(dt, simdi) {
 // İstemci: host'tan bir süredir görüntü gelmiyorsa uyarı
 let _beklemeAcik = false;
 function hostBeklemeGostergesi(simdi) {
-  const acik = online.mode === "client" && game.running && simdi - online.sonDurum > HOST_BEKLEME_MS;
+  const canli = Math.max(online.sonDurum || 0, online.kurucuNabiz || 0); // NBZ1: durum ya da kurucunun kendi kaydı
+  const acik = online.mode === "client" && game.running && simdi - canli > HOST_BEKLEME_MS;
   if (acik === _beklemeAcik) return;
   _beklemeAcik = acik;
   const el = document.getElementById("bekleme");

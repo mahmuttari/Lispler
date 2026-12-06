@@ -18,8 +18,10 @@
   model anahtarı (karakter|kostüm|silah) değişince tazelenir. Sınama `test/vsl2.test.mjs`; eski kod (a)'da kalır.
 - Deneme araçları: `araclar/deneme_hazirla.py` Windows'ta (cp1254) dosyaları UTF-8 açmıyordu (deneme-kayit, derin-sinama düşüyordu);
   `araclar/deneme-sinama.js` (🧪) GL4'te kaldırılan `toggle3d`'yi çağırıyordu (Ayarlar maddesinde 3 öğe kalıyordu): uyarlandı.
-- Bilinen, eski kodda da olan başarısızlıklar: bas2 "ılık OYNA" en uzun adım ~420-480 ms (eşik 80; sırada), buf1 (390x844 güç
-  simgesi), adm1 kinkin taban, emülatör isteyen çevrimiçi sınamalar (alti, arkadas, cevrimici*: emülatör açık değilken).
+- A2: cevrimici-akicilik kamera maddesi düzenli kareyi 16,7 ms sabitle arıyordu (144 Hz makinede 0 kare) → ortanca kare süresi.
+  alti: `AG_GECIKME`/`AG_KAYIP` (ölçülen iki cihaza CDP ağ benzetimi) ve `ALTI_PROFIL=1`. Emülatörde 180 ms + %3 kayıpta sıçrama 0.
+- Tam sınama 2 işçiyle bu makinede yük yaratıyor: bas2, buf1, adm1, ayarlar, btn1 yük altında düştü, tek başına geçer. Emülatör
+  isteyen sınamalar (alti, arkadas, cevrimici, cevrimici-ek) emülatör açıkken geçer.
 
 ## 6 Aralık 2026 (yerel, 2. bilgisayar) — GL4: yalnız WebGL2 (2D yedek kaldırıldı) ve web sürümü (reklamlı)
 - Kullanıcı: "WebGL2 ile açılmasın zaten yedek falan gerek yok"; "ben bir domain açıcam ona yayınlarsın … reklam almamız çok önemli".

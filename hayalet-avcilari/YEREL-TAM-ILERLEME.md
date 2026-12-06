@@ -25,12 +25,16 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   5. Menüye dönüşte karakter düğmeleri yeniden kuruluyordu → resim aynıysa atlanır (menü dönüşü JS ~300 → ~100 ms; OYNA en uzun
      görev 119 → 58 ms).
   Kanıt: test/tak4 (a–g) 8/8; eski kod a–e'de kalır. dunya-turu 47/47, tak1 15/15, men8.
-  Sırada: bas2 "ılık OYNA" en uzun adım ~420–480 ms (eski kodda da; eşik 80), oyun içi engel önbellek ısıtması (`onbellegiIsit`,
+  bas2 makine boşken 8/8 (soğuk 41 ms, ılık 48 ms; tam sınamada yük altında düşmüştü). Sırada: oyun içi engel önbellek ısıtması (`onbellegiIsit`,
   diken desenleri), çok büyük "sinir" önbellek tuvalleri (14400×60), 3D pişirmede GPU geri okuması. Gerçek Android cihazda ölçüm
   yapılamadı (USB cihaz yok).
-- [ ] A2 Çevrimiçi akıcılık — ara değerleme ve titreşim tamponu kodda VAR (`akisGeldi`, `akisGecikme`, `aradegerle`, `ARA_GECIKME_MS`).
-  Sırada: emülatörle iki tarayıcı gecikme/kayıp ölçümü; `cevrimici-akicilik` "düzenli ağda hayalet durmaz (45/410 kare durdu)"
-  tam sınamada düştü (yük altında), ölçüm düzeltilecek.
+- [x] A2 Çevrimiçi akıcılık — ara değerleme ve titreşim tamponu kodda VAR (`akisGeldi`, `akisGecikme`, `aradegerle`, `ARA_GECIKME_MS`);
+  oynak ağ/gecikme/kesinti benzetimleri `cevrimici-akicilik` (21 madde) geçer. Ölçüm düzeltmesi: kamera titreme maddesi "düzenli kare"yi
+  16,7 ms sabitle arıyordu; 144 Hz ekranlı bu makinede hiç kare bulunmuyordu → ortanca kare süresinden ölçülür (eşik değişmedi).
+  Firebase emülatöründe (RTDB 9000 + Auth 9099) gerçek çok tarayıcılı ölçüm: cevrimici, cevrimici-ek (9), arkadas, alti geçer.
+  alti'ye kötü mobil ağ seçeneği eklendi (`AG_GECIKME`, `AG_KAYIP`, CDP ağ benzetimi): 180 ms gecikme + %3 paket kaybında istemcide
+  hayalet sıçraması 0 (en büyük adım 7–10 px), saniyede ~10 durum, 6 oyuncu CPU 2× yavaşken 38 fps. `ALTI_PROFIL=1` ölüm sonrası profil
+  verir: bir koşuda görülen 17 fps düşüşü yinelenmedi (51,7 fps), zamanın çoğu altı tarayıcının paylaştığı yerel çizim (makine çekişmesi).
 - [K] A3 BAS3/TAK2 gerçek cihazda (USB cihaz yok: kullanıcının cihazı gerekir). Masaüstünde bas2 soğuk OYNA: yeni 162 ms, eski 954 ms.
 - [x] A4 Adım = ilerleme — kodda: oyuncu, bot, pet, uzak oyuncular, araçlar (arac.js adimFaz/paletFaz) gidilen yola göre adım atar.
   Sınama adm1 (tam sınamada "kinkin taban 192 px/sn" düştü; eski kodda da).

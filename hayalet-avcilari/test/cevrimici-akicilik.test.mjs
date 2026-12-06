@@ -407,22 +407,26 @@ try {
   }));
   {
     let isinlanma = 0, geri = 0, enEkran = 0, enKamera = 0, say = 0;
+    // Düzenli kare aralığı makinenin ekran tazeleme hızından ölçülür (ortanca kare süresi): 60 Hz'de 16,7 ms, 144 Hz'de ~6,9 ms.
+    // Eskiden 16,7 ms sabitti; 120/144 Hz ekranlı makinede hiç "düzenli kare" bulunmuyordu (eşik değil ölçüm düzeltildi).
+    const dtler = kendi.t.slice(1).map((t, k) => t - kendi.t[k]).sort((x, y) => x - y);
+    const KARE = dtler[dtler.length >> 1] || 16.7, KARE_TOL = Math.max(1, KARE * 0.09);
     for (let i = 2; i < kendi.t.length; i++) {
       const dt = kendi.t[i] - kendi.t[i - 1], dt1 = kendi.t[i - 1] - kendi.t[i - 2];
       const adim = Math.hypot(kendi.x[i] - kendi.x[i - 1], kendi.y[i] - kendi.y[i - 1]);
       if (adim > kendi.hiz * Math.min(dt, 50) / 1000 * 1.05 + 0.5) isinlanma++;
       if (kendi.x[i] < kendi.x[i - 1] - 0.01) geri++;
-      // düzenli karelerde (16-17 ms), yürüyüş oturduktan sonra: avcının ekrandaki yerinin ve kameranın ikinci farkı
+      // düzenli karelerde (ortanca kare süresi), yürüyüş oturduktan sonra: avcının ekrandaki yerinin ve kameranın ikinci farkı
       // (yalnız engelsiz yürünen kareler: adım hız × süre kadar)
       const serbest = (k) => Math.abs(Math.hypot(kendi.x[k] - kendi.x[k - 1], kendi.y[k] - kendi.y[k - 1]) - kendi.hiz * (kendi.t[k] - kendi.t[k - 1]) / 1000) < 0.1;
-      if (kendi.t[i] - kendi.t[0] > 1200 && Math.abs(dt - 16.7) < 1.5 && Math.abs(dt1 - 16.7) < 1.5 && serbest(i) && serbest(i - 1)) {
+      if (kendi.t[i] - kendi.t[0] > 1200 && Math.abs(dt - KARE) < KARE_TOL && Math.abs(dt1 - KARE) < KARE_TOL && serbest(i) && serbest(i - 1)) {
         const ex = (k) => kendi.x[k] - kendi.cx[k], ey = (k) => kendi.y[k] - kendi.cy[k];
         enEkran = Math.max(enEkran, Math.hypot(ex(i) - 2 * ex(i - 1) + ex(i - 2), ey(i) - 2 * ey(i - 1) + ey(i - 2)));
         enKamera = Math.max(enKamera, Math.hypot(kendi.cx[i] - 2 * kendi.cx[i - 1] + kendi.cx[i - 2], kendi.cy[i] - 2 * kendi.cy[i - 1] + kendi.cy[i - 2]));
         say++;
       }
     }
-    console.log(`kendi avcım: ${kendi.t.length} kare, ışınlanma ${isinlanma}, geri adım ${geri}; kamera (düzenli ${say} kare): ekrandaki yerin 2. farkı en ${enEkran.toFixed(2)} px, kameranın ${enKamera.toFixed(2)} px`);
+    console.log(`kendi avcım: ${kendi.t.length} kare, ışınlanma ${isinlanma}, geri adım ${geri}; kamera (düzenli ${say} kare, ${KARE.toFixed(1)} ms): ekrandaki yerin 2. farkı en ${enEkran.toFixed(2)} px, kameranın ${enKamera.toFixed(2)} px`);
     sina(`konuğun kendi avcısı ağdan düzeltilmez (ışınlanma ${isinlanma}, geri adım ${geri})`, () => {
       assert.ok(kendi.t.length > 100, `yeterli kare yok: ${kendi.t.length}`);
       assert.equal(isinlanma, 0); assert.equal(geri, 0);

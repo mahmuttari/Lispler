@@ -1,5 +1,15 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 6 Aralık 2026 (yerel, 2. bilgisayar, 5. tur) — VSE1: oynanış videosundaki ses yığılması
+- Kullanıcının 22 dk videosu (Claude uygulamasında deneme, SLS2'den önce): savaşta saniyede onlarca kısa saf tonlu cıvıltı, sık kırpılma.
+- Kök neden: Claude uygulamasının CSP connect-src kuralı fetch(data:) yasak (CSP1'de GLB için bulunmuştu); `deneme_hazirla.py`
+  sesleri `fetch(SES_PAKET[...])` ile açıyordu → denemede hiçbir ElevenLabs sesi yüklenmiyordu. Artık atob + `new Response(bytes)`.
+- ses-sentez.js `eskiCal`: dosya ve sentez tamponu yokken eski game.js bip yöntemi artık sınırlı (≥90 ms ara, toplam 10, aynı ses 2),
+  ana() sıkıştırıcısından geçer, o sesin tamponunu öne alır. game.js `audio._cikis()`: müzik, canlı/örnek sesler, araç döngüleri ve
+  efekt zinciri tek son sınırlayıcıdan (sıkıştırıcı + yumuşak tavan) hedefe gider; sahte bağlamda (sıkıştırıcı yok) destination döner.
+- test/vse1 9/9. Deneme artifact'ı bu düzeltmeyle yeniden yayımlanmadı. Play'e bir şey gönderilmedi.
+- engel-bicim sınaması `--disable-accelerated-2d-canvas` ile açılır (iki sayfa karşılaştırmaları geçti; "kayarak yürüme" hâlâ düşer).
+
 ## 6 Aralık 2026 (yerel, 2. bilgisayar, 4. tur) — SLS2 atış sesleri, J1 sınama düzeltmeleri (NML2, ZMT2)
 - SLS2 (kullanıcı bildirimi + onayı "tutarlı alt kümeleri uygula"): silah başına 10 sürüm tınıca çok dağınıktı; `SES_SECIM`
   (ses-sentez.js, tek sabit nesne: sfx4 onu ayrıştırır, Object.assign ile ekleme yapma) her sesi en yoğun tını kümesindeki 3–5

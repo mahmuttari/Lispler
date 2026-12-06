@@ -136,6 +136,16 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   sürüme kısıtlandı (SES_SECIM: 20 silah + hayalet/boss atışı, roket, araç atışları, 4 süper atış). (2) Süreli (sandık) silahla
   atarken takılı silahın sesi çalıyordu: fireProjectile game.player.gun'u kullanır, sandık süreli silahın seslerini önceden
   yükler. test/sls2.test.mjs 7/7; sls1, ses6 alt kümeye uyarlandı.
+- [x] I8 Oynanış videosundaki ses sorunu (kullanıcı, 6 Aralık: 22 dk ekran kaydı, Claude uygulamasındaki deneme) — VSE1. Videoda:
+  savaşta saniyede onlarca kısa (80–150 ms) saf tonlu 600–4700 Hz cıvıltı (gem 1500/2000, pickup 1100, kill 700→1100 imzaları),
+  dakikada bir 1,0'a dayanan tepe (226 kırpılmış örnek), müzik KL-1-dongu (temiz). Kök neden: Claude uygulamasının CSP connect-src
+  kuralı fetch(data:) yasak; deneme paketi ElevenLabs seslerini SES_PAKET'ten fetch(data:) ile açıyordu → HİÇBİR ses dosyası
+  yüklenmedi (CSP taklitli yerel sunucuda doğrulandı: "Failed to fetch"). Sentez tamponu da hazır değilken play() eski game.js
+  bip/kayma yöntemine sınırsız ve sıkıştırıcısız düşüyordu. Düzeltmeler: (1) deneme_hazirla.py data: adresini atob + ağsız
+  Response ile açar (CSP'li sunucuda 842 girdi açıldı, gem/kill/tankTop 3 sürüm yüklendi); (2) eski yedek efekt arası (≥90 ms),
+  toplam ses (10) ve aynı ses (2) sınırına uyar, ana() sıkıştırıcısından geçer, o sesin sentez tamponunu öne alır; (3) müzik +
+  bütün efektler ortak son sınırlayıcıdan (sıkıştırıcı −6 dB 20:1 + yumuşak tavan ≤0,92) çıkar. test/vse1.test.mjs 9/9; ses,
+  ses1–3, ses6, ses-sentez, sfx2–4, sls1–2, hikaye-ses geçti. Deneme artifact'ı yeniden yayımlanmadı (kullanıcı kararı).
 
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):
@@ -163,3 +173,4 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - 5de614e2 TAK4 (2) + VSL2 + deneme araçları
 - 11178b6c AKS3: çevrimiçi akıcılık ölçümü (A2)
 - (bu commit) SNR1: dünya kenarı şeridi dilimlendi
+- VSE1: videodaki ses yığılması (deneme paketi CSP, sınırlı eski yedek, ortak son sınırlayıcı)

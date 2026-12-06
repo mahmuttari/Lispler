@@ -59,7 +59,7 @@ function muzikAna() {
   if (!muzik.ana || muzik.ana.context !== audio.ctx) {
     muzik.ana = audio.ctx.createGain();
     muzik.ana.gain.value = muzikHedefKazanc();
-    muzik.ana.connect(audio.ctx.destination);
+    muzik.ana.connect(audio._cikis ? audio._cikis() : audio.ctx.destination); // VSE1: ortak son sınırlayıcı
   }
   return muzik.ana;
 }

@@ -222,7 +222,11 @@ if os.path.isdir(_so):
         _ss = os.path.join(HEDEF, 'ses-sentez.js'); _st = open(_ss, encoding='utf-8').read()
         _m = _re.search(r'await fetch\((\"sfx/oyun/\" \+ ad \+ \"-\" \+ n \+ \"\.(?:mp3|m4a)\")\)', _st)
         assert _m, 'ses-sentez.js dosyaYukle fetch satırı değişmiş'
-        _st = _st.replace(_m.group(0), 'await fetch((window.SES_PAKET && window.SES_PAKET[ad + "-" + n]) || ' + _m.group(1) + ')')
+        # VSE1 (6 Aralık 2026, oynanış videosu): Claude uygulamasının CSP connect-src kuralı fetch(data:) okumayı yasaklıyor (CSP1);
+        # paketteki sesler bu yüzden HİÇ yüklenmiyor, oyun yalnız sentez/eski bip yedeğiyle çalıyordu. Artık data: adresi atob ile
+        # çözülüp ağsız bir Response'a sarılır (fetch yok); paket dışındaki dosyalar eskisi gibi fetch ile gelir.
+        _st = _st.replace(_m.group(0), 'await ((window.SES_PAKET && window.SES_PAKET[ad + "-" + n]) ? Promise.resolve(new Response(Uint8Array.from(atob(window.SES_PAKET[ad + "-" + n].slice(window.SES_PAKET[ad + "-" + n].indexOf(",") + 1)), (c) => c.charCodeAt(0)))) : fetch(' + _m.group(1) + '))')
+        assert 'fetch((window.SES_PAKET' not in _st
         open(_ss, 'w', encoding='utf-8').write(_st)
 # Fare sesleri (FSE1) 10'ar sürüm: denemede 3'er sürüm kalır (dosya sınırı; 2 Aralık 2026, ATS1/SLH1/YUZ1 sonrası 515 dosya)
 _sc = os.path.join(HEDEF, 'sfx', 'canli')

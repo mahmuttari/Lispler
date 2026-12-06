@@ -734,7 +734,7 @@
       c.ratio.value = 4;
       c.attack.value = 0.003;
       c.release.value = 0.25;
-      g.connect(c).connect(audio.ctx.destination);
+      g.connect(c).connect(audio._cikis ? audio._cikis() : audio.ctx.destination); // VSE1: ortak son sınırlayıcı
       anaZincir = g;
     }
     return anaZincir;
@@ -750,6 +750,34 @@
     return aralik[0] + u * (aralik[1] - aralik[0]);
   }
 
+  // VSE1 (6 Aralık 2026, kullanıcının 22 dakikalık oynanış videosu): dosya da sentez tamponu da henüz yokken eski bip/kayma
+  // yöntemleri (game.js beep/slide) HİÇBİR sınıra uğramadan, sıkıştırıcısız çalıyordu: savaşta saniyede onlarca 600-4700 Hz
+  // cıvıltı bulutu (gem 1500/2000, pickup 1100, kill 700→1100). Artık yedek de efekt arası, toplam ses ve aynı-ses sınırına
+  // uyar, ana() zincirinden geçer; o sesin sentez tamponu sıranın önüne alınır (bir sonraki çalışta asıl ses).
+  const ESKI_BOSLUK = 90, ESKI_MAKS_AYNI = 2;
+  const eskiIstendi = Object.create(null);
+  function eskiCal(ad, tarif) {
+    if (!tamponlar[ad] && !eskiIstendi[ad]) { eskiIstendi[ad] = true; tamponUret(ad); }
+    const e = ESKI[ad];
+    if (!e) return false;
+    const simdi = performance.now();
+    const bosluk = Math.max(ESKI_BOSLUK, ad.indexOf("fire") === 0 ? 45 : (BOSLUK[ad] || 0));
+    if (simdi - (sonZaman[ad] || -1e9) < bosluk) return false;
+    if (sesSayaci >= SS_MAKS_SES) return false;
+    if ((aktifSay[ad] || 0) >= Math.min(ESKI_MAKS_AYNI, MAKS_AYNI[ad] || ESKI_MAKS_AYNI)) return false;
+    audio._eskiHedef = ana();
+    try { e(); } catch (_) {} finally { audio._eskiHedef = null; }
+    if (audio.sesGunlugu) audio.sesGunlugu.push({ ad, rate: 1, vol: 0, surum: -1, eski: true }); // sınama günlüğü
+    sonZaman[ad] = simdi;
+    aktifSay[ad] = (aktifSay[ad] || 0) + 1;
+    sesSayaci++;
+    setTimeout(() => {
+      sesSayaci = Math.max(0, sesSayaci - 1);
+      aktifSay[ad] = Math.max(0, (aktifSay[ad] || 0) - 1);
+    }, Math.min(400, ((tarif && tarif.sure) || 0.15) * 1000) + 40);
+    return true;
+  }
+
   // ---------- çalma: ses sınırı, efekt arası, kategori sesi ----------
   function play(ad, vol, opts) {
     if (!audio.enabled || !audio.ctx) return false;
@@ -757,7 +785,7 @@
     if (!tarif) return false;
     const dSurum = dosyaSurumu(ad, false);                      // ElevenLabs dosyası varsa o, yoksa sentez tamponu
     const buf = dSurum ? dosyaTampon[ad][dSurum] : tamponlar[ad];
-    if (!buf) { const e = ESKI[ad]; return e ? e() : false; }
+    if (!buf) return eskiCal(ad, tarif);                          // VSE1: sınırlı yedek
     const simdi = performance.now();
     const bosluk = ad.indexOf("fire") === 0 ? 45 : (BOSLUK[ad] || 0);
     if (bosluk && simdi - (sonZaman[ad] || -1e9) < bosluk) return false;
@@ -882,6 +910,7 @@
     const adim = () => {
       if (i >= liste.length) return;
       const ad = liste[i++];
+      if (tamponlar[ad]) { setTimeout(adim, 0); return; } // VSE1: yedek çalınca öne alınıp hazırlanmış
       tamponUret(ad).then(() => {
         if (typeof requestIdleCallback === "function") requestIdleCallback(adim, { timeout: 120 });
         else setTimeout(adim, 0);

@@ -175,7 +175,7 @@ const audio = {
     let suzgec = null, panci = null;
     if (!konum) {
       gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-      src.connect(gain).connect(this.ctx.destination);
+      src.connect(gain).connect(this._cikis());
     } else {
       // SES2: kaynak → süzgeç → (varsa) sağ-sol → kazanç → çıkış
       suzgec = this.ctx.createBiquadFilter();
@@ -190,7 +190,7 @@ const audio = {
         dugum.connect(pan);
         dugum = pan;
       }
-      dugum.connect(gain).connect(this.ctx.destination);
+      dugum.connect(gain).connect(this._cikis());
     }
     if (konum && izle) {
       // SES3: en çok SES_EN_COK canlı ses; doluysa en eskisi söndürülür
@@ -256,7 +256,7 @@ const audio = {
       gain.connect(pan);
       node = pan;
     }
-    node.connect(this.ctx.destination);
+    node.connect(this._cikis());
     this._canliAktif++;
     let bitti = false;
     src.onended = () => { if (bitti) return; bitti = true; this._canliAktif = Math.max(0, this._canliAktif - 1); };
@@ -285,7 +285,7 @@ const audio = {
       src.buffer = this.samples["c:" + tur];
       src.loop = true;
       gain.gain.setValueAtTime(0, this.ctx.currentTime);
-      src.connect(gain).connect(this.ctx.destination);
+      src.connect(gain).connect(this._cikis());
       try { src.start(); } catch (e) { return; }
       O = this._ortam[tur] = { src, gain, x, y };
     }
@@ -325,6 +325,29 @@ const audio = {
     if (enLav) this._ortamKaynak("lav", enLavD, enLav.x, enLav.y);
     else this._ortamKaynak("lav", Infinity, 0, 0);
   },
+  // VSE1 (6 Aralık 2026, oynanış videosu): müzik + bütün efektler tek son sınırlayıcıdan geçer; toplam 1'i aşıp kırpılmaz
+  // (videoda dakikada bir tepe 1,0'a dayanıyordu, 226 kırpılmış örnek). Sıkıştırıcı + yumuşak tavan (tanh, ±0,98).
+  _cikis() {
+    const c = this.ctx;
+    if (!c) return null;
+    if (typeof c.createDynamicsCompressor !== "function") return c.destination; // sınırlayıcısız (eski/sahte) bağlam
+    if (!this._sonCikis || this._sonCikisCtx !== c) {
+      const l = c.createDynamicsCompressor();
+      l.threshold.value = -6; l.knee.value = 4; l.ratio.value = 20; l.attack.value = 0.002; l.release.value = 0.15;
+      let son = l;
+      if (c.createWaveShaper) {
+        const w = c.createWaveShaper(), N = 1025, egri = new Float32Array(N);
+        for (let i = 0; i < N; i++) { const x = (i / (N - 1)) * 2 - 1; egri[i] = Math.abs(x) < 0.7 ? x : Math.sign(x) * (0.7 + 0.28 * Math.tanh((Math.abs(x) - 0.7) / 0.28)); }
+        w.curve = egri;
+        l.connect(w); son = w;
+      }
+      son.connect(c.destination);
+      this._sonCikis = l; // giriş: sıkıştırıcının kendisi
+      this._sonCikisCtx = c;
+    }
+    return this._sonCikis;
+  },
+  _eskiHedef: null, // VSE1: ses-sentez yedek (eski) sesi çalarken ana() zinciri
   beep(freq, dur, type, vol) {
     if (!this.enabled || !this.ctx) return;
     type = type || "sine";
@@ -336,7 +359,7 @@ const audio = {
     osc.frequency.setValueAtTime(freq, t0);
     gain.gain.setValueAtTime(vol, t0);
     gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    osc.connect(gain).connect(this.ctx.destination);
+    osc.connect(gain).connect(this._eskiHedef || this._cikis());
     osc.start(t0);
     osc.stop(t0 + dur + 0.02);
   },
@@ -352,7 +375,7 @@ const audio = {
     osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t0 + dur);
     gain.gain.setValueAtTime(vol, t0);
     gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    osc.connect(gain).connect(this.ctx.destination);
+    osc.connect(gain).connect(this._eskiHedef || this._cikis());
     osc.start(t0);
     osc.stop(t0 + dur + 0.02);
   },
@@ -367,7 +390,7 @@ const audio = {
     const gain = this.ctx.createGain();
     src.buffer = buf;
     gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-    src.connect(gain).connect(this.ctx.destination);
+    src.connect(gain).connect((this._eskiHedef || this._cikis()));
     src.start();
   },
   click()  { const v = this._v("sfx"); this.beep(900, 0.05, "square", 0.10 * v); },

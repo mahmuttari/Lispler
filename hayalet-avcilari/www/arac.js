@@ -1460,7 +1460,7 @@ function aracDongu(ad) {
   if (!buf) return null;
   const src = A.ctx.createBufferSource(), gain = A.ctx.createGain();
   src.buffer = buf; src.loop = true; gain.gain.value = 0;
-  src.connect(gain).connect(A.ctx.destination);
+  src.connect(gain).connect(A._cikis ? A._cikis() : A.ctx.destination); // VSE1: ortak son sınırlayıcı
   try { src.start(); } catch (_) { return null; }
   return { src, gain };
 }

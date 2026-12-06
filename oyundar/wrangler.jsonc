@@ -1,10 +1,10 @@
 // oyundar.net vitrin sitesi: yalnızca statik dosyalar (Workers statik varlıkları, ücretsiz plan).
-// Yayın: C:\dev\cf\node_modules\.bin\wrangler deploy -c oyundar/wrangler.jsonc  (önce `wrangler login`)
+// Yayın: python oyundar/araclar/yayin_hazirla.py && C:\dev\cf\node_modules\.bin\wrangler deploy -c oyundar/wrangler.jsonc  (önce `wrangler login`)
 {
   "name": "oyundar",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./site",
+    "directory": "./.yayin",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },

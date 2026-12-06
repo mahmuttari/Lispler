@@ -85,9 +85,16 @@ const ciz = (p, gun, aci = 0) => p.evaluate(({ gun, aci }) => {
 const b1 = await chromium.launch({ executablePath: CHROMIUM, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   const { p, hatalar } = await sayfaAc(b1, false);
-  // yedek: GLB gelmeden ilk çizim kodla kurulu silahla yapılır (çizim dolu)
-  const ilk = await ciz(p, 'baloncuk');
-  sina('GLB gelmeden önce (kod yedeği) çizim dolu', () => assert.ok(ilk.dolu > 500, `dolu=${ilk.dolu}`));
+  // NML2 (MSH5'e uyarlandı): avcı yalnız Meshy GLB'sidir, kod iskeleti yok. Model gelmeden UcAvci.ciz false döner (oyun o arada
+  // durağan Meshy karesini çizer) ve yükleme başlar; model gelince rig kurulur, silah GLB'si de o zaman istenir.
+  const modelOnce = await p.evaluate(() => !!window.UcAvci._test.modelSay('kinkin', 0, 'baloncuk'));
+  const ilk = modelOnce ? null : await ciz(p, 'baloncuk');
+  await p.waitForFunction(() => !!window.UcAvci._test.modelSay('kinkin', 0, 'baloncuk'), null, { timeout: 30000 });
+  const ikinci = await ciz(p, 'baloncuk');
+  sina(`Meshy modeli gelmeden çizim yok (ciz=${ilk && ilk.ok}), gelince çizim dolu (dolu=${ikinci.dolu})`, () => {
+    if (ilk) assert.equal(ilk.ok, false);
+    assert.ok(ikinci.ok !== false && ikinci.dolu > 500, `dolu=${ikinci.dolu}`);
+  });
   const yuk = await p.waitForFunction(() => window.UcAvci._test.glbDurum().yuklenen.includes('baloncuk'), null, { timeout: 15000 }).then(() => true, () => false);
   sina('baloncuk GLB yüklenir ve iskelete uygulanır', () => assert.ok(yuk));
   for (const gun of SILAHLAR) {
@@ -115,6 +122,7 @@ try {
 
   // GLB yüklenemezse kod yedeği
   const y = await sayfaAc(b1, true);
+  await y.p.waitForFunction(() => !!window.UcAvci._test.modelSay('kinkin', 0, 'pompali'), null, { timeout: 30000 }); // NML2: Meshy modeli
   const r = await ciz(y.p, 'pompali');
   await y.p.waitForFunction(() => window.UcAvci._test.glbDurum().yedek.includes('pompali'), null, { timeout: 15000 }).catch(() => {});
   const d2 = await y.p.evaluate(() => window.UcAvci._test.glbDurum());

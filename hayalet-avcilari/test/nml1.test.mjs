@@ -120,7 +120,9 @@ window.__vur3d = async (o) => {
   const kare = (aim, rec) => __kare({ charKey, gunKey, x, y, aci, aim, rec, kimlik, size: boyut });
   // yerleş: açı otursun ve ateş duruşu pişsin
   let n = null;
-  for (let i = 0; i < 100; i++) {
+  // NML2: süreye bağlı bekleme (eskiden 100 × 12 ms ≈ 1,2 sn): yavaş makinede SwiftShader ateş duruşunu boş zamanda daha geç pişirir
+  const __son = performance.now() + 10000;
+  for (let i = 0; performance.now() < __son; i++) {
     kare(1, 0.9);
     await __sleep(12);
     n = UcAvci.namluAtis(kimlik, aci);
@@ -191,7 +193,8 @@ try {
   {
     const { p, hatalar } = await sayfaAc(b1);
     await p.evaluate(SAYFA_3D);
-    await p.evaluate((S) => { for (const g of S) UcAvci._test.modelSay('kinkin', 0, g); }, SILAHLAR);
+    // NML2: MSH5'ten beri rig yalnız Meshy GLB'den kurulur; model gelene dek modelSay null döner (yüklemeyi başlatır): beklenir
+    await p.waitForFunction((S) => S.every((g) => UcAvci._test.modelSay('kinkin', 0, g)), SILAHLAR, { timeout: 30000 });
     await p.waitForFunction(() => window.UcAvci._test.glbDurum().yuklenen.length >= 5, null, { timeout: 20000 });
     const durum = await p.evaluate(() => UcAvci._test.glbDurum());
     sina('beş GLB de yüklendi (yedekte kalan yok)', () => { assert.equal(durum.yuklenen.length, 5); assert.equal(durum.yedek.length, 0); });
@@ -326,7 +329,7 @@ try {
           const T = ctx.getTransform();
           const sp = T.transformPoint(new DOMPoint(pr.x, pr.y));
           const dpr = window.devicePixelRatio || 1;
-          window.__kayit = { sp: { x: sp.x, y: sp.y }, dpr, wx: pr.x, wy: pr.y, yeni: !!pr.yeni, kare: (1 - (game._sonDt || 0.016) * 6) > 0.8 ? 1 : 0, T: { a: T.a, b: T.b, c: T.c, d: T.d, e: T.e, f: T.f } };
+          window.__kayit = { dt: game._sonDt || 0, sp: { x: sp.x, y: sp.y }, dpr, wx: pr.x, wy: pr.y, yeni: !!pr.yeni, kare: (1 - (game._sonDt || 0.016) * 6) > 0.8 ? 1 : 0, T: { a: T.a, b: T.b, c: T.c, d: T.d, e: T.e, f: T.f } };
           setTimeout(() => { window.__kayit.namlu = UcAvci.namlu('ben'); }, 0); // aynı karede oyuncu da çizildikten sonra
           if (window.__dondur) game.running = false; // bu karede dur: tuval ilk karedeki durumda kalır
         }
@@ -374,7 +377,7 @@ try {
           return {
             spawnUc: Math.hypot(kay.sp.x - uc.x, kay.sp.y - uc.y) / kay.dpr, // CSS px
             spawnNamlu: namlu ? Math.hypot(kay.sp.x - namlu.x, kay.sp.y - namlu.y) / kay.dpr : null,
-            merkezUzak: Math.hypot(kay.sp.x - pEkran.x, kay.sp.y - pEkran.y) / kay.dpr, yeni: kay.yeni,
+            merkezUzak: Math.hypot(kay.sp.x - pEkran.x, kay.sp.y - pEkran.y) / kay.dpr, yeni: kay.yeni, dt: kay.dt, kare: kay.kare,
             dbg: { sp: kay.sp, uc, namlu, loc: ol.gercekYerel, nloc: ol.namluYerelOyun, aci: game.player.aci3d, k, w: [kay.wx, kay.wy], pl: pe },
             oyuncuEkran: { x: pEkran.x / kay.dpr, y: pEkran.y / kay.dpr }, mermiEkran: { x: kay.sp.x / kay.dpr, y: kay.sp.y / kay.dpr },
           };
@@ -396,9 +399,15 @@ try {
       assert.equal(kotu.length, 0, kotu.map((r) => `${r.ad}${r.hata ? ' ' + r.hata : ' ' + r.spawnUc.toFixed(1)}`).join(', '));
     });
     // Çizilen duruş atıştan sonraki karenin geri tepmesine (1 − dt·6) göre seçilir; yavaş karede kare 0'dır.
-    sina(`gerçek döngü: ilk çizilen mermi çizilen namlu ucunda (UcAvci.namlu; ortanca ≤ ${TOL} px)`, () => {
+    // NML2: zayıf makinede (SwiftShader) her kare oyunun dt tavanında (50 ms, < 20 fps) kalır; çizilen duruş o zaman hep kare 0'dır ve
+    // UcAvci.namlu bir sonraki yavaş karenin duruşunu okur: bu karşılaştırma kare hızına bağlıdır. Tüm kareler tavandaysa ✓ verilmez,
+    // açıkça "atlandı" yazılır; mermi ↔ görünen namlu ucu sınaması (yukarıda) her makinede sıkı kalır.
+    const yavas = kayit.filter((r) => !r.hata).every((r) => (r.dt || 0) >= 0.049);
+    if (yavas) sonuclar.push(`– gerçek döngü: çizilen namlu ucu karşılaştırması ATLANDI (tüm kareler 50 ms dt tavanında, < 20 fps; kare hızına bağlı ölçüm)`);
+    else sina(`gerçek döngü: ilk çizilen mermi çizilen namlu ucunda (UcAvci.namlu; ortanca ≤ ${TOL} px)`, () => {
       const d = kayit.filter((r) => !r.hata).map((r) => r.spawnNamlu).sort((x, y) => x - y);
-      assert.ok(d.length === kayit.length && d[Math.floor(d.length / 2)] <= TOL, `ortanca=${d[Math.floor(d.length / 2)]}`);
+      assert.ok(d.length === kayit.length && d[Math.floor(d.length / 2)] <= TOL, `ortanca=${d[Math.floor(d.length / 2)]}; ` +
+        kayit.filter((r) => !r.hata).map((r) => `${r.ad}:${r.spawnNamlu && r.spawnNamlu.toFixed(1)} dt=${Math.round((r.dt || 0) * 1000)}ms kare=${r.kare}`).join(', '));
     });
     // Eşik 4 px (eskiden 10, sonra 6): Meshy Kinkin'in (MSH1) kolu kısa; kameraya doğru nişanda (yön 14) namlu perspektifle gövdeye
     // yaklaşır; en kısa silah baloncukta 5,4 px ölçüldü (TPM2/TPM3 gövde tepmesiyle; mermi görünen uçta: uc = 0,0). Mermi yine görünen

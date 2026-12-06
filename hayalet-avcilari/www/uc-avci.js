@@ -2567,7 +2567,9 @@ const api = {
     },
     modelSay: (charKey, costumeIdx, gunKey) => {
       const o = { parca: 0, ucgen: 0, geo: new Set(), malzeme: new Set() };
-      rigAl(charKey, costumeIdx || 0, gunKey || "").kok.traverse((m) => {
+      const rig = rigAl(charKey, costumeIdx || 0, gunKey || "");
+      if (!rig) return null; // NML2: Meshy modeli henüz yüklenmedi (MSH5: kod iskeleti yok); çağıran bekler, yükleme başlatıldı
+      rig.kok.traverse((m) => {
         if (!m.isMesh) return;
         const g = m.geometry;
         o.parca++; o.ucgen += (g.index ? g.index.count : g.attributes.position.count) / 3;

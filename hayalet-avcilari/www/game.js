@@ -10157,9 +10157,9 @@ function fireProjectile(target) {
   game.player.shootRecoil = 1;
   game.player.aimRaise = 1;
   tepmeVer(game.player, baseAng, tepmeGucu(game.player.gun, sup, yildizBuyuk)); // TPM1: silahın gücüne göre geri tepme
-  // Takılı envanter silahı varsa sesine anahtarı verilir; yoksa eski çağrı aynen kalır
-  const _aeSilah = typeof equippedGun === "function" ? equippedGun() : "";
-  audio.fire(_aeSilah || game.player.charKey); // SLS1: her silahın (karakter ana silahı ya da envanter silahı) kendi ses kümesi
+  // SLS2: ses mermiyle aynı silahtan: game.player.gun (takılı envanter silahı ya da sandıktan bulunan süreli silah), yoksa karakterin
+  // kendi silahı. Eskiden equippedGun() kullanılıyordu: süreli silahla atarken takılı silahın/karakterin sesi çalıyordu.
+  audio.fire(game.player.gun || game.player.charKey); // SLS1: her silahın kendi ses kümesi
   if (sup && typeof superSes === "function") superSes(sup); // SLH3: süper atış sesi (12 efekt, tür ve kademeye göre)
 }
 

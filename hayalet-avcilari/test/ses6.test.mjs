@@ -123,18 +123,21 @@ try {
       for (const x of s.log) assert.equal(x.ad, ses, `${tur}: ${x.ad} çaldı`);
     }
   });
-  sina('her atışta ElevenLabs dosyası çalar; 10 atışta en az 8 ayrı sürüm; art arda aynı sürüm yok; perde de oynar', () => {
+  const SEC = await p.evaluate(() => window.SES_SECIM || {}); // SLS2: tutarlı alt kümesi olan seslerde yalnız seçilenler çalar/yüklenir
+  sina('her atışta ElevenLabs dosyası çalar; 10 atışta en az 8 ayrı sürüm (SLS2 seçimli seste seçilenlerin hepsi); art arda aynı sürüm yok; perde de oynar', () => {
     for (const tur of Object.keys(SILAH)) {
       const s = sonuc[tur].log.map((x) => x.surum);
       assert.ok(!s.includes(0), `${tur}: sentez çaldı ${s}`);
-      assert.ok(new Set(s.slice(0, 10)).size >= 8, `${tur}: ilk 10 atış ${s.slice(0, 10)}`);
+      const sec = SEC[SILAH[tur][1]];
+      if (sec) assert.ok(new Set(s.slice(0, 10)).size === sec.length && s.every((n) => sec.includes(n)), `${tur}: ilk 10 atış ${s.slice(0, 10)} (seçim ${sec})`);
+      else assert.ok(new Set(s.slice(0, 10)).size >= 8, `${tur}: ilk 10 atış ${s.slice(0, 10)}`);
       for (let i = 1; i < s.length; i++) assert.notEqual(s[i], s[i - 1], `${tur}: ${i}. atış aynı sürüm ${s}`);
       const r = sonuc[tur].log.map((x) => x.rate);
       assert.ok(new Set(r.map((x) => x.toFixed(3))).size >= 6, `${tur}: perde ${r}`);
     }
   });
-  sina('araca binince silahın bütün sürümleri yüklenir (tank 12, ötekiler 10)', () => {
-    for (const [tur, [, ses]] of Object.entries(SILAH)) assert.equal(sonuc[tur].yuklu, HEDEF[ses], `${tur}: ${sonuc[tur].yuklu}`);
+  sina('araca binince silahın bütün sürümleri yüklenir (tank 12, ötekiler 10; SLS2 seçimli seste seçilenler)', () => {
+    for (const [tur, [, ses]] of Object.entries(SILAH)) assert.equal(sonuc[tur].yuklu, SEC[ses] ? SEC[ses].length : HEDEF[ses], `${tur}: ${sonuc[tur].yuklu}`);
   });
 
   // gerçek ateş yolu: aracAtes ve robot yumruğunun çarpması
@@ -165,12 +168,12 @@ try {
 
   // tembel tamamlama: ilk geçişte 3 sürümü olan ses ilk çalınınca bütün sürümleri gelir
   const tam = await p.evaluate(async () => {
-    const once = audio.sesDosyaSayisi('superPatla');
-    audio.superPatla();
-    for (let i = 0; i < 100 && audio.sesDosyaSayisi('superPatla') < 10; i++) await new Promise((r) => setTimeout(r, 100));
-    return { once, sonra: audio.sesDosyaSayisi('superPatla') };
+    const once = audio.sesDosyaSayisi('superPatlaBuyuk');
+    audio.superPatlaBuyuk();
+    for (let i = 0; i < 100 && audio.sesDosyaSayisi('superPatlaBuyuk') < 10; i++) await new Promise((r) => setTimeout(r, 100));
+    return { once, sonra: audio.sesDosyaSayisi('superPatlaBuyuk') };
   });
-  sina('ilk geçişte 3 sürümü yüklenen ses (superPatla) ilk çalınınca 10 sürümün hepsi yüklenir', () => {
+  sina('ilk geçişte 3 sürümü yüklenen ses (superPatlaBuyuk; SLS2 sonrası superPatla 3 seçili sürüm) ilk çalınınca 10 sürümün hepsi yüklenir', () => {
     assert.ok(tam.once <= 3, JSON.stringify(tam)); assert.equal(tam.sonra, 10, JSON.stringify(tam));
   });
 } finally {

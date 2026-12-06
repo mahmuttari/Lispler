@@ -628,7 +628,14 @@
   // birbirinden çok farklı tınılı (zil, üçgen, ksilofon, eski oyun bipi, cızırtılı pof); torba rastgele karıştırınca tuhaf duyuluyor.
   // Ölçümle (araclar/ses_secim.py: spektral merkez, gürültü düzlüğü) tonal, orta perdeli, birbirine benzeyen sürümler seçildi;
   // ötekiler yüklenmez ve çalmaz (dosyalar kayıt için yerinde durur).
-  const SES_SECIM = { pickup: [6, 10], hit: [1, 3, 4], kill: [2, 4, 7, 9], fire: [3, 4, 8] }; // SLS1: ortak "fire" yalnız yumuşak tonal 3 sürüm (totem, ayar önizlemesi, yedek); hışırtılı sürümler çalmaz
+  // SLS2 (kullanıcı, 6 Aralık 2026: "sesler karışık efekt veriyor atışlarda"; "tutarlı alt kümeleri uygula"): SLS1 istemleri her silaha
+  // 10 AYRI çalgı vermişti (pew, marimba, chiptune, cam, ukulele…); torba her atışta başka bir ses çalıyordu. Ölçümle (spektral merkez,
+  // gürültü düzlüğü, 8 bant tını izi; en yoğun kümeyi seçen araç: küme içi uzaklık tümünün 1/3-1/8'i) birbirine benzeyen 3-5 sürüm
+  // seçildi; çeşitlilik bunların arasında ve perde oynamasıyla sürer. Ötekiler yüklenmez ve çalmaz (dosyalar yerinde).
+  const SES_SECIM = { pickup: [6, 10], hit: [1, 3, 4], kill: [2, 4, 7, 9], fire: [3, 4, 8], // SLS1: ortak "fire" yalnız yumuşak tonal 3 sürüm (totem, ayar önizlemesi, yedek); hışırtılı sürümler çalmaz
+    fireKinkin: [2, 9, 10], fireVeryi: [1, 7, 10], fireKornet: [2, 4, 6, 10], fireMark: [1, 4, 5, 8], fireKent: [1, 9, 10], firePonko: [2, 9, 10], fireGul: [1, 3, 7], fireRani: [1, 3, 5, 8, 9], fireBeti: [1, 4, 5], fireFanatik: [1, 3, 7, 10], fireSilsen: [2, 7, 8], fireSercin: [2, 8, 10], fireYildiz: [1, 4, 7], fireEjder: [5, 6, 7], fireGokkusagi: [5, 6, 8], fireBaloncuk: [1, 4, 6, 9], fireLazer: [2, 5, 10], fireYesil: [1, 3, 5, 6], firePompali: [3, 4, 7], fireBazuka: [1, 4, 6, 9],
+    // SLS2: aynı karışıklık hayalet/boss atışlarında, roket ve iki araç atışında, dört süper atışta da (tını yayılımı ≥ 1,0)
+    hAtis: [1, 2, 7, 9], bossAtis: [1, 3, 6, 10], firlat: [3, 8, 9], buyu: [1, 2, 4, 5, 8], yuvarlan: [3, 4, 5, 7], atisBalon: [4, 6, 8], isinUv: [4, 9, 10], superYay: [6, 7, 8], superOk: [7, 8, 9], superSekme: [1, 2, 3, 4], superSok: [2, 4, 10], superPatla: [4, 6, 8], roket: [2, 3, 4, 7, 8] }; // SLS2
   const DOSYA_SURUM = Object.create(null);   // ad -> sürüm sayısı
   for (const g of ["a", "b", "c", "d"]) Object.assign(DOSYA_SURUM, SES_DOSYALARI[g]);
   const dosyaTampon = Object.create(null);   // ad -> { 1: AudioBuffer, 2: ... } (yalnız yüklenenler)

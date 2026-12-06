@@ -82,8 +82,8 @@ const SECIM = degerlendir('SES_SECIM'), BOSLUK = degerlendir('BOSLUK'), MAKS = d
 sina('ortak "fire" kümesi yalnız yumuşak 3 sürüme indi (hışırtılı sürümler çalmaz)', () => {
   assert.deepEqual(SECIM.fire, [3, 4, 8]);
 });
-sina('game.js atışta karakter anahtarını verir (ortak sese düşmez)', () => {
-  assert.ok(/audio\.fire\(_aeSilah \|\| game\.player\.charKey\)/.test(gj));
+sina('game.js atışta mermiyle aynı silahın anahtarını verir (SLS2: game.player.gun, yoksa karakter; ortak sese düşmez)', () => {
+  assert.ok(/audio\.fire\(game\.player\.gun \|\| game\.player\.charKey\)/.test(gj));
   assert.ok(!/else audio\.fire\(\);\s*\n\s*if \(sup/.test(gj));
 });
 sina('ses-sentez.js: 12 karakter + 8 envanter silahı kendi kümesine eşlenir; efsane silahlar da; tembel yükleme var', () => {
@@ -122,10 +122,10 @@ try {
   const tembel = await p.evaluate(async () => {
     const ilk = game.player.charKey;
     await audio.silahHazirla(ilk);
-    return { ilk, yuklu: audio.sesDosyaSayisi(audio.silahSesAdi(ilk)), baska: audio.sesDosyaSayisi(audio.silahSesAdi(ilk === 'sercin' ? 'kinkin' : 'sercin')) };
+    return { ilk, secim: (window.SES_SECIM[audio.silahSesAdi(ilk)] || []).length || 10, yuklu: audio.sesDosyaSayisi(audio.silahSesAdi(ilk)), baska: audio.sesDosyaSayisi(audio.silahSesAdi(ilk === 'sercin' ? 'kinkin' : 'sercin')) };
   });
-  sina('silah seçilince yalnız o silahın 10 sürümü yüklenir (tembel); diğerleri açılışta yüklenmez', () => {
-    assert.equal(tembel.yuklu, 10, JSON.stringify(tembel));
+  sina('silah seçilince yalnız o silahın seçili sürümleri yüklenir (SLS2: tutarlı 3-5 sürüm; tembel); diğerleri açılışta yüklenmez', () => {
+    assert.equal(tembel.yuklu, tembel.secim, JSON.stringify(tembel));
     assert.equal(tembel.baska, 0, JSON.stringify(tembel));
   });
 
@@ -147,7 +147,7 @@ try {
         game.ghosts = [{ x: P.x + 150, y: P.y, r: 22, speed: 0, hp: 9999, maxHp: 9999, size: 40 }];
         fireProjectile(game.ghosts[0]);
       }
-      sonuc[gun || ck] = { beklenen, log: audio.sesGunlugu.map((x) => ({ ad: x.ad, surum: x.surum, rate: x.rate })), cagri: cagri.slice() };
+      sonuc[gun || ck] = { beklenen, secim: window.SES_SECIM[beklenen] || Array.from({ length: 10 }, (_, i) => i + 1), log: audio.sesGunlugu.map((x) => ({ ad: x.ad, surum: x.surum, rate: x.rate })), cagri: cagri.slice() };
     }
     return sonuc;
   }, { karakter: KARAKTER, envanter: ENVANTER });
@@ -160,11 +160,13 @@ try {
       assert.ok(v.cagri.every((c) => c === 'fire'), `${k}: atışta başka ses çağrısı ${v.cagri}`);
     }
   });
-  sina('her atışta ElevenLabs dosyası çalar (sentez yedeği değil); bir torbada 10 sürümün hepsi gelir; art arda aynı sürüm yok', () => {
+  sina('her atışta ElevenLabs dosyası çalar (sentez yedeği değil); bir torbada seçili sürümlerin hepsi gelir, seçilmeyen çalmaz; art arda aynı sürüm yok', () => {
     for (const [k, v] of Object.entries(gercek)) {
       const s = v.log.map((x) => x.surum);
       assert.ok(!s.includes(0), `${k}: sentez çaldı ${s}`);
-      assert.ok(new Set(s.slice(0, 10)).size === 10, `${k}: ilk 10 atış ${s.slice(0, 10)}`);
+      const sec = v.secim; // SLS2: yalnız tutarlı alt küme çalar
+      assert.ok(new Set(s.slice(0, sec.length)).size === sec.length, `${k}: ilk ${sec.length} atış ${s.slice(0, sec.length)}`);
+      assert.ok(s.every((n) => sec.includes(n)), `${k}: seçilmeyen sürüm çaldı ${s} (seçim ${sec})`);
       for (let i = 1; i < s.length; i++) assert.notEqual(s[i], s[i - 1], `${k}: ${i}. atış aynı sürüm ${s}`);
     }
   });

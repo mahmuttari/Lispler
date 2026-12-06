@@ -726,6 +726,7 @@ function sureliSilahBaslat(k) {
   const sure = sandikSilahSure(k);
   game.sureliSilah = { k, kalan: sure, sure, onceki: game.player.gun || "" };
   game.player.gun = k;
+  if (typeof audio.silahHazirla === "function") audio.silahHazirla(k); // SLS2: süreli silahın atış sesleri hemen yüklenir (sentez yedeği çalmasın)
   if (typeof audio.levelUp === "function") audio.levelUp();
   showToast(t("⏳ {ad} başladı: {sn} sn", { ad: GUNS[k].name, sn: sure }));
   if (typeof refreshInventoryButton === "function") refreshInventoryButton();

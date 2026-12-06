@@ -1923,4 +1923,9 @@ I18N.ar = {
   "Su balonu: hedefe düşüp geniş alanı ıslatır": "بالون ماء: يسقط على الهدف ويبلل مساحة واسعة",
   "Plazma: güçlü enerji mermisi": "بلازما: طلقة طاقة قوية",
   "Güdümlü küre: hayaleti kendisi bulur": "كرة موجّهة: تجد الشبح بنفسها",
+  // KYT1: oyun içi kayıt penceresi
+  "📋 Kayıtlar": "📋 السجلات",
+  "📋 Kayıtlar kopyalandı": "📋 تم نسخ السجلات",
+  "📤 Paylaş": "📤 مشاركة",
+  "🗑 Temizle": "🗑 مسح",
 };

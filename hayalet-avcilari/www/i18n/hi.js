@@ -1923,4 +1923,9 @@ I18N.hi = {
   "Su balonu: hedefe düşüp geniş alanı ıslatır": "पानी का गुब्बारा: निशाने पर गिरकर बड़ा इलाका भिगोता है",
   "Plazma: güçlü enerji mermisi": "प्लाज़्मा: ताकतवर ऊर्जा वार",
   "Güdümlü küre: hayaleti kendisi bulur": "खोजी गोला: भूत को खुद ढूँढता है",
+  // KYT1: oyun içi kayıt penceresi
+  "📋 Kayıtlar": "📋 लॉग",
+  "📋 Kayıtlar kopyalandı": "📋 लॉग कॉपी हो गए",
+  "📤 Paylaş": "📤 साझा करें",
+  "🗑 Temizle": "🗑 साफ़ करें",
 };

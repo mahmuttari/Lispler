@@ -169,6 +169,13 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   Firebase emülatörü (127.0.0.1:9000) istediği için bu makinede koşulamadı. İki cihazla gerçek çevrimiçi deneme yapılmadı.
   Kalan şüpheliler (dokunulmadı): istemci ilk haritayı startGame ile eşzamanlı kurar ve kurucu ileri bölümdeyse hemen yeniden kurar;
   Dünya Turu'nda ülke resimleri gelince gorsel-yuklendi bütün zemin/engel önbelleğini siler (geç yeniden çizim).
+- [x] KYT1 (kullanıcı: "oyun içinde hataları ve süreçleri kaydeden bir kayıt mekanizması olacaktı"): www/kayit.js (head'de, ilk
+  betiklerden). Yakalanmamış hata ve söz reddi, yüklenemeyen dosya, console.error/warn; ekran geçişleri, oyun başı/sonu, duraklatma,
+  parçalı yüklemelerin süresi ve en uzun görevi, çevrimiçi oda/oyun olayları, "Host bekleniyor" şeridi, kurucudan 1,5 sn'den uzun
+  durum boşluğu; oyun sürerken 150 ms'den uzun kare (bölüm/kip/yükleme bağlamıyla) ve 30 sn'lik kare özeti. Cihazda (localStorage,
+  600 satır) kalır, sunucuya gitmez; oyun içi bildirimler kayda girmez (yedek kodu, oyuncu adları). Hesap ekranında ve Duraklat
+  penceresinde 📋 Kayıtlar: Kopyala / Paylaş / Temizle. 5 dilde çeviri. test/kyt1 10/10. Önceki deneme sayfası takılma kaydedici
+  (araclar/takilma-kaydi.js) ve 🧪 sonuç kaydı sayfanın veri deposu tanımlı olmadığı için hiçbir yere yazamıyordu (db_query: not_declared).
 
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):

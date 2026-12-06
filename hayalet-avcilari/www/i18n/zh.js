@@ -1923,4 +1923,9 @@ I18N.zh = {
   "Su balonu: hedefe düşüp geniş alanı ıslatır": "水气球：落在目标上，浸湿大片区域",
   "Plazma: güçlü enerji mermisi": "等离子：强力能量弹",
   "Güdümlü küre: hayaleti kendisi bulur": "追踪球：自己找到幽灵",
+  // KYT1: oyun içi kayıt penceresi
+  "📋 Kayıtlar": "📋 日志",
+  "📋 Kayıtlar kopyalandı": "📋 日志已复制",
+  "📤 Paylaş": "📤 分享",
+  "🗑 Temizle": "🗑 清除",
 };

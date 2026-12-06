@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 <script src="gl2-denetim.js"></script>
+<script src="kayit.js"></script>
 </head>
 <body>
 
@@ -236,6 +237,7 @@
     <button data-ui-simge="ui-oyna" class="btn btn-big" onclick="resumeGame()">▶ Devam</button>
     <button data-ui-simge="ui-davet" id="pause-davet" class="btn" style="display:none" onclick="openInviteModal()">📨 Davet et</button>
     <button data-ui-simge="ui-ses" class="btn btn-geri" onclick="openSoundSettings()">🎚 Ses Ayarları</button>
+    <button class="btn btn-geri" onclick="kayitlariAc()">📋 Kayıtlar</button>
     <button data-ui-simge="ui-dugmeler" class="btn btn-geri" onclick="dugmeDuzenAc()">🎮 Düğmeler</button>
     <button data-ui-simge="ui-ev" class="btn btn-geri" onclick="quitToMenu()">🏠 Menüye Dön</button>
   </div>
@@ -307,6 +309,7 @@
     </div>
 
     <p class="online-sub" style="font-size:11px;opacity:0.7">Manuel kodu kaybedersen ilerleme kurtarılamaz. Güvenli yere not al.</p>
+    <button class="btn btn-small" onclick="kayitlariAc()">📋 Kayıtlar</button>
     <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="goToMenu()">⬅ Geri</button>
   </div>
 </div>

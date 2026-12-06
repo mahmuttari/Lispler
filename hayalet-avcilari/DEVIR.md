@@ -18,6 +18,10 @@
 - OYN1: çevrimiçi istemcinin bölüm değişimi artık karelere bölünmüş ve ısıtmalı (`clientApplyLevelParcali`); uzak oyuncuların 3D
   avcısı yüklemede pişer; `startGame` süren parçalı yüklemeyi iptal eder. Gerçek iki cihazlı deneme bekliyor. Açık şüpheliler
   YEREL-TAM-ILERLEME OYN1'de (ilk haritanın eşzamanlı kurulumu, gorsel-yuklendi önbellek silme).
+- KYT1: oyun içi kayıt `www/kayit.js` (`window.oyunKaydi.yaz(tur, mesaj)`, `kayitlariAc()`); kullanıcı Hesap ya da Duraklat >
+  📋 Kayıtlar > Kopyala ile metni iletir. Cihazda kalır; buluta yazmak Firebase kuralı ister (yapılmadı, kullanıcıya soruldu).
+- oyundar.net: dal push'u `hayalet-avcilari/www/*` değiştirdiyse Cloudflare Workers Builds ~4 dk'da siteye yükler
+  (https://oyundar.net/hayalet-avcilari/). Durum: Cloudflare API builds/workers/<tag>/builds.
 - engel-bicim sınaması `--disable-accelerated-2d-canvas` ile açılır (iki sayfa karşılaştırmaları geçti; "kayarak yürüme" hâlâ düşer).
 
 ## 6 Aralık 2026 (yerel, 2. bilgisayar, 4. tur) — SLS2 atış sesleri, J1 sınama düzeltmeleri (NML2, ZMT2)

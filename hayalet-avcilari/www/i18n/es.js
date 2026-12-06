@@ -1923,4 +1923,9 @@ I18N.es = {
   "Su balonu: hedefe düşüp geniş alanı ıslatır": "Globo de agua: cae sobre el objetivo y empapa una zona amplia",
   "Plazma: güçlü enerji mermisi": "Plasma: potente disparo de energía",
   "Güdümlü küre: hayaleti kendisi bulur": "Orbe guiado: encuentra al fantasma solo",
+  // KYT1: oyun içi kayıt penceresi
+  "📋 Kayıtlar": "📋 Registros",
+  "📋 Kayıtlar kopyalandı": "📋 Registros copiados",
+  "📤 Paylaş": "📤 Compartir",
+  "🗑 Temizle": "🗑 Borrar",
 };

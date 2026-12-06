@@ -1923,4 +1923,9 @@ I18N.en = {
   "Su balonu: hedefe düşüp geniş alanı ıslatır": "Water balloon: drops on target, soaks a wide area",
   "Plazma: güçlü enerji mermisi": "Plasma: powerful energy shot",
   "Güdümlü küre: hayaleti kendisi bulur": "Homing orb: finds the ghost by itself",
+  // KYT1: oyun içi kayıt penceresi
+  "📋 Kayıtlar": "📋 Logs",
+  "📋 Kayıtlar kopyalandı": "📋 Logs copied",
+  "📤 Paylaş": "📤 Share",
+  "🗑 Temizle": "🗑 Clear",
 };

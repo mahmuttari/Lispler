@@ -1928,4 +1928,7 @@ I18N.hi = {
   "📋 Kayıtlar kopyalandı": "📋 लॉग कॉपी हो गए",
   "📤 Paylaş": "📤 साझा करें",
   "🗑 Temizle": "🗑 साफ़ करें",
+  // GWB1: web sitesinde Google girişi
+  "Tarayıcı giriş penceresini engelledi; açılır pencerelere izin verip yeniden dene": "ब्राउज़र ने साइन-इन विंडो रोक दी; पॉप-अप की अनुमति दें और फिर से कोशिश करें",
+  "Google ile giriş bu sitede henüz açık değil": "इस साइट पर Google साइन-इन अभी उपलब्ध नहीं है",
 };

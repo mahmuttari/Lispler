@@ -176,6 +176,12 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   600 satır) kalır, sunucuya gitmez; oyun içi bildirimler kayda girmez (yedek kodu, oyuncu adları). Hesap ekranında ve Duraklat
   penceresinde 📋 Kayıtlar: Kopyala / Paylaş / Temizle. 5 dilde çeviri. test/kyt1 10/10. Önceki deneme sayfası takılma kaydedici
   (araclar/takilma-kaydi.js) ve 🧪 sonuç kaydı sayfanın veri deposu tanımlı olmadığı için hiçbir yere yazamıyordu (db_query: not_declared).
+- [~] GWB1 (kullanıcı: "sitede google ile giriş mümkün olamaz mı?"): web'de Capacitor GoogleAuth eklentisi yok, oyun "bu cihazda
+  kullanılamıyor" diyordu. Artık eklenti yoksa Firebase Auth açılır penceresi (googleWebGiris: anonim hesap linkWithPopup ile
+  yükseltilir, kullanılmış Google hesabına signInWithCredential ile geçilir); FIREBASE_CONFIG'e authDomain eklendi; iptal, engellenen
+  pencere ve yetkisiz alan adı için 5 dilde ileti; hata kodu oyun kaydına yazılır (e-posta yazılmaz). test/gwb1 6/6.
+  BEKLİYOR (kullanıcı): Firebase konsolu > Authentication > Settings > Authorized domains'e oyundar.net ve www.oyundar.net
+  eklenmeli (6 Ara'da liste: localhost, hayalet-avcilari.firebaseapp.com, hayalet-avcilari.web.app). Gerçek girişle denenmedi.
 
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):

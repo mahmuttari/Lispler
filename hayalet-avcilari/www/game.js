@@ -445,6 +445,7 @@ const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCEEVvj49yaZBxAJe78EjeUZBlpJaFyouU",
   databaseURL: RTDB_URL,
   projectId: "hayalet-avcilari",
+  authDomain: "hayalet-avcilari.firebaseapp.com", // GWB1: web sitesinde Google girişi açılır penceresi bu alan üzerinden döner
 };
 const ROOM_LIST_TTL_MS = 60000; // listener'lar real-time, sadece zombie temizlik için
 
@@ -11743,10 +11744,45 @@ async function initGoogleAuth() {
   }
 }
 
+// GWB1 (kullanıcı, 6 Aralık 2026: "sitede google ile giriş mümkün olamaz mı?"): web sitesinde (oyundar.net) Capacitor GoogleAuth
+// eklentisi yok; giriş Firebase Auth açılır penceresiyle yapılır. Anonim hesap Google'a yükseltilir (uid korunur), Google hesabı
+// zaten kullanılmışsa o hesaba geçilir (Android yolu ile aynı). Alan adı Firebase > Authentication > Settings > Authorized
+// domains listesinde olmalı; yoksa "auth/unauthorized-domain" döner ve kullanıcıya açık bir ileti gösterilir.
+async function googleWebGiris() {
+  const auth = fbAuth();
+  if (!auth || !firebase.auth.GoogleAuthProvider) { showToast(t("Firebase Auth SDK yok")); return null; }
+  const saglayici = new firebase.auth.GoogleAuthProvider();
+  saglayici.addScope("profile"); saglayici.addScope("email");
+  await authIlkDurum(auth);
+  const simdiki = auth.currentUser;
+  if (simdiki && simdiki.isAnonymous) {
+    try { return (await simdiki.linkWithPopup(saglayici)).user; }
+    catch (e) {
+      if (!e || e.code !== "auth/credential-already-in-use" || !e.credential) throw e;
+      return (await auth.signInWithCredential(e.credential)).user; // bu Google hesabının yedeği o hesapta (accounts_google/{uid})
+    }
+  }
+  return (await auth.signInWithPopup(saglayici)).user;
+}
+function googleWebHataIletisi(e) {
+  const k = e && e.code;
+  if (k === "auth/popup-closed-by-user" || k === "auth/cancelled-popup-request" || k === "auth/user-cancelled") return t("Google girişi iptal");
+  if (k === "auth/popup-blocked") return t("Tarayıcı giriş penceresini engelledi; açılır pencerelere izin verip yeniden dene");
+  if (k === "auth/unauthorized-domain" || k === "auth/operation-not-allowed") return t("Google ile giriş bu sitede henüz açık değil");
+  return t("Google girişi hatası: {hata}", { hata: (e && e.message) || e });
+}
+
 async function signInWithGoogle() {
   try {
     const ok = await initGoogleAuth();
-    if (!ok) { showToast(t("Google giriş bu cihazda kullanılamıyor")); return; }
+    if (!ok) {
+      if (googleAuthPlugin()) { showToast(t("Google giriş bu cihazda kullanılamıyor")); return; }
+      let u = null;
+      try { u = await googleWebGiris(); }
+      catch (e) { if (typeof oyunKaydi !== "undefined") oyunKaydi.yaz("hata", "Google web girişi: " + ((e && e.code) || (e && e.message) || e)); showToast(googleWebHataIletisi(e)); return; }
+      if (u) { showToast(t("✅ Hoş geldin, {ad}", { ad: googleAdi(u) || googleEpostasi(u) })); refreshAccountScreen(); }
+      return;
+    }
     const ga = googleAuthPlugin();
     const guser = await ga.signIn();
     if (!guser || !guser.authentication || !guser.authentication.idToken) {

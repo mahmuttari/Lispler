@@ -1928,4 +1928,7 @@ I18N.es = {
   "📋 Kayıtlar kopyalandı": "📋 Registros copiados",
   "📤 Paylaş": "📤 Compartir",
   "🗑 Temizle": "🗑 Borrar",
+  // GWB1: web sitesinde Google girişi
+  "Tarayıcı giriş penceresini engelledi; açılır pencerelere izin verip yeniden dene": "El navegador bloqueó la ventana de inicio de sesión; permite las ventanas emergentes e inténtalo de nuevo",
+  "Google ile giriş bu sitede henüz açık değil": "El inicio de sesión con Google aún no está disponible en este sitio",
 };

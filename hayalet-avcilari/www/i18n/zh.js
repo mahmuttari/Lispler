@@ -1928,4 +1928,7 @@ I18N.zh = {
   "📋 Kayıtlar kopyalandı": "📋 日志已复制",
   "📤 Paylaş": "📤 分享",
   "🗑 Temizle": "🗑 清除",
+  // GWB1: web sitesinde Google girişi
+  "Tarayıcı giriş penceresini engelledi; açılır pencerelere izin verip yeniden dene": "浏览器拦截了登录窗口；请允许弹出窗口后重试",
+  "Google ile giriş bu sitede henüz açık değil": "本网站暂不支持 Google 登录",
 };

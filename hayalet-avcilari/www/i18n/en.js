@@ -1928,4 +1928,7 @@ I18N.en = {
   "📋 Kayıtlar kopyalandı": "📋 Logs copied",
   "📤 Paylaş": "📤 Share",
   "🗑 Temizle": "🗑 Clear",
+  // GWB1: web sitesinde Google girişi
+  "Tarayıcı giriş penceresini engelledi; açılır pencerelere izin verip yeniden dene": "The browser blocked the sign-in window; allow pop-ups and try again",
+  "Google ile giriş bu sitede henüz açık değil": "Google sign-in is not available on this site yet",
 };

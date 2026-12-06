@@ -1928,4 +1928,7 @@ I18N.ar = {
   "📋 Kayıtlar kopyalandı": "📋 تم نسخ السجلات",
   "📤 Paylaş": "📤 مشاركة",
   "🗑 Temizle": "🗑 مسح",
+  // GWB1: web sitesinde Google girişi
+  "Tarayıcı giriş penceresini engelledi; açılır pencerelere izin verip yeniden dene": "منع المتصفح نافذة تسجيل الدخول؛ اسمح بالنوافذ المنبثقة وحاول مرة أخرى",
+  "Google ile giriş bu sitede henüz açık değil": "تسجيل الدخول عبر Google غير متاح على هذا الموقع بعد",
 };

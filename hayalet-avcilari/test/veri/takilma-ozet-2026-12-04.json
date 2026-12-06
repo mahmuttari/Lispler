@@ -1,0 +1,2265 @@
+[
+ {
+  "oturum": "omx4seg4c-3y6",
+  "parca": 101,
+  "ua": "Windows NT 10.0; Win64; ",
+  "dpr": 1,
+  "tuval": null,
+  "ortMs_medyan": 7,
+  "a50_top": 1340,
+  "a100_top": 507,
+  "enUzun_max": 222,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "oyun": 1210,
+   "menu": 23
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796135010244,
+  "son": 1796136510229
+ },
+ {
+  "oturum": "omx4t98gt-63f",
+  "parca": 1,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 9.9,
+  "a50_top": 11,
+  "a100_top": 3,
+  "enUzun_max": 216,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "menu": 24,
+   "oyun": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796136446645,
+  "son": 1796136446645
+ },
+ {
+  "oturum": "omx4taj6f-f4",
+  "parca": 1,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 9.6,
+  "a50_top": 6,
+  "a100_top": 2,
+  "enUzun_max": 117,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "menu": 20
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796136507183,
+  "son": 1796136507183
+ },
+ {
+  "oturum": "omx4tb83k-32m",
+  "parca": 25,
+  "ua": "Windows NT 10.0; Win64; ",
+  "dpr": 1,
+  "tuval": null,
+  "ortMs_medyan": 7,
+  "a50_top": 5,
+  "a100_top": 2,
+  "enUzun_max": 160,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "menu": 6
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796136539484,
+  "son": 1796137665015
+ },
+ {
+  "oturum": "omx4tb9pa-4zv",
+  "parca": 3,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 8.9,
+  "a50_top": 2,
+  "a100_top": 1,
+  "enUzun_max": 241,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "menu": 7
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796136541558,
+  "son": 1796136572311
+ },
+ {
+  "oturum": "omx4u4imo-gh",
+  "parca": 1,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 9.5,
+  "a50_top": 9,
+  "a100_top": 4,
+  "enUzun_max": 216,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "menu": 15,
+   "oyun": 4
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796137906153,
+  "son": 1796137906153
+ },
+ {
+  "oturum": "omx4u5jx1-en",
+  "parca": 5,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 14.1,
+  "a50_top": 183,
+  "a100_top": 6,
+  "enUzun_max": 183,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "oyun": 152,
+   "durdu": 16,
+   "menu": 12
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796137954503,
+  "son": 1796138033760
+ },
+ {
+  "oturum": "omx4ulerp-nv",
+  "parca": 14,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 33.9,
+  "a50_top": 758,
+  "a100_top": 26,
+  "enUzun_max": 275,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0.0,
+  "olay_ekran": {
+   "oyun": 1120,
+   "menu": 25,
+   "durdu": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796138694303,
+  "son": 1796138889302
+ },
+ {
+  "oturum": "omx4vhb6m-1198",
+  "parca": 18,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 40.8,
+  "a50_top": 2363,
+  "a100_top": 13,
+  "enUzun_max": 208,
+  "jsMax_max": 60,
+  "jsOrt_medyan": 1.1,
+  "olay_ekran": {
+   "oyun": 1827,
+   "menu": 11
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796140182659,
+  "son": 1796140437753
+ },
+ {
+  "oturum": "omx4vq53c-sk",
+  "parca": 4,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 8.4,
+  "a50_top": 12,
+  "a100_top": 6,
+  "enUzun_max": 300,
+  "jsMax_max": 151,
+  "jsOrt_medyan": 1.0,
+  "olay_ekran": {
+   "menu": 18,
+   "oyun": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796140594657,
+  "son": 1796140639656
+ },
+ {
+  "oturum": "omx4vsw4h-1f2v",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 8.9,
+  "a50_top": 5,
+  "a100_top": 2,
+  "enUzun_max": 216,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0.0,
+  "olay_ekran": {
+   "menu": 9
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796140723001,
+  "son": 1796140738001
+ },
+ {
+  "oturum": "omx4x5ioh-2nc",
+  "parca": 12,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 34.8,
+  "a50_top": 717,
+  "a100_top": 13,
+  "enUzun_max": 233,
+  "jsMax_max": 136,
+  "jsOrt_medyan": 1.4,
+  "olay_ekran": {
+   "oyun": 492,
+   "menu": 6
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796142991721,
+  "son": 1796143156732
+ },
+ {
+  "oturum": "omx5148z2-kq",
+  "parca": 26,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 8.3,
+  "a50_top": 13,
+  "a100_top": 8,
+  "enUzun_max": 225,
+  "jsMax_max": 70,
+  "jsOrt_medyan": 1.3,
+  "olay_ekran": {
+   "oyun": 16,
+   "menu": 12
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796149650955,
+  "son": 1796150025950
+ },
+ {
+  "oturum": "omx51fr8k-eh",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 9.2,
+  "a50_top": 1,
+  "a100_top": 1,
+  "enUzun_max": 141,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0.0,
+  "olay_ekran": {
+   "menu": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796150188008,
+  "son": 1796151271445
+ },
+ {
+  "oturum": "omx51fxid-32m",
+  "parca": 3,
+  "ua": "Android 10; K",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 16.6,
+  "a50_top": 2,
+  "a100_top": 1,
+  "enUzun_max": 233,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "menu": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796150195965,
+  "son": 1796151264575
+ },
+ {
+  "oturum": "omx5245j0-mw",
+  "parca": 3,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 8.3,
+  "a50_top": 1,
+  "a100_top": 1,
+  "enUzun_max": 208,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "menu": 2
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796151326361,
+  "son": 1796151356361
+ },
+ {
+  "oturum": "omx526xxa-9e",
+  "parca": 6,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 8.3,
+  "a50_top": 7,
+  "a100_top": 3,
+  "enUzun_max": 241,
+  "jsMax_max": 81,
+  "jsOrt_medyan": 1.4,
+  "olay_ekran": {
+   "menu": 12,
+   "oyun": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796151456216,
+  "son": 1796151531218
+ },
+ {
+  "oturum": "omx52gj1v-ps",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 9.8,
+  "a50_top": 3,
+  "a100_top": 1,
+  "enUzun_max": 200,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0.0,
+  "olay_ekran": {
+   "menu": 4
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796151904363,
+  "son": 1796151933500
+ },
+ {
+  "oturum": "omx52ilgn-ef",
+  "parca": 21,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": null,
+  "ortMs_medyan": 8.3,
+  "a50_top": 12,
+  "a100_top": 5,
+  "enUzun_max": 216,
+  "jsMax_max": 71,
+  "jsOrt_medyan": 1.1,
+  "olay_ekran": {
+   "oyun": 11,
+   "menu": 10
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796151999936,
+  "son": 1796152299935
+ },
+ {
+  "oturum": "omx5bbxnv-vk",
+  "parca": 1,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.5,
+  "a50_top": 5,
+  "a100_top": 3,
+  "enUzun_max": 208,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "menu": 14
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796166805789,
+  "son": 1796166805789
+ },
+ {
+  "oturum": "omx5bdcoi-ed",
+  "parca": 10,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 13.9,
+  "a50_top": 87,
+  "a100_top": 8,
+  "enUzun_max": 167,
+  "jsMax_max": 77,
+  "jsOrt_medyan": 1.4,
+  "olay_ekran": {
+   "oyun": 221,
+   "menu": 13
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796166871844,
+  "son": 1796167006851
+ },
+ {
+  "oturum": "omx5dglgs-2u1",
+  "parca": 89,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 30,
+  "a100_top": 16,
+  "enUzun_max": 241,
+  "jsMax_max": 85,
+  "jsOrt_medyan": 1.6,
+  "olay_ekran": {
+   "oyun": 34,
+   "durdu": 28,
+   "menu": 12
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796170382405,
+  "son": 1796171702404
+ },
+ {
+  "oturum": "omx5e9kb1-2zi",
+  "parca": 65,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 35,
+  "a100_top": 12,
+  "enUzun_max": 508,
+  "jsMax_max": 94,
+  "jsOrt_medyan": 1.9,
+  "olay_ekran": {
+   "oyun": 33,
+   "durdu": 26,
+   "menu": 20
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796171733926,
+  "son": 1796172693925
+ },
+ {
+  "oturum": "omx5eum8z-o8",
+  "parca": 23,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 20,
+  "a100_top": 7,
+  "enUzun_max": 483,
+  "jsMax_max": 97,
+  "jsOrt_medyan": 2,
+  "olay_ekran": {
+   "durdu": 12,
+   "menu": 10,
+   "oyun": 8
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796172716220,
+  "son": 1796173046220
+ },
+ {
+  "oturum": "omx5f22r6-dp",
+  "parca": 18,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 13,
+  "a100_top": 7,
+  "enUzun_max": 449,
+  "jsMax_max": 91,
+  "jsOrt_medyan": 2.0,
+  "olay_ekran": {
+   "menu": 12,
+   "oyun": 9,
+   "durdu": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796173064202,
+  "son": 1796173319202
+ },
+ {
+  "oturum": "omx5fajac-ec",
+  "parca": 36,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 16,
+  "a100_top": 7,
+  "enUzun_max": 250,
+  "jsMax_max": 61,
+  "jsOrt_medyan": 1.8,
+  "olay_ekran": {
+   "menu": 15,
+   "durdu": 9,
+   "oyun": 8
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796173458879,
+  "son": 1796173983877
+ },
+ {
+  "oturum": "omx5n5m60-376",
+  "parca": 6,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.8,
+  "a50_top": 6,
+  "a100_top": 2,
+  "enUzun_max": 216,
+  "jsMax_max": 73,
+  "jsOrt_medyan": 3.0,
+  "olay_ekran": {
+   "menu": 15,
+   "oyun": 8
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796186666256,
+  "son": 1796186741256
+ },
+ {
+  "oturum": "omx5n806h-bl",
+  "parca": 6,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 6,
+  "a100_top": 4,
+  "enUzun_max": 300,
+  "jsMax_max": 63,
+  "jsOrt_medyan": 1.6,
+  "olay_ekran": {
+   "menu": 18,
+   "oyun": 5
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796186777731,
+  "son": 1796186852730
+ },
+ {
+  "oturum": "omx5u33pv-3id",
+  "parca": 59,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 40,
+  "a100_top": 15,
+  "enUzun_max": 549,
+  "jsMax_max": 90,
+  "jsOrt_medyan": 1.7,
+  "olay_ekran": {
+   "oyun": 60,
+   "menu": 20,
+   "durdu": 6
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796198306348,
+  "son": 1796200031347
+ },
+ {
+  "oturum": "omx5v54ha-nq",
+  "parca": 11,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 18,
+  "a100_top": 4,
+  "enUzun_max": 366,
+  "jsMax_max": 77,
+  "jsOrt_medyan": 1.6,
+  "olay_ekran": {
+   "oyun": 51,
+   "menu": 13
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796200080264,
+  "son": 1796200230307
+ },
+ {
+  "oturum": "omx5v9762-df",
+  "parca": 1,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 10.6,
+  "a50_top": 6,
+  "a100_top": 3,
+  "enUzun_max": 167,
+  "jsMax_max": 76,
+  "jsOrt_medyan": 2.7,
+  "olay_ekran": {
+   "oyun": 10,
+   "menu": 5
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796200270371,
+  "son": 1796200270371
+ },
+ {
+  "oturum": "omx5vq4kz-9b",
+  "parca": 87,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 54,
+  "a100_top": 14,
+  "enUzun_max": 807,
+  "jsMax_max": 160,
+  "jsOrt_medyan": 1.8,
+  "olay_ekran": {
+   "oyun": 38,
+   "durdu": 38,
+   "menu": 24
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796201060177,
+  "son": 1796204856179
+ },
+ {
+  "oturum": "omx5yqw5z-lt",
+  "parca": 21,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 25,
+  "a100_top": 9,
+  "enUzun_max": 358,
+  "jsMax_max": 63,
+  "jsOrt_medyan": 1.7,
+  "olay_ekran": {
+   "oyun": 25,
+   "menu": 15,
+   "durdu": 6
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796206134768,
+  "son": 1796206434802
+ },
+ {
+  "oturum": "omx5yy0a5-lu",
+  "parca": 14,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 15.3,
+  "a50_top": 97,
+  "a100_top": 7,
+  "enUzun_max": 175,
+  "jsMax_max": 72,
+  "jsOrt_medyan": 2.0,
+  "olay_ekran": {
+   "oyun": 242,
+   "menu": 4
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796206466718,
+  "son": 1796206661708
+ },
+ {
+  "oturum": "omx638yt4-7e3",
+  "parca": 5,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 10.7,
+  "a50_top": 15,
+  "a100_top": 5,
+  "enUzun_max": 375,
+  "jsMax_max": 65,
+  "jsOrt_medyan": 3.3,
+  "olay_ekran": {
+   "oyun": 21,
+   "durdu": 9,
+   "menu": 7
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796213696482,
+  "son": 1796213756464
+ },
+ {
+  "oturum": "omx63c7qj-ij",
+  "parca": 29,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 18,
+  "a100_top": 5,
+  "enUzun_max": 308,
+  "jsMax_max": 71,
+  "jsOrt_medyan": 1.8,
+  "olay_ekran": {
+   "oyun": 22,
+   "menu": 10,
+   "durdu": 9
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796213848006,
+  "son": 1796214268003
+ },
+ {
+  "oturum": "omx63m9s1-m3",
+  "parca": 7,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.5,
+  "a50_top": 9,
+  "a100_top": 5,
+  "enUzun_max": 516,
+  "jsMax_max": 78,
+  "jsOrt_medyan": 1.7,
+  "olay_ekran": {
+   "oyun": 10,
+   "menu": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796214317209,
+  "son": 1796214615954
+ },
+ {
+  "oturum": "omx659jle-a9g",
+  "parca": 6,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 17,
+  "a100_top": 6,
+  "enUzun_max": 516,
+  "jsMax_max": 97,
+  "jsOrt_medyan": 1.9,
+  "olay_ekran": {
+   "oyun": 30,
+   "menu": 4
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796217082638,
+  "son": 1796217712634
+ },
+ {
+  "oturum": "omx65oh9h-k1",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.0,
+  "a50_top": 8,
+  "a100_top": 4,
+  "enUzun_max": 391,
+  "jsMax_max": 62,
+  "jsOrt_medyan": 2.0,
+  "olay_ekran": {
+   "oyun": 12,
+   "menu": 5
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796217779453,
+  "son": 1796217794454
+ },
+ {
+  "oturum": "omx65pozb-gx",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.2,
+  "a50_top": 9,
+  "a100_top": 5,
+  "enUzun_max": 433,
+  "jsMax_max": 91,
+  "jsOrt_medyan": 2.0,
+  "olay_ekran": {
+   "oyun": 10,
+   "menu": 7
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796217836114,
+  "son": 1796217851112
+ },
+ {
+  "oturum": "omx65qq6s-k1",
+  "parca": 4,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 14,
+  "a100_top": 4,
+  "enUzun_max": 458,
+  "jsMax_max": 71,
+  "jsOrt_medyan": 1.8,
+  "olay_ekran": {
+   "oyun": 22,
+   "menu": 8
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796217884332,
+  "son": 1796217929332
+ },
+ {
+  "oturum": "omx65t70v-ff",
+  "parca": 22,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 12,
+  "a100_top": 5,
+  "enUzun_max": 374,
+  "jsMax_max": 83,
+  "jsOrt_medyan": 1.9,
+  "olay_ekran": {
+   "durdu": 13,
+   "oyun": 12,
+   "menu": 5
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796217999463,
+  "son": 1796218314463
+ },
+ {
+  "oturum": "omx665vqf-6ru",
+  "parca": 1,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 10,
+  "a50_top": 9,
+  "a100_top": 4,
+  "enUzun_max": 375,
+  "jsMax_max": 85,
+  "jsOrt_medyan": 1.8,
+  "olay_ekran": {
+   "oyun": 17,
+   "menu": 5
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796218591359,
+  "son": 1796218591359
+ },
+ {
+  "oturum": "omx6674uy-is",
+  "parca": 10,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.5,
+  "a50_top": 16,
+  "a100_top": 8,
+  "enUzun_max": 350,
+  "jsMax_max": 57,
+  "jsOrt_medyan": 1.6,
+  "olay_ekran": {
+   "oyun": 22,
+   "menu": 6,
+   "durdu": 2
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796218649842,
+  "son": 1796218784842
+ },
+ {
+  "oturum": "omx66caog-kn",
+  "parca": 15,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 11,
+  "a100_top": 5,
+  "enUzun_max": 391,
+  "jsMax_max": 102,
+  "jsOrt_medyan": 1.6,
+  "olay_ekran": {
+   "oyun": 18,
+   "menu": 15
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796218890664,
+  "son": 1796219100664
+ },
+ {
+  "oturum": "omx66jw44-qi",
+  "parca": 5,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 9,
+  "a100_top": 4,
+  "enUzun_max": 607,
+  "jsMax_max": 102,
+  "jsOrt_medyan": 1.3,
+  "olay_ekran": {
+   "menu": 10,
+   "oyun": 7
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796219245036,
+  "son": 1796219305037
+ },
+ {
+  "oturum": "omx6hp00j-283i",
+  "parca": 18,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 7,
+  "a100_top": 3,
+  "enUzun_max": 233,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0.0,
+  "olay_ekran": {
+   "menu": 8
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796237959147,
+  "son": 1796239091852
+ },
+ {
+  "oturum": "omx6izlf8-ng",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.2,
+  "a50_top": 5,
+  "a100_top": 4,
+  "enUzun_max": 449,
+  "jsMax_max": 88,
+  "jsOrt_medyan": 1.4,
+  "olay_ekran": {
+   "oyun": 5,
+   "menu": 4
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796240133068,
+  "son": 1796240148071
+ },
+ {
+  "oturum": "omx6mt068-oy",
+  "parca": 7,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.5,
+  "a50_top": 12,
+  "a100_top": 6,
+  "enUzun_max": 383,
+  "jsMax_max": 70,
+  "jsOrt_medyan": 1.9,
+  "olay_ekran": {
+   "oyun": 13,
+   "menu": 10
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796246544056,
+  "son": 1796246634058
+ },
+ {
+  "oturum": "omx6n0yi4-ka",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.7,
+  "a50_top": 5,
+  "a100_top": 2,
+  "enUzun_max": 150,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0.0,
+  "olay_ekran": {
+   "menu": 16
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796246915141,
+  "son": 1796246930141
+ },
+ {
+  "oturum": "omx72au2q-fp3",
+  "parca": 23,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 19,
+  "a100_top": 7,
+  "enUzun_max": 607,
+  "jsMax_max": 207,
+  "jsOrt_medyan": 2.1,
+  "olay_ekran": {
+   "menu": 36,
+   "oyun": 6
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796272570205,
+  "son": 1796272930207
+ },
+ {
+  "oturum": "omx72layi-qn",
+  "parca": 11,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 10,
+  "a100_top": 5,
+  "enUzun_max": 383,
+  "jsMax_max": 66,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "menu": 13,
+   "oyun": 13
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796273058643,
+  "son": 1796273208642
+ },
+ {
+  "oturum": "omx72ps2c-9n",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.2,
+  "a50_top": 5,
+  "a100_top": 3,
+  "enUzun_max": 433,
+  "jsMax_max": 57,
+  "jsOrt_medyan": 1.4,
+  "olay_ekran": {
+   "menu": 9,
+   "oyun": 6
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796273267436,
+  "son": 1796273282436
+ },
+ {
+  "oturum": "omx72tsjk-j0",
+  "parca": 9,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 8,
+  "a100_top": 5,
+  "enUzun_max": 424,
+  "jsMax_max": 69,
+  "jsOrt_medyan": 1.4,
+  "olay_ekran": {
+   "menu": 13,
+   "oyun": 4
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796273454681,
+  "son": 1796273574681
+ },
+ {
+  "oturum": "omx746e5p-b6h",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.2,
+  "a50_top": 6,
+  "a100_top": 3,
+  "enUzun_max": 408,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0.0,
+  "olay_ekran": {
+   "menu": 22
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796275722182,
+  "son": 1796275737182
+ },
+ {
+  "oturum": "omx748cpg-rq",
+  "parca": 7,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 9,
+  "a100_top": 4,
+  "enUzun_max": 391,
+  "jsMax_max": 101,
+  "jsOrt_medyan": 1.5,
+  "olay_ekran": {
+   "menu": 7,
+   "oyun": 6,
+   "durdu": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796275813613,
+  "son": 1796275903614
+ },
+ {
+  "oturum": "omx74ck1o-hp",
+  "parca": 1,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 10.5,
+  "a50_top": 5,
+  "a100_top": 3,
+  "enUzun_max": 358,
+  "jsMax_max": 75,
+  "jsOrt_medyan": 0.8,
+  "olay_ekran": {
+   "menu": 8,
+   "oyun": 4
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796276009749,
+  "son": 1796276009749
+ },
+ {
+  "oturum": "omx74egje-l2",
+  "parca": 3,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.5,
+  "a50_top": 10,
+  "a100_top": 3,
+  "enUzun_max": 416,
+  "jsMax_max": 63,
+  "jsOrt_medyan": 1.6,
+  "olay_ekran": {
+   "menu": 9,
+   "oyun": 8
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796276098514,
+  "son": 1796276128516
+ },
+ {
+  "oturum": "omx74gewl-sr",
+  "parca": 3,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 10,
+  "a100_top": 3,
+  "enUzun_max": 400,
+  "jsMax_max": 72,
+  "jsOrt_medyan": 1.8,
+  "olay_ekran": {
+   "oyun": 20,
+   "menu": 8
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796276189709,
+  "son": 1796276219709
+ },
+ {
+  "oturum": "omx74hxvm-ik",
+  "parca": 9,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 12,
+  "a100_top": 5,
+  "enUzun_max": 399,
+  "jsMax_max": 65,
+  "jsOrt_medyan": 1.8,
+  "olay_ekran": {
+   "oyun": 21,
+   "menu": 8
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796276260954,
+  "son": 1796276380954
+ },
+ {
+  "oturum": "omx74md85-rh",
+  "parca": 20,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 24,
+  "a100_top": 8,
+  "enUzun_max": 374,
+  "jsMax_max": 70,
+  "jsOrt_medyan": 1.7,
+  "olay_ekran": {
+   "oyun": 29,
+   "menu": 20
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796276467470,
+  "son": 1796276752470
+ },
+ {
+  "oturum": "omx74w11m-1tq",
+  "parca": 33,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 23,
+  "a100_top": 9,
+  "enUzun_max": 408,
+  "jsMax_max": 90,
+  "jsOrt_medyan": 2.2,
+  "olay_ekran": {
+   "oyun": 34,
+   "durdu": 13,
+   "menu": 9
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796276918242,
+  "son": 1796278429783
+ },
+ {
+  "oturum": "omx75tczq-tv",
+  "parca": 15,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 7,
+  "a100_top": 5,
+  "enUzun_max": 449,
+  "jsMax_max": 87,
+  "jsOrt_medyan": 2.1,
+  "olay_ekran": {
+   "oyun": 8,
+   "menu": 7
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796278473376,
+  "son": 1796278683374
+ },
+ {
+  "oturum": "omx76jkce-li",
+  "parca": 49,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 28,
+  "a100_top": 7,
+  "enUzun_max": 658,
+  "jsMax_max": 91,
+  "jsOrt_medyan": 2.3,
+  "olay_ekran": {
+   "oyun": 95,
+   "durdu": 22,
+   "menu": 6
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796279695958,
+  "son": 1796280415958
+ },
+ {
+  "oturum": "omx770y11-qx",
+  "parca": 40,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 28,
+  "a100_top": 8,
+  "enUzun_max": 608,
+  "jsMax_max": 102,
+  "jsOrt_medyan": 2.4,
+  "olay_ekran": {
+   "oyun": 163,
+   "menu": 7
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796280506846,
+  "son": 1796281766846
+ },
+ {
+  "oturum": "omx77v6ov-10t",
+  "parca": 19,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 16,
+  "a100_top": 4,
+  "enUzun_max": 408,
+  "jsMax_max": 71,
+  "jsOrt_medyan": 2.1,
+  "olay_ekran": {
+   "oyun": 49,
+   "menu": 9
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796281917751,
+  "son": 1796282187752
+ },
+ {
+  "oturum": "omx78eguk-o2",
+  "parca": 10,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.5,
+  "a50_top": 11,
+  "a100_top": 4,
+  "enUzun_max": 608,
+  "jsMax_max": 100,
+  "jsOrt_medyan": 2.0,
+  "olay_ekran": {
+   "oyun": 43,
+   "durdu": 10,
+   "menu": 7
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796282817380,
+  "son": 1796282952380
+ },
+ {
+  "oturum": "omx78ifix-qf",
+  "parca": 1,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 10.2,
+  "a50_top": 12,
+  "a100_top": 4,
+  "enUzun_max": 358,
+  "jsMax_max": 53,
+  "jsOrt_medyan": 2,
+  "olay_ekran": {
+   "oyun": 13,
+   "menu": 5
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796283002291,
+  "son": 1796283002291
+ },
+ {
+  "oturum": "omx78iyal-2m0",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 9.3,
+  "a50_top": 14,
+  "a100_top": 4,
+  "enUzun_max": 341,
+  "jsMax_max": 50,
+  "jsOrt_medyan": 2.0,
+  "olay_ekran": {
+   "oyun": 28,
+   "menu": 4
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796283026616,
+  "son": 1796283041613
+ },
+ {
+  "oturum": "omx78k1x3-pd",
+  "parca": 66,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 17.5,
+  "a50_top": 617,
+  "a100_top": 41,
+  "enUzun_max": 400,
+  "jsMax_max": 64,
+  "jsOrt_medyan": 1.8,
+  "olay_ekran": {
+   "oyun": 1916,
+   "durdu": 50,
+   "menu": 7
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796283077968,
+  "son": 1796284258472
+ },
+ {
+  "oturum": "omx79er6f-eof",
+  "parca": 22,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 17.1,
+  "a50_top": 356,
+  "a100_top": 15,
+  "enUzun_max": 716,
+  "jsMax_max": 112,
+  "jsOrt_medyan": 2.2,
+  "olay_ekran": {
+   "oyun": 579,
+   "menu": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796284510383,
+  "son": 1796284825421
+ },
+ {
+  "oturum": "omx79nied-uy",
+  "parca": 21,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 101,
+  "a100_top": 5,
+  "enUzun_max": 441,
+  "jsMax_max": 80,
+  "jsOrt_medyan": 2.7,
+  "olay_ekran": {
+   "oyun": 382,
+   "durdu": 29,
+   "menu": 5
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796284918910,
+  "son": 1796285218910
+ },
+ {
+  "oturum": "omx7a5kn3-a1e",
+  "parca": 22,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 34,
+  "a100_top": 6,
+  "enUzun_max": 425,
+  "jsMax_max": 135,
+  "jsOrt_medyan": 2.5,
+  "olay_ekran": {
+   "oyun": 217,
+   "durdu": 4,
+   "menu": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796285761629,
+  "son": 1796286076624
+ },
+ {
+  "oturum": "omx7adjfy-57q",
+  "parca": 12,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.3,
+  "a50_top": 14,
+  "a100_top": 7,
+  "enUzun_max": 782,
+  "jsMax_max": 107,
+  "jsOrt_medyan": 2.5,
+  "olay_ekran": {
+   "oyun": 70,
+   "menu": 14,
+   "durdu": 7
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796286133319,
+  "son": 1796286930257
+ },
+ {
+  "oturum": "omx7f6t15-6t3",
+  "parca": 21,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 28,
+  "a100_top": 9,
+  "enUzun_max": 449,
+  "jsMax_max": 164,
+  "jsOrt_medyan": 2.1,
+  "olay_ekran": {
+   "oyun": 51,
+   "menu": 10,
+   "durdu": 4
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796294217234,
+  "son": 1796294517234
+ },
+ {
+  "oturum": "omx7fed6x-196",
+  "parca": 93,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 340,
+  "a100_top": 32,
+  "enUzun_max": 433,
+  "jsMax_max": 109,
+  "jsOrt_medyan": 2.3,
+  "olay_ekran": {
+   "oyun": 1077,
+   "durdu": 33,
+   "menu": 19
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796294569956,
+  "son": 1796295949953
+ },
+ {
+  "oturum": "omx7g9o2c-jc",
+  "parca": 11,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 17,
+  "a100_top": 8,
+  "enUzun_max": 424,
+  "jsMax_max": 73,
+  "jsOrt_medyan": 2.4,
+  "olay_ekran": {
+   "oyun": 26,
+   "menu": 8
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796296030381,
+  "son": 1796296240384
+ },
+ {
+  "oturum": "omx7i0nt2-eyq",
+  "parca": 36,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 18,
+  "a100_top": 5,
+  "enUzun_max": 441,
+  "jsMax_max": 146,
+  "jsOrt_medyan": 2.3,
+  "olay_ekran": {
+   "oyun": 29,
+   "menu": 14,
+   "durdu": 10
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796298969375,
+  "son": 1796299494375
+ },
+ {
+  "oturum": "omx7ic9is-1ha",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.8,
+  "a50_top": 4,
+  "a100_top": 1,
+  "enUzun_max": 125,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0.0,
+  "olay_ekran": {
+   "menu": 7
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796299510732,
+  "son": 1796299525732
+ },
+ {
+  "oturum": "omx7klbih-836",
+  "parca": 3,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 32.7,
+  "a50_top": 163,
+  "a100_top": 66,
+  "enUzun_max": 1290,
+  "jsMax_max": 2313,
+  "jsOrt_medyan": 11.6,
+  "olay_ekran": {
+   "menu": 84,
+   "durdu": 75,
+   "oyun": 11
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796303292512,
+  "son": 1796303323954
+ },
+ {
+  "oturum": "omx7qs9xg-yv",
+  "parca": 3,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.6,
+  "a50_top": 15,
+  "a100_top": 5,
+  "enUzun_max": 433,
+  "jsMax_max": 88,
+  "jsOrt_medyan": 1.5,
+  "olay_ekran": {
+   "menu": 19,
+   "oyun": 16
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796313694687,
+  "son": 1796313724684
+ },
+ {
+  "oturum": "omx7qtdj4-a4",
+  "parca": 17,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.8,
+  "a50_top": 177,
+  "a100_top": 83,
+  "enUzun_max": 1739,
+  "jsMax_max": 2541,
+  "jsOrt_medyan": 1.7,
+  "olay_ekran": {
+   "menu": 122,
+   "durdu": 73,
+   "oyun": 55
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796313746008,
+  "son": 1796313987837
+ },
+ {
+  "oturum": "omx7r03pr-k8",
+  "parca": 19,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 23,
+  "a100_top": 6,
+  "enUzun_max": 533,
+  "jsMax_max": 69,
+  "jsOrt_medyan": 1.7,
+  "olay_ekran": {
+   "durdu": 28,
+   "menu": 24,
+   "oyun": 10
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796314059880,
+  "son": 1796314329901
+ },
+ {
+  "oturum": "omx7r6v0m-by7",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.0,
+  "a50_top": 8,
+  "a100_top": 4,
+  "enUzun_max": 275,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0.0,
+  "olay_ekran": {
+   "menu": 10
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796314375199,
+  "son": 1796314390199
+ },
+ {
+  "oturum": "omx7r8mc2-rm",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 9.1,
+  "a50_top": 7,
+  "a100_top": 3,
+  "enUzun_max": 191,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0.0,
+  "olay_ekran": {
+   "menu": 9
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796314457258,
+  "son": 1796315282258
+ },
+ {
+  "oturum": "omx7shjb9-lf",
+  "parca": 28,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 14.8,
+  "a50_top": 608,
+  "a100_top": 242,
+  "enUzun_max": 890,
+  "jsMax_max": 7393,
+  "jsOrt_medyan": 1.6,
+  "olay_ekran": {
+   "durdu": 391,
+   "menu": 234,
+   "oyun": 1
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796316553015,
+  "son": 1796317017958
+ },
+ {
+  "oturum": "omx7stiqq-1xw",
+  "parca": 27,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 33.5,
+  "a50_top": 1141,
+  "a100_top": 497,
+  "enUzun_max": 1814,
+  "jsMax_max": 7739,
+  "jsOrt_medyan": 6.2,
+  "olay_ekran": {
+   "durdu": 869,
+   "menu": 338,
+   "oyun": 2
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796317112177,
+  "son": 1796317564435
+ },
+ {
+  "oturum": "omx7y8fo8-1fq",
+  "parca": 22,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 30,
+  "a100_top": 9,
+  "enUzun_max": 449,
+  "jsMax_max": 147,
+  "jsOrt_medyan": 1.6,
+  "olay_ekran": {
+   "menu": 36,
+   "oyun": 32,
+   "durdu": 18
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796326205984,
+  "son": 1796326520937
+ },
+ {
+  "oturum": "omx8hi4c6-d1i",
+  "parca": 7,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.7,
+  "a50_top": 10,
+  "a100_top": 4,
+  "enUzun_max": 216,
+  "jsMax_max": 99,
+  "jsOrt_medyan": 1.3,
+  "olay_ekran": {
+   "oyun": 15,
+   "menu": 8,
+   "durdu": 2
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796358570510,
+  "son": 1796358660551
+ },
+ {
+  "oturum": "omx8hyo02-346",
+  "parca": 17,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.3,
+  "a50_top": 17,
+  "a100_top": 6,
+  "enUzun_max": 424,
+  "jsMax_max": 93,
+  "jsOrt_medyan": 1.5,
+  "olay_ekran": {
+   "menu": 22,
+   "oyun": 2
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796359342490,
+  "son": 1796359582490
+ },
+ {
+  "oturum": "omx940a78-4kk",
+  "parca": 4,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 18,
+  "a100_top": 6,
+  "enUzun_max": 391,
+  "jsMax_max": 162,
+  "jsOrt_medyan": 0.1,
+  "olay_ekran": {
+   "durdu": 17,
+   "menu": 13,
+   "oyun": 8
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796396369469,
+  "son": 1796396414469
+ },
+ {
+  "oturum": "omx942cwl-ao",
+  "parca": 1,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 10.3,
+  "a50_top": 6,
+  "a100_top": 3,
+  "enUzun_max": 375,
+  "jsMax_max": 67,
+  "jsOrt_medyan": 0.4,
+  "olay_ekran": {
+   "menu": 16,
+   "oyun": 2
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796396466285,
+  "son": 1796396466285
+ },
+ {
+  "oturum": "omx943bn8-ah",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.6,
+  "a50_top": 4,
+  "a100_top": 0,
+  "enUzun_max": 83,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0.0,
+  "olay_ekran": {
+   "menu": 13
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796396511309,
+  "son": 1796396526309
+ },
+ {
+  "oturum": "omx94z7hq-hxf",
+  "parca": 2,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.9,
+  "a50_top": 9,
+  "a100_top": 3,
+  "enUzun_max": 699,
+  "jsMax_max": 70,
+  "jsOrt_medyan": 0.6,
+  "olay_ekran": {
+   "menu": 5,
+   "oyun": 4
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796397999033,
+  "son": 1796398013918
+ },
+ {
+  "oturum": "omx993j7q-7wu",
+  "parca": 3,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.5,
+  "a50_top": 6,
+  "a100_top": 3,
+  "enUzun_max": 508,
+  "jsMax_max": 50,
+  "jsOrt_medyan": 0.2,
+  "olay_ekran": {
+   "menu": 6,
+   "oyun": 3
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796404919202,
+  "son": 1796404949198
+ },
+ {
+  "oturum": "omx995hux-2nc",
+  "parca": 12,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 8.8,
+  "a50_top": 177,
+  "a100_top": 93,
+  "enUzun_max": 1739,
+  "jsMax_max": 2438,
+  "jsOrt_medyan": 0.5,
+  "olay_ekran": {
+   "menu": 111,
+   "durdu": 66,
+   "oyun": 31
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796405010754,
+  "son": 1796405175754
+ },
+ {
+  "oturum": "omx9au0pn-5vb",
+  "parca": 21,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 8.4,
+  "a50_top": 238,
+  "a100_top": 104,
+  "enUzun_max": 1490,
+  "jsMax_max": 2710,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "menu": 121,
+   "durdu": 118,
+   "oyun": 38
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796407835091,
+  "son": 1796408134712
+ },
+ {
+  "oturum": "omx9bkzu6-5no",
+  "parca": 23,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   300,
+   150
+  ],
+  "ortMs_medyan": 8.9,
+  "a50_top": 258,
+  "a100_top": 108,
+  "enUzun_max": 1232,
+  "jsMax_max": 2554,
+  "jsOrt_medyan": 2.5,
+  "olay_ekran": {
+   "oyun": 227,
+   "durdu": 144,
+   "menu": 98
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796409093126,
+  "son": 1796409423130
+ },
+ {
+  "oturum": "omx9bsxoz-2m9",
+  "parca": 1,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 8.9,
+  "a50_top": 6,
+  "a100_top": 5,
+  "enUzun_max": 183,
+  "jsMax_max": 0,
+  "jsOrt_medyan": 0,
+  "olay_ekran": {
+   "menu": 7
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796409463595,
+  "son": 1796409463595
+ },
+ {
+  "oturum": "omx9btbpz-c3",
+  "parca": 6,
+  "ua": "ClaudeAndroid/1.261127.1",
+  "dpr": 2.8125,
+  "tuval": [
+   154,
+   432
+  ],
+  "ortMs_medyan": 65.9,
+  "a50_top": 196,
+  "a100_top": 163,
+  "enUzun_max": 624,
+  "jsMax_max": 7911,
+  "jsOrt_medyan": 22.8,
+  "olay_ekran": {
+   "durdu": 129,
+   "menu": 74,
+   "oyun": 1
+  },
+  "cevrimici_olay": 0,
+  "ilk": 1796409481778,
+  "son": 1796409565998
+ }
+]

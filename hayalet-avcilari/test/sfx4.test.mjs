@@ -32,8 +32,8 @@ const SURUM = {
 };
 // perde aralıkları (beklenen): atışlar ve vuruşlar ±%10-12, ödül ±%5, büyük güçler ±%15
 const BEKLENEN = {
-  fire: 0.11, fireBaloncuk: 0.11, fireLazer: 0.11, fireYesil: 0.11, firePompali: 0.11, fireBazuka: 0.12, hit: 0.05, kill: 0.04, damage: 0.10, zirh: 0.10, zirhDus: 0.11, timsahIsir: 0.10,
-  gem: 0.05, emerald: 0.05, heart: 0.05, yildiz: 0.05, pickup: 0.02,
+  fire: 0.11, fireBaloncuk: 0.11, fireLazer: 0.11, fireYesil: 0.11, firePompali: 0.11, fireBazuka: 0.12, hit: 0.10, kill: 0.04, /* SLS4: hit ±0,10, pickup ±0,07 (tek üretilmiş ses) */ damage: 0.10, zirh: 0.10, zirhDus: 0.11, timsahIsir: 0.10,
+  gem: 0.05, emerald: 0.05, heart: 0.05, yildiz: 0.05, pickup: 0.07,
   simsek: 0.15, kasirga: 0.15, buz: 0.15, roket: 0.15, gok: 0.15,
   guc: 0.10, sifa: 0.07, gorunmez: 0.07, su: 0.10, kopru: 0.10, timsahCik: 0.10,
 };
@@ -100,7 +100,7 @@ const DOSYALAR = degerlendir('SES_DOSYALARI');
 const SECIM = degerlendir('SES_SECIM');
 for (const [ad, n] of Object.entries(degerlendir('TEK_SURUM'))) SECIM[ad] = [n]; // SLS3: atışlar tek sürüm
 sina('SES5: altın/vuruş/yok etme sesleri yalnız seçilmiş tutarlı sürümlerden; altın sesi sık üst üste binmez', () => {
-  for (const ad of ['pickup', 'hit', 'kill']) { assert.ok(Array.isArray(SECIM[ad]) && SECIM[ad].length >= 2 && SECIM[ad].length <= 4, ad); for (const n of SECIM[ad]) assert.ok(fs.existsSync(path.join(WWW, 'sfx', 'oyun', `${ad}-${n}.m4a`)), `${ad}-${n}`); }
+  for (const ad of ['pickup', 'hit', 'kill']) { assert.ok(Array.isArray(SECIM[ad]) && SECIM[ad].length >= (ad === 'kill' ? 2 : 1) && SECIM[ad].length <= 4, ad); /* SLS4: altın ve vuruş tek sürüm */ for (const n of SECIM[ad]) assert.ok(fs.existsSync(path.join(WWW, 'sfx', 'oyun', `${ad}-${n}.m4a`)), `${ad}-${n}`); }
   assert.ok(BOSLUK.pickup >= 80, 'pickup arası ' + BOSLUK.pickup);
 });
 sina('SES_DOSYALARI: listedeki her ad için en az 10 sürüm; arayüz sesleri aynı', () => {

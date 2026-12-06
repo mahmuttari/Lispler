@@ -26,13 +26,13 @@
   // SFX3: perde (playbackRate) aralıkları: kalın ↔ ince. Aralık, çağrıda ikinci bağımsız değişkenle ([en, en]) değiştirilebilir.
   const PERDE = { atisSu: [0.92, 1.08], atisIsik: [0.92, 1.08], atisBalon: [0.92, 1.1], atisPlazma: [0.92, 1.08], atisKure: [0.93, 1.07], atisYumruk: [0.92, 1.08], yumrukVurus: [0.9, 1.1], isinUv: [0.95, 1.05], isinEmme: [0.95, 1.05], // SES6
     bomba: [0.72, 1.35], bombaDus: [0.78, 1.32], hAtis: [0.88, 1.12], bossAtis: [0.88, 1.12],
-    firlat: [0.88, 1.12], buyu: [0.88, 1.12], yuvarlan: [0.88, 1.12], fitil: [0.88, 1.12], pickup: [0.98, 1.02],
+    firlat: [0.88, 1.12], buyu: [0.88, 1.12], yuvarlan: [0.88, 1.12], fitil: [0.88, 1.12], pickup: [0.93, 1.07], // SLS4: tek altın sesi, çeşitlilik tondan
     // SFX4: atışlar ve vuruşlar ±%10-12, ödül sesleri ±%5, büyük güçler ±%15
     fire: [0.89, 1.11], fireKinkin: [0.92, 1.08], fireVeryi: [0.92, 1.08], fireKornet: [0.92, 1.08], fireMark: [0.92, 1.08], fireKent: [0.92, 1.08],
     firePonko: [0.92, 1.08], fireGul: [0.92, 1.08], fireRani: [0.92, 1.08], fireBeti: [0.92, 1.08], fireFanatik: [0.92, 1.08], fireSilsen: [0.92, 1.08],
     fireSercin: [0.92, 1.08], fireYildiz: [0.92, 1.08], fireEjder: [0.92, 1.08], fireGokkusagi: [0.92, 1.08], // SLS1: her silahın kendi 10 sürümü var; perde oynaması dar (tını bozulmaz)
     fireBaloncuk: [0.89, 1.11], fireLazer: [0.89, 1.11], fireYesil: [0.89, 1.11], firePompali: [0.89, 1.11], fireBazuka: [0.88, 1.12],
-    hit: [0.95, 1.05], kill: [0.96, 1.04], // SES5: vuruş/yok etme perdesi dar (geniş perde tuhaf tını veriyordu)
+    hit: [0.9, 1.1], kill: [0.96, 1.04], // SLS4: hit tek sürüm (üretilmiş yumuşak "pok"), perde ±%10 // SES5: vuruş/yok etme perdesi dar (geniş perde tuhaf tını veriyordu)
     damage: [0.9, 1.1], zirh: [0.9, 1.1], zirhDus: [0.89, 1.11], kalkanVurus1: [0.94, 1.06], kalkanVurus2: [0.94, 1.06], kalkanVurus3: [0.94, 1.06], kalkanVurus4: [0.94, 1.06], kalkanKirilma: [0.95, 1.05], timsahIsir: [0.9, 1.1],
     gem: [0.95, 1.05], emerald: [0.95, 1.05], heart: [0.95, 1.05], yildiz: [0.95, 1.05],
     simsek: [0.85, 1.15], kasirga: [0.85, 1.15], buz: [0.85, 1.15], roket: [0.85, 1.15], gok: [0.85, 1.15],
@@ -613,7 +613,7 @@
   // Her ses için sürüm sayısı; yükleme sırası: sık sesler (a) önce, sonra b, sonra seyrekler (c). Dosya yüklenmemişse
   // (çevrimdışı/ilk açılış/404) sentez tamponu, o da yoksa eski bip yöntemi çalar.
   const SES_DOSYALARI = {
-    a: { click: 3, fire: 10, fireBaloncuk: 10, fireLazer: 10, fireYesil: 10, firePompali: 10, hit: 10, kill: 10, pickup: 10, damage: 10, gem: 10,
+    a: { click: 3, fire: 10, fireBaloncuk: 10, fireLazer: 10, fireYesil: 10, firePompali: 10, hit: 11, kill: 10, pickup: 11, damage: 10, gem: 10,
          bomba: 10, bombaDus: 10, hAtis: 10, simsek: 10, buz: 10 }, // SFX4: tekrar tekrar çalan her efekt 10 sürüm (click arayüz sesi: 3 kalır)
     b: { toast: 2, emerald: 10, buy: 2, fireBazuka: 10, roket: 10, zirh: 12, zirhDus: 10, kalkanVurus1: 10, kalkanVurus2: 10, kalkanVurus3: 10, kalkanVurus4: 10, kalkanKirilma: 10, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10, tankTop: 12, tankPatlama: 12 }, // SFX3: atış sesleri 10'ar sürüm; ZIR2: zırh vuruşu 12
     c: { boss: 1, bossDie: 1, unlock: 1, heart: 10, levelUp: 1, win: 1, lose: 1, guc: 10, kasirga: 10, sifa: 10, gorunmez: 10,
@@ -649,7 +649,11 @@
     atisSu: 3, atisIsik: 9, atisBalon: 4, atisPlazma: 2, atisKure: 2, atisYumruk: 10, yumrukVurus: 7, isinUv: 4, isinEmme: 2,
     aracAtis: 6, tankTop: 9,
     // kullanıcı: "tüm atışlar benzer şekilde olmalı" → hayalet/boss atışları, fırlatma, büyü, roket ve süper atışlar da tek sürüm
-    hAtis: 7, bossAtis: 1, firlat: 9, buyu: 8, roket: 2, superYay: 6, superOk: 8, superSekme: 2, superSok: 4, superPatla: 4 };
+    hAtis: 7, bossAtis: 1, firlat: 9, buyu: 8, roket: 2, superYay: 6, superOk: 8, superSekme: 2, superSok: 4, superPatla: 4,
+    // SLS4 (kullanıcı: "altın toplama efekti çok kötü, daha güzel bir ses belirleyip tonu ile çeşitlendirelim, bot atış sesi de öyle"):
+    // ElevenLabs sürümleri yerine araclar/ses_uret_altin_vurus.py'nin ürettiği temiz sesler: altın "ba-ding" (Si5→Mi6 çan) ve
+    // yumuşak "pok" vuruş (botun atışının kendi sesi yok; duyulan, bot mermisi hayalete değince çalan hit sesiydi).
+    pickup: 11, hit: 11 };
   for (const ad in TEK_SURUM) SES_SECIM[ad] = [TEK_SURUM[ad]];
   const DOSYA_SURUM = Object.create(null);   // ad -> sürüm sayısı
   for (const g of ["a", "b", "c", "d"]) Object.assign(DOSYA_SURUM, SES_DOSYALARI[g]);

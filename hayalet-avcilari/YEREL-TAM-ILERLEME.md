@@ -189,6 +189,12 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   test/kyt2 7/7, kurallar.test.mjs'e kayitlar testleri eklendi (emülatör Java 21 ister, makinede Java 8: çalıştırılamadı).
   Gizlilik: oyuncuların tanı kayıtları toplanıyor; gizlilik politikası ve Play Veri güvenliği formunda "Uygulama etkinliği /
   tanılama (kilitlenme kayıtları, tanılama)" beyan edilmeli (kullanıcıya bildirildi).
+- [x] SLS4 (kullanıcı: "altın toplama efekti çok kötü daha güzel bir ses belirleyip tonu ile çeşitlendirelim, bot atış sesi de
+  öyle"): ElevenLabs'ın 10 altın kaydı birbirinden çok farklıydı (pickup 6 ve 10 sırayla çalıyordu). Botun atışının kendi sesi yok;
+  duyulan, bot mermisi hayalete değince çalan hit sesiydi (hit 1/3/4: üç ayrı çalgı). araclar/ses_uret_altin_vurus.py iki temiz
+  ses üretir (rastgelelik yok): pickup-11 "ba-ding" (Si5→Mi6 çan, düzlük 0,012) ve hit-11 yumuşak "pok" (520→190 Hz, düzlük 0,002).
+  Tek sürüm çalar (TEK_SURUM), çeşitlilik perdeden: altın ±%7, vuruş ±%10. sfx3/sfx4/sls3 sınamaları yeni karara göre güncellendi;
+  test/sls4 6/6. Kullanıcının sitede dinlemesi bekleniyor; beğenilmezse üretici betikteki notalar/zarf değiştirilir.
 - [x] GWB1 (kullanıcı: "sitede google ile giriş mümkün olamaz mı?"): web'de Capacitor GoogleAuth eklentisi yok, oyun "bu cihazda
   kullanılamıyor" diyordu. Artık eklenti yoksa Firebase Auth açılır penceresi (googleWebGiris: anonim hesap linkWithPopup ile
   yükseltilir, kullanılmış Google hesabına signInWithCredential ile geçilir); FIREBASE_CONFIG'e authDomain eklendi; iptal, engellenen

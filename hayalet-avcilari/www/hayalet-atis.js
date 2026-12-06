@@ -402,24 +402,62 @@ function atisYukseklik(p) {
   return DENGE.atis.parabol.tepe * 4 * u * (1 - u);
 }
 function atisParabolU(p) { return Math.min(1, p.t !== undefined && online.mode !== "client" ? p.t / p.T : (p._pf || 0)); }
+// ATK1 (YEREL-TAM D4: "atış toplarının kuyruğu gidiş yönünün tersine döner ve ışıltı bırakır"): büyü topu, yuvarlanan top ve
+// parabol (balçık) atışının kuyruğu. Son konumlar tutulur, kuyruk her zaman gidişin tersine uzanır (yön değişince, sekince ya da
+// parabolde yükselip alçalınca kendiliğinden döner); başa doğru kalınlaşıp parlar, kuyruk boyunca ışıltılar (dört köşeli yıldız)
+// yanıp söner. Az harekette ve kalabalıkta kısa kuyruk, ışıltı yok. Math.random YOK: ışıltının yeri ve evresi nokta sırasından.
+// ctx çağrıda dönüştürülmemiş (dünya koordinatı) olmalı; x, y topun ekranda çizildiği nokta (parabolde havadaki yeri).
+const ATIS_KUYRUK = {
+  buyu: { renk: ["#c084fc", "#a3e635"], isilti: "#f5d0fe", n: 9, adim: 5, r0: 3, r1: 6 },
+  top: { renk: ["#d6d3d1", "#fde68a"], isilti: "#fffbeb", n: 8, adim: 6, r0: 2, r1: 7 },
+  parabol: { renk: ["#bef264", "#4ade80"], isilti: "#ecfccb", n: 10, adim: 6, r0: 2, r1: 6 },
+};
+function atisKuyruk(ctx, p, x, y, A) {
+  const az = atisAz(), kisa = az || atisKalabalik(), enCok = kisa ? 3 : A.n;
+  const iz = p._izK || (p._izK = []), son = iz[iz.length - 1];
+  if (!son || Math.hypot(x - son.x, y - son.y) >= A.adim) iz.push({ x, y, s: son ? son.s + 1 : 0 });
+  while (iz.length > enCok) iz.shift();
+  if (iz.length < 2) return 0;
+  const zaman = performance.now() / 1000;
+  let isilti = 0;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = 0; i < iz.length - 1; i++) { // son nokta topun altında kalır, çizilmez
+    const k = (i + 1) / iz.length;
+    ctx.globalAlpha = 0.1 + k * 0.35;
+    ctx.fillStyle = A.renk[iz[i].s % 2];
+    ctx.beginPath(); ctx.arc(iz[i].x, iz[i].y, A.r0 + k * A.r1, 0, Math.PI * 2); ctx.fill();
+  }
+  if (!kisa) {
+    ctx.fillStyle = A.isilti;
+    for (let i = 0; i < iz.length - 1; i++) {
+      const q = iz[i];
+      if (q.s % 3 !== 0) continue; // her üç noktada bir ışıltı; nokta kuyrukta kalır, top ilerledikçe geride söner
+      const yas = (iz.length - 1 - i) / enCok, par = 0.5 + 0.5 * Math.sin(zaman * 14 + q.s * 1.7);
+      const b = (2.5 + 2.5 * par) * (1 - yas * 0.6);
+      ctx.globalAlpha = (0.35 + 0.6 * par) * (1 - yas * 0.7);
+      const ox = ((q.s * 7) % 9) - 4, oy = ((q.s * 5) % 9) - 4; // kuyruk çizgisinden hafif sapma (sabit, sıradan)
+      ctx.beginPath();
+      ctx.moveTo(q.x + ox, q.y + oy - b * 1.6); ctx.lineTo(q.x + ox + b * 0.35, q.y + oy - b * 0.35);
+      ctx.lineTo(q.x + ox + b * 1.6, q.y + oy); ctx.lineTo(q.x + ox + b * 0.35, q.y + oy + b * 0.35);
+      ctx.lineTo(q.x + ox, q.y + oy + b * 1.6); ctx.lineTo(q.x + ox - b * 0.35, q.y + oy + b * 0.35);
+      ctx.lineTo(q.x + ox - b * 1.6, q.y + oy); ctx.lineTo(q.x + ox - b * 0.35, q.y + oy - b * 0.35);
+      ctx.closePath(); ctx.fill();
+      isilti++;
+    }
+  }
+  ctx.restore();
+  return isilti;
+}
 // Büyü, top, dinamit: düşman mermisi katmanında (drawEnemyProjectile)
 function atisCiz(ctx, p) {
   const T = p.tur, az = atisAz(), zaman = performance.now() / 1000;
   if (T === ATIS_TUR.parabol || (T === ATIS_TUR.dinamit && p.pat > 0)) return;
+  if (T === ATIS_TUR.buyu) atisKuyruk(ctx, p, p.x, p.y, ATIS_KUYRUK.buyu); // kuyruk dünya koordinatında, topun altında
+  else if (T === ATIS_TUR.top) atisKuyruk(ctx, p, p.x, p.y, ATIS_KUYRUK.top);
   ctx.save();
   ctx.translate(p.x, p.y);
   if (T === ATIS_TUR.buyu) {
-    const iz = p._izK || (p._izK = []), son = iz[iz.length - 1];
-    if (!son || Math.hypot(p.x - son.x, p.y - son.y) >= 5) { iz.push({ x: p.x, y: p.y }); if (iz.length > (az || atisKalabalik() ? 3 : 9)) iz.shift(); }
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    for (let i = 0; i < iz.length - 1; i++) {
-      const k = (i + 1) / iz.length;
-      ctx.globalAlpha = 0.1 + k * 0.35;
-      ctx.fillStyle = i % 2 ? "#a3e635" : "#c084fc";
-      ctx.beginPath(); ctx.arc(iz[i].x - p.x, iz[i].y - p.y, 3 + k * 6, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
     const nab = az ? 1 : 1 + Math.sin(zaman * 10 + (p.id || 0)) * 0.08;
     ctx.rotate(az ? 0 : zaman * 3);
     ctx.scale(nab, nab);
@@ -496,6 +534,7 @@ function atisUstCiz(ctx) {
     if (p.tur !== ATIS_TUR.parabol || p._indi) continue;
     const z = atisYukseklik(p);
     ctx.save();
+    atisKuyruk(ctx, p, p.x, p.y - z - 8, ATIS_KUYRUK.parabol);
     ctx.translate(p.x, p.y - z - 8);
     if (!az) ctx.rotate(zaman * 9 + (p.id || 0));
     const bo = 28 + z * 0.08; // yükseldikçe biraz büyür

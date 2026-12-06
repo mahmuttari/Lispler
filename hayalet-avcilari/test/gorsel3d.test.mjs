@@ -52,11 +52,11 @@ try {
     return { sola: ciz(true), saga: ciz(false) };
   });
   const aynaladi = (r) => r.scaleler.some((s) => s[0] === -1 && s[1] === 1);
-  sina('bakisSol true iken Meshy kare tablosu yatay aynalı (scale(-1, 1)) çizilir; kaynak meshy-atlas-kinkin', () => {
+  sina('bakisSol true iken Meshy durağan karesi yatay aynalı (scale(-1, 1)) çizilir; kaynak meshy-kinkin (GL4: kare tablosu yok)', () => {
     assert.equal(aynaladi(bakis.sola), true);
-    assert.deepEqual(bakis.sola.kaynaklar, ['meshy-atlas-kinkin.webp']); // MSH6: kare tablosu
+    assert.deepEqual(bakis.sola.kaynaklar, ['meshy-kinkin.webp']); // GL4: durağan kare
   });
-  sina('bakisSol false iken scale(-1, 1) yapılmaz', () => { assert.equal(aynaladi(bakis.saga), false); assert.deepEqual(bakis.saga.kaynaklar, ['meshy-atlas-kinkin.webp']); });
+  sina('bakisSol false iken scale(-1, 1) yapılmaz', () => { assert.equal(aynaladi(bakis.saga), false); assert.deepEqual(bakis.saga.kaynaklar, ['meshy-kinkin.webp']); });
 
   // 2) Oyun döngüsü: bakış yönü ateşte hedefe, yürürken hareket yönüne bakar; dikey yürüyüş son yönü bozmaz (titreme yok)
   const dongu = await p.evaluate(() => {

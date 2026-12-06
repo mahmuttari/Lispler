@@ -13,11 +13,13 @@ from PIL import Image
 KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "www" / "gorsel"
 # YAY329 (kullanıcı, 4 Aralık: "oyunla aynı olsun, saçma sapan eski karakterler olmasın"): avcı, oyunun Meshy kare
-# tablosundan (www/gorsel/meshy-atlas-kinkin.webp, MESHY_ATLAS "kinkin|0", sağ-ön çapraz satır: yüz görünür) kesilir: 0 bekleme, 1-4 yürüyüş,
+# tablosundan (kaynak/meshy-atlas-kinkin.webp, MESHY_ATLAS "kinkin|0", sağ-ön çapraz satır: yüz görünür) kesilir: 0 bekleme, 1-4 yürüyüş,
 # 5 atış. Her kare ayak noktası alt-ortada (yüksekliğin AYAK_ORAN'ı) olacak biçimde ortak tuvale konur. Eski ChatGPT kareleri yok.
 EK_KAYNAK = Path(__file__).resolve().parent / "ekler"  # artık boş (eski kareler YAY329 ile silindi); yedek olarak aranır
 MESHY_KARE_JS = KOK / "www" / "gorsel" / "meshy-kare.js"
 MESHY_ATLAS_ANAHTAR = "kinkin|0"
+ATLAS_DIZIN = Path(__file__).resolve().parent / "kaynak"  # meshy-atlas-kinkin.webp (oyundan GL4 ile çıktı)
+ATLAS_JSON = ATLAS_DIZIN / "kinkin-atlas.json"  # MESHY_ATLAS["kinkin|0"] kopyası
 AYAK_ORAN = 0.96
 SIMGE_KAYNAK = KOK / "www" / "icon-512.png"
 BETIK_KLASORU = Path(__file__).resolve().parent
@@ -93,13 +95,8 @@ def gorselleri_kopyala():
 def meshy_avci_kareleri():
     import json
     import re
-    metin = MESHY_KARE_JS.read_text(encoding="utf-8")
-    metin = metin[metin.index("const MESHY_ATLAS"):]  # aynı anahtar MESHY_KARE'de de var
-    m = re.search(r'^\s*"' + re.escape(MESHY_ATLAS_ANAHTAR) + r'": (\[.*\]),\s*$', metin, re.M)
-    if not m:
-        print("HATA: MESHY_ATLAS içinde " + MESHY_ATLAS_ANAHTAR + " yok")
-        sys.exit(1)
-    veri = json.loads(m.group(1))
+    # GL4 (6 Aralık 2026): oyundan MSH6 kare tabloları kaldırıldı; Kinkin'in tablosu ve ölçüleri burada kaynak olarak durur
+    veri = json.loads(ATLAS_JSON.read_text(encoding="utf-8"))
     resim_adi, satirlar = veri[0], veri[1]
     kareler = satirlar[1]  # sağ-ön çapraz bakış (yüz görünür)
     ust = max(k[5] for k in kareler)
@@ -108,7 +105,7 @@ def meshy_avci_kareleri():
     H = int(round(max(ust / AYAK_ORAN, ust + alt + 2)))
     ayak_y = H * AYAK_ORAN
     W = int(round(2 * yan + 4))
-    with Image.open(KAYNAK / (resim_adi + ".webp")) as ham:
+    with Image.open(ATLAS_DIZIN / (resim_adi + ".webp")) as ham:
         atlas = ham.convert("RGBA")
         for i, k in enumerate(kareler):
             parca = atlas.crop((k[0], k[1], k[0] + k[2], k[1] + k[3]))

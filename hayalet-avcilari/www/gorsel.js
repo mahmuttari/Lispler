@@ -70,7 +70,6 @@ function gorselYukle() {
   if (window.GORSEL_HEPSI) _gorselHepsi = true;
   for (const k of Object.keys(GORSEL_LISTESI)) {
     if (!_gorselHepsi && _ulkeKoduBul(k)) continue; // ülkeye özel: ülke belli olunca (gorselUlkeHazirla)
-    if (!_gorselHepsi && k === "arac-kare") continue; // ARC8: araç kare tablosu yalnız 3D çizilemezse yüklenir (aracKareCiz)
     if (!_gorselHepsi && k.startsWith("hayvan-")) continue; // HAY1: gezen hayvan resimleri açılışta yüklenmez (hayvanResimleriIste); GORSEL_HEPSI hepsini yükler
     _gorselBaslat(k, "");
   }
@@ -1115,75 +1114,6 @@ function meshyKareCiz(ctx, charKey, idx, s, aynala) {
   ctx.drawImage(k.im, (k.ox - k.ayakX) * olcek, kk.alt * s + (k.oy - k.altPx) * olcek, k.w * olcek, k.h * olcek);
   ctx.restore();
   return true;
-}
-
-// MSH6: kare tablosu (MESHY_ATLAS) ile 3D'siz canlı avcı. d: { aci (ekran açısı, atan2(dx, dy); 0 aşağı, π/2 sağ), walkPhase, rec (geri tepme) }.
-// Kamera yere eğik bakar (uc-avci.js KAMERA_KISALMA): ekran açısı yer açısına çevrilip en yakın 8 yönden biri seçilir; sol yarı aynalanır.
-const _MA_KISALMA = (110 - 45) / Math.hypot(110 - 45, 60);
-function meshyAtlasKare(charKey, idx, d) {
-  if (typeof MESHY_ATLAS !== "object" || !MESHY_ATLAS) return null;
-  const m = MESHY_ATLAS[`${charKey}|${idx}`] || MESHY_ATLAS[`${charKey}|0`];
-  const im = m ? gorsel(m[0]) : null;
-  if (!im) return null;
-  const ikiPi = Math.PI * 2;
-  const a = Number.isFinite(d.aci) ? d.aci : 0.8;
-  const yer = Math.atan2(Math.sin(a), Math.cos(a) / _MA_KISALMA);
-  const y8 = Math.round((((yer % ikiPi) + ikiPi) % ikiPi) / ikiPi * 8) % 8; // 0 aşağı, 2 sağ, 4 yukarı, 6 sol
-  const aynala = y8 > 4;
-  const satir = aynala ? 8 - y8 : y8;
-  let sutun = 0;
-  if ((d.rec || 0) > 0.05) sutun = 5;
-  else if ((d.walkPhase || 0) > 0) {
-    const t = (((d.walkPhase * 12) % ikiPi) + ikiPi) % ikiPi;
-    sutun = 1 + Math.round(t / ikiPi * 4) % 4;
-  }
-  const k = m[1][satir] && m[1][satir][sutun];
-  return k ? { im, k, aynala } : null;
-}
-function meshyAtlasCiz(ctx, charKey, idx, s, d) {
-  const r = meshyAtlasKare(charKey, idx, d);
-  if (!r) return false;
-  const k = r.k, kk = karakterKodKutusu(charKey, idx);
-  const olcek = (kk.alt - kk.ust) * s * 1.06 * 0.92 * MESHY_KARE_BOY / k[6];
-  ctx.save();
-  if (r.aynala) ctx.scale(-1, 1);
-  const kaynak = _maKucuk(ctx, r.im, k, olcek);
-  if (kaynak) ctx.drawImage(kaynak, -k[4] * olcek, kk.alt * s - k[5] * olcek, k[2] * olcek, k[3] * olcek);
-  else ctx.drawImage(r.im, k[0], k[1], k[2], k[3], -k[4] * olcek, kk.alt * s - k[5] * olcek, k[2] * olcek, k[3] * olcek);
-  ctx.restore();
-  return true;
-}
-// DNM1 (4 Aralık 2026, "muhtelif donmalar"): WebGL'siz cihazda her karede büyük kare tablosundan (≈1400 px) küçültme yapılıyordu
-// (avcı + bot + öbür oyuncular, her biri her karede yeniden örnekleme). Kare, ekrandaki cihaz boyutunda (4 px'e yuvarlı) bir kez
-// küçültülüp saklanır; sonra 1:1'e yakın çizilir. Önbellek en çok _MA_ONB_EN girdi (en eski düşer).
-const _maOnb = new Map(), _MA_ONB_EN = 240;
-function _maKucuk(ctx, im, k, olcek) {
-  let dev = 1;
-  try { const t = ctx.getTransform(); dev = Math.hypot(t.a, t.b) || 1; } catch (_) {}
-  const tw = Math.max(4, Math.round(k[2] * olcek * dev / 4) * 4), th = Math.max(4, Math.round(k[3] * olcek * dev / 4) * 4);
-  if (tw > 768 || th > 768 || tw >= k[2]) return null; // büyütmede ya da çok büyükte doğrudan çiz
-  const anahtar = (im.src || "") + "|" + k[0] + "," + k[1] + "|" + tw + "x" + th;
-  let c = _maOnb.get(anahtar);
-  if (c) { _maOnb.delete(anahtar); _maOnb.set(anahtar, c); return c; }
-  if (typeof document === "undefined") return null;
-  c = document.createElement("canvas"); c.width = tw; c.height = th;
-  const x = c.getContext("2d");
-  if (!x) return null;
-  x.imageSmoothingQuality = "high";
-  x.drawImage(im, k[0], k[1], k[2], k[3], 0, 0, tw, th);
-  c.__kaynak = im.src || ""; // sınama ve hata ayıklama için: hangi tablodan küçültüldü
-  _maOnb.set(anahtar, c);
-  if (_maOnb.size > _MA_ONB_EN) _maOnb.delete(_maOnb.keys().next().value);
-  return c;
-}
-// Atış karesinin namlu ucu (avcının çizim noktasına göre); tablo yoksa null
-function meshyAtlasNamlu(charKey, idx, s, aci) {
-  const r = meshyAtlasKare(charKey, idx, { aci, rec: 1 });
-  if (!r || !r.k[7]) return null;
-  const k = r.k, kk = karakterKodKutusu(charKey, idx);
-  const olcek = (kk.alt - kk.ust) * s * 1.06 * 0.92 * MESHY_KARE_BOY / k[6];
-  const x = (k[7] - k[4]) * olcek;
-  return { x: r.aynala ? -x : x, y: kk.alt * s + (k[8] - k[5]) * olcek };
 }
 
 // Durağan karenin atış duruşundaki namlu ucu (3D yoldaki mermi doğum noktasıyla aynı), avcının çizim noktasına göre (ctx birimi; aynala true ise x ters). Kare yoksa null.

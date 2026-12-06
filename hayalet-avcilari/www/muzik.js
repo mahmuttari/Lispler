@@ -25,6 +25,14 @@ const MUZIK_TAM_GECIS = 1.0;     // parça biterken öteki sürüme çapraz geç
 const MUZIK_TAM_BEKLE = 6000;    // tam parçanın çalmaya başlaması için en çok beklenen süre (ms)
 const MUZIK_TAM_ONCEDEN = 8;     // parçanın bitmesine bu kadar kala sıradaki sürüm yüklenmeye başlar (sn)
 
+// GL4 web sürümü (6 Aralık 2026): Safari'nin eski sürümleri Ogg Opus çalamaz. Web paketinde (araclar/web_paketi.py) her
+// muzik/*.ogg'un yanında AAC .m4a kopyası durur; tarayıcı Opus'u çalamıyorsa .m4a istenir. Android paketinde kopya yok
+// (WebView Opus çalar, boyut bütçesi). Ses efektleri zaten .m4a.
+const MUZIK_OPUS = (() => {
+  try { return typeof Audio === "function" && new Audio().canPlayType('audio/ogg; codecs="opus"') !== ""; } catch (_) { return true; }
+})();
+function muzikAdres(url) { return !MUZIK_OPUS && /\.ogg$/.test(url) ? url.replace(/\.ogg$/, ".m4a") : url; }
+
 const muzik = {
   ana: null,               // ana kazanç düğümü
   onbellek: new Map(),     // anahtar (eski biçimde kod, sürümlüde "KOD-1" / "KOD-2") → { giris: { url, soz }, dongu: { url, soz } }
@@ -104,7 +112,7 @@ function muzikSurumYaz(kod, surum) {
 
 // ---------- tamponlar ----------
 async function muzikTamponu(url) {
-  const r = await fetch(url);
+  const r = await fetch(muzikAdres(url));
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   return audio.ctx.decodeAudioData(await r.arrayBuffer());
 }
@@ -206,7 +214,7 @@ function muzikTamHazirla(url) {
   if (h) muzikTamBirak(h.el);
   const el = new Audio();
   el.preload = "auto";
-  el.src = url;
+  el.src = muzikAdres(url);
   muzik.tamHazir = { url, el };
 }
 // Tam parçanın kaynağı: { el, kazanc, src.stop(t) } — turMuzigiSondur onu tampon kaynakları gibi söndürür
@@ -214,7 +222,7 @@ function muzikTamKaynagi(url) {
   let el;
   const h = muzik.tamHazir;
   if (h && h.url === url) { el = h.el; muzik.tamHazir = null; }
-  else { el = new Audio(); el.preload = "auto"; el.src = url; }
+  else { el = new Audio(); el.preload = "auto"; el.src = muzikAdres(url); }
   const ctx = audio.ctx, dugum = ctx.createMediaElementSource(el), kazanc = ctx.createGain();
   kazanc.gain.value = 0;
   dugum.connect(kazanc).connect(muzikAna());

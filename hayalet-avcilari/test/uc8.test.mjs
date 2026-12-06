@@ -63,14 +63,14 @@ try {
   });
   sina('a) sayfa hatası yok', () => { assert.deepEqual(A.hatalar, []); });
 
-  // b) Oyuncu Ayarlar'dan kapatmış (ayar3dKaynak "oyuncu") → ayar3d:false kalır (yeniden açılmaz)
+  // b) GL4: kapatma ayarı kaldırıldı; oyuncunun eskiden kapattığı kayıt (ayar3dKaynak "oyuncu") da açılır
   await A.p.evaluate((anahtar) => {
     const kayit = JSON.parse(localStorage.getItem(anahtar));
     kayit.ayar3d = false; kayit.ayar3dKaynak = 'oyuncu';
     localStorage.setItem(anahtar, JSON.stringify(kayit));
   }, SAVE);
   await A.p.reload({ waitUntil: 'load' });
-  await A.p.waitForFunction(() => !!window.UcAvci && window.UcAvci.hazir === false, null, { timeout: 15000 });
+  await A.p.waitForFunction(() => !!window.UcAvci && window.UcAvci.hazir === true, null, { timeout: 15000 });
   const bDurus = await A.p.evaluate((anahtar) => {
     const kayit = JSON.parse(localStorage.getItem(anahtar));
     return { sav: save.ayar3d, kaynak: save.ayar3dKaynak, kayit3d: kayit.ayar3d, kayitKaynak: kayit.ayar3dKaynak };
@@ -78,13 +78,12 @@ try {
   await A.p.evaluate(() => startGame());
   await A.p.waitForTimeout(300);
   const bOyun = await A.p.evaluate(() => ({ hazir: UcAvci.hazir, destek: UcAvci.destek() }));
-  sina('b) oyuncunun kapattığı 3D (kaynak "oyuncu") kapalı kalır', () => {
-    assert.equal(bDurus.sav, false);
-    assert.equal(bDurus.kaynak, 'oyuncu');
-    assert.equal(bDurus.kayit3d, false);
-    assert.equal(bDurus.kayitKaynak, 'oyuncu');
-    assert.equal(bOyun.hazir, false);
-    assert.equal(bOyun.destek, false);
+  sina('b) GL4: oyuncunun eskiden kapattığı 3D de açılır (save ve kayıt true, kaynak sıfır)', () => {
+    assert.equal(bDurus.sav, true);
+    assert.notEqual(bDurus.kaynak, 'oyuncu');
+    assert.equal(bDurus.kayit3d, true);
+    assert.equal(bOyun.hazir, true);
+    assert.equal(bOyun.destek, true);
   });
   sina('b) sayfa hatası yok', () => { assert.deepEqual(A.hatalar, []); });
 

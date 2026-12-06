@@ -1,5 +1,25 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 6 Aralık 2026 (yerel, 2. bilgisayar) — GL4: yalnız WebGL2 (2D yedek kaldırıldı) ve web sürümü (reklamlı)
+- Kullanıcı: "WebGL2 ile açılmasın zaten yedek falan gerek yok"; "ben bir domain açıcam ona yayınlarsın … reklam almamız çok önemli".
+  Henüz Play'e gönderilmedi, sürüm numarası değişmedi (3.28.3). Alan adı bekleniyor.
+- WebGL2 zorunlu: `www/gl2-denetim.js` (<head>'de) WebGL2 yoksa tam ekran "Bu cihaz desteklenmiyor" (tr/en/es/zh/hi/ar, ar sağdan
+  sola) gösterir, dokunuşları yakalayıp oyuna indirmez. Otomasyon tarayıcısı (navigator.webdriver) görmez. Sınama `test/gl4.test.mjs`.
+- Kaldırılanlar: 2D yedek çizim (MSH6 avcı kare tabloları `meshy-atlas-*.webp` 37 dosya, ARC8 araç tablosu `arac-kare.*`), araç
+  betikleri `arac_kare.*`, sınamalar msh6/arc8, Ayarlar'daki "3D karakterler" düğmesi (`toggle3d`, `refresh3dButton`). Eski
+  `ayar3d:false` kayıtları açılışta 3D'ye döner. `meshyKareCiz` (durağan kare) kalır: model yüklenene kadar ve sınamalarda.
+  Oynanabilir reklam paketi Kinkin tablosunu artık `reklam/playable/kaynak/`'tan okur.
+- Web reklamı: `www/reklam-web.js` AdSense H5 Games Ad Placement API'yi (adsbygoogle.js, adBreak next/reward) reklam.js'in AdMob
+  arayüzüyle sarar (`window.ReklamWeb`; `admobPlugin()` Capacitor eklentisi yoksa onu döndürür). Sıklık sınırları ve ödüller aynı;
+  reklam boyunca ses susar (`reklamSesi`). Android'de (Capacitor yerel) kurulmaz. Yayıncı ca-pub-2417242373034448, `www/ads.txt`.
+  Yerelde ya da `?reklamdeneme=1` ile Google deneme reklamı. Oyun sonunda ödüllü reklam yüklü değilse yeniden istenir (Android'de de).
+  Sınama `test/reklam-web.test.mjs` (sahte adsbygoogle). KULLANICININ YAPACAĞI: AdSense'te alan adını ekleyip onaylatmak, H5 Games
+  reklamları (Ad Placement API) başvurusu, Engelleme denetimleri › hassas kategoriler (G düzeyi), Gizlilik ve mesajlaşma › AB onay iletisi.
+- Safari müziği: `muzik.js › muzikAdres` tarayıcı Ogg Opus çalamıyorsa `.m4a` ister. Kopyaları yalnız web paketi üretir:
+  `python araclar/web_paketi.py` → `dist/web/` (www + 224 AAC kopya, ~218 MB; önbellek `dist/web-m4a-onbellek/`). Android'e girmez.
+  Chromium'da m4a ile ogg süresi ve hizası birebir (kayma 0 örnek); gerçek Safari'de denenmedi.
+- Sınama uyarlamaları: uc3k, uc8 (b: eski kapatılmış kayıt 3D açılır), uc-avci (i: düğme yok), gorsel3d, kar3, msh5.
+
 ## 6 Aralık 2026 (yerel, 2. bilgisayar) — 3.28.3 (75) YAYINLANDI; BAS3 ve yerel tam sınama
 - Kullanıcının açık onayıyla ("bitince yayınla", "A, Play'e sen yükle"), yerel tam sınama ve canlı denemeden sonra: play-hayalet koşusu
   47571052259, AAB 75 (derleme 47570496149, commit 8d71c23, 141,5 MB), üretim 3.28.2 (74) → 3.28.3 (75) completed (%100), düzenleme

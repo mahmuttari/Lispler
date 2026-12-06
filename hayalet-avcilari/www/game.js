@@ -1289,11 +1289,11 @@ const defaultSave = {
 
 let save = loadSave();
 
-// UC3K: 3D'yi yalnız oyuncu kapatır. Eski sürümlerin başarım koruması ayar3d'yi kendiliğinden false yazıyordu; kaynağı
-// bilinmeyen false bu yüzden otomatik sayılır ve 3D yeniden açılır (elle kapatan oyuncu Ayarlar'dan yine kapatabilir).
+// GL4 (6 Aralık 2026): oyun yalnız 3D'dir (WebGL2 zorunlu, gl2-denetim.js); "3D karakterler" kapatma ayarı kaldırıldı.
+// Eski kayıtta 3D'yi kapatmış oyuncunun ayarı da açılır.
 try {
-  if (save.ayar3d === false && save.ayar3dKaynak !== "oyuncu") { save.ayar3d = true; persistSave(); }
-} catch (_) { /* UC3K sessiz: depolama kapalıysa ayar yine de bellekte açık */ }
+  if (save.ayar3d === false) { save.ayar3d = true; save.ayar3dKaynak = ""; persistSave(); }
+} catch (_) { /* depolama kapalıysa ayar yine de bellekte açık */ }
 
 function loadSave() {
   try {
@@ -2725,10 +2725,8 @@ function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPh
     })) { ucNamluAlevi(ctx, kimlik, s, shootRecoil); ctx.restore(); return; } // NML1: alev görünen namlu ucunda
   }
   const solaBakar = bakisSol === null ? Math.cos(faceDir) < 0 : !!bakisSol;
-  // MSH6: 3D açılamazsa (WebGL yok) Meshy modelinin kare tablosu: bakış yönüne döner, yürür, ateş eder. Açı yoksa yalnız sağ/sol bakış.
-  const aciA = typeof aci3d === "number" ? aci3d : (bakisSol === null && !faceDir ? 0.8 : (solaBakar ? -0.8 : 0.8) * (isWalking ? 2 : 1));
-  if (!(typeof meshyAtlasCiz === "function" && meshyAtlasCiz(ctx, charKey, costumeIdx, s, { aci: aciA, walkPhase, rec: shootRecoil })) &&
-    typeof meshyKareCiz === "function") meshyKareCiz(ctx, charKey, costumeIdx, s, solaBakar);
+  // GL4: WebGL2 zorunlu; 3D'siz kare tablosu (MSH6) kaldırıldı. Durağan kare yalnız model yüklenirken görünür.
+  if (typeof meshyKareCiz === "function") meshyKareCiz(ctx, charKey, costumeIdx, s, solaBakar);
   ctx.restore();
 }
 
@@ -6595,8 +6593,6 @@ window.addEventListener("gorsel-yuklendi", () => {
 });
 // 3D avcı modülü hazır olunca açık karakter ekranındaki kartlar yeniden çizilir (önizlemeler 3D'ye geçer)
 window.addEventListener("uc-avci-hazir", () => {
-  if (save && save.ayar3d === false && window.UcAvci && window.UcAvci.kapat) window.UcAvci.kapat();
-  refresh3dButton();
   const ekran = document.getElementById("screen-characters");
   if (ekran && ekran.classList.contains("active")) refreshCharacters();
 });
@@ -9943,8 +9939,7 @@ function atisNoktasi(o) {
     if (n) return { x: o.x + n.x, y: o.y + n.y };
   }
   // MSH5: 3D çizilmiyorsa avcı durağan Meshy karesidir: mermi karedeki imza silahın görünen namlu ucundan çıkar
-  const n = (Number.isFinite(o.aci3d) && typeof meshyAtlasNamlu === "function" ? meshyAtlasNamlu(o.charKey, o.costumeIdx || 0, (o.size || 70) / 100, o.aci3d) : null) || // MSH6: atış karesinin namlusu
-    (typeof meshyKareNamlu === "function" ? meshyKareNamlu(o.charKey, o.costumeIdx || 0, (o.size || 70) / 100, !!o.bakisSol) : null);
+  const n = typeof meshyKareNamlu === "function" ? meshyKareNamlu(o.charKey, o.costumeIdx || 0, (o.size || 70) / 100, !!o.bakisSol) : null;
   if (n) return { x: o.x + n.x, y: o.y + n.y };
   const a = Number.isFinite(o.aci3d) ? o.aci3d : 0.5;
   return { x: o.x + Math.sin(a) * 22, y: o.y + Math.cos(a) * 12 - 8 };
@@ -10780,13 +10775,7 @@ function drawBot(ctx, b) {
     })) { ucNamluAlevi(ctx, "bot", s, b.shootRecoil || 0); ctx.restore(); botEtiketi(ctx, b); return; }
   }
   // MSH5: bot da yalnız Meshy modelidir: 3D çizilemezse (model yükleniyor, 3D kapalı) bot'un durağan Meshy karesi; kod çizimi yok.
-  { // MSH6: 3D yoksa bot da kare tablosuyla döner, yürür, ateş eder
-    const px = (game.player && Number.isFinite(game.player.x)) ? game.player.x : b.x;
-    const py = (game.player && Number.isFinite(game.player.y)) ? game.player.y : b.y + 1;
-    const aci = Number.isFinite(b.bakisAci) ? b.bakisAci : Math.atan2(px - b.x, py - b.y);
-    if (!(typeof meshyAtlasCiz === "function" && meshyAtlasCiz(ctx, "bot", 0, s, { aci, walkPhase: b.walkTimer > 0 ? b.walkTimer : 0, rec: b.shootRecoil || 0 })) &&
-      typeof meshyKareCiz === "function") meshyKareCiz(ctx, "bot", 0, s, false);
-  }
+  if (typeof meshyKareCiz === "function") meshyKareCiz(ctx, "bot", 0, s, false); // GL4: kare tablosu (MSH6) kaldırıldı
   // Vuruş parlaması: üstüne beyaz ışık (eskiden ctx.filter brightness idi; tuval filtresi her çizime ayrı uygulanıp
   // vurulurken oyunu donduruyordu — test/cizim.test.mjs)
   if (b.hitFlash > 0) {
@@ -11608,8 +11597,7 @@ function init() {
   audio.volumes = Object.assign({ ghost: 1, fire: 1, sfx: 1, muzik: 0.6 }, save.volumes || {});
   refreshSoundButtons();
   refreshSoundSliders();
-  refresh3dButton();
-  uc3dUygula(); // save.ayar3d kapalıysa 3D'yi kapat (modül sonra yüklenirse olayda uygulanır)
+  uc3dUygula(); // GL4: 3D her zaman açık
   // Firebase + auth state listener; oturum yoksa (ilk açılış, Google'dan çıkış, hesap silme) anonim giriş
   try {
     const auth = fbAuth();
@@ -12005,31 +11993,10 @@ function refreshSoundButtons() {
   });
 }
 
-// 3D karakterler aç/kapa (Ayarlar). Kapalıyken eski 2D çizim kullanılır.
-function refresh3dButton() {
-  const el = document.getElementById("btn-ayar3d");
-  if (!el) return;
-  const on = save.ayar3d !== false;
-  el.textContent = on ? t("Açık") : t("Kapalı");
-  el.classList.toggle("sound-off", !on);
-  const lbl = document.getElementById("lbl-ayar3d");
-  if (lbl) lbl.textContent = t("3D karakterler");
-}
-function toggle3d(zorla) {
-  save.ayar3d = typeof zorla === "boolean" ? zorla : save.ayar3d === false;
-  save.ayar3dKaynak = "oyuncu";
-  persistSave();
-  if (window.UcAvci) {
-    if (save.ayar3d) { if (window.UcAvci.ac) window.UcAvci.ac(); }
-    else if (window.UcAvci.kapat) window.UcAvci.kapat();
-  }
-  refresh3dButton();
-}
+// GL4: 3D her zaman açık (kapatma ayarı yok); modül kapalı kalmışsa açılır
 function uc3dUygula() {
   if (!window.UcAvci) return;
-  if (save.ayar3d === false) { if (window.UcAvci.kapat) window.UcAvci.kapat(); }
-  else if (!window.UcAvci.hazir && window.UcAvci.ac) window.UcAvci.ac();
-  refresh3dButton();
+  if (!window.UcAvci.hazir && window.UcAvci.ac) window.UcAvci.ac();
 }
 
 // Açılırken açık olan bütün ekranlar hatırlanır, kapanınca hepsine dönülür. Oyun içinde iki ekran açıktır (oyun +
@@ -12041,7 +12008,6 @@ function openSoundSettings() {
   _soundReturnScreens = acik.length ? acik : ["screen-menu"];
   refreshSoundButtons();
   refreshSoundSliders();
-  refresh3dButton();
   showScreen("screen-sound");
 }
 

@@ -1,7 +1,8 @@
 // Hayalet Avcıları UC3K: 3D avcılar oyuncu kapatmadıkça 2D yedeğe düşmez.
 // Yavaşlıkta 3D kapanmaz, "hafif kip"e geçer (yalnız pişmiş duruşlar; eksik duruşa en yakın pişmiş duruş, yeni pişirme
 // kare dışında ya da bütçeyle). save.ayar3d yalnız oyuncunun Ayarlar düğmesiyle değişir; eski sürümlerin kendiliğinden
-// yazdığı ayar3d:false (kaynağı bilinmeyen) açılışta yeniden açılır. WebGL yoksa 2D yol bugünkü gibi çalışır.
+// yazdığı ayar3d:false (kaynağı bilinmeyen) açılışta yeniden açılır. GL4: kapatma ayarı kaldırıldı, her ayar3d:false açılır;
+// WebGL yoksa gerçek cihazda gl2-denetim.js oyunu açmaz (otomasyonda durağan kare çizilir, oyun çökmez).
 // Çalıştırma: node test/uc3k.test.mjs (Playwright + Chromium; SwiftShader). Ekran kanıtları: UC3K_EKRAN klasörü.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -55,7 +56,6 @@ async function sayfaAc(b, { kayit = null, webglYok = false } = {}) {
         window[ad] = function (...a) { fn(a); return asil.apply(this, a); };
       };
       sar('meshyKareCiz', (a) => { window.__uc3k.yedek++; if (a[1] === 'bot') window.__uc3k.botYedek++; });
-      sar('meshyAtlasCiz', (a) => { window.__uc3k.yedek++; if (a[1] === 'bot') window.__uc3k.botYedek++; }); // MSH6: 3D yoksa önce kare tablosu
       sar('showToast', (a) => { window.__uc3k.bildirim.push(String(a[0])); });
     });
   }, { save: kayit, anahtar: SAVE, webglYok });
@@ -356,17 +356,16 @@ try {
   await B.p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 }).catch(() => {});
   await B.p.waitForTimeout(500);
   const bDurus = await B.p.evaluate((anahtar) => ({ sav: save.ayar3d, hazir: UcAvci.hazir, destek: UcAvci.destek(),
-    kayit: (JSON.parse(localStorage.getItem(anahtar) || '{}')).ayar3d, btn: (document.getElementById('btn-ayar3d') || {}).textContent }), SAVE);
+    kayit: (JSON.parse(localStorage.getItem(anahtar) || '{}')).ayar3d }), SAVE);
   await B.p.reload({ waitUntil: 'load' });
   await B.p.waitForFunction(() => typeof startGame === 'function' && !!window.UcAvci, null, { timeout: 15000 });
   await B.p.waitForTimeout(800);
   const bYeniden = await B.p.evaluate(() => ({ sav: save.ayar3d, hazir: UcAvci.hazir }));
-  sina('b) eski kayıt {ayar3d:false, ayar3dSifir:1}: açılışta 3D açık, kayıt true, düğme "Açık"', () => {
+  sina('b) eski kayıt {ayar3d:false, ayar3dSifir:1}: açılışta 3D açık, kayıt true', () => {
     assert.equal(bDurus.sav, true);
     assert.equal(bDurus.hazir, true);
     assert.equal(bDurus.destek, true);
     assert.equal(bDurus.kayit, true);
-    assert.equal(bDurus.btn, 'Açık');
   });
   sina('b) yeniden yüklemede de açık', () => {
     assert.equal(bYeniden.sav, true);
@@ -374,54 +373,17 @@ try {
   });
   sina('b) sayfa hatası yok', () => { assert.deepEqual(B.hatalar, []); });
 
-  // ---- c) Oyuncu düğmeyle kapatırsa kapalı kalır; yeniden yüklemede de kapalı; açarsa açık kalır ----
-  const C = await sayfaAc(b, { kayit: { playerName: 'Kiki' } });
-  await C.p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 });
-  const cKapat = await C.p.evaluate((anahtar) => {
-    toggle3d(false);
-    const k = JSON.parse(localStorage.getItem(anahtar));
-    return { sav: save.ayar3d, kaynak: save.ayar3dKaynak, hazir: UcAvci.hazir, kayit: k.ayar3d, kayitKaynak: k.ayar3dKaynak };
-  }, SAVE);
-  await C.p.reload({ waitUntil: 'load' });
-  await C.p.waitForFunction(() => typeof startGame === 'function' && !!window.UcAvci, null, { timeout: 15000 });
-  await C.p.waitForTimeout(1500);
-  const cYeniden = await C.p.evaluate((anahtar) => {
-    const cv = document.createElement('canvas'); cv.width = 200; cv.height = 220;
-    const once = window.__uc3k.yedek;
-    drawCharacter(cv.getContext('2d'), 'kinkin', 0, 100, 140, 80, 0, 0, 0, 0, '', null, 0.6, 'ben');
-    return { sav: save.ayar3d, hazir: UcAvci.hazir, kayit: JSON.parse(localStorage.getItem(anahtar)).ayar3d,
-      btn: (document.getElementById('btn-ayar3d') || {}).textContent, yedek: window.__uc3k.yedek - once };
-  }, SAVE);
-  const cAc = await C.p.evaluate((anahtar) => {
-    toggle3d(true);
-    const k = JSON.parse(localStorage.getItem(anahtar));
-    return { sav: save.ayar3d, hazir: UcAvci.hazir, kayit: k.ayar3d, kaynak: k.ayar3dKaynak };
-  }, SAVE);
-  await C.p.reload({ waitUntil: 'load' });
-  await C.p.waitForFunction(() => typeof startGame === 'function' && !!window.UcAvci, null, { timeout: 15000 });
+  // ---- c) GL4 (6 Aralık 2026): 3D kapatma ayarı yok; oyuncunun eskiden kapattığı kayıt da açılır ----
+  const C = await sayfaAc(b, { kayit: { playerName: 'Kiki', ayar3d: false, ayar3dKaynak: 'oyuncu' } });
   await C.p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 }).catch(() => {});
-  const cAcYeniden = await C.p.evaluate(() => ({ sav: save.ayar3d, hazir: UcAvci.hazir }));
-  sina('c) oyuncu kapatınca save.ayar3d false, kaynak "oyuncu", 3D kapalı (kayıtta da)', () => {
-    assert.equal(cKapat.sav, false);
-    assert.equal(cKapat.kaynak, 'oyuncu');
-    assert.equal(cKapat.hazir, false);
-    assert.equal(cKapat.kayit, false);
-    assert.equal(cKapat.kayitKaynak, 'oyuncu');
-  });
-  sina('c) yeniden yüklemede de kapalı (2D çizim, düğme "Kapalı")', () => {
-    assert.equal(cYeniden.sav, false);
-    assert.equal(cYeniden.hazir, false);
-    assert.equal(cYeniden.kayit, false);
-    assert.equal(cYeniden.btn, 'Kapalı');
-    assert.ok(cYeniden.yedek >= 1, `yedek=${cYeniden.yedek}`);
-  });
-  sina('c) oyuncu yeniden açınca açık ve yeniden yüklemede açık kalır', () => {
-    assert.equal(cAc.sav, true);
-    assert.equal(cAc.hazir, true);
-    assert.equal(cAc.kayit, true);
-    assert.equal(cAc.kaynak, 'oyuncu');
-    assert.equal(cAcYeniden.sav, true);
-    assert.equal(cAcYeniden.hazir, true);
+  const c = await C.p.evaluate((anahtar) => ({ sav: save.ayar3d, hazir: UcAvci.hazir, kayit: JSON.parse(localStorage.getItem(anahtar)).ayar3d,
+    dugme: !!document.getElementById('btn-ayar3d'), toggle: typeof window.toggle3d }), SAVE);
+  sina("c) GL4: Ayarlar'da 3D düğmesi ve toggle3d yok; oyuncunun kapattığı eski kayıt da açılır (kayıt true)", () => {
+    assert.equal(c.dugme, false);
+    assert.equal(c.toggle, 'undefined');
+    assert.equal(c.sav, true);
+    assert.equal(c.kayit, true);
+    assert.equal(c.hazir, true);
   });
   sina('c) sayfa hatası yok', () => { assert.deepEqual(C.hatalar, []); });
 

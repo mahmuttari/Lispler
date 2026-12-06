@@ -2402,42 +2402,6 @@ const api = {
       return { png: c.canvas.toDataURL("image/png"), ayakX: c.ayakX, altPx: c.altPx, izH: c.izH, ox: c.ox, oy: c.oy, w: c.w, h: c.h, boyut: c.boyut,
         namluX: a.ox + a.namluX0 - a.ayakX, namluY: a.oy + a.namluY0 - a.altPx };
     },
-    // MSH6: 3D çizilemeyen cihazlar (WebGL yok) için kare tablosu (atlas): satırlar 5 bakış yönü (dir 0 aşağı, 2, 4 sağ, 6, 8 yukarı;
-    // sola bakışlar oyunda aynalanır), sütunlar bekleme, yürüme 0/2/4/6 ve atış (kare 1, nişanlı). Her kare: [x, y, w, h, ayakX, yerY,
-    // izH, namluX, namluY] (atlas pikseli; ayak ve namlu kırpılmış karenin içinde, namlu yalnız atış karesinde).
-    meshyAtlas: (charKey, costumeIdx, boyut) => {
-      const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 };
-      const SUTUN = [["idle", 0, false], ["walk", 0, false], ["walk", 2, false], ["walk", 4, false], ["walk", 6, false], ["shoot", 1, true]];
-      const satirlar = [];
-      for (const dir of [0, 2, 4, 6, 8]) {
-        const satir = [];
-        for (const [poz, kare, nisan] of SUTUN) {
-          const c = modelPise(charKey, costumeIdx || 0, "", dir, poz, kare, nisan, boyut || 256, 0.7, kk, false);
-          const kop = document.createElement("canvas"); // pişirme tuvali havuzdan gelir; bir sonraki pişirme onu yeniden kullanır
-          kop.width = c.w; kop.height = c.h; kop.getContext("2d").drawImage(c.canvas, 0, 0);
-          satir.push({ kop, ayakX: c.ayakX - c.ox, yerY: c.altPx - c.oy, izH: c.izH, namluX: poz === "shoot" ? c.namluX0 : 0, namluY: poz === "shoot" ? c.namluY0 : 0 });
-        }
-        satirlar.push(satir);
-      }
-      const G = Math.max(...satirlar.map((s) => s.reduce((t, k) => t + k.kop.width + 2, 0)));
-      const Y = satirlar.reduce((t, s) => t + Math.max(...s.map((k) => k.kop.height)) + 2, 0);
-      const at = document.createElement("canvas"); at.width = G; at.height = Y;
-      const ac = at.getContext("2d");
-      const kareler = [];
-      let y = 0;
-      for (const s of satirlar) {
-        let x = 0;
-        const sat = [];
-        for (const k of s) {
-          ac.drawImage(k.kop, x, y);
-          sat.push([x, y, k.kop.width, k.kop.height, +k.ayakX.toFixed(2), +k.yerY.toFixed(2), +k.izH.toFixed(2), +k.namluX.toFixed(2), +k.namluY.toFixed(2)]);
-          x += k.kop.width + 2;
-        }
-        kareler.push(sat);
-        y += Math.max(...s.map((k) => k.kop.height)) + 2;
-      }
-      return { png: at.toDataURL("image/png"), kareler, w: G, h: Y };
-    },
     modelAnahtar: (charKey, costumeIdx) => avciGlbAnahtar(charKey, costumeIdx || 0),
     modelHazir: (charKey, costumeIdx) => avciModelHazir(charKey, costumeIdx || 0),
     silahBekle: () => Promise.all([..._glbBekleyen.values()]),

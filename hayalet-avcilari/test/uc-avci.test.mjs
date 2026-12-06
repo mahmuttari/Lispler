@@ -781,33 +781,14 @@ try {
   });
   sina('Fanatik tekme bayrağıyla zamanla döner (kareler farklı)', () => { assert.ok(donme > 150, `fark=${donme}`); });
 
-  // i) Ayarlar: 3D aç/kapa düğmesi UcAvci'yi açar/kapatır ve save.ayar3d'ye yazar
-  const ayar3d = await p.evaluate(() => {
-    save.ayar3d = true;
-    if (window.UcAvci.ac) UcAvci.ac();
-    refresh3dButton();
-    const bas = { hazir: UcAvci.hazir, btn: (document.getElementById('btn-ayar3d') || {}).textContent };
-    toggle3d(false);
-    const kapali = {
-      hazir: UcAvci.hazir, sav: save.ayar3d, btn: (document.getElementById('btn-ayar3d') || {}).textContent,
-      kayit: JSON.parse(localStorage.getItem(SAVE_KEY)).ayar3d,
-    };
-    toggle3d(true);
-    const acik = {
-      hazir: UcAvci.hazir, sav: save.ayar3d,
-      kayit: JSON.parse(localStorage.getItem(SAVE_KEY)).ayar3d,
-    };
-    return { bas, kapali, acik };
-  });
-  sina('Ayarlar düğmesi 3D\'yi kapatır (save.ayar3d=false, kalıcı) ve yeniden açar', () => {
-    assert.equal(ayar3d.bas.hazir, true);
-    assert.equal(ayar3d.kapali.hazir, false);
-    assert.equal(ayar3d.kapali.sav, false);
-    assert.equal(ayar3d.kapali.kayit, false);
-    assert.equal(ayar3d.kapali.btn, 'Kapalı');
-    assert.equal(ayar3d.acik.hazir, true);
-    assert.equal(ayar3d.acik.sav, true);
-    assert.equal(ayar3d.acik.kayit, true);
+  // i) GL4: Ayarlar'da 3D aç/kapa düğmesi yok; 3D her zaman açık
+  const ayar3d = await p.evaluate(() => ({
+    btn: !!document.getElementById('btn-ayar3d'), toggle: typeof window.toggle3d, hazir: UcAvci.hazir,
+  }));
+  sina('GL4: 3D aç/kapa düğmesi ve toggle3d yok, 3D açık', () => {
+    assert.equal(ayar3d.btn, false);
+    assert.equal(ayar3d.toggle, 'undefined');
+    assert.equal(ayar3d.hazir, true);
   });
 
   // j) Başarım koruması: kare başına 3D toplamı ve kare süresi kareBitti ile bildirilir; yavaş karede 3D kapanmaz,

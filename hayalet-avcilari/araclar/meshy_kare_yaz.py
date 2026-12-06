@@ -21,7 +21,7 @@ def main():
     m = re.search(r'const GORSEL_LISTESI = (\{.*?\});\n', metin, re.S)
     assert m, 'liste.js GORSEL_LISTESI yok'
     liste = json.loads(m.group(1))
-    for k in [k for k in liste if k.startswith('meshy-')]:  # meshy-atlas-* dahil
+    for k in [k for k in liste if k.startswith('meshy-')]:  # GL4: eski meshy-atlas-* de silinir
         del liste[k]
         try: os.remove(os.path.join(GORSEL, k + '.webp'))
         except FileNotFoundError: pass
@@ -34,14 +34,6 @@ def main():
         yeni.save(os.path.join(GORSEL, ad + '.webp'), 'WEBP', quality=88, method=6)
         liste[ad] = [yeni.width, yeni.height]
         meta[model] = [ad] + [round(k[a], 2) for a in ('ayakX', 'altPx', 'izH', 'ox', 'oy', 'w', 'h', 'namluX', 'namluY')]
-    # MSH6: kare tabloları (atlas): ölçeklenmez, yalnız WebP'ye çevrilir
-    atlas_meta = {}
-    for model, a in sorted(girdi.get('atlaslar', {}).items()):
-        ad = 'meshy-atlas-' + model
-        im = Image.open(os.path.join(png_dizin, 'atlas-' + model + '.png')).convert('RGBA')
-        im.save(os.path.join(GORSEL, ad + '.webp'), 'WEBP', quality=82, method=6)
-        liste[ad] = [im.width, im.height]
-        atlas_meta[model] = [ad, a['kareler']]
     yeni_liste = json.dumps(liste, ensure_ascii=False, indent=0, sort_keys=True).replace('\n', ' ')
     metin = metin[:m.start(1)] + yeni_liste + metin[m.end(1):]
     open(liste_yol, 'w', encoding='utf-8').write(metin)
@@ -53,14 +45,6 @@ def main():
     ks = sorted(girdi['esleme'].items())
     for i, (anahtar, model) in enumerate(ks):
         satirlar.append('  %s: %s%s' % (json.dumps(anahtar), json.dumps(meta[model]), ',' if i < len(ks) - 1 else ''))
-    satirlar.append('};')
-    satirlar += ['// MSH6: kare tabloları (WebGL yokken avcı yürür, döner, ateş eder). "<karakter>|<kostüm>" → [resim anahtarı, satırlar]; satır = bakış',
-                 '// yönü (dir 0 aşağı, 2, 4 sağ, 6, 8 yukarı; sola bakış aynalanır), sütun = bekleme, yürüme 0/2/4/6, atış; kare = [x, y, w, h, ayakX,',
-                 '// yerY, izH, namluX, namluY] (atlas pikseli; ayak ve namlu kırpılmış karenin içinde).',
-                 'const MESHY_ATLAS = {']
-    if atlas_meta:
-        for i, (anahtar, model) in enumerate(ks):
-            satirlar.append('  %s: %s%s' % (json.dumps(anahtar), json.dumps(atlas_meta[model], separators=(',', ':')), ',' if i < len(ks) - 1 else ''))
     satirlar.append('};')
     open(os.path.join(GORSEL, 'meshy-kare.js'), 'w', encoding='utf-8').write('\n'.join(satirlar) + '\n')
     print('%d kare, %d eşleme' % (len(meta), len(ks)))

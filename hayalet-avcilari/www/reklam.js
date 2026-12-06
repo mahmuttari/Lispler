@@ -20,6 +20,8 @@
    - Ödüllü reklamla devam (3.15.0): tek kişilik Dünya Turu'nda canlar bitince "Reklam izle, devam et"; sonuna kadar
      izleyenin canları dolar. Oyun başına en çok 3 kez (dunya-turu.js, TUR_DEVAM_HAKKI). Çevrimiçi turda hayalet olan
      oyuncu "Reklam izle, diril" ile aynı haklardan dirilir.
+   - Web sürümü (GL4, 6 Aralık 2026): Capacitor eklentisi yoksa reklam-web.js'in AdSense H5 Games bağdaştırıcısı
+     (window.ReklamWeb) aynı arayüzle kullanılır; sıklık sınırları ve ödüller burada aynen geçerli.
    ============================================================ */
 
 const REKLAM = {
@@ -49,7 +51,19 @@ const reklam = {
 };
 
 function admobPlugin() {
-  return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) || null;
+  return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) || window.ReklamWeb || null;
+}
+
+// Web reklamı (reklam-web.js) boyunca oyunun sesi susar, bitince sürer (sekme arka plana geçmiş gibi)
+function reklamSesi(kis) {
+  if (typeof audio === "undefined" || !audio.ctx) return;
+  try { (kis ? audio.ctx.suspend() : audio.ctx.resume()).catch(() => {}); } catch (_) {}
+  if (typeof muzik === "undefined") return;
+  for (const k of muzik.kaynaklar) {
+    if (!k.tam) continue;
+    if (kis) { k.reklamda = !k.el.paused; k.el.pause(); }
+    else if (k.reklamda) { k.reklamda = false; const p = k.el.play(); if (p && p.catch) p.catch(() => {}); }
+  }
 }
 
 async function reklamBaslat() {
@@ -121,6 +135,7 @@ function reklamOyunBitti(bilgi = {}) {
   reklam.paraKullanildi = false;
   reklam.oyunPara = Math.max(0, Math.floor(Number(bilgi.para) || 0));
   reklam.cevrimiciSonuc = !!bilgi.cevrimici;
+  if (!reklam.odulluYuklu) odulluYukle(); // önceki yükleme başarısızsa (reklam yoktu) oyun sonunda yeniden dene
   odulDugmesiniGuncelle();
   const k = save.reklam = reklamKaydiniTemizle(save.reklam);
   const simdi = Date.now(), sn = Math.max(0, Number(bilgi.sureSn) || 0);

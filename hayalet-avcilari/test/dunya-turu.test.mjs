@@ -166,6 +166,15 @@ try {
     r.rotaGeri = gorunur('tur-liste') && !gorunur('tur-pasaport');
     return r;
   });
+  // TAK4: küçük resimler boşta, toBlob ile üretilir (açılış eşzamanlı PNG kodlamasıyla ~0,5 sn donuyordu): kart önce yer tutucu,
+  // resim gelince <img> olur. Açılış süresi ve resmin gelişi ayrı ölçülür.
+  e.trResim = await p.evaluate(async () => {
+    openDunyaTuru();
+    const kart1 = () => document.querySelector('#tur-liste .tur-kart[data-sira="1"]');
+    for (let i = 0; i < 200; i++) { const im = kart1() && kart1().querySelector('img.tur-resim'); if (im && im.src) return im.src; await new Promise((r) => setTimeout(r, 50)); }
+    return 'yok: ' + ((kart1() && kart1().innerHTML.slice(0, 200)) || document.querySelectorAll('.tur-kart').length);
+  });
+  e.acilisMs = await p.evaluate(() => { goToMenu(); const t = performance.now(); openDunyaTuru(); return performance.now() - t; });
   sina('ana menüde 🌍 Dünya Turu düğmesi Online Oyna\'nın üstünde', () => { assert.ok(e.turDugme >= 0 && e.turDugme < e.online, `${e.turDugme} / ${e.online}`); });
   sina('Dünya Turu ekranı: 51 ülke + 1 Yakında kartı (2 damgalı, 5 açık, 44 kilitli), 4 kıta, sayaç 🛂 2/51', () => {
     assert.ok(e.aktif);
@@ -176,7 +185,7 @@ try {
     assert.deepEqual(e.durum, ['damgali', 'acik', 'kilitli'], JSON.stringify(e.durum));
   });
   sina('kartlarda ad <bdi> içinde, ressamı olan ülkede küçük resim, dokunma hedefi ≥ 44 px', () => {
-    assert.equal(e.ad, 'Fransa'); assert.match(e.trResim, /^data:image\/png/); assert.ok(e.enKisa >= 44, String(e.enKisa));
+    assert.equal(e.ad, 'Fransa'); assert.ok(/^(blob:|data:image\/png)/.test(e.trResim), 'resim: ' + String(e.trResim).slice(0, 160)); assert.ok(e.acilisMs < 120, `açılış ${e.acilisMs} ms`); assert.ok(e.enKisa >= 44, String(e.enKisa));
   });
   sina('varsayılan seçili kart en ileri açık ülke (7); kilitli kart seçilmez, açık kart seçilir', () => {
     assert.deepEqual(e.ilkSecili, [7]); assert.deepEqual(e.kilitliSonra, [7]); assert.deepEqual(e.acikSonra, [3]);

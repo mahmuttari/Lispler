@@ -46,7 +46,15 @@ function _gorselBaslat(k, kod) {
   if (GORSEL[k]) return;
   const im = new Image();
   im.decoding = "async";
+  // TAK4 (6 Aralık 2026): onload'da resim indirilmiş ama çözülmemiştir; ilk drawImage/createPattern çözmeyi o karede ana iş
+  // parçacığında eşzamanlı yapıyordu (iz kaydında "Decode LazyPixelRef", tek karede 100+ ms). Resim artık decode() ile arka planda
+  // çözüldükten sonra GORSEL'e girer; decode() yoksa ya da reddederse eskisi gibi hemen. Yalnız oyun sırasında gelen resimler
+  // (ülke ve gezen hayvan resimleri): açılıştaki ~1.100 resim eskisi gibi (hepsini birden çözmek açılışı ve belleği yorardı).
   im.onload = () => {
+    if ((kod || k.startsWith("hayvan-")) && typeof im.decode === "function") im.decode().then(kaydet, kaydet); else kaydet();
+  };
+  const kaydet = () => {
+    if (GORSEL[k] === im) return;
     if (kod && !_ulkeYuklu.includes(kod)) return; // yüklenirken ülke bırakıldı
     GORSEL[k] = im;
     if (k.startsWith("hayvan-")) return; // HAY1: gezen hayvan parçaları tembel yüklenir; hayvanlar.js resme kendisi bakar (olay yok)
@@ -122,11 +130,13 @@ function gorselHepsiniYukle() {
 }
 window.gorselUlkeHazirla = gorselUlkeHazirla; window.gorselUlkeBirak = gorselUlkeBirak; window.gorselHepsiniYukle = gorselHepsiniYukle;
 
+// TAK4: gorselSessiz > 0 iken eksik ülke resmi istenmez (Dünya Turu küçük resimleri 51 ülkeyi sırayla yükletip önbellekten atıyordu)
+let gorselSessiz = 0;
 function gorsel(k) {
   const im = GORSEL[k];
   if (im) return im.complete && im.naturalWidth > 0 ? im : null;
   const kod = _tembelKod.get(k) ?? _ulkeKoduBul(k);
-  if (kod && !_gorselHepsi) gorselUlkeHazirla(kod);
+  if (kod && !_gorselHepsi && !gorselSessiz) gorselUlkeHazirla(kod);
   return null;
 }
 

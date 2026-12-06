@@ -52,7 +52,7 @@ test('bütün "⬅ Geri" düğmelerinde ui-geri ve btn-geri var', () => {
 });
 
 test('diğer ekran düğmeleri 3D simgeye bağlı (duraklat, oyun sonu, hesap, çevrimiçi)', () => {
-  const eslesme = { 'resumeGame()': 'ui-oyna', 'quitToMenu()': 'ui-ev', 'tekrarOyna()': 'ui-sifirla', 'signOutGoogle()': 'ui-cikis',
+  const eslesme = { 'resumeGame()': 'ui-oyna', 'quitToMenu()': 'ui-ev', 'tekrarOyna(true)': 'ui-sifirla', 'signOutGoogle()': 'ui-cikis',
     'deleteAccountGoogle()': 'ui-sil', 'backupAccount()': 'ui-yedek', 'restoreAccount()': 'ui-yedek-indir', 'leaveRoom()': 'ui-cikis', 'openFriends()': 'ui-arkadas' };
   for (const [fn, simge] of Object.entries(eslesme)) {
     const d = dugmeler.filter((x) => x.includes(`onclick="${fn}"`));

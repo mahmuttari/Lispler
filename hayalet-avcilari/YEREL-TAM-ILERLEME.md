@@ -145,7 +145,8 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   Response ile açar (CSP'li sunucuda 842 girdi açıldı, gem/kill/tankTop 3 sürüm yüklendi); (2) eski yedek efekt arası (≥90 ms),
   toplam ses (10) ve aynı ses (2) sınırına uyar, ana() sıkıştırıcısından geçer, o sesin sentez tamponunu öne alır; (3) müzik +
   bütün efektler ortak son sınırlayıcıdan (sıkıştırıcı −6 dB 20:1 + yumuşak tavan ≤0,92) çıkar. test/vse1.test.mjs 9/9; ses,
-  ses1–3, ses6, ses-sentez, sfx2–4, sls1–2, hikaye-ses geçti. Deneme artifact'ı yeniden yayımlanmadı (kullanıcı kararı).
+  ses1–3, ses6, ses-sentez, sfx2–4, sls1–2, hikaye-ses geçti. Deneme sayfası (bu hesap, NDdQxYtSfSb1hZzeGPdaCF) kullanıcı onayıyla 8966a30d paketine güncellendi:
+  sürüm 1796576044-633b, 474 dosya; 103 eski müzik + yatik-deneme.js + 12 kart resmi kaldırıldı.
 
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):

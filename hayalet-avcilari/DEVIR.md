@@ -7,7 +7,9 @@
 - ses-sentez.js `eskiCal`: dosya ve sentez tamponu yokken eski game.js bip yöntemi artık sınırlı (≥90 ms ara, toplam 10, aynı ses 2),
   ana() sıkıştırıcısından geçer, o sesin tamponunu öne alır. game.js `audio._cikis()`: müzik, canlı/örnek sesler, araç döngüleri ve
   efekt zinciri tek son sınırlayıcıdan (sıkıştırıcı + yumuşak tavan) hedefe gider; sahte bağlamda (sıkıştırıcı yok) destination döner.
-- test/vse1 9/9. Deneme artifact'ı bu düzeltmeyle yeniden yayımlanmadı. Play'e bir şey gönderilmedi.
+- test/vse1 9/9. Deneme sayfası https://claude.ai/artifact/NDdQxYtSfSb1hZzeGPdaCF (bu
+  hesabınki; 5 Aralık sürüm 185'li sayfa bulut hesabında, buradan görünmüyor) 8966a30d paketine güncellendi: sürüm 1796576044-633b, 474
+  dosya, 7 parçada (çağrı başına ≤64 MiB → en çok 4 görsel paketi). Play'e bir şey gönderilmedi.
 - engel-bicim sınaması `--disable-accelerated-2d-canvas` ile açılır (iki sayfa karşılaştırmaları geçti; "kayarak yürüme" hâlâ düşer).
 
 ## 6 Aralık 2026 (yerel, 2. bilgisayar, 4. tur) — SLS2 atış sesleri, J1 sınama düzeltmeleri (NML2, ZMT2)

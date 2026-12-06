@@ -69,17 +69,31 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   ışıltı (ortak `atisKuyruk`, Math.random yok); kuyruk gidişin tersine uzanır, yön değişince döner. test/atk1.test.mjs 6/6.
 - [~] D5 Doğuş — 4 kenar / bölge başına 4 yuva (mezarlık, mağara, izbe, kovuk, kuyu), sis, sıkışınca başka yol (kay1, sis1, yuv4, fix1)
   VAR; "bina" doğuşu yok (izbe en yakını).
-- [ ] D6 — sırada.
+- [x] D6 Özel hayalet + boss — bölge başına bir elit (bec1 30/30), boss vuruş ödülü (bec2), boss atış takımı: bumerang, kanca,
+  yer vuruşu, yelpaze, halka, atılış, meteor, sarmal, kalkan (bos2), evre kalkanı + hasar sınırı (bos5: kolay ölmez), boss yüzü canlı
+  (byz1), 51 ülke × 8 elit resmi (kar2). Hepsi 6 Ara koşusunda geçti.
 - [x] D7 Uzaklığa göre ses (ses2, ses3). [x] D8 İlerleme işareti (yon1).
 
 ## E. Harita (kod denetimi)
 - [K] E1 Diablo benzeri yatık harita — maliyet/deneme kullanıcıya sunulacak.
-- [ ] E2–E6, E8, E9 — sırada.
+- [x] E3 Dereler — kıvrımlı geçit nehri (yd1), şelale + balık (sel2, blk2), köprü kemerine hizalı (kpr2). Geçti.
+- [x] E4 Göller/nesneler — göl boyu ve kapsama (fix3), üst üste binme yok (ust1, sus1), kıyı ChatGPT resmi (zuy1), dağınık sınır (lav3a).
+- [x] E5 Yollar — organik patika (zem2a), kenar kaosu + çatal tabelası (zem2b), evlere kaotik taş (bas1), eğik tabela yok (fixg3).
+- [x] E6 Köprüler — huni (kpr2-huni), araçlar akıcı (kpr4), arena kapısı (kpi1), kopru, kpr1. Geçti.
+- [x] E8 Hareketli donatılar ARTTI (DON5): bölge başına 2-4 → 3-5; ortalama 2,87 → 3,71 (51 ülke, 306 bölge), binme/engel yok,
+  yerleşim 4,7 → 7,8 ms. test/don5.test.mjs 6/6; don3, don4, lav3b, yolculuk-perf, bas2, perf1 geçer. Yeni ÇEŞİT için ChatGPT
+  resmi gerekir (kullanıcıya soruldu).
+- [x] E9 Timsah karaya 2-3 adım + ısırma (tms1, tms2, timsah), ateş kuyusu akıcı + kaotik lav + dağınık lale sınırı (lav2, lav3a).
+- [~] E2 Görsel kalıntılar — ChatGPT'den yeni resim üretimi gerektirir; kod tarafı denetlenmedi (sırada).
 - [~] E7 Hayvanlar/fare/yarasa — hareketli hayvanlar, 6 kaçış çeşidi, fare sesi 10+10 VAR; yarasa kaçış sesi 1 dosya.
 - [x] E10 Hava — bulut yalnız boss'ta, ince şimşek, yağmur, çarpılma (hava, hav1). Ulaşılamaz gezgin bulut kodu kalıntı.
 
 ## F. Silahlar, güçler (kod denetimi)
-- [ ] F1, F3, F7 — sırada.
+- [~] F1 Silahlar — Blender GLB silahları ve imza silahları (slh2 geçti); slh1'in 2 maddesi düşer: MSH5'ten beri 2B kod yedeği bilerek
+  yok ("GLB gelmeden önce kod yedeği dolu", "baloncuk GLB iskelete") → J1'de ele alınacak. Makara dönüşü don4 geçti.
+- [x] F3 Güçler — kenarda dairesel simge, yazı kısa (buf1), düğmeler eylem düğmesi çevresinde (btn1), MOBA düzeni (knt1), elle
+  nişan (bec1). NSN1: nişan halkası bırakışta asılı kalıyordu (bec1 a4'ün ara sıra düşmesi) → düzeltildi, test/nsn1.test.mjs 5/5.
+- [x] F7 Süreli silah gerçek döngüde biter (bec2), sandık açılma 10 kodlu efekt (san1), çeşitli sandıklar (snd3). Geçti.
 - [x] F2 Süper atış — 20 profil × 3 kademe, delen ikinci hedef, 12 ses × 10 sürüm (slh3; derin-sinama madde 5: 60/60).
 - [~] F4 Bomba — zemine göre parça (bom2), savrulma (bom1), sesler 10'ar VAR; **yanık izi 10 sn** (BAL3 ile kısaltılmış; istek 1 dk;
   iz2 sınaması 10 sn'yi doğruluyor) → kullanıcıya sorulacak.
@@ -91,15 +105,26 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 ## G. Araçlar (kod denetimi)
 - [x] G1 %25 olasılık, yanınca tükenir, içindeyken 1 kalp (arc1, arc6).
 - [~] G2 Atış etkisi ≥3 sn (ats2), tank sesi 12, hover ±90° (hvr1) VAR; palet "vıcık vıcık" sesi tek dosya (çeşit yok).
-- [ ] G3 — sırada.
+- [x] G3 Otomatik oynatıcı tanka biner, sürer, ateş eder, patlatmaz (oto1: tankBin 2, tankAtes 7); araçlar köprüden akıcı (kpr4).
+  oto1'in "210 sn'de bir Dünya Turu bölümü bitirir" maddesi bu makinede düştü (58 öldürme, bölüm bitmedi) → J1.
 
 ## H. Arayüz (kod denetimi)
 - [x] H1 Kontroller — şeffaf joystick, parmak kayınca sürer (hud2), sağ/sol düzen (dug1).
-- [ ] H2–H6 — sırada.
+- [x] H2 Giriş ekranı — kayan yıldız kod kuyruğu (kyl1), hibrit kuyruk + yarasa hızı (men7). Geçti.
+- [x] H3 Köprü açıldı — KLT1 (yeni test/klt1.test.mjs 5/5): şeritte ChatGPT köprü resmi + metin, 1,9 sn'de kapanır; kilit-acik
+  resmi büyüyüp söner (1,4 sn); kilitli geçit kararmış simge + rozet (bar1).
+- [x] H4 Bölüm geçişi — kutlama/portal/iris/başlık kartı (gec1), kodla portal (prt1), havai fişek (fsk1), ülke kutlama kartı (ulk2).
+- [x] H5 Şampiyonlar ilk 500 (sampiyon), hikâye iki avcı + balon (hik2). Geçti.
+- [x] H6 Çeviri — dil.test: en, es, zh, hi, ar, tr bütün ekranlar çevrili, taşma ve sayfa hatası yok.
 - [x] H7 Çevrimiçinde reklam yok (reklam.test).
 
 ## I. Ses ve müzik
-- [ ] I1–I4 — sırada.
+- [x] I1 TR-1/TR-2 oyunda, tam parça çalar (muz2, muzik, muzik-surum geçti).
+- [~] I2 224 müzik dosyasının hepsi var ve geçerli Ogg (KR-1-giris dahil): rapordaki ağ hatası dosyadan değil. Tempo: UZ-1 142,5,
+  UZ-2 72 (yarım ölçü ≈144), MA 128/127 BPM; "çok hareketli mi" dinleme kararı → kullanıcı / Suno.
+- [x] I3 Menü ve klasik müzik kayıtlı (muzik). [K] SUNO-PENCERE-SIRA.md'de 50 satır "bekliyor": kullanıcının Suno hesabı ve aylık
+  indirme hakkı gerekir → kullanıcıya soruldu.
+- [K] I4 Yasak çalgı — Exclude listelerinde akordeon/tulum/zurna vb. var; yeniden üretimi dinleyerek doğrulamak kullanıcı işi.
 - [K] I5 10'dan az sürümlü sesler: click 3, toast 2, buy 2, araç sesleri (rolanti, yuru, palet, paletB, alarm, bin, in) 1'er, aracInfilak 6;
   boss/bossDie/unlock/levelUp/win/lose bilerek 1; kucuk/buyuk-hayalet 1'er; hikâye sesleri 1'er; hayvan sesleri 1–2. ElevenLabs
   gerekiyor: **ELEVENLABS_API_KEY ortam değişkeni yok.**

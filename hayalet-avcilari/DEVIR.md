@@ -1,5 +1,14 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 6 Aralık 2026 (yerel, 2. bilgisayar, 3. tur) — D6, E3–E9, F3, F7, G3, H2–H6, I1–I3 denetimi; NSN1, KLT1, DON5
+- 47 eşleşen sınama tek tek koşuldu: 45 geçti; düşenler bec1 (a4) ve slh1 (2 madde, MSH5 sonrası 2B yedek yok → J1).
+- NSN1: nişan halkası yalnız oyun karesinde gizleniyordu, bırakışta asılı kalıyordu (bec1 a4'ün ara sıra düşme kökü); pointerup/keyup
+  ve nisanIptal anında gizler. test/nsn1.test.mjs 5/5, bec1 30/30.
+- KLT1 (H3): köprü açıldı şeridi + kilit açılma görseli için sınama yoktu → test/klt1.test.mjs 5/5.
+- DON5 (E8): ülkeye özgü hareketli donatılar bölge başına 2-4 → 3-5 (ort. 2,87 → 3,71); test/don5.test.mjs 6/6. Yeni çeşit ChatGPT ister.
+- I2: 224 müzik dosyası var ve geçerli Ogg; KR-1-giris ağ hatası dosyadan değil. Suno sırasında 50 satır bekliyor (kullanıcı hesabı).
+- oto1: tank kullanımı geçer; "210 sn'de bölüm bitirir" bu makinede düştü (J1'e). Play'e bir şey gönderilmedi.
+
 ## 6 Aralık 2026 (yerel, 2. bilgisayar) — YEREL-TAM-ISTEM uygulaması: TAK4 (menü/geçiş donmaları), VSL2, deneme araçları
 - İlerleme ayrıntısı `YEREL-TAM-ILERLEME.md`'de. Play'e bir şey gönderilmedi, sürüm numarası değişmedi.
 - Takılma ham kayıtları (artifact db) bu oturumdan okunamadı; yerine `araclar/takilma_olc.mjs` (deneme kaydedicisi + 🤖 + CPU

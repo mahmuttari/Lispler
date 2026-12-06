@@ -53,7 +53,8 @@ function nisanHareket(cx, cy, id = 0) {
   if (!nisanTur(_nisan.key)) return; // nişansız güç: sürükleme yok sayılır
   if (!_nisan.aktif && Math.hypot(cx - _nisan.x0, cy - _nisan.y0) > NISAN_AYAR.esik) _nisan.aktif = true;
 }
-function nisanIptal() { _nisan = null; }
+// BEC1 a4: halka bırakış/iptal anında gizlenir (eskiden yalnız sonraki oyun karesinde; kare gecikince asılı kalıyordu)
+function nisanIptal() { _nisan = null; nisanDomGuncelle(); }
 
 // Dünya konumu: ekran → dünya (game.viewScale, kamera)
 function nisanDunya(cx, cy) {
@@ -258,7 +259,7 @@ if (typeof window !== "undefined") {
     if (_nisan && _nisan.kaynak === "klavye") { _nisan.x = e.clientX; _nisan.y = e.clientY; }
     nisanHareket(e.clientX, e.clientY, e.pointerId);
   }, true);
-  window.addEventListener("pointerup", (e) => { nisanBirak(e.pointerId); }, true);
+  window.addEventListener("pointerup", (e) => { nisanBirak(e.pointerId); nisanDomGuncelle(); }, true);
   window.addEventListener("pointercancel", () => { if (_nisan && _nisan.kaynak === "dokunma") nisanIptal(); }, true);
   window.addEventListener("contextmenu", (e) => { if (_nisan) { nisanIptal(); e.preventDefault(); } }, true);
   window.addEventListener("pointerdown", (e) => { if (_nisan && e.button === 2) nisanIptal(); }, true);
@@ -274,6 +275,6 @@ if (typeof window !== "undefined") {
     if (nisanBasla(sl.dataset.weapon, _nisanFare.x, _nisanFare.y, "klavye")) { _nisan.x = _nisanFare.x; _nisan.y = _nisanFare.y; e.preventDefault(); }
   }, true);
   window.addEventListener("keyup", (e) => {
-    if (_nisan && _nisan.kaynak === "klavye" && /^[1-3]$/.test(e.key)) nisanBirak(0);
+    if (_nisan && _nisan.kaynak === "klavye" && /^[1-3]$/.test(e.key)) { nisanBirak(0); nisanDomGuncelle(); }
   }, true);
 }

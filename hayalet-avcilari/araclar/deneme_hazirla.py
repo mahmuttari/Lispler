@@ -1,5 +1,13 @@
 # Deneme yayını için www kopyası: kodla yüklenen görseller tek pakete, Firebase betikleri çıkarılır (yalnız kopya).
 import os, re, shutil, base64, json, sys
+import builtins
+# Windows'ta (cp1254) metin dosyaları ve konsol UTF-8 değildi: kaynak UTF-8'dir, metin kipinde açılan her dosya UTF-8 okunur/yazılır
+_ac = builtins.open
+def open(f, mode='r', *a, **k):
+    if 'b' not in mode and 'encoding' not in k and not (a and len(a) >= 2): k['encoding'] = 'utf-8'
+    return _ac(f, mode, *a, **k)
+try: sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
+except Exception: pass
 KAYNAK = sys.argv[2] if len(sys.argv) > 2 else '/home/user/Lispler/hayalet-avcilari/www'
 HEDEF = sys.argv[1]
 shutil.rmtree(HEDEF, ignore_errors=True)

@@ -107,6 +107,23 @@ try {
     assert.ok(d.yuklu > 0 && d.yuklu === d.n, JSON.stringify(d)); assert.equal(d.cozuldu, d.n, JSON.stringify(d)); assert.equal(d.erken.length, 0, JSON.stringify(d));
   });
 
+  // (g) TAK4 (2): ⏸ menüsü açıkken sahne her karede yeniden çizilmez (saniyede en çok 1; tuval boyu değişince hemen)
+  const g = await p.evaluate(async () => {
+    const asil = window.render; let n = 0;
+    window.render = function () { n++; return asil.apply(this, arguments); };
+    const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+    n = 0; await bekle(1000); const oynarken = n;
+    pauseGame(); await bekle(300); n = 0; await bekle(2000); const durmus = n;
+    const c = document.getElementById('game-canvas'); const w0 = c.width; c.width = w0 - 2; n = 0; await bekle(150); const boyda = n; c.width = w0;
+    resumeGame(); await bekle(300); n = 0; await bekle(1000); const surunce = n;
+    window.render = asil;
+    return { oynarken, durmus, boyda, surunce, perde: document.getElementById('screen-pause').classList.contains('active') };
+  });
+  sina(`(g) ⏸ açıkken çizim ${g.durmus}/2 sn (oynarken ${g.oynarken}/sn, boy değişince ${g.boyda}, sürünce ${g.surunce}/sn)`, () => {
+    assert.ok(g.oynarken > 20, JSON.stringify(g)); assert.ok(g.durmus <= 3, JSON.stringify(g)); assert.ok(g.boyda >= 1, JSON.stringify(g));
+    assert.ok(g.surunce > 20, JSON.stringify(g)); assert.equal(g.perde, false, JSON.stringify(g));
+  });
+
   sina('(f) sayfa hatası yok', () => { assert.deepEqual(hatalar, []); });
 } catch (e) {
   sonuclar.push(`✗ akış yarıda kaldı: ${e.message.split('\n')[0]}`);

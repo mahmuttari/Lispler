@@ -6170,6 +6170,11 @@ function _menuDekorDugmeleriKur() {
   for (const el of document.querySelectorAll("[data-menu-dugme]")) {
     const k = "menu-dugme-" + el.dataset.menuDugme;
     const uzun = !el.classList.contains("btn-small");
+    // TAK4: her menüye dönüşte düğme arka planı silinip ölçülerek (offsetWidth: zorunlu yerleşim, düğme başına) yeniden kuruluyordu
+    // (menüye dönüş CPU 4× yavaşken ~300 ms). Aynı resimle kurulmuş düğme atlanır; boy değişimini ResizeObserver zaten izler.
+    const im0 = gorsel(k);
+    if (im0 && el.dataset.mdKur === im0.src && el.style.backgroundImage) continue;
+    if (im0) el.dataset.mdKur = im0.src; else delete el.dataset.mdKur;
     if (gorsel(k)) {
       el.style.backgroundSize = "100% 100%";
       el.style.backgroundRepeat = "no-repeat";
@@ -8087,6 +8092,14 @@ function gameLoop(now, no) {
       console.error("update", e);
     }
   }
+  // TAK4 (6 Aralık 2026): tek kişilik duraklatmada dünya durur, duraklatma perdesi tuvalin üstündedir; eskiden yine her karede
+  // bütün harita çiziliyordu (takılma kayıtlarında "durdu" ekranının ağır parçaları; CPU 4× yavaşken 3 sn'de ~1,2 sn çizim).
+  // Duraklatma perdesi açıkken bir kare çizilir, sonra yalnız tuval boyu değişince ya da saniyede bir (ayar değişiklikleri görünsün).
+  if (game.paused && !online.mode && (game._perdeEl || (game._perdeEl = document.getElementById("screen-pause"))).classList.contains("active")) {
+    const c = game.canvas || document.getElementById("game-canvas"), boy = c ? c.width + "x" + c.height : "";
+    if (game._durduBoy === boy && now - (game._durduCizim || 0) < 1000) { requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; }
+    game._durduBoy = boy; game._durduCizim = now;
+  } else game._durduBoy = "";
   try { render(); }
   catch (e) {
     if (window.showErrBanner) window.showErrBanner("render@" + (e.stack || e.message));

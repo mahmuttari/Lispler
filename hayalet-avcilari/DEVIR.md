@@ -1,5 +1,26 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 6 Aralık 2026 (yerel, 2. bilgisayar) — YEREL-TAM-ISTEM uygulaması: TAK4 (menü/geçiş donmaları), VSL2, deneme araçları
+- İlerleme ayrıntısı `YEREL-TAM-ILERLEME.md`'de. Play'e bir şey gönderilmedi, sürüm numarası değişmedi.
+- Takılma ham kayıtları (artifact db) bu oturumdan okunamadı; yerine `araclar/takilma_olc.mjs` (deneme kaydedicisi + 🤖 + CPU
+  yavaşlatma + `--iz` ile Chrome izi ve örnekleyici profil; uzun görevleri işlevlere bağlar).
+- TAK4 kök nedenleri ve düzeltmeler (ölçüm CPU 4× yavaş, önce → sonra):
+  1. Dünya Turu ilk açılışı 51 ülke küçük resmini eşzamanlı çizip PNG'ye kodluyor ve 51 ülkenin resimlerini yükletip atıyordu:
+     666 → 25 ms. Küçük resimler `requestIdleCallback` ile ülke ülke, `toBlob` ile; çizimde `gorselSessiz` ülke resmi istemez.
+  2. "▶ Başla" ve "🔁 Tekrar Oyna" eşzamanlı `startGame`: artık `startGameParcali` (tıklama 229/120 ms → <2 ms).
+  3. Ülke ve hayvan resimleri `img.decode()` sonrası GORSEL'e girer (ilk drawImage eşzamanlı çözmez).
+  4. ⏸ menüsü açıkken sahne her karede yeniden çiziliyordu: saniyede en çok 1 (tuval boyu değişince hemen). Duraklat/sürdür
+     uzun görevleri 66/67 ms → 0.
+  5. Menüye dönüşte karakter düğmeleri her seferinde yeniden kuruluyordu (yeniden yerleşim): resim aynıysa atlanır.
+  Sınama `test/tak4.test.mjs` (a–g); eski kod a–e'de kalır.
+- VSL2 (B2 "Veryi silah takınca elinde çekiç"): oyunda doğru (envanter silahı 3D çizime gider, ekran görüntüsüyle de bakıldı).
+  Önizleme yolunda kimlik başına önbellek model değişince tazelenmiyordu (aynı tuvalde 50 ms içinde eski silah basılıyordu):
+  model anahtarı (karakter|kostüm|silah) değişince tazelenir. Sınama `test/vsl2.test.mjs`; eski kod (a)'da kalır.
+- Deneme araçları: `araclar/deneme_hazirla.py` Windows'ta (cp1254) dosyaları UTF-8 açmıyordu (deneme-kayit, derin-sinama düşüyordu);
+  `araclar/deneme-sinama.js` (🧪) GL4'te kaldırılan `toggle3d`'yi çağırıyordu (Ayarlar maddesinde 3 öğe kalıyordu): uyarlandı.
+- Bilinen, eski kodda da olan başarısızlıklar: bas2 "ılık OYNA" en uzun adım ~420-480 ms (eşik 80; sırada), buf1 (390x844 güç
+  simgesi), adm1 kinkin taban, emülatör isteyen çevrimiçi sınamalar (alti, arkadas, cevrimici*: emülatör açık değilken).
+
 ## 6 Aralık 2026 (yerel, 2. bilgisayar) — GL4: yalnız WebGL2 (2D yedek kaldırıldı) ve web sürümü (reklamlı)
 - Kullanıcı: "WebGL2 ile açılmasın zaten yedek falan gerek yok"; "ben bir domain açıcam ona yayınlarsın … reklam almamız çok önemli".
   Henüz Play'e gönderilmedi, sürüm numarası değişmedi (3.28.3). Alan adı bekleniyor.

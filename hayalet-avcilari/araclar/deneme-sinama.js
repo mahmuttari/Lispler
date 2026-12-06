@@ -304,9 +304,8 @@
       yakin(save.volumes[k], 0.35, 0.001, k + " kayıtlı seviye"); esit(metin("vol-label-" + k), "35%", k + " yüzde yazısı");
       yakin(audio.volumes[k], 0.35, 0.001, k + " ses motoru seviyesi");
     }
-    const uc = save.ayar3d !== false;
-    toggle3d(); esit(save.ayar3d, !uc, "3D ayarı"); dogru(save.ayar3dKaynak === "oyuncu", "3D kaynağı oyuncu olarak işaretlenmedi");
-    toggle3d(); esit(save.ayar3d, uc, "3D ayarı geri");
+    // GL4: 3D her zaman açık; Ayarlar'da 3D düğmesi ve toggle3d yok
+    dogru(!document.getElementById("btn-ayar3d") && typeof window.toggle3d === "undefined", "GL4: 3D aç/kapa düğmesi kalmış");
     tikla(sec('#screen-sound button[onclick*="closeSoundSettings"]')); dogru(!ekranAktif("screen-sound") && ekranAktif("screen-menu"), "ses penceresi kapanıp menüye dönmedi");
   });
   M("Dil değiştirme: 6 dil düğmesi, doğru kod çağrılır, Arapça sağdan sola", async () => {
@@ -1397,7 +1396,7 @@
     try { fn(); } finally { ctx.createGain = asil; }
     return degerler.length ? Math.max(...degerler) : 0;
   }
-  D("Ayarlar: 4 ses kaydırıcısı kendi kategorisini ölçer (0/50/100%), ses aç-kapa, 3D açık/kapalı oyun, kalıcılık", async (c) => {
+  D("Ayarlar: 4 ses kaydırıcısı kendi kategorisini ölçer (0/50/100%), ses aç-kapa, 3D oyun (her zaman açık), kalıcılık", async (c) => {
     const S = yeniS();
     audio.init(); await bekle(120);
     const CAL = { fire: () => audio.fire(), ghost: () => audio.bigGhost(), sfx: () => audio.pickup() };
@@ -1456,22 +1455,19 @@
       if (audio.ctx) { await bekle(80); esit(kazancOlc(() => { audio.fire(); audio.pickup(); audio.bigGhost(); audio.kill(); }), 0, "kapalıyken ses çıktı"); }
       toggleSound(); esit(audio.enabled, true, "açılmadı");
     });
-    for (const acik of [true, false]) {
-      await dene(S, "3D " + (acik ? "açık" : "kapalı") + " oyun", async () => {
-        await temizDurum(); toggle3d(acik); esit(save.ayar3d, acik, "ayar3d"); esit(save.ayar3dKaynak, "oyuncu", "ayar kaynağı");
-        const P = sahne({ temiz: true }); await ilerle(0.5); ciz(3);
-        dogru(game.running && Number.isFinite(P.x), "oyun başlamadı");
-        const yuk = loadSave(); esit(yuk.ayar3d, acik, "kalıcı 3D ayarı");
-      });
-    }
+    await dene(S, "3D oyun (GL4: her zaman açık)", async () => {
+      await temizDurum();
+      const P = sahne({ temiz: true }); await ilerle(0.5); ciz(3);
+      dogru(game.running && Number.isFinite(P.x), "oyun başlamadı");
+      dogru(!window.UcAvci || window.UcAvci.hazir || !window.WebGL2RenderingContext, "3D modülü hazır değil");
+      dogru(typeof window.toggle3d === "undefined", "GL4: toggle3d kalmış");
+    });
     await dene(S, "kalıcılık (persistSave/loadSave)", async () => {
       await temizDurum();
       audio.enabled = true; toggleSound(); const k1 = save.soundEnabled; setVolume("sfx", "20"); setVolume("muzik", "35"); setVolume("ghost", "70"); setVolume("fire", "90");
-      toggle3d(false);
       const yuk = loadSave();
       esit(yuk.soundEnabled, k1, "ses durumu"); yakin(yuk.volumes.sfx, 0.2, 0.001, "sfx"); yakin(yuk.volumes.muzik, 0.35, 0.001, "müzik"); yakin(yuk.volumes.ghost, 0.7, 0.001, "ghost"); yakin(yuk.volumes.fire, 0.9, 0.001, "fire");
-      esit(yuk.ayar3d, false, "3D");
-      toggleSound(); toggle3d(true);
+      toggleSound();
     });
     bitir(c, "ayar maddeleri", S);
   }, 90000);

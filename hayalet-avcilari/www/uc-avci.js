@@ -2137,10 +2137,14 @@ function ciz(ctx, o) {
   // Önizleme: eski canlı yol (en çok 20 fps), aradaki karelerde son görüntü basılır.
   const yuru = !!secenek.yuruyor || (secenek.walkPhase || 0) > 0;
   const durum = `${yuru ? 1 : 0}|${secenek.kosuyor ? 1 : 0}|${(secenek.shootRecoil || 0) > 0.05 ? 1 : 0}|${secenek.ozel || ""}`;
+  // VSL2: aynı kimlikle (tek önizleme tuvali) karakter, kostüm ya da silah değişirse önbellek o karede tazelenir (eski silah basılmaz)
+  const model = `${charKey}|${costumeIdx}|${secenek.gunKey || ""}`;
+  const modelDegisti = d.sonModel !== model;
   const aciDegisti = d.sonAci === null || Math.abs(aciFarki(d.aci - d.sonAci)) > 0.15;
   const boyutDegisti = d.gBoyut !== size;
   let tazele;
-  if (secenek.sadeceOnbellek) tazele = !d.onbellek || boyutDegisti; // 3'ten sonraki uzak oyuncular: yalnız önbellek
+  if (modelDegisti) tazele = true;
+  else if (secenek.sadeceOnbellek) tazele = !d.onbellek || boyutDegisti; // 3'ten sonraki uzak oyuncular: yalnız önbellek
   else if (onizleme) tazele = !d.onbellek || boyutDegisti || simdi - d.sonRender >= 50; // önizleme en çok 20 fps
   else tazele = !d.onbellek || boyutDegisti || aciDegisti || durum !== d.sonDurum
     || (_kareSayac - d.sonKare >= 2 && (_kareSayac & 1) === d.faz)
@@ -2204,7 +2208,7 @@ function ciz(ctx, o) {
   // Önbellek yerleşimi: sonraki (çizilmeyen) karelerde güncel x/y ile yeniden konumlanır.
   d.gBoyut = size; d.gAyakX = ayakX; d.gAltPx = yerPx; d.gOlcek = olcek; d.gN = n;
   d.namluX0 = mx0; d.namluY0 = my0;
-  d.sonKare = _kareSayac; d.sonAci = d.aci; d.sonDurum = durum; d.sonRender = simdi;
+  d.sonKare = _kareSayac; d.sonAci = d.aci; d.sonDurum = durum; d.sonRender = simdi; d.sonModel = model;
   return true;
 }
 

@@ -1,0 +1,17 @@
+// oyundar.net vitrin sitesi: yalnızca statik dosyalar (Workers statik varlıkları, ücretsiz plan).
+// Yayın: C:\dev\cf\node_modules\.bin\wrangler deploy -c oyundar/wrangler.jsonc  (önce `wrangler login`)
+{
+  "name": "oyundar",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    { "pattern": "oyundar.net", "custom_domain": true },
+    { "pattern": "www.oyundar.net", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

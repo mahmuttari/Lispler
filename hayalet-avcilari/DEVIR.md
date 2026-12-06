@@ -19,7 +19,10 @@
   avcısı yüklemede pişer; `startGame` süren parçalı yüklemeyi iptal eder. Gerçek iki cihazlı deneme bekliyor. Açık şüpheliler
   YEREL-TAM-ILERLEME OYN1'de (ilk haritanın eşzamanlı kurulumu, gorsel-yuklendi önbellek silme).
 - KYT1: oyun içi kayıt `www/kayit.js` (`window.oyunKaydi.yaz(tur, mesaj)`, `kayitlariAc()`); kullanıcı Hesap ya da Duraklat >
-  📋 Kayıtlar > Kopyala ile metni iletir. Cihazda kalır; buluta yazmak Firebase kuralı ister (yapılmadı, kullanıcıya soruldu).
+  📋 Kayıtlar > Kopyala ile metni iletir.
+- KYT2: sorunlu oturumların kayıtları Firebase'e gider (`kayitlar/{uid}/{oturum}/pN`, yalnız yazılır). Oyuncu sorunlarını okumak için
+  `node araclar/kayit_oku.mjs --ozet` sonra ayrıntı (`--hata`, `--ara`, `--gun`); eskileri `--temizle 30 --evet`. Gizlilik politikası /
+  Play Veri güvenliği tanılama beyanı yapılmalı.
 - oyundar.net: dal push'u `hayalet-avcilari/www/*` değiştirdiyse Cloudflare Workers Builds ~4 dk'da siteye yükler
   (https://oyundar.net/hayalet-avcilari/). Durum: Cloudflare API builds/workers/<tag>/builds.
 - GWB1: sitede Google girişi Firebase açılır penceresiyle (googleWebGiris). oyundar.net ve www.oyundar.net Firebase Authorized

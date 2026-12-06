@@ -277,6 +277,24 @@
         "at":         { ".validate": "newData.isNumber() && newData.val() <= now" },
         "$other":     { ".validate": false }
       }
+    },
+
+    "kayitlar": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "$uid.length >= 3 && $uid.length <= 40 && $uid.matches(/^[A-Za-z0-9_]+$/)",
+        "$oturum": {
+          ".validate": "$oturum.length >= 4 && $oturum.length <= 16 && $oturum.matches(/^[a-z0-9]+$/) && newData.hasChildren()",
+          "$parca": {
+            ".validate": "$parca.matches(/^p[0-9]{1,2}$/) && newData.hasChildren(['z', 'v', 'l'])",
+            "z":      { ".validate": "newData.isNumber() && newData.val() <= now + 600000" },
+            "v":      { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "l":      { ".validate": "newData.isString() && newData.val().length <= 16000" },
+            "b":      { ".validate": "newData.isString() && newData.val().length <= 400" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
     }
   }
 }

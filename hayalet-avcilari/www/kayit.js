@@ -6,8 +6,14 @@
    - süreçler: ekran geçişleri, oyun başı/sonu, bölüm yüklemeleri (süre ve en uzun görev), çevrimiçi oda/oyun olayları,
      "Host bekleniyor" şeridi, kurucudan durum gelmeyen uzun boşluklar
    - takılmalar: oyun sürerken 150 ms'den uzun kareler (o anki bölüm, kip, yükleme durumuyla) ve 30 sn'lik kare özeti
-   Kayıtlar cihazda kalır (localStorage, en çok 600 satır); hiçbir sunucuya gönderilmez. Kişisel bilgi yazılmaz (ad, e-posta,
-   oda kodu, kimlik yok). Ayarlar > 📋 Kayıtlar penceresinden görülür, kopyalanır ya da paylaşılır.
+   Kayıtlar cihazda tutulur (localStorage, en çok 600 satır). Kişisel bilgi yazılmaz (ad, e-posta, oda kodu yok).
+   Hesap / Duraklat > 📋 Kayıtlar penceresinden görülür, kopyalanır ya da paylaşılır.
+   KYT2 (kullanıcı: "sen o kayıtları okuyabileceğin bir sistem kur, oyuncuların yaşadığı sorunları kayıtlardan okuyabil"): bu
+   oturumun satırları Firebase RTDB'ye de gönderilir: kayitlar/{anonim uid}/{oturum}/p0..p59 = { z, v: sürüm, l: metin ≤15000,
+   b: cihaz başlığı (yalnız p0) }. Kural yalnız kendi uid'ine yazmaya izin verir, okuma kapalıdır (yalnız proje yöneticisi;
+   araclar/kayit_oku.mjs). Yalnız sorunlu oturumlar gönderilir: oturumda hata/uyarı/takılma/ağ satırı olunca oturumun baştan
+   tüm satırları (bağlam) gider; sonra 60 sn'de bir ve arka plana alınınca. Sorunsuz tek kişilik oturum hiç gönderilmez; çevrimdışıysa
+   ya da otomasyonda (navigator.webdriver) gönderilmez; başarısızlıkta 60 sn beklenir. Gönderim hatası kayda yazılmaz (döngü olmasın).
    Ayrıca window.oyunKaydi.yaz(tur, mesaj) ile oyunun her yerinden satır eklenebilir. */
 (function () {
   "use strict";
@@ -17,6 +23,37 @@
   try { const eski = JSON.parse(localStorage.getItem(ANAHTAR) || "[]"); if (Array.isArray(eski)) satirlar = eski.slice(-EN_COK); } catch (_) { satirlar = []; }
   const oturum = Date.now().toString(36);
   let kirli = false, kayitZamanlayici = 0;
+  // ---------- bulut (KYT2) ----------
+  const ACIL = { "hata": 1, "uyarı": 1, "takılma": 1, "ağ": 1 }, PARCA_EN_COK = 60, PARCA_BOY = 15000;
+  const kuyruk = [];
+  let parcaNo = 0, gonderiyor = false, bulutBekle = 0, bulutZamanlayici = 0, sorunVar = false; // sorunsuz oturum hiç gönderilmez
+  function bulutPlanla(ms) { if (!bulutZamanlayici) bulutZamanlayici = setTimeout(() => { bulutZamanlayici = 0; bulutGonder(); }, ms); }
+  function cihazBasligi() {
+    const yerel = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    return ((navigator.userAgent || "").slice(0, 220) + " | " + innerWidth + "x" + innerHeight + " dpr " + devicePixelRatio + " | " + (yerel ? "android" : "web") +
+      " | " + (typeof DIL !== "undefined" ? DIL : "?")).slice(0, 400);
+  }
+  async function bulutGonder() {
+    if (!sorunVar || gonderiyor || !kuyruk.length || parcaNo >= PARCA_EN_COK || Date.now() < bulutBekle) return;
+    if ((navigator.webdriver && !window.__kayitBulutZorla) || navigator.onLine === false) return;
+    if (typeof firebase === "undefined" || typeof fbDb !== "function" || typeof fbKullaniciBekle !== "function") return;
+    gonderiyor = true;
+    try {
+      const u = await fbKullaniciBekle(10000);
+      const db = u && fbDb();
+      if (!u || !db) { bulutBekle = Date.now() + 60000; return; }
+      while (kuyruk.length && parcaNo < PARCA_EN_COK) {
+        let l = "", n = 0;
+        while (n < kuyruk.length) { const sat = satirMetni(kuyruk[n]) + "\n"; if (n && l.length + sat.length > PARCA_BOY) break; l += sat; n++; }
+        const veri = { z: Date.now(), v: typeof APP_VERSION !== "undefined" ? String(APP_VERSION).slice(0, 20) : "?", l: l.slice(0, PARCA_BOY) };
+        if (parcaNo === 0) veri.b = cihazBasligi();
+        await Promise.race([db.ref("kayitlar/" + u.uid + "/" + oturum + "/p" + parcaNo).set(veri), new Promise((_, red) => setTimeout(() => red(new Error("zaman aşımı")), 15000))]);
+        parcaNo++; kuyruk.splice(0, n);
+      }
+    } catch (_) { bulutBekle = Date.now() + 60000; } // gönderim hatası kayda yazılmaz
+    finally { gonderiyor = false; }
+  }
+  setInterval(() => { if (kuyruk.length) bulutGonder(); }, 60000);
 
   function kaydet() {
     kayitZamanlayici = 0;
@@ -37,8 +74,9 @@
     if (!m) return;
     const son = satirlar[satirlar.length - 1];
     if (son && son[1] === oturum && son[2] === tur && son[3] === m) { son[4] = (son[4] || 1) + 1; son[0] = Date.now(); }
-    else { satirlar.push([Date.now(), oturum, tur, m]); if (satirlar.length > EN_COK) satirlar.splice(0, satirlar.length - EN_COK); }
+    else { const yeni = [Date.now(), oturum, tur, m]; satirlar.push(yeni); kuyruk.push(yeni); if (satirlar.length > EN_COK) satirlar.splice(0, satirlar.length - EN_COK); if (kuyruk.length > EN_COK) kuyruk.splice(0, kuyruk.length - EN_COK); }
     kirli = true;
+    if (ACIL[tur]) { sorunVar = true; bulutPlanla(5000); }
     if (!kayitZamanlayici) kayitZamanlayici = setTimeout(kaydet, KAYDET_MS);
   }
   const iki = (n) => String(n).padStart(2, "0");
@@ -66,6 +104,8 @@
   window.oyunKaydi = {
     yaz, metin, durum,
     liste: () => satirlar.slice(),
+    gonder: () => { sorunVar = true; return bulutGonder(); }, // KYT2: elle / sınamada hemen gönder
+    oturum,
     temizle: () => { satirlar = []; kirli = true; kaydet(); yaz("süreç", "kayıt temizlendi"); },
   };
 
@@ -74,7 +114,9 @@
   // ---------- hatalar ----------
   window.addEventListener("error", (e) => {
     const h = e.target;
-    if (h && h !== window && (h.src || h.href)) { yaz("hata", "yüklenemedi: " + String(h.src || h.href).replace(location.origin, "").slice(0, 160)); return; }
+    if (h && h !== window && (h.src || h.href)) { // başka siteden (reklam, Firebase SDK) gelemeyen dosya "dış": tek başına oturumu sorunlu saymaz (reklam engelleyici)
+      const adr = String(h.src || h.href), yerli = adr.indexOf(location.origin) === 0 || !/^https?:/.test(adr);
+      yaz(yerli ? "hata" : "dış", "yüklenemedi: " + adr.replace(location.origin, "").slice(0, 160)); return; }
     yaz("hata", (e.message || "hata") + (e.filename ? " @ " + String(e.filename).split("/").pop() + ":" + e.lineno + ":" + e.colno : "") + (e.error && e.error.stack ? " | " + e.error.stack : ""));
   }, true);
   window.addEventListener("unhandledrejection", (e) => { const r = e.reason; yaz("hata", "söz reddi: " + kisalt(r && (r.stack || r.message) || r)); });
@@ -103,7 +145,7 @@
     requestAnimationFrame(kare);
   }
   requestAnimationFrame(kare);
-  document.addEventListener("visibilitychange", () => { yaz("süreç", document.hidden ? "arka plana alındı" : "öne geldi"); if (document.hidden) kaydet(); });
+  document.addEventListener("visibilitychange", () => { yaz("süreç", document.hidden ? "arka plana alındı" : "öne geldi"); if (document.hidden) { kaydet(); bulutGonder(); } });
   window.addEventListener("pagehide", kaydet);
 
   // ---------- süreçler: oyunun genel işlevleri sarılır (game.js yüklendikten sonra) ----------

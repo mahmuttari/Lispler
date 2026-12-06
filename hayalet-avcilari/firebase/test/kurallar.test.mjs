@@ -789,3 +789,39 @@ describe("Firestore scores — şampiyonlar listesi", () => {
     await assertFails(fs().collection("baska").get());
   });
 });
+
+describe("kayitlar — oyuncu tanı kayıtları (KYT2, yalnız yazılır)", () => {
+  const OTURUM = "m3x9k2ab";
+  const parca = (ek = {}) => ({ z: Date.now(), v: "3.30.0", l: "[12:00:01] hata: deneme", ...ek });
+
+  test("sahibi kendi oturum parçasını yazar", async () => {
+    await assertSucceeds(anonim(HOST).ref(`kayitlar/${HOST}/${OTURUM}/p0`).set(parca({ b: "Mozilla/5.0 | 412x915" })));
+    await assertSucceeds(anonim(HOST).ref(`kayitlar/${HOST}/${OTURUM}/p1`).set(parca()));
+    await assertSucceeds(google(HOST).ref(`kayitlar/${HOST}/${OTURUM}/p12`).set(parca()));
+  });
+
+  test("kimse okuyamaz, başkası ve girişsiz yazamaz", async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await c.database().ref(`kayitlar/${HOST}/${OTURUM}/p0`).set(parca());
+    });
+    await assertFails(anonim(HOST).ref(`kayitlar/${HOST}`).get());
+    await assertFails(anonim(HOST).ref(`kayitlar/${HOST}/${OTURUM}/p0`).get());
+    await assertFails(anonim(HOST).ref("kayitlar").get());
+    await assertFails(misafir().ref(`kayitlar/${HOST}/${OTURUM}/p1`).set(parca()));
+    await assertFails(anonim(KONUK).ref(`kayitlar/${HOST}/${OTURUM}/p1`).set(parca()));
+    await assertFails(anonim(KONUK).ref(`kayitlar/${HOST}`).remove());
+  });
+
+  test("şema: boyut, anahtar ve fazladan alan reddedilir", async () => {
+    const db = anonim(HOST);
+    await assertFails(db.ref(`kayitlar/${HOST}/${OTURUM}/p0`).set(parca({ l: "x".repeat(16001) })));
+    await assertFails(db.ref(`kayitlar/${HOST}/${OTURUM}/p0`).set(parca({ b: "x".repeat(401) })));
+    await assertFails(db.ref(`kayitlar/${HOST}/${OTURUM}/p0`).set(parca({ ad: "Poyraz" })));
+    await assertFails(db.ref(`kayitlar/${HOST}/${OTURUM}/p0`).set({ z: Date.now(), v: "3.30.0" }));
+    await assertFails(db.ref(`kayitlar/${HOST}/${OTURUM}/x0`).set(parca()));
+    await assertFails(db.ref(`kayitlar/${HOST}/${OTURUM}/p100`).set(parca()));
+    await assertFails(db.ref(`kayitlar/${HOST}/AB/p0`).set(parca()));
+    await assertFails(db.ref(`kayitlar/${HOST}/${OTURUM}/p0`).set(parca({ z: Date.now() + 3600000 })));
+    await assertFails(db.ref(`kayitlar/${HOST}/${OTURUM}/p0`).set(parca({ v: "x".repeat(21) })));
+  });
+});

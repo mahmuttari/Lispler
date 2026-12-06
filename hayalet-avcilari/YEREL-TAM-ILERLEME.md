@@ -176,6 +176,19 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   600 satır) kalır, sunucuya gitmez; oyun içi bildirimler kayda girmez (yedek kodu, oyuncu adları). Hesap ekranında ve Duraklat
   penceresinde 📋 Kayıtlar: Kopyala / Paylaş / Temizle. 5 dilde çeviri. test/kyt1 10/10. Önceki deneme sayfası takılma kaydedici
   (araclar/takilma-kaydi.js) ve 🧪 sonuç kaydı sayfanın veri deposu tanımlı olmadığı için hiçbir yere yazamıyordu (db_query: not_declared).
+- [x] KYT2 (kullanıcı: "sen o kayıtları okuyabileceğin bir sistem kur hataları oyuncuların yaşadığı sorunları kayıtlardan okuyabil"):
+  www/kayit.js sorunlu oturumları Firebase RTDB'ye yazar: kayitlar/{anonim uid}/{oturum}/p0..p59 = { z, v: sürüm, l: ≤15000 karakter
+  satır metni, b: cihaz başlığı (UA, ekran, web/android, dil; yalnız p0) }. Yalnız oturumda hata/uyarı/takılma/ağ satırı olunca
+  gönderilir (oturumun baştan tüm satırları, sonra 60 sn'de bir ve arka plana alınınca); sorunsuz tek kişilik oturum gönderilmez.
+  Başka siteden gelemeyen dosya (reklam, Firebase SDK) yeni "dış" türüdür, tek başına göndertmez (reklam engelleyici). Otomasyonda
+  (navigator.webdriver) gönderilmez. Kural (firebase/database.rules.json kayitlar): yalnız kendi uid'ine yazma, okuma kuralı yok
+  (yalnız yönetici), şema/boyut sınırlı; 6 Ara 2026'da dağıtıldı, canlı = yerel doğrulandı; canlıda anonim kimlikle sınandı (kendi
+  yazımı izin, okuma/başkası/fazla alan red). Okuma: `node araclar/kayit_oku.mjs` (seçenekler: --ozet, --gun N, --hata, --ara METİN,
+  --surum S, --uid/--oturum, --temizle GÜN [--evet], --sil uid/oturum --evet); firebase-tools oturum belirtecini kullanır, yazdırmaz.
+  En sık hataları oturum sayısıyla listeler. Uçtan uca canlı deneme yapıldı, deneme kaydı ve deneme anonim hesapları silindi.
+  test/kyt2 7/7, kurallar.test.mjs'e kayitlar testleri eklendi (emülatör Java 21 ister, makinede Java 8: çalıştırılamadı).
+  Gizlilik: oyuncuların tanı kayıtları toplanıyor; gizlilik politikası ve Play Veri güvenliği formunda "Uygulama etkinliği /
+  tanılama (kilitlenme kayıtları, tanılama)" beyan edilmeli (kullanıcıya bildirildi).
 - [x] GWB1 (kullanıcı: "sitede google ile giriş mümkün olamaz mı?"): web'de Capacitor GoogleAuth eklentisi yok, oyun "bu cihazda
   kullanılamıyor" diyordu. Artık eklenti yoksa Firebase Auth açılır penceresi (googleWebGiris: anonim hesap linkWithPopup ile
   yükseltilir, kullanılmış Google hesabına signInWithCredential ile geçilir); FIREBASE_CONFIG'e authDomain eklendi; iptal, engellenen

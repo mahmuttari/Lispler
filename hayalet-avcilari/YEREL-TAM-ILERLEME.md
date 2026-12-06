@@ -153,6 +153,12 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   yüklüyor (startGameParcali); madde beklemeden denetliyordu → kosul ile _yukle bitişi beklenir. #41 bölüm sonu: #40'tan süren
   yükleme #41'in sahnesini eziyordu (yerelde yeniden üretildi: gec1 hiç başlamadı); #40 düzelince kutlama → uçak → 3. ülke geçti.
   test/tis12.test.mjs 3/3; Playwright'ta "Dünya Turu|Çeviri" maddeleri 4/4. Oyun kodu değişmedi.
+- [x] SLS3 (kullanıcı, çevrimiçi deneme: "kinkin'in ilk silahının atışları çok alakasız ses efektleri çıkarıyor … sadece tonları
+  değişecekti"; "tüm atışlar benzer şekilde olmalı"): SLS2'nin 3-5 sürümlük kümeleri bile ayrı çalgılardı. ses-sentez.js TEK_SURUM:
+  bütün atışlar (15 karakter silahı, 6 envanter silahı + ortak fire, araç/tank, hayalet/boss atışı, fırlatma, büyü, roket, 5 süper
+  atış; 42 ad) tek kayıttan çalar, yalnız perde oynar (PERDE ±%8-12; aracAtis, tankTop, super* için aralık eklendi). Kayıt, SLS2
+  kümesinin tınıca en ortadaki sürümü (8 bant enerji izi + merkez + düzlük medoidi; Kinkin → fireKinkin-2). Öteki sürümler yüklenmez.
+  test/sls3 5/5; ses6, sfx2, sfx4, sls1 tek sürüme uyarlandı; ses, ses1–3, ses6, ses-sentez, sfx2–4, sls1–2, vse1, hikaye-ses geçti.
 
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):

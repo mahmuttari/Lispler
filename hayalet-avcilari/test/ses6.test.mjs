@@ -131,7 +131,7 @@ try {
       const sec = SEC[SILAH[tur][1]];
       if (sec) assert.ok(new Set(s.slice(0, 10)).size === sec.length && s.every((n) => sec.includes(n)), `${tur}: ilk 10 atış ${s.slice(0, 10)} (seçim ${sec})`);
       else assert.ok(new Set(s.slice(0, 10)).size >= 8, `${tur}: ilk 10 atış ${s.slice(0, 10)}`);
-      for (let i = 1; i < s.length; i++) assert.notEqual(s[i], s[i - 1], `${tur}: ${i}. atış aynı sürüm ${s}`);
+      if (!sec || sec.length > 1) for (let i = 1; i < s.length; i++) assert.notEqual(s[i], s[i - 1], `${tur}: ${i}. atış aynı sürüm ${s}`); // SLS3: tek sürümlü atışta yalnız perde oynar
       const r = sonuc[tur].log.map((x) => x.rate);
       assert.ok(new Set(r.map((x) => x.toFixed(3))).size >= 6, `${tur}: perde ${r}`);
     }
@@ -162,7 +162,7 @@ try {
     assert.ok(yol.log.some((x) => x.startsWith('tankTop:') && !x.endsWith(':0')), yol.log.join(' '));
     const y = yol.log.filter((x) => x.startsWith('yumrukVurus:'));
     assert.equal(y.length, 2, yol.log.join(' '));
-    assert.notEqual(y[0], y[1]);
+    if ((SEC.yumrukVurus || []).length === 1) assert.equal(y[0], y[1]); else assert.notEqual(y[0], y[1]); // SLS3: tek sürüm
     assert.ok(!y.some((x) => x.endsWith(':0')), 'yumruk sentez çaldı');
   });
 

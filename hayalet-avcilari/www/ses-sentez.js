@@ -37,6 +37,9 @@
     gem: [0.95, 1.05], emerald: [0.95, 1.05], heart: [0.95, 1.05], yildiz: [0.95, 1.05],
     simsek: [0.85, 1.15], kasirga: [0.85, 1.15], buz: [0.85, 1.15], roket: [0.85, 1.15], gok: [0.85, 1.15],
     guc: [0.9, 1.1], sifa: [0.93, 1.07], gorunmez: [0.93, 1.07], su: [0.9, 1.1], kopru: [0.9, 1.1], timsahCik: [0.9, 1.1] };
+  // SLS3: tek sürüme inen atışlarda perde aralığı tanımsız olanlar (varsayılan ±%3 çeşitlilik vermezdi)
+  Object.assign(PERDE, { aracAtis: [0.92, 1.08], tankTop: [0.92, 1.08], superYay: [0.9, 1.1], superOk: [0.9, 1.1], superSekme: [0.9, 1.1],
+    superSok: [0.9, 1.1], superPatla: [0.9, 1.1] });
   const perdeDurum = Object.create(null);                   // ad -> son altın-oran dilimi (0..1)
   const aktifSay = Object.create(null);                     // ad -> çalan ses sayısı
 
@@ -636,6 +639,18 @@
     fireKinkin: [2, 9, 10], fireVeryi: [1, 7, 10], fireKornet: [2, 4, 6, 10], fireMark: [1, 4, 5, 8], fireKent: [1, 9, 10], firePonko: [2, 9, 10], fireGul: [1, 3, 7], fireRani: [1, 3, 5, 8, 9], fireBeti: [1, 4, 5], fireFanatik: [1, 3, 7, 10], fireSilsen: [2, 7, 8], fireSercin: [2, 8, 10], fireYildiz: [1, 4, 7], fireEjder: [5, 6, 7], fireGokkusagi: [5, 6, 8], fireBaloncuk: [1, 4, 6, 9], fireLazer: [2, 5, 10], fireYesil: [1, 3, 5, 6], firePompali: [3, 4, 7], fireBazuka: [1, 4, 6, 9],
     // SLS2: aynı karışıklık hayalet/boss atışlarında, roket ve iki araç atışında, dört süper atışta da (tını yayılımı ≥ 1,0)
     hAtis: [1, 2, 7, 9], bossAtis: [1, 3, 6, 10], firlat: [3, 8, 9], buyu: [1, 2, 4, 5, 8], yuvarlan: [3, 4, 5, 7], atisBalon: [4, 6, 8], isinUv: [4, 9, 10], superYay: [6, 7, 8], superOk: [7, 8, 9], superSekme: [1, 2, 3, 4], superSok: [2, 4, 10], superPatla: [4, 6, 8], roket: [2, 3, 4, 7, 8] }; // SLS2
+  // SLS3 (kullanıcı, 6 Aralık 2026 çevrimiçi deneme: "kinkin'in ilk silahının atışları çok alakasız ses efektleri çıkarıyor,
+  // sesleri çeşitlendirirken sadece tonları değişecekti"): SLS2'nin 3-5 sürümlük kümeleri bile ayrı çalgılardı. Silah ve araç
+  // atışları artık TEK sürüm çalar; çeşitlilik yalnız perdeden (PERDE aralığı, altın-oran dizisi). Sürüm, SLS2 kümesinin tınıca en
+  // ortadaki (medoid: 8 bant enerji izi + spektral merkez + düzlük) kaydıdır. Öteki sürümler yüklenmez, dosyalar yerinde durur.
+  const TEK_SURUM = { fire: 3, fireBaloncuk: 4, fireLazer: 2, fireYesil: 5, firePompali: 7, fireBazuka: 1,
+    fireKinkin: 2, fireVeryi: 7, fireKornet: 10, fireMark: 4, fireKent: 9, firePonko: 2, fireGul: 1, fireRani: 1, fireBeti: 1,
+    fireFanatik: 1, fireSilsen: 7, fireSercin: 10, fireYildiz: 1, fireEjder: 5, fireGokkusagi: 6,
+    atisSu: 3, atisIsik: 9, atisBalon: 4, atisPlazma: 2, atisKure: 2, atisYumruk: 10, yumrukVurus: 7, isinUv: 4, isinEmme: 2,
+    aracAtis: 6, tankTop: 9,
+    // kullanıcı: "tüm atışlar benzer şekilde olmalı" → hayalet/boss atışları, fırlatma, büyü, roket ve süper atışlar da tek sürüm
+    hAtis: 7, bossAtis: 1, firlat: 9, buyu: 8, roket: 2, superYay: 6, superOk: 8, superSekme: 2, superSok: 4, superPatla: 4 };
+  for (const ad in TEK_SURUM) SES_SECIM[ad] = [TEK_SURUM[ad]];
   const DOSYA_SURUM = Object.create(null);   // ad -> sürüm sayısı
   for (const g of ["a", "b", "c", "d"]) Object.assign(DOSYA_SURUM, SES_DOSYALARI[g]);
   const dosyaTampon = Object.create(null);   // ad -> { 1: AudioBuffer, 2: ... } (yalnız yüklenenler)

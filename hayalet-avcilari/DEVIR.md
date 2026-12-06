@@ -13,6 +13,8 @@
 - TIS12 (🧪 raporu 17:05, 42/47): üç ❌ sınama düzeneğindendi, oyun kodu değişmedi. araclar/deneme-sinama.js: #8 emoji önekli
   başlık anahtarı bulunur; #40 ▶ Başla'dan sonra `kosul(... !game._yukle)` beklenir (süren parçalı yükleme #41'i eziyordu).
   test/tis12 3/3. Deneme sayfasına yalnız deneme-sinama.js yeniden yüklendi.
+- SLS3 (kullanıcı: atışlar "alakasız", "tüm atışlar benzer şekilde olmalı"): ses-sentez.js `TEK_SURUM` → her atış adı tek kayıt
+  (SLS2 kümesinin medoidi), çeşitlilik yalnız perdeden. Yeni atış sesi eklenirse TEK_SURUM'a ve PERDE'ye de yazılmalı (test/sls3).
 - engel-bicim sınaması `--disable-accelerated-2d-canvas` ile açılır (iki sayfa karşılaştırmaları geçti; "kayarak yürüme" hâlâ düşer).
 
 ## 6 Aralık 2026 (yerel, 2. bilgisayar, 4. tur) — SLS2 atış sesleri, J1 sınama düzeltmeleri (NML2, ZMT2)

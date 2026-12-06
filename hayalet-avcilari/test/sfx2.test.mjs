@@ -141,7 +141,7 @@ try {
   });
   sina('torba aynı sesi art arda vermez ve her turda bütün sürümleri dolaşır', () => {
     for (const [ad, t] of Object.entries(torba)) {
-      for (let i = 1; i < t.dizi.length; i++) assert.notEqual(t.dizi[i], t.dizi[i - 1], `${ad}: art arda ${t.dizi[i]} (${i})`);
+      if (t.sayi > 1) for (let i = 1; i < t.dizi.length; i++) assert.notEqual(t.dizi[i], t.dizi[i - 1], `${ad}: art arda ${t.dizi[i]} (${i})`);
       const say = {};
       for (const n of t.dizi) say[n] = (say[n] || 0) + 1;
       assert.equal(Object.keys(say).length, t.sayi, `${ad}: bütün sürümler çıkmadı`);

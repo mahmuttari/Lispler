@@ -98,6 +98,7 @@ const PERDE = degerlendir('PERDE'), BOSLUK = degerlendir('BOSLUK');
 const DOSYALAR = degerlendir('SES_DOSYALARI');
 // SES5 (4 Aralık 2026, "altın toplama, vuruş ... çok garip sesler"): bu adlarda yalnız seçilmiş, tınısı birbirine yakın sürümler çalar
 const SECIM = degerlendir('SES_SECIM');
+for (const [ad, n] of Object.entries(degerlendir('TEK_SURUM'))) SECIM[ad] = [n]; // SLS3: atışlar tek sürüm
 sina('SES5: altın/vuruş/yok etme sesleri yalnız seçilmiş tutarlı sürümlerden; altın sesi sık üst üste binmez', () => {
   for (const ad of ['pickup', 'hit', 'kill']) { assert.ok(Array.isArray(SECIM[ad]) && SECIM[ad].length >= 2 && SECIM[ad].length <= 4, ad); for (const n of SECIM[ad]) assert.ok(fs.existsSync(path.join(WWW, 'sfx', 'oyun', `${ad}-${n}.m4a`)), `${ad}-${n}`); }
   assert.ok(BOSLUK.pickup >= 80, 'pickup arası ' + BOSLUK.pickup);

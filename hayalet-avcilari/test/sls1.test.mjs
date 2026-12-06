@@ -167,7 +167,7 @@ try {
       const sec = v.secim; // SLS2: yalnız tutarlı alt küme çalar
       assert.ok(new Set(s.slice(0, sec.length)).size === sec.length, `${k}: ilk ${sec.length} atış ${s.slice(0, sec.length)}`);
       assert.ok(s.every((n) => sec.includes(n)), `${k}: seçilmeyen sürüm çaldı ${s} (seçim ${sec})`);
-      for (let i = 1; i < s.length; i++) assert.notEqual(s[i], s[i - 1], `${k}: ${i}. atış aynı sürüm ${s}`);
+      if (sec.length > 1) for (let i = 1; i < s.length; i++) assert.notEqual(s[i], s[i - 1], `${k}: ${i}. atış aynı sürüm ${s}`); // SLS3: tek sürümde yalnız perde
     }
   });
   sina('art arda iki atışın perdesi de farklı (perde oynaması korunur)', () => {

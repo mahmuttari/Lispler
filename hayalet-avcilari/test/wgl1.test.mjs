@@ -118,6 +118,8 @@ const TUR = { '.js': 'text/javascript', '.html': 'text/html' };
 const sunucu = http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x');
   if (u.pathname === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(SAYFA); }
+  // Kurulu Chrome (CHROMIUM) /favicon.ico ister; 404 "sayfa hatası" sayılıp 36/36 geçse de sınamayı düşürüyordu (8 Aralık, 1. bilgisayar)
+  if (u.pathname === '/favicon.ico') { r.writeHead(204); return r.end(); }
   const f = path.join(WWW, decodeURIComponent(u.pathname).replace(/^\/+/, ''));
   if (!f.startsWith(WWW) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TUR[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);

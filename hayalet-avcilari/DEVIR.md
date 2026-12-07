@@ -38,6 +38,11 @@
 - İşçiler (8 Aralık, tek tur, 7 çağrı): EVREN-1 srv3 sınamasını yazdı (bir satır düzeltmeyle kabul, 3/3); EVREN-2/3/4 ve NVIDIA-1
   boş döndü; NVIDIA-2 (gl-tuval) ve NVIDIA-3 (oda + protokol) inceleme bulguları kaynakta doğrulanınca yanlış çıktı (reddedildi).
   Asıl kod üç Sonnet alt ajanından; doğrulama yerelde (Playwright + Chrome, yerel Node sunucusu), bulut/cihaz harcanmadı.
+- **Claude doğrulaması (8 Aralık gece):** push `33a63fa9` uzak dalla aynı, çalışma ağacı temiz. Yeniden koşuldu: wgl1 36/36, wgl2 10/10,
+  wgl3 35/35, atl1 24/24, srv1 25/25, srv2 24/24, srv3 3/3, bsl1 10/10, ony1, ony2, gpu1 geçti. wgl1 kurulu Chrome'un `/favicon.ico`
+  isteğindeki 404 yüzünden düşüyordu (36/36 geçerken); sınama sunucusu artık 204 döner. Canlıda (oyundar.net) bayraksız açılışta
+  gl-tuval.js ve atlas İSTENMİYOR, sayfa hatası 0; `?webgl=1` ile gl-tuval.js yükleniyor, hata 0. İşçilerin boş dönme nedeni: EVREN'de
+  düşünme açık + 45-48 KB girdi → 16000 azami belirteci düşünme yedi (6 anahtar da sağlam); sonraki turda `--dusunme none`, girdi ≤ ~15 KB.
 - Eski sınamalar (bayrak kapalı): gpu1, gpu2, ony1, ony2 (kaynak deseni glOzeti'ye uyarlandı) ve alt ajanların koştukları geçti;
   pis1 temiz 7a9400a1'de de düşüyor (makine hızına bağlı eski ölçüm kolu), ksl1/adm1 yük altında dengesiz.
 - Kullanıcı kararları: (1) `webgl` bayrağını canlıda açmak (önce tanılama satırıyla saha denemesi önerilir); (2) atlas kapsamı /

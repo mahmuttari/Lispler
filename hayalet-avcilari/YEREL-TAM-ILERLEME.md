@@ -263,7 +263,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - (bu commit) ONY1 + ONY2: yükleme pişirmesi, çizim kodu yavaşken çözünürlük koruması, PERFORMANS-PLANI.md
 
 ## 8 Aralık 2026 — WebGL çizici, atlas, sunucu prototipi (bayraklar kapalı)
-- [x] WGL1 — Canvas 2D uyumlu WebGL2 cephesi `?webgl=1` arkasında — wgl1 36/36, wgl2 10/10, wgl3 35/35; ölçüm PERFORMANS-PLANI §6.1
+- [x] WGL1 — Canvas 2D uyumlu WebGL2 cephesi `?webgl=1` arkasında — wgl1 36/36, wgl2 10/10, wgl3 35/35; ölçüm PERFORMANS-PLANI §6.1; 8 Ara: wgl1 favicon 404'ü giderildi, canlıda bayraksız gl-tuval.js istenmiyor (Claude denetimi)
 - [x] Tanılama — kayıtlara "ekran kartı / yazılım GL / çizici" satırı (canlıda etkin) — wgl3
 - [~] ATL1 — atlas aracı + kinkin ve bot (5,13 MiB) `?atlas=1` arkasında — atl1 24/24; öteki avcılar 20 MB kuralı yüzünden üretilmedi
 - [~] SRV1-3 — simülasyon çekirdeği, ikili protokol, Node oda sunucusu, iki sekmeli prototip — srv1 25/25, srv2 24/24, srv3 3/3; oyuna bağlanmadı, Cloudflare'de denenmedi

@@ -3,8 +3,8 @@
 7 Aralık 2026. Kullanıcı: "Online oyun denemesinde bulunduk. Kayıtlarını incele. Brawl Stars en dandik telefonda bile akıcı
 oynuyor. Biz neden hala donuyoruz? Brawl Stars gibi biz de aynı mantıkla oyunu derleyelim."
 
-Bu belge kanıtı, yapılanı ve kalan aşamaları (etki, maliyet, risk) toplar. B, C ve motor değişimi **kullanıcı kararıdır**;
-uygulanmadı.
+Bu belge kanıtı, yapılanı ve kalan aşamaları (etki, maliyet, risk) toplar. **8 Aralık güncellemesi: kullanıcı WebGL, atlas ve
+sunucuya karar verdi; yapılanlar, düzeltilen hesaplar ve yol haritası §6-§9'da (§3 B ve C'deki sayılar eskidir).**
 
 ## 1. Kanıt: 7 Aralık çevrimiçi denemesinin kayıtları
 
@@ -124,3 +124,91 @@ ondan sonra düşünülür.
 2. A2, A3 ve "kurucu en hızlı cihaz" (onay gerekmez / küçük).
 3. B kararı (paket −24 MB, 4–6 gün).
 4. C kararı (≈ 5 $/ay, 2–3 hafta) — çevrimiçi akıcılığın kalıcı çözümü.
+
+## 6. 8 Aralık 2026: karar ve yapılanlar ("Doğrudan WebGL ve atlasa başla ... sunucu da alalım")
+
+Hepsi bayrak arkasında ve varsayılan KAPALI; canlı oyunun davranışı değişmedi. Açmak kullanıcı kararıdır.
+
+### 6.1 Çizim ekran kartında: GLTuval (WGL1) — yapıldı, bayrak `?webgl=1`
+- Mimari: hazır kütüphane yok; Canvas 2D API'siyle uyumlu, oyuna özel WebGL2 toplu çizim cephesi (`www/gl-tuval.js`). Gerekçe:
+  55 bin satır anlık kip `ctx.*` kodu PixiJS benzeri sahne grafiğine ancak yeniden yazılarak taşınır; cephe ile bütün çizim
+  işlevleri değişmeden çalışır, 2D yolu yedek olarak aynen kalır, yerli olmayan işlemler sıra korumalı 2D katmandan geçer.
+- Görsel eşdeğerlik: aynı oyun durumu iki çiziciyle çizilir; piksellerin %99,7-99,98'i kanal başına ±8 içinde (10 sahne). Fark
+  yalnız dönmüş/kesirli sprite ve metin kenarlarında (cephe kenar yumuşatması yapmaz).
+- Ölçüm (başsız Chrome, Intel UHD 630, 🤖 40 sn, 4 tekrar ortancası; makine paylaşımlı, gürültü büyük):
+
+| Kip | Ekran | CPU | 2D kare/sn | GL kare/sn | 100 ms üstü kare (2D → GL) |
+|---|---|---|---|---|---|
+| 2D yazılımda, GL donanımda | tablet 1333×747 dpr 1,5 | 4× | 5,4 | 50,6 | 200 → 19 |
+| 2D yazılımda, GL donanımda | tablet | 6× | 3,2 | 12,7 | |
+| 2D yazılımda, GL donanımda | telefon 390×844 dpr 2 | 4× | 12,7 | 62,9 | 100 → 13 |
+| ikisi de donanımda | tablet | 4× | 40,8 | 52,5 | 26 → 19 |
+| ikisi de donanımda | telefon | 6× | 14,3 | 12,4 (daha kötü) | |
+| her şey yazılımda (SwiftShader) | tablet | 4× | 6,2 | 9,0 | |
+| her şey yazılımda | tablet | 6× | 3,2 | 6,1 | |
+
+- Sonuç: kazanç, cihazda 2D tuval işlemcide boyanırken WebGL'in gerçek GPU'da çalışmasına bağlı (3-9×). GPU'su hiç yoksa kazanç
+  küçük (1,3-1,9×); bu yüzden `?webgl=1` yazılım GL'de kendiliğinden 2D'de kalır. Sahadaki tabletlerin hangi durumda olduğu
+  BİLİNMİYOR: canlıdaki yeni tanılama satırı ("ekran kartı: …, yazılım GL: …") bunu sıradaki denemede söyler.
+- Bilinen eksikler: önbellek tuvallerinin çift kopyası (tuval + doku; kötü durumda ≈ +137 MB), MAX_TEXTURE_SIZE'ı aşan kaynak
+  yedek yola düşer, kenar yumuşatma yok, putImageData yok.
+
+### 6.2 Atlas (ATL1) — araç ve bir avcı yapıldı, bayrak `?atlas=1`; kapsam kullanıcı kararı (§7)
+- `node araclar/avci_atlas.mjs` oyunun kendi pişirme koduyla iki katman üretir (silahsız gövde + gövde derinlik maskeli silah).
+  Üretilen: kinkin (9 silah) 4,22 MB + bot 0,91 MB = 5,13 MiB. Bayrak açıkken oyunda pişirme 0, three.js çizicisi kurulmaz.
+- §3 B'deki hesap YANLIŞ çıktı: silah katmanı modelden bağımsız paylaşılamıyor (aynı karakterin kostümleri arasında bile
+  piksellerin %20-60'ı farklı). Gerçek: gövde ≈ 1,2-1,3 MB/model, silah ≈ 0,33 MB/(model × silah).
+
+### 6.3 Sunucu otoriter ağ (SRV1-3) — çekirdek ve yerel prototip yapıldı; oyuna bağlanmadı
+- `www/cekirdek/` (tohumlu üreteç, sabit adım 1/30, ikili protokol, en küçük otoriter dünya, tahmin + ara değerleme) ve `sunucu/`
+  (sağlayıcıdan bağımsız oda, Node WebSocket sunucusu, Durable Object iskeleti). İki tarayıcı sekmesi aynı odada: srv1 25/25.
+- Birimler korunuyor: oyuncu 192 px/sn, mermi 480 px/sn ve 29 sabit game.js ile aynı (srv2). Bant: ≈ 3,2 KB/sn (bugün 18-22).
+
+## 7. Atlas kapsamı: kullanıcı kararı
+
+| Seçenek | Atlas | Net paket (GLB'ler çıkarılabilirse) | Not |
+|---|---|---|---|
+| 37 model × 9 silah | ≈ 155 MB | ≈ +117 MB | önerilmez |
+| 37 model × yalnız imza silah | ≈ 57 MB | ≈ +19 MB | öteki silahlar canlı pişirmeye düşer (three.js kalır) |
+| imza silah + q70 + düşük çözünürlükte yerel çizim | ≈ 18-20 MB (tahmin) | ≈ −18 MB | görünüş kaybı; denenmedi |
+| yalnız en çok oynanan birkaç avcı + bot | ≈ 5-15 MB | + o kadar | three.js ve GLB'ler kalır |
+| atlası bırak, ONY1 yükleme pişirmesi yeter | 0 | 0 | WebGL cephesi atlassız da çalışır |
+
+GLB'ler ve three.js ancak menü önizlemesi, HUD simgesi, araç ve hayvanlar da atlastan çizilirse çıkarılabilir (ayrı iş).
+
+## 8. Sabit adımın denge etkileri: kullanıcı onayı ister (uygulanmadı)
+1. `kareTempoDt` dt'yi 0,05 sn'ye kırpıyor: 20 kare/sn altındaki cihazda oyun bugün yavaş çekim akıyor (7 kare/sn tablette ≈ %35
+   hız). Sunucuda herkes gerçek hızda akar: zayıf cihazdaki oyuncu için oyun fiilen zorlaşır.
+2. Ateş aralığı 30 Hz'de 33,3 ms katına yuvarlanır (650 → 667 ms, ≈ −%2,6 atış hızı); kalan biriktirilerek giderilebilir.
+3. Mermi adımı 30 Hz'de 16 px (60 Hz'de 8): kenar vuruşları ve doğduğu karede ilerlemeyen mermi ≈ 8 px menzil farkı.
+4. `update()` içindeki ≈ 100 `now` / 20 `performance.now()` kullanımı sim zamanına, `Math.random` çağrıları tohumlu üretece
+   taşınmalı; çağrı sırası değişir, eski davranışla ancak istatistiksel karşılaştırma yapılabilir.
+
+## 9. Sunucu sağlayıcısı (resmi fiyat sayfaları, 7 Aralık 2026) ve yol haritası
+
+Varsayım: oda = 4 oyuncu, 20 girdi/sn, 20 Hz anlık görüntü. Oda-saat = bir odanın bir saat açık kalması.
+
+| Sağlayıcı | Aylık taban | 100 oda-saat | 1.000 | 10.000 | Not |
+|---|---|---|---|---|---|
+| Cloudflare Workers Paid + Durable Objects | 5 $ | ≈ 5,1 $ | ≈ 7,6 $ | ≈ 78 $ | bakım yok, site zaten orada; sürekli uyanık oda süre faturası öder |
+| Fly.io shared-cpu-1x 512 MB | ≈ 3,7 $ | ≈ 4 $ | ≈ 6,6 $ | ≈ 36 $ | Türkiye bölgesi yok (fra); ölçekleme bizde |
+| Hetzner CPX02 (Helsinki) | 5,49 € | 5,49 € | 5,49 € | ≈ 17 € | TLS, güncelleme, izleme bizde |
+| Colyseus Cloud | 15 $ | 15 $ | 15 $ | ? | çerçeveye bağımlılık |
+
+Kaynaklar: developers.cloudflare.com/durable-objects/platform/pricing, /workers/platform/pricing, docs.fly.io/about/pricing,
+hetzner.com/cloud/regular-performance, colyseus.io/pricing. Doğrulanamayan: DO'da 30 Hz `setInterval` kararlılığı, DO'nun Türkiye'ye
+göre konumu ve gecikmesi (yer ipucu garantisiz), Fly/Hetzner için oda başına makine kapasitesi (tahmin).
+
+Öneri: **Cloudflare Workers Paid (5 $/ay)**. Çekirdek ve oda sağlayıcıdan bağımsız; gecikme kötü çıkarsa aynı kod Node ile
+Fly/Hetzner'e taşınır. Kullanıcının adımları: (1) Cloudflare panelinde Workers & Pages > Plans > Workers Paid; (2) bu bilgisayarda
+`wrangler login` (ilk yayın için). Prototip ve `wrangler dev` denemesi için ikisi de gerekmez.
+
+Yol haritası (bayrak `?sunucu=…`, varsayılan kapalı; lobi/eşleşme Firebase'de kalır, oyun içi trafik WebSocket'e geçer):
+- S0 (2-3 gün): ağ katmanı, sabitlerin tek kaynağı, `wrangler dev` denemesi.
+- S1-S2 (≈ 1,5 hafta): oyuncu hareketi + tahmin/uzlaştırma, mermi ve hasar; harita verisi (duvar, su, köprü) sunucuya.
+- S3 (4-5 gün) hayalet YZ ve yol bulma; S4 (3-4 gün) boss ve elit; S5 (4-5 gün) toplanabilir, sandık, totem, balon, araç, pet, bot;
+  S6 (2-3 gün) bölüm geçişi, canlanma, bitiş. Kimlik: Firebase ID belirteci sunucuda JWKS ile doğrulanır.
+- Toplam 20-26 iş günü (4-5 hafta; §3 C'deki 2-3 hafta iyimserdi).
+
+Çizim tarafında kalan: saha denemesi → bayrak kararı (1 gün); önbellek tuvallerini GL'ye teslim (2-3 gün); kenar yumuşatma ve
+kalan yedek yollar (1-2 gün); atlas kapsamı kararına göre üretim ve menü önizlemesi (3-6 gün).

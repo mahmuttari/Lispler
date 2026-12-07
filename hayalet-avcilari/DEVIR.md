@@ -1,5 +1,50 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 8 Aralık 2026 (yerel, 1. bilgisayar) — WGL1 WebGL çizici, ATL1 avcı atlası, SRV1-3 sunucu prototipi (hepsi bayrak arkasında, KAPALI)
+
+- Kullanıcı (7 Aralık): "Doğrudan WebGL ve atlasa başla, orkestrasyonu Fable yapsın, profesyonel bir çözüm olsun sunucu da alalım";
+  sonra "4 adet evren ve 3 adet nvidia api'leri de kullan", "yerelde kuracağın sınayıcıları kullanarak tasarruf sağla".
+  Yol haritası ve sayılar: **PERFORMANS-PLANI.md** (§6-§9). Canlıda hiçbir bayrak açılmadı; varsayılan davranış aynı.
+- **WGL1** (`www/gl-tuval.js`, 1429 satır; game.js setupCanvas/glTuvalDus/resizeCanvas/gameLoop; index.html satır içi yükleyici):
+  Canvas 2D uyumlu WebGL2 cephesi. Bayrak `?webgl=1` (yazılım GL ise 2D'de kalır), `?webgl=zorla`, localStorage
+  `hayaletAvcilariWebgl`; `?webgl=0` ezer. Bayrak kapalıyken betik indirilmez, `game.ctx` gerçek 2D bağlamdır. Yerli: drawImage,
+  dikdörtgen, daire/elips, çokgen, çizgi, desen, degrade, metin (doku önbelleği), 4 karışım kipi, dikdörtgen clip. Geri kalan her
+  şey sıra korumalı 2D katmandan geçer (kirli dikdörtgen dokuya yüklenir). Bağlam kaybında geri gelir ya da tuvali değiştirip 2D'ye
+  düşer. Oyunda kare başı ≈ 170-200 dörtgen, 44-63 çizim çağrısı, yedek işlem 0,3-0,5.
+  Sınama: wgl1 36/36 (birim eşdeğerlik), wgl2 10/10 (aynı oyun durumu 2D ve GL: piksellerin %99,7-99,98'i ±8 içinde), wgl3 35/35.
+  Ölçüm (`node araclar/wgl_olc.mjs --kip gpu|s2d|yazilim --cpu 4 --webgl zorla`; Intel UHD 630, 🤖 40 sn): 2D yazılımda + GL
+  donanımda (s2d) tablet CPU 4× 5,4 → 50,6 kare/sn, 6× 3,2 → 12,7; telefon 4× 12,7 → 62,9. İkisi de donanımda 1,2-1,3× (telefon
+  6×'da GL daha kötü: 14,3 → 12,4). Her şey yazılımda 1,3-1,9×. GERÇEK ZAYIF TABLETTE DENENMEDİ.
+- **Tanılama (bayraksız, canlıda etkin):** gl2-denetim.js `window.GL2_BILGI`; kayit.js oturumda bir kez "ekran kartı: …, yazılım GL:
+  evet/hayır, çizici: 2d|webgl" yazar. Sıradaki saha denemesinde `node araclar/kayit_oku.mjs --ara "ekran kartı"` ile tabletlerin
+  gerçek GPU'su var mı görülür: WebGL kazancı buna bağlı.
+- **ATL1** (`araclar/avci_atlas.mjs` + `avci_atlas_paketle.py`, `www/avci-atlas.js`, uc-avci.js atlas dalları, `www/gorsel/atlas/`
+  5,13 MiB: kinkin 9 silah + bot): bayrak `?atlas=1` / localStorage `hayaletAvcilariAtlas`; kapalıyken dizin ve sayfalar istenmez.
+  İki katman (silahsız gövde + gövde derinlik maskeli silah), aynı kamera; atlası olmayan durum canlı pişirmeye düşer. Açıkken
+  oyunda pişirme 0, three.js çizicisi kurulmaz (menü önizlemesi ve HUD simgesi hâlâ kurar). atl1 24/24 (272 örnek kare, canlıyla
+  fark: >40 seviye piksel en çok %5,2, ateş karelerinde %12,4; WebP q85 + tepme sınıfı yaklaşıklığı).
+  **Plandaki "≈13 MB, paket −24 MB" hesabı TUTMADI:** silah katmanı modele bağlı (model × silah 0,23-0,4 MB). 37 model × 9 silah
+  ≈ 155 MB; yalnız imza silah ≈ 57 MB. 20 MB kuralı yüzünden öteki avcılar ÜRETİLMEDİ (kullanıcı kararı, PERFORMANS-PLANI §7).
+- **SRV1-3** (yalnız yeni dosyalar; oyun ve Firebase yolu değişmedi): `www/cekirdek/` (rng, sabit-adim, protokol, dunya, aradeger;
+  DOM'suz, tohumlu; index.html yüklemez), `sunucu/` (oda.js sağlayıcıdan bağımsız, node-sunucu.mjs `ws@8`, cf/ Durable Object
+  iskeleti, deneme/istemci.html). `node sunucu/node-sunucu.mjs --port 8787` (`cd sunucu && npm install` gerekir).
+  srv1 25/25 (iki sekme aynı odada; A'nın girdisi B'de ortanca 100-134 ms; kötü ağda sapma ≤ 19 px; hız hilesi sınırlanır),
+  srv2 24/24 (oyuncu 192, mermi 480 px/sn ve 29 sabit game.js ile aynı; 60/30/20 Hz'de aynı yol), srv3 3/3 (bozuk ileti).
+  İkili durum 332 B (bugünkü JSON ≈ 2,2 KB); akış ≈ 3,2 KB/sn istemci başına (bugün ≈ 18-22 KB/sn).
+  Cloudflare iskeleti GERÇEK ortamda (wrangler dev) DENENMEDİ; wrangler kurulmadı; hiçbir hesaba girilmedi.
+- Sunucu önerisi (resmi fiyat sayfaları 7 Aralık 2026'da okundu): Cloudflare Workers Paid 5 $/ay + Durable Objects; 100 / 1.000 /
+  10.000 oda-saat ≈ 5,1 / 7,6 / 78 $. Yedek: Fly.io fra (≈ 3,7 $/ay), Hetzner CPX02 (5,49 €). Satın alma kullanıcıda.
+- Kurulum: yalnız `ws@8` (sunucu/node_modules, git dışı). İndirme yok.
+- İşçiler (8 Aralık, tek tur, 7 çağrı): EVREN-1 srv3 sınamasını yazdı (bir satır düzeltmeyle kabul, 3/3); EVREN-2/3/4 ve NVIDIA-1
+  boş döndü; NVIDIA-2 (gl-tuval) ve NVIDIA-3 (oda + protokol) inceleme bulguları kaynakta doğrulanınca yanlış çıktı (reddedildi).
+  Asıl kod üç Sonnet alt ajanından; doğrulama yerelde (Playwright + Chrome, yerel Node sunucusu), bulut/cihaz harcanmadı.
+- Eski sınamalar (bayrak kapalı): gpu1, gpu2, ony1, ony2 (kaynak deseni glOzeti'ye uyarlandı) ve alt ajanların koştukları geçti;
+  pis1 temiz 7a9400a1'de de düşüyor (makine hızına bağlı eski ölçüm kolu), ksl1/adm1 yük altında dengesiz.
+- Kullanıcı kararları: (1) `webgl` bayrağını canlıda açmak (önce tanılama satırıyla saha denemesi önerilir); (2) atlas kapsamı /
+  boyutu; (3) Cloudflare Workers Paid; (4) sabit adımın denge etkileri (PERFORMANS-PLANI §8: kareTempoDt kırpması vb.).
+- Sırada: saha denemesi (tanılama + `?webgl=1`); önbellek tuvallerinin çift kopyası (tuval + doku ≈ +137 MB) için "GL'ye teslim
+  et, tuvali bırak"; `wrangler dev` denemesi; S0-S1 bütünleştirme (ağ katmanı, oyuncu hareketi çekirdekte).
+
 ## 7 Aralık 2026 gece (yerel, 1. bilgisayar) — ONY1, ONY2: çevrimiçi deneme kayıtları, performans planı (yalnız web)
 
 - Kullanıcı: "Online oyun denemesinde bulunduk. Kayıtlarını incele. Brawl Stars en dandik telefonda bile akıcı oynuyor. Biz neden

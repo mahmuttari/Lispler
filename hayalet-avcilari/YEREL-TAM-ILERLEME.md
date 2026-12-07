@@ -222,6 +222,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] GRI3 (7 Aralık 2026, yalnız web): oyundaki marketin "▶ Oyuna dön" düğmesi sol üstte.
 - [x] KLK1 (7 Aralık 2026, yalnız web, kullanıcı onaylı): kalkan totemi emilen vuruşta 1,2 sn koruma — hasar gerçekten yarıya / üçte bire; test/klk1.test.mjs.
 - [x] SLS5 (7 Aralık 2026, yalnız web): altın toplama sesi 0,85 → 0,45; test/sls5.test.mjs.
+- [x] MRK2 (7 Aralık 2026, yalnız web): 57 ülke/tema market binası (ChatGPT/Codex), vitrinde silah-bomba-iksir; test/mrk2.test.mjs.
 
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):

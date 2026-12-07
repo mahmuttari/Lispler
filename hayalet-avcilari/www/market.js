@@ -8,13 +8,26 @@
    - Tek kişilikte oyun duraklar. Çevrimiçinde oyun durmaz; marketteyken avcı hedeflenmez ve hasar almaz.
    - Alınan geliştirme o anki oyuna da yansır (fark kadar), alınan silah kuşanılınca hemen kullanılır, cephane çubuğu yenilenir.
    - Market tekrar tekrar girilebilir: çıkınca kapıdan uzaklaşıp dönmek gerekir.
-   Mevcut kodu değiştirmez: yolculukEvKur, _evGuncelle, evCiz, goToMenu, endGame, quitToMenu, startGame sarılır. */
+   Mevcut kodu değiştirmez: yolculukEvKur, _evGuncelle, evCiz, goToMenu, endGame, quitToMenu, startGame sarılır.
+   MRK2: market binası her ülkeye / klasik temaya özel ChatGPT resmi ("pr-market-<kod>"); resim yoksa evin üstüne tabela (eski görünüm). */
 (function () {
   "use strict";
   const MARKET = { aralik: 3 };
   window.MARKET = MARKET;
   const marketBolumu = (n) => Number.isFinite(n) && n > 0 && n % MARKET.aralik === 0;
   window.marketBolumu = marketBolumu;
+  // MRK2: ülkeye / klasik temaya özel market binası (ChatGPT, gorsel/CHATGPT-ISTEMI-MARKET.md): "pr-market-<ülke kodu | temaN>"
+  function marketAnahtari() {
+    try { const u = typeof turUlkesi === "function" ? turUlkesi() : null; if (u && u.kod) return u.kod; } catch (_) {}
+    return "tema" + ((((game.level || 1) - 1) % 6 + 6) % 6 + 1);
+  }
+  window.marketAnahtari = marketAnahtari;
+  // Bina kutusu (dünya): evin yüksekliğinin 1,15 katı, tabanı evin tabanında; resmin alt-ortadaki kapısı evin kapı noktasıyla aynı x'te
+  function marketKutu(ev, resim) {
+    const h = ev.h * 1.15, w = h * resim.width / resim.height;
+    return { x: ev.kapi.x - w / 2, y: ev.y + ev.h - h, w, h };
+  }
+  window.marketKutu = marketKutu;
 
   let acik = false, emanet = 0, acilisPara = 0, eskiStat = null, eskiKarakter = null, koruma = 0;
   const kaydet = (m) => { try { if (window.oyunKaydi) window.oyunKaydi.yaz("süreç", m); } catch (_) {} };
@@ -30,7 +43,7 @@
   // ---------- ev → market ----------
   sar("yolculukEvKur", function (eski, a) {
     const r = eski.apply(this, a);
-    if (game.ev && marketBolumu(game.level)) { game.ev.market = true; game.ev._marketIpucu = false; game.ev._marketBekle = false; }
+    if (game.ev && marketBolumu(game.level)) { game.ev.market = true; game.ev._marketIpucu = false; game.ev._marketBekle = false; game.ev.marketK = marketAnahtari(); }
     return r;
   });
 
@@ -48,22 +61,59 @@
     marketAc();
   });
 
-  // Tabela: evin çatısının üstünde (dünya koordinatı; evCiz kamerayla kaydırılmış bağlamda çizer)
+  // Çizim: market binası resmi varsa evin yerine o (gölge, kapı parıltısı, bekleme halkası, tabela); yoksa ev + tabela (MRK1)
   sar("evCiz", function (eski, a) {
-    eski.apply(this, a);
-    const ev = game.ev, ctx = a[0], kip = a[1], cam = a[2], W = a[3], H = a[4], simdi = a[6];
-    if (!ev || !ev.market || kip !== "on") return;
+    const ev = game.ev, ctx = a[0], kip = a[1], cam = a[2], W = a[3], H = a[4], Z = a[5], simdi = a[6];
+    const resim = ev && ev.market && typeof gorsel === "function" ? gorsel("pr-market-" + (ev.marketK || marketAnahtari())) : null;
+    if (!resim) { eski.apply(this, a); if (ev && ev.market && kip === "on") tabela(ctx, ev, cam, W, H, simdi, null); return; }
+    const k = marketKutu(ev, resim);
+    if (k.x + k.w < cam.x || k.x > cam.x + W || k.y + k.h < cam.y || k.y > cam.y + H) return;
+    const alt = ev.y + ev.h * 0.92;
+    const on = Z ? Z.onKutu(k.x, k.y, k.w, k.h, alt) : false;
+    if (kip === "arka" && on) return;
+    if (kip === "on" && !on) { tabela(ctx, ev, cam, W, H, simdi, k); return; }
+    const eskiA = ctx.globalAlpha;
+    if (on) { const al = Z.alfa(ev, k.x, k.y, k.w, k.h); if (al !== 1) ctx.globalAlpha = eskiA * al; }
+    const az = typeof aeAzHareket === "function" && aeAzHareket();
+    ctx.save();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
+    ctx.beginPath(); ctx.ellipse(ev.kapi.x, alt - 2, k.w * 0.46, ev.h * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.drawImage(resim, k.x, k.y, k.w, k.h);
+    // kapı parıltısı ve bekleme halkası (evCiz'deki gibi; kapı resmin alt ortasında)
+    const cx = ev.kapi.x, cy = k.y + k.h * 0.8, r = k.w * 0.17;
+    const nabiz = az ? 0.5 : 0.5 + 0.5 * Math.sin((simdi / 2000) * Math.PI * 2 + ev.x * 0.01);
+    ctx.save();
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, `rgba(253, 224, 71, ${0.18 + 0.22 * nabiz})`); g.addColorStop(1, "rgba(253, 224, 71, 0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    if (ev.ilerleme > 0) {
+      const f = Math.min(1, ev.ilerleme / SANDIK.evBekleme), hr = Math.max(18, k.w * 0.1);
+      ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.35)"; ctx.beginPath(); ctx.arc(cx, cy, hr, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#fde047"; ctx.beginPath(); ctx.arc(cx, cy, hr, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.globalAlpha = eskiA;
+    if (kip === "on") tabela(ctx, ev, cam, W, H, simdi, k);
+  });
+
+  // Tabela "🛒 MARKET": binanın (resim varsa) çatısının üstünde, yoksa evin kapısının üstünde; ekranın üstünden taşmaz
+  function tabela(ctx, ev, cam, W, H, simdi, k) {
     if (ev.x + ev.w < cam.x || ev.x > cam.x + W || ev.y + ev.h < cam.y || ev.y > cam.y + H) return;
-    const yazi = t("🛒 MARKET"), cx = ev.x + ev.w / 2;
+    const yazi = t("🛒 MARKET"), cx = k ? ev.kapi.x : ev.x + ev.w / 2;
     const az = typeof aeAzHareket === "function" && aeAzHareket();
     const salla = az ? 0 : Math.sin((simdi || 0) / 380) * 2.5;
     ctx.save();
     ctx.font = "bold 20px system-ui, sans-serif";
     const gw = Math.max(110, ctx.measureText(yazi).width + 28), gh = 34, x = cx - gw / 2;
-    // kapının hemen üstünde, cephede; ev ekranın üstünden taşıyorsa tabela görünür alana iner (kapıyı örtmeden)
-    const tab = SANDIK.evler[ev.k], kapiUst = tab && tab.kapiYer ? ev.y + tab.kapiYer[1] * ev.h : ev.y + ev.h * 0.45;
-    let y = Math.max(kapiUst - gh - 6, ev.y + 4);
-    y = Math.min(Math.max(y, cam.y + 56), kapiUst - gh * 0.4) + salla;
+    let y;
+    if (k) y = Math.min(Math.max(k.y - gh * 0.6, cam.y + 56), k.y + k.h * 0.55) + salla;
+    else {
+      const tab = SANDIK.evler[ev.k], kapiUst = tab && tab.kapiYer ? ev.y + tab.kapiYer[1] * ev.h : ev.y + ev.h * 0.45;
+      y = Math.max(kapiUst - gh - 6, ev.y + 4);
+      y = Math.min(Math.max(y, cam.y + 56), kapiUst - gh * 0.4) + salla;
+    }
     ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
     const kutu = (kx, ky) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(kx, ky, gw, gh, 10); else ctx.rect(kx, ky, gw, gh); };
     kutu(x + 3, y + 4); ctx.fill();
@@ -72,7 +122,7 @@
     ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(yazi, cx, y + gh / 2 + 1);
     ctx.restore();
-  });
+  }
 
   // ---------- mağaza penceresi ----------
   function ekranHazirla() {

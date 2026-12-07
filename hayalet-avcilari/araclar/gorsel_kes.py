@@ -689,7 +689,7 @@ def kes():
             hucre.save(os.path.join(CIKTI, f'{anahtar}.webp'), 'WEBP', quality=88, method=6)
             liste[anahtar] = [hucre.width, hucre.height]
         print(f'✓ {pafta} (boss: {", ".join(hucreler.values())})')
-    with open(os.path.join(CIKTI, 'liste.js'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(CIKTI, 'liste.js'), 'w', encoding='utf-8', newline=chr(10)) as f:  # MRK2: Windows'ta da LF
         f.write('// Üretilen dosya: araclar/gorsel_kes.py. Elle düzenleme.\n')
         f.write('// ChatGPT paftalarından kesilen görseller: anahtar → [genişlik, yükseklik] (px)\n')
         f.write('const GORSEL_LISTESI = ' + json.dumps(liste, ensure_ascii=False, indent=0, sort_keys=True).replace('\n', ' ') + ';\n')
@@ -2118,6 +2118,7 @@ def ek_kes():
     atis_paftalari(liste)
     kayan_paftalari(liste)
     super_paftalari(liste)  # SLH3
+    market_paftalari(liste)  # MRK2
     donati_paftalari(liste, donati)
     patlama_paftalari(liste)
     arac_paftalari(liste)
@@ -2148,7 +2149,7 @@ def ek_kes():
             liste[anahtar] = [768, 1152]
             print(f'✓ {pafta} (arka plan: {anahtar})')
     govde.update(ANIM_GOVDE)
-    with open(os.path.join(CIKTI, 'liste.js'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(CIKTI, 'liste.js'), 'w', encoding='utf-8', newline=chr(10)) as f:  # MRK2: Windows'ta da LF
         f.write('// Üretilen dosya: araclar/gorsel_kes.py. Elle düzenleme.\n')
         f.write('// ChatGPT paftalarından kesilen görseller: anahtar → [genişlik, yükseklik] (px)\n')
         f.write('const GORSEL_LISTESI = ' + json.dumps(liste, ensure_ascii=False, indent=0, sort_keys=True).replace('\n', ' ') + ';\n')
@@ -2356,6 +2357,34 @@ def super_paftalari(liste):
     global HAMATIS, ATIS_PAFTALAR
     eski = (HAMATIS, ATIS_PAFTALAR)
     HAMATIS, ATIS_PAFTALAR = HAMSUPER, SUPER_PAFTALAR
+    try:
+        atis_paftalari(liste)
+    finally:
+        HAMATIS, ATIS_PAFTALAR = eski
+
+
+# Oyun içi market binaları (MRK2; gorsel/CHATGPT-ISTEMI-MARKET.md, üretici araclar/market_istem.py): MK01-MK10, 3 sütun × 2 satır,
+# her hücrede bir ülkeye / klasik temaya özel bina (MK10'da 3). Aynı hücre kesicisi (atis_paftalari) kullanılır; en büyük kenar 320 px.
+HAMMARKET = os.path.join(KOK, 'gorsel', 'hammarket')
+
+
+def _market_tablosu():
+    import importlib.util
+    yol = os.path.join(KOK, 'araclar', 'market_istem.py')
+    sp = importlib.util.spec_from_file_location('market_istem', yol); mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod)
+    tablo = {}
+    for n in range(0, len(mod.M), 6):
+        tablo[f'MK{n // 6 + 1:02d}'] = {(i // 3, i % 3): (f'pr-market-{m[0]}', 320) for i, m in enumerate(mod.M[n:n + 6])}
+    return tablo
+
+
+MARKET_PAFTALAR = _market_tablosu()
+
+
+def market_paftalari(liste):
+    global HAMATIS, ATIS_PAFTALAR
+    eski = (HAMATIS, ATIS_PAFTALAR)
+    HAMATIS, ATIS_PAFTALAR = HAMMARKET, MARKET_PAFTALAR
     try:
         atis_paftalari(liste)
     finally:

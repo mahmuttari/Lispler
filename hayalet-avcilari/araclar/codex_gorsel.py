@@ -4,8 +4,12 @@
 #   python3 hayalet-avcilari/araclar/codex_gorsel.py Z24 Z26 ...
 # Çalışma klasörü: CODEX_GORSEL_KLASOR (varsayılan /tmp/codex-gorsel). Codex "tuzak" gibi sözcükleri işlevsel tasarım sanıp
 # reddedebilir; istemin çocuk oyunu için 2B sprite çizimi olduğu baştaki yönergede açıkça yazılı.
-import re, subprocess, sys, os, shutil
+import re, subprocess, sys, os, shutil, time, glob
 from PIL import Image
+# MRK2 (7 Aralık 2026, Windows): Codex'in Windows korumalı alanı kabuk komutlarını reddediyor. CODEX_HOME verilince (ChatGPT girişli
+# ayrı ayar klasörü, ör. ~/.codex-chatgpt) Codex yalnız görseli üretir (-s read-only, kabuk yok); dosya CODEX_HOME/generated_images'tan
+# alınır ve istenen boyuta (CODEX_BOYUT, varsayılan 1536x1024) ölçeklenir.
+KAYIT = os.environ.get('CODEX_HOME', '')
 K = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # hayalet-avcilari/ (kapsayıcıya göre değişir)
 G = f'{K}/gorsel'; W = f'{K}/www/gorsel'
 D = os.environ.get('CODEX_GORSEL_KLASOR', '/tmp/codex-gorsel'); os.makedirs(D, exist_ok=True)
@@ -49,14 +53,25 @@ for kod in sys.argv[1:]:
           f"Output size {os.environ.get('CODEX_BOYUT', '1536x1024 (landscape)')}, PNG{' with a transparent background' if saydam else ', fully opaque'}. "
           + ("The background must be FULLY transparent (alpha 0) everywhere outside the objects: no white, grey or misty backdrop, "
              "no haze, no glow box, no vignette. " if saydam else "")
-          + f"Save the generated image file as ./{kod}.png "
-          "in the current directory (copy it from wherever the tool saves it). Do not write any other files. When done, print the saved path.\n\n")
-    open(f'{D}/istem-{kod}.txt', 'w').write(on + istem)
-    args = ['codex', 'exec', '--skip-git-repo-check', '-s', 'workspace-write', '-C', D]
+          + (f"Save the generated image file as ./{kod}.png "
+             "in the current directory (copy it from wherever the tool saves it). Do not write any other files. When done, print the saved path.\n\n"
+             if not KAYIT else "Do NOT run any shell commands and do not write any files yourself: just generate the image once and then say done.\n\n"))
+    open(f'{D}/istem-{kod}.txt', 'w', encoding='utf-8').write(on + istem)
+    args = [shutil.which('codex') or 'codex', 'exec',  # MRK2: Windows'ta npm kısayolu codex.cmd (which ile bulunur)
+            '--skip-git-repo-check', '-s', 'read-only' if KAYIT else 'workspace-write', '-C', D]
     for r in refs[:int(os.environ.get('CODEX_EK_SINIR', '10'))]: args += ['--image', r]
     args.append('-')
-    with open(f'{D}/istem-{kod}.txt') as fi, open(f'{D}/codex-{kod}.log', 'w') as fo:
+    if os.path.exists(f'{D}/{kod}.png'): os.remove(f'{D}/{kod}.png')  # MRK2: eski dosya "TAMAM" diye yanlış rapor edilmesin
+    bas_zaman = time.time()
+    with open(f'{D}/istem-{kod}.txt', encoding='utf-8') as fi, open(f'{D}/codex-{kod}.log', 'w', encoding='utf-8') as fo:
         subprocess.run(args, stdin=fi, stdout=fo, stderr=subprocess.STDOUT, timeout=1200)
+    if KAYIT:  # MRK2: üretilen resim CODEX_HOME/generated_images'tan alınır, istenen boyuta getirilir
+        yeni = [f for f in glob.glob(os.path.join(KAYIT, 'generated_images', '*', '*.png')) if os.path.getmtime(f) >= bas_zaman - 1]
+        if yeni:
+            im = Image.open(max(yeni, key=os.path.getmtime)).convert('RGBA')
+            bw, bh = (int(v) for v in re.findall(r'\d+', os.environ.get('CODEX_BOYUT', '1536x1024'))[:2])
+            if im.size != (bw, bh): im = im.resize((bw, bh), Image.LANCZOS)
+            im.save(f'{D}/{kod}.png')
     ok = os.path.exists(f'{D}/{kod}.png')
     print(kod, 'TAMAM' if ok else 'YOK', len(refs), 'ek', 'saydam' if saydam else 'opak', flush=True)
     if ok: shutil.copy(f'{D}/{kod}.png', f'{CIKIS}/{kod}.png')

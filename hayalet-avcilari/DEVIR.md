@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 7 Aralık 2026 (yerel, 2. bilgisayar) — MRK2: her ülkeye ve temaya özel market binaları (yalnız web)
+
+- Kullanıcı: "market yapılarını chatgpt ile her ülkeye özel üret markette silahlar bombalar vs görünür görkemli bir görünüm olsun". Orkestrasyon Fable alt ajanı, üretim Codex CLI (ChatGPT girişi, CODEX_HOME=~/.codex-chatgpt; ~/.codex'e dokunulmadı).
+- 57 bina (6 tema + 51 Dünya Turu ülkesi): araclar/market_istem.py → gorsel/CHATGPT-ISTEMI-MARKET.md (MK01–MK10), ham paftalar gorsel/hammarket/, kesilmiş www/gorsel/pr-market-<anahtar>.webp (toplam 2,8 MB), liste.js'e eklendi (LF).
+- market.js: marketAnahtari() (turUlkesi().kod veya temaN), marketKutu(); binada vitrin (oyuncak blaster, bomba, roket, iksir, altın), kapı ışığı, 🛒 MARKET tabelası; resim yoksa eski ev + tabela yedeği.
+- codex_gorsel.py Windows'a uyarlandı (shutil.which, -s read-only, generated_images'tan alma, eski dosya tuzağı silinerek giderildi). gorsel_kes.py --ek MK… destekler.
+- test/mrk2.test.mjs 8/8, mrk1 6/6.
+
 ## 7 Aralık 2026 (yerel, 2. bilgisayar) — KLK1 kalkan totemi, SLS5 altın sesi (yalnız web)
 
 - KLK1 (kullanıcı: "kalkan totemi işe yaramıyor sanırım kontrol edelim"; onay: "Evet, 1,2 sn yap"): totem.js totemHasarSoger emilen vuruşta koruma 0,6 → 1,2 sn (normal vuruşla aynı). Ölçüm (6 hayalet, 17 sn, avcı aurada sabit): önce totemsiz 13 / kalkan sv1 8 can (%38); şimdi sv1 yarıya, sv3+ üçte bire. Aura avcıyı izlemez (dikildiği yerde 140 px) ve çevrimiçinde yalnız dikeni korur — tasarım, değişmedi. test/klk1.test.mjs; tot1-3 geçti.

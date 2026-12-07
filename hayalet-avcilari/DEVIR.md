@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 7 Aralık 2026 (yerel, 2. bilgisayar) — GRI1: Geri düğmesi sol üstte (yalnız web)
+
+Kullanıcı: "geri tuşu altta kalıyor ekranlarda girdiğin yerden çıkamıyorsun sol üste koy".
+- style.css sonuna GRI1 kuralı: `.menu-content > .btn-geri[data-ui-simge="ui-geri"]` ve `.welcome-content > …` sabit (fixed), sol üst (güvenli alan payıyla; sağdan sola dillerde sağ üst), içerik `:has()` ile 66 px aşağı iner, başlık çakışmaz. Kaydırınca yerinde kalır.
+- ⏸ menüsü, oyun sonu, oda ve küçük pencerelerdeki (dil, davet, onay) btn-geri düğmeleri değişmedi; market açıkken mağazanın Geri'si zaten gizli.
+- Hesap ekranının panel ölçekleme açılışı (akiModalGir, transform) sabit düğmeyi 160 ms kaydırdığı için orada yalnız solma (gri1Solma).
+- Sınama: test/gri1.test.mjs (11 ekran, sağdan sola, yatay telefon, kaydırma, tıklama). Play'e gönderilmedi.
+
 ## 7 Aralık 2026 (yerel, 2. bilgisayar) — 3.29.0 (76) YAYINLANDI
 - Kullanıcının açık onayıyla ("devam eden işi bozma play de de yayınla"), yerel tam sınamadan sonra: play-hayalet koşusu 47725064930,
   AAB 76 (derleme 47709587862, commit e1819fe, 136,4 MB), üretim 3.28.3 (75) → 3.29.0 (76) completed (%100), düzenleme onaylandı.

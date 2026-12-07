@@ -3584,3 +3584,20 @@ html body.dd-guc-sol .buf { flex-direction: row; }
 #screen-shop.market-acik .btn-geri,
 #screen-shop.market-acik .shop-tabs .tab-btn:nth-child(2),
 #screen-shop.market-acik .shop-tabs .tab-btn:nth-child(5) { display: none; }
+
+/* GRI1: ekranlardaki "⬅ Geri" en altta kalıyordu (uzun ekranlarda kaydırmadan çıkılamıyordu) — artık sol üstte sabit.
+   Kullanıcı (7 Aralık 2026): "geri tuşu altta kalıyor ekranlarda girdiğin yerden çıkamıyorsun sol üste koy".
+   Yalnız ekranların çıkış düğmesi (ui-geri); ⏸ menüsü ve küçük pencerelerdeki düğmeler yerinde kalır. Sağdan sola dillerde sağ üst. */
+.menu-content > .btn-geri[data-ui-simge="ui-geri"],
+.welcome-content > .btn-geri[data-ui-simge="ui-geri"] {
+  position: fixed; z-index: 30; margin: 0; width: auto; max-width: none;
+  top: calc(10px + var(--ust)); inset-inline-start: calc(10px + var(--sol)); inset-inline-end: auto;
+  min-height: 46px; padding: 0 16px; font-size: 16px;
+}
+html[dir="rtl"] .menu-content > .btn-geri[data-ui-simge="ui-geri"],
+html[dir="rtl"] .welcome-content > .btn-geri[data-ui-simge="ui-geri"] { inset-inline-start: calc(10px + var(--sag)); }
+.menu-content:has(> .btn-geri[data-ui-simge="ui-geri"]),
+.welcome-content:has(> .btn-geri[data-ui-simge="ui-geri"]) { padding-top: calc(66px + var(--ust)); }
+/* Hesap ekranının panel açılış ölçeklemesi sabit Geri'yi 160 ms kaydırıyordu (dönüşüm sabit konumu bozar): burada yalnız solma */
+#screen-account.active .menu-content { animation-name: gri1Solma; }
+@keyframes gri1Solma { from { opacity: 0; } to { opacity: 1; } }

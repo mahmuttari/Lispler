@@ -11737,6 +11737,11 @@ function init() {
   document.addEventListener("touchmove", (e) => {
     if (e.touches.length > 1) e.preventDefault();
   }, { passive: false });
+  // BSL1: BAŞLA'ya oyun hazır olmadan dokunulduysa (index.html baslaTikla) şimdi bir kez devam et
+  if (window.__baslaBekliyor) {
+    window.__baslaBekliyor = false;
+    welcomeContinue();
+  }
 }
 
 // ====== GOOGLE SIGN-IN ======

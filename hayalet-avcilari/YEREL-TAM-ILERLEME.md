@@ -32,6 +32,10 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   bas2 makine boşken 8/8 (soğuk 41 ms, ılık 48 ms; tam sınamada yük altında düşmüştü). Sırada: timsahın ilk 3D pişirmesi (~80 ms, CPU 4×), menüde ilk karakter önizlemesi
   (drawCharacter ~150 ms), 3D pişirmede GPU geri okuması. Gerçek Android cihazda ölçüm
   yapılamadı (USB cihaz yok).
+- [~] A5 ONY1/ONY2 (7 Aralık 2026 gece; çevrimiçi deneme kayıtları, PERFORMANS-PLANI.md): tabletlerde 4–8 kare/sn'nin nedeni tam
+  çözünürlükte işlemci boyaması → ONY2 çözünürlük koruması çizim kodu yavaşken de düşer (benzetimde 9,4 → 27,6 kare/sn; gerçek
+  cihazda doğrulanmadı, sonraki denemenin kayıtlarına "çöz/çizim" yazılır). ONY1 avcı duruşları yüklemede pişer (oyunun ilk 6
+  sn'sinde pişirme 527 → 0; CPU 6× 250 ms üstü kare 44 → 24). test/ony1 12/12, ony2 18/18. Açık: A2/A3 (plan), B/C/D [K].
 - [x] A2 Çevrimiçi akıcılık — ara değerleme ve titreşim tamponu kodda VAR (`akisGeldi`, `akisGecikme`, `aradegerle`, `ARA_GECIKME_MS`);
   oynak ağ/gecikme/kesinti benzetimleri `cevrimici-akicilik` (21 madde) geçer. Ölçüm düzeltmesi: kamera titreme maddesi "düzenli kare"yi
   16,7 ms sabitle arıyordu; 144 Hz ekranlı bu makinede hiç kare bulunmuyordu → ortanca kare süresinden ölçülür (eşik değişmedi).
@@ -256,3 +260,4 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - 11178b6c AKS3: çevrimiçi akıcılık ölçümü (A2)
 - (bu commit) SNR1: dünya kenarı şeridi dilimlendi
 - VSE1: videodaki ses yığılması (deneme paketi CSP, sınırlı eski yedek, ortak son sınırlayıcı)
+- (bu commit) ONY1 + ONY2: yükleme pişirmesi, çizim kodu yavaşken çözünürlük koruması, PERFORMANS-PLANI.md

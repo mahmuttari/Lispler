@@ -1,5 +1,43 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 7 Aralık 2026 gece (yerel, 1. bilgisayar) — ONY1, ONY2: çevrimiçi deneme kayıtları, performans planı (yalnız web)
+
+- Kullanıcı: "Online oyun denemesinde bulunduk. Kayıtlarını incele. Brawl Stars en dandik telefonda bile akıcı oynuyor. Biz neden
+  hala donuyoruz? ... aynı mantıkla"; "ne gerekiyorsa kur, orkestrasyonu fable yapsın". Plan ve kanıt: **PERFORMANS-PLANI.md**.
+- Kurulum: Temurin JDK 21 `C:\dev\jdk21\jdk-21.0.13.1+2` (Firebase emülatörü için; sağlama doğrulandı; PATH'e eklenmedi,
+  `JAVA_HOME` ile kullanılır; indirilen zip `C:\dev\jdk21-indir`). firebase-tools girişi kullanıcı tarafından yapıldı.
+  `test/alti.test.mjs` bu makinede emülatörle 20 dk'da bitmedi (PID ile durduruldu); çevrimiçi yerel ölçüm yapılamadı.
+- Kayıtlar (`node araclar/kayit_oku.mjs --gun 1`, deneme 14:11–14:40, 3.29.0 Android): iki tablet (≈1300×750 dpr 1,5) tek
+  kişilikte de 4–8 kare/sn, uzun karelerde suçlu oyun döngüsünün kendisi (game.js kare işlevi ort. 113–145 ms); kurucu telefon
+  (Android 10, 360×702 dpr 3) ilk 90 sn 4–16 kare/sn, her bölüm başında 1,1–1,3 sn donma; konuklarda durum aralığı p95 300–900 ms,
+  en uzun 2,4–5,5 sn; iyi telefonda 58–72 kare/sn. Yani: (1) zayıf cihazda tam çözünürlükte işlemci boyaması, (2) sunucusuz
+  kurucu, (3) bölüm başı hazırlığın oyuna taşması. Müzik uyarısı (MN-2-tam.ogg) tek oturum, takılmayla ilişkisiz.
+- **ONY2** (game.js `cozKarar`, kayit.js): çözünürlük koruması çizim KODU yavaşken de düşer (aralık > 40 ms ve render ≥ aralığın
+  yarısı, 3 pencere); taban arka tampon dpr 0,75; çizim %15 kısalmadıysa geri alınır ve kilitlenir; tutunan kademe
+  `localStorage` `hayaletAvcilariCozKat`'ta 7 gün saklanır (o sürede yukarı denenmez). Kayıt özetinde "çöz K (G×Y), çizim N ms".
+  Benzetim (ana tuvale çizim 13 ns/piksel yavaşlatılır, 1333×747 dpr 1,5): çizim 106 → 37 ms, 9,4 → 27,6 kare/sn, kat 0,5.
+  Bu makinede (tuval ekran kartında) CPU 4×/6× ölçümlerinde devreye girmedi (yanlış tetikleme yok). test/ony2 18/18; gpu1 24, gpu2 32.
+  Bilinen sınır: kare aralığı ≥ 250 ms ise (4 kare/sn altı) koruma "duraklama" sayıp ölçmez (eski kural, dokunulmadı).
+- **ONY1** (uc-avci.js `yuklemePisir`, game.js `avciTamIsitAdim`, style.css `#ony1-yukleme`): parçalı bölüm kurulumunun son
+  adımı avcı ısınma kuyruğunu boşaltır (yeni oyun, sonraki bölüm, çevrimiçi konuk); ilerleme çubuğu 250 ms'den uzun sürerse;
+  süre sınırı tek kişilik 6 sn, çevrimiçi 2,5 sn (`ONY1`); eşzamanlı sarmalayıcılarda yok. Adımın süreleri `game._yukleOlcum`'a
+  katılmaz (ayrı: `ONY1.son.enUzunDilim`; soğuk pişirme bölünemeyen tek GL işidir, yazılım GL'de 0,5–0,7 sn). test/ony1 12/12:
+  oyunun ilk 6 saniyesinde pişirme 527 → 0; masaüstünde 410 duruş 0,5 sn.
+- Ölçüm (`araclar/takilma_olc.mjs`, 3 dk 🤖, 390×844 dpr 2; aynı makinede başka oturumlar da çalışıyordu, ±%15 oynar):
+  CPU 4×: 100 ms üstü oyun karesi 95 ve 87 (iki önce ölçümü) → 112 (iyileşme YOK; ölçüm oynaklığı içinde), pişirmeyle çakışan
+  uzun kare 19 ve 12 → 1, en uzun 895 ve 778 → 694 ms. Bu makinede uzun karelerin çoğu boyama kaynaklı; ONY1 onları değiştirmez.
+  CPU 6×: 100 ms üstü 363 → 308, 150 ms üstü 181 → 139, 250 ms üstü 44 → 24, uzun karelerin toplamı 64,2 → 50,2 sn,
+  ortalama kare 77 → 66 ms, pişirmeyle çakışan 41 → 23 (tek ölçüm; kesin sayılmamalı).
+  İz kaydı (CPU 4×, oyun içi 60 sn): 100 ms üstü ana iş parçacığı görevi yalnız 7 (850 ms); uzun karelerin %80'inde oyun betiği
+  kısa (boyama/ekran kartı). Oyun içinde 2 dk'da 167 resim ilk kez çiziliyor, 94 küçük kopya kuruluyor (plan A2).
+- Sınamalar: ony1, ony2, gpu1, gpu2, pis1, ksl1, kyt1, slh4, uc3k, oyn1, nbz1, don2, tak1, bsl1, gri1 geçti. Bu makinede
+  değişmemiş f17cee85'te de düşenler: bas2 (adım süresi eşiği + "düzen özeti" klasik L3), tak4 (b) (uzun görev eşiği), akc1
+  (CHROMIUM ortam değişkenini okumuyor). cevrimici* emülatör ister.
+- Kullanıcı kararları (uygulanmadı): B atlas (paket ≈ −24 MB, 4–6 gün), C sunucu (Cloudflare DO ≈ 5 $/ay, 2–3 hafta), D sabit
+  adım (denge doğrulaması). Play'e bir şey gönderilmedi; Firebase kuralları değişmedi.
+- Sırada (onay gerekmez): aynı cihazlarla yeniden deneme → kayıtlarda "çöz … çizim … ms" ve "yükleme pişirmesi" satırları;
+  plan A2 (ilk kullanım resimleri yüklemede), A3 (kurucunun bölüm geçişi), "kurucu en hızlı cihaz".
+
 ## 7 Aralık 2026 akşam (yerel, 1. bilgisayar) — BSL1, MRK3, canlı market denetimi; donma analizi (yalnız web)
 
 - Kullanıcı: "Hepsini yap. Ayrıca online oyun denemesinde bulunduk. Kayıtlarını incele. Brawl Stars en dandik telefonda bile akıcı oynuyor. Biz neden hala donuyoruz? Brawl Stars gibi biz de aynı mantıkla oyunu derleyelim."

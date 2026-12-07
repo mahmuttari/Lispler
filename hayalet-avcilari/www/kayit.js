@@ -202,6 +202,14 @@
     if (bos) { ag.bos++; halkaEkle(t, "b", 1); }
   }
   const yuzde = (a, p) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return Math.round(s[Math.min(s.length - 1, Math.floor(s.length * p))]); };
+  // ONY2: çözünürlük katı, arka tampon boyu ve son karenin çizim kodu süresi (yavaş cihazda darboğazın piksel mi kod mu olduğu)
+  function cozOzeti() {
+    try {
+      const c = typeof window.__cozunurluk === "function" ? window.__cozunurluk() : null;
+      if (!c || !c.tuval) return "";
+      return " · çöz " + c.kat + " (" + c.tuval[0] + "×" + c.tuval[1] + "), çizim " + Math.round(c.cizMs) + " ms";
+    } catch (_) { return ""; }
+  }
   function agOzeti() {
     if (typeof online === "undefined" || !online || !online.mode) return "";
     let m = " · ağ:";
@@ -234,7 +242,7 @@
     sonKare = document.hidden ? 0 : t;
     if (t - ozetBas >= OZET_MS) {
       if (kareSay > 30) {
-        yaz("kare", kareSay + " kare, 50 ms üstü " + a50 + ", 150 ms üstü " + a150 + ", en uzun " + Math.round(enUzun) + " ms, olağan " + taban.toFixed(1) + " ms, kasılma " + kasSay + agOzeti() + durum());
+        yaz("kare", kareSay + " kare, 50 ms üstü " + a50 + ", 150 ms üstü " + a150 + ", en uzun " + Math.round(enUzun) + " ms, olağan " + taban.toFixed(1) + " ms, kasılma " + kasSay + cozOzeti() + agOzeti() + durum());
         if (kasSay >= 3 || ag.sic >= 3) sorunIsaretle();
       }
       kareSay = a50 = a150 = enUzun = kasSay = kasYazi = 0; ozetBas = t; agSifir();

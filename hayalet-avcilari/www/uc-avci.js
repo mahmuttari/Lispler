@@ -1860,6 +1860,35 @@ function bostaPisir(son) {
   }
 }
 
+// ONY1 (7 Aralık 2026, kullanıcı: "Brawl Stars gibi": oyun ortasında pişirme olmasın). Bölümün parçalı kurulumunun son adımı
+// (game.js avciTamIsitAdim; oyun karesi henüz dönmüyor, ekranda yükleme göstergesi) ısınma kuyruğunu buradan boşaltır: çağrı
+// başına en çok butceMs pişirir, kalan duruş sayısını döndürür. Ölçüm (CPU 4x, 3 dk 🤖): oyun başında kuyrukta kalan 416 duruş
+// oyun boyunca boş zamanda pişiyordu (pişirme başına ana iş parçacığında GPU beklemeli 60-250 ms görev). Tahmin (pisirmeOlc)
+// beslenmez: yükleme pişirmeleri art arda ve soğuk olabilir, oyun içi bütçeyi oynatmasın. Önbellek sınırı ve tahliye aynıdır.
+let _yuklemeBakeSay = 0;
+function yuklemePisir(butceMs) {
+  if (!hazir || kapali) return 0;
+  const bas = performance.now();
+  while (_isinmaKuyruk.length) {
+    const g = _isinmaKuyruk[0];
+    const anahtar = anahtarYap(g.charKey, g.costumeIdx, g.gunKey, g.dir, g.poz, g.nisan, g.kare, g.boyut);
+    if (_onbellek.has(anahtar)) { _isinmaKuyruk.shift(); continue; }
+    if (performance.now() - bas >= butceMs) break;
+    // AKC1 ile aynı: iskelet kurulumu ve gölgelendirici derlemesi pişirmeden ayrı çağrılarda (tek adım uzamasın)
+    let soguk = -1;
+    try { soguk = isinmaSogukAdim(g); } catch (_) { soguk = -1; }
+    if (soguk >= 0) break;
+    _isinmaKuyruk.shift();
+    try {
+      const s = modelPise(g.charKey, g.costumeIdx, g.gunKey, g.dir, g.poz, g.kare, g.nisan, g.boyut, g.sRef, g.kk);
+      onbellekKoy(anahtar, s);
+      _isinmaBakeSay++;
+      _yuklemeBakeSay++;
+    } catch (_) { /* sessiz: pişmeyen duruşu oyun isteğe bağlı pişirir */ }
+  }
+  return _isinmaKuyruk.length;
+}
+
 function isinmaDongu() {
   if (!_isinmaKuyruk.length) { _isinmaCalisiyor = false; return; }
   _isinmaCalisiyor = true;
@@ -2344,9 +2373,10 @@ const api = {
     isinmaKalan: _isinmaKuyruk.length, isinmaCalisiyor: _isinmaCalisiyor,
     hafif: _hafif, hafifSeviye: _hafifSeviye, hafifAralik: HAFIF_ARALIK[_hafifSeviye],
     bostaBake: _bostaBakeSay, pisirmeTahmin: Math.round(_pisirmeTahminMs * 10) / 10,
-    oyunBake: _oyunBakeSay, isinmaBake: _isinmaBakeSay, tahliye: _tahliyeSay, gecersiz: _gecersizSay, onbellekSinir: onbellekSiniri(), kutuDuzelt: _kutuDuzeltSay }),
+    oyunBake: _oyunBakeSay, isinmaBake: _isinmaBakeSay, yuklemeBake: _yuklemeBakeSay, tahliye: _tahliyeSay, gecersiz: _gecersizSay, onbellekSinir: onbellekSiniri(), kutuDuzelt: _kutuDuzeltSay }),
   adimDevir,
   adimBilgi,
+  yuklemePisir,
   ulkeBotHazirla,
   ulkeBotNo,
   _test: {

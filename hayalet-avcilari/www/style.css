@@ -3614,3 +3614,11 @@ html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: aut
 /* Hesap ekranının panel açılış ölçeklemesi sabit Geri'yi 160 ms kaydırıyordu (dönüşüm sabit konumu bozar): burada yalnız solma */
 #screen-account.active .menu-content { animation-name: gri1Solma; }
 @keyframes gri1Solma { from { opacity: 0; } to { opacity: 1; } }
+
+/* ONY1: bölüm yüklenirken avcı duruşları pişerken ilerleme göstergesi (game.js ony1Goster) */
+#ony1-yukleme { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9000;
+  display: none; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(12, 14, 28, 0.82);
+  color: #fff; font-size: 18px; pointer-events: none; }
+#ony1-yukleme.acik { display: flex; }
+#ony1-yukleme .ony1-cubuk { display: block; width: 140px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+#ony1-yukleme .ony1-cubuk i { display: block; height: 100%; width: 0; border-radius: 999px; background: #ffd24a; }

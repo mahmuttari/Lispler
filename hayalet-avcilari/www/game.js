@@ -5503,6 +5503,7 @@ function* clientApplyLevelAdim(newLevel) {
   yenidenDog();
   yield;
   yield* ilkCizimIsitAdim(); // OYN1: görünür zemin parçaları, zemin deseni, 3D avcılar (uzak oyuncular dahil) önden
+  yield* avciTamIsitAdim(); // ONY1: kalan avcı duruşları da yükleme sırasında pişer (oyun ortasında pişirme olmasın)
   showToast(bolumBildirimi());
   // Çevrimiçi istemci: kutlama gördüyse yeni bölümde başlık kartı (perde yok)
   if (game.gec1 && game.gec1.istemci) {
@@ -7574,23 +7575,30 @@ function startGame(secenek) {
   while (!g.next().done);
 }
 let _yukleSayaci = 0;
+let _parcaliIcinde = false;
 // Üreteci kareler arasına dağıtır: her görev en çok ~10 ms + tek adım; bitince bitti() çağrılır
 function parcaliCalistir(gen, bitti) {
   const no = ++_yukleSayaci;
+  ONY1.icinde = false; // yarıda bırakılmış bir önceki yüklemenin bayrağı kalmasın
   const adim = () => {
     if (no !== _yukleSayaci) return; // yeni yükleme eskisinin yerini aldı
     const t0 = performance.now();
     const O = game._yukleOlcum || (game._yukleOlcum = { adim: 0, enUzunAdim: 0, enUzunGorev: 0 });
+    _parcaliIcinde = true; // ONY1: üreteç kareler arasına dağıtılıyor (eşzamanlı sarmalayıcılarda false: uzun adımlar atlanır)
     try {
       for (;;) {
         const ta = performance.now();
         const r = gen.next();
         const tb = performance.now();
-        O.adim++; if (tb - ta > O.enUzunAdim) O.enUzunAdim = tb - ta; // tanı: tek adımın en uzun süresi (ms)
-        if (r.done) { if (tb - t0 > O.enUzunGorev) O.enUzunGorev = tb - t0; game._yukle = false; if (bitti) bitti(); return; }
-        if (tb - t0 >= 10) { if (tb - t0 > O.enUzunGorev) O.enUzunGorev = tb - t0; break; }
+        // ONY1: avcı pişirme adımının süreleri bölüm kurulumunun ölçüsüne katılmaz (ayrı ölçülür: ONY1.son.enUzunDilim). Soğuk bir
+        // pişirme (modelin ilk çizimi: doku yükleme, gölgelendirici) bölünemeyen tek GL işidir; eskiden oyun sırasında oluyordu
+        const ony = ONY1.icinde;
+        O.adim++; if (!ony && tb - ta > O.enUzunAdim) O.enUzunAdim = tb - ta; // tanı: tek adımın en uzun süresi (ms)
+        if (r.done) { if (!ony && tb - t0 > O.enUzunGorev) O.enUzunGorev = tb - t0; game._yukle = false; _parcaliIcinde = false; if (bitti) bitti(); return; }
+        if (tb - t0 >= 10) { if (!ony && tb - t0 > O.enUzunGorev) O.enUzunGorev = tb - t0; break; }
       }
     } catch (e) { game._yukle = false; throw e; }
+    finally { _parcaliIcinde = false; }
     setTimeout(adim, 0);
   };
   setTimeout(adim, 0);
@@ -7710,6 +7718,7 @@ function* startGameAdim(secenek, parcali) {
   refreshInventoryButton();
   yield;
   yield* ilkCizimIsitAdim(); // TAK2: ilk oyun karesi senkron 3D pişirmesin
+  yield* avciTamIsitAdim(); // ONY1: kalan avcı duruşları da yükleme sırasında pişer (oyun ortasında pişirme olmasın)
   if (typeof sureliDugmeGuncelle === "function") sureliDugmeGuncelle(); // önceki oyunun süre halkası kalmasın
   // Dünya Turu'nda önce ülkenin tanıtım satırı; bot bildirimi okunabilsin diye sonra gelir
   if (game.dunyaTuru && !game.turOrtadan) showToast(bolumBildirimi());
@@ -7748,6 +7757,66 @@ function* startGameAdim(secenek, parcali) {
 // karelerde 50-110 ms betik, masaüstü yazılım GL'de tek karede 240 ms bot + 110 ms araç). Dünya Turu'nda bot her ülkede yeni
 // giysiyle yeni gruptur, yani her ülkenin başında bu oluyordu. Bölüm yüklenirken (perde arkasında, her biri ayrı karede) aynı
 // çizim yolu görünmeyen bir tuvale bir kez çalıştırılır: duruş önbelleğe girer, ilk oyun karesi hazır resmi basar.
+// ONY1 (7 Aralık 2026, kullanıcı: "Brawl Stars en dandik telefonda bile akıcı oynuyor. Biz neden hala donuyoruz? ... aynı
+// mantıkla"): oyun ortasında pişirme olmasın. Ölçüm (takilma_olc, CPU 4x, 3 dk 🤖, OYNA'ya menüde beklemeden basılır): oyun
+// başında 3D avcı ısınma kuyruğunda 416 duruş kalıyor ve oyun boyunca boş zamanda pişiyordu; her pişirme ana iş parçacığında GPU
+// beklemeli bir görevdir (uzun karelerin çoğunda oyun betiği kısa, yanında 60-250 ms'lik pişirme görevi). Bölümün parçalı
+// kurulumunun son adımı kuyruğu burada boşaltır (UcAvci.yuklemePisir): oyun karesi henüz dönmez, ekranda ilerleme çubuğu olur.
+// Süre sınırlıdır (ONY1.tavanMs; çevrimiçinde ONY1.tavanCevrimiciMs: konuk geç kalırsa avcısı kurucunun dünyasında savunmasız
+// bekler); sınır dolarsa kalan duruşlar eskisi gibi boş zamanda pişer. Eşzamanlı sarmalayıcılarda (startGame, nextLevel,
+// clientApplyLevel: sınamalar) hiçbir şey yapmaz. Oyun kuralı, rastgelelik ve ağ değişmez.
+const ONY1 = { tavanMs: 6000, tavanCevrimiciMs: 2500, dilimMs: 8, gostergeMs: 250, son: null, icinde: false };
+window.ONY1 = ONY1;
+let _ony1El = null, _ony1Zaman = 0, _ony1Bekci = 0;
+function ony1Goster(oran) {
+  _ony1Zaman = performance.now();
+  if (!_ony1El) {
+    _ony1El = document.createElement("div");
+    _ony1El.id = "ony1-yukleme";
+    _ony1El.setAttribute("aria-hidden", "true");
+    _ony1El.innerHTML = '<span class="ony1-kum">⏳</span><span class="ony1-cubuk"><i></i></span>';
+    document.body.appendChild(_ony1El);
+  }
+  _ony1El.classList.add("acik");
+  const i = _ony1El.querySelector("i");
+  if (i) i.style.width = Math.round(Math.max(0, Math.min(1, oran)) * 100) + "%";
+  // Yükleme yarıda bırakılırsa (yeni yükleme eskisinin yerini aldı) üreteç bir daha çağrılmaz: gösterge kendiliğinden kapanır
+  if (!_ony1Bekci) _ony1Bekci = setInterval(() => { if (performance.now() - _ony1Zaman > 600) ony1Gizle(); }, 200);
+}
+function ony1Gizle() {
+  if (_ony1Bekci) { clearInterval(_ony1Bekci); _ony1Bekci = 0; }
+  if (_ony1El) _ony1El.classList.remove("acik");
+}
+function* avciTamIsitAdim() {
+  if (!_parcaliIcinde || !game.running) return;
+  const U = window.UcAvci;
+  if (!U || !U.hazir || typeof U.yuklemePisir !== "function" || typeof U._sayac !== "function") return;
+  const bas = performance.now();
+  const tavan = online.mode ? ONY1.tavanCevrimiciMs : ONY1.tavanMs;
+  const ilk = U._sayac().isinmaKalan;
+  const olcum = ONY1.son = { ilk, pisen: 0, kalan: ilk, ms: 0, tavan: false, enUzunDilim: 0 };
+  if (!ilk) return;
+  let kalan = ilk, gosterildi = false;
+  yield; // önceki adımın süresi bölüm kurulumunun ölçüsünde kalsın
+  ONY1.icinde = true;
+  for (;;) {
+    const d0 = performance.now();
+    try { kalan = U.yuklemePisir(ONY1.dilimMs); } catch (_) { break; }
+    const gecen = performance.now() - bas;
+    if (performance.now() - d0 > olcum.enUzunDilim) olcum.enUzunDilim = Math.round(performance.now() - d0);
+    olcum.kalan = kalan; olcum.pisen = Math.max(0, ilk - kalan); olcum.ms = Math.round(gecen);
+    if (!kalan) break;
+    if (gecen >= tavan) { olcum.tavan = true; break; }
+    if (gecen >= ONY1.gostergeMs || gosterildi) { gosterildi = true; ony1Goster(1 - kalan / Math.max(1, ilk)); }
+    yield;
+    if (!_parcaliIcinde || !game.running) break;
+  }
+  if (gosterildi) ony1Gizle();
+  try { if (window.oyunKaydi && olcum.ms >= 100) window.oyunKaydi.yaz("süreç", "yükleme pişirmesi " + olcum.pisen + "/" + ilk + " duruş, " + olcum.ms + " ms, en uzun dilim " + olcum.enUzunDilim + " ms" + (olcum.tavan ? " (süre sınırı)" : "")); } catch (_) {}
+  yield; // son dilim de ölçünün dışında kalsın
+  ONY1.icinde = false;
+}
+
 let _isitTuval = null;
 function* ilkCizimIsitAdim() {
   if (!game.running || online.mode === "client" && !game.player) return;
@@ -7849,18 +7918,43 @@ function applyTabletClass() {
 const COZ = {
   kat: 1,            // çözünürlük katı (1 = tam; arka tampon dpr'si = min(dpr, 2) × kat)
   sonCb: 0, pBas: 0, ara: [], is: [], // pencere: rAF aralıkları ve çizilen karelerin kod süresi (ms)
-  yavas: 0, bekle: 0, dusme: 0, sonNeden: ""
+  yavas: 0, bekle: 0, dusme: 0, sonNeden: "",
+  // ONY2: çizim kodu yavaş yolu (cozKarar). ciz: penceredeki render() süreleri; kodYavas: art arda yavaş pencere; deneme: son
+  // düşüşün sınaması { onceki kat, onceki render ortancası, pencere sayacı, ölçülen render ortancaları }; kodKilit: düşüş işe
+  // yaramadı (render süresi piksele bağlı değil), bu oturumda bu yoldan bir daha düşülmez
+  ciz: [], kodYavas: 0, deneme: null, kodKilit: false, kodDusme: 0, geriAlma: 0
 };
+// ONY2 (7 Aralık 2026; saha kayıtları, çevrimiçi deneme): iki Android tablette (1280-1333 × 750 CSS px, dpr 1,5; arka tampon
+// ≈ 2000 × 1120) oyun tek kişilikte de 6-8 kare/sn; uzun kare kayıtlarında karenin kendisi game.js kare işlevidir (ortalama
+// 113-145 ms), yani tuval işlemcide boyanıyor ve çizim çağrıları kodun içinde piksel sayısıyla orantılı sürüyor. Eski kural
+// "kod yavaşsa çözünürlüğe dokunma" bu cihazlarda korumayı hiç çalıştırmıyordu. Yeni yol: ortanca kare aralığı COZ_KOD_YAVAS_MS'yi
+// aşıyor VE render() süresi aralığın COZ_CIZ_ORAN'ından fazlaysa (darboğaz çizim kodu) art arda 3 pencerede bir kademe düşülür;
+// taban bu yolda daha aşağıdadır (arka tampon dpr'si en az 0,75). Düşüşten sonra render ortancası en az %15 kısalmadıysa (çizim
+// piksele bağlı değilmiş) kademe geri alınır ve yol oturum boyunca kilitlenir. Tutunan kademe cihazda saklanır (7 gün): sonraki
+// açılış doğrudan o kademeyle başlar, her oyunun başında yeniden 6-8 kare/sn'lik ölçüm dönemi yaşanmaz.
+const COZ_KOD_YAVAS_MS = 40, COZ_CIZ_ORAN = 0.5, COZ_KAZANC_ORAN = 0.85, COZ_SAKLA_ANAHTAR = "hayaletAvcilariCozKat", COZ_SAKLA_GUN = 7;
+function cozKodTabanKat() { return Math.max(0.5, 0.75 / Math.min(window.devicePixelRatio || 1, 2)); }
+function cozSakla() {
+  try { localStorage.setItem(COZ_SAKLA_ANAHTAR, JSON.stringify({ kat: COZ.kat, t: Date.now() })); } catch (_) { /* depolama kapalı */ }
+}
+function cozSakliYukle() {
+  try {
+    const v = JSON.parse(localStorage.getItem(COZ_SAKLA_ANAHTAR) || "null");
+    if (!v || !(Date.now() - v.t < COZ_SAKLA_GUN * 86400000)) return;
+    if (COZ_KATLAR.indexOf(v.kat) > 0 && v.kat >= cozKodTabanKat() - 1e-9) { COZ.kat = v.kat; COZ.sakli = true; }
+  } catch (_) { /* bozuk kayıt: tam çözünürlük */ }
+}
 const COZ_KATLAR = [1, 0.75, 0.625, 0.5];
 const COZ_PENCERE_MS = 1500, COZ_YAVAS_MS = 25, COZ_KOD_ORAN = 0.4, COZ_PENCERE_SAY = 3, COZ_BEKLE_MS = 5000, COZ_EN_COK_DUSME = 3;
 function cozTabanKat() { return Math.max(0.5, 1 / Math.min(window.devicePixelRatio || 1, 2)); } // dpr 1'in altına inilmez
 function cizimDpr() { return Math.min(window.devicePixelRatio || 1, 2) * COZ.kat; }
-function cozPencereSifirla(now) { COZ.pBas = now || 0; COZ.ara.length = 0; COZ.is.length = 0; }
+function cozPencereSifirla(now) { COZ.pBas = now || 0; COZ.ara.length = 0; COZ.is.length = 0; COZ.ciz.length = 0; }
+function cozOrtanca(d) { const s = d.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; }
 // Her rAF çağrısında çağrılır (kare çizilsin çizilmesin). isMs: bu çağrıda çizildiyse update+render süresi, çizilmediyse -1.
 // Ortanca rAF aralığı 25 ms'yi (40 fps altı; hiçbir ekranın yenileme aralığı bu kadar uzun değil) aşıyor VE kodun payı
 // aralığın %40'ından azsa darboğaz boyamadır (piksel sayısı). Art arda 3 pencere (≈4,5 sn) böyleyse bir kademe düşülür.
 // Kod yavaşsa (asıl iş update/render) çözünürlüğe dokunulmaz: düşürmek işe yaramaz. true dönerse kademe değişti.
-function cozKarar(now, isMs) {
+function cozKarar(now, isMs, cizMs) {
   const d = now - COZ.sonCb;
   COZ.sonCb = now;
   if (!(d > 0) || d >= 250) { cozPencereSifirla(now); COZ.yavas = 0; return false; } // duraklama, sekme arka planı: ölçü baştan
@@ -7868,11 +7962,46 @@ function cozKarar(now, isMs) {
   if (!COZ.pBas) COZ.pBas = now - d;
   COZ.ara.push(d);
   if (isMs >= 0) COZ.is.push(isMs);
+  if (cizMs >= 0) COZ.ciz.push(cizMs);
   if (now - COZ.pBas < COZ_PENCERE_MS) return false;
   const ara = COZ.ara.slice().sort((x, y) => x - y), is = COZ.is.slice().sort((x, y) => x - y);
   const ort = ara[Math.floor(ara.length / 2)], is90 = is.length ? is[Math.floor(is.length * 0.9)] : 0;
   const yavas = ara.length >= 8 && ort > COZ_YAVAS_MS && is90 < COZ_KOD_ORAN * ort;
+  const cizOrt = cozOrtanca(COZ.ciz), cizSay = COZ.ciz.length;
   cozPencereSifirla(now);
+  // ONY2: son kod-yavaş düşüşünün sınaması (3 pencere): render kısalmadıysa geri al ve yolu kilitle; kısaldıysa kademe saklanır
+  if (COZ.deneme && cizSay >= 3) {
+    const D = COZ.deneme;
+    D.olcum.push(cizOrt);
+    if (D.olcum.length >= COZ_PENCERE_SAY) {
+      const yeniCiz = cozOrtanca(D.olcum);
+      COZ.deneme = null; COZ.kodYavas = 0; COZ.yavas = 0;
+      if (yeniCiz > D.cizOnce * COZ_KAZANC_ORAN) {
+        COZ.kat = D.katOnce; COZ.kodKilit = true; COZ.geriAlma++; COZ.bekle = now + COZ_BEKLE_MS;
+        COZ.sonNeden = `geri alındı: çizim ${Math.round(D.cizOnce)} → ${Math.round(yeniCiz)} ms (piksele bağlı değil)`;
+        cozSakla();
+        return true;
+      }
+      COZ.sonNeden += ` → ${Math.round(yeniCiz)} ms`;
+      COZ.sakli = true; // tutundu: bu oturumda da yeni oyunda yukarı denenmez
+      cozSakla();
+    }
+    return false;
+  }
+  if (!COZ.kodKilit && !COZ.deneme && ara.length >= 4 && cizSay >= 4 && ort > COZ_KOD_YAVAS_MS && cizOrt >= COZ_CIZ_ORAN * ort) {
+    if (++COZ.kodYavas >= COZ_PENCERE_SAY) {
+      COZ.kodYavas = 0; COZ.yavas = 0;
+      const i = COZ_KATLAR.indexOf(COZ.kat), yeni = i >= 0 && i + 1 < COZ_KATLAR.length ? COZ_KATLAR[i + 1] : COZ.kat;
+      if (yeni < COZ.kat && yeni >= cozKodTabanKat() - 1e-9) {
+        COZ.deneme = { katOnce: COZ.kat, cizOnce: cizOrt, olcum: [] };
+        COZ.kat = yeni; COZ.dusme++; COZ.kodDusme++; COZ.bekle = now + COZ_BEKLE_MS;
+        COZ.sonNeden = `çizim kodu yavaş: aralık ${Math.round(ort)} ms, çizim ${Math.round(cizOrt)} ms`;
+        return true;
+      }
+    }
+    return false;
+  }
+  COZ.kodYavas = 0;
   if (!yavas) { COZ.yavas = 0; return false; }
   if (++COZ.yavas < COZ_PENCERE_SAY) return false;
   COZ.yavas = 0;
@@ -7881,18 +8010,23 @@ function cozKarar(now, isMs) {
   if (yeni >= COZ.kat || yeni < taban - 1e-9) return false; // daha aşağısı yok
   COZ.kat = yeni; COZ.dusme++; COZ.bekle = now + COZ_BEKLE_MS;
   COZ.sonNeden = `aralık ${Math.round(ort)} ms, kod ${Math.round(is90 * 10) / 10} ms`;
+  cozSakla(); // ONY2: boyama yolundan düşülen kademe de saklanır
   return true;
 }
 // Yeni oyun: önceki oyunda düşülen çözünürlük bir kademe geri denenir (geçici bir yavaşlık kalıcı bulanıklık bırakmasın).
 // Oturumda 3 kez düşüldüyse cihaz gerçekten yetmiyor demektir; artık yükseltilmez.
 function cozOyunBasi() {
   COZ.sonCb = 0; COZ.yavas = 0; COZ.bekle = 0; cozPencereSifirla(0);
+  COZ.kodYavas = 0; COZ.deneme = null;
+  if (!COZ.sakliBakildi) { COZ.sakliBakildi = true; cozSakliYukle(); if (COZ.sakli) return; } // ONY2: cihazda saklı kademe (ilk oyun)
+  if (COZ.sakli) return; // saklı kademe 7 gün boyunca yukarı denenmez (her oyunda yeniden yavaş ölçüm dönemi olmasın)
   const i = COZ_KATLAR.indexOf(COZ.kat);
   if (i > 0 && COZ.dusme < COZ_EN_COK_DUSME) COZ.kat = COZ_KATLAR[i - 1];
 }
 // Sınama için salt okunur durum
 window.__cozunurluk = function () {
   return { kat: COZ.kat, dpr: cizimDpr(), dusme: COZ.dusme, taban: cozTabanKat(), neden: COZ.sonNeden,
+    kodTaban: cozKodTabanKat(), kodDusme: COZ.kodDusme, geriAlma: COZ.geriAlma, kodKilit: COZ.kodKilit, sakli: !!COZ.sakli, cizMs: COZ.sonCiz || 0,
     tuval: game.canvas ? [game.canvas.width, game.canvas.height] : null };
 };
 // Bölümün büyük önbellek tuvalleri (zemin parçaları ≈ 112 MB, engel resimleri ≈ 25 MB) bellekleriyle birlikte bırakılır.
@@ -8179,17 +8313,22 @@ function gameLoop(now, no) {
     if (game._durduBoy === boy && now - (game._durduCizim || 0) < 1000) { requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; }
     game._durduBoy = boy; game._durduCizim = now;
   } else game._durduBoy = "";
+  const cizBas = performance.now();
   try { render(); }
   catch (e) {
     if (window.showErrBanner) window.showErrBanner("render@" + (e.stack || e.message));
     console.error("render", e);
   }
+  const cizMs = COZ.sonCiz = performance.now() - cizBas; // ONY2: çizim kodunun süresi (çözünürlük koruması)
   // 3D başarım koruması: kare başına bir kez, tüm karenin süresi (3D payıyla birlikte) bildirilir.
   const kareMs = performance.now() - kareBas;
   if (window.UcAvci && window.UcAvci.kareBitti) window.UcAvci.kareBitti(kareMs);
   kareTempoKaydi(now, kareMs);
   // GPU1: boyama yetişmiyorsa çözünürlük bir kademe düşer; önbellekler yeni ölçekte kendiliğinden yeniden kurulur
-  if (!document.hidden && cozKarar(now, kareMs)) { oyunTuvalleriniBirak(); resizeCanvas(); }
+  if (!document.hidden && cozKarar(now, kareMs, cizMs)) {
+    oyunTuvalleriniBirak(); resizeCanvas();
+    try { if (window.oyunKaydi) window.oyunKaydi.yaz("süreç", "çözünürlük katı " + COZ.kat + " (" + COZ.sonNeden + ")"); } catch (_) {}
+  }
   requestAnimationFrame((zaman) => gameLoop(zaman, no));
 }
 
@@ -9480,6 +9619,7 @@ function* nextLevelAdim() {
   if (online.mode) yenidenDog();
   yield;
   yield* ilkCizimIsitAdim(); // TAK2: yeni bölümün ilk karesi senkron 3D pişirmesin (Dünya Turu'nda bot her ülkede yeni giysi)
+  yield* avciTamIsitAdim(); // ONY1: kalan avcı duruşları da yükleme sırasında pişer (oyun ortasında pişirme olmasın)
   showToast(bolumBildirimi());
   // DNG2 (K1): deneme bitti, botsuz 6. bölüme giren oyuncuya bir kez (bölüm bildiriminin ardından; yeni bölümde bir daha tetiklenmez)
   if (game.level === DENGE.botDeneme + 1 && !save.bot1 && !game.dunyaTuru && !online.mode) {

@@ -1,5 +1,17 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 7 Aralık 2026 (yerel, 2. bilgisayar) — 3.29.0 (76) YAYINLANDI
+- Kullanıcının açık onayıyla ("devam eden işi bozma play de de yayınla"), yerel tam sınamadan sonra: play-hayalet koşusu 47725064930,
+  AAB 76 (derleme 47709587862, commit e1819fe, 136,4 MB), üretim 3.28.3 (75) → 3.29.0 (76) completed (%100), düzenleme onaylandı.
+  İçerik: MRK1, OYN1/NBZ1, SLS2-4, TAK4/SNR1, ATK1, KYT1/KYT2/KSL1. Firebase kuralları ve mağaza görselleri değişmedi.
+- Tam sınama (259 dosya, 98 dk): 232 ilk koşuda, 13 tek başına geçti. Eskimiş 4 sınama uyarlandı (3569ee6, oyun kodu aynı): arayuz
+  (⏸'da 5 ikincil düğme), hud2 (joystick resmi yüklenmesini bekler; TAK4 (2) sonrası yarış), tot3 (Math.random ölçümünde ses kapalı;
+  VSE1 sonrası ses yedeği tampon üretir), hrt1 D13/D15 (OYN1 parçalı istemci kurulumunu bekler). 8d71c23'e karşı ayrı ağaçta
+  doğrulandı: yap1, engel-bicim, ulke-cizim önceden de düşüyordu; cevrimici, cevrimici-ek, arkadas, alti Firebase emülatörü ister;
+  test_gorsel_kes.py / test_pafta.py Windows cp1254 çıktı kodlaması; glg1 kare maliyeti oranı yüke bağlı.
+- Bilinen uç durum (düzeltilmedi): istemcinin parçalı bölüm kurulumu (~0,3 sn) sürerken bd:1 gelirse o bölümün harita parçası istemcide
+  doğmaz (haritaBolumBasladi kurulum sonunda sıfırlar). Gerçek oyunda boss bu kadar erken yenilmez.
+
 ## 6 Aralık 2026 (yerel, 2. bilgisayar, 5. tur) — VSE1: oynanış videosundaki ses yığılması
 - Kullanıcının 22 dk videosu (Claude uygulamasında deneme, SLS2'den önce): savaşta saniyede onlarca kısa saf tonlu cıvıltı, sık kırpılma.
 - Kök neden: Claude uygulamasının CSP connect-src kuralı fetch(data:) yasak (CSP1'de GLB için bulunmuştu); `deneme_hazirla.py`

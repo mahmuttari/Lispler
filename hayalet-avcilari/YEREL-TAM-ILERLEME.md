@@ -216,6 +216,8 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   oturumu + identitytoolkit admin v2 config PATCH updateMask=authorizedDomains; herkese açık getProjectConfig ile doğrulandı);
   Google sağlayıcısı açık, firebaseapp.com/__/auth/handler 200. Kullanıcı 6 Ara'da sitede gerçek Google girişiyle denedi: çalıştı.
 
+- [x] 3.29.0 (76) YAYINLANDI (7 Aralık 2026, "devam eden işi bozma play de de yayınla"): play-hayalet 47725064930, AAB 76 (derleme 47709587862, e1819fe), üretim 3.28.3 (75) → 3.29.0 (76) completed. Tam sınama sonrası eskimiş sınamalar uyarlandı: arayuz, hud2, tot3, hrt1 (3569ee6); ayrıntı DEVIR.
+
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):
   - nml1: MSH5'ten beri rig yalnız Meshy GLB'den; sınama model gelmeden modelSay çağırıp çöküyordu → modelSay null döner,

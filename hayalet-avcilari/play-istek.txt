@@ -157,4 +157,4 @@
 # (yapıldı 2026-12-06, koşu 47571052259: AAB 75 (derleme 47570496149, commit 8d71c23, 141,5 MB) yüklendi, üretim 3.28.2 (74) → 3.28.3 (75) completed (%100), düzenleme onaylandı) yukle yayinla uygula
 
 # istek 2026-12-07: 3.29.0 (76) üretime yükle, %100 yayın (status completed), incelemeye gönder; 3.28.3 (75)'in yerini alır (kullanıcının açık onayıyla: "devam eden işi bozma play de de yayınla"; yerel tam sınamadan sonra); AAB: hayalet-android koşusu 47709587862 (commit e1819fe, versionCode 76, 142,2 MB); 3 bölümde bir haritada market (MRK1), çevrimiçi akıcılık ve sahte "Host bekleniyor" uyarısı (OYN1/NBZ1), tek ses atışlar, altın ve vuruş sesleri (SLS2-4), menü ve geçiş donmaları (TAK4/SNR1), ışıltılı top kuyruğu (ATK1), oyun içi kayıt ve takılma işareti (KYT1/KYT2/KSL1). Firebase kuralları değişmedi. Mağaza görselleri değişmez
-yukle yayinla uygula
+# (yapıldı 2026-12-07, koşu 47725064930: AAB 76 (derleme 47709587862, commit e1819fe, 136,4 MB) yüklendi, üretim 3.28.3 (75) → 3.29.0 (76) completed (%100), düzenleme onaylandı) yukle yayinla uygula

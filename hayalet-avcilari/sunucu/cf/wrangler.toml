@@ -1,0 +1,12 @@
+# SRV1: Cloudflare iskeleti. YAYINLANMADI. Yerelde denemek için (giriş gerekmez): npx wrangler dev --config sunucu/cf/wrangler.toml
+name = "hayalet-avcilari-oda"
+main = "worker.js"
+compatibility_date = "2025-03-01"
+
+[[durable_objects.bindings]]
+name = "ODA"
+class_name = "OdaNesnesi"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OdaNesnesi"]

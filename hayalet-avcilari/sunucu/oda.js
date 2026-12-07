@@ -1,0 +1,196 @@
+// SRV1 sunucu: SAĞLAYICIDAN BAĞIMSIZ oda mantığı. Node (ws), Cloudflare Durable Object ya da başka bir ortam bu sınıfı çağırır.
+// Dışarıdan verilenler: gonder(kimlik, Uint8Array), zamanlayici { kur(fn, ms) → tutamak, kaldir(tutamak) }, simdi() → ms.
+// Oda: oyuncu katıl/ayrıl, girdi kuyruğu (sınırlı), 30 Hz otoriter simülasyon (www/cekirdek/dunya.js), 15-20 Hz anlık görüntü
+// yayını (delta + anahtar kare), boş oda kapanır. Date, Math.random, setInterval KULLANMAZ.
+'use strict';
+
+var Dunya = require('../www/cekirdek/dunya.js');
+var Protokol = require('../www/cekirdek/protokol.js');
+var SabitAdim = require('../www/cekirdek/sabit-adim.js');
+var Rng = require('../www/cekirdek/rng.js');
+
+var DELTA_TEKRAR = 3;        // değişen varlık bu kadar anlık görüntü boyunca gönderilir (art arda 2 kayba dayanır)
+var ANAHTAR_ARALIK = 20;     // her 20 anlık görüntüde bir tam liste (≈ 1 sn)
+var EN_COK_OYUNCU = 6;
+var ZAMAN_ASIMI_MS = 10000;  // bu kadar sessiz kalan oyuncu atılır
+
+// secenek: { kimlik, gonder, baglan, zamanlayici, simdi, kapaninca, tohum, goruntuHz (varsayılan 20), delta (varsayılan true),
+//            sabitler: {...}, engeller, enFazlaOyuncu }
+function Oda(secenek) {
+  this.kimlik = String(secenek.kimlik || 'oda');
+  this.gonder = secenek.gonder;
+  this.zamanlayici = secenek.zamanlayici;
+  this.simdi = secenek.simdi;
+  this.kapaninca = secenek.kapaninca || function () {};
+  this.baglan = secenek.baglan || function () {};   // (oyuncuKimligi, baglantiAnahtari): HOSGELDIN'den önce sağlayıcı eşlemesini kursun
+  this.enFazlaOyuncu = secenek.enFazlaOyuncu || EN_COK_OYUNCU;
+  var tohum = secenek.tohum !== undefined ? secenek.tohum >>> 0 : Rng.tohumdan(this.kimlik);
+  this.dunya = Dunya.olustur({ tohum: tohum, sabitler: secenek.sabitler, engeller: secenek.engeller });
+  this.tickHz = this.dunya.s.tickHz;
+  this.goruntuHz = secenek.goruntuHz || 20;
+  this.delta = secenek.delta !== false;
+  this.sabit = SabitAdim.olustur({ adim: 1 / this.tickHz, enFazlaAdim: 5, enBuyukKare: 0.25 });
+  this.olcek = Protokol.olcekBit(this.dunya.s.dunyaW, this.dunya.s.dunyaH);
+  this.oyuncular = new Map();   // kimlik → { girdiler: [], enSon: sira, nSira: bool, borc, sonGirdi, tekrar, sonMesajMs }
+  this.sonZaman = null;
+  this.tutamak = null;
+  this.kapandi = false;
+  this.goruntuIndeks = 0;       // gönderilen anlık görüntü sayısı
+  this.sonGoruntuSlot = 0;
+  this.degisim = new Map();     // varlık kimliği → { imza, idx (son değişim anlık görüntü indeksi) }
+  this.silinenler = [];         // { kimlik, idx }
+  this.istatistik = { goruntu: 0, goruntuBayt: 0, gonderilenBayt: 0, gonderilenIleti: 0, alinanIleti: 0, alinanBayt: 0, reddedilenGirdi: 0, atlananGirdi: 0, tekrarlananGirdi: 0, adim: 0, dusenAdim: 0 };
+}
+
+Oda.prototype._gonder = function (kimlik, u8) {
+  this.istatistik.gonderilenBayt += u8.length; this.istatistik.gonderilenIleti++;
+  this.gonder(kimlik, u8);
+};
+
+// Katıl: { sabitSurum, surum, karakter }. Dönüş: oyuncu kimliği ya da null (reddedildi; RED iletisi o kimliğe gönderilemez, bu yüzden
+// çağıran `reddet` geri çağrısını alır).
+Oda.prototype.katil = function (baglantiAnahtari, katilIleti, reddet) {
+  if (this.kapandi) { if (reddet) reddet(Protokol.RED.GECERSIZ); return null; }
+  if (!katilIleti || katilIleti.surum !== Protokol.SURUM || katilIleti.sabitSurum !== this.dunya.s.surum) { if (reddet) reddet(Protokol.RED.SURUM); return null; }
+  if (this.oyuncular.size >= this.enFazlaOyuncu) { if (reddet) reddet(Protokol.RED.DOLU); return null; }
+  var id = Dunya.oyuncuEkle(this.dunya);
+  this.oyuncular.set(id, { baglanti: baglantiAnahtari, girdiler: [], enSon: null, sonIsl: 0, borc: 0, sonGirdi: { hx: 0, hy: 0, aci: 0, dugme: 0 }, tekrar: 0, sonMesajMs: this.simdi() });
+  this.baglan(id, baglantiAnahtari);
+  this._gonder(id, Protokol.hosgeldinYaz({ sabitSurum: this.dunya.s.surum, kimlik: id, tohum: this.dunya.tohum, tick: this.dunya.tick, tickHz: this.tickHz,
+    goruntuHz: this.goruntuHz, dunyaW: this.dunya.s.dunyaW, dunyaH: this.dunya.s.dunyaH }));
+  this._anahtarGonder(id); // yeni katılana hemen tam liste
+  if (this.sonZaman === null) { this.sonZaman = this.simdi(); this.tutamak = this.zamanlayici.kur(this.ilerle.bind(this), Math.floor(1000 / this.tickHz / 2)); }
+  return id;
+};
+
+Oda.prototype.ayril = function (id) {
+  if (!this.oyuncular.delete(id)) return;
+  Dunya.oyuncuCikar(this.dunya, id);
+  if (this.oyuncular.size === 0) this.kapat();
+};
+
+Oda.prototype.kapat = function () {
+  if (this.kapandi) return;
+  this.kapandi = true;
+  if (this.tutamak !== null) { this.zamanlayici.kaldir(this.tutamak); this.tutamak = null; }
+  this.kapaninca(this);
+};
+
+// Bir ileti geldi (u8: Uint8Array)
+Oda.prototype.mesaj = function (id, u8) {
+  var o = this.oyuncular.get(id);
+  if (!o || this.kapandi) return;
+  this.istatistik.alinanIleti++; this.istatistik.alinanBayt += u8.length;
+  o.sonMesajMs = this.simdi();
+  var t = Protokol.tur(u8);
+  if (t === Protokol.TUR.GIRDI) this._girdiAl(o, Protokol.girdiOku(u8));
+  else if (t === Protokol.TUR.PING) { var ms = Protokol.pingOku(u8); if (ms !== null) this._gonder(id, Protokol.pongYaz(ms, this.dunya.tick)); }
+  else if (t === Protokol.TUR.AYRIL) this.ayril(id);
+};
+
+// Girdi kuyruğu: yalnız yeni sıra numaraları alınır (yinelenenler yok sayılır), kuyruk sınırlı (taşan eski girdi atılır).
+// Bir tick'te en çok BİR girdi işlenir: saniyede yüzlerce girdi yollayan istemci hızlanamaz.
+Oda.prototype._girdiAl = function (o, liste) {
+  if (!liste) return;
+  var en = this.dunya.s.girdiKuyrukEnFazla;
+  for (var i = 0; i < liste.length; i++) {
+    var g = liste[i];
+    if (o.enSon !== null && Protokol.siraFark(g.sira, o.enSon) <= 0) continue; // eski/yinelenen
+    o.enSon = g.sira;
+    o.girdiler.push(g);
+    while (o.girdiler.length > en) { var atilan = o.girdiler.shift(); o.sonIsl = atilan.sira; this.istatistik.reddedilenGirdi++; }
+  }
+};
+
+// Bir simülasyon adımı için oyuncunun girdisini seç: kuyruktan bir tane; yoksa son girdi tekrarlanır ve "borç" yazılır; sonradan
+// gelen gecikmiş girdi borç kadar atlanır (zaten tekrarla karşılandı): işlenen adım sayısı geçen tick sayısını aşamaz.
+Oda.prototype._girdiSec = function (o) {
+  while (o.borc > 0 && o.girdiler.length > 0) {
+    var a = o.girdiler.shift(); o.borc--; o.sonIsl = a.sira; o.sonGirdi = a; o.tekrar = 0; this.istatistik.atlananGirdi++;
+  }
+  if (o.girdiler.length > 0) { var g = o.girdiler.shift(); o.sonIsl = g.sira; o.sonGirdi = g; o.tekrar = 0; return g; }
+  this.istatistik.tekrarlananGirdi++;
+  if (o.tekrar < this.dunya.s.girdiTekrarEnFazla) {
+    o.tekrar++; if (o.borc < 4) o.borc++;
+    return o.sonGirdi;
+  }
+  return { hx: 0, hy: 0, aci: o.sonGirdi.aci, dugme: 0 }; // uzun sessizlik: dur
+};
+
+// Zamanlayıcı bunu sık sık (tick aralığının yarısında) çağırır; gerçek geçen süre sabit adımlara bölünür.
+Oda.prototype.ilerle = function () {
+  if (this.kapandi) return;
+  var simdi = this.simdi();
+  var n = this.sabit.ilerle((simdi - this.sonZaman) / 1000);
+  this.sonZaman = simdi;
+  this.istatistik.dusenAdim = this.sabit.dusenAdim;
+  var dt = 1 / this.tickHz;
+  for (var k = 0; k < n; k++) {
+    var girdiler = {};
+    this.oyuncular.forEach(function (o, id) { girdiler[id] = this._girdiSec(o); }, this);
+    Dunya.adim(this.dunya, girdiler, dt);
+    this.istatistik.adim++;
+    var olaylar = this.dunya.olaylar;
+    for (var i = 0; i < olaylar.length; i++) this._olayYayinla(olaylar[i]);
+    this._goruntuZamani();
+  }
+  // zaman aşımı
+  var simdi2 = simdi, atilacak = [];
+  this.oyuncular.forEach(function (o, id) { if (simdi2 - o.sonMesajMs > ZAMAN_ASIMI_MS) atilacak.push(id); });
+  for (var j = 0; j < atilacak.length; j++) this.ayril(atilacak[j]);
+};
+
+Oda.prototype._olayYayinla = function (e) {
+  var u8 = Protokol.olayYaz(e);
+  this.oyuncular.forEach(function (o, id) { this._gonder(id, u8); }, this);
+};
+
+// 30 Hz simülasyonda 20 Hz yayın: tick × goruntuHz / tickHz tamsayı kısmı arttıkça bir görüntü (aralıklar 1-2 tick)
+Oda.prototype._goruntuZamani = function () {
+  var slot = Math.floor(this.dunya.tick * this.goruntuHz / this.tickHz);
+  if (slot === this.sonGoruntuSlot) return;
+  this.sonGoruntuSlot = slot;
+  this._yayinla();
+};
+
+function imza(v) { return v.x + '|' + v.y + '|' + v.can + '|' + v.bayrak; }
+
+Oda.prototype._ack = function () {
+  var a = [];
+  this.oyuncular.forEach(function (o, id) { a.push({ kimlik: id, sira: o.sonIsl }); });
+  return a;
+};
+
+Oda.prototype._yayinla = function () {
+  var idx = ++this.goruntuIndeks, anahtar = (idx % ANAHTAR_ARALIK) === 1 || !this.delta;
+  var tum = Dunya.varliklar(this.dunya), secilen = [], i, v, kuantum;
+  var bit = this.olcek, canli = new Set();
+  for (i = 0; i < tum.length; i++) {
+    v = tum[i]; canli.add(v.kimlik);
+    // imza kuantumlanmış konum üzerinden: ağda aynı görünen iki durum "değişmedi" sayılır
+    kuantum = { x: Math.round(v.x * (1 << bit)), y: Math.round(v.y * (1 << bit)), can: v.can, bayrak: v.bayrak };
+    var im = imza(kuantum), kayit = this.degisim.get(v.kimlik);
+    if (!kayit) { this.degisim.set(v.kimlik, { imza: im, idx: idx }); }
+    else if (kayit.imza !== im) { kayit.imza = im; kayit.idx = idx; }
+    if (anahtar || idx - this.degisim.get(v.kimlik).idx < DELTA_TEKRAR) secilen.push(v);
+  }
+  // kaybolan varlıklar
+  var silinen = [];
+  this.degisim.forEach(function (k, id) { if (!canli.has(id)) { this.silinenler.push({ kimlik: id, idx: idx }); this.degisim.delete(id); } }, this);
+  this.silinenler = this.silinenler.filter(function (s) { return idx - s.idx < DELTA_TEKRAR; });
+  if (!anahtar) for (i = 0; i < this.silinenler.length; i++) silinen.push(this.silinenler[i].kimlik);
+  var u8 = Protokol.goruntuYaz({ tick: this.dunya.tick, delta: !anahtar, anahtar: anahtar, olcek: bit, ack: this._ack(), silinen: silinen, varliklar: secilen });
+  this.istatistik.goruntu++; this.istatistik.goruntuBayt += u8.length;
+  this.oyuncular.forEach(function (o, id) { this._gonder(id, u8); }, this);
+};
+
+// Yeni katılana hemen tam liste (yayını beklemesin)
+Oda.prototype._anahtarGonder = function (id) {
+  var u8 = Protokol.goruntuYaz({ tick: this.dunya.tick, delta: false, anahtar: true, olcek: this.olcek, ack: this._ack(), silinen: [], varliklar: Dunya.varliklar(this.dunya) });
+  this._gonder(id, u8);
+};
+
+Oda.prototype.ozet = function () { return Dunya.ozet(this.dunya); };
+Oda.prototype.oyuncuSayisi = function () { return this.oyuncular.size; };
+
+module.exports = { Oda: Oda, DELTA_TEKRAR: DELTA_TEKRAR, ANAHTAR_ARALIK: ANAHTAR_ARALIK, EN_COK_OYUNCU: EN_COK_OYUNCU };

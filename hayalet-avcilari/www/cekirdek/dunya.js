@@ -1,0 +1,375 @@
+// SRV1 çekirdek: DOM'suz en küçük OTORİTER simülasyon (sunucuda koşar; istemci yalnız kendi oyuncusunun hareketini tahmin için
+// `oyuncuHareket`'i aynen çağırır). Ses, DOM, Date, performance, Math.random YOK: zaman `dt` ile, rastgelelik tohumlu `rng` ile gelir.
+//
+// KAYNAK: bütün sayılar www/game.js'teki gerçek değerlerdir (satır numaraları 7 Aralık 2026 sürümü; bütünleştirmede
+// game.js'in DENGE / CHARACTERS değerleri bu nesneye taşınır, çift kaynak bırakılmaz). Bu ilk adımda oyunun karmaşık kuralları
+// (güçler, silahlar, boss, elit, yol bulma, toplanabilir, araç, totem...) TAŞINMADI.
+//
+// Adım sırası (game.js update() sırasını izler): oyuncu hareketi → hayalet doğumu → hayalet hareketi + temas hasarı → ateş → mermiler.
+// d.tick adım sonunda 1 artar: "tick T" = T adım uygulanmış durum.
+(function (kok, fabrika) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = fabrika(require('./rng.js'));
+  else { kok.Cekirdek = kok.Cekirdek || {}; kok.Cekirdek.dunya = fabrika(kok.Cekirdek.rng); }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (rng) {
+  'use strict';
+
+  var SABITLER_SURUMU = 1;
+
+  // ---- SABİTLER (tek yer; birim: px, sn) -------------------------------------------------------------------------------
+  function varsayilanSabitler() {
+    return {
+      surum: SABITLER_SURUMU,
+      tickHz: 30,               // yeni: sunucu simülasyon hızı (oyunda değişken dt; PERFORMANS-PLANI D)
+      dunyaW: 1600,             // game.js:7139 game.worldW
+      dunyaH: 1200,             // game.js:7140 game.worldH
+      kenar: 20,                // game.js:8664 / 8714: dünya kenarına en çok bu kadar yaklaşılır
+      // oyuncu
+      oyuncuYaricap: 22,        // game.js:7680 player.r
+      oyuncuHiz: 192,           // game.js:7683 player.speed = stats.speed * 60; Kinkin baseSpeed 3.2 (game.js:1484) → 192 px/sn
+      oluBolge: 0.15,           // game.js:8667 `mag > 0.15`: joystick ölü bölgesi
+      oyuncuHp: 3,              // game.js:7678 (ekstra kalp yoksa)
+      dokunulmazSn: 1.2,        // game.js:11030 damagePlayer: invuln = 1.2
+      atesBeklemeSn: 0.6,       // Kinkin baseFireDelay 600 ms (game.js:1487)
+      canlanmaSn: 6,            // PROTOTİP kuralı (oyunda hayalet olan oyuncu bölüm bitince yeniden doğar; game.js:11043)
+      canlanmaDokunulmazSn: 2,  // PROTOTİP
+      // mermi (silahsız varsayılan)
+      mermiHiz: 480,            // game.js:10311 `gun ? gun.speed : 480`
+      mermiOmur: 1.5,           // game.js:10355 life 1.5 sn
+      mermiHasar: 1,            // Kinkin baseDamage 1
+      mermiDuvarYaricap: 4,     // game.js:9238 collidesWalls(p.x, p.y, 4)
+      mermiVurusPay: 6,         // game.js:9262 `< g.r + 6`
+      // hayalet
+      hayaletYaricap: 22,       // game.js:9858 ghost r: 22
+      bolum: 1,                 // yeni: bölüm (oyunda game.level)
+      hayaletHizTaban: 50,      // game.js:9838 50 + level * 6
+      hayaletHizBolum: 6,
+      hayaletHizTavan: 130,     // DENGE.hayaletHizTavan (game.js:1712)
+      hayaletHizRastgele: 20,   // game.js:9843 + Math.random() * 20
+      hayaletCanBolumBasi: 3,   // game.js:9830 tier = 1 + floor(level / 3); hp = tier
+      dogumAralikBaz: 0.8,      // game.js:8782 max(0.25, 0.8 - level * 0.06) (yolculuk dışı)
+      dogumAralikAzalma: 0.06,
+      dogumAralikEn: 0.25,
+      hayaletEnFazlaBaz: 12,    // game.js:8783 min(40, 12 + level * 4)
+      hayaletEnFazlaBolum: 4,
+      hayaletEnFazlaTavan: 40,
+      dogumKenar: 60,           // game.js:9750 margin
+      dogumUzaklik: 320,        // game.js:9735 HAYALET_DOGUM_UZAKLIK
+      dogumDeneme: 16,          // game.js:9801 deneme < 16
+      gezinmeAlt: 0.8,          // game.js:8903 wanderUntil = now + 800 + rnd * 1400 ms
+      gezinmeAralik: 1.4,
+      // ağ
+      girdiKuyrukEnFazla: 8,
+      girdiTekrarEnFazla: 6     // girdi gelmezse son girdi en çok bu kadar tick tekrarlanır, sonra oyuncu durur
+    };
+  }
+
+  // Sınama/istemci çizimi için küçük engel kümesi (dikdörtgen: game.walls biçimi {x, y, w, h}).
+  function varsayilanEngeller() {
+    return [
+      { x: 500, y: 360, w: 260, h: 40 },
+      { x: 1000, y: 640, w: 40, h: 280 },
+      { x: 300, y: 800, w: 200, h: 200 },
+      { x: 780, y: 140, w: 40, h: 160 }
+    ];
+  }
+
+  function turet(d) {
+    var s = d.s;
+    d.dogumAralik = Math.max(s.dogumAralikEn, s.dogumAralikBaz - s.bolum * s.dogumAralikAzalma);
+    d.hayaletEnFazla = Math.min(s.hayaletEnFazlaTavan, s.hayaletEnFazlaBaz + s.bolum * s.hayaletEnFazlaBolum);
+    d.hayaletCan = 1 + Math.floor(s.bolum / s.hayaletCanBolumBasi);
+  }
+
+  // ---- ÇARPIŞMA + HAREKET (istemci tahmini bu işlevleri aynen kullanır; yalnız + - * / sqrt: motorlar arası aynı sonuç) ----
+  // game.js engelCarpisir (engeller.js:750), biçimi kurulmamış dikdörtgen kolu: en yakın noktaya uzaklık < r
+  function carpisir(engeller, x, y, r) {
+    for (var i = 0; i < engeller.length; i++) {
+      var o = engeller[i];
+      if (x + r <= o.x || x - r >= o.x + o.w || y + r <= o.y || y - r >= o.y + o.h) continue;
+      var cx = x < o.x ? o.x : x > o.x + o.w ? o.x + o.w : x, cy = y < o.y ? o.y : y > o.y + o.h ? o.y + o.h : y;
+      var dx = x - cx, dy = y - cy;
+      if (dx * dx + dy * dy < r * r) return true;
+    }
+    return false;
+  }
+  // game.js kayarakYuru (8561) sadeleştirilmiş: önce tam adım, olmazsa eksen eksen kayma. (Eğri engelde yüzey normali ile
+  // dışarı itme taşınmadı: bu engeller dikdörtgen.) o: {x, y, r}. Yürüdüyse true.
+  function kayarakYuru(engeller, o, dx, dy) {
+    var nx = o.x + dx, ny = o.y + dy;
+    if (!carpisir(engeller, nx, ny, o.r)) { o.x = nx; o.y = ny; return true; }
+    var yurudu = false;
+    if (!carpisir(engeller, o.x + dx, o.y, o.r)) { o.x += dx; yurudu = true; }
+    if (!carpisir(engeller, o.x, o.y + dy, o.r)) { o.y += dy; yurudu = true; }
+    return yurudu;
+  }
+  function kenarKirp(s, o) {
+    var k = s.kenar;
+    if (o.x < k) o.x = k; else if (o.x > s.dunyaW - k) o.x = s.dunyaW - k;
+    if (o.y < k) o.y = k; else if (o.y > s.dunyaH - k) o.y = s.dunyaH - k;
+  }
+
+  // Ağdan gelen int8 çubuk (hx, hy ∈ [-128,127]) → hareket vektörü {x, y} (uzunluk ≤ 1) ya da null (ölü bölge).
+  // game.js:8661-8671 ile aynı: mag > 0.15 ise hareket; mag > 1 ise birim vektör. HIZ HİLESİ KORUMASI: (127,127) gibi
+  // girdi köşegende √2 hızla gidemez, vektör kırpılır.
+  var _v = { x: 0, y: 0 };
+  function hareketVektoru(s, hx, hy) {
+    var x = hx / 127, y = hy / 127;
+    var m = Math.sqrt(x * x + y * y);
+    if (!(m > s.oluBolge)) return null;
+    if (m > 1) { x /= m; y /= m; }
+    _v.x = x; _v.y = y;
+    return _v;
+  }
+  // Oyuncuyu bir adım yürüt (game.js:8656-8720). o: {x, y, r}. Dönüş: yürüdü mü.
+  function oyuncuHareket(s, engeller, o, hx, hy, dt) {
+    var v = hareketVektoru(s, hx, hy);
+    if (!v) return false;
+    var hiz = s.oyuncuHiz;
+    var yurudu = kayarakYuru(engeller, o, v.x * hiz * dt, v.y * hiz * dt);
+    kenarKirp(s, o);
+    return yurudu;
+  }
+
+  // ---- DÜNYA --------------------------------------------------------------------------------------------------------
+  // secenek: { tohum, sabitler: {...üzerine yazılır}, engeller }
+  function olustur(secenek) {
+    secenek = secenek || {};
+    var s = varsayilanSabitler(), k;
+    if (secenek.sabitler) for (k in secenek.sabitler) s[k] = secenek.sabitler[k];
+    var tohum = secenek.tohum >>> 0;
+    var d = {
+      s: s, tohum: tohum, r: rng.olustur(tohum), engeller: secenek.engeller || varsayilanEngeller(),
+      tick: 0, sure: 0, sonKimlik: 0, dogumSayac: 0,
+      oyuncular: [], hayaletler: [], mermiler: [], olaylar: []
+    };
+    turet(d);
+    return d;
+  }
+
+  function kimlikAl(d) {
+    for (var n = 0; n < 65535; n++) {
+      d.sonKimlik = d.sonKimlik >= 65535 ? 1 : d.sonKimlik + 1;
+      if (!kimlikVar(d, d.sonKimlik)) return d.sonKimlik;
+    }
+    return 0;
+  }
+  function kimlikVar(d, id) {
+    var i;
+    for (i = 0; i < d.oyuncular.length; i++) if (d.oyuncular[i].id === id) return true;
+    for (i = 0; i < d.hayaletler.length; i++) if (d.hayaletler[i].id === id) return true;
+    for (i = 0; i < d.mermiler.length; i++) if (d.mermiler[i].id === id) return true;
+    return false;
+  }
+
+  function oyuncuBul(d, id) {
+    for (var i = 0; i < d.oyuncular.length; i++) if (d.oyuncular[i].id === id) return d.oyuncular[i];
+    return null;
+  }
+
+  // Duvarsız bir doğma noktası: merkez çevresinde tohumlu
+  function oyuncuYeri(d, o) {
+    var s = d.s;
+    for (var i = 0; i < 24; i++) {
+      var x = s.dunyaW / 2 + d.r.aralik(-160, 160), y = s.dunyaH / 2 + d.r.aralik(-120, 120);
+      if (!carpisir(d.engeller, x, y, s.oyuncuYaricap)) { o.x = x; o.y = y; return; }
+    }
+    o.x = s.dunyaW / 2; o.y = s.dunyaH / 2;
+  }
+
+  function oyuncuEkle(d) {
+    var s = d.s;
+    var o = { id: kimlikAl(d), x: 0, y: 0, r: s.oyuncuYaricap, hp: s.oyuncuHp, olu: false, dokunulmaz: 0, atesBekleme: 0, canlanma: 0, aci: 0, atesTick: -99 };
+    oyuncuYeri(d, o);
+    d.oyuncular.push(o);
+    return o.id;
+  }
+  function oyuncuCikar(d, id) {
+    for (var i = 0; i < d.oyuncular.length; i++) if (d.oyuncular[i].id === id) { d.oyuncular.splice(i, 1); return true; }
+    return false;
+  }
+
+  // Hayalet doğumu: haritanın kenarından rastgele yerler denenir; oyunculara yeterince (320 px) uzak ilk yer, yoksa en uzağı
+  // (game.js:9801-9830). Duvar içinde doğmasın: en çok 8 yeniden deneme.
+  function oyunculardanUzaklik(d, x, y) {
+    var en = Infinity;
+    for (var i = 0; i < d.oyuncular.length; i++) {
+      var p = d.oyuncular[i];
+      if (p.olu) continue;
+      var dx = p.x - x, dy = p.y - y, m = Math.sqrt(dx * dx + dy * dy);
+      if (m < en) en = m;
+    }
+    return en === Infinity ? 99999 : en;
+  }
+  function hayaletDog(d) {
+    var s = d.s, m = s.dogumKenar, enIyi = -1, x = m, y = m;
+    for (var deneme = 0; deneme < s.dogumDeneme; deneme++) {
+      var ax, ay, kenar = d.r.tam(4);
+      if (kenar === 0) { ax = m; ay = m + d.r.sonraki() * (s.dunyaH - m * 2); }
+      else if (kenar === 1) { ax = s.dunyaW - m; ay = m + d.r.sonraki() * (s.dunyaH - m * 2); }
+      else if (kenar === 2) { ax = m + d.r.sonraki() * (s.dunyaW - m * 2); ay = m; }
+      else { ax = m + d.r.sonraki() * (s.dunyaW - m * 2); ay = s.dunyaH - m; }
+      if (carpisir(d.engeller, ax, ay, s.hayaletYaricap)) continue;
+      var u = oyunculardanUzaklik(d, ax, ay);
+      if (u > enIyi) { enIyi = u; x = ax; y = ay; }
+      if (u >= s.dogumUzaklik) break;
+    }
+    var hizTaban = Math.min(s.hayaletHizTavan, s.hayaletHizTaban + s.bolum * s.hayaletHizBolum);
+    d.hayaletler.push({
+      id: kimlikAl(d), x: x, y: y, r: s.hayaletYaricap, hp: d.hayaletCan, maxHp: d.hayaletCan,
+      hiz: hizTaban + d.r.sonraki() * s.hayaletHizRastgele, gezAci: 0, gezBitis: 0
+    });
+  }
+
+  // En yakın canlı oyuncu (game.js enYakinHedef 8348: kareli uzaklık, eşitte ilk bulunan)
+  function enYakinHedef(g, oyuncular) {
+    var en = null, enD = Infinity;
+    for (var i = 0; i < oyuncular.length; i++) {
+      var h = oyuncular[i];
+      if (h.olu) continue;
+      var d2 = (h.x - g.x) * (h.x - g.x) + (h.y - g.y) * (h.y - g.y);
+      if (d2 < enD) { enD = d2; en = h; }
+    }
+    return en;
+  }
+
+  function olay(d, t, a, b) { d.olaylar.push({ tur: t, a: a, b: b, tick: d.tick }); }
+
+  function hasarVer(d, p) {
+    p.hp--;
+    p.dokunulmaz = d.s.dokunulmazSn;
+    olay(d, 2, p.id, 0);
+    if (p.hp <= 0) {
+      p.hp = 0; p.olu = true; p.canlanma = d.s.canlanmaSn; p.dokunulmaz = 0;
+      olay(d, 3, p.id, 0);
+    }
+  }
+
+  // girdiler: { [oyuncuId]: { hx, hy, aci (u16), dugme } } (olmayan oyuncu durur). dt: sabit adım (sn).
+  // Yan etkisi yalnız `d`'dir (saf: dış dünya, saat, rastgelelik yok). Aynı d + aynı girdi dizisi → aynı sonuç (ozet ile sınanır).
+  function adim(d, girdiler, dt) {
+    var s = d.s, i, j, p, g, b;
+    d.olaylar.length = 0;
+    d.sure += dt;
+
+    // 1) oyuncular: hareket + zamanlayıcılar (game.js 8656-8730)
+    for (i = 0; i < d.oyuncular.length; i++) {
+      p = d.oyuncular[i];
+      var gi = girdiler && girdiler[p.id];
+      if (p.dokunulmaz > 0) p.dokunulmaz = Math.max(0, p.dokunulmaz - dt);
+      if (p.atesBekleme > 0) p.atesBekleme -= dt;
+      if (p.olu) {
+        p.canlanma -= dt;
+        if (p.canlanma <= 0) {
+          p.olu = false; p.hp = s.oyuncuHp; p.dokunulmaz = s.canlanmaDokunulmazSn; oyuncuYeri(d, p);
+          olay(d, 4, p.id, 0);
+        }
+        continue;
+      }
+      if (gi) {
+        oyuncuHareket(s, d.engeller, p, gi.hx | 0, gi.hy | 0, dt);
+        p.aci = gi.aci & 0xffff;
+      }
+    }
+
+    // 2) hayalet doğumu (game.js 8787: spawnTimer -= dt; <= 0 ve sayı < en fazla → doğur)
+    d.dogumSayac -= dt;
+    if (d.dogumSayac <= 0 && d.hayaletler.length < d.hayaletEnFazla && d.oyuncular.length > 0) {
+      hayaletDog(d);
+      d.dogumSayac = d.dogumAralik;
+    }
+
+    // 3) hayalet hareketi + temas hasarı (game.js 8900-8960; yol bulma/kasırga/itme/elit/boss taşınmadı: düz kovalama + kayma)
+    for (i = 0; i < d.hayaletler.length; i++) {
+      g = d.hayaletler[i];
+      var hedef = enYakinHedef(g, d.oyuncular), tx, ty;
+      if (!hedef) { // hedef yok: rastgele dolaşır
+        if (!(g.gezBitis > d.sure)) { g.gezAci = d.r.sonraki() * 2 * Math.PI; g.gezBitis = d.sure + s.gezinmeAlt + d.r.sonraki() * s.gezinmeAralik; }
+        tx = g.x + Math.cos(g.gezAci) * 200; ty = g.y + Math.sin(g.gezAci) * 200;
+      } else { tx = hedef.x; ty = hedef.y; }
+      var ddx = tx - g.x, ddy = ty - g.y, dd = Math.sqrt(ddx * ddx + ddy * ddy) || 1;
+      kayarakYuru(d.engeller, g, ddx / dd * g.hiz * dt, ddy / dd * g.hiz * dt);
+      kenarKirp(s, g);
+      for (j = 0; j < d.oyuncular.length; j++) { // oyuncuya değme (game.js 8940: d < g.r + player.r)
+        p = d.oyuncular[j];
+        if (p.olu || p.dokunulmaz > 0) continue;
+        var ex = g.x - p.x, ey = g.y - p.y;
+        if (Math.sqrt(ex * ex + ey * ey) < g.r + p.r) hasarVer(d, p);
+      }
+    }
+
+    // 4) ateş: düğme basılıysa bekleme bitmişse aci yönünde mermi (oyunda otomatik hedefleme; burada yön istemciden gelir)
+    for (i = 0; i < d.oyuncular.length; i++) {
+      p = d.oyuncular[i];
+      var gj = girdiler && girdiler[p.id];
+      if (p.olu || !gj || !(gj.dugme & 1) || p.atesBekleme > 1e-9) continue;
+      var a = (gj.aci & 0xffff) / 65536 * 2 * Math.PI;
+      d.mermiler.push({ id: kimlikAl(d), x: p.x, y: p.y, vx: Math.cos(a) * s.mermiHiz, vy: Math.sin(a) * s.mermiHiz, omur: s.mermiOmur, hasar: s.mermiHasar, sahip: p.id, yeni: true });
+      p.atesBekleme = s.atesBeklemeSn;
+      p.atesTick = d.tick;
+    }
+
+    // 5) mermiler (game.js 9186-9300): hareket, ömür/duvar, hayalete vurma
+    for (i = d.mermiler.length - 1; i >= 0; i--) {
+      b = d.mermiler[i];
+      if (b.yeni) b.yeni = false; // doğduğu karede ilerlemez (game.js:9190)
+      else { b.x += b.vx * dt; b.y += b.vy * dt; }
+      b.omur -= dt;
+      if (b.omur <= 0 || carpisir(d.engeller, b.x, b.y, s.mermiDuvarYaricap) || b.x < 0 || b.y < 0 || b.x > s.dunyaW || b.y > s.dunyaH) {
+        d.mermiler.splice(i, 1);
+        continue;
+      }
+      for (j = d.hayaletler.length - 1; j >= 0; j--) {
+        g = d.hayaletler[j];
+        var bx = b.x - g.x, by = b.y - g.y;
+        if (Math.sqrt(bx * bx + by * by) < g.r + s.mermiVurusPay) {
+          g.hp -= b.hasar;
+          d.mermiler.splice(i, 1);
+          if (g.hp <= 0) { olay(d, 1, g.id, b.sahip); d.hayaletler.splice(j, 1); }
+          break;
+        }
+      }
+    }
+
+    d.tick++;
+  }
+
+  // Ağ anlık görüntüsü için varlık listesi (kimlik sırasına göre değil, dizi sırasıyla: oyuncu, hayalet, mermi)
+  function varliklar(d) {
+    var r = [], i, p, g, b, f;
+    for (i = 0; i < d.oyuncular.length; i++) {
+      p = d.oyuncular[i];
+      f = (p.olu ? 1 : 0) | ((d.tick - p.atesTick) <= 3 ? 2 : 0) | (p.dokunulmaz > 0 ? 4 : 0);
+      r.push({ kimlik: p.id, tur: 1, bayrak: f, x: p.x, y: p.y, can: p.hp });
+    }
+    for (i = 0; i < d.hayaletler.length; i++) { g = d.hayaletler[i]; r.push({ kimlik: g.id, tur: 2, bayrak: 0, x: g.x, y: g.y, can: Math.ceil(g.hp) }); }
+    for (i = 0; i < d.mermiler.length; i++) { b = d.mermiler[i]; r.push({ kimlik: b.id, tur: 3, bayrak: 0, x: b.x, y: b.y, can: 0 }); }
+    return r;
+  }
+
+  // ---- DURUM SAĞLAMA TOPLAMI (belirlenimlilik sınaması) --------------------------------------------------------------
+  // Float64 bitleri üzerinden FNV-1a ×2 (farklı tohumlar): bir bit bile sapsa değişir. Çıktı 16 onaltılık hane.
+  var _tb = new DataView(new ArrayBuffer(8));
+  function ozet(d) {
+    var h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0x9e3779b9;
+    function bayt(b) { h1 = Math.imul(h1 ^ b, 16777619); h2 = Math.imul(h2 + b + 1, 2246822519) ^ (h2 >>> 13); }
+    function u32(v) { v = v >>> 0; bayt(v & 255); bayt((v >>> 8) & 255); bayt((v >>> 16) & 255); bayt(v >>> 24); }
+    function f64(v) { _tb.setFloat64(0, v); u32(_tb.getUint32(0)); u32(_tb.getUint32(4)); }
+    var i;
+    u32(d.tick); u32(d.r.yaz()); u32(d.sonKimlik); f64(d.sure); f64(d.dogumSayac);
+    u32(d.oyuncular.length);
+    for (i = 0; i < d.oyuncular.length; i++) { var p = d.oyuncular[i]; u32(p.id); f64(p.x); f64(p.y); u32(p.hp); u32(p.olu ? 1 : 0); f64(p.dokunulmaz); f64(p.atesBekleme); f64(p.canlanma); u32(p.aci); }
+    u32(d.hayaletler.length);
+    for (i = 0; i < d.hayaletler.length; i++) { var g = d.hayaletler[i]; u32(g.id); f64(g.x); f64(g.y); f64(g.hp); f64(g.hiz); }
+    u32(d.mermiler.length);
+    for (i = 0; i < d.mermiler.length; i++) { var b = d.mermiler[i]; u32(b.id); f64(b.x); f64(b.y); f64(b.omur); u32(b.sahip); }
+    return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+  }
+
+  return {
+    SABITLER_SURUMU: SABITLER_SURUMU, varsayilanSabitler: varsayilanSabitler, varsayilanEngeller: varsayilanEngeller,
+    carpisir: carpisir, kayarakYuru: kayarakYuru, hareketVektoru: hareketVektoru, oyuncuHareket: oyuncuHareket,
+    olustur: olustur, oyuncuEkle: oyuncuEkle, oyuncuCikar: oyuncuCikar, oyuncuBul: oyuncuBul,
+    adim: adim, varliklar: varliklar, ozet: ozet
+  };
+});

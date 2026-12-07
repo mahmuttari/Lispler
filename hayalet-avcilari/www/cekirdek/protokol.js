@@ -1,0 +1,174 @@
+// SRV1 çekirdek: İKİLİ ağ protokolü (DataView, küçük-uçlu). Sağlayıcıdan bağımsız: yalnız Uint8Array üretir/okur.
+// Her ileti: [tür u8] + gövde. Sürüm: HOSGELDIN/KATIL iletilerinde SURUM (protokol) ve sabitler sürümü taşınır.
+//
+//  KATIL      c→s  [1][surum u8][sabitSurum u16][karakter u8]
+//  HOSGELDIN  s→c  [2][surum u8][sabitSurum u16][kimlik u16][tohum u32][tick u32][tickHz u8][goruntuHz u8][dunyaW u16][dunyaH u16]
+//  AYRIL      c→s  [3]
+//  GIRDI      c→s  [4][n u8] n×{ sira u16, istemciTick u16, hx i8, hy i8, aci u16, dugme u8 }  (son n girdi: kayba karşı yinelenir)
+//  GORUNTU    s→c  [5][bayrak u8][tick u32][ackN u8][silN u8][varN u16] ackN×{kimlik u16, sira u16} silN×{kimlik u16}
+//                  varN×{ kimlik u16, tur u8, bayrak u8, x u16, y u16, can u8 }
+//                  bayrak: bit0 = delta, bit1 = anahtar (tam liste), bit4-7 = konum ölçeği (x = q / 2^olcek)
+//  PING       c→s  [6][istemciMs u32]
+//  PONG       s→c  [7][istemciMs u32][tick u32]
+//  OLAY       s→c  [8][tur u8][a u16][b u16][tick u32]
+//  RED        s→c  [9][kod u8]
+(function (kok, fabrika) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = fabrika();
+  else { kok.Cekirdek = kok.Cekirdek || {}; kok.Cekirdek.protokol = fabrika(); }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var LE = true;
+  var SURUM = 1;
+  var TUR = { KATIL: 1, HOSGELDIN: 2, AYRIL: 3, GIRDI: 4, GORUNTU: 5, PING: 6, PONG: 7, OLAY: 8, RED: 9 };
+  var VARLIK = { OYUNCU: 1, HAYALET: 2, MERMI: 3 };
+  var DUGME = { ATES: 1 };
+  var OLAY = { HAYALET_OLDU: 1, OYUNCU_VURULDU: 2, OYUNCU_OLDU: 3, OYUNCU_CANLANDI: 4 };
+  var RED = { SURUM: 1, DOLU: 2, GECERSIZ: 3 };
+  var GIRDI_EN_COK = 8;          // bir iletideki en çok girdi
+  var GIRDI_BOY = 9;
+  var VARLIK_BOY = 9;
+  var GORUNTU_BASLIK = 10;
+  var BAYRAK = { OLU: 1, ATES: 2, DOKUNULMAZ: 4 }; // oyuncu varlığı; hayalet: bit0 = boss (ilerisi için)
+
+  function tur(u8) { return u8.length ? u8[0] : 0; }
+
+  // x = q / 2^olcek: dünyanın büyük kenarı 16 bite sığacak en büyük ikinin kuvveti (1600 px → 32: 1/32 px çözünürlük)
+  function olcekBit(dunyaW, dunyaH) {
+    var m = Math.max(dunyaW, dunyaH), b = 0;
+    while (b < 15 && m * Math.pow(2, b + 1) <= 65535) b++;
+    return b;
+  }
+  function konumKodla(v, bit) {
+    var q = Math.round(v * (1 << bit));
+    return q < 0 ? 0 : q > 65535 ? 65535 : q;
+  }
+  function aciKodla(rad) { // radyan → u16 (2π = 65536)
+    var t = rad / (2 * Math.PI);
+    t -= Math.floor(t);
+    return Math.round(t * 65536) & 0xffff;
+  }
+  function aciCoz(u16) { return u16 / 65536 * 2 * Math.PI; }
+  function sayiKirp(v, alt, ust) { v = Math.round(v); return v < alt ? alt : v > ust ? ust : v; }
+  // u16 sıra numarası, sarmalı karşılaştırma: a, b'den yeniyse > 0
+  function siraFark(a, b) { return ((a - b) << 16) >> 16; }
+
+  function katilYaz(o) {
+    var u = new Uint8Array(5), v = new DataView(u.buffer);
+    u[0] = TUR.KATIL; u[1] = SURUM; v.setUint16(2, o.sabitSurum | 0, LE); u[4] = (o.karakter | 0) & 255;
+    return u;
+  }
+  function katilOku(u) {
+    if (u.length < 5) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    return { surum: u[1], sabitSurum: v.getUint16(2, LE), karakter: u[4] };
+  }
+
+  function hosgeldinYaz(o) {
+    var u = new Uint8Array(20), v = new DataView(u.buffer);
+    u[0] = TUR.HOSGELDIN; u[1] = SURUM; v.setUint16(2, o.sabitSurum | 0, LE); v.setUint16(4, o.kimlik, LE);
+    v.setUint32(6, o.tohum >>> 0, LE); v.setUint32(10, o.tick >>> 0, LE);
+    u[14] = o.tickHz; u[15] = o.goruntuHz; v.setUint16(16, o.dunyaW, LE); v.setUint16(18, o.dunyaH, LE);
+    return u;
+  }
+  function hosgeldinOku(u) {
+    if (u.length < 20) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    return { surum: u[1], sabitSurum: v.getUint16(2, LE), kimlik: v.getUint16(4, LE), tohum: v.getUint32(6, LE), tick: v.getUint32(10, LE),
+      tickHz: u[14], goruntuHz: u[15], dunyaW: v.getUint16(16, LE), dunyaH: v.getUint16(18, LE) };
+  }
+
+  function ayrilYaz() { return new Uint8Array([TUR.AYRIL]); }
+
+  // liste: [{ sira, istemciTick, hx, hy, aci (u16), dugme }], en yeni sonda
+  function girdiYaz(liste) {
+    var n = Math.min(liste.length, GIRDI_EN_COK), ilk = liste.length - n;
+    var u = new Uint8Array(2 + n * GIRDI_BOY), v = new DataView(u.buffer);
+    u[0] = TUR.GIRDI; u[1] = n;
+    for (var i = 0; i < n; i++) {
+      var g = liste[ilk + i], o = 2 + i * GIRDI_BOY;
+      v.setUint16(o, g.sira & 0xffff, LE); v.setUint16(o + 2, g.istemciTick & 0xffff, LE);
+      v.setInt8(o + 4, sayiKirp(g.hx, -128, 127)); v.setInt8(o + 5, sayiKirp(g.hy, -128, 127));
+      v.setUint16(o + 6, g.aci & 0xffff, LE); u[o + 8] = g.dugme & 255;
+    }
+    return u;
+  }
+  function girdiOku(u) {
+    if (u.length < 2) return null;
+    var n = u[1];
+    if (n > GIRDI_EN_COK || u.length < 2 + n * GIRDI_BOY) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength), r = [];
+    for (var i = 0; i < n; i++) {
+      var o = 2 + i * GIRDI_BOY;
+      r.push({ sira: v.getUint16(o, LE), istemciTick: v.getUint16(o + 2, LE), hx: v.getInt8(o + 4), hy: v.getInt8(o + 5),
+        aci: v.getUint16(o + 6, LE), dugme: u[o + 8] });
+    }
+    return r;
+  }
+
+  // g: { tick, delta, anahtar, olcek, ack: [{kimlik, sira}], silinen: [kimlik], varliklar: [{kimlik, tur, bayrak, x, y, can}] }
+  // x, y dünya birimi (px); olcek yoksa 5 (1/32). Dönüş: Uint8Array
+  function goruntuYaz(g) {
+    var bit = g.olcek === undefined ? 5 : g.olcek;
+    var ack = g.ack || [], sil = g.silinen || [], var_ = g.varliklar || [];
+    var boy = GORUNTU_BASLIK + ack.length * 4 + sil.length * 2 + var_.length * VARLIK_BOY;
+    var u = new Uint8Array(boy), v = new DataView(u.buffer), o = 0, i;
+    u[0] = TUR.GORUNTU; u[1] = (g.delta ? 1 : 0) | (g.anahtar ? 2 : 0) | ((bit & 15) << 4);
+    v.setUint32(2, g.tick >>> 0, LE); u[6] = ack.length; u[7] = sil.length; v.setUint16(8, var_.length, LE);
+    o = GORUNTU_BASLIK;
+    for (i = 0; i < ack.length; i++, o += 4) { v.setUint16(o, ack[i].kimlik, LE); v.setUint16(o + 2, ack[i].sira & 0xffff, LE); }
+    for (i = 0; i < sil.length; i++, o += 2) v.setUint16(o, sil[i], LE);
+    for (i = 0; i < var_.length; i++, o += VARLIK_BOY) {
+      var e = var_[i];
+      v.setUint16(o, e.kimlik, LE); u[o + 2] = e.tur; u[o + 3] = e.bayrak & 255;
+      v.setUint16(o + 4, konumKodla(e.x, bit), LE); v.setUint16(o + 6, konumKodla(e.y, bit), LE);
+      u[o + 8] = sayiKirp(e.can, 0, 255);
+    }
+    return u;
+  }
+  function goruntuOku(u) {
+    if (u.length < GORUNTU_BASLIK || u[0] !== TUR.GORUNTU) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    var bit = u[1] >> 4, k = 1 / (1 << bit);
+    var nAck = u[6], nSil = u[7], nVar = v.getUint16(8, LE);
+    if (u.length < GORUNTU_BASLIK + nAck * 4 + nSil * 2 + nVar * VARLIK_BOY) return null;
+    var g = { tick: v.getUint32(2, LE), delta: !!(u[1] & 1), anahtar: !!(u[1] & 2), olcek: bit, ack: [], silinen: [], varliklar: [] };
+    var o = GORUNTU_BASLIK, i;
+    for (i = 0; i < nAck; i++, o += 4) g.ack.push({ kimlik: v.getUint16(o, LE), sira: v.getUint16(o + 2, LE) });
+    for (i = 0; i < nSil; i++, o += 2) g.silinen.push(v.getUint16(o, LE));
+    for (i = 0; i < nVar; i++, o += VARLIK_BOY) {
+      g.varliklar.push({ kimlik: v.getUint16(o, LE), tur: u[o + 2], bayrak: u[o + 3], x: v.getUint16(o + 4, LE) * k, y: v.getUint16(o + 6, LE) * k, can: u[o + 8] });
+    }
+    return g;
+  }
+
+  function pingYaz(ms) { var u = new Uint8Array(5); u[0] = TUR.PING; new DataView(u.buffer).setUint32(1, ms >>> 0, LE); return u; }
+  function pingOku(u) { return u.length >= 5 ? new DataView(u.buffer, u.byteOffset, u.byteLength).getUint32(1, LE) : null; }
+  function pongYaz(ms, tick) { var u = new Uint8Array(9), v = new DataView(u.buffer); u[0] = TUR.PONG; v.setUint32(1, ms >>> 0, LE); v.setUint32(5, tick >>> 0, LE); return u; }
+  function pongOku(u) {
+    if (u.length < 9) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    return { ms: v.getUint32(1, LE), tick: v.getUint32(5, LE) };
+  }
+  function olayYaz(o) {
+    var u = new Uint8Array(10), v = new DataView(u.buffer);
+    u[0] = TUR.OLAY; u[1] = o.tur; v.setUint16(2, o.a | 0, LE); v.setUint16(4, o.b | 0, LE); v.setUint32(6, o.tick >>> 0, LE);
+    return u;
+  }
+  function olayOku(u) {
+    if (u.length < 10) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    return { tur: u[1], a: v.getUint16(2, LE), b: v.getUint16(4, LE), tick: v.getUint32(6, LE) };
+  }
+  function redYaz(kod) { return new Uint8Array([TUR.RED, kod]); }
+
+  return {
+    SURUM: SURUM, TUR: TUR, VARLIK: VARLIK, DUGME: DUGME, OLAY: OLAY, RED: RED, BAYRAK: BAYRAK,
+    GIRDI_EN_COK: GIRDI_EN_COK, VARLIK_BOY: VARLIK_BOY, GORUNTU_BASLIK: GORUNTU_BASLIK,
+    tur: tur, olcekBit: olcekBit, aciKodla: aciKodla, aciCoz: aciCoz, siraFark: siraFark,
+    katilYaz: katilYaz, katilOku: katilOku, hosgeldinYaz: hosgeldinYaz, hosgeldinOku: hosgeldinOku, ayrilYaz: ayrilYaz,
+    girdiYaz: girdiYaz, girdiOku: girdiOku, goruntuYaz: goruntuYaz, goruntuOku: goruntuOku,
+    pingYaz: pingYaz, pingOku: pingOku, pongYaz: pongYaz, pongOku: pongOku, olayYaz: olayYaz, olayOku: olayOku, redYaz: redYaz
+  };
+});

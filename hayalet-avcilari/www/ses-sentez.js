@@ -595,7 +595,7 @@
     fireKinkin: 0.50, fireVeryi: 0.55, fireKornet: 0.50, fireMark: 0.50, fireKent: 0.50, firePonko: 0.50, fireGul: 0.50, fireRani: 0.50,
     fireBeti: 0.50, fireFanatik: 0.50, fireSilsen: 0.50, fireSercin: 0.50, fireYildiz: 0.50, fireEjder: 0.50, fireGokkusagi: 0.50, // SLS1: karakter ve efsane silah sesleri
     hit: 0.60, kill: 0.55, zirh: 0.65, zirhDus: 0.70, kalkanVurus1: 0.60, kalkanVurus2: 0.65, kalkanVurus3: 0.70, kalkanVurus4: 0.75, kalkanKirilma: 0.85, boss: 0.85, bossDie: 0.80, damage: 0.60,
-    pickup: 0.85, gem: 0.65, emerald: 0.65, // altın sesi ateş ve vuruş arasında kayboluyordu (kullanıcı, 2 Aralık 2026)
+    pickup: 0.45, gem: 0.65, emerald: 0.65, // SLS5: altın sesi SLS4 temiz sesiyle (pickup-11) çok baskın kaldı; 0,85 → 0,45 (kullanıcı, 7 Aralık 2026: "altın toplama sesleri çok baskın seviyesini azaltalım")
     buy: 0.55, unlock: 0.60,
     heart: 0.60, levelUp: 0.60, win: 0.70, lose: 0.65,
     guc: 0.60, bomba: 0.75, buz: 0.60, simsek: 0.65, kasirga: 0.60,

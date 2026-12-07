@@ -1,5 +1,11 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 7 Aralık 2026 (yerel, 2. bilgisayar) — KLK1 kalkan totemi, SLS5 altın sesi (yalnız web)
+
+- KLK1 (kullanıcı: "kalkan totemi işe yaramıyor sanırım kontrol edelim"; onay: "Evet, 1,2 sn yap"): totem.js totemHasarSoger emilen vuruşta koruma 0,6 → 1,2 sn (normal vuruşla aynı). Ölçüm (6 hayalet, 17 sn, avcı aurada sabit): önce totemsiz 13 / kalkan sv1 8 can (%38); şimdi sv1 yarıya, sv3+ üçte bire. Aura avcıyı izlemez (dikildiği yerde 140 px) ve çevrimiçinde yalnız dikeni korur — tasarım, değişmedi. test/klk1.test.mjs; tot1-3 geçti.
+- SLS5 (kullanıcı: "altın toplama sesleri çok baskın seviyesini azaltalım"): ses-sentez.js SES_HACIM pickup 0,85 → 0,45, game.js yedek bip 0,12 → 0,07; elmas/zümrüt aynı. sfx3 sınamasındaki eski 0,80-0,85 beklentisi güncellendi. test/sls5.test.mjs; sls1, sls4, slh3 geçti.
+- Not (düzeltilmedi): Play 3.29.0 kayıtlarında açılışta "welcomeContinue is not defined" (BAŞLA'ya game.js yüklenmeden dokunma, 1 oturum).
+
 ## 7 Aralık 2026 (yerel, 2. bilgisayar) — GRI1: Geri düğmesi sol üstte (yalnız web)
 
 Kullanıcı: "geri tuşu altta kalıyor ekranlarda girdiğin yerden çıkamıyorsun sol üste koy".

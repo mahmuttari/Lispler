@@ -78,7 +78,7 @@ sina('SES_DOSYALARI / SES_HACIM / BOSLUK / tanim yedekleri yeni adlar için tan�
     assert.ok(new RegExp(`\\b${ad}: 0\\.\\d+`).test(ss), `SES_HACIM ${ad}`);
   }
   for (const ad of ['bombaDus', 'hAtis', 'bossAtis', 'firlat', 'buyu', 'yuvarlan', 'fitil']) assert.ok(new RegExp(`BOSLUK = \\{[^}]*\\b${ad}: \\d+`).test(ss), `BOSLUK ${ad}`);
-  assert.ok(/pickup: 0\.8[05]/.test(ss), 'SES_HACIM pickup 0,80-0,85');
+  assert.ok(/pickup: 0\.45/.test(ss), 'SES_HACIM pickup 0,45 (SLS5: 7 Aralık 2026 kullanıcı isteğiyle kısıldı)');
   assert.ok(/ONCELIK = new Set\(\[[^\]]*"pickup"/.test(ss), 'pickup ONCELIK\'te');
   assert.ok(/pickup: \[0\.93, 1\.07\]/.test(ss), 'pickup perde ±%7 (SLS4: tek temiz altın sesi, kullanıcı "tonu ile çeşitlendirelim"; SES5 ±%2 karışık kayıtlar içindi)');
 });

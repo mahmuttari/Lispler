@@ -296,7 +296,9 @@ function totemHasarSoger() {
   S.azaltBirik += k.emme || DENGE.totem.kalkan.hasarAzalt;
   if (S.azaltBirik < 1 - 1e-9) return false;
   S.azaltBirik -= 1;
-  game.player.invuln = Math.max(game.player.invuln || 0, 0.6);
+  // KLK1: emilen vuruştan sonra da normal vuruştaki kadar (1,2 sn) koruma; 0,6 sn iken hayaletler daha sık vurup kalkanın
+  // yarıya (sv3+ üçte bire) indirmesi gereken hasar ancak %38 azalıyordu. Kullanıcı onayı (7 Aralık 2026): "Evet, 1,2 sn yap".
+  game.player.invuln = Math.max(game.player.invuln || 0, 1.2);
   if (typeof showFloat === "function") showFloat("🛡️", game.player.x, game.player.y - 34);
   if (typeof spawnHitParticles === "function") spawnHitParticles(game.player.x, game.player.y);
   return true;

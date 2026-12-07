@@ -3602,6 +3602,13 @@ html[dir="rtl"] #screen-lobby .menu-content > .btn-geri[data-ui-simge="ui-cikis"
 .menu-content:has(> .btn-geri[data-ui-simge="ui-geri"]), .welcome-content:has(> .btn-geri[data-ui-simge="ui-geri"]),
 #screen-lobby .menu-content,
 .menu-content.gri-ust, .welcome-content.gri-ust { padding-top: 66px; padding-top: calc(66px + var(--ust)); }
+/* GRI3: oyundaki marketin çıkışı "▶ Oyuna dön" de sol üstte sabit (marketin Geri'si gizli, yerini bu alır) */
+#screen-shop.market-acik .menu-content > .market-don {
+  position: fixed !important; z-index: 30; margin: 0 !important; width: auto !important; max-width: none !important;
+  top: 10px; top: calc(10px + var(--ust)); left: 10px; left: calc(10px + var(--sol)); right: auto; bottom: auto;
+  min-height: 46px; padding: 0 16px; font-size: 16px;
+}
+html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: auto; right: 10px; right: calc(10px + var(--sag)); }
 .modal-content > .btn-geri[data-ui-simge="ui-geri"],
 #screen-sound .modal-content > .btn-big:last-child { position: sticky; bottom: 0; z-index: 5; }
 /* Hesap ekranının panel açılış ölçeklemesi sabit Geri'yi 160 ms kaydırıyordu (dönüşüm sabit konumu bozar): burada yalnız solma */

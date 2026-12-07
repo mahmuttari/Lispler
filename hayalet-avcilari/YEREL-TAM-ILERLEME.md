@@ -219,6 +219,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] 3.29.0 (76) YAYINLANDI (7 Aralık 2026, "devam eden işi bozma play de de yayınla"): play-hayalet 47725064930, AAB 76 (derleme 47709587862, e1819fe), üretim 3.28.3 (75) → 3.29.0 (76) completed. Tam sınama sonrası eskimiş sınamalar uyarlandı: arayuz, hud2, tot3, hrt1 (3569ee6); ayrıntı DEVIR.
 - [x] GRI1 (7 Aralık 2026, yalnız web): ekranlardaki "⬅ Geri" sol üstte sabit (sağdan sola sağ üst); test/gri1.test.mjs.
 - [x] GRI2 (7 Aralık 2026, yalnız web): Geri her zaman görünür — fiziksel konum, :has yedeği, lobi "Odadan Ayrıl" sol üst, pencerelerde yapışık çıkış; test/gri2.test.mjs.
+- [x] GRI3 (7 Aralık 2026, yalnız web): oyundaki marketin "▶ Oyuna dön" düğmesi sol üstte.
 
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):

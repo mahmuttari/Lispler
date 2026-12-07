@@ -1,6 +1,7 @@
 // Hayalet Avcıları GRI2: Geri her zaman görünür — ekranlar menüdeki gerçek açılış işlevleriyle (openCharacters …) açılır, içerik dolu ve
 // kaydırılmışken düğme sol üstte; lobide "Odadan Ayrıl" sol üstte; pencerelerde çıkış pencerenin altına yapışık;
-// eski WebView için fiziksel left kuralı ve :has() yedeği (gri-ust sınıfı).
+// eski WebView için fiziksel left kuralı ve :has() yedeği (gri-ust sınıfı). GRI3: oyundaki marketin "▶ Oyuna dön" düğmesi de sol üstte
+// (kullanıcı: "eğer yapmadıysan oyundaki market binası da aynı şekilde").
 // Kullanıcı (7 Aralık 2026): "geri tuşu her zaman görünür olsun karakterlerde de görünmüyor şu anda hep Aşağıda kalıyor bütün sayfalarda düzeltelim".
 // Çalıştırma: node test/gri2.test.mjs   (Playwright + Chromium; PLAYWRIGHT_MODULE, CHROMIUM)
 import http from 'node:http';
@@ -70,6 +71,13 @@ try {
   const m = await p.evaluate(() => { const g = document.querySelector('#screen-davet .btn-geri'); const r = g.getBoundingClientRect(); const ust = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { bottom: Math.round(r.bottom), boy: innerHeight, tiklanir: !!ust && (ust === g || g.contains(ust)) }; });
   sina('uzun davet penceresinde Geri ekranda ve tıklanır', m.bottom <= m.boy && m.tiklanir, JSON.stringify(m));
   await p.evaluate(() => document.getElementById('screen-davet').classList.remove('active'));
+  // GRI3: oyundaki market — "▶ Oyuna dön" sol üstte, kaydırılmışken de; tıklayınca oyuna döner
+  await p.evaluate(() => { startGame({}); nextLevel(); nextLevel(); game.player.x = game.ev.kapi.x; game.player.y = game.ev.kapi.y; sandikGuncelle(0.3); sandikGuncelle(0.3); });
+  await p.waitForTimeout(400);
+  const mk = await p.evaluate(() => { const e = document.getElementById('screen-shop'); const m = e.querySelector('.menu-content'); m.scrollTop = 99999; const d = e.querySelector('.market-don'); const r = d.getBoundingClientRect(); const ust = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { acik: marketAcikMi(), top: Math.round(r.top), left: Math.round(r.left), tiklanir: !!ust && (ust === d || d.contains(ust)) }; });
+  sina('marketteki "Oyuna dön" sol üstte ve tıklanır', mk.acik && mk.top < 40 && mk.left < 40 && mk.tiklanir, JSON.stringify(mk));
+  await p.click('#screen-shop .market-don');
+  sina('"Oyuna dön" marketi kapatır', await p.evaluate(() => !marketAcikMi() && !game.paused));
   await p.close();
   sina('sayfa hatası yok', hatalar.length === 0, hatalar.join(' | '));
 } finally { await b.close(); sunucu.close(); }

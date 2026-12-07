@@ -3585,19 +3585,25 @@ html body.dd-guc-sol .buf { flex-direction: row; }
 #screen-shop.market-acik .shop-tabs .tab-btn:nth-child(2),
 #screen-shop.market-acik .shop-tabs .tab-btn:nth-child(5) { display: none; }
 
-/* GRI1: ekranlardaki "⬅ Geri" en altta kalıyordu (uzun ekranlarda kaydırmadan çıkılamıyordu) — artık sol üstte sabit.
-   Kullanıcı (7 Aralık 2026): "geri tuşu altta kalıyor ekranlarda girdiğin yerden çıkamıyorsun sol üste koy".
-   Yalnız ekranların çıkış düğmesi (ui-geri); ⏸ menüsü ve küçük pencerelerdeki düğmeler yerinde kalır. Sağdan sola dillerde sağ üst. */
+/* GRI1/GRI2: ekranlardaki "⬅ Geri" (ve lobideki "🚪 Odadan Ayrıl") her zaman görünür: sol üstte sabit.
+   Kullanıcı (7 Aralık 2026): "geri tuşu altta kalıyor … sol üste koy", "geri tuşu her zaman görünür olsun … bütün sayfalarda".
+   Mantıksal konum (inset-inline-*) desteklemeyen eski WebView'larda düğme altta kalmasın diye fiziksel left/right; sağdan sola sağ üst.
+   ⏸ menüsü ve oyun sonu düğmeleri yerinde; küçük pencerelerde (dil, davet, ses) çıkış düğmesi pencerenin altına yapışık (kaydırınca kaybolmaz). */
 .menu-content > .btn-geri[data-ui-simge="ui-geri"],
-.welcome-content > .btn-geri[data-ui-simge="ui-geri"] {
-  position: fixed; z-index: 30; margin: 0; width: auto; max-width: none;
-  top: calc(10px + var(--ust)); inset-inline-start: calc(10px + var(--sol)); inset-inline-end: auto;
+.welcome-content > .btn-geri[data-ui-simge="ui-geri"],
+#screen-lobby .menu-content > .btn-geri[data-ui-simge="ui-cikis"] {
+  position: fixed !important; z-index: 30; margin: 0 !important; width: auto !important; max-width: none !important;
+  top: 10px; top: calc(10px + var(--ust)); left: 10px; left: calc(10px + var(--sol)); right: auto; bottom: auto;
   min-height: 46px; padding: 0 16px; font-size: 16px;
 }
 html[dir="rtl"] .menu-content > .btn-geri[data-ui-simge="ui-geri"],
-html[dir="rtl"] .welcome-content > .btn-geri[data-ui-simge="ui-geri"] { inset-inline-start: calc(10px + var(--sag)); }
-.menu-content:has(> .btn-geri[data-ui-simge="ui-geri"]),
-.welcome-content:has(> .btn-geri[data-ui-simge="ui-geri"]) { padding-top: calc(66px + var(--ust)); }
+html[dir="rtl"] .welcome-content > .btn-geri[data-ui-simge="ui-geri"],
+html[dir="rtl"] #screen-lobby .menu-content > .btn-geri[data-ui-simge="ui-cikis"] { left: auto; right: 10px; right: calc(10px + var(--sag)); }
+.menu-content:has(> .btn-geri[data-ui-simge="ui-geri"]), .welcome-content:has(> .btn-geri[data-ui-simge="ui-geri"]),
+#screen-lobby .menu-content,
+.menu-content.gri-ust, .welcome-content.gri-ust { padding-top: 66px; padding-top: calc(66px + var(--ust)); }
+.modal-content > .btn-geri[data-ui-simge="ui-geri"],
+#screen-sound .modal-content > .btn-big:last-child { position: sticky; bottom: 0; z-index: 5; }
 /* Hesap ekranının panel açılış ölçeklemesi sabit Geri'yi 160 ms kaydırıyordu (dönüşüm sabit konumu bozar): burada yalnız solma */
 #screen-account.active .menu-content { animation-name: gri1Solma; }
 @keyframes gri1Solma { from { opacity: 0; } to { opacity: 1; } }

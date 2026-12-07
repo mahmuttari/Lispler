@@ -7,6 +7,7 @@ Kullanıcı: "geri tuşu altta kalıyor ekranlarda girdiğin yerden çıkamıyor
 - ⏸ menüsü, oyun sonu, oda ve küçük pencerelerdeki (dil, davet, onay) btn-geri düğmeleri değişmedi; market açıkken mağazanın Geri'si zaten gizli.
 - Hesap ekranının panel ölçekleme açılışı (akiModalGir, transform) sabit düğmeyi 160 ms kaydırdığı için orada yalnız solma (gri1Solma).
 - Sınama: test/gri1.test.mjs (11 ekran, sağdan sola, yatay telefon, kaydırma, tıklama). Play'e gönderilmedi.
+- GRI2 (aynı gün, kullanıcı: "geri tuşu her zaman görünür olsun karakterlerde de görünmüyor … bütün sayfalarda"): mantıksal inset-inline yerine fiziksel left/right (eski WebView'da düğme altta kalmasın), `:has()` yedeği olarak index.html sonunda gri-ust sınıfı; lobideki "🚪 Odadan Ayrıl" da sol üstte; pencerelerde (davet, dil, ses TAMAM) çıkış düğmesi pencerenin altına yapışık (sticky). Not: Play'deki 3.29.0 (76) bu değişikliği içermez; telefondaki uygulamada görünmesi yeni Play sürümünü bekler. test/gri2.test.mjs (gerçek açılış işlevleri, dolu karakter ekranı, kaydırılmış içerik).
 
 ## 7 Aralık 2026 (yerel, 2. bilgisayar) — 3.29.0 (76) YAYINLANDI
 - Kullanıcının açık onayıyla ("devam eden işi bozma play de de yayınla"), yerel tam sınamadan sonra: play-hayalet koşusu 47725064930,

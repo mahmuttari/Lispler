@@ -672,6 +672,10 @@
 <script type="module" src="hayvan-3d.js"></script>
 <script src="ses-sentez.js"></script>
 <script>
+  // GRI2: :has() desteklemeyen eski WebView'larda da sabit Geri başlığın üstüne binmesin (içerik aşağı iner)
+  document.querySelectorAll('.menu-content > .btn-geri[data-ui-simge="ui-geri"], .welcome-content > .btn-geri[data-ui-simge="ui-geri"]').forEach((d) => d.parentElement.classList.add("gri-ust"));
+</script>
+<script>
   // Eski sürümlerde register edilmiş SW'leri temizle (Capacitor'da SW'ye gerek yok)
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", async () => {

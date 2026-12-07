@@ -1,0 +1,1 @@
+window.AVCI_ATLAS={"s":2,"boyut":160,"sinif":[[0.3,0.22],[0.6,0.45],[9,0.9]],"m":{"bot":{"h":"3f14b6ea5f","silah":[""],"ozel":[],"yakin":false,"bayt":956118},"kinkin":{"h":"d77b5a1a33","silah":["","baloncuk","lazer","yesil","pompali","bazuka","yildiz","ejder","gokkusagi"],"ozel":["sevinc"],"yakin":false,"bayt":4424423}}};

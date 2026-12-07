@@ -5,6 +5,21 @@ import { ulkeBotNo, ulkeBotKodu } from './uc-ulke-bot.js';
 import { ulkeAksesuarKur } from './uc-ulke-aksesuar.js';
 
 const BOY = 100; // model dünya birimi: ayak 0, baş tepesi ~100 (kostüm tacı taşabilir)
+// ATL1 (7 Aralık 2026, "doğrudan WebGL ve atlasa başla"): duruşlar derleme zamanında atlasa yazılır (araclar/avci_atlas.mjs, www/avci-atlas.js,
+// www/gorsel/atlas). Bayrak: URL ?atlas=1 ya da localStorage hayaletAvcilariAtlas === "1"; ?atlas=0 ezer; varsayılan KAPALI (kapalıyken
+// avci-atlas.js bile indirilmez, davranış eskisi gibi). Açıkken atlası olan (model, silah) duruşları atlastan basılır; three.js çizici bağlamı
+// (renderer) ilk gerçek ihtiyaçta kurulur (atlası olmayan duruş, menü önizlemesi), oyun için hiç kurulmayabilir.
+function atlasBayrakOku() {
+  try {
+    const q = new URLSearchParams(location.search).get("atlas");
+    if (q === "0") return false;
+    if (q === "1") return true;
+  } catch (_) { /* sessiz */ }
+  try { return localStorage.getItem("hayaletAvcilariAtlas") === "1"; } catch (_) { return false; }
+}
+let _atlasAcik = atlasBayrakOku();
+let _atlas = null; // avci-atlas.js atlasKur() nesnesi (yüklenince)
+let _renderHata = false;
 let hazir = false;
 let kapali = false;
 let renderer = null;
@@ -172,6 +187,18 @@ function kur() {
   // WebGL gerçekten çalışıyor mu: küçük bir deneme çizimi
   renderer.render(sahne, kamera);
   if (!renderer.getContext()) throw new Error("WebGL yok");
+}
+
+// ATL1: çizici (WebGL bağlamı, sahne, kamera) tembel kurulur; atlas açıkken oyun için hiç gerekmeyebilir.
+let _renderNeden = null; // çizicinin kurulmasına yol açan ilk iş (ölçüm/sınama): onizleme | pisirme | isinma | adim | arac
+function rendererGerek(neden) {
+  if (renderer) return true;
+  if (kapali || _renderHata) return false;
+  try { _renderNeden = neden || "pisirme"; kur(); return true; } catch (e) {
+    _renderHata = true; renderer = null;
+    try { window.__ucAvciHata = String((e && (e.message || e)) || "bilinmiyor").slice(0, 300); } catch (_) { /* sessiz */ }
+    return false;
+  }
 }
 
 // Kinkin'in enerji tabancası (gümüş gövde, camgöbeği parlayan çekirdek). Namlu yerel -Y yönünde;
@@ -1038,6 +1065,25 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
   const anahtar = `${charKey}|${costumeIdx}|${gunKey || ""}|${Math.round(size)}|${kk.alt - kk.ust}|${dir}|${nisan ? 1 : 0}`;
   let b = _adimOnb.get(anahtar);
   if (b) return b;
+  if (_atlasAcik) { // ATL1: ayak noktaları atlasın 8 yürüme karesinden (silahtan bağımsız); canlı yolla aynı formül (adimHesap)
+    const m = atlasModel(charKey, costumeIdx);
+    if (m && !_atlas) return null;
+    if (m) {
+      const gorunum = (kk.alt - kk.ust) * (size / 100) * 1.06 * 0.92;
+      const fx = [new Float64Array(8), new Float64Array(8)], fy = [new Float64Array(8), new Float64Array(8)];
+      let durum = 2;
+      for (let k = 0; k < 8 && durum === 2; k++) {
+        const w = _atlas.yurume(m, gunKey || "", dir, !!nisan, k);
+        if (typeof w === "number") { durum = w; break; }
+        const olc = gorunum / w.izH; // canlı yol: ekranNdc = gorunum / kr.yuk (piksel / NDC) = gorunum / izH(piksel) tuval pikselinde
+        fx[0][k] = (w.sag.x - w.ayakX) * olc; fy[0][k] = (w.sag.y - w.altPx) * olc;
+        fx[1][k] = (w.sol.x - w.ayakX) * olc; fy[1][k] = (w.sol.y - w.altPx) * olc;
+      }
+      if (durum === 2) { b = adimHesap(fx, fy, dir); _adimOnb.set(anahtar, b); return b; }
+      if (durum === 1) return null; // yükleniyor: çağıran yedek adım hesabına düşer
+    }
+  }
+  if (!rendererGerek("adim")) return null;
   const rig = rigAl(charKey, costumeIdx, gunKey || "");
   if (!rig) return null; // ADM2: Meshy modeli henüz yüklenmedi (MSH5: kod iskeleti yok); çağıran yedek adım hesabına düşer, önbelleğe yazılmaz
   const z0 = kamera.zoom;
@@ -1061,6 +1107,12 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
   };
   for (let k = 0; k < 8; k++) ayakEkran(k);
   kamera.zoom = z0; kamera.updateProjectionMatrix();
+  b = adimHesap(fx, fy, dir);
+  _adimOnb.set(anahtar, b);
+  return b;
+}
+// Sekiz yürüme karesinin ayak noktalarından (ekran pikseli; fx, fy: [sağ, sol][kare]) adım vektörü ve ayak kayması tablosu (ATL1: canlı ve atlas yolu ortak)
+function adimHesap(fx, fy, dir) {
   // Ayak köküne göre ekranda: kare 2'de arkada, 6'da önde (sağ ayak); y yerden ölçüldüğünden köke göre değil altına göre
   let ex = fx[0][6] - fx[0][2], ey = (fy[0][6] - fy[0][2]); // ileri yönde bir adım (piksel)
   let uz = Math.hypot(ex, ey);
@@ -1080,9 +1132,7 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
       sh[i][k * 2] = lx - fx[i][k]; sh[i][k * 2 + 1] = ly - fy[i][k];
     }
   }
-  b = { ex, ey, uz, cevrim: 2 * uz, sh };
-  _adimOnb.set(anahtar, b);
-  return b;
+  return { ex, ey, uz, cevrim: 2 * uz, sh };
 }
 // Bacak boyu (piksel) kısaysa adım yetişsin diye genlik büyür; ADIM_HEDEF_PX'e ulaşamayan bacak üst sınırda kalır.
 function genlikSec(LS) {
@@ -1205,7 +1255,7 @@ function govdeTepmesi(rig, rec) {
   };
   let yat = 0;
   if (rec > 0.01 && !rig.tepYakin && rig.govde) {
-    const g = typeof tepmeGucu === "function" ? tepmeGucu(rig.tepGun || "") : 0.25;
+    const g = rig.tepGuc !== undefined ? rig.tepGuc : typeof tepmeGucu === "function" ? tepmeGucu(rig.tepGun || "") : 0.25; // ATL1: atlas aracı gücü sınıf değeriyle ezer
     yat = (0.12 + 0.2 * Math.min(1, g)) * rec;
   }
   ekle(rig.govde, "govde", -yat);
@@ -1220,21 +1270,22 @@ function tepmeSureleri(gunKey) {
 // Klipli iskelette sabit ölçek ve zemin için dinlenme duruşunun (boşta kare 0) ölçüleri: yön ve nişan başına bir kez.
 // yuk: ekran boyu (NDC, zoom 1), yer: en alçak ayak noktası ile kök noktasının ekran farkı. Uçan karelerde (koşu, sevinç)
 // zemin bu farkla kökten türetilir; sprite en alçak noktaya yapışsaydı zıplama görünmezdi.
-function klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan) {
+function klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan, govde) {
   const a = dir * 2 + (nisan ? 1 : 0);
-  rig.klipRefOnb = rig.klipRefOnb || [];
-  let v = rig.klipRefOnb[a];
+  const onb = govde ? "klipRefOnbG" : "klipRefOnb"; // ATL1: gövde katmanında ölçü silahsız (silahın boyu karenin ölçeğine girmez)
+  rig[onb] = rig[onb] || [];
+  let v = rig[onb][a];
   if (v) return v;
   const t0 = performance.now();
   const z0 = kamera.zoom;
   canlandir(rig, bakeDurum(dir), bakeSecenek(charKey, costumeIdx, gunKey || "", "idle", 0, nisan), 0, bakeSimdi("idle", 0));
   rig.kok.updateMatrixWorld(true);
   kamera.zoom = 1; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
-  const sn = ekranSinir(rig.kok, rig.silahGrup);
+  const sn = ekranSinir(rig.kok, rig.silahGrup, !!govde);
   const kok = new THREE.Vector3(); rig.kok.getWorldPosition(kok); kok.project(kamera);
   kamera.zoom = z0; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
   v = { yuk: Math.max(1e-3, sn.maxY - sn.minY), yer: sn.yerY - kok.y };
-  rig.klipRefOnb[a] = v;
+  rig[onb][a] = v;
   _tekSeferMs += performance.now() - t0; // UC3K: bir kerelik ölçüm pişirme süresi tahminine girmez
   return v;
 }
@@ -1353,7 +1404,7 @@ function silahDunyaYonu(rig, aci, yan = 0) {
 // Modelin kameradaki (NDC) sınırı: her ağın kutu köşeleri yansıtılır. Birleştirilmiş ağlar (yapi) parça parça
 // kendi köşelerini userData.sinir'de taşır; tek büyük kutudan sıkıdır, model karede boşa küçülmez.
 const _sinirKose = new THREE.Vector3();
-function ekranSinir(kok, haric) {
+function ekranSinir(kok, haric, silahDisla) { // ATL1: silahDisla = silah ağları sınıra ve zemin çizgisine hiç katılmaz (gövde katmanı)
   const kose = _sinirKose;
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, yerY = Infinity;
   let yerde = true; // şu anki parça silah dışı mı (ayak çizgisi yalnız silah dışı parçalardan çıkar)
@@ -1368,6 +1419,7 @@ function ekranSinir(kok, haric) {
   if (haric) haric.traverse((p) => { if (p.isMesh) _silahParca.add(p); });
   kok.traverse((parca) => {
     if (!parca.isMesh || !parca.visible) return;
+    if (silahDisla && _silahParca.has(parca)) return;
     yerde = !_silahParca.has(parca);
     const g = parca.geometry;
     const sinir = g.userData.sinir;
@@ -1427,6 +1479,21 @@ function yerSec(s, gorunum) {
   return Math.min(s.yerY, s.minY + kap);
 }
 
+// ATL1: atlas yardımcıları. Model anahtarı avciGlbAnahtar (aynı GLB'yi kullanan kostümler tek atlas modelidir); ülke botu (aksesuarlı) atlas dışı.
+// Durum: 0 atlasta yok (canlı pişirme), 1 yükleniyor, 2 var.
+function atlasModel(charKey, costumeIdx) { return charKey === "bot" && costumeIdx > 0 ? null : avciGlbAnahtar(charKey, costumeIdx); }
+function atlasDurum(charKey, costumeIdx, gunKey) {
+  if (!_atlasAcik) return 0;
+  if (!_atlas) return 1; // modül yükleniyor
+  const m = atlasModel(charKey, costumeIdx);
+  return m ? _atlas.durum(m, gunKey || "") : 0;
+}
+function atlasBak(charKey, costumeIdx, gunKey, dir, poz, nisan, kare, kkBoy, sRef) {
+  if (!_atlas) return 1;
+  const m = atlasModel(charKey, costumeIdx);
+  return m ? _atlas.bak(m, gunKey || "", dir, poz, nisan, kare, kkBoy, sRef) : 0;
+}
+function atlasBekleyen() { return _atlas ? _atlas.bekleyen() : 1; }
 function boyutAyarla(n) {
   if (tuvalBoyut === n) return;
   tuvalBoyut = n;
@@ -1458,6 +1525,7 @@ let _tahliyeSay = 0;
 let _gecersizSay = 0; // GLB/animasyon değişince geçersizleşen (yeniden pişecek) duruş
 let _oyunBakeSay = 0; // oyun karesi içinde (oyunCiz) yapılan pişirme
 let _isinmaBakeSay = 0; // ısınma döngüsünün pişirmesi
+let _atlasCizSay = 0, _atlasYedekSay = 0; // ATL1: atlastan basılan kare / atlasta bulunmayıp canlı pişirmeye düşen kare sayısı
 let _kutuDuzeltSay = 0; // varsayılan kutuyla pişmiş duruşun o anki kutuyla basılması (sınama sayacı)
 const ISINMA_BUTCE_MS = 6; // oyun dışında (menü, perde, başlık kartı) kare başına pişirme bütçesi
 // AKC1: bütçe ORTALAMA bir kare için de geçerlidir: pişirme e ms sürdüyse ısınma e × (16,7 / 6 − 1) ms susar (60 Hz'de kare
@@ -1675,6 +1743,7 @@ function yakinOnbellek(charKey, costumeIdx, gunKey, dir, poz, kare, boyut, harit
 // AKC1: ısınmanın soğuk adımı. İlk pişirmede iskelet kurulumu ve gölgelendirici derlemesi tek karede ~100-170 ms sürerdi;
 // burada ayrı adımlar olarak (her biri kendi karesinde) yapılır. Bir iş yapıldıysa süresini (ms), yapılmadıysa -1 döner.
 function isinmaSogukAdim(g) {
+  if (!rendererGerek("isinma")) return -1;
   const bas = performance.now();
   const rigVar = rigler.has(`${g.charKey}|${g.costumeIdx}|${g.gunKey || ""}`);
   if (rigVar && _derlendi) return -1;
@@ -1692,6 +1761,7 @@ function isinmaSogukAdim(g) {
 }
 
 function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk, tam) {
+  if (!rendererGerek()) throw new Error("WebGL yok");
   const rig = rigAl(charKey, costumeIdx, gunKey);
   if (aktifRig !== rig) {
     if (aktifRig) sahne.remove(aktifRig.kok);
@@ -1749,14 +1819,108 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
     canvas: cv, charKey, costumeIdx, gunKey: gunKey || "", dir, poz, nisan: !!nisan, kare, boyut,
     ayakX, altPx: yerPx, ox: sx, oy: sy, w: sw, h: sh, tabanSag: tabanPx(rig.bacakSag), tabanSol: tabanPx(rig.bacakSol),
     namluX0: (m.x + 1) / 2 * boyut - sx, namluY0: (1 - m.y) / 2 * boyut - sy, // NML1: project() zoom'u içerir; pxX'teki ikinci z çarpımı uygulanmaz
-    olcek, refS: sRef, kkBoy: kk.alt - kk.ust, izH,
+    olcek, refS: sRef, kkBoy: kk.alt - kk.ust, izH, zoom: z, // ATL1: zoom yalnız ölçümde okunur
   };
   return s;
+}
+
+// ATL1 (7 Aralık 2026, kullanıcı: "doğrudan WebGL ve atlasa başla"): atlas aracının (araclar/avci_atlas.mjs) katmanlı pişirmesi.
+// Oyunun kendi canlandır/kamera/ekranSinir koduyla bir duruşu İKİ katmana ayırır: gövde (silahsız) ve silah (yalnız silah; gövde derinlik
+// maskesidir: gövdenin arkasında kalan silah pikselleri boş). Oyunda iki resim üst üste basılır. katman: "govde" | "silah" | "tam" (sınama). Kamera yakınlaşması SABİT verilir
+// (o.zoom): gövde ve silah, avcıdan ve silahtan bağımsız aynı piksel ölçeğinde kalır. Ölçek (izH) yalnız gövdeden türer (canlı yolda silahı
+// da içeren sınır kutusundan türerdi; silahlı/silahsız aynı boy). Kırpma: alfa sınır kutusu. Dönüş: katman resmi (2D tuval) ve yerleşim ölçüleri;
+// koordinatlar 'boyut' px'lik kare (tuval ortası = kök noktası) tuvalinin pikselidir.
+const _katmanKapat = new THREE.MeshBasicMaterial({ colorWrite: false });
+function katmanPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, o) {
+  const boyut = o.boyut || 160, sRef = o.sRef || 0.7, kk = o.kk, katman = o.katman; // katman: "govde" | "silah"
+  if (!rendererGerek()) throw new Error("WebGL yok");
+  const rig = rigAl(charKey, costumeIdx, gunKey);
+  if (!rig) return null;
+  if (aktifRig !== rig) {
+    if (aktifRig) sahne.remove(aktifRig.kok);
+    sahne.add(rig.kok);
+    aktifRig = rig;
+  }
+  if (o.tepGuc !== undefined) rig.tepGuc = o.tepGuc; else delete rig.tepGuc;
+  const d = bakeDurum(dir);
+  const so = bakeSecenek(charKey, costumeIdx, gunKey, poz, kare, nisan);
+  const kr = rig.klip ? klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan, true) : null;
+  canlandir(rig, d, so, 0, bakeSimdi(poz, kare));
+  rig.kok.updateMatrixWorld(true);
+  kamera.zoom = 1; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
+  const sn0 = ekranSinir(rig.kok, rig.silahGrup, true); // gövde sınırı (silahsız)
+  const yari = Math.max(Math.abs(sn0.minX), Math.abs(sn0.maxX), Math.abs(sn0.minY), Math.abs(sn0.maxY), 1e-3);
+  const z = o.zoom || Math.min(8, Math.max(0.05, 0.84 / yari)); // zoom verilmezse gövde sınırından (ölçüm)
+  kamera.zoom = z; kamera.updateProjectionMatrix();
+  const pxX = (vx) => (vx * z + 1) / 2 * boyut;
+  const pxY = (vy) => (1 - vy * z) / 2 * boyut;
+  const ustPx = pxY(sn0.maxY), altPx = pxY(sn0.minY);
+  const ayak = new THREE.Vector3(); rig.kok.getWorldPosition(ayak); ayak.project(kamera);
+  const ayakX = pxX(ayak.x);
+  const gorunum = (kk.alt - kk.ust) * sRef * 1.06 * 0.92 * (rig.glb ? AVCI_GLB_BOY : 1);
+  const uc = !!kr && !!rig.klip[poz] && (poz === "run" || poz.indexOf("ozel:") === 0);
+  const yerPx = uc ? pxY(ayak.y / z + kr.yer) : pxY(yerSec(sn0, gorunum));
+  const izH = kr ? Math.max(1, kr.yuk * z * boyut / 2) : Math.max(1, altPx - ustPx);
+  const olcek = gorunum / izH;
+  const tabanPx = (bacak) => { const v = tabanDunya(rig, bacak, new THREE.Vector3()); v.project(kamera); return { x: (v.x + 1) / 2 * boyut, y: (1 - v.y) / 2 * boyut }; };
+  const nokta = (n) => { const v = n.getWorldPosition(new THREE.Vector3()); v.project(kamera); return { x: (v.x + 1) / 2 * boyut, y: (1 - v.y) / 2 * boyut }; };
+  const m = nokta(rig.namlu);
+  const el = nokta(rig.silahGrup);
+  const tabanSag = tabanPx(rig.bacakSag), tabanSol = tabanPx(rig.bacakSol);
+  // Çizim: katman tuvali G px (silah için büyük: uzun silah 160 px kareden taşabilir); piksel ölçeği aynı kalsın diye kamera kutusu G/boyut büyür
+  const G = katman === "silah" || katman === "tam" ? (o.silahBoyut || 288) : boyut;
+  const k0 = [kamera.left, kamera.right, kamera.top, kamera.bottom];
+  const ek = G / boyut;
+  kamera.left = k0[0] * ek; kamera.right = k0[1] * ek; kamera.top = k0[2] * ek; kamera.bottom = k0[3] * ek;
+  kamera.updateProjectionMatrix();
+  boyutAyarla(G);
+  const silahMesh = new Set(); rig.silahGrup.traverse((n) => { if (n.isMesh) silahMesh.add(n); });
+  const ac0 = renderer.autoClear;
+  renderer.autoClear = false;
+  renderer.clear(true, true, true);
+  const gizli = [];
+  if (katman === "tam") { // sınama: gövde + silah tek çizimde (katmanlı birleşimin gerçeği)
+    renderer.render(sahne, kamera);
+  } else if (katman === "govde") {
+    rig.silahGrup.visible = false;
+    renderer.render(sahne, kamera);
+    rig.silahGrup.visible = true;
+  } else {
+    // 1) gövde yalnız derinlik yazar (renk yok); 2) gövde gizlenir, yalnız silah çizilir
+    rig.silahGrup.visible = false;
+    sahne.overrideMaterial = _katmanKapat;
+    renderer.render(sahne, kamera);
+    sahne.overrideMaterial = null;
+    rig.silahGrup.visible = true;
+    rig.kok.traverse((n) => { if (n.isMesh && n.visible && !silahMesh.has(n)) { n.visible = false; gizli.push(n); } });
+    renderer.render(sahne, kamera);
+    for (const n of gizli) n.visible = true;
+  }
+  renderer.autoClear = ac0;
+  _renderSay++; _bakeSay++;
+  kamera.left = k0[0]; kamera.right = k0[1]; kamera.top = k0[2]; kamera.bottom = k0[3];
+  kamera.updateProjectionMatrix();
+  // Alfa sınır kutusuna kırp (1 px pay)
+  const tam = document.createElement("canvas"); tam.width = tam.height = G;
+  const tc = tam.getContext("2d", { willReadFrequently: true });
+  tc.drawImage(tuval, 0, 0);
+  const px = tc.getImageData(0, 0, G, G).data;
+  let x0 = G, y0 = G, x1 = -1, y1 = -1;
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) if (px[(y * G + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const fark = (G - boyut) / 2; // katman tuvali ortası = kare ortası
+  const sonuc = { katman, ayakX, altPx: yerPx, izH, olcek, refS: sRef, kkBoy: kk.alt - kk.ust, tabanSag, tabanSol, namlu: m, el, zoom: z, ustPx, altSinirPx: altPx };
+  if (x1 < 0) return { ...sonuc, bos: true };
+  x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(G - 1, x1 + 1); y1 = Math.min(G - 1, y1 + 1);
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  cv.getContext("2d").drawImage(tam, x0, y0, w, h, 0, 0, w, h);
+  return { ...sonuc, canvas: cv, ox: x0 - fark, oy: y0 - fark, w, h };
 }
 
 // Isınma kümesi: oyunda görülen bütün duruşlar; 16 yön × (yürüme 8 + boşta 4, nişanlı ve nişansız) + ateş 2 = 416.
 // Sıra: önce bakılan yön ve iki yanındaki ikişer yön, o nişan durumuyla; kalanlar yön yakınlığına göre.
 function isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir) {
+  if (_atlasAcik && atlasDurum(charKey, costumeIdx, gunKey) !== 0) return; // ATL1: atlası var (ya da yükleniyor): pişirme yok; atlasDurum çağrısı kümeyi yüklemeye başlatır
   avciGlbYukle(charKey, costumeIdx);
   if (!avciModelHazir(charKey, costumeIdx)) return; // MSH5: Meshy modeli gelmeden ısınma kurulmaz (gelince avciGlbGecis kaydı sıfırlar)
   const grup = grupYap(charKey, costumeIdx, gunKey);
@@ -1868,6 +2032,7 @@ function bostaPisir(son) {
 let _yuklemeBakeSay = 0;
 function yuklemePisir(butceMs) {
   if (!hazir || kapali) return 0;
+  if (_atlasAcik && !_isinmaKuyruk.length) return atlasBekleyen(); // ATL1: pişirilecek duruş yok; atlas sayfaları inene dek yükleme göstergesi sürer
   const bas = performance.now();
   while (_isinmaKuyruk.length) {
     const g = _isinmaKuyruk[0];
@@ -1886,7 +2051,7 @@ function yuklemePisir(butceMs) {
       _yuklemeBakeSay++;
     } catch (_) { /* sessiz: pişmeyen duruşu oyun isteğe bağlı pişirir */ }
   }
-  return _isinmaKuyruk.length;
+  return _isinmaKuyruk.length + (_atlasAcik ? atlasBekleyen() : 0);
 }
 
 function isinmaDongu() {
@@ -1974,7 +2139,8 @@ function menuIsinma() {
   const imza = `${ch}|${ci}|${gun}|${cevrim ? 1 : 0}`;
   // Seçim aynı olsa da GLB (silah/avcı) geç inip grubun pişmiş duruşlarını ve ısınma kaydını sildiyse (glbDegistir, avciGlbGecis)
   // ısınma menüde yeniden başlar; yoksa atılan duruşlar oyun sırasında pişerdi (pis1: 60 sn'de 9 pişirme)
-  const isinmis = _isinmaBasladi.has(grupYap(ch, ci, gun)) && (cevrim || _isinmaBasladi.has(grupYap("bot", 0, "")));
+  const isinmis = _atlasAcik && atlasDurum(ch, ci, gun) === 2 && (cevrim || atlasDurum("bot", 0, "") === 2) // ATL1: atlastan geliyor
+    || _isinmaBasladi.has(grupYap(ch, ci, gun)) && (cevrim || _isinmaBasladi.has(grupYap("bot", 0, "")));
   if (imza === _menuImza && isinmis) return;
   _menuImza = imza;
   const kutu = (c, i) => (typeof _karKutu !== "undefined" && _karKutu && _karKutu[`${c}|${i}`]) || { ust: -40, alt: 46 };
@@ -2051,7 +2217,10 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
       dy += d.admB.sh[ft][s.kare * 2 + 1];
       }
     }
-    ctx.drawImage(s.canvas, dx + s.ox * olcek, dy + s.oy * olcek, s.w * olcek, s.h * olcek);
+    if (s.atlas) { // ATL1: gövde katmanı, üstüne silah katmanı (aynı çizim noktası ve ölçek); 9 bağımsız değişkenli drawImage (sayfa dikdörtgeni)
+      ctx.drawImage(s.gBmp, s.gx, s.gy, s.gw, s.gh, dx + s.gox * olcek, dy + s.goy * olcek, s.gw * olcek, s.gh * olcek);
+      if (s.sBmp) ctx.drawImage(s.sBmp, s.sx, s.sy, s.sw, s.sh, dx + s.sox * olcek, dy + s.soy * olcek, s.sw * olcek, s.sh * olcek);
+    } else ctx.drawImage(s.canvas, dx + s.ox * olcek, dy + s.oy * olcek, s.w * olcek, s.h * olcek);
     namluYaz(ctx, d, dx + (s.ox + s.namluX0) * olcek, dy + (s.oy + s.namluY0) * olcek);
     // ADM1: taban noktaları ctx koordinatında (ölçüm; yalnız kare başına 4 çarpım)
     d.ayakSag = s.tabanSag ? { x: dx + s.tabanSag.x * olcek, y: dy + s.tabanSag.y * olcek } : null;
@@ -2059,6 +2228,16 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
     d.sonKareNo = s.kare; d.sonPoz = s.poz; d.sonDirNo = s.dir; d.istenenKare = kare; d.istenenDir = dir;
     d.sonEski = !!eski; // eski modelin yedeği: istenen duruş henüz pişmedi (ayaklar().tam yanlış)
   };
+  if (_atlasAcik) {
+    // ATL1: atlası olan duruş atlastan basılır (pişirme, çizici ve GLB yok). 1: atlas ya da sayfaları yükleniyor (çağıran durağan Meshy karesini çizer);
+    // 0: bu (model, silah, duruş) atlasta yok: eski canlı pişirme (GLB ve çizici o zaman yüklenir).
+    const A = atlasBak(charKey, costumeIdx, gunKey, dir, poz, nisan, kare, kkBoy, sRef);
+    if (A === 1) return false;
+    if (A) { _atlasCizSay++; bas(A); return true; }
+    avciGlbYukle(charKey, costumeIdx);
+    if (!avciModelHazir(charKey, costumeIdx)) return false;
+    _atlasYedekSay++;
+  }
   let s = onbellekAl(anahtar);
   if (s) { bas(s); return true; }
 
@@ -2130,8 +2309,11 @@ function ciz(ctx, o) {
   const charKey = secenek.charKey || "kinkin";
   let costumeIdx = secenek.costumeIdx || 0;
   if (charKey === "bot" && secenek.ulke) costumeIdx = ulkeBotNo(secenek.ulke) || costumeIdx; // KAR3: Dünya Turu botu
-  avciGlbYukle(charKey, costumeIdx);
-  if (!avciModelHazir(charKey, costumeIdx)) return false; // MSH5: Meshy modeli yüklenene dek çağıran durağan Meshy karesini çizer
+  // ATL1: oyun avcıları atlastan çizilebilir: GLB'yi atlas yoksa oyunCiz yükler (önizleme canlı yolda GLB ister)
+  if (!(_atlasAcik && (secenek.kimlik || "onizleme").indexOf("onizleme") !== 0)) {
+    avciGlbYukle(charKey, costumeIdx);
+    if (!avciModelHazir(charKey, costumeIdx)) return false; // MSH5: Meshy modeli yüklenene dek çağıran durağan Meshy karesini çizer
+  }
   const size = Number.isFinite(secenek.size) ? secenek.size : 70;
   const s = size / 100;
   const x = secenek.x || 0, y = secenek.y || 0;
@@ -2164,6 +2346,7 @@ function ciz(ctx, o) {
   }
 
   // Önizleme: eski canlı yol (en çok 20 fps), aradaki karelerde son görüntü basılır.
+  if (!rendererGerek("onizleme")) return false; // ATL1: çizici tembel kurulur (menü önizlemesi canlı kalır)
   const yuru = !!secenek.yuruyor || (secenek.walkPhase || 0) > 0;
   const durum = `${yuru ? 1 : 0}|${secenek.kosuyor ? 1 : 0}|${(secenek.shootRecoil || 0) > 0.05 ? 1 : 0}|${secenek.ozel || ""}`;
   // VSL2: aynı kimlikle (tek önizleme tuvali) karakter, kostüm ya da silah değişirse önbellek o karede tazelenir (eski silah basılmaz)
@@ -2276,11 +2459,17 @@ function namluAtis(kimlik, hedefAci, rec) {
   }
   const dir = dirAl(Number.isFinite(aci) ? aci : 0.5);
   const kare = rec !== undefined && !(rec > 0.8) ? 0 : 1; // kareAl: geri tepme > 0,8 → kare 1; yavaş karede (dt büyük) kare 0 çizilir
-  const s = _onbellek.get(anahtarYap(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", true, kare, e.boyut));
+  const kkB = e.kk.alt - e.kk.ust;
+  const at = (dd) => { // ATL1: atlas açıkken pişmiş önbellek yerine atlas kaydı (yüklü değilse null)
+    if (!_atlasAcik) return null;
+    const a = atlasBak(e.charKey, e.costumeIdx, e.gunKey || "", dd, "shoot", true, kare, kkB, e.sRef);
+    return a && a !== 1 ? a : null;
+  };
+  const s = _onbellek.get(anahtarYap(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", true, kare, e.boyut)) || at(dir);
   if (s) return { ...namluKonum(s, e.sRef, e.kk), tam: true };
   // yoksa ±1 yönlü (22,5°) pişmiş atış duruşu: namlu ucu birkaç px kayar ama doğru silah ve duruştur
   for (const dd of [1, -1]) {
-    const y = _onbellek.get(anahtarYap(e.charKey, e.costumeIdx, e.gunKey || "", (dir + dd + DIR_SAY) % DIR_SAY, "shoot", true, kare, e.boyut));
+    const y = _onbellek.get(anahtarYap(e.charKey, e.costumeIdx, e.gunKey || "", (dir + dd + DIR_SAY) % DIR_SAY, "shoot", true, kare, e.boyut)) || at((dir + dd + DIR_SAY) % DIR_SAY);
     if (y) { hafifIste(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", kare, true, e.boyut, e.sRef, e.kk); return { ...namluKonum(y, e.sRef, e.kk), tam: false }; }
   }
   hafifIste(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", kare, true, e.boyut, e.sRef, e.kk);
@@ -2370,9 +2559,10 @@ const api = {
   kareBitti,
   ayar: _yavasAyar,
   _sayac: () => ({ render: _renderSay, bake: _bakeSay, onbellekSay: _onbellek.size, onbellekBayt: _onbellekBayt,
-    isinmaKalan: _isinmaKuyruk.length, isinmaCalisiyor: _isinmaCalisiyor,
+    isinmaKalan: _isinmaKuyruk.length + (_atlasAcik ? atlasBekleyen() : 0), isinmaCalisiyor: _isinmaCalisiyor,
     hafif: _hafif, hafifSeviye: _hafifSeviye, hafifAralik: HAFIF_ARALIK[_hafifSeviye],
     bostaBake: _bostaBakeSay, pisirmeTahmin: Math.round(_pisirmeTahminMs * 10) / 10,
+    atlasAcik: _atlasAcik, atlasCiz: _atlasCizSay, atlasYedek: _atlasYedekSay, atlas: _atlas ? _atlas.sayac() : null, renderer: !!renderer, rendererNeden: _renderNeden,
     oyunBake: _oyunBakeSay, isinmaBake: _isinmaBakeSay, yuklemeBake: _yuklemeBakeSay, tahliye: _tahliyeSay, gecersiz: _gecersizSay, onbellekSinir: onbellekSiniri(), kutuDuzelt: _kutuDuzeltSay }),
   adimDevir,
   adimBilgi,
@@ -2381,6 +2571,20 @@ const api = {
   ulkeBotNo,
   _test: {
     tahminAyarla: (ms) => { _pisirmeTahminMs = ms; },
+    // ATL1: atlas aracı (araclar/avci_atlas.mjs) ve sınaması: katmanlı pişirme, canlı kare (silah dahil) ve dizin yardımcıları
+    renderVar: () => !!renderer,
+    atlasNesne: () => _atlas,
+    atlasKare: (charKey, costumeIdx, gunKey, dir, poz, nisan, kare, kkBoy, sRef) => atlasBak(charKey, costumeIdx, gunKey || "", dir, poz, !!nisan, kare, kkBoy, sRef || 0.7),
+    katmanPise: (charKey, costumeIdx, gunKey, dir, poz, kare, nisan, o) => {
+      const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 };
+      return katmanPise(charKey, costumeIdx || 0, gunKey || "", dir, poz, kare, !!nisan, { kk, ...o });
+    },
+    canliPise: (charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut) => {
+      const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 };
+      const rig = rigAl(charKey, costumeIdx || 0, gunKey || ""); if (rig) delete rig.tepGuc;
+      return modelPise(charKey, costumeIdx || 0, gunKey || "", dir, poz, kare, !!nisan, boyut || 160, 0.7, kk, true);
+    },
+    karakterKutu: (charKey, costumeIdx) => (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 },
     // DNG5: kamera kısalması. dirAl/ekranDunyaAci ve yerdeki açının kameradan geçen gerçek ekran açısı (atan2(dx, dy), ekran pikseli)
     dirAl: (aci) => dirAl(aci),
     ekranDunyaAci: (aci) => ekranDunyaAci(aci),
@@ -2610,8 +2814,13 @@ const api = {
   },
 };
 window.UcAvci = api;
+// ATL1: atlas açıksa okuyucu modül tembel yüklenir (bayrak kapalıyken hiç indirilmez); yüklenemezse bayrak kapanır ve canlı pişirme sürer
+function atlasBaslat() {
+  import("./avci-atlas.js").then((m) => { _atlas = m.atlasKur({}); }).catch(() => { _atlasAcik = false; });
+}
 try {
-  kur();
+  if (_atlasAcik) atlasBaslat(); // çizici (WebGL) kurulmaz: oyun için gerekmeyebilir; ilk gerçek ihtiyaçta rendererGerek()
+  else kur();
   hazir = true;
   api.hazir = true;
   api.ciz = ciz;

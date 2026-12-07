@@ -1170,7 +1170,7 @@ async function bolumD() {
     await HRT.bekleKosul(() => gc.classList.contains('active') || (HRT.ucanlar().length === 0 && HRT.tuvalAlfa(7) === 255), 2500); o.inisAni = gc.classList.contains('active') ? -1 : performance.now() - t0;
     await HRT.bekleKosul(() => gc.classList.contains('active'), 3000); o.ucakAni = performance.now() - t0; o.perdeUcakta = HRT.acik();
     o.sahip = HRT.sahipSayisi(); o.perde = HRT.perdeSayaci - ps0; o.cip = HRT.cipSayi();
-    durumGeldi(HRT.bos(8)); await HRT.kare(3); o.level = game.level; o.yeni8 = game.haritaYeni; o.nesne8 = game.haritaParca;
+    durumGeldi(HRT.bos(8)); await HRT.kare(3); await HRT.bekleKosul(() => !game._istemciBolumYukle, 4000); /* OYN1: istemci bölümü karelere bölerek kurar */ o.level = game.level; o.yeni8 = game.haritaYeni; o.nesne8 = game.haritaParca;
     // boss eski listede değil → oyuncunun 80 px üstü (boş yerde)
     durumGeldi(HRT.bos(8, { bd: 1 })); await HRT.kare(2); const h2 = game.haritaParca; o.ustte = h2 ? { dx: Math.abs(h2.x - game.player.x), dy: game.player.y - h2.y, bosta: hikayeYerBosta(h2.x, h2.y), uzak: Math.hypot(h2.x - game.player.x, h2.y - (game.player.y - 80)) } : null;
     // ölü istemci: nesne kutlamada kendiliğinden toplanır

@@ -141,6 +141,8 @@ try {
       const c = (e, ps) => { const s = getComputedStyle(e, ps); return [s.opacity, s.backgroundColor, s.borderTopColor, s.backgroundImage].join('|'); };
       return { taban: c(j), tabanAfter: c(j, '::after'), topuz: c(kn), aktif: j.classList.contains('aktif') };
     });
+    // joystick resimleri (joystick-taban/topuz.webp) yüklenip uygulanana kadar bekle; yoksa ilk ölçüm gradyan yedeğini görür (yarış)
+    await p.waitForFunction(() => /url\(/.test(getComputedStyle(document.getElementById('joystick-knob')).backgroundImage) && /url\(/.test(getComputedStyle(document.getElementById('joystick'), '::after').backgroundImage), null, { timeout: 15000 }).catch(() => {});
     const once = await al();
     const r = await p.evaluate(() => { const e = document.getElementById('joystick').getBoundingClientRect(); return { cx: e.left + e.width / 2, cy: e.top + e.height / 2 }; });
     await cdpDokun(p, 'touchStart', [[r.cx, r.cy, 1]]);

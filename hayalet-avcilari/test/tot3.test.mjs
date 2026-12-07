@@ -307,10 +307,13 @@ try {
   const p2 = await sayfa();
   const rnd = await p2.evaluate(() => {
     __sahne({ toplam: 40 }); save.totemSv = { ok: 5, kalkan: 5, simsek: 5 }; save.para = 1e6;
+    // ses sentezi (ses-sentez.js) kendi perde/gürültü rastgeleliğini kullanır; VSE1'den beri sessiz yedek de tampon üretir. Bu
+    // denetim totem mantığı içindir: ölçüm süresince ses kapalı.
+    const sesAcik = audio.enabled; audio.enabled = false;
     const eski = Math.random; let say = 0; Math.random = () => { say++; return 0.5; };
     for (const tur of ['ok', 'kalkan', 'simsek']) totemKullan(tur);
     for (let i = 0; i < 180; i++) { totemGuncelle(1 / 60); totemZeminCiz(game.ctx); totemUstCiz(game.ctx); } totemFarkYazi('ok'); totemListeHTML(save.selectedChar);
-    Math.random = eski; return say;
+    Math.random = eski; audio.enabled = sesAcik; return say;
   });
   sina('7) dikme, güncelleme, çizim ve liste sırasında Math.random çağrısı yok', () => assert.equal(rnd, 0));
 

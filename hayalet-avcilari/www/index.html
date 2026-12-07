@@ -13,6 +13,18 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 <script src="gl2-denetim.js"></script>
+<script>
+  // WGL1: GL çizim cephesi yalnız bayrakla yüklenir (?webgl=1 | ?webgl=zorla | localStorage hayaletAvcilariWebgl=1); ?webgl=0 her şeyi ezer.
+  // Bayrak kapalıyken bu betik hiç indirilmez. game.js'ten önce, eşzamanlı yüklenmesi için document.write.
+  (function () {
+    var f = false;
+    try {
+      var p = new URLSearchParams(location.search).get("webgl");
+      f = p === "0" ? false : (p === "1" || p === "zorla" || localStorage.getItem("hayaletAvcilariWebgl") === "1" || localStorage.getItem("hayaletAvcilariWebgl") === "zorla");
+    } catch (_) { f = false; }
+    if (f) document.write('<script src="gl-tuval.js"><\/script>');
+  })();
+</script>
 <script src="kayit.js"></script>
 <script>
   // BSL1: BAŞLA'ya game.js yüklenmeden (yavaş ağ, Firebase betikleri) dokunulursa "welcomeContinue is not defined" atmasın:

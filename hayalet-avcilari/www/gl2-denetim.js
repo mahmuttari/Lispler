@@ -6,11 +6,23 @@
 (function () {
   "use strict";
   let var2 = false;
+  // WGL1 (7 Aralık 2026): tanılama (bayraktan bağımsız, zararsız): GPU çizici adı ve "büyük başarım eksikliği olmadan" bağlam açılıp açılmadığı
+  // (açılmıyorsa WebGL yazılımla çalışıyor demektir). kayit.js oturum özetine yazar; zayıf tabletlerin gerçek GPU'su var mı öğrenmek için.
+  const bilgi = { cizici: "", satici: "", yazilim: null };
+  window.GL2_BILGI = bilgi;
   try {
     const c = document.createElement("canvas");
     const g = c.getContext("webgl2");
     var2 = !!g;
-    if (g) { const k = g.getExtension("WEBGL_lose_context"); if (k) k.loseContext(); } // denetim bağlamı sayfa sınırından düşsün
+    if (g) {
+      try { const e = g.getExtension("WEBGL_debug_renderer_info"); if (e) { bilgi.cizici = String(g.getParameter(e.UNMASKED_RENDERER_WEBGL) || "").slice(0, 120); bilgi.satici = String(g.getParameter(e.UNMASKED_VENDOR_WEBGL) || "").slice(0, 60); } } catch (_) { /* eklenti yok */ }
+      const k = g.getExtension("WEBGL_lose_context"); if (k) k.loseContext(); // denetim bağlamı sayfa sınırından düşsün
+      try {
+        const c2 = document.createElement("canvas"), g2 = c2.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+        bilgi.yazilim = !g2 || /swiftshader|llvmpipe|software|basic render/i.test(bilgi.cizici);
+        if (g2) { const k2 = g2.getExtension("WEBGL_lose_context"); if (k2) k2.loseContext(); }
+      } catch (_) { /* denetlenemedi */ }
+    }
   } catch (_) { var2 = false; }
   window.GL2_VAR = var2;
   window.GL2_YOK = !var2 && !navigator.webdriver;

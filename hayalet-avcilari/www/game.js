@@ -7874,7 +7874,8 @@ function* ilkCizimIsitAdim() {
 
 function setupCanvas() {
   game.canvas = document.getElementById("game-canvas");
-  game.ctx = game.canvas.getContext("2d");
+  // WGL1: bayrak açıksa (?webgl=1, ?webgl=zorla) Canvas 2D uyumlu WebGL2 cephesi; kurulamazsa (WebGL yok/yazılım) gerçek 2D bağlam
+  game.ctx = (window.GLTuval && GLTuval.istenen() && GLTuval.kur(game.canvas, { dusus: glTuvalDus })) || game.canvas.getContext("2d");
   if (!game.canvas._botaDokun) {
     game.canvas._botaDokun = true;
     game.canvas.addEventListener("pointerdown", (e) => { closeInventory(); botaDokun(e.clientX, e.clientY); });
@@ -7893,6 +7894,22 @@ function setupCanvas() {
       resizeCanvas();
     });
   }
+}
+
+// WGL1: GL cephesi kalıcı bozulursa (bağlam dönmedi, sık kayıp) tuval öğesi taze bir kopyayla değiştirilir (bir tuval tek bağlam türü alır)
+// ve oyun 2D ile sürer. Dinleyiciler yeni tuvale taşınır (_botaDokun, _boyutDinleniyor bayraklarına dikkat).
+function glTuvalDus(neden) {
+  try { if (window.GLTuval) GLTuval.kapat(neden); } catch (_) {}
+  const eski = game.canvas;
+  if (!eski || !eski.parentNode) return;
+  const yeni = eski.cloneNode(false);
+  yeni._boyutDinleniyor = true; // pencere dinleyicileri game.canvas'a bakar, yenisi eklenmesin
+  yeni._botaDokun = true;
+  yeni.addEventListener("pointerdown", (e) => { closeInventory(); botaDokun(e.clientX, e.clientY); });
+  eski.parentNode.replaceChild(yeni, eski);
+  game.canvas = yeni; game.ctx = yeni.getContext("2d");
+  try { if (window.oyunKaydi) window.oyunKaydi.yaz("uyarı", "WebGL çizici bırakıldı: " + neden); } catch (_) {}
+  resizeCanvas();
 }
 
 // Kısa kenar >= 600 CSS px ise tablet sayılır (Android tablet tanımı)
@@ -8058,6 +8075,7 @@ function resizeCanvas() {
     c.textAlign = "start"; c.textBaseline = "alphabetic"; c.beginPath();
     if (!game.running) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, gw, gh); } // yeni oyun: eski oyunun son karesi görünmesin
   }
+  if (game.ctx.boyutla) game.ctx.boyutla(); // WGL1: GL cephesi görüntü alanını ve katman tuvalini yeni boyuta uydurur
   game.canvas.style.width = window.innerWidth + "px";
   game.canvas.style.height = window.innerHeight + "px";
   game.ctx.setTransform(dpr * viewScale, 0, 0, dpr * viewScale, 0, 0);
@@ -8319,6 +8337,7 @@ function gameLoop(now, no) {
     if (window.showErrBanner) window.showErrBanner("render@" + (e.stack || e.message));
     console.error("render", e);
   }
+  if (game.ctx.kareBitir) game.ctx.kareBitir(); // WGL1: toplu GL çizimi kare sonunda basılır
   const cizMs = COZ.sonCiz = performance.now() - cizBas; // ONY2: çizim kodunun süresi (çözünürlük koruması)
   // 3D başarım koruması: kare başına bir kez, tüm karenin süresi (3D payıyla birlikte) bildirilir.
   const kareMs = performance.now() - kareBas;

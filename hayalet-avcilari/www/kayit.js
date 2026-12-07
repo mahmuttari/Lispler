@@ -113,6 +113,27 @@
     temizle: () => { satirlar = []; kirli = true; kaydet(); yaz("süreç", "kayıt temizlendi"); },
   };
 
+  // WGL1 (7 Aralık 2026): zayıf tabletlerin gerçek ekran kartı var mı? Oturumda bir kez, oyun çizici belli olunca yazılır.
+  // Kişisel veri yok: yalnız GPU çizici adı (gl2-denetim.js, WEBGL_debug_renderer_info), yazılım GL ve çizici türü.
+  // GL çizici etkinse her 30 sn özetine kare başı ortalama: dörtgen, çizim çağrısı, yedek yol işlemi, katman boşaltma, yüklenen piksel, doku belleği
+  let glOnceki = null;
+  function glOzeti() {
+    if (!window.GLTuval || !window.GLTuval.son || typeof game === "undefined" || !game || !game.ctx || !game.ctx.kareBitir) return "";
+    const t = window.GLTuval.toplam, o = glOnceki || {}, n = (t.kare - (o.kare || 0)) || 1;
+    const f = (k) => Math.round(((t[k] || 0) - (o[k] || 0)) / n);
+    glOnceki = Object.assign({}, t);
+    return " | gl: dörtgen " + f("dortgen") + ", çizim " + f("cizim") + ", yedek " + f("yedekIslem") + ", boşaltma " + f("bosaltma") + ", yükl.px " + f("yuklenenPx") + ", doku " + window.GLTuval.bellekMB() + " MB";
+  }
+  let gpuYazildi = false;
+  function gpuYaz() {
+    if (gpuYazildi || typeof game === "undefined" || !game || !game.ctx) return;
+    gpuYazildi = true;
+    const b = window.GL2_BILGI || {};
+    const cizici = game.ctx.kareBitir ? "webgl" : "2d";
+    const neden = cizici === "2d" && window.GLTuval && window.GLTuval.neden ? " (" + window.GLTuval.neden + ")" : "";
+    yaz("süreç", "ekran kartı: " + (b.cizici || "bilinmiyor") + ", yazılım GL: " + (b.yazilim === true ? "evet" : b.yazilim === false ? "hayır" : "?") + ", çizici: " + cizici + neden);
+  }
+
   yaz("süreç", "oturum başladı — " + location.pathname.replace(/[^/]*$/, "") + " " + innerWidth + "×" + innerHeight);
 
   // ---------- hatalar ----------
@@ -242,7 +263,8 @@
     sonKare = document.hidden ? 0 : t;
     if (t - ozetBas >= OZET_MS) {
       if (kareSay > 30) {
-        yaz("kare", kareSay + " kare, 50 ms üstü " + a50 + ", 150 ms üstü " + a150 + ", en uzun " + Math.round(enUzun) + " ms, olağan " + taban.toFixed(1) + " ms, kasılma " + kasSay + cozOzeti() + agOzeti() + durum());
+        gpuYaz();
+        yaz("kare", kareSay + " kare, 50 ms üstü " + a50 + ", 150 ms üstü " + a150 + ", en uzun " + Math.round(enUzun) + " ms, olağan " + taban.toFixed(1) + " ms, kasılma " + kasSay + cozOzeti() + glOzeti() + agOzeti() + durum());
         if (kasSay >= 3 || ag.sic >= 3) sorunIsaretle();
       }
       kareSay = a50 = a150 = enUzun = kasSay = kasYazi = 0; ozetBas = t; agSifir();

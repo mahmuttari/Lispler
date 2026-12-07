@@ -149,7 +149,7 @@ async function sayfaAc(b, secenek = {}) {
   const g = fs.readFileSync(path.join(WWW, 'game.js'), 'utf8'), k = fs.readFileSync(path.join(WWW, 'kayit.js'), 'utf8');
   const i = g.indexOf('// ONY2 (7 Aralık 2026; saha kayıtları'), j = g.indexOf('function cozOyunBasi()');
   sina('h) yeni kodda Math.random yok', () => { assert.ok(i > 0 && j > i); assert.ok(!/Math\.random/.test(g.slice(i, j))); });
-  sina('h) kayıt özetinde çözünürlük ve çizim süresi', () => assert.ok(/cozOzeti\(\) \+ agOzeti\(\)/.test(k) && /" · çöz "/.test(k)));
+  sina('h) kayıt özetinde çözünürlük ve çizim süresi', () => assert.ok(/cozOzeti\(\) \+ (glOzeti\(\) \+ )?agOzeti\(\)/.test(k) && /" · çöz "/.test(k)));
 }
 
 // ---------- i: uçtan uca, işlemcide boyanan tuval benzetimi ----------

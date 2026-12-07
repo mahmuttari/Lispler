@@ -223,6 +223,11 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] KLK1 (7 Aralık 2026, yalnız web, kullanıcı onaylı): kalkan totemi emilen vuruşta 1,2 sn koruma — hasar gerçekten yarıya / üçte bire; test/klk1.test.mjs.
 - [x] SLS5 (7 Aralık 2026, yalnız web): altın toplama sesi 0,85 → 0,45; test/sls5.test.mjs.
 - [x] MRK2 (7 Aralık 2026, yalnız web): 57 ülke/tema market binası (ChatGPT/Codex), vitrinde silah-bomba-iksir; test/mrk2.test.mjs.
+  Canlı sitede (oyundar.net, 812×375) 3. bölüm marketi oyun içinde gözle doğrulandı (tema3 resmi yüklü, tabela, vitrin) — 7 Ara akşam, 1. bilgisayar.
+- [x] BSL1 (7 Aralık 2026, yalnız web): BAŞLA'ya game.js yüklenmeden dokunulunca "welcomeContinue is not defined" yok; dokunuş bekletilir, init sonunda bir kez çalışır; test/bsl1.test.mjs 10/10. Canlıda doğrulandı.
+- [x] MRK3 (7 Aralık 2026, yalnız web): Tanzanya market binası beyaz mercan taşı (pembemsi kil yerine), ChatGPT web + gorsel/hammarket/MK05b.png; test/mrk3.test.mjs 7/7, mrk2 8/8.
+- [K] Online deneme kayıtları (Firebase `kayitlar/`) 1. bilgisayarda okunamadı: firebase-tools kurulu değil + Firebase girişi yok; kurulum/giriş kullanıcı onayı bekliyor.
+- [K] Donma / "Brawl Stars mantığı" planı kullanıcıya sunuldu (sunucu otoriter ağ, derleme zamanı atlas, ön yükleme, sabit adım); karar bekleniyor.
 
 ## J, K
 - [~] J1 Tüm sınamalar — eşleşen 47 sınama + J1 koşusu. Düzeltilen/uyarlanan (hepsi tek tek yeniden koşuldu):

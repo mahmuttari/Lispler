@@ -1,5 +1,15 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 7 Aralık 2026 akşam (yerel, 1. bilgisayar) — BSL1, MRK3, canlı market denetimi; donma analizi (yalnız web)
+
+- Kullanıcı: "Hepsini yap. Ayrıca online oyun denemesinde bulunduk. Kayıtlarını incele. Brawl Stars en dandik telefonda bile akıcı oynuyor. Biz neden hala donuyoruz? Brawl Stars gibi biz de aynı mantıkla oyunu derleyelim."
+- Bu bilgisayar (kullanıcı `predator`): Playwright `C:/dev/playwright/node_modules/playwright/index.mjs`, Chrome `C:/Program Files (x86)/Google/Chrome/Application/chrome.exe`; Codex CLI, `~/.codex-chatgpt`, scipy, `python3` komutu, firebase-tools YOK (oto1 `python3` yüzünden başlamaz; aki2'nin "ekran giriş sınıfı kaldırılır" maddesi değişmemiş 8d6eb35e'de de bu makinede düşüyor).
+- BSL1 (c1048c04): index.html BAŞLA (`btn-basla`) head'de tanımlı `baslaTikla()` çağırır; game.js hazır değilse `window.__baslaBekliyor`, `init()` sonunda bir kez `welcomeContinue()`. test/bsl1.test.mjs 10/10 (game.js 2,5 sn geciktirilir); gri1, gri2 16/16. Canlıda doğrulandı.
+- MRK3 (cc573bb1): TZ market binası ChatGPT web'de (yerleşik tarayıcı, kullanıcının oturumu; ekler yerel köprüyle: MK05, pr-ev-SV-taban, pr-market-KE) yalnız MK05 hücre 1 yeniden çizildi: beyaz/fildişi mercan taşı, pirinç çivili oymalı kapı, makuti çatı, turkuaz balkon. Ham gorsel/hammarket/MK05b.png; kesim gorsel_kes kurallarıyla (scipy yok: numpy/PIL ile aynı kural, tek seferlik betik); liste.js 320×315. test/mrk3.test.mjs 7/7, mrk2 8/8.
+- Canlı market denetimi (açık kalan 1): oyundar.net 812×375, 3. bölüm marketi (tema3) oyun içinde çizili, resim yüklü, 🛒 tabela ve vitrin görünüyor.
+- Online deneme kayıtları: deneme artifact db bu hesaptan açılmıyor; Firebase `kayitlar/` için `araclar/kayit_oku.mjs` firebase-tools ister (yok). Kurulum (npm, indirme) ve `npx firebase login` (kullanıcının girişi) onay bekliyor.
+- Donma analizi (Sonnet alt ajanı, yalnız kod okuma): en önemli nedenler (1) çevrimiçinde sunucu yok, kurucu telefon bütün simülasyonu çalıştırıp 10 Hz Firebase'e JSON yazıyor (game.js:599, 4721); (2) değişken dt, sabit adım yok (gameLoop 8156); (3) 3D avcı duruşları oyun içinde pişiriliyor (uc-avci.js:1447–1475); (4) GLB (~44 MB, 68 dosya) ve ses çözme oyun ortasında tembel; (5) her şey tek ana iş parçacığında. Öneri sırası: ön yükleme, derleme zamanı atlas (three.js'i oyundan çıkarma), sunucu otoriter WebSocket sunucusu, sabit adım. Karar kullanıcıda.
+
 ## 7 Aralık 2026 (yerel, 2. bilgisayar) — MRK2: her ülkeye ve temaya özel market binaları (yalnız web)
 
 - Kullanıcı: "market yapılarını chatgpt ile her ülkeye özel üret markette silahlar bombalar vs görünür görkemli bir görünüm olsun". Orkestrasyon Fable alt ajanı, üretim Codex CLI (ChatGPT girişi, CODEX_HOME=~/.codex-chatgpt; ~/.codex'e dokunulmadı).

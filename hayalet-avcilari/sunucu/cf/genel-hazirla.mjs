@@ -9,7 +9,7 @@ const CF = path.dirname(fileURLToPath(import.meta.url));
 const SUNUCU = path.join(CF, '..');
 const CEKIRDEK = path.join(SUNUCU, '..', 'www', 'cekirdek');
 const HEDEF = path.join(CF, 'genel');
-const DOSYALAR = ['sabitler.js', 'rng.js', 'sabit-adim.js', 'protokol.js', 'dunya.js', 'aradeger.js'];
+const DOSYALAR = ['sabitler.js', 'rng.js', 'sabit-adim.js', 'protokol.js', 'hayalet.js', 'dunya.js', 'aradeger.js'];
 
 fs.mkdirSync(path.join(HEDEF, 'cekirdek'), { recursive: true });
 let html = fs.readFileSync(path.join(SUNUCU, 'deneme', 'istemci.html'), 'utf8');

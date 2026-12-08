@@ -49,7 +49,8 @@ function Oda(secenek) {
   this.haritaKimlik = 0;
   this.haritaZaman = null;
   this.anahtarZorla = false;
-  this.istatistik = { goruntu: 0, goruntuBayt: 0, gonderilenBayt: 0, gonderilenIleti: 0, alinanIleti: 0, alinanBayt: 0, reddedilenGirdi: 0, atlananGirdi: 0, tekrarlananGirdi: 0, adim: 0, dusenAdim: 0, isinla: 0, reddedilenIsinla: 0, harita: 0, reddedilenHarita: 0 };
+  this.istatistik = { goruntu: 0, goruntuBayt: 0, gonderilenBayt: 0, gonderilenIleti: 0, alinanIleti: 0, alinanBayt: 0, reddedilenGirdi: 0, atlananGirdi: 0, tekrarlananGirdi: 0, adim: 0, dusenAdim: 0, isinla: 0, reddedilenIsinla: 0, harita: 0, reddedilenHarita: 0, ates: 0, reddedilenAtes: 0, vurus: 0, reddedilenVurus: 0, bolum: 0 };
+  this.kip = 0;                 // SRV8: 0 prototip, 1 hareket, 2 oyun (ilk katılan belirler; HOSGELDIN'de bildirilir)
 }
 
 Oda.prototype._gonder = function (kimlik, u8) {
@@ -64,16 +65,20 @@ Oda.prototype.katil = function (baglantiAnahtari, katilIleti, reddet) {
   if (!katilIleti || katilIleti.surum !== Protokol.SURUM || katilIleti.sabitSurum !== this.dunya.s.surum) { if (reddet) reddet(Protokol.RED.SURUM); return null; }
   if (this.oyuncular.size >= this.enFazlaOyuncu) { if (reddet) reddet(Protokol.RED.DOLU); return null; }
   if (this.oyuncular.size === 0 && this.dunya.tick === 0) {
-    this.dunya.yalnizHareket = (katilIleti.kip === 1);
+    var kip = katilIleti.kip === 1 ? 1 : katilIleti.kip === 2 ? 2 : 0;
+    this.kip = kip;
+    this.dunya.yalnizHareket = (kip === 1);
+    this.dunya.oyun = (kip === 2);
   }
   var id = Dunya.oyuncuEkle(this.dunya);
   var etiket = (katilIleti && katilIleti.etiket !== undefined) ? katilIleti.etiket : 0;
-  this.oyuncular.set(id, { baglanti: baglantiAnahtari, etiket: etiket, girdiler: [], enSon: null, sonIsl: 0, borc: 0, sonGirdi: { hx: 0, hy: 0, aci: 0, dugme: 0 }, tekrar: 0, sonMesajMs: this.simdi(), isinlaPencere: 0, isinlaSay: 0, harita: null });
+  this.oyuncular.set(id, { baglanti: baglantiAnahtari, etiket: etiket, girdiler: [], enSon: null, sonIsl: 0, borc: 0, sonGirdi: { hx: 0, hy: 0, aci: 0, dugme: 0 }, tekrar: 0, sonMesajMs: this.simdi(), isinlaPencere: 0, isinlaSay: 0, harita: null, atesSon: null, vurusPencere: 0, vurusSay: 0 });
   this.baglan(id, baglantiAnahtari);
   this._gonder(id, Protokol.hosgeldinYaz({ sabitSurum: this.dunya.s.surum, kimlik: id, tohum: this.dunya.tohum, tick: this.dunya.tick, tickHz: this.tickHz,
-    goruntuHz: this.goruntuHz, dunyaW: this.dunya.s.dunyaW, dunyaH: this.dunya.s.dunyaH }));
+    goruntuHz: this.goruntuHz, dunyaW: this.dunya.s.dunyaW, dunyaH: this.dunya.s.dunyaH, kip: this.kip || 0 }));
   this._anahtarGonder(id); // yeni katılana hemen tam liste
   this._gonder(id, Protokol.haritaDurumYaz(this.haritaKimlik));
+  this._gonder(id, this._oyunDurumIleti());
   this._listeYayinla();
   if (this.sonZaman === null) { this.sonZaman = this.simdi(); this.tutamak = this.zamanlayici.kur(this.ilerle.bind(this), Math.floor(1000 / this.tickHz / 2)); }
   return id;
@@ -107,6 +112,9 @@ Oda.prototype.mesaj = function (id, u8) {
   else if (t === Protokol.TUR.AYAR) this._ayarAl(o, id, Protokol.ayarOku(u8));
   else if (t === Protokol.TUR.ISINLA) this._isinlaAl(o, id, Protokol.isinlaOku(u8));
   else if (t === Protokol.TUR.HARITA) this._haritaAl(o, id, Protokol.haritaOku(u8));
+  else if (t === Protokol.TUR.ATES) this._atesAl(o, id, Protokol.atesOku(u8));
+  else if (t === Protokol.TUR.VURUS) this._vurusAl(o, id, Protokol.vurusOku(u8));
+  else if (t === Protokol.TUR.BOLUM) this._bolumAl(o, id, Protokol.bolumOku(u8));
 };
 
 Oda.prototype._ayarAl = function (o, id, a) {
@@ -133,7 +141,7 @@ Oda.prototype._isinlaAl = function (o, id, a) {
 
 Oda.prototype._haritaAl = function (o, id, h) {
   if (!h) return;
-  if (!this.dunya.yalnizHareket) { this.istatistik.reddedilenHarita++; return; }
+  if (!this.dunya.yalnizHareket && !this.dunya.oyun) { this.istatistik.reddedilenHarita++; return; }
   if (h.kimlik === 0) { this.istatistik.reddedilenHarita++; o.harita = null; return; }
   if (h.kimlik === this.haritaKimlik) return;
   var sutun = Math.ceil(h.dunyaW / h.hucre);
@@ -169,6 +177,57 @@ Oda.prototype._haritaAl = function (o, id, h) {
   this.oyuncular.forEach(function (oo, oid) { this._gonder(oid, u8); }, this);
   this.istatistik.harita++;
   o.harita = null;
+};
+
+Oda.prototype._oyunDurumIleti = function () {
+  return Protokol.oyunDurumYaz({ bolum: this.dunya.s.bolum, bayrak: (this.dunya.dogumAcik ? 1 : 0) | (this.dunya.hayaletAcik ? 2 : 0) });
+};
+
+Oda.prototype._oyunDurumYayinla = function () {
+  var u8 = this._oyunDurumIleti();
+  var it = this.oyuncular.keys();
+  var r = it.next();
+  while (!r.done) { this._gonder(r.value, u8); r = it.next(); }
+};
+
+Oda.prototype._olaylariBosalt = function () {
+  var olaylar = this.dunya.olaylar;
+  for (var i = 0; i < olaylar.length; i++) this._olayYayinla(olaylar[i]);
+  olaylar.length = 0;
+};
+
+Oda.prototype._atesAl = function (o, id, liste) {
+  if (!liste || !this.dunya.oyun) return;
+  for (var i = 0; i < liste.length; i++) {
+    var m = liste[i];
+    if (o.atesSon !== null && Protokol.siraFark(m.sira, o.atesSon) <= 0) continue;
+    o.atesSon = m.sira;
+    if (Dunya.mermiEkle(this.dunya, id, m)) this.istatistik.ates++;
+    else this.istatistik.reddedilenAtes++;
+  }
+};
+
+Oda.prototype._vurusAl = function (o, id, liste) {
+  if (!liste || !this.dunya.oyun) return;
+  var simdi = this.simdi();
+  if (simdi - o.vurusPencere >= 1000) { o.vurusPencere = simdi; o.vurusSay = 0; }
+  for (var i = 0; i < liste.length; i++) {
+    var v = liste[i];
+    if (o.vurusSay >= 240) { this.istatistik.reddedilenVurus++; continue; }
+    o.vurusSay++;
+    if (Dunya.hayaletHasar(this.dunya, id, v.kimlik, v.hasar)) this.istatistik.vurus++;
+    else this.istatistik.reddedilenVurus++;
+  }
+  this._olaylariBosalt();
+};
+
+Oda.prototype._bolumAl = function (o, id, b) {
+  if (!b || !this.dunya.oyun) return;
+  if (Dunya.oyunAyarla(this.dunya, b.bolum, b.bayrak)) {
+    this.istatistik.bolum++;
+    this.anahtarZorla = true;
+    this._oyunDurumYayinla();
+  }
 };
 
 // Girdi kuyruğu: yalnız yeni sıra numaraları alınır (yinelenenler yok sayılır), kuyruk sınırlı (taşan eski girdi atılır).

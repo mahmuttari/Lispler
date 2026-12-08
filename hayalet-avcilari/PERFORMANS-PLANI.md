@@ -232,5 +232,18 @@ Yol haritası (bayrak `?sunucu=…`, varsayılan kapalı; lobi/eşleşme Firebas
   yönlendirmesi ve eğri yüzeyde kayma (ızgara yerine biçimlerin sunucuya taşınması); zayıf tablette harita kurulum süresi ölçümü. S3-S6 değişmedi.
 - MT'deki Node kopyası protokol 1'de: güncellenene kadar yeni istemciyi RED(SURUM) ile geri çevirir (oyun Firebase yolunda sürer).
 
+İlerleme (8 Ara gece, SRV8; ayrıntı DEVIR.md):
+- **S2 TAMAM (bayrak arkasında), S3'ün ilk dilimi:** klasik haritalı çevrimiçi odada temel hayaletin doğması, yol bulması (oyunun yol alanı, süzülme),
+  kovalaması; düz oyuncu mermisi (ATES), mermi–duvar / mermi–hayalet çarpışması, hayalet canı ve ölümü, hayalet–oyuncu teması ve dokunulmazlık kararı
+  sunucuda. İstemci sunucunun hayaletlerini ara değerler, kendi mermisini görsel olarak tahmin eder, ölüm ve temas OLAY'larını ses / efekt / ödül / can
+  koduna bağlar. Protokol v3 (ATES, VURUS, BOLUM, OYUN_DURUM, 3 bitlik harita hücresi).
+- Ölçüm (yerel): vuruş bildirimi → ötekinde ölüm ≈ 11 ms + ağ; ateş → ötekinde ölüm ortanca 224 ms (uçuş dahil); bant oyuncu başına iniş 16 hayalette
+  ≈ 3,2 KB/sn, 40 hayalette ≈ 7,5 KB/sn; sunucu CPU oda başına adımda ≈ 0,16 ms (bir çekirdeğin ≈ %0,5'i).
+- **Kalan S3:** ateş eden hayalet ve düşman mermileri, yolculuk haritası (yuvalar, bölge kotaları), itme / donma / kasırga / totem etkileri.
+  **S4:** boss, minyon, elit; oyuncu canının sunucuda tutulması; özel mermilerin (güdümlü, alanlı, delen, süper) sunucuda benzetimi (bugün VURUS bildirimi).
+  **S5:** toplanabilir, sandık, totem, balon, araç, pet, bot; hayalet görüntüsünde ilgi alanı / 10 Hz. **S6:** bölüm geçişi, canlanma, bitiş; kimlik
+  doğrulama ve BOLUM / VURUS yetkisi. Kalan iş tahmini değişmedi (S3 kalanı 2-3 gün, S4-S6 ≈ 10-12 gün).
+- Bekleyen kullanıcı kararı: sunucuda herkes gerçek hızda oynar (yavaş cihazda ağır çekim olmaz; §8).
+
 Çizim tarafında kalan: saha denemesi → bayrak kararı (1 gün); önbellek tuvallerini GL'ye teslim (2-3 gün); kenar yumuşatma ve
 kalan yedek yollar (1-2 gün); atlas kapsamı kararına göre üretim ve menü önizlemesi (3-6 gün).

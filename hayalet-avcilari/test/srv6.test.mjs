@@ -309,11 +309,11 @@ try {
     if (dA.st.haritaKimlik !== dA.st.sunucuHaritaKimlik) throw new Error('A sunucu harita farkli');
     if (dB.st.haritaKimlik !== dB.st.sunucuHaritaKimlik) throw new Error('B sunucu harita farkli');
   });
-  sina('2c sunucu odasi: 2 oyuncu, hayalet 0, harita 1', () => {
+  sina('2c sunucu odasi: 2 oyuncu, harita 1 (SRV8: OYUN kipinde hayalet sunucuda dogar)', () => {
     const oda = dSunucu.odalar && dSunucu.odalar.SRV6ODA;
     if (!oda) throw new Error('oda yok');
     if (oda.oyuncu !== 2) throw new Error('oyuncu ' + oda.oyuncu);
-    if (oda.hayalet !== 0) throw new Error('hayalet ' + oda.hayalet);
+
     if (!oda.istatistik || oda.istatistik.harita !== 1) throw new Error('harita ' + (oda.istatistik && oda.istatistik.harita));
   });
 

@@ -1,5 +1,66 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 8 Aralık 2026 gece (yerel, 1. bilgisayar) — SRV8: temel hayalet, oyuncu mermisi ve temas hasarı kararı sunucuda (`?sunucu=`, KAPALI)
+
+- Kullanıcı: "Devam eden işleri fable ı sadece orkestrasyon için kullanarak yap evren ve nvidia kullandır", sıra için "Fark etmez ikisini de yap
+  sen karar ver". Fable tasarladı, böldü, işçi çıktısını yerine koydu ve sınadı; kodu EVREN (4 anahtar) ve NVIDIA NIM yazdı (kim ne yazdı: aşağıda).
+  Yol haritasının (PERFORMANS-PLANI §9) S2'si ve S3'ün ilk dilimi. Yalnız web; Play'e bir şey gitmedi. Bayrak yokken oyun ve bugünkü Firebase
+  çevrimiçi oyunu aynıdır (bayraksızken `ag-sunucu.js` ve `cekirdek/hayalet.js` dahil çekirdek modülleri İNDİRİLMEZ).
+- **Bayrak aynı:** `?sunucu=cf | ev | yerel | oto | wss://adres`. Deneme: https://oyundar.net/hayalet-avcilari/?sunucu=cf (iki cihaz aynı odaya
+  Firebase'den girer; İKİSİNDE de bayrak olmalı: bayraksız oyuncu sunucunun hayaletlerini görmez). Klasik (eski) haritalı çevrimiçi odada çalışır;
+  yolculuk haritalı odada ve Dünya Turu'nda hayaletler bugünkü yolda kalır (yalnız SRV6 hareketi sunucudan).
+- **Karışık kip (tasarım):** oda OYUN kipiyle açılır (KATIL kip 2). Firebase kurucusu sunucuya bölümü ve iki izni bildirir (BOLUM: doğum açık /
+  hayaletler sunucuda); sunucu OYUN_DURUM ile herkese yayar. Açıkken:
+  - **Sunucuda:** temel hayaletin doğması (kenar seçimi, oyunculara 320 px, boş yere çekme, bölüme göre aralık / tavan / can / hız: oyunla aynı
+    sayılar), kovalama (oyunun yol alanı: 20 px hücre, BFS 50 hücre, görüş, 1,5 sn sıkışınca 70 px/sn süzülme; `cekirdek/hayalet.js`), hedef yokken
+    dolaşma, hayalet–oyuncu teması (g.r + oyuncu.r) ve 1,2 sn dokunulmazlık kararı, düz oyuncu mermisi (ATES: namlu yeri, açı, hız, ömür, hasar;
+    8 px alt adım), mermi–duvar (ızgaranın yeni mermi biti, 4 px yarıçap) ve mermi–hayalet (g.r + 6) çarpışması, hayalet canı ve ölümü.
+  - **İstemcide:** sunucunun hayaletleri `game.ghosts` içinde `sunucu: true` nesneleri olarak yaşar (ara değerleme SRV6 tamponuyla), oyunun çizim /
+    ses / hedefleme kodu değişmeden çalışır. Düz mermi yerelde hemen uçar (görsel tahmin; hayalete değince söner, hasarı ve ölümü sunucu söyler).
+    Ölüm OLAY'ı gelince kurucuda `killGhost` (ödül, sayaç), öbürlerinde `hayaletGitti` çalışır; öldüren kendine sayar. Temas OLAY'ı gelince
+    oyuncu kendi `damagePlayer`'ını çağırır (can sayacı, kalkan, araç, seyirci olma İSTEMCİDE kaldı); yerel temas kodu sunucu hayaletini atlar.
+  - **Bugünkü yolda kalan (kurucu / Firebase):** boss ve minyonları, elit, ateş eden hayalet (sunucu bu turda hiç doğurmaz: bölüm 5+'ta %18'lik
+    atıcı payı sunucu kipinde YOK), düşman mermileri, toplanabilirler, sandık, totem, pet, araç, bölüm geçişi. Özel mermiler (güdümlü, alanlı, delen,
+    dalgalı, süper, ejder, Bot'a atış) ve güç / kasırga / patlama hasarı eski koddan hesaplanır, sunucunun hayaletine VURUS bildirimi olarak gider
+    (sunucu saniyede 240 bildirim ve 250 hasarla sınırlar, uygular; ölümü yine sunucu yayar). Kurucudaki `g.hp -= …` yazan her kod da böyle çalışır
+    (can farkı her karede VURUS'a çevrilir). Sunucunun hayaleti itilmez, donmaz, kasırgaya çekilmez, totemle yavaşlamaz (S4).
+  - Öteki oyuncuların mermileri bugünkü gibi Firebase'in görüntü atışlarıyla çizilir (sunucu mermiyi ağa yazmaz).
+- **Protokol v3** (`cekirdek/protokol.js`, SURUM 3): yeni ATES, VURUS, BOLUM, OYUN_DURUM; HOSGELDIN'e kip; AYAR'a GORUNMEZ / HASARSIZ bitleri; OLAY 5
+  (hayalet vuruldu); harita hücresi 3 bit (bit2 mermi duvarı), RLE buna göre. Eski sunucu (v2) yeni istemciyi RED(SURUM) ile geri çevirir, oyun
+  Firebase'de sürer. **Sunucu:** `cekirdek/dunya.js` OYUN kipi (`oyunAyarla`, `mermiEkle`, `hayaletHasar`, `adimOyun`), `sunucu/oda.js` (ileti
+  alıcıları, oyuncu başına mermi kovası 48 / 40 sn⁻¹, 400 mermi tavanı). Hareket kipli (v2 davranışı) ve prototip kipli odalar aynen duruyor.
+- **Harita kuralı değişti:** sunucuda harita varken yenisini yalnız kurucu yollar (iki istemcinin haritası farklıysa sunucudaki harita gidip
+  geliyordu; sınamada görüldü, gerçek klasik haritada haritalar zaten aynı).
+- **Oyundaki bağlantı noktaları** (game.js, `// SRV8` işaretli 12 yer): `update()` başı → `AgSunucu.oyunKare`, klasik doğum koşulu →
+  `hayaletKipi()`, kurucu hayalet döngüsü ve istemci teması → `g.sunucu` atlanır, mermi döngüsü → görsel tahmin, `durumGeldi` / `durumuGonder` →
+  sunucu hayaleti Firebase durumuna girmez / silinmez, `fireProjectile` → `atesBildir`, `killGhost` / `uzaktanVur` / `hostOl` korumaları.
+- **Sınama:** yeni `test/srv8.test.mjs` 32/32 (tarayıcısız: protokol v3, yol modülü, doğum / kovalama / temas / mermi / mermi duvarı / ömür / hız sınırı,
+  bölüm 1-20 için aralık, tavan, can, hız sayılarının game.js ile eşleşmesi, oda iletileri, belirlenimlilik) ve `test/srv9.test.mjs` 24/24 (yerel Node
+  sunucusu + gerçek oyunda iki sayfa: iki oyuncu aynı hayaletleri görür (konum farkı ≤ 60 px), kurucu yerel hayalet doğurmaz, temas hasarı yalnız
+  sunucunun olayıyla düşer ve 1,2 sn dokunulmazlık tutar, birinin öldürdüğü ötekinde de ölür ve öldüren sayar, doğum izni, bölüm değişimi, bant).
+  srv1 25/25, srv2 25/25, srv3 3/3, srv4 4/4, srv5 4/4, srv6 29/29 (2c beklentisi güncellendi: OYUN kipinde hayalet sunucuda doğar), srv7 26/26.
+  Bayraksız: ony1, ony2, bsl1, gpu1, wgl1 38/38, tbl1 23/23, der1 5/5, atl1 24/24, nbz1 3/3, oyn1, yolculuk, denge, denge2, cevrimici-tutarlilik,
+  cevrimici-tutarlilik2 geçti; cevrimici-akicilik toplu koşuda yük altında 2 madde kaldı, tek başına geçti (bilinen dalgalanma). KOŞULAMAYAN:
+  `cevrimici`, `cevrimici-ek` (Firebase öykünücüsü 127.0.0.1:9000 bu oturumda açık değildi).
+- **Ölçüm (bu PC, yerel sunucu):** vuruş bildirimi → öteki oyuncuda ölüm ortanca 11 ms (6-12); ateş → öteki oyuncuda ölüm ortanca 224 ms (mermi
+  uçuşu dahil, en çok 630); ölüm olayı iki oyuncuya aynı anda (fark 0 ms). Bant, oyuncu başına iniş: 16 hayalet ≈ 3,1-3,3 KB/sn, 40 hayalet ≈ 7,5 KB/sn,
+  6 oyuncu + 40 hayalet ≈ 8,2 KB/sn; çıkış ≈ 0,9 KB/sn (hayalet 9 bayt × 20 Hz; ilgi alanı / 10 Hz hayalet görüntüsü S5'e). Sunucu CPU (Node, sahte
+  saatle 60 sn): adım başına 0,15-0,17 ms = oda başına bir çekirdeğin ≈ %0,5'i (2 oyuncu 16 hayalet 0,163; 2 oyuncu 40 hayalet 0,147; 6 oyuncu 40
+  hayalet 0,174 ms). Ölçüm betikleri karalamada: `…\scratchpad\srv8\olc.mjs`, `klasik_dene.mjs`.
+- **Kim ne yazdı:** EVREN-1 `protokol.js` v3 işlevleri (12 işlev, düzeltmesiz) + `olc.mjs` + srv8 A/E; EVREN-2 `cekirdek/hayalet.js` (düzeltmesiz) +
+  srv8 B; EVREN-3 `dunya.js` OYUN kipi (7 işlev; FIX5 çıkış satırı eksikti, eklendi) + srv8 C; EVREN-4 `oda.js` ileti alıcıları (düzeltmesiz) + srv8 D;
+  NVIDIA `ag-sunucu.js` D bölümü (1 hata: silmeden sonra okuma; 1 tarif sapması) ve `srv9.test.mjs` (3 yazım / imza hatası düzeltildi); NVIDIA'nın
+  tek parça srv8 denemesi boş iskelet döndü (atıldı, 4 parçaya bölünüp EVREN'e verildi). Fable: tasarım, sözleşmeler, yerleştirme, game.js ve
+  ag-sunucu A/B/C'deki `// SRV8` bağlama satırları, sınama beklentisi düzeltmeleri (7 yer; 4'ü tarif eksiği).
+- **MT'deki Node kopyası yine ESKİ** (protokol 2 bile değilse 1): `sunucu/` + `www/cekirdek/` (yeni dosya `hayalet.js`) yeniden kopyalanıp süreç yeniden
+  başlatılmalı; o zamana dek yeni istemciyi RED(SURUM) ile geri çevirir. Worker (Cloudflare) bu turda v3 ile yeniden yayınlandı.
+- **Bilinen sınırlar / sonraki dilim:** (1) sunucu kipinde ateş eden hayalet doğmaz; elit, boss, minyon kurucuda. (2) Can sayacı istemcide: sunucu
+  yalnız "değdi" der. (3) BOLUM iletisini odadaki herkes yollayabilir, VURUS bildirimi güvene dayalı (kimlik doğrulama ve yetki S6). (4) Mermi
+  sunucuda oyuncunun SUNUCUDAKİ konumundan çıkar (istemci tahmininden ≈ ping × hız kadar geride). (5) Sunucu bağlıyken harita sunucuya hiç
+  ulaşmazsa klasik odada temel hayalet doğmaz (kurucu yerel doğumu kapatmıştır); bağlantı koparsa yerel doğum geri gelir. (6) Hayaletin itilmesi,
+  donması, kasırgaya çekilmesi, totem yavaşlatması sunucu hayaletine işlemez. (7) Sunucuda herkes gerçek hızda oynar (yavaş cihazda ağır çekim
+  olmaz): bekleyen KULLANICI KARARI (PERFORMANS-PLANI §8), bayrak arkasında olduğu için bu turda sorun değil.
+
 ## 8 Aralık 2026 akşam (yerel, 1. bilgisayar) — SRV6: sabitlerin tek kaynağı, istemci ağ katmanı, oyuncu hareketi sunucudan (`?sunucu=`, KAPALI)
 
 - Kullanıcı: "Devam eden işleri fable ı sadece orkestrasyon için kullanarak yap evren ve nvidia kullandır". Fable yalnız tasarladı, böldü,

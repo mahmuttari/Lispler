@@ -74,7 +74,7 @@ const f3 = (v) => (Math.round(v * 1000) / 1000).toString();
   sina('protokol: KATIL, HOSGELDIN, PING, PONG, OLAY, RED, AYRIL gidiş-dönüş; sarmalı sıra farkı; açı kodlama', () => {
     assert.deepEqual(P.katilOku(P.katilYaz({ sabitSurum: 7, karakter: 3 })), { surum: P.SURUM, sabitSurum: 7, karakter: 3, kip: 0, etiket: 0 });
     const h = { sabitSurum: 1, kimlik: 4242, tohum: 4000000000, tick: 99, tickHz: 30, goruntuHz: 20, dunyaW: 1600, dunyaH: 1200 };
-    assert.deepEqual(P.hosgeldinOku(P.hosgeldinYaz(h)), { surum: P.SURUM, ...h });
+    assert.deepEqual(P.hosgeldinOku(P.hosgeldinYaz(h)), { surum: P.SURUM, ...h, kip: 0 });
     assert.equal(P.pingOku(P.pingYaz(123456)), 123456);
     assert.deepEqual(P.pongOku(P.pongYaz(77, 88)), { ms: 77, tick: 88 });
     assert.deepEqual(P.olayOku(P.olayYaz({ tur: 1, a: 5, b: 6, tick: 7 })), { tur: 1, a: 5, b: 6, tick: 7 });

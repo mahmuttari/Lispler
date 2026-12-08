@@ -5,6 +5,8 @@
 // kendi yürüme koduna ve Firebase konumlarına döner (AgSunucu.yuru → -1, uzakKonum → false).
 // Üç bölüm (her biri kendi IIFE'si; ortak durum AgSunucu._k): A bağlantı (sunucu listesi, ping ile seçim, yeniden bağlanma, sürüm),
 // C hareket (tahmin/uzlaştırma, dış yer değiştirme → ISINLA, uzak oyuncular), B harita (oyunun gerçek çarpışmasından hücre ızgarası).
+// SRV8: dördüncü bölüm D (dosyanın sonunda): klasik haritalı odada temel hayalet, düz oyuncu mermisi ve temas hasarı kararı da sunucudan
+// (cekirdek/hayalet.js de bu bayrakla yüklenir). Elit, boss, ateş eden hayalet, toplanabilir bugünkü yolda kalır.
 
 // ---------------------------------------------------------------- A: bağlantı ----------------------------------------------------------------
 (function () {
@@ -114,7 +116,7 @@
         ws.send(P.katilYaz({
           sabitSurum: D.SABITLER_SURUMU,
           karakter: 0,
-          kip: P.KIP.HAREKET,
+          kip: P.KIP.OYUN, // SRV8: hareket + (kurucu BOLUM iletisiyle açarsa) temel hayalet, mermi, temas kararı sunucuda
           etiket: P.etiketUret(AG._k.uid)
         }));
       } catch (e) { hataYaz('katil yaz'); ws.close(); }
@@ -176,6 +178,12 @@
         if (k !== null && typeof AG._haritaDurum === 'function') {
           try { AG._haritaDurum(k); } catch (err) { hataYaz('_haritaDurum hata'); }
         }
+      } else if (t === P.TUR.OLAY) { // SRV8 (try/catch yok: oyun işlevindeki hata gizlenmesin)
+        var ol = P.olayOku(u);
+        if (ol && typeof AG._olay === 'function') AG._olay(ol);
+      } else if (t === P.TUR.OYUN_DURUM) {
+        var od = P.oyunDurumOku(u);
+        if (od && typeof AG._oyunDurum === 'function') AG._oyunDurum(od);
       } else if (t === P.TUR.RED) {
         AG.istatistik.red++;
         var kod = u[1];
@@ -428,6 +436,9 @@
       K.sabit.sifirla();
     }
 
+    // SRV8: duran oyuncuda da (hiz < 0) bayraklar güncel kalsın: ölü → seyirci, görünmez / hasarsız ek bitleri
+    if (hiz < 0 && K.sonAyarHiz >= 0) { hiz = K.sonAyarHiz / 16; bayrak = (K.sonAyarBayrak & 2) | ((p && p.dead) ? 1 : 0); }
+    if (AG.ekBayrak) bayrak |= AG.ekBayrak();
     var h16 = Math.round(hiz * 16);
     if (hiz >= 0 && (h16 !== K.sonAyarHiz || bayrak !== K.sonAyarBayrak)) {
       AG.gonder(P.ayarYaz({ hiz: h16 / 16, bayrak: bayrak }));
@@ -679,13 +690,14 @@
               if (suVar && kopruluSuCarparFn && kopruluSuCarparFn(hx, hy, r)) {
                 v |= 2;
               }
+              if ((v & 1) && collidesWallsFn && collidesWallsFn(hx, hy, 4)) v |= 4; // SRV8: mermi duvarı (game.js: collidesWalls(p.x, p.y, SBT.mermiDuvarYaricap))
               veri[sy * sutun + sx] = v;
             }
           }
         } catch (e) {
           for (var sy = syBas; sy < syBit; sy++) {
             for (var sx = sxBas; sx < sxBit; sx++) {
-              veri[sy * sutun + sx] = 1;
+              veri[sy * sutun + sx] = 5;
             }
           }
         }
@@ -732,6 +744,8 @@
 
   function gonderimDenetle(simdiMs) {
     if (!AG.bagliMi() || !K.haritaRle || K.haritaKimlik === K.sunucuHaritaKimlik) return;
+    // SRV8: sunucuda harita varken yalnız kurucu yenisini yollar (iki istemcinin haritası farklıysa sunucudaki harita gidip gelmesin; kurucununki geçerli)
+    if (K.sunucuHaritaKimlik !== 0 && typeof online !== 'undefined' && online.mode === 'client') return;
     if (simdiMs - K.haritaGonderimMs < 3000) return;
 
     K.haritaGonderimMs = simdiMs;
@@ -781,5 +795,307 @@
 
   AG._haritaDurum = function (kimlik) {
     K.sunucuHaritaKimlik = kimlik >>> 0;
+  };
+})();
+
+// ---------------------------------------------------------------- D: hayalet + mermi + hasar (SRV8) ----------------------------------------------------------------
+// OYUN kipli odada (HOSGELDIN.kip = 2) ve kurucu BOLUM iletisiyle açtıysa: temel hayaletler sunucudan gelir (game.ghosts'a `sunucu: true`
+// nesneleri olarak işlenir, ara değerlenir), düz oyuncu mermisi sunucuya ATES ile bildirilir (yerel mermi yalnız görsel tahmin), özel silah /
+// güç hasarı VURUS ile gider, ölüm ve temas hasarı OLAY ile gelir (can sayacı istemcide: damagePlayer). Elit, boss, ateş eden hayalet,
+// toplanabilir, yolculuk haritası bugünkü yolda (kurucu / Firebase).
+(function () {
+  'use strict';
+  var AG = window.AgSunucu;
+  if (!AG || !AG._k) return;
+  var K = AG._k, C = window.Cekirdek, P = C.protokol;
+
+  K.oyunDurum = { bolum: 0, bayrak: 0 };
+  K.hayaletler = new Map();
+  K.olenler = new Map();
+  K.vurusKuyruk = new Map();
+  K.vurusZaman = 0;
+  K.bolumZaman = -1e9;
+  K.atesSira = 0;
+  K.hSay = { olum: 0, hasar: 0, vurusGiden: 0, atesGiden: 0, uzakVurus: 0, sonOlumMs: 0, sonAtesMs: 0 };
+
+  function klasik() {
+    if (typeof game === 'undefined') return false;
+    if (typeof yolculukAcik === 'function' && yolculukAcik()) return false;
+    return !game.dunyaTuru;
+  }
+
+  function temizle() {
+    if (K.hayaletler.size > 0 && typeof game !== 'undefined' && game.ghosts) {
+      game.ghosts = game.ghosts.filter(function (g) { return !g.sunucu; });
+    }
+    K.hayaletler.clear();
+    K.vurusKuyruk.clear();
+  }
+
+  AG.hayaletKipi = function () {
+    return AG.bagliMi() && AG.hos && AG.hos.kip === 2 && klasik();
+  };
+
+  AG.hayaletEtkin = function () {
+    return AG.bagliMi() && AG.hos && AG.hos.kip === 2 && (K.oyunDurum.bayrak & 2) !== 0;
+  };
+
+  AG._oyunDurum = function (o) {
+    if (o.bolum !== K.oyunDurum.bolum) {
+      var simdi = performance.now();
+      K.hayaletler.forEach(function (g, kimlik) {
+        K.olenler.set(kimlik, simdi);
+      });
+      temizle();
+    }
+    K.oyunDurum = { bolum: o.bolum | 0, bayrak: o.bayrak | 0 };
+  };
+
+  var _eskiHosgeldin = AG._hosgeldin;
+  AG._hosgeldin = function (h) {
+    if (typeof _eskiHosgeldin === 'function') _eskiHosgeldin(h);
+    K.oyunDurum = { bolum: 0, bayrak: 0 };
+    K.olenler.clear();
+    K.bolumZaman = -1e9;
+    temizle();
+  };
+
+  var _eskiKoptu = AG._koptu;
+  AG._koptu = function () {
+    if (typeof _eskiKoptu === 'function') _eskiKoptu();
+    K.oyunDurum = { bolum: 0, bayrak: 0 };
+    temizle();
+  };
+
+  AG.ekBayrak = function () {
+    if (typeof game === 'undefined' || !game.player) return 0;
+    var bayrak = 0;
+    var simdi = performance.now();
+    if ((game.player.invisibleUntil || 0) > simdi || game.player.gizli) bayrak |= 4;
+    var guc = typeof getActivePower === 'function' ? getActivePower() : null;
+    if (game.player.invuln > 0 || (guc && guc.type === 'kent')) bayrak |= 8;
+    return bayrak;
+  };
+
+  AG.vurus = function (g, hasar) {
+    if (!g || !g.sunucu || !(hasar > 0)) return false;
+    var sk = g.sk;
+    var onceki = K.vurusKuyruk.get(sk) || 0;
+    K.vurusKuyruk.set(sk, onceki + hasar);
+    return true;
+  };
+
+  AG.atesBildir = function (p) {
+    if (!AG.hayaletEtkin() || typeof game === 'undefined' || !game.player) return false;
+    if (p.homing || p.alan > 0 || p.maksVurus > 0 || p.pierce > 0 || p.dalga || p.sup || p.yaki || p.atBot) return false;
+    var vx = p.vx, vy = p.vy;
+    var hiz = Math.sqrt(vx * vx + vy * vy);
+    if (!(hiz >= 60 && hiz <= 1500)) return false;
+    var dx = p.x - game.player.x;
+    var dy = p.y - game.player.y;
+    if (Math.abs(dx) > 127 || Math.abs(dy) > 127) return false;
+    if (!(p.dmg > 0) || !(p.life > 0)) return false;
+    var omur = p.life;
+    if (typeof gorunurPencereDisi === 'function') {
+      for (var t = 0.05; t <= p.life; t += 0.05) {
+        if (gorunurPencereDisi(p.x + p.vx * t, p.y + p.vy * t)) {
+          omur = t;
+          break;
+        }
+      }
+    }
+    if (omur > 5) omur = 5;
+    K.atesSira = (K.atesSira + 1) & 0xffff;
+    var aci = P.aciKodla(Math.atan2(vy, vx));
+    var paket = P.atesYaz([{ sira: K.atesSira, dx: dx, dy: dy, aci: aci, hiz: hiz, omur: omur, hasar: p.dmg }]);
+    if (!AG.gonder(paket)) return false;
+    p.sunucuMermi = true;
+    K.hSay.atesGiden++;
+    K.hSay.sonAtesMs = performance.now();
+    return true;
+  };
+
+  AG._olay = function (e) {
+    var tur = e.tur, a = e.a, b = e.b;
+    if (tur === 1) {
+      K.olenler.set(a, performance.now());
+      var g = K.hayaletler.get(a);
+      if (!g) return;
+      K.hayaletler.delete(a);
+      K.vurusKuyruk.delete(a);
+      var idx = -1;
+      if (typeof game !== 'undefined' && game.ghosts) {
+        idx = game.ghosts.indexOf(g);
+      }
+      if (idx < 0) return;
+      g._sunucuOldu = true;
+      g.hp = 0;
+      K.hSay.olum++;
+      K.hSay.sonOlumMs = performance.now();
+      if (typeof online !== 'undefined' && online.mode === 'client') {
+        if (b === AG.kimlik && typeof online.vurduklarim !== 'undefined') {
+          online.vurduklarim.set(g._idx, performance.now());
+        }
+        game.ghosts.splice(idx, 1);
+        if (typeof hayaletGitti === 'function') hayaletGitti(g);
+      } else {
+        g.uzakVurdu = (b !== AG.kimlik);
+        if (typeof killGhost === 'function') killGhost(g, idx);
+      }
+    } else if (tur === 2) {
+      if (a === AG.kimlik) {
+        K.hSay.hasar++;
+        if (typeof game !== 'undefined' && game.player && !game.player.dead && !(game.player.invuln > 0) && (AG.ekBayrak() & 12) === 0) {
+          if (typeof damagePlayer === 'function') damagePlayer();
+        }
+      }
+    } else if (tur === 5) {
+      if (b !== AG.kimlik) {
+        var g2 = K.hayaletler.get(a);
+        if (g2) {
+          K.hSay.uzakVurus++;
+          if (typeof spawnHitParticles === 'function') spawnHitParticles(g2.x, g2.y);
+        }
+      }
+    }
+  };
+
+  AG.oyunKare = function (simdiMs, dt) {
+    if (typeof game === 'undefined' || typeof online === 'undefined') return;
+    if (!AG.bagliMi() || !AG.hos || AG.hos.kip !== 2) { temizle(); return; }
+
+    if (online.mode === 'host') {
+      var esit = K.haritaKimlik !== 0 && K.haritaKimlik === K.sunucuHaritaKimlik;
+      var dogum = !game.bossDefeated && !(typeof gec1SpawnKilit === 'function' && gec1SpawnKilit());
+      var bayrak = (klasik() && esit) ? (2 | (dogum ? 1 : 0)) : 0;
+      var bolum = game.level | 0;
+      if (bolum < 1) bolum = 1;
+      if (bolum > 200) bolum = 200;
+      if ((bolum !== K.oyunDurum.bolum || bayrak !== K.oyunDurum.bayrak) && simdiMs - K.bolumZaman >= 250) {
+        K.bolumZaman = simdiMs;
+        AG.gonder(P.bolumYaz({ bolum: bolum, bayrak: bayrak }));
+      }
+    }
+
+    if ((K.oyunDurum.bayrak & 2) === 0 || !K.tampon) { temizle(); return; }
+
+    if (K.degerZaman !== simdiMs) {
+      K.deger = K.tampon.degerle(AG._simdi());
+      K.degerZaman = simdiMs;
+    }
+
+    var mevcut = new Set();
+    if (game.ghosts) {
+      for (var i = 0; i < game.ghosts.length; i++) mevcut.add(game.ghosts[i]);
+    }
+
+    var silinecekler = [];
+    K.hayaletler.forEach(function (g, kimlik) {
+      if (!mevcut.has(g)) {
+        silinecekler.push(kimlik);
+      } else if (!K.deger.has(kimlik)) {
+        silinecekler.push(kimlik);
+      }
+    });
+
+    for (var s = 0; s < silinecekler.length; s++) {
+      var k = silinecekler[s], silinenG = K.hayaletler.get(k);
+      if (!mevcut.has(silinenG)) K.olenler.set(k, performance.now()); // yalnız oyunun kendi listesinden düşürdüğü (bölüm geçişi) yeniden kurulmaz; sunucuda kalkan zaten gelmez
+      K.hayaletler.delete(k);
+      K.vurusKuyruk.delete(k);
+      if (game.ghosts) {
+        var idx2 = game.ghosts.indexOf(silinenG);
+        if (idx2 >= 0) game.ghosts.splice(idx2, 1);
+      }
+    }
+
+    K.deger.forEach(function (v, kimlik) {
+      if (v.tur === 2 && !K.olenler.has(kimlik)) {
+        var g = K.hayaletler.get(kimlik);
+        if (!g) {
+          var tavan = 1 + Math.floor(K.oyunDurum.bolum / 3);
+          g = {
+            sunucu: true,
+            sk: kimlik,
+            _idx: -kimlik,
+            x: v.x,
+            y: v.y,
+            r: C.sabitler.hayaletYaricap,
+            size: 40,
+            hp: v.can,
+            maxHp: Math.max(tavan, v.can, 1),
+            speed: 0,
+            _sCan: v.can,
+            _sHp: v.can,
+            _sifirMs: 0,
+            nextSound: performance.now() + ((kimlik * 2654435761) >>> 0) % 5000
+          };
+          K.hayaletler.set(kimlik, g);
+          if (game.ghosts) game.ghosts.push(g);
+        }
+        g.x = v.x;
+        g.y = v.y;
+        if (v.can !== g._sCan) {
+          g._sCan = v.can;
+          g.hp = v.can;
+          g._sHp = v.can;
+          g._sifirMs = 0;
+        } else if (g.hp < g._sHp) {
+          AG.vurus(g, g._sHp - g.hp);
+          g._sHp = g.hp;
+        }
+        if (g.hp <= 0) {
+          if (!g._sifirMs) g._sifirMs = simdiMs;
+          else if (simdiMs - g._sifirMs > 1500) {
+            g.hp = g._sCan;
+            g._sHp = g._sCan;
+            g._sifirMs = 0;
+          }
+        } else {
+          g._sifirMs = 0;
+        }
+      }
+    });
+
+    var simdiPerf = performance.now();
+    K.olenler.forEach(function (zaman, kimlik) {
+      if (simdiPerf - zaman > 3000) {
+        K.olenler.delete(kimlik);
+      }
+    });
+
+    if (K.vurusKuyruk.size > 0 && simdiMs - K.vurusZaman >= 50) {
+      var dizi = [];
+      K.vurusKuyruk.forEach(function (hasar, kimlik) {
+        if (dizi.length < 32) dizi.push({ kimlik: kimlik, hasar: hasar });
+      });
+      if (dizi.length > 0) {
+        if (AG.gonder(P.vurusYaz(dizi))) {
+          for (var d = 0; d < dizi.length; d++) K.vurusKuyruk.delete(dizi[d].kimlik);
+          K.hSay.vurusGiden += dizi.length;
+        }
+        K.vurusZaman = simdiMs;
+      }
+    }
+  };
+
+  AG.hayaletIstatistik = function () {
+    var kimlikler = [];
+    K.hayaletler.forEach(function (v, k) { kimlikler.push(k); });
+    return {
+      etkin: AG.hayaletEtkin(),
+      kipi: AG.hayaletKipi(),
+      bolum: K.oyunDurum.bolum,
+      bayrak: K.oyunDurum.bayrak,
+      sayi: K.hayaletler.size,
+      olum: K.hSay.olum,
+      hasar: K.hSay.hasar,
+      vurusGiden: K.hSay.vurusGiden,
+      atesGiden: K.hSay.atesGiden,
+      uzakVurus: K.hSay.uzakVurus,
+      sonOlumMs: K.hSay.sonOlumMs,
+      sonAtesMs: K.hSay.sonAtesMs,
+      kimlikler: kimlikler
+    };
   };
 })();

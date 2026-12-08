@@ -4727,7 +4727,7 @@ async function durumuGonder() {
   const sayi = (v) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : 0);
   const g = [];
   for (const h of game.ghosts) {
-    if (!Number.isFinite(h.x) || !Number.isFinite(h.y)) continue;
+    if (!Number.isFinite(h.x) || !Number.isFinite(h.y) || h.sunucu) continue; // SRV8: sunucunun hayaleti Firebase durumuna yazılmaz
     const go = {
       i: kimlik(h), x: Math.round(h.x), y: Math.round(h.y),
       hp: sayi(h.hp), maxHp: sayi(h.maxHp) || 1, size: sayi(h.size) || 40,
@@ -5130,8 +5130,8 @@ function durumGeldi(st) {
 
   // Hayaletler (kimliğe göre)
   const eski = new Map();
-  for (const g of game.ghosts) eski.set(g._idx, g);
   const yeni = [];
+  for (const g of game.ghosts) { if (g.sunucu) yeni.push(g); else eski.set(g._idx, g); } // SRV8: sunucunun hayaletleri kurucu durumunda yoktur, korunur
   for (const s of diziyeCevir(st.g)) {
     let g = eski.get(s.i);
     if (g) eski.delete(s.i);
@@ -5215,6 +5215,7 @@ function hostOl() {
   durumDinlemeyiBirak();
   const lv = game.level, simdi = performance.now();
   for (const g of game.ghosts) {
+    if (g.sunucu) continue; // SRV8
     g.id = g._idx;
     if (Number.isFinite(g._idx)) _sonKimlik = Math.max(_sonKimlik, g._idx);
     if (!Number.isFinite(g.x) || !Number.isFinite(g.y)) { g.x = game.worldW / 2; g.y = game.worldH / 2; }
@@ -5541,6 +5542,7 @@ function flushOnlineRewards() {
 // --- Oyun içi çevrimiçi yardımcılar ---
 // İstemci: hayalete hasarı host'a bildirir; hayalet 3 sn içinde ölürse yakaladıklarıma sayılır
 function uzaktanVur(g, dmg) {
+  if (g.sunucu) { if (window.AgSunucu && AgSunucu.vurus) AgSunucu.vurus(g, dmg); return; } // SRV8: sunucunun hayaletine vuruş sunucuya gider
   if (typeof g._idx !== "number") return;
   online.pendingEvents.push({ type: "hit", gi: g._idx, dmg, by: online.uid });
   online.vurduklarim.set(g._idx, performance.now());
@@ -8666,6 +8668,7 @@ function oyuncuCiz(...a) {
 
 function update(dt, now) {
   game._sonDt = dt; // NML1: atış anında çizilecek geri tepme (1 − dt·6) için
+  if (online.mode && window.AgSunucu && AgSunucu.oyunKare) AgSunucu.oyunKare(now, dt); // SRV8: sunucudaki hayaletler game.ghosts'a işlenir, kurucu bölümü bildirir
   if (typeof audio !== "undefined" && audio.ortamGuncelle) audio.ortamGuncelle(); // SES1: şelale/lav döngüleri
   if (typeof yuvaCanlilariGuncelle === "function") yuvaCanlilariGuncelle(dt); // YUV1: yuva fareleri/yarasaları
   if (typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
@@ -8819,7 +8822,8 @@ function update(dt, now) {
     if (!gec1SpawnKilit() && typeof yolculukSpawnGuncelle === "function") yolculukSpawnGuncelle(dt, spawnInterval, maxGhosts);
   } else {
     game.spawnTimer -= dt;
-    if (!gec1SpawnKilit() && !game.bossDefeated && game.spawnTimer <= 0 && game.ghosts.length < maxGhosts) {
+    if (!gec1SpawnKilit() && !game.bossDefeated && game.spawnTimer <= 0 && game.ghosts.length < maxGhosts &&
+        !(online.mode && window.AgSunucu && AgSunucu.hayaletKipi && AgSunucu.hayaletKipi())) { // SRV8: sunucu kipinde temel hayaleti sunucu doğurur
       spawnGhost();
       game.spawnTimer = spawnInterval;
     }
@@ -8872,6 +8876,14 @@ function update(dt, now) {
   for (const g of game.ghosts) {
     // Periyodik hayalet sesi (hayatta olduğu sürece)
     hayaletSesi(g, now);
+    if (g.sunucu) { // SRV8: sunucunun hayaleti (konum, temas, can sunucudan); kurucuda yalnız yanma ve kasırga hasarı işlenir, sunucuya vuruş olarak gider
+      if (g.burnUntil > now && now >= (g.burnNext || 0)) { g.burnNext = now + 500; g.hp -= 1; }
+      if (playerKasirga && !game.player.dead) {
+        const sdx = g.x - game.player.x, sdy = g.y - game.player.y;
+        if (sdx * sdx + sdy * sdy < KASIRGA_R * KASIRGA_R) g.hp -= KASIRGA_YAKALA_DPS * dt;
+      }
+      continue;
+    }
     // Yuvadan belirme: süre boyunca hareket etmez, hasar vermez, vurulamaz
     if (g.cikis > 0) { g.cikis = Math.max(0, g.cikis - dt); continue; }
 
@@ -9092,7 +9104,7 @@ function update(dt, now) {
     // Host'un görüntüleri akışın gecikmesi kadar geriden ara değerlenir (sıçramasız, akıcı hareket)
     const dg = akisGecikme(online.durumAkis || (online.durumAkis = akisYeni()), now);
     for (const g of game.ghosts) {
-      aradegerle(g, now, dg);
+      if (!g.sunucu) aradegerle(g, now, dg); // SRV8: sunucunun hayaleti AgSunucu.oyunKare'de ara değerlenir
       hayaletSesi(g, now);
     }
     for (const p of game.enemyProjectiles) aradegerle(p, now, dg);
@@ -9103,7 +9115,7 @@ function update(dt, now) {
     const ckasirga = (game.player.kasirgaUntil || 0) > now;
     if (!game.player.dead && !cghostMode && !cinvisible && game.player.invuln <= 0) {
       for (const g of game.ghosts) {
-        if ((g.frozenUntil || 0) > now || g.temassiz) continue; // donmuş hayalet değemez (BEC1: totem de)
+        if ((g.frozenUntil || 0) > now || g.temassiz || g.sunucu) continue; // donmuş hayalet değemez (BEC1: totem de); SRV8: sunucunun hayaletinde temas kararı sunucuda
         const dg = Math.hypot(g.x - game.player.x, g.y - game.player.y);
         if (ckasirga && !g.isBoss && dg < KASIRGA_R) continue; // kasırgaya yakalanan hayalet değemez
         if (dg < g.r + game.player.r) {
@@ -9298,6 +9310,7 @@ function update(dt, now) {
       if (p.oyuncuMermisi && gorunurPencereDisi(g.x, g.y)) continue; // görünüm dışındaki hayalete hasar yok
       if (Math.hypot(p.x - g.x, p.y - g.y) < g.r + SBT.mermiVurusPay) {
         let _elitPd = p.dmg;
+        if (p.sunucuMermi && g.sunucu) { spawnHitParticles(p.x, p.y); audio.hit(); game.projectiles.splice(i, 1); break; } // SRV8: düz mermi sunucuda da uçuyor; burada yalnız görsel tahmin (hasar ve ölüm sunucudan)
         if (p.sup && g.isBoss && typeof superVurusHasari === "function") p.dmg = superVurusHasari(p, g); // SLH3/BOS5: boss'a süper çarpanı ≤ 1,5×
         if (g.elit && typeof elitMermiKarar === "function") { // BEC1: kalkan söndürür, ayna yansıtır, gölge geçirir, sersem elit 2 kat hasar alır
           const ek = elitMermiKarar(g, p, now);
@@ -9957,6 +9970,7 @@ function olumFirlat(iz, g) {
 }
 
 function killGhost(g, idx) {
+  if (g.sunucu && !g._sunucuOldu) return; // SRV8: sunucunun hayaleti ancak sunucunun ölüm olayıyla ölür (yerel hasar AgSunucu.oyunKare'de vuruş olarak gider)
   // Solan iz: ölen hayaletin silüeti 1 sn boyunca yavaş kaybolur (kasırgada ölen dönerek savrulur)
   const iz = {
     type: "ghostFade",
@@ -10405,6 +10419,7 @@ function fireProjectile(target) {
           atBot: target === game.bot,
           oyuncuMermisi: true,
         });
+        if (online.mode && window.AgSunucu && AgSunucu.atesBildir) AgSunucu.atesBildir(game.projectiles[game.projectiles.length - 1]); // SRV8: düz mermi sunucuya bildirilir
       }
     }
   }

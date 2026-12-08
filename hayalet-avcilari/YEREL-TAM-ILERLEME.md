@@ -265,6 +265,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 ## 8 Aralık 2026 — WebGL çizici, atlas, sunucu prototipi (bayraklar kapalı)
 - [x] WGL1 — Canvas 2D uyumlu WebGL2 cephesi `?webgl=1` arkasında — wgl1 36/36, wgl2 10/10, wgl3 35/35; ölçüm PERFORMANS-PLANI §6.1; 8 Ara: wgl1 favicon 404'ü giderildi, canlıda bayraksız gl-tuval.js istenmiyor (Claude denetimi)
 - [x] SRV6 — sabitlerin tek kaynağı (cekirdek/sabitler.js) + istemci ağ katmanı (ag-sunucu.js, `?sunucu=cf|ev|yerel|oto|wss://…`, KAPALI) + oyuncu hareketi sunucudan (tahmin/uzlaştırma, ara değerleme, çarpışma ızgarası); protokol v2; Worker yeniden yayında; MT güncellenmeli — srv6 29/29, srv7 26/26, srv1-5 geçti (f76d95a6)
+- [x] SRV8 — OYUN kipi (bayrak `?sunucu=…`, KAPALI): temel hayalet (doğum, yol alanı, kovalama), düz oyuncu mermisi, mermi–duvar/hayalet çarpışması, hayalet canı/ölümü ve temas hasarı kararı sunucuda; özel silah/güç hasarı VURUS bildirimiyle; elit, boss, atıcı, toplanabilir bugünkü yolda; protokol v3; Worker yeniden yayında; MT güncellenmeli — srv8 32/32, srv9 24/24, srv1-7 geçti
 - [x] SRV5 — Node oda sunucusuna sigortalar + deneme sayfası + --host; evdeki MT'ye kuruldu (127.0.0.1:8787), tünel kalan — srv5 4/4
 - [x] SRV4 — sunucu masraf sigortaları (atılan oyuncunun bağlantısı kapanır, katılmayan 10 sn, oda 30 dk, oda adı/köken sınırı) — srv4 4/4 + canlı 7/7
 - [x] DER1 — WebGL cephesinde clip(Path2D) dönüşümü unutuluyordu, yolculuk deresi görünmüyordu (telefonda bulundu) — der1 5/5, wgl1 38/38

@@ -25,7 +25,7 @@
   AG.secim = String(window.__agSunucuSecim || '');
   AG.SUNUCULAR = {
     cf: 'wss://hayalet-avcilari-oda.mahmuttari.workers.dev',
-    ev: '',
+    ev: 'wss://oda-ev.oyundar.net', // 8 Ara: evdeki MT bilgisayarı (Node, kalıcı Cloudflare Tunnel)
     yerel: 'ws://127.0.0.1:8787'
   };
   AG.durum = 'kapali';

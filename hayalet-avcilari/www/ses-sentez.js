@@ -17,7 +17,7 @@
   const SS_FADE = 0.002;        // baş/son 2 ms yumuşatma
   const ONCELIK = new Set(["win", "lose", "levelUp", "boss", "pickup", "gem", "emerald", "bomba", "bombaDus", "aracInfilak", "aracAtis", "tankTop", "tankPatlama"]); // ses sınırını aşabilenler (toplama sesleri ateş arasında düşmesin, 2 Aralık 2026; SFX3: 12-14 balon bombası sınıra takılmasın, ama MAKS_AYNI ile sınırlı)
   const BOSLUK = { aracAtis: 150, aracVurus: 60, tankTop: 150, tankPatlama: 90, atisSu: 120, atisIsik: 90, atisBalon: 200, atisPlazma: 150, atisKure: 150, atisYumruk: 200, yumrukVurus: 150, isinUv: 150, isinEmme: 150, // SES6: araç silahlarının kendi sesleri
-    aracAlarm: 400, hit: 35, kill: 60, pickup: 90, zirh: 45, zirhDus: 80, kalkanVurus1: 70, kalkanVurus2: 70, kalkanVurus3: 70, kalkanVurus4: 70, kalkanKirilma: 150, bomba: 90,
+    aracAlarm: 400, hit: 35, kill: 60, pickup: 120, zirh: 45, zirhDus: 80, kalkanVurus1: 70, kalkanVurus2: 70, kalkanVurus3: 70, kalkanVurus4: 70, kalkanKirilma: 150, bomba: 90,
     bombaDus: 120, hAtis: 70, bossAtis: 90, firlat: 80, buyu: 80, yuvarlan: 150, fitil: 150,
     damage: 80, gem: 40, emerald: 60, heart: 100, guc: 150, buz: 150, simsek: 120, kasirga: 400, roket: 120, sifa: 150, gorunmez: 150,
     yildiz: 50, su: 70, kopru: 150, timsahCik: 150, timsahIsir: 100, gok: 500,
@@ -595,7 +595,7 @@
     fireKinkin: 0.50, fireVeryi: 0.55, fireKornet: 0.50, fireMark: 0.50, fireKent: 0.50, firePonko: 0.50, fireGul: 0.50, fireRani: 0.50,
     fireBeti: 0.50, fireFanatik: 0.50, fireSilsen: 0.50, fireSercin: 0.50, fireYildiz: 0.50, fireEjder: 0.50, fireGokkusagi: 0.50, // SLS1: karakter ve efsane silah sesleri
     hit: 0.60, kill: 0.55, zirh: 0.65, zirhDus: 0.70, kalkanVurus1: 0.60, kalkanVurus2: 0.65, kalkanVurus3: 0.70, kalkanVurus4: 0.75, kalkanKirilma: 0.85, boss: 0.85, bossDie: 0.80, damage: 0.60,
-    pickup: 0.45, gem: 0.65, emerald: 0.65, // SLS5: altın sesi SLS4 temiz sesiyle (pickup-11) çok baskın kaldı; 0,85 → 0,45 (kullanıcı, 7 Aralık 2026: "altın toplama sesleri çok baskın seviyesini azaltalım")
+    pickup: 0.25, gem: 0.65, emerald: 0.65, // SLS5: 0,85 → 0,45 (7 Ara: "altın toplama sesleri çok baskın"); SLS6: 0,45 → 0,25 (8 Ara: "Altın toplama sesinin hala çok baskın. Onu zayıflatalım")
     buy: 0.55, unlock: 0.60,
     heart: 0.60, levelUp: 0.60, win: 0.70, lose: 0.65,
     guc: 0.60, bomba: 0.75, buz: 0.60, simsek: 0.65, kasirga: 0.60,

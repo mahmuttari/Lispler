@@ -403,7 +403,7 @@ const audio = {
   boss()   { const v = this._v("ghost"); this.slide(220, 90, 0.5, "sawtooth", 0.20 * v); },
   bossDie(){ const v = this._v("sfx"); this.slide(150, 800, 0.4, "sawtooth", 0.22 * v); setTimeout(() => this.beep(1000, 0.18, "triangle", 0.18 * v), 350); },
   damage() { const v = this._v("sfx"); this.slide(300, 90, 0.25, "sawtooth", 0.22 * v); },
-  pickup() { const v = this._v("sfx"); this.beep(1100, 0.06, "sine", 0.07 * v); }, // SLS5: yedek bip de kısık (0,12 → 0,07)
+  pickup() { const v = this._v("sfx"); this.beep(1100, 0.06, "sine", 0.04 * v); }, // SLS5/SLS6: yedek bip de kısık (0,12 → 0,07 → 0,04)
   gem()    { const v = this._v("sfx"); this.beep(1500, 0.10, "sine", 0.15 * v); setTimeout(() => this.beep(2000, 0.10, "sine", 0.13 * v), 60); },
   emerald(){ const v = this._v("sfx"); this.slide(800, 1600, 0.25, "sine", 0.16 * v); },
   win()    {

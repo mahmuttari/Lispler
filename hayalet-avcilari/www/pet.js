@@ -71,7 +71,7 @@ function petDarbeleri(now) {
     const m = dizi[i];
     if (Math.hypot(m.x - p.x, m.y - p.y) >= p.r + 7) continue;
     petHasar(m.isBoss ? 2 : 1);
-    if (online.mode === "client") mermiBitti(m);
+    if (online.mode === "client" || m.sunucu) mermiBitti(m); // SRV10
     dizi.splice(i, 1);
     return;
   }

@@ -239,7 +239,10 @@ Yol haritası (bayrak `?sunucu=…`, varsayılan kapalı; lobi/eşleşme Firebas
   koduna bağlar. Protokol v3 (ATES, VURUS, BOLUM, OYUN_DURUM, 3 bitlik harita hücresi).
 - Ölçüm (yerel): vuruş bildirimi → ötekinde ölüm ≈ 11 ms + ağ; ateş → ötekinde ölüm ortanca 224 ms (uçuş dahil); bant oyuncu başına iniş 16 hayalette
   ≈ 3,2 KB/sn, 40 hayalette ≈ 7,5 KB/sn; sunucu CPU oda başına adımda ≈ 0,16 ms (bir çekirdeğin ≈ %0,5'i).
-- **Kalan S3:** ateş eden hayalet ve düşman mermileri, yolculuk haritası (yuvalar, bölge kotaları), itme / donma / kasırga / totem etkileri.
+- **SRV10 (S3a) TAMAM (bayrak arkasında, 8 Ara gece):** ateş eden hayalet (oyunla aynı paylar) ve düz düşman mermisi sunucuda; protokol v4 (DMERMI, GORUS,
+  OLAY 6). Bant: düşman mermisi + olayları oyuncu başına ≈ 13 B/sn (40 hayalet, 7 atıcı). srv10 36/36, srv11 11/11.
+- **Kalan S3:** S3b ATS1 türleri (parabol, büyü, top, dinamit) sunucuda; S3c yolculuk haritası ve Dünya Turu doğumu (yuvalar, bölge kotaları);
+  S3d itme / donma / kasırga / totem etkileri.
   **S4:** boss, minyon, elit; oyuncu canının sunucuda tutulması; özel mermilerin (güdümlü, alanlı, delen, süper) sunucuda benzetimi (bugün VURUS bildirimi).
   **S5:** toplanabilir, sandık, totem, balon, araç, pet, bot; hayalet görüntüsünde ilgi alanı / 10 Hz. **S6:** bölüm geçişi, canlanma, bitiş; kimlik
   doğrulama ve BOLUM / VURUS yetkisi. Kalan iş tahmini değişmedi (S3 kalanı 2-3 gün, S4-S6 ≈ 10-12 gün).

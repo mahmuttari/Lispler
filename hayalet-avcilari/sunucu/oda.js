@@ -49,7 +49,7 @@ function Oda(secenek) {
   this.haritaKimlik = 0;
   this.haritaZaman = null;
   this.anahtarZorla = false;
-  this.istatistik = { goruntu: 0, goruntuBayt: 0, gonderilenBayt: 0, gonderilenIleti: 0, alinanIleti: 0, alinanBayt: 0, reddedilenGirdi: 0, atlananGirdi: 0, tekrarlananGirdi: 0, adim: 0, dusenAdim: 0, isinla: 0, reddedilenIsinla: 0, harita: 0, reddedilenHarita: 0, ates: 0, reddedilenAtes: 0, vurus: 0, reddedilenVurus: 0, bolum: 0 };
+  this.istatistik = { goruntu: 0, goruntuBayt: 0, gonderilenBayt: 0, gonderilenIleti: 0, alinanIleti: 0, alinanBayt: 0, reddedilenGirdi: 0, atlananGirdi: 0, tekrarlananGirdi: 0, adim: 0, dusenAdim: 0, isinla: 0, reddedilenIsinla: 0, harita: 0, reddedilenHarita: 0, ates: 0, reddedilenAtes: 0, vurus: 0, reddedilenVurus: 0, bolum: 0, gorus: 0, dmermi: 0 }; // SRV10
   this.kip = 0;                 // SRV8: 0 prototip, 1 hareket, 2 oyun (ilk katılan belirler; HOSGELDIN'de bildirilir)
 }
 
@@ -79,6 +79,7 @@ Oda.prototype.katil = function (baglantiAnahtari, katilIleti, reddet) {
   this._anahtarGonder(id); // yeni katılana hemen tam liste
   this._gonder(id, Protokol.haritaDurumYaz(this.haritaKimlik));
   this._gonder(id, this._oyunDurumIleti());
+  if (this.dunya.dmermiler.length > 0) this._dmermiGonder(this.dunya.dmermiler, id); // SRV10
   this._listeYayinla();
   if (this.sonZaman === null) { this.sonZaman = this.simdi(); this.tutamak = this.zamanlayici.kur(this.ilerle.bind(this), Math.floor(1000 / this.tickHz / 2)); }
   return id;
@@ -115,6 +116,7 @@ Oda.prototype.mesaj = function (id, u8) {
   else if (t === Protokol.TUR.ATES) this._atesAl(o, id, Protokol.atesOku(u8));
   else if (t === Protokol.TUR.VURUS) this._vurusAl(o, id, Protokol.vurusOku(u8));
   else if (t === Protokol.TUR.BOLUM) this._bolumAl(o, id, Protokol.bolumOku(u8));
+  else if (t === Protokol.TUR.GORUS) this._gorusAl(o, id, Protokol.gorusOku(u8)); // SRV10
 };
 
 Oda.prototype._ayarAl = function (o, id, a) {
@@ -215,8 +217,9 @@ Oda.prototype._vurusAl = function (o, id, liste) {
     var v = liste[i];
     if (o.vurusSay >= 240) { this.istatistik.reddedilenVurus++; continue; }
     o.vurusSay++;
-    if (Dunya.hayaletHasar(this.dunya, id, v.kimlik, v.hasar)) this.istatistik.vurus++;
-    else this.istatistik.reddedilenVurus++;
+    if (Dunya.hayaletHasar(this.dunya, id, v.kimlik, v.hasar)) this.istatistik.vurus++; // SRV10
+    else if (Dunya.dmermiVur(this.dunya, id, v.kimlik)) this.istatistik.vurus++; // SRV10
+    else this.istatistik.reddedilenVurus++; // SRV10
   }
   this._olaylariBosalt();
 };
@@ -229,6 +232,26 @@ Oda.prototype._bolumAl = function (o, id, b) {
     this._oyunDurumYayinla();
   }
 };
+
+Oda.prototype._gorusAl = function (o, id, g) { // SRV10
+  if (!g) return; // SRV10
+  if (Dunya.gorusAyarla(this.dunya, id, g.w, g.h)) this.istatistik.gorus++; // SRV10
+}; // SRV10
+
+Oda.prototype._dmermiGonder = function (liste, hedefKimlik) { // SRV10
+  var kayitlar = []; // SRV10
+  for (var i = 0; i < liste.length; i++) { // SRV10
+    var m = liste[i]; // SRV10
+    kayitlar.push({ kimlik: m.id, tur: m.tur, sahip: m.sahip, x: m.x, y: m.y, a: m.aci, b: m.hiz, omur: m.omur }); // SRV10
+  } // SRV10
+  for (var j = 0; j < kayitlar.length; j += 32) { // SRV10
+    var dilim = kayitlar.slice(j, j + 32); // SRV10
+    var u8 = Protokol.dmermiYaz({ tick: this.dunya.tick, olcek: this.olcek, liste: dilim }); // SRV10
+    if (hedefKimlik !== undefined) this._gonder(hedefKimlik, u8); // SRV10
+    else this.oyuncular.forEach(function (o, kid) { this._gonder(kid, u8); }, this); // SRV10
+    this.istatistik.dmermi += dilim.length; // SRV10
+  } // SRV10
+}; // SRV10
 
 // Girdi kuyruğu: yalnız yeni sıra numaraları alınır (yinelenenler yok sayılır), kuyruk sınırlı (taşan eski girdi atılır).
 // Bir tick'te en çok BİR girdi işlenir: saniyede yüzlerce girdi yollayan istemci hızlanamaz.
@@ -274,6 +297,7 @@ Oda.prototype.ilerle = function () {
     this.istatistik.adim++;
     var olaylar = this.dunya.olaylar;
     for (var i = 0; i < olaylar.length; i++) this._olayYayinla(olaylar[i]);
+    if (this.dunya.dmermiYeni.length > 0) { this._dmermiGonder(this.dunya.dmermiYeni); this.dunya.dmermiYeni.length = 0; } // SRV10
     this._goruntuZamani();
   }
   // zaman aşımı

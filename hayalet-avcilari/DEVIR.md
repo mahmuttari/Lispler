@@ -1,5 +1,36 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 8 Aralık 2026 gece-3 (yerel, 1. bilgisayar) — SRV10 (S3a): ateş eden hayalet + düz düşman mermisi sunucuda (`?sunucu=`, KAPALI)
+
+- Kullanıcı: "Sunucuyu neden tamamlamıyoruz?" Kural: Fable yalnız yönetir (plan, sözleşme, iş dağılımı; dosya düzenlemez), kodu EVREN / NVIDIA yazar,
+  Claude yerleştirir ve sınar. Yol haritası: S3a = SRV10 (bu tur), S3b = SRV11 (ATS1 parabol/büyü/top/dinamit), S3c = SRV12 (yolculuk ve Dünya Turu
+  doğumu), S3d = SRV13 (donma/itme/kasırga/totem). Fable tahmini: S3 kalanı ≈ 4 iş günü, S4-S6 + geçiş ≈ 13-17 gün (toplam 3,5-4 hafta).
+- **Protokol v4** (`cekirdek/protokol.js`): DMERMI (19, s→c: [19][olcek][tick u32][n] n×{kimlik u16, tur u8, sahip u16, x u16, y u16, a u16, b u16,
+  omur u8}, en çok 32), GORUS (20, c→s: ekran w/h), OLAY 6 (düşman mermisi bitti: 1 değdi, 2 vuruldu, 3 patladı), HAYALET_BAYRAK.ATICI = 2,
+  DMERMI_TUR (oyunun ATS1 kodları; bu turda yalnız DUZ). Eski sunucu (v3) yeni istemciyi RED(SURUM) ile geri çevirir → oyun Firebase'de sürer.
+- **Sunucu** (`cekirdek/dunya.js`): doğumda atıcı payı oyunla aynı (bölüm ≥ 5 %18, 3-4 %10; pay 0 iken rng çekilmez → bölüm 1-2 dizisi değişmedi),
+  atıcı hız × 0,7, can max(2, kademe), ilk atış 1,5-3 sn; atış 2,4 sn arayla, menzil 700 px, hedefin bildirdiği ekran + 80 px; düşman mermisi 240 px/sn,
+  3 sn, 8 px alt adım, mermi duvarı (ızgara bit 4) sessiz siler, isabet `oyuncu.r + 7` → OLAY 2 + 1,2 sn dokunulmazlık; `gorusAyarla`, `dmermiVur`;
+  özet (belirlenimlilik) mermileri de kapsar; tavan 96. `sunucu/oda.js`: GORUS alıcısı, her adımda doğan mermiler DMERMI olarak herkese, yeni katılana
+  yaşayan mermiler, VURUS hayalete değilse düşman mermisine (oyuncu mermisiyle vurma). Mermi GORUNTU'ya yazılmaz (bant).
+- **İstemci** (`ag-sunucu.js` E bölümü): sunucu mermisi `game.enemyProjectiles` içinde `{ sunucu: true, sk }`, düz çizgide yerelde ilerler, OLAY 2/6 ile
+  silinir; atıcı bayrağı → `isShooter`; ekran boyutu değişince GORUS. game.js'te 10 `// SRV10` bağlama satırı (Firebase durumuna girmez, kurucu
+  döngüsü/ara değerleme/istemci teması atlar, `mermiBitti` → `AgSunucu.dmermiVur`), totem.js ve pet.js'te birer satır. Bayraksız oyunda hiçbiri çalışmaz.
+- **Sınama:** yeni `test/srv10.test.mjs` 36/36 (A protokol v4, B dünya 18 madde, C game.js sayı eşleşmesi + yasaklı kaynak, D oda + bant: 40 hayalet / 7 atıcıda
+  DMERMI + OLAY 6 = oyuncu başına 13 B/sn, inişin %4,4'ü), `test/srv11.test.mjs` 11/11 (yerel Node sunucusu + gerçek oyunda iki sayfa: aynı atıcılar ve
+  mermiler, hasar yalnız sunucu olayıyla, vurulan mermi ötekinde silinir, sunucu ölünce temizlik; bant 2,7 KB/sn/oyuncu). srv7:49 ve srv8:21 SURUM 3 → 4;
+  srv8 "bölüm 1-20" sınamasında atıcı payı 0 (atıcı sayıları srv10'da). srv1 25/25, srv2, srv3 3/3, srv7 26/26, srv8 32/32 (ötekiler aşağıdaki takım koşusunda).
+- **Kim ne yazdı:** Fable: plan ve sözleşme (kod yok). EVREN-1: protokol v4 yaması (A1; bir başlık altında iki ESKİ/YENİ çifti → uygulayıcı düzeltildi),
+  oda.js yaması (A5, düzeltmesiz), srv11 tamamı (T4, düzeltmesiz). EVREN-2: `adimOyun` (A2, düzeltmesiz), ag-sunucu E bölümü (A6, düzeltmesiz),
+  game.js/totem/pet bağlama yaması (A7; oyuncu mermisinin düşman mermisini vurduğu satırı görmemişti, Claude ekledi). EVREN-3: `hayaletDogOyun` (A3,
+  düzeltmesiz), srv10 A ve B (T1, T2; beklenti düzeltmeleri: eksi konum, GORUNTU biçimi, duvar kalınlığı, `kimlik` alanı, doğal doğan hayalet).
+  EVREN-4: dunya.js küçük yama (A4; bir yerleşim çapası düzeltildi), srv10 C ve D (T3; düzenli ifadeler ilgili bloğa bağlandı, satır sonu yorumu,
+  DMERMI süzgeci, RED biçimi, bayt sayımı). NVIDIA: A7 ve T1'de iki model zaman aşımına düştü, üçüncüsü boş döndü → EVREN'e verildi; R1 gözden geçirmesi
+  yapılmadı (yerine srv10 + srv11 ve kod okuması). 3.30.0 Play hazırlığı (game.js sürüm notu vb.) commit DIŞINDA bırakıldı: yalnız SRV10 satırları sahnelendi.
+- **Bilinen sınırlar:** (1) bu turda bütün sunucu atıcıları DÜZ atar (oyunda bölüm ≥ 3'te parabol/büyü/top da var) → S3b. (2) "ekranda" kuralı sunucuda
+  hedefin bildirdiği ekran boyutuyla oyuncu merkezli. (3) istemci mermiyi ileti gelince başlatır (≈ ping/2 geride). (4) mermiyi vurma bildirimi güvene
+  dayalı (yetki S6). (5) MT güncellemesi S3 sonunda bir kez (o zamana dek `ev` v4 istemciyi geri çevirir, `oto` öteki sunucuyu seçer).
+
 ## 8 Aralık 2026 gece-2 (yerel, 1. bilgisayar) — ZRH1: zırh sesi tek kayıt; bütün seslerde ton adım adım kayar
 
 - Kullanıcı: "Bu demir efektleri, zırhların vuruluş efektleri çok güzeldi ilk başta. Sonradan bozuldu. Onları ilk baştaki güzel hale getirelim. Çeşitlendirmek

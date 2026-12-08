@@ -4740,6 +4740,7 @@ async function durumuGonder() {
   }
   const e = [];
   for (const p of game.enemyProjectiles) {
+    if (p.sunucu) continue; // SRV10
     if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
     e.push({ i: kimlik(p), x: Math.round(p.x), y: Math.round(p.y), vx: Math.round(sayi(p.vx)), vy: Math.round(sayi(p.vy)), isBoss: p.isBoss ? 1 : (p.tur && typeof atisPaketDegeri === "function" ? atisPaketDegeri(p) : 0) }); // ATS1: isBoss sayısı tür kodu (hayalet-atis.js başlığı)
   }
@@ -5157,7 +5158,11 @@ function durumGeldi(st) {
 
   // Düşman mermileri
   const eskiE = new Map();
-  for (const p of game.enemyProjectiles) eskiE.set(p._idx, p);
+  const eskiSunucu = []; // SRV10
+  for (const p of game.enemyProjectiles) { // SRV10
+    if (p.sunucu) { eskiSunucu.push(p); continue; } // SRV10
+    eskiE.set(p._idx, p); // SRV10
+  } // SRV10
   game.enemyProjectiles = diziyeCevir(st.e).filter((s) => !online.vuranlar.has(s.i)).map((s) => {
     const p = eskiE.get(s.i) || { _idx: s.i };
     p.vx = s.vx; p.vy = s.vy; p.life = 1;
@@ -5165,6 +5170,7 @@ function durumGeldi(st) {
     goruntuEkle(p, s.x, s.y, ag, sik, s.vx, s.vy);
     return p;
   });
+  for (const p of eskiSunucu) game.enemyProjectiles.push(p); // SRV10
   if (typeof atisIstemciKalkti === "function" && eskiE.size) { // ATS1: paketten düşen parabol/dinamit/top için yerel iniş, sönme, ufalanma
     const yeniKim = new Set(game.enemyProjectiles.map((q) => q._idx));
     for (const [k, q] of eskiE) if (q.tur && !yeniKim.has(k)) atisIstemciKalkti(q, simdi);
@@ -5234,7 +5240,7 @@ function hostOl() {
   if (typeof elitHostOl === "function") elitHostOl(); // BEC1: elit hayaletlerin yapay zekâ alanları
   if (typeof bossSaldiriHostOl === "function") bossSaldiriHostOl(); // BOS2: boss vuruşlarının kurucu alanları
   for (const p of game.pickups) { p.id = p._idx; if (Number.isFinite(p._idx)) _sonKimlik = Math.max(_sonKimlik, p._idx); }
-  for (const p of game.enemyProjectiles) { p.id = p._idx; p.life = 2; if (Number.isFinite(p._idx)) _sonKimlik = Math.max(_sonKimlik, p._idx); }
+  for (const p of game.enemyProjectiles) { if (p.sunucu) continue; p.id = p._idx; p.life = 2; if (Number.isFinite(p._idx)) _sonKimlik = Math.max(_sonKimlik, p._idx); } // SRV10
   if (typeof atisHostOl === "function") atisHostOl(); // ATS1: istemcide kurulmuş parabol/top/dinamit kurucu alanlarını alır
   game.spawnTimer = 0;
   game.levelTransitioning = false; // geçişin zamanlayıcısı eski host'taydı; bölüm temizse yeniden başlar
@@ -5253,7 +5259,7 @@ function istemciOl() {
   // Kurucuyken yerel yürüyen nesnelerin eski görüntü tamponu geçersiz: ilk durumda yeniden kurulur
   for (const g of game.ghosts) { g._idx = kimlik(g); g._gt = undefined; g._tr = undefined; }
   for (const p of game.pickups) p._idx = kimlik(p);
-  for (const p of game.enemyProjectiles) { p._idx = kimlik(p); p._gt = undefined; p._tr = undefined; }
+  for (const p of game.enemyProjectiles) { if (p.sunucu) continue; p._idx = kimlik(p); p._gt = undefined; p._tr = undefined; } // SRV10
   online.durumAkis = null;
   online.sonDurum = performance.now();
   durumDinle();
@@ -5550,6 +5556,7 @@ function uzaktanVur(g, dmg) {
 
 // İstemci: düşman mermisi bana çarptı ya da onu vurdum; host'tan tekrar gelmesin, host'ta da bitsin
 function mermiBitti(p) {
+  if (p.sunucu) { if (window.AgSunucu && AgSunucu.dmermiVur) AgSunucu.dmermiVur(p); return; } // SRV10
   if (typeof p._idx !== "number") return;
   online.vuranlar.add(p._idx);
   online.pendingEvents.push({ type: "mermi", gi: p._idx, by: online.uid });
@@ -9036,6 +9043,7 @@ function update(dt, now) {
   // Düşman mermileri
   for (let i = game.enemyProjectiles.length - 1; i >= 0; i--) {
     const p = game.enemyProjectiles[i];
+    if (p.sunucu) continue; // SRV10
     if (p.tur && typeof atisMermiAdim === "function") { // ATS1: parabol, büyü, top, dinamit (hayalet-atis.js)
       if (atisMermiAdim(p, dt, now) === "sil") game.enemyProjectiles.splice(i, 1);
       continue;
@@ -9107,7 +9115,7 @@ function update(dt, now) {
       if (!g.sunucu) aradegerle(g, now, dg); // SRV8: sunucunun hayaleti AgSunucu.oyunKare'de ara değerlenir
       hayaletSesi(g, now);
     }
-    for (const p of game.enemyProjectiles) aradegerle(p, now, dg);
+    for (const p of game.enemyProjectiles) { if (p.sunucu) continue; aradegerle(p, now, dg); } // SRV10
     if (game.player.invuln > 0) game.player.invuln -= dt;
     const cpower = getActivePower();
     const cghostMode = cpower && cpower.type === "kent";
@@ -9126,6 +9134,7 @@ function update(dt, now) {
     }
     for (let i = game.enemyProjectiles.length - 1; i >= 0; i--) {
       const p = game.enemyProjectiles[i];
+      if (p.sunucu) continue; // SRV10
       if (p.tur && typeof atisTemasEder === "function" && !atisTemasEder(p)) continue; // ATS1: havadaki parabol ve dinamit dokunma hasarı vermez
       if (!game.player.dead && !cghostMode && !cinvisible && game.player.invuln <= 0) {
         const d = Math.hypot(p.x - game.player.x, p.y - game.player.y);
@@ -9293,7 +9302,7 @@ function update(dt, now) {
           const sp = 60 + Math.random() * 80;
           game.particles.push({ x: ep.x, y: ep.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.3, color: ep.isBoss ? "#fb923c" : "#c4b5fd" });
         }
-        if (online.mode === "client") mermiBitti(ep);
+        if (online.mode === "client" || ep.sunucu) mermiBitti(ep); // SRV10
         game.enemyProjectiles.splice(k, 1);
         game.projectiles.splice(i, 1);
         audio.hit();

@@ -344,7 +344,7 @@ function totemGuncelle(dt) {
         const p = game.enemyProjectiles[i], dx = p.x - tt.x, dy = p.y - tt.y;
         if (p.tur === 5) continue; // ATS1: dinamit aurada söner (hayalet-atis.js atisMermiAdim / yerel patlama), mermi gibi silinmez
         if (dx * dx + dy * dy > r2) continue;
-        if (online.mode === "client") mermiBitti(p);
+        if (online.mode === "client" || p.sunucu) mermiBitti(p); // SRV10
         game.enemyProjectiles.splice(i, 1);
         tt.vurus++;
         if (typeof spawnHitParticles === "function") spawnHitParticles(p.x, p.y);

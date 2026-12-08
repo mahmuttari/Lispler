@@ -18,7 +18,7 @@ function sina(ad, fn) { try { fn(); sonuclar.push('✓ ' + ad); } catch (e) { ba
 
 // ---------------- bölüm A ----------------
 sina('A1 protokol SURUM 3 ve yeni TUR numaralari', () => {
-  assert.equal(P.SURUM, 3);
+  assert.equal(P.SURUM, 4); // SRV10: protokol v4
   assert.equal(P.TUR.OLAY, 8);
   assert.equal(P.TUR.HARITA_DURUM, 14);
   assert.equal(P.TUR.ATES, 15);
@@ -335,6 +335,7 @@ sina('C1 oyunla sayi eslesmesi', () => {
   assert.equal(margin, 60);
 
   const { d, id } = kur();
+  d.s.aticiPay = 0; d.s.erkenAticiPay = 0; // SRV10: atıcı sayıları srv10'da sınanır
   for (let L = 1; L <= 20; L++) {
     D.oyunAyarla(d, L, 3);
     const beklenenAralik = Math.max(arMin, arTaban - arCarpan * L);

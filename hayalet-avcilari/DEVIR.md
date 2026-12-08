@@ -1,5 +1,21 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 8 Aralık 2026 gece-2 (yerel, 1. bilgisayar) — ZRH1: zırh sesi tek kayıt; bütün seslerde ton adım adım kayar
+
+- Kullanıcı: "Bu demir efektleri, zırhların vuruluş efektleri çok güzeldi ilk başta. Sonradan bozuldu. Onları ilk baştaki güzel hale getirelim. Çeşitlendirmek
+  için tonlarıyla oynayalım." + "Tonlar birbirini izlesin çok alakasız tonlar peşi sıra gelmemeli mesela çok ince tiz bir sesle çok basit bir ses olmamalı
+  ani geçiş tin sesleri olmasın zaten".
+- Bulgu: zirh-1..12 ve çağrı yeri (zirh-efekt.js `zirhVurus`) 2 Ara ZIR2'den beri aynı. Bozan: SFX4 (3 Ara) perde ±%3 → ±%10 ve altın-oran dizisi (ardışık
+  iki çalış bilerek aralığın ≥ %38'i uzağa düşüyordu: ince ↔ kalın sıçrama), zirhDus 3 → 10 kayıt. 12 kaydın tınısı çok farklı (baskın 155-8548 Hz, sönüm
+  0,03-0,23 sn; ölçüm ffmpeg + numpy). Dinleme sayfası (özel artifact): https://claude.ai/artifact/K6i4zfAvuD1gcKa8wx4JSw
+- Düzeltme (`www/ses-sentez.js`; kodu EVREN deepseek-v4.1-flash yazdı, Claude inceledi):
+  - `perdeSec`: altın-oran dizisi yerine ton yürüyüşü — normalize konum her çalışta 0,05..0,18 ilerler, yön kalıcı (0,2 olasılıkla döner), uçta geri
+    döner (inceleme düzeltmesi: EVREN'in yansıması adımı sıfırlayabiliyordu), konum → perde geometrik. Yerel mulberry32 `perdeRast` (Math.random yok).
+    BÜTÜN perdeli seslerde geçerli (atış, vuruş, altın, güçler...).
+  - Zırh: `TEK_SURUM` zirh 5 (orta perde, dolgun, baskın 2972 Hz, sönüm 0,21 sn), zirhDus 1 (ilk günün kaydı); `PERDE` ikisi de [0,94, 1,06] (±1 yarım ton).
+- Sınama: yeni `test/zrh1.test.mjs` 7/7 (5 koşu); `sfx4` 18 (ardışık-uzak denetimi → ardışık-yakın ≤ %18; yayılım log ölçeğinde ≥ 0,3: simülasyonda 20 çalışlık
+  pencerelerin %0,6'sı 0,4'ün altında, 0,3'ün altında hiç yok), ses-sentez 13, sls3, sls6 5/5, klk2 10, bom2 24, sek1/yuz1/zir1/zir2 hatasız.
+
 ## 8 Aralık 2026 akşam (yerel, 1. bilgisayar) — İstanbul VPS oda sunucusu (oda-tr.oyundar.net); MT kalıcı tünel
 
 - Neden: Cloudflare oyundar.net/workers.dev trafiğini Türkiye'den Amsterdam'a yönlendiriyor (≈ 65-70 ms taban); MT tüneli ≈ 120 ms; MT'nin hattı CGNAT

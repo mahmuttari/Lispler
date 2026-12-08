@@ -33,14 +33,14 @@
     fireSercin: [0.92, 1.08], fireYildiz: [0.92, 1.08], fireEjder: [0.92, 1.08], fireGokkusagi: [0.92, 1.08], // SLS1: her silahın kendi 10 sürümü var; perde oynaması dar (tını bozulmaz)
     fireBaloncuk: [0.89, 1.11], fireLazer: [0.89, 1.11], fireYesil: [0.89, 1.11], firePompali: [0.89, 1.11], fireBazuka: [0.88, 1.12],
     hit: [0.9, 1.1], kill: [0.96, 1.04], // SLS4: hit tek sürüm (üretilmiş yumuşak "pok"), perde ±%10 // SES5: vuruş/yok etme perdesi dar (geniş perde tuhaf tını veriyordu)
-    damage: [0.9, 1.1], zirh: [0.9, 1.1], zirhDus: [0.89, 1.11], kalkanVurus1: [0.94, 1.06], kalkanVurus2: [0.94, 1.06], kalkanVurus3: [0.94, 1.06], kalkanVurus4: [0.94, 1.06], kalkanKirilma: [0.95, 1.05], timsahIsir: [0.9, 1.1],
+    damage: [0.9, 1.1], zirh: [0.94, 1.06], zirhDus: [0.94, 1.06], /* ZRH1: zırh tek kayıt, ton ±1 yarım ton */ kalkanVurus1: [0.94, 1.06], kalkanVurus2: [0.94, 1.06], kalkanVurus3: [0.94, 1.06], kalkanVurus4: [0.94, 1.06], kalkanKirilma: [0.95, 1.05], timsahIsir: [0.9, 1.1],
     gem: [0.95, 1.05], emerald: [0.95, 1.05], heart: [0.95, 1.05], yildiz: [0.95, 1.05],
     simsek: [0.85, 1.15], kasirga: [0.85, 1.15], buz: [0.85, 1.15], roket: [0.85, 1.15], gok: [0.85, 1.15],
     guc: [0.9, 1.1], sifa: [0.93, 1.07], gorunmez: [0.93, 1.07], su: [0.9, 1.1], kopru: [0.9, 1.1], timsahCik: [0.9, 1.1] };
   // SLS3: tek sürüme inen atışlarda perde aralığı tanımsız olanlar (varsayılan ±%3 çeşitlilik vermezdi)
   Object.assign(PERDE, { aracAtis: [0.92, 1.08], tankTop: [0.92, 1.08], superYay: [0.9, 1.1], superOk: [0.9, 1.1], superSekme: [0.9, 1.1],
     superSok: [0.9, 1.1], superPatla: [0.9, 1.1] });
-  const perdeDurum = Object.create(null);                   // ad -> son altın-oran dilimi (0..1)
+  const perdeDurum = Object.create(null);                   // ad -> { u: 0..1 konum, yon: ±1 }
   const aktifSay = Object.create(null);                     // ad -> çalan ses sayısı
 
   const SES_TARIFLERI = Object.create(null); // ad -> { sure, kategori, uret(b, sure) }
@@ -653,7 +653,11 @@
     // SLS4 (kullanıcı: "altın toplama efekti çok kötü, daha güzel bir ses belirleyip tonu ile çeşitlendirelim, bot atış sesi de öyle"):
     // ElevenLabs sürümleri yerine araclar/ses_uret_altin_vurus.py'nin ürettiği temiz sesler: altın "ba-ding" (Si5→Mi6 çan) ve
     // yumuşak "pok" vuruş (botun atışının kendi sesi yok; duyulan, bot mermisi hayalete değince çalan hit sesiydi).
-    pickup: 11, hit: 11 };
+    pickup: 11, hit: 11,
+    // ZRH1 (8 Aralık 2026, kullanıcı: "zırhların vuruluş efektleri çok güzeldi ilk başta. Sonradan bozuldu ... Çeşitlendirmek için tonlarıyla
+    // oynayalım" + "çok ince tiz bir sesle çok basit bir ses olmamalı"): 12 zırh kaydının tınısı çok farklıydı (baskın 155-8548 Hz); orta perdede
+    // dolgun, uzun tınlayan 5. kayıt (baskın 2972 Hz, sönüm 0,21 sn) tek başına çalar; kopma sesi ilk günün 1. kaydı. Çeşitlilik yalnız tondan.
+    zirh: 5, zirhDus: 1 };
   for (const ad in TEK_SURUM) SES_SECIM[ad] = [TEK_SURUM[ad]];
   const DOSYA_SURUM = Object.create(null);   // ad -> sürüm sayısı
   for (const g of ["a", "b", "c", "d"]) Object.assign(DOSYA_SURUM, SES_DOSYALARI[g]);
@@ -759,15 +763,34 @@
     return anaZincir;
   }
 
-  // Altın-oran dizisi: ardışık iki çağrı aralığın en az ~%38'i kadar uzak perdeye düşer, 12-14 çağrı bütün aralığı tarar
-  // (kalın ↔ ince sırası); küçük rastgele sapma tekrarı gizler. Rastgelelik yalnız sestedir, oyun mantığına girmez.
+  // ZRH1 (8 Aralık 2026, kullanıcı: "Tonlar birbirini izlesin çok alakasız tonlar peşi sıra gelmemeli ... ani geçiş tin sesleri olmasın zaten"):
+  // perde artık adım adım kayar: her çağrıda normalize konum 0,05..0,18 kadar ilerler, yön kalıcıdır (0,2 olasılıkla döner),
+  // uçta geri döner; konumdan perdeye geçiş geometriktir (kulak eşit duyar). Rastgelelik yalnız sestedir, oyun mantığına girmez.
+  const perdeRast = (() => {                                // mulberry32: yalnız ses perdesi için yerel üreteç
+    let a = (Date.now() ^ 0x9e3779b9) >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  })();
   function perdeSec(ad, aralik) {
-    let x = perdeDurum[ad];
-    x = x === undefined ? Math.random() : (x + 0.6180339887) % 1;
-    perdeDurum[ad] = x;
-    const u = Math.min(1, Math.max(0, x + (Math.random() - 0.5) * 0.06));
-    return aralik[0] + u * (aralik[1] - aralik[0]);
+    const en = aralik[0], boy = aralik[1];
+    let d = perdeDurum[ad];
+    if (d === undefined) {
+      d = perdeDurum[ad] = { u: 0.35 + perdeRast() * 0.3, yon: perdeRast() < 0.5 ? -1 : 1 };
+    } else {
+      if (perdeRast() < 0.2) d.yon = -d.yon;                // yön yalnız %20 olasılıkla döner
+      const s = 0.05 + perdeRast() * 0.13;                   // adım 0,05..0,18
+      let u = d.u + d.yon * s;
+      if (u < 0 || u > 1) { d.yon = -d.yon; u = d.u + d.yon * s; } // uçta yön döner, adım içeri atılır (adım hiç küçülmez)
+      d.u = u;
+    }
+    return en * Math.pow(boy / en, d.u);                     // geometrik geçiş: sonuç her zaman [en, boy] içinde
   }
+
 
   // VSE1 (6 Aralık 2026, kullanıcının 22 dakikalık oynanış videosu): dosya da sentez tamponu da henüz yokken eski bip/kayma
   // yöntemleri (game.js beep/slide) HİÇBİR sınıra uğramadan, sıkıştırıcısız çalıyordu: savaşta saniyede onlarca 600-4700 Hz

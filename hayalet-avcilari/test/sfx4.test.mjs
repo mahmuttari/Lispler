@@ -32,7 +32,7 @@ const SURUM = {
 };
 // perde aralıkları (beklenen): atışlar ve vuruşlar ±%10-12, ödül ±%5, büyük güçler ±%15
 const BEKLENEN = {
-  fire: 0.11, fireBaloncuk: 0.11, fireLazer: 0.11, fireYesil: 0.11, firePompali: 0.11, fireBazuka: 0.12, hit: 0.10, kill: 0.04, /* SLS4: hit ±0,10, pickup ±0,07 (tek üretilmiş ses) */ damage: 0.10, zirh: 0.10, zirhDus: 0.11, timsahIsir: 0.10,
+  fire: 0.11, fireBaloncuk: 0.11, fireLazer: 0.11, fireYesil: 0.11, firePompali: 0.11, fireBazuka: 0.12, hit: 0.10, kill: 0.04, /* SLS4: hit ±0,10, pickup ±0,07 (tek üretilmiş ses) */ damage: 0.10, zirh: 0.06, zirhDus: 0.06, /* ZRH1 */ timsahIsir: 0.10,
   gem: 0.05, emerald: 0.05, heart: 0.05, yildiz: 0.05, pickup: 0.07,
   simsek: 0.15, kasirga: 0.15, buz: 0.15, roket: 0.15, gok: 0.15,
   guc: 0.10, sifa: 0.07, gorunmez: 0.07, su: 0.10, kopru: 0.10, timsahCik: 0.10,
@@ -181,20 +181,25 @@ try {
       assert.ok(!s.includes(0), `${ad}: dosya yerine sentez çalmış`);
     }
   });
-  sina('perde: aralıktan çıkmaz, 20 çalışta aralığın en az %60\'ına yayılır', () => {
+  sina('perde: aralıktan çıkmaz, 20 çalışta aralığın en az %30\'una yayılır (ZRH1: log ölçeğinde)', () => {
     for (const ad of ADLAR) {
       const [lo, hi] = PERDE[ad], r = oranlar(ad);
       assert.ok(r.length >= 18, `${ad}: ${r.length} çalma`);
       assert.ok(Math.min(...r) >= lo - 1e-6 && Math.max(...r) <= hi + 1e-6, `${ad} aralık dışı ${Math.min(...r)}..${Math.max(...r)}`);
-      assert.ok(genislik(r) >= 0.6 * (hi - lo), `${ad}: perde yeterince yayılmıyor ${genislik(r).toFixed(3)} / ${(hi - lo).toFixed(3)}`);
+      const nr = r.map((x) => Math.log(x / lo) / Math.log(hi / lo)); // ZRH1: ton yürüyüşü geometrik; yayılım log ölçeğinde
+      assert.ok(genislik(nr) >= 0.3, `${ad}: perde yeterince yayılmıyor ${genislik(nr).toFixed(3)} (log, aralığın payı)`);
     }
   });
-  sina('ardışık iki çalış aynı perdede değil (fark ≥ aralığın %25\'i)', () => {
+  sina('ZRH1: ardışık iki çalışın tonu birbirine yakın (adım ≤ aralığın %18\'i)', () => {
     for (const ad of ADLAR) {
       const [lo, hi] = PERDE[ad], r = oranlar(ad);
-      for (let i = 1; i < r.length; i++) assert.ok(Math.abs(r[i] - r[i - 1]) >= 0.25 * (hi - lo), `${ad} ${i}: ${r[i - 1].toFixed(3)} → ${r[i].toFixed(3)}`);
+      for (let i = 1; i < r.length; i++) {
+        const d = Math.abs(Math.log(r[i] / lo) / Math.log(hi / lo) - Math.log(r[i - 1] / lo) / Math.log(hi / lo));
+        assert.ok(d <= 0.18 + 0.01, `${ad} ${i}: ${r[i - 1].toFixed(3)} → ${r[i].toFixed(3)}`);
+      }
     }
   });
+
   sina('ses sınırı: kısıtlı efektler aynı anda MAKS_AYNI sınırını aşmaz', () => {
     const lim = degerlendir('MAKS_AYNI');
     for (const [ad, en] of Object.entries(gercek.aktif)) if (lim[ad]) assert.ok(en <= lim[ad], `${ad}: aynı anda ${en} > ${lim[ad]}`);

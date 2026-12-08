@@ -1,5 +1,65 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 8 Aralık 2026 akşam (yerel, 1. bilgisayar) — SRV6: sabitlerin tek kaynağı, istemci ağ katmanı, oyuncu hareketi sunucudan (`?sunucu=`, KAPALI)
+
+- Kullanıcı: "Devam eden işleri fable ı sadece orkestrasyon için kullanarak yap evren ve nvidia kullandır". Fable yalnız tasarladı, böldü,
+  işçi çıktısını yerine koydu ve sınadı; kodu EVREN (4 anahtar) ve NVIDIA NIM yazdı (kim ne yazdı: aşağıda). Yol haritasının (PERFORMANS-PLANI §9)
+  S0'ı ve S1'in hareket kısmı. Commit `f76d95a6`. Yalnız web; Play'e bir şey gitmedi. Bayrak yokken oyun ve bugünkü Firebase çevrimiçi oyunu aynıdır.
+- **Bayrak:** `?sunucu=cf | ev | yerel | oto | wss://adres` (ya da `localStorage hayaletAvcilariSunucu`); `?sunucu=0` her şeyi ezer. Bayraksızken
+  `ag-sunucu.js` ve `cekirdek/{rng,sabit-adim,protokol,dunya,aradeger}.js` İNDİRİLMEZ (srv6 1a; canlıda denetlendi). Deneme bağlantısı:
+  https://oyundar.net/hayalet-avcilari/?sunucu=cf (iki cihaz aynı odaya Firebase'den girer; her ikisinde de bayrak olmalı; bağlanınca
+  "🛰 Sunucu: cf" bildirimi çıkar).
+- **S0a sabitlerin tek kaynağı:** `www/cekirdek/sabitler.js` (11 değer: dünya 1600×1200, kenar 20, oyuncu yarıçapı 22, ölü bölge 0,15,
+  dokunulmazlık 1,2 sn, mermi hızı 480, ömrü 1,5 sn, duvar yarıçapı 4, vuruş payı 6, hayalet yarıçapı 22). index.html'de game.js'ten önce HER
+  ZAMAN yüklenir; game.js (`const SBT = Cekirdek.sabitler`, 14 yer), yolculuk.js (1 yer) ve `cekirdek/dunya.js` aynı nesneyi okur. Değerler
+  değişmedi (srv2: 31 değer game.js ile aynı + "11 ortak değer değişmedi"; gerçek oyun ölçümü 192 / 480 px/sn aynı). Hayalet doğum/hız sabitleri
+  hâlâ iki yerde (S3'te taşınacak). Karakter hızları CHARACTERS'ta kalır; sunucuya AYAR iletisiyle gider.
+- **S0b istemci ağ katmanı** `www/ag-sunucu.js` (≈ 25 KB, üç bölüm): A bağlantı (sunucu listesi `AgSunucu.SUNUCULAR` = cf / ev (boş: MT adresi
+  henüz yok) / yerel; `oto` = `/saglik` ping'i en düşük olan, yoksa cf; KATIL'da protokol + sabit sürümü, RED(SURUM) → o sunucu atlanır, hepsi
+  uyumsuzsa durum `uyumsuz` ve oyun Firebase yolunda sürer; kopunca 1-2-4-8-15 sn aralıkla yeniden bağlanır; oda adı = Firebase oda kodu),
+  C hareket, B harita. Oyundaki bağlantı noktaları (game.js, `// SRV6` işaretli 12 satır): `startMpSync` → `AgSunucu.basla(oda, uid)`,
+  `stopMpSync` → `dur()`, `update()` oyuncu hareketi → `AgSunucu.yuru(...)` (−1 dönerse oyunun kendi yürüme kodu çalışır), uzak oyuncu
+  döngüsü → `AgSunucu.uzakKonum(rp, now)`.
+- **S1 oyuncu hareketi sunucudan:** yerel oyuncu 30 Hz sabit adımla tahmin edilir (`cekirdek/aradeger.js` TahminUzlastirma; iki adım arası
+  çizimde ara değerlenir), sunucu anlık görüntüsüyle uzlaştırılır; öteki oyuncular sunucudan gecikmeli ara değerlenir (AraDegerTampon;
+  eşleme: KATIL'daki etiket = Firebase uid'inin 32 bit özeti, sunucu LISTE iletisiyle yayar; uid sunucuya gitmez). Sunucuya ulaşılamazsa ya da
+  harita hazır değilse oyun kendi yürüme koduna ve Firebase konumlarına döner (kendi konumu Firebase'e yazılmaya devam eder: bayraksız oyuncu
+  bayraklıyı görür).
+  - **Harita:** engeller sunucuya dikdörtgen olarak değil, oyunun GERÇEK çarpışma işlevlerinden (`collidesWalls`, `kopruYanEngel`,
+    `kopruluSuCarpar`: eğri engeller, su, köprü şeridi, yan kuleler, kapalı yolculuk köprüsü) istemcide kurulan hücre ızgarası olarak gider
+    (oyuncu yarıçapı işlenmiş; hücre 4 px, 2,2 Mpx'ten büyük dünyada 8 px; bit0 duvar, bit1 su). Kare başına 6 ms'lik dilimlerle kurulur
+    (yolculuk 7200×1000: bu PC'de ≈ 0,6-0,8 sn işlem, ≈ 1,5-2 sn duvar saati; RLE 4,3 KB, 2 parça); harita değişince (bölüm, köprü açılması)
+    yeniden kurulur, o sırada oyun kendi yürüme koduyla yürür. Aynı ızgara istemci tahmininde ve sunucuda: çarpışma iki tarafta birebir
+    (srv7 C24: fark < 0,01 px).
+  - **Dış yer değiştirme:** tepme, araç, köprüden düşme, bölüm başı, canlanma gibi yürüme dışı konum değişimleri `ISINLA` ile sunucuya
+    bildirilir (sunucu şimdilik kabul eder; saniyede en çok 90). Hız ve bayraklar (seyirci, su bağışık) `AYAR` ile gider (sunucu tavanı 600 px/sn).
+  - Bu turda sunucuya TAŞINMAYAN (bugünkü Firebase / kurucu yolunda): hayalet, mermi, hasar, toplanabilir, boss… (S2-S6).
+- **Protokol v2** (`cekirdek/protokol.js`, SURUM 2): KATIL'a kip (0 prototip, 1 hareket) + etiket; yeni LISTE, AYAR, ISINLA, HARITA (parçalı, RLE),
+  HARITA_DURUM. **Sunucu** (`cekirdek/dunya.js`, `sunucu/oda.js`): hareket kipli odada hayalet/mermi benzetimi koşmaz; ızgara çarpışması,
+  hız/bayrak, ışınlama, harita birleştirme (özet denetimi, en çok 600.000 hücre / 256 KB, 1 sn'de bir). Worker yeniden yayınlandı
+  (sürüm `02d7d6f1`); canlı srv4 7/7. **MT'deki Node kopyası ESKİ (protokol 1): güncellenmeli** (`sunucu/` + `www/cekirdek/` yeniden kopyalanıp
+  süreç yeniden başlatılmalı; yeni dosya `www/cekirdek/sabitler.js`). Eski sunucu yeni istemciyi RED(SURUM) ile geri çevirir, oyun Firebase'de sürer.
+- **Sınama:** yeni `test/srv6.test.mjs` 29/29 (yerel Node sunucusu + gerçek oyunda iki sayfa: bayraksız/`?sunucu=0` yüklenmez, iki oyuncu
+  birbirini sunucudan görür, duvar, ışınlanma, kopma → eski yürüme → yeniden bağlanma, sürüm uyumsuzluğu, geçersiz oda adı, bant) ve
+  `test/srv7.test.mjs` 26/26 (protokol v2, ızgara hareketi, oda; tarayıcısız). srv1 25/25, srv2 25/25, srv3 3/3, srv4 4/4 (+ canlı 7/7),
+  srv5 4/4. Bayraksız: ony1 12/12, ony2 18/18 (toplu koşuda yük altında bir kare hızı maddesi kaldı, tek başına 18/18), bsl1 10/10, gpu1 24, gpu2 32, wgl1 38/38, wgl2 10/10, wgl3 35/35, der1 5/5, tbl1 23/23, atl1 24/24, cevrimici-akicilik 21, cevrimici-tutarlilik 13, cevrimici-tutarlilik2 8, nbz1 3/3, oyn1 7, kpr1 10, kpr2 7, yolculuk 21, tpm1-3, denge, denge2, dng5, engel, kasirga, slh2-4, ats1 29, adm1 36, aki1 15, dt1 16 ve game.js kaynak metnine bakan öteki sınamalar (toplam 55 dosya) geçti; dt0 Playwright'ın kendi tarayıcısını istiyor (ortam), koşulamadı. cevrimici / cevrimici-ek / alti (Firebase emülatörü, Java 21 ister; bu PC'de Java 8) KOŞULAMADI.
+- **Ölçümler:** yerel sunucu: A'nın hareketi B'de 94-192 ms'de görünür (iki koşu, ortanca 116 ve 179 ms; ≈ 115 ms'si ara değerleme gecikmesi);
+  bant yalnız hareket için istemci başına ≈ 0,55 KB/sn iniş, 0,88 KB/sn çıkış (iki oyuncu); tahmin sapması en çok 0,1 px (kayıpsız ağ).
+  Cloudflare (yayında, bu PC'den): ping ≈ 70-75 ms, iki sayfa birbirini doğru gördü (A 250 → 544,4 px, B aynı değeri gördü).
+- **Bilinen sınırlar (bayrak arkasında):** (1) köprü ağzı huni yönlendirmesi (`kopruAdimi`) ve eğri yüzeyde normalle kayma yok: ızgarada
+  eksen eksen kayar (hücre 4-8 px); (2) zayıf cihazda harita kurulumu uzun sürebilir (tablette ölçülmedi; o sürede eski yürüme);
+  (3) ISINLA istemciden kabul ediliyor: sunucu yürümeyi denetliyor ama ışınlanmayı denetlemiyor (S2'de tepme/araç sunucuya taşınınca kapanır);
+  (4) sunucuda gerçek zaman akar: 20 kare/sn altındaki cihazda bugünkü ağır çekim (kareTempoDt) yürümede olmaz (PERFORMANS-PLANI §8.1,
+  kullanıcı kararı bekliyor); (5) kimlik doğrulama yok (Firebase ID belirteci denetimi S6).
+- **Kim yazdı:** EVREN-1 protokol.js v2, srv6.test.mjs; EVREN-2 dunya.js ızgara/hareket işlevleri, ag-sunucu.js C bölümü (+ 2 düzeltme turu);
+  EVREN-3 oda.js (+ 1 düzeltme turu), game.js / index.html bağlantı noktaları; EVREN-4 sabitler.js, dunya.js sabit bağlaması, game.js sabit
+  tablosu, srv2 satırları, srv7.test.mjs (+ 1 düzeltme turu); NVIDIA-1 ag-sunucu.js A bölümü (+ 1 düzeltme turu); NVIDIA-2 ag-sunucu.js B bölümü
+  (+ 3 düzeltme turu). Fable: sözleşme (protokol, ızgara, bölüm arayüzleri), yerleştirme, dunya.js'te 5 satırlık bağlama, ag-sunucu.js'te 3 tek
+  satırlık koruma, srv6'da 2 satır, belgeler. İşçi isabeti: 10 görevden 5'i (protokol, dunya hareketi, sabitler, bağlantı noktaları, srv6) ilk seferde doğru ya da iki satırlık dokunuşla; A, B, C, oda ve srv7 düzeltme turu istedi; toplam 18 istek, 8'i düzeltme turu
+  (srv7'deki 7 hatanın kaynağı Fable'ın eksik/yanlış sınama tarifiydi).
+- **Açık kararlar (kullanıcı):** bayrağı açma (önce iki cihazla `?sunucu=cf` denemesi); MT'nin dışarı açılması ve adresi (`SUNUCULAR.ev`);
+  sunucuda gerçek hız (§8.1); S2'ye geçiş (mermi + hasar) sırası.
+
 ## 8 Aralık 2026 öğleden sonra (yerel, 1. bilgisayar) — TBL1 denetimi; SRV5 Node sigortaları; evdeki MT'ye oda sunucusu
 
 - TBL1 (Fable, `51f1eac9`) Claude denetimi: canlıdaki 7 dosya depoyla aynı, bayraksız/`?webgl=1` sayfa hatası 0; yeniden koşulan tbl1 23/23,

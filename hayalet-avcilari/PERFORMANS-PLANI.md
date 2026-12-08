@@ -220,5 +220,17 @@ Yol haritası (bayrak `?sunucu=…`, varsayılan kapalı; lobi/eşleşme Firebas
   S6 (2-3 gün) bölüm geçişi, canlanma, bitiş. Kimlik: Firebase ID belirteci sunucuda JWKS ile doğrulanır.
 - Toplam 20-26 iş günü (4-5 hafta; §3 C'deki 2-3 hafta iyimserdi).
 
+İlerleme (8 Ara akşam, SRV6, `f76d95a6`; ayrıntı DEVIR.md):
+- **S0 TAMAM:** ağ katmanı `www/ag-sunucu.js` (yalnız `?sunucu=cf|ev|yerel|oto|wss://adres` ile yüklenir; sunucu listesi, ping ile seçim, yeniden bağlanma,
+  sürüm uyumu; oda adı = Firebase oda kodu), sabitlerin tek kaynağı `www/cekirdek/sabitler.js` (11 hareket/mermi değeri; hayalet doğum/hız sabitleri S3'te).
+- **S1 hareket kısmı TAMAM (bayrak arkasında):** yerel oyuncu tahmin + uzlaştırma, öteki oyuncular sunucudan ara değerleme; harita engelleri oyunun gerçek
+  çarpışmasından kurulan hücre ızgarasıyla (4-8 px; duvar, su, köprü, yan kule, kapalı köprü) sunucuya gider, çarpışma iki tarafta birebir. Yürüme dışı yer
+  değiştirmeler (tepme, araç, düşme, bölüm başı) ISINLA ile bildirilir (sunucu şimdilik kabul eder). Protokol v2.
+- Ölçüm: yerelde A → B görünme gecikmesi ortanca 91-151 ms (6 koşu; ≈ 115 ms'si ara değerleme), bant yalnız hareket için istemci başına ≈ 0,55 KB/sn iniş +
+  0,88 KB/sn çıkış (2 oyuncu); Cloudflare ping ≈ 70-75 ms; harita kurulumu yolculukta ≈ 0,6-0,8 sn işlem (6 ms/kare dilimli), RLE 4,3 KB.
+- **Kalan S1-S2:** mermi ve hasar (bugün Firebase/kurucu yolunda); tepme/araç/düşmenin sunucuda hesaplanması (ISINLA güveni kalkar); köprü ağzı huni
+  yönlendirmesi ve eğri yüzeyde kayma (ızgara yerine biçimlerin sunucuya taşınması); zayıf tablette harita kurulum süresi ölçümü. S3-S6 değişmedi.
+- MT'deki Node kopyası protokol 1'de: güncellenene kadar yeni istemciyi RED(SURUM) ile geri çevirir (oyun Firebase yolunda sürer).
+
 Çizim tarafında kalan: saha denemesi → bayrak kararı (1 gün); önbellek tuvallerini GL'ye teslim (2-3 gün); kenar yumuşatma ve
 kalan yedek yollar (1-2 gün); atlas kapsamı kararına göre üretim ve menü önizlemesi (3-6 gün).

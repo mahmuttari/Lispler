@@ -52,7 +52,11 @@
   NVIDIA `ag-sunucu.js` D bölümü (1 hata: silmeden sonra okuma; 1 tarif sapması) ve `srv9.test.mjs` (3 yazım / imza hatası düzeltildi); NVIDIA'nın
   tek parça srv8 denemesi boş iskelet döndü (atıldı, 4 parçaya bölünüp EVREN'e verildi). Fable: tasarım, sözleşmeler, yerleştirme, game.js ve
   ag-sunucu A/B/C'deki `// SRV8` bağlama satırları, sınama beklentisi düzeltmeleri (7 yer; 4'ü tarif eksiği).
-- **MT'deki Node kopyası yine ESKİ** (protokol 2 bile değilse 1): `sunucu/` + `www/cekirdek/` (yeni dosya `hayalet.js`) yeniden kopyalanıp süreç yeniden
+- **Yayın:** commit `e3742ef2` (push edildi). Worker v3 ile yeniden yayınlandı (sürüm `39b7ccf7`), canlı srv4 7/7. Cloudflare üzerinden iki sayfa
+  (klasik harita): ping ≈ 73 ms, ateş → öteki oyuncuda ölüm ortanca 367 ms (uçuş dahil, en çok 575), ölüm olayı iki oyuncuda 1 ms farkla, bant iniş
+  ≈ 2,2 KB/sn (9-12 hayalet), sayfa hatası 0. Canlı site (oyundar.net) push'tan ≈ 1,5 dk sonra depoyla aynı; bayraksız ve `?sunucu=0` açılışta hata 0,
+  `ag-sunucu.js` ve `cekirdek/hayalet.js` istenmedi.
+- **MT'deki Node kopyası ESKİ** (protokol 1 ya da 2): `sunucu/` + `www/cekirdek/` (yeni dosya `hayalet.js`) yeniden kopyalanıp süreç yeniden
   başlatılmalı; o zamana dek yeni istemciyi RED(SURUM) ile geri çevirir. Worker (Cloudflare) bu turda v3 ile yeniden yayınlandı.
 - **Bilinen sınırlar / sonraki dilim:** (1) sunucu kipinde ateş eden hayalet doğmaz; elit, boss, minyon kurucuda. (2) Can sayacı istemcide: sunucu
   yalnız "değdi" der. (3) BOLUM iletisini odadaki herkes yollayabilir, VURUS bildirimi güvene dayalı (kimlik doğrulama ve yetki S6). (4) Mermi

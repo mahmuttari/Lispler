@@ -47,6 +47,10 @@ await sina('deneme sayfası ve çekirdek aynı adresten', async () => {
   const r = await fetch(TABAN + '/?oda=X'); assert.equal(r.status, 200); const h = await r.text();
   assert.match(h, /SUNUCU_AYNI_KOKEN/); assert.match(h, /src="cekirdek\/protokol\.js"/);
   assert.equal((await fetch(TABAN + '/cekirdek/protokol.js')).status, 200);
+  // deneme sayfasının istediği her çekirdek betiği gelmeli (8 Ara: hayalet.js listede yoktu, 404 dönüyordu)
+  const betikler = [...h.matchAll(/src="(cekirdek\/[a-z-]+\.js)"/g)].map((m) => m[1]);
+  assert.ok(betikler.length >= 6, 'betik sayısı ' + betikler.length);
+  for (const b of betikler) assert.equal((await fetch(TABAN + '/' + b)).status, 200, b);
   assert.equal((await fetch(TABAN + '/cekirdek/..%2Fgame.js')).status, 404);
   assert.equal(await (await fetch(TABAN + '/saglik')).text(), 'ok');
 });

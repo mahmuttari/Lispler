@@ -7,7 +7,7 @@ K = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.
 DEPO = os.path.dirname(K)
 CIKIS = os.path.join(K, '.yayin')
 OYUN = os.path.join(DEPO, 'hayalet-avcilari', 'www')
-ATLA = {'ads.txt'}  # AdMob doğrulaması yalnızca kök alan adında anlamlı; oyunun web sürümünde reklam yok
+ATLA = {'ads.txt'}  # ads.txt yalnız kök alan adında geçerli: kökteki kopya oyundar/site/ads.txt (8 Ara 2026: web sürümünde AdSense H5 reklamları var)
 
 if os.path.isdir(CIKIS):
     shutil.rmtree(CIKIS)

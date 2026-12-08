@@ -18,7 +18,7 @@
     oran: { t0: 0, goruntu: 0, bayt: 0, goruntuSn: 0, baytSn: 0 },
     sonKare: 0, bitti: false
   };
-  var tuslar = {}, fare = { x: 0, y: 0 }, atesTusu = false;
+  var tuslar = {}, fare = { x: 0, y: 0 }, atesTusu = false, dokunma = null;
 
   function simdi() { return performance.now(); }
 
@@ -85,6 +85,11 @@
     if (tuslar.a || tuslar.ArrowLeft) hx -= 127; if (tuslar.d || tuslar.ArrowRight) hx += 127;
     if (tuslar.w || tuslar.ArrowUp) hy -= 127; if (tuslar.s || tuslar.ArrowDown) hy += 127;
     var g = K.tahmin.gorunen(), ax = fare.x - g.x, ay = fare.y - g.y;
+    if (dokunma) { // telefon: parmağın olduğu yere doğru yürü (8 Ara, Cloudflare denemesi)
+      var dx = dokunma.x - g.x, dy = dokunma.y - g.y, d = Math.hypot(dx, dy);
+      if (d > sabitler.oyuncuYaricap) { hx = Math.round(dx / d * 127); hy = Math.round(dy / d * 127); }
+      ax = dx; ay = dy;
+    }
     return { hx: hx, hy: hy, aci: P.aciKodla(Math.atan2(ay, ax)), dugme: atesTusu ? P.DUGME.ATES : 0 };
   }
   var yollanacak = [];
@@ -159,6 +164,11 @@
   tuval.addEventListener('mousemove', function (e) { var r = tuval.getBoundingClientRect(); fare.x = (e.clientX - r.left) / r.width * sabitler.dunyaW; fare.y = (e.clientY - r.top) / r.height * sabitler.dunyaH; });
   tuval.addEventListener('mousedown', function () { atesTusu = true; });
   window.addEventListener('mouseup', function () { atesTusu = false; });
+  function dokunmaKonum(e) { var r = tuval.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * sabitler.dunyaW, y: (e.clientY - r.top) / r.height * sabitler.dunyaH }; }
+  tuval.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; dokunma = dokunmaKonum(e); e.preventDefault(); });
+  tuval.addEventListener('pointermove', function (e) { if (dokunma && e.pointerType !== 'mouse') dokunma = dokunmaKonum(e); });
+  window.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') dokunma = null; });
+  window.addEventListener('pointercancel', function () { dokunma = null; });
 
   var zamanlayici = setInterval(dongu, 1000 / 60);
 
@@ -187,5 +197,7 @@
 
   // ?sunucu=ws://... verilmişse otomatik bağlan
   var q = new URLSearchParams(location.search).get('sunucu');
-  if (q && !new URLSearchParams(location.search).get('elle')) baglan(q).catch(function (e) { hataKutusu.textContent = String(e.message || e); });
+  // Worker'ın kendi adresinden açıldıysa (genel-hazirla.mjs işaret koyar): aynı adresteki odaya bağlan (?oda=AD, varsayılan DENEME)
+  if (!q && window.SUNUCU_AYNI_KOKEN) q = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/oda/' + encodeURIComponent(new URLSearchParams(location.search).get('oda') || 'DENEME');
+  if (q &&!new URLSearchParams(location.search).get('elle')) baglan(q).catch(function (e) { hataKutusu.textContent = String(e.message || e); });
 })();

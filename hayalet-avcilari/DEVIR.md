@@ -1,5 +1,29 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 8 Aralık 2026 sabah-2 (yerel, 1. bilgisayar) — Sunucu Cloudflare'de YAYINDA (deneme); SRV4 masraf sigortaları; tablet ölçümleri
+
+- Kullanıcı: "Yayınla ödemesini de yapalım, o plan zaten alınmış durumda" (Workers Paid hesapta zaten etkin; ödeme yapılmadı).
+- **Yayın:** https://hayalet-avcilari-oda.mahmuttari.workers.dev (Worker `hayalet-avcilari-oda`, sürüm 6e9db21b). Oyuna BAĞLI DEĞİL.
+  Deneme sayfası aynı adreste (`/?oda=AD`; dokunmayla yürüme eklendi), WebSocket `/oda/AD`. Yayın: `cd sunucu/cf && node genel-hazirla.mjs &&
+  npx wrangler deploy` (wrangler 4.152 npx önbelleğinde; giriş bu PC'de). Geri dönüş: `npx wrangler delete` (sunucu/cf'den).
+- **SRV4 masraf sigortaları** (herkese açık uç; açık WebSocket DO'yu bellekte tutar → süre faturası):
+  - BULUNAN AÇIK: oda.js sessiz oyuncuyu 10 sn'de çıkarıyor ama bağlantı açık kalıyordu; son oyuncu da çıkınca oda kapanıp bağlantı sahipsiz
+    açık kalıyordu. Düzeltme: `Oda` seçeneği `cikinca(kimlik)` (oda.js ayril'de çağrılır); Worker bağlantıyı 4001 ile kapatır, oda kapanınca 4002.
+  - KATIL göndermeyen bağlantı 10 sn'de (4003), oda en çok 30 dk'da (4000) kapanır; oda adı `[A-Za-z0-9_-]{1,32}`; Origin varsa yalnız
+    oyundar.net / Worker'ın kendisi / localhost. Denetim 5 sn'lik zamanlayıcıyla (yerel denemede 60 sn'lik alarm tetiklenmedi; alarm yedek).
+  - Sınama `test/srv4.test.mjs`: birim 4/4; `SRV4_TABAN=<adres>` ile canlı 7/7. srv1 25/25, srv2 24/24, srv3 3/3.
+  - Canlı ölçüm (bu PC'den): ping ≈ 68-70 ms, iki istemci 17,5 görüntü/sn, hareket doğru.
+- **Tablet ölçümleri** (kullanıcının zayıf tableti: Mali-G57 MC2, donanım GL var; bölüm 1 klasik; kayitlar OZpbaD…):
+  - 2D (07:23, mxe71wdq): 30 sn'lik pencerelerde ≈ 34 → 28 → 31 → 17 → 9 fps (zamanla kötüleşiyor). Sonda kare 150-280 ms iken
+    JS çizimi yalnız 2-5 ms → darboğaz tarayıcının 2D tuval / bileşim hattı. Çözünürlük 0,625'e indi, işe yaramadı.
+  - WebGL (`?webgl=1`, 07:36, mxe7j9x6): ≈ 28 → 18 → 22 → 30 fps (2 dk). JS çizimi 40-70 ms; kare başı ortalama yedek 7-12, boşaltma 1,
+    yükl.px 300-650 bin (≈ her kare TAM EKRAN katman yüklemesi), doku 50 → 87 MB; çözünürlük 0,5'e indi (JS'e bağlı darboğazda boşa).
+  - Yerelde bot (klasik 1, tur 8; `?gldebug=1`): yedek ≈ 0 → kullanıcının sahnesinde botun görmediği bir şey var. Şüpheliler: Path2D
+    dolgu/çizgi/kırpması cephede sınırsız (tam ekran) yedek bölgesi açıyor — lav (engeller.js:1197 clip), yolculuk nehri stroke(Path2D),
+    konfeti `filter` (game.js:3795).
+  - Sıradaki işler: gl-tuval'de Path2D sınır kutusu (yedek bölgesi küçülür); kayıt özetine yedek yolun çağrı yeri (gldebug'da);
+    WebGL kipinde çözünürlük düşürmeyi JS darboğazında durdurmak; 2D'nin zamanla kötüleşmesini (bellek/ısınma) incelemek.
+
 ## 8 Aralık 2026 sabah (yerel, 1. bilgisayar) — DER1 WebGL'de dere görünmüyordu; Cloudflare iskeleti yerelde denendi
 
 - Kullanıcı telefonda `?webgl=1` ile oynadı: "İkinci link dere yok" (Bölüm 8 tur, köprünün altı boş). Kayıt: Adreno 830, yazılım GL hayır, çizici webgl.

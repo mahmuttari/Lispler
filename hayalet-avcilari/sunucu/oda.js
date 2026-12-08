@@ -15,7 +15,7 @@ var EN_COK_OYUNCU = 6;
 var ZAMAN_ASIMI_MS = 10000;  // bu kadar sessiz kalan oyuncu atılır
 
 // secenek: { kimlik, gonder, baglan, zamanlayici, simdi, kapaninca, tohum, goruntuHz (varsayılan 20), delta (varsayılan true),
-//            sabitler: {...}, engeller, enFazlaOyuncu }
+//            sabitler: {...}, engeller, enFazlaOyuncu, cikinca (oyuncu odadan çıktı/atıldı: (kimlik) → sağlayıcı bağlantıyı kapatsın) }
 function Oda(secenek) {
   this.kimlik = String(secenek.kimlik || 'oda');
   this.gonder = secenek.gonder;
@@ -23,6 +23,7 @@ function Oda(secenek) {
   this.simdi = secenek.simdi;
   this.kapaninca = secenek.kapaninca || function () {};
   this.baglan = secenek.baglan || function () {};   // (oyuncuKimligi, baglantiAnahtari): HOSGELDIN'den önce sağlayıcı eşlemesini kursun
+  this.cikinca = secenek.cikinca || function () {}; // 8 Ara: zaman aşımıyla atılan oyuncunun bağlantısı açık kalıyordu (Cloudflare'de süre faturası)
   this.enFazlaOyuncu = secenek.enFazlaOyuncu || EN_COK_OYUNCU;
   var tohum = secenek.tohum !== undefined ? secenek.tohum >>> 0 : Rng.tohumdan(this.kimlik);
   this.dunya = Dunya.olustur({ tohum: tohum, sabitler: secenek.sabitler, engeller: secenek.engeller });
@@ -66,6 +67,7 @@ Oda.prototype.katil = function (baglantiAnahtari, katilIleti, reddet) {
 Oda.prototype.ayril = function (id) {
   if (!this.oyuncular.delete(id)) return;
   Dunya.oyuncuCikar(this.dunya, id);
+  this.cikinca(id);
   if (this.oyuncular.size === 0) this.kapat();
 };
 

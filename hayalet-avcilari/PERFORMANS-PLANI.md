@@ -205,6 +205,8 @@ Fly/Hetzner'e taşınır. Kullanıcının adımları: (1) Cloudflare panelinde W
 8 Ara doğrulaması: SQLite Durable Object ücretsiz planda da var (100.000 istek/gün, 13.000 GB-s/gün; iskelet `new_sqlite_classes`).
 4 kişilik oda ≈ 21.600 faturalı istek/saat → ücretsizle günde ≈ 4-5 oda-saat: deneme ve yayın provası için yeter. Bu bilgisayarda wrangler girişi
 zaten var (`wrangler whoami` geçerli); `wrangler dev` denemesi geçti.
+8 Ara: Workers Paid hesapta zaten etkin (kullanıcı). Prototip yayında: https://hayalet-avcilari-oda.mahmuttari.workers.dev (oyuna bağlı değil;
+masraf sigortaları SRV4). Bu PC'den ping ≈ 70 ms.
 
 Yol haritası (bayrak `?sunucu=…`, varsayılan kapalı; lobi/eşleşme Firebase'de kalır, oyun içi trafik WebSocket'e geçer):
 - S0 (2-3 gün): ağ katmanı, sabitlerin tek kaynağı, `wrangler dev` denemesi.

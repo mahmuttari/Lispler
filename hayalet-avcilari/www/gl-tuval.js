@@ -609,8 +609,9 @@
       for (let i = zincir.length - 1; i >= 0; i--) {
         const n = zincir[i];
         L.setTransform(1, 0, 0, 1, 0, 0); L.beginPath();
-        if (n.p2d) L.clip(n.p2d, n.kural); else { this._oynat(L, n.pc, n.raw); L.clip(n.kural); }
+        if (n.p2d) { const m = n.m; L.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); L.clip(n.p2d, n.kural); } else { this._oynat(L, n.pc, n.raw); L.clip(n.kural); }
       }
+      L.setTransform(1, 0, 0, 1, 0, 0); // Path2D kırpması dönüşümü değiştirmiş olabilir: aşağıdaki S kaydıyla eşleşsin
       S.clip = this._clip; S.pv = -1; S.a = 1; S.b = 0; S.c = 0; S.d = 1; S.e = 0; S.f = 0;
     }
     if (S.a !== this._a || S.b !== this._b || S.c !== this._c || S.d !== this._d || S.e !== this._e || S.f !== this._f) {
@@ -938,7 +939,8 @@
     let p2d = null, kural = "nonzero";
     if (a !== undefined && a !== null && typeof a === "object") { p2d = a; if (b) kural = b; } else if (a) kural = a;
     const ust = this._clip;
-    const dugum = { ust, kural, p2d, pc: null, raw: null, karmasik: !!(ust && ust.karmasik), sc: null, rect: null, bb: ust ? ust.bb : null };
+    // DER1: Path2D yerel koordinattadır; kırpıldığı andaki dönüşüm (m) saklanır, katmanda onunla kırpılır (eskiden birim dönüşüm: yolculuk nehri görünmüyordu)
+    const dugum = { ust, kural, p2d, m: p2d ? [this._a, this._b, this._c, this._d, this._e, this._f] : null, pc: null, raw: null, karmasik: !!(ust && ust.karmasik), sc: null, rect: null, bb: ust ? ust.bb : null };
     let basit = false;
     if (!p2d && this._yolTur() === 2 && !this._pbad) {
       const pc = this._pc, i = this._pi, m = this._pgm;

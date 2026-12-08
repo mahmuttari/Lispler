@@ -1,5 +1,20 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 8 Aralık 2026 sabah (yerel, 1. bilgisayar) — DER1 WebGL'de dere görünmüyordu; Cloudflare iskeleti yerelde denendi
+
+- Kullanıcı telefonda `?webgl=1` ile oynadı: "İkinci link dere yok" (Bölüm 8 tur, köprünün altı boş). Kayıt: Adreno 830, yazılım GL hayır, çizici webgl.
+- Neden: `gl-tuval.js` `clip(Path2D)` kırpmasını gizli katmanda BİRİM dönüşümle uyguluyordu (kamera ötelemesi + dpr ölçeği unutuluyordu);
+  `yolculuk.js` yolculukGecitCiz nehir suyunu `ctx.clip(yol)` içinde desenle doldurur → kırpma yanlış yere düşüp su hiç çizilmiyordu.
+  Düzeltme: clip düğümü Path2D için o anki dönüşümü (`m`) saklar, `_lyrEsle` onunla kırpar ve sonra katman dönüşümünü sıfırlar.
+- Sınama: `test/der1.test.mjs` (oyunda tur bölümü, kamera nehir geçidinde, 2D ↔ GL): yeni 5/5 (şerit %99,74); eski cephe ile 3/5 (şerit %68,66).
+  `test/wgl1.test.mjs`'e `yolKirpDonus`, `yolKirpIc` eklendi: 38/38 (eski cephe ile ikisi %70 / %58).
+- Cloudflare: bilgisayarda wrangler 4.152 npx önbelleğinde, `wrangler whoami` geçerli (Workers yazma yetkisi; `wrangler login` gerekmiyor).
+  `wrangler dev --config sunucu/cf/wrangler.toml` ile Durable Object iskeleti yerelde denendi: iki istemci, 19,8 görüntü/sn, ~29,5 tick/sn,
+  hareket doğru, hata yok (karalama betiği, depoya girmedi). Hesaba hiçbir şey yayınlanmadı.
+- Fiyat doğrulaması (developers.cloudflare.com, 8 Ara): SQLite Durable Object ÜCRETSİZ planda da var (100.000 istek/gün, 13.000 GB-s/gün);
+  iskelet `new_sqlite_classes` kullanıyor. 4 kişilik oda ≈ 21.600 faturalı istek/saat (gelen WebSocket iletisi 20:1) → ücretsizle günde ≈ 4-5 oda-saat.
+  Workers Paid (5 $/ay) gerçek oyuncu trafiğine geçince gerekir; karar kullanıcıda.
+
 ## 8 Aralık 2026 (yerel, 1. bilgisayar) — WGL1 WebGL çizici, ATL1 avcı atlası, SRV1-3 sunucu prototipi (hepsi bayrak arkasında, KAPALI)
 
 - Kullanıcı (7 Aralık): "Doğrudan WebGL ve atlasa başla, orkestrasyonu Fable yapsın, profesyonel bir çözüm olsun sunucu da alalım";

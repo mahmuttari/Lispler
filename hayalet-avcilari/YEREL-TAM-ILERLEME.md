@@ -264,7 +264,8 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 
 ## 8 Aralık 2026 — WebGL çizici, atlas, sunucu prototipi (bayraklar kapalı)
 - [x] WGL1 — Canvas 2D uyumlu WebGL2 cephesi `?webgl=1` arkasında — wgl1 36/36, wgl2 10/10, wgl3 35/35; ölçüm PERFORMANS-PLANI §6.1; 8 Ara: wgl1 favicon 404'ü giderildi, canlıda bayraksız gl-tuval.js istenmiyor (Claude denetimi)
+- [x] DER1 — WebGL cephesinde clip(Path2D) dönüşümü unutuluyordu, yolculuk deresi görünmüyordu (telefonda bulundu) — der1 5/5, wgl1 38/38
 - [x] Tanılama — kayıtlara "ekran kartı / yazılım GL / çizici" satırı (canlıda etkin) — wgl3
 - [~] ATL1 — atlas aracı + kinkin ve bot (5,13 MiB) `?atlas=1` arkasında — atl1 24/24; öteki avcılar 20 MB kuralı yüzünden üretilmedi
-- [~] SRV1-3 — simülasyon çekirdeği, ikili protokol, Node oda sunucusu, iki sekmeli prototip — srv1 25/25, srv2 24/24, srv3 3/3; oyuna bağlanmadı, Cloudflare'de denenmedi
+- [~] SRV1-3 — simülasyon çekirdeği, ikili protokol, Node oda sunucusu, iki sekmeli prototip — srv1 25/25, srv2 24/24, srv3 3/3; oyuna bağlanmadı; 8 Ara: Cloudflare iskeleti `wrangler dev` ile yerelde denendi (iki istemci, 19,8 görüntü/sn), yayın yok
 - [K] `webgl` bayrağını canlıda açma; atlas kapsamı (§7); Cloudflare Workers Paid 5 $/ay (§9); sabit adımın denge etkileri (§8)

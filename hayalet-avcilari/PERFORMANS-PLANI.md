@@ -202,6 +202,9 @@ göre konumu ve gecikmesi (yer ipucu garantisiz), Fly/Hetzner için oda başına
 Öneri: **Cloudflare Workers Paid (5 $/ay)**. Çekirdek ve oda sağlayıcıdan bağımsız; gecikme kötü çıkarsa aynı kod Node ile
 Fly/Hetzner'e taşınır. Kullanıcının adımları: (1) Cloudflare panelinde Workers & Pages > Plans > Workers Paid; (2) bu bilgisayarda
 `wrangler login` (ilk yayın için). Prototip ve `wrangler dev` denemesi için ikisi de gerekmez.
+8 Ara doğrulaması: SQLite Durable Object ücretsiz planda da var (100.000 istek/gün, 13.000 GB-s/gün; iskelet `new_sqlite_classes`).
+4 kişilik oda ≈ 21.600 faturalı istek/saat → ücretsizle günde ≈ 4-5 oda-saat: deneme ve yayın provası için yeter. Bu bilgisayarda wrangler girişi
+zaten var (`wrangler whoami` geçerli); `wrangler dev` denemesi geçti.
 
 Yol haritası (bayrak `?sunucu=…`, varsayılan kapalı; lobi/eşleşme Firebase'de kalır, oyun içi trafik WebSocket'e geçer):
 - S0 (2-3 gün): ağ katmanı, sabitlerin tek kaynağı, `wrangler dev` denemesi.

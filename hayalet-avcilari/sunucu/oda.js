@@ -13,6 +13,12 @@ var DELTA_TEKRAR = 3;        // değişen varlık bu kadar anlık görüntü boy
 var ANAHTAR_ARALIK = 20;     // her 20 anlık görüntüde bir tam liste (≈ 1 sn)
 var EN_COK_OYUNCU = 6;
 var ZAMAN_ASIMI_MS = 10000;  // bu kadar sessiz kalan oyuncu atılır
+var ISINLA_PENCERE_MS = 1000;
+var ISINLA_PENCERE_EN_FAZLA = 90;
+var HARITA_EN_FAZLA_BAYT = 262144;
+var HARITA_EN_FAZLA_HUCRE = 600000;
+var HARITA_ASGARI_HUCRE = 2;
+var HARITA_ASGARI_ARALIK_MS = 1000;
 
 // secenek: { kimlik, gonder, baglan, zamanlayici, simdi, kapaninca, tohum, goruntuHz (varsayılan 20), delta (varsayılan true),
 //            sabitler: {...}, engeller, enFazlaOyuncu, cikinca (oyuncu odadan çıktı/atıldı: (kimlik) → sağlayıcı bağlantıyı kapatsın) }
@@ -40,7 +46,10 @@ function Oda(secenek) {
   this.sonGoruntuSlot = 0;
   this.degisim = new Map();     // varlık kimliği → { imza, idx (son değişim anlık görüntü indeksi) }
   this.silinenler = [];         // { kimlik, idx }
-  this.istatistik = { goruntu: 0, goruntuBayt: 0, gonderilenBayt: 0, gonderilenIleti: 0, alinanIleti: 0, alinanBayt: 0, reddedilenGirdi: 0, atlananGirdi: 0, tekrarlananGirdi: 0, adim: 0, dusenAdim: 0 };
+  this.haritaKimlik = 0;
+  this.haritaZaman = null;
+  this.anahtarZorla = false;
+  this.istatistik = { goruntu: 0, goruntuBayt: 0, gonderilenBayt: 0, gonderilenIleti: 0, alinanIleti: 0, alinanBayt: 0, reddedilenGirdi: 0, atlananGirdi: 0, tekrarlananGirdi: 0, adim: 0, dusenAdim: 0, isinla: 0, reddedilenIsinla: 0, harita: 0, reddedilenHarita: 0 };
 }
 
 Oda.prototype._gonder = function (kimlik, u8) {
@@ -54,12 +63,18 @@ Oda.prototype.katil = function (baglantiAnahtari, katilIleti, reddet) {
   if (this.kapandi) { if (reddet) reddet(Protokol.RED.GECERSIZ); return null; }
   if (!katilIleti || katilIleti.surum !== Protokol.SURUM || katilIleti.sabitSurum !== this.dunya.s.surum) { if (reddet) reddet(Protokol.RED.SURUM); return null; }
   if (this.oyuncular.size >= this.enFazlaOyuncu) { if (reddet) reddet(Protokol.RED.DOLU); return null; }
+  if (this.oyuncular.size === 0 && this.dunya.tick === 0) {
+    this.dunya.yalnizHareket = (katilIleti.kip === 1);
+  }
   var id = Dunya.oyuncuEkle(this.dunya);
-  this.oyuncular.set(id, { baglanti: baglantiAnahtari, girdiler: [], enSon: null, sonIsl: 0, borc: 0, sonGirdi: { hx: 0, hy: 0, aci: 0, dugme: 0 }, tekrar: 0, sonMesajMs: this.simdi() });
+  var etiket = (katilIleti && katilIleti.etiket !== undefined) ? katilIleti.etiket : 0;
+  this.oyuncular.set(id, { baglanti: baglantiAnahtari, etiket: etiket, girdiler: [], enSon: null, sonIsl: 0, borc: 0, sonGirdi: { hx: 0, hy: 0, aci: 0, dugme: 0 }, tekrar: 0, sonMesajMs: this.simdi(), isinlaPencere: 0, isinlaSay: 0, harita: null });
   this.baglan(id, baglantiAnahtari);
   this._gonder(id, Protokol.hosgeldinYaz({ sabitSurum: this.dunya.s.surum, kimlik: id, tohum: this.dunya.tohum, tick: this.dunya.tick, tickHz: this.tickHz,
     goruntuHz: this.goruntuHz, dunyaW: this.dunya.s.dunyaW, dunyaH: this.dunya.s.dunyaH }));
   this._anahtarGonder(id); // yeni katılana hemen tam liste
+  this._gonder(id, Protokol.haritaDurumYaz(this.haritaKimlik));
+  this._listeYayinla();
   if (this.sonZaman === null) { this.sonZaman = this.simdi(); this.tutamak = this.zamanlayici.kur(this.ilerle.bind(this), Math.floor(1000 / this.tickHz / 2)); }
   return id;
 };
@@ -69,6 +84,7 @@ Oda.prototype.ayril = function (id) {
   Dunya.oyuncuCikar(this.dunya, id);
   this.cikinca(id);
   if (this.oyuncular.size === 0) this.kapat();
+  else this._listeYayinla();
 };
 
 Oda.prototype.kapat = function () {
@@ -88,6 +104,71 @@ Oda.prototype.mesaj = function (id, u8) {
   if (t === Protokol.TUR.GIRDI) this._girdiAl(o, Protokol.girdiOku(u8));
   else if (t === Protokol.TUR.PING) { var ms = Protokol.pingOku(u8); if (ms !== null) this._gonder(id, Protokol.pongYaz(ms, this.dunya.tick)); }
   else if (t === Protokol.TUR.AYRIL) this.ayril(id);
+  else if (t === Protokol.TUR.AYAR) this._ayarAl(o, id, Protokol.ayarOku(u8));
+  else if (t === Protokol.TUR.ISINLA) this._isinlaAl(o, id, Protokol.isinlaOku(u8));
+  else if (t === Protokol.TUR.HARITA) this._haritaAl(o, id, Protokol.haritaOku(u8));
+};
+
+Oda.prototype._ayarAl = function (o, id, a) {
+  if (!a) return;
+  Dunya.oyuncuAyar(this.dunya, id, a.hiz, a.bayrak);
+};
+
+Oda.prototype._isinlaAl = function (o, id, a) {
+  if (!a) return;
+  if (o.enSon !== null && Protokol.siraFark(a.sira, o.enSon) <= 0) return;
+  var simdi = this.simdi();
+  if (simdi - o.isinlaPencere >= ISINLA_PENCERE_MS) { o.isinlaPencere = simdi; o.isinlaSay = 0; }
+  if (o.isinlaSay >= ISINLA_PENCERE_EN_FAZLA) { this.istatistik.reddedilenIsinla++; return; }
+  o.isinlaSay++;
+  if (!Dunya.oyuncuIsinla(this.dunya, id, a.x, a.y)) { this.istatistik.reddedilenIsinla++; return; }
+  o.girdiler.length = 0;
+  o.enSon = a.sira;
+  o.sonIsl = a.sira;
+  o.borc = 0;
+  o.tekrar = this.dunya.s.girdiTekrarEnFazla;
+  o.sonGirdi = { hx: 0, hy: 0, aci: o.sonGirdi.aci, dugme: 0 };
+  this.istatistik.isinla++;
+};
+
+Oda.prototype._haritaAl = function (o, id, h) {
+  if (!h) return;
+  if (!this.dunya.yalnizHareket) { this.istatistik.reddedilenHarita++; return; }
+  if (h.kimlik === 0) { this.istatistik.reddedilenHarita++; o.harita = null; return; }
+  if (h.kimlik === this.haritaKimlik) return;
+  var sutun = Math.ceil(h.dunyaW / h.hucre);
+  var satir = Math.ceil(h.dunyaH / h.hucre);
+  if (h.hucre < HARITA_ASGARI_HUCRE || sutun * satir > HARITA_EN_FAZLA_HUCRE) { this.istatistik.reddedilenHarita++; o.harita = null; return; }
+  var t = o.harita;
+  if (!t || t.kimlik !== h.kimlik || t.parcaSayisi !== h.parcaSayisi || t.dunyaW !== h.dunyaW || t.dunyaH !== h.dunyaH || t.hucre !== h.hucre) {
+    t = o.harita = { kimlik: h.kimlik, parcaSayisi: h.parcaSayisi, dunyaW: h.dunyaW, dunyaH: h.dunyaH, hucre: h.hucre, parcalar: {}, toplam: 0, sayi: 0 };
+  }
+  if (t.parcalar[h.parca]) return;
+  t.parcalar[h.parca] = h.veri;
+  t.toplam += h.veri.length;
+  t.sayi++;
+  if (t.toplam > HARITA_EN_FAZLA_BAYT) { this.istatistik.reddedilenHarita++; o.harita = null; return; }
+  if (t.sayi < t.parcaSayisi) return;
+  var tampon = new Uint8Array(t.toplam);
+  var off = 0;
+  for (var i = 0; i < t.parcaSayisi; i++) {
+    var p = t.parcalar[i];
+    if (!p) { this.istatistik.reddedilenHarita++; o.harita = null; return; }
+    tampon.set(p, off); off += p.length;
+  }
+  var veri = Protokol.izgaraCoz(tampon, sutun * satir);
+  if (!veri || Protokol.izgaraOzet(h.dunyaW, h.dunyaH, h.hucre, veri) !== h.kimlik) { this.istatistik.reddedilenHarita++; o.harita = null; return; }
+  var simdi = this.simdi();
+  if (this.haritaZaman !== null && simdi - this.haritaZaman < HARITA_ASGARI_ARALIK_MS) { this.istatistik.reddedilenHarita++; o.harita = null; return; }
+  if (!Dunya.haritaAyarla(this.dunya, h.dunyaW, h.dunyaH, h.hucre, veri)) { this.istatistik.reddedilenHarita++; o.harita = null; return; }
+  this.haritaKimlik = h.kimlik;
+  this.haritaZaman = simdi;
+  this.olcek = Protokol.olcekBit(h.dunyaW, h.dunyaH);
+  this.anahtarZorla = true;
+  var u8 = Protokol.haritaDurumYaz(this.haritaKimlik);
+  this.oyuncular.forEach(function (oo, oid) { this._gonder(oid, u8); }, this);
+  this.istatistik.harita++;
+  o.harita = null;
 };
 
 // Girdi kuyruğu: yalnız yeni sıra numaraları alınır (yinelenenler yok sayılır), kuyruk sınırlı (taşan eski girdi atılır).
@@ -164,7 +245,8 @@ Oda.prototype._ack = function () {
 };
 
 Oda.prototype._yayinla = function () {
-  var idx = ++this.goruntuIndeks, anahtar = (idx % ANAHTAR_ARALIK) === 1 || !this.delta;
+  var idx = ++this.goruntuIndeks, anahtar = (idx % ANAHTAR_ARALIK) === 1 || !this.delta || this.anahtarZorla;
+  this.anahtarZorla = false;
   var tum = Dunya.varliklar(this.dunya), secilen = [], i, v, kuantum;
   var bit = this.olcek, canli = new Set();
   for (i = 0; i < tum.length; i++) {
@@ -190,6 +272,13 @@ Oda.prototype._yayinla = function () {
 Oda.prototype._anahtarGonder = function (id) {
   var u8 = Protokol.goruntuYaz({ tick: this.dunya.tick, delta: false, anahtar: true, olcek: this.olcek, ack: this._ack(), silinen: [], varliklar: Dunya.varliklar(this.dunya) });
   this._gonder(id, u8);
+};
+
+Oda.prototype._listeYayinla = function () {
+  var dizi = [];
+  this.oyuncular.forEach(function (o, id) { dizi.push({ kimlik: id, etiket: o.etiket !== undefined ? o.etiket : 0 }); });
+  var u8 = Protokol.listeYaz(dizi);
+  this.oyuncular.forEach(function (o, id) { this._gonder(id, u8); }, this);
 };
 
 Oda.prototype.ozet = function () { return Dunya.ozet(this.dunya); };

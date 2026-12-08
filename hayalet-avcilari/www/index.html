@@ -25,6 +25,26 @@
     if (f) document.write('<script src="gl-tuval.js"><\/script>');
   })();
 </script>
+<script src="cekirdek/sabitler.js"></script>
+<script>
+  // SRV6: sunucu ağ katmanı yalnız bayrakla yüklenir; değerler (cf | ev | yerel | oto | wss://adres), ?sunucu=0 her şeyi ezer,
+  // bayrak kapalıyken bu betiklerin hiç indirilmediği garanti edilir. game.js'ten önce, eşzamanlı yüklenmesi için document.write.
+  (function () {
+    var secim = null;
+    try {
+      var p = new URLSearchParams(location.search).get("sunucu");
+      secim = p !== null ? p : localStorage.getItem("hayaletAvcilariSunucu");
+    } catch (_) { secim = null; }
+    if (!secim || secim === "0") return;
+    window.__agSunucuSecim = secim;
+    document.write('<script src="cekirdek/rng.js"><\/script>');
+    document.write('<script src="cekirdek/sabit-adim.js"><\/script>');
+    document.write('<script src="cekirdek/protokol.js"><\/script>');
+    document.write('<script src="cekirdek/dunya.js"><\/script>');
+    document.write('<script src="cekirdek/aradeger.js"><\/script>');
+    document.write('<script src="ag-sunucu.js"><\/script>');
+  })();
+</script>
 <script src="kayit.js"></script>
 <script>
   // BSL1: BAŞLA'ya game.js yüklenmeden (yavaş ağ, Firebase betikleri) dokunulursa "welcomeContinue is not defined" atmasın:

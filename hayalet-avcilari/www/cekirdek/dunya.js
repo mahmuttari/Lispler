@@ -9,9 +9,9 @@
 // d.tick adım sonunda 1 artar: "tick T" = T adım uygulanmış durum.
 (function (kok, fabrika) {
   'use strict';
-  if (typeof module === 'object' && module.exports) module.exports = fabrika(require('./rng.js'));
-  else { kok.Cekirdek = kok.Cekirdek || {}; kok.Cekirdek.dunya = fabrika(kok.Cekirdek.rng); }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (rng) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrika(require('./rng.js'), require('./sabitler.js'));
+  else { kok.Cekirdek = kok.Cekirdek || {}; kok.Cekirdek.dunya = fabrika(kok.Cekirdek.rng, kok.Cekirdek.sabitler); }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (rng, sbt) {
   'use strict';
 
   var SABITLER_SURUMU = 1;
@@ -21,26 +21,26 @@
     return {
       surum: SABITLER_SURUMU,
       tickHz: 30,               // yeni: sunucu simülasyon hızı (oyunda değişken dt; PERFORMANS-PLANI D)
-      dunyaW: 1600,             // game.js:7139 game.worldW
-      dunyaH: 1200,             // game.js:7140 game.worldH
-      kenar: 20,                // game.js:8664 / 8714: dünya kenarına en çok bu kadar yaklaşılır
+      dunyaW: sbt.dunyaW,       // game.js:7139 game.worldW
+      dunyaH: sbt.dunyaH,       // game.js:7140 game.worldH
+      kenar: sbt.kenar,         // game.js:8664 / 8714: dünya kenarına en çok bu kadar yaklaşılır
       // oyuncu
-      oyuncuYaricap: 22,        // game.js:7680 player.r
+      oyuncuYaricap: sbt.oyuncuYaricap, // game.js:7680 player.r
       oyuncuHiz: 192,           // game.js:7683 player.speed = stats.speed * 60; Kinkin baseSpeed 3.2 (game.js:1484) → 192 px/sn
-      oluBolge: 0.15,           // game.js:8667 `mag > 0.15`: joystick ölü bölgesi
+      oluBolge: sbt.oluBolge,   // game.js:8667 `mag > 0.15`: joystick ölü bölgesi
       oyuncuHp: 3,              // game.js:7678 (ekstra kalp yoksa)
-      dokunulmazSn: 1.2,        // game.js:11030 damagePlayer: invuln = 1.2
+      dokunulmazSn: sbt.dokunulmazSn, // game.js:11030 damagePlayer: invuln = 1.2
       atesBeklemeSn: 0.6,       // Kinkin baseFireDelay 600 ms (game.js:1487)
       canlanmaSn: 6,            // PROTOTİP kuralı (oyunda hayalet olan oyuncu bölüm bitince yeniden doğar; game.js:11043)
       canlanmaDokunulmazSn: 2,  // PROTOTİP
       // mermi (silahsız varsayılan)
-      mermiHiz: 480,            // game.js:10311 `gun ? gun.speed : 480`
-      mermiOmur: 1.5,           // game.js:10355 life 1.5 sn
+      mermiHiz: sbt.mermiHiz,   // game.js:10311 `gun ? gun.speed : 480`
+      mermiOmur: sbt.mermiOmur, // game.js:10355 life 1.5 sn
       mermiHasar: 1,            // Kinkin baseDamage 1
-      mermiDuvarYaricap: 4,     // game.js:9238 collidesWalls(p.x, p.y, 4)
-      mermiVurusPay: 6,         // game.js:9262 `< g.r + 6`
+      mermiDuvarYaricap: sbt.mermiDuvarYaricap, // game.js:9238 collidesWalls(p.x, p.y, 4)
+      mermiVurusPay: sbt.mermiVurusPay, // game.js:9262 `< g.r + 6`
       // hayalet
-      hayaletYaricap: 22,       // game.js:9858 ghost r: 22
+      hayaletYaricap: sbt.hayaletYaricap, // game.js:9858 ghost r: 22
       bolum: 1,                 // yeni: bölüm (oyunda game.level)
       hayaletHizTaban: 50,      // game.js:9838 50 + level * 6
       hayaletHizBolum: 6,
@@ -60,7 +60,8 @@
       gezinmeAralik: 1.4,
       // ağ
       girdiKuyrukEnFazla: 8,
-      girdiTekrarEnFazla: 6     // girdi gelmezse son girdi en çok bu kadar tick tekrarlanır, sonra oyuncu durur
+      girdiTekrarEnFazla: 6,    // girdi gelmezse son girdi en çok bu kadar tick tekrarlanır, sonra oyuncu durur
+      oyuncuHizTavan: 600       // sunucu koruması, oyun değeri değil
     };
   }
 
@@ -121,12 +122,60 @@
     _v.x = x; _v.y = y;
     return _v;
   }
-  // Oyuncuyu bir adım yürüt (game.js:8656-8720). o: {x, y, r}. Dönüş: yürüdü mü.
+  // SRV6: çarpışma ızgarası (oyunun gerçek haritasından istemcide kurulur; yarıçap maskeye işlenmiştir, yalnız merkez noktasına bakılır)
+  function izgaraOlustur(dunyaW, dunyaH, hucre, veri) {
+    if (!(hucre > 0)) return null;
+    var sutun = Math.ceil(dunyaW / hucre), satir = Math.ceil(dunyaH / hucre);
+    var n = sutun * satir;
+    if (!(n > 0)) return null;
+    var dizi;
+    if (veri) {
+      if (veri.length !== n) return null;
+      dizi = veri;
+    } else {
+      dizi = new Uint8Array(n);
+    }
+    return { hucre: hucre, sutun: sutun, satir: satir, veri: dizi };
+  }
+  function izgaraDolu(iz, x, y, maske) {
+    if (x !== x || y !== y) return true;
+    var sx = Math.floor(x / iz.hucre), sy = Math.floor(y / iz.hucre);
+    if (sx < 0 || sy < 0 || sx >= iz.sutun || sy >= iz.satir) return true;
+    return (iz.veri[sy * iz.sutun + sx] & maske) !== 0;
+  }
+  function izgaraYuru(iz, o, dx, dy, maske) {
+    var n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / iz.hucre));
+    var ax = dx / n, ay = dy / n;
+    var yurudu = false;
+    for (var i = 0; i < n; i++) {
+      if (izgaraDolu(iz, o.x, o.y, maske)) {
+        o.x += ax; o.y += ay; yurudu = true;
+      } else if (!izgaraDolu(iz, o.x + ax, o.y + ay, maske)) {
+        o.x += ax; o.y += ay; yurudu = true;
+      } else {
+        if (!izgaraDolu(iz, o.x + ax, o.y, maske)) { o.x += ax; yurudu = true; }
+        if (!izgaraDolu(iz, o.x, o.y + ay, maske)) { o.y += ay; yurudu = true; }
+      }
+    }
+    return yurudu;
+  }
+  // Oyuncuyu bir adım yürüt (game.js:8656-8720). o: {x, y, r, hiz?, seyirci?, suBagisik?}; engeller: dikdörtgen dizisi ya da Izgara. Dönüş: yürüdü mü.
   function oyuncuHareket(s, engeller, o, hx, hy, dt) {
     var v = hareketVektoru(s, hx, hy);
     if (!v) return false;
-    var hiz = s.oyuncuHiz;
-    var yurudu = kayarakYuru(engeller, o, v.x * hiz * dt, v.y * hiz * dt);
+    var hiz = (o.hiz > 0) ? o.hiz : s.oyuncuHiz;
+    if (o.seyirci) {
+      o.x += v.x * hiz * dt;
+      o.y += v.y * hiz * dt;
+      kenarKirp(s, o);
+      return true;
+    }
+    var yurudu;
+    if (engeller && engeller.veri) {
+      yurudu = izgaraYuru(engeller, o, v.x * hiz * dt, v.y * hiz * dt, o.suBagisik ? 1 : 3);
+    } else {
+      yurudu = kayarakYuru(engeller, o, v.x * hiz * dt, v.y * hiz * dt);
+    }
     kenarKirp(s, o);
     return yurudu;
   }
@@ -140,7 +189,7 @@
     var tohum = secenek.tohum >>> 0;
     var d = {
       s: s, tohum: tohum, r: rng.olustur(tohum), engeller: secenek.engeller || varsayilanEngeller(),
-      tick: 0, sure: 0, sonKimlik: 0, dogumSayac: 0,
+      tick: 0, sure: 0, sonKimlik: 0, dogumSayac: 0, izgara: null, yalnizHareket: false,
       oyuncular: [], hayaletler: [], mermiler: [], olaylar: []
     };
     turet(d);
@@ -179,7 +228,7 @@
 
   function oyuncuEkle(d) {
     var s = d.s;
-    var o = { id: kimlikAl(d), x: 0, y: 0, r: s.oyuncuYaricap, hp: s.oyuncuHp, olu: false, dokunulmaz: 0, atesBekleme: 0, canlanma: 0, aci: 0, atesTick: -99 };
+    var o = { id: kimlikAl(d), x: 0, y: 0, r: s.oyuncuYaricap, hp: s.oyuncuHp, olu: false, dokunulmaz: 0, atesBekleme: 0, canlanma: 0, aci: 0, atesTick: -99, hiz: 0, seyirci: false, suBagisik: false };
     oyuncuYeri(d, o);
     d.oyuncular.push(o);
     return o.id;
@@ -187,6 +236,45 @@
   function oyuncuCikar(d, id) {
     for (var i = 0; i < d.oyuncular.length; i++) if (d.oyuncular[i].id === id) { d.oyuncular.splice(i, 1); return true; }
     return false;
+  }
+
+  // SRV6: harita (çarpışma ızgarası), oyuncu hızı/bayrakları ve ışınlama (sunucu/oda.js çağırır)
+  function haritaAyarla(d, dunyaW, dunyaH, hucre, veri) {
+    if (!(hucre >= 2 && hucre <= 64) || hucre !== Math.floor(hucre)) return false;
+    if (!(dunyaW >= 200 && dunyaW <= 16384) || dunyaW !== Math.floor(dunyaW)) return false;
+    if (!(dunyaH >= 200 && dunyaH <= 16384) || dunyaH !== Math.floor(dunyaH)) return false;
+    var sutun = Math.ceil(dunyaW / hucre), satir = Math.ceil(dunyaH / hucre);
+    var n = sutun * satir;
+    if (n > 600000) return false;
+    if (!veri || veri.length !== n) return false;
+    d.s.dunyaW = dunyaW;
+    d.s.dunyaH = dunyaH;
+    d.izgara = izgaraOlustur(dunyaW, dunyaH, hucre, veri);
+    return d.izgara !== null;
+  }
+  function oyuncuAyar(d, id, hiz, bayrak) {
+    var p = oyuncuBul(d, id);
+    if (!p) return false;
+    var tavan = d.s.oyuncuHizTavan;
+    if (hiz !== hiz || hiz === Infinity || hiz === -Infinity) hiz = 0;
+    if (hiz < 0) hiz = 0;
+    if (hiz > tavan) hiz = tavan;
+    p.hiz = hiz;
+    p.seyirci = !!(bayrak & 1);
+    p.suBagisik = !!(bayrak & 2);
+    return true;
+  }
+  function oyuncuIsinla(d, id, x, y) {
+    if (x !== x || y !== y || x === Infinity || x === -Infinity || y === Infinity || y === -Infinity) return false;
+    var p = oyuncuBul(d, id);
+    if (!p) return false;
+    var k = d.s.kenar;
+    var xMin = k, xMax = d.s.dunyaW - k, yMin = k, yMax = d.s.dunyaH - k;
+    if (x < xMin) x = xMin; else if (x > xMax) x = xMax;
+    if (y < yMin) y = yMin; else if (y > yMax) y = yMax;
+    p.x = x;
+    p.y = y;
+    return true;
   }
 
   // Hayalet doğumu: haritanın kenarından rastgele yerler denenir; oyunculara yeterince (320 px) uzak ilk yer, yoksa en uzağı
@@ -267,10 +355,12 @@
         continue;
       }
       if (gi) {
-        oyuncuHareket(s, d.engeller, p, gi.hx | 0, gi.hy | 0, dt);
+        oyuncuHareket(s, d.izgara || d.engeller, p, gi.hx | 0, gi.hy | 0, dt);
         p.aci = gi.aci & 0xffff;
       }
     }
+
+    if (d.yalnizHareket) { d.tick++; return; } // SRV6: oyun odası (kip HAREKET): hayalet, ateş, mermi bugünkü yolda (Firebase/kurucu) kalır
 
     // 2) hayalet doğumu (game.js 8787: spawnTimer -= dt; <= 0 ve sayı < en fazla → doğur)
     d.dogumSayac -= dt;
@@ -369,6 +459,7 @@
   return {
     SABITLER_SURUMU: SABITLER_SURUMU, varsayilanSabitler: varsayilanSabitler, varsayilanEngeller: varsayilanEngeller,
     carpisir: carpisir, kayarakYuru: kayarakYuru, hareketVektoru: hareketVektoru, oyuncuHareket: oyuncuHareket,
+    izgaraOlustur: izgaraOlustur, izgaraDolu: izgaraDolu, izgaraYuru: izgaraYuru, haritaAyarla: haritaAyarla, oyuncuAyar: oyuncuAyar, oyuncuIsinla: oyuncuIsinla,
     olustur: olustur, oyuncuEkle: oyuncuEkle, oyuncuCikar: oyuncuCikar, oyuncuBul: oyuncuBul,
     adim: adim, varliklar: varliklar, ozet: ozet
   };

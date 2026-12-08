@@ -359,7 +359,7 @@ function yolculukYuvaAgzi(y) {
 function dunyaBoyutunuAyarla() {
   if (typeof game === "undefined") return;
   if (yolculukAcik()) { game.worldW = YOLCULUK_AYAR.worldW; game.worldH = YOLCULUK_AYAR.worldH; }
-  else { game.worldW = 1600; game.worldH = 1200; }
+  else { game.worldW = SBT.dunyaW; game.worldH = SBT.dunyaH; }
 }
 
 // Kapalı köprünün engeli: şerit boyunca, köprü genişliğinde bir kutu

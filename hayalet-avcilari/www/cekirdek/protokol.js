@@ -1,7 +1,7 @@
 // SRV1 çekirdek: İKİLİ ağ protokolü (DataView, küçük-uçlu). Sağlayıcıdan bağımsız: yalnız Uint8Array üretir/okur.
 // Her ileti: [tür u8] + gövde. Sürüm: HOSGELDIN/KATIL iletilerinde SURUM (protokol) ve sabitler sürümü taşınır.
 //
-//  KATIL      c→s  [1][surum u8][sabitSurum u16][karakter u8]
+//  KATIL      c→s  [1][surum u8][sabitSurum u16][karakter u8][kip u8][etiket u32]  = 10 bayt (eski 5..9 bayt: kip=0, etiket=0)
 //  HOSGELDIN  s→c  [2][surum u8][sabitSurum u16][kimlik u16][tohum u32][tick u32][tickHz u8][goruntuHz u8][dunyaW u16][dunyaH u16]
 //  AYRIL      c→s  [3]
 //  GIRDI      c→s  [4][n u8] n×{ sira u16, istemciTick u16, hx i8, hy i8, aci u16, dugme u8 }  (son n girdi: kayba karşı yinelenir)
@@ -12,6 +12,11 @@
 //  PONG       s→c  [7][istemciMs u32][tick u32]
 //  OLAY       s→c  [8][tur u8][a u16][b u16][tick u32]
 //  RED        s→c  [9][kod u8]
+//  LISTE      s→c  [10][n u8] n×{ kimlik u16, etiket u32 }
+//  AYAR       c→s  [11][hiz16 u16][bayrak u8]  hiz (px/sn) = hiz16 / 16 ; bayrak bit0 = SEYIRCI, bit1 = SU_BAGISIK
+//  ISINLA     c→s  [12][sira u16][x f32][y f32]  = 11 bayt
+//  HARITA     c→s  [13][kimlik u32][parca u8][parcaSayisi u8][dunyaW u16][dunyaH u16][hucre u8][veri ...]  başlık 12 bayt, veri en çok 3000 bayt
+//  HARITA_DURUM s→c [14][kimlik u32]  (0 = sunucuda harita yok)
 (function (kok, fabrika) {
   'use strict';
   if (typeof module === 'object' && module.exports) module.exports = fabrika();
@@ -20,12 +25,19 @@
   'use strict';
 
   var LE = true;
-  var SURUM = 1;
-  var TUR = { KATIL: 1, HOSGELDIN: 2, AYRIL: 3, GIRDI: 4, GORUNTU: 5, PING: 6, PONG: 7, OLAY: 8, RED: 9 };
+  var SURUM = 2;
+  var TUR = { KATIL: 1, HOSGELDIN: 2, AYRIL: 3, GIRDI: 4, GORUNTU: 5, PING: 6, PONG: 7, OLAY: 8, RED: 9,
+    LISTE: 10, AYAR: 11, ISINLA: 12, HARITA: 13, HARITA_DURUM: 14 };
   var VARLIK = { OYUNCU: 1, HAYALET: 2, MERMI: 3 };
   var DUGME = { ATES: 1 };
   var OLAY = { HAYALET_OLDU: 1, OYUNCU_VURULDU: 2, OYUNCU_OLDU: 3, OYUNCU_CANLANDI: 4 };
   var RED = { SURUM: 1, DOLU: 2, GECERSIZ: 3 };
+  var KIP = { PROTOTIP: 0, HAREKET: 1 };
+  var AYAR_BAYRAK = { SEYIRCI: 1, SU_BAGISIK: 2 };
+  var HUCRE = { DUVAR: 1, SU: 2 };
+  var HARITA_BASLIK = 12;
+  var HARITA_PARCA_EN_COK = 3000;
+  var IZGARA_EN_COK = 600000;
   var GIRDI_EN_COK = 8;          // bir iletideki en çok girdi
   var GIRDI_BOY = 9;
   var VARLIK_BOY = 9;
@@ -55,14 +67,17 @@
   function siraFark(a, b) { return ((a - b) << 16) >> 16; }
 
   function katilYaz(o) {
-    var u = new Uint8Array(5), v = new DataView(u.buffer);
+    var u = new Uint8Array(10), v = new DataView(u.buffer);
     u[0] = TUR.KATIL; u[1] = SURUM; v.setUint16(2, o.sabitSurum | 0, LE); u[4] = (o.karakter | 0) & 255;
+    u[5] = (o.kip | 0) & 255; v.setUint32(6, o.etiket >>> 0, LE);
     return u;
   }
   function katilOku(u) {
     if (u.length < 5) return null;
     var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
-    return { surum: u[1], sabitSurum: v.getUint16(2, LE), karakter: u[4] };
+    var kip = 0, etiket = 0;
+    if (u.length >= 10) { kip = u[5]; etiket = v.getUint32(6, LE); }
+    return { surum: u[1], sabitSurum: v.getUint16(2, LE), karakter: u[4], kip: kip, etiket: etiket };
   }
 
   function hosgeldinYaz(o) {
@@ -163,12 +178,168 @@
   }
   function redYaz(kod) { return new Uint8Array([TUR.RED, kod]); }
 
+  // LISTE: [{ kimlik, etiket }]
+  function listeYaz(liste) {
+    var n = liste.length > 255 ? 255 : liste.length;
+    var u = new Uint8Array(2 + n * 6), v = new DataView(u.buffer);
+    u[0] = TUR.LISTE; u[1] = n;
+    for (var i = 0; i < n; i++) {
+      var o = 2 + i * 6;
+      v.setUint16(o, liste[i].kimlik, LE); v.setUint32(o + 2, liste[i].etiket >>> 0, LE);
+    }
+    return u;
+  }
+  function listeOku(u) {
+    if (u.length < 2) return null;
+    var n = u[1];
+    if (u.length < 2 + n * 6) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength), r = [];
+    for (var i = 0; i < n; i++) {
+      var o = 2 + i * 6;
+      r.push({ kimlik: v.getUint16(o, LE), etiket: v.getUint32(o + 2, LE) });
+    }
+    return r;
+  }
+
+  // AYAR: { hiz, bayrak }
+  function ayarYaz(o) {
+    var u = new Uint8Array(4), v = new DataView(u.buffer);
+    var h = Math.round((o.hiz || 0) * 16);
+    h = h < 0 ? 0 : h > 65535 ? 65535 : h;
+    u[0] = TUR.AYAR; v.setUint16(1, h, LE); u[3] = (o.bayrak | 0) & 255;
+    return u;
+  }
+  function ayarOku(u) {
+    if (u.length < 4) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    return { hiz: v.getUint16(1, LE) / 16, bayrak: u[3] };
+  }
+
+  // ISINLA: { sira, x, y }
+  function isinlaYaz(o) {
+    var u = new Uint8Array(11), v = new DataView(u.buffer);
+    u[0] = TUR.ISINLA; v.setUint16(1, o.sira & 0xffff, LE); v.setFloat32(3, o.x, LE); v.setFloat32(7, o.y, LE);
+    return u;
+  }
+  function isinlaOku(u) {
+    if (u.length < 11) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    var x = v.getFloat32(3, LE), y = v.getFloat32(7, LE);
+    if (!isFinite(x) || !isFinite(y)) return null;
+    return { sira: v.getUint16(1, LE), x: x, y: y };
+  }
+
+  // HARITA: { kimlik, parca, parcaSayisi, dunyaW, dunyaH, hucre, veri }
+  function haritaYaz(o) {
+    var veri = o.veri || new Uint8Array(0);
+    var u = new Uint8Array(HARITA_BASLIK + veri.length), v = new DataView(u.buffer);
+    u[0] = TUR.HARITA; v.setUint32(1, o.kimlik >>> 0, LE); u[5] = o.parca & 255; u[6] = o.parcaSayisi & 255;
+    v.setUint16(7, o.dunyaW, LE); v.setUint16(9, o.dunyaH, LE); u[11] = o.hucre & 255;
+    u.set(veri, HARITA_BASLIK);
+    return u;
+  }
+  function haritaOku(u) {
+    if (u.length < HARITA_BASLIK) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    var parca = u[5], parcaSayisi = u[6];
+    if (parcaSayisi === 0 || parca >= parcaSayisi) return null;
+    var veri = u.slice(HARITA_BASLIK);
+    if (veri.length > HARITA_PARCA_EN_COK) return null;
+    return { kimlik: v.getUint32(1, LE), parca: parca, parcaSayisi: parcaSayisi,
+      dunyaW: v.getUint16(7, LE), dunyaH: v.getUint16(9, LE), hucre: u[11], veri: veri };
+  }
+
+  function haritaDurumYaz(kimlik) {
+    var u = new Uint8Array(5), v = new DataView(u.buffer);
+    u[0] = TUR.HARITA_DURUM; v.setUint32(1, kimlik >>> 0, LE);
+    return u;
+  }
+  function haritaDurumOku(u) {
+    if (u.length < 5) return null;
+    return new DataView(u.buffer, u.byteOffset, u.byteLength).getUint32(1, LE);
+  }
+
+  // FNV-1a 32 bit: her charCodeAt için önce alt bayt sonra üst bayt
+  function etiketUret(metin) {
+    var h = 0x811c9dc5, s = String(metin), i, c;
+    for (i = 0; i < s.length; i++) {
+      c = s.charCodeAt(i);
+      h = Math.imul(h ^ (c & 255), 16777619);
+      h = Math.imul(h ^ ((c >>> 8) & 255), 16777619);
+    }
+    h = h >>> 0;
+    return h === 0 ? 1 : h;
+  }
+
+  function izgaraOzet(dunyaW, dunyaH, hucre, veri) {
+    var h = 0x811c9dc5, i;
+    h = Math.imul(h ^ (dunyaW & 255), 16777619);
+    h = Math.imul(h ^ ((dunyaW >>> 8) & 255), 16777619);
+    h = Math.imul(h ^ (dunyaH & 255), 16777619);
+    h = Math.imul(h ^ ((dunyaH >>> 8) & 255), 16777619);
+    h = Math.imul(h ^ (hucre & 255), 16777619);
+    for (i = 0; i < veri.length; i++) h = Math.imul(h ^ (veri[i] & 255), 16777619);
+    h = h >>> 0;
+    return h === 0 ? 1 : h;
+  }
+
+  // RLE: art arda aynı değerli (0..3) L >= 1 hücre. m = L - 1.
+  function izgaraKodla(veri) {
+    var parcalar = [], i = 0, n = veri.length;
+    while (i < n) {
+      var deger = veri[i] & 3, L = 1;
+      while (i + L < n && (veri[i + L] & 3) === deger) L++;
+      var m = L - 1;
+      parcalar.push((deger & 3) | ((m & 31) << 2) | (m > 31 ? 0x80 : 0));
+      var kalan = m >>> 5;
+      while (kalan > 0) {
+        parcalar.push((kalan & 127) | (kalan > 127 ? 0x80 : 0));
+        kalan >>>= 7;
+      }
+      i += L;
+    }
+    return new Uint8Array(parcalar);
+  }
+
+  function izgaraCoz(u, hucreSayisi) {
+    if (hucreSayisi < 1 || hucreSayisi > IZGARA_EN_COK) return null;
+    var cikis = new Uint8Array(hucreSayisi);
+    var i = 0, o = 0, n = u.length;
+    while (i < n) {
+      var b = u[i++];
+      var deger = b & 3;
+      var m = (b >>> 2) & 31;
+      if (b & 0x80) {
+        var kaydir = 5, devam = true;
+        while (devam) {
+          if (i >= n) return null;
+          var kb = u[i++];
+          m += (kb & 127) * Math.pow(2, kaydir);
+          kaydir += 7;
+          devam = !!(kb & 0x80);
+          if (kaydir > 35) return null;
+        }
+      }
+      var L = m + 1;
+      if (o + L > hucreSayisi) return null;
+      for (var j = 0; j < L; j++) cikis[o++] = deger;
+    }
+    if (o !== hucreSayisi) return null;
+    return cikis;
+  }
+
   return {
     SURUM: SURUM, TUR: TUR, VARLIK: VARLIK, DUGME: DUGME, OLAY: OLAY, RED: RED, BAYRAK: BAYRAK,
+    KIP: KIP, AYAR_BAYRAK: AYAR_BAYRAK, HUCRE: HUCRE,
+    HARITA_BASLIK: HARITA_BASLIK, HARITA_PARCA_EN_COK: HARITA_PARCA_EN_COK,
     GIRDI_EN_COK: GIRDI_EN_COK, VARLIK_BOY: VARLIK_BOY, GORUNTU_BASLIK: GORUNTU_BASLIK,
     tur: tur, olcekBit: olcekBit, aciKodla: aciKodla, aciCoz: aciCoz, siraFark: siraFark,
     katilYaz: katilYaz, katilOku: katilOku, hosgeldinYaz: hosgeldinYaz, hosgeldinOku: hosgeldinOku, ayrilYaz: ayrilYaz,
     girdiYaz: girdiYaz, girdiOku: girdiOku, goruntuYaz: goruntuYaz, goruntuOku: goruntuOku,
-    pingYaz: pingYaz, pingOku: pingOku, pongYaz: pongYaz, pongOku: pongOku, olayYaz: olayYaz, olayOku: olayOku, redYaz: redYaz
+    pingYaz: pingYaz, pingOku: pingOku, pongYaz: pongYaz, pongOku: pongOku, olayYaz: olayYaz, olayOku: olayOku, redYaz: redYaz,
+    listeYaz: listeYaz, listeOku: listeOku, ayarYaz: ayarYaz, ayarOku: ayarOku,
+    isinlaYaz: isinlaYaz, isinlaOku: isinlaOku,
+    haritaYaz: haritaYaz, haritaOku: haritaOku, haritaDurumYaz: haritaDurumYaz, haritaDurumOku: haritaDurumOku,
+    etiketUret: etiketUret, izgaraOzet: izgaraOzet, izgaraKodla: izgaraKodla, izgaraCoz: izgaraCoz
   };
 });

@@ -99,7 +99,7 @@ function odaAl(kimlik) {
 }
 
 // Deneme istemcisi (aynı adresten): sunucu/deneme/istemci.html (+ çekirdek). Dosyalar istekte okunur (küçük).
-const CEKIRDEK = new Set(['rng.js', 'sabit-adim.js', 'protokol.js', 'dunya.js', 'aradeger.js']);
+const CEKIRDEK = new Set(['sabitler.js', 'rng.js', 'sabit-adim.js', 'protokol.js', 'dunya.js', 'aradeger.js']);
 function denemeDosyasi(yol) {
   if (yol === '/' || yol === '/index.html') {
     const h = fs.readFileSync(path.join(KOK, 'deneme', 'istemci.html'), 'utf8').replaceAll('../../www/cekirdek/', 'cekirdek/')

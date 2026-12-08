@@ -2,6 +2,7 @@
    HAYALET AVCILARI
    Kızımız için yapılmış basit ve eğlenceli bir oyun.
    ============================================================ */
+const SBT = Cekirdek.sabitler; // SRV6: oyun ve sunucu çekirdeği için ortak sabitler (cekirdek/sabitler.js)
 
 // ====== SES SİSTEMİ ======
 const HIKAYE_SESLERI = ["hatira", "sahne", "dogru", "yanlis", "kopru-ac", "kopru-kilit", "harita", "arkadas", "rozet", "fener", "eve-donus"];
@@ -4552,8 +4553,10 @@ function startMpSync() {
   online.pushTimer = setInterval(mpPush, MP_PUSH_MS);
   if (online.mode === "host") startEventsListener();
   else durumDinle();
+  if (window.AgSunucu && AgSunucu.basla) AgSunucu.basla(online.roomId, online.uid); // SRV6
 }
 function stopMpSync() {
+  if (window.AgSunucu && AgSunucu.dur) AgSunucu.dur(); // SRV6
   if (online.pushTimer) { clearInterval(online.pushTimer); online.pushTimer = null; }
   stopEventsListener();
   durumDinlemeyiBirak();
@@ -5583,6 +5586,7 @@ function uzakOyunculariGuncelle(players) {
   for (const [uid, np] of Object.entries(players || {})) {
     if (uid === online.uid || !np) continue;
     const rp = online.remotePlayers[uid] || {};
+    rp.uid = uid; // SRV6
     rp.name = np.name;
     rp.charKey = np.charKey;
     rp.costumeIdx = np.costumeIdx || 0;
@@ -7136,8 +7140,8 @@ const game = {
   canvas: null,
   ctx: null,
   W: 0, H: 0,
-  worldW: 1600,
-  worldH: 1200,
+  worldW: SBT.dunyaW,
+  worldH: SBT.dunyaH,
   camera: { x: 0, y: 0 },
   player: null,
   ghosts: [],
@@ -7676,7 +7680,7 @@ function* startGameAdim(secenek, parcali) {
   game.player = {
     x: baslangic.x,
     y: baslangic.y,
-    r: 22,
+    r: SBT.oyuncuYaricap,
     hp: save.extraHeart ? 4 : 3,
     maxHp: save.extraHeart ? 4 : 3,
     invuln: 0,
@@ -8686,8 +8690,10 @@ function update(dt, now) {
   const playerFrozen = (game.player.frozenUntil || 0) > now || !!game.player.dusus; // dusus: köprüden suya düştü (kopru.js)
   const isSpectator = !!game.player.dead;
   let movedThisFrame = false;
+  const _ag = online.mode && window.AgSunucu && AgSunucu.yuru ? AgSunucu : null; // SRV6
+  let _agCagri = false; // SRV6
   const adimX0 = game.player.x, adimY0 = game.player.y; // ADM1: bu karedeki gerçek yer değiştirme için
-  if (mag > 0.15 && (isSpectator || !playerFrozen)) {
+  if (mag > SBT.oluBolge && (isSpectator || !playerFrozen)) {
     let mx = dirX, my = dirY;
     if (mag > 1) { mx /= mag; my /= mag; }
     // AKI1: yön tersine dönünce kısa ezilme (yalnız görüntü)
@@ -8700,11 +8706,14 @@ function update(dt, now) {
     if (isSpectator) {
       // Hayalet: duvar/su/hazard collide yok, biraz hızlı uçar
       const sp = game.player.speed * 1.4;
-      game.player.x += mx * sp * dt;
-      game.player.y += my * sp * dt;
-      game.player.x = Math.max(20, Math.min(game.worldW - 20, game.player.x));
-      game.player.y = Math.max(20, Math.min(game.worldH - 20, game.player.y));
-      movedThisFrame = true;
+      const _agS = _ag ? _ag.yuru(game.player, mx, my, sp, 1, now) : -1; _agCagri = true; // SRV6
+      if (_agS < 0) {
+        game.player.x += mx * sp * dt;
+        game.player.y += my * sp * dt;
+        game.player.x = Math.max(SBT.kenar, Math.min(game.worldW - SBT.kenar, game.player.x));
+        game.player.y = Math.max(SBT.kenar, Math.min(game.worldH - SBT.kenar, game.player.y));
+      }
+      movedThisFrame = _agS !== 0;
     } else {
       const power = getActivePower();
       const speedMul = (power && power.type === "kinkin") ? DENGE.gucHiz : 1.0;
@@ -8720,9 +8729,10 @@ function update(dt, now) {
       const engel = (x, y, r) => collidesWalls(x, y, r) || (waterBlock && kopruluSuCarpar(x, y, r)) || (yanAcik && kopruYanEngel(x, y, r));
       const mesafe = (x, y, r) => Math.min(engelMesafesi(game.walls, x, y, r), waterBlock ? kopruluSuMesafesi(x, y, r) : Infinity);
       // KPR2: köprü ağızlarında huni yönlendirmesi + köşe kurtarma (kopru.js); su bağışık oyuncuya uygulanmaz
-      const adimYurudu = typeof kopruAdimi === "function"
+      const _agY = _ag ? _ag.yuru(game.player, mx, my, yurumeHizi, waterBlock ? 0 : 2, now) : -1; _agCagri = true; // SRV6
+      const adimYurudu = _agY >= 0 ? _agY > 0 : (typeof kopruAdimi === "function"
         ? kopruAdimi(game.player, nx - game.player.x, ny - game.player.y, engel, mesafe, waterBlock)
-        : kayarakYuru(game.player, nx - game.player.x, ny - game.player.y, engel, mesafe);
+        : kayarakYuru(game.player, nx - game.player.x, ny - game.player.y, engel, mesafe));
       if (adimYurudu) movedThisFrame = true;
       else if (typeof yolculukKopruKapaliNokta === "function" && yolculukKopruKapaliNokta(nx, ny, game.player.r)) {
         const simdi = performance.now();
@@ -8733,12 +8743,13 @@ function update(dt, now) {
       }
     }
   }
+  if (_ag && !_agCagri) _ag.yuru(game.player, 0, 0, -1, 0, now); // SRV6: duran oyuncu da her karede sunucuya girdi yollar
   // TPM1: silah tepmesi (hayalet seyirci ve araçtayken yok)
   if (!isSpectator && (game.player.tepVx || game.player.tepVy)) {
     const P = game.player, suEngel = !P.waterImmune;
     tepmeIlerlet(P, dt, (x, y, r) => collidesWalls(x, y, r) || (suEngel && kopruluSuCarpar(x, y, r)),
       (x, y, r) => Math.min(engelMesafesi(game.walls, x, y, r), suEngel ? kopruluSuMesafesi(x, y, r) : Infinity));
-    P.x = Math.max(20, Math.min(game.worldW - 20, P.x)); P.y = Math.max(20, Math.min(game.worldH - 20, P.y));
+    P.x = Math.max(SBT.kenar, Math.min(game.worldW - SBT.kenar, P.x)); P.y = Math.max(SBT.kenar, Math.min(game.worldH - SBT.kenar, P.y));
   }
   // 3D bakış: hedef yokken hareket yönü (atan2(dx, dy)); dururken önceki yön korunur
   if (movedThisFrame) game.player.aci3d = Math.atan2(dirX, dirY);
@@ -9171,6 +9182,7 @@ function update(dt, now) {
       const ox = rp.x, oy = rp.y;
       const gecikme = rp.akis ? akisGecikme(rp.akis, now) : 0;
       aradegerle(rp, now, gecikme);
+      if (window.AgSunucu && AgSunucu.uzakKonum) AgSunucu.uzakKonum(rp, now); // SRV6
       uzakDurus(rp, ox, oy, dt);
       if (rp._petG && rp._petG._gt) { aradegerle(rp._petG, now, gecikme); rp.petHx = rp._petG.x; rp.petHy = rp._petG.y; }
     }
@@ -9232,14 +9244,14 @@ function update(dt, now) {
       continue;
     }
     p.life -= dt;
-    if (p.life <= 0 || collidesWalls(p.x, p.y, 4)) {
+    if (p.life <= 0 || collidesWalls(p.x, p.y, SBT.mermiDuvarYaricap)) {
       game.projectiles.splice(i, 1);
       continue;
     }
     // Diğer oyuncunun atışı yalnız görüntüdür (hasarı kendi cihazı bildirir): hayalete değince söner
     if (p.gorsel) {
       for (const g of game.ghosts) {
-        if (Math.hypot(p.x - g.x, p.y - g.y) < g.r + 6) {
+        if (Math.hypot(p.x - g.x, p.y - g.y) < g.r + SBT.mermiVurusPay) {
           spawnHitParticles(p.x, p.y);
           game.projectiles.splice(i, 1);
           break;
@@ -9284,7 +9296,7 @@ function update(dt, now) {
       if (g.cikis > 0) continue; // yuvadan yeni çıkan hayalet kısa süre vurulamaz
       if (p.hits && p.hits.includes(g)) continue; // delen mermi aynı hayalete iki kez vurmaz
       if (p.oyuncuMermisi && gorunurPencereDisi(g.x, g.y)) continue; // görünüm dışındaki hayalete hasar yok
-      if (Math.hypot(p.x - g.x, p.y - g.y) < g.r + 6) {
+      if (Math.hypot(p.x - g.x, p.y - g.y) < g.r + SBT.mermiVurusPay) {
         let _elitPd = p.dmg;
         if (p.sup && g.isBoss && typeof superVurusHasari === "function") p.dmg = superVurusHasari(p, g); // SLH3/BOS5: boss'a süper çarpanı ≤ 1,5×
         if (g.elit && typeof elitMermiKarar === "function") { // BEC1: kalkan söndürür, ayna yansıtır, gölge geçirir, sersem elit 2 kat hasar alır
@@ -9869,7 +9881,7 @@ function spawnGhost(aralik) {
   if (bolge && game.level <= 2) atesSans = 0;
   const isShooter = Math.random() < atesSans;
   const ghost = {
-    x, y, r: 22,
+    x, y, r: SBT.hayaletYaricap,
     speed: isShooter ? speed * 0.7 : speed,
     hp: isShooter ? Math.max(2, tier) : hp,
     maxHp: isShooter ? Math.max(2, tier) : hp,
@@ -10332,7 +10344,7 @@ function fireProjectile(target) {
   const dy = target.y - game.player.y;
   const d = Math.hypot(dx, dy) || 1;
   const gun = GUNS[game.player.gun];
-  const speed = gun ? gun.speed : 480;
+  const speed = gun ? gun.speed : SBT.mermiHiz;
   // NML1: mermi görünen namlu ucundan çıkar (karakter merkezinden değil)
   const mz = namluDuvarKontrol(game.player.x, game.player.y, atisNoktasi({
     kimlik: "ben", charKey: game.player.charKey, costumeIdx: game.player.costumeIdx || 0, gunKey: game.player.gun || "", size: 70,
@@ -10376,7 +10388,7 @@ function fireProjectile(target) {
           yeni: true, // ilk karede namlu ucunda görünsün: doğduğu karede ilerletilmez
           vx: Math.cos(a) * speed,
           vy: Math.sin(a) * speed,
-          life: (gun && gun.life) || (homing ? 2.2 : 1.5), // SLH4: kısa menzilli silah (saçmalı, ejder) güdümlü tüyde de kısa kalır
+          life: (gun && gun.life) || (homing ? 2.2 : SBT.mermiOmur), // SLH4: kısa menzilli silah (saçmalı, ejder) güdümlü tüyde de kısa kalır
           dmg: (yildizBuyuk ? dmg * 2 : dmg) * e.pay * supCarpan,
           sup: sup ? sup.kademe : undefined, supTur: sup ? sup.tur : undefined, supAnahtar: sup ? sup.anahtar : undefined, supCarpan: sup ? supCarpan : undefined, // SLH3
           k: e.olcek !== 1 ? e.olcek : undefined, // ATS2: görünüm ölçeği
@@ -11050,7 +11062,7 @@ function damagePlayer() {
   if (typeof aracHasarYut === "function" && aracHasarYut()) return; // ARC1: tankın içindeyken vuruşu tank yer
   if (typeof totemHasarSoger === "function" && totemHasarSoger()) return; // TOT1: kalkan totemi aurasında her ikinci vuruş emilir
   game.player.hp--;
-  game.player.invuln = 1.2;
+  game.player.invuln = SBT.dokunulmazSn;
   if (typeof aeHasarEkle === "function") aeHasarEkle(game.player.x, game.player.y); // hasar patlaması, kırmızı vinyet, sarsıntı
   audio.damage();
   navigator.vibrate?.(120);

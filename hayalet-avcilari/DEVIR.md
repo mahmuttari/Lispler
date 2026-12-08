@@ -1,5 +1,22 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 8 Aralık 2026 öğleden sonra (yerel, 1. bilgisayar) — TBL1 denetimi; SRV5 Node sigortaları; evdeki MT'ye oda sunucusu
+
+- TBL1 (Fable, `51f1eac9`) Claude denetimi: canlıdaki 7 dosya depoyla aynı, bayraksız/`?webgl=1` sayfa hatası 0; yeniden koşulan tbl1 23/23,
+  wgl1 38/38, wgl2 10/10, wgl3 35/35, der1 5/5, gpu1, gpu2, ony2, bsl1, kyt1, lav2 geçti; dt1 ilk koşuda yük altında 1 hız oranı maddesinde
+  kaldı, yeniden koşunca 16/16. Tablette deneme kullanıcıda (bayraksız ve `?webgl=1`, klasik bölüm 1'de nehre kadar).
+- Kullanıcı: "Evde sürekli açık bir bilgisayarım var… Onu da sunucu olarak kullanabilir miyiz? İlave olarak" + "Mt evet bizim bir uzak erişim
+  uygulamamız var onu kullanabilirsin". Sıra kararı (kullanıcı "sen karar ver"): önce TBL1, sonra oyun kurallarının sunucuya taşınması.
+- **SRV5** (`e81cbdaf`): `sunucu/node-sunucu.mjs`'e SRV4 sigortaları (oda adı harf/rakam/_- en çok 32, köken, KATIL 10 sn → 4003, odadan
+  çıkanın bağlantısı → 4001, oda 30 dk → 4000, en çok 50 oda / 200 bağlantı), aynı adreste deneme sayfası, `--host` (MT: 127.0.0.1).
+  `test/srv5.test.mjs` 4/4; srv1-4 geçti.
+- **MT kurulumu** (Telefon Kontrol ile, MT'de yönetici OLMAYAN PowerShell): MT'de Node v24.20, npm, git var; cloudflared YOK. Paket
+  `C:\Users\mahmu\hayalet-sunucu` (sunucu + www/cekirdek + node_modules/ws + `baslat.cmd` döngülü başlatıcı + `gizli-baslat.vbs`); Başlangıç
+  klasöründe `hayalet-sunucu.vbs` (oturum açılınca gizli başlar). Doğrulandı: `127.0.0.1:8787/saglik` ok, `/` 200, yalnız 127.0.0.1 dinliyor
+  (güvenlik duvarı izni gerekmedi). Dosya aktarımı ve çıktı dönüşü Tailscale üzerinden bu bilgisayardaki geçici alıcıyla (karalama `mt_alici.py`).
+  Kalan: cloudflared (indirme izni kullanıcıda) + tünel (geçici trycloudflare adresi ya da kalıcı `oda-ev.oyundar.net`; kalıcı için MT'de
+  `cloudflared tunnel login` onayı kullanıcıda). Kaldırma: Başlangıç'taki `hayalet-sunucu.vbs`'i sil, `node-sunucu` sürecini durdur.
+
 ## 8 Aralık 2026 öğlen (yerel, 1. bilgisayar) — TBL1: zayıf tablet yavaşlığının nedeni bulundu (nehir suyu deseni) ve düzeltildi
 
 - Kullanıcı: "Evet başla" (tablet yavaşlığı), "fable orkestrasyonu devam etsin 4 adet evren ve 3 adet nvidia ... olabildiğince işleri bunlara yaptır".

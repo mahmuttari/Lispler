@@ -264,6 +264,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 
 ## 8 Aralık 2026 — WebGL çizici, atlas, sunucu prototipi (bayraklar kapalı)
 - [x] WGL1 — Canvas 2D uyumlu WebGL2 cephesi `?webgl=1` arkasında — wgl1 36/36, wgl2 10/10, wgl3 35/35; ölçüm PERFORMANS-PLANI §6.1; 8 Ara: wgl1 favicon 404'ü giderildi, canlıda bayraksız gl-tuval.js istenmiyor (Claude denetimi)
+- [x] SRV5 — Node oda sunucusuna sigortalar + deneme sayfası + --host; evdeki MT'ye kuruldu (127.0.0.1:8787), tünel kalan — srv5 4/4
 - [x] SRV4 — sunucu masraf sigortaları (atılan oyuncunun bağlantısı kapanır, katılmayan 10 sn, oda 30 dk, oda adı/köken sınırı) — srv4 4/4 + canlı 7/7
 - [x] DER1 — WebGL cephesinde clip(Path2D) dönüşümü unutuluyordu, yolculuk deresi görünmüyordu (telefonda bulundu) — der1 5/5, wgl1 38/38
 - [x] TBL1 — zayıf tablet yavaşlığı: klasik bölüm nehir suyu deseni resim öğesinden kuruluyordu (Chrome'da her dolgu çok pahalı; nehir sahnesi CPU 4× 5,9 → 47 kare/sn), `desenKaynagi`; saklı çözünürlük kademesi sürümü; WebGL cephesinde Path2D sınır kutusu (yükl.px 2,25 M → 0,80 M), yayılmayan filtre, 256×1 radyal rampa, büyük boşaltma tanısı — tbl1 23/23, wgl1 38/38, wgl2 10/10, wgl3 35/35, der1 5/5; TABLETTE DENENMEDİ

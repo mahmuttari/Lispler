@@ -122,7 +122,21 @@
     const t = window.GLTuval.toplam, o = glOnceki || {}, n = (t.kare - (o.kare || 0)) || 1;
     const f = (k) => Math.round(((t[k] || 0) - (o[k] || 0)) / n);
     glOnceki = Object.assign({}, t);
-    return " | gl: dörtgen " + f("dortgen") + ", çizim " + f("cizim") + ", yedek " + f("yedekIslem") + ", boşaltma " + f("bosaltma") + ", yükl.px " + f("yuklenenPx") + ", doku " + window.GLTuval.bellekMB() + " MB";
+    // TBL1: büyük katman boşaltmalarının (tuvalin ≥ %20'si) sayısı, ortalama boyu ve en sık 3 çağıran satırı (yalnız dosya:satır)
+    let b = ""; try { b = typeof window.GLTuval.buyukAl === "function" ? window.GLTuval.buyukAl() : ""; } catch (_) { b = ""; }
+    return " | gl: dörtgen " + f("dortgen") + ", çizim " + f("cizim") + ", yedek " + f("yedekIslem") + ", boşaltma " + f("bosaltma") + ", yükl.px " + f("yuklenenPx") + ", doku " + window.GLTuval.bellekMB() + " MB" + (b ? ", " + b : "");
+  }
+  // TBL1 (8 Aralık 2026): kare hızı zamanla düşüyorsa büyüyen bir şey var mı? 30 sn'de oluşturulan tuval sayısı ve JS yığını
+  // (performance.memory yalnız Chromium'da). Kişisel veri yok.
+  let tuvalSay = 0;
+  try {
+    const asilOlustur = document.createElement;
+    document.createElement = function (ad) { if (ad === "canvas" || ad === "CANVAS") tuvalSay++; return asilOlustur.apply(this, arguments); };
+  } catch (_) { /* sayaç yok: özet yalnız yığını yazar */ }
+  function bellekOzeti() {
+    let m = " · tuval +" + tuvalSay; tuvalSay = 0;
+    try { const p = performance.memory; if (p && p.usedJSHeapSize) m += ", yığın " + Math.round(p.usedJSHeapSize / 1048576) + " MB"; } catch (_) { /* yok */ }
+    return m;
   }
   let gpuYazildi = false;
   function gpuYaz() {
@@ -264,7 +278,7 @@
     if (t - ozetBas >= OZET_MS) {
       if (kareSay > 30) {
         gpuYaz();
-        yaz("kare", kareSay + " kare, 50 ms üstü " + a50 + ", 150 ms üstü " + a150 + ", en uzun " + Math.round(enUzun) + " ms, olağan " + taban.toFixed(1) + " ms, kasılma " + kasSay + cozOzeti() + glOzeti() + agOzeti() + durum());
+        yaz("kare", kareSay + " kare, 50 ms üstü " + a50 + ", 150 ms üstü " + a150 + ", en uzun " + Math.round(enUzun) + " ms, olağan " + taban.toFixed(1) + " ms, kasılma " + kasSay + cozOzeti() + bellekOzeti() + glOzeti() + agOzeti() + durum());
         if (kasSay >= 3 || ag.sic >= 3) sorunIsaretle();
       }
       kareSay = a50 = a150 = enUzun = kasSay = kasYazi = 0; ozetBas = t; agSifir();

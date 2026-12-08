@@ -244,6 +244,26 @@ const TEMA_DOKU_BIRIM = 256;
 // (kullanıcı: "zemin görselleri çok fazla kendini tekrar ediyor"). Eski 512 px dokular 256 birimde kalır.
 const TEMA_ZEMIN_BUYUK_BIRIM = 768;
 const zeminBirimi = (im, kucuk) => ((im && (im.naturalWidth || im.width)) >= 700 ? TEMA_ZEMIN_BUYUK_BIRIM : kucuk);
+// TBL1 (8 Aralık 2026): desen kaynağı. Chrome'da resim öğesinden (IMG) ya da ImageBitmap'ten kurulan "repeat" deseni
+// hızlandırılmış 2D tuvalde HER dolguda çok pahalıdır (klasik bölümde nehir geçidi ekrandayken masaüstünde kare 35 ms, zayıf
+// tablette 9 kare/sn; aynı desen tuval kaynağından kurulunca 1,5 ms). Kaynak bir kez aynı boyda tuvale kopyalanır; görüntü aynıdır.
+const _desenKaynak = new WeakMap();
+function desenKaynagi(im) {
+  if (!im || typeof HTMLCanvasElement === "undefined" || im instanceof HTMLCanvasElement) return im;
+  let c = _desenKaynak.get(im);
+  if (c) return c;
+  try {
+    const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+    if (!(w > 0 && h > 0)) return im;
+    c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d").drawImage(im, 0, 0, w, h);
+    if (im._karo) c._karo = im._karo;
+    if (typeof im.src === "string") c.src = im.src; // kaynak izlenebilsin (sınamalar ve hata ayıklama): kopya özgün resmin adresini taşır
+  } catch (_) { return im; }
+  _desenKaynak.set(im, c);
+  return c;
+}
+window.desenKaynagi = desenKaynagi;
 const _temaDesen = {};
 // Su: engelin önbellek tuvaline bir kez çizilir (engeller.js suTabani); desen yerel birimde, ölçeği tuval verir
 function temaDeseni(n, tur) {

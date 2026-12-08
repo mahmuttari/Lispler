@@ -2031,7 +2031,9 @@ function yolculukNehirDesen(ctx, im) {
   if (_gecitNehirDesen && _gecitNehirDesen.im === im) return _gecitNehirDesen.desen;
   let desen = null;
   try {
-    desen = ctx.createPattern(im, "repeat");
+    // TBL1: desen resim öğesinden değil tuval kopyasından kurulur (gorsel.js desenKaynagi): klasik bölümlerin tema<n>-su resmi
+    // IMG olduğu için nehir ekrandayken her kare çok yavaştı. Ölçek ve akış aynı (kopya aynı boyda).
+    desen = ctx.createPattern(typeof desenKaynagi === "function" ? desenKaynagi(im) : im, "repeat");
     const o = (im._karo || NEHIR_SU_KARO) / (im.naturalWidth || im.width || 1);
     if (desen && desen.setTransform && typeof DOMMatrix === "function") desen.setTransform(new DOMMatrix([o, 0, 0, o, 0, 0]));
   } catch (e) { desen = null; }
@@ -2453,6 +2455,11 @@ function yolculukGecitOnHazirla(gy0, gy1) {
       yapilan[an] = 1;
       if (gorsel(an)) { gorselRenkli(an, renk); return; }
     }
+  }
+  // 4. adım (TBL1): nehir suyu deseninin tuval kopyası (gorsel.js desenKaynagi) da önceden: nehrin ilk karesinde tuval kurulmasın
+  if (!d._suDesenOn) {
+    const su = yolculukNehirSuyu();
+    if (su) { d._suDesenOn = true; if (typeof desenKaynagi === "function" && desenKaynagi(su) !== su) return; }
   }
   if (!bekleyen) d._gecitOnBitti = true;
 }

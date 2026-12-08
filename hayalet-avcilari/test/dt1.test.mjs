@@ -385,7 +385,8 @@ try {
     assert.ok(yedek.kapali.srcs.some((s) => s.endsWith('/kopru-kapali.webp')), JSON.stringify(yedek.kapali.srcs));
     assert.ok(yedek.acik.srcs.some((s) => s.endsWith('/kopru-acik.webp')), JSON.stringify(yedek.acik.srcs));
     assert.ok(!yedek.arena.srcs.some((s) => s.includes('yolA-')), JSON.stringify(yedek.arena.srcs));
-    assert.ok(yedek.nehir.pats.every((p) => !p.canvas), JSON.stringify(yedek.nehir.pats));
+    // TBL1: desen kaynağı tema su resminin tuval kopyasıdır (gorsel.js desenKaynagi; kopya özgün adresi src'de taşır), ortak karo (160×256) değil
+    assert.ok(yedek.nehir.pats.every((p) => !p.canvas || (/tema\d-su|dere-su|doku-kaplica/.test(p.src) && !(p.w === 160 && p.h === 256))), JSON.stringify(yedek.nehir.pats));
     assert.equal(yedek.suKaynakVar, true);
   });
 

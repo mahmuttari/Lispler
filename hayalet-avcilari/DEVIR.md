@@ -1,5 +1,53 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 8 Aralık 2026 öğlen (yerel, 1. bilgisayar) — TBL1: zayıf tablet yavaşlığının nedeni bulundu (nehir suyu deseni) ve düzeltildi
+
+- Kullanıcı: "Evet başla" (tablet yavaşlığı), "fable orkestrasyonu devam etsin 4 adet evren ve 3 adet nvidia ... olabildiğince işleri bunlara yaptır".
+- **Asıl neden (varsayılan 2D yol, TÜM oyuncular, klasik bölümler):** `yolculuk.js` nehir geçidinin suyu `createPattern(<IMG tema<n>-su>)`
+  deseniyle doldurulur. Chrome'da RESİM ÖĞESİ (ya da ImageBitmap) kaynaklı "repeat" deseni hızlandırılmış 2D tuvalde her dolguda çok
+  pahalıdır: nehir ekrandayken `fillRect` + ardından gelen `drawImage`'lar çizim kodunu masaüstünde 1,5 → 35 ms'ye çıkarıyordu.
+  Dünya Turu nehri etkilenmiyordu (kaynağı zaten tuval: `yolculukOrtakNehirKaro`). Tabletteki "zamanla kötüleşme" büyüyen bir şey
+  değil: bot da nehre ≈ 60-65. saniyede varıyor; yeni tuval sayısı 0, yığın sabit. Koruma (cozKarar) bu yavaşlığı "cihaz yetmiyor"
+  sayıp çözünürlüğü 0,5'e indirip 7 gün saklıyordu (tablet kaydı 08:23: çöz 0,5, 600×909).
+- **Düzeltmeler**
+  - `gorsel.js` `desenKaynagi(im)`: resmi bir kez aynı boyda tuvale kopyalar (WeakMap); `yolculuk.js yolculukNehirDesen` ve
+    `engeller.js lavDesen` deseni bu kopyadan kurar. Görüntü aynı (tbl1: %99,96, ±3).
+    Kopya özgün adresi `src` alanında taşır (sınamalar kaynağı oradan okur). Nehir suyu kopyası `yolculukGecitOnHazirla`'da önceden
+    kurulur (DON2 kuralı: nehrin ilk karesinde tuval kurulmaz).
+  - `game.js`: saklı çözünürlük kademesine sürüm (`s: 2`, `COZ_SAKLA_SURUM`); sürümsüz eski kayıt yok sayılır → cihaz bir kez yeniden ölçülür.
+  - `gl-tuval.js` (yalnız `?webgl=1`): Path2D sınır kutusu izleyicisi (`p2dKutuKur`: Path2D alt sınıfı + prototip sarmalayıcıları, WeakMap;
+    bezier = kontrol noktaları, yay = merkez ± yarıçap, addPath dönüşümlü; SVG dizgisi / bilinmeyen → eski güvenli davranış = tam ekran).
+    `fill(p2d)`, `stroke(p2d)` (+ çizgi payı), `clip(p2d)` (`bb`) kutuyu o anki dönüşümle kullanır; boş yol hiç çizilmez. DER1 `m` korunuyor.
+    Yayılmayan filtre (`brightness` vb.; blur / drop-shadow / url değilse) tam ekran açmaz (konfeti). Radyal degrade S×S (≤ 512²) tuval yerine
+    doğrusal degradeyle ortak 256×1 rampa + gölgelendiricide yarıçap (aK = 4): alfası her kare değişen parıltılar artık kare başına 256 px
+    yükler (eski 25 600; doku belleği tablette 50 → 87 MB büyüyordu).
+  - Tanı: `GLTuval.buyukAl()` — kirli bölge tuvalin ≥ %20'sine çıkınca o işlemin çağıran satırı en çok saniyede bir örneklenir; `kayit.js`
+    30 sn özetine "büyük boşaltma N (ort X px): yer ×n; ..." (gldebug gerekmez) ve her kipte "tuval +N, yığın M MB" eklenir.
+- **Ölçüm** (`node araclar/tbl1_olc.mjs`; 800×1224 dpr 1,5, klasik 1, kamera nehir geçidinde dondurulmuş sahne, Intel UHD 630, vsync kapalı):
+  | | önce | sonra |
+  |---|---|---|
+  | 2D, CPU 1× | çizim 34,7 ms, 26,8 kare/sn | 1,4 ms, 327 kare/sn |
+  | 2D, CPU 4× | çizim 152,8 ms, 5,9 kare/sn | 9,7 ms, 47,0 kare/sn |
+  | WebGL, CPU 1× | 34,8 ms, 27,0 kare/sn; yükl.px 2 253 000 | 2,6 ms, 265 kare/sn; yükl.px 797 000 |
+  | WebGL, CPU 4× | 162,7 ms, 5,5 kare/sn | 13,3 ms, 42,3 kare/sn |
+  Nehirsiz sahne (CPU 4×): 2D 65,9, WebGL 84,0 kare/sn. 🤖 2D oturumu, 30 sn'lik pencerelerde kare: önce 3862, 3858, 2503, 1702, 2183 →
+  sonra 3813, 3804, 3595, 3657, 3729 (`araclar/tbl1_desen_tara.mjs`). Nehir sahnesinde WebGL yedek 13 işlem / 1 boşaltma kalıyor
+  (karmaşık kırpma içi desen + resimler); artık nehir sütunu kadar (tuvalin %35'i).
+- **Sınama:** `test/tbl1.test.mjs` 23/23 (A cephe 17: Path2D senaryoları 2D ile eşdeğer + yükleme sınırı; eski cepheyle 13'ü kalıyor.
+  B oyun 4: nehirde resim kaynaklı desen dolgusu 0. C kayıt sayacı. D saklı kademe sürümü). wgl1 38/38, wgl2 10/10, wgl3 35/35, der1 5/5,
+  gpu1, gpu2, ony2, bsl1, kyt1, kyt2 7/7, atl1 24/24, dt1 16, tem2, don2 9, gor1c 11, lav2 16, lav3b 15/15, sel2 9, perf1 geçti.
+  Sınama bakımı: ony2 (özet sırası deseni, saklı kayda `s: 2`), dt1 (desen kaynağı artık tema su resminin tuval kopyası).
+  tak4 (b) bu bilgisayarda değişiklikten ÖNCEKİ sürümde de kalıyor (en uzun görev 475 ms; şimdiki 356 ms): bu işten bağımsız.
+- **İşçiler:** EVREN-1 Path2D izleyicisini yazdı (denetlenip alındı; kurucu kopyası ve `Symbol.hasInstance` eklendi), EVREN-2 desen tarama
+  betiğini (iki düzeltmeyle alındı), EVREN-3 dokuz sınama senaryosunu (alındı; beklenen kutu sayıları kullanılmadı, sınırlar ölçülerek kondu).
+  NVIDIA incelemesi "bezier / yay kutusu küçük kalır" dedi: YANLIŞ (dışbükey zarf özelliği), alınmadı.
+- **Doğrulanamayan / yapılmayan:** tablet kayıtlarındaki iki görünüm de (çizim kodu 40-70 ms; sonra kod 2-7 ms iken kare 150-280 ms)
+  aynı desene bağlanıyor (dolgu bazen eşzamanlı, bazen ekran kartı sürecinde ödenir) ama ikincisi yerelde üretilemedi: Intel UHD'de
+  maliyet hep çizim kodunda görünüyor. Kesin sonuç tablet denemesiyle; yeni kayıtta "tuval +N, yığın" ve çözünürlük satırı var.
+  Nehrin WebGL'de tamamen yerli çizilmesi (çokgen kırpması için şablon tamponu) ve çok parçalı kirli bölge yapılmadı (botta yedek ≈ 0-1).
+- **Kullanıcı denemesi (tablet):** https://oyundar.net/hayalet-avcilari/ (bayraksız) ve https://oyundar.net/hayalet-avcilari/?webgl=1 —
+  klasik bölüm 1'de nehir geçidine kadar (≈ 1-2 dk) oynamak yeter. Sonra `node araclar/kayit_oku.mjs --gun 1`.
+
 ## 8 Aralık 2026 sabah-2 (yerel, 1. bilgisayar) — Sunucu Cloudflare'de YAYINDA (deneme); SRV4 masraf sigortaları; tablet ölçümleri
 
 - Kullanıcı: "Yayınla ödemesini de yapalım, o plan zaten alınmış durumda" (Workers Paid hesapta zaten etkin; ödeme yapılmadı).

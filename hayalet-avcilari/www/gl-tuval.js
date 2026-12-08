@@ -37,6 +37,88 @@
   let kare = yeniSayac();
   const toplam = yeniSayac(); toplam.kare = 0;
   const yedekDokum = {};
+  // TBL1: BÜYÜK katman boşaltmalarının (kirli bölge tuvalin ≥ %20'si) kaynağı. gldebug gerekmez: bölgeyi büyüten yedek işlemin
+  // çağıran satırı en çok saniyede bir kez yığından okunur; kayit.js 30 sn'lik özetine en sık 3 yeri yazar (buyukAl).
+  const buyuk = { say: 0, px: 0, yer: new Map(), son: -1e9 };
+  function buyukAl() {
+    if (!buyuk.say) return "";
+    const y = [...buyuk.yer.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => k + " ×" + v).join("; ");
+    const m = "büyük boşaltma " + buyuk.say + " (ort " + Math.round(buyuk.px / buyuk.say) + " px)" + (y ? ": " + y : "");
+    buyuk.say = 0; buyuk.px = 0; buyuk.yer.clear(); buyuk.son = -1e9;
+    return m;
+  }
+  // TBL1: Path2D sınır kutusu. Path2D'nin geometrisi okunamadığından fill(p2d) / stroke(p2d) / clip(p2d) yedek bölgesi TAM EKRAN
+  // açılıyordu (yolculuk nehri: her kare tam ekran doku yüklemesi). Yol kurulurken yerel koordinatta muhafazakâr kutu tutulur
+  // (bezier: kontrol noktaları; yay: merkez ± yarıçap). Bilinmeyen yol (SVG dizgisi, izleme öncesi kurulmuş) → null → tam ekran.
+  function p2dKutuKur(win) {
+    if (!win.Path2D || win.__p2dKutu) return win.__p2dKutu || null;
+    const Ozgun = win.Path2D;
+    const harita = new WeakMap();
+    const yeniKayit = () => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, bos: true, kotu: false });
+    const ekle = (k, x, y) => {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      if (x < k.x0) k.x0 = x; if (y < k.y0) k.y0 = y;
+      if (x > k.x1) k.x1 = x; if (y > k.y1) k.y1 = y;
+      k.bos = false;
+    };
+    class Path2D extends Ozgun {
+      constructor(a) {
+        if (a === undefined) { super(); harita.set(this, yeniKayit()); return; }
+        const k = a !== null && typeof a === "object" ? harita.get(a) : undefined;
+        super(a);
+        if (k) harita.set(this, { x0: k.x0, y0: k.y0, x1: k.x1, y1: k.y1, bos: k.bos, kotu: k.kotu });
+        else { const n = yeniKayit(); n.kotu = true; harita.set(this, n); }
+      }
+      static [Symbol.hasInstance](o) { return Ozgun.prototype.isPrototypeOf(o); } // izleme öncesi kurulmuş yollar da Path2D sayılır
+    }
+    Object.defineProperty(Path2D, "name", { value: "Path2D" });
+    const sar = (ad, fn) => {
+      const o = Ozgun.prototype[ad];
+      if (typeof o !== "function") return;
+      Ozgun.prototype[ad] = function () {
+        const k = harita.get(this);
+        if (k) fn(k, arguments);
+        return o.apply(this, arguments);
+      };
+    };
+    sar("moveTo", (k, a) => ekle(k, +a[0], +a[1]));
+    sar("lineTo", (k, a) => ekle(k, +a[0], +a[1]));
+    sar("bezierCurveTo", (k, a) => { ekle(k, +a[0], +a[1]); ekle(k, +a[2], +a[3]); ekle(k, +a[4], +a[5]); });
+    sar("quadraticCurveTo", (k, a) => { ekle(k, +a[0], +a[1]); ekle(k, +a[2], +a[3]); });
+    sar("arc", (k, a) => { const x = +a[0], y = +a[1], r = Math.abs(+a[2]); ekle(k, x - r, y - r); ekle(k, x + r, y + r); });
+    sar("ellipse", (k, a) => { const x = +a[0], y = +a[1], m = Math.max(Math.abs(+a[2]), Math.abs(+a[3])); ekle(k, x - m, y - m); ekle(k, x + m, y + m); });
+    sar("arcTo", (k, a) => { ekle(k, +a[0], +a[1]); ekle(k, +a[2], +a[3]); });
+    sar("rect", (k, a) => { const x = +a[0], y = +a[1]; ekle(k, x, y); ekle(k, x + +a[2], y + +a[3]); });
+    sar("roundRect", (k, a) => { const x = +a[0], y = +a[1]; ekle(k, x, y); ekle(k, x + +a[2], y + +a[3]); });
+    sar("addPath", (k, a) => {
+      const yol = a[0], d = a[1];
+      const ky = yol !== null && typeof yol === "object" ? harita.get(yol) : undefined;
+      if (!ky || ky.kotu) { k.kotu = true; return; }
+      if (ky.bos) return;
+      let A = 1, B = 0, C = 0, D = 1, E = 0, F = 0;
+      if (d != null) {
+        A = d.a === undefined ? (d.m11 === undefined ? 1 : +d.m11) : +d.a; B = d.b === undefined ? (d.m12 === undefined ? 0 : +d.m12) : +d.b;
+        C = d.c === undefined ? (d.m21 === undefined ? 0 : +d.m21) : +d.c; D = d.d === undefined ? (d.m22 === undefined ? 1 : +d.m22) : +d.d;
+        E = d.e === undefined ? (d.m41 === undefined ? 0 : +d.m41) : +d.e; F = d.f === undefined ? (d.m42 === undefined ? 0 : +d.m42) : +d.f;
+        if (!Number.isFinite(A + B + C + D + E + F)) { k.kotu = true; return; }
+      }
+      const xs = [ky.x0, ky.x1, ky.x1, ky.x0], ys = [ky.y0, ky.y0, ky.y1, ky.y1];
+      for (let i = 0; i < 4; i++) ekle(k, A * xs[i] + C * ys[i] + E, B * xs[i] + D * ys[i] + F);
+    });
+    win.Path2D = Path2D;
+    const api = {
+      // null: bilinmiyor (tam ekran); [0,0,0,0] + bos: boş yol; yoksa yerel [x0,y0,x1,y1]
+      al(yol) {
+        const k = yol !== null && typeof yol === "object" ? harita.get(yol) : undefined;
+        if (!k || k.kotu) return null;
+        if (k.bos) { const r = [0, 0, 0, 0]; r.bos = true; return r; }
+        return [k.x0, k.y0, k.x1, k.y1];
+      }
+    };
+    win.__p2dKutu = api;
+    return api;
+  }
+  let p2dKutu = null;
   function cagiran(ad) {
     let s = "";
     try {
@@ -170,9 +252,10 @@
   // ---------- GL kabuğu ----------
   const VS = "#version 300 es\nin vec2 aPos;in vec2 aUV;in vec4 aCol;in float aK;uniform vec2 uRes;out vec2 vUV;out vec4 vCol;out float vK;\n" +
     "void main(){vUV=aUV;vCol=aCol;vK=aK;gl_Position=vec4(aPos.x*2.0/uRes.x-1.0,1.0-aPos.y*2.0/uRes.y,0.0,1.0);}";
-  // aK: 0 = dokulu, -1 = düz renk, 1 = elips (uv yerel normal koordinat; f = 1 sınır; türevle piksel uzaklığı), 2 = kapsama (uv.x), 3 = çizgi şeridi (uv = işaretli uzaklık px, yarım kalınlık px)
+  // aK: 4 = radyal degrade (uv yerel normal koordinat; 256×1 rampada yarıçapla örneklenir), 0 = dokulu, -1 = düz renk, 1 = elips (uv yerel normal koordinat; f = 1 sınır; türevle piksel uzaklığı), 2 = kapsama (uv.x), 3 = çizgi şeridi (uv = işaretli uzaklık px, yarım kalınlık px)
   const FS = "#version 300 es\nprecision highp float;uniform sampler2D uTex;in vec2 vUV;in vec4 vCol;in float vK;out vec4 o;\n" +
     "void main(){float f=length(vUV);vec2 d=vec2(dFdx(f),dFdy(f));float g=max(length(d),1e-6);\n" +
+    "if(vK>3.5){o=textureLod(uTex,vec2((0.5+clamp(f,0.0,1.0)*255.0)/256.0,0.5),0.0)*vCol;return;}\n" +
     "if(vK>2.5){float ad=abs(vUV.x);float lo=max(-vUV.y,ad-0.5),hi=min(vUV.y,ad+0.5);o=vCol*max(hi-lo,0.0);return;}\n" +
     "if(vK>1.5){o=vCol*clamp(vUV.x,0.0,1.0);return;}\n" +
     "if(vK>0.5){o=vCol*clamp(0.5-(f-1.0)/g,0.0,1.0);return;}\n" +
@@ -182,6 +265,7 @@
   const BLEND_OVER = 0, BLEND_LIGHTER = 1, BLEND_SCREEN = 2, BLEND_DSTOUT = 3, BLEND_CLEAR = 4;
   const BLEND_AD = { "source-over": BLEND_OVER, "lighter": BLEND_LIGHTER, "screen": BLEND_SCREEN, "destination-out": BLEND_DSTOUT };
   const SEG_AD = ["source-over", "lighter", "screen", "source-over", "source-over"]; // katmanda bu kipte çizilir, GL'de BLEND_* ile basılır
+  const FILTRE_YAYILAN = /blur|drop-shadow|url/i;
   const BUTCE_MB = 320; // doku bellek bütçesi (tahmin; LRU)
 
   // gldebug: yerli yola girilemeyen işlemin NEDENİ (yedekDokum anahtarına eklenir)
@@ -596,6 +680,11 @@
     if (x1 > x0 && y1 > y0) {
       if (!this._dirty) { this._dirty = true; this._dx0 = x0; this._dy0 = y0; this._dx1 = x1; this._dy1 = y1; }
       else { if (x0 < this._dx0) this._dx0 = x0; if (y0 < this._dy0) this._dy0 = y0; if (x1 > this._dx1) this._dx1 = x1; if (y1 > this._dy1) this._dy1 = y1; }
+      // TBL1: kirli bölge tuvalin ≥ %20'sine çıktıysa bu işlemin çağıran satırı örneklenir (en çok saniyede bir; yığın okuma pahalı)
+      if ((this._dx1 - this._dx0) * (this._dy1 - this._dy0) * 5 >= this._W * this._H) {
+        const t = performance.now();
+        if (t - buyuk.son > 1000) { buyuk.son = t; if (buyuk.yer.size < 24) { const k = cagiran(ad); buyuk.yer.set(k, (buyuk.yer.get(k) || 0) + 1); } }
+      }
     }
     return this._L;
   };
@@ -652,7 +741,8 @@
   // Gölge / filtre payı (cihaz pikseli); tam ekran için Infinity
   P._pad = function () {
     let p = 2;
-    if (this.filter !== "none") return Infinity;
+    // TBL1: yalnız piksel rengini değiştiren filtre (brightness, contrast, saturate...) taşmaz; bulanıklık / gölge / url ise tam ekran
+    if (this.filter !== "none" && FILTRE_YAYILAN.test(this.filter)) return Infinity;
     if (this.shadowBlur !== 0 || this.shadowOffsetX !== 0 || this.shadowOffsetY !== 0) {
       const c = renkCoz(this.shadowColor);
       if (c === null || c.a > 0) p += this.shadowBlur * 2 + Math.abs(this.shadowOffsetX) + Math.abs(this.shadowOffsetY);
@@ -673,6 +763,13 @@
   P._cizgiPay = function () {
     const sc = Math.max(Math.hypot(this._a, this._b), Math.hypot(this._c, this._d)), h = this.lineWidth * sc * 0.5;
     return this.lineJoin === "miter" ? h * Math.max(1.5, this.miterLimit) : h * 1.5;
+  };
+  // TBL1: Path2D'nin yerel kutusu o anki dönüşümle cihaz pikseline (bilinmiyorsa NaN = tam ekran)
+  P._p2dSinir = function (yol, ek) {
+    const k = p2dKutu ? p2dKutu.al(yol) : null;
+    if (k === null) return [NaN, 0, 0, 0];
+    if (k.bos) return null; // boş yol: çizilecek bir şey yok
+    return this._dortSinir(k[0], k[1], k[2] - k[0], k[3] - k[1], ek);
   };
   P._yolSinir = function (ek) {
     if (this._pbad) return [NaN, 0, 0, 0];
@@ -705,6 +802,7 @@
       gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, sc);
     }
     kare.bosaltma++; kare.yuklenenPx += w * h;
+    if (w * h * 5 >= W * H) { buyuk.say++; buyuk.px += w * h; }
     // GL'de bas: katmanın kirli bölgesi; kendi clip'i zaten katmanda uygulanmış → scissor yok
     this._parti(this._lyrTex, 1, this._seg, null, 4, 6);
     const u0 = x0 / W, v0 = y0 / H, u1 = (x0 + w) / W, v1 = (y0 + h) / H;
@@ -912,7 +1010,8 @@
     this._dortgen(X - ax - bx, Y - ay - by, X + ax - bx, Y + ay - by, X + ax + bx, Y + ay + by, X - ax + bx, Y - ay + by, -pu, -pv, pu, -pv, pu, pv, -pu, pv, col, 1);
   };
   P._fbDolgu = function (yol, kural) {
-    const s = yol ? [NaN, 0, 0, 0] : this._yolSinir(0);
+    const s = yol ? this._p2dSinir(yol, 0) : this._yolSinir(0);
+    if (s === null) return;
     const L = this._fbAc("fill", s[0], s[1], s[2], s[3]);
     if (!L) return;
     if (yol) { if (kural === undefined) L.fill(yol); else L.fill(yol, kural); return; }
@@ -921,7 +1020,9 @@
   };
   P.stroke = function (yol) {
     if (yol !== undefined && yol !== null) {
-      const L = this._fbAc("stroke", NaN, 0, 0, 0); if (L) L.stroke(yol); return;
+      const s = this._p2dSinir(yol, this._cizgiPay());
+      if (s === null) return;
+      const L = this._fbAc("stroke", s[0], s[1], s[2], s[3]); if (L) L.stroke(yol); return;
     }
     if (this._pn === 0 && !this._pbad) return; // boş yol
     const blend = this._yerliKip();
@@ -960,6 +1061,23 @@
     if (!p2d) { dugum.pc = this._pc.slice(); dugum.raw = this._raw.slice(); }
     if (!basit) {
       dugum.karmasik = true;
+      if (p2d) { // TBL1: kırpma kutusu = yolun kutusu (o anki dönüşümle) ∩ üst kırpma; bilinmiyorsa üstünki kalır
+        const k = p2dKutu ? p2dKutu.al(p2d) : null;
+        if (k !== null) {
+          let bb;
+          if (k.bos) bb = [0, 0, 0, 0];
+          else {
+            const a = this._a, b = this._b, c = this._c, d = this._d, e = this._e, f = this._f;
+            const X0 = a * k[0] + c * k[1] + e, X1 = a * k[2] + c * k[1] + e, X2 = a * k[2] + c * k[3] + e, X3 = a * k[0] + c * k[3] + e;
+            const Y0 = b * k[0] + d * k[1] + f, Y1 = b * k[2] + d * k[1] + f, Y2 = b * k[2] + d * k[3] + f, Y3 = b * k[0] + d * k[3] + f;
+            bb = [Math.min(X0, X1, X2, X3), Math.min(Y0, Y1, Y2, Y3), Math.max(X0, X1, X2, X3), Math.max(Y0, Y1, Y2, Y3)];
+          }
+          if (bb[0] === bb[0] && bb[1] === bb[1] && bb[2] === bb[2] && bb[3] === bb[3]) {
+            if (ust && ust.bb) { bb[0] = Math.max(bb[0], ust.bb[0]); bb[1] = Math.max(bb[1], ust.bb[1]); bb[2] = Math.min(bb[2], ust.bb[2]); bb[3] = Math.min(bb[3], ust.bb[3]); }
+            dugum.bb = bb;
+          }
+        }
+      }
       if (!p2d) { if (!this._pbad && this._bx0 !== Infinity) { const bb = [this._bx0, this._by0, this._bx1, this._by1]; if (ust && ust.bb) { bb[0] = Math.max(bb[0], ust.bb[0]); bb[1] = Math.max(bb[1], ust.bb[1]); bb[2] = Math.min(bb[2], ust.bb[2]); bb[3] = Math.min(bb[3], ust.bb[3]); } dugum.bb = bb; } else if (this._bx0 === Infinity && !this._pbad) dugum.bb = [0, 0, 0, 0]; }
     }
     this._clip = dugum;
@@ -1022,7 +1140,7 @@
     if (k === undefined) return false;
     const ga = this.globalAlpha;
     if (!(ga >= 0 && ga <= 1)) return false;
-    let rec, smp = 0, u0, v0, u1, v1, u2, v2, u3, v3;
+    let rec, smp = 0, u0, v0, u1, v1, u2, v2, u3, v3, aK = 0;
     if (k.tur === "D") {
       if (k.rep !== "repeat" || k.bad) return ned(this, "desen " + k.rep);
       rec = this._dokuAl(k.src);
@@ -1051,23 +1169,25 @@
       // yalnız eş merkezli, iç yarıçap 0 ve son durağı saydam (parıltı) degrade; kare dışı boyanmaz
       if (a[0] !== a[3] || a[1] !== a[4] || a[2] !== 0 || !(a[5] > 0) || son === null || son.a !== 0) return ned(this, "radyal degrade (eş merkezsiz / iç yarıçap / son durak opak)");
       for (let i = 0; i < st.length; i++) { const c = renkCoz(st[i][1]); if (c === null || st[i][0] > 1) return false; }
-      const r1 = a[5], cx = a[0], cy = a[1], sd = Math.sqrt(Math.abs(A * D - B * C));
-      const S = Math.min(512, Math.max(32, Math.ceil(2 * r1 * sd / 16) * 16));
+      const r1 = a[5], cx = a[0], cy = a[1];
       x0 = Math.max(x0, cx - r1); x1 = Math.min(x1, cx + r1); y0 = Math.max(y0, cy - r1); y1 = Math.min(y1, cy + r1);
       if (!(x1 > x0 && y1 > y0)) return true;
-      rec = this._rampa("R" + S + "|" + durakAnahtari(st), (c) => {
-        c.width = S; c.height = S; const x = c.getContext("2d"), g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+      // TBL1: eskiden degrade başına S×S (≤ 512²) tuval + doku kuruluyordu; alfası her kare değişen parıltılar her kare yeni doku
+      // yüklüyordu (tablette doku belleği 50 → 87 MB). Şimdi doğrusal degradeyle ORTAK 256×1 rampa; yarıçap gölgelendiricide (aK = 4).
+      rec = this._rampa("L" + durakAnahtari(st), (c) => {
+        c.width = 256; c.height = 1; const x = c.getContext("2d"), g = x.createLinearGradient(0.5, 0, 255.5, 0);
         for (let i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]);
-        x.fillStyle = g; x.fillRect(0, 0, S, S);
+        x.fillStyle = g; x.fillRect(0, 0, 256, 1);
       });
       if (rec === null) return false;
-      u0 = 0.5 + (x0 - cx) / (2 * r1); u1 = 0.5 + (x1 - cx) / (2 * r1); u2 = u1; u3 = u0;
-      v0 = 0.5 + (y0 - cy) / (2 * r1); v1 = v0; v2 = 0.5 + (y1 - cy) / (2 * r1); v3 = v2;
+      u0 = (x0 - cx) / r1; u1 = (x1 - cx) / r1; u2 = u1; u3 = u0;
+      v0 = (y0 - cy) / r1; v1 = v0; v2 = (y1 - cy) / r1; v3 = v2;
+      aK = 4;
     } else return false;
     this._glHazir();
     this._parti(rec, smp, blend, this._clip, 4, 6);
     this._dortgen(A * x0 + C * y0 + E, B * x0 + D * y0 + F, A * x1 + C * y0 + E, B * x1 + D * y0 + F, A * x1 + C * y1 + E, B * x1 + D * y1 + F, A * x0 + C * y1 + E, B * x0 + D * y1 + F,
-      u0, v0, u1, v1, u2, v2, u3, v3, this._renkAlfa(ga), 0);
+      u0, v0, u1, v1, u2, v2, u3, v3, this._renkAlfa(ga), aK);
     return true;
   };
 
@@ -1413,6 +1533,7 @@
     if (!gl) return yok("baglam-yok");
     try {
       izlemeKur();
+      if (!p2dKutu) p2dKutu = p2dKutuKur(window);
       const c = new Cephe(canvas, gl, secenek);
       izleme.cephe = c; GLTuval.son = c; GLTuval.neden = "";
       return c;
@@ -1426,6 +1547,6 @@
   }
   function kapat(neden) { kapali = neden || "kapali"; izlemeKaldir(); izleme.cephe = null; }
 
-  const GLTuval = window.GLTuval = { istenen, kur, kapat, sayac: kare, toplam, yedekDokum, neden: "", son: null, zorla: () => bayrakDegeri() === "zorla", debug: DEBUG, izlemeKur, izlemeKaldir, bellekMB: () => (GLTuval.son ? Math.round(GLTuval.son._bayt / 1048576 * 10) / 10 : 0) };
-  if (istenen()) izlemeKur(); // kaynak tuvaller game.js'ten önce oluşabilir: değişim izleme baştan açık
+  const GLTuval = window.GLTuval = { istenen, kur, kapat, sayac: kare, toplam, yedekDokum, neden: "", son: null, zorla: () => bayrakDegeri() === "zorla", debug: DEBUG, buyukAl, izlemeKur, izlemeKaldir, bellekMB: () => (GLTuval.son ? Math.round(GLTuval.son._bayt / 1048576 * 10) / 10 : 0) };
+  if (istenen()) { izlemeKur(); try { p2dKutu = p2dKutuKur(window); } catch (_) { p2dKutu = null; } } // kaynak tuvaller game.js'ten önce oluşabilir: değişim izleme baştan açık
 })();

@@ -152,6 +152,11 @@ Hepsi bayrak arkasında ve varsayılan KAPALI; canlı oyunun davranışı deği�
   BİLİNMİYOR: canlıdaki yeni tanılama satırı ("ekran kartı: …, yazılım GL: …") bunu sıradaki denemede söyler.
 - Bilinen eksikler: önbellek tuvallerinin çift kopyası (tuval + doku; kötü durumda ≈ +137 MB), MAX_TEXTURE_SIZE'ı aşan kaynak
   yedek yola düşer, kenar yumuşatma yok, putImageData yok.
+- **TBL1 (8 Aralık, zayıf tablet Mali-G57 kaydı):** yavaşlığın asıl nedeni çizici türü değil, klasik bölüm nehir suyunun RESİM kaynaklı
+  deseniydi (2D ve WebGL'de aynı: nehir sahnesi CPU 4× 5,9 / 5,5 kare/sn → 47 / 42). Düzeltildi (`desenKaynagi`). Cephede Path2D sınır
+  kutusu (nehirde yüklenen katman 2,25 M → 0,80 M px), yayılmayan filtre, 256×1 radyal rampa. Kural: her kare kullanılan desen
+  `createPattern(<tuval>)` ile kurulur, resim öğesiyle değil (tarama: `node araclar/tbl1_desen_tara.mjs`). Kalan: nehir WebGL'de hâlâ
+  yedek yolda (çokgen kırpması; şablon tamponu ister), tablette yeniden ölçüm.
 
 ### 6.2 Atlas (ATL1) — araç ve bir avcı yapıldı, bayrak `?atlas=1`; kapsam kullanıcı kararı (§7)
 - `node araclar/avci_atlas.mjs` oyunun kendi pişirme koduyla iki katman üretir (silahsız gövde + gövde derinlik maskeli silah).

@@ -41,7 +41,7 @@ async function sayfaAc(b, secenek = {}) {
   p.on('pageerror', (e) => hatalar.push(e.message));
   await p.addInitScript((sakli) => {
     localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1');
-    if (sakli && !localStorage.getItem('__ony2Kuruldu')) { localStorage.setItem('__ony2Kuruldu', '1'); localStorage.setItem('hayaletAvcilariCozKat', JSON.stringify({ kat: sakli.kat, t: Date.now() - sakli.gun * 86400000 })); }
+    if (sakli && !localStorage.getItem('__ony2Kuruldu')) { localStorage.setItem('__ony2Kuruldu', '1'); localStorage.setItem('hayaletAvcilariCozKat', JSON.stringify({ kat: sakli.kat, t: Date.now() - sakli.gun * 86400000, s: 2 })); /* TBL1: sürüm 2 */ }
   }, secenek.sakli || null);
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
@@ -149,7 +149,7 @@ async function sayfaAc(b, secenek = {}) {
   const g = fs.readFileSync(path.join(WWW, 'game.js'), 'utf8'), k = fs.readFileSync(path.join(WWW, 'kayit.js'), 'utf8');
   const i = g.indexOf('// ONY2 (7 Aralık 2026; saha kayıtları'), j = g.indexOf('function cozOyunBasi()');
   sina('h) yeni kodda Math.random yok', () => { assert.ok(i > 0 && j > i); assert.ok(!/Math\.random/.test(g.slice(i, j))); });
-  sina('h) kayıt özetinde çözünürlük ve çizim süresi', () => assert.ok(/cozOzeti\(\) \+ (glOzeti\(\) \+ )?agOzeti\(\)/.test(k) && /" · çöz "/.test(k)));
+  sina('h) kayıt özetinde çözünürlük ve çizim süresi', () => assert.ok(/cozOzeti\(\) \+ (bellekOzeti\(\) \+ )?(glOzeti\(\) \+ )?agOzeti\(\)/.test(k) && /" · çöz "/.test(k)));
 }
 
 // ---------- i: uçtan uca, işlemcide boyanan tuval benzetimi ----------

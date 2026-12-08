@@ -7950,14 +7950,18 @@ const COZ = {
 // piksele bağlı değilmiş) kademe geri alınır ve yol oturum boyunca kilitlenir. Tutunan kademe cihazda saklanır (7 gün): sonraki
 // açılış doğrudan o kademeyle başlar, her oyunun başında yeniden 6-8 kare/sn'lik ölçüm dönemi yaşanmaz.
 const COZ_KOD_YAVAS_MS = 40, COZ_CIZ_ORAN = 0.5, COZ_KAZANC_ORAN = 0.85, COZ_SAKLA_ANAHTAR = "hayaletAvcilariCozKat", COZ_SAKLA_GUN = 7;
+// TBL1 (8 Aralık 2026): saklı kademenin sürümü. Eski kayıtlar (sürümsüz) yok sayılır: klasik bölümde nehir geçidinin resim kaynaklı
+// su deseni çizim kodunu 35-70 ms'ye çıkarıyor, koruma da bunu "cihaz yetmiyor" sayıp kademeyi 0,5'e indirip 7 gün saklıyordu
+// (zayıf tablet kaydı: çöz 0,5, 600×909). Neden düzeldi (gorsel.js desenKaynagi); cihaz bir kez yeniden ölçülür.
+const COZ_SAKLA_SURUM = 2;
 function cozKodTabanKat() { return Math.max(0.5, 0.75 / Math.min(window.devicePixelRatio || 1, 2)); }
 function cozSakla() {
-  try { localStorage.setItem(COZ_SAKLA_ANAHTAR, JSON.stringify({ kat: COZ.kat, t: Date.now() })); } catch (_) { /* depolama kapalı */ }
+  try { localStorage.setItem(COZ_SAKLA_ANAHTAR, JSON.stringify({ kat: COZ.kat, t: Date.now(), s: COZ_SAKLA_SURUM })); } catch (_) { /* depolama kapalı */ }
 }
 function cozSakliYukle() {
   try {
     const v = JSON.parse(localStorage.getItem(COZ_SAKLA_ANAHTAR) || "null");
-    if (!v || !(Date.now() - v.t < COZ_SAKLA_GUN * 86400000)) return;
+    if (!v || v.s !== COZ_SAKLA_SURUM || !(Date.now() - v.t < COZ_SAKLA_GUN * 86400000)) return;
     if (COZ_KATLAR.indexOf(v.kat) > 0 && v.kat >= cozKodTabanKat() - 1e-9) { COZ.kat = v.kat; COZ.sakli = true; }
   } catch (_) { /* bozuk kayıt: tam çözünürlük */ }
 }

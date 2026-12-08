@@ -1040,7 +1040,8 @@
     if (!im) return null;
     const o = _lavDesen[ad];
     if (o && o.im === im) return o.p;
-    let p = null; try { p = ctx.createPattern(im, "repeat"); } catch (_) { p = null; }
+    // TBL1: desen resim öğesinden değil tuval kopyasından (gorsel.js desenKaynagi; resim kaynaklı desen dolgusu Chrome'da çok pahalı)
+    let p = null; try { p = ctx.createPattern(typeof desenKaynagi === "function" ? desenKaynagi(im) : im, "repeat"); } catch (_) { p = null; }
     _lavDesen[ad] = { im, p };
     return p;
   }

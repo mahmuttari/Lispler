@@ -1,5 +1,21 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 8 Aralık 2026 akşam (yerel, 1. bilgisayar) — İstanbul VPS oda sunucusu (oda-tr.oyundar.net); MT kalıcı tünel
+
+- Neden: Cloudflare oyundar.net/workers.dev trafiğini Türkiye'den Amsterdam'a yönlendiriyor (≈ 65-70 ms taban); MT tüneli ≈ 120 ms; MT'nin hattı CGNAT
+  (modem WAN 100.x) olduğu için doğrudan açılamaz. Kullanıcı Infrawire VPS Entry aldı (Google hesabıyla; ödeme kullanıcıda, €8,30/ay, ELLE yenileme, 08.01.2027'ye dek).
+- Sunucu: `hayalet-oda-tr` (#5238), IPv4 201.7.19.224, Ubuntu 24.04, İstanbul (Equinix IL4). Erişim YALNIZ anahtarla: TeknikOfis `~/.ssh/hayalet_oda_tr`
+  (ed25519; şifreyle SSH kapalı, `PermitRootLogin prohibit-password`). ufw: 22/80/443. Otomatik güvenlik güncellemeleri açık.
+  Oyun sunucusu: Node v22.23.5 (`/opt/node`, nodejs.org SHA256 doğrulamalı), kod `/opt/hayalet-sunucu` (MT paketiyle aynı), systemd `hayalet-oda`
+  (kullanıcı `oyun`, 127.0.0.1:8787, sertleştirme seçenekleri). Caddy 2.11.9 → `oda-tr.oyundar.net` (Let's Encrypt, kendiliğinden yenilenir).
+  DNS: Cloudflare'de A `oda-tr` → 201.7.19.224, YALNIZ DNS (proxy kapalı). Geri alma: kaydı sil.
+- Ölçüm (TeknikOfis'ten): oyun bağlantısı ping ≈ 6 ms, TCP en az 8,7 ms (Worker ≈ 65 ms, MT ≈ 64-122 ms). Sigortalar 12/12, srv4 canlı 7/7, iki istemci doğru.
+- `www/ag-sunucu.js`: `AG.SUNUCULAR.tr = 'wss://oda-tr.oyundar.net'`, `?sunucu=tr` (`4df08b6b`); canlıda `tr` 0,75 sn'de bağlandı, `oto` İstanbul'u seçiyor.
+- Güncelleme (VPS): yeni paketi scp ile `/tmp/hayalet-sunucu.zip`'e koy, `vps_kur_2_sunucu.sh` (karalama) ya da elle: unzip → `/opt/hayalet-sunucu`, `systemctl restart hayalet-oda`.
+- MT: kalıcı adres https://oda-ev.oyundar.net (MT'deki yerel Claude kurdu; Başlangıç başlatıcıları mutlak yolla), `?sunucu=ev`.
+- Not: kullanıcı ilk girişte root şifresini yanlışlıkla PowerShell'e yapıştırdı (TeknikOfis PowerShell geçmişinde düz metin). SSH'ta şifre kapalı olduğu için
+  etkisiz; panelden "Yeni parola oluştur" önerildi (kullanıcı kararı).
+
 ## 8 Aralık 2026 gece (yerel, 1. bilgisayar) — SRV8: temel hayalet, oyuncu mermisi ve temas hasarı kararı sunucuda (`?sunucu=`, KAPALI)
 
 - Kullanıcı: "Devam eden işleri fable ı sadece orkestrasyon için kullanarak yap evren ve nvidia kullandır", sıra için "Fark etmez ikisini de yap

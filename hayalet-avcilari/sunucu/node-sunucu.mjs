@@ -99,7 +99,8 @@ function odaAl(kimlik) {
 }
 
 // Deneme istemcisi (aynı adresten): sunucu/deneme/istemci.html (+ çekirdek). Dosyalar istekte okunur (küçük).
-const CEKIRDEK = new Set(['sabitler.js', 'rng.js', 'sabit-adim.js', 'protokol.js', 'dunya.js', 'aradeger.js']);
+// 8 Ara: hayalet.js eklendi (SRV8; dunya.js ister — MT'deki Claude 404'ü yakaladı). Liste deneme/istemci.html'deki çekirdek betikleriyle aynı olmalı (srv5 denetler).
+const CEKIRDEK = new Set(['sabitler.js', 'rng.js', 'sabit-adim.js', 'protokol.js', 'hayalet.js', 'dunya.js', 'aradeger.js']);
 function denemeDosyasi(yol) {
   if (yol === '/' || yol === '/index.html') {
     const h = fs.readFileSync(path.join(KOK, 'deneme', 'istemci.html'), 'utf8').replaceAll('../../www/cekirdek/', 'cekirdek/')

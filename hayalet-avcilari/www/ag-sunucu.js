@@ -25,6 +25,7 @@
   AG.secim = String(window.__agSunucuSecim || '');
   AG.SUNUCULAR = {
     cf: 'wss://hayalet-avcilari-oda.mahmuttari.workers.dev',
+    tr: 'wss://oda-tr.oyundar.net', // 8 Ara: İstanbul VPS (Infrawire, Equinix IL4), doğrudan bağlantı — Türkiye'den ~6-20 ms
     ev: 'wss://oda-ev.oyundar.net', // 8 Ara: evdeki MT bilgisayarı (Node, kalıcı Cloudflare Tunnel)
     yerel: 'ws://127.0.0.1:8787'
   };
@@ -42,7 +43,7 @@
   function hataYaz(m) { AG.istatistik.sonHata = m; }
   function adaylariKur() {
     var sec = AG.secim, list = [], k, v;
-    if (sec === 'cf' || sec === 'ev' || sec === 'yerel') {
+    if (sec === 'cf' || sec === 'tr' || sec === 'ev' || sec === 'yerel') {
       v = AG.SUNUCULAR[sec];
       if (!v && sec === 'cf') v = AG.SUNUCULAR.cf;
       if (v) list.push({ ad: sec, adres: v, ping: Infinity });

@@ -1,5 +1,33 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 10 Aralık 2026 gece geç (yerel, 1. bilgisayar) — POZ1 2. tur: tutarlı pozlar, doğru silah tutuşu, ölçülü canlılık (yerel commit; web gönderimi kullanıcıda)
+
+- Kullanıcı: "Devam eden işleri bozma Bunlar orada hareket halinde se olabilir abartılı olmadan / Pozlarda tutarsızlık olmssın silah tutuşları
+  uygun olsn". Ölçüm (scratchpad `poz1/olc.mjs`): 1. turda `silahDunyaYonu` silahı bilekten 30–110° büküyordu, bazı başlar silaha değiyordu.
+  Fable kararı (POZ1-R2): K1 silah pozda modelin YAZILMIŞ tutuşunda (ön kolun devamı; yalnız gul `silah: "oyun"` = oyunun dünya açılı bekleme
+  tutuşu), K2 bilek sapması ≤ 10° (gul: oyunun kendi bekleme sapmasından büyük olmamak üzere ≤ 15°; oyun 22–27°, poz 17–22°), baş–silah
+  ≥ 1,3 baş yarıçapı, serbest el gövdeden uzak / dayalı el gövdede, silah ekseni gövdeyi kesmez; `don` yalnız kent ve fanatik 0,3; enerji
+  sınırları (gövde |x| ≤ 0,12, baş |y| ≤ 0,35, dizler ≤ 0,45).
+- Hareket (EVREN yazdı): `pozCanlilik` artık `[{eklem, eksen, deger}]` dizisi döndürür — ortak boşta kanalları `ORTAK_KANAL` (nefes gövde
+  ±0,02 rad, baş karşı ±0,01; ağırlık aktarma gövde z ±0,015 / 7 sn; yavaş bakınma baş y ±0,05 / 9 sn; silah kolu dirsek ±0,015) +
+  karakter başına pencereli küçük jest (`jest`: ör. kornet sol avuç çevirme, rani el sallama, mark başını yatırma; 7–11 sn'de bir, 2–4 sn,
+  sin² zarfla yumuşak). `ortakHaric` ile karakter dışı bırakır; aynı eklem-eksen toplamı ≤ 0,10 (el ≤ 0,15) — `pozKanalSinir` sınar.
+  Az hareket tercihinde (`animAzHareket` / `o.azHareket`) durağan. Pozda `govde.scale.y = 1` (nefes artık dönüşle).
+- `uc-avci.js`: pozda `silahGrup.rotation.set(0,0,0)` (gul hariç); canlılık dizisi uygulanır; `pozOlc` dönüşüne `silahQ`.
+- Açılar Claude'un arama aracıyla (scratchpad `poz1/ara.mjs`, üç kostümü birlikte; bilek doğallığı, el hedefleri, gövde açıklığı, baş oranı)
+  8 turda bulundu; denetim betiği `poz1/kontrol.mjs` (EVREN yazdı, Claude düzeltti: işaretsiz kesir, şapka payı, `sagGovdeMin` adı) 36
+  görünümü 61 hareket anında ölçer: kalan 1 sınır madde — gul 3. kostüm sağ el gövdeye 2,92 (sınır 3; yay göğüs önünde, gözle sorun yok).
+  Pozlar: kinkin tabanca yukarı omuz hizasında; veryi çekiç omuz üstünde, sol el belde; kornet asa dik, sol avuç önde açık; mark arbalet
+  göğüs önünde iki elle çapraz; kent hançer kalça yanında aşağı-dışa, sol el göğüste; ponko şapka selamı, tabanca kalça yanında; gul yay
+  göğüs önünde; rani sapan yukarı-dışa + el sallama; beti lolipop havada; fanatik kung-fu, silah yukarı-dışa; silsen bayrak dışa eğik dik,
+  sol el göğüste; sercin kollar kanat gibi açık, değnek yana.
+- Sınama `test/poz1.test.mjs` 16/16 (EVREN yeniden yazdı: silah yalnız gul "oyun", `don` kuralı, enerji, kanal toplam sınırı, jest pencere,
+  çift farkı, sızıntı, `silahQ` ≈ birim, yere oturma, ekran, kaynak). Gerileme: karakter-ekrani 24/24, gorsel3d 5/5, cam1, bss1 geçti;
+  uc-avci UC7b iki hız/bellek maddesi ve gorsel `pr-market-AF` düşük — POZ1 öncesi sürümde (`0accbb30`, geçici çalışma ağacı) de aynı.
+  Sızıntı ölçümü temiz (önce = sonra); `pozCanlilik` çağrı başına 0,002 ms.
+- Önce/sonra `POZ1R2-once-sonra.png`, `POZ1R2-kostumler.png` (scratchpad `poz1/`) kullanıcıya gönderildi. Web gönderimi kullanıcının
+  "Gönder"iyle; Play SRV oturumunun toplu AAB'siyle. Açık soru sürüyor: detay paneli de pozlu olsun mu.
+
 ## 10 Aralık 2026 gece (yerel, 1. bilgisayar) — POZ1: Karakterler kartında her avcı kendi pozunda (yerel commit; web gönderimi kullanıcıda)
 
 - İş kodu POZ1 (`ls test/poz1*` boştu). Kullanıcı (Karakterler ekranı görüntüsüyle): "Devam eden işi bozma, karakterlerin de her biri ayrı bir

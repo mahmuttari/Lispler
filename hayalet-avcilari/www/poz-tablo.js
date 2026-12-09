@@ -15,33 +15,33 @@
 // Yazılmayan eklem 0'dır. Açılar |x|,|y|,|z| ≤ 2.9.
 
 export const POZ_TABLO = {
-  // kinkin: hızlı koşucu erkek, enerji tabancası. Kendi Meshy "idle" klibi var; üstüne
-  // tabancalı sağ kol dirsekten bükülü yukarı (namlu gökyüzüne, yüz hizasında), hafif öne eğik hazır duruş.
+  // kinkin: hızlı koşucu erkek, enerji tabancası. Kendi Meshy "idle" klibi var; üstüne tabanca yukarı,
+  // omuz hizasında hazır duruş, sol el kalça yanında serbest.
   kinkin: {
     klip: true,
     ek: {
-      omuzSag: [-1.15, 0, 0.35],
-      dirsekSag: [-1.55, 0, 0],
-      elSag: [-0.25, 0, 0],
-      omuzSol: [-0.35, 0, -0.25],
-      dirsekSol: [-0.55, 0, 0],
-      govde: [0.12, 0, 0],
+      omuzSag: [-1.35, 0.3, 0.39],
+      dirsekSag: [-1.58, 0, 0],
+      elSag: [-0.13, 0, -0.07],
+      omuzSol: [0.08, 0, -0.24],
+      dirsekSol: [-0.33, 0, 0],
+      govde: [0.1, 0, 0],
       bas: [0.05, 0.15, 0],
     },
     don: 0,
-    can: ["govde", "x", 0.03, 3.6],
+    ortakHaric: ["nefes", "nefesBas", "agirlik", "agirlikBas", "silahKolu"],
+    jest: { kanallar: [["elSag", "x", 0.06]], ic: 1.6, D: 2.4, P: 9 },
   },
 
-  // veryi: iri demirci torunu, dev çekiç. Çekiç omuzda (sağ kol öne-yukarı kalkık, dirsek çok bükülü,
-  // çekiç başı omuz arkasında), sol el belde, bacaklar yana açık, gövde dik ve göğüs önde.
+  // veryi: iri demirci torunu, dev çekiç. Çekiç omuz üstünde geri-yukarı (yazılmış tutuş), sol el belde,
+  // bacaklar yana açık, gövde dik.
   veryi: {
     eklem: {
-      omuzSag: [-1.9, 0, 0.15],
-      dirsekSag: [-2.35, 0, 0],
+      omuzSag: [-1.63, 0.34, 0.13],
+      dirsekSag: [-2.2, 0, 0],
       elSag: [-0.15, 0, 0],
-      omuzSol: [-0.35, 0, -0.85],
-      dirsekSol: [-1.55, 0, 0],
-      elSol: [0, 0, 0],
+      omuzSol: [0.6, 0.73, 0],
+      dirsekSol: [-1.56, 0, 0],
       bacakSag: [0, 0, 0.28],
       bacakSol: [0, 0, -0.28],
       dizSag: [0.12, 0, 0],
@@ -50,208 +50,285 @@ export const POZ_TABLO = {
       bas: [-0.05, 0, 0],
     },
     don: 0,
-    can: ["govde", "x", 0.025, 4.2],
+    jest: { kanallar: [["omuzSag", "x", 0.04]], ic: 2.0, D: 2.0, P: 10 },
   },
 
-  // kornet: gizemli büyücü, kristal asa. Asa yere dik (sağ kol yana-aşağı, asa dikey),
-  // sol kol yukarı açık (büyü yapar gibi, avuç havada), baş hafif yana.
+  // kornet: gizemli büyücü, kristal asa. Asa dik (kristal yukarıda), sağ el göğüs–omuz arasında dışta;
+  // sol avuç göğüs hizasında önde açık (büyü çevirme jesti).
   kornet: {
     eklem: {
-      omuzSag: [-0.55, 0, 0.45],
-      dirsekSag: [-0.5, 0, 0],
-      omuzSol: [-2.6, 0, -0.55],
-      dirsekSol: [-0.45, 0, 0],
+      omuzSag: [-2.14, 0.72, 0.3],
+      dirsekSag: [-0.65, 0, 0],
+      omuzSol: [-0.68, 0, 0.3],
+      dirsekSol: [-0.3, 0, 0],
       elSol: [-0.2, 0, 0],
       govde: [-0.06, 0, 0.06],
       bas: [-0.12, 0.2, 0.1],
+      elSag: [-0.22, 0, -0.35],
     },
-    don: 0.15,
-    silah: { aci: 1.25, yan: -0.6 }, // asa yana-yukarı yaslı, kristal gökyüzüne
-    can: ["omuzSol", "x", 0.04, 3.4],
+    don: 0,
+    jest: { kanallar: [["elSol", "z", 0.10], ["dirsekSol", "x", 0.04]], ic: 1.8, D: 3.0, P: 8 },
   },
 
-  // mark: kız hazine avcısı, arbalet. Arbalet omuza yaslı (sağ kol bükülü, silah yukarı-geriye),
-  // sol el belde, ağırlık tek kalçada (gövde z ile hafif yana, bir bacak hafif öne), baş merakla yana eğik.
+  // mark (Marli): arbalet iki elle göğüs önünde çapraz yukarı-sola; sol el silahın üstünde,
+  // baş hafif yana.
   mark: {
     eklem: {
-      omuzSag: [-1.35, 0, 0.2],
-      dirsekSag: [-2.05, 0, 0],
-      elSag: [-0.3, 0, 0],
-      omuzSol: [-2.25, 0, -0.55],
-      dirsekSol: [-2.05, 0, 0],
+      omuzSag: [-0.97, -0.79, -0.64],
+      dirsekSag: [-1.33, 0, 0],
+      omuzSol: [-1.93, -0.07, 0.07],
+      dirsekSol: [-0.02, 0, 0],
       bacakSag: [-0.22, 0, 0.05],
       bacakSol: [0.1, 0, -0.05],
       dizSag: [0.15, 0, 0],
-      govde: [0, 0, 0.1],
-      bas: [-0.08, 0.4, 0.08],
+      govde: [0, 0, 0.08],
+      bas: [-0.08, 0.3, 0.08],
+      elSag: [-0.33, 0, 0.02],
+      elSol: [0, 0, 0],
     },
-    don: -0.2,
-    can: ["bas", "y", 0.05, 4.0],
+    don: 0,
+    jest: { kanallar: [["bas", "z", 0.06]], ic: 3.0, D: 3.0, P: 9 },
   },
 
-  // kent: kapüşonlu gölge lordu, hançer. Yan dönük (don ≈ 0.5), hafif çömelik (dizler bükülü,
-  // gövde öne eğik), hançerli el aşağıda-önde, öbür kol göğsün önünde.
+  // kent (Kenit): pelerinli gizemli, hançer. Hançer kalça yanında aşağı-dışa, sol el göğüste (pelerin),
+  // hafif yan dönük, baş öne eğik yana bakar.
   kent: {
     eklem: {
-      omuzSag: [-1.25, 0, -0.35],
-      dirsekSag: [-1.85, 0, 0],
-      omuzSol: [-1.25, 0, 0.35],
-      dirsekSol: [-1.85, 0, 0],
-      bacakSag: [-0.1, 0, 0.12],
+      omuzSag: [0.39, -0.54, 0.65],
+      dirsekSag: [-0.26, 0, 0],
+      omuzSol: [-0.01, 0.8, 0.94],
+      dirsekSol: [-1.98, 0, 0],
+      bacakSag: [-0.2, 0, 0.12],
       bacakSol: [0.1, 0, -0.12],
-      govde: [-0.05, 0, 0],
-      bas: [-0.1, -0.45, 0],
+      dizSag: [0.3, 0, 0],
+      dizSol: [0.25, 0, 0],
+      govde: [0.08, 0, 0],
+      bas: [0.12, -0.3, 0],
+      elSag: [-0.27, 0, 0],
     },
-    don: 0.65,
-    silah: { aci: 1.2, yan: 0.4 }, // kollar kavuşuk, hançer omuz arkasında yukarı
-    can: ["govde", "x", 0.02, 3.8],
+    don: 0.3,
+    ortakHaric: ["bakinma"], // jesti zaten yavaş yan bakış; ortak bakınmayla toplanınca baş 0,10 sınırını aşar
+    jest: { kanallar: [["bas", "y", 0.08]], ic: 6.0, D: 3.0, P: 11, yarim: true },
   },
 
-  // ponko: küçük kovboy şerif, tabanca. Düello duruşu: bacaklar açık, iki kol aşağıda ve hafif
-  // yana açık (eller kılıf hizasında, dirsekler hafif bükülü), gövde dik, baş hafif öne.
+  // ponko: küçük kovboy şerif, tabanca. Şapka selamı (sol el şapka kenarında), tabanca kalça yanında
+  // aşağı-öne, baş yana.
   ponko: {
     eklem: {
-      omuzSag: [-0.25, 0, 0.3],
-      dirsekSag: [-0.55, 0, 0],
-      omuzSol: [-2.35, 0, -0.5],
-      dirsekSol: [-1.7, 0, 0],
+      omuzSag: [0.01, 0.06, 0.17],
+      dirsekSag: [-0.06, 0, 0],
+      omuzSol: [-2.57, 0.58, -0.5],
+      dirsekSol: [-0.27, 0, 0],
       bacakSag: [-0.12, 0, 0.18],
       bacakSol: [0.05, 0, -0.15],
       dizSol: [0.12, 0, 0],
       govde: [0, 0, -0.08],
-      bas: [0.12, -0.35, -0.08], // kovboy: baş yana, şapka selamı
+      bas: [0.12, -0.3, -0.08],
+      elSag: [-0.35, 0, 0.09],
     },
     don: 0,
-    silah: { aci: -0.7, yan: 0.2 }, // tabanca aşağı-öne, kılıf hizasında
-    can: ["bas", "x", 0.02, 4.5],
+    jest: { kanallar: [["bas", "x", 0.05], ["dirsekSol", "x", 0.04]], ic: 4.8, D: 2.4, P: 9, yarim: true },
   },
 
-  // gul: okçu prenses, yay. Dik ve zarif; yay SAĞ ELDE yanda aşağıda dik (silah açısı dikey),
-  // sol el göğüste ya da hafif yana zarif, baş hafif kalkık, bir ayak hafif öne.
+  // gul (Güllu): yay oyundaki dinlenme tutuşunda (silah: "oyun"), sağ el bel–göğüs arası önde,
+  // sol el belde, çene havada.
   gul: {
     eklem: {
-      omuzSag: [-0.5, 0, 0.3],
-      dirsekSag: [-0.45, 0, 0],
-      omuzSol: [-0.25, 0, -0.75],
-      dirsekSol: [-1.6, 0, 0],
+      omuzSag: [-1.34, -1, -0.31],
+      dirsekSag: [-0.71, 0, 0],
+      omuzSol: [0.6, 0.71, 0],
+      dirsekSol: [-1.47, 0, 0],
       bacakSag: [-0.3, 0, 0.08],
       bacakSol: [0.08, 0, -0.04],
       dizSol: [0.12, 0, 0],
       govde: [-0.05, 0.1, 0],
-      bas: [-0.15, 0.2, 0.15], // çene havada, başı yaya dönük
+      bas: [-0.15, 0.2, 0.15],
+      elSag: [-0.35, 0, -0.17],
     },
-    don: 0.1,
-    silah: { aci: 0.2, yan: -1.1 }, // yay önünde çapraz, sol el belde, çene havada
-    can: ["govde", "x", 0.02, 4.0],
+    don: 0,
+    silah: "oyun", // yay oyunun kendi dinlenme dünya tutuşuyla tutulur
+    jest: { kanallar: [["govde", "y", 0.03]], ic: 4.0, D: 4.0, P: 10 },
   },
 
-  // rani: minik şifacı kız, sapan. Sapan omuzda (sağ kol bükülü yukarı), sol kol havada selam
-  // (yukarı kalkık, dirsek hafif bükülü), neşeli.
+  // rani: sapan yukarı-dışa (omuz hizasında dışta), sol elle baş yanında selam / el sallama.
   rani: {
     eklem: {
-      omuzSag: [-1.55, 0, 0.25],
-      dirsekSag: [-2.15, 0, 0],
-      elSag: [-0.2, 0, 0],
-      omuzSol: [-0.35, 0, -2.45],
-      dirsekSol: [-0.85, 0, 0],
-      elSol: [-0.15, 0, 0],
+      omuzSag: [-1.06, 0.28, 0.85],
+      dirsekSag: [-1.5, 0, 0],
+      omuzSol: [-0.6, 0, -1.15],
+      dirsekSol: [-1.5, 0, 0],
       govde: [0, 0, -0.08],
       bas: [-0.05, -0.15, -0.12],
+      elSag: [0.08, 0, 0.35],
     },
     don: 0,
-    can: ["dirsekSol", "x", 0.06, 3.2],
+    jest: { kanallar: [["elSol", "z", 0.15], ["dirsekSol", "x", 0.08]], ic: 1.2, D: 3.6, P: 8 },
   },
 
-  // beti: şeker perisi kız, lolipop. Lolipop havada (sağ kol yukarı dik), tek ayak hafif kalkık
-  // (bir diz geriye bükülü), gövde hafif yana, sol kol yana açık.
+  // beti: lolipop havada (baş üstü hizasında sağda), sol kol yanda serbest, arka ayak parmak ucunda.
   beti: {
     eklem: {
-      omuzSag: [-2.85, 0, 0.15],
-      dirsekSag: [-0.25, 0, 0],
-      elSag: [0, 0, 0],
-      omuzSol: [-0.35, 0, -1.15],
-      dirsekSol: [-0.35, 0, 0],
+      omuzSag: [-2.57, 0.43, 0.3],
+      dirsekSag: [-0.52, 0, 0],
+      omuzSol: [0.46, 0, -0.86],
+      dirsekSol: [-0.56, 0, 0],
       bacakSag: [0.15, 0, 0.05],
       bacakSol: [-0.35, 0, -0.05],
-      dizSol: [1.15, 0, 0],
+      dizSol: [0.8, 0, 0],
       govde: [0, 0, 0.1],
       bas: [0, 0, 0.15],
+      elSag: [-0.01, 0, -0.01],
     },
     don: 0,
-    can: ["govde", "z", 0.03, 3.5],
+    ortakHaric: ["agirlik", "agirlikBas"],
+    jest: { kanallar: [["elSag", "z", 0.10], ["dizSol", "x", 0.05]], ic: 1.5, D: 3.0, P: 8 },
   },
 
-  // fanatik: kung-fu ustası, nunçaku. Kung-fu nöbeti: bacaklar geniş açık, dizler bükülü
-  // (alçak duruş), sol el önde açık avuç (sol kol öne yatay, dirsek hafif bükülü),
-  // sağ kol bükülü belde (nunçaku arkada), gövde hafif yan (don ≈ 0.35).
+  // fanatik: kung-fu duruşu; silah yukarı-dışa, sol avuç göğüs hizasında önde açık, dizler hafif bükük,
+  // hafif yan dönük.
   fanatik: {
     eklem: {
-      omuzSag: [-0.35, 0, 0.55],
-      dirsekSag: [-1.85, 0, 0],
-      elSag: [0, 0, 0],
-      omuzSol: [-1.55, 0, -0.15],
-      dirsekSol: [-0.55, 0, 0],
+      omuzSag: [-0.6, 0.53, -0.05],
+      dirsekSag: [-1.77, 0, 0],
+      omuzSol: [-1.31, -0.8, 0.49],
+      dirsekSol: [-0.15, 0, 0],
       elSol: [-0.15, 0, 0],
-      bacakSag: [-0.15, 0, 0.45],
-      bacakSol: [0.15, 0, -0.45],
-      dizSag: [0.65, 0, 0],
-      dizSol: [0.65, 0, 0],
+      bacakSag: [-0.15, 0, 0.35],
+      bacakSol: [0.15, 0, -0.35],
+      dizSag: [0.45, 0, 0],
+      dizSol: [0.45, 0, 0],
       govde: [0.1, 0, 0],
       bas: [0, -0.15, 0],
+      elSag: [-0.23, 0, -0.05],
     },
-    don: 0.35,
-    can: ["govde", "x", 0.025, 3.6],
+    don: 0.3,
+    ortakHaric: ["agirlik", "agirlikBas"],
+    jest: { kanallar: [["dirsekSol", "x", 0.05], ["govde", "y", 0.03]], ic: 2.8, D: null, P: null },
   },
 
-  // silsen: bahar bekçisi kız, çiçekli bayrak asa. Bayrak asa yanda dik (sağ kol yana-aşağı,
-  // asa dikey yere), sol el göğüste (sol kol bükülü, el göğüs önünde), sakin, baş hafif yana.
+  // silsen: bayrak asa dışa eğik dik (sağ el göğüs hizasında dışta), sol el göğüste.
   silsen: {
     eklem: {
-      omuzSag: [-0.2, 0, 0.42],
-      dirsekSag: [-0.35, 0, 0],
-      omuzSol: [-0.75, 0, -0.2],
-      dirsekSol: [-1.95, 0, 0],
+      omuzSag: [-1.26, 0.8, 0.87],
+      dirsekSag: [-1.45, 0, 0],
+      omuzSol: [0.3, 0.8, 0.6],
+      dirsekSol: [-2.05, 0, 0],
       bacakSol: [-0.15, 0, -0.05],
       dizSol: [0.2, 0, 0],
       govde: [0, 0, 0.04],
       bas: [0, 0.2, 0.14],
+      elSag: [-0.23, 0, -0.03],
     },
     don: 0,
-    silah: { aci: 1.5, yan: 0 }, // bayrak asa yanda dik
-    can: ["govde", "x", 0.02, 4.4],
+    jest: { kanallar: [["elSag", "z", 0.05]], ic: 3.0, D: null, P: null },
   },
 
-  // sercin: rüzgâr kızı, kanat tüyleri. Kollar iki yana açık (kanat gibi, omuz z büyük),
-  // hafif öne eğik, tek ayak hafif geride (uçacakmış gibi).
+  // sercin: kollar kanat gibi yana açık, değnek sağda yana uzanır.
   sercin: {
     eklem: {
-      omuzSag: [-0.15, 0, 1.35],
-      dirsekSag: [-0.25, 0, 0],
-      elSag: [0, 0, 0],
-      omuzSol: [-0.15, 0, -1.35],
-      dirsekSol: [-0.25, 0, 0],
-      elSol: [0, 0, 0],
+      omuzSag: [0.25, 0, 0.85],
+      dirsekSag: [-0.49, 0, 0],
+      omuzSol: [0.1, 0, -0.85],
+      dirsekSol: [0, 0, 0],
       bacakSag: [-0.15, 0, 0.1],
       bacakSol: [0.35, 0, -0.1],
       dizSol: [0.35, 0, 0],
-      govde: [0.18, 0, 0],
+      govde: [0.12, 0, 0],
       bas: [-0.1, 0, 0],
+      elSag: [0.22, 0, 0.29],
     },
     don: 0,
-    can: ["omuzSag", "z", 0.05, 3.0],
+    jest: { kanallar: [["omuzSag", "z", 0.05], ["omuzSol", "z", -0.05]], ic: 1.4, D: 2.8, P: 7 },
   },
 };
 
 export const POZ_SIRA = Object.keys(POZ_TABLO);
 
-// Karakterin "can" sinüs katkısını döndürür: { eklem, eksen, deger }.
-// deger = genlik * sin(2*PI*simdiMs/1000/periyot + faz); faz = karakterin POZ_TABLO'daki sırası * 0.9.
-// azHareket doğruysa deger 0 (hareket azaltma tercihi).
+// Ortak boşta kanalları: her karakterde (ortakHaric ile çıkarılmadıkça) uygulanır.
+// periyot "nefes" ise karakterin nefes periyodu (3.4 + sıra mod 6 × 0.2) kullanılır.
+export const ORTAK_KANAL = [
+  { ad: "nefes", eklem: "govde", eksen: "x", genlik: 0.020, periyot: "nefes", fazEk: 0 },
+  { ad: "nefesBas", eklem: "bas", eksen: "x", genlik: -0.010, periyot: "nefes", fazEk: 0 },
+  { ad: "agirlik", eklem: "govde", eksen: "z", genlik: 0.015, periyot: 7.0, fazEk: 1.3 },
+  { ad: "agirlikBas", eklem: "bas", eksen: "z", genlik: -0.009, periyot: 7.0, fazEk: 1.3 },
+  { ad: "bakinma", eklem: "bas", eksen: "y", genlik: 0.05, periyot: 9.0, fazEk: 2.1, ikinci: { genlik: 0.015, carpan: 2 } },
+  { ad: "silahKolu", eklem: "dirsekSag", eksen: "x", genlik: 0.015, periyot: "nefes", fazEk: -0.6 },
+];
+
+// Karakterin nefes periyodu: 3.4 + (sıra mod 6) × 0.2.
+function nefesPeriyot(charKey) {
+  return 3.4 + (POZ_SIRA.indexOf(charKey) % 6) * 0.2;
+}
+
+// Karakterin "canlılık" katkılarını döndürür: [{ eklem, eksen, deger }, ...].
+// Ortak kanallar + jest; aynı eklem+eksen çiftleri toplanır. azHareket doğruysa [].
+// Saf işlev: rastgelelik ve saat okuması yok.
 export function pozCanlilik(charKey, simdiMs, azHareket) {
+  if (azHareket) return [];
   const p = POZ_TABLO[charKey];
-  if (!p || !p.can) return null;
-  const [eklem, eksen, genlik, periyot] = p.can;
+  if (!p) return [];
+  const t = simdiMs / 1000;
   const faz = POZ_SIRA.indexOf(charKey) * 0.9;
-  const deger = azHareket ? 0 : genlik * Math.sin(2 * Math.PI * simdiMs / 1000 / periyot + faz);
-  return { eklem, eksen, deger };
+  const haric = new Set(p.ortakHaric || []);
+  const toplam = new Map(); // "eklem.eksen" → deger
+  const ekle = (eklem, eksen, deger) => {
+    const k = eklem + "." + eksen;
+    toplam.set(k, (toplam.get(k) || 0) + deger);
+  };
+  // Ortak kanallar
+  for (const c of ORTAK_KANAL) {
+    if (haric.has(c.ad)) continue;
+    const periyot = c.periyot === "nefes" ? nefesPeriyot(charKey) : c.periyot;
+    const aci = 2 * Math.PI * t / periyot + faz + c.fazEk;
+    let deger = c.genlik * Math.sin(aci);
+    if (c.ikinci) deger += c.ikinci.genlik * Math.sin(c.ikinci.carpan * aci);
+    ekle(c.eklem, c.eksen, deger);
+  }
+  // Jest
+  const j = p.jest;
+  if (j) {
+    if (j.D === null || j.P === null) {
+      // Sürekli jest
+      for (const [eklem, eksen, genlik] of j.kanallar) {
+        ekle(eklem, eksen, genlik * Math.sin(2 * Math.PI * t / j.ic + faz));
+      }
+    } else {
+      // Pencereli jest
+      const u = (((t + faz) % j.P) + j.P) % j.P;
+      if (u < j.D) {
+        const zarf = Math.sin(Math.PI * u / j.D) ** 2;
+        const S = j.yarim ? Math.sin(Math.PI * u / j.ic) : Math.sin(2 * Math.PI * u / j.ic);
+        for (const [eklem, eksen, genlik] of j.kanallar) {
+          ekle(eklem, eksen, genlik * zarf * S);
+        }
+      }
+    }
+  }
+  const sonuc = [];
+  for (const [k, deger] of toplam) {
+    const [eklem, eksen] = k.split(".");
+    sonuc.push({ eklem, eksen, deger });
+  }
+  return sonuc;
+}
+
+// Sınama için: her "eklem.eksen" kanalının olası en büyük |toplam| değeri (genliklerin mutlak toplamı).
+export function pozKanalSinir(charKey) {
+  const p = POZ_TABLO[charKey];
+  if (!p) return {};
+  const haric = new Set(p.ortakHaric || []);
+  const sinir = {};
+  const ekle = (eklem, eksen, genlik) => {
+    const k = eklem + "." + eksen;
+    sinir[k] = (sinir[k] || 0) + Math.abs(genlik);
+  };
+  for (const c of ORTAK_KANAL) {
+    if (haric.has(c.ad)) continue;
+    let g = Math.abs(c.genlik);
+    if (c.ikinci) g += Math.abs(c.ikinci.genlik);
+    ekle(c.eklem, c.eksen, g);
+  }
+  const j = p.jest;
+  if (j) for (const [eklem, eksen, genlik] of j.kanallar) ekle(eklem, eksen, genlik);
+  return sinir;
 }

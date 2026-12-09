@@ -1382,11 +1382,11 @@ function canlandir(rig, d, o, dt, simdi) {
     } else {
       pozSifirla(rig);
       if (pt.eklem) for (const ad in pt.eklem) { const j = rig[ad]; if (j) j.rotation.set(pt.eklem[ad][0], pt.eklem[ad][1], pt.eklem[ad][2], "XYZ"); }
-      rig.govde.scale.y = 1 + nefes;
+      rig.govde.scale.y = 1;
     }
-    // "can" katkısı ilgili eklemin ekseninde eklenir.
+    // POZ1: canlılık katkıları (ortak boşta kanalları + jest) dizi olarak döner; her öğe kendi eklemine eklenir.
     const cn = pozCanlilik(o.charKey, simdi, !!o.azHareket || (typeof animAzHareket === "function" && !!animAzHareket())); // POZ1: az hareket tercihinde durağan
-    if (cn && rig[cn.eklem]) rig[cn.eklem].rotation[cn.eksen] += cn.deger;
+    if (cn) for (const c of cn) if (rig[c.eklem]) rig[c.eklem].rotation[c.eksen] += c.deger;
     rig.kok.rotation.y = d.aci + (pt.don || 0);
     rig.kok.position.y = 0;
     // Yere oturtma: iki bilek kutusunun en alt noktası y=0'a gelsin.
@@ -1415,10 +1415,11 @@ function canlandir(rig, d, o, dt, simdi) {
   }
   // Çekici olan karakterde silah dinlenirken omuzda, nişanda önde: tutuş açısı yumuşak geçer.
   // Dünya açısı istenen silahlarda (Güllu'nun yayı, Kornet'in asası) kol dönüşü telafi edilir.
-  // POZ1: pozda tablo "silah" verdiyse sabit açı; vermediyse mevcut kod (d.nisan=0 → dinlen) aynen işler.
+  // POZ1: pozda tablo "silah"ı "oyun" DEĞİLSE silah modelin yazılmış tutuşunda kalır (ön kolun devamı);
+  // "oyun" ise (gul) ya da poz değilse mevcut normal yol işler (gul'de d.nisan=0 → oyunun dinlenme tutuşu).
   const ptSilah = poz ? POZ_TABLO[o.charKey].silah : null;
-  if (ptSilah && rig.silahGrup) { // POZ1: her silahta (el açılı GLB silahlar da) yön karakter çerçevesinde verilir; pozSifirla eski haline döndürür
-    silahDunyaYonu(rig, ptSilah.aci, ptSilah.yan || 0);
+  if (poz && ptSilah !== "oyun" && rig.silahGrup) { // POZ1: yazılmış tutuş; pozSifirla eski haline döndürür
+    rig.silahGrup.rotation.set(0, 0, 0);
   }
   else if (rig.silahGrup && rig.silahDunya) {
     const sd = rig.silahDunya;
@@ -2616,7 +2617,13 @@ function pozOlc(charKey, costumeIdx, simdiMs, pozAcik) {
     if (j) eklem[ad] = [Math.round(j.rotation.x * 1e4) / 1e4, Math.round(j.rotation.y * 1e4) / 1e4, Math.round(j.rotation.z * 1e4) / 1e4];
   }
   const ay = Math.min(_zeminKutu.setFromObject(rig.bilekSag, true).min.y, _zeminKutu.setFromObject(rig.bilekSol, true).min.y);
-  return { eklem, kalcaY: rig.kalca.position.y, kokY: rig.kok.position.y, kokRotY: rig.kok.rotation.y, ayakAltY: ay };
+  // POZ1: silah grubunun kuaterniyonu (sınama: poz sonrası yazılmış tutuş [0,0,0,1] olmalı)
+  let silahQ = null;
+  if (rig.silahGrup) {
+    const q = rig.silahGrup.quaternion;
+    silahQ = [Math.round(q.x * 1e4) / 1e4, Math.round(q.y * 1e4) / 1e4, Math.round(q.z * 1e4) / 1e4, Math.round(q.w * 1e4) / 1e4];
+  }
+  return { eklem, kalcaY: rig.kalca.position.y, kokY: rig.kok.position.y, kokRotY: rig.kok.rotation.y, ayakAltY: ay, silahQ };
 }
 const api = {
   hazir: false,

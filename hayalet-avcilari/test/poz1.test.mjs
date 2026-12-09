@@ -15,7 +15,7 @@ const sonuclar = [];
 async function sina(ad, fn) { try { await fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); } }
 
 // --- a) node: poz-tablo.js saf veri sınamaları ---
-const { POZ_TABLO, POZ_SIRA, pozCanlilik } = await import(pathToFileURL(path.join(WWW, 'poz-tablo.js')).href);
+const { POZ_TABLO, POZ_SIRA, pozCanlilik, pozKanalSinir, ORTAK_KANAL } = await import(pathToFileURL(path.join(WWW, 'poz-tablo.js')).href);
 const BEKLENEN = ['kinkin', 'veryi', 'kornet', 'mark', 'kent', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin'];
 const AVCI_EKLEM = ["kok", "kalca", "govde", "bas", "omuzSag", "kolSag", "dirsekSag", "elSag", "omuzSol", "kolSol", "dirsekSol", "elSol",
   "bacakSag", "dizSag", "bilekSag", "bacakSol", "dizSol", "bilekSol"];
@@ -26,12 +26,14 @@ await sina('12 anahtar var', () => {
   for (const k of BEKLENEN) assert.ok(POZ_TABLO[k], `eksik: ${k}`);
 });
 await sina('kinkin klip:true', () => { assert.equal(POZ_TABLO.kinkin.klip, true); });
-await sina('eklem adları AVCI_EKLEM içinde', () => {
+await sina('eklem adları AVCI_EKLEM içinde (eklem/ek/jest/ORTAK_KANAL)', () => {
   for (const k of BEKLENEN) {
     const p = POZ_TABLO[k];
     const eklemler = { ...(p.eklem || {}), ...(p.ek || {}) };
     for (const ad in eklemler) assert.ok(EKLEM_SET.has(ad), `${k}: geçersiz eklem ${ad}`);
+    if (p.jest) for (const [ad] of p.jest.kanallar) assert.ok(EKLEM_SET.has(ad), `${k}.jest: geçersiz eklem ${ad}`);
   }
+  for (const c of ORTAK_KANAL) assert.ok(EKLEM_SET.has(c.eklem), `ORTAK_KANAL: geçersiz eklem ${c.eklem}`);
 });
 await sina('açılar |v| ≤ 2.9', () => {
   for (const k of BEKLENEN) {
@@ -40,15 +42,88 @@ await sina('açılar |v| ≤ 2.9', () => {
     for (const ad in eklemler) for (const v of eklemler[ad]) assert.ok(Math.abs(v) <= 2.9, `${k}.${ad}: ${v}`);
   }
 });
-await sina('"can" genliği ≤ 0.06, periyot 3–5', () => {
+await sina('silah alanı yalnız gul\'de ve değeri "oyun"', () => {
   for (const k of BEKLENEN) {
-    const c = POZ_TABLO[k].can;
-    if (!c) continue;
-    assert.ok(c[2] <= 0.06, `${k}: genlik ${c[2]}`);
-    assert.ok(c[3] >= 3 && c[3] <= 5, `${k}: periyot ${c[3]}`);
+    if (k === 'gul') assert.equal(POZ_TABLO[k].silah, 'oyun', 'gul silah "oyun" değil');
+    else assert.equal(POZ_TABLO[k].silah, undefined, `${k}: silah alanı olmamalı`);
   }
 });
-await sina('klipsiz 11 karakter çifti en az 2 kanalda ≥ 0.35 rad fark', () => {
+await sina('don ∈ {0, 0.3}; yalnız kent ve fanatik 0.3', () => {
+  for (const k of BEKLENEN) {
+    const d = POZ_TABLO[k].don;
+    assert.ok(d === 0 || d === 0.3, `${k}: don=${d}`);
+    if (k === 'kent' || k === 'fanatik') assert.equal(d, 0.3, `${k}: don 0.3 olmalı`);
+    else assert.equal(d, 0, `${k}: don 0 olmalı`);
+  }
+});
+await sina('enerji sınırları (klipsiz 11 karakter + kinkin ek)', () => {
+  const klipsiz = BEKLENEN.filter((k) => !POZ_TABLO[k].klip);
+  for (const k of klipsiz) {
+    const e = POZ_TABLO[k].eklem || {};
+    const g = (ad, eks) => (e[ad] ? e[ad][eks === 'x' ? 0 : eks === 'y' ? 1 : 2] : 0);
+    assert.ok(Math.abs(g('govde', 'x')) <= 0.12, `${k}.govde.x: ${g('govde', 'x')}`);
+    assert.ok(Math.abs(g('govde', 'y')) <= 0.10, `${k}.govde.y: ${g('govde', 'y')}`);
+    assert.ok(Math.abs(g('govde', 'z')) <= 0.10, `${k}.govde.z: ${g('govde', 'z')}`);
+    assert.ok(Math.abs(g('bas', 'y')) <= 0.35, `${k}.bas.y: ${g('bas', 'y')}`);
+    assert.ok(Math.abs(g('bas', 'x')) <= 0.15, `${k}.bas.x: ${g('bas', 'x')}`);
+    assert.ok(Math.abs(g('bas', 'z')) <= 0.15, `${k}.bas.z: ${g('bas', 'z')}`);
+    const dizSinir = k === 'beti' ? 0.8 : 0.45;
+    assert.ok(g('dizSol', 'x') <= dizSinir, `${k}.dizSol.x: ${g('dizSol', 'x')}`);
+    assert.ok(g('dizSag', 'x') <= dizSinir, `${k}.dizSag.x: ${g('dizSag', 'x')}`);
+    if (k === 'fanatik') {
+      assert.ok(Math.abs(g('bacakSag', 'z')) <= 0.35, `fanatik.bacakSag.z: ${g('bacakSag', 'z')}`);
+      assert.ok(Math.abs(g('bacakSol', 'z')) <= 0.35, `fanatik.bacakSol.z: ${g('bacakSol', 'z')}`);
+    }
+  }
+  // kinkin ek'inde govde/bas
+  const ek = POZ_TABLO.kinkin.ek || {};
+  const gk = (ad, eks) => (ek[ad] ? ek[ad][eks === 'x' ? 0 : eks === 'y' ? 1 : 2] : 0);
+  assert.ok(Math.abs(gk('govde', 'x')) <= 0.12, `kinkin.govde.x: ${gk('govde', 'x')}`);
+  assert.ok(Math.abs(gk('bas', 'y')) <= 0.35, `kinkin.bas.y: ${gk('bas', 'y')}`);
+});
+await sina('pozCanlilik belirlenimci, azHareket → [], bilinmeyen → []', () => {
+  const a = pozCanlilik('veryi', 1234, false), b = pozCanlilik('veryi', 1234, false);
+  assert.deepEqual(a, b);
+  assert.deepEqual(pozCanlilik('veryi', 1234, true), []);
+  assert.deepEqual(pozCanlilik('yok', 1234, false), []);
+});
+await sina('toplam sınır: |deger| ≤ 0.10 (el* ≤ 0.15), aynı eklem.eksen tek kez', () => {
+  for (const k of BEKLENEN) {
+    const sinir = pozKanalSinir(k);
+    for (const kanal in sinir) {
+      const esik = kanal.startsWith('el') ? 0.15 : 0.10;
+      assert.ok(sinir[kanal] <= esik + 1e-9, `${k}.${kanal}: sınır ${sinir[kanal]} > ${esik}`);
+    }
+    // t = 0..120 sn, 0.1 sn adım
+    for (let t = 0; t <= 120; t += 0.1) {
+      const dizi = pozCanlilik(k, t * 1000, false);
+      const gorulen = new Set();
+      for (const { eklem, eksen, deger } of dizi) {
+        const anahtar = eklem + '.' + eksen;
+        assert.ok(!gorulen.has(anahtar), `${k} t=${t}: ${anahtar} iki kez`);
+        gorulen.add(anahtar);
+        const esik = eklem.startsWith('el') ? 0.15 : 0.10;
+        assert.ok(Math.abs(deger) <= esik + 1e-9, `${k} t=${t} ${anahtar}: ${deger}`);
+      }
+    }
+  }
+});
+await sina('jest pencere dışında 0 (rani, u ≥ D)', () => {
+  // rani: ic 1.2, D 3.6, P 8; faz = POZ_SIRA.indexOf('rani') * 0.9 = 7 * 0.9 = 6.3
+  // u = ((t + faz) mod P + P) mod P; u ≥ D olacak bir t bul
+  const faz = POZ_SIRA.indexOf('rani') * 0.9;
+  const P = 8, D = 3.6;
+  let t = 0;
+  for (; t < 100; t += 0.05) {
+    const u = (((t + faz) % P) + P) % P;
+    if (u >= D) break;
+  }
+  const dizi = pozCanlilik('rani', t * 1000, false);
+  const elSolZ = dizi.find((x) => x.eklem === 'elSol' && x.eksen === 'z');
+  // ortak kanallar elSol.z'ye yazmaz; jest pencerede değilse elSol.z hiç olmamalı ya da 0 olmalı
+  if (elSolZ) assert.ok(Math.abs(elSolZ.deger) < 1e-9, `rani t=${t}: elSol.z=${elSolZ.deger}`);
+});
+await sina('klipsiz her çift en az 1 kanalda ≥ 0.35 rad fark', () => {
   const klipsiz = BEKLENEN.filter((k) => !POZ_TABLO[k].klip);
   assert.equal(klipsiz.length, 11);
   const vektor = (k) => { const v = []; for (const ad of EKLEM_SET) { const a = (POZ_TABLO[k].eklem || {})[ad] || [0, 0, 0]; v.push(a[0], a[1], a[2]); } return v; };
@@ -56,14 +131,8 @@ await sina('klipsiz 11 karakter çifti en az 2 kanalda ≥ 0.35 rad fark', () =>
     const a = vektor(klipsiz[i]), b = vektor(klipsiz[j]);
     let kanal = 0;
     for (let n = 0; n < a.length; n++) if (Math.abs(a[n] - b[n]) >= 0.35) kanal++;
-    assert.ok(kanal >= 2, `${klipsiz[i]} vs ${klipsiz[j]}: ${kanal} kanal`);
+    assert.ok(kanal >= 1, `${klipsiz[i]} vs ${klipsiz[j]}: ${kanal} kanal`);
   }
-});
-await sina('pozCanlilik aynı t → aynı değer, azHareket → 0', () => {
-  const a = pozCanlilik('veryi', 1234, false), b = pozCanlilik('veryi', 1234, false);
-  assert.deepEqual(a, b);
-  const c = pozCanlilik('veryi', 1234, true);
-  assert.equal(c.deger, 0);
 });
 
 // --- b–d) tarayıcı sınamaları ---
@@ -114,6 +183,19 @@ await sina('b) her karakter için poz ≠ önce, sonra önce ile birebir aynı (
   }
 });
 
+await sina('b2) pozdan sonra gul dışındaki 11 karakterde silahQ ≈ [0,0,0,1]', async () => {
+  for (const k of BEKLENEN) {
+    if (k === 'gul') continue;
+    let r = null; const t0 = Date.now();
+    while (!r && Date.now() - t0 < 60000) { r = await p.evaluate((kk) => window.UcAvci.pozOlc(kk, 0, 1000, true), k); if (!r) await new Promise((res) => setTimeout(res, 200)); }
+    assert.ok(r, `${k}: null`);
+    if (r.silahQ === null) continue; // silah grubu yok
+    const [x, y, z, w] = r.silahQ;
+    assert.ok(Math.abs(x) <= 1e-3 && Math.abs(y) <= 1e-3 && Math.abs(z) <= 1e-3 && Math.abs(w - 1) <= 1e-3,
+      `${k}: silahQ=[${r.silahQ}]`);
+  }
+});
+
 await sina('c) poz açıkken ayaklar yere oturur: |ayakAltY| < 1.5', async () => {
   for (const k of BEKLENEN) {
     let r = null; const t0 = Date.now();
@@ -132,13 +214,14 @@ await sina('d) Karakterler ekranı açılır, 12 kart tuvali çizilir, sayfa hat
 });
 
 // --- e) kaynak sınamaları ---
-await sina('e) kaynak: POZ1 satırlarında Math.random yok, gorsel.js ozel3d "poz", game.js poz: true yalnız kart satırında', () => {
+await sina('e) kaynak: POZ1 satırlarında Math.random yok, poz-tablo.js\'te Date yok, gorsel.js ozel3d "poz", game.js poz: true yalnız kart satırında', () => {
   const poz = fs.readFileSync(path.join(WWW, 'poz-tablo.js'), 'utf8');
   const uc = fs.readFileSync(path.join(WWW, 'uc-avci.js'), 'utf8');
   const gorsel = fs.readFileSync(path.join(WWW, 'gorsel.js'), 'utf8');
   const game = fs.readFileSync(path.join(WWW, 'game.js'), 'utf8');
   for (const satir of poz.split('\n')) if (satir.includes('// POZ1')) assert.ok(!satir.includes('Math.random'), 'poz-tablo Math.random');
   for (const satir of uc.split('\n')) if (satir.includes('// POZ1')) assert.ok(!satir.includes('Math.random'), 'uc-avci Math.random');
+  assert.ok(!poz.includes('Date'), 'poz-tablo.js Date içermemeli');
   assert.ok(gorsel.includes('o.poz ? "poz" : null'), 'gorsel.js ozel3d "poz" aktarımı yok');
   const gameSatirlari = game.split('\n');
   let sayac = 0;

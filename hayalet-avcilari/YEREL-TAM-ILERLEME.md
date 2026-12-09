@@ -281,6 +281,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] BSS1 web'e gönderildi (kullanıcı: "Gönder"; sürüm artırılmadı, Play sonraki sürümle)
 - [x] CAM1 — donmuş hayalet cam gibi kırılarak ölür: ChatGPT paftası CM01 (12 webp) + kod parçacıkları (çatlama, saçılma, zıplama, yerde kırık öbeği), camKir sesi (ElevenLabs 3 kayıt, istem A #1/#3/#4) — cam1 22/22, ses-sentez, sfx2, sfx4; web'de (kullanıcı: "İndir, sonra gönder"), Play toplu yayınla
 - [x] POZ1 — Karakterler kartında her avcı kendi pozunda (poz-tablo.js, 12 avcı, 3 kostüm; yalnız kartlar, oyun/detay paneli aynı; sızıntısız pozSifirla) — poz1 11/11, NVIDIA SORUN YOK; yerel commit, web gönderimi kullanıcıda
+- [x] POZ1-R2 — pozlarda tutarlılık + yazılmış silah tutuşu (gul oyunun tutuşu) + ölçülü canlılık (ortak boşta kanalları + pencereli jest, toplam ≤ 0,10 rad); kontrol.mjs 36 görünüm × 61 an, 1 sınır madde (gul k2 sağ el 2,92/3) — poz1 16/16; yerel commit, web gönderimi kullanıcıda
 - [ ] EFR1 — süper atış efor sesleri (ElevenLabs, karakter başına kısa/büyük): 24 istem hazır, pilot 16 aday sayfada; Chrome yerel ağ izni / Kaydet kararı kullanıcıda
 - [x] ZYN1 — haritanın parça parça yeniden belirmesi: boyut/kademe değişiminde önbellek silinmiyor, eski ölçek parçası yedek çiziliyor — zyn1 12/12
 - [x] SLS7 — çevrimiçide öbür oyuncunun atışı konum kazancıyla duyulur — sls7 8/8

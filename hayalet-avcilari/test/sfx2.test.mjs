@@ -31,7 +31,7 @@ const kaynak = fs.readFileSync(path.join(WWW, 'ses-sentez.js'), 'utf8');
 const MUZIK_SES = { lose: { sure: 9.0, bayt: 120 * 1024 } };
 // TAV1 (9 Aralık 2026): tava sesleri şimdilik yalnız sentez; ElevenLabs anahtarı bu makinede yok (istemler araclar/sfx_oyun.py S tablosunda).
 // Kayıt üretilince buradan çıkarılır (aşağıdaki sınama, kaydı olan bir adın bu listede kalmasına izin vermez).
-const KAYIT_BEKLEYEN = new Set(['timsahViyak']); // TAV-S1: tavaVur ElevenLabs kaydı geldi
+const KAYIT_BEKLEYEN = new Set(['timsahViyak']); // TAV-S1: tavaVur ElevenLabs kaydı geldi; CAM1: camKir kayıtları geldi (3 sürüm)
 const SENTEZ = [...kaynak.matchAll(/^\s*tanim\("(\w+)",\s*([\d.]+)/gm)].map((m) => [m[1], parseFloat(m[2])]);
 sina('ses-sentez.js en az 36 sentez sesi tanımlar', () => assert.ok(SENTEZ.length >= 36, String(SENTEZ.length)));
 sina('her sentez sesine karşılık kayıtta ve diskte en az 1 dosya var; boyut 1..30 KB', () => {

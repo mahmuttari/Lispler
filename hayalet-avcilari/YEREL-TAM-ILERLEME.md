@@ -279,6 +279,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] 3.30.0 web yayını (88889d3f): TAV1, TAV-S1, ZTK1; oyun içi nota tak satırı (5 dil, EVREN); Play bekliyor ("yayınla")
 - [x] BSS1 boss vuruş sesleri: dinleme tablosundan seçilen 20 kayıt oyunda (vuruş başına nida + efekt, Tiz/Pes perde, ton ±%4) — bss1 12/12, sfx3 güncel
 - [x] BSS1 web'e gönderildi (kullanıcı: "Gönder"; sürüm artırılmadı, Play sonraki sürümle)
+- [x] CAM1 — donmuş hayalet cam gibi kırılarak ölür: ChatGPT paftası CM01 (12 webp) + kod parçacıkları (çatlama, saçılma, zıplama, yerde kırık öbeği), camKir sesi (ElevenLabs 3 kayıt, istem A #1/#3/#4) — cam1 22/22, ses-sentez, sfx2, sfx4; web'de (kullanıcı: "İndir, sonra gönder"), Play toplu yayınla
 - [x] ZYN1 — haritanın parça parça yeniden belirmesi: boyut/kademe değişiminde önbellek silinmiyor, eski ölçek parçası yedek çiziliyor — zyn1 12/12
 - [x] SLS7 — çevrimiçide öbür oyuncunun atışı konum kazancıyla duyulur — sls7 8/8
 - [x] SU2 — öbür oyuncu ekranda suyun üstünden kaymaz (yalnız eğri köşe kesmesinde düzeltilir; uçan araç/jet çanta etkilenmez) — su2 8/8, cevrimici-akicilik temiz

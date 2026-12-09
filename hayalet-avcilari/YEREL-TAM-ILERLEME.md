@@ -280,6 +280,8 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] BSS1 boss vuruş sesleri: dinleme tablosundan seçilen 20 kayıt oyunda (vuruş başına nida + efekt, Tiz/Pes perde, ton ±%4) — bss1 12/12, sfx3 güncel
 - [x] BSS1 web'e gönderildi (kullanıcı: "Gönder"; sürüm artırılmadı, Play sonraki sürümle)
 - [x] CAM1 — donmuş hayalet cam gibi kırılarak ölür: ChatGPT paftası CM01 (12 webp) + kod parçacıkları (çatlama, saçılma, zıplama, yerde kırık öbeği), camKir sesi (ElevenLabs 3 kayıt, istem A #1/#3/#4) — cam1 22/22, ses-sentez, sfx2, sfx4; web'de (kullanıcı: "İndir, sonra gönder"), Play toplu yayınla
+- [x] POZ1 — Karakterler kartında her avcı kendi pozunda (poz-tablo.js, 12 avcı, 3 kostüm; yalnız kartlar, oyun/detay paneli aynı; sızıntısız pozSifirla) — poz1 11/11, NVIDIA SORUN YOK; yerel commit, web gönderimi kullanıcıda
+- [ ] EFR1 — süper atış efor sesleri (ElevenLabs, karakter başına kısa/büyük): 24 istem hazır, pilot 16 aday sayfada; Chrome yerel ağ izni / Kaydet kararı kullanıcıda
 - [x] ZYN1 — haritanın parça parça yeniden belirmesi: boyut/kademe değişiminde önbellek silinmiyor, eski ölçek parçası yedek çiziliyor — zyn1 12/12
 - [x] SLS7 — çevrimiçide öbür oyuncunun atışı konum kazancıyla duyulur — sls7 8/8
 - [x] SU2 — öbür oyuncu ekranda suyun üstünden kaymaz (yalnız eğri köşe kesmesinde düzeltilir; uçan araç/jet çanta etkilenmez) — su2 8/8, cevrimici-akicilik temiz

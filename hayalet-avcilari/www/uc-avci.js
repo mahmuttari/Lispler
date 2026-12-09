@@ -3,6 +3,7 @@
 import * as THREE from './lib/three.module.min.js';
 import { ulkeBotNo, ulkeBotKodu } from './uc-ulke-bot.js';
 import { ulkeAksesuarKur } from './uc-ulke-aksesuar.js';
+import { POZ_TABLO, pozCanlilik } from './poz-tablo.js'; // POZ1
 
 const BOY = 100; // model dünya birimi: ayak 0, baş tepesi ~100 (kostüm tacı taşabilir)
 // ATL1 (7 Aralık 2026, "doğrudan WebGL ve atlasa başla"): duruşlar derleme zamanında atlasa yazılır (araclar/avci_atlas.mjs, www/avci-atlas.js,
@@ -1199,6 +1200,25 @@ function zenginAnimAyarla(charKey, acik) {
   for (const [ak, v] of [..._onbellek]) if (v.charKey === charKey) onbellekSil(ak, v, true);
   _adimOnb.clear();
 }
+// POZ1: poz uygulanmış iskeleti dinlenme durumuna döndürür (oyun/öbür önizlemelerle paylaşıldığı için sızıntı önlenir).
+function pozSifirla(rig) {
+  for (const ad of AVCI_EKLEM) {
+    if (ad === "kok") continue;
+    const j = rig[ad];
+    if (j) j.rotation.set(0, 0, 0, "XYZ");
+  }
+  if (rig.pozKalca0) rig.kalca.position.copy(rig.pozKalca0);
+  if (rig.silahGrup) rig.silahGrup.rotation.set(0, 0, 0); // POZ1: poz silah yönü (silahDunyaYonu tam kuaterniyon yazar) oyuna sızmasın; normal yol her karede kendi açısını kurar
+  rig.bacakSag.position.y = rig.bacakY0 || 0; rig.bacakSol.position.y = rig.bacakY0 || 0; // POZ1: yürüyüşten kalan bacak kaldırması pozda görünmesin
+  rig.kok.position.y = 0;
+  rig.govde.scale.y = 1;
+  rig.pozKirli = false;
+}
+// POZ1: klipli pozda klipSec'e verilecek "ozel"siz kopya (tek yeniden kullanılan nesne; kare başına ayırma yok).
+const _klipO = (() => {
+  const o = { charKey: "", costumeIdx: 0, kimlik: "onizleme-poz", onizleme: true, poz: false, nisan: false, shootRecoil: 0, ozel: undefined };
+  return (kaynak) => { o.charKey = kaynak.charKey; o.costumeIdx = kaynak.costumeIdx; return o; };
+})();
 function klipSec(rig, o, simdi) {
   const { poz, rec } = pozAl(o);
   const klip = rig.klip[poz];
@@ -1302,14 +1322,16 @@ function canlandir(rig, d, o, dt, simdi) {
   const faz = Math.sin(fazA);
   const kos = !!o.kosuyor;
   const yuru = !!o.yuruyor || (o.walkPhase || 0) > 0;
-  const rec = Math.max(0, Math.min(1, o.shootRecoil || 0));
+  const onizleme = !!o.onizleme; // önizlemeler her zaman nişanda, yavaş bir salınımla
+  // POZ1: Karakterler kartı pozu — nişan yok, geri tepme yok, tekme/sevinç yok.
+  const poz = !!o.poz && onizleme && !!POZ_TABLO[o.charKey];
+  const rec = poz ? 0 : Math.max(0, Math.min(1, o.shootRecoil || 0));
   const bacakGenlik = kos ? Math.max(0.87, rig.adimGenlik || 0.52) : (rig.adimGenlik || ADIM_GENLIK_AZ);
   const kolOran = Math.min(1.5, bacakGenlik / 0.52);
-  const onizleme = !!o.onizleme; // önizlemeler her zaman nişanda, yavaş bir salınımla
-  const yakin = (o.charKey === "veryi" || o.charKey === "kent") && !o.gunKey; // çekiç/hançer: ateşte yay çizerek iner; SLH4: envanter silahı takılıysa nişan alır
-  const tekme = o.ozel === "tekme"; // Fanatik'in Tornado Tekme gücü
-  const sevinc = o.ozel === "sevinc"; // bölüm sonu kutlaması
-  d.nisan += ((onizleme || o.nisan || (o.aimRaise || 0) > 0.4 || rec > 0.05 ? 1 : 0) - d.nisan) * (dt > 0 ? 1 - Math.exp(-10 * dt) : 1);
+  const yakin = !poz && (o.charKey === "veryi" || o.charKey === "kent") && !o.gunKey; // çekiç/hançer: ateşte yay çizerek iner; SLH4: envanter silahı takılıysa nişan alır
+  const tekme = !poz && o.ozel === "tekme"; // Fanatik'in Tornado Tekme gücü
+  const sevinc = !poz && o.ozel === "sevinc"; // bölüm sonu kutlaması
+  d.nisan += ((poz ? 0 : (onizleme || o.nisan || (o.aimRaise || 0) > 0.4 || rec > 0.05 ? 1 : 0)) - d.nisan) * (dt > 0 ? 1 - Math.exp(-10 * dt) : 1);
   const salinim = Math.sin(simdi / 1200);
   const hedef = {
     govdeX: kos ? 0.17 : 0, // TPM2: geri tepme yatması yumuşatılmadan aşağıda (govdeTepmesi) eklenir
@@ -1342,11 +1364,37 @@ function canlandir(rig, d, o, dt, simdi) {
   const nefes = Math.sin(simdi / 1000 * (2 * Math.PI / 1.6)) * 0.02;
   let zipla = yuru ? Math.abs(faz) * (kos ? 2.2 : 1.6) : 0;
   if (sevinc) zipla = Math.abs(Math.sin(simdi / 140)) * 5;
+  // POZ1: poz OLMAYAN bir çağrıda, iskelet daha önce poz için kirletildiyse önce sıfırla (oyun/öbür önizlemeler birebir aynı kalsın).
+  if (!poz && rig.pozKirli) pozSifirla(rig);
   // Zengin klip (yalnız rig.klip olan avcı): bu duruş ve kare için klip örneklenir; yoksa eski kod yolu aynen işler.
   const kl = rig.klip ? klipSec(rig, o, simdi) : null;
   rig.kok.position.y = kl ? 0 : zipla;
   rig.kok.rotation.y = d.aci + (tekme ? simdi * 0.02 : 0); // tornado: kendi çevresinde hızla döner
-  if (kl) {
+  if (poz) {
+    // POZ1: karakterin kendi duruş pozu. Klipsiz iskelette rig sıfırlanır, tablo eklemleri atanır;
+    // klipli iskelette (kinkin) önce idle klip uygulanır, sonra "ek" eklemleri doğrudan atanır.
+    const pt = POZ_TABLO[o.charKey];
+    if (!rig.pozKalca0) rig.pozKalca0 = rig.kalca.position.clone(); // POZ1: dinlenme kalça konumu (ilk pozdan önce; klipsiz iskelette kalça başka yerde oynamaz)
+    if (pt.klip) {
+      const klp = klipSec(rig, _klipO(o), simdi);
+      if (klp) klipUygula(rig, klp, 0, 0, salinim);
+      if (pt.ek) for (const ad in pt.ek) { const j = rig[ad]; if (j) j.rotation.set(pt.ek[ad][0], pt.ek[ad][1], pt.ek[ad][2], "XYZ"); }
+    } else {
+      pozSifirla(rig);
+      if (pt.eklem) for (const ad in pt.eklem) { const j = rig[ad]; if (j) j.rotation.set(pt.eklem[ad][0], pt.eklem[ad][1], pt.eklem[ad][2], "XYZ"); }
+      rig.govde.scale.y = 1 + nefes;
+    }
+    // "can" katkısı ilgili eklemin ekseninde eklenir.
+    const cn = pozCanlilik(o.charKey, simdi, !!o.azHareket || (typeof animAzHareket === "function" && !!animAzHareket())); // POZ1: az hareket tercihinde durağan
+    if (cn && rig[cn.eklem]) rig[cn.eklem].rotation[cn.eksen] += cn.deger;
+    rig.kok.rotation.y = d.aci + (pt.don || 0);
+    rig.kok.position.y = 0;
+    // Yere oturtma: iki bilek kutusunun en alt noktası y=0'a gelsin.
+    rig.kok.updateMatrixWorld(true);
+    const y = Math.min(_zeminKutu.setFromObject(rig.bilekSag, true).min.y, _zeminKutu.setFromObject(rig.bilekSol, true).min.y);
+    if (Number.isFinite(y) && Math.abs(y) < 30) rig.kalca.position.y -= y;
+    rig.pozKirli = true;
+  } else if (kl) {
     klipUygula(rig, kl, d.nisan, rec, salinim);
     rig.bacakSag.rotation.z += tekme ? 1.15 : 0;
   } else {
@@ -1367,7 +1415,12 @@ function canlandir(rig, d, o, dt, simdi) {
   }
   // Çekici olan karakterde silah dinlenirken omuzda, nişanda önde: tutuş açısı yumuşak geçer.
   // Dünya açısı istenen silahlarda (Güllu'nun yayı, Kornet'in asası) kol dönüşü telafi edilir.
-  if (rig.silahGrup && rig.silahDunya) {
+  // POZ1: pozda tablo "silah" verdiyse sabit açı; vermediyse mevcut kod (d.nisan=0 → dinlen) aynen işler.
+  const ptSilah = poz ? POZ_TABLO[o.charKey].silah : null;
+  if (ptSilah && rig.silahGrup) { // POZ1: her silahta (el açılı GLB silahlar da) yön karakter çerçevesinde verilir; pozSifirla eski haline döndürür
+    silahDunyaYonu(rig, ptSilah.aci, ptSilah.yan || 0);
+  }
+  else if (rig.silahGrup && rig.silahDunya) {
     const sd = rig.silahDunya;
     silahDunyaYonu(rig, sd.dinlen + (sd.nisan - sd.dinlen) * d.nisan, (sd.yan || 0) * (1 - d.nisan));
   }
@@ -2378,7 +2431,9 @@ function ciz(ctx, o) {
     sahne.add(rig.kok);
     aktifRig = rig;
   }
-  canlandir(rig, d, { ...secenek, kimlik, onizleme }, dt, simdi);
+  // POZ1: ozel "poz" yalnız önizleme kimliğinde geçerli; canlandir'a poz:true olarak gider, ozel temizlenir.
+  const pozOnizleme = onizleme && secenek.ozel === "poz";
+  canlandir(rig, d, { ...secenek, kimlik, onizleme, poz: pozOnizleme, ozel: pozOnizleme ? undefined : secenek.ozel }, dt, simdi);
   // Oyun karakterinde kare 160 px (eskiden 256), önizlemede 256: oyun boyutunda hâlâ net.
   const n = Math.max(16, Math.min(onizleme ? 256 : 160, Math.round(size * (window.devicePixelRatio || 1) * 1.3)));
   boyutAyarla(n);
@@ -2547,10 +2602,28 @@ function kareBitti(kareMs) {
   }
 }
 
+// POZ1: sınama kancası — geçici bir durumla canlandir çağırır, eklem açılarını ve ayak altını döndürür.
+function pozOlc(charKey, costumeIdx, simdiMs, pozAcik) {
+  const rig = rigAl(charKey, costumeIdx || 0, "");
+  if (!rig) return null;
+  const d = { aci: 0, nisan: 0, son: 0, govdeX: 0, bacakSagX: 0, bacakSolX: 0, omuzSolX: 0, omuzSagX: 0, elSagX: 0 };
+  canlandir(rig, d, { charKey, costumeIdx: costumeIdx || 0, kimlik: "onizleme-olc", onizleme: true, poz: !!pozAcik, nisan: false }, 0, simdiMs);
+  rig.kok.updateMatrixWorld(true);
+  const eklem = {};
+  for (const ad of AVCI_EKLEM) {
+    if (ad === "kok") continue;
+    const j = rig[ad];
+    if (j) eklem[ad] = [Math.round(j.rotation.x * 1e4) / 1e4, Math.round(j.rotation.y * 1e4) / 1e4, Math.round(j.rotation.z * 1e4) / 1e4];
+  }
+  const ay = Math.min(_zeminKutu.setFromObject(rig.bilekSag, true).min.y, _zeminKutu.setFromObject(rig.bilekSol, true).min.y);
+  return { eklem, kalcaY: rig.kalca.position.y, kokY: rig.kok.position.y, kokRotY: rig.kok.rotation.y, ayakAltY: ay };
+}
 const api = {
   hazir: false,
   ciz: () => false,
   namlu: () => null,
+  pozOlc,
+  pozTablo: POZ_TABLO,
   ayaklar,
   destek: () => false,
   kapat,

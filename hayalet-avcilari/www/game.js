@@ -6479,7 +6479,7 @@ function refreshCharacters() {
     if (selected) akiPariltiEkle(card); // R49: seçili kartta pırıltı
     list.appendChild(card);
     // Canlı 3D: atışsız, en çok 10 kare/sn; ekran dışındaki kart çizilmez
-    canliOnizleme(img.firstChild, key, save.selectedCostume[key] || 0, { atis: false, yalniz3d: true, aralikMs: 100, olcek: 1.2, ayak: 0.56 });
+    canliOnizleme(img.firstChild, key, save.selectedCostume[key] || 0, { atis: false, yalniz3d: true, aralikMs: 100, olcek: 1.2, ayak: 0.56, poz: true }); // POZ1
   });
   akiListeGiris(list, ".char-card");
 

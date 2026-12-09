@@ -1,5 +1,40 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 10 Aralık 2026 gece (yerel, 1. bilgisayar) — POZ1: Karakterler kartında her avcı kendi pozunda (yerel commit; web gönderimi kullanıcıda)
+
+- İş kodu POZ1 (`ls test/poz1*` boştu). Kullanıcı (Karakterler ekranı görüntüsüyle): "Devam eden işi bozma, karakterlerin de her biri ayrı bir
+  poz ile dursun burada hepsi aynı şekil duruyor kendilerine has birer pozları olsun". Kök neden: `uc-avci.js` `canlandir` içinde önizleme
+  `d.nisan`'ı 1'e zorluyor, bütün önizlemeler aynı nişan duruşunda. Fable iş dağılımı: kapsam YALNIZ 12 karakter kartı, `poz: true` ile isteğe
+  bağlı; detay paneli, açılış grubu ve oyun aynen kalır; pafta yok (iki ayar turu yetmezse ChatGPT). Kod/tablo/sınama EVREN, eksen keşfi +
+  ekran görüntüsüyle açı ayarı + denetim Claude, gözden geçirme NVIDIA ("SORUN YOK").
+- `www/poz-tablo.js` (yeni): `POZ_TABLO` (12 avcı; eklem açıları XYZ, `don` gövde dönüşü, `silah` {aci, yan} karakter çerçevesinde,
+  `can` [eklem, eksen, genlik ≤ 0,06, periyot 3–5 sn]), `pozCanlilik` (tohumsuz sinüs, `Math.random` yok, az harekette 0). Kinkin kendi idle
+  klibi + `ek` eklemleri. Pozlar: kinkin tabanca yukarı hazır duruş; veryi çekiç omuzda sol el belde; kornet asa yana-yukarı, sol kol havada;
+  mark arbalet omuzda iki elle, baş yana; kent (Kenit) kollar kavuşuk yan duruş, hançer omuz arkasında; ponko şapka selamı, tabanca aşağı;
+  gul (Güllu) yay önünde çapraz, sol el belde, çene havada; rani sapan omuzda + el sallama; beti lolipop havada, bir ayak kalkık; fanatik
+  kung-fu duruşu; silsen bayrak yanda dik, el göğüste; sercin kollar kanat gibi açık. Üç kostüm aynı pozu kullanır.
+- `uc-avci.js`: `canlandir` başında `poz = o.poz && onizleme && POZ_TABLO[charKey]`; pozda nişan/geri tepme/tekme/sevinç yok; klipsizde
+  `pozSifirla` + tablo eklemleri, klipte idle klip (`_klipO`, paylaşılan tek nesne) + `ek`; canlılık; iki bilek kutusuyla yere oturtma;
+  `rig.pozKirli`. Poz OLMAYAN çağrıda `pozKirli` ise `pozSifirla` (bütün eklem açıları 0, `pozKalca0`, bacak `position.y = bacakY0`,
+  `silahGrup.rotation` 0, `govde.scale.y` 1, `kok.position.y` 0) — iskeletler oyunla paylaşıldığı için sızıntı yok. Silah pozda bütün
+  silahlarda `silahDunyaYonu(aci, yan)` (Claude düzeltmesi: el açılı GLB silahları da). `ciz()`: önizleme kimliğinde `ozel: "poz"` →
+  `canlandir`'a `poz: true`, `ozel` temizlenir (pozAl/önbellek anahtarına gitmez). `api.pozOlc` (sınama kancası), `api.pozTablo`.
+  Claude düzeltmeleri (EVREN çıktısına): `pozKalca0` ilk pozdan önce kaydı, bacak yüksekliği sıfırlama, `animAzHareket` tercihi.
+- `gorsel.js`: `canliOnizleme` `opts.poz` → `drawCharacter` 15. argüman `ozel3d = "poz"`. `game.js`: yalnız karakter kartı satırı `poz: true`.
+- Açılar 3 turda Playwright panosuyla ayarlandı (scratchpad `poz1/pano.mjs`, `pano-*.png`; önce/sonra `POZ1-once-sonra.png`,
+  `POZ1-kostumler.png` kullanıcıya gönderildi); 36 görünüm (12 × 3 kostüm) denetlendi.
+- Sınama `test/poz1.test.mjs` 11/11: tablo biçimi, klipsiz her çift ≥ 2 kanalda ≥ 0,35 rad farklı, canlılık belirlenimci; tarayıcıda her avcı
+  için poz ≠ önce ve sonra = önce (ısınmadan sonra, sızıntı yok), ayak altı |y| < 1,5, Karakterler ekranı hatasız, kaynak denetimi.
+  Gerileme: karakter-ekrani 24/24, onizleme-silah 5/5, zengin-anim 15/15, gorsel3d 5/5, men4 73/73, avci-glb, vsl2, gul2, kar3, slh1 30,
+  slh2 42, nml1 29, cam1 22/22, bss1 12/12 geçti; bilinen düşüşler: uc-avci UC7b (141/2, yük altında oynak, HEAD'de de; ısınma 40 sn'de
+  bitmedi), gorsel 45/1 `pr-market-AF` (MRK2'den beri).
+- Açık soru (kullanıcıda): detay paneli de pozlu olsun mu (şimdi nişanda kalıyor). Web gönderimi kullanıcının "Gönder"iyle; Play SRV
+  oturumunun toplu AAB'siyle.
+- EFR1 (süper atış efor sesleri, sürüyor): EVREN 24 istem (12 avcı × kısa 0,5 sn / büyük 1,0 sn, `scratchpad efr1/istemler.json`; K08
+  istemlerinde "hıp" → "hup" düzeltmesi sayfada yapıldı, dosyada yapılacak); ElevenLabs'te pilot K01 + K08 kısa/büyük 16 aday sayfa belleğinde.
+  Diske alma Chrome 158'in Yerel Ağ Erişimi iznini bekliyor (alıcı 127.0.0.1:8765; Claude izni veremez) ya da "Kaydet ile" yol; karar
+  kullanıcıda. Fable eleme ölçütleri ve oyun bağlantısı kararları `scratchpad efr1/` ve önceki oturum dökümünde.
+
 ## 9-10 Aralık 2026 gece (yerel, 1. bilgisayar) — SRV15 + SRV16 (S4): boss sunucuda, hibrit oyuncu canı (protokol 8, `?sunucu=`, KAPALI)
 
 - Kullanıcı kararları (9 Ara): "1 a 2 a 3 b 4 b 5 b 6 yapılsın" → (1) oyuncu canı hibrit, (2) ölümü sunucu 0,6 sn pencereden sonra

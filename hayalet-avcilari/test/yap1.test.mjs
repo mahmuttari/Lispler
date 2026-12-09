@@ -392,6 +392,8 @@ try {
     });
 
     // ---------- 8. Tablosu boşaltılmış ülke ve klasik 12 bölüm: bu işten önceki kayıtla birebir ----------
+    // ZTK1 (9 Aralık 2026): arena girişine 3B tak kondu; takın zemin izine düşen nesneler yerleşmiyor. Kayıt yalnız HEAD'den farklı çıkan
+    // 14 harita için güncellendi (değişen her nesne takın ≤ 240 px yakınında; HEAD imzaları eski kayıtla 63/63 uyuşuyordu).
     const simdi = await p.evaluate(() => {
       const eski = {}, out = {};
       for (const kod of Object.keys(YAPILAR)) { eski[kod] = YAPILAR[kod]; YAPILAR[kod] = []; }

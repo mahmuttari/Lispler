@@ -57,6 +57,7 @@ try {
     for (let n = 1; n <= 6; n++) for (const s of ['nehir', 'kopru-acik', 'kopru-kapali', 'arena', 'tabela', 'bayrak']) if (!gorsel(`yol${n}-${s}`)) return false;
     for (const a of aileler) for (const s of ['kopru-acik', 'kopru-kapali', 'arena']) if (!gorsel(`yolA-${a}-${s}`)) return false;
     for (const s of ['baslangic', 'kopru', 'kilit', 'boss', 'hayalet']) if (!gorsel(`yol-cubuk-${s}`)) return false;
+    if (!gorsel('tak-arka') || !gorsel('tak-on')) return false; // ZTK1
     return !!gorsel('yol-nehir-ortak') && !!gorsel('tema1-su') && !!gorsel('tema2-su') && !!gorsel('kopru-acik') && !!gorsel('kopru-kapali');
   }, { aileler: AILELER }, { timeout: 90000 });
 
@@ -169,14 +170,16 @@ try {
       for (const s of ['kopru-acik', 'kopru-kapali', 'arena', 'tabela', 'bayrak']) assert.ok(p.includes(`yol${n}-${s}`), `tema ${n} ${s}: ${p}`);
     }
   });
-  sina('normal oyun tema 4-6: tema köprüsü/arenası/tabelası/bayrağı resimden, genel köprü çizilmez', () => {
+  sina('normal oyun tema 4-6: tema köprüsü/tabelası/bayrağı resimden, arena girişi ZTK1 takı, genel köprü çizilmez', () => {
     for (const c of normal.cizim) {
       const n = c.n;
       assert.ok(c.kapali.srcs.some((s) => s.includes(`yol${n}-kopru-kapali`)), `kapalı ${n}: ${c.kapali.srcs}`);
       assert.ok(!c.kapali.srcs.some((s) => s.endsWith('/kopru-kapali.webp')), `genel kapalı ${n}`);
       assert.ok(c.acik.srcs.some((s) => s.includes(`yol${n}-kopru-acik`)), `açık ${n}: ${c.acik.srcs}`);
       assert.ok(!c.acik.srcs.some((s) => s.endsWith('/kopru-acik.webp')), `genel açık ${n}`);
-      assert.ok(c.arena.srcs.some((s) => s.includes(`yol${n}-arena`)), `arena ${n}: ${c.arena.srcs}`);
+      // ZTK1 (9 Aralık 2026): arena girişi tema resmi yerine ortak 3B taş tak (tak-arka + tak-on); yol<n>-arena çizilmez
+      assert.ok(c.arena.srcs.some((s) => s.includes('tak-arka')) && c.arena.srcs.some((s) => s.includes('tak-on')), `arena ${n}: ${c.arena.srcs}`);
+      assert.ok(!c.arena.srcs.some((s) => s.includes(`yol${n}-arena`)), `eski arena ${n}: ${c.arena.srcs}`);
       assert.ok(c.tabela.srcs.some((s) => s.includes(`yol${n}-tabela`)), `tabela ${n}: ${c.tabela.srcs}`);
       assert.ok(c.bayrak.srcs.some((s) => s.includes(`yol${n}-bayrak`)), `bayrak ${n}: ${c.bayrak.srcs}`);
     }
@@ -215,12 +218,13 @@ try {
       assert.equal(p.nehir, null, p.aile);
     }
   });
-  sina('Dünya Turu: kapalı/açık köprü ve arena aile resminden, yol<n>-* çizilmez', () => {
+  sina('Dünya Turu: kapalı/açık köprü aile resminden, arena girişi ZTK1 takı, yol<n>-* çizilmez', () => {
     for (const p of tur.iller) {
       const a = p.aile;
       assert.ok(p.cKapali.srcs.some((s) => s.includes(`yolA-${a}-kopru-kapali`)), `${a} kapalı: ${p.cKapali.srcs}`);
       assert.ok(p.cAcik.srcs.some((s) => s.includes(`yolA-${a}-kopru-acik`)), `${a} açık: ${p.cAcik.srcs}`);
-      assert.ok(p.cArena.srcs.some((s) => s.includes(`yolA-${a}-arena`)), `${a} arena: ${p.cArena.srcs}`);
+      assert.ok(p.cArena.srcs.some((s) => s.includes('tak-arka')) && p.cArena.srcs.some((s) => s.includes('tak-on')), `${a} arena: ${p.cArena.srcs}`);
+      assert.ok(!p.cArena.srcs.some((s) => s.includes(`yolA-${a}-arena`)), `${a} eski arena: ${p.cArena.srcs}`);
       for (const c of [p.cKapali, p.cAcik, p.cArena]) assert.ok(!c.srcs.some((s) => /\/yol\d-/.test(s)), `${a} tema resmi: ${c.srcs}`);
     }
   });

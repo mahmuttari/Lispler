@@ -1,6 +1,7 @@
-🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.
-🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz "Host bekleniyor" uyarısı gitti.
-🔊 Her silahın atışı tek ses, yalnız tonu değişir; altın ve vuruş sesleri yenilendi.
-⚡ Menü ve bölüm geçişlerinde donmalar azaldı.
-☄️ Yuvarlanan top ve büyü topu ışıltılı kuyrukla uçar.
-🐢 Takılma olursa ⏸ menüsünde "Az önce takıldı"ya bas, düzeltelim.
+🍳 Yeni efsane eşya Tava: timsaha yaklaşınca sallanır, timsah viyaklayıp kaçar, 10 altın düşürür.
+🏪 Marketler artık ülkenin kendi binalarıyla.
+↩️ Geri düğmeleri her ekranda sol üstte.
+🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun.
+🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı.
+🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez.
+🔊 Altın ve zırh sesleri daha yumuşak.

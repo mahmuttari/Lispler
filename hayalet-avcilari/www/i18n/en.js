@@ -1838,6 +1838,9 @@ I18N.en = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Smooth lava, fire and water; lively creatures, new sounds.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Move and resize buttons: right- and left-hand presets.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 New country music, menu buttons and a title poster.",
+  // 3.30.0 sürüm notu
+  "🏪 Marketler artık ülkenin kendi binalarıyla.": "🏪 Shops now use each country's own buildings.",
+  "🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun.": "🛡️ When the shield totem absorbs a hit, you are briefly invulnerable.",
   // 3.29.0 sürüm notu
   "🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.": "🛒 Every 3 levels, a shop on the map: buy power-ups, ammo and weapons.",
   "🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti.": "🌐 Smoother level changes online; no more false \"waiting for host\" warning.",
@@ -1945,4 +1948,19 @@ I18N.en = {
   "🛒 Market — bu oyunda topladığın para da sayılır": "🛒 Shop — coins collected this game count too",
   "Çevrimiçi oyun durmaz; markette hayaletler sana dokunamaz.": "The online game keeps going; ghosts can't touch you in the shop.",
   "▶ Oyuna dön": "▶ Back to game",
+  // TAV1: tava
+  "🍳 Tava": "🍳 Frying Pan",
+  "Timsaha yaklaşınca avcın tavayı kendisi sallar: timsah viyaklayıp suya kaçar, 10 altın düşürür. Yalnız timsaha işler.": "When you get close to the crocodile, your hunter swings the pan by itself: the crocodile squeals and runs to the water, dropping 10 coins. Works only on the crocodile.",
+  "🍳 Bonk!": "🍳 Bonk!",
+  "Zaten sende": "You already have it",
+  "🍳 Süreli tava: {sn} sn": "🍳 Timed pan: {sn} sec",
+  "🍳 Süreli tava bitti": "🍳 Timed pan is over",
+  "Süreli tava": "Timed pan",
+  // 3.30.0 sürüm notu (9 Aralık)
+  "🍳 Yeni efsane eşya Tava: timsaha yaklaşınca sallanır, timsah viyaklayıp kaçar, 10 altın düşürür.": "🍳 New legendary item Frying Pan: the hunter swings it at the crocodile, which squeaks and flees, dropping 10 coins.",
+  "🏛️ Boss arenasının girişinde yeni taş tak: ortasından geçilir.": "🏛️ New stone arch at the boss arena entrance: walk right through the middle.",
+  "↩️ Geri düğmeleri her ekranda sol üstte.": "↩️ Back buttons sit in the top left on every screen.",
+  "🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı.": "🗺️ The map no longer suddenly refreshes; rivers and lava run smooth on weak tablets.",
+  "🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez.": "🌐 Online: you can hear the other player's shots, and nobody appears above the water.",
+  "🔊 Altın ve zırh sesleri daha yumuşak.": "🔊 Coin and armor sounds are softer.",
 };

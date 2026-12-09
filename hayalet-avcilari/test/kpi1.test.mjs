@@ -38,7 +38,7 @@ try {
   await p.waitForFunction(() => typeof startGame === 'function' && typeof yolculukArenaKapiKutu === 'function' &&
     typeof yolculukGecitEgri === 'function' && typeof yolculukKopruKutu === 'function' &&
     typeof yolculukYuruyebilir === 'function' && typeof yolculukYolVarMi === 'function' && typeof render === 'function');
-  await p.waitForFunction(() => !!gorsel('yol1-arena') && !!gorsel('yol1-kopru-acik'), null, { timeout: 90000 });
+  await p.waitForFunction(() => !!gorsel('yol1-arena') && !!gorsel('yol1-kopru-acik') && !!gorsel('tak-arka') && !!gorsel('tak-on'), null, { timeout: 90000 });
 
   await p.evaluate(() => {
     window.__kur = (level = 1, tur = null) => {
@@ -152,39 +152,58 @@ try {
     assert.deepEqual(resimsiz.k2, resimsiz.k1);
   });
 
-  // (c) çizim: arka/ön geçişleri ve döndürme yok
+  // (c) çizim: takın arka/ön kareleri ZEM3A geçişleriyle; eski arena kapısı resmi hiç çizilmez
   const ciz = await p.evaluate(() => {
     __kur(1);
-    const d = game._yolculukDuzen, k = yolculukArenaKapiKutu(d);
+    const d = game._yolculukDuzen, t = yolculukTakYer(d);
     const g = d.zones[d.zones.length - 1].gate;
     const arenaK = yolculukTemaParca('arena');
-    game.camera = { x: k.x - 200, y: k.y - 200 }; game.W = 2400; game.H = 2400;
+    game.camera = { x: t.x - 200, y: t.y - 200 }; game.W = 2400; game.H = 2400;
     const ciz = (kip) => __cizKutu((x) => yolculukTemaParcalariCiz(x, kip));
     const q = (px, py) => {
       game.player.x = px; game.player.y = py;
       const arka = ciz('arka'), on = ciz('on');
-      const bul = (r) => r.kayit.filter((s) => s.src.includes(arenaK));
-      return { arka: bul(arka), on: bul(on), rotA: arka.rot.length, rotO: on.rot.length };
+      const bul = (r, anahtar) => r.kayit.filter((s) => s.src.includes(anahtar));
+      const eski = (r) => r.kayit.filter((s) => s.src.includes(arenaK));
+      return {
+        arkaA: bul(arka, 'tak-arka'), arkaO: bul(arka, 'tak-on'),
+        onA: bul(on, 'tak-arka'), onO: bul(on, 'tak-on'),
+        eskiA: eski(arka), eskiO: eski(on),
+        rotA: arka.rot.length, rotO: on.rot.length,
+      };
     };
-    return { arenaK, k, cy: g.cy, ic: q(k.cx, g.cy), on: q(k.cx, g.cy - 60), uzak: q(k.cx + 600, g.cy) };
+    return { arenaK, t, cy: g.cy, ic: q(t.cx, g.cy), kuzey: q(t.cx, g.cy - 130), uzak: q(t.cx + 600, g.cy) };
   });
-  const icinde = (r, k) => r.dx >= k.x - 1e-6 && r.dy >= k.y - 1e-6 && r.dx + r.dw <= k.x + k.w + 1e-6 && r.dy + r.dh <= k.y + k.h + 1e-6;
-  sina('(c) oyuncu koridordayken kapı arkada bir kez, önde değil', () => {
-    assert.ok(ciz.ic.arka.length === 1, `arka ${ciz.ic.arka.length}`);
-    assert.ok(ciz.ic.on.length === 0, `on ${ciz.ic.on.length}`);
-    assert.ok(icinde(ciz.ic.arka[0], ciz.k), 'resim kapı kutusunun dışında');
+  const ayniKutu = (r, t) => Math.abs(r.dx - t.x) <= 1e-6 && Math.abs(r.dy - t.y) <= 1e-6 && Math.abs(r.dw - 258) <= 1e-6 && Math.abs(r.dh - 360) <= 1e-6;
+  sina('(c) oyuncu takın içindeyken tak-arka arkada 1, önde 0; tak-on arkada 0, önde 1', () => {
+    assert.equal(ciz.ic.arkaA.length, 1, `arka tak-arka ${ciz.ic.arkaA.length}`);
+    assert.equal(ciz.ic.onA.length, 0, `on tak-arka ${ciz.ic.onA.length}`);
+    assert.equal(ciz.ic.arkaO.length, 0, `arka tak-on ${ciz.ic.arkaO.length}`);
+    assert.equal(ciz.ic.onO.length, 1, `on tak-on ${ciz.ic.onO.length}`);
+    assert.ok(ayniKutu(ciz.ic.arkaA[0], ciz.t), 'tak-arka dikdörtgeni t.x,t.y,258,360 değil');
+    assert.ok(ayniKutu(ciz.ic.onO[0], ciz.t), 'tak-on dikdörtgeni t.x,t.y,258,360 değil');
     assert.equal(ciz.ic.rotA + ciz.ic.rotO, 0);
+    assert.equal(ciz.ic.eskiA.length + ciz.ic.eskiO.length, 0, 'eski arena kapısı çizildi');
   });
-  sina('(c) oyuncu kapının kuzeyindeyken kapı önde bir kez, arkada değil', () => {
-    assert.ok(ciz.on.arka.length === 0, `arka ${ciz.on.arka.length}`);
-    assert.ok(ciz.on.on.length === 1, `on ${ciz.on.on.length}`);
-    assert.ok(icinde(ciz.on.on[0], ciz.k), 'resim kapı kutusunun dışında');
-    assert.equal(ciz.on.rotA + ciz.on.rotO, 0);
+  sina('(c) oyuncu takın kuzeyindeyken iki kare de önde 1, arkada 0', () => {
+    assert.equal(ciz.kuzey.arkaA.length, 0, `arka tak-arka ${ciz.kuzey.arkaA.length}`);
+    assert.equal(ciz.kuzey.arkaO.length, 0, `arka tak-on ${ciz.kuzey.arkaO.length}`);
+    assert.equal(ciz.kuzey.onA.length, 1, `on tak-arka ${ciz.kuzey.onA.length}`);
+    assert.equal(ciz.kuzey.onO.length, 1, `on tak-on ${ciz.kuzey.onO.length}`);
+    assert.ok(ayniKutu(ciz.kuzey.onA[0], ciz.t), 'tak-arka dikdörtgeni t.x,t.y,258,360 değil');
+    assert.ok(ayniKutu(ciz.kuzey.onO[0], ciz.t), 'tak-on dikdörtgeni t.x,t.y,258,360 değil');
+    assert.equal(ciz.kuzey.rotA + ciz.kuzey.rotO, 0);
+    assert.equal(ciz.kuzey.eskiA.length + ciz.kuzey.eskiO.length, 0, 'eski arena kapısı çizildi');
   });
-  sina('(c) oyuncu 600 px uzaktayken kapı yalnız arkada', () => {
-    assert.ok(ciz.uzak.arka.length === 1, `arka ${ciz.uzak.arka.length}`);
-    assert.ok(ciz.uzak.on.length === 0, `on ${ciz.uzak.on.length}`);
+  sina('(c) oyuncu 600 px uzaktayken iki kare de arkada 1, önde 0', () => {
+    assert.equal(ciz.uzak.arkaA.length, 1, `arka tak-arka ${ciz.uzak.arkaA.length}`);
+    assert.equal(ciz.uzak.arkaO.length, 1, `arka tak-on ${ciz.uzak.arkaO.length}`);
+    assert.equal(ciz.uzak.onA.length, 0, `on tak-arka ${ciz.uzak.onA.length}`);
+    assert.equal(ciz.uzak.onO.length, 0, `on tak-on ${ciz.uzak.onO.length}`);
+    assert.ok(ayniKutu(ciz.uzak.arkaA[0], ciz.t), 'tak-arka dikdörtgeni t.x,t.y,258,360 değil');
+    assert.ok(ayniKutu(ciz.uzak.arkaO[0], ciz.t), 'tak-on dikdörtgeni t.x,t.y,258,360 değil');
     assert.equal(ciz.uzak.rotA + ciz.uzak.rotO, 0);
+    assert.equal(ciz.uzak.eskiA.length + ciz.uzak.eskiO.length, 0, 'eski arena kapısı çizildi');
   });
 
   // (d) yürünebilirlik ve gerçek hareket
@@ -247,8 +266,12 @@ try {
     game.player.x = k.cx; game.player.y = g.cy; game.player.invuln = 1e9;
     game.camera = { x: k.cx - game.W / 2, y: k.cy - game.H / 2 };
     __isit();
-    window.__kapiYok = true; const kapisiz = __olc(render); window.__kapiYok = false;
-    const kapida = __olc(render);
+    // ZTK1: ısınmadan sonraki ilk ölçüm hep hızlı çıkıyor (kapı çizilse de çizilmese de; HEAD'de de aynı): atılır,
+    // kapısız/kapılı sırayla ikişer kez ölçülüp toplanır
+    __olc(render);
+    const kapisizOlc = () => { window.__kapiYok = true; const v = __olc(render); window.__kapiYok = false; return v; };
+    const kapisiz1 = kapisizOlc(), kapida1 = __olc(render), kapisiz2 = kapisizOlc(), kapida2 = __olc(render);
+    const kapisiz = (kapisiz1 + kapisiz2) / 2, kapida = (kapida1 + kapida2) / 2;
     game.camera = { x: k.cx - 1500 - game.W / 2, y: k.cy - game.H / 2 };
     __isit();
     const solda = __olc(render);

@@ -21,6 +21,7 @@
     bombaDus: 120, hAtis: 70, bossAtis: 90, firlat: 80, buyu: 80, yuvarlan: 150, fitil: 150,
     damage: 80, gem: 40, emerald: 60, heart: 100, guc: 150, buz: 150, simsek: 120, kasirga: 400, roket: 120, sifa: 150, gorunmez: 150,
     yildiz: 50, su: 70, kopru: 150, timsahCik: 150, timsahIsir: 100, gok: 500,
+    tavaVur: 150, timsahViyak: 200,
     superEnerji: 150, superYildirim: 250, superYay: 150, superOk: 250, superKristal: 150, superKristalYagmur: 250, superSekme: 150, superSekmeBuyuk: 250, superSok: 150, superSokBuyuk: 250, superPatla: 150, superPatlaBuyuk: 250 };  // SFX4: yeni çok sürümlü efektler için de ara  // efekt başına en az ara (ms); SFX3: kalabalıkta aynı ses üst üste binmesin
   const MAKS_AYNI = { fire: 5, fireBaloncuk: 5, fireLazer: 5, fireYesil: 5, firePompali: 5, fireBazuka: 6, fireKinkin: 5, fireVeryi: 5, fireKornet: 5, fireMark: 5, fireKent: 5, firePonko: 5, fireGul: 5, fireRani: 5, fireBeti: 5, fireFanatik: 5, fireSilsen: 5, fireSercin: 5, fireYildiz: 5, fireEjder: 5, fireGokkusagi: 5, bombaDus: 3, bomba: 4, simsek: 3, buz: 3, roket: 4, guc: 3, kasirga: 2, gok: 2, sifa: 2, gorunmez: 2, kalkanVurus1: 2, kalkanVurus2: 2, kalkanVurus3: 2, kalkanVurus4: 2, kalkanKirilma: 2, atisIsik: 3, atisSu: 3, isinUv: 2, isinEmme: 2, atisPlazma: 3, atisKure: 3, atisBalon: 3, yumrukVurus: 2, timsahCik: 2, kopru: 2, su: 4, gem: 6, emerald: 4, heart: 3, yildiz: 5, damage: 3 };              // SFX3: aynı efektten aynı anda en çok (düşüş ıslığı 3)
   // SFX3: perde (playbackRate) aralıkları: kalın ↔ ince. Aralık, çağrıda ikinci bağımsız değişkenle ([en, en]) değiştirilebilir.
@@ -36,7 +37,8 @@
     damage: [0.9, 1.1], zirh: [0.94, 1.06], zirhDus: [0.94, 1.06], /* ZRH1: zırh tek kayıt, ton ±1 yarım ton */ kalkanVurus1: [0.94, 1.06], kalkanVurus2: [0.94, 1.06], kalkanVurus3: [0.94, 1.06], kalkanVurus4: [0.94, 1.06], kalkanKirilma: [0.95, 1.05], timsahIsir: [0.9, 1.1],
     gem: [0.95, 1.05], emerald: [0.95, 1.05], heart: [0.95, 1.05], yildiz: [0.95, 1.05],
     simsek: [0.85, 1.15], kasirga: [0.85, 1.15], buz: [0.85, 1.15], roket: [0.85, 1.15], gok: [0.85, 1.15],
-    guc: [0.9, 1.1], sifa: [0.93, 1.07], gorunmez: [0.93, 1.07], su: [0.9, 1.1], kopru: [0.9, 1.1], timsahCik: [0.9, 1.1] };
+    guc: [0.9, 1.1], sifa: [0.93, 1.07], gorunmez: [0.93, 1.07], su: [0.9, 1.1], kopru: [0.9, 1.1], timsahCik: [0.9, 1.1],
+    tavaVur: [0.92, 1.08], timsahViyak: [0.9, 1.12] };
   // SLS3: tek sürüme inen atışlarda perde aralığı tanımsız olanlar (varsayılan ±%3 çeşitlilik vermezdi)
   Object.assign(PERDE, { aracAtis: [0.92, 1.08], tankTop: [0.92, 1.08], superYay: [0.9, 1.1], superOk: [0.9, 1.1], superSekme: [0.9, 1.1],
     superSok: [0.9, 1.1], superPatla: [0.9, 1.1] });
@@ -410,6 +412,18 @@
     gurultu(b, { filtre: "highpass", ff: 3000, sure: 0.03, gain: 0.10 });
   });
 
+  tanim("tavaVur", 0.22, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 240, f1: 150, sure: 0.18, gain: 0.32 });
+    nota(b, { tur: "triangle", f0: 700, sure: 0.12, gain: 0.08 });
+    nota(b, { tur: "triangle", f0: 1050, sure: 0.12, gain: 0.05 });
+    gurultu(b, { filtre: "highpass", ff: 2500, sure: 0.015, gain: 0.12 });
+  });
+
+  tanim("timsahViyak", 0.45, "sfx", (b) => {
+    nota(b, { tur: "square", f0: 520, f1: 900, sure: 0.18, gain: 0.18, filtre: "lowpass", ff: 2200, q: 0.7, boz: 0.3 });
+    nota(b, { tur: "sawtooth", f0: 900, f1: 380, sure: 0.25, gain: 0.16, t0: 0.18, filtre: "lowpass", ff: 2200, q: 0.7, boz: 0.3 });
+  });
+
   tanim("yildiz", 0.40, "sfx", (b) => {
     [1600, 2000, 2400, 3000].forEach((f, i) => {
       nota(b, { tur: "triangle", f0: f, sure: 0.16, gain: 0.10, t0: i * 0.05 });
@@ -601,6 +615,7 @@
     guc: 0.60, bomba: 0.75, buz: 0.60, simsek: 0.65, kasirga: 0.60,
     roket: 0.65, sifa: 0.50, gorunmez: 0.50, gok: 0.80, su: 0.50,
     kopru: 0.55, timsahCik: 0.55, timsahIsir: 0.65, yildiz: 0.55,
+    tavaVur: 0.70, timsahViyak: 0.60,
     firlat: 0.55, buyu: 0.55, yuvarlan: 0.60, fitil: 0.85, // ATS1 (fitil dosyası sessiz kayıtlı: yüksek hacim)
     bombaDus: 0.60, hAtis: 0.50, bossAtis: 0.65, // SFX3
     superEnerji: 0.60, superYildirim: 0.80, superYay: 0.60, superOk: 0.80, superKristal: 0.60, superKristalYagmur: 0.80, // SLH3 süper atış (kademe 3 daha gür)
@@ -618,6 +633,7 @@
     b: { toast: 2, emerald: 10, buy: 2, fireBazuka: 10, roket: 10, zirh: 12, zirhDus: 10, kalkanVurus1: 10, kalkanVurus2: 10, kalkanVurus3: 10, kalkanVurus4: 10, kalkanKirilma: 10, firlat: 10, buyu: 10, yuvarlan: 10, fitil: 10, bossAtis: 10, tankTop: 12, tankPatlama: 12 }, // SFX3: atış sesleri 10'ar sürüm; ZIR2: zırh vuruşu 12
     c: { boss: 1, bossDie: 1, unlock: 1, heart: 10, levelUp: 1, win: 1, lose: 1, guc: 10, kasirga: 10, sifa: 10, gorunmez: 10,
          gok: 10, su: 10, kopru: 10, timsahCik: 10, timsahIsir: 10, yildiz: 10,
+         tavaVur: 1, // TAV-S1: ElevenLabs tek kayıt; çeşitlilik perdeden (PERDE tavaVur)
          superEnerji: 10, superYildirim: 10, superYay: 10, superOk: 10, superKristal: 10, superKristalYagmur: 10, superSekme: 10, superSekmeBuyuk: 10,
          superSok: 10, superSokBuyuk: 10, superPatla: 10, superPatlaBuyuk: 10, // SES6: süper atışlar da 10 sürüm
          aracRolanti: 1, aracYuru: 1, aracPalet: 1, aracPaletB: 1, aracAtis: 10, aracVurus: 10, aracAlarm: 1, aracBin: 1, aracIn: 1, aracInfilak: 6 }, // ARC1: tank (rölanti/yürüyüş döngüleri arac.js'te çalar); seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm

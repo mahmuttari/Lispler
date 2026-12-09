@@ -1838,6 +1838,9 @@ I18N.zh = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 流动的熔岩、火焰和水；生动的小动物、精致烟花、全新音效。",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 按钮可拖动和缩放：右手与左手预设。",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 焕新的各国音乐、新菜单按钮和开场海报。",
+  // 3.30.0 sürüm notu
+  "🏪 Marketler artık ülkenin kendi binalarıyla.": "🏪 商店现在使用各国自己的建筑。",
+  "🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun.": "🛡️ 护盾图腾吸收一次攻击后，你会短暂无敌。",
   // 3.29.0 sürüm notu
   "🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.": "🛒 每 3 关地图上有商店：购买强化、弹药和武器。",
   "🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti.": "🌐 联机换关更流畅；不再误报“等待房主”。",
@@ -1945,4 +1948,19 @@ I18N.zh = {
   "🛒 Market — bu oyunda topladığın para da sayılır": "🛒 商店——本局收集的金币也可使用",
   "Çevrimiçi oyun durmaz; markette hayaletler sana dokunamaz.": "在线游戏不会暂停；在商店里幽灵碰不到你。",
   "▶ Oyuna dön": "▶ 返回游戏",
+  // TAV1: tava
+  "🍳 Tava": "🍳 平底锅",
+  "Timsaha yaklaşınca avcın tavayı kendisi sallar: timsah viyaklayıp suya kaçar, 10 altın düşürür. Yalnız timsaha işler.": "靠近鳄鱼时，你的猎人会自动挥动平底锅：鳄鱼尖叫着逃回水里，并掉下 10 枚金币。只对鳄鱼有效。",
+  "🍳 Bonk!": "🍳 砰！",
+  "Zaten sende": "你已经有了",
+  "🍳 Süreli tava: {sn} sn": "🍳 限时平底锅：{sn} 秒",
+  "🍳 Süreli tava bitti": "🍳 限时平底锅结束了",
+  "Süreli tava": "限时平底锅",
+  // 3.30.0 sürüm notu (9 Aralık)
+  "🍳 Yeni efsane eşya Tava: timsaha yaklaşınca sallanır, timsah viyaklayıp kaçar, 10 altın düşürür.": "🍳 新传说物品平底锅：猎人挥动平底锅击打鳄鱼，鳄鱼尖叫逃走，掉落10枚金币。",
+  "🏛️ Boss arenasının girişinde yeni taş tak: ortasından geçilir.": "🏛️ 首领竞技场入口新增石拱门：从中间穿过即可。",
+  "↩️ Geri düğmeleri her ekranda sol üstte.": "↩️ 返回按钮在每个界面都固定在左上角。",
+  "🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı.": "🗺️ 地图不再突然刷新；性能较弱的平板上，河流和岩浆更流畅。",
+  "🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez.": "🌐 联机：能听到其他玩家的射击声，没有人会浮在水面上。",
+  "🔊 Altın ve zırh sesleri daha yumuşak.": "🔊 金币和护甲的声音更轻柔。",
 };

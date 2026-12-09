@@ -218,6 +218,13 @@ S = {
  'kopru': ('c', [(1.0, 0.75, 'a wooden bridge creaking and sliding into place, short creak and thump')]),
  'timsahCik': ('c', [(1.0, 0.75, 'a cartoon crocodile rising out of the water, splash and a low gurgle')]),
  'timsahIsir': ('c', [(0.6, 0.35, 'a cartoon crocodile snapping jaws chomp, quick snap')]),
+ # TAV1 (9 Aralık 2026): tava; timsahViyak için anahtar gelince `python araclar/sfx_oyun.py timsahViyak` (test/sfx2 KAYIT_BEKLEYEN'den çıkar)
+ # TAV-S1 (9 Aralık 2026, kullanıcı: "tava vuruş seslerini elevenlabs dan üret daha doğrusu bir ses üretip onunla türet"): tek kayıt.
+ # ElevenLabs sitesinde üretildi (SFX v3, 1,0 sn, istem etkisi %55; bu bilgisayarda anahtar yok), 4 adaydan #4 seçildi: 2 kHz üstü enerji
+ # %1'in altında, 300 Hz–2 kHz gövdesi en dolgun olan (telefon hoparlöründe duyulur). Çeşitlilik oyunda perdeyle türetilir (PERDE tavaVur).
+ # Satır kaydı belgeler; betik yeniden üretirse API istemine ORTAK eki de eklenir.
+ 'tavaVur': ('c', [(1.0, 0.45, 'a single comedic cartoon cast-iron frying pan bonk on a head, deep hollow dull thunk with a short low muffled ring, warm and round, no high-pitched ringing, no screech, no voice, no music, short clean hit for a cute kids game')]),
+ 'timsahViyak': ('c', [(0.8, 0.55, 'a cartoon crocodile squeaky yelp, funny whiny squeal as it flees, not scary')]),
  'yildiz': ('c', [(0.8, 0.60, 'a magical star collected, bright twinkling sparkle sweep, warm and mid pitched, not shrill')]),
  # SLH3 (3 Aralık 2026): süper atış sesleri, 12 FARKLI efekt (tek sürüm; www/super-atis.js). Kademe 3 sesleri daha güçlü: yanında '...Buyuk' ikizi var.
  'superEnerji': ('c', [(1.0, 0.8, 'a crackling electric energy arc zap, bright chain lightning jump, powerful toy blaster special shot')]),

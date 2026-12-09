@@ -26,7 +26,7 @@ const BEKLENEN = {
   damage: 0.30, pickup: 0.15, gem: 0.35, emerald: 0.40, buy: 0.30, unlock: 0.60, heart: 0.60,
   levelUp: 0.90, win: 1.60, lose: 1.40, guc: 0.70, bomba: 0.90, buz: 0.70, simsek: 0.50,
   kasirga: 1.50, roket: 0.80, sifa: 0.60, gorunmez: 0.60, gok: 1.80, su: 0.35, kopru: 0.40,
-  timsahCik: 0.40, timsahIsir: 0.20, yildiz: 0.40,
+  timsahCik: 0.40, timsahIsir: 0.20, yildiz: 0.40, tavaVur: 0.22, timsahViyak: 0.45,
   firlat: 0.35, buyu: 0.50, yuvarlan: 0.35, fitil: 0.35, // ATS1
   bombaDus: 0.60, hAtis: 0.25, bossAtis: 0.35, // SFX3
   superEnerji: 0.30, superYildirim: 0.50, superYay: 0.30, superOk: 0.50, superKristal: 0.35, superKristalYagmur: 0.55, superSekme: 0.25, superSekmeBuyuk: 0.45, // SLH3

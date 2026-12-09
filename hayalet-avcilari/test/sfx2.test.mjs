@@ -29,10 +29,14 @@ const kayit = JSON.parse(fs.readFileSync(path.join(KOK, 'araclar', 'sfx-oyun-kay
 const kaynak = fs.readFileSync(path.join(WWW, 'ses-sentez.js'), 'utf8');
 // Kaybetme müziği (Suno, 3 Aralık 2026: "Kaybetme müziğini değiştir. Daha düzgün bir şey."): kısa bir ezgi, efekt değil; 5-9 sn ve 120 KB'a kadar
 const MUZIK_SES = { lose: { sure: 9.0, bayt: 120 * 1024 } };
+// TAV1 (9 Aralık 2026): tava sesleri şimdilik yalnız sentez; ElevenLabs anahtarı bu makinede yok (istemler araclar/sfx_oyun.py S tablosunda).
+// Kayıt üretilince buradan çıkarılır (aşağıdaki sınama, kaydı olan bir adın bu listede kalmasına izin vermez).
+const KAYIT_BEKLEYEN = new Set(['timsahViyak']); // TAV-S1: tavaVur ElevenLabs kaydı geldi
 const SENTEZ = [...kaynak.matchAll(/^\s*tanim\("(\w+)",\s*([\d.]+)/gm)].map((m) => [m[1], parseFloat(m[2])]);
 sina('ses-sentez.js en az 36 sentez sesi tanımlar', () => assert.ok(SENTEZ.length >= 36, String(SENTEZ.length)));
 sina('her sentez sesine karşılık kayıtta ve diskte en az 1 dosya var; boyut 1..30 KB', () => {
   for (const [ad] of SENTEZ) {
+    if (KAYIT_BEKLEYEN.has(ad)) continue; // TAV1
     const e = kayit.sesler[ad];
     assert.ok(e && e.surum_sayisi >= 1, `kayıt yok: ${ad}`);
     for (let n = 1; n <= e.surum_sayisi; n++) {
@@ -43,6 +47,9 @@ sina('her sentez sesine karşılık kayıtta ve diskte en az 1 dosya var; boyut 
       assert.ok(e.surumler[n - 1].istem, `istem yok: ${ad}-${n}`);
     }
   }
+});
+sina('kayıt bekleyen sesler gerçekten kayıtsız ve sentezde tanımlı (TAV1)', () => {
+  for (const ad of KAYIT_BEKLEYEN) { assert.ok(SENTEZ.some(([a]) => a === ad), `sentezde yok: ${ad}`); assert.ok(!kayit.sesler[ad], `kaydı var, KAYIT_BEKLEYEN'den çıkar: ${ad}`); }
 });
 sina('sık çalanlar (fire*, hit, kill, pickup, click) 3 sürümlü; adı geçen bomba/simsek/buz en az 2', () => {
   assert.equal(kayit.sesler.click.surum_sayisi, 3, 'click (arayüz sesi)');
@@ -87,10 +94,11 @@ try {
   const p = await sayfa(false);
   await p.evaluate(() => audio.sesDosyalariYukle());
   await p.evaluate(() => Promise.all(Object.keys(window.SES_DOSYA_SURUM).map((ad) => audio.silahHazirla(ad)))); // SLS1: silah sesleri tembel yüklenir
-  const d = await p.evaluate((MUZIK) => {
+  const d = await p.evaluate(([MUZIK, BEKLEYEN]) => {
     const adlar = window.SES_ADLARI, eksik = [], kisa = [];
     let toplam = 0;
     for (const ad of adlar) {
+      if (BEKLEYEN.includes(ad)) continue; // TAV1: kayıt bekleyen (yalnız sentez)
       const sayi = window.SES_DOSYA_SURUM[ad] || 0;
       if (!sayi) { eksik.push(ad + ':tablo'); continue; }
       // SES5: seçimi olan adlarda yalnız seçili sürümler yüklenir
@@ -104,8 +112,8 @@ try {
         if ((!m && t.numberOfChannels !== 1) || t.duration < 0.15 || t.duration > (m ? m.sure : 3.2)) kisa.push(`${ad}-${n}:${t.duration.toFixed(2)}`);
       }
     }
-    return { eksik, kisa, toplam, adSayisi: adlar.length };
-  }, MUZIK_SES);
+    return { eksik, kisa, toplam, adSayisi: adlar.length - BEKLEYEN.length };
+  }, [MUZIK_SES, [...KAYIT_BEKLEYEN]]);
   sina('tarayıcı bütün dosyaları çözer (mono, 0.15..3.2 sn; müzik sesleri kendi sınırıyla)', () => {
     assert.deepEqual(d.eksik, []); assert.deepEqual(d.kisa, []);
     assert.ok(d.toplam >= d.adSayisi, `${d.toplam}`);

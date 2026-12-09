@@ -37,7 +37,7 @@ try {
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForFunction(() => typeof startGame === 'function' && typeof yolculukTemaParca === 'function' &&
     typeof yolculukTemaParcalariCiz === 'function' && typeof buildWalls === 'function');
-  await p.waitForFunction(() => ['yol1-kopru-kapali', 'yol1-kopru-acik', 'yol1-nehir', 'yol1-arena', 'yol1-tabela', 'yol1-bayrak']
+  await p.waitForFunction(() => ['yol1-kopru-kapali', 'yol1-kopru-acik', 'yol1-nehir', 'yol1-arena', 'yol1-tabela', 'yol1-bayrak', 'tak-arka', 'tak-on']
     .every((k) => gorsel(k)), null, { timeout: 40000 });
   await p.evaluate(() => {
     window.__kur = (level = 1) => {
@@ -146,8 +146,10 @@ try {
     const bos = ciz();
     return { arena, tabela, bayrak, bos };
   });
-  sina('arena girişi resimden (220 px, yol ortası)', () => {
-    assert.ok(varMi(yerler.arena, 'yol1-arena'), JSON.stringify(yerler.arena.srcs));
+  // ZTK1 (9 Aralık 2026): arena girişi tema resmi yerine ortak 3B taş tak (tak-arka + tak-on)
+  sina('arena girişi ZTK1 takı (tak-arka + tak-on), yol1-arena çizilmez', () => {
+    assert.ok(varMi(yerler.arena, 'tak-arka') && varMi(yerler.arena, 'tak-on'), JSON.stringify(yerler.arena.srcs));
+    assert.ok(!varMi(yerler.arena, 'yol1-arena'), JSON.stringify(yerler.arena.srcs));
   });
   sina('başlangıç tabelası resimden (yol dışında)', () => {
     assert.ok(varMi(yerler.tabela, 'yol1-tabela'), JSON.stringify(yerler.tabela.srcs));
@@ -165,7 +167,7 @@ try {
     const A = YOLCULUK_AYAR, d = game._yolculukDuzen, z = d.zones[0], g = z.gate;
     game.W = 8000; game.H = 1000; game.camera = { x: 0, y: 0 };
     const y = __sil('yol1-');
-    const y2 = __sil('tema1-su'), y3 = __sil('tema4-su');
+    const y2 = __sil('tema1-su'), y3 = __sil('tema4-su'), y4 = __sil('tak-'); // ZTK1: arena takı da görsel
     const o = {};
     game.kopruAcik = new Array(6).fill(false); game._kopruAnim = {};
     o.kapali = __ciz((x) => yolculukCiz(x));
@@ -173,7 +175,7 @@ try {
     o.acik = __ciz((x) => yolculukCiz(x));
     o.nehir = __ciz((x) => yolculukGecitCiz(x));
     o.parcalar = __ciz((x) => yolculukTemaParcalariCiz(x));
-    __geri(y); __geri(y2); __geri(y3);
+    __geri(y); __geri(y2); __geri(y3); __geri(y4);
     return o;
   });
   sina('görseller yokken köprü kod çizimi çalışır (yol1 yok)', () => {

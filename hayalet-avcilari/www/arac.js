@@ -204,6 +204,7 @@ function aracYuruyebilir(x, y, r, tr) {
       if (k && k.su && k.su.gecit && k.yatay && y - k.c < ARAC_KOPRU_KUZEY) return false;
     }
     if (typeof yolculukKopruKapaliNokta === "function" && yolculukKopruKapaliNokta(x, y, r)) return false; // kilitli kapı tankı da durdurur
+    if (typeof yolculukTakCarpisir === "function" && yolculukTakCarpisir(x, y, r)) return false; // ZTK1: tank da takın ayağından geçemez
     if (E.duvar && typeof collidesWalls === "function" && collidesWalls(x, y, Math.min(r, ARAC_KOPRU_DUVAR_R))) return false;
     if (E.lav && typeof collidesLavas === "function" && collidesLavas(x, y, r)) return false;
     if (E.diken && typeof collidesSpikes === "function" && collidesSpikes(x, y, r)) return false;

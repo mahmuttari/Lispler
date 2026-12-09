@@ -44,9 +44,10 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🛒 Every 3 levels, a shop on the map: buy power-ups, ammo and weapons.
-🌐 Smoother level changes online; no more false "waiting for host" warning.
-🔊 Each weapon has one shot sound that only changes pitch; new coin and hit sounds.
-⚡ Fewer freezes in menus and between levels.
-☄️ Rolling balls and magic orbs fly with a sparkling trail.
-🐢 If the game stutters, tap "Just stuttered" in the ⏸ menu so we can fix it.
+🍳 New legendary item Frying Pan: the hunter swings it at the crocodile, which squeaks and flees, dropping 10 coins.
+🏪 Shops now use each country's own buildings.
+↩️ Back buttons sit in the top left on every screen.
+🛡️ When the shield totem absorbs a hit, you are briefly invulnerable.
+🗺️ The map no longer suddenly refreshes; rivers and lava run smooth on weak tablets.
+🌐 Online: you can hear the other player's shots, and nobody appears above the water.
+🔊 Coin and armor sounds are softer.

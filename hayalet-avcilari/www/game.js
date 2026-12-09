@@ -630,7 +630,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.29.0";
+const APP_VERSION = "3.30.0";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -664,6 +664,27 @@ const UPDATE_NOTES = {
   // HVR1/ATS2 araç atışları; 3.28.2 satırları da gösterilir
   // 3.29.0 (kullanıcı, 7 Aralık: "devam eden işi bozma play de de yayınla"): MRK1 market, OYN1/NBZ1 çevrimiçi, SLS2-4 sesler, TAK4/SNR1
   // donmalar, ATK1 kuyruk, KSL1/KYT1-2 kayıt ve takılma işareti; 3.28.3'ün ilk 7 satırı da gösterilir
+  // 3.30.0 (kullanıcı, 8 Aralık: "Güncelle de deneyelim"; yerel tam sınamadan sonra): GRI1-3 geri düğmeleri sol üstte, KLK1 kalkan totemi
+  // kısa dokunulmazlık, SLS5/SLS6 altın sesi, MRK2/MRK3 ülkeye özel market binaları, BSL1 erken Başla hatası, ONY1/ONY2 çevrimiçi,
+  // TBL1 zayıf tablette nehir/lav; 9 Aralık: TAV1 tava, ZYN1 harita yenilenmesi, SLS7 öbür oyuncunun atış sesi,
+  // SU2 suya çizilmeme, ZRH1 zırh sesi; TAV-S1 tava sesi, ZTK1 boss giriş takı (kullanıcı onayı 9 Aralık: "Onaylıyorum, gönder");
+  // 3.29.0'ın ilk 6 satırı da gösterilir
+  "3.30.0": [
+    t("🍳 Yeni efsane eşya Tava: timsaha yaklaşınca sallanır, timsah viyaklayıp kaçar, 10 altın düşürür."),
+    t("🏛️ Boss arenasının girişinde yeni taş tak: ortasından geçilir."), // ZTK1; yalnız oyun içi (mağaza notu 500 sınırında)
+    t("🏪 Marketler artık ülkenin kendi binalarıyla."),
+    t("↩️ Geri düğmeleri her ekranda sol üstte."),
+    t("🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun."),
+    t("🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı."),
+    t("🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez."),
+    t("🔊 Altın ve zırh sesleri daha yumuşak."),
+    t("🛒 Her 3 bölümde haritada market: güç, cephane ve silah al."),
+    t("🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti."),
+    t("🔊 Her silahın atışı tek ses, yalnız tonu değişir; altın ve vuruş sesleri yenilendi."),
+    t("⚡ Menü ve bölüm geçişlerinde donmalar azaldı."),
+    t("☄️ Yuvarlanan top ve büyü topu ışıltılı kuyrukla uçar."),
+    t("🐢 Takılma olursa ⏸ menüsünde \"Az önce takıldı\"ya bas, düzeltelim."),
+  ],
   "3.29.0": [
     t("🛒 Her 3 bölümde haritada market: güç, cephane ve silah al."),
     t("🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti."),
@@ -1308,6 +1329,7 @@ const defaultSave = {
   extraBot: false,
   extraHeart: false,
   balon: false,    // BAL1: Bombardıman Balonu kalıcı satın alındı mı (balon.js)
+  tava: false, // TAV1
   balonSarj: 0,    // BAL1: kalan şarj (sn; oyun süresi; 0 = hazır)
   totemGorulen: {}, // TOT1: karakter → bildirilen en yüksek totem kademesi (açılış bildirimi bir kez)
   totemSv: { ok: 1, kalkan: 1, simsek: 1 }, // TOT3: totem seviyeleri (1-5; oyun parasıyla yükselir; hesap geneli, karakterden bağımsız)
@@ -1376,6 +1398,7 @@ function loadSave() {
     merged.extraHeart = !!data.extraHeart;
     merged.bot1 = !!data.bot1;
     merged.balon = !!data.balon;
+    merged.tava = !!data.tava; // TAV1
     merged.balonSarj = merged.balon && Number.isFinite(data.balonSarj) ? Math.max(0, Math.min(300, data.balonSarj)) : 0; // BAL1
     merged.totemGorulen = {}; // TOT1: yalnız bilinen karakter, 0-3 tam sayı
     if (data.totemGorulen && typeof data.totemGorulen === "object") {
@@ -5181,7 +5204,7 @@ function durumGeldi(st) {
   for (const p of game.pickups) eskiP.set(p._idx, p);
   game.pickups = diziyeCevir(st.p).filter((s) => !online.alinanlar.has(s.i)).map((s) => {
     let p = eskiP.get(s.i);
-    if (!p) p = { _idx: s.i, x: s.x, y: s.y, life: s.kind === "guc" ? 18 : s.kind === "kalp" ? 4 : (s.kind === "esya" || s.kind === "silah" || s.kind === "kostum") ? 20 : 12 };
+    if (!p) p = { _idx: s.i, x: s.x, y: s.y, life: s.kind === "guc" ? 18 : s.kind === "kalp" ? 4 : (s.kind === "esya" || s.kind === "silah" || s.kind === "kostum" || s.kind === "tava") ? 20 : 12 }; // TAV1
     else if (!p.cekiliyor) { p.x = s.x; p.y = s.y; } // mıknatısıma kapılan parayı host geri çekmesin
     p.kind = s.kind; p.value = s.value;
     return p;
@@ -6829,6 +6852,7 @@ function refreshShop() {
       if (save[oz.key]) akiPariltiEkle(item);
       content.appendChild(item);
     });
+    if (typeof tavaMagazaSatiri === "function") content.appendChild(tavaMagazaSatiri()); // TAV1
   } else if (currentShopTab === "ammo") {
     const activeChar = save.selectedChar;
     const charName = (CHARACTERS[activeChar] || { name: t("Avcı") }).name;
@@ -7683,6 +7707,7 @@ function* startGameAdim(secenek, parcali) {
   try { persistSave(); } catch (e) { /* depolama kapalı: sayaç bellekte artar */ }
   game.sandiklar = [];
   game.sureliSilah = null;
+  if (typeof tavaSifirla === "function") tavaSifirla(); // TAV1
   game.evPerde = null;
   game.ev = null; // EV2: girilebilir ev (yolculuk haritası kurulumunda yeniden konur)
   yield;
@@ -8810,6 +8835,7 @@ function update(dt, now) {
   if (typeof sandikGuncelle === "function") sandikGuncelle(dt);           // SND2: sandık açma (sandik.js)
   if (typeof sureliSilahGuncelle === "function") sureliSilahGuncelle(dt); // SND2: bulunan silahın süresi
   caliGuncelle(dt); // çalıda saklanma (cali.js) // sallanan ip köprü: suyun üstünde oyalanan düşer (kopru.js)
+  if (typeof tavaGuncelle === "function") tavaGuncelle(dt); // TAV1
   timsahGuncelle(dt); // sudan çıkan timsahlar: kıyıda duranı bazen ısırır (timsah.js)
 
   // ========== HOST-ONLY blok (spawn, AI, transition, AOE güç efektleri) ==========
@@ -9456,6 +9482,10 @@ function update(dt, now) {
       p.life -= dt;
       if (p.life <= 0) { game.pickups.splice(i, 1); continue; }
     }
+    if (typeof pikapAlinamaz === "function" && pikapAlinamaz(p)) { // TAV1
+      if (!game.player.dead && Math.hypot(p.x - game.player.x, p.y - game.player.y) < game.player.r + 8) pikapAlinamazBildir(p); // TAV1
+      continue;
+    }
     const d = Math.hypot(p.x - game.player.x, p.y - game.player.y);
     if (d < magnetR && !game.player.dead) {
       const dx = (game.player.x - p.x) / Math.max(d, 1);
@@ -9574,6 +9604,7 @@ function gec1Miknatis(dt) {
   for (let i = game.pickups.length - 1; i >= 0; i--) {
     const p = game.pickups[i];
     if (p.ucus > 0) continue; // SND3: uçuş bitince çekilir
+    if (typeof pikapAlinamaz === "function" && pikapAlinamaz(p)) continue; // TAV1
     const dx = P.x - p.x, dy = P.y - p.y, d = Math.hypot(dx, dy);
     if (d < P.r + 14) {
       collectPickup(p);
@@ -10150,7 +10181,7 @@ function killGhost(g, idx) {
 }
 
 function degerliToplama(kind) {
-  return kind === "elmas" || kind === "zumrut" || kind === "guc" || kind === "kalp" || kind === "esya" || kind === "silah" || kind === "kostum";
+  return kind === "elmas" || kind === "zumrut" || kind === "guc" || kind === "kalp" || kind === "esya" || kind === "silah" || kind === "kostum" || kind === "tava"; // TAV1
 }
 // İstemci: host onayı gelmeyen değerli toplamalar 1,5 sn sonra eski davranışla yerel verilir
 function aldBekleyenleriGuncelle(simdi) {
@@ -10194,7 +10225,7 @@ function collectPickup(p) {
       showFloat(t("Can dolu"), p.x, p.y);
       audio.pickup();
     }
-  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum") && typeof sandikPikapTopla === "function") {
+  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum" || p.kind === "tava") && typeof sandikPikapTopla === "function") { // TAV1
     sandikPikapTopla(p); // SND2: stok/çanta dönüşümleri toplayanın cihazında (sandik.js); SND3: kalıcı ✨ kostüm
   }
 }
@@ -11157,7 +11188,7 @@ function becomeSpectator() {
 
 function collidesWalls(x, y, r) {
   if (engelCarpisir(game.walls, x, y, r)) return true;
-  return typeof yolculukKopruKapaliNokta === "function" && yolculukKopruKapaliNokta(x, y, r);
+  return (typeof yolculukKopruKapaliNokta === "function" && yolculukKopruKapaliNokta(x, y, r)) || (typeof yolculukTakCarpisir === "function" && yolculukTakCarpisir(x, y, r)); // ZTK1: takın ayakları katı
 }
 
 // ====== ÇİZİM ======
@@ -11222,7 +11253,13 @@ function render() {
   calilariCiz(ctx);   // saklanma çalıları (cali.js)
 
   // Toplanabilirler
-  for (const p of game.pickups) drawPickup(ctx, p);
+  for (const p of game.pickups) { // TAV1
+    if (typeof pikapAlinamaz === "function" && pikapAlinamaz(p)) { // TAV1: sende olanın süreli kopyası soluk + ✓
+      ctx.save(); ctx.globalAlpha *= 0.45; drawPickup(ctx, p); ctx.restore(); // TAV1
+      if (typeof tavaKilitRozet === "function") tavaKilitRozet(ctx, p); // TAV1
+    } else drawPickup(ctx, p); // TAV1
+  }
+  if (typeof tavaAltinCiz === "function") tavaAltinCiz(ctx); // TAV1
   if (typeof hikayeCiz === "function") hikayeCiz(ctx); // parlayan hatıra baloncuğu
   if (typeof haritaDunyaCiz === "function") haritaDunyaCiz(ctx);
 
@@ -11422,6 +11459,7 @@ function render() {
   if (typeof gec1DunyaCiz === "function") gec1DunyaCiz(ctx, performance.now()); // portal + konfeti (GEC1)
   if (typeof aracUstCiz === "function") aracUstCiz(ctx); // ARC1: tank dumanı, ateşi, infilak, enkaz, kabuklar, dayanım çubuğu
   if (typeof balonUstCiz === "function") balonUstCiz(ctx); // BAL1: balon, sepet, pervane, düşen bombalar; BAL4: karakterlerin ve araçların üstünde
+  if (typeof tavaUstCiz === "function") tavaUstCiz(ctx); // TAV1
 
   ctx.restore();
   // ZEM3B: oyuncu çevresinde ekran uzayında yumuşak ışık halkası (dünyanın üstünde, HUD'un altında)

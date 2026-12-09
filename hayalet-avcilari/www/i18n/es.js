@@ -1838,6 +1838,9 @@ I18N.es = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Lava, fuego y agua fluidos; criaturas vivas.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Mueve y ajusta los botones: modo diestro y zurdo.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 Música nueva, nuevos botones y póster de inicio.",
+  // 3.30.0 sürüm notu
+  "🏪 Marketler artık ülkenin kendi binalarıyla.": "🏪 Las tiendas ahora usan los edificios propios de cada país.",
+  "🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun.": "🛡️ Cuando el tótem escudo absorbe un golpe, eres invulnerable un instante.",
   // 3.29.0 sürüm notu
   "🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.": "🛒 Cada 3 niveles, una tienda en el mapa: compra mejoras, munición y armas.",
   "🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti.": "🌐 Cambios de nivel más fluidos en línea; adiós al falso aviso de «esperando al anfitrión».",
@@ -1945,4 +1948,19 @@ I18N.es = {
   "🛒 Market — bu oyunda topladığın para da sayılır": "🛒 Tienda — también cuentan las monedas de esta partida",
   "Çevrimiçi oyun durmaz; markette hayaletler sana dokunamaz.": "La partida en línea sigue; en la tienda los fantasmas no te tocan.",
   "▶ Oyuna dön": "▶ Volver al juego",
+  // TAV1: tava
+  "🍳 Tava": "🍳 Sartén",
+  "Timsaha yaklaşınca avcın tavayı kendisi sallar: timsah viyaklayıp suya kaçar, 10 altın düşürür. Yalnız timsaha işler.": "Cuando te acercas al cocodrilo, tu cazador mueve la sartén solo: el cocodrilo chilla y huye al agua, y suelta 10 monedas. Solo funciona con el cocodrilo.",
+  "🍳 Bonk!": "🍳 ¡Bonk!",
+  "Zaten sende": "Ya lo tienes",
+  "🍳 Süreli tava: {sn} sn": "🍳 Sartén con tiempo: {sn} s",
+  "🍳 Süreli tava bitti": "🍳 La sartén con tiempo se acabó",
+  "Süreli tava": "Sartén con tiempo",
+  // 3.30.0 sürüm notu (9 Aralık)
+  "🍳 Yeni efsane eşya Tava: timsaha yaklaşınca sallanır, timsah viyaklayıp kaçar, 10 altın düşürür.": "🍳 Nueva Sartén legendaria: el cazador golpea al cocodrilo, que chilla, huye y suelta 10 monedas.",
+  "🏛️ Boss arenasının girişinde yeni taş tak: ortasından geçilir.": "🏛️ Nuevo arco de piedra en la entrada de la arena del jefe: pásalo por el medio.",
+  "↩️ Geri düğmeleri her ekranda sol üstte.": "↩️ Botón de volver arriba a la izquierda en cada pantalla.",
+  "🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı.": "🗺️ El mapa ya no se renueva de golpe; ríos y lava más fluidos en tabletas modestas.",
+  "🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez.": "🌐 En línea: se oye el disparo del otro y nadie aparece sobre el agua.",
+  "🔊 Altın ve zırh sesleri daha yumuşak.": "🔊 Los sonidos de monedas y armadura son más suaves.",
 };

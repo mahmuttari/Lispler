@@ -32,7 +32,7 @@ def sutunlar(d):
     return [g for g in segs if g[1] - g[0] > 20]
 
 
-HAYVAN = ["timsah", "kedi", "kopek", "kus"]  # gorsel/hammeshy/pafta/<kod>.png
+HAYVAN = ["timsah", "kedi", "kopek", "kus", "tava", "tak"]  # gorsel/hammeshy/pafta/<kod>.png (TAV1: tava, ZTK1: boss giriş takı da aynı yoldan)
 
 
 def bol(no, kod):

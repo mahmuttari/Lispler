@@ -1838,6 +1838,9 @@ I18N.ar = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 حمم ونار وماء بانسيابية؛ مخلوقات حية، وأصوات جديدة.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 حرّك الأزرار وغيّر حجمها: إعداد لليد اليمنى واليسرى.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 موسيقى بلدان جديدة، وأزرار قائمة جديدة، وملصق افتتاحي.",
+  // 3.30.0 sürüm notu
+  "🏪 Marketler artık ülkenin kendi binalarıyla.": "🏪 المتاجر الآن بمباني كل بلد الخاصة.",
+  "🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun.": "🛡️ عندما يمتص طوطم الدرع ضربة، تصبح محصّنًا لفترة قصيرة.",
   // 3.29.0 sürüm notu
   "🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.": "🛒 كل 3 مستويات متجر على الخريطة: اشترِ التعزيزات والذخيرة والأسلحة.",
   "🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti.": "🌐 انتقال أسلس بين المستويات عبر الإنترنت؛ لا مزيد من تحذير «انتظار المضيف» الخاطئ.",
@@ -1945,4 +1948,19 @@ I18N.ar = {
   "🛒 Market — bu oyunda topladığın para da sayılır": "🛒 المتجر — تُحسب أيضًا العملات التي جمعتها في هذه اللعبة",
   "Çevrimiçi oyun durmaz; markette hayaletler sana dokunamaz.": "اللعبة عبر الإنترنت لا تتوقف؛ لا تستطيع الأشباح لمسك في المتجر.",
   "▶ Oyuna dön": "▶ العودة إلى اللعبة",
+  // TAV1: tava
+  "🍳 Tava": "🍳 مقلاة",
+  "Timsaha yaklaşınca avcın tavayı kendisi sallar: timsah viyaklayıp suya kaçar, 10 altın düşürür. Yalnız timsaha işler.": "عندما تقترب من التمساح، يلوّح صيّادك بالمقلاة من تلقاء نفسه: يصرخ التمساح ويهرب إلى الماء ويسقط 10 عملات. يعمل على التمساح فقط.",
+  "🍳 Bonk!": "🍳 بونك!",
+  "Zaten sende": "لديك بالفعل",
+  "🍳 Süreli tava: {sn} sn": "🍳 مقلاة مؤقتة: {sn} ثانية",
+  "🍳 Süreli tava bitti": "🍳 انتهت المقلاة المؤقتة",
+  "Süreli tava": "مقلاة مؤقتة",
+  // 3.30.0 sürüm notu (9 Aralık)
+  "🍳 Yeni efsane eşya Tava: timsaha yaklaşınca sallanır, timsah viyaklayıp kaçar, 10 altın düşürür.": "🍳 عنصر أسطوري جديد المقلاة: يلوّح بها الصياد على التمساح، فيصرخ ويهرب ويسقط 10 عملات.",
+  "🏛️ Boss arenasının girişinde yeni taş tak: ortasından geçilir.": "🏛️ قوس حجري جديد عند مدخل ساحة الزعيم: اعبر من منتصفه.",
+  "↩️ Geri düğmeleri her ekranda sol üstte.": "↩️ أزرار الرجوع في أعلى اليسار في كل شاشة.",
+  "🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı.": "🗺️ الخريطة لم تعد تتجدد فجأة؛ الأنهار والحمم أكثر سلاسة على الأجهزة اللوحية الضعيفة.",
+  "🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez.": "🌐 عبر الإنترنت: تُسمع طلقة اللاعب الآخر، ولا يظهر أحد فوق الماء.",
+  "🔊 Altın ve zırh sesleri daha yumuşak.": "🔊 أصوات العملات والدرع أصبحت أهدأ.",
 };

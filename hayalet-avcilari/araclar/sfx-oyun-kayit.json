@@ -13647,6 +13647,29 @@
      }
     }
    ]
+  },
+  "tavaVur": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/tavaVur-1.m4a",
+     "istem": "a single comedic cartoon cast-iron frying pan bonk on a head, deep hollow dull thunk with a short low muffled ring, warm and round, no high-pitched ringing, no screech, no voice, no music, short clean hit for a cute kids game",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.45,
+      "tepe": 0.7,
+      "rms_db": -22.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 167,
+      "bayt": 4416,
+      "merkez_hz": 298,
+      "duzluk": 0.005
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1,0 sn, istem etkisi %55), 4 adaydan #4; 12 kredi; 9 Aralık 2026 (TAV-S1)"
+    }
+   ]
   }
  },
  "kredi": {

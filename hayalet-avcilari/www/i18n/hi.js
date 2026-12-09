@@ -1838,6 +1838,9 @@ I18N.hi = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 बहता लावा, आग और पानी; जीवंत जीव, नाज़ुक आतिशबाज़ी, नई आवाज़ें।",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 बटन खिसकाएँ और आकार बदलें: दाएँ और बाएँ हाथ के प्रीसेट।",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 नया देशी संगीत, नए मेन्यू बटन और शुरुआती पोस्टर।",
+  // 3.30.0 sürüm notu
+  "🏪 Marketler artık ülkenin kendi binalarıyla.": "🏪 दुकानें अब हर देश की अपनी इमारतों में हैं।",
+  "🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun.": "🛡️ शील्ड टोटेम वार सोख ले तो कुछ पल के लिए आप अजेय रहते हैं।",
   // 3.29.0 sürüm notu
   "🛒 Her 3 bölümde haritada market: güç, cephane ve silah al.": "🛒 हर 3 लेवल पर नक्शे में दुकान: पावर-अप, गोला-बारूद और हथियार खरीदें।",
   "🌐 Çevrimiçi oyunda bölüm geçişi akıcı; yersiz \"Host bekleniyor\" uyarısı gitti.": "🌐 ऑनलाइन लेवल बदलना आसान; \"होस्ट का इंतज़ार\" की गलत चेतावनी हटी।",
@@ -1945,4 +1948,19 @@ I18N.hi = {
   "🛒 Market — bu oyunda topladığın para da sayılır": "🛒 दुकान — इस खेल में जमा किए सिक्के भी गिने जाते हैं",
   "Çevrimiçi oyun durmaz; markette hayaletler sana dokunamaz.": "ऑनलाइन खेल नहीं रुकता; दुकान में भूत तुम्हें छू नहीं सकते।",
   "▶ Oyuna dön": "▶ खेल पर लौटो",
+  // TAV1: tava
+  "🍳 Tava": "🍳 फ्राइंग पैन",
+  "Timsaha yaklaşınca avcın tavayı kendisi sallar: timsah viyaklayıp suya kaçar, 10 altın düşürür. Yalnız timsaha işler.": "मगरमच्छ के पास जाने पर तुम्हारा शिकारी खुद पैन घुमाता है: मगरमच्छ चीं-चीं करके पानी में भाग जाता है और 10 सिक्के गिरा देता है। सिर्फ़ मगरमच्छ पर काम करता है।",
+  "🍳 Bonk!": "🍳 बॉन्क!",
+  "Zaten sende": "तुम्हारे पास पहले से है",
+  "🍳 Süreli tava: {sn} sn": "🍳 समय वाला पैन: {sn} सेकंड",
+  "🍳 Süreli tava bitti": "🍳 समय वाला पैन खत्म",
+  "Süreli tava": "समय वाला पैन",
+  // 3.30.0 sürüm notu (9 Aralık)
+  "🍳 Yeni efsane eşya Tava: timsaha yaklaşınca sallanır, timsah viyaklayıp kaçar, 10 altın düşürür.": "🍳 नया लेजेंडरी आइटम फ्राइंग पैन: शिकारी मगरमच्छ पर घुमाता है, मगरमच्छ चीं-चीं कर भागता है, 10 सिक्के गिराता है।",
+  "🏛️ Boss arenasının girişinde yeni taş tak: ortasından geçilir.": "🏛️ बॉस अखाड़े के प्रवेश पर नया पत्थर का मेहराब: बीच से होकर जाओ।",
+  "↩️ Geri düğmeleri her ekranda sol üstte.": "↩️ वापस जाने के बटन हर स्क्रीन पर ऊपर बाईं ओर।",
+  "🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı.": "🗺️ नक्शा अब अचानक नहीं बदलता; कमज़ोर टैबलेट पर नदी और लावा सहज।",
+  "🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez.": "🌐 ऑनलाइन: दूसरे खिलाड़ी की गोली सुनाई देती है, कोई पानी के ऊपर नहीं दिखता।",
+  "🔊 Altın ve zırh sesleri daha yumuşak.": "🔊 सिक्के और कवच की आवाज़ें ज़्यादा नरम।",
 };

@@ -165,7 +165,7 @@ function sandikEsyaTablosu() {
 }
 
 function sandikKademe(kind, value) {
-  if (kind === "kostum") return "efsane";
+  if (kind === "kostum" || kind === "tava") return "efsane"; // TAV1
   if (kind === "silah") {
     const k = Object.keys(GUNS)[value], f = k && GUNS[k].cost;
     return f >= SANDIK.kademeFiyat.efsane ? "efsane" : f >= SANDIK.kademeFiyat.destansi ? "destansi" : "nadir";
@@ -412,6 +412,16 @@ function _sandikGanimetDusur(s, dolu) {
     }
     game.pickups.push(pk);
     sonuc.push(pk);
+  }
+  if (typeof tavaSandikCeker === "function" && tavaSandikCeker(s.i, tuz, L, ulke, s.bolge)) { // TAV1
+    const ek = { x: kaynak.x + 28, y: kaynak.y + (ev ? SANDIK.evGanimetDy : SANDIK.sacYedekDy), life: SANDIK.ganimetOmur, sandik: 1, sn: s.i, kind: "tava", value: 0, ucus: 0 }; // TAV1
+    if (!az) {
+      ek.x0 = kaynak.x; // TAV1
+      ek.y0 = kaynak.y - (ev ? 0 : 0.3 * SANDIK.turler[cesit].boy); // TAV1
+      ek.ucusT = ek.ucus = icerik.length * SANDIK.sacAra + SANDIK.ucusSure + SANDIK.sekme.sure; // TAV1
+    }
+    game.pickups.push(ek); // TAV1
+    sonuc.push(ek); // TAV1
   }
   return sonuc;
 }
@@ -690,6 +700,11 @@ function sandikPikapTopla(p) {
     try { persistSave(); } catch (e) { /* bellekte kalır */ }
     showToast(t("🔫 {ad} çantana girdi! (⏳ {sn} sn)", { ad: GUNS[k].name, sn: sandikSilahSure(k) }));
     audio.gem();
+  } else if (p.kind === "tava") { // TAV1
+    if (typeof tavaSureliBaslat === "function" && tavaSureliBaslat()) { // TAV1
+      showFloat("🍳", p.x, p.y, "#fde68a"); // TAV1
+      audio.gem();
+    }
   } else if (p.kind === "kostum") {
     const c = sandikKostumCoz(save);
     if (c.k) {
@@ -846,6 +861,7 @@ function bulunanSilahYuvalari(panel) {
     const kd = sandikKademe("silah", Object.keys(GUNS).indexOf(k));
     satir(GUNS[k].name + " %" + yuzde(o) + " (" + kademeAd[kd] + ")");
   }
+  if (typeof TAVA === "object") satir("🍳 " + t("Süreli tava") + " %" + yuzde(TAVA.sandikOlasilik) + " (" + kademeAd.efsane + ")"); // TAV1
   satir(sandikEsyaTablosu().map(([k, o]) => WEAPONS[k].icon + " %" + yuzde(o)).join(" · "));
   satir(t("Pahalı parçalar daha nadir çıkar. Pet, bot ve kalıcı silah sandıktan çıkmaz."));
   html += `<div>${escapeHtml(t("Her bölümde bir eve girilebilir; kapısı parlar."))}</div>`;
@@ -1071,6 +1087,7 @@ function sandikPikapAd(p) {
     const k = Object.keys(GUNS)[p.value];
     return k ? GUNS[k].name : "";
   }
+  if (p.kind === "tava") return t("🍳 Tava"); // TAV1
   if (p.kind === "kostum") return t("Kostüm");
   if (p.kind === "elmas" && p.value >= SANDIK.keseDeger) return p.value + " 💎";
   return "";
@@ -1123,7 +1140,7 @@ function sandikPikapAlti(ctx, p) {
     ctx.translate(u.dx, u.dy);
   }
   if (renk) {
-    const efsane = kd === "efsane", yuksek = efsane || kd === "destansi", silah = p.kind === "silah";
+    const efsane = kd === "efsane", yuksek = efsane || kd === "destansi", silah = p.kind === "silah" || p.kind === "tava"; // TAV1
     const r = silah ? (efsane ? 30 : 28) : (efsane ? 24 : 20);
     const tabanAlfa = silah ? 0.6 : 0.45;
     const alfa = az ? tabanAlfa : tabanAlfa + 0.1 * Math.sin(simdi / 250);
@@ -1189,6 +1206,9 @@ function sandikPikapCiz(ctx, p) {
     if (!(typeof gorselKutuya === "function" && gorselKutuya(ctx, "ui-sureli", 6, -18, 14, 14))) {
       ctx.font = "800 11px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("⏳", 13, -11);
     }
+  } else if (p.kind === "tava") { // TAV1
+    if (typeof tavaPikapCiz === "function") tavaPikapCiz(ctx, p); // TAV1
+    else { ctx.font = "800 20px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("🍳", 0, 0); } // TAV1
   } else if (p.kind === "kostum") {
     if (typeof gorselKutuya === "function" && gorselKutuya(ctx, "pk-kostum", -14, -16, 28, 31)) return;
     ctx.font = "800 20px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";

@@ -1710,12 +1710,62 @@ function yolculukArenaKapiKutu(d) {
     return k;
   }
 }
+// ZTK1 (9 Aralık 2026; kullanıcı: "boss bölümüne giriş taglarını 3b üretelim ve köprünün tam karşısına 3b olarak koyalım içinden geçilebilir olsun meshyai ile yine"; seçim: tek ortak taş zafer takı). Kareler Meshy modelinin render'ı (araclar/tak_kare.mjs, gorsel/hammeshy/tak.glb); sayılar araclar/tak-kare.json'dan.
+const TAK_RESIM = {
+  arka: "tak-arka", on: "tak-on", w: 258, h: 360,
+  merkez: [130.8, 260.2],                       // resimde takın zemin merkezi (iki ayak tabanının ortası)
+  arkaTaban: [65.7, 199.6], arkaR: [47.1, 35.5], // uzak ayak taban merkezi ve taban elipsi yarıçapları (resim px)
+  onTaban: [199.2, 318.9], onR: [47.0, 35.4],     // yakın ayak
+  carpismaOran: 0.6,                             // çarpışma elipsi = taban elipsi × oran (kaide kenarına oyuncu biraz girebilir, geçit rahat kalır)
+  arkaKutular: [[24, 0, 112, 40], [0, 40, 149, 40], [1, 80, 153, 40], [26, 120, 125, 40], [6, 160, 114, 40], [6, 200, 114, 39]],
+  onKutular: [[111, 48, 62, 32], [108, 80, 85, 40], [113, 120, 128, 40], [132, 160, 111, 40], [157, 200, 84, 40], [160, 240, 81, 40], [145, 280, 113, 40], [153, 320, 102, 40]],
+};
+// Takın yerleşimi: son köprünün tam karşısında, arena tarafındaki karada. Resim yüklenmesine bağlı değil.
+function yolculukTakYer(d) {
+  if (!d) d = (typeof game !== "undefined" && game && game._yolculukDuzen) ? game._yolculukDuzen : null;
+  if (!d) return null;
+  if (d._tak) return d._tak;
+  try {
+    const k = yolculukArenaKapiKutu(d);
+    if (!k) return null;
+    const T = TAK_RESIM, o = T.carpismaOran;
+    const x = k.x + 4 - (T.arkaTaban[0] - T.arkaR[0]);  // uzak ayağın taban elipsinin sol kenarı kapı kutusunun soluna (kıyı + köprü payı hesaplı) 4 px içeride
+    const y = k.cy - T.merkez[1];                        // takın zemin merkezi yürüme hattında (son köprünün cy'si)
+    const arka = { x: x + T.arkaTaban[0], y: y + T.arkaTaban[1], rx: T.arkaR[0] * o, ry: T.arkaR[1] * o };
+    const on = { x: x + T.onTaban[0], y: y + T.onTaban[1], rx: T.onR[0] * o, ry: T.onR[1] * o };
+    const kx0 = Math.min(arka.x - T.arkaR[0], on.x - T.onR[0]), kx1 = Math.max(arka.x + T.arkaR[0], on.x + T.onR[0]);
+    const ky0 = arka.y - T.arkaR[1], ky1 = on.y + T.onR[1];
+    const t = { x, y, w: T.w, h: T.h, cx: x + T.merkez[0], cy: k.cy, arka, on, kutu: { x: kx0, y: ky0, w: kx1 - kx0, h: ky1 - ky0 } };
+    d._tak = t;
+    return t;
+  } catch (e) { return null; }
+}
+// Takın ayakları katı: (x, y) noktası r yarıçaplı daireyle ayak elipslerinden birine değiyor mu
+function yolculukTakCarpisir(x, y, r) {
+  if (typeof yolculukAcik === "function" && !yolculukAcik()) return false;
+  if (typeof game === "undefined" || !game || !game._yolculukDuzen) return false;
+  const t = yolculukTakYer(game._yolculukDuzen);
+  if (!t) return false;
+  const ayaklar = [t.arka, t.on];
+  for (let i = 0; i < ayaklar.length; i++) {
+    const p = ayaklar[i];
+    const ax = (x - p.x) / (p.rx + r), ay = (y - p.y) / (p.ry + r);
+    if (ax * ax + ay * ay < 1) return true;
+  }
+  return false;
+}
 // (x, y, w, h) kutusu arena kapısı kutusuna (24 px şişirilmiş) değiyor mu
 function yolculukArenaKapida(d, x, y, w, h) {
   try {
     const k = yolculukArenaKapiKutu(d);
     if (!k) return false;
-    return x < k.x + k.w + 24 && x + w > k.x - 24 && y < k.y + k.h + 24 && y + h > k.y - 24;
+    if (x < k.x + k.w + 24 && x + w > k.x - 24 && y < k.y + k.h + 24 && y + h > k.y - 24) return true;
+    const t = yolculukTakYer(d);
+    if (t) {
+      const b = t.kutu;
+      if (x < b.x + b.w + 24 && x + w > b.x - 24 && y < b.y + b.h + 24 && y + h > b.y - 24) return true;
+    }
+    return false;
   } catch (e) { return false; }
 }
 
@@ -1760,11 +1810,20 @@ function yolculukTemaParcalariCiz(ctx, kip) {
     if (!(sal && yolculukBayrakCiz(ctx, anahtar, x, y, w, h, performance.now() / 1000, x * 0.0173 + y * 0.0071))) gorselKutuya(ctx, anahtar, x, y, w, h, anahtar !== yolculukTemaParca("arena"));
     ctx.globalAlpha = eski;
   };
-  const arenaK = window.__kapiYok ? null : yolculukTemaParca("arena"); // __kapiYok: sınama kancası (kapı maliyeti ölçümü)
-  if (arenaK) {
-    const k = yolculukArenaKapiKutu(d);
-    if (gorunur(k.x, k.y, k.w, k.h)) parca(arenaK, k.x, k.y, k.w, k.h, k.taban);
-  }
+  const takParca = (anahtar, im, alt, kutular) => {
+    const on = Z ? Z.onKutu(tak.x, tak.y, tak.w, tak.h, alt) : false;
+    if (kip === "arka" && on) return;
+    if (kip === "on" && !on) return;
+    const durum = durumlar[anahtar] || (durumlar[anahtar] = {});
+    if (!on) durum._solma = 1;
+    const eski = ctx.globalAlpha;
+    if (on) { const a = Z.alfa(durum, tak.x, tak.y, tak.w, tak.h, kutular.map((k) => [tak.x + k[0], tak.y + k[1], k[2], k[3]])); if (a !== 1) ctx.globalAlpha = eski * a; }
+    ctx.drawImage(im, tak.x, tak.y, tak.w, tak.h);
+    ctx.globalAlpha = eski;
+  };
+  const tak = window.__kapiYok ? null : yolculukTakYer(d); // __kapiYok: sınama kancası (kapı maliyeti ölçümü)
+  const takA = tak && gorsel(TAK_RESIM.arka), takO = tak && gorsel(TAK_RESIM.on);
+  if (tak && takA && takO && gorunur(tak.x, tak.y, tak.w, tak.h)) { takParca(TAK_RESIM.arka, takA, tak.arka.y, TAK_RESIM.arkaKutular); takParca(TAK_RESIM.on, takO, tak.on.y, TAK_RESIM.onKutular); }
   const tabelaK = yolculukTemaParca("tabela");
   if (tabelaK) {
     const b = yolculukBaslangic(), tw = 70, th = 70, tx = b.x + 70 - tw / 2, ty = b.y - 220;

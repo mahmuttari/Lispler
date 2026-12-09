@@ -44,9 +44,10 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-🛒 Cada 3 niveles, una tienda en el mapa: compra mejoras, munición y armas.
-🌐 Cambios de nivel más fluidos en línea; adiós al falso aviso de «esperando al anfitrión».
-🔊 Cada arma tiene un solo sonido de disparo que solo cambia de tono; nuevos sonidos de monedas y golpes.
-⚡ Menos congelaciones en menús y entre niveles.
-☄️ Las bolas rodantes y los orbes mágicos vuelan con una estela brillante.
-🐢 Si el juego se traba, pulsa «Se trabó ahora» en el menú ⏸ para que lo arreglemos.
+🍳 Nueva Sartén legendaria: el cazador golpea al cocodrilo, que chilla, huye y suelta 10 monedas.
+🏪 Las tiendas usan los edificios propios de cada país.
+↩️ Botón de volver arriba a la izquierda en cada pantalla.
+🛡️ El tótem escudo te hace invulnerable un instante al absorber un golpe.
+🗺️ El mapa ya no se renueva de golpe; ríos y lava más fluidos en tablets modestas.
+🌐 En línea: se oye el disparo del otro y nadie aparece sobre el agua.
+🔊 Los sonidos de monedas y armadura son más suaves.

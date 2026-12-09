@@ -1,5 +1,50 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 9 Aralık 2026 akşamüstü (yerel, 1. bilgisayar) — TAV-S1 tava vuruş sesi (ElevenLabs), ZTK1 boss giriş takı (Meshy 3B), AdSense denetimi (commit yok)
+
+- TAV-S1. Kullanıcı: "devam eden işi bozma tava vuruş seslerini elevenlabs dan üret daha doğrusu bir ses üretip onunla türet". ElevenLabs sitesinde
+  (bu bilgisayarda anahtar yok; kullanıcı giriş yaptı) SFX v3, 1,0 sn, istem etkisi %55, 4 aday; #4 seçildi (baskın 167 Hz, ağırlık merkezi 298 Hz,
+  2 kHz üstü %0,1: tiz değil), 12 kredi. `araclar/sfx_oyun.py` ile kırpılıp `www/sfx/oyun/tavaVur-1.m4a` (0,45 sn, tepe 0,7) yazıldı; kayıt
+  `araclar/sfx-oyun-kayit.json`. `SES_DOSYALARI.c.tavaVur: 1`; çeşitlilik `PERDE.tavaVur [0.92, 1.08]` ile (tek kayıt, ton kayar). `sfx2`'de
+  `KAYIT_BEKLEYEN` yalnız `timsahViyak`. Sınama: yeni `tavs1` 9/9 (EVREN), sfx2 13, ses-sentez 13, sfx4 18, zrh1 7.
+- ZTK1. Kullanıcı: "devam eden işi bozma boss bölümüne giriş taglarını 3b üretelim ve köprünün tam karşısına 3b olarak koyalım içinden geçilebilir
+  olsun meshyai ile yine"; seçimler: "Tek ortak tak" ve "Taş zafer takı" (sevimli taş kemer, tepede hayalet kabartması, turuncu yıldızlı bayraklar).
+  - Görsel yolu: Codex paftası `gorsel/hammeshy/pafta/tak.png` (`TAK-MODEL-ISTEM.md`) → `araclar/meshy_girdi.py` (HAYVAN listesine `tak`) →
+    `gorsel/meshy-girdi/tak/` → Meshy 7.5 çok görüşlü (Ana: ön, Sağ: yan, Arka: arka), doku 2K; 30 kredi, kalan 460. Ham `gorsel/hammeshy/tak.glb`
+    (41,6 MB) oyuna girmez; `DURUM.md` Eşyalar satırı.
+  - Kare aracı (EVREN yazdı, Claude düzeltti): `araclar/tak_kare.mjs` modeli ön +Z'ye çevirir, yükseklik 1'e ölçekler, ayakları ölçer, takı
+    yüz açısı kadar döndürür, ortografik kamerayla üç çizim yapar (tam, uzak yarı, yakın yarı; kesme düzlemi ayakları ayıran eksene dik) ve çapaları
+    piksele izdüşürür; `araclar/tak_kare_yaz.py` kırpar, `www/gorsel/tak-arka.webp` ve `tak-on.webp` (258×360, 10/11 KB) yazar, `GORSEL_LISTESI`'ni
+    günceller, çapaları `araclar/tak-kare.json`'a yazar. Claude düzeltmeleri: çapalar iç grubun değil dış grubun uzayında izdüşürülür (ayak
+    ölçüleri hizalanmış uzayda alınıyordu; ilk sürüm elipsleri kemerin ortasına koyuyordu); ayak ölçüsü bandı `--ayak-bant 0,14–0,30` (kaide ve
+    yosun dışarıda; bayrak üstte). Denenen açılar 45/35, 40/30, 55/40, 60/42, 50/45, 50/50, 55/48; seçilen yüz 50°, bakış 50°, boy 360 px.
+  - Oyun (EVREN yazdı): `www/yolculuk.js` `TAK_RESIM` (çapalar ve 40 px'lik örtme kutuları), `yolculukTakYer(d)` (resme bağlı değil, `d._tak`
+    önbelleği; uzak ayak taban elipsinin sol kenarı arena kapı kutusunun 4 px içinde, takın zemin merkezi son köprünün `cy`'sinde),
+    `yolculukTakCarpisir(x, y, r)` (iki ayak elipsi × 0,6), `yolculukArenaKapida` takın zemin izini de kapsar (eşya/nesne yerleşimi dışarıda kalır),
+    `yolculukTemaParcalariCiz` takı ZEM3A ile çizer (uzak yarı uzak ayağın taban çizgisinde, yakın yarı yakın ayağınkinde: oyuncu ortadayken kemer
+    yakın yarısıyla üstünden geçer, kuzeyindeyken tak solar). Tema başına 2B arena kapısı (`yol<n>-arena`, `yolA-<aile>-arena`) ARTIK ÇİZİLMEZ
+    (`yolculukTemaParca('arena')` aynen duruyor). `collidesWalls` (game.js) ve tank (arac.js) ayaklardan geçemez; `yolculukYuruyebilir` de
+    `collidesWalls` üzerinden ayakları katı sayar. Mermiler ayağa çarpar.
+  - Oyun içi görüntü (390×844, lv1 / lv4 / Japonya): tak köprünün hemen karşısında, ortadan geçen oyuncu uzak ayağın önünde, yakın ayağın arkasında.
+  - Sunucu prototipi (`sunucu/cf/genel/cekirdek/dunya.js`) yolculuk haritasını henüz taşımıyor: yolculuk sunucuya geçerken takın iki ayak elipsi de
+    eklenmeli (S-serisi notu).
+  - Sınama: yeni `test/ztk1.test.mjs` 15/15 (EVREN): görsel listesi ve yükleme, lv 1/4/9 belirlenimli yer, köprünün sağında ve arenanın içinde,
+    ayaklar katı, ortasından geçilir (40 adım), arena kapısı sınaması, Dünya Turu, kaynakta Math.random yok. `kpi1` (c) taka göre yeniden yazıldı;
+    (g) ölçümü düzeltildi: ısınmadan sonraki ilk ölçüm hep hızlı çıkıyordu (kapı çizilse de çizilmese de; HEAD'de bu bilgisayarda (g) 1,60 / 1,64
+    oranla kalıyordu), artık ilk ölçüm atılıp kapısız/kapılı sırayla ikişer kez ölçülüyor (tak farkı ≈ %4–8) → kpi1 32/32 (iki kez). `dt1` 16/16 ve
+    `gor1c` 11/11 arena beklentileri taka çevrildi. Haritaya dokunan 49 dosyalık koşu: ilk koşuda 38 geçti; düzeltmelerden sonra (dt1/gor1c beklentileri, yap1 madde 8 kaydı 14 haritada: değişen her nesne takın ≤ 240 px
+    yakınında, HEAD imzaları eski kayıtla 63/63 uyuşuyordu) hepsi geçiyor; yalnız `engel-bicim` (kayarak yürüme %4,1), `tak4` (b) ("Başla" uzun görev),
+    `ulke-cizim` (LA sınır 4,3 px) ve `yap1` madde 10 kalıyor — dördü HEAD kopyasında (`scratchpad/hd`) da birebir aynı kalıyor (bu işten önce
+    de vardı). `nml1` ve `zem1b` yük altında kaldı, tek başına geçti.
+  - YANLIŞ ADIM (düzeltildi): EVREN'in yeni sınaması önce `test/tak1.test.mjs` adıyla, var olan TAK1 (takılma) sınamasının üstüne yazıldı; eski dosya
+    HEAD'den geri getirildi (birebir aynı), yeni sınama `ztk1`, iş kodu ZTK1 oldu. Yeni kod adı seçmeden önce `ls test/<kod>*` bakılmalı.
+- AdSense. Kullanıcı: "adsesne onayı geldi devam eden işi bozma bunu da hallet" (Siteler ekran görüntüsü). Denetim: AdSense Siteler'de oyundar.net hâlâ
+  "Hazırlanıyor"; AdSense'te bildirim yok; Gmail'de onay iletisi bulunamadı (başka adrese gelmiş olabilir). Canlı oyun sayfası adsbygoogle'ı doğru
+  yayıncı kimliğiyle yüklüyor, H5 Ad Placement API hazır (`www/reklam-web.js`). Değişiklik yapılmadı: Google siteyi "Hazır" yapınca / H5 onayı gelince
+  reklamlar kendiliğinden başlar. Otomatik reklamlar BİLEREK KAPALI (betik yalnız oyun sayfasında; otomatik reklam oyunun üstüne biner).
+- KARAR KULLANICIDA: 3.30.0 notu ve tava denge sayıları (onay sonrası web'e gönderim; Play yalnız "yayınla" ile), oyun içi nota tak satırı,
+  takın boyu (360 px; oyuncunun ≈ 6 katı).
+
 ## 9 Aralık 2026 öğleden sonra (yerel, 1. bilgisayar) — ZRH2: tiz zırh vuruş sesi kaldırıldı (yalnız web)
 
 - Kullanıcı: "devam eden işi bozma, tiz demir vuruş seslerini çıkaralım çok baskınlar".
@@ -32,6 +77,29 @@
 - **Kim ne yazdı:** Fable: parça sözleşmesi (kod yok). EVREN: A1 protokol + oda.js, A2-A4 dunya.js (A4'te eksik virgül Claude düzeltti), A5
   ag-sunucu.js, A6 hayalet-atis.js (çift geçen çapalar işlev başlığıyla uygulandı), T1-T3 + TD sınamaları. NVIDIA R1/R2 gözden geçirmesi yapılmadı.
 - **Bilinen sınır:** erken patlayan dinamit (oyuncu mermisiyle) hayaletleri itmez (istemcideki itme sunucuda yok) → S3c'de.
+
+## 9 Aralık 2026 öğle (yerel, 1. bilgisayar) — TAV1 tava + 3.30.0 sürüm notu (yalnız web; Play kullanıcının "yayınla"sını bekliyor)
+
+- Kullanıcı: "Oyuna bir tane tava itemi ekleyelim. O itemle timsaha vurulabilsin ama sadece o itemle vurulabilsin ve sadece timsaha vurulabilsin.
+  Vurursan da 10 altın düşsün timsahtan. Sonra timsah böyle viyaklayarak suya geri dönsün." + "3 tava çok pahalıya satılsın 50.000,00 altını gibi ne işe
+  yaradığı küçük bir animasyonla ve yazı ile anlatılsın, bazen sandıklardan da süreli eşya olarak çıksın, eğer sahipsen silahlar içinde bu geçerli sahip
+  olunan eşyanın sürelisi yerden alınamasın". Plan Fable (yalnız karar), kod/test/çeviri EVREN (A, B, C, D, F, G1, G2) + NVIDIA (E denendi, zaman aşımı → EVREN;
+  R denetimi "HATA YOK"), yerleştirme ve sınama Claude.
+- `www/tava.js` (TAVA sabitleri, durum, vuruş, altın saçma, kıyı yasağı, süreli tava, alınamaz pikap kuralı), `www/tava-cizim.js` (sallama, altın, rozet,
+  mağaza satırı + 72×48 tanıtım animasyonu). Tava GUNS'ta değil; `save.tava` kalıcı, `game.sureliTava` süreli. Timsaha yaklaşınca (110 px) kendiliğinden
+  sallanır (0,5 sn ara; araçta/ölüyken/perdede sallanmaz); vurulabilir anlar: gezinti cik/kov/isir, kıyı saldırısının atılış payı. Vurulan timsah 1,8× hızla
+  suya döner, 0,1 sn sonra viyaklar (`audio.timsahViyak`, `audio.tavaVur`), o kıyıda 20 sn timsah çıkmaz (geçitli suda 400 px). 10 altın yerel listede
+  (`game.tava.altin`, çevrimiçide de yerel), 12 sn ömür. Mağaza "✨ Efsane Özellikler" sonunda 50.000 💰. Sandıktan %2 süreli tava (90 sn; ayrı çekiliş
+  "7500", SANDIK.olasilik tablosu değişmedi); kalıcı tavası olan alamaz. Sahip olunan silahın ve tavanın süreli kopyası yerden alınmaz: soluk + ✓ + "Zaten sende".
+- Claude düzeltmeleri: uçan altın toplanmasın (`continue`), süre rozeti yalnız sayı değişince yazılır, belgeye hiç bağlanmayan tanıtım tuvalinde döngü 3 sn sonra
+  durur, iki sandık çapası genişletildi, `game.player.olu` → `dead`, rozet yalnız alınamaz pikapta; değişmeyen satırlardaki `// TAV1` etiketleri kaldırıldı.
+- Sınama: tav1 38/38, tav2 11/11 (EVREN sınamalarında 15 yazım hatası düzeltildi: erişim dışı mesafe, açılmamış tablo, sandığın kendi tuzu, gerçek görüntü
+  alanı, kalıcı tava varken süreli başlatma, uzak timsah yeri `online.remotePlayers[*].timsahlar`, `aracTank` genel değişken, 0,5 sn kayan nokta sınırı,
+  aynı timsaha ikinci vuruş sayımı, vuruş anından sayılan 20 sn). Eski: timsah 22, tms1 26, tms2 22, arc9 13, snd1 15, snd3 16, ev1 12, ses-sentez 13,
+  mrk1 6, bal1 13, gec1 14, dil (6 dil) geçti.
+- 3.30.0 sürüm notu yeniden yazıldı (TR 420, en 490, es 490/489, hi 443, zh 173, ar 407 karakter): tava, marketler, geri düğmesi, kalkan totemi, harita
+  yenilenmesi + tablet, çevrimiçi atış sesi + suda görünme, altın/zırh sesi. Çeviri EVREN; 1. satır anlamı ve İspanyolca uzunluğu iki kez geri gönderildi.
+- KARAR KULLANICIDA (denge): sandık %2, süre 90 sn, erişim 110 px, sallama arası 0,5 sn, kaçış 1,8×, kıyı yasağı 20 sn / 400 px, altın ömrü 12 sn, araçta sallamaz.
 
 ## 9 Aralık 2026 (yerel, 1. bilgisayar) — ZYN1 harita yenilenmesi, SLS7 öbür oyuncunun atış sesi, SU2 öbür oyuncu suya çizilmez (yalnız web)
 

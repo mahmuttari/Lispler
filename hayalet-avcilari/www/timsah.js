@@ -114,6 +114,7 @@ function timsahRast() {
 function timsahSaldirt(o, x, y) {
   const n = kiyidaNokta(o, x, y);
   if (!n) return null;
+  if (typeof tavaKiyiYasak === "function" && tavaKiyiYasak(o, n.x, n.y)) return null; // TAV1
   const tm = { id: ++_timsahNo, tur: "saldiri", x: n.x, y: n.y, a: Math.atan2(y - n.y, x - n.x), t: 0, isirdi: false };
   game.timsahlar.push(tm);
   game._timsahAra = TIMSAH.ara;
@@ -156,6 +157,7 @@ function timsahGezMesafe(tm) { return Math.hypot(tm.ex - tm.x, tm.ey - tm.y); }
 function timsahGezdir(o, x, y) {
   const n = kiyidaNokta(o, x, y);
   if (!n) return null;
+  if (typeof tavaKiyiYasak === "function" && tavaKiyiYasak(o, n.x, n.y)) return null; // TAV1
   const wx = Math.round(n.x), wy = Math.round(n.y);
   const a = Math.round(Math.atan2(y - n.y, x - n.x) * 100) / 100;
   const e = timsahCikisNoktasi(wx, wy, a);
@@ -215,7 +217,7 @@ function timsahGezIlerlet(tm, dt, p) {
   } else if (tm.faz === "isir") {
     if (tm.ft >= g.isir) { tm.faz = "don"; tm.ft = 0; }
   } else if (tm.faz === "don") {
-    let kal = ((p && p.speed > 0 ? p.speed : 200) * g.hizOran * g.donusKat) * dt;
+    let kal = ((p && p.speed > 0 ? p.speed : 200) * g.hizOran * g.donusKat * (tm.tava && typeof TAVA === "object" ? TAVA.kacisKat : 1)) * dt; // TAV1
     while (kal > 0 && tm.iz.length) {
       const [qx, qy] = tm.iz[tm.iz.length - 1], d = Math.hypot(qx - tm.kx, qy - tm.ky);
       if (d <= kal) { tm.kx = qx; tm.ky = qy; kal -= d; tm.iz.pop(); tm.yol += d; }

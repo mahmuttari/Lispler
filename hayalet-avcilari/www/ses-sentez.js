@@ -881,11 +881,12 @@
     kinkin: "fireKinkin", veryi: "fireVeryi", kornet: "fireKornet", mark: "fireMark", kent: "fireKent", ponko: "firePonko",
     gul: "fireGul", rani: "fireRani", beti: "fireBeti", fanatik: "fireFanatik", silsen: "fireSilsen", sercin: "fireSercin",
   };
-  audio.fire = function (gunKey) {
+  audio.fire = function (gunKey, carp) { // SLS7: isteğe bağlı çarpan
     // eşleme önce gelir: "yildiz" silahı eskiden altın-yıldız toplama sesine düşüyordu
     const ad = (gunKey && (FIRE_VARYANT[gunKey] || (SES_TARIFLERI[gunKey] ? gunKey : null))) || "fire";
     if (SES_DOSYALARI.d[ad] && !silahYukleme[ad]) silahYukle(ad); // ilk atıştan önce hazırlanmadıysa şimdi yüklenir (bu atışta sentez yedeği çalar)
-    return play(SES_TARIFLERI[ad] ? ad : "fire", SES_HACIM[ad] || SES_HACIM.fire);
+    const _v = SES_HACIM[ad] || SES_HACIM.fire; // SLS7
+    return play(SES_TARIFLERI[ad] ? ad : "fire", (carp > 0 && carp < 1) ? _v * carp : _v); // SLS7
   };
   // SLS1: silah seçilince / oyun başlayınca çağrılır: o silahın sesleri önceden yüklenir (açılışı yavaşlatmaz)
   let bekleyenSilah = null;

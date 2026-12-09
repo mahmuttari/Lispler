@@ -1270,12 +1270,24 @@
   // telefonda kare 70-90 ms'ye çıkıyordu (bölge 3'ten sonra, bellek biriktikçe). Halkanın dışındaki ve eski ölçekteki parçalar
   // bırakılırken belleği hemen geri verilir (boyut 0); geri dönülürse halka kurucusu parçayı bütçeli adımlarla yeniden kurar.
   const PARCA_HALKA = 1;
+  // ZYN1: yeni ölçek parçası yazılınca aynı hücrenin öteki ölçek parçalarını bırak
+  function eskiOlcekleriBirak(onbellek, cx, cy, s) {
+    const on = cx + "|" + cy + "|";
+    for (const [k, tv] of onbellek) {
+      if (k === on + s || !k.startsWith(on)) continue;
+      if (tv && tv.width) { try { tv.width = 0; tv.height = 0; } catch (e) { /* yoksay */ } }
+      onbellek.delete(k);
+      _sayac.atilan++;
+    }
+  }
   function parcaBudaMa(onbellek, x0, y0, x1, y1, s) {
     let atilan = 0;
     for (const [k, tv] of onbellek) {
       const p = k.split("|"), cx = +p[0], cy = +p[1];
       if (+p[2] === s && cx >= x0 - PARCA_HALKA && cx <= x1 + PARCA_HALKA && cy >= y0 - PARCA_HALKA && cy <= y1 + PARCA_HALKA) continue;
       if (_arka && _arka.anahtar === k) continue;
+      // ZYN1: halka içinde ve geçerli ölçek henüz yoksa eski ölçek yedek kalsın
+      if (+p[2] !== s && cx >= x0 - PARCA_HALKA && cx <= x1 + PARCA_HALKA && cy >= y0 - PARCA_HALKA && cy <= y1 + PARCA_HALKA && !onbellek.has(cx + "|" + cy + "|" + s)) continue;
       if (tv && tv.width) { try { tv.width = 0; tv.height = 0; } catch (e) { /* yoksay */ } }
       onbellek.delete(k);
       atilan++;
@@ -1324,6 +1336,17 @@
             if (varOlan) ctx.drawImage(varOlan, cx * PARCA, cy * PARCA, PARCA, PARCA);
             continue;
           }
+          // ZYN1: geçerli ölçek yoksa başka ölçekteki dolu parçayı yedek çiz, eşzamanlı kurma
+          {
+            const on = cx + "|" + cy + "|";
+            let yedek = null;
+            for (const [k, tv] of onbellek) if (k !== anahtar && k.startsWith(on) && tv && tv.width) { yedek = tv; break; }
+            if (yedek) {
+              ctx.drawImage(yedek, cx * PARCA, cy * PARCA, PARCA, PARCA);
+              G.liste = null; G.halkaTam = false;
+              continue;
+            }
+          }
           if (!kurulan) {
             // Kurulan parça aynı karede çizilir (eskiden bir sonraki kareye kalıyordu: kamera kayınca dikdörtgen boşluk)
             let yeni;
@@ -1335,6 +1358,7 @@
             }
             _sayac.senkron++;
             onbellek.set(anahtar, yeni);
+            eskiOlcekleriBirak(onbellek, cx, cy, s); // ZYN1
             if (yeni) ctx.drawImage(yeni, cx * PARCA, cy * PARCA, PARCA, PARCA);
             kurulan = true;
           }
@@ -1374,6 +1398,7 @@
         halkaKurdu = true;
         if (sonuc.done) {
           onbellek.set(_arka.anahtar, sonuc.value || 0);
+          eskiOlcekleriBirak(onbellek, _arka.cx, _arka.cy, _arka.s); // ZYN1
           _sayac.arkaBiten++;
           if (!oyunDisi && _arka.cagri === cagri) _sayac.tekKarede++; // ZEM-T: oyun içinde tek karede baştan sona kurulan
           _arka = null;

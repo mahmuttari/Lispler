@@ -5650,6 +5650,7 @@ const UZAK_GUC_DESEN = {
 
 // Uzaktaki oyuncuların atışları yalnız görüntüdür (hasarı kendi cihazları host'a bildirir): en yakın hayalete
 // karakterinin atış aralığıyla mermi uçar, silahı kalkar — arkadaşın savaştığı görülür
+let _uzakAtisSesSon = 0; // SLS7: son öbür-oyuncu atış sesi zamanı
 function uzaktakiAtislar(dt, simdi) {
   for (const [uid, rp] of Object.entries(online.remotePlayers)) {
     if (!rp || rp.dead || typeof rp.x !== "number") { if (rp) rp.aimRaise = 0; continue; }
@@ -5697,6 +5698,15 @@ function uzaktakiAtislar(dt, simdi) {
             gun: rp.gun || undefined,
             k: e.olcek !== 1 ? e.olcek : undefined, dalga: uzakListe ? atisDalga(rp.charKey, (rp.sonAtis | 0) >> 8) : undefined,
           });
+        }
+      }
+      // SLS7: öbür oyuncunun atışı duyulsun (konum kazancıyla, en az 90 ms aralıkla)
+      if (typeof audio !== "undefined" && audio && typeof audio.konumSesi === "function" && typeof audio.fire === "function") {
+        const konum = audio.konumSesi(rp.x, rp.y);
+        const k = konum ? konum.kazanc : 0;
+        if (k > 0 && simdi - _uzakAtisSesSon >= 90) {
+          audio.fire(rp.gun || rp.charKey, Math.max(0.05, Math.min(0.95, k * 0.6)));
+          _uzakAtisSesSon = simdi;
         }
       }
     }
@@ -8079,7 +8089,7 @@ function resizeCanvas() {
   // GPU1: boyut aynıysa atama yapılmaz (atama, değer aynı olsa bile arka tamponu atıp yeniden kurar)
   const gw = Math.floor(window.innerWidth * dpr), gh = Math.floor(window.innerHeight * dpr);
   if (game.canvas.width !== gw || game.canvas.height !== gh) {
-    if (game.running) oyunTuvalleriniBirak(); // oyun ortasında gerçek boyut değişimi (ekran döndü): önce önbellek belleği
+    // ZYN1: önbellekleri bırakma; ölçek değişirse engeller ve zemin kendini yeniler
     game.canvas.width = gw;
     game.canvas.height = gh;
   } else {
@@ -8362,7 +8372,7 @@ function gameLoop(now, no) {
   kareTempoKaydi(now, kareMs);
   // GPU1: boyama yetişmiyorsa çözünürlük bir kademe düşer; önbellekler yeni ölçekte kendiliğinden yeniden kurulur
   if (!document.hidden && cozKarar(now, kareMs, cizMs)) {
-    oyunTuvalleriniBirak(); resizeCanvas();
+    resizeCanvas(); // ZYN1: önbellekleri bırakma
     try { if (window.oyunKaydi) window.oyunKaydi.yaz("süreç", "çözünürlük katı " + COZ.kat + " (" + COZ.sonNeden + ")"); } catch (_) {}
   }
   requestAnimationFrame((zaman) => gameLoop(zaman, no));
@@ -9204,6 +9214,43 @@ function update(dt, now) {
       const gecikme = rp.akis ? akisGecikme(rp.akis, now) : 0;
       aradegerle(rp, now, gecikme);
       if (window.AgSunucu && AgSunucu.uzakKonum) AgSunucu.uzakKonum(rp, now); // SRV6
+      // SU2: öbür oyuncu suyun üstünden kaymasın; en yeni gerçek görüntü de sudaysa dokunma,
+      // değilse ara değerleme zamanındaki düz çizgi noktasını (karadaysa) hedefle
+      if (!rp.dead && !(CHARACTERS[rp.charKey] && CHARACTERS[rp.charKey].waterImmune)
+          && typeof collidesWaters === "function" && collidesWaters(rp.x, rp.y, 6)
+          && !(typeof koprudeMi === "function" && koprudeMi(rp.x, rp.y))) {
+        const b = rp._gt;
+        if (b && b.t && b.t.length > 0) {
+          const n = b.t.length;
+          const sx = b.x[n - 1], sy = b.y[n - 1];
+          const yeniSuda = collidesWaters(sx, sy, 6) && !(typeof koprudeMi === "function" && koprudeMi(sx, sy));
+          if (!yeniSuda) { // SU2: en yeni gerçek görüntü karadaysa düzelt
+            let hx = sx, hy = sy, dokunma = false; // SU2
+            if (n >= 2) {
+              const tr = now - (gecikme || ARA_GECIKME_MS);
+              let i = n - 2;
+              while (i > 0 && b.t[i] > tr) i--;
+              const h = Math.max(1, b.t[i + 1] - b.t[i]);
+              let u = (tr - b.t[i]) / h;
+              if (u < 0) u = 0; else if (u > 1) u = 1;
+              // SU2: çizilen anı çevreleyen iki gerçek görüntüden biri sudaysa dokunma (oyuncu o anda gerçekten sudaydı)
+              const iSuda = collidesWaters(b.x[i], b.y[i], 6) && !(typeof koprudeMi === "function" && koprudeMi(b.x[i], b.y[i]));
+              const jSuda = collidesWaters(b.x[i + 1], b.y[i + 1], 6) && !(typeof koprudeMi === "function" && koprudeMi(b.x[i + 1], b.y[i + 1]));
+              if (iSuda || jSuda) dokunma = true; // SU2: oyuncu o anda gerçekten sudaydı
+              else {
+                const lx = b.x[i] + (b.x[i + 1] - b.x[i]) * u;
+                const ly = b.y[i] + (b.y[i + 1] - b.y[i]) * u;
+                if (!collidesWaters(lx, ly, 6)) { hx = lx; hy = ly; }
+                else if (!collidesWaters(b.x[i], b.y[i], 6)) { hx = b.x[i]; hy = b.y[i]; }
+              }
+            }
+            if (!dokunma) { // SU2
+              rp.x = hx; rp.y = hy;
+              rp._kx = 0; rp._ky = 0;
+            }
+          }
+        }
+      }
       uzakDurus(rp, ox, oy, dt);
       if (rp._petG && rp._petG._gt) { aradegerle(rp._petG, now, gecikme); rp.petHx = rp._petG.x; rp.petHy = rp._petG.y; }
     }

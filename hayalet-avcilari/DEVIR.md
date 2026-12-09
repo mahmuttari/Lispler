@@ -1,5 +1,22 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 9 Aralık 2026 (yerel, 1. bilgisayar) — ZYN1 harita yenilenmesi, SLS7 öbür oyuncunun atış sesi, SU2 öbür oyuncu suya çizilmez (yalnız web)
+
+- Kullanıcı: "Haritada ani bir şekilde ... sayfa yenileme gibi bir şeyler oluyor"; "Online oyunda birbirlerinin atış efektini duymuyor oyuncular. Bazı karakterler
+  sudan geçebiliyor, dereden geçebiliyor." Ayrıca tablette deneme yapıldı: "akıcı sorun kalmadı" (TBL1 doğrulandı). Kodu EVREN yazdı, Claude yerleştirdi ve sınadı.
+- **ZYN1:** `resizeCanvas` her boyut değişiminde (adres çubuğu, gezinme çubuğu) ve çözünürlük kademesi değişiminde `oyunTuvalleriniBirak()` ile bütün harita
+  önbelleklerini siliyordu; zemin karede en çok bir parça kurduğundan harita parça parça yeniden beliriyordu. Silme kalktı (engeller kendi ölçek denetimiyle
+  yenilenir). `zemin-katmani.js`: geçerli ölçeğin parçası yoksa aynı hücrenin eski ölçekteki parçası YEDEK çizilir (eşzamanlı kurulmaz, çevre kurucusu kurar),
+  yenisi yazılınca `eskiOlcekleriBirak` eskisini bırakır; budama halka içindeki yedeği korur. test/zyn1 12/12.
+- **SLS7:** öbür oyuncunun görsel atışında `audio.fire(gun, carp)` konum kazancıyla (× 0,6, 0,05-0,95; 1100 px ötesi sessiz), öbür-oyuncu sesleri arası ≥ 90 ms.
+  `audio.fire`'a isteğe bağlı kazanç çarpanı. test/sls7 8/8.
+- **SU2:** öbür oyuncunun ara değerlenen yeri suya düşerse (ölü değil, waterImmune değil, köprüde değil) ve çizilen anı çevreleyen iki gerçek görüntü de
+  KARADAYSA (eğrinin köşe kesmesi / ileri kestirim) düz çizgi noktasına (karadaysa), değilse önceki görüntüye oturtulur. Görüntülerin kendisi sudaysa (uçan
+  araç, jet çanta) dokunulmaz — ilk sürüm her karede en yeni görüntüye atıyordu, cevrimici-akicilik "öbür oyuncu durmaz" düştü; düzeltildi. test/su2 8/8.
+- Yeniden koşulanlar: gpu1, gpu2, tbl1, wgl1, ony1, ony2, der1, atl1 24/24, ses-sentez 13, sfx4 18, zrh1 7/7, sls6 5/5, cevrimici-tutarlilik 13,
+  cevrimici-tutarlilik2 8, cevrimici-akicilik (iki koşu temiz), srv9 24/24, srv11 11/11 (ilk koşuda 8. madde zamanlama: mermi doğmadı; tekrarında geçti), yolculuk 21.
+- Bekleyen 3.30.0 hazırlığı (build.gradle 77, sürüm notları) commit'e girmedi; tava (TAV1) ve notlar tamamlanınca birlikte.
+
 ## 8 Aralık 2026 gece-3 (yerel, 1. bilgisayar) — SRV10 (S3a): ateş eden hayalet + düz düşman mermisi sunucuda (`?sunucu=`, KAPALI)
 
 - Kullanıcı: "Sunucuyu neden tamamlamıyoruz?" Kural: Fable yalnız yönetir (plan, sözleşme, iş dağılımı; dosya düzenlemez), kodu EVREN / NVIDIA yazar,

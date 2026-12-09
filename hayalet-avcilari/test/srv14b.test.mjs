@@ -228,6 +228,13 @@ try {
   });
 
   // 7) Kurucunun kasırgası AYAR 16 yollar
+  // SRV8'den beri bağlandıktan sonra hiç yürümemiş oyuncu AYAR yollamaz (hiz < 0 ve sonAyarHiz < 0): önce kısa bir yürüme (Claude)
+  for (const p of [A, B]) {
+    await p.evaluate(() => { game.inputDir.x = 1; game.inputDir.y = 0; });
+    await uyu(400);
+    await p.evaluate(() => { game.inputDir.x = 0; game.inputDir.y = 0; });
+  }
+  await uyu(200);
   try {
     await A.evaluate(() => {
       if (typeof game !== 'undefined' && game.player) game.player.kasirgaUntil = performance.now() + 5000;

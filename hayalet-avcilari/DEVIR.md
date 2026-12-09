@@ -25,6 +25,8 @@
   çift farkı, sızıntı, `silahQ` ≈ birim, yere oturma, ekran, kaynak). Gerileme: karakter-ekrani 24/24, gorsel3d 5/5, cam1, bss1 geçti;
   uc-avci UC7b iki hız/bellek maddesi ve gorsel `pr-market-AF` düşük — POZ1 öncesi sürümde (`0accbb30`, geçici çalışma ağacı) de aynı.
   Sızıntı ölçümü temiz (önce = sonra); `pozCanlilik` çağrı başına 0,002 ms.
+- Kod denetimi: EVREN "SORUN YOK"; NVIDIA (iki model zaman aşımı, üçüncüsü) iki bulgu verdi, ikisi de yanlış alarm: `poz` zaten
+  `POZ_TABLO[charKey]` varken doğru (satır `const poz = …`), poz=false yolu POZ1 öncesiyle aynı dallara düşüyor (`0accbb30`'da `ptSilah` yok).
 - Önce/sonra `POZ1R2-once-sonra.png`, `POZ1R2-kostumler.png` (scratchpad `poz1/`) kullanıcıya gönderildi. Web gönderimi kullanıcının
   "Gönder"iyle; Play SRV oturumunun toplu AAB'siyle. Açık soru sürüyor: detay paneli de pozlu olsun mu.
 

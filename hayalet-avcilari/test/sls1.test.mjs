@@ -171,7 +171,8 @@ try {
     }
   });
   sina('art arda iki atışın perdesi de farklı (perde oynaması korunur)', () => {
-    for (const [k, v] of Object.entries(gercek)) for (let i = 1; i < v.log.length; i++) assert.ok(Math.abs(v.log[i].rate - v.log[i - 1].rate) > 0.01, `${k} ${i}`);
+    // ZRH1: ton yürüyüşünün en küçük adımı (normalize 0,05) silah aralığında [0,92, 1,08] ≈ 0,0074 perde farkı eder; eski > 0,01 eşiği ara sıra kalıyordu
+    for (const [k, v] of Object.entries(gercek)) for (let i = 1; i < v.log.length; i++) assert.ok(Math.abs(v.log[i].rate - v.log[i - 1].rate) > 0.005, `${k} ${i}: ${Math.abs(v.log[i].rate - v.log[i - 1].rate).toFixed(4)}`);
   });
 
   // yoğun ateş: BOSLUK ve MAKS_AYNI sınırı korunur

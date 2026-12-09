@@ -78,7 +78,7 @@ sina('SES_DOSYALARI / SES_HACIM / BOSLUK / tanim yedekleri yeni adlar için tan�
     assert.ok(new RegExp(`\\b${ad}: 0\\.\\d+`).test(ss), `SES_HACIM ${ad}`);
   }
   for (const ad of ['bombaDus', 'hAtis', 'bossAtis', 'firlat', 'buyu', 'yuvarlan', 'fitil']) assert.ok(new RegExp(`BOSLUK = \\{[^}]*\\b${ad}: \\d+`).test(ss), `BOSLUK ${ad}`);
-  assert.ok(/pickup: 0\.45/.test(ss), 'SES_HACIM pickup 0,45 (SLS5: 7 Aralık 2026 kullanıcı isteğiyle kısıldı)');
+  assert.ok(/pickup: 0\.25/.test(ss), 'SES_HACIM pickup 0,25 (SLS5 0,85 → 0,45, SLS6 8 Aralık 2026: 0,45 → 0,25, kullanıcı isteğiyle kısıldı)');
   assert.ok(/ONCELIK = new Set\(\[[^\]]*"pickup"/.test(ss), 'pickup ONCELIK\'te');
   assert.ok(/pickup: \[0\.93, 1\.07\]/.test(ss), 'pickup perde ±%7 (SLS4: tek temiz altın sesi, kullanıcı "tonu ile çeşitlendirelim"; SES5 ±%2 karışık kayıtlar içindi)');
 });
@@ -271,31 +271,32 @@ try {
   });
   const oranlar = (ad) => gercek.log.filter((x) => x.ad === ad).map((x) => x.rate);
   const genislik = (a) => Math.max(...a) - Math.min(...a);
-  sina('14 balon bombasında bomba perdesi (rate) en az 0,4 genişlikte; aralık içinde', () => {
+  // ZRH1 (8 Aralık 2026, kullanıcı: "Tonlar birbirini izlesin çok alakasız tonlar peşi sıra gelmemeli"): perde artık ton yürüyüşü (perdeSec:
+  // normalize adım 0,05..0,18, yön kalıcı). Eski SFX3 beklentileri (ardışık ≥ 0,1 sıçrama, 14 çalışta ≥ 0,4 genişlik, iki uç) bu kuralla çelişiyordu.
+  sina('14 balon bombasında bomba perdesi aralık içinde ve değişiyor (ZRH1 ton yürüyüşü: aralığın en az beşte biri)', () => {
     const r = oranlar('bomba').slice(0, 14);
     assert.equal(r.length, 14, `çalan bomba ${r.length}`);
-    assert.ok(genislik(r) >= 0.4, `genişlik ${genislik(r).toFixed(3)} ${r.map((x) => x.toFixed(2))}`);
-    assert.ok(Math.min(...r) >= 0.76 - 1e-6 && Math.max(...r) <= 1.35 + 1e-6);
-    assert.ok(Math.min(...r) < 0.95 && Math.max(...r) > 1.15, 'kalın ve ince uçlar kullanılıyor');
+    assert.ok(genislik(r) >= 0.08, `genişlik ${genislik(r).toFixed(3)} ${r.map((x) => x.toFixed(2))}`);
+    assert.ok(Math.min(...r) >= 0.72 - 1e-6 && Math.max(...r) <= 1.35 + 1e-6, r.map((x) => x.toFixed(2)).join(','));
   });
-  sina('iki ardışık bomba aynı perdede değil (fark ≥ 0,1)', () => {
+  sina('iki ardışık bomba aynı perdede değil, ani sıçrama da yok (ZRH1: fark 0,01..0,2)', () => {
     const r = oranlar('bomba').slice(0, 14);
-    for (let i = 1; i < r.length; i++) assert.ok(Math.abs(r[i] - r[i - 1]) >= 0.1, `${i}: ${r[i - 1].toFixed(3)} → ${r[i].toFixed(3)}`);
+    for (let i = 1; i < r.length; i++) { const f = Math.abs(r[i] - r[i - 1]); assert.ok(f >= 0.01 && f <= 0.2, `${i}: ${r[i - 1].toFixed(3)} → ${r[i].toFixed(3)}`); }
   });
-  sina('bombaDus perdesi de yayılıyor (14 düşüşte ≥ 0,4) ve ardışıklar farklı', () => {
+  sina('bombaDus perdesi de değişiyor (14 düşüşte aralığın en az beşte biri) ve ardışıklar yakın ama farklı (ZRH1)', () => {
     const r = oranlar('bombaDus').slice(0, 14);
     assert.equal(r.length, 14, `çalan bombaDus ${r.length}`);
-    assert.ok(genislik(r) >= 0.4, `genişlik ${genislik(r).toFixed(3)}`);
-    for (let i = 1; i < r.length; i++) assert.ok(Math.abs(r[i] - r[i - 1]) >= 0.1, `${i}`);
+    assert.ok(genislik(r) >= 0.08, `genişlik ${genislik(r).toFixed(3)}`);
+    for (let i = 1; i < r.length; i++) { const f = Math.abs(r[i] - r[i - 1]); assert.ok(f >= 0.01 && f <= 0.2, `${i}: ${f.toFixed(3)}`); }
   });
   sina('hayalet atış sesleri hafif perde değişimi: rate 0,88-1,12 ve her seferinde aynı değil; altın ±%7 (SLS4)', () => {
     for (const ad of ['hAtis', 'bossAtis', 'firlat', 'buyu', 'yuvarlan', 'fitil']) {
       const r = oranlar(ad); assert.ok(r.length >= 15, `${ad}: ${r.length} çalma`);
       assert.ok(Math.min(...r) >= 0.88 - 1e-6 && Math.max(...r) <= 1.12 + 1e-6, `${ad} aralık dışı`);
-      assert.ok(genislik(r) >= 0.12, `${ad}: perde değişmiyor`);
+      assert.ok(genislik(r) >= 0.04, `${ad}: perde değişmiyor (${genislik(r).toFixed(3)})`); // ZRH1 ton yürüyüşü: aralığın en az beşte biri
     }
     const r = oranlar('pickup'); assert.ok(r.length >= 15);
-    assert.ok(Math.min(...r) >= 0.93 - 1e-6 && Math.max(...r) <= 1.07 + 1e-6, 'pickup ±%7 dışında'); assert.ok(genislik(r) >= 0.06, 'pickup perdesi değişmiyor'); // SLS4
+    assert.ok(Math.min(...r) >= 0.93 - 1e-6 && Math.max(...r) <= 1.07 + 1e-6, 'pickup ±%7 dışında'); assert.ok(genislik(r) >= 0.02, 'pickup perdesi değişmiyor'); // SLS4; ZRH1 ton yürüyüşü
   });
   sina('her yeni sesin birden çok sürümü çalıyor (torba): ≥ 6 farklı sürüm / 20 çalma; SES_SECIM\'li seste seçilenlerin hepsi', () => {
     for (const ad of ['hAtis', 'bossAtis', 'firlat', 'buyu', 'yuvarlan', 'fitil', 'pickup']) {

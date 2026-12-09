@@ -31,8 +31,8 @@
       kurulunca (kurucuda bkTel 0'a inince, istemcide bossSaldiriIstemciGhost geçişinde). `game.js` boss düz atışı `bossDuz` + `bossDuzNida`.
     - Sınama: yeni `test/bss1.test.mjs` 12/12 (EVREN yazdı; 4 sınama hatası Claude düzeltti: ölçüm yolu, BOSLUK okuma, atılıştan sonra
       konum, ekran dışı kurgusu). `sfx3` güncellendi (bossDuz; bsAtisSes 0). ses-sentez 13, sfx2 13, sfx4 18, bos2 12, sls2 7, sls3 5, tavs1 9,
-      zrh1 7, arc1 44, klk2 10, ses1 17, ses6 11, slh3 30, sls4-7, tot1 33 geçti. `sfx3` 4-5 / `sls1` 1 kalan ESKİ: temiz HEAD (88889d3f/811c9ec2)
-      kopyasında da aynı perde sınamaları kalıyor (SFX3 beklentileri sonraki ZRH1 ton yürüyüşü ve SLS5 düzeyiyle çelişiyor; her koşuda değişir).
+      zrh1 7, arc1 44, klk2 10, ses1 17, ses6 11, slh3 30, sls4-7, tot1 33 geçti. `sfx3`/`sls1` eski perde beklentileri (SFX3 ardışık ≥ 0,1 sıçrama, SLS5 öncesi pickup 0,45) ZRH1 ton yürüyüşüne ve SLS6 düzeyine
+      göre güncellendi (9 Ara gece): sfx3 22/22 × 3, sls1 16/16 × 2.
     - Oyunda deneme (Playwright, gerçek ses yolu): 20 dosya yüklendi, her vuruşta nida + efekt dosyadan, perdeler doğru; doğal 15 sn oyunda
       7 düz atış, 3 nida.
 

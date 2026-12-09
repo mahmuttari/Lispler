@@ -1,5 +1,52 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 9-10 Aralık 2026 gece (yerel, 1. bilgisayar) — SRV15 + SRV16 (S4): boss sunucuda, hibrit oyuncu canı (protokol 8, `?sunucu=`, KAPALI)
+
+- Kullanıcı kararları (9 Ara): "1 a 2 a 3 b 4 b 5 b 6 yapılsın" → (1) oyuncu canı hibrit, (2) ölümü sunucu 0,6 sn pencereden sonra
+  duyurur, (3) boss vuruşları ve kanca çekmesi sunucuda, (4) boss duvar biti 44 px, (5) SRV15 ve SRV16 birlikte çıkar, (6) bayrak S4
+  bitince, kullanıcının iki cihaz denemesinden SONRA açılır. Play: "tüm işler bitince yayınlansın" (bayrak açıldıktan sonra yeni versionCode).
+- **Protokol 8:** `BOSS_DOG` (27; kurucu ister: bölüm, büyük mü, küçük boss vuruş seçimi, insan sayısı), `BOSS_DURUM` (28; kimlik, can,
+  maxCan, bayrak, kalkan, canlı hayalet sayısı), `CAN` (29; istemci → sunucu: can, maxCan, neden 1 hasar / 2 iyileşme / 3 eşitleme /
+  4 doğuş / 5 ilk + 1 sn nabız), `BSALDIRI` (30; boss vuruş listesi, en çok 12 kayıt, ölçek; vuruş varken ≥ 4/sn, bitince bir kez boş).
+  `OLAY 8` = kanca isabeti; AYAR bayrağına `KENIT = 32`; ızgara hücre bitleri `BOSS 8` (duvara 44 px'ten yakın, boss yolu) ve `LAV 16`;
+  RLE değeri 5 bit. Hayalet bayrağında BOSS 1, KUCUK 128.
+- **Sunucu (dunya.js / hayalet.js / oda.js):** boss doğumu (kurucunun isteğiyle, saniyede 2 sınırı, bölüm denetimi), canı
+  (`bossCanHesapla`), evreleri, büyük boss kalkanı (3 hak / 8 sn, 0,7 sn uyarı; önden gelen mermi söner, kırılınca 1,2 sn sersem), minyonlar,
+  düz atışı; 9 vuruş (bumerang, kanca, yer vuruşu, yelpaze, halka, atılış, meteor, sarmal, kanca + yer vuruşu kombosu) ve isabetleri; kanca
+  çekmesi (130 px, 700 px/sn, 6 px alt adım) duvar / su / lavda durur (suya dayanıklı su geçer). Boss yolu ayrı alan (`d.yolB`, maske 8);
+  sıkışınca süzülme var. Hibrit can: istemci `CAN` yollar; sunucu kendi isabetinde (`oyuncuVur`) OLAY 2 + can −1; can 0 olunca 0,6 sn içinde
+  istemci canı yükseltmezse OLAY 3 (yıkık: hedef olmaz, vurulmaz); can > 0 gelince OLAY 4. Boss ölünce `BOSS_DURUM` + vuruşlar söner.
+- **İstemci (ag-sunucu.js H + I bölümleri, game.js, boss-saldiri.js, boss-evre.js, elit-hayalet.js):** sunucu kipinde `spawnBoss` →
+  `AgSunucu.bossIste` (istek boss gelene dek 1 sn'de bir yinelenir); sunucu boss'u r = 44, `fromBoss` minyonlar r = 14; BOSS_DURUM'dan
+  can çubuğu ve ölüm (kurucuda `bossDefeated` + ödül); BSALDIRI → `bossSaldiriIstemciUygula` (uyarı çizimi, ses, sarsıntı yerelde);
+  `bossSaldiriSunucuda()` açıkken yerel vuruş kararı ve yerel çekme ATLANIR (çift hasar yok); OLAY 2 → `damagePlayer` (tank / kalkan totemi
+  emilimi burada, sonuç CAN neden 3 ile sunucuya), OLAY 8 → vuruş parçacığı; sunucu hayaleti kalmışken bölüm geçmez
+  (`AgSunucu.kalanHayalet()`); bağlantı koparsa kurucuda yerel boss doğar. Yanma ve kasırga boss payı `bossHasarSinirla` ile.
+- Sınama: srv15 59/59 (tarayıcısız: protokol, RLE, maske, doğum, evre, kalkan, 9 vuruşun isabeti, kanca çekmesi ve engelleri, vurulamayanlar,
+  oda iletileri, belirlenim), srv15b 26/26 (iki sayfa: harita, boss iki sayfada, can çubuğu, vuruşla can, minyon, ölüm, bölüm geçişi,
+  yolculuk arena boss'u, CAN neden 1/3/4/5, totem emilimi, OLAY 3/4, BSALDIRI iki sayfada, çift hasar yok + kontrol, kanca: 234 px'te 130 px
+  çekme ve ISINLA artmadı, kopmada yerel boss); srv7/8/10/12/14 SURUM 8 ile yeşil; srv2-14 ve srv1/6/9/11/12b/13b/14b tarayıcı gerilemesi
+  temiz; oyun: bos2, bos5, bss1, bec1-2, fix4, kasirga, tot1-3, don2-5, bom1-2, ats1-2 temiz. don1'in 1 maddesi ("düz yürüme yolu objelerle
+  birlikte de var") S4 öncesi temel commit'te (`3885d99d`) de düşüyor (eski). Öteki gerileme: cevrimici-akicilik 21, cevrimici-tutarlilik 13,
+  cevrimici-tutarlilik2 8, yolculuk-perf 5, dunya-turu 47 temiz; yolculuk'un 1 maddesi temel commit'te de düşüyor (eski); cevrimici /
+  cevrimici-ek Firebase öykünücüsü (127.0.0.1:9000) ister (ortam). CAM1 (`ec11fbd0`) ile birleşik ağaçta srv15 59/59, srv15b 26/26,
+  cam1 22/22, bss1 12/12, bos2 12/12.
+- Sınama sırasında bulunan sınama hataları (kod değil): kanca ve atılış uçları oyunda da ilerler (b · e / süre), planda "90 px çekilmez"
+  yanlış hesaplanmıştı (r = 22 ile eşik 44 + r + 12 + 4 = 82 px); klasik haritada boss uzak kenarda doğar ve ≈ 34 px/sn (saldırı aralarıyla)
+  yürür — hata değil.
+- YAYIN: İstanbul VPS (`/opt/hayalet-sunucu`, protokol 7 → 8; S4 ağacından paket, `hayalet-oda` yeniden başlatıldı, doğrulamadan
+  sonra `.eski` silindi) ve Cloudflare Worker (sürüm `69d35df5`, S4 ağacından, wrangler 4.172.0) yeniden yayında; iki uçta SURUM 8 ve srv4
+  7/7 (Worker'ın `/cekirdek/protokol.js` adresi kısa süre kenar önbelleğinden 7 gösterebilir; sorgu ekiyle 8). İstemci bu push'la web'de,
+  `?sunucu=` bayrağı KAPALI. MT (`ev`, oda-ev.oyundar.net) hâlâ eski protokolde → GÜNCELLENMELİ (MT'deki yerel Claude depoyu çekip
+  `python mt_paketle.py`; protokol 8; kullanıcı işi); o zamana dek `oto` öteki sunucuları seçer. SIRADA: kullanıcının iki cihaz denemesi
+  (`?sunucu=tr`) → bayrağı açma kararı → Play (yeni versionCode; kullanıcı: "Play tüm işler bitince yayınlansın").
+- **Kim ne yazdı:** Fable: S4 planı ve sözleşmeler (`scratchpad/s4-plan-v2.md`, kod yok). EVREN: P1-P2 protokol, H1 hayalet.js, B1-B3 / M1 /
+  N1-N4 / V1 / G1 dunya.js, S1-S2 oda.js, H2 / I1-I3 ag-sunucu.js, O1 game.js + boss-*.js, T1-T2 srv15. NVIDIA: T3-T4 srv15b taslakları.
+  Claude düzeltmeleri: meteorun dolu havuzda null dönmesi, `bsKirli`'nin her adım kirlenmesi, `d.s.` önekleri, bumerang uç konumunun
+  işlev özelliğinde tutulması, oda'da `d.boss.kalkanHak` yerine `bsListe` çıktısı, `oyunKare` sarmalayıcısında düşen dt, blok içi işlev
+  bildirimi, harita eşitlenmeden kaybolan boss isteği, boss duyurusunun yinelenmesi, I3'teki çift H bölümü, O1'de `istemci`'nin `sunucuda`yı
+  içermemesi; T1-T4'te API varsayımları (`oda.mesaj/ilerle`, `kimlik`, `AG._olay`, sözcüksel `game`/`BS`, `bolumBitti` yok, CAN nedenleri).
+
 ## 9 Aralık 2026 gece (yerel, 1. bilgisayar) — CAM1: donmuş hayalet cam gibi kırılarak ölür (web'de; Play toplu yayınla)
 
 - İş kodu CAM1 (`ls test/cam1*` boştu). Kullanıcı: "Dondurulmuş hayaletler cam gibi kırılarak ölsün. Camın kırılma sesi gelsin. Yerlere kırılıp

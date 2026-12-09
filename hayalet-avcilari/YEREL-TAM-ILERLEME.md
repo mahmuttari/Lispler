@@ -286,6 +286,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] SRV12 — S3b: parabol, büyü, yuvarlanan top, dinamit atıcıları sunucuda; protokol v5; `?sunucu=`, KAPALI; Worker + İstanbul VPS yeniden yayında, MT güncellenmeli — srv12 36/36, srv12b 13/13, srv11 11/11, srv4 canlı 7/7 (iki uç)
 - [x] SRV13 — S3c: yolculuk (bölgeli harita) doğumu, itme, erken dinamit itmesi sunucuda; protokol v6; `?sunucu=`, KAPALI — srv13 17/17, srv13b 12/12
 - [x] SRV14 — S3d: donma, kasırga, kalkan totemi sunucuda; protokol v7; `?sunucu=`, KAPALI; Worker (b9760ce7) + İstanbul VPS yeniden yayında, MT güncellenmeli — srv14 15/15, srv14b 12/12, srv4 canlı 7/7 (iki uç); srv12b eski kodda da kararsız
+- [x] SRV15+SRV16 — S4: boss (doğum, evre, kalkan, minyon, 9 vuruş, kanca çekmesi) sunucuda, hibrit oyuncu canı; protokol v8; `?sunucu=`, KAPALI; Worker (69d35df5) + İstanbul VPS yeniden yayında, MT güncellenmeli — srv15 59/59, srv15b 26/26, srv4 canlı 7/7 (iki uç); bayrak iki cihaz denemesinden sonra açılacak
 - [x] ZRH2 — zırhlı hayalete vuruşta tiz demir sesi (`audio.zirh`) kaldırıldı, yumuşak hit çalar — zrh2 16/16, zir2, zrh1, sfx4
 - [x] TBL1 — tablette kullanıcı denedi: "akıcı sorun kalmadı" (9 Ara)
 - [x] SRV10 — S3a: ateş eden hayalet + düz düşman mermisi sunucuda (protokol v4: DMERMI, GORUS, OLAY 6; bayrak KAPALI) — srv10 36/36, srv11 11/11

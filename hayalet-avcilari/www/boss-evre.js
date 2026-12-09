@@ -53,7 +53,7 @@ function bossHasarSinirla(g, dmg, kaynak, carpan) {
   else if (kaynak === "arac") dmg *= DENGE.bossAracCarpan;
   const tavan = (g.maxHp || g.hp) * B.tekVurus;
   if (dmg > tavan) dmg = tavan;
-  if (g.kalkan > 0) dmg *= 1 - B.kalkan.azalt;
+  if (g.kalkan > 0 && !g.sunucu) dmg *= 1 - B.kalkan.azalt; // SRV15
   return dmg;
 }
 
@@ -79,7 +79,7 @@ function bossEvreAdim(dt) {
   const B = bossAyar();
   if (!B || (typeof online !== "undefined" && online && online.mode === "client")) return;
   for (const g of game.ghosts) {
-    if (!g.isBoss || !(g.maxHp > 0) || g.hp <= 0) continue;
+    if (!g.isBoss || !(g.maxHp > 0) || g.hp <= 0 || g.sunucu) continue; // SRV15
     const oran = g.hp / g.maxHp, es = B.kalkan.esik;
     if (!g.ev) { // ilk görülüşte: aşılmış eşikler kalkansız işaretlenir (kurucu devri, eski kayıt)
       g.ev = es.map((e) => oran <= e); g.kalkan = 0;

@@ -160,7 +160,7 @@ function elitKlasikGuncelle() {
   if (game.levelTimer < (game._elitSonT || 0)) game._klasikElit = false; // yeni bölüm: sayaç sıfırlandı
   game._elitSonT = game.levelTimer;
   if (!elitIzinli() || game._klasikElit || game.bossDefeated || game.levelTimer < 25 || !game.ghosts.length) return;
-  const g = game.ghosts.find((o) => !o.isBoss && !o.elit && !o.fromBoss);
+  const g = game.ghosts.find((o) => !o.isBoss && !o.elit && !o.fromBoss && !o.sunucu); // SRV15
   if (!g) return;
   game._klasikElit = true;
   elitKur(g, elitTurKlasik(game.level, elitUlke()), game.level, 0);

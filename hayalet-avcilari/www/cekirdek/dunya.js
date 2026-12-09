@@ -160,7 +160,34 @@
       kasirgaYorungeMin: 58, // SRV14
       kasirgaYorungeMax: 92, // SRV14
       totemYavasla: 0.3, // SRV14
-      dondurEnUzun: 30 // SRV14
+      dondurEnUzun: 30, // SRV14
+      bossYaricap: 44, bossHizTaban: 38, bossHizBolum: 5, bossHizTavan: 150, // SRV15
+      bossAtisBaz: 2.6, bossAtisAzalma: 0.08, bossAtisEnAz: 1.5, bossIlkAtis: 2.0, // SRV15
+      bossMermiHiz: 280, bossUcluEsik: 8, bossUcluAci: 0.18, bossMermiOmur: 3, // SRV15
+      bossDogumUzaklik: 380, bossDogumKenar: 120, bossDogumDeneme: 30, bossDogumYaricap: 60, bossArenaPay: 220, // SRV15
+      bossCanB1: 1, bossCanC1: 55, bossCanB2: 5, bossCanC2: 300, bossCanB3: 10, bossCanC3: 850, // SRV15
+      bossCanB4: 20, bossCanC4: 1600, bossCanB5: 30, bossCanC5: 2030, bossCanSonrasi: 25, // SRV15
+      bossOyuncuArtis: 0.75, bossTekVurus: 0.06, // SRV15
+      bossKalkanEsik1: 0.66, bossKalkanEsik2: 0.33, bossKalkanSn: 3, bossKalkanAzalt: 0.8, // SRV15
+      bossKalkanMinyon: 3, bossKalkanMinyonTavan: 6, // SRV15
+      bossOfkeEsik: 0.25, bossOfkeHiz: 1.15, bossOfkeAtis: 0.8, bossOfkeAtisEnAz: 1.1, // SRV15
+      minyonYaricap: 14, minyonCan: 1, minyonHizTaban: 90, minyonHizBolum: 5, minyonHizTavan: 165, // SRV15
+      minyonYolErkenHiz: 55, minyonYolErkenBolum: 3, minyonIlkBekle: 1.5, minyonBekle: 5, minyonAdet: 5, // SRV15
+      minyonUzakAlt: 70, minyonUzakAralik: 50, minyonKenar: 40, minyonBosYer: 18, // SRV15
+      olumBekleSn: 0.6, canTavan: 20, // SRV15
+      bsAc: [0, 2.0, 0.4, 0.18, 0, 0.2, 0.45, 0.15, 2.4], // SRV15
+      bsSon: [0, 0.1, 0.3, 0.35, 0.25, 0.3, 0.7, 0.3, 0.2], // SRV15
+      bsUyari: [0, 0.8, 0.8, 0.9, 0.6, 1.3, 1.0, 1.0, 0.9], // SRV15
+      bsSarmalAralik: 0.2, bsHavuz: 20, bsPaket: 12, // SRV15
+      bsKalkanYay: 80 * Math.PI / 180, bsKalkanDonus: 0.8, bsKalkanSure: 8, bsKalkanHak: 3, // SRV15
+      bsKalkanUyari: 0.7, bsKalkanSersem: 1.2, // SRV15
+      bsYelpazeHiz: 250, bsYelpazeAci: 0.32, bsSarmalHiz: 150, bsSarmalOmur: 3.2, bsSarmalTavan: 70, // SRV15
+      bsIlkKucuk: 3.0, bsIlkBuyuk: 3.5, // SRV15
+      bsCek: 130, bsCekHiz: 700, bsCekAltAdim: 6, bsCekPay: 12, bsCekEsik: 4, // SRV15
+      bsBumYan: 0.3, bsBumYaricap: 14, bsBumOyuncu: 0.6, // SRV15
+      bsKancaUcPay: 10, bsKancaYan: 12, bsKancaOyuncu: 0.6, // SRV15
+      bsDaireOyuncu: 0.2, // SRV15
+      bsAtilisGeri: 20, bsAtilisIleri: 30, bsAtilisYan: 38, bsAtilisOyuncu: 0.4 // SRV15
     };
   }
 
@@ -294,7 +321,8 @@
       dmermiler: [], dmermiYeni: [], dmYenileSayac: 0, // SRV12: yaşayan, doğan ve yenileme sayacı
       yolc: null, yolKip: false, yolDogan: [0,0,0,0,0,0,0,0], // SRV13
       yolAktif: 1, yolBoss: false, yolKopru: 0, yolDis: 0, yolSonYuva: -1, yolKirli: false, // SRV13
-      totemler: {} // SRV14
+      totemler: {}, // SRV14
+      yolB: null, bossYenildi: false, bossKirli: false, bs: [], bsSonId: 0, bsKirli: false // SRV15
     };
     turet(d);
     return d;
@@ -333,7 +361,7 @@
 
   function oyuncuEkle(d) {
     var s = d.s;
-    var o = { id: kimlikAl(d), x: 0, y: 0, r: s.oyuncuYaricap, hp: s.oyuncuHp, olu: false, dokunulmaz: 0, atesBekleme: 0, canlanma: 0, aci: 0, atesTick: -99, hiz: 0, seyirci: false, suBagisik: false, gorunmez: false, hasarsiz: false, mermiHak: 48, gorusW: s.gorusW, gorusH: s.gorusH }; // SRV10
+    var o = { id: kimlikAl(d), x: 0, y: 0, r: s.oyuncuYaricap, hp: s.oyuncuHp, olu: false, dokunulmaz: 0, atesBekleme: 0, canlanma: 0, aci: 0, atesTick: -99, hiz: 0, seyirci: false, suBagisik: false, gorunmez: false, hasarsiz: false, mermiHak: 48, gorusW: s.gorusW, gorusH: s.gorusH, maxHp: s.oyuncuHp, canBildi: false, yikik: false, olumSayac: 0, kenit: false, cek: null }; // SRV10 // SRV16
     oyuncuYeri(d, o);
     d.oyuncular.push(o);
     return o.id;
@@ -356,6 +384,7 @@
     d.s.dunyaH = dunyaH;
     d.izgara = izgaraOlustur(dunyaW, dunyaH, hucre, veri);
     d.yol = null; // SRV8: hayalet yol alanı yeni haritayla yeniden kurulur
+    d.yolB = null; // SRV15
     return d.izgara !== null;
   }
   function oyuncuAyar(d, id, hiz, bayrak) {
@@ -371,6 +400,7 @@
     p.gorunmez = !!(bayrak & 4); // SRV8: hayaletler kovalamaz, değemez (görünmezlik, çalı, ev perdesi)
     p.hasarsiz = !!(bayrak & 8); // SRV8: kovalanır ama temas hasarı almaz (istemcide dokunulmazlık, Kenit gücü)
     p.kasirga = !!(bayrak & 16); // SRV14
+    p.kenit = !!(bayrak & 32); // SRV16
     return true;
   }
   function oyuncuIsinla(d, id, x, y) {
@@ -547,6 +577,10 @@
       d.hayaletler.length = 0;
       d.mermiler.length = 0;
       d.dmermiler.length = 0; // SRV10
+      d.bossYenildi = false; // SRV15
+      d.bossKirli = true; // SRV15
+      d.bs.length = 0; // SRV15
+      d.bsKirli = true; // SRV15
       d.dogumSayac = 0;
       d.yolc = null; // SRV13
       for (var yi = 0; yi < d.yolDogan.length; yi++) d.yolDogan[yi] = 0; // SRV13
@@ -567,6 +601,9 @@
       d.hayaletler.length = 0;
       d.mermiler.length = 0;
       d.dmermiler.length = 0; // SRV10
+      d.bossKirli = true; // SRV15
+      d.bs.length = 0; // SRV15
+      d.bsKirli = true; // SRV15
       degisti = true;
     }
     if (d.dogumAcik !== yeniDogum) degisti = true;
@@ -581,7 +618,7 @@
     var ps = d.oyuncular;
     for (var i = 0; i < ps.length; i++) {
       var p = ps[i];
-      if (!p.olu && !p.seyirci && !p.gorunmez) _hedef.push(p);
+      if (!p.olu && !p.seyirci && !p.gorunmez && !p.yikik) _hedef.push(p); // SRV16
     }
     return _hedef;
   }
@@ -590,7 +627,7 @@
     var en = Infinity;
     for (var i = 0; i < ps.length; i++) {
       var p = ps[i];
-      if (p.olu || p.seyirci) continue;
+      if (p.olu || p.seyirci || p.yikik) continue; // SRV16
       var dx = p.x - x, dy = p.y - y;
       var dd = dx * dx + dy * dy;
       if (dd < en) en = dd;
@@ -692,8 +729,10 @@
     if (idx < 0) return false;
     var g = hs[idx];
     if (g.cikis > 0) return false; // SRV13
+    hasar = bossHasarSinirla(d, g, hasar, false); // SRV15
     g.hp -= hasar;
     if (g.hp <= 0) {
+      bossOlum(d, g); // SRV15
       olay(d, 1, g.id, oyuncuId);
       hs.splice(idx, 1);
     }
@@ -760,8 +799,7 @@
         var ex = p.x - m.x, ey = p.y - m.y; // SRV12
         var rr = p.r + s.buyuYaricap; // SRV12
         if (ex * ex + ey * ey < rr * rr) { // SRV12
-          p.dokunulmaz = s.dokunulmazSn; // SRV12
-          olay(d, 2, p.id, m.id); // SRV12
+          oyuncuVur(d, p, m.id); // SRV16
           return true; // SRV12
         } // SRV12
       } // SRV12
@@ -792,8 +830,7 @@
         var ex2 = p2.x - m.x, ey2 = p2.y - m.y; // SRV12
         var rr3 = p2.r + s.topYaricap * s.topTemasCarpan; // SRV12
         if (ex2 * ex2 + ey2 * ey2 < rr3 * rr3) { // SRV12
-          p2.dokunulmaz = s.dokunulmazSn; // SRV12
-          olay(d, 2, p2.id, m.id); // SRV12
+          oyuncuVur(d, p2, m.id); // SRV16
           return true; // SRV12
         } // SRV12
       } // SRV12
@@ -898,8 +935,7 @@
       if (p.olu || p.seyirci || p.gorunmez || p.hasarsiz || p.dokunulmaz > 0) continue; // SRV12
       dx = p.x - x; dy = p.y - y; // SRV12
       if (dx * dx + dy * dy < r * r) { // SRV12
-        p.dokunulmaz = s.dokunulmazSn; // SRV12
-        olay(d, 2, p.id, mermiId); // SRV12
+        oyuncuVur(d, p, mermiId); // SRV16
       } // SRV12
     } // SRV12
   } // SRV12
@@ -918,6 +954,7 @@
         if (Math.sqrt(dx * dx + dy * dy) < s.dinYaricap + g.r * 0.5) { // SRV12
           g.hp -= s.dinHayaletHasar; // SRV12
           if (g.hp <= 0) { // SRV12
+            bossOlum(d, g); // SRV15
             olay(d, 1, g.id, vuranId); // SRV12
             gs.splice(i, 1); // SRV12
           } else { // SRV12
@@ -989,6 +1026,7 @@
       var mh = (p.mermiHak || 0) + 40 * dt;
       if (mh > 48) mh = 48;
       p.mermiHak = mh;
+      olumAdim(d, p, dt); // SRV16
     }
     if (!d.izgara || !d.hayaletAcik) {
       d.hayaletler.length = 0;
@@ -999,6 +1037,9 @@
     if (!d.yol || d.yol.iz !== d.izgara) {
       d.yol = hy.yolOlustur(d.izgara, s.dunyaW, s.dunyaH);
     }
+    if (!d.yolB || d.yolB.iz !== d.izgara) { // SRV15
+      d.yolB = hy.yolOlustur(d.izgara, s.dunyaW, s.dunyaH, 8); // SRV15
+    } // SRV15
     if (d.yolKip) { // SRV13
       yolDogOyun(d, dt); // SRV13
     } else { // SRV13
@@ -1012,9 +1053,12 @@
 
     totemleriIlerlet(d, dt); // SRV14
     var hs = d.hayaletler; // SRV14
+    var minyonVar = false; // SRV15
+    for (i = 0; i < hs.length; i++) { if (hs[i].hp > 0 && hs[i].minyon === true) { minyonVar = true; break; } } // SRV15
     for (i = 0; i < hs.length; i++) { // SRV14
       g = hs[i];
       if (g.cikis > 0) { g.cikis = Math.max(0, g.cikis - dt); continue; } // SRV13
+      if (g.isBoss) { bossMinyonAdim(d, g, dt, minyonVar); bossEvreAdim(d, g, dt); } // SRV15
       if (g.don > 0) { g.don -= dt; g.itme = null; continue; } // SRV14
       var hedef = hedefler(d);
       var enIyi = Infinity, hedefP = null;
@@ -1044,17 +1088,18 @@
       if (itmeAktif && g.itme.t < s.itmeSersem) gHiz = 0; // SRV13
       if (g.yumusak > 0) { g.yumusak -= dt; gHiz = gHiz * s.yolYumusakCarpan; } // SRV13
       gHiz = gHiz * totemCarpan(d, g); // SRV14
-      hy.hareket(d.yol, g, tx, ty, hedefVar, gHiz, dt, d.sure, itmeAktif); // SRV13
+      if (g.isBoss && g.bs && bsKarar(d, g, hedefP, dt)) gHiz = 0; // SRV15
+      hy.hareket(g.isBoss ? d.yolB : d.yol, g, tx, ty, hedefVar, gHiz, dt, d.sure, itmeAktif); // SRV15
       for (j = 0; j < ps.length; j++) {
         p = ps[j];
         if (p.olu || p.seyirci || p.gorunmez || p.hasarsiz || (p.dokunulmaz > 0)) continue;
         var tdx = g.x - p.x, tdy = g.y - p.y;
         var tr = g.r + p.r;
         if (tdx * tdx + tdy * tdy < tr * tr) {
-          p.dokunulmaz = s.dokunulmazSn;
-          olay(d, 2, p.id, g.id);
+          oyuncuVur(d, p, g.id); // SRV16
         }
       }
+      if (g.isBoss && hedefP) bossAtis(d, g, hedefP); // SRV15
       if (g.atici && hedefP && g.atisSonraki <= d.sure) { // SRV10
         var dxf = hedefP.x - g.x, dyf = hedefP.y - g.y; // SRV10
         var df = Math.sqrt(dxf * dxf + dyf * dyf) || 1; // SRV10
@@ -1085,10 +1130,12 @@
       if (!g.atici && g.dinamitci && hedefP) dmDinamitBirak(d, g, hedefP); // SRV12
     }
 
+    bsAdim(d, dt); // SRV15
+    bsIsabet(d, dt); // SRV15
     var dms = d.dmermiler; // SRV10
     for (i = dms.length - 1; i >= 0; i--) { // SRV10
       var dm2 = dms[i]; // SRV10
-      if (dm2.tur) { if (dmAdimTur(d, dm2, dt)) dms.splice(i, 1); continue; } // SRV12
+      if (dm2.tur > 1) { if (dmAdimTur(d, dm2, dt)) dms.splice(i, 1); continue; } // SRV15
       var dn = Math.ceil(dm2.hiz * dt / 8); // SRV10
       if (dn < 1) dn = 1; // SRV10
       var dax = dm2.vx * dt / dn; // SRV10
@@ -1109,8 +1156,7 @@
         var dmx = dm2.x - p.x, dmy = dm2.y - p.y; // SRV10
         var dmr = p.r + s.dmermiVurusPay; // SRV10
         if (dmx * dmx + dmy * dmy < dmr * dmr) { // SRV10
-          p.dokunulmaz = s.dokunulmazSn; // SRV10
-          olay(d, 2, p.id, dm2.id); // SRV10
+          oyuncuVur(d, p, dm2.id); // SRV16
           dms.splice(i, 1); // SRV10
           dvurulan = true; // SRV10
           break; // SRV10
@@ -1154,9 +1200,11 @@
           }
           if (vurulan >= 0) {
             var gv = hs[vurulan];
-            gv.hp -= b.hasar;
+            if (bossKalkanKarar(gv, b.x, b.y)) { sil = true; break; } // SRV15
+            gv.hp -= bossHasarSinirla(d, gv, b.hasar, true); // SRV15
             sil = true;
             if (gv.hp <= 0) {
+              bossOlum(d, gv); // SRV15
               olay(d, 1, gv.id, b.sahip);
               hs.splice(vurulan, 1);
             } else {
@@ -1174,15 +1222,18 @@
         var v2 = -1;
         for (var hj = hs.length - 1; hj >= 0; hj--) {
           var g2 = hs[hj];
+          if (g2.cikis > 0) continue; // SRV15
           var wx = b.x - g2.x, wy = b.y - g2.y;
           var wr = g2.r + s.mermiVurusPay;
           if (wx * wx + wy * wy < wr * wr) { v2 = hj; break; }
         }
         if (v2 >= 0) {
           var g3 = hs[v2];
-          g3.hp -= b.hasar;
+          if (bossKalkanKarar(g3, b.x, b.y)) { ms.splice(i, 1); continue; } // SRV15
+          g3.hp -= bossHasarSinirla(d, g3, b.hasar, true); // SRV15
           ms.splice(i, 1);
           if (g3.hp <= 0) {
+            bossOlum(d, g3); // SRV15
             olay(d, 1, g3.id, b.sahip);
             hs.splice(v2, 1);
           } else {
@@ -1202,7 +1253,7 @@
       f = (p.olu ? 1 : 0) | ((d.tick - p.atesTick) <= 3 ? 2 : 0) | (p.dokunulmaz > 0 ? 4 : 0);
       r.push({ kimlik: p.id, tur: 1, bayrak: f, x: p.x, y: p.y, can: p.hp });
     }
-    for (i = 0; i < d.hayaletler.length; i++) { g = d.hayaletler[i]; r.push({ kimlik: g.id, tur: 2, bayrak: (g.atici ? 2 : 0) | ((g.bolge & 7) << 2) | (g.cikis > 0 ? 32 : 0) | (g.don > 0 ? 64 : 0), x: g.x, y: g.y, can: Math.ceil(g.hp) }); } // SRV14
+    for (i = 0; i < d.hayaletler.length; i++) { g = d.hayaletler[i]; r.push({ kimlik: g.id, tur: 2, bayrak: (g.atici ? 2 : 0) | ((g.bolge & 7) << 2) | (g.cikis > 0 ? 32 : 0) | (g.don > 0 ? 64 : 0) | (g.isBoss ? 1 : 0) | (g.minyon ? 128 : 0), x: g.x, y: g.y, can: Math.ceil(g.hp) }); } // SRV15
     if (!d.oyun) for (i = 0; i < d.mermiler.length; i++) { b = d.mermiler[i]; r.push({ kimlik: b.id, tur: 3, bayrak: 0, x: b.x, y: b.y, can: 0 }); } // OYUN kipinde mermi ağa yazılmaz (istemci kendi mermisini tahmin eder)
     return r;
   }
@@ -1218,10 +1269,11 @@
     var i;
     u32(d.tick); u32(d.r.yaz()); u32(d.sonKimlik); f64(d.sure); f64(d.dogumSayac);
     u32(d.oyuncular.length);
-    for (i = 0; i < d.oyuncular.length; i++) { var p = d.oyuncular[i]; u32(p.id); f64(p.x); f64(p.y); u32(p.hp); u32(p.olu ? 1 : 0); f64(p.dokunulmaz); f64(p.atesBekleme); f64(p.canlanma); u32(p.aci); }
+    for (i = 0; i < d.oyuncular.length; i++) { var p = d.oyuncular[i]; u32(p.id); f64(p.x); f64(p.y); u32(p.hp); u32(p.olu ? 1 : 0); f64(p.dokunulmaz); f64(p.atesBekleme); f64(p.canlanma); u32(p.aci); if (p.canBildi) { u32(p.maxHp); u32(p.yikik ? 1 : 0); f64(p.olumSayac); } if (p.cek) f64(p.cek.kalan); } // SRV16
     u32(d.hayaletler.length);
-    for (i = 0; i < d.hayaletler.length; i++) { var g = d.hayaletler[i]; u32(g.id); f64(g.x); f64(g.y); f64(g.hp); f64(g.hiz); if (d.yolc) { u32(g.bolge || 0); f64(g.cikis || 0); } } // SRV13
+    for (i = 0; i < d.hayaletler.length; i++) { var g = d.hayaletler[i]; u32(g.id); f64(g.x); f64(g.y); f64(g.hp); f64(g.hiz); if (d.yolc) { u32(g.bolge || 0); f64(g.cikis || 0); } if (g.isBoss) { f64(g.kalkan); f64(g.minyonSayac); u32(g.minyonDurum); } } // SRV15
     if (d.yolc) { for (i = 0; i < d.yolDogan.length; i++) u32(d.yolDogan[i]); } // SRV13
+    if (d.bs.length > 0) { for (i = 0; i < d.bs.length; i++) { u32(d.bs[i].id); u32(d.bs[i].k); f64(d.bs[i].t); } } // SRV15
     for (i = 0; i < d.hayaletler.length; i++) { var _g = d.hayaletler[i]; if (_g.don > 0) f64(_g.don); if (_g.yorunge) { u32(_g.yorunge.p); f64(_g.yorunge.a); f64(_g.yorunge.r); f64(_g.yorunge.hedefR); } } // SRV14: yalnız doluysa
     var _tk = []; // SRV14
     for (var _k in d.totemler) if (Object.prototype.hasOwnProperty.call(d.totemler, _k)) _tk.push(_k); // SRV14
@@ -1240,6 +1292,7 @@
     var roket = tur === 2, balon = tur === 3; // SRV13
     for (i = 0; i < gs.length; i++) { // SRV13
       g = gs[i]; // SRV13
+      if (tur === 3 && g.isBoss) continue; // SRV15
       dx = g.x - cx; dy = g.y - cy; u = Math.sqrt(dx * dx + dy * dy); // SRV13
       if (roket && g.id === anaKimlik) { // SRV13
         yol = s.roketItmeAna; // SRV13
@@ -1556,6 +1609,632 @@
     } // SRV14
     return null; // SRV14
   }
+  function bossCanHesapla(s, bolum, insan) { // SRV15
+    var L = Math.max(1, Math.floor(bolum || 1)); // SRV15
+    var taban; // SRV15
+    if (L >= 30) { // SRV15
+      taban = s.bossCanC5 + (L - 30) * s.bossCanSonrasi; // SRV15
+    } else { // SRV15
+      var B = [1, 5, 10, 20, 30]; // SRV15
+      var C = [s.bossCanC1, s.bossCanC2, s.bossCanC3, s.bossCanC4, s.bossCanC5]; // SRV15
+      var i; // SRV15
+      taban = C[0]; // SRV15
+      for (i = 1; i < B.length; i++) { // SRV15
+        if (L <= B[i]) { // SRV15
+          taban = C[i - 1] + (C[i] - C[i - 1]) * (L - B[i - 1]) / (B[i] - B[i - 1]); // SRV15
+          break; // SRV15
+        } // SRV15
+      } // SRV15
+    } // SRV15
+    var n = Math.max(1, insan | 0 || 1); // SRV15
+    return Math.max(1, Math.round(taban * (1 + s.bossOyuncuArtis * (n - 1)))); // SRV15
+  } // SRV15
+  function bossBul(d) { // SRV15
+    var i; // SRV15
+    for (i = 0; i < d.hayaletler.length; i++) { // SRV15
+      var g = d.hayaletler[i]; // SRV15
+      if (g.isBoss && g.hp > 0) return g; // SRV15
+    } // SRV15
+    return null; // SRV15
+  } // SRV15
+  function bossDurum(d) { // SRV15
+    var g = bossBul(d); // SRV15
+    var canli = 0, i; // SRV15
+    for (i = 0; i < d.hayaletler.length; i++) { // SRV15
+      if (d.hayaletler[i].hp > 0) canli++; // SRV15
+    } // SRV15
+    if (!g) return { kimlik: 0, can: 0, maxCan: 0, bayrak: d.bossYenildi ? 4 : 0, kalkan: 0, canli: canli }; // SRV15 (Claude: YENILDI boss yokken de)
+    var bayrak = 0; // SRV15
+    if (g.kalkan > 0) bayrak |= 1; // SRV15
+    if (g.ofke) bayrak |= 2; // SRV15
+    if (d.bossYenildi) bayrak |= 4; // SRV15
+    return { // SRV15
+      kimlik: g.id, can: Math.ceil(g.hp), maxCan: g.maxHp, // SRV15
+      bayrak: bayrak, kalkan: Math.round(g.kalkan * 20), canli: canli // SRV15
+    }; // SRV15
+  } // SRV15
+  function bossHasarSinirla(d, g, hasar, tavanUygula) { // SRV15
+    if (!g.isBoss) return hasar; // SRV15
+    if (tavanUygula && hasar > g.maxHp * d.s.bossTekVurus) hasar = g.maxHp * d.s.bossTekVurus; // SRV15
+    if (g.kalkan > 0) hasar *= (1 - d.s.bossKalkanAzalt); // SRV15
+    return hasar; // SRV15
+  } // SRV15
+  function bossOlum(d, g) { // SRV15
+    if (!g.isBoss) return; // SRV15
+    d.bossYenildi = true; // SRV15
+    d.bossKirli = true; // SRV15
+    d.bs.length = 0; // SRV15
+    d.bsKirli = true; // SRV15
+  } // SRV15
+  function bossDog(d, bayrak, secim, insan) { // SRV15
+    var s = d.s; // SRV15
+    if (!d.oyun || !d.hayaletAcik || !d.izgara || !d.yol || !d.yolB) return false; // SRV15
+    if (bossBul(d)) return false; // SRV15
+    if (d.bossYenildi) return false; // SRV15
+    var x = 0, y = 0, bs; // SRV15
+    if (d.yolKip && d.yolc) { // SRV15
+      x = d.yolc.bolgeler[6].zx1 - s.bossArenaPay; // SRV15
+      y = s.dunyaH / 2; // SRV15
+      bs = hy.bosYer(d.yolB, x, y, s.bossDogumYaricap, d.r, 10); // SRV15
+      x = bs.x; y = bs.y; // SRV15
+    } else { // SRV15
+      var placed = false; // SRV15
+      for (var deneme = 0; deneme < s.bossDogumDeneme; deneme++) { // SRV15
+        var tx = s.bossDogumKenar + d.r.sonraki() * (s.dunyaW - s.bossDogumKenar * 2); // SRV15
+        var ty = s.bossDogumKenar + d.r.sonraki() * (s.dunyaH - s.bossDogumKenar * 2); // SRV15
+        if (uzaklikOyun(d, tx, ty) < s.bossDogumUzaklik) continue; // SRV15
+        if (izgaraDolu(d.izgara, tx, ty, 10)) continue; // SRV15
+        x = tx; y = ty; placed = true; break; // SRV15
+      } // SRV15
+      if (!placed) { // SRV15
+        bs = hy.bosYer(d.yolB, s.dunyaW / 2, 200, s.bossDogumYaricap, d.r, 10); // SRV15
+        x = bs.x; y = bs.y; // SRV15
+      } // SRV15
+    } // SRV15
+    var hp = bossCanHesapla(s, s.bolum, insan); // SRV15
+    var hiz = Math.min(s.bossHizTavan, s.bossHizTaban + s.bolum * s.bossHizBolum); // SRV15
+    var atisAralik = Math.max(s.bossAtisEnAz, s.bossAtisBaz - (s.bolum - 1) * s.bossAtisAzalma); // SRV15
+    var buyuk = (bayrak & 1) !== 0; // SRV15
+    var id = kimlikAl(d); // SRV15
+    if (!id) return false; // SRV15
+    var g = { // SRV15
+      id: id, x: x, y: y, r: s.bossYaricap, // SRV15
+      hp: hp, maxHp: hp, // SRV15
+      hiz: hiz, gezAci: 0, gezBitis: 0, // SRV15
+      atici: false, atisSonraki: d.sure + s.bossIlkAtis, // SRV15
+      atisTur: 0, dinamitci: false, dinBekle: 0, dinId: 0, // SRV15
+      isBoss: true, atisAralik: atisAralik, // SRV15
+      minyonDurum: 0, minyonSayac: s.minyonIlkBekle, // SRV15
+      ev1: false, ev2: false, kalkan: 0, ofke: false, // SRV15
+      buyuk: buyuk, secim: secim, // SRV15
+      bolge: d.yolKip ? 7 : 0, cikis: 0, yumusak: 0, // SRV15
+      bs: null, bk: 0, bkT: 0, bkTel: 0, bka: 0 // SRV15
+    }; // SRV15
+    d.hayaletler.push(g); // SRV15
+    bsKur(d, g); // SRV15
+    d.bossKirli = true; // SRV15
+    return true; // SRV15
+  }
+  function minyonDog(d, boss) { // SRV15
+    var s = d.s; // SRV15
+    var aci = d.r.sonraki() * 2 * Math.PI; // SRV15
+    var uzak = s.minyonUzakAlt + d.r.sonraki() * s.minyonUzakAralik; // SRV15
+    var x = boss.x + Math.cos(aci) * uzak; // SRV15
+    var y = boss.y + Math.sin(aci) * uzak; // SRV15
+    x = Math.max(s.minyonKenar, Math.min(s.dunyaW - s.minyonKenar, x)); // SRV15
+    y = Math.max(s.minyonKenar, Math.min(s.dunyaH - s.minyonKenar, y)); // SRV15
+    var bs = hy.bosYer(d.yol, x, y, s.minyonBosYer, d.r, 3); // SRV15
+    x = bs.x; y = bs.y; // SRV15
+    var hiz = (d.yolKip && s.bolum <= 3) ? s.minyonYolErkenHiz : Math.min(s.minyonHizTavan, s.minyonHizTaban + s.bolum * s.minyonHizBolum); // SRV15
+    var id = kimlikAl(d); // SRV15
+    if (!id) return; // SRV15
+    d.hayaletler.push({ // SRV15
+      id: id, x: x, y: y, r: s.minyonYaricap, // SRV15
+      hp: s.minyonCan, maxHp: s.minyonCan, // SRV15
+      hiz: hiz, gezAci: 0, gezBitis: 0, // SRV15
+      atici: false, atisSonraki: 0, // SRV15
+      atisTur: 0, dinamitci: false, dinBekle: 0, dinId: 0, // SRV15
+      minyon: true, bolge: boss.bolge, cikis: 0, yumusak: 0 // SRV15
+    }); // SRV15
+  }
+  function bossEvreAdim(d, g, dt) { // SRV15
+    var s = d.s; // SRV15 (Claude: s tanımsızdı)
+    if (!g.isBoss) return; // SRV15
+    if (g.kalkan > 0) { // SRV15
+      g.kalkan -= dt; // SRV15
+      if (g.kalkan < 0) g.kalkan = 0; // SRV15
+      if (g.kalkan === 0) d.bossKirli = true; // SRV15
+      return; // SRV15
+    } // SRV15
+    var oran = g.hp / g.maxHp; // SRV15
+    var ac = false; // SRV15
+    if (!g.ev1 && oran <= s.bossKalkanEsik1) { g.ev1 = true; ac = true; } // SRV15
+    if (!g.ev2 && oran <= s.bossKalkanEsik2) { g.ev2 = true; ac = true; } // SRV15
+    if (ac) { // SRV15
+      g.kalkan = s.bossKalkanSn; // SRV15
+      var n = Math.min(s.bossKalkanMinyonTavan, s.bossKalkanMinyon + Math.floor(s.bolum / 10)); // SRV15
+      for (var i = 0; i < n; i++) minyonDog(d, g); // SRV15
+      g.minyonDurum = 1; // SRV15
+      g.minyonSayac = s.minyonBekle; // SRV15
+      d.bossKirli = true; // SRV15
+    } // SRV15
+    if (!g.ofke && oran < s.bossOfkeEsik) { // SRV15
+      g.hiz = Math.min(s.bossHizTavan * s.bossOfkeHiz, g.hiz * s.bossOfkeHiz); // SRV15
+      g.atisAralik = Math.max(s.bossOfkeAtisEnAz, g.atisAralik * s.bossOfkeAtis); // SRV15
+      g.ofke = true; // SRV15
+      d.bossKirli = true; // SRV15
+    } // SRV15
+  } // SRV15
+  function bossMinyonAdim(d, g, dt, minyonVar) { // SRV15
+    var s = d.s; // SRV15 (Claude: s tanımsızdı)
+    if (!g.isBoss) return; // SRV15
+    if (g.minyonDurum === 1 && !minyonVar) { // SRV15
+      g.minyonDurum = 0; // SRV15
+      g.minyonSayac = s.minyonBekle; // SRV15
+    } // SRV15
+    if (g.minyonDurum === 0) { // SRV15
+      g.minyonSayac -= dt; // SRV15
+      if (g.minyonSayac <= 0) { // SRV15
+        for (var i = 0; i < s.minyonAdet; i++) minyonDog(d, g); // SRV15
+        g.minyonDurum = 1; // SRV15
+      } // SRV15
+    } // SRV15
+  } // SRV15
+  function bossAtis(d, g, hedefP) { // SRV15
+    var s = d.s; // SRV15 (Claude: s tanımsızdı)
+    if (!g.isBoss) return; // SRV15
+    if (g.atisSonraki > d.sure) return; // SRV15
+    var dxf = hedefP.x - g.x, dyf = hedefP.y - g.y; // SRV15
+    var df = Math.sqrt(dxf * dxf + dyf * dyf) || 1; // SRV15
+    var ekranda = Math.abs(dxf) < hedefP.gorusW / 2 + s.atisEkranPay && Math.abs(dyf) < hedefP.gorusH / 2 + s.atisEkranPay; // SRV15
+    if (ekranda && df < s.atisMenzil) { // SRV15
+      var taban = Math.atan2(dyf, dxf); // SRV15
+      var farklar = s.bolum >= s.bossUcluEsik ? [-s.bossUcluAci, 0, s.bossUcluAci] : [0]; // SRV15
+      for (var i = 0; i < farklar.length; i++) { // SRV15
+        bsMermi(d, g.id, g.x, g.y, taban + farklar[i], s.bossMermiHiz, s.bossMermiOmur); // SRV15
+      } // SRV15
+      g.atisSonraki = d.sure + g.atisAralik; // SRV15
+    } else { // SRV15
+      g.atisSonraki = d.sure + s.atisBekle; // SRV15
+    } // SRV15
+  } // SRV15
+  function bsMermi(d, sahipId, x, y, aciRad, hiz, omur) { // SRV15
+    var s = d.s; // SRV15 (Claude: s tanımsızdı)
+    if (d.dmermiler.length >= s.dmermiTavan) return false; // SRV15
+    var yeniId = kimlikAl(d); // SRV15
+    if (yeniId === 0) return false; // SRV15
+    var aciF = aciRad / (2 * Math.PI); // SRV15
+    aciF = aciF - Math.floor(aciF); // SRV15
+    var aci = Math.round(aciF * 65536) & 0xffff; // SRV15
+    var aa = aci / 65536 * 2 * Math.PI; // SRV15
+    var dm = { id: yeniId, tur: 1, sahip: sahipId, x: x, y: y, vx: Math.cos(aa) * hiz, vy: Math.sin(aa) * hiz, aci: aci, hiz: hiz, omur: omur }; // SRV15
+    d.dmermiler.push(dm); // SRV15
+    d.dmermiYeni.push(dm); // SRV15
+    return true; // SRV15
+  } // SRV15
+  function canAyarla(d, id, can, maxCan, neden) { // SRV16
+    var p = oyuncuBul(d, id); // SRV16
+    if (!p || !d.oyun) return false; // SRV16
+    maxCan = Math.round(maxCan); // SRV16
+    if (maxCan < 1) maxCan = 1; // SRV16
+    if (maxCan > d.s.canTavan) maxCan = d.s.canTavan; // SRV16
+    can = Math.round(can); // SRV16
+    if (can < 0) can = 0; // SRV16
+    if (can > maxCan) can = maxCan; // SRV16
+    p.canBildi = true; // SRV16
+    p.maxHp = maxCan; // SRV16
+    p.hp = can; // SRV16
+    if (can > 0) { // SRV16
+      p.olumSayac = 0; // SRV16
+      if (p.yikik) { p.yikik = false; olay(d, 4, p.id, 0); } // SRV16
+    } else { // SRV16
+      if (!p.yikik) { p.yikik = true; p.olumSayac = 0; p.cek = null; olay(d, 3, p.id, 0); } // SRV16
+    } // SRV16
+    return true; // SRV16
+  } // SRV16
+  function oyuncuVur(d, p, kaynakId) { // SRV16
+    if (p.yikik) return false; // SRV16
+    p.dokunulmaz = d.s.dokunulmazSn; // SRV16
+    olay(d, 2, p.id, kaynakId); // SRV16
+    if (p.canBildi) { // SRV16
+      p.hp = p.hp - 1; // SRV16
+      if (p.hp < 0) p.hp = 0; // SRV16
+      if (p.hp === 0) p.olumSayac = d.s.olumBekleSn; // SRV16
+    } // SRV16
+    return true; // SRV16
+  } // SRV16
+  function olumAdim(d, p, dt) { // SRV16
+    if (p.olumSayac > 0) { // SRV16
+      p.olumSayac -= dt; // SRV16
+      if (p.olumSayac <= 0) { // SRV16
+        p.olumSayac = 0; // SRV16
+        if (p.hp === 0 && !p.yikik) { p.yikik = true; p.cek = null; olay(d, 3, p.id, 0); } // SRV16
+      } // SRV16
+    } // SRV16
+  } // SRV16
+  function bsUyariSure(s, k) { // SRV16
+    var olc = Math.max(0.7, 1 - 0.012 * Math.min(s.bolum, 25)); // SRV16
+    return Math.round(Math.max(0.55, s.bsUyari[k] * olc) * 100) / 100; // SRV16
+  } // SRV16
+  function bsBoyut(s) { // SRV16
+    return 1 + Math.min(0.25, 0.01 * s.bolum); // SRV16
+  } // SRV16
+  function bsAralik(s, g) { // SRV16
+    var iv = g.buyuk ? Math.max(2.2, 3.6 - 0.04 * s.bolum) : Math.max(2.6, 4.2 - 0.05 * s.bolum); // SRV16
+    return Math.round(iv * (g.bs.faz >= 2 ? 0.85 : 1) * 100) / 100; // SRV16
+  } // SRV16
+  function bsEkle(d, k, x, y, a, b, uyari, sahipId, c, t0) { // SRV16
+    if (d.bs.length >= 20) return null; // SRV16
+    var id = ++d.bsSonId; // SRV16
+    if (id > 65535) { d.bsSonId = 1; id = 1; } // SRV16
+    var kayit = { k: k, id: id, x: x, y: y, a: a, b: b, t: t0 || 0, d: uyari, c: c ? 1 : 0, sahip: sahipId, n: 0, vuran: {} }; // SRV16
+    d.bs.push(kayit); // SRV16
+    d.bsKirli = true; // SRV16
+    return kayit; // SRV16
+  } // SRV16
+  function bsKur(d, g) { // SRV16
+    var liste; // SRV16
+    if (g.buyuk) { // SRV16
+      liste = [5, 6, 9]; // SRV16 (Claude: kurulumda evre 0; g.bs henüz yok)
+    } else { // SRV16
+      liste = []; // SRV16
+      var a0 = g.secim & 15; // SRV16
+      var a1 = g.secim >> 4; // SRV16
+      if (a0 !== 0) liste.push(a0); // SRV16
+      if (a1 !== 0) liste.push(a1); // SRV16
+    } // SRV16
+    g.bs = { n: 0, faz: 0, t: g.buyuk ? 3.5 : 3.0, mesgul: 0, tut: 0, liste: liste, bkHp: g.hp }; // SRV16
+    g.bk = 0; // SRV16
+    g.bkT = 0; // SRV16
+    g.bkTel = 0; // SRV16
+    g.bka = 0; // SRV16
+  } // SRV16
+  function bossKalkanKarar(g, mx, my) { // SRV16
+    if (!g.isBoss || !(g.bk > 0) || g.bkTel > 0) return false; // SRV16
+    var fark = Math.atan2(my - g.y, mx - g.x) - g.bka; // SRV16
+    while (fark > Math.PI) fark -= 2 * Math.PI; // SRV16
+    while (fark < -Math.PI) fark += 2 * Math.PI; // SRV16
+    return Math.abs(fark) < 80 * Math.PI / 180; // SRV16
+  } // SRV16
+  function bsListe(d) { // SRV16
+    var bk = 0, ba = 0; // SRV16
+    var g = bossBul(d); // SRV16
+    if (g) { // SRV16
+      bk = g.bk + (g.bkTel > 0 ? 4 : 0); // SRV16
+      ba = g.bka; // SRV16
+    } // SRV16
+    var liste = []; // SRV16
+    var n = d.bs.length < 12 ? d.bs.length : 12; // SRV16
+    for (var i = 0; i < n; i++) { // SRV16
+      var k0 = d.bs[i]; // SRV16
+      liste.push({ k: k0.k, id: k0.id, x: k0.x, y: k0.y, a: k0.a, b: k0.b, t: k0.t, d: k0.d, c: k0.c }); // SRV16
+    } // SRV16
+    return { bk: bk, ba: ba, liste: liste }; // SRV16
+  } // SRV16
+  function bsAtesle(d, g, ad, hedefP) { // SRV16
+    var s = d.s, olc = bsBoyut(s), ac, dist, u, R, L, boy, ca, sa, say, i, aci, r, x, y, kombo, topl, sonuc; // SRV16
+    if (!hedefP) return null; // SRV16
+    ac = Math.atan2(hedefP.y - g.y, hedefP.x - g.x); // SRV16
+    dist = Math.sqrt((hedefP.x - g.x) * (hedefP.x - g.x) + (hedefP.y - g.y) * (hedefP.y - g.y)); // SRV16
+    if (ad === 1) { // SRV16
+      u = bsUyariSure(s, 1); // SRV16
+      R = Math.max(160, Math.min(240 * olc, dist + 60)); // SRV16
+      sonuc = bsEkle(d, 1, g.x, g.y, ac, R, u, g.id, 0, 0); // SRV16
+      if (!sonuc) return null; // SRV16
+      return { mesgul: u + 2.0 + 0.1, tut: u }; // SRV16
+    } // SRV16
+    if (ad === 2 || ad === 9) { // SRV16
+      kombo = (ad === 9); // SRV16
+      u = bsUyariSure(s, 2); // SRV16
+      L = (kombo ? 300 : 270) * (olc > 1.1 ? 1.05 : 1); // SRV16
+      sonuc = bsEkle(d, 2, g.x, g.y, ac, L, u, g.id, kombo ? 1 : 0, 0); // SRV16
+      if (!sonuc) return null; // SRV16
+      topl = u + 0.4 + 0.3; // SRV16
+      return { mesgul: topl + (kombo ? bsUyariSure(s, 3) + 0.18 + 0.35 : 0), tut: topl }; // SRV16
+    } // SRV16
+    if (ad === 3) { // SRV16
+      u = bsUyariSure(s, 3); // SRV16
+      x = Math.max(60, Math.min(s.dunyaW - 60, hedefP.x)); // SRV16
+      y = Math.max(60, Math.min(s.dunyaH - 60, hedefP.y)); // SRV16
+      sonuc = bsEkle(d, 3, x, y, 0, 62 * olc, u, g.id, 0, 0); // SRV16
+      if (!sonuc) return null; // SRV16
+      return { mesgul: u + 0.18 + 0.35, tut: u }; // SRV16
+    } // SRV16
+    if (ad === 4) { // SRV16
+      u = bsUyariSure(s, 4); // SRV16
+      sonuc = bsEkle(d, 4, g.x, g.y, ac, 0, u, g.id, 0, 0); // SRV16
+      if (!sonuc) return null; // SRV16
+      return { mesgul: u + 0.25, tut: u }; // SRV16
+    } // SRV16
+    if (ad === 5) { // SRV16
+      u = bsUyariSure(s, 5); // SRV16
+      sonuc = bsEkle(d, 5, g.x, g.y, 0, 175 * olc, u, g.id, 0, 0); // SRV16
+      if (!sonuc) return null; // SRV16
+      topl = u + 0.2 + 0.3; // SRV16
+      return { mesgul: topl, tut: topl }; // SRV16
+    } // SRV16
+    if (ad === 6) { // SRV16
+      boy = 0; // SRV16
+      ca = Math.cos(ac); // SRV16
+      sa = Math.sin(ac); // SRV16
+      while (boy < 430 && !izgaraDolu(d.izgara, g.x + ca * (boy + 14), g.y + sa * (boy + 14), 10)) boy += 14; // SRV16
+      if (boy < 130) return null; // SRV16
+      u = bsUyariSure(s, 6); // SRV16
+      sonuc = bsEkle(d, 6, g.x, g.y, ac, boy - 14, u, g.id, 0, 0); // SRV16
+      if (!sonuc) return null; // SRV16
+      topl = u + 0.45 + 0.7; // SRV16
+      return { mesgul: topl, tut: topl }; // SRV16
+    } // SRV16
+    if (ad === 7) { // SRV16
+      u = bsUyariSure(s, 7); // SRV16
+      say = s.bolum >= 10 ? 5 : 4; // SRV16
+      for (i = 0; i < say; i++) { // SRV16
+        x = hedefP.x; // SRV16
+        y = hedefP.y; // SRV16
+        if (i > 0) { // SRV16
+          aci = d.r.sonraki() * 2 * Math.PI; // SRV16
+          r = 60 + d.r.sonraki() * 110; // SRV16
+          x += Math.cos(aci) * r; // SRV16
+          y += Math.sin(aci) * r; // SRV16
+        } // SRV16
+        x = Math.max(60, Math.min(s.dunyaW - 60, x)); // SRV16
+        y = Math.max(60, Math.min(s.dunyaH - 60, y)); // SRV16
+        bsEkle(d, 7, x, y, 0, 52 * olc, u, g.id, 0, -0.3 * i); // SRV16 (Claude: oyundaki gibi dolu havuz yok sayılır)
+      } // SRV16
+      return { mesgul: u + 0.3 * (say - 1) + 0.15 + 0.3, tut: u }; // SRV16
+    } // SRV16
+    if (ad === 8) { // SRV16
+      u = bsUyariSure(s, 8); // SRV16
+      sonuc = bsEkle(d, 8, g.x, g.y, ac, 0, u, g.id, 0, 0); // SRV16
+      if (!sonuc) return null; // SRV16
+      topl = u + 2.4 + 0.2; // SRV16
+      return { mesgul: topl, tut: topl }; // SRV16
+    } // SRV16
+    if (ad === 10) { // SRV16
+      g.bk = 3; // SRV16
+      g.bkT = 8; // SRV16
+      g.bkTel = 0.7; // SRV16
+      g.bka = ac; // SRV16
+      g.bs.bkHp = g.hp; // SRV16
+      d.bsKirli = true; // SRV16
+      return { mesgul: 9, tut: 0.7 }; // SRV16
+    } // SRV16
+    return null; // SRV16
+  } // SRV16
+  function aciSar(a) { // SRV16
+    while (a > Math.PI) a -= 2 * Math.PI; // SRV16
+    while (a < -Math.PI) a += 2 * Math.PI; // SRV16
+    return a; // SRV16
+  } // SRV16
+  function bsKarar(d, g, hedefP, dt) { // SRV16
+    var s = d.s; // SRV16
+    var bs = g.bs; // SRV16
+    if (!bs) return false; // SRV16
+    if (g.buyuk) { // SRV16
+      var evre = (g.maxHp > 0 ? g.hp / g.maxHp : 1) > 0.66 ? 0 : ((g.maxHp > 0 ? g.hp / g.maxHp : 1) > 0.33 ? 1 : 2); // SRV16
+      if (evre !== bs.faz) { // SRV16
+        bs.faz = evre; // SRV16
+        if (evre === 0) bs.liste = [5, 6, 9]; // SRV16
+        else if (evre === 1) bs.liste = [7, 10, 6, 9]; // SRV16
+        else bs.liste = [8, 7, 5, 10]; // SRV16
+        bs.n = 0; // SRV16
+        if (bs.t > 1) bs.t = 1; // SRV16
+      } // SRV16
+    } // SRV16
+    if (g.bk > 0) { // SRV16
+      if (g.bkTel > 0) { // SRV16
+        g.bkTel = Math.max(0, g.bkTel - dt); // SRV16
+      } else if (hedefP) { // SRV16
+        var fark = aciSar(Math.atan2(hedefP.y - g.y, hedefP.x - g.x) - g.bka); // SRV16
+        var m = 0.8 * dt; // SRV16
+        g.bka += Math.max(-m, Math.min(m, fark)); // SRV16
+      } // SRV16
+      g.bkT -= dt; // SRV16
+      var kirildi = false; // SRV16
+      if (g.hp < bs.bkHp) { // SRV16
+        g.bk = Math.max(0, g.bk - 1); // SRV16
+        kirildi = g.bk <= 0; // SRV16
+        d.bsKirli = true; // SRV16 (Claude: yalnız hak düşünce)
+      } // SRV16
+      if (g.bkT <= 0 || kirildi) { // SRV16
+        g.bk = 0; // SRV16
+        g.bkT = 0; // SRV16
+        g.bkTel = 0; // SRV16
+        bs.mesgul = 0; // SRV16
+        bs.t = bsAralik(s, g); // SRV16
+        if (kirildi) bs.tut = 1.2; // SRV16
+        d.bsKirli = true; // SRV16 (Claude: her adım değil, kalkan bitince)
+      } // SRV16
+    } // SRV16
+    bs.bkHp = g.hp; // SRV16
+    if (bs.tut > 0) { // SRV16
+      bs.tut -= dt; // SRV16
+      return true; // SRV16
+    } // SRV16
+    if (bs.mesgul > 0) { // SRV16
+      bs.mesgul -= dt; // SRV16
+      if (bs.mesgul <= 0) bs.t = bsAralik(s, g); // SRV16
+      return false; // SRV16
+    } // SRV16
+    if (g.bk > 0) return false; // SRV16
+    bs.t -= dt; // SRV16
+    if (bs.t > 0 || !hedefP) return false; // SRV16
+    var i; // SRV16
+    for (i = 0; i < bs.liste.length; i++) { // SRV16
+      var ad = bs.liste[bs.n % bs.liste.length]; // SRV16
+      bs.n++; // SRV16
+      var sonuc = bsAtesle(d, g, ad, hedefP); // SRV16
+      if (sonuc) { // SRV16
+        bs.mesgul = sonuc.mesgul; // SRV16
+        bs.tut = sonuc.tut; // SRV16
+        g.atisSonraki = Math.max(g.atisSonraki, d.sure + sonuc.tut); // SRV16
+        return sonuc.tut > 0; // SRV16
+      } // SRV16
+    } // SRV16
+    bs.t = 0.8; // SRV16
+    return false; // SRV16
+  } // SRV16
+  function bsAdim(d, dt) { // SRV16
+    var i, kayit, g, j, u, hedefN, taban, an; // SRV16
+    for (i = d.bs.length - 1; i >= 0; i--) { // SRV16
+      kayit = d.bs[i]; // SRV16
+      g = null; // SRV16
+      for (j = 0; j < d.hayaletler.length; j++) { // SRV16
+        if (d.hayaletler[j].id === kayit.sahip) { g = d.hayaletler[j]; break; } // SRV16
+      } // SRV16
+      if (!g || g.hp <= 0) { d.bs.splice(i, 1); d.bsKirli = true; continue; } // SRV16
+      if (g.don > 0) continue; // SRV16
+      kayit.t += dt; // SRV16
+      if (kayit.k === 1) { // SRV16
+        if (kayit.t >= kayit.d) { kayit.x = g.x; kayit.y = g.y; } // SRV16
+      } else if (kayit.k === 4) { // SRV16
+        if (!kayit.n && kayit.t >= kayit.d) { // SRV16
+          kayit.n = 1; // SRV16
+          for (j = -1; j <= 1; j++) { // SRV16
+            bsMermi(d, g.id, kayit.x, kayit.y, kayit.a + j * 0.32, 250, 3); // SRV16
+          } // SRV16
+        } // SRV16
+      } else if (kayit.k === 6) { // SRV16
+        if (kayit.t >= kayit.d) { // SRV16
+          u = Math.min(1, (kayit.t - kayit.d) / 0.45); // SRV16
+          if (u < 1 || !kayit.n) { // SRV16
+            g.x = kayit.x + Math.cos(kayit.a) * kayit.b * u; // SRV16
+            g.y = kayit.y + Math.sin(kayit.a) * kayit.b * u; // SRV16
+            g.itme = null; // SRV16
+            g._suzul = null; // SRV16
+            g._sikisBasX = g.x; // SRV16
+            g._sikisBasY = g.y; // SRV16
+            g._sikisSay = 0; // SRV16
+            if (u >= 1) kayit.n = 1; // SRV16
+          } // SRV16
+        } // SRV16
+      } else if (kayit.k === 8) { // SRV16
+        if (kayit.d <= kayit.t && kayit.t < kayit.d + 2.4 && d.dmermiler.length < 70) { // SRV16
+          hedefN = Math.floor((kayit.t - kayit.d) / 0.2) + 1; // SRV16
+          while (kayit.n < hedefN) { // SRV16
+            taban = kayit.a + kayit.n * 0.5; // SRV16
+            for (j = 0; j < 3; j++) { // SRV16
+              an = taban + j * 2 * Math.PI / 3; // SRV16
+              bsMermi(d, g.id, g.x, g.y, an, 150, 3.2); // SRV16
+            } // SRV16
+            kayit.n++; // SRV16
+          } // SRV16
+        } // SRV16
+      } // SRV16
+      if (kayit.t >= kayit.d + d.s.bsAc[kayit.k] + d.s.bsSon[kayit.k]) { // SRV16 (Claude: s. öneki)
+        if (kayit.k === 2 && kayit.c === 1) { // SRV16
+          bsEkle(d, 3, kayit.x + Math.cos(kayit.a) * 100, kayit.y + Math.sin(kayit.a) * 100, 0, 85 * bsBoyut(d.s), bsUyariSure(d.s, 3), kayit.sahip); // SRV16
+        } // SRV16
+        d.bs.splice(i, 1); // SRV16
+        d.bsKirli = true; // SRV16
+      } // SRV16
+    } // SRV16
+  } // SRV16
+  function bsBumKonum(s, kayit, o) { // SRV16
+    var u = (kayit.t - kayit.d) / s.bsAc[1]; // SRV16
+    u = u < 0 ? 0 : u > 1 ? 1 : u; // SRV16
+    var ileri = kayit.b * (1 - Math.cos(2 * Math.PI * u)) / 2; // SRV16
+    var yan = s.bsBumYan * kayit.b * Math.sin(2 * Math.PI * u); // SRV16
+    var ca = Math.cos(kayit.a), sa = Math.sin(kayit.a); // SRV16
+    o.x = kayit.x + ca * ileri - sa * yan; // SRV16
+    o.y = kayit.y + sa * ileri + ca * yan; // SRV16
+    return o; // SRV16
+  } // SRV16
+  function bsVurduMu(s, kayit, px, py, pr, onceki) { // SRV16
+    if (!kayit || !kayit.k || kayit.t < kayit.d) return 0; // SRV16
+    var e = kayit.t - kayit.d; // SRV16
+    var dx, dy, r, u, ca, sa, boyu, yan, uc; // SRV16
+    switch (kayit.k) { // SRV16
+      case 1: // SRV16
+        u = e / s.bsAc[1]; // SRV16
+        if (u > 1) return 0; // SRV16
+        var bit = u < 0.5 ? 1 : 2; // SRV16
+        if (onceki & bit) return 0; // SRV16
+        var uc0 = bsBumKonum(s, kayit, { x: 0, y: 0 }); // SRV16
+        dx = px - uc0.x; // SRV16
+        dy = py - uc0.y; // SRV16
+        r = s.bsBumYaricap + pr * s.bsBumOyuncu; // SRV16
+        return dx * dx + dy * dy < r * r ? bit : 0; // SRV16
+      case 2: // SRV16
+        if (e > s.bsAc[2] || (onceki & 1)) return 0; // SRV16
+        uc = kayit.b * (e / s.bsAc[2]); // SRV16
+        ca = Math.cos(kayit.a); // SRV16
+        sa = Math.sin(kayit.a); // SRV16
+        dx = px - kayit.x; // SRV16
+        dy = py - kayit.y; // SRV16
+        boyu = dx * ca + dy * sa; // SRV16
+        yan = Math.abs(-dx * sa + dy * ca); // SRV16
+        return boyu > 0 && boyu < uc + s.bsKancaUcPay && yan < s.bsKancaYan + pr * s.bsKancaOyuncu ? 1 : 0; // SRV16
+      case 3: case 5: case 7: // SRV16
+        if (e > s.bsAc[kayit.k] || (onceki & 1)) return 0; // SRV16
+        dx = px - kayit.x; // SRV16
+        dy = py - kayit.y; // SRV16
+        r = kayit.b + pr * s.bsDaireOyuncu; // SRV16
+        return dx * dx + dy * dy < r * r ? 1 : 0; // SRV16
+      case 6: // SRV16
+        if (e > s.bsAc[6] || (onceki & 1)) return 0; // SRV16
+        u = e / s.bsAc[6]; // SRV16
+        ca = Math.cos(kayit.a); // SRV16
+        sa = Math.sin(kayit.a); // SRV16
+        dx = px - kayit.x; // SRV16
+        dy = py - kayit.y; // SRV16
+        boyu = dx * ca + dy * sa; // SRV16
+        yan = Math.abs(-dx * sa + dy * ca); // SRV16
+        return boyu > -s.bsAtilisGeri && boyu < kayit.b * u + s.bsAtilisIleri && yan < s.bsAtilisYan + pr * s.bsAtilisOyuncu ? 1 : 0; // SRV16
+    } // SRV16
+    return 0; // SRV16
+  } // SRV16
+  function bsAlinabilir(p) { // SRV16
+    return !p.seyirci && !p.yikik && !p.gorunmez && !p.kenit; // SRV16
+  } // SRV16
+  function bsCekAdim(d, p, dt) { // SRV16
+    if (!p.cek) return; // SRV16
+    if (!bsAlinabilir(p)) { p.cek = null; return; } // SRV16
+    var adim = Math.min(p.cek.kalan, d.s.bsCekHiz * dt); // SRV16
+    var maske = p.suBagisik ? 17 : 19; // SRV16
+    while (adim > 0) { // SRV16
+      var a = Math.min(adim, d.s.bsCekAltAdim); // SRV16
+      var nx = p.x + p.cek.ux * a; // SRV16
+      var ny = p.y + p.cek.uy * a; // SRV16
+      if (izgaraDolu(d.izgara, nx, ny, maske)) { p.cek = null; return; } // SRV16
+      p.x = nx; // SRV16
+      p.y = ny; // SRV16
+      adim -= a; // SRV16
+      p.cek.kalan -= a; // SRV16
+    } // SRV16
+    if (p.cek.kalan <= 0) p.cek = null; // SRV16
+  } // SRV16
+  function bsIsabet(d, dt) { // SRV16
+    var i, j, p, kayit, bit, onceki, kanca, dx, dy, uz, kalan; // SRV16
+    for (i = 0; i < d.oyuncular.length; i++) { // SRV16
+      bsCekAdim(d, d.oyuncular[i], dt); // SRV16
+    } // SRV16
+    if (d.bs.length === 0) return; // SRV16
+    for (i = 0; i < d.bs.length; i++) { // SRV16
+      kayit = d.bs[i]; // SRV16
+      if (kayit.t < kayit.d) continue; // SRV16
+      for (j = 0; j < d.oyuncular.length; j++) { // SRV16
+        p = d.oyuncular[j]; // SRV16
+        if (!bsAlinabilir(p)) continue; // SRV16
+        kanca = kayit.k === 2; // SRV16
+        if (!kanca && (p.dokunulmaz > 0 || p.hasarsiz)) continue; // SRV16
+        onceki = kayit.vuran[p.id] || 0; // SRV16
+        bit = bsVurduMu(d.s, kayit, p.x, p.y, p.r, onceki); // SRV16
+        if (bit === 0) continue; // SRV16
+        kayit.vuran[p.id] = onceki | bit; // SRV16
+        if (kanca) { // SRV16
+          dx = kayit.x - p.x; // SRV16
+          dy = kayit.y - p.y; // SRV16
+          uz = Math.sqrt(dx * dx + dy * dy) || 1; // SRV16
+          kalan = Math.min(d.s.bsCek, uz - (d.s.bossYaricap + p.r + d.s.bsCekPay)); // SRV16
+          if (kalan > d.s.bsCekEsik) p.cek = { kalan: kalan, ux: dx / uz, uy: dy / uz }; // SRV16
+          olay(d, 8, p.id, kayit.sahip); // SRV16
+        } else { // SRV16
+          oyuncuVur(d, p, kayit.sahip); // SRV16
+        } // SRV16
+      } // SRV16
+    } // SRV16
+  } // SRV16
   return {
     SABITLER_SURUMU: SABITLER_SURUMU, varsayilanSabitler: varsayilanSabitler, varsayilanEngeller: varsayilanEngeller,
     carpisir: carpisir, kayarakYuru: kayarakYuru, hareketVektoru: hareketVektoru, oyuncuHareket: oyuncuHareket,
@@ -1567,6 +2246,15 @@
     atisHash: atisHash, atisTurSec: atisTurSec, dinamitciMi: dinamitciMi, dmermiKayit: dmermiKayit, // SRV12
     itmeUygula: itmeUygula, itmeAdim: itmeAdim, // SRV13
     yolculukAyarla: yolculukAyarla, yolDurumAyarla: yolDurumAyarla, yolSayac: yolSayac, yolDogOyun: yolDogOyun, yolBolgeBul: yolBolgeBul, yolYuvaSec: yolYuvaSec, yolHayaletKur: yolHayaletKur, // SRV13
-    dondur: dondur, totemAyarla: totemAyarla, kasirgaAdim: kasirgaAdim, kasirgaSahibi: kasirgaSahibi, totemCarpan: totemCarpan, totemleriIlerlet: totemleriIlerlet // SRV14
+    dondur: dondur, totemAyarla: totemAyarla, kasirgaAdim: kasirgaAdim, kasirgaSahibi: kasirgaSahibi, totemCarpan: totemCarpan, totemleriIlerlet: totemleriIlerlet, // SRV14
+    bossCanHesapla: bossCanHesapla, bossBul: bossBul, bossDurum: bossDurum, bossHasarSinirla: bossHasarSinirla, bossOlum: bossOlum, // SRV15
+    bossDog: bossDog, minyonDog: minyonDog, // SRV15
+    bossEvreAdim: bossEvreAdim, bossMinyonAdim: bossMinyonAdim, bossAtis: bossAtis, bsMermi: bsMermi, // SRV15
+    canAyarla: canAyarla, oyuncuVur: oyuncuVur, // SRV16
+    bsUyariSure: bsUyariSure, bsBoyut: bsBoyut, bsAralik: bsAralik, bsEkle: bsEkle, bsKur: bsKur, bossKalkanKarar: bossKalkanKarar, bsListe: bsListe, // SRV16
+    bsAtesle: bsAtesle, // SRV16
+    bsKarar: bsKarar, // SRV16
+    bsAdim: bsAdim, // SRV16
+    bsVurduMu: bsVurduMu, bsCekAdim: bsCekAdim, bsIsabet: bsIsabet // SRV16
   };
 });

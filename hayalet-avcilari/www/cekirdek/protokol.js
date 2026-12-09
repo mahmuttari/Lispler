@@ -37,19 +37,22 @@
   'use strict';
 
   var LE = true;
-  var SURUM = 7; // SRV14
+  var SURUM = 8; // SRV15
   var TUR = { KATIL: 1, HOSGELDIN: 2, AYRIL: 3, GIRDI: 4, GORUNTU: 5, PING: 6, PONG: 7, OLAY: 8, RED: 9,
-    LISTE: 10, AYAR: 11, ISINLA: 12, HARITA: 13, HARITA_DURUM: 14, ATES: 15, VURUS: 16, BOLUM: 17, OYUN_DURUM: 18, DMERMI: 19, GORUS: 20, YOLCULUK: 21, YOL_DURUM: 22, YOL_SAYAC: 23, ITME: 24, DONDUR: 25, TOTEM: 26 }; // SRV14
+    LISTE: 10, AYAR: 11, ISINLA: 12, HARITA: 13, HARITA_DURUM: 14, ATES: 15, VURUS: 16, BOLUM: 17, OYUN_DURUM: 18, DMERMI: 19, GORUS: 20, YOLCULUK: 21, YOL_DURUM: 22, YOL_SAYAC: 23, ITME: 24, DONDUR: 25, TOTEM: 26, BOSS_DOG: 27, BOSS_DURUM: 28, CAN: 29, BSALDIRI: 30 }; // SRV15
   var VARLIK = { OYUNCU: 1, HAYALET: 2, MERMI: 3 };
   var DUGME = { ATES: 1 };
-  var OLAY = { HAYALET_OLDU: 1, OYUNCU_VURULDU: 2, OYUNCU_OLDU: 3, OYUNCU_CANLANDI: 4, HAYALET_VURULDU: 5, DMERMI_BITTI: 6 }; // SRV10
+  var OLAY = { HAYALET_OLDU: 1, OYUNCU_VURULDU: 2, OYUNCU_OLDU: 3, OYUNCU_CANLANDI: 4, HAYALET_VURULDU: 5, DMERMI_BITTI: 6, KANCA: 8 }; // SRV15
   var RED = { SURUM: 1, DOLU: 2, GECERSIZ: 3 };
   var KIP = { PROTOTIP: 0, HAREKET: 1, OYUN: 2 };
-  var AYAR_BAYRAK = { SEYIRCI: 1, SU_BAGISIK: 2, GORUNMEZ: 4, HASARSIZ: 8, KASIRGA: 16 }; // SRV14
-  var HUCRE = { DUVAR: 1, SU: 2, MERMI: 4 };
+  var AYAR_BAYRAK = { SEYIRCI: 1, SU_BAGISIK: 2, GORUNMEZ: 4, HASARSIZ: 8, KASIRGA: 16, KENIT: 32 }; // SRV15
+  var HUCRE = { DUVAR: 1, SU: 2, MERMI: 4, BOSS: 8, LAV: 16 }; // SRV15
   var OYUN_BAYRAK = { DOGUM: 1, HAYALET: 2, YOLCULUK: 4 }; // SRV13
   var ATES_EN_COK = 16, ATES_BOY = 11, VURUS_EN_COK = 32;
-  var HAYALET_BAYRAK = { BOSS: 1, ATICI: 2, BOLGE_KAYDIR: 2, BOLGE_MASKE: 28, CIKIS: 32, DONUK: 64 }; // SRV14
+  var HAYALET_BAYRAK = { BOSS: 1, ATICI: 2, BOLGE_KAYDIR: 2, BOLGE_MASKE: 28, CIKIS: 32, DONUK: 64, KUCUK: 128 }; // SRV15
+  var BOSS_BAYRAK = { KALKAN: 1, OFKE: 2, YENILDI: 4 }; // SRV15
+  var BOSS_DOG_BAYRAK = { BUYUK: 1 }; // SRV15
+  var CAN_NEDEN = { HASAR: 1, IYILESME: 2, IADE: 3, DOGUS: 4, ESITLEME: 5 }; // SRV15
   var DMERMI_TUR = { DUZ: 0, BOSS: 1, PARABOL: 2, BUYU: 3, TOP: 4, DINAMIT: 5 }; // SRV10
   var DMERMI_EN_COK = 32, DMERMI_BASLIK = 7, DMERMI_BOY = 14; // SRV10
   var DMERMI_NEDEN = { DEGDI: 1, VURULDU: 2, PATLADI: 3, CAN: 4, SONDU: 5 }; // SRV12
@@ -435,34 +438,34 @@
     return h === 0 ? 1 : h;
   }
 
-  // RLE: art arda aynı değerli (0..3) L >= 1 hücre. m = L - 1.
-  function izgaraKodla(veri) {
+  // RLE: art arda aynı değerli (0..31) L >= 1 hücre. m = L - 1. // SRV15
+  function izgaraKodla(veri) { // SRV15
     var parcalar = [], i = 0, n = veri.length;
     while (i < n) {
-      var deger = veri[i] & 7, L = 1;
-      while (i + L < n && (veri[i + L] & 7) === deger) L++;
+      var deger = veri[i] & 31, L = 1;
+      while (i + L < n && (veri[i + L] & 31) === deger) L++;
       var m = L - 1;
-      parcalar.push((deger & 7) | ((m & 15) << 3) | (m > 15 ? 0x80 : 0));
-      var kalan = m >>> 4;
+      parcalar.push((deger & 31) | ((m & 3) << 5) | (m > 3 ? 0x80 : 0));
+      var kalan = Math.floor(m / 4);
       while (kalan > 0) {
         parcalar.push((kalan & 127) | (kalan > 127 ? 0x80 : 0));
-        kalan >>>= 7;
+        kalan = Math.floor(kalan / 128);
       }
       i += L;
     }
     return new Uint8Array(parcalar);
   }
 
-  function izgaraCoz(u, hucreSayisi) {
+  function izgaraCoz(u, hucreSayisi) { // SRV15
     if (hucreSayisi < 1 || hucreSayisi > IZGARA_EN_COK) return null;
     var cikis = new Uint8Array(hucreSayisi);
     var i = 0, o = 0, n = u.length;
     while (i < n) {
       var b = u[i++];
-      var deger = b & 7;
-      var m = (b >>> 3) & 15;
+      var deger = b & 31;
+      var m = (b >>> 5) & 3;
       if (b & 0x80) {
-        var kaydir = 4, devam = true;
+        var kaydir = 2, devam = true;
         while (devam) {
           if (i >= n) return null;
           var kb = u[i++];
@@ -623,6 +626,100 @@
     var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
     return { x: v.getUint16(1, LE), y: v.getUint16(3, LE), aura: v.getUint16(5, LE), sure: v.getUint16(7, LE) };
   }
+  function bossDogYaz(o) { // SRV15
+    var u = new Uint8Array(5);
+    u[0] = TUR.BOSS_DOG;
+    u[1] = sayiKirp(o.bolum, 0, 255);
+    u[2] = sayiKirp(o.bayrak, 0, 255);
+    u[3] = sayiKirp(o.secim, 0, 255);
+    u[4] = sayiKirp(o.insan, 1, 6); // Claude: sözleşme 1..6
+    return u;
+  }
+  function bossDogOku(u8) { // SRV15
+    if (!u8 || u8.length !== 5) return null;
+    if (u8[0] !== TUR.BOSS_DOG) return null;
+    return { bolum: u8[1], bayrak: u8[2], secim: u8[3], insan: u8[4] < 1 ? 1 : (u8[4] > 6 ? 6 : u8[4]) }; // Claude: 1..6
+  }
+  function bossDurumYaz(o) { // SRV15
+    var u = new Uint8Array(11);
+    u[0] = TUR.BOSS_DURUM;
+    u16Yaz(u, 1, o.kimlik);
+    u16Yaz(u, 3, o.can);
+    u16Yaz(u, 5, o.maxCan);
+    u[7] = sayiKirp(o.bayrak, 0, 255);
+    u[8] = sayiKirp(o.kalkan, 0, 255);
+    u16Yaz(u, 9, o.canli);
+    return u;
+  }
+  function bossDurumOku(u8) { // SRV15
+    if (!u8 || u8.length !== 11) return null;
+    return {
+      kimlik: u16Oku(u8, 1),
+      can: u16Oku(u8, 3),
+      maxCan: u16Oku(u8, 5),
+      bayrak: u8[7],
+      kalkan: u8[8],
+      canli: u16Oku(u8, 9)
+    };
+  }
+  function canYaz(o) { // SRV16
+    var u = new Uint8Array(4); // SRV16
+    u[0] = TUR.CAN; // SRV16
+    u[1] = sayiKirp(o.can, 0, 255); // SRV16
+    u[2] = sayiKirp(o.maxCan, 0, 255); // SRV16
+    u[3] = sayiKirp(o.neden, 0, 255); // SRV16
+    return u; // SRV16
+  } // SRV16
+  function canOku(u) { // SRV16
+    if (u.length !== 4 || u[0] !== TUR.CAN) return null; // SRV16
+    return { can: u[1], maxCan: u[2], neden: u[3] }; // SRV16
+  } // SRV16
+  function bsaldiriYaz(o) { // SRV16
+    var liste = o.liste || []; // SRV16
+    var n = Math.min(liste.length, 12); // SRV16
+    var u = new Uint8Array(6 + n * 15), v = new DataView(u.buffer); // SRV16
+    u[0] = TUR.BSALDIRI; // SRV16
+    u[1] = o.olcek & 255; // SRV16
+    u[2] = o.bk & 255; // SRV16
+    v.setInt16(3, sayiKirp(o.ba * 100, -32768, 32767), true); // SRV16
+    u[5] = n; // SRV16
+    for (var i = 0; i < n; i++) { // SRV16
+      var m = liste[i], p = 6 + i * 15; // SRV16
+      u[p] = m.k & 255; // SRV16
+      v.setUint16(p + 1, m.id & 0xffff, true); // SRV16
+      v.setUint16(p + 3, konumKodla(m.x, o.olcek), true); // SRV16
+      v.setUint16(p + 5, konumKodla(m.y, o.olcek), true); // SRV16
+      v.setInt16(p + 7, sayiKirp(m.a * 1000, -32768, 32767), true); // SRV16
+      v.setUint16(p + 9, sayiKirp(m.b, 0, 65535), true); // SRV16
+      v.setInt16(p + 11, sayiKirp(m.t * 100, -32768, 32767), true); // SRV16
+      u[p + 13] = sayiKirp(m.d * 100, 0, 255); // SRV16
+      u[p + 14] = m.c ? 1 : 0; // SRV16
+    } // SRV16
+    return u; // SRV16
+  } // SRV16
+  function bsaldiriOku(u) { // SRV16
+    if (u.length < 6 || u[0] !== TUR.BSALDIRI) return null; // SRV16
+    var n = u[5]; // SRV16
+    if (n > 12 || u.length < 6 + n * 15) return null; // SRV16
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength); // SRV16
+    var bit = u[1] & 255, k = 1 / (1 << bit); // SRV16
+    var cikis = { bk: u[2], ba: v.getInt16(3, true) / 100, liste: [] }; // SRV16
+    for (var i = 0; i < n; i++) { // SRV16
+      var p = 6 + i * 15; // SRV16
+      cikis.liste.push({ // SRV16
+        k: u[p], // SRV16
+        id: v.getUint16(p + 1, true), // SRV16
+        x: v.getUint16(p + 3, true) * k, // SRV16
+        y: v.getUint16(p + 5, true) * k, // SRV16
+        a: v.getInt16(p + 7, true) / 1000, // SRV16
+        b: v.getUint16(p + 9, true), // SRV16
+        t: v.getInt16(p + 11, true) / 100, // SRV16
+        d: u[p + 13] / 100, // SRV16
+        c: u[p + 14] // SRV16
+      }); // SRV16
+    } // SRV16
+    return cikis; // SRV16
+  } // SRV16
   return {
     SURUM: SURUM, TUR: TUR, VARLIK: VARLIK, DUGME: DUGME, OLAY: OLAY, RED: RED, BAYRAK: BAYRAK,
     KIP: KIP, AYAR_BAYRAK: AYAR_BAYRAK, HUCRE: HUCRE, OYUN_BAYRAK: OYUN_BAYRAK, ATES_EN_COK: ATES_EN_COK, VURUS_EN_COK: VURUS_EN_COK,
@@ -641,6 +738,8 @@
     haritaYaz: haritaYaz, haritaOku: haritaOku, haritaDurumYaz: haritaDurumYaz, haritaDurumOku: haritaDurumOku,
     etiketUret: etiketUret, izgaraOzet: izgaraOzet, izgaraKodla: izgaraKodla, izgaraCoz: izgaraCoz,
     yolculukYaz: yolculukYaz, yolculukOku: yolculukOku, yolDurumYaz: yolDurumYaz, yolDurumOku: yolDurumOku, yolSayacYaz: yolSayacYaz, yolSayacOku: yolSayacOku, // SRV13
-    itmeYaz: itmeYaz, itmeOku: itmeOku, dondurYaz: dondurYaz, dondurOku: dondurOku, totemYaz: totemYaz, totemOku: totemOku // SRV14
+    itmeYaz: itmeYaz, itmeOku: itmeOku, dondurYaz: dondurYaz, dondurOku: dondurOku, totemYaz: totemYaz, totemOku: totemOku, // SRV14
+    BOSS_BAYRAK: BOSS_BAYRAK, BOSS_DOG_BAYRAK: BOSS_DOG_BAYRAK, CAN_NEDEN: CAN_NEDEN, bossDogYaz: bossDogYaz, bossDogOku: bossDogOku, bossDurumYaz: bossDurumYaz, bossDurumOku: bossDurumOku, // SRV15
+    canYaz: canYaz, canOku: canOku, bsaldiriYaz: bsaldiriYaz, bsaldiriOku: bsaldiriOku // SRV16
   };
 });

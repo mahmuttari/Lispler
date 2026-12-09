@@ -49,7 +49,7 @@ function Oda(secenek) {
   this.haritaKimlik = 0;
   this.haritaZaman = null;
   this.anahtarZorla = false;
-  this.istatistik = { goruntu: 0, goruntuBayt: 0, gonderilenBayt: 0, gonderilenIleti: 0, alinanIleti: 0, alinanBayt: 0, reddedilenGirdi: 0, atlananGirdi: 0, tekrarlananGirdi: 0, adim: 0, dusenAdim: 0, isinla: 0, reddedilenIsinla: 0, harita: 0, reddedilenHarita: 0, ates: 0, reddedilenAtes: 0, vurus: 0, reddedilenVurus: 0, bolum: 0, gorus: 0, dmermi: 0, yolculuk: 0, yolDurum: 0, yolSayac: 0, itme: 0, dondur: 0, totem: 0 }; // SRV14
+  this.istatistik = { goruntu: 0, goruntuBayt: 0, gonderilenBayt: 0, gonderilenIleti: 0, alinanIleti: 0, alinanBayt: 0, reddedilenGirdi: 0, atlananGirdi: 0, tekrarlananGirdi: 0, adim: 0, dusenAdim: 0, isinla: 0, reddedilenIsinla: 0, harita: 0, reddedilenHarita: 0, ates: 0, reddedilenAtes: 0, vurus: 0, reddedilenVurus: 0, bolum: 0, gorus: 0, dmermi: 0, yolculuk: 0, yolDurum: 0, yolSayac: 0, itme: 0, dondur: 0, totem: 0, bossDog: 0, bossDurum: 0, can: 0, bsaldiri: 0 }; // SRV15
   this.kip = 0;                 // SRV8: 0 prototip, 1 hareket, 2 oyun (ilk katılan belirler; HOSGELDIN'de bildirilir)
 }
 
@@ -79,6 +79,7 @@ Oda.prototype.katil = function (baglantiAnahtari, katilIleti, reddet) {
   this._anahtarGonder(id); // yeni katılana hemen tam liste
   this._gonder(id, Protokol.haritaDurumYaz(this.haritaKimlik));
   this._gonder(id, this._oyunDurumIleti());
+  this._gonder(id, Protokol.bossDurumYaz(Dunya.bossDurum(this.dunya))); // SRV15
   if (this.dunya.dmermiler.length > 0) this._dmermiGonder(this.dunya.dmermiler, id); // SRV10
   this._listeYayinla();
   if (this.sonZaman === null) { this.sonZaman = this.simdi(); this.tutamak = this.zamanlayici.kur(this.ilerle.bind(this), Math.floor(1000 / this.tickHz / 2)); }
@@ -122,7 +123,9 @@ Oda.prototype.mesaj = function (id, u8) {
   else if (t === Protokol.TUR.ITME) this._itmeAl(o, id, Protokol.itmeOku(u8)); // SRV14
   else if (t === Protokol.TUR.DONDUR) this._dondurAl(o, id, Protokol.dondurOku(u8)); // SRV14
   else if (t === Protokol.TUR.TOTEM) this._totemAl(o, id, Protokol.totemOku(u8)); // SRV14
-};
+  else if (t === Protokol.TUR.BOSS_DOG) this._bossDogAl(o, id, Protokol.bossDogOku(u8)); // SRV15
+  else if (t === Protokol.TUR.CAN) this._canAl(o, id, Protokol.canOku(u8)); // SRV15
+}; // SRV15
 
 Oda.prototype._ayarAl = function (o, id, a) {
   if (!a) return;
@@ -359,6 +362,8 @@ Oda.prototype.ilerle = function () {
     for (var i = 0; i < olaylar.length; i++) this._olayYayinla(olaylar[i]);
     if (this.dunya.dmermiYeni.length > 0) { this._dmermiGonder(this.dunya.dmermiYeni); this.dunya.dmermiYeni.length = 0; } // SRV10
     this._yolSayacYayinla(); // SRV13
+    this._bossDurumYayinla(); // SRV15
+    this._bsaldiriYayinla(); // SRV15
     this._goruntuZamani();
   }
   // zaman aşımı
@@ -425,6 +430,58 @@ Oda.prototype._listeYayinla = function () {
   this.oyuncular.forEach(function (o, id) { this._gonder(id, u8); }, this);
 };
 
+Oda.prototype._bossDogAl = function (o, id, m) { // SRV15
+  if (!m || !this.dunya.oyun) return; // SRV15
+  if (m.bolum !== this.dunya.s.bolum) return; // SRV15
+  var sn = Math.floor(this.dunya.sure); // SRV15
+  if (o.bdSn !== sn) { o.bdSn = sn; o.bdAdet = 0; } // SRV15
+  if (o.bdAdet >= 2) return; // SRV15
+  o.bdAdet++; // SRV15
+  if (Dunya.bossDog(this.dunya, m.bayrak, m.secim, m.insan)) this.istatistik.bossDog++; // SRV15
+}; // SRV15
+Oda.prototype._bossDurumYayinla = function () { // SRV15
+  var d = this.dunya; // SRV15
+  if (this.bossSonYayin === undefined) this.bossSonYayin = 0; // SRV15
+  if (this.bossSonCanli === undefined) this.bossSonCanli = -1; // SRV15
+  if (!d.oyun) return; // SRV15 (Claude: yalnız OYUN kipinde)
+  var durum = Dunya.bossDurum(d); // SRV15
+  var canli = durum.canli; // SRV15
+  var bossVar = durum.kimlik !== 0; // SRV15
+  var gecen = this.istatistik.adim - this.bossSonYayin; // SRV15
+  var yayinla = false; // SRV15
+  if (d.bossKirli) yayinla = true; // SRV15
+  else if (canli !== this.bossSonCanli) yayinla = true; // SRV15
+  else if (bossVar && gecen >= 6) yayinla = true; // SRV15
+  else if (!bossVar && gecen >= 30) yayinla = true; // SRV15
+  if (!yayinla) return; // SRV15
+  var u8 = Protokol.bossDurumYaz(durum); // SRV15
+  this.oyuncular.forEach(function (o, oid) { this._gonder(oid, u8); }, this); // SRV15
+  d.bossKirli = false; // SRV15
+  this.bossSonYayin = this.istatistik.adim; // SRV15
+  this.bossSonCanli = canli; // SRV15
+  this.istatistik.bossDurum++; // SRV15
+}; // SRV15
+Oda.prototype._canAl = function (o, id, m) { // SRV16
+  if (!m || !this.dunya.oyun) return; // SRV16
+  var sn = Math.floor(this.dunya.sure); // SRV16
+  if (o.canSn !== sn) { o.canSn = sn; o.canAdet = 0; } // SRV16
+  if (o.canAdet >= 10) return; // SRV16
+  o.canAdet++; // SRV16
+  if (Dunya.canAyarla(this.dunya, id, m.can, m.maxCan, m.neden)) this.istatistik.can++; // SRV16
+  this._olaylariBosalt(); // SRV16
+}; // SRV16
+Oda.prototype._bsaldiriYayinla = function () { // SRV16
+  var d = this.dunya; // SRV16
+  if (this.bsSonYayin === undefined) this.bsSonYayin = 0; // SRV16
+  var L = Dunya.bsListe(d); // SRV16 (Claude: bk / ba bsListe çıktısından)
+  var etkin = L.liste.length > 0 || L.bk > 0; // SRV16
+  if (!d.bsKirli && !(etkin && this.istatistik.adim - this.bsSonYayin >= 6)) return; // SRV16
+  var u8 = Protokol.bsaldiriYaz({ olcek: this.olcek, bk: L.bk, ba: L.ba, liste: L.liste }); // SRV16
+  this.oyuncular.forEach(function (o, id) { this._gonder(id, u8); }, this); // SRV16
+  d.bsKirli = false; // SRV16
+  this.bsSonYayin = this.istatistik.adim; // SRV16
+  this.istatistik.bsaldiri++; // SRV16
+}; // SRV16
 Oda.prototype.ozet = function () { return Dunya.ozet(this.dunya); };
 Oda.prototype.oyuncuSayisi = function () { return this.oyuncular.size; };
 

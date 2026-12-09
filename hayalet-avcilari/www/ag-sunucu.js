@@ -191,6 +191,12 @@
       } else if (t === P.TUR.YOL_SAYAC) { // SRV13
         var ys = P.yolSayacOku(u); // SRV13
         if (ys && typeof AG._yolSayac === 'function') AG._yolSayac(ys); // SRV13
+      } else if (t === P.TUR.BOSS_DURUM) { // SRV15
+        var bd = P.bossDurumOku(u); // SRV15
+        if (bd && typeof AG._bossDurum === 'function') AG._bossDurum(bd); // SRV15
+      } else if (t === P.TUR.BSALDIRI) { // SRV15
+        var ba = P.bsaldiriOku(u); // SRV15
+        if (ba && typeof AG._bsaldiri === 'function') AG._bsaldiri(ba); // SRV15
       } else if (t === P.TUR.RED) {
         AG.istatistik.red++;
         var kod = u[1];
@@ -649,11 +655,13 @@
     var W = is.W;
     var H = is.H;
     var R = r + BLOK * 0.7072;
+    var R44 = Math.max(r, 44) + BLOK * 0.7072; // SRV15
 
     var collidesWallsFn = typeof collidesWalls === 'function' ? collidesWalls : null;
     var kopruYanEngelFn = typeof kopruYanEngel === 'function' ? kopruYanEngel : null;
     var kopruluSuCarparFn = typeof kopruluSuCarpar === 'function' ? kopruluSuCarpar : null;
     var collidesWatersFn = typeof collidesWaters === 'function' ? collidesWaters : null;
+    var collidesLavasFn = typeof collidesLavas === 'function' ? collidesLavas : null; // SRV15
 
     while (by < blokSatir) {
       var x0 = bx * BLOK;
@@ -662,7 +670,9 @@
       var cy = y0 + BLOK * 0.5;
 
       var duvarVar = collidesWallsFn && collidesWallsFn(cx, cy, R);
+      var duvar44Var = !!(collidesWallsFn && collidesWallsFn(cx, cy, R44)); // SRV15
       var suVar = collidesWatersFn ? collidesWatersFn(cx, cy, R) : kopruluSuCarparFn;
+      var lavVar = !!(collidesLavasFn && collidesLavasFn(cx, cy, R)); // SRV15
       var yanVar = false;
 
       if (kopruYanEngelFn) {
@@ -676,7 +686,7 @@
         }
       }
 
-      if (duvarVar || suVar || yanVar) {
+      if (duvarVar || suVar || yanVar || duvar44Var || lavVar) { // SRV15
         is.blokInce++;
 
         var syBas = by * hb;
@@ -698,13 +708,15 @@
                 v |= 2;
               }
               if ((v & 1) && collidesWallsFn && collidesWallsFn(hx, hy, 4)) v |= 4; // SRV8: mermi duvarı (game.js: collidesWalls(p.x, p.y, SBT.mermiDuvarYaricap))
+              if (duvar44Var && collidesWallsFn && collidesWallsFn(hx, hy, 44)) v |= 8; // SRV15
+              if (lavVar && collidesLavasFn && collidesLavasFn(hx, hy, r)) v |= 16; // SRV15
               veri[sy * sutun + sx] = v;
             }
           }
         } catch (e) {
           for (var sy = syBas; sy < syBit; sy++) {
             for (var sx = sxBas; sx < sxBit; sx++) {
-              veri[sy * sutun + sx] = 5;
+              veri[sy * sutun + sx] = 13; // SRV15
             }
           }
         }
@@ -887,6 +899,7 @@
     if ((game.player.invisibleUntil || 0) > simdi || game.player.gizli) bayrak |= 4;
     var guc = typeof getActivePower === 'function' ? getActivePower() : null;
     if (game.player.invuln > 0 || (guc && guc.type === 'kent')) bayrak |= 8;
+    if (guc && guc.type === 'kent') bayrak |= 32; // SRV15
     return bayrak;
   };
 
@@ -1027,14 +1040,20 @@
         var g = K.hayaletler.get(kimlik);
         if (!g) {
           var tavan = 1 + Math.floor(K.oyunDurum.bolum / 3);
+          var bossBayrak = v.bayrak & 1; // SRV15
+          var kucukBayrak = v.bayrak & 128; // SRV15
+          var isBoss = !!bossBayrak; // SRV15
+          var r = isBoss ? 44 : (kucukBayrak ? 14 : C.sabitler.hayaletYaricap); // SRV15
+          var size = isBoss ? 95 : (kucukBayrak ? 26 : 40); // SRV15
+          var fromBoss = !!kucukBayrak; // SRV15
           g = {
             sunucu: true,
             sk: kimlik,
             _idx: -kimlik,
             x: v.x,
             y: v.y,
-            r: C.sabitler.hayaletYaricap,
-            size: 40,
+            r: r,
+            size: size,
             hp: v.can,
             maxHp: Math.max(tavan, v.can, 1),
             speed: 0,
@@ -1043,10 +1062,17 @@
             _sifirMs: 0, // SRV13
             nextSound: performance.now() + ((kimlik * 2654435761) >>> 0) % 5000, // SRV13
             bolge: (v.bayrak & 28) >> 2, // SRV13
-            cikis: (v.bayrak & 32) ? 0.6 : 0 // SRV13
+            cikis: (v.bayrak & 32) ? 0.6 : 0, // SRV13
+            isBoss: isBoss, // SRV15
+            fromBoss: fromBoss // SRV15
           }; // SRV13
           K.hayaletler.set(kimlik, g);
           if (game.ghosts) game.ghosts.push(g);
+          if (isBoss && K.bossDuyuru !== kimlik) { // SRV15 (Claude: boss başına bir kez; görüşten çıkıp dönünce yinelenmez)
+            K.bossDuyuru = kimlik; // SRV15
+            if (typeof showToast === 'function' && typeof t === 'function') showToast(t("👑 BÖLÜM {n} BOSS!", { n: game.level })); // SRV15
+            if (typeof audio !== 'undefined' && audio && audio.bigGhost) audio.bigGhost(g.x, g.y, true); // SRV15
+          } // SRV15
         }
         g.x = v.x; // SRV13
         g.y = v.y; // SRV13
@@ -1058,25 +1084,39 @@
         } else { // SRV13
           g.cikis = 0; // SRV13
         } // SRV13
-        if (v.can !== g._sCan) {
-          g._sCan = v.can;
-          g.hp = v.can;
-          g._sHp = v.can;
-          g._sifirMs = 0;
-        } else if (g.hp < g._sHp) {
-          AG.vurus(g, g._sHp - g.hp);
-          g._sHp = g.hp;
-        }
-        if (g.hp <= 0) {
-          if (!g._sifirMs) g._sifirMs = simdiMs;
-          else if (simdiMs - g._sifirMs > 1500) {
-            g.hp = g._sCan;
-            g._sHp = g._sCan;
-            g._sifirMs = 0;
-          }
-        } else {
-          g._sifirMs = 0;
-        }
+        var sc; // SRV15
+        if (g.isBoss && K.boss && K.boss.kimlik === kimlik) { // SRV15
+          sc = K.boss.can; // SRV15
+        } else if (!g.isBoss) { // SRV15
+          sc = v.can; // SRV15
+        } // SRV15
+        if (typeof sc !== 'undefined') { // SRV15
+          if (sc !== g._sCan) { // SRV15
+            g._sCan = sc; // SRV15
+            g.hp = sc; // SRV15
+            g._sHp = sc; // SRV15
+            g._sifirMs = 0; // SRV15
+          } else if (g.hp < g._sHp) { // SRV15
+            AG.vurus(g, g._sHp - g.hp); // SRV15
+            g._sHp = g.hp; // SRV15
+          } // SRV15
+          if (g.hp <= 0) { // SRV15
+            if (!g._sifirMs) g._sifirMs = simdiMs; // SRV15
+            else if (simdiMs - g._sifirMs > 1500) { // SRV15
+              g.hp = g._sCan; // SRV15
+              g._sHp = g._sCan; // SRV15
+              g._sifirMs = 0; // SRV15
+            } // SRV15
+          } else { // SRV15
+            g._sifirMs = 0; // SRV15
+          } // SRV15
+        } // SRV15
+        if (g.isBoss && K.boss && K.boss.kimlik === kimlik) { // SRV15
+          g.maxHp = K.boss.maxCan; // SRV15
+          g.kalkan = (K.boss.bayrak & 1) ? K.boss.kalkan / 20 : 0; // SRV15
+          g.kalkanSn = 3; // SRV15
+          g.ofke = !!(K.boss.bayrak & 2); // SRV15
+        } // SRV15
       }
     });
 
@@ -1180,7 +1220,7 @@
           if (k.tur === 4) mev.hp = (k.b >> 12) || 1; // SRV12
           continue; // SRV12
         } // SRV12
-        if (k.tur !== 0 && k.tur !== 2 && k.tur !== 3 && k.tur !== 4 && k.tur !== 5) continue; // SRV12
+        if (k.tur !== 0 && k.tur !== 1 && k.tur !== 2 && k.tur !== 3 && k.tur !== 4 && k.tur !== 5) continue; // SRV15
         var a = k.a / 65536 * Math.PI * 2; // SRV10
         var p = { // SRV10
           sunucu: true, // SRV10
@@ -1191,7 +1231,7 @@
           vx: Math.cos(a) * k.b, // SRV10
           vy: Math.sin(a) * k.b, // SRV10
           life: k.omur, // SRV10
-          isBoss: false // SRV10
+          isBoss: k.tur === 1 // SRV15
         }; // SRV10
         if (k.tur !== 0) p.tur = k.tur; // SRV12
         if (k.tur === 2) { // SRV12
@@ -1651,3 +1691,197 @@
     } // SRV14
   }; // SRV14
 })(); // SRV14
+
+// H bölümü (SRV15): boss sunucuda — doğum isteği, boss durumu, kalan hayalet, kopunca yerel boss
+(function () { // SRV15
+  'use strict'; // SRV15
+  var AG = window.AgSunucu; // SRV15
+  if (!AG || !AG._k) return; // SRV15
+  var K = AG._k, C = window.Cekirdek, P = C.protokol; // SRV15
+
+  K.boss = null; // SRV15
+  K.bossIstek = false; // SRV15
+  K.bossIstekMs = 0; // SRV15
+  var VURUS_KOD = { bum: 1, kanca: 2, vurus: 3, yelpaze: 4 }; // SRV15 (Claude: blok içi işlev yerine)
+  function kod(ad) { return VURUS_KOD[ad] || 0; } // SRV15
+
+  AG._bossDurum = function (m) { // SRV15
+    K.boss = m; // SRV15
+    if (m.kimlik !== 0 || (m.bayrak & 4)) { // SRV15
+      K.bossIstek = false; // SRV15
+    } // SRV15
+  }; // SRV15
+
+  AG.bossIste = function () { // SRV15
+    if (typeof game === 'undefined' || !game || typeof online === 'undefined' || !online || online.mode !== 'host') return false; // SRV15
+    K.bossIstek = true; // SRV15
+    K.bossIstekMs = performance.now(); // SRV15 (Claude: ilk istek de zamanlanır)
+    if (!AG.hayaletEtkin()) return true; // SRV15 (Claude: harita eşitlenmeden istek kaybolmasın; hazır olunca yeniden denenir, koparsa yerelde kurulur)
+    var bolum = (typeof game !== 'undefined' && game.level) ? game.level : 1; // SRV15
+    var bayrak = 0; // SRV15
+    if (typeof bossBuyukMu === 'function' && bossBuyukMu(bolum)) bayrak = 1; // SRV15
+    var secim = 0; // SRV15
+    if (typeof bossKucukVurusSec === 'function') { // SRV15
+      var ulke = typeof bsUlke === 'function' ? bsUlke() : '-'; // SRV15
+      var v = bossKucukVurusSec(bolum + '|' + ulke); // SRV15
+      if (v && v[0] && v[1]) { // SRV15
+        secim = kod(v[0]) | (kod(v[1]) << 4); // SRV15
+      } // SRV15
+    } // SRV15
+    var insan = 1; // SRV15
+    if (typeof online !== 'undefined' && online.remotePlayers) { // SRV15
+      for (var k in online.remotePlayers) { // SRV15
+        var p = online.remotePlayers[k]; // SRV15
+        if (p && !p.dead) insan++; // SRV15
+      } // SRV15
+    } // SRV15
+    if (insan < 1) insan = 1; // SRV15
+    if (insan > 6) insan = 6; // SRV15
+    var u8 = P.bossDogYaz({ bolum: bolum, bayrak: bayrak, secim: secim, insan: insan }); // SRV15
+    if (u8) AG.gonder(u8); // SRV15
+    return true; // SRV15
+  }; // SRV15
+
+  var _eskiOyunKare = AG.oyunKare; // SRV15
+  AG.oyunKare = function (simdiMs, dt) { // SRV15
+    if (typeof _eskiOyunKare === 'function') _eskiOyunKare(simdiMs, dt); // SRV15 (Claude: dt geçirilir)
+    if (K.bossIstek && simdiMs - K.bossIstekMs >= 1000) { // SRV15
+      if (!AG.bossIste()) K.bossIstek = false; // SRV15
+    } // SRV15
+  }; // SRV15
+
+  AG.kalanHayalet = function () { // SRV15
+    if (K.boss) return K.boss.canli; // SRV15
+    return K.hayaletler.size; // SRV15
+  }; // SRV15
+
+  var _eskiHosgeldin2 = AG._hosgeldin; // SRV15
+  AG._hosgeldin = function (h) { // SRV15
+    if (typeof _eskiHosgeldin2 === 'function') _eskiHosgeldin2(h); // SRV15
+    K.boss = null; // SRV15
+  }; // SRV15
+
+  var _eskiKoptu2 = AG._koptu; // SRV15
+  AG._koptu = function () { // SRV15
+    if (typeof _eskiKoptu2 === 'function') _eskiKoptu2(); // SRV15
+    var yerelBoss = false; // SRV15
+    if (typeof game !== 'undefined' && game && typeof online !== 'undefined' && online && online.mode === 'host') { // SRV15
+      if (!game.bossDefeated && (K.bossIstek || (K.boss && K.boss.kimlik !== 0 && !(K.boss.bayrak & 4)))) { // SRV15
+        yerelBoss = true; // SRV15
+      } // SRV15
+    } // SRV15
+    K.boss = null; // SRV15
+    K.bossIstek = false; // SRV15
+    if (yerelBoss && typeof spawnBoss === 'function') spawnBoss(); // SRV15
+  }; // SRV15
+})(); // SRV15
+
+// I bölümü (SRV16): oyuncu canı sunucuya, ölüm / kanca olayları, boss vuruşlarının görüntüsü sunucudan
+(function () { // SRV16
+  'use strict'; // SRV16
+  var AG = window.AgSunucu; // SRV16
+  if (!AG || !AG._k) return; // SRV16
+  var K = AG._k, P = window.Cekirdek.protokol; // SRV16
+
+  K.canGiden = -1; // SRV16
+  K.canMaxGiden = -1; // SRV16
+  K.canMs = 0; // SRV16
+  K.canZorla = false; // SRV16
+
+  var _eskiOyunKare = AG.oyunKare; // SRV16
+  AG.oyunKare = function (simdiMs, dt) { // SRV16
+    if (typeof _eskiOyunKare === 'function') _eskiOyunKare(simdiMs, dt); // SRV16
+    var simdi = performance.now(); // SRV16
+    if (AG.hayaletEtkin() && typeof game !== 'undefined' && game.player) { // SRV16
+      var can = game.player.dead ? 0 : (game.player.hp > 0 ? game.player.hp : 0); // SRV16
+      var maxCan = game.player.maxHp; // SRV16
+      var gonder = false; // SRV16
+      var neden = 5; // SRV16
+      if (K.canGiden < 0) { // SRV16
+        neden = 5; // SRV16
+        gonder = true; // SRV16
+      } else if (K.canZorla) { // SRV16
+        neden = 3; // SRV16
+        gonder = true; // SRV16
+      } else if (can > K.canGiden && K.canGiden === 0) { // SRV16
+        neden = 4; // SRV16
+        gonder = true; // SRV16
+      } else if (can > K.canGiden) { // SRV16
+        neden = 2; // SRV16
+        gonder = true; // SRV16
+      } else if (can < K.canGiden) { // SRV16
+        neden = 1; // SRV16
+        gonder = true; // SRV16
+      } else if (simdi - K.canMs >= 1000) { // SRV16
+        neden = 5; // SRV16
+        gonder = true; // SRV16
+      } // SRV16
+      if (gonder && simdi - K.canMs >= 100) { // SRV16
+        var msg = P.canYaz({ can: can, maxCan: maxCan, neden: neden }); // SRV16
+        if (AG.gonder(msg)) { // SRV16
+          K.canGiden = can; // SRV16
+          K.canMaxGiden = maxCan; // SRV16
+          K.canMs = simdi; // SRV16
+          K.canZorla = false; // SRV16
+        } // SRV16
+      } // SRV16
+    } // SRV16
+  }; // SRV16
+
+  var _eskiOlay = AG._olay; // SRV16
+  AG._olay = function (e) { // SRV16
+    if (typeof _eskiOlay === 'function') _eskiOlay(e); // SRV16
+    var tur = e.tur, a = e.a, b = e.b; // SRV16
+    if (tur === 2 && a === AG.kimlik) { // SRV16
+      K.canZorla = true; // SRV16
+    } else if (tur === 3 && a === AG.kimlik) { // SRV16
+      if (typeof game !== 'undefined' && game.player && !game.player.dead) { // SRV16
+        game.player.hp = 0; // SRV16
+        if (typeof becomeSpectator === 'function') becomeSpectator(); // SRV16
+      } // SRV16
+    } else if (tur === 8 && a === AG.kimlik) { // SRV16
+      if (typeof spawnHitParticles === 'function' && typeof game !== 'undefined' && game.player) { // SRV16
+        spawnHitParticles(game.player.x, game.player.y); // SRV16
+      } // SRV16
+    } // SRV16
+  }; // SRV16
+
+  AG._bsaldiri = function (m) { // SRV16
+    if (!m || !AG.hayaletEtkin()) return; // Claude: bağlantı dışında yerel boss'un vuruşlarını silmesin // SRV16
+    if (typeof bossSaldiriIstemciUygula === 'function') { // SRV16
+      var liste = m.liste || []; // SRV16
+      var arr = []; // SRV16
+      for (var i = 0; i < liste.length; i++) { // SRV16
+        var e = liste[i]; // SRV16
+        arr.push({ k: e.k, i: e.id, x: e.x, y: e.y, a: e.a, b: e.b, t: e.t, d: e.d, c: e.c }); // SRV16
+      } // SRV16
+      bossSaldiriIstemciUygula(arr); // SRV16
+    } // SRV16
+    var bossGhost = null; // SRV16
+    K.hayaletler.forEach(function (g) { // SRV16
+      if (g.isBoss) bossGhost = g; // SRV16
+    }); // SRV16
+    if (bossGhost && typeof bossSaldiriIstemciGhost === 'function') { // SRV16
+      bossSaldiriIstemciGhost(bossGhost, { bk: m.bk, ba: Math.round(m.ba * 100) }); // SRV16
+    } // SRV16
+  }; // SRV16
+
+  AG.bossSaldiriSunucuda = function () { // SRV16
+    return AG.hayaletEtkin() && !!K.boss && K.boss.kimlik !== 0; // SRV16
+  }; // SRV16
+
+  var _eskiHosgeldin = AG._hosgeldin; // SRV16
+  AG._hosgeldin = function (h) { // SRV16
+    if (typeof _eskiHosgeldin === 'function') _eskiHosgeldin(h); // SRV16
+    K.canGiden = -1; // SRV16
+    K.canMaxGiden = -1; // SRV16
+  }; // SRV16
+
+  var _eskiKoptu = AG._koptu; // SRV16
+  AG._koptu = function () { // SRV16
+    if (typeof _eskiKoptu === 'function') _eskiKoptu(); // SRV16
+    if (typeof bossSaldiriIstemciUygula === 'function') bossSaldiriIstemciUygula([]); // SRV16
+    K.canGiden = -1; // SRV16
+    K.canMaxGiden = -1; // SRV16
+  }; // SRV16
+})(); // SRV16

@@ -51,7 +51,7 @@ function s14_katil(oda) { // SRV14
 } // SRV14
 
 sina('1. protokol SURUM 7 ve ITME/DONDUR/TOTEM gidiş-dönüş', () => { // SRV14
-  assert.equal(P.SURUM, 7); // SRV14
+  assert.equal(P.SURUM, 8); // SRV15: protokol v8 (SRV14: 7)
   const i = P.itmeOku(P.itmeYaz({ tur: 2, x: 100, y: 200, r: 300, ana: 42 })); // SRV14
   assert.deepEqual(i, { tur: 2, x: 100, y: 200, r: 300, ana: 42 }); // SRV14
   assert.equal(P.itmeOku(P.itmeYaz({ tur: 4, x: 0, y: 0, r: 0, ana: 0 })), null); // SRV14

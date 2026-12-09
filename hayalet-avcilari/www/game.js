@@ -5177,7 +5177,7 @@ function durumGeldi(st) {
   }
   for (const g of eski.values()) hayaletGitti(g);
   game.ghosts = yeni;
-  if (typeof bossSaldiriIstemciUygula === "function") bossSaldiriIstemciUygula(st.bs); // BOS2: boss vuruşları (eski kurucuda alan yok: liste boşalır)
+  if (typeof bossSaldiriIstemciUygula === "function" && !(window.AgSunucu && AgSunucu.bossSaldiriSunucuda && AgSunucu.bossSaldiriSunucuda())) bossSaldiriIstemciUygula(st.bs); // SRV16
 
   // Düşman mermileri
   const eskiE = new Map();
@@ -5571,7 +5571,7 @@ function flushOnlineRewards() {
 // --- Oyun içi çevrimiçi yardımcılar ---
 // İstemci: hayalete hasarı host'a bildirir; hayalet 3 sn içinde ölürse yakaladıklarıma sayılır
 function uzaktanVur(g, dmg) {
-  if (g.sunucu) { if (window.AgSunucu && AgSunucu.vurus) AgSunucu.vurus(g, dmg); return; } // SRV8: sunucunun hayaletine vuruş sunucuya gider
+  if (g.sunucu) { if (window.AgSunucu && AgSunucu.vurus) AgSunucu.vurus(g, g.isBoss && typeof bossHasarSinirla === "function" ? bossHasarSinirla(g, dmg) : dmg); return; } // SRV15
   if (typeof g._idx !== "number") return;
   online.pendingEvents.push({ type: "hit", gi: g._idx, dmg, by: online.uid });
   online.vurduklarim.set(g._idx, performance.now());
@@ -8876,7 +8876,7 @@ function update(dt, now) {
   }
 
   // Bölüm tamamlandı mı? Boss öldü VE diğer tüm hayaletler bitti (SND3: boss sandıklarının "ganimet anı" da geçti)
-  if (game.bossDefeated && game.ghosts.length === 0 && !game.levelTransitioning && performance.now() >= (game.bossGanimetBitis || 0)) {
+  if (game.bossDefeated && game.ghosts.length === 0 && !game.levelTransitioning && performance.now() >= (game.bossGanimetBitis || 0) && !(online.mode && window.AgSunucu && AgSunucu.hayaletKipi && AgSunucu.hayaletKipi() && AgSunucu.kalanHayalet && AgSunucu.kalanHayalet() > 0)) { // SRV15
     game.levelTransitioning = true;
     if (typeof gec1Basla === "function") gec1Basla(); // kutlama her yolda önce gelir
     if (game.dunyaTuru) {
@@ -8922,10 +8922,10 @@ function update(dt, now) {
     // Periyodik hayalet sesi (hayatta olduğu sürece)
     hayaletSesi(g, now);
     if (g.sunucu) { // SRV8: sunucunun hayaleti (konum, temas, can sunucudan); kurucuda yalnız yanma ve kasırga hasarı işlenir, sunucuya vuruş olarak gider
-      if (g.burnUntil > now && now >= (g.burnNext || 0)) { g.burnNext = now + 500; g.hp -= 1; }
+      if (g.burnUntil > now && now >= (g.burnNext || 0)) { g.burnNext = now + 500; g.hp -= bossHasarSinirla(g, 1); } // SRV15
       if (playerKasirga && !game.player.dead) {
         const sdx = g.x - game.player.x, sdy = g.y - game.player.y;
-        if (sdx * sdx + sdy * sdy < KASIRGA_R * KASIRGA_R) g.hp -= KASIRGA_YAKALA_DPS * dt;
+        if (sdx * sdx + sdy * sdy < KASIRGA_R * KASIRGA_R) g.hp -= g.isBoss ? bossHasarSinirla(g, kasirgaBossPay(g, KASIRGA_DPS * dt)) : KASIRGA_YAKALA_DPS * dt; // SRV15
       }
       continue;
     }
@@ -9075,7 +9075,7 @@ function update(dt, now) {
     }
   }
   bossEvreAdim(dt); // BOS5: boss evre kalkanı (%66/%33) ve öfke (%25)
-  if (typeof bossSaldiriAdim === "function") bossSaldiriAdim(dt); // BOS2: bumerang, kanca, halka, meteor … ilerler (kurucu / tek kişilik)
+  if (typeof bossSaldiriAdim === "function" && !(window.AgSunucu && AgSunucu.bossSaldiriSunucuda && AgSunucu.bossSaldiriSunucuda())) bossSaldiriAdim(dt); // SRV16
   if (game.player.invuln > 0) game.player.invuln -= dt;
 
   // Düşman mermileri
@@ -9803,6 +9803,7 @@ function ensurePlayerSafe() {
 }
 
 function spawnBoss() {
+  if (online.mode && window.AgSunucu && AgSunucu.hayaletKipi && AgSunucu.hayaletKipi()) { if (AgSunucu.bossIste) AgSunucu.bossIste(); return; } // SRV15
   let x = game.worldW / 2, y = 200;
   let placed = false;
   if (typeof yolculukAcik === "function" && yolculukAcik() && game._yolculukDuzen) {

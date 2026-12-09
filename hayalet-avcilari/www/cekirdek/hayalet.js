@@ -13,42 +13,42 @@
 
   var SABIT = { HUC: 20, MENZIL: 50, SONSUZ: 65535, SUZUL_BEKLE: 1.5, SUZUL_HIZ: 70, KENAR: 30 };
 
-  function dolu(iz, x, y) {
-    if (x !== x || y !== y) return true;
-    var sx = Math.floor(x / iz.hucre), sy = Math.floor(y / iz.hucre);
-    if (sx < 0 || sy < 0 || sx >= iz.sutun || sy >= iz.satir) return true;
-    return (iz.veri[sy * iz.sutun + sx] & 1) !== 0;
+  function dolu(iz, x, y, maske) { // SRV15
+    if (x !== x || y !== y) return true; // SRV15
+    var sx = Math.floor(x / iz.hucre), sy = Math.floor(y / iz.hucre); // SRV15
+    if (sx < 0 || sy < 0 || sx >= iz.sutun || sy >= iz.satir) return true; // SRV15
+    return (iz.veri[sy * iz.sutun + sx] & (maske || 1)) !== 0; // SRV15
   }
 
-  function yuru(iz, o, dx, dy) {
-    var n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / iz.hucre));
-    var ax = dx / n, ay = dy / n, yurudu = false;
-    for (var i = 0; i < n; i++) {
-      if (dolu(iz, o.x, o.y)) { o.x += ax; o.y += ay; yurudu = true; }
-      else if (!dolu(iz, o.x + ax, o.y + ay)) { o.x += ax; o.y += ay; yurudu = true; }
-      else {
-        if (!dolu(iz, o.x + ax, o.y)) { o.x += ax; yurudu = true; }
-        if (!dolu(iz, o.x, o.y + ay)) { o.y += ay; yurudu = true; }
-      }
-    }
-    return yurudu;
+  function yuru(iz, o, dx, dy, maske) { // SRV15
+    var n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / iz.hucre)); // SRV15
+    var ax = dx / n, ay = dy / n, yurudu = false; // SRV15
+    for (var i = 0; i < n; i++) { // SRV15
+      if (dolu(iz, o.x, o.y, maske)) { o.x += ax; o.y += ay; yurudu = true; } // SRV15
+      else if (!dolu(iz, o.x + ax, o.y + ay, maske)) { o.x += ax; o.y += ay; yurudu = true; } // SRV15
+      else { // SRV15
+        if (!dolu(iz, o.x + ax, o.y, maske)) { o.x += ax; yurudu = true; } // SRV15
+        if (!dolu(iz, o.x, o.y + ay, maske)) { o.y += ay; yurudu = true; } // SRV15
+      } // SRV15
+    } // SRV15
+    return yurudu; // SRV15
   }
 
-  function yolOlustur(iz, dunyaW, dunyaH) {
-    var nx = Math.ceil(dunyaW / SABIT.HUC);
-    var ny = Math.ceil(dunyaH / SABIT.HUC);
-    var kapali = new Int8Array(nx * ny);
-    for (var i = 0; i < kapali.length; i++) kapali[i] = -1;
-    return { iz: iz, w: dunyaW, h: dunyaH, nx: nx, ny: ny, kapali: kapali, alanlar: [], kuyruk: null };
+  function yolOlustur(iz, dunyaW, dunyaH, maske) { // SRV15
+    var nx = Math.ceil(dunyaW / SABIT.HUC); // SRV15
+    var ny = Math.ceil(dunyaH / SABIT.HUC); // SRV15
+    var kapali = new Int8Array(nx * ny); // SRV15
+    for (var i = 0; i < kapali.length; i++) kapali[i] = -1; // SRV15
+    return { iz: iz, w: dunyaW, h: dunyaH, nx: nx, ny: ny, kapali: kapali, alanlar: [], kuyruk: null, maske: maske || 1 }; // SRV15
   }
 
-  function hucreKapali(Y, ix, iy) {
-    if (ix < 0 || iy < 0 || ix >= Y.nx || iy >= Y.ny) return true;
-    var c = iy * Y.nx + ix;
-    if (Y.kapali[c] < 0) {
-      Y.kapali[c] = dolu(Y.iz, (ix + 0.5) * SABIT.HUC, (iy + 0.5) * SABIT.HUC) ? 1 : 0;
-    }
-    return Y.kapali[c] === 1;
+  function hucreKapali(Y, ix, iy) { // SRV15
+    if (ix < 0 || iy < 0 || ix >= Y.nx || iy >= Y.ny) return true; // SRV15
+    var c = iy * Y.nx + ix; // SRV15
+    if (Y.kapali[c] < 0) { // SRV15
+      Y.kapali[c] = dolu(Y.iz, (ix + 0.5) * SABIT.HUC, (iy + 0.5) * SABIT.HUC, Y.maske) ? 1 : 0; // SRV15
+    } // SRV15
+    return Y.kapali[c] === 1; // SRV15
   }
 
   function gorus(Y, x0, y0, x1, y1) {
@@ -110,7 +110,7 @@
       }
       g.x = Math.max(SABIT.KENAR + r, Math.min(Y.w - SABIT.KENAR - r, g.x));
       g.y = Math.max(SABIT.KENAR + r, Math.min(Y.h - SABIT.KENAR - r, g.y));
-      if (g._suzul.t >= 0.3 && !dolu(Y.iz, g.x, g.y) &&
+      if (g._suzul.t >= 0.3 && !dolu(Y.iz, g.x, g.y, Y.maske) && // SRV15
           (gorus(Y, g.x, g.y, tx, ty) ||
            alan(Y, tx, ty, sure)[Math.floor(g.y / SABIT.HUC) * Y.nx + Math.floor(g.x / SABIT.HUC)] < SABIT.SONSUZ ||
            g._suzul.t >= 1.5)) {
@@ -158,13 +158,13 @@
         }
       }
       var dx = yonX - g.x, dy = yonY - g.y, d = Math.hypot(dx, dy) || 1;
-      yuru(Y.iz, g, dx / d * hiz * dt, dy / d * hiz * dt);
+      yuru(Y.iz, g, dx / d * hiz * dt, dy / d * hiz * dt, Y.maske); // SRV15
     }
 
     if (g._sikisBasX === undefined) {
       g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisSay = 0;
     }
-    if (!itmeAktif && dolu(Y.iz, g.x, g.y)) { // SRV13
+    if (!itmeAktif && dolu(Y.iz, g.x, g.y, Y.maske)) { // SRV13 // SRV15
       g._suzul = { t: 0 };
     } else if (!itmeAktif && hedefVar && hiz > 0 && Math.hypot(tx - g.x, ty - g.y) > r + 30) { // SRV13
       g._sikisSay += dt;
@@ -179,39 +179,39 @@
     }
   }
 
-  function bosYer(Y, x, y, r, rng) {
-    var minX = SABIT.KENAR + r, maxX = Y.w - SABIT.KENAR - r;
-    var minY = SABIT.KENAR + r, maxY = Y.h - SABIT.KENAR - r;
-    function clampX(v) { return Math.max(minX, Math.min(maxX, v)); }
-    function clampY(v) { return Math.max(minY, Math.min(maxY, v)); }
-    x = clampX(x); y = clampY(y);
-    if (!dolu(Y.iz, x, y)) return { x: x, y: y };
-    for (var d = 16; d <= 480; d += 16) {
-      var steps = Math.max(8, Math.round((2 * Math.PI * d) / 24));
-      var a0 = rng.sonraki() * Math.PI * 2;
-      for (var k = 0; k < steps; k++) {
-        var a = a0 + (k / steps) * Math.PI * 2;
-        var tx = clampX(x + Math.cos(a) * d), ty = clampY(y + Math.sin(a) * d);
-        if (!dolu(Y.iz, tx, ty)) return { x: tx, y: ty };
-      }
-    }
-    var best = { x: Y.w / 2, y: Y.h / 2 }, bestD = Infinity;
-    for (var gx = minX; gx <= maxX; gx += 20) {
-      for (var gy = minY; gy <= maxY; gy += 20) {
-        if (dolu(Y.iz, gx, gy)) continue;
-        var dd = Math.hypot(gx - x, gy - y);
-        if (dd < bestD) { bestD = dd; best = { x: gx, y: gy }; }
-      }
-    }
-    return best;
+  function bosYer(Y, x, y, r, rng, maske) { // SRV15
+    var minX = SABIT.KENAR + r, maxX = Y.w - SABIT.KENAR - r; // SRV15
+    var minY = SABIT.KENAR + r, maxY = Y.h - SABIT.KENAR - r; // SRV15
+    function clampX(v) { return Math.max(minX, Math.min(maxX, v)); } // SRV15
+    function clampY(v) { return Math.max(minY, Math.min(maxY, v)); } // SRV15
+    x = clampX(x); y = clampY(y); // SRV15
+    if (!dolu(Y.iz, x, y, maske || Y.maske)) return { x: x, y: y }; // SRV15
+    for (var d = 16; d <= 480; d += 16) { // SRV15
+      var steps = Math.max(8, Math.round((2 * Math.PI * d) / 24)); // SRV15
+      var a0 = rng.sonraki() * Math.PI * 2; // SRV15
+      for (var k = 0; k < steps; k++) { // SRV15
+        var a = a0 + (k / steps) * Math.PI * 2; // SRV15
+        var tx = clampX(x + Math.cos(a) * d), ty = clampY(y + Math.sin(a) * d); // SRV15
+        if (!dolu(Y.iz, tx, ty, maske || Y.maske)) return { x: tx, y: ty }; // SRV15
+      } // SRV15
+    } // SRV15
+    var best = { x: Y.w / 2, y: Y.h / 2 }, bestD = Infinity; // SRV15
+    for (var gx = minX; gx <= maxX; gx += 20) { // SRV15
+      for (var gy = minY; gy <= maxY; gy += 20) { // SRV15
+        if (dolu(Y.iz, gx, gy, maske || Y.maske)) continue; // SRV15
+        var dd = Math.hypot(gx - x, gy - y); // SRV15
+        if (dd < bestD) { bestD = dd; best = { x: gx, y: gy }; } // SRV15
+      } // SRV15
+    } // SRV15
+    return best; // SRV15
   }
 
-  function yolAcik(Y, x, y) {
-    for (var i = 0; i < 8; i++) {
-      var a = (i / 8) * Math.PI * 2;
-      if (!dolu(Y.iz, x + Math.cos(a) * 24, y + Math.sin(a) * 24)) return true;
-    }
-    return false;
+  function yolAcik(Y, x, y) { // SRV15
+    for (var i = 0; i < 8; i++) { // SRV15
+      var a = (i / 8) * Math.PI * 2; // SRV15
+      if (!dolu(Y.iz, x + Math.cos(a) * 24, y + Math.sin(a) * 24, Y.maske)) return true; // SRV15
+    } // SRV15
+    return false; // SRV15
   }
 
   function yakinYer(Y, x, y, r, rng) {

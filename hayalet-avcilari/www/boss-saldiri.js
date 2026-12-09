@@ -422,12 +422,13 @@ function bsEngelli(x, y, r) {
 function bossSaldiriOyuncu(dt) {
   const P = game.player;
   if (!P || !game.running) return;
-  const H = BS.havuz, simdi = performance.now(), istemci = typeof online !== "undefined" && online.mode === "client";
+  const sunucuda = !!(window.AgSunucu && AgSunucu.bossSaldiriSunucuda && AgSunucu.bossSaldiriSunucuda()); // SRV16
+  const H = BS.havuz, simdi = performance.now(), istemci = (typeof online !== "undefined" && online.mode === "client") || sunucuda; // SRV16: sunucudaki vuruş da görüntü olarak ilerler
   const alinabilir = bsHedefAlinabilir(P, simdi), pr = P.r || 16;
   // Çekme: sabit hızla, adım adım; duvara, suya ya da lava girmeden durur
   const C = BS.cek;
   if (C.kalan > 0) {
-    if (!alinabilir) C.kalan = 0;
+    if (!alinabilir || sunucuda) C.kalan = 0; // SRV16
     else {
       let adim = Math.min(C.kalan, BS_CEK_HIZ * dt);
       while (adim > 0) {
@@ -453,7 +454,7 @@ function bossSaldiriOyuncu(dt) {
       bsSesCal(BS_SES[s.k], s.x, s.y);
       if ((s.k === BS_VURUS || s.k === BS_HALKA) && typeof aeSarsinti === "function") aeSarsinti(0.18, s.k === BS_HALKA ? 4 : 2.5);
     }
-    if (!alinabilir || s.t < s.d) continue;
+    if (sunucuda || !alinabilir || s.t < s.d) continue; // SRV16
     const kanca = s.k === BS_KANCA;
     if (!kanca && P.invuln > 0) continue; // dokunulmazken hasar yok (isabet işaretlenmez: pencere sürerse sonra vurabilir)
     const bit = bsVurduMu(s, P.x, P.y, pr);

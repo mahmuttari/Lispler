@@ -113,7 +113,7 @@ function b12adim(d, id) { // SRV12
 } // SRV12
 
 sina('A1 protokol v5', () => { // SRV12
-  assert.equal(P.SURUM, 7); // SRV14: protokol v7
+  assert.equal(P.SURUM, 8); // SRV15: protokol v8
   assert.deepEqual(P.DMERMI_NEDEN, { DEGDI: 1, VURULDU: 2, PATLADI: 3, CAN: 4, SONDU: 5 }); // SRV12
   assert.equal(P.TUR.DMERMI, 19); // SRV12
   assert.equal(P.TUR.GORUS, 20); // SRV12

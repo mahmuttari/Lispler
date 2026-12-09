@@ -184,7 +184,7 @@
     dogru(ekranAktif("screen-welcome"), "açılış ekranı etkin değil");
     const ek = document.getElementById("screen-welcome");
     dogru(/HAYALET/i.test(ek.querySelector(".title").textContent), "başlık yazısı yok");
-    const bas = ek.querySelector('button[onclick*="welcomeContinue"]'), dil = ek.querySelector('button[onclick*="openLanguage"]');
+    const bas = ek.querySelector('#btn-basla, button[onclick*="baslaTikla"], button[onclick*="welcomeContinue"]'), dil = ek.querySelector('button[onclick*="openLanguage"]');
     dogru(bas && dil, "BAŞLA ya da Dil düğmesi yok");
     dogru(bas.getBoundingClientRect().height >= 30, "BAŞLA düğmesi görünmüyor");
     dogru(document.getElementById("kinkin-greeter").children.length > 0, "karşılayıcı avcı grubu çizilmedi");
@@ -202,7 +202,7 @@
   M("Ad ekranı: boş ad reddedilir, 14 harfe kısalır, ad değişimi 50 💚 ister", async () => {
     kayitSifirla({ playerName: "" });
     showScreen("screen-welcome");
-    tikla(sec('#screen-welcome button[onclick*="welcomeContinue"]'));
+    tikla(sec('#screen-welcome #btn-basla, #screen-welcome button[onclick*="welcomeContinue"]')); // BSL1: BAŞLA artık baslaTikla()
     dogru(ekranAktif("screen-name"), "ad ekranı açılmadı");
     const g = document.getElementById("name-input");
     g.value = "   "; submitName();
@@ -711,8 +711,10 @@
     dogru(metin("gameover-rank").length > 0, "şampiyon sırası yazısı yok");
     dogru(loadLeaderboard().some((e) => e.name === "Deniz"), "skor yerel şampiyon listesine yazılmadı");
     const tekrar = document.getElementById("btn-tekrar"); dogru(tekrar.offsetParent !== null, "Tekrar Oyna görünmüyor");
-    tikla(tekrar); await bekle(100);
-    dogru(game.running && !ekranAktif("screen-gameover") && ekranAktif("screen-game"), "Tekrar Oyna yeni oyun başlatmadı");
+    tikla(tekrar); // TAK4: düğme startGameParcali ile yüklemeyi kareler arasına yayar; oyunun başlamasını en çok 6 sn bekle
+    const basladi = () => game.running && !ekranAktif("screen-gameover") && ekranAktif("screen-game");
+    for (let i = 0; i < 60 && !basladi(); i++) await bekle(100);
+    dogru(basladi(), "Tekrar Oyna yeni oyun başlatmadı (running=" + game.running + ", gameover=" + ekranAktif("screen-gameover") + ", game=" + ekranAktif("screen-game") + ", etkin=" + [...document.querySelectorAll(".screen.active")].map((e) => e.id).join(",") + ")");
     esit(game.level, 1, "yeni oyun 1. bölümde değil");
     game.paused = true; endGame(true); await bekle(900);
     dogru(/Harika/.test(metin("gameover-title")), "zafer başlığı: " + metin("gameover-title"));

@@ -58,7 +58,8 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] B7 Karakter özellik metinleri — 12 karakter × 5 alan = 60 metin; en/es/zh/hi/ar'da hepsi var (i18n denetimi).
 
 ## C. Botlar ve petler (kod denetimi)
-- [ ] C1 3D bot (Blender) · [ ] C2 Ülkeye özgü botlar — sırada.
+- [x] C1 3D bot — bot Meshy 3B modelle (`www/model/avci-bot.glb`, UcAvci; durağan yedek meshy-bot karesi), msh5 20/20 (9 Ara gece yeniden koşuldu).
+- [x] C2 Ülkeye özgü botlar — UBT1: 51 ülke, tek bot modeli + ülke aksesuarı ve tonu (`uc-ulke-bot.js`, `uc-ulke-aksesuar.js`; bayrak/yazı/dinî simge/silah yok), ubt1 12/12.
 - [~] C3 Bot davranışı — sakin geçiş/BOT5 (bot5), atış yönüne dönme (bak1), köprü/sıkışık (bot2), lavdan kaçma (bot1), yanlara açılma
   (bot4) VAR. "Oyunun başında açık gelmez": `botGerekli()` ilk 5 bölümde (DENGE.botDeneme) ve Dünya Turu'nda botu bedava açıyor; satın
   alınmadıkça sonra kapalı. İstek "baştan kapalı" ise farklı → **kullanıcıya sorulacak** (denge değişikliği onay ister).
@@ -66,7 +67,8 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   (kedi, köpek, kuş); hayalet 1, patron 2, mermi 1 can düşürür, can bitince bayılır; üç pet ve timsah Meshy 3B modelle çizilir.
 
 ## D. Hayaletler ve bosslar (kod denetimi)
-- [ ] D1 Ülkeye göre hayaletler / renk çeşitliliği — sırada.
+- [x] D1 Ülkeye göre hayaletler / renk çeşitliliği — KAR1: Dünya Turu'nda 51 ülkenin normal/mini/atıcı hayalet resimleri (`hayalet-<tür>-<kod>`, tembel yükleme)
+  + elit ülke resimleri; ölüm/yakalanma rengi hayalet başına tohumlu ton, ülke tonu tabanı (`olum-renk.js`) — kar2 8/8, kar3 5/5, ulkeler 11/11, hyv1 15/15 (9 Ara gece).
 - [~] D2 Zırh — büyümez (zir1), kademe emaresi, vuruldukça dökülür (zir2), demir sesi 12 sürüm VAR; ışıma yalnız vuruşta (kalıcı değil).
 - [x] D3 Kalkan 5 önden vuruşta kırılır, çatlak kademeleri, 8 parça saçılma, her vuruşa 10 sürüm ses (klk1, klk2).
 - [x] D4 Atış biçimleri — parabol/büyü/top/dinamit ve 10'ar ses VAR. ATK1: yuvarlanan top ve parabol atışına da kuyruk +
@@ -247,7 +249,11 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   - duman: yükleme evresi (TAK2) ve 50 ms dt tavanı 450 ms duvar saatini yiyordu → yükleme beklenir, 450 ms oyun zamanı yürünür.
   - Eski kodda da kalan: engel-bicim, ulke-cizim, yap1 #10, glg1 (h) gölge oranı 1,57. Emülatör isteyen alti ve
     cevrimici-akicilik bu makinede koşulamadı (yalnız Java 8).
-- [ ] J2–J3 — sırada.
+- [x] J2 Deneme oyunu doğrulaması: `tam-sinama` 45/47 geçti, 0 düştü, 2 atlandı (madde 1–2 BSL1 sonrası BAŞLA seçicisi;
+  madde 26 TAK4 parçalı başlatma yüzünden oyunun gerçekten başlamasını 6 sn bekliyor); `oto1` 16/16 (tank çıkışı tanısı için
+  `aracOyuncuyuGeriVer` yığını kaydediliyor; yeniden koşuda düşme olmadı).
+- [x] J3 Sınama becerileri `test/` altında kalıcı: otomatik oynatma `oto1` + `araclar/deneme-oto.js`, tam işlev `tam-sinama`
+  + `araclar/deneme-sinama.js`, görsel karşılaştırma `gorsel`/`gorsel3d`, kare hızı `cizim`/`alti`/`cevrimici-akicilik`.
 - [K] K3 Apple satıcı adı — kayıt yok; seçenekler kullanıcıya sunulacak. [K] K5 "Mirofish" nedir — sorulacak.
 
 ## Math.random (kod denetimi)

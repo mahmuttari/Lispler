@@ -89,10 +89,12 @@ try {
   sina('🤖 açılınca 💪 de açık', () => assert.equal(son.guc, true));
   // ARC1: tank zorla çıkarılır; oynatıcı gerçek Bin düğmesiyle biner, sürer, bir nedenle (geçit/yanıyor/takıldı) iner
   await p.evaluate(() => { if (game.running && !game.levelTransitioning) aracKur(true); });
+  // Tanı: avcıyı araçtan çıkaran her çağrının yığını (madde kalırsa iletide görünür)
+  await p.evaluate(() => { const es = window.aracOyuncuyuGeriVer; window.__aracCikis = []; window.aracOyuncuyuGeriVer = function () { window.__aracCikis.push((new Error().stack || '').split(String.fromCharCode(10)).slice(2, 6).map((s) => s.trim()).join(' < ')); return es.apply(this, arguments); }; });
   let tk = null;
   for (let i = 0; i < 40; i++) {
     await p.waitForTimeout(1000);
-    tk = await p.evaluate(() => ({ o: window.__denemeOtoRapor().oturum, neden: window.__denemeOtoRapor().tankInNeden, var: !!aracTank, icinde: !!(aracTank && aracTank.icinde) }));
+    tk = await p.evaluate(() => ({ o: window.__denemeOtoRapor().oturum, neden: window.__denemeOtoRapor().tankInNeden, var: !!aracTank, icinde: !!(aracTank && aracTank.icinde), cikis: (window.__aracCikis || []).slice(-3), dead: !!(game.player && game.player.dead), bolum: game.level }));
     if (tk.o.tankBin >= 1 && !tk.icinde) break;
   }
   console.log('TANK', JSON.stringify(tk));

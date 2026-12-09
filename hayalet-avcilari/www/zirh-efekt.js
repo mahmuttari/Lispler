@@ -176,7 +176,7 @@ function zirhOlum(g, iz) {
   return n;
 }
 
-// Mermi zırhlı hayalete vurdu: kıvılcım + vurulan parça parlaması + demir sesi.
+// Mermi zırhlı hayalete vurdu: kıvılcım + vurulan parça parlaması + yumuşak vuruş sesi (ZRH2: demir sesi kaldırıldı).
 // oldu=true: öldürücü vuruş (yalnız kıvılcım; ses ölüm sesiyle gelir). Zırhlıysa true döner (çağıran audio.hit çalmaz).
 function zirhVurus(g, x, y, oldu) {
   if (!g || !zirhKademesi(g)) return false;
@@ -188,7 +188,9 @@ function zirhVurus(g, x, y, oldu) {
   g._zp = secilen; g._zpT = performance.now();
   zirhKivilcim(Number.isFinite(x) ? x : g.x, Number.isFinite(y) ? y : g.y, false);
   if (!oldu) {
-    if (typeof audio === "object" && audio && typeof audio.zirh === "function") audio.zirh(); else if (typeof audio === "object" && audio && typeof audio.hit === "function") audio.hit();
+    // ZRH2 (9 Aralık 2026, kullanıcı: "tiz demir vuruş seslerini çıkaralım çok baskınlar"): zırh vuruşu artık öbür hayaletler gibi
+    // yumuşak "pok" (audio.hit) çalar; metalik audio.zirh (enerjinin %87'si 2 kHz üstü) çalınmaz. Kıvılcım görüntüsü kalır.
+    if (typeof audio === "object" && audio && typeof audio.hit === "function") audio.hit();
   }
   return true;
 }

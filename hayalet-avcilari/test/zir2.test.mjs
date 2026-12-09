@@ -89,9 +89,9 @@ try {
   const ist = await p.evaluate(() => [zirhGorunenSayi(__g(8, { hp: 4, _idx: 5 })), zirhGorunenSayi(__g(8, { hp: 4, _idx: 9, x: 10 }))]);
   ok('aynı hp/maxHp → aynı sayı (konum ve kimlikten bağımsız; istemci de aynısını bulur)', ist[0] === ist[1] && ist[0] === 2, JSON.stringify(ist));
 
-  // 3) vuruşta ses: zırhlı → zirh, zırhsız → hit
+  // 3) vuruşta ses: ZRH2'den beri zırhlı da zırhsız da → hit (tiz demir sesi kaldırıldı)
   const v1 = await p.evaluate(() => { __kur(); const g = __g(8); game.ghosts.push(g); __say.zirh = __say.hit = 0; __vur(g); return { s: { ...__say }, kiv: ZE.kiv.length, hp: g.hp }; });
-  ok('zırhlı hayalete vuruş: audio.zirh çağrılır, hit çağrılmaz', v1.s.zirh === 1 && v1.s.hit === 0 && v1.hp === 7, JSON.stringify(v1));
+  ok('zırhlı hayalete vuruş (ZRH2): yumuşak hit bir kez, tiz audio.zirh yok', v1.s.zirh === 0 && v1.s.hit === 1 && v1.hp === 7, JSON.stringify(v1));
   ok('vuruşta kıvılcım efekti başladı', v1.kiv === 1, JSON.stringify(v1));
   const v2 = await p.evaluate(() => { __kur(); const n = __g(1, { hp: 3 }); n.maxHp = 1; game.ghosts.push(n); __say.zirh = __say.hit = 0; __vur(n, 1); return { s: { ...__say }, kad: zirhKademesi(n), hp: n.hp }; });
   ok('zırhsız hayalete vuruş: audio.hit aynen, zirh yok', v2.s.hit === 1 && v2.s.zirh === 0 && v2.kad === 0, JSON.stringify(v2));

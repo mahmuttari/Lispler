@@ -1,5 +1,38 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 9 Aralık 2026 öğleden sonra (yerel, 1. bilgisayar) — ZRH2: tiz zırh vuruş sesi kaldırıldı (yalnız web)
+
+- Kullanıcı: "devam eden işi bozma, tiz demir vuruş seslerini çıkaralım çok baskınlar".
+- Ölçüm (ffmpeg + FFT): çalan zırh kaydı `zirh-5.m4a` baskın 2972 Hz, enerjinin %87'si 2 kHz üstü, rms 0,18 (yumuşak `hit-11`: 206 Hz, %0) ve her
+  zırhlı vuruşta çalıyordu. Kalkanlı elitin `kalkanVurus1-*` kayıtları da tiz ama kısık (rms ≈ 0,04) ve seyrek; `zirhDus-1` (parça düşmesi) %72 tiz,
+  rms 0,10. Bu ikisine dokunulmadı: KARAR KULLANICIDA.
+- `www/zirh-efekt.js` `zirhVurus`: `audio.zirh()` yerine `audio.hit()` (öbür hayaletlerle aynı "pok"); kıvılcım ve parça parlaması aynen. `zirh`
+  sentezi ve kayıtları duruyor (çağrılmıyor).
+- Sınama: yeni `test/zrh2.test.mjs` 16/16 (EVREN yazdı; Claude `zirhKademesi` / `zirhParcalari` / `ZIRH_ESIK`'i gorsel.js'ten vm bağlamına ekledi);
+  `zir2` beklentisi hit=1 / zirh=0'a çevrildi; zir1, zir2, zrh1, sfx4 geçti.
+
+## 9 Aralık 2026 öğle (yerel, 1. bilgisayar) — SRV12 (S3b): parabol, büyü, yuvarlanan top, dinamit sunucuda (protokol v5, `?sunucu=`, KAPALI)
+
+- Atıcı hayalet türünü sunucu seçer (`atisTurSec`: düz; bölüm ≥ 3 parabol, ≥ 5 büyü, ≥ 7 top; ≥ 9'da %15 dinamitçi `dinamitciMi`; `atisHash` ile
+  belirlenimli, istemci aynısını bulur). Tür başına eşzamanlı tavan (parabol 6, büyü 10, top 5, dinamit 6) ve 36 sabit `cekirdek/dunya.js`'te
+  (değerler game.js / hayalet-atis.js ile aynı; denge değişmedi). Parabol yere düşünce alan hasarı, büyü oyuncuya döner (1,5 rad/sn) ve 2,5 sn'de
+  söner, top duvardan seker ve 2 canlıdır, dinamit 1,8 sn fitil + 70 px patlama (totem kalkanı istemcide).
+- Protokol v5 (`SURUM = 5`): DMERMI `a`/`b` tür başına (düz/büyü açı + hız, parabol hedef x/y, top/dinamit kendi alanları), `DMERMI_NEDEN { DEGDI,
+  VURULDU, PATLADI, CAN, SONDU }`, VURUS hasar kodu < 8 mermi isabeti, ≥ 8 mermiyi yok etme (istemci `AG.dmermiCan` +1, `AG.dmermiVur` +8);
+  0,2 sn'de bir değişen mermiler yeniden yollanır (`dmermiYenile`).
+- İstemci: `ag-sunucu.js` E bölümü (tür başına başlatma, kare adımı, ses, `_olay` nedenleri, `dmermiIstatistik().turler`), `hayalet-atis.js`
+  (sunucu mermisi yerel yolda adımlanmaz; oyuncu mermisi `atisSunucuVurus`; `atisDinamitGorsel` / `atisParabolGorsel` yalnız görüntü).
+- Sınama: `test/srv12.test.mjs` 36/36 (EVREN T1+T2+TD; Claude: doğal doğumu kapatan `b12kur`, `b_izgara(...).veri`, B9 büyü yönleri, D3 odanın
+  çağrı başına sınırlı adımı), `test/srv12b.test.mjs` 13/13 (EVREN T3; Claude: B'de can güncellemesini bekleme, vurulmamış top seçimi, 3 koşu),
+  `srv11` 11/11 × 3 (türler karıştığı için uçan herhangi bir sunucu mermisi ve atıcı değiştirerek yeniden ışınlanma), srv7/8/10 SURUM 5;
+  srv1-6, srv9, ats1, ats2, atk1 geçti.
+- YAYIN: İstanbul VPS (`/opt/hayalet-sunucu`, protokol 4 → 5, eski kopya `/opt/hayalet-sunucu.eski` = geri dönüş) ve Cloudflare Worker
+  (sürüm `b5f2f72f`) yeniden yayında; iki canlı uçta srv4 7/7. MT (`ev`) hâlâ eski protokolde → S3 sonunda güncellenecek (o zamana dek `oto` öteki
+  sunucuları seçer).
+- **Kim ne yazdı:** Fable: parça sözleşmesi (kod yok). EVREN: A1 protokol + oda.js, A2-A4 dunya.js (A4'te eksik virgül Claude düzeltti), A5
+  ag-sunucu.js, A6 hayalet-atis.js (çift geçen çapalar işlev başlığıyla uygulandı), T1-T3 + TD sınamaları. NVIDIA R1/R2 gözden geçirmesi yapılmadı.
+- **Bilinen sınır:** erken patlayan dinamit (oyuncu mermisiyle) hayaletleri itmez (istemcideki itme sunucuda yok) → S3c'de.
+
 ## 9 Aralık 2026 (yerel, 1. bilgisayar) — ZYN1 harita yenilenmesi, SLS7 öbür oyuncunun atış sesi, SU2 öbür oyuncu suya çizilmez (yalnız web)
 
 - Kullanıcı: "Haritada ani bir şekilde ... sayfa yenileme gibi bir şeyler oluyor"; "Online oyunda birbirlerinin atış efektini duymuyor oyuncular. Bazı karakterler

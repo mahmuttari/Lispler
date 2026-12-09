@@ -1,5 +1,39 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 9 Aralık 2026 gece (yerel, 1. bilgisayar) — CAM1: donmuş hayalet cam gibi kırılarak ölür (web'de; Play toplu yayınla)
+
+- İş kodu CAM1 (`ls test/cam1*` boştu). Kullanıcı: "Dondurulmuş hayaletler cam gibi kırılarak ölsün. Camın kırılma sesi gelsin. Yerlere kırılıp
+  etrafa saçılma efektini kod ve yine resimlerle karışık bir şekilde yapalım. Yine görselleri ChatGPT ile öğret." Sonra: "Devam eden işi bozma,
+  yarım kalan işleri devam ettir." Fable iş dağılımını yaptı; kod/istem/sınama EVREN (P1-P4, P8), gözden geçirme NVIDIA (P7), pafta ChatGPT (Codex).
+- Görsel: `gorsel/CHATGPT-ISTEMI-CAM.md` → Codex paftası `gorsel/hampatlama/CM01.png` → `araclar/gorsel_kes.py --ek CM01` (PATLAMA_PAFTALAR'a
+  CM01) → 12 webp: `cam-kir-1..4` (256, çatlayan → dağılan blok kareleri), `cam-parca-1..6` (≈64, kırık buz parçaları), `cam-pirilti`,
+  `cam-yer` (160×78, yerde kalan kırık öbeği); hepsi 2–15 KB; `liste.js` güncellendi.
+- Kod `www/cam-kirik.js` (yeni, `index.html`'de patlama-parca.js'ten sonra): `camOlum(iz, g, now, pay)` yalnız donmuşsa (`frozenUntil`, sunucu
+  hayaletinde 250 ms pay) izi cam ölümüne çevirir: `iz.cam=1`, savrulma/fırlama sıfır, çatlama anında hayalet buz tonunda + son donma karesi
+  üstünde `cam-kir-1`; sonra kareler 60 ms'de bir, 8 kırık parça (boss 12) yön alarak saçılır, zıplar, yere düşüp söner; 3 pırıltı + 6 kıvılcım
+  (ölüm tonu rengi); yerde `cam-yer` 2,6 sn. Tavanlar: parça 72, kayıt 10, yer 14; 250 ms'de 4'ten fazla kırılmada yalnız 3 parça. Az hareket
+  kipinde parça yok, tek kare solar, yer 1,5 sn. Havuzlu, kare başına nesne üretmez, `Math.random` yok (aeRast tohumlu). Ekran dışındaysa çizim
+  ve ses yok.
+- `game.js`: killGhost + hayaletGitti (istemci) içinde `olumIziHazirla` sonrası `camOlum`; cam ölümünde ölüm parçacıkları/pop ve boss ek
+  parçacıkları çıkmaz, `audio.kill` yerine `audio.camKir` (boss 0,8); `drawGhostFades` cam izini `camIzCiz`'e verir; iki çizim kancası
+  (`camZeminCiz` zemin katında, `camCiz` parçacıkların üstünde). Donmamış ölüm, pikap, puan, boss akışı aynı.
+- Ses: ElevenLabs sitesinde (Chrome, kullanıcı girişli; SFX v3, 1 sn, istem etkisi %55) 2 istem × 4 aday = 8 aday (≈24 kredi); ölçümle
+  istem A'nın #1, #3, #4'ü seçildi (6 kHz üstü payı en düşük). Kullanıcı indirme izni verdi ("İndir, sonra gönder"); Chrome önce sitenin
+  indirmelerini engelledi, kullanıcı izin verdi ("İzin verdim", "tekrar dene"). İlk sekme kapandığı için kayıtlar Geçmiş sayfasında oynatıcının
+  blob kaynağından alındı ve boyutla eşlendi (27 746 / 22 980 / 26 287 bayt; Geçmiş sırası üretim sırasından farklı). Tek JSON indirildi,
+  `sfx_oyun.isle` (0,45 sn, tepe 0,7) → `www/sfx/oyun/camKir-1..3.m4a` (≈4,7 KB; spektral merkez 6,5–7,5 kHz, yerini aldığı `kill`
+  (baskın 7,3 kHz) ile aynı bölge), kayıt `araclar/sfx-oyun-kayit.json` (kaynak CAM1, kredi +24). `ses-sentez.js`: SES_DOSYALARI.c
+  `camKir: 3`, BOSLUK 90, PERDE 0,90–1,12, hacim 0,60; kısa sentez yedeği (dosya yüklenemezse). `test/sfx2` KAYIT_BEKLEYEN'den camKir çıktı.
+- Sınama `test/cam1.test.mjs` 22/22 (EVREN yazdı; Claude düzeltti: yürütücü eşzamansız sınamaları beklemiyordu, ses sayaçları sıfırlanmıyordu,
+  WebGL sınaması `?webgl=1` sayfasında, ses tablosu araması SES_DOSYALARI bloğunda). `CAM1_PNG=<klasör>` ile 40/140/400/1500 ms ekran görüntüsü.
+  Gerileme: ses-sentez, sfx2, sfx4, tavs1, bss1, bom1, bom2, bal2, ptl1, iz2, kasirga, aki1, zir1, zir2, anim, animasyon-ek, zengin-anim,
+  kod1-anim, tbl1, wgl1, wgl2, wgl3, der1, gpu1, atl1, don2, bec1, bos2, cevrimici-tutarlilik, srv8, srv14, srv14b temiz (34 dosya);
+  cevrimici başlamadı (Firebase öykünücüsü 9000 bu bilgisayarda kapalı, bilinen); gorsel 45/1 — `pr-market-AF` kenar sınırı (MRK2, 7 Ara; CAM1'den önce de vardı). NVIDIA'nın iki bulgusu
+  (aeRast yoksa sabit; havuz alanları) kodda doğrulandı, geçersiz.
+- Kullanıcı: "İndir, sonra gönder" → WEB'DE YAYINDA (commit aşağıda; sürüm artırılmadı, BSS1 gibi). Play'i SRV oturumu bütün işler bitince
+  tek AAB ile yükleyecek (kullanıcı: "Play tüm işler bitince yayınlansın"); CAM1 o pakete girer.
+- Seslerle yeniden koşu: cam1 22/22 (12. madde dosyaları da denetler), ses-sentez 13, sfx2 13, sfx4 18, tavs1 9, bss1 12, zrh1 7/7.
+
 ## 9 Aralık 2026 gece (yerel, 1. bilgisayar) — SRV13 (S3c) + SRV14 (S3d): yolculuk doğumu, itme, erken dinamit, donma, kasırga, totem sunucuda (protokol v7, `?sunucu=`, KAPALI)
 
 - **SRV13 (protokol v6):** yolculuk (bölgeli harita) kipinde doğum sunucuda. Kurucu iki ileti yollar: `YOLCULUK` (21; bölge aralıkları,

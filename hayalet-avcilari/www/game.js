@@ -2443,6 +2443,7 @@ function drawGhostFades(ctx) {
   if (!game.effects) return;
   for (const e of game.effects) {
     if (e.type !== "ghostFade") continue;
+    if (e.cam) { if (typeof camIzCiz === "function") camIzCiz(ctx, e, performance.now()); continue; } // CAM1
     const alpha = Math.max(0, e.life / e.maxLife);
     const k = 1 - alpha;
     if (e.fir > 0) { // BAL2: fırlayan hayalet tam görünür, dönerek ve sekerek uçar; altında yer gölgesi
@@ -5218,11 +5219,13 @@ function hayaletGitti(g) {
   kasirgaSavur(iz, g);
   if (!iz.savrul) olumFirlat(iz, g); // PTL2/BAL2: patlamayla ölen hayaletin izi merkezden dışa fırlar
   if (typeof olumIziHazirla === "function") olumIziHazirla(iz, g); // KAR1: ölüm tonunun girdisi
+  if (typeof camOlum === "function") camOlum(iz, g, performance.now(), 250); // CAM1
   game.effects.push(iz);
   if (typeof zirhOlum === "function") zirhOlum(g, iz); // ZIR2
-  if (!iz.fir) spawnDeathParticles(g.x, g.y, g);
-  if (!iz.fir && typeof aeOlumPopEkle === "function") aeOlumPopEkle(g); // AKI1: istemcide de yerel ölüm popu
+  if (!iz.fir && !iz.cam) spawnDeathParticles(g.x, g.y, g); // CAM1
+  if (!iz.fir && !iz.cam && typeof aeOlumPopEkle === "function") aeOlumPopEkle(g); // CAM1
   if (g.isBoss) { showToast(t("👑 BOSS YENİLDİ! Kalan hayaletleri temizle!")); audio.bossDie(); }
+  if (iz.cam && iz.camSes && typeof audio.camKir === "function") audio.camKir(g.isBoss ? 0.8 : 1); // CAM1
   const vurus = online.vurduklarim.get(g._idx);
   online.vurduklarim.delete(g._idx);
   if (vurus && performance.now() - vurus < 3000) {
@@ -5233,7 +5236,7 @@ function hayaletGitti(g) {
     }
     game.totalCaught++;
     pgsHayalet(game.totalCaught);
-    audio.kill();
+    if (!(iz.cam && iz.camSes)) audio.kill(); // CAM1: cam sesi çaldıysa kill çalmaz (çift ses yok)
   }
 }
 
@@ -10075,14 +10078,15 @@ function killGhost(g, idx) {
   kasirgaSavur(iz, g);
   if (!iz.savrul) olumFirlat(iz, g); // PTL2/BAL2: patlamayla ölen hayaletin izi merkezden dışa fırlar
   if (typeof olumIziHazirla === "function") olumIziHazirla(iz, g); // KAR1: ölüm tonunun girdisi
+  if (typeof camOlum === "function") camOlum(iz, g, performance.now(), g.sunucu ? 250 : 0); // CAM1
   game.effects.push(iz);
   if (typeof zirhOlum === "function") zirhOlum(g, iz); // ZIR2: kalan zırh parçaları dağılır
   game.ghosts.splice(idx, 1);
   if (g.isBoss && typeof bossSaldiriBitir === "function") bossSaldiriBitir(g); // BOS2: boss ölünce vuruşları söner
   if (g.elit && typeof elitOlum === "function") elitOlum(g); // BEC1: bölünme, totem temizliği, elit ödülü
-  if (!iz.fir) spawnDeathParticles(g.x, g.y, g); // fırlama varsa parçacık ve pop fırlama bitince (updateEffects)
+  if (!iz.fir && !iz.cam) spawnDeathParticles(g.x, g.y, g); // CAM1
   // AKI1: ölüm popu + altın hasar sayısı + vuruş donması (tek kişilik)
-  if (!iz.fir && typeof aeOlumPopEkle === "function") aeOlumPopEkle(g);
+  if (!iz.fir && !iz.cam && typeof aeOlumPopEkle === "function") aeOlumPopEkle(g); // CAM1
   if (!g.uzakVurdu) hasarPuani(g, game.player ? game.player.damage : 1, true);
   if (!online.mode && !(typeof aeAzHareket === "function" && aeAzHareket())) {
     if (g.isBoss) hitStopBaslat();
@@ -10102,6 +10106,7 @@ function killGhost(g, idx) {
     if (typeof haritaBossYenildi === "function") haritaBossYenildi(g.x, g.y);
     showToast(t("👑 BOSS YENİLDİ! Kalan hayaletleri temizle!"));
     audio.bossDie();
+    if (iz.cam && iz.camSes && typeof audio.camKir === "function") audio.camKir(0.8); // CAM1: boss buz gibi kırılır
     navigator.vibrate?.([100, 50, 100, 50, 200]);
 
     // Çoklu para patlaması
@@ -10131,14 +10136,13 @@ function killGhost(g, idx) {
     // SND3: arenaya 3 sandık düşer, kendiliğinden açılır (tek kişilik ve kurucu; istemci sd bitleriyle görür)
     if (typeof bossSandiklariKur === "function" && online.mode !== "client") bossSandiklariKur(g.x, g.y);
 
-    spawnDeathParticles(g.x + 30, g.y);
-    spawnDeathParticles(g.x - 30, g.y);
+    if (!iz.cam) { spawnDeathParticles(g.x + 30, g.y); spawnDeathParticles(g.x - 30, g.y); } // CAM1
     return;
   }
 
   game.ghostsCaught++;
   if (bana) { game.totalCaught++; pgsHayalet(game.totalCaught); }
-  audio.kill();
+  if (iz.cam && iz.camSes && typeof audio.camKir === "function") audio.camKir(); else audio.kill(); // CAM1
 
   // Patlama gücü: çevreye AOE hasar (yalnız öldüren yerel oyuncunun Güllü gücü varsa)
   const patlasin = !g._explodedFrom;
@@ -11237,6 +11241,7 @@ function render() {
   // BAL3: patlama yanık/krater izi YALNIZ zemin katmanındadır: zemin dokusundan hemen sonra, yollar/su/köprü/bina/engel/toplanabilir/
   // karakter/hayalet/mermi hepsinden ÖNCE çizilir (hiçbirini örtmez). Soluk (alfa <= 0,45), birkaç sn'de söner (anim-ek.js).
   if (typeof aePatlamaZeminCiz === "function") aePatlamaZeminCiz(ctx, performance.now()); // PTL2: patlamanın yanık izi
+  if (typeof camZeminCiz === "function") camZeminCiz(ctx, performance.now()); // CAM1
   if (typeof aracZeminCiz === "function") aracZeminCiz(ctx); // ARC1: palet izi, yanık leke, şok halkası (bomba iziyle aynı zemin katmanı; hiçbir şeyi örtmez)
 
   // Engeller: su, diken, lav, duvar ve objeler — eğri hatlı, temaya özel, önbellekli (engeller.js)
@@ -11302,6 +11307,7 @@ function render() {
   if (typeof aeEfektleriCiz === "function") aeEfektleriCiz(ctx, performance.now()); // şifa, yıldırım, duman, hasar (anim-ek.js)
   if (typeof aePatlamaCiz === "function") aePatlamaCiz(ctx, performance.now()); // PTL2: halka, enkaz, duman, parlama (kare dizisinin üstünde)
   if (typeof ppCiz === "function") ppCiz(ctx, performance.now()); // BOM2: zemine göre savrulan resimli parçalar (patlama-parca.js)
+  if (typeof camCiz === "function") camCiz(ctx, performance.now()); // CAM1
   if (typeof fsCiz === "function") fsCiz(ctx, performance.now()); // FSK1: gerçekçi havai fişek (roket, ince izli yıldızlar, çıtırtı, duman; havai-fisek.js)
   if (typeof totemUstCiz === "function") totemUstCiz(ctx); // TOT1: totem okları, şimşek çizgisi
   if (typeof atisUstCiz === "function") atisUstCiz(ctx); // ATS1: havadaki parabol topu

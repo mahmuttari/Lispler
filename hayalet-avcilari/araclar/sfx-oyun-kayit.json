@@ -14130,13 +14130,70 @@
      "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #1, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
     }
    ]
+  },
+  "camKir": {
+   "grup": "c",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/camKir-1.m4a",
+     "istem": "Cute cartoon small ice block cracking and crumbling, short round crunchy tink, soft and playful kids game sound, under one second, no glass window shatter, no high hiss, no long ring, no voice, no music, no echo",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.45,
+      "tepe": 0.695,
+      "rms_db": -23.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 6140,
+      "bayt": 4726,
+      "merkez_hz": 6570,
+      "duzluk": 0.136
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1,0 sn, istem etkisi %55), istem A 4 adaydan #1; 2 istem × 4 aday = 24 kredi; 9 Aralık 2026 (CAM1)"
+    },
+    {
+     "dosya": "sfx/oyun/camKir-2.m4a",
+     "istem": "Cute cartoon small ice block cracking and crumbling, short round crunchy tink, soft and playful kids game sound, under one second, no glass window shatter, no high hiss, no long ring, no voice, no music, no echo",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.45,
+      "tepe": 0.65,
+      "rms_db": -23.9,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 2862,
+      "bayt": 4686,
+      "merkez_hz": 7475,
+      "duzluk": 0.106
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1,0 sn, istem etkisi %55), istem A 4 adaydan #3; 2 istem × 4 aday = 24 kredi; 9 Aralık 2026 (CAM1)"
+    },
+    {
+     "dosya": "sfx/oyun/camKir-3.m4a",
+     "istem": "Cute cartoon small ice block cracking and crumbling, short round crunchy tink, soft and playful kids game sound, under one second, no glass window shatter, no high hiss, no long ring, no voice, no music, no echo",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 0.45,
+     "olcum": {
+      "sure": 0.45,
+      "tepe": 0.704,
+      "rms_db": -21.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 3033,
+      "bayt": 4749,
+      "merkez_hz": 7356,
+      "duzluk": 0.115
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1,0 sn, istem etkisi %55), istem A 4 adaydan #4; 2 istem × 4 aday = 24 kredi; 9 Aralık 2026 (CAM1)"
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 0,
   "son": 3053,
   "onceki_donemler": 10637,
-  "harcanan": 13690,
+  "harcanan": 13714,
   "limit": 66123
  }
 }

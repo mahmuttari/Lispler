@@ -223,6 +223,7 @@ S = {
  # ElevenLabs sitesinde üretildi (SFX v3, 1,0 sn, istem etkisi %55; bu bilgisayarda anahtar yok), 4 adaydan #4 seçildi: 2 kHz üstü enerji
  # %1'in altında, 300 Hz–2 kHz gövdesi en dolgun olan (telefon hoparlöründe duyulur). Çeşitlilik oyunda perdeyle türetilir (PERDE tavaVur).
  # Satır kaydı belgeler; betik yeniden üretirse API istemine ORTAK eki de eklenir.
+ # CAM1: camKir — ElevenLabs, 3 sürüm, 0,40-0,50 sn, tepe 0,7 (kayıtlar sonra gelecek; o zamana kadar sentez yedeği çalar).
  'tavaVur': ('c', [(1.0, 0.45, 'a single comedic cartoon cast-iron frying pan bonk on a head, deep hollow dull thunk with a short low muffled ring, warm and round, no high-pitched ringing, no screech, no voice, no music, short clean hit for a cute kids game')]),
  'timsahViyak': ('c', [(0.8, 0.55, 'a cartoon crocodile squeaky yelp, funny whiny squeal as it flees, not scary')]),
  'yildiz': ('c', [(0.8, 0.60, 'a magical star collected, bright twinkling sparkle sweep, warm and mid pitched, not shrill')]),

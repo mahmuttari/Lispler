@@ -2446,6 +2446,12 @@ PATLAMA_PAFTALAR = {
     'PT01': [('ptl-ates-1', 192, 0), ('ptl-ates-2', 192, 0), ('ptl-ates-3', 192, 0), ('ptl-ates-4', 192, 0),
              ('ptl-ates-5', 192, 0), ('ptl-ates-6', 192, 0), ('ptl-ates-7', 192, 0), ('ptl-ates-8', 192, 0),
              ('ptl-duman', 128, 1), ('ptl-yildiz', 96, 1), ('ptl-sok', 256, 0), ('ptl-catlak', 192, 1)],
+    # Kırılan buz/cam hayalet bloğu (CAM1; gorsel/CHATGPT-ISTEMI-CAM.md): tek pafta CM01, 4 sütun × 3 satır (hücre 384 × 341 px), 12 hücre dolu.
+    # Kırılma kareleri SABİT hücre kutusundan kesilir (merkez kaymasın); kıymıklar, pırıltı, yer öbeği içerik kutusuna kırpılır.
+    'CM01': [('cam-kir-1', 192, 0), ('cam-kir-2', 192, 0), ('cam-kir-3', 192, 0), ('cam-kir-4', 192, 0),  # CAM1
+             ('cam-parca-1', 64, 1), ('cam-parca-2', 64, 1), ('cam-parca-3', 64, 1),  # CAM1
+             ('cam-parca-4', 64, 1), ('cam-parca-5', 64, 1), ('cam-parca-6', 64, 1),  # CAM1
+             ('cam-pirilti', 96, 1), ('cam-yer', 160, 1)],  # CAM1
 }
 
 

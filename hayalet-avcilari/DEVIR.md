@@ -1,5 +1,46 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 9 Aralık 2026 gece (yerel, 1. bilgisayar) — SRV13 (S3c) + SRV14 (S3d): yolculuk doğumu, itme, erken dinamit, donma, kasırga, totem sunucuda (protokol v7, `?sunucu=`, KAPALI)
+
+- **SRV13 (protokol v6):** yolculuk (bölgeli harita) kipinde doğum sunucuda. Kurucu iki ileti yollar: `YOLCULUK` (21; bölge aralıkları,
+  kotalar, ulaşılır yuvalar, `kurulum` kimliği) ve `YOL_DURUM` (22; etkin bölge, boss canlı, açık köprüler bit maskesi, sunucu dışı hayalet
+  sayısı); sunucu `YOL_SAYAC` (23; bölge başına doğan / canlı) yayınlar. BOLUM bayrağına `YOLCULUK = 4` biti; bit açıkken yapılandırma
+  gelmemişse sunucu hiç doğurmaz. Hayalet bayrağında bit 2-4 bölge, bit 5 CIKIS (yuvadan belirme 0,6 sn: vurulmaz, yürümez). Kurucu
+  `yolculukBolgeGuncelle` ve HUD'da kalan sayıyı `AgSunucu.bolgeCanli(z)` ile alır (görüş süzmesi yüzünden `game.ghosts` yetmez).
+  Aynı `kurulum` kimliğiyle yeniden bağlanmada kota sıfırlanmaz; hayalet kapanırken canlıların kotası geri verilir.
+  İtme çekirdeği (`itmeUygula` + `itmeAdim`, `hy.hareket(..., itmeAktif)`) sunucuya girdi; SRV12'nin "erken patlayan dinamit itmez" sınırı
+  kapandı. Bölgeye göre atıcı türü (`atEsikBolge*`) sunucuda; klasik yol birebir aynı (çekirdek karşılaştırması özdeş).
+- **SRV14 (protokol v7):** `ITME` (24; bomba / roket / balon, roket ana hedefi), `DONDUR` (25; sunucu kimliği ya da 0 = hepsi, ms),
+  `TOTEM` (26; x, y, aura, süre 0,1 sn; 0 = kaldır) iletileri; AYAR bayrağına `KASIRGA = 16`, hayalet bayrağına `DONUK = 64`. Sunucuda donmuş
+  hayalet yürümez, değmez, ateş etmez, itilmez; kasırga (130 px, yörünge 58-92 px, oyundaki sabitler) hayaleti oyuncunun çevresinde döndürür
+  (boss yakalanmaz, ölü oyuncunun kasırgası tutmaz, kasırga bitince kovalamaya döner); totem aurası içinde hız × 0,7. İstemcide yeni G bölümü
+  (`ag-sunucu.js`): kurucu `hayaletItmeUygula` başında `AgSunucu.itmeBildir`, sunucu hayaletinde `frozenUntil` artışında DONDUR, kendi kalkan
+  toteminde 500 ms'de bir / değişince TOTEM yollar; DONUK biti her sayfada donma görüntüsünü kurar. `totem.js`'e `totemKalkanBilgi()`.
+  İleti sınırları saniye başına: ITME 20, DONDUR 60, TOTEM 5, YOLCULUK 2, YOL_DURUM 10 (denge değil, sigorta). Denge sayısı değişmedi.
+- Kararlar (Fable planındaki "öneri" seçenekleri uygulandı; kullanıcı isterse değişir): bölge eliti sunucu kipinde S4'e dek yok; kasırga
+  çekimi ve totem yavaşlatması yalnız kurucununki için (bugünkü davranış).
+- **Bilinen sınırlar:** kasırga hasarı ve totem kalkan hasarı kurucuda; boss, minyon, elit kurucuda (S4); itmenin dönme görseli yalnız
+  kurucuda; yuva çıkışı `hy.bosYer` ile (8 px ızgara).
+- Sınama: srv13 17/17, srv13b 12/12, srv14 15/15, srv14b 12/12 (iki koşu; kasırga maddesinden önce kısa yürüme eklendi `3f2ad16d`: SRV8'den
+  beri bağlanıp hiç yürümemiş oyuncu AYAR yollamıyor), srv7 26/26, srv8 32/32, srv10 36/36, srv12 36/36 (SURUM 7). Gerileme: srv1/2/3/5/6/9/11,
+  kasirga, tot1-3, don2-5, bom1-2, ptl1, bal1-4, slh4, tms1-2 temiz; don1'in 1 maddesi ("düz yürüme yolu objelerle birlikte de var") SRV13
+  öncesi kodda (`1e0c7007`) da düşüyor (eski); yolculuk (HEAD'de de düşüyor) ve cevrimici / cevrimici-ek (Firebase öykünücüsü ister) ortam.
+  srv12b kararsız: yük yokken sırayla 4+4 koşu → eski kod 2/4, yeni kod 2/4, erken dinamit itmesi kapatılmış yeni kod 1/4 düştü; düşen madde
+  her koşuda başka (3 ortak sk, 4 parabol, 9 dinamit, 12 bant: rastgele olay örneklemesi) → gerileme değil, sınamanın kendisi kararsız.
+- YAYIN: İstanbul VPS (`/opt/hayalet-sunucu`, protokol 5 → 7, MT paketiyle aynı; `hayalet-oda` yeniden başlatıldı, doğrulamadan sonra
+  `.eski` kopyası silindi) ve Cloudflare Worker (sürüm `b9760ce7`, temiz worktree'den, wrangler 4.172.0) yeniden yayında; iki canlı uçta
+  SURUM 7 ve srv4 7/7. İstemci bu push'la web'de, `?sunucu=` bayrağı KAPALI. MT (`ev`, oda-ev.oyundar.net) hâlâ protokol 5'te (yayın anında
+  530 verdi, MT kapalı ya da tünel düşük) → GÜNCELLENMELİ: paket `python mt_paketle.py` ile (R = depo, sunucu/ + www/cekirdek; 34 dosya,
+  protokol 7), kurulum MT'deki yerel Claude'da (kullanıcı işi). O zamana dek `oto` öteki sunucuları seçer.
+- **Kim ne yazdı:** Fable: parça sözleşmesi ve kararlar (`scratchpad/srv13/parcalar.md`, kod yok). EVREN: A1 protokol, A2-A4 dunya.js /
+  hayalet.js, A5 oda.js, A6-A7 ag-sunucu.js (F bölümü), A8 yolculuk.js / HUD, T1 srv13, T2 srv13b; B1 protokol v7, B2-B3 dunya.js, B4 oda.js,
+  B5 ag-sunucu.js G bölümü, B6 game.js + totem.js, T3 srv14, T4 (kullanılamadı: var olmayan sayaçlar) → T4b srv14b. Claude düzeltmeleri:
+  eksik u16 yardımcıları, YOLCULUK ofsetleri, `d.r()` → `d.r.sonraki()`, `izgaraDolu` maske argümanı (yarıçap değil, duvar biti 1), zx / dx
+  karışıklığı, kota kaynağı ve hız tablosunun bölüm yerine bölgeye bağlanması, eksik `s.` kapsamları, adım başı yerine saniye başı ileti sınırı,
+  tanımsız `yolSonYayin` (her adım yayın), `game.kopruAcik` dizisi, gönderimde kurucu denetimi, eksik dışa aktarımlar; B2'deki anlamsız `d.g`
+  satırları, `dondur`'da `max`, kasırgada ölü oyuncu / boss / yörüngeyi bırakma, `ozet`'te hayalet döngüsü, B5'te `_sBayrak` + kurucu ayrımı;
+  T1-T3'te çekirdek API varsayımları.
+
 ## 9 Aralık 2026 akşam (yerel, 1. bilgisayar) — 3.30.0 web'de; BSS1 boss vuruş sesleri (dinleme tablosu → seçim → oyunda, web'de)
 
 - 3.30.0 YAYINDA (web): kullanıcı "Onaylıyorum, gönder" dedi. Oyun içi nota tak satırı eklendi ("🏛️ Boss arenasının girişinde yeni taş tak:

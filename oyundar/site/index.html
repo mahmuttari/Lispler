@@ -57,11 +57,13 @@ nav a:hover,nav a:focus-visible{color:var(--yazi);background:rgb(255 255 255/.08
 .baslik h2{font-size:clamp(32px,4vw,44px)}
 .baslik p{color:var(--soluk);margin:0;max-width:36em}
 .oyunlar{background:var(--gece3)}
-.vitrin{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}
+.vitrin{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .kart{border-radius:28px;overflow:hidden;background:var(--gece2);box-shadow:0 1px 0 rgb(255 255 255/.08) inset,0 20px 50px rgb(0 0 0/.35)}
 .oyun{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
 .oyun .resim{position:relative;min-height:320px;background:url(gorsel/hayalet-arka.webp) center 30%/cover}
 .oyun .resim img{position:absolute;left:50%;bottom:0;width:88%;max-height:96%;object-fit:contain;object-position:bottom;transform:translateX(-50%)}
+.oyun.minik .resim{background:linear-gradient(160deg,#cfe6ff 0%,#ffd6e7 100%)}
+.oyun.minik .resim img{width:auto;max-width:86%;max-height:90%;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgb(0 0 0/.18)}
 .oyun .govde{padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:14px}
 .ikonlu{display:flex;align-items:center;gap:14px}
 .ikonlu img{width:64px;height:64px;border-radius:18px;box-shadow:0 6px 16px rgb(0 0 0/.4)}
@@ -123,7 +125,7 @@ nav a:hover,nav a:focus-visible{color:var(--yazi);background:rgb(255 255 255/.08
     <div class="ic">
       <div class="baslik">
         <h2>Oyunlarımız</h2>
-        <p>Her oyun tek başına ya da arkadaşlarla oynanabilir; çocukların güvenle açabileceği şekilde tasarlanır.</p>
+        <p>Her oyun çocukların güvenle açabileceği şekilde tasarlanır; tarayıcıda hemen oynanır.</p>
       </div>
       <div class="vitrin">
         <article class="kart oyun" id="hayalet-avcilari">
@@ -134,7 +136,7 @@ nav a:hover,nav a:focus-visible{color:var(--yazi);background:rgb(255 255 255/.08
             <ul class="rozetler">
               <li>Ücretsiz</li>
               <li>Gerçek parayla satın alma yok</li>
-              <li>Oyun sırasında reklam yok</li>
+              <li>Reklamlar yalnız bölüm aralarında</li>
               <li>Tek başına ya da arkadaşınla</li>
             </ul>
             <div class="dugmeler">
@@ -143,10 +145,21 @@ nav a:hover,nav a:focus-visible{color:var(--yazi);background:rgb(255 255 255/.08
             </div>
           </div>
         </article>
-        <article class="kart yakinda" aria-label="Yeni oyun yakında">
-          <img src="gorsel/yakinda.webp" alt="" width="640" height="640" loading="lazy">
-          <h3>Yeni oyun yolda</h3>
-          <p>Sıradaki macera hazırlanıyor. Burada ilk siz göreceksiniz.</p>
+        <article class="kart oyun minik" id="minik-gardirop">
+          <div class="resim"><img src="gorsel/minik-gardirop-ekran.webp" alt="Minik Gardırop'ta odada giydirilmiş bir çocuk" width="640" height="688" loading="lazy"></div>
+          <div class="govde">
+            <div class="ikonlu"><img src="gorsel/minik-gardirop-ikon.png" alt="" width="64" height="64"><div><small>Giydirme · 3-6 yaş</small><h3>Minik Gardırop</h3></div></div>
+            <p>Dokun, giydir, fotoğrafını çek! 16 kategoride 320 kıyafet, oda, park ve kış sahneleri, sesli okuma. Beğendiğin kombini fotoğrafla, albümüne kaydet.</p>
+            <ul class="rozetler">
+              <li>Ücretsiz</li>
+              <li>Gerçek parayla satın alma yok</li>
+              <li>Hesap ve kişisel bilgi yok</li>
+              <li>Türkçe, İngilizce, Arapça, Hintçe</li>
+            </ul>
+            <div class="dugmeler">
+              <a class="dg ana" href="minik-gardirop/">Tarayıcıda oyna</a>
+            </div>
+          </div>
         </article>
       </div>
     </div>
@@ -160,7 +173,7 @@ nav a:hover,nav a:focus-visible{color:var(--yazi);background:rgb(255 255 255/.08
         <p>Poyraz Workshop, aile içinde başlayan bir oyun atölyesi. Karakterlerimiz evde kâğıt üzerinde doğuyor, sonra oyunlara taşınıyor. Oyundar bu oyunları tek bir yerde toplar.</p>
       </div>
       <div class="ilke">
-        <div><b>Çocuklar için güvenli</b><span>Gerçek parayla satın alma yok, oyun sırasında reklam yok.</span></div>
+        <div><b>Çocuklar için güvenli</b><span>Gerçek parayla satın alma yok; reklamlar yalnız bölüm aralarında ve aile dostu.</span></div>
         <div><b>Her yerde oynanır</b><span>Telefonda, tablette ve kurulum gerekmeden doğrudan tarayıcıda.</span></div>
         <div><b>Birlikte daha eğlenceli</b><span>Arkadaşınla aynı haritada, birlikte hayalet avı.</span></div>
       </div>

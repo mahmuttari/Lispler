@@ -271,6 +271,7 @@ function atisVurusYaricapi(ep) {
   return 16;
 }
 function atisOyuncuMermisi(ep, pm) {
+  if (ep.sunucu) return atisSunucuVurus(ep); // SRV12
   const T = ep.tur;
   if (T === ATIS_TUR.top) {
     ep.hp = (ep.hp || 1) - 1;
@@ -299,6 +300,40 @@ function atisMermiOlayi(p) {
   if (p.tur === ATIS_TUR.dinamit) { if (!(p.pat > 0)) atisDinamitPatlat(p, true, performance.now()); return true; }
   return false;
 }
+// SRV12: sunucu düzenindeki düşman mermileri (yerel hasar yok; sunucu karar verir)
+function atisSunucuVurus(ep) { // SRV12
+  if (ep.tur === ATIS_TUR.top) { // SRV12
+    ep.hp = (ep.hp || 1) - 1; // SRV12
+    if (typeof spawnHitParticles === "function") spawnHitParticles(ep.x, ep.y); // SRV12
+    if (ep.hp > 0) { if (window.AgSunucu && AgSunucu.dmermiCan) AgSunucu.dmermiCan(ep); return "tuket"; } // SRV12
+    atisTopUfala(ep); return false; // SRV12
+  } // SRV12
+  if (ep.tur === ATIS_TUR.dinamit) { // SRV12
+    if (ep._vurdum) return "tuket"; // SRV12
+    ep._vurdum = true; // SRV12
+    if (window.AgSunucu && AgSunucu.dmermiCan) AgSunucu.dmermiCan(ep); // SRV12
+    return "tuket"; // SRV12
+  } // SRV12
+  if (ep.tur === ATIS_TUR.buyu) { atisParcacik(ep.x, ep.y, 6, "#c4b5fd", 100, 0.3); return false; } // SRV12
+  return false; // SRV12
+} // SRV12
+function atisDinamitGorsel(p) { // SRV12
+  const c = DENGE.atis.dinamit; // SRV12
+  if (p._patYerel) return; // SRV12
+  p._patYerel = true; // SRV12
+  game.effects.push({ type: "boom", x: p.x, y: p.y, r: 0, rMax: c.yaricap, life: 0.55, maxLife: 0.55 }); // SRV12
+  if (typeof aePatlamaEkle === "function") aePatlamaEkle(p.x, p.y, c.yaricap, "bomba", true); // SRV12
+  atisParcacik(p.x, p.y, 10, "#fb923c", 200, 0.5); // SRV12
+  if (typeof audio === "object" && typeof audio.bomba === "function" && atisEkranda(p.x, p.y)) audio.bomba(1, [0.72, 1.05]); // SRV12
+} // SRV12
+function atisParabolGorsel(p) { // SRV12
+  if (p._indi) return; // SRV12
+  p._indi = true; // SRV12
+  const x = p._tx !== undefined ? p._tx : p.x; // SRV12
+  const y = p._ty !== undefined ? p._ty : p.y; // SRV12
+  atisEfektEkle("leke", x, y, 0.7); // SRV12
+  atisParcacik(x, y, 8, "#a3e635", 150, 0.45); // SRV12
+} // SRV12
 
 // ---- İstemci ----
 function atisPaketDegeri(p) {
@@ -329,7 +364,7 @@ function atisIstemciPaket(p, s) {
 function atisHostOl() {
   const c = DENGE.atis;
   for (const p of game.enemyProjectiles) {
-    if (!p.tur) continue;
+    if (!p.tur || p.sunucu) continue; // SRV12
     if (p.tur === ATIS_TUR.parabol) {
       p.T = c.parabol.ucus; p.tx = p._tx !== undefined ? p._tx : p.x; p.ty = p._ty !== undefined ? p._ty : p.y;
       p.t = Math.min(1, p._pf || 0) * p.T; p.sx = p.x - p.vx * p.t; p.sy = p.y - p.vy * p.t; p.life = p.T + 2;
@@ -369,7 +404,7 @@ function atisGuncelle(dt, now) {
   for (let i = L.length - 1; i >= 0; i--) {
     const p = L[i];
     if (!p.tur) continue;
-    if (istemci) { // kurucu adımı yok: yerel ilerleme ve olaylar
+    if (istemci && !p.sunucu) { // kurucu adımı yok: yerel ilerleme ve olaylar // SRV12
       if (p.tur === ATIS_TUR.parabol && !p._indi) {
         p._pf = Math.min(1, (p._pf || 0) + dt / p.T);
         if (p._pf >= 1) { p._indi = true; atisIstemciParabolIndi(p, now); }

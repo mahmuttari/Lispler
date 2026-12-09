@@ -22,8 +22,11 @@
 //  VURUS      c→s  [16][n u8] n×{ kimlik u16, hasar u16 (× 64) }  (özel silah / güç hasarı bildirimi; sunucu sınırlar)
 //  BOLUM      c→s  [17][bolum u8][bayrak u8]  bayrak bit0 = DOGUM (hayalet doğsun), bit1 = HAYALET (hayaletler sunucuda)
 //  OYUN_DURUM s→c  [18][bolum u8][bayrak u8]  (değişince ve katılınca)
-//  OLAY türleri: 1 HAYALET_OLDU (a hayalet, b öldüren oyuncu), 2 OYUNCU_VURULDU (a oyuncu, b hayalet), 5 HAYALET_VURULDU (a hayalet, b vuran), 6 DMERMI_BITTI (a düşman mermisi kimliği, b neden: 1 oyuncuya değdi, 2 oyuncu vurdu, 3 patladı/indi) // SRV10
+//  OLAY türleri: 1 HAYALET_OLDU (a hayalet, b öldüren oyuncu), 2 OYUNCU_VURULDU (a oyuncu, b hayalet), 5 HAYALET_VURULDU (a hayalet, b vuran), 6 DMERMI_BITTI (a düşman mermisi kimliği, b neden: 1 oyuncuya değdi, 2 oyuncu vurdu, 3 patladı/indi, 4 can düştü (mermi yaşıyor), 5 söndü/ufalandı) // SRV12
 //  DMERMI     s→c  [19][olcek u8][tick u32][n u8] n×{ kimlik u16, tur u8, sahip u16, x u16, y u16, a u16, b u16, omur u8 }  (x, y: konumKodla(v, olcek); a, b ham u16; omur = sn × 25) // SRV10
+//  DMERMI a, b tür başına: DUZ(0)/BUYU(3) a = açı (2π = 65536), b = hız px/sn; PARABOL(2) x, y = yer izdüşümü, a = hedef x, b = hedef y, omur = kalan uçuş sn // SRV12
+//  TOP(4) a = açı, b = hız + 4096 × can (hız = b & 4095, can = b >> 12); DINAMIT(5) a = geçen fitil (ms), b = toplam fitil (ms), omur = kalan fitil // SRV12
+//  Sunucu BUYU ve TOP kayıtlarını aynı kimlikle yeniden yollayabilir (güncelleme); VURUS kimliği düşman mermisi ise hasar KODDUR: < 8 mermi vuruşu, ≥ 8 yok et // SRV12
 //  GORUS      c→s  [20][w u16][h u16]  = 5 bayt // SRV10
 //  Harita hücresi 3 bit: bit0 duvar (oyuncu/hayalet yarıçapı işlenmiş), bit1 su, bit2 mermi duvarı (4 px yarıçap)
 (function (kok, fabrika) {
@@ -34,7 +37,7 @@
   'use strict';
 
   var LE = true;
-  var SURUM = 4; // SRV10
+  var SURUM = 5; // SRV12
   var TUR = { KATIL: 1, HOSGELDIN: 2, AYRIL: 3, GIRDI: 4, GORUNTU: 5, PING: 6, PONG: 7, OLAY: 8, RED: 9,
     LISTE: 10, AYAR: 11, ISINLA: 12, HARITA: 13, HARITA_DURUM: 14, ATES: 15, VURUS: 16, BOLUM: 17, OYUN_DURUM: 18, DMERMI: 19, GORUS: 20 }; // SRV10
   var VARLIK = { OYUNCU: 1, HAYALET: 2, MERMI: 3 };
@@ -49,6 +52,7 @@
   var HAYALET_BAYRAK = { BOSS: 1, ATICI: 2 }; // SRV10
   var DMERMI_TUR = { DUZ: 0, BOSS: 1, PARABOL: 2, BUYU: 3, TOP: 4, DINAMIT: 5 }; // SRV10
   var DMERMI_EN_COK = 32, DMERMI_BASLIK = 7, DMERMI_BOY = 14; // SRV10
+  var DMERMI_NEDEN = { DEGDI: 1, VURULDU: 2, PATLADI: 3, CAN: 4, SONDU: 5 }; // SRV12
   var HARITA_BASLIK = 12;
   var HARITA_PARCA_EN_COK = 3000;
   var IZGARA_EN_COK = 600000;
@@ -479,7 +483,7 @@
   return {
     SURUM: SURUM, TUR: TUR, VARLIK: VARLIK, DUGME: DUGME, OLAY: OLAY, RED: RED, BAYRAK: BAYRAK,
     KIP: KIP, AYAR_BAYRAK: AYAR_BAYRAK, HUCRE: HUCRE, OYUN_BAYRAK: OYUN_BAYRAK, ATES_EN_COK: ATES_EN_COK, VURUS_EN_COK: VURUS_EN_COK,
-    HAYALET_BAYRAK: HAYALET_BAYRAK, DMERMI_TUR: DMERMI_TUR, DMERMI_EN_COK: DMERMI_EN_COK, DMERMI_BASLIK: DMERMI_BASLIK, DMERMI_BOY: DMERMI_BOY, // SRV10
+    HAYALET_BAYRAK: HAYALET_BAYRAK, DMERMI_TUR: DMERMI_TUR, DMERMI_EN_COK: DMERMI_EN_COK, DMERMI_BASLIK: DMERMI_BASLIK, DMERMI_BOY: DMERMI_BOY, DMERMI_NEDEN: DMERMI_NEDEN, // SRV12
     atesYaz: atesYaz, atesOku: atesOku, vurusYaz: vurusYaz, vurusOku: vurusOku, bolumYaz: bolumYaz, bolumOku: bolumOku,
     oyunDurumYaz: oyunDurumYaz, oyunDurumOku: oyunDurumOku,
     dmermiYaz: dmermiYaz, dmermiOku: dmermiOku, gorusYaz: gorusYaz, gorusOku: gorusOku, // SRV10

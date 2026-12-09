@@ -90,7 +90,7 @@ function d_dmermiler(kutu) { // SRV10 (Claude): oda kutusundaki DMERMI paketleri
 
 // ---------------- A: protokol v4 (T1) ----------------
 sina('A1 SRV10 protokol sabitleri', () => {
-  assert.equal(P.SURUM, 4);
+  assert.equal(P.SURUM, 5); // SRV12: protokol v5
   assert.equal(P.TUR.DMERMI, 19);
   assert.equal(P.TUR.GORUS, 20);
   assert.equal(P.OLAY.DMERMI_BITTI, 6);

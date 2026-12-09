@@ -155,15 +155,27 @@ try {
     const s = game.ghosts.find(g => g.sunucu && g.isShooter);
     if (s) { game.player.x = s.x + 300; game.player.y = s.y; }
   });
-  await waitFor(A, () => AgSunucu.dmermiIstatistik().gelen > 0, 12000, 'A gelen');
-  await waitFor(B, () => AgSunucu.dmermiIstatistik().gelen > 0, 12000, 'B gelen');
+  // SRV12: atıcı türleri karıştığı için (bölüm 5: düz, parabol, büyü) gelen yoksa başka bir atıcının yanına yeniden ışınlanır
+  for (let deneme = 0; deneme < 3; deneme++) {
+    const tamam = await waitFor(A, () => AgSunucu.dmermiIstatistik().gelen > 0, 8000, 'A gelen');
+    const tamamB = await waitFor(B, () => AgSunucu.dmermiIstatistik().gelen > 0, 4000, 'B gelen');
+    if (tamam && tamamB) break;
+    for (const sayfa of [A, B]) await sayfa.evaluate((d) => {
+      const at = game.ghosts.filter(g => g.sunucu && g.isShooter);
+      const s = at[(d + 1) % Math.max(1, at.length)];
+      if (s) { game.player.x = s.x + 300; game.player.y = s.y; }
+    }, deneme);
+  }
   const dmA5 = await A.evaluate(() => AgSunucu.dmermiIstatistik());
   const dmB5 = await B.evaluate(() => AgSunucu.dmermiIstatistik());
   const mermiOrtak = dmA5.kimlikler.filter(k => dmB5.kimlikler.indexOf(k) >= 0);
 
   // 6) B'de mermi ilerliyor
   let mermiHareket = 0;
-  const mermiSk = dmB5.kimlikler.length ? dmB5.kimlikler[0] : null;
+  // SRV12: türler karışık geldiği için düz (tur 0) bir sunucu mermisi seçilir
+  // SRV12: dinamit (tur 5) yere konunca durur; öteki türler (düz, parabol, büyü, top) uçar
+  const ucanB = await waitFor(B, () => { const m = game.enemyProjectiles.find(x => x.sunucu && x.tur !== 5); return m ? { sk: m.sk } : null; }, 15000, 'B ucan mermi');
+  const mermiSk = ucanB ? ucanB.sk : null;
   if (mermiSk !== null) {
     const p1 = await B.evaluate((sk) => {
       const m = game.enemyProjectiles.find(x => x.sunucu && x.sk === sk);
@@ -186,9 +198,10 @@ try {
   const hasarYutulmus = await B.evaluate(() => window.__hasar);
   await B.evaluate(() => { window.__yut2 = false; });
 
-  // 8) Vurulan mermi
+  // 8) Vurulan mermi (SRV12: A'da vurulabilir bir sunucu mermisi görünene dek beklenir)
+  await waitFor(A, () => game.enemyProjectiles.some(x => x.sunucu && x.tur !== 5), 15000, 'A mermi');
   const vurSk = await A.evaluate(() => {
-    const m = game.enemyProjectiles.find(x => x.sunucu);
+    const m = game.enemyProjectiles.find(x => x.sunucu && x.tur !== 5);
     if (!m) return null;
     const sk = m.sk;
     AgSunucu.dmermiVur(m);

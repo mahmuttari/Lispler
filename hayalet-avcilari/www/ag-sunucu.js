@@ -1104,7 +1104,7 @@
   };
 })();
 
-// ---- E: atıcı hayalet + düşman mermisi (SRV10) ----
+// ---- E: atıcı hayalet + düşman mermisi (SRV10, SRV12) ----
 (function () {
   'use strict';
   var AG = window.AgSunucu;
@@ -1114,7 +1114,7 @@
   K.dmermiler = new Map(); // SRV10
   K.gorusW = 0; // SRV10
   K.gorusH = 0; // SRV10
-  K.dSay = { gelen: 0, biten: 0, vurulan: 0 }; // SRV10
+  K.dSay = { gelen: 0, biten: 0, vurulan: 0, tur: { 0: 0, 2: 0, 3: 0, 4: 0, 5: 0 } }; // SRV12
 
   function dTemizle() { // SRV10
     try { // SRV10
@@ -1128,14 +1128,40 @@
     K.dmermiler.clear(); // SRV10
   } // SRV10
 
+  function dSil(p) { // SRV12
+    if (typeof game !== 'undefined' && game.enemyProjectiles) { // SRV12
+      var i = game.enemyProjectiles.indexOf(p); // SRV12
+      if (i >= 0) game.enemyProjectiles.splice(i, 1); // SRV12
+    } // SRV12
+  } // SRV12
+
+  function dSes(ad, x, y) { // SRV12
+    if (typeof atisSes === 'function') atisSes(ad, x, y); // SRV12
+  } // SRV12
+
   AG._dmermi = function (m) { // SRV10
     try { // SRV10
       if (!AG.hayaletEtkin()) return; // SRV10
       if (!m || !m.liste) return; // SRV10
+      var S = C.dunya.varsayilanSabitler(); // SRV12
       for (var i = 0; i < m.liste.length; i++) { // SRV10
         var k = m.liste[i]; // SRV10
-        if (k.tur !== 0) continue; // SRV10
-        if (K.dmermiler.has(k.kimlik) || K.olenler.has(k.kimlik)) continue; // SRV10
+        if (K.olenler.has(k.kimlik)) continue; // SRV12
+        if (K.dmermiler.has(k.kimlik)) { // SRV12
+          var mev = K.dmermiler.get(k.kimlik); // SRV12
+          if (k.tur !== 3 && k.tur !== 4) continue; // SRV12
+          var aa = k.a / 65536 * Math.PI * 2; // SRV12
+          var hz = k.tur === 4 ? (k.b & 4095) : k.b; // SRV12
+          mev.vx = Math.cos(aa) * hz; // SRV12
+          mev.vy = Math.sin(aa) * hz; // SRV12
+          var ex = k.x - mev.x, ey = k.y - mev.y; // SRV12
+          if (ex * ex + ey * ey > 48 * 48) { mev.x = k.x; mev.y = k.y; } // SRV12
+          else { mev.x += ex * 0.5; mev.y += ey * 0.5; } // SRV12
+          mev.life = k.omur; // SRV12
+          if (k.tur === 4) mev.hp = (k.b >> 12) || 1; // SRV12
+          continue; // SRV12
+        } // SRV12
+        if (k.tur !== 0 && k.tur !== 2 && k.tur !== 3 && k.tur !== 4 && k.tur !== 5) continue; // SRV12
         var a = k.a / 65536 * Math.PI * 2; // SRV10
         var p = { // SRV10
           sunucu: true, // SRV10
@@ -1148,17 +1174,53 @@
           life: k.omur, // SRV10
           isBoss: false // SRV10
         }; // SRV10
+        if (k.tur !== 0) p.tur = k.tur; // SRV12
+        if (k.tur === 2) { // SRV12
+          p.T = S.parabolUcus; // SRV12
+          p._tx = k.a; // SRV12
+          p._ty = k.b; // SRV12
+          p._pf = 1 - k.omur / p.T; // SRV12
+          if (p._pf < 0) p._pf = 0; // SRV12
+          if (p._pf > 1) p._pf = 1; // SRV12
+          p.vx = (k.a - k.x) / Math.max(0.04, k.omur); // SRV12
+          p.vy = (k.b - k.y) / Math.max(0.04, k.omur); // SRV12
+        } else if (k.tur === 3) { // SRV12
+          p.vx = Math.cos(a) * k.b; // SRV12
+          p.vy = Math.sin(a) * k.b; // SRV12
+        } else if (k.tur === 4) { // SRV12
+          var h4 = k.b & 4095; // SRV12
+          p.vx = Math.cos(a) * h4; // SRV12
+          p.vy = Math.sin(a) * h4; // SRV12
+          p.hp = (k.b >> 12) || 1; // SRV12
+          p.donus = 0; // SRV12
+        } else if (k.tur === 5) { // SRV12
+          p._fit = Math.max(0.1, k.b / 1000); // SRV12
+          p._gec = k.a / 1000; // SRV12
+          p._fr = Math.min(0.89, p._gec / p._fit * 0.9); // SRV12
+          p.pat = 0; // SRV12
+        } // SRV12
         K.dmermiler.set(k.kimlik, p); // SRV10
         if (typeof game !== 'undefined' && game.enemyProjectiles) game.enemyProjectiles.push(p); // SRV10
         K.dSay.gelen++; // SRV10
-        if (typeof game !== 'undefined' && typeof audio !== 'undefined') { // SRV10
-          var cx = game.camera ? game.camera.x : 0; // SRV10
-          var cy = game.camera ? game.camera.y : 0; // SRV10
-          if (p.x > cx - 80 && p.x < cx + game.W + 80 && p.y > cy - 80 && p.y < cy + game.H + 80) { // SRV10
-            if (typeof audio.hAtis === 'function') audio.hAtis(); // SRV10
-            else if (typeof audio.fire === 'function') audio.fire(); // SRV10
+        if (K.dSay.tur[k.tur] !== undefined) K.dSay.tur[k.tur]++; // SRV12
+        if (k.tur === 0) { // SRV12
+          if (typeof game !== 'undefined' && typeof audio !== 'undefined') { // SRV10
+            var cx = game.camera ? game.camera.x : 0; // SRV10
+            var cy = game.camera ? game.camera.y : 0; // SRV10
+            if (p.x > cx - 80 && p.x < cx + game.W + 80 && p.y > cy - 80 && p.y < cy + game.H + 80) { // SRV10
+              if (typeof audio.hAtis === 'function') audio.hAtis(); // SRV10
+              else if (typeof audio.fire === 'function') audio.fire(); // SRV10
+            } // SRV10
           } // SRV10
-        } // SRV10
+        } else if (k.tur === 2) { // SRV12
+          if (p._pf < 0.2) dSes("firlat", p.x, p.y); // SRV12
+        } else if (k.tur === 3) { // SRV12
+          dSes("buyu", p.x, p.y); // SRV12
+        } else if (k.tur === 4) { // SRV12
+          dSes("yuvarlan", p.x, p.y); // SRV12
+        } else if (k.tur === 5) { // SRV12
+          if (p._gec < 0.3) dSes("fitil", p.x, p.y); // SRV12
+        } // SRV12
       } // SRV10
     } catch (e) {} // SRV10
   }; // SRV10
@@ -1168,7 +1230,7 @@
       if (!p || !p.sunucu) return false; // SRV10
       var sk = p.sk; // SRV10
       var onceki = K.vurusKuyruk.get(sk) || 0; // SRV10
-      K.vurusKuyruk.set(sk, onceki + 1); // SRV10
+      K.vurusKuyruk.set(sk, onceki + 8); // SRV12
       K.dmermiler.delete(sk); // SRV10
       K.olenler.set(sk, performance.now()); // SRV10
       if (typeof game !== 'undefined' && game.enemyProjectiles) { // SRV10
@@ -1180,6 +1242,17 @@
     } catch (e) { return false; } // SRV10
   }; // SRV10
 
+  AG.dmermiCan = function (p) { // SRV12
+    try { // SRV12
+      if (!p || !p.sunucu) return false; // SRV12
+      var sk = p.sk; // SRV12
+      var onceki = K.vurusKuyruk.get(sk) || 0; // SRV12
+      K.vurusKuyruk.set(sk, onceki + 1); // SRV12
+      K.dSay.vurulan++; // SRV12
+      return true; // SRV12
+    } catch (e) { return false; } // SRV12
+  }; // SRV12
+
   var _eskiOlay = AG._olay; // SRV10
   AG._olay = function (e) { // SRV10
     try { // SRV10
@@ -1188,13 +1261,41 @@
       else if (e.tur === 6) kim = e.a; // SRV10
       if (kim && K.dmermiler.has(kim)) { // SRV10
         var m = K.dmermiler.get(kim); // SRV10
-        if (typeof game !== 'undefined' && game.enemyProjectiles) { // SRV10
-          var i = game.enemyProjectiles.indexOf(m); // SRV10
-          if (i >= 0) game.enemyProjectiles.splice(i, 1); // SRV10
-        } // SRV10
-        K.dmermiler.delete(kim); // SRV10
-        if (typeof spawnHitParticles === 'function') spawnHitParticles(m.x, m.y); // SRV10
-        K.dSay.biten++; // SRV10
+        if (e.tur === 2) { // SRV12
+          if (m.tur !== 2 && m.tur !== 5) { // SRV12
+            dSil(m); // SRV12
+            if (typeof spawnHitParticles === 'function') spawnHitParticles(m.x, m.y); // SRV12
+            if (m.tur === 4 && typeof atisTopUfala === 'function') atisTopUfala(m); // SRV12
+            K.dmermiler.delete(kim); // SRV12
+            K.dSay.biten++; // SRV12
+          } // SRV12
+        } else { // SRV12
+          var neden = e.b; // SRV12
+          if (neden === 4) { // SRV12
+            m.hp = 1; // SRV12
+            if (typeof spawnHitParticles === 'function') spawnHitParticles(m.x, m.y); // SRV12
+          } else if (neden === 3) { // SRV12
+            if (m.tur === 2 && typeof atisParabolGorsel === 'function') atisParabolGorsel(m); // SRV12
+            if (m.tur === 5 && typeof atisDinamitGorsel === 'function') atisDinamitGorsel(m); // SRV12
+            dSil(m); // SRV12
+            K.dmermiler.delete(kim); // SRV12
+            K.dSay.biten++; // SRV12
+          } else if (neden === 5) { // SRV12
+            if (m.tur === 4 && typeof atisTopUfala === 'function') atisTopUfala(m); // SRV12
+            if (m.tur === 5 && typeof atisSondu === 'function') atisSondu(m); // SRV12
+            if (m.tur === 3 && typeof atisParcacik === 'function') atisParcacik(m.x, m.y, 5, "#c4b5fd", 90, 0.3); // SRV12
+            dSil(m); // SRV12
+            K.dmermiler.delete(kim); // SRV12
+            K.dSay.biten++; // SRV12
+          } else { // SRV12
+            if (typeof spawnHitParticles === 'function') spawnHitParticles(m.x, m.y); // SRV12
+            if (m.tur === 4 && typeof atisTopUfala === 'function') atisTopUfala(m); // SRV12
+            if (m.tur === 5 && typeof atisSondu === 'function') atisSondu(m); // SRV12
+            dSil(m); // SRV12
+            K.dmermiler.delete(kim); // SRV12
+            K.dSay.biten++; // SRV12
+          } // SRV12
+        } // SRV12
       } // SRV10
     } catch (err) {} // SRV10
     if (typeof _eskiOlay === 'function') _eskiOlay(e); // SRV10
@@ -1242,17 +1343,60 @@
           if (v && (v.bayrak & 2)) g.isShooter = true; // SRV10
         } // SRV10
       }); // SRV10
+      var S = C.dunya.varsayilanSabitler(); // SRV12
       var sil = []; // SRV10
       K.dmermiler.forEach(function (p, sk) { // SRV10
         if (!game.enemyProjectiles || game.enemyProjectiles.indexOf(p) < 0) { sil.push(sk); return; } // SRV10
-        p.x += p.vx * dt; // SRV10
-        p.y += p.vy * dt; // SRV10
-        p.life -= dt; // SRV10
-        if (p.life <= 0 || (typeof collidesWalls === 'function' && collidesWalls(p.x, p.y, 4))) { // SRV10
-          var i = game.enemyProjectiles.indexOf(p); // SRV10
-          if (i >= 0) game.enemyProjectiles.splice(i, 1); // SRV10
-          sil.push(sk); // SRV10
-        } // SRV10
+        var tur = p.tur || 0; // SRV12
+        if (tur === 0) { // SRV12
+          p.x += p.vx * dt; // SRV10
+          p.y += p.vy * dt; // SRV10
+          p.life -= dt; // SRV10
+          if (p.life <= 0 || (typeof collidesWalls === 'function' && collidesWalls(p.x, p.y, 4))) { // SRV10
+            var i = game.enemyProjectiles.indexOf(p); // SRV10
+            if (i >= 0) game.enemyProjectiles.splice(i, 1); // SRV10
+            sil.push(sk); // SRV10
+          } // SRV10
+        } else if (tur === 2) { // SRV12
+          p._pf = Math.min(1, p._pf + dt / p.T); // SRV12
+          p.x += p.vx * dt; // SRV12
+          p.y += p.vy * dt; // SRV12
+          if (p._pf >= 1) { p.x = p._tx; p.y = p._ty; } // SRV12
+          p.life -= dt; // SRV12
+          if (p.life < -0.5) { // SRV12
+            if (typeof atisParabolGorsel === 'function') atisParabolGorsel(p); // SRV12
+            dSil(p); // SRV12
+            sil.push(sk); // SRV12
+          } // SRV12
+        } else if (tur === 3) { // SRV12
+          p.x += p.vx * dt; // SRV12
+          p.y += p.vy * dt; // SRV12
+          p.life -= dt; // SRV12
+          if (p.life < -0.6) { dSil(p); sil.push(sk); } // SRV12
+        } else if (tur === 4) { // SRV12
+          var hiz = Math.sqrt(p.vx * p.vx + p.vy * p.vy); // SRV12
+          p.donus += dt * hiz / S.topYaricap; // SRV12
+          var yar = S.topYaricap * S.topDuvarCarpan; // SRV12
+          var nx = p.x + p.vx * dt; // SRV12
+          if (typeof collidesWalls === 'function' && collidesWalls(nx, p.y, yar)) p.vx = -p.vx; // SRV12
+          else p.x = nx; // SRV12
+          var ny = p.y + p.vy * dt; // SRV12
+          if (typeof collidesWalls === 'function' && collidesWalls(p.x, ny, yar)) p.vy = -p.vy; // SRV12
+          else p.y = ny; // SRV12
+          p.life -= dt; // SRV12
+          if (p.life < -0.6) { dSil(p); sil.push(sk); } // SRV12
+        } else if (tur === 5) { // SRV12
+          p._gec += dt; // SRV12
+          p._fr = Math.min(0.89, p._gec / p._fit * 0.9); // SRV12
+          if (typeof totemKalkanIcinde === 'function' && totemKalkanIcinde(p.x, p.y)) { // SRV12
+            if (typeof atisSondu === 'function') atisSondu(p); // SRV12
+            AG.dmermiVur(p); // SRV12
+            sil.push(sk); // SRV12
+          } else { // SRV12
+            p.life -= dt; // SRV12
+            if (p.life < -0.6) { dSil(p); sil.push(sk); } // SRV12
+          } // SRV12
+        } // SRV12
       }); // SRV10
       for (var s = 0; s < sil.length; s++) K.dmermiler.delete(sil[s]); // SRV10
     } catch (e) {} // SRV10
@@ -1261,6 +1405,12 @@
   AG.dmermiIstatistik = function () { // SRV10
     var kimlikler = []; // SRV10
     K.dmermiler.forEach(function (v, k) { kimlikler.push(k); }); // SRV10
+    var turler = { 0: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; // SRV12
+    K.dmermiler.forEach(function (v) { // SRV12
+      var t = v.tur || 0; // SRV12
+      if (turler[t] !== undefined) turler[t]++; // SRV12
+    }); // SRV12
+    var gelenTur = { 0: K.dSay.tur[0], 2: K.dSay.tur[2], 3: K.dSay.tur[3], 4: K.dSay.tur[4], 5: K.dSay.tur[5] }; // SRV12
     return { // SRV10
       sayi: K.dmermiler.size, // SRV10
       gelen: K.dSay.gelen, // SRV10
@@ -1268,7 +1418,9 @@
       vurulan: K.dSay.vurulan, // SRV10
       gorusW: K.gorusW, // SRV10
       gorusH: K.gorusH, // SRV10
-      kimlikler: kimlikler // SRV10
+      kimlikler: kimlikler, // SRV10
+      turler: turler, // SRV12
+      gelenTur: gelenTur // SRV12
     }; // SRV10
   }; // SRV10
 })(); // SRV10

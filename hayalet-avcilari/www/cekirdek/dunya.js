@@ -76,6 +76,42 @@
       dmermiTavan: 96,          // SRV10: sunucu koruması, en fazla düşman mermisi
       gorusW: 960,              // SRV10: GORUS gelene dek varsayılan görüş genişliği
       gorusH: 540,              // SRV10: GORUS gelene dek varsayılan görüş yüksekliği
+      atEsikParabol: 3,         // SRV12: parabol atış eşiği (game.js DENGE.atis)
+      atEsikBuyu: 5,            // SRV12: büyü atış eşiği (game.js DENGE.atis)
+      atEsikTop: 7,             // SRV12: yuvarlanan top eşiği (game.js DENGE.atis)
+      atEsikDinamit: 9,         // SRV12: dinamitçi eşiği (game.js DENGE.atis)
+      atDinamitciYuzde: 15,     // SRV12: dinamitçi yüzdesi (game.js DENGE.atis)
+      atTavanParabol: 6,        // SRV12: eşzamanlı parabol tavanı (hayalet-atis.js)
+      atTavanBuyu: 10,          // SRV12: eşzamanlı büyü tavanı (hayalet-atis.js)
+      atTavanTop: 5,            // SRV12: eşzamanlı top tavanı (hayalet-atis.js)
+      atTavanDinamit: 6,        // SRV12: eşzamanlı dinamit tavanı (hayalet-atis.js)
+      atisDoluBekle: 0.6,       // SRV12: tavan dolu bekleme sn (hayalet-atis.js)
+      parabolUcus: 1.25,        // SRV12: parabol uçuş süresi sn (hayalet-atis.js)
+      parabolMin: 110,          // SRV12: parabol en kısa mesafe px (hayalet-atis.js)
+      parabolMax: 560,          // SRV12: parabol en uzun mesafe px (hayalet-atis.js)
+      parabolYaricap: 40,       // SRV12: parabol patlama yarıçapı px (hayalet-atis.js)
+      parabolKenar: 24,         // SRV12: parabol hedef kenar payı px (hayalet-atis.js)
+      buyuHiz: 150,             // SRV12: büyü hızı px/sn (hayalet-atis.js)
+      buyuOmur: 2.5,            // SRV12: büyü ömrü sn (hayalet-atis.js)
+      buyuDonus: 1.5,           // SRV12: büyü dönüş hızı rad/sn (hayalet-atis.js)
+      buyuYaricap: 9,           // SRV12: büyü temas yarıçapı px (hayalet-atis.js)
+      topHiz: 175,              // SRV12: top hızı px/sn (hayalet-atis.js)
+      topOmur: 7,               // SRV12: top ömrü sn (hayalet-atis.js)
+      topSeke: 2,               // SRV12: top sekme sayısı (hayalet-atis.js)
+      topYaricap: 12,           // SRV12: top yarıçapı px (hayalet-atis.js)
+      topCan: 2,                // SRV12: top canı (hayalet-atis.js)
+      topAltAdim: 6,            // SRV12: top alt adım px (hayalet-atis.js)
+      topKenar: 8,              // SRV12: top duvar kenar payı px (hayalet-atis.js)
+      topDuvarCarpan: 0.6,      // SRV12: top duvar yarıçap çarpanı (hayalet-atis.js)
+      topTemasCarpan: 0.8,      // SRV12: top temas yarıçap çarpanı (hayalet-atis.js)
+      dinFitil: 1.8,            // SRV12: dinamit fitil süresi sn (hayalet-atis.js)
+      dinYaricap: 70,           // SRV12: dinamit patlama yarıçapı px (hayalet-atis.js)
+      dinBekle: 4.5,            // SRV12: dinamit bekleme sn (hayalet-atis.js)
+      dinHayaletHasar: 3,       // SRV12: dinamit hayalet hasarı (hayalet-atis.js)
+      dinIlkAlt: 1.2,           // SRV12: dinamit ilk alt gecikme sn (hayalet-atis.js)
+      dinIlkAralikMs: 2400,     // SRV12: dinamit ilk aralık ms (hayalet-atis.js)
+      dinDoluBekle: 0.8,        // SRV12: dinamit tavan dolu bekleme sn (hayalet-atis.js)
+      dmermiYenile: 0.2,        // SRV12: ağ yenileme aralığı sn (hayalet-atis.js)
       // ağ
       girdiKuyrukEnFazla: 8,
       girdiTekrarEnFazla: 6,    // girdi gelmezse son girdi en çok bu kadar tick tekrarlanır, sonra oyuncu durur
@@ -210,7 +246,7 @@
       tick: 0, sure: 0, sonKimlik: 0, dogumSayac: 0, izgara: null, yalnizHareket: false,
       oyun: false, dogumAcik: false, hayaletAcik: false, yol: null, // SRV8: OYUN kipi (hayalet + mermi + temas kararı sunucuda)
       oyuncular: [], hayaletler: [], mermiler: [], olaylar: [],
-      dmermiler: [], dmermiYeni: [] // SRV10: yaşayan ve bu adımda doğan düşman mermileri
+      dmermiler: [], dmermiYeni: [], dmYenileSayac: 0 // SRV12: yaşayan, doğan ve yenileme sayacı
     };
     turet(d);
     return d;
@@ -542,11 +578,15 @@
     } // SRV10
     var id = kimlikAl(d);
     if (!id) return;
+    var atisTur = atici ? atisTurSec(s, id) : 0; // SRV12
+    var dinamitci = !atici && dinamitciMi(s, id); // SRV12
+    var dinBekle = dinamitci ? d.sure + s.dinIlkAlt + (atisHash(id, s.bolum, 3) % s.dinIlkAralikMs) / 1000 : 0; // SRV12
     d.hayaletler.push({
       id: id, x: x, y: y, r: s.hayaletYaricap,
       hp: hp, maxHp: maxHp,
       hiz: speed, gezAci: 0, gezBitis: 0,
-      atici: atici, atisSonraki: atisSonraki // SRV10
+      atici: atici, atisSonraki: atisSonraki, // SRV10
+      atisTur: atisTur, dinamitci: dinamitci, dinBekle: dinBekle, dinId: 0 // SRV12
     });
   }
 
@@ -612,20 +652,263 @@
     return true;
   }
 
+  // SRV12: düşman mermisi tür adımı; true = sil (diziden çağıran çıkarır)
+  function dmAdimTur(d, m, dt) { // SRV12
+    var s = d.s; // SRV12
+    var t = m.tur; // SRV12
+    if (t === 2) { // SRV12
+      m.t += dt; // SRV12
+      var u = m.t / m.T; if (u > 1) u = 1; // SRV12
+      m.x = m.sx + (m.tx - m.sx) * u; // SRV12
+      m.y = m.sy + (m.ty - m.sy) * u; // SRV12
+      m.omur = m.T - m.t; if (m.omur < 0) m.omur = 0; // SRV12
+      if (u < 1) return false; // SRV12
+      olay(d, 6, m.id, 3); // SRV12
+      dmAlanHasar(d, m.tx, m.ty, s.parabolYaricap, m.id); // SRV12
+      return true; // SRV12
+    } // SRV12
+    if (t === 3) { // SRV12
+      m.omur -= dt; // SRV12
+      var hs = hedefler(d); // SRV12
+      var h = null, en = Infinity; // SRV12
+      for (var i = 0; i < hs.length; i++) { // SRV12
+        var q = hs[i]; // SRV12
+        var ddx = q.x - m.x, ddy = q.y - m.y; // SRV12
+        var dd = ddx * ddx + ddy * ddy; // SRV12
+        if (dd < en) { en = dd; h = q; } // SRV12
+      } // SRV12
+      if (h) { // SRV12
+        var hedefA = Math.atan2(h.y - m.y, h.x - m.x); // SRV12
+        var mevcutA = Math.atan2(m.vy, m.vx); // SRV12
+        var fark = hedefA - mevcutA; // SRV12
+        while (fark > Math.PI) fark -= Math.PI * 2; // SRV12
+        while (fark < -Math.PI) fark += Math.PI * 2; // SRV12
+        var lim = s.buyuDonus * dt; // SRV12
+        if (fark > lim) fark = lim; else if (fark < -lim) fark = -lim; // SRV12
+        var a = mevcutA + fark; // SRV12
+        m.vx = Math.cos(a) * s.buyuHiz; // SRV12
+        m.vy = Math.sin(a) * s.buyuHiz; // SRV12
+      } // SRV12
+      m.x += m.vx * dt; // SRV12
+      m.y += m.vy * dt; // SRV12
+      if (m.omur <= 0 || izgaraDolu(d.izgara, m.x, m.y, 4)) { olay(d, 6, m.id, 5); return true; } // SRV12
+      var ps = d.oyuncular; // SRV12
+      for (var j = 0; j < ps.length; j++) { // SRV12
+        var p = ps[j]; // SRV12
+        if (p.olu || p.seyirci || p.gorunmez || p.hasarsiz || p.dokunulmaz > 0) continue; // SRV12
+        var ex = p.x - m.x, ey = p.y - m.y; // SRV12
+        var rr = p.r + s.buyuYaricap; // SRV12
+        if (ex * ex + ey * ey < rr * rr) { // SRV12
+          p.dokunulmaz = s.dokunulmazSn; // SRV12
+          olay(d, 2, p.id, m.id); // SRV12
+          return true; // SRV12
+        } // SRV12
+      } // SRV12
+      return false; // SRV12
+    } // SRV12
+    if (t === 4) { // SRV12
+      m.omur -= dt; // SRV12
+      var n = Math.ceil(s.topHiz * dt / s.topAltAdim); if (n < 1) n = 1; // SRV12
+      var rr2 = s.topYaricap * s.topDuvarCarpan - 4; // SRV12
+      for (var k = 0; k < n; k++) { // SRV12
+        var nx = m.x + m.vx * dt / n; // SRV12
+        var ny = m.y + m.vy * dt / n; // SRV12
+        var vurdu = false; // SRV12
+        if (nx < s.topKenar || nx > s.dunyaW - s.topKenar || izgaraDolu(d.izgara, nx + (m.vx > 0 ? rr2 : -rr2), m.y, 4)) { m.vx = -m.vx; vurdu = true; } else m.x = nx; // SRV12
+        if (ny < s.topKenar || ny > s.dunyaH - s.topKenar || izgaraDolu(d.izgara, m.x, ny + (m.vy > 0 ? rr2 : -rr2), 4)) { m.vy = -m.vy; vurdu = true; } else m.y = ny; // SRV12
+        if (vurdu) { // SRV12
+          m.seke++; // SRV12
+          if (m.seke > s.topSeke) { olay(d, 6, m.id, 5); return true; } // SRV12
+          m.yeniden = true; // SRV12
+          break; // SRV12
+        } // SRV12
+      } // SRV12
+      if (m.omur <= 0) { olay(d, 6, m.id, 5); return true; } // SRV12
+      var ps2 = d.oyuncular; // SRV12
+      for (var j2 = 0; j2 < ps2.length; j2++) { // SRV12
+        var p2 = ps2[j2]; // SRV12
+        if (p2.olu || p2.seyirci || p2.gorunmez || p2.hasarsiz || p2.dokunulmaz > 0) continue; // SRV12
+        var ex2 = p2.x - m.x, ey2 = p2.y - m.y; // SRV12
+        var rr3 = p2.r + s.topYaricap * s.topTemasCarpan; // SRV12
+        if (ex2 * ex2 + ey2 * ey2 < rr3 * rr3) { // SRV12
+          p2.dokunulmaz = s.dokunulmazSn; // SRV12
+          olay(d, 2, p2.id, m.id); // SRV12
+          return true; // SRV12
+        } // SRV12
+      } // SRV12
+      return false; // SRV12
+    } // SRV12
+    if (t === 5) { // SRV12
+      m.t += dt; // SRV12
+      m.omur = s.dinFitil - m.t; if (m.omur < 0) m.omur = 0; // SRV12
+      if (m.t >= s.dinFitil) { dmPatlat(d, m, 0); return true; } // SRV12
+      return false; // SRV12
+    } // SRV12
+    return true; // SRV12
+  } // SRV12
+
+  // SRV12: düşman mermisini ağ kaydına çevirir
+  function dmermiKayit(d, m) { // SRV12
+    var s = d.s; // SRV12
+    var a, b, omur; // SRV12
+    if (m.tur === 2) { // SRV12
+      a = m.tx; b = m.ty; omur = m.T - m.t; if (omur < 0.04) omur = 0.04; // SRV12
+    } else if (m.tur === 3) { // SRV12
+      var t3 = Math.atan2(m.vy, m.vx) / (Math.PI * 2); // SRV12
+      t3 -= Math.floor(t3); // SRV12
+      a = Math.round(t3 * 65536) & 0xffff; // SRV12
+      b = m.hiz; omur = m.omur; // SRV12
+    } else if (m.tur === 4) { // SRV12
+      var t4 = Math.atan2(m.vy, m.vx) / (Math.PI * 2); // SRV12
+      t4 -= Math.floor(t4); // SRV12
+      a = Math.round(t4 * 65536) & 0xffff; // SRV12
+      b = m.hiz + 4096 * m.hp; omur = m.omur; // SRV12
+    } else if (m.tur === 5) { // SRV12
+      a = Math.round(m.t * 1000); // SRV12
+      b = Math.round(s.dinFitil * 1000); // SRV12
+      omur = s.dinFitil - m.t; if (omur < 0.04) omur = 0.04; // SRV12
+    } else { // SRV12
+      a = m.aci; b = m.hiz; omur = m.omur; // SRV12
+    } // SRV12
+    return { kimlik: m.id, tur: m.tur, sahip: m.sahip, x: m.x, y: m.y, a: a, b: b, omur: omur }; // SRV12
+  } // SRV12
+
   // SRV10: oyuncunun vurduğu düşman mermisini siler
-  function dmermiVur(d, oyuncuId, kimlik) {
-    if (!d.oyun) return false;
-    var p = oyuncuBul(d, oyuncuId);
-    if (!p) return false;
-    for (var i = 0; i < d.dmermiler.length; i++) {
-      if (d.dmermiler[i].id === kimlik) {
-        d.dmermiler.splice(i, 1);
-        olay(d, 6, kimlik, 2);
-        return true;
-      }
-    }
-    return false;
-  }
+  function dmermiVur(d, oyuncuId, kimlik, hasar) { // SRV12
+    if (!d.oyun) return false; // SRV10
+    var p = oyuncuBul(d, oyuncuId); // SRV10
+    if (!p) return false; // SRV10
+    var m = dmBul(d, kimlik); // SRV12
+    if (!m) return false; // SRV12
+    var yokEt = !(hasar < 8); // SRV12
+    if (m.tur === 4 && !yokEt) { // SRV12
+      m.hp -= 1; // SRV12
+      if (m.hp > 0) { olay(d, 6, kimlik, 4); return true; } // SRV12
+    } // SRV12
+    if (m.tur === 5 && !yokEt) { // SRV12
+      var i5 = d.dmermiler.indexOf(m); // SRV12
+      if (i5 >= 0) d.dmermiler.splice(i5, 1); // SRV12
+      dmPatlat(d, m, oyuncuId); // SRV12
+      return true; // SRV12
+    } // SRV12
+    var i = d.dmermiler.indexOf(m); // SRV12
+    if (i >= 0) d.dmermiler.splice(i, 1); // SRV12
+    olay(d, 6, kimlik, 2); // SRV12
+    return true; // SRV12
+  } // SRV12
+  // SRV12: atış türleri (parabol, büyü, top, dinamit) yardımcıları
+  function atisHash(id, bolum, tuz) { // SRV12
+    var h = (Math.imul((id | 0) + 0x9e3779b9, 374761393) + Math.imul((bolum | 0) + (tuz | 0) * 977, 668265263)) | 0; // SRV12
+    h = Math.imul(h ^ (h >>> 13), 1274126177); // SRV12
+    return (h ^ (h >>> 16)) >>> 0; // SRV12
+  } // SRV12
+  function atisTurSec(s, id) { // SRV12
+    var liste = [0]; // SRV12
+    if (s.bolum >= s.atEsikParabol) liste.push(2); // SRV12
+    if (s.bolum >= s.atEsikBuyu) liste.push(3); // SRV12
+    if (s.bolum >= s.atEsikTop) liste.push(4); // SRV12
+    return liste[atisHash(id, s.bolum, 1) % liste.length]; // SRV12
+  } // SRV12
+  function dinamitciMi(s, id) { // SRV12
+    return s.bolum >= s.atEsikDinamit && atisHash(id, s.bolum, 2) % 100 < s.atDinamitciYuzde; // SRV12
+  } // SRV12
+  function dmSay(d, tur) { // SRV12
+    var n = 0, i; // SRV12
+    for (i = 0; i < d.dmermiler.length; i++) if (d.dmermiler[i].tur === tur) n++; // SRV12
+    return n; // SRV12
+  } // SRV12
+  function dmBul(d, id) { // SRV12
+    var i; // SRV12
+    for (i = 0; i < d.dmermiler.length; i++) if (d.dmermiler[i].id === id) return d.dmermiler[i]; // SRV12
+    return null; // SRV12
+  } // SRV12
+  function dmAlanHasar(d, x, y, r, mermiId) { // SRV12
+    var ps = d.oyuncular, s = d.s, i, p, dx, dy; // SRV12
+    for (i = 0; i < ps.length; i++) { // SRV12
+      p = ps[i]; // SRV12
+      if (p.olu || p.seyirci || p.gorunmez || p.hasarsiz || p.dokunulmaz > 0) continue; // SRV12
+      dx = p.x - x; dy = p.y - y; // SRV12
+      if (dx * dx + dy * dy < r * r) { // SRV12
+        p.dokunulmaz = s.dokunulmazSn; // SRV12
+        olay(d, 2, p.id, mermiId); // SRV12
+      } // SRV12
+    } // SRV12
+  } // SRV12
+  function dmPatlat(d, m, vuranId) { // SRV12
+    var s = d.s, gs = d.hayaletler, i, g, dx, dy; // SRV12
+    olay(d, 6, m.id, 3); // SRV12
+    for (i = 0; i < gs.length; i++) { // SRV12
+      if (gs[i].id === m.sahip) { gs[i].dinBekle = d.sure + s.dinBekle; break; } // SRV12
+    } // SRV12
+    dmAlanHasar(d, m.x, m.y, s.dinYaricap, m.id); // SRV12
+    if (vuranId) { // SRV12
+      for (i = gs.length - 1; i >= 0; i--) { // SRV12
+        g = gs[i]; // SRV12
+        dx = g.x - m.x; dy = g.y - m.y; // SRV12
+        if (Math.sqrt(dx * dx + dy * dy) < s.dinYaricap + g.r * 0.5) { // SRV12
+          g.hp -= s.dinHayaletHasar; // SRV12
+          if (g.hp <= 0) { // SRV12
+            olay(d, 1, g.id, vuranId); // SRV12
+            gs.splice(i, 1); // SRV12
+          } else { // SRV12
+            olay(d, 5, g.id, vuranId); // SRV12
+          } // SRV12
+        } // SRV12
+      } // SRV12
+    } // SRV12
+  } // SRV12
+  function dmAt(d, g, hedefP, tur, dxf, dyf, df) { // SRV12
+    var s = d.s, tavan, id, ux, uy, mm, tx, ty, aci, a, m; // SRV12
+    if (tur === 2) tavan = s.atTavanParabol; // SRV12
+    else if (tur === 3) tavan = s.atTavanBuyu; // SRV12
+    else if (tur === 4) tavan = s.atTavanTop; // SRV12
+    else return false; // SRV12
+    if (dmSay(d, tur) >= tavan) return false; // SRV12
+    if (d.dmermiler.length >= s.dmermiTavan) return false; // SRV12
+    id = kimlikAl(d); // SRV12
+    if (!id) return false; // SRV12
+    ux = dxf / df; uy = dyf / df; // SRV12
+    if (tur === 2) { // SRV12
+      mm = df; // SRV12
+      if (mm < s.parabolMin) mm = s.parabolMin; // SRV12
+      if (mm > s.parabolMax) mm = s.parabolMax; // SRV12
+      tx = Math.round(g.x + ux * mm); // SRV12
+      if (tx < s.parabolKenar) tx = s.parabolKenar; // SRV12
+      if (tx > s.dunyaW - s.parabolKenar) tx = s.dunyaW - s.parabolKenar; // SRV12
+      ty = Math.round(g.y + uy * mm); // SRV12
+      if (ty < s.parabolKenar) ty = s.parabolKenar; // SRV12
+      if (ty > s.dunyaH - s.parabolKenar) ty = s.dunyaH - s.parabolKenar; // SRV12
+      m = { id: id, tur: 2, sahip: g.id, x: g.x, y: g.y, sx: g.x, sy: g.y, tx: tx, ty: ty, t: 0, T: s.parabolUcus, vx: (tx - g.x) / s.parabolUcus, vy: (ty - g.y) / s.parabolUcus, aci: 0, hiz: 0, omur: s.parabolUcus }; // SRV12
+    } else if (tur === 3) { // SRV12
+      aci = Math.round(Math.atan2(dyf, dxf) / (2 * Math.PI) * 65536) & 0xffff; // SRV12
+      a = aci / 65536 * 2 * Math.PI; // SRV12
+      m = { id: id, tur: 3, sahip: g.id, x: g.x, y: g.y, vx: Math.cos(a) * s.buyuHiz, vy: Math.sin(a) * s.buyuHiz, aci: aci, hiz: s.buyuHiz, omur: s.buyuOmur }; // SRV12
+    } else { // SRV12
+      aci = Math.round(Math.atan2(dyf, dxf) / (2 * Math.PI) * 65536) & 0xffff; // SRV12
+      a = aci / 65536 * 2 * Math.PI; // SRV12
+      m = { id: id, tur: 4, sahip: g.id, x: g.x, y: g.y, vx: Math.cos(a) * s.topHiz, vy: Math.sin(a) * s.topHiz, aci: aci, hiz: s.topHiz, omur: s.topOmur, hp: s.topCan, seke: 0, yeniden: false }; // SRV12
+    } // SRV12
+    d.dmermiler.push(m); // SRV12
+    d.dmermiYeni.push(m); // SRV12
+    return true; // SRV12
+  } // SRV12
+  function dmDinamitBirak(d, g, hedefP) { // SRV12
+    var s = d.s, dx, dy, ekranda, id, m; // SRV12
+    if (!(g.hp > 0) || g.dinBekle > d.sure) return; // SRV12
+    if (g.dinId && dmBul(d, g.dinId)) return; // SRV12
+    dx = hedefP.x - g.x; dy = hedefP.y - g.y; // SRV12
+    ekranda = Math.abs(dx) < hedefP.gorusW / 2 + s.atisEkranPay && Math.abs(dy) < hedefP.gorusH / 2 + s.atisEkranPay; // SRV12
+    if (!ekranda || Math.sqrt(dx * dx + dy * dy) > s.atisMenzil) { g.dinBekle = d.sure + s.atisBekle; return; } // SRV12
+    if (dmSay(d, 5) >= s.atTavanDinamit || d.dmermiler.length >= s.dmermiTavan) { g.dinBekle = d.sure + s.dinDoluBekle; return; } // SRV12
+    id = kimlikAl(d); // SRV12
+    if (!id) return; // SRV12
+    m = { id: id, tur: 5, sahip: g.id, x: g.x, y: g.y, vx: 0, vy: 0, aci: 0, hiz: 0, t: 0, omur: s.dinFitil }; // SRV12
+    d.dmermiler.push(m); // SRV12
+    d.dmermiYeni.push(m); // SRV12
+    g.dinId = id; // SRV12
+    g.dinBekle = d.sure + s.dinBekle + s.dinFitil; // SRV12
+  } // SRV12
+
   function adimOyun(d, dt) {
     var s = d.s;
     var ps = d.oyuncular;
@@ -691,27 +974,35 @@
         var df = Math.sqrt(dxf * dxf + dyf * dyf) || 1; // SRV10
         var ekranda = Math.abs(dxf) < hedefP.gorusW / 2 + s.atisEkranPay && Math.abs(dyf) < hedefP.gorusH / 2 + s.atisEkranPay; // SRV10
         if (ekranda && df < s.atisMenzil) { // SRV10
-          var yeniId = 0; // SRV10
-          if (d.dmermiler.length < s.dmermiTavan) yeniId = kimlikAl(d); // SRV10
-          if (yeniId !== 0) { // SRV10
-            var aciF = Math.atan2(dyf, dxf) / (2 * Math.PI); // SRV10
-            aciF = aciF - Math.floor(aciF); // SRV10
-            var aci = Math.round(aciF * 65536) & 0xffff; // SRV10
-            var aa = aci / 65536 * 2 * Math.PI; // SRV10
-            var dm = { id: yeniId, tur: 0, sahip: g.id, x: g.x, y: g.y, vx: Math.cos(aa) * s.dmermiHiz, vy: Math.sin(aa) * s.dmermiHiz, aci: aci, hiz: s.dmermiHiz, omur: s.dmermiOmur }; // SRV10
-            d.dmermiler.push(dm); // SRV10
-            d.dmermiYeni.push(dm); // SRV10
-          } // SRV10
-          g.atisSonraki = d.sure + s.atisAralik; // SRV10
+          var atTur = g.atisTur || 0; // SRV12
+          if (atTur === 0) { // SRV12
+            var yeniId = 0; // SRV10
+            if (d.dmermiler.length < s.dmermiTavan) yeniId = kimlikAl(d); // SRV10
+            if (yeniId !== 0) { // SRV10
+              var aciF = Math.atan2(dyf, dxf) / (2 * Math.PI); // SRV10
+              aciF = aciF - Math.floor(aciF); // SRV10
+              var aci = Math.round(aciF * 65536) & 0xffff; // SRV10
+              var aa = aci / 65536 * 2 * Math.PI; // SRV10
+              var dm = { id: yeniId, tur: 0, sahip: g.id, x: g.x, y: g.y, vx: Math.cos(aa) * s.dmermiHiz, vy: Math.sin(aa) * s.dmermiHiz, aci: aci, hiz: s.dmermiHiz, omur: s.dmermiOmur }; // SRV10
+              d.dmermiler.push(dm); // SRV10
+              d.dmermiYeni.push(dm); // SRV10
+            } // SRV10
+            g.atisSonraki = d.sure + s.atisAralik; // SRV10
+          } else { // SRV12
+            var oldu = dmAt(d, g, hedefP, atTur, dxf, dyf, df); // SRV12
+            g.atisSonraki = d.sure + (oldu ? s.atisAralik : s.atisDoluBekle); // SRV12
+          } // SRV12
         } else { // SRV10
           g.atisSonraki = d.sure + s.atisBekle; // SRV10
         } // SRV10
       } // SRV10
+      if (!g.atici && g.dinamitci && hedefP) dmDinamitBirak(d, g, hedefP); // SRV12
     }
 
     var dms = d.dmermiler; // SRV10
     for (i = dms.length - 1; i >= 0; i--) { // SRV10
       var dm2 = dms[i]; // SRV10
+      if (dm2.tur) { if (dmAdimTur(d, dm2, dt)) dms.splice(i, 1); continue; } // SRV12
       var dn = Math.ceil(dm2.hiz * dt / 8); // SRV10
       if (dn < 1) dn = 1; // SRV10
       var dax = dm2.vx * dt / dn; // SRV10
@@ -741,6 +1032,15 @@
       } // SRV10
       if (dvurulan) continue; // SRV10
     } // SRV10
+
+    d.dmYenileSayac -= dt; // SRV12
+    var dyenile = d.dmYenileSayac <= 0; // SRV12
+    if (dyenile) d.dmYenileSayac = s.dmermiYenile; // SRV12
+    for (i = 0; i < d.dmermiler.length; i++) { // SRV12
+      var dm3 = d.dmermiler[i]; // SRV12
+      if ((dm3.tur === 3 || dm3.tur === 4) && (dyenile || dm3.yeniden) && d.dmermiYeni.indexOf(dm3) < 0) d.dmermiYeni.push(dm3); // SRV12
+      if (dm3.tur === 4) dm3.yeniden = false; // SRV12
+    } // SRV12
 
     var ms = d.mermiler;
     for (i = ms.length - 1; i >= 0; i--) {
@@ -837,7 +1137,7 @@
     u32(d.mermiler.length);
     for (i = 0; i < d.mermiler.length; i++) { var b = d.mermiler[i]; u32(b.id); f64(b.x); f64(b.y); f64(b.omur); u32(b.sahip); }
     u32(d.dmermiler.length); // SRV10
-    for (i = 0; i < d.dmermiler.length; i++) { var dm = d.dmermiler[i]; u32(dm.id); f64(dm.x); f64(dm.y); f64(dm.omur); } // SRV10
+    for (i = 0; i < d.dmermiler.length; i++) { var dm = d.dmermiler[i]; u32(dm.id); f64(dm.x); f64(dm.y); f64(dm.omur); u32(dm.tur || 0); f64(dm.vx); f64(dm.vy); } // SRV12
     return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
   }
 
@@ -848,6 +1148,7 @@
     olustur: olustur, oyuncuEkle: oyuncuEkle, oyuncuCikar: oyuncuCikar, oyuncuBul: oyuncuBul,
     adim: adim, varliklar: varliklar, ozet: ozet,
     oyunAyarla: oyunAyarla, mermiEkle: mermiEkle, hayaletHasar: hayaletHasar,
-    gorusAyarla: gorusAyarla, dmermiVur: dmermiVur // SRV10
+    gorusAyarla: gorusAyarla, dmermiVur: dmermiVur, // SRV10
+    atisHash: atisHash, atisTurSec: atisTurSec, dinamitciMi: dinamitciMi, dmermiKayit: dmermiKayit // SRV12
   };
 });

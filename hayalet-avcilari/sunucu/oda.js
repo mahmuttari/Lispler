@@ -218,7 +218,7 @@ Oda.prototype._vurusAl = function (o, id, liste) {
     if (o.vurusSay >= 240) { this.istatistik.reddedilenVurus++; continue; }
     o.vurusSay++;
     if (Dunya.hayaletHasar(this.dunya, id, v.kimlik, v.hasar)) this.istatistik.vurus++; // SRV10
-    else if (Dunya.dmermiVur(this.dunya, id, v.kimlik)) this.istatistik.vurus++; // SRV10
+    else if (Dunya.dmermiVur(this.dunya, id, v.kimlik, v.hasar)) this.istatistik.vurus++; // SRV12
     else this.istatistik.reddedilenVurus++; // SRV10
   }
   this._olaylariBosalt();
@@ -242,7 +242,7 @@ Oda.prototype._dmermiGonder = function (liste, hedefKimlik) { // SRV10
   var kayitlar = []; // SRV10
   for (var i = 0; i < liste.length; i++) { // SRV10
     var m = liste[i]; // SRV10
-    kayitlar.push({ kimlik: m.id, tur: m.tur, sahip: m.sahip, x: m.x, y: m.y, a: m.aci, b: m.hiz, omur: m.omur }); // SRV10
+    kayitlar.push(Dunya.dmermiKayit(this.dunya, m)); // SRV12
   } // SRV10
   for (var j = 0; j < kayitlar.length; j += 32) { // SRV10
     var dilim = kayitlar.slice(j, j + 32); // SRV10

@@ -99,7 +99,7 @@
     return a;
   }
 
-  function hareket(Y, g, tx, ty, hedefVar, hiz, dt, sure) {
+  function hareket(Y, g, tx, ty, hedefVar, hiz, dt, sure, itmeAktif) { // SRV13
     var r = g.r;
     if (g._suzul) {
       g._suzul.t += dt;
@@ -164,9 +164,9 @@
     if (g._sikisBasX === undefined) {
       g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisSay = 0;
     }
-    if (dolu(Y.iz, g.x, g.y)) {
+    if (!itmeAktif && dolu(Y.iz, g.x, g.y)) { // SRV13
       g._suzul = { t: 0 };
-    } else if (hedefVar && hiz > 0 && Math.hypot(tx - g.x, ty - g.y) > r + 30) {
+    } else if (!itmeAktif && hedefVar && hiz > 0 && Math.hypot(tx - g.x, ty - g.y) > r + 30) { // SRV13
       g._sikisSay += dt;
       if (Math.hypot(g.x - g._sikisBasX, g.y - g._sikisBasY) > Math.min(16, hiz * 0.6)) {
         g._sikisBasX = g.x; g._sikisBasY = g.y; g._sikisSay = 0;

@@ -185,9 +185,12 @@
       } else if (t === P.TUR.DMERMI) { // SRV10
         var dm = P.dmermiOku(u); // SRV10
         if (dm && typeof AG._dmermi === 'function') AG._dmermi(dm); // SRV10
-      } else if (t === P.TUR.OYUN_DURUM) {
-        var od = P.oyunDurumOku(u);
-        if (od && typeof AG._oyunDurum === 'function') AG._oyunDurum(od);
+      } else if (t === P.TUR.OYUN_DURUM) { // SRV13
+        var od = P.oyunDurumOku(u); // SRV13
+        if (od && typeof AG._oyunDurum === 'function') AG._oyunDurum(od); // SRV13
+      } else if (t === P.TUR.YOL_SAYAC) { // SRV13
+        var ys = P.yolSayacOku(u); // SRV13
+        if (ys && typeof AG._yolSayac === 'function') AG._yolSayac(ys); // SRV13
       } else if (t === P.TUR.RED) {
         AG.istatistik.red++;
         var kod = u[1];
@@ -822,11 +825,16 @@
   K.atesSira = 0;
   K.hSay = { olum: 0, hasar: 0, vurusGiden: 0, atesGiden: 0, uzakVurus: 0, sonOlumMs: 0, sonAtesMs: 0 };
 
-  function klasik() {
-    if (typeof game === 'undefined') return false;
-    if (typeof yolculukAcik === 'function' && yolculukAcik()) return false;
-    return !game.dunyaTuru;
-  }
+  function klasik() { // SRV13
+    if (typeof game === 'undefined') return false; // SRV13
+    if (typeof yolculukAcik === 'function' && yolculukAcik()) return false; // SRV13
+    return !game.dunyaTuru; // SRV13
+  } // SRV13
+
+  function sunucuKipi() { // SRV13
+    if (klasik()) return true; // SRV13
+    return !!(typeof yolculukAcik === 'function' && yolculukAcik() && game._yolculukDuzen && game.bolgeKota && game.yuvalar); // SRV13
+  } // SRV13
 
   function temizle() {
     if (K.hayaletler.size > 0 && typeof game !== 'undefined' && game.ghosts) {
@@ -836,9 +844,10 @@
     K.vurusKuyruk.clear();
   }
 
-  AG.hayaletKipi = function () {
-    return AG.bagliMi() && AG.hos && AG.hos.kip === 2 && klasik();
-  };
+  AG.hayaletKipi = function () { // SRV13
+    return AG.bagliMi() && AG.hos && AG.hos.kip === 2 && sunucuKipi(); // SRV13
+  }; // SRV13
+  AG.sunucuKipi = sunucuKipi; // SRV13: sınamalar ve HUD için
 
   AG.hayaletEtkin = function () {
     return AG.bagliMi() && AG.hos && AG.hos.kip === 2 && (K.oyunDurum.bayrak & 2) !== 0;
@@ -971,7 +980,7 @@
     if (online.mode === 'host') {
       var esit = K.haritaKimlik !== 0 && K.haritaKimlik === K.sunucuHaritaKimlik;
       var dogum = !game.bossDefeated && !(typeof gec1SpawnKilit === 'function' && gec1SpawnKilit());
-      var bayrak = (klasik() && esit) ? (2 | (dogum ? 1 : 0)) : 0;
+      var bayrak = klasik() ? ((esit) ? (2 | (dogum ? 1 : 0)) : 0) : ((esit && K.yolGonderildi) ? (2 | 4 | (dogum ? 1 : 0)) : 0); // SRV13
       var bolum = game.level | 0;
       if (bolum < 1) bolum = 1;
       if (bolum > 200) bolum = 200;
@@ -1031,14 +1040,24 @@
             speed: 0,
             _sCan: v.can,
             _sHp: v.can,
-            _sifirMs: 0,
-            nextSound: performance.now() + ((kimlik * 2654435761) >>> 0) % 5000
-          };
+            _sifirMs: 0, // SRV13
+            nextSound: performance.now() + ((kimlik * 2654435761) >>> 0) % 5000, // SRV13
+            bolge: (v.bayrak & 28) >> 2, // SRV13
+            cikis: (v.bayrak & 32) ? 0.6 : 0 // SRV13
+          }; // SRV13
           K.hayaletler.set(kimlik, g);
           if (game.ghosts) game.ghosts.push(g);
         }
-        g.x = v.x;
-        g.y = v.y;
+        g.x = v.x; // SRV13
+        g.y = v.y; // SRV13
+        g.bolge = (v.bayrak & 28) >> 2; // SRV13
+        g._sBayrak = v.bayrak; // SRV14: G bölümü DONUK bitini buradan okur
+        if (v.bayrak & 32) { // SRV13
+          if (!(g.cikis > 0)) g.cikis = 0.6; // SRV13
+          g.cikis = Math.max(0.05, g.cikis - dt); // SRV13
+        } else { // SRV13
+          g.cikis = 0; // SRV13
+        } // SRV13
         if (v.can !== g._sCan) {
           g._sCan = v.can;
           g.hp = v.can;
@@ -1424,3 +1443,211 @@
     }; // SRV10
   }; // SRV10
 })(); // SRV10
+
+// ---------------------------------------------------------------- F: yolculuk protokolü (SRV13) ----------------------------------------------------------------
+(function () { // SRV13
+  'use strict'; // SRV13
+  var AG = window.AgSunucu; // SRV13
+  if (!AG || !AG._k) return; // SRV13
+  var K = AG._k, C = window.Cekirdek, P = C.protokol; // SRV13
+
+  K.yolKurulum = 0; // SRV13
+  K.yolDuzen = null; // SRV13
+  K.yolGonderildi = false; // SRV13
+  K.yolSayac = null; // SRV13
+  K.yolDurumSon = null; // SRV13
+  K.yolDurumZaman = -1e9; // SRV13
+  K.yolSeri = K.yolSeri || 0; // SRV13
+
+  AG._yolSayac = function (s) { // SRV13
+    K.yolSayac = s; // SRV13
+    if (typeof game === 'undefined') return; // SRV13
+    if (!AG.hayaletEtkin()) return; // SRV13
+    if (typeof yolculukAcik !== 'function' || !yolculukAcik()) return; // SRV13
+    if (!game.bolgeDogan) return; // SRV13
+    for (var z = 1; z <= 6; z++) game.bolgeDogan[z] = s.dogan[z - 1]; // SRV13
+  }; // SRV13
+
+  AG.bolgeCanli = function (z) { // SRV13
+    return K.yolSayac ? K.yolSayac.canli[z - 1] : 0; // SRV13
+  }; // SRV13
+
+  function yolKurulumSec() { // SRV13
+    K.yolSeri = (K.yolSeri || 0) + 1; // SRV13
+    return 1 + ((Date.now() + K.yolSeri * 7919) % 65534); // SRV13
+  } // SRV13
+
+  function yolIcerik() { // SRV13
+    var d = K.yolDuzen; // SRV13
+    var bolgeler = []; // SRV13
+    for (var z = 1; z <= 6; z++) { // SRV13
+      var zone = d.zones[z - 1]; // SRV13
+      var gx0 = (zone.gecitSol != null) ? zone.gecitSol : zone.gate.x0; // SRV13
+      bolgeler.push({ // SRV13
+        zx0: zone.x0, // SRV13
+        zx1: zone.x1, // SRV13
+        dx0: zone.x0 + 20, // SRV13
+        dx1: Math.min(zone.gate.x0 - 20, gx0 - 30), // SRV13
+        kota: game.bolgeKota[z] // SRV13
+      }); // SRV13
+    } // SRV13
+    bolgeler.push({ // SRV13
+      zx0: d.arena.x0, // SRV13
+      zx1: d.arena.x1, // SRV13
+      dx0: d.arena.x0 + 40, // SRV13
+      dx1: d.arena.x1 - 40, // SRV13
+      kota: 0 // SRV13
+    }); // SRV13
+    var yuvalar = []; // SRV13
+    if (game.yuvalar) { // SRV13
+      for (var i = 0; i < game.yuvalar.length; i++) { // SRV13
+        var y = game.yuvalar[i]; // SRV13
+        if (y.ulasilir === false) continue; // SRV13
+        yuvalar.push({ x: y.x, y: y.y, r: y.r, bolge: y.bolge }); // SRV13
+      } // SRV13
+    } // SRV13
+    return { kurulum: K.yolKurulum, bolgeler: bolgeler, yuvalar: yuvalar }; // SRV13
+  } // SRV13
+
+  function kurucuMu() { return typeof online !== 'undefined' && online.mode === 'host'; } // SRV13: YOLCULUK / YOL_DURUM yalnız kurucudan
+  function yolGonder() { // SRV13
+    if (typeof game === 'undefined' || !kurucuMu()) return; // SRV13
+    if (!AG.bagliMi() || !AG.hos || AG.hos.kip !== 2) return; // SRV13
+    if (typeof yolculukAcik !== 'function' || !yolculukAcik()) return; // SRV13
+    if (!game._yolculukDuzen || !game.bolgeKota || !game.yuvalar) return; // SRV13
+    K.yolDuzen = game._yolculukDuzen; // SRV13
+    if (!K.yolKurulum) K.yolKurulum = yolKurulumSec(); // SRV13
+    if (AG.gonder(P.yolculukYaz(yolIcerik()))) K.yolGonderildi = true; // SRV13
+  } // SRV13
+
+  function yolDurumGonder(simdiMs) { // SRV13
+    if (typeof game === 'undefined' || !kurucuMu()) return; // SRV13
+    if (!AG.bagliMi() || !AG.hos || AG.hos.kip !== 2) return; // SRV13
+    if (typeof yolculukAcik !== 'function' || !yolculukAcik()) return; // SRV13
+    var aktif = game.bolge || 1; // SRV13
+    var bayrak = 0; // SRV13
+    if (game.ghosts) { // SRV13
+      for (var i = 0; i < game.ghosts.length; i++) { // SRV13
+        if (game.ghosts[i].isBoss) { bayrak |= 1; break; } // SRV13
+      } // SRV13
+    } // SRV13
+    var kopru = 0; // SRV13: game.kopruAcik bir boolean dizisi (game.js 4780 gibi bit maskesine çevrilir)
+    if (Array.isArray(game.kopruAcik)) for (var k = 0; k < game.kopruAcik.length && k < 8; k++) if (game.kopruAcik[k]) kopru |= (1 << k); // SRV13
+    var dis = 0; // SRV13
+    if (game.ghosts) { // SRV13
+      for (var j = 0; j < game.ghosts.length; j++) { // SRV13
+        if (!game.ghosts[j].sunucu) dis++; // SRV13
+      } // SRV13
+    } // SRV13
+    if (dis > 255) dis = 255; // SRV13
+    var o = { aktif: aktif, bayrak: bayrak, kopru: kopru, dis: dis }; // SRV13
+    var son = K.yolDurumSon; // SRV13
+    var degisti = !son || son.aktif !== o.aktif || son.bayrak !== o.bayrak || son.kopru !== o.kopru || son.dis !== o.dis; // SRV13
+    if (!degisti && simdiMs - K.yolDurumZaman < 1000) return; // SRV13
+    if (AG.gonder(P.yolDurumYaz(o))) { K.yolDurumSon = o; K.yolDurumZaman = simdiMs; } // SRV13
+  } // SRV13
+
+  var _eskiOyunKare = AG.oyunKare; // SRV13
+  AG.oyunKare = function (simdiMs, dt) { // SRV13
+    if (typeof _eskiOyunKare === 'function') _eskiOyunKare(simdiMs, dt); // SRV13
+    if (typeof game === 'undefined' || typeof online === 'undefined') return; // SRV13
+    if (online.mode !== 'host') return; // SRV13
+    if (!AG.bagliMi() || !AG.hos || AG.hos.kip !== 2) return; // SRV13
+    if (typeof yolculukAcik !== 'function' || !yolculukAcik()) return; // SRV13
+    if (!game._yolculukDuzen || !game.bolgeKota || !game.yuvalar) return; // SRV13
+    if (K.yolDuzen !== game._yolculukDuzen) { // SRV13
+      K.yolDuzen = game._yolculukDuzen; // SRV13
+      K.yolKurulum = yolKurulumSec(); // SRV13
+      K.yolGonderildi = false; // SRV13
+    } // SRV13
+    if (!K.yolGonderildi) yolGonder(); // SRV13
+    yolDurumGonder(simdiMs); // SRV13
+  }; // SRV13
+
+  var _eskiHosgeldin = AG._hosgeldin; // SRV13
+  AG._hosgeldin = function (h) { // SRV13
+    if (typeof _eskiHosgeldin === 'function') _eskiHosgeldin(h); // SRV13
+    K.yolGonderildi = false; // SRV13
+    K.yolSayac = null; // SRV13
+    if (K.yolKurulum) yolGonder(); // SRV13
+  }; // SRV13
+
+  var _eskiKoptu = AG._koptu; // SRV13
+  AG._koptu = function () { // SRV13
+    if (typeof _eskiKoptu === 'function') _eskiKoptu(); // SRV13
+    K.yolGonderildi = false; // SRV13
+    K.yolSayac = null; // SRV13
+  }; // SRV13
+})(); // SRV13
+
+// ---------------------------------------------------------------- G: itme, donma, kasırga, totem (SRV14) ----------------------------------------------------------------
+(function () { // SRV14
+  'use strict'; // SRV14
+  var AG = window.AgSunucu; // SRV14
+  if (!AG || !AG._k) return; // SRV14
+  var K = AG._k, C = window.Cekirdek, P = C.protokol; // SRV14
+  K._totemSon = null; // SRV14
+  K._totemZaman = 0; // SRV14
+
+  AG.itmeBildir = function (cx, cy, r, tur, anaHedef) { // SRV14
+    if (typeof AG.hayaletEtkin !== 'function' || !AG.hayaletEtkin()) return; // SRV14
+    if (typeof online === 'undefined' || online.mode !== 'host') return; // SRV14
+    var t = 0; // SRV14
+    if (tur === 'bomba') t = 1; // SRV14
+    else if (tur === 'roket') t = 2; // SRV14
+    else if (tur === 'balon') t = 3; // SRV14
+    if (!t) return; // SRV14
+    var ana = (anaHedef && anaHedef.sunucu) ? anaHedef.sk : 0; // SRV14
+    AG.gonder(P.itmeYaz({ tur: t, x: cx, y: cy, r: r, ana: ana })); // SRV14
+  }; // SRV14
+
+  var _eskiEkBayrak = AG.ekBayrak; // SRV14
+  AG.ekBayrak = function () { // SRV14
+    var bayrak = (typeof _eskiEkBayrak === 'function') ? _eskiEkBayrak() : 0; // SRV14
+    if (typeof online !== 'undefined' && online.mode === 'host' && // SRV14
+        typeof game !== 'undefined' && game.player && // SRV14
+        (game.player.kasirgaUntil || 0) > performance.now()) bayrak |= 16; // SRV14
+    return bayrak; // SRV14
+  }; // SRV14
+
+  var _eskiOyunKareG = AG.oyunKare; // SRV14
+  AG.oyunKare = function (simdiMs, dt) { // SRV14
+    if (typeof _eskiOyunKareG === 'function') _eskiOyunKareG(simdiMs, dt); // SRV14
+    if (typeof game === 'undefined' || typeof online === 'undefined') return; // SRV14
+    if (!AG.bagliMi() || !AG.hos || AG.hos.kip !== 2) return; // SRV14
+    var kurucu = online.mode === 'host'; // SRV14: donma görüntüsü herkeste, DONDUR / TOTEM yalnız kurucudan
+    var simdi = performance.now(); // SRV14
+    K.hayaletler.forEach(function (g) { // SRV14
+      if (!g || !g.sunucu) return; // SRV14
+      if (g._sBayrak & 64) { // SRV14: bayrak her karede ag-sunucu.js D bölümünde g._sBayrak'a yazılır
+        if (!(g.frozenUntil > simdi + 300)) g.frozenUntil = simdi + 300; // SRV14
+        if (!g._sDonBitti) { // SRV14
+          if (typeof aeDonmaBasladi === 'function') aeDonmaBasladi(g, g.frozenUntil); // SRV14
+          g._sDonBitti = true; // SRV14
+        } // SRV14
+        g._sDon = g.frozenUntil; // SRV14
+      } else { // SRV14
+        g._sDonBitti = false; // SRV14
+      } // SRV14
+      if (kurucu && g.frozenUntil > (g._sDon || 0) + 50) { // SRV14
+        AG.gonder(P.dondurYaz({ kimlik: g.sk, sure: g.frozenUntil - simdi })); // SRV14
+        g._sDon = g.frozenUntil; // SRV14
+      } // SRV14
+    }); // SRV14
+    if (kurucu && typeof totemKalkanBilgi === 'function') { // SRV14
+      var tb = totemKalkanBilgi(); // SRV14
+      if (tb) { // SRV14
+        var anahtar = Math.round(tb.x) + '|' + Math.round(tb.y) + '|' + Math.round(tb.aura); // SRV14: kalan süre anahtara girmez (her karede değişir)
+        if (K._totemSon !== anahtar || simdi - (K._totemZaman || 0) >= 500) { // SRV14
+          AG.gonder(P.totemYaz({ x: tb.x, y: tb.y, aura: tb.aura, sure: Math.round(tb.kalan * 10) })); // SRV14
+          K._totemSon = anahtar; // SRV14
+          K._totemZaman = simdi; // SRV14
+        } // SRV14
+      } else if (K._totemSon !== null) { // SRV14
+        AG.gonder(P.totemYaz({ x: 0, y: 0, aura: 0, sure: 0 })); // SRV14
+        K._totemSon = null; // SRV14
+        K._totemZaman = simdi; // SRV14
+      } // SRV14
+    } // SRV14
+  }; // SRV14
+})(); // SRV14

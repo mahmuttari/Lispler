@@ -470,7 +470,8 @@ function yolculukBolgeGuncelle(dt) {
     if ((game.bolgeDogan[z] || 0) < (game.bolgeKota[z] || 0)) continue;
     let canli = false;
     for (const g of game.ghosts) if (!g.isBoss && g.bolge === z) { canli = true; break; }
-    if (canli) continue;
+    if (!canli && typeof online !== "undefined" && online.mode && window.AgSunucu && AgSunucu.hayaletKipi && AgSunucu.hayaletKipi() && AgSunucu.bolgeCanli(z) > 0) canli = true; // SRV13
+    if (canli) continue; // SRV13
     game.bolgeTemiz[z] = true;
     yolculukKopruAc(z - 1); // köprü bir daha kapanmaz
   }
@@ -485,7 +486,8 @@ function yolculukBolgeGuncelle(dt) {
 // Yolculuk doğumu: yalnız etkin bölgede (arena ise boss yaşarken eşlik edenler)
 function yolculukSpawnGuncelle(dt, spawnInterval, maxGhosts) {
   if (!yolculukAcik() || !game || !game._yolculukDuzen || !game.bolgeKota) return;
-  yolculukBolgeGuncelle(dt);
+  yolculukBolgeGuncelle(dt); // SRV13
+  if (typeof online !== "undefined" && online.mode && window.AgSunucu && AgSunucu.hayaletKipi && AgSunucu.hayaletKipi()) return; // SRV13: temel hayalet doğumu sunucuda
   if (game.bossDefeated) return;
   const z = game.bolge;
   if (z >= 7) {

@@ -46,7 +46,7 @@ function dikdortgenDoldur(veri, sutun, hucre, x0, y0, x1, y1, bit) {
 
 // A. Protokol v2
 sina('A1 SURUM=3 ve KATIL gidis-donus', () => {
-  assert.equal(P.SURUM, 5); // SRV12: protokol v5
+  assert.equal(P.SURUM, 7); // SRV14: protokol v7
   for (const etiket of [0, 1, 123, 0xfffffffe]) {
     const u8 = P.katilYaz({ sabitSurum: D.SABITLER_SURUMU, karakter: 7, kip: P.KIP.HAREKET, etiket });
     assert.equal(u8.length, 10);

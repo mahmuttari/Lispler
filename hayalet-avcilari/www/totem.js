@@ -281,6 +281,15 @@ function totemKalkanIcinde(x, y) {
   const r = k.aura || DENGE.totem.kalkan.aura, dx = x - k.x, dy = y - k.y;
   return dx * dx + dy * dy <= r * r ? k : null;
 }
+// SRV14: kendi kalkan totemi (sunucuya bildirilir); yoksa null
+function totemKalkanBilgi() { // SRV14
+  const S = _tot; // SRV14
+  if (!S || !game || !game.player || S.oyuncu !== game.player) return null; // SRV14
+  const k = S.t.kalkan; // SRV14
+  if (!k) return null; // SRV14
+  const kalan = Math.max(0, k.sure - k.t); // SRV14
+  return { x: k.x, y: k.y, aura: k.aura || DENGE.totem.kalkan.aura, kalan: kalan }; // SRV14
+} // SRV14
 // Hayalet için hız çarpanı (game.js hayalet hareketi): aura içinde 1 - yavasla
 function totemYavasla(g) {
   const S = _tot;

@@ -37,19 +37,19 @@
   'use strict';
 
   var LE = true;
-  var SURUM = 5; // SRV12
+  var SURUM = 7; // SRV14
   var TUR = { KATIL: 1, HOSGELDIN: 2, AYRIL: 3, GIRDI: 4, GORUNTU: 5, PING: 6, PONG: 7, OLAY: 8, RED: 9,
-    LISTE: 10, AYAR: 11, ISINLA: 12, HARITA: 13, HARITA_DURUM: 14, ATES: 15, VURUS: 16, BOLUM: 17, OYUN_DURUM: 18, DMERMI: 19, GORUS: 20 }; // SRV10
+    LISTE: 10, AYAR: 11, ISINLA: 12, HARITA: 13, HARITA_DURUM: 14, ATES: 15, VURUS: 16, BOLUM: 17, OYUN_DURUM: 18, DMERMI: 19, GORUS: 20, YOLCULUK: 21, YOL_DURUM: 22, YOL_SAYAC: 23, ITME: 24, DONDUR: 25, TOTEM: 26 }; // SRV14
   var VARLIK = { OYUNCU: 1, HAYALET: 2, MERMI: 3 };
   var DUGME = { ATES: 1 };
   var OLAY = { HAYALET_OLDU: 1, OYUNCU_VURULDU: 2, OYUNCU_OLDU: 3, OYUNCU_CANLANDI: 4, HAYALET_VURULDU: 5, DMERMI_BITTI: 6 }; // SRV10
   var RED = { SURUM: 1, DOLU: 2, GECERSIZ: 3 };
   var KIP = { PROTOTIP: 0, HAREKET: 1, OYUN: 2 };
-  var AYAR_BAYRAK = { SEYIRCI: 1, SU_BAGISIK: 2, GORUNMEZ: 4, HASARSIZ: 8 };
+  var AYAR_BAYRAK = { SEYIRCI: 1, SU_BAGISIK: 2, GORUNMEZ: 4, HASARSIZ: 8, KASIRGA: 16 }; // SRV14
   var HUCRE = { DUVAR: 1, SU: 2, MERMI: 4 };
-  var OYUN_BAYRAK = { DOGUM: 1, HAYALET: 2 };
+  var OYUN_BAYRAK = { DOGUM: 1, HAYALET: 2, YOLCULUK: 4 }; // SRV13
   var ATES_EN_COK = 16, ATES_BOY = 11, VURUS_EN_COK = 32;
-  var HAYALET_BAYRAK = { BOSS: 1, ATICI: 2 }; // SRV10
+  var HAYALET_BAYRAK = { BOSS: 1, ATICI: 2, BOLGE_KAYDIR: 2, BOLGE_MASKE: 28, CIKIS: 32, DONUK: 64 }; // SRV14
   var DMERMI_TUR = { DUZ: 0, BOSS: 1, PARABOL: 2, BUYU: 3, TOP: 4, DINAMIT: 5 }; // SRV10
   var DMERMI_EN_COK = 32, DMERMI_BASLIK = 7, DMERMI_BOY = 14; // SRV10
   var DMERMI_NEDEN = { DEGDI: 1, VURULDU: 2, PATLADI: 3, CAN: 4, SONDU: 5 }; // SRV12
@@ -358,7 +358,7 @@
     var u = new Uint8Array(4), v = new DataView(u.buffer);
     var h = Math.round((o.hiz || 0) * 16);
     h = h < 0 ? 0 : h > 65535 ? 65535 : h;
-    u[0] = TUR.AYAR; v.setUint16(1, h, LE); u[3] = (o.bayrak | 0) & 255;
+    u[0] = TUR.AYAR; v.setUint16(1, h, LE); u[3] = (o.bayrak | 0) & 255; // SRV14
     return u;
   }
   function ayarOku(u) {
@@ -480,6 +480,149 @@
     return cikis;
   }
 
+  function u16Yaz(u, o, v) { v = sayiKirp(v || 0, 0, 65535); u[o] = v & 255; u[o + 1] = v >> 8; return o + 2; } // SRV13: küçük-uçlu (LE)
+  function u16Oku(u, o) { return u[o] | (u[o + 1] << 8); } // SRV13
+  function yolculukYaz(o) { // SRV13
+    var yuvalar = o.yuvalar || [];
+    var bolgeler = o.bolgeler || [];
+    var n = Math.min(yuvalar.length, 64); // SRV13: okuyucu 64'ten çoğunu reddeder
+    var u = new Uint8Array(4 + 7 * 10 + n * 7);
+    var o2 = 0;
+    u[o2++] = TUR.YOLCULUK;
+    o2 = u16Yaz(u, o2, o.kurulum);
+    u[o2++] = sayiKirp(n, 0, 255);
+    for (var i = 0; i < 7; i++) {
+      var b = bolgeler[i] || {};
+      o2 = u16Yaz(u, o2, b.zx0);
+      o2 = u16Yaz(u, o2, b.zx1);
+      o2 = u16Yaz(u, o2, b.dx0);
+      o2 = u16Yaz(u, o2, b.dx1);
+      o2 = u16Yaz(u, o2, b.kota);
+    }
+    for (var j = 0; j < n; j++) {
+      var y = yuvalar[j] || {};
+      o2 = u16Yaz(u, o2, y.x);
+      o2 = u16Yaz(u, o2, y.y);
+      u[o2++] = sayiKirp(y.r, 0, 255);
+      u[o2++] = sayiKirp(y.bolge, 0, 255);
+    }
+    return u;
+  }
+  function yolculukOku(u) { // SRV13
+    if (!u || u.length < 4) return null;
+    if (u[0] !== TUR.YOLCULUK) return null;
+    var kurulum = u16Oku(u, 1); // SRV13: [21][kurulum u16][yuvaSay u8]
+    var n = u[3];
+    if (n > 64) return null;
+    if (u.length !== 4 + 7 * 10 + n * 7) return null;
+    var o = 4;
+    var bolgeler = [];
+    for (var i = 0; i < 7; i++) {
+      var b = {};
+      b.zx0 = u16Oku(u, o); o += 2;
+      b.zx1 = u16Oku(u, o); o += 2;
+      b.dx0 = u16Oku(u, o); o += 2;
+      b.dx1 = u16Oku(u, o); o += 2;
+      b.kota = u16Oku(u, o); o += 2;
+      bolgeler.push(b);
+    }
+    var yuvalar = [];
+    for (var j = 0; j < n; j++) {
+      var y = {};
+      y.x = u16Oku(u, o); o += 2;
+      y.y = u16Oku(u, o); o += 2;
+      y.r = u[o++];
+      y.bolge = u[o++];
+      if (y.bolge < 1 || y.bolge > 7) return null;
+      yuvalar.push(y);
+    }
+    return { kurulum: kurulum, bolgeler: bolgeler, yuvalar: yuvalar };
+  }
+  function yolDurumYaz(o) { // SRV13
+    var u = new Uint8Array(5);
+    u[0] = TUR.YOL_DURUM;
+    u[1] = sayiKirp(o.aktif, 0, 255);
+    u[2] = sayiKirp(o.bayrak, 0, 255);
+    u[3] = sayiKirp(o.kopru, 0, 255);
+    u[4] = sayiKirp(o.dis, 0, 255);
+    return u;
+  }
+  function yolDurumOku(u) { // SRV13
+    if (!u || u.length !== 5) return null;
+    if (u[0] !== TUR.YOL_DURUM) return null;
+    if (u[1] < 1 || u[1] > 7) return null;
+    return { aktif: u[1], bayrak: u[2], kopru: u[3], dis: u[4] };
+  }
+  function yolSayacYaz(o) { // SRV13
+    var dogan = o.dogan || [];
+    var canli = o.canli || [];
+    var u = new Uint8Array(1 + 7 * 3);
+    var o2 = 0;
+    u[o2++] = TUR.YOL_SAYAC;
+    for (var i = 0; i < 7; i++) {
+      o2 = u16Yaz(u, o2, dogan[i]);
+      u[o2++] = sayiKirp(canli[i], 0, 255);
+    }
+    return u;
+  }
+  function yolSayacOku(u) { // SRV13
+    if (!u || u.length !== 1 + 7 * 3) return null;
+    if (u[0] !== TUR.YOL_SAYAC) return null;
+    var o = 1;
+    var dogan = [];
+    var canli = [];
+    for (var i = 0; i < 7; i++) {
+      dogan.push(u16Oku(u, o)); o += 2;
+      canli.push(u[o++]);
+    }
+    return { dogan: dogan, canli: canli };
+  }
+  function itmeYaz(o) { // SRV14
+    var u = new Uint8Array(10), v = new DataView(u.buffer);
+    u[0] = TUR.ITME;
+    u[1] = sayiKirp(o.tur, 0, 255);
+    v.setUint16(2, sayiKirp(o.x, 0, 65535), LE);
+    v.setUint16(4, sayiKirp(o.y, 0, 65535), LE);
+    v.setUint16(6, sayiKirp(o.r, 0, 65535), LE);
+    v.setUint16(8, sayiKirp(o.ana, 0, 65535), LE);
+    return u;
+  }
+  function itmeOku(u) { // SRV14
+    if (!u || u.length < 10) return null;
+    if (u[0] !== TUR.ITME) return null;
+    var tur = u[1];
+    if (tur < 1 || tur > 3) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    return { tur: tur, x: v.getUint16(2, LE), y: v.getUint16(4, LE), r: v.getUint16(6, LE), ana: v.getUint16(8, LE) };
+  }
+  function dondurYaz(o) { // SRV14
+    var u = new Uint8Array(5), v = new DataView(u.buffer);
+    u[0] = TUR.DONDUR;
+    v.setUint16(1, sayiKirp(o.kimlik, 0, 65535), LE);
+    v.setUint16(3, sayiKirp(o.sure, 0, 65535), LE);
+    return u;
+  }
+  function dondurOku(u) { // SRV14
+    if (!u || u.length < 5) return null;
+    if (u[0] !== TUR.DONDUR) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    return { kimlik: v.getUint16(1, LE), sure: v.getUint16(3, LE) };
+  }
+  function totemYaz(o) { // SRV14
+    var u = new Uint8Array(9), v = new DataView(u.buffer);
+    u[0] = TUR.TOTEM;
+    v.setUint16(1, sayiKirp(o.x, 0, 65535), LE);
+    v.setUint16(3, sayiKirp(o.y, 0, 65535), LE);
+    v.setUint16(5, sayiKirp(o.aura, 0, 65535), LE);
+    v.setUint16(7, sayiKirp(o.sure, 0, 65535), LE);
+    return u;
+  }
+  function totemOku(u) { // SRV14
+    if (!u || u.length < 9) return null;
+    if (u[0] !== TUR.TOTEM) return null;
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    return { x: v.getUint16(1, LE), y: v.getUint16(3, LE), aura: v.getUint16(5, LE), sure: v.getUint16(7, LE) };
+  }
   return {
     SURUM: SURUM, TUR: TUR, VARLIK: VARLIK, DUGME: DUGME, OLAY: OLAY, RED: RED, BAYRAK: BAYRAK,
     KIP: KIP, AYAR_BAYRAK: AYAR_BAYRAK, HUCRE: HUCRE, OYUN_BAYRAK: OYUN_BAYRAK, ATES_EN_COK: ATES_EN_COK, VURUS_EN_COK: VURUS_EN_COK,
@@ -496,6 +639,8 @@
     listeYaz: listeYaz, listeOku: listeOku, ayarYaz: ayarYaz, ayarOku: ayarOku,
     isinlaYaz: isinlaYaz, isinlaOku: isinlaOku,
     haritaYaz: haritaYaz, haritaOku: haritaOku, haritaDurumYaz: haritaDurumYaz, haritaDurumOku: haritaDurumOku,
-    etiketUret: etiketUret, izgaraOzet: izgaraOzet, izgaraKodla: izgaraKodla, izgaraCoz: izgaraCoz
+    etiketUret: etiketUret, izgaraOzet: izgaraOzet, izgaraKodla: izgaraKodla, izgaraCoz: izgaraCoz,
+    yolculukYaz: yolculukYaz, yolculukOku: yolculukOku, yolDurumYaz: yolDurumYaz, yolDurumOku: yolDurumOku, yolSayacYaz: yolSayacYaz, yolSayacOku: yolSayacOku, // SRV13
+    itmeYaz: itmeYaz, itmeOku: itmeOku, dondurYaz: dondurYaz, dondurOku: dondurOku, totemYaz: totemYaz, totemOku: totemOku // SRV14
   };
 });

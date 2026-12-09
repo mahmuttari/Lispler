@@ -18,7 +18,7 @@ function sina(ad, fn) { try { fn(); sonuclar.push('✓ ' + ad); } catch (e) { ba
 
 // ---------------- bölüm A ----------------
 sina('A1 protokol SURUM 3 ve yeni TUR numaralari', () => {
-  assert.equal(P.SURUM, 5); // SRV12: protokol v5
+  assert.equal(P.SURUM, 7); // SRV14: protokol v7
   assert.equal(P.TUR.OLAY, 8);
   assert.equal(P.TUR.HARITA_DURUM, 14);
   assert.equal(P.TUR.ATES, 15);

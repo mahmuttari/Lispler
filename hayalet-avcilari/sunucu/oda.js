@@ -49,7 +49,7 @@ function Oda(secenek) {
   this.haritaKimlik = 0;
   this.haritaZaman = null;
   this.anahtarZorla = false;
-  this.istatistik = { goruntu: 0, goruntuBayt: 0, gonderilenBayt: 0, gonderilenIleti: 0, alinanIleti: 0, alinanBayt: 0, reddedilenGirdi: 0, atlananGirdi: 0, tekrarlananGirdi: 0, adim: 0, dusenAdim: 0, isinla: 0, reddedilenIsinla: 0, harita: 0, reddedilenHarita: 0, ates: 0, reddedilenAtes: 0, vurus: 0, reddedilenVurus: 0, bolum: 0, gorus: 0, dmermi: 0 }; // SRV10
+  this.istatistik = { goruntu: 0, goruntuBayt: 0, gonderilenBayt: 0, gonderilenIleti: 0, alinanIleti: 0, alinanBayt: 0, reddedilenGirdi: 0, atlananGirdi: 0, tekrarlananGirdi: 0, adim: 0, dusenAdim: 0, isinla: 0, reddedilenIsinla: 0, harita: 0, reddedilenHarita: 0, ates: 0, reddedilenAtes: 0, vurus: 0, reddedilenVurus: 0, bolum: 0, gorus: 0, dmermi: 0, yolculuk: 0, yolDurum: 0, yolSayac: 0, itme: 0, dondur: 0, totem: 0 }; // SRV14
   this.kip = 0;                 // SRV8: 0 prototip, 1 hareket, 2 oyun (ilk katılan belirler; HOSGELDIN'de bildirilir)
 }
 
@@ -117,6 +117,11 @@ Oda.prototype.mesaj = function (id, u8) {
   else if (t === Protokol.TUR.VURUS) this._vurusAl(o, id, Protokol.vurusOku(u8));
   else if (t === Protokol.TUR.BOLUM) this._bolumAl(o, id, Protokol.bolumOku(u8));
   else if (t === Protokol.TUR.GORUS) this._gorusAl(o, id, Protokol.gorusOku(u8)); // SRV10
+  else if (t === Protokol.TUR.YOLCULUK) this._yolculukAl(o, id, Protokol.yolculukOku(u8)); // SRV13
+  else if (t === Protokol.TUR.YOL_DURUM) this._yolDurumAl(o, id, Protokol.yolDurumOku(u8)); // SRV13
+  else if (t === Protokol.TUR.ITME) this._itmeAl(o, id, Protokol.itmeOku(u8)); // SRV14
+  else if (t === Protokol.TUR.DONDUR) this._dondurAl(o, id, Protokol.dondurOku(u8)); // SRV14
+  else if (t === Protokol.TUR.TOTEM) this._totemAl(o, id, Protokol.totemOku(u8)); // SRV14
 };
 
 Oda.prototype._ayarAl = function (o, id, a) {
@@ -233,6 +238,61 @@ Oda.prototype._bolumAl = function (o, id, b) {
   }
 };
 
+Oda.prototype._yolculukAl = function (o, id, y) { // SRV13
+  if (!y || !this.dunya.oyun) return; // SRV13
+  var sn = Math.floor(this.dunya.sure); // SRV13: oyuncu başına en çok 2 ileti / sn (dünya saati)
+  if (o.yolcSn !== sn) { o.yolcSn = sn; o.yolcAdet = 0; } // SRV13
+  if (o.yolcAdet >= 2) return; // SRV13
+  o.yolcAdet++; // SRV13
+  if (Dunya.yolculukAyarla(this.dunya, y)) this.istatistik.yolculuk++; // SRV13
+}; // SRV13
+Oda.prototype._yolDurumAl = function (o, id, y) { // SRV13
+  if (!y) return; // SRV13
+  var sn = Math.floor(this.dunya.sure); // SRV13: oyuncu başına en çok 10 ileti / sn
+  if (o.ydSn !== sn) { o.ydSn = sn; o.ydAdet = 0; } // SRV13
+  if (o.ydAdet >= 10) return; // SRV13
+  o.ydAdet++; // SRV13
+  if (Dunya.yolDurumAyarla(this.dunya, y.aktif, y.bayrak, y.kopru, y.dis)) this.istatistik.yolDurum++; // SRV13
+}; // SRV13
+Oda.prototype._itmeAl = function (o, id, m) { // SRV14
+  if (!m || !this.dunya.oyun) return; // SRV14
+  var sn = Math.floor(this.dunya.sure); // SRV14: oyuncu başına en çok 20 ileti / sn (dünya saati)
+  if (o.itmeSn !== sn) { o.itmeSn = sn; o.itmeAdet = 0; } // SRV14
+  if (o.itmeAdet >= 20) return; // SRV14
+  o.itmeAdet++; // SRV14
+  var r = m.r; // SRV14
+  if (r > 400) r = 400; // SRV14
+  Dunya.itmeUygula(this.dunya, m.x, m.y, r, m.tur, m.ana); // SRV14
+  this.istatistik.itme++; // SRV14
+}; // SRV14
+Oda.prototype._dondurAl = function (o, id, m) { // SRV14
+  if (!m || !this.dunya.oyun) return; // SRV14
+  var sn = Math.floor(this.dunya.sure); // SRV14: oyuncu başına en çok 60 ileti / sn (dünya saati)
+  if (o.dondurSn !== sn) { o.dondurSn = sn; o.dondurAdet = 0; } // SRV14
+  if (o.dondurAdet >= 60) return; // SRV14
+  o.dondurAdet++; // SRV14
+  Dunya.dondur(this.dunya, m.kimlik, m.sure / 1000); // SRV14
+  this.istatistik.dondur++; // SRV14
+}; // SRV14
+Oda.prototype._totemAl = function (o, id, m) { // SRV14
+  if (!m || !this.dunya.oyun) return; // SRV14
+  var sn = Math.floor(this.dunya.sure); // SRV14: oyuncu başına en çok 5 ileti / sn (dünya saati)
+  if (o.totemSn !== sn) { o.totemSn = sn; o.totemAdet = 0; } // SRV14
+  if (o.totemAdet >= 5) return; // SRV14
+  o.totemAdet++; // SRV14
+  Dunya.totemAyarla(this.dunya, id, m.x, m.y, m.aura, m.sure / 10); // SRV14
+  this.istatistik.totem++; // SRV14
+}; // SRV14
+Oda.prototype._yolSayacYayinla = function () { // SRV13
+  var d = this.dunya; // SRV13
+  if (!d.yolc) return; // SRV13
+  if (!d.yolKirli && this.istatistik.adim - (d.yolSonYayin | 0) < 30) return; // yolSonYayin ilk yayına dek tanımsız // SRV13
+  var u8 = Protokol.yolSayacYaz(Dunya.yolSayac(d)); // SRV13
+  this.oyuncular.forEach(function (o, id) { this._gonder(id, u8); }, this); // SRV13
+  d.yolKirli = false; // SRV13
+  d.yolSonYayin = this.istatistik.adim; // SRV13
+  this.istatistik.yolSayac++; // SRV13
+}; // SRV13
 Oda.prototype._gorusAl = function (o, id, g) { // SRV10
   if (!g) return; // SRV10
   if (Dunya.gorusAyarla(this.dunya, id, g.w, g.h)) this.istatistik.gorus++; // SRV10
@@ -298,6 +358,7 @@ Oda.prototype.ilerle = function () {
     var olaylar = this.dunya.olaylar;
     for (var i = 0; i < olaylar.length; i++) this._olayYayinla(olaylar[i]);
     if (this.dunya.dmermiYeni.length > 0) { this._dmermiGonder(this.dunya.dmermiYeni); this.dunya.dmermiYeni.length = 0; } // SRV10
+    this._yolSayacYayinla(); // SRV13
     this._goruntuZamani();
   }
   // zaman aşımı

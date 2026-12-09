@@ -8574,6 +8574,7 @@ function roketGorselBasla(px, py) {
 // Yol (px): bomba 24 + 104·(1 − d/r); füze ana hedef ROKET_ITME_ANA, çevre en çok ROKET_ITME_CEVRE. × itmeKatsayi.
 // Donmuş, kasırgadaki ve yuvadan çıkmakta olan hayalet itilmez; ölmek üzere olan itilmez, ölüm izi savrulur.
 function hayaletItmeUygula(cx, cy, r, tur, anaHedef = null, pencere = false) {
+  if (online.mode && window.AgSunucu && AgSunucu.itmeBildir) AgSunucu.itmeBildir(cx, cy, r, tur, anaHedef); // SRV14
   const now = performance.now(), roket = tur === "roket", balon = tur === "balon";
   for (const g of game.ghosts) {
     const dx = g.x - cx, dy = g.y - cy, d = Math.hypot(dx, dy);
@@ -8589,6 +8590,7 @@ function hayaletItmeUygula(cx, cy, r, tur, anaHedef = null, pencere = false) {
     const kat = itmeKatsayi(g), cs = Math.cos(ac), sn = Math.sin(ac), v0 = yol * kat * ITME_SONUM;
     const it = g.itme || (g.itme = { vx: 0, vy: 0, t: 0 });
     it.vx = cs * v0; it.vy = sn * v0; it.t = 0;
+    if (g.sunucu) g.itme = null; // SRV14
     if (typeof aeItmeBasla === "function") { // BOM1: boss dönmez; BAL2: balon bombasında daha çok döner, iki kez sekerek durur
       const don = g.isBoss ? 0 : (cs >= 0 ? 1 : -1) * (roket ? 3.2 : balon ? 8.5 : 5.5);
       aeItmeBasla(g, cs, sn, Math.min(1, yol * kat / (balon ? 160 : 128)), now, don, balon ? 14 : 0, balon ? 700 : 0);
@@ -11686,7 +11688,12 @@ function updateHUD() {
         let kalan = 0;
         if (aktif >= 1 && aktif <= 6) {
           kalan = Math.max(0, (game.bolgeKota[aktif] || 0) - (game.bolgeDogan[aktif] || 0));
-          for (const g of game.ghosts) if (!g.isBoss && g.bolge === aktif) kalan++;
+          if (online.mode && window.AgSunucu && AgSunucu.hayaletKipi && AgSunucu.hayaletKipi()) { // SRV13
+            kalan += AgSunucu.bolgeCanli(aktif); // SRV13
+            for (const g of game.ghosts) if (!g.sunucu && !g.isBoss && g.bolge === aktif) kalan++; // SRV13
+          } else { // SRV13
+            for (const g of game.ghosts) if (!g.isBoss && g.bolge === aktif) kalan++; // SRV13
+          } // SRV13
         } else {
           for (const g of game.ghosts) if (!g.isBoss) kalan++;
         }

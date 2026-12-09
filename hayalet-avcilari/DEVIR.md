@@ -1,5 +1,26 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 9 Aralık 2026 akşam (yerel, 1. bilgisayar) — 3.30.0 web'de; BSS1 boss vuruş sesleri dinleme tablosu (oyuna girmedi)
+
+- 3.30.0 YAYINDA (web): kullanıcı "Onaylıyorum, gönder" dedi. Oyun içi nota tak satırı eklendi ("🏛️ Boss arenasının girişinde yeni taş tak:
+  ortasından geçilir.", en/es/ar/hi/zh çevirisi EVREN); mağaza notu değişmedi. Commit `88889d3f` (TAV1 + TAV-S1 + ZTK1 + not, tek commit),
+  push edildi; canlıda APP_VERSION 3.30.0, tava.js, tak-on.webp, tavaVur-1.m4a 200. Play'e YÜKLENMEDİ (versionCode 77 hazır; "yayınla" beklenir).
+  Yayın öncesi koşu 33 dosya: 29 geçti; arkadas, alti, cevrimici, cevrimici-ek "fetch failed" (Firebase öykünücüsü 9000/9099 bu bilgisayarda kapalı).
+- BSS1 (iş kodu; `ls test/bss1*` boş). Kullanıcı: "Boz hayalet atışlarda farklı sesler kendisi de çıkarsın. Atışlarda farklı her atış için farklı
+  ses efektleri belirleyelim. O efektler de kendi içlerinde tonlara ayrılsın. Önce dinleyelim. Bir dinleme tablosu yap." Seçimler: "ElevenLabs'te
+  üret, indir" ve boss sesi "Sevimli sözsüz homurtu".
+  - Bugün boss'un yalnız düz atış, yelpaze ve sarmalı ses çıkarıyor, üçü de aynı `bossAtis`. Vuruşlar: düz, bumerang, kanca, yer vuruşu, yelpaze,
+    halka, atılış, meteor, sarmal, kalkan (kanca+vuruş = kanca + vuruş sesleri).
+  - EVREN 20 istem yazdı (her vuruşa efekt + sözsüz nida); ElevenLabs sitesinde (Chrome, kullanıcı girişli) SFX v3, istem etkisi %55, her istemde
+    4 aday = 80 kayıt; ses `fetch` kancasıyla yakalanıp tek JSON olarak indirildi. Ölçümde kanca efektinin 4'ü (≈12 kHz, zincir), kalkanın 4'ü,
+    halka 3'ü, atılışın çoğu tiz çıktı → 4 pes istemle 16 aday daha üretildi; bunlar Chrome ikinci indirmeyi durdurduğu için hâlâ sayfada
+    (sessionStorage `__bossEk`); yerel alıcı `scratchpad/bossses/alici.py` 127.0.0.1:8765'te bekliyor. Harcanan ≈ 300 kredi.
+  - Dinleme tablosu: Claude sayfası (yalnız sahibe açık) https://claude.ai/artifact/AV1JtPmhzTfn33P6bYCZDa — her aday Orta / Pes (büyük boss,
+    −3 yarım ton) / Tiz (küçük boss, +3) / Tonlarla; "Oyundaki gibi dinle" nidayı uyarı başında, efekti uyarı süresi sonunda çalar; seçimler
+    altta kopyalanır. Sayfa kodu EVREN; işlenmiş kayıtlar ve ölçüm `scratchpad/bossses/` (isle.py, veri.json, istemler.json).
+  - SIRADA: kullanıcının seçimi → kayıtlar `www/sfx/oyun/boss<Vurus>-1.m4a` (+ nida), `ses-sentez.js` kayıt + PERDE (boy: büyük pes, küçük tiz),
+    `boss-saldiri.js` bsDuyur/vuruş anında çalma, `test/bss1.test.mjs`. Denge değil, ses işi.
+
 ## 9 Aralık 2026 akşamüstü (yerel, 1. bilgisayar) — TAV-S1 tava vuruş sesi (ElevenLabs), ZTK1 boss giriş takı (Meshy 3B), AdSense denetimi (commit yok)
 
 - TAV-S1. Kullanıcı: "devam eden işi bozma tava vuruş seslerini elevenlabs dan üret daha doğrusu bir ses üretip onunla türet". ElevenLabs sitesinde

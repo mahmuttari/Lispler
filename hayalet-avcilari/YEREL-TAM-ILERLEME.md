@@ -270,7 +270,8 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [K] TAV1 denge sayıları (sandık %2, 90 sn, 110 px, 0,5 sn, 1,8×, 20 sn / 400 px, altın 12 sn)
 - [x] TAV-S1 — tava vuruş sesi ElevenLabs'te tek kayıt (4 adaydan #4: baskın 167 Hz, 2 kHz üstü %0,1), çeşitlilik perdeden (0,92–1,08) — tavs1 9/9, sfx2, ses-sentez, sfx4, zrh1
 - [x] ZTK1 — boss giriş takı: Meshy 3B model → iki kare (tak-arka / tak-on, 258×360), son köprünün tam karşısında; ayaklar katı (oyuncu, tank, mermi), ortasından geçilir, kemer oyuncunun üstünden geçer; tema başına 2B arena kapısı artık çizilmez — ztk1 15/15, kpi1 32/32 (ölçüm sırası düzeltildi), dt1 16/16, gor1c 11/11, yap1 kaydı 14 haritada güncellendi
-- [K] ZTK1 takın boyu (360 px ≈ oyuncunun 6 katı) ve oyun içi 3.30.0 notuna tak satırı
+- [x] 3.30.0 web yayını (88889d3f): TAV1, TAV-S1, ZTK1; oyun içi nota tak satırı (5 dil, EVREN); Play bekliyor ("yayınla")
+- [K] BSS1 boss vuruş sesleri: dinleme tablosu https://claude.ai/artifact/AV1JtPmhzTfn33P6bYCZDa — kullanıcının seçimi bekleniyor (80 aday + bekleyen 16 pes aday)
 - [x] ZYN1 — haritanın parça parça yeniden belirmesi: boyut/kademe değişiminde önbellek silinmiyor, eski ölçek parçası yedek çiziliyor — zyn1 12/12
 - [x] SLS7 — çevrimiçide öbür oyuncunun atışı konum kazancıyla duyulur — sls7 8/8
 - [x] SU2 — öbür oyuncu ekranda suyun üstünden kaymaz (yalnız eğri köşe kesmesinde düzeltilir; uçan araç/jet çanta etkilenmez) — su2 8/8, cevrimici-akicilik temiz

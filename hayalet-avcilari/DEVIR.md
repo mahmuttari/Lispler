@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 9 Aralık 2026 akşam (yerel, 1. bilgisayar) — 3.30.0 web'de; BSS1 boss vuruş sesleri dinleme tablosu (oyuna girmedi)
+## 9 Aralık 2026 akşam (yerel, 1. bilgisayar) — 3.30.0 web'de; BSS1 boss vuruş sesleri (dinleme tablosu → seçim → oyunda, web'de)
 
 - 3.30.0 YAYINDA (web): kullanıcı "Onaylıyorum, gönder" dedi. Oyun içi nota tak satırı eklendi ("🏛️ Boss arenasının girişinde yeni taş tak:
   ortasından geçilir.", en/es/ar/hi/zh çevirisi EVREN); mağaza notu değişmedi. Commit `88889d3f` (TAV1 + TAV-S1 + ZTK1 + not, tek commit),
@@ -18,8 +18,23 @@
   - Dinleme tablosu: Claude sayfası (yalnız sahibe açık) https://claude.ai/artifact/AV1JtPmhzTfn33P6bYCZDa — her aday Orta / Pes (büyük boss,
     −3 yarım ton) / Tiz (küçük boss, +3) / Tonlarla; "Oyundaki gibi dinle" nidayı uyarı başında, efekti uyarı süresi sonunda çalar; seçimler
     altta kopyalanır. Sayfa kodu EVREN; işlenmiş kayıtlar ve ölçüm `scratchpad/bossses/` (isle.py, veri.json, istemler.json).
-  - SIRADA: kullanıcının seçimi → kayıtlar `www/sfx/oyun/boss<Vurus>-1.m4a` (+ nida), `ses-sentez.js` kayıt + PERDE (boy: büyük pes, küçük tiz),
-    `boss-saldiri.js` bsDuyur/vuruş anında çalma, `test/bss1.test.mjs`. Denge değil, ses işi.
+  - Kullanıcının seçimi (dinleme tablosundan, efekt/nida aday no, boy): düz 3/4 Tiz; bumerang 4/1 Pes; kanca 4/2 Pes; yer vuruşu 4/1 Pes;
+    yelpaze 3/2 Tiz; halka 3/4 Pes; atılış 2/4 Pes; meteor 2/1 Pes; sarmal 3/2 Pes; kalkan 1/1 Pes.
+  - OYUNA İŞLENDİ ve WEB'DE YAYINDA (kullanıcı: "Gönder"; sürüm artırılmadı, ZRH2 gibi; Play sonraki sürümle):
+    - 20 kayıt `www/sfx/oyun/boss{Duz,Bum,Kanca,Vurus,Yelpaze,Halka,Atilis,Meteor,Sarmal,Kalkan}[Nida]-1.m4a` (sfx_oyun.isle; halka
+      kaydının baştaki kısık 30 ms'si ayrıca kırpıldı), kayıt `araclar/sfx-oyun-kayit.json` (kaynak "BSS1"; kredi +297 → harcanan 13.690).
+    - `ses-sentez.js`: SES_DOSYALARI.c (1'er), PERDE (Tiz [1,14–1,24] ≈ 2^(3/12), Pes [0,81–0,88] ≈ 2^(-3/12); efekt ve nida aynı perde,
+      ton ±%4 döner), BOSLUK (efekt 150, düz 90, meteor 600; nida 400, düz atış nidası 5000), SES_HACIM (efekt 0,65, kanca 0,55, sarmal/kalkan
+      0,6, nida 0,55); 20 kısa sentez yedeği (EVREN; dosya yüklenemezse).
+    - `boss-saldiri.js`: `bsAtisSes` kalktı → `BS_SES` + `bsSesCal` (yalnız ekrandaysa). Nida `bsDuyur`'da (kurucu + istemci ilk görüş);
+      efekt `bossSaldiriOyuncu`'da vuruş anında (her kipte; eski "hit" yerine), sarmalda her 0,2 sn mermide; kalkan: nida başta, efekt kalkan
+      kurulunca (kurucuda bkTel 0'a inince, istemcide bossSaldiriIstemciGhost geçişinde). `game.js` boss düz atışı `bossDuz` + `bossDuzNida`.
+    - Sınama: yeni `test/bss1.test.mjs` 12/12 (EVREN yazdı; 4 sınama hatası Claude düzeltti: ölçüm yolu, BOSLUK okuma, atılıştan sonra
+      konum, ekran dışı kurgusu). `sfx3` güncellendi (bossDuz; bsAtisSes 0). ses-sentez 13, sfx2 13, sfx4 18, bos2 12, sls2 7, sls3 5, tavs1 9,
+      zrh1 7, arc1 44, klk2 10, ses1 17, ses6 11, slh3 30, sls4-7, tot1 33 geçti. `sfx3` 4-5 / `sls1` 1 kalan ESKİ: temiz HEAD (88889d3f/811c9ec2)
+      kopyasında da aynı perde sınamaları kalıyor (SFX3 beklentileri sonraki ZRH1 ton yürüyüşü ve SLS5 düzeyiyle çelişiyor; her koşuda değişir).
+    - Oyunda deneme (Playwright, gerçek ses yolu): 20 dosya yüklendi, her vuruşta nida + efekt dosyadan, perdeler doğru; doğal 15 sn oyunda
+      7 düz atış, 3 nida.
 
 ## 9 Aralık 2026 akşamüstü (yerel, 1. bilgisayar) — TAV-S1 tava vuruş sesi (ElevenLabs), ZTK1 boss giriş takı (Meshy 3B), AdSense denetimi (commit yok)
 

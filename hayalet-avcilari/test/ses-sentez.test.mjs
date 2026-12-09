@@ -29,6 +29,8 @@ const BEKLENEN = {
   timsahCik: 0.40, timsahIsir: 0.20, yildiz: 0.40, tavaVur: 0.22, timsahViyak: 0.45,
   firlat: 0.35, buyu: 0.50, yuvarlan: 0.35, fitil: 0.35, // ATS1
   bombaDus: 0.60, hAtis: 0.25, bossAtis: 0.35, // SFX3
+  bossDuz: 0.30, bossBum: 0.60, bossKanca: 0.45, bossVurus: 0.50, bossYelpaze: 0.35, bossHalka: 0.60, bossAtilis: 0.45, bossMeteor: 0.60, bossSarmal: 0.25, bossKalkan: 0.50, // BSS1
+  bossDuzNida: 0.40, bossBumNida: 0.40, bossKancaNida: 0.40, bossVurusNida: 0.40, bossYelpazeNida: 0.40, bossHalkaNida: 0.40, bossAtilisNida: 0.40, bossMeteorNida: 0.40, bossSarmalNida: 0.40, bossKalkanNida: 0.40,
   superEnerji: 0.30, superYildirim: 0.50, superYay: 0.30, superOk: 0.50, superKristal: 0.35, superKristalYagmur: 0.55, superSekme: 0.25, superSekmeBuyuk: 0.45, // SLH3
   superSok: 0.35, superSokBuyuk: 0.55, superPatla: 0.35, superPatlaBuyuk: 0.55,
   kalkanVurus1: 0.26, kalkanVurus2: 0.30, kalkanVurus3: 0.34, kalkanVurus4: 0.38, kalkanKirilma: 0.60, // KLK2

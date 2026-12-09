@@ -93,7 +93,7 @@ sina('bağlama: roket/bomba eşyası/dinamit/boss çağrı biçimleri kaynakta',
   assert.ok(/audio\.bomba\(1, \[0\.72, 1\.05\]\)/.test(gj), 'bomba eşyası patlaması: kalına yatkın');
   assert.ok(/audio\.bombaDus\(0\.9, \[0\.72, 1\.0\]\)/.test(gj), 'bomba eşyası düşüşü');
   assert.ok(/audio\.bomba\(1, \[0\.72, 1\.05\]\)/.test(oku('hayalet-atis.js')), 'dinamit patlaması kalın');
-  assert.equal((oku('boss-saldiri.js').match(/bsAtisSes\(/g) || []).length, 3, 'boss yelpaze + sarmal + tanım');
+  assert.equal((oku('boss-saldiri.js').match(/bsAtisSes\(/g) || []).length, 0, 'BSS1: boss vuruşları kendi seslerini çalar (bsAtisSes kalktı)');
 });
 
 // ---------------- (c) tarayıcı ----------------
@@ -139,7 +139,7 @@ async function sayfa(ses) {
     // kayıtçı: ses yöntemleri çağrıları kaydeder (gerçek çalma yok)
     window.__cagri = [];
     window.__kaydet = () => {
-      for (const ad of ['bomba', 'bombaDus', 'hAtis', 'bossAtis', 'firlat', 'buyu', 'yuvarlan', 'fitil', 'roket', 'fire']) audio[ad] = (...a) => { window.__cagri.push({ ad, a }); return true; };
+      for (const ad of ['bomba', 'bombaDus', 'hAtis', 'bossAtis', 'bossDuz', 'firlat', 'buyu', 'yuvarlan', 'fitil', 'roket', 'fire']) audio[ad] = (...a) => { window.__cagri.push({ ad, a }); return true; };
     };
   });
   return p;
@@ -192,11 +192,11 @@ try {
     dene('dinamit', () => { const P = game.player; game.ghosts.push({ x: P.x + 200, y: P.y, r: 22, speed: 0, hp: 9, maxHp: 9, size: 40, _din: true, _dinBekle: 0 }); }, 7);
     return sonuc;
   });
-  const sade = (a) => ad(a).filter((x) => ['hAtis', 'bossAtis', 'firlat', 'buyu', 'yuvarlan', 'fitil', 'bomba', 'fire'].includes(x));
-  sina('düz atış: hAtis (fire değil); boss mermisi: bossAtis', () => {
+  const sade = (a) => ad(a).filter((x) => ['hAtis', 'bossAtis', 'bossDuz', 'firlat', 'buyu', 'yuvarlan', 'fitil', 'bomba', 'fire'].includes(x));
+  sina('düz atış: hAtis (fire değil); boss mermisi: bossDuz (BSS1; önceden bossAtis)', () => {
     assert.deepEqual(sade(atis.duz).slice(0, 1), ['hAtis'], JSON.stringify(atis.duz));
-    assert.ok(!sade(atis.duz).includes('fire') && !sade(atis.duz).includes('bossAtis'));
-    assert.deepEqual(sade(atis.boss).slice(0, 1), ['bossAtis'], JSON.stringify(atis.boss));
+    assert.ok(!sade(atis.duz).includes('fire') && !sade(atis.duz).includes('bossAtis') && !sade(atis.duz).includes('bossDuz'));
+    assert.deepEqual(sade(atis.boss).slice(0, 1), ['bossDuz'], JSON.stringify(atis.boss));
     assert.ok(!sade(atis.boss).includes('hAtis') && !sade(atis.boss).includes('fire'));
   });
   sina('parabol: firlat, büyü: buyu, top: yuvarlan', () => {

@@ -9064,7 +9064,7 @@ function update(dt, now) {
             isBoss: !!g.isBoss,
           });
         }
-        if (benimEkranimda && atisTur === "duz") { if (g.isBoss && typeof audio.bossAtis === "function") audio.bossAtis(); else if (typeof audio.hAtis === "function") audio.hAtis(); else audio.fire(); } // SFX3: hayalet atışı kendi sesi
+        if (benimEkranimda && atisTur === "duz") { if (g.isBoss && typeof audio.bossDuz === "function") { audio.bossDuz(); if (typeof audio.bossDuzNida === "function") audio.bossDuzNida(); } else if (typeof audio.hAtis === "function") audio.hAtis(); else audio.fire(); } // BSS1: boss düz atışı bossDuz + seyrek nida (BOSLUK 5 sn); SFX3: hayalet atışı kendi sesi
         g.nextShot = now + (atisTur !== "duz" && !atisAtildi ? 600 : (g.fireRate || 2400));
       } else {
         // Görüş yoksa kısa beklet

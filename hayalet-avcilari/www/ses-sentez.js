@@ -22,11 +22,17 @@
     damage: 80, gem: 40, emerald: 60, heart: 100, guc: 150, buz: 150, simsek: 120, kasirga: 400, roket: 120, sifa: 150, gorunmez: 150,
     yildiz: 50, su: 70, kopru: 150, timsahCik: 150, timsahIsir: 100, gok: 500,
     tavaVur: 150, timsahViyak: 200,
+    bossDuz: 90, bossBum: 150, bossKanca: 150, bossVurus: 150, bossYelpaze: 150, bossHalka: 150, bossAtilis: 150, bossMeteor: 600, bossSarmal: 150, bossKalkan: 150, // BSS1: boss vuruş efektleri (meteor yağmurunda her düşüş değil, ~0,6 sn'de bir)
+    bossDuzNida: 5000, bossBumNida: 400, bossKancaNida: 400, bossVurusNida: 400, bossYelpazeNida: 400, bossHalkaNida: 400, bossAtilisNida: 400, bossMeteorNida: 400, bossSarmalNida: 400, bossKalkanNida: 400, // BSS1: boss nidaları (düz atışta seyrek: 5 sn'de bir)
     superEnerji: 150, superYildirim: 250, superYay: 150, superOk: 250, superKristal: 150, superKristalYagmur: 250, superSekme: 150, superSekmeBuyuk: 250, superSok: 150, superSokBuyuk: 250, superPatla: 150, superPatlaBuyuk: 250 };  // SFX4: yeni çok sürümlü efektler için de ara  // efekt başına en az ara (ms); SFX3: kalabalıkta aynı ses üst üste binmesin
   const MAKS_AYNI = { fire: 5, fireBaloncuk: 5, fireLazer: 5, fireYesil: 5, firePompali: 5, fireBazuka: 6, fireKinkin: 5, fireVeryi: 5, fireKornet: 5, fireMark: 5, fireKent: 5, firePonko: 5, fireGul: 5, fireRani: 5, fireBeti: 5, fireFanatik: 5, fireSilsen: 5, fireSercin: 5, fireYildiz: 5, fireEjder: 5, fireGokkusagi: 5, bombaDus: 3, bomba: 4, simsek: 3, buz: 3, roket: 4, guc: 3, kasirga: 2, gok: 2, sifa: 2, gorunmez: 2, kalkanVurus1: 2, kalkanVurus2: 2, kalkanVurus3: 2, kalkanVurus4: 2, kalkanKirilma: 2, atisIsik: 3, atisSu: 3, isinUv: 2, isinEmme: 2, atisPlazma: 3, atisKure: 3, atisBalon: 3, yumrukVurus: 2, timsahCik: 2, kopru: 2, su: 4, gem: 6, emerald: 4, heart: 3, yildiz: 5, damage: 3 };              // SFX3: aynı efektten aynı anda en çok (düşüş ıslığı 3)
   // SFX3: perde (playbackRate) aralıkları: kalın ↔ ince. Aralık, çağrıda ikinci bağımsız değişkenle ([en, en]) değiştirilebilir.
   const PERDE = { atisSu: [0.92, 1.08], atisIsik: [0.92, 1.08], atisBalon: [0.92, 1.1], atisPlazma: [0.92, 1.08], atisKure: [0.93, 1.07], atisYumruk: [0.92, 1.08], yumrukVurus: [0.9, 1.1], isinUv: [0.95, 1.05], isinEmme: [0.95, 1.05], // SES6
     bomba: [0.72, 1.35], bombaDus: [0.78, 1.32], hAtis: [0.88, 1.12], bossAtis: [0.88, 1.12],
+    // BSS1 (kullanıcı 9 Aralık 2026, dinleme tablosunda her vuruşa bir perde seçti; efekt ve nida aynı perdede): Tiz = 2^(3/12) ≈ 1,19
+    // (düz atış, yelpaze), Pes = 2^(-3/12) ≈ 0,84 (ötekiler); tonlar bu perdenin ±%4'ünde döner
+    bossDuz: [1.14, 1.24], bossDuzNida: [1.14, 1.24], bossBum: [0.81, 0.88], bossBumNida: [0.81, 0.88], bossKanca: [0.81, 0.88], bossKancaNida: [0.81, 0.88], bossVurus: [0.81, 0.88], bossVurusNida: [0.81, 0.88], bossYelpaze: [1.14, 1.24], bossYelpazeNida: [1.14, 1.24],
+    bossHalka: [0.81, 0.88], bossHalkaNida: [0.81, 0.88], bossAtilis: [0.81, 0.88], bossAtilisNida: [0.81, 0.88], bossMeteor: [0.81, 0.88], bossMeteorNida: [0.81, 0.88], bossSarmal: [0.81, 0.88], bossSarmalNida: [0.81, 0.88], bossKalkan: [0.81, 0.88], bossKalkanNida: [0.81, 0.88],
     firlat: [0.88, 1.12], buyu: [0.88, 1.12], yuvarlan: [0.88, 1.12], fitil: [0.88, 1.12], pickup: [0.93, 1.07], // SLS4: tek altın sesi, çeşitlilik tondan
     // SFX4: atışlar ve vuruşlar ±%10-12, ödül sesleri ±%5, büyük güçler ±%15
     fire: [0.89, 1.11], fireKinkin: [0.92, 1.08], fireVeryi: [0.92, 1.08], fireKornet: [0.92, 1.08], fireMark: [0.92, 1.08], fireKent: [0.92, 1.08],
@@ -460,6 +466,93 @@
     nota(b, { tur: "sine", f0: 180, f1: 70, sure: 0.30, gain: 0.34, atak: 0.008 });
     gurultu(b, { filtre: "lowpass", ff: 1400, ff1: 300, sure: 0.30, gain: 0.16, yumusak: true });
   });
+  // BSS1: boss vuruş sesleri yedekleri (asıl ses www/sfx/oyun/boss*-1.m4a; kullanıcı 9 Aralık 2026 dinleme tablosundan seçti)
+  tanim("bossDuz", 0.30, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 320, f1: 140, sure: 0.26, gain: 0.26, atak: 0.006 });
+    gurultu(b, { filtre: "lowpass", ff: 900, ff1: 260, sure: 0.24, gain: 0.14, yumusak: true });
+  });
+  tanim("bossBum", 0.60, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 220, f1: 340, sure: 0.30, gain: 0.22, atak: 0.02 });
+    nota(b, { tur: "triangle", f0: 340, f1: 200, sure: 0.28, gain: 0.20, t0: 0.30, atak: 0.02 });
+    gurultu(b, { filtre: "bandpass", ff: 700, ff1: 400, q: 1.2, sure: 0.56, gain: 0.10, yumusak: true });
+  });
+  tanim("bossKanca", 0.45, "sfx", (b) => {
+    gurultu(b, { filtre: "bandpass", ff: 1600, ff1: 900, q: 1.5, sure: 0.18, gain: 0.16, yumusak: true });
+    nota(b, { tur: "sine", f0: 180, f1: 90, sure: 0.22, gain: 0.30, t0: 0.20, atak: 0.006 });
+  });
+  tanim("bossVurus", 0.50, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 120, f1: 55, sure: 0.44, gain: 0.34, atak: 0.008 });
+    gurultu(b, { filtre: "lowpass", ff: 600, ff1: 180, sure: 0.40, gain: 0.18, yumusak: true });
+  });
+  tanim("bossYelpaze", 0.35, "sfx", (b) => {
+    [0, 0.08, 0.16].forEach((t0) => {
+      nota(b, { tur: "sine", f0: 300, f1: 150, sure: 0.14, gain: 0.22, t0, atak: 0.005 });
+    });
+    gurultu(b, { filtre: "lowpass", ff: 800, ff1: 300, sure: 0.30, gain: 0.10, yumusak: true });
+  });
+  tanim("bossHalka", 0.60, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 90, f1: 160, sure: 0.56, gain: 0.28, atak: 0.03 });
+    nota(b, { tur: "sine", f0: 180, f1: 320, sure: 0.56, gain: 0.14, atak: 0.03 });
+    gurultu(b, { filtre: "lowpass", ff: 500, ff1: 900, sure: 0.56, gain: 0.10, yumusak: true });
+  });
+  tanim("bossAtilis", 0.45, "sfx", (b) => {
+    nota(b, { tur: "sawtooth", f0: 260, f1: 110, sure: 0.40, gain: 0.20, filtre: "lowpass", ff: 900, ff1: 300, q: 2 });
+    gurultu(b, { filtre: "lowpass", ff: 1200, ff1: 400, sure: 0.40, gain: 0.16, yumusak: true });
+  });
+  tanim("bossMeteor", 0.60, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 900, f1: 200, sure: 0.40, gain: 0.16, atak: 0.02 });
+    nota(b, { tur: "sine", f0: 130, f1: 60, sure: 0.18, gain: 0.32, t0: 0.40, atak: 0.005 });
+    gurultu(b, { filtre: "lowpass", ff: 700, ff1: 200, sure: 0.18, gain: 0.16, t0: 0.40, yumusak: true });
+  });
+  tanim("bossSarmal", 0.25, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 420, f1: 260, sure: 0.20, gain: 0.20, atak: 0.005 });
+    gurultu(b, { filtre: "lowpass", ff: 1000, ff1: 500, sure: 0.18, gain: 0.08, yumusak: true });
+  });
+  tanim("bossKalkan", 0.50, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 140, f1: 220, sure: 0.46, gain: 0.24, atak: 0.04 });
+    nota(b, { tur: "sine", f0: 280, f1: 440, sure: 0.46, gain: 0.12, atak: 0.04 });
+    gurultu(b, { filtre: "lowpass", ff: 600, ff1: 1000, sure: 0.46, gain: 0.08, yumusak: true });
+  });
+  tanim("bossDuzNida", 0.40, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 260, f1: 180, sure: 0.34, gain: 0.26, atak: 0.01 });
+    gurultu(b, { filtre: "lowpass", ff: 700, sure: 0.10, gain: 0.06, yumusak: true });
+  });
+  tanim("bossBumNida", 0.40, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 300, f1: 480, sure: 0.34, gain: 0.24, atak: 0.01 });
+    gurultu(b, { filtre: "lowpass", ff: 800, sure: 0.10, gain: 0.06, yumusak: true });
+  });
+  tanim("bossKancaNida", 0.40, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 340, f1: 420, sure: 0.34, gain: 0.24, atak: 0.01 });
+    gurultu(b, { filtre: "lowpass", ff: 900, sure: 0.10, gain: 0.05, yumusak: true });
+  });
+  tanim("bossVurusNida", 0.40, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 220, f1: 140, sure: 0.34, gain: 0.28, atak: 0.008 });
+    gurultu(b, { filtre: "lowpass", ff: 600, sure: 0.12, gain: 0.08, yumusak: true });
+  });
+  tanim("bossYelpazeNida", 0.40, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 380, f1: 260, sure: 0.30, gain: 0.24, atak: 0.008 });
+    gurultu(b, { filtre: "lowpass", ff: 900, sure: 0.08, gain: 0.05, yumusak: true });
+  });
+  tanim("bossHalkaNida", 0.40, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 240, f1: 360, sure: 0.36, gain: 0.24, atak: 0.02 });
+    gurultu(b, { filtre: "lowpass", ff: 700, sure: 0.10, gain: 0.05, yumusak: true });
+  });
+  tanim("bossAtilisNida", 0.40, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 420, f1: 220, sure: 0.34, gain: 0.24, atak: 0.008 });
+    gurultu(b, { filtre: "lowpass", ff: 1000, sure: 0.10, gain: 0.06, yumusak: true });
+  });
+  tanim("bossMeteorNida", 0.40, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 200, f1: 380, sure: 0.36, gain: 0.24, atak: 0.02 });
+    gurultu(b, { filtre: "lowpass", ff: 700, sure: 0.10, gain: 0.05, yumusak: true });
+  });
+  tanim("bossSarmalNida", 0.40, "sfx", (b) => {
+    nota(b, { tur: "triangle", f0: 460, f1: 340, sure: 0.30, gain: 0.22, atak: 0.008 });
+    gurultu(b, { filtre: "lowpass", ff: 900, sure: 0.08, gain: 0.05, yumusak: true });
+  });
+  tanim("bossKalkanNida", 0.40, "sfx", (b) => {
+    nota(b, { tur: "sine", f0: 180, f1: 240, sure: 0.36, gain: 0.24, atak: 0.02 });
+    gurultu(b, { filtre: "lowpass", ff: 600, sure: 0.10, gain: 0.05, yumusak: true });
+  });
 
   // SLH3: süper atış sesleri (12 efekt; ElevenLabs dosyası yüklenmemişse bu yedekler çalar; çağıran: super-atis.js superSes)
   tanim("superEnerji", 0.30, "fire", (b) => {
@@ -618,6 +711,8 @@
     tavaVur: 0.70, timsahViyak: 0.60,
     firlat: 0.55, buyu: 0.55, yuvarlan: 0.60, fitil: 0.85, // ATS1 (fitil dosyası sessiz kayıtlı: yüksek hacim)
     bombaDus: 0.60, hAtis: 0.50, bossAtis: 0.65, // SFX3
+    bossDuz: 0.65, bossBum: 0.65, bossKanca: 0.55, bossVurus: 0.65, bossYelpaze: 0.65, bossHalka: 0.65, bossAtilis: 0.65, bossMeteor: 0.65, bossSarmal: 0.6, bossKalkan: 0.6, // BSS1 (kanca kaydı tizce: biraz kısık)
+    bossDuzNida: 0.55, bossBumNida: 0.55, bossKancaNida: 0.55, bossVurusNida: 0.55, bossYelpazeNida: 0.55, bossHalkaNida: 0.55, bossAtilisNida: 0.55, bossMeteorNida: 0.55, bossSarmalNida: 0.55, bossKalkanNida: 0.55,
     superEnerji: 0.60, superYildirim: 0.80, superYay: 0.60, superOk: 0.80, superKristal: 0.60, superKristalYagmur: 0.80, // SLH3 süper atış (kademe 3 daha gür)
     superSekme: 0.60, superSekmeBuyuk: 0.80, superSok: 0.65, superSokBuyuk: 0.90, superPatla: 0.60, superPatlaBuyuk: 0.85,
     aracAtis: 0.85, aracVurus: 0.75, tankTop: 0.95, tankPatlama: 0.9, atisSu: 0.7, atisIsik: 0.6, atisBalon: 0.75, atisPlazma: 0.75, atisKure: 0.75, atisYumruk: 0.8, yumrukVurus: 0.9, isinUv: 0.45, isinEmme: 0.5, // SES6
@@ -634,6 +729,7 @@
     c: { boss: 1, bossDie: 1, unlock: 1, heart: 10, levelUp: 1, win: 1, lose: 1, guc: 10, kasirga: 10, sifa: 10, gorunmez: 10,
          gok: 10, su: 10, kopru: 10, timsahCik: 10, timsahIsir: 10, yildiz: 10,
          tavaVur: 1, // TAV-S1: ElevenLabs tek kayıt; çeşitlilik perdeden (PERDE tavaVur)
+         bossDuz: 1, bossDuzNida: 1, bossBum: 1, bossBumNida: 1, bossKanca: 1, bossKancaNida: 1, bossVurus: 1, bossVurusNida: 1, bossYelpaze: 1, bossYelpazeNida: 1, bossHalka: 1, bossHalkaNida: 1, bossAtilis: 1, bossAtilisNida: 1, bossMeteor: 1, bossMeteorNida: 1, bossSarmal: 1, bossSarmalNida: 1, bossKalkan: 1, bossKalkanNida: 1, // BSS1: boss vuruş efektleri + nidaları, ElevenLabs tek kayıt; ton perdeden
          superEnerji: 10, superYildirim: 10, superYay: 10, superOk: 10, superKristal: 10, superKristalYagmur: 10, superSekme: 10, superSekmeBuyuk: 10,
          superSok: 10, superSokBuyuk: 10, superPatla: 10, superPatlaBuyuk: 10, // SES6: süper atışlar da 10 sürüm
          aracRolanti: 1, aracYuru: 1, aracPalet: 1, aracPaletB: 1, aracAtis: 10, aracVurus: 10, aracAlarm: 1, aracBin: 1, aracIn: 1, aracInfilak: 6 }, // ARC1: tank (rölanti/yürüyüş döngüleri arac.js'te çalar); seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm

@@ -13670,13 +13670,473 @@
      "kaynak": "ElevenLabs sitesi (SFX v3, 1,0 sn, istem etkisi %55), 4 adaydan #4; 12 kredi; 9 Aralık 2026 (TAV-S1)"
     }
    ]
+  },
+  "bossDuz": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossDuz-1.m4a",
+     "istem": "Soft cartoon ghost orb pop, single round plop with tiny airy whoosh, cute kids game, not scary, no voice, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.487,
+      "tepe": 0.705,
+      "rms_db": -22.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2,
+      "bayt": 4838,
+      "merkez_hz": 1420,
+      "duzluk": 0.027
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #3, kullanıcı dinleme tablosundan seçti; 6 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossDuzNida": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossDuzNida-1.m4a",
+     "istem": "Wordless chubby ghost grunt, short mid-low 'hmmf' puff, cute cartoon kids game, not scary, no words, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.0,
+      "tepe": 0.711,
+      "rms_db": -15.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 233,
+      "bayt": 9071,
+      "merkez_hz": 795,
+      "duzluk": 0.01
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #4, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossBum": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossBum-1.m4a",
+     "istem": "Cartoon boomerang throw whoosh then wobbling spinning hum returning, soft rounded, cute kids game, not scary, no voice, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.5,
+     "olcum": {
+      "sure": 1.48,
+      "tepe": 0.686,
+      "rms_db": -20.8,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 519,
+      "bayt": 13223,
+      "merkez_hz": 1461,
+      "duzluk": 0.02
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.5 sn, istem etkisi %55), 4 adaydan #4, kullanıcı dinleme tablosundan seçti; 18 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossBumNida": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossBumNida-1.m4a",
+     "istem": "Wordless chubby ghost 'hoop!' toss grunt, playful mid-low, cute cartoon kids game, not scary, no words, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 0.975,
+      "tepe": 0.696,
+      "rms_db": -18.5,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 398,
+      "bayt": 9017,
+      "merkez_hz": 1275,
+      "duzluk": 0.016
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #1, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossKanca": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossKanca-1.m4a",
+     "istem": "Chain rattle clink and hook launch whoosh, soft metallic jingle, cute kids game, not scary, no voice, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 0.886,
+      "tepe": 0.664,
+      "rms_db": -21.6,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 12549,
+      "bayt": 8074,
+      "merkez_hz": 10213,
+      "duzluk": 0.167
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #4, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossKancaNida": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossKancaNida-1.m4a",
+     "istem": "Wordless chubby ghost tug grunt 'nngh-hup', mid-low effort puff, cute cartoon kids game, not scary, no words, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.0,
+      "tepe": 0.678,
+      "rms_db": -21.1,
+      "bas_sessizlik_ms": 1.8,
+      "baskin_hz": 391,
+      "bayt": 8765,
+      "merkez_hz": 4056,
+      "duzluk": 0.041
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #2, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossVurus": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossVurus-1.m4a",
+     "istem": "Heavy soft thud ground pound with short rumbly shake, cartoon impact, cute kids game, not scary, no voice, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.0,
+      "tepe": 0.684,
+      "rms_db": -24.3,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 32,
+      "bayt": 9216,
+      "merkez_hz": 2793,
+      "duzluk": 0.034
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #4, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossVurusNida": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossVurusNida-1.m4a",
+     "istem": "Wordless chubby ghost power grunt rising 'huh-HA!', mid-low and funny, cute cartoon kids game, not scary, no words, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 0.968,
+      "tepe": 0.689,
+      "rms_db": -20.1,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 1382,
+      "bayt": 8764,
+      "merkez_hz": 3369,
+      "duzluk": 0.028
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #1, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossYelpaze": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossYelpaze-1.m4a",
+     "istem": "Three quick soft orb pops in a fan spread, round cartoon plips, cute kids game, not scary, no voice, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 0.6,
+     "en_cok_sure": 0.6,
+     "olcum": {
+      "sure": 0.6,
+      "tepe": 0.707,
+      "rms_db": -27.9,
+      "bas_sessizlik_ms": 0.8,
+      "baskin_hz": 955,
+      "bayt": 5493,
+      "merkez_hz": 2149,
+      "duzluk": 0.058
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.6 sn, istem etkisi %55), 4 adaydan #3, kullanıcı dinleme tablosundan seçti; 7 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossYelpazeNida": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossYelpazeNida-1.m4a",
+     "istem": "Wordless chubby ghost triple puff 'pa-pa-pum', playful mid-low, cute cartoon kids game, not scary, no words, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 0.972,
+      "tepe": 0.695,
+      "rms_db": -17.2,
+      "bas_sessizlik_ms": 3.3,
+      "baskin_hz": 792,
+      "bayt": 8757,
+      "merkez_hz": 2853,
+      "duzluk": 0.052
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #2, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossHalka": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossHalka-1.m4a",
+     "istem": "Expanding ring shockwave whoosh, deep soft boom swelling outward, cute kids game, not scary, no voice, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.5,
+     "olcum": {
+      "sure": 1.167,
+      "tepe": 0.647,
+      "rms_db": -23.3,
+      "bas_sessizlik_ms": 5.3,
+      "baskin_hz": 5685,
+      "bayt": 10582,
+      "merkez_hz": 5413,
+      "duzluk": 0.034
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.5 sn, istem etkisi %55), 4 adaydan #3, kullanıcı dinleme tablosundan seçti; 18 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossHalkaNida": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossHalkaNida-1.m4a",
+     "istem": "Wordless chubby ghost wide 'whoooa' hum, mid-low round and funny, cute cartoon kids game, not scary, no words, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.0,
+      "tepe": 0.698,
+      "rms_db": -13.9,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 392,
+      "bayt": 9113,
+      "merkez_hz": 666,
+      "duzluk": 0.006
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #4, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossAtilis": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossAtilis-1.m4a",
+     "istem": "Fast cartoon dash whoosh, quick airy swoosh with soft tail, cute kids game, not scary, no voice, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.8,
+     "olcum": {
+      "sure": 0.8,
+      "tepe": 0.695,
+      "rms_db": -23.6,
+      "bas_sessizlik_ms": 1.0,
+      "baskin_hz": 3694,
+      "bayt": 7444,
+      "merkez_hz": 6958,
+      "duzluk": 0.055
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.8 sn, istem etkisi %55), 4 adaydan #2, kullanıcı dinleme tablosundan seçti; 10 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossAtilisNida": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossAtilisNida-1.m4a",
+     "istem": "Wordless chubby ghost zoom 'voooom', mid-low playful rush, cute cartoon kids game, not scary, no words, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.0,
+      "tepe": 0.702,
+      "rms_db": -15.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 456,
+      "bayt": 9136,
+      "merkez_hz": 1977,
+      "duzluk": 0.022
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #4, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossMeteor": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossMeteor-1.m4a",
+     "istem": "Low descending whoosh then small soft thumps and gentle poofy pops, cartoon meteors, cute kids game, not scary, no voice, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.5,
+     "en_cok_sure": 1.5,
+     "olcum": {
+      "sure": 1.48,
+      "tepe": 0.714,
+      "rms_db": -19.5,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 440,
+      "bayt": 13131,
+      "merkez_hz": 1267,
+      "duzluk": 0.014
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.5 sn, istem etkisi %55), 4 adaydan #2, kullanıcı dinleme tablosundan seçti; 18 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossMeteorNida": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossMeteorNida-1.m4a",
+     "istem": "Wordless chubby ghost calling 'hoo-hoo!' upward, mid-low bouncy, cute cartoon kids game, not scary, no words, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 0.941,
+      "tepe": 0.687,
+      "rms_db": -14.5,
+      "bas_sessizlik_ms": 6.9,
+      "baskin_hz": 531,
+      "bayt": 8763,
+      "merkez_hz": 905,
+      "duzluk": 0.004
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #1, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossSarmal": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossSarmal-1.m4a",
+     "istem": "Very short light soft orb blip, tiny round cartoon pop, cute kids game, not scary, no voice, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.5,
+     "olcum": {
+      "sure": 0.335,
+      "tepe": 0.697,
+      "rms_db": -25.7,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 1518,
+      "bayt": 3667,
+      "merkez_hz": 2267,
+      "duzluk": 0.037
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #3, kullanıcı dinleme tablosundan seçti; 6 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossSarmalNida": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossSarmalNida-1.m4a",
+     "istem": "Wordless chubby ghost spinning hum 'brrr-mm', mid-low wobbly and funny, cute cartoon kids game, not scary, no words, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.0,
+      "tepe": 0.686,
+      "rms_db": -16.9,
+      "bas_sessizlik_ms": 1.4,
+      "baskin_hz": 699,
+      "bayt": 9226,
+      "merkez_hz": 1414,
+      "duzluk": 0.016
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #2, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossKalkan": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossKalkan-1.m4a",
+     "istem": "Magic shield shimmer bloom, soft warm hum and gentle sparkle, cute kids game, not scary, no voice, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.0,
+      "tepe": 0.71,
+      "rms_db": -23.5,
+      "bas_sessizlik_ms": 2.9,
+      "baskin_hz": 5671,
+      "bayt": 9272,
+      "merkez_hz": 5257,
+      "duzluk": 0.019
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #1, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
+  },
+  "bossKalkanNida": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/bossKalkanNida-1.m4a",
+     "istem": "Wordless chubby ghost giggle 'heh-heh', mid-low cheeky, cute cartoon kids game, not scary, no words, no music, not shrill, no high-pitched ringing",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.0,
+     "olcum": {
+      "sure": 1.0,
+      "tepe": 0.666,
+      "rms_db": -25.2,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 803,
+      "bayt": 8909,
+      "merkez_hz": 3759,
+      "duzluk": 0.054
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #1, kullanıcı dinleme tablosundan seçti; 12 kredi; 9 Aralık 2026 (BSS1)"
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 0,
-  "son": 2756,
+  "son": 3053,
   "onceki_donemler": 10637,
-  "harcanan": 13393,
+  "harcanan": 13690,
   "limit": 66123
  }
 }

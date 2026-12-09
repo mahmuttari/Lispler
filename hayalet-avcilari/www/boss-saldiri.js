@@ -37,9 +37,15 @@ const BS_KUCUK = ["bum", "kanca", "vurus", "yelpaze"];
 const BS_BUYUK = [["halka", "atilis", "kancaK"], ["meteor", "kalkan", "atilis", "kancaK"], ["sarmal", "meteor", "halka", "kalkan"]];
 function bsRnd(tohum, n) { return typeof elitRnd === "function" ? elitRnd(tohum, n) : ((Math.sin(String(tohum).length * 12.9898 + (Number(n) || 0) * 78.233) * 43758.5453) % 1 + 1) % 1; }
 // Küçük boss: dört vuruştan ikisi, bölüm ve ülke tohumuyla (her cihaz aynı ikiliyi bulur)
-function bsAtisSes(x, y) { // SFX3: boss mermi atışı sesi; yalnız ekrandaysa (uzak atış sessiz), sıklığı ses-sentez.js BOSLUK sınırlar
-  if (typeof audio === "undefined" || typeof audio.bossAtis !== "function" || !game || !game.camera) return;
-  if (x > game.camera.x - 100 && x < game.camera.x + game.W + 100 && y > game.camera.y - 100 && y < game.camera.y + game.H + 100) audio.bossAtis();
+// BSS1 (kullanıcı 9 Aralık 2026: "Boz hayalet atışlarda farklı sesler kendisi de çıkarsın. Atışlarda farklı her atış için farklı ses efektleri
+// belirleyelim. O efektler de kendi içlerinde tonlara ayrılsın"; sesler dinleme tablosundan seçildi): uyarı başında boss'un sözsüz nidası,
+// vuruş anında vuruşun kendi efekti. Perde ve ton oynaması ses-sentez.js PERDE'de, sıklık BOSLUK'ta.
+const BS_SES = ["", "bossBum", "bossKanca", "bossVurus", "bossYelpaze", "bossHalka", "bossAtilis", "bossMeteor", "bossSarmal"]; // k -> efekt adı; nida: ad + "Nida"
+function bsSesCal(ad, x, y) { // yalnız ekrandaysa (uzak vuruş sessiz)
+  if (!ad || typeof audio === "undefined" || typeof audio[ad] !== "function" || !game || !game.camera) return false;
+  if (!(x > game.camera.x - 100 && x < game.camera.x + game.W + 100 && y > game.camera.y - 100 && y < game.camera.y + game.H + 100)) return false;
+  audio[ad]();
+  return true;
 }
 function bossKucukVurusSec(tohum) {
   const sira = BS_KUCUK.slice().sort((a, b) => bsRnd(tohum, a) - bsRnd(tohum, b));
@@ -164,6 +170,7 @@ function bsAd(k, combo) {
 function bsIkon(k) { return k === BS_BUM ? "🪃" : k === BS_KANCA ? "🪝" : k === BS_VURUS ? "💢" : k === BS_YELPAZE ? "🎯" : k === BS_HALKA ? "⭕" : k === BS_ATILIS ? "💨" : k === BS_METEOR ? "☄️" : "🌀"; }
 function bsDuyur(k, x, y, combo) {
   if (typeof showFloat === "function") showFloat(`${bsIkon(k)} ${bsAd(k, combo)}`, x, y - 74, bsRenk());
+  if (BS_SES[k]) bsSesCal(BS_SES[k] + "Nida", x, y); // BSS1: boss'un nidası (kurucuda vuruş seçilince, istemcide ilk görünce)
 }
 
 // ============ KURUCU: kur, karar ver, ateşle ============
@@ -207,7 +214,7 @@ function bossSaldiriHareket(g, hedef, dt, now) {
   }
   // Kalkan evresi: boss yürümeye devam eder; can her düştüğünde bir hak gider, haklar bitince kırılır ve boss sersemler
   if (g.bk > 0) {
-    if (g.bkTel > 0) g.bkTel = Math.max(0, g.bkTel - dt);
+    if (g.bkTel > 0) { g.bkTel = Math.max(0, g.bkTel - dt); if (!(g.bkTel > 0)) bsSesCal("bossKalkan", g.x, g.y); } // BSS1: kalkan kurulunca efekt
     else if (hedef) {
       const f = typeof elitAci === "function" ? elitAci(Math.atan2(hedef.y - g.y, hedef.x - g.x) - g.bka) : 0, m = BS_KALKAN.donus * dt;
       g.bka += Math.max(-m, Math.min(m, f));
@@ -326,6 +333,7 @@ function bsAtesle(g, ad, hedef) {
     case "kalkan": {
       g.bk = BS_KALKAN.hak; g.bkT = BS_KALKAN.sure; g.bkTel = BS_KALKAN.uyari; g.bka = ac; b.bkHp = g.hp;
       if (typeof showFloat === "function") showFloat(`🛡 ${t("Kalkan!")}`, g.x, g.y - 74, bsRenk());
+      bsSesCal("bossKalkanNida", g.x, g.y); // BSS1
       return bsSureYaz(BS_KALKAN.sure + 1, BS_KALKAN.uyari);
     }
   }
@@ -348,7 +356,6 @@ function bossSaldiriAdim(dt) {
       case BS_YELPAZE:
         if (!s.n && s.t >= s.d) {
           s.n = 1;
-          bsAtisSes(s.x, s.y); // SFX3
           for (let j = -1; j <= 1; j++) {
             const an = s.a + j * 0.32;
             game.enemyProjectiles.push({ x: s.x, y: s.y, vx: Math.cos(an) * 250, vy: Math.sin(an) * 250, life: 3, isBoss: true });
@@ -369,7 +376,6 @@ function bossSaldiriAdim(dt) {
         if (s.t >= s.d && s.t < s.d + BS_AC[BS_SARMAL] && game.enemyProjectiles.length < 70) {
           const hedefN = Math.floor((s.t - s.d) / BS_ARALIK) + 1;
           while (s.n < hedefN) {
-            bsAtisSes(g ? g.x : s.x, g ? g.y : s.y); // SFX3 (BOSLUK sıklığı sınırlar)
             const taban = s.a + s.n * 0.5; // her atışta dönen üç kol; kollar arası boşluk güvenli koridor
             for (let j = 0; j < 3; j++) {
               const an = taban + j * (Math.PI * 2 / 3);
@@ -437,10 +443,15 @@ function bossSaldiriOyuncu(dt) {
     if (!s.k) continue;
     if (istemci) { s.tl += dt; s.t = s.ts + Math.min(s.tl, 0.35); } // kurucudan gelen süre; iki görüntü arası yerel ilerleme
     if (istemci && !s.seen && s.t >= -0.05 && s.t < s.d) { s.seen = true; bsDuyur(s.k, s.x, s.y, s.c); }
-    if (!s.fx && s.t >= s.d && (s.k === BS_VURUS || s.k === BS_HALKA || s.k === BS_METEOR)) { // vuruş anı: ses ve hafif sarsıntı (hareketi azalt açıksa yok)
+    if (s.k === BS_SARMAL) { // BSS1: sarmalın her mermi atışında efekt (kurucudaki mermi dizisiyle aynı adım: BS_ARALIK, BS_AC süresince)
+      if (s.t >= s.d && s.t < s.d + BS_AC[BS_SARMAL]) {
+        const n = Math.floor((s.t - s.d) / BS_ARALIK) + 1;
+        if (n > s.fx) { s.fx = n; bsSesCal(BS_SES[BS_SARMAL], s.x, s.y); }
+      }
+    } else if (!s.fx && s.t >= s.d) { // vuruş anı: vuruşun efekti (BSS1; önceden yalnız yer vuruşu / halka / meteor "hit" çalardı) ve hafif sarsıntı (hareketi azalt açıksa yok)
       s.fx = 1;
-      if (typeof audio !== "undefined" && audio.hit && s.x > game.camera.x - 100 && s.x < game.camera.x + game.W + 100 && s.y > game.camera.y - 100 && s.y < game.camera.y + game.H + 100) audio.hit();
-      if (s.k !== BS_METEOR && typeof aeSarsinti === "function") aeSarsinti(0.18, s.k === BS_HALKA ? 4 : 2.5);
+      bsSesCal(BS_SES[s.k], s.x, s.y);
+      if ((s.k === BS_VURUS || s.k === BS_HALKA) && typeof aeSarsinti === "function") aeSarsinti(0.18, s.k === BS_HALKA ? 4 : 2.5);
     }
     if (!alinabilir || s.t < s.d) continue;
     const kanca = s.k === BS_KANCA;
@@ -475,10 +486,15 @@ function bossSaldiriPaketle(g, go) {
   if (g.isBoss && g.bk > 0) { go.bk = g.bk + (g.bkTel > 0 ? 4 : 0); go.ba = Math.round((g.bka || 0) * 100); }
 }
 function bossSaldiriIstemciGhost(g, s) {
+  const oncekiBk = g.bk > 0, oncekiTel = g.bkTel > 0; // BSS1: kalkan sesleri istemcide de (kurucunun gönderdiği geçişten)
   if (g.isBoss && Number.isFinite(s.bk) && s.bk > 0) {
     g.bk = s.bk & 3; g.bkTel = s.bk & 4 ? 0.5 : 0;
     g.bka = Number.isFinite(s.ba) ? s.ba / 100 : 0;
   } else { g.bk = 0; g.bkTel = 0; }
+  if (g.bk > 0) {
+    if (!oncekiBk) bsSesCal("bossKalkanNida", g.x, g.y);
+    if (!(g.bkTel > 0) && (oncekiTel || !oncekiBk)) bsSesCal("bossKalkan", g.x, g.y);
+  }
 }
 function bossSaldiriIstemciUygula(liste) {
   const H = BS.havuz;

@@ -858,6 +858,105 @@ function avciGlbYukle1(charKey, anahtar) {
   });
   _avciGlbBekleyen.set(anahtar, p);
 }
+// POZ2: kartta pozlu (iskeletsiz) Meshy modeli; anahtar -> { kok, silahGrup: null, pozModel: true } | null (dosya yok: iskelet yedek)
+const _pozModel = new Map();
+const _pozModelBekleyen = new Set();
+let _pozModelCizimSay = 0; // sınama için: pozlu modelin kaç kez çizildiği (menünün başka önizlemeleri araya girse de güvenilir)
+function pozModelAnahtar(charKey, costumeIdx) {
+  const t = POZ_TABLO[charKey];
+  if (!t || t.model !== true) return null;
+  return (avciGlbAnahtar(charKey, costumeIdx) || charKey) + "-poz";
+}
+function pozModelAl(charKey, costumeIdx) {
+  const k = pozModelAnahtar(charKey, costumeIdx);
+  if (!k) return null;
+  if (_pozModel.has(k)) return _pozModel.get(k);
+  if (!_pozModelBekleyen.has(k)) pozModelYukle(k);
+  return null;
+}
+function pozModelYukle(anahtar) {
+  _pozModelBekleyen.add(anahtar);
+  const ad = "avci-" + anahtar;
+  import("./lib/GLTFLoader.js").then(({ GLTFLoader }) => {
+    if (!_glbYukleyici) _glbYukleyici = new GLTFLoader();
+    return new Promise((coz, red) => (window.MODEL_PAKET && window.MODEL_PAKET[ad])
+      ? _glbYukleyici.parse(JSON.stringify(window.MODEL_PAKET[ad]), "", coz, red)
+      : _glbYukleyici.load(`./model/${ad}.glb`, coz, undefined, red));
+  }).then((gltf) => {
+    const kok = gltf.scene;
+    kok.traverse((n) => {
+      if (!n.isMesh) return;
+      const m = n.material;
+      if (m && m.name === "kontur") {
+        n.material = avciKonturMalzeme();
+      } else if (m && m.map) {
+        n.material = new THREE.MeshToonMaterial({ color: 0xffffff, map: m.map, gradientMap: rampaAl() });
+      } else {
+        n.material = toonMalzeme("#" + (m && m.color ? m.color.getHexString() : "ffffff"));
+      }
+      n.geometry.userData.sinir = pozSinirNoktalari(n.geometry, false);
+      n.geometry.userData.sinirYer = pozSinirNoktalari(n.geometry, true);
+    });
+    _pozModel.set(anahtar, { kok, silahGrup: null, pozModel: true });
+    _pozModelBekleyen.delete(anahtar);
+  }).catch(() => {
+    _pozModel.set(anahtar, null); // yedek: iskelet pozu çizilir
+    _pozModelBekleyen.delete(anahtar);
+  });
+}
+// Tek parça ağda kutu köşeleri gevşek: ekranSinir için sıkı nokta kümesi (x,y,z ardışık Float32Array)
+function pozSinirNoktalari(g, yerMi) {
+  const p = g.getAttribute("position");
+  if (!p) return new Float32Array(0);
+  const n = p.count;
+  let yMin = Infinity, yMax = -Infinity;
+  for (let i = 0; i < n; i++) { const y = p.getY(i); if (y < yMin) yMin = y; if (y > yMax) yMax = y; }
+  const h = Math.max(1e-6, yMax - yMin);
+  const sec = new Set();
+  if (yerMi) {
+    const esik = yMin + 0.02 * h;
+    const uclar = new Array(16).fill(-1), enIyi = new Array(16).fill(-Infinity);
+    let enAlt = -1;
+    for (let i = 0; i < n; i++) {
+      const y = p.getY(i);
+      if (y > esik) continue;
+      if (enAlt < 0 || y < p.getY(enAlt)) enAlt = i;
+      const x = p.getX(i), z = p.getZ(i);
+      for (let k = 0; k < 16; k++) {
+        const a = k * Math.PI * 2 / 16;
+        const d = x * Math.cos(a) + z * Math.sin(a);
+        if (d > enIyi[k]) { enIyi[k] = d; uclar[k] = i; }
+      }
+    }
+    for (const i of uclar) if (i >= 0) sec.add(i);
+    if (enAlt >= 0) sec.add(enAlt);
+  } else {
+    const bant = 24;
+    const uclar = new Array(bant * 16).fill(-1), enIyi = new Array(bant * 16).fill(-Infinity);
+    const bantUst = new Array(bant).fill(-1);
+    const bantAlt = new Array(bant).fill(-1);
+    for (let i = 0; i < n; i++) {
+      const y = p.getY(i);
+      const b = Math.min(bant - 1, Math.max(0, Math.floor((y - yMin) / h * bant)));
+      if (bantUst[b] < 0 || y > p.getY(bantUst[b])) bantUst[b] = i;
+      if (bantAlt[b] < 0 || y < p.getY(bantAlt[b])) bantAlt[b] = i;
+      const x = p.getX(i), z = p.getZ(i);
+      for (let k = 0; k < 16; k++) {
+        const a = k * Math.PI * 2 / 16;
+        const d = x * Math.cos(a) + z * Math.sin(a);
+        const idx = b * 16 + k;
+        if (d > enIyi[idx]) { enIyi[idx] = d; uclar[idx] = i; }
+      }
+    }
+    for (const i of uclar) if (i >= 0) sec.add(i);
+    for (const i of bantUst) if (i >= 0) sec.add(i);
+    for (const i of bantAlt) if (i >= 0) sec.add(i);
+  }
+  const out = new Float32Array(sec.size * 3);
+  let j = 0;
+  for (const i of sec) { out[j++] = p.getX(i); out[j++] = p.getY(i); out[j++] = p.getZ(i); }
+  return out;
+}
 // GLB şimdi geldi: o GLB'yi kullanan kostümlerin kod iskeletli rig'leri, pişmiş duruşları, ısınma kaydı ve adım bilgisi atılır
 // (yeniden pişer). SLH4: kostüm başına tembel yüklemede öbür kostümlerin (kendi GLB'siyle pişmiş) duruşlarına dokunulmaz;
 // atılan duruşlar da hemen silinmez, yenisi boş zamanda pişene kadar yedek olarak basılır (_eskiOnb): oyun karesinde ağır
@@ -1415,11 +1514,12 @@ function canlandir(rig, d, o, dt, simdi) {
   }
   // Çekici olan karakterde silah dinlenirken omuzda, nişanda önde: tutuş açısı yumuşak geçer.
   // Dünya açısı istenen silahlarda (Güllu'nun yayı, Kornet'in asası) kol dönüşü telafi edilir.
-  // POZ1: pozda tablo "silah"ı "oyun" DEĞİLSE silah modelin yazılmış tutuşunda kalır (ön kolun devamı);
-  // "oyun" ise (gul) ya da poz değilse mevcut normal yol işler (gul'de d.nisan=0 → oyunun dinlenme tutuşu).
+  // POZ1: pozda silah modelin yazılmış tutuşunda kalır (ön kolun devamı); tablo "silah" [x, y, z] verirse
+  // silah yumrukta o yerel dönüşle tutulur (gul: yay kendi sap ekseni çevresinde döner, kiriş dışa bakar).
   const ptSilah = poz ? POZ_TABLO[o.charKey].silah : null;
-  if (poz && ptSilah !== "oyun" && rig.silahGrup) { // POZ1: yazılmış tutuş; pozSifirla eski haline döndürür
-    rig.silahGrup.rotation.set(0, 0, 0);
+  if (poz && rig.silahGrup) { // POZ1: pozSifirla eski haline döndürür
+    if (Array.isArray(ptSilah)) rig.silahGrup.rotation.set(ptSilah[0], ptSilah[1], ptSilah[2]);
+    else rig.silahGrup.rotation.set(0, 0, 0);
   }
   else if (rig.silahGrup && rig.silahDunya) {
     const sd = rig.silahDunya;
@@ -2427,23 +2527,29 @@ function ciz(ctx, o) {
 
   const gunKey = secenek.gunKey || "";
   const rig = rigAl(charKey, costumeIdx, gunKey);
-  if (aktifRig !== rig) {
-    if (aktifRig) sahne.remove(aktifRig.kok);
-    sahne.add(rig.kok);
-    aktifRig = rig;
-  }
   // POZ1: ozel "poz" yalnız önizleme kimliğinde geçerli; canlandir'a poz:true olarak gider, ozel temizlenir.
   const pozOnizleme = onizleme && secenek.ozel === "poz";
+  // POZ2: kartta pozlu (iskeletsiz) model hazırsa iskelet yerine o çizilir; gelene kadar iskeletin pozu yedek kalır
+  const pozModel = pozOnizleme ? pozModelAl(charKey, costumeIdx) : null;
+  const cizilen = pozModel || rig;
+  if (pozModel) _pozModelCizimSay++;
+  if (aktifRig !== cizilen) {
+    if (aktifRig) sahne.remove(aktifRig.kok);
+    sahne.add(cizilen.kok);
+    aktifRig = cizilen;
+  }
   canlandir(rig, d, { ...secenek, kimlik, onizleme, poz: pozOnizleme, ozel: pozOnizleme ? undefined : secenek.ozel }, dt, simdi);
+  if (pozModel) pozModel.kok.rotation.set(0, rig.kok.rotation.y, 0); // kart açısı ve tablodaki dönüş iskeletle aynı
   // Oyun karakterinde kare 160 px (eskiden 256), önizlemede 256: oyun boyutunda hâlâ net.
   const n = Math.max(16, Math.min(onizleme ? 256 : 160, Math.round(size * (window.devicePixelRatio || 1) * 1.3)));
   boyutAyarla(n);
   rig.kok.updateMatrixWorld(true);
+  if (pozModel) pozModel.kok.updateMatrixWorld(true);
   // Her parçanın kendi kutusunu kameraya yansıt: tüm modelin (saç, taç, silah) sınırı, kırpılmadan.
   kamera.zoom = 1;
   kamera.updateProjectionMatrix();
   kamera.updateMatrixWorld();
-  const sn0 = ekranSinir(rig.kok, rig.silahGrup);
+  const sn0 = ekranSinir(cizilen.kok, cizilen.silahGrup);
   const { minX, maxX, minY, maxY } = sn0;
   const yari = Math.max(Math.abs(minX), Math.abs(maxX), Math.abs(minY), Math.abs(maxY), 1e-3);
   kamera.zoom = Math.min(8, Math.max(0.05, 0.84 / yari)); // her yanda yaklaşık %8 pay
@@ -2452,7 +2558,7 @@ function ciz(ctx, o) {
   const pxX = (vx) => (vx * z + 1) / 2 * n;
   const pxY = (vy) => (1 - vy * z) / 2 * n;
   const ustPx = pxY(maxY), altPx = pxY(minY);
-  const ayak = new THREE.Vector3(); rig.kok.getWorldPosition(ayak); ayak.project(kamera);
+  const ayak = new THREE.Vector3(); cizilen.kok.getWorldPosition(ayak); ayak.project(kamera);
   const ayakX = pxX(ayak.x);
   const hedefBoy = (kk.alt - kk.ust) * s * 1.06;
   const gorunum = hedefBoy * 0.92; // %8 üst pay: saç/silah tepeye yapışmaz
@@ -2631,6 +2737,9 @@ const api = {
   namlu: () => null,
   pozOlc,
   pozTablo: POZ_TABLO,
+  pozModelDurum: (charKey, costumeIdx) => { const k = pozModelAnahtar(charKey, costumeIdx || 0); return !k ? null : _pozModel.has(k) ? (_pozModel.get(k) ? "hazir" : "yok") : (_pozModelBekleyen.has(k) ? "bekliyor" : "istenmedi"); },
+  pozModelCizili: () => !!(aktifRig && aktifRig.pozModel),
+  pozModelCizimSay: () => _pozModelCizimSay,
   ayaklar,
   destek: () => false,
   kapat,

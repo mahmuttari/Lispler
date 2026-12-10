@@ -1,5 +1,44 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 10 Aralık 2026 sabah (yerel, 1. bilgisayar) — POZ2: Güllü'nün yay tutuşu ChatGPT paftası → Meshy pozlu kart modeli (yerel commit; web gönderimi kullanıcıda)
+
+- Kullanıcı önce "Gullu nun ok tutuşunu düzelt" dedi → iskelet düzeltmesi (c3, şimdi YEDEK): gul `silah: [0, 0, 3.14]` (yay yumrukta yerel
+  z çevresinde yarım tur, kiriş dışa), sağ kol `omuzSag [-0.2, 0.93, 0.2]`, `dirsekSag [-1.38, 0, 0]`, `elSag [-0.04, 0, 0.12]`; `uc-avci.js`
+  pozda dizi biçimli silah dönüşü; poz1 sınaması dizi biçimini sınar. Sonra: "şöyle yapalım ok tutuş biçimini CHahgpt ye yaptır sonra onu
+  meshia ile 3d ye çevirt böyle bir şeye benzemiyor" + soru penceresinde "Kart için pozlu Güllü" (yalnız Karakterler kartı; oyun içi model
+  aynı; 3 kostüm = 3 model; kartta nefes yok).
+- Pafta (Codex/ChatGPT): `gorsel/hammeshy/POZ-MODEL-ISTEM.md` → `pafta/gul-poz.png`, `gul-2-poz.png`, `gul-3-poz.png`. `meshy_girdi.py`: üç kod
+  + `BIRLESTIR = 90` (gövdeden boşlukla ayrı duran yay aynı görünüşe katılır). Codex arka görünüşü aynalı çiziyor (yay yanlış elde):
+  `3-arka.jpg` aynalanarak verildi.
+- Meshy (web, Pro hesap): 3 × 30 kredi, kalan 370; ayarlar ve adlar `gorsel/hammeshy/DURUM.md` "Pozlu kart modelleri". Yay sağ yumrukta dik,
+  ortasından tutuluyor, sol el belde; kraliçe pelerini arkada, yayı örtmüyor. Ücretsiz Remesh (Üçgen, 30K) → `gorsel/hammeshy/<kod>-30k.glb`.
+  Ham GLB'ler de depoda (gelenek; gul-3-poz 52,6 MB: GitHub 50 MB uyarısı verir, 100 MB sınırının altında).
+- Blender bu bilgisayarda YOK (eski yol silinmiş). Dönüştürücü saf Python: `araclar/poz_kart_cevir.py` (EVREN yazdı; numpy + PIL): GLB'yi genel
+  okur (düğüm dönüşümleri, erişimciler), parçaları birleştirir, boy 98, taban y=0, ayak bandı ortası x=z=0, doku 1024 JPEG q85, kontur kabuğu
+  (konumla kaynak, alan ağırlıklı normal, 0,7 öteleme, ters sarım). Çıktı `www/model/avci-gul-poz.glb` 1,4 MB, `avci-gul-2-poz.glb` 1,4 MB,
+  `avci-gul-3-poz.glb` 1,7 MB. Kullanım: `python -I araclar/poz_kart_cevir.py <kod>`.
+- Oyun (EVREN yazdı, Claude uyguladı): `poz-tablo.js` gul `model: true`; `uc-avci.js` `pozModelAnahtar/pozModelAl/pozModelYukle/
+  pozSinirNoktalari` (tembel yükleme yalnız pozlu kart istenince, MODEL_PAKET desteği, toon + avcı kontur malzemesi, 24 bant × 16 yön sıkı
+  sınır noktaları `userData.sinir/sinirYer`: tek parça ağda kutu köşeleri çerçeveyi şişirmesin). Önizleme yolunda `cizilen = pozModel || rig`;
+  iskelet `canlandir` ile pozlanmaya devam eder (dönüş, namlu), model kökü iskeletin y dönüşünü alır, çerçeve `ekranSinir(cizilen…)`. Model
+  gelene kadar / dosya açılamazsa iskelet pozu (c3) çizilir. Sınama API'si: `pozModelDurum`, `pozModelCizili`, `pozModelCizimSay`.
+  Claude düzeltmeleri: EVREN yeni işlevleri `avciGlbYukle1`'in içine koyuyordu (kapanıştan sonraya alındı); poz-tablo ESKİ satırı dosyada
+  yoktu (gerçek satırla); yön uçları indisle uzaklığı karşılaştırıyordu (`enIyi` dizisi); sınamada `position:fixed` kart çizilmiyordu
+  (önizleme `offsetParent === null` öğeyi atlar; kap içinde mutlak öğe); `pozModelCizili` menünün öteki önizlemeleri yüzünden kararsızdı
+  (`pozModelCizimSay` sayacı eklendi).
+- Deneme paketi (`araclar/deneme_hazirla.py`) `-poz` GLB'lerini AVCI_GLB listesinde olmadıkları için atar: Claude uygulaması denemesinde kart
+  iskelet yedeğini çizer (bilerek; paket şişmesin). Web ve Android dosyayı `www/model/`'den açar.
+- Sınama `test/poz2.test.mjs` 10/10 (EVREN yazdı, Claude 2 düzeltme): tablo; GLB yapısı/boyu; 3 kostüm kartta çiziliyor (sayaç artıyor, kutu
+  tuvalin %50–98'i, kırpılma yok); poz kapalıyken hiç `-poz.glb` isteği yok (tembel); kinkin null; 404'te iskelet yedeği; `pozOlc` bozulmadı;
+  sayfa hatası yok. Gerileme: poz1 16/16, karakter-ekrani 24/24, gorsel3d 5/5, avci-glb 25/25, msh5 20/20, onizleme-silah geçti; uc-avci UC7b
+  iki hız maddesi eskiden beri düşük (POZ1 kaydı: `0accbb30`'da da); "Veryi kostüm 3: 8 yönde dolu" aynı kodla 1. ve 3. koşuda geçti, 2.
+  koşuda düştü (kararsız; oyun içi çizim yolu, POZ2 yalnız pozlu önizlemeye dokunuyor).
+- Kod denetimi: NVIDIA iki model zaman aşımı, üçüncüsü boş yanıt; EVREN 3 bulgu, üçü de yanlış alarm (pozda kök x/z dönüşü hiç kurulmuyor,
+  y = açı + `don`; kök konumu x/z 0, y yalnız iskeletin yere oturması, model zaten y=0'da; gul klipsiz, kök ölçeği 1 ve çerçeve yakınlaştırması
+  boyu eşitler; `canlandir` sahne dışında da `updateMatrixWorld` çağırır, sahne birim dönüşümlü).
+- Önce/sonra `POZ2-once-sonra.png` (scratchpad `poz1/`) kullanıcıya gönderildi. Web "Gönder" kullanıcıda; Play SRV oturumunun toplu AAB'siyle.
+  Açık sorular sürüyor: detay paneli de pozlu olsun mu; EFR1 (Chrome yerel ağ izni ya da Kaydet).
+
 ## 10 Aralık 2026 gece geç (yerel, 1. bilgisayar) — POZ1 2. tur: tutarlı pozlar, doğru silah tutuşu, ölçülü canlılık (yerel commit; web gönderimi kullanıcıda)
 
 - Kullanıcı: "Devam eden işleri bozma Bunlar orada hareket halinde se olabilir abartılı olmadan / Pozlarda tutarsızlık olmssın silah tutuşları

@@ -42,10 +42,13 @@ await sina('açılar |v| ≤ 2.9', () => {
     for (const ad in eklemler) for (const v of eklemler[ad]) assert.ok(Math.abs(v) <= 2.9, `${k}.${ad}: ${v}`);
   }
 });
-await sina('silah alanı yalnız gul\'de ve değeri "oyun"', () => {
+await sina('silah alanı yalnız gul\'de: yayın sap ekseni (yerel z) çevresinde yarım tur [0, 0, ±π]', () => {
   for (const k of BEKLENEN) {
-    if (k === 'gul') assert.equal(POZ_TABLO[k].silah, 'oyun', 'gul silah "oyun" değil');
-    else assert.equal(POZ_TABLO[k].silah, undefined, `${k}: silah alanı olmamalı`);
+    const s = POZ_TABLO[k].silah;
+    if (k === 'gul') {
+      assert.ok(Array.isArray(s) && s.length === 3 && s.every(Number.isFinite), `gul silah üç sayılık dizi değil: ${JSON.stringify(s)}`);
+      assert.ok(s[0] === 0 && s[1] === 0 && Math.abs(Math.abs(s[2]) - Math.PI) < 0.05, `gul silah yarım tur değil: ${JSON.stringify(s)}`);
+    } else assert.equal(s, undefined, `${k}: silah alanı olmamalı`);
   }
 });
 await sina('don ∈ {0, 0.3}; yalnız kent ve fanatik 0.3', () => {
@@ -183,14 +186,18 @@ await sina('b) her karakter için poz ≠ önce, sonra önce ile birebir aynı (
   }
 });
 
-await sina('b2) pozdan sonra gul dışındaki 11 karakterde silahQ ≈ [0,0,0,1]', async () => {
+await sina('b2) pozda silahQ: 11 karakterde ≈ [0,0,0,1], gul\'de tablodaki yerel dönüş', async () => {
   for (const k of BEKLENEN) {
-    if (k === 'gul') continue;
     let r = null; const t0 = Date.now();
     while (!r && Date.now() - t0 < 60000) { r = await p.evaluate((kk) => window.UcAvci.pozOlc(kk, 0, 1000, true), k); if (!r) await new Promise((res) => setTimeout(res, 200)); }
     assert.ok(r, `${k}: null`);
     if (r.silahQ === null) continue; // silah grubu yok
     const [x, y, z, w] = r.silahQ;
+    if (k === 'gul') { // yalnız z çevresinde dönüş: q = [0, 0, sin(θ/2), cos(θ/2)] (q ile -q aynı dönüş)
+      const th = POZ_TABLO.gul.silah[2], qz = Math.sin(th / 2), qw = Math.cos(th / 2);
+      assert.ok(Math.abs(x) <= 1e-3 && Math.abs(y) <= 1e-3 && Math.abs(Math.abs(z * qz + w * qw) - 1) <= 1e-3, `gul: silahQ=[${r.silahQ}]`);
+      continue;
+    }
     assert.ok(Math.abs(x) <= 1e-3 && Math.abs(y) <= 1e-3 && Math.abs(z) <= 1e-3 && Math.abs(w - 1) <= 1e-3,
       `${k}: silahQ=[${r.silahQ}]`);
   }

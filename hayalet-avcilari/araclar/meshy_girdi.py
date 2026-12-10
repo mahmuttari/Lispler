@@ -32,7 +32,9 @@ def sutunlar(d):
     return [g for g in segs if g[1] - g[0] > 20]
 
 
-HAYVAN = ["timsah", "kedi", "kopek", "kus", "tava", "tak"]  # gorsel/hammeshy/pafta/<kod>.png (TAV1: tava, ZTK1: boss giriş takı da aynı yoldan)
+HAYVAN = ["timsah", "kedi", "kopek", "kus", "tava", "tak",  # gorsel/hammeshy/pafta/<kod>.png (TAV1: tava, ZTK1: boss giriş takı da aynı yoldan)
+          "gul-poz", "gul-2-poz", "gul-3-poz"]  # POZ1: Güllu'nun yay tutan pozlu kart modeli (POZ-MODEL-ISTEM.md)
+BIRLESTIR = 90  # POZ1: aynı görünüşün parçaları (gövdeden boşlukla ayrı duran yay) bu kadar px'ten yakınsa birleşir; görünüşler arası boşluk daha geniş
 
 
 def bol(no, kod):
@@ -42,6 +44,11 @@ def bol(no, kod):
     bg = tuple(int(v) for v in a[5, 5])
     d = np.abs(a - np.array(bg)).sum(2) > 40
     segs = sutunlar(d)
+    while len(segs) > 4:  # POZ1: en dar boşluk BIRLESTIR'dan darsa iki komşu parça tek görünüştür
+        i = min(range(len(segs) - 1), key=lambda j: segs[j + 1][0] - segs[j][1])
+        if segs[i + 1][0] - segs[i][1] >= BIRLESTIR:
+            break
+        segs[i:i + 2] = [(segs[i][0], segs[i + 1][1])]
     if len(segs) != 4:
         raise SystemExit(f"{kod}: 4 görünüş beklenirdi, {len(segs)} bulundu")
     cik = KOK / "gorsel/meshy-girdi" / kod

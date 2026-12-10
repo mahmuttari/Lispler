@@ -130,12 +130,13 @@ export const POZ_TABLO = {
     jest: { kanallar: [["bas", "x", 0.05], ["dirsekSol", "x", 0.04]], ic: 4.8, D: 2.4, P: 9, yarim: true },
   },
 
-  // gul (Güllu): yay oyundaki dinlenme tutuşunda (silah: "oyun"), sağ el bel–göğüs arası önde,
-  // sol el belde, çene havada.
+  // gul (Güllu): yay sağ yumrukta dik, yumruk yayın tam ortasında; ön kol bel hizasında yana-öne uzanır. Yay kendi
+  // sap ekseni çevresinde yarım tur döner (silah: [0, 0, 3.14]) → kiriş dışa bakar, yay gövdeye değmez, iki kolu ve
+  // kirişi kameradan görünür. Sol el belde, çene havada.
   gul: {
     eklem: {
-      omuzSag: [-1.34, -1, -0.31],
-      dirsekSag: [-0.71, 0, 0],
+      omuzSag: [-0.2, 0.93, 0.2],
+      dirsekSag: [-1.38, 0, 0],
       omuzSol: [0.6, 0.71, 0],
       dirsekSol: [-1.47, 0, 0],
       bacakSag: [-0.3, 0, 0.08],
@@ -143,10 +144,12 @@ export const POZ_TABLO = {
       dizSol: [0.12, 0, 0],
       govde: [-0.05, 0.1, 0],
       bas: [-0.15, 0.2, 0.15],
-      elSag: [-0.35, 0, -0.17],
+      elSag: [-0.04, 0, 0.12],
     },
     don: 0,
-    silah: "oyun", // yay oyunun kendi dinlenme dünya tutuşuyla tutulur
+    silah: [0, 0, 3.14], // yayın yumruktaki yerel dönüşü (yerel z = yayın sap ekseni)
+    // POZ2: kartta pozlu Meshy modeli (www/model/avci-<kostüm anahtarı>-poz.glb); gelene kadar yukarıdaki iskelet pozu yedek
+    model: true,
     jest: { kanallar: [["govde", "y", 0.03]], ic: 4.0, D: 4.0, P: 10 },
   },
 

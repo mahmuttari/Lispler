@@ -1,6 +1,21 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 10 Aralık 2026 öğleden sonra–akşam (yerel, 1. bilgisayar) — YEN1, KMR1, B3D1/BMD1/BSM1/BTR1, B3Y1, B3D2: yeni oyun modelleri, geri çekilen kamera, 52 boss'un hepsi 3B (yerel commit'ler; web gönderimi kullanıcıda)
+## 10 Aralık 2026 öğleden sonra–akşam (yerel, 1. bilgisayar) — YEN1, KMR1, B3D1/BMD1/BSM1/BTR1, B3Y1, B3D2: yeni oyun modelleri, geri çekilen kamera, 52 boss'un hepsi 3B (web'de YAYINDA, `bc44820a`)
+
+- YAYIN (10 Aralık 21:04): kullanıcı: "Şu an biten hazır halini, uzak ekran görüntüsünü vesaire yeni karakter pozlarıyla beraber webde
+  yayınlar mısın?" → POZ1–3, YEN1, KMR1, B3D1, B3Y1, B3D2 (10 commit) push `0accbb30..bc44820a`; Cloudflare Workers Builds ≈ 4 dk'da yükledi.
+  Canlı denetim (scratchpad `boss51/canli_b3d2.mjs`): 9/9 dosya depoyla aynı (boss-3d-veri.js, boss-3d.js, game.js, poz-tablo.js, 4 boss
+  sayfası, avci-veryi-poz.glb), sayfada BOSS3D 52 kayıt, KAMERA_UZUN_KENAR 1150, sayfa hatası 0; Karakterler ekranı 12 kart, pozlu modeller
+  görünüyor. Push uyarısı: `gorsel/hammeshy/gul-3-poz.glb` 50,17 MB (GitHub önerisi 50 MB; sert sınır 100 MB, POZ2'den). Sürüm numarası
+  artırılmadı; Play bu işleri SRV oturumunun tek AAB'siyle alacak ("Play tüm işler bitince yayınlansın").
+- Yayın öncesi sınamalar: b3d2, bmd1, b3y1, b3d1, btr1, byz1, bsm1, kmr1, yen1, poz2, poz3, msh5, karakter-ekrani, avci-glb geçti. poz1'in
+  b) "kinkin sızıntı" maddesi 3 koşunun 2'sinde düştü (POZ3'te de kararsızdı); yoklama (`boss51/kinkin_yokla.mjs`): model yüklendikten sonra
+  5 turda önce/sonra farkı tam 0 → oyunda sızıntı yok, düşme sınamanın ilk yükleme anına denk gelmesinden. Sınamanın ısınması sağlamlaştırılabilir.
+- 3B yüz ifadesi sorusu (kullanıcı: "Yüz ifadelerini 3 boyutlu bir şekilde oluştursak çok mu büyük iş?"): önerilen yol fırınlayıcıda
+  parametrik 3B yüz takımı (göz küresi, kapanan göz kapağı, kaş, içe gömük ağız; önden bulunan göz/ağız noktasından modele ışın atılıp yüzeye
+  yerleştirilir, polygonOffset + kontur ayarı), yüzü bulunamayan/örtülü boss'ta bugünkü 2B izdüşüme düşer; oyun kodu değişmez, Meshy kredisi
+  gerekmez. Meshy ile ifade başına model (260 model, ≈ 7.800 kredi, her ifadede kostüm/yüz kayar) ve Blender shape key (Meshy ağı düzensiz,
+  boss başına elle iş) önerilmedi. EVREN ve NVIDIA ikinci görüşü scratchpad `boss51/yuz3b-*.txt`. Pilot onayı kullanıcıda.
 
 - Kullanıcı: "Oyundaki başlangıç default karakterleri de bunlarla değiştirelim. Oyundakiler de çok çirkin duruyor." ve "Hepsini yenileyelim
   karakterlerin. Seçmediklerim de dahil." → YEN1 `570b654a`: 12 avcı × 3 kostüm = 36 oyun modeli Meshy 7.5 ile A-pozda yeniden (Remesh 15K,
@@ -31,7 +46,7 @@
   acı / öfke kareleri yan yana (scratchpad montajları), 52'sinde yüz ve ifadeler okunuyor.
 - Commit dışı (karar sahipte): ham boss GLB'leri `gorsel/hammeshy/boss-??.glb` (51 dosya, ≈ 620 MB), paftalar `gorsel/hammeshy/pafta/boss-??.png`
   (≈ 80 MB), Meshy girdileri `gorsel/meshy-girdi/boss-??/` (≈ 15 MB), POZ3 `-poz-15k.glb`leri. Klasik boss'un GLB/paftası B3D1'de depoya girmişti.
-- Açık: web "Gönder" (POZ1–3, YEN1, KMR1, B3D1, B3Y1, B3D2 yerel commit'leri; origin'in önünde); KMR1 S1–S4, S6; ham dosyalar depoya girsin mi;
+- Açık: 3B yüz ifadesi pilotu; KMR1 S1–S4, S6; ham dosyalar depoya girsin mi;
   detay paneli pozlu olsun mu; EFR1; SRV oturumuna bayrak/Play talimatı yalnız kullanıcının onayıyla ("Play tüm işler bitince yayınlansın").
 
 ## 10 Aralık 2026 öğle (yerel, 1. bilgisayar) — POZ3: seçilen 18 avcı kartı ChatGPT paftası → Meshy pozlu modelle (yerel commit; web gönderimi kullanıcıda)

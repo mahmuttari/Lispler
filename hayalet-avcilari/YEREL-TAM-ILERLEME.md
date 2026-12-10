@@ -293,7 +293,9 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   yenilgi; 2B yedek `?boss3d=0` — b3d1, bmd1, bsm1, btr1
 - [x] B3Y1 — 3B boss'ta 2B yüz ifadeleri (bekle/kovala/kırp/acı/öfke, 0,11 sn geçiş); 14 ülke sayfası — `test/b3y1.test.mjs` 7/7
 - [x] B3D2 — kalan 37 ülke boss'u da 3B: 52 boss'un hepsi (klasik + 51 ülke) 8 yön × 5 ifade; BR, CO, KR, MX, PH, US, VN 25° bakışla (geniş şapka);
-  IT yüzü varsayılan konumda (maske) — `test/b3d2.test.mjs` 7/7, bmd1; ham GLB/pafta/girdi commit dışı (karar kullanıcıda)
+  IT yüzü varsayılan konumda (maske) — `test/b3d2.test.mjs` 7/7, bmd1; ham GLB/pafta/girdi commit dışı (karar kullanıcıda); POZ1–B3D2 web'de
+  YAYINDA `bc44820a` (10 Ara 21:04, canlı denetim 9/9, BOSS3D 52, sayfa hatası 0)
+- [ ] YUZ3B — 3B yüz ifadesi (parametrik göz/kapak/kaş/ağız takımı fırınlayıcıda, 2B izdüşüm yedek): değerlendirildi, pilot onayı kullanıcıda
 - [ ] EFR1 — süper atış efor sesleri (ElevenLabs, karakter başına kısa/büyük): 24 istem hazır, pilot 16 aday sayfada; Chrome yerel ağ izni / Kaydet kararı kullanıcıda
 - [x] ZYN1 — haritanın parça parça yeniden belirmesi: boyut/kademe değişiminde önbellek silinmiyor, eski ölçek parçası yedek çiziliyor — zyn1 12/12
 - [x] SLS7 — çevrimiçide öbür oyuncunun atışı konum kazancıyla duyulur — sls7 8/8

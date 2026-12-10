@@ -1,5 +1,20 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 10 Aralık 2026 gece geç (yerel, 1. bilgisayar) — YUZ3B yayını: 51 boss'un yüz ifadeleri gerçek 3B parçalarla (web'de YAYINDA, `d68bdb93`)
+
+- Kullanıcı: "Gönder" (soru: "3B yüzü kalan boss'lara yayıp web'e göndereyim mi?"). 52 boss `--yuz3b --cikis` ile scratchpad `yuz3b/tum3b/`
+  içine fırınlandı (25° bakış BR CO KR MX PH US VN, öteki 47,3°): 51 `yuz3b=evet`, IT `yedek` (2B yüz; sayfası bayt bayt aynı kaldı),
+  ıska 0, çapa/boy/en 52'sinde `araclar/boss3d-veri.json` ile aynı → veri dosyaları değişmedi.
+- Görsel denetim (toplu sayfalar `yuz3b/toplu-1..4.png`, son hali `sontoplu-1..4.png`; yakın plan `yakin-risk1/2.png`): büyük şapkalı
+  boss'larda (MX, CO) göz konturu boss boyuna bağlı itme yüzünden gözlük gibi kalın halka çiziyordu → üç düzeltme (yuz3b.js):
+  kontur itmesi `Math.min(itme * 0.6, R * 0.06)`; göz kenarına turuncu ışıma (emissive 0x8a3400, gölgede kahverengi halka olmasın);
+  kovalama kaşları göz kubbesinin dışına (iç uç 0,17 → 0,26, kubbe GOZ_R içinde kalıp görünmüyordu). Sonra 52'si yeniden fırınlandı.
+- Sınamalar: yuz3b 28/28 (n: üç düzeltme), b3d2 7/7, bmd1, b3d1, b3y1 7/7 geçti.
+- YAYIN: commit `d68bdb93` (51 webp + yuz3b.js + sınama), push `e23a6e56` pilotuyla birlikte 23:14; Cloudflare 23:15:38'de yükledi.
+  Canlı denetim (`yuz3b/canli_yuz3b.mjs` + curl): 52/52 boss sayfası depoyla aynı, BOSS3D 52, KAMERA_UZUN_KENAR 1150, sayfa hatası 0.
+  Sürüm numarası artırılmadı; Play bunu SRV oturumunun tek AAB'siyle alacak.
+- Açık: IT'nin yüzü 2B (maske kabartması); istenirse IT için elle göz noktası verilerek 3B denenebilir. Ham GLB/pafta (≈ 715 MB) commit dışı.
+
 ## 10 Aralık 2026 gece (yerel, 1. bilgisayar) — YUZ3B pilotu: boss yüz ifadeleri gerçek 3B parçalarla (yerel commit; yayın ve 52'ye yayma kullanıcıda)
 
 - Kullanıcı: "Pilot yap" (3B yüz ifadesi önerisine). Fırınlayıcıya isteğe bağlı `--yuz3b` eklendi; verilmezse çıktı bayt bayt aynı (klasik
@@ -63,7 +78,7 @@
   acı / öfke kareleri yan yana (scratchpad montajları), 52'sinde yüz ve ifadeler okunuyor.
 - Commit dışı (karar sahipte): ham boss GLB'leri `gorsel/hammeshy/boss-??.glb` (51 dosya, ≈ 620 MB), paftalar `gorsel/hammeshy/pafta/boss-??.png`
   (≈ 80 MB), Meshy girdileri `gorsel/meshy-girdi/boss-??/` (≈ 15 MB), POZ3 `-poz-15k.glb`leri. Klasik boss'un GLB/paftası B3D1'de depoya girmişti.
-- Açık: 3B yüz ifadesi pilotu (YUZ3B, üstteki kayıt: pilot bitti); KMR1 S1–S4, S6; ham dosyalar depoya girsin mi;
+- Açık: KMR1 S1–S4, S6; ham dosyalar depoya girsin mi;
   detay paneli pozlu olsun mu; EFR1; SRV oturumuna bayrak/Play talimatı yalnız kullanıcının onayıyla ("Play tüm işler bitince yayınlansın").
 
 ## 10 Aralık 2026 öğle (yerel, 1. bilgisayar) — POZ3: seçilen 18 avcı kartı ChatGPT paftası → Meshy pozlu modelle (yerel commit; web gönderimi kullanıcıda)

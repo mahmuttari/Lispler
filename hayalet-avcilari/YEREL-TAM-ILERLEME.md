@@ -295,7 +295,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] B3D2 — kalan 37 ülke boss'u da 3B: 52 boss'un hepsi (klasik + 51 ülke) 8 yön × 5 ifade; BR, CO, KR, MX, PH, US, VN 25° bakışla (geniş şapka);
   IT yüzü varsayılan konumda (maske) — `test/b3d2.test.mjs` 7/7, bmd1; ham GLB/pafta/girdi commit dışı (karar kullanıcıda); POZ1–B3D2 web'de
   YAYINDA `bc44820a` (10 Ara 21:04, canlı denetim 9/9, BOSS3D 52, sayfa hatası 0)
-- [ ] YUZ3B — 3B yüz ifadesi (parametrik göz/kapak/kaş/ağız takımı fırınlayıcıda, `--yuz3b`, 2B izdüşüm yedek): PİLOT BİTTİ (klasik, KR, TR 3B; IT 2B kalır), yuz3b 25/25, yerel commit; 51 boss'a yayma ve web gönderimi kullanıcıda
+- [x] YUZ3B — 3B yüz ifadesi (parametrik göz/kapak/kaş/ağız takımı fırınlayıcıda, `--yuz3b`, 2B izdüşüm yedek): 51 boss 3B yüzlü, IT 2B kalır; yuz3b 28/28; web'de YAYINDA `d68bdb93` (10 Ara 23:15, canlı 52/52 aynı, sayfa hatası 0); Play SRV'nin tek AAB'siyle
 - [ ] EFR1 — süper atış efor sesleri (ElevenLabs, karakter başına kısa/büyük): 24 istem hazır, pilot 16 aday sayfada; Chrome yerel ağ izni / Kaydet kararı kullanıcıda
 - [x] ZYN1 — haritanın parça parça yeniden belirmesi: boyut/kademe değişiminde önbellek silinmiyor, eski ölçek parçası yedek çiziliyor — zyn1 12/12
 - [x] SLS7 — çevrimiçide öbür oyuncunun atışı konum kazancıyla duyulur — sls7 8/8

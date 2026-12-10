@@ -1,5 +1,32 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 10 Aralık 2026 öğle (yerel, 1. bilgisayar) — POZ3: seçilen 18 avcı kartı ChatGPT paftası → Meshy pozlu modelle (yerel commit; web gönderimi kullanıcıda)
+
+- Kullanıcı: "Hepsini bu şekilde üretsek çok mu büyük iş? Meshi AI limitlerimiz yeterli olur mu?" → "Bana bir seçim listesi yap. Hangi
+  modelleri üreteceğimizi tek tek seçeyim." → "Artifact yap, işte oradan seçeyim." → "Seçtim". Seçim (Artifact, db `secim/poz`): Veryi, Marli
+  (`mark`), Kenit (`kent`), Rani, Silsen, Serçin (`sercin`), her birinin 3 kostümü = 18 model. Yalnız Karakterler kartı; oyun içi model aynı.
+- Pafta (Codex/ChatGPT): `gorsel/hammeshy/POZ-MODEL-ISTEM.md` 18 yeni bölüm (istemleri scratchpad `poz1/poz3-istem.py` üretti; veryi-2-poz
+  bölümü elle düzeltildi: "Camo Scout", oyuncak tokmak — betik yeniden çalıştırılırsa bu düzeltme kaybolur). Silahlar istemde zararsız OYUNCAK
+  olarak anlatılır (Codex silah/asker sözcüklerinde reddediyor). Marli'nin pozu değişince mark-2/3 paftaları yeniden üretildi (arbalet önde,
+  iki elle). `meshy_girdi.py`: 18 kod HAYVAN listesine eklendi; mark-2/3'te otomatik bölücü 3 görünüş buldu, scratchpad `poz1/vadi_bol.py`
+  (sütun boşluğu vadisi) ile bölündü.
+- Meshy (web): POZ2 ayarları aynı; Remesh hedefi 15K üçgen (ücretsiz) → kart GLB'leri 0,72–1,12 MB (Güllü'nün 30K'lık kartları 1,4–1,7 MB).
+  Model başına 30 kredi, iş sonunda kalan 8.440. Ayrıntı ve Meshy adları `gorsel/hammeshy/DURUM.md` "Pozlu kart modelleri, 2. grup".
+  İndirilen ham dosyalar `gorsel/hammeshy/<kod>-15k.glb` (18 dosya, 9–12 MB, toplam ≈ 200 MB) diskte; COMMIT EDİLMEDİ (POZ2'de ham GLB'ler
+  depoya girmişti; bu kez boyut yüzünden karar kullanıcıda).
+- Dönüştürme: `python -I araclar/poz_kart_cevir.py <kod> giris=gorsel/hammeshy/<kod>-15k.glb` → `www/model/avci-<kostüm anahtarı>-poz.glb`
+  (doku 1024, boy 98, kontur 0,7). `poz-tablo.js`: veryi, mark, kent, rani, silsen, sercin `model: true` (gul zaten). Kod değişikliği yok:
+  POZ2'nin tembel yükleme + iskelet yedeği yolu olduğu gibi kullanılıyor.
+- Sınama `test/poz3.test.mjs` 22/22 (EVREN yazdı, Claude 1 düzeltme: kullanılmayan `ozel` seçeneği çıkarıldı): dosya ↔ `model:true`
+  eşleşmesi, GLB yapısı + 1,2 MB sınırı, 18 kostümün her biri kartta çiziliyor (sayaç artıyor, kutu tuvalin %50–98'i, kırpılma yok), eksik
+  kostümde iskelet yedeği (hepsi var → atlanıyor), sayfa hatası yok. Gerileme: poz2 10/10 (a1 POZ3'e göre güncellendi: model alanı yalnız pozlu GLB'si olan
+  karakterde), poz1 16/16 (4 koşudan birinde kinkin "sızıntı" maddesi düştü, sonraki ikisinde geçti; POZ3 kinkin'e dokunmuyor: kararsız),
+  uc-avci yalnız eskiden beri düşük UC7b iki hız maddesi.
+- Görsel denetim: scratchpad `poz1/poz3-pafta.mjs` 18 kartı oyunun önizleme çizicisinde yan yana çizer → `poz1/poz3-pafta.png` (kullanıcıya
+  gönderildi): pozlar tutarlı, silahlar elde, kostümler doğru, 18/18 "hazir", sayfa hatası 0.
+- Açık: web "Gönder" (POZ1 + POZ1-R2 + POZ2 + POZ3 yerel commit'leri); ham `-15k.glb` dosyaları depoya girsin mi; detay paneli de pozlu olsun mu;
+  EFR1 (Chrome yerel ağ izni ya da Kaydet); SRV oturumuna "poz işi bitti" talimatı yalnız kullanıcının onayıyla.
+
 ## 10 Aralık 2026 sabah (yerel, 1. bilgisayar) — POZ2: Güllü'nün yay tutuşu ChatGPT paftası → Meshy pozlu kart modeli (yerel commit; web gönderimi kullanıcıda)
 
 - Kullanıcı önce "Gullu nun ok tutuşunu düzelt" dedi → iskelet düzeltmesi (c3, şimdi YEDEK): gul `silah: [0, 0, 3.14]` (yay yumrukta yerel

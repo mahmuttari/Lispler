@@ -74,3 +74,28 @@ Kullanıcı: "ok tutuş biçimini CHahgpt ye yaptır sonra onu meshia ile 3d ye 
 | gul-poz | 1 | 30 | 430 | yok (poz pişmiş, kart modeli) | 1.269.386 ham → 30.000 remesh | Kostüm 1 (pembe). Meshy'deki adı "Archer Princess". Yay sağ yumrukta dik, ortasından tutuluyor; sol el belde. `www/model/avci-gul-poz.glb` 1,4 MB |
 | gul-2-poz | 1 | 30 | 400 | yok (poz pişmiş, kart modeli) | 1.268.712 ham → 30.000 remesh | Kostüm 2 (mor). Meshy'deki adı "Bow Guardian". `www/model/avci-gul-2-poz.glb` 1,4 MB |
 | gul-3-poz | 1 | 30 | 370 | yok (poz pişmiş, kart modeli) | 1.545.948 ham → 30.915 remesh | Kostüm 3 (kraliçe, pelerinli; pelerin arkada, yayı örtmüyor). Meshy'deki adı "Golden Archer Princess". `www/model/avci-gul-3-poz.glb` 1,7 MB |
+
+## Pozlu kart modelleri, 2. grup (POZ3, 10 Aralık 2026)
+
+Kullanıcı seçim sayfasından (Artifact) 18 model seçti: Veryi, Marli (`mark`), Kenit (`kent`), Rani, Silsen, Serçin (`sercin`) × 3 kostüm. Yol POZ2 ile aynı (Codex paftası → `meshy_girdi.py`, 3 görünüş bulunursa `vadi_bol` ile bölme → Meshy aynı ayarlar). Farklar: Remesh hedefi 15K üçgen (kart GLB'si 1,2 MB altında kalsın), ham indirme yalnız remesh (`<kod>-15k.glb`, 9–12 MB; Meshy'deki tam çözünürlüklü ham depoda yok). Oyuncak dili: istemlerde silahlar zararsız oyuncak olarak anlatıldı. Model başına 30 kredi (18 model = 540 kredi); iş sonunda kalan 8.440.
+
+| kod | remesh üçgen | kart GLB | Meshy'deki adı / not |
+|---|---|---|---|
+| veryi-poz | 15.000 | 0,83 MB | çekiç omuzda |
+| veryi-2-poz | 15.614 | 1,12 MB | "Toy Soldier with Hammer" (kamuflaj; istem elle düzeltildi) |
+| veryi-3-poz | 15.000 | 0,86 MB | "Hammer Hero" |
+| mark-poz | 15.000 | 0,84 MB | "Crossbow Scout"; arbalet önde, iki elle |
+| mark-2-poz | 15.000 | 0,83 MB | "Crossbow Explorer" (mavi) |
+| mark-3-poz | 15.000 | 0,84 MB | "Crossbow Adventurer" (altın) |
+| kent-poz | 15.000 | 0,72 MB | kukuletalı, hançer aşağıda |
+| kent-2-poz | 15.000 | 0,75 MB | "Crimson Shadow" |
+| kent-3-poz | 15.000 | 0,80 MB | "Violet Shadowblade" |
+| rani-poz | 15.000 | 0,83 MB | sapan + el sallama |
+| rani-2-poz | 15.000 | 0,82 MB | "Slingshot Scout" |
+| rani-3-poz | 15.000 | 0,83 MB | "Purple Haired Slingshot Hero" |
+| silsen-poz | 15.000 | 0,81 MB | çiçekli asa |
+| silsen-2-poz | 15.000 | 0,79 MB | "Flower Flag Girl" |
+| silsen-3-poz | 15.559 | 1,05 MB | sarı kostüm |
+| sercin-poz | 15.000 | 0,79 MB | tüy + el açık |
+| sercin-2-poz | 15.000 | 0,84 MB | turuncu kedi kulaklı |
+| sercin-3-poz | 15.000 | 0,85 MB | sarı kedi kulaklı |

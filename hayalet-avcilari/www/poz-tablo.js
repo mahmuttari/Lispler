@@ -50,6 +50,7 @@ export const POZ_TABLO = {
       bas: [-0.05, 0, 0],
     },
     don: 0,
+    model: true, // POZ3: kartta pozlu Meshy modeli (avci-<kostüm anahtarı>-poz.glb), yoksa iskelet pozu
     jest: { kanallar: [["omuzSag", "x", 0.04]], ic: 2.0, D: 2.0, P: 10 },
   },
 
@@ -87,6 +88,7 @@ export const POZ_TABLO = {
       elSol: [0, 0, 0],
     },
     don: 0,
+    model: true, // POZ3: kartta pozlu Meshy modeli (avci-<kostüm anahtarı>-poz.glb), yoksa iskelet pozu
     jest: { kanallar: [["bas", "z", 0.06]], ic: 3.0, D: 3.0, P: 9 },
   },
 
@@ -108,6 +110,7 @@ export const POZ_TABLO = {
     },
     don: 0.3,
     ortakHaric: ["bakinma"], // jesti zaten yavaş yan bakış; ortak bakınmayla toplanınca baş 0,10 sınırını aşar
+    model: true, // POZ3: kartta pozlu Meshy modeli (avci-<kostüm anahtarı>-poz.glb), yoksa iskelet pozu
     jest: { kanallar: [["bas", "y", 0.08]], ic: 6.0, D: 3.0, P: 11, yarim: true },
   },
 
@@ -165,6 +168,7 @@ export const POZ_TABLO = {
       elSag: [0.08, 0, 0.35],
     },
     don: 0,
+    model: true, // POZ3: kartta pozlu Meshy modeli (avci-<kostüm anahtarı>-poz.glb), yoksa iskelet pozu
     jest: { kanallar: [["elSol", "z", 0.15], ["dirsekSol", "x", 0.08]], ic: 1.2, D: 3.6, P: 8 },
   },
 
@@ -223,6 +227,7 @@ export const POZ_TABLO = {
       elSag: [-0.23, 0, -0.03],
     },
     don: 0,
+    model: true, // POZ3: kartta pozlu Meshy modeli (avci-<kostüm anahtarı>-poz.glb), yoksa iskelet pozu
     jest: { kanallar: [["elSag", "z", 0.05]], ic: 3.0, D: null, P: null },
   },
 
@@ -241,6 +246,7 @@ export const POZ_TABLO = {
       elSag: [0.22, 0, 0.29],
     },
     don: 0,
+    model: true, // POZ3: kartta pozlu Meshy modeli (avci-<kostüm anahtarı>-poz.glb), yoksa iskelet pozu
     jest: { kanallar: [["omuzSag", "z", 0.05], ["omuzSol", "z", -0.05]], ic: 1.4, D: 2.8, P: 7 },
   },
 };

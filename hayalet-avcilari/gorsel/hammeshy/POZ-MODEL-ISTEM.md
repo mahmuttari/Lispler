@@ -42,3 +42,222 @@ CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attac
 
 LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: one single statue seen from four sides. Same height and scale in all four, feet on one common baseline, generous spacing, the whole figure, crown, both bow tips and feet inside the image. No arrow, no quiver. Only a faint soft contact shadow under each view.
 ```
+
+## POZ3: seçilen 6 avcı × 3 kostüm (10 Aralık 2026)
+Kullanıcı seçim sayfasında seçti: Veryi, Marli, Kenit, Rani, Silsen, Serçin (her birinin 3 kostümü, 18 model). Önce `<kod>-poz`, sonra onu poz örneği alan `<kod>-2-poz` ve `<kod>-3-poz`. Pozlar POZ1 kart pozlarıyla aynı; silah tutuşu tasarım görselindeki gibi.
+
+### veryi-poz
+
+Ekler: `gorsel/hamblender/ref-veryi.png`, `gorsel/hamblender/MS02.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved design of the game hero "Veryi" holding his sledgehammer. Attached image 2 is the approved model sheet of the SAME character standing empty-handed in an A-pose. Keep from image 2: exactly the same face, brown hair, brown leather work shirt with chest pockets and rolled-up sleeves, brown belt with pouches and a silver buckle, olive-green cargo trousers, brown laced boots, body shape, proportions (head about 30% of body height), height, gender (boy), four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the sledgehammer and the natural way the hand grips it. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the hammer head and the feet inside the image.
+
+POSE (sturdy, cheerful strongman at rest, natural and NOT exaggerated): standing upright, feet shoulder-width apart, weight even. His RIGHT hand (on the viewer's LEFT in the front view) grips the hammer handle near its lower end in front of his right chest, elbow bent and pointing down, and the hammer RESTS ON HIS RIGHT SHOULDER: the handle runs up diagonally over his right shoulder and the steel head sits just behind and above that shoulder. Keep a clear gap of at least a hand's width between the hammer head and his head and ear in every view. His LEFT hand rests on his left hip with the elbow out. Chin slightly raised, confident friendly grin, looking straight ahead. Nothing else held.
+
+HAMMER: a chunky toy-like sledgehammer: a big grey steel block head with darker steel bands at both ends, a thick brown wooden handle (thicker than a real one, so it survives 3D reconstruction) with a dark leather wrap at the lower end. The handle is about as long as his arm.
+
+Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### veryi-2-poz
+
+Ekler: `gorsel/hammeshy/pafta/veryi-poz.png`, `gorsel/hammeshy/pafta/veryi-2.png`, `gorsel/hammeshy/kostum-ref/veryi-2.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Veryi" holding his big cartoon toy mallet (a harmless rounded workshop-tool prop) in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Camo Scout" (a friendly outdoor nature-scout outfit for a kids game, not military) (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right fist gripping the handle low in front of his right chest, the hammer resting on his right shoulder with the steel head just behind and above the shoulder and clear of his head, left hand on the left hip, chin slightly raised), the same sledgehammer (chunky grey steel block head with darker bands, thick brown wooden handle with a dark leather wrap), the same gaps between the sledgehammer and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Camo Scout" (a friendly outdoor nature-scout outfit for a kids game, not military): black hair, a green camouflage cap, green camouflage shirt with chest pockets and rolled-up sleeves, brown belt with pouches, green camouflage cargo trousers, dark brown boots, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Camo Scout" (a friendly outdoor nature-scout outfit for a kids game, not military) design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the hammer head and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### veryi-3-poz
+
+Ekler: `gorsel/hammeshy/pafta/veryi-poz.png`, `gorsel/hammeshy/pafta/veryi-3.png`, `gorsel/hammeshy/kostum-ref/veryi-3.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Veryi" holding his sledgehammer in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Bronze Champion" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right fist gripping the handle low in front of his right chest, the hammer resting on his right shoulder with the steel head just behind and above the shoulder and clear of his head, left hand on the left hip, chin slightly raised), the same sledgehammer (chunky grey steel block head with darker bands, thick brown wooden handle with a dark leather wrap), the same gaps between the sledgehammer and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Bronze Champion": golden-blond hair, a bronze-brown jacket with gold trim and rounded bronze shoulder pads, a round gold medal on a red ribbon, brown belt, green trousers, bronze boots, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Bronze Champion" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the hammer head and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### mark-poz
+
+Ekler: `gorsel/hamblender/ref-mark.png`, `gorsel/hamblender/MS04.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved design of the game hero "Marli" holding her toy crossbow. Attached image 2 is the approved model sheet of the SAME character standing empty-handed in an A-pose. Keep from image 2: exactly the same face, wavy shoulder-length brown hair, green shirt with chest pockets and rolled-up sleeves, brown belt with a silver buckle, grey cargo trousers, small brown backpack, brown laced boots, body shape, proportions (head about 30% of body height), height, gender (girl), four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the toy crossbow and the natural way the hand grips it. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the whole toy crossbow and the feet inside the image.
+
+POSE (alert, calm adventurer at rest, natural and NOT exaggerated): standing upright, feet a little apart, her left foot half a step forward. She holds the toy crossbow LEVEL at chest height with BOTH hands, pointing STRAIGHT FORWARD (straight toward the viewer in the front view, to the left in the left-side profile): her RIGHT hand holds the grip at the back end in front of her chest, her LEFT hand supports the stock further forward, both elbows bent and relaxed close to her sides. The bow arm is horizontal at the front end, so in the front view it reads as a wide horizontal bar in front of her chest and in the side view the whole length of the toy is visible. The crossbow points the same way (straight forward) in every view. Friendly alert smile, looking straight ahead. Nothing else held. The backpack stays on her back and must not cover the crossbow.
+
+TOY CROSSBOW: a chunky cartoon TOY crossbow prop for a kids video game (painted wood and plastic, rounded edges, nonfunctional, like a toy from a toy shop): a thick brown wooden stock, a short THICK dark-grey bow arm across the front end, a thick cream-white cord (thicker than a real one, so it survives 3D reconstruction), and a soft red foam dart with a big rounded tip resting on top. The toy is about as long as her forearm plus hand.
+
+Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### mark-2-poz
+
+Ekler: `gorsel/hammeshy/pafta/mark-poz.png`, `gorsel/hammeshy/pafta/mark-2.png`, `gorsel/hammeshy/kostum-ref/mark-2.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Marli" holding her toy crossbow in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Blue" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (toy crossbow held level at chest height with both hands, pointing straight forward (toward the viewer in the front view, to the left in the side profile), bow arm horizontal at the front end, left foot half a step forward), the same toy crossbow (harmless cartoon toy: thick brown wooden stock, short thick dark-grey bow arm, thick cream-white cord, soft red foam dart with a big rounded tip), the same gaps between the toy crossbow and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Blue": long dark (almost black) hair, a blue shirt with rolled sleeves, brown belt, dark grey trousers, a brown backpack with a rolled bedroll on her back, brown boots, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Blue" design does not show. The backpack stays on her back and must not cover the crossbow. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the whole toy crossbow and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### mark-3-poz
+
+Ekler: `gorsel/hammeshy/pafta/mark-poz.png`, `gorsel/hammeshy/pafta/mark-3.png`, `gorsel/hammeshy/kostum-ref/mark-3.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Marli" holding her toy crossbow in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Golden Adventurer" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (toy crossbow held level at chest height with both hands, pointing straight forward (toward the viewer in the front view, to the left in the side profile), bow arm horizontal at the front end, left foot half a step forward), the same toy crossbow (harmless cartoon toy: thick brown wooden stock, short thick dark-grey bow arm, thick cream-white cord, soft red foam dart with a big rounded tip), the same gaps between the toy crossbow and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Golden Adventurer": long auburn red-brown hair, a golden-yellow shirt, brown belt, dark grey trousers, a brown backpack with a rolled bedroll on her back, brown boots, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Golden Adventurer" design does not show. The backpack stays on her back and must not cover the crossbow. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the whole toy crossbow and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### kent-poz
+
+Ekler: `gorsel/hamblender/ref-kent.png`, `gorsel/hamblender/MS05.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved design of the game hero "Kenit" holding his dagger. Attached image 2 is the approved model sheet of the SAME character standing empty-handed in an A-pose. Keep from image 2: exactly the same hooded head with the face hidden in deep shadow and two glowing red eyes, dark black-purple hooded cloak with a jagged pointed hem, black belt with a silver buckle, black gloves, dark trousers and black boots, body shape, proportions (head about 30% of body height), height, gender (boy), four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the dagger and the natural way the hand grips it. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the hood tip, the dagger and the feet inside the image.
+
+POSE (quiet, sneaky shadow at rest, natural and NOT exaggerated): standing upright with a very slight forward lean, feet a little apart, knees softly bent. His RIGHT arm (on the viewer's LEFT in the front view) hangs relaxed slightly away from the body and his RIGHT gloved fist holds the dagger beside his right hip, the blade pointing DOWN and a little forward. Keep a clear gap of at least a hand's width between the dagger and the cloak and legs in every view. His LEFT hand is raised to the middle of his chest, gloved fingers resting on the cloak. Head tilted very slightly down, the two red eyes glowing from the shadow of the hood. Nothing else held. The cloak must not cover or touch the dagger.
+
+DAGGER: a chunky toy-like dagger: a short, WIDE silver blade with a thick spine, a gold crossguard, a brown wrapped handle and a small gold pommel (everything thicker than a real dagger, so it survives 3D reconstruction). The dagger is about as long as his forearm.
+
+Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### kent-2-poz
+
+Ekler: `gorsel/hammeshy/pafta/kent-poz.png`, `gorsel/hammeshy/pafta/kent-2.png`, `gorsel/hammeshy/kostum-ref/kent-2.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Kenit" holding his dagger in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Crimson" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right fist holding the dagger beside the right hip with the blade pointing down and clear of the cloak, left gloved hand resting on the middle of the chest, very slight forward lean), the same dagger (short wide silver blade, gold crossguard, brown wrapped handle, small gold pommel), the same gaps between the dagger and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Crimson": a dark red hooded cloak that covers the whole body with a jagged pointed hem, the face hidden in shadow inside the hood with two glowing red eyes, black belt, dark trousers and dark boots under the cloak, and the same proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Crimson" design does not show. The cloak must not cover or touch the dagger. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the hood tip, the dagger and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### kent-3-poz
+
+Ekler: `gorsel/hammeshy/pafta/kent-poz.png`, `gorsel/hammeshy/pafta/kent-3.png`, `gorsel/hammeshy/kostum-ref/kent-3.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Kenit" holding his dagger in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Ghost Lord" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right fist holding the dagger beside the right hip with the blade pointing down and clear of the cloak, left gloved hand resting on the middle of the chest, very slight forward lean), the same dagger (short wide silver blade, gold crossguard, brown wrapped handle, small gold pommel), the same gaps between the dagger and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Ghost Lord": a dark purple hooded cloak with silver trim and a purple gem clasp on the chest, jagged pointed hem, the face hidden in shadow inside the hood with two glowing red eyes, dark trousers and dark boots under the cloak, and the same proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Ghost Lord" design does not show. The cloak must not cover or touch the dagger. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the hood tip, the dagger and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### rani-poz
+
+Ekler: `gorsel/hamblender/ref-rani.png`, `gorsel/hamblender/MS08.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved design of the game hero "Rani" holding her toy slingshot. Attached image 2 is the approved model sheet of the SAME character standing empty-handed in an A-pose. Keep from image 2: exactly the same face, black hair in two round side buns with straight bangs, turquoise jacket with lighter turquoise stripes and cuffs, brown belt with a gold buckle, teal cargo trousers, teal-and-white sneakers, body shape, proportions (head about 30% of body height), height, gender (girl), four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the toy slingshot and the natural way the hand grips it. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the buns, the slingshot, the waving hand and the feet inside the image.
+
+POSE (cheerful, playful girl saying hello, natural and NOT exaggerated): standing upright, feet a little apart, weight slightly on her left leg. Her RIGHT arm (on the viewer's LEFT in the front view) is bent and raised: her RIGHT fist holds the slingshot handle at about chin height, beside and a little in front of her right shoulder, the forks pointing straight up, the slingshot clear of her head and buns. Her LEFT arm is raised out to the side with the elbow bent, the open palm facing forward at shoulder height, waving hello. Big happy smile, looking straight ahead. Nothing else held.
+
+TOY SLINGSHOT: a chunky cartoon TOY slingshot prop for a kids video game (painted wood, rounded edges, nonfunctional, like a toy from a toy shop): a thick Y-shaped warm-brown handle with rounded fork tips and a thick soft brown band between the tips, nothing loaded (everything thicker than a real one, so it survives 3D reconstruction). The toy is about as tall as her hand and forearm.
+
+Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### rani-2-poz
+
+Ekler: `gorsel/hammeshy/pafta/rani-poz.png`, `gorsel/hammeshy/pafta/rani-2.png`, `gorsel/hammeshy/kostum-ref/rani-2.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Rani" holding her toy slingshot in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Lemon" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right fist holding the slingshot up at chin height beside the right shoulder with the forks pointing up, left arm raised to the side with the open palm waving hello at shoulder height), the same toy slingshot (harmless cartoon toy: thick Y-shaped warm-brown handle with rounded fork tips and a thick soft brown band, nothing loaded), the same gaps between the toy slingshot and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Lemon": black hair in two round side buns, a lime-green jacket, brown belt, teal trousers, white sneakers, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Lemon" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the buns, the slingshot, the waving hand and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### rani-3-poz
+
+Ekler: `gorsel/hammeshy/pafta/rani-poz.png`, `gorsel/hammeshy/pafta/rani-3.png`, `gorsel/hammeshy/kostum-ref/rani-3.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Rani" holding her toy slingshot in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Sparkle" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right fist holding the slingshot up at chin height beside the right shoulder with the forks pointing up, left arm raised to the side with the open palm waving hello at shoulder height), the same toy slingshot (harmless cartoon toy: thick Y-shaped warm-brown handle with rounded fork tips and a thick soft brown band, nothing loaded), the same gaps between the toy slingshot and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Sparkle": purple hair in two round side buns, a yellow jacket, brown belt, teal trousers, yellow sneakers, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Sparkle" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the buns, the slingshot, the waving hand and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### silsen-poz
+
+Ekler: `gorsel/hamblender/ref-silsen.png`, `gorsel/hamblender/MS11.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved design of the game hero "Silsen" holding her flag staff. Attached image 2 is the approved model sheet of the SAME character standing empty-handed in an A-pose. Keep from image 2: exactly the same face, long straight brown hair with bangs, green knee-length dress with a small white flower on the chest, brown belt with a gold buckle, dark brown tights, brown boots, body shape, proportions (head about 30% of body height), height, gender (girl), four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the flag staff and the natural way the hand grips it. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the flower on top of the pole and the feet inside the image.
+
+POSE (proud, gentle girl at rest, natural and NOT exaggerated): standing upright, feet a little apart, weight slightly on her right leg. Her RIGHT hand (on the viewer's LEFT in the front view) grips the pole at chest height, elbow bent, and the pole LEANS OUTWARD away from her body by about 15 degrees: its lower end rests on the ground a little outside her right foot and its top with the flower and the checkered flag is above and outside her right shoulder, so the pole never touches her head, hair or body. Her LEFT hand rests flat on the middle of her chest. Head tilted slightly, soft happy smile, looking straight ahead. Nothing else held.
+
+FLAG STAFF: a flag staff: a THICK warm-brown wooden pole (thicker than a real one, about as thick as her wrist, so it survives 3D reconstruction) about as tall as she is, a pink flower ornament with five round petals on its top, and a small stiff black-and-white checkered flag fixed to the pole just under the flower.
+
+Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### silsen-2-poz
+
+Ekler: `gorsel/hammeshy/pafta/silsen-poz.png`, `gorsel/hammeshy/pafta/silsen-2.png`, `gorsel/hammeshy/kostum-ref/silsen-2.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Silsen" holding her flag staff in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Tulip" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right fist gripping the thick pole at chest height, the pole leaning outward about 15 degrees with its lower end on the ground outside the right foot and the flower and checkered flag above and outside the right shoulder, left hand resting on the chest), the same flag staff (thick warm-brown wooden pole as tall as her, pink flower on top, small stiff black-and-white checkered flag under the flower), the same gaps between the flag staff and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Tulip": long straight black hair with bangs, a red knee-length dress with a small white flower on the chest, brown belt, dark tights, brown boots, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Tulip" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the flower on top of the pole and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### silsen-3-poz
+
+Ekler: `gorsel/hammeshy/pafta/silsen-poz.png`, `gorsel/hammeshy/pafta/silsen-3.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Silsen" holding her flag staff in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Golden Tulip" (A-pose, empty hands). Keep from image 1: exactly the same pose in every view (right fist gripping the thick pole at chest height, the pole leaning outward about 15 degrees with its lower end on the ground outside the right foot and the flower and checkered flag above and outside the right shoulder, left hand resting on the chest), the same flag staff (thick warm-brown wooden pole as tall as her, pink flower on top, small stiff black-and-white checkered flag under the flower), the same gaps between the flag staff and the body, the four-view layout, scale and baseline. Take from image 2: the whole costume and look of "Golden Tulip": the same knee-length dress cut, but in shiny warm gold (#fbbf24) with a slightly deeper gold trim, a small white-and-gold flower on the chest, a golden-brown belt with a gold buckle, dark tights, brown boots with small gold cuffs; long straight hair with bangs in dark chestnut brown (#4a2511) instead of black, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Golden Tulip" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the flower on top of the pole and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### sercin-poz
+
+Ekler: `gorsel/hamblender/ref-sercin.png`, `gorsel/hamblender/MS12.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved design of the game hero "Sercin" holding her feather wand. Attached image 2 is the approved model sheet of the SAME character standing empty-handed in an A-pose. Keep from image 2: exactly the same face, long straight black hair with bangs, a yellow beak mask over the nose, mustard-yellow tunic with a high collar, brown belt with a gold buckle, brown leggings, brown boots with lighter cuffs, body shape, proportions (head about 30% of body height), height, gender (girl), four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the feather wand and the natural way the hand grips it. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, both hands, the feather wand and the feet inside the image.
+
+POSE (light, playful bird girl about to take off, natural and NOT exaggerated): standing upright, her left foot half a step back, weight on her right leg. BOTH arms are spread out to the sides like open wings, slightly lowered (about 30 degrees below horizontal), elbows almost straight, palms facing forward. Her RIGHT hand (on the viewer's LEFT in the front view) holds the feather wand by its quill, the feather pointing up and outward. The arms and the wand stay clear of the body and hair in every view. Happy bright smile, looking straight ahead. Nothing else held.
+
+FEATHER WAND: a feather wand: one big stiff feather, brown with cream-white stripes, on a THICK white quill shaft (everything thicker than a real feather, so it survives 3D reconstruction). The feather is about as long as her forearm and hand.
+
+Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### sercin-2-poz
+
+Ekler: `gorsel/hammeshy/pafta/sercin-poz.png`, `gorsel/hammeshy/pafta/sercin-2.png`, `gorsel/hammeshy/kostum-ref/sercin-2.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Sercin" holding her feather wand in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Winged Cat" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (both arms spread out to the sides like open wings about 30 degrees below horizontal, the right hand holding the feather wand pointing up and outward, left foot half a step back), the same feather wand (one big stiff brown feather with cream-white stripes on a thick white quill shaft), the same gaps between the feather wand and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Winged Cat": long brown hair with orange cat ears on top of the head, NO beak mask, an orange knee-length dress with a small white flower on the chest, brown belt, small white feathered wings on her back, brown boots, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Winged Cat" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, both hands, the feather wand and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### sercin-3-poz
+
+Ekler: `gorsel/hammeshy/pafta/sercin-poz.png`, `gorsel/hammeshy/pafta/sercin-3.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Sercin" holding her feather wand in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Golden Wing" (A-pose, empty hands). Keep from image 1: exactly the same pose in every view (both arms spread out to the sides like open wings about 30 degrees below horizontal, the right hand holding the feather wand pointing up and outward, left foot half a step back), the same feather wand (one big stiff brown feather with cream-white stripes on a thick white quill shaft), the same gaps between the feather wand and the body, the four-view layout, scale and baseline. Take from image 2: the whole costume and look of "Golden Wing": the same knee-length dress cut, but in shiny warm gold (#fbbf24) with a slightly deeper gold trim, a small white flower on the chest, brown belt with a gold buckle, small feathered wings on her back in gold and cream, cat ears on top of the head in gold with soft pink inner ears, NO beak mask, brown boots with gold cuffs; long hair in deep auburn red-brown (#7c2d12), and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Golden Wing" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, both hands, the feather wand and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```

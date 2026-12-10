@@ -15,7 +15,7 @@ const sonuclar = [];
 async function sina(ad, fn) { try { await fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); } }
 
 // ---- a) Node tarafı sınamaları ----
-await sina('a1) POZ_TABLO.gul.model === true; öteki 11 karakterde model alanı yok', async () => {
+await sina('a1) POZ_TABLO.gul.model === true; öteki karakterlerde model alanı yalnız pozlu GLB varsa (POZ3)', async () => {
   const mod = await import(pathToFileURL(path.join(WWW, 'poz-tablo.js')).href);
   const POZ_TABLO = mod.POZ_TABLO || (mod.default && mod.default.POZ_TABLO);
   const POZ_SIRA = mod.POZ_SIRA || (mod.default && mod.default.POZ_SIRA);
@@ -26,7 +26,10 @@ await sina('a1) POZ_TABLO.gul.model === true; öteki 11 karakterde model alanı 
     if (k === 'gul') continue;
     const t = POZ_TABLO[k];
     assert.ok(t, `POZ_TABLO[${k}] yok`);
-    assert.ok(!('model' in t), `${k} için model alanı var (olmamalı)`);
+    // POZ3: seçilen avcıların da pozlu kart modeli var; model alanı yalnız en az bir avci-<k>[-n]-poz.glb dosyası olan karakterde
+    const dosyaVar = fs.readdirSync(path.join(WWW, 'model')).some((f) => new RegExp('^avci-' + k + '(-[23])?-poz\\.glb$').test(f));
+    if (dosyaVar) assert.equal(t.model, true, `${k}: pozlu GLB var ama model true değil`);
+    else assert.ok(!('model' in t), `${k} için model alanı var (olmamalı)`);
   }
 });
 

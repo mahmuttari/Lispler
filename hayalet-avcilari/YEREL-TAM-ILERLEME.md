@@ -285,6 +285,8 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] POZ2 — Güllü kartta yay tutan Meshy pozlu modeli (ChatGPT paftası → Meshy 3 kostüm, 90 kredi, kalan 370; `araclar/poz_kart_cevir.py`;
   tembel yükleme, iskelet pozu yedek) — `test/poz2.test.mjs` 10/10, poz1 16/16, karakter-ekrani 24/24. Not: bu bilgisayarda Blender YOK
   (0. bölümdeki yol 2. bilgisayarın); GLB işleri saf Python + Meshy Remesh ile.
+- [x] POZ3 — seçilen 18 avcı kartı (Veryi, Marli, Kenit, Rani, Silsen, Serçin × 3 kostüm) ChatGPT paftası → Meshy pozlu modelle (Remesh 15K,
+  kart GLB 0,72–1,12 MB; poz-tablo.js model:true; kod değişikliği yok) — `test/poz3.test.mjs` 22/22; ham `-15k.glb`ler commit dışı (karar kullanıcıda)
 - [ ] EFR1 — süper atış efor sesleri (ElevenLabs, karakter başına kısa/büyük): 24 istem hazır, pilot 16 aday sayfada; Chrome yerel ağ izni / Kaydet kararı kullanıcıda
 - [x] ZYN1 — haritanın parça parça yeniden belirmesi: boyut/kademe değişiminde önbellek silinmiyor, eski ölçek parçası yedek çiziliyor — zyn1 12/12
 - [x] SLS7 — çevrimiçide öbür oyuncunun atışı konum kazancıyla duyulur — sls7 8/8

@@ -343,7 +343,7 @@ try {
   await kareBekle(p4, 3);
   const tablet = await olcekDenetimi(p4);
   sina(`tablette önbellek ölçeği 2 (viewScale ${tablet.vs}, ${tablet.n} engel)`, () => {
-    assert.equal(tablet.vs, 1.35); assert.equal(tablet.s, 2);
+    assert.ok(Math.abs(tablet.vs - 1280 / 1150) < 1e-9, `viewScale ${tablet.vs}`); assert.equal(tablet.s, 2); // KMR1: kamera geri çekildi (uzun kenar 1150 birim); önbellek ölçeği eski netlikte (engelOlcegi → game.eskiOlcek)
     assert.ok(tablet.n > 0); assert.equal(tablet.kotu, 0);
   });
   await p4.close();

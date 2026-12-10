@@ -1390,7 +1390,7 @@
     try { // SRV10
       if (typeof game === 'undefined') return; // SRV10
       if (AG.bagliMi() && AG.hos && AG.hos.kip === 2) { // SRV10
-        var w = Math.round(game.W), h = Math.round(game.H); // SRV10
+        var w = Math.round(game.mantikW || game.W), h = Math.round(game.mantikH || game.H); // KMR1: sunucuya mantık görüşü (denge aynı)
         if (w !== K.gorusW || h !== K.gorusH) { // SRV10
           if (AG.gonder(P.gorusYaz({ w: w, h: h }))) { K.gorusW = w; K.gorusH = h; } // SRV10
         } // SRV10

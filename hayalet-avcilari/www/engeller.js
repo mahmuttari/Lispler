@@ -1033,6 +1033,8 @@
   function lavIsit(o) {
     if (!o.bicim) return;
     try { if (lavSpriteKur()) { const L = lavDurum(o.bicim, o.x, o.y, o.w, o.h); lavKenarResmi(L, o.bicim, o.w, o.h); lavIcTuvali(L, o.w, o.h); lavParcaTuvali(L, o.w, o.h); } } catch (_) { /* yedek çizim yolu */ }
+    // KMR1: magma deseni kaynağı (desenKaynagi tuval kopyası) da ısınmada kurulur: geri çekilen kamerada lav ilk kez gezerken görüşe giriyordu
+    if (typeof desenKaynagi === "function" && typeof gorsel === "function") for (const ad of ["doku-lav-1", "doku-lav-2"]) { const im = gorsel(ad); if (im) desenKaynagi(im); }
   }
   const _lavDesen = {};
   function lavDesen(ctx, ad) {
@@ -1422,7 +1424,7 @@
   // ---------- önbellek ----------
   // Önbellek ölçeği: ekran çözünürlüğü × tablet yakınlaştırması, en çok 2 (bellek)
   function engelOlcegi() {
-    const vs = (typeof game !== "undefined" && game.viewScale) || 1;
+    const vs = (typeof game !== "undefined" && (game.eskiOlcek || game.viewScale)) || 1; // KMR1: kamera geri çekilse de engel önbelleği eski netlikte
     // GPU1: çözünürlük koruması katı (game.js cizimDpr): yavaş boyayan cihazda önbellekler de ana tuvalle aynı ölçeğe iner
     const dpr = typeof window.cizimDpr === "function" ? window.cizimDpr() : Math.min(window.devicePixelRatio || 1, 2);
     return Math.min(dpr * vs, 2);

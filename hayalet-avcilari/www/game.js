@@ -2231,9 +2231,10 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
     }
     case "simsek": {
       if (nisanHdf && typeof nisanSimsek === "function") { nisanSimsek(nisanHdf); break; } // BEC1: odaklı yıldırım
-      const camX = game.camera.x, camY = game.camera.y;
+      const mk = game.mantikKamera || game.camera, mW = game.mantikW || game.W, mH = game.mantikH || game.H; // KMR1
+      const camX = mk.x, camY = mk.y; // KMR1
       let hit = 0;
-      const visible = (g) => !(g.cikis > 0) && g.x > camX - 40 && g.x < camX + game.W + 40 && g.y > camY - 40 && g.y < camY + game.H + 40;
+      const visible = (g) => !(g.cikis > 0) && g.x > camX - 40 && g.x < camX + mW + 40 && g.y > camY - 40 && g.y < camY + mH + 40; // KMR1
       if (online.mode === "client") {
         // Ekrandaki her hayalete ayrı hit event (host gerçekten hp düşürür)
         for (let i = 0; i < game.ghosts.length; i++) {
@@ -7189,6 +7190,7 @@ const game = {
   worldW: SBT.dunyaW,
   worldH: SBT.dunyaH,
   camera: { x: 0, y: 0 },
+  mantikKamera: { x: 0, y: 0 }, // KMR1: denge için eski görüş alanı kamerası
   player: null,
   ghosts: [],
   projectiles: [],
@@ -8108,12 +8110,15 @@ function oyunTuvalleriniBirak() {
   if (typeof zeminKatmaniSil === "function") zeminKatmaniSil();
 }
 
+const KAMERA_UZUN_KENAR = 1150; // KMR1: görünen dünyanın uzun kenarı en az bu kadar (Brawl Stars benzeri çerçeve)
 function resizeCanvas() {
   if (!game.canvas) return;
   const dpr = cizimDpr();
   // Tablette gameplay görüş alanını telefon hissine yakın tut: kamerayı yakınlaştır
-  const viewScale = isTabletDevice() ? 1.35 : 1.0;
+  const eskiOlcek = isTabletDevice() ? 1.35 : 1.0; // KMR1: eski ölçek; oyun mantığı görüşü bununla hesaplanır
+  const viewScale = Math.min(eskiOlcek, Math.max(window.innerWidth, window.innerHeight) / KAMERA_UZUN_KENAR); // KMR1
   game.viewScale = viewScale;
+  game.eskiOlcek = eskiOlcek; // KMR1: engel önbelleği ölçeği (engeller.js engelOlcegi) eski netlikte kalır
   // GPU1: boyut aynıysa atama yapılmaz (atama, değer aynı olsa bile arka tamponu atıp yeniden kurar)
   const gw = Math.floor(window.innerWidth * dpr), gh = Math.floor(window.innerHeight * dpr);
   if (game.canvas.width !== gw || game.canvas.height !== gh) {
@@ -8137,6 +8142,8 @@ function resizeCanvas() {
   // game.W/H artık "dünya birimi cinsinden görüş alanı" — kamera ve görünürlük testleri bunu kullanır
   game.W = window.innerWidth / viewScale;
   game.H = window.innerHeight / viewScale;
+  game.mantikW = window.innerWidth / eskiOlcek; // KMR1: denge için eski görüş alanı
+  game.mantikH = window.innerHeight / eskiOlcek; // KMR1: denge için eski görüş alanı
   if (game.running) layoutWeaponBar(); // ekran dönünce silah çubuğu HUD'a binmesin
 }
 
@@ -8676,16 +8683,26 @@ function kameraGuncelle(dt, ani) {
   game.kameraBakY = (game.kameraBakY || 0) + (hedefBakY - (game.kameraBakY || 0)) * kb;
   let tx = p.x + (game.kameraBakX || 0) - game.W / 2;
   let ty = p.y + (game.kameraBakY || 0) - game.H / 2;
-  tx = Math.max(0, Math.min(game.worldW - game.W, tx));
-  ty = Math.max(0, Math.min(game.worldH - game.H, ty));
+  tx = game.W >= game.worldW ? (game.worldW - game.W) / 2 : Math.max(0, Math.min(game.worldW - game.W, tx)); // KMR1
+  ty = game.H >= game.worldH ? (game.worldH - game.H) / 2 : Math.max(0, Math.min(game.worldH - game.H, ty)); // KMR1
+  // KMR1: denge için eski görüş alanıyla ikinci hedef (mantık kamerası)
+  const mW = game.mantikW || game.W, mH = game.mantikH || game.H; // KMR1
+  if (!game.mantikKamera) game.mantikKamera = { x: 0, y: 0 }; // KMR1
+  let mx = p.x + (game.kameraBakX || 0) - mW / 2; // KMR1
+  let my = p.y + (game.kameraBakY || 0) - mH / 2; // KMR1
+  mx = mW >= game.worldW ? (game.worldW - mW) / 2 : Math.max(0, Math.min(game.worldW - mW, mx)); // KMR1
+  my = mH >= game.worldH ? (game.worldH - mH) / 2 : Math.max(0, Math.min(game.worldH - mH, my)); // KMR1
   if (ani) {
     game.camera.x = tx; game.camera.y = ty;
+    game.mantikKamera.x = mx; game.mantikKamera.y = my; // KMR1
     game.kameraBakX = 0; game.kameraBakY = 0;
     return;
   }
   const k = 1 - Math.exp(-dt * 9);
   game.camera.x += (tx - game.camera.x) * k;
   game.camera.y += (ty - game.camera.y) * k;
+  game.mantikKamera.x += (mx - game.mantikKamera.x) * k; // KMR1
+  game.mantikKamera.y += (my - game.mantikKamera.y) * k; // KMR1
 }
 // Bölüm başında/ışınlanmada kamerayı anında hedefe oturt (uçarak gelmesin)
 function kameraAniKonumla() {
@@ -9045,10 +9062,11 @@ function update(dt, now) {
       const dyf = hedef.y - g.y;
       const df = Math.hypot(dxf, dyf) || 1;
       // Sadece hedefin ekranı civarında ve yeterince yakınsa ateş et
-      const benimEkranimda = g.x > game.camera.x - 80 && g.x < game.camera.x + game.W + 80 &&
-                             g.y > game.camera.y - 80 && g.y < game.camera.y + game.H + 80;
+      const mk = game.mantikKamera || game.camera, mW = game.mantikW || game.W, mH = game.mantikH || game.H; // KMR1
+      const benimEkranimda = g.x > mk.x - 80 && g.x < mk.x + mW + 80 &&
+                             g.y > mk.y - 80 && g.y < mk.y + mH + 80; // KMR1
       const onScreen = hedef.ben ? benimEkranimda
-        : Math.abs(dxf) < game.W / 2 + 80 && Math.abs(dyf) < game.H / 2 + 80;
+        : Math.abs(dxf) < mW / 2 + 80 && Math.abs(dyf) < mH / 2 + 80; // KMR1
       if (onScreen && df < 700) {
         const projSpeed = g.isBoss ? 280 : 240;
         // Boss çoklu mermi (geç bölümlerde 3'lü)

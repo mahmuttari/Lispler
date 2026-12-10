@@ -2512,6 +2512,7 @@ function drawEnemyProjectile(ctx, p) {
   ctx.translate(p.x, p.y);
   if (typeof anmAcilis === "function") { const pop = anmAcilis(p, performance.now(), 180); if (pop !== 1) ctx.scale(pop, pop); } // ANM1: çıkışta pop
   const r = p.isBoss ? 9 : 6;
+  if (p.isBoss && typeof boss3dAtisCiz === "function" && boss3dAtisCiz(ctx, p, r * 5)) { ctx.restore(); return; } // BSM1: 3B atış küresi (boss-3d.js)
   if (typeof gorsel === "function" && typeof gorselKutuya === "function" && gorsel(p.isBoss ? "atis-boss" : "atis-hayalet")) {
     const boy = r * 5;
     const ang = Math.atan2(p.vy, p.vx);

@@ -369,6 +369,7 @@ function hayaletSekli(g) {
 // drawGhost çağırır (gövde, yüz ve atış parıltısı yerine). Çizdiyse true. ulkeKod: Dünya Turu bossu (ülke kıyafetli);
 // o ülkenin boss resmi (U paftaları, boss-<KOD>) yoksa false döner ve kıyafet kodla çizilir.
 function hayaletResmiCiz(ctx, g, s, renk, donmus, an, ulkeKod = null) {
+  if (g.isBoss && typeof boss3dCiz === "function" && boss3dCiz(ctx, g, s, donmus, an, ulkeKod)) return true; // B3D1: 3B boss sayfası (boss-3d.js); yoksa 2B
   const taban = ulkeKod ? `boss-${ulkeKod}` : hayaletResmiAnahtari(g); // taban: şekil seçilmiş mevcut resim; YUZ1 ifade karesi (-kirp / -aci) onun yerine geçer
   if (!gorsel(taban)) return false;
   // YUZ1: şekil 0 hayalette göz kırpma ya da acı karesi (an.yuz, hayalet-yuz.js); resim listede yoksa / yüklenmediyse taban resim
@@ -536,6 +537,7 @@ function zirhCiz(ctx, g, x, y, w, h, an, kodAd) {
 // Dünya Turu bossu (kıyafetli) kod animasyonuyla.
 function olumAnimCiz(ctx, e, k) {
   const boss = !!e.isBoss;
+  if (boss && typeof boss3dYenilgiCiz === "function" && boss3dYenilgiCiz(ctx, e, k)) return true; // BTR1: 3B boss yenilgisi
   if (boss && typeof game !== "undefined" && game.dunyaTuru) return false;
   const ad = boss ? "boss-yenilgi" : "hayalet-puf";
   const kare = animBirKez(ad, k);

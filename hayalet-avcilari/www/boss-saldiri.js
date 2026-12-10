@@ -671,6 +671,7 @@ function bossSaldiriUstCiz(ctx) {
   let renk = null;
   for (let i = 0; i < H.length; i++) {
     const s = H[i];
+    if (s.k === BS_METEOR && s.t >= 0 && typeof boss3dMeteorCiz === "function") { if (bsGorunur(s.x, s.y, 360)) boss3dMeteorCiz(ctx, s, az); continue; } // BSM1: düşen 3B meteor taşı
     if (s.k !== BS_BUM || s.t < -0.01) continue;
     if (!bsGorunur(s.x, s.y, 320)) continue;
     if (!renk) renk = bsRenk();
@@ -710,6 +711,7 @@ function bossSaldiriUstCiz(ctx) {
   }
 }
 function bsBumResim(ctx, ac, boy, renk) {
+  if (typeof boss3dAtisKare === "function" && boss3dAtisKare(ctx, 0, Math.floor(((ac / (Math.PI * 2)) * 16 % 16 + 16) % 16), boy)) return; // BSM1: 3B küre (dönüş kareyle)
   ctx.rotate(ac);
   if (typeof gorsel === "function" && typeof gorselKutuya === "function" && gorsel("atis-boss")) { gorselKutuya(ctx, "atis-boss", -boy / 2, -boy / 2, boy, boy); return; }
   ctx.fillStyle = renk; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;

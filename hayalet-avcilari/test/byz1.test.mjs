@@ -14,7 +14,7 @@ const sunucu = http.createServer((q, r) => {
   if (!f.startsWith(WWW) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TUR[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0);
-const adres = `http://127.0.0.1:${sunucu.address().port}/index.html?boss3d=0`; // B3D1: bu sınama 2B boss ifade karelerini ölçer; 3B boss çizimi kapalı (3B yol: b3d1, btr1)
+const adres = `http://127.0.0.1:${sunucu.address().port}/index.html?boss3d=0`; // B3D1: bu sınama 2B boss ifade karelerini ölçer; 3B boss çizimi kapalı (3B yol: b3d1, btr1; 3B ifade satırları ve geçiş: b3y1)
 const SS = process.env.BYZ1_EKRAN || '/tmp/claude-0/-home-user/814d5ae9-595f-526b-863f-b830bf5007a1/scratchpad/byz1';
 fs.mkdirSync(SS, { recursive: true });
 const sonuclar = [], hatalar = [];

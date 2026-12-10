@@ -123,15 +123,38 @@ function boss3dYon(g) {
   return onceki;
 }
 
-// B3D1: satır seçimi (normal / ofke / aci)
-function boss3dSatir(g, an, veri) {
-  let ad = "normal";
-  if (an && an.byuz) {
-    if (an.byuz.kare === "aci") ad = "aci";
-    else if (an.byuz.kare === "ofke" || an.byuz.ofke) ad = "ofke";
+// B3Y1: ad → satır indeksi (5 satırlı yeni / 3 satırlı eski veri uyumlu)
+function boss3dSatirIdx(veri, ad) {
+  if (!veri || !veri.satir) return 0;
+  const i = veri.satir.indexOf(ad);
+  if (i >= 0) return i;
+  // B3Y1: yedek eşleme (eski 3 satırlı veri: normal/ofke/aci)
+  let yedek = null;
+  if (ad === "bekle" || ad === "kovala" || ad === "kirp") yedek = "normal";
+  else if (ad === "aci") yedek = "aci";
+  else if (ad === "ofke") yedek = "ofke";
+  if (yedek) {
+    const j = veri.satir.indexOf(yedek);
+    if (j >= 0) return j;
   }
-  const i = veri.satir ? veri.satir.indexOf(ad) : -1;
-  return i >= 0 ? i : 0;
+  return 0;
+}
+
+// B3Y1: satır seçimi — { a, onceki, k } döndürür (2B geçiş mantığıyla uyumlu)
+function boss3dSatir(g, an, veri) {
+  if (!an || !an.byuz) {
+    return { a: boss3dSatirIdx(veri, "bekle"), onceki: null, k: 1 };
+  }
+  const byuz = an.byuz;
+  const a = boss3dSatirIdx(veri, byuz.kare);
+  if (byuz.onceki) {
+    const oi = boss3dSatirIdx(veri, byuz.onceki);
+    if (oi !== a && byuz.k < 1) {
+      const k = (typeof byuz.k === "number") ? Math.max(0, byuz.k) : 1;
+      return { a, onceki: oi, k };
+    }
+  }
+  return { a, onceki: null, k: 1 };
 }
 
 // B3D1: 3B boss sayfasından çiz. Hazır değilse false (çağıran 2B çizer).
@@ -148,10 +171,11 @@ function boss3dCiz(ctx, g, s, donmus, an, ulkeKod) {
   const hucre = veri.hucre;
   const yon = boss3dYon(g);
   // BTR1: kükreme — sarj > 0 ise "ofke" satırı + ölçek/titreme dönüşümü
-  let satir;
+  // B3Y1: kükreme dalı aynen; geçiş yok, sonSatir { a: ofkeIdx, onceki: null, k: 1 }
+  let satir, oncekiSatir = null, gecisK = 1;
   if (an && an.sarj > 0) {
-    const oi = veri.satir ? veri.satir.indexOf("ofke") : -1;
-    satir = oi >= 0 ? oi : 0;
+    satir = boss3dSatirIdx(veri, "ofke");
+    B3D.sonSatir = { a: satir, onceki: null, k: 1 };
     const kk = Math.min(1, an.sarj);
     const azH = (typeof animAzHareket === "function" && animAzHareket());
     const tit = azH ? 0 : Math.sin(performance.now() * 0.09) * 1.6 * s * kk;
@@ -160,7 +184,11 @@ function boss3dCiz(ctx, g, s, donmus, an, ulkeKod) {
     ctx.scale(1 + 0.10 * kk, 1 + 0.10 * kk);
     ctx.translate(0, -23 * s);
   } else {
-    satir = boss3dSatir(g, an, veri);
+    const sec = boss3dSatir(g, an, veri);
+    satir = sec.a;
+    oncekiSatir = sec.onceki;
+    gecisK = sec.k;
+    B3D.sonSatir = { a: satir, onceki: oncekiSatir, k: gecisK };
   }
   const sx = yon * hucre;
   const sy = satir * hucre;
@@ -174,7 +202,16 @@ function boss3dCiz(ctx, g, s, donmus, an, ulkeKod) {
   const w = hucre * k;
   const h = hucre * k;
 
-  ctx.drawImage(im, sx, sy, hucre, hucre, x, y, w, h);
+  // B3Y1: geçiş — önceki satır tam opak altta, yeni satır k ile üstte
+  if (oncekiSatir !== null) {
+    ctx.drawImage(im, sx, oncekiSatir * hucre, hucre, hucre, x, y, w, h);
+    ctx.save();
+    ctx.globalAlpha *= gecisK;
+    ctx.drawImage(im, sx, sy, hucre, hucre, x, y, w, h);
+    ctx.restore();
+  } else {
+    ctx.drawImage(im, sx, sy, hucre, hucre, x, y, w, h);
+  }
 
   // donmuş: buz kopyası üstüne
   if (donmus) {

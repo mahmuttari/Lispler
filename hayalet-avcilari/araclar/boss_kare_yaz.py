@@ -33,9 +33,9 @@ def main():
     onizle = girdi.get('onizle')
     onizle_hedef = girdi.get('onizleHedef')
 
-    # Sayfa: 8 sütun × 3 satır
+    # Sayfa: 8 sütun × satır sayısı (B3Y1: 5 ifade)
     sayfa_w = 8 * hucre
-    sayfa_h = 3 * hucre
+    sayfa_h = len(satirlar) * hucre
     sayfa = Image.new('RGBA', (sayfa_w, sayfa_h), (0, 0, 0, 0))
 
     for satir_i, satir_adi in enumerate(satirlar):
@@ -80,6 +80,14 @@ def main():
         'en': round(en, 1),
         'yukselim': yukselim,
     }
+    yuz = girdi.get('yuz')
+    if yuz:
+        veri[kod]['yuz'] = {
+            'bulundu': bool(yuz.get('bulundu')),
+            'gozSol': [round(float(yuz['gozSol'][0]), 1), round(float(yuz['gozSol'][1]), 1)],
+            'gozSag': [round(float(yuz['gozSag'][0]), 1), round(float(yuz['gozSag'][1]), 1)],
+            'agiz': bool(yuz.get('agiz')),
+        }
 
     with open(veri_yol, 'w', encoding='utf-8', newline='\n') as f:
         f.write(json.dumps(veri, sort_keys=True, indent=2, ensure_ascii=False) + '\n')

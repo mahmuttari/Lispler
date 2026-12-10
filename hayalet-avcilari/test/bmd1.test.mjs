@@ -59,8 +59,8 @@ if (kayitlar) {
   for (const [kod, k] of Object.entries(kayitlar)) {
     const okHucre = Number.isInteger(k.hucre) && k.hucre >= 128;
     const okYon = k.yon === 8;
-    const okSatir = Array.isArray(k.satir) && k.satir.length === 3 &&
-      k.satir[0] === 'normal' && k.satir[1] === 'ofke' && k.satir[2] === 'aci';
+    // B3Y1: 5 yüz ifadesi satırı (2B BYZ1 ile aynı adlar)
+    const okSatir = JSON.stringify(k.satir) === JSON.stringify(['bekle', 'kovala', 'kirp', 'aci', 'ofke']);
     const okCapaX = k.capaX > 0 && k.capaX <= k.hucre;
     const okCapaY = k.capaY > 0 && k.capaY <= k.hucre;
     const okBoy = k.boy > 0 && k.boy <= k.hucre;
@@ -81,11 +81,12 @@ if (kayitlar) {
     const buf = fs.readFileSync(yol);
     const imza = buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP';
     const boyut = webpBoyut(buf);
-    const okBoyut = boyut && boyut.w === 8 * k.hucre && boyut.h === 3 * k.hucre;
+    const satirSay = Array.isArray(k.satir) ? k.satir.length : 0;
+    const okBoyut = boyut && boyut.w === 8 * k.hucre && boyut.h === satirSay * k.hucre;
     const kb = buf.length / 1024;
     const okKb = kb >= 20 && kb <= 600;
     sonuc(`c) ${kod} webp imza`, imza);
-    sonuc(`c) ${kod} webp boyut ${8 * k.hucre}x${3 * k.hucre}`, !!okBoyut,
+    sonuc(`c) ${kod} webp boyut ${8 * k.hucre}x${satirSay * k.hucre}`, !!okBoyut,
       boyut ? `${boyut.w}x${boyut.h}` : 'başlık okunamadı');
     sonuc(`c) ${kod} webp 20-600 KB`, okKb, `${kb.toFixed(1)} KB`);
   }

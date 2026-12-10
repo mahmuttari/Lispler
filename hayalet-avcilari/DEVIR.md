@@ -1,5 +1,39 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 10 Aralık 2026 öğleden sonra–akşam (yerel, 1. bilgisayar) — YEN1, KMR1, B3D1/BMD1/BSM1/BTR1, B3Y1, B3D2: yeni oyun modelleri, geri çekilen kamera, 52 boss'un hepsi 3B (yerel commit'ler; web gönderimi kullanıcıda)
+
+- Kullanıcı: "Oyundaki başlangıç default karakterleri de bunlarla değiştirelim. Oyundakiler de çok çirkin duruyor." ve "Hepsini yenileyelim
+  karakterlerin. Seçmediklerim de dahil." → YEN1 `570b654a`: 12 avcı × 3 kostüm = 36 oyun modeli Meshy 7.5 ile A-pozda yeniden (Remesh 15K,
+  Meshy rig, Blender 4.0.2 çevirici `araclar/blender/meshy_cevir.py`, silsen-2 için `rig_aktar.py`); kartlar yeniden; `test/yen1.test.mjs` 8/8.
+  Ayrıntı `gorsel/hammeshy/DURUM.md` "Oyun modellerinin yenilenmesi".
+- Kullanıcı: "Oyun bakışını biraz geriye alalım. Bakış şeklimiz, mesafemiz, açımız Brawl Stars ile hemen hemen aynı olsun." → KMR1 `aec77341`:
+  kamera geri çekildi (ekranın uzun kenarı 1150 dünya birimi). Oyun mantığı (yıldırım, hayalet atışı, sunucu görüşü) eski görüş alanında kaldı
+  (denge değişmesin diye), engel önbelleği eski netlikte, lav deseni ısınmada kuruluyor. `test/kmr1.test.mjs`. Açık sorular (sahipte):
+  S1 avcı boyu ekranın %13'ü uygun mu (yoksa 1250)? S2 yıldırım/atış menzili eski görüşte kalsın mı? S3 55° bakış açısı sonra mı? S4 göz kırpma
+  kalksın mı? S6 kredi tavanı.
+- Kullanıcı: "Büyük Bosları da 3d ye çevirelim tamamını atışları da 3d olsun" (kapsam: "52 bossun tamamı") → B3D1/BMD1/BSM1/BTR1 `ccec7d9d`:
+  klasik boss ChatGPT paftası → Meshy → `araclar/boss_kare.mjs` ile 8 yön sprite sayfası (`www/gorsel/boss3d-<kod>.webp` + `www/boss-3d-veri.js`),
+  çizim `www/boss-3d.js`; boss atışları 3B (küre, bumerang, düşen meteor taşı: `boss3d-atis.webp`, `araclar/boss_atis_kare.mjs`); 3B kükreme
+  ve yenilgi animasyonu. Sayfası olmayan boss eskisi gibi 2B çizilir; `?boss3d=0` hepsini 2B'ye döndürür. 52 pafta istemi
+  `gorsel/hammeshy/BOSS-MODEL-ISTEM.md` (`araclar/boss_istem_uret.py`).
+- Kullanıcı: "yüz ifadeleri yine aynı şekilde gerçekleşsin 3d ile" → B3Y1 `40679451`: sayfa 8 yön × 5 ifade (bekle, kovala, kirp, aci, ofke);
+  fırınlayıcı modelin gözlerini/ağzını önden bulur, tenle örter, 2B klasik boss'un onaylı yüz çizimini (`araclar/boss_yuz_cikart.py`) önden
+  yansıtır; oyunda ifade 2B'deki gibi `an.byuz` karesinden, 0,11 sn geçişle. `test/b3y1.test.mjs` 7/7. Aynı commit'te 14 ülke sayfası.
+- B3D2 (bu commit): kalan 37 ülke boss'u Meshy'de üretildi ve fırınlandı → 52 boss'un hepsi (klasik + 51 ülke) 3B, hepsinde 5 ifade.
+  Fırınlama: `node araclar/boss_kare.mjs gorsel/hammeshy/boss-<KOD>.glb --kod <KOD> [--yukselim 25]` (iki fırın aynı anda çalıştırılmaz).
+  Bakış yüksekliği öntanımlı 47,3°; geniş kenarlı şapkası ya da çiçekleri yüzü örten 7 boss 25°'de fırınlandı: BR, CO, KR, MX, PH, US, VN
+  (yeniden fırınlarken `--yukselim 25` unutulmamalı; oyun bu alanı okumaz, yalnız kayıt). IT (Venedik maskesi) yüz bulucuda "VARSAYILAN"a
+  düştü: gözler maskenin içinden parlıyor, acı ağzı görünüyor, kırpma/öfke zayıf; kabul edildi (istenirse elle göz konumu verilebilir).
+  AO ve ZA'nın eski dokulu kartları Meshy listesinde bulunamadı, yeniden üretildi (60 kredi). 52 sayfa toplam 15 MB; boss'a girince tembel
+  yükleniyor (önbellek listesi yok).
+- Sınama: `test/b3d2.test.mjs` 7/7 (yeni: 51 ülke + klasik kaydı, 52 webp, boyut 50–600 KB, yüz verisi, 8 yön × 5 ifade, yükselim listesi);
+  bmd1 (geniş şapkalılar için 25° kabulü eklendi), b3y1 7/7, b3d1, btr1, byz1, bsm1, kmr1 geçiyor. Görsel denetim: her grubun önden bekle /
+  acı / öfke kareleri yan yana (scratchpad montajları), 52'sinde yüz ve ifadeler okunuyor.
+- Commit dışı (karar sahipte): ham boss GLB'leri `gorsel/hammeshy/boss-??.glb` (51 dosya, ≈ 620 MB), paftalar `gorsel/hammeshy/pafta/boss-??.png`
+  (≈ 80 MB), Meshy girdileri `gorsel/meshy-girdi/boss-??/` (≈ 15 MB), POZ3 `-poz-15k.glb`leri. Klasik boss'un GLB/paftası B3D1'de depoya girmişti.
+- Açık: web "Gönder" (POZ1–3, YEN1, KMR1, B3D1, B3Y1, B3D2 yerel commit'leri; origin'in önünde); KMR1 S1–S4, S6; ham dosyalar depoya girsin mi;
+  detay paneli pozlu olsun mu; EFR1; SRV oturumuna bayrak/Play talimatı yalnız kullanıcının onayıyla ("Play tüm işler bitince yayınlansın").
+
 ## 10 Aralık 2026 öğle (yerel, 1. bilgisayar) — POZ3: seçilen 18 avcı kartı ChatGPT paftası → Meshy pozlu modelle (yerel commit; web gönderimi kullanıcıda)
 
 - Kullanıcı: "Hepsini bu şekilde üretsek çok mu büyük iş? Meshi AI limitlerimiz yeterli olur mu?" → "Bana bir seçim listesi yap. Hangi

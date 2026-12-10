@@ -287,6 +287,13 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   (0. bölümdeki yol 2. bilgisayarın); GLB işleri saf Python + Meshy Remesh ile.
 - [x] POZ3 — seçilen 18 avcı kartı (Veryi, Marli, Kenit, Rani, Silsen, Serçin × 3 kostüm) ChatGPT paftası → Meshy pozlu modelle (Remesh 15K,
   kart GLB 0,72–1,12 MB; poz-tablo.js model:true; kod değişikliği yok) — `test/poz3.test.mjs` 22/22; ham `-15k.glb`ler commit dışı (karar kullanıcıda)
+- [x] YEN1 — 12 avcının 36 oyun modeli Meshy 7.5 ile yenilendi (A-poz, Remesh 15K, Meshy rig, Blender çevirici + rig aktarma; kartlar yeniden) — `test/yen1.test.mjs` 8/8
+- [x] KMR1 — kamera geri çekildi (uzun kenar 1150 dünya birimi; oyun mantığı eski görüşte) — `test/kmr1.test.mjs`; S1–S4, S6 soruları kullanıcıda
+- [x] B3D1/BMD1/BSM1/BTR1 — klasik boss 3B sayfa (ChatGPT paftası → Meshy → 8 yön), boss atışları 3B (küre, bumerang, meteor taşı), 3B kükreme ve
+  yenilgi; 2B yedek `?boss3d=0` — b3d1, bmd1, bsm1, btr1
+- [x] B3Y1 — 3B boss'ta 2B yüz ifadeleri (bekle/kovala/kırp/acı/öfke, 0,11 sn geçiş); 14 ülke sayfası — `test/b3y1.test.mjs` 7/7
+- [x] B3D2 — kalan 37 ülke boss'u da 3B: 52 boss'un hepsi (klasik + 51 ülke) 8 yön × 5 ifade; BR, CO, KR, MX, PH, US, VN 25° bakışla (geniş şapka);
+  IT yüzü varsayılan konumda (maske) — `test/b3d2.test.mjs` 7/7, bmd1; ham GLB/pafta/girdi commit dışı (karar kullanıcıda)
 - [ ] EFR1 — süper atış efor sesleri (ElevenLabs, karakter başına kısa/büyük): 24 istem hazır, pilot 16 aday sayfada; Chrome yerel ağ izni / Kaydet kararı kullanıcıda
 - [x] ZYN1 — haritanın parça parça yeniden belirmesi: boyut/kademe değişiminde önbellek silinmiyor, eski ölçek parçası yedek çiziliyor — zyn1 12/12
 - [x] SLS7 — çevrimiçide öbür oyuncunun atışı konum kazancıyla duyulur — sls7 8/8

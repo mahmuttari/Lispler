@@ -65,7 +65,9 @@ if (kayitlar) {
     const okCapaY = k.capaY > 0 && k.capaY <= k.hucre;
     const okBoy = k.boy > 0 && k.boy <= k.hucre;
     const okEn = k.en > 0 && k.en <= k.hucre;
-    const okYuk = Math.abs(k.yukselim - 47.3) < 0.01;
+    // B3D2: geniş kenarlı şapkası 47,3°'de yüzü örten boss'lar 25°'de fırınlandı (oyun yukselim'i kullanmaz)
+    const GENIS_SAPKA = new Set(['BR', 'CO', 'KR', 'MX', 'PH', 'US', 'VN']);
+    const okYuk = Math.abs(k.yukselim - 47.3) < 0.01 || (GENIS_SAPKA.has(kod) && Math.abs(k.yukselim - 25) < 0.01);
     sonuc(`b) ${kod} hucre/yon/satir`, okHucre && okYon && okSatir,
       `hucre=${k.hucre} yon=${k.yon} satir=${JSON.stringify(k.satir)}`);
     sonuc(`b) ${kod} capa/boy/en/yukselim`, okCapaX && okCapaY && okBoy && okEn && okYuk,

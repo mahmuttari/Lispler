@@ -23,11 +23,11 @@ const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/glt
 // ---- Komut satırı ----
 const arg = process.argv.slice(2);
 if (arg.length < 1) {
-  console.error('Kullanım: node araclar/boss_kare.mjs <glb> --kod <kod> [--yukselim 47.3] [--hucre 256] [--onizle <png>] [--yuzonizle <png>]');
+  console.error('Kullanım: node araclar/boss_kare.mjs <glb> --kod <kod> [--yukselim 47.3] [--hucre 256] [--onizle <png>] [--yuzonizle <png>] [--yuz3b] [--cikis <dizin>]');
   process.exit(1);
 }
 const glbGirdi = arg[0];
-const secenek = { kod: null, yukselim: 47.3, hucre: 256, onizle: null, yuzonizle: null, on: '+z' };
+const secenek = { kod: null, yukselim: 47.3, hucre: 256, onizle: null, yuzonizle: null, on: '+z', yuz3b: false, cikis: null };
 for (let i = 1; i < arg.length; i++) {
   const a = arg[i];
   if (a === '--kod') secenek.kod = arg[++i];
@@ -36,6 +36,8 @@ for (let i = 1; i < arg.length; i++) {
   else if (a === '--onizle') secenek.onizle = arg[++i];
   else if (a === '--yuzonizle') secenek.yuzonizle = arg[++i];
   else if (a === '--on') secenek.on = arg[++i];
+  else if (a === '--yuz3b') secenek.yuz3b = true; // YUZ3B: 2B yüz izdüşümü yerine 3B yüz takımı
+  else if (a === '--cikis') secenek.cikis = arg[++i]; // YUZ3B: webp bu dizine; veri dosyaları değişmez (pilot)
   else { console.error('Bilinmeyen seçenek: ' + a); process.exit(1); }
 }
 if (!secenek.kod) { console.error('--kod zorunlu (klasik ya da iki harfli ülke kodu)'); process.exit(1); }
@@ -77,6 +79,7 @@ const SAYFA = `<!doctype html><meta charset="utf-8"><body style="margin:0;backgr
 <script type="module">
 import * as THREE from '/www/lib/three.module.min.js';
 import { GLTFLoader } from '/www/lib/GLTFLoader.js';
+import { yuz3bKur } from '/araclar/yuz3b.js';
 
 const IFADELER = ['bekle', 'kovala', 'kirp', 'aci', 'ofke'];
 
@@ -413,6 +416,24 @@ window.bossCiz = async (ayar) => {
     }
   }
 
+  // ---- YUZ3B: 3B yüz takımı (yalnız --yuz3b ile; yüz bulunamazsa ya da göz noktası ıskalarsa 2B yüze döner) ----
+  let yuz3bTakim = null;
+  let yuz3bDurum = 'kapali';
+  if (ayar.yuz3b) {
+    yuz3bDurum = 'yedek';
+    if (bulundu) { // göz bulunamadıysa (IT maskesi) 2B yüz kalır: maskenin kabartması takımı bozuyor (pilot, 10 Ara)
+      const pikselDunya = (px, py) => ({
+        x: -yuzYari + (px + 0.5) / N * 2 * yuzYari,
+        y: yMerkez + yuzYari - (py + 0.5) / N * 2 * yuzYari,
+      });
+      yuz3bTakim = yuz3bKur(THREE, {
+        hedefler: aglar, ebeveyn: ic, pikselDunya, zBas: boy * 4, dW: 2 * yuzYari / N,
+        orta, d, aci, tenRenk: [medyanR, medyanG, medyanB], gradyan, itme: boy * 0.012,
+      });
+      if (yuz3bTakim) yuz3bDurum = 'evet';
+    }
+  }
+
   // Örtü katmanı tuvali
   const ortukTuval = document.createElement('canvas');
   ortukTuval.width = N; ortukTuval.height = N;
@@ -458,12 +479,14 @@ window.bossCiz = async (ayar) => {
     const c = t.getContext('2d');
     c.imageSmoothingQuality = 'high';
     c.drawImage(ortukYumusak, 0, 0);
-    c.save();
-    c.translate(orta[0], orta[1]);
-    c.rotate(aci);
-    c.scale(s, s);
-    c.drawImage(png, -pngOrtaX, -pngOrtaY);
-    c.restore();
+    if (!yuz3bTakim) { // YUZ3B: 3B takım varken doku yalnız örtüdür (modelin boyalı yüzü tenle kapanır, yüzü takım verir)
+      c.save();
+      c.translate(orta[0], orta[1]);
+      c.rotate(aci);
+      c.scale(s, s);
+      c.drawImage(png, -pngOrtaX, -pngOrtaY);
+      c.restore();
+    }
     const doku = new THREE.CanvasTexture(t);
     doku.colorSpace = THREE.SRGBColorSpace;
     doku.generateMipmaps = false;
@@ -573,6 +596,9 @@ window.bossCiz = async (ayar) => {
     konturlar.push(kontur);
   });
 
+  // YUZ3B: göz kapakları acı/öfke satırında modelle aynı emissive tonunu alır
+  if (yuz3bTakim) toonlar.push(...yuz3bTakim.tintMalzemeler);
+
   // Dış grup: yön döndürmesi burada
   const dis = new THREE.Group();
   dis.add(ic);
@@ -638,6 +664,7 @@ window.bossCiz = async (ayar) => {
 
   for (const satir of satirlar) {
     sifirla();
+    if (yuz3bTakim) for (const [ad, g] of Object.entries(yuz3bTakim.gruplar)) g.visible = (ad === satir);
     // Yüz dokusu ve aktiflik
     for (const u of yuzUniformlar) {
       u.uYuzHarita.value = ifadeDokulari[satir];
@@ -669,6 +696,8 @@ window.bossCiz = async (ayar) => {
     kareler[satir] = liste;
   }
   sifirla();
+  // YUZ3B: takım çapa/boyut kutusuna girmesin (çapa 2B fırınla aynı kalır)
+  if (yuz3bTakim) for (const g of Object.values(yuz3bTakim.gruplar)) ic.remove(g);
 
   // Çapa ve boyut: yön 0, bekle satırında modelin ekran sınırları
   dis.rotation.y = 0;
@@ -733,7 +762,7 @@ window.bossCiz = async (ayar) => {
   return {
     kareler,
     satirlar,
-    yuz: { bulundu, gozSol, gozSag, agiz: agizVar },
+    yuz: { bulundu, gozSol, gozSag, agiz: agizVar, yuz3b: yuz3bDurum, yuz3bParca: yuz3bTakim ? yuz3bTakim.tani.parca : 0, yuz3bIskalanan: yuz3bTakim ? yuz3bTakim.tani.iskalanan : 0 },
     capaX, capaY, boy: boyPx, en, hucre,
     onizle,
     yuzOnizle,
@@ -757,7 +786,7 @@ let cikisKodu = 0;
 try {
   await p.goto(`http://127.0.0.1:${sunucu.address().port}/__boss.html`, { waitUntil: 'load' });
   await p.waitForFunction(() => window.bossHazir === true, null, { timeout: 30000 });
-  const ayar = { hucre: secenek.hucre, yukselim: secenek.yukselim, on: secenek.on, onizle: !!secenek.onizle, yuzonizle: !!secenek.yuzonizle };
+  const ayar = { hucre: secenek.hucre, yukselim: secenek.yukselim, on: secenek.on, onizle: !!secenek.onizle, yuzonizle: !!secenek.yuzonizle, yuz3b: secenek.yuz3b };
   const veri = await p.evaluate((a) => window.bossCiz(a), ayar);
 
   const coz = (d) => Buffer.from(d.replace(/^data:image\/png;base64,/, ''), 'base64');
@@ -794,6 +823,7 @@ try {
     onizleHedef: secenek.onizle ? path.resolve(secenek.onizle) : null,
     yuz: veri.yuz,
     kok: KOK,
+    cikis: secenek.cikis ? path.resolve(secenek.cikis) : null,
   };
   const girdiYol = path.join(gecici, 'girdi.json');
   fs.writeFileSync(girdiYol, JSON.stringify(girdi), 'utf-8');
@@ -803,7 +833,7 @@ try {
   if (yaz.status !== 0) cikisKodu = 1;
 
   // Konsol özeti
-  const webpYol = path.join(KOK, 'www', 'gorsel', `boss3d-${secenek.kod}.webp`);
+  const webpYol = path.join(secenek.cikis ? path.resolve(secenek.cikis) : path.join(KOK, 'www', 'gorsel'), `boss3d-${secenek.kod}.webp`);
   const kb = fs.existsSync(webpYol) ? (fs.statSync(webpYol).size / 1024).toFixed(1) : '?';
   console.log(`kod=${secenek.kod} hucre=${veri.hucre} sayfa=${veri.hucre * 8}x${veri.hucre * satirlar.length}`);
   console.log(`capaX=${veri.capaX.toFixed(2)} capaY=${veri.capaY.toFixed(2)} boy=${veri.boy.toFixed(2)} en=${veri.en.toFixed(2)}`);
@@ -812,6 +842,7 @@ try {
   const gd = y.gozSag.map((v) => v.toFixed(1)).join(',');
   console.log(`yuz=${y.bulundu ? 'bulundu' : 'VARSAYILAN'} gozSol=${gs} gozSag=${gd} agiz=${y.agiz ? 'evet' : 'hayir'}`);
   if (!y.bulundu) console.log('UYARI: göz bulunamadı, varsayılan yüz konumu');
+  if (secenek.yuz3b) console.log(`yuz3b=${y.yuz3b} parca=${y.yuz3bParca} iskalanan=${y.yuz3bIskalanan}`);
   console.log(`dosya=${webpYol} (${kb} KB)`);
 } catch (e) {
   console.error('HATA', e && e.message ? e.message : e);

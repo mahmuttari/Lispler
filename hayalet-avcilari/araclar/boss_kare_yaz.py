@@ -48,7 +48,13 @@ def main():
                 raise SystemExit('%s: %dx%d, beklenen %dx%d' % (yol, im.width, im.height, hucre, hucre))
             sayfa.alpha_composite(im, (sutun_i * hucre, satir_i * hucre))
 
-    webp_yol = os.path.join(gorsel, 'boss3d-%s.webp' % kod)
+    # YUZ3B: --cikis verildiyse webp o dizine yazılır, veri dosyalarına dokunulmaz (pilot / karşılaştırma)
+    cikis = girdi.get('cikis')
+    if cikis:
+        os.makedirs(cikis, exist_ok=True)
+        webp_yol = os.path.join(cikis, 'boss3d-%s.webp' % kod)
+    else:
+        webp_yol = os.path.join(gorsel, 'boss3d-%s.webp' % kod)
     sayfa.save(webp_yol, 'WEBP', quality=90, method=6)
 
     # Önizleme: gri zemin + hücre çizgileri
@@ -61,6 +67,11 @@ def main():
         for y in range(0, sayfa_h + 1, hucre):
             ciz.line([(0, y), (sayfa_w, y)], fill=(0x55, 0x55, 0x55, 255), width=1)
         zemin.save(onizle_hedef, 'PNG')
+
+    if cikis:
+        print('%s %.1f KB' % (webp_yol, os.path.getsize(webp_yol) / 1024.0))
+        print('cikis: veri dosyalari degismedi')
+        return
 
     # Veri dosyası
     veri_yol = os.path.join(araclar, 'boss3d-veri.json')

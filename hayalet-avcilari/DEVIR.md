@@ -1,5 +1,22 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 10 Aralık 2026 gece (yerel, 1. bilgisayar) — YUZ3B pilotu: boss yüz ifadeleri gerçek 3B parçalarla (yerel commit; yayın ve 52'ye yayma kullanıcıda)
+
+- Kullanıcı: "Pilot yap" (3B yüz ifadesi önerisine). Fırınlayıcıya isteğe bağlı `--yuz3b` eklendi; verilmezse çıktı bayt bayt aynı (klasik
+  bayraksız fırın `cmp` ile canlı sayfayla AYNI). Yeni `araclar/yuz3b.js`: önden bulunan göz noktalarından modele ışın atılır, yüzeye oturan
+  parçalar kurulur: emissive sarı göz kubbesi + turuncu kenar + parıltı + koyu kontur (GOZ_R = 0,37 d), öfkede ten renkli eğik göz kapağı
+  (acı/öfke emissive tonunu modelle birlikte alır), kaş/kapalı göz/ağız tüpleri (yüz koordinatında CatmullRom, ">" "<" köşeli), acıda
+  oyuk ağız (dudak halkası + koyu iç + pembe dil). İfade tablosu `IFADE_3B` 2B onaylı çizimlerden ölçüldü. Parçalar dünya koordinatında
+  kurulur; ifade grubu `ic`'in kurulum anı dönüşümünün tersini taşır (ic eğilse/dönse yüz yapışık). Takım çapa kutusuna girmesin diye satırlar
+  bitince çıkarılır (çapa 2B fırınla aynı). Göz bulunamayan boss (IT maskesi) 2B yüzde kalır (`yuz3b=yedek`; maskenin kabartması takımı bozuyordu).
+- `--cikis <dizin>`: webp o dizine, `boss3d-veri.json` / `boss-3d-veri.js` DEĞİŞMEZ (pilot). Pilot: klasik, KR (25°), IT, TR
+  scratchpad `yuz3b/yeni3b/`; montajlar `yuz3b/kiyas-3.png`, `yuz3b/yakin-3a.png` (kullanıcıya gönderildi). Düzeltme turları: göz 0,32 → 0,37,
+  dil büyütüldü/öne alındı, öfke kaşları kapağın altında kalıyordu (yalnız uçları nokta gibi) → kapağın üstüne alındı.
+- İş bölümü: tasarım + tümleştirme + denetim Claude; modül NVIDIA (nemotron; Claude düzeltmeleri: yerel uzay, CatmullRom örnekleme, ışıksız
+  kontur), fırın yaması NVIDIA (yarım geldi, uçları Claude), sınama ve montaj betiği EVREN; EVREN modül işi 27 dk'da boş döndü.
+- Sınamalar: `test/yuz3b.test.mjs` 25/25 (tarayıcısız; sahte küre kafa), bmd1 ve b3d2 geçti. www dosyaları ve veri dosyaları değişmedi.
+- Açık (kullanıcıda): 3B yüzü 51 boss'a yaymak (tek tek fırın ≈ 10 sn/boss, IT 2B kalır) ve web'e göndermek; beğenilmezse bayrak kapalı kalır.
+
 ## 10 Aralık 2026 öğleden sonra–akşam (yerel, 1. bilgisayar) — YEN1, KMR1, B3D1/BMD1/BSM1/BTR1, B3Y1, B3D2: yeni oyun modelleri, geri çekilen kamera, 52 boss'un hepsi 3B (web'de YAYINDA, `bc44820a`)
 
 - YAYIN (10 Aralık 21:04): kullanıcı: "Şu an biten hazır halini, uzak ekran görüntüsünü vesaire yeni karakter pozlarıyla beraber webde
@@ -46,7 +63,7 @@
   acı / öfke kareleri yan yana (scratchpad montajları), 52'sinde yüz ve ifadeler okunuyor.
 - Commit dışı (karar sahipte): ham boss GLB'leri `gorsel/hammeshy/boss-??.glb` (51 dosya, ≈ 620 MB), paftalar `gorsel/hammeshy/pafta/boss-??.png`
   (≈ 80 MB), Meshy girdileri `gorsel/meshy-girdi/boss-??/` (≈ 15 MB), POZ3 `-poz-15k.glb`leri. Klasik boss'un GLB/paftası B3D1'de depoya girmişti.
-- Açık: 3B yüz ifadesi pilotu; KMR1 S1–S4, S6; ham dosyalar depoya girsin mi;
+- Açık: 3B yüz ifadesi pilotu (YUZ3B, üstteki kayıt: pilot bitti); KMR1 S1–S4, S6; ham dosyalar depoya girsin mi;
   detay paneli pozlu olsun mu; EFR1; SRV oturumuna bayrak/Play talimatı yalnız kullanıcının onayıyla ("Play tüm işler bitince yayınlansın").
 
 ## 10 Aralık 2026 öğle (yerel, 1. bilgisayar) — POZ3: seçilen 18 avcı kartı ChatGPT paftası → Meshy pozlu modelle (yerel commit; web gönderimi kullanıcıda)

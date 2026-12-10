@@ -13,7 +13,7 @@ const sonuc = (ad, ok, ek) => {
 
 // three.js r170 (yerel kopya)
 const THREE = await import(pathToFileURL(path.join(KOK, 'www', 'lib', 'three.module.min.js')).href);
-const { yuz3bKur, yuzKoordinatPiksel, IFADE_3B } = await import(pathToFileURL(path.join(KOK, 'araclar', 'yuz3b.js')).href);
+const { yuz3bKur, yuzKoordinatPiksel, IFADE_3B, GOZ_R } = await import(pathToFileURL(path.join(KOK, 'araclar', 'yuz3b.js')).href);
 
 // --- Sahte kafa: ic grubu içinde küre ---
 const N = 512, yuzYari = 70, yMerkez = 60, zBas = 400;
@@ -334,6 +334,17 @@ let takimC = null;
   const iCikis = yaz.indexOf("print('cikis: veri dosyalari degismedi')");
   const iVeri = yaz.indexOf("veri_yol = os.path.join(araclar, 'boss3d-veri.json')");
   sonuc('m) --cikis veri dosyalarından önce döner', iCikis > 0 && iVeri > iCikis);
+}
+
+// --- n) toplu yayın ayarları: kontur göz boyuyla sınırlı, kenar ışımalı, kovalama kaşı göz kubbesinin dışında ---
+{
+  const kaynak = fs.readFileSync(path.join(KOK, 'araclar', 'yuz3b.js'), 'utf8');
+  sonuc('n) kontur kalınlığı göz boyuyla sınırlı', kaynak.includes('Math.min(itme * 0.6, R * 0.06)'));
+  sonuc('n) göz kenarı ışımalı', /color: 0xc2501a,\s*emissive: 0x8a3400/.test(kaynak));
+  const kov = IFADE_3B.kovala.filter((p) => p.tur === 'cizgi' && p.noktalar[0][1] > 0);
+  const uzak = (n) => Math.hypot(Math.abs(n[0]) - 0.5, n[1]);
+  const enYakin = Math.min(...kov.flatMap((p) => p.noktalar.map(uzak)));
+  sonuc('n) kovalama kaşları göz kubbesinin dışında', kov.length === 2 && enYakin > GOZ_R, 'kas=' + kov.length + ' enYakin=' + enYakin.toFixed(3) + ' GOZ_R=' + GOZ_R);
 }
 
 console.log(`yuz3b: ${gecen}/${gecen + basarisiz}`);

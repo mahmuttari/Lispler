@@ -12,8 +12,8 @@ export const IFADE_3B = {
     kovala: [
         { tur: 'goz', u: -0.5, v: 0 },
         { tur: 'goz', u: 0.5, v: 0 },
-        { tur: 'cizgi', noktalar: [[-0.74, 0.50], [-0.42, 0.34], [-0.14, 0.17]], k: 0.11 },
-        { tur: 'cizgi', noktalar: [[0.74, 0.50], [0.42, 0.34], [0.14, 0.17]], k: 0.11 },
+        { tur: 'cizgi', noktalar: [[-0.76, 0.58], [-0.44, 0.44], [-0.14, 0.26]], k: 0.11 }, // göz kubbesinin (GOZ_R) dışında
+        { tur: 'cizgi', noktalar: [[0.76, 0.58], [0.44, 0.44], [0.14, 0.26]], k: 0.11 },
         { tur: 'cizgi', noktalar: [[-0.20, -0.66], [0, -0.54], [0.20, -0.66]], k: 0.07 }
     ],
     kirp: [
@@ -153,6 +153,8 @@ export function yuz3bKur(THREE, b) {
         const halkGeo = new THREE.SphereGeometry(R * 1.13, 32, 16);
         const halkMat = new THREE.MeshToonMaterial({
             color: 0xc2501a,
+            emissive: 0x8a3400, // 2B çizimdeki turuncu ışıma: gölgede kahverengi halka gibi koyulaşmasın
+            emissiveIntensity: 1,
             gradientMap: gradyan
         });
         const halk = new THREE.Mesh(halkGeo, halkMat);
@@ -185,7 +187,8 @@ export function yuz3bKur(THREE, b) {
         for (let i = 0; i < posAttr.count; i++) {
             geciciVec3.fromBufferAttribute(posAttr, i);
             geciciVec3_2.fromBufferAttribute(normAttr, i);
-            geciciVec3.addScaledVector(geciciVec3_2, itme * 0.6);
+            // kontur kalınlığı göz boyuna bağlı (boss boyuna bağlı itme büyük şapkalı boss'larda gözlük gibi kalın halka çiziyordu)
+            geciciVec3.addScaledVector(geciciVec3_2, Math.min(itme * 0.6, R * 0.06));
             posAttr.setXYZ(i, geciciVec3.x, geciciVec3.y, geciciVec3.z);
         }
         konturGeo.computeVertexNormals();

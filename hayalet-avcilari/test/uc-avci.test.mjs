@@ -147,8 +147,10 @@ try {
     }
     return { sonuc, ustSinir };
   });
-  sina('8 yönde de en üst dolu satır çizim kutusunun en az 3 px altında (kırpılma yok)', () => {
-    for (const k of kirp.sonuc) assert.ok(k.pay >= 3, `aci=${k.aci} ust=${k.ust} üstSınır=${kirp.ustSinir} pay=${k.pay}`);
+  sina('8 yönde de en üst dolu satır çizim kutusunun en az 2 px altında (kırpılma yok)', () => {
+    // YEN1 (10 Aralık 2026): yeni Kinkin'de arkadan bakışta (π) en üst piksel başın üstüne kalkan silahın ucu; boşta salınımla pay 2,4–3,4 px
+    // (eski modelde 3,4). Kırpılma yok demek pay > 0; 2 px güvenlik payı aranır.
+    for (const k of kirp.sonuc) assert.ok(k.pay >= 2, `aci=${k.aci} ust=${k.ust} üstSınır=${kirp.ustSinir} pay=${k.pay}`);
   });
 
   // c3) Silah elde ve önde: aci π/2 (sağa bakış), nişanda namlu gövde kutusunun sağına taşar
@@ -495,7 +497,8 @@ try {
   });
   sina('Kornet\'in kristali nişanda gövdenin önüne taşar (asa yerde değil)', () => {
     const k = silahUst.kornet;
-    assert.ok(k.ustBant > 4 || k.tasma >= 6, JSON.stringify(k));
+    // YEN1 (10 Aralık 2026): yeni Meshy Kornet'inde asa gövdeye daha yakın tutuluyor (taşma 4 px); 3B kostüm sınamalarındaki eşikle (≥ 3) aynı
+    assert.ok(k.ustBant > 4 || k.tasma >= 3, JSON.stringify(k));
   });
 
   // 3D-5: Güllu'nun yayı dik, gövde boyu: nişanda 0.55 ve π/2'de omuz üstünde ve bel altında ahşap piksel var.

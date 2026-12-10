@@ -99,3 +99,15 @@ Kullanıcı seçim sayfasından (Artifact) 18 model seçti: Veryi, Marli (`mark`
 | sercin-poz | 15.000 | 0,79 MB | tüy + el açık |
 | sercin-2-poz | 15.000 | 0,84 MB | turuncu kedi kulaklı |
 | sercin-3-poz | 15.000 | 0,85 MB | sarı kedi kulaklı |
+
+## Oyun modellerinin yenilenmesi (YEN1, 10 Aralık 2026; TAMAM)
+
+Kullanıcı: "Oyundaki başlangıç default karakterleri de bunlarla değiştirelim. Oyundakiler de çok çirkin duruyor." ve "Hepsini yenileyelim karakterlerin. Seçmediklerim de dahil." 12 avcı × 3 kostüm = 36 oyun modeli (bot hariç) Meshy 7.5 Flagship ile A-pozda yeniden üretildi; Remesh 15K üçgen (0 kredi), Meshy insansı rig (ücretsiz), indirme glb + Mixamo + iki animasyon (Running, Walking) tek dosya. Ham dosyalar bu klasörde `<kod>.glb`, `<kod>-2.glb`, `<kod>-3.glb` adlarının üstüne yazıldı (eskileri git geçmişinde). Boy 1,90 m, 15.000–15.600 üçgen.
+
+İskelet denetimi (çekirdek kemikler Hips…Foot/ToeBase): 34 dosya tamam (fanatik-2'de yalnız Spine1 yok; çevirici onu gövdeye sayar, sorun değil). Kemik takımları modele göre değişir: 18–68 eklem, bazılarında Mixamo parmakları, bazılarında el/pelerin altında `Bone_0xx` ek kemikleri (çevirici `taninan_ata` ile en yakın tanınan ataya bağlar).
+
+Sonuç (10 Aralık 2026 akşam):
+- ponko-2: Meshy rigi ilk denemede kolları atlamıştı (LeftArm/ForeArm, RightArm/ForeArm yok); model yeniden üretilip riglendi, kollar tam.
+- silsen-2: Meshy riginin önizlemesi "skeletons do not both carry toe.L" hatasıyla açılmadı (iki deneme), indirme çıkmadı. Remeshli (rigsiz) model indirildi ve iskelet silsen-3'ten `araclar/blender/rig_aktar.py` ile aktarıldı (sınır kutusu boy oranı + taban hizası kendiliğinden; ortalama uzaklık 9 mm).
+- Çeviri: Blender 4.0.2 (`D:/dev/blender-indir/`, sahibin izniyle indirildi) ile `blender -b -P araclar/blender/meshy_cevir.py -- <kod>` → `www/model/avci-<kod>.glb` (30 parça, 0,9–1,1 MB); kartlar `node araclar/meshy_kare.mjs` (37 kart). `araclar/meshy_kare_yaz.py` artık LF yazıyor (`newline=''`; CRLF `liste.js`'i bozup msh5'i düşürüyordu).
+- Sınama: `test/yen1.test.mjs` 8/8 (36 model: 30 ağ adı, boyut, üçgen 8–22 bin, kolsuz model yok, boy oranı, ham dosyada mixamorig iskeleti, 36 kart); avci-glb, msh5, gorsel3d, karakter-ekrani, poz1–3 geçiyor. uc-avci'de iki sınır eşiği yeni modellere göre gerekçeyle ayarlandı (Kornet kartında asa taşması ≥ 3 px, Kinkin arkadan bakışta silah ucu payı ≥ 2 px); UC7b'nin iki başarım sınaması bu makinede HEAD'de de kalıyor (yeni modellerden değil).

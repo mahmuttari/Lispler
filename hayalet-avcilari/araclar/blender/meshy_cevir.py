@@ -44,7 +44,7 @@ AYAR_VARSAYILAN = dict(
     etek={},                # {('kol','dirsek'): birim}: eklem çifti etek uzaklığı (varsayılanı ETEK)
     kontur_kalin=0.7, kontur_oran=0.3,
 )
-AYAR = {'kinkin': dict()}
+AYAR = {'kinkin': dict(fazla_parmak=False)}   # YEN1 (10 Aralık 2026): yeni Meshy 7.5 modelinde 6. parmak yok
 # MSH2 (4 Aralık 2026): 12 karakterin elleri önce/sonra render'ıyla tek tek denetlendi; hiçbirinde fazla parmak YOK. Araç Kornet, bot ve
 # Beti'de başparmağı (en dışa çıkan parça) siliyordu; Güllü, Ponko, Rani, Silsen, Veryi'de görünmez kırıntı; Mark, Kenit, Fanatik, Serçin'de
 # parça bulamayıp duruyordu. Bu yüzden hepsinde kapalı (Kinkin'de gerçek 6. parmak vardı, onda açık kalır).
@@ -395,6 +395,25 @@ def pisir(ana):
 
 
 # ---------------------------------------------------------------- 4) parçalama
+def taninan_ata(arm, ad):
+    """Kemik adından (tür, yan, kemik_adı) döndür; tanınmazsa atalarda ara."""
+    tur, yan = yan_ve_tur(ad)
+    if tur is not None:
+        return tur, yan, ad
+    b = arm.data.bones.get(ad)
+    if b is None:
+        return None, 0, ad
+    p = b.parent
+    adim = 0
+    while p is not None and adim < 64:
+        t, y = yan_ve_tur(p.name)
+        if t is not None:
+            return t, y, p.name
+        p = p.parent
+        adim += 1
+    return None, 0, ad
+
+
 def kose_eklem_agirliklari(ana, arm):
     """köşe -> {eklem adı: ağırlık} (sözleşme eklemleri; Left = +X = Sag kemik başından doğrulanır)."""
     gn = {g.index: g.name for g in ana.vertex_groups}
@@ -403,14 +422,14 @@ def kose_eklem_agirliklari(ana, arm):
         yan_x[b.name] = b.head_local.x
     ek = {}
     for gi, ad in gn.items():
-        tur, yan = yan_ve_tur(ad)
+        tur, yan, kaynak = taninan_ata(arm, ad)
         if tur is None:
             ek[gi] = None
             continue
         if yan != 0:
-            x = yan_x.get(ad, 0.0)
+            x = yan_x.get(kaynak, 0.0)
             if abs(x) > 0.02 and (x > 0) != (yan > 0):
-                raise SystemExit(f'Mixamo yanı ile X işareti uyuşmuyor: {ad} x={x}')
+                raise SystemExit(f'Mixamo yanı ile X işareti uyuşmuyor: {kaynak} x={x}')
         ek[gi] = yan_ad(tur, yan)
     sonuc = []
     for v in ana.data.vertices:

@@ -35,6 +35,8 @@ def sutunlar(d):
 HAYVAN = ["timsah", "kedi", "kopek", "kus", "tava", "tak",  # gorsel/hammeshy/pafta/<kod>.png (TAV1: tava, ZTK1: boss giriş takı da aynı yoldan)
           "gul-poz", "gul-2-poz", "gul-3-poz"]  # POZ1: Güllu'nun yay tutan pozlu kart modeli (POZ-MODEL-ISTEM.md)
 HAYVAN += [f"{k}{n}-poz" for k in ("veryi", "mark", "kent", "rani", "silsen", "sercin") for n in ("", "-2", "-3")]  # POZ3: seçilen 18 kart modeli
+HAYVAN += [f"{k}-{n}" for k in ESLEME.values() if k != "bot" for n in (2, 3)]  # YEN1: kostüm 2-3 oyun modeli girdileri (pafta/<kod>-<n>.png)
+HAYVAN += [p.stem for p in sorted((KOK / "gorsel" / "hammeshy" / "pafta").glob("boss-*.png"))]  # BMD1: 52 boss modeli (BOSS-MODEL-ISTEM.md)
 BIRLESTIR = 90  # POZ1: aynı görünüşün parçaları (gövdeden boşlukla ayrı duran yay) bu kadar px'ten yakınsa birleşir; görünüşler arası boşluk daha geniş
 
 

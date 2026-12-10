@@ -36,7 +36,7 @@ def main():
         meta[model] = [ad] + [round(k[a], 2) for a in ('ayakX', 'altPx', 'izH', 'ox', 'oy', 'w', 'h', 'namluX', 'namluY')]
     yeni_liste = json.dumps(liste, ensure_ascii=False, indent=0, sort_keys=True).replace('\n', ' ')
     metin = metin[:m.start(1)] + yeni_liste + metin[m.end(1):]
-    open(liste_yol, 'w', encoding='utf-8').write(metin)
+    open(liste_yol, 'w', encoding='utf-8', newline='').write(metin)
     satirlar = ['// Üretilen dosya: araclar/meshy_kare.mjs (araclar/meshy_kare_yaz.py). Elle düzenleme.',
                 '// MSH5: avcıların durağan Meshy kareleri (3D çizilemezse drawCharacter bunu çizer). "<karakter>|<kostüm>" →',
                 '// [resim anahtarı, ayakX, altPx, izH, ox, oy, w, h, namluX, namluY] (piksel; bekleme duruşu, bakış 0,5, kırpılmış saydam kare; namlu: atış duruşunun',
@@ -46,7 +46,7 @@ def main():
     for i, (anahtar, model) in enumerate(ks):
         satirlar.append('  %s: %s%s' % (json.dumps(anahtar), json.dumps(meta[model]), ',' if i < len(ks) - 1 else ''))
     satirlar.append('};')
-    open(os.path.join(GORSEL, 'meshy-kare.js'), 'w', encoding='utf-8').write('\n'.join(satirlar) + '\n')
+    open(os.path.join(GORSEL, 'meshy-kare.js'), 'w', encoding='utf-8', newline='').write('\n'.join(satirlar) + '\n')
     print('%d kare, %d eşleme' % (len(meta), len(ks)))
 
 

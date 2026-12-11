@@ -215,17 +215,17 @@ try {
       if (e === null) return { yok: true };
       o.sapma.push(Math.abs(Math.atan2(Math.sin(e - a), Math.cos(e - a))));
     }
-    for (const d of [0, 40, 90, 140, 180, 270]) o.dir[d] = T.dirAl(d * Math.PI / 180);
+    for (const d of [0, 30, 90, 150, 180, 270]) o.dir[d] = T.dirAl(d * Math.PI / 180);
     return o;
   });
   await sina('(e1) ekran açısı → yer açısı → kamera izdüşümü yine aynı ekran açısını verir (sapma < 0,5°)', () => {
     assert.ok(kam && !kam.yok, '3D kamera yok');
-    assert.ok(Math.abs(kam.kisalma - 0.7348) < 0.001, kam.kisalma);
+    assert.ok(Math.abs(kam.kisalma - 0.8192) < 0.001, kam.kisalma); // KMR3: oyun kamerası 55° (sin 55°)
     const en = Math.max(...kam.sapma) * 180 / Math.PI;
     assert.ok(en < 0.5, `en büyük sapma ${en.toFixed(2)}°`);
   });
   await sina('(e2) yön seçimi: dik ve yatay yönler değişmez (0→0, 90→4, 180→8, 270→12); 40° çapraz kısalmış yere (1) düşer', () => {
-    assert.deepEqual(kam.dir, { 0: 0, 40: 1, 90: 4, 140: 7, 180: 8, 270: 12 });
+    assert.deepEqual(kam.dir, { 0: 0, 30: 1, 90: 4, 150: 7, 180: 8, 270: 12 }); // KMR3: 40°/140° 55°'de sınırda (1,53), 30°/150° kullanılır
   });
 
   await sina('sayfa hatası yok', () => { assert.deepEqual(hatalar, []); });

@@ -163,10 +163,33 @@ function karistir(a, b, t) {
 }
 function acik(h, t = 0.45) { return karistir(h, "#ffffff", t); }
 function koyu(h, t = 0.22) { return karistir(h, "#000000", t); }
+// KMR3: kartlar/önizleme eski 47,29°'de kalır; oyun kamerası 55°.
+const KART_ACI_DERECE = Math.atan2(110 - 45, 60) * 180 / Math.PI;
+const KAMERA_ACI_DERECE = 55;
+const KAMERA_BAKIS_Y = 45;
+const KAMERA_UZAKLIK = Math.hypot(110 - 45, 60);
+// KMR3: ?aci=47 → kart açısı (eski görünüm); oturumda bir kez okunur.
+const OYUN_ACI_DERECE = (() => {
+  try {
+    const p = new URLSearchParams(location.search);
+    return p.get("aci") === "47" ? KART_ACI_DERECE : KAMERA_ACI_DERECE;
+  } catch (e) { return KAMERA_ACI_DERECE; }
+})();
+window.KAMERA_ACI_DERECE = OYUN_ACI_DERECE;
+let _kameraAci = null;
+// KMR3: kamerayı verilen eğim açısına kur (aynı bakış noktası, aynı uzaklık).
+function kameraAci(derece) {
+  if (!kamera || _kameraAci === derece) return;
+  const e = derece * Math.PI / 180;
+  kamera.position.set(0, KAMERA_BAKIS_Y + KAMERA_UZAKLIK * Math.sin(e), KAMERA_UZAKLIK * Math.cos(e));
+  kamera.lookAt(0, KAMERA_BAKIS_Y, 0);
+  kamera.updateMatrixWorld();
+  _kameraAci = derece;
+}
 function kameraKur() {
   kamera = new THREE.OrthographicCamera(-52.5, 52.5, 52.5, -52.5, 0.1, 600);
-  kamera.position.set(0, 110, 60); // yaklaşık 47° yukarıdan, önden (+Z)
-  kamera.lookAt(0, 45, 0);
+  _kameraAci = null;
+  kameraAci(OYUN_ACI_DERECE);
   kamera.updateProjectionMatrix();
 }
 
@@ -1720,10 +1743,11 @@ function pisirmeOlc(ms) {
 let _hafif = false;
 let _hafifSeviye = 0;
 
-// DNG5: kamera yere ~47° eğik bakar: yerdeki Z (ekranda dikey) doğrultusu ekranda KAMERA_KISALMA (≈0,735) kadar kısalır, X kısalmaz.
+// KMR3: kamera yere OYUN_ACI_DERECE eğik bakar (55°'de ≈0,819; ?aci=47'de ≈0,735): yerdeki Z (ekranda dikey)
+// doğrultusu ekranda KAMERA_KISALMA kadar kısalır, X kısalmaz.
 // Oyunun açıları ekran açısıdır (atan2(dx, dy), ekran pikseli); 3D modelin dönüşü ise yerdeki açıdır. Ekranda (dx, dy) yönüne
-// bakan model yerde (dx, dy / KAMERA_KISALMA) yönüne dönmelidir; yoksa çaprazda (≈40°) ~9° sapar ve namlu hedefi ıskalar.
-const KAMERA_KISALMA = (110 - 45) / Math.hypot(110 - 45, 60); // kamera (0, 110, 60) → bakış (0, 45, 0): sin(eğim)
+// bakan model yerde (dx, dy / KAMERA_KISALMA) yönüne dönmelidir; yoksa çaprazda sapar ve namlu hedefi ıskalar.
+const KAMERA_KISALMA = Math.sin(OYUN_ACI_DERECE * Math.PI / 180); // sin(eğim)
 function ekranDunyaAci(aci) { return Math.atan2(Math.sin(aci), Math.cos(aci) / KAMERA_KISALMA); }
 
 // Ekran açısından (atan2(dx, dy)) en yakın pişmiş yön: pişirme yönü dir, yerde dirAci(dir) açısına döner
@@ -2545,6 +2569,9 @@ function ciz(ctx, o) {
   boyutAyarla(n);
   rig.kok.updateMatrixWorld(true);
   if (pozModel) pozModel.kok.updateMatrixWorld(true);
+  // KMR3: kart/önizleme eski 47,29°'de çizilir; sonra kamera oyun açısına döner.
+  kameraAci(KART_ACI_DERECE);
+  try {
   // Her parçanın kendi kutusunu kameraya yansıt: tüm modelin (saç, taç, silah) sınırı, kırpılmadan.
   kamera.zoom = 1;
   kamera.updateProjectionMatrix();
@@ -2584,6 +2611,7 @@ function ciz(ctx, o) {
   d.namluX0 = mx0; d.namluY0 = my0;
   d.sonKare = _kareSayac; d.sonAci = d.aci; d.sonDurum = durum; d.sonRender = simdi; d.sonModel = model;
   return true;
+  } finally { kameraAci(OYUN_ACI_DERECE); }
 }
 
 function ayaklar(kimlik) {
@@ -2778,6 +2806,9 @@ const api = {
     dirAl: (aci) => dirAl(aci),
     ekranDunyaAci: (aci) => ekranDunyaAci(aci),
     kisalma: () => KAMERA_KISALMA,
+    aci: () => OYUN_ACI_DERECE,
+    kartAci: () => KART_ACI_DERECE,
+    kameraAciSimdi: () => _kameraAci,
     yerdenEkranAci: (yerAci) => {
       if (!kamera) return null;
       kamera.updateMatrixWorld();

@@ -44,7 +44,7 @@ sonuc('b) boyut 150–450 KB', webp.length > 150e3 && webp.length < 450e3, Strin
 
 // c) veri
 const veri = JSON.parse(fs.readFileSync(path.join(KOK, 'araclar', 'boss3d-veri.json'), 'utf8')).IT;
-sonuc('c) IT çapa/boy/en aynı', veri && veri.capaX === 128 && veri.capaY === 187.3 && veri.boy === 195.9 && veri.en === 131.3 && veri.hucre === 256,
+sonuc('c) IT çapa/boy/en aynı', veri && veri.capaX === 128 && veri.capaY === 179.1 && veri.boy === 189.8 && veri.en === 133.6 /* KMR3 (11 Ara): 55° bakışla yeniden fırınlandı; 47,3°'de 187.3/195.9/131.3 idi */ && veri.hucre === 256,
   JSON.stringify(veri && { capaX: veri.capaX, capaY: veri.capaY, boy: veri.boy, en: veri.en }));
 sonuc('c) beş ifade satırı', veri && Array.isArray(veri.satir) && veri.satir.join(',') === 'bekle,kovala,kirp,aci,ofke');
 

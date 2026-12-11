@@ -1,6 +1,7 @@
 // BSM1 (10 Aralık 2026): boss atışlarının 3B sayfası (küre + meteor taşı); oyun www/boss-3d.js boss3dAtisCiz ile çizer.
 // Headless Chromium'da three.js ile iki 3B nesneyi YORDAMSAL (model dosyası yok) çizip tek sprite sayfasına fırınlar.
-// Kullanım: node araclar/boss_atis_kare.mjs [--hucre 128] [--onizle <png>]
+// Kullanım: node araclar/boss_atis_kare.mjs [--hucre 128] [--yukselim <derece>] [--onizle <png>]
+// KMR3: --yukselim verilmezse oyun kamerasının açısı (araclar/kamera_aci.mjs → www/uc-avci.js KAMERA_ACI_DERECE).
 // Çıktı: www/gorsel/boss3d-atis.webp (16×2 hücre, kalite 90, saydam zemin)
 // Playwright + Chromium + Pillow gerekir; ağ gerekmez.
 import http from 'node:http';
@@ -9,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { kameraAciDerece } from './kamera_aci.mjs'; // KMR3
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs').href);
@@ -16,15 +18,20 @@ const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png
 
 // ---- Komut satırı ----
 const arg = process.argv.slice(2);
-const secenek = { hucre: 128, onizle: null };
+const secenek = { hucre: 128, onizle: null, yukselim: null };
 for (let i = 0; i < arg.length; i++) {
   const a = arg[i];
   if (a === '--hucre') secenek.hucre = Number(arg[++i]);
   else if (a === '--onizle') secenek.onizle = arg[++i];
+  else if (a === '--yukselim') secenek.yukselim = Number(arg[++i]); // KMR3
   else { console.error('Bilinmeyen seçenek: ' + a); process.exit(1); }
 }
 if (!Number.isInteger(secenek.hucre) || secenek.hucre < 32 || secenek.hucre > 1024) {
   console.error('Geçersiz --hucre: ' + secenek.hucre); process.exit(1);
+}
+if (secenek.yukselim === null) secenek.yukselim = kameraAciDerece(); // KMR3: oyun kamerasıyla aynı açı
+if (!Number.isFinite(secenek.yukselim) || secenek.yukselim <= 0 || secenek.yukselim >= 90) {
+  console.error('Geçersiz --yukselim: ' + secenek.yukselim); process.exit(1);
 }
 
 // ---- Küçük sunucu: KOK'u sunar ----
@@ -242,7 +249,7 @@ window.atisCiz = async (ayar) => {
   const gradyan = gradyanYap();
   const konturMalzeme = new THREE.MeshBasicMaterial({ color: 0x1a1020, side: THREE.BackSide });
 
-  // Kamera: ortografik, 47.3° yükselim
+  // Kamera: ortografik, ayar.yukselim derece (KMR3: varsayılan oyun kamerası 55°)
   const e = THREE.MathUtils.degToRad(ayar.yukselim);
   const R = 8;
   const kamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, R * 4);
@@ -373,7 +380,7 @@ let cikisKodu = 0;
 try {
   await p.goto(`http://127.0.0.1:${sunucu.address().port}/__atis.html`, { waitUntil: 'load' });
   await p.waitForFunction(() => window.atisHazir === true, null, { timeout: 30000 });
-  const ayar = { hucre: secenek.hucre, yukselim: 47.3, onizle: !!secenek.onizle };
+  const ayar = { hucre: secenek.hucre, yukselim: secenek.yukselim, onizle: !!secenek.onizle };
   const veri = await p.evaluate((a) => window.atisCiz(a), ayar);
 
   const coz = (d) => Buffer.from(d.replace(/^data:image\/png;base64,/, ''), 'base64');

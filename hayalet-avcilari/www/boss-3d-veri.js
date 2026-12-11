@@ -1,10 +1,10 @@
 // Hayalet Avcıları BMD1: boss 3B sayfa verisi (araclar/boss_kare.mjs üretir; elle düzenleme)
 window.BOSS3D = {
   "AF": {
-    "boy": 190.2,
+    "boy": 183.5,
     "capaX": 128,
-    "capaY": 186.4,
-    "en": 140.1,
+    "capaY": 178.1,
+    "en": 142.3,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -14,7 +14,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -29,10 +29,10 @@ window.BOSS3D = {
     }
   },
   "AO": {
-    "boy": 193.7,
+    "boy": 187.2,
     "capaX": 128,
-    "capaY": 188.7,
-    "en": 132.7,
+    "capaY": 180.4,
+    "en": 135.5,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -42,7 +42,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -57,10 +57,10 @@ window.BOSS3D = {
     }
   },
   "AR": {
-    "boy": 195.1,
+    "boy": 188.7,
     "capaX": 128,
-    "capaY": 188.6,
-    "en": 130.9,
+    "capaY": 180.4,
+    "en": 133.6,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -70,7 +70,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -85,10 +85,10 @@ window.BOSS3D = {
     }
   },
   "BD": {
-    "boy": 192.9,
+    "boy": 186.5,
     "capaX": 128,
-    "capaY": 185.7,
-    "en": 137.2,
+    "capaY": 177.5,
+    "en": 139.1,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -98,7 +98,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -141,10 +141,10 @@ window.BOSS3D = {
     }
   },
   "CA": {
-    "boy": 189.8,
+    "boy": 182.7,
     "capaX": 128,
-    "capaY": 188.1,
-    "en": 138.7,
+    "capaY": 179.8,
+    "en": 141.4,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -154,7 +154,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -169,10 +169,10 @@ window.BOSS3D = {
     }
   },
   "CD": {
-    "boy": 194.1,
+    "boy": 187.7,
     "capaX": 128,
-    "capaY": 187.2,
-    "en": 133.9,
+    "capaY": 178.9,
+    "en": 136.3,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -182,7 +182,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -197,10 +197,10 @@ window.BOSS3D = {
     }
   },
   "CI": {
-    "boy": 194.5,
+    "boy": 188.3,
     "capaX": 128,
-    "capaY": 186.5,
-    "en": 134.1,
+    "capaY": 178.3,
+    "en": 136.3,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -210,7 +210,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -225,10 +225,10 @@ window.BOSS3D = {
     }
   },
   "CN": {
-    "boy": 183.7,
+    "boy": 176.4,
     "capaX": 128,
-    "capaY": 184.7,
-    "en": 150.9,
+    "capaY": 176.5,
+    "en": 152.6,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -238,7 +238,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -281,10 +281,10 @@ window.BOSS3D = {
     }
   },
   "DE": {
-    "boy": 191.4,
+    "boy": 184.5,
     "capaX": 128,
-    "capaY": 189.0,
-    "en": 135.5,
+    "capaY": 180.7,
+    "en": 138.5,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -294,7 +294,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -309,10 +309,10 @@ window.BOSS3D = {
     }
   },
   "DZ": {
-    "boy": 186.2,
+    "boy": 179.2,
     "capaX": 128,
-    "capaY": 184.5,
-    "en": 147.7,
+    "capaY": 176.3,
+    "en": 149.3,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -322,7 +322,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -337,10 +337,10 @@ window.BOSS3D = {
     }
   },
   "EG": {
-    "boy": 193.0,
+    "boy": 186.1,
     "capaX": 128,
-    "capaY": 190.0,
-    "en": 132.3,
+    "capaY": 181.7,
+    "en": 135.5,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -350,7 +350,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -365,10 +365,10 @@ window.BOSS3D = {
     }
   },
   "ES": {
-    "boy": 196.5,
+    "boy": 190.4,
     "capaX": 128,
-    "capaY": 187.8,
-    "en": 129.8,
+    "capaY": 179.6,
+    "en": 132.3,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -378,7 +378,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -393,10 +393,10 @@ window.BOSS3D = {
     }
   },
   "ET": {
-    "boy": 191.8,
+    "boy": 185.4,
     "capaX": 128,
-    "capaY": 185.4,
-    "en": 139.0,
+    "capaY": 177.2,
+    "en": 140.9,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -406,7 +406,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -421,10 +421,10 @@ window.BOSS3D = {
     }
   },
   "FR": {
-    "boy": 190.2,
+    "boy": 183.5,
     "capaX": 128,
-    "capaY": 186.0,
-    "en": 140.5,
+    "capaY": 177.8,
+    "en": 142.6,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -434,7 +434,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -449,10 +449,10 @@ window.BOSS3D = {
     }
   },
   "GB": {
-    "boy": 194.6,
+    "boy": 188.2,
     "capaX": 128,
-    "capaY": 188.5,
-    "en": 131.7,
+    "capaY": 180.3,
+    "en": 134.4,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -462,7 +462,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -477,10 +477,10 @@ window.BOSS3D = {
     }
   },
   "GH": {
-    "boy": 185.1,
+    "boy": 177.9,
     "capaX": 128,
-    "capaY": 184.8,
-    "en": 148.9,
+    "capaY": 176.6,
+    "en": 150.6,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -490,7 +490,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -505,10 +505,10 @@ window.BOSS3D = {
     }
   },
   "ID": {
-    "boy": 192.3,
+    "boy": 185.1,
     "capaX": 128,
-    "capaY": 191.9,
-    "en": 131.1,
+    "capaY": 183.5,
+    "en": 134.8,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -518,7 +518,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -533,10 +533,10 @@ window.BOSS3D = {
     }
   },
   "IN": {
-    "boy": 189.2,
+    "boy": 182.3,
     "capaX": 128,
-    "capaY": 186.2,
-    "en": 141.6,
+    "capaY": 178.0,
+    "en": 143.8,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -546,7 +546,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -561,10 +561,10 @@ window.BOSS3D = {
     }
   },
   "IQ": {
-    "boy": 193.3,
+    "boy": 186.9,
     "capaX": 128,
-    "capaY": 186.8,
-    "en": 135.5,
+    "capaY": 178.5,
+    "en": 137.7,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -574,7 +574,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -589,10 +589,10 @@ window.BOSS3D = {
     }
   },
   "IR": {
-    "boy": 193.9,
+    "boy": 187.2,
     "capaX": 128,
-    "capaY": 190.1,
-    "en": 130.9,
+    "capaY": 181.8,
+    "en": 134.1,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -602,7 +602,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -617,10 +617,10 @@ window.BOSS3D = {
     }
   },
   "IT": {
-    "boy": 195.9,
+    "boy": 189.8,
     "capaX": 128,
-    "capaY": 187.3,
-    "en": 131.3,
+    "capaY": 179.1,
+    "en": 133.6,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -630,25 +630,25 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
-      "bulundu": false,
+      "bulundu": true,
       "gozSag": [
-        314.1,
-        231.6
+        278.0,
+        202.0
       ],
       "gozSol": [
-        196.9,
-        231.6
+        210.0,
+        202.0
       ]
     }
   },
   "JP": {
-    "boy": 183.9,
+    "boy": 176.0,
     "capaX": 128,
-    "capaY": 188.1,
-    "en": 146.8,
+    "capaY": 179.8,
+    "en": 149.7,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -658,7 +658,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -673,10 +673,10 @@ window.BOSS3D = {
     }
   },
   "KE": {
-    "boy": 189.3,
+    "boy": 182.7,
     "capaX": 128,
-    "capaY": 184.1,
-    "en": 143.8,
+    "capaY": 176.0,
+    "en": 145.3,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -686,7 +686,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -729,10 +729,10 @@ window.BOSS3D = {
     }
   },
   "MA": {
-    "boy": 198.2,
+    "boy": 192.6,
     "capaX": 128,
-    "capaY": 185.7,
-    "en": 130.0,
+    "capaY": 177.5,
+    "en": 131.8,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -742,7 +742,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -757,10 +757,10 @@ window.BOSS3D = {
     }
   },
   "MG": {
-    "boy": 194.1,
+    "boy": 187.8,
     "capaX": 128,
-    "capaY": 186.6,
-    "en": 134.7,
+    "capaY": 178.3,
+    "en": 136.8,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -770,7 +770,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -785,10 +785,10 @@ window.BOSS3D = {
     }
   },
   "MM": {
-    "boy": 195.3,
+    "boy": 189.0,
     "capaX": 128,
-    "capaY": 187.9,
-    "en": 131.5,
+    "capaY": 179.6,
+    "en": 134.0,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -798,7 +798,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": false,
       "bulundu": true,
@@ -841,10 +841,10 @@ window.BOSS3D = {
     }
   },
   "MY": {
-    "boy": 194.9,
+    "boy": 188.0,
     "capaX": 128,
-    "capaY": 192.2,
-    "en": 127.2,
+    "capaY": 183.9,
+    "en": 130.9,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -854,7 +854,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -869,10 +869,10 @@ window.BOSS3D = {
     }
   },
   "MZ": {
-    "boy": 193.5,
+    "boy": 187.0,
     "capaX": 128,
-    "capaY": 187.9,
-    "en": 133.9,
+    "capaY": 179.7,
+    "en": 136.5,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -882,7 +882,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -897,10 +897,10 @@ window.BOSS3D = {
     }
   },
   "NG": {
-    "boy": 189.2,
+    "boy": 182.4,
     "capaX": 128,
-    "capaY": 185.7,
-    "en": 142.2,
+    "capaY": 177.5,
+    "en": 144.2,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -910,7 +910,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -925,10 +925,10 @@ window.BOSS3D = {
     }
   },
   "PE": {
-    "boy": 195.9,
+    "boy": 189.7,
     "capaX": 128,
-    "capaY": 187.9,
-    "en": 130.7,
+    "capaY": 179.6,
+    "en": 133.1,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -938,7 +938,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -981,10 +981,10 @@ window.BOSS3D = {
     }
   },
   "PK": {
-    "boy": 194.2,
+    "boy": 187.7,
     "capaX": 128,
-    "capaY": 188.1,
-    "en": 132.8,
+    "capaY": 179.8,
+    "en": 135.4,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -994,7 +994,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1009,10 +1009,10 @@ window.BOSS3D = {
     }
   },
   "PL": {
-    "boy": 193.0,
+    "boy": 186.4,
     "capaX": 128,
-    "capaY": 187.5,
-    "en": 135.1,
+    "capaY": 179.2,
+    "en": 137.5,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1022,7 +1022,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1037,10 +1037,10 @@ window.BOSS3D = {
     }
   },
   "PS": {
-    "boy": 190.7,
+    "boy": 184.4,
     "capaX": 128,
-    "capaY": 183.0,
-    "en": 143.4,
+    "capaY": 174.8,
+    "en": 144.5,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1050,7 +1050,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1065,10 +1065,10 @@ window.BOSS3D = {
     }
   },
   "RU": {
-    "boy": 198.0,
+    "boy": 191.6,
     "capaX": 128,
-    "capaY": 192.5,
-    "en": 122.6,
+    "capaY": 184.2,
+    "en": 126.3,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1078,7 +1078,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1093,10 +1093,10 @@ window.BOSS3D = {
     }
   },
   "SA": {
-    "boy": 192.6,
+    "boy": 186.0,
     "capaX": 128,
-    "capaY": 187.3,
-    "en": 135.9,
+    "capaY": 179.0,
+    "en": 138.3,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1106,7 +1106,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1121,10 +1121,10 @@ window.BOSS3D = {
     }
   },
   "SD": {
-    "boy": 193.7,
+    "boy": 187.5,
     "capaX": 128,
-    "capaY": 185.0,
-    "en": 137.0,
+    "capaY": 176.8,
+    "en": 138.7,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1134,7 +1134,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1149,10 +1149,10 @@ window.BOSS3D = {
     }
   },
   "TH": {
-    "boy": 193.5,
+    "boy": 186.7,
     "capaX": 128,
-    "capaY": 189.7,
-    "en": 132.0,
+    "capaY": 181.4,
+    "en": 135.0,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1162,7 +1162,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1177,10 +1177,10 @@ window.BOSS3D = {
     }
   },
   "TR": {
-    "boy": 193.2,
+    "boy": 186.5,
     "capaX": 128,
-    "capaY": 188.9,
-    "en": 133.3,
+    "capaY": 180.6,
+    "en": 136.1,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1190,7 +1190,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1205,10 +1205,10 @@ window.BOSS3D = {
     }
   },
   "TZ": {
-    "boy": 192.4,
+    "boy": 185.9,
     "capaX": 128,
-    "capaY": 186.8,
-    "en": 136.6,
+    "capaY": 178.6,
+    "en": 138.8,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1218,7 +1218,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1233,10 +1233,10 @@ window.BOSS3D = {
     }
   },
   "UA": {
-    "boy": 187.5,
+    "boy": 180.0,
     "capaX": 128,
-    "capaY": 188.5,
-    "en": 141.5,
+    "capaY": 180.2,
+    "en": 144.4,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1246,7 +1246,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1261,10 +1261,10 @@ window.BOSS3D = {
     }
   },
   "UG": {
-    "boy": 194.8,
+    "boy": 188.9,
     "capaX": 128,
-    "capaY": 184.1,
-    "en": 136.5,
+    "capaY": 175.9,
+    "en": 137.9,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1274,7 +1274,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1317,10 +1317,10 @@ window.BOSS3D = {
     }
   },
   "UZ": {
-    "boy": 194.3,
+    "boy": 188.1,
     "capaX": 128,
-    "capaY": 186.0,
-    "en": 135.0,
+    "capaY": 177.7,
+    "en": 137.0,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1330,7 +1330,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1373,10 +1373,10 @@ window.BOSS3D = {
     }
   },
   "YE": {
-    "boy": 195.8,
+    "boy": 189.4,
     "capaX": 128,
-    "capaY": 189.5,
-    "en": 129.1,
+    "capaY": 181.2,
+    "en": 132.0,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1386,7 +1386,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1401,10 +1401,10 @@ window.BOSS3D = {
     }
   },
   "ZA": {
-    "boy": 193.0,
+    "boy": 186.6,
     "capaX": 128,
-    "capaY": 186.3,
-    "en": 136.4,
+    "capaY": 178.1,
+    "en": 138.5,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1414,7 +1414,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,
@@ -1429,10 +1429,10 @@ window.BOSS3D = {
     }
   },
   "klasik": {
-    "boy": 202.4,
+    "boy": 197.3,
     "capaX": 128,
-    "capaY": 186.6,
-    "en": 123.3,
+    "capaY": 178.3,
+    "en": 125.2,
     "hucre": 256,
     "satir": [
       "bekle",
@@ -1442,7 +1442,7 @@ window.BOSS3D = {
       "ofke"
     ],
     "yon": 8,
-    "yukselim": 47.3,
+    "yukselim": 55,
     "yuz": {
       "agiz": true,
       "bulundu": true,

@@ -9,6 +9,9 @@ const TUVAL = 384;     // gizli tuval kenarı (px). ARC2: ayrıntılı model; ek
 // PALET_CEVRE / TIRNAK_SAY (araclar/blender/arac_tank.py ARC4: 2·37 + 2π·7,9, 20 tırnak); evre başına aralığın 1/3'ü kayar.
 const PALET_KAT = (3.4 / 1.3) / ((2 * 37 + 2 * Math.PI * 7.9) / 20 / 3);
 const KAM_Y = 18;      // kameranın baktığı yükseklik (ARC4: model uzun, namlu ve kubbe dengelensin)
+// KMR3: araç kamera eğimi (rad); eski açı ARAC_E0 çizim kayması ölçeği için.
+let ARAC_E = Math.atan2(100 - KAM_Y, 72);
+const ARAC_E0 = Math.atan2(100 - KAM_Y, 72);
 const YARI = 50;       // ortografik kamera yarı genişliği (model birimi): gövde dönerken 64 uzunluk sığar
 let renderer = null, sahne = null, kamera = null, tuval = null;
 // ARC6: tür başına bir model (arac-<kod>.glb): { kok, dugum, hazir, yukleniyor, hata }. Aynı sahnede durur, çizerken yalnız çizilen görünür.
@@ -53,7 +56,10 @@ function kur() {
   gunes.position.set(-80, 140, -40); // sol üstten yumuşak (ekranda sol üst)
   sahne.add(gunes);
   kamera = new THREE.OrthographicCamera(-YARI, YARI, YARI, -YARI, 0.1, 600);
-  kamera.position.set(0, 100, 72); // yaklaşık 54° yukarıdan, önden
+  // KMR3: eğim oyun kamerasıyla aynı (varsayılan 55°); uzaklık eski (0,100,72) korunur.
+  const R = Math.hypot(100 - KAM_Y, 72);
+  ARAC_E = (window.KAMERA_ACI_DERECE || 55) * Math.PI / 180;
+  kamera.position.set(0, KAM_Y + R * Math.sin(ARAC_E), R * Math.cos(ARAC_E));
   kamera.lookAt(0, KAM_Y, 0);
   kamera.updateProjectionMatrix();
   renderer.render(sahne, kamera);
@@ -182,10 +188,10 @@ function ciz(ctx, cx, cy, olcek, d, kod) {
     modelGoster(kod);
     uygula(Object.assign(_durum, { adimFaz: 0, adimK: null, adimGen: 0, adimKaldir: null, yumrukT: 0, pervaneA: 0, etekFaz: 0, hiz: 0, sil: true }, d), M);
     renderer.render(sahne, kamera);
-    // Kamera 53° eğik: yer derinliği 0,8 ile kısalır; dikeyde 1,25 gererek oyunun üstten (düzgün oranlı) yer düzlemine oturtulur.
-    // Kök (model başlangıcı, yer) tuval merkezinin KAM_Y birim altındadır (kamera lookAt y=KAM_Y): KAM_Y × 0,6 birim aşağıda görünür.
+    // KMR3: kamera ARAC_E eğik; dikeyde 1,25 germe oyunun üstten (düzgün oranlı) yer düzlemine oturtur.
+    // Kök (model başlangıcı, yer) tuval merkezinin KAM_Y birim altındadır (kamera lookAt y=KAM_Y): kayma cos(e) ile ölçeklenir.
     const kenar = 2 * YARI * olcek, yuks = kenar * 1.25;
-    ctx.drawImage(tuval, cx - kenar / 2, cy - yuks / 2 - KAM_Y * 0.6 * 1.25 * olcek, kenar, yuks);
+    ctx.drawImage(tuval, cx - kenar / 2, cy - yuks / 2 - KAM_Y * 0.6 * Math.cos(ARAC_E) / Math.cos(ARAC_E0) * 1.25 * olcek, kenar, yuks);
     return true;
   } catch (_) { M.hata = true; if (kod === 'tank') hata = true; return false; }
 }

@@ -4,11 +4,12 @@
 // Bu bir MODELİN render'ıdır; kodla şekil çizilmez. Yüz ifadeleri 2B onaylı resimlerden (saydam PNG
 // çıkartmalar) gelir ve shader içinde modelin yüzüne ÖNDEN düzlemsel izdüşümle yansıtılır; modelin
 // kendi boyalı yüzü önce tenle örtülür. Böylece ifade her yönde perspektifle döner, arkadan görünmez.
-// Kullanım: node araclar/boss_kare.mjs <glb> --kod <kod> [--yukselim 47.3] [--hucre 256] [--onizle <png>] [--yuzonizle <png>]
+// Kullanım: node araclar/boss_kare.mjs <glb> --kod <kod> [--yukselim <derece>] [--hucre 256] [--onizle <png>] [--yuzonizle <png>]
 //   <kod>: "klasik" ya da iki harfli ülke kodu (büyük harf, ör. TR)
 // Çıktı: www/gorsel/boss3d-<kod>.webp (8×5 hücre, kalite 90, saydam zemin)
 //        araclar/boss3d-veri.json (tüm kodlar) ve www/boss-3d-veri.js (window.BOSS3D)
 // Playwright + Chromium + Pillow gerekir; ağ gerekmez.
+import { kameraAciDerece } from './kamera_aci.mjs'; // KMR3
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -23,11 +24,11 @@ const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/glt
 // ---- Komut satırı ----
 const arg = process.argv.slice(2);
 if (arg.length < 1) {
-  console.error('Kullanım: node araclar/boss_kare.mjs <glb> --kod <kod> [--yukselim 47.3] [--hucre 256] [--onizle <png>] [--yuzonizle <png>] [--yuz3b] [--cikis <dizin>] [--goz x1,y1,x2,y2]');
+  console.error('Kullanım: node araclar/boss_kare.mjs <glb> --kod <kod> [--yukselim <derece; varsayılan oyun kamerası>] [--hucre 256] [--onizle <png>] [--yuzonizle <png>] [--yuz3b] [--cikis <dizin>] [--goz x1,y1,x2,y2]');
   process.exit(1);
 }
 const glbGirdi = arg[0];
-const secenek = { kod: null, yukselim: 47.3, hucre: 256, onizle: null, yuzonizle: null, on: '+z', yuz3b: false, cikis: null, goz: null };
+const secenek = { kod: null, yukselim: kameraAciDerece(), /* KMR3: oyun kamerasıyla aynı açı (araclar/kamera_aci.mjs) */ hucre: 256, onizle: null, yuzonizle: null, on: '+z', yuz3b: false, cikis: null, goz: null };
 for (let i = 1; i < arg.length; i++) {
   const a = arg[i];
   if (a === '--kod') secenek.kod = arg[++i];

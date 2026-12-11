@@ -55,10 +55,10 @@ const satirSorun = beklenen.filter((k) => B[k] && (B[k].yon !== 8 ||
   JSON.stringify(B[k].satir) !== JSON.stringify(['bekle', 'kovala', 'kirp', 'aci', 'ofke'])));
 sonuc('e) 8 yön × 5 ifade', satirSorun.length === 0, satirSorun.join(','));
 
-// f) geniş şapkalılar 25°, öteki hepsi 47,3°
+// f) geniş şapkalılar 25°, öteki hepsi 55° (KMR3: oyun kamerasıyla aynı; şapkalılarda 55° yüzü örter)
 const GENIS_SAPKA = new Set(['BR', 'CO', 'KR', 'MX', 'PH', 'US', 'VN']);
-const aciSorun = beklenen.filter((k) => B[k] && Math.abs(B[k].yukselim - (GENIS_SAPKA.has(k) ? 25 : 47.3)) > 0.01);
-sonuc('f) yükselim (geniş şapka 25°, öteki 47,3°)', aciSorun.length === 0, aciSorun.map((k) => `${k}:${B[k].yukselim}`).join(' '));
+const aciSorun = beklenen.filter((k) => B[k] && Math.abs(B[k].yukselim - (GENIS_SAPKA.has(k) ? 25 : 55)) > 0.01);
+sonuc('f) yükselim (geniş şapka 25°, öteki 55°)', aciSorun.length === 0, aciSorun.map((k) => `${k}:${B[k].yukselim}`).join(' '));
 
 console.log(`b3d2: ${gecen}/${gecen + basarisiz}`);
 if (basarisiz) process.exit(1);

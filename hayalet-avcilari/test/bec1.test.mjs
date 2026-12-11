@@ -154,7 +154,7 @@ try {
   await sina('(a8) klavye: 1 tuşu basılı + fare imleci = nişan; bırakınca atılır; kısa basış otomatik; Esc iptal', async () => {
     const d = await dugme('bomba'); await dinle();
     await p.evaluate(() => { game.effects = []; game.ghosts = []; });
-    const vs = await p.evaluate(() => ({ vs: game.viewScale || 1, cx: game.camera.x, cy: game.camera.y, px: game.player.x, py: game.player.y }));
+    const vs = await p.evaluate(() => (kameraAniKonumla(), { vs: game.viewScale || 1, cx: game.camera.x, cy: game.camera.y, px: game.player.x, py: game.player.y })); // KMR1: dünya kısa kalınca kamera ortalanırken kayar; ölçümden önce oturtulur
     const hx = (vs.px - vs.cx + 150) * vs.vs, hy = (vs.py - vs.cy + 40) * vs.vs;
     await p.mouse.move(hx, hy);
     await p.keyboard.down('1'); await p.waitForTimeout(260); await p.keyboard.up('1');

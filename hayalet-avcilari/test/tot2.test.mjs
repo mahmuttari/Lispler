@@ -241,14 +241,14 @@ try {
   sina('7) başka pointerId\'nin hareket/bırakma olayları sürüklemeyi etkilemez', () => { assert.equal(baskaId.hâlâ, true); assert.equal(baskaId.T, true); });
 
   // ---------------- 8) fareyle çalışır (gerçek fare olayları) ----------------
-  const dg = await p.evaluate(() => { const P = __sahne(); const c = __merkez(document.getElementById('totem-simsek')); return { c, hx: P.x + 110 - game.camera.x, hy: P.y - 120 - game.camera.y, px: P.x, py: P.y, cam: { x: game.camera.x, y: game.camera.y } }; });
+  const dg = await p.evaluate(() => { const P = __sahne(); const c = __merkez(document.getElementById('totem-simsek')); const vs = game.viewScale || 1; return { c, vs, hx: (P.x + 110 - game.camera.x) * vs, hy: (P.y - 120 - game.camera.y) * vs, px: P.x, py: P.y, cam: { x: game.camera.x, y: game.camera.y } }; });
   await p.mouse.move(dg.c.x, dg.c.y); await p.mouse.down(); await p.mouse.move(dg.c.x - 30, dg.c.y - 60, { steps: 3 }); await p.mouse.move(dg.hx, dg.hy, { steps: 4 });
   const fareOn = await p.evaluate(() => totemOnizBilgi());
   await p.mouse.up();
   const fare = await p.evaluate(() => { const T = totemDurum().t.simsek; return T && { x: T.x, y: T.y }; });
   sina('8) fareyle sürükle: ofsetsiz, imlecin altındaki noktaya dikilir', () => {
     assert.ok(fareOn && fareOn.tur === 'simsek'); assert.ok(fare);
-    assert.ok(Math.abs(fare.x - (dg.hx + dg.cam.x)) <= 16 && Math.abs(fare.y - (dg.hy + dg.cam.y)) <= 16, JSON.stringify([fare, dg]));
+    assert.ok(Math.abs(fare.x - (dg.hx / dg.vs + dg.cam.x)) <= 16 && Math.abs(fare.y - (dg.hy / dg.vs + dg.cam.y)) <= 16 /* KMR1: imleç ekran pikseli = dünya × viewScale */, JSON.stringify([fare, dg]));
   });
   const fareTik = await p.evaluate(() => { __sahne(); const c = __merkez(document.getElementById('totem-kalkan')); return c; });
   await p.mouse.click(fareTik.x, fareTik.y);

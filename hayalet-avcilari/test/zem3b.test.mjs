@@ -209,7 +209,7 @@ try {
   const vinyetPiksel = await p.evaluate(async () => {
     __kur(1);
     game.paused = false; game.menude = false; game._turGeciste = false; game.player.dead = false;
-    const W = game.W, H = game.H;
+    const W = Math.floor(game.W), H = Math.floor(game.H); // KMR1: viewScale ≠ 1 iken görüş ondalıklıdır; piksel dizinleri tamsayı olmalı
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
     for (let i = 0; i < 20; i++) { await new Promise((r) => setTimeout(r, 20)); isikHalkasiCiz(c, W / 2, H / 2); }

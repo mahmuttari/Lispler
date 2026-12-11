@@ -29,7 +29,7 @@ const sunucu = http.createServer((q, r) => {
   if (!f.startsWith(WWW) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TUR[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0);
-const adres = `http://127.0.0.1:${sunucu.address().port}/index.html`;
+const adres = `http://127.0.0.1:${sunucu.address().port}/index.html?sunucu=0`; // BAY1: sunucu kipi varsayılan açık; bu sınama istemci tarafı ağ yumuşatmasını (eski yol) ölçer
 const sonuclar = [];
 function sina(ad, fn) {
   try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); }

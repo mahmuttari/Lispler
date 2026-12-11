@@ -78,8 +78,9 @@ try {
   const klasik = await gez(null, [1200, 3200, 5000, 6500, 3200, 500]);
   console.log(JSON.stringify(klasik.map((k) => ({ x: k.x, parca: k.parca, MB: +(k.bayt / MB).toFixed(1), toplam: +(k.toplam / MB).toFixed(1), atilan: k.atilan }))));
   for (const k of klasik) {
-    sina(`klasik x=${k.x}: zemin parçası ≤ 12 adet / 51 MB (${k.parca} adet, ${(k.bayt / MB).toFixed(1)} MB; önceden 28 adet, 112 MB'a çıkıyordu)`, () => {
-      assert.ok(k.parca >= 1, 'hiç parça kurulmadı'); assert.ok(k.parca <= 12, `${k.parca} parça`); assert.ok(k.bayt <= 51 * MB, `${(k.bayt / MB).toFixed(1)} MB`);
+    // KMR1/KMR2: görüş 1050 birime açıldı: telefonda halka 12 → en çok 14 parça (+%10 bellek), bütçeler buna göre
+    sina(`klasik x=${k.x}: zemin parçası ≤ 14 adet / 57 MB (${k.parca} adet, ${(k.bayt / MB).toFixed(1)} MB; önceden 28 adet, 112 MB'a çıkıyordu)`, () => {
+      assert.ok(k.parca >= 1, 'hiç parça kurulmadı'); assert.ok(k.parca <= 14, `${k.parca} parça`); assert.ok(k.bayt <= 57 * MB, `${(k.bayt / MB).toFixed(1)} MB`);
     });
     sina(`klasik x=${k.x}: önbellekte görünüm halkası dışı ya da eski ölçekte parça yok`, () => {
       assert.deepEqual(k.dis, []); assert.deepEqual(k.eskiOlcek, []);
@@ -87,7 +88,7 @@ try {
     sina(`klasik x=${k.x}: görünür parçalar (geri dönüşte de) yeniden kurulmuş, çizim hatasız`, () => {
       assert.deepEqual(k.gorunurEksik, []); assert.equal(k.hata, '');
     });
-    sina(`klasik x=${k.x}: zemin parçası + engel resimleri + avcı önbelleği ≤ 100 MB (${(k.toplam / MB).toFixed(1)} MB)`, () => assert.ok(k.toplam <= 100 * MB, `${(k.toplam / MB).toFixed(1)} MB`));
+    sina(`klasik x=${k.x}: zemin parçası + engel resimleri + avcı önbelleği ≤ 110 MB (${(k.toplam / MB).toFixed(1)} MB)`, () => assert.ok(k.toplam <= 110 * MB, `${(k.toplam / MB).toFixed(1)} MB`));
   }
   sina('uzak bölge (x=6500) bellek yakın bölgeden (x=1200) en çok 2 parça (8,4 MB) fazla; yürümekle birikmiyor', () => {
     const a = klasik.find((k) => k.x === 1200), b = klasik.find((k) => k.x === 6500);
@@ -120,15 +121,15 @@ try {
     assert.equal(olcek.eskiAnahtar, 0, `${olcek.eskiAnahtar} eski ölçek anahtarı`); assert.equal(olcek.eskiDolu, 0, `${olcek.eskiDolu} eski parça hâlâ dolu`);
   });
   sina('kademe inince parça belleği düşer ve çizim hatasız', () => {
-    assert.ok(olcek.adet1 >= 1 && olcek.adet1 <= 12); assert.ok(olcek.bayt1 < olcek.bayt0, `${olcek.bayt0} → ${olcek.bayt1}`); assert.equal(olcek.hata, '');
+    assert.ok(olcek.adet1 >= 1 && olcek.adet1 <= 14); assert.ok(olcek.bayt1 < olcek.bayt0, `${olcek.bayt0} → ${olcek.bayt1}`); assert.equal(olcek.hata, '');
   });
 
   // ---- 3) Dünya Turu: aynı sınır ----
   const tur = await gez({ tur: true, ulke: 1 }, [1200, 5000, 6500]);
   console.log(JSON.stringify(tur.map((k) => ({ x: k.x, parca: k.parca, MB: +(k.bayt / MB).toFixed(1) }))));
   for (const k of tur) {
-    sina(`Dünya Turu x=${k.x}: zemin parçası ≤ 12 adet / 51 MB (${k.parca} adet), halka dışı ve eski ölçek yok, çizim hatasız`, () => {
-      assert.ok(k.parca <= 12 && k.bayt <= 51 * MB); assert.deepEqual(k.dis, []); assert.deepEqual(k.eskiOlcek, []); assert.equal(k.hata, '');
+    sina(`Dünya Turu x=${k.x}: zemin parçası ≤ 14 adet / 57 MB (${k.parca} adet), halka dışı ve eski ölçek yok, çizim hatasız`, () => {
+      assert.ok(k.parca <= 14 && k.bayt <= 57 * MB); assert.deepEqual(k.dis, []); assert.deepEqual(k.eskiOlcek, []); assert.equal(k.hata, '');
     });
   }
   sina('sayfa hatası yok', () => assert.deepEqual(hatalar, []));

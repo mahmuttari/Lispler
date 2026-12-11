@@ -64,7 +64,8 @@ try {
   const dis = await p.evaluate(() => {
     __sahne(); const P = game.player;
     P.range = 0; // otomatik atış karışmasın
-    const x = game.camera.x + game.W + 40; // görünür alan + 24 px payın dışında
+    P.x = game.worldW - 150; game.camera.x = game.worldW - game.W; // KMR1: görüş genişledi (mermi menzili yarım görüşten kısa); oyuncu dünyanın sağ ucunda, kamera orada sabit kalır
+    const x = game.camera.x + game.W + 100; // görünür alan + 24 px payın ve hayalet vurma payının dışında
     const g = __hayalet(x, P.y, 50, { speed: 0 });
     fireProjectile({ x, y: P.y });
     __ilerle(1);

@@ -129,7 +129,7 @@ try {
     startGame();
     const yeniden = S.boyutAtama - once - bosOlay;
     const out = { bosOlay, yeniden, parca: parcalar.length, parcaDolu: parcalar.filter((c) => c.width > 0).length, engel: engeller.length, engelDolu: engeller.filter((c) => c.width > 0).length,
-      tuval: [game.canvas.width, game.canvas.height], donusum: game.ctx.getTransform().a };
+      tuval: [game.canvas.width, game.canvas.height], donusum: game.ctx.getTransform().a, vs: game.viewScale || 1 }; // KMR1: ctx dönüşümü = dpr × viewScale
     await new Promise((r) => setTimeout(r, 800));
     // yeni oyun çiziliyor mu (bırakılmış tuvale çizim hatası olmamalı)
     let hata = ''; try { render(); } catch (e) { hata = e.message; }
@@ -139,7 +139,7 @@ try {
   console.log(JSON.stringify(tampon));
   sina('boş "resize" olayı ve yeniden başlatma ana tuvalin arka tamponunu yeniden kurmaz', () => {
     assert.equal(tampon.bosOlay, 0, `resize olayında ${tampon.bosOlay} atama`); assert.equal(tampon.yeniden, 0, `startGame'de ${tampon.yeniden} atama`);
-    assert.deepEqual(tampon.tuval, [768, 1422]); assert.equal(tampon.donusum, 2);
+    assert.deepEqual(tampon.tuval, [768, 1422]); assert.ok(Math.abs(tampon.donusum - 2 * tampon.vs) < 1e-4, `dönüşüm ${tampon.donusum} ≠ 2 × ${tampon.vs}`);
   });
   sina('eski bölümün zemin parçaları ve engel resimleri bırakılırken belleği geri verilir', () => {
     assert.ok(tampon.parca >= 4 && tampon.engel >= 4, `ölçülecek önbellek yok (${tampon.parca} parça, ${tampon.engel} engel)`);
@@ -164,7 +164,7 @@ try {
     sifirla(); kos(45, 1.5, 3200); cozKarar(1000 + 3200 + 400, 1.5); out.duraklama = { n: kos(45, 1.5, 3200, 5000), kat: COZ.kat }; // duraklama: baştan
     // Uygulama: kademe düşünce tuval ve önbellek ölçeği birlikte iner; yeni oyunda bir kademe geri denenir
     sifirla(); COZ.kat = 0.75; resizeCanvas();
-    out.uygula = { tuval: [game.canvas.width, game.canvas.height], olcek: engelOlcegi(), a: game.ctx.getTransform().a, W: game.W, H: game.H };
+    out.uygula = { tuval: [game.canvas.width, game.canvas.height], olcek: engelOlcegi(), a: game.ctx.getTransform().a, W: game.W, H: game.H, vs: game.viewScale || 1 }; // KMR1
     let hata = ''; try { render(); render(); } catch (e) { hata = e.message; }
     out.uygula.hata = hata;
     COZ.dusme = 1; endGame(false); startGame();
@@ -184,8 +184,8 @@ try {
   sina('sürekli yavaşlıkta en çok dpr 1\'e inilir', () => { assert.equal(coz.uzun.kat, 0.5); assert.equal(coz.uzun.dpr, 1); assert.equal(coz.uzun.n, 3); });
   sina('araya hızlı pencere ya da duraklama girerse sayaç baştan başlar', () => { assert.equal(coz.toparlandi.kat, 1); assert.equal(coz.duraklama.kat, 1); });
   sina('kademe uygulanınca tuval ve önbellek ölçeği birlikte iner, görüş alanı değişmez, çizim hatasız', () => {
-    assert.deepEqual(coz.uygula.tuval, [576, 1066]); assert.equal(coz.uygula.olcek, 1.5); assert.equal(coz.uygula.a, 1.5);
-    assert.equal(coz.uygula.W, 384); assert.equal(coz.uygula.H, 711); assert.equal(coz.uygula.hata, '');
+    assert.deepEqual(coz.uygula.tuval, [576, 1066]); assert.equal(coz.uygula.olcek, 1.5); assert.ok(Math.abs(coz.uygula.a - 1.5 * coz.uygula.vs) < 1e-4); // KMR1: dönüşüm = dpr × viewScale
+    assert.ok(Math.abs(coz.uygula.W - 384 / coz.uygula.vs) < 1e-6); assert.ok(Math.abs(coz.uygula.H - 711 / coz.uygula.vs) < 1e-6); assert.equal(coz.uygula.hata, ''); // KMR1: görüş = pencere / viewScale; kademe değişince değişmez
   });
   sina('yeni oyunda bir kademe geri denenir; oturumda 3 düşüşten sonra yükseltilmez', () => {
     assert.equal(coz.geri.kat, 1); assert.deepEqual(coz.geri.tuval, [768, 1422]); assert.equal(coz.kalici.kat, 0.75);

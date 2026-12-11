@@ -1287,7 +1287,8 @@
       if (+p[2] === s && cx >= x0 - PARCA_HALKA && cx <= x1 + PARCA_HALKA && cy >= y0 - PARCA_HALKA && cy <= y1 + PARCA_HALKA) continue;
       if (_arka && _arka.anahtar === k) continue;
       // ZYN1: halka içinde ve geçerli ölçek henüz yoksa eski ölçek yedek kalsın
-      if (+p[2] !== s && cx >= x0 - PARCA_HALKA && cx <= x1 + PARCA_HALKA && cy >= y0 - PARCA_HALKA && cy <= y1 + PARCA_HALKA && !onbellek.has(cx + "|" + cy + "|" + s)) continue;
+      if (+p[2] !== s && cx >= x0 - PARCA_HALKA && cx <= x1 + PARCA_HALKA && cy >= y0 - PARCA_HALKA && cy <= y1 + PARCA_HALKA && !onbellek.has(cx + "|" + cy + "|" + s)
+        && cx >= 0 && cy >= 0 && cx * PARCA <= (game.worldW || 0) && cy * PARCA <= (game.worldH || 0)) continue; // KMR1: dünya dışı hücre (görüş dünyadan büyük) yedek kalmaz; arka kurucu zaten atlar, görünürse görünür döngü kurar
       if (tv && tv.width) { try { tv.width = 0; tv.height = 0; } catch (e) { /* yoksay */ } }
       onbellek.delete(k);
       atilan++;

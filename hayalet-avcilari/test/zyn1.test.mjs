@@ -125,6 +125,7 @@ try {
       const x0 = Math.floor(game.camera.x / PARCA), x1 = Math.floor((game.camera.x + game.W) / PARCA);
       const y0 = Math.floor(game.camera.y / PARCA), y1 = Math.floor((game.camera.y + game.H) / PARCA);
       for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
+        if (cx < 0 || cy < 0 || cx * PARCA > game.worldW || cy * PARCA > game.worldH) continue; // KMR1: görüş dünyadan büyük olabilir; dünya dışı hücrede çizilecek zemin yok
         const k = cx + '|' + cy + '|' + s;
         const tv = m && m.get(k);
         if (tv && tv.width > 0) continue;
@@ -153,6 +154,7 @@ try {
     const y0 = Math.floor(game.camera.y / PARCA), y1 = Math.floor((game.camera.y + game.H) / PARCA);
     let eksik = 0, yabanci = 0;
     for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
+      if (cx < 0 || cy < 0 || cx * PARCA > game.worldW || cy * PARCA > game.worldH) continue; // KMR1: dünya dışı hücre sayılmaz
       const k = cx + '|' + cy + '|' + s;
       const tv = m && m.get(k);
       if (!tv) eksik++;

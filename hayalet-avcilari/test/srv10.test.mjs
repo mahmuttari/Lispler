@@ -565,7 +565,7 @@ sina('C5 menzil, ekran payi, hiz, omur', () => {
   const m = OYUN.match(/onScreen && df < (\d+)/); // SRV10 (Claude)
   assert.ok(m, 'menzil yok');
   assert.equal(Number(m[1]), S.atisMenzil);
-  const n = OYUN.match(/Math\.abs\(dxf\) < game\.W \/ 2 \+ (\d+) && Math\.abs\(dyf\)/); // SRV10 (Claude)
+  const n = OYUN.match(/Math\.abs\(dxf\) < (?:game\.W|mW) \/ 2 \+ (\d+) && Math\.abs\(dyf\)/); // SRV10 (Claude); KMR1: mantık görüşü mW
   assert.ok(n, 'ekran payi yok');
   assert.equal(Number(n[1]), S.atisEkranPay);
   const k = OYUN.match(/const projSpeed = g\.isBoss \? (\d+) : (\d+)/); // SRV10 (Claude)

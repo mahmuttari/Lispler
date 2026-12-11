@@ -248,7 +248,7 @@ try {
       render();
       const fSol = fs.slice();
       const kemer = KOPRU_RESIM[yolculukKopruTabloAnahtari()][3];
-      return { siraOrta, fOrta, fSol, kemer };
+      return { siraOrta, fOrta, fSol, kemer, vs: game.viewScale || 1 }; // KMR1: ctx dönüşümü dünya birimini viewScale ile ekran pikseline çevirir
     } finally {
       window.koprulerCiz = orig.koprulerCiz; window.yolculukCiz = orig.yolculukCiz;
       window.drawBot = orig.drawBot; window.drawCharacter = orig.drawCharacter;
@@ -260,7 +260,7 @@ try {
     assert.ok(fTest.siraOrta.indexOf('koprulerCiz') < iKar, 'koprulerCiz sonra');
     assert.ok(fTest.siraOrta.indexOf('yolculukCiz') < iKar, 'yolculukCiz sonra');
     assert.ok(fTest.fOrta.length && fTest.fSol.length, `f ${fTest.fOrta} ${fTest.fSol}`);
-    assert.ok(Math.abs((fTest.fSol[0] - fTest.fOrta[0]) - fTest.kemer) <= 0.5, `fark ${fTest.fSol[0] - fTest.fOrta[0]} kemer ${fTest.kemer}`);
+    assert.ok(Math.abs((fTest.fSol[0] - fTest.fOrta[0]) - fTest.kemer * fTest.vs) <= 0.5, `fark ${fTest.fSol[0] - fTest.fOrta[0]} kemer ${fTest.kemer} × ${fTest.vs}`);
   });
 
   // (g) kapalı kapı: resim aynı kutuda, çarpışma kutusu değişmedi

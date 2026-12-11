@@ -147,7 +147,7 @@
     const P = game.player;
     P.dead = false; P.invuln = ek.korumasiz ? 0 : 1e9; P.hp = P.maxHp = ek.can || 99;
     if (ek.menzilsiz) P.range = 0;
-    if (ek.temiz) { P.x = game.worldW / 2; P.y = game.worldH / 2; game.camera.x = P.x - game.W / 2; game.camera.y = P.y - game.H / 2; }
+    if (ek.temiz) { P.x = game.worldW / 2; P.y = game.worldH / 2; game.camera.x = P.x - game.W / 2; game.camera.y = P.y - game.H / 2; if (game.mantikKamera) { game.mantikKamera.x = P.x - (game.mantikW || game.W) / 2; game.mantikKamera.y = P.y - (game.mantikH || game.H) / 2; } } // KMR1: yıldırım/hayalet atışı mantık kamerasına bakar
     simT = performance.now();
     return P;
   }

@@ -127,6 +127,7 @@ async function sayfa(ses) {
       const P = game.player; P.dead = false; P.invuln = 1e9; P.hp = 99; P.maxHp = 99; P.range = 0; game.pet = null; game.lastFire = 1e12;
       P.facing = ek.facing ?? 0; P.x = game.worldW / 2; P.y = game.worldH / 2;
       game.camera.x = P.x - game.W / 2; game.camera.y = P.y - game.H / 2;
+      game.mantikKamera.x = P.x - (game.mantikW || game.W) / 2; game.mantikKamera.y = P.y - (game.mantikH || game.H) / 2; // KMR1: hayalet atışı mantık kamerasına bakar
       window.__t = performance.now();
       return P;
     };

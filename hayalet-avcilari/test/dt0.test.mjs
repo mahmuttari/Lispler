@@ -24,7 +24,7 @@ function sina(ad, fn) {
   try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); }
 }
 
-const tarayici = await chromium.launch();
+const tarayici = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
 const hatalar = [];
 try {
   const p = await tarayici.newPage({ viewport: { width: 844, height: 390 } });

@@ -246,12 +246,13 @@ try {
     balonKullan();
     const B = balonDurum(); const hedef = []; const on = B.bomba.map(() => 0);
     __ilerle(16, () => { B.bomba.forEach((m, i) => { if (on[i] === 0 && m.durum === 1) hedef.push([Math.round(m.x * 100) / 100, Math.round(m.y * 100) / 100]); on[i] = m.durum; }); });
-    return { hedef, yol: hedef.length, rastgele, kaynak: '' };
+    return { hedef, yol: hedef.length, rastgele, kaynak: '', kalan: game.ghosts.filter((x) => x.hp > 0).length, plan: B.bomba.length, W: game.W, H: game.H };
   });
   const k1 = await kosu(); const k2 = await kosu();
   const kaynak = fs.readFileSync(path.join(WWW, 'balon.js'), 'utf8').split('\n').filter((s) => !/^\s*(\/\/|\/\*|\*)/.test(s)).join('\n');
   sina('7) aynı durum → aynı bomba noktaları; kurulumda Math.random çağrısı yok', () => {
-    assert.ok(k1.hedef.length >= 3); assert.deepEqual(k1.hedef, k2.hedef); assert.equal(k1.rastgele, 0, 'rastgele ' + k1.rastgele);
+    // KMR1/KMR2: görüş 1050 birime açıldı; balon daha iyi noktadan atar, küme 2 bombada bitebilir (kalan bombalar BAL3 ile iptal)
+    assert.ok(k1.hedef.length >= 3 || (k1.hedef.length >= 2 && k1.kalan === 0), JSON.stringify({ yol: k1.yol, kalan: k1.kalan, plan: k1.plan, W: k1.W, H: k1.H })); assert.deepEqual(k1.hedef, k2.hedef); assert.equal(k1.rastgele, 0, 'rastgele ' + k1.rastgele);
     assert.ok(!/Math\.random\s*\(/.test(kaynak.replace(/\/\/.*$/gm, '')), 'balon.js Math.random çağırıyor');
   });
 

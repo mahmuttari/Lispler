@@ -158,7 +158,7 @@
         "ayrilanlar": {
           ".write": "!newData.exists() && auth != null && data.parent().child('hostUid').val() === auth.uid",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && (root.child('rooms').child($roomId).child('players').child($uid).exists() || data.exists())",
             ".validate": "newData.hasChildren(['name', 'av', 't'])",
             "name":   { ".validate": "newData.isString() && newData.val().length <= 50" },
             "av":     { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },

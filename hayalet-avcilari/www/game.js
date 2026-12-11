@@ -4331,7 +4331,7 @@ function kaydimiTazele(zorla) {
   _sonGn = null; _gnBeklet = 0;
   _sonTt = null; _ttBeklet = 0; // TOT4: kayıt yeniden yazılınca totemler de yeniden gider
   rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, kayit);
-  if (game.running && online.mode) { rtdb.remove(`rooms/${online.roomId}/ayrilanlar/${online.uid}`); ayrilmaKaydiHazirla(true); } // AYR1: kopup geri gelen ayrılan sayılmaz
+  if (game.running && online.mode) ayrilmaKaydiHazirla(true); // AYR1: kopup geri gelen yeniden odada (ayrılan sayılmaz); kayıt yeni avla yazılır
 }
 
 function setupOnDisconnect() {
@@ -4619,10 +4619,15 @@ let _ayrHazirAv = -1, _ayrHazirZaman = 0;
 function ayrilmaKaydi() { return { name: String(save.playerName || t("Avcı")).slice(0, 50), av: Math.max(0, Math.min(100000, Math.floor(game.totalCaught || 0))), t: sunucuZamani() }; }
 function ayrilmaKaydiHazirla(zorla) {
   if (!fbDb() || !online.roomId || !online.uid || !(game.running && online.mode)) return;
-  if (!zorla && (game.totalCaught === _ayrHazirAv || performance.now() - _ayrHazirZaman < 2000)) return;
+  const ilk = _ayrHazirAv === -1;
+  if (!zorla && !ilk && (game.totalCaught === _ayrHazirAv || performance.now() - _ayrHazirZaman < 2000)) return;
   _ayrHazirAv = game.totalCaught; _ayrHazirZaman = performance.now();
-  const db = fbDb();
-  db.ref(`rooms/${online.roomId}/ayrilanlar/${online.uid}`).onDisconnect().set(ayrilmaKaydi()).catch(() => {});
+  const db = fbDb(), yol = `rooms/${online.roomId}/ayrilanlar/${online.uid}`, kayit = ayrilmaKaydi();
+  // Kural: ayrılan kaydını yalnız odada oyuncusu olan ya da kaydı zaten bulunan yazar (yabancı sahte satır ekleyemez). Bağlantı
+  // kopunca oyuncu kaydı onDisconnect'le önce silinebilir: kayıt oyun başında (odadayken) bir kez gerçekten yazılır, kopunca
+  // onDisconnect onu günceller. Odada olan oyuncu sıralamada ayrılan sayılmaz (turSiralamasi), kaydın erken var olması zararsız.
+  if (zorla || ilk) Promise.resolve(rtdb.put(yol, kayit)).catch(() => {});
+  db.ref(yol).onDisconnect().set(kayit).catch(() => {});
   sonOdaYaz(online.roomId);
 }
 function ayrilmaKaydiniIptal() {

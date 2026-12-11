@@ -407,6 +407,16 @@ describe("rooms — Dünya Turu odası (3.14.0)", () => {
       await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).update(bozuk));
     }
   });
+  test("TOT4: dikili totemler (tt, en çok 120 harf metin) yalnız kendi kaydına; bozuk değer ret", async () => {
+    await odaKur(HOST, [KONUK]);
+    const h = anonim(HOST), k = anonim(KONUK);
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ tt: "o812,604,3,900,455;k640,580,1,600,120" }));
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ tt: "" }));
+    await assertFails(h.ref(`rooms/${ODA}/players/${KONUK}`).update({ tt: "o1,1,1,1,1" }));   // başkasının kaydı
+    for (const bozuk of [{ tt: 3 }, { tt: true }, { tt: "x".repeat(121) }]) {
+      await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).update(bozuk));
+    }
+  });
   test("eski oda (tur alanı yok) bugünkü gibi çalışır", async () => {
     await odaAkisi(anonim(HOST), anonim(KONUK), HOST, KONUK);
     await odaKur(HOST, [KONUK]);
@@ -470,6 +480,39 @@ describe("rooms — çevrimiçi yolculuk (Y3)", () => {
     for (const alan of ["kp", "bz", "ab", "aw"]) {
       await assertFails(h.ref(`rooms/${ODA}/state`).update({ [alan]: "x" }));
     }
+  });
+});
+
+describe("rooms — AYR1 ayrılan oyuncular (sıralamada kalır, geri döner)", () => {
+  const kayit = (av = 7) => ({ name: "Konuk", av, t: SUNUCU });
+  test("oyuncu kendi kaydını yazar; oyuncu kaydı silinince var olan kaydını günceller ve siler", async () => {
+    await odaKur(HOST, [KONUK]);
+    const k = anonim(KONUK);
+    await assertSucceeds(k.ref(`rooms/${ODA}/ayrilanlar/${KONUK}`).set(kayit(3)));       // oyun başında, odadayken
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).remove());               // bağlantı koptu (onDisconnect)
+    await assertSucceeds(k.ref(`rooms/${ODA}/ayrilanlar/${KONUK}`).set(kayit(9)));       // onDisconnect güncellemesi
+    await assertSucceeds(k.ref(`rooms/${ODA}/ayrilanlar/${KONUK}`).remove());            // geri dönüşte silinir
+  });
+  test("odada olmayan, başkası adına ve girişsiz yazım reddedilir; bozuk gövde ret", async () => {
+    await odaKur(HOST, [KONUK]);
+    const h = anonim(HOST), k = anonim(KONUK), y = anonim(YABANCI);
+    await assertFails(y.ref(`rooms/${ODA}/ayrilanlar/${YABANCI}`).set(kayit()));         // odada hiç olmamış: sahte sıralama satırı
+    await assertFails(k.ref(`rooms/${ODA}/ayrilanlar/${HOST}`).set(kayit()));            // başkası adına
+    await assertFails(h.ref(`rooms/${ODA}/ayrilanlar/${KONUK}`).set(kayit()));           // kurucu da başkası adına yazamaz
+    await assertFails(misafir().ref(`rooms/${ODA}/ayrilanlar/${KONUK}`).set(kayit()));   // girişsiz
+    for (const bozuk of [{ name: "x".repeat(51), av: 1, t: 1 }, { name: "a", av: -1, t: 1 }, { name: "a", av: 100001, t: 1 },
+      { name: "a", av: 1 }, { name: "a", av: 1, t: 1, fazla: 1 }, { name: 3, av: 1, t: 1 }, { name: "a", av: "1", t: 1 }]) {
+      await assertFails(k.ref(`rooms/${ODA}/ayrilanlar/${KONUK}`).set(bozuk));
+    }
+  });
+  test("kurucu yeni turda düğümü siler; konuk düğümü silemez; kurucu düğüme toplu yazamaz", async () => {
+    await odaKur(HOST, [KONUK]);
+    const h = anonim(HOST), k = anonim(KONUK);
+    await assertSucceeds(k.ref(`rooms/${ODA}/ayrilanlar/${KONUK}`).set(kayit()));
+    await assertFails(k.ref(`rooms/${ODA}/ayrilanlar`).remove());
+    await assertFails(h.ref(`rooms/${ODA}/ayrilanlar`).set({ [HOST]: { name: "a", av: 1, t: 1 } }));
+    await assertSucceeds(h.ref(`rooms/${ODA}/ayrilanlar`).remove());
+    await assertSucceeds(h.ref(`rooms/${ODA}/ayrilanlar/${HOST}`).set({ name: "Kurucu", av: 0, t: SUNUCU }));
   });
 });
 

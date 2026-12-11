@@ -389,6 +389,39 @@ await sina('j) i18n dosyalarında AYR1 anahtarları var', async () => {
   }
 });
 
+await sina('j2) ayrılan kaydı oyun başında gerçekten yazılır, sonra yalnız onDisconnect tazelenir; kural odada olmayanı reddeder', async () => {
+  await temizle();
+  const r = await p.evaluate(() => {
+    const puts = [], sets = [];
+    const eskiDb = window.fbDb;
+    const sahte = () => ({ ref: (yol) => ({ onDisconnect: () => ({ set: () => { sets.push(yol); return Promise.resolve(); }, cancel: () => Promise.resolve() }) }) });
+    window.fbDb = sahte; try { fbDb = sahte; } catch (_) {}
+    rtdb.put = async (yol) => { puts.push(yol); return true; };
+    online.roomId = 'ABCDEF'; online.uid = 'u1'; online.mode = 'client';
+    game.running = true; game.totalCaught = 3;
+    _ayrHazirAv = -1;
+    const say = () => ({ puts: puts.length, sets: sets.length });
+    ayrilmaKaydiHazirla(); const a = say();          // ilk çağrı: gerçek yazım + onDisconnect
+    ayrilmaKaydiHazirla(); const b = say();          // 2 sn içinde, av aynı: hiçbir şey
+    game.totalCaught = 4; _ayrHazirZaman = -1e9;
+    ayrilmaKaydiHazirla(); const c = say();          // av değişti: yalnız onDisconnect
+    ayrilmaKaydiHazirla(true); const d = say();      // zorla: gerçek yazım + onDisconnect
+    game.running = false; online.mode = null; online.roomId = null; online.uid = null;
+    window.fbDb = eskiDb; try { fbDb = eskiDb; } catch (_) {}
+    return { a, b, c, d, yol: puts[0] };
+  });
+  assert.deepEqual(r.a, { puts: 1, sets: 1 }, 'ilk çağrı');
+  assert.deepEqual(r.b, { puts: 1, sets: 1 }, 'kısıtlı çağrı');
+  assert.deepEqual(r.c, { puts: 1, sets: 2 }, 'av değişince');
+  assert.deepEqual(r.d, { puts: 2, sets: 3 }, 'zorla');
+  assert.equal(r.yol, 'rooms/ABCDEF/ayrilanlar/u1');
+  const kurallar = JSON.parse(fs.readFileSync(path.join(KOK, 'firebase/database.rules.json'), 'utf8'));
+  const w = kurallar.rules.rooms.$roomId.ayrilanlar.$uid['.write'];
+  assert.ok(w.includes("child('players').child($uid).exists()") && w.includes('data.exists()'), `kural odada olmayanı reddetmiyor: ${w}`);
+  const src = fs.readFileSync(path.join(WWW, 'game.js'), 'utf8');
+  assert.ok(!/rtdb\.remove\(`rooms\/\$\{online\.roomId\}\/ayrilanlar/.test(src), 'kaydimiTazele hâlâ ayrılan kaydını siliyor (yazımla yarışır)');
+});
+
 await sina('k) sayfa hatası yok', async () => {
   assert.equal(hatalar.length, 0, hatalar.join('\n'));
 });

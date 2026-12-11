@@ -1723,16 +1723,14 @@ const TAK_RESIM = {
   onKutular: [[111, 48, 62, 32], [108, 80, 85, 40], [113, 120, 128, 40], [132, 160, 111, 40], [157, 200, 84, 40], [160, 240, 81, 40], [145, 280, 113, 40], [153, 320, 102, 40]],
 };
 // UTK1 (11 Ara 2026; kullanıcı: "Her ülkenin giriş tagı aynı çıkıyor. Giriş taglarını düzelt.", seçim "Ülkeye özgü 3B tak"):
-// ülkeye özgü 3B tak resmi (gorsel anahtarı "tak-arka-<kod>" / "tak-on-<kod>", küçük harf) varsa o çizilir; gelene dek Dünya Turu'nda
-// ortak taş tak ülkenin paletiyle boyanır (taşın gölge ve oyma ayrıntısı kalır, renk ülkenin vurgu ve duvar renginden). Normal oyunda taş tak.
+// Ülke takı TAK_ULKE'de ise yolculukTakTanim kullanılır; değilse boyalı ortak tak sürer. yolculukTakResmi yalnız boyalı yedektir:
+// Dünya Turu'nda ortak taş tak ülkenin paletiyle boyanır (taşın gölge ve oyma ayrıntısı kalır, renk ülkenin vurgu ve duvar renginden). Normal oyunda taş tak.
 const _takBoyali = new Map();
 function yolculukTakResmi(anahtar) {
   if (typeof gorsel !== "function") return null;
   const im = gorsel(anahtar);
   const u = (typeof game !== "undefined" && game && game.dunyaTuru && typeof turUlkesi === "function") ? turUlkesi() : null;
   if (!u || !u.palet) return im;
-  const ozelAd = `${anahtar}-${String(u.kod).toLowerCase()}`;
-  if (typeof GORSEL_LISTESI !== "undefined" && GORSEL_LISTESI && GORSEL_LISTESI[ozelAd]) { const oz = gorsel(ozelAd); if (oz) return oz; }
   if (!im) return null;
   const k = `${anahtar}:${u.kod}`;
   const hazir = _takBoyali.get(k);
@@ -1755,22 +1753,46 @@ function yolculukTakResmi(anahtar) {
   _takBoyali.set(k, c);
   return c;
 }
+// UTK1: Dünya Turu'nda ülke takı TAK_ULKE'de varsa onun tanımı, yoksa ortak TAK_RESIM. Ülke başına önbellekli.
+const _takUlkeTanim = new Map();
+function yolculukTakTanim() {
+  try {
+    if (typeof TAK_ULKE === "undefined") return TAK_RESIM;
+    if (typeof game === "undefined" || !game || !game.dunyaTuru || typeof turUlkesi !== "function") return TAK_RESIM;
+    const u = turUlkesi();
+    if (!u || !u.kod) return TAK_RESIM;
+    const kod = String(u.kod).toUpperCase();
+    if (!TAK_ULKE[kod]) return TAK_RESIM;
+    const hazir = _takUlkeTanim.get(kod);
+    if (hazir) return hazir;
+    const v = TAK_ULKE[kod];
+    const t = {
+      arka: `tak-${kod}-arka`, on: `tak-${kod}-on`, ulke: kod,
+      w: v.w, h: v.h, merkez: v.merkez, arkaTaban: v.arkaTaban, arkaR: v.arkaR,
+      onTaban: v.onTaban, onR: v.onR, carpismaOran: TAK_RESIM.carpismaOran,
+      arkaKutular: v.arkaKutular, onKutular: v.onKutular,
+    };
+    _takUlkeTanim.set(kod, t);
+    return t;
+  } catch (e) { return TAK_RESIM; }
+}
 // Takın yerleşimi: son köprünün tam karşısında, arena tarafındaki karada. Resim yüklenmesine bağlı değil.
 function yolculukTakYer(d) {
   if (!d) d = (typeof game !== "undefined" && game && game._yolculukDuzen) ? game._yolculukDuzen : null;
   if (!d) return null;
-  if (d._tak) return d._tak;
+  const T = yolculukTakTanim();
+  if (d._tak && d._tak.tanim === T) return d._tak;
   try {
     const k = yolculukArenaKapiKutu(d);
     if (!k) return null;
-    const T = TAK_RESIM, o = T.carpismaOran;
+    const o = T.carpismaOran;
     const x = k.x + 4 - (T.arkaTaban[0] - T.arkaR[0]);  // uzak ayağın taban elipsinin sol kenarı kapı kutusunun soluna (kıyı + köprü payı hesaplı) 4 px içeride
     const y = k.cy - T.merkez[1];                        // takın zemin merkezi yürüme hattında (son köprünün cy'si)
     const arka = { x: x + T.arkaTaban[0], y: y + T.arkaTaban[1], rx: T.arkaR[0] * o, ry: T.arkaR[1] * o };
     const on = { x: x + T.onTaban[0], y: y + T.onTaban[1], rx: T.onR[0] * o, ry: T.onR[1] * o };
     const kx0 = Math.min(arka.x - T.arkaR[0], on.x - T.onR[0]), kx1 = Math.max(arka.x + T.arkaR[0], on.x + T.onR[0]);
     const ky0 = arka.y - T.arkaR[1], ky1 = on.y + T.onR[1];
-    const t = { x, y, w: T.w, h: T.h, cx: x + T.merkez[0], cy: k.cy, arka, on, kutu: { x: kx0, y: ky0, w: kx1 - kx0, h: ky1 - ky0 } };
+    const t = { x, y, w: T.w, h: T.h, cx: x + T.merkez[0], cy: k.cy, arka, on, kutu: { x: kx0, y: ky0, w: kx1 - kx0, h: ky1 - ky0 }, tanim: T };
     d._tak = t;
     return t;
   } catch (e) { return null; }
@@ -1857,8 +1879,12 @@ function yolculukTemaParcalariCiz(ctx, kip) {
     ctx.globalAlpha = eski;
   };
   const tak = window.__kapiYok ? null : yolculukTakYer(d); // __kapiYok: sınama kancası (kapı maliyeti ölçümü)
-  const takA = tak && yolculukTakResmi(TAK_RESIM.arka), takO = tak && yolculukTakResmi(TAK_RESIM.on); // UTK1: ülkenin takı / paletle boyalı tak
-  if (tak && takA && takO && gorunur(tak.x, tak.y, tak.w, tak.h)) { takParca(TAK_RESIM.arka, takA, tak.arka.y, TAK_RESIM.arkaKutular); takParca(TAK_RESIM.on, takO, tak.on.y, TAK_RESIM.onKutular); }
+  let takA = null, takO = null;
+  if (tak) {
+    if (tak.tanim.ulke) { takA = gorsel(tak.tanim.arka); takO = gorsel(tak.tanim.on); } // UTK1: ülke resmi yüklenmediyse null → çizilmez
+    else { takA = yolculukTakResmi(TAK_RESIM.arka); takO = yolculukTakResmi(TAK_RESIM.on); }
+  }
+  if (tak && takA && takO && gorunur(tak.x, tak.y, tak.w, tak.h)) { takParca(tak.tanim.arka, takA, tak.arka.y, tak.tanim.arkaKutular); takParca(tak.tanim.on, takO, tak.on.y, tak.tanim.onKutular); }
   const tabelaK = yolculukTemaParca("tabela");
   if (tabelaK) {
     const b = yolculukBaslangic(), tw = 70, th = 70, tx = b.x + 70 - tw / 2, ty = b.y - 220;

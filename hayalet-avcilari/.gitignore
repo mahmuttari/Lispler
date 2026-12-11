@@ -15,3 +15,7 @@ gorsel/hammeshy/boss-*.glb
 gorsel/hammeshy/pafta/boss-*.png
 gorsel/meshy-girdi/boss-*/
 gorsel/hammeshy/*-15k.glb
+# UTK1 ülke takları (ortak tak.glb / pafta/tak.png depoda kalır)
+gorsel/hammeshy/tak-??.glb
+gorsel/hammeshy/pafta/tak-??.png
+gorsel/meshy-girdi/tak-??/

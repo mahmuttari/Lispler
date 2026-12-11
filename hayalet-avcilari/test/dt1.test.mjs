@@ -187,11 +187,14 @@ try {
   });
 
   // (c) Dünya Turu: her ailenin ilk ülkesi
-  const tur = await p.evaluate(() => {
+  const tur = await p.evaluate(async () => {
     const aileler = __aileler(), A = YOLCULUK_AYAR, o = { aileler, iller: [] };
     for (const aile of Object.keys(aileler)) {
       const kod = aileler[aile];
       __tur(kod);
+      if (typeof TAK_ULKE !== 'undefined' && TAK_ULKE[kod]) { // UTK1: ülke takı tembel yüklenir; çizimden önce beklenir
+        for (let i = 0; i < 400 && !(gorsel(`tak-${kod}-arka`) && gorsel(`tak-${kod}-on`)); i++) await new Promise((r) => setTimeout(r, 50));
+      }
       const p = { aile, kod, kopruAcik: yolculukTemaParca('kopru-acik'), kopruKapali: yolculukTemaParca('kopru-kapali'), arena: yolculukTemaParca('arena'),
         tabela: yolculukTemaParca('tabela'), bayrak: yolculukTemaParca('bayrak'), nehir: yolculukTemaParca('nehir') };
       const d = game._yolculukDuzen, z = d.zones[0], g = z.gate;
@@ -224,7 +227,9 @@ try {
       const a = p.aile;
       assert.ok(p.cKapali.srcs.some((s) => s.includes(`yolA-${a}-kopru-kapali`)), `${a} kapalı: ${p.cKapali.srcs}`);
       assert.ok(p.cAcik.srcs.some((s) => s.includes(`yolA-${a}-kopru-acik`)), `${a} açık: ${p.cAcik.srcs}`);
-      assert.ok(p.cArena.srcs.some((s) => s.includes('tak-arka')) && p.cArena.srcs.some((s) => s.includes('tak-on')), `${a} arena: ${p.cArena.srcs}`);
+      // UTK1: ülkesinin 3B takı varsa o (tak-<KOD>-arka/on), yoksa ortak tak (boyalı tuval kaynağı da tak-arka/on'dur)
+      const takA = (x) => x.includes('tak-arka') || x.includes(`tak-${p.kod}-arka`), takO = (x) => x.includes('tak-on') || x.includes(`tak-${p.kod}-on`);
+      assert.ok(p.cArena.srcs.some(takA) && p.cArena.srcs.some(takO), `${a} arena: ${p.cArena.srcs}`);
       assert.ok(!p.cArena.srcs.some((s) => s.includes(`yolA-${a}-arena`)), `${a} eski arena: ${p.cArena.srcs}`);
       for (const c of [p.cKapali, p.cAcik, p.cArena]) assert.ok(!c.srcs.some((s) => /\/yol\d-/.test(s)), `${a} tema resmi: ${c.srcs}`);
     }

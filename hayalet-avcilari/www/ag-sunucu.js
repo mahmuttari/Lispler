@@ -1664,7 +1664,7 @@
     if (typeof _eskiOyunKareG === 'function') _eskiOyunKareG(simdiMs, dt); // SRV14
     if (typeof game === 'undefined' || typeof online === 'undefined') return; // SRV14
     if (!AG.bagliMi() || !AG.hos || AG.hos.kip !== 2) return; // SRV14
-    var kurucu = online.mode === 'host'; // SRV14: donma görüntüsü herkeste, DONDUR / TOTEM yalnız kurucudan
+    var kurucu = online.mode === 'host'; // SRV14: donma görüntüsü herkeste, DONDUR yalnız kurucudan; TOTEM herkesten (TOT4)
     var simdi = performance.now(); // SRV14
     K.hayaletler.forEach(function (g) { // SRV14
       if (!g || !g.sunucu) return; // SRV14
@@ -1683,7 +1683,7 @@
         g._sDon = g.frozenUntil; // SRV14
       } // SRV14
     }); // SRV14
-    if (kurucu && typeof totemKalkanBilgi === 'function') { // SRV14
+    if (typeof totemKalkanBilgi === 'function') { // SRV14 + TOT4: konuğun kalkan totemi de sunucuya gider (sunucu oyuncu kimliğiyle tutar)
       var tb = totemKalkanBilgi(); // SRV14
       if (tb) { // SRV14
         var anahtar = Math.round(tb.x) + '|' + Math.round(tb.y) + '|' + Math.round(tb.aura); // SRV14: kalan süre anahtara girmez (her karede değişir)

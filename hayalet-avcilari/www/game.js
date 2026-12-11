@@ -4687,6 +4687,7 @@ async function kaydimiGonder() {
   ekleriGonder();
   gucuGonder();
   silahiGonder();
+  totemleriGonder();
   if (!Object.keys(degisen).length) return;
   Object.assign(_sonOyuncuKaydi, degisen);
   delete _sonOyuncuKaydi.lastSeen;
@@ -4746,6 +4747,20 @@ async function silahiGonder() {
     if (await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { gn })) _sonGn = gn;
     else _gnBeklet = performance.now() + 30000;
   } finally { _gnYolda = false; }
+}
+
+// TOT4: kendi totemlerini Firebase oyuncu kaydına yazar; imza değişmedikçe yazmaz, reddedilirse 30 sn beklemez.
+let _sonTt = null, _ttBeklet = 0, _ttYolda = false;
+async function totemleriGonder() {
+  const simdi = performance.now();
+  if (_ttYolda || simdi < _ttBeklet || !online.roomId || !online.uid || !game.player) return;
+  const k = totemKodla();
+  if (!k || k.imza === _sonTt) return;
+  _ttYolda = true;
+  try {
+    if (await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { tt: k.metin })) _sonTt = k.imza;
+    else _ttBeklet = performance.now() + 30000;
+  } finally { _ttYolda = false; }
 }
 
 // Host: hayaletler, düşman mermileri ve bölüm bilgisi her seferinde; paralar yalnız değişince
@@ -5630,6 +5645,7 @@ function uzakOyunculariGuncelle(players) {
     rp.charKey = np.charKey;
     rp.costumeIdx = np.costumeIdx || 0;
     rp.gun = typeof np.gn === "string" && GUNS[np.gn] ? np.gn : ""; // DNG5: envanter silahı (eski sürüm/kural: alan yok → "")
+    rp.totemler = totemAyristir(np.tt, rp.totemler, simdi); // TOT4: öbür oyuncunun totemleri (eski sürüm/kural: alan yok → [])
     rp.hp = typeof np.hp === "number" ? np.hp : 3;
     rp.maxHp = np.maxHp || 3;
     rp.dead = !!np.dead;

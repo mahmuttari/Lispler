@@ -11,13 +11,13 @@
    TOT3: her totemin oyun parasıyla yükselen seviyesi 1-5 (save.totemSv; hesap geneli, açılma yine karakter geliştirmesine bağlı; değerler
    DENGE.totem.sv): süre, hasar, menzil/aura, bekleme, şimşek hedef sayısı, kalkan emme oranı ve sv5'te can yenileme, boss tavanı.
    Dikilen totem dikildiği andaki seviyesini taşır (tt.sv); sonradan yükseltme o totemi değiştirmez. Totemin tabanında seviye kadar yıldız,
-   sv5'te altın parıltı. Ağ paketine alan eklenmez; etkiler yereldir.
+   sv5'te altın parıltı. TOT4 (11 Ara 2026): totemler Firebase oyuncu kaydının `tt` alanıyla öbür oyunculara gider; onlarda yalnız görsel kopya çizilir (hasar ve etkiler sahibinde).
    Hepsi deterministiktir: Math.random yok (yer arama da sabit halka düzeninde). Hareketin hepsi kodla: yerden yükselme, sönme,
    ok uçuşu, aura nabzı, şimşek çizgisi; yalnız parçaların resmi ChatGPT'den (totem-ok, totem-kalkan, totem-simsek, totem-ok-mermi,
    totem-aura, totem-kivilcim). Az hareket tercihinde yükselme/nabız/titreme yoktur.
    Çevrimiçi: YENİ ALAN/OLAY YOK. İstemci hasarı mevcut "hit" olayıyla (uzaktanVur) yollar, söndürdüğü düşman mermisini mevcut
    "mermi" olayıyla (mermiBitti) bitirir; boss payı istemcide tavanlanır. Aura yavaşlatması hayaleti yöneten kurucuda/tek kişilikte
-   işler (istemcide yavaşlatma yok); hasar azaltma ve mermi söndürme herkeste yerel çalışır. Totemi yalnız dikeni görür.
+   işler (istemcide yavaşlatma yok); hasar azaltma ve mermi söndürme herkeste yerel çalışır.
    ============================================================ */
 
 const TOTEM_TURLER = ["ok", "kalkan", "simsek"];
@@ -46,6 +46,52 @@ function totemBayatTemizle() {
   return _tot;
 }
 function totemDurum() { return totemBayatTemizle(); }
+
+// TOT4: kendi etkin totemlerini Firebase `tt` alanı için metne çevirir; imza kalan süre hariçtir.
+function totemKodla() {
+  if (!game || !game.player || game.player.dead) return { metin: "", imza: "" };
+  const S = _tot;
+  if (!S || S.oyuncu !== game.player) return { metin: "", imza: "" };
+  const harf = { ok: "o", kalkan: "k", simsek: "s" };
+  const metinP = [], imzaP = [];
+  for (const tur of TOTEM_TURLER) {
+    const tt = S.t[tur];
+    if (!tt) continue;
+    const x = Math.round(tt.x), y = Math.round(tt.y);
+    const sv = Math.max(1, Math.min(5, Number(tt.sv) || 1));
+    const sure10 = Math.round(tt.sure * 10);
+    const kalan10 = Math.max(0, Math.round((tt.sure - tt.t) * 10));
+    metinP.push(`${harf[tur]},${x},${y},${sv},${sure10},${kalan10}`);
+    imzaP.push(`${harf[tur]},${x},${y},${sv},${sure10}`);
+  }
+  return { metin: metinP.join(";"), imza: imzaP.join(";") };
+}
+
+// TOT4: Firebase `tt` metnini uzak totem görsellerine ayırır; aynı imzada bitiş ve görsel kopya korunur.
+function totemAyristir(metin, onceki, simdiMs) {
+  if (typeof metin !== "string" || !metin) return [];
+  const harfTur = { o: "ok", k: "kalkan", s: "simsek" };
+  const eski = Array.isArray(onceki) ? onceki : [];
+  const sonuc = [];
+  for (const parca of metin.split(";")) {
+    if (sonuc.length >= 3) break;
+    const p = parca.split(",");
+    if (p.length < 6) continue;
+    const tur = harfTur[p[0]];
+    if (!tur) continue;
+    const x = Number(p[1]), y = Number(p[2]), svHam = Number(p[3]), sure10 = Number(p[4]), kalan10 = Number(p[5]);
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(svHam) || !Number.isFinite(sure10) || !Number.isFinite(kalan10)) continue;
+    const sv = Math.max(1, Math.min(5, Math.round(svHam)));
+    const sure = sure10 / 10;
+    const imza = `${tur},${x},${y},${sv},${sure}`;
+    const o = { tur, x, y, sv, sure, bitis: simdiMs + kalan10 * 100, imza };
+    for (const e of eski) {
+      if (e && e.imza === imza) { o.bitis = e.bitis; if (e._g) o._g = e._g; break; }
+    }
+    sonuc.push(o);
+  }
+  return sonuc;
+}
 
 // ---- Açılma ----
 function totemToplamSv(ck) {
@@ -669,66 +715,96 @@ function totemSvCiz(ctx, tt, tur, a, az) {
   ctx.restore();
 }
 
+// TOT4: tek totemin zemin katmanı (kendi ve uzak görsel kopya aynı çizimi kullanır)
+function totemTekCiz(ctx, tt, tur, az) {
+  const cam = game.camera;
+  if (tt.x < cam.x - 260 || tt.x > cam.x + game.W + 260 || tt.y < cam.y - 260 || tt.y > cam.y + game.H + 260) return;
+  const { e, a } = totemOran(tt, az);
+  // Kalkan aurası: yumuşak dolgu + dönen yüzük
+  if (tur === "kalkan") {
+    const r = tt.aura || DENGE.totem.kalkan.aura, nabiz = az ? 0 : Math.sin(tt.t * 3.2) * 0.12;
+    const f = Math.min(1, e);
+    ctx.save();
+    ctx.globalAlpha = (0.16 + nabiz * 0.4) * a * f;
+    const gr = ctx.createRadialGradient(tt.x, tt.y, r * 0.1, tt.x, tt.y, r);
+    gr.addColorStop(0, "rgba(103,232,249,0.0)"); gr.addColorStop(1, "rgba(34,211,238,0.9)");
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(tt.x, tt.y, r * f, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = (0.5 + nabiz) * a * f;
+    const gA = typeof gorsel === "function" ? gorsel("totem-aura") : null;
+    if (gA) {
+      ctx.translate(tt.x, tt.y); if (!az) ctx.rotate(tt.t * 0.35);
+      const d = r * 2 * f * (1 + nabiz * 0.15);
+      ctx.drawImage(gA, -d / 2, -d / 2, d, d);
+    } else { ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(tt.x, tt.y, r * f, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore();
+  } else if (tt.t < 1.3) { // menzil işareti: dikilirken kısa süre
+    const r = tt.menzil || DENGE.totem[tur].menzil;
+    ctx.save();
+    ctx.globalAlpha = 0.5 * (1 - tt.t / 1.3);
+    ctx.strokeStyle = TOTEM_RENK[tur]; ctx.lineWidth = 3; ctx.setLineDash([10, 9]);
+    ctx.beginPath(); ctx.arc(tt.x, tt.y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  // Gölge + gövde
+  ctx.save();
+  ctx.globalAlpha = 0.25 * a;
+  ctx.fillStyle = "#000";
+  ctx.beginPath(); ctx.ellipse(tt.x, tt.y + 6, 26 * Math.min(1, 0.4 + e), 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  const g = typeof gorsel === "function" ? gorsel("totem-" + tur) : null;
+  const H = TOTEM_Y * (1 + (az ? 0 : tt.tepki * 0.05)), W = g ? H * g.naturalWidth / g.naturalHeight : 44;
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.beginPath(); ctx.rect(tt.x - W, tt.y - H - 30, W * 2, H + 30 + 8); ctx.clip(); // zemin çizgisinin altına inmez
+  const yer = tt.y + 8 + (1 - Math.min(1, e)) * H;
+  if (g) ctx.drawImage(g, tt.x - W / 2, yer - H, W, H);
+  else { ctx.fillStyle = TOTEM_RENK[tur]; ctx.fillRect(tt.x - 16, yer - H, 32, H); } // resim yüklenemezse yedek
+  ctx.restore();
+  totemSvCiz(ctx, tt, tur, a, az);
+  // Kalan süre çubuğu (gövdenin üstünde)
+  if (e >= 1) {
+    const bw = 34, k = Math.max(0, 1 - tt.t / tt.sure);
+    ctx.save(); ctx.globalAlpha = 0.85;
+    ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(tt.x - bw / 2 - 1, tt.y - TOTEM_Y - 12, bw + 2, 6);
+    ctx.fillStyle = TOTEM_RENK[tur]; ctx.fillRect(tt.x - bw / 2, tt.y - TOTEM_Y - 11, bw * k, 4);
+    ctx.restore();
+  }
+}
+
+// TOT4: uzak oyuncuların totemlerini yalnız görsel kopya olarak çizer.
+function uzakTotemleriCiz(ctx) {
+  if (typeof online !== "object" || !online || !online.mode || !online.remotePlayers) return;
+  const az = totemAz();
+  for (const uid in online.remotePlayers) {
+    const rp = online.remotePlayers[uid];
+    if (!rp || !Array.isArray(rp.totemler)) continue;
+    for (const o of rp.totemler) {
+      if (!o) continue;
+      const kalan = (o.bitis - performance.now()) / 1000;
+      if (kalan <= 0) continue;
+      if (!o._g) {
+        o._g = {
+          tur: o.tur, x: o.x, y: o.y, sv: o.sv, sure: o.sure, t: 0, tepki: 0,
+          aura: o.tur === "kalkan" ? (totemParam("kalkan", o.sv).aura || DENGE.totem.kalkan.aura) : 0,
+          menzil: o.tur !== "kalkan" ? (totemParam(o.tur, o.sv).menzil || DENGE.totem[o.tur].menzil) : 0
+        };
+      }
+      o._g.t = Math.max(0, o.sure - kalan);
+      totemTekCiz(ctx, o._g, o.tur, az);
+    }
+  }
+}
+
 // Zemin katmanı (hayaletlerin altında): gölge, kalkan aurası, menzil işareti, totem gövdesi
 function totemZeminCiz(ctx) {
+  uzakTotemleriCiz(ctx); // TOT4
   const S = _tot;
   if (!S || S.oyuncu !== game.player) return;
   const az = totemAz();
   for (const tur of TOTEM_TURLER) {
     const tt = S.t[tur];
     if (!tt) continue;
-    const cam = game.camera;
-    if (tt.x < cam.x - 260 || tt.x > cam.x + game.W + 260 || tt.y < cam.y - 260 || tt.y > cam.y + game.H + 260) continue;
-    const { e, a } = totemOran(tt, az);
-    // Kalkan aurası: yumuşak dolgu + dönen yüzük
-    if (tur === "kalkan") {
-      const r = tt.aura || DENGE.totem.kalkan.aura, nabiz = az ? 0 : Math.sin(tt.t * 3.2) * 0.12;
-      const f = Math.min(1, e);
-      ctx.save();
-      ctx.globalAlpha = (0.16 + nabiz * 0.4) * a * f;
-      const gr = ctx.createRadialGradient(tt.x, tt.y, r * 0.1, tt.x, tt.y, r);
-      gr.addColorStop(0, "rgba(103,232,249,0.0)"); gr.addColorStop(1, "rgba(34,211,238,0.9)");
-      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(tt.x, tt.y, r * f, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = (0.5 + nabiz) * a * f;
-      const gA = typeof gorsel === "function" ? gorsel("totem-aura") : null;
-      if (gA) {
-        ctx.translate(tt.x, tt.y); if (!az) ctx.rotate(tt.t * 0.35);
-        const d = r * 2 * f * (1 + nabiz * 0.15);
-        ctx.drawImage(gA, -d / 2, -d / 2, d, d);
-      } else { ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(tt.x, tt.y, r * f, 0, Math.PI * 2); ctx.stroke(); }
-      ctx.restore();
-    } else if (tt.t < 1.3) { // menzil işareti: dikilirken kısa süre
-      const r = tt.menzil || DENGE.totem[tur].menzil;
-      ctx.save();
-      ctx.globalAlpha = 0.5 * (1 - tt.t / 1.3);
-      ctx.strokeStyle = TOTEM_RENK[tur]; ctx.lineWidth = 3; ctx.setLineDash([10, 9]);
-      ctx.beginPath(); ctx.arc(tt.x, tt.y, r, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
-    }
-    // Gölge + gövde
-    ctx.save();
-    ctx.globalAlpha = 0.25 * a;
-    ctx.fillStyle = "#000";
-    ctx.beginPath(); ctx.ellipse(tt.x, tt.y + 6, 26 * Math.min(1, 0.4 + e), 9, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    const g = typeof gorsel === "function" ? gorsel("totem-" + tur) : null;
-    const H = TOTEM_Y * (1 + (az ? 0 : tt.tepki * 0.05)), W = g ? H * g.naturalWidth / g.naturalHeight : 44;
-    ctx.save();
-    ctx.globalAlpha = a;
-    ctx.beginPath(); ctx.rect(tt.x - W, tt.y - H - 30, W * 2, H + 30 + 8); ctx.clip(); // zemin çizgisinin altına inmez
-    const yer = tt.y + 8 + (1 - Math.min(1, e)) * H;
-    if (g) ctx.drawImage(g, tt.x - W / 2, yer - H, W, H);
-    else { ctx.fillStyle = TOTEM_RENK[tur]; ctx.fillRect(tt.x - 16, yer - H, 32, H); } // resim yüklenemezse yedek
-    ctx.restore();
-    totemSvCiz(ctx, tt, tur, a, az);
-    // Kalan süre çubuğu (gövdenin üstünde)
-    if (e >= 1) {
-      const bw = 34, k = Math.max(0, 1 - tt.t / tt.sure);
-      ctx.save(); ctx.globalAlpha = 0.85;
-      ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(tt.x - bw / 2 - 1, tt.y - TOTEM_Y - 12, bw + 2, 6);
-      ctx.fillStyle = TOTEM_RENK[tur]; ctx.fillRect(tt.x - bw / 2, tt.y - TOTEM_Y - 11, bw * k, 4);
-      ctx.restore();
-    }
+    totemTekCiz(ctx, tt, tur, az);
   }
 }
 

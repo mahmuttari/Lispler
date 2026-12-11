@@ -14187,13 +14187,565 @@
      "kaynak": "ElevenLabs sitesi (SFX v3, 1,0 sn, istem etkisi %55), istem A 4 adaydan #4; 2 istem × 4 aday = 24 kredi; 9 Aralık 2026 (CAM1)"
     }
    ]
+  },
+  "eforKinkin": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforKinkin-1.m4a",
+     "istem": "Child voice, boy age 9-10, fast energetic fearless runner firing energy pistol: single short sharp effort exhale 'ha!', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.455,
+      "tepe": 0.686,
+      "rms_db": -21.5,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 1252,
+      "bayt": 4628,
+      "merkez_hz": 2502,
+      "duzluk": 0.013
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #4, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforKinkinBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforKinkinBuyuk-1.m4a",
+     "istem": "Child voice, boy age 9-10, fast energetic runner: strongest super shot, quick inhale then longer rising powerful effort exhale 'haaah!', single non-verbal grunt, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.932,
+      "tepe": 0.703,
+      "rms_db": -16.9,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 872,
+      "bayt": 8486,
+      "merkez_hz": 2450,
+      "duzluk": 0.019
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #1, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforVeryi": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforVeryi-1.m4a",
+     "istem": "Child voice, boy age 10-11, big strong blacksmith's grandson, slightly slow: single deep chesty swing effort 'hhuuh!', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.465,
+      "tepe": 0.711,
+      "rms_db": -15.4,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 479,
+      "bayt": 4735,
+      "merkez_hz": 2440,
+      "duzluk": 0.022
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #1, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforVeryiBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforVeryiBuyuk-1.m4a",
+     "istem": "Child voice, boy age 10-11, big strong blacksmith's grandson: mightiest hammer swing, short breath in then long deep rumbling rising effort 'hhuuuh!', single non-verbal exhale, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.953,
+      "tepe": 0.705,
+      "rms_db": -17.0,
+      "bas_sessizlik_ms": 7.8,
+      "baskin_hz": 490,
+      "bayt": 8726,
+      "merkez_hz": 2685,
+      "duzluk": 0.025
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #3, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforKornet": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforKornet-1.m4a",
+     "istem": "Child voice, boy age 9-10, mysterious silent wizard: single low breathy near-whisper magical effort 'hhm', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.474,
+      "tepe": 0.697,
+      "rms_db": -14.2,
+      "bas_sessizlik_ms": 6.9,
+      "baskin_hz": 321,
+      "bayt": 4828,
+      "merkez_hz": 2026,
+      "duzluk": 0.026
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #1, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforKornetBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforKornetBuyuk-1.m4a",
+     "istem": "Child voice, boy age 9-10, mysterious silent wizard: strongest spell, soft inhale then longer low breathy rising mysterious effort 'hhmmm', single non-verbal exhale, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.962,
+      "tepe": 0.696,
+      "rms_db": -13.7,
+      "bas_sessizlik_ms": 5.3,
+      "baskin_hz": 341,
+      "bayt": 8934,
+      "merkez_hz": 1737,
+      "duzluk": 0.018
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #3, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforMark": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforMark-1.m4a",
+     "istem": "Child voice, girl age 9-10, adventurous treasure hunter: short held breath then crisp release effort 'hah', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.46,
+      "tepe": 0.697,
+      "rms_db": -20.3,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 1160,
+      "bayt": 4501,
+      "merkez_hz": 2550,
+      "duzluk": 0.014
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #3, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforMarkBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforMarkBuyuk-1.m4a",
+     "istem": "Child voice, girl age 9-10, clever treasure hunter: strongest crossbow pull, longer tense inhale then strong rising release effort 'hhhaah', single non-verbal exhale, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.944,
+      "tepe": 0.646,
+      "rms_db": -18.5,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 848,
+      "bayt": 8603,
+      "merkez_hz": 2885,
+      "duzluk": 0.027
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #2, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforKent": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforKent-1.m4a",
+     "istem": "Child voice, boy age 10-11, hooded serious calm shadow wielder: single low tight controlled effort 'hhm!', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.48,
+      "tepe": 0.699,
+      "rms_db": -15.0,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 364,
+      "bayt": 4879,
+      "merkez_hz": 2216,
+      "duzluk": 0.019
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #4, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforKentBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforKentBuyuk-1.m4a",
+     "istem": "Child voice, boy age 10-11, calm hooded shadow wielder: strongest vortex throw, quiet inhale then longer low restrained rising effort 'hhhmm!', single non-verbal exhale, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.974,
+      "tepe": 0.701,
+      "rms_db": -14.5,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 263,
+      "bayt": 8985,
+      "merkez_hz": 1970,
+      "duzluk": 0.025
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #4, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforPonko": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforPonko-1.m4a",
+     "istem": "Child voice, boy age 8-9, tiny confident cheerful cowboy sheriff: quick snappy draw effort 'hah!', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.461,
+      "tepe": 0.696,
+      "rms_db": -19.9,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 1064,
+      "bayt": 4695,
+      "merkez_hz": 2270,
+      "duzluk": 0.015
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #3, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforPonkoBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforPonkoBuyuk-1.m4a",
+     "istem": "Child voice, boy age 8-9, tiny confident cowboy sheriff: biggest fast draw, quick breath then longer bold rising effort 'hhaah!', single non-verbal exhale, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.969,
+      "tepe": 0.701,
+      "rms_db": -20.5,
+      "bas_sessizlik_ms": 5.0,
+      "baskin_hz": 1002,
+      "bayt": 8828,
+      "merkez_hz": 2459,
+      "duzluk": 0.019
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #2, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforGul": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforGul-1.m4a",
+     "istem": "Child voice, girl age 9-10, elegant determined archer princess: graceful draw breath then clean release 'hh-ah', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.487,
+      "tepe": 0.73,
+      "rms_db": -17.5,
+      "bas_sessizlik_ms": 2.2,
+      "baskin_hz": 1330,
+      "bayt": 4717,
+      "merkez_hz": 2748,
+      "duzluk": 0.018
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #2, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforGulBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforGulBuyuk-1.m4a",
+     "istem": "Child voice, girl age 9-10, elegant archer princess: strongest bow draw, longer poised inhale then firm rising release 'hhh-aah', single non-verbal exhale, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.929,
+      "tepe": 0.698,
+      "rms_db": -20.3,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 1608,
+      "bayt": 8436,
+      "merkez_hz": 2209,
+      "duzluk": 0.013
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #2, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforRani": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforRani-1.m4a",
+     "istem": "Child voice, girl age 7-8, tiny gentle brave healer: small sweet determined slingshot effort 'hıp!', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.431,
+      "tepe": 0.711,
+      "rms_db": -20.9,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 906,
+      "bayt": 4324,
+      "merkez_hz": 2924,
+      "duzluk": 0.024
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #3, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforRaniBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforRaniBuyuk-1.m4a",
+     "istem": "Child voice, girl age 7-8, tiny brave healer: strongest slingshot pull, little inhale then longer cute rising effort 'hhıp!', single non-verbal exhale, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.901,
+      "tepe": 0.69,
+      "rms_db": -22.5,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 548,
+      "bayt": 8222,
+      "merkez_hz": 3523,
+      "duzluk": 0.027
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #2, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforBeti": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforBeti-1.m4a",
+     "istem": "Child voice, girl age 8-9, joyful lively candy fairy: light bouncy playful effort 'hey-ya!', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.457,
+      "tepe": 0.716,
+      "rms_db": -15.9,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 612,
+      "bayt": 4662,
+      "merkez_hz": 2763,
+      "duzluk": 0.02
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #2, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforBetiBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforBetiBuyuk-1.m4a",
+     "istem": "Child voice, girl age 8-9, joyful candy fairy: biggest candy toss, quick happy inhale then longer bouncing rising effort 'hey-yaa!', single non-verbal exhale, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.97,
+      "tepe": 0.671,
+      "rms_db": -21.4,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 1636,
+      "bayt": 8739,
+      "merkez_hz": 3440,
+      "duzluk": 0.023
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #1, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforFanatik": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforFanatik-1.m4a",
+     "istem": "Child voice, boy age 10-11, disciplined kung-fu master: single short firm martial kiai effort 'hyah!', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.467,
+      "tepe": 0.697,
+      "rms_db": -19.2,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 949,
+      "bayt": 4708,
+      "merkez_hz": 2257,
+      "duzluk": 0.018
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #1, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforFanatikBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforFanatikBuyuk-1.m4a",
+     "istem": "Child voice, boy age 10-11, disciplined kung-fu master: strongest nunchaku spin, sharp inhale then longer powerful rising kiai 'hhyah!', single non-verbal exhale, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.919,
+      "tepe": 0.698,
+      "rms_db": -20.6,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 2116,
+      "bayt": 8308,
+      "merkez_hz": 3059,
+      "duzluk": 0.022
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #1, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforSilsen": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforSilsen-1.m4a",
+     "istem": "Child voice, girl age 9-10, calm warm spring guardian: soft breathy gentle effort 'haa', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.463,
+      "tepe": 0.7,
+      "rms_db": -18.0,
+      "bas_sessizlik_ms": 3.2,
+      "baskin_hz": 313,
+      "bayt": 4616,
+      "merkez_hz": 2444,
+      "duzluk": 0.012
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #1, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforSilsenBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforSilsenBuyuk-1.m4a",
+     "istem": "Child voice, girl age 9-10, calm warm spring guardian: strongest staff sweep, slow soft inhale then longer warm rising breathy effort 'hhaaa', single non-verbal exhale, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.954,
+      "tepe": 0.658,
+      "rms_db": -19.0,
+      "bas_sessizlik_ms": 4.0,
+      "baskin_hz": 330,
+      "bayt": 8696,
+      "merkez_hz": 3057,
+      "duzluk": 0.028
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #2, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforSercin": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforSercin-1.m4a",
+     "istem": "Child voice, girl age 9-10, agile wind-racing girl: quick airy light feather throw effort 'fuh!', non-verbal, dry close-mic recording, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 0.5,
+     "en_cok_sure": 0.75,
+     "olcum": {
+      "sure": 0.434,
+      "tepe": 0.706,
+      "rms_db": -20.4,
+      "bas_sessizlik_ms": 23.8,
+      "baskin_hz": 524,
+      "bayt": 4374,
+      "merkez_hz": 3456,
+      "duzluk": 0.035
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 0.5 sn, istem etkisi %55), 4 adaydan #3, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
+  },
+  "eforSercinBuyuk": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/eforSercinBuyuk-1.m4a",
+     "istem": "Child voice, girl age 9-10, agile wind-racing girl: strongest feather burst, fast inhale then longer airy rising effort 'ffuuh!', single non-verbal exhale, dry close-mic, no reverb, no music, no weapon or impact sound, warm mid-range tone, kids game, no scream, no pain, no crying, no laughing, no shrill squeal, no adult voice, no high-pitched.",
+     "uretilen_sure": 1.0,
+     "en_cok_sure": 1.15,
+     "olcum": {
+      "sure": 0.913,
+      "tepe": 0.709,
+      "rms_db": -16.4,
+      "bas_sessizlik_ms": 9.4,
+      "baskin_hz": 532,
+      "bayt": 8334,
+      "merkez_hz": 2994,
+      "duzluk": 0.03
+     },
+     "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #4, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 0,
   "son": 3053,
   "onceki_donemler": 10637,
-  "harcanan": 13714,
+  "harcanan": 13954,
   "limit": 66123
  }
 }

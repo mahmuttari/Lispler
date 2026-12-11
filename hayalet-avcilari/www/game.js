@@ -10544,6 +10544,7 @@ function fireProjectile(target) {
   // kendi silahı. Eskiden equippedGun() kullanılıyordu: süreli silahla atarken takılı silahın/karakterin sesi çalıyordu.
   audio.fire(game.player.gun || game.player.charKey); // SLS1: her silahın kendi ses kümesi
   if (sup && typeof superSes === "function") superSes(sup); // SLH3: süper atış sesi (12 efekt, tür ve kademeye göre)
+  if (sup && typeof eforSes === "function") eforSes(game.player.charKey, sup); // EFR1: süper atışta avcının efor nidası (silaha değil avcıya bağlı)
 }
 
 // SLH3: süper atışın ikinci hedef hasarı (zincir, sekme): çevrimiçi istemcide hit olayı (mevcut alanlar), kurucuda/tek kişide doğrudan

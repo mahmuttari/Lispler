@@ -39,6 +39,7 @@ const BEKLENEN = {
   aracAtis: 0.45, aracVurus: 0.35, tankTop: 0.9, tankPatlama: 1.1, // TNK1
    aracAlarm: 0.50, aracBin: 0.25, aracIn: 0.25, aracInfilak: 1.6, // ARC1
   atisSu: 0.35, atisIsik: 0.25, atisBalon: 0.4, atisPlazma: 0.4, atisKure: 0.45, atisYumruk: 0.45, yumrukVurus: 0.6, isinUv: 0.25, isinEmme: 0.25, // SES6 araç silahları
+  eforKinkin: 0.30, eforKinkinBuyuk: 0.55, eforVeryi: 0.30, eforVeryiBuyuk: 0.55, eforKornet: 0.30, eforKornetBuyuk: 0.55, eforMark: 0.30, eforMarkBuyuk: 0.55, eforKent: 0.30, eforKentBuyuk: 0.55, eforPonko: 0.30, eforPonkoBuyuk: 0.55, eforGul: 0.30, eforGulBuyuk: 0.55, eforRani: 0.30, eforRaniBuyuk: 0.55, eforBeti: 0.30, eforBetiBuyuk: 0.55, eforFanatik: 0.30, eforFanatikBuyuk: 0.55, eforSilsen: 0.30, eforSilsenBuyuk: 0.55, eforSercin: 0.30, eforSercinBuyuk: 0.55, // EFR1
 };
 
 const sonuclar = [];

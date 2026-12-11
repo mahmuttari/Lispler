@@ -99,6 +99,32 @@ function superSes(sup) {
   return typeof audio[ad] === "function" ? audio[ad](1, SUPER_PERDE[sup.kademe - 1]) : false;
 }
 
+// EFR1: süper atışta avcının efor nidası (kademe 1-2 kısa, 3 büyük). Efekt sesinden kısık; ortak 250 ms ara, aynı anda en çok 2 nida.
+const EFOR_SES = { kinkin: "eforKinkin", veryi: "eforVeryi", kornet: "eforKornet", mark: "eforMark", kent: "eforKent", ponko: "eforPonko", gul: "eforGul", rani: "eforRani", beti: "eforBeti", fanatik: "eforFanatik", silsen: "eforSilsen", sercin: "eforSercin" };
+const EFOR_CARP = [0.865, 1, 1];        // kademe 1: 0,45 (0,52 × 0,865), kademe 2: 0,52, kademe 3 (Buyuk): 0,60
+const EFOR_PERDE = [0.97, 1.03];
+const EFOR_ORTAK_BOSLUK = 250;         // ms, herhangi iki efor nidası arası
+const EFOR_MAKS = 2;                    // aynı anda çalan en çok nida
+const EFOR_SURE = [700, 700, 1100];     // ms, kademe başına nidanın çalma süresi (eşzamanlılık sayımı için)
+const _efor = { son: -1e9, bitisler: [] };
+function eforSesAdi(charKey, kademe) { const ad = EFOR_SES[charKey]; if (!ad) return null; return kademe >= 3 ? ad + "Buyuk" : ad; }
+function eforSes(charKey, sup, simdi) {
+  if (!sup || typeof audio === "undefined") return false;
+  const ad = eforSesAdi(charKey, sup.kademe);
+  if (!ad || typeof audio[ad] !== "function") return false;
+  const t = (typeof simdi === "number") ? simdi : performance.now();
+  if (t - _efor.son < EFOR_ORTAK_BOSLUK) return false;
+  _efor.bitisler = _efor.bitisler.filter((x) => x > t);
+  if (_efor.bitisler.length >= EFOR_MAKS) return false;
+  const k = Math.min(3, Math.max(1, sup.kademe | 0));
+  const sonuc = audio[ad](EFOR_CARP[k - 1], EFOR_PERDE);
+  if (sonuc === false) return false;
+  _efor.son = t;
+  _efor.bitisler.push(t + EFOR_SURE[k - 1]);
+  return true;
+}
+function eforSifirla() { _efor.son = -1e9; _efor.bitisler.length = 0; }
+
 // ---- Görünüm ----
 const SUPER_PARCA_SINIR = 48;         // aynı anda en çok efekt parçası
 const SUPER_OLCEK = [1.25, 1.5, 1.85]; // mermi boyu çarpanı

@@ -609,6 +609,33 @@
     [1800, 2400].forEach((f, i) => nota(b, { tur: "triangle", f0: f, sure: 0.15, gain: 0.06, t0: 0.1 + i * 0.07 }));
   });
 
+  // EFR1: süper atış efor nidası; ElevenLabs kaydı yüklenmezse kısa yumuşak nefes yedeği
+  function eforNefes(b, sure, ff) { gurultu(b, { filtre: "bandpass", ff, ff1: ff * 0.7, q: 1.2, sure, gain: 0.30, atak: 0.02, yumusak: true }); nota(b, { tur: "sine", f0: ff * 0.45, f1: ff * 0.3, sure: sure * 0.6, gain: 0.10, atak: 0.02 }); }
+  tanim("eforKinkin", 0.30, "fire", (b) => eforNefes(b, 0.30, 900));
+  tanim("eforKinkinBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 800));
+  tanim("eforVeryi", 0.30, "fire", (b) => eforNefes(b, 0.30, 900));
+  tanim("eforVeryiBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 800));
+  tanim("eforKornet", 0.30, "fire", (b) => eforNefes(b, 0.30, 900));
+  tanim("eforKornetBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 800));
+  tanim("eforMark", 0.30, "fire", (b) => eforNefes(b, 0.30, 1200));
+  tanim("eforMarkBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 1050));
+  tanim("eforKent", 0.30, "fire", (b) => eforNefes(b, 0.30, 900));
+  tanim("eforKentBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 800));
+  tanim("eforPonko", 0.30, "fire", (b) => eforNefes(b, 0.30, 900));
+  tanim("eforPonkoBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 800));
+  tanim("eforGul", 0.30, "fire", (b) => eforNefes(b, 0.30, 1200));
+  tanim("eforGulBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 1050));
+  tanim("eforRani", 0.30, "fire", (b) => eforNefes(b, 0.30, 1200));
+  tanim("eforRaniBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 1050));
+  tanim("eforBeti", 0.30, "fire", (b) => eforNefes(b, 0.30, 1200));
+  tanim("eforBetiBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 1050));
+  tanim("eforFanatik", 0.30, "fire", (b) => eforNefes(b, 0.30, 900));
+  tanim("eforFanatikBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 800));
+  tanim("eforSilsen", 0.30, "fire", (b) => eforNefes(b, 0.30, 1200));
+  tanim("eforSilsenBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 1050));
+  tanim("eforSercin", 0.30, "fire", (b) => eforNefes(b, 0.30, 1200));
+  tanim("eforSercinBuyuk", 0.55, "fire", (b) => eforNefes(b, 0.55, 1050));
+
   // ARC1: tank (arac.js); ElevenLabs dosyası yüklenmemişse bu yedekler çalar. Rölanti ve yürüyüş döngüleri yalnız dosyadır (arac.js)
   tanim("aracAtis", 0.45, "sfx", (b) => {
     nota(b, { tur: "sine", f0: 150, f1: 42, sure: 0.34, gain: 0.42, atak: 0.004 });
@@ -701,6 +728,12 @@
     });
   });
 
+  // EFR1: süper atış efor nidaları — aynı adın en kısa arası (kısa 400 ms, büyük 600 ms), aynı addan tek ses, dar perde oynaması
+  const EFOR_ADLARI = ["eforKinkin", "eforKinkinBuyuk", "eforVeryi", "eforVeryiBuyuk", "eforKornet", "eforKornetBuyuk", "eforMark", "eforMarkBuyuk", "eforKent", "eforKentBuyuk", "eforPonko", "eforPonkoBuyuk", "eforGul", "eforGulBuyuk", "eforRani", "eforRaniBuyuk", "eforBeti", "eforBetiBuyuk", "eforFanatik", "eforFanatikBuyuk", "eforSilsen", "eforSilsenBuyuk", "eforSercin", "eforSercinBuyuk"];
+  Object.assign(BOSLUK, Object.fromEntries(EFOR_ADLARI.map((a) => [a, a.endsWith("Buyuk") ? 600 : 400])));
+  Object.assign(MAKS_AYNI, Object.fromEntries(EFOR_ADLARI.map((a) => [a, 1])));
+  Object.assign(PERDE, Object.fromEntries(EFOR_ADLARI.map((a) => [a, [0.97, 1.03]])));
+
   const SES_ADLARI = Object.keys(SES_TARIFLERI);
   const SES_HACIM = {
     click: 0.50, toast: 0.50, fire: 0.45, fireBaloncuk: 0.45, fireLazer: 0.45,
@@ -721,6 +754,8 @@
     bossDuzNida: 0.55, bossBumNida: 0.55, bossKancaNida: 0.55, bossVurusNida: 0.55, bossYelpazeNida: 0.55, bossHalkaNida: 0.55, bossAtilisNida: 0.55, bossMeteorNida: 0.55, bossSarmalNida: 0.55, bossKalkanNida: 0.55,
     superEnerji: 0.60, superYildirim: 0.80, superYay: 0.60, superOk: 0.80, superKristal: 0.60, superKristalYagmur: 0.80, // SLH3 süper atış (kademe 3 daha gür)
     superSekme: 0.60, superSekmeBuyuk: 0.80, superSok: 0.65, superSokBuyuk: 0.90, superPatla: 0.60, superPatlaBuyuk: 0.85,
+    // EFR1: süper atış efor nidaları (efekt sesinden kısık)
+    eforKinkin: 0.52, eforKinkinBuyuk: 0.60, eforVeryi: 0.52, eforVeryiBuyuk: 0.60, eforKornet: 0.52, eforKornetBuyuk: 0.60, eforMark: 0.52, eforMarkBuyuk: 0.60, eforKent: 0.52, eforKentBuyuk: 0.60, eforPonko: 0.52, eforPonkoBuyuk: 0.60, eforGul: 0.52, eforGulBuyuk: 0.60, eforRani: 0.52, eforRaniBuyuk: 0.60, eforBeti: 0.52, eforBetiBuyuk: 0.60, eforFanatik: 0.52, eforFanatikBuyuk: 0.60, eforSilsen: 0.52, eforSilsenBuyuk: 0.60, eforSercin: 0.52, eforSercinBuyuk: 0.60,
     aracAtis: 0.85, aracVurus: 0.75, tankTop: 0.95, tankPatlama: 0.9, atisSu: 0.7, atisIsik: 0.6, atisBalon: 0.75, atisPlazma: 0.75, atisKure: 0.75, atisYumruk: 0.8, yumrukVurus: 0.9, isinUv: 0.45, isinEmme: 0.5, // SES6
      aracAlarm: 0.55, aracBin: 0.55, aracIn: 0.55, aracInfilak: 1.0, // ARC1
   };
@@ -739,6 +774,8 @@
          bossDuz: 1, bossDuzNida: 1, bossBum: 1, bossBumNida: 1, bossKanca: 1, bossKancaNida: 1, bossVurus: 1, bossVurusNida: 1, bossYelpaze: 1, bossYelpazeNida: 1, bossHalka: 1, bossHalkaNida: 1, bossAtilis: 1, bossAtilisNida: 1, bossMeteor: 1, bossMeteorNida: 1, bossSarmal: 1, bossSarmalNida: 1, bossKalkan: 1, bossKalkanNida: 1, // BSS1: boss vuruş efektleri + nidaları, ElevenLabs tek kayıt; ton perdeden
          superEnerji: 10, superYildirim: 10, superYay: 10, superOk: 10, superKristal: 10, superKristalYagmur: 10, superSekme: 10, superSekmeBuyuk: 10,
          superSok: 10, superSokBuyuk: 10, superPatla: 10, superPatlaBuyuk: 10, // SES6: süper atışlar da 10 sürüm
+         // EFR1: süper atış efor nidaları (tek sürüm)
+         eforKinkin: 1, eforKinkinBuyuk: 1, eforVeryi: 1, eforVeryiBuyuk: 1, eforKornet: 1, eforKornetBuyuk: 1, eforMark: 1, eforMarkBuyuk: 1, eforKent: 1, eforKentBuyuk: 1, eforPonko: 1, eforPonkoBuyuk: 1, eforGul: 1, eforGulBuyuk: 1, eforRani: 1, eforRaniBuyuk: 1, eforBeti: 1, eforBetiBuyuk: 1, eforFanatik: 1, eforFanatikBuyuk: 1, eforSilsen: 1, eforSilsenBuyuk: 1, eforSercin: 1, eforSercinBuyuk: 1,
          aracRolanti: 1, aracYuru: 1, aracPalet: 1, aracPaletB: 1, aracAtis: 10, aracVurus: 10, aracAlarm: 1, aracBin: 1, aracIn: 1, aracInfilak: 6 }, // ARC1: tank (rölanti/yürüyüş döngüleri arac.js'te çalar); seyrek tek seferlik sesler (boss, bossDie, unlock, levelUp, win, lose) 1 sürüm
   };
   // SLS1: silah sesleri (grup d): her silahın kendi 10 sürümü; genel yükleme sırasına GİRMEZ, silah seçilince (audio.silahHazirla) yüklenir

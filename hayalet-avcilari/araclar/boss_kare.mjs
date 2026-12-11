@@ -23,11 +23,11 @@ const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/glt
 // ---- Komut satırı ----
 const arg = process.argv.slice(2);
 if (arg.length < 1) {
-  console.error('Kullanım: node araclar/boss_kare.mjs <glb> --kod <kod> [--yukselim 47.3] [--hucre 256] [--onizle <png>] [--yuzonizle <png>] [--yuz3b] [--cikis <dizin>]');
+  console.error('Kullanım: node araclar/boss_kare.mjs <glb> --kod <kod> [--yukselim 47.3] [--hucre 256] [--onizle <png>] [--yuzonizle <png>] [--yuz3b] [--cikis <dizin>] [--goz x1,y1,x2,y2]');
   process.exit(1);
 }
 const glbGirdi = arg[0];
-const secenek = { kod: null, yukselim: 47.3, hucre: 256, onizle: null, yuzonizle: null, on: '+z', yuz3b: false, cikis: null };
+const secenek = { kod: null, yukselim: 47.3, hucre: 256, onizle: null, yuzonizle: null, on: '+z', yuz3b: false, cikis: null, goz: null };
 for (let i = 1; i < arg.length; i++) {
   const a = arg[i];
   if (a === '--kod') secenek.kod = arg[++i];
@@ -38,9 +38,15 @@ for (let i = 1; i < arg.length; i++) {
   else if (a === '--on') secenek.on = arg[++i];
   else if (a === '--yuz3b') secenek.yuz3b = true; // YUZ3B: 2B yüz izdüşümü yerine 3B yüz takımı
   else if (a === '--cikis') secenek.cikis = arg[++i]; // YUZ3B: webp bu dizine; veri dosyaları değişmez (pilot)
+  else if (a === '--goz') secenek.goz = arg[++i].split(',').map(Number); // ITY1: elle göz konumu x1,y1,x2,y2 (ön yüz görüntüsü, 512 px; maskeli IT)
   else { console.error('Bilinmeyen seçenek: ' + a); process.exit(1); }
 }
 if (!secenek.kod) { console.error('--kod zorunlu (klasik ya da iki harfli ülke kodu)'); process.exit(1); }
+// ITY1 (11 Ara 2026): gözü kendiliğinden bulunamayan maskeli boss'lar için kayıtlı göz konumu (ön yüz görüntüsü 512 px; --goz ezer).
+// IT: Venedik maskesinin göz delikleri (kullanıcı: "3B'ye çevir").
+const ELLE_GOZ = { IT: [210, 202, 278, 202] };
+if (!secenek.goz && ELLE_GOZ[secenek.kod]) secenek.goz = ELLE_GOZ[secenek.kod].slice();
+if (secenek.goz && !(secenek.goz.length === 4 && secenek.goz.every((v) => Number.isFinite(v) && v >= 0 && v <= 512))) { console.error('--goz x1,y1,x2,y2 (0-512 arası dört sayı) olmalı'); process.exit(1); } // ITY1
 if (!(secenek.kod === 'klasik' || /^[A-Z]{2}$/.test(secenek.kod))) {
   console.error('Geçersiz --kod: ' + secenek.kod + ' (klasik ya da iki büyük harf olmalı)');
   process.exit(1);
@@ -272,7 +278,11 @@ window.bossCiz = async (ayar) => {
 
   let gozSol, gozSag, bulundu = false;
   let gozSolBil = null, gozSagBil = null;
-  if (enIyi) {
+  if (ayar.goz && ayar.goz.length === 4) { // ITY1: elle göz konumu (göz bileşeni örtülmez; maskenin göz deliği yerinde kalır)
+    bulundu = true;
+    gozSol = [ayar.goz[0], ayar.goz[1]];
+    gozSag = [ayar.goz[2], ayar.goz[3]];
+  } else if (enIyi) {
     bulundu = true;
     const [a, b] = enIyi;
     if (a.cx < b.cx) { gozSol = [a.cx, a.cy]; gozSag = [b.cx, b.cy]; gozSolBil = a; gozSagBil = b; }
@@ -786,7 +796,7 @@ let cikisKodu = 0;
 try {
   await p.goto(`http://127.0.0.1:${sunucu.address().port}/__boss.html`, { waitUntil: 'load' });
   await p.waitForFunction(() => window.bossHazir === true, null, { timeout: 30000 });
-  const ayar = { hucre: secenek.hucre, yukselim: secenek.yukselim, on: secenek.on, onizle: !!secenek.onizle, yuzonizle: !!secenek.yuzonizle, yuz3b: secenek.yuz3b };
+  const ayar = { hucre: secenek.hucre, yukselim: secenek.yukselim, on: secenek.on, onizle: !!secenek.onizle, yuzonizle: !!secenek.yuzonizle, yuz3b: secenek.yuz3b, goz: secenek.goz };
   const veri = await p.evaluate((a) => window.bossCiz(a), ayar);
 
   const coz = (d) => Buffer.from(d.replace(/^data:image\/png;base64,/, ''), 'base64');

@@ -11080,6 +11080,7 @@ function damageBot(dmg) {
     return;
   }
   spawnDeathParticles(b.x, b.y);
+  if (typeof audio.botOl === "function") audio.botOl(); // BTS1: tatlı robot kapanma sesi (eskiden sessiz)
   game.pickups.push({ x: b.x, y: b.y, kind: "kalp" });
   showToast(t("💔 Bot yenildi! İçinden kalp çıktı."));
   game.bot = null;
@@ -11097,7 +11098,6 @@ function botaDokun(clientX, clientY) {
   game.player.botTargetUntil = performance.now() + 2500;
 }
 
-  if (typeof audio.botOl === "function") audio.botOl(); // BTS1: tatlı robot kapanma sesi (eskiden sessiz)
 // Can çubuğu (bot, öteki oyuncular, pet): ChatGPT altın çerçevesi (ui-can-cubugu, 256x64) ve iç boşluğa dolgu (drawGhost'taki
 // oranlar: iç boşluk genişliğin %88'i, yüksekliğin %58'i). cx: orta, cy: orta çizgi, w: iç genişlik, oran 0..1.
 // Çerçeve resmi yoksa false döner: çağıran eski düz dikdörtgenleri çizer. window'a açılır (pet.js kullanır).

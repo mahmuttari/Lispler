@@ -1972,4 +1972,12 @@ I18N.ar = {
   "☁ Yeni kayıt oyun bitince yüklenecek": "☁ سيتم تحميل الحفظ الجديد بعد انتهاء اللعبة",
   "☁ Kayıt çok büyük, eşitlenemedi": "☁ الحفظ كبير جدًا، تعذّرت المزامنة",
   "☁ Otomatik eşitleme açık": "☁ المزامنة التلقائية مفعّلة",
+  "ayrıldı": "غادر",
+  "↩ Oyuna geri döndün: {n} 👻": "↩ لقد عدت إلى اللعبة: {n} 👻",
+  "Yarım kalan çevrimiçi oyunun sürüyor. Geri dönmek ister misin?": "لعبتك عبر الإنترنت غير المكتملة ما زالت مستمرة. هل تريد العودة؟",
+  "↩ Geri dön": "↩ عُد",
+  "Şimdi değil": "ليس الآن",
+  "Bu oyun bitmiş": "هذه اللعبة انتهت",
+  "↩ Yarım kalan oyuna dön": "↩ عُد إلى اللعبة غير المكتملة",
+  "🎁 Birincilik ödülü: +{n} 💰": "🎁 جائزة المركز الأول: +{n} 💰",
 };

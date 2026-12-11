@@ -1689,6 +1689,7 @@ body.is-tablet .name-input { font-size: 26px; max-width: 400px; }
 .ts-sira { min-width: 26px; text-align: center; font-weight: 800; direction: ltr; unicode-bidi: isolate; } /* "4." AR'da ".4" olmasın */
 .ts-ad { flex: 0 1 auto; min-width: 0; text-align: start; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ts-sen { font-size: 12px; opacity: 0.75; white-space: nowrap; }
+.ts-ayr { font-size: 12px; opacity: 0.6; white-space: nowrap; font-style: italic; }
 .ts-av { margin-inline-start: auto; font-weight: 800; color: #ffd166; white-space: nowrap; }
 .ts-kupa { font-size: 17px; }
 .kupa-sayisi { margin-top: 4px; font-size: 14px; font-weight: 700; color: #ffd166; }

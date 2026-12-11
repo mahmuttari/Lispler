@@ -1972,4 +1972,12 @@ I18N.zh = {
   "☁ Yeni kayıt oyun bitince yüklenecek": "☁ 新存档将在游戏结束后加载",
   "☁ Kayıt çok büyük, eşitlenemedi": "☁ 存档过大，无法同步",
   "☁ Otomatik eşitleme açık": "☁ 自动同步已开启",
+  "ayrıldı": "已离开",
+  "↩ Oyuna geri döndün: {n} 👻": "↩ 你已回到游戏：{n} 👻",
+  "Yarım kalan çevrimiçi oyunun sürüyor. Geri dönmek ister misin?": "你未完成的在线游戏还在进行中。要返回吗？",
+  "↩ Geri dön": "↩ 返回",
+  "Şimdi değil": "现在不要",
+  "Bu oyun bitmiş": "这局游戏已结束",
+  "↩ Yarım kalan oyuna dön": "↩ 返回未完成的游戏",
+  "🎁 Birincilik ödülü: +{n} 💰": "🎁 第一名奖励：+{n} 💰",
 };

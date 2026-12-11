@@ -1972,4 +1972,12 @@ I18N.en = {
   "☁ Yeni kayıt oyun bitince yüklenecek": "☁ New save will load after the game ends",
   "☁ Kayıt çok büyük, eşitlenemedi": "☁ Save is too large, could not sync",
   "☁ Otomatik eşitleme açık": "☁ Auto-sync on",
+  "ayrıldı": "left",
+  "↩ Oyuna geri döndün: {n} 👻": "↩ You're back in the game: {n} 👻",
+  "Yarım kalan çevrimiçi oyunun sürüyor. Geri dönmek ister misin?": "Your unfinished online game is still running. Do you want to return?",
+  "↩ Geri dön": "↩ Return",
+  "Şimdi değil": "Not now",
+  "Bu oyun bitmiş": "This game is over",
+  "↩ Yarım kalan oyuna dön": "↩ Return to unfinished game",
+  "🎁 Birincilik ödülü: +{n} 💰": "🎁 First-place prize: +{n} 💰",
 };

@@ -155,6 +155,18 @@
           }
         },
 
+        "ayrilanlar": {
+          ".write": "!newData.exists() && auth != null && data.parent().child('hostUid').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name', 'av', 't'])",
+            "name":   { ".validate": "newData.isString() && newData.val().length <= 50" },
+            "av":     { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+            "t":      { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+
         "$other": { ".validate": false }
       }
     },

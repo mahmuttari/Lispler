@@ -1283,6 +1283,7 @@ const defaultSave = {
   elmas: 0,
   zumrut: 0,
   kupa: 0,             // çevrimiçi turu birinci bitirince (3.13.0)
+  birincilik: { gun: "", adet: 0, odalar: [] }, // AYR1: birincilik ödülü günlük sayaç ve ödül alınan odalar
   selectedChar: "kinkin",
   selectedCostume: { kinkin: 0, veryi: 0, kornet: 0, mark: 0, kent: 0, ponko: 0, gul: 0, rani: 0, beti: 0, fanatik: 0, silsen: 0, sercin: 0 },
   unlockedChars: { kinkin: true, veryi: false, kornet: false, mark: false, kent: false, ponko: false, gul: false, rani: false, beti: false, fanatik: false, silsen: false, sercin: false },
@@ -3954,6 +3955,7 @@ async function openOnline() {
   setOnlineStatus(t("Firebase'e bağlanıyor..."));
   online.uid = await onlineKimlik();
   if (online.uid) { setOnlineStatus(""); sunucuSaatiniDinle(); } else baglantiYok();
+  geriDonusDenetle(false); // AYR1: yarım kalan oyun düğmesi
 }
 function leaveOnlineToOnline() {
   listeyiKapat();
@@ -4175,6 +4177,8 @@ async function joinRoom(roomId) {
   if (odaEskiMi(room)) { eskiOdaBildir(); return; } // eski sürüm odası: hiçbir şey yazılmaz
   const players = room.players || {};
   if (!players[uid] && Object.keys(players).length >= (room.maxPlayers || 5)) { showToast(t("Oda dolu")); return; }
+  const ayr = room.status === "playing" && room.ayrilanlar && room.ayrilanlar[uid]; // AYR1: ayrılan geri dönüyor
+  online.geriDonusAv = ayr && Number.isFinite(ayr.av) ? ayr.av : null;
   const giris = makePlayerEntry(room.status === "playing");
   if (players[uid] && players[uid].joinedAt) giris.joinedAt = players[uid].joinedAt;
   const katildi = await rtdb.put(`rooms/${roomId}/players/${uid}`, giris);
@@ -4184,6 +4188,7 @@ async function joinRoom(roomId) {
   online.roomId = roomId;
   online.isHost = (room.hostUid === uid);
   online.ortadanKatildi = room.status === "playing";
+  if (ayr) rtdb.remove(`rooms/${roomId}/ayrilanlar/${uid}`); // AYR1
   enterLobby(room);
 }
 
@@ -4192,7 +4197,7 @@ function enterLobby(room) {
   online.ayriliyor = false;
   online.cachedRoom = {
     name: room.name, maxPlayers: room.maxPlayers || 5, hostUid: room.hostUid, hostName: room.hostName,
-    status: room.status || "lobby", players: room.players || {}, tur: !!room.tur, level: room.level || 1,
+    status: room.status || "lobby", players: room.players || {}, ayrilanlar: room.ayrilanlar || {}, tur: !!room.tur, level: room.level || 1,
     yj: Number(room.yj) || 0,
   };
   online.alinanlar = new Set();
@@ -4222,6 +4227,7 @@ function startRoomListener() {
   odaDinle(`${yol}/hostUid`, (v) => hostDegisti(v));
   odaDinle(`${yol}/status`, (v) => durumDegisti(v));
   odaDinle(`${yol}/players`, (v) => oyuncularDegisti(v || {}));
+  odaDinle(`${yol}/ayrilanlar`, (v) => { if (online.cachedRoom) online.cachedRoom.ayrilanlar = v || {}; }); // AYR1
   if (online.cachedRoom && online.cachedRoom.tur) { // Dünya Turu odası: kalınan ülke (kurucu tur sonunda yazar)
     odaDinle(`${yol}/level`, (v) => {
       if (typeof v !== "number" || !online.cachedRoom) return;
@@ -4323,7 +4329,9 @@ function kaydimiTazele(zorla) {
   _sonAv = -1;
   _sonGc = -1; _gcBeklet = 0;
   _sonGn = null; _gnBeklet = 0;
+  _sonTt = null; _ttBeklet = 0; // TOT4: kayıt yeniden yazılınca totemler de yeniden gider
   rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, kayit);
+  if (game.running && online.mode) { rtdb.remove(`rooms/${online.roomId}/ayrilanlar/${online.uid}`); ayrilmaKaydiHazirla(true); } // AYR1: kopup geri gelen ayrılan sayılmaz
 }
 
 function setupOnDisconnect() {
@@ -4480,6 +4488,7 @@ async function leaveRoom() {
 async function odadanCik() {
   const roomId = online.roomId;
   if (!roomId) return;
+  const oyunda = !!(game.running && online.mode); // AYR1
   online.ayriliyor = true;
   if (game.running && online.mode) flushOnlineRewards();
   stopMpSync();
@@ -4496,6 +4505,9 @@ async function odadanCik() {
   online.cachedRoom = null;
   const db = fbDb();
   if (db) db.ref(`rooms/${roomId}/players/${uid}`).onDisconnect().cancel().catch(() => {});
+  if (db) db.ref(`rooms/${roomId}/ayrilanlar/${uid}`).onDisconnect().cancel().catch(() => {}); // AYR1
+  if (oyunda && !(hostum && tekBasina)) { await rtdb.put(`rooms/${roomId}/ayrilanlar/${uid}`, ayrilmaKaydi()); sonOdaYaz(roomId); } // AYR1: oyundan çıkan sıralamada kalır, geri dönebilir
+  else sonOdaSil();
   if (hostum && tekBasina) await rtdb.remove(`rooms/${roomId}`);
   else await rtdb.remove(`rooms/${roomId}/players/${uid}`);
   online.ayriliyor = false;
@@ -4536,6 +4548,7 @@ async function startMpGame() {
   try {
     await rtdb.put(`rooms/${online.roomId}/state`, null);
     await rtdb.put(`rooms/${online.roomId}/events`, null);
+    await rtdb.put(`rooms/${online.roomId}/ayrilanlar`, null); // AYR1: yeni turda eski ayrılanlar silinir
     // lastSeen 0: oyundaki oda listeye girmez (liste lastSeen'e göre sorulur)
     if (!await rtdb.patch(`rooms/${online.roomId}`, { status: "playing", lastSeen: 0 })) {
       showToast(t("⚠ Bağlantı: {hata}", { hata: online.lastError || t("bilinmeyen hata") }));
@@ -4565,18 +4578,68 @@ function startMpGameClient() {
   // Oyun sürerken katılan: ülkesini, müziğini (teaser'sız) ve tanıtımını kurucunun ilk durumu belirler (turDurumGeldi)
   startGame(turUlke ? { tur: true, ulke: turUlke.sira, ortadan: online.ortadanKatildi } : undefined);
   online.ortadanKatildi = false;
+  if (Number.isFinite(online.geriDonusAv)) { game.totalCaught = Math.max(game.totalCaught || 0, online.geriDonusAv); showToast(t("↩ Oyuna geri döndün: {n} 👻", { n: game.totalCaught })); } // AYR1
+  online.geriDonusAv = null;
   uzakOyunculariGuncelle((online.cachedRoom && online.cachedRoom.players) || {});
   startMpSync();
+  ayrilmaKaydiHazirla(true); // AYR1
 }
 
+const SON_ODA_ANAHTARI = "hayaletAvcilariSonOda";
+const GERI_DONUS_MS = 10 * 60 * 1000;
+function sonOdaYaz(oda) { try { localStorage.setItem(SON_ODA_ANAHTARI, JSON.stringify({ oda, t: Date.now() })); } catch (_) {} }
+function sonOdaSil() { try { localStorage.removeItem(SON_ODA_ANAHTARI); } catch (_) {} }
+function sonOdaOku() { try { const o = JSON.parse(localStorage.getItem(SON_ODA_ANAHTARI) || "null"); return o && typeof o.oda === "string" && o.oda.length === 6 && typeof o.t === "number" && Date.now() - o.t <= GERI_DONUS_MS ? o : null; } catch (_) { return null; } }
+async function geriDonusDenetle(soru) {
+  const s = sonOdaOku();
+  const btn = document.getElementById("geri-don-btn");
+  if (btn) btn.style.display = "none";
+  if (!s || online.roomId) return;
+  const uid = online.uid || await onlineKimlik();
+  if (!uid) return;
+  online.uid = uid;
+  const oda = await rtdb.get(`rooms/${s.oda}`);
+  if (!oda || oda.status !== "playing") { sonOdaSil(); return; }
+  if (btn) { btn.style.display = ""; btn.dataset.oda = s.oda; }
+  if (soru && !game.running && document.getElementById("screen-menu").classList.contains("active")) {
+    if (await oyunOnay(t("Yarım kalan çevrimiçi oyunun sürüyor. Geri dönmek ister misin?"), { evet: t("↩ Geri dön"), hayir: t("Şimdi değil") })) geriDonusKatil(); else sonOdaSil();
+  }
+}
+function geriDonusKatil() {
+  const s = sonOdaOku();
+  const btn = document.getElementById("geri-don-btn");
+  if (btn) btn.style.display = "none";
+  if (!s) { showToast(t("Bu oyun bitmiş")); return; }
+  sunucuSaatiniDinle();
+  joinRoom(s.oda);
+}
+window.addEventListener("load", () => setTimeout(() => { if (sonOdaOku()) geriDonusDenetle(true); }, 3000)); // AYR1: uygulama kapanıp açılınca
+// AYR1: oyun sürerken bağlantı koparsa (ağ düşer, uygulama kapanır) sıralamada kalmak için ayrılan kaydı; av değiştikçe tazelenir
+let _ayrHazirAv = -1, _ayrHazirZaman = 0;
+function ayrilmaKaydi() { return { name: String(save.playerName || t("Avcı")).slice(0, 50), av: Math.max(0, Math.min(100000, Math.floor(game.totalCaught || 0))), t: sunucuZamani() }; }
+function ayrilmaKaydiHazirla(zorla) {
+  if (!fbDb() || !online.roomId || !online.uid || !(game.running && online.mode)) return;
+  if (!zorla && (game.totalCaught === _ayrHazirAv || performance.now() - _ayrHazirZaman < 2000)) return;
+  _ayrHazirAv = game.totalCaught; _ayrHazirZaman = performance.now();
+  const db = fbDb();
+  db.ref(`rooms/${online.roomId}/ayrilanlar/${online.uid}`).onDisconnect().set(ayrilmaKaydi()).catch(() => {});
+  sonOdaYaz(online.roomId);
+}
+function ayrilmaKaydiniIptal() {
+  const db = fbDb();
+  if (db && online.roomId && online.uid) db.ref(`rooms/${online.roomId}/ayrilanlar/${online.uid}`).onDisconnect().cancel().catch(() => {});
+  _ayrHazirAv = -1;
+}
 function startMpSync() {
   stopMpSync();
   _sonOyuncuKaydi = {};
   _sonEk = {}; _ekBeklet = 0;
   _sonTamKayit = 0;
   _sonAv = -1;
+  _ayrHazirAv = -1; // AYR1
   _sonGc = -1; _gcBeklet = 0;
   _sonGn = null; _gnBeklet = 0;
+  _sonTt = null; _ttBeklet = 0; // TOT4: kayıt yeniden yazılınca totemler de yeniden gider
   _sonPickupImza = "";
   online.pushTimer = setInterval(mpPush, MP_PUSH_MS);
   if (online.mode === "host") startEventsListener();
@@ -4683,6 +4746,7 @@ async function kaydimiGonder() {
   if (game.totalCaught !== _sonAv && simdi - _avZamani >= AV_ARALIK_MS) {
     _sonAv = game.totalCaught; _avZamani = simdi;
     rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { av: _sonAv });
+    ayrilmaKaydiHazirla(); // AYR1
   }
   ekleriGonder();
   gucuGonder();
@@ -5330,11 +5394,15 @@ async function turuBitir() {
 // --- Tur sıralaması: herkes kendi yakaladığı hayalete göre (oda kaydındaki av; benimki game.totalCaught) ---
 // Eşitlikte sıra paylaşılır (1, 1, 3) ve kimliğe göre dizilir: her cihazda aynı liste. Sayısı gelmeyen oyuncu (eski
 // sürüm) sıralamaya girmez, sonda "?" ile. Tur herkes hayalet olduktan 2,5 sn sonra biter: sayılar o an oturmuştur.
-function turSiralamasi(oyuncular, benUid, benimAv, benimAd) {
+function turSiralamasi(oyuncular, benUid, benimAv, benimAd, ayrilanlar) {
   const satirlar = [];
   for (const [uid, p] of Object.entries(oyuncular || {})) {
     if (!p || uid === benUid) continue;
     satirlar.push({ uid, ad: String(p.name || "?"), av: Number.isFinite(p.av) ? p.av : null, ben: false });
+  }
+  for (const [uid, a] of Object.entries(ayrilanlar || {})) { // AYR1: ayrılan oyuncu sıralamada kalır
+    if (!a || uid === benUid || (oyuncular && oyuncular[uid])) continue;
+    satirlar.push({ uid, ad: String(a.name || "?"), av: Number.isFinite(a.av) ? a.av : null, ben: false, ayrildi: true });
   }
   const benim = oyuncular && oyuncular[benUid];
   satirlar.push({ uid: benUid, ad: String((benim && benim.name) || benimAd || "?"), av: benimAv, ben: true });
@@ -5355,6 +5423,18 @@ function kupaSatiri(s, satirlar) {
 function kupaKazandimMi(satirlar) {
   return !!satirlar && kupaSatiri(satirlar.find((s) => s.ben), satirlar);
 }
+const BIRINCILIK_ODULU = 1000, BIRINCILIK_GUNLUK = 3, BIRINCILIK_EN_AZ_AV = 5;
+function yerelGun(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+// AYR1: birincilik ödülü (kullanıcı seçimi "Koşullu"): sayısı bilinen ≥ 2 oyuncu, birinci (beraberlikte her biri) ≥ 5 hayalet, aynı oda bir kez, günde ≤ 3
+function birincilikOdulu(satirlar, odaKod, kayit, gun) {
+  const k0 = kayit && typeof kayit === "object" ? kayit : {}; const k = { gun: String(k0.gun || ""), adet: Number(k0.adet) || 0, odalar: Array.isArray(k0.odalar) ? k0.odalar.slice(-30) : [] };
+  if (k.gun !== gun) { k.gun = gun; k.adet = 0; }
+  const ben = (satirlar || []).find((s) => s.ben);
+  const bilinen = (satirlar || []).filter((s) => s.sira !== null).length;
+  if (!ben || ben.sira !== 1 || !(ben.av >= BIRINCILIK_EN_AZ_AV) || bilinen < 2 || typeof odaKod !== "string" || !odaKod || k.adet >= BIRINCILIK_GUNLUK || k.odalar.includes(odaKod)) return { ver: false, kayit: k };
+  k.adet += 1; k.odalar.push(odaKod); if (k.odalar.length > 30) k.odalar = k.odalar.slice(-30);
+  return { ver: true, kayit: k };
+}
 function turSiraYazisi(satirlar, kupa) {
   const ben = (satirlar || []).find((s) => s.ben);
   if (!ben || ben.sira === null || satirlar.filter((s) => s.sira !== null).length < 2) return "";
@@ -5373,6 +5453,7 @@ function turSiralamasiniGoster(satirlar) {
   document.getElementById("tur-siralama-liste").innerHTML = satirlar.map((s) => `<li class="ts-satir${s.ben ? " ben" : ""}">` +
     `<span class="ts-sira">${madalya(s.sira)}</span><bdi class="ts-ad">${escapeHtml(s.ad)}</bdi>` +
     (s.ben ? `<span class="ts-sen">(${escapeHtml(t("Sen"))})</span>` : "") +
+    (s.ayrildi ? `<span class="ts-ayr">(${escapeHtml(t("ayrıldı"))})</span>` : "") +
     `<span class="ts-av">${s.av === null ? "?" : `${s.av} 👻`}</span>` +
     (kupaSatiri(s, satirlar) ? `<span class="ts-kupa">🏆</span>` : "") + `</li>`).join("");
   document.getElementById("kupa-sayisi").textContent = t("🏆 Kupaların: {n}", { n: save.kupa || 0 });
@@ -5382,8 +5463,10 @@ function turSiralamasiniGoster(satirlar) {
 // Herkeste (host dahil) status "lobby" olunca: ödüller, şampiyon listesi, sonuç ekranı; oda ve lobi sürer
 function turSonu() {
   if (!game.running) return;
-  const siralama = turSiralamasi((online.cachedRoom && online.cachedRoom.players) || {}, online.uid, game.totalCaught, save.playerName || t("Avcı"));
+  const siralama = turSiralamasi((online.cachedRoom && online.cachedRoom.players) || {}, online.uid, game.totalCaught, save.playerName || t("Avcı"), (online.cachedRoom && online.cachedRoom.ayrilanlar) || {});
   stopMpSync();
+  ayrilmaKaydiniIptal(); // AYR1: tur bitti, lobide çıkan ayrılan sayılmaz
+  sonOdaSil();
   const hostum = online.isHost;
   online.mode = null;
   online.remotePlayers = {};
@@ -11961,6 +12044,8 @@ function oyunSonu(won, cevrimici, reklamsiz = false, siralama = null) {
   save.zumrut += game.runZumrut;
   const kupa = cevrimici && kupaKazandimMi(siralama);
   if (kupa) save.kupa = (save.kupa || 0) + 1;
+  const birincilik = cevrimici ? birincilikOdulu(siralama, online.roomId, save.birincilik, yerelGun()) : null; // AYR1
+  if (birincilik) { save.birincilik = birincilik.kayit; if (birincilik.ver) save.para += BIRINCILIK_ODULU; }
   persistSave();
 
   // Şampiyon listesine ekle (yerel + buluta). Ortadan katılan istemci kayıtlı seviyeden yukarı yazmaz.
@@ -11983,6 +12068,7 @@ function oyunSonu(won, cevrimici, reklamsiz = false, siralama = null) {
     // Çevrimiçi turda odadaki sıra yazılır. Eskiden yerel Şampiyonlar sırası yazılıyordu: liste aynı adı tek kayıtta
     // tuttuğu için çoğu cihazda sıra 0 çıkıyor, herkese "1. SIRA! Şampiyonsun!" yazıyordu.
     rankEl.textContent = turSiraYazisi(siralama, kupa);
+    if (birincilik && birincilik.ver) rankEl.textContent += (rankEl.textContent ? " " : "") + t("🎁 Birincilik ödülü: +{n} 💰", { n: BIRINCILIK_ODULU }); // AYR1
   } else if (rank >= 0) {
     if (rank === 0) rankEl.textContent = t("🥇 1. SIRA! Şampiyonsun!");
     else if (rank === 1) rankEl.textContent = t("🥈 2. sıraya girdin!");

@@ -1972,4 +1972,12 @@ I18N.hi = {
   "☁ Yeni kayıt oyun bitince yüklenecek": "☁ नया सेव खेल खत्म होने पर लोड होगा",
   "☁ Kayıt çok büyük, eşitlenemedi": "☁ सेव बहुत बड़ा है, सिंक नहीं हो सका",
   "☁ Otomatik eşitleme açık": "☁ ऑटो-सिंक चालू",
+  "ayrıldı": "छोड़ गया",
+  "↩ Oyuna geri döndün: {n} 👻": "↩ तुम खेल में वापस आ गए: {n} 👻",
+  "Yarım kalan çevrimiçi oyunun sürüyor. Geri dönmek ister misin?": "तुम्हारा अधूरा ऑनलाइन खेल अभी चल रहा है। क्या तुम वापस जाना चाहते हो?",
+  "↩ Geri dön": "↩ वापस जाओ",
+  "Şimdi değil": "अभी नहीं",
+  "Bu oyun bitmiş": "यह खेल खत्म हो गया है",
+  "↩ Yarım kalan oyuna dön": "↩ अधूरे खेल में वापस जाओ",
+  "🎁 Birincilik ödülü: +{n} 💰": "🎁 पहले स्थान का इनाम: +{n} 💰",
 };

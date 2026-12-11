@@ -1972,4 +1972,12 @@ I18N.es = {
   "☁ Yeni kayıt oyun bitince yüklenecek": "☁ La nueva partida se cargará al terminar el juego",
   "☁ Kayıt çok büyük, eşitlenemedi": "☁ La partida es demasiado grande, no se pudo sincronizar",
   "☁ Otomatik eşitleme açık": "☁ Sincronización automática activa",
+  "ayrıldı": "salió",
+  "↩ Oyuna geri döndün: {n} 👻": "↩ Has vuelto al juego: {n} 👻",
+  "Yarım kalan çevrimiçi oyunun sürüyor. Geri dönmek ister misin?": "Tu partida en línea sin terminar sigue en curso. ¿Quieres volver?",
+  "↩ Geri dön": "↩ Volver",
+  "Şimdi değil": "Ahora no",
+  "Bu oyun bitmiş": "Este juego ha terminado",
+  "↩ Yarım kalan oyuna dön": "↩ Volver a la partida sin terminar",
+  "🎁 Birincilik ödülü: +{n} 💰": "🎁 Premio del primer puesto: +{n} 💰",
 };

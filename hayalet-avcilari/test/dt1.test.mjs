@@ -92,6 +92,7 @@ try {
         const dw = a.length >= 8 ? a[6] : a[2], dh = a.length >= 8 ? a[7] : a[3];
         ims.push({ src: im.src || '', sw, sh, dw, dh, b: m.b, c: m.c });
         if (im.src) srcs.push(im.src);
+        else if (im.dataset && im.dataset.kaynak) srcs.push(im.dataset.kaynak); // UTK1: Dünya Turu'nda ülke paletiyle boyalı tak tuvali
         return ad(im, ...a);
       };
       const cp = x.createPattern.bind(x);

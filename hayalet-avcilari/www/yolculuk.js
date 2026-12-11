@@ -1751,6 +1751,7 @@ function yolculukTakResmi(anahtar) {
   x.fillStyle = gr; x.fillRect(0, 0, w, h);
   x.globalCompositeOperation = "destination-in"; x.globalAlpha = 1; // saydam kenarlar resimdeki gibi
   x.drawImage(im, 0, 0);
+  c.dataset.kaynak = `${anahtar}-${u.kod}`; // hata ayıklama / sınama: tuvalin hangi takın boyası olduğu
   _takBoyali.set(k, c);
   return c;
 }

@@ -448,6 +448,16 @@ describe("rooms — çevrimiçi yolculuk (Y3)", () => {
     await assertSucceeds(anonim(HOST).ref(`rooms/ZZZZZZ`).set(yjOda(now)));              // yj 1 oda: sv 2 hâlâ geçer
     await assertSucceeds(anonim(YABANCI).ref(`rooms/ZZZZZZ/players/${YABANCI}`).set({ ...giris, sv: 2 }));
   });
+  test("BAY1: yj 3 odada yeni oyuncu sv >= 4 ister (sv 3 ret); yj 2 odada sv 3 geçer", async () => {
+    const now = Date.now(), giris = oyuncuGirisi(false, now);
+    await assertSucceeds(anonim(HOST).ref(`rooms/${ODA}`).set({ ...yjOda(now), yj: 3, players: { [HOST]: { ...oyuncuGirisi(true, now), sv: 4 } } }));
+    const k = anonim(KONUK);
+    await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).set({ ...giris, sv: 3 }));  // 3.29.0 istemcisi (bayraksız)
+    await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).set(giris));                // sv yok
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).set({ ...giris, sv: 4 })); // joinRoom
+    await assertSucceeds(anonim(HOST).ref(`rooms/ZZZZZZ`).set({ ...yjOda(now), yj: 2, players: { [HOST]: { ...oyuncuGirisi(true, now), sv: 3 } } }));
+    await assertSucceeds(anonim(YABANCI).ref(`rooms/ZZZZZZ/players/${YABANCI}`).set({ ...giris, sv: 3 })); // yj 2 oda: sv 3 hâlâ geçer
+  });
   test("eski oda (yj yok) sv'siz yeni oyuncu kabul eder", async () => {
     await odaKur(HOST, [KONUK]);
     await assertSucceeds(anonim(YABANCI).ref(`rooms/${ODA}/players/${YABANCI}`).set(oyuncuGirisi(false, Date.now())));

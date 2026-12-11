@@ -43,3 +43,7 @@
 
 # istek 2026-12-04: DNG5 kuralı (kullanıcının açık onayı, 4 Aralık: "Yayınla" — 3.28.0 ve kurallar): rooms/$id/players/$uid/gn (envanter silahı, en çok 12 harf metin; 8d37ccc). Yalnız ekleme; yayındaki 3.27.0 ile geriye uyumlu. 3.28.0 bu alanı yazdığı için uygulamadan ÖNCE yayınlanır. Jar öykünücüleriyle kurallar sınaması 39/39
 # (yapıldı 2026-12-04, koşu 47446072804: 1 ekleme — players/$uid/gn; silinen yok; {"status":"ok"}; geri okunan kurallar depodakiyle AYNI) durum, yayinla
+
+# istek 2026-12-11: BAY1 kuralı (kullanıcının açık onayı, 10–11 Aralık: "Evet play e gönder", "Hepsini sen yap" — sunucu bayrağını açma + Play): rooms/$id/players/$uid .validate — yj >= 3 odada yeni oyuncu sv >= 4 ister (sunucu kipi varsayılan açık istemciler bayraksız eski sürümle aynı odaya girmesin). yj < 3 odalarda koşul aynı; yayındaki 3.29.0 ve web 3.30.0 ile geriye uyumlu. İstemci (ODA_SURUM 3 / OYUNCU_SV 4) bunu yazdığı için uygulamadan ÖNCE yayınlanır. Jar öykünücüleriyle kurallar sınaması 43/43
+durum
+yayinla

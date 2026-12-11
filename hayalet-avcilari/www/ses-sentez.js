@@ -22,6 +22,7 @@
     damage: 80, gem: 40, emerald: 60, heart: 100, guc: 150, buz: 150, simsek: 120, kasirga: 400, roket: 120, sifa: 150, gorunmez: 150,
     yildiz: 50, su: 70, kopru: 150, timsahCik: 150, timsahIsir: 100, gok: 500,
     tavaVur: 150, timsahViyak: 200, camKir: 90, // CAM1
+    botOl: 300, minyonOl: 70, // BTS1: yardımcı bot ve boss minyonu ölüm sesleri
     bossDuz: 90, bossBum: 150, bossKanca: 150, bossVurus: 150, bossYelpaze: 150, bossHalka: 150, bossAtilis: 150, bossMeteor: 600, bossSarmal: 150, bossKalkan: 150, // BSS1: boss vuruş efektleri (meteor yağmurunda her düşüş değil, ~0,6 sn'de bir)
     bossDuzNida: 5000, bossBumNida: 400, bossKancaNida: 400, bossVurusNida: 400, bossYelpazeNida: 400, bossHalkaNida: 400, bossAtilisNida: 400, bossMeteorNida: 400, bossSarmalNida: 400, bossKalkanNida: 400, // BSS1: boss nidaları (düz atışta seyrek: 5 sn'de bir)
     superEnerji: 150, superYildirim: 250, superYay: 150, superOk: 250, superKristal: 150, superKristalYagmur: 250, superSekme: 150, superSekmeBuyuk: 250, superSok: 150, superSokBuyuk: 250, superPatla: 150, superPatlaBuyuk: 250 };  // SFX4: yeni çok sürümlü efektler için de ara  // efekt başına en az ara (ms); SFX3: kalabalıkta aynı ses üst üste binmesin
@@ -44,7 +45,8 @@
     gem: [0.95, 1.05], emerald: [0.95, 1.05], heart: [0.95, 1.05], yildiz: [0.95, 1.05],
     simsek: [0.85, 1.15], kasirga: [0.85, 1.15], buz: [0.85, 1.15], roket: [0.85, 1.15], gok: [0.85, 1.15],
     guc: [0.9, 1.1], sifa: [0.93, 1.07], gorunmez: [0.93, 1.07], su: [0.9, 1.1], kopru: [0.9, 1.1], timsahCik: [0.9, 1.1],
-    tavaVur: [0.92, 1.08], timsahViyak: [0.9, 1.12], camKir: [0.90, 1.12] }; // CAM1
+    tavaVur: [0.92, 1.08], timsahViyak: [0.9, 1.12], camKir: [0.90, 1.12], // CAM1
+    botOl: [0.95, 1.06], minyonOl: [0.9, 1.14] }; // BTS1
   // SLS3: tek sürüme inen atışlarda perde aralığı tanımsız olanlar (varsayılan ±%3 çeşitlilik vermezdi)
   Object.assign(PERDE, { aracAtis: [0.92, 1.08], tankTop: [0.92, 1.08], superYay: [0.9, 1.1], superOk: [0.9, 1.1], superSekme: [0.9, 1.1],
     superSok: [0.9, 1.1], superPatla: [0.9, 1.1] });
@@ -430,6 +432,20 @@
     nota(b, { tur: "triangle", f0: 1900, f1: 1850, sure: 0.08, gain: 0.07 }); // CAM1: 2. çınlama
     nota(b, { tur: "sine", f0: 2600, f1: 2500, sure: 0.06, gain: 0.05 }); // CAM1: 3. çınlama (tiz cızırtı yok, hızlı sönüm)
   }); // CAM1
+  // BTS1 (11 Ara 2026; kullanıcı: "küçük botlara da ölüm sesi ekle tatlı korkutucu olmayan tarzda"): oyuncak robot kapanması —
+  // iki küçük bip, aşağı kayan yumuşak "biyuuup", sonda minik çın (patlama, çığlık yok)
+  tanim("botOl", 0.75, "sfx", (b) => {
+    nota(b, { tur: "square", f0: 880, f1: 700, sure: 0.07, gain: 0.07, filtre: "lowpass", ff: 2200, q: 0.7 });
+    nota(b, { tur: "square", f0: 660, f1: 520, sure: 0.07, gain: 0.07, t0: 0.09, filtre: "lowpass", ff: 2000, q: 0.7 });
+    nota(b, { tur: "sine", f0: 640, f1: 150, sure: 0.42, gain: 0.24, t0: 0.18 });
+    nota(b, { tur: "triangle", f0: 1760, f1: 1720, sure: 0.07, gain: 0.05, t0: 0.62 });
+  });
+  // BTS1: boss minyonu (küçük hayalet) — yumuşak "pof" ve yukarı kalkan baloncuk patlaması
+  tanim("minyonOl", 0.30, "sfx", (b) => {
+    gurultu(b, { filtre: "lowpass", ff: 1400, sure: 0.09, gain: 0.08 });
+    nota(b, { tur: "sine", f0: 380, f1: 1050, sure: 0.12, gain: 0.2 });
+    nota(b, { tur: "sine", f0: 1320, f1: 1280, sure: 0.08, gain: 0.06, t0: 0.11 });
+  });
 
   tanim("timsahViyak", 0.45, "sfx", (b) => {
     nota(b, { tur: "square", f0: 520, f1: 900, sure: 0.18, gain: 0.18, filtre: "lowpass", ff: 2200, q: 0.7, boz: 0.3 });
@@ -748,6 +764,7 @@
     roket: 0.65, sifa: 0.50, gorunmez: 0.50, gok: 0.80, su: 0.50,
     kopru: 0.55, timsahCik: 0.55, timsahIsir: 0.65, yildiz: 0.55,
     tavaVur: 0.70, timsahViyak: 0.60, camKir: 0.60, // CAM1
+    botOl: 0.55, minyonOl: 0.45, // BTS1 (sentez; ElevenLabs kaydı yok)
     firlat: 0.55, buyu: 0.55, yuvarlan: 0.60, fitil: 0.85, // ATS1 (fitil dosyası sessiz kayıtlı: yüksek hacim)
     bombaDus: 0.60, hAtis: 0.50, bossAtis: 0.65, // SFX3
     bossDuz: 0.65, bossBum: 0.65, bossKanca: 0.55, bossVurus: 0.65, bossYelpaze: 0.65, bossHalka: 0.65, bossAtilis: 0.65, bossMeteor: 0.65, bossSarmal: 0.6, bossKalkan: 0.6, // BSS1 (kanca kaydı tizce: biraz kısık)

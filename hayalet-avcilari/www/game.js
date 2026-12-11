@@ -5239,7 +5239,7 @@ function hayaletGitti(g) {
     }
     game.totalCaught++;
     pgsHayalet(game.totalCaught);
-    if (!(iz.cam && iz.camSes)) audio.kill(); // CAM1: cam sesi çaldıysa kill çalmaz (çift ses yok)
+    if (!(iz.cam && iz.camSes)) { if (g.fromBoss && typeof audio.minyonOl === "function") audio.minyonOl(); else audio.kill(); } // CAM1: cam sesi çaldıysa kill çalmaz (çift ses yok); BTS1: minyonun tatlı "pof"u
   }
 }
 
@@ -10162,7 +10162,7 @@ function killGhost(g, idx) {
 
   game.ghostsCaught++;
   if (bana) { game.totalCaught++; pgsHayalet(game.totalCaught); }
-  if (iz.cam && iz.camSes && typeof audio.camKir === "function") audio.camKir(); else audio.kill(); // CAM1
+  if (iz.cam && iz.camSes && typeof audio.camKir === "function") audio.camKir(); else if (g.fromBoss && typeof audio.minyonOl === "function") audio.minyonOl(); else audio.kill(); // CAM1; BTS1: minyon
 
   // Patlama gücü: çevreye AOE hasar (yalnız öldüren yerel oyuncunun Güllü gücü varsa)
   const patlasin = !g._explodedFrom;
@@ -11097,6 +11097,7 @@ function botaDokun(clientX, clientY) {
   game.player.botTargetUntil = performance.now() + 2500;
 }
 
+  if (typeof audio.botOl === "function") audio.botOl(); // BTS1: tatlı robot kapanma sesi (eskiden sessiz)
 // Can çubuğu (bot, öteki oyuncular, pet): ChatGPT altın çerçevesi (ui-can-cubugu, 256x64) ve iç boşluğa dolgu (drawGhost'taki
 // oranlar: iç boşluk genişliğin %88'i, yüksekliğin %58'i). cx: orta, cy: orta çizgi, w: iç genişlik, oran 0..1.
 // Çerçeve resmi yoksa false döner: çağıran eski düz dikdörtgenleri çizer. window'a açılır (pet.js kullanır).

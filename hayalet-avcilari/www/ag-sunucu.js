@@ -1894,3 +1894,34 @@
     K.canMaxGiden = -1; // SRV16
   }; // SRV16
 })(); // SRV16
+
+// AGP1 (11 Ara 2026, kullanıcı: "ping üstte bir yerde görünsün"): sunucuya bağlıyken üst bilgi şeridinde gecikme (ms) rozeti.
+(function () {
+  var AG = window.AgSunucu;
+  if (!AG) return;
+  function pingSinif(ms) {
+    if (ms <= 80) return 'iyi';
+    if (ms <= 160) return 'orta';
+    return 'kotu';
+  }
+  function pingGoster() {
+    var el = document.getElementById('ag-ping');
+    if (!el) return;
+    var goster = AG.durum === 'bagli' && AG.pingOrt > 0;
+    if (!goster) {
+      if (!el.hidden) el.hidden = true;
+      return;
+    }
+    var ms = Math.round(AG.pingOrt);
+    var metin = '📶 ' + ms + ' ms';
+    if (el.textContent !== metin) el.textContent = metin;
+    var sinif = 'ag-ping ' + pingSinif(ms);
+    if (el.className !== sinif) el.className = sinif;
+    el.hidden = false;
+    el.title = 'Sunucu gecikmesi';
+  }
+  setInterval(pingGoster, 1000);
+  pingGoster();
+  AG._pingSinif = pingSinif;
+  AG._pingGoster = pingGoster;
+})();

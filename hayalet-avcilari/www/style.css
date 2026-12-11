@@ -3622,3 +3622,10 @@ html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: aut
 #ony1-yukleme.acik { display: flex; }
 #ony1-yukleme .ony1-cubuk { display: block; width: 140px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
 #ony1-yukleme .ony1-cubuk i { display: block; height: 100%; width: 0; border-radius: 999px; background: #ffd24a; }
+
+/* AGP1: sunucu gecikmesi rozeti (üst bilgi şeridi, hud-left) */
+.ag-ping { display:inline-flex; align-items:center; gap:5px; min-height:26px; padding:0 10px; background:rgba(10,5,24,0.72); border:1px solid rgba(255,255,255,0.14); border-radius:10px; font-size:13px; line-height:1; font-variant-numeric:tabular-nums; box-shadow:0 2px 10px rgba(0,0,0,0.35); white-space:nowrap; }
+.ag-ping[hidden] { display:none; }
+.ag-ping.iyi { color:#6ee7b7; border-color:rgba(6,214,160,0.5); }
+.ag-ping.orta { color:#fde68a; border-color:rgba(250,204,21,0.5); }
+.ag-ping.kotu { color:#fecaca; border-color:rgba(239,68,68,0.6); }

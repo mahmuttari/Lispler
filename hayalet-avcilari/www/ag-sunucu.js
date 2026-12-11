@@ -1,5 +1,5 @@
-// SRV6: istemci ağ katmanı (sunucu otoriter oyuncu hareketi). YALNIZ `?sunucu=cf|ev|yerel|oto|wss://adres` bayrağıyla yüklenir
-// (index.html yükleyicisi; bayraksızken bu dosya ve cekirdek/{rng,sabit-adim,protokol,dunya,aradeger}.js İNDİRİLMEZ).
+// SRV6: istemci ağ katmanı (sunucu otoriter oyuncu hareketi). `?sunucu=cf|tr|ev|yerel|oto|wss://adres` ile seçilir; BAY1'den beri varsayılan oto
+// (index.html yükleyicisi; ?sunucu=0 ya da localStorage "0" iken bu dosya ve cekirdek/{rng,sabit-adim,protokol,dunya,aradeger}.js İNDİRİLMEZ).
 // Lobi/eşleşme Firebase'de kalır; oda adı = Firebase oda kodu. Bu turda sunucudan gelen: oyuncu hareketi (yerel oyuncu tahmin +
 // uzlaştırma, öteki oyuncular ara değerleme). Hayalet, mermi, hasar bugünkü yolda (Firebase / kurucu). Sunucuya ulaşılamazsa oyun
 // kendi yürüme koduna ve Firebase konumlarına döner (AgSunucu.yuru → -1, uzakKonum → false).
@@ -63,6 +63,9 @@
     AG._k.adayIndeks = 0;
     return list;
   }
+  var OTO_ONCELIK = { tr: 0, cf: 1, ev: 2 }; // BAY1
+  function otoOncelik(ad) { return Object.prototype.hasOwnProperty.call(OTO_ONCELIK, ad) ? OTO_ONCELIK[ad] : 9; }
+  AG._otoOncelik = otoOncelik; // BAY1: sınama için
   function pingOlc(adres, bitti) {
     var httpAdres = adres.replace(/^ws/, 'http') + '/saglik';
     var enKucuk = Infinity, sayac = 0;
@@ -273,7 +276,13 @@
             ad.ping = p;
             bekleyen--;
             if (bekleyen === 0) {
-              adaylar.sort(function (a, b) { return a.ping - b.ping; });
+              // BAY1: aynı odadaki herkes AYNI sunucuya gitsin diye en düşük ping değil sabit öncelik (tr > cf > ev); ulaşılamayan sona.
+              // Ping sırası iki oyuncuyu farklı sunuculara bölebilirdi (kurucusuz sunucu odasında hayalet doğmaz).
+              adaylar.sort(function (a, b) {
+                var ua = a.ping === Infinity ? 1 : 0, ub = b.ping === Infinity ? 1 : 0;
+                if (ua !== ub) return ua - ub;
+                return otoOncelik(a.ad) - otoOncelik(b.ad);
+              });
               AG._k.adaylar = adaylar;
               AG._k.adayIndeks = 0;
               baglan();

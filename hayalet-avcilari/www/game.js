@@ -3981,8 +3981,9 @@ function selectMaxPlayers(n) {
 // Oda sürümü: yj (odada), sv (oyuncu kaydında). Harita yerleşimi ve obje çarpışma kutuları 3.21.0'dan sonra değişti;
 // her istemci haritayı kendisi kurduğundan eski ve yeni sürüm aynı odada farklı harita görür. Kural yj >= 2 odaya sv >= 3 ister,
 // yeni istemci de yj < 2 odaya girmez (katıl, kodla katıl, yeniden bağlan).
-const ODA_SURUM = 2;
-const OYUNCU_SV = 3;
+// BAY1: 3 = sunucu kipi varsayılan açık istemciler (eski sürüm sunucunun hayaletlerini görmez); kural yj >= 3 odada sv >= 4 ister.
+const ODA_SURUM = 3;
+const OYUNCU_SV = 4;
 function odaEskiMi(oda) { return !(oda && Number(oda.yj) >= ODA_SURUM); }
 function eskiOdaBildir() { showToast(t("Bu oda eski sürümde. Arkadaşın oyunu güncellesin.")); }
 
@@ -4065,7 +4066,7 @@ function makePlayerEntry(ready) {
     joinedAt: sunucuZamani(),
     lastSeen: sunucuZamani(),
   };
-  kayit.sv = OYUNCU_SV; // yolculuk protokolü sürümü: kural yj >= 2 odada sv >= 3 ister
+  kayit.sv = OYUNCU_SV; // yolculuk protokolü sürümü: kural yj >= 2 odada sv >= 3, yj >= 3 odada sv >= 4 ister (BAY1)
   return kayit;
 }
 

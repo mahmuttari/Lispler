@@ -276,15 +276,15 @@ try {
   const gonderilenB = (bantSonB.gonderilenBayt - bantBasB.gonderilenBayt) / gecenSn;
 
   // ---- SINAMALAR ----
-  sina('1a bayraksiz: ag-sunucu.js ve cekirdek modulleri yuklenmez', () => {
-    if (bayraksizIstekler.some((u) => /ag-sunucu\.js/.test(u))) throw new Error('ag-sunucu.js istendi');
-    if (bayraksizIstekler.some((u) => /cekirdek\/(rng|sabit-adim|protokol|dunya|aradeger)\.js/.test(u))) throw new Error('cekirdek modulu istendi');
+  sina('1a bayraksiz (BAY1: varsayilan oto): ag-sunucu.js ve cekirdek modulleri yuklenir', () => {
+    if (!bayraksizIstekler.some((u) => /ag-sunucu\.js/.test(u))) throw new Error('ag-sunucu.js istenmedi');
+    if (!bayraksizIstekler.some((u) => /cekirdek\/protokol\.js/.test(u))) throw new Error('cekirdek/protokol.js istenmedi');
   });
   sina('1b bayraksiz: cekirdek/sabitler.js yuklenir', () => {
     if (!bayraksizIstekler.some((u) => /cekirdek\/sabitler\.js/.test(u))) throw new Error('sabitler.js istenmedi');
   });
-  sina('1c bayraksiz: AgSunucu tanimsiz', () => {
-    if (p0Bas.ag !== 'undefined') throw new Error('AgSunucu tanimli: ' + p0Bas.ag);
+  sina('1c bayraksiz (BAY1): AgSunucu tanimli, tek oyunculuda oyun yine calisir', () => {
+    if (p0Bas.ag === 'undefined') throw new Error('AgSunucu tanimsiz');
   });
   sina('1d bayraksiz: oyun baslar ve yurur (hiz olcumu srv2 icinde; burada yuk altinda acilis karesi dusebilir)', () => {
     if (!p0Son.run) throw new Error('oyun calismiyor');

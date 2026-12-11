@@ -27,13 +27,15 @@
 </script>
 <script src="cekirdek/sabitler.js"></script>
 <script>
-  // SRV6: sunucu ağ katmanı yalnız bayrakla yüklenir; değerler (cf | ev | yerel | oto | wss://adres), ?sunucu=0 her şeyi ezer,
-  // bayrak kapalıyken bu betiklerin hiç indirilmediği garanti edilir. game.js'ten önce, eşzamanlı yüklenmesi için document.write.
+  // SRV6: sunucu ağ katmanı; değerler (cf | ev | yerel | oto | wss://adres), ?sunucu=0 her şeyi ezer,
+  // kapalıyken bu betiklerin hiç indirilmediği garanti edilir. game.js'ten önce, eşzamanlı yüklenmesi için document.write.
+  // BAY1 (11 Ara 2026): bayrak varsayılan AÇIK (oto: en yakın uyumlu sunucu); ?sunucu=0 ya da localStorage "0" kapatır.
   (function () {
     var secim = null;
     try {
       var p = new URLSearchParams(location.search).get("sunucu");
       secim = p !== null ? p : localStorage.getItem("hayaletAvcilariSunucu");
+      if (secim === null || secim === "") secim = "oto"; // BAY1
     } catch (_) { secim = null; }
     if (!secim || secim === "0") return;
     window.__agSunucuSecim = secim;

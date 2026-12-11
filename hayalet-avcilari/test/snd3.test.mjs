@@ -502,7 +502,7 @@ try {
   await sina('SND3 (12) kurucu: sandik olayı → ganimet sayısı kadar pikap iniş noktalarında, ikinci olay yok, sd ≤ 63; istemci: sd 56 → üç boss sandığı açık; yeni pikap yerelde uçar; kostüm ald gelmeden ödül vermez', async () => {
     const r = await p.evaluate(({ temiz, yardimci }) => {
       eval(temiz); eval(yardimci);
-      Object.assign(online, { mode: 'host', uid: 'ben', roomId: 'ABC234', cachedRoom: { yj: 2, players: {}, hostUid: 'ben' }, remotePlayers: {} });
+      Object.assign(online, { mode: 'host', uid: 'ben', roomId: 'ABC234', cachedRoom: { yj: 3, players: {}, hostUid: 'ben' } /* BAY1: yeni oda sürümü 3 */, remotePlayers: {} });
       game.level = 1; game.pickups = []; buildWalls(); buildWaters(); buildHazards();
       const s0 = game.sandiklar[0], u = yolculukUlkeKodu(), tuz = sandikTuz();
       const bekN = sandikGanimetSayisi(0, tuz, 1, u, s0.bolge), bekNokta = sandikInisNoktalari(s0, bekN, tuz).map((q) => [q.x, q.y]);

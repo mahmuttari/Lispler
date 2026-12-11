@@ -63,7 +63,7 @@ try {
     assert.equal(offline.ayni, true);
   });
 
-  // 2) Oda kurma yj=2 ve sv=3 yazar
+  // 2) Oda kurma yj=3 ve sv=4 yazar (BAY1, 11 Ara 2026: ODA_SURUM 3 / OYUNCU_SV 4)
   // FIX5: ODA1 (d2e6689) oda sürümünü yj 1 → 2 (ODA_SURUM), oyuncu sürümünü sv 2 → 3 (OYUNCU_SV) yaptı; beklentiler ona göre.
   const oda = await p.evaluate(async () => {
     __resetOnline();
@@ -75,11 +75,11 @@ try {
     await submitCreateRoom();
     return { body: yazilan[0] && yazilan[0].govde, uid: 'TESTUID_123', roomId: online.roomId, cachedYj: online.cachedRoom && online.cachedRoom.yj };
   });
-  sina('oda kurma yj=2 ve oyuncu sv=3 yazar', () => {
-    assert.equal(oda.body.yj, 2);
-    assert.equal(oda.body.players[oda.uid].sv, 3);
+  sina('oda kurma yj=3 ve oyuncu sv=4 yazar', () => {
+    assert.equal(oda.body.yj, 3);
+    assert.equal(oda.body.players[oda.uid].sv, 4);
     assert.ok(oda.roomId);
-    assert.equal(oda.cachedYj, 2);
+    assert.equal(oda.cachedYj, 3);
   });
 
   // 3) Eski kurallar yj/sv'yi reddedince oda KURULMAZ
@@ -108,8 +108,8 @@ try {
   sina('yj reddedilince yj/sv olmadan oda kurulmaz, uyarı bir kez', () => {
     assert.ok(red.yazilan.length >= 1);
     for (const g of red.yazilan) {
-      assert.equal(g.yj, 2);
-      assert.equal(g.players.TESTUID_123.sv, 3);
+      assert.equal(g.yj, 3);
+      assert.equal(g.players.TESTUID_123.sv, 4);
     }
     assert.equal(red.roomId, null);
     assert.equal(red.uyari, 1);

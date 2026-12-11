@@ -283,7 +283,7 @@ try {
   await sina('EV1 (10) kurucu: pi 2 → sd & 4 + kapı önünde pikap, ikinci olay yok; istemci: sd 4 → ev açık, kendi girişinde olay; ODA_SURUM 1 odada ev yok', async () => {
     const r = await p.evaluate((temiz) => {
       eval(temiz);
-      Object.assign(online, { mode: 'host', uid: 'ben', roomId: 'ABC234', cachedRoom: { yj: 2, players: {}, hostUid: 'ben' }, remotePlayers: {} });
+      Object.assign(online, { mode: 'host', uid: 'ben', roomId: 'ABC234', cachedRoom: { yj: 3, players: {}, hostUid: 'ben' } /* BAY1: yeni oda sürümü 3 */, remotePlayers: {} });
       game.level = 1; buildWalls(); buildWaters(); buildHazards();
       const ev = game.ev, varMi = !!ev, n0 = game.pickups.length;
       applyHostEvent({ type: 'sandik', pi: 2, by: 'u2' });

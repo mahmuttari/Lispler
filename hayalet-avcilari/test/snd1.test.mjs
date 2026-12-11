@@ -387,7 +387,7 @@ try {
   await sina('SND1 (12) kurucu: sandik olayı → sd biti + pikap, ikinci olay yok; istemci: sd → açık, ald gelmeden ödül yok; eski odada sandık yok', async () => {
     const r = await p.evaluate((temiz) => {
       eval(temiz);
-      Object.assign(online, { mode: 'host', uid: 'ben', roomId: 'ABC234', cachedRoom: { yj: 2, players: {}, hostUid: 'ben' }, remotePlayers: {} });
+      Object.assign(online, { mode: 'host', uid: 'ben', roomId: 'ABC234', cachedRoom: { yj: 3, players: {}, hostUid: 'ben' } /* BAY1: yeni oda sürümü 3 */, remotePlayers: {} });
       game.level = 1; buildWalls(); buildWaters(); buildHazards();
       const kurucuAdet = game.sandiklar.length;
       const n0 = game.pickups.length, beklenen = sandikGanimetSayisi(0, sandikTuz(), 1, yolculukUlkeKodu(), game.sandiklar[0].bolge);

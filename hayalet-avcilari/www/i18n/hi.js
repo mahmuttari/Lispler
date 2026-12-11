@@ -1963,4 +1963,13 @@ I18N.hi = {
   "🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı.": "🗺️ नक्शा अब अचानक नहीं बदलता; कमज़ोर टैबलेट पर नदी और लावा सहज।",
   "🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez.": "🌐 ऑनलाइन: दूसरे खिलाड़ी की गोली सुनाई देती है, कोई पानी के ऊपर नहीं दिखता।",
   "🔊 Altın ve zırh sesleri daha yumuşak.": "🔊 सिक्के और कवच की आवाज़ें ज़्यादा नरम।",
+  "Bu Google hesabının bulut kaydı ile bu cihazdaki kayıt farklı.\nBulutta: 💰 {bp} · ⭐ {bb}\nBu cihazda: 💰 {yp} · ⭐ {yb}\nBuluttaki kayıt yüklensin mi?": "इस Google खाते का क्लाउड सेव इस डिवाइस के सेव से अलग है।\nक्लाउड में: 💰 {bp} · ⭐ {bb}\nइस डिवाइस में: 💰 {yp} · ⭐ {yb}\nक्या क्लाउड सेव लोड करें?",
+  "Buluttakini yükle": "क्लाउड सेव लोड करें",
+  "Bu cihazdakini kullan": "इस डिवाइस का सेव इस्तेमाल करें",
+  "☁ En son kaydın yüklendi": "☁ नवीनतम सेव लोड हो गया",
+  "☁ Otomatik eşitleme açık · son: {saat}": "☁ ऑटो-सिंक चालू · अंतिम: {saat}",
+  "☁ Eşitleme bekliyor (bağlantı yok)": "☁ सिंक प्रतीक्षित (कनेक्शन नहीं)",
+  "☁ Yeni kayıt oyun bitince yüklenecek": "☁ नया सेव खेल खत्म होने पर लोड होगा",
+  "☁ Kayıt çok büyük, eşitlenemedi": "☁ सेव बहुत बड़ा है, सिंक नहीं हो सका",
+  "☁ Otomatik eşitleme açık": "☁ ऑटो-सिंक चालू",
 };

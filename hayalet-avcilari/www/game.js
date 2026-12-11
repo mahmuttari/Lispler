@@ -1435,6 +1435,7 @@ function loadSave() {
 }
 
 function persistSave() {
+  if (typeof BulutKayit !== "undefined" && BulutKayit.kaydedildi) BulutKayit.kaydedildi(save); // ESL1: damga + gecikmeli otomatik bulut eşitlemesi
   localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 }
 
@@ -12019,6 +12020,7 @@ function init() {
         if (!u) fbKullanici();
         // Arkadaşlar (arkadaslar.js): istek, davet ve çevrimiçi durum dinleyicileri bu kimlikle kurulur
         if (u) sosyalBaslat(); else sosyalDurdur();
+        if (typeof BulutKayit !== "undefined") BulutKayit.oturumDegisti(u); // ESL1
       });
     }
     // Google Auth plugin'i arka planda hazırla (native)
@@ -12232,7 +12234,7 @@ async function backupAccountGoogle() {
     updatedAt: Date.now(),
   };
   const ok = await rtdb.put(`accounts_google/${u.uid}`, payload);
-  if (ok) showToast(t("✅ Bulut yedeği güncellendi"));
+  if (ok) { showToast(t("✅ Bulut yedeği güncellendi")); if (typeof BulutKayit !== "undefined") BulutKayit.isaretle(u.uid, payload.updatedAt); }
   else showToast(t("❌ Yedekleme başarısız"));
   refreshAccountScreen();
 }
@@ -12247,8 +12249,9 @@ async function restoreAccountGoogle() {
   if (!await oyunOnay(t("Bu cihazdaki ilerleme silinip \"{ad}\" hesabıyla değiştirilecek.\nDevam edilsin mi?", { ad: who }))) return;
   try {
     const parsed = JSON.parse(data.save);
+    const cihaz = {}; for (const k of (typeof BulutKayit !== "undefined" ? BulutKayit.CIHAZ_ALANLARI : [])) if (k !== "guncellenme" && save[k] !== undefined) cihaz[k] = save[k];
     for (const k of Object.keys(save)) delete save[k];
-    Object.assign(save, parsed);
+    Object.assign(save, parsed, cihaz);
     persistSave();
     Object.assign(save, loadSave()); // eski yedekte olmayan karakter/silah alanlarını tamamla
     dengeGocuUygula(); // eski yedek: DNG2 hız iadesi
@@ -12256,6 +12259,7 @@ async function restoreAccountGoogle() {
     audio.volumes = Object.assign({ ghost: 1, fire: 1, sfx: 1, muzik: 0.6 }, save.volumes || {});
     refreshSoundButtons();
     refreshSoundSliders();
+    if (typeof BulutKayit !== "undefined") BulutKayit.isaretle(u.uid, Number(data.updatedAt) || Date.now()); // ESL1
     showToast(t("✅ Geri yüklendi: {ad}", { ad: who }));
     goToMenu();
   } catch (e) {
@@ -12311,6 +12315,7 @@ function refreshAccountScreen() {
     if (signedInPane)  signedInPane.style.display  = "none";
     if (signedOutPane) signedOutPane.style.display = "";
   }
+  if (typeof BulutKayit !== "undefined") BulutKayit.durumGuncelle(); // ESL1
 }
 
 async function backupAccount() {

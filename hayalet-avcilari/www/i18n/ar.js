@@ -1963,4 +1963,13 @@ I18N.ar = {
   "🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı.": "🗺️ الخريطة لم تعد تتجدد فجأة؛ الأنهار والحمم أكثر سلاسة على الأجهزة اللوحية الضعيفة.",
   "🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez.": "🌐 عبر الإنترنت: تُسمع طلقة اللاعب الآخر، ولا يظهر أحد فوق الماء.",
   "🔊 Altın ve zırh sesleri daha yumuşak.": "🔊 أصوات العملات والدرع أصبحت أهدأ.",
+  "Bu Google hesabının bulut kaydı ile bu cihazdaki kayıt farklı.\nBulutta: 💰 {bp} · ⭐ {bb}\nBu cihazda: 💰 {yp} · ⭐ {yb}\nBuluttaki kayıt yüklensin mi?": "حفظ السحابة لهذا الحساب Google يختلف عن الحفظ على هذا الجهاز.\nفي السحابة: 💰 {bp} · ⭐ {bb}\nعلى هذا الجهاز: 💰 {yp} · ⭐ {yb}\nهل تريد تحميل حفظ السحابة؟",
+  "Buluttakini yükle": "تحميل حفظ السحابة",
+  "Bu cihazdakini kullan": "استخدام حفظ هذا الجهاز",
+  "☁ En son kaydın yüklendi": "☁ تم تحميل أحدث حفظ",
+  "☁ Otomatik eşitleme açık · son: {saat}": "☁ المزامنة التلقائية مفعّلة · آخر: {saat}",
+  "☁ Eşitleme bekliyor (bağlantı yok)": "☁ المزامنة قيد الانتظار (لا اتصال)",
+  "☁ Yeni kayıt oyun bitince yüklenecek": "☁ سيتم تحميل الحفظ الجديد بعد انتهاء اللعبة",
+  "☁ Kayıt çok büyük, eşitlenemedi": "☁ الحفظ كبير جدًا، تعذّرت المزامنة",
+  "☁ Otomatik eşitleme açık": "☁ المزامنة التلقائية مفعّلة",
 };

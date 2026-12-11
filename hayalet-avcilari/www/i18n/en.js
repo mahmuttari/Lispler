@@ -1963,4 +1963,13 @@ I18N.en = {
   "🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı.": "🗺️ The map no longer suddenly refreshes; rivers and lava run smooth on weak tablets.",
   "🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez.": "🌐 Online: you can hear the other player's shots, and nobody appears above the water.",
   "🔊 Altın ve zırh sesleri daha yumuşak.": "🔊 Coin and armor sounds are softer.",
+  "Bu Google hesabının bulut kaydı ile bu cihazdaki kayıt farklı.\nBulutta: 💰 {bp} · ⭐ {bb}\nBu cihazda: 💰 {yp} · ⭐ {yb}\nBuluttaki kayıt yüklensin mi?": "The cloud save for this Google account is different from the save on this device.\nCloud: 💰 {bp} · ⭐ {bb}\nThis device: 💰 {yp} · ⭐ {yb}\nLoad the cloud save?",
+  "Buluttakini yükle": "Load cloud save",
+  "Bu cihazdakini kullan": "Use this device's save",
+  "☁ En son kaydın yüklendi": "☁ Latest save loaded",
+  "☁ Otomatik eşitleme açık · son: {saat}": "☁ Auto-sync on · last: {saat}",
+  "☁ Eşitleme bekliyor (bağlantı yok)": "☁ Sync pending (no connection)",
+  "☁ Yeni kayıt oyun bitince yüklenecek": "☁ New save will load after the game ends",
+  "☁ Kayıt çok büyük, eşitlenemedi": "☁ Save is too large, could not sync",
+  "☁ Otomatik eşitleme açık": "☁ Auto-sync on",
 };

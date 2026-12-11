@@ -1963,4 +1963,13 @@ I18N.zh = {
   "🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı.": "🗺️ 地图不再突然刷新；性能较弱的平板上，河流和岩浆更流畅。",
   "🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez.": "🌐 联机：能听到其他玩家的射击声，没有人会浮在水面上。",
   "🔊 Altın ve zırh sesleri daha yumuşak.": "🔊 金币和护甲的声音更轻柔。",
+  "Bu Google hesabının bulut kaydı ile bu cihazdaki kayıt farklı.\nBulutta: 💰 {bp} · ⭐ {bb}\nBu cihazda: 💰 {yp} · ⭐ {yb}\nBuluttaki kayıt yüklensin mi?": "此 Google 账号的云存档与此设备上的存档不同。\n云端：💰 {bp} · ⭐ {bb}\n此设备：💰 {yp} · ⭐ {yb}\n要加载云存档吗？",
+  "Buluttakini yükle": "加载云存档",
+  "Bu cihazdakini kullan": "使用此设备的存档",
+  "☁ En son kaydın yüklendi": "☁ 已加载最新存档",
+  "☁ Otomatik eşitleme açık · son: {saat}": "☁ 自动同步已开启 · 最近：{saat}",
+  "☁ Eşitleme bekliyor (bağlantı yok)": "☁ 同步等待中（无连接）",
+  "☁ Yeni kayıt oyun bitince yüklenecek": "☁ 新存档将在游戏结束后加载",
+  "☁ Kayıt çok büyük, eşitlenemedi": "☁ 存档过大，无法同步",
+  "☁ Otomatik eşitleme açık": "☁ 自动同步已开启",
 };

@@ -1963,4 +1963,13 @@ I18N.es = {
   "🗺️ Harita aniden yenilenmiyor; zayıf tablette nehir ve lav akıcı.": "🗺️ El mapa ya no se renueva de golpe; ríos y lava más fluidos en tabletas modestas.",
   "🌐 Çevrimiçi: öbür oyuncunun atışı duyulur, kimse suyun üstünde görünmez.": "🌐 En línea: se oye el disparo del otro y nadie aparece sobre el agua.",
   "🔊 Altın ve zırh sesleri daha yumuşak.": "🔊 Los sonidos de monedas y armadura son más suaves.",
+  "Bu Google hesabının bulut kaydı ile bu cihazdaki kayıt farklı.\nBulutta: 💰 {bp} · ⭐ {bb}\nBu cihazda: 💰 {yp} · ⭐ {yb}\nBuluttaki kayıt yüklensin mi?": "La partida en la nube de esta cuenta de Google es diferente de la de este dispositivo.\nEn la nube: 💰 {bp} · ⭐ {bb}\nEn este dispositivo: 💰 {yp} · ⭐ {yb}\n¿Cargar la partida en la nube?",
+  "Buluttakini yükle": "Cargar la nube",
+  "Bu cihazdakini kullan": "Usar este dispositivo",
+  "☁ En son kaydın yüklendi": "☁ Última partida cargada",
+  "☁ Otomatik eşitleme açık · son: {saat}": "☁ Sincronización automática activa · última: {saat}",
+  "☁ Eşitleme bekliyor (bağlantı yok)": "☁ Sincronización pendiente (sin conexión)",
+  "☁ Yeni kayıt oyun bitince yüklenecek": "☁ La nueva partida se cargará al terminar el juego",
+  "☁ Kayıt çok büyük, eşitlenemedi": "☁ La partida es demasiado grande, no se pudo sincronizar",
+  "☁ Otomatik eşitleme açık": "☁ Sincronización automática activa",
 };

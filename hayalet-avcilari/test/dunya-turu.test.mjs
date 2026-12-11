@@ -1,6 +1,6 @@
 // Hayalet Avcıları: Dünya Turu (3.14.0) — kayıt, kip kancaları, akış ve istemci damgası (çevrimdışı).
 // Kayıt: save.dunyaTuru {acik, damgalar, bitti}; eski ya da yeni sürümün yedeği temizlenerek açılır (bilinmeyen kod
-// atılır, acik 1–51); damgaBas ilk damgada +3 💎 verir ve acik = max(acik, sıra + 1).
+// atılır, acik 1–51); damgaBas ilk damgada +3 💎 ve TOD1 harita parçası ödülünü (n. ülkede 100+20n 💰, ceil(n/10) 💎; 51.: 3000 💰 + 15 💎) verir ve acik = max(acik, sıra + 1).
 // Tasarım: docs/superpowers/specs/2026-10-24-hayalet-ulkeler-design.md §3, §6, §9.
 // Çalıştırma: node hayalet-avcilari/test/dunya-turu.test.mjs   (Playwright + Chromium; ağ ve Firebase gerekmez)
 import http from 'node:http';
@@ -74,12 +74,12 @@ try {
     return { a, e1, k1, ikinci, e2, ar, acik, xx, ayni: once === JSON.stringify(save.dunyaTuru), kayitli };
   });
   sina('ilk damga +3 💎, acik = sıra + 1', () => {
-    assert.deepEqual(d.a, { yeni: true }); assert.equal(d.e1, 13);
+    assert.deepEqual(d.a, { yeni: true, odul: { para: 220, elmas: 4 } }); assert.equal(d.e1, 14); // TOD1: FR 6. ülke
     assert.equal(typeof d.k1.damgalar.FR, 'number'); assert.equal(d.k1.acik, 7);
   });
-  sina('aynı ülkenin ikinci damgası ödül vermez', () => { assert.deepEqual(d.ikinci, { yeni: false }); assert.equal(d.e2, 13); });
-  sina('51. ülkede acik 51\'de kalır', () => { assert.deepEqual(d.ar, { yeni: true }); assert.equal(d.acik, 51); });
-  sina('bilinmeyen kod kaydı değiştirmez', () => { assert.deepEqual(d.xx, { yeni: false }); assert.ok(d.ayni); });
+  sina('aynı ülkenin ikinci damgası ödül vermez', () => { assert.deepEqual(d.ikinci, { yeni: false, odul: null }); assert.equal(d.e2, 14); });
+  sina('51. ülkede acik 51\'de kalır', () => { assert.deepEqual(d.ar, { yeni: true, odul: { para: 3000, elmas: 18 } }); assert.equal(d.acik, 51); }); // TOD1: fener
+  sina('bilinmeyen kod kaydı değiştirmez', () => { assert.deepEqual(d.xx, { yeni: false, odul: null }); assert.ok(d.ayni); });
   sina('damga kalıcı (localStorage)', () => { assert.ok(d.kayitli && d.kayitli.damgalar.FR && d.kayitli.damgalar.AR); });
 
   // --- 2) Kip kancaları: tema ülkeden, harita normal oyunun aynı bölümüyle aynı, engellerde ülke kodu ---
@@ -290,8 +290,8 @@ try {
     assert.deepEqual(g1, { tur: true, level: 6, tanitim: '✈️ 6. Fransa — Eyfel Kulesi ve lavanta tarlası' });
   });
   sina('ülke bitince damga: FR damgası, +3 💎, bildirim, damga perdesi', () => {
-    assert.ok(g2.fr); assert.equal(g2.elmas, 13); assert.equal(g2.level, 6);
-    assert.equal(g2.toast, '🛂 Fransa damgası! +3 💎'); assert.deepEqual(g2p, { damga: true, gecis: false });
+    assert.ok(g2.fr); assert.equal(g2.elmas, 14); assert.equal(g2.level, 6); // TOD1: +3 damga +1 harita
+    assert.equal(g2.toast, '🛂 Fransa damgası! +220 💰 +4 💎'); assert.deepEqual(g2p, { damga: true, gecis: false });
   });
   sina('kutlama kartından (2,8 sn) sonra uçak geçişi perdesi', () => { assert.deepEqual(g3p, { damga: false, gecis: true }); });
   sina('~4,6 sn sonra sıradaki ülke: bölüm 7 İtalya, tanıtım bildirimi, perdeler gizli, pgsBolum yok', () => {
@@ -357,7 +357,7 @@ try {
   const rf2p = await perdeler();
   sina('geçiş sırasında yenilgi + Tekrar Oyna: eski geçiş iptal, yeni oyun 6\'da kalır, perde yok, tek damga', () => {
     assert.deepEqual(rf1, { damga: false, gecis: false }); assert.deepEqual(rf2p, { damga: false, gecis: false });
-    assert.deepEqual(rf2, { level: 6, running: true, elmas: 13, fr: true });
+    assert.deepEqual(rf2, { level: 6, running: true, elmas: 14, fr: true }); // TOD1: +3 damga +1 harita (FR 6. ülke)
   });
   // Review Focus 4'ün duraklatma dalı (3.14.1): damga ya da uçak sırasında duraklatılan oyunda geçiş ilerlemez (bölüm
   // duraklatma ekranının arkasında değişmez); devam edince sürer

@@ -10,6 +10,18 @@
    ============================================================ */
 
 const TUR_DAMGA_ELMAS = 3;
+// TOD1 (11 Ara 2026; kullanıcı: "Dünya turunda bulunan objeler için ödül yaz. İlerledikçe ödüllerin fiyatları artsın.",
+// seçim: "Harita + hatıra"): Dostluk Haritası parçası (ülkenin ilk damgasıyla sahiplenilir) n. ülkede 100+20n 💰 ve
+// ceil(n/10) 💎, her 10. parçada +5 💎; 51. ülkenin feneri 3000 💰 + 15 💎. Hatıra (ülke başına bir) 25+5n 💰.
+// Yalnız ilk kez ödenir (damgaBas'ın "yeni" dalı, hikayeHatiraTopla'da ilk toplanış); geçmiş damgalar için geriye dönük ödeme yok.
+function turHaritaOdulu(sira) {
+  const son = typeof ULKE_SAYISI === "number" ? ULKE_SAYISI : 51;
+  const n = Math.max(1, Math.round(Number(sira) || 1));
+  if (n >= son) return { para: 3000, elmas: 15 };
+  return { para: 100 + 20 * n, elmas: Math.ceil(n / 10) + (n % 10 === 0 ? 5 : 0) };
+}
+function turHatiraOdulu(sira) { return { para: 25 + 5 * Math.max(1, Math.round(Number(sira) || 1)), elmas: 0 }; }
+function turOdulYazi(o) { return (o && o.para ? ` +${o.para} 💰` : "") + (o && o.elmas ? ` +${o.elmas} 💎` : ""); }
 
 function turKaydiniTemizle(v) {
   const k = v && typeof v === "object" ? v : {};
@@ -53,19 +65,23 @@ function turKaydi() {
   return save.dunyaTuru;
 }
 
-// Ülkenin damgasını basar; ilk damgada +3 💎. Sıradaki ülke açılır (acik = max(acik, sıra + 1), en çok 51).
+// Ülkenin damgasını basar; ilk damgada +3 💎 ve harita parçası ödülü (TOD1). Sıradaki ülke açılır (acik = max(acik, sıra + 1), en çok 51).
 function damgaBas(kod) {
   const u = ulkeKodla(kod);
-  if (!u) return { yeni: false };
+  if (!u) return { yeni: false, odul: null };
   const k = turKaydi();
   const yeni = !k.damgalar[kod];
+  let odul = null;
   if (yeni) {
     k.damgalar[kod] = Date.now();
-    save.elmas = (save.elmas || 0) + TUR_DAMGA_ELMAS;
+    const h = turHaritaOdulu(u.sira); // TOD1
+    save.elmas = (save.elmas || 0) + TUR_DAMGA_ELMAS + h.elmas;
+    save.para = (save.para || 0) + h.para;
+    odul = { para: h.para, elmas: TUR_DAMGA_ELMAS + h.elmas };
   }
   k.acik = Math.max(k.acik, Math.min(ULKE_SAYISI, u.sira + 1));
   persistSave();
-  return { yeni };
+  return { yeni, odul };
 }
 
 // ---------- Kip ----------
@@ -322,8 +338,8 @@ function turUlkesiBitti() {
   let kartli = false;
   if (game._turDamgali !== u.kod) { // istemciyken damgası basılmış ülke (geçişin ortasında host olan) tekrar basılmaz
     game._turDamgali = u.kod;
-    const { yeni } = damgaBas(u.kod);
-    showToast(t("🛂 {ulke} damgası!", { ulke: u.ad }) + (yeni ? ` +${TUR_DAMGA_ELMAS} 💎` : ""));
+    const { yeni, odul } = damgaBas(u.kod);
+    showToast(t("🛂 {ulke} damgası!", { ulke: u.ad }) + (yeni ? turOdulYazi(odul) : "")); // TOD1: damga + harita parçası ödülü
     kartli = damgaGoster(u);
   }
   turMuzigiSondur(); // ülkenin müziği damgayla söner
@@ -572,8 +588,8 @@ function istemciGecisi(u) {
 // İstemcinin damgası: kayıt, bildirim ve damga perdesi; perde kapanınca yeni ülkenin tanıtım satırı yeniden görünür
 function istemciDamgasi(u, yeniBolum) {
   game._turDamgali = u.kod;
-  const { yeni } = damgaBas(u.kod);
-  showToast(t("🛂 {ulke} damgası!", { ulke: u.ad }) + (yeni ? ` +${TUR_DAMGA_ELMAS} 💎` : ""));
+  const { yeni, odul } = damgaBas(u.kod);
+  showToast(t("🛂 {ulke} damgası!", { ulke: u.ad }) + (yeni ? turOdulYazi(odul) : "")); // TOD1
   const kartli = damgaGoster(u);
   if (yeniBolum) setTimeout(() => { if (game.running && game.level === yeniBolum) showToast(bolumBildirimi()); }, kartli ? TUR_KART_MS : TUR_DAMGA_MS);
   return kartli;

@@ -166,9 +166,14 @@ function hikayeHatiraTopla() {
   const h = game.hatira;
   if (!h) return;
   const k = hikayeKayit();
+  const ilk = !k.hatiralar[h.kod];
   k.hatiralar[h.kod] = Date.now();
+  // TOD1: hatıra ödülü yalnız ilk toplanışta, ülke ilerledikçe artar (25 + 5n 💰)
+  const u = ilk && typeof ulkeKodla === "function" ? ulkeKodla(h.kod) : null;
+  const odul = u && typeof turHatiraOdulu === "function" ? turHatiraOdulu(u.sira) : null;
+  if (odul) save.para = (save.para || 0) + odul.para;
   persistSave();
-  showToast(t("🎁 Hatıra: {ad}", { ad: h.ad }));
+  showToast(t("🎁 Hatıra: {ad}", { ad: h.ad }) + (odul && typeof turOdulYazi === "function" ? turOdulYazi(odul) : ""));
   if (typeof audio !== "undefined") {
     if (!(audio.hikayeSes && audio.hikayeSes("hatira"))) {
       if (typeof audio.yildiz === "function") audio.yildiz();

@@ -229,11 +229,11 @@ await sina('e) kaynak: POZ1 satırlarında Math.random yok, poz-tablo.js\'te Dat
   for (const satir of poz.split('\n')) if (satir.includes('// POZ1')) assert.ok(!satir.includes('Math.random'), 'poz-tablo Math.random');
   for (const satir of uc.split('\n')) if (satir.includes('// POZ1')) assert.ok(!satir.includes('Math.random'), 'uc-avci Math.random');
   assert.ok(!poz.includes('Date'), 'poz-tablo.js Date içermemeli');
-  assert.ok(gorsel.includes('o.poz ? "poz" : null'), 'gorsel.js ozel3d "poz" aktarımı yok');
+  assert.ok(gorsel.includes('pozlu ? "poz" : null'), 'gorsel.js ozel3d "poz" aktarımı yok'); // DTP1: o.poz && !silah
   const gameSatirlari = game.split('\n');
   let sayac = 0;
-  for (const s of gameSatirlari) if (s.includes('poz: true')) sayac++;
-  assert.equal(sayac, 1, `game.js poz: true sayısı: ${sayac}`);
+  for (const s of gameSatirlari) if (s.includes('poz: true')) { sayac++; assert.ok(s.includes('canliOnizleme'), 'poz: true yalnız önizleme çağrısında'); }
+  assert.equal(sayac, 2, `game.js poz: true sayısı: ${sayac}`); // kart + DTP1 detay paneli
 });
 
 await b.close();

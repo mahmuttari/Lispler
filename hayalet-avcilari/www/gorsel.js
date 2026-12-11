@@ -643,8 +643,10 @@ function canliOnizlemeCiz(o, an, hareketsiz = false) {
   const h = Math.max(1, Math.round(o.el.clientHeight * dpr));
   if (o.cv.width !== w || o.cv.height !== h) { o.cv.width = w; o.cv.height = h; }
   if (typeof drawCharacter !== "function") return; // game.js henüz yüklenmedi
+  const silah = o.silah && typeof equippedGun === "function" ? equippedGun() : "";
+  const pozlu = o.poz && !silah; // DTP1: envanter silahı takılıysa silahlı eski görünüm (pozlar imza silahına göre); pozluyken geri tepme yok
   let geriTepme = 0;
-  if (o.atis && !hareketsiz) {
+  if (o.atis && !hareketsiz && !pozlu) {
     if (an - o.sonAtis >= 2600) o.sonAtis = an; // yeni atış
     const gecen = an - o.sonAtis;
     if (gecen < 350) geriTepme = 1 - gecen / 350; // 1 → 0 doğrusal
@@ -654,8 +656,7 @@ function canliOnizlemeCiz(o, an, hareketsiz = false) {
   // ayakAlt verildiyse gövde merkezi, ayak çizgisi (game.js ayakY: 3D ve 2D için aynı ölçü) tam o hizaya gelecek biçimde kayar
   const y = o.ayakAlt ? h * o.ayakAlt - (typeof ayakY === "function" ? ayakY(o.charKey, o.costumeIdx, boy / 100) : boy * 0.45) : h * o.ayak;
   if (o.ayakAlt && typeof _onizlemeGolgesiz !== "undefined") _onizlemeGolgesiz = true; // gölge kaidenin üstünde, CSS'te
-  const silah = o.silah && typeof equippedGun === "function" ? equippedGun() : "";
-  try { drawCharacter(o.ctx, o.charKey, o.costumeIdx, w / 2, y, boy, 0, 0, 0, geriTepme, silah, null, null, null, o.poz ? "poz" : null); } // POZ1: 15. argüman ozel3d
+  try { drawCharacter(o.ctx, o.charKey, o.costumeIdx, w / 2, y, boy, 0, 0, 0, geriTepme, silah, null, null, null, pozlu ? "poz" : null); } // POZ1: 15. argüman ozel3d (DTP1: silah takılıysa poz yok)
   finally { if (o.ayakAlt && typeof _onizlemeGolgesiz !== "undefined") _onizlemeGolgesiz = false; }
 }
 

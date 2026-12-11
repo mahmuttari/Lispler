@@ -54,35 +54,35 @@ async function boyut(en, boy, dpr = 1) {
 
 try {
   // a) Telefon yatay 844×390
-  await sina('a) Telefon yatay 844×390: viewScale ≈ 844/1150, eskiOlcek=1, W≈1150, mantikW=844', async () => {
+  await sina('a) Telefon yatay 844×390: viewScale ≈ 844/1050, eskiOlcek=1, W≈1050, mantikW=844', async () => {
     const p = await boyut(844, 390);
     const r = await p.evaluate(() => ({ vs: game.viewScale, es: game.eskiOlcek, W: game.W, H: game.H, mW: game.mantikW, mH: game.mantikH }));
-    assert.ok(Math.abs(r.vs - 844 / 1150) < 1e-9, 'viewScale ' + r.vs);
+    assert.ok(Math.abs(r.vs - 844 / 1050) < 1e-9, 'viewScale ' + r.vs);
     assert.equal(r.es, 1);
-    assert.ok(Math.abs(r.W - 1150) < 1e-6, 'W ' + r.W);
-    assert.ok(Math.abs(r.H - 390 / (844 / 1150)) < 1e-6, 'H ' + r.H);
+    assert.ok(Math.abs(r.W - 1050) < 1e-6, 'W ' + r.W);
+    assert.ok(Math.abs(r.H - 390 / (844 / 1050)) < 1e-6, 'H ' + r.H);
     assert.ok(Math.abs(r.mW - 844) < 1e-6, 'mantikW ' + r.mW);
     assert.ok(Math.abs(r.mH - 390) < 1e-6, 'mantikH ' + r.mH);
     await p.context().close();
   });
 
   // b) Telefon dikey 390×844
-  await sina('b) Telefon dikey 390×844: viewScale ≈ 844/1150, mantikW=390, mantikH=844, H≈1150', async () => {
+  await sina('b) Telefon dikey 390×844: viewScale ≈ 844/1050, mantikW=390, mantikH=844, H≈1050', async () => {
     const p = await boyut(390, 844);
     const r = await p.evaluate(() => ({ vs: game.viewScale, mW: game.mantikW, mH: game.mantikH, H: game.H }));
-    assert.ok(Math.abs(r.vs - 844 / 1150) < 1e-9, 'viewScale ' + r.vs);
+    assert.ok(Math.abs(r.vs - 844 / 1050) < 1e-9, 'viewScale ' + r.vs);
     assert.ok(Math.abs(r.mW - 390) < 1e-6, 'mantikW ' + r.mW);
     assert.ok(Math.abs(r.mH - 844) < 1e-6, 'mantikH ' + r.mH);
-    assert.ok(Math.abs(r.H - 1150) < 1e-6, 'H ' + r.H);
+    assert.ok(Math.abs(r.H - 1050) < 1e-6, 'H ' + r.H);
     await p.context().close();
   });
 
   // c) Tablet 1280×800
-  await sina('c) Tablet 1280×800: eskiOlcek=1.35, viewScale ≈ min(1.35, 1280/1150), mantikW ≈ 1280/1.35', async () => {
+  await sina('c) Tablet 1280×800: eskiOlcek=1.35, viewScale ≈ min(1.35, 1280/1050), mantikW ≈ 1280/1.35', async () => {
     const p = await boyut(1280, 800);
     const r = await p.evaluate(() => ({ vs: game.viewScale, es: game.eskiOlcek, mW: game.mantikW }));
     assert.equal(r.es, 1.35);
-    assert.ok(Math.abs(r.vs - Math.min(1.35, 1280 / 1150)) < 1e-9, 'viewScale ' + r.vs);
+    assert.ok(Math.abs(r.vs - Math.min(1.35, 1280 / 1050)) < 1e-9, 'viewScale ' + r.vs);
     assert.ok(Math.abs(r.mW - 1280 / 1.35) < 1e-6, 'mantikW ' + r.mW);
     await p.context().close();
   });
@@ -168,7 +168,7 @@ try {
       game.ghosts.length = 0;
       const mk = game.mantikKamera, mW = game.mantikW, mH = game.mantikH;
       const icX = P.x + 300;
-      const disX = mk.x + mW + 120;
+      const disX = mk.x + mW + 60; // KMR2: 1050 birimde görünen pay her yanda ≈ 100 birim (844×390)
       const ic = { x: icX, y: P.y, hp: 999, maxHp: 999, size: 40, speed: 0, r: 22 };
       const dis = { x: disX, y: P.y, hp: 999, maxHp: 999, size: 40, speed: 0, r: 22 };
       game.ghosts.push(ic, dis);

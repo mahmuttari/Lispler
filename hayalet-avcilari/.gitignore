@@ -8,3 +8,10 @@ test/ciktilar/
 *-debug.log
 .ceviri-gecici/
 test/ekran/
+
+# Ham Meshy çıktıları (11 Ara 2026, kullanıcı: "Diskte arşivde kalsın"): D:\mahmuttari\PROGRAM\GENEL_CLAUDE_KULLANIM\Hayalet Avcıları\ham-arsiv\gorsel\…
+# içinde; depoya girmez. Klasik boss (boss-klasik) zaten depoda, izlenen dosyalar bundan etkilenmez.
+gorsel/hammeshy/boss-*.glb
+gorsel/hammeshy/pafta/boss-*.png
+gorsel/meshy-girdi/boss-*/
+gorsel/hammeshy/*-15k.glb

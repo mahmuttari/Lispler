@@ -38,8 +38,9 @@ await p.goto(adres, { waitUntil: 'load' });
 await p.waitForFunction(() => typeof startGame === 'function' && typeof aracKur === 'function' && typeof aracBinici === 'function'
   && typeof aracSalinim === 'function' && window.UcAvci && UcAvci.hazir && UcAvci._test && typeof UcAvci._test.oturOlc === 'function', null, { timeout: 60000 });
 
-const ACIK = ['hali', 'motor', 'cip'];
-const KAPALI = ['tank', 'vakum', 'robot', 'hover', 'heli', 'zeplin', 'jet'];
+// SUR2: cipte sürücü yine gizli (kapalı türler gibi sınanır)
+const ACIK = ['hali', 'motor'];
+const KAPALI = ['tank', 'cip', 'vakum', 'robot', 'hover', 'heli', 'zeplin', 'jet'];
 const olc = await p.evaluate(({ ACIK, KAPALI }) => {
   const o = { tanim: {}, tur: {}, kapali: {} };
   for (const k of Object.keys(ARAC_TURLERI)) o.tanim[k] = ARAC_TURLERI[k].binici ? Object.assign({}, ARAC_TURLERI[k].binici) : null;
@@ -110,10 +111,37 @@ const poz = await p.evaluate((AVCI) => {
   return o;
 }, AVCI);
 
+// SUR2: aynı rig üzerinde sırayla oturAta → otur → olağan çizim; oturAta'da ellerin omuzlara göre yeri (kök çerçevesi: ileri +Z, yukarı +Y)
+const surme = await p.evaluate((AVCI) => {
+  const o = {};
+  for (const ch of AVCI) {
+    try {
+      const r = UcAvci._test.oturSilahOlc(ch, 0);
+      o[ch] = r || { hata: 'ölçüm yok' };
+    } catch (e) { o[ch] = { hata: String((e && e.stack) || e) }; }
+  }
+  return o;
+}, AVCI);
+// SUR2: cip ve tank modellerinin 'cam' malzemeleri; tankınki ham GLB rengiyle karşılaştırılır
+await p.waitForFunction(() => !!window.Arac3D && Arac3D.hazir, null, { timeout: 60000 });
+await p.evaluate(() => { Arac3D.yukle('tank'); Arac3D.yukle('cip'); });
+await p.waitForFunction(() => Arac3D.hazirMi('tank') && Arac3D.hazirMi('cip'), null, { timeout: 60000 });
+const cam = await p.evaluate(async () => {
+  try {
+    const renk = (c) => [c.r, c.g, c.b];
+    const bul = (kod) => Arac3D.modeller[kod].dugum.hepsi.filter((m) => m.name === 'cam');
+    const { GLTFLoader } = await import(new URL('lib/GLTFLoader.js', location.href).href);
+    const gltf = await new Promise((coz, red) => new GLTFLoader().load(new URL('model/arac-tank.glb', location.href).href, coz, undefined, red));
+    let ham = null;
+    gltf.scene.traverse((n) => { if (!ham && n.isMesh && n.material && n.material.name === 'cam') ham = renk(n.material.color); });
+    return { cip: bul('cip').map((m) => ({ renk: renk(m.userData.taban), em: renk(m.userData.emTaban) })), tank: bul('tank').map((m) => renk(m.userData.taban)), ham };
+  } catch (e) { return { hata: String((e && e.stack) || e) }; }
+});
+
 const fark = (a, c) => Math.abs(Math.atan2(Math.sin(a - c), Math.cos(a - c)));
 const enCok = (x, y) => { let m = 0; for (let i = 0; i < 3; i++) m = Math.max(m, Math.abs(x[i] - y[i])); return m; };
 
-sina('a) halı, motor, cip binici tanımı geçerli; kapalı türlerde ve jette yok', () => {
+sina('a) halı ve motor binici tanımı geçerli; cipte (SUR2), kapalı türlerde ve jette yok', () => {
   for (const k of ACIK) {
     const t = olc.tanim[k];
     assert.ok(t, k);
@@ -123,7 +151,8 @@ sina('a) halı, motor, cip binici tanımı geçerli; kapalı türlerde ve jette 
   }
   assert.equal(olc.tanim.motor.poz, 'oturAta');
   assert.equal(olc.tanim.hali.bakis, 'taret');
-  assert.equal(olc.tanim.motor.bakis, 'govde'); assert.equal(olc.tanim.cip.bakis, 'govde');
+  assert.equal(olc.tanim.motor.bakis, 'govde');
+  assert.ok(olc.kapali.cip, 'cip sınanmadı'); // SUR2: cipte aracOyuncuGorunur false (aşağıdaki döngü)
   for (const k of KAPALI) assert.equal(olc.tanim[k], null, k);
   for (const k of Object.keys(olc.kapali)) {
     const v = olc.kapali[k];
@@ -192,6 +221,39 @@ sina('g) arac.js ve uc-avci.js kodunda Math.random yok', () => {
   }
 });
 sina('h) sayfa hatası yok', () => assert.equal(hatalar.length, 0, hatalar.slice(0, 2).join(' | ')));
+sina('i) SUR2: halı ve motor binici ölçeği 0,85', () => {
+  for (const k of ACIK) assert.equal(olc.tanim[k].olcek, 0.85, k);
+});
+sina('j) SUR2: oturAta iken silah gizli; otur ve olağan çizimde görünür (aynı rig, sırayla)', () => {
+  for (const ch of AVCI) {
+    const v = surme[ch];
+    assert.ok(!v.hata, `${ch}: ${v.hata}`);
+    assert.ok(v.silah, `${ch}: silah grubu yok`);
+    assert.equal(v.ata, false, `${ch}: oturAta silah`);
+    assert.equal(v.otur, true, `${ch}: otur silah`);
+    assert.equal(v.olagan, true, `${ch}: olağan silah`);
+  }
+});
+sina('k) SUR2: oturAta iken iki el omuzlarından önde ve aşağıda (gidonda)', () => {
+  for (const ch of AVCI) {
+    const v = surme[ch];
+    assert.ok(!v.hata, `${ch}: ${v.hata}`);
+    for (const e of v.el) {
+      assert.ok(e.ez > e.sz, `${ch} el${e.ad}: önde değil (${e.ez} / ${e.sz})`);
+      assert.ok(e.ey < e.sy, `${ch} el${e.ad}: aşağıda değil (${e.ey} / ${e.sy})`);
+    }
+  }
+});
+sina('l) SUR2: cip camı koyu füme (parlaklık < 0,2, ışıma ≈ 0); tank camı değişmedi', () => {
+  assert.ok(!cam.hata, cam.hata);
+  assert.ok(cam.cip.length > 0, 'cipte cam malzemesi yok');
+  for (const m of cam.cip) {
+    assert.ok(Math.max(m.renk[0], m.renk[1], m.renk[2]) < 0.2, `cip cam renk ${m.renk}`);
+    assert.ok(m.em[0] + m.em[1] + m.em[2] < 1e-3, `cip cam ışıma ${m.em}`);
+  }
+  assert.equal(cam.tank.length > 0, !!cam.ham, 'tank cam malzemesi');
+  for (const r of cam.tank) assert.ok(enCok(r, cam.ham) < 1e-6, `tank cam ${r} / ${cam.ham}`);
+});
 
 await b.close(); sunucu.close();
 for (const s of sonuclar) console.log(s);

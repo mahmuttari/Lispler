@@ -58,7 +58,7 @@ const ARAC_TURLERI = {
   cip: { kod: "cip", model: "arac-cip", ikon: "🔦", hp: 60, hiz: 150, ivme: 5.5, donus: 4.2, taretDonus: 6.5, r: 24, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "uv", bekleme: 0, menzil: 300, oto: "surekli", engel: ARAC_ENGEL_YER, ucar: false, kayma: false, palet: false, golge: 38,
     uv: { koni: 25, dps: 5, carpan: 5, yavas: 0.5 },
-    namlu: { piv: 0.2, L: 4, h: 39.1, dy: -20 }, egzoz: { x: -21.4, l: -7.5, dy: -5 }, ses: { rolanti: 1.35, yuru: 1.25, atis: [1.8, 2.1] }, binici: { poz: "otur", dy: 11, ileri: -9, bakis: "govde" }, minSeviye: 2, sira: 1 },
+    namlu: { piv: 0.2, L: 4, h: 39.1, dy: -20 }, egzoz: { x: -21.4, l: -7.5, dy: -5 }, ses: { rolanti: 1.35, yuru: 1.25, atis: [1.8, 2.1] }, minSeviye: 2, sira: 1 }, // SUR2: binici kaldırıldı (kullanıcı: "jep te hiç görünmese daha iyi"); sürücü gizli
   vakum: { kod: "vakum", model: "arac-vakum", ikon: "🧹", hp: 150, hiz: 100, ivme: 3.8, donus: 2.8, taretDonus: 5.0, r: 31, olcek: 1.2,
     vurus: ARAC.VURUS, silah: "emme", bekleme: 0, menzil: 220, oto: "surekli", engel: ARAC_ENGEL_YER, ucar: false, kayma: false, palet: false, golge: 46,
     emme: { koni: 70, dps: 4, carpan: 2, cek: 150, agiz: 34, yutHp: 8, yutCarpan: 6, yavas: 0.6 },
@@ -75,7 +75,7 @@ const ARAC_TURLERI = {
   motor: { kod: "motor", model: "arac-motor", ikon: "🏍️", hp: 45, hiz: 190, ivme: 6.5, donus: 5.0, taretDonus: 8.0, r: 24, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "isik", bekleme: 0.18, menzil: 340, oto: "hizali", engel: ARAC_ENGEL_YER, ucar: false, kayma: false, palet: false, golge: 38,
     mermi: { tip: "isik", hiz: 620, omur: 0.6, alan: 0, taban: 1, carpan: 1.2, r: 8 },
-    namlu: { piv: 4, pl: 18.6, L: 4.2, h: 10.4, dy: -5.5 }, egzoz: { x: -24.8, l: -8.4, dy: -4 }, ses: { rolanti: 1.7, yuru: 1.6, atis: [1.5, 1.8] }, binici: { poz: "oturAta", dy: 21, ileri: -6, bakis: "govde" }, minSeviye: 2, sira: 5 },
+    namlu: { piv: 4, pl: 18.6, L: 4.2, h: 10.4, dy: -5.5 }, egzoz: { x: -24.8, l: -8.4, dy: -4 }, ses: { rolanti: 1.7, yuru: 1.6, atis: [1.5, 1.8] }, binici: { poz: "oturAta", dy: 21, ileri: -6, bakis: "govde", olcek: 0.85 }, minSeviye: 2, sira: 5 }, // SUR2: sürücü 0,85 ölçekte
   heli: { kod: "heli", model: "arac-heli", ikon: "🚁", hp: 85, hiz: 135, ivme: 2.2, donus: 2.6, taretDonus: 6.0, r: 28, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "isik", bekleme: 0.2, menzil: 380, oto: "hizali", engel: ARAC_ENGEL_YOK, ucar: true, yuk: 44, kayma: true, palet: false, golge: 40,
     mermi: { tip: "isik", hiz: 560, omur: 0.7, alan: 0, taban: 1, carpan: 1.4, r: 9, duvarGec: true }, ara: { koni: 22, menzil: 300 },
@@ -91,7 +91,7 @@ const ARAC_TURLERI = {
   hali: { kod: "hali", model: "arac-hali", ikon: "🧞", hp: 80, hiz: 118, ivme: 1.8, donus: 2.2, taretDonus: 5.0, r: 28, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "kure", bekleme: 0.6, menzil: 400, oto: "menzilde", engel: ARAC_ENGEL_YOK, ucar: true, yuk: 38, kayma: true, palet: false, golge: 40,
     mermi: { tip: "kure", hiz: 260, omur: 2.2, alan: 40, taban: 3, carpan: 3, r: 11, duvarGec: true, guder: 3.0 },
-    namlu: { piv: 14, L: 4, h: 14, dy: -6 }, egzoz: { x: -22, l: 0, dy: -8 }, ses: { rolanti: 1.2, yuru: 1.0, atis: [1.3, 1.5] }, binici: { poz: "otur", dy: -16, ileri: 0, bakis: "taret" }, minSeviye: 4, sira: 9 },
+    namlu: { piv: 14, L: 4, h: 14, dy: -6 }, egzoz: { x: -22, l: 0, dy: -8 }, ses: { rolanti: 1.2, yuru: 1.0, atis: [1.3, 1.5] }, binici: { poz: "otur", dy: -16, ileri: 0, bakis: "taret", olcek: 0.85 }, minSeviye: 4, sira: 9 }, // SUR2: sürücü 0,85 ölçekte
 };
 // Oyuna çıkabilen (Blender modeli hazır olan) türler. Yeni model gelince YALNIZ o türün kodunu bu listeye ekle (örn. "robot").
 const ARAC_HAZIR = ["tank", "cip", "vakum", "robot", "hover", "motor", "heli", "zeplin", "jet", "hali"];

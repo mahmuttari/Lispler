@@ -1581,6 +1581,23 @@ function oturUygula(rig, ad) {
   if (Number.isFinite(y) && Math.abs(y) < 80) rig.kalca.position.y -= y / (rig.kok.scale.y || 1);
   rig.pozKirli = true;
 }
+// SUR2 (kullanıcı: "sepetli motorda direksiyonu tutmuyor"): sürüşte kol pozları; eller gidonda (önde, göğüs-bel arası, omuzdan biraz geniş).
+// Eksenler OTUR_POZ ile aynı (x eksi = uzuv öne, z = yana açılma, işareti kalçalardan). kol/el sıfırlanır: klipten gelen bükülme gidon pozunu bozmasın. Radyan.
+const OTUR_KOL = {
+  oturAta: { omuz: [-1.25, 0, 0.2], kol: [0, 0, 0], dirsek: [-0.25, 0, 0], el: [0, 0, 0] },
+};
+function oturKolUygula(rig, ad) {
+  const K = typeof ad === "string" && Object.prototype.hasOwnProperty.call(OTUR_KOL, ad) ? OTUR_KOL[ad] : null;
+  if (!K || !rig.bacakSag || !rig.bacakSol) return;
+  const yan = Math.sign(rig.bacakSag.position.x - rig.bacakSol.position.x) || -1; // sağ kalçanın x yönü (OTUR_POZ gibi)
+  for (const ek of ["omuz", "kol", "dirsek", "el"]) {
+    const a = K[ek], s = rig[ek + "Sag"], l = rig[ek + "Sol"];
+    if (!a) continue;
+    if (s) s.rotation.set(a[0], a[1] * yan, a[2] * yan, "XYZ");
+    if (l) l.rotation.set(a[0], -a[1] * yan, -a[2] * yan, "XYZ");
+  }
+  rig.pozKirli = true;
+}
 
 // Animasyon: yürü/koş bacak salınımı, boş kol, nişan ve geri tepme; eklem açıları ~10/sn ile yumuşatılır.
 function canlandir(rig, d, o, dt, simdi) {
@@ -1682,6 +1699,7 @@ function canlandir(rig, d, o, dt, simdi) {
   govdeTepmesi(rig, rec);
   }
   if (otur) oturUygula(rig, otur); // SUR1: üst gövde olağan yoldan kuruldu; bacaklar oturuşa, kalça oturma yüzeyine
+  if (otur) oturKolUygula(rig, otur); // SUR2: motorda (oturAta) eller gidonda; nişan/geri tepme yolundan sonra
   // Çekici olan karakterde silah dinlenirken omuzda, nişanda önde: tutuş açısı yumuşak geçer.
   // Dünya açısı istenen silahlarda (Güllu'nun yayı, Kornet'in asası) kol dönüşü telafi edilir.
   // POZ1: pozda silah modelin yazılmış tutuşunda kalır (ön kolun devamı); tablo "silah" [x, y, z] verirse
@@ -1698,6 +1716,7 @@ function canlandir(rig, d, o, dt, simdi) {
   else if (rig.silahGrup && rig.silahAci) {
     rig.silahGrup.rotation.x = rig.silahAci.dinlen + (rig.silahAci.nisan - rig.silahAci.dinlen) * d.nisan;
   }
+  if (rig.silahGrup) rig.silahGrup.visible = otur !== "oturAta"; // SUR2: sürüşte (motor) silah gizli; başka her durumda görünür
   // Ok yalnız nişanda ve ateş ederken görünür (Güllu'nun yayı; GUL2: nişanda da)
   if (rig.silahOk) rig.silahOk.visible = rec > 0.05 || d.nisan > 0.5;
   // Ara sıra göz kırpma (göz kutuları dikeyde kısalır)
@@ -3149,6 +3168,20 @@ const api = {
       uygula("ozel:" + tur); const otur = oku(); otur.uylukAlt = oturUylukAlt(rig);
       uygula("idle"); const sonra = oku();
       return { once, otur, sonra };
+    },
+    // SUR2: aynı rig üzerinde sırayla oturAta → otur → olağan duruş; silah görünürlüğü ve oturAta'da el/omuz kök-yerel konumları
+    oturSilahOlc: (charKey, costumeIdx) => {
+      if (!rendererGerek("pisirme")) return null;
+      const ci = costumeIdx || 0, rig = rigAl(charKey, ci, "");
+      if (!rig) return null;
+      const uygula = (poz) => { canlandir(rig, bakeDurum(0), bakeSecenek(charKey, ci, "", poz, 0, false), 0, bakeSimdi(poz, 0)); rig.kok.updateMatrixWorld(true); };
+      const gor = () => (rig.silahGrup ? rig.silahGrup.visible : null);
+      const yer = (j) => rig.kok.worldToLocal(j.getWorldPosition(rig.kok.position.clone()));
+      uygula("ozel:oturAta"); const ata = gor();
+      const el = ["Sag", "Sol"].map((y) => { const e = yer(rig["el" + y]), s = yer(rig["omuz" + y]); return { ad: y, ez: e.z, ey: e.y, sz: s.z, sy: s.y }; });
+      uygula("ozel:otur"); const otur = gor();
+      uygula("idle"); const olagan = gor();
+      return { silah: !!rig.silahGrup, ata, el, otur, olagan };
     },
     atisResim: (charKey, costumeIdx, gunKey, dir, kare) => {
       const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 };

@@ -7833,6 +7833,7 @@ function startGameParcali(secenek) {
 }
 function* startGameAdim(secenek, parcali) {
   if (!parcali) showScreen("screen-game");
+  if (typeof naraSifirla === "function") naraSifirla(); // NARA1
   // GPU1: önceki oyunun önbellek tuvalleri ana tuvale dokunulmadan önce bırakılır; çözünürlük bir kademe geri denenir
   oyunTuvalleriniBirak();
   cozOyunBasi();
@@ -8919,6 +8920,7 @@ function update(dt, now) {
   if (typeof balonGuncelle === "function") balonGuncelle(dt); // BAL1: bombardıman balonu uçuşu ve şarjı (balon.js)
   if (typeof totemGuncelle === "function") totemGuncelle(dt); // TOT1: süreli totem kuleler (totem.js)
   if (typeof aracGuncelle === "function") aracGuncelle(dt, now); // ARC1: tank sürüşü, top, dayanım, infilak (arac.js)
+  if (typeof naraGuncelle === "function") naraGuncelle(dt, now); // NARA1
   if (typeof atisGuncelle === "function") atisGuncelle(dt, now); // ATS1: hayalet atış efektleri; istemcide yerel parabol ilerlemesi, iniş, dinamit patlaması (hayalet-atis.js)
   // Oyuncu hareketi
   let dirX = game.inputDir.x;
@@ -11613,8 +11615,9 @@ function render() {
   }
   // KPR1: oyuncu köprü kemerinde yükselir (düşerken/ölüyken değil)
   const binici = !game.player.dead && typeof aracBinici === "function" ? aracBinici() : null; // SUR1: açık araçta oturan sürücü
+  const binOlcek = binici && Number.isFinite(binici.olcek) && binici.olcek > 0 ? binici.olcek : 1; // SUR2: sürücü ölçeği (halı, motor 0,85); yoksa/geçersizse 1
   const yuk = ((typeof kopruYukselti === "function" && !game.player.dusus && !game.player.dead) ? kopruYukselti(game.player.x, game.player.y) : 0) + (typeof aracOyuncuYuk === "function" ? aracOyuncuYuk() : 0)
-    + (binici ? ayakY(game.player.charKey, game.player.costumeIdx, 0.7) : 0); // SUR1: oturuşta rig orijini (oturma yüzeyi) ayak çizgisinde basılır; ayak payı geri alınır // ARC6: jet çantadaki oyuncu havada
+    + (binici ? ayakY(game.player.charKey, game.player.costumeIdx, 0.7 * binOlcek) : 0); // SUR2: ayak payı sürücü ölçeğiyle // SUR1: oturuşta rig orijini (oturma yüzeyi) ayak çizgisinde basılır; ayak payı geri alınır // ARC6: jet çantadaki oyuncu havada
   if (yuk) { ctx.save(); ctx.translate(0, -yuk); }
   const portalaGirer = typeof aePortalOyuncu === "function" && aePortalOyuncu(ctx, game.player); // PRT1: avcı portala çekilir
   const _cosEfs = !game.player.dead && (COSTUMES[game.player.charKey] || [])[game.player.costumeIdx];
@@ -11636,14 +11639,15 @@ function render() {
       if (typeof aeGorunmezParilti === "function") aeGorunmezParilti(ctx, game.player, performance.now());
       ctx.save();
       ctx.globalAlpha = typeof aeGorunmezAlfa === "function" ? aeGorunmezAlfa(performance.now()) : 0.4;
-      oyuncuCiz(ctx, game.player.charKey, game.player.costumeIdx, game.player.x, game.player.y, 70, game.player.facing, wp, ar, rc, game.player.gun, !!game.player.bakisSol, game.player.aci3d, "ben", ozel3d);
+      oyuncuCiz(ctx, game.player.charKey, game.player.costumeIdx, game.player.x, game.player.y, 70 * binOlcek, game.player.facing, wp, ar, rc, game.player.gun, !!game.player.bakisSol, game.player.aci3d, "ben", ozel3d); // SUR2: sürücü ölçeği
       ctx.restore();
     } else {
-      oyuncuCiz(ctx, game.player.charKey, game.player.costumeIdx, game.player.x, game.player.y, 70, game.player.facing, wp, ar, rc, game.player.gun, !!game.player.bakisSol, game.player.aci3d, "ben", ozel3d);
+      oyuncuCiz(ctx, game.player.charKey, game.player.costumeIdx, game.player.x, game.player.y, 70 * binOlcek, game.player.facing, wp, ar, rc, game.player.gun, !!game.player.bakisSol, game.player.aci3d, "ben", ozel3d); // SUR2: sürücü ölçeği
     }
   }
   if (portalaGirer) ctx.restore();
   if (yuk) ctx.restore();
+  if (typeof naraCiz === "function") naraCiz(ctx, performance.now()); // NARA1
   if (batma) ctx.restore();
   dususCiz(ctx);
   petCiz(ctx, true); // kuş oyuncunun üstünde uçar (pet.js)

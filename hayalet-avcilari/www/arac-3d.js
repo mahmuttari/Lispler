@@ -33,11 +33,14 @@ function rampaAl() {
   _rampa.minFilter = THREE.NearestFilter; _rampa.magFilter = THREE.NearestFilter; _rampa.generateMipmaps = false; _rampa.needsUpdate = true;
   return _rampa;
 }
-function malzeme(m) {
+const CIP_CAM = '#1c2329'; // SUR2: Işık Cipi camı koyu füme (kullanıcı: "camları koyulaştır"); yalnız arac-cip modelinin 'cam' malzemesi
+function malzeme(m, kod) {
   if (m.name === 'kontur') return new THREE.MeshBasicMaterial({ color: new THREE.Color('#1b1030') });
   const t = new THREE.MeshToonMaterial({ color: m.color.clone(), gradientMap: rampaAl(), map: m.map || null }); // uçan halı: kilim dokusu korunur
   if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.001) { t.emissive = m.emissive.clone(); t.emissiveIntensity = Math.min(m.emissiveIntensity || 1, 2.5); }
   if (m.transparent && m.opacity < 1) { t.transparent = true; t.opacity = m.opacity; t.depthWrite = false; } // saydam camlar, duman
+  if (kod === 'cip' && m.name === 'cam') { t.color.set(CIP_CAM); t.emissive.setRGB(0, 0, 0); t.emissiveIntensity = 1; } // SUR2: koyu füme, ışımasız; saydamlık kalır
+  t.name = m.name; // SUR2: malzeme adı korunur (sınama 'cam'ı adıyla bulur)
   t.userData.taban = t.color.clone();
   t.userData.emTaban = t.emissive.clone();
   t.userData.emGuc = t.emissiveIntensity;
@@ -88,7 +91,7 @@ function dugumleriBul(kok, kod) {
     else if (/^alev_[sd]$/.test(ad)) dugum.alev.push(n);      // jet: ölçek titreşimi
     else if (ad === 'hali_yuzey') dugum.yuzey = n;            // uçan halı: dalga
     else if (ad === 'etek') dugum.etek = n;
-    if (n.isMesh) { n.material = malzeme(n.material); dugum.hepsi.push(n.material); }
+    if (n.isMesh) { n.material = malzeme(n.material, kod); dugum.hepsi.push(n.material); } // SUR2: model adı malzemeye geçer
   });
   return dugum;
 }

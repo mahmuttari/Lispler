@@ -11,6 +11,10 @@ Kullanıcı ("Bütün işlemleri tamamlandı mı…" sorusuna seçimli yanıt): 
   sınıyor; 12 avcının hepsinde model olduğundan), poz1 16/16. Görsel denetim: önce/sonra görüntüsü (15 kart, silahlar elde, kostüm renkleri doğru).
 - Ham `gorsel/hammeshy/<kod>-15k.glb` (15 dosya, 10–13 MB) `.gitignore`'da, commit dışı. Durum tablosu `gorsel/hammeshy/DURUM.md`.
 - Açık: web "Gönder" (kullanıcıya soruldu); Play sonraki sürümle.
+- İstanbul VPS (oda-tr, "2 a"): gece yanıtsızlığın nedeni Infrawire'ın TR veri merkezi taşımasıydı (bakım 11 Ara 23:00 – 12 Ara 05:00 UTC,
+  IP aynı). Bakım "Tamamlandı" olduktan sonra sunucu panelde "Stopped" kaldı; 12 Ara 08:01'de panelden "Güç açık" ile açıldı (oda servisi
+  açılışta kendiliğinden kalkıyor): `/saglik` 200, `/durum` boş oda listesi, `SRV4_TABAN=https://oda-tr.oyundar.net` srv4 7/7, ping ≈ 13 ms
+  (taşımadan önce ≈ 6 ms). Not: panelde Auto-renew AÇIK görünüyor (notlarda "elle yenileme" yazıyordu); dokunulmadı, karar kullanıcıda.
 
 ## 11–12 Aralık 2026 (yerel, 1. bilgisayar) — açık listenin tamamı + kullanıcının 11 Aralık listesi; tam sınama, web, Firebase kuralları, Play 3.30.0 (78)
 

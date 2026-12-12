@@ -1,5 +1,10 @@
 /* Hayalet Avcıları — हिन्दी (hi). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.hi = {
+  "Bu oda daha yeni sürümde. Oyunu güncelle.": "यह कमरा नए संस्करण पर है। गेम अपडेट करो।",
+  "🔄 Yeni sürüm hazır": "🔄 नया संस्करण तैयार",
+  "Yenile": "रीलोड",
+  "GÜNCELLE": "अपडेट करो",
+  "yeni sürüm": "नया संस्करण",
   "Evet": "हाँ",
   "Vazgeç": "रद्द करें",
   "✨ Menüde avcın artık kaidesinin üstünde, spot ışığının içinde parlıyor.": "✨ मेनू में तुम्हारा शिकारी अब मंच पर खड़ा है, स्पॉटलाइट में चमकता हुआ।",
@@ -94,6 +99,10 @@ I18N.hi = {
   "✨ Altın Maceracı": "✨ सुनहरा खोजी",
   "✨ Altın Şapka": "✨ सुनहरी टोपी",
   "✨ Bronz Şampiyon": "✨ कांस्य चैंपियन",
+  "🗣️ Karakter sesleri": "🗣️ किरदारों की आवाज़",
+  "💬 Karakter yazıları": "💬 किरदारों के संवाद",
+  "Açık": "चालू",
+  "Kapalı": "बंद",
   "✨ Diğer efektler": "✨ और इफ़ेक्ट",
   "✨ Efsane": "✨ लीजेंडरी",
   "✨ Ejder Ustası": "✨ ड्रैगन मास्टर",

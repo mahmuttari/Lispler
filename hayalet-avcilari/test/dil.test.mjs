@@ -151,7 +151,9 @@ try {
           // 200 ms beklemeden sonra ölçüm yüklü makinede animasyonun ortasına düşüyor, kutu ekrandan geniş görünüyordu
           // (ölçüm: 340 px'te 0-120 ms −42..382, yerleşince 60..280; scrollWidth hep clientWidth). Yerleşmiş hâli ölçülür.
           await Promise.all(document.getAnimations().filter((a) => a.animationName === 'tur-damga-bas').map((a) => a.finished.catch(() => {})));
-          const gorunur = [...document.querySelectorAll('.screen.active, #toast, .toast, #davet-seridi, .tur-perde.active')].map((e) => e.innerText).join('\n');
+          let gorunur = [...document.querySelectorAll('.screen.active, #toast, .toast, #davet-seridi, .tur-perde.active, #karakter-soz')].map((e) => e.innerText).join('\n');
+          // NARA2: şeritteki söz bilerek avcının kendi dilindedir; yalnız .ks-soz çıkarılır, .ks-anlam satırı denetlenir
+          for (const s of document.querySelectorAll('#karakter-soz .ks-soz')) { const y = s.innerText; if (y) gorunur = gorunur.split(y).join(''); }
           let tasan = document.documentElement.scrollWidth > window.innerWidth + 1;
           // Kaydırılan liste içinde ve sabit konumlu öğelerde taşma sayfayı genişletmez: öğenin kendisi ölçülür
           for (const el of document.querySelectorAll('#tur-liste, .tur-kart, #tur-pasaport, .toast.show, .tur-perde.active .tur-perde-kutu')) {

@@ -1,5 +1,10 @@
 /* Hayalet Avcıları — 简体中文 (zh). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.zh = {
+  "Bu oda daha yeni sürümde. Oyunu güncelle.": "这个房间是更新的版本。请更新游戏。",
+  "🔄 Yeni sürüm hazır": "🔄 新版本已就绪",
+  "Yenile": "刷新",
+  "GÜNCELLE": "去更新",
+  "yeni sürüm": "新版本",
   "Evet": "是",
   "Vazgeç": "取消",
   "✨ Menüde avcın artık kaidesinin üstünde, spot ışığının içinde parlıyor.": "✨ 菜单中，你的猎人现在站在底座上，在聚光灯下闪耀。",
@@ -94,6 +99,10 @@ I18N.zh = {
   "✨ Altın Maceracı": "✨ 黄金冒险家",
   "✨ Altın Şapka": "✨ 黄金帽子",
   "✨ Bronz Şampiyon": "✨ 青铜冠军",
+  "🗣️ Karakter sesleri": "🗣️ 角色语音",
+  "💬 Karakter yazıları": "💬 角色字幕",
+  "Açık": "开",
+  "Kapalı": "关",
   "✨ Diğer efektler": "✨ 其他特效",
   "✨ Efsane": "✨ 传奇",
   "✨ Ejder Ustası": "✨ 驯龙大师",

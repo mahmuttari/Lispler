@@ -668,6 +668,31 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
 .gec1-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* Göstergeler (HUD): çentik ve yuvarlak köşelerden içeride; hepsi aynı yükseklikte cam hap */
+/* NARA2: karakter sözleri şeridi (sol kenar; RTL dilde sağ kenar) */
+.karakter-soz {
+  position: absolute;
+  left: calc(10px + env(safe-area-inset-left));
+  top: 34%;
+  max-width: min(46vw, 320px);
+  background: rgba(15, 12, 30, .72);
+  color: #fff;
+  border-radius: 12px;
+  padding: 8px 12px;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity .25s;
+}
+.karakter-soz.acik { opacity: 1; }
+.karakter-soz[hidden] { display: none; }
+.karakter-soz.rtl { left: auto; right: calc(10px + env(safe-area-inset-right)); }
+.karakter-soz .ks-ad { font-size: 11px; font-weight: 700; opacity: .7; }
+.karakter-soz .ks-soz { font-size: 15px; font-weight: 800; }
+.karakter-soz .ks-anlam { font-size: 12px; font-weight: 600; color: #d8ccff; margin-top: 2px; }
+/* NARA2: ses panelindeki karakter ses/yazı aç-kapa düğmeleri */
+.karakter-ayar { font: inherit; font-size: 13px; font-weight: 800; padding: 3px 12px; border: 0; border-radius: 10px; background: #6c4cff; color: #fff; cursor: pointer; }
+.karakter-ayar[aria-pressed="false"] { background: #555; opacity: .85; }
+
 .hud {
   position: absolute;
   top: 0; left: 0; right: 0;
@@ -3688,3 +3713,19 @@ html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: aut
 .inv-slot.azr-inv.on { border-color: var(--altin); box-shadow: 0 0 0 1px #6ee7b7; }
 .inv-slot.azr-inv.kirik { opacity: 0.6; }
 .inv-slot.azr-inv .azr-inv-img { display: flex; align-items: center; justify-content: center; background: none; }
+
+/* ====== SUR-UYUM: bayat sekme yenileme şeridi (game.js surUyumSeritGoster; yalnız web) ====== */
+.sur-uyum-serit {
+  position: fixed; top: calc(6px + var(--ust)); left: 50%; transform: translateX(-50%); z-index: 260;
+  display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 24px);
+  padding: 4px 6px; padding-inline-start: 12px; border-radius: var(--kose);
+  background: rgba(16, 9, 34, 0.94); border: 1px solid rgba(255, 201, 77, 0.7); box-shadow: var(--golge);
+  color: var(--metin); font-family: var(--font-baslik); font-weight: 700; font-size: 14px; pointer-events: auto;
+}
+.sur-uyum-yazi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sur-uyum-serit button {
+  flex: none; min-width: 44px; min-height: 40px; padding: 0 12px; border: none; border-radius: 10px;
+  color: #fff; font: inherit; font-weight: 800; cursor: pointer;
+}
+.sur-uyum-yenile { background: linear-gradient(180deg, #22c58b 0%, var(--yesil-koyu) 100%); }
+.sur-uyum-kapat { background: var(--yuzey-3); font-size: 18px; }

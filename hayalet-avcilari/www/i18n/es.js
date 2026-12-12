@@ -1,5 +1,10 @@
 /* Hayalet Avcıları — Español (es). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.es = {
+  "Bu oda daha yeni sürümde. Oyunu güncelle.": "Esta sala usa una versión más nueva. Actualiza el juego.",
+  "🔄 Yeni sürüm hazır": "🔄 Nueva versión lista",
+  "Yenile": "Recargar",
+  "GÜNCELLE": "ACTUALIZAR",
+  "yeni sürüm": "versión nueva",
   "Evet": "Sí",
   "Vazgeç": "Cancelar",
   "✨ Menüde avcın artık kaidesinin üstünde, spot ışığının içinde parlıyor.": "✨ En el menú, tu cazador ahora está sobre el pedestal, brillando bajo el foco.",
@@ -94,6 +99,10 @@ I18N.es = {
   "✨ Altın Maceracı": "✨ Aventurero Dorado",
   "✨ Altın Şapka": "✨ Sombrero Dorado",
   "✨ Bronz Şampiyon": "✨ Campeón de Bronce",
+  "🗣️ Karakter sesleri": "🗣️ Voces de personajes",
+  "💬 Karakter yazıları": "💬 Textos de personajes",
+  "Açık": "Activado",
+  "Kapalı": "Desactivado",
   "✨ Diğer efektler": "✨ Otros efectos",
   "✨ Efsane": "✨ Legendario",
   "✨ Ejder Ustası": "✨ Maestro Dragón",

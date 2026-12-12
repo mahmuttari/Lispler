@@ -1404,6 +1404,8 @@ function loadSave() {
     merged.bot1 = !!data.bot1;
     merged.balon = !!data.balon;
     merged.tava = !!data.tava; // TAV1
+    merged.karakterSes = data.karakterSes !== false; // NARA2
+    merged.karakterYazi = data.karakterYazi !== false; // NARA2
     merged.balonSarj = merged.balon && Number.isFinite(data.balonSarj) ? Math.max(0, Math.min(300, data.balonSarj)) : 0; // BAL1
     merged.totemGorulen = {}; // TOT1: yalnız bilinen karakter, 0-3 tam sayı
     if (data.totemGorulen && typeof data.totemGorulen === "object") {
@@ -3917,6 +3919,7 @@ function showScreen(id) {
   yeni.classList.remove("screen-cikis");
   yeni.classList.add("active"); // .active her zaman eşzamanlı (testler ve kod bunu bekler)
   if (typeof menuMuzigiDenetle === "function") setTimeout(menuMuzigiDenetle, 0); // MNM1: oyun dışı ekranlarda menü müziği
+  if (id === "screen-menu" || id === "screen-lobby") setTimeout(() => { if (typeof surUyumDenetle === "function") surUyumDenetle(); }, 0); // SUR-UYUM
   if (!az) {
     yeni.classList.remove("screen-giris");
     void yeni.offsetWidth;
@@ -4021,10 +4024,82 @@ function selectMaxPlayers(n) {
 // her istemci haritayı kendisi kurduğundan eski ve yeni sürüm aynı odada farklı harita görür. Kural yj >= 2 odaya sv >= 3 ister,
 // yeni istemci de yj < 2 odaya girmez (katıl, kodla katıl, yeniden bağlan).
 // BAY1: 3 = sunucu kipi varsayılan açık istemciler (eski sürüm sunucunun hayaletlerini görmez); kural yj >= 3 odada sv >= 4 ister.
-const ODA_SURUM = 3;
-const OYUNCU_SV = 4;
+// SUR-UYUM 12 Ara: 4 = 12 Ara sonrası (kurucu köprü güvenlik ağı, söz şeridi, sunucu kökü); eski istemci yeni odaya, yeni istemci eski odaya girmez
+const ODA_SURUM = 4;
+const OYUNCU_SV = 5;
 function odaEskiMi(oda) { return !(oda && Number(oda.yj) >= ODA_SURUM); }
+function odaYeniMi(oda) { return !!(oda && Number(oda.yj) > ODA_SURUM); } // SUR-UYUM: bu istemci eski
 function eskiOdaBildir() { showToast(t("Bu oda eski sürümde. Arkadaşın oyunu güncellesin.")); }
+function guncelOdaBildir() { showToast(t("Bu oda daha yeni sürümde. Oyunu güncelle.")); surUyumSeritGoster(true); }
+
+// ====== SUR-UYUM: bayat sekme uyarısı (yalnız web; uygulamada hiç çalışmaz) ======
+// Yayından önce açılmış sekme eski kodla oynar: dosyaların ETag'i açılışta saklanır, 120 sn'de bir ve menü/lobi açılınca
+// yeniden sorulur; biri değiştiyse üstte "Yeni sürüm hazır · Yenile" şeridi çıkar. Hata/çevrimdışında sessiz geçilir.
+const SUR_UYUM_DOSYALAR = ["game.js", "yolculuk.js", "ag-sunucu.js", "cekirdek/dunya.js", "nara.js"];
+const SUR_UYUM_ARALIK_MS = 120000;
+const _surEtag = {};
+let _surDenetimSurer = false, _surSeritKapandi = false;
+function surUyumNative() {
+  try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (_) { return false; }
+}
+async function surUyumDenetle() {
+  if (surUyumNative() || typeof fetch !== "function" || _surDenetimSurer) return false;
+  _surDenetimSurer = true;
+  let degisti = false;
+  try {
+    for (const ad of SUR_UYUM_DOSYALAR) {
+      let etag = "";
+      try {
+        const r = await fetch(ad, { method: "HEAD", cache: "no-store" });
+        etag = (r && r.ok && r.headers && r.headers.get("ETag")) || "";
+      } catch (_) { etag = ""; }
+      if (!etag) continue;
+      const eski = _surEtag[ad];
+      if (!eski) _surEtag[ad] = etag;
+      else if (eski !== etag) degisti = true;
+    }
+  } finally { _surDenetimSurer = false; }
+  if (degisti) surUyumSeritGoster(false);
+  return degisti;
+}
+// zorla: kullanıcı × ile kapatmış olsa da yeniden göster (yeni sürüm odasına girmeye çalıştı)
+function surUyumSeritGoster(zorla) {
+  if (surUyumNative() || !document.body) return;
+  if (_surSeritKapandi && !zorla) return;
+  if (document.getElementById("sur-uyum-serit")) return;
+  const el = document.createElement("div");
+  el.id = "sur-uyum-serit";
+  el.className = "sur-uyum-serit";
+  el.setAttribute("role", "status");
+  const yazi = document.createElement("span");
+  yazi.className = "sur-uyum-yazi";
+  yazi.textContent = t("🔄 Yeni sürüm hazır");
+  const yenile = document.createElement("button");
+  yenile.type = "button";
+  yenile.className = "sur-uyum-yenile";
+  yenile.textContent = t("Yenile");
+  yenile.addEventListener("click", (e) => { e.stopPropagation(); location.reload(); });
+  const kapat = document.createElement("button");
+  kapat.type = "button";
+  kapat.className = "sur-uyum-kapat";
+  kapat.textContent = "×";
+  kapat.setAttribute("aria-label", t("Kapat"));
+  kapat.addEventListener("click", (e) => { e.stopPropagation(); _surSeritKapandi = true; el.remove(); });
+  el.append(yazi, yenile, kapat);
+  document.body.appendChild(el);
+}
+// Sınama için: saklanan ETag'leri ve şeridi sıfırlar
+function surUyumSifirla() {
+  for (const k of Object.keys(_surEtag)) delete _surEtag[k];
+  _surDenetimSurer = false; _surSeritKapandi = false;
+  const el = document.getElementById("sur-uyum-serit");
+  if (el) el.remove();
+}
+window.addEventListener("load", () => {
+  if (surUyumNative()) return;
+  surUyumDenetle();
+  setInterval(() => { if (!document.hidden) surUyumDenetle(); }, SUR_UYUM_ARALIK_MS);
+});
 
 async function submitCreateRoom() {
   if (!save.playerName) { showToast(t("Önce avcı adını ayarla")); return; }
@@ -4179,16 +4254,17 @@ function renderRoomList(all) {
     card.className = "room-card";
     const full = r.playerCount >= r.maxPlayers;
     const eski = odaEskiMi(r); // eski sürüm odası: görünür ama katılınamaz
-    if (eski) card.classList.add("eski");
+    const yeni = odaYeniMi(r); // SUR-UYUM: daha yeni sürüm odası: görünür ama katılınamaz
+    if (eski || yeni) card.classList.add("eski");
     card.innerHTML = `
       <div class="room-info">
         <div class="room-name">${escapeHtml(r.name || t("Oda"))}</div>
-        <div class="room-meta">👤 ${escapeHtml(r.hostName || "?")} · <b>${r.playerCount}/${r.maxPlayers}</b> ${t("oyuncu")}${turOdaUlkesi(r) ? ` · 🌍 <bdi>${escapeHtml(turOdaUlkesi(r).ad)}</bdi>` : ""}${eski ? ` · ⚠ ${t("eski sürüm")}` : ""}</div>
+        <div class="room-meta">👤 ${escapeHtml(r.hostName || "?")} · <b>${r.playerCount}/${r.maxPlayers}</b> ${t("oyuncu")}${turOdaUlkesi(r) ? ` · 🌍 <bdi>${escapeHtml(turOdaUlkesi(r).ad)}</bdi>` : ""}${eski ? ` · ⚠ ${t("eski sürüm")}` : ""}${yeni ? ` · ⚠ ${t("yeni sürüm")}` : ""}</div>
       </div>
-      <button ${full ? "disabled" : ""}>${full ? t("DOLU") : (eski ? t("ESKİ SÜRÜM") : t("KATIL"))}</button>
+      <button ${full ? "disabled" : ""}>${full ? t("DOLU") : (eski ? t("ESKİ SÜRÜM") : (yeni ? t("GÜNCELLE") : t("KATIL")))}</button>
     `;
     if (!full) {
-      card.querySelector("button").onclick = eski ? eskiOdaBildir : () => joinRoom(r.id);
+      card.querySelector("button").onclick = eski ? eskiOdaBildir : (yeni ? guncelOdaBildir : () => joinRoom(r.id));
     }
     list.appendChild(card);
   });
@@ -4211,6 +4287,7 @@ async function joinRoom(roomId) {
   const room = await rtdb.get(`rooms/${roomId}`);
   if (!room || !room.hostUid) { showToast(t("Oda bulunamadı")); return; }
   if (odaEskiMi(room)) { eskiOdaBildir(); return; } // eski sürüm odası: hiçbir şey yazılmaz
+  if (odaYeniMi(room)) { guncelOdaBildir(); return; } // SUR-UYUM: daha yeni sürüm odası: hiçbir şey yazılmaz
   const players = room.players || {};
   if (!players[uid] && Object.keys(players).length >= (room.maxPlayers || 5)) { showToast(t("Oda dolu")); return; }
   const ayr = room.status === "playing" && room.ayrilanlar && room.ayrilanlar[uid]; // AYR1: ayrılan geri dönüyor
@@ -4359,6 +4436,7 @@ function kaydimiTazele(zorla) {
   if (simdi - _tazeleZamani < 2000) return;
   _tazeleZamani = simdi;
   if (r && odaEskiMi(r)) { eskiOdaBildir(); return; } // yeniden bağlanırken de eski sürüm odasına yazılmaz
+  if (r && odaYeniMi(r)) { guncelOdaBildir(); return; } // SUR-UYUM: daha yeni sürüm odasına da yazılmaz
   const kayit = makePlayerEntry(benim ? !!benim.ready : (!!r && r.status === "playing"));
   if (benim && benim.joinedAt) kayit.joinedAt = benim.joinedAt;
   if (game.running && online.mode && game.player) Object.assign(kayit, oyuncuAnlik());
@@ -7834,6 +7912,7 @@ function startGameParcali(secenek) {
 function* startGameAdim(secenek, parcali) {
   if (!parcali) showScreen("screen-game");
   if (typeof naraSifirla === "function") naraSifirla(); // NARA1
+  if (typeof naraBolum === "function") naraBolum(performance.now()); // NARA2
   // GPU1: önceki oyunun önbellek tuvalleri ana tuvale dokunulmadan önce bırakılır; çözünürlük bir kademe geri denenir
   oyunTuvalleriniBirak();
   cozOyunBasi();
@@ -9930,6 +10009,7 @@ function nextLevelParcali(bitti) {
 }
 function* nextLevelAdim() {
   game.level++;
+  if (typeof naraBolum === "function") naraBolum(performance.now()); // NARA2
   if (game.player && !game.player.dead) game.player.sevincUntil = performance.now() + 1400; // kısa sevinç pozu
   if (!game.dunyaTuru) pgsBolum(game.level); // Dünya Turu Play Games'e yazılmaz
   game.levelTimer = 0;
@@ -10306,6 +10386,7 @@ function killGhost(g, idx) {
     }
   }
   const bana = !g.uzakVurdu; // son vuruş başka oyuncudansa o kendine sayar (hayaletGitti)
+  if (bana && typeof naraOlum === "function") naraOlum(g, performance.now()); // NARA2
 
   if (g.isBoss) {
     if (bana) { game.totalCaught++; pgsHayalet(game.totalCaught); }
@@ -11647,7 +11728,7 @@ function render() {
   }
   if (portalaGirer) ctx.restore();
   if (yuk) ctx.restore();
-  if (typeof naraCiz === "function") naraCiz(ctx, performance.now()); // NARA1
+  // NARA2: baş üstü balon kaldırıldı; karakter sözleri sol kenar şeridinde (nara.js)
   if (batma) ctx.restore();
   dususCiz(ctx);
   petCiz(ctx, true); // kuş oyuncunun üstünde uçar (pet.js)
@@ -12652,6 +12733,28 @@ function refreshSoundButtons() {
   document.querySelectorAll(".sound-toggle").forEach((el) => {
     el.textContent = label;
     el.classList.toggle("sound-off", !on);
+  });
+  refreshKarakterButonlari(); // NARA2
+}
+
+// NARA2: karakter sesleri / yazıları ayarlardan ayrı ayrı aç-kapa (save.karakterSes, save.karakterYazi; varsayılan açık)
+function toggleKarakterSes() {
+  save.karakterSes = save.karakterSes === false;
+  persistSave();
+  refreshKarakterButonlari();
+}
+function toggleKarakterYazi() {
+  save.karakterYazi = save.karakterYazi === false;
+  persistSave();
+  refreshKarakterButonlari();
+}
+function refreshKarakterButonlari() {
+  [["btn-karakter-ses", "karakterSes"], ["btn-karakter-yazi", "karakterYazi"]].forEach(([id, k]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const on = !save || save[k] !== false;
+    el.textContent = on ? t("Açık") : t("Kapalı");
+    el.setAttribute("aria-pressed", on ? "true" : "false");
   });
 }
 

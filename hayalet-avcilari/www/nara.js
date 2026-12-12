@@ -3,30 +3,33 @@
 // hayaletlerle karşılaştıkça o ülkenin kendi kültüründe olacak."
 // Tetik: 1) en az 6 sn yakında hiç hayalet yokken bir hayalet ilk kez yerel avcının yakınına (NARA.YAKIN) girince "yaklasma";
 // 2) yeni bir elit hayalet ya da boss ilk kez görülünce (yakınlık şartı yok) "elit". İki nara arası en az 7 sn;
-// avcının son 2 narası tekrarlanmaz. Ses (audio.enabled kapalıysa çalmaz) + 1,6 sn konuşma balonu (her durumda).
+// avcının son 2 narası tekrarlanmaz. NARA2: baş üstü balon yerine 2,6 sn sol kenar şeridi (#karakter-soz: özgün söz + oyuncunun
+// dilinde anlam; save.karakterYazi açıkken), ses audio.enabled ve save.karakterSes açıkken. Yeni türler: iddia (4 sn'de ≥3 yakalama ya da
+// her 7. yakalama), zafer (elit/boss yakalama; bekleme 3,5 sn), baslangic (bölüm başı + 1,2 sn, bölüm başına bir kez).
 // Veri: nara-veri.js (NARA_VERI). Math.random yok: seçim modül içi xorshift tohumuyla.
 const NARA = {
   YAKIN: 300, // NARA1: dünya px
   SESSIZ: 6000, // NARA1: ms, yaklasma narasından önce yakında hayalet olmaması gereken süre
   ARALIK: 7000, // NARA1: ms, iki nara arası en az
-  BALON: 1.6, // NARA1: sn, balon süresi
-  SOLMA: 0.2, // NARA1: sn, son saydamlaşma
-  YUKARI: 38, // NARA1: px, oyuncu konumundan (göğüs hizası) balon kuyruğunun ucuna; görsel denetimde 95 başın çok üstündeydi
+  SERIT: 2.6, // NARA2: sn, sol kenar şeridinin ekranda kalma süresi
   SES: 0.9, // NARA1: temel ses düzeyi (× audio._v("sfx"))
-  YAZI: "800 15px Nunito, \"Baloo Bhaijaan 2\", \"Noto Sans JP\", sans-serif"
+  IDDIA_SURE: 4000, // NARA2: ms, art arda yakalama penceresi
+  IDDIA_SAYI: 3, // NARA2: pencerede bu kadar yakalama → iddia
+  IDDIA_HER: 7, // NARA2: yavaş da olsa her 7. yakalamada iddia
+  BASLANGIC: 1200 // NARA2: ms, bölüm başından söze gecikme
 };
-// NARA1: Arapça/Farsça harf varsa balon yazısı sağdan sola
-const NARA_RTL = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 // NARA1: oturum durumu (naraSifirla ile yeni oyunda temizlenir)
 const naraDurum = {
   sonYakin: null, // ms: en son yakında hayalet görülen an (null: henüz başlamadı)
   sonNaraT: -Infinity, // ms: son nara anı
   son: null, // son nara {kar, i, an, yazi, tr, ses, t}
-  balon: null, // {yazi, t, sure, rtl}
+  serit: null, // NARA2: {t, sure, ad, yazi, anlam, anlamGizli} sol kenar şeridi (yazı kapalıysa null)
   gecmis: [], gecmisKar: null, // avcının son 2 narasının sırası
   yakinGordu: new WeakSet(), yakinId: new Set(), // yakına girmiş sayılan hayaletler
   elitGordu: new WeakSet(), elitId: new Set(), // görülmüş elit/boss hayaletler
-  yuklenenKar: null // sesleri yüklenen avcı
+  yuklenenKar: null, // sesleri yüklenen avcı
+  olumler: [], olumSay: 0, // NARA2: yerel oyuncunun yakalama anları (son 4 sn) ve oturumdaki yakalama sayısı
+  bolumT: null // NARA2: bekleyen bölüm başı sözünün anı (ms)
 };
 let _naraTohum = 0x6d2b79f5; // NARA1: tohumlu sayaç (xorshift32)
 function _naraRnd() {
@@ -74,26 +77,35 @@ function naraSec(an) {
   if (h.length > 2) h.shift();
   return { i, kar, n: liste[i] };
 }
-// NARA1: narayı at: durum, balon, ses (ses kapalıysa yalnız balon)
+// NARA1/NARA2: sözü at: durum, şerit (karakterYazi), ses (karakterSes); ikisi de kapalıysa yalnız durum ilerler
 function naraTetikle(an, now) {
   const s = naraSec(an);
   if (!s) return null;
   const n = s.n;
   naraDurum.sonNaraT = now;
   naraDurum.son = { kar: s.kar, i: s.i, an, yazi: n.yazi, tr: n.tr, ses: n.ses, t: now };
-  naraDurum.balon = { yazi: n.yazi || "", t: now, sure: NARA.BALON, rtl: NARA_RTL.test(n.yazi || "") };
-  if (typeof audio !== "undefined" && audio.enabled && n.ses && typeof audio.playSample === "function") {
+  // NARA2: yazı açıksa sol kenar şeridi; kapalıysa şerit hiç gösterilmez
+  naraDurum.serit = _naraAyar("karakterYazi") ? _naraSeritYap(s.kar, n, now) : null;
+  _naraSeritCiz();
+  // NARA2: karakter sesi kapalıysa ses çalınmaz
+  if (_naraAyar("karakterSes") && typeof audio !== "undefined" && audio.enabled && n.ses && typeof audio.playSample === "function") {
     audio.playSample("nara:" + n.ses, NARA.SES * (typeof audio._v === "function" ? audio._v("sfx") : 1));
   }
   return naraDurum.son;
 }
 function naraGuncelle(dt, now) {
+  _naraSeritGuncelle(now); // NARA2
   if (typeof game === "undefined" || !game.running) return;
   const P = game.player;
   if (!P || P.dead || P.oldu || P.elendi || (typeof P.hp === "number" && P.hp <= 0)) return;
   if (!_naraListe(P.charKey)) return;
   naraSesYukle(P.charKey);
   if (naraDurum.sonYakin == null) naraDurum.sonYakin = now;
+  // NARA2: bölüm başı sözü (naraBolum + 1,2 sn; bölüm başına bir kez, bekleme dolmadıysa atlanır)
+  if (naraDurum.bolumT != null && now >= naraDurum.bolumT) {
+    naraDurum.bolumT = null;
+    if (now - naraDurum.sonNaraT >= NARA.ARALIK) naraTetikle("baslangic", now);
+  }
   const gl = game.ghosts;
   if (!gl || !gl.length) return;
   const R2 = NARA.YAKIN * NARA.YAKIN;
@@ -112,55 +124,86 @@ function naraGuncelle(dt, now) {
   else if (yeniYakin && aralikTamam && now - naraDurum.sonYakin >= NARA.SESSIZ) naraTetikle("yaklasma", now);
   if (yakinVar) naraDurum.sonYakin = now;
 }
-// NARA1: konuşma balonu (dünya uzayında; kamera dönüşümü render'da uygulanmış)
-function naraCiz(ctx, now) {
-  const b = naraDurum.balon;
-  if (!b || !b.yazi || typeof game === "undefined" || !game.running || !game.player) return;
-  const yas = (now - b.t) / 1000;
-  if (yas < 0 || yas > b.sure) return;
+// NARA2: yerel oyuncu hayalet yakaladı (game.js killGhost, bana) → elit/boss ise zafer (bekleme yarıya iner),
+// değilse 4 sn içinde ≥3 yakalama ya da her 7. yakalamada iddia
+function naraOlum(g, now) {
+  if (typeof game === "undefined" || !game.running || !g) return null;
   const P = game.player;
-  let yuk = 0;
-  try {
-    if (typeof aracOyuncuYuk === "function") yuk += +aracOyuncuYuk(now) || 0;
-    if (typeof kopruYukselti === "function") yuk += +kopruYukselti(P.x, P.y) || 0;
-  } catch (e) { yuk = 0; }
-  const a = Math.max(0, Math.min(1, (b.sure - yas) / NARA.SOLMA));
-  if (a <= 0) return;
-  const x = P.x, uc = P.y - NARA.YUKARI - yuk;
-  ctx.save();
-  ctx.globalAlpha *= a;
-  ctx.font = NARA.YAZI;
-  ctx.direction = b.rtl ? "rtl" : "ltr";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const w = Math.ceil(ctx.measureText(b.yazi).width) + 18, h = 26, r = 11, k = 7;
-  const sx = x - w / 2, sy = uc - k - h;
-  ctx.beginPath();
-  ctx.moveTo(sx + r, sy);
-  ctx.lineTo(sx + w - r, sy);
-  ctx.arcTo(sx + w, sy, sx + w, sy + r, r);
-  ctx.lineTo(sx + w, sy + h - r);
-  ctx.arcTo(sx + w, sy + h, sx + w - r, sy + h, r);
-  ctx.lineTo(x + 6, sy + h);
-  ctx.lineTo(x, uc);
-  ctx.lineTo(x - 6, sy + h);
-  ctx.lineTo(sx + r, sy + h);
-  ctx.arcTo(sx, sy + h, sx, sy + h - r, r);
-  ctx.lineTo(sx, sy + r);
-  ctx.arcTo(sx, sy, sx + r, sy, r);
-  ctx.closePath();
-  ctx.fillStyle = "#fff";
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = "rgba(0,0,0,0.25)";
-  ctx.stroke();
-  ctx.fillStyle = "#1d1d28";
-  ctx.fillText(b.yazi, x, sy + h / 2 + 1);
-  ctx.restore();
+  if (!P || P.dead || P.oldu || P.elendi || (typeof P.hp === "number" && P.hp <= 0)) return null;
+  if (!_naraListe(P.charKey)) return null;
+  const d = naraDurum;
+  d.olumSay++;
+  d.olumler.push(now);
+  while (d.olumler.length && now - d.olumler[0] > NARA.IDDIA_SURE) d.olumler.shift();
+  const gecen = now - d.sonNaraT;
+  if (g.elit || g.isBoss) return gecen >= NARA.ARALIK / 2 ? naraTetikle("zafer", now) : null;
+  if ((d.olumler.length >= NARA.IDDIA_SAYI || d.olumSay % NARA.IDDIA_HER === 0) && gecen >= NARA.ARALIK) {
+    d.olumler = [];
+    return naraTetikle("iddia", now);
+  }
+  return null;
+}
+// NARA2: bölüm başlarken (startGame, nextLevel); söz 1,2 sn sonra naraGuncelle'de atılır
+function naraBolum(now) {
+  naraDurum.bolumT = (Number.isFinite(now) ? now : performance.now()) + NARA.BASLANGIC;
+}
+// NARA2: ayar açık mı? (save yoksa ya da alan tanımsızsa açık)
+function _naraAyar(k) {
+  return typeof save === "undefined" || !save || save[k] !== false;
+}
+// NARA2: aktif oyun dili (i18n.js DIL)
+function _naraDil() {
+  return typeof DIL !== "undefined" && DIL ? DIL : "tr";
+}
+function _naraRtl() {
+  const d = _naraDil();
+  return typeof DILLER !== "undefined" && DILLER[d] ? DILLER[d].yon === "rtl" : d === "ar";
+}
+// NARA2: şeridin üstündeki küçük avcı adı
+function _naraAvciAdi(kar) {
+  const s = String(kar || "");
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+}
+// NARA2: şerit verisi: özgün söz + oyuncunun dilinde anlam (yoksa tr); söz oyuncunun dilindeyse anlam gizli
+function _naraSeritYap(kar, n, now) {
+  const dil = _naraDil();
+  const a = n.anlam || {};
+  const anlam = a[dil] || a.tr || n.tr || "";
+  return { t: now, sure: NARA.SERIT, ad: _naraAvciAdi(kar), yazi: n.yazi || "", anlam, anlamGizli: n.dil === dil || !anlam };
+}
+let _naraSeritZaman = 0; // NARA2: kaybolma geçişinden sonra hidden zamanlayıcısı
+// NARA2: naraDurum.serit'i #karakter-soz öğesine yansıt (null → 0,25 sn solup gizlenir)
+function _naraSeritCiz() {
+  const el = typeof document !== "undefined" ? document.getElementById("karakter-soz") : null;
+  if (!el) return;
+  const s = naraDurum.serit;
+  if (_naraSeritZaman) { clearTimeout(_naraSeritZaman); _naraSeritZaman = 0; }
+  if (!s) {
+    el.classList.remove("acik");
+    _naraSeritZaman = setTimeout(() => { _naraSeritZaman = 0; if (!naraDurum.serit) el.hidden = true; }, 250);
+    return;
+  }
+  el.textContent = "";
+  const ad = document.createElement("div"); ad.className = "ks-ad"; ad.textContent = s.ad;
+  const soz = document.createElement("div"); soz.className = "ks-soz"; soz.dir = "auto"; soz.textContent = s.yazi;
+  const an = document.createElement("div"); an.className = "ks-anlam"; an.dir = "auto"; an.textContent = s.anlam; an.hidden = s.anlamGizli;
+  el.append(ad, soz, an);
+  el.classList.toggle("rtl", _naraRtl());
+  el.hidden = false;
+  void el.offsetWidth; // NARA2: opaklık geçişi gizliden başlasın
+  el.classList.add("acik");
+}
+// NARA2: 2,6 sn dolunca (ya da yazı kapatılınca) şerit kaybolur
+function _naraSeritGuncelle(now) {
+  const s = naraDurum.serit;
+  if (!s) return;
+  if ((now - s.t) / 1000 >= s.sure || !_naraAyar("karakterYazi")) { naraDurum.serit = null; _naraSeritCiz(); }
 }
 function naraSifirla() {
   const d = naraDurum;
-  d.sonYakin = null; d.sonNaraT = -Infinity; d.son = null; d.balon = null;
+  d.sonYakin = null; d.sonNaraT = -Infinity; d.son = null; d.serit = null;
+  d.olumler = []; d.olumSay = 0; d.bolumT = null; // NARA2
+  _naraSeritCiz(); // NARA2: şerit gizlenir
   d.gecmis = []; d.gecmisKar = null;
   d.yakinGordu = new WeakSet(); d.yakinId = new Set();
   d.elitGordu = new WeakSet(); d.elitId = new Set();
@@ -168,11 +211,13 @@ function naraSifirla() {
 }
 window.NARA = NARA;
 window.naraGuncelle = naraGuncelle;
-window.naraCiz = naraCiz;
+window.naraOlum = naraOlum; // NARA2
+window.naraBolum = naraBolum; // NARA2
 window.naraSifirla = naraSifirla;
 // NARA1: sınama yardımcısı
 window.NaraTest = {
   durum: naraDurum,
   sec(an) { const s = naraSec(an); return s && { i: s.i, an: s.n.an, yazi: s.n.yazi }; },
-  tetikle(an, now) { return naraTetikle(an, now == null ? performance.now() : now); }
+  tetikle(an, now) { return naraTetikle(an, now == null ? performance.now() : now); },
+  seritGuncelle(now) { _naraSeritGuncelle(now == null ? performance.now() : now); } // NARA2
 };

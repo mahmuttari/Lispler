@@ -1,5 +1,5 @@
 // Hayalet Avcıları: ODA1 — çevrimiçinde eski ve yeni sürüm aynı odada oynayamaz.
-// Yeni oda yj 3 ve kurucu sv 4 ile kurulur (BAY1; önce yj 2 / sv 3); yeni istemci yj < 3 odaya (katıl, kodla katıl, yeniden bağlan) yazmadan döner ve
+// Yeni oda yj 4 ve kurucu sv 5 ile kurulur (SUR-UYUM; önce BAY1 yj 3 / sv 4); yeni istemci yj < 4 odaya (katıl, kodla katıl, yeniden bağlan) yazmadan döner ve
 // "eski sürüm" bildirimi gösterir; oda listesinde eski odalar işaretlenir; kural yj >= 3 odada sv >= 4 ister.
 // Çalıştırma: node test/oda1.test.mjs   (Playwright + Chromium; ağ, Firebase ve emülatör gerekmez)
 import http from 'node:http';
@@ -59,7 +59,7 @@ try {
   const oku = () => p.evaluate(() => ({ yaz: window.__yaz, lobi: window.__lobi, bildirimler: window.__bildirimler }));
   const oda = (yj, ek = {}) => Object.assign({ hostUid: 'baska', name: 'Oda', hostName: 'Ali', status: 'lobby', maxPlayers: 6, createdAt: 1, players: { baska: { name: 'Ali' } } }, yj === undefined ? {} : { yj }, ek);
 
-  await sina('ODA1 (a) kurulan odada yj 3, kurucu kaydında sv 4', async () => {
+  await sina('ODA1 (a) kurulan odada yj 4, kurucu kaydında sv 5', async () => {
     await kur();
     const res = await p.evaluate(async () => {
       let inp = document.getElementById('room-name-input');
@@ -70,8 +70,8 @@ try {
     });
     const koyulan = res.yaz.filter((x) => x.islem === 'put' && x.yol.startsWith('rooms/'));
     assert.equal(koyulan.length, 1, 'tek oda yazımı olmalı');
-    assert.equal(koyulan[0].govde.yj, 3);
-    assert.equal(koyulan[0].govde.players['ben_uid_123'].sv, 4);
+    assert.equal(koyulan[0].govde.yj, 4);
+    assert.equal(koyulan[0].govde.players['ben_uid_123'].sv, 5);
     assert.ok(res.lobi, 'enterLobby çağrılmamış');
   });
 
@@ -86,10 +86,10 @@ try {
     assert.ok(res.bildirimler.includes('⚠ Çevrimiçi yolculuk için güncelleme bekleniyor'), 'bildirim yok: ' + res.bildirimler.join('|'));
     const koyulan = res.yaz.filter((x) => x.islem === 'put' && x.yol.startsWith('rooms/'));
     assert.ok(koyulan.length > 0);
-    for (const k of koyulan) assert.equal(k.govde.yj, 3, 'yj\'siz oda denenmemeli');
+    for (const k of koyulan) assert.equal(k.govde.yj, 4, 'yj\'siz oda denenmemeli');
   });
 
-  for (const [ad, yj] of [['yj 1', 1], ['yj 2 (BAY1 öncesi)', 2], ['yj yok', undefined]]) {
+  for (const [ad, yj] of [['yj 1', 1], ['yj 2 (BAY1 öncesi)', 2], ['yj 3 (SUR-UYUM öncesi)', 3], ['yj yok', undefined]]) {
     await sina(`ODA1 (b) joinRoom ${ad} odaya yazmaz, bildirim gösterir`, async () => {
       await kur({ 'rooms/ABCDEF': oda(yj) });
       await p.evaluate(() => joinRoom('ABCDEF'));
@@ -114,28 +114,28 @@ try {
     assert.equal(res.bildirimler[res.bildirimler.length - 1], ESKI);
   });
 
-  await sina('ODA1 (c) joinRoom yj 3 odada sv 4 yazılır', async () => {
-    await kur({ 'rooms/ABCDEF': oda(3) });
+  await sina('ODA1 (c) joinRoom yj 4 odada sv 5 yazılır', async () => {
+    await kur({ 'rooms/ABCDEF': oda(4) });
     await p.evaluate(() => joinRoom('ABCDEF'));
     const res = await oku();
     const put = res.yaz.find((x) => x.islem === 'put' && x.yol === 'rooms/ABCDEF/players/ben_uid_123');
     assert.ok(put, 'oyuncu kaydı yazılmamış');
-    assert.equal(put.govde.sv, 4);
+    assert.equal(put.govde.sv, 5);
     assert.ok(res.lobi, 'enterLobby çağrılmamış');
     assert.equal(res.bildirimler.length, 0);
   });
 
-  await sina('ODA1 (d) yeniden bağlanma (kaydimiTazele) yj 1 odaya yazmaz, yj 3 odaya sv 4 yazar', async () => {
+  await sina('ODA1 (d) yeniden bağlanma (kaydimiTazele) yj 1 odaya yazmaz, yj 4 odaya sv 5 yazar', async () => {
     await kur();
     await p.evaluate(() => { online.roomId = 'ABCDEF'; online.cachedRoom = { players: { baska: {} }, status: 'lobby', yj: 1 }; kaydimiTazele(true); });
     let res = await oku();
     assert.equal(res.yaz.length, 0, 'yj 1 odaya yazılmamalı');
     assert.equal(res.bildirimler[res.bildirimler.length - 1], ESKI);
-    await p.evaluate(() => { online.cachedRoom.yj = 3; _tazeleZamani = -1e9; kaydimiTazele(true); });
+    await p.evaluate(() => { online.cachedRoom.yj = 4; _tazeleZamani = -1e9; kaydimiTazele(true); });
     res = await oku();
     const yama = res.yaz.find((x) => x.islem === 'patch' && x.yol === 'rooms/ABCDEF/players/ben_uid_123');
-    assert.ok(yama, 'yj 3 odaya kayıt yazılmamış');
-    assert.equal(yama.govde.sv, 4);
+    assert.ok(yama, 'yj 4 odaya kayıt yazılmamış');
+    assert.equal(yama.govde.sv, 5);
   });
 
   await sina('ODA1 (g) oda listesinde eski sürüm işaretlenir, tıklanınca bildirim; yeni oda katılır', async () => {
@@ -144,7 +144,7 @@ try {
       if (!document.getElementById('room-list')) { const l = document.createElement('div'); l.id = 'room-list'; document.body.appendChild(l); }
       const simdi = sunucuSimdi();
       const d = (yj, ad) => Object.assign({ name: ad, hostName: 'Ali', status: 'lobby', maxPlayers: 6, createdAt: yj || 0, lastSeen: simdi, players: { u1: { name: 'Ali' } } }, yj === undefined ? {} : { yj });
-      renderRoomList({ AAAAAA: d(1, 'Eski'), BBBBBB: d(undefined, 'Çok eski'), CCCCCC: d(3, 'Yeni'), DDDDDD: d(2, 'Önceki') });
+      renderRoomList({ AAAAAA: d(1, 'Eski'), BBBBBB: d(undefined, 'Çok eski'), CCCCCC: d(4, 'Yeni'), DDDDDD: d(3, 'Önceki') });
       const kartlar = [...document.querySelectorAll('#room-list .room-card')].map((k) => ({ ad: k.querySelector('.room-name').textContent, eski: k.classList.contains('eski'), dugme: k.querySelector('button').textContent.trim() }));
       const eskiDugme = [...document.querySelectorAll('#room-list .room-card')].find((k) => k.classList.contains('eski')).querySelector('button');
       eskiDugme.click();

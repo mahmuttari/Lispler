@@ -213,6 +213,8 @@
   <canvas id="game-canvas"></canvas>
   <div id="gec1-banner" class="gec1-banner" aria-live="polite"></div>
   <div id="bnr-serit" class="bnr-serit" aria-live="polite"></div>
+  <!-- NARA2: karakter sözleri şeridi (sol kenar) -->
+  <div id="karakter-soz" class="karakter-soz" aria-live="polite" hidden></div>
 
   <div class="hud">
     <div class="hud-left">
@@ -397,6 +399,19 @@
       </div>
       <input type="range" id="vol-slider-sfx" min="0" max="100" value="100" class="vol-slider"
              oninput="setVolume('sfx', this.value)">
+    </div>
+    <!-- NARA2: karakter sesleri ve yazıları ayrı ayrı aç/kapa -->
+    <div class="vol-row">
+      <div class="vol-head">
+        <span class="vol-name">🗣️ Karakter sesleri</span>
+        <button type="button" class="karakter-ayar" id="btn-karakter-ses" aria-pressed="true" onclick="toggleKarakterSes()">Açık</button>
+      </div>
+    </div>
+    <div class="vol-row">
+      <div class="vol-head">
+        <span class="vol-name">💬 Karakter yazıları</span>
+        <button type="button" class="karakter-ayar" id="btn-karakter-yazi" aria-pressed="true" onclick="toggleKarakterYazi()">Açık</button>
+      </div>
     </div>
     <button data-ui-simge="ui-dugmeler" class="btn" id="btn-dugmeler" onclick="dugmeDuzenAc()">🎮 Düğmeler</button>
     <button class="btn btn-big" onclick="closeSoundSettings()">✓ TAMAM</button>

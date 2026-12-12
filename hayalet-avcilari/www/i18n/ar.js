@@ -1,5 +1,10 @@
 /* Hayalet Avcıları — العربية (ar). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.ar = {
+  "Bu oda daha yeni sürümde. Oyunu güncelle.": "هذه الغرفة بإصدار أحدث. حدّث اللعبة.",
+  "🔄 Yeni sürüm hazır": "🔄 إصدار جديد جاهز",
+  "Yenile": "إعادة التحميل",
+  "GÜNCELLE": "حدّث",
+  "yeni sürüm": "إصدار أحدث",
   "Evet": "نعم",
   "Vazgeç": "إلغاء",
   "✨ Menüde avcın artık kaidesinin üstünde, spot ışığının içinde parlıyor.": "✨ في القائمة، يقف صيادك الآن على المنصة متوهجًا في ضوء الأضواء.",
@@ -94,6 +99,10 @@ I18N.ar = {
   "✨ Altın Maceracı": "✨ المغامر الذهبي",
   "✨ Altın Şapka": "✨ القبعة الذهبية",
   "✨ Bronz Şampiyon": "✨ البطل البرونزي",
+  "🗣️ Karakter sesleri": "🗣️ أصوات الشخصيات",
+  "💬 Karakter yazıları": "💬 نصوص الشخصيات",
+  "Açık": "تشغيل",
+  "Kapalı": "إيقاف",
   "✨ Diğer efektler": "✨ مؤثرات أخرى",
   "✨ Efsane": "✨ أسطوري",
   "✨ Ejder Ustası": "✨ سيد التنانين",

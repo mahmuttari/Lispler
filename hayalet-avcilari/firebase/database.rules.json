@@ -30,7 +30,7 @@
         "players": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
-            ".validate": "$uid.length >= 3 && $uid.length <= 40 && $uid.matches(/^[A-Za-z0-9_]+$/) && (data.exists() || !data.parent().parent().child('yj').exists() || (newData.child('sv').isNumber() && (newData.child('sv').val() >= 4 || (data.parent().parent().child('yj').val() < 3 && newData.child('sv').val() >= 3) || (data.parent().parent().child('yj').val() < 2 && newData.child('sv').val() >= 2))))",
+            ".validate": "$uid.length >= 3 && $uid.length <= 40 && $uid.matches(/^[A-Za-z0-9_]+$/) && (data.exists() || !data.parent().parent().child('yj').exists() || (newData.child('sv').isNumber() && (newData.child('sv').val() >= 5 || (data.parent().parent().child('yj').val() < 4 && newData.child('sv').val() >= 4) || (data.parent().parent().child('yj').val() < 3 && newData.child('sv').val() >= 3) || (data.parent().parent().child('yj').val() < 2 && newData.child('sv').val() >= 2))))",
             "name":       { ".validate": "newData.isString() && newData.val().length <= 50" },
             "charKey":    { ".validate": "newData.isString() && newData.val().length <= 30" },
             "costumeIdx": { ".validate": "newData.isNumber()" },

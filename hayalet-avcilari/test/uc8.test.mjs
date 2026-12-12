@@ -100,10 +100,14 @@ try {
     // Benzersiz silah anahtarı: önbellekte yok → ısınma kuyruğu kesin dolar.
     UcAvci.ciz(ctx, { charKey: 'kinkin', costumeIdx: 0, gunKey: 'uc8-test', x: 100, y: 140, size: 80, aci: 0, kimlik: 'ben' });
     const kalan0 = UcAvci._sayac().isinmaKalan;
+    // DNT-D-4: yavaşlık yalnız oyun sürerken ölçülür; döngü başlatılmadan oyun karesi benzetilir (sonda geri alınır)
+    const run0 = game.running, yuk0 = game._yukle;
+    game.running = true; game._yukle = null;
     for (let i = 0; i < 30; i++) { UcAvci.sureEkle(30); UcAvci.kareBitti(60); }
     const isinmaSonrasi = { hazir: UcAvci.hazir, destek: UcAvci.destek(), hafif: UcAvci._sayac().hafif };
     UcAvci._test.ilkOyunCiz(performance.now() - 21000);
     for (let i = 0; i < 30; i++) { UcAvci.sureEkle(30); UcAvci.kareBitti(60); }
+    game.running = run0; game._yukle = yuk0;
     return { kalan0, isinmaSonrasi, hazir: UcAvci.hazir, destek: UcAvci.destek(), hafif: UcAvci._sayac().hafif, sav: save.ayar3d, olay };
   });
   sina('c) ısınma kuyruğu doluyken yavaş kareler 3D\'yi kapatmaz, hafif kipe de geçirmez', () => {

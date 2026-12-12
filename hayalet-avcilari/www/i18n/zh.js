@@ -1,5 +1,8 @@
 /* Hayalet Avcıları — 简体中文 (zh). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.zh = {
+  "🚗 Satılık araçlar": "🚗 出售的载具", // MRK-A1
+  "🚗 Araç için uygun yer bulunamadı": "🚗 找不到放置载具的位置", // MRK-A1
+  "🚗 {ad} market kapısının yanında!": "🚗 {ad}就在商店门口！", // MRK-A1
   "Bu oda daha yeni sürümde. Oyunu güncelle.": "这个房间是更新的版本。请更新游戏。",
   "🔄 Yeni sürüm hazır": "🔄 新版本已就绪",
   "Yenile": "刷新",

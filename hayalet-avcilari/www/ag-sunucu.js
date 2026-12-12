@@ -1014,10 +1014,15 @@
     if (!AG.bagliMi() || !AG.hos || AG.hos.kip !== 2) { temizle(); return; }
 
     if (online.mode === 'host') {
-      var esit = K.haritaKimlik !== 0 && K.haritaKimlik === K.sunucuHaritaKimlik;
+      // HB1: bölüm değişince game.walls yenilenir ama harita imzası 500 ms'de bir yoklanır ve D bölümü F'den önce çalışır; o arada eski
+      // haritanın kimliği "eşit", K.yolGonderildi eski bölümden true görünüp sunucuya yeni bölüm eski harita ve eski yolculuk kurulumuyla
+      // doğum açık gidiyordu. Harita ancak şimdiki duvar dizisinden kurulduysa, yolculuk ancak şimdiki düzen gönderildiyse hazırdır.
+      var haritaGuncel = K._sonWalls === game.walls && K._sonWaters === game.waters;
+      var esit = K.haritaKimlik !== 0 && K.haritaKimlik === K.sunucuHaritaKimlik && haritaGuncel;
       var tut = !esit && K.sunucuHaritaKimlik !== 0 && (K.oyunDurum.bayrak & 2) !== 0; // DNT-B-10: harita yeniden kurulurken (köprü açıldı) sunucudaki hayaletler silinmesin; yalnız doğum bekler
+      var yolHazir = K.yolGonderildi && K.yolDuzen === game._yolculukDuzen; // HB1
       var dogum = !game.bossDefeated && !(typeof gec1SpawnKilit === 'function' && gec1SpawnKilit());
-      var bayrak = klasik() ? ((esit) ? (2 | (dogum ? 1 : 0)) : (tut ? 2 : 0)) : ((esit && K.yolGonderildi) ? (2 | 4 | (dogum ? 1 : 0)) : ((tut && K.yolGonderildi) ? (2 | 4) : 0)); // SRV13 // DNT-B-10
+      var bayrak = klasik() ? ((esit) ? (2 | (dogum ? 1 : 0)) : (tut ? 2 : 0)) : ((esit && yolHazir) ? (2 | 4 | (dogum ? 1 : 0)) : (((tut || esit) && K.yolGonderildi) ? (2 | 4) : 0)); // SRV13 // DNT-B-10 // HB1
       var bolum = game.level | 0;
       if (bolum < 1) bolum = 1;
       if (bolum > 200) bolum = 200;
@@ -1636,11 +1641,18 @@
       K.yolDuzen = game._yolculukDuzen; // SRV13
       K.yolKurulum = yolKurulumSec(); // SRV13
       K.yolGonderildi = false; // SRV13
+      K.yolSayac = null; // HB1: eski bölümün sayaçları yeni bölümün bolgeDogan / bolgeCanli değerlerini ezmesin
       } // DNT-B-8
     } // SRV13
     if (!K.yolGonderildi) yolGonder(); // SRV13
     yolDurumGonder(simdiMs); // SRV13
   }; // SRV13
+
+  var _eskiOyunDurumF = AG._oyunDurum; // HB1
+  AG._oyunDurum = function (o) { // HB1: bölüm değişince eski bölümün yolculuk sayaçları bırakılır
+    if (o && o.bolum !== K.oyunDurum.bolum) K.yolSayac = null; // HB1
+    if (typeof _eskiOyunDurumF === 'function') _eskiOyunDurumF(o); // HB1
+  }; // HB1
 
   var _eskiHosgeldin = AG._hosgeldin; // SRV13
   AG._hosgeldin = function (h) { // SRV13

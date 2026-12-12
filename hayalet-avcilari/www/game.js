@@ -6994,6 +6994,7 @@ function refreshShop() {
   akiSayacYaz(document.getElementById("shop-elmas"), save.elmas);
   const content = document.getElementById("shop-content");
   content.innerHTML = "";
+  if (typeof marketAracBolumu === "function") marketAracBolumu(content); // MRK-A1: yalnız market kapısından açılınca satılık araçlar
 
   if (currentShopTab === "upgrades") {
     const activeChar = save.selectedChar;
@@ -7103,6 +7104,7 @@ function refreshShop() {
           save.para -= oz.cost;
           save[oz.key] = true;
           persistSave();
+          efsaneHemenUygula(oz.key); // K3: süren oyunda hemen etkili
           refreshShop();
           efsaneKutlama();
           konfetiPatlat();
@@ -7917,7 +7919,15 @@ function parcaliCalistir(gen, bitti) {
         if (r.done) { if (!ony && tb - t0 > O.enUzunGorev) O.enUzunGorev = tb - t0; game._yukle = false; _parcaliIcinde = false; if (bitti) bitti(); return; }
         if (tb - t0 >= 10) { if (!ony && tb - t0 > O.enUzunGorev) O.enUzunGorev = tb - t0; break; }
       }
-    } catch (e) { game._yukle = false; throw e; }
+    } catch (e) {
+      // HB1: bir adım hata verirse yükleme sessizce yarım kalmaz: hata gösterilir, bitiş geri çağrısı yine çalışır
+      // (geçiş perdesi ve doğum kilidi açılır; eskiden bölüm "boss yenildi" durumunda kalıyor, hayalet doğmuyordu)
+      game._yukle = false; ONY1.icinde = false;
+      console.error("parcali", e);
+      if (window.showErrBanner) window.showErrBanner("yukle@" + (e.stack || e.message));
+      if (bitti) { try { bitti(); } catch (e2) { console.error("parcali bitti", e2); } }
+      return;
+    }
     finally { _parcaliIcinde = false; }
     setTimeout(adim, 0);
   };
@@ -9027,6 +9037,9 @@ function update(dt, now) {
   if (kb) { dirX = kb.x; dirY = kb.y; }
   if (game.menude) { dirX = 0; dirY = 0; } // çevrimiçi menü açıkken oyun sürer, oyuncu durur
   if (game._aracIci) { dirX = 0; dirY = 0; } // ARC1: tankın içindeyken tank sürülür (arac.js), oyuncu yürümez
+  // HB1: portalın otomatik yürüyüşünde ve perde kapanırken girdi yok sayılır (basılı ok tuşu / joystick avcıyı portaldan uzak tutup
+  // geçişi, dolayısıyla doğum kilidini sonsuza dek sürdüremez)
+  { const g1 = game.gec1; if (g1 && g1.aktif && ((g1.asama === "portal" && performance.now() >= g1.otoBas) || g1.asama === "kapan" || g1.asama === "fadeKapan")) { dirX = 0; dirY = 0; } }
   // EV (sandik.js, ev işi): perdedeki oyuncu yürümez, ateş etmez; hasar ve hayalet hedeflemesi Görünmezlik alanıyla
   // (invisibleUntil) atlanır, perde bitince 0,4 sn daha sürer. game.evPerde yoksa (null) hiçbir şey değişmez.
   if (game.evPerde) {
@@ -9951,6 +9964,16 @@ function gec1Basla() {
   if (typeof haritaBolumTemiz === "function") haritaBolumTemiz();
 }
 
+// Bölüm yüklendi: perde açılır, başlık kartı başlar (nextLevelParcali bitişi ve HB1 bekçisi ortak)
+function gec1KartAc(s) {
+  s.yukleniyor = false;
+  if (game.gec1 !== s || !game.player) return;
+  const sn = performance.now();
+  s.wipeX = game.player.x; s.wipeY = game.player.y; s.wipeBas = sn; s.kartBas = sn;
+  s.n = game.level; s.baslik = t("Bölüm {n}", { n: game.level }); s.tema = getTheme().name;
+  s.asama = s.mod === "fade" ? "fadeAc" : "kart";
+}
+
 // Tek kişilik akışı ilerletir; çevrimiçi zamanlama (lt + 1,8 sn) eskisi gibi kalır
 function gec1Guncelle(dt, now) {
   const s = game.gec1;
@@ -9994,6 +10017,12 @@ function gec1Guncelle(dt, now) {
         s.wipeX = game.player.x; s.wipeY = game.player.y; s.wipeBas = now;
       }
     }
+    if (s.asama === "portal" && now >= s.otoBas + 6000) {
+      // HB1: avcı 6 sn içinde portala varamazsa (hayalet olmuş, takılmış) geçiş yine olur; doğum kilidi sürmez
+      s.girisX = s.portalX; s.girisY = s.portalY;
+      s.asama = s.mod === "fade" ? "fadeKapan" : "kapan";
+      s.wipeX = s.portalX; s.wipeY = s.portalY; s.wipeBas = now;
+    }
     return;
   }
   if (s.asama === "kapan" || s.asama === "fadeKapan") {
@@ -10007,16 +10036,19 @@ function gec1Guncelle(dt, now) {
     }
     if (now - s.wipeBas >= 600 && !s.yukleniyor) {
       s.yukleniyor = true;
+      s.yukBas = now;
       // perde karanlıkken bölüm ilerler (BAS2: adım adım; kare donuk, perde kapalı kalır)
-      nextLevelParcali(() => {
-        s.yukleniyor = false;
-        if (game.gec1 !== s || !game.player) return;
-        const sn = performance.now();
-        s.wipeX = game.player.x; s.wipeY = game.player.y; s.wipeBas = sn; s.kartBas = sn;
-        s.n = game.level; s.baslik = t("Bölüm {n}", { n: game.level }); s.tema = getTheme().name;
-        s.asama = s.mod === "fade" ? "fadeAc" : "kart";
-      });
+      nextLevelParcali(() => gec1KartAc(s));
+    } else if (s.yukleniyor && !game._yukle && now - (s.yukBas || s.wipeBas) > 4000) {
+      // HB1 bekçi: yüklemenin bitiş haberi kaybolduysa (yarıda kesilen ya da yeri başka yüklemeye geçen parçalı yükleme) perde ve
+      // doğum kilidi sonsuza dek kalmasın: bölüm ilerlediyse kart açılır, ilerlemediyse yükleme yeniden denenir
+      if (game.level !== s.n) gec1KartAc(s); else s.yukleniyor = false;
     }
+    return;
+  }
+  if (s.asama === "bekle") {
+    // HB1: çevrimiçi kutlamadan sonra bölüm haberi (kurucuda nextLevel, konukta bölüm durumu) gelmezse kilit 8 sn sonra kalkar
+    if (now - s.bas > s.kutlamaSure + 8000) { s.aktif = false; game.gec1 = null; }
     return;
   }
   if (s.asama === "kart" || s.asama === "fadeAc") {
@@ -10050,6 +10082,12 @@ function* nextLevelAdim() {
   game.enemyProjectiles = [];
   game.effects = [];
   if (typeof totemBolumSifirla === "function") totemBolumSifirla(); // DNT-C-7: eski haritanın totemleri yeni bölüme taşınmaz
+  // HB1: doğum kapıları bölümün ilk adımında açılır (eskiden yalnız üretecin sonunda): yükleme yarıda kalırsa bölüm "boss yenildi"
+  // durumunda kalıp yolculukSpawnGuncelle hiç doğum yapmıyordu. Sayaçlar startGame ile aynı başlar.
+  game.bossDefeated = false;
+  game.levelTransitioning = false;
+  game.bossSpawnTimer = getBossTimerForLevel(game.level);
+  game.spawnTimer = 0;
   yield;
   yield* buildWallsAdim();
   buildWaters();
@@ -11171,13 +11209,34 @@ function spawnBot() {
   if (online.mode || !game.player) return;
   // DNG2 (K1): ilk DENGE.botDeneme bölümde herkese, Dünya Turu'nda (game.level ülke sırasıdır) her zaman, sonra yalnız satın alana
   if (!botGerekli()) return;
-  const yeniBot = (yer) => ({
+  game.bot = botYeni(freeSpot(game.player.x + 60, game.player.y + 10, 18, botEngel));
+  if (save.extraBot && save.bot1) game.bot2 = botYeni(freeSpot(game.player.x - 60, game.player.y + 10, 18, botEngel));
+}
+
+// K3: yeni bot nesnesi (spawnBot ve efsaneHemenUygula ortak)
+function botYeni(yer) {
+  return {
     x: yer.x, y: yer.y, r: 18, hp: BOT_MAX_HP, maxHp: BOT_MAX_HP,
     walkTimer: 0, lastFire: 0, aimRaise: 0, shootRecoil: 0, hitFlash: 0, stuck: 0,
     sonMesafe: 1e9, ilerlemeSure: 0, kopru: null, kopruAsama: 0,
-  });
-  game.bot = yeniBot(freeSpot(game.player.x + 60, game.player.y + 10, 18, botEngel));
-  if (save.extraBot && save.bot1) game.bot2 = yeniBot(freeSpot(game.player.x - 60, game.player.y + 10, 18, botEngel));
+  };
+}
+
+// K3 (bulgu A11): mağazadan alınan efsane eşya süren tek kişilik oyunda hemen etkili olur (yeni oyunu beklemez)
+function efsaneHemenUygula(key) {
+  if (online.mode || !game.player) return;
+  const P = game.player;
+  if (key === "extraHeart") {
+    if (P.maxHp < 4) {
+      P.maxHp = 4;
+      if (P.hp > 0 && !P.dead) P.hp = Math.min(P.maxHp, P.hp + 1); // ölü oyuncu diriltilmez
+    }
+    if (game.running) { try { updateHUD(); } catch (_) { /* HUD bir sonraki karede yenilenir */ } }
+  } else if (key === "bot1") {
+    if (!game.bot && botGerekli()) game.bot = botYeni(freeSpot(P.x + 60, P.y + 10, 18, botEngel));
+  } else if (key === "extraBot") {
+    if (save.bot1 && !game.bot2) game.bot2 = botYeni(freeSpot(P.x - 60, P.y + 10, 18, botEngel));
+  }
 }
 
 // BOT4 (kullanıcı, 5 Aralık 2026: "Bot biraz daha akıllı olsun. Bu tamamen elemanın arkasına takılıp gidiyor. Kendisi sağa sola

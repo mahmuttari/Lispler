@@ -67,7 +67,7 @@ const ELIT_AYNA = { kapali: 3.0, uyari: 0.6, acik: 2.5 };
 const ELIT_GOLGE = { kati: 3.0, uyari: 0.5, gorunmez: 3.0 };
 const ELIT_ATILGAN = { bekle: 2.2, hazir: 1.0, atis: 0.7, sersem: 1.2 }; // 0 bekle, 1 hazırlık çizgisi, 2 atılış, 3 sersem
 const ELIT_ISINLANAN = { kos: 3.1, isaret: 0.9, sersem: 0.6 };            // 0 koşar, 1 işaret, 3 varış sonrası şaşkın
-const ELIT_CAGIRAN = { aralik: 3.5, uyari: 0.5, enCok: 3 };
+const ELIT_CAGIRAN = { aralik: 3.5, uyari: 0.5, enCok: 3, toplam: 8 }; // K4: toplam en çok 8 minik
 const ELIT_SIFACI = { aralik: 2.0, yaricap: 150, uzak: 220 };
 const ELIT_KALKAN = { donus: 1.0, yay: 75 * Math.PI / 180, kirilma: 5 }; // dönüş rad/sn; ön yarım açı; KLK1: kalkan 5 engellemede parçalanır
 // KLK2: kalkan vuruldukça çatlar, hasarlı resme geçer, kırılınca parçalara ayrılıp saçılır. Görünüş yalnız `ey` sayacından (kalkanVur) türer:
@@ -259,14 +259,14 @@ function elitHareket(g, hedef, dt, now, hiz) {
     }
     case "cagiran": {
       const totemVar = game.ghosts.some((o) => o.totem && o.elSahip === g.id);
-      if (!totemVar) { g.elf = 0; return null; }
+      if (!totemVar || (k.n || 0) >= ELIT_CAGIRAN.toplam) { g.elf = 0; return null; } // K4: toplam sınır doldu
       k.t += dt;
       if (k.t >= ELIT_CAGIRAN.aralik) {
         k.t -= ELIT_CAGIRAN.aralik;
         const say = game.ghosts.filter((o) => o.ciragi && o.elSahip === g.id).length;
         if (say < ELIT_CAGIRAN.enCok) elitMinikCagir(g, k);
       }
-      g.elf = k.t >= ELIT_CAGIRAN.aralik - ELIT_CAGIRAN.uyari ? 1 : 0;
+      g.elf = (k.n || 0) < ELIT_CAGIRAN.toplam && k.t >= ELIT_CAGIRAN.aralik - ELIT_CAGIRAN.uyari ? 1 : 0;
       return null;
     }
     case "sifaci": {

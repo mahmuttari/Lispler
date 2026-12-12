@@ -374,6 +374,19 @@ function yolculukKopruKapaliNokta(x, y, r) {
   return false;
 }
 
+// K5: x, kilitli herhangi bir geçidin dikey şeridinde mi (x0 - 6 - r .. x1 + 6 + r, bütün harita yüksekliği)
+function yolculukKapaliGecitSeridi(x, r) {
+  if (!yolculukAcik() || typeof game === "undefined" || !game || !game.kopruAcik || !game._yolculukDuzen) return false;
+  const zones = game._yolculukDuzen.zones;
+  r = r || 0;
+  for (let i = 0; i < zones.length; i++) {
+    if (game.kopruAcik[i]) continue;
+    const g = zones[i].gate;
+    if (x > g.x0 - 6 - r && x < g.x1 + 6 + r) return true;
+  }
+  return false;
+}
+
 // (x, y) kapalı köprünün kutusunda mı (çizim ve sınama için)
 function yolculukKopruKapali(i) {
   return !!(game && game.kopruAcik && !game.kopruAcik[i]);

@@ -113,6 +113,9 @@ try {
     drawCharacter(ctx, 'kinkin', 0, 120, 180, 80, 0, 0, 0, 0, '', null, 0.6, 'ben');
     UcAvci._test.ilkOyunCiz(performance.now() - 21000);
     const bas = { yedek: window.__uc3k.yedek };
+    // DNT-D-4: yavaşlık yalnız oyun sürerken ölçülür; döngü başlatılmadan oyun karesi benzetilir (bölüm sonunda geri alınır)
+    const run0 = game.running, yuk0 = game._yukle;
+    game.running = true; game._yukle = null;
     for (let i = 0; i < 30; i++) { UcAvci.sureEkle(30); UcAvci.kareBitti(60); }
     const s1 = UcAvci._sayac();
     const sonra = {
@@ -147,6 +150,7 @@ try {
     for (let i = 0; i < 40; i++) { UcAvci.sureEkle(30); UcAvci.kareBitti(60); }
     const s2 = UcAvci._sayac();
     const dahaYavas = { hazir: UcAvci.hazir, destek: UcAvci.destek(), hafif: s2.hafif, aralik: s2.hafifAralik };
+    game.running = run0; game._yukle = yuk0;
     return { bas, sonra, eksikDurus, ilkGorunus, uzak, bot, dahaYavas, yedekSon: window.__uc3k.yedek - bas.yedek,
       botYedek: window.__uc3k.botYedek };
   }, SAVE);
@@ -273,6 +277,23 @@ try {
     assert.ok(e.dolu > 500, `dolu=${e.dolu}`);
   });
   sina('a/e) sayfa hatası yok', () => { assert.deepEqual(A.hatalar, []); });
+
+  // a) DNT-D-4: menüdeyken (game.running false) yavaş kareler ölçülmez; yeni sayfada sayaçlar sıfırdan
+  const M = await sayfaAc(b);
+  await M.p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 });
+  const aMenu = await M.p.evaluate(() => {
+    game.running = false;
+    const once = UcAvci._sayac().hafif;
+    UcAvci._test.ilkOyunCiz(performance.now() - 21000);
+    for (let i = 0; i < 30; i++) { UcAvci.sureEkle(30); UcAvci.kareBitti(60); }
+    return { once, hafif: UcAvci._sayac().hafif, hazir: UcAvci.hazir };
+  });
+  sina('a) DNT-D-4: menüdeyken (game.running false) yavaş kareler hafif kipe geçirmez', () => {
+    assert.equal(aMenu.once, false);
+    assert.equal(aMenu.hazir, true);
+    assert.equal(aMenu.hafif, false);
+  });
+  await M.p.close();
 
   // ---- f) Takılma: oyun karesinde pişirme sıçraması yok. Oyun avcısında (ben, bot, çevrimiçi) normal kipte de kare
   //      bütçesi: son kare yavaşsa (pişirme karenin 16 ms'lik payına sığmıyorsa) eksik duruş kare içinde pişmez, en yakın

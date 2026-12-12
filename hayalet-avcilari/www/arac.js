@@ -130,6 +130,29 @@ function aracTurSec(tohum, seviye) {
   if (!aday.length) return "tank";
   return aday[aracHash(tohum, seviye, 0x7e51) % aday.length];
 }
+// MRK-A1: marketteki satılık araçlar. Fiyat = taban + tür sırası × adım (tank 500 … uçan halı 1850 altın)
+const ARAC_MARKET = { taban: 500, adim: 150 };
+function aracMarketFiyat(kod) {
+  const tr = ARAC_TURLERI[kod];
+  return ARAC_MARKET.taban + ((tr && tr.sira) || 0) * ARAC_MARKET.adim;
+}
+// Tohumdan iki farklı tür (modeli hazır ve bu seviyede çıkabilen); ikiden az uygun tür varsa olanlar
+function aracMarketTurleri(tohum, seviye) {
+  const aday = ARAC_HAZIR.filter((k) => ARAC_TURLERI[k] && seviye >= ARAC_TURLERI[k].minSeviye);
+  if (aday.length <= 2) return aday.slice();
+  const i = aracHash(tohum, seviye, 0x3a11) % aday.length;
+  let j = aracHash(tohum, seviye, 0x3a12) % (aday.length - 1);
+  if (j >= i) j++;
+  return [aday[i], aday[j]];
+}
+// Satın alınan aracı oyuncunun (market kapısının) yakınına koyar; yer yoksa sahnedeki araca dokunmadan null döner
+function aracSatinKur(kod) {
+  const tr = ARAC_TURLERI[kod];
+  if (!tr || typeof game === "undefined" || !game.player || aracOnline()) return null;
+  const yer = aracYerBul(((game.aracTohum || 0) ^ 0x6d2b79f5) >>> 0, game.level || 1, tr);
+  if (!yer) return null;
+  return aracKur(true, kod, yer);
+}
 
 // ---------- durum ----------
 let aracTank = null;                  // tek tank: { x, y, govdeA, taretA, hiz, hp, maxHp, durum: "park"|"surus"|"patliyor", icinde, ... }
@@ -282,7 +305,7 @@ function aracSifirla() {
 }
 // Bölüm başında çağrılır (game.js: startGameAdim, nextLevelAdim, çevrimiçi bölüm değişimi). zorla: sınama için araç kesin çıkar
 // (varsayılan tank; ikinci bağımsız değişken tür kodu verirse o tür, modeli hazır olmasa da).
-function aracKur(zorla, zorlaTur) {
+function aracKur(zorla, zorlaTur, hazirYer) {
   aracSifirla();
   if (typeof game === "undefined" || !game.player || aracOnline()) return null;
   if (game.aracTohum == null || (game.level || 1) <= (game.aracSonSeviye || 0)) {
@@ -293,7 +316,7 @@ function aracKur(zorla, zorlaTur) {
   if (!zorla && !aracKarar(game.aracTohum, game.level || 1, false)) return null;
   const kod = zorlaTur && ARAC_TURLERI[zorlaTur] ? zorlaTur : zorla ? "tank" : aracTurSec(game.aracTohum, game.level || 1);
   const tr = ARAC_TURLERI[kod];
-  const yer = aracYerBul(game.aracTohum, game.level || 1, tr);
+  const yer = hazirYer || aracYerBul(game.aracTohum, game.level || 1, tr); // MRK-A1: marketten alınan araç önceden bulunan yere
   if (!yer) return null;
   aracTank = {
     tur: kod, x: yer.x, y: yer.y, govdeA: yer.a, taretA: yer.a, hiz: 0, hp: tr.hp, maxHp: tr.hp, durum: "park", icinde: false, bindi: false,
@@ -858,6 +881,12 @@ function aracSur(dt, now) {
       if (yol < boy * 0.25) yavasla(0.4);          // gerçekten sıkıştı: dur
       else if (yol < boy * 0.95 && tr.kayma) { T.vx = (T.x - ox) / dt; T.vy = (T.y - oy) / dt; } // süzülen araç engel boyunca kayar: hız yüzeye paralel
     }
+  }
+  // K5: uçan araç ve hoverkraft kilitli geçidin şeridine dışarıdan giremez; şeridin içinde başlayan araç dışarı çıkabilir
+  if ((tr.ucar || !(tr.engel || ARAC_ENGEL_YER).su) && typeof yolculukKapaliGecitSeridi === "function"
+      && !yolculukKapaliGecitSeridi(ox, tr.r) && yolculukKapaliGecitSeridi(T.x, tr.r)) {
+    if (aracYuruyebilir(ox, T.y, tr.r, tr)) T.x = ox; else { T.x = ox; T.y = oy; }
+    if (tr.kayma) { T.vx = 0; T.hiz = Math.hypot(T.vx, T.vy); } else T.hiz *= 0.4;
   }
   const adim = Math.hypot(T.x - ox, T.y - oy);
   T.tekerA += adim / 5.75 / tr.olcek;

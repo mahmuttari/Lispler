@@ -1,5 +1,8 @@
 /* Hayalet Avcıları — हिन्दी (hi). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.hi = {
+  "🚗 Satılık araçlar": "🚗 बिक्री के लिए वाहन", // MRK-A1
+  "🚗 Araç için uygun yer bulunamadı": "🚗 वाहन के लिए जगह नहीं मिली", // MRK-A1
+  "🚗 {ad} market kapısının yanında!": "🚗 {ad} दुकान के दरवाज़े के पास है!", // MRK-A1
   "Bu oda daha yeni sürümde. Oyunu güncelle.": "यह कमरा नए संस्करण पर है। गेम अपडेट करो।",
   "🔄 Yeni sürüm hazır": "🔄 नया संस्करण तैयार",
   "Yenile": "रीलोड",

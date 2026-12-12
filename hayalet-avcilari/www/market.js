@@ -197,6 +197,68 @@
     kaydet("market kapandı (harcanan " + harcanan + ")");
   }
 
+  // ---------- MRK-A1: satılık araçlar (yalnız market kapısından açılan mağazada, tek kişilik) ----------
+  function marketAracTohum(ev) {
+    const s = String(ev.marketK || marketAnahtari()) + ":" + Math.round(ev.kapi ? ev.kapi.x : (ev.x || 0));
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    return h >>> 0;
+  }
+  function marketAracBolumu(content) {
+    if (!acik || online.mode || !game.ev || !content || typeof aracMarketTurleri !== "function" || typeof aracSatinKur !== "function") return;
+    const ev = game.ev, turler = aracMarketTurleri(marketAracTohum(ev), game.level || 1);
+    if (!turler.length) return;
+    const alinan = ev._aracAlinan || (ev._aracAlinan = {});
+    const baslik = document.createElement("div");
+    baslik.className = "upgrade-header market-arac-baslik";
+    baslik.textContent = t("🚗 Satılık araçlar");
+    content.appendChild(baslik);
+    for (const kod of turler) {
+      const tr = ARAC_TURLERI[kod], fiyat = aracMarketFiyat(kod);
+      const item = document.createElement("div");
+      item.className = "shop-item market-arac";
+      item.dataset.arac = kod;
+      item.dataset.fiyat = String(fiyat);
+      const icon = document.createElement("div");
+      icon.className = "item-icon";
+      icon.textContent = tr.ikon;
+      icon.style.fontSize = "26px"; icon.style.display = "flex"; icon.style.alignItems = "center"; icon.style.justifyContent = "center";
+      const info = document.createElement("div");
+      info.className = "item-info";
+      const ad = document.createElement("div");
+      ad.className = "item-name";
+      ad.textContent = aracAdi(kod);
+      const ac = document.createElement("div");
+      ac.className = "item-desc";
+      ac.textContent = typeof aracSilahAciklama === "function" ? aracSilahAciklama(tr) : "";
+      info.append(ad, ac);
+      const btn = document.createElement("button");
+      if (alinan[kod]) { btn.textContent = t("✓ Alındı"); btn.disabled = true; }
+      else {
+        btn.textContent = `💰 ${fiyat}`;
+        btn.disabled = save.para < fiyat;
+        btn.onclick = () => marketAracAl(kod);
+      }
+      item.append(icon, info, btn);
+      content.appendChild(item);
+    }
+  }
+  function marketAracAl(kod) {
+    const ev = game.ev;
+    if (!acik || online.mode || !ev || typeof aracSatinKur !== "function") return;
+    const alinan = ev._aracAlinan || (ev._aracAlinan = {});
+    const fiyat = aracMarketFiyat(kod);
+    if (alinan[kod] || save.para < fiyat) return;
+    if (!aracSatinKur(kod)) { showToast(t("🚗 Araç için uygun yer bulunamadı")); return; }
+    save.para -= fiyat;
+    alinan[kod] = true;
+    if (typeof audio !== "undefined" && audio.buy) audio.buy();
+    kaydet("market araç alındı: " + kod + " (" + fiyat + ")");
+    marketKapat();
+    showToast(t("🚗 {ad} market kapısının yanında!", { ad: aracAdi(kod) }));
+  }
+  window.marketAracBolumu = marketAracBolumu;
+
   window.marketAc = marketAc;
   window.marketKapat = marketKapat;
   window.marketAcikMi = () => acik;

@@ -1607,6 +1607,7 @@
     }
     // Envanter silahları
     for (const key of Object.keys(GUNS)) {
+      if (GUNS[key].nadir) continue; // AZR4: nadir silahlar dükkânda satılmaz, nadir sandıktan gelir
       await dene(S, "silah " + key, async () => {
         kayitSifirla({ para: 0 }); openShop(); showShopTab("guns"); const G = GUNS[key];
         const bul = () => hepsi("#shop-content .shop-item").find((e) => ad(e).indexOf(G.name) >= 0); dogru(bul(), "kart yok");

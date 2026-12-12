@@ -1,5 +1,8 @@
 /* Hayalet Avcıları — English (en). Anahtar: Türkçe kaynak metin (www/i18n.js). */
 I18N.en = {
+  "🚗 Satılık araçlar": "🚗 Vehicles for sale", // MRK-A1
+  "🚗 Araç için uygun yer bulunamadı": "🚗 No room found for the vehicle", // MRK-A1
+  "🚗 {ad} market kapısının yanında!": "🚗 {ad} is next to the shop door!", // MRK-A1
   "Bu oda daha yeni sürümde. Oyunu güncelle.": "This room runs a newer version. Update the game.",
   "🔄 Yeni sürüm hazır": "🔄 New version ready",
   "Yenile": "Reload",

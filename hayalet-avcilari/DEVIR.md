@@ -1,6 +1,26 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 12 Aralık 2026 sabah (yerel, 1. bilgisayar) — POZ4: kalan 5 avcının 15 pozlu kart modeli (yerel commit; web gönderimi kullanıcıda)
+## 12 Aralık 2026 öğle (yerel, 1. bilgisayar) — POZ4 web'de YAYINDA, Play 3.30.0 (79) yüklendi; JET2 jet çanta düzeltmesi (yerel commit)
+
+Kullanıcı: "Tam yetkilisine hepsini hallet" (açık kalan işler), sonra "araç kullanım bilimlerine bir bak mesela jetpack hala biçimsiz".
+- POZ4 web: push sonrası 15 `model/avci-*-poz.glb` canlıda 200, `poz-tablo.js` POZ4 satırlarıyla; canlı adresten Playwright çizimi 15 kart
+  "hazır", sayfa hatası 0.
+- Play: `versionCode 79` (`versionName 3.30.0` aynı, onaylı 3.30.0 notu), `test/bay1.test.mjs` a) 79'a güncellendi (bay1 19/19, poz4 19/19,
+  poz2 10/10, karakter-ekrani 24/24, magaza-not 3/3). Android derleme 48934784147 (commit `4bd9665a`, AAB 193,5 MB) → `play-istek.txt`
+  isteği → Play koşusu 48935266352 başarılı: AAB 79 derleme artifact'ından alındı (yedek AAB bildirimi yok), üretim 3.30.0 (78, incelemede)
+  → 3.30.0 (79), %100, Google incelemesinde. İstek satırı "yapıldı" kaydına çevrildi.
+- JET2 (jet çanta "biçimsiz"): YEN1'in yeni avcı modelleri ve KMR3'ün 55° kamerasıyla çanta başı örtüyordu (arkadan bakışta baş + gövde
+  çantanın arkasında), önden iticiler baş hizasındaydı, çanta hep aynı yüzü gösteriyordu (askılı yüz arkadan görünüyordu). `www/arac.js`:
+  `ARAC_JET_SIRT` k 0.58 → 0.46, dy 6 → 0 (küçük, omuzdan bele); `aracJetCiz` gövde açısı `π/2 − aci3d` (çanta avcının bakışıyla döner:
+  arkadan itici yüzü, önden omuzlarda iticiler). Ayar 12 avcı × 6 yönde oyunun kendi `render()` yoluyla görüntülenerek seçildi
+  (k 0.36/0.42/0.46/0.48, dy −10…4 denendi). `test/jet2.test.mjs` 6/6 (yeni), arc6 34/34. Yerel commit; web "Gönder" kullanıcıda.
+- Öteki araçlar (incelendi, değişiklik yok, karar kullanıcıda): jet dışındaki 9 araçta avcı gizli. Kapalı kabinlerde (tank, heli, zeplin,
+  robot, vakum) doğru; açık araçlarda tuhaf: Uçan Halı dik duruyor (kameraya duvar gibi) ve üstünde kimse yok; Sepetli Motor ve Işık Cipi'nde
+  (belki Hover'da) sürücü görünmüyor.
+- Açık (kullanıcıya soruldu): zırh / envanter sistemi soruları 1–7 (Fable 5.2 denetimi API sınırı dolu olduğu için 1. soruya bağlı), açık
+  araçlara oturan sürücü + halının yatırılması, JET2'nin web'e gönderilmesi.
+
+## 12 Aralık 2026 sabah (yerel, 1. bilgisayar) — POZ4: kalan 5 avcının 15 pozlu kart modeli (web'de YAYINDA, Play 79 ile)
 
 Kullanıcı ("Bütün işlemleri tamamlandı mı…" sorusuna seçimli yanıt): "1 a evet yap.  2 a".
 - POZ4: Beri (`beti`), Fanatik, Kinkin, Kornet, Ponko × 3 kostüm = 15 model, POZ3 yoluyla (Codex paftası → `meshy_girdi.py` → Meshy 7.5,
@@ -10,7 +30,7 @@ Kullanıcı ("Bütün işlemleri tamamlandı mı…" sorusuna seçimli yanıt): 
 - Sınama: `test/poz4.test.mjs` 19/19 (yeni), poz3 22/22, poz2 10/10 (b3 artık sayfada `pozTablo.kinkin.model=false` yapıp iskelet yolunu
   sınıyor; 12 avcının hepsinde model olduğundan), poz1 16/16. Görsel denetim: önce/sonra görüntüsü (15 kart, silahlar elde, kostüm renkleri doğru).
 - Ham `gorsel/hammeshy/<kod>-15k.glb` (15 dosya, 10–13 MB) `.gitignore`'da, commit dışı. Durum tablosu `gorsel/hammeshy/DURUM.md`.
-- Açık: web "Gönder" (kullanıcıya soruldu); Play sonraki sürümle.
+- Web'de YAYINDA ve Play 3.30.0 (79) ile gönderildi (bkz. üstteki bölüm).
 - İstanbul VPS (oda-tr, "2 a"): gece yanıtsızlığın nedeni Infrawire'ın TR veri merkezi taşımasıydı (bakım 11 Ara 23:00 – 12 Ara 05:00 UTC,
   IP aynı). Bakım "Tamamlandı" olduktan sonra sunucu panelde "Stopped" kaldı; 12 Ara 08:01'de panelden "Güç açık" ile açıldı (oda servisi
   açılışta kendiliğinden kalkıyor): `/saglik` 200, `/durum` boş oda listesi, `SRV4_TABAN=https://oda-tr.oyundar.net` srv4 7/7, ping ≈ 13 ms

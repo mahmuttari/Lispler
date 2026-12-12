@@ -145,7 +145,7 @@ const aracFx = {                      // havuzlar (yer ve üst katman)
 };
 let aracAtesBasili = false, aracAtesIstek = false;
 let aracHud = null;
-const aracSes = { rolanti: null, yuru: null, palet: null, paletB: null, alarmT: 0 };
+const aracSes = { rolanti: null, yuru: null, palet: null, paletB: null, alarmT: 0, tur: null, robotT: null }; // ARS1: tur = çalan döngülerin araç türü
 const aracGuncel = { dt: 0 };
 
 // ATS2 (kullanıcı, 5 Aralık 2026: "araç atışları çok çabuk açılıp kapanıyor … bu açılış ve kapanışlar görsel olarak fark edilsin en az 3 sn"):
@@ -301,7 +301,7 @@ function aracKur(zorla, zorlaTur) {
     hedef: null, vurusParla: 0, seviye: 0,
     vx: 0, vy: 0, adimFaz: 0, yuruK: 0, pervaneA: 0, etekFaz: 0, yukA: 0, yumrukT: 0, isinAktif: false, isinFade: 0, tikT: 0, sesT: 0, hedefA: yer.a,
   };
-  if (typeof audio !== "undefined" && audio.aracSesHazirla) audio.aracSesHazirla(tr.silah); // SES6: silah sesleri araç parktayken yüklenir
+  if (typeof audio !== "undefined" && audio.aracSesHazirla) audio.aracSesHazirla(tr.silah, kod); // SES6: silah sesleri araç parktayken yüklenir (ARS1: türün döngüleri de)
   return aracTank;
 }
 
@@ -323,7 +323,7 @@ function aracBin() {
   P.x = T.x; P.y = T.y;
   T.hiz = 0; T.vx = 0; T.vy = 0;
   if (typeof audio !== "undefined" && audio.aracBin) audio.aracBin();
-  if (typeof audio !== "undefined" && audio.aracSesHazirla) audio.aracSesHazirla(tr.silah); // SES6: ses bağlamı parkta yoksa şimdi
+  if (typeof audio !== "undefined" && audio.aracSesHazirla) audio.aracSesHazirla(tr.silah, tr.kod); // SES6: ses bağlamı parkta yoksa şimdi
   navigator.vibrate?.(30);
   if (typeof showToast === "function") { const a = aracSilahAciklama(tr); if (a) showToast(a); } // ATS2: araca binince silahı ne yapar
   return true;
@@ -534,6 +534,7 @@ function aracYumruk(T, tr) {
     alanCarpan: 1, duvarGec: true, guder: 0, z: 0, a: u.a });
   aracFx.ates.push({ tur: "namlu", x: kol.x, y: kol.y, a: u.a, t: 0, omur: 0.12, olcek: 0.7 });
   aracAtesSes(T, tr, 0.6);
+  if (aracRn() < 0.35) aracRobotSes(); // ARS1: yumruk anında robotun kendi sesi
   return true;
 }
 // Roket yumruk çarptı: hasar alanı, itme, şok dalgası ve kalıcı iz (eski aracYumruk'un vuruş bölümü)
@@ -1509,17 +1510,51 @@ function aracDongu(ad) {
   try { src.start(); } catch (_) { return null; }
   return { src, gain };
 }
+// ARS1: türün ses adı eki (tank → Tank, jet → Jet): aracRolanti<Tur>, aracYuru<Tur>
+function aracSesTur(kod) { return kod ? kod.charAt(0).toUpperCase() + kod.slice(1) : "Tank"; }
+// ARS1: döngü kurar: önce türün kendi döngüsü (ozel), tamponu yoksa eski ortak döngü; ortak çalarken kendi tamponu gelince ona geçer
+function aracDonguKur(A, k, ozelAd, ortakAd) {
+  const o = aracSes[k];
+  if (o && (o.ozel || !A.sesDosyaTampon(ozelAd, 1))) return o;
+  let yeni = aracDongu(ozelAd);
+  if (yeni) { yeni.ozel = true; if (o) aracDonguKapat(o); }
+  else yeni = o || aracDongu(ortakAd);
+  return (aracSes[k] = yeni);
+}
+// ARS1: tek seferlik dosya sesi (döngüsüz); oran: sfx düzeyinin çarpanı
+function aracTekSes(ad, n, oran) {
+  const A = typeof audio !== "undefined" ? audio : null;
+  if (!A || !A.ctx || !A.enabled || !A.sesDosyaTampon) return false;
+  const buf = A.sesDosyaTampon(ad, n);
+  if (!buf) return false;
+  const src = A.ctx.createBufferSource(), gain = A.ctx.createGain();
+  src.buffer = buf; gain.gain.value = oran * (A._v ? A._v("sfx") : 1);
+  src.connect(gain).connect(A._cikis ? A._cikis() : A.ctx.destination);
+  try { src.start(); } catch (_) { return false; }
+  if (A.sesGunlugu) A.sesGunlugu.push({ ad, rate: 1, vol: gain.gain.value, surum: n }); // sınama günlüğü
+  return true;
+}
+// ARS1: robotun kendi "bip-bop" sesi (robotSes-1..4, tohumlu seçim), sfx düzeyinin %60'ı
+function aracRobotSes() { return aracTekSes("robotSes", 1 + Math.min(3, Math.floor(aracRn() * 4)), 0.6); }
 function aracSesGuncelle(hiz, icinde) {
   const A = typeof audio !== "undefined" ? audio : null;
   if (!A || !A.ctx || !A.enabled) { aracSesDurdur(); return; }
   if (!icinde || game.paused || game.menude) { aracSesDurdur(); return; }
-  if (!aracSes.rolanti) aracSes.rolanti = aracDongu("aracRolanti");
-  if (!aracSes.yuru) aracSes.yuru = aracDongu("aracYuru");
-  const tr = aracTr(aracTank), so = tr.ses;
+  const tr = aracTr(aracTank), so = tr.ses, B = aracSesTur(tr.kod);
+  if (aracSes.tur !== tr.kod) { aracSesDurdur(); aracSes.tur = tr.kod; } // ARS1: yeni araca binince eski döngüler durur
+  aracDonguKur(A, "rolanti", "aracRolanti" + B, "aracRolanti");
+  aracDonguKur(A, "yuru", "aracYuru" + B, "aracYuru");
   const v = 0.42 * (A._v ? A._v("sfx") : 1), t0 = A.ctx.currentTime;
   const hareket = Math.min(1, hiz / (tr.hiz * 0.6));
-  if (aracSes.rolanti) { aracSes.rolanti.gain.gain.setTargetAtTime(v * (1 - 0.7 * hareket), t0, 0.12); if (so.rolanti !== 1) aracSes.rolanti.src.playbackRate.setTargetAtTime(so.rolanti, t0, 0.2); }
-  if (aracSes.yuru) { aracSes.yuru.gain.gain.setTargetAtTime(v * hareket, t0, 0.12); aracSes.yuru.src.playbackRate.setTargetAtTime((0.9 + 0.25 * hareket) * so.yuru, t0, 0.2); }
+  // ARS1: kendi döngüsü (ozel) doğal perdede çalar; perde çarpanı (tr.ses) yalnız ortak döngüde
+  if (aracSes.rolanti) { aracSes.rolanti.gain.gain.setTargetAtTime(v * (1 - 0.7 * hareket), t0, 0.12); const rr = aracSes.rolanti.ozel ? 1 : so.rolanti; if (rr !== 1) aracSes.rolanti.src.playbackRate.setTargetAtTime(rr, t0, 0.2); }
+  if (aracSes.yuru) { aracSes.yuru.gain.gain.setTargetAtTime(v * hareket, t0, 0.12); aracSes.yuru.src.playbackRate.setTargetAtTime(aracSes.yuru.ozel ? 0.95 + 0.12 * hareket : (0.9 + 0.25 * hareket) * so.yuru, t0, 0.2); }
+  // ARS1: robot sürülürken (durur ya da yürürken) her 4-9 sn'de bir kendi sesi (aralık ve seçim tohumlu)
+  if (tr.kod === "robot") {
+    if (aracSes.robotT == null) aracSes.robotT = 4 + 5 * aracRn();
+    aracSes.robotT -= aracGuncel.dt || 0;
+    if (aracSes.robotT <= 0) { aracSes.robotT = 4 + 5 * aracRn(); aracRobotSes(); }
+  }
   // ARC3: palet sesi ("vıcık vıcık"), motordan ayrı iki katman. Farklı boyda iki döngü farklı hızlarda üst üste çalar, böylece
   // karışık ve kendini kısa sürede tekrar etmeyen bir doku çıkar; hız arttıkça ikisi de hızlanır. Yalnız tank ilerlerken duyulur
   // (ARC6: diğer türlerde palet sesi yok; türün farkı motor perdesindedir).
@@ -1530,11 +1565,15 @@ function aracSesGuncelle(hiz, icinde) {
   if (aracSes.palet) { aracSes.palet.gain.gain.setTargetAtTime(v * 1.15 * palet, t0, 0.08); aracSes.palet.src.playbackRate.setTargetAtTime(0.8 + 0.35 * hareket, t0, 0.15); }
   if (aracSes.paletB) { aracSes.paletB.gain.gain.setTargetAtTime(v * 0.85 * palet, t0, 0.08); aracSes.paletB.src.playbackRate.setTargetAtTime(0.92 + 0.42 * hareket, t0, 0.15); }
 }
+function aracDonguKapat(o) {
+  try { o.gain.gain.setTargetAtTime(0, o.src.context.currentTime, 0.05); o.src.stop(o.src.context.currentTime + 0.3); } catch (_) {}
+}
 function aracSesDurdur() {
   for (const k of ["rolanti", "yuru", "palet", "paletB"]) {
     const o = aracSes[k];
     if (!o) continue;
-    try { o.gain.gain.setTargetAtTime(0, o.src.context.currentTime, 0.05); o.src.stop(o.src.context.currentTime + 0.3); } catch (_) {}
+    aracDonguKapat(o);
     aracSes[k] = null;
   }
+  aracSes.tur = null; aracSes.robotT = null; // ARS1
 }

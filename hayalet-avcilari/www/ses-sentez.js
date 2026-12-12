@@ -799,7 +799,11 @@
   SES_DOSYALARI.d = { fireKinkin: 10, fireVeryi: 10, fireKornet: 10, fireMark: 10, fireKent: 10, firePonko: 10, fireGul: 10, fireRani: 10,
     fireBeti: 10, fireFanatik: 10, fireSilsen: 10, fireSercin: 10, fireYildiz: 10, fireEjder: 10, fireGokkusagi: 10,
     // SES6: araç silahları; araca binince (audio.aracSesHazirla) ya da ilk çalışta yüklenir
-    atisSu: 10, atisIsik: 10, atisBalon: 10, atisPlazma: 10, atisKure: 10, atisYumruk: 10, yumrukVurus: 10, isinUv: 10, isinEmme: 10 };
+    atisSu: 10, atisIsik: 10, atisBalon: 10, atisPlazma: 10, atisKure: 10, atisYumruk: 10, yumrukVurus: 10, isinUv: 10, isinEmme: 10,
+    // ARS1: her aracın kendi rölanti/yürüyüş döngüsü (5 sn, kusursuz döngü) ve robotun "bip-bop" sesi; yalnız binilen aracınkiler yüklenir (aracSesHazirla(silah, tur))
+    aracRolantiTank: 1, aracYuruTank: 1, aracRolantiCip: 1, aracYuruCip: 1, aracRolantiVakum: 1, aracYuruVakum: 1, aracRolantiRobot: 1, aracYuruRobot: 1,
+    aracRolantiHover: 1, aracYuruHover: 1, aracRolantiMotor: 1, aracYuruMotor: 1, aracRolantiHeli: 1, aracYuruHeli: 1, aracRolantiZeplin: 1, aracYuruZeplin: 1,
+    aracRolantiJet: 1, aracYuruJet: 1, aracRolantiHali: 1, aracYuruHali: 1, robotSes: 4 };
   // SES5 (4 Aralık 2026): kullanıcı "altın toplama efektleri, vuruş efektleri çok garip sesler çıkıyor" dedi. Bu adların 10 sürümü
   // birbirinden çok farklı tınılı (zil, üçgen, ksilofon, eski oyun bipi, cızırtılı pof); torba rastgele karıştırınca tuhaf duyuluyor.
   // Ölçümle (araclar/ses_secim.py: spektral merkez, gürültü düzlüğü) tonal, orta perdeli, birbirine benzeyen sürümler seçildi;
@@ -1077,9 +1081,14 @@
   const ARAC_SILAH_SES = { top: "tankTop", su: "atisSu", isik: "atisIsik", balon: "atisBalon", plazma: "atisPlazma", kure: "atisKure",
     yumruk: "atisYumruk", uv: "isinUv", emme: "isinEmme" };
   audio.aracSilahSesAdi = (silah) => ARAC_SILAH_SES[silah] || "aracAtis";
-  audio.aracSesHazirla = function (silah) {
+  audio.aracSesHazirla = function (silah, tur) {
     const adlar = [audio.aracSilahSesAdi(silah)];
     if (silah === "yumruk") adlar.push("yumrukVurus");
+    if (tur && typeof tur === "string") { // ARS1: türün kendi döngüleri (ve robotun sesi)
+      const B = tur.charAt(0).toUpperCase() + tur.slice(1);
+      for (const ad of ["aracRolanti" + B, "aracYuru" + B]) if (SES_DOSYALARI.d[ad]) adlar.push(ad);
+      if (tur === "robot") adlar.push("robotSes");
+    }
     if (!audio.ctx) return Promise.resolve(false);
     return Promise.all(adlar.map((ad) => (SES_DOSYALARI.d[ad] ? silahYukle(ad) : tamYukle(ad)))).then(() => true); // tankTop genel kuyrukta: kalan sürümleri de
   };

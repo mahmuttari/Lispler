@@ -15,6 +15,12 @@
   'use strict';
 
   var SABITLER_SURUMU = 1;
+  var MERMI_DUVAR_MUAF = 48; // SRV-KOK: mermi doğduğu yerden bu kadar px yol almadan duvar/engel onu silmez
+  var KURT_UZAK = 900; // SRV-KOK: yolculuk hayaleti en yakın oyuncudan bu kadar px uzaksa sayaç artar
+  var KURT_SURE = 8; // SRV-KOK: sayaç bu kadar sn dolunca hayalet oyuncunun yakınına taşınır
+  var KURT_YAKIN_ALT = 260; // SRV-KOK
+  var KURT_YAKIN_UST = 360; // SRV-KOK
+  var KURT_PAY = 24; // SRV-KOK: boş yer yarıçapı / bölge kenar payı
 
   // ---- SABİTLER (tek yer; birim: px, sn) -------------------------------------------------------------------------------
   function varsayilanSabitler() {
@@ -535,7 +541,7 @@
       var gj = girdiler && girdiler[p.id];
       if (p.olu || !gj || !(gj.dugme & 1) || p.atesBekleme > 1e-9) continue;
       var a = (gj.aci & 0xffff) / 65536 * 2 * Math.PI;
-      d.mermiler.push({ id: kimlikAl(d), x: p.x, y: p.y, vx: Math.cos(a) * s.mermiHiz, vy: Math.sin(a) * s.mermiHiz, omur: s.mermiOmur, hasar: s.mermiHasar, sahip: p.id, yeni: true });
+      d.mermiler.push({ id: kimlikAl(d), x: p.x, y: p.y, vx: Math.cos(a) * s.mermiHiz, vy: Math.sin(a) * s.mermiHiz, omur: s.mermiOmur, hasar: s.mermiHasar, sahip: p.id, yeni: true, yol: 0 }); // SRV-KOK
       p.atesBekleme = s.atesBeklemeSn;
       p.atesTick = d.tick;
     }
@@ -544,9 +550,9 @@
     for (i = d.mermiler.length - 1; i >= 0; i--) {
       b = d.mermiler[i];
       if (b.yeni) b.yeni = false; // doğduğu karede ilerlemez (game.js:9190)
-      else { b.x += b.vx * dt; b.y += b.vy * dt; }
+      else { b.x += b.vx * dt; b.y += b.vy * dt; b.yol = (b.yol || 0) + Math.sqrt(b.vx * b.vx + b.vy * b.vy) * dt; } // SRV-KOK
       b.omur -= dt;
-      if (b.omur <= 0 || carpisir(d.engeller, b.x, b.y, s.mermiDuvarYaricap) || b.x < 0 || b.y < 0 || b.x > s.dunyaW || b.y > s.dunyaH) {
+      if (b.omur <= 0 || ((b.yol || 0) >= MERMI_DUVAR_MUAF && carpisir(d.engeller, b.x, b.y, s.mermiDuvarYaricap)) || b.x < 0 || b.y < 0 || b.x > s.dunyaW || b.y > s.dunyaH) {
         d.mermiler.splice(i, 1);
         continue;
       }
@@ -711,7 +717,7 @@
     d.mermiler.push({
       id: 0, x: p.x + dx, y: p.y + dy,
       vx: Math.cos(a) * hiz, vy: Math.sin(a) * hiz,
-      omur: omur, hasar: hasar, sahip: p.id, yeni: true
+      omur: omur, hasar: hasar, sahip: p.id, yeni: true, yol: 0 // SRV-KOK
     });
     return true;
   }
@@ -1130,6 +1136,7 @@
       if (!g.atici && g.dinamitci && hedefP) dmDinamitBirak(d, g, hedefP); // SRV12
     }
 
+    yolKurtar(d, dt); // SRV-KOK
     bsAdim(d, dt); // SRV15
     bsIsabet(d, dt); // SRV15
     var dms = d.dmermiler; // SRV10
@@ -1185,11 +1192,13 @@
         if (n < 1) n = 1;
         var adimX = b.vx * dt / n;
         var adimY = b.vy * dt / n;
+        var adimL = hiz * dt / n; // SRV-KOK
         var sil = false;
         for (var k = 0; k < n; k++) {
           b.x += adimX;
           b.y += adimY;
-          if (izgaraDolu(d.izgara, b.x, b.y, 4)) { sil = true; break; }
+          b.yol = (b.yol || 0) + adimL; // SRV-KOK
+          if (b.yol >= MERMI_DUVAR_MUAF && izgaraDolu(d.izgara, b.x, b.y, 4)) { sil = true; break; } // SRV-KOK
           var vurulan = -1;
           for (var hi = hs.length - 1; hi >= 0; hi--) {
             var gg = hs[hi];
@@ -1218,7 +1227,7 @@
       b.omur -= dt;
       if (b.omur <= 0) { ms.splice(i, 1); continue; }
       if (b.yeni === false && i < ms.length && ms[i] === b) {
-        if (izgaraDolu(d.izgara, b.x, b.y, 4)) { ms.splice(i, 1); continue; }
+        if ((b.yol || 0) >= MERMI_DUVAR_MUAF && izgaraDolu(d.izgara, b.x, b.y, 4)) { ms.splice(i, 1); continue; } // SRV-KOK
         var v2 = -1;
         for (var hj = hs.length - 1; hj >= 0; hj--) {
           var g2 = hs[hj];
@@ -1538,6 +1547,46 @@
     d.yolKirli = true; // SRV13
     d.dogumSayac = aralik; // SRV13
   } // SRV13
+  // SRV-KOK: yolculukta uzak/ulaşılamaz kalan bölge hayaletini en yakın oyuncunun yakınına (kendi bölgesi içine) taşır
+  function yolKurtar(d, dt) { // SRV-KOK
+    if (!d.yolKip || !d.yolc || !d.izgara || !d.yol) return; // SRV-KOK
+    var s = d.s, gs = d.hayaletler, hs = hedefler(d), i, j, g, p, z, zone, en, enP, dx, dy, dd, x0, x1, aci, R, ux, uy, x, y, bs, yk; // SRV-KOK
+    if (!hs.length) return; // SRV-KOK: uygun oyuncu yok, dokunma
+    yk = hy.SABIT.KENAR + KURT_PAY; // SRV-KOK
+    for (i = 0; i < gs.length; i++) { // SRV-KOK
+      g = gs[i]; // SRV-KOK
+      if (g.isBoss || g.minyon || g.cikis > 0) continue; // SRV-KOK
+      z = g.bolge | 0; // SRV-KOK
+      if (z < 1 || z > 6) continue; // SRV-KOK
+      en = Infinity; enP = null; // SRV-KOK
+      for (j = 0; j < hs.length; j++) { // SRV-KOK
+        p = hs[j]; // SRV-KOK
+        dx = p.x - g.x; dy = p.y - g.y; dd = dx * dx + dy * dy; // SRV-KOK
+        if (dd < en) { en = dd; enP = p; } // SRV-KOK
+      } // SRV-KOK
+      if (en > KURT_UZAK * KURT_UZAK || izgaraDolu(d.izgara, g.x, g.y, d.yol.maske)) g._kurtSay = (g._kurtSay || 0) + dt; // SRV-KOK
+      else { g._kurtSay = 0; continue; } // SRV-KOK
+      if (g._kurtSay < KURT_SURE - 1e-6) continue; // SRV-KOK
+      zone = d.yolc.bolgeler ? d.yolc.bolgeler[z - 1] : null; // SRV-KOK
+      if (!zone) continue; // SRV-KOK
+      x0 = typeof zone.zx0 === 'number' ? zone.zx0 : zone.dx0; // SRV-KOK
+      x1 = typeof zone.zx1 === 'number' ? zone.zx1 : zone.dx1; // SRV-KOK
+      if (!(x1 > x0) || enP.x + KURT_YAKIN_UST < x0 || enP.x - KURT_YAKIN_UST > x1) continue; // SRV-KOK: bölgeye yakın uygun oyuncu yok
+      aci = d.r.sonraki() * 2 * Math.PI; // SRV-KOK
+      R = KURT_YAKIN_ALT + d.r.sonraki() * (KURT_YAKIN_UST - KURT_YAKIN_ALT); // SRV-KOK
+      ux = Math.cos(aci) * R; uy = Math.sin(aci) * R; // SRV-KOK
+      x = enP.x + ux; y = enP.y + uy; // SRV-KOK
+      if (x < x0 + KURT_PAY || x > x1 - KURT_PAY) x = enP.x - ux; // SRV-KOK: yansıt (uzaklık aynı kalır)
+      if (x < x0 + KURT_PAY) x = x0 + KURT_PAY; else if (x > x1 - KURT_PAY) x = x1 - KURT_PAY; // SRV-KOK
+      if (y < yk || y > s.dunyaH - yk) y = enP.y - uy; // SRV-KOK
+      bs = hy.bosYer(d.yol, x, y, KURT_PAY, d.r); // SRV-KOK
+      g.x = bs.x; g.y = bs.y; // SRV-KOK
+      g.cikis = s.yolCikisSure; // SRV-KOK: görünür çıkış
+      g._suzul = null; // SRV-KOK
+      g._kurtSay = 0; // SRV-KOK
+      d.yolKirli = true; // SRV-KOK
+    } // SRV-KOK
+  } // SRV-KOK
   function dondur(d, kimlik, sureSn) { // SRV14
     var s = d.s, gs = d.hayaletler, i, g, n = 0, sure; // SRV14
     if (!(sureSn > 0)) return 0; // SRV14
@@ -2250,6 +2299,7 @@
     bossCanHesapla: bossCanHesapla, bossBul: bossBul, bossDurum: bossDurum, bossHasarSinirla: bossHasarSinirla, bossOlum: bossOlum, // SRV15
     bossDog: bossDog, minyonDog: minyonDog, // SRV15
     bossEvreAdim: bossEvreAdim, bossMinyonAdim: bossMinyonAdim, bossAtis: bossAtis, bsMermi: bsMermi, // SRV15
+    yolKurtar: yolKurtar, // SRV-KOK
     canAyarla: canAyarla, oyuncuVur: oyuncuVur, // SRV16
     bsUyariSure: bsUyariSure, bsBoyut: bsBoyut, bsAralik: bsAralik, bsEkle: bsEkle, bsKur: bsKur, bossKalkanKarar: bossKalkanKarar, bsListe: bsListe, // SRV16
     bsAtesle: bsAtesle, // SRV16

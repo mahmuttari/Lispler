@@ -1,7 +1,7 @@
 // CIM1: ülkeye özgü saklanma çimi.
 // (1) cim_istem_uret.py çalışır: 9 pafta, 51 ülke, her ülke bir kez, sıra kutlama_istem_uret.py SAHNE ile aynı.
 // (2) cim_kes.py: sınama içinde Pillow'la çizilen sahte 1536x1024 pafta (geçici klasör; www'ye yazılmaz) → 6 webp, köşeler saydam,
-//     koyu çizginin içindeki beyaz kalır, en uzun kenar 256 px.
+//     koyu çizginin içindeki küçük beyaz parıltı kalır, yapraklar arasındaki kapalı beyaz cep (>= 25 px) saydam olur, en uzun kenar 256 px.
 // (3) Oyunda: Dünya Turu TR'de sahte cim-TR resmiyle çalı yerine çim; içerideyken silüet tuvali ve ön yapraklar, gözler yok;
 //     dışarıdayken normal; resim yokken eski çalı ve gözler; sayfa hatası yok.
 // Çalıştırma: node test/cim1.test.mjs (PYTHON ortam değişkeniyle python komutu seçilebilir)
@@ -51,7 +51,8 @@ const PAFTA_PY = [
   '        k = (x0 + 70, y0 + 110, x0 + H - 70, y0 + H - 40)',
   '        d.ellipse(k, fill=(70, 150, 60), outline=(26, 16, 48), width=5)',
   '        cx, cy = (k[0] + k[2]) // 2, (k[1] + k[3]) // 2',
-  '        d.ellipse((cx - 24, cy - 24, cx + 24, cy + 24), fill=(255, 255, 255))',
+  '        d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=(255, 255, 255))',
+  '        d.ellipse((cx - 14, cy - 74, cx + 14, cy - 46), fill=(255, 255, 255))',
   'im.save(sys.argv[1])',
 ].join('\n');
 const OKU_PY = [
@@ -62,7 +63,7 @@ const OKU_PY = [
   '    im = Image.open(sys.argv[1] + "/cim-" + u + ".webp").convert("RGBA")',
   '    w, h = im.size',
   '    a = im.getchannel("A")',
-  '    out[u] = {"w": w, "h": h, "kose": [a.getpixel((0, 0)), a.getpixel((w - 1, 0)), a.getpixel((0, h - 1)), a.getpixel((w - 1, h - 1))], "orta": a.getpixel((w // 2, h // 2))}',
+  '    out[u] = {"w": w, "h": h, "kose": [a.getpixel((0, 0)), a.getpixel((w - 1, 0)), a.getpixel((0, h - 1)), a.getpixel((w - 1, h - 1))], "orta": a.getpixel((w // 2, h // 2)), "cep": a.getpixel((w // 2, h // 2 - round(60 * (w - 4) / 313)))}',
   'print(json.dumps(out))',
 ].join('\n');
 const ULKELER = ['TR', 'UA', 'PL', 'DE', 'GB', 'FR'];
@@ -81,14 +82,16 @@ const hepsi = ULKELER.every((u) => bilgi[u]);
 sonuc.push(['en uzun kenar 256 px', hepsi && ULKELER.every((u) => Math.max(bilgi[u].w, bilgi[u].h) === 256)]);
 sonuc.push(['köşe pikselleri saydam', hepsi && ULKELER.every((u) => bilgi[u].kose.every((a) => a <= 8))]);
 sonuc.push(['çizginin içindeki beyaz saydam yapılmadı', hepsi && ULKELER.every((u) => bilgi[u].orta >= 240)]);
+sonuc.push(['yaprak arasındaki kapalı beyaz cep saydam', hepsi && ULKELER.every((u) => bilgi[u].cep <= 8)]);
 const listeSonra = fs.existsSync(listeYol) ? fs.readFileSync(listeYol, 'utf8') : null;
 const wwwSonra = fs.existsSync(wwwTR) ? fs.statSync(wwwTR).mtimeMs : null;
 sonuc.push(['www ve liste.js değişmedi', listeOnce === listeSonra && wwwOnce === wwwSonra]);
 fs.rmSync(gecici, { recursive: true, force: true });
 
 // ---- (3) oyun ----
-const PW = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
-const { chromium } = await import(pathToFileURL(PW).href);
+let chromium;
+try { ({ chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright')); }
+catch (_) { ({ chromium } = await import(pathToFileURL('/opt/node22/lib/node_modules/playwright/index.mjs').href)); }
 const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.m4a': 'audio/mp4', '.webp': 'image/webp' };
 const sunucu = http.createServer((q, r) => {
   const f = path.join(WWW, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
@@ -96,7 +99,8 @@ const sunucu = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': TUR[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0);
 const adres = `http://127.0.0.1:${sunucu.address().port}/index.html`;
-const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
+const CR = process.env.CHROMIUM || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
+const b = await chromium.launch(CR ? { executablePath: CR } : {});
 try {
   const p = await b.newPage({ viewport: { width: 844, height: 390 } });
   p.on('pageerror', (e) => hatalar.push(e.message));
@@ -106,6 +110,11 @@ try {
   await p.waitForFunction(() => typeof startGame === 'function' && typeof caliSiluetMi === 'function' && typeof caliOnCiz === 'function' && typeof ulkeSirada === 'function');
   const ilk = await p.evaluate(() => {
     online.mode = null;
+    // depodaki gerçek cim-TR (liste/gorsel) sınamayı etkilemesin: resim yalnız sınamanın verdiği paketten gelir
+    try { if (typeof GORSEL_LISTESI === 'object' && GORSEL_LISTESI) delete GORSEL_LISTESI['cim-TR']; } catch (_) {}
+    const eskiGorsel = window.gorsel;
+    if (typeof eskiGorsel === 'function') window.gorsel = function (k, ...a) { return /^cim-/.test(String(k)) ? null : eskiGorsel.call(this, k, ...a); };
+    CIM.resimler = {};
     let sira = 1;
     for (let i = 1; i <= ULKE_SAYISI; i++) if (ulkeSirada(i).kod === 'TR') { sira = i; break; }
     startGame({ tur: true, ulke: sira });
@@ -128,10 +137,11 @@ try {
   sonuc.push([`resim yokken eski çalı ve gözler (${JSON.stringify(ilk.olc)})`, ilk.olc.yedek > 0 && ilk.olc.cim === 0 && ilk.olc.siluet === 0 && ilk.olc.goz > 0]);
   await p.evaluate(() => {
     const cv = document.createElement('canvas'); cv.width = 120; cv.height = 128;
-    const c = cv.getContext('2d'); c.fillStyle = '#3f9a3a'; c.strokeStyle = '#1a1030'; c.lineWidth = 3;
+    const c = cv.getContext('2d'); c.fillStyle = '#3f9a3a'; c.strokeStyle = '#14532d'; c.lineWidth = 3;
     c.beginPath(); c.ellipse(60, 70, 52, 54, 0, 0, Math.PI * 2); c.fill(); c.stroke();
     window.GORSEL_PAKET = window.GORSEL_PAKET || {};
     window.GORSEL_PAKET['cim-TR'] = cv.toDataURL('image/png');
+    CIM.resimler = {};
     cimResmi();
   });
   await p.waitForFunction(() => !!cimResmi(), null, { timeout: 5000 });
@@ -149,9 +159,100 @@ try {
   sonuc.push(['silüet yolunda gözler çizilmez', ic.a.goz === 0 && ic.b.goz === 0]);
   sonuc.push([`silüet tuvali yeniden kullanılır (kurulum ${ic.b.kurulum})`, ic.tuval && ic.b.kurulum === 1]);
   sonuc.push(['saklanmadan çimin içindeyken de silüet', ic.icerde.siluet >= 1 && ic.icerde.on >= 1]);
+  // Çizim sırası ve piksel sınaması: avcı sabit bir dikdörtgenle çizilir (ayak y+14), ışık halkası kapalı
+  const pk = await p.evaluate(() => {
+    const P = game.player, c = game.calilar[0];
+    P.x = c.x; P.y = c.y + 4; P.gizli = false; P.invuln = 0; P.invisibleUntil = 0;
+    const eskiCiz = window.drawCharacter, eskiIsik = window.isikHalkasiCiz;
+    window.drawCharacter = function (cx, ck, ci, x, y) { cx.save(); cx.fillStyle = '#e11d48'; cx.fillRect(x - 15, y - 56, 30, 70); cx.restore(); };
+    window.isikHalkasiCiz = null;
+    CIM.iz.length = 0;
+    try { __olc(); } finally { window.drawCharacter = eskiCiz; window.isikHalkasiCiz = eskiIsik; }
+    const iz = CIM.iz.slice();
+    const ctx = game.ctx, m = ctx.getTransform(), cam = game.camera;
+    const ek = (wx, wy) => [Math.round(m.a * (wx - cam.x) + m.e), Math.round(m.d * (wy - cam.y) + m.f)];
+    const oran = (x0, y0, x1, y1, f) => {
+      const [a, b0] = ek(x0, y0), [a1, b1] = ek(x1, y1);
+      const v = ctx.getImageData(a, b0, Math.max(1, a1 - a), Math.max(1, b1 - b0)).data;
+      let n = 0, t = 0;
+      for (let i = 0; i < v.length; i += 4) { t++; if (f(v[i], v[i + 1], v[i + 2])) n++; }
+      return t ? n / t : 0;
+    };
+    const H = CIM.boy, ayak = c.y + CIM.ayak, ust = ayak - H;
+    const koyu = (r, g, b) => r < 80 && g < 90 && b < 110 && r + g + b < 220;
+    const yesil = (r, g, b) => (g > r + 25 && g > b + 25) || (r > 150 && g > 150 && b < 110);
+    return {
+      iz,
+      siluet: oran(c.x - 8, ust + H * 0.35, c.x + 8, ust + H * 0.5, koyu),
+      on: oran(c.x - 8, ayak - H * CIM.onAlt + 4, c.x + 8, ayak - 4, yesil),
+    };
+  });
+  const ia = pk.iz.indexOf('arka'), is = pk.iz.indexOf('siluet'), io = pk.iz.lastIndexOf('on');
+  sonuc.push([`çizim sırası arka → silüet → ön (${pk.iz.join(',')})`, ia >= 0 && ia < is && is < io && pk.iz.filter((s) => s === 'arka').length === 1]);
+  sonuc.push([`çimin üst yarısında silüet görünür (oran ${pk.siluet.toFixed(2)})`, pk.siluet > 0.05]);
+  sonuc.push([`alt %40 bantta silüetin önünde ot (oran ${pk.on.toFixed(2)})`, pk.on > 0.05]);
+  // GERÇEK avcı çizimiyle (drawCharacter değiştirilmeden) piksel sınaması; önce avcı çizimi (3D ya da durağan kare) hazır olsun
+  const cizimHazir = await p.waitForFunction(() => {
+    const P = game.player, cv = document.createElement('canvas'); cv.width = 160; cv.height = 175;
+    const c = cv.getContext('2d');
+    try { drawCharacter(c, P.charKey, P.costumeIdx, 80, 115, 70, 0, 0, 0, 0, '', false, 0, 'ben', null, false, true); } catch (_) { return false; }
+    const v = c.getImageData(0, 0, 160, 175).data; let n = 0;
+    for (let i = 3; i < v.length; i += 4) if (v[i] > 128) n++;
+    return n > 200;
+  }, null, { timeout: 30000, polling: 250 }).then(() => true, () => false);
+  sonuc.push(['gerçek avcı çizimi hazır', cizimHazir]);
+  // Ölçüm SAHNE TUVALİNİN ekran piksellerinden (ara silüet tuvalinden değil): çim kutusunun üst yarısı kamera ile ekrana çevrilir
+  const gercek = await p.evaluate(() => {
+    const P = game.player, c = game.calilar[0], ctx = game.ctx, cam = game.camera;
+    const eskiIsik = window.isikHalkasiCiz; window.isikHalkasiCiz = null;
+    const im = cimResmi();
+    const iw = im.naturalWidth || im.width || 1, ih = im.naturalHeight || im.height || 1;
+    let H = CIM.boy, W = H * iw / ih;
+    if (W > CALI.r * 3.4) { H *= CALI.r * 3.4 / W; W = CALI.r * 3.4; }
+    const ust = c.y + CIM.ayak - H;
+    // koyu mor-siyah silüet (#1a1030, altında mor parıltı): mavi yeşilden baskın, parlaklık düşük; çimin koyu yeşil çizgisi sayılmaz
+    const koyu = (r, g, b) => r + g + b < 220 && b > g && r < 90;
+    const doluluk = () => {
+      const t = CIM.tuval, tc = CIM.tuvalCtx;
+      if (!t || !tc) return 0;
+      const v = tc.getImageData(0, 0, t.width, t.height).data; let n = 0;
+      for (let i = 3; i < v.length; i += 4) if (v[i] > 100) n++;
+      return n / (v.length / 4);
+    };
+    const olc = () => {
+      __olc();
+      const m = ctx.getTransform();
+      const ek = (wx, wy) => [Math.round(m.a * (wx - cam.x) + m.e), Math.round(m.d * (wy - cam.y) + m.f)];
+      // avcının gövdesinin düştüğü yer: çim kutusunun orta-üst kısmı (yatayda ortadaki %40, dikeyde %30-%55)
+      const [a, b0] = ek(c.x - W * 0.2, ust + H * 0.3), [a1, b1] = ek(c.x + W * 0.2, ust + H * 0.55);
+      const v = ctx.getImageData(a, b0, Math.max(1, a1 - a), Math.max(1, b1 - b0)).data;
+      let n = 0, t = 0;
+      for (let i = 0; i < v.length; i += 4) { t++; if (koyu(v[i], v[i + 1], v[i + 2])) n++; }
+      return t ? n / t : 0;
+    };
+    const sahne = () => {
+      P.x = c.x; P.y = c.y - 10; P.gizli = true; P.gizliCali = c; P.gizliSure = 1; P.invuln = 0; P.invisibleUntil = 0;
+      const ic = olc(), siluet = CIM.siluetSay, goz = window.__goz, tuval = doluluk();
+      P.gizli = false; P.x = c.x + 160; P.y = c.y;
+      const dis = olc();
+      return { ic, dis, siluet, goz, tuval };
+    };
+    const eskiKat = COZ.kat;
+    try {
+      const tam = sahne();
+      COZ.kat = 0.75; resizeCanvas(); // düşük çözünürlük katı (cihazdaki çözünürlük koruması)
+      const dusuk = sahne();
+      return { tam, dusuk };
+    } finally { COZ.kat = eskiKat; resizeCanvas(); window.isikHalkasiCiz = eskiIsik; }
+  });
+  for (const [ad, g] of [['tam çözünürlük', gercek.tam], ['çözünürlük katı 0,75', gercek.dusuk]]) {
+    sonuc.push([`gerçek drawCharacter (${ad}): ara silüet tuvali dolu (oran ${g.tuval.toFixed(3)})`, g.tuval > 0.02]);
+    sonuc.push([`gerçek drawCharacter (${ad}): gizliyken çimin orta-üst kısmında koyu silüet (ekran, gizli ${g.ic.toFixed(3)} − dışarıda ${g.dis.toFixed(3)})`, g.ic - g.dis > 0.1 && g.siluet >= 1 && g.goz === 0]);
+    sonuc.push([`gerçek drawCharacter (${ad}): avcı dışarıdayken aynı bölgede silüet yok (oran ${g.dis.toFixed(3)})`, g.dis < 0.05]);
+  }
   const yok = await p.evaluate(() => {
     delete window.GORSEL_PAKET['cim-TR']; CIM.resimler = {};
-    const P = game.player; P.gizli = true;
+    const P = game.player, c = game.calilar[0]; P.x = c.x; P.y = c.y; P.gizli = true; P.gizliCali = c; P.gizliSure = 1;
     return { im: !!cimResmi(), olc: __olc() };
   });
   sonuc.push([`resim kalkınca yine eski çalı yolu (${JSON.stringify(yok.olc)})`, !yok.im && yok.olc.yedek > 0 && yok.olc.cim === 0 && yok.olc.siluet === 0 && yok.olc.goz > 0]);

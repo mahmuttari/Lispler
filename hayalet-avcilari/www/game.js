@@ -11707,7 +11707,7 @@ function render() {
       const yuk = typeof kopruYukselti === "function" ? kopruYukselti(rp.x, rp.y) : 0; // KPR1: köprü kemeri (çizim)
       const siluet = !rp.dead && typeof caliSiluetMi === "function" && caliSiluetMi(rp); // CIM1: çimde silüet
       if (siluet) {
-        caliSiluetCiz(ctx, rp.x, rp.y, (c) => drawCharacter(c, rp.charKey || "kinkin", rp.costumeIdx || 0, rp.x, rp.y, 70, rp.facing || 0, rp.yurume || 0, 0, 0, rp.gun || "", !!rp.bakisSol, typeof rp.aci3d === "number" ? rp.aci3d : null, uid, null, sira >= 3, true));
+        caliSiluetCiz(ctx, rp.x, rp.y, (c) => drawCharacter(c, rp.charKey || "kinkin", rp.costumeIdx || 0, rp.x, rp.y, 70, rp.facing || 0, rp.yurume || 0, 0, 0, "", !!rp.bakisSol, typeof rp.aci3d === "number" ? rp.aci3d : null, uid, null, sira >= 3, true)); // silahsız
         if (rp.gizli) return;
       } else if (rp.gizli && !rp.dead) { caliGozleri(ctx, rp.x, rp.y, performance.now() / 1000); return; } // çalıda saklanıyor
       const cizimAni = performance.now();
@@ -11795,7 +11795,7 @@ function render() {
   const _cosEfs = !game.player.dead && (COSTUMES[game.player.charKey] || [])[game.player.costumeIdx];
   if (_cosEfs && _cosEfs.efsane) efsaneAuraCiz(ctx, game.player.x, game.player.y, performance.now());
   if ((game.evPerde || (game._aracIci && !(typeof aracOyuncuGorunur === "function" && aracOyuncuGorunur()))) && !game.player.dead) { /* EV: içeride arıyor; ARC1: tankın içinde. Oyuncu çizilmez */ }
-  else if (typeof caliSiluetMi === "function" && caliSiluetMi(game.player)) caliSiluetCiz(ctx, game.player.x, game.player.y, (c) => oyuncuCiz(c, game.player.charKey, game.player.costumeIdx, game.player.x, game.player.y, 70, game.player.facing, game.player.walkTimer || 0, 0, 0, game.player.gun, !!game.player.bakisSol, game.player.aci3d, "ben", null, false, true)); // CIM1: çimde silüet
+  else if (typeof caliSiluetMi === "function" && caliSiluetMi(game.player)) caliSiluetCiz(ctx, game.player.x, game.player.y, (c) => oyuncuCiz(c, game.player.charKey, game.player.costumeIdx, game.player.x, game.player.y, 70, game.player.facing, game.player.walkTimer || 0, 0, 0, "", !!game.player.bakisSol, game.player.aci3d, "ben", null, false, true)); // CIM1: çimde silüet (normal çizim, silahsız)
   else if (game.player.gizli && !game.player.dead) gizliCiz(ctx); // çalıda yalnız gözler (cali.js)
   else if (!blink) {
     const isInvisible = (game.player.invisibleUntil || 0) > performance.now();

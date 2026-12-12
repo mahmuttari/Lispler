@@ -10,7 +10,9 @@
    - Çevrimiçi: saklanma oda kaydına yazılır (players/$uid/gz); kurucunun hayaletleri saklananı kovalamaz, ötekiler onu
      çalıda göz olarak görür.
    - CIM1: Dünya Turu'nda ülkenin "cim-<KOD>" resmi yüklüyse çalı yerine o çim çizilir; içindeki avcı koyu silüet olarak
-     otların arasında görünür (arkada resmin tamamı, önde alt %45'i), gözler gösterilmez. Resim yoksa çalı ve gözler eskisi gibi.
+     otların arasında görünür (arkada resmin tamamı, sonra silüet, önde yalnız alt %40'ı), gözler gösterilmez. Çimin alt kenarı
+     (ayak çizgisi) çim merkezinin CIM.ayak px altında, yüksekliği CIM.boy; silüetin ayakları bu çizgiye oturacak biçimde dikeyde kaydırılır
+     (avcı ≈ 62 px, çim 78 px: gövdenin üstü otların arasında, altı ön yaprakların arkasında), çizginin altı çizilmez. Resim yoksa çalı ve gözler eskisi gibi.
    Sınama: test/cali.test.mjs, test/cim1.test.mjs.
    ============================================================ */
 
@@ -24,8 +26,10 @@ const CALI = {
 
 // CIM1: çim resimleri, tek silüet tuvali ve sayaçlar (sınama okur)
 const CIM = {
-  resimler: {}, tuval: null, tuvalCtx: null, tuvalKurulum: 0, zaman: 0, onAlt: 0.45, isaret: [],
-  tw: 160, th: 175, ox: 80, oy: 115, // silüet tuvali (dünya birimi) ve avcının ayak noktası
+  resimler: {}, tuval: null, tuvalCtx: null, tuvalKurulum: 0, zaman: 0, onAlt: 0.4, isaret: [], iz: [],
+  boy: 78, ayak: 18, // çim yüksekliği (≈ avcı boyunun 1,25 katı; size 70 avcı ekranda ≈ 62 px) ve ayak çizgisinin (resmin alt kenarı) çim merkezine uzaklığı
+  renk: "rgba(26,16,48,0.8)", parilti: "#7c6bd6", // silüet ve 1 px kenar parıltısı (alfa 0,5)
+  tw: 170, th: 210, // silüet tuvali (dünya birimi; ≥ 160×200): avcı yatayda ortada, ayak noktası yüksekliğin %80'inde
   cimSay: 0, yedekSay: 0, siluetSay: 0, onSay: 0,
 };
 
@@ -88,9 +92,9 @@ function caliCiz(ctx, c, zaman, sallanma) {
   const yapraklar = [[0, 0, 1], [-22, 8, 0.7], [22, 8, 0.7], [-14, -14, 0.72], [16, -12, 0.7], [0, 16, 0.75], [-26, -4, 0.55], [27, -2, 0.55]];
   ctx.save();
   ctx.translate(c.x, c.y);
-  ctx.fillStyle = "rgba(0,0,0,0.25)";
-  ctx.beginPath(); ctx.ellipse(0, 22, CALI.r, CALI.r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
   const cim = cimResmi(); // CIM1: ülkenin çimi varsa çalının yerine
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.beginPath(); ctx.ellipse(0, cim ? CIM.ayak : 22, CALI.r * (cim ? 0.8 : 1), CALI.r * (cim ? 0.2 : 0.35), 0, 0, Math.PI * 2); ctx.fill();
   if (cim) { CIM.zaman = zaman; c._sal = sallanma; ctx.restore(); cimCiz(ctx, c, cim, false); return; }
   CIM.yedekSay++;
   if (typeof gorsel === "function" && gorsel("cali")) {
@@ -135,22 +139,31 @@ function cimResmi() {
   return r.hazir ? r.im : null;
 }
 
-// Çim resmi: tabanı çalının tabanında, rüzgârda sallanır. on: yalnız alt %45 (ön yapraklar; kaynak kırpmasıyla aynı yere)
+// CIM1: çizim sırası izi (sınama okur): "arka" tam resim, "siluet", "on" ön yapraklar
+function cimIz(s) {
+  if (CIM.iz.length >= 64) CIM.iz.length = 0;
+  CIM.iz.push(s);
+}
+
+// Çim resmi: alt kenarı (ayak çizgisi) çim merkezinin CIM.ayak px altında, yüksekliği CIM.boy (en/boy korunur), tabanından
+// rüzgârda sallanır. on: yalnız alt CIM.onAlt bandı (ön yapraklar; kaynak kırpmasıyla aynı yere, tam resim yeniden çizilmez)
 function cimCiz(ctx, c, im, on) {
   const iw = im.naturalWidth || im.width || 1, ih = im.naturalHeight || im.height || 1;
-  let w = CALI.r * 2.4, h = w * ih / iw;
-  const hEnCok = CALI.r * 2.8;
-  if (h > hEnCok) { w *= hEnCok / h; h = hEnCok; }
+  let h = CIM.boy, w = h * iw / ih;
+  const wEnCok = CALI.r * 3.4;
+  if (w > wEnCok) { h *= wEnCok / w; w = wEnCok; }
   ctx.save();
-  ctx.translate(c.x, c.y + 26);
+  ctx.translate(c.x, c.y + CIM.ayak);
   ctx.rotate(Math.sin(CIM.zaman * 2 + c.tohum) * 0.025 * (1 + (c._sal || 0) * 3));
   if (on) {
     const sy = ih * (1 - CIM.onAlt);
     ctx.drawImage(im, 0, sy, iw, ih - sy, -w / 2, -h * CIM.onAlt, w, h * CIM.onAlt);
     CIM.onSay++;
+    cimIz("on");
   } else {
     ctx.drawImage(im, -w / 2, -h, w, h);
     CIM.cimSay++;
+    cimIz("arka");
   }
   ctx.restore();
 }
@@ -163,10 +176,37 @@ function caliSiluetMi(p) {
   return null;
 }
 
-// Avcının normal çizimi (ciz) tek, yeniden kullanılan tuvale yapılır, source-in ile koyu mor-siyaha boyanıp basılır
+// (x, y)'ye en yakın çim/çalı (CALI.r içinde)
+function caliYakin(x, y) {
+  let en = null, d = CALI.r;
+  for (const c of calilarHazir()) { const e = Math.hypot(c.x - x, c.y - y); if (e <= d) { d = e; en = c; } }
+  return en;
+}
+
+const CIM_KAYMA = [[1, 0], [-1, 0], [0, 1], [0, -1]]; // 1 px kenar parıltısı
+
+// (x, y)'de çizilen avcının ayaklarının oyuncu noktasına uzaklığı (game.js ayakY, size 70); oyuncu bulunamazsa ≈ kutu altı (46 × 0,7)
+function cimAyakPay(x, y) {
+  let q = game.player && game.player.x === x && game.player.y === y ? game.player : null;
+  if (!q && typeof online !== "undefined" && online.mode && online.remotePlayers) {
+    for (const k in online.remotePlayers) { const r = online.remotePlayers[k]; if (r && r.x === x && r.y === y) { q = r; break; } }
+  }
+  let a = NaN;
+  try { if (q && typeof ayakY === "function") a = ayakY(q.charKey || "kinkin", q.costumeIdx || 0, 0.7); } catch (_) { a = NaN; }
+  return Number.isFinite(a) && a > 5 && a < 80 ? a : 32;
+}
+
+// Avcının normal çizimi (ciz) tek, yeniden kullanılan tuvale yapılır; source-in ile önce açık mora boyanıp 4 yöne 1 px kaydırılarak
+// (alfa 0,5) parıltı, sonra koyu mor-siyaha (#1a1030, alfa 0,8) boyanıp üstüne basılır. Çimin ayak çizgisinin altı çizilmez.
+// Ara tuvalin ölçeği ana ctx'in gerçek dönüşümünden okunur (cihaz piksel oranı × çözünürlük katı × görüş ölçeği); avcı tuvalin
+// yerel orijinine (dünya (x, y) → tuvalde (w/2, h·0,8)) çizilir, sonra ana ctx'e (x − w/2, y − h·0,8) noktasından basılır.
 function caliSiluetCiz(ctx, x, y, ciz) {
-  const k = Math.min(window.devicePixelRatio || 1, 2) * (game.viewScale || 1);
-  const gw = Math.ceil(CIM.tw * k), gh = Math.ceil(CIM.th * k);
+  const w = CIM.tw, h = CIM.th, ox = w / 2, oy = h * 0.8;
+  let k = 0;
+  try { const m = ctx.getTransform(); k = Math.hypot(m.a, m.b); } catch (_) { k = 0; }
+  if (!(k > 0) || !Number.isFinite(k)) k = Math.min(window.devicePixelRatio || 1, 2) * (game.viewScale || 1);
+  k = Math.min(k, 4);
+  const gw = Math.max(1, Math.ceil(w * k)), gh = Math.max(1, Math.ceil(h * k));
   if (!CIM.tuval) { CIM.tuval = document.createElement("canvas"); CIM.tuvalKurulum++; }
   const tv = CIM.tuval;
   if (tv.width !== gw || tv.height !== gh) { tv.width = gw; tv.height = gh; CIM.tuvalCtx = null; }
@@ -175,16 +215,36 @@ function caliSiluetCiz(ctx, x, y, ciz) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
   c.clearRect(0, 0, gw, gh);
-  c.setTransform(k, 0, 0, k, (CIM.ox - x) * k, (CIM.oy - y) * k);
-  try { ciz(c); } catch (e) { console.error("cim siluet", e); }
+  c.setTransform(k, 0, 0, k, 0, 0);
+  c.translate(-x + ox, -y + oy); // avcı tuvalin yerel orijinine
+  c.save();
+  try { ciz(c); } catch (e) { console.error("cim siluet", e); } finally { c.restore(); }
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalAlpha = 1;
-  c.globalCompositeOperation = "source-in";
-  c.fillStyle = "rgba(26,16,48,0.85)";
-  c.fillRect(0, 0, gw, gh);
   c.globalCompositeOperation = "source-over";
-  ctx.drawImage(tv, 0, 0, gw, gh, x - CIM.ox, y - CIM.oy, CIM.tw, CIM.th);
+  const cali = caliYakin(x, y);
+  // Avcının ayakları (y + ayakY) çimin ayak çizgisine oturur. Kaydırılmadan çizilen silüetin çoğu ayak çizgisinin altında ve ön
+  // yaprakların arkasında kalıyordu (avcı çimden kısa, ayakları oyuncu noktasının ≈ 32 px altında): ekranda yalnız baş tepesi görünürdü
+  const kay = cali ? cali.y + CIM.ayak - (y + cimAyakPay(x, y)) : 0;
+  const X = x - ox, Y = y - oy + kay;
+  const ayakCizgisi = cali ? cali.y + CIM.ayak : Y + h; // yalnız bu çizginin ALTI kırpılır (dikey eksen)
+  const dh = Math.max(0, Math.min(h, ayakCizgisi - Y));
+  const sh = Math.min(gh, gh * dh / h);
+  if (sh >= 1) {
+    c.globalCompositeOperation = "source-in";
+    c.fillStyle = CIM.parilti;
+    c.fillRect(0, 0, gw, gh);
+    ctx.save();
+    ctx.globalAlpha *= 0.5;
+    for (const [kx, ky] of CIM_KAYMA) ctx.drawImage(tv, 0, 0, gw, sh, X + kx, Y + ky, w, dh);
+    ctx.restore();
+    c.fillStyle = CIM.renk;
+    c.fillRect(0, 0, gw, gh);
+    ctx.drawImage(tv, 0, 0, gw, sh, X, Y, w, dh);
+  }
+  c.globalCompositeOperation = "source-over";
   CIM.siluetSay++;
+  cimIz("siluet");
 }
 
 // render() oyuncu çiziminden hemen sonra çağırır: silüetli oyuncunun bulunduğu çimin ön yaprakları önde; saklanma halkası
@@ -198,7 +258,7 @@ function caliOnCiz(ctx) {
   if (typeof online !== "undefined" && online.mode && online.remotePlayers) for (const k in online.remotePlayers) ekle(online.remotePlayers[k]);
   for (const c of L) cimCiz(ctx, c, im, true);
   const p = game.player;
-  if (p && p.gizli && caliSiluetMi(p)) gizliHalka(ctx);
+  if (p && p.gizli && caliSiluetMi(p)) gizliCiz(ctx); // silüet yolunda yalnız halka
 }
 
 // Çalıdan bakan gözler (saklanan oyuncu); yanıp söner
@@ -229,10 +289,11 @@ function calilariCiz(ctx) {
   }
 }
 
-// Saklanan oyuncunun gözleri ve kalan süre halkası (oyuncunun yerine çizilir)
+// Saklanan oyuncu: çim resmi varsa (CIM1 silüet yolu; avcı silüet olarak ayrıca çizilir) yalnız kalan süre halkası,
+// yoksa çalıdan bakan gözler ve halka (oyuncunun yerine çizilir)
 function gizliCiz(ctx) {
   const p = game.player, zaman = performance.now() / 1000;
-  caliGozleri(ctx, p.x, p.y, zaman);
+  if (!caliSiluetMi(p)) caliGozleri(ctx, p.x, p.y, zaman);
   gizliHalka(ctx);
 }
 

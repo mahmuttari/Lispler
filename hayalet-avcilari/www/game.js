@@ -8075,6 +8075,7 @@ function* startGameAdim(secenek, parcali) {
   game.oynananSure = 0; // reklam sıklığı: bu oyunda geçen oyun süresi (sn; duraklatma sayılmaz)
 
   game.player = null; // önceki turun konumu yeni haritayı etkilemesin
+  if (window.HaritaYama) HaritaYama.onden(); // HDZ1: bu haritanın yaması önden çekilir (kurulum beklemez)
   // SND2: sandık ganimeti tuzu her oyunda değişir (1. bölümü yeniden başlatarak aynı ganimet alınamaz); önceki oyunun
   // süreli silahı yanar; ev perdesi (ev işi) yok
   save.sandikSayac = (save.sandikSayac || 0) + 1;
@@ -8124,6 +8125,7 @@ function* startGameAdim(secenek, parcali) {
   // Oyuncu duvar/su içinde kalmasın
   ensurePlayerSafe();
   kameraAniKonumla();
+  if (window.HaritaYama) HaritaYama.bolumKuruldu(); // HDZ1: yama üretimden sonra, ızgaralar ve önbellekler kurulmadan önce
   yield* hayaletIzgaraHazirlaAdim(); // TAK1: yol ızgarası bölüm yüklenirken dolar (oyun ortasında soğuk BFS olmasın)
   yield* botIzgaraIsitAdim(); // BOT2: bot yol ızgarası da önden dolar
   if (typeof zeminKatmaniKurAdim === "function") yield* zeminKatmaniKurAdim(); else if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();
@@ -10158,6 +10160,7 @@ function nextLevelParcali(bitti) {
 }
 function* nextLevelAdim() {
   game.level++;
+  if (window.HaritaYama) HaritaYama.onden(); // HDZ1
   if (typeof naraBolum === "function") naraBolum(performance.now()); // NARA2
   if (game.player && !game.player.dead) game.player.sevincUntil = performance.now() + 1400; // kısa sevinç pozu
   if (!game.dunyaTuru) pgsBolum(game.level); // Dünya Turu Play Games'e yazılmaz
@@ -10189,6 +10192,7 @@ function* nextLevelAdim() {
   }
   ensurePlayerSafe();
   kameraAniKonumla();
+  if (window.HaritaYama) HaritaYama.bolumKuruldu(); // HDZ1
   yield* hayaletIzgaraHazirlaAdim(); // TAK1: yol ızgarası bölüm yüklenirken dolar (oyun ortasında soğuk BFS olmasın)
   yield* botIzgaraIsitAdim(); // BOT2: bot yol ızgarası da önden dolar
   if (typeof zeminKatmaniKurAdim === "function") yield* zeminKatmaniKurAdim(); else if (typeof zeminKatmaniKur === "function") zeminKatmaniKur();

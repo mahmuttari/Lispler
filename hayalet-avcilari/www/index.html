@@ -15,6 +15,20 @@
 <link rel="stylesheet" href="avci-nadir.css">
 <script src="gl2-denetim.js"></script>
 <script>
+  // HDZ2b1: ?duzenle=1 oyunu harita düzenleyici kipinde açar (harita-duzenle.js). Bu kipte oyuncu kaydı ve oyunun öbür
+  // "hayaletAvcilari…" anahtarları yazılmaz, sunucu ağ katmanı yüklenmez. Normal açılışta hiçbir şey yapmaz.
+  window.HD_KIP = (function () { try { return new URLSearchParams(location.search).get("duzenle") === "1"; } catch (_) { return false; } })();
+  if (window.HD_KIP) {
+    (function () {
+      var yaz = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        try { if (this === window.localStorage && /^hayaletAvcilari/.test(String(k))) return; } catch (_) {}
+        return yaz.call(this, k, v);
+      };
+    })();
+  }
+</script>
+<script>
   // WGL1: GL çizim cephesi yalnız bayrakla yüklenir (?webgl=1 | ?webgl=zorla | localStorage hayaletAvcilariWebgl=1); ?webgl=0 her şeyi ezer.
   // Bayrak kapalıyken bu betik hiç indirilmez. game.js'ten önce, eşzamanlı yüklenmesi için document.write.
   (function () {
@@ -38,7 +52,7 @@
       secim = p !== null ? p : localStorage.getItem("hayaletAvcilariSunucu");
       if (secim === null || secim === "") secim = "oto"; // BAY1
     } catch (_) { secim = null; }
-    if (!secim || secim === "0") return;
+    if (!secim || secim === "0" || window.HD_KIP) return; // HDZ2b1: düzenleyici kipinde çevrimiçi yok
     window.__agSunucuSecim = secim;
     document.write('<script src="cekirdek/rng.js"><\/script>');
     document.write('<script src="cekirdek/sabit-adim.js"><\/script>');
@@ -739,7 +753,9 @@
 <script src="avci-zirh-veri.js"></script>
 <script src="avci-zirh.js"></script>
 <script src="avci-nadir.js"></script>
+<script src="harita-yama.js"></script>
 <script src="game.js"></script>
+<script>if (window.HD_KIP) { document.write('<script src="harita-duzenle.js"><\/script>'); document.write('<script src="harita-duzenle-panel.js"><\/script>'); } // HDZ2b1/HDZ2b2: yalnız ?duzenle=1</script>
 <script src="bulut-kayit.js"></script>
 <script src="market.js"></script>
 <script type="module" src="uc-avci.js"></script>

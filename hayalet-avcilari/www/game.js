@@ -9989,6 +9989,7 @@ function gec1Guncelle(dt, now) {
           { charKey: game.player.charKey, costumeIdx: game.player.costumeIdx || 0, gunKey: game.player.gun || "", size: 70 }); // ADM1
       }
       if (s.portalAcik && d < 38) {
+        s.girisX = game.player.x; s.girisY = game.player.y; // PRT2: portala girilen nokta
         s.asama = s.mod === "fade" ? "fadeKapan" : "kapan";
         s.wipeX = game.player.x; s.wipeY = game.player.y; s.wipeBas = now;
       }
@@ -9996,6 +9997,14 @@ function gec1Guncelle(dt, now) {
     return;
   }
   if (s.asama === "kapan" || s.asama === "fadeKapan") {
+    // PRT2: portala giren avcı bölüm yüklenene dek giriş noktasında kalır (portaldan öbür yana çıkmasın)
+    if (s.yolculuk && Number.isFinite(s.girisX) && game.player && game.level === s.n) {
+      const P = game.player, dx = s.girisX - P.x, dy = s.girisY - P.y;
+      P.x += dx; P.y += dy;
+      if (typeof aracTank !== "undefined" && aracTank && aracTank.icinde) { aracTank.x += dx; aracTank.y += dy; } // DNT-C-3 deseni
+      if ("vx" in P) P.vx = 0;
+      if ("vy" in P) P.vy = 0;
+    }
     if (now - s.wipeBas >= 600 && !s.yukleniyor) {
       s.yukleniyor = true;
       // perde karanlıkken bölüm ilerler (BAS2: adım adım; kare donuk, perde kapalı kalır)

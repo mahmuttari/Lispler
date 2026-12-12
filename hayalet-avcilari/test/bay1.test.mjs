@@ -31,7 +31,8 @@ function sonuc(ad, ok, ayrinti = '') {
   sonuc('a) index.html: "0" hâlâ kapatır', index.includes('if (!secim || secim === "0") return;'));
   sonuc('a) game.js: ODA_SURUM 3, OYUNCU_SV 4', /const ODA_SURUM = 3;/.test(game) && /const OYUNCU_SV = 4;/.test(game));
   const gradle = fs.readFileSync(path.join(KOK, 'android', 'app', 'build.gradle'), 'utf8');
-  sonuc('a) Play: versionCode 78, versionName 3.30.0 (onaylı 3.30.0 notuyla)', /versionCode 78\b/.test(gradle) && /versionName '3\.30\.0'/.test(gradle) && /const APP_VERSION = "3\.30\.0";/.test(game));
+  // POZ4 (12 Ara): 3.30.0 (79) — sürüm adı ve notu aynı, yalnız versionCode artar (36 pozlu kart)
+  sonuc('a) Play: versionCode 79, versionName 3.30.0 (onaylı 3.30.0 notuyla)', /versionCode 79\b/.test(gradle) && /versionName '3\.30\.0'/.test(gradle) && /const APP_VERSION = "3\.30\.0";/.test(game));
   sonuc('a) kural: yj >= 3 odada sv >= 4', kural.includes("newData.child('sv').val() >= 4 || (data.parent().parent().child('yj').val() < 3 && newData.child('sv').val() >= 3)"));
 }
 

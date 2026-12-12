@@ -44,8 +44,20 @@ aşağıda her işin yanında. Hepsini bu oturum yaptı ("Hepsini sen yap": SRV 
   - son yayın tabanı `42b64110`'da da düşüyor (ayrı çalışma ağacında koşuldu ya da 11 Ara triyajında): aki2, bas2, cizim, engel-bicim, glg1,
     ses6, tak4, uc-avci, ulk2, ulke-cizim, tam-sinama, yap1 (#8, #10), zemt, test_gorsel_kes.py;
   - ortam (Firebase öykünücüsü yok): alti, arkadas, cevrimici, cevrimici-ek;
-  - kararsız: fix4 "kulenin arkasındaki bot görünür" (sunulan `www` bayt bayt aynıyken bir ağaçta %95, ötekinde %34 — çalışma anı kodu
-    değil; nedeni açık iş), cevrimici-akicilik "lastSeen damgası 1 ms geri gitti" (tabanda da 2 koşuda 1).
+  - kararsız: fix4 "kulenin arkasındaki bot görünür" (sunulan `www` bayt bayt aynıyken bir ağaçta %95, ötekinde %34). Aynı sahnenin
+    tabanda ve HEAD'de ekran görüntüsü aynı: kule `_solma` 0.5'e iniyor, bot yarı saydam kulenin içinden görünüyor. Fark oyunda değil,
+    sınamanın açık alandaki referans ölçümünde (bot başlangıç noktasında ölçülüyor). Açık iş (sınama tarafı): referansı aynı noktada
+    kule çizilmeden ölç. cevrimici-akicilik "lastSeen damgası 1 ms geri gitti": tabanda da 2 koşuda 1 kez.
+- Yayın (12 Ara): push `42b64110..e48e8c76` (21 commit).
+  - Firebase kuralları: koşu 48903682782 (TOT4 `tt` + AYR1 `ayrilanlar`). "Kurallar" adımı başarılı; adım, geri okunan kurallar depodakinden
+    farklı olsaydı düşerdi.
+  - Web: canlı dosyalar depoyla aynı (game.js, yolculuk.js, tak-ulke-veri.js, bulut-kayit.js, zemin-katmani.js, gorsel.js, index.html,
+    tak resmi). Canlı sayfa 3.30.0, 51 ülke takı yükleniyor, sayfa hatası 0.
+  - Android: derleme koşusu 48903682609 (commit e48e8c76, versionCode 78, AAB 183,3 MB; 3.29.0'da 142 MB). Play isteği `fe4641eb`,
+    Play koşusu 48904597942 başarılı (yedek AAB uyarısı yok → bu derlemenin AAB'si yüklendi). 3.30.0 (78) üretimde %100, Google
+    incelemesinde; onaylanınca kendiliğinden yayına çıkar. GitHub günlükleri giriş istediği için yükleme ayrıntısı günlükten okunamadı.
+- Kalan: MT'deki ev sunucusunu protokol 8'e güncellemek kullanıcıda (seçim "MT'yi protokol 8'e güncelle"). Ham tak/boss/Meshy dosyaları
+  arşivde. fix4 sınama referansı (yukarıda).
 
 ## 10 Aralık 2026 gece geç (yerel, 1. bilgisayar) — YUZ3B yayını: 51 boss'un yüz ifadeleri gerçek 3B parçalarla (web'de YAYINDA, `d68bdb93`)
 

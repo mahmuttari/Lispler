@@ -309,7 +309,10 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] TOT4 — çevrimiçi oyuncular birbirinin totemini görür (tt alanı + kural) — tot4 8/8 `68f26149`
 - [x] AYR1 — ayrılanlar sıralamada, geri dönüş (10 dk), koşullu birincilik ödülü 1000 altın; kural — ayr1 12/12, kurallar 44/44 `63dc9b72`, `4467b82d`
 - [x] UTK1 — 51 ülkeye özgü 3B boss giriş takı (Codex paftası → Meshy → fırın), tembel yüklenir — utk1 13/13, dt1 16/16 `ceda856e`, `15d7c92a`, `58a6da0b`
-- [x] TRJ1 — KMR1/KMR2/BAY1 sonrası eskimiş sınamalar; zeminde dünya dışı eski ölçek parçası yedek kalmaz — trj1 5/5, bal1 22/22 `3f589e15`
+- [x] TRJ1 — KMR1/KMR2/BAY1 sonrası eskimiş sınamalar; zeminde dünya dışı eski ölçek parçası yedek kalmaz — trj1 5/5, bal1 22/22 `3f589e15`; ek: gorsel kenar kuralı (market 320, tak 384), poz1 -0/0 `e8780ad9`
+- [x] 3.30.0 (78) yayını (12 Ara): web canlı (e48e8c76, sayfa hatası 0), Firebase kuralları TOT4+AYR1 (koşu 48903682782), Play üretim %100 incelemede (AAB derleme 48903682609, 183,3 MB; Play koşusu 48904597942) — tam sınama 330 dosya, kalanlar sınıflandırıldı (DEVIR.md)
+- [ ] fix4 sınaması: bot görünürlük referansını aynı noktada kule çizilmeden ölç (oyunda gerileme yok, ekran görüntüleri aynı)
+- [ ] MT ev sunucusu protokol 8 güncellemesi (kullanıcıda)
 - [x] ZYN1 — haritanın parça parça yeniden belirmesi: boyut/kademe değişiminde önbellek silinmiyor, eski ölçek parçası yedek çiziliyor — zyn1 12/12
 - [x] SLS7 — çevrimiçide öbür oyuncunun atışı konum kazancıyla duyulur — sls7 8/8
 - [x] SU2 — öbür oyuncu ekranda suyun üstünden kaymaz (yalnız eğri köşe kesmesinde düzeltilir; uçan araç/jet çanta etkilenmez) — su2 8/8, cevrimici-akicilik temiz

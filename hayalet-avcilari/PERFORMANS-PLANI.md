@@ -250,3 +250,12 @@ Yol haritası (bayrak `?sunucu=…`, varsayılan kapalı; lobi/eşleşme Firebas
 
 Çizim tarafında kalan: saha denemesi → bayrak kararı (1 gün); önbellek tuvallerini GL'ye teslim (2-3 gün); kenar yumuşatma ve
 kalan yedek yollar (1-2 gün); atlas kapsamı kararına göre üretim ve menü önizlemesi (3-6 gün).
+
+## 10. 11–12 Aralık 2026: sunucu varsayılan açık, geniş görüşün bellek payı
+
+- BAY1 (`42b64110`): çevrimiçi oyun varsayılan olarak oda sunucusunda (oto: İstanbul VPS > Cloudflare > ev; `?sunucu=0` eski Firebase eşler arası yolu).
+  Kullanıcı: "Hemen şimdi". Ping en üst satırda (AGP1).
+- KMR2/KMR3: görüş uzun kenarı 1050 dünya birimi, oyun kamerası 55°. Zemin halkası telefonda 12 → en çok 14 parçaya çıktı (≈ %10 bellek);
+  `test/gpu2.test.mjs` bütçeleri buna göre 14 parça / 57 / 110 MB (TRJ1). Görüş dünyadan büyük olabildiğinde dünya dışı hücrelerin eski ölçek
+  parçaları artık yedek tutulmuyor (bellek sızıntısı; `test/trj1.test.mjs`).
+- UTK1 ülke takları tembel yüklenir (ülke başına 2 × ≈ 25 KB webp, ülke resim önbelleği 3 ülkeyle sınırlı); açılış yükü değişmedi.

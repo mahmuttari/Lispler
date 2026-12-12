@@ -1,5 +1,52 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 11–12 Aralık 2026 (yerel, 1. bilgisayar) — açık listenin tamamı + kullanıcının 11 Aralık listesi; tam sınama, web, Firebase kuralları, Play 3.30.0 (78)
+
+Kullanıcı: "Bence burada yazılı listeyi tamamla sonra play'e gönder. Cevap verilmesi gereken soruları benim önüme çıkar"; "benim karar
+vermem gereken şeyleri bana seçimli sorular olarak sor"; "devam eden işi bozma yarım kalan işi tamamla". Sorular seçimli soruldu, yanıtlar
+aşağıda her işin yanında. Hepsini bu oturum yaptı ("Hepsini sen yap": SRV oturumuna iş verilmedi).
+
+- BAY1 `42b64110` (önceden yayında): `?sunucu=` varsayılan AÇIK (oto: tr > cf > ev sabit öncelik; `?sunucu=0` kapatır), oda sürümü 3 /
+  oyuncu sv 4, versionCode 78; kuralı 11 Ara koşu 48810610281 ile yayında.
+- ITY1 `c89e0109`: İtalya boss'unun yüzü de 3B (kullanıcı: "3B'ye çevir"; maske göz delikleri elle, `--goz` / `ELLE_GOZ`).
+- KMR2 `c7f1be43`: kamera uzun kenar 1150 → 1050 (S1 "1050"); S2 "Eski menzil kalsın", S4 "Kalsın", S6 "Tavan yok". Ham Meshy çıktıları
+  `D:\mahmuttari\PROGRAM\GENEL_CLAUDE_KULLANIM\Hayalet Avcıları\ham-arsiv\gorsel\` altında ("Diskte arşivde kalsın"), `.gitignore`'da.
+- KMR3 `ebe57253` + `3ba081ab`: oyun kamerası 55° (S3 "Şimdi yapılsın"); kartlar/önizleme 47,3°'de; `?aci=47` eski açı; 45 boss 55°, geniş
+  şapkalı 7 boss (BR CO KR MX PH US VN) 25° ile yeniden fırınlandı; avcı atlası 55° (5,44 MB, atlas bayrağı kapalı). Fırınlayıcılar açıyı
+  `araclar/kamera_aci.mjs` ile `uc-avci.js`'ten okur.
+- AGP1 `dbb1e64e`: sunucu gecikmesi (ping) en üst satırda, duraklat düğmesinin solunda ("ping üstte bir yerde görünsün"); yalnız sunucuya bağlıyken.
+- EFR1 `e9daf04a`: süper atışta avcının efor nidası (12 avcı × kısa/büyük, ElevenLabs; 96 adaydan ölçüyle seçildi; "Sen seç, oyuna koy").
+- DTP1 `e22d123e`: karakter detay panelindeki önizleme de pozlu ("Evet, pozlu olsun"); envanter silahı takılıysa eski silahlı görünüm.
+- TOD1 `9fa28611` ("Dünya turunda bulunan objeler için ödül yaz. İlerledikçe ödüllerin fiyatları artsın.", seçim "Harita + hatıra"):
+  harita parçası n. ülkede 100 + 20n para + ⌈n/10⌉ elmas (her 10. ülkede +5), fener 3000 + 15 elmas; hatıra 25 + 5n para; yalnız ilk kez.
+- BTS1 `d95dbe87` + `1e3f6a28` ("küçük botlara da ölüm sesi ekle tatlı korkutucu olmayan tarzda", seçim "İkisi de"): yardımcı bot
+  `botOl` (bip-bip-biyuuup-çın) ve boss minyonu `minyonOl` (pof + baloncuk) sentez sesleri.
+- ESL1 `f02de281` ("Giriş yapılmış olan web veya uygulamada anlık güncellensin ... en son ne güncellendiyse orası gelsin"): `bulut-kayit.js`
+  (karar tablosu, 3 sn gecikmeli yazma, öbür cihazda canlı dinleme, oyun sırasında erteleme, farklı kayıtta soru, boş kayıt buluta yazılmaz,
+  cihaz ayarları korunur), hesap ekranında durum satırı; esl1 13/13.
+- TOT4 `68f26149` ("Birbirlerinin attığı totemleri göremiyorlar"): Firebase yolunda oyuncu kaydına `tt` alanı (dikili totemler, imza
+  değişince yazılır), uzak totem yalnız görsel; sunucu yolunda TOTEM herkese; kurala `tt` doğrulaması; tot4 8/8.
+- AYR1 `63dc9b72` + `4467b82d` (ayrılanlar sıralamada, geri dönüş; 1000 lira için seçim "Koşullu"): çıkan/kopan oyuncu
+  `rooms/<oda>/ayrilanlar/<uid>` (ad + av) → tur sonu sıralamasında "(ayrıldı)"; son oda yerelde 10 dk, ana menüde "Yarım kalan oyuna dön" +
+  açılışta soru, dönünce av geri gelir; birincilik ödülü 1000 altın (en az 2 oyunculu çevrimiçi oyun, birincinin en az 5 avı, oda başına bir
+  kez, günde en çok 3, beraberlikte her birinciye). Kayıt yalnız odadaki oyuncu yazar; ayr1 12/12, kurallar sınaması (RTDB) 44/44.
+- UTK1 `ceda856e` + `15d7c92a` + `58a6da0b` ("Her ülkenin giriş tagı aynı çıkıyor", seçim "Ülkeye özgü 3B tak"): 51 ülkenin her birine kendi
+  mimarisinde 3B boss giriş takı (Codex paftası → Meshy 7.5 → Remesh 30K → `tak_kare.mjs` fırını → `tak-<KOD>-arka/-on.webp`, tembel
+  yüklenir; `tak-ulke-veri.js`). Tablo dışı ülke ortak taş taka (ülke paletiyle boyalı) döner. utk1 13/13, dt1 16/16. Ayrıntı ve yeniden
+  fırınlama: `gorsel/hammeshy/DURUM.md` "Ülke giriş takları". Meshy kalan ≈ 4.140 kredi. Ham GLB/pafta/girdi arşivde (≈ 700 MB).
+- TRJ1 `3f589e15` + ek: KMR1/KMR2/BAY1 sonrası eskimiş sınamalar güncellendi (mantıksal kamera, görüş 1050, `?sunucu=0`, Chrome yolu,
+  gpu2 bütçesi 14 parça / 57 / 110 MB, bal1: küme 2 bombada bitebilir); zeminde dünya dışı hücrenin eski ölçek parçası yedek tutulmaz
+  (bellek; `test/trj1.test.mjs` 5/5). Ek: gorsel kenar kuralına market binaları 320 (MRK2'den beri düşüyordu) ve tak resimleri 384;
+  poz1'de `-0`/`0` farkı sızıntı sayılmaz (kinkin'de 1e-4 altı artık; tabanda da arada düşüyordu).
+- Tam sınama (12 Ara 00:27–02:51, `araclar/tum_sinama.mjs --es 3`): 330 dosya, 279 ilk koşuda, 29 yük kaynaklı (tek başına geçti), 22 gerçek
+  kalan. Kalanların hepsi sınıflandırıldı, bu toplu işten gelen yok:
+  - düzeltildi: gorsel, poz1;
+  - son yayın tabanı `42b64110`'da da düşüyor (ayrı çalışma ağacında koşuldu ya da 11 Ara triyajında): aki2, bas2, cizim, engel-bicim, glg1,
+    ses6, tak4, uc-avci, ulk2, ulke-cizim, tam-sinama, yap1 (#8, #10), zemt, test_gorsel_kes.py;
+  - ortam (Firebase öykünücüsü yok): alti, arkadas, cevrimici, cevrimici-ek;
+  - kararsız: fix4 "kulenin arkasındaki bot görünür" (sunulan `www` bayt bayt aynıyken bir ağaçta %95, ötekinde %34 — çalışma anı kodu
+    değil; nedeni açık iş), cevrimici-akicilik "lastSeen damgası 1 ms geri gitti" (tabanda da 2 koşuda 1).
+
 ## 10 Aralık 2026 gece geç (yerel, 1. bilgisayar) — YUZ3B yayını: 51 boss'un yüz ifadeleri gerçek 3B parçalarla (web'de YAYINDA, `d68bdb93`)
 
 - Kullanıcı: "Gönder" (soru: "3B yüzü kalan boss'lara yayıp web'e göndereyim mi?"). 52 boss `--yuz3b --cikis` ile scratchpad `yuz3b/tum3b/`

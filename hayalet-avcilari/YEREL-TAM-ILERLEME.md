@@ -288,7 +288,7 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
 - [x] POZ3 — seçilen 18 avcı kartı (Veryi, Marli, Kenit, Rani, Silsen, Serçin × 3 kostüm) ChatGPT paftası → Meshy pozlu modelle (Remesh 15K,
   kart GLB 0,72–1,12 MB; poz-tablo.js model:true; kod değişikliği yok) — `test/poz3.test.mjs` 22/22; ham `-15k.glb`ler commit dışı (karar kullanıcıda)
 - [x] YEN1 — 12 avcının 36 oyun modeli Meshy 7.5 ile yenilendi (A-poz, Remesh 15K, Meshy rig, Blender çevirici + rig aktarma; kartlar yeniden) — `test/yen1.test.mjs` 8/8
-- [x] KMR1 — kamera geri çekildi (uzun kenar 1150 dünya birimi; oyun mantığı eski görüşte) — `test/kmr1.test.mjs`; S1–S4, S6 soruları kullanıcıda
+- [x] KMR1 — kamera geri çekildi (uzun kenar 1150 dünya birimi; oyun mantığı eski görüşte) — `test/kmr1.test.mjs`; S1–S4, S6 yanıtlandı (KMR2/KMR3)
 - [x] B3D1/BMD1/BSM1/BTR1 — klasik boss 3B sayfa (ChatGPT paftası → Meshy → 8 yön), boss atışları 3B (küre, bumerang, meteor taşı), 3B kükreme ve
   yenilgi; 2B yedek `?boss3d=0` — b3d1, bmd1, bsm1, btr1
 - [x] B3Y1 — 3B boss'ta 2B yüz ifadeleri (bekle/kovala/kırp/acı/öfke, 0,11 sn geçiş); 14 ülke sayfası — `test/b3y1.test.mjs` 7/7
@@ -296,7 +296,20 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   IT yüzü varsayılan konumda (maske) — `test/b3d2.test.mjs` 7/7, bmd1; ham GLB/pafta/girdi commit dışı (karar kullanıcıda); POZ1–B3D2 web'de
   YAYINDA `bc44820a` (10 Ara 21:04, canlı denetim 9/9, BOSS3D 52, sayfa hatası 0)
 - [x] YUZ3B — 3B yüz ifadesi (parametrik göz/kapak/kaş/ağız takımı fırınlayıcıda, `--yuz3b`, 2B izdüşüm yedek): 51 boss 3B yüzlü, IT 2B kalır; yuz3b 28/28; web'de YAYINDA `d68bdb93` (10 Ara 23:15, canlı 52/52 aynı, sayfa hatası 0); Play SRV'nin tek AAB'siyle
-- [ ] EFR1 — süper atış efor sesleri (ElevenLabs, karakter başına kısa/büyük): 24 istem hazır, pilot 16 aday sayfada; Chrome yerel ağ izni / Kaydet kararı kullanıcıda
+- [x] EFR1 — süper atışta avcının efor nidası (12 avcı × kısa/büyük, ElevenLabs; 96 adaydan ölçüyle seçildi; kullanıcı: "Sen seç, oyuna koy") `e9daf04a`
+- [x] BAY1 — sunucu bayrağı varsayılan açık (oto tr > cf > ev, `?sunucu=0` kapatır), oda sürümü 3 / sv 4, versionCode 78; kural yayında (koşu 48810610281) `42b64110`
+- [x] ITY1 — İtalya boss'unun yüzü de 3B (maske göz delikleri elle) `c89e0109`
+- [x] KMR2 — kamera 1150 → 1050 (S1); S2 eski menzil, S4 kalsın, S6 tavan yok; ham Meshy çıktıları diskte arşivde `c7f1be43`
+- [x] KMR3 — oyun kamerası 55° (S3), 45 boss 55° + 7 geniş şapkalı 25° yeniden fırınlandı, avcı atlası 55° `ebe57253`, `3ba081ab`
+- [x] AGP1 — ping en üst satırda, duraklat düğmesinin solunda `dbb1e64e`
+- [x] DTP1 — karakter detay paneli de pozlu `e22d123e`
+- [x] TOD1 — Dünya Turu nesne ödülleri ülkeyle artar (harita parçası 100+20n para + elmas, hatıra 25+5n) `9fa28611`
+- [x] BTS1 — yardımcı bot ve boss minyonuna tatlı ölüm sesi — bts1 6/6 `d95dbe87`, `1e3f6a28`
+- [x] ESL1 — giriş yapılmış cihazlar arasında kayıt anlık eşitlenir (bulut-kayit.js) — esl1 13/13 `f02de281`
+- [x] TOT4 — çevrimiçi oyuncular birbirinin totemini görür (tt alanı + kural) — tot4 8/8 `68f26149`
+- [x] AYR1 — ayrılanlar sıralamada, geri dönüş (10 dk), koşullu birincilik ödülü 1000 altın; kural — ayr1 12/12, kurallar 44/44 `63dc9b72`, `4467b82d`
+- [x] UTK1 — 51 ülkeye özgü 3B boss giriş takı (Codex paftası → Meshy → fırın), tembel yüklenir — utk1 13/13, dt1 16/16 `ceda856e`, `15d7c92a`, `58a6da0b`
+- [x] TRJ1 — KMR1/KMR2/BAY1 sonrası eskimiş sınamalar; zeminde dünya dışı eski ölçek parçası yedek kalmaz — trj1 5/5, bal1 22/22 `3f589e15`
 - [x] ZYN1 — haritanın parça parça yeniden belirmesi: boyut/kademe değişiminde önbellek silinmiyor, eski ölçek parçası yedek çiziliyor — zyn1 12/12
 - [x] SLS7 — çevrimiçide öbür oyuncunun atışı konum kazancıyla duyulur — sls7 8/8
 - [x] SU2 — öbür oyuncu ekranda suyun üstünden kaymaz (yalnız eğri köşe kesmesinde düzeltilir; uçan araç/jet çanta etkilenmez) — su2 8/8, cevrimici-akicilik temiz

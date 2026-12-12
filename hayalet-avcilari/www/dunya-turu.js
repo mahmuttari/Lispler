@@ -90,6 +90,14 @@ function turUlkesi() {
   return typeof game !== "undefined" && game.dunyaTuru ? ulkeSirada(game.level) : null;
 }
 
+// ULK-AD1: HUD'da gösterilecek ülke adı (etkin dilde, ulkeTanitimi/damga ile aynı u.ad); Dünya Turu dışında ""
+function turHudUlkeAdi() {
+  const u = turUlkesi();
+  if (!u) return "";
+  const ceviri = typeof t === "function" ? t(u.ad) : "";
+  return ceviri || u.ad;
+}
+
 // Dünya Turu zemini: ailenin zemin resmi (gorsel "aile-<aile>-zemin") varsa 192 birimlik desen tuvaline ölçeklenir; yoksa
 // ailenin zemin(ctx, boyut, palet) ressamı 96 px'lik tuvale bir kez çizer (önbellek ülke kodu, ölçek ve resimle).
 // Tuval önce ülkenin zemin rengiyle dolar, ressam yalnız soluk deseni çizer. Desen dünya alanına tek dolguyla

@@ -11705,13 +11705,17 @@ function render() {
       const rp = rps[uid];
       if (!rp || !Number.isFinite(rp.x) || !Number.isFinite(rp.y)) return;
       const yuk = typeof kopruYukselti === "function" ? kopruYukselti(rp.x, rp.y) : 0; // KPR1: köprü kemeri (çizim)
-      if (rp.gizli && !rp.dead) { caliGozleri(ctx, rp.x, rp.y, performance.now() / 1000); return; } // çalıda saklanıyor
+      const siluet = !rp.dead && typeof caliSiluetMi === "function" && caliSiluetMi(rp); // CIM1: çimde silüet
+      if (siluet) {
+        caliSiluetCiz(ctx, rp.x, rp.y, (c) => drawCharacter(c, rp.charKey || "kinkin", rp.costumeIdx || 0, rp.x, rp.y, 70, rp.facing || 0, rp.yurume || 0, 0, 0, rp.gun || "", !!rp.bakisSol, typeof rp.aci3d === "number" ? rp.aci3d : null, uid, null, sira >= 3, true));
+        if (rp.gizli) return;
+      } else if (rp.gizli && !rp.dead) { caliGozleri(ctx, rp.x, rp.y, performance.now() / 1000); return; } // çalıda saklanıyor
       const cizimAni = performance.now();
       // GUC1: öbür oyuncunun kasırgası (yereldeki çağrının aynısı; karakterin altında)
       if (!rp.dead && (rp.kasirgaUntil || 0) > cizimAni && typeof kasirgaCiz === "function") kasirgaCiz(ctx, rp.x, rp.y, cizimAni, rp.kasirgaUntil);
       if (rp.dead) {
         hayaletOyuncuCiz(ctx, rp.charKey || "kinkin", rp.costumeIdx || 0, rp.x, rp.y, 0.45); // mavi hayalet
-      } else {
+      } else if (!siluet) {
         ctx.save();
         if (rp.invisible) ctx.globalAlpha = 0.4;
         if (yuk) ctx.translate(0, -yuk);
@@ -11791,6 +11795,7 @@ function render() {
   const _cosEfs = !game.player.dead && (COSTUMES[game.player.charKey] || [])[game.player.costumeIdx];
   if (_cosEfs && _cosEfs.efsane) efsaneAuraCiz(ctx, game.player.x, game.player.y, performance.now());
   if ((game.evPerde || (game._aracIci && !(typeof aracOyuncuGorunur === "function" && aracOyuncuGorunur()))) && !game.player.dead) { /* EV: içeride arıyor; ARC1: tankın içinde. Oyuncu çizilmez */ }
+  else if (typeof caliSiluetMi === "function" && caliSiluetMi(game.player)) caliSiluetCiz(ctx, game.player.x, game.player.y, (c) => oyuncuCiz(c, game.player.charKey, game.player.costumeIdx, game.player.x, game.player.y, 70, game.player.facing, game.player.walkTimer || 0, 0, 0, game.player.gun, !!game.player.bakisSol, game.player.aci3d, "ben", null, false, true)); // CIM1: çimde silüet
   else if (game.player.gizli && !game.player.dead) gizliCiz(ctx); // çalıda yalnız gözler (cali.js)
   else if (!blink) {
     const isInvisible = (game.player.invisibleUntil || 0) > performance.now();
@@ -11815,6 +11820,7 @@ function render() {
   }
   if (portalaGirer) ctx.restore();
   if (yuk) ctx.restore();
+  if (typeof caliOnCiz === "function") caliOnCiz(ctx); // CIM1: çimin ön yaprakları silüetin önünde
   // NARA2: baş üstü balon kaldırıldı; karakter sözleri sol kenar şeridinde (nara.js)
   if (batma) ctx.restore();
   dususCiz(ctx);
@@ -12000,6 +12006,7 @@ function hudYaz(el, deger) {
   if (el.textContent !== s) el.textContent = s;
 }
 
+let _hudUlkeEl = null, _hudUlkeSon = null; // ULK-AD1: HUD ülke adı öğesi ve son yazılan ad (önbellek)
 function updateHUD() {
   // Canlar: ChatGPT kalp resmi (dolu) ve aynı resmin sönük hâli (boş; CSS süzgeci, yeni resim yok); resim yoksa emoji yedek
   const canEl = document.getElementById("lives"), canResim = typeof gorsel === "function" && gorsel("kalp");
@@ -12030,6 +12037,29 @@ function updateHUD() {
   // DON2: sayaçlar yalnız değişince yazılır. Her karede textContent yazmak metin düğümünü yeniliyor, tarayıcı da HUD'un
   // biçim ve yerleşimini her karede baştan hesaplıyordu (kare başına boşa giden ana iş parçacığı süresi).
   hudYaz(document.getElementById("level-num"), game.level);
+  { // ULK-AD1: Dünya Turu'nda bölüm etiketinin altında ülke adı (dar ekranda satır kırılır, taşmaz)
+    const ad = game.dunyaTuru && typeof turHudUlkeAdi === "function" ? turHudUlkeAdi() : "";
+    if (ad !== _hudUlkeSon) {
+      let ue = _hudUlkeEl;
+      if (!ue) {
+        ue = document.getElementById("hud-ulke");
+        const lv = document.getElementById("level-num"), kap = lv && lv.parentElement;
+        if (!ue && kap) {
+          ue = document.createElement("bdi");
+          ue.id = "hud-ulke";
+          ue.className = "hud-ulke";
+          ue.style.cssText = "display:none;font-size:0.78em;line-height:1.15;white-space:normal;overflow-wrap:anywhere;max-width:42vw";
+          kap.appendChild(ue);
+        }
+        _hudUlkeEl = ue || null;
+      }
+      if (ue) {
+        ue.textContent = ad ? "· " + ad : "";
+        ue.style.display = ad ? "block" : "none";
+        _hudUlkeSon = ad;
+      }
+    }
+  }
   hudYaz(document.getElementById("ghost-count"), game.totalCaught);
   hudYaz(document.getElementById("run-para"), game.runPara);
   if (typeof aeHudKontrol === "function") aeHudKontrol(game); // sayaçlar artınca kısa zıplama

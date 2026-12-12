@@ -9,7 +9,9 @@
    - Erken çıkan, saklandığı sürenin oranında bekler (5 sn saklanan 8 sn; içeri girip çıkarak sınırsız saklanılmaz).
    - Çevrimiçi: saklanma oda kaydına yazılır (players/$uid/gz); kurucunun hayaletleri saklananı kovalamaz, ötekiler onu
      çalıda göz olarak görür.
-   Sınama: test/cali.test.mjs.
+   - CIM1: Dünya Turu'nda ülkenin "cim-<KOD>" resmi yüklüyse çalı yerine o çim çizilir; içindeki avcı koyu silüet olarak
+     otların arasında görünür (arkada resmin tamamı, önde alt %45'i), gözler gösterilmez. Resim yoksa çalı ve gözler eskisi gibi.
+   Sınama: test/cali.test.mjs, test/cim1.test.mjs.
    ============================================================ */
 
 const CALI = {
@@ -18,6 +20,13 @@ const CALI = {
   icPay: 12,      // oyuncu merkezi çalının bu kadar içindeyse saklanır
   enCok: 5,       // en uzun saklanma (sn)
   bekleme: 8,     // sonra çalılar bu kadar saklamaz (sn)
+};
+
+// CIM1: çim resimleri, tek silüet tuvali ve sayaçlar (sınama okur)
+const CIM = {
+  resimler: {}, tuval: null, tuvalCtx: null, tuvalKurulum: 0, zaman: 0, onAlt: 0.45, isaret: [],
+  tw: 160, th: 175, ox: 80, oy: 115, // silüet tuvali (dünya birimi) ve avcının ayak noktası
+  cimSay: 0, yedekSay: 0, siluetSay: 0, onSay: 0,
 };
 
 function calilariKur() {
@@ -81,6 +90,9 @@ function caliCiz(ctx, c, zaman, sallanma) {
   ctx.translate(c.x, c.y);
   ctx.fillStyle = "rgba(0,0,0,0.25)";
   ctx.beginPath(); ctx.ellipse(0, 22, CALI.r, CALI.r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+  const cim = cimResmi(); // CIM1: ülkenin çimi varsa çalının yerine
+  if (cim) { CIM.zaman = zaman; c._sal = sallanma; ctx.restore(); cimCiz(ctx, c, cim, false); return; }
+  CIM.yedekSay++;
   if (typeof gorsel === "function" && gorsel("cali")) {
     // ChatGPT görseli: rüzgârda ve biri içinden geçerken (sallanma) tabanından sallanır
     ctx.translate(0, 26);
@@ -101,6 +113,92 @@ function caliCiz(ctx, c, zaman, sallanma) {
     ctx.beginPath(); ctx.ellipse(Math.cos(a) * d, Math.sin(a) * d * 0.8 - 4, 5, 2.6, a, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
+}
+
+// ---------- CIM1: ülkeye özgü saklanma çimi ----------
+// Resim gorsel()'den (listedeyse), yoksa GORSEL_PAKET ya da gorsel/<anahtar>.webp'ten bir kez tembel yüklenir; yalnız listede
+// ya da pakette olan anahtar istenir (olmayan ülke için istek yok).
+function cimResmi() {
+  const u = game.dunyaTuru && typeof turUlkesi === "function" ? turUlkesi() : null;
+  if (!u || !u.kod) return null;
+  const k = "cim-" + u.kod;
+  const listede = typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && GORSEL_LISTESI[k];
+  if (listede && typeof gorsel === "function") { const im = gorsel(k); if (im) return im; }
+  let r = CIM.resimler[k];
+  if (!r) {
+    const paket = window.GORSEL_PAKET && window.GORSEL_PAKET[k];
+    if (!paket && !listede) return null;
+    r = CIM.resimler[k] = { im: new Image(), hazir: false };
+    r.im.onload = () => { r.hazir = true; };
+    r.im.src = paket || "gorsel/" + k + ".webp";
+  }
+  return r.hazir ? r.im : null;
+}
+
+// Çim resmi: tabanı çalının tabanında, rüzgârda sallanır. on: yalnız alt %45 (ön yapraklar; kaynak kırpmasıyla aynı yere)
+function cimCiz(ctx, c, im, on) {
+  const iw = im.naturalWidth || im.width || 1, ih = im.naturalHeight || im.height || 1;
+  let w = CALI.r * 2.4, h = w * ih / iw;
+  const hEnCok = CALI.r * 2.8;
+  if (h > hEnCok) { w *= hEnCok / h; h = hEnCok; }
+  ctx.save();
+  ctx.translate(c.x, c.y + 26);
+  ctx.rotate(Math.sin(CIM.zaman * 2 + c.tohum) * 0.025 * (1 + (c._sal || 0) * 3));
+  if (on) {
+    const sy = ih * (1 - CIM.onAlt);
+    ctx.drawImage(im, 0, sy, iw, ih - sy, -w / 2, -h * CIM.onAlt, w, h * CIM.onAlt);
+    CIM.onSay++;
+  } else {
+    ctx.drawImage(im, -w / 2, -h, w, h);
+    CIM.cimSay++;
+  }
+  ctx.restore();
+}
+
+// Oyuncu (yerel ya da çevrimiçi) silüet çizilsin mi: çim resmi var ve oyuncu saklanıyor ya da çimin içinde. Çimi döndürür.
+function caliSiluetMi(p) {
+  if (!p || p.dead || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !cimResmi()) return null;
+  const sinir = p.gizli ? CALI.r : CALI.r - CALI.icPay;
+  for (const c of calilarHazir()) if (Math.hypot(c.x - p.x, c.y - p.y) <= sinir) return c;
+  return null;
+}
+
+// Avcının normal çizimi (ciz) tek, yeniden kullanılan tuvale yapılır, source-in ile koyu mor-siyaha boyanıp basılır
+function caliSiluetCiz(ctx, x, y, ciz) {
+  const k = Math.min(window.devicePixelRatio || 1, 2) * (game.viewScale || 1);
+  const gw = Math.ceil(CIM.tw * k), gh = Math.ceil(CIM.th * k);
+  if (!CIM.tuval) { CIM.tuval = document.createElement("canvas"); CIM.tuvalKurulum++; }
+  const tv = CIM.tuval;
+  if (tv.width !== gw || tv.height !== gh) { tv.width = gw; tv.height = gh; CIM.tuvalCtx = null; }
+  const c = CIM.tuvalCtx || (CIM.tuvalCtx = tv.getContext("2d"));
+  if (!c) return;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+  c.clearRect(0, 0, gw, gh);
+  c.setTransform(k, 0, 0, k, (CIM.ox - x) * k, (CIM.oy - y) * k);
+  try { ciz(c); } catch (e) { console.error("cim siluet", e); }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = "source-in";
+  c.fillStyle = "rgba(26,16,48,0.85)";
+  c.fillRect(0, 0, gw, gh);
+  c.globalCompositeOperation = "source-over";
+  ctx.drawImage(tv, 0, 0, gw, gh, x - CIM.ox, y - CIM.oy, CIM.tw, CIM.th);
+  CIM.siluetSay++;
+}
+
+// render() oyuncu çiziminden hemen sonra çağırır: silüetli oyuncunun bulunduğu çimin ön yaprakları önde; saklanma halkası
+function caliOnCiz(ctx) {
+  const im = cimResmi();
+  if (!im) return;
+  const L = CIM.isaret;
+  L.length = 0;
+  const ekle = (q) => { const c = caliSiluetMi(q); if (c && L.indexOf(c) < 0) L.push(c); };
+  if (game.player) ekle(game.player);
+  if (typeof online !== "undefined" && online.mode && online.remotePlayers) for (const k in online.remotePlayers) ekle(online.remotePlayers[k]);
+  for (const c of L) cimCiz(ctx, c, im, true);
+  const p = game.player;
+  if (p && p.gizli && caliSiluetMi(p)) gizliHalka(ctx);
 }
 
 // Çalıdan bakan gözler (saklanan oyuncu); yanıp söner
@@ -135,6 +233,12 @@ function calilariCiz(ctx) {
 function gizliCiz(ctx) {
   const p = game.player, zaman = performance.now() / 1000;
   caliGozleri(ctx, p.x, p.y, zaman);
+  gizliHalka(ctx);
+}
+
+// Kalan saklanma süresi halkası (göz yolunda ve CIM1 silüet yolunda)
+function gizliHalka(ctx) {
+  const p = game.player;
   const kalan = Math.max(0, 1 - (p.gizliSure || 0) / CALI.enCok);
   const c = p.gizliCali || { x: p.x, y: p.y };
   ctx.save();

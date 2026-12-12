@@ -182,7 +182,9 @@ await sina('b) her karakter için poz ≠ önce, sonra önce ile birebir aynı (
     const poz = await bekle(true);
     assert.notDeepEqual(poz.eklem, once.eklem, `${k}: poz önce ile aynı`);
     const sonra = await bekle(false);
-    assert.deepEqual(sonra, once, `${k}: sızıntı var`);
+    // TRJ1: -0 / 0 farkı (1e-4 altı kayan nokta artığı yuvarlanınca -0) sızıntı sayılmaz; JSON -0'ı 0 yazar
+    const nz = (o) => JSON.parse(JSON.stringify(o));
+    assert.deepEqual(nz(sonra), nz(once), `${k}: sızıntı var`);
   }
 });
 

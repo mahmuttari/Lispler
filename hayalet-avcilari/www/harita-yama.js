@@ -384,6 +384,47 @@
     sil(o) { cikar(oyun().calilar, o); },
   });
 
+  // BS2: yol bordürü (çarpışmasız, avcının altında çizilir), kültürel sembol ve döndürülebilir 3B obje (taban elipsi çarpışır,
+  // y'ye göre sıralı). Hepsi game._bsOgeler'de; konum kutu merkezidir. Alanlar: gorsel, olcek (0.4–2.5), aci, ayna.
+  const BS_BOY = { bordur: [96, 40], sembol: [96, 96], obje3b: [110, 110] };
+  const BS_DESEN = { bordur: /^bord-[A-Z]{2}-[0-9]+$/, sembol: /^semb-[A-Z]{2}-[0-9]+$/, obje3b: /^(bord|semb)-[A-Z]{2}-[0-9]+$/ };
+  // taban elipsi (genişliğin %60'ı × yüksekliğin %20'si) yan yana disklerle; bordürde çarpışma yok
+  function bsBicim(o) {
+    if (o.bs === 'bordur') return;
+    const ew = o.w * 0.6, eh = Math.max(8, o.h * 0.2), r = eh / 2, n = Math.max(1, Math.ceil(ew / eh)), bicim = [];
+    for (let i = 0; i < n; i++) bicim.push({ t: 'd', x: n > 1 ? r + i * (ew - eh) / (n - 1) : ew / 2, y: r, r });
+    const w = { x: o.x - ew / 2, y: o.y + o.h / 2 - eh, w: ew, h: eh, donati: true, bs: true, aile: 'yama', derinlik: 0, tohum: 1, bicim, carpisma: bicim.map((q) => Object.assign({}, q)) };
+    if (o._hw) Object.assign(o._hw, w); else bagAyarla(o, w);
+  }
+  function bsTur(tur, ad, adim) {
+    return {
+      tur, ad, bs: true, aciAdim: adim, kaynak: tur === 'bordur' ? [] : ['walls'],
+      silinebilir: true, tasinabilir: true, kopyalanabilir: true, kilitli: false,
+      dizi() { const G = oyun(); return G && Array.isArray(G._bsOgeler) ? G._bsOgeler.filter((o) => o.bs === tur) : []; },
+      al: (o) => ({ x: o.x, y: o.y }), boyut: (o) => ({ w: o.w, h: o.h }),
+      ver(o, x, y) { o.x = x; o.y = y; bsBicim(o); },
+      yeni(k, s, tohum, ek) {
+        if (!BS_DESEN[tur].test(k)) return null;
+        const o = { bs: tur, gorsel: k, x: 0, y: 0, w: 1, h: 1, olcek: 1, aci: 0, ayna: false };
+        TURLER[tur].guncelle(o, { olcek: s, aci: ek && ek.aci, ayna: !!(ek && ek.ayna) });
+        return o;
+      },
+      guncelle(o, ek) {
+        if (sayi(ek.olcek) && ek.olcek > 0) o.olcek = Math.max(0.4, Math.min(2.5, ek.olcek));
+        if (adim && sayi(ek.aci)) o.aci = ((Math.round(ek.aci / adim) * adim) % 360 + 360) % 360;
+        if (typeof ek.ayna === 'boolean') o.ayna = ek.ayna;
+        const b = BS_BOY[tur], dik = tur === 'bordur' && o.aci % 180 !== 0;
+        o.w = b[dik ? 1 : 0] * o.olcek; o.h = b[dik ? 0 : 1] * o.olcek;
+        bsBicim(o);
+      },
+      koy(o) { const G = oyun(); if (!Array.isArray(G._bsOgeler)) G._bsOgeler = []; G._bsOgeler.push(o); if (o._hw) G.walls.push(o._hw); },
+      sil(o) { const G = oyun(); cikar(G._bsOgeler, o); if (o._hw) cikar(G.walls, o._hw); },
+    };
+  }
+  kayit(bsTur('bordur', 'Yol bordürü', 90));
+  kayit(bsTur('sembol', 'Kültürel sembol', 0));
+  kayit(bsTur('obje3b', '3B obje', 15));
+
   // Kilitli türler: listelenir, taşınamaz, silinemez
   kayit(kilitliTur('sinir', 'Dış sınır', () => { sinirIsaretle(); const G = oyun(); return G && Array.isArray(G.walls) ? G.walls.filter((o) => o && o._sinir) : []; }, DIK));
   kayit(kilitliTur('gecit', 'Geçit nehri', () => { const G = oyun(); return G && Array.isArray(G.waters) ? G.waters.filter((o) => o && o.gecit) : []; }, DIK));
@@ -422,7 +463,7 @@
   kayit(kilitliTur('balik', 'Balık', oyunDizisi('baliklar'), NOKTA(30, 30)));
 
   // Çizim sırası (alttan üste): nesneler() bu sırayla, bul() tersinden arar
-  const SIRA = ['su', 'gecit', 'diken', 'lav', 'kopru', 'dogus', 'tak', 'arena', 'portal', 'yuva', 'sandik', 'cali', 'donati', 'canli', 'ev', 'duvar', 'yapi', 'sinir', 'timsah', 'hayvan', 'balik'];
+  const SIRA = ['su', 'gecit', 'diken', 'lav', 'kopru', 'dogus', 'tak', 'arena', 'portal', 'yuva', 'sandik', 'cali', 'bordur', 'donati', 'canli', 'sembol', 'obje3b', 'ev', 'duvar', 'yapi', 'sinir', 'timsah', 'hayvan', 'balik'];
 
   function turBul(ad) { return typeof ad === 'string' && Object.prototype.hasOwnProperty.call(TURLER, ad) ? TURLER[ad] : null; }
   function hk(o, i) { return o && o._hk !== undefined ? o._hk : i; }
@@ -458,14 +499,14 @@
     temizle(o);
     return true;
   }
-  function ekleYap(T, katalog, x, y, olcek, tohum) {
+  function ekleYap(T, katalog, x, y, olcek, tohum, ek) {
     red = '';
     if (!T) return null;
     if (T.kilitli || !T.yeni) { red = 'kilitli'; return null; }
     if (!sayi(x) || !sayi(y)) return null;
     const s = Math.max(0.3, Math.min(3, sayi(olcek) && olcek > 0 ? olcek : 1));
     let o = null;
-    try { o = T.yeni(String(katalog), s, tohum); } catch (e) { o = null; }
+    try { o = T.yeni(String(katalog), s, tohum, ek); } catch (e) { o = null; }
     if (!o) return null;
     const b = T.boyut(o), k = kirp(x, y, b.w, b.h);
     if (gecitKesisir(k.x - b.w / 2, k.y - b.h / 2, b.w, b.h)) { red = 'gecit'; return null; }
@@ -538,7 +579,7 @@
     }
     for (const e of y.ekle) {
       const T = turBul(e.tur);
-      if (T && !ertele(T) && ekleYap(T, e.katalog, e.x, e.y, e.olcek, e.tohum)) { kaynakKat(kir, T); adet++; }
+      if (T && !ertele(T) && ekleYap(T, e.katalog, e.x, e.y, e.olcek, e.tohum, e)) { kaynakKat(kir, T); adet++; }
     }
     return { kir, adet };
   }
@@ -560,7 +601,10 @@
     for (const e of ham) {
       const tohum = Number.isInteger(e.tohum) && e.tohum > 0 && !gorulen.has(e.tohum) ? e.tohum : ++enb;
       gorulen.add(tohum);
-      ekle.push({ tur: e.tur, katalog: e.katalog, x: e.x, y: e.y, olcek: sayi(e.olcek) && e.olcek > 0 ? e.olcek : 1, tohum });
+      const q = { tur: e.tur, katalog: e.katalog, x: e.x, y: e.y, olcek: sayi(e.olcek) && e.olcek > 0 ? e.olcek : 1, tohum };
+      if (sayi(e.aci)) q.aci = ((Math.round(e.aci) % 360) + 360) % 360; // BS2
+      if (e.ayna === true) q.ayna = true;
+      ekle.push(q);
     }
     let ayar = {};
     if (j.ayar && typeof j.ayar === 'object' && !Array.isArray(j.ayar)) { try { ayar = kopya(j.ayar); } catch (e) { ayar = {}; } }
@@ -619,6 +663,8 @@
     const G = oyun();
     if (!G) return false;
     hayvanSar();
+    cizimSar();
+    G._bsOgeler = []; // BS2: bordür/sembol/3B obje yalnız yamadan gelir
     const a = haritaYamaAnahtari();
     durum.anahtar = a; durum.yama = bos(a); durum.kaynak = ''; durum.sonTohum = 0;
     // HDZ2a: ekleme şablonları, oyunun bu bölüm için kurduğu ev ve ilk sandıktan (yamadan önce)
@@ -717,7 +763,7 @@
     const kir = new Set(); kaynakKat(kir, T); yenidenKur(kir);
     return true;
   }
-  function apiEkle(tur, katalog, x, y, olcek) {
+  function apiEkle(tur, katalog, x, y, olcek, ek) {
     api.sonRed = '';
     if (!canliMi()) return null;
     const T = turBul(tur);
@@ -727,13 +773,37 @@
     const Y = durumAl().yama;
     const tohum = yeniTohum(Y);
     const s = sayi(olcek) && olcek > 0 ? olcek : 1;
-    const o = ekleYap(T, katalog, Number(x), Number(y), s, tohum);
+    const o = ekleYap(T, katalog, Number(x), Number(y), s, tohum, ek);
     if (!o) { api.sonRed = red; return null; }
     const a = T.al(o);
     if (T.anlik) Y.ayar[tur] = T.anlikAl();
-    else Y.ekle.push({ tur, katalog: String(katalog), x: a.x, y: a.y, olcek: s, tohum });
+    else {
+      const e = { tur, katalog: String(katalog), x: a.x, y: a.y, olcek: s, tohum };
+      if (T.bs) bsKayit(e, o);
+      Y.ekle.push(e);
+    }
     const kir = new Set(); kaynakKat(kir, T); yenidenKur(kir);
     return { tur, kimlik: o._hk };
+  }
+  // BS2: eklenmiş bordür/sembol/3B objenin ölçeği, açısı, aynası değişir; yamadaki ekle kaydı yerinde güncellenir
+  function bsKayit(e, o) {
+    e.x = o.x; e.y = o.y; e.olcek = o.olcek;
+    if (o.aci) e.aci = o.aci; else delete e.aci;
+    if (o.ayna) e.ayna = true; else delete e.ayna;
+  }
+  function apiAyarla(tur, kimlik, ek) {
+    if (!canliMi() || !ek) return false;
+    const T = turBul(tur);
+    if (!T || !T.guncelle) return false;
+    const o = bulHk(T, kimlik);
+    if (!o) return false;
+    T.guncelle(o, ek);
+    const k = kirp(o.x, o.y, o.w, o.h);
+    T.ver(o, k.x, k.y);
+    const e = durumAl().yama.ekle.find((q) => 'e' + q.tohum === String(o._hk));
+    if (e) bsKayit(e, o);
+    const kir = new Set(); kaynakKat(kir, T); yenidenKur(kir);
+    return true;
   }
   function yamaAl() {
     const d = durumAl(), Y = kopya(d.yama);
@@ -798,6 +868,107 @@
     return (ctx, w, h) => { if (!resimCiz(ctx, w, h, 'hayvan-' + k + '-yatan')) { hayvanIste([k]); yd(ctx, w, h); } };
   }
 
+  // ---------- BS2: resimler, katalog öğeleri, çizim ----------
+  const bsKat = () => (typeof BS_KATALOG === 'object' && BS_KATALOG) || {};
+  const modelVar = (g) => !!(window.Obje3D && window.Obje3D.modelVar(g));
+  const bsResimler = new Map();
+  // gorsel/<g>.webp tembel yüklenir; yüklenince ya da yüklenemeyince 'bs-resim' olayı (katalog ve düzenleyici tazelenir)
+  function bsResim(g) {
+    let r = bsResimler.get(g);
+    if (r) return r;
+    r = { im: new Image(), ok: false, hata: false };
+    bsResimler.set(g, r);
+    r.im.onload = () => { r.ok = true; window.dispatchEvent(new Event('bs-resim')); };
+    r.im.onerror = () => { r.hata = true; window.dispatchEvent(new Event('bs-resim')); };
+    r.im.src = 'gorsel/' + g + '.webp';
+    return r;
+  }
+  function bsGorsel(g) {
+    if (gorselVar(g) && typeof gorsel === 'function') { try { const im = gorsel(g); if (im && (im.naturalWidth || im.width)) return im; } catch (e) { /* paket resmi yok */ } }
+    const r = bsResim(g);
+    return r.ok ? r.im : null;
+  }
+  const bsResimVar = (g) => gorselVar(g) || bsResim(g).ok;
+  function bsOnizle(g, uc) {
+    const yd = yedek(uc ? '#7c3aed' : '#a16207');
+    return (ctx, w, h) => {
+      let im = uc && window.Obje3D ? window.Obje3D.sprite(g, 0) : null;
+      if (!im) im = bsGorsel(g);
+      const iw = im && (im.naturalWidth || im.width), ih = im && (im.naturalHeight || im.height);
+      if (!iw || !ih) { yd(ctx, w, h); return; }
+      const s = Math.min(w / iw, h / ih);
+      ctx.drawImage(im, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s);
+    };
+  }
+  // BS_KATALOG öğesi → katalog öğeleri (bordür ya da sembol; modeli varsa ayrıca 3B obje)
+  function bsOgeler(e) {
+    const L = [{ katalog: e.gorsel, ad: e.ad, tur: e.tur === 'bordur' ? 'bordur' : 'sembol', onizle: bsOnizle(e.gorsel) }];
+    if (modelVar(e.gorsel)) L.push({ katalog: e.gorsel, ad: e.ad, tur: 'obje3b', uc: true, onizle: bsOnizle(e.gorsel, true) });
+    return L;
+  }
+  // Tüm ülkelerde ada göre arama (yalnız eşleşenlerin resmi istenir)
+  function bsAra(metin) {
+    const q = String(metin || '').toLocaleLowerCase('tr').trim(), out = [], K = bsKat();
+    if (!q) return out;
+    for (const kod of Object.keys(K)) {
+      for (const e of Array.isArray(K[kod]) ? K[kod] : []) {
+        if (out.length >= 60) return out;
+        if (!e || typeof e.ad !== 'string' || !e.gorsel || e.ad.toLocaleLowerCase('tr').indexOf(q) < 0 || !bsResimVar(e.gorsel)) continue;
+        for (const o of bsOgeler(e)) out.push(o);
+      }
+    }
+    return out;
+  }
+  function bsOgeCiz(c, o) {
+    let im = o.bs === 'obje3b' && window.Obje3D ? window.Obje3D.sprite(o.gorsel, o.aci || 0) : null;
+    const uc = !!im;
+    if (!im) im = bsGorsel(o.gorsel); // model yüklenene kadar 2B resim
+    const iw = im && (im.naturalWidth || im.width), ih = im && (im.naturalHeight || im.height);
+    if (!iw || !ih) return false;
+    const don = o.bs === 'bordur' ? o.aci || 0 : 0, dik = don % 180 !== 0;
+    const bw = dik ? o.h : o.w, bh = dik ? o.w : o.h, s = Math.min(bw / iw, bh / ih), dw = iw * s, dh = ih * s;
+    c.translate(o.x, o.y);
+    if (don) c.rotate(don * Math.PI / 180);
+    if (o.ayna) c.scale(-1, 1);
+    c.drawImage(im, -dw / 2, o.bs === 'bordur' ? -dh / 2 : bh / 2 - dh, dw, dh);
+    if (uc) api.bs3bToplam++;
+    return true;
+  }
+  // render()'dan sonra: önce bordürler, sonra semboller/3B objeler taban y'sine göre. Avcının altında/arkasında kalanlar
+  // avcı kutusu kırpılarak çizilir (avcı üstte görünür).
+  function bsCiz() {
+    const G = oyun(), L = G && G._bsOgeler;
+    api.bsCizilen = 0;
+    if (!L || !L.length || !G.ctx || !G.canvas || !G.camera) return;
+    const c = G.ctx, z = G.canvas.width / Math.max(1, innerWidth) * (G.viewScale || 1);
+    const cx = G.camera.x, cy = G.camera.y, x1 = cx + G.canvas.width / z, y1 = cy + G.canvas.height / z;
+    const P = G.player, pr = P && sayi(P.x) && sayi(P.y) ? P.r || P.radius || 20 : 0;
+    const sira = L.filter((o) => o.x + o.w / 2 > cx && o.x - o.w / 2 < x1 && o.y + o.h / 2 > cy && o.y - o.h / 2 < y1)
+      .sort((a, b) => (a.bs === 'bordur' ? 0 : 1) - (b.bs === 'bordur' ? 0 : 1) || (a.y + a.h / 2) - (b.y + b.h / 2));
+    if (!sira.length) return;
+    c.save();
+    c.setTransform(z, 0, 0, z, -cx * z, -cy * z);
+    for (const o of sira) {
+      c.save();
+      if (pr && (o.bs === 'bordur' || o.y + o.h / 2 < P.y)) {
+        c.beginPath(); c.rect(cx, cy, x1 - cx, y1 - cy); c.rect(P.x - pr * 1.3, P.y - pr * 2.8, pr * 2.6, pr * 3.9); c.clip('evenodd');
+      }
+      try { if (bsOgeCiz(c, o)) api.bsCizilen++; } finally { c.restore(); }
+    }
+    c.restore();
+  }
+  let cizimSarili = false;
+  function cizimSar() {
+    if (cizimSarili || typeof window.render !== 'function') return;
+    const eski = window.render;
+    cizimSarili = true;
+    window.render = function () {
+      const r = eski.apply(this, arguments);
+      try { bsCiz(); } catch (e) { console.error('harita-yama bs çizim', e); }
+      return r;
+    };
+  }
+
   // Ülkeye özgü gruplar (ulke alanıyla) ve tema bağımsız gruplar
   function katalog(ulkeKodu) {
     let kod = String(ulkeKodu || '').toUpperCase();
@@ -843,6 +1014,15 @@
       grup('Hayvanlar', hv, kod);
       const ck = 'cim-' + kod;
       if (gorselVar(ck) || (window.GORSEL_PAKET && window.GORSEL_PAKET[ck])) grup('Çalı/Çim', [{ katalog: 'cali', ad: 'Çim', tur: 'cali', onizle: onizle(gorselVar(ck) ? ck : null, yedek('#15803d')) }], kod);
+      // BS2: yalnız bu ülkenin resimleri tembel istenir; resmi olmayan öğe gösterilmez
+      const bord = [], semb = [], uc = [], bl = bsKat()[kod];
+      for (const e of Array.isArray(bl) ? bl : []) {
+        if (!e || !e.gorsel || !bsResimVar(e.gorsel)) continue;
+        for (const q of bsOgeler(e)) (q.tur === 'obje3b' ? uc : q.tur === 'bordur' ? bord : semb).push(q);
+      }
+      grup('Yol bordürleri', bord, kod);
+      grup('Kültürel semboller', semb, kod);
+      grup('3B objeler', uc, kod);
     } else grup('Binalar', binalar);
     if (typeof YOLCULUK_DONATI === 'object' && YOLCULUK_DONATI) {
       for (const [ad, aile] of [['Doğa', 'doga'], ['Köy', 'koy'], ['Ürkünç', 'urkek']]) {
@@ -875,6 +1055,8 @@
     nesneler, bul,
     tasi: apiTasi, sil: apiSil, ekle: apiEkle,
     yamaAl, yamaUygula, sifirla, kaydet, katalog, onden, bolumKuruldu,
+    ayarla: apiAyarla, bsAra, // BS2
+    bsCizilen: 0, bs3bToplam: 0, // son karede çizilen bs öğesi; 3B sprite ile çizim sayacı
   };
   for (const ad of Object.keys(TURLER)) {
     const T = TURLER[ad];

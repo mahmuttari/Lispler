@@ -15,7 +15,7 @@
   const cam = { x: 0, y: 0, z: 0.7 };
   const geriY = [], ileriY = [], dinleyiciler = [], ptr = new Map(), ui = {};
   let secim = '', hazir = false, denemede = false, izgara = 0;
-  let seciliK = null, seciliN = null, bekleyen = null, surukle = null, istek = 0, miniTaban = null;
+  let seciliK = null, seciliN = null, bekleyen = null, surukle = null, istek = 0, miniTaban = null, sonSay = -1;
 
   const CSS = [
     'body.hd-kip #screen-game > :not(canvas){display:none!important}',
@@ -115,6 +115,8 @@
     const isik = window.isikHalkasiCiz;
     try { window.isikHalkasiCiz = null; render(); } catch (e) { console.error('harita-duzenle çizim', e); } finally { window.isikHalkasiCiz = isik; }
     if (c.kareBitir) c.kareBitir();
+    // render() hayvan/çalı gibi tembel dizileri kurabilir: Say sayacı nesneler() ile eş tutulur
+    try { const L = hy().nesneler(); if (L.length !== sonSay) sayYaz(L); } catch (e) { /* liste yok */ }
     ustCiz(c, k);
     miniCiz();
     try { if (typeof zeminGorunurKur === 'function' && zeminGorunurKur()) iste(); } catch (e) { /* zemin sonra */ }
@@ -139,6 +141,11 @@
       c.font = Math.round(18 / cam.z) + 'px sans-serif'; c.textBaseline = 'bottom'; c.fillStyle = '#e5e7eb';
       c.fillText('🔒', x - n.w / 2, y - n.h / 2 - 2 / cam.z);
     }
+    // BS2: 3B obje döndürme tutamacı, bordür dizme çizgisi, döndürürken açı
+    if (n.tur === 'obje3b' && !n.kilitli) { const h = tutamac(n); c.beginPath(); c.arc(h.x, h.y, 9 / cam.z, 0, Math.PI * 2); c.fillStyle = '#2563eb'; c.fill(); c.strokeStyle = '#fff'; c.stroke(); }
+    const d = surukle;
+    if (d && d.tur === 'dizi') { c.strokeStyle = '#22d3ee'; c.beginPath(); c.moveTo(d.x0, d.y0); c.lineTo(d.x1, d.y1); c.stroke(); }
+    if (d && d.tur === 'don') { c.font = Math.round(16 / cam.z) + 'px sans-serif'; c.textBaseline = 'bottom'; c.fillStyle = '#fff'; c.fillText(d.aci + '°', n.x, n.y - n.h / 2 - 6 / cam.z); }
     c.restore();
   }
   function miniCiz() {
@@ -176,6 +183,7 @@
     const say = {}, T = hy().turler;
     for (const n of L) say[n.tur] = (say[n.tur] || 0) + 1;
     ui.say.textContent = 'Say: ' + L.length;
+    sonSay = L.length;
     ui.sayListe.textContent = '';
     for (const t of Object.keys(say).sort((a, b) => say[b] - say[a])) yap('div', { textContent: ((T[t] && T[t].ad) || t) + ': ' + say[t] }, ui.sayListe);
   }
@@ -249,7 +257,7 @@
   }
   function katalogAnahtari(n) {
     const o = n.ref || {};
-    if (o._hy) { const e = hy().yamaAl().ekle.find((q) => 'e' + q.tohum === String(n.kimlik)); if (e) return { k: e.katalog, s: e.olcek }; }
+    if (o._hy) { const e = hy().yamaAl().ekle.find((q) => 'e' + q.tohum === String(n.kimlik)); if (e) return { k: e.katalog, s: e.olcek, ek: { aci: e.aci || 0, ayna: !!e.ayna } }; }
     switch (n.tur) {
       case 'su': case 'lav': case 'diken': case 'sandik': case 'cali': return { k: n.tur };
       case 'yapi': return o.anahtar ? { k: o.anahtar } : null;
@@ -269,7 +277,7 @@
     if (!n || n.kilitli) return null;
     const T = hy().turler[n.tur], k = katalogAnahtari(n);
     if (!T || !T.kopyalanabilir || !k) return null;
-    const r = komut(() => hy().ekle(n.tur, k.k, n.x + 40, n.y + 40, k.s || 1));
+    const r = komut(() => hy().ekle(n.tur, k.k, n.x + 40, n.y + 40, k.s || 1, k.ek));
     if (r) sec(r);
     return r;
   }
@@ -279,6 +287,33 @@
     if (n.kilitli) return;
     const t = n.tur, k = n.kimlik, ox = n.x, oy = n.y, nx = n.x + dx, ny = n.y + dy;
     if (!komut(() => hy().tasi(t, k, nx, ny), () => hy().tasi(t, k, ox, oy))) redNot('Buraya taşınamaz');
+  }
+
+  // ---------- BS2: bordür / sembol / 3B obje ----------
+  function tutamac(n) { return { x: n.x + n.w / 2, y: n.y - n.h / 2 }; }
+  // ölçek/açı/ayna değişikliği; geri al eski değerlere döner
+  function bsAyarla(n, ek) {
+    n = n || seciliN;
+    if (!n || !n.ref || n.kilitli || !ek) return null;
+    const o = n.ref, t = n.tur, k = n.kimlik, eski = { olcek: o.olcek, aci: o.aci || 0, ayna: !!o.ayna };
+    return komut(() => hy().ayarla(t, k, ek), () => hy().ayarla(t, k, eski));
+  }
+  function dondur(yon) {
+    const n = seciliN;
+    if (!n || !n.ref || (n.tur !== 'bordur' && n.tur !== 'obje3b')) return null;
+    return bsAyarla(n, { aci: (n.ref.aci || 0) + (n.tur === 'bordur' ? 90 : 15) * (yon < 0 ? -1 : 1) });
+  }
+  // Shift + sürükle: seçili bordürden çizgi boyunca öğe boyu aralıkla bordür dizilir (tek komut)
+  function diziBirak(s) {
+    const o = s.n.ref, ka = katalogAnahtari(s.n), dx = s.x1 - s.x0, dy = s.y1 - s.y0, d = Math.hypot(dx, dy), L = Math.max(o.w, o.h);
+    if (!ka || !(L > 0) || d < L / 2) return;
+    const adet = Math.min(200, Math.floor(d / L) + 1), ek = { aci: Math.abs(dx) >= Math.abs(dy) ? 0 : 90, ayna: !!o.ayna };
+    const r = komut(() => {
+      let m = 0;
+      for (let i = 0; i < adet; i++) { const f = i * L / d; if (hy().ekle('bordur', ka.k, yapistir(s.x0 + dx * f), yapistir(s.y0 + dy * f), ka.s || 1, ek)) m++; }
+      return m || null;
+    });
+    if (ui.not) ui.not.textContent = r ? r + ' bordür dizildi' : 'Buraya bordür konamadı';
   }
 
   // ---------- harita kurulumu ----------
@@ -366,6 +401,12 @@
     if (e.button !== 0) return;
     const w = dunyaya(e.clientX, e.clientY);
     if (bekleyen) { const oge = bekleyen; bekleyen = null; surukle = null; ekleOge(oge, w.x, w.y); return; }
+    const sn = seciliN;
+    if (sn && sn.ref && sn.tur === 'obje3b' && !sn.kilitli) {
+      const h = tutamac(sn);
+      if (Math.hypot(w.x - h.x, w.y - h.y) <= 14 / cam.z) { const a0 = sn.ref.aci || 0; surukle = { tur: 'don', id: e.pointerId, n: sn, aci0: a0, aci: a0, d0: Math.atan2(w.y - sn.y, w.x - sn.x) }; iste(); return; }
+    }
+    if (e.shiftKey && sn && sn.ref && sn.tur === 'bordur') { surukle = { tur: 'dizi', id: e.pointerId, n: sn, x0: w.x, y0: w.y, x1: w.x, y1: w.y }; return; }
     let n = null;
     try { n = hy().bul(w.x, w.y); } catch (er) { n = null; }
     if (n) {
@@ -380,7 +421,7 @@
     return document.pointerLockElement ? { x: s.mx, y: s.my } : { x: e.clientX - s.sx, y: e.clientY - s.sy };
   }
   function hareket(e) {
-    const s = surukle, benim = !!s && s.tur === 'tasi' && s.id === e.pointerId;
+    const s = surukle, benim = !!s && s.id !== undefined && s.id === e.pointerId;
     if (!ptr.has(e.pointerId) && !benim) return;
     if (ptr.has(e.pointerId)) ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (!s) return;
@@ -399,13 +440,26 @@
       if (!s.oynadi && Math.hypot(f.x, f.y) < 4) return;
       s.oynadi = true; s.dx = f.x / cam.z; s.dy = f.y / cam.z;
       iste();
+    } else if (benim && (s.tur === 'don' || s.tur === 'dizi')) {
+      const w = dunyaya(e.clientX, e.clientY);
+      s.x1 = w.x; s.y1 = w.y;
+      if (s.tur === 'don') s.aci = ((Math.round((s.aci0 + (Math.atan2(w.y - s.n.y, w.x - s.n.x) - s.d0) * 180 / Math.PI) / 15) * 15) % 360 + 360) % 360;
+      iste();
     }
   }
   function yukari(e) {
-    const s = surukle, benim = !!s && s.tur === 'tasi' && s.id === e.pointerId;
+    const s = surukle, benim = !!s && s.id !== undefined && s.id === e.pointerId;
     if (!ptr.has(e.pointerId) && !benim) return;
     ptr.delete(e.pointerId);
     surukle = null;
+    if (benim && (s.tur === 'don' || s.tur === 'dizi')) {
+      if (e.type === 'pointerup') {
+        if (s.tur === 'don') { if (s.aci !== s.aci0) bsAyarla(s.n, { aci: s.aci }); }
+        else { const w = dunyaya(e.clientX, e.clientY); s.x1 = w.x; s.y1 = w.y; diziBirak(s); }
+      }
+      iste();
+      return;
+    }
     // son konum bırakma anındaki imleçten alınır (ara hareket olayları kaçmış olsa da taşınır)
     if (benim && e.type === 'pointerup' && Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) {
       const f = fark(s, e);
@@ -433,7 +487,8 @@
     else if (k.indexOf('Arrow') === 0) {
       const a = e.shiftKey ? 20 : 2;
       kaydir(k === 'ArrowLeft' ? -a : k === 'ArrowRight' ? a : 0, k === 'ArrowUp' ? -a : k === 'ArrowDown' ? a : 0);
-    } else if (k === 'Escape') { bekleyen = null; sec(null); }
+    } else if (!ctrl && (kk === 'q' || kk === 'e') && seciliN && (seciliN.tur === 'bordur' || seciliN.tur === 'obje3b')) dondur(kk === 'e' ? 1 : -1);
+    else if (k === 'Escape') { bekleyen = null; sec(null); }
     else ok = false;
     if (ok) { e.preventDefault(); e.stopPropagation(); }
   }
@@ -494,7 +549,7 @@
       cv.addEventListener('contextmenu', (e) => { if (!denemede) e.preventDefault(); });
       document.addEventListener('keydown', tus, true);
       window.addEventListener('resize', yerlesim);
-      for (const ad of ['gorsel-yuklendi', 'uc-avci-hazir', 'uc-avci-model']) window.addEventListener(ad, () => iste());
+      for (const ad of ['gorsel-yuklendi', 'uc-avci-hazir', 'uc-avci-model', 'bs-resim', 'obje-3d-hazir']) window.addEventListener(ad, () => iste());
       let q = null;
       try { q = new URLSearchParams(location.search).get('harita'); } catch (e) { q = null; }
       if (!q) { try { q = localStorage.getItem(LS_SON); } catch (e) { q = null; } }
@@ -521,6 +576,7 @@
       return () => { const i = dinleyiciler.indexOf(fn); if (i >= 0) dinleyiciler.splice(i, 1); };
     },
     komut, geriAl, yinele, sil, cogalt,
+    bsAyarla: (n, ek) => bsAyarla(n, ek), dondur, // BS2
     katalogAnahtari: (n) => { try { return n ? katalogAnahtari(n) : null; } catch (e) { return null; } }, // HDZ2b2: özellik paneli için
     adimlar: () => ({ geri: geriY.length, ileri: ileriY.length }),
     kamera: { dunyaya, ekrana, ortala, tumunuGor, merkez, get x() { return cam.x; }, get y() { return cam.y; }, get z() { return cam.z; } },

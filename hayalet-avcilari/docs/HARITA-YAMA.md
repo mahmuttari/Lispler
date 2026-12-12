@@ -70,6 +70,23 @@ Kilitli türler değişmez: `tasi`, `sil` ve `ekle` bu türlerde `false` / `null
 - `sandik` ekleme: katalog `sandik` (grup `Sandık`). Yeni sandık, bu bölümde oyunun kurduğu ilk sandığın kopyasıdır. Bölümde sandık yoksa eklenemez.
 - `ev` ekleme: katalog `ev` ya da `market` (grup `Binalar`). Haritada tek ev olur, önce var olan silinmelidir. Yeni ev, bu bölümde oyunun kurduğu evin kopyasıdır; yoksa `yolculukEvKur()` denenir. Kapı ve çarpışma `evGeometri` ile yeni yere göre kurulur. `market` eklenince `ev.market = true` ve `ev.marketK = marketAnahtari()` olur; kapıda beklenince mağaza ve satılık araçlar (MRK-A1) açılır.
 
+### BS2: bordür, kültürel sembol, 3B obje
+
+- Kaynak: `www/gorsel/bs-katalog.js` (`BS_KATALOG`, yalnız düzenleyicide yüklenir), resimler `gorsel/<gorsel>.webp`, modeller `model/bs-<gorsel>.glb` (hangileri var: `model/bs-liste.json` `{modeller: [...]}`).
+- Türler `game._bsOgeler` dizisinde (her bölüm kurulumunda boşalır, yalnız yamadan gelir). Konum kutu merkezidir.
+  - `bordur` (katalog `bord-XX-nn`): çarpışma yok, avcının altında çizilir. `aci` 0/90/180/270; 90/270'te kutu döner.
+  - `sembol` (katalog `semb-XX-nn`): tabanda elips çarpışma (genişliğin %60'ı × yüksekliğin %20'si, `walls` içinde yan yana disklerle), y'ye göre sıralı.
+  - `obje3b` (katalog `bord-`/`semb-`, modeli olan): sembol gibi çarpışır; `aci` 0–345 (15° adım).
+  - Ortak alanlar: `olcek` (0.4–2.5), `ayna`.
+- `ekle` kaydı ek alan taşır: `{"tur": "obje3b", "katalog": "semb-TR-11", "x": 900, "y": 600, "olcek": 1.2, "aci": 45, "ayna": true, "tohum": 3}`. Alanı olmayan eski yamalar aynen çalışır.
+- Çizim: `harita-yama.js` global `render()`'ı sarar (ilk `bolumKuruldu`'da). Render'dan sonra önce bordürler, sonra sembol/3B objeler taban y'sine göre çizilir. Avcının altında/arkasında kalan öğeler avcı kutusu kırpılarak çizilir (game.js'te ayrı katman kancası yok).
+- `www/obje-3d.js` (`window.Obje3D`): three.js tembel. Her (model, açı) için bir kez 256 px sprite üretir ve önbelleğe alır; kare başına WebGL çizimi yapılmaz. Model gelene kadar 2B resim gösterilir. Olay: `obje-3d-hazir`; resim olayı: `bs-resim`.
+- API: `ayarla(tur, kimlik, {olcek, aci, ayna})`, `bsAra(metin)` (tüm ülkelerde ada göre), `bs3bToplam` (3B sprite ile çizim sayacı).
+- Katalog: ülke gruplarına `Yol bordürleri`, `Kültürel semboller`, `3B objeler` (modeli varsa) eklenir. Yalnız seçili ülkenin resimleri istenir; resmi yüklenemeyen öğe gösterilmez.
+- Düzenleyici: Ölçek kaydırıcısı, Ayna, `90° döndür` (bordür), açı kaydırıcısı ve ⟲/⟳ (3B), Q/E ile döndürme (bordür 90°, 3B 15°), seçili 3B objede döndürme tutamacı. Seçili bordürle Shift+sürükle çizgi boyunca bordür dizer; tek Geri al ile kalkar.
+
+Sınama: `node test/bs2.test.mjs`.
+
 ## Kimlik kuralı
 
 Kimlik, o türün üretim sırasındaki indeksidir. Tohumlu üretim her cihazda aynı olduğu için kararlıdır.

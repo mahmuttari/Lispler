@@ -27,9 +27,13 @@
     '#hd-sag button{min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font:600 14px system-ui,sans-serif;cursor:pointer}',
     '#hd-sag button:disabled{opacity:.45;cursor:default}',
     '.hd-sira{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}',
+    '#hd-kat-ara{width:100%;box-sizing:border-box;min-height:34px;padding:0 8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font:14px system-ui,sans-serif}',
+    '.hd-kart{position:relative}',
+    '.hd-rozet{position:absolute;top:3px;right:5px;padding:1px 5px;border-radius:6px;background:#7c3aed;color:#fff;font:700 11px system-ui,sans-serif;pointer-events:none}',
+    '#hd-sag input[type=range]{width:120px}',
   ].join('');
   let sol = null, sag = null, ulkeSec = null, sekme = null, liste = null, gozcu = null, sunucu = null, dosyaGir = null;
-  let katGrup = '', sonHarita = null, sonSag = null, taze = 0;
+  let katGrup = '', sonHarita = null, sonSag = null, taze = 0, ara = null;
 
   function yap(tag, ozel, ust) { const e = document.createElement(tag); if (ozel) Object.assign(e, ozel); if (ust) ust.appendChild(e); return e; }
   function dugme(ust, id, yazi, fn, once) { const b = yap('button', { id, type: 'button', textContent: yazi, title: yazi }); b.addEventListener('click', fn); ust.insertBefore(b, once || null); return b; }
@@ -66,7 +70,8 @@
   }
   function katalogKur() {
     let G = [];
-    try { G = hy().katalog(ulkeSec.value || '-') || []; } catch (e) { G = []; }
+    const q = ara ? ara.value.trim() : '';
+    try { G = q ? [{ grup: 'Arama', ogeler: hy().bsAra(q) }] : hy().katalog(ulkeSec.value || '-') || []; } catch (e) { G = []; }
     if (!G.some((g) => g.grup === katGrup)) katGrup = G[0] ? G[0].grup : '';
     sekme.textContent = '';
     for (const g of G) {
@@ -80,6 +85,8 @@
     for (const oge of g ? g.ogeler : []) {
       const k = yap('div', { className: 'hd-kart', title: oge.ad }, liste);
       k.dataset.katalog = oge.katalog;
+      k.dataset.tur = oge.tur;
+      if (oge.uc) yap('b', { className: 'hd-rozet', textContent: '3B' }, k);
       const cv = yap('canvas', { width: 96, height: 72 }, k);
       cv._oge = oge;
       yap('span', { textContent: oge.ad }, k);
@@ -117,17 +124,35 @@
       let konan = 0;
       for (let d = 0; d < adet * 80 && konan < adet; d++) {
         const x = 60 + bw / 2 + rnd() * Math.max(1, W - 120 - bw), y = 60 + bh / 2 + rnd() * Math.max(1, H - 120 - bh);
-        if (!bos(x, y) || !hy().ekle(n.tur, ka.k, x, y, ka.s || 1)) continue;
+        if (!bos(x, y) || !hy().ekle(n.tur, ka.k, x, y, ka.s || 1, ka.ek)) continue;
         L.push({ x, y, w: bw, h: bh }); konan++;
       }
       return konan || null;
     });
     not(r ? r + ' tane eklendi' : 'Boş yer bulunamadı');
   }
+  // BS2: bordür / sembol / 3B obje: ölçek kaydırıcısı, ayna, döndürme (hepsi geri alınabilir)
+  function bsPanel(n) {
+    const o = n.ref, ay = (ek) => hd().bsAyarla(n, ek);
+    const l = yap('label', { textContent: 'Ölçek' }, sag);
+    const r = yap('input', { id: 'hd-bs-olcek', type: 'range', min: '0.4', max: '2.5', step: '0.1', value: String(o.olcek || 1) }, l);
+    r.addEventListener('change', () => ay({ olcek: Number(r.value) }));
+    const s = yap('div', { className: 'hd-sira' }, sag);
+    dugme(s, 'hd-ayna', '⇋ Ayna', () => ay({ ayna: !o.ayna }));
+    if (n.tur === 'bordur') dugme(s, 'hd-dondur90', '↻ 90° döndür', () => hd().dondur(1));
+    if (n.tur !== 'obje3b') return;
+    dugme(s, 'hd-sola', '⟲', () => hd().dondur(-1));
+    dugme(s, 'hd-saga', '⟳', () => hd().dondur(1));
+    const l2 = yap('label', { textContent: 'Döndür' }, sag);
+    const d = yap('input', { id: 'hd-aci', type: 'range', min: '0', max: '359', step: '15', value: String(o.aci || 0) }, l2);
+    const y = yap('span', { textContent: (o.aci || 0) + '°' }, l2);
+    d.addEventListener('input', () => { y.textContent = d.value + '°'; });
+    d.addEventListener('change', () => ay({ aci: Number(d.value) }));
+  }
   function sagKur() {
     let n = null;
     try { n = hd().secili(); } catch (e) { n = null; }
-    const an = n ? [n.tur, n.kimlik, Math.round(n.x), Math.round(n.y)].join('|') : '';
+    const an = n ? [n.tur, n.kimlik, Math.round(n.x), Math.round(n.y), n.ref && n.ref.bs ? [n.ref.olcek, n.ref.aci, n.ref.ayna].join(',') : ''].join('|') : '';
     if (an === sonSag) return;
     sonSag = an;
     sag.textContent = '';
@@ -139,6 +164,7 @@
     kutu('hd-y', 'y', Math.round(n.y), (v) => tasi(n, n.x, v));
     const e = ekleKaydi(n);
     if (e && OLCEKLI.includes(n.tur)) kutu('hd-olcek', 'Ölçek', e.olcek, (v) => olcekle(n, e, v));
+    if (n.ref && n.ref.bs && !n.kilitli) bsPanel(n);
     if (n.kilitli) { yap('p', { textContent: 'Kilitli: taşınamaz, silinemez' }, sag); return; }
     const s = yap('div', { className: 'hd-sira' }, sag);
     dugme(s, 'hd-sil', '🗑 Sil', () => hd().sil());
@@ -211,6 +237,8 @@
       if (u && u.kod) yap('option', { value: String(u.kod).toUpperCase(), textContent: bayraksiz(u.ad || u.kod) }, ulkeSec);
     }
     ulkeSec.addEventListener('change', katalogKur);
+    ara = yap('input', { id: 'hd-kat-ara', type: 'search', placeholder: '🔍 Ara (tüm ülkeler)', title: 'Katalogda ada göre ara' }, sol);
+    ara.addEventListener('input', katalogKur);
     sekme = yap('div', { id: 'hd-kat-sekme' }, sol);
     liste = yap('div', { id: 'hd-kat-liste' }, sol);
     if (typeof IntersectionObserver === 'function') {
@@ -219,6 +247,8 @@
     window.addEventListener('gorsel-yuklendi', () => {
       if (!taze) taze = requestAnimationFrame(() => { taze = 0; liste.querySelectorAll('canvas[data-cizildi]').forEach(onizle); });
     });
+    // BS2: bordür/sembol resmi ya da 3B model listesi gelince katalog hemen yeniden kurulur
+    for (const ad of ['bs-resim', 'obje-3d-hazir']) window.addEventListener(ad, () => { if (sonHarita !== null) katalogKur(); });
     hd().degisti(guncelle);
     guncelle();
     sunucuVar();

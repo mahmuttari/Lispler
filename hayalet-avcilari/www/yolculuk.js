@@ -460,17 +460,54 @@ function yolculukArenaGuncelle(dt) {
   yolculukArenaToastKontrol();
 }
 
+// KPR-SRV: sunucu bölgede canlı hayalet sayarken (bolgeCanli > 0) yerelde hayalet kalmadıysa ilerleme izlenir: bolgeCanli azalması
+// ya da görünen sunucu hayaletinin hp'sinin düşmesi. İlerlemesiz geçen oyun süresi (dt) eşiği aşınca true döner (bölge temiz sayılır).
+// Görünen sunucu hayaleti yoksa eşik KPR_SRV_GORUNMEZ, varsa KPR_SRV_BEKLE. Bölge değişince sayaç sıfırlanır.
+const KPR_SRV_BEKLE = 20, KPR_SRV_GORUNMEZ = 10;
+function yolculukKprSrvSure(z, sc, dt) {
+  let S = game._kprSrv;
+  if (!S || S.z !== z) S = game._kprSrv = { z, sure: 0, canli: sc, hp: new Map() };
+  let ilerleme = sc < S.canli;
+  S.canli = sc;
+  const hp = new Map();
+  let gorunen = 0;
+  for (const g of game.ghosts) {
+    if (!g.sunucu || g.isBoss || g.bolge !== z) continue;
+    gorunen++;
+    if (!Number.isFinite(g.hp)) continue;
+    const k = g.id != null ? "i" + g.id : g, onceki = S.hp.get(k);
+    if (onceki != null && g.hp < onceki) ilerleme = true;
+    hp.set(k, g.hp);
+  }
+  S.hp = hp;
+  if (ilerleme) S.sure = 0;
+  S.sure += Math.max(0, dt || 0);
+  return S.sure >= (gorunen ? KPR_SRV_BEKLE : KPR_SRV_GORUNMEZ);
+}
+
 // Bölgeleri güncelle: kotası dolan ve hayaleti kalmayan bölge temizlenir, köprüsü açılır, sıradaki bölge etkin olur.
 // Arena (7): son köprü açıkken canlı oyuncuların hepsi ya da ilk girenden 10 sn sonra boss gelir.
 function yolculukBolgeGuncelle(dt) {
   if (!yolculukAcik() || !game || !game._yolculukDuzen || !game.bolgeTemiz) return;
   const A = YOLCULUK_AYAR;
+  let ilk = 0; // KPR-SRV: etkin (ilk temizlenmemiş) bölge
   for (let z = 1; z <= A.zoneCount; z++) {
     if (game.bolgeTemiz[z]) continue;
+    if (!ilk) ilk = z;
     if ((game.bolgeDogan[z] || 0) < (game.bolgeKota[z] || 0)) continue;
-    let canli = false;
-    for (const g of game.ghosts) if (!g.isBoss && g.bolge === z) { canli = true; break; }
-    if (!canli && typeof online !== "undefined" && online.mode && window.AgSunucu && AgSunucu.hayaletKipi && AgSunucu.hayaletKipi() && AgSunucu.bolgeCanli(z) > 0) canli = true; // SRV13
+    let canli = false, yerel = false;
+    for (const g of game.ghosts) if (!g.isBoss && g.bolge === z) { canli = true; if (!g.sunucu) { yerel = true; break; } }
+    const srv = typeof online !== "undefined" && online.mode && window.AgSunucu && AgSunucu.hayaletKipi && AgSunucu.hayaletKipi();
+    const sc = srv ? AgSunucu.bolgeCanli(z) : 0;
+    if (!canli && sc > 0) canli = true; // SRV13
+    // KPR-SRV: yalnız kurucuda (konuk köprüyü kurucudan alır); kalan sunucu hayaletleri silinmez
+    if (canli && !yerel && sc > 0 && z === ilk && (online.mode === "host" || !online.mode) && yolculukKprSrvSure(z, sc, dt)) {
+      canli = false;
+      // KPR-SRV: görünen artık sunucu hayaletleri vuruşla silinir (sunucunun hayalet tavanı sonraki bölgeyi tıkamasın)
+      if (typeof AgSunucu.vurus === "function") {
+        for (const g of game.ghosts.slice()) if (g.sunucu && g.bolge === z && g.hp > 0) AgSunucu.vurus(g, 250);
+      }
+    }
     if (canli) continue; // SRV13
     game.bolgeTemiz[z] = true;
     yolculukKopruAc(z - 1); // köprü bir daha kapanmaz
@@ -864,6 +901,7 @@ function* yolculukHaritaKurAdim() {
   game._arenaBossDurum = 0;
   game._arenaBekleme = 0;
   game._arenaSonToast = null;
+  game._kprSrv = null; // KPR-SRV sayacı yeni haritada sıfırlanır
   game.yuvalar = [];
   game.walls = [];
   game.waters = [];

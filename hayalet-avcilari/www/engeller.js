@@ -1880,6 +1880,7 @@
   function engelResmi(o) {
     const s = engelOlcegi();
     if (o._resim && o._olcek === s) return o._resim;
+    if (o._resimHata === s && performance.now() - (o._resimHataT || 0) < 2000) return null; // DNT-D-D2-4: tuval kurulamadıysa her karede yeniden denenmez
     engelTuvalBirak(o); o._olcek = s;
     // Obje payı resim henüz yüklenmemişken de verilir: gölge önbellek kenarında kesilmesin.
     // Su: kıyı süsleri (palmiye, bambu, kamış) kutunun dışına taşabilsin; diken: kenar şeridinin dışa sönen kısmı kesilmesin
@@ -1894,7 +1895,7 @@
     if (o.tur === "sinir" && Math.max(gw, gh) > SINIR_PARCA) return (o._resim = { parcali: true, gw, gh, s, yatay: gw >= gh, parcalar: new Map(), canli: [], pay: null });
     let c = null, cx = null;
     try { c = document.createElement("canvas"); c.width = gw; c.height = gh; cx = c.getContext("2d"); } catch (_) { cx = null; }
-    if (!cx || c.width !== gw || c.height !== gh) return null;
+    if (!cx || c.width !== gw || c.height !== gh) { o._resimHata = s; o._resimHataT = performance.now(); return null; } // DNT-D-D2-4
     cx.scale(s, s); cx.translate(px, py);
     _boyanan++;
     const canli = engelBoya(cx, o);

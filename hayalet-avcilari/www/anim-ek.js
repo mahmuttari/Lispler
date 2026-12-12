@@ -760,6 +760,7 @@ const ATIS_IZ = {
 };
 function atisIziStil(p) {
   if (!p || p.charKey === "bot") return null;
+  if (p.gun && !ATIS_IZ[p.gun] && typeof nadirIzStil === "function") return nadirIzStil(p.gun, ATIS_IZ); // AZR4: taban izi, kendi renginde
   return ATIS_IZ[p.gun || p.charKey] || null;
 }
 function izUzunluk(st) {
@@ -1022,7 +1023,7 @@ function aeHudKontrol(g) {
 // ---- Silah ve olay kancaları ----
 function aeBombaVurus(px, py) { aeParlama(0.25); aeSarsinti(0.25, 6); }
 function aeSimsekVur(g, sira) {
-  aeEkle("simsek", g.x, g.y, { sure: 0.35, hedefX: g.x, hedefY: g.y, bas: performance.now() + Math.min(11, sira) * 40 });
+  aeEkle("simsek", g.x, g.y, { sure: 0.35, hedefX: g.x, hedefY: g.y, now: performance.now() + Math.min(11, sira) * 40 }); // DNT-D-6: aeEkle başlangıcı now'dan okur (bas yok sayılıyordu); yıldırımlar 40 ms arayla iner
   if (sira === 0) aeParlama(0.08);
 }
 function aeSifaEkle(px, py) {

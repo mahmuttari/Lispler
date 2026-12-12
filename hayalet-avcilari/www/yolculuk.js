@@ -1885,6 +1885,12 @@ function yolculukTemaParcalariCiz(ctx, kip) {
     else { takA = yolculukTakResmi(TAK_RESIM.arka); takO = yolculukTakResmi(TAK_RESIM.on); }
   }
   if (tak && takA && takO && gorunur(tak.x, tak.y, tak.w, tak.h)) { takParca(tak.tanim.arka, takA, tak.arka.y, tak.tanim.arkaKutular); takParca(tak.tanim.on, takO, tak.on.y, tak.tanim.onKutular); }
+  else if (tak && kip !== "on" && gorunur(tak.x, tak.y, tak.w, tak.h)) { // DNT-D-D2-3: resim yüklenmediyse katı ayaklar basit taş sütun olarak görünür (görünmez engel kalmaz)
+    ctx.save();
+    ctx.fillStyle = "#8b8478"; ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 2;
+    for (const p of [tak.arka, tak.on]) { const w = p.rx * 1.6, h = 110; ctx.fillRect(p.x - w / 2, p.y - h, w, h); ctx.strokeRect(p.x - w / 2, p.y - h, w, h); }
+    ctx.restore();
+  }
   const tabelaK = yolculukTemaParca("tabela");
   if (tabelaK) {
     const b = yolculukBaslangic(), tw = 70, th = 70, tx = b.x + 70 - tw / 2, ty = b.y - 220;
@@ -2006,6 +2012,7 @@ function yolculukYoluGarantile() {
         // Sınır duvarlarını, hayalet yuvalarını ve yapıları koru
         if (liste === game.walls && (i < 4 || o.yuva || o.anahtar)) continue;
         liste.splice(i, 1);
+        if (o.donati && Array.isArray(game._yolculukDonatilar)) game._yolculukDonatilar = game._yolculukDonatilar.filter((q) => !(Math.abs(q.x - q.w / 2 - o.x) < 0.01 && Math.abs(q.y - q.h / 2 - o.y) < 0.01)); // DNT-D-D2-8: çarpışması kalkan süsün resmi de kalkar
         if (yolculukYolVarMi(b.x, b.y, arena.x, arena.y)) { tamam = true; break; }
       }
       if (tamam) break;

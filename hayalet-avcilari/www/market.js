@@ -174,11 +174,12 @@
     if (ekran) ekran.classList.remove("active", "market-acik");
     if (koruma) { clearInterval(koruma); koruma = 0; }
     const harcanan = Math.max(0, acilisPara - save.para);
-    const geri = Math.max(0, Math.min(save.para, emanet - harcanan));
+    const oyunda = !!game.running; // DNT-A-1: oyun market açıkken (sarılmamış bir yoldan) bittiyse emanet kasada kalır
+    const geri = oyunda ? Math.max(0, Math.min(save.para, emanet - harcanan)) : 0; // DNT-A-1: bitmiş oyunun runPara'sına taşınıp yok olmasın
     save.para -= geri; game.runPara = (game.runPara || 0) + geri; emanet = 0;
     try { persistSave(); } catch (_) {}
     const p = game.player;
-    if (p && eskiStat && p.charKey === eskiKarakter) { // geliştirme bu oyuna da: yalnız fark kadar (geçici güç etkileri bozulmaz)
+    if (oyunda && p && eskiStat && p.charKey === eskiKarakter) { // DNT-A-1: biten oyuna yansıtılmaz; geliştirme bu oyuna da: yalnız fark kadar (geçici güç etkileri bozulmaz)
       const y = computeStats(eskiKarakter);
       p.speed += (y.speed - eskiStat.speed) * 60;
       p.damage += y.damage - eskiStat.damage;
@@ -201,7 +202,9 @@
   window.marketAcikMi = () => acik;
 
   // Oyun market açıkken biterse / menüye dönülürse önce market kapanır (emanet para oyun içi paraya döner, sonra hesaplanır)
-  for (const ad of ["endGame", "quitToMenu", "startGame"]) sar(ad, function (eski, a) { if (acik) marketKapat(); return eski.apply(this, a); });
+  // DNT-A-1: çevrimiçi tur sonu (turSonu → oyunSonu), oda kapanması (odaKapandi), odadan çıkma (odadanCik), arkadaş daveti
+  // (davetiKabulEt → oyunSonu) ve parçalı yükleme (startGameParcali) endGame'den geçmez: market bunlarda da önce kapanır
+  for (const ad of ["endGame", "quitToMenu", "startGame", "startGameParcali", "oyunSonu", "odaKapandi", "odadanCik"]) sar(ad, function (eski, a) { if (acik) marketKapat(); return eski.apply(this, a); });
   // Geri düğmesi / Android geri tuşu markette oyundan çıkarmaz, markete kapatır
   sar("goToMenu", function (eski, a) { if (acik) { marketKapat(); return; } return eski.apply(this, a); });
 })();

@@ -482,9 +482,10 @@ function dugmeDuzenKur() {
   const sahne = document.getElementById("dd-sahne");
   if (sahne) {
     sahne.addEventListener("pointerdown", _ddSurukleBasla);
-    sahne.addEventListener("pointermove", _ddSurukleTasi);
-    sahne.addEventListener("pointerup", _ddSurukleBitir);
-    sahne.addEventListener("pointercancel", _ddSurukleBitir);
+    // DNT-A-10: sahne her harekette yeniden kurulduğundan yakalama düşer; parmak ayar panelindeyken de hareket ve bırakma alınsın
+    window.addEventListener("pointermove", _ddSurukleTasi);
+    window.addEventListener("pointerup", _ddSurukleBitir);
+    window.addEventListener("pointercancel", _ddSurukleBitir);
   }
   window.addEventListener("keydown", (e) => { if (_ddAcik && e.key === "Escape") dugmeDuzenKapat(); });
 }

@@ -138,6 +138,7 @@
         AG.hos = h;
         AG.kimlik = h.kimlik;
         AG.taban = aday.adres;
+        aday.hata = 0; // DNT-B-2: bağlanınca deneme sayacı sıfırlanır
         AG.durum = 'bagli';
         AG._k.deneme = 0;
         AG.istatistik.baglanma++;
@@ -235,6 +236,12 @@
   }
   function sonraki() {
     if (!AG._k.calisiyor || AG.bagliMi()) return;
+    var simdiki = AG._k.adaylar[AG._k.adayIndeks]; // DNT-B-2: ping'e yanıt veren (oto sırasındaki) sunucu anlık hatada hemen bırakılmaz
+    if (simdiki && !simdiki.uyumsuz && isFinite(simdiki.ping) && (simdiki.hata || 0) < 3) { // DNT-B-2: en çok 3 kez geri çekilerek aynı sunucuyu dene (oda iki sunucuya bölünmesin)
+      simdiki.hata = (simdiki.hata || 0) + 1; // DNT-B-2
+      bekleVeBaglan(); // DNT-B-2
+      return; // DNT-B-2
+    } // DNT-B-2
     AG._k.adayIndeks++;
     while (AG._k.adayIndeks < AG._k.adaylar.length && AG._k.adaylar[AG._k.adayIndeks].uyumsuz) {
       AG._k.adayIndeks++;
@@ -248,6 +255,7 @@
         AG.durum = 'uyumsuz';
         return;
       }
+      for (var hi = 0; hi < AG._k.adaylar.length; hi++) AG._k.adaylar[hi].hata = 0; // DNT-B-2: liste başa dönünce yeniden deneme hakkı tazelenir
       AG._k.adayIndeks = 0;
       while (AG._k.adayIndeks < AG._k.adaylar.length && AG._k.adaylar[AG._k.adayIndeks].uyumsuz) {
         AG._k.adayIndeks++;
@@ -311,7 +319,9 @@
     AG.kimlik = 0;
     AG.durum = 'kapali';
     if (bagliydi && typeof AG._koptu === 'function') {
+      AG._k.isteyerekKopma = true; // DNT-B-7: isteyerek kapatma (tur sonu, odadan çıkış): H bölümü yerel boss kurmasın
       try { AG._koptu(); } catch (err) { hataYaz('_koptu hata'); }
+      AG._k.isteyerekKopma = false; // DNT-B-7
     }
   };
   AG.gonder = function (u8) {
@@ -460,6 +470,7 @@
 
     // SRV8: duran oyuncuda da (hiz < 0) bayraklar güncel kalsın: ölü → seyirci, görünmez / hasarsız ek bitleri
     if (hiz < 0 && K.sonAyarHiz >= 0) { hiz = K.sonAyarHiz / 16; bayrak = (K.sonAyarBayrak & 2) | ((p && p.dead) ? 1 : 0); }
+    else if (hiz < 0 && p) { hiz = (typeof p.speed === 'number' && isFinite(p.speed) && p.speed > 0) ? p.speed : 0; bayrak = (p.waterImmune ? 2 : 0) | (p.dead ? 1 : 0); } // DNT-B-16: hiç yürümeyen oyuncu da bir kez AYAR yollasın (görünmezlik, çalı, dokunulmazlık bayrakları sunucuya ulaşsın)
     if (AG.ekBayrak) bayrak |= AG.ekBayrak();
     var h16 = Math.round(hiz * 16);
     if (hiz >= 0 && (h16 !== K.sonAyarHiz || bayrak !== K.sonAyarBayrak)) {
@@ -981,7 +992,10 @@
       if (a === AG.kimlik) {
         K.hSay.hasar++;
         if (typeof game !== 'undefined' && game.player && !game.player.dead && !(game.player.invuln > 0) && (AG.ekBayrak() & 12) === 0) {
-          if (typeof damagePlayer === 'function') damagePlayer();
+          if (typeof damagePlayer === 'function') {
+            if (e._mermi || (K.dmermiler && K.dmermiler.has(b))) damagePlayer('mermi'); // AZR1: sunucu mermisi = atış (avcı zırhı yutar)
+            else damagePlayer(); // hayalet teması, boss, alan: eskisi gibi
+          }
         }
       }
     } else if (tur === 5) {
@@ -1001,8 +1015,9 @@
 
     if (online.mode === 'host') {
       var esit = K.haritaKimlik !== 0 && K.haritaKimlik === K.sunucuHaritaKimlik;
+      var tut = !esit && K.sunucuHaritaKimlik !== 0 && (K.oyunDurum.bayrak & 2) !== 0; // DNT-B-10: harita yeniden kurulurken (köprü açıldı) sunucudaki hayaletler silinmesin; yalnız doğum bekler
       var dogum = !game.bossDefeated && !(typeof gec1SpawnKilit === 'function' && gec1SpawnKilit());
-      var bayrak = klasik() ? ((esit) ? (2 | (dogum ? 1 : 0)) : 0) : ((esit && K.yolGonderildi) ? (2 | 4 | (dogum ? 1 : 0)) : 0); // SRV13
+      var bayrak = klasik() ? ((esit) ? (2 | (dogum ? 1 : 0)) : (tut ? 2 : 0)) : ((esit && K.yolGonderildi) ? (2 | 4 | (dogum ? 1 : 0)) : ((tut && K.yolGonderildi) ? (2 | 4) : 0)); // SRV13 // DNT-B-10
       var bolum = game.level | 0;
       if (bolum < 1) bolum = 1;
       if (bolum > 200) bolum = 200;
@@ -1075,6 +1090,12 @@
             isBoss: isBoss, // SRV15
             fromBoss: fromBoss // SRV15
           }; // SRV13
+          if (isBoss && game.ghosts) { // DNT-B-7: kopmada yerelde kurulan boss, sunucunun boss'u gelince kalkar (iki boss olmasın)
+            for (var lb = game.ghosts.length - 1; lb >= 0; lb--) { // DNT-B-7
+              var yb = game.ghosts[lb]; // DNT-B-7
+              if (yb && yb.isBoss && !yb.sunucu) { if (typeof bossSaldiriBitir === 'function') bossSaldiriBitir(yb); game.ghosts.splice(lb, 1); } // DNT-B-7
+            } // DNT-B-7
+          } // DNT-B-7
           K.hayaletler.set(kimlik, g);
           if (game.ghosts) game.ghosts.push(g);
           if (isBoss && K.bossDuyuru !== kimlik) { // SRV15 (Claude: boss başına bir kez; görüşten çıkıp dönünce yinelenmez)
@@ -1242,7 +1263,7 @@
           life: k.omur, // SRV10
           isBoss: k.tur === 1 // SRV15
         }; // SRV10
-        if (k.tur !== 0) p.tur = k.tur; // SRV12
+        if (k.tur !== 0 && k.tur !== 1) p.tur = k.tur; // SRV12 // DNT-B-1: boss düz mermisi (tür 1) düz mermi gibi ilerler (isBoss: true yeter)
         if (k.tur === 2) { // SRV12
           p.T = S.parabolUcus; // SRV12
           p._tx = k.a; // SRV12
@@ -1329,6 +1350,7 @@
       else if (e.tur === 6) kim = e.a; // SRV10
       if (kim && K.dmermiler.has(kim)) { // SRV10
         var m = K.dmermiler.get(kim); // SRV10
+        if (e.tur === 2) e._mermi = true; // AZR1: vuran sunucu mermisi (D bölümü bundan sonra çalışır; mermi burada silinebilir)
         if (e.tur === 2) { // SRV12
           if (m.tur !== 2 && m.tur !== 5) { // SRV12
             dSil(m); // SRV12
@@ -1600,14 +1622,21 @@
   AG.oyunKare = function (simdiMs, dt) { // SRV13
     if (typeof _eskiOyunKare === 'function') _eskiOyunKare(simdiMs, dt); // SRV13
     if (typeof game === 'undefined' || typeof online === 'undefined') return; // SRV13
+    if (online.mode === 'client' && game._yolculukDuzen) K.yolGorulen = game._yolculukDuzen; // DNT-B-8: konukken görülen bölüm düzeni (kurucu devrinde tanınır)
     if (online.mode !== 'host') return; // SRV13
     if (!AG.bagliMi() || !AG.hos || AG.hos.kip !== 2) return; // SRV13
     if (typeof yolculukAcik !== 'function' || !yolculukAcik()) return; // SRV13
     if (!game._yolculukDuzen || !game.bolgeKota || !game.yuvalar) return; // SRV13
     if (K.yolDuzen !== game._yolculukDuzen) { // SRV13
+      if (K.yolGorulen === game._yolculukDuzen && K.yolSayac && (K.oyunDurum.bayrak & 4) !== 0 && K.oyunDurum.bolum === (game.level | 0)) { // DNT-B-8: bölüm ortasında kurucu oldu; sunucu bu bölümün yolculuğunu yürütüyor, yeni kurulum yollanırsa hayaletler ve sayaçlar silinirdi
+        K.yolDuzen = game._yolculukDuzen; // DNT-B-8
+        K.yolKurulum = 0; // DNT-B-8: yeniden bağlanırsa eskisi gibi yeni kurulum seçilir
+        K.yolGonderildi = true; // DNT-B-8
+      } else { // DNT-B-8
       K.yolDuzen = game._yolculukDuzen; // SRV13
       K.yolKurulum = yolKurulumSec(); // SRV13
       K.yolGonderildi = false; // SRV13
+      } // DNT-B-8
     } // SRV13
     if (!K.yolGonderildi) yolGonder(); // SRV13
     yolDurumGonder(simdiMs); // SRV13
@@ -1781,7 +1810,7 @@
     } // SRV15
     K.boss = null; // SRV15
     K.bossIstek = false; // SRV15
-    if (yerelBoss && typeof spawnBoss === 'function') spawnBoss(); // SRV15
+    if (yerelBoss && !K.isteyerekKopma && typeof spawnBoss === 'function') spawnBoss(); // SRV15 // DNT-B-7: AG.dur yolunda (oyun biterken) yerel boss doğmaz
   }; // SRV15
 })(); // SRV15
 

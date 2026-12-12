@@ -20,6 +20,7 @@
   let dinleyiciKapat = null;
   let durum = "";
   let sonBasari = 0;
+  let bilincliSifir = false; // DNT-A-6: oyuncu Sıfırla'yı onayladı; boş kayıt bulutu bir kez ezebilir
 
   function hesapOzu(s) {
     const kayit = s || {};
@@ -45,6 +46,13 @@
     return karma(hesapOzu(s));
   }
 
+  // DNT-A-9: unlockedChars nesnedir ({kinkin: true, …}); açık karakter sayısı (eski dizi biçimi de sayılır)
+  function acikKarakterSayisi(v) {
+    if (Array.isArray(v)) return v.length;
+    if (!v || typeof v !== "object") return 0;
+    return Object.values(v).filter(Boolean).length;
+  }
+
   function bosMu(s) {
     const k = s || {};
     return (k.para || 0) === 0 &&
@@ -53,7 +61,7 @@
       (k.kupa || 0) === 0 &&
       (k.highestLevel || 1) <= 1 &&
       !k.playerName &&
-      (!Array.isArray(k.unlockedChars) || k.unlockedChars.length <= 1);
+      acikKarakterSayisi(k.unlockedChars) <= 1; // DNT-A-9: nesne her zaman boş sayılıyordu
   }
 
   function esitlemeOku() {
@@ -121,6 +129,10 @@
   };
 
   const kullanici = () => (typeof currentFirebaseUser === "function" ? currentFirebaseUser() : null);
+  // DNT-A-7: oyun sürerken ya da çevrimiçi odadayken (lobi dahil) bulut kaydı uygulanmaz, ertelenir (uygula menüye atar)
+  function oyunMesgul() {
+    return (typeof game !== "undefined" && !!game && !!game.running) || (typeof online !== "undefined" && !!online && !!online.roomId);
+  }
 
   function kaydedildi(s) {
     if (uyguluyor) return;
@@ -167,6 +179,7 @@
     try {
       const u = BulutKayit._kullanici();
       if (!u) {
+        bilincliSifir = false; // DNT-A-6: oturum yokken sıfırlama bayrağı sonraki girişe taşınmasın
         hazir = true;
         durum = "";
         durumGuncelle();
@@ -186,12 +199,16 @@
       if (ham && typeof ham.save === "string") {
         try {
           bulut = { save: JSON.parse(ham.save), updatedAt: Number(ham.updatedAt) || 0 };
+          if (!bulut.save || typeof bulut.save !== "object" || Array.isArray(bulut.save)) bulut = null; // DNT-A-15: bozuk bulut kaydı (null, dizi, sayı) uygulanmaz
         } catch (_) {
           bulut = null;
         }
       }
 
-      const k = karar({ yerel: save, bulut, esitleme: esitlemeOku(), uid: u.uid });
+      const e0 = esitlemeOku(); // DNT-A-3
+      let k = karar({ yerel: save, bulut, esitleme: e0, uid: u.uid });
+      if (bilincliSifir && e0.uid === u.uid) k = "yaz"; // DNT-A-6: bilinçli sıfırlama buluta da yazılır (eski bulut geri çekilmez)
+      else if (k === "yaz" && bulut && e0.uid === u.uid && bulut.updatedAt > (e0.son || 0)) k = "sor"; // DNT-A-3: iki cihaz da değişmiş: öbür cihazın ilerlemesi sessizce ezilmez, sorulur
 
       if (k === "bekle") {
         durum = "esit";
@@ -201,14 +218,14 @@
       } else if (k === "cek" && ozet(save) === ozet(bulut.save)) {
         isaretle(u.uid, bulut.updatedAt); // aynı kayıt: menüye atmadan yalnız işaretle
       } else if (k === "cek") {
-        if (typeof game !== "undefined" && game.running) {
+        if (oyunMesgul()) { // DNT-A-7: lobideyken de ertelenir
           ertelendi = true;
           durum = "ertelendi";
         } else {
           uygula(u.uid, bulut);
         }
       } else if (k === "sor") {
-        if (typeof game !== "undefined" && game.running) {
+        if (oyunMesgul()) { // DNT-A-7
           ertelendi = true;
           durum = "ertelendi";
         } else {
@@ -222,7 +239,9 @@
             { evet: t("Buluttakini yükle"), hayir: t("Bu cihazdakini kullan") }
           );
           if (evet) uygula(u.uid, bulut);
-          else await yaz(u, bulut);
+          // DNT-A-2: false iptal de olabilir (perde, Escape, araya giren soru): bulut ancak ikinci açık onayla ezilir, yoksa hiçbir şey yazılmaz
+          else if (await oyunOnay(t("Buluttaki kayıt silinip bu cihazdakiyle değiştirilecek. Emin misin?"), { evet: t("Evet, bu cihazdakini kullan"), hayir: t("Vazgeç") })) await yaz(u, bulut);
+          else durum = "";
         }
       }
     } catch (e) {
@@ -239,7 +258,7 @@
   }
 
   async function yaz(u, bulut) {
-    if (bosMu(save) && bulut && !bosMu(bulut.save)) return;
+    if (bosMu(save) && bulut && !bosMu(bulut.save) && !bilincliSifir) return; // DNT-A-6
 
     const metin = JSON.stringify(save);
     if (metin.length > 200000) {
@@ -262,6 +281,7 @@
     try {
       await BulutKayit._arka.yaz(u.uid, payload);
       esitlemeYaz({ uid: u.uid, son: ua, oz: ozet(save) });
+      bilincliSifir = false; // DNT-A-6: sıfırlama buluta yazıldı
       sonYerelOz = ozet(save);
       sonBasari = Date.now();
       durum = "esit";
@@ -381,7 +401,7 @@
   } catch (_) {}
 
   setInterval(() => {
-    if (ertelendi && !(typeof game !== "undefined" && game.running)) esitle("ertelenen");
+    if (ertelendi && !oyunMesgul()) esitle("ertelenen"); // DNT-A-7
   }, 5000);
 
   setTimeout(() => {
@@ -404,6 +424,7 @@
     isaretle,
     oturumDegisti,
     durumGuncelle,
+    sifirlandi() { bilincliSifir = true; }, // DNT-A-6: game.js resetData bildirir
     _arka: arka,
     _kullanici: kullanici,
     get hazir() { return hazir; },

@@ -291,7 +291,17 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   kartının hepsi pozlu Meshy modeli (kart GLB 0,73–0,98 MB; 450 kredi, kalan 3.690) — `test/poz4.test.mjs` 19/19; poz2 b3 bayrak kapatılarak
   iskelet yolunu sınar (10/10), poz3 22/22, poz1 16/16; web'de YAYINDA, Play 3.30.0 (79) %100 incelemede (koşu 48935266352)
 - [x] JET2 — jet çanta küçültüldü ve omuzdan bele indirildi (k 0.46, dy 0), gövdesi avcının bakışıyla döner (π/2 − aci3d); 12 avcı × 6 yön
-  görüntüyle seçildi — `test/jet2.test.mjs` 6/6, arc6 34/34; yerel commit, web gönderimi kullanıcıda
+  görüntüyle seçildi — `test/jet2.test.mjs` 6/6, arc6 34/34; web'de YAYINDA (push `56e0fbe6`, kullanıcı "1 a")
+- [x] DNT-A–D — Claude Fable 5.2 (API) kod denetimi: 71 bulgu; Claude API doğruladı ve düzeltti: 39 düzeltildi, 2 yanlış, 18 atlandı
+  (ölçümsüz başarım/bellek, protokol), 2 denge (A11, C9), 10 sunucu bulgusu yapılmadı (yeniden yayın ister) — dnt-a, dnt-b, dnt-c 8/8, dnt-d 14/14
+- [x] SUR1 — açık araçlarda (halı, motor, cip) avcı oturarak görünür; halı sürücünün altında yatay, jet aynen — sur1 8/8, jet2 6/6, arc6 34
+- [x] AZR1a/b/c — 12 avcı × 10 zırh, avcıya özel 🎒 envanter, yalnız atış hasarını yutar, eskir/kırılır, pahalı onarım, dükkânda rastgele
+  stok, sandık %3, 5 bölümde bir nadir sandık — azr1 11/11, azr1b 9/9, azr1c 8/8; 120 simge ChatGPT (AZ01–12)
+- [x] AZR2 — sıradan/iyi zırhlar kodla 3B giyilir (`uc-avci-zirh.js`) — azr2 9/9
+- [x] AZR3 — 24 nadir zırh Meshy modeli (ChatGPT AZN01–24 → Meshy 7.5 → Remesh 10K → `poz_kart_cevir.py`; `www/model/azirh-*.glb` 13 MB,
+  tembel yükleme); önü göğsün önüne dayanır, yassı modeller açılır; 12 avcı × 09/10 görüntüyle denetlendi — azr3 8/8
+- [x] AZR4 — nadir silahlar (Buz Kristali, Fırtına, Kuyruklu Yıldız) ve 6 takı (`avci-nadir.js`, simgeler NE01) — azr4 9/9; çeviriler 5 dil, dil TAMAM
+- [K] AZR denge değerleri (HZR, HNS), A11, C9, C6, sunucu hile önleme bulguları, ham Meshy/pafta dosyaları, web ve Play yayını
 - [x] YEN1 — 12 avcının 36 oyun modeli Meshy 7.5 ile yenilendi (A-poz, Remesh 15K, Meshy rig, Blender çevirici + rig aktarma; kartlar yeniden) — `test/yen1.test.mjs` 8/8
 - [x] KMR1 — kamera geri çekildi (uzun kenar 1150 dünya birimi; oyun mantığı eski görüşte) — `test/kmr1.test.mjs`; S1–S4, S6 yanıtlandı (KMR2/KMR3)
 - [x] B3D1/BMD1/BSM1/BTR1 — klasik boss 3B sayfa (ChatGPT paftası → Meshy → 8 yön), boss atışları 3B (küre, bumerang, meteor taşı), 3B kükreme ve

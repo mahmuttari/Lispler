@@ -19,6 +19,9 @@
    - game.sandiklar her kayıtta i ve tur ("sandik") taşır; sıra 2 girilebilir evdir (EV2, game.ev): tek çekiliş, para × 1,5.
    - Çevrimiçi: açık/kapalı bilgisi kurucunun durumunda (state.sd bit maskesi: yol 0-1, ev 2, boss 3-5). İstemci "sandik" olayı
      (pi 0-2) gönderir, ganimeti kurucu ekler; boss sandıklarını yalnız kurucu açar. İstemci yeni gelen pikabı yerelde uçurur.
+   - AZR1c: ganimet "azirh" (avcı zırhı; pikap değeri kademe sırası 0 sıradan, 1 iyi, 2 nadir). Pikap avcıdan bağımsızdır; ALAN oyuncunun
+     avcısına göre zırh seçilir (avci-zirh.js › avciZirhPikapAl). 5'in katı bölümlerde boss sandıklarına ek NADİR SANDIK (sıra
+     SANDIK.nadirSira = 6, state.sd bit 6; içerik avciZirhNadirSandikIcerik). Sınama: test/azr1c.test.mjs.
    Sabitler: SND3-SARTNAME §1-§5, SANDIK-SARTNAME §0, EV-SARTNAME §0. Sınama: test/snd3.test.mjs, snd1.test.mjs, ev1.test.mjs.
    ============================================================ */
 
@@ -38,7 +41,8 @@ const SANDIK = {
   ipucuUzak: 200,      // ilk sandığa bu kadar yaklaşınca bir kez ipucu
   kapakSure: 0.35,     // sn, kapak açılma dönüşü
   // Ganimet tablosu (§3): sıra bağlayıcı, birikimli olasılık bu sırayla
-  olasilik: [["para", 0.449], ["esya", 0.14], ["kalp", 0.12], ["elmas", 0.12],
+  // AZR1c: avcı zırhı paranın hemen ardında; para 0,449 → 0,419 (toplam aynı, öbür türlerin aralıkları kaymaz). Denge onayı bekliyor.
+  olasilik: [["para", 0.419], ["azirh", 0.03], ["esya", 0.14], ["kalp", 0.12], ["elmas", 0.12],
     ["guc", 0.06], ["zumrut", 0.06], ["silah", 0.05], ["kostum", 0.001]],
   elmasTablo: [[1, 0.70], [3, 0.25], [8, 0.045], [25, 0.005]],
   keseDeger: 25, kostumElmas: 10, kostumSira: 2,
@@ -70,6 +74,8 @@ const SANDIK = {
   bossAdet: 3, bossAralik: [96, 16],
   bossDusus: { sure: 0.25, ezilme: 0.18, sira: [0, 0.15, 0.30] },
   bossAcilis: [0.85, 0.45, 0.65], bossAnSure: 1.8, bossAnSureAz: 0.6,
+  // AZR1c: 5 bölümde bir boss sandıklarına ek nadir sandık (hep mücevherli; boss sandıklarından sonra kendiliğinden açılır)
+  nadirSira: 6, nadirAralik: 5, nadirDusus: 0.45, nadirAcilis: 1.05, nadirOnDy: 70,
   // EV2 (EV-SARTNAME §0): bölüm başına bir girilebilir ev, sandık sırası 2
   evTetik: 34,         // px, kapı noktasına (oyuncu yarıçapı 22 + 12 px pay)
   evBekleme: 0.5,      // sn, kapıda kesintisiz durma
@@ -135,6 +141,7 @@ function _sandikSec(tablo, r) {
 
 function sandikTuru(i, tuz, bolum, ulke, bolge) {
   if (i === 2) return "ev";
+  if (i === SANDIK.nadirSira) return "mucevher"; // AZR1c: nadir sandık
   ({ bolum, ulke, bolge } = _sandikTohum(i, bolum, ulke, bolge));
   const sutun = i === 3 ? "bossOrta" : i >= 4 ? "bossYan" : "yol";
   const r = _sandikR(bolum, ulke, bolge, "7050|" + i + "|" + tuz);
@@ -144,6 +151,7 @@ function sandikTuru(i, tuz, bolum, ulke, bolge) {
 function sandikGanimetSayisi(i, tuz, bolum, ulke, bolge) {
   if (i === 2) return 1;
   ({ bolum, ulke, bolge } = _sandikTohum(i, bolum, ulke, bolge));
+  if (i === SANDIK.nadirSira) return _sandikNadirIcerik(tuz, bolum).length; // AZR1c
   const T = SANDIK.turler[sandikTuru(i, tuz, bolum, ulke, bolge)];
   const r = _sandikR(bolum, ulke, bolge, "7150|" + i + "|" + tuz);
   return _sandikSec(T.sayi.map((o, j) => [j + 1, o]), r);
@@ -166,10 +174,12 @@ function sandikEsyaTablosu() {
 
 function sandikKademe(kind, value) {
   if (kind === "kostum" || kind === "tava") return "efsane"; // TAV1
+  if (kind === "nsilah" || kind === "taki") return "destansi"; // AZR4
   if (kind === "silah") {
     const k = Object.keys(GUNS)[value], f = k && GUNS[k].cost;
     return f >= SANDIK.kademeFiyat.efsane ? "efsane" : f >= SANDIK.kademeFiyat.destansi ? "destansi" : "nadir";
   }
+  if (kind === "azirh") return value >= 2 ? "destansi" : value >= 1 ? "nadir" : "siradan"; // AZR1c: iyi → nadir rengi, nadir → destansı
   if (kind === "elmas") return value >= SANDIK.keseDeger ? "destansi" : value >= 8 ? "nadir" : "siradan";
   return kind === "zumrut" || kind === "guc" ? "nadir" : "siradan";
 }
@@ -199,12 +209,33 @@ function sandikGanimet(i, tuz, bolum, ulke, bolge, j = 0) {
     sonuc.anahtar = _sandikSec(sandikSilahTablosu(), r2);
     sonuc.deger = -1;
     sonuc.efsane = SANDIK.efsaneSilahlar.includes(sonuc.anahtar);
+  } else if (tur === "azirh") {
+    // AZR1c: zırh kademesi (0 sıradan, 1 iyi); hangi zırh olduğunu pikabı alan oyuncunun avcısı belirler (avci-zirh.js)
+    const tablo = typeof HZR === "object" && HZR && HZR.sandik ? [[0, HZR.sandik.siradan], [1, HZR.sandik.iyi]] : [[0, 1]];
+    sonuc.deger = _sandikSec(tablo, r2);
   } else if (tur === "kostum") sonuc.deger = 0;
   return sonuc;
 }
 
+// AZR1c: nadir sandığın içeriği avci-zirh.js'ten (AZR4 nadir silah/takı ekleyecek); bozuk ya da boş dönüşte 3 elmas. Her çağrıda yeni dizi.
+function _sandikNadirIcerik(tuz, bolum) {
+  const ham = typeof avciZirhNadirSandikIcerik === "function" ? avciZirhNadirSandikIcerik(tuz, bolum) : null;
+  const sonuc = [];
+  if (Array.isArray(ham)) {
+    for (const g of ham) {
+      if (!g || typeof g.tur !== "string") continue;
+      const k = { tur: g.tur, deger: Number.isFinite(g.deger) ? g.deger : 1 };
+      if (typeof g.anahtar === "string") k.anahtar = g.anahtar;
+      if (typeof g.efsane === "boolean") k.efsane = g.efsane;
+      sonuc.push(k);
+    }
+  }
+  return sonuc.length ? sonuc : [{ tur: "elmas", deger: 3 }];
+}
+
 function sandikIcerik(i, tuz, bolum, ulke, bolge) {
   ({ bolum, ulke, bolge } = _sandikTohum(i, bolum, ulke, bolge));
+  if (i === SANDIK.nadirSira) return _sandikNadirIcerik(tuz, bolum); // AZR1c: nadir sandık
   const n = sandikGanimetSayisi(i, tuz, bolum, ulke, bolge), sonuc = [];
   for (let j = 0; j < n; j++) {
     let g = sandikGanimet(i, tuz, bolum, ulke, bolge, j);
@@ -214,6 +245,7 @@ function sandikIcerik(i, tuz, bolum, ulke, bolge) {
       const anahtar = _sandikSec(sandikEsyaTablosu(), r);
       g = { tur: "esya", anahtar, deger: Object.keys(WEAPONS).indexOf(anahtar) };
     }
+    if (g.tur === "azirh" && sonuc.some((q) => q.tur === "azirh")) g = { tur: "elmas", deger: 1 }; // AZR1c: bir sandıktan en çok bir zırh
     sonuc.push(g);
   }
   return sonuc;
@@ -392,8 +424,9 @@ function _sandikGanimetDusur(s, dolu) {
   const cesit = ev ? undefined : sandikCesit(s), az = typeof aeAzHareket === "function" && aeAzHareket();
   const sonuc = [], cevrimici = !!online.mode;
   for (let j = 0; j < icerik.length; j++) {
-    const g = icerik[j], nokta = inis[j];
-    const pk = { x: nokta.x, y: nokta.y, life: SANDIK.ganimetOmur, sandik: 1, sn: s.i };
+    // AZR1c: içerik iniş noktalarından uzunsa (nadir sandık, AZR4) son nokta kullanılır
+    const g = icerik[j], nokta = inis[j] || inis[inis.length - 1] || { x: Math.round(kaynak.x), y: Math.round(kaynak.y + SANDIK.sacYedekDy) };
+    const pk = { x: nokta.x, y: nokta.y, life: SANDIK.ganimetOmur, sandik: 1, sn: s.i, sj: j }; // AZR1c: sj ganimet sırası (zırh seçim tohumu)
     if (g.tur === "kalp" && !cevrimici && game.player && game.player.hp >= game.player.maxHp) {
       const n = sandikTelafi(L, s.i, cesit);
       Object.assign(pk, { kind: "para", value: n });
@@ -439,6 +472,23 @@ function sandikPikapUcus(p, dt) {
   return false;
 }
 
+// Boss sandığı yeri: (x0, y0) uygun değilse 40 px adımlı halkalarda taranır (arena içi, yürünebilir, öbür sandıklardan ≥ 60 px)
+function _bossSandikYeri(ar, H, x0, y0, boy, sonuc) {
+  const uygun = (px, py) => px >= ar.x0 + 40 && px <= ar.x1 - 40 && py >= 40 && py <= H - 40
+    && yolculukYuruyebilir(px, py, boy / 2) && sonuc.every((s) => Math.hypot(s.x - px, s.y - py) >= 60);
+  let px = x0, py = y0;
+  if (!uygun(px, py)) {
+    tara: for (let h = 1; h <= 10; h++) {
+      for (let j = 0; j < 8 * h; j++) {
+        const a = j * Math.PI * 2 / (8 * h);
+        const xx = Math.round(x0 + 40 * h * Math.cos(a)), yy = Math.round(y0 + 40 * h * Math.sin(a));
+        if (uygun(xx, yy)) { px = xx; py = yy; break tara; }
+      }
+    }
+  }
+  return { px, py };
+}
+
 function bossSandiklariKur(x, y, istemci) {
   if (!game || !sandikAcik() || !game._yolculukDuzen || !Array.isArray(game.sandiklar)
     || game.sandiklar.some((s) => s.boss)) return null;
@@ -450,22 +500,22 @@ function bossSandiklariKur(x, y, istemci) {
   for (let k = 0; k < SANDIK.bossAdet; k++) {
     const i = k + 3, boy = SANDIK.turler[sandikTuru(i, tuz, L, ulke, 7)].boy;
     const x0 = Math.round(x + (k === 1 ? -dx : k === 2 ? dx : 0)), y0 = Math.round(y + (k ? dy : 0));
-    const uygun = (px, py) => px >= ar.x0 + 40 && px <= ar.x1 - 40 && py >= 40 && py <= H - 40
-      && yolculukYuruyebilir(px, py, boy / 2) && sonuc.every((s) => Math.hypot(s.x - px, s.y - py) >= 60);
-    let px = x0, py = y0;
-    if (!uygun(px, py)) {
-      tara: for (let h = 1; h <= 10; h++) {
-        for (let j = 0; j < 8 * h; j++) {
-          const a = j * Math.PI * 2 / (8 * h);
-          const xx = Math.round(x0 + 40 * h * Math.cos(a)), yy = Math.round(y0 + 40 * h * Math.sin(a));
-          if (uygun(xx, yy)) { px = xx; py = yy; break tara; }
-        }
-      }
-    }
+    const { px, py } = _bossSandikYeri(ar, H, x0, y0, boy, sonuc);
     const s = { i, tur: "sandik", boss: true, x: px, y: py, bolge: 7, acik: false, ilerleme: 0, t: 0,
       dus: az ? 0 : SANDIK.bossDusus.sira[k], acT: az ? 0 : SANDIK.bossAcilis[k] };
     sonuc.push(s);
     game.sandiklar.push(s);
+  }
+  // AZR1c: 5 bölümde bir (5, 10, 15 …) boss sandıklarına ek nadir sandık: ortalarının biraz önünde, aynı yer taramasıyla.
+  // İstemci de bölümden aynı kararı verir (state.sd bit 6 yalnız açıklığını taşır).
+  let nadirS = null;
+  if (L % SANDIK.nadirAralik === 0) {
+    const i = SANDIK.nadirSira, boy = SANDIK.turler[sandikTuru(i, tuz, L, ulke, 7)].boy;
+    const { px, py } = _bossSandikYeri(ar, H, Math.round(x), Math.round(y + dy + SANDIK.nadirOnDy), boy, sonuc);
+    nadirS = { i, tur: "sandik", boss: true, nadir: true, x: px, y: py, bolge: 7, acik: false, ilerleme: 0, t: 0,
+      dus: az ? 0 : SANDIK.nadirDusus, acT: az ? 0 : SANDIK.nadirAcilis };
+    sonuc.push(nadirS);
+    game.sandiklar.push(nadirS);
   }
   if (!istemci) {
     const dolu = [];
@@ -478,6 +528,9 @@ function bossSandiklariKur(x, y, istemci) {
     game.bossGanimetBitis = performance.now() + sure * 1000;
     showToast(t("👑 Boss sandıkları düştü!"));
   }
+  if (nadirS) setTimeout(() => { // AZR1c: boss bildirimi okunsun diye biraz sonra; bölüm değiştiyse gösterilmez
+    if (game && Array.isArray(game.sandiklar) && game.sandiklar.includes(nadirS) && typeof showToast === "function") showToast(t("✨ Nadir sandık düştü!"));
+  }, 1000);
   return sonuc;
 }
 
@@ -619,10 +672,10 @@ function evAc() {
 
 // ---------- çevrimiçi ----------
 
-// Kurucu: açık sandıkların bit maskesi (bit i = sıra i; 6 bit: yol 0-1, ev 2, boss 3-5)
+// Kurucu: açık sandıkların bit maskesi (bit i = sıra i; 7 bit: yol 0-1, ev 2, boss 3-5, AZR1c: nadir sandık 6)
 function sandikDurumMaske() {
   let m = 0;
-  for (const s of (game && game.sandiklar) || []) if (s.acik && s.i >= 0 && s.i <= 5 && s.i !== 2) m |= (1 << s.i);
+  for (const s of (game && game.sandiklar) || []) if (s.acik && s.i >= 0 && s.i <= SANDIK.nadirSira && s.i !== 2) m |= (1 << s.i);
   if (game && game.ev && game.ev.acik) m |= 4;
   return m;
 }
@@ -630,11 +683,11 @@ function sandikDurumMaske() {
 // İstemci: kurucunun maskesi; açılan sandık bir kez açılır (bölüm değişince harita yeniden kurulur, hepsi kapalı başlar)
 function sandikDurumUygula(m) {
   if (!Number.isFinite(m) || !game || !Array.isArray(game.sandiklar)) return;
-  m &= 63;
+  m &= 127; // AZR1c: bit 6 nadir sandık
   const ilk = !game.sandiklar._sdIlk, simdi = performance.now() - (ilk ? 10000 : 0);
   game.sandiklar._sdIlk = true;
   let yeniBoss = false;
-  if ((m & 56) && !game.sandiklar.some((s) => s.boss) && game._yolculukDuzen) {
+  if ((m & 120) && !game.sandiklar.some((s) => s.boss) && game._yolculukDuzen) {
     const ar = game._yolculukDuzen.arena;
     const nokta = game.bossSon || { x: (ar.x0 + ar.x1) / 2, y: YOLCULUK_AYAR.worldH / 2 };
     yeniBoss = !!bossSandiklariKur(nokta.x, nokta.y, true);
@@ -700,6 +753,19 @@ function sandikPikapTopla(p) {
     try { persistSave(); } catch (e) { /* bellekte kalır */ }
     showToast(t("🔫 {ad} çantana girdi! (⏳ {sn} sn)", { ad: GUNS[k].name, sn: sandikSilahSure(k) }));
     audio.gem();
+  } else if (p.kind === "azirh") { // AZR1c: avcı zırhı; zırhı ALAN oyuncunun avcısı için seçilir (avci-zirh.js)
+    const ck = game.player && game.player.charKey;
+    const tohum = [sandikTuz(), L, p.sn !== undefined ? p.sn : "-", p.sj !== undefined ? p.sj : 0, ck || "-"].join("|");
+    const r = ck && typeof avciZirhPikapAl === "function" ? avciZirhPikapAl(p.value, tohum, p) : null;
+    if (!r || (r.sonuc !== "yeni" && r.sonuc !== "onarildi")) { // hepsi tam ya da avcının bu kademede zırhı yok: altın telafisi
+      const n = sandikTelafi(L, 0);
+      _sandikTelafiVer(p, n, t("Zaten var: +{n} 💰", { n }));
+    }
+  } else if (p.kind === "nsilah" || p.kind === "taki") { // AZR4: nadir silah ve takı (avci-nadir.js)
+    if (!(typeof avciNadirPikapTopla === "function" && avciNadirPikapTopla(p))) {
+      const n = sandikTelafi(L, 0);
+      _sandikTelafiVer(p, n, t("Zaten var: +{n} 💰", { n }));
+    }
   } else if (p.kind === "tava") { // TAV1
     if (typeof tavaSureliBaslat === "function" && tavaSureliBaslat()) { // TAV1
       showFloat("🍳", p.x, p.y, "#fde68a"); // TAV1
@@ -837,9 +903,9 @@ function bulunanSilahYuvalari(panel) {
   tablo.className = "inv-empty sandik-olasilik";
   tablo.style.flexBasis = "100%";
   tablo.style.maxWidth = "none";
-  const sim = { para: "💰", kalp: "❤️", elmas: "💎", esya: "🎁", silah: "🔫", guc: "⭐", zumrut: "💚", kostum: "✨" };
+  const sim = { para: "💰", kalp: "❤️", elmas: "💎", esya: "🎁", silah: "🔫", guc: "⭐", zumrut: "💚", kostum: "✨", azirh: "🛡️" };
   const ad = { para: t("Para"), kalp: t("Kalp"), elmas: t("Elmas"), esya: t("Tek kullanımlık eşya"),
-    silah: t("Süreli silah"), guc: t("Güç yıldızı"), zumrut: t("Zümrüt"), kostum: t("Kostüm") };
+    silah: t("Süreli silah"), guc: t("Güç yıldızı"), zumrut: t("Zümrüt"), kostum: t("Kostüm"), azirh: t("Avcı zırhı") };
   const turAd = { kucuk: t("Küçük Sandık"), orta: t("Sandık"), buyuk: t("Altın Sandık"), mucevher: t("Mücevherli Sandık") };
   const kademeAd = { nadir: t("Nadir"), destansi: t("Destansı"), efsane: t("Efsane") };
   const yuzde = (o) => String(o < 0.001 ? Math.round(o * 100000) / 1000 : Math.round(o * 1000) / 10).replace(".", ",");
@@ -855,6 +921,7 @@ function bulunanSilahYuvalari(panel) {
   for (const [k, o] of SANDIK.olasilik) {
     satir(sim[k] + " " + ad[k] + " %" + yuzde(o) + (k === "kostum" ? " (" + kademeAd.efsane + ")" : ""));
   }
+  if (typeof avciNadirYardimSatiri === "function") satir(avciNadirYardimSatiri(yuzde)); // AZR4: nadir sandığın üç dalı
   satir(SANDIK.elmasTablo.map(([n, o]) => (n >= SANDIK.keseDeger
     ? t("💎 Mücevher Kesesi: +{n} 💎", { n }) : (n === 1 ? "💎 " : "") + "×" + n) + " %" + yuzde(o)).join(" · "));
   for (const [k, o] of sandikSilahTablosu()) {
@@ -917,6 +984,7 @@ function sandikCiz(ctx, s, simdi) {
   ctx.save();
   ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
   ctx.beginPath(); ctx.ellipse(s.x, alt - 2, b * 0.46 * golge, b * 0.12 * golge, 0, 0, Math.PI * 2); ctx.fill();
+  if (s.nadir && typeof sandikNadirHaleCiz === "function") sandikNadirHaleCiz(ctx, s.x, alt, b, simdi, s.acik ? 0.5 * k : k); // AZR1c: mor/altın halka ve parıltı (sandik-efekt.js)
   if (td < D.sure) {
     ctx.translate(0, -((1 - k) ** 2) * 180);
     ctx.globalAlpha *= Math.min(1, 2 * k);
@@ -1088,6 +1156,8 @@ function sandikPikapAd(p) {
     return k ? GUNS[k].name : "";
   }
   if (p.kind === "tava") return t("🍳 Tava"); // TAV1
+  if (p.kind === "azirh") return "🛡️ " + t("Avcı zırhı"); // AZR1c
+  if ((p.kind === "nsilah" || p.kind === "taki") && typeof avciNadirPikapAd === "function") return avciNadirPikapAd(p); // AZR4
   if (p.kind === "kostum") return t("Kostüm");
   if (p.kind === "elmas" && p.value >= SANDIK.keseDeger) return p.value + " 💎";
   return "";
@@ -1189,6 +1259,44 @@ function sandikPikapAlti(ctx, p) {
   return false;
 }
 
+// AZR1c: zırh pikabı: kademe renginde kalkan (avcıdan bağımsız, resim yok); nadirde altın parıltı ve dönen yıldız
+function _sandikAzirhCiz(ctx, p) {
+  const H = typeof HZR === "object" && HZR ? HZR : null;
+  let sira = Math.floor(Number(p.value));
+  if (!Number.isFinite(sira)) sira = 0;
+  sira = Math.max(0, Math.min(2, sira));
+  const kademe = H && Array.isArray(H.kademeSira) ? H.kademeSira[sira] : "siradan";
+  const renk = (H && H.renk && H.renk[kademe]) || "#9ca3af";
+  const az = typeof aeAzHareket === "function" && aeAzHareket(), simdi = performance.now();
+  ctx.save();
+  if (sira >= 2) { // nadir: nabız gibi atan altın parıltı
+    const nabiz = az ? 0.5 : 0.5 + 0.5 * Math.sin(simdi / 220);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 20);
+    g.addColorStop(0, `rgba(255, 214, 64, ${0.3 + 0.25 * nabiz})`);
+    g.addColorStop(1, "rgba(255, 214, 64, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
+  }
+  // kalkan (HUD kalkanıyla aynı biçim, 2 kat)
+  ctx.beginPath();
+  ctx.moveTo(0, -12.8); ctx.lineTo(10.4, -9.2); ctx.lineTo(10.4, -0.8);
+  ctx.bezierCurveTo(10.4, 5.6, 6, 10.4, 0, 12.8);
+  ctx.bezierCurveTo(-6, 10.4, -10.4, 5.6, -10.4, -0.8);
+  ctx.lineTo(-10.4, -9.2); ctx.closePath();
+  ctx.fillStyle = renk; ctx.fill();
+  ctx.lineWidth = 1.8; ctx.strokeStyle = "rgba(10, 5, 24, 0.75)"; ctx.stroke();
+  // orta şerit
+  ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 9.5);
+  ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255, 255, 255, 0.45)"; ctx.stroke();
+  if (sira >= 2) { // köşede dönen yıldız
+    const rr = az ? 4 : 3.5 + 1.2 * Math.sin(simdi / 180);
+    ctx.translate(8, -10); ctx.rotate(az ? 0 : simdi / 400);
+    ctx.lineWidth = 1.6; ctx.strokeStyle = "#fff7d6";
+    ctx.beginPath(); ctx.moveTo(-rr, 0); ctx.lineTo(rr, 0); ctx.moveTo(0, -rr); ctx.lineTo(0, rr); ctx.stroke();
+  }
+  ctx.restore();
+}
+
 // Sandık pikapları (drawPickupGovde içinden; ctx pikabın merkezine taşınmış): eşya kesesi, silah + ⏳ rozeti
 function sandikPikapCiz(ctx, p) {
   if (p.kind === "esya") {
@@ -1209,6 +1317,10 @@ function sandikPikapCiz(ctx, p) {
   } else if (p.kind === "tava") { // TAV1
     if (typeof tavaPikapCiz === "function") tavaPikapCiz(ctx, p); // TAV1
     else { ctx.font = "800 20px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("🍳", 0, 0); } // TAV1
+  } else if ((p.kind === "nsilah" || p.kind === "taki") && typeof avciNadirPikapCiz === "function") { // AZR4
+    avciNadirPikapCiz(ctx, p);
+  } else if (p.kind === "azirh") { // AZR1c
+    _sandikAzirhCiz(ctx, p);
   } else if (p.kind === "kostum") {
     if (typeof gorselKutuya === "function" && gorselKutuya(ctx, "pk-kostum", -14, -16, 28, 31)) return;
     ctx.font = "800 20px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";

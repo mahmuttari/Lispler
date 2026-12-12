@@ -598,6 +598,8 @@ function tavaMagazaSatiri() {
         else { requestAnimationFrame(dongu); return; }
       }
       if (!cv.isConnected) return;
+      const ekranTava = document.getElementById("screen-shop"); // DNT-C-4: mağaza kapalıyken (Geri, oyun) görünmeyen tuval çizilmez
+      if (ekranTava && !ekranTava.classList.contains("active")) { requestAnimationFrame(dongu); return; } // DNT-C-4: mağaza yeniden açılınca kaldığı yerden sürer
       const z = ((performance.now() - bas) / 1000) % TAVA_TANITIM_SURE;
       ctx.save();
       ctx.scale(2, 2);

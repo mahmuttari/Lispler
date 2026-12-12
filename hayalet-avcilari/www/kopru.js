@@ -304,7 +304,7 @@ function suyaDus(k) {
   if (enYakinSu(p.x + ox, p.y + oy).d > -6) { ox = -ox; oy = -oy; }
   if (game._timsahSular !== game.waters || !game.timsahlar) timsahSifirla();
   const tx = p.x + ox, ty = p.y + oy;
-  game.timsahlar.push({ tur: "saldiri", x: tx, y: ty, a: Math.atan2(p.y - ty, p.x - tx), t: 0, isirdi: false });
+  game.timsahlar.push({ id: typeof _timsahNo === "number" ? ++_timsahNo : 0, tur: "saldiri", x: tx, y: ty, a: Math.atan2(p.y - ty, p.x - tx), t: 0, isirdi: false }); // DNT-C-8: kimliksiz timsahın imzası "" çıkıp çevrimiçine yazılmıyordu
   if (!p.waterImmune) p.dusus = { t: 0, k };
 }
 

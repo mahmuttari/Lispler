@@ -161,7 +161,7 @@ function gorselKucuk(im, dw, dh, olcek) {
   const an = tw * 8192 + th;
   let e = m.get(an);
   if (!e) {
-    if (m.size >= 6) m.clear();
+    if (m.size >= 6) m.delete(m.keys().next().value); // DNT-D-16: tümünü silmek yerine en eski boyut düşer (7. boyutta önbellek boşalmaz)
     const c = document.createElement("canvas"); c.width = tw; c.height = th;
     const x = c.getContext("2d", { willReadFrequently: true });
     x.imageSmoothingQuality = "high";
@@ -669,7 +669,7 @@ function canliOnizlemeDongu(an) {
     for (let i = _onizlemeler.length - 1; i >= 0; i--) {
       const o = _onizlemeler[i];
       if (!o.el.isConnected || !o.cv.isConnected) { _onizlemeler.splice(i, 1); continue; } // DOM'dan çıktı
-      canliOnizlemeCiz(o, an);
+      try { canliOnizlemeCiz(o, an); } catch (_) { /* DNT-D-10: tek önizlemenin hatası döngüyü durdurmasın */ }
     }
   }
   if (_onizlemeler.length) _onizlemeRaf = requestAnimationFrame(canliOnizlemeDongu); // kayıt kalmadıysa döngü durur

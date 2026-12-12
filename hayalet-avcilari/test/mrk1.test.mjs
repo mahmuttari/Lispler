@@ -54,7 +54,7 @@ try {
         sandikGuncelle(0.3); sandikGuncelle(0.3);
         const ekran = document.getElementById('screen-shop');
         sonuc.acildi = { acik: marketAcikMi(), aktif: ekran.classList.contains('active') && ekran.classList.contains('market-acik'), duraklat: game.paused, para: save.para, run: game.runPara,
-          kostumGizli: getComputedStyle(ekran.querySelectorAll('.shop-tabs .tab-btn')[1]).display === 'none', petGizli: getComputedStyle(ekran.querySelectorAll('.shop-tabs .tab-btn')[4]).display === 'none',
+          kostumGizli: getComputedStyle(ekran.querySelectorAll('.shop-tabs .tab-btn')[1]).display === 'none', petGizli: getComputedStyle(ekran.querySelectorAll('.shop-tabs .tab-btn')[5]).display === 'none', zirhGorunur: getComputedStyle(ekran.querySelectorAll('.shop-tabs .tab-btn')[4]).display !== 'none', // AZR1b: Zırhlar 5., Petler 6.
           cephane: getComputedStyle(ekran.querySelectorAll('.shop-tabs .tab-btn')[2]).display !== 'none', silah: getComputedStyle(ekran.querySelectorAll('.shop-tabs .tab-btn')[3]).display !== 'none',
           donGorunur: getComputedStyle(ekran.querySelector('.market-don')).display !== 'none', geriGizli: getComputedStyle(ekran.querySelector('.btn-geri')).display === 'none' };
         // hız geliştirmesi al (ilk satır)
@@ -92,11 +92,11 @@ try {
     }
     assert.ok(r.bolum15);
   });
-  sina('kapıda durunca market açılır, oyun duraklar, oyun içi para emanet: yalnız Güçler, Cephane, Silahlar', () => {
+  sina('kapıda durunca market açılır, oyun duraklar, oyun içi para emanet: yalnız Güçler, Cephane, Silahlar, Zırhlar (AZR1b)', () => {
     const a = r.acildi;
     assert.ok(a.acik && a.aktif && a.duraklat, JSON.stringify(a));
     assert.equal(a.para, 600); assert.equal(a.run, 0);
-    assert.ok(a.kostumGizli && a.petGizli && a.cephane && a.silah && a.donGorunur && a.geriGizli, JSON.stringify(a));
+    assert.ok(a.kostumGizli && a.petGizli && a.zirhGorunur && a.cephane && a.silah && a.donGorunur && a.geriGizli, JSON.stringify(a));
   });
   sina('alınan geliştirme önce oyun içi paradan düşer, bu oyuna da yansır; geri tuşu marketi kapatır', () => {
     assert.equal(r.alim.sv, 1);

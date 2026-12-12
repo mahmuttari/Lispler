@@ -46,6 +46,15 @@ function totemBayatTemizle() {
   return _tot;
 }
 function totemDurum() { return totemBayatTemizle(); }
+// DNT-C-7: bölüm değişince etkin totemler ve havadaki ok/şimşekler silinir (eski haritanın koordinatında kalmasın); bekleme süreleri kalır
+function totemBolumSifirla() {
+  const S = _tot;
+  if (!S) return;
+  for (const tur of TOTEM_TURLER) S.t[tur] = null; // DNT-C-7
+  for (const o of S.oklar) { o.act = false; o.g = null; o.tt = null; } // DNT-C-7
+  for (const s of S.simsekler) s.act = false; // DNT-C-7
+  totemDugmeYaz(true); // DNT-C-7: düğme halkası güncellensin
+}
 
 // TOT4: kendi etkin totemlerini Firebase `tt` alanı için metne çevirir; imza kalan süre hariçtir.
 function totemKodla() {
@@ -252,6 +261,7 @@ function totemHasarDegeri(tur, ck, tsv) { // tsv: totem seviyesi (verilmezse 1);
 // Dönüş: verilen hasar.
 function totemVur(tt, g, dmg) {
   if (!g || !(g.hp > 0) || !(dmg > 0)) return 0;
+  if (game.ghosts.indexOf(g) < 0) return 0; // DNT-C-1: zincirdeki önceki ölüm (Çağıran → totemi) bu hayaleti diziden çıkardıysa vurulmaz
   if (g.isBoss) {
     const izin = ((tt.bossTavan || DENGE.totem.bossOran) - tt.bossOran) * (g.maxHp || g.hp);
     dmg = Math.min(dmg, Math.max(0, izin));

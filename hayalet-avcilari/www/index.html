@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="avci-nadir.css">
 <script src="gl2-denetim.js"></script>
 <script>
   // WGL1: GL çizim cephesi yalnız bayrakla yüklenir (?webgl=1 | ?webgl=zorla | localStorage hayaletAvcilariWebgl=1); ?webgl=0 her şeyi ezer.
@@ -199,6 +200,7 @@
       <button class="tab-btn" onclick="showShopTab('costumes')">👗 Kostümler</button>
       <button class="tab-btn" onclick="showShopTab('ammo')">🎯 Cephane</button>
       <button class="tab-btn" onclick="showShopTab('guns')">🔫 Silahlar</button>
+      <button class="tab-btn" data-tab="armor" onclick="showShopTab('armor')">🛡️ Zırhlar</button>
       <button class="tab-btn" onclick="showShopTab('pets')">🐾 Petler</button>
     </div>
     <div id="shop-content" class="shop-content"></div>
@@ -717,6 +719,9 @@
 <script src="arkadaslar.js"></script>
 <script src="karakter-detay.js"></script>
 <script src="dugme-duzen.js"></script>
+<script src="avci-zirh-veri.js"></script>
+<script src="avci-zirh.js"></script>
+<script src="avci-nadir.js"></script>
 <script src="game.js"></script>
 <script src="bulut-kayit.js"></script>
 <script src="market.js"></script>

@@ -223,6 +223,7 @@ function havaGuncelle(dt) {
       let dy = 0;
       const az = havaAzHareket() ? 0.5 : 1;
       for (const d of bl.dalgalar) dy += Math.sin(bl.wT * d.f + d.p) * d.a * az;
+      if (bl.boss && H > 0) bl.byFrac = (bl.y - cam.y - dy) / H; // DNT-D-D2-9: boss'tan gezgine geçişte bulut bulunduğu yerden devam eder (atlamaz)
       bl.y = Math.max(cam.y + 0.06 * H, Math.min(cam.y + 0.6 * H, cam.y + bl.byFrac * H + dy)); // görüş içinde kalır
       if (bl.boss) { bl.boss = false; bl.yon = bl.x < cam.x + W / 2 ? -1 : 1; } // boss yenildi: bulut çekip gider
     }

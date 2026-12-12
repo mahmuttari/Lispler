@@ -808,6 +808,8 @@ function oyunEkraniniKapat() {
   game.running = false;
   game.menude = false;
   game.paused = false;
+  game._duraklamaBas = 0; // DNT-A-8: bayat duraklama süresi sonraki öne gelişte sayaçları kaydırmasın
+  if (typeof turDevamKapat === "function") turDevamKapat(); // DNT-A-8: reklamla devam penceresi açık kalıp oyunu ikinci kez bitirmesin
   for (const id of ["screen-pause", "screen-gameover", "screen-davet"]) {
     const e = document.getElementById(id);
     if (e) e.classList.remove("active");

@@ -65,12 +65,13 @@ function superRnd() {
 }
 // Atış başına bir zar: süper değilse null; süperse { kademe (1-3), carpan, tur, anahtar }.
 function superKarar(anahtar, rnd) {
+  if (!SUPER_PROFIL[anahtar] && typeof silahTaban === "function") anahtar = silahTaban(anahtar); // AZR4: nadir silah taban profilini kullanır
   const pr = SUPER_PROFIL[anahtar];
   if (!pr) return null;
   // Otomatik sınamada (WebDriver) süper kapalıdır: mevcut hasar sınamaları kesin kalsın; test/slh3.test.mjs window.SUPER_ACIK = true ile açar.
   if (!rnd && typeof navigator !== "undefined" && navigator.webdriver && !window.SUPER_ACIK) return null;
   const r = rnd || superRnd;
-  if (r() >= pr.p) return null;
+  if (r() >= pr.p * (typeof avciTakiCarpan === "function" ? avciTakiCarpan("super") : 1)) return null; // AZR4: Yıldız Tozu takısı
   const u = r();
   const kademe = u < pr.q[0] ? 1 : u < pr.q[0] + pr.q[1] ? 2 : 3;
   return { kademe, carpan: pr.m[kademe - 1], tur: pr.tur, anahtar };

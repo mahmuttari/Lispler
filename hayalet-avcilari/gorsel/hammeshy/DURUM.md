@@ -155,3 +155,18 @@ Kullanıcı: "Her ülkenin giriş tagı aynı çıkıyor. Giriş taglarını dü
 - Oyun: `yolculukTakTanim()` Dünya Turu'nda `TAK_ULKE[kod]` varsa ülke takını, yoksa ortak taş taku (ülke paletiyle boyanmış) verir. Sınama `test/utk1.test.mjs` 13/13 (51 ülkede yer, önbellek, köprü sağı, katı ayaklar, geçit), `test/dt1.test.mjs` 16/16.
 - Denetim: 46 ülkenin Meshy kartı remesh sonrası tek tek görsel olarak paftayla karşılaştırıldı (yüz sayısı 30.000), fırın önizlemeleri ve 51 ülkelik bileşik görüntü (arka + ön katman) gözden geçirildi.
 - Commit dışı (kullanıcı kararı "Diskte arşivde kalsın"): ham GLB'ler (≈ 626 MB), paftalar (`pafta/tak-??.png` ≈ 69 MB), Meshy girdileri (`meshy-girdi/tak-??/`) → `ham-arsiv\gorsel\` altına aynı alt yollarla taşındı, `.gitignore`'da. Yeniden fırınlamada GLB yolu oradan verilir. Ortak tak (`tak.glb`, `pafta/tak.png`) depoda kalır.
+
+## Nadir zırhlar (AZR3, 12 Aralık 2026; TAMAM, 24/24)
+
+Kullanıcı: "zırların görünüşünü gpt de modelini meshy ai da ürettir"; seçim "3 b" (120 zırhın simgesi ChatGPT, Meshy modeli yalnız 24 nadir
+zırhta: her avcının 09 ve 10'u). Girdi: ChatGPT (Codex) AZN01–24 (`gorsel/CHATGPT-ISTEMI-AZIRH-NADIR.md`, paftalar `gorsel/hamazirhn/`) →
+Meshy 7.5 web arayüzü (Standart, dokulu, 30 kredi; API ve oturum belirteci KULLANILMADI) → Remesh 10K → indirilen
+`Meshy_AI_*_texture_remesh_tri.glb` bu klasörde `azirh-<avcı>-<no>-10k.glb` → `python -I araclar/poz_kart_cevir.py <kod>
+giris=gorsel/hammeshy/azirh-<id>-10k.glb cikis=www/model/azirh-<id>.glb doku=512 boy=100 kontur=1.8` (24 dosya, 0,47–0,73 MB, toplam 13 MB).
+
+- AZN → kimlik: 01 kinkin-09, 02 kinkin-10, 03 veryi-09, 04 veryi-10, 05 kornet-09, 06 kornet-10, 07 mark-09, 08 mark-10, 09 kent-09,
+  10 kent-10, 11 ponko-09, 12 ponko-10, 13 gul-09, 14 gul-10, 15 rani-09, 16 rani-10, 17 beti-09, 18 beti-10, 19 fanatik-09, 20 fanatik-10,
+  21 silsen-09, 22 silsen-10, 23 sercin-09, 24 sercin-10.
+- Yassı çıkan iki model (derinlik/genişlik gul-09 0,16, kent-09 0,21) kodda derinlemesine açılır (`uc-avci-zirh.js` `GLB_DER_ORAN`).
+- Kredi: 25 × 30 (AZN20 ilk turda üretilmemişti), kalan ≈ 2.970.
+- Ham 10K GLB'ler (≈ 300 MB) commit dışı; arşive taşınıp taşınmayacağı kullanıcının kararı (UTK1'de "Diskte arşivde kalsın" denmişti).

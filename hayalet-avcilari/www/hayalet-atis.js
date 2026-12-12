@@ -91,7 +91,7 @@ function atisEfektEkle(tur, x, y, sure) {
 function atisAlanHasari(x, y, r, now) {
   if (!atisVurulabilir(now)) return false;
   if (Math.hypot(game.player.x - x, game.player.y - y) >= r) return false;
-  damagePlayer();
+  damagePlayer("mermi"); // AZR1: yaydan atış / dinamit alan hasarı = atış
   if (typeof spawnHitParticles === "function") spawnHitParticles(game.player.x, game.player.y);
   return true;
 }
@@ -214,7 +214,7 @@ function atisMermiAdim(p, dt, now) {
     p.x += p.vx * dt; p.y += p.vy * dt;
     if (p.life <= 0 || collidesWalls(p.x, p.y, 4)) { atisParcacik(p.x, p.y, 5, "#c4b5fd", 90, 0.3); return "sil"; }
     if (atisVurulabilir(now) && Math.hypot(p.x - P.x, p.y - P.y) < P.r + c.yaricap) {
-      damagePlayer(); if (typeof spawnHitParticles === "function") spawnHitParticles(p.x, p.y); return "sil";
+      damagePlayer("mermi"); if (typeof spawnHitParticles === "function") spawnHitParticles(p.x, p.y); return "sil"; // AZR1: büyü = atış
     }
     return true;
   }
@@ -238,7 +238,7 @@ function atisMermiAdim(p, dt, now) {
     }
     if (p.life <= 0) { atisTopUfala(p); return "sil"; }
     if (atisVurulabilir(now) && Math.hypot(p.x - P.x, p.y - P.y) < P.r + c.yaricap * 0.8) {
-      damagePlayer(); atisTopUfala(p); return "sil";
+      damagePlayer("mermi"); atisTopUfala(p); return "sil"; // AZR1: yuvarlanan top = atış
     }
     return true;
   }

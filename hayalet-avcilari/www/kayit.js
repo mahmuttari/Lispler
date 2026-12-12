@@ -162,7 +162,8 @@
   for (const [ad, tur] of [["error", "hata"], ["warn", "uyarı"]]) {
     const asil = console[ad];
     if (typeof asil !== "function") continue;
-    console[ad] = function (...a) { try { yaz(tur, a.map(kisalt).join(" ")); } catch (_) {} return asil.apply(this, a); };
+    // DNT-A-13: oda kodu, yedek kodu ve kimlik içeren veritabanı yolları kayda (ve buluta) maskelenerek yazılır
+    console[ad] = function (...a) { try { yaz(tur, a.map(kisalt).join(" ").replace(/(rooms|accounts_google|accounts|users|presence|friendCodes|players|ayrilanlar|invites|requests|sent|friends|blocks|kayitlar)[/][A-Za-z0-9_-]+/g, "$1/•")); } catch (_) {} return asil.apply(this, a); };
   }
 
   // ---------- takılmalar ----------

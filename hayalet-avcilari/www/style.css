@@ -3584,7 +3584,7 @@ html body.dd-guc-sol .buf { flex-direction: row; }
 #screen-shop.market-acik .market-don { display: flex; }
 #screen-shop.market-acik .btn-geri,
 #screen-shop.market-acik .shop-tabs .tab-btn:nth-child(2),
-#screen-shop.market-acik .shop-tabs .tab-btn:nth-child(5) { display: none; }
+#screen-shop.market-acik .shop-tabs .tab-btn:nth-child(6) { display: none; } /* AZR1b: 5. sekme artık Zırhlar (markette görünür), Petler 6. */
 
 /* GRI1/GRI2: ekranlardaki "⬅ Geri" (ve lobideki "🚪 Odadan Ayrıl") her zaman görünür: sol üstte sabit.
    Kullanıcı (7 Aralık 2026): "geri tuşu altta kalıyor … sol üste koy", "geri tuşu her zaman görünür olsun … bütün sayfalarda".
@@ -3630,3 +3630,61 @@ html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: aut
 .ag-ping.iyi { color:#6ee7b7; border-color:rgba(6,214,160,0.5); }
 .ag-ping.orta { color:#fde68a; border-color:rgba(250,204,21,0.5); }
 .ag-ping.kotu { color:#fecaca; border-color:rgba(239,68,68,0.6); }
+
+/* ====== AZR1b: avcı zırhı arayüzü (avci-zirh.js): simge yedeği, dükkân tezgâhı, karakter kartı ızgarası, 🎒 envanter ====== */
+.azr-simge { position: relative; display: inline-block; flex: none; vertical-align: middle; }
+.azr-simge > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.azr-yedek, .azr-yedek::after { position: absolute; clip-path: polygon(50% 0, 94% 13%, 90% 56%, 50% 100%, 10% 56%, 6% 13%); }
+.azr-yedek { inset: 6%; background: var(--azr-kad, #9ca3af); }
+.azr-yedek::after { content: ""; inset: 14%; background: linear-gradient(160deg, rgba(255, 255, 255, 0.35), transparent 45%), var(--azr-ana, #64748b); }
+.azr-simge.yuklu > .azr-yedek { display: none; }
+.azr-nokta { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 100%; line-height: 0; }
+.azr-nokta i { display: block; width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); }
+.azr-nokta i.dolu { background: var(--azr-kad, #fff); }
+.azr-kademe { display: inline-block; padding: 0 6px; border-radius: 999px; background: var(--azr-kad, #9ca3af); color: #0b0618; font-size: 11px; font-weight: 800; line-height: 1.5; white-space: nowrap; vertical-align: 1px; }
+.azr-dayanim { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--soluk); margin-top: 2px; }
+/* Dükkân */
+.azr-bilgi { display: block; margin-top: 4px; }
+.azr-alt-baslik { margin: 4px 2px 0; font-family: var(--font-baslik); font-size: 15px; font-weight: 800; color: var(--altin); text-align: start; }
+.azr-bos { padding: 12px; border: 1px dashed var(--cizgi-2); border-radius: var(--kose); color: var(--soluk); font-size: 13px; overflow-wrap: anywhere; }
+.shop-item.azr-teklif, .shop-item.azr-onarim { border-color: var(--azr-kad, var(--cizgi)); }
+.shop-item.azr-teklif .item-info, .shop-item.azr-onarim .item-info { min-width: 0; overflow-wrap: anywhere; }
+.shop-item.azr-teklif.azr-nadir { border: 2px solid #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.45); }
+.shop-item.azr-teklif .aki-parilti { top: 2px; inset-inline-end: 2px; }
+.shop-item .item-icon .azr-simge { margin: 0 auto; }
+/* Karakter kartı */
+.char-zirh { margin-block-end: 10px; }
+.char-zirh-baslik { margin-block-end: 6px; font-family: var(--font-baslik); font-size: 14px; font-weight: 800; text-align: start; }
+.char-zirh-baslik small { color: var(--soluk); font-weight: 700; }
+.azr-izgara { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.azr-hucre {
+  position: relative; min-width: 0; min-height: 58px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px; background: var(--yuzey-2); border: 2px solid var(--azr-kad, var(--cizgi-2)); border-radius: 12px;
+  color: #fff; font: inherit; cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+.azr-hucre.yok { background: rgba(0, 0, 0, 0.42); border-style: dashed; opacity: 0.85; }
+.azr-siluet { font-family: var(--font-baslik); font-size: 20px; font-weight: 800; line-height: 1; color: rgba(255, 255, 255, 0.4); }
+.azr-hucre.giyili { box-shadow: 0 0 0 2px #6ee7b7, 0 0 10px rgba(110, 231, 183, 0.45); }
+.azr-hucre.giyili::after { content: "✓"; position: absolute; top: 2px; inset-inline-end: 3px; font-size: 11px; font-weight: 800; line-height: 1; color: #6ee7b7; }
+.azr-hucre.kirik .azr-simge, .inv-slot.azr-inv.kirik .azr-simge { filter: grayscale(0.85) brightness(0.55); }
+.azr-hucre.kirik::after, .inv-slot.azr-inv.kirik::after { content: "💔"; position: absolute; top: 1px; inset-inline-end: 2px; font-size: 11px; line-height: 1; }
+.azr-hucre.secili { outline: 2px solid var(--altin); outline-offset: 1px; }
+.azr-ayrinti:empty { display: none; }
+.azr-ayrinti {
+  margin-top: 8px; padding: 8px 10px; background: var(--yuzey-2); border: 1px solid var(--azr-kad, var(--cizgi-2));
+  border-radius: var(--kose); font-size: 13px; line-height: 1.35; text-align: start; overflow-wrap: anywhere;
+}
+.azr-ayrinti-ust { display: flex; align-items: flex-start; gap: 10px; }
+.azr-ayrinti-metin { flex: 1 1 auto; min-width: 0; }
+.azr-ayrinti-metin p { margin: 3px 0 0; }
+.azr-ad { font-family: var(--font-baslik); font-size: 15px; }
+.azr-kaynak { color: #fde68a; }
+.azr-siluet-kutu { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--azr-kad, var(--cizgi-2)); border-radius: 10px; }
+.azr-eylem { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.azr-eylem .btn { flex: 1 1 auto; min-height: 44px; margin: 0; }
+/* 🎒 envanter */
+.inv-baslik { flex-basis: 100%; padding: 2px 4px 0; font-family: var(--font-baslik); font-size: 12px; font-weight: 800; color: #fde68a; text-align: start; }
+.inv-slot.azr-inv { position: relative; border-color: var(--azr-kad, var(--cizgi-2)); }
+.inv-slot.azr-inv.on { border-color: var(--altin); box-shadow: 0 0 0 1px #6ee7b7; }
+.inv-slot.azr-inv.kirik { opacity: 0.6; }
+.inv-slot.azr-inv .azr-inv-img { display: flex; align-items: center; justify-content: center; background: none; }

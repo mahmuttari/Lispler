@@ -49,7 +49,7 @@ try {
     openShop(); showShopTab('pets');
     const dugme = (i) => document.querySelectorAll('#shop-content .shop-item button')[i];
     r.kart = document.querySelectorAll('#shop-content .shop-item').length;
-    r.sekme = document.querySelectorAll('.tab-btn')[4].classList.contains('active');
+    r.sekme = document.querySelectorAll('.tab-btn')[5].classList.contains('active'); // AZR1b: 5. sekme Zırhlar, Petler 6.
     dugme(1).click(); // kedi: 12000
     r.kedi = { para: save.para, sahip: !!save.ownedPets.kedi, pet: save.pet, yazi: dugme(1).textContent };
     r.kusKapali = dugme(3).disabled === false; // 8000 para ile kuş (60000) alınamaz → disabled

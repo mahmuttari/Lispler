@@ -322,7 +322,8 @@
     for (const k of game.kopruler) {
       if (!k) continue;
       const cx = (k.a + k.b) / 2, hw = Math.abs(k.b - k.a) / 2;
-      if (Math.abs(x - cx) < hw + 60 && Math.abs(y - k.c) < 60) return true;
+      const ex = k.yatay === false ? y : x, ey = k.yatay === false ? x : y; // DNT-D-9: dikey köprüde a/b ekseni y, c ekseni x
+      if (Math.abs(ex - cx) < hw + 60 && Math.abs(ey - k.c) < 60) return true;
     }
     return false;
   }
@@ -1099,6 +1100,7 @@
   }
 
   const zeminKatmaniTest = {
+    kopruYakin, // DNT-D-9: sınama
     oyunIci: false,
     kur(cx, cy, s) {
       const zemin = game._zeminKatmani;

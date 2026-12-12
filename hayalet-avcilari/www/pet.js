@@ -90,6 +90,8 @@ function petVur(g, dmg) {
 function petHedefi(p) {
   let hedef = null, en = Infinity;
   for (const g of game.ghosts) {
+    if (g.cikis > 0) continue; // DNT-A-12: yuvadan belirmekte olan hayalet vurulamaz (mermide olduğu gibi)
+    if (g.elit && typeof elitHedefDisi === "function" && elitHedefDisi(g)) continue; // DNT-A-12: görünmez gölge elit hedef olmaz
     if (Math.hypot(g.x - game.player.x, g.y - game.player.y) > PET_TASMA) continue;
     const d = Math.hypot(g.x - p.x, g.y - p.y);
     if (d < en) { en = d; hedef = g; }

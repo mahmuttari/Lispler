@@ -404,3 +404,35 @@ function sandikEfektTara(now) {
     if (ev.kapi && now - (ev.acZaman || 0) < 1500) sandikEfektAc({ i: 2, bolge: ev.bolge, tur: "ev" }, ev, now);
   }
 }
+
+// AZR1c: nadir sandığın mor/altın halkası ve parıltısı (sandik.js › sandikCiz çağırır; gölgenin üstünde, gövdenin altında).
+// x, y: sandığın alt orta noktası (dünya); b: sandık boyu; k: görünürlük (düşüş ilerlemesi, açıkken yarı). Önbellekli sprite'lar;
+// az harekette sabit parıltı. Yalnız görüntü.
+function sandikNadirHaleCiz(ctx, x, y, b, simdi, k = 1) {
+  const taban = ctx.globalAlpha * Math.max(0, Math.min(1, Number.isFinite(k) ? k : 1));
+  if (!(taban > 0.01)) return;
+  sefHazirla();
+  const az = typeof aeAzHareket === "function" && aeAzHareket();
+  const ts = (simdi || 0) / 1000, nabiz = az ? 0.5 : 0.5 + 0.5 * Math.sin(ts * 3);
+  ctx.save();
+  // yumuşak mor ışık
+  ctx.globalCompositeOperation = _LIGHT;
+  _sefG(ctx, "mor", x, y - b * 0.4, b * (0.95 + 0.1 * nabiz), taban * (0.3 + 0.2 * nabiz));
+  // zeminde mor dış, altın iç halka
+  ctx.globalCompositeOperation = _NORMAL;
+  ctx.globalAlpha = taban * 0.85;
+  ctx.lineWidth = 3; ctx.strokeStyle = `rgb(${SEF.renk.mor})`;
+  ctx.beginPath(); ctx.ellipse(x, y - 2, b * 0.7, b * 0.21, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = `rgb(${SEF.renk.altin})`;
+  ctx.beginPath(); ctx.ellipse(x, y - 2, b * 0.58, b * 0.16, 0, 0, Math.PI * 2); ctx.stroke();
+  // halkada dönüp hafifçe yükselen yıldızlar
+  ctx.globalCompositeOperation = _LIGHT;
+  const n = az ? 2 : 5;
+  for (let i = 0; i < n; i++) {
+    const a = (az ? 0 : ts * 0.9) + i * Math.PI * 2 / n;
+    const yuk = az ? 0 : (0.5 + 0.5 * Math.sin(ts * 2 + i * 1.7)) * b * 0.25;
+    const parla = az ? 0.8 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(ts * 4 + i * 2.1));
+    _sefS(ctx, "y", i % 2 ? "altin" : "mor", x + Math.cos(a) * b * 0.66, y - 2 + Math.sin(a) * b * 0.19 - yuk, 6, taban * parla);
+  }
+  ctx.restore();
+}

@@ -1331,6 +1331,8 @@ const defaultSave = {
   extraHeart: false,
   balon: false,    // BAL1: Bombardıman Balonu kalıcı satın alındı mı (balon.js)
   tava: false, // TAV1
+  zirhByChar: {}, // AZR1: avcı zırhları { avcı: { sahip: { kimlik: kalan }, giyili } } (avci-zirh.js)
+  takiByChar: {}, // AZR4: avcı takıları { avcı: { sahip: { id: true }, takili } } (avci-nadir.js)
   balonSarj: 0,    // BAL1: kalan şarj (sn; oyun süresi; 0 = hazır)
   totemGorulen: {}, // TOT1: karakter → bildirilen en yüksek totem kademesi (açılış bildirimi bir kez)
   totemSv: { ok: 1, kalkan: 1, simsek: 1 }, // TOT3: totem seviyeleri (1-5; oyun parasıyla yükselir; hesap geneli, karakterden bağımsız)
@@ -1362,8 +1364,10 @@ try {
 } catch (_) { /* depolama kapalıysa ayar yine de bellekte açık */ }
 
 function loadSave() {
+  let ham = null; // DNT-A-15
   try {
     const raw = localStorage.getItem(SAVE_KEY);
+    ham = raw; // DNT-A-15
     const fresh = JSON.parse(JSON.stringify(defaultSave));
     if (!raw) return fresh;
     const data = JSON.parse(raw);
@@ -1420,6 +1424,12 @@ function loadSave() {
     merged.sandikSayac = Number.isFinite(data.sandikSayac) && data.sandikSayac >= 0 ? Math.floor(data.sandikSayac) : 0;
     merged.sandikIpucu = !!data.sandikIpucu;
     merged.evIpucu = !!data.evIpucu;
+    // AZR1: avcı zırhları; yalnız bilinen avcı ve o avcının zırhı, kalan [0, azami], kırık giyili null (avci-zirh.js)
+    if (typeof avciZirhKayitTemizle === "function") avciZirhKayitTemizle(merged);
+    else if (!merged.zirhByChar || typeof merged.zirhByChar !== "object" || Array.isArray(merged.zirhByChar)) merged.zirhByChar = {};
+    // AZR4: avcı takıları; yalnız bilinen avcı ve takı, tek takılı yuva (avci-nadir.js)
+    if (typeof avciTakiKayitTemizle === "function") avciTakiKayitTemizle(merged);
+    else if (!merged.takiByChar || typeof merged.takiByChar !== "object" || Array.isArray(merged.takiByChar)) merged.takiByChar = {};
     // ammoByChar göçü
     merged.ammoByChar = JSON.parse(JSON.stringify(defaultSave.ammoByChar));
     if (data.ammoByChar) {
@@ -1431,6 +1441,8 @@ function loadSave() {
     }
     return merged;
   } catch (e) {
+    // DNT-A-15: okunamayan kayıt ilk persistSave'de ezilmeden önce ayrı anahtara saklanır
+    try { if (ham) localStorage.setItem(SAVE_KEY + "_bozuk", ham); } catch (_) {}
     return JSON.parse(JSON.stringify(defaultSave));
   }
 }
@@ -1495,6 +1507,7 @@ function oyunOnay(metin, { evet, hayir } = {}) {
 async function resetData() {
   if (await oyunOnay(t("Tüm ilerleme silinsin mi?"))) {
     save = JSON.parse(JSON.stringify(defaultSave));
+    if (typeof BulutKayit !== "undefined" && BulutKayit.sifirlandi) BulutKayit.sifirlandi(); // DNT-A-6: sıfırlama buluta da yazılsın, eski bulut geri gelmesin
     persistSave();
     refreshMenu();
     showToast(t("Sıfırlandı!"));
@@ -1873,6 +1886,12 @@ const GUNS = {
   yildiz:    { name: t("⭐ Yıldız Tüfeği"),  cost: 25000, desc: t("Her 5. atış büyük bir yıldız fırlatır; küçük alanda iki kat hasar."), delayMul: 0.65, dmgMul: 1.5, speed: 460, efsane: true, emoji: "⭐" },
   ejder:     { name: t("🐉 Ejder Nefesi"),   cost: 60000, desc: t("Kısa menzilli alev konisi; hayaletleri 1,5 sn yakar."),           delayMul: 1,    dmgMul: 1.2, speed: 330, spread: [-0.2, 0, 0.2], life: 0.32, pay: 0.85, efsane: true, emoji: "🐉" },
   gokkusagi: { name: t("🌈 Gökkuşağı Işını"), cost: 150000, desc: t("Üç hayaleti delen gökkuşağı ışını."),                  delayMul: 0.9,  dmgMul: 2.4, speed: 720, pierce: 3, efsane: true, emoji: "🌈" },
+  // AZR4: nadir silahlar (yalnız nadir sandıktan; ortak, kalıcı; dükkânda satılmaz). Değerler avci-nadir.js HNS.silah'tan (onay bekliyor).
+  // Tek hedef sn hasarı (taban 1): buz 1,63 (+delme, yavaşlatma) · fırtına 1,71 (+zincir) · kuyruklu 2,08 (+alan); dükkân (bazuka 2,31) ile efsane (2,67-3,06) arası.
+  // taban: görünüm, ses, iz, süper atış ve 2B kutu için kullanılan var olan silah (silahTaban)
+  buzkristal: Object.assign({ name: t("❄️ Buz Kristali"), cost: 0, desc: t("Hızlı buz ışını bir hayaleti deler, vurduğunu 1,5 sn yavaşlatır."), delayMul: 0.8, dmgMul: 1.3, speed: 760, pierce: 1, nadir: true, taban: "lazer", emoji: "❄️" }, typeof nadirSilahTemel === "function" ? nadirSilahTemel("buzkristal") : {}),
+  firtina: Object.assign({ name: t("⚡ Fırtına Tabancası"), cost: 0, desc: t("Her vuruşta şimşek yakındaki bir hayalete de sıçrar."), delayMul: 0.7, dmgMul: 1.2, speed: 520, nadir: true, taban: "baloncuk", emoji: "⚡" }, typeof nadirSilahTemel === "function" ? nadirSilahTemel("firtina") : {}),
+  kuyruklu: Object.assign({ name: t("☄️ Kuyruklu Yıldız"), cost: 0, desc: t("Ağır kuyruklu yıldız; çarptığı yerde küçük patlama yapar."), delayMul: 1.25, dmgMul: 2.6, speed: 430, nadir: true, taban: "bazuka", emoji: "☄️" }, typeof nadirSilahTemel === "function" ? nadirSilahTemel("kuyruklu") : {}),
 };
 
 // SLH4: otomatik atışın hedef arama yarıçapı. Kısa ömürlü mermili silah (Saçmalı Top, Ejder Nefesi) merminin gerçekten gidebildiği
@@ -1964,6 +1983,8 @@ function toggleInventory() {
     panel.appendChild(ipucu);
   }
   if (typeof bulunanSilahYuvalari === "function") bulunanSilahYuvalari(panel); // SND2: bulunan silahlar + olasılıklar
+  if (typeof avciZirhEnvanterYuvalari === "function") avciZirhEnvanterYuvalari(panel); // AZR1b: avcının zırhları (giy/çıkar)
+  if (typeof avciTakiEnvanterYuvalari === "function") avciTakiEnvanterYuvalari(panel); // AZR4: avcının takıları (tak/çıkar)
   panel.classList.add("open");
   if (typeof dugmeInvPanelKonumla === "function") dugmeInvPanelKonumla(); // DUG1: özel yerleşimde panel ana düğmenin üstünde
   const bar = document.getElementById("weapon-bar");
@@ -2416,7 +2437,7 @@ function updateEffects(dt) {
       }
       if (exploded) {
         const splashR = ROKET_R, splashR2 = splashR * splashR, splashDmg = 12;
-        if (!e.izle) { // izle: öbür oyuncunun roketi, yalnız görsel (hasar ve itme kurucuda)
+        if (!e.izle && online.mode !== "client") { // izle: öbür oyuncunun roketi, yalnız görsel (hasar ve itme kurucuda); DNT-A-5: istemcinin roketi de yalnız görsel (hasar rocketShot ile kurucuda)
           for (const og of game.ghosts) {
             if (og === t && e.dogrudan) continue; // ana hedef doğrudan vuruşu yedi (ıskaladıysa sıçramadan payını alır; SLH4)
             if (og.cikis > 0) continue; // SLH4: belirmekte olan hayalet vurulamaz
@@ -2732,6 +2753,17 @@ dengeGocuUygula();
 
 // ====== ÇİZİM YARDIMCILARI ======
 // Önizleme tuvalleri için kalıcı kimlik (uc-avci.js animasyon durumunu buna göre saklar)
+let _zirhsizCiz = false; // AZR2: true iken çizimde zırh yok (öbür oyuncuların hayalet resmi, lobi simgeleri)
+// AZR2: 3B çizimde giyili zırh kimliği: yalnız yerel oyuncu ("ben") ve seçili / ayrıntısı açık avcının önizlemeleri; öbürlerinde ""
+function avciZirhCizimAnahtari(charKey, kimlik) {
+  if (_zirhsizCiz || typeof avciZirhGorunumAnahtari !== "function") return "";
+  const k = String(kimlik || "");
+  let goster = k === "ben";
+  if (!goster && k.indexOf("onizleme") === 0) {
+    try { goster = charKey === save.selectedChar || (typeof charDetayKey === "string" && charKey === charDetayKey); } catch (_) { goster = false; }
+  }
+  return goster ? (avciZirhGorunumAnahtari(charKey) || "") : "";
+}
 let _onizlemeGolgesiz = false; // gorsel.js canliOnizlemeCiz yalnız çizim süresince açar (ayakAlt verilen önizleme)
 const _onizlemeKimlikleri = new WeakMap();
 let _onizlemeKimlikSayac = 0;
@@ -2765,7 +2797,7 @@ function zeminGolgesi(ctx, x, y, s, yumusak = true) {
   ctx.fillStyle = "rgba(0,0,0,0.35)";
   ctx.beginPath(); ctx.ellipse(x, y, 17 * s, 5.5 * s, 0, 0, Math.PI * 2); ctx.fill();
 }
-function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPhase = 0, aimRaise = 0, shootRecoil = 0, gunKey = "", bakisSol = null, aci3d = null, kimlik3d = null, ozel3d = null, sadeceOnbellek = false) {
+function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPhase = 0, aimRaise = 0, shootRecoil = 0, gunKey = "", bakisSol = null, aci3d = null, kimlik3d = null, ozel3d = null, sadeceOnbellek = false, golgesiz = false) {
   if (!CHARACTERS[charKey] || !COSTUMES[charKey]) charKey = "kinkin"; // yeni sürümden gelen oyuncunun karakteri bende yoksa
   const s = size / 100;
   const isWalking = walkPhase > 0;
@@ -2777,7 +2809,7 @@ function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPh
   ctx.save();
   ctx.translate(x, y);
   // GLG1: gölge yerde, sallanmadan. MEN4: menü kaidesinde gölgeyi sahne çizer (style.css .hunter-havuz), tuval çizmez
-  if (!_onizlemeGolgesiz) zeminGolgesi(ctx, 0, ayakY(charKey, costumeIdx, s), s);
+  if (!_onizlemeGolgesiz && !golgesiz) zeminGolgesi(ctx, 0, ayakY(charKey, costumeIdx, s), s); // SUR1: araçta oturan sürücüde gölge yok
   ctx.translate(0, -bob);
   ctx.rotate(torsoLean);
   // Dururken hafif nefes (anim.js): ayak hizası sabit, gövde çok az uzayıp kısalır
@@ -2793,6 +2825,7 @@ function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPh
       charKey, costumeIdx, x: 0, y: 0, size, aci: aci3d,
       yuruyor: isWalking, kosuyor: false, walkPhase, shootRecoil,
       aimRaise, nisan: aimRaise > 0.4, gunKey, kimlik, ozel: ozel3d || undefined, sadeceOnbellek,
+      zirh: avciZirhCizimAnahtari(charKey, kimlik), // AZR2: giyili avcı zırhı
     })) { ucNamluAlevi(ctx, kimlik, s, shootRecoil); ctx.restore(); return; } // NML1: alev görünen namlu ucunda
   }
   const solaBakar = bakisSol === null ? Math.cos(faceDir) < 0 : !!bakisSol;
@@ -2816,7 +2849,8 @@ function hayaletGorunumu(charKey, costumeIdx) {
   cv.width = Math.ceil(w * k); cv.height = Math.ceil(h * k);
   const c = cv.getContext("2d");
   c.scale(k, k);
-  drawCharacter(c, charKey, costumeIdx || 0, ox, oy, 70);
+  _zirhsizCiz = true; // AZR2: hayalet resmi zırhsız (öbür oyuncular da kullanır)
+  try { drawCharacter(c, charKey, costumeIdx || 0, ox, oy, 70); } finally { _zirhsizCiz = false; }
   c.globalCompositeOperation = "source-atop"; // yalnız karakterin üstü boyanır
   c.fillStyle = "rgba(147, 197, 253, 0.6)";
   c.fillRect(0, 0, w, h);
@@ -2890,6 +2924,7 @@ const SILAH_KUTU = { baloncuk: [-2, -6, 21, 15], lazer: [-2, -5, 25, 14], yesil:
 const SILAH3D_DUKKAN = { baloncuk: 21, lazer: 25, yesil: 16, pompali: 28, bazuka: 30 };
 
 function drawGunShape(ctx, gunKey, s) {
+  if (typeof silahTaban === "function") gunKey = silahTaban(gunKey); // AZR4: nadir silah taban silahın çizimini kullanır
   // ChatGPT 3D silah resmi (W3 paftası, gorsel.js): tutma yeri (0, 0)'da, namlu sağa bakar
   if (typeof silah3d === "function" && silah3d(gunKey)) { silah3dCiz(ctx, gunKey, s, SILAH3D_DUKKAN[gunKey] || 22); return; }
   const kutuR = SILAH_KUTU[gunKey];
@@ -3418,6 +3453,7 @@ function drawProjectile(ctx, p) {
 
 // Envanter silahlarının mermileri (çizimlerdeki gibi: baloncuk, lazer çizgisi, yeşil nokta, saçma, çizgili kapsül)
 function drawGunProjectile(ctx, gunKey, ang) {
+  if (typeof silahTaban === "function") gunKey = silahTaban(gunKey); // AZR4: nadir silah mermisi taban biçimde (renk izden)
   switch (gunKey) {
     case "baloncuk": {
       const g = ctx.createRadialGradient(-2, -2, 0, 0, 0, 7);
@@ -3650,7 +3686,7 @@ function drawPickupGovde(ctx, p) {
     ctx.closePath();
     ctx.fill();
     if (typeof mucevherParilti === "function") mucevherParilti(ctx, performance.now(), p.x + 7);
-  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum") && typeof sandikPikapCiz === "function") {
+  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum" || p.kind === "azirh" || p.kind === "nsilah" || p.kind === "taki") && typeof sandikPikapCiz === "function") { // AZR1c: zırh kalkanı; AZR4
     sandikPikapCiz(ctx, p); // SND2: sandık ganimeti (eşya kesesi; silah + ⏳ rozeti); SND3: kostüm
   }
   ctx.restore();
@@ -4205,6 +4241,7 @@ function enterLobby(room) {
   online._aldYok = false;
   online._yjYok = false;
   online._sdYok = false;
+  online._sdNadirYok = false; // AZR1c
   online.vuranlar = new Set();
   online.vurduklarim = new Map();
   showScreen("screen-lobby");
@@ -4395,7 +4432,8 @@ function karakterSimgesi(charKey, costumeIdx) {
   if (_simgeOnbellek[anahtar]) return _simgeOnbellek[anahtar];
   const cv = document.createElement("canvas");
   cv.width = 80; cv.height = 90;
-  drawCharacter(cv.getContext("2d"), charKey, costumeIdx || 0, 40, 60, 80);
+  _zirhsizCiz = true; // AZR2: lobi simgesi zırhsız (öbür oyuncular da kullanır)
+  try { drawCharacter(cv.getContext("2d"), charKey, costumeIdx || 0, 40, 60, 80); } finally { _zirhsizCiz = false; }
   return (_simgeOnbellek[anahtar] = cv.toDataURL());
 }
 
@@ -4872,7 +4910,7 @@ async function durumuGonder() {
     govde.ab = game._arenaBossDurum || 0;
     govde.aw = Math.max(0, Math.round(game._arenaBekleme || 0));
     // SND2: açık sandıkların bit maskesi (bit 0-1 sandık, bit 2 ev, SND3: bit 3-5 boss sandıkları; yalnız yeni oda sürümü)
-    if (typeof sandikAcik === "function" && sandikAcik() && !online._sdYok) govde.sd = sandikDurumMaske() & 63;
+    if (typeof sandikAcik === "function" && sandikAcik() && !online._sdYok) govde.sd = sandikDurumMaske() & (online._sdNadirYok ? 63 : 127); // AZR1c: bit 6 nadir sandık
   }
   if (!online._bsYok && typeof bossSaldiriListe === "function") { const bsl = bossSaldiriListe(); if (bsl.length) govde.bs = bsl; } // BOS2: boss vuruşları (isteğe bağlı)
   const p = [];
@@ -4906,6 +4944,12 @@ async function durumuGonder() {
       if (typeof bossSaldiriKapat === "function") bossSaldiriKapat();
       oldu = true;
     }
+  }
+  if (!oldu && "sd" in govde && govde.sd > 63 && !online._sdNadirYok) {
+    // AZR1c: kural sd'yi 63'te sınırlıyorsa nadir sandık biti (64) olmadan yeniden dene; bu odada bit 6 bir daha gönderilmez
+    online._sdNadirYok = true;
+    govde.sd &= 63;
+    oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
   }
   if (!oldu && "sd" in govde) {
     // SND2: kural sd alanını henüz bilmiyor: sd'siz yeniden dene, bu odada bir daha gönderme (yolculuk alanları kalır)
@@ -5239,7 +5283,7 @@ function durumGeldi(st) {
   if (Number.isFinite(st.ab)) game._arenaBossDurum = st.ab;
   if (Number.isFinite(st.aw)) game._arenaBekleme = st.aw;
   if (game._arenaBossDurum === 1 && typeof yolculukArenaToastKontrol === "function") yolculukArenaToastKontrol();
-  if (Number.isFinite(st.sd) && typeof sandikDurumUygula === "function") sandikDurumUygula(st.sd & 63); // SND2: açık sandıklar (SND3: bit 3-5 boss sandıkları)
+  if (Number.isFinite(st.sd) && typeof sandikDurumUygula === "function") sandikDurumUygula(st.sd & 127); // AZR1c: bit 6 nadir sandık // SND2: açık sandıklar (SND3: bit 3-5 boss sandıkları)
 
   // Hayaletler (kimliğe göre)
   const eski = new Map();
@@ -5293,7 +5337,7 @@ function durumGeldi(st) {
   for (const p of game.pickups) eskiP.set(p._idx, p);
   game.pickups = diziyeCevir(st.p).filter((s) => !online.alinanlar.has(s.i)).map((s) => {
     let p = eskiP.get(s.i);
-    if (!p) p = { _idx: s.i, x: s.x, y: s.y, life: s.kind === "guc" ? 18 : s.kind === "kalp" ? 4 : (s.kind === "esya" || s.kind === "silah" || s.kind === "kostum" || s.kind === "tava") ? 20 : 12 }; // TAV1
+    if (!p) p = { _idx: s.i, x: s.x, y: s.y, life: s.kind === "guc" ? 18 : s.kind === "kalp" ? 4 : (s.kind === "esya" || s.kind === "silah" || s.kind === "kostum" || s.kind === "tava" || s.kind === "azirh" || s.kind === "nsilah" || s.kind === "taki") ? 20 : 12 }; // TAV1; AZR1c
     else if (!p.cekiliyor) { p.x = s.x; p.y = s.y; } // mıknatısıma kapılan parayı host geri çekmesin
     p.kind = s.kind; p.value = s.value;
     return p;
@@ -5350,6 +5394,11 @@ function hostOl() {
         if (g.isShooter) Object.assign(g, { canShoot: true, fireRate: 2400, nextShot: simdi + 1500 });
       }
     }
+  }
+  // DNT-D-D2-1: istemciyken bölge sayaçları ilerlemez; açık köprülerin bölgeleri temiz sayılır, devralınan hayaletlere bölge verilir
+  if (typeof yolculukAcik === "function" && yolculukAcik() && Array.isArray(game.kopruAcik) && game.bolgeTemiz && game.bolgeDogan && game.bolgeKota) {
+    for (let z = 1; z <= game.kopruAcik.length; z++) if (game.kopruAcik[z - 1]) { game.bolgeTemiz[z] = true; game.bolgeDogan[z] = game.bolgeKota[z] || 0; }
+    for (const g of game.ghosts) if (!g.sunucu && !g.isBoss && g.bolge == null && typeof hangiBolge === "function") { const b = hangiBolge(g.x); if (b >= 1) g.bolge = b; }
   }
   if (typeof elitHostOl === "function") elitHostOl(); // BEC1: elit hayaletlerin yapay zekâ alanları
   if (typeof bossSaldiriHostOl === "function") bossSaldiriHostOl(); // BOS2: boss vuruşlarının kurucu alanları
@@ -5625,6 +5674,7 @@ function* clientApplyLevelAdim(newLevel) {
   game.level = newLevel;
   game.levelTimer = 0;
   game.ghostsCaught = 0;
+  if (typeof totemBolumSifirla === "function") totemBolumSifirla(); // DNT-C-7: istemcide de eski bölümün totemleri silinir
   yield;
   // Engeller bölüme bağlı ve dünya merkezine göre kurulur: herkeste aynı harita
   yield* buildWallsAdim();
@@ -6707,6 +6757,8 @@ function karakterDetayCiz() {
         `<span class="char-yildiz">${karakterZorlukYildiz(detay.zorluk)}</span> ` +
         `<span>${escapeHtml(karakterZorlukAd(detay.zorluk))}</span></p>` +
       `<div class="char-kostumlar"></div>` +
+      `<div class="char-zirh"></div>` + // AZR1b: avcının zırhları
+      `<div class="char-taki"></div>` + // AZR4: avcının takıları
       `<div class="char-statlar">${statHTML}</div>` +
       `<div class="char-guc-kutu"><div class="char-guc-baslik">` +
         `<span class="char-guc">${uiSimgeHTML(`guc-${key}`, power.icon, power.name)}</span>` +
@@ -6786,6 +6838,8 @@ function karakterDetayCiz() {
     chipKap.appendChild(chip);
   });
 
+  if (typeof avciZirhKartKur === "function") avciZirhKartKur(panel.querySelector(".char-zirh"), key, unlocked); // AZR1b: kilitli avcıda yalnız göz atma
+  if (typeof avciTakiKartKur === "function") avciTakiKartKur(panel.querySelector(".char-taki"), key, unlocked); // AZR4: takı satırı
   panel.querySelector(".char-detay-kapat").addEventListener("click", karakterDetayKapat);
   panel.querySelector(".char-detay-onceki").addEventListener("click", () => karakterDetayGez(-1));
   panel.querySelector(".char-detay-sonraki").addEventListener("click", () => karakterDetayGez(1));
@@ -6833,7 +6887,7 @@ function showShopTab(tab) {
   currentShopTab = tab;
   const buttons = document.querySelectorAll(".tab-btn");
   buttons.forEach((b) => b.classList.remove("active"));
-  const idx = ({ upgrades: 0, costumes: 1, ammo: 2, guns: 3, pets: 4 })[tab] ?? 0;
+  const idx = ({ upgrades: 0, costumes: 1, ammo: 2, guns: 3, armor: 4, pets: 5 })[tab] ?? 0; // AZR1b: Zırhlar Silahlar'dan sonra
   if (buttons[idx]) buttons[idx].classList.add("active");
   refreshShop();
 }
@@ -7024,13 +7078,17 @@ function refreshShop() {
       const g = GUNS[key];
       const item = document.createElement("div");
       item.className = "shop-item";
+      if (key) item.dataset.gun = key;
+      if (g && g.nadir) item.classList.add("ant-nadir"); // AZR4: nadir silah çerçevesi (avci-nadir.css)
       if (g && g.efsane) {
         item.style.border = "2px solid #fbbf24";
         item.style.boxShadow = "0 0 12px rgba(251,191,36,0.45)";
       }
       const icon = document.createElement("div");
       icon.className = "item-icon";
-      if (g && g.efsane && !(typeof gorsel === "function" && gorsel(`silah-${key}`)) &&
+      if (g && g.nadir && typeof avciNadirSimgeHtml === "function") { // AZR4: nadir silah simgesi (resim ya da emoji)
+        icon.innerHTML = avciNadirSimgeHtml(key, g.emoji, 40);
+      } else if (g && g.efsane && !(typeof gorsel === "function" && gorsel(`silah-${key}`)) &&
           !(typeof silah3d === "function" && silah3d(key))) {
         icon.textContent = g.emoji || "✨";
         icon.style.fontSize = "26px";
@@ -7047,11 +7105,14 @@ function refreshShop() {
       item.appendChild(icon);
       const info = document.createElement("div");
       info.className = "item-info";
-      const rozet = g && g.efsane ? ` <span style="color:#fbbf24">${t("✨ Efsane")}</span>` : "";
+      const rozet = g && g.efsane ? ` <span style="color:#fbbf24">${t("✨ Efsane")}</span>` : g && g.nadir ? ` <span class="ant-rozet">${t("✨ Nadir")}</span>` : "";
       info.innerHTML = `<div class="item-name">${ad}${rozet}</div><div class="item-desc">${aciklama}</div>`;
       item.appendChild(info);
       const btn = document.createElement("button");
-      if (key && !save.ownedGuns[key]) {
+      if (g && g.nadir && !save.ownedGuns[key]) { // AZR4: nadir silah satılmaz
+        btn.textContent = t("🔒 Yalnız nadir sandıktan");
+        btn.disabled = true;
+      } else if (key && !save.ownedGuns[key]) {
         btn.textContent = `💰 ${g.cost}`;
         btn.disabled = save.para < g.cost;
         btn.onclick = () => {
@@ -7078,6 +7139,9 @@ function refreshShop() {
     };
     satir("", t("Normal silah"), t("Karakterin kendi silahı ve mermisi."), charIconUrl(save.selectedChar));
     Object.keys(GUNS).forEach((key) => satir(key, GUNS[key].name, GUNS[key].desc, gunIconUrl(key)));
+  } else if (currentShopTab === "armor") {
+    // AZR1b: avcı zırhları: rastgele tezgâh ve onarım (avci-zirh.js)
+    if (typeof avciZirhDukkanCiz === "function") avciZirhDukkanCiz(content);
   } else if (currentShopTab === "pets") {
     // Petler (pet.js): biri yanına alınır, oyunda hayaletlere saldırır
     const header = document.createElement("div");
@@ -7991,6 +8055,12 @@ function* ilkCizimIsitAdim() {
     ciz((x) => oyuncuCiz(x, p.charKey, p.costumeIdx, p.x, p.y, 70, p.facing, 0, 0, 0, p.gun, !!p.bakisSol, p.aci3d, "ben", null));
     yield;
   }
+  // SUR1: bölümde açık araç varsa avcının oturuş duruşu da (şimdiki yönde) önden pişer: binince ilk karede ayakta görünmesin
+  const binT = typeof aracTank !== "undefined" && aracTank && typeof aracTr === "function" ? aracTr(aracTank).binici : null;
+  if (p && !p.dead && binT && window.UcAvci && UcAvci.hazir) {
+    ciz((x) => oyuncuCiz(x, p.charKey, p.costumeIdx, p.x, p.y, 70, p.facing, 0, 0, 0, p.gun, !!p.bakisSol, p.aci3d, "ben", binT.poz));
+    yield;
+  }
   for (const b of [game.bot, game.bot2]) {
     if (!b || !(window.UcAvci && UcAvci.hazir)) continue;
     ciz((x) => drawBot(x, b));
@@ -8820,6 +8890,9 @@ function kameraAniKonumla() {
 // AKI1: yön ters dönüşünde kısa ezilme ile avcıyı çiz (yalnız görüntü).
 function oyuncuCiz(...a) {
   const ctx = a[0];
+  // SUR1: açık araçta oturan sürücünün kendi yer gölgesi çizilmez (aracın gölgesi yeter)
+  if (typeof aracBinici === "function" && aracBinici()) { // aracBinici araç içinde değilken null (kanca sınırı)
+    if (a[15] === undefined) a[15] = false; a[16] = true; }
   const bas = game.player && game.player.__aeDonus;
   let q = 0;
   if (bas) {
@@ -8893,7 +8966,7 @@ function update(dt, now) {
       const speedMul = (power && power.type === "kinkin") ? DENGE.gucHiz : 1.0;
       // DNG2: geçici × kalıcı hız bileşiği karakterin taban hızının DENGE.hizTavan katını aşmaz
       const hizSinir = (CHARACTERS[game.player.charKey] || CHARACTERS.kinkin).baseSpeed * 60 * DENGE.hizTavan;
-      const yurumeHizi = Math.min(game.player.speed * speedMul, hizSinir);
+      const yurumeHizi = Math.min(game.player.speed * speedMul * (typeof avciTakiCarpan === "function" ? avciTakiCarpan("hiz") : 1), hizSinir); // AZR4: Rüzgâr Tüyü
       const nx = game.player.x + mx * yurumeHizi * dt;
       const ny = game.player.y + my * yurumeHizi * dt;
       const waterBlock = !game.player.waterImmune;
@@ -9136,6 +9209,7 @@ function update(dt, now) {
     }
     if ((g._aracYavasSon || 0) > now) hiz *= 0.5; // ARC6: ışık cipinin UV ışını / vakum huni yavaşlatır (arac.js)
     if (typeof totemYavasla === "function") hiz *= totemYavasla(g); // TOT1: kalkan totemi aurasında %30 yavaş
+    if ((g._buzYavasSon || 0) > now) hiz *= (typeof HNS === "object" && HNS ? HNS.silah.buzkristal.yavasCarpan : 0.6); // AZR4: Buz Kristali
     // FIX4: yol alanı + kayarak adım + süzülerek kurtulma (hayaletHareket)
     g.temassiz = false;
     if (g.elit && typeof elitHareket === "function") { // BEC1: elit hayalet yeteneği (elit-hayalet.js); hareketi değiştirebilir
@@ -9225,7 +9299,7 @@ function update(dt, now) {
     if (!ghostMode && !playerInvisible && game.player.invuln <= 0) {
       const d = Math.hypot(p.x - game.player.x, p.y - game.player.y);
       if (d < game.player.r + 7) {
-        damagePlayer();
+        damagePlayer("mermi"); // AZR1: düşman mermisi = atış
         spawnHitParticles(p.x, p.y);
         game.enemyProjectiles.splice(i, 1);
       }
@@ -9305,7 +9379,7 @@ function update(dt, now) {
       if (!game.player.dead && !cghostMode && !cinvisible && game.player.invuln <= 0) {
         const d = Math.hypot(p.x - game.player.x, p.y - game.player.y);
         if (d < game.player.r + (p.tur ? atisTemasYaricapi(p) : 7)) {
-          damagePlayer();
+          damagePlayer("mermi"); // AZR1: düşman mermisi = atış
           spawnHitParticles(p.x, p.y);
           if (p.tur) atisIstemciTemas(p);
           mermiBitti(p);
@@ -9422,7 +9496,7 @@ function update(dt, now) {
   let hizCarpani = 1;
   if (firePower && firePower.type === "ponko") hizCarpani += DENGE.gucAtis - 1;
   if (GUNS[game.player.gun]) hizCarpani += 1 / GUNS[game.player.gun].delayMul - 1;
-  fireDelay = Math.max(60, fireDelay / hizCarpani);
+  fireDelay = Math.max(60, fireDelay / hizCarpani * (typeof avciTakiCarpan === "function" ? avciTakiCarpan("atis") : 1)); // AZR4: Keskin Nişan
   game.player.tepAyar = tepmeAtisAyari(game.player.gun || "", fireDelay); // TPM3: tepme döngüsünden hızlı atış hasara ve alana çevrilir
   fireDelay = game.player.tepAyar.aralik;
   updateBot(dt, now);
@@ -9546,6 +9620,7 @@ function update(dt, now) {
             if (Math.hypot(p.x - g2.x, p.y - g2.y) < p.alan + g2.r) yildizlar.push(g2);
           }
           for (const g2 of yildizlar) {
+            if (game.ghosts.indexOf(g2) < 0) continue; // DNT-C-1: alandaki önceki ölüm (Çağıran → totem) bu hayaleti diziden çıkardıysa vurulmaz
             // SLH4: çarpılan hayaletin elit/boss düzeltmesi (p.dmg) yalnız ona; alandaki ötekiler ham hasarı, boss ise süper tavanını alır
             const yd = g2 === g ? p.dmg : (p.sup && g2.isBoss && typeof superVurusHasari === "function" ? superVurusHasari({ ...p, dmg: _elitPd }, g2) : _elitPd);
             if (online.mode === "client") uzaktanVur(g2, yd);
@@ -9591,6 +9666,7 @@ function update(dt, now) {
           }
         }
         if (p.sup && typeof superVurus === "function") superVurus(p, g, now); // SLH3: süper vuruş (patlama, zincir, sekme, geri itme)
+        if (p.gun && typeof nadirSilahVurus === "function") nadirSilahVurus(p, g, now, _elitPd); // AZR4: buz yavaşlatma, fırtına zinciri, kuyruklu alan
         p.dmg = _elitPd;
         break;
       }
@@ -9599,7 +9675,7 @@ function update(dt, now) {
 
   // Toplanabilirler — ömür dolunca yokol, mıknatıs alanı değişir
   const pickPower = getActivePower();
-  const magnetR = (pickPower && pickPower.type === "mark") ? DENGE.mikYaricap : 80;
+  const magnetR = ((pickPower && pickPower.type === "mark") ? DENGE.mikYaricap : 80) * (typeof avciTakiCarpan === "function" ? avciTakiCarpan("miknatis") : 1); // AZR4: Mıknatıs Kolye
   const magnetSpeed = (pickPower && pickPower.type === "mark") ? 420 : 200;
   const istemci = online.mode === "client";
   for (let i = game.pickups.length - 1; i >= 0; i--) {
@@ -9630,7 +9706,8 @@ function update(dt, now) {
         // Değerli toplama: ödül hemen verilmez; host onayı (ald) gelince verilir
         online.alinanlar.add(p._idx);
         online.pendingEvents.push({ type: "pickup", pi: p._idx, by: online.uid });
-        online._aldBekleyen.set(p._idx, { kind: p.kind, value: p.value, x: p.x, y: p.y, t: performance.now() });
+        online._aldBekleyen.set(p._idx, { kind: p.kind, value: p.value, x: p.x, y: p.y, t: performance.now(),
+          sn: p.sn, sj: p.sj !== undefined ? p.sj : p._idx }); // AZR1c: zırh seçim tohumu (sandık sırası, ganimet sırası)
       } else {
         collectPickup(p);
         if (!istemci && online.mode === "host" && degerliToplama(p.kind)) {
@@ -9801,9 +9878,10 @@ function gec1Guncelle(dt, now) {
     if (game.player && !game.player.dead) {
       const d = Math.hypot(s.portalX - game.player.x, s.portalY - game.player.y);
       if (now >= s.otoBas && d > 6) { // 3 sn içinde girilmezse avcı kendiliğinden yürür (girdi yok sayılır)
-        const adim = Math.min(d, 190 * dt);
+        const adim = Math.min(d, 190 * dt), ox = game.player.x, oy = game.player.y; // DNT-C-3: araçtaki oyuncunun adımı araca da aktarılır
         game.player.x += ((s.portalX - game.player.x) / (d || 1)) * adim;
         game.player.y += ((s.portalY - game.player.y) / (d || 1)) * adim;
+        if (typeof aracTank !== "undefined" && aracTank && aracTank.icinde) { aracTank.x += game.player.x - ox; aracTank.y += game.player.y - oy; } // DNT-C-3: aracSur oyuncuyu her karede araca geri yazıyordu; araç da portala yürür
         game.player.facing = Math.atan2(s.portalY - game.player.y, s.portalX - game.player.x);
         game.player.aci3d = Math.atan2(s.portalX - game.player.x, s.portalY - game.player.y);
         const kalanD = Math.hypot(s.portalX - game.player.x, s.portalY - game.player.y) || 1; // hareketten sonra: yön aynı
@@ -9861,6 +9939,7 @@ function* nextLevelAdim() {
   game.projectiles = [];
   game.enemyProjectiles = [];
   game.effects = [];
+  if (typeof totemBolumSifirla === "function") totemBolumSifirla(); // DNT-C-7: eski haritanın totemleri yeni bölüme taşınmaz
   yield;
   yield* buildWallsAdim();
   buildWaters();
@@ -10188,6 +10267,7 @@ function olumFirlat(iz, g) {
 }
 
 function killGhost(g, idx) {
+  if (typeof idx === "number" && idx < 0) return; // DNT-C-1: dizide olmayan (zaten silinmiş) hayalet; splice(-1) sondaki ilgisiz hayaleti silip ödülü ikinci kez veriyordu
   if (g.sunucu && !g._sunucuOldu) return; // SRV8: sunucunun hayaleti ancak sunucunun ölüm olayıyla ölür (yerel hasar AgSunucu.oyunKare'de vuruş olarak gider)
   // Solan iz: ölen hayaletin silüeti 1 sn boyunca yavaş kaybolur (kasırgada ölen dönerek savrulur)
   const iz = {
@@ -10313,7 +10393,7 @@ function killGhost(g, idx) {
 }
 
 function degerliToplama(kind) {
-  return kind === "elmas" || kind === "zumrut" || kind === "guc" || kind === "kalp" || kind === "esya" || kind === "silah" || kind === "kostum" || kind === "tava"; // TAV1
+  return kind === "elmas" || kind === "zumrut" || kind === "guc" || kind === "kalp" || kind === "esya" || kind === "silah" || kind === "kostum" || kind === "tava" || kind === "azirh" || kind === "nsilah" || kind === "taki"; // TAV1; AZR1c; AZR4
 }
 // İstemci: host onayı gelmeyen değerli toplamalar 1,5 sn sonra eski davranışla yerel verilir
 function aldBekleyenleriGuncelle(simdi) {
@@ -10329,8 +10409,9 @@ function aldBekleyenleriGuncelle(simdi) {
 function collectPickup(p) {
   if (typeof toplamaEfekti === "function") toplamaEfekti(p);
   if (p.kind === "para") {
-    game.runPara += p.value;
-    showFloat(`+${p.value} 💰`, p.x, p.y, "#fbbf24");
+    const pv = typeof avciTakiAltin === "function" ? avciTakiAltin(p.value) : p.value; // AZR4: Şans Yoncası takısı
+    game.runPara += pv;
+    showFloat(`+${pv} 💰`, p.x, p.y, "#fbbf24");
     if (typeof aeUcusEkle === "function") aeUcusEkle(p.x, p.y, "para"); // HUD sayacına uçuş (AKI1)
     audio.pickup();
   } else if (p.kind === "elmas") {
@@ -10357,7 +10438,7 @@ function collectPickup(p) {
       showFloat(t("Can dolu"), p.x, p.y);
       audio.pickup();
     }
-  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum" || p.kind === "tava") && typeof sandikPikapTopla === "function") { // TAV1
+  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum" || p.kind === "tava" || p.kind === "azirh" || p.kind === "nsilah" || p.kind === "taki") && typeof sandikPikapTopla === "function") { // TAV1; AZR1c: avcı zırhı; AZR4: nadir silah, takı
     sandikPikapTopla(p); // SND2: stok/çanta dönüşümleri toplayanın cihazında (sandik.js); SND3: kalıcı ✨ kostüm
   }
 }
@@ -10529,7 +10610,8 @@ function atisDalgaIlerle(p, dt) {
 const TEPME = { "": 0.25, baloncuk: 0.15, lazer: 0.2, yesil: 0.3, pompali: 0.8, bazuka: 1, yildiz: 0.4, ejder: 0.5, gokkusagi: 0.45 };
 const TEPME_HIZ = 200, TEPME_SONUM = 14;
 function tepmeGucu(gun, sup, buyukYildiz) {
-  let g = TEPME[gun || ""] !== undefined ? TEPME[gun || ""] : TEPME[""];
+  let g = TEPME[gun || ""] !== undefined ? TEPME[gun || ""]
+    : (gun && typeof silahTaban === "function" && TEPME[silahTaban(gun)] !== undefined ? TEPME[silahTaban(gun)] : TEPME[""]); // AZR4: nadir silah taban tepmesi
   if (buyukYildiz) g = Math.max(g, 0.8);
   if (sup && sup.kademe) g = Math.min(1.4, g + 0.25 * sup.kademe);
   return g;
@@ -11291,12 +11373,13 @@ function drawBot(ctx, b) {
   botEtiketi(ctx, b);
 }
 
-function damagePlayer() {
+function damagePlayer(kaynak) { // AZR1: kaynak "mermi" = atış hasarı (giyili avcı zırhı yutar); verilmezse temas
   if (game.player.dead || game.devamBekliyor) return;
   if (game.evPerde) return; // EV: perdedeki oyuncu lav/timsah gibi temaslardan da hasar almaz (hayalet ve mermi invisibleUntil ile atlanır)
   if (game._turGeciste) return; // ülkeden ülkeye uçak geçişinde oyuncu güvende
   if (typeof aracHasarYut === "function" && aracHasarYut()) return; // ARC1: tankın içindeyken vuruşu tank yer
   if (typeof totemHasarSoger === "function" && totemHasarSoger()) return; // TOT1: kalkan totemi aurasında her ikinci vuruş emilir
+  if (typeof avciZirhHasarYut === "function" && avciZirhHasarYut(kaynak)) return; // AZR1: avcı zırhı atış hasarını yutar (avci-zirh.js)
   game.player.hp--;
   game.player.invuln = SBT.dokunulmazSn;
   if (typeof aeHasarEkle === "function") aeHasarEkle(game.player.x, game.player.y); // hasar patlaması, kırmızı vinyet, sarsıntı
@@ -11431,6 +11514,7 @@ function render() {
   if (typeof aeBombalariCiz === "function") aeBombalariCiz(ctx, performance.now()); // PTL2: havadaki ve fitildeki bombalar
   if (typeof animEfektleriCiz === "function") animEfektleriCiz(ctx); // toplama halkası, boss iniş dalgası (anim.js)
   if (typeof superEfektleriCiz === "function") superEfektleriCiz(ctx); // SLH3: süper atış vuruş efektleri (super-atis.js)
+  if (typeof nadirEfektleriCiz === "function") nadirEfektleriCiz(ctx); // AZR4: fırtına şimşeği, kuyruklu patlama halkası
   if (typeof aeEfektleriCiz === "function") aeEfektleriCiz(ctx, performance.now()); // şifa, yıldırım, duman, hasar (anim-ek.js)
   if (typeof aePatlamaCiz === "function") aePatlamaCiz(ctx, performance.now()); // PTL2: halka, enkaz, duman, parlama (kare dizisinin üstünde)
   if (typeof ppCiz === "function") ppCiz(ctx, performance.now()); // BOM2: zemine göre savrulan resimli parçalar (patlama-parca.js)
@@ -11528,7 +11612,9 @@ function render() {
     ctx.translate(0, batma);
   }
   // KPR1: oyuncu köprü kemerinde yükselir (düşerken/ölüyken değil)
-  const yuk = ((typeof kopruYukselti === "function" && !game.player.dusus && !game.player.dead) ? kopruYukselti(game.player.x, game.player.y) : 0) + (typeof aracOyuncuYuk === "function" ? aracOyuncuYuk() : 0); // ARC6: jet çantadaki oyuncu havada
+  const binici = !game.player.dead && typeof aracBinici === "function" ? aracBinici() : null; // SUR1: açık araçta oturan sürücü
+  const yuk = ((typeof kopruYukselti === "function" && !game.player.dusus && !game.player.dead) ? kopruYukselti(game.player.x, game.player.y) : 0) + (typeof aracOyuncuYuk === "function" ? aracOyuncuYuk() : 0)
+    + (binici ? ayakY(game.player.charKey, game.player.costumeIdx, 0.7) : 0); // SUR1: oturuşta rig orijini (oturma yüzeyi) ayak çizgisinde basılır; ayak payı geri alınır // ARC6: jet çantadaki oyuncu havada
   if (yuk) { ctx.save(); ctx.translate(0, -yuk); }
   const portalaGirer = typeof aePortalOyuncu === "function" && aePortalOyuncu(ctx, game.player); // PRT1: avcı portala çekilir
   const _cosEfs = !game.player.dead && (COSTUMES[game.player.charKey] || [])[game.player.costumeIdx];
@@ -11542,7 +11628,7 @@ function render() {
     const ar = game.player.dead ? 0 : (game.player.aimRaise || 0);
     const rc = game.player.dead ? 0 : (game.player.shootRecoil || 0);
     const aktifGuc = typeof getActivePower === "function" ? getActivePower() : null;
-    const ozel3d = (aktifGuc && aktifGuc.type === "fanatik") ? "tekme"
+    const ozel3d = binici ? binici.poz : (aktifGuc && aktifGuc.type === "fanatik") ? "tekme" // SUR1: sürücü oturur (Fanatik tekmesinden önce)
       : ((game.player.sevincUntil || 0) > performance.now() ? "sevinc" : null);
     if (game.player.dead) {
       hayaletOyuncuCiz(ctx, game.player.charKey, game.player.costumeIdx, game.player.x, game.player.y, 0.5);
@@ -11746,7 +11832,8 @@ function updateHUD() {
   // Canlar: ChatGPT kalp resmi (dolu) ve aynı resmin sönük hâli (boş; CSS süzgeci, yeni resim yok); resim yoksa emoji yedek
   const canEl = document.getElementById("lives"), canResim = typeof gorsel === "function" && gorsel("kalp");
   const canMax = game.player.maxHp, canDolu = Math.max(0, Math.min(game.player.hp, canMax));
-  const canAnahtar = `${canResim ? "r" : "e"}|${canDolu}|${canMax}`;
+  const hzrBilgi = typeof avciZirhGiyili === "function" && !game.player.dead ? avciZirhGiyili(game.player.charKey) : null; // AZR1: giyili avcı zırhı
+  const canAnahtar = `${canResim ? "r" : "e"}|${canDolu}|${canMax}` + (hzrBilgi ? `|z${hzrBilgi.tanim.id}:${hzrBilgi.kalan}` : ""); // AZR1: zırh değişince yeniden kurulur
   if (canEl.dataset.can !== canAnahtar) {
     canEl.dataset.can = canAnahtar;
     canEl.classList.toggle("can-resim", !!canResim);
@@ -11759,13 +11846,14 @@ function updateHUD() {
         canEl.appendChild(k);
       }
       canEl.setAttribute("role", "img");
-      canEl.setAttribute("aria-label", `${canDolu}/${canMax}`);
+      canEl.setAttribute("aria-label", `${canDolu}/${canMax}` + (hzrBilgi ? ` · 🛡️ ${hzrBilgi.kalan}/${hzrBilgi.azami}` : "")); // AZR1
     } else {
       let lives = "";
       for (let i = 0; i < canMax; i++) lives += i < canDolu ? "❤️" : "🖤";
       canEl.textContent = lives;
       canEl.removeAttribute("role"); canEl.removeAttribute("aria-label");
     }
+    if (hzrBilgi && typeof avciZirhHudOgesi === "function") canEl.appendChild(avciZirhHudOgesi(hzrBilgi)); // AZR1: kalkan simgesi + dayanım noktaları
   }
   // DON2: sayaçlar yalnız değişince yazılır. Her karede textContent yazmak metin düğümünü yeniliyor, tarayıcı da HUD'un
   // biçim ve yerleşimini her karede baştan hesaplıyordu (kare başına boşa giden ana iş parçacığı süresi).
@@ -11931,7 +12019,7 @@ function pauseGame() {
   davet.disabled = odaDolu();
   document.getElementById("screen-pause").classList.add("active");
   eskiToastuKapat();
-  if (!cevrimici) { muzikDuraklat(true); if (typeof audio !== "undefined" && audio.ortamDurdur) audio.ortamDurdur(); }
+  if (!cevrimici) { muzikDuraklat(true); if (typeof audio !== "undefined" && audio.ortamDurdur) audio.ortamDurdur(); if (typeof aracSesDurdur === "function") aracSesDurdur(); } // DNT-C-5: duraklatmada update çalışmaz; araç motor döngüleri susar (devamda aracSesGuncelle yeniden kurar)
 }
 
 function resumeGame() {
@@ -11944,6 +12032,8 @@ function resumeGame() {
 }
 
 function quitToMenu() {
+  // DNT-A-4: süren parçalı yükleme (Tekrar Oyna) iptal edilir; yoksa menüye dönüldükten sonra oyun ekranı donuk açılıyordu
+  _yukleSayaci++; game._yukle = false; game._istemciBolumYukle = false;
   // Odadaysa (oyunda ya da tur sonu ekranında) odadan çık; kazançlar kaydedilir
   if (online.roomId) odadanCik();
   // Tek kişilikte yarıda bırakılan oyunun kazançları kaybolmasın (bölüm bonusu ve rekor değişmez)
@@ -11960,6 +12050,8 @@ function quitToMenu() {
   turPerdeleriniKapat();
   turMuzigiSondur();
   turDevamKapat();
+  if (typeof aracSesDurdur === "function") aracSesDurdur(); // DNT-C-5: oyun döngüsü durur; motor sesi menüde sürmesin
+  if (typeof aracHudGizle === "function") aracHudGizle(); // DNT-C-5: araç düğmeleri ve arac-icinde sınıfı kalmasın
   document.getElementById("screen-pause").classList.remove("active");
   document.getElementById("screen-gameover").classList.remove("active");
   const wb = document.getElementById("weapon-bar");
@@ -12027,6 +12119,8 @@ function oyunSonu(won, cevrimici, reklamsiz = false, siralama = null) {
   game.running = false;
   game.menude = false;
   if (typeof audio !== "undefined" && audio.ortamDurdur) audio.ortamDurdur(); // SES1
+  if (typeof aracSesDurdur === "function") aracSesDurdur(); // DNT-C-5: oyun bitince araç sesi susar
+  if (typeof aracHudGizle === "function") aracHudGizle(); // DNT-C-5
   turPerdeleriniKapat(); // damga ya da uçak geçişi sırasında biten oyunda perde ekranda kalmasın
   turMuzigiSondur();
   // Dünya Turu skorları Şampiyonlar'a, buluta ve Play Games'e yazılmaz, bölüm rekorunu değiştirmez (spec §3)

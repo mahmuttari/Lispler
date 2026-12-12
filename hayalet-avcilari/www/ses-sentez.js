@@ -972,6 +972,7 @@
   const ESKI_BOSLUK = 90, ESKI_MAKS_AYNI = 2;
   const eskiIstendi = Object.create(null);
   function eskiCal(ad, tarif) {
+    if (typeof document !== "undefined" && document.hidden) return false; // DNT-D-D2-2
     if (!tamponlar[ad] && !eskiIstendi[ad]) { eskiIstendi[ad] = true; tamponUret(ad); }
     const e = ESKI[ad];
     if (!e) return false;
@@ -996,6 +997,7 @@
   // ---------- çalma: ses sınırı, efekt arası, kategori sesi ----------
   function play(ad, vol, opts) {
     if (!audio.enabled || !audio.ctx) return false;
+    if (typeof document !== "undefined" && document.hidden) return false; // DNT-D-D2-2: askıdaki bağlamda kaynak birikip dönüşte hep birden çalmasın
     const tarif = SES_TARIFLERI[ad];
     if (!tarif) return false;
     const dSurum = dosyaSurumu(ad, false);                      // ElevenLabs dosyası varsa o, yoksa sentez tamponu
@@ -1055,6 +1057,7 @@
     gul: "fireGul", rani: "fireRani", beti: "fireBeti", fanatik: "fireFanatik", silsen: "fireSilsen", sercin: "fireSercin",
   };
   audio.fire = function (gunKey, carp) { // SLS7: isteğe bağlı çarpan
+    if (gunKey && !FIRE_VARYANT[gunKey] && !SES_TARIFLERI[gunKey] && typeof silahTaban === "function") gunKey = silahTaban(gunKey); // AZR4: nadir silah taban sesiyle
     // eşleme önce gelir: "yildiz" silahı eskiden altın-yıldız toplama sesine düşüyordu
     const ad = (gunKey && (FIRE_VARYANT[gunKey] || (SES_TARIFLERI[gunKey] ? gunKey : null))) || "fire";
     if (SES_DOSYALARI.d[ad] && !silahYukleme[ad]) silahYukle(ad); // ilk atıştan önce hazırlanmadıysa şimdi yüklenir (bu atışta sentez yedeği çalar)
@@ -1064,6 +1067,7 @@
   // SLS1: silah seçilince / oyun başlayınca çağrılır: o silahın sesleri önceden yüklenir (açılışı yavaşlatmaz)
   let bekleyenSilah = null;
   audio.silahHazirla = function (gunKey) {
+    if (gunKey && !FIRE_VARYANT[gunKey] && !SES_TARIFLERI[gunKey] && typeof silahTaban === "function") gunKey = silahTaban(gunKey); // AZR4
     const ad = gunKey && (FIRE_VARYANT[gunKey] || (SES_TARIFLERI[gunKey] ? gunKey : null));
     if (!ad) return Promise.resolve(false);
     if (!audio.ctx) { bekleyenSilah = ad; return Promise.resolve(false); } // ses bağlamı henüz yok (ilk dokunuştan önce): init sonrası yüklenir

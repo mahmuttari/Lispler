@@ -3,6 +3,7 @@
 import * as THREE from './lib/three.module.min.js';
 import { ulkeBotNo, ulkeBotKodu } from './uc-ulke-bot.js';
 import { ulkeAksesuarKur } from './uc-ulke-aksesuar.js';
+import { avciZirhKurucu, kemikKutusu, govdeKutusu, zirhBirak, AVCI_ZIRH_GLB, zirhGlbDurum, zirhGlbBekle } from './uc-avci-zirh.js'; // AZR2, AZR3
 import { POZ_TABLO, pozCanlilik } from './poz-tablo.js'; // POZ1
 
 const BOY = 100; // model dünya birimi: ayak 0, baş tepesi ~100 (kostüm tacı taşabilir)
@@ -496,8 +497,8 @@ function glbDegistir(anahtar) {
   }
   if (!anahtarlar.size && !karlar.size) return;
   const eslesir = (kar, gun) => (!gun && karlar.has(kar)) || (anahtarlar.size && anahtarlar.has(gun));
-  for (const [ak, v] of [..._onbellek]) if (eslesir(v.charKey, v.gunKey)) onbellekSil(ak, v, true);
-  for (const g of [..._isinmaBasladi]) { const a = g.split("|"); if (eslesir(a[0], a[2])) _isinmaBasladi.delete(g); }
+  for (const [ak, v] of [..._onbellek]) if (eslesir(v.charKey, zirhAyir(v.gunKey).gun)) onbellekSil(ak, v, true); // AZR2: zırhlı duruşlar da
+  for (const g of [..._isinmaBasladi]) { const a = g.split("|"); if (eslesir(a[0], zirhAyir(a[2]).gun)) _isinmaBasladi.delete(g); }
 }
 function glbBagla(s, anahtar, kar) {
   const kayit = { s, anahtar, kar: kar || "", yedek: s.grup.children.filter((c) => c !== s.namlu), uygulandi: false };
@@ -543,6 +544,21 @@ function silahDukkanKurKod(gunKey) {
       const s = silahDukkanKur("pompali");
       s.grup.add(altinBant(6.6, 1.6, "#f59e0b", -9, 3));  // altın bant
       return efsaneSilahParlak(s, "#fb923c");
+    }
+    case "buzkristal": { // AZR4: nadir silah: lazer tabanı, açık camgöbeği bant ve parıltı
+      const s = silahDukkanKur("lazer");
+      s.grup.add(altinBant(4.2, 1.6, "#a5f3fc", -12, 0));
+      return efsaneSilahParlak(s, "#e0f2fe");
+    }
+    case "firtina": { // AZR4: baloncuk tabanı, mor bant, sarı parıltı
+      const s = silahDukkanKur("baloncuk");
+      s.grup.add(altinBant(6.6, 1.6, "#a855f7", -10, 3));
+      return efsaneSilahParlak(s, "#fde047");
+    }
+    case "kuyruklu": { // AZR4: bazuka tabanı, turuncu bant, pembe-kırmızı parıltı
+      const s = silahDukkanKur("bazuka");
+      s.grup.add(altinBant(8.8, 2.2, "#f97316", -20, 0));
+      return efsaneSilahParlak(s, "#fb7185");
     }
     case "gokkusagi": {
       const s = silahDukkanKur("lazer");
@@ -1005,7 +1021,21 @@ function avciDokuMalzeme(hid) { // Meshy dokusu: oyunun toon malzemesine (aynı 
 }
 let _ulkeAks = null;
 function _ulke() { return _ulkeAks || (_ulkeAks = ulkeAksesuarKur({ yapi, YG })); }
-function avciGlbIskelet(charKey, costumeIdx, gunKey) {
+// AZR2: avcı zırhı kurucusu (uc-avci-zirh.js). Zırh kimliği iç anahtarlarda (iskelet, grup, kare) silah alanına "@<zırh>" olarak eklenir:
+// zırhsız anahtarlar bugünküyle aynı kalır.
+let _zirhKurucu = null;
+function _zirhKur() { return _zirhKurucu || (_zirhKurucu = avciZirhKurucu({ yapi, YG, THREE, rampa: rampaYumusakAl, kontur: avciKonturMalzeme, hazir: zirhGlbHazir })); } // AZR3: kontur ve GLB hazır bildirimi
+function zirhAyir(k) {
+  const s = String(k || ""), i = s.indexOf("@");
+  return i < 0 ? { gun: s, zirh: "" } : { gun: s.slice(0, i), zirh: s.slice(i + 1) };
+}
+// Zırh tanımı (avci-zirh.js, klasik betik); yalnız o avcının zırhı
+function zirhTanimAl(charKey, id) {
+  const f = typeof window !== "undefined" ? window.avciZirhTanim : null;
+  const tn = typeof f === "function" ? f(id) : null;
+  return tn && tn.avci === charKey ? tn : null;
+}
+function avciGlbIskelet(charKey, costumeIdx, gunKey, zirh) {
   const kok = _avciGlb.get(avciGlbAnahtar(charKey, costumeIdx)).clone(true);
   kok.traverse((n) => {
     if (!n.isMesh) return;
@@ -1054,6 +1084,10 @@ function avciGlbIskelet(charKey, costumeIdx, gunKey) {
   rig.tabanNokSag = taban(rig.bilekSag); rig.tabanNokSol = taban(rig.bilekSol);
   // UBT1: Dünya Turu ülke botu = bot'un Meshy modeli + ülkenin aksesuarları (kafa/gövde/omuz kemiğine bağlı küçük parçalar)
   if (charKey === "bot" && costumeIdx > 0) { const kod = ulkeBotKodu(costumeIdx); if (kod) _ulke().ulkeGiydir(rig, kod); }
+  // AZR2: giyili avcı zırhı (kodla kurulan parçalar); hata olursa zırhsız iskelet kalır (model geçersiz sayılmaz)
+  if (zirh && charKey !== "bot") {
+    try { const tn = zirhTanimAl(charKey, zirh); if (tn) _zirhKur().zirhGiydir(rig, tn); } catch (_) { /* sessiz */ }
+  }
   return rig;
 }
 
@@ -1063,7 +1097,8 @@ function iskelet(charKey, costumeIdx, gunKey) {
   avciGlbYukle(charKey, costumeIdx);
   const gk = avciGlbAnahtar(charKey, costumeIdx);
   if (gk && _avciGlb.get(gk)) {
-    try { return avciGlbIskelet(charKey, costumeIdx, gunKey); } catch (_) { _avciGlb.set(gk, null); }
+    const zk = zirhAyir(gunKey); // AZR2: silah ve zırh ayrılır
+    try { return avciGlbIskelet(charKey, costumeIdx, zk.gun, zk.zirh); } catch (_) { _avciGlb.set(gk, null); }
   }
   return null;
 }
@@ -1075,8 +1110,13 @@ function rigAl(charKey, costumeIdx, gunKey) {
     rig = iskelet(charKey, costumeIdx, gunKey);
     if (!rig) return null; // MSH5: Meshy modeli hazır değil; kod iskeleti yok
     bacakOlc(rig); klipBagla(charKey, rig); rigler.set(k, rig);
-    rig.tepGun = gunKey || ""; rig.tepYakin = (charKey === "veryi" || charKey === "kent") && !gunKey; // TPM2: gövde tepmesinin gücü
+    rig.pozKalca0 = rig.kalca.position.clone(); // SUR1/POZ1: kalçanın dinlenme konumu (klipBagla dinlenmeye döndürür); pozSifirla buna döner
+    const zk = zirhAyir(gunKey); // AZR2: zırh payı silah sayılmaz
+    rig.tepGun = zk.gun; rig.tepYakin = (charKey === "veryi" || charKey === "kent") && !zk.gun; // TPM2: gövde tepmesinin gücü
     if (charKey === "bot" && costumeIdx > 0) ulkeRigSiniri(k);
+    if (zk.zirh) zirhRigSiniri(k); // AZR2: zırhlı iskelet sınırı
+  } else if (zirhAyir(gunKey).zirh) { // AZR2: LRU
+    zirhRigLru(k);
   } else if (charKey === "bot" && costumeIdx > 0) { // LRU: son kullanılan sona
     const i = _ulkeRigSira.indexOf(k);
     if (i >= 0 && i !== _ulkeRigSira.length - 1) { _ulkeRigSira.splice(i, 1); _ulkeRigSira.push(k); }
@@ -1105,6 +1145,51 @@ function ulkeRigSiniri(k) {
       rig.kok.traverse((m) => { if (m.isMesh && m.geometry && m.geometry.userData && m.geometry.userData.sinir) m.geometry.dispose(); });
     }
   }
+}
+// AZR2: zırhlı avcı iskeletleri bellekte en çok 6; en eskisinin iskeleti, duruşları ve ısınması atılır, zırh ağları dispose edilir.
+// Oyuncunun güncel grubu atılmaz.
+const ZIRH_RIG_EN_COK = 6;
+const _zirhRigSira = [];
+function zirhRigLru(k) {
+  const i = _zirhRigSira.indexOf(k);
+  if (i >= 0 && i !== _zirhRigSira.length - 1) { _zirhRigSira.splice(i, 1); _zirhRigSira.push(k); }
+}
+function zirhRigSiniri(k) {
+  _zirhRigSira.push(k);
+  for (let i = 0; i < _zirhRigSira.length - 1 && _zirhRigSira.length > ZIRH_RIG_EN_COK;) {
+    const eski = _zirhRigSira[i];
+    if (eski === _rolGrup.ben) { i++; continue; }
+    _zirhRigSira.splice(i, 1);
+    const rig = rigler.get(eski);
+    rigler.delete(eski);
+    _isinmaBasladi.delete(eski);
+    for (let j = _isinmaKuyruk.length - 1; j >= 0; j--) if (_isinmaKuyruk[j].grup === eski) _isinmaKuyruk.splice(j, 1);
+    for (const [ak, v] of _onbellek) if (v.grup === eski) onbellekSil(ak, v);
+    for (const [ak, v] of [..._eskiOnb]) if (v.grup === eski) eskiSil(ak, v);
+    _grupBayt.delete(eski); _grupCizim.delete(eski);
+    if (rig) {
+      if (aktifRig === rig) { try { sahne.remove(rig.kok); } catch (_) { /* sessiz */ } aktifRig = null; }
+      try { zirhBirak(rig); } catch (_) { /* sessiz */ }
+    }
+  }
+}
+// AZR3: nadir zırhın Meshy modeli (GLB) geldi: o zırhı giyen iskeletler atılır, sonraki çizimde GLB zırhla kurulur. Duruşlar avciGlbGecis
+// gibi eskiye taşınır: yenisi boş zamanda pişene dek eski (kod zırhlı) duruş basılır, oyun karesinde ağır ilk pişirme olmaz.
+function zirhGlbHazir(id) {
+  if (typeof id !== "string" || !id) return;
+  const eslesir = (k) => zirhAyir(k).zirh === id; // iskelet/grup anahtarı ya da silah alanı: "@" sonrası zırh
+  for (const k of [...rigler.keys()]) {
+    if (!eslesir(k)) continue;
+    const rig = rigler.get(k);
+    if (aktifRig === rig) { try { sahne.remove(rig.kok); } catch (_) { /* sessiz */ } aktifRig = null; }
+    rigler.delete(k);
+    const i = _zirhRigSira.indexOf(k);
+    if (i >= 0) _zirhRigSira.splice(i, 1);
+    try { zirhBirak(rig); } catch (_) { /* sessiz */ }
+  }
+  for (const [ak, v] of [..._onbellek]) if (eslesir(v.gunKey)) eskiyeTasi(ak, v);
+  for (const g of [..._isinmaBasladi]) if (eslesir(g)) _isinmaBasladi.delete(g);
+  _adimOnb.clear();
 }
 // KAR3: Dünya Turu'nda ülkeye girişte (harita kurulurken) ülkenin 3D bot giysisini kur ve ısınmasını başlat.
 function ulkeBotHazirla(kod) {
@@ -1145,6 +1230,16 @@ function aciFarki(a) {
   return Math.atan2(Math.sin(a), Math.cos(a));
 }
 
+// DNT-D-1: tek seferlik önizleme tuvalleri (charIconUrl, kart, kostüm simgesi) her biri yeni kimlik açar; durum kayıtları sınırlanır
+const DURUM_SINIR = 96, DURUM_HEDEF = 72;
+function durumBudama(koru) {
+  for (const [k, v] of durumlar) {
+    if (durumlar.size <= DURUM_HEDEF) break;
+    if (k === koru || String(k).indexOf("onizleme") !== 0) continue; // DNT-D-1: oyun kimlikleri (ben, bot, uzak oyuncu) korunur
+    if (v.onbellek) { try { v.onbellek.width = 0; v.onbellek.height = 0; } catch (_) { /* sessiz */ } } // DNT-D-1: tuval belleği hemen geri verilir
+    durumlar.delete(k);
+  }
+}
 function durumAl(kimlik) {
   let d = durumlar.get(kimlik);
   if (!d) {
@@ -1158,6 +1253,7 @@ function durumAl(kimlik) {
       onbellek: null, gBoyut: 0, gAyakX: 0, gAltPx: 0, gOlcek: 1, gN: 0, namluX0: 0, namluY0: 0,
       sonKare: -1e9, sonAci: null, sonDurum: "", sonRender: 0 };
     durumlar.set(kimlik, d);
+    if (durumlar.size > DURUM_SINIR) durumBudama(kimlik); // DNT-D-1: en eski önizleme kayıtları düşer
   }
   return d;
 }
@@ -1189,7 +1285,7 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
   let b = _adimOnb.get(anahtar);
   if (b) return b;
   if (_atlasAcik) { // ATL1: ayak noktaları atlasın 8 yürüme karesinden (silahtan bağımsız); canlı yolla aynı formül (adimHesap)
-    const m = atlasModel(charKey, costumeIdx);
+    const m = atlasModel(charKey, costumeIdx, gunKey);
     if (m && !_atlas) return null;
     if (m) {
       const gorunum = (kk.alt - kk.ust) * (size / 100) * 1.06 * 0.92;
@@ -1438,19 +1534,69 @@ function tabanDunya(rig, bacak, v) {
   v.set(0, -(rig.bacakBoyu || 26), 0); return bacak.localToWorld(v);
 }
 
+// SUR1 (12 Aralık 2026): araç sürücüsünün oturuş pozları. Yalnız bacak zinciri (bacak, diz, bilek) bu açılara alınır; üst gövde, nişan, geri
+// tepme ve silah tutuşu olağan yoldan gelir. Eksenler kod iskeletinin sözleşmesiyle: x eksi = uzuv öne, diz x artı = baldır aşağı (doğal
+// bükülme), z = yana açılma (işareti kalçaların konumundan, oturUygula). Radyan.
+const OTUR_POZ = {
+  otur: { bacak: [-1.42, 0, 0.08], diz: [0.32, 0, 0], bilek: [-0.25, 0, 0] },   // bacaklar öne uzanık, dizler hafif kırık (halı, cip)
+  oturAta: { bacak: [-1.25, 0, 0.3], diz: [1.42, 0, 0], bilek: [-0.15, 0, 0] }, // ata biner gibi: uyluk öne ve yana, diz ~90°, ayak aşağıda (motor)
+};
+function oturTanim(ad) { return typeof ad === "string" && Object.prototype.hasOwnProperty.call(OTUR_POZ, ad) ? OTUR_POZ[ad] : null; }
+function oturPozMu(poz) { return typeof poz === "string" && poz.indexOf("ozel:") === 0 && !!oturTanim(poz.slice(5)); }
+// Klipli iskelette (kinkin) üst gövde için olağan (yürümeyen) klip seçilir; bacaklar sonra oturuşa alınır
+function oturKlipO(o) { return Object.assign({}, o, { ozel: undefined, yuruyor: false, kosuyor: false, walkPhase: 0 }); }
+const _oturV = new THREE.Vector3();
+// Uyluk parçalarının (bacak eklemindeki kendi ağları; diz ve altı hariç, kontur kabuğu hariç) en alçak dünya y'si
+function oturUylukAlt(rig) {
+  let alt = Infinity;
+  const tara = (n) => {
+    if (!n || n === rig.dizSag || n === rig.dizSol) return;
+    if (n.isMesh && n.visible && n.userData.malAd !== "kontur") {
+      const nok = glbYerNok(n.geometry);
+      if (nok) for (let i = 0; i < nok.length; i += 3) {
+        _oturV.set(nok[i], nok[i + 1], nok[i + 2]).applyMatrix4(n.matrixWorld);
+        if (_oturV.y < alt) alt = _oturV.y;
+      }
+    }
+    for (const c of n.children) tara(c);
+  };
+  tara(rig.bacakSag); tara(rig.bacakSol);
+  return alt;
+}
+// Bacakları oturuşa alır ve kalçayı indirir: uyluğun alt noktası rig orijinine (y = 0, oturma yüzeyi) gelir. pozKirli: sonraki
+// olağan çağrı pozSifirla ile iskeleti eski haline döndürür.
+function oturUygula(rig, ad) {
+  const P = oturTanim(ad);
+  if (!P || !rig.bacakSag || !rig.bacakSol) return;
+  if (!rig.pozKalca0) rig.pozKalca0 = rig.kalca.position.clone();
+  const yan = Math.sign(rig.bacakSag.position.x - rig.bacakSol.position.x) || -1; // sağ kalçanın x yönü: yana açılma o yöne
+  const kur = (j, a, i) => { if (j) j.rotation.set(a[0], a[1] * i, a[2] * i, "XYZ"); };
+  kur(rig.bacakSag, P.bacak, yan); kur(rig.bacakSol, P.bacak, -yan);
+  kur(rig.dizSag, P.diz, yan); kur(rig.dizSol, P.diz, -yan);
+  kur(rig.bilekSag, P.bilek, yan); kur(rig.bilekSol, P.bilek, -yan);
+  rig.bacakSag.position.y = rig.bacakY0 || 0; rig.bacakSol.position.y = rig.bacakY0 || 0;
+  rig.kok.position.y = 0;
+  rig.kok.updateMatrixWorld(true);
+  const y = oturUylukAlt(rig);
+  if (Number.isFinite(y) && Math.abs(y) < 80) rig.kalca.position.y -= y / (rig.kok.scale.y || 1);
+  rig.pozKirli = true;
+}
+
 // Animasyon: yürü/koş bacak salınımı, boş kol, nişan ve geri tepme; eklem açıları ~10/sn ile yumuşatılır.
 function canlandir(rig, d, o, dt, simdi) {
   const fazA = (o.walkPhase || 0) * 12; // radyan; bir devir = bir tam adım çifti (ADM1: faz yoldan akar)
   const faz = Math.sin(fazA);
   const kos = !!o.kosuyor;
-  const yuru = !!o.yuruyor || (o.walkPhase || 0) > 0;
+  // SUR1: araçta oturan sürücü ("otur", "oturAta"); kartın POZ1 pozunda değil. Yürüme salınımı ve zıplama bacaklara uygulanmaz.
+  const otur = !(o.poz && o.onizleme && POZ_TABLO[o.charKey]) && oturTanim(o.ozel) ? o.ozel : null;
+  const yuru = !otur && (!!o.yuruyor || (o.walkPhase || 0) > 0);
   const onizleme = !!o.onizleme; // önizlemeler her zaman nişanda, yavaş bir salınımla
   // POZ1: Karakterler kartı pozu — nişan yok, geri tepme yok, tekme/sevinç yok.
   const poz = !!o.poz && onizleme && !!POZ_TABLO[o.charKey];
   const rec = poz ? 0 : Math.max(0, Math.min(1, o.shootRecoil || 0));
   const bacakGenlik = kos ? Math.max(0.87, rig.adimGenlik || 0.52) : (rig.adimGenlik || ADIM_GENLIK_AZ);
   const kolOran = Math.min(1.5, bacakGenlik / 0.52);
-  const yakin = !poz && (o.charKey === "veryi" || o.charKey === "kent") && !o.gunKey; // çekiç/hançer: ateşte yay çizerek iner; SLH4: envanter silahı takılıysa nişan alır
+  const yakin = !poz && (o.charKey === "veryi" || o.charKey === "kent") && !zirhAyir(o.gunKey).gun; // AZR2: zırh silah sayılmaz; // çekiç/hançer: ateşte yay çizerek iner; SLH4: envanter silahı takılıysa nişan alır
   const tekme = !poz && o.ozel === "tekme"; // Fanatik'in Tornado Tekme gücü
   const sevinc = !poz && o.ozel === "sevinc"; // bölüm sonu kutlaması
   d.nisan += ((poz ? 0 : (onizleme || o.nisan || (o.aimRaise || 0) > 0.4 || rec > 0.05 ? 1 : 0)) - d.nisan) * (dt > 0 ? 1 - Math.exp(-10 * dt) : 1);
@@ -1489,7 +1635,7 @@ function canlandir(rig, d, o, dt, simdi) {
   // POZ1: poz OLMAYAN bir çağrıda, iskelet daha önce poz için kirletildiyse önce sıfırla (oyun/öbür önizlemeler birebir aynı kalsın).
   if (!poz && rig.pozKirli) pozSifirla(rig);
   // Zengin klip (yalnız rig.klip olan avcı): bu duruş ve kare için klip örneklenir; yoksa eski kod yolu aynen işler.
-  const kl = rig.klip ? klipSec(rig, o, simdi) : null;
+  const kl = rig.klip ? klipSec(rig, otur ? oturKlipO(o) : o, simdi) : null;
   rig.kok.position.y = kl ? 0 : zipla;
   rig.kok.rotation.y = d.aci + (tekme ? simdi * 0.02 : 0); // tornado: kendi çevresinde hızla döner
   if (poz) {
@@ -1535,6 +1681,7 @@ function canlandir(rig, d, o, dt, simdi) {
   rig.elSag.rotation.x = d.elSagX;
   govdeTepmesi(rig, rec);
   }
+  if (otur) oturUygula(rig, otur); // SUR1: üst gövde olağan yoldan kuruldu; bacaklar oturuşa, kalça oturma yüzeyine
   // Çekici olan karakterde silah dinlenirken omuzda, nişanda önde: tutuş açısı yumuşak geçer.
   // Dünya açısı istenen silahlarda (Güllu'nun yayı, Kornet'in asası) kol dönüşü telafi edilir.
   // POZ1: pozda silah modelin yazılmış tutuşunda kalır (ön kolun devamı); tablo "silah" [x, y, z] verirse
@@ -1658,16 +1805,17 @@ function yerSec(s, gorunum) {
 
 // ATL1: atlas yardımcıları. Model anahtarı avciGlbAnahtar (aynı GLB'yi kullanan kostümler tek atlas modelidir); ülke botu (aksesuarlı) atlas dışı.
 // Durum: 0 atlasta yok (canlı pişirme), 1 yükleniyor, 2 var.
-function atlasModel(charKey, costumeIdx) { return charKey === "bot" && costumeIdx > 0 ? null : avciGlbAnahtar(charKey, costumeIdx); }
+const NADIR_SILAH_3D = { buzkristal: 1, firtina: 1, kuyruklu: 1 }; // AZR4: nadir silahlar atlasta yok, 3B yoldan çizilir
+function atlasModel(charKey, costumeIdx, gunKey) { const zk = zirhAyir(gunKey); return (charKey === "bot" && costumeIdx > 0) || zk.zirh || NADIR_SILAH_3D[zk.gun] ? null : avciGlbAnahtar(charKey, costumeIdx); } // AZR2: zırhlı avcı atlas dışı
 function atlasDurum(charKey, costumeIdx, gunKey) {
   if (!_atlasAcik) return 0;
   if (!_atlas) return 1; // modül yükleniyor
-  const m = atlasModel(charKey, costumeIdx);
+  const m = atlasModel(charKey, costumeIdx, gunKey);
   return m ? _atlas.durum(m, gunKey || "") : 0;
 }
 function atlasBak(charKey, costumeIdx, gunKey, dir, poz, nisan, kare, kkBoy, sRef) {
   if (!_atlas) return 1;
-  const m = atlasModel(charKey, costumeIdx);
+  const m = atlasModel(charKey, costumeIdx, gunKey);
   return m ? _atlas.bak(m, gunKey || "", dir, poz, nisan, kare, kkBoy, sRef) : 0;
 }
 function atlasBekleyen() { return _atlas ? _atlas.bekleyen() : 1; }
@@ -1779,6 +1927,7 @@ function kareAl(poz, o, rec, simdi) {
     return Math.round(t / ikiPi * 8) % 8; // ADM1: en yakın pişmiş kare (aşağı yuvarlamak ayağı yarım kare geriden sürerdi)
   }
   if (poz === "shoot") return rec > 0.8 ? 1 : 0;
+  if (oturPozMu(poz)) return 0; // SUR1: oturuş tek kare (özel duruşun 8 karesi boşuna pişmesin)
   if (poz.indexOf("ozel:") === 0) return Math.floor((((simdi % 1000) + 1000) % 1000) / 125) % 8;
   return 0;
 }
@@ -1948,7 +2097,8 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   }
   const d = bakeDurum(dir);
   const so = bakeSecenek(charKey, costumeIdx, gunKey, poz, kare, nisan);
-  const kr = rig.klip ? klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan) : null; // sabit ölçek ve zemin (klip)
+  const otur = oturPozMu(poz); // SUR1
+  const kr = rig.klip || otur ? klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan) : null; // sabit ölçek ve zemin (klip); SUR1: oturan avcı ayakta boyunda kalır
   canlandir(rig, d, so, 0, bakeSimdi(poz, kare));
   boyutAyarla(boyut);
   rig.kok.updateMatrixWorld(true);
@@ -1968,8 +2118,9 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   const ayakX = pxX(ayak.x);
   const gorunum = (kk.alt - kk.ust) * sRef * 1.06 * 0.92 * (rig.glb ? AVCI_GLB_BOY : 1); // GLB boyu kod iskeletinden kısa: ekranda aynı boy için büyütülür
   // Klipli iskelet: uçan duruşlarda (koşu, özel) zemin kök noktasından türer; ölçek dinlenme boyundan sabit (ezme/uzatma görünsün)
-  const uc = !!kr && !!rig.klip[poz] && (poz === "run" || poz.indexOf("ozel:") === 0);
-  const yerPx = uc ? pxY(ayak.y / z + kr.yer) : pxY(yerSec(sn0, gorunum));
+  // SUR1: oturan sürücüde zemin çizgisi rig orijini (oturma yüzeyi): çizimde orijin, ayakta duran avcının ayak çizgisine (kk.alt) gelir
+  const uc = !otur && !!kr && !!rig.klip && !!rig.klip[poz] && (poz === "run" || poz.indexOf("ozel:") === 0);
+  const yerPx = otur ? pxY(ayak.y / z) : uc ? pxY(ayak.y / z + kr.yer) : pxY(yerSec(sn0, gorunum));
   const izH = kr ? Math.max(1, kr.yuk * z * boyut / 2) : Math.max(1, altPx - ustPx);
   const olcek = gorunum / izH;
   const cv = havuzdanTuval(); // boyu aşağıda yeniden kurulur: içerik sıfırlanır
@@ -2312,7 +2463,8 @@ function menuIsinma() {
   if (!sv || !sv.selectedChar) return;
   const ch = sv.selectedChar;
   const ci = (sv.selectedCostume && sv.selectedCostume[ch]) || 0;
-  const gun = typeof equippedGun === "function" ? (equippedGun() || "") : "";
+  const zr = typeof avciZirhGorunumAnahtari === "function" ? (avciZirhGorunumAnahtari(ch) || "") : ""; // AZR2: giyili zırh da ısınır
+  const gun = (typeof equippedGun === "function" ? (equippedGun() || "") : "") + (/^[a-z0-9-]{1,40}$/.test(zr) ? "@" + zr : "");
   const cevrim = cevrimici();
   const imza = `${ch}|${ci}|${gun}|${cevrim ? 1 : 0}`;
   // Seçim aynı olsa da GLB (silah/avcı) geç inip grubun pişmiş duruşlarını ve ısınma kaydını sildiyse (glbDegistir, avciGlbGecis)
@@ -2487,6 +2639,10 @@ function ciz(ctx, o) {
   const charKey = secenek.charKey || "kinkin";
   let costumeIdx = secenek.costumeIdx || 0;
   if (charKey === "bot" && secenek.ulke) costumeIdx = ulkeBotNo(secenek.ulke) || costumeIdx; // KAR3: Dünya Turu botu
+  // AZR2: giyili zırh (secenek.zirh) iç anahtarlarda silah alanına "@<zırh>" olarak eklenir; bot zırh giymez
+  if (charKey !== "bot" && typeof secenek.zirh === "string" && /^[a-z0-9-]{1,40}$/.test(secenek.zirh) && String(secenek.gunKey || "").indexOf("@") < 0) {
+    secenek.gunKey = (secenek.gunKey || "") + "@" + secenek.zirh;
+  }
   // ATL1: oyun avcıları atlastan çizilebilir: GLB'yi atlas yoksa oyunCiz yükler (önizleme canlı yolda GLB ister)
   if (!(_atlasAcik && (secenek.kimlik || "onizleme").indexOf("onizleme") !== 0)) {
     avciGlbYukle(charKey, costumeIdx);
@@ -2508,7 +2664,7 @@ function ciz(ctx, o) {
     if (rg > (d.tepRec || 0) + 0.3) d.tepT0 = simdi;
     d.tepRec = rg;
     const tt = d.tepT0 ? simdi - d.tepT0 : Infinity;
-    const ts = tepmeSureleri(secenek.gunKey);
+    const ts = tepmeSureleri(zirhAyir(secenek.gunKey).gun); // AZR2
     if (tt < ts.ani) secenek.shootRecoil = 1;
     else if (tt < ts.toplan && rg <= 0.8) secenek.shootRecoil = Math.max(rg, 0.45); // yalnız uzatır: gerçek tepme hiç kısalmaz
   }
@@ -2551,6 +2707,7 @@ function ciz(ctx, o) {
 
   const gunKey = secenek.gunKey || "";
   const rig = rigAl(charKey, costumeIdx, gunKey);
+  if (!rig) return false; // DNT-D-10: iskelet kurulamadıysa (model geçersiz) TypeError yerine durağan kare
   // POZ1: ozel "poz" yalnız önizleme kimliğinde geçerli; canlandir'a poz:true olarak gider, ozel temizlenir.
   const pozOnizleme = onizleme && secenek.ozel === "poz";
   // POZ2: kartta pozlu (iskeletsiz) model hazırsa iskelet yerine o çizilir; gelene kadar iskeletin pozu yedek kalır
@@ -2709,6 +2866,7 @@ let _kareUcMs = 0; // bu karede UcAvci.ciz çağrılarının toplam süresi
 const _yavasAyar = { pencereMs: 2000, esikMs: 40, enAz: 8, payEsik: 0.25 };
 function sureEkle(ms) {
   if (!hazir || kapali) return;
+  if (typeof game === "undefined" || !game || !game.running || game._yukle) return; // DNT-D-4: menü/önizleme/yükleme süresi oyunun ilk karesine yazılıp hafif kipi haksız tetiklemesin
   _kareUcMs += Math.max(0, Number(ms) || 0);
 }
 function kareBitti(kareMs) {
@@ -2730,6 +2888,11 @@ function kareBitti(kareMs) {
   if (_yavasPencere.length < _yavasAyar.enAz) return;
   const ort = _yavasPencere.reduce((a, b) => a + b.kareMs, 0) / _yavasPencere.length;
   const ortUc = _yavasPencere.reduce((a, b) => a + b.ucMs, 0) / _yavasPencere.length;
+  if (_hafif && ort < _yavasAyar.esikMs * 0.6) { // DNT-D-5: kare hızı düzelince hafif kip kademeli geri alınır (eskiden tek yönlüydü)
+    _yavasPencere.length = 0;
+    if (_hafifSeviye > 0) _hafifSeviye--; else _hafif = false;
+    return;
+  }
   if (ort > _yavasAyar.esikMs && ortUc > ort * _yavasAyar.payEsik) {
     _yavasPencere.length = 0;
     if (!_hafif) { _hafif = true; _hafifSeviye = 0; }
@@ -2788,6 +2951,7 @@ const api = {
   ulkeBotNo,
   _test: {
     tahminAyarla: (ms) => { _pisirmeTahminMs = ms; },
+    durumSay: () => durumlar.size, // DNT-D-1: sınama
     // ATL1: atlas aracı (araclar/avci_atlas.mjs) ve sınaması: katmanlı pişirme, canlı kare (silah dahil) ve dizin yardımcıları
     renderVar: () => !!renderer,
     atlasNesne: () => _atlas,
@@ -2973,6 +3137,19 @@ const api = {
       return { govde: r(rig.govde), bas: r(rig.bas), bacakSag: r(rig.bacakSag), bacakSol: r(rig.bacakSol), kalca: r(rig.kalca), kalcaPos: rig.kalca ? [rig.kalca.position.x, rig.kalca.position.y, rig.kalca.position.z] : null };
     },
     tepmeSure: tepmeSureleri,
+    // SUR1: oturuş sınaması: olağan duruş → oturuş (uyluk alt noktası) → olağan duruş (eski açılara dönmeli)
+    oturOlc: (charKey, costumeIdx, tur) => {
+      if (!rendererGerek("pisirme")) return null;
+      const ci = costumeIdx || 0, rig = rigAl(charKey, ci, "");
+      if (!rig) return null;
+      const EK = ["kalca", "bacakSag", "dizSag", "bilekSag", "bacakSol", "dizSol", "bilekSol", "govde", "omuzSag"];
+      const oku = () => { const r = {}; for (const ad of EK) { const j = rig[ad]; r[ad] = j ? [j.rotation.x, j.rotation.y, j.rotation.z] : null; } r.kalcaY = rig.kalca.position.y; return r; };
+      const uygula = (poz) => { canlandir(rig, bakeDurum(0), bakeSecenek(charKey, ci, "", poz, 0, false), 0, bakeSimdi(poz, 0)); rig.kok.updateMatrixWorld(true); };
+      uygula("idle"); const once = oku();
+      uygula("ozel:" + tur); const otur = oku(); otur.uylukAlt = oturUylukAlt(rig);
+      uygula("idle"); const sonra = oku();
+      return { once, otur, sonra };
+    },
     atisResim: (charKey, costumeIdx, gunKey, dir, kare) => {
       const kk = (typeof window.karakterKodKutusu === "function" && window.karakterKodKutusu(charKey, charKey === "bot" ? 0 : costumeIdx)) || { ust: -40, alt: 46 };
       const poz = kare < 0 ? "idle" : "shoot";
@@ -2992,6 +3169,43 @@ const api = {
     // NML1: avcının çizilen (yumuşatılmış) bakış açısı
     aciOku: (kimlik) => { const d = durumlar.get(kimlik); return d ? d.aci : null; },
     ulkeRigler: () => _ulkeRigSira.slice(),
+    // AZR2: zırhlı iskelet (parça adları), zırhlı iskelet sayısı, anahtar biçimleri, son çizilen grup, gövde ve zırh kutusu (gövde kemiğinde)
+    zirhRig: (charKey, zirhId) => {
+      const r = rigAl(charKey, 0, "@" + zirhId);
+      if (!r) return null;
+      const ad = [];
+      r.kok.traverse((m) => { if (/^avci_zirh/.test(m.name)) ad.push(m.name); });
+      const zg = r.govde.getObjectByName("avci_zirh_govde");
+      return { zirh: r.zirh || "", ad, glb: !!(zg && zg.userData.glb) }; // AZR3: GLB zırh tek parça (omuzluk düğümü yok)
+    },
+    zirhRigSay: () => [...rigler.keys()].filter((k) => k.indexOf("@") >= 0).length,
+    // AZR3: nadir zırh GLB'si: tablo (sınama geçici kimlik ekleyebilir), yükleme durumu ve sözü, takılan zırhın kutusu
+    zirhGlbTablo: () => AVCI_ZIRH_GLB,
+    zirhGlbDurum: (id) => zirhGlbDurum(id),
+    zirhGlbBekle: (id) => { _zirhKur(); return zirhGlbBekle(id); },
+    zirhGlbBilgi: (charKey, id) => {
+      const rig = rigAl(charKey, 0, "@" + id);
+      if (!rig) return null;
+      const g = govdeKutusu(THREE, rig);
+      const z = rig.govde.getObjectByName("avci_zirh_govde");
+      const konturMu = (n) => n.userData.malAd === "kontur" || n.material === avciKonturMalzeme() || !!(n.material && n.material.side === THREE.BackSide);
+      const zk = z ? kemikKutusu(THREE, rig.govde, z, (n) => !konturMu(n)) : null;
+      let kose = 0;
+      if (z) z.traverse((n) => { if (n.isMesh && n.geometry && n.geometry.attributes.position) kose += n.geometry.attributes.position.count; });
+      return { glb: !!(z && z.userData.glb), govde: [g.min.toArray(), g.max.toArray()],
+        zirh: zk && !zk.isEmpty() ? [zk.min.toArray(), zk.max.toArray()] : null, kose };
+    },
+    grupAnahtar: (charKey, costumeIdx, gunKey) => grupYap(charKey, costumeIdx, gunKey),
+    kareAnahtar: (charKey, costumeIdx, gunKey, dir, poz, nisan, kare, boyut) => anahtarYap(charKey, costumeIdx, gunKey, dir, poz, nisan, kare, boyut),
+    sonGrup: (kimlik) => { const d = durumlar.get(kimlik); return d && d.sSon ? grupYap(d.sSon.charKey, d.sSon.costumeIdx, d.sSon.gunKey) : null; },
+    zirhKutu: (charKey, zirhId) => {
+      const rig = rigAl(charKey, 0, "@" + zirhId);
+      if (!rig) return null;
+      const g = govdeKutusu(THREE, rig);
+      const z = rig.govde.getObjectByName("avci_zirh_govde");
+      const zk = z ? kemikKutusu(THREE, rig.govde, z) : null;
+      return { govde: [g.min.toArray(), g.max.toArray()], zirh: zk && !zk.isEmpty() ? [zk.min.toArray(), zk.max.toArray()] : null };
+    },
     // UBT1: ülke botu rig'inin aksesuar durumu. Parçalar adla bulunur (ulke_*); hareket sınaması kemikleri döndürüp parçanın
     // bağlı olduğu kemiğe göre konumunun değişmediğini (birlikte hareket ettiğini) ve dünya konumunun değiştiğini ölçer.
     ulkeRigDurum: (kod) => {
@@ -3034,6 +3248,8 @@ const api = {
   },
 };
 window.UcAvci = api;
+// AZR2: zırh değişince (giy, çıkar, kırıl) eski zırhlı oyuncu grubu korumadan çıkar; menü ısınması yeni anahtarla yeniden başlar
+try { document.addEventListener("avcizirh", () => { if (_rolGrup.ben) _grupCizim.delete(_rolGrup.ben); _menuImza = ""; }); } catch (_) { /* sessiz */ }
 // ATL1: atlas açıksa okuyucu modül tembel yüklenir (bayrak kapalıyken hiç indirilmez); yüklenemezse bayrak kapanır ve canlı pişirme sürer
 function atlasBaslat() {
   import("./avci-atlas.js").then((m) => { _atlas = m.atlasKur({}); }).catch(() => { _atlasAcik = false; });

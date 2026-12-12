@@ -162,7 +162,7 @@ try {
   });
 
   // (5) Çekiliş tablosu
-  await sina('SND3 (5) 50.000 çekiliş: para 44,9 · eşya 14 · kalp 12 · elmas 12 · güç 6 · zümrüt 6 · silah 5 (± 1 puan); kostüm %0,1; elmas 1/3/8/25', async () => {
+  await sina('SND3 (5) 50.000 çekiliş: para 41,9 · zırh 3 (AZR1c) · eşya 14 · kalp 12 · elmas 12 · güç 6 · zümrüt 6 · silah 5 (± 1 puan); kostüm %0,1; elmas 1/3/8/25', async () => {
     const r = await p.evaluate(() => {
       const N = 50000, say = {}, elmas = {}; let zumrut = 0;
       for (let t = 0; t < N; t++) {
@@ -176,9 +176,9 @@ try {
       let farkli = 0; for (let t = 0; t < 300; t++) if (JSON.stringify(sandikGanimet(0, String(t), 1, '-', 1, 0)) !== JSON.stringify(sandikGanimet(0, String(t), 1, '-', 1, 1))) farkli++;
       return { N, say, elmas, zumrut, tablo: SANDIK.olasilik, ayni: a === b2, varsayilan: j0 === eski, farkli };
     });
-    assert.deepEqual(r.tablo.map(([k]) => k), ['para', 'esya', 'kalp', 'elmas', 'guc', 'zumrut', 'silah', 'kostum'], 'tablo sırası');
+    assert.deepEqual(r.tablo.map(([k]) => k), ['para', 'azirh', 'esya', 'kalp', 'elmas', 'guc', 'zumrut', 'silah', 'kostum'], 'tablo sırası');
     yakin(r.tablo.reduce((s, [, o]) => s + o, 0), 1, 1e-9, 'tablo toplamı');
-    const bek = { para: 44.9, esya: 14, kalp: 12, elmas: 12, guc: 6, zumrut: 6, silah: 5 };
+    const bek = { para: 41.9, azirh: 3, esya: 14, kalp: 12, elmas: 12, guc: 6, zumrut: 6, silah: 5 };
     for (const k of Object.keys(bek)) yakin(((r.say[k] || 0) / r.N) * 100, bek[k], 1, k);
     const kostum = ((r.say.kostum || 0) / r.N) * 100;
     assert.ok(kostum >= 0.04 && kostum <= 0.2, `kostüm %${kostum.toFixed(3)}`);
@@ -249,7 +249,7 @@ try {
       return { sorun: sorun.slice(0, 6), sorunAdet: sorun.length, fark, nokta, birincil, kucuk, sabit, sandik, tekAci, sac: [SANDIK.sacMin, SANDIK.sacMax] };
     }, { temiz, yardimci });
     assert.deepEqual(r.sac, [46, 92]);
-    assert.equal(r.sandik, 100, `20 haritada ${r.sandik} sandık (5 × 20 beklenir)`);
+    assert.equal(r.sandik, 104, `20 haritada ${r.sandik} sandık (5 × 20 + 5'in katı 4 bölümde nadir sandık beklenir; AZR1c)`);
     assert.equal(r.sorunAdet, 0, r.sorun.join(' | '));
     assert.equal(r.fark, 0, 'iki kurulumda iniş noktaları farklı');
     assert.ok(r.birincil / (r.nokta + r.sabit) >= 0.75, `birincil nokta oranı ${(r.birincil / (r.nokta + r.sabit)).toFixed(2)} (küçültülmüş ${r.kucuk}, sabit ${r.sabit})`);
@@ -605,7 +605,7 @@ try {
     assert.deepEqual(r.varsayilan, r.kutular[3], 'boy verilmezse en büyük kutu');
     assert.deepEqual(r.yaricap, [50, 56, 63, 69], 'açma yarıçapı 22 + boy/2 + 8');
     assert.equal(r.cizim, 12);
-    for (const m of ['Küçük Sandık', 'Altın Sandık', 'Mücevherli Sandık', '%55', '%44,9', '%0,1', 'Kostüm', 'Nadir', 'Destansı', 'Efsane', 'Mücevher Kesesi', 'Pahalı parçalar daha nadir çıkar', 'Sandıklar satılmaz'])
+    for (const m of ['Küçük Sandık', 'Altın Sandık', 'Mücevherli Sandık', '%55', '%41,9', '%3', 'Avcı zırhı', '%0,1', 'Kostüm', 'Nadir', 'Destansı', 'Efsane', 'Mücevher Kesesi', 'Pahalı parçalar daha nadir çıkar', 'Sandıklar satılmaz'])
       assert.ok(r.metin.includes(m), `yardım tablosunda "${m}" yok`);
   });
 

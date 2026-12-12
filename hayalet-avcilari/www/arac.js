@@ -43,6 +43,13 @@ const ARAC_BOSS_CARPAN = (typeof DENGE !== "undefined" && DENGE.bossAracCarpan) 
 // (aracHayaletVur). Namlu: piv = taretin gövdedeki ileri ofseti, L = taretten ucuna uzaklık, h = ucun yüksekliği, dy = ekranda yukarı kayma (px).
 const ARAC_ENGEL_YER = { duvar: true, su: true, lav: true, diken: true, kopruYan: true };
 const ARAC_ENGEL_YOK = { duvar: false, su: false, lav: false, diken: false, kopruYan: false };
+// SUR1 (12 Aralık 2026, kullanıcı: "2 a"): binici = açık araçta avcı aracın üstünde OTURARAK görünür (yalnız hali, motor, cip).
+// poz: "otur" | "oturAta" (uc-avci.js OTUR_POZ); dy: oturma yüzeyinin araç zemininden yüksekliği (dünya pikseli, tr.olcek dahil; çizimde
+// T.yukA ve süzülme salınımı üstüne eklenir); ileri: koltuğun gövde ekseni boyunca kayması (px, eksi = geri); bakis: "govde" (sürdüğü yöne)
+// | "taret" (nişan yönüne, jet gibi). Başlangıç değerleri Blender betiklerinden: model biriminde h yüksekliği ekranda h · cos(55°) · 1,25 · olcek
+// ≈ 0,93 · h px (arac-3d.js: eğim ve dikey germe), model kökü tuvalde ~1,5 px aşağıda. halı: kök kutu ortası, yüzey kökün ~5,8 altında → −7;
+// motor: koltuk üstü z 24,9, x −4,4 → 21, −6; cip: sürücü oturağı üstü z 18,3, x −6,8 → 15, −9. Oyun görüntüsüyle ince ayar (12 Ara,
+// 2 avcı × 5 yön): halı −16 (sürücü halının ortasında), cip 11 (bacaklar kaputtan az taşsın), motor aynı. İnce ayar yalnız bu tablodan.
 const ARAC_TURLERI = {
   tank: { kod: "tank", model: "arac-tank", ikon: "🚜", hp: ARAC.HP, hiz: ARAC.HIZ, ivme: ARAC.IVME, donus: ARAC.DONUS, taretDonus: ARAC.TARET_DONUS, r: ARAC.R, olcek: ARAC.OLCEK,
     vurus: ARAC.VURUS, silah: "top", bekleme: ARAC.TOP_BEKLEME, menzil: ARAC.MENZIL, oto: "hizali", engel: ARAC_ENGEL_YER, ucar: false, kayma: false, palet: true, golge: 46,
@@ -51,7 +58,7 @@ const ARAC_TURLERI = {
   cip: { kod: "cip", model: "arac-cip", ikon: "🔦", hp: 60, hiz: 150, ivme: 5.5, donus: 4.2, taretDonus: 6.5, r: 24, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "uv", bekleme: 0, menzil: 300, oto: "surekli", engel: ARAC_ENGEL_YER, ucar: false, kayma: false, palet: false, golge: 38,
     uv: { koni: 25, dps: 5, carpan: 5, yavas: 0.5 },
-    namlu: { piv: 0.2, L: 4, h: 39.1, dy: -20 }, egzoz: { x: -21.4, l: -7.5, dy: -5 }, ses: { rolanti: 1.35, yuru: 1.25, atis: [1.8, 2.1] }, minSeviye: 2, sira: 1 },
+    namlu: { piv: 0.2, L: 4, h: 39.1, dy: -20 }, egzoz: { x: -21.4, l: -7.5, dy: -5 }, ses: { rolanti: 1.35, yuru: 1.25, atis: [1.8, 2.1] }, binici: { poz: "otur", dy: 11, ileri: -9, bakis: "govde" }, minSeviye: 2, sira: 1 },
   vakum: { kod: "vakum", model: "arac-vakum", ikon: "🧹", hp: 150, hiz: 100, ivme: 3.8, donus: 2.8, taretDonus: 5.0, r: 31, olcek: 1.2,
     vurus: ARAC.VURUS, silah: "emme", bekleme: 0, menzil: 220, oto: "surekli", engel: ARAC_ENGEL_YER, ucar: false, kayma: false, palet: false, golge: 46,
     emme: { koni: 70, dps: 4, carpan: 2, cek: 150, agiz: 34, yutHp: 8, yutCarpan: 6, yavas: 0.6 },
@@ -68,7 +75,7 @@ const ARAC_TURLERI = {
   motor: { kod: "motor", model: "arac-motor", ikon: "🏍️", hp: 45, hiz: 190, ivme: 6.5, donus: 5.0, taretDonus: 8.0, r: 24, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "isik", bekleme: 0.18, menzil: 340, oto: "hizali", engel: ARAC_ENGEL_YER, ucar: false, kayma: false, palet: false, golge: 38,
     mermi: { tip: "isik", hiz: 620, omur: 0.6, alan: 0, taban: 1, carpan: 1.2, r: 8 },
-    namlu: { piv: 4, pl: 18.6, L: 4.2, h: 10.4, dy: -5.5 }, egzoz: { x: -24.8, l: -8.4, dy: -4 }, ses: { rolanti: 1.7, yuru: 1.6, atis: [1.5, 1.8] }, minSeviye: 2, sira: 5 },
+    namlu: { piv: 4, pl: 18.6, L: 4.2, h: 10.4, dy: -5.5 }, egzoz: { x: -24.8, l: -8.4, dy: -4 }, ses: { rolanti: 1.7, yuru: 1.6, atis: [1.5, 1.8] }, binici: { poz: "oturAta", dy: 21, ileri: -6, bakis: "govde" }, minSeviye: 2, sira: 5 },
   heli: { kod: "heli", model: "arac-heli", ikon: "🚁", hp: 85, hiz: 135, ivme: 2.2, donus: 2.6, taretDonus: 6.0, r: 28, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "isik", bekleme: 0.2, menzil: 380, oto: "hizali", engel: ARAC_ENGEL_YOK, ucar: true, yuk: 44, kayma: true, palet: false, golge: 40,
     mermi: { tip: "isik", hiz: 560, omur: 0.7, alan: 0, taban: 1, carpan: 1.4, r: 9, duvarGec: true }, ara: { koni: 22, menzil: 300 },
@@ -84,7 +91,7 @@ const ARAC_TURLERI = {
   hali: { kod: "hali", model: "arac-hali", ikon: "🧞", hp: 80, hiz: 118, ivme: 1.8, donus: 2.2, taretDonus: 5.0, r: 28, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "kure", bekleme: 0.6, menzil: 400, oto: "menzilde", engel: ARAC_ENGEL_YOK, ucar: true, yuk: 38, kayma: true, palet: false, golge: 40,
     mermi: { tip: "kure", hiz: 260, omur: 2.2, alan: 40, taban: 3, carpan: 3, r: 11, duvarGec: true, guder: 3.0 },
-    namlu: { piv: 14, L: 4, h: 14, dy: -6 }, egzoz: { x: -22, l: 0, dy: -8 }, ses: { rolanti: 1.2, yuru: 1.0, atis: [1.3, 1.5] }, minSeviye: 4, sira: 9 },
+    namlu: { piv: 14, L: 4, h: 14, dy: -6 }, egzoz: { x: -22, l: 0, dy: -8 }, ses: { rolanti: 1.2, yuru: 1.0, atis: [1.3, 1.5] }, binici: { poz: "otur", dy: -16, ileri: 0, bakis: "taret" }, minSeviye: 4, sira: 9 },
 };
 // Oyuna çıkabilen (Blender modeli hazır olan) türler. Yeni model gelince YALNIZ o türün kodunu bu listeye ekle (örn. "robot").
 const ARAC_HAZIR = ["tank", "cip", "vakum", "robot", "hover", "motor", "heli", "zeplin", "jet", "hali"];
@@ -396,8 +403,29 @@ function aracTehlikeBagisik(ad) {
   return !aracTr(T).engel[ad];
 }
 // Oyuncu görünür mü (jet çanta: oyuncu sırtında jetle çizilir) ve çizim yüksekliği (uçanlarda yer üstü yükseklik)
-function aracOyuncuGorunur() { const T = aracTank; return !!(T && T.icinde && aracTr(T).oyuncuGorunur); }
-function aracOyuncuYuk() { const T = aracTank; return T && T.icinde && aracTr(T).oyuncuGorunur ? (T.yukA || 0) : 0; }
+// SUR1: açık aracın sürücü tanımı (araç içindeyse ve türün binici satırı geçerliyse), yoksa null. T verilmezse sahnedeki araç.
+const ARAC_BINICI_POZ = { otur: true, oturAta: true };
+function aracBinici(T) {
+  if (T === undefined) T = aracTank;
+  if (!T || !T.icinde) return null;
+  const b = aracTr(T).binici;
+  if (!b || ARAC_BINICI_POZ[b.poz] !== true || !Number.isFinite(b.dy) || !Number.isFinite(b.ileri)) return null;
+  return b;
+}
+// Uçan araçların süzülme salınımı (px); aracGovdeCiz ve oturan sürücü aynı değeri kullanır, uçmayanlarda 0
+function aracSalinim(T, tr, now) {
+  if (!T || !tr || !tr.ucar) return 0;
+  return Math.sin((Number.isFinite(now) ? now : performance.now()) / 420 + T.x * 0.01) * 3;
+}
+function aracOyuncuGorunur() { const T = aracTank; return !!(T && T.icinde && (aracTr(T).oyuncuGorunur || aracBinici(T))); }
+// now (isteğe bağlı): salınımın zamanı (sınama çizimle aynı anı verir)
+function aracOyuncuYuk(now) {
+  const T = aracTank;
+  if (!T || !T.icinde) return 0;
+  const tr = aracTr(T), b = aracBinici(T);
+  if (b) return (T.yukA || 0) + aracSalinim(T, tr, now) + b.dy; // SUR1: sürücü araçla birlikte süzülür, koltuğun üstünde
+  return tr.oyuncuGorunur ? (T.yukA || 0) : 0;
+}
 function aracHayaletVur(g, hasar) {
   // BOS5: boss'ta ×0,5 çarpan + tek vuruş tavanı + evre kalkanı bossHasarSinirla'dadır (çift kesilmesin); yoksa kendi ×0,5 çarpanı
   let d = hasar;
@@ -862,6 +890,12 @@ function aracSur(dt, now) {
   if (tr.oyuncuGorunur) { // JET1: jet çantadaki avcı nişan (taret) yönüne bakar; gövde ekseni 3D bakışa çevrilir (aci3d = atan2(x, y))
     P.aci3d = Math.atan2(Math.cos(T.taretA), Math.sin(T.taretA)); P.bakisSol = Math.cos(T.taretA) < 0;
   }
+  const bin = aracBinici(T);
+  if (bin) { // SUR1: oturan sürücü koltukta (araç + gövde ekseninde ileri kayma); bakış gövde ya da taret yönünde (JET1'in dönüşümü)
+    P.x = T.x + Math.cos(T.govdeA) * bin.ileri; P.y = T.y + Math.sin(T.govdeA) * bin.ileri;
+    const ba = bin.bakis === "taret" ? T.taretA : T.govdeA;
+    P.aci3d = Math.atan2(Math.cos(ba), Math.sin(ba)); P.bakisSol = Math.cos(ba) < 0;
+  }
   // atış: ateş düğmesi/Space; ya da türün otomatik kuralı
   const elle = aracAtesBasili || aracAtesIstek || (typeof keys !== "undefined" && keys[" "]);
   const hizali = hedef && Math.abs(aracAciFark(T.taretA, hA)) < 0.12;
@@ -1097,7 +1131,7 @@ function aracGovdeCiz(ctx, T, yukselti, ek) {
   const tr = aracTr(T), now = performance.now(), sev = T.seviye || 0;
   const kizil = sev >= 2 ? (Math.floor(now / 160) % 2 ? 0.9 : 0.15) : 0; // uyarı: %15 altında kırmızı yanıp söner
   const kuvvet = T.geriT > 0 ? T.geriT / 0.22 : 0;
-  const sal = tr.ucar ? Math.sin(now / 420 + T.x * 0.01) * 3 : 0;          // uçanlarda hafif süzülme salınımı
+  const sal = aracSalinim(T, tr, now);          // uçanlarda hafif süzülme salınımı
   const durum = { govdeA: ek && ek.govdeA != null ? ek.govdeA : T.govdeA, taretA: T.taretA, tekerA: T.tekerA, paletFaz: T.paletFaz, kararma: T.kararma, kizil, taretYok: false, taretOf: null, govdeYok: false, geriTepme: kuvvet * 3.2,
     adimFaz: T.adimFaz, adimK: T.yuruK || 0, adimGen: ARAC_ROBOT_YURUYUS.genlik, adimKaldir: ARAC_ROBOT_YURUYUS.kaldir, yumrukT: T.yumrukT || 0, pervaneA: T.pervaneA || 0, etekFaz: T.etekFaz || 0, hiz: T.hiz, sil: tr.silahDon !== false };
   let cizildi = false;
@@ -1124,6 +1158,7 @@ function aracCiz(ctx) {
     }
   };
   if (tr.ucar && tr.oyuncuGorunur && T.icinde) { if (!aracJetSirt(game.player).onde) aracJetCiz(ctx, T, tr); return; } // jet: sırtta, oyuncunun arkasında (oyuncu sonra çizilir); arkası dönükse aracUstCiz önde çizer
+  if (tr.ucar && aracBinici(T)) { aracGovdeCiz(ctx, T, T.yukA || 0); return; } // SUR1: sürücülü uçan halı avcıdan önce çizilir (avcı üstte)
   if (tr.ucar) { halka(); return; } // gövde üst katmanda
   // KPR3: geçit köprüsünün kemerinde araç da yükselir (yalnız çizim); köprü zaten aracın altında, araç sonradan çizilir
   aracGovdeCiz(ctx, T, 0);
@@ -1140,15 +1175,20 @@ function aracPatlamaTaretCiz(ctx) {
   if (!ok) aracSprite(ctx, "arac-parca-1", e.x, e.y - e.z, 70, 1, e.don);
 }
 
+// DNT-C-2: ctx.roundRect olmayan eski WebView/tarayıcıda düz dikdörtgen (canCubuguCiz'deki korumanın aynısı)
+function aracYuvarlakYol(ctx, x, y, w, h, r) {
+  if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+}
+
 // 3D yokken kodla çizilen yedek tank
 // GL4: 3D model yüklenene dek (WebGL2 zorunlu; ARC8 kare tablosu kaldırıldı) kısa süre bu basit çizim görünür
 function aracYedekCiz(ctx, T, kizil) {
   ctx.save();
   ctx.translate(T.x, T.y); ctx.rotate(T.govdeA);
   ctx.fillStyle = "#374151";
-  ctx.beginPath(); ctx.roundRect(-34, -30, 68, 14, 6); ctx.fill(); ctx.beginPath(); ctx.roundRect(-34, 16, 68, 14, 6); ctx.fill();
+  ctx.beginPath(); aracYuvarlakYol(ctx, -34, -30, 68, 14, 6); ctx.fill(); ctx.beginPath(); aracYuvarlakYol(ctx, -34, 16, 68, 14, 6); ctx.fill(); // DNT-C-2
   ctx.fillStyle = kizil > 0.5 ? "#ef4444" : "#38bdf8"; ctx.strokeStyle = "#1b1030"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(-30, -20, 60, 40, 10); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); aracYuvarlakYol(ctx, -30, -20, 60, 40, 10); ctx.fill(); ctx.stroke(); // DNT-C-2
   ctx.restore();
   ctx.save();
   ctx.translate(T.x, T.y - 8); ctx.rotate(T.taretA);
@@ -1166,7 +1206,7 @@ function aracUstCiz(ctx) {
   // enkaz gölgeleri
   for (const e of F.parca) if (gor(e.x, e.y, 80)) aracGolgeCiz(ctx, e.x, e.y, 10, Math.max(0, 0.25 - e.z / 900));
   // uçan araç gövdesi: her şeyin üstünde (gölge yerde aracCiz'de)
-  if (T && T.durum !== "patliyor" && aracTr(T).ucar && !(aracTr(T).oyuncuGorunur && T.icinde) && gor(T.x, T.y, 120)) aracGovdeCiz(ctx, T, T.yukA || 0);
+  if (T && T.durum !== "patliyor" && aracTr(T).ucar && !(aracTr(T).oyuncuGorunur && T.icinde) && !aracBinici(T) && gor(T.x, T.y, 120)) aracGovdeCiz(ctx, T, T.yukA || 0); // SUR1: sürücülü halı aracCiz'de
   else if (T && T.durum !== "patliyor" && aracTr(T).oyuncuGorunur && T.icinde && aracJetSirt(game.player).onde && gor(T.x, T.y, 120)) aracJetCiz(ctx, T, aracTr(T)); // JET1: avcının arkası dönük: çanta önde
   aracIsinCiz(ctx, T, now);
   // hasarlı aracın ateşi (< %15): gövdenin üstünde alev dilleri
@@ -1353,9 +1393,9 @@ function aracCubukCiz(ctx, T, now) {
   const o = aracOran(), sev = T.seviye || 0;
   ctx.save();
   if (sev >= 2 && Math.floor(now / 160) % 2) ctx.globalAlpha = 0.45;
-  ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.beginPath(); ctx.roundRect(x - 2, y - 2, w + 4, h + 4, 5); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.beginPath(); aracYuvarlakYol(ctx, x - 2, y - 2, w + 4, h + 4, 5); ctx.fill(); // DNT-C-2
   ctx.fillStyle = sev >= 2 ? "#ef4444" : sev >= 1 ? "#f59e0b" : "#22c55e";
-  ctx.beginPath(); ctx.roundRect(x, y, Math.max(3, w * o), h, 4); ctx.fill();
+  ctx.beginPath(); aracYuvarlakYol(ctx, x, y, Math.max(3, w * o), h, 4); ctx.fill(); // DNT-C-2
   // tür simgesi (çubuğun solunda) ve adı (üstünde)
   ctx.globalAlpha = 1; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.font = "16px sans-serif"; ctx.fillText(tr.ikon, x - 14, y + h / 2);

@@ -1,6 +1,54 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 12 Aralık 2026 öğle (yerel, 1. bilgisayar) — POZ4 web'de YAYINDA, Play 3.30.0 (79) yüklendi; JET2 jet çanta düzeltmesi (yerel commit)
+## 12 Aralık 2026 öğleden sonra (yerel, 1. bilgisayar) — Fable 5.2 denetimi (71 bulgu, 39 düzeltme), AZR avcı zırhları + nadir eşyalar, SUR1 oturan sürücü (yerel commit; yayın kullanıcıda)
+
+Kullanıcı: "Bu arada fable 5.2 ile bir denetim yap oyunda hata kalmasın api kullanarak yap bunu, sonra araç kullanım bilimlerine bir bak
+mesela jetpack hala biçimsiz / Karakterlerin kendi envanterleri olsun her karaktere en az 10 farklı zırh üret bu zırhlar eskiyip kırılana kadar
+karakteri atış hasarlarından korusun nadir eşyalar olsun bunlar 5 bölümde bir çıksın devam eden işi bozma zırların görünüşünü gpt de modelini
+meshy ai da ürettir kodlamalar için api kullan"; seçimler "1 a 2 a 3 b 4 a (Dükkanda da random olarak çıksın her zaman çıkmayabilir diablo
+mantığı) 5 b 6 b ama çok pahalı olsun 7 a". Kodu Claude API (`claude-opus-5-5`, resmi `anthropic` SDK, anahtar `CLAUDE_API_ANAHTARI`) yazdı;
+Claude tarifleri yazdı, uyguladı, sınadı ve görüntüyle denetledi.
+
+- Denetim: Claude Fable 5.2 (API) kodu 5 grupta OKUYARAK denetledi → 71 bulgu (19 yüksek, 23 orta, 29 düşük). Her grup Claude API'ye
+  "bağlamdaki koda karşı doğrula, gerçekse en küçük düzeltme + sınama; denge ya da sunucu değişikliğiyse yapma" diye verildi:
+  - DNT-A (kayıt, bulut kaydı, market, Dünya Turu, nişanlı roket, davet, düğme düzeni, pet, kayıt günlüğü): 13 düzeltildi, 1 yanlış, 1 denge
+    (A11) — `test/dnt-a.test.mjs` (davetle/oda kapanışında market emaneti, bulut ezme/çakışma, bozuk kaydın saklanması, roket sıçraması vb.).
+  - DNT-B (çok oyunculu istemci, `ag-sunucu.js`): 6 düzeltildi, 1 yanlış — `test/dnt-b.test.mjs`. Sunucu tarafındaki 10 bulgu (B3–6, 9,
+    12–15, 17: hile önleme, doğrulama) `sunucu/` ve `www/cekirdek/` dosyalarına dokunduğu ve Worker + VPS + MT yeniden yayını istediği için
+    YAPILMADI (kullanıcı kararı).
+  - DNT-C (savaş, totem, elit, araçlar, tava önizlemesi, timsah): 7 düzeltildi, 2 atlandı (C6 uçan araçların geçit kilidini aşması = tasarım
+    kararı; C10 ölçümsüz başarım) — `test/dnt-c.test.mjs` 8/8. C9 (minyon ödülleri) denge, kullanıcı kararı.
+  - DNT-D (3B avcı çizimi/önbelleği, efektler, zemin, yolculuk, hava, ses): 13 düzeltildi, 16 atlandı (çoğu ölçümsüz başarım/bellek, protokol
+    değişikliği ya da düşük önem; gerekçeler karalama klasöründeki sonuç dosyalarında) — `test/dnt-d.test.mjs` 14/14.
+- SUR1 (açık araçlar, "2 a"): Uçan Halı, Sepetli Motor ve Işık Cipi'nde avcı aracın üstünde OTURARAK görünür (`ARAC_TURLERI.*.binici`,
+  `uc-avci.js` `otur` / `oturAta` bacak pozları, halı sürücülüyken avcıdan önce çizilir, sürücünün yer gölgesi yok); kapalı araçlar ve jet
+  aynen. 2 avcı × 5 yönde oyunun kendi çizimiyle ayarlandı (halı dy −16, cip 11) — `test/sur1.test.mjs` 8/8, jet2 6/6, arc1 44, arc6 34.
+- AZR (tasarım, değerler ve iş bölümü `AVCI-ZIRH.md`):
+  - AZR1a/b/c: 12 avcı × 10 zırh (`www/avci-zirh-veri.js`, davranış `www/avci-zirh.js` `HZR`), avcıya özel 🎒 envanter, yalnız ATIŞ hasarını
+    yutar, eskir ve kırılır, altınla pahalı onarım; dükkânda rastgele stok (her açılış 3 yuva, her yuva %60 dolu), normal sandıkta %3 zırh,
+    5., 10., 15. … bölüm boss'unda nadir sandık — azr1 11/11, azr1b 9/9, azr1c 8/8. Kayıt `save.zirhByChar`, sunucu protokolü değişmedi.
+  - Simgeler: ChatGPT (Codex) paftaları AZ01–12 → `araclar/azirh_kes.py` → `www/gorsel/azirh-<avcı>-<no>.webp` (120 simge).
+  - AZR2: sıradan/iyi zırhlar kodla 3B giyilir (`www/uc-avci-zirh.js`; gövde + omuzluk, iskelet önbellek anahtarında `@<zırh>`, zırhlı
+    iskelet LRU 6) — azr2 9/9.
+  - AZR3: 24 nadir zırhın Meshy modeli: ChatGPT girdisi AZN01–24 (`gorsel/CHATGPT-ISTEMI-AZIRH-NADIR.md`) → Meshy 7.5 web (30 kredi) →
+    Remesh 10K → `python -I araclar/poz_kart_cevir.py` (doku 512, kontur 1,8) → `www/model/azirh-<id>.glb` (24 dosya, 13 MB, yalnız
+    giyilince tembel yüklenir; yüklenemezse kod zırhı). Takma (`glbTak`): genişlik/boy gövde kutusundan, ÖNÜ göğüs bandının önüne dayanır
+    (sırt çantası/pelerinli Mark, Kent, Silsen, Serçin'de zırh göğsün içinde kalıyordu), yassı modeller (gul-09, kent-09) derinlemesine
+    açılır (`GLB_DER_ORAN`, `GLB_PAY`). 12 avcı × 09 ve 10 görüntüyle denetlendi — azr3 8/8.
+  - AZR4: nadir silahlar (❄️ Buz Kristali, ⚡ Fırtına Tabancası, ☄️ Kuyruklu Yıldız; dükkânda kilitli, yalnız nadir sandıktan) ve 6 takı
+    (`www/avci-nadir.js`, `HNS`); simgeler ChatGPT NE01 → `araclar/nadir_esya_kes.py` → `www/gorsel/nadir-*.webp` — azr4 9/9.
+  - Çeviriler (en, es, zh, hi, ar) Claude API ile; `test/dil.test.mjs` TAMAM.
+  - Uyarlanan eski sınamalar: snd3, pet, mrk1 (yeni HUD/kayıt alanları).
+- Meshy: 24 zırh + AZN20'nin eksik görevi (Fanatik) = 25 × 30 kredi; kalan ≈ 2.970.
+- API harcaması (yaklaşık): Fable denetimi ≈ 46 $, Opus kodlama ≈ 55 $ (AZR1a–4, AZR3b, SUR1, DNT-A–D, çeviriler).
+- Bilinen, bu işten önce de olan kırıklar (HEAD'de de kırık, kanıt: `git worktree` ile taban koşusu): adm1 "rani taban … eksik duruş",
+  uc-avci UC7b.
+- Commit dışı (karar kullanıcıda): ham Meshy 10K GLB'leri `gorsel/hammeshy/azirh-*-10k.glb` (24, ≈ 300 MB), ChatGPT paftaları
+  `gorsel/hamazirh/` (26 MB), `gorsel/hamazirhn/` (24 MB), `gorsel/hamnadir/` (2,4 MB).
+- Açık (kullanıcıya soruldu): denge değerleri (`AVCI-ZIRH.md` HZR ve HNS tabloları), A11 market canı/botu oyun ortasında, C9 minyon ödülleri,
+  C6 uçan araç / geçit kilidi, sunucu hile önleme bulguları (yeniden yayın), web ve Play yayını, ham dosyalar.
+
+## 12 Aralık 2026 öğle (yerel, 1. bilgisayar) — POZ4 web'de YAYINDA, Play 3.30.0 (79) yüklendi; JET2 jet çanta düzeltmesi (web'de YAYINDA)
 
 Kullanıcı: "Tam yetkilisine hepsini hallet" (açık kalan işler), sonra "araç kullanım bilimlerine bir bak mesela jetpack hala biçimsiz".
 - POZ4 web: push sonrası 15 `model/avci-*-poz.glb` canlıda 200, `poz-tablo.js` POZ4 satırlarıyla; canlı adresten Playwright çizimi 15 kart
@@ -13,7 +61,7 @@ Kullanıcı: "Tam yetkilisine hepsini hallet" (açık kalan işler), sonra "ara�
   çantanın arkasında), önden iticiler baş hizasındaydı, çanta hep aynı yüzü gösteriyordu (askılı yüz arkadan görünüyordu). `www/arac.js`:
   `ARAC_JET_SIRT` k 0.58 → 0.46, dy 6 → 0 (küçük, omuzdan bele); `aracJetCiz` gövde açısı `π/2 − aci3d` (çanta avcının bakışıyla döner:
   arkadan itici yüzü, önden omuzlarda iticiler). Ayar 12 avcı × 6 yönde oyunun kendi `render()` yoluyla görüntülenerek seçildi
-  (k 0.36/0.42/0.46/0.48, dy −10…4 denendi). `test/jet2.test.mjs` 6/6 (yeni), arc6 34/34. Yerel commit; web "Gönder" kullanıcıda.
+  (k 0.36/0.42/0.46/0.48, dy −10…4 denendi). `test/jet2.test.mjs` 6/6 (yeni), arc6 34/34. Kullanıcının "1 a" yanıtıyla push `56e0fbe6`, web'de YAYINDA (canlı arac.js'te k 0.46, dy 0).
 - Öteki araçlar (incelendi, değişiklik yok, karar kullanıcıda): jet dışındaki 9 araçta avcı gizli. Kapalı kabinlerde (tank, heli, zeplin,
   robot, vakum) doğru; açık araçlarda tuhaf: Uçan Halı dik duruyor (kameraya duvar gibi) ve üstünde kimse yok; Sepetli Motor ve Işık Cipi'nde
   (belki Hover'da) sürücü görünmüyor.

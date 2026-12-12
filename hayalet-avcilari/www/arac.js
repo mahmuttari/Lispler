@@ -1069,7 +1069,10 @@ function aracZeminCiz(ctx) {
 // jet çanta sırtta: oyuncu boyuna göre küçültme ve çantanın ayaktan yüksekliği (px). JET1 (4 Aralık 2026, kullanıcının ekran görüntüsü):
 // önce k 0.62, dy 30 idi; çanta başın üstünde ayrı bir nesne gibi asılı duruyordu. Artık sırtta (omuzdan kalçaya) oturur, bakış yönünün
 // tersine kayar (sırt), avcı arkasını dönünce önde çizilir.
-const ARAC_JET_SIRT = { k: 0.58, dy: 6, geri: 8, derin: 3 };
+// JET2 (12 Aralık 2026, kullanıcı: "jetpack hala biçimsiz"): YEN1'in yeni avcı modelleri ve KMR3'ün 55° kamerasıyla çanta başı örtüyor,
+// arkadan bakışta itici yerine askılı yüz görünüyordu. Çanta küçültüldü ve omuzdan bele indirildi (12 avcı × 6 yön ölçüldü); gövdesi
+// avcının bakışıyla döner (askılı yüz sırta, iticiler dışarı).
+const ARAC_JET_SIRT = { k: 0.46, dy: 0, geri: 8, derin: 3 };
 // Bakış yönüne göre çantanın ekran kayması ve önde mi çizileceği (avcı kameraya sırtını dönmüşse çanta önde görünür)
 function aracJetSirt(P) {
   const a = P && Number.isFinite(P.aci3d) ? P.aci3d : 0; // aci3d = atan2(x, y): 0 kameraya (aşağı), π uzağa (yukarı)
@@ -1078,7 +1081,8 @@ function aracJetSirt(P) {
 function aracJetCiz(ctx, T, tr) {
   const P = game.player, s = aracJetSirt(P);
   ctx.save(); ctx.translate(s.dx, s.dy);
-  aracGovdeCiz(ctx, T, (T.yukA || 0) + ARAC_JET_SIRT.dy, { olcek: tr.olcek * ARAC_JET_SIRT.k, govdeA: Math.PI / 2 });
+  const a = P && Number.isFinite(P.aci3d) ? P.aci3d : 0; // JET2: aci3d = atan2(x, y) → gövde açısı π/2 − aci3d (aşağı bakınca π/2)
+  aracGovdeCiz(ctx, T, (T.yukA || 0) + ARAC_JET_SIRT.dy, { olcek: tr.olcek * ARAC_JET_SIRT.k, govdeA: Math.PI / 2 - a });
   ctx.restore();
 }
 function aracGolgeCiz(ctx, x, y, r, alfa) {

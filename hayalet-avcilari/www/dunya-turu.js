@@ -10,6 +10,18 @@
    ============================================================ */
 
 const TUR_DAMGA_ELMAS = 3;
+// TOD1 (11 Ara 2026; kullanıcı: "Dünya turunda bulunan objeler için ödül yaz. İlerledikçe ödüllerin fiyatları artsın.",
+// seçim: "Harita + hatıra"): Dostluk Haritası parçası (ülkenin ilk damgasıyla sahiplenilir) n. ülkede 100+20n 💰 ve
+// ceil(n/10) 💎, her 10. parçada +5 💎; 51. ülkenin feneri 3000 💰 + 15 💎. Hatıra (ülke başına bir) 25+5n 💰.
+// Yalnız ilk kez ödenir (damgaBas'ın "yeni" dalı, hikayeHatiraTopla'da ilk toplanış); geçmiş damgalar için geriye dönük ödeme yok.
+function turHaritaOdulu(sira) {
+  const son = typeof ULKE_SAYISI === "number" ? ULKE_SAYISI : 51;
+  const n = Math.max(1, Math.round(Number(sira) || 1));
+  if (n >= son) return { para: 3000, elmas: 15 };
+  return { para: 100 + 20 * n, elmas: Math.ceil(n / 10) + (n % 10 === 0 ? 5 : 0) };
+}
+function turHatiraOdulu(sira) { return { para: 25 + 5 * Math.max(1, Math.round(Number(sira) || 1)), elmas: 0 }; }
+function turOdulYazi(o) { return (o && o.para ? ` +${o.para} 💰` : "") + (o && o.elmas ? ` +${o.elmas} 💎` : ""); }
 
 function turKaydiniTemizle(v) {
   const k = v && typeof v === "object" ? v : {};
@@ -19,7 +31,33 @@ function turKaydiniTemizle(v) {
     for (const [kod, zaman] of Object.entries(k.damgalar)) if (ulkeKodla(kod) && Number.isFinite(zaman)) damgalar[kod] = zaman;
   }
   const bitti = Number.isFinite(k.bitti) && k.bitti > 0 ? k.bitti : 0;
-  return { acik, damgalar, bitti };
+  const r = { acik, damgalar, bitti };
+  // Hikâye alanları (HIKAYE.md): yalnız kayıtta varsa eklenir (eski kayıt biçimi bozulmaz)
+  const yeni = ["hatiralar", "bilmeceler", "sahneler", "katilanlar", "gezgin", "rozet"].some((a) => k[a] != null);
+  if (!yeni) return r;
+  const avcilar = (window.HIKAYE_TEST && window.HIKAYE_TEST.avciSirasi) || (typeof HIKAYE_AVCI_SIRASI !== "undefined" ? HIKAYE_AVCI_SIRASI : []);
+  const hatiralar = {};
+  if (k.hatiralar && typeof k.hatiralar === "object") {
+    for (const [kod, zaman] of Object.entries(k.hatiralar)) if (ulkeKodla(kod) && Number.isFinite(zaman) && zaman > 0) hatiralar[kod] = zaman;
+  }
+  const bilmeceler = {};
+  if (k.bilmeceler && typeof k.bilmeceler === "object") {
+    for (const [n, zaman] of Object.entries(k.bilmeceler)) {
+      const i = Number(n);
+      if (Number.isInteger(i) && i >= 1 && i <= 10 && Number.isFinite(zaman) && zaman > 0) bilmeceler[String(i)] = zaman;
+    }
+  }
+  const sahneler = {};
+  if (k.sahneler && typeof k.sahneler === "object") {
+    for (const [kod, deger] of Object.entries(k.sahneler)) if (ulkeKodla(kod) && Number.isFinite(Number(deger)) && Number(deger) > 0) sahneler[kod] = 1;
+  }
+  const katilanlar = {};
+  if (k.katilanlar && typeof k.katilanlar === "object") {
+    for (const [avci, zaman] of Object.entries(k.katilanlar)) if (avcilar.includes(avci) && Number.isFinite(zaman) && zaman > 0) katilanlar[avci] = zaman;
+  }
+  const gezgin = avcilar.includes(k.gezgin) ? k.gezgin : "";
+  const rozet = Number.isFinite(k.rozet) && k.rozet > 0 ? k.rozet : 0;
+  return { acik, damgalar, bitti, hatiralar, bilmeceler, sahneler, katilanlar, gezgin, rozet };
 }
 
 function turKaydi() {
@@ -27,19 +65,23 @@ function turKaydi() {
   return save.dunyaTuru;
 }
 
-// Ülkenin damgasını basar; ilk damgada +3 💎. Sıradaki ülke açılır (acik = max(acik, sıra + 1), en çok 51).
+// Ülkenin damgasını basar; ilk damgada +3 💎 ve harita parçası ödülü (TOD1). Sıradaki ülke açılır (acik = max(acik, sıra + 1), en çok 51).
 function damgaBas(kod) {
   const u = ulkeKodla(kod);
-  if (!u) return { yeni: false };
+  if (!u) return { yeni: false, odul: null };
   const k = turKaydi();
   const yeni = !k.damgalar[kod];
+  let odul = null;
   if (yeni) {
     k.damgalar[kod] = Date.now();
-    save.elmas = (save.elmas || 0) + TUR_DAMGA_ELMAS;
+    const h = turHaritaOdulu(u.sira); // TOD1
+    save.elmas = (save.elmas || 0) + TUR_DAMGA_ELMAS + h.elmas;
+    save.para = (save.para || 0) + h.para;
+    odul = { para: h.para, elmas: TUR_DAMGA_ELMAS + h.elmas };
   }
   k.acik = Math.max(k.acik, Math.min(ULKE_SAYISI, u.sira + 1));
   persistSave();
-  return { yeni };
+  return { yeni, odul };
 }
 
 // ---------- Kip ----------
@@ -48,35 +90,47 @@ function turUlkesi() {
   return typeof game !== "undefined" && game.dunyaTuru ? ulkeSirada(game.level) : null;
 }
 
-// Dünya Turu zemini: ailenin zemin(ctx, boyut, palet) ressamı 96 px'lik desen tuvaline bir kez çizer (önbellek ülke kodu
-// ve ölçekle). Tuval önce ülkenin zemin rengiyle dolar, ressam yalnız soluk deseni çizer. Desen dünya alanına tek dolguyla
+// Dünya Turu zemini: ailenin zemin resmi (gorsel "aile-<aile>-zemin") varsa 192 birimlik desen tuvaline ölçeklenir; yoksa
+// ailenin zemin(ctx, boyut, palet) ressamı 96 px'lik tuvale bir kez çizer (önbellek ülke kodu, ölçek ve resimle).
+// Tuval önce ülkenin zemin rengiyle dolar, ressam yalnız soluk deseni çizer. Desen dünya alanına tek dolguyla
 // döşenir ve true döner. Ressam yoksa (ya da tuval kurulamazsa) false: render bugünkü zemini ve ızgarayı çizer.
 // Desen tuvali çizilen tuvalin cihaz ölçeğinde kurulur (bir desen pikseli bir cihaz pikseli; döşemenin dünya boyu
 // n / ölçek, 96'dan en çok yarım cihaz pikseli farklı) ve her karede cihaz pikseline hizalanır (engel resimlerindeki
 // bas() gibi; en çok yarım cihaz pikseli kayar): kamera kesirli konumdayken desen süzgeçle taranmaz. Telefonda ölçek dpr,
 // tablette dpr × 1,35 (1,35 ya da 2,7). Hizasız dolgu yazılımsal taramada ekranın tamamında karede birkaç ms tutar
 // (kamera kayarken kare hızı yarıya iner). Tuval döndürülmüş ya da eşit ölçeksizse desen engelOlcegi()'nde, hizasız.
-const TUR_ZEMIN_BOYUT = 96;
+const TUR_ZEMIN_BOYUT = 96, TUR_ZEMIN_RESIM_BOYUT = 192;
 let _turZemini = null; // { anahtar, desen, k: desen tuvalinin birim başına pikseli, hizali }
 function turZeminCiz(ctx) {
-  const u = turUlkesi(), a = u && window.ULKE_AILELERI[u.aile];
-  if (!a || typeof a.zemin !== "function") return false;
+  const u = turUlkesi();
+  if (!u) return false;
+  const a = window.ULKE_AILELERI[u.aile];
+  const zeminIm = typeof gorsel === "function" ? gorsel("aile-" + u.aile + "-zemin") : null;
+  if (!zeminIm && (!a || typeof a.zemin !== "function")) return false;
   // Desen dönüşümü olmayan tarayıcıda tuval ölçeksiz çizilir (döşeme 96 birimde kalsın)
   const donusum = typeof DOMMatrix === "function" && typeof CanvasPattern !== "undefined" && !!CanvasPattern.prototype.setTransform
     && typeof ctx.getTransform === "function";
   const m = donusum ? ctx.getTransform() : null;
   const hizali = !!m && m.b === 0 && m.c === 0 && m.a === m.d && m.a > 0;
-  const s = !donusum ? 1 : hizali ? m.a : engelOlcegi(), anahtar = u.kod + "|" + s + "|" + hizali;
+  const s = !donusum ? 1 : hizali ? m.a : engelOlcegi();
+  const anahtar = u.kod + "|" + s + "|" + hizali + "|" + (zeminIm ? 1 : 0);
   if (!_turZemini || _turZemini.anahtar !== anahtar) {
     _turZemini = { anahtar, desen: null, k: 1, hizali };
     try {
-      const n = Math.max(1, Math.round(TUR_ZEMIN_BOYUT * s)), c = document.createElement("canvas");
+      // Tek parça büyük aile zemini (Z14-Z23, en az 700 px) 768 birimde döşenir (gorsel.js zeminBirimi)
+      const boyut = zeminIm ? (typeof zeminBirimi === "function" ? zeminBirimi(zeminIm, TUR_ZEMIN_RESIM_BOYUT) : TUR_ZEMIN_RESIM_BOYUT) : TUR_ZEMIN_BOYUT;
+      const n = Math.max(1, Math.round(boyut * s)), c = document.createElement("canvas");
       c.width = n; c.height = n;
-      const cx = c.getContext("2d"), palet = ulkeEngelSeti(u.kod).palet;
-      cx.scale(n / TUR_ZEMIN_BOYUT, n / TUR_ZEMIN_BOYUT);
-      cx.fillStyle = palet.zemin; cx.fillRect(0, 0, TUR_ZEMIN_BOYUT, TUR_ZEMIN_BOYUT);
-      a.zemin(cx, TUR_ZEMIN_BOYUT, palet);
-      _turZemini.k = hizali ? s : n / TUR_ZEMIN_BOYUT;
+      const cx = c.getContext("2d");
+      if (zeminIm) {
+        cx.drawImage(zeminIm, 0, 0, n, n);
+      } else {
+        const palet = ulkeEngelSeti(u.kod).palet;
+        cx.scale(n / TUR_ZEMIN_BOYUT, n / TUR_ZEMIN_BOYUT);
+        cx.fillStyle = palet.zemin; cx.fillRect(0, 0, TUR_ZEMIN_BOYUT, TUR_ZEMIN_BOYUT);
+        a.zemin(cx, TUR_ZEMIN_BOYUT, palet);
+      }
+      _turZemini.k = hizali ? s : n / boyut;
       _turZemini.desen = ctx.createPattern(c, "repeat");
     } catch (_) { _turZemini.desen = null; }
   }
@@ -89,34 +143,76 @@ function turZeminCiz(ctx) {
       : [1 / k, 0, 0, 1 / k, 0, 0]));
   }
   ctx.fillStyle = desen;
-  ctx.fillRect(0, 0, game.worldW, game.worldH);
+  // Yalnız görünen kare (kamera + 2 px pay) döşenir; desen dünya koordinatında hizalı olduğu için dikiş olmaz
+  const cam = game.camera || { x: 0, y: 0 }, W = game.W || game.worldW, H = game.H || game.worldH;
+  const zx = Math.max(0, Math.floor(cam.x) - 2), zy = Math.max(0, Math.floor(cam.y) - 2);
+  const zw = Math.min(game.worldW, Math.ceil(cam.x + W) + 2) - zx, zh = Math.min(game.worldH, Math.ceil(cam.y + H) + 2) - zy;
+  if (zw > 0 && zh > 0) ctx.fillRect(zx, zy, zw, zh);
   return true;
 }
 
 // ---------- Küçük resim ve damga ----------
-// Ülkenin 1. objesi 96 birimlik kutuda 128 px tuvale çizilir (canlı süsler zaman 0'daki hâliyle); dataURL önbellekte.
+// Ülkenin 1. objesi 96 birimlik kutuda 128 px tuvale çizilir (canlı süsler zaman 0'daki hâliyle); adres önbellekte.
 // Ressamı henüz olmayan ülkede boş dize (kart yer tutucu gösterir).
+// TAK4 (6 Aralık 2026): eskiden 51 küçük resim Dünya Turu ilk açılışında eşzamanlı çizilip toDataURL ile PNG'ye kodlanıyordu
+// (masaüstünde ~550 ms, telefonda 1-2 sn donma: takılma kayıtlarındaki "menu" uzun kareleri) ve çizim 51 ülkenin resimlerini sırayla
+// yükletip önbellekten atıyordu. Şimdi çizim + kodlama (toBlob) boşta, adım başına bir ülke, ülke resmi istemeden (gorselSessiz;
+// yüklü değilse eskisi gibi kod yedeği); hazır olmayan resmin yeri yer tutucudur (data-kucuk), resim gelince yerine konur.
+// Oyun başlayınca sıra durur, tur ekranı yeniden çizilince sürer.
 const TUR_RESIM_BIRIM = 96, TUR_RESIM_PIKSEL = 128;
-const _kucukResimler = new Map();
+const _kucukResimler = new Map(); // kod -> adres ("" = ressam yok)
+const _kucukSira = [];            // bekleyen ülkeler
+let _kucukCalisiyor = false;
+function _kucukYerlestir(kod, url) {
+  if (!url) return;
+  document.querySelectorAll(`[data-kucuk="${kod}"]`).forEach((el) => {
+    if (el.tagName === "image") { el.setAttribute("href", url); el.removeAttribute("data-kucuk"); return; }
+    const img = document.createElement("img");
+    img.className = "tur-resim"; img.alt = ""; img.src = url;
+    el.replaceWith(img);
+  });
+}
+function _kucukUret(u, son) {
+  let c;
+  gorselSessiz++;
+  try {
+    const B = TUR_RESIM_BIRIM, o = engelOlustur({ x: 0, y: 0, w: B, h: B }, "obje1", u.kod, 1000 + u.sira);
+    c = document.createElement("canvas");
+    c.width = c.height = TUR_RESIM_PIKSEL;
+    const cx = c.getContext("2d");
+    cx.scale(TUR_RESIM_PIKSEL / B, TUR_RESIM_PIKSEL / B);
+    for (const k of engelBoya(cx, o)) { const f = ENGEL_CANLI[k.tur]; if (f) f(cx, k.x, k.y, 0, k.n || 0, k); }
+  } catch (_) { c = null; } finally { gorselSessiz--; }
+  const bitir = (url) => { _kucukResimler.set(u.kod, url); _kucukYerlestir(u.kod, url); son(); };
+  if (!c) { bitir(""); return; }
+  try {
+    if (typeof c.toBlob !== "function" || typeof URL === "undefined" || !URL.createObjectURL) throw 0;
+    c.toBlob((bl) => { try { bitir(bl ? URL.createObjectURL(bl) : c.toDataURL("image/png")); } catch (_) { bitir(""); } }, "image/png");
+  } catch (_) { try { bitir(c.toDataURL("image/png")); } catch (_2) { bitir(""); } }
+}
+function _kucukDongu() {
+  if (_kucukCalisiyor || !_kucukSira.length) return;
+  _kucukCalisiyor = true;
+  const bos = window.requestIdleCallback || ((f) => setTimeout(f, 30));
+  const adim = () => {
+    if (typeof game !== "undefined" && game.running) { _kucukCalisiyor = false; return; }
+    const u = _kucukSira.shift();
+    if (!u) { _kucukCalisiyor = false; return; }
+    _kucukUret(u, () => { if (_kucukSira.length) bos(adim, { timeout: 1200 }); else _kucukCalisiyor = false; });
+  };
+  bos(adim, { timeout: 1200 });
+}
+// Hazırsa adres; değilse "" döner ve ülkeyi sıraya alır (bekleyen: ulkeKucukBekliyor). Ressamı olmayan ülke hemen "".
 function ulkeKucukResmi(u) {
   if (!u) return "";
   if (_kucukResimler.has(u.kod)) return _kucukResimler.get(u.kod);
-  let url = "";
   const set = ulkeEngelSeti(u.kod);
-  if (set && typeof set.obje1 === "function") {
-    try {
-      const B = TUR_RESIM_BIRIM, o = engelOlustur({ x: 0, y: 0, w: B, h: B }, "obje1", u.kod, 1000 + u.sira);
-      const c = document.createElement("canvas");
-      c.width = c.height = TUR_RESIM_PIKSEL;
-      const cx = c.getContext("2d");
-      cx.scale(TUR_RESIM_PIKSEL / B, TUR_RESIM_PIKSEL / B);
-      for (const k of engelBoya(cx, o)) { const f = ENGEL_CANLI[k.tur]; if (f) f(cx, k.x, k.y, 0, k.n || 0, k); }
-      url = c.toDataURL("image/png");
-    } catch (_) { url = ""; }
-  }
-  _kucukResimler.set(u.kod, url);
-  return url;
+  if (!set || typeof set.obje1 !== "function") { _kucukResimler.set(u.kod, ""); return ""; }
+  if (!_kucukSira.includes(u)) _kucukSira.push(u);
+  _kucukDongu();
+  return "";
 }
+function ulkeKucukBekliyor(u) { return !!u && !_kucukResimler.has(u.kod); }
 
 // Damga (spec §4.4): mürekkep görünümlü, hafif eğik oval; üst yayda ülke adı, ortada küçük resim, altta rota sırası.
 // Renk ve eğim rota sırasından gelir (her cihazda aynı). Mürekkep pürüzü index.html'deki #tur-murekkep süzgecidir.
@@ -133,7 +229,8 @@ function damgaSvg(u) {
     `<text class="damga-ad" fill="currentColor" stroke="none"><textPath href="#${yay}" startOffset="50%" text-anchor="middle">${escapeHtml(u.ad)}</textPath></text>` +
     `<text class="damga-sira" x="60" y="77" text-anchor="middle" fill="currentColor" stroke="none">${u.sira}</text>` +
     `</g>` +
-    (resim ? `<image href="${resim}" x="43" y="36" width="34" height="34"/>` : "") +
+    (resim ? `<image href="${resim}" x="43" y="36" width="34" height="34"/>`
+      : ulkeKucukBekliyor(u) ? `<image data-kucuk="${u.kod}" x="43" y="36" width="34" height="34"/>` : "") +
     `</svg>`;
 }
 // Uzun ad yaya sığmazsa sıkıştırılır (öğe görünür olmalı: gizliyken uzunluk 0 ölçülür)
@@ -157,20 +254,48 @@ function perdeAc(el) {
 function turPerdeleriniKapat() {
   _perdeNo++;
   document.querySelectorAll(".tur-perde").forEach((p) => p.classList.remove("active"));
+  if (typeof hikayePencereleriKapat === "function") hikayePencereleriKapat(); // hikâye sahnesi ve bilmecesi de (hikaye.js)
 }
+// ULK2 (5 Aralık 2026, kullanıcı: "her ülke sonunda o ülkeye özel bir kutlama görseli de olsun; havai fişeğin hemen sonrasında bir
+// cümle bravo"): havai fişekten sonra ülkenin kutlama kartı açılır: üstte o ülkenin resmi (ChatGPT paftası KT01–KT09,
+// kutlama-<KOD>.webp, ülkeyle birlikte tembel yüklenir), altında o ülkenin dilinde "bravo" sözcüğü (Latin harfle okunuşu,
+// her yazı tipinde çıksın), onun altında oyunun dilinde tek cümle; pasaport damgası kartın köşesine basılır. Resim yoksa
+// (yüklenmedi, çevrimdışı) eski damga perdesi açılır. Kart TUR_KART_MS görünür; geçiş yalnız kartlıyken o kadar bekler.
+const TUR_KART_MS = 2800;
+const TUR_BRAVO = {
+  TR: "Aferin!", UA: "Chudovo!", PL: "Brawo!", DE: "Super!", GB: "Brilliant!", FR: "Bravo !", IT: "Bravissimo!", ES: "¡Olé!",
+  MA: "Mabrouk!", DZ: "Saha!", CI: "Bravo !", GH: "Ayekoo!", NG: "Oshey!", CD: "Malamu!", AO: "Boa!", ZA: "Lekker!",
+  MZ: "Muito bem!", MG: "Tsara!", TZ: "Hongera!", UG: "Weebale!", KE: "Hongera!", ET: "Gobez!", SD: "Mabrouk!", EG: "Brafo!",
+  YE: "Ahsant!", SA: "Mabrouk!", PS: "Yislamu!", IQ: "Ashat!", IR: "Afarin!", UZ: "Barakalla!", AF: "Shabash!", PK: "Shabash!",
+  IN: "Badhiya!", BD: "Darun!", MM: "Kaung de!", TH: "Keng mak!", MY: "Syabas!", ID: "Hebat!", PH: "Galing!", VN: "Giỏi lắm!",
+  CN: "Tài bàng le!", KR: "Daebak!", JP: "Yatta!", RU: "Molodets!", CA: "Way to go!", US: "Awesome!", MX: "¡Órale!", CO: "¡Bacano!",
+  PE: "¡Chévere!", BR: "Mandou bem!", AR: "¡Genial!",
+};
+function kutlamaKartSrc(u) { return u ? turGorselSrc("kutlama-" + u.kod) : ""; }
+// Damga perdesi; kartın resmi hazırsa kutlama kartı. Kart açıldıysa true döner.
 function damgaGoster(u) {
   const el = document.getElementById("tur-damga");
   // Perdede kâğıt kutunun kendisi eğilir ve basılır (içindeki damga kutudan taşmasın)
-  el.innerHTML = `<div class="tur-perde-kutu tur-damga-kutu" style="--aci:${damgaAcisi(u)}deg">${damgaSvg(u)}</div>`;
+  const damga = `<div class="tur-perde-kutu tur-damga-kutu" style="--aci:${damgaAcisi(u)}deg">${damgaSvg(u)}</div>`;
+  const src = kutlamaKartSrc(u);
+  el.innerHTML = src
+    ? `<div class="tur-kutlama-kart"><img class="tur-kutlama-resim" src="${src}" alt="">` +
+      `<div class="tur-kutlama-bravo" dir="ltr">${escapeHtml(TUR_BRAVO[u.kod] || "Bravo!")}</div>` +
+      `<div class="tur-kutlama-cumle"><bdi>${escapeHtml(t("{ulke} hayaletlerden kurtuldu!", { ulke: u.ad }))}</bdi></div>` +
+      `<div class="tur-kutlama-damga">${damga}</div></div>`
+    : damga;
   const no = perdeAc(el);
   damgaYazilariniSigdir(el);
-  setTimeout(() => { if (_perdeNo === no) el.classList.remove("active"); }, TUR_DAMGA_MS);
+  setTimeout(() => { if (_perdeNo === no) el.classList.remove("active"); }, src ? TUR_KART_MS : TUR_DAMGA_MS);
+  return !!src;
 }
 // İki ülke adı arasında kesikli çizgide uçak; bitince perde kapanır ve bitince() çağrılır
 function ucakGecisi(onceki, sonraki, bitince) {
   const el = document.getElementById("tur-gecis");
   const ad = (u, sinif) => `<div class="tur-gecis-ad ${sinif}"><span class="tur-gecis-sira">${u.sira}</span> <bdi>${escapeHtml(u.ad)}</bdi></div>`;
-  el.innerHTML = `<div class="tur-perde-kutu tur-gecis-kutu">${ad(onceki, "bas")}<div class="tur-gecis-yol"><span class="tur-ucak">✈️</span></div>${ad(sonraki, "son")}</div>`;
+  const ucsrc = turGorselSrc("tur-ucak-yan");
+  const uc = ucsrc ? `<img class="tur-ucak-resim" src="${ucsrc}" alt="">` : "✈️";
+  el.innerHTML = `<div class="tur-perde-kutu tur-gecis-kutu">${ad(onceki, "bas")}<div class="tur-gecis-yol"><span class="tur-ucak">${uc}</span></div>${ad(sonraki, "son")}</div>`;
   const no = perdeAc(el);
   game._turSonraki = sonraki;
   turMuzigiBaslat(sonraki.kod); // teaser uçakla başlar, tanıtım bildirimine sarkar (muzik.js)
@@ -208,14 +333,18 @@ function turUlkesiBitti() {
   game._turGeciste = true;
   game._turSonraki = null;
   const jeton = (game._turJeton = {});
+  // TAK1: sonraki ülkenin resimleri damga ve uçak sırasında yüklenir; yeni bölümde önbellekler resimlerle bir kez kurulur
+  if (u.sira < ULKE_SAYISI && window.gorselUlkeHazirla) window.gorselUlkeHazirla(ulkeSirada(u.sira + 1).kod);
+  let kartli = false;
   if (game._turDamgali !== u.kod) { // istemciyken damgası basılmış ülke (geçişin ortasında host olan) tekrar basılmaz
     game._turDamgali = u.kod;
-    const { yeni } = damgaBas(u.kod);
-    showToast(t("🛂 {ulke} damgası!", { ulke: u.ad }) + (yeni ? ` +${TUR_DAMGA_ELMAS} 💎` : ""));
-    damgaGoster(u);
+    const { yeni, odul } = damgaBas(u.kod);
+    showToast(t("🛂 {ulke} damgası!", { ulke: u.ad }) + (yeni ? turOdulYazi(odul) : "")); // TOD1: damga + harita parçası ödülü
+    kartli = damgaGoster(u);
   }
   turMuzigiSondur(); // ülkenin müziği damgayla söner
-  turSonra(TUR_BEKLE_MS, jeton, () => {
+  game._turBekleMs = kartli ? TUR_KART_MS : TUR_BEKLE_MS; // ULK2: kutlama kartı açıksa uçak kart kapanınca kalkar
+  turSonra(game._turBekleMs, jeton, () => {
     if (u.sira >= ULKE_SAYISI) { turTamamlandi(); return; }
     ucakGecisi(u, ulkeSirada(u.sira + 1), () => turSonra(0, jeton, () => nextLevel()));
   });
@@ -232,17 +361,33 @@ function turTamamlandi() {
     setTimeout(() => { if (game.running && online.mode === "host") turuBitir(); }, 2000);
     return;
   }
+  // Tek kişilik: final sahnesi açıldıysa önce o gösterilir, kapanınca oyun sonu
+  if (typeof hikayeFinalHazir === "function" && hikayeFinalHazir()) {
+    hikayeFinalGoster(() => oyunSonu(true, false));
+    return;
+  }
   oyunSonu(true, false);
 }
-// Oyun sonundaki "🔁 Tekrar Oyna": Dünya Turu'nda kalınan ülkeden (tur bittiyse Dünya Turu ekranı), normal oyunda baştan
-function tekrarOyna() {
-  if (!game.dunyaTuru) { startGame(); return; }
+// Oyun sonundaki "🔁 Tekrar Oyna": Dünya Turu'nda kalınan ülkeden (tur bittiyse Dünya Turu ekranı), normal oyunda baştan.
+// TAK4: düğme parcali=true ile çağırır (startGameParcali: yükleme kareler arasına dağılır, OYNA gibi); eşzamanlı yol sınamalar için.
+function tekrarOyna(parcali) {
+  const bas = parcali ? startGameParcali : startGame;
+  if (!game.dunyaTuru) { bas(); return; }
   if (game.turBitti) { openDunyaTuru(); return; }
-  startGame({ tur: true, ulke: Math.min(game.level, ULKE_SAYISI) });
+  bas({ tur: true, ulke: Math.min(game.level, ULKE_SAYISI) });
 }
 
 // ---------- Ekran: rota ve pasaport (spec §3, §5.6) ----------
 const TUR_DURUM_SIMGE = { kilitli: "🔒", acik: "✈️", damgali: "🛂" };
+// Resim yalnız görünüş: dosya yoksa bugünkü emoji kalır. DOM'da her zaman gorsel(k).src kullanılır.
+function turGorselSrc(k) {
+  const im = typeof gorsel === "function" ? gorsel(k) : null;
+  return im && im.src ? im.src : "";
+}
+function turDurumSimgeHTML(durum) {
+  const src = turGorselSrc(durum === "kilitli" ? "tur-kilit" : durum === "acik" ? "tur-ucak-simge" : "tur-pasaport");
+  return src ? `<img class="tur-durum-resim" src="${src}" alt="">` : TUR_DURUM_SIMGE[durum];
+}
 let _turSecili = 1;
 function turDurumu(u, k) {
   return k.damgalar[u.kod] ? "damgali" : u.sira <= k.acik ? "acik" : "kilitli";
@@ -251,9 +396,54 @@ function openDunyaTuru() {
   _turSecili = turKaydi().acik;
   showScreen("screen-dunya-turu");
   renderDunyaTuru();
+  // TAK1: seçili ülkenin resimleri tur ekranında yüklenir; "Başla" denince önbellekler resimlerle bir kez kurulur.
+  // Listeden sonra: küçük resimler her ülkeyi tembel ister, en çok 3 ülke kalır; seçili ülke en son istenen olmalı
+  if (window.gorselUlkeHazirla) window.gorselUlkeHazirla(ulkeSirada(_turSecili).kod);
   turSekmesi("rota");
   const liste = document.getElementById("tur-liste"), kart = liste.querySelector(".tur-kart.secili");
   if (kart) liste.scrollTop = kart.offsetTop - (liste.clientHeight - kart.offsetHeight) / 2;
+}
+// "Yakında" önizlemesi: gorsel("yakinda-pamukkale") varsa resmi, yoksa yumuşak degrade yer tutucu
+function turYakindaResmi() {
+  const im = typeof gorsel === "function" ? gorsel("yakinda-pamukkale") : null;
+  return im && im.src ? im.src : "";
+}
+function turYakindaGorselHtml(sinif) {
+  const src = turYakindaResmi();
+  return src ? `<img class="${sinif}" src="${src}" alt="">` : `<span class="${sinif} bos" aria-hidden="true">🏞️</span>`;
+}
+// Rota listesinin sonunda her zaman görünen, oynanamayan "🔜 Yakında" kartı
+function turYakindaKartHtml() {
+  return `<button class="tur-kart yakinda" data-yakinda="1" onclick="turYakindaAc()" aria-label="${escapeHtml(t("Yakında: Pamukkale"))}">` +
+    turYakindaGorselHtml("tur-resim") +
+    `<span class="tur-yakinda-metin"><bdi class="tur-ad">${escapeHtml(t("Yakında: Pamukkale"))}</bdi>` +
+    `<small class="tur-yakinda-alt">${escapeHtml(t("Yeni dünyalar geliyor: dünyanın ikonik yerleri"))}</small></span>` +
+    `<span class="tur-durum" aria-hidden="true">⏳</span></button>`;
+}
+function turYakindaBannerCiz() {
+  const kutu = document.getElementById("tur-yakinda-banner");
+  if (!kutu) return;
+  const k = turKaydi();
+  const rota = !document.getElementById("tur-liste") || document.getElementById("tur-liste").style.display !== "none";
+  if (!k.bitti || !rota) { kutu.style.display = "none"; kutu.innerHTML = ""; return; }
+  kutu.style.display = "";
+  kutu.innerHTML = `<button class="tur-yakinda-banner" onclick="turYakindaAc()" aria-label="${escapeHtml(t("Yakında: Pamukkale"))}">` +
+    turYakindaGorselHtml("tur-yakinda-banner-resim") +
+    `<span class="tur-yakinda-banner-metin"><small>${escapeHtml(t("Turu bitirdin! Sıradaki dünya yakında:"))}</small>` +
+    `<bdi>${escapeHtml(t("Yakında: Pamukkale"))}</bdi></span></button>`;
+}
+function turYakindaAc() {
+  const p = document.getElementById("tur-yakinda-perde");
+  if (!p) return;
+  p.innerHTML = `<div class="tur-yakinda-kutu">` + turYakindaGorselHtml("tur-yakinda-buyuk") +
+    `<h3 class="tur-yakinda-baslik">${escapeHtml(t("Yakında: Pamukkale"))}</h3>` +
+    `<p class="tur-yakinda-aciklama">${escapeHtml(t("Bembeyaz traverten havuzları ve turkuaz sular"))}</p>` +
+    `<button type="button" class="btn" onclick="turYakindaKapat()">${escapeHtml(t("Kapat"))}</button></div>`;
+  p.style.display = "flex";
+}
+function turYakindaKapat() {
+  const p = document.getElementById("tur-yakinda-perde");
+  if (p) { p.style.display = "none"; p.innerHTML = ""; }
 }
 function renderDunyaTuru() {
   const k = turKaydi();
@@ -265,21 +455,31 @@ function renderDunyaTuru() {
     const durum = turDurumu(u, k), resim = ulkeKucukResmi(u);
     html += `<button class="tur-kart ${durum}${u.sira === _turSecili ? " secili" : ""}" data-sira="${u.sira}" onclick="turUlkeSec(${u.sira})"` +
       `${durum === "kilitli" ? ' aria-disabled="true"' : ""}><span class="tur-sira">${u.sira}</span>` +
-      (resim ? `<img class="tur-resim" src="${resim}" alt="">` : `<span class="tur-resim bos" aria-hidden="true"></span>`) +
-      `<bdi class="tur-ad">${escapeHtml(u.ad)}</bdi><span class="tur-durum">${TUR_DURUM_SIMGE[durum]}</span></button>`;
+      (resim ? `<img class="tur-resim" src="${resim}" alt="">`
+        : `<span class="tur-resim bos" aria-hidden="true"${ulkeKucukBekliyor(u) ? ` data-kucuk="${u.kod}"` : ""}></span>`) +
+      `<bdi class="tur-ad">${escapeHtml(u.ad)}</bdi><span class="tur-durum">${turDurumSimgeHTML(durum)}</span></button>`;
   }
+  html += turYakindaKartHtml();
   document.getElementById("tur-liste").innerHTML = html;
+  turYakindaBannerCiz();
 }
 function turSekmesi(ad) {
-  const pasaport = ad === "pasaport";
-  document.querySelectorAll("#screen-dunya-turu .lb-tab").forEach((b) => b.classList.toggle("active", b.dataset.sekme === (pasaport ? "pasaport" : "rota")));
-  document.getElementById("tur-liste").style.display = pasaport ? "none" : "";
+  if (ad !== "pasaport" && ad !== "defter") ad = "rota";
+  const pasaport = ad === "pasaport", defter = ad === "defter";
+  document.querySelectorAll("#screen-dunya-turu .lb-tab").forEach((b) => b.classList.toggle("active", b.dataset.sekme === ad));
+  document.getElementById("tur-liste").style.display = ad === "rota" ? "" : "none";
   const pp = document.getElementById("tur-pasaport");
   pp.style.display = pasaport ? "" : "none";
+  const df = document.getElementById("tur-defter");
+  if (df) df.style.display = defter ? "" : "none";
+  turYakindaBannerCiz();
+  if (defter && typeof hikayeDefterCiz === "function") hikayeDefterCiz();
+  if (defter && df && typeof akiListeGiris === "function") akiListeGiris(df, ".defter-yuva");
   if (pasaport) {
     const k = turKaydi();
+    const cerceve = turGorselSrc("tur-damga");
     pp.innerHTML = ULKELER.map((u) => (k.damgalar[u.kod]
-      ? `<div class="damga">${damgaSvg(u)}</div>`
+      ? `<div class="damga${cerceve ? " cerceveli" : ""}"${cerceve ? ` style="background-image:url('${cerceve}')"` : ""}>${damgaSvg(u)}</div>`
       : `<div class="damga bos"><span>${u.sira}</span></div>`)).join("");
     damgaYazilariniSigdir(pp);
   }
@@ -293,11 +493,12 @@ function turUlkeSec(n) {
     return;
   }
   _turSecili = u.sira;
+  if (window.gorselUlkeHazirla) window.gorselUlkeHazirla(u.kod); // TAK1: seçilen ülkenin resimleri şimdiden yüklenir
   document.querySelectorAll("#tur-liste .tur-kart").forEach((el) => el.classList.toggle("secili", +el.dataset.sira === _turSecili));
 }
-function dunyaTuruBaslat() {
+function dunyaTuruBaslat(parcali) { // TAK4: "▶ Başla" düğmesi parcali=true (eşzamanlı yükleme telefonda ~1 sn donduruyordu)
   const k = turKaydi();
-  startGame({ tur: true, ulke: turDurumu(ulkeSirada(_turSecili), k) === "kilitli" ? k.acik : _turSecili });
+  (parcali ? startGameParcali : startGame)({ tur: true, ulke: turDurumu(ulkeSirada(_turSecili), k) === "kilitli" ? k.acik : _turSecili });
 }
 
 // ---------- Çevrimiçi Dünya Turu odası (spec §6) ----------
@@ -361,13 +562,13 @@ function turDurumGeldi(st) {
   if (ilk) game.turBaslangic = lvl;
   const muzikSecenegi = ortadan ? { giris: false } : undefined;
   if (lvl === game.level) {
-    if (ortadan) { showToast(bolumBildirimi()); turMuzigiBaslat(ulkeSirada(lvl).kod, muzikSecenegi); }
+    if (ortadan) { showToast(bolumBildirimi()); turMuzigiBaslat(ulkeSirada(lvl).kod, muzikSecenegi); if (typeof hikayeBolumBasladi === "function") hikayeBolumBasladi(); }
     else if (!ilk && st.lt && !game.levelTransitioning) istemciGecisi(ulkeSirada(lvl)); // kurucu ülkeyi bitirdi (lt 0 → 1)
     return true;
   }
   const yeni = ulkeSirada(lvl);
   game._turGeciste = false; game._turSonraki = null; game._turJeton = null; // istemcinin geçişi burada biter
-  clientApplyLevel(lvl);
+  if (typeof clientApplyLevelParcali === "function") clientApplyLevelParcali(lvl); else clientApplyLevel(lvl); // OYN1: karelere bölünmüş
   if (muzik.kod !== yeni.kod) turMuzigiBaslat(yeni.kod, muzikSecenegi); // uçakla başlamış müzik yeniden başlamaz
   // Geçiş görülmediyse (ortadan katılma, kaybolan durum) damga bölüm değişince basılır
   if (!ilk && lvl === onceki + 1 && game._turDamgali !== ulkeSirada(onceki).kod) istemciDamgasi(ulkeSirada(onceki), lvl);
@@ -380,17 +581,18 @@ function istemciGecisi(u) {
   game._turGeciste = true;
   game._turSonraki = null;
   const jeton = (game._turJeton = {});
-  istemciDamgasi(u);
+  const kartli = istemciDamgasi(u);
   turMuzigiSondur();
-  turSonra(TUR_BEKLE_MS, jeton, () => { if (u.sira < ULKE_SAYISI) ucakGecisi(u, ulkeSirada(u.sira + 1)); });
+  turSonra(kartli ? TUR_KART_MS : TUR_BEKLE_MS, jeton, () => { if (u.sira < ULKE_SAYISI) ucakGecisi(u, ulkeSirada(u.sira + 1)); });
 }
 // İstemcinin damgası: kayıt, bildirim ve damga perdesi; perde kapanınca yeni ülkenin tanıtım satırı yeniden görünür
 function istemciDamgasi(u, yeniBolum) {
   game._turDamgali = u.kod;
-  const { yeni } = damgaBas(u.kod);
-  showToast(t("🛂 {ulke} damgası!", { ulke: u.ad }) + (yeni ? ` +${TUR_DAMGA_ELMAS} 💎` : ""));
-  damgaGoster(u);
-  if (yeniBolum) setTimeout(() => { if (game.running && game.level === yeniBolum) showToast(bolumBildirimi()); }, TUR_DAMGA_MS);
+  const { yeni, odul } = damgaBas(u.kod);
+  showToast(t("🛂 {ulke} damgası!", { ulke: u.ad }) + (yeni ? turOdulYazi(odul) : "")); // TOD1
+  const kartli = damgaGoster(u);
+  if (yeniBolum) setTimeout(() => { if (game.running && game.level === yeniBolum) showToast(bolumBildirimi()); }, kartli ? TUR_KART_MS : TUR_DAMGA_MS);
+  return kartli;
 }
 
 // ====== REKLAMLA DEVAM (3.15.0) ======
@@ -407,6 +609,7 @@ function turDevamTeklifi() {
   if (!game.dunyaTuru || online.mode || game.turBitti || !(game.turDevamKalan > 0) || !reklamDevamHazir()) return false;
   game.devamBekliyor = true;
   game.paused = true;
+  game._duraklamaBas = performance.now(); // "reklam izle, devam" ekranında sayaçlar işlemesin
   game.inputDir.x = 0; game.inputDir.y = 0;
   muzikDuraklat(true);
   turDevamEkrani();
@@ -434,6 +637,7 @@ function turDevamIzle() {
 function turDevamSonucu(kazandi) {
   if (!game.devamBekliyor || !game.running) return;
   if (!kazandi) { turDevamEkrani(); return; } // yarıda kapandı ya da gösterilemedi: pencere yeniden, karar oyuncunun
+  if (game._duraklamaBas) { oyunSaatiniKaydir(performance.now() - game._duraklamaBas); game._duraklamaBas = 0; }
   turDevamKapat();
   game.turDevamKalan--;
   game.player.hp = game.player.maxHp;
@@ -448,6 +652,7 @@ function turDevamSonucu(kazandi) {
 
 function turDevamVazgec() {
   if (!game.devamBekliyor) return;
+  game._duraklamaBas = 0;
   turDevamKapat();
   game.paused = false;
   muzikDuraklat(false);
@@ -464,6 +669,7 @@ function turDirilTeklifi() {
   btn.style.display = uygun ? "" : "none";
   if (!uygun) return;
   btn.textContent = t("🎬 Reklam izle, diril ({n}/{toplam})", { n: game.turDevamKalan, toplam: TUR_DEVAM_HAKKI });
+  delete btn.dataset.uiSimgeUygulandi; if (typeof menuSimgeleriniUygula === "function") menuSimgeleriniUygula(); // 🎬 → ui-reklam simgesi
   btn.disabled = !reklamDevamHazir() || !!reklam.devamSonucu;
 }
 

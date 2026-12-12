@@ -69,7 +69,7 @@ test('görseller: her dil, sahne ve boyut için JPEG, doğru ölçü, 5120 KB al
     assert.ok(b.length <= 5120 * 1024, f);
     sayi++;
   }
-  assert.equal(sayi, 6 * 3 * 3);
+  assert.equal(sayi, 6 * SAHNELER.length * 3); // MGZ2: 4 sahne (afiş + 3 oyun içi)
   // Oranlar Uygulama kampanyasının üç oranı: 1,91:1, 1:1, 4:5
   assert.deepEqual(Object.values(BOYUTLAR).map(({ w, h }) => Math.round((w / h) * 100) / 100), [1.91, 1, 0.8]);
 });

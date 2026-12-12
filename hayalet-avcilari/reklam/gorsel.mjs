@@ -20,7 +20,8 @@ export const BOYUTLAR = {
   kare: { w: 1200, h: 1200, oyun: { w: 600, h: 490, olcek: 2 } },
   dikey: { w: 1200, h: 1500, oyun: { w: 600, h: 620, olcek: 2 } },
 };
-export const SAHNELER = ['oyun', 'boss', 'tur'];
+// MGZ2 (3.28.1): 'afis' oyun içi çekim değil, Codex'in (ChatGPT) çizdiği ana resim (magaza/kaynak/tanitim-afis.png; avcı Kinkin, boss, hayaletler)
+export const SAHNELER = ['afis', 'oyun', 'boss', 'tur'];
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const secim = process.argv.slice(2).length ? process.argv.slice(2) : DILLER;
@@ -35,18 +36,28 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }).listen(0);
   const adres = `http://127.0.0.1:${sunucu.address().port}/index.html`;
   const ikon = 'data:image/png;base64,' + fs.readFileSync(path.join(WWW, 'icon-1024.png')).toString('base64');
-  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
+  // 3.28.1: avcılar yalnız 3D (Meshy, uc-avci.js): WebGL için SwiftShader
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
   // Sahne çekimi (araclar/magaza-gorsel.mjs'deki yöntem): engellerin en çok göründüğü boş yere oyuncu konur, hasar ve
   // güçlendirme kapalı. Göstergeler, joystick, çanta, bildirim ve Bot gizlenir: görüntüde yalnız oyun dünyası kalır.
+  const afis = 'data:image/png;base64,' + fs.readFileSync(path.join(KOK, 'magaza', 'kaynak', 'tanitim-afis.png')).toString('base64');
   async function cek(boyut, sahne) {
+    if (sahne === 'afis') return afis;
     const o = BOYUTLAR[boyut].oyun;
     const p = await b.newPage({ viewport: { width: o.w, height: o.h }, deviceScaleFactor: o.olcek });
-    await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); });
+    await p.addInitScript(() => { window.GORSEL_HEPSI = true; localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); });
     await p.route(/gstatic\.com|googleapis|firebase/, (r) => r.abort());
     await p.goto(adres, { waitUntil: 'load' });
-    await p.addStyleTag({ content: '.hud,.pause-btn,#joystick,#inv-btn,#inv-panel,#weapon-bar,#power-bar,#bekleme,#btn-tur-diril,#toast{display:none!important}' });
+    await p.addStyleTag({ content: '.hud,.pause-btn,#joystick,#inv-btn,#inv-panel,#weapon-bar,#power-bar,#bekleme,#btn-tur-diril,#toast,#bnr-serit{display:none!important}' });
     await p.waitForTimeout(800);
+    // 3.28.1: bütün görseller ve 3D avcı hazır olmadan çekilmez (araclar/magaza-gorsel.mjs ile aynı bekleme)
+    await p.waitForFunction(() => {
+      const n = Object.keys(GORSEL).length, top = Object.keys(GORSEL_LISTESI).length, s = window.__gsay || (window.__gsay = { n: -1, t: 0 });
+      if (n !== s.n) { s.n = n; s.t = performance.now(); }
+      return n >= top || (n >= top * 0.98 && performance.now() - s.t > 3000);
+    }, null, { timeout: 300000, polling: 500 });
+    await p.waitForFunction(() => window.UcAvci && window.UcAvci.hazir, null, { timeout: 30000 });
     await p.evaluate(() => {
       save.playerName = 'Kiki'; save.highestLevel = 7; persistSave();
       try { localStorage.setItem(VERSION_KEY, APP_VERSION); } catch (_) {}
@@ -75,13 +86,26 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       // Hayaletler yaklaşsın, oyuncu ateş etmesin (menzil 1); çekimden hemen önce ateş açılır
       await p.evaluate(() => { game.player.range = 1; setTimeout(() => { game.player.range = 260; }, 4600); });
       await p.waitForTimeout(5400);
-      // Oyuncunun üstüne binmiş hayalet kareyi bozar
-      await p.evaluate(() => { game.ghosts = game.ghosts.filter((g) => Math.hypot(g.x - game.player.x, g.y - game.player.y) > 90); });
+      // Oyuncunun üstüne binmiş hayalet kareyi bozar; karede en az 4 hayalet olsun (yolculukta yuvadan doğanlar kareye girmeyebilir)
+      await p.evaluate(() => {
+        const P = game.player;
+        game.ghosts = game.ghosts.filter((g) => Math.hypot(g.x - P.x, g.y - P.y) > 90);
+        const icerde = () => game.ghosts.filter((g) => Math.abs(g.x - P.x) < game.W / 2 - 40 && Math.abs(g.y - P.y) < game.H / 2 - 40).length;
+        const yerler = [[0.3, -0.3], [0.36, 0.12], [-0.32, -0.22], [0.12, 0.34], [-0.25, 0.3]];
+        for (let i = 0; i < yerler.length && icerde() < 4; i++) {
+          const n = game.ghosts.length; spawnGhost(); const g = game.ghosts[n]; if (!g) break;
+          Object.assign(g, { x: P.x + yerler[i][0] * game.W, y: P.y + yerler[i][1] * game.H, cikis: 0 });
+        }
+      });
+      await p.waitForTimeout(600);
       await p.waitForTimeout(150);
     } else {
       await p.waitForTimeout(4000);
       await p.evaluate(() => { game.bossSpawnTimer = 0.05; });
-      await p.waitForTimeout(3500);
+      await p.waitForTimeout(1500);
+      // yolculuk haritasında boss zamanlayıcısı işlemez (magaza-gorsel.mjs): boss yoksa doğrudan çağrılır
+      await p.evaluate(() => { if (!game.ghosts.some((g) => g.isBoss) && typeof spawnBoss === 'function') spawnBoss(); });
+      await p.waitForTimeout(2500);
       await p.evaluate((tur) => {
         game.player.invuln = 0;
         // Boss oyuncunun sağında, çerçevenin içinde durur; çekim sürerken yürümez ve ateş etmez. Dünya Turu'nda boss ve
@@ -91,7 +115,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         // boss geri itildiği için her karede yerine konur
         const aday = [[150, -30], [150, 40], [-150, -30], [-150, 40], [110, -120], [-110, -120], [110, 120], [-110, 120]]
           .find(([dx, dy]) => !collidesWalls(P.x + dx, P.y + dy, 60) && Math.abs(dx) + 60 < game.W / 2 && Math.abs(dy) + 70 < game.H / 2) || [150, -30];
-        const yer = () => { if (bs) { bs.x = P.x + aday[0]; bs.y = P.y + aday[1]; bs.speed = 0; bs.nextShot = performance.now() + 1e9; requestAnimationFrame(yer); } };
+        const yer = () => { if (bs) { bs.x = P.x + aday[0]; bs.y = P.y + aday[1]; bs.speed = 0; bs.nextShot = performance.now() + 1e9; bs._suzul = null; requestAnimationFrame(yer); } };
+        P.range = 1; // 3.28.1: ateş kesik, vuruş parlaması (soluk boss) olmasın
         yer();
         // Mor Şato'da en çok üç minik hayalet kalır: oyuncuya ve bossa binmeyen, çerçevenin içinde duranlar
         const icerde = (g) => Math.abs(g.x - P.x) < game.W / 2 - 50 && Math.abs(g.y - P.y) < game.H / 2 - 50;
@@ -99,7 +124,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         const kalan = tur ? [] : game.ghosts.filter((g) => !g.isBoss && icerde(g) && serbest(g)).slice(0, 3);
         game.ghosts = game.ghosts.filter((g) => g.isBoss || kalan.includes(g));
       }, sahne === 'tur');
-      await p.waitForTimeout(250);
+      await p.waitForTimeout(700);
     }
     const png = await p.screenshot();
     await p.close();
@@ -112,6 +137,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const m = METIN[dil], rtl = dil === 'ar', yon = rtl ? 'rtl' : 'ltr';
     const uzun = m.ad.length > 14 && dil === 'es';
     const ust = boyut === 'yatay' ? 0 : boyut === 'kare' ? 220 : 260;
+    if (sahne === 'afis') {
+      // Afiş: resim bütün alanı kaplar; yatayda yazı sol üstte gökyüzünde, kare ve dikeyde üst bantta. Resim 1536×1024 (avcı ortada, boss sağda)
+      const yatay = boyut === 'yatay';
+      return `<!doctype html><html dir="${yon}" lang="${dil}"><head><meta charset="utf-8"><style>
+        html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;background:#1a0b2e}
+        .resim{position:absolute;left:0;right:0;bottom:0;top:${yatay ? 0 : ust}px;background:url(${resim}) ${yatay ? '50% 30%' : '58% 40%'}/cover no-repeat}
+        h1{margin:0;font-weight:900;line-height:1.05;text-shadow:0 5px 0 #3b0764,0 0 24px rgba(30,10,60,.9),0 8px 24px rgba(0,0,0,.6)}
+        p{margin:0;font-weight:800;color:#fde047;text-shadow:0 3px 0 #3b0764,0 0 14px rgba(30,10,60,.95)}
+        .ikon{border-radius:22%;box-shadow:0 12px 34px rgba(0,0,0,.55);flex:none}
+        .sol{position:absolute;top:44px;left:44px;width:430px;display:flex;flex-direction:column;gap:14px;text-align:${rtl ? 'right' : 'left'};align-items:${rtl ? 'flex-end' : 'flex-start'}}
+        .sol .ikon{width:110px;height:110px}.sol h1{font-size:${uzun ? 50 : 60}px}.sol p{font-size:30px}
+        .ust{position:absolute;top:0;left:0;right:0;height:${ust}px;display:flex;align-items:center;gap:34px;padding:0 54px;box-sizing:border-box;background:linear-gradient(#2a1150,#1a0b2e);border-bottom:6px solid #fde047}
+        .ust .ikon{width:${ust - 70}px;height:${ust - 70}px}.ust h1{font-size:${uzun ? 62 : 76}px}.ust p{font-size:40px;margin-top:10px}
+        </style></head><body><div class="resim"></div>${yatay
+          ? `<div class="sol"><img class="ikon" src="${ikon}"><h1>${m.ad}</h1><p>${m.sahne[sahne]}</p></div>`
+          : `<div class="ust"><img class="ikon" src="${ikon}"><div><h1>${m.ad}</h1><p>${m.sahne[sahne]}</p></div></div>`}</body></html>`;
+    }
     const govde = boyut === 'yatay'
       ? `<div class="sol"><img class="ikon" src="${ikon}"><h1>${m.ad}</h1><p>${m.sahne[sahne]}</p></div><div class="oyun" style="${rtl ? 'left' : 'right'}:0"></div>`
       : `<div class="ust"><img class="ikon" src="${ikon}"><div><h1>${m.ad}</h1><p>${m.sahne[sahne]}</p></div></div><div class="oyun"></div>`;

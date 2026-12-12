@@ -590,8 +590,8 @@ async function arkadasEylemi(eylem, uid, dugme) {
   const adEl = satir && satir.querySelector(".arkadas-ad");
   const ad = (adEl && adEl.textContent) || "?";
   if (eylem === "menu") { _acikSatir = _acikSatir === uid ? null : uid; renderFriends(); return; }
-  if (eylem === "cikar" && !confirm(t("{ad} arkadaşlarından çıkarılsın mı?", { ad }))) return;
-  if (eylem === "engelle" && !confirm(t("{ad} engellensin mi? İstek ve davet gönderemez.", { ad }))) return;
+  if (eylem === "cikar" && !await oyunOnay(t("{ad} arkadaşlarından çıkarılsın mı?", { ad }))) return;
+  if (eylem === "engelle" && !await oyunOnay(t("{ad} engellensin mi? İstek ve davet gönderemez.", { ad }))) return;
   dugme.disabled = true;
   let tamam = false;
   if (eylem === "kabul") {
@@ -674,7 +674,7 @@ function arkadasKodunuKopyala() {
 }
 
 async function koduYenileOnayla() {
-  if (!sosyal.kod || !confirm(t("Yeni kod alınsın mı? Eski kod artık çalışmaz."))) return;
+  if (!sosyal.kod || !await oyunOnay(t("Yeni kod alınsın mı? Eski kod artık çalışmaz."))) return;
   if (!(await koduYenile())) showToast(sonucMesaji("hata"));
   renderFriends();
 }
@@ -808,6 +808,8 @@ function oyunEkraniniKapat() {
   game.running = false;
   game.menude = false;
   game.paused = false;
+  game._duraklamaBas = 0; // DNT-A-8: bayat duraklama süresi sonraki öne gelişte sayaçları kaydırmasın
+  if (typeof turDevamKapat === "function") turDevamKapat(); // DNT-A-8: reklamla devam penceresi açık kalıp oyunu ikinci kez bitirmesin
   for (const id of ["screen-pause", "screen-gameover", "screen-davet"]) {
     const e = document.getElementById(id);
     if (e) e.classList.remove("active");
@@ -815,6 +817,8 @@ function oyunEkraniniKapat() {
   const wb = document.getElementById("weapon-bar");
   if (wb) wb.innerHTML = "";
   if (typeof hostBeklemeGostergesi === "function") hostBeklemeGostergesi(0);
+  if (typeof turPerdeleriniKapat === "function") turPerdeleriniKapat();
+  if (typeof turMuzigiSondur === "function") turMuzigiSondur();
 }
 
 // Katıl: davet silinir; tek kişilik oyun sürüyorsa onayla biter (kazançlar kasaya, reklam yok); başka odadaysa
@@ -828,12 +832,12 @@ async function davetiKabulEt() {
     davetSeridiniGuncelle();
     let kapandi = false;
     if (game.running && !online.mode) {
-      if (!confirm(t("Oyunun biter, kazandıkların kasana eklenir. Arkadaşının odasına geçilsin mi?"))) return;
+      if (!await oyunOnay(t("Oyunun biter, kazandıkların kasana eklenir. Arkadaşının odasına geçilsin mi?"))) return;
       oyunSonu(false, false, true);
       oyunEkraniniKapat();
       kapandi = true;
     } else if (online.roomId) {
-      if (!confirm(t("Bu odadan ayrılıp arkadaşının odasına geçilsin mi?"))) return;
+      if (!await oyunOnay(t("Bu odadan ayrılıp arkadaşının odasına geçilsin mi?"))) return;
       await odadanCik();
       oyunEkraniniKapat();
       kapandi = true;

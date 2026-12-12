@@ -31,7 +31,7 @@ try {
       const p = await b.newPage({ viewport: { width: genislik, height: 780 }, deviceScaleFactor: 1 });
       const hatalar = [];
       p.on('pageerror', (e) => hatalar.push(e.message));
-      await p.addInitScript((d) => { localStorage.setItem('hayaletAvcilariDil', d); }, dil);
+      await p.addInitScript((d) => { localStorage.setItem('hayaletAvcilariDil', d); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); }, dil);
       await p.route(/gstatic\.com|googleapis|firebase/, (r) => r.abort());
       await p.goto(adres, { waitUntil: 'load' });
       await p.waitForTimeout(300);
@@ -146,8 +146,14 @@ try {
       for (const [ad, ac] of Object.entries(ekranlar)) {
         await p.evaluate(`(${ac.toString()})()`);
         await p.waitForTimeout(ad === 'oyun' ? 2500 : ad === 'oyun_takim' ? 600 : 200);
-        const r = await p.evaluate(() => {
-          const gorunur = [...document.querySelectorAll('.screen.active, #toast, .toast, #davet-seridi, .tur-perde.active')].map((e) => e.innerText).join('\n');
+        const r = await p.evaluate(async () => {
+          // FIX5: damga kutusu 0,35 sn'lik "basma" animasyonuyla (tur-damga-bas: scale 1,9 → 1, başta saydam) açılır. Sabit
+          // 200 ms beklemeden sonra ölçüm yüklü makinede animasyonun ortasına düşüyor, kutu ekrandan geniş görünüyordu
+          // (ölçüm: 340 px'te 0-120 ms −42..382, yerleşince 60..280; scrollWidth hep clientWidth). Yerleşmiş hâli ölçülür.
+          await Promise.all(document.getAnimations().filter((a) => a.animationName === 'tur-damga-bas').map((a) => a.finished.catch(() => {})));
+          let gorunur = [...document.querySelectorAll('.screen.active, #toast, .toast, #davet-seridi, .tur-perde.active, #karakter-soz')].map((e) => e.innerText).join('\n');
+          // NARA2: şeritteki söz bilerek avcının kendi dilindedir; yalnız .ks-soz çıkarılır, .ks-anlam satırı denetlenir
+          for (const s of document.querySelectorAll('#karakter-soz .ks-soz')) { const y = s.innerText; if (y) gorunur = gorunur.split(y).join(''); }
           let tasan = document.documentElement.scrollWidth > window.innerWidth + 1;
           // Kaydırılan liste içinde ve sabit konumlu öğelerde taşma sayfayı genişletmez: öğenin kendisi ölçülür
           for (const el of document.querySelectorAll('#tur-liste, .tur-kart, #tur-pasaport, .toast.show, .tur-perde.active .tur-perde-kutu')) {

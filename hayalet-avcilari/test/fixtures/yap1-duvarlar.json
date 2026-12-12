@@ -1,0 +1,254 @@
+{
+ "bolum-1": {
+  "ozet": "5eed49b5001e21385e20",
+  "duvar": 67
+ },
+ "bolum-2": {
+  "ozet": "8d1772e1e557b34c3fa0",
+  "duvar": 74
+ },
+ "bolum-3": {
+  "ozet": "67c5221cbb81340f3abf",
+  "duvar": 70
+ },
+ "bolum-4": {
+  "ozet": "71c1807a6dbe9524728a",
+  "duvar": 72
+ },
+ "bolum-5": {
+  "ozet": "30eefbe708ecbecd0ef5",
+  "duvar": 67
+ },
+ "bolum-6": {
+  "ozet": "e8c7c2afdb02967da14e",
+  "duvar": 74
+ },
+ "bolum-7": {
+  "ozet": "85517a44c3082653d462",
+  "duvar": 76
+ },
+ "bolum-8": {
+  "ozet": "dc47968925282166f00b",
+  "duvar": 72
+ },
+ "bolum-9": {
+  "ozet": "dc3e3a5288f16176917c",
+  "duvar": 71
+ },
+ "bolum-10": {
+  "ozet": "d2f03410b6d9da7c2a2e",
+  "duvar": 71
+ },
+ "bolum-11": {
+  "ozet": "6fac75bfd18bf047a380",
+  "duvar": 72
+ },
+ "bolum-12": {
+  "ozet": "049913f3e03fb39df01c",
+  "duvar": 77
+ },
+ "ulke-TR": {
+  "ozet": "a3e86cee30590f970de4",
+  "duvar": 71
+ },
+ "ulke-UA": {
+  "ozet": "307e5a31f00451195470",
+  "duvar": 72
+ },
+ "ulke-PL": {
+  "ozet": "797a7dcc7977f0833a13",
+  "duvar": 75
+ },
+ "ulke-DE": {
+  "ozet": "e65192b2b0d15d1ddf5d",
+  "duvar": 74
+ },
+ "ulke-GB": {
+  "ozet": "0e77642d929ef0b0359b",
+  "duvar": 80
+ },
+ "ulke-FR": {
+  "ozet": "037981e5e02bf67be949",
+  "duvar": 72
+ },
+ "ulke-IT": {
+  "ozet": "5f3f23f6030ec7180c04",
+  "duvar": 75
+ },
+ "ulke-ES": {
+  "ozet": "d4765c1e63e883d29a33",
+  "duvar": 69
+ },
+ "ulke-MA": {
+  "ozet": "3bc2fbe217c6545954a9",
+  "duvar": 73
+ },
+ "ulke-DZ": {
+  "ozet": "ab61d0c372cad12b536e",
+  "duvar": 70
+ },
+ "ulke-CI": {
+  "ozet": "a65ea53cc0d5606fe06f",
+  "duvar": 71
+ },
+ "ulke-GH": {
+  "ozet": "cd3422970648b727780b",
+  "duvar": 70
+ },
+ "ulke-NG": {
+  "ozet": "a3cf52efb5baa722d297",
+  "duvar": 72
+ },
+ "ulke-CD": {
+  "ozet": "dc84786205d2b89e22af",
+  "duvar": 74
+ },
+ "ulke-AO": {
+  "ozet": "e6ce0b9363695fff1ad3",
+  "duvar": 70
+ },
+ "ulke-ZA": {
+  "ozet": "eb94438510d6c19056c7",
+  "duvar": 75
+ },
+ "ulke-MZ": {
+  "ozet": "c5d29cdd899d069a6e39",
+  "duvar": 72
+ },
+ "ulke-MG": {
+  "ozet": "5070187e2677efb2f39a",
+  "duvar": 74
+ },
+ "ulke-TZ": {
+  "ozet": "9b365cda2ef5d0c2ff89",
+  "duvar": 76
+ },
+ "ulke-UG": {
+  "ozet": "ede78afbc985806a37a0",
+  "duvar": 74
+ },
+ "ulke-KE": {
+  "ozet": "a69a1d64991b50302b74",
+  "duvar": 72
+ },
+ "ulke-ET": {
+  "ozet": "2c78b9d70203acf6372a",
+  "duvar": 75
+ },
+ "ulke-SD": {
+  "ozet": "751c1fc616ddfeeae065",
+  "duvar": 76
+ },
+ "ulke-EG": {
+  "ozet": "a033962bd603f97e5a82",
+  "duvar": 69
+ },
+ "ulke-YE": {
+  "ozet": "0de582b65cabbceedd90",
+  "duvar": 69
+ },
+ "ulke-SA": {
+  "ozet": "cc5e4af114103bacd07b",
+  "duvar": 76
+ },
+ "ulke-PS": {
+  "ozet": "5fbbf5db4d79209c751c",
+  "duvar": 72
+ },
+ "ulke-IQ": {
+  "ozet": "a58237d79537fd594964",
+  "duvar": 71
+ },
+ "ulke-IR": {
+  "ozet": "d23d0556f77c61fe5cf6",
+  "duvar": 76
+ },
+ "ulke-UZ": {
+  "ozet": "585ab776ccbc90db193e",
+  "duvar": 73
+ },
+ "ulke-AF": {
+  "ozet": "b1a5aae5017ed60b8c72",
+  "duvar": 70
+ },
+ "ulke-PK": {
+  "ozet": "88ea6d25665218dd4034",
+  "duvar": 78
+ },
+ "ulke-IN": {
+  "ozet": "7e70cb8a3c85d7d0dfb3",
+  "duvar": 69
+ },
+ "ulke-BD": {
+  "ozet": "59eedb72f1a4f99e7997",
+  "duvar": 72
+ },
+ "ulke-MM": {
+  "ozet": "132511427399dcea6274",
+  "duvar": 72
+ },
+ "ulke-TH": {
+  "ozet": "4842d3769f26863bd29b",
+  "duvar": 71
+ },
+ "ulke-MY": {
+  "ozet": "81d4b06a308e5a6db3b0",
+  "duvar": 73
+ },
+ "ulke-ID": {
+  "ozet": "700863545be4981b9cf8",
+  "duvar": 70
+ },
+ "ulke-PH": {
+  "ozet": "ccad3dd1be827d480082",
+  "duvar": 73
+ },
+ "ulke-VN": {
+  "ozet": "4614b24a2430cf49d1d9",
+  "duvar": 73
+ },
+ "ulke-CN": {
+  "ozet": "3a0d86d14bb7b0b50535",
+  "duvar": 69
+ },
+ "ulke-KR": {
+  "ozet": "49eb244dddde476b04b6",
+  "duvar": 71
+ },
+ "ulke-JP": {
+  "ozet": "1683489ac8b747f120ce",
+  "duvar": 71
+ },
+ "ulke-RU": {
+  "ozet": "27a7c61effb71ff542e6",
+  "duvar": 75
+ },
+ "ulke-CA": {
+  "ozet": "13f5392dc3e832c50a11",
+  "duvar": 71
+ },
+ "ulke-US": {
+  "ozet": "41ffd43fbf019c1b080f",
+  "duvar": 70
+ },
+ "ulke-MX": {
+  "ozet": "c304f29a97074155977f",
+  "duvar": 76
+ },
+ "ulke-CO": {
+  "ozet": "37bb1c27e2265a7c57f1",
+  "duvar": 71
+ },
+ "ulke-PE": {
+  "ozet": "d1c79610f7636822c526",
+  "duvar": 74
+ },
+ "ulke-BR": {
+  "ozet": "0ff0acfcf499814f2d97",
+  "duvar": 73
+ },
+ "ulke-AR": {
+  "ozet": "193fd2414e638da040bd",
+  "duvar": 70
+ }
+}

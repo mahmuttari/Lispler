@@ -19,6 +19,7 @@
         "level":      { ".write": "auth != null && data.parent().child('hostUid').val() === auth.uid",
                         ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000" },
         "tur":        { ".validate": "newData.isBoolean()" },
+        "yj":         { ".validate": "newData.isNumber()" },
         "status":     { ".write": "auth != null && data.parent().child('hostUid').val() === auth.uid",
                         ".validate": "newData.val() === 'lobby' || newData.val() === 'playing'" },
         "maxPlayers": { ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 6" },
@@ -29,13 +30,14 @@
         "players": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
-            ".validate": "$uid.length >= 3 && $uid.length <= 40 && $uid.matches(/^[A-Za-z0-9_]+$/)",
+            ".validate": "$uid.length >= 3 && $uid.length <= 40 && $uid.matches(/^[A-Za-z0-9_]+$/) && (data.exists() || !data.parent().parent().child('yj').exists() || (newData.child('sv').isNumber() && (newData.child('sv').val() >= 5 || (data.parent().parent().child('yj').val() < 4 && newData.child('sv').val() >= 4) || (data.parent().parent().child('yj').val() < 3 && newData.child('sv').val() >= 3) || (data.parent().parent().child('yj').val() < 2 && newData.child('sv').val() >= 2))))",
             "name":       { ".validate": "newData.isString() && newData.val().length <= 50" },
             "charKey":    { ".validate": "newData.isString() && newData.val().length <= 30" },
             "costumeIdx": { ".validate": "newData.isNumber()" },
             "ready":      { ".validate": "newData.isBoolean()" },
             "joinedAt":   { ".validate": "newData.isNumber()" },
             "lastSeen":   { ".validate": "newData.isNumber()" },
+            "sv":         { ".validate": "newData.isNumber()" },
             "x":          { ".validate": "newData.isNumber()" },
             "y":          { ".validate": "newData.isNumber()" },
             "facing":     { ".validate": "newData.isNumber()" },
@@ -51,6 +53,10 @@
             "py":         { ".validate": "newData.isNumber()" },
             "gz":         { ".validate": "newData.isNumber()" },
             "tm":         { ".validate": "newData.isString() && newData.val().length <= 200" },
+            "gc":         { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255" },
+            "gn":         { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "tt":         { ".validate": "newData.isString() && newData.val().length <= 120" },
+            "nr":         { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 64000" },
             "$other":     { ".validate": false }
           }
         },
@@ -68,7 +74,27 @@
               "isBoss":    { ".validate": "newData.isNumber()" },
               "isShooter": { ".validate": "newData.isNumber()" },
               "frozen":    { ".validate": "newData.isNumber()" },
+              "el":        { ".validate": "newData.isNumber()" },
+              "ef":        { ".validate": "newData.isNumber()" },
+              "ex":        { ".validate": "newData.isNumber()" },
+              "ey":        { ".validate": "newData.isNumber()" },
+              "bk":        { ".validate": "newData.isNumber()" },
+              "ba":        { ".validate": "newData.isNumber()" },
               "$other":    { ".validate": false }
+            }
+          },
+          "bs": {
+            "$i": {
+              "k":      { ".validate": "newData.isNumber()" },
+              "i":      { ".validate": "newData.isNumber()" },
+              "x":      { ".validate": "newData.isNumber()" },
+              "y":      { ".validate": "newData.isNumber()" },
+              "a":      { ".validate": "newData.isNumber()" },
+              "b":      { ".validate": "newData.isNumber()" },
+              "t":      { ".validate": "newData.isNumber()" },
+              "d":      { ".validate": "newData.isNumber()" },
+              "c":      { ".validate": "newData.isNumber()" },
+              "$other": { ".validate": false }
             }
           },
           "p": {
@@ -97,6 +123,18 @@
           "bd":     { ".validate": "newData.isNumber()" },
           "bt":     { ".validate": "newData.isNumber()" },
           "lt":     { ".validate": "newData.isNumber()" },
+          "kp":     { ".validate": "newData.isNumber()" },
+          "bz":     { ".validate": "newData.isNumber()" },
+          "ab":     { ".validate": "newData.isNumber()" },
+          "aw":     { ".validate": "newData.isNumber()" },
+          "sd":     { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255" },
+          "ald": {
+            "$i": {
+              "0":      { ".validate": "newData.isNumber()" },
+              "1":      { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "$other": { ".validate": false }
+            }
+          },
           "$other": { ".validate": false }
         },
 
@@ -113,8 +151,20 @@
             "dmg":      { ".validate": "newData.isNumber()" },
             "gi":       { ".validate": "newData.isNumber()" },
             "pi":       { ".validate": "newData.isNumber()" },
-            "duration": { ".validate": "newData.isNumber()" },
+            "duration": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
             "$other":   { ".validate": false }
+          }
+        },
+
+        "ayrilanlar": {
+          ".write": "!newData.exists() && auth != null && data.parent().child('hostUid').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (root.child('rooms').child($roomId).child('players').child($uid).exists() || data.exists())",
+            ".validate": "newData.hasChildren(['name', 'av', 't'])",
+            "name":   { ".validate": "newData.isString() && newData.val().length <= 50" },
+            "av":     { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+            "t":      { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
           }
         },
 
@@ -240,6 +290,24 @@
         "state":      { ".validate": "newData.val() === 'on' || newData.val() === 'room' || newData.val() === 'off'" },
         "at":         { ".validate": "newData.isNumber() && newData.val() <= now" },
         "$other":     { ".validate": false }
+      }
+    },
+
+    "kayitlar": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "$uid.length >= 3 && $uid.length <= 40 && $uid.matches(/^[A-Za-z0-9_]+$/)",
+        "$oturum": {
+          ".validate": "$oturum.length >= 4 && $oturum.length <= 16 && $oturum.matches(/^[a-z0-9]+$/) && newData.hasChildren()",
+          "$parca": {
+            ".validate": "$parca.matches(/^p[0-9]{1,2}$/) && newData.hasChildren(['z', 'v', 'l'])",
+            "z":      { ".validate": "newData.isNumber() && newData.val() <= now + 600000" },
+            "v":      { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "l":      { ".validate": "newData.isString() && newData.val().length <= 16000" },
+            "b":      { ".validate": "newData.isString() && newData.val().length <= 400" },
+            "$other": { ".validate": false }
+          }
+        }
       }
     }
   }

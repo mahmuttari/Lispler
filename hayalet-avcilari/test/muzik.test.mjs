@@ -3,8 +3,8 @@
 // Varlıklar (MUZIKLI_ULKELER; Görev 5 ve 7–13 doldurur): kayıt ve iki dosya var, Chromium'da çözülür; döngü 27–34 sn,
 // teaser 3–8 sn; ek yerinde örnek sıçraması döngü içinin 99. yüzdeliğini, spektral akı 99. yüzdeliği ya da aynı noktanın
 // kesintisiz akısının 1,15 katını aşmaz (ek yeri vuruş atağına yakındır); döngülerin ses düzeyi ortancadan ±2 dB;
-// www/muzik toplamı ≤ 14 MB.
-// Çalar (muzik.js): teaser sonra döngü, söndürme, Müzik kaydırıcısı, ses kapalı/açık, normal oyunda sessizlik,
+// www/muzik toplamı ≤ 24 MB (3.23.0'dan beri her ülkenin iki sürümü var: 51 × 2 döngü + teaser ≈ 21 MB; tek sürümde bütçe 14 MB'tı).
+// Çalar (muzik.js): teaser sonra döngü, söndürme, Müzik kaydırıcısı, ses kapalı/açık, düz oyunda KL (KLM2),
 // duraklatma, arka plan, hızlı yeniden başlatma (tek kaynak), uçak geçişinde sıradaki ülkenin teaser'ı, dosya hatası.
 // Tasarım: docs/superpowers/specs/2026-10-24-hayalet-ulke-muzikleri-design.md §3, §4, §6, §8, §12
 // Çalıştırma: node hayalet-avcilari/test/muzik.test.mjs   (Playwright + Chromium + ffmpeg; ağ gerekmez)
@@ -111,7 +111,8 @@ const hatalar = [];
 try {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   p.on('pageerror', (e) => hatalar.push(e.message));
-  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); });
+  // MUZ2: tam parça yolu kapalı; bu sınama eski yolu (teaser + döngü) ölçer, tam parçayı test/muz2.test.mjs sınar
+  await p.addInitScript(() => { window.MUZIK_TAM_KAPALI = true; localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForTimeout(300);
@@ -136,31 +137,42 @@ try {
 
   // --- 2) Oyun verisi ---
   const veri = await p.evaluate(() => (window.ULKE_MUZIKLERI && typeof window.ULKE_MUZIKLERI === 'object' ? JSON.parse(JSON.stringify(window.ULKE_MUZIKLERI)) : null));
-  sina('ULKE_MUZIKLERI yüklü; anahtarlar ülke kodu', () => { assert.ok(veri); for (const k of Object.keys(veri)) assert.ok(kodlar.includes(k), k); });
-  sina('51 ülkenin hepsinin müziği var', () => { assert.equal(MUZIKLI_ULKELER.length, 51); assert.equal(Object.keys(veri || {}).length, 51); });
+  // KL: klasik oyunun orkestra müziği (KLM1); ülke değil, ayrı anahtar.
+  const OZEL_ANAHTAR = ['KL', 'MN'];
+  sina('ULKE_MUZIKLERI yüklü; anahtarlar ülke kodu (klasik oyun için KL ayrıca)', () => { assert.ok(veri); for (const k of Object.keys(veri)) assert.ok(kodlar.includes(k) || OZEL_ANAHTAR.includes(k), k); });
+  sina('51 ülkenin hepsinin müziği var', () => { assert.equal(MUZIKLI_ULKELER.length, 51); assert.equal(Object.keys(veri || {}).filter((k) => !OZEL_ANAHTAR.includes(k)).length, 51); });
+  sina('klasik oyun müziği (KL) 4 sürüm', () => { assert.equal(((veri || {}).KL || {}).surumler?.length, 4); });
+
+  // Ülke kaydı iki biçimde olabilir: düz {dongu, bas, son, giris, girisSure, tempo} ya da { surumler: [ … ] } (ülke başına
+  // iki sürüm). Denetimler her girdiye (düz kayıt ya da her sürüm) ayrı uygulanır; ad: "KOD" ya da "KOD-N".
+  const girdiler = (kod) => (Array.isArray(veri[kod].surumler) ? veri[kod].surumler.map((e, i) => [`${kod}-${i + 1}`, e]) : [[kod, veri[kod]]]);
+  const tumGirdiler = MUZIKLI_ULKELER.flatMap(girdiler);
 
   // --- 3) Varlıklar ---
   if (MUZIKLI_ULKELER.length) {
     const tarayici = await p.evaluate(async (liste) => {
       const out = {};
       for (const kod of liste) {
-        const e = window.ULKE_MUZIKLERI[kod];
-        if (!e) { out[kod] = { hata: 'kayıt yok' }; continue; }
-        try {
-          const ctx = new OfflineAudioContext(2, 1, 48000);
-          const getir = async (y) => { const r = await fetch(y); if (!r.ok) throw new Error(`${y}: HTTP ${r.status}`); return ctx.decodeAudioData(await r.arrayBuffer()); };
-          const [d, g] = [await getir(e.dongu), await getir(e.giris)];
-          out[kod] = { dongu: d.duration, giris: g.duration };
-        } catch (err) { out[kod] = { hata: String(err.message || err) }; }
+        const kayit = window.ULKE_MUZIKLERI[kod];
+        if (!kayit) { out[kod] = { hata: 'kayıt yok' }; continue; }
+        const liste = Array.isArray(kayit.surumler) ? kayit.surumler.map((e, i) => [`${kod}-${i + 1}`, e]) : [[kod, kayit]];
+        for (const [ad, e] of liste) {
+          try {
+            const ctx = new OfflineAudioContext(2, 1, 48000);
+            const getir = async (y) => { const r = await fetch(y); if (!r.ok) throw new Error(`${y}: HTTP ${r.status}`); return ctx.decodeAudioData(await r.arrayBuffer()); };
+            const [d, g] = [await getir(e.dongu), await getir(e.giris)];
+            out[ad] = { dongu: d.duration, giris: g.duration };
+          } catch (err) { out[ad] = { hata: String(err.message || err) }; }
+        }
       }
       return out;
     }, MUZIKLI_ULKELER);
     sina('müzik kaydı ve iki dosya var, Chromium çözer', () => {
-      for (const kod of MUZIKLI_ULKELER) assert.ok(!tarayici[kod].hata, `müzik kaydı yok ya da çözülmedi: ${kod} (${tarayici[kod].hata})`);
+      for (const [kod] of tumGirdiler) assert.ok(!tarayici[kod].hata, `müzik kaydı yok ya da çözülmedi: ${kod} (${tarayici[kod].hata})`);
     });
     sina('döngü 27–34 sn, teaser 3–8 sn ve kayıtla aynı', () => {
-      for (const kod of MUZIKLI_ULKELER) {
-        const e = veri[kod], t = tarayici[kod];
+      for (const [kod, e] of tumGirdiler) {
+        const t = tarayici[kod];
         assert.ok(e.son - e.bas >= 27 && e.son - e.bas <= 34, `${kod}: döngü ${e.son - e.bas}`);
         assert.ok(t.dongu >= e.son, `${kod}: dosya döngüden kısa (${t.dongu} < ${e.son})`);
         assert.ok(e.girisSure >= 3 && e.girisSure <= 8 && Math.abs(t.giris - e.girisSure) <= 0.1, `${kod}: teaser ${t.giris} / ${e.girisSure}`);
@@ -168,8 +180,8 @@ try {
     });
     const duzeyler = {};
     sina('ek yeri kesintisiz: örnek sıçraması döngü içinin 99. yüzdeliğinde; akı 99. yüzdelikte ya da aynı noktanın kesintisiz akısının en çok 1,15 katı', () => {
-      for (const kod of MUZIKLI_ULKELER) {
-        const e = veri[kod], x = coz(path.join(WWW, e.dongu));
+      for (const [kod, e] of tumGirdiler) {
+        const x = coz(path.join(WWW, e.dongu));
         const bas = Math.round(e.bas * 48000), son = Math.round(e.son * 48000);
         const o = ekYeri(x, bas, son);
         assert.ok(o.sicrama <= o.p99, `${kod}: sıçrama ${o.sicrama.toFixed(4)} > ${o.p99.toFixed(4)}`);
@@ -182,14 +194,15 @@ try {
       for (const [kod, v] of Object.entries(duzeyler)) assert.ok(Math.abs(v - orta) <= 2, `${kod}: ${(v - orta).toFixed(2)} dB`);
     });
   }
-  sina('www/muzik toplamı ≤ 14 MB', () => {
+  sina('www/muzik toplamı ≤ 24 MB (ülke başına iki sürüm; tam parçalar hariç, MUZ2 ayrı sınar)', () => {
     const k = path.join(WWW, 'muzik');
-    const toplam = fs.existsSync(k) ? fs.readdirSync(k).reduce((t, f) => t + fs.statSync(path.join(k, f)).size, 0) : 0;
-    assert.ok(toplam <= 14 * 1024 * 1024, `${(toplam / 1048576).toFixed(2)} MB`);
+    const toplam = fs.existsSync(k) ? fs.readdirSync(k).filter((f) => !f.endsWith('-tam.ogg')).reduce((t, f) => t + fs.statSync(path.join(k, f)).size, 0) : 0;
+    assert.ok(toplam <= 24 * 1024 * 1024, `${(toplam / 1048576).toFixed(2)} MB`);
   });
 
   // --- 4) Çalar (ek spec §3, §8) ---
-  const TR = veri.TR;
+  const TR_GIRDILERI = girdiler('TR').map(([, e]) => e);
+  const TR = { girisSure: Math.max(...TR_GIRDILERI.map((e) => e.girisSure)) }; // sürümlüde hangisi çalarsa onun teaser'ı bitmiş olsun
   const durum = () => p.evaluate(() => muzikDurumu());
   const yakin = (a, b2, pay = 0.02) => typeof a === 'number' && Math.abs(a - b2) <= pay;
   const bekleDongu = (kod) => p.waitForFunction((k) => { const d = muzikDurumu(); return d.calan === 'dongu' && d.kod === k; }, kod, { timeout: 15000, polling: 50 });
@@ -203,7 +216,9 @@ try {
   sina('teaser bitince döngü: loopStart/loopEnd kayıttan, tek kaynak, ana kazanç 0,6', () => {
     const ne = JSON.stringify(c2);
     assert.equal(c2.calan, 'dongu', ne); assert.equal(c2.kod, 'TR', ne);
-    assert.equal(c2.loopStart, TR.bas, ne); assert.equal(c2.loopEnd, TR.son, ne); assert.equal(c2.kaynak, 1, ne);
+    const cal = TR_GIRDILERI.length === 1 ? TR_GIRDILERI[0] : TR_GIRDILERI[c2.surum - 1];
+    assert.ok(cal, `sürüm ${c2.surum}`);
+    assert.equal(c2.loopStart, cal.bas, ne); assert.equal(c2.loopEnd, cal.son, ne); assert.equal(c2.kaynak, 1, ne);
     assert.ok(yakin(c2.kazanc, 0.6), String(c2.kazanc));
   });
   const kay = await p.evaluate(async () => {
@@ -231,10 +246,43 @@ try {
   sina('ses kapalıyken müzik çalmaz; açılınca teaser\'sız döngü (1,5 sn içinde)', () => {
     assert.equal(c4.kaynak, 0); assert.equal(c5.calan, 'dongu'); assert.equal(c5.kaynak, 1);
   });
+  // KLM2: düz oyun (çevrimdışı her zaman yolculuk haritası) orkestra müziği KL'yi çalar; ses kapatılıp açılınca KL döner
   await p.evaluate(() => { endGame(false); startGame(); game.player.invuln = 1e9; });
-  await p.waitForTimeout(1000);
+  await bekleDongu('KL').catch(() => {});
+  await p.waitForTimeout(1000); // önceki Dünya Turu müziği 0,8 sn'de söner; tek kaynak kalsın
   const c6 = await durum();
-  sina('normal oyunda müzik yok', () => { assert.equal(c6.kaynak, 0); assert.equal(c6.calan, null); });
+  const c6y = await p.evaluate(() => !!game.yolculuk);
+  sina('düz oyunda (yolculuk haritası) orkestra müziği KL çalar', () => { assert.equal(c6y, true); assert.equal(c6.kod, 'KL'); assert.equal(c6.calan, 'dongu'); assert.equal(c6.kaynak, 1); });
+  await p.evaluate(() => toggleSound());
+  await p.waitForTimeout(400);
+  const c6k = await durum();
+  await p.evaluate(() => toggleSound());
+  await bekleDongu('KL').catch(() => {});
+  const c6a = await durum();
+  sina('düz oyunda ses kapanınca KL söner, açılınca teaser\'sız döner', () => { assert.equal(c6k.calan, null); assert.equal(c6a.kod, 'KL'); assert.equal(c6a.calan, 'dongu'); });
+
+  // MNM1: menü müziği. Suno dosyaları gelene kadar MN kaydı yok; sınama KL kaydını MN adıyla geçici olarak kullanır.
+  const mnGercek = await p.evaluate(() => !!(window.ULKE_MUZIKLERI && ULKE_MUZIKLERI.MN));
+  await p.evaluate(() => { if (!ULKE_MUZIKLERI.MN) { ULKE_MUZIKLERI.MN = ULKE_MUZIKLERI.KL; window.__mnSahte = true; } endGame(false); });
+  await p.waitForTimeout(300);
+  const mnSonu = await durum();
+  await p.evaluate(() => goToMenu());
+  await bekleDongu('MN').catch(() => {});
+  const mnMenu = await durum();
+  await p.evaluate(() => { document.getElementById('screen-sound') && showScreen('screen-sound'); });
+  await p.waitForTimeout(600);
+  const mnAyar = await durum();
+  await p.evaluate(() => { goToMenu(); startGame(); game.player.invuln = 1e9; });
+  await p.waitForTimeout(1500);
+  const mnOyun = await durum();
+  await p.evaluate(() => { if (window.__mnSahte) { delete ULKE_MUZIKLERI.MN; delete window.__mnSahte; } });
+  sina('menü müziği (MN): oyun sonu ekranında çalmaz, menüde döngü, ekran değişince kesintisiz, oyunda oyunun müziğine geçer', () => {
+    assert.notEqual(mnSonu.kod, 'MN');
+    assert.equal(mnMenu.kod, 'MN'); assert.equal(mnMenu.calan, 'dongu');
+    assert.equal(mnAyar.kod, 'MN'); assert.equal(mnAyar.calan, 'dongu');
+    assert.equal(mnOyun.kod, 'KL');
+  });
+  if (!mnGercek) sonuclar.push('ℹ MN kaydı henüz yok (Suno bekleniyor): menü müziği KL kaydıyla sınandı');
 
   await p.evaluate(() => { endGame(false); startGame({ tur: true, ulke: 1 }); game.player.invuln = 1e9; });
   await bekleDongu('TR');
@@ -264,10 +312,15 @@ try {
   // Duraklat → 🏠 Menüye Dön → yeni Dünya Turu: duraklatma bir sonraki oyuna taşınmaz (son inceleme bulgusu)
   await p.evaluate(() => { pauseGame(); quitToMenu(); startGame({ tur: true, ulke: 1 }); game.player.invuln = 1e9; });
   await bekleDongu('TR');
-  await p.waitForTimeout(1200);
-  const cMenu = await durum();
+  // ses saati yük altında duvar saatinden yavaş ilerleyebilir: sabit 1,2 sn yerine 0,6'ya ulaşmayı en çok 5 sn bekle
+  // (duraklatma yeni oyuna taşınırsa kazanç 0'da kalır, bekleme biter ve sınama yine kalır)
+  await p.waitForFunction(() => Math.abs(muzikDurumu().kazanc - 0.6) <= 0.02, null, { timeout: 5000, polling: 50 }).catch(() => {});
+  const cMenu = { ...(await durum()), ...(await p.evaluate(() => ({ duraklatildi: muzik.duraklatildi, hedef: muzikHedefKazanc() }))) };
+  // headless Chromium ana kazancın .value'sunu ara sıra geçişin ortasında (0,55-0,57) bırakıyor; planlanan çağrılar başarılı
+  // koşudakiyle birebir aynı (4 Aralık tanısı). Taşınan duraklatmada kazanç 0 kalır: hedef 0,6, bayrak kapalı ve kazanç açık olmalı.
   sina('duraklatıp menüye dönünce sonraki Dünya Turu\'nda müzik 0,6 kazançla çalar', () => {
-    assert.equal(cMenu.calan, 'dongu'); assert.ok(yakin(cMenu.kazanc, 0.6), JSON.stringify(cMenu));
+    assert.equal(cMenu.calan, 'dongu'); assert.equal(cMenu.duraklatildi, false); assert.ok(yakin(cMenu.hedef, 0.6), JSON.stringify(cMenu));
+    assert.ok(cMenu.kazanc >= 0.5 && cMenu.kazanc <= 0.62, JSON.stringify(cMenu));
   });
 
   // Review Focus 6: teaser çözülürken oyun biter ve başka ülke başlar → tek kaynak, yeni ülkenin döngüsü
@@ -314,13 +367,14 @@ try {
   // Dosya bulunamazsa müzik çalmaz, oyun sürer, sayfa hatası olmaz
   const hata = await p.evaluate(async () => {
     endGame(false);
-    const e = ULKE_MUZIKLERI.TR, asil = { ...e };
-    e.dongu = 'muzik/yok-dongu.ogg'; e.giris = 'muzik/yok-giris.ogg';
+    const kayit = ULKE_MUZIKLERI.TR, girdiler = Array.isArray(kayit.surumler) ? kayit.surumler : [kayit];
+    const asiller = girdiler.map((e) => ({ ...e }));
+    girdiler.forEach((e) => { e.dongu = 'muzik/yok-dongu.ogg'; e.giris = 'muzik/yok-giris.ogg'; });
     let atti = null;
     try { turMuzigiBaslat('TR'); } catch (err) { atti = String(err); }
     await new Promise((r) => setTimeout(r, 1000));
     const r = { atti, kaynak: muzikDurumu().kaynak };
-    Object.assign(e, asil);
+    girdiler.forEach((e, i) => Object.assign(e, asiller[i]));
     return r;
   });
   sina('dosya hatası: turMuzigiBaslat hata atmaz, 1 sn sonra kaynak yok', () => { assert.deepEqual(hata, { atti: null, kaynak: 0 }); });

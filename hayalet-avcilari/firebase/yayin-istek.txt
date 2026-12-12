@@ -22,3 +22,34 @@
 # istek 2026-10-28T18:05:10Z: 3.15.0 kuralları (players/$uid: pet, px, py, gz, tm — yalnız ekleme; commit 6fa3d23) — önce yayındakiyle karşılaştır, sonra yayınla (kullanıcının açık onayıyla: "Olur onaylıyorum gönder"); kurallar.test 32/32
 # (yapıldı 2026-10-28, koşu 40742252252: 5 fark, hepsi ekleme: players/$uid/pet, px, py, gz, tm) durum
 # (yapıldı 2026-10-28, koşu 40742252252: {"status":"ok"}; geri okunan kurallar depodakiyle AYNI) yayinla
+
+# istek 2026-11-26T04:38:59Z: 3.22 kuralları — yalnız ekleme: state/ald (F4B, değerli toplama onayı; commit 03b7a7f), rooms/$id/yj, players/$uid/sv + yj odasında yeni kayıt sv ≥ 2, state/kp|bz|ab|aw (Y3A/Y3B çevrimiçi yolculuk; commit 89f7cea) — önce yalnız karşılaştır (kullanıcının açık onayı: "kuralları yayınla, onaylıyorum"); kurallar.test 36/36 (emülatör)
+# (yapıldı 2026-11-26, koşu 45756600980: 8 fark, 7 ekleme + players/$uid/.validate'e yj odası sv ≥ 2 koşulu eklendi; silinen yok) durum
+
+# istek 2026-11-26: aynı kuralları yayınla (kullanıcının açık onayı: "kuralları yayınla, onaylıyorum"; fark yukarıda, beklenenle aynı)
+# (yapıldı 2026-11-26, koşu 45756831763: {"status":"ok"}; geri okunan kurallar depodakiyle AYNI) yayinla
+
+# istek 2026-11-29T13:10:00Z: 3.22.0 kuralları — yalnız ekleme ve aralık: players/$uid/gc (GUC1, e6d5c61), rooms/$id/yj + players/$uid/sv (ODA1, d2e6689), state/sd sandık maskesi (SND2, fbdce01; SND3 bitleri 3-5 aynı 0-255 aralığında) — önce yalnız karşılaştır (kullanıcının açık onayı: "Bitince yayınla"); kurallar.test 38/38 (emülatör)
+# (yapıldı 2026-11-29, koşu 46265354729: 3 fark, 2 ekleme + 1 değişen: rooms/$roomId/players/$uid/gc, rooms/$roomId/state/sd, players/$uid/.validate (oda sürümü); silinen yok) durum
+
+# istek 2026-11-29T14:20:00Z: aynı kuralları yayınla (kullanıcının açık onayı: "Bitince yayınla"; fark yukarıda, beklenenle aynı; 3.21.0 ile geriye uyumlu, uygulama 3.22.0'dan önce)
+# (yapıldı 2026-11-29, koşu 46272048771: {"status":"ok"}; geri okunan kurallar depodakiyle AYNI) yayinla
+
+# istek 2026-12-01: BEC1 + BEC2 kuralları (kullanıcının açık onayı, 1 Aralık: "1 yayınla" — kural yayını; "3 olabilir" — dondurma nişanı): rooms/$id/state/g altında elit alanları el, ef, ex, ey (isteğe bağlı; d883a93) ve events/$eventId/duration 0–5000 aralığı (e398bf0). Yalnız ekleme ve aralık; yayındaki 3.23.0 ile geriye uyumlu (en uzun stun 5000, köpek 600). Emülatör kurallar sınaması 38/38
+# (yapıldı 2026-12-01, koşu 46584337614: 5 fark — 4 ekleme state/g/$i/el, ef, ex, ey + 1 değişen events/$eventId/duration 0–5000; silinen yok; {"status":"ok"}; geri okunan kurallar depodakiyle AYNI) durum, yayinla
+
+# istek 2026-12-01: BOS2 kuralları (kullanıcının açık onayı, 1 Aralık: "Kuralları yayınla"): rooms/$id/state/bs/$i (k,i,x,y,a,b,t,d,c sayı) ve state/g/$i altında bk, ba (isteğe bağlı; 1b24ce1). Yalnız ekleme; yayındaki 3.24.1 ile geriye uyumlu. Emülatör kurallar sınaması 38/38
+# (yapıldı 2026-12-01, koşu 46771861195: 3 ekleme — state/bs, state/g/$i/bk, ba; silinen yok; {"status":"ok"}; geri okunan kurallar depodakiyle AYNI) durum, yayinla
+
+# istek 2026-12-04: DNG5 kuralı (kullanıcının açık onayı, 4 Aralık: "Yayınla" — 3.28.0 ve kurallar): rooms/$id/players/$uid/gn (envanter silahı, en çok 12 harf metin; 8d37ccc). Yalnız ekleme; yayındaki 3.27.0 ile geriye uyumlu. 3.28.0 bu alanı yazdığı için uygulamadan ÖNCE yayınlanır. Jar öykünücüleriyle kurallar sınaması 39/39
+# (yapıldı 2026-12-04, koşu 47446072804: 1 ekleme — players/$uid/gn; silinen yok; {"status":"ok"}; geri okunan kurallar depodakiyle AYNI) durum, yayinla
+
+# istek 2026-12-11: BAY1 kuralı (kullanıcının açık onayı, 10–11 Aralık: "Evet play e gönder", "Hepsini sen yap" — sunucu bayrağını açma + Play): rooms/$id/players/$uid .validate — yj >= 3 odada yeni oyuncu sv >= 4 ister (sunucu kipi varsayılan açık istemciler bayraksız eski sürümle aynı odaya girmesin). yj < 3 odalarda koşul aynı; yayındaki 3.29.0 ve web 3.30.0 ile geriye uyumlu. İstemci (ODA_SURUM 3 / OYUNCU_SV 4) bunu yazdığı için uygulamadan ÖNCE yayınlanır. Jar öykünücüleriyle kurallar sınaması 43/43
+# (yapıldı 2026-12-11, koşu 48810610281: 1 değişen — rooms/$id/players/$uid/.validate; "Kurallar" adımı başarılı, geri okunan kurallar depodakiyle AYNI) durum, yayinla
+
+# istek 2026-12-11: TOT4 + AYR1 kuralları (kullanıcının açık onayı, 11 Aralık: "Totemler görünmüyor sanırım... Bir kontrol et", "Oyuncular ayrılmış olsa da sıralamalar görünsün. Bir oyuncu tamamen ayrılsa da geriye dönebilmeli"; 10–11 Aralık: "Evet play e gönder", "Hepsini sen yap", "listeyi tamamla sonra play'e gönder"): rooms/$id/players/$uid/tt (dikili totemler, en çok 120 harf metin; 68f26149) ve rooms/$id/ayrilanlar/$uid (name ≤ 50 metin, av 0–100000, t sayı; yalnız kendi uid'i, odada oyuncusu olan ya da kaydı bulunan yazar; düğümü yalnız kurucu siler; 63dc9b72 + 4467b82d). Yalnız ekleme; yayındaki 3.29.0 ve web 3.30.0 ile geriye uyumlu. Yeni istemci bu alanları yazdığı için uygulamadan ÖNCE yayınlanır. RTDB jar öykünücüsünde kurallar sınaması 44/44 (Firestore maddeleri yerelde Java 21 olmadığı için koşmadı; CI koşar)
+# (yapıldı 2026-12-12, koşu 48903682782: "Kurallar" adımı başarılı — PUT hatasız, geri okunan kurallar depodakiyle AYNI (fark olsaydı adım düşerdi); rooms/$id/players/$uid/tt ve rooms/$id/ayrilanlar/$uid yayında) durum, yayinla
+# istek 2026-12-12: SUR-UYUM kuralı (kullanıcının açık onayı, 12 Aralık: "Firebase kural basamağını (sv ≥ 5) yayınlayayım mı?" → "Evet, yayınla"): rooms/$id/players/$uid .validate'e sv >= 5 basamağı (yj >= 4 odaya yalnız sv >= 5 istemci girer; yj < 4 odalar eskisi gibi). Eski sürüm (açık kalmış sekme, Play 3.30.0) yeni odaya giremez — çevrimiçi ışınlanma/takılma nedeni sürüm karışması (1a2717ce). Yeni istemci zaten yayında ve sv 5 yazıyor.
+# (yapıldı 2026-12-12, koşu 48974966555: "yayin" işi başarılı (44 sn); sv >= 5 basamağı yayında) durum, yayinla
+# istek 2026-12-12: NARA-AG kuralı (kullanıcının açık onayı, 12 Aralık: "Karakter sesleri için Firebase "nr" kuralını yayınlayayım mı?" → "Evet, yayınla"): rooms/$id/players/$uid/nr (sayı, 0–64000; oyuncunun son karakter sözü sırası). Yalnız ekleme; istemci 9e3a9920 ile yayında.
+# (yapıldı 2026-12-12, koşu 48977821717 başarılı; players/$uid/nr yayında) durum, yayinla

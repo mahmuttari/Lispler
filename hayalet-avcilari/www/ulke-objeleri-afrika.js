@@ -18,7 +18,9 @@ window.ULKE_OBJELERI = window.ULKE_OBJELERI || {};
     yamaZemin(ctx, B, w, h, r, renk, null);
     kirp(ctx, B, () => {
       ctx.strokeStyle = koyu(renk, 0.1); ctx.lineWidth = 1; ctx.beginPath();
-      for (let y = 6; y < h; y += 7) for (let x = 0; x <= w; x += 6) { const yy = y + Math.sin(x / 11 + y * 0.7) * 1.6; if (x) ctx.lineTo(x, yy); else ctx.moveTo(x, yy); }
+      // LAV3a: dağınık zeminde satır aralığı, kıvrım fazı ve genliği satır başına sapar (7 px düz satırlar olmaz)
+      const dz = B.duzenli !== false;
+      for (let y = 6; y < h; y += dz ? 7 : 5.8 + r() * 2.8) { const fz = dz ? 0 : r() * 6.28, fa = dz ? 1.6 : 1 + r() * 1.9, fb = dz ? 11 : 8 + r() * 7; for (let x = 0; x <= w; x += 6) { const yy = y + Math.sin(x / fb + y * 0.7 + fz) * fa; if (x) ctx.lineTo(x, yy); else ctx.moveTo(x, yy); } }
       ctx.stroke();
       for (let i = 0; i < w * h / 220; i++) elips(ctx, r() * w, r() * h, 0.8, 0.6, r() < 0.5 ? koyu(renk, 0.2) : acik(renk, 0.25));
     });

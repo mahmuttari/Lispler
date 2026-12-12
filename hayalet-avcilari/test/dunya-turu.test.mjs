@@ -1,6 +1,6 @@
 // Hayalet Avcıları: Dünya Turu (3.14.0) — kayıt, kip kancaları, akış ve istemci damgası (çevrimdışı).
 // Kayıt: save.dunyaTuru {acik, damgalar, bitti}; eski ya da yeni sürümün yedeği temizlenerek açılır (bilinmeyen kod
-// atılır, acik 1–51); damgaBas ilk damgada +3 💎 verir ve acik = max(acik, sıra + 1).
+// atılır, acik 1–51); damgaBas ilk damgada +3 💎 ve TOD1 harita parçası ödülünü (n. ülkede 100+20n 💰, ceil(n/10) 💎; 51.: 3000 💰 + 15 💎) verir ve acik = max(acik, sıra + 1).
 // Tasarım: docs/superpowers/specs/2026-10-24-hayalet-ulkeler-design.md §3, §6, §9.
 // Çalıştırma: node hayalet-avcilari/test/dunya-turu.test.mjs   (Playwright + Chromium; ağ ve Firebase gerekmez)
 import http from 'node:http';
@@ -27,10 +27,10 @@ function sina(ad, fn) {
 
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
 const hatalar = [];
-async function sayfaAc(dil = 'tr') {
-  const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+async function sayfaAc(dil = 'tr', genislik = 390) {
+  const p = await b.newPage({ viewport: { width: genislik, height: 844 }, deviceScaleFactor: 1 });
   p.on('pageerror', (e) => hatalar.push(e.message));
-  await p.addInitScript((dil) => { localStorage.setItem('hayaletAvcilariDil', dil); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); }, dil);
+  await p.addInitScript((dil) => { localStorage.setItem('hayaletAvcilariDil', dil); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); }, dil);
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForTimeout(300);
@@ -74,12 +74,12 @@ try {
     return { a, e1, k1, ikinci, e2, ar, acik, xx, ayni: once === JSON.stringify(save.dunyaTuru), kayitli };
   });
   sina('ilk damga +3 💎, acik = sıra + 1', () => {
-    assert.deepEqual(d.a, { yeni: true }); assert.equal(d.e1, 13);
+    assert.deepEqual(d.a, { yeni: true, odul: { para: 220, elmas: 4 } }); assert.equal(d.e1, 14); // TOD1: FR 6. ülke
     assert.equal(typeof d.k1.damgalar.FR, 'number'); assert.equal(d.k1.acik, 7);
   });
-  sina('aynı ülkenin ikinci damgası ödül vermez', () => { assert.deepEqual(d.ikinci, { yeni: false }); assert.equal(d.e2, 13); });
-  sina('51. ülkede acik 51\'de kalır', () => { assert.deepEqual(d.ar, { yeni: true }); assert.equal(d.acik, 51); });
-  sina('bilinmeyen kod kaydı değiştirmez', () => { assert.deepEqual(d.xx, { yeni: false }); assert.ok(d.ayni); });
+  sina('aynı ülkenin ikinci damgası ödül vermez', () => { assert.deepEqual(d.ikinci, { yeni: false, odul: null }); assert.equal(d.e2, 14); });
+  sina('51. ülkede acik 51\'de kalır', () => { assert.deepEqual(d.ar, { yeni: true, odul: { para: 3000, elmas: 18 } }); assert.equal(d.acik, 51); }); // TOD1: fener
+  sina('bilinmeyen kod kaydı değiştirmez', () => { assert.deepEqual(d.xx, { yeni: false, odul: null }); assert.ok(d.ayni); });
   sina('damga kalıcı (localStorage)', () => { assert.ok(d.kayitli && d.kayitli.damgalar.FR && d.kayitli.damgalar.AR); });
 
   // --- 2) Kip kancaları: tema ülkeden, harita normal oyunun aynı bölümüyle aynı, engellerde ülke kodu ---
@@ -87,7 +87,12 @@ try {
     save.playerName = 'Defne'; persistSave();
     startGame({ tur: true, ulke: 6 }); game.player.invuln = 1e9;
     const bas = { tur: game.dunyaTuru, level: game.level, tema: getTheme().name };
-    const kutular = () => [game.walls, game.waters, game.spikes, game.lavas].flat().map((o) => [o.x, o.y, o.w, o.h, o.tur]);
+    // OBJ1: obje1/obje2 kutusu ülkenin resim oranına uydurulur (merkez ve alan korunur); bu yüzden
+    // Dünya Turu'nda ülke resmi, normal oyunda tema resmi seçilir ve yalnız obje kutularının en-boyu değişir.
+    // Haritanın aynılığı için objelerde merkezi, diğer engellerde tam kutuyu karşılaştır.
+    const kutular = () => [game.walls, game.waters, game.spikes, game.lavas].flat()
+      .map((o) => (o.tur === 'obje1' || o.tur === 'obje2') ? ['obje', Math.round((o.x + o.w / 2) / 2) * 2, Math.round((o.y + o.h / 2) / 2) * 2]
+        : [o.x, o.y, o.w, o.h, o.tur]);
     online.mode = 'host';
     game.dunyaTuru = true; game.level = 6; buildWalls(); buildWaters(); buildHazards();
     const turKutular = kutular();
@@ -95,6 +100,9 @@ try {
     // Yedek ressam ve ızgara: Fransa'nın (K ailesi) ressamları ve zemini geçici olarak kaldırılır
     const K = ULKE_AILELERI.K, asil = { duvar: K.duvar, su: K.su, zemin: K.zemin, o1: ULKE_OBJELERI.eyfelKulesi, o2: ULKE_OBJELERI.lavantaTarlasi };
     delete K.duvar; delete K.su; delete K.zemin; delete ULKE_OBJELERI.eyfelKulesi; delete ULKE_OBJELERI.lavantaTarlasi;
+    // Aileler artık ChatGPT zemin dokusu (aile-K-zemin) de taşıyor; "ressam yok → ızgara" yedek yolunu sınamak için
+    // doku da geçici olarak kaldırılır (doku varken zeminin çizilmesi ayrıca aşağıda sınanır)
+    const zeminResmi = GORSEL['aile-K-zemin']; delete GORSEL['aile-K-zemin'];
     let resimHatasi = null;
     try { for (const o of [game.walls, game.waters, game.spikes, game.lavas].flat()) engelResmi(o); } catch (e) { resimHatasi = e.message; }
     game.dunyaTuru = false; buildWalls(); buildWaters(); buildHazards();
@@ -102,33 +110,37 @@ try {
     online.mode = null;
     game.dunyaTuru = true; game.level = 6;
     const zemin = turZeminCiz(game.ctx);
+    if (zeminResmi) GORSEL['aile-K-zemin'] = zeminResmi;
     Object.assign(K, { duvar: asil.duvar, su: asil.su, zemin: asil.zemin });
     Object.assign(ULKE_OBJELERI, { eyfelKulesi: asil.o1, lavantaTarlasi: asil.o2 });
     for (const a of ['duvar', 'su', 'zemin']) if (!K[a]) delete K[a];
     for (const o of ['eyfelKulesi', 'lavantaTarlasi']) if (!ULKE_OBJELERI[o]) delete ULKE_OBJELERI[o];
+    const zeminAile = turZeminCiz(game.ctx);   // ressam yokken bile aile zemin dokusuyla çizilir
     endGame(false);
     startGame();
     const normal = { tur: game.dunyaTuru, level: game.level, tema: getTheme().name, ulke: turUlkesi() };
     endGame(false);
-    return { bas, turKutular, normalKutular, temalar, resimHatasi, zemin, normal };
+    return { bas, turKutular, normalKutular, temalar, resimHatasi, zemin, zeminAile, zeminResimVar: !!zeminResmi, normal };
   });
   sina('startGame({tur, ulke}): Dünya Turu, bölüm = ülke sırası, tema ülkeden', () => {
     assert.deepEqual(k.bas, { tur: true, level: 6, tema: 'Fransa' });
   });
   sina('engellerde ülke kodu; harita normal oyunun aynı bölümüyle aynı', () => {
-    assert.deepEqual(k.temalar, ['FR']);
-    assert.ok(k.turKutular.length > 10);
-    assert.deepEqual(k.turKutular, k.normalKutular);
+    assert.deepEqual(k.temalar, ['FR'], JSON.stringify(k.temalar));
+    assert.ok(k.turKutular.length > 10, String(k.turKutular.length));
+    assert.deepEqual(k.turKutular, k.normalKutular, JSON.stringify({ a: k.turKutular.length, b: k.normalKutular.length, fark: k.turKutular.map((x, i) => JSON.stringify(x) === JSON.stringify(k.normalKutular[i]) ? null : [i, x, k.normalKutular[i]]).filter(Boolean).slice(0, 3) }));
   });
   sina('ressamı eksik ülkede engel resmi hata vermez (yedek ressam)', () => { assert.equal(k.resimHatasi, null); });
-  sina('zemin ressamı yokken turZeminCiz false (ızgara çizilir)', () => { assert.equal(k.zemin, false); });
+  sina('zemin ressamı ve zemin dokusu yokken turZeminCiz false (ızgara çizilir)', () => { assert.equal(k.zemin, false); });
+  // Ailelerin ChatGPT zemin dokusu (aile-<X>-zemin): ülke ressamı olmasa da zemin dokudan çizilir
+  sina('zemin ressamı yokken aile zemin dokusu çizilir (aile-K-zemin)', () => { assert.ok(k.zeminResimVar); assert.equal(k.zeminAile, true); });
   sina('startGame(): normal oyun, bölüm 1, Mor Şato', () => { assert.deepEqual(k.normal, { tur: false, level: 1, tema: 'Mor Şato', ulke: null }); });
 
   // --- 3) Ekran: ana menü düğmesi, rota kartları, seçim, pasaport ---
   const e = await kopya(p, () => {
     goToMenu();
     const menu = [...document.querySelectorAll('#screen-menu button')];
-    const turDugme = menu.findIndex((b) => b.textContent.trim() === '🌍 Dünya Turu'), online = menu.findIndex((b) => b.textContent.includes('🌐 Online Oyna'));
+    const turDugme = menu.findIndex((b) => (b.getAttribute('onclick') || '').includes('openDunyaTuru')), online = menu.findIndex((b) => (b.getAttribute('onclick') || '').includes('openOnline'));
     save.dunyaTuru = { acik: 7, damgalar: { TR: 1, UA: 1 }, bitti: 0 }; persistSave();
     openDunyaTuru();
     const kart = (n) => document.querySelector(`#tur-liste .tur-kart[data-sira="${n}"]`);
@@ -137,11 +149,12 @@ try {
     const secili = () => [...document.querySelectorAll('#tur-liste .tur-kart.secili')].map((k) => +k.dataset.sira);
     const r = {
       turDugme, online, aktif: document.getElementById('screen-dunya-turu').classList.contains('active'),
-      sayi: kartlar.length, damgali: say('damgali'), acik: say('acik'), kilitli: say('kilitli'),
+      sayi: kartlar.filter((k) => k.dataset.sira).length, yakinda: kartlar.filter((k) => k.classList.contains('yakinda')).length,
+      damgali: say('damgali'), acik: say('acik'), kilitli: say('kilitli'),
       sayac: document.getElementById('tur-sayac').textContent.trim(), kitalar: document.querySelectorAll('#tur-liste .tur-kita').length,
       ilkSecili: secili(), enKisa: Math.min(...kartlar.map((k) => k.getBoundingClientRect().height)),
       trResim: (kart(1).querySelector('img') || {}).src || '', ad: (kart(6).querySelector('bdi') || {}).textContent,
-      durum: [kart(1), kart(3), kart(20)].map((k) => k.querySelector('.tur-durum').textContent),
+      durum: [kart(1), kart(3), kart(20)].map((k) => ['damgali', 'acik', 'kilitli'].find((c) => k.classList.contains(c))),
     };
     kart(20).click(); r.kilitliSonra = secili();
     kart(3).click(); r.acikSonra = secili();
@@ -153,21 +166,99 @@ try {
     r.rotaGeri = gorunur('tur-liste') && !gorunur('tur-pasaport');
     return r;
   });
+  // TAK4: küçük resimler boşta, toBlob ile üretilir (açılış eşzamanlı PNG kodlamasıyla ~0,5 sn donuyordu): kart önce yer tutucu,
+  // resim gelince <img> olur. Açılış süresi ve resmin gelişi ayrı ölçülür.
+  e.trResim = await p.evaluate(async () => {
+    openDunyaTuru();
+    const kart1 = () => document.querySelector('#tur-liste .tur-kart[data-sira="1"]');
+    for (let i = 0; i < 200; i++) { const im = kart1() && kart1().querySelector('img.tur-resim'); if (im && im.src) return im.src; await new Promise((r) => setTimeout(r, 50)); }
+    return 'yok: ' + ((kart1() && kart1().innerHTML.slice(0, 200)) || document.querySelectorAll('.tur-kart').length);
+  });
+  e.acilisMs = await p.evaluate(() => { goToMenu(); const t = performance.now(); openDunyaTuru(); return performance.now() - t; });
   sina('ana menüde 🌍 Dünya Turu düğmesi Online Oyna\'nın üstünde', () => { assert.ok(e.turDugme >= 0 && e.turDugme < e.online, `${e.turDugme} / ${e.online}`); });
-  sina('Dünya Turu ekranı: 51 kart (2 damgalı, 5 açık, 44 kilitli), 4 kıta, sayaç 🛂 2/51', () => {
+  sina('Dünya Turu ekranı: 51 ülke + 1 Yakında kartı (2 damgalı, 5 açık, 44 kilitli), 4 kıta, sayaç 🛂 2/51', () => {
     assert.ok(e.aktif);
-    assert.deepEqual([e.sayi, e.damgali, e.acik, e.kilitli, e.kitalar], [51, 2, 5, 44, 4]);
-    assert.equal(e.sayac, '🛂 2/51');
-    assert.deepEqual(e.durum, ['🛂', '✈️', '🔒']);
+    for (const [ad, v, bek] of [['sayi', e.sayi, 51], ['yakinda', e.yakinda, 1], ['damgali', e.damgali, 2], ['acik', e.acik, 5], ['kilitli', e.kilitli, 44], ['kitalar', e.kitalar, 4]])
+      assert.equal(v, bek, `${ad}=${v} (beklenen ${bek}); sayaç ${e.sayac}, durum ${JSON.stringify(e.durum)}`);
+    assert.equal(e.sayac, '🛂 2/51', `sayaç ${e.sayac}`);
+    // Durum simgesi artık metin değil, kart sınıfıyla (damgalı/açık/kilitli) belirlenir
+    assert.deepEqual(e.durum, ['damgali', 'acik', 'kilitli'], JSON.stringify(e.durum));
   });
   sina('kartlarda ad <bdi> içinde, ressamı olan ülkede küçük resim, dokunma hedefi ≥ 44 px', () => {
-    assert.equal(e.ad, 'Fransa'); assert.match(e.trResim, /^data:image\/png/); assert.ok(e.enKisa >= 44, String(e.enKisa));
+    assert.equal(e.ad, 'Fransa'); assert.ok(/^(blob:|data:image\/png)/.test(e.trResim), 'resim: ' + String(e.trResim).slice(0, 160)); assert.ok(e.acilisMs < 120, `açılış ${e.acilisMs} ms`); assert.ok(e.enKisa >= 44, String(e.enKisa));
   });
   sina('varsayılan seçili kart en ileri açık ülke (7); kilitli kart seçilmez, açık kart seçilir', () => {
     assert.deepEqual(e.ilkSecili, [7]); assert.deepEqual(e.kilitliSonra, [7]); assert.deepEqual(e.acikSonra, [3]);
   });
   sina('pasaport: 51 yuva (2 damga, 49 soluk boş çerçeve); sekmeler arası geçiş', () => {
     assert.deepEqual(e.pasaport, { gorunur: true, liste: false, damga: 2, bos: 49 }); assert.ok(e.rotaGeri);
+  });
+
+  // --- 3b) "Yakında" önizlemesi: oynanamayan kart, modal, tur bitince banner, yer tutucu/resim ---
+  const yak = await kopya(p, () => {
+    const gorunur = (id) => getComputedStyle(document.getElementById(id)).display !== 'none';
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+    save.dunyaTuru = { acik: 7, damgalar: {}, bitti: 0 }; persistSave();
+    delete GORSEL['yakinda-pamukkale'];
+    openDunyaTuru();
+    const kart = document.querySelector('#tur-liste .tur-kart.yakinda');
+    const r = {
+      var: !!kart, ad: kart.querySelector('bdi').textContent, alt: kart.querySelector('img') ? kart.querySelector('img').getAttribute('alt') : null,
+      yukseklik: kart.getBoundingClientRect().height, aria: kart.getAttribute('aria-label'), img: !!kart.querySelector('img'),
+      bos: !!kart.querySelector('.tur-resim.bos'), siraYok: !kart.dataset.sira, banner: gorunur('tur-yakinda-banner'),
+    };
+    const level = game.level, running = game.running;
+    kart.click();
+    r.acik = { perde: gorunur('tur-yakinda-perde'), baslik: document.querySelector('#tur-yakinda-perde .tur-yakinda-baslik')?.textContent,
+      aciklama: document.querySelector('#tur-yakinda-perde .tur-yakinda-aciklama')?.textContent,
+      buyukBos: !!document.querySelector('#tur-yakinda-perde .tur-yakinda-buyuk.bos') };
+    r.oyun = game.level === level && game.running === running;
+    turYakindaKapat();
+    r.kapali = !gorunur('tur-yakinda-perde');
+    save.dunyaTuru = { acik: 7, damgalar: {}, bitti: Date.now() }; persistSave();
+    openDunyaTuru();
+    r.bannerBitti = gorunur('tur-yakinda-banner');
+    r.bannerMetin = document.getElementById('tur-yakinda-banner').textContent;
+    GORSEL['yakinda-pamukkale'] = { complete: true, naturalWidth: 1, src: png };
+    openDunyaTuru();
+    r.resimSrc = (document.querySelector('#tur-liste .tur-kart.yakinda img') || {}).src;
+    r.resimAlt = (document.querySelector('#tur-liste .tur-kart.yakinda img') || {}).getAttribute?.('alt') ?? null;
+    r.bannerResim = !!document.querySelector('#tur-yakinda-banner img');
+    delete GORSEL['yakinda-pamukkale'];
+    return r;
+  });
+  sina('rota listesinde oynanamayan "🔜 Yakında: Pamukkale" kartı; alt="", aria-label, ≥44 px', () => {
+    assert.ok(yak.var && yak.siraYok); assert.equal(yak.ad, 'Yakında: Pamukkale');
+    assert.equal(yak.alt, null); assert.equal(yak.aria, 'Yakında: Pamukkale'); assert.ok(yak.yukseklik >= 44, String(yak.yukseklik));
+    assert.equal(yak.img, false); assert.ok(yak.bos); assert.equal(yak.banner, false);
+  });
+  sina('karta dokunmak oyunu başlatmaz; modal başlık+açıklama ile açılır, Kapat gizler', () => {
+    assert.ok(yak.oyun);
+    assert.deepEqual(yak.acik, { perde: true, baslik: 'Yakında: Pamukkale', aciklama: 'Bembeyaz traverten havuzları ve turkuaz sular', buyukBos: true });
+    assert.ok(yak.kapali);
+  });
+  sina('tur bitince rota sekmesinin üstünde banner görünür', () => {
+    assert.ok(yak.bannerBitti); assert.match(yak.bannerMetin, /Turu bitirdin! Sıradaki dünya yakında:/);
+    assert.match(yak.bannerMetin, /Yakında: Pamukkale/);
+  });
+  sina('GORSEL "yakinda-pamukkale" varsa kart ve banner resmi kullanır', () => {
+    assert.match(yak.resimSrc, /^data:image\/png/); assert.ok(yak.bannerResim); assert.equal(yak.resimAlt, '');
+  });
+
+  // Arapça 340 px: yatay taşma yok, kart hedefi korunur
+  const par = await sayfaAc('ar', 340);
+  const rtl = await kopya(par, () => {
+    save.dunyaTuru = { acik: 51, damgalar: {}, bitti: Date.now() }; persistSave();
+    openDunyaTuru();
+    const liste = document.getElementById('tur-liste'), bnr = document.getElementById('tur-yakinda-banner');
+    return { dir: document.documentElement.dir, listeTasma: liste.scrollWidth - liste.clientWidth,
+      govde: document.documentElement.scrollWidth - window.innerWidth, bannerTasma: bnr.scrollWidth - bnr.clientWidth,
+      kart: document.querySelector('#tur-liste .tur-kart.yakinda').getBoundingClientRect().height };
+  });
+  await par.close();
+  sina('Arapça 340 px: RTL, yatay taşma yok, "Yakında" kartı ≥ 44 px', () => {
+    assert.equal(rtl.dir, 'rtl'); assert.ok(rtl.listeTasma <= 1, String(rtl.listeTasma));
+    assert.ok(rtl.govde <= 1, String(rtl.govde)); assert.ok(rtl.bannerTasma <= 1, String(rtl.bannerTasma)); assert.ok(rtl.kart >= 44);
   });
 
   // --- 4) Ülke bitince: damga, uçak geçişi, sıradaki ülke ---
@@ -189,7 +280,8 @@ try {
   await p.waitForFunction(() => typeof save.dunyaTuru.damgalar.FR === 'number', null, { timeout: 5000, polling: 20 });
   const g2 = await kopya(p, () => ({ fr: typeof save.dunyaTuru.damgalar.FR === 'number', elmas: save.elmas, level: game.level, toast: document.getElementById('toast').textContent }));
   const g2p = await perdeler();
-  await p.waitForTimeout(2000);
+  // ULK2: her ülkenin kutlama kartı var; kart TUR_KART_MS (2,8 sn) açık kalır, sonra uçak
+  await p.waitForTimeout(3000);
   const g3p = await perdeler();
   await p.waitForTimeout(1600);
   const g4 = await kopya(p, () => ({ level: game.level, tema: getTheme().name, toast: document.getElementById('toast').textContent, pgsBolum: _sahte.pgsBolum, acik: save.dunyaTuru.acik }));
@@ -198,11 +290,11 @@ try {
     assert.deepEqual(g1, { tur: true, level: 6, tanitim: '✈️ 6. Fransa — Eyfel Kulesi ve lavanta tarlası' });
   });
   sina('ülke bitince damga: FR damgası, +3 💎, bildirim, damga perdesi', () => {
-    assert.ok(g2.fr); assert.equal(g2.elmas, 13); assert.equal(g2.level, 6);
-    assert.equal(g2.toast, '🛂 Fransa damgası! +3 💎'); assert.deepEqual(g2p, { damga: true, gecis: false });
+    assert.ok(g2.fr); assert.equal(g2.elmas, 14); assert.equal(g2.level, 6); // TOD1: +3 damga +1 harita
+    assert.equal(g2.toast, '🛂 Fransa damgası! +220 💰 +4 💎'); assert.deepEqual(g2p, { damga: true, gecis: false });
   });
-  sina('1,8 sn sonra uçak geçişi perdesi', () => { assert.deepEqual(g3p, { damga: false, gecis: true }); });
-  sina('~3,3 sn sonra sıradaki ülke: bölüm 7 İtalya, tanıtım bildirimi, perdeler gizli, pgsBolum yok', () => {
+  sina('kutlama kartından (2,8 sn) sonra uçak geçişi perdesi', () => { assert.deepEqual(g3p, { damga: false, gecis: true }); });
+  sina('~4,6 sn sonra sıradaki ülke: bölüm 7 İtalya, tanıtım bildirimi, perdeler gizli, pgsBolum yok', () => {
     assert.deepEqual(g4, { level: 7, tema: 'İtalya', toast: '✈️ 7. İtalya — Kolezyum ve gondollu kanal iskelesi', pgsBolum: 0, acik: 7 });
     assert.deepEqual(g4p, { damga: false, gecis: false });
   });
@@ -213,7 +305,7 @@ try {
     game.runPara = 0; game.runElmas = 0; game.runZumrut = 0;
     endGame(false);
     const r = { lb: lb === JSON.stringify(loadLeaderboard()), hlOnce: hl, hlSonra: save.highestLevel, submit: _sahte.submit, pgsBitti: _sahte.pgsBitti,
-      acik: save.dunyaTuru.acik, sira: document.getElementById('gameover-rank').textContent, para: document.getElementById('final-para').textContent,
+      acik: save.dunyaTuru.acik, sira: document.getElementById('gameover-rank').textContent, para: (document.getElementById('final-para').dataset.son ?? document.getElementById('final-para').textContent),
       reklam: _sahte.reklam.slice(-1)[0] };
     tekrarOyna();
     r.tekrar = { level: game.level, tur: game.dunyaTuru, running: game.running };
@@ -235,7 +327,7 @@ try {
     startGame({ tur: true, ulke: 51 }); game.player.invuln = 1e9; game.bossDefeated = true; game.ghosts = [];
   });
   await p.waitForFunction(() => typeof save.dunyaTuru.damgalar.AR === 'number', null, { timeout: 5000, polling: 20 });
-  await p.waitForTimeout(2200);
+  await p.waitForTimeout(3200); // ULK2: kutlama kartı 2,8 sn
   const s = await kopya(p, () => {
     const r = { ar: typeof save.dunyaTuru.damgalar.AR === 'number', bitti: save.dunyaTuru.bitti, baslik: document.getElementById('gameover-title').textContent,
       reklam: _sahte.reklam.map((b) => b.kutlama), turBitti: game.turBitti, running: game.running,
@@ -265,7 +357,7 @@ try {
   const rf2p = await perdeler();
   sina('geçiş sırasında yenilgi + Tekrar Oyna: eski geçiş iptal, yeni oyun 6\'da kalır, perde yok, tek damga', () => {
     assert.deepEqual(rf1, { damga: false, gecis: false }); assert.deepEqual(rf2p, { damga: false, gecis: false });
-    assert.deepEqual(rf2, { level: 6, running: true, elmas: 13, fr: true });
+    assert.deepEqual(rf2, { level: 6, running: true, elmas: 14, fr: true }); // TOD1: +3 damga +1 harita (FR 6. ülke)
   });
   // Review Focus 4'ün duraklatma dalı (3.14.1): damga ya da uçak sırasında duraklatılan oyunda geçiş ilerlemez (bölüm
   // duraklatma ekranının arkasında değişmez); devam edince sürer
@@ -275,13 +367,13 @@ try {
     save.dunyaTuru = { acik: 7, damgalar: {}, bitti: 0 };
     startGame({ tur: true, ulke: 6 }); game.player.invuln = 1e9;
     turUlkesiBitti();
-    await bekle(asama === 'ucak' ? TUR_BEKLE_MS + 300 : 300);
+    await bekle(asama === 'ucak' ? TUR_KART_MS + 300 : 300);
     const perde = document.getElementById(asama === 'ucak' ? 'tur-gecis' : 'tur-damga').classList.contains('active');
     pauseGame();
-    await bekle(TUR_BEKLE_MS + TUR_UCAK_MS + 600);
+    await bekle(TUR_KART_MS + TUR_UCAK_MS + 600);
     const durakta = game.level;
     resumeGame();
-    await bekle(TUR_BEKLE_MS + TUR_UCAK_MS + 600);
+    await bekle(TUR_KART_MS + TUR_UCAK_MS + 600);
     const r = { perde, durakta, devamda: game.level };
     endGame(false);
     return r;
@@ -301,7 +393,7 @@ try {
     window.nextLevel = () => { _sayac.sonraki++; return _asil.nextLevel(); };
     turUlkesiBitti(); turUlkesiBitti();
   });
-  await p.waitForTimeout(3700);
+  await p.waitForTimeout(4700); // kart 2,8 sn + uçak 1,5 sn
   const ik = await kopya(p, () => {
     const r = { ..._sayac, level: game.level };
     window.damgaBas = _asil.damgaBas; window.nextLevel = _asil.nextLevel;
@@ -380,7 +472,7 @@ try {
     caldi.length = 0;
     durumGeldi(bos(7, 1));
     const damgada = { perde: document.getElementById('tur-damga').classList.contains('active'), damgalar: Object.keys(save.dunyaTuru.damgalar) };
-    await bekle(TUR_BEKLE_MS + 300);
+    await bekle(TUR_KART_MS + 300);
     const ucakta = { perde: document.getElementById('tur-gecis').classList.contains('active'), muzik: muzik.kod };
     durumGeldi(bos(8));
     await bekle(300);

@@ -44,8 +44,10 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🎬 Out of lives on the World Tour? Watch an ad and carry on where you left off (3 times per game).
-🐊 Crocodiles now lurk in the water: linger on the shore and they may bite!
-🌉 Swaying rope bridges over the lakes: cross quickly, linger in the middle and you'll fall in!
-🐾 Pets are here: take a cat, dog or bird along and fight ghosts together!
-🌿 Hide in bushes where ghosts can't see you; ghosts no longer spawn right next to you.
+🍳 New legendary item Frying Pan: the hunter swings it at the crocodile, which squeaks and flees, dropping 10 coins.
+🏪 Shops now use each country's own buildings.
+↩️ Back buttons sit in the top left on every screen.
+🛡️ When the shield totem absorbs a hit, you are briefly invulnerable.
+🗺️ The map no longer suddenly refreshes; rivers and lava run smooth on weak tablets.
+🌐 Online: you can hear the other player's shots, and nobody appears above the water.
+🔊 Coin and armor sounds are softer.

@@ -52,4 +52,4 @@
 # istek 2026-12-12: SUR-UYUM kuralı (kullanıcının açık onayı, 12 Aralık: "Firebase kural basamağını (sv ≥ 5) yayınlayayım mı?" → "Evet, yayınla"): rooms/$id/players/$uid .validate'e sv >= 5 basamağı (yj >= 4 odaya yalnız sv >= 5 istemci girer; yj < 4 odalar eskisi gibi). Eski sürüm (açık kalmış sekme, Play 3.30.0) yeni odaya giremez — çevrimiçi ışınlanma/takılma nedeni sürüm karışması (1a2717ce). Yeni istemci zaten yayında ve sv 5 yazıyor.
 # (yapıldı 2026-12-12, koşu 48974966555: "yayin" işi başarılı (44 sn); sv >= 5 basamağı yayında) durum, yayinla
 # istek 2026-12-12: NARA-AG kuralı (kullanıcının açık onayı, 12 Aralık: "Karakter sesleri için Firebase "nr" kuralını yayınlayayım mı?" → "Evet, yayınla"): rooms/$id/players/$uid/nr (sayı, 0–64000; oyuncunun son karakter sözü sırası). Yalnız ekleme; istemci 9e3a9920 ile yayında.
-yayinla
+# (yapıldı 2026-12-12, koşu 48977821717 başarılı; players/$uid/nr yayında) durum, yayinla

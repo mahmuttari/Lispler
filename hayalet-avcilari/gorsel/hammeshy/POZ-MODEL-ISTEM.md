@@ -261,3 +261,188 @@ CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attac
 
 LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, both hands, the feather wand and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
 ```
+
+## POZ4: kalan 5 avcı × 3 kostüm (12 Aralık 2026)
+
+(beti-poz bölümü elle düzeltildi: tasarım görselinde lolipop yok; `poz4-istem.py` yeniden çalıştırılırsa bu düzeltme kaybolur.)
+Kullanıcı 12 Ara 2026: "1 a evet yap" (kalan 5 avcının pozlu kart modeli): Beri (`beti`), Fanatik, Kinkin, Kornet, Ponko; her birinin 3 kostümü, 15 model. Önce `<kod>-poz`, sonra onu poz örneği alan `<kod>-2-poz` ve `<kod>-3-poz`. Pozlar POZ1 kart pozlarıyla aynı; silah tutuşu tasarım görselindeki gibi.
+
+### beti-poz
+
+Ekler: `gorsel/hamblender/ref-beti.png`, `gorsel/hamblender/MS09.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved design of the game hero "Beri" with one fist raised (the lollipop is NOT shown in it: draw it exactly as described below). Attached image 2 is the approved model sheet of the SAME character standing empty-handed in an A-pose. Keep from image 2: exactly the same face, long wavy brown hair, a purple-white striped beret with a candy swirl pin, a pink sweater with small white hearts, purple trousers, purple sneakers, body shape, proportions (head about 30% of body height), height, gender (girl), four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: her cheerful look; the lollipop comes only from the description below. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the lollipop, the beret and the feet inside the image.
+
+POSE (cheerful, sweet girl at rest, natural and NOT exaggerated): standing upright, weight on her right leg, her left foot half a step back resting lightly on its toes. Her RIGHT arm (on the viewer's LEFT in the front view) is raised up and a little out to the side with the elbow slightly bent, and her RIGHT fist holds the lollipop stick so that the round candy disc is just ABOVE and OUTSIDE the right side of her beret, facing forward, with a clear gap of at least a hand's width between the candy and her beret and hair in every view. Her LEFT arm hangs relaxed a little away from her side, the hand open. Big sweet smile, looking straight ahead. Nothing else held.
+
+LOLLIPOP: a giant cartoon lollipop staff: a big round FLAT swirl candy disc (pink and white spiral, about as wide as her head and THICK like a cookie, so it survives 3D reconstruction) on a THICK white stick (about as thick as her thumb) about as long as her forearm and hand.
+
+Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### beti-2-poz
+
+Ekler: `gorsel/hammeshy/pafta/beti-poz.png`, `gorsel/hammeshy/pafta/beti-2.png`, `gorsel/hammeshy/kostum-ref/beti-2.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Beri" holding her big lollipop in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Chocolate" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right arm raised up and a little out to the side, the right fist holding the lollipop stick so that the candy disc is just above and outside the right side of the beret, left arm relaxed at her side, left foot half a step back on its toes), the same lollipop (big round flat pink-and-white swirl candy disc, thick like a cookie, on a thick white stick), the same gaps between the lollipop and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Chocolate": long wavy brown hair, an orange-and-white striped beret with a small swirl lollipop pin, a brown sweater with small white hearts, purple trousers, purple sneakers, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Chocolate" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the lollipop, the beret and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### beti-3-poz
+
+Ekler: `gorsel/hammeshy/pafta/beti-poz.png`, `gorsel/hammeshy/pafta/beti-3.png`, `gorsel/hammeshy/kostum-ref/beti-3.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Beri" holding her big lollipop in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Rainbow Lollipop" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right arm raised up and a little out to the side, the right fist holding the lollipop stick so that the candy disc is just above and outside the right side of the beret, left arm relaxed at her side, left foot half a step back on its toes), the same lollipop (big round flat pink-and-white swirl candy disc, thick like a cookie, on a thick white stick), the same gaps between the lollipop and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Rainbow Lollipop": long wavy brown hair, a pink-and-white striped beret with a small rainbow pin, a cyan sweater with small white hearts, purple trousers, purple sneakers, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Rainbow Lollipop" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the lollipop, the beret and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### fanatik-poz
+
+Ekler: `gorsel/hamblender/ref-fanatik.png`, `gorsel/hamblender/MS10.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved design of the game hero "Fanatik" holding his toy nunchaku. Attached image 2 is the approved model sheet of the SAME character standing empty-handed in an A-pose. Keep from image 2: exactly the same face, spiky black hair, a red headband with two long tails, a white karate gi with a black belt, black-and-white shoes, body shape, proportions (head about 30% of body height), height, gender (boy), four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the toy nunchaku and the natural way the hand grips it. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the toy nunchaku, the headband tails and the feet inside the image.
+
+POSE (focused young karate fighter in a calm ready stance, natural and NOT exaggerated): feet a bit wider than shoulder-width, knees slightly bent, weight even, the body turned very slightly to his left (toward the viewer's right in the front view). His RIGHT arm (on the viewer's LEFT in the front view) is raised with the elbow bent and pointing down-outward, and his RIGHT fist holds BOTH sticks of the toy nunchaku together, pointing straight UP, beside and a little above his right shoulder, the short chain forming a small loop above the fist; keep a clear gap of at least a hand's width between the toy and his head, hair and headband tails in every view. His LEFT forearm is held in front of his chest with the elbow bent, the open palm facing forward at chest height (a calm martial-arts guard). Determined friendly smile, looking straight ahead. The headband tails hang behind his head and must not touch the toy nunchaku.
+
+TOY NUNCHAKU: a chunky cartoon TOY nunchaku prop for a kids video game (soft foam training toy, rounded edges, nonfunctional, like a toy from a toy shop): two THICK red foam sticks with dark grey rounded end caps, joined at their top ends by a SHORT, THICK grey chain of three big links (everything thicker than real, so it survives 3D reconstruction). Each stick is about as long as his forearm.
+
+Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### fanatik-2-poz
+
+Ekler: `gorsel/hammeshy/pafta/fanatik-poz.png`, `gorsel/hammeshy/pafta/fanatik-2.png`, `gorsel/hammeshy/kostum-ref/fanatik-2.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Fanatik" holding his toy nunchaku in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Red Gi" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (feet wide, knees slightly bent, right fist holding both sticks of the toy nunchaku together pointing up beside and a little above the right shoulder, left open palm facing forward in front of the chest as a calm guard), the same toy nunchaku (harmless cartoon foam toy: two thick red sticks with dark grey rounded caps joined at the top by a short thick grey chain of three big links), the same gaps between the toy nunchaku and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Red Gi": spiky black hair, a red headband with flowing tails, a red karate gi top, black belt, white karate trousers, black and white shoes, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Red Gi" design does not show. The headband tails hang behind his head and must not touch the toy nunchaku. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the toy nunchaku, the headband tails and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### fanatik-3-poz
+
+Ekler: `gorsel/hammeshy/pafta/fanatik-poz.png`, `gorsel/hammeshy/pafta/fanatik-3.png`, `gorsel/hammeshy/kostum-ref/fanatik-3.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Fanatik" holding his toy nunchaku in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Dragon Master" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (feet wide, knees slightly bent, right fist holding both sticks of the toy nunchaku together pointing up beside and a little above the right shoulder, left open palm facing forward in front of the chest as a calm guard), the same toy nunchaku (harmless cartoon foam toy: two thick red sticks with dark grey rounded caps joined at the top by a short thick grey chain of three big links), the same gaps between the toy nunchaku and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Dragon Master": spiky golden-blond hair, a red headband with flowing tails, a navy-blue karate gi top, black belt, white karate trousers, black and white shoes, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Dragon Master" design does not show. The headband tails hang behind his head and must not touch the toy nunchaku. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the toy nunchaku, the headband tails and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### kinkin-poz
+
+Ekler: `gorsel/hamblender/ref-kinkin.png`, `gorsel/hamblender/MS01.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved design of the game hero "Kinkin" holding his toy space blaster. Attached image 2 is the approved model sheet of the SAME character standing empty-handed in an A-pose. Keep from image 2: exactly the same face, spiky brown hair, a blue jumpsuit jacket with a brown utility belt and pouches, dark blue cargo trousers, dark grey boots, body shape, proportions (head about 30% of body height), height, gender (boy), four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the toy space blaster and the natural way the hand grips it. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the toy blaster tip and the feet inside the image.
+
+POSE (confident young space ranger at rest, natural and NOT exaggerated): standing upright, feet a little apart, weight even. His RIGHT arm (on the viewer's LEFT in the front view) is bent with the elbow down close to his side, and his RIGHT fist holds the toy blaster by its grip at shoulder height beside his right shoulder, the barrel pointing STRAIGHT UP, with a clear gap of at least a hand's width between the toy and his head and hair in every view. His LEFT arm hangs relaxed beside his left hip, the fingers loose. Confident friendly smile, looking straight ahead. Nothing else held.
+
+TOY SPACE BLASTER: a chunky cartoon TOY space blaster prop for a kids video game (painted plastic, rounded edges, nonfunctional, like a toy from a toy shop): a light grey rounded body, a dark grey grip, a short THICK barrel ending in a glowing cyan ring tip (everything thicker than real, so it survives 3D reconstruction). The toy is about as long as his hand and forearm.
+
+Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### kinkin-2-poz
+
+Ekler: `gorsel/hammeshy/pafta/kinkin-poz.png`, `gorsel/hammeshy/pafta/kinkin-2.png`, `gorsel/hammeshy/kostum-ref/kinkin-2.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Kinkin" holding his toy space blaster in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Pink Prince" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right fist holding the toy blaster at shoulder height beside the right shoulder with the barrel pointing straight up, right elbow down by his side, left arm relaxed beside the left hip), the same toy space blaster (harmless cartoon toy: light grey rounded body, dark grey grip, short thick barrel with a glowing cyan ring tip), the same gaps between the toy space blaster and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Pink Prince": golden-blond spiky hair, a small golden crown, a magenta-pink prince uniform jacket with gold buttons, gold trim and epaulettes, brown belt with a gold buckle, magenta-pink trousers, dark brown boots with gold cuffs (he is still a boy), and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Pink Prince" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the toy blaster tip and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### kinkin-3-poz
+
+Ekler: `gorsel/hammeshy/pafta/kinkin-poz.png`, `gorsel/hammeshy/pafta/kinkin-3.png`, `gorsel/hammeshy/kostum-ref/kinkin-3.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Kinkin" holding his toy space blaster in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Golden Legend" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right fist holding the toy blaster at shoulder height beside the right shoulder with the barrel pointing straight up, right elbow down by his side, left arm relaxed beside the left hip), the same toy space blaster (harmless cartoon toy: light grey rounded body, dark grey grip, short thick barrel with a glowing cyan ring tip), the same gaps between the toy space blaster and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Golden Legend": cream platinum-blond spiky hair, a shiny gold armour-style jacket with a V-shaped chest piece and rounded shoulder pads, gold belt, olive-gold trousers, shiny golden boots with knee guards, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Golden Legend" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the toy blaster tip and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### kornet-poz
+
+Ekler: `gorsel/hamblender/ref-kornet.png`, `gorsel/hamblender/MS03.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved design of the game hero "Kornet" holding his crystal staff. Attached image 2 is the approved model sheet of the SAME character standing empty-handed in an A-pose. Keep from image 2: exactly the same face, fluffy purple cloud-like body made of round puffy lobes, white skull-mask face with a stitched smile, short purple arms and legs, purple boots, body shape, proportions (head about 30% of body height), height, gender (male creature), four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the crystal staff and the natural way the hand grips it. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the crystal on top of the staff and the feet inside the image.
+
+POSE (calm, mysterious little wizard creature at rest, natural and NOT exaggerated): standing upright, feet a little apart, weight even. His RIGHT hand (on the viewer's LEFT in the front view) grips the staff at shoulder height, the elbow bent and out to the side, and the staff stands UPRIGHT a little outside his right side: its lower end rests on the ground just outside his right foot and the purple crystal is above his head height, with a clear gap of at least a hand's width between the staff and his puffy body and head in every view. His LEFT hand is held in front of his chest with the open palm facing up and forward, as if casting a small spell (no effects, no glow, nothing in the hand). Friendly stitched smile, looking straight ahead.
+
+CRYSTAL STAFF: a crystal staff: a THICK golden-brown wooden pole wrapped by a gold spiral band (the pole about as thick as his wrist, so it survives 3D reconstruction) with a big faceted purple crystal on top held in a small gold claw. The staff is about as tall as he is.
+
+Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### kornet-2-poz
+
+Ekler: `gorsel/hammeshy/pafta/kornet-poz.png`, `gorsel/hammeshy/pafta/kornet-2.png`, `gorsel/hammeshy/kostum-ref/kornet-2.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Kornet" holding his crystal staff in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Candy" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right hand gripping the upright staff at shoulder height, the staff standing a little outside the right side with its lower end on the ground outside the right foot and the crystal above head height, left open palm up and forward in front of the chest), the same crystal staff (thick golden-brown pole wrapped by a gold spiral band, big faceted purple crystal on top in a small gold claw, as tall as he is), the same gaps between the crystal staff and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Candy": the same fluffy cloud-like body made of round puffy lobes but MINT GREEN, the same white skull-mask face with stitched smile, purple arms, purple legs and purple boots, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Candy" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the crystal on top of the staff and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### kornet-3-poz
+
+Ekler: `gorsel/hammeshy/pafta/kornet-poz.png`, `gorsel/hammeshy/pafta/kornet-3.png`, `gorsel/hammeshy/kostum-ref/kornet-3.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Kornet" holding his crystal staff in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Galaxy Wizard" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (right hand gripping the upright staff at shoulder height, the staff standing a little outside the right side with its lower end on the ground outside the right foot and the crystal above head height, left open palm up and forward in front of the chest), the same crystal staff (thick golden-brown pole wrapped by a gold spiral band, big faceted purple crystal on top in a small gold claw, as tall as he is), the same gaps between the crystal staff and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Galaxy Wizard": a sky-blue fluffy body made of round puffy lobes with small purple stars, a tall purple wizard hat with a gold star, a purple cape with gold trim and a gold star clasp, the same white skull-mask face with stitched smile, purple arms, legs and boots, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Galaxy Wizard" design does not show. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the crystal on top of the staff and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### ponko-poz
+
+Ekler: `gorsel/hamblender/ref-ponko.png`, `gorsel/hamblender/MS06.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved design of the game hero "Ponko" holding his toy revolver. Attached image 2 is the approved model sheet of the SAME character standing empty-handed in an A-pose. Keep from image 2: exactly the same face, a wide brown cowboy hat, brown hair, a red shirt, a brown belt with a holster, dark trousers, brown cowboy boots, body shape, proportions (head about 30% of body height), height, gender (boy), four-view layout, light grey background and glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). Take from image 1: the toy revolver and the natural way the hand grips it. OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the hat, the toy revolver and the feet inside the image.
+
+POSE (friendly little sheriff saying hello, natural and NOT exaggerated): standing upright, feet a little apart, weight slightly on his right leg. His LEFT hand (on the viewer's RIGHT in the front view) is raised to the front brim of his cowboy hat, the fingers touching the brim in a friendly hat salute, the elbow out to the side. His RIGHT arm hangs down a little away from his body and his RIGHT fist holds the toy revolver beside his right hip, the barrel pointing DOWN toward the ground and a little forward, with a clear gap of at least a hand's width between the toy and his leg and holster in every view. Head tilted very slightly, cheeky friendly grin, looking straight ahead. The hat brim must not hide his face.
+
+TOY REVOLVER: a chunky cartoon TOY cap-gun revolver prop for a kids video game (painted plastic, rounded edges, nonfunctional, like a toy from a toy shop): a short THICK silver barrel and round cylinder and a brown wooden grip (everything thicker than real, so it survives 3D reconstruction). The toy is about as long as his hand.
+
+Fully clothed as in the design, no makeup. Only a faint soft contact shadow under each view.
+```
+
+### ponko-2-poz
+
+Ekler: `gorsel/hammeshy/pafta/ponko-poz.png`, `gorsel/hammeshy/pafta/ponko-2.png`, `gorsel/hammeshy/kostum-ref/ponko-2.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Ponko" holding his toy revolver in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Orange" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (left hand raised to the front brim of the hat in a friendly salute, right fist holding the toy revolver beside the right hip with the barrel pointing down to the ground and clear of the leg), the same toy revolver (harmless cartoon toy: short thick silver barrel and round cylinder, brown wooden grip), the same gaps between the toy revolver and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Orange": a brown wide-brim cowboy hat with a band, short brown hair under the hat, an orange shirt, brown belt with a gold buckle and an empty holster, dark trousers, brown boots, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Orange" design does not show. The hat brim must not hide his face. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the hat, the toy revolver and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```
+
+### ponko-3-poz
+
+Ekler: `gorsel/hammeshy/pafta/ponko-poz.png`, `gorsel/hammeshy/pafta/ponko-3.png`, `gorsel/hammeshy/kostum-ref/ponko-3.png`
+
+```
+CHARACTER MODEL SHEET (turnaround) for a 3D modeler, POSED statue version. Attached image 1 is the approved POSED model sheet of the game hero "Ponko" holding his toy revolver in the default costume. Attached image 2 is the approved model sheet of the SAME character in the costume "Golden Hat" (A-pose, empty hands), and image 3 is the approved design of that costume. Keep from image 1: exactly the same pose in every view (left hand raised to the front brim of the hat in a friendly salute, right fist holding the toy revolver beside the right hip with the barrel pointing down to the ground and clear of the leg), the same toy revolver (harmless cartoon toy: short thick silver barrel and round cylinder, brown wooden grip), the same gaps between the toy revolver and the body, the four-view layout, scale and baseline. Take from images 2 and 3: the whole costume and look of "Golden Hat": a shiny golden wide-brim cowboy hat, short brown hair under the hat, a yellow shirt, brown belt with a gold buckle and an empty holster, dark trousers, brown boots, and the same face and proportions (head about 30% of body height). Do NOT keep any piece of the default costume that the "Golden Hat" design does not show. The hat brim must not hide his face. Glossy stylized 3D render look (soft clay/vinyl toy, saturated colours, soft studio light from the upper left). OPAQUE image, plain flat light grey background (#d9d9d9). NO text, NO labels, NO grid, NO frames.
+
+LAYOUT: four full-body ORTHOGRAPHIC views (no perspective) of the same posed character side by side, left to right: 1) FRONT, 2) LEFT SIDE profile (character facing left), 3) BACK, 4) THREE-QUARTER FRONT, exactly as in image 1. The pose is IDENTICAL in all four views: it is one single statue seen from four sides. Exactly the same height and scale in all four, feet on one common baseline, generous spacing so nothing touches or overlaps, the whole figure, the hat, the toy revolver and the feet inside the image. Nothing else held. Only a faint soft contact shadow under each view.
+```

@@ -100,6 +100,31 @@ Kullanıcı seçim sayfasından (Artifact) 18 model seçti: Veryi, Marli (`mark`
 | sercin-2-poz | 15.000 | 0,84 MB | turuncu kedi kulaklı |
 | sercin-3-poz | 15.000 | 0,85 MB | sarı kedi kulaklı |
 
+## Pozlu kart modelleri, 3. grup (POZ4, 12 Aralık 2026; 12 avcının hepsi tamam)
+
+Kullanıcı: "1 a evet yap" (kalan 5 avcı × 3 kostüm). Beri (`beti`), Fanatik, Kinkin, Kornet, Ponko × 3 kostüm = 15 model. Yol POZ3 ile aynı:
+Codex paftası (`POZ-MODEL-ISTEM.md` POZ4 bölümü; beti-poz bloğu lolipop için elle düzeltildi) → `meshy_girdi.py` → Meshy 7.5 Flagship,
+çok görüşlü (ön + arka + sağ), Standart çözünürlük, doku Meshy 7 2K, Görüntü İyileştirme KAPALI → Remesh 15K → `poz_kart_cevir.py`.
+Model başına 30 kredi (15 model = 450 kredi); iş sonunda kalan 3.690. Ham `<kod>-15k.glb` (10–13 MB) commit dışı (`.gitignore`).
+
+| kod | remesh üçgen | kart GLB | Meshy'deki adı / not |
+|---|---|---|---|
+| beti-poz | 15.000 | 0,80 MB | "Lollipop Luna"; lolipop sağ elde, yukarıda |
+| beti-2-poz | 15.000 | 0,79 MB | "Lollipop Girl" (kahverengi) |
+| beti-3-poz | 15.000 | 0,81 MB | "Lollipop Dreamer" (turkuaz) |
+| fanatik-poz | 15.602 | 0,98 MB | "Nunchaku Ninja Boy" (beyaz kimono) |
+| fanatik-2-poz | 15.000 | 0,80 MB | "Nunchaku Ninja Boy" (kırmızı) |
+| fanatik-3-poz | 15.000 | 0,81 MB | "Ninja Nunchaku Kid" (lacivert) |
+| kinkin-poz | 15.000 | 0,80 MB | "Galactic Gadgeteer"; tabanca omuz hizasında |
+| kinkin-2-poz | 15.000 | 0,81 MB | "Cosmic Crown Prince" |
+| kinkin-3-poz | 15.000 | 0,82 MB | "Golden Star Cadet" |
+| kornet-poz | 15.000 | 0,73 MB | "Purple Crystal Guardian"; asa solda |
+| kornet-2-poz | 15.000 | 0,76 MB | "Turquoise Spellblossom" |
+| kornet-3-poz | 15.000 | 0,82 MB | "Whimsy Star Mage" (büyücü şapkalı) |
+| ponko-poz | 15.000 | 0,81 MB | "Little Cowboy Hero"; şapka selamı, tabanca aşağıda |
+| ponko-2-poz | 15.000 | 0,81 MB | "Little Frontier Sheriff" (turuncu) |
+| ponko-3-poz | 15.000 | 0,82 MB | "Toy Cowboy Sheriff" (sarı) |
+
 ## Oyun modellerinin yenilenmesi (YEN1, 10 Aralık 2026; TAMAM)
 
 Kullanıcı: "Oyundaki başlangıç default karakterleri de bunlarla değiştirelim. Oyundakiler de çok çirkin duruyor." ve "Hepsini yenileyelim karakterlerin. Seçmediklerim de dahil." 12 avcı × 3 kostüm = 36 oyun modeli (bot hariç) Meshy 7.5 Flagship ile A-pozda yeniden üretildi; Remesh 15K üçgen (0 kredi), Meshy insansı rig (ücretsiz), indirme glb + Mixamo + iki animasyon (Running, Walking) tek dosya. Ham dosyalar bu klasörde `<kod>.glb`, `<kod>-2.glb`, `<kod>-3.glb` adlarının üstüne yazıldı (eskileri git geçmişinde). Boy 1,90 m, 15.000–15.600 üçgen.

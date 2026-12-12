@@ -31,6 +31,7 @@ export const POZ_TABLO = {
     don: 0,
     ortakHaric: ["nefes", "nefesBas", "agirlik", "agirlikBas", "silahKolu"],
     jest: { kanallar: [["elSag", "x", 0.06]], ic: 1.6, D: 2.4, P: 9 },
+    model: true, // POZ4: kartta pozlu Meshy modeli (avci-<kostüm anahtarı>-poz.glb), yoksa iskelet pozu
   },
 
   // veryi: iri demirci torunu, dev çekiç. Çekiç omuz üstünde geri-yukarı (yazılmış tutuş), sol el belde,
@@ -69,6 +70,7 @@ export const POZ_TABLO = {
     },
     don: 0,
     jest: { kanallar: [["elSol", "z", 0.10], ["dirsekSol", "x", 0.04]], ic: 1.8, D: 3.0, P: 8 },
+    model: true, // POZ4: kartta pozlu Meshy modeli (avci-<kostüm anahtarı>-poz.glb), yoksa iskelet pozu
   },
 
   // mark (Marli): arbalet iki elle göğüs önünde çapraz yukarı-sola; sol el silahın üstünde,
@@ -131,6 +133,7 @@ export const POZ_TABLO = {
     },
     don: 0,
     jest: { kanallar: [["bas", "x", 0.05], ["dirsekSol", "x", 0.04]], ic: 4.8, D: 2.4, P: 9, yarim: true },
+    model: true, // POZ4: kartta pozlu Meshy modeli (avci-<kostüm anahtarı>-poz.glb), yoksa iskelet pozu
   },
 
   // gul (Güllu): yay sağ yumrukta dik, yumruk yayın tam ortasında; ön kol bel hizasında yana-öne uzanır. Yay kendi
@@ -189,6 +192,7 @@ export const POZ_TABLO = {
     don: 0,
     ortakHaric: ["agirlik", "agirlikBas"],
     jest: { kanallar: [["elSag", "z", 0.10], ["dizSol", "x", 0.05]], ic: 1.5, D: 3.0, P: 8 },
+    model: true, // POZ4: kartta pozlu Meshy modeli (avci-<kostüm anahtarı>-poz.glb), yoksa iskelet pozu
   },
 
   // fanatik: kung-fu duruşu; silah yukarı-dışa, sol avuç göğüs hizasında önde açık, dizler hafif bükük,
@@ -211,6 +215,7 @@ export const POZ_TABLO = {
     don: 0.3,
     ortakHaric: ["agirlik", "agirlikBas"],
     jest: { kanallar: [["dirsekSol", "x", 0.05], ["govde", "y", 0.03]], ic: 2.8, D: null, P: null },
+    model: true, // POZ4: kartta pozlu Meshy modeli (avci-<kostüm anahtarı>-poz.glb), yoksa iskelet pozu
   },
 
   // silsen: bayrak asa dışa eğik dik (sağ el göğüs hizasında dışta), sol el göğüste.

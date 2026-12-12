@@ -1,5 +1,17 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 12 Aralık 2026 sabah (yerel, 1. bilgisayar) — POZ4: kalan 5 avcının 15 pozlu kart modeli (yerel commit; web gönderimi kullanıcıda)
+
+Kullanıcı ("Bütün işlemleri tamamlandı mı…" sorusuna seçimli yanıt): "1 a evet yap.  2 a".
+- POZ4: Beri (`beti`), Fanatik, Kinkin, Kornet, Ponko × 3 kostüm = 15 model, POZ3 yoluyla (Codex paftası → `meshy_girdi.py` → Meshy 7.5,
+  Standart, Görüntü İyileştirme kapalı, 450 kredi, kalan 3.690 → Remesh 15K → `poz_kart_cevir.py`). Böylece Karakterler ekranındaki 12 avcının
+  36 kartının hepsi pozlu Meshy modeli. Kod değişikliği yok: `poz-tablo.js`'te beş avcıya `model: true`. Kinkin'in kendi "idle" klibi kartta
+  etkisiz kalır (model varken iskelet çizilmez); oyun ve detay paneli aynı.
+- Sınama: `test/poz4.test.mjs` 19/19 (yeni), poz3 22/22, poz2 10/10 (b3 artık sayfada `pozTablo.kinkin.model=false` yapıp iskelet yolunu
+  sınıyor; 12 avcının hepsinde model olduğundan), poz1 16/16. Görsel denetim: önce/sonra görüntüsü (15 kart, silahlar elde, kostüm renkleri doğru).
+- Ham `gorsel/hammeshy/<kod>-15k.glb` (15 dosya, 10–13 MB) `.gitignore`'da, commit dışı. Durum tablosu `gorsel/hammeshy/DURUM.md`.
+- Açık: web "Gönder" (kullanıcıya soruldu); Play sonraki sürümle.
+
 ## 11–12 Aralık 2026 (yerel, 1. bilgisayar) — açık listenin tamamı + kullanıcının 11 Aralık listesi; tam sınama, web, Firebase kuralları, Play 3.30.0 (78)
 
 Kullanıcı: "Bence burada yazılı listeyi tamamla sonra play'e gönder. Cevap verilmesi gereken soruları benim önüme çıkar"; "benim karar

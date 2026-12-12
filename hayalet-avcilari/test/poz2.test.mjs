@@ -210,10 +210,12 @@ await sina('b2) poz kapalı: durum "istenmedi", çizili değil, hiç /-poz.glb/ 
   } finally { await ctx.close(); }
 });
 
-// b3) Öteki karakter: pozlu model yok
-await sina('b3) kinkin: durum null, çizili değil', async () => {
+// b3) Pozlu modeli kapalı karakter: POZ4'ten beri 12 avcının hepsinde model var; bayrağı
+// sayfada kapatıp "model yok" yolunun (iskelet pozu) hâlâ çalıştığına bakılır.
+await sina('b3) model bayrağı kapalı (kinkin): durum null, çizili değil', async () => {
   const { p, ctx } = await sayfaAc(800, 900);
   try {
+    await p.evaluate(() => { window.UcAvci.pozTablo.kinkin.model = false; });
     await kart(p, 'kinkin', 0, true);
     await new Promise((r) => setTimeout(r, 4000));
     const durum = await p.evaluate(() => window.UcAvci.pozModelDurum('kinkin', 0));

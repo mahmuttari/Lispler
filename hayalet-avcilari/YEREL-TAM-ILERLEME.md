@@ -287,6 +287,9 @@ Biçim: `- [ ] Kod — durum — kanıt`. [x] = çalışan oyunda kanıtlandı; 
   (0. bölümdeki yol 2. bilgisayarın); GLB işleri saf Python + Meshy Remesh ile.
 - [x] POZ3 — seçilen 18 avcı kartı (Veryi, Marli, Kenit, Rani, Silsen, Serçin × 3 kostüm) ChatGPT paftası → Meshy pozlu modelle (Remesh 15K,
   kart GLB 0,72–1,12 MB; poz-tablo.js model:true; kod değişikliği yok) — `test/poz3.test.mjs` 22/22; ham `-15k.glb`ler commit dışı (karar kullanıcıda)
+- [x] POZ4 — kalan 5 avcı (Beri, Fanatik, Kinkin, Kornet, Ponko × 3 kostüm = 15 model; kullanıcı: "1 a evet yap") aynı yolla: 12 avcının 36
+  kartının hepsi pozlu Meshy modeli (kart GLB 0,73–0,98 MB; 450 kredi, kalan 3.690) — `test/poz4.test.mjs` 19/19; poz2 b3 bayrak kapatılarak
+  iskelet yolunu sınar (10/10), poz3 22/22, poz1 16/16; yerel commit, web gönderimi kullanıcıda
 - [x] YEN1 — 12 avcının 36 oyun modeli Meshy 7.5 ile yenilendi (A-poz, Remesh 15K, Meshy rig, Blender çevirici + rig aktarma; kartlar yeniden) — `test/yen1.test.mjs` 8/8
 - [x] KMR1 — kamera geri çekildi (uzun kenar 1150 dünya birimi; oyun mantığı eski görüşte) — `test/kmr1.test.mjs`; S1–S4, S6 yanıtlandı (KMR2/KMR3)
 - [x] B3D1/BMD1/BSM1/BTR1 — klasik boss 3B sayfa (ChatGPT paftası → Meshy → 8 yön), boss atışları 3B (küre, bumerang, meteor taşı), 3B kükreme ve

@@ -1143,6 +1143,8 @@ function prtSprite(h) {
 
 // Portal: resim yok; açılış (ölçek + parlama), boşta (girdap), girilirken (hızlanan girdap + ışık patlaması)
 function aePortalCiz(ctx, s, now) {
+  const p3 = window.Portal3D; // PRT3: 3B model (portal-3d.js) ilk gerektiğinde yüklenir
+  if (p3 && !p3.hazir()) p3.hazirla();
   const px = s.portalX, py = s.portalY;
   if (!aeEkranda(px, py, 150)) return;
   prtHazirla();
@@ -1159,6 +1161,7 @@ function aePortalCiz(ctx, s, now) {
   const spin = t * 1.7 + (az ? 0 : ek * ek * 7);
   const nabiz = az ? 1 : 1 + 0.06 * Math.sin(t * 3.2);
   const aOlcek = olcek * nabiz;
+  if (p3 && p3.hazir()) { prt3dCiz(ctx, p3, sp, px, py, gir, olcek, nabiz, ek, t, spin, az); return; } // PRT3: 3B model yolu
 
   ctx.save();
   // Zemin gölgesi (portal yerde duruyor)
@@ -1287,6 +1290,120 @@ function aePortalCiz(ctx, s, now) {
   ctx.restore();
 }
 
+// ---- PRT3: 3B portal modeli (portal-3d.js sprite'ı) ----
+// Kullanıcı (12 Ara 2026): "o Portalı ... üç boyutlu yapalım ... ışıl ışıl". PRT1'in "yalnız kod" kararını günceller: model sprite'ı tek
+// drawImage ile yerde durur; üstüne ayna yüzeyine kırpılmış canlı girdap, nabızlı halka ve parçacıklar kodla çizilir. Rünler ve kod
+// halkası/diski bu yolda çizilmez. portalX/portalY ve 38 px giriş eşiği değişmez.
+const PRT3_BOY = 150; // ekrandaki model yüksekliği (dünya px)
+const _prt3A = { x: 0, y: 0 };
+// Ayna merkezinin dünya konumu (portal tam açık ölçekte); model hazır değilse null. Sonuç nesnesi yeniden kullanılır.
+function prt3AynaMerkez(s) {
+  const p3 = window.Portal3D;
+  if (!p3 || !p3.hazir()) return null;
+  const o = p3.olcu();
+  if (!o) return null;
+  const oc = PRT3_BOY / (o.boy || o.h);
+  _prt3A.x = s.portalX + (o.aynaX - o.ayakX) * oc;
+  _prt3A.y = s.portalY + PRT.RY * 0.96 + (o.aynaY - o.ayakY) * oc;
+  return _prt3A;
+}
+function prt3dCiz(ctx, p3, sp, px, py, gir, olcek, nabiz, ek, t, spin, az) {
+  const o = p3.olcu(), im = p3.sprite();
+  if (!o || !im) return;
+  const PI2 = Math.PI * 2, RX = PRT.RX, ol = Math.max(0, olcek);
+  const oc = PRT3_BOY / (o.boy || o.h) * ol;                    // sprite px → dünya px (açılış ölçeği dahil)
+  const fx = px, fy = py + PRT.RY * 0.96;                       // kaidenin alt-ortası: eski gölge yeri
+  const ax = fx + (o.aynaX - o.ayakX) * oc, ay = fy + (o.aynaY - o.ayakY) * oc;
+  const arx = o.aynaRX * oc, ary = o.aynaRY * oc;
+  const rx = arx * nabiz, ry = ary * nabiz, kal = arx / RX;
+  ctx.save();
+  // 1) Zemin gölgesi
+  ctx.globalAlpha = 0.28 * gir;
+  ctx.fillStyle = "#000";
+  ctx.beginPath(); ctx.ellipse(fx, fy, RX * 0.95 * ol, 9 * ol, 0, 0, PI2); ctx.fill();
+  // 2) Arka ışıma (ayna merkezinde)
+  ctx.globalCompositeOperation = "lighter";
+  const gb = RX * 4.2 * ol * nabiz;
+  ctx.globalAlpha = Math.min(1, (0.5 + 0.5 * ek) * gir);
+  ctx.drawImage(sp.glow, ax - gb / 2, ay - gb * 0.62, gb, gb * 1.24);
+  // 3) Model
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = gir;
+  if (oc > 0) ctx.drawImage(im, fx - o.ayakX * oc, fy - o.ayakY * oc, o.w * oc, o.h * oc);
+  ctx.translate(ax, ay);
+  // 4) Ayna yüzeyinde hafif canlı girdap + merkez parlaması
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(0, 0, arx, ary, 0, 0, PI2); ctx.clip();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+  const ga = (0.35 + 0.45 * ek) * gir;
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.strokeStyle = pass === 0 ? sp.orta : sp.kol;
+    ctx.lineWidth = (pass === 0 ? 7 : 2.6) * kal;
+    ctx.globalAlpha = (pass === 0 ? 0.55 : 0.9) * ga;
+    ctx.beginPath();
+    for (let k = 0; k < PRT.N_KOL; k++) {
+      const a0 = spin + k * (PI2 / PRT.N_KOL);
+      for (let j = 0; j <= 14; j++) {
+        const r = 0.06 + (j / 14) * 1.0;
+        const a = a0 + r * 3.1;
+        const x = Math.cos(a) * r * arx, y = Math.sin(a) * r * ary;
+        if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+  }
+  const gm = arx * (0.9 + 1.6 * ek) * nabiz;
+  ctx.globalAlpha = Math.min(1, (0.45 + 0.55 * ek) * gir);
+  ctx.drawImage(sp.glow, -gm, -gm * 1.2, gm * 2, gm * 2.4);
+  ctx.restore();
+  // 5) Ayna çevresinde nabızlı ince parlak halka
+  ctx.globalCompositeOperation = "lighter";
+  ctx.strokeStyle = sp.acik; ctx.lineWidth = 2.5 * kal; ctx.globalAlpha = (0.25 + 0.1 * Math.sin(t * 3.2)) * gir;
+  ctx.beginPath(); ctx.ellipse(0, 0, arx * 1.02, ary * 1.02, 0, 0, PI2); ctx.stroke();
+  // 6) Yörünge pırıltıları
+  for (let i = 0; i < PRT.N_PAR; i++) {
+    const a = t * PRT.parH[i] * (i % 2 ? -1 : 1) + PRT.parF[i];
+    const rr = 1.06 + 0.2 * Math.sin(t * 1.3 + PRT.parF[i]);
+    const tw = az ? 0.7 : 0.55 + 0.45 * Math.sin(t * 4 + PRT.parF[i] * 3);
+    const z = (11 + 8 * tw) * ol * nabiz;
+    ctx.globalAlpha = tw * gir;
+    ctx.drawImage(sp.star, Math.cos(a) * rx * rr - z / 2, Math.sin(a) * ry * rr - z / 2, z, z);
+  }
+  // İçe çekilen ışık zerreleri (konum zamandan türetilir)
+  ctx.fillStyle = sp.mot; ctx.globalAlpha = 0.85 * gir;
+  ctx.beginPath();
+  const nm = az ? 10 : PRT.N_MOT;
+  for (let i = 0; i < nm; i++) {
+    const u = (t * PRT.motH[i] * (1 + ek * 1.5) + PRT.motF[i]) % 1;
+    const r = 1.9 * (1 - u) + 0.04;
+    const a = PRT.motA[i] + u * 3.4;
+    const x = Math.cos(a) * r * rx, y = Math.sin(a) * r * ry;
+    const bz = PRT.motB[i] * Math.sin(u * Math.PI) * ol * nabiz;
+    if (bz < 0.2) continue;
+    ctx.moveTo(x + bz, y); ctx.arc(x, y, bz, 0, PI2);
+  }
+  ctx.fill();
+  // Girerken ışık patlaması; az hareket tercihinde yok
+  if (ek > 0 && !az) {
+    ctx.strokeStyle = sp.kol; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    ctx.globalAlpha = Math.sin(ek * Math.PI) * 0.55;
+    ctx.beginPath();
+    for (let i = 0; i < PRT.N_IS; i++) {
+      const a = i * (PI2 / PRT.N_IS) + spin * 0.15;
+      const r0 = 0.55 + ek * 0.6, r1 = 0.9 + ek * 1.5;
+      ctx.moveTo(Math.cos(a) * arx * r0, Math.sin(a) * ary * r0); ctx.lineTo(Math.cos(a) * arx * r1, Math.sin(a) * ary * r1);
+    }
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = i * (PI2 / 8) + 0.4, rr = 0.4 + ek * 2.2, z = 22 * (1 - ek * 0.5);
+      ctx.globalAlpha = 1 - ek;
+      ctx.drawImage(sp.star, Math.cos(a) * arx * rr - z / 2, Math.sin(a) * ary * rr - z / 2, z, z);
+    }
+  }
+  ctx.restore();
+}
+
 // Girerken avcı portala çekilir: küçülür, döner (az hareket tercihinde yalnız küçülür ve solar).
 // true dönerse çağıran ctx.restore() yapar.
 function aePortalOyuncu(ctx, P, now = performance.now()) {
@@ -1295,7 +1412,9 @@ function aePortalOyuncu(ctx, P, now = performance.now()) {
   if (s.asama !== "kapan" && s.asama !== "fadeKapan") return false;
   const k = Math.max(0, Math.min(1, (now - s.wipeBas) / 600)), e = k * k;
   ctx.save();
-  ctx.translate(P.x + (s.portalX - P.x) * e, P.y + (s.portalY - P.y) * e);
+  const am = prt3AynaMerkez(s); // PRT3: 3B modelde avcı ayna merkezine çekilir
+  const hx = am ? am.x : s.portalX, hy = am ? am.y : s.portalY;
+  ctx.translate(P.x + (hx - P.x) * e, P.y + (hy - P.y) * e);
   if (!aeAzHareket()) ctx.rotate(e * Math.PI * 3);
   const sc = 1 - 0.92 * e;
   ctx.scale(sc, sc);

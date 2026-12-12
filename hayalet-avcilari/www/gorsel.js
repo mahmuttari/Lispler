@@ -77,6 +77,7 @@ function gorselYukle() {
   if (typeof GORSEL_LISTESI !== "object" || !GORSEL_LISTESI) return;
   if (window.GORSEL_HEPSI) _gorselHepsi = true;
   for (const k of Object.keys(GORSEL_LISTESI)) {
+    if (k.startsWith("giris-poster")) continue; // GOR3B: eski 2B karakterli giriş posteri hiç yüklenmez
     if (!_gorselHepsi && _ulkeKoduBul(k)) continue; // ülkeye özel: ülke belli olunca (gorselUlkeHazirla)
     if (!_gorselHepsi && k.startsWith("hayvan-")) continue; // HAY1: gezen hayvan resimleri açılışta yüklenmez (hayvanResimleriIste); GORSEL_HEPSI hepsini yükler
     _gorselBaslat(k, "");
@@ -616,6 +617,8 @@ function canliOnizleme(el, charKey, costumeIdx, opts = {}) {
   o.boyOran = Number(opts.boyOran) || 0;
   o.silah = !!opts.silah; // VSL1: takılı envanter silahı elde görünsün (her çizimde okunur; silah değişince önizleme kendiliğinden yenilenir)
   o.poz = !!opts.poz; // POZ1: karakter kartı kendi duruş pozunu çizer
+  o.dolDenet = !!opts.dolDenet; // GOR3B: 3B boş çizerse durağan Meshy karesi yedeği (menü kürsüsü)
+  o.bos = false; o.sonDenet = 0;
   o.sonAtis = performance.now(); // ilk atış kayıttan 2.6 sn sonra
   if (_onizlemeAzHareket) canliOnizlemeCiz(o, o.sonAtis, true);
   else if (!_onizlemeRaf) _onizlemeRaf = requestAnimationFrame(canliOnizlemeDongu);
@@ -638,6 +641,7 @@ function canliOnizlemeCiz(o, an, hareketsiz = false) {
     o.el.classList.toggle("uc3d", uc);
     if (!uc) { if (o.cv.width > 1) { o.cv.width = 1; o.cv.height = 1; } return; }
   }
+  if (o.el.clientWidth < 4 || o.el.clientHeight < 4) return; // GOR3B: boyutu henüz olmayan kutuya çizilmez
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = Math.max(1, Math.round(o.el.clientWidth * dpr));
   const h = Math.max(1, Math.round(o.el.clientHeight * dpr));
@@ -658,6 +662,27 @@ function canliOnizlemeCiz(o, an, hareketsiz = false) {
   if (o.ayakAlt && typeof _onizlemeGolgesiz !== "undefined") _onizlemeGolgesiz = true; // gölge kaidenin üstünde, CSS'te
   try { drawCharacter(o.ctx, o.charKey, o.costumeIdx, w / 2, y, boy, 0, 0, 0, geriTepme, silah, null, null, null, pozlu ? "poz" : null); } // POZ1: 15. argüman ozel3d (DTP1: silah takılıysa poz yok)
   finally { if (o.ayakAlt && typeof _onizlemeGolgesiz !== "undefined") _onizlemeGolgesiz = false; }
+  if (o.dolDenet) onizlemeDolDenet(o, an, w, h, y, boy);
+}
+
+// GOR3B: kürsü önizlemesi boş kalmasın. 3B çizim başarılı sayılıp tuvale hiçbir şey basmazsa (poz henüz pişmemiş, önbellek boş)
+// tuval ~0,7 sn'de bir denetlenir (denetim karesinde yalnız 3B çizimi ölçülür); boşsa avcının durağan Meshy karesi aynı ayak noktasına basılır.
+function onizlemeDolDenet(o, an, w, h, y, boy) {
+  if (!o.sonDenet || an - o.sonDenet >= 700) {
+    o.sonDenet = an;
+    let n = 0;
+    try {
+      const d = o.ctx.getImageData(0, 0, w, h).data;
+      for (let i = 3; i < d.length && n <= 64; i += 16) if (d[i] > 16) n++;
+    } catch (_) { n = 65; }
+    o.bos = n <= 64;
+  }
+  if (o.bos && typeof meshyKareCiz === "function") {
+    o.ctx.save();
+    o.ctx.translate(w / 2, y);
+    meshyKareCiz(o.ctx, o.charKey, o.costumeIdx, boy / 100, false);
+    o.ctx.restore();
+  }
 }
 
 function canliOnizlemeDongu(an) {
@@ -706,6 +731,17 @@ window.addEventListener("gorsel-yuklendi", () => {
 window.addEventListener("uc-avci-hazir", () => {
   const an = performance.now();
   for (const o of _onizlemeler) canliOnizlemeCiz(o, an, true);
+});
+// GOR3B: bir avcının 3B modeli yüklenince (uc-avci.js "uc-avci-model") önizlemeler (menü kürsüsü dahil) bir kez yeniden çizilir;
+// model gelmeden çizilip boş/durağan kalan önizleme (az hareket kipinde döngü yok) yenilenir
+let _onizlemeModelZaman = 0;
+window.addEventListener("uc-avci-model", () => {
+  clearTimeout(_onizlemeModelZaman);
+  _onizlemeModelZaman = setTimeout(() => {
+    _onizlemeModelZaman = 0;
+    const an = performance.now();
+    for (const o of _onizlemeler) { try { canliOnizlemeCiz(o, an, true); } catch (_) { /* sessiz */ } }
+  }, 120);
 });
 
 gorselYukle();

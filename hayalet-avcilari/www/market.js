@@ -221,8 +221,8 @@
       item.dataset.fiyat = String(fiyat);
       const icon = document.createElement("div");
       icon.className = "item-icon";
-      icon.textContent = tr.ikon;
       icon.style.fontSize = "26px"; icon.style.display = "flex"; icon.style.alignItems = "center"; icon.style.justifyContent = "center";
+      marketAracIkonKoy(icon, kod, tr.ikon); // GOR3B: aracın kendi 3B görüntüsü (yoksa emoji)
       const info = document.createElement("div");
       info.className = "item-info";
       const ad = document.createElement("div");
@@ -243,6 +243,32 @@
       content.appendChild(item);
     }
   }
+  // GOR3B: araç kartının simgesi aracın kendi 3B görüntüsü (araç düğmesi gibi Arac3D.ikon); hazır değilse emoji, model gelince yenilenir
+  function marketAracIkonKoy(icon, kod, emoji) {
+    const A = window.Arac3D;
+    let src = null;
+    try { src = A && A.hazir && typeof A.ikon === "function" ? A.ikon(kod) : null; } catch (_) { src = null; }
+    if (src) {
+      icon.textContent = "";
+      const im = document.createElement("img");
+      im.className = "market-arac-resim"; im.src = src; im.alt = ""; im.draggable = false;
+      im.style.width = "44px"; im.style.height = "44px"; im.style.objectFit = "contain";
+      icon.appendChild(im);
+      delete icon.dataset.emoji;
+      return true;
+    }
+    icon.textContent = emoji;
+    icon.dataset.emoji = "1";
+    return false;
+  }
+  function marketAracIkonlariYenile() {
+    for (const item of document.querySelectorAll("#shop-content .shop-item.market-arac")) {
+      const icon = item.querySelector(".item-icon[data-emoji]");
+      const tr = typeof ARAC_TURLERI === "object" ? ARAC_TURLERI[item.dataset.arac] : null;
+      if (icon && tr) marketAracIkonKoy(icon, item.dataset.arac, tr.ikon);
+    }
+  }
+  window.addEventListener("arac-3d-hazir", marketAracIkonlariYenile);
   function marketAracAl(kod) {
     const ev = game.ev;
     if (!acik || online.mode || !ev || typeof aracSatinKur !== "function") return;

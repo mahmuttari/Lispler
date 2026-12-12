@@ -892,6 +892,7 @@ function avciGlbYukle1(charKey, anahtar) {
     const sablon = avciGlbSablon(gltf.scene);
     _avciGlb.set(anahtar, sablon);
     if (sablon) avciGlbGecis(charKey, anahtar);
+    if (sablon) { try { window.dispatchEvent(new CustomEvent("uc-avci-model", { detail: { charKey, anahtar } })); } catch (_) { /* sessiz */ } } // GOR3B
   }).catch(() => {
     _avciGlb.set(anahtar, null); // yedek: kodla kurulu iskelet kalır
   });
@@ -938,6 +939,7 @@ function pozModelYukle(anahtar) {
     });
     _pozModel.set(anahtar, { kok, silahGrup: null, pozModel: true });
     _pozModelBekleyen.delete(anahtar);
+    try { window.dispatchEvent(new CustomEvent("uc-avci-model", { detail: { anahtar, poz: true } })); } catch (_) { /* sessiz */ } // GOR3B
   }).catch(() => {
     _pozModel.set(anahtar, null); // yedek: iskelet pozu çizilir
     _pozModelBekleyen.delete(anahtar);

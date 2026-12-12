@@ -6316,50 +6316,138 @@ async function clearLeaderboard() {
 // modeller, bu karakterler arasında güzel bir ilişki varmış gibi bir görüntü."). ChatGPT posteri: telefonda dikey, geniş ekranda
 // yatay. Resim yüklenince ekran "poster-hazir" olur (canlı avcı grubu gizlenir, başlık üste, balon ve düğmeler alta); yüklenemezse
 // bugünkü canlı avcı grubu kalır.
-let _girisPosterYon = null;
-function girisPosterKur() {
-  const ekran = document.getElementById("screen-welcome");
-  const bg = ekran && ekran.querySelector(".welcome-bg");
-  if (!bg) return;
-  const yon = window.innerWidth > window.innerHeight * 1.05 ? "yatay" : "dikey";
-  if (yon === _girisPosterYon) return;
-  _girisPosterYon = yon;
-  const k = "giris-poster-" + yon;
-  const src = (window.GORSEL_PAKET && window.GORSEL_PAKET[k]) || `gorsel/${k}.webp`;
-  const im = new Image();
-  im.onload = () => {
-    if (_girisPosterYon !== yon) return;
-    bg.style.backgroundImage = `linear-gradient(180deg, rgba(12, 6, 24, 0.35) 0%, rgba(12, 6, 24, 0) 22%, rgba(12, 6, 24, 0) 62%, rgba(12, 6, 24, 0.6) 100%), url("${src}")`;
-    bg.classList.add("giris-poster");
-    ekran.classList.add("poster-hazir");
-  };
-  im.onerror = () => { if (_girisPosterYon === yon) _girisPosterYon = null; };
-  im.src = src;
+// GOR3B (kullanıcı: "karakterlerin görüntüsü bizim üretip düzelttiğimiz güzel görüntüler olsun"): eski 2B poster (giris-poster-*, eski
+// karakterler) kullanılmaz. Arka plan karaktersiz menü resmi (menu-arka; yoksa bugünkü welcome-bg); üstünde bizim 3B avcılar (UcAvci,
+// pozlu model) CHARACTERS sırasıyla yan yana, seçili avcı ortada ve biraz büyük. Dizi tek tuvale bir kez çizilir (tuval önbellektir);
+// 3B'si hazır olmayan avcı çizilmez, model gelince (uc-avci-model) dizi yeniden çizilir. Ekran kapalıyken çizim yapılmaz.
+let _girisDizi = null, _girisZaman = 0;
+function girisAcik() {
+  const e = document.getElementById("screen-welcome");
+  return !!(e && e.classList.contains("active"));
 }
-window.addEventListener("resize", () => { if (document.getElementById("screen-welcome")?.classList.contains("active")) girisPosterKur(); });
+function girisArkaKur() {
+  const bg = document.querySelector("#screen-welcome .welcome-bg");
+  const im = typeof gorsel === "function" ? gorsel("menu-arka") : null;
+  if (!bg || !im || !im.src) return;
+  bg.style.backgroundImage = `linear-gradient(180deg, rgba(12, 6, 24, 0.35) 0%, rgba(12, 6, 24, 0) 30%, rgba(12, 6, 24, 0.55) 100%), url("${im.src}")`;
+  bg.style.backgroundSize = "cover";
+  bg.style.backgroundPosition = "center";
+}
+function girisDiziSira(n, secili) {
+  const diger = Object.keys(CHARACTERS).filter((k) => k !== secili).slice(0, n - 1);
+  const orta = Math.floor(diger.length / 2);
+  return [...diger.slice(0, orta), secili, ...diger.slice(orta)];
+}
+// GOR3B: açılış avcılarının yeri. Tuval tam ekrandır. Ayaklar alt %22'deki zemin çizgisinde durur, dizi hafif yay çizer, seçili avcı ortada ve %15 büyüktür.
+// Yatayda tek sıra (boy ≈ ekran yüksekliğinin %42'si); dikeyde iki sıra (önde 3, arkada kalanlar).
+function girisYerlesim(G, w, h) {
+  const n = G.sira.length, orta = Math.max(0, G.sira.indexOf(G.secili)), zemin = h * 0.78, L = [];
+  if (G.yon === "yatay") {
+    const adim = w / n, boy0 = h * 0.42, kenar = Math.max(1, orta, n - 1 - orta);
+    for (let i = 0; i < n; i++) {
+      const d = Math.abs(i - orta) / kenar;
+      L.push({ k: G.sira[i], x: adim * (i + 0.5), ayak: zemin - h * 0.05 * d * d,
+        boy: i === orta ? boy0 * 1.15 : boy0 * (1 - 0.06 * d), z: i === orta ? 2 : 1 - d });
+    }
+  } else {
+    const on = [orta - 1, orta, orta + 1].filter((i) => i >= 0 && i < n);
+    const arka = G.sira.map((_, i) => i).filter((i) => !on.includes(i));
+    const boyOn = Math.min(h * 0.3, w * 0.55);
+    on.forEach((i, j) => {
+      L.push({ k: G.sira[i], x: w / on.length * (j + 0.5), ayak: zemin - h * 0.015 * Math.abs(i - orta),
+        boy: i === orta ? boyOn * 1.15 : boyOn, z: i === orta ? 2 : 1 });
+    });
+    arka.forEach((i, j) => {
+      const u = arka.length > 1 ? j / (arka.length - 1) * 2 - 1 : 0;
+      L.push({ k: G.sira[i], x: w / arka.length * (j + 0.5), ayak: zemin - h * 0.1 - h * 0.03 * u * u, boy: boyOn * 0.8, z: -1 });
+    });
+  }
+  return L.sort((a, b) => a.z - b.z || a.x - b.x); // arkadakiler önce, seçili avcı en son (önde)
+}
+function girisDiziCiz() {
+  const G = _girisDizi, U = window.UcAvci;
+  if (!G || !G.cv.isConnected || !girisAcik() || !U || !U.hazir) return 0;
+  const cv = G.cv, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const c = cv.getContext("2d");
+  c.clearRect(0, 0, w, h);
+  const yer = girisYerlesim(G, w, h);
+  let say = 0;
+  for (const o of yer) {
+    const k = o.k, kostum = (save.selectedCostume && save.selectedCostume[k]) || 0;
+    const kk = typeof karakterKodKutusu === "function" ? karakterKodKutusu(k, kostum) : { alt: 50 };
+    let ok = false;
+    try {
+      ok = !!U.ciz(c, { charKey: k, costumeIdx: kostum, x: o.x, y: o.ayak - kk.alt * o.boy / 100, size: o.boy,
+        aci: null, kimlik: "onizleme-giris-" + k, ozel: "poz" });
+    } catch (_) { ok = false; }
+    if (ok) say++;
+  }
+  cv.dataset.cizilen = String(say);
+  if (say > 0) cv.style.opacity = "1";
+  return say;
+}
+function girisDiziDongu() {
+  clearTimeout(_girisZaman); _girisZaman = 0;
+  if (!_girisDizi || !girisAcik()) return; // ekrandan çıkınca çizim durur
+  if (girisDiziCiz() < _girisDizi.sira.length) _girisZaman = setTimeout(girisDiziDongu, 500);
+}
+window.addEventListener("resize", () => {
+  if (!girisAcik()) return;
+  const yon = window.innerWidth > window.innerHeight * 1.05 ? "yatay" : "dikey";
+  if (!_girisDizi || _girisDizi.yon !== yon) drawGreeter(); else girisDiziDongu();
+});
 
 function drawGreeter() {
   welcomeAmblemiKur();
-  girisPosterKur();
+  girisArkaKur();
   const el = document.getElementById("kinkin-greeter");
   if (!el) return;
   canliOnizlemeTemizle(el);
+  el.classList.remove("greeter-grup");
+  el.innerHTML = "";
+  el.style.display = "none"; // GOR3B: avcılar ayrı, tam ekran tuvalde; düzen akışında yer kaplamaz (BAŞLA ekranın altına itilmesin)
+  const ekran = document.getElementById("screen-welcome");
+  if (!ekran) return;
+  ekran.classList.add("giris-3b");
+  const yon = window.innerWidth > window.innerHeight * 1.05 ? "yatay" : "dikey";
   const secili = (typeof save !== "undefined" && save.selectedChar && CHARACTERS[save.selectedChar]) ? save.selectedChar : "kinkin";
-  const diger = ["gul", "kornet", "fanatik", "rani", "kinkin", "veryi"].filter((k) => k !== secili && CHARACTERS[k]).slice(0, 4);
-  const sira = [diger[0], diger[1], secili, diger[2], diger[3]];
-  el.classList.add("greeter-grup");
-  el.innerHTML = sira.map((k, i) => `<div class="greeter-avci${i === 2 ? " orta" : ""}" data-avci="${k}"></div>`).join("");
-  const kutular = el.querySelectorAll(".greeter-avci");
-  kutular.forEach((kutu, i) => {
-    const k = sira[i];
-    const kostum = (save.selectedCostume && save.selectedCostume[k]) || 0;
-    const o = canliOnizleme(kutu, k, kostum);
-    // Atış kıpırtısını kaydır: her avcı farklı anda ateş etsin
-    const kayit = (typeof _onizlemeler !== "undefined") ? _onizlemeler.find((x) => x.el === kutu) : null;
-    if (kayit) kayit.sonAtis = performance.now() - i * 520;
-    return o;
-  });
+  let cv = document.getElementById("giris-avcilar");
+  if (!cv) {
+    cv = document.createElement("canvas");
+    cv.id = "giris-avcilar";
+    cv.className = "giris-avcilar";
+    cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s ease";
+    const bg = ekran.querySelector(".welcome-bg");
+    ekran.insertBefore(cv, bg ? bg.nextSibling : ekran.firstChild); // arka planın üstünde, içeriğin (z-index 1) altında
+  }
+  cv.dataset.cizilen = "0";
+  _girisDizi = { yon, secili, sira: girisDiziSira(7, secili), cv };
+  girisDiziDongu();
 }
+
+// GOR3B: 3B hazır olunca ya da bir avcının modeli yüklenince (uc-avci.js "uc-avci-model") önbelleğe alınmış avcı resimleri
+// (lobi simgeleri, hayalet görünümleri) atılır; açık ekrandaki önizlemeler, açılış dizisi ve 🎒 düğmesi yeniden çizilir
+let _gor3bZaman = 0;
+function gor3bYenile() {
+  clearTimeout(_gor3bZaman);
+  _gor3bZaman = setTimeout(() => {
+    _gor3bZaman = 0;
+    for (const k of Object.keys(_simgeOnbellek)) delete _simgeOnbellek[k];
+    for (const k of Object.keys(_hayaletGorunumleri)) delete _hayaletGorunumleri[k];
+    const acik = (id) => { const e = document.getElementById(id); return !!(e && e.classList.contains("active")); };
+    if (girisAcik()) girisDiziDongu();
+    if (acik("screen-characters")) refreshCharacters();
+    if (acik("screen-shop")) refreshShop();
+    if (acik("screen-lobby") && online.cachedRoom) renderLobby();
+    if (acik("screen-menu")) refreshMenu(); // GOR3B: kürsüdeki avcı da yeniden kurulur
+    if (game.running && game.player) refreshInventoryButton();
+  }, 250);
+}
+window.addEventListener("uc-avci-hazir", gor3bYenile);
+window.addEventListener("uc-avci-model", gor3bYenile);
 
 // ====== MENÜ ======
 function refreshMenu() {
@@ -6374,7 +6462,7 @@ function refreshMenu() {
   const charKey = save.selectedChar;
   const c = CHARACTERS[charKey];
   const costumeIdx = save.selectedCostume[charKey];
-  canliOnizleme(document.getElementById("character-preview"), charKey, costumeIdx, { ayakAlt: MENU_AYAK_ALT, boyOran: MENU_BOY_ORAN, silah: true });
+  canliOnizleme(document.getElementById("character-preview"), charKey, costumeIdx, { ayakAlt: MENU_AYAK_ALT, boyOran: MENU_BOY_ORAN, silah: true, dolDenet: true }); // GOR3B: kürsü boş kalmasın
 
   document.getElementById("character-name").textContent = c.name;
   const stats = computeStats(charKey);
@@ -6968,6 +7056,7 @@ window.addEventListener("gorsel-yuklendi", () => {
   menuSimgeleriniUygula();
   menuSayacCercevesi();
   welcomeAmblemiKur();
+  girisArkaKur(); // GOR3B: menu-arka resmi sonradan yüklendiyse açılış arka planı
   odulSandigiKur();
   if (typeof menuDekoruKur === "function") menuDekoruKur();
   const ekran = document.getElementById("screen-characters");

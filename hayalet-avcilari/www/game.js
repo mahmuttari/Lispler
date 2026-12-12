@@ -4445,6 +4445,7 @@ function kaydimiTazele(zorla) {
   _sonGc = -1; _gcBeklet = 0;
   _sonGn = null; _gnBeklet = 0;
   _sonTt = null; _ttBeklet = 0; // TOT4: kayıt yeniden yazılınca totemler de yeniden gider
+  _sonNr = -1; _nrBeklet = 0; // NARA-AG
   rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, kayit);
   if (game.running && online.mode) ayrilmaKaydiHazirla(true); // AYR1: kopup geri gelen yeniden odada (ayrılan sayılmaz); kayıt yeni avla yazılır
 }
@@ -4761,6 +4762,7 @@ function startMpSync() {
   _sonGc = -1; _gcBeklet = 0;
   _sonGn = null; _gnBeklet = 0;
   _sonTt = null; _ttBeklet = 0; // TOT4: kayıt yeniden yazılınca totemler de yeniden gider
+  _sonNr = -1; _nrBeklet = 0; // NARA-AG
   _sonPickupImza = "";
   online.pushTimer = setInterval(mpPush, MP_PUSH_MS);
   if (online.mode === "host") startEventsListener();
@@ -4873,6 +4875,7 @@ async function kaydimiGonder() {
   gucuGonder();
   silahiGonder();
   totemleriGonder();
+  naraGonder(); // NARA-AG
   if (!Object.keys(degisen).length) return;
   Object.assign(_sonOyuncuKaydi, degisen);
   delete _sonOyuncuKaydi.lastSeen;
@@ -4946,6 +4949,21 @@ async function totemleriGonder() {
     if (await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { tt: k.metin })) _sonTt = k.imza;
     else _ttBeklet = performance.now() + 30000;
   } finally { _ttYolda = false; }
+}
+
+// NARA-AG: son karakter sözüm (nr = sıra × 64 + söz dizini, nara.js naraAgDeger) — öbür oyuncular sesini duyar, yazısını görür.
+// Ayrı yazım: yalnız değer değişince; reddedilirse 30 sn denenmez; henüz söz yoksa (-1) yazılmaz
+let _sonNr = -1, _nrBeklet = 0, _nrYolda = false;
+async function naraGonder() {
+  const simdi = performance.now();
+  if (_nrYolda || simdi < _nrBeklet || !online.roomId || !online.uid || typeof naraAgDeger !== "function") return;
+  const nr = naraAgDeger();
+  if (!(nr >= 0) || nr === _sonNr) return;
+  _nrYolda = true;
+  try {
+    if (await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { nr })) _sonNr = nr;
+    else _nrBeklet = performance.now() + 30000;
+  } finally { _nrYolda = false; }
 }
 
 // Host: hayaletler, düşman mermileri ve bölüm bilgisi her seferinde; paralar yalnız değişince
@@ -5862,6 +5880,7 @@ function uzakOyunculariGuncelle(players) {
     rp.costumeIdx = np.costumeIdx || 0;
     rp.gun = typeof np.gn === "string" && GUNS[np.gn] ? np.gn : ""; // DNG5: envanter silahı (eski sürüm/kural: alan yok → "")
     rp.totemler = totemAyristir(np.tt, rp.totemler, simdi); // TOT4: öbür oyuncunun totemleri (eski sürüm/kural: alan yok → [])
+    if (typeof np.nr === "number" && typeof naraUzakGeldi === "function") naraUzakGeldi(uid, rp, np.nr); // NARA-AG: öbür oyuncunun karakter sözü
     rp.hp = typeof np.hp === "number" ? np.hp : 3;
     rp.maxHp = np.maxHp || 3;
     rp.dead = !!np.dead;

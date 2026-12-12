@@ -16,7 +16,10 @@ const NARA = {
   IDDIA_SURE: 4000, // NARA2: ms, art arda yakalama penceresi
   IDDIA_SAYI: 3, // NARA2: pencerede bu kadar yakalama → iddia
   IDDIA_HER: 7, // NARA2: yavaş da olsa her 7. yakalamada iddia
-  BASLANGIC: 1200 // NARA2: ms, bölüm başından söze gecikme
+  BASLANGIC: 1200, // NARA2: ms, bölüm başından söze gecikme
+  UZAK_SES: 0.7, // NARA-AG: öbür oyuncunun sözü yerelin bu oranı şiddetinde
+  UZAK_GEC: 1500, // NARA-AG: ms, ses bundan geç yüklenirse çalınmaz
+  UZAK_ERTELE: 1000 // NARA-AG: ms, yerel söz bu süre içinde başladıysa uzak söz bu kadar ertelenir
 };
 // NARA1: oturum durumu (naraSifirla ile yeni oyunda temizlenir)
 const naraDurum = {
@@ -29,7 +32,8 @@ const naraDurum = {
   elitGordu: new WeakSet(), elitId: new Set(), // görülmüş elit/boss hayaletler
   yuklenenKar: null, // sesleri yüklenen avcı
   olumler: [], olumSay: 0, // NARA2: yerel oyuncunun yakalama anları (son 4 sn) ve oturumdaki yakalama sayısı
-  bolumT: null // NARA2: bekleyen bölüm başı sözünün anı (ms)
+  bolumT: null, // NARA2: bekleyen bölüm başı sözünün anı (ms)
+  agSira: 0, agI: -1 // NARA-AG: yerel söz sıra sayacı (0..999) ve son sözün dizini (yeni oyunda sıfırlanmaz)
 };
 let _naraTohum = 0x6d2b79f5; // NARA1: tohumlu sayaç (xorshift32)
 function _naraRnd() {
@@ -84,6 +88,7 @@ function naraTetikle(an, now) {
   const n = s.n;
   naraDurum.sonNaraT = now;
   naraDurum.son = { kar: s.kar, i: s.i, an, yazi: n.yazi, tr: n.tr, ses: n.ses, t: now };
+  naraDurum.agSira = ((naraDurum.agSira || 0) + 1) % 1000; naraDurum.agI = s.i; // NARA-AG
   // NARA2: yazı açıksa sol kenar şeridi; kapalıysa şerit hiç gösterilmez
   naraDurum.serit = _naraAyar("karakterYazi") ? _naraSeritYap(s.kar, n, now) : null;
   _naraSeritCiz();
@@ -214,6 +219,44 @@ window.naraGuncelle = naraGuncelle;
 window.naraOlum = naraOlum; // NARA2
 window.naraBolum = naraBolum; // NARA2
 window.naraSifirla = naraSifirla;
+// NARA-AG: çevrimiçi ağ değeri (game.js naraGonder): sıra × 64 + söz dizini; henüz söz yoksa -1
+function naraAgDeger() {
+  return naraDurum.agI >= 0 ? (naraDurum.agSira || 0) * 64 + naraDurum.agI : -1;
+}
+// NARA-AG: öbür oyuncunun sözü (game.js uzakOyunculariGuncelle → np.nr). İlk görülen değer yalnız kaydedilir (sonradan katılan
+// eski sözü duymasın); sonraki her farklı değer bir sözdür. Yerel sözlerin 7 sn kuralını etkilemez (sonNaraT'ye dokunmaz).
+function naraUzakGeldi(uid, rp, nr) {
+  if (!rp || !Number.isFinite(nr) || nr < 0) return;
+  const onceki = rp._naraNr;
+  rp._naraNr = nr;
+  if (onceki === undefined || onceki === nr) return;
+  const kar = rp.charKey, liste = _naraListe(kar), n = liste && liste[nr % 64];
+  if (!n) return;
+  if (performance.now() - naraDurum.sonNaraT < NARA.UZAK_ERTELE) setTimeout(() => _naraUzakSoyle(kar, n), NARA.UZAK_ERTELE); // yerel söz çalıyor: üst üste binmesin
+  else _naraUzakSoyle(kar, n);
+}
+function _naraUzakSoyle(kar, n) {
+  const now = performance.now();
+  if (_naraAyar("karakterYazi")) {
+    const adi = (typeof CHARACTERS !== "undefined" && CHARACTERS[kar] && CHARACTERS[kar].name) || _naraAvciAdi(kar);
+    const el = typeof document !== "undefined" ? document.getElementById("karakter-soz") : null;
+    if (el) { const s = _naraSeritYap(kar, n, now); s.ad = adi + ":"; naraDurum.serit = s; _naraSeritCiz(); }
+    else if (typeof showToast === "function") showToast(adi + ": " + (n.yazi || ""));
+  }
+  if (!_naraAyar("karakterSes") || typeof audio === "undefined" || !audio.enabled || !n.ses || typeof audio.playSample !== "function") return;
+  const k = "nara:" + n.ses;
+  const v = NARA.SES * NARA.UZAK_SES * (typeof audio._v === "function" ? audio._v("sfx") : 1);
+  if (audio.samples && audio.samples[k]) { audio.playSample(k, v); return; }
+  if (typeof audio.loadSample !== "function") return;
+  const bas = performance.now();
+  const cal = () => {
+    if (performance.now() - bas <= NARA.UZAK_GEC && audio.samples && audio.samples[k] && audio.enabled && _naraAyar("karakterSes")) audio.playSample(k, v);
+  };
+  const y = audio.loadSample(k, n.ses);
+  if (y && typeof y.then === "function") y.then(cal, () => {}); else cal();
+}
+window.naraAgDeger = naraAgDeger; // NARA-AG
+window.naraUzakGeldi = naraUzakGeldi; // NARA-AG
 // NARA1: sınama yardımcısı
 window.NaraTest = {
   durum: naraDurum,

@@ -21,6 +21,11 @@
   "PROP_semb_TR_01": {
    "glb": "../../www/model/bs-semb-TR-01.glb",
    "yukseklik_m": 1.2
+  },
+  "LM_MaidensTower": {
+   "glb": "../../../../ham-arsiv/kutuphane/sketchfab/maidens-tower/source/model.glb",
+   "yukseklik_m": 5.0,
+   "lisans": "CC BY 4.0 - Maiden's Tower Miniature by typhoon476 (Sketchfab) - kunyede atif zorunlu"
   }
  }
 }

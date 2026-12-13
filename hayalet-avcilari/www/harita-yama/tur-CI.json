@@ -1,0 +1,61 @@
+{
+  "surum": 1,
+  "anahtar": "tur-CI",
+  "tasi": [],
+  "sil": [],
+  "ekle": [
+    {
+      "tur": "obje3b",
+      "katalog": "semb-CI-01",
+      "x": 3674,
+      "y": 471,
+      "olcek": 1.15,
+      "tohum": 1,
+      "aci": 60
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-CI-02",
+      "x": 557,
+      "y": 732,
+      "olcek": 1.15,
+      "tohum": 2,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-CI-10",
+      "x": 5845,
+      "y": 498,
+      "olcek": 1.26,
+      "tohum": 4
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-CI-06",
+      "x": 511,
+      "y": 236,
+      "olcek": 1.23,
+      "tohum": 5,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-CI-05",
+      "x": 2029,
+      "y": 526,
+      "olcek": 1.05,
+      "tohum": 6
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-CI-07",
+      "x": 619,
+      "y": 540,
+      "olcek": 1.17,
+      "tohum": 7,
+      "ayna": true
+    }
+  ],
+  "ayar": {}
+}

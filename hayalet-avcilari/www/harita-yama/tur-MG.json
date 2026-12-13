@@ -1,0 +1,126 @@
+{
+  "surum": 1,
+  "anahtar": "tur-MG",
+  "tasi": [],
+  "sil": [],
+  "ekle": [
+    {
+      "tur": "obje3b",
+      "katalog": "semb-MG-01",
+      "x": 3042,
+      "y": 688,
+      "olcek": 1.16,
+      "tohum": 1,
+      "aci": 15
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MG-06",
+      "x": 3858,
+      "y": 679,
+      "olcek": 1.06,
+      "tohum": 2,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MG-04",
+      "x": 2829,
+      "y": 529,
+      "olcek": 1.17,
+      "tohum": 3
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MG-08",
+      "x": 4003,
+      "y": 485,
+      "olcek": 1.3,
+      "tohum": 4,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MG-10",
+      "x": 6775,
+      "y": 319,
+      "olcek": 1.08,
+      "tohum": 5
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MG-02",
+      "x": 539,
+      "y": 769,
+      "olcek": 1.01,
+      "tohum": 6,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MG-07",
+      "x": 5774,
+      "y": 537,
+      "olcek": 1,
+      "tohum": 8
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MG-05",
+      "x": 546,
+      "y": 259,
+      "olcek": 1.06,
+      "tohum": 9,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MG-08",
+      "x": 6800,
+      "y": 685,
+      "olcek": 1,
+      "tohum": 12
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MG-08",
+      "x": 6900,
+      "y": 685,
+      "olcek": 1,
+      "tohum": 13
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MG-07",
+      "x": 643,
+      "y": 491,
+      "olcek": 1,
+      "tohum": 14
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MG-07",
+      "x": 743,
+      "y": 491,
+      "olcek": 1,
+      "tohum": 15
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MG-07",
+      "x": 843,
+      "y": 491,
+      "olcek": 1,
+      "tohum": 16
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MG-07",
+      "x": 943,
+      "y": 491,
+      "olcek": 1,
+      "tohum": 17
+    }
+  ],
+  "ayar": {}
+}

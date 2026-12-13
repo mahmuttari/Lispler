@@ -1,0 +1,93 @@
+{
+  "surum": 1,
+  "anahtar": "tur-CD",
+  "tasi": [],
+  "sil": [],
+  "ekle": [
+    {
+      "tur": "obje3b",
+      "katalog": "semb-CD-01",
+      "x": 2858,
+      "y": 473,
+      "olcek": 1.11,
+      "tohum": 2,
+      "aci": 240
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-CD-02",
+      "x": 587,
+      "y": 296,
+      "olcek": 1.02,
+      "tohum": 3,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-CD-03",
+      "x": 5888,
+      "y": 495,
+      "olcek": 1.08,
+      "tohum": 4
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-CD-10",
+      "x": 992,
+      "y": 520,
+      "olcek": 1.09,
+      "tohum": 5,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-CD-06",
+      "x": 512,
+      "y": 757,
+      "olcek": 1.06,
+      "tohum": 6
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-CD-09",
+      "x": 2693,
+      "y": 289,
+      "olcek": 1.08,
+      "tohum": 7,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-CD-10",
+      "x": 3678,
+      "y": 495,
+      "olcek": 1,
+      "tohum": 8
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-CD-10",
+      "x": 3778,
+      "y": 495,
+      "olcek": 1,
+      "tohum": 9
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-CD-10",
+      "x": 3878,
+      "y": 495,
+      "olcek": 1,
+      "tohum": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-CD-10",
+      "x": 3978,
+      "y": 495,
+      "olcek": 1,
+      "tohum": 11
+    }
+  ],
+  "ayar": {}
+}

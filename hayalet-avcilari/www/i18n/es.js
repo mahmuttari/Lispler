@@ -1850,6 +1850,9 @@ I18N.es = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Lava, fuego y agua fluidos; criaturas vivas.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Mueve y ajusta los botones: modo diestro y zurdo.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 Música nueva, nuevos botones y póster de inicio.",
+  // 3.31.0 sürüm notu
+  "🏺 Her ülkenin haritasında o ülkeye özgü kültürel semboller ve yol bordürleri.": "🏺 El mapa de cada país tiene ahora sus propios símbolos culturales y bordes de camino.",
+  "🧊 51 ülkenin simge objesi artık 3B: çömlek, çaydanlık, davul, tuk-tuk ve daha fazlası.": "🧊 El objeto emblema de los 51 países es ahora 3D: vasijas, teteras, tambores, tuk-tuks y más.",
   // 3.30.0 sürüm notu
   "🏪 Marketler artık ülkenin kendi binalarıyla.": "🏪 Las tiendas ahora usan los edificios propios de cada país.",
   "🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun.": "🛡️ Cuando el tótem escudo absorbe un golpe, eres invulnerable un instante.",

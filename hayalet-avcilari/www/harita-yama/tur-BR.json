@@ -1,0 +1,110 @@
+{
+  "surum": 1,
+  "anahtar": "tur-BR",
+  "tasi": [],
+  "sil": [],
+  "ekle": [
+    {
+      "tur": "obje3b",
+      "katalog": "semb-BR-01",
+      "x": 5474,
+      "y": 676,
+      "olcek": 1.05,
+      "tohum": 1,
+      "aci": 255
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-BR-03",
+      "x": 3692,
+      "y": 502,
+      "olcek": 1.23,
+      "tohum": 2,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-BR-08",
+      "x": 625,
+      "y": 730,
+      "olcek": 1.25,
+      "tohum": 3
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-BR-07",
+      "x": 5894,
+      "y": 482,
+      "olcek": 1.28,
+      "tohum": 5,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-BR-09",
+      "x": 1953,
+      "y": 294,
+      "olcek": 1,
+      "tohum": 6
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-BR-02",
+      "x": 594,
+      "y": 228,
+      "olcek": 1.22,
+      "tohum": 7,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-BR-06",
+      "x": 858,
+      "y": 551,
+      "olcek": 1.03,
+      "tohum": 9
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-BR-04",
+      "x": 2776,
+      "y": 543,
+      "olcek": 1.03,
+      "tohum": 10,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-BR-06",
+      "x": 3679,
+      "y": 666,
+      "olcek": 1,
+      "tohum": 11
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-BR-06",
+      "x": 3779,
+      "y": 666,
+      "olcek": 1,
+      "tohum": 12
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-BR-06",
+      "x": 3879,
+      "y": 666,
+      "olcek": 1,
+      "tohum": 13
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-BR-06",
+      "x": 3979,
+      "y": 666,
+      "olcek": 1,
+      "tohum": 14
+    }
+  ],
+  "ayar": {}
+}

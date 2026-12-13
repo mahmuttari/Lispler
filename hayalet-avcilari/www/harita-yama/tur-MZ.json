@@ -1,0 +1,133 @@
+{
+  "surum": 1,
+  "anahtar": "tur-MZ",
+  "tasi": [],
+  "sil": [],
+  "ekle": [
+    {
+      "tur": "obje3b",
+      "katalog": "semb-MZ-01",
+      "x": 1047,
+      "y": 689,
+      "olcek": 1.08,
+      "tohum": 1,
+      "aci": 285
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-06",
+      "x": 3913,
+      "y": 315,
+      "olcek": 1.11,
+      "tohum": 2,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-08",
+      "x": 1744,
+      "y": 514,
+      "olcek": 1.2,
+      "tohum": 3
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-07",
+      "x": 2867,
+      "y": 451,
+      "olcek": 1.13,
+      "tohum": 4,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-02",
+      "x": 6795,
+      "y": 524,
+      "olcek": 1.1,
+      "tohum": 5
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-09",
+      "x": 514,
+      "y": 249,
+      "olcek": 1.29,
+      "tohum": 6,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-04",
+      "x": 4781,
+      "y": 539,
+      "olcek": 1.07,
+      "tohum": 7
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-08",
+      "x": 5590,
+      "y": 329,
+      "olcek": 1,
+      "tohum": 8
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-08",
+      "x": 5690,
+      "y": 329,
+      "olcek": 1,
+      "tohum": 9
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-08",
+      "x": 5790,
+      "y": 329,
+      "olcek": 1,
+      "tohum": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-08",
+      "x": 5890,
+      "y": 329,
+      "olcek": 1,
+      "tohum": 11
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-02",
+      "x": 6451,
+      "y": 665,
+      "olcek": 1,
+      "tohum": 12
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-02",
+      "x": 6551,
+      "y": 665,
+      "olcek": 1,
+      "tohum": 13
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-02",
+      "x": 6651,
+      "y": 665,
+      "olcek": 1,
+      "tohum": 14
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-02",
+      "x": 6751,
+      "y": 665,
+      "olcek": 1,
+      "tohum": 15
+    }
+  ],
+  "ayar": {}
+}

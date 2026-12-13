@@ -1850,6 +1850,9 @@ I18N.en = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 Smooth lava, fire and water; lively creatures, new sounds.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 Move and resize buttons: right- and left-hand presets.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 New country music, menu buttons and a title poster.",
+  // 3.31.0 sürüm notu
+  "🏺 Her ülkenin haritasında o ülkeye özgü kültürel semboller ve yol bordürleri.": "🏺 Each country's map now has its own cultural symbols and road borders.",
+  "🧊 51 ülkenin simge objesi artık 3B: çömlek, çaydanlık, davul, tuk-tuk ve daha fazlası.": "🧊 The signature objects of all 51 countries are now 3D: pots, teapots, drums, tuk-tuks and more.",
   // 3.30.0 sürüm notu
   "🏪 Marketler artık ülkenin kendi binalarıyla.": "🏪 Shops now use each country's own buildings.",
   "🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun.": "🛡️ When the shield totem absorbs a hit, you are briefly invulnerable.",

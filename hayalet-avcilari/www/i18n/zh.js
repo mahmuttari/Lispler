@@ -1850,6 +1850,9 @@ I18N.zh = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 流动的熔岩、火焰和水；生动的小动物、精致烟花、全新音效。",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 按钮可拖动和缩放：右手与左手预设。",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 焕新的各国音乐、新菜单按钮和开场海报。",
+  // 3.31.0 sürüm notu
+  "🏺 Her ülkenin haritasında o ülkeye özgü kültürel semboller ve yol bordürleri.": "🏺 每个国家的地图上都有当地的文化象征和路边装饰。",
+  "🧊 51 ülkenin simge objesi artık 3B: çömlek, çaydanlık, davul, tuk-tuk ve daha fazlası.": "🧊 51个国家的标志物件现在都是3D的：陶罐、茶壶、鼓、嘟嘟车等等。",
   // 3.30.0 sürüm notu
   "🏪 Marketler artık ülkenin kendi binalarıyla.": "🏪 商店现在使用各国自己的建筑。",
   "🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun.": "🛡️ 护盾图腾吸收一次攻击后，你会短暂无敌。",

@@ -1850,6 +1850,9 @@ I18N.ar = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 حمم ونار وماء بانسيابية؛ مخلوقات حية، وأصوات جديدة.",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 حرّك الأزرار وغيّر حجمها: إعداد لليد اليمنى واليسرى.",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 موسيقى بلدان جديدة، وأزرار قائمة جديدة، وملصق افتتاحي.",
+  // 3.31.0 sürüm notu
+  "🏺 Her ülkenin haritasında o ülkeye özgü kültürel semboller ve yol bordürleri.": "🏺 خريطة كل بلد فيها الآن رموزه الثقافية وحواف طرقه الخاصة.",
+  "🧊 51 ülkenin simge objesi artık 3B: çömlek, çaydanlık, davul, tuk-tuk ve daha fazlası.": "🧊 الأغراض المميزة لـ 51 بلدًا صارت ثلاثية الأبعاد: جرار وأباريق شاي وطبول وتوك توك والمزيد.",
   // 3.30.0 sürüm notu
   "🏪 Marketler artık ülkenin kendi binalarıyla.": "🏪 المتاجر الآن بمباني كل بلد الخاصة.",
   "🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun.": "🛡️ عندما يمتص طوطم الدرع ضربة، تصبح محصّنًا لفترة قصيرة.",

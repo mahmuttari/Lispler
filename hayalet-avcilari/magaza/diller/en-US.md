@@ -44,10 +44,9 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
+🏺 Each country's map now has its own cultural symbols and road borders.
+🧊 The signature objects of all 51 countries are now 3D: pots, teapots, drums, tuk-tuks and more.
 🍳 New legendary item Frying Pan: the hunter swings it at the crocodile, which squeaks and flees, dropping 10 coins.
 🏪 Shops now use each country's own buildings.
 ↩️ Back buttons sit in the top left on every screen.
 🛡️ When the shield totem absorbs a hit, you are briefly invulnerable.
-🗺️ The map no longer suddenly refreshes; rivers and lava run smooth on weak tablets.
-🌐 Online: you can hear the other player's shots, and nobody appears above the water.
-🔊 Coin and armor sounds are softer.

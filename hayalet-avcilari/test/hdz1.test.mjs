@@ -161,7 +161,7 @@ try {
   s('taşınan engel yeni yerinde (aynı kimlik)', !!r6.d1 && !!r3.d1 && Math.abs(r6.d1.x - r3.d1.x) < 0.5 && Math.abs(r6.d1.y - r3.d1.y) < 0.5);
   s('silinen engel yeniden kurulumda da yok', !r6.d2var);
   s('eklenen obje yeniden kurulumda var ve çarpışır', r6.ekVar && r6.carpar);
-  s(`liste boşken yalnız liste.json istendi (${istek1.length})`, istek1.length >= 1 && istek1.every((u) => u.includes('harita-yama/liste.json')));
+  s(`yalnız liste.json ve listedeki yamalar istendi (${istek1.length})`, istek1.length >= 1 && istek1.some((u) => u.includes('harita-yama/liste.json')) && istek1.every((u) => /harita-yama\/(liste|tur-[A-Z]{2}(-\d+)?|bolum-\d+)\.json/.test(u)));
 
   // 7) dosya yaması
   const p2 = await sayfaAc([

@@ -1850,6 +1850,9 @@ I18N.hi = {
   "🌋 Akıcı lav, ateş ve su; hareketli canlılar ve yeni sesler.": "🌋 बहता लावा, आग और पानी; जीवंत जीव, नाज़ुक आतिशबाज़ी, नई आवाज़ें।",
   "🎮 Düğmeleri taşı ve boyutla: sağ el, sol el hazır ayarı.": "🎮 बटन खिसकाएँ और आकार बदलें: दाएँ और बाएँ हाथ के प्रीसेट।",
   "🎵 Yeni ülke müzikleri, menü düğmeleri ve giriş posteri.": "🎵 नया देशी संगीत, नए मेन्यू बटन और शुरुआती पोस्टर।",
+  // 3.31.0 sürüm notu
+  "🏺 Her ülkenin haritasında o ülkeye özgü kültürel semboller ve yol bordürleri.": "🏺 हर देश के नक्शे पर अब उसी देश के सांस्कृतिक प्रतीक और सड़क किनारे की सजावट।",
+  "🧊 51 ülkenin simge objesi artık 3B: çömlek, çaydanlık, davul, tuk-tuk ve daha fazlası.": "🧊 51 देशों की खास चीज़ें अब 3D में: मटके, चायदानी, ढोल, टुक-टुक और बहुत कुछ।",
   // 3.30.0 sürüm notu
   "🏪 Marketler artık ülkenin kendi binalarıyla.": "🏪 दुकानें अब हर देश की अपनी इमारतों में हैं।",
   "🛡️ Kalkan totemi vuruşu emince kısa süre dokunulmaz olursun.": "🛡️ शील्ड टोटेम वार सोख ले तो कुछ पल के लिए आप अजेय रहते हैं।",

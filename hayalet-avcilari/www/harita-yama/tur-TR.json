@@ -1,0 +1,85 @@
+{
+  "surum": 1,
+  "anahtar": "tur-TR",
+  "tasi": [],
+  "sil": [],
+  "ekle": [
+    {
+      "tur": "obje3b",
+      "katalog": "semb-TR-01",
+      "x": 622,
+      "y": 481,
+      "olcek": 1.25,
+      "tohum": 1,
+      "aci": 270
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-TR-09",
+      "x": 3905,
+      "y": 529,
+      "olcek": 1.22,
+      "tohum": 2,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-TR-07",
+      "x": 953,
+      "y": 276,
+      "olcek": 1.11,
+      "tohum": 3
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-TR-10",
+      "x": 6727,
+      "y": 521,
+      "olcek": 1.08,
+      "tohum": 5,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-TR-06",
+      "x": 3007,
+      "y": 485,
+      "olcek": 1.12,
+      "tohum": 6
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-TR-04",
+      "x": 511,
+      "y": 776,
+      "olcek": 1.17,
+      "tohum": 7,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-TR-04",
+      "x": 6740,
+      "y": 339,
+      "olcek": 1,
+      "tohum": 9
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-TR-04",
+      "x": 6840,
+      "y": 339,
+      "olcek": 1,
+      "tohum": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-TR-04",
+      "x": 6940,
+      "y": 339,
+      "olcek": 1,
+      "tohum": 11
+    }
+  ],
+  "ayar": {}
+}

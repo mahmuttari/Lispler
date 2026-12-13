@@ -1,0 +1,61 @@
+{
+  "surum": 1,
+  "anahtar": "tur-FR",
+  "tasi": [],
+  "sil": [],
+  "ekle": [
+    {
+      "tur": "obje3b",
+      "katalog": "semb-FR-10",
+      "x": 3818,
+      "y": 491,
+      "olcek": 1.07,
+      "tohum": 1,
+      "aci": 285
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-FR-06",
+      "x": 584,
+      "y": 746,
+      "olcek": 1.26,
+      "tohum": 2,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-FR-01",
+      "x": 6810,
+      "y": 309,
+      "olcek": 1.05,
+      "tohum": 3
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-FR-03",
+      "x": 5775,
+      "y": 545,
+      "olcek": 1.15,
+      "tohum": 5,
+      "ayna": true
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-FR-07",
+      "x": 978,
+      "y": 512,
+      "olcek": 1.19,
+      "tohum": 6
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-FR-08",
+      "x": 516,
+      "y": 252,
+      "olcek": 1.06,
+      "tohum": 7,
+      "ayna": true
+    }
+  ],
+  "ayar": {}
+}

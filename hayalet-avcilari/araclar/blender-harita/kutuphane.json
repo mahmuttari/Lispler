@@ -1,0 +1,26 @@
+{
+ "aciklama": "Harita proplarinin hazir modelleri. Yollar bu dosyaya gore. Kenney setleri CC0 (ham-arsiv/kutuphane/kenney). Meshy modelleri depodan. 'renk' verilirse tum materyallerin temel rengi haritanin mat paletine cekilir (Kenney nane yesili yerine).",
+ "modeller": {
+  "PROP_Bush": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/plant_bushLarge.glb",
+   "yukseklik_m": 0.9,
+   "renk": [
+    0.12,
+    0.3,
+    0.1
+   ]
+  },
+  "PROP_LampPost": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/fantasy-town/Models/GLB format/lantern.glb",
+   "yukseklik_m": 2.4
+  },
+  "PROP_TulipPot": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/flower_redA.glb",
+   "yukseklik_m": 0.7
+  },
+  "PROP_semb_TR_01": {
+   "glb": "../../www/model/bs-semb-TR-01.glb",
+   "yukseklik_m": 1.2
+  }
+ }
+}

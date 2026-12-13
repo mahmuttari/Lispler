@@ -129,8 +129,8 @@
    "yukseklik_m": 1.2
   },
   "MOD_Bridge_Full": {
-   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/bridge_stoneRound.glb",
-   "yukseklik_m": 0.45
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/MOD_Bridge_Main.glb",
+   "yukseklik_m": 1.0
   }
  }
 }

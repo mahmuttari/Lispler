@@ -83,7 +83,7 @@ def kopru_yap(k, satirlar, x0):
     en_m = r3(max(2.4, float(k.get('h', 0)) / PX_M))
     if not satirlar:
         return {'ad': 'MOD_Bridge_Main', 'X': X, 'Y': Y, 'rot': 0,
-                'boy_m': r3(float(k.get('w', 0)) / PX_M + 2.0), 'en_m': en_m}
+                'boy_m': r3(max(4.5, float(k.get('w', 0)) / PX_M + 2.0)), 'en_m': en_m}
     ky = float(k['y'])
     i = min(range(len(satirlar)), key=lambda j: (abs(satirlar[j][1] - ky), j))
     a = satirlar[max(0, i - 1)]
@@ -91,7 +91,7 @@ def kopru_yap(k, satirlar, x0):
     # Nehir x yönünde akmıyorsa köprü X yönünde keser (rot 0)
     rot = 0 if abs(b[0] - a[0]) <= abs(b[1] - a[1]) else 90
     return {'ad': 'MOD_Bridge_Main', 'X': X, 'Y': Y, 'rot': rot,
-            'boy_m': r3(satirlar[i][2] / PX_M + 2.0), 'en_m': en_m}
+            'boy_m': r3(max(4.5, satirlar[i][2] / PX_M + 2.0)), 'en_m': en_m}
 
 
 def bordur_no(katalog):

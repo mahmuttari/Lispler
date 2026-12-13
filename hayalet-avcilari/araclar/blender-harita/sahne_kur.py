@@ -298,26 +298,36 @@ def duvar_al(ad, boy, yuk):
 
 
 def kenney_kopru(boy, en):
-    # Kenney tam kemerli taş köprü (CC0, korkuluklar iki yanda); X boyunca yürünür, boy x en'e gerilir
+    # Kütüphane köprüsü (Meshy ahşap köprü; oyundaki köprü çiziminden): uzun ekseni X'e çevrilir,
+    # boy x en'e gerilir, yükseklik en ile orantılı; X boyunca yürünür
     adi = 'MOD_Bridge_Main_K{:.1f}x{:.1f}'.format(boy, en)
     if adi in ONBELLEK:
         return ONBELLEK[adi]
     k = 'MOD_Bridge_Full'
     if k + '_ham' not in ONBELLEK:
         g = glb_temizle(KUTUPHANE[k]['glb'], k + '_gec', float(KUTUPHANE[k]['yukseklik_m']),
-                        renk=KUTUPHANE[k].get('renk'))
+                        ust=1500, hedef_ucgen=1400, doku=1024, renk=KUTUPHANE[k].get('renk'))
         me = g.data
         obje_sil(g)
         me.name = k + '_ham'
         ONBELLEK[k + '_ham'] = me
-    sy = en / 1.04
+    ham = ONBELLEK[k + '_ham']
     bm = bmesh.new()
-    bm.from_mesh(ONBELLEK[k + '_ham'])
-    bmesh.ops.scale(bm, vec=(boy / 1.04, sy, sy * 0.8), verts=list(bm.verts))
+    bm.from_mesh(ham)
+    xs = [v.co.x for v in bm.verts]
+    ys = [v.co.y for v in bm.verts]
+    zs = [v.co.z for v in bm.verts]
+    gx, gy, gz = max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs)
+    if gy > gx:
+        bmesh.ops.rotate(bm, verts=list(bm.verts), cent=(0, 0, 0),
+                         matrix=Matrix.Rotation(math.pi / 2, 3, 'Z'))
+        gx, gy = gy, gx
+    sy = en / gy
+    bmesh.ops.scale(bm, vec=(boy / gx, sy, sy), verts=list(bm.verts))
     me = bpy.data.meshes.new(adi)
     bm.to_mesh(me)
     bm.free()
-    for m in ONBELLEK[k + '_ham'].materials:
+    for m in ham.materials:
         me.materials.append(m)
     alt_merkez_mesh(me)
     ONBELLEK[adi] = me

@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// BS5: Dünya Turu haritasını ChatGPT'nin önerdiği kültürel düzene göre yeniden düzenleyen araç.
+// Dereler (su, geçit) ve köprüler olduğu gibi kalır. 'disa' haritanın durumunu, katalogu ve resmini dışa verir;
+// 'uygula' ChatGPT'nin döndürdüğü JSON düzeni doğrular, HaritaYama API'siyle uygular, rapor ve sonuç resmi yazar.
+// Kullanım:
+//   node araclar/harita_chatgpt.mjs disa --ulke TR
+//   node araclar/harita_chatgpt.mjs uygula --ulke TR --duzen <dosya.json> [--yaz]
+// Ortam: PLAYWRIGHT_MODULE (playwright index.mjs yolu), CHROMIUM (tarayıcı yolu). Çıkış: gorsel/harita-duzen/. Math.random yok.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const KOK = 'C:/dev/lispler-hayalet/hayalet-avcilari';
+const WWW = path.join(KOK, 'www');
+const YAMA = path.join(WWW, 'harita-yama');
+const CIKIS = path.join(KOK, 'gorsel', 'harita-duzen');
+const ANAHTAR = /^(tur-[A-Z]{2}(-[0-9]+)?|bolum-[0-9]+)$/;
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary',
+  '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav',
+};
+
+const arg = process.argv.slice(2);
+const komut = arg[0];
+const deger = (ad) => { const i = arg.indexOf(ad); return i >= 0 && arg[i + 1] ? arg[i + 1] : null; };
+const kod = String(deger('--ulke') || '').trim().toUpperCase();
+const duzenDosyasi = deger('--duzen');
+const yaz = arg.includes('--yaz');
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+const sayi = (v) => typeof v === 'number' && Number.isFinite(v);
+
+function listeOku() {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(YAMA, 'liste.json'), 'utf8'));
+    return Array.isArray(j.anahtarlar) ? j.anahtarlar.filter((a) => typeof a === 'string' && ANAHTAR.test(a)) : [];
+  } catch { return []; }
+}
+function listeYaz(l) {
+  fs.writeFileSync(path.join(YAMA, 'liste.json'), JSON.stringify({ anahtarlar: [...new Set(l)].sort() }, null, 2) + '\n');
+}
+
+function sunucuAc() {
+  const sunucu = http.createServer((req, res) => {
+    let yol;
+    try { yol = decodeURIComponent(new URL(req.url, 'http://yerel').pathname); } catch { res.writeHead(400); return res.end(); }
+    const dosya = path.resolve(WWW, '.' + (yol.endsWith('/') ? yol + 'index.html' : yol));
+    if (dosya !== WWW && !dosya.startsWith(WWW + path.sep)) { res.writeHead(403); return res.end(); }
+    fs.stat(dosya, (h, st) => {
+      if (h || !st.isFile()) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'content-type': MIME[path.extname(dosya).toLowerCase()] || 'application/octet-stream', 'content-length': st.size, 'cache-control': 'no-store' });
+      if (req.method === 'HEAD') return res.end();
+      fs.createReadStream(dosya).pipe(res);
+    });
+  });
+  return new Promise((coz, red) => {
+    sunucu.once('error', red);
+    sunucu.listen(0, '127.0.0.1', () => coz(sunucu));
+  });
+}
+
+// Düzen dosyası: düz JSON ya da içinde JSON geçen metin (```json bloğu vb.)
+const pw = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+const sunucu = await sunucuAc(); const port = sunucu.address().port;
+const tr = await pw.chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await tr.newPage({ viewport: { width: 1280, height: 720 } });
+await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
+await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
+await p.route('**/harita-yama/liste.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"anahtarlar":[]}' }));
+await p.goto(`http://127.0.0.1:${port}/index.html?duzenle=1`);
+await p.waitForFunction(() => window.HaritaDuzenle && HaritaDuzenle.hazir, null, { timeout: 120000 });
+await bekle(3000);
+await p.evaluate(() => HaritaDuzenle.haritaAc('tur-TR'));
+await bekle(5000);
+const sonuc = await p.evaluate(() => {
+  HaritaYama.sifirla();
+  const out = {};
+  const G = HaritaYama.katalog('TR');
+  for (const g of G) for (const e of g.ogeler) {
+    if (['su', 'lav', 'diken', 'yuva', 'ev', 'sandik', 'gecit', 'kopru'].includes(e.tur)) continue;
+    const once = new Set(HaritaYama.nesneler().filter((o) => o.tur === e.tur).map((o) => o.kimlik));
+    const r = HaritaYama.ekle(e.tur, e.katalog, 3300, 150, 1);
+    const yeni = HaritaYama.nesneler().filter((o) => o.tur === e.tur && !once.has(o.kimlik));
+    if (yeni.length) { const o = yeni[0]; out[e.tur + '|' + e.katalog] = [Math.round(o.w), Math.round(o.h)]; HaritaYama.sil(e.tur, o.kimlik); }
+    else out[e.tur + '|' + e.katalog] = 'red:' + HaritaYama.sonRed;
+  }
+  return out;
+});
+fs.writeFileSync(process.argv[2], JSON.stringify(sonuc, null, 1));
+console.log(Object.keys(sonuc).length);
+await tr.close(); sunucu.close();

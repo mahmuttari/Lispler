@@ -14739,13 +14739,1005 @@
      "kaynak": "ElevenLabs sitesi (SFX v3, 1.0 sn, istem etkisi %55), 4 adaydan #4, ölçümle seçildi (süre, spektral merkez, 4 kHz üstü enerji, düz tepe, tek nida); kullanıcı: \"Sen seç, oyuna koy\"; 11 Aralık 2026 (EFR1)"
     }
    ]
+  },
+  "aracIvmeTank": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracIvmeTank-1.m4a",
+     "istem": "chunky toy tank diesel engine with soft track clatter, revving up from idle and accelerating away, rising pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.638,
+      "rms_db": -20.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 4326,
+      "bayt": 16031,
+      "merkez_hz": 5926,
+      "duzluk": 0.072
+     }
+    }
+   ]
+  },
+  "aracSurusTank": {
+   "grup": "d",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracSurusTank-1.m4a",
+     "istem": "chunky toy tank diesel engine with soft track clatter, steady even cruising, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.713,
+      "rms_db": -21.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1958,
+      "bayt": 45480,
+      "merkez_hz": 6272,
+      "duzluk": 0.122
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusTank-2.m4a",
+     "istem": "chunky toy tank diesel engine with soft track clatter, cruising with a slight gentle variation, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.713,
+      "rms_db": -22.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2739,
+      "bayt": 46235,
+      "merkez_hz": 6993,
+      "duzluk": 0.152
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusTank-3.m4a",
+     "istem": "chunky toy tank diesel engine with soft track clatter, cruising, a bit more distant and smooth, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.733,
+      "rms_db": -21.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1519,
+      "bayt": 45147,
+      "merkez_hz": 5579,
+      "duzluk": 0.119
+     }
+    }
+   ]
+  },
+  "aracYavasTank": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracYavasTank-1.m4a",
+     "istem": "chunky toy tank diesel engine with soft track clatter, slowing down and winding down to idle, falling pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.708,
+      "rms_db": -18.9,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1524,
+      "bayt": 15976,
+      "merkez_hz": 5177,
+      "duzluk": 0.031
+     }
+    }
+   ]
+  },
+  "aracIvmeCip": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracIvmeCip-1.m4a",
+     "istem": "small cartoon jeep petrol engine, revving up from idle and accelerating away, rising pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.705,
+      "rms_db": -11.8,
+      "bas_sessizlik_ms": 0.5,
+      "baskin_hz": 1116,
+      "bayt": 15985,
+      "merkez_hz": 2567,
+      "duzluk": 0.026
+     }
+    }
+   ]
+  },
+  "aracSurusCip": {
+   "grup": "d",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracSurusCip-1.m4a",
+     "istem": "small cartoon jeep petrol engine, steady even cruising, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.676,
+      "rms_db": -21.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2490,
+      "bayt": 45998,
+      "merkez_hz": 6748,
+      "duzluk": 0.159
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusCip-2.m4a",
+     "istem": "small cartoon jeep petrol engine, cruising with a slight gentle variation, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.735,
+      "rms_db": -17.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1042,
+      "bayt": 45181,
+      "merkez_hz": 4624,
+      "duzluk": 0.103
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusCip-3.m4a",
+     "istem": "small cartoon jeep petrol engine, cruising, a bit more distant and smooth, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.737,
+      "rms_db": -18.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1165,
+      "bayt": 45002,
+      "merkez_hz": 6041,
+      "duzluk": 0.052
+     }
+    }
+   ]
+  },
+  "aracYavasCip": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracYavasCip-1.m4a",
+     "istem": "small cartoon jeep petrol engine, slowing down and winding down to idle, falling pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.705,
+      "rms_db": -13.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 226,
+      "bayt": 15955,
+      "merkez_hz": 617,
+      "duzluk": 0.003
+     }
+    }
+   ]
+  },
+  "aracIvmeVakum": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracIvmeVakum-1.m4a",
+     "istem": "cartoon ghost vacuum truck, engine plus a whirring suction fan, revving up from idle and accelerating away, rising pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.742,
+      "rms_db": -15.4,
+      "bas_sessizlik_ms": 0.2,
+      "baskin_hz": 787,
+      "bayt": 16005,
+      "merkez_hz": 1831,
+      "duzluk": 0.015
+     }
+    }
+   ]
+  },
+  "aracSurusVakum": {
+   "grup": "d",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracSurusVakum-1.m4a",
+     "istem": "cartoon ghost vacuum truck, engine plus a whirring suction fan, steady even cruising, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.702,
+      "rms_db": -14.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 737,
+      "bayt": 44951,
+      "merkez_hz": 1367,
+      "duzluk": 0.014
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusVakum-2.m4a",
+     "istem": "cartoon ghost vacuum truck, engine plus a whirring suction fan, cruising with a slight gentle variation, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.696,
+      "rms_db": -16.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 418,
+      "bayt": 45001,
+      "merkez_hz": 2278,
+      "duzluk": 0.008
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusVakum-3.m4a",
+     "istem": "cartoon ghost vacuum truck, engine plus a whirring suction fan, cruising, a bit more distant and smooth, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.717,
+      "rms_db": -15.7,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 903,
+      "bayt": 44971,
+      "merkez_hz": 4103,
+      "duzluk": 0.049
+     }
+    }
+   ]
+  },
+  "aracYavasVakum": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracYavasVakum-1.m4a",
+     "istem": "cartoon ghost vacuum truck, engine plus a whirring suction fan, slowing down and winding down to idle, falling pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.718,
+      "rms_db": -14.5,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 894,
+      "bayt": 15861,
+      "merkez_hz": 905,
+      "duzluk": 0.004
+     }
+    }
+   ]
+  },
+  "aracIvmeRobot": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracIvmeRobot-1.m4a",
+     "istem": "big toy robot walker, servo whine and soft mechanical hum, revving up from idle and accelerating away, rising pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.681,
+      "rms_db": -16.3,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 1406,
+      "bayt": 15892,
+      "merkez_hz": 5710,
+      "duzluk": 0.043
+     }
+    }
+   ]
+  },
+  "aracSurusRobot": {
+   "grup": "d",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracSurusRobot-1.m4a",
+     "istem": "big toy robot walker, servo whine and soft mechanical hum, steady even cruising, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.63,
+      "rms_db": -19.3,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 6459,
+      "bayt": 45086,
+      "merkez_hz": 6612,
+      "duzluk": 0.036
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusRobot-2.m4a",
+     "istem": "big toy robot walker, servo whine and soft mechanical hum, cruising with a slight gentle variation, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.677,
+      "rms_db": -17.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 6293,
+      "bayt": 44944,
+      "merkez_hz": 6114,
+      "duzluk": 0.035
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusRobot-3.m4a",
+     "istem": "big toy robot walker, servo whine and soft mechanical hum, cruising, a bit more distant and smooth, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.645,
+      "rms_db": -17.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 5911,
+      "bayt": 45154,
+      "merkez_hz": 6070,
+      "duzluk": 0.036
+     }
+    }
+   ]
+  },
+  "aracYavasRobot": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracYavasRobot-1.m4a",
+     "istem": "big toy robot walker, servo whine and soft mechanical hum, slowing down and winding down to idle, falling pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.669,
+      "rms_db": -19.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 4192,
+      "bayt": 15995,
+      "merkez_hz": 5329,
+      "duzluk": 0.029
+     }
+    }
+   ]
+  },
+  "aracIvmeHover": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracIvmeHover-1.m4a",
+     "istem": "toy hovercraft, big fan whoosh and air cushion hiss (soft, not harsh), revving up from idle and accelerating away, rising pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.666,
+      "rms_db": -16.9,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1288,
+      "bayt": 16056,
+      "merkez_hz": 5188,
+      "duzluk": 0.048
+     }
+    }
+   ]
+  },
+  "aracSurusHover": {
+   "grup": "d",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracSurusHover-1.m4a",
+     "istem": "toy hovercraft, big fan whoosh and air cushion hiss (soft, not harsh), steady even cruising, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.713,
+      "rms_db": -17.1,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1559,
+      "bayt": 45112,
+      "merkez_hz": 6665,
+      "duzluk": 0.033
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusHover-2.m4a",
+     "istem": "toy hovercraft, big fan whoosh and air cushion hiss (soft, not harsh), cruising with a slight gentle variation, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.678,
+      "rms_db": -17.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1606,
+      "bayt": 45086,
+      "merkez_hz": 5663,
+      "duzluk": 0.042
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusHover-3.m4a",
+     "istem": "toy hovercraft, big fan whoosh and air cushion hiss (soft, not harsh), cruising, a bit more distant and smooth, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.723,
+      "rms_db": -18.0,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1362,
+      "bayt": 45005,
+      "merkez_hz": 5769,
+      "duzluk": 0.05
+     }
+    }
+   ]
+  },
+  "aracYavasHover": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracYavasHover-1.m4a",
+     "istem": "toy hovercraft, big fan whoosh and air cushion hiss (soft, not harsh), slowing down and winding down to idle, falling pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.756,
+      "rms_db": -20.3,
+      "bas_sessizlik_ms": 0.7,
+      "baskin_hz": 1333,
+      "bayt": 15969,
+      "merkez_hz": 3771,
+      "duzluk": 0.032
+     }
+    }
+   ]
+  },
+  "aracIvmeMotor": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracIvmeMotor-1.m4a",
+     "istem": "cartoon sidecar motorcycle, small two stroke engine putt putt, revving up from idle and accelerating away, rising pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.732,
+      "rms_db": -14.0,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1099,
+      "bayt": 16010,
+      "merkez_hz": 2656,
+      "duzluk": 0.023
+     }
+    }
+   ]
+  },
+  "aracSurusMotor": {
+   "grup": "d",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracSurusMotor-1.m4a",
+     "istem": "cartoon sidecar motorcycle, small two stroke engine putt putt, steady even cruising, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.726,
+      "rms_db": -16.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1241,
+      "bayt": 44951,
+      "merkez_hz": 5515,
+      "duzluk": 0.047
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusMotor-2.m4a",
+     "istem": "cartoon sidecar motorcycle, small two stroke engine putt putt, cruising with a slight gentle variation, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.693,
+      "rms_db": -23.2,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 2199,
+      "bayt": 45072,
+      "merkez_hz": 3900,
+      "duzluk": 0.038
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusMotor-3.m4a",
+     "istem": "cartoon sidecar motorcycle, small two stroke engine putt putt, cruising, a bit more distant and smooth, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.677,
+      "rms_db": -20.5,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1286,
+      "bayt": 44967,
+      "merkez_hz": 4641,
+      "duzluk": 0.031
+     }
+    }
+   ]
+  },
+  "aracYavasMotor": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracYavasMotor-1.m4a",
+     "istem": "cartoon sidecar motorcycle, small two stroke engine putt putt, slowing down and winding down to idle, falling pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.711,
+      "rms_db": -17.7,
+      "bas_sessizlik_ms": 0.3,
+      "baskin_hz": 411,
+      "bayt": 15920,
+      "merkez_hz": 1901,
+      "duzluk": 0.021
+     }
+    }
+   ]
+  },
+  "aracIvmeHeli": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracIvmeHeli-1.m4a",
+     "istem": "toy helicopter, rotor wop wop and turbine hum, revving up from idle and accelerating away, rising pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.677,
+      "rms_db": -16.1,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1765,
+      "bayt": 15946,
+      "merkez_hz": 6014,
+      "duzluk": 0.019
+     }
+    }
+   ]
+  },
+  "aracSurusHeli": {
+   "grup": "d",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracSurusHeli-1.m4a",
+     "istem": "toy helicopter, rotor wop wop and turbine hum, steady even cruising, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.65,
+      "rms_db": -16.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 5715,
+      "bayt": 45027,
+      "merkez_hz": 6212,
+      "duzluk": 0.031
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusHeli-2.m4a",
+     "istem": "toy helicopter, rotor wop wop and turbine hum, cruising with a slight gentle variation, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.72,
+      "rms_db": -16.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1565,
+      "bayt": 45119,
+      "merkez_hz": 6808,
+      "duzluk": 0.029
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusHeli-3.m4a",
+     "istem": "toy helicopter, rotor wop wop and turbine hum, cruising, a bit more distant and smooth, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.666,
+      "rms_db": -16.8,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 1360,
+      "bayt": 44947,
+      "merkez_hz": 7624,
+      "duzluk": 0.026
+     }
+    }
+   ]
+  },
+  "aracYavasHeli": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracYavasHeli-1.m4a",
+     "istem": "toy helicopter, rotor wop wop and turbine hum, slowing down and winding down to idle, falling pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.651,
+      "rms_db": -18.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1243,
+      "bayt": 16017,
+      "merkez_hz": 5297,
+      "duzluk": 0.048
+     }
+    }
+   ]
+  },
+  "aracIvmeZeplin": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracIvmeZeplin-1.m4a",
+     "istem": "slow airship, gentle propeller drone and soft hum, revving up from idle and accelerating away, rising pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.722,
+      "rms_db": -8.8,
+      "bas_sessizlik_ms": 3.1,
+      "baskin_hz": 197,
+      "bayt": 15998,
+      "merkez_hz": 309,
+      "duzluk": 0.003
+     }
+    }
+   ]
+  },
+  "aracSurusZeplin": {
+   "grup": "d",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracSurusZeplin-1.m4a",
+     "istem": "slow airship, gentle propeller drone and soft hum, steady even cruising, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.702,
+      "rms_db": -13.7,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 205,
+      "bayt": 44977,
+      "merkez_hz": 237,
+      "duzluk": 0.003
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusZeplin-2.m4a",
+     "istem": "slow airship, gentle propeller drone and soft hum, cruising with a slight gentle variation, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.701,
+      "rms_db": -13.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 116,
+      "bayt": 44997,
+      "merkez_hz": 197,
+      "duzluk": 0.003
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusZeplin-3.m4a",
+     "istem": "slow airship, gentle propeller drone and soft hum, cruising, a bit more distant and smooth, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.692,
+      "rms_db": -14.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 186,
+      "bayt": 44921,
+      "merkez_hz": 239,
+      "duzluk": 0.002
+     }
+    }
+   ]
+  },
+  "aracYavasZeplin": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracYavasZeplin-1.m4a",
+     "istem": "slow airship, gentle propeller drone and soft hum, slowing down and winding down to idle, falling pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.699,
+      "rms_db": -7.3,
+      "bas_sessizlik_ms": 0.4,
+      "baskin_hz": 87,
+      "bayt": 15959,
+      "merkez_hz": 191,
+      "duzluk": 0.002
+     }
+    }
+   ]
+  },
+  "aracIvmeJet": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracIvmeJet-1.m4a",
+     "istem": "toy jet, turbine whine and soft jet roar (kid friendly, not loud), revving up from idle and accelerating away, rising pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.666,
+      "rms_db": -17.3,
+      "bas_sessizlik_ms": 0.1,
+      "baskin_hz": 16400,
+      "bayt": 15960,
+      "merkez_hz": 6977,
+      "duzluk": 0.061
+     }
+    }
+   ]
+  },
+  "aracSurusJet": {
+   "grup": "d",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracSurusJet-1.m4a",
+     "istem": "toy jet, turbine whine and soft jet roar (kid friendly, not loud), steady even cruising, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.64,
+      "rms_db": -17.8,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 1000,
+      "bayt": 45192,
+      "merkez_hz": 7682,
+      "duzluk": 0.041
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusJet-2.m4a",
+     "istem": "toy jet, turbine whine and soft jet roar (kid friendly, not loud), cruising with a slight gentle variation, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.705,
+      "rms_db": -14.4,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 538,
+      "bayt": 45065,
+      "merkez_hz": 1637,
+      "duzluk": 0.023
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusJet-3.m4a",
+     "istem": "toy jet, turbine whine and soft jet roar (kid friendly, not loud), cruising, a bit more distant and smooth, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.769,
+      "rms_db": -15.6,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 494,
+      "bayt": 44962,
+      "merkez_hz": 3856,
+      "duzluk": 0.034
+     }
+    }
+   ]
+  },
+  "aracYavasJet": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracYavasJet-1.m4a",
+     "istem": "toy jet, turbine whine and soft jet roar (kid friendly, not loud), slowing down and winding down to idle, falling pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.654,
+      "rms_db": -16.9,
+      "bas_sessizlik_ms": 0.0,
+      "baskin_hz": 382,
+      "bayt": 16008,
+      "merkez_hz": 4529,
+      "duzluk": 0.039
+     }
+    }
+   ]
+  },
+  "aracIvmeHali": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracIvmeHali-1.m4a",
+     "istem": "magic flying carpet, airy magical whoosh with soft shimmering chimes, no engine, revving up from idle and accelerating away, rising pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.735,
+      "rms_db": -20.2,
+      "bas_sessizlik_ms": 2.4,
+      "baskin_hz": 38,
+      "bayt": 16090,
+      "merkez_hz": 7250,
+      "duzluk": 0.06
+     }
+    }
+   ]
+  },
+  "aracSurusHali": {
+   "grup": "d",
+   "surum_sayisi": 3,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracSurusHali-1.m4a",
+     "istem": "magic flying carpet, airy magical whoosh with soft shimmering chimes, no engine, steady even cruising, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.742,
+      "rms_db": -22.1,
+      "bas_sessizlik_ms": 97.9,
+      "baskin_hz": 6055,
+      "bayt": 45060,
+      "merkez_hz": 7680,
+      "duzluk": 0.047
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusHali-2.m4a",
+     "istem": "magic flying carpet, airy magical whoosh with soft shimmering chimes, no engine, cruising with a slight gentle variation, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.725,
+      "rms_db": -22.4,
+      "bas_sessizlik_ms": 86.9,
+      "baskin_hz": 4692,
+      "bayt": 45089,
+      "merkez_hz": 7724,
+      "duzluk": 0.047
+     }
+    },
+    {
+     "dosya": "sfx/oyun/aracSurusHali-3.m4a",
+     "istem": "magic flying carpet, airy magical whoosh with soft shimmering chimes, no engine, cruising, a bit more distant and smooth, seamless loop, no gear changes, no revving",
+     "uretilen_sure": 6.0,
+     "en_cok_sure": 5.5,
+     "olcum": {
+      "sure": 5.35,
+      "tepe": 0.682,
+      "rms_db": -23.1,
+      "bas_sessizlik_ms": 64.7,
+      "baskin_hz": 6115,
+      "bayt": 45075,
+      "merkez_hz": 7392,
+      "duzluk": 0.038
+     }
+    }
+   ]
+  },
+  "aracYavasHali": {
+   "grup": "d",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/aracYavasHali-1.m4a",
+     "istem": "magic flying carpet, airy magical whoosh with soft shimmering chimes, no engine, slowing down and winding down to idle, falling pitch, one shot",
+     "uretilen_sure": 2.0,
+     "en_cok_sure": 1.8,
+     "olcum": {
+      "sure": 1.8,
+      "tepe": 0.65,
+      "rms_db": -22.1,
+      "bas_sessizlik_ms": 3.8,
+      "baskin_hz": 32,
+      "bayt": 16018,
+      "merkez_hz": 7681,
+      "duzluk": 0.041
+     }
+    }
+   ]
+  },
+  "timsahViyak": {
+   "grup": "c",
+   "surum_sayisi": 1,
+   "surumler": [
+    {
+     "dosya": "sfx/oyun/timsahViyak-1.m4a",
+     "istem": "a cartoon crocodile squeaky yelp, funny whiny squeal as it flees, not scary",
+     "uretilen_sure": 0.8,
+     "en_cok_sure": 0.55
+    }
+   ]
   }
  },
  "kredi": {
   "baslangic": 0,
-  "son": 3053,
+  "son": 13681,
   "onceki_donemler": 10637,
-  "harcanan": 13954,
+  "harcanan": 24318,
   "limit": 66123
  }
 }

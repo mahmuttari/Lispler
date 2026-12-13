@@ -168,7 +168,8 @@ const aracFx = {                      // havuzlar (yer ve üst katman)
 };
 let aracAtesBasili = false, aracAtesIstek = false;
 let aracHud = null;
-const aracSes = { rolanti: null, yuru: null, palet: null, paletB: null, alarmT: 0, tur: null, robotT: null }; // ARS1: tur = çalan döngülerin araç türü
+const aracSes = { rolanti: null, yuru: null, palet: null, paletB: null, alarmT: 0, tur: null, robotT: null, // ARS1: tur = çalan döngülerin araç türü
+  yol: null, evre: "dur", saat: 0, klip: null, klipBitis: 0, durT: 0, parcalar: [], parca: null, son: [], sayi: 0, surusG: null }; // ARS2: evre makinesi (saat: oyun zamanı)
 const aracGuncel = { dt: 0 };
 
 // ATS2 (kullanıcı, 5 Aralık 2026: "araç atışları çok çabuk açılıp kapanıyor … bu açılış ve kapanışlar görsel olarak fark edilsin en az 3 sn"):
@@ -1571,13 +1572,20 @@ function aracSesGuncelle(hiz, icinde) {
   if (!icinde || game.paused || game.menude) { aracSesDurdur(); return; }
   const tr = aracTr(aracTank), so = tr.ses, B = aracSesTur(tr.kod);
   if (aracSes.tur !== tr.kod) { aracSesDurdur(); aracSes.tur = tr.kod; } // ARS1: yeni araca binince eski döngüler durur
+  const yol = A.sesDosyaTampon && A.sesDosyaTampon("aracSurus" + B, 1) ? "ars2" : "ars1"; // ARS2: sürüş tamponu varsa üç evreli yol
+  if (aracSes.yol && aracSes.yol !== yol) aracEvreSifirla(); // ARS2
+  aracSes.yol = yol; // ARS2
   aracDonguKur(A, "rolanti", "aracRolanti" + B, "aracRolanti");
   aracDonguKur(A, "yuru", "aracYuru" + B, "aracYuru");
   const v = 0.42 * (A._v ? A._v("sfx") : 1), t0 = A.ctx.currentTime;
   const hareket = Math.min(1, hiz / (tr.hiz * 0.6));
   // ARS1: kendi döngüsü (ozel) doğal perdede çalar; perde çarpanı (tr.ses) yalnız ortak döngüde
   if (aracSes.rolanti) { aracSes.rolanti.gain.gain.setTargetAtTime(v * (1 - 0.7 * hareket), t0, 0.12); const rr = aracSes.rolanti.ozel ? 1 : so.rolanti; if (rr !== 1) aracSes.rolanti.src.playbackRate.setTargetAtTime(rr, t0, 0.2); }
-  if (aracSes.yuru) { aracSes.yuru.gain.gain.setTargetAtTime(v * hareket, t0, 0.12); aracSes.yuru.src.playbackRate.setTargetAtTime(aracSes.yuru.ozel ? 0.95 + 0.12 * hareket : (0.9 + 0.25 * hareket) * so.yuru, t0, 0.2); }
+  if (aracSes.yuru) {
+    if (yol === "ars2") aracSes.yuru.gain.gain.setTargetAtTime(0, t0, 0.12); // ARS2: yürüyüş döngüsü bu yolda kullanılmaz (kazanç 0)
+    else { aracSes.yuru.gain.gain.setTargetAtTime(v * hareket, t0, 0.12); aracSes.yuru.src.playbackRate.setTargetAtTime(aracSes.yuru.ozel ? 0.95 + 0.12 * hareket : (0.9 + 0.25 * hareket) * so.yuru, t0, 0.2); }
+  }
+  if (yol === "ars2") aracEvreGuncelle(A, B, hareket, v); // ARS2: ivme → sürüş → yavaşlama
   // ARS1: robot sürülürken (durur ya da yürürken) her 4-9 sn'de bir kendi sesi (aralık ve seçim tohumlu)
   if (tr.kod === "robot") {
     if (aracSes.robotT == null) aracSes.robotT = 4 + 5 * aracRn();
@@ -1605,4 +1613,107 @@ function aracSesDurdur() {
     aracSes[k] = null;
   }
   aracSes.tur = null; aracSes.robotT = null; // ARS1
+  aracEvreSifirla(); // ARS2: tek seferlik klipler ve sürüş parçaları da kapanır
 }
+
+// ---------- ARS2: üç evreli araç sesi (ivme → sürüş → yavaşlama) ----------
+// Evreler oyun zamanıyla (aracGuncel.dt) ilerler; ses düğümleri ctx zamanına göre kurulur. Rastgelelik yalnız aracRn() (tohumlu).
+// ARS2: tek seferlik ya da parça klibi: kendi BufferSource + zarf Gain'i. o: { kazanc, ac, kapa, hedef, dongu, ofset, rate, uz (duvar sn) }
+function aracKlipKur(A, ad, n, o) {
+  const buf = A.sesDosyaTampon(ad, n);
+  if (!buf) return null;
+  const src = A.ctx.createBufferSource(), env = A.ctx.createGain(), t0 = A.ctx.currentTime, rate = o.rate || 1;
+  src.buffer = buf; src.loop = !!o.dongu; src.playbackRate.value = rate;
+  const uz = o.uz != null ? o.uz : buf.duration / rate, ac = Math.max(0.04, o.ac || 0.04), kapa = Math.max(0.04, Math.min(o.kapa || 0.04, uz - ac));
+  env.gain.setValueAtTime(0, t0);
+  env.gain.linearRampToValueAtTime(o.kazanc, t0 + ac);
+  env.gain.setValueAtTime(o.kazanc, t0 + Math.max(ac, uz - kapa));
+  env.gain.linearRampToValueAtTime(0, t0 + uz);
+  src.connect(env).connect(o.hedef);
+  try { src.start(t0, o.ofset || 0); src.stop(t0 + uz + 0.05); } catch (_) { return null; }
+  return { src, env, uz, sure: buf.duration };
+}
+// ARS2: klibi sure sn'de söndürür
+function aracKlipSondur(k, sure) {
+  if (!k) return;
+  try {
+    const g = k.env.gain, t = k.src.context.currentTime;
+    if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t); else { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); }
+    g.linearRampToValueAtTime(0, t + sure);
+    k.src.stop(t + sure + 0.05);
+  } catch (_) {}
+}
+function aracParcalariSondur(sure) { for (const k of aracSes.parcalar) aracKlipSondur(k, sure); aracSes.parcalar = []; } // ARS2
+function aracEvreSifirla() { // ARS2
+  const S = aracSes;
+  aracKlipSondur(S.klip, 0.05); aracParcalariSondur(0.05);
+  const g = S.surusG;
+  if (g) { try { g.gain.setTargetAtTime(0, g.context.currentTime, 0.05); setTimeout(() => { try { g.disconnect(); } catch (_) {} }, 400); } catch (_) {} }
+  Object.assign(S, { yol: null, evre: "dur", saat: 0, klip: null, klipBitis: 0, durT: 0, parcalar: [], parca: null, son: [], sayi: 0, surusG: null });
+}
+function aracEvreIvme(A, B, v, cikis) { // ARS2: yavaş klibi 0,12 sn'de söner, ivme klibi kısa rampayla başlar
+  const S = aracSes;
+  aracKlipSondur(S.klip, 0.12);
+  S.klip = aracKlipKur(A, "aracIvme" + B, 1, { kazanc: v, ac: 0.05, kapa: 0.25, hedef: cikis });
+  S.klipBitis = S.saat + (S.klip ? S.klip.uz : 0);
+  S.evre = "ivme"; S.durT = 0;
+}
+function aracEvreYavas(A, B, v, cikis) { // ARS2: sürüş/ivme 0,3 sn'de söner, yavaşlama klibi 0,3 sn'de girer
+  const S = aracSes;
+  aracParcalariSondur(0.3); aracKlipSondur(S.klip, 0.3);
+  S.klip = aracKlipKur(A, "aracYavas" + B, 1, { kazanc: v, ac: 0.3, kapa: 0.06, hedef: cikis });
+  S.klipBitis = S.saat + (S.klip ? S.klip.uz : 0);
+  S.evre = "yavas";
+}
+// ARS2: sürüş parçası: üç klipten biri, rastgele ofsetten 2,5-4,5 sn; aynı klip+yakın ofset art arda gelmez
+function aracParcaBaslat(A, B, hareket, v, cikis, ac) {
+  const S = aracSes, ad = "aracSurus" + B;
+  const klipler = [1, 2, 3].filter((n) => A.sesDosyaTampon(ad, n));
+  if (!klipler.length) return;
+  if (!S.surusG) { S.surusG = A.ctx.createGain(); S.surusG.gain.value = v * (0.85 + 0.15 * hareket); S.surusG.connect(cikis); }
+  const once = S.parca, uzun = (n) => A.sesDosyaTampon(ad, n).duration;
+  let klip, ofset;
+  if (once && klipler.includes(once.klip) && (klipler.length === 1 || aracRn() < 0.25)) {
+    klip = once.klip; const L = uzun(klip);
+    ofset = (once.ofset + 1 + aracRn() * Math.max(0, L - 2)) % L; // aynı klipte en az 1 sn uzak
+  } else {
+    const aday = klipler.filter((n) => !once || n !== once.klip);
+    klip = aday[Math.min(aday.length - 1, Math.floor(aracRn() * aday.length))];
+    ofset = aracRn() * uzun(klip);
+  }
+  const sure = 2.5 + 2 * aracRn(), rc = 1 + (aracRn() * 2 - 1) * 0.025, kc = 1 + (aracRn() * 2 - 1) * 0.06;
+  const rate = (0.95 + 0.12 * hareket) * rc;
+  const k = aracKlipKur(A, ad, klip, { dongu: true, ofset, rate, uz: sure / rate, kazanc: kc, ac, kapa: 0.4, hedef: S.surusG });
+  if (!k) return;
+  k.rc = rc; k.bitis = S.saat + k.uz;
+  S.parcalar.push(k);
+  S.parca = { klip, ofset, sure, rate: rc, kazanc: kc };
+  S.son.push(S.parca); if (S.son.length > 8) S.son.shift();
+  S.sayi++;
+}
+function aracSurusGuncelle(A, B, hareket, v, cikis) { // ARS2: hız değişince rate ve kazanç yumuşakça izler
+  const S = aracSes, t0 = A.ctx.currentTime, taban = 0.95 + 0.12 * hareket;
+  if (S.surusG) S.surusG.gain.setTargetAtTime(v * (0.85 + 0.15 * hareket), t0, 0.3);
+  S.parcalar = S.parcalar.filter((k) => S.saat < k.bitis + 0.1);
+  for (const k of S.parcalar) k.src.playbackRate.setTargetAtTime(taban * k.rc, t0, 0.3);
+  const son = S.parcalar[S.parcalar.length - 1];
+  if (!son || S.saat >= son.bitis - 0.4) aracParcaBaslat(A, B, hareket, v, cikis, 0.4);
+}
+function aracEvreGuncelle(A, B, hareket, v) { // ARS2: evre makinesi
+  const S = aracSes, dt = aracGuncel.dt || 0, cikis = A._cikis ? A._cikis() : A.ctx.destination;
+  S.saat += dt;
+  S.durT = hareket < 0.08 ? S.durT + dt : 0;
+  if (S.evre === "dur") { if (hareket > 0.18) aracEvreIvme(A, B, v, cikis); }
+  else if (S.evre === "ivme") {
+    if (S.durT >= 0.25) aracEvreYavas(A, B, v, cikis);
+    else if (S.saat >= S.klipBitis - 0.25) { S.evre = "surus"; aracParcaBaslat(A, B, hareket, v, cikis, 0.3); }
+  } else if (S.evre === "surus") {
+    if (S.durT >= 0.25) aracEvreYavas(A, B, v, cikis);
+    else aracSurusGuncelle(A, B, hareket, v, cikis);
+  } else if (S.evre === "yavas") {
+    if (hareket > 0.18) aracEvreIvme(A, B, v, cikis);
+    else if (S.saat >= S.klipBitis) { S.evre = "dur"; S.klip = null; }
+  }
+}
+// ARS2: sınama kancası
+window.aracSesDurum = () => ({ yol: aracSes.yol, evre: aracSes.evre, parca: aracSes.parca, son: aracSes.son.slice(), sayi: aracSes.sayi });

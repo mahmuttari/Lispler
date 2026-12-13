@@ -803,7 +803,12 @@
     // ARS1: her aracın kendi rölanti/yürüyüş döngüsü (5 sn, kusursuz döngü) ve robotun "bip-bop" sesi; yalnız binilen aracınkiler yüklenir (aracSesHazirla(silah, tur))
     aracRolantiTank: 1, aracYuruTank: 1, aracRolantiCip: 1, aracYuruCip: 1, aracRolantiVakum: 1, aracYuruVakum: 1, aracRolantiRobot: 1, aracYuruRobot: 1,
     aracRolantiHover: 1, aracYuruHover: 1, aracRolantiMotor: 1, aracYuruMotor: 1, aracRolantiHeli: 1, aracYuruHeli: 1, aracRolantiZeplin: 1, aracYuruZeplin: 1,
-    aracRolantiJet: 1, aracYuruJet: 1, aracRolantiHali: 1, aracYuruHali: 1, robotSes: 4 };
+    aracRolantiJet: 1, aracYuruJet: 1, aracRolantiHali: 1, aracYuruHali: 1, robotSes: 4,
+    // ARS2: üç evreli araç sesi: ivmelenme (tek), sürüş (3 döngü klibi, arac.js parça parça çalar), yavaşlama (tek)
+    aracIvmeTank: 1, aracSurusTank: 3, aracYavasTank: 1, aracIvmeCip: 1, aracSurusCip: 3, aracYavasCip: 1, aracIvmeVakum: 1, aracSurusVakum: 3, aracYavasVakum: 1,
+    aracIvmeRobot: 1, aracSurusRobot: 3, aracYavasRobot: 1, aracIvmeHover: 1, aracSurusHover: 3, aracYavasHover: 1, aracIvmeMotor: 1, aracSurusMotor: 3, aracYavasMotor: 1,
+    aracIvmeHeli: 1, aracSurusHeli: 3, aracYavasHeli: 1, aracIvmeZeplin: 1, aracSurusZeplin: 3, aracYavasZeplin: 1, aracIvmeJet: 1, aracSurusJet: 3, aracYavasJet: 1,
+    aracIvmeHali: 1, aracSurusHali: 3, aracYavasHali: 1 };
   // SES5 (4 Aralık 2026): kullanıcı "altın toplama efektleri, vuruş efektleri çok garip sesler çıkıyor" dedi. Bu adların 10 sürümü
   // birbirinden çok farklı tınılı (zil, üçgen, ksilofon, eski oyun bipi, cızırtılı pof); torba rastgele karıştırınca tuhaf duyuluyor.
   // Ölçümle (araclar/ses_secim.py: spektral merkez, gürültü düzlüğü) tonal, orta perdeli, birbirine benzeyen sürümler seçildi;
@@ -1086,7 +1091,7 @@
     if (silah === "yumruk") adlar.push("yumrukVurus");
     if (tur && typeof tur === "string") { // ARS1: türün kendi döngüleri (ve robotun sesi)
       const B = tur.charAt(0).toUpperCase() + tur.slice(1);
-      for (const ad of ["aracRolanti" + B, "aracYuru" + B]) if (SES_DOSYALARI.d[ad]) adlar.push(ad);
+      for (const ad of ["aracRolanti" + B, "aracYuru" + B, "aracIvme" + B, "aracSurus" + B, "aracYavas" + B]) if (SES_DOSYALARI.d[ad]) adlar.push(ad); // ARS2: evre sesleri de
       if (tur === "robot") adlar.push("robotSes");
     }
     if (!audio.ctx) return Promise.resolve(false);

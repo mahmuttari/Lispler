@@ -1,5 +1,73 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 13 Aralık 2026 sabah (yerel, 1. bilgisayar) — 3.31.0 (80) web + Play'de; BS5 Türkiye haritası ChatGPT düzeni + geçişli bordür kiti, ARS2 üç evreli araç sesi (3 YEREL commit, push YOK)
+
+Kurallar (değişmedi): Türkçe; "devam eden işi bozma"; "asla limit harcama, bütün işleri API'ye yaptır" (kod Claude API
+`kodla.py`, olmazsa Evren, sonra NVIDIA; nara Gemini; ses ElevenLabs; görsel ChatGPT/Codex; Meshy yalnız web arayüzü, ödeme yok);
+kararlar "Önemli kararlar" artifact'ında (slug `2c6b0876-1942-40ce-a7f2-bafc2b38d1ae`); anahtar değerlerini asla okuma/yazdırma;
+Play'e açık "yayınla" olmadan hiçbir şey gitmez; Firebase kuralları yalnız açık onayla; K1–K6 aile avcıları yeniden çizilmez.
+
+### Yayında olan
+- 3.31.0 (80) web'de ve Play'de: Play koşusu 49068867173 başarılı (AAB 80 yüklendi, üretim 3.31.0 (80) incelemeye gönderildi).
+  Kullanıcı sonra "play koşusu şimdilik iptal" dedi ama koşu zaten bitmişti; geri almak isterse Play Console'da sürümü
+  KENDİSİ durdurmalı (betikte durdurma komutu yok). Bu konuda kullanıcıdan yeni söz gelmedi.
+
+### Yerel commit'ler (push YOK, web'de DEĞİL)
+1. `c3e2f70e` — BS5 ilk deneme + **ARS2 üç evreli araç sesi**:
+   - Kullanıcı: araç sesi kendi içinde sinir bozucu tekrar ediyor; ivmelenme / sürüş / yavaşlama üç evre, ElevenLabs efekt,
+     sürüş yazılımla rastgele ama oynak olmayan.
+   - `www/arac.js` (+115) ve `www/ses-sentez.js`: evreler dur → ivme → surus → yavas; rölanti döngüsü korunur. Sürüşte 3 klip,
+     tohumlu rastgele (`aracRn()`, `Math.random` yok) 2,5–4,5 sn dilimler, 0,4 sn çapraz geçiş, perde ±%2,5, kazanç ±%6.
+     Klip yoksa ARS1 yoluna düşer. `SES_DOSYALARI.d`: `aracIvme<Tur>:1, aracSurus<Tur>:3, aracYavas<Tur>:1`.
+   - `araclar/sfx_arac_evre.py` ile ElevenLabs 50 dosya `www/sfx/oyun/aracIvme*/aracSurus*/aracYavas*` (24.318 kredi),
+     kayıt `araclar/sfx-oyun-kayit.json`. Sınama `test/ars2.test.mjs` 9/9; ars1 8, arc1 44.
+   - Sesler KULAKLA DİNLENMEDİ (Claude ses duyamaz) — kullanıcı dinleyip onaylamalı.
+2. `fe69eed9` — Türkiye "alternatif 2": ChatGPT dere/köprüleri koruyup sıfırdan 7 bölgeli düzen kurdu (354 işlem, 0 red).
+3. `597e865c` — **BS5 Türkiye geçişli bordür kiti + orantılı boylar** (kullanıcının son beğendiği hâl):
+   - ChatGPT yeni 10 parçalık kit tasarladı ve çizdi: `www/gorsel/bord-TR-11..20.webp` (düz, çinili düz, yarım, yuvarlak
+     çini ek taşı 14, hafif/dar kavis 15/16, uç 17, fenerli giriş babası 18, laleli saksı 19, bindirme taşı 20). Parçalar
+     paftadaki ortak ölçeğiyle kesildi (düz parça 256 px). `liste.js`'e eklendi.
+   - `www/harita-yama.js`: bordür 5° adımla serbest döner (yalnız tam 90/270'te en/boy yer değiştirir).
+   - Düzen `bordur_hatlari` (çoklu çizgi + desen + ek + baş/son) olarak alındı; `araclar/bs_hat_ac.py` parçalara açar
+     (dikişe örtü, dönüşe rozet 14, uçlara 17/18; yol orta çizgisine 75 px'ten yakın parça düşer). Nesne boyları ChatGPT'nin
+     px tablosundan (avcı 80 px) ölçeğe çevrildi (tabak 45, bank 58, semaver 66, çay bardağı 38 = en küçük ölçek 0,4).
+   - `www/harita-yama/tur-TR.json`: 20 hat, 61 gövde + 127 örtü/uç, 171 nesne, 0 red.
+   - Sınamalar: hdz1 20, bs1 19, bs2 22, hdz2 21, hdz2a 39, hdz2b1 37.
+
+### Araçlar ve girdiler (hepsi depoda / kalıcı klasörde)
+- `node araclar/harita_chatgpt.mjs disa --ulke TR` → `gorsel/harita-duzen/TR-durum.json` + `TR-harita.png` (500 px ızgara).
+- `node araclar/harita_chatgpt.mjs uygula --ulke TR --duzen <tam.json> [--yaz]` → `TR-rapor.json`, `TR-sonuc.png`;
+  `--yaz` `www/harita-yama/tur-TR.json` + `liste.json` yazar. Ortam: `PLAYWRIGHT_MODULE=C:/dev/pw/node_modules/playwright/index.mjs`,
+  `CHROMIUM=C:/Users/korfe/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe`.
+- `python araclar/bs_hat_ac.py <chatgpt-duzen.txt> gorsel/harita-duzen/TR-varsayilan-boy.json gorsel/harita-duzen/TR-hepsini-sil.json <cikis-tam.json> gorsel/harita-duzen/TR-yol.json`
+  (aynı girdiyle `TR-duzen-4-tam.json`'ı birebir üretir — doğrulandı).
+- `gorsel/harita-duzen/`: ChatGPT istem/yanıtları (`TR-istem-4.txt`, `TR-chatgpt-4.json.txt`, sifir…), kit tasarımı ve boy
+  tablosu `TR-bordur-tasarim.json.txt`, kit paftası `TR-bordur-kit-pafta.png`, kit özeti `TR-bordur-kit.png`, olcek 1'de
+  ölçülen varsayılan boylar `TR-varsayilan-boy.json` (ölçüm betiği `olc-varsayilan-boy.mjs.txt`), yol orta çizgisi `TR-yol.json`
+  (harita resminden ölçüldü), yuva/ev/sandık dışı her şeyi silen liste `TR-hepsini-sil.json`.
+- ChatGPT çağrısı: `CODEX_HOME="C:/Users/korfe/.codex-chatgpt" codex exec --skip-git-repo-check -s read-only -C <dizin> -i resim… -o çıktı.txt - < istem`;
+  çizimler `C:/Users/korfe/.codex-chatgpt/generated_images/*/*.png` (en yenisi). `~/.codex`'e dokunma.
+- API araçları (karalama klasörü oturuma özel olduğu için kalıcı kopya): `H:\Drive'ım\PROGRAM\GENEL_CLAUDE_KULLANIM\Hayalet Avcıları\api-araclari\`
+  (`kodla.py`, `ses_uret.py`, `arac_ses.py`, `anahtar-gir.ps1` …). `kodla.py` çalıştırırken `PYTHONIOENCODING=utf-8` ver
+  (yoksa → karakterinde çöker; çıktı JSON yine yazılır).
+- Python/kodla.py CRLF dosyaları LF yazar: dizinde CRLF olan dosyaları yazdıktan sonra CRLF'ye geri çevir.
+
+### Bilinen eksikler / açık işler
+- **Düzenleyici (harita-duzenle.html) yeni parçaları BİLMİYOR:** bord-TR-11..20 `www/gorsel/bs-katalog.js`'te yok; düzenleyicide
+  bordür hâlâ 90° döner ve Shift-dizi yalnız yatay/dikey dizer. 13 Ara'da eklenmeye başlandı ama kullanıcı "yeni parça işi
+  iptal" dedi ve değişiklik geri alındı. Kullanıcı yeniden isterse: kataloğa 10 kayıt (adlar `TR-bordur-tasarim.json.txt`),
+  `harita-duzenle-panel.js` bsPanel'de bordüre de açı kaydırıcısı (5° adım), `harita-duzenle.js` dondur/diziBirak açıları.
+  `bs-katalog.js` `araclar/bs_istem_uret.py` ile yeniden üretilirse elle eklenenler kaybolur.
+- Meydan yan kenarlarındaki dikey bordürler önden görünüşlü çizildiği için diklemesine biraz şerit gibi görünüyor.
+- İstanbul çay bahçesine istenen 3B semaver (obje3b semb-TR-01) son görüntüde seçilemedi; denetlenmedi.
+- Diğer 50 ülke YAPILMADI: kullanıcı önce Türkiye'yi onaylayacak ("önce bir haritayı deneyelim sonra devamını yapalım").
+  Her ülke için aynı hat: disa → ChatGPT kit tasarımı + pafta → kes (ortak ölçek, parça başına pafta bbox'ı) → yol çizgisi ölç →
+  ChatGPT `bordur_hatlari` düzeni → bs_hat_ac → uygula → görsel denetim → --yaz → sınama.
+- Web gönderimi kullanıcı onayı bekliyor (son soru: "Bu düzen uygunsa web'e gönderip diğer ülkelere geçeyim mi?").
+  Push: `git fetch -q origin && git merge -q --no-edit origin/ccr-e316a7ca-5sw0ow && git push -q origin HEAD:ccr-e316a7ca-5sw0ow`
+  (`www/` push'u oyundar.net'e yayınlar; `play-istek.txt` push'u Play yüklemesini tetikler — ona dokunma).
+- "Önemli kararlar" artifact'ına BS5 (bordür kiti/hat açıcı/boy tablosu) ve ARS2 kararları henüz yazılmadı (K38 son).
+
 ## 12 Aralık 2026 öğleden sonra (yerel, 1. bilgisayar) — Fable 5.2 denetimi (71 bulgu, 39 düzeltme), AZR avcı zırhları + nadir eşyalar, SUR1 oturan sürücü (yerel commit; yayın kullanıcıda)
 
 Kullanıcı: "Bu arada fable 5.2 ile bir denetim yap oyunda hata kalmasın api kullanarak yap bunu, sonra araç kullanım bilimlerine bir bak

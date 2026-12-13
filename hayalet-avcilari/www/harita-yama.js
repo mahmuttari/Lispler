@@ -413,7 +413,7 @@
         if (sayi(ek.olcek) && ek.olcek > 0) o.olcek = Math.max(0.4, Math.min(2.5, ek.olcek));
         if (adim && sayi(ek.aci)) o.aci = ((Math.round(ek.aci / adim) * adim) % 360 + 360) % 360;
         if (typeof ek.ayna === 'boolean') o.ayna = ek.ayna;
-        const b = BS_BOY[tur], dik = tur === 'bordur' && o.aci % 180 !== 0;
+        const b = BS_BOY[tur], dik = tur === 'bordur' && o.aci % 180 === 90; // BS5: yalnız tam dikte en/boy yer değiştirir
         o.w = b[dik ? 1 : 0] * o.olcek; o.h = b[dik ? 0 : 1] * o.olcek;
         bsBicim(o);
       },
@@ -421,7 +421,7 @@
       sil(o) { const G = oyun(); cikar(G._bsOgeler, o); if (o._hw) cikar(G.walls, o._hw); },
     };
   }
-  kayit(bsTur('bordur', 'Yol bordürü', 90));
+  kayit(bsTur('bordur', 'Yol bordürü', 5)); // BS5: bordür 5° adımla serbest döner (yolu izler)
   kayit(bsTur('sembol', 'Kültürel sembol', 0));
   kayit(bsTur('obje3b', '3B obje', 15));
 
@@ -925,7 +925,7 @@
     if (!im) im = bsGorsel(o.gorsel); // model yüklenene kadar 2B resim
     const iw = im && (im.naturalWidth || im.width), ih = im && (im.naturalHeight || im.height);
     if (!iw || !ih) return false;
-    const don = o.bs === 'bordur' ? o.aci || 0 : 0, dik = don % 180 !== 0;
+    const don = o.bs === 'bordur' ? o.aci || 0 : 0, dik = don % 180 === 90; // BS5
     const bw = dik ? o.h : o.w, bh = dik ? o.w : o.h, s = Math.min(bw / iw, bh / ih), dw = iw * s, dh = ih * s;
     c.translate(o.x, o.y);
     if (don) c.rotate(don * Math.PI / 180);

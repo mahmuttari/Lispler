@@ -3,6 +3,7 @@
 # Deterministik: rastgelelik yok, kaynak sırası korunur.
 import argparse
 import json
+import math
 import os
 
 from PIL import Image
@@ -15,10 +16,18 @@ BORDUR_DUVAR = {11: 'MOD_Wall_Straight', 12: 'MOD_Wall_Straight', 13: 'MOD_Wall_
                 18: 'MOD_Gate_Post'}
 BORDUR_PROP = {14: 'PROP_TileStone', 19: 'PROP_TulipPot', 20: 'PROP_JointStone'}
 # Yapı kataloğu -> (simge adı, hedef yükseklik m)
-YAPI = {'yapi-TR-1': ('LM_HagiaSophia', 6.0), 'yapi-TR-3': ('LM_GalataTower', 6.5),
-        'yapi-TR-4': ('LM_MaidensTower', 5.0)}
+YAPI = {'yapi-TR-1': ('LM_HagiaSophia', 6.0), 'yapi-TR-2': ('LM_SelimiyeMosque', 6.5),
+        'yapi-TR-3': ('LM_GalataTower', 6.5), 'yapi-TR-4': ('LM_MaidensTower', 5.0),
+        'yapi-TR-5': ('LM_CelsusLibrary', 5.0), 'yapi-TR-6': ('LM_Pamukkale', 2.4)}
 DONATI = {'bank': 'PROP_Bench', 'fener': 'PROP_LampPost', 'ciceklik': 'PROP_Planter',
-          'tas': 'PROP_Rock', 'cali': 'PROP_Bush'}
+          'tas': 'PROP_Rock', 'cali': 'PROP_Bush', 'kutuk': 'PROP_Log', 'tabela': 'PROP_Sign',
+          'yaprak': 'PROP_LeafPile', 'mantar': 'PROP_Mushroom', 'sandik': 'PROP_Crate',
+          'cit': 'PROP_Fence', 'balkabagi': 'PROP_Pumpkin', 'saman': 'PROP_HayBale',
+          'araba': 'PROP_Cart', 'fici': 'PROP_Barrel', 'korkuluk': 'PROP_Railing'}
+# Canlı donatı / ülke duvarı -> prop
+CANLI = {'udonati-TR-1': 'PROP_WaterMill', 'udonati-TR-2': 'PROP_VillageFountain',
+         'udonati-TR-3': 'PROP_Teapot'}
+ULKE_DUVAR = {'ulke-TR-1': 'PROP_FairyChimneys', 'ulke-TR-2': 'PROP_TulipBed'}
 
 
 def oku(yol):
@@ -100,12 +109,17 @@ def donati_ad(katalog):
     return 'PROP_' + str(katalog)
 
 
+def bolge_bul(x, sinirlar):
+    # Bölge = 1 + (x'ten küçük köprü x sayısı)
+    return 1 + sum(1 for s in sinirlar if s < float(x))
+
+
 def main():
     ap = argparse.ArgumentParser(description='map_layout.json çıkarıcı')
     ap.add_argument('--ulke', default='TR')
     ap.add_argument('--bolge', type=int, default=1)
     ap.add_argument('--x0', type=float, default=0.0)
-    ap.add_argument('--x1', type=float, default=1560.0)
+    ap.add_argument('--x1', type=float, default=7200.0)
     ap.add_argument('--cikis', default='map_layout.json')
     ap.add_argument('--kok', default=os.path.normpath(os.path.join(
         os.path.dirname(os.path.abspath(__file__)), '..', '..')))
@@ -123,19 +137,49 @@ def main():
     kopru_kaynak = [s for s in sabit if s.get('tur') == 'kopru']
     gecitler = [s for s in sabit if s.get('tur') == 'gecit']
     dogus_kaynak = [s for s in sabit if s.get('tur') == 'dogus']
-    if kopru_kaynak:
-        merkez_x = float(kopru_kaynak[0]['x'])
-    elif gecitler:
-        merkez_x = float(gecitler[0]['x'])
-    else:
-        merkez_x = (x0 + x1) / 2
+    gol_kaynak = [s for s in sabit if s.get('tur') == 'su']
+    ozel_kaynak = [s for s in sabit if s.get('tur') in ('arena', 'tak')]
+    png = os.path.join(duzen, u + '-harita.png')
+    # Bölge sınırları = köprü x'leri
+    sinirlar = sorted(float(k['x']) for k in kopru_kaynak)
 
-    satirlar = nehir_cikar(os.path.join(duzen, u + '-harita.png'), dunya_w, dunya_h, merkez_x)
-    nehir_ic = [s for s in satirlar if x0 <= s[0] < x1]
-    nehir = {'nokta': [list(donustur(s[0], s[1], x0)) for s in nehir_ic],
-             'genislik_m': [r3(s[2] / PX_M) for s in nehir_ic],
-             'yatak_z': -0.4, 'su_z': -0.15}
-    kopruler = [kopru_yap(k, satirlar, x0) for k in kopru_kaynak if x0 <= float(k['x']) < x1]
+    def bolge(x):
+        return bolge_bul(x, sinirlar)
+
+    def nehir_yap(no, satirlar, b):
+        ic = [s for s in satirlar if x0 <= s[0] < x1]
+        return {'no': no, 'bolge': b, 'nokta': [list(donustur(s[0], s[1], x0)) for s in ic],
+                'genislik_m': [r3(s[2] / PX_M) for s in ic], 'yatak_z': -0.4, 'su_z': -0.15}
+
+    # Her köprü kendi deresinin üstünde: dere köprü x'i çevresinde aranır
+    nehirler, kopruler = [], []
+    for no, k in enumerate(kopru_kaynak, 1):
+        kx = float(k['x'])
+        if not (x0 <= kx < x1):
+            continue
+        diger = [float(d['x']) for j, d in enumerate(kopru_kaynak, 1) if j != no]
+        # Komşu köprüye daha yakın koşular komşu derenindir
+        satirlar = [s for s in nehir_cikar(png, dunya_w, dunya_h, kx)
+                    if all(abs(s[0] - kx) <= abs(s[0] - dx) for dx in diger)]
+        nehirler.append(nehir_yap(no, satirlar, bolge(kx)))
+        kb = kopru_yap(k, satirlar, x0)
+        kb['bolge'] = bolge(kx)
+        kopruler.append(kb)
+    if not kopru_kaynak:
+        merkez_x = float(gecitler[0]['x']) if gecitler else (x0 + x1) / 2
+        nh = nehir_yap(1, nehir_cikar(png, dunya_w, dunya_h, merkez_x), 1)
+        if nh['nokta']:
+            nehirler.append(nh)
+    # Geriye uyum: aralıktaki ilk dere
+    nehir = nehirler[0] if nehirler else {}
+
+    # Bölgeler: sınırlar köprü x'leri, aralığa kırpılır
+    kenar = [min(0.0, x0)] + sinirlar + [max(dunya_w, x1)]
+    bolgeler = []
+    for n in range(1, len(kenar)):
+        b0, b1 = max(kenar[n - 1], x0), min(kenar[n], x1)
+        if b1 > b0:
+            bolgeler.append({'no': n, 'x0_m': r3((b0 - x0) / PX_M), 'x1_m': r3((b1 - x0) / PX_M)})
 
     dogus = [0.0, 0.0]
     if dogus_kaynak:
@@ -155,6 +199,7 @@ def main():
         aci = 0.0 if aci is None else float(aci)
         X, Y = donustur(x, e.get('y', 0), x0)
         rot = r3(-aci)
+        b = bolge(x)
         if tur == 'bordur':
             no = bordur_no(kat)
             if no in BORDUR_DUVAR:
@@ -165,10 +210,10 @@ def main():
                 duvarlar.append({'ad': ad, 'katalog': kat, 'X': X, 'Y': Y, 'rot': rot,
                                  'boy_m': r3(boy * olcek / PX_M),
                                  'yukseklik_m': 2.2 if ad == 'MOD_Gate_Post' else 1.4,
-                                 'kalinlik_m': 0.35})
+                                 'kalinlik_m': 0.35, 'bolge': b})
             elif no in BORDUR_PROP:
                 proplar.append({'ad': BORDUR_PROP[no], 'katalog': kat, 'X': X, 'Y': Y,
-                                'rot': rot, 'olcek': r3(olcek)})
+                                'rot': rot, 'olcek': r3(olcek), 'bolge': b})
             else:
                 atlanan += 1
         elif tur == 'yapi':
@@ -176,28 +221,92 @@ def main():
             w, h = varsayilan.get('yapi|' + str(kat), [48, 48])
             simgeler.append({'ad': ad, 'katalog': kat, 'X': X, 'Y': Y, 'rot': rot,
                              'taban_m': [r3(w * olcek / PX_M), r3(h * olcek / PX_M)],
-                             'hedef_yukseklik_m': hedef})
-        elif tur in ('sembol', 'obje3b', 'duvar'):
-            proplar.append({'ad': 'PROP_' + str(kat).replace('-', '_'), 'katalog': kat,
-                            'X': X, 'Y': Y, 'rot': rot, 'olcek': r3(olcek)})
+                             'hedef_yukseklik_m': hedef, 'bolge': b})
+        elif tur == 'sembol':
+            # 2B ikonlu küçük sembol: kart görseliyle prop
+            w, h = varsayilan.get('sembol|' + str(kat), [48, 48])
+            p = {'ad': 'PROP_' + str(kat).replace('-', '_'), 'katalog': kat,
+                 'X': X, 'Y': Y, 'rot': rot, 'olcek': r3(olcek), 'bolge': b,
+                 'kart': 'www/gorsel/' + str(kat) + '.webp',
+                 'kart_boy_m': r3(max(float(w), float(h)) * olcek / PX_M)}
+            if kat == 'semb-TR-06':
+                p['yatay'] = True  # Kilim yere serili
+            proplar.append(p)
+        elif tur in ('obje3b', 'duvar'):
+            proplar.append({'ad': ULKE_DUVAR.get(kat, 'PROP_' + str(kat).replace('-', '_')),
+                            'katalog': kat, 'X': X, 'Y': Y, 'rot': rot, 'olcek': r3(olcek),
+                            'bolge': b})
         elif tur == 'donati':
             proplar.append({'ad': donati_ad(kat), 'katalog': kat, 'X': X, 'Y': Y,
-                            'rot': rot, 'olcek': r3(olcek)})
+                            'rot': rot, 'olcek': r3(olcek), 'bolge': b})
+        elif tur == 'canli' and kat in CANLI:
+            proplar.append({'ad': CANLI[kat], 'katalog': kat, 'X': X, 'Y': Y,
+                            'rot': rot, 'olcek': r3(olcek), 'bolge': b})
         else:
             atlanan += 1
+
+    # Göller
+    goller = []
+    for s in gol_kaynak:
+        x = float(s.get('x', 0))
+        if not (x0 <= x < x1):
+            continue
+        X, Y = donustur(x, s.get('y', 0), x0)
+        goller.append({'ad': 'ENV_Pond', 'X': X, 'Y': Y, 'en_m': r3(float(s.get('w', 0)) / PX_M),
+                       'boy_m': r3(float(s.get('h', 0)) / PX_M), 'bolge': bolge(x)})
+    # Özel: arena / tak
+    ozel = []
+    for s in ozel_kaynak:
+        x = float(s.get('x', 0))
+        if not (x0 <= x < x1):
+            continue
+        X, Y = donustur(x, s.get('y', 0), x0)
+        if s.get('tur') == 'arena':
+            ozel.append({'tur': 'arena', 'X': X, 'Y': Y, 'cap_m': r3(float(s.get('w', 0)) / PX_M),
+                         'bolge': bolge(x)})
+        else:
+            ozel.append({'tur': 'tak', 'X': X, 'Y': Y, 'en_m': r3(float(s.get('w', 0)) / PX_M),
+                         'yukseklik_m': 3.2, 'bolge': bolge(x)})
+
+    # Kenar ağaçları: üst ve alt kenar boyunca, engellerden uzak
+    engel = [(e['X'], e['Y']) for e in duvarlar + simgeler + proplar + goller + ozel]
+    dere_n = [(p[0], p[1], g) for n in nehirler for p, g in zip(n['nokta'], n['genislik_m'])]
+    zemin_x1 = (x1 - x0) / PX_M
+    agaclar = []
+    for ky, kay in ((-1.2, 0.0), (r3(-dunya_h / PX_M + 1.2), 2.75)):
+        i = 0
+        while 2.0 + kay + 5.5 * i < zemin_x1:
+            kx = r3(2.0 + kay + 5.5 * i)
+            i += 1
+            if any(math.hypot(kx - px, ky - py) < g / 2 + 2.5 for px, py, g in dere_n):
+                continue
+            if any(math.hypot(kx - ex, ky - ey) < 2.0 for ex, ey in engel):
+                continue
+            if any(math.hypot(kx - k['X'], ky - k['Y']) < 4.0 for k in kopruler):
+                continue
+            j = len(agaclar)
+            agaclar.append({'ad': 'PROP_TreeCone' if j % 3 == 0 else 'PROP_TreeRound',
+                            'X': kx, 'Y': ky, 'rot': (j * 47) % 360,
+                            'olcek': (0.9, 1.05, 0.95)[j % 3], 'bolge': bolge(kx * PX_M + x0)})
 
     cikti = {'surum': 1, 'ulke': u, 'bolge': a.bolge, 'px_m': round(PX_M, 3),
              'kaynak_px': [x0, x1],
              'zemin': {'x0': 0.0, 'x1': r3((x1 - x0) / PX_M), 'y0': r3(-dunya_h / PX_M), 'y1': 0.0},
-             'nehir': nehir, 'kopruler': kopruler, 'duvarlar': duvarlar,
-             'simgeler': simgeler, 'proplar': proplar, 'dogus': dogus}
+             'bolgeler': bolgeler, 'nehir': nehir, 'nehirler': nehirler, 'kopruler': kopruler,
+             'duvarlar': duvarlar, 'simgeler': simgeler, 'proplar': proplar, 'goller': goller,
+             'ozel': ozel, 'agaclar': agaclar, 'dogus': dogus}
     with open(a.cikis, 'w', encoding='utf-8') as f:
         json.dump(cikti, f, ensure_ascii=False, indent=1)
 
     # Özet
     print('Yazıldı:', a.cikis)
-    print('  nehir noktası :', len(nehir['nokta']))
+    print('  nehir noktası :', len(nehir.get('nokta', [])))
+    print('  dere          :', len(nehirler), [len(n['nokta']) for n in nehirler])
     print('  köprü         :', len(kopruler))
+    print('  göl           :', len(goller))
+    print('  özel          :', len(ozel))
+    print('  ağaç          :', len(agaclar))
+    print('  bölge         :', len(bolgeler))
     print('  geçit         :', len(gecitler))
     print('  duvar         :', len(duvarlar))
     print('  simge         :', len(simgeler))

@@ -26,6 +26,111 @@
    "glb": "../../../../ham-arsiv/kutuphane/sketchfab/maidens-tower/source/model.glb",
    "yukseklik_m": 5.0,
    "lisans": "CC BY 4.0 - Maiden's Tower Miniature by typhoon476 (Sketchfab) - kunyede atif zorunlu"
+  },
+  "PROP_Log": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/log.glb",
+   "yukseklik_m": 0.45,
+   "renk": [
+    0.4,
+    0.27,
+    0.16
+   ]
+  },
+  "PROP_Sign": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/sign.glb",
+   "yukseklik_m": 1.3,
+   "renk": [
+    0.45,
+    0.31,
+    0.18
+   ]
+  },
+  "PROP_LeafPile": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/plant_flatShort.glb",
+   "yukseklik_m": 0.5,
+   "renk": [
+    0.55,
+    0.38,
+    0.12
+   ]
+  },
+  "PROP_Mushroom": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/mushroom_redGroup.glb",
+   "yukseklik_m": 0.5
+  },
+  "PROP_Fence": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/fence_simple.glb",
+   "yukseklik_m": 0.9,
+   "renk": [
+    0.45,
+    0.31,
+    0.18
+   ]
+  },
+  "PROP_Pumpkin": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/crop_pumpkin.glb",
+   "yukseklik_m": 0.6,
+   "renk": [
+    0.85,
+    0.45,
+    0.1
+   ]
+  },
+  "PROP_Cart": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/fantasy-town/Models/GLB format/cart.glb",
+   "yukseklik_m": 1.3
+  },
+  "PROP_VillageFountain": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/fantasy-town/Models/GLB format/fountain-round.glb",
+   "yukseklik_m": 0.35
+  },
+  "PROP_TreeRound": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/tree_default.glb",
+   "yukseklik_m": 3.2,
+   "renk": [
+    0.16,
+    0.36,
+    0.14
+   ]
+  },
+  "PROP_TreeCone": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/tree_cone.glb",
+   "yukseklik_m": 3.6,
+   "renk": [
+    0.1,
+    0.28,
+    0.12
+   ]
+  },
+  "PROP_JointStone": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/stone_smallFlatA.glb",
+   "yukseklik_m": 0.25,
+   "renk": [
+    0.6,
+    0.57,
+    0.52
+   ]
+  },
+  "PROP_TileStone": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/stone_smallFlatB.glb",
+   "yukseklik_m": 0.25,
+   "renk": [
+    0.6,
+    0.57,
+    0.52
+   ]
+  },
+  "PROP_FairyChimneys": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/PROP_FairyChimneys.glb",
+   "yukseklik_m": 2.8
+  },
+  "PROP_Teapot": {
+   "glb": "../../www/model/bs-semb-TR-01.glb",
+   "yukseklik_m": 1.2
+  },
+  "MOD_Bridge_Full": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/bridge_stoneRound.glb",
+   "yukseklik_m": 0.45
   }
  }
 }

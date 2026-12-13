@@ -1,4 +1,4 @@
-# BH1: map_layout.json dosyasından Blender sahnesi kurar (Region_01 = İstanbul).
+# BH1/BH2: map_layout.json dosyasından Blender sahnesi kurar (Region_01..07 = bütün Türkiye).
 # blender -b --python sahne_kur.py -- --layout map_layout.json --meshy <klasör> --cikis <klasör>
 # Deterministik: rastgelelik yok.
 import argparse
@@ -19,6 +19,10 @@ MATERYAL = {TAS: ((0.78, 0.70, 0.55), 0.85), CINI: ((0.25, 0.45, 0.60), 0.85),
             AHSAP: ((0.45, 0.30, 0.18), 0.85), METAL: ((0.15, 0.15, 0.17), 0.85),
             BITKI: ((0.25, 0.42, 0.20), 0.85), TOPRAK: ((0.35, 0.30, 0.22), 0.85),
             SU: ((0.15, 0.45, 0.75), 0.3)}
+SAMAN = 'MAT_Saman'
+LALE_K, LALE_S, LALE_P = 'MAT_Lale_Kirmizi', 'MAT_Lale_Sari', 'MAT_Lale_Pembe'
+MATERYAL.update({SAMAN: ((0.78, 0.66, 0.32), 0.85), LALE_K: ((0.75, 0.10, 0.10), 0.85),
+                 LALE_S: ((0.90, 0.75, 0.15), 0.85), LALE_P: ((0.90, 0.45, 0.60), 0.85)})
 BIZIM_ONEK = ('REF_', 'CAM_', 'SUN_', 'MOD_', 'PROP_', 'LM_', 'ENV_', 'COL_')
 ONBELLEK = {}  # mesh adı -> paylaşımlı mesh verisi
 
@@ -30,6 +34,9 @@ def argumanlar():
     p.add_argument('--meshy', default='')
     p.add_argument('--kutuphane', default='')
     p.add_argument('--cikis', required=True)
+    # Kart görselleri için kök (varsayılan: betiğin iki üst klasörü = hayalet-avcilari/)
+    betik = os.path.abspath(globals().get('__file__', os.path.join(os.getcwd(), 'sahne_kur.py')))
+    p.add_argument('--kok', default=os.path.normpath(os.path.join(os.path.dirname(betik), '..', '..')))
     return p.parse_args(arg)
 
 
@@ -290,8 +297,37 @@ def duvar_al(ad, boy, yuk):
     return me
 
 
+def kenney_kopru(boy, en):
+    # Kenney tam kemerli taş köprü (CC0, korkuluklar iki yanda); X boyunca yürünür, boy x en'e gerilir
+    adi = 'MOD_Bridge_Main_K{:.1f}x{:.1f}'.format(boy, en)
+    if adi in ONBELLEK:
+        return ONBELLEK[adi]
+    k = 'MOD_Bridge_Full'
+    if k + '_ham' not in ONBELLEK:
+        g = glb_temizle(KUTUPHANE[k]['glb'], k + '_gec', float(KUTUPHANE[k]['yukseklik_m']),
+                        renk=KUTUPHANE[k].get('renk'))
+        me = g.data
+        obje_sil(g)
+        me.name = k + '_ham'
+        ONBELLEK[k + '_ham'] = me
+    sy = en / 1.04
+    bm = bmesh.new()
+    bm.from_mesh(ONBELLEK[k + '_ham'])
+    bmesh.ops.scale(bm, vec=(boy / 1.04, sy, sy * 0.8), verts=list(bm.verts))
+    me = bpy.data.meshes.new(adi)
+    bm.to_mesh(me)
+    bm.free()
+    for m in ONBELLEK[k + '_ham'].materials:
+        me.materials.append(m)
+    alt_merkez_mesh(me)
+    ONBELLEK[adi] = me
+    return me
+
+
 def kopru_al(boy, en):
     boy, en = round(float(boy), 1), round(float(en), 1)
+    if 'MOD_Bridge_Full' in KUTUPHANE:
+        return kenney_kopru(boy, en)
     adi = 'MOD_Bridge_Main_{:.1f}x{:.1f}'.format(boy, en)
     if adi in ONBELLEK:
         return ONBELLEK[adi]
@@ -355,9 +391,77 @@ def cali(bm):
     ikosfer(bm, (0.3, 0.1, 0.3), 0.3, 2, 0)
 
 
+def doner(bm, cx, cy, zr, n, mat=0):
+    # (z, r) listesiyle döner yüzey, uçlar kapalı
+    hal = [[bm.verts.new((cx + r * math.cos(2 * math.pi * i / n),
+                          cy + r * math.sin(2 * math.pi * i / n), z)) for i in range(n)] for z, r in zr]
+    for a, b in zip(hal, hal[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((a[i], a[j], b[j], b[i])).material_index = mat
+    bm.faces.new(hal[0][::-1]).material_index = mat
+    bm.faces.new(hal[-1]).material_index = mat
+
+
+def sandik(bm):
+    kutu(bm, -0.28, 0.28, -0.28, 0.28, 0.0, 0.58, 0)
+    for x in (-0.3, 0.26):
+        for y in (-0.3, 0.26):
+            kutu(bm, x, x + 0.04, y, y + 0.04, 0.0, 0.6, 0)
+    # Kenar çıtaları
+    for z in (0.0, 0.28, 0.56):
+        kutu(bm, -0.3, 0.3, -0.3, -0.26, z, z + 0.04, 0)
+        kutu(bm, -0.3, 0.3, 0.26, 0.3, z, z + 0.04, 0)
+        kutu(bm, -0.3, -0.26, -0.26, 0.26, z, z + 0.04, 0)
+        kutu(bm, 0.26, 0.3, -0.26, 0.26, z, z + 0.04, 0)
+
+
+def fici(bm):
+    # Ortası şişkin gövde + 2 metal çember
+    doner(bm, 0, 0, [(0.8 * k / 8, 0.26 + 0.05 * math.sin(math.pi * k / 8)) for k in range(9)], 12, 0)
+    for zc in (0.16, 0.64):
+        r = 0.26 + 0.05 * math.sin(math.pi * zc / 0.8) + 0.012
+        tup(bm, 0, 0, zc - 0.03, zc + 0.03, r, r, 12, 1, 1)
+
+
+def saman(bm):
+    supur(bm, duz_yol(0.9, 8), dikdortgen_profil(0.6, 0.0, 0.5, 4, 4), 0)
+
+
+def lale_yatagi(bm):
+    # Alçak taş halka: 10 küçük kutu
+    for i in range(10):
+        bas = len(bm.verts)
+        kutu(bm, 0.74, 0.94, -0.2, 0.2, 0.0, 0.15, 0)
+        bm.verts.ensure_lookup_table()
+        vs = [bm.verts[j] for j in range(bas, len(bm.verts))]
+        bmesh.ops.rotate(bm, verts=vs, cent=(0.0, 0.0, 0.0),
+                         matrix=Matrix.Rotation(2 * math.pi * i / 10, 3, 'Z'))
+    tup(bm, 0, 0, 0.0, 0.1, 0.74, 0.74, 12, 1, 1)
+    # 12 lale: sap + renkli çiçek (kırmızı/sarı/pembe sırayla)
+    for i in range(12):
+        if i < 4:
+            r, a = 0.3, math.radians(45 + 90 * i)
+        else:
+            r, a = 0.58, math.radians(45 * (i - 4))
+        x, y = r * math.cos(a), r * math.sin(a)
+        tup(bm, x, y, 0.1, 0.42, 0.015, 0.015, 4, 1, 2)
+        ikosfer(bm, (x, y, 0.46), 0.06, 1, 3 + i % 3)
+
+
+def korkuluk(bm):
+    for x in (-0.96, 0.0, 0.96):
+        kutu(bm, x - 0.04, x + 0.04, -0.04, 0.04, 0.0, 0.9, 0)
+    for z in (0.42, 0.82):
+        supur(bm, duz_yol(2.0, 8), dikdortgen_profil(0.06, z, z + 0.08, 2, 2), 0)
+
+
 PROP_YAPICI = {'PROP_Bench': (bank, [AHSAP, METAL]), 'PROP_LampPost': (fener, [METAL, CINI]),
                'PROP_Planter': (saksi, [TAS, BITKI]), 'PROP_Rock': (kaya, [TAS]),
-               'PROP_Bush': (cali, [BITKI])}
+               'PROP_Bush': (cali, [BITKI]), 'PROP_Crate': (sandik, [AHSAP]),
+               'PROP_Barrel': (fici, [AHSAP, METAL]), 'PROP_HayBale': (saman, [SAMAN]),
+               'PROP_TulipBed': (lale_yatagi, [TAS, TOPRAK, BITKI, LALE_K, LALE_S, LALE_P]),
+               'PROP_Railing': (korkuluk, [AHSAP])}
 
 
 def prop_al(ad, olcek):
@@ -405,41 +509,189 @@ def nehir_uzaklik(p, P, G):
     return en_d, en_w
 
 
-def zemin_z(p, P, G, yatak):
-    if not P:
-        return 0.0
-    d, w = nehir_uzaklik(p, P, G)
-    yari = w / 2
-    if d < yari:
-        return yatak
-    if d < yari + 0.6:
-        return yatak * (1 - (d - yari) / 0.6)
-    return 0.0
+def dere_hazirla(nehirler):
+    # Her dere: nokta, genişlik, yatak ve hızlı eleme kutusu
+    D = []
+    for n in nehirler:
+        P = [Vector((p[0], p[1])) for p in n.get('nokta', [])]
+        G = [float(g) for g in n.get('genislik_m', [])]
+        if not P or len(G) != len(P):
+            continue
+        pay = max(G) / 2 + 0.6
+        D.append((P, G, float(n.get('yatak_z', -0.4)),
+                  min(q.x for q in P) - pay, max(q.x for q in P) + pay,
+                  min(q.y for q in P) - pay, max(q.y for q in P) + pay))
+    return D
 
 
-def zemin_mesh(z, nehir):
+def zemin_z(p, dereler, goller=()):
+    # Bütün dereler ve göller; en derin z kazanır
+    z = 0.0
+    for P, G, yatak, kx0, kx1, ky0, ky1 in dereler:
+        if not (kx0 <= p.x <= kx1 and ky0 <= p.y <= ky1):
+            continue
+        d, w = nehir_uzaklik(p, P, G)
+        yari = w / 2
+        if d < yari:
+            z = min(z, yatak)
+        elif d < yari + 0.6:
+            z = min(z, yatak * (1 - (d - yari) / 0.6))
+    for g in goller:
+        ax = max(0.05, float(g.get('en_m', 0)) / 2)
+        ay = max(0.05, float(g.get('boy_m', 0)) / 2)
+        q = math.hypot((p.x - float(g['X'])) / ax, (p.y - float(g['Y'])) / ay)
+        if q < 1.0:
+            z = min(z, -0.35)
+        elif q < 1.25:
+            z = min(z, -0.35 * (1 - (q - 1.0) / 0.25))
+    return z
+
+
+def zemin_mesh(z, dereler, goller=(), ad='ENV_Ground_R01'):
     x0, x1, y0, y1 = float(z['x0']), float(z['x1']), float(z['y0']), float(z['y1'])
     nx = max(1, int(round((x1 - x0) / 0.5)))
     ny = max(1, int(round((y1 - y0) / 0.5)))
-    P = [Vector((p[0], p[1])) for p in nehir.get('nokta', [])]
-    G = [float(g) for g in nehir.get('genislik_m', [])]
-    yatak = float(nehir.get('yatak_z', -0.4))
     bm = bmesh.new()
     sat = []
     for j in range(ny + 1):
-        y = y0 + (y1 - y0) * j / ny
+        # Uç köşeler tam sınırda: komşu dilimle dikiş olmaz
+        y = y0 + (y1 - y0) * j / ny if j < ny else y1
         sira = []
         for i in range(nx + 1):
-            x = x0 + (x1 - x0) * i / nx
-            sira.append(bm.verts.new((x, y, zemin_z(Vector((x, y)), P, G, yatak))))
+            x = x0 + (x1 - x0) * i / nx if i < nx else x1
+            sira.append(bm.verts.new((x, y, zemin_z(Vector((x, y)), dereler, goller))))
         sat.append(sira)
     for j in range(ny):
         for i in range(nx):
             bm.faces.new((sat[j][i], sat[j][i + 1], sat[j + 1][i + 1], sat[j + 1][i]))
-    return mesh_yaz(bm, 'ENV_Ground_R01', [TOPRAK], duz=True)
+    return mesh_yaz(bm, ad, [TOPRAK], duz=True)
 
 
-def nehir_mesh(nehir):
+def gol_mesh(g, ad):
+    # Elips su yüzeyi, 24 kenar
+    ax = float(g.get('en_m', 0)) / 2 + 0.15
+    ay = float(g.get('boy_m', 0)) / 2 + 0.15
+    cx, cy = float(g['X']), float(g['Y'])
+    bm = bmesh.new()
+    vs = [bm.verts.new((cx + ax * math.cos(2 * math.pi * i / 24),
+                        cy + ay * math.sin(2 * math.pi * i / 24), -0.12)) for i in range(24)]
+    bm.faces.new(vs)
+    return mesh_yaz(bm, ad, [SU], duz=True)
+
+
+def halka(bm, r_ic, r_dis, z0, z1, n, mat=0):
+    # İçi boş halka duvar
+    v = [[bm.verts.new((r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), z))
+          for i in range(n)] for r, z in ((r_dis, z0), (r_dis, z1), (r_ic, z1), (r_ic, z0))]
+    for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((v[a][i], v[a][j], v[b][j], v[b][i])).material_index = mat
+
+
+def arena_al(cap):
+    cap = max(1.0, round(float(cap), 1))
+    adi = 'ENV_Arena_{:.1f}'.format(cap)
+    if adi in ONBELLEK:
+        return ONBELLEK[adi]
+    bm = bmesh.new()
+    tup(bm, 0, 0, 0.0, 0.08, cap / 2, cap / 2, 32, 1, 0)
+    halka(bm, max(0.1, cap / 2 - 0.4), cap / 2, 0.0, 0.4, 32, 0)
+    alt_merkez(bm)
+    me = mesh_yaz(bm, adi, [TAS])
+    ONBELLEK[adi] = me
+    return me
+
+
+def tak_al(en, yuk):
+    en, yuk = round(float(en), 1), round(float(yuk), 1)
+    adi = 'MOD_Arch_{:.1f}x{:.1f}'.format(en, yuk)
+    if adi in ONBELLEK:
+        return ONBELLEK[adi]
+    bm = bmesh.new()
+    for s in (-1, 1):
+        kutu(bm, s * en / 2 - 0.3, s * en / 2 + 0.3, -0.3, 0.3, 0.0, yuk, 0)
+    kutu(bm, -(en + 0.6) / 2, (en + 0.6) / 2, -0.3, 0.3, yuk, yuk + 0.6, 0)
+    alt_merkez(bm)
+    me = mesh_yaz(bm, adi, [TAS])
+    ONBELLEK[adi] = me
+    return me
+
+
+def kart_materyal(ad, img):
+    m = bpy.data.materials.get(ad) or bpy.data.materials.new(ad)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    if m.node_tree is not None:
+        agac = m.node_tree
+        bsdf = next((n for n in agac.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if bsdf is None:
+            bsdf = agac.nodes.new('ShaderNodeBsdfPrincipled')
+            cik = next((n for n in agac.nodes if n.type == 'OUTPUT_MATERIAL'), None)
+            if cik is None:
+                cik = agac.nodes.new('ShaderNodeOutputMaterial')
+            agac.links.new(bsdf.outputs['BSDF'], cik.inputs['Surface'])
+        tex = next((n for n in agac.nodes if n.type == 'TEX_IMAGE'), None)
+        if tex is None:
+            tex = agac.nodes.new('ShaderNodeTexImage')
+        tex.image = img
+        agac.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+        agac.links.new(tex.outputs['Alpha'], bsdf.inputs['Alpha'])
+        principled_ayarla(bsdf, None, 0.85)
+    # Alfa kırpma: sürüme göre olmayan ayar sessizce atlanır
+    for ozellik, deger in (('blend_method', 'CLIP'), ('surface_render_method', 'DITHERED')):
+        try:
+            setattr(m, ozellik, deger)
+        except Exception:
+            pass
+    return m
+
+
+def kart_al(p, kok):
+    # Görselli kart prop; görsel yoksa None (çağıran _YT kutuya düşer)
+    yol = os.path.normpath(os.path.join(kok, p['kart']))
+    if not os.path.isfile(yol):
+        return None
+    boy = max(0.1, round(float(p.get('kart_boy_m', 1.0)), 2))
+    yatay = bool(p.get('yatay'))
+    taban = p['ad'] + '_Card'
+    adi = '{}_{:.2f}{}'.format(taban, boy, '_Yatay' if yatay else '')
+    if adi in ONBELLEK:
+        return taban, ONBELLEK[adi]
+    try:
+        img = bpy.data.images.load(yol, check_existing=True)
+    except Exception:
+        return None
+    w, h = img.size
+    if w <= 0 or h <= 0:
+        w, h = 1, 1
+    gw, gh = (boy, boy * h / w) if w >= h else (boy * w / h, boy)
+    bm = bmesh.new()
+    if yatay:
+        ks = [(-gw / 2, -gh / 2, 0.02), (gw / 2, -gh / 2, 0.02), (gw / 2, gh / 2, 0.02), (-gw / 2, gh / 2, 0.02)]
+    else:
+        # İnce taş kaide; kart XZ düzleminde, normal -Y (kameraya)
+        kutu(bm, -gw / 2, gw / 2, -0.06, 0.06, 0.0, 0.15, 0)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        ks = [(-gw / 2, 0.0, 0.05), (gw / 2, 0.0, 0.05), (gw / 2, 0.0, 0.05 + gh), (-gw / 2, 0.0, 0.05 + gh)]
+    f = bm.faces.new([bm.verts.new(k) for k in ks])
+    f.material_index = 1
+    uv = bm.loops.layers.uv.verify()
+    for l, t in zip(f.loops, ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))):
+        l[uv].uv = t
+    me = yeni_mesh(adi)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(materyal(TAS))
+    me.materials.append(kart_materyal('MAT_Kart_' + os.path.splitext(os.path.basename(yol))[0], img))
+    me.update()
+    ONBELLEK[adi] = me
+    return taban, me
+
+
+def nehir_mesh(nehir, ad='ENV_River_01'):
     P = [Vector((p[0], p[1])) for p in nehir['nokta']]
     G = [float(g) for g in nehir['genislik_m']]
     su_z = float(nehir.get('su_z', -0.15))
@@ -455,7 +707,7 @@ def nehir_mesh(nehir):
         sag.append(bm.verts.new((b.x, b.y, su_z)))
     for i in range(len(P) - 1):
         bm.faces.new((sol[i], sag[i], sag[i + 1], sol[i + 1]))
-    return mesh_yaz(bm, 'ENV_River_01', [SU], duz=True)
+    return mesh_yaz(bm, ad, [SU], duz=True)
 
 
 # ---------- simgeler (Meshy GLB temizlik hattı) ----------
@@ -559,7 +811,7 @@ def simge_kur(s, meshy, kol, say):
 
 
 # ---------- collider ----------
-def kutu_collider(ad, sahip, merkez, boyut, kol, kayit):
+def kutu_collider(ad, sahip, merkez, boyut, kol, kayit, bolge=1):
     sx, sy, sz = boyut
     bm = bmesh.new()
     kutu(bm, -sx / 2, sx / 2, -sy / 2, sy / 2, -sz / 2, sz / 2)
@@ -574,16 +826,17 @@ def kutu_collider(ad, sahip, merkez, boyut, kol, kayit):
     o.hide_render = True
     kayit.append({'ad': ad, 'merkez': [round(v, 3) for v in o.location],
                   'boyut': [round(v, 3) for v in boyut],
-                  'rot_z_derece': round(math.degrees(rz), 3)})
+                  'rot_z_derece': round(math.degrees(rz), 3), 'bolge': bolge})
 
 
-def bbox_collider(tur, sahip, kol, kayit, say):
+def bbox_collider(tur, sahip, kol, kayit, say, bolge=1):
     vs = [v.co for v in sahip.data.vertices]
     mn = [min(v[i] for v in vs) for i in range(3)]
     mx = [max(v[i] for v in vs) for i in range(3)]
     merkez = [(mn[i] + mx[i]) / 2 for i in range(3)]
     boyut = [mx[i] - mn[i] for i in range(3)]
-    kutu_collider('COL_{}_R01_{:02d}'.format(tur, say('COL_' + tur)), sahip, merkez, boyut, kol, kayit)
+    kutu_collider('COL_{}_R{:02d}_{:02d}'.format(tur, bolge, say('COL_' + tur)), sahip, merkez, boyut,
+                  kol, kayit, bolge)
 
 
 # ---------- kamera / ışık / dünya ----------
@@ -636,7 +889,7 @@ def dunya_kur(sahne):
 
 # ---------- rapor ----------
 def butce(ad):
-    if ad.startswith(('COL_', 'ENV_')) or '_YT' in ad:
+    if ad.startswith(('COL_', 'ENV_', 'MOD_Bridge_Main', 'MOD_Arch')) or '_YT' in ad or '_Card' in ad:
         return None
     if ad.startswith('LM_'):
         return (1500, 4000)
@@ -660,7 +913,7 @@ def ucgen_say(o, dg):
         return len(o.data.loop_triangles)
 
 
-def rapor_yaz(kollar, cikis):
+def rapor_yaz(kollar, cikis, kol_bolge=None):
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     satirlar = []
@@ -672,9 +925,9 @@ def rapor_yaz(kollar, cikis):
             b = butce(o.name)
             zmin = min((o.matrix_world @ Vector(c)).z for c in o.bound_box)
             # Köprü tabliyesi kasıtlı olarak Z=0 üstte
-            muaf = o.name.startswith(('ENV_', 'COL_', 'MOD_Bridge_Main'))
+            muaf = o.name.startswith(('ENV_', 'COL_', 'MOD_Bridge_Main')) or '_Card' in o.name
             satirlar.append({
-                'ad': o.name, 'collection': k.name, 'ucgen': n,
+                'ad': o.name, 'collection': k.name, 'bolge': (kol_bolge or {}).get(k.name), 'ucgen': n,
                 'sinif': o.name.split('_')[0] if b else '-',
                 'butce': list(b) if b else None,
                 'butce_ici': None if b is None else (b[0] <= n <= b[1]),
@@ -694,6 +947,13 @@ def rapor_yaz(kollar, cikis):
             'butce_disi': sum(1 for r in satirlar if r['butce_ici'] is False),
             'z_min_hatasi': sum(1 for r in satirlar if r['z_min_ok'] is False),
             'olcek_hatasi': sum(1 for r in satirlar if not r['olcek_ok'])}
+    # Bölge başına nesne sayısı
+    bolge_say = {}
+    for r in satirlar:
+        if r['bolge'] is not None:
+            anahtar = 'Region_{:02d}'.format(r['bolge'])
+            bolge_say[anahtar] = bolge_say.get(anahtar, 0) + 1
+    ozet['bolge_obje'] = bolge_say
     print('ÖZET:', ozet)
     with open(os.path.join(cikis, 'rapor.json'), 'w', encoding='utf-8') as f:
         json.dump({'objeler': satirlar, 'ozet': ozet}, f, ensure_ascii=False, indent=1)
@@ -731,9 +991,11 @@ def main():
     sahne.unit_settings.system = 'METRIC'
     sahne.unit_settings.scale_length = 1.0
 
-    # İdempotent: Region_01 tamamen, diğerlerinde yalnız bizim adlar silinir
-    eski = bpy.data.collections.get('Region_01')
-    if eski is not None:
+    # İdempotent: Region_ ile başlayan bütün koleksiyonlar tamamen, diğerlerinde yalnız bizim adlar silinir
+    while True:
+        eski = next((c for c in bpy.data.collections if c.name.startswith('Region_')), None)
+        if eski is None:
+            break
         kol_sil(eski)
     for ad in ('00_Reference', '01_Camera_Lighting', '02_Modular_Library'):
         k = bpy.data.collections.get(ad)
@@ -747,13 +1009,33 @@ def main():
     ref = koleksiyon('00_Reference', kok)
     kam = koleksiyon('01_Camera_Lighting', kok)
     kut = koleksiyon('02_Modular_Library', kok)
-    reg = koleksiyon('Region_01', kok)
-    ter = koleksiyon('Region_01_Terrain', reg)
-    yap = koleksiyon('Region_01_Structures', reg)
-    prp = koleksiyon('Region_01_Props', reg)
-    col = koleksiyon('Region_01_Colliders', reg)
     kut.hide_render = True
     kut.hide_viewport = True
+
+    # Bölge koleksiyonları (bolgeler yoksa tek bölge)
+    z = L['zemin']
+    bolgeler = sorted(L.get('bolgeler') or [{'no': 1, 'x0_m': z['x0'], 'x1_m': z['x1']}],
+                      key=lambda b: int(b['no']))
+    R = {}
+    for b in bolgeler:
+        n = int(b['no'])
+        rad = 'Region_{:02d}'.format(n)
+        reg = koleksiyon(rad, kok)
+        R[n] = {'b': b, 'ad': rad, 'ter': koleksiyon(rad + '_Terrain', reg),
+                'yap': koleksiyon(rad + '_Structures', reg), 'prp': koleksiyon(rad + '_Props', reg),
+                'col': koleksiyon(rad + '_Colliders', reg)}
+    ilk = int(bolgeler[0]['no'])
+
+    def bn(e):
+        # Öğenin bölgesi (yoksa ilk bölge)
+        n = e.get('bolge')
+        return int(n) if n is not None and int(n) in R else ilk
+
+    def bolge_x(X):
+        for b in bolgeler:
+            if float(b['x0_m']) <= X < float(b['x1_m']):
+                return int(b['no'])
+        return int(bolgeler[-1]['no']) if X >= float(bolgeler[-1]['x1_m']) else ilk
 
     sayac = {}
 
@@ -777,70 +1059,130 @@ def main():
     for ad in PROP_YAPICI:
         obje(ad, prop_al(ad, 1.0)[1], kut)
 
-    # Arazi
-    z = L['zemin']
-    nehir = L.get('nehir', {})
-    obje('ENV_Ground_R01', zemin_mesh(z, nehir), ter)
-    if len(nehir.get('nokta', [])) >= 2:
-        obje('ENV_River_01', nehir_mesh(nehir), ter)
+    # Arazi: bölge başına zemin dilimi, bütün dereler ve göller
+    nehirler = L.get('nehirler')
+    if nehirler is None:
+        nehirler = [L['nehir']] if L.get('nehir', {}).get('nokta') else []
+    goller = L.get('goller', [])
+    dereler = dere_hazirla(nehirler)
+    for n, r in sorted(R.items()):
+        zb = dict(z, x0=r['b']['x0_m'], x1=r['b']['x1_m'])
+        ad = 'ENV_Ground_R{:02d}'.format(n)
+        obje(ad, zemin_mesh(zb, dereler, goller, ad), r['ter'])
+    for i, nh in enumerate(nehirler, 1):
+        P = nh.get('nokta', [])
+        if len(P) < 2:
+            continue
+        ad = 'ENV_River_{:02d}'.format(int(nh.get('no', i)))
+        obje(ad, nehir_mesh(nh, ad), R[bolge_x(float(P[len(P) // 2][0]))]['ter'])
+    for i, g in enumerate(goller, 1):
+        ad = 'ENV_Pond_{:02d}'.format(i)
+        obje(ad, gol_mesh(g, ad), R[bn(g)]['ter'])
 
     kayit = []
     # Köprüler
     for k in L.get('kopruler', []):
-        o = obje('MOD_Bridge_Main_R01_{:02d}'.format(say('MOD_Bridge_Main')),
-                 kopru_al(k['boy_m'], k['en_m']), yap)
+        n = bn(k)
+        r = R[n]
+        o = obje('MOD_Bridge_Main_R{:02d}_{:02d}'.format(n, say('MOD_Bridge_Main')),
+                 kopru_al(k['boy_m'], k['en_m']), r['yap'])
         yerlestir(o, k)
         boy, en = round(float(k['boy_m']), 1), round(float(k['en_m']), 1)
         for s in (-1, 1):
-            kutu_collider('COL_Bridge_R01_{:02d}'.format(say('COL_Bridge')), o,
-                          [0.0, s * (en / 2 - 0.075), 0.3], [boy, 0.15, 0.6], col, kayit)
+            kutu_collider('COL_Bridge_R{:02d}_{:02d}'.format(n, say('COL_Bridge')), o,
+                          [0.0, s * (en / 2 - 0.075), 0.3], [boy, 0.15, 0.6], r['col'], kayit, n)
     # Duvarlar
     for d in L.get('duvarlar', []):
+        n = bn(d)
+        r = R[n]
         ad = d['ad']
         me = duvar_al(ad, d.get('boy_m', 1.0), float(d.get('yukseklik_m', 1.4)))
-        o = obje('{}_R01_{:02d}'.format(ad, say(ad)), me, yap)
+        o = obje('{}_R{:02d}_{:02d}'.format(ad, n, say(ad)), me, r['yap'])
         yerlestir(o, d)
-        bbox_collider('Gate' if ad == 'MOD_Gate_Post' else 'Wall', o, col, kayit, say)
-    # Simgeler: GLB içe aktarımı Structures içine düşsün
+        bbox_collider('Gate' if ad == 'MOD_Gate_Post' else 'Wall', o, r['col'], kayit, say, n)
+    # Özel: arena (zemin) ve tak (yapı)
+    for e in L.get('ozel', []):
+        n = bn(e)
+        r = R[n]
+        if e.get('tur') == 'arena':
+            o = obje('ENV_Arena_R{:02d}_{:02d}'.format(n, say('ENV_Arena')),
+                     arena_al(e.get('cap_m', 6.0)), r['ter'])
+            yerlestir(o, e)
+        elif e.get('tur') == 'tak':
+            en, yuk = round(float(e.get('en_m', 3.0)), 1), round(float(e.get('yukseklik_m', 3.2)), 1)
+            o = obje('MOD_Arch_R{:02d}_{:02d}'.format(n, say('MOD_Arch')), tak_al(en, yuk), r['yap'])
+            yerlestir(o, e)
+            # Ayaklar için iki ayrı kutu collider
+            for s in (-1, 1):
+                kutu_collider('COL_Arch_R{:02d}_{:02d}'.format(n, say('COL_Arch')), o,
+                              [s * en / 2, 0.0, yuk / 2], [0.6, 0.6, yuk], r['col'], kayit, n)
+    # Simgeler: GLB içe aktarımı öğenin bölgesindeki Structures içine düşsün
     vl = bpy.context.view_layer
-    lc = katman_bul(vl.layer_collection, 'Region_01_Structures')
-    if lc is not None:
-        vl.active_layer_collection = lc
     for s in L.get('simgeler', []):
-        o = simge_kur(s, a.meshy, yap, say)
+        n = bn(s)
+        r = R[n]
+        lc = katman_bul(vl.layer_collection, r['ad'] + '_Structures')
+        if lc is not None:
+            vl.active_layer_collection = lc
+        o = simge_kur(s, a.meshy, r['yap'], say)
         yerlestir(o, s)
-        bbox_collider('LM', o, col, kayit, say)
-    # Proplar
+        bbox_collider('LM', o, r['col'], kayit, say, n)
+    # Proplar (kart alanlı olanlar görselli kart; görsel yoksa _YT kutu)
     for p in L.get('proplar', []):
-        taban, me = prop_al(p['ad'], p.get('olcek', 1.0))
-        o = obje('{}_R01_{:02d}'.format(taban, say(taban)), me, prp)
+        n = bn(p)
+        sonuc = kart_al(p, a.kok) if p.get('kart') else None
+        taban, me = sonuc if sonuc else prop_al(p['ad'], p.get('olcek', 1.0))
+        o = obje('{}_R{:02d}_{:02d}'.format(taban, n, say(taban)), me, R[n]['prp'])
         yerlestir(o, p)
+    # Kenar ağaçları
+    for t in L.get('agaclar', []):
+        n = bn(t)
+        taban, me = prop_al(t['ad'], t.get('olcek', 1.0))
+        o = obje('{}_R{:02d}_{:02d}'.format(taban, n, say(taban)), me, R[n]['prp'])
+        yerlestir(o, t)
 
     # Kamera, ışık, dünya
     x0, x1, y0, y1 = float(z['x0']), float(z['x1']), float(z['y0']), float(z['y1'])
     merkez = ((x0 + x1) / 2, (y0 + y1) / 2, 0.0)
-    cam = kamera_kur('CAM_Game', kam, merkez, x1 - x0, y1 - y0, 1600 / 470)
+    cam = kamera_kur('CAM_Game', kam, merkez, x1 - x0, y1 - y0, 3200 / 520)
+    bolge_kam = []
+    for n, r in sorted(R.items()):
+        bx0, bx1 = float(r['b']['x0_m']) - 1.0, float(r['b']['x1_m']) + 1.0
+        bolge_kam.append((n, kamera_kur('CAM_Region_{:02d}'.format(n), kam,
+                                        ((bx0 + bx1) / 2, (y0 + y1) / 2, 0.0), bx1 - bx0, y1 - y0, 1600 / 900)))
     gunes_kur(kam, merkez)
     dunya_kur(sahne)
     sahne.camera = cam
     vl.update()
 
-    rapor_yaz([ter, yap, prp, col, kut], cikis)
+    kollar, kol_bolge = [], {}
+    for n, r in sorted(R.items()):
+        for anahtar in ('ter', 'yap', 'prp', 'col'):
+            kollar.append(r[anahtar])
+            kol_bolge[r[anahtar].name] = n
+    kollar.append(kut)
+    rapor_yaz(kollar, cikis, kol_bolge)
 
-    with open(os.path.join(cikis, 'colliders_01.json'), 'w', encoding='utf-8') as f:
-        json.dump({'bolge': 'Region_01', 'colliders': kayit}, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(cikis, 'colliders_tr.json'), 'w', encoding='utf-8') as f:
+        json.dump({'ulke': L.get('ulke', 'TR'), 'bolgeler': [r['ad'] for n, r in sorted(R.items())],
+                   'colliders': kayit}, f, ensure_ascii=False, indent=1)
 
-    # GLB: yalnız Terrain/Structures/Props
-    for o in vl.objects:
-        try:
-            o.select_set(False)
-        except Exception:
-            pass
-    for k in (ter, yap, prp):
-        for o in k.objects:
-            o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=os.path.join(cikis, 'region_01.glb'), export_format='GLB',
-                              use_selection=True, export_yup=True, export_apply=True)
+    # GLB: bölge başına yalnız Terrain/Structures/Props
+    for n, r in sorted(R.items()):
+        for o in vl.objects:
+            try:
+                o.select_set(False)
+            except Exception:
+                pass
+        secili = 0
+        for k in (r['ter'], r['yap'], r['prp']):
+            for o in k.objects:
+                o.select_set(True)
+                secili += 1
+        if secili:
+            bpy.ops.export_scene.gltf(filepath=os.path.join(cikis, 'region_{:02d}.glb'.format(n)),
+                                      export_format='GLB', use_selection=True, export_yup=True,
+                                      export_apply=True)
 
     blend = os.path.join(cikis, 'sahne.blend')
     bpy.ops.wm.save_as_mainfile(filepath=blend)
@@ -850,7 +1192,9 @@ def main():
         sahne.render.engine = 'BLENDER_EEVEE'
     except TypeError:
         sahne.render.engine = 'BLENDER_EEVEE_NEXT'
-    ciz(sahne, cam, os.path.join(cikis, 'onizleme.png'), 1600, 470)
+    ciz(sahne, cam, os.path.join(cikis, 'onizleme.png'), 3200, 520)
+    for n, bk in bolge_kam:
+        ciz(sahne, bk, os.path.join(cikis, 'bolge-{:02d}.png'.format(n)), 1600, 900)
     hedef = bpy.data.objects.get('LM_GalataTower') or bpy.data.objects.get('LM_GalataTower_YT')
     if hedef is not None:
         m = (hedef.location.x, hedef.location.y, hedef.dimensions.z / 2)

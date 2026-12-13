@@ -306,7 +306,7 @@ def kenney_kopru(boy, en):
     k = 'MOD_Bridge_Full'
     if k + '_ham' not in ONBELLEK:
         g = glb_temizle(KUTUPHANE[k]['glb'], k + '_gec', float(KUTUPHANE[k]['yukseklik_m']),
-                        ust=1500, hedef_ucgen=1400, doku=1024, renk=KUTUPHANE[k].get('renk'))
+                        ust=KOPRU_UST, hedef_ucgen=KOPRU_HEDEF, doku=KOPRU_DOKU, renk=KUTUPHANE[k].get('renk'))
         me = g.data
         obje_sil(g)
         me.name = k + '_ham'
@@ -481,7 +481,7 @@ def prop_al(ad, olcek):
     taban = ad if (yapici or kut) else ad + '_YT'
     adi = taban if o == 1.0 else '{}_s{:.2f}'.format(taban, o)
     if adi not in ONBELLEK and kut:
-        g = glb_temizle(kut['glb'], adi + '_gec', float(kut['yukseklik_m']) * o, ust=600, hedef_ucgen=550, doku=512,
+        g = glb_temizle(kut['glb'], adi + '_gec', float(kut['yukseklik_m']) * o, ust=PROP_UST, hedef_ucgen=PROP_HEDEF, doku=PROP_DOKU,
                         renk=kut.get('renk'))
         me = g.data
         obje_sil(g)
@@ -724,7 +724,13 @@ def nehir_mesh(nehir, ad='ENV_River_01'):
 KUTUPHANE = {}  # ad -> {'glb': yol, 'yukseklik_m': h} (kutuphane.json; Kenney CC0 / depodaki Meshy modelleri)
 
 
-def glb_temizle(yol, ad, hedef, ust=4000, hedef_ucgen=3500, doku=1024, renk=None):
+# Kalite sınırları (kullanıcı 13 Ara: sıkı sınırlar modelleri bozdu; Meshy ayrıntısı korunur)
+LM_UST, LM_HEDEF, LM_DOKU = 30000, 25000, 2048
+KOPRU_UST, KOPRU_HEDEF, KOPRU_DOKU = 12000, 10000, 2048
+PROP_UST, PROP_HEDEF, PROP_DOKU = 5000, 4000, 1024
+
+
+def glb_temizle(yol, ad, hedef, ust=LM_UST, hedef_ucgen=LM_HEDEF, doku=LM_DOKU, renk=None):
     once = set(o.name for o in bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=yol)
     yeni = [o for o in bpy.data.objects if o.name not in once]
@@ -902,11 +908,11 @@ def butce(ad):
     if ad.startswith(('COL_', 'ENV_', 'MOD_Bridge_Main', 'MOD_Arch')) or '_YT' in ad or '_Card' in ad:
         return None
     if ad.startswith('LM_'):
-        return (1500, 4000)
+        return (1500, LM_UST)
     if ad.startswith('MOD_'):
-        return (500, 1500)
+        return (500, KOPRU_UST)
     if ad.startswith('PROP_'):
-        return (200, 600)
+        return (100, PROP_UST)
     return None
 
 

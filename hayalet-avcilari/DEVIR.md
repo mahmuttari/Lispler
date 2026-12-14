@@ -7,6 +7,15 @@ Kurallar (değişmedi): Türkçe; "devam eden işi bozma"; "asla limit harcama, 
 kararlar "Önemli kararlar" artifact'ında (slug `2c6b0876-1942-40ce-a7f2-bafc2b38d1ae`); anahtar değerlerini asla okuma/yazdırma;
 Play'e açık "yayınla" olmadan hiçbir şey gitmez; Firebase kuralları yalnız açık onayla; K1–K6 aile avcıları yeniden çizilmez.
 
+### Depo taşındı (13 Ara, kullanıcı seçimi "Gerçekten taşı")
+- Depo artık `H:\Drive'ım\PROGRAM\GENEL_CLAUDE_KULLANIM\Hayalet Avcıları\lispler-hayalet`; `C:\dev\lispler-hayalet` silindi.
+  Robocopy 48.994 dosya / 8,4 GB, hatasız; aynı HEAD ve commit sayısı, fsck bağlantı denetimi temiz.
+- Bağlı çalışma kopyaları `C:\dev\hayalet-taban`, `C:\dev\lispler-eski` `git worktree repair` ile yeni depoya bağlandı.
+- Temizlik (kullanıcı seçti): `dist/`, `firebase/node_modules`, `test/ekran`, `araclar/__pycache__`, `firebase/database-debug.log`
+  silindi; `git gc` yapıldı. Derlemeden önce dist yeniden üretilir; Firebase öykünücü sınamalarından önce `firebase/`'da `npm install`.
+  Ham Meshy GLB'lerine (gorsel/hammeshy, ~2,2 GB izlenmeyen) dokunulmadı.
+- Uyarı: Drive eşitlemesi daha önce `...\Lispler` deposunu bozmuştu; git bozulma bildirirse origin + yerel commit'lerden kurtar.
+
 ### Yayında olan
 - 3.31.0 (80) web'de ve Play'de: Play koşusu 49068867173 başarılı (AAB 80 yüklendi, üretim 3.31.0 (80) incelemeye gönderildi).
   Kullanıcı sonra "play koşusu şimdilik iptal" dedi ama koşu zaten bitmişti; geri almak isterse Play Console'da sürümü
@@ -2078,3 +2087,11 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - muzik.test: KLM1'in `KL` anahtarı (klasik oyun, 4 sürüm) ülke kodu sayılmaz.
 
 - UBT1, 5 Aralık 2026 (kullanıcı kararı: Dünya Turu'nun 51 ülke botu Meshy kredisi harcanmadan): ülke botu = bot'un TEK Meshy modeli (`avci-bot.glb`) + ülkenin aksesuar ve tonu. `www/uc-ulke-bot.js` ULKE_BOT tablosu geri geldi (51 ülke: ton + 1-3 aksesuar; aileler bere, kep, genis, koni, tac, sargi, bant, cicek, atki, yaka, kusak, sal, aski; bayrak/yazı/dinî simge/silah yok); yeni `www/uc-ulke-aksesuar.js` (`ulkeAksesuarKur`) parçaları Meshy Bot'un ölçüsüne göre kurar (kafa kutusu x ±17,5, y 3..28, saç tepesi y 48; şapkalar saçı örten kalıp üstüne oturur). Baş parçaları `rig.bas`, gövde parçaları `rig.govde`, ton (kulaklık kapakları, bel kuşağı, omuzluk) kafa/gövde/omuz kemiğine birleşik ağ olarak bağlanır (adlar `ulke_*`); `uc-avci.js avciGlbIskelet` ülke botunda `ulkeGiydir` çağırır, `YG.koni` eklendi, `_test.ulkeRigDurum`. Önbellek anahtarı zaten ülke numarasını içeriyor (rig `bot|<no>|`, en çok 3 ülke rig'i bellekte). Sınama: `test/ubt1.test.mjs` (12), msh5/kar3 maddeleri uyarlandı. WebGL'siz yol: ülke başına kare tablosu üretilmedi (51 × ~108 KB atlas ≈ 5,5 MB ek paket); ülke botu düz Bot karesine düşer (`bot|0`), yalnız 3D açıkken ülkeye özel görünür. Not: `test/nml1.test.mjs` "baloncuk/14 merkez=5.4" maddesi bu işten önce de kırmızıdır (aynı davranış HEAD'de ölçüldü).
+
+## 14 Ara 2026 — Blender harita (BH3/BH4) + harita demosu (BEKLEMEDE)
+- BH3 `2959aee6`: birleşen duvar kiti `araclar/blender-harita/duvar_kiti.py` (12 parça, 8 renk teması, küçük süsler; yalnız Blender) + 16 ortak donatı Meshy modeli kütüphanede (ham GLB'ler `ham-arsiv/blender-harita/meshy/ortak/`, ≈1,2 GB, commit dışı).
+- BH4 `ff71fc5f`: `sahne_kur.py --kit <kit-tema>` bölgeye göre duvar teması. Eksik: birkaç eğik/kısa duvar hâlâ kutu.
+- Harita demosu `araclar/harita-demo/` (`c7765d41`, `4d23e84b`, `3feb6e37`): three.js, yürüme/çarpışma/hayalet; `DEMO-AC.bat`, `sun.py --host <Tailscale IP>`.
+- Kullanıcı: "Bu bambaşka bir şeye dönüşmüş. Bunu ayrı bir proje olarak çalışmak gerekecek. Şimdilik kalsın." → iş durduruldu; sürdürülecekse ayrı proje.
+- Kural (14 Ara): hiçbir kredi (Meshy dahil) kullanılmaz; yalnız Claude API (kodla.py) + Blender. Meshy Agent kalan 420 kredi (10 Oca'ya dek).
+- Yayın yok, push yok.

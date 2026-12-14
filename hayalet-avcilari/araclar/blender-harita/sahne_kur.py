@@ -34,6 +34,10 @@ def argumanlar():
     p.add_argument('--meshy', default='')
     p.add_argument('--kutuphane', default='')
     p.add_argument('--cikis', required=True)
+    # Duvar kiti: <kit>/<tema>/<ad>.glb (duvar_kiti.py)
+    p.add_argument('--kit', default='')
+    p.add_argument('--bolge-tema', dest='bolge_tema',
+                   default='1:kum_cini,2:beyaz_mermer,3:kerpic,4:gri_granit,5:boyali_beyaz,6:orman_tasi,7:bazalt')
     # Kart görselleri için kök (varsayılan: betiğin iki üst klasörü = hayalet-avcilari/)
     betik = os.path.abspath(globals().get('__file__', os.path.join(os.getcwd(), 'sahne_kur.py')))
     p.add_argument('--kok', default=os.path.normpath(os.path.join(os.path.dirname(betik), '..', '..')))
@@ -295,6 +299,123 @@ def duvar_al(ad, boy, yuk):
     me = mesh_yaz(bm, adi, [TAS, CINI])
     ONBELLEK[adi] = me
     return me
+
+
+def tema_ayristir(metin):
+    # "1:kum_cini,2:beyaz_mermer" -> {1: 'kum_cini', 2: 'beyaz_mermer'}
+    tema = {}
+    for parca in (metin or '').split(','):
+        if ':' in parca:
+            k, v = parca.split(':', 1)
+            tema[int(k.strip())] = v.strip()
+    return tema
+
+
+def kit_mesh(kit, tema, parca):
+    # Kit GLB'si bir kez yüklenir; mesh önbellekte, malzemeler GLB'den
+    anahtar = 'KIT_{}_{}'.format(tema, parca)
+    if anahtar in ONBELLEK:
+        return ONBELLEK[anahtar]
+    yol = os.path.join(kit, tema, parca + '.glb')
+    if not os.path.isfile(yol):
+        raise RuntimeError('kit parçası yok: ' + yol)
+    once = set(o.name for o in bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=yol)
+    yeni = [o for o in bpy.data.objects if o.name not in once]
+    vl = bpy.context.view_layer
+    vl.update()
+    meshler = [o for o in yeni if o.type == 'MESH']
+    if not meshler:
+        raise RuntimeError(yol + ': mesh yok')
+    for o in meshler:
+        if o.parent is not None:
+            mw = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = mw
+    for o in yeni:
+        if o.type != 'MESH':
+            obje_sil(o)
+    for o in vl.objects:
+        try:
+            o.select_set(False)
+        except Exception:
+            pass
+    for o in meshler:
+        if o.data.users > 1:
+            o.data = o.data.copy()
+        o.select_set(True)
+    vl.objects.active = meshler[0]
+    if len(meshler) > 1:
+        bpy.ops.object.join()
+    obj = vl.objects.active
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    me = obj.data
+    # Orijin alt orta korunur; yalnız taban Z=0'a oturtulur
+    zmin = min(v.co.z for v in me.vertices)
+    if abs(zmin) > 1e-6:
+        me.transform(Matrix.Translation(Vector((0.0, 0.0, -zmin))))
+    me.update()
+    obje_sil(obj)
+    me.name = '{}_{}'.format(parca, tema)
+    ONBELLEK[anahtar] = me
+    return me
+
+
+def kit_olcekli(kit, tema, parca, sx, sy, sz):
+    # Ölçek mesh verisine işlenir (obje ölçeği 1); türev de önbellekte
+    sx, sy, sz = round(sx, 2), round(sy, 2), round(sz, 2)
+    ham = kit_mesh(kit, tema, parca)
+    if abs(sx - 1.0) < 1e-6 and abs(sy - 1.0) < 1e-6 and abs(sz - 1.0) < 1e-6:
+        return ham
+    anahtar = 'KIT_{}_{}_{:.2f}x{:.2f}x{:.2f}'.format(tema, parca, sx, sy, sz)
+    if anahtar in ONBELLEK:
+        return ONBELLEK[anahtar]
+    me = ham.copy()
+    me.transform(Matrix.Diagonal(Vector((sx, sy, sz, 1.0))))
+    me.update()
+    me.name = '{}_{}_{:.2f}x{:.2f}x{:.2f}'.format(parca, tema, sx, sy, sz)
+    ONBELLEK[anahtar] = me
+    return me
+
+
+def kit_duvar(kit, tema, ad, d):
+    # [(parça adı, mesh, öğe X ekseni boyunca öteleme)]; tanınmayan öğe için None
+    boy = max(0.2, round(float(d.get('boy_m', 1.0)), 1))
+    if ad == 'MOD_Wall_Straight':
+        parcalar, kalan = [], boy
+        for p in (4, 2, 1):
+            while kalan >= p - 1e-6:
+                parcalar.append([p, 1.0])
+                kalan -= p
+        if not parcalar:
+            parcalar = [[1, min(1.5, max(0.5, boy))]]
+        elif kalan > 1e-3:
+            son = parcalar[-1]
+            son[1] = min(1.5, (son[0] + kalan) / son[0])
+        toplam = sum(p * s for p, s in parcalar)
+        x, sonuc = -toplam / 2, []
+        for p, s in parcalar:
+            parca = 'MOD_Wall_Straight_{}m'.format(p)
+            w = p * s
+            sonuc.append((parca, kit_olcekli(kit, tema, parca, s, 1.0, 1.0), x + w / 2))
+            x += w
+        return sonuc
+    if ad == 'MOD_Wall_Short':
+        return [('MOD_Wall_Straight_1m', kit_olcekli(kit, tema, 'MOD_Wall_Straight_1m', boy, 1.0, 1.0), 0.0)]
+    if ad == 'MOD_Wall_Curve':
+        parca = 'MOD_Wall_Curve90_r2'
+        ham = kit_mesh(kit, tema, parca)
+        xs = [v.co.x for v in ham.vertices]
+        ys = [v.co.y for v in ham.vertices]
+        olcu = max(max(xs) - min(xs), max(ys) - min(ys))
+        k = round(round((boy / olcu if olcu > 1e-6 else 1.0) / 0.05) * 0.05, 2)
+        k = max(0.05, k)
+        return [(parca, kit_olcekli(kit, tema, parca, k, k, k), 0.0)]
+    if ad == 'MOD_Wall_End':
+        return [('MOD_Wall_End', kit_mesh(kit, tema, 'MOD_Wall_End'), 0.0)]
+    if ad == 'MOD_Gate_Post':
+        return [('MOD_Pillar', kit_mesh(kit, tema, 'MOD_Pillar'), 0.0)]
+    return None
 
 
 def kenney_kopru(boy, en):
@@ -1107,11 +1228,25 @@ def main():
         for s in (-1, 1):
             kutu_collider('COL_Bridge_R{:02d}_{:02d}'.format(n, say('COL_Bridge')), o,
                           [0.0, s * (en / 2 - 0.075), 0.3], [boy, 0.15, 0.6], r['col'], kayit, n)
-    # Duvarlar
+    # Duvarlar (--kit verildiyse bölge temasındaki kit parçalarıyla)
+    kit = os.path.abspath(a.kit) if a.kit else ''
+    temalar = tema_ayristir(a.bolge_tema)
     for d in L.get('duvarlar', []):
         n = bn(d)
         r = R[n]
         ad = d['ad']
+        parcalar = None
+        if kit:
+            tema = temalar.get(n) or (temalar[min(temalar)] if temalar else 'kum_cini')
+            parcalar = kit_duvar(kit, tema, ad, d)
+        if parcalar is not None:
+            for parca, pme, ox in parcalar:
+                o = obje('{}_R{:02d}_{:02d}'.format(parca, n, say(parca)), pme, r['yap'])
+                yerlestir(o, d)
+                rz = o.rotation_euler.z
+                o.location = (o.location.x + math.cos(rz) * ox, o.location.y + math.sin(rz) * ox, 0.0)
+                bbox_collider('Gate' if ad == 'MOD_Gate_Post' else 'Wall', o, r['col'], kayit, say, n)
+            continue
         me = duvar_al(ad, d.get('boy_m', 1.0), float(d.get('yukseklik_m', 1.4)))
         o = obje('{}_R{:02d}_{:02d}'.format(ad, n, say(ad)), me, r['yap'])
         yerlestir(o, d)

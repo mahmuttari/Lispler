@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Harita Demo — Hayalet Avcıları</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#sahne,#sahne canvas{position:fixed;inset:0;display:block;touch-action:none}
+.panel{position:fixed;background:rgba(0,0,0,.45);padding:8px 12px;border-radius:8px;font-size:14px;line-height:1.5;pointer-events:none}
+#solust{left:10px;top:10px}
+#sagust{right:10px;top:10px;text-align:right}
+#bolge{font-size:18px;font-weight:700}
+#can{color:#ff5a6a;letter-spacing:2px}
+#mini{display:block;margin-bottom:4px}
+#yukleme{left:50%;bottom:20px;transform:translateX(-50%)}
+#ipucu{left:10px;bottom:10px;font-size:12px;opacity:.8}
+#joy{position:fixed;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);touch-action:none;display:none}
+#topuz{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,255,255,.45);pointer-events:none}
+#olum{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.6);gap:16px}
+#olum[hidden]{display:none}
+button{font-size:20px;padding:10px 24px;border:0;border-radius:8px;background:#ffde4a;color:#222;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="sahne"></div>
+<div id="solust" class="panel">
+  <div id="bolge">Harita yükleniyor…</div>
+  <div>Skor: <b id="skor">0</b></div>
+  <div>Can: <span id="can"></span></div>
+</div>
+<div id="sagust" class="panel">
+  <canvas id="mini" width="210" height="44"></canvas>
+  <div>FPS: <span id="fps">0</span></div>
+</div>
+<div id="yukleme" class="panel">Yükleniyor…</div>
+<div id="ipucu" class="panel">WASD/oklar: yürü · Shift: koş · Boşluk/tık: ateş · Tekerlek: yakınlaş · H: çarpışma kutuları</div>
+<div id="joy"><div id="topuz"></div></div>
+<div id="olum" hidden>
+  <div style="font-size:28px;font-weight:700">Canın bitti!</div>
+  <button id="yeniden">Yeniden başla</button>
+</div>
+<script type="module" src="./oyun.js"></script>
+</body>
+</html>

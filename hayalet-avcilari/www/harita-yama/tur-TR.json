@@ -912,6 +912,15 @@
     },
     {
       "tur": "bordur",
+      "katalog": "bord-TR-13",
+      "x": 3986,
+      "y": 443,
+      "olcek": 0.81,
+      "tohum": 43,
+      "aci": 20
+    },
+    {
+      "tur": "bordur",
       "katalog": "bord-TR-12",
       "x": 4028,
       "y": 411,
@@ -1805,6 +1814,14 @@
       "olcek": 0.515,
       "tohum": 146,
       "aci": 20
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-TR-14",
+      "x": 4000,
+      "y": 449,
+      "olcek": 1,
+      "tohum": 147
     },
     {
       "tur": "bordur",

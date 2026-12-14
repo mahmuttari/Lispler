@@ -585,7 +585,30 @@
   }
 
   // ---------- yama biçimi ----------
-  function bos(a) { return { surum: SURUM, anahtar: a, tasi: [], sil: [], ekle: [], ayar: {} }; }
+  function bos(a) { return { surum: SURUM, anahtar: a, tasi: [], sil: [], ekle: [], ayar: {}, patikalar: [] }; }
+  // HB5: yamadaki patikalar (ChatGPT'nin çizdiği hatlar): [{ noktalar: [[x,y], ...] }], 2–8 nokta, harita başına en çok 24
+  const PATIKA_EN_COK = 24;
+  function patikaBicim(noktalar) {
+    if (!Array.isArray(noktalar) || noktalar.length < 2 || noktalar.length > 8) return null;
+    const out = [];
+    for (const p of noktalar) {
+      if (!Array.isArray(p) || !sayi(p[0]) || !sayi(p[1])) return null;
+      out.push([p[0], p[1]]);
+    }
+    return out;
+  }
+  function patikaListe(v) {
+    const out = [];
+    for (const p of Array.isArray(v) ? v : []) {
+      const n = p && typeof p === 'object' ? patikaBicim(p.noktalar) : null;
+      if (n && out.length < PATIKA_EN_COK) out.push({ noktalar: n });
+    }
+    return out;
+  }
+  // HB5: zemindeki yama patikalarını yeniden kurar (yalnız zemin verisi)
+  function patikaYenile() {
+    try { if (typeof anaBinaPatikalariKur === 'function') anaBinaPatikalariKur(); } catch (e) { console.error('harita-yama patika', e); }
+  }
   function kimlikGecerli(v) { return (typeof v === 'number' && Number.isInteger(v) && v >= 0) || (typeof v === 'string' && v.length > 0 && v.length <= 24); }
   function normalize(j, anahtar) {
     if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { return null; } }
@@ -608,7 +631,7 @@
     }
     let ayar = {};
     if (j.ayar && typeof j.ayar === 'object' && !Array.isArray(j.ayar)) { try { ayar = kopya(j.ayar); } catch (e) { ayar = {}; } }
-    return { surum: SURUM, anahtar: anahtar || (typeof j.anahtar === 'string' ? j.anahtar : ''), tasi, sil, ekle, ayar };
+    return { surum: SURUM, anahtar: anahtar || (typeof j.anahtar === 'string' ? j.anahtar : ''), tasi, sil, ekle, ayar, patikalar: patikaListe(j.patikalar) }; // HB5
   }
 
   // ---------- dosya yamaları ----------
@@ -808,6 +831,7 @@
   function yamaAl() {
     const d = durumAl(), Y = kopya(d.yama);
     Y.anahtar = d.anahtar;
+    if (!Array.isArray(Y.patikalar) || !Y.patikalar.length) delete Y.patikalar; // HB5: alan yalnız doluysa yazılır
     return Y;
   }
   function yamaUygula(json) {
@@ -825,6 +849,12 @@
     for (const t of n.sil) if (!d.yama.sil.some((q) => q.tur === t.tur && String(q.kimlik) === String(t.kimlik))) d.yama.sil.push(t);
     for (const e of n.ekle) d.yama.ekle.push(e);
     Object.assign(d.yama.ayar, n.ayar);
+    // HB5: yamadaki patikalar (aynısı varsa yinelenmez)
+    const PL = patikaDizi();
+    for (const q of n.patikalar) {
+      const imza = JSON.stringify(q.noktalar);
+      if (PL.length < PATIKA_EN_COK && !PL.some((o) => JSON.stringify(o.noktalar) === imza)) PL.push(q);
+    }
     if (n.ayar && Array.isArray(n.ayar.hayvan) && hayvanGuncel()) hayvanAnlikKur();
     if (s.kir.size) yenidenKur(s.kir);
     // HB4: yamayla gelen ana binalara patika (yalnız zemin verisi)
@@ -837,6 +867,36 @@
     try { if (d.anahtar) localStorage.removeItem(LS + d.anahtar); } catch (e) { /* depolama kapalı */ }
     d.yama = bos(d.anahtar);
     d.kaynak = '';
+    patikaYenile(); // HB5: yama patikaları da silinir
+    return true;
+  }
+  // HB5: patika API'si. Patikanın nereye gideceğine kod karar vermez; yalnız verilen hat doğrulanır ve kurulur.
+  function patikaDizi() {
+    const Y = durumAl().yama;
+    if (!Array.isArray(Y.patikalar)) Y.patikalar = [];
+    return Y.patikalar;
+  }
+  // sonRed: 'gecersiz' | 'dolu' | 'disarda' | 'boy' | 'su'
+  function apiPatikaEkle(noktalar) {
+    api.sonRed = '';
+    if (!canliMi()) return false;
+    const n = patikaBicim(noktalar);
+    if (!n) { api.sonRed = 'gecersiz'; return false; }
+    const P = patikaDizi();
+    if (P.length >= PATIKA_EN_COK) { api.sonRed = 'dolu'; return false; }
+    let r = '';
+    try { r = typeof patikaDogrula === 'function' ? patikaDogrula(n) : ''; } catch (e) { r = 'gecersiz'; }
+    if (r) { api.sonRed = r; return false; }
+    P.push({ noktalar: n });
+    patikaYenile();
+    return true;
+  }
+  function apiPatikalar() { return kopya(patikaDizi()); }
+  function apiPatikaSil(sira) {
+    const P = patikaDizi();
+    if (!Number.isInteger(sira) || sira < 0 || sira >= P.length) return false;
+    P.splice(sira, 1);
+    patikaYenile();
     return true;
   }
   function kaydet() {
@@ -1058,6 +1118,7 @@
     tasi: apiTasi, sil: apiSil, ekle: apiEkle,
     yamaAl, yamaUygula, sifirla, kaydet, katalog, onden, bolumKuruldu,
     ayarla: apiAyarla, bsAra, // BS2
+    patikaEkle: apiPatikaEkle, patikalar: apiPatikalar, patikaSil: apiPatikaSil, // HB5
     bsCizilen: 0, bs3bToplam: 0, // son karede çizilen bs öğesi; 3B sprite ile çizim sayacı
   };
   for (const ad of Object.keys(TURLER)) {

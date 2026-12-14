@@ -3,31 +3,126 @@
   "anahtar": "tur-UA",
   "tasi": [
     {
-      "tur": "cali",
-      "kimlik": 0,
-      "x": 1696,
-      "y": 557
+      "tur": "yuva",
+      "kimlik": 8,
+      "x": 2580,
+      "y": 190
     },
     {
-      "tur": "donati",
-      "kimlik": 13,
-      "x": 419,
-      "y": 525
+      "tur": "cali",
+      "kimlik": 0,
+      "x": 1620,
+      "y": 745
+    },
+    {
+      "tur": "cali",
+      "kimlik": 1,
+      "x": 5465,
+      "y": 155
     },
     {
       "tur": "donati",
       "kimlik": 2,
-      "x": 2026,
-      "y": 193
+      "x": 2095,
+      "y": 235
+    },
+    {
+      "tur": "donati",
+      "kimlik": 8,
+      "x": 3755,
+      "y": 250
+    },
+    {
+      "tur": "donati",
+      "kimlik": 12,
+      "x": 170,
+      "y": 392
+    },
+    {
+      "tur": "donati",
+      "kimlik": 13,
+      "x": 400,
+      "y": 394
+    },
+    {
+      "tur": "donati",
+      "kimlik": 17,
+      "x": 375,
+      "y": 805
+    },
+    {
+      "tur": "donati",
+      "kimlik": 19,
+      "x": 252,
+      "y": 807
+    },
+    {
+      "tur": "canli",
+      "kimlik": 0,
+      "x": 2681,
+      "y": 110
+    },
+    {
+      "tur": "canli",
+      "kimlik": 13,
+      "x": 3135,
+      "y": 773
+    },
+    {
+      "tur": "canli",
+      "kimlik": 17,
+      "x": 5571,
+      "y": 908
+    },
+    {
+      "tur": "ev",
+      "kimlik": 0,
+      "x": 2961,
+      "y": 716
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 1,
+      "x": 755,
+      "y": 255
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 4,
+      "x": 2805,
+      "y": 840
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 9,
+      "x": 3910,
+      "y": 782
+    },
+    {
+      "tur": "yapi",
+      "kimlik": 1,
+      "x": 2072,
+      "y": 815
+    },
+    {
+      "tur": "yapi",
+      "kimlik": 4,
+      "x": 4619,
+      "y": 795
     }
   ],
-  "sil": [],
+  "sil": [
+    {
+      "tur": "duvar",
+      "kimlik": 5
+    }
+  ],
   "ekle": [
     {
       "tur": "obje3b",
       "katalog": "semb-UA-01",
-      "x": 3748,
-      "y": 590,
+      "x": 3717,
+      "y": 365,
       "olcek": 1.14,
       "tohum": 1,
       "aci": 255
@@ -44,8 +139,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-UA-05",
-      "x": 677,
-      "y": 501,
+      "x": 730,
+      "y": 363,
       "olcek": 1.15,
       "tohum": 3
     },
@@ -78,46 +173,378 @@
     {
       "tur": "bordur",
       "katalog": "bord-UA-01",
-      "x": 2831,
-      "y": 460,
+      "x": 486,
+      "y": 385,
       "olcek": 1,
-      "tohum": 7,
-      "aci": 35
+      "tohum": 7
     },
     {
       "tur": "bordur",
       "katalog": "bord-UA-01",
-      "x": 2904,
-      "y": 476,
+      "x": 549,
+      "y": 385,
       "olcek": 1,
-      "tohum": 8,
-      "aci": 335
+      "tohum": 8
     },
     {
       "tur": "bordur",
-      "katalog": "bord-UA-01",
-      "x": 2962,
-      "y": 450,
+      "katalog": "bord-UA-04",
+      "x": 426,
+      "y": 385,
       "olcek": 1,
       "tohum": 9,
-      "aci": 335
+      "ayna": true
     },
     {
       "tur": "bordur",
-      "katalog": "bord-UA-08",
-      "x": 2876,
-      "y": 489,
-      "olcek": 1.2,
+      "katalog": "bord-UA-04",
+      "x": 610,
+      "y": 385,
+      "olcek": 1,
       "tohum": 10
     },
     {
       "tur": "bordur",
-      "katalog": "bord-UA-09",
-      "x": 1027,
-      "y": 647,
-      "olcek": 2,
+      "katalog": "bord-UA-01",
+      "x": 821,
+      "y": 650,
+      "olcek": 1,
       "tohum": 11
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-04",
+      "x": 761,
+      "y": 650,
+      "olcek": 1,
+      "tohum": 12,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-04",
+      "x": 882,
+      "y": 650,
+      "olcek": 1,
+      "tohum": 13
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-01",
+      "x": 2841,
+      "y": 430,
+      "olcek": 1,
+      "tohum": 14
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-04",
+      "x": 2781,
+      "y": 430,
+      "olcek": 1,
+      "tohum": 15,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-04",
+      "x": 2902,
+      "y": 430,
+      "olcek": 1,
+      "tohum": 16
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-01",
+      "x": 3541,
+      "y": 370,
+      "olcek": 1,
+      "tohum": 17
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-04",
+      "x": 3602,
+      "y": 370,
+      "olcek": 1,
+      "tohum": 19
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-01",
+      "x": 4571,
+      "y": 650,
+      "olcek": 1,
+      "tohum": 20
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-01",
+      "x": 4634,
+      "y": 650,
+      "olcek": 1,
+      "tohum": 21
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-04",
+      "x": 4511,
+      "y": 650,
+      "olcek": 1,
+      "tohum": 22,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-04",
+      "x": 4695,
+      "y": 650,
+      "olcek": 1,
+      "tohum": 23
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-01",
+      "x": 5971,
+      "y": 328,
+      "olcek": 1,
+      "tohum": 24
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-04",
+      "x": 5911,
+      "y": 328,
+      "olcek": 1,
+      "tohum": 25,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-UA-04",
+      "x": 6032,
+      "y": 328,
+      "olcek": 1,
+      "tohum": 26
     }
   ],
-  "ayar": {}
+  "ayar": {},
+  "patikalar": [
+    {
+      "noktalar": [
+        [
+          595,
+          449
+        ],
+        [
+          588,
+          370
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          737,
+          489
+        ],
+        [
+          730,
+          439
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          546,
+          457
+        ],
+        [
+          535,
+          680
+        ],
+        [
+          535,
+          850
+        ],
+        [
+          463,
+          850
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          785,
+          502
+        ],
+        [
+          780,
+          690
+        ],
+        [
+          780,
+          910
+        ],
+        [
+          894,
+          910
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          2203,
+          414
+        ],
+        [
+          2200,
+          700
+        ],
+        [
+          2200,
+          910
+        ],
+        [
+          2072,
+          910
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          2995,
+          516
+        ],
+        [
+          2951,
+          280
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          3078,
+          464
+        ],
+        [
+          3060,
+          600
+        ],
+        [
+          3060,
+          819
+        ],
+        [
+          2961,
+          819
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          3634,
+          462
+        ],
+        [
+          3628,
+          320
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          3723,
+          504
+        ],
+        [
+          3705,
+          458
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          3853,
+          547
+        ],
+        [
+          3840,
+          394
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          4501,
+          513
+        ],
+        [
+          4505,
+          700
+        ],
+        [
+          4505,
+          905
+        ],
+        [
+          4619,
+          905
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          5844,
+          460
+        ],
+        [
+          5828,
+          266
+        ],
+        [
+          5785,
+          266
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          6520,
+          414
+        ],
+        [
+          6685,
+          437
+        ],
+        [
+          6718,
+          483
+        ],
+        [
+          6718,
+          545
+        ],
+        [
+          6750,
+          587
+        ],
+        [
+          6797,
+          587
+        ]
+      ]
+    }
+  ]
 }

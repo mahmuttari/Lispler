@@ -297,9 +297,23 @@ function damgaGoster(u) {
   setTimeout(() => { if (_perdeNo === no) el.classList.remove("active"); }, src ? TUR_KART_MS : TUR_DAMGA_MS);
   return !!src;
 }
-// İki ülke adı arasında kesikli çizgide uçak; bitince perde kapanır ve bitince() çağrılır
+// UCS1: dünya haritası resmi hazırsa uçak gerçek haritada başkentten başkente uçar ve damgalı ülkelerde bayraklar dikilidir
+// (tur-ucus.js; süre uzaklığa göre 2,6–4 sn). Resim yoksa eski perde: iki ülke adı arasında kesikli çizgide uçak.
+// Bitince perde kapanır ve bitince() çağrılır.
 function ucakGecisi(onceki, sonraki, bitince) {
   const el = document.getElementById("tur-gecis");
+  if (typeof turUcusHazir === "function" && turUcusHazir(onceki, sonraki)) {
+    el.innerHTML = turUcusHtml(onceki, sonraki);
+    const no = perdeAc(el);
+    game._turSonraki = sonraki;
+    turMuzigiBaslat(sonraki.kod);
+    const sure = turUcusBaslat(el, onceki, sonraki, () => _perdeNo === no && el.classList.contains("active"));
+    setTimeout(() => {
+      if (_perdeNo === no) el.classList.remove("active");
+      if (bitince) bitince();
+    }, sure);
+    return;
+  }
   const ad = (u, sinif) => `<div class="tur-gecis-ad ${sinif}"><span class="tur-gecis-sira">${u.sira}</span> <bdi>${escapeHtml(u.ad)}</bdi></div>`;
   const ucsrc = turGorselSrc("tur-ucak-yan");
   const uc = ucsrc ? `<img class="tur-ucak-resim" src="${ucsrc}" alt="">` : "✈️";

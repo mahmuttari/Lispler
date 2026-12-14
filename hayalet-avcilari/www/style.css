@@ -1932,13 +1932,24 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 .tur-gecis-yol { position: relative; height: 30px; border-top: 3px dashed rgba(255, 209, 102, 0.7); margin-top: 14px; }
 .tur-ucak { position: absolute; top: -18px; inset-inline-start: 0; font-size: 26px; line-height: 1; animation: tur-ucak 1.4s ease-in-out forwards; }
 .tur-ucak-resim { display: block; width: 30px; height: auto; }
+/* UCS1: dünya haritasında uçuş (tur-ucus.js) */
+.tur-ucus-kutu {
+  width: min(94vw, 760px); padding: 10px; border-radius: 20px; display: flex; flex-direction: column; gap: 8px;
+  background: rgba(15, 10, 35, 0.92); border: 2px solid #ffd166; color: white; font-weight: 800; font-size: 18px;
+  box-shadow: 0 12px 34px rgba(0,0,0,0.55); animation: tur-kart-ac 0.35s ease-out both;
+}
+.tur-ucus-adlar { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.tur-ucus-adlar .tur-gecis-ad { flex: 1; }
+.tur-ucus-ok { color: #ffd166; font-size: 20px; flex: none; }
+[dir="rtl"] .tur-ucus-ok { transform: scaleX(-1); }
+.tur-ucus-tuval { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: 68vh; border-radius: 12px; background: #17506e; }
 .tur-durum-resim { display: block; width: 22px; height: 22px; object-fit: contain; }
 [dir="rtl"] .tur-ucak { transform: scaleX(-1); }
 @keyframes tur-ucak { from { inset-inline-start: 0; } to { inset-inline-start: calc(100% - 28px); } }
 @keyframes tur-damga-bas { 0% { transform: rotate(var(--aci, 0deg)) scale(1.9); opacity: 0; } 70% { transform: rotate(var(--aci, 0deg)) scale(0.94); opacity: 1; } 100% { transform: rotate(var(--aci, 0deg)) scale(1); } }
 @keyframes tur-salla { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) {
-  .tur-damga-kutu, .tur-kart.salla, .tur-kutlama-kart, .tur-kutlama-bravo { animation: none; }
+  .tur-damga-kutu, .tur-kart.salla, .tur-kutlama-kart, .tur-kutlama-bravo, .tur-ucus-kutu { animation: none; }
   .tur-ucak { animation: none; inset-inline-start: calc(50% - 14px); }
 }
 

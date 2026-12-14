@@ -2110,3 +2110,12 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
   Aynı push'la daha önce yayınlanmamış TR ChatGPT düzeni + kit (BS5) ve ARS2 araç sesleri (dinlenip onaylanmadı) de canlıya çıktı. Play'e bir şey gitmedi.
 - Açık: JP vb. bazı haritalarda eski taş basamaklı patikalar yeni toprak yollarla yan yana; klasik 30 bölüm bu tura girmedi.
 - `araclar/harita_butun.mjs` (HB1–HB3 kodla bordür/patika aracı) artık kullanılmıyor; yalnız denetim kuralları için duruyor.
+
+## 14 Aralık 2026 — UCS1: Dünya Turu geçişi dünya haritasında uçakla, gidilen ülkelere bayrak (YEREL, yayın yok)
+- Kullanıcı: "Ülkeden ülkeye geçişleri bir dünya haritası üzerinden uçan uçakla yaptır, her gidilen ülkeye bir bayrak diktir, gerçek dünya haritası olsun, görselleri GPT yapsın."
+- Görseller ChatGPT (Codex, `CODEX_HOME=~/.codex-chatgpt`, kredi yok): `gorsel/CHATGPT-ISTEMI-DUNYA.md` DH1 (dünya haritası) ve DB1 (oyunun kendi bayrağı: mor bez, hayalet amblemi; ulusal bayrak değil, kullanıcı kararı bekleniyordu).
+  Haritanın coğrafi doğruluğu için ChatGPT'ye Natural Earth 1:50m kara kalıbı (`gorsel/hamdunya/DH1-referans.png`, eşdikdörtgen) verildi; ChatGPT bunun üstüne boyadı.
+- `araclar/dunya_harita_kes.py` (`--bayrak`, `--yalniz-olc`): keser, Natural Earth maskesiyle ölçer. DH1: IoU 0,948 (kayma dx −1 px düzeltildi), fazladan kara %0,70, eksik kara %1,10, 51 başkentin hepsi karada. Çıktı `www/gorsel/tur-dunya.webp` (1536×768, 183 KB), `tur-bayrak.webp` (150×192), liste.js.
+- `www/tur-ucus.js` (index.html'de dunya-turu.js'ten sonra): `ULKE_KONUM` (51 başkent enlem/boylam), büyük çember yolu, kamera iki ülkeyi kadraja alır, uçak (tur-ucak-ust) yol teğetine döner ve gölgeli, damgalı ülkelerde bayrak, az önce biten ülkenin bayrağı düşerek dikilir, varışta atan halka. Süre 2,6–4 sn (uzaklığa göre). `dunya-turu.js ucakGecisi` harita hazırsa bunu açar, yoksa eski perde. Az harekette durağan son kare. Siyasi sınır ve yazı yok.
+- Sınama `test/ucs1.test.mjs` 12/12 (Windows: PLAYWRIGHT_MODULE=C:\dev\pw\node_modules\playwright\index.mjs, CHROMIUM=chromium_headless_shell-1259 exe; tam chrome.exe Desktop Commander'dan açılmıyor). Görüntüler `test/ekran/ucs1-*.png`.
+- Açık: kullanıcı ulusal bayrak isterse 51 bayrak ChatGPT paftası + doğruluk denetimi gerekir; Dünya Turu menüsüne de harita konabilir. Push/yayın kullanıcının "yayınla"sını bekler.

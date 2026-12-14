@@ -50,6 +50,7 @@ class Isleyici(http.server.SimpleHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser(description='Harita demo sunucusu')
     ap.add_argument('--port', type=int, default=8099)
+    ap.add_argument('--host', default='127.0.0.1', help='ornek: Tailscale IP (yalniz ozel ag)')
     ap.add_argument('--harita', default=VARS_HARITA, help='region_0N.glb klasoru')
     a = ap.parse_args()
     harita = os.path.abspath(a.harita)
@@ -61,8 +62,8 @@ def main():
     ]
     if not os.path.isdir(harita):
         print('UYARI: harita klasoru bulunamadi:', harita)
-    sunucu = http.server.ThreadingHTTPServer(('127.0.0.1', a.port), Isleyici)
-    print(f'Harita demo: http://127.0.0.1:{a.port}/  (test: http://127.0.0.1:{a.port}/?test=1)')
+    sunucu = http.server.ThreadingHTTPServer((a.host, a.port), Isleyici)
+    print(f'Harita demo: http://{a.host}:{a.port}/  (test: http://127.0.0.1:{a.port}/?test=1)')
     print('Harita klasoru:', harita)
     try:
         sunucu.serve_forever()

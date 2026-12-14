@@ -344,6 +344,8 @@
     try { await Promise.race([hy().onden(a), new Promise((r) => setTimeout(r, 4000))]); } catch (e) { /* dosya yaması yok */ }
     if (secim !== a || denemede) return;
     try { kur(a, false); } catch (e) { console.error('harita-duzenle kurulum', e); }
+    // HB4: harita kuruldu, yama uygulandı; ana binalara patika
+    try { if (typeof anaBinaPatikalariKur === 'function') anaBinaPatikalariKur(); } catch (e) { console.error('harita-duzenle patika', e); }
     hazir = true;
     const P = game.player;
     ortala(P ? P.x : game.worldW / 2, P ? P.y : game.worldH / 2, 0.7);

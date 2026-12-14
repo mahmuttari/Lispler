@@ -827,6 +827,8 @@
     Object.assign(d.yama.ayar, n.ayar);
     if (n.ayar && Array.isArray(n.ayar.hayvan) && hayvanGuncel()) hayvanAnlikKur();
     if (s.kir.size) yenidenKur(s.kir);
+    // HB4: yamayla gelen ana binalara patika (yalnız zemin verisi)
+    try { if (typeof anaBinaPatikalariKur === 'function') anaBinaPatikalariKur(); } catch (e) { console.error('harita-yama patika', e); }
     return true;
   }
   // Kayıtlı yerel yamayı ve düzenlemeleri siler; ekrandaki harita bir sonraki kurulumda yamasız gelir

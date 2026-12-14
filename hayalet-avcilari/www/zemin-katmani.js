@@ -1234,6 +1234,127 @@
     yield;
     // SUS1: üst üste binen süsleri ayıkla
     susAyikla(game._zeminKatmani, bolum, ulke);
+    // HB4: ana binalara patika (yama bu noktada uygulanmış; yalnız Dünya Turu)
+    try { anaBinaPatikalariKur(); } catch (e) { /* patika yalnız görsel */ }
+  }
+
+  // ---------- HB4: ana binalara patika (sembol, 3B obje, ünlü yapı, ev) ----------
+  const HB4_TUR = ["sembol", "obje3b", "yapi", "ev"];
+  const HB4_KATI = ["duvar", "yapi", "ev", "sembol", "obje3b", "yuva", "donati"];
+
+  // HB4: metinden tohum (harita anahtarı + nesne kimliği); rastgele sayı üreteci kullanılmaz
+  function hb4Tohum(metin) {
+    let h = 2166136261;
+    for (let i = 0; i < metin.length; i++) h = Math.imul(h ^ metin.charCodeAt(i), 16777619);
+    return h | 0;
+  }
+
+  // HB4: (x,y) noktasına en yakın yol noktası ve uzaklığı (örnekler varsa onlar üzerinden)
+  function hb4Yakin(yollar, x, y) {
+    let en = Infinity, q = null;
+    for (const yol of yollar) {
+      const p = yol && ((Array.isArray(yol.ornekler) && yol.ornekler.length > 1) ? yol.ornekler : yol.noktalar);
+      if (!Array.isArray(p) || p.length < 2) continue;
+      for (let i = 0; i < p.length - 1; i++) {
+        const c = enYakinCizgiNoktasi(x, y, p[i].x, p[i].y, p[i + 1].x, p[i + 1].y);
+        const d = Math.hypot(c.x - x, c.y - y);
+        if (d < en) { en = d; q = c; }
+      }
+    }
+    return q ? { x: q.x, y: q.y, d: en } : null;
+  }
+
+  // HB4: eğriyi ~8 px'de bir örnekleyip sınar (cizgiSuda benzeri)
+  function hb4EgriSina(p, fn) {
+    for (let i = 0; i < p.length - 1; i++) {
+      const a = p[i], b = p[i + 1];
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
+      for (let k = 0; k <= n; k++) {
+        const t = k / n;
+        if (fn(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return true;
+      }
+    }
+    return false;
+  }
+
+  // HB4: 4-6 noktalı hafif kıvrımlı patika (orta noktalar dikine ±18 px; kay: orta noktayı yana kaydırma)
+  function hb4Noktalar(a, b, tohum, kay) {
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L, ny = dx / L;
+    const n = 4 + Math.floor(tohumHash(tohum, 0, 1) * 3);
+    const yon = tohumHash(tohum, 0, 2) < 0.5 ? -1 : 1;
+    const pts = [{ x: a.x, y: a.y }];
+    for (let i = 1; i < n - 1; i++) {
+      const t = i / (n - 1);
+      const sap = (tohumHash(tohum, i, 3) - 0.5) * 36 + yon * kay * Math.sin(Math.PI * t);
+      pts.push({ x: a.x + dx * t + nx * sap, y: a.y + dy * t + ny * sap });
+    }
+    pts.push({ x: b.x, y: b.y });
+    return pts;
+  }
+
+  // HB4: ana binaların taban ortasından en yakın ana yola patika açar (yalnız Dünya Turu; yalnız görsel, çarpışma yok).
+  // Yeniden çağrılınca önceki HB4 patikalarını silip baştan kurar. Eklenen patika sayısını döndürür.
+  function anaBinaPatikalariKur() {
+    if (typeof game === "undefined" || !game) return 0;
+    const z = game._zeminKatmani;
+    if (!z || !Array.isArray(z.yollar) || !Array.isArray(z.patikalar)) return 0;
+    let degisti = false;
+    for (let i = z.patikalar.length - 1; i >= 0; i--) {
+      if (z.patikalar[i] && z.patikalar[i].hb4) { z.patikalar.splice(i, 1); degisti = true; }
+    }
+    const bitir = (n) => { if (degisti) zeminKatmaniSil(); return n; }; // HB4: etkilenen parçalar bütçeli kurucuyla yeniden üretilir
+    const HY = window.HaritaYama;
+    if (!HY || typeof HY.nesneler !== "function") return bitir(0);
+    let anahtar = "", L = [];
+    try { anahtar = typeof HY.anahtar === "function" ? HY.anahtar() : ""; } catch (e) { anahtar = ""; }
+    if (!/^tur-/.test(anahtar)) return bitir(0); // klasik bölümlerde çalışmaz
+    try { L = HY.nesneler() || []; } catch (e) { L = []; }
+    if (!L.length) return bitir(0);
+    const adaylar = [];
+    for (const n of L) {
+      const ti = HB4_TUR.indexOf(n.tur);
+      if (ti < 0 || !(n.w >= 60)) continue;
+      const bx = n.x, by = n.y + n.h * 0.42;
+      const yk = hb4Yakin(z.yollar, bx, by);
+      if (!yk || yk.d < 60 || yk.d > 560) continue;
+      adaylar.push({ n, ti, bx, by, yk });
+    }
+    adaylar.sort((a, b) => a.ti - b.ti || a.yk.d - b.yk.d);
+    const katilar = L.filter((n) => HB4_KATI.indexOf(n.tur) >= 0 && (n.tur !== "donati" || (n.ref && n.ref._hw)));
+    const W = game.worldW || 0, H = game.worldH || 0;
+    const bolum = game.level || 1;
+    const ulke = typeof yolculukUlkeKodu === "function" ? yolculukUlkeKodu() : "-";
+    const suda = (x, y) => (W && (x < 8 || x > W - 8 || y < 8 || y > H - 8)) || (typeof collidesWaters === "function" && collidesWaters(x, y, 0));
+    let eklenen = 0;
+    for (const a of adaylar) {
+      if (eklenen >= 16) break;
+      const yakin = hb4Yakin(z.yollar.concat(z.patikalar), a.bx, a.by);
+      if (yakin && yakin.d < 70) continue; // zaten bağlı
+      const tohum = hb4Tohum(anahtar + "|" + a.n.tur + "|" + a.n.kimlik);
+      // başka katı nesnenin taban kutusu: kutunun alt %40'ı
+      const kutuda = (x, y) => {
+        for (const k of katilar) {
+          if (k === a.n) continue;
+          if (Math.abs(x - k.x) <= k.w / 2 && y >= k.y + k.h * 0.1 && y <= k.y + k.h / 2) return true;
+        }
+        return false;
+      };
+      let yol = null;
+      for (let deneme = 0; deneme < 2 && !yol; deneme++) { // ikinci deneme: orta nokta yana 60 px
+        const aday = { noktalar: hb4Noktalar(a.yk, { x: a.bx, y: a.by }, tohum, deneme ? 60 : 0), gen: 38, patika: true, hb4: true };
+        yolOrnekle(aday, bolum, ulke, z.yollar.length + z.patikalar.length);
+        const S = aday.ornekler;
+        if (!Array.isArray(S) || S.length < 2) break;
+        if (hb4EgriSina(S, suda) || hb4EgriSina(aday.noktalar, suda)) break; // suya giren patika açılmaz
+        if (!hb4EgriSina(S, kutuda)) yol = aday;
+      }
+      if (!yol) continue;
+      z.patikalar.push(yol);
+      eklenen++;
+      degisti = true;
+    }
+    return bitir(eklenen);
   }
 
   let _nesil = 0;
@@ -1547,6 +1668,7 @@
     zeminKatmaniKur, zeminKatmaniKurAdim, zeminKatmaniCiz, zeminKatmaniSil, zeminKatmaniYolMu, zeminGorunurKur,
     zeminKatmaniSayac: () => ({ ..._sayac, arkaSuruyor: !!_arka }),
     zeminParcaOzet,
+    anaBinaPatikalariKur, // HB4
     zeminKatmaniTest,
     isikHalkasiCiz, zeminGolgeCiz: golgeCiz, basamakNoktalari,
     isikHalkasiDurum: () => ({ alfa: _isikAlfa, acik: ISIK_HALKASI }),

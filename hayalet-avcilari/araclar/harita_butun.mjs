@@ -177,8 +177,8 @@ function sayfaIsi(a) {
   const SABIT = ['su', 'gecit', 'kopru', 'sinir', 'dogus', 'tak', 'arena', 'portal', 'timsah', 'balik'];
   const KATI = ['duvar', 'yapi', 'yuva', 'donati', 'canli', 'sandik', 'ev', 'sembol', 'obje3b', 'cali'];
   const DEGERLI = ['yuva', 'ev', 'sandik'];
-  const KURALLAR = ['yolda', 'suda', 'ust-uste', 'sinir-disi', 'kopru-yakini', 'olcek', 'bordur-yolda'];
-  const DUZ = ['yolda', 'suda', 'kopru-yakini', 'sinir-disi', 'ust-uste'];
+  const KURALLAR = ['yolda', 'suda', 'ust-uste', 'kesisen', 'sinir-disi', 'kopru-yakini', 'olcek', 'bordur-yolda'];
+  const DUZ = ['yolda', 'suda', 'kopru-yakini', 'sinir-disi', 'ust-uste', 'kesisen'];
   const G = game, W = G.worldW, H = G.worldH;
   const say = (v) => typeof v === 'number' && Number.isFinite(v);
 
@@ -263,9 +263,14 @@ function sayfaIsi(a) {
         const p = cift[i], q = cift[j];
         if (SUS.includes(p.tur) && SUS.includes(q.tur)) continue; // sahne süsleri bilerek yan yana/üst üste durur (kilim üstünde semaver)
         const kw = Math.min(p.t.x1, q.t.x1) - Math.max(p.t.x0, q.t.x0), kh = Math.min(p.t.y1, q.t.y1) - Math.max(p.t.y0, q.t.y0);
-        if (kw <= 0 || kh <= 0) continue;
+        const fw = Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0), fh = Math.min(p.y1, q.y1) - Math.max(p.y0, q.y0);
+        const tamOran = fw > 0 && fh > 0 ? fw * fh / Math.min((p.x1 - p.x0) * (p.y1 - p.y0), (q.x1 - q.x0) * (q.y1 - q.y0)) : 0;
         const ap = (p.t.x1 - p.t.x0) * (p.t.y1 - p.t.y0), aq = (q.t.x1 - q.t.x0) * (q.t.y1 - q.t.y0), kucuk = Math.min(ap, aq);
-        if (!(kucuk > 0) || kw * kh <= 0.5 * kucuk) continue;
+        if (kw <= 0 || kh <= 0 || !(kucuk > 0) || kw * kh <= 0.5 * kucuk) {
+          // HB2: tabanlar ayrı olsa da görüntüleri (tam kutular) %30'dan fazla iç içe
+          if (tamOran > 0.3) { let k2 = ap <= aq ? p : q, d2 = ap <= aq ? q : p; if (DEGERLI.includes(k2.tur) && !DEGERLI.includes(d2.tur)) { const g = k2; k2 = d2; d2 = g; } bulgu('kesisen', k2, d2.tur + ' ' + d2.kimlik + (d2.ad ? ' (' + d2.ad + ')' : '') + ' ile görüntü %' + Math.round(tamOran * 100)); }
+          continue;
+        }
         // bulgu küçük olana yazılır; küçük olan yuva/ev/sandik ise ve diğeri değilse diğerine
         let k = ap <= aq ? p : q, d = ap <= aq ? q : p;
         if (DEGERLI.includes(k.tur) && !DEGERLI.includes(d.tur)) { const g = k; k = d; d = g; }
@@ -341,6 +346,7 @@ function sayfaIsi(a) {
         const kopruler = N.filter((q) => q.tur === 'kopru');
         const ozel = N.filter((q) => q.tur === 'arena' || q.tur === 'tak' || q.tur === 'portal' || q.tur === 'dogus');
         const digerleri = N.filter((q) => q !== n && KATI.includes(q.tur) && q.tur !== 'cali').map((q) => taban(q.x, q.y, q.w, q.h));
+        const digerTam = N.filter((q) => q !== n && KATI.includes(q.tur) && q.tur !== 'cali');
         const uygun = (x, y) => {
           const kx = Math.max(90, 30 + n.w / 2), ky = Math.max(90, 30 + n.h / 2);
           if (x < kx || x > W - kx || y < ky || y > H - ky) return false;
@@ -350,6 +356,7 @@ function sayfaIsi(a) {
           if (kopruler.some((k) => kutuUzak(k, t.cx, t.cy) < 70)) return false;
           if (ozel.some((k) => kutuUzak(k, t.cx, t.cy) < 40)) return false;
           if (digerleri.some((k) => kesisir(k, t))) return false;
+          if (digerTam.some((k) => { const w = Math.min(k.x1, x + n.w / 2) - Math.max(k.x0, x - n.w / 2), h = Math.min(k.y1, y + n.h / 2) - Math.max(k.y0, y - n.h / 2); return w > 0 && h > 0 && w * h > 0.12 * Math.min(n.w * n.h, (k.x1 - k.x0) * (k.y1 - k.y0)); })) return false; // HB2
           const xa = Math.min(n.x, x), xb = Math.max(n.x, x);
           if (gecitler.some((g) => g.x0 < xb && g.x1 > xa)) return false;
           return true;
@@ -392,6 +399,8 @@ function sayfaIsi(a) {
     const N = nesneOku();
     const katilar = N.filter((n) => KATI.includes(n.tur) && n.tur !== 'cali');
     const tabanlar = katilar.map((n) => taban(n.x, n.y, n.w, n.h));
+    const SEYREK = true; // HB3: yol boyu sürekli hat yok
+    const binalar = N.filter((n) => n.tur === 'ev' || n.tur === 'yapi');
     const sular = N.filter((n) => n.tur === 'su');
     const serit = N.filter((n) => n.tur === 'gecit' || n.tur === 'kopru');
     const ozel = N.filter((n) => n.tur === 'dogus' || n.tur === 'tak' || n.tur === 'arena' || n.tur === 'portal');
@@ -400,6 +409,7 @@ function sayfaIsi(a) {
     const bosluk = (x, y, patikaPay) => {
       if (PATIKA.some((p) => yolUzak(p, x, y, p.yari + patikaPay) < p.yari + patikaPay)) return 'patika';
       if (x < 110 || x > W - 110 || y < 110 || y > H - 110) return 'kenar';
+      if (SEYREK && !binalar.some((k) => kutuUzak(k, x, y) < 120)) return 'uzak'; // HB3: bordür yalnız bina yanında
       if (serit.some((k) => x > k.x0 - 105 && x < k.x1 + 105)) return 'gecit';
       if (arenaX !== null && x > arenaX - 60) return 'arena';
       if (ozel.some((k) => kutuUzak(k, x, y) < 90)) return 'ozel';
@@ -620,7 +630,8 @@ async function ulkeKur(p, kod) {
   const once = await denetimYaz(p, kod, 'once');
   const bordur = { govde: 0, uc: 0, direk: 0, lamba: 0, red: 0, kosu: 0, durum: 'kuruldu' };
   let kurulsun = false;
-  if (!once.ozet.yolVar) bordur.durum = 'yol yok'; // yol yoksa bordürlere dokunulmaz
+  if (arg.includes('--bordursuz')) bordur.durum = 'bordürsüz'; // HB2: yol boyu bordür kurulmaz, var olana dokunulmaz
+  else if (!once.ozet.yolVar) bordur.durum = 'yol yok'; // yol yoksa bordürlere dokunulmaz
   else {
     const s = await p.evaluate(sayfaIsi, { is: 'bordurSil', kod });
     if (s.korundu) bordur.durum = 'korundu'; else kurulsun = true;

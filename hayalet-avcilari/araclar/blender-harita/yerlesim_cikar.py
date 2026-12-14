@@ -23,7 +23,7 @@ DONATI = {'bank': 'PROP_Bench', 'fener': 'PROP_LampPost', 'ciceklik': 'PROP_Plan
           'tas': 'PROP_Rock', 'cali': 'PROP_Bush', 'kutuk': 'PROP_Log', 'tabela': 'PROP_Sign',
           'yaprak': 'PROP_LeafPile', 'mantar': 'PROP_Mushroom', 'sandik': 'PROP_Crate',
           'cit': 'PROP_Fence', 'balkabagi': 'PROP_Pumpkin', 'saman': 'PROP_HayBale',
-          'araba': 'PROP_Cart', 'fici': 'PROP_Barrel', 'korkuluk': 'PROP_Railing'}
+          'araba': 'PROP_Cart', 'fici': 'PROP_Barrel', 'korkuluk': 'PROP_Scarecrow', 'mum': 'PROP_Candles'}
 # Canlı donatı / ülke duvarı -> prop
 CANLI = {'udonati-TR-1': 'PROP_WaterMill', 'udonati-TR-2': 'PROP_VillageFountain',
          'udonati-TR-3': 'PROP_Teapot'}

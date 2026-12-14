@@ -1,14 +1,27 @@
 {
   "surum": 1,
   "anahtar": "tur-US",
-  "tasi": [],
+  "tasi": [
+    {
+      "tur": "ev",
+      "kimlik": 0,
+      "x": 3896,
+      "y": 359
+    },
+    {
+      "tur": "donati",
+      "kimlik": 12,
+      "x": 2908,
+      "y": 669
+    }
+  ],
   "sil": [],
   "ekle": [
     {
       "tur": "obje3b",
       "katalog": "semb-US-01",
-      "x": 2831,
-      "y": 464,
+      "x": 2791,
+      "y": 533,
       "olcek": 1.15,
       "tohum": 1,
       "aci": 195
@@ -16,8 +29,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-US-02",
-      "x": 1744,
-      "y": 501,
+      "x": 1704,
+      "y": 546,
       "olcek": 1.25,
       "tohum": 2,
       "ayna": true
@@ -42,42 +55,1173 @@
     {
       "tur": "sembol",
       "katalog": "semb-US-08",
-      "x": 4891,
-      "y": 458,
+      "x": 4906,
+      "y": 400,
       "olcek": 1.29,
       "tohum": 5
     },
     {
       "tur": "bordur",
       "katalog": "bord-US-01",
-      "x": 5623,
-      "y": 341,
+      "x": 397,
+      "y": 565,
       "olcek": 1,
       "tohum": 6
     },
     {
       "tur": "bordur",
       "katalog": "bord-US-01",
-      "x": 5723,
-      "y": 341,
+      "x": 458,
+      "y": 566,
       "olcek": 1,
       "tohum": 7
     },
     {
       "tur": "bordur",
       "katalog": "bord-US-01",
-      "x": 5823,
-      "y": 341,
+      "x": 519,
+      "y": 566,
       "olcek": 1,
       "tohum": 8
     },
     {
       "tur": "bordur",
-      "katalog": "bord-US-01",
-      "x": 5923,
-      "y": 341,
+      "katalog": "bord-US-07",
+      "x": 582,
+      "y": 567,
       "olcek": 1,
       "tohum": 9
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 645,
+      "y": 567,
+      "olcek": 1,
+      "tohum": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 706,
+      "y": 572,
+      "olcek": 1,
+      "tohum": 11,
+      "aci": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 996,
+      "y": 586,
+      "olcek": 1,
+      "tohum": 12,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 1056,
+      "y": 577,
+      "olcek": 1,
+      "tohum": 13,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 1116,
+      "y": 568,
+      "olcek": 1,
+      "tohum": 14,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 1177,
+      "y": 563,
+      "olcek": 1,
+      "tohum": 15
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 408,
+      "y": 437,
+      "olcek": 1,
+      "tohum": 16
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 468,
+      "y": 437,
+      "olcek": 1,
+      "tohum": 17
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 529,
+      "y": 437,
+      "olcek": 1,
+      "tohum": 18
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 593,
+      "y": 438,
+      "olcek": 1,
+      "tohum": 19
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 656,
+      "y": 438,
+      "olcek": 1,
+      "tohum": 20
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 713,
+      "y": 443,
+      "olcek": 1,
+      "tohum": 21,
+      "aci": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 773,
+      "y": 452,
+      "olcek": 1,
+      "tohum": 22,
+      "aci": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 898,
+      "y": 470,
+      "olcek": 1,
+      "tohum": 23,
+      "aci": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 937,
+      "y": 466,
+      "olcek": 1,
+      "tohum": 24,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 997,
+      "y": 457,
+      "olcek": 1,
+      "tohum": 25,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 1060,
+      "y": 446,
+      "olcek": 1,
+      "tohum": 26,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 1122,
+      "y": 436,
+      "olcek": 1,
+      "tohum": 27,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 1162,
+      "y": 435,
+      "olcek": 1,
+      "tohum": 28
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 1999,
+      "y": 630,
+      "olcek": 1,
+      "tohum": 29,
+      "aci": 15
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 2084,
+      "y": 648,
+      "olcek": 1,
+      "tohum": 30,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 2144,
+      "y": 653,
+      "olcek": 1,
+      "tohum": 31,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 1634,
+      "y": 426,
+      "olcek": 1,
+      "tohum": 32,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 1695,
+      "y": 423,
+      "olcek": 1,
+      "tohum": 33,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 1851,
+      "y": 444,
+      "olcek": 1,
+      "tohum": 34,
+      "aci": 15
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 1910,
+      "y": 462,
+      "olcek": 1,
+      "tohum": 35,
+      "aci": 15
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 1968,
+      "y": 479,
+      "olcek": 1,
+      "tohum": 36,
+      "aci": 15
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 2029,
+      "y": 496,
+      "olcek": 1,
+      "tohum": 37,
+      "aci": 15
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 2111,
+      "y": 514,
+      "olcek": 1,
+      "tohum": 38,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 2172,
+      "y": 519,
+      "olcek": 1,
+      "tohum": 39,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 2880,
+      "y": 554,
+      "olcek": 1,
+      "tohum": 40,
+      "aci": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 2940,
+      "y": 566,
+      "olcek": 1,
+      "tohum": 41,
+      "aci": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 3005,
+      "y": 566,
+      "olcek": 1,
+      "tohum": 42,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 3066,
+      "y": 554,
+      "olcek": 1,
+      "tohum": 43,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 3128,
+      "y": 542,
+      "olcek": 1,
+      "tohum": 44,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 2732,
+      "y": 406,
+      "olcek": 1,
+      "tohum": 45,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 2792,
+      "y": 396,
+      "olcek": 1,
+      "tohum": 46,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 2945,
+      "y": 432,
+      "olcek": 1,
+      "tohum": 47,
+      "aci": 15
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 2998,
+      "y": 430,
+      "olcek": 1,
+      "tohum": 48,
+      "aci": 345
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 3057,
+      "y": 414,
+      "olcek": 1,
+      "tohum": 49,
+      "aci": 345
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 3118,
+      "y": 398,
+      "olcek": 1,
+      "tohum": 50,
+      "aci": 345
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 3644,
+      "y": 544,
+      "olcek": 1,
+      "tohum": 51,
+      "aci": 20
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 3701,
+      "y": 563,
+      "olcek": 1,
+      "tohum": 52,
+      "aci": 20
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 3961,
+      "y": 582,
+      "olcek": 1,
+      "tohum": 53,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4021,
+      "y": 574,
+      "olcek": 1,
+      "tohum": 54,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4086,
+      "y": 570,
+      "olcek": 1,
+      "tohum": 55
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 3628,
+      "y": 400,
+      "olcek": 1,
+      "tohum": 56,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 3680,
+      "y": 413,
+      "olcek": 1,
+      "tohum": 57,
+      "aci": 20
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 3794,
+      "y": 454,
+      "olcek": 1,
+      "tohum": 58,
+      "aci": 20
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 3854,
+      "y": 461,
+      "olcek": 1,
+      "tohum": 59,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 3915,
+      "y": 453,
+      "olcek": 1,
+      "tohum": 60,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4534,
+      "y": 568,
+      "olcek": 1,
+      "tohum": 61
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4595,
+      "y": 568,
+      "olcek": 1,
+      "tohum": 62
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4627,
+      "y": 571,
+      "olcek": 1,
+      "tohum": 63,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 4689,
+      "y": 578,
+      "olcek": 1,
+      "tohum": 64,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4752,
+      "y": 585,
+      "olcek": 1,
+      "tohum": 65,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4813,
+      "y": 591,
+      "olcek": 1,
+      "tohum": 66,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4863,
+      "y": 590,
+      "olcek": 1,
+      "tohum": 67,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 4926,
+      "y": 582,
+      "olcek": 1,
+      "tohum": 68,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4989,
+      "y": 575,
+      "olcek": 1,
+      "tohum": 69,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5049,
+      "y": 568,
+      "olcek": 1,
+      "tohum": 70,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4534,
+      "y": 432,
+      "olcek": 1,
+      "tohum": 71
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4595,
+      "y": 432,
+      "olcek": 1,
+      "tohum": 72
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4637,
+      "y": 435,
+      "olcek": 1,
+      "tohum": 73,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 4700,
+      "y": 442,
+      "olcek": 1,
+      "tohum": 74,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4763,
+      "y": 449,
+      "olcek": 1,
+      "tohum": 75,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4823,
+      "y": 456,
+      "olcek": 1,
+      "tohum": 76,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 4984,
+      "y": 439,
+      "olcek": 1,
+      "tohum": 77,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5045,
+      "y": 432,
+      "olcek": 1,
+      "tohum": 78,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5561,
+      "y": 572,
+      "olcek": 1,
+      "tohum": 79,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5621,
+      "y": 578,
+      "olcek": 1,
+      "tohum": 80,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5682,
+      "y": 585,
+      "olcek": 1,
+      "tohum": 81,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 5748,
+      "y": 582,
+      "olcek": 1,
+      "tohum": 82,
+      "aci": 345
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5835,
+      "y": 556,
+      "olcek": 1,
+      "tohum": 83,
+      "aci": 335
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5891,
+      "y": 532,
+      "olcek": 1,
+      "tohum": 84,
+      "aci": 335
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5947,
+      "y": 508,
+      "olcek": 1,
+      "tohum": 85,
+      "aci": 335
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 6005,
+      "y": 483,
+      "olcek": 1,
+      "tohum": 86,
+      "aci": 335
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5560,
+      "y": 437,
+      "olcek": 1,
+      "tohum": 87,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5621,
+      "y": 445,
+      "olcek": 1,
+      "tohum": 88,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5681,
+      "y": 452,
+      "olcek": 1,
+      "tohum": 89,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 5736,
+      "y": 443,
+      "olcek": 1,
+      "tohum": 90,
+      "aci": 340
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5795,
+      "y": 420,
+      "olcek": 1,
+      "tohum": 91,
+      "aci": 340
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5852,
+      "y": 398,
+      "olcek": 1,
+      "tohum": 92,
+      "aci": 340
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 5908,
+      "y": 376,
+      "olcek": 1,
+      "tohum": 93,
+      "aci": 340
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-07",
+      "x": 5967,
+      "y": 353,
+      "olcek": 1,
+      "tohum": 94,
+      "aci": 340
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-01",
+      "x": 6011,
+      "y": 344,
+      "olcek": 1,
+      "tohum": 95,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 341,
+      "y": 565,
+      "olcek": 1,
+      "tohum": 96,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 1235,
+      "y": 563,
+      "olcek": 1,
+      "tohum": 97
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 351,
+      "y": 436,
+      "olcek": 1,
+      "tohum": 98,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 1219,
+      "y": 434,
+      "olcek": 1,
+      "tohum": 99
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-10",
+      "x": 1934,
+      "y": 611,
+      "olcek": 1.5,
+      "tohum": 100
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 2200,
+      "y": 657,
+      "olcek": 1,
+      "tohum": 101,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 3184,
+      "y": 532,
+      "olcek": 1,
+      "tohum": 104,
+      "aci": 350
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 3174,
+      "y": 383,
+      "olcek": 1,
+      "tohum": 105,
+      "aci": 345
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 3591,
+      "y": 525,
+      "olcek": 1,
+      "tohum": 106,
+      "aci": 20,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 4142,
+      "y": 569,
+      "olcek": 1,
+      "tohum": 107
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 3572,
+      "y": 395,
+      "olcek": 1,
+      "tohum": 108,
+      "aci": 5,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 4478,
+      "y": 568,
+      "olcek": 1,
+      "tohum": 109,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 5105,
+      "y": 562,
+      "olcek": 1,
+      "tohum": 110,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 5101,
+      "y": 426,
+      "olcek": 1,
+      "tohum": 112,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 5505,
+      "y": 565,
+      "olcek": 1,
+      "tohum": 113,
+      "aci": 5,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 6058,
+      "y": 460,
+      "olcek": 1,
+      "tohum": 114,
+      "aci": 335
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 5505,
+      "y": 431,
+      "olcek": 1,
+      "tohum": 115,
+      "aci": 5,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-04",
+      "x": 6067,
+      "y": 338,
+      "olcek": 1,
+      "tohum": 116,
+      "aci": 355
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 676,
+      "y": 567,
+      "olcek": 1.2,
+      "tohum": 117
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 1144,
+      "y": 563,
+      "olcek": 1.2,
+      "tohum": 118
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 683,
+      "y": 438,
+      "olcek": 1.2,
+      "tohum": 119
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 907,
+      "y": 471,
+      "olcek": 1.2,
+      "tohum": 120
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 1132,
+      "y": 435,
+      "olcek": 1.2,
+      "tohum": 121
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 2053,
+      "y": 646,
+      "olcek": 1.2,
+      "tohum": 122
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 2081,
+      "y": 512,
+      "olcek": 1.2,
+      "tohum": 123
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 2975,
+      "y": 572,
+      "olcek": 1.2,
+      "tohum": 124
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 2968,
+      "y": 437,
+      "olcek": 1.2,
+      "tohum": 125
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 4055,
+      "y": 570,
+      "olcek": 1.2,
+      "tohum": 126
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 3651,
+      "y": 402,
+      "olcek": 1.2,
+      "tohum": 127
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 3824,
+      "y": 465,
+      "olcek": 1.2,
+      "tohum": 128
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 4596,
+      "y": 568,
+      "olcek": 1.2,
+      "tohum": 129
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 4833,
+      "y": 593,
+      "olcek": 1.2,
+      "tohum": 130
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 4607,
+      "y": 432,
+      "olcek": 1.2,
+      "tohum": 131
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 5716,
+      "y": 589,
+      "olcek": 1.2,
+      "tohum": 132
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 5807,
+      "y": 568,
+      "olcek": 1.2,
+      "tohum": 133
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 5706,
+      "y": 455,
+      "olcek": 1.2,
+      "tohum": 134
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-08",
+      "x": 5981,
+      "y": 348,
+      "olcek": 1.2,
+      "tohum": 135
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-09",
+      "x": 502,
+      "y": 595,
+      "olcek": 2,
+      "tohum": 136
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-09",
+      "x": 1018,
+      "y": 619,
+      "olcek": 2,
+      "tohum": 137
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-09",
+      "x": 1801,
+      "y": 605,
+      "olcek": 2,
+      "tohum": 138
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-09",
+      "x": 2051,
+      "y": 472,
+      "olcek": 2,
+      "tohum": 139
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-09",
+      "x": 2922,
+      "y": 398,
+      "olcek": 2,
+      "tohum": 140
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-09",
+      "x": 5665,
+      "y": 621,
+      "olcek": 2,
+      "tohum": 141
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-US-09",
+      "x": 5908,
+      "y": 338,
+      "olcek": 2,
+      "tohum": 142
     }
   ],
   "ayar": {}

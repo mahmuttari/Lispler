@@ -2095,3 +2095,18 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - Kullanıcı: "Bu bambaşka bir şeye dönüşmüş. Bunu ayrı bir proje olarak çalışmak gerekecek. Şimdilik kalsın." → iş durduruldu; sürdürülecekse ayrı proje.
 - Kural (14 Ara): hiçbir kredi (Meshy dahil) kullanılmaz; yalnız Claude API (kodla.py) + Blender. Meshy Agent kalan 420 kredi (10 Oca'ya dek).
 - Yayın yok, push yok.
+
+## 14 Aralık 2026 (yerel, 1. bilgisayar) — HB1–HB5: 50 ülke haritasını ChatGPT yeniden tasarladı (web'de YAYINDA, `dbc0a18a`)
+- Kullanıcı kararı: "Haritaları da ChatGPT yapmıştı, yine ona yaptır. Sen sadece dizilimlerini, objeleri kontrol edeceksin."
+  Yol boyu sürekli bordür İSTENMEZ ("ara ara", "binalara yakın yerlerde"); binalara "daha belirgin toprak yol".
+- `araclar/harita_gpt.mjs --ulke XX [--yaz] [--duzelt] [--yanit dosya]`: harita resmi + durum JSON'u Codex ile ChatGPT'ye
+  (`CODEX_HOME=~/.codex-chatgpt`, API kredisi yok), dönen düzeni (taşı/sil/patikalar/kısa bordür hatları) uygular, denetler
+  (yolda, suda, üst üste, iç içe, sınır dışı, yolda bordür, yolsuz ana bina, kapanan geçiş); bulgu kalırsa ChatGPT'ye düzelttirir.
+  İstem `araclar/harita-gpt-istem.txt`; ülke girdileri/yanıtları `gorsel/harita-gpt/` (commit dışı).
+- Yama biçimine `patikalar` alanı (`HaritaYama.patikaEkle/patikalar/patikaSil`); `zemin-katmani.js` yol SEÇMEZ, yalnız yamadakini çizer.
+- Sonuç: 50 ülke (TR'ye dokunulmadı) 1.767 taşıma, 277 silme, 682 yol, 842 bordür parçası; son denetimde bulgu 0.
+  Sınamalar hb4 15, hdz1 20, bs1 19, bs2 22, hdz2 21, hdz2a 39, hdz2b1 37. Rapor `docs/HARITA-DENETIM-2026-12-14.md`.
+- Kullanıcının "son haritalarla canlı yayınla" onayıyla push; canlıda 53/53 dosya depoyla aynı, FR/JP/TR açılıyor, sayfa hatası 0.
+  Aynı push'la daha önce yayınlanmamış TR ChatGPT düzeni + kit (BS5) ve ARS2 araç sesleri (dinlenip onaylanmadı) de canlıya çıktı. Play'e bir şey gitmedi.
+- Açık: JP vb. bazı haritalarda eski taş basamaklı patikalar yeni toprak yollarla yan yana; klasik 30 bölüm bu tura girmedi.
+- `araclar/harita_butun.mjs` (HB1–HB3 kodla bordür/patika aracı) artık kullanılmıyor; yalnız denetim kuralları için duruyor.

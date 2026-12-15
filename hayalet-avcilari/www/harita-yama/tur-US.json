@@ -59,49 +59,6 @@
   ],
   "ekle": [
     {
-      "tur": "obje3b",
-      "katalog": "semb-US-01",
-      "x": 2585,
-      "y": 350,
-      "olcek": 1.15,
-      "tohum": 1,
-      "aci": 195
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-US-02",
-      "x": 1660,
-      "y": 350,
-      "olcek": 1.25,
-      "tohum": 2,
-      "ayna": true
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-US-07",
-      "x": 523,
-      "y": 782,
-      "olcek": 1.15,
-      "tohum": 3
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-US-03",
-      "x": 6860,
-      "y": 540,
-      "olcek": 1.3,
-      "tohum": 4,
-      "ayna": true
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-US-08",
-      "x": 5055,
-      "y": 355,
-      "olcek": 1.29,
-      "tohum": 5
-    },
-    {
       "tur": "bordur",
       "katalog": "bord-US-01",
       "x": 770,
@@ -274,6 +231,91 @@
       "y": 424,
       "olcek": 1,
       "tohum": 24
+    },
+    {
+      "tur": "obje3b",
+      "katalog": "semb-US-01",
+      "x": 2581,
+      "y": 380,
+      "olcek": 1,
+      "tohum": 25,
+      "boy": 67
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-kameriye-1",
+      "x": 1660,
+      "y": 351,
+      "olcek": 1,
+      "tohum": 26,
+      "boy": 118
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-US-02",
+      "x": 1656,
+      "y": 401,
+      "olcek": 1,
+      "tohum": 27,
+      "boy": 20,
+      "yuk": 39
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-tezgah-2",
+      "x": 523,
+      "y": 787,
+      "olcek": 1,
+      "tohum": 28,
+      "boy": 100
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-US-07",
+      "x": 523,
+      "y": 828,
+      "olcek": 1,
+      "tohum": 29,
+      "boy": 21,
+      "yuk": 39
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-bank-1",
+      "x": 6860,
+      "y": 579,
+      "olcek": 1,
+      "tohum": 30,
+      "boy": 46
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-US-03",
+      "x": 6862,
+      "y": 593,
+      "olcek": 1,
+      "tohum": 31,
+      "boy": 21,
+      "yuk": 20
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-bank-1",
+      "x": 5055,
+      "y": 394,
+      "olcek": 1,
+      "tohum": 32,
+      "boy": 46
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-US-08",
+      "x": 5057,
+      "y": 396,
+      "olcek": 1,
+      "tohum": 33,
+      "boy": 43,
+      "yuk": 20
     }
   ],
   "ayar": {},

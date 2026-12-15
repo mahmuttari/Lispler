@@ -1,0 +1,74 @@
+Bir çocuk oyununun (2B, tepeden eğik bakış) haritalarında kültürel sembol sahneleri var. Her sahne bir "yer"e kurulur:
+o yer, haritada eskiden duran bir sembolün konumudur (orası daha önce yol/su denetiminden geçmiş boş bir yerdir).
+Aşağıdaki ülkelerde bazı sahneler çakışıyor:
+- gecit-yakin: sahne, bölgeler arası kuleli geçit duvarına çok yakın (duvar sahnenin önüne biniyor),
+- ortusme/kesisen: sahne bir ağaç, kuş yuvası, yapı ya da süs nesnesinin üstüne biniyor,
+- yolda: sahnenin tabanı ana yolun üstünde,
+- red (gecit): öğe geçit bandına düştüğü için konamadı.
+Her SORUNLU sahne için çözüm seç:
+ a) aynı ülkenin "Boş eski yerler" listesinden bir kimlik (her boş yer en çok bir sahneye) → değer "PL-06";
+ b) ya da bir yerden kaydırma → değer {"yer":"PL-03","dx":-180,"dy":0} (yer: sahnenin şu anki ya da boş bir eski yer;
+    dx/dy en çok 300 px). Geçit bandı x aralığı verildiyse sahnenin tamamı bandın 60 px dışında kalmalı (sahnenin yarı
+    genişliğini hesaba kat). Örtüşülen nesnenin konumu "@x,y" olarak verildi; ondan sahne genişliğinin yarısı + 60 px uzaklaş.
+    Harita sınırları içinde kal (y en az 120).
+Yalnız JSON yaz, başka metin yazma. Biçim: {"PL":{"PL-03":"PL-06"},"TR":{"TR-04":{"yer":"TR-04","dx":150,"dy":0}}}
+(anahtar: sorunlu sahnenin adı).
+
+BD:
+  SORUNLU sahne BD-09 [şu an "BD-09" yerinde @2610,379; genişlik 132 px; taşıyıcı kameriye; öğeler BD-09(kameriye,20px)]
+    - gecit-yakin: tas-kameriye-3 bölge geçidi 2276-2498
+  Boş eski yerler: BD-10@3565,244
+ET:
+  SORUNLU sahne ET-09 [şu an {"yer": "ET-09", "dx": 90, "dy": 0} yerinde @6550,840; genişlik 132 px; taşıyıcı kameriye; öğeler ET-09(kameriye,24px)]
+    - kesisen: obje2 tasiyici e28 (tas-kameriye-3) ile görüntü %79
+    - ortusme: tas-kameriye-3 duvar  @6594,784 ile %79
+  Boş eski yerler: ET-10@3180,145
+IQ:
+  SORUNLU sahne IQ-08 [şu an "IQ-01" yerinde @5488,530; genişlik 182 px; taşıyıcı kameriye; öğeler IQ-08(zemin,39px), IQ-10(kameriye,20px)]
+    - gecit-yakin: semb-IQ-10 bölge geçidi 5173-5400
+    - gecit-yakin: tas-kameriye-2 bölge geçidi 5173-5400
+    - yolda: semb-IQ-08 taban ana yol şeridinde
+  SORUNLU sahne IQ-09 [şu an {"yer": "IQ-09", "dx": 80, "dy": 0} yerinde @6549,313; genişlik 87 px; taşıyıcı yok; öğeler IQ-09(zemin,88px)]
+    - kesisen: duvar sembol e20 (semb-IQ-09) ile görüntü %39
+    - ortusme: semb-IQ-09 duvar  @6628,285 ile %39
+  Boş eski yerler: IQ-08@1825,365
+KE:
+  SORUNLU sahne KE-10 [şu an {"yer": "KE-10", "dx": 100, "dy": 0} yerinde @3645,492; genişlik 132 px; taşıyıcı kameriye; öğeler KE-10(kameriye,22px)]
+    - yolda: tas-kameriye-3 taban ana yol şeridinde
+  SORUNLU sahne KE-09 [şu an {"yer": "KE-09", "dx": 0, "dy": 170} yerinde @498,461; genişlik 166 px; taşıyıcı yok; öğeler KE-09(zemin,175px)]
+    - ortusme: semb-KE-09 donati  @425,352 ile %100
+    - yolda: semb-KE-09 taban ana yol şeridinde
+  Boş eski yerler: yok
+MG:
+  SORUNLU sahne MG-07 [şu an "MG-05" yerinde @644,361; genişlik 157 px; taşıyıcı yok; öğeler MG-07(zemin,165px)]
+    - kesisen: semb-MG-07 yuva 2 (mg-3) ile görüntü %33
+    - ortusme: semb-MG-07 yuva  @745,298 ile %33
+  Boş eski yerler: MG-02@495,302; MG-07@6040,340
+SA:
+  SORUNLU sahne SA-01 [şu an "SA-01" yerinde @6460,273; genişlik 125 px; taşıyıcı kameriye; öğeler SA-01(kameriye,24px)]
+    - gecit-yakin: tas-kameriye-2 bölge geçidi 6154-6349
+  SORUNLU sahne SA-10 [şu an {"yer": "SA-10", "dx": -295, "dy": 30} yerinde @430,453; genişlik 283 px; taşıyıcı tezgah; öğeler SA-06(tezgah,27px), SA-10(zemin,185px)]
+    - ortusme: semb-SA-10 donati  @381,349 ile %56
+    - ortusme: semb-SA-10 donati  @418,259 ile %30
+    - ortusme: tas-tezgah-1 donati  @381,349 ile %22
+  SORUNLU sahne SA-04 [şu an {"yer": "SA-04", "dx": -120, "dy": 0} yerinde @3680,445; genişlik 125 px; taşıyıcı kameriye; öğeler SA-04(kameriye,24px)]
+    - ortusme: tas-kameriye-2 donati  @3695,323 ile %39
+  Boş eski yerler: SA-06@549,255
+TR:
+  SORUNLU sahne TR-05 [şu an "TR-09" yerinde @3783,282; genişlik 194 px; taşıyıcı kameriye+bank; öğeler TR-06(duvar,58px), TR-05(bank,47px)]
+    - ortusme: tas-kameriye-2 donati  @3697,201 ile %74
+    - ortusme: tas-kameriye-2 donati  @3770,203 ile %100
+    - ortusme: tas-kameriye-2 yuva  @3760,144 ile %20
+    - yolsuz-ana-bina: semb-TR-06 en yakın yol/patika 144 px
+  SORUNLU sahne TR-01 [şu an {"yer": "TR-01", "dx": -100, "dy": 0} yerinde @221,795; genişlik 194 px; taşıyıcı kameriye+bank; öğeler TR-01(kameriye,29px), TR-02(kameriye,20px), TR-03(kameriye,24px), TR-10(bank,27px)]
+    - ortusme: tas-kameriye-2 donati  @166,722 ile %100
+    - ortusme: tas-kameriye-2 donati  @209,779 ile %78
+  SORUNLU sahne TR-04 [şu an {"yer": "TR-03", "dx": 190, "dy": 0} yerinde @511,699; genişlik 125 px; taşıyıcı kameriye; öğeler TR-08(kameriye,21px), TR-04(kameriye,23px), TR-09(duvar,27px), TR-07(kameriye,21px)]
+    - ortusme: tas-kameriye-2 donati  @471,702 ile %40
+  Boş eski yerler: TR-06@321,760; TR-02@250,713; TR-07@260,823; TR-10@379,835; TR-08@3651,259; TR-04@3716,256; TR-05@3825,824
+YE:
+  SORUNLU sahne YE-10 [şu an "YE-10" yerinde @2745,399; genişlik 166 px; taşıyıcı yok; öğeler YE-10(zemin,175px)]
+    - kesisen: semb-YE-10 yuva 10 (ye-3) ile görüntü %48
+    - ortusme: semb-YE-10 yapi yapi-YE-4 @2827,182 ile %16
+    - ortusme: semb-YE-10 yuva  @2637,240 ile %48
+  Boş eski yerler: YE-01@440,300; YE-05@6724,319

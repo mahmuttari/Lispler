@@ -297,57 +297,6 @@
   ],
   "ekle": [
     {
-      "tur": "obje3b",
-      "katalog": "semb-IR-01",
-      "x": 2618,
-      "y": 285,
-      "olcek": 1.27,
-      "tohum": 1
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-IR-10",
-      "x": 539,
-      "y": 250,
-      "olcek": 1.23,
-      "tohum": 2,
-      "ayna": true
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-IR-07",
-      "x": 731,
-      "y": 310,
-      "olcek": 1.28,
-      "tohum": 3
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-IR-02",
-      "x": 4758,
-      "y": 385,
-      "olcek": 1.11,
-      "tohum": 4,
-      "ayna": true
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-IR-04",
-      "x": 491,
-      "y": 691,
-      "olcek": 1.03,
-      "tohum": 5
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-IR-06",
-      "x": 5585,
-      "y": 320,
-      "olcek": 1.22,
-      "tohum": 7,
-      "ayna": true
-    },
-    {
       "tur": "bordur",
       "katalog": "bord-IR-01",
       "x": 633,
@@ -556,6 +505,111 @@
       "olcek": 1,
       "tohum": 30,
       "aci": 20
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-tezgah-1",
+      "x": 2618,
+      "y": 305,
+      "olcek": 1,
+      "tohum": 31,
+      "boy": 100
+    },
+    {
+      "tur": "obje3b",
+      "katalog": "semb-IR-01",
+      "x": 2618,
+      "y": 345,
+      "olcek": 1,
+      "tohum": 32,
+      "boy": 21,
+      "yuk": 39
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-kameriye-2",
+      "x": 731,
+      "y": 312,
+      "olcek": 1,
+      "tohum": 33,
+      "boy": 118
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-IR-10",
+      "x": 713,
+      "y": 362,
+      "olcek": 1,
+      "tohum": 34,
+      "boy": 21,
+      "yuk": 44
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-IR-07",
+      "x": 741,
+      "y": 361,
+      "olcek": 1,
+      "tohum": 35,
+      "boy": 23,
+      "yuk": 44
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-kameriye-2",
+      "x": 4758,
+      "y": 379,
+      "olcek": 1,
+      "tohum": 36,
+      "boy": 118
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-IR-02",
+      "x": 4718,
+      "y": 409,
+      "olcek": 1,
+      "tohum": 37,
+      "boy": 63,
+      "yuk": 15
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-kameriye-2",
+      "x": 491,
+      "y": 681,
+      "olcek": 1,
+      "tohum": 38,
+      "boy": 118
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-IR-04",
+      "x": 487,
+      "y": 730,
+      "olcek": 1,
+      "tohum": 39,
+      "boy": 23,
+      "yuk": 44
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-tezgah-1",
+      "x": 5585,
+      "y": 329,
+      "olcek": 1,
+      "tohum": 40,
+      "boy": 100
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-IR-06",
+      "x": 5585,
+      "y": 366,
+      "olcek": 1,
+      "tohum": 41,
+      "boy": 28,
+      "yuk": 39
     }
   ],
   "ayar": {},

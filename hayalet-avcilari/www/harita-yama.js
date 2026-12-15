@@ -386,11 +386,20 @@
 
   // BS2: yol bordürü (çarpışmasız, avcının altında çizilir), kültürel sembol ve döndürülebilir 3B obje (taban elipsi çarpışır,
   // y'ye göre sıralı). Hepsi game._bsOgeler'de; konum kutu merkezidir. Alanlar: gorsel, olcek (0.4–2.5), aci, ayna.
-  const BS_BOY = { bordur: [96, 40], sembol: [96, 96], obje3b: [110, 110] };
-  const BS_DESEN = { bordur: /^bord-[A-Z]{2}-[0-9]+$/, sembol: /^semb-[A-Z]{2}-[0-9]+$/, obje3b: /^(bord|semb)-[A-Z]{2}-[0-9]+$/ };
+  const BS_BOY = { bordur: [96, 40], sembol: [96, 96], obje3b: [110, 110], tasiyici: [110, 110] };
+  const BS_DESEN = { bordur: /^bord-[A-Z]{2}-[0-9]+$/, sembol: /^semb-[A-Z]{2}-[0-9]+$/, obje3b: /^(bord|semb)-[A-Z]{2}-[0-9]+$/, tasiyici: /^tas-(kameriye|tezgah|bank)-[0-9]+$/ };
+  // SYR1: sembollerin üstüne konduğu taşıyıcılar (kameriye + masa, pazar tezgâhı, bank; ChatGPT TS01) ve ön tanımlı boyları (px).
+  // Sembolün "boy" alanı ekrandaki yüksekliğidir (olcek yerine; gerçekçi ölçek), "yuk" alanı taşıyıcı yüzeyine yükseltisidir
+  // (çizim yukarı kayar; taban, sıralama ve çarpışma yerde kalır; yükseltilmiş sembolün kendi çarpışması yoktur).
+  const TAS_BOY = { kameriye: 118, tezgah: 100, bank: 46 };
+  const bsResimAd = (g) => (/^tas-bank-[0-9]+$/.test(g) ? 'donati-bank' : g);
+  function bsOran(g) {
+    const L = typeof GORSEL_LISTESI === 'object' && GORSEL_LISTESI ? GORSEL_LISTESI[bsResimAd(g)] : null;
+    return L && L[0] > 0 && L[1] > 0 ? L[0] / L[1] : 1;
+  }
   // taban elipsi (genişliğin %60'ı × yüksekliğin %20'si) yan yana disklerle; bordürde çarpışma yok
   function bsBicim(o) {
-    if (o.bs === 'bordur') return;
+    if (o.bs === 'bordur' || o.yuk > 0) return; // SYR1: taşıyıcı üstündeki sembolün çarpışmasını taşıyıcı verir
     const ew = o.w * 0.6, eh = Math.max(8, o.h * 0.2), r = eh / 2, n = Math.max(1, Math.ceil(ew / eh)), bicim = [];
     for (let i = 0; i < n; i++) bicim.push({ t: 'd', x: n > 1 ? r + i * (ew - eh) / (n - 1) : ew / 2, y: r, r });
     const w = { x: o.x - ew / 2, y: o.y + o.h / 2 - eh, w: ew, h: eh, donati: true, bs: true, aile: 'yama', derinlik: 0, tohum: 1, bicim, carpisma: bicim.map((q) => Object.assign({}, q)) };
@@ -405,16 +414,20 @@
       ver(o, x, y) { o.x = x; o.y = y; bsBicim(o); },
       yeni(k, s, tohum, ek) {
         if (!BS_DESEN[tur].test(k)) return null;
-        const o = { bs: tur, gorsel: k, x: 0, y: 0, w: 1, h: 1, olcek: 1, aci: 0, ayna: false };
-        TURLER[tur].guncelle(o, { olcek: s, aci: ek && ek.aci, ayna: !!(ek && ek.ayna) });
+        const o = { bs: tur, gorsel: k, x: 0, y: 0, w: 1, h: 1, olcek: 1, aci: 0, ayna: false, boy: 0, yuk: 0 };
+        if (tur === 'tasiyici') o.boy = TAS_BOY[k.split('-')[1]] || 100;
+        TURLER[tur].guncelle(o, { olcek: s, aci: ek && ek.aci, ayna: !!(ek && ek.ayna), boy: ek && ek.boy, yuk: ek && ek.yuk });
         return o;
       },
       guncelle(o, ek) {
         if (sayi(ek.olcek) && ek.olcek > 0) o.olcek = Math.max(0.4, Math.min(2.5, ek.olcek));
         if (adim && sayi(ek.aci)) o.aci = ((Math.round(ek.aci / adim) * adim) % 360 + 360) % 360;
         if (typeof ek.ayna === 'boolean') o.ayna = ek.ayna;
+        if (tur !== 'bordur' && sayi(ek.boy) && ek.boy > 0) o.boy = Math.max(12, Math.min(320, ek.boy)); // SYR1
+        if (tur !== 'bordur' && tur !== 'tasiyici' && sayi(ek.yuk)) o.yuk = Math.max(0, Math.min(200, ek.yuk));
         const b = BS_BOY[tur], dik = tur === 'bordur' && o.aci % 180 === 90; // BS5: yalnız tam dikte en/boy yer değiştirir
-        o.w = b[dik ? 1 : 0] * o.olcek; o.h = b[dik ? 0 : 1] * o.olcek;
+        if (o.boy > 0) { o.h = o.boy; o.w = o.boy * bsOran(o.gorsel); } // SYR1: gerçekçi boy (olcek kullanılmaz)
+        else { o.w = b[dik ? 1 : 0] * o.olcek; o.h = b[dik ? 0 : 1] * o.olcek; }
         bsBicim(o);
       },
       koy(o) { const G = oyun(); if (!Array.isArray(G._bsOgeler)) G._bsOgeler = []; G._bsOgeler.push(o); if (o._hw) G.walls.push(o._hw); },
@@ -424,6 +437,7 @@
   kayit(bsTur('bordur', 'Yol bordürü', 5)); // BS5: bordür 5° adımla serbest döner (yolu izler)
   kayit(bsTur('sembol', 'Kültürel sembol', 0));
   kayit(bsTur('obje3b', '3B obje', 15));
+  kayit(bsTur('tasiyici', 'Taşıyıcı (kameriye, tezgâh, bank)', 0)); // SYR1
 
   // Kilitli türler: listelenir, taşınamaz, silinemez
   kayit(kilitliTur('sinir', 'Dış sınır', () => { sinirIsaretle(); const G = oyun(); return G && Array.isArray(G.walls) ? G.walls.filter((o) => o && o._sinir) : []; }, DIK));
@@ -463,7 +477,7 @@
   kayit(kilitliTur('balik', 'Balık', oyunDizisi('baliklar'), NOKTA(30, 30)));
 
   // Çizim sırası (alttan üste): nesneler() bu sırayla, bul() tersinden arar
-  const SIRA = ['su', 'gecit', 'diken', 'lav', 'kopru', 'dogus', 'tak', 'arena', 'portal', 'yuva', 'sandik', 'cali', 'bordur', 'donati', 'canli', 'sembol', 'obje3b', 'ev', 'duvar', 'yapi', 'sinir', 'timsah', 'hayvan', 'balik'];
+  const SIRA = ['su', 'gecit', 'diken', 'lav', 'kopru', 'dogus', 'tak', 'arena', 'portal', 'yuva', 'sandik', 'cali', 'bordur', 'donati', 'canli', 'tasiyici', 'sembol', 'obje3b', 'ev', 'duvar', 'yapi', 'sinir', 'timsah', 'hayvan', 'balik'];
 
   function turBul(ad) { return typeof ad === 'string' && Object.prototype.hasOwnProperty.call(TURLER, ad) ? TURLER[ad] : null; }
   function hk(o, i) { return o && o._hk !== undefined ? o._hk : i; }
@@ -627,6 +641,8 @@
       const q = { tur: e.tur, katalog: e.katalog, x: e.x, y: e.y, olcek: sayi(e.olcek) && e.olcek > 0 ? e.olcek : 1, tohum };
       if (sayi(e.aci)) q.aci = ((Math.round(e.aci) % 360) + 360) % 360; // BS2
       if (e.ayna === true) q.ayna = true;
+      if (sayi(e.boy) && e.boy > 0) q.boy = e.boy; // SYR1
+      if (sayi(e.yuk) && e.yuk > 0) q.yuk = e.yuk;
       ekle.push(q);
     }
     let ayar = {};
@@ -813,6 +829,8 @@
     e.x = o.x; e.y = o.y; e.olcek = o.olcek;
     if (o.aci) e.aci = o.aci; else delete e.aci;
     if (o.ayna) e.ayna = true; else delete e.ayna;
+    if (o.bs !== 'bordur' && o.boy > 0) e.boy = Math.round(o.boy * 10) / 10; else delete e.boy; // SYR1
+    if (o.yuk > 0) e.yuk = Math.round(o.yuk * 10) / 10; else delete e.yuk;
   }
   function apiAyarla(tur, kimlik, ek) {
     if (!canliMi() || !ek) return false;
@@ -984,12 +1002,12 @@
   function bsOgeCiz(c, o) {
     let im = o.bs === 'obje3b' && window.Obje3D ? window.Obje3D.sprite(o.gorsel, o.aci || 0) : null;
     const uc = !!im;
-    if (!im) im = bsGorsel(o.gorsel); // model yüklenene kadar 2B resim
+    if (!im) im = bsGorsel(bsResimAd(o.gorsel)); // model yüklenene kadar 2B resim
     const iw = im && (im.naturalWidth || im.width), ih = im && (im.naturalHeight || im.height);
     if (!iw || !ih) return false;
     const don = o.bs === 'bordur' ? o.aci || 0 : 0, dik = don % 180 === 90; // BS5
     const bw = dik ? o.h : o.w, bh = dik ? o.w : o.h, s = Math.min(bw / iw, bh / ih), dw = iw * s, dh = ih * s;
-    c.translate(o.x, o.y);
+    c.translate(o.x, o.y - (o.yuk > 0 ? o.yuk : 0)); // SYR1: taşıyıcı yüzeyine yükselti
     if (don) c.rotate(don * Math.PI / 180);
     if (o.ayna) c.scale(-1, 1);
     c.drawImage(im, -dw / 2, o.bs === 'bordur' ? -dh / 2 : bh / 2 - dh, dw, dh);
@@ -1015,13 +1033,13 @@
     const cam = G.camera, W = G.W || (G.canvas ? G.canvas.width : 0) || innerWidth, H = G.H || (G.canvas ? G.canvas.height : 0) || innerHeight;
     const pay = 200, x0 = cam.x - pay, y0 = cam.y - pay, x1 = cam.x + W + pay, y1 = cam.y + H + pay;
     const sira = L.filter((o) => o.x + o.w / 2 > x0 && o.x - o.w / 2 < x1 && o.y + o.h / 2 > y0 && o.y - o.h / 2 < y1)
-      .sort((a, b) => (a.bs === 'bordur' ? 0 : 1) - (b.bs === 'bordur' ? 0 : 1) || (a.y + a.h / 2) - (b.y + b.h / 2));
+      .sort((a, b) => (a.bs === 'bordur' ? 0 : 1) - (b.bs === 'bordur' ? 0 : 1) || (a.y + a.h / 2) - (b.y + b.h / 2) || (a.yuk || 0) - (b.yuk || 0));
     const Z = window.ZEM3A;
     for (const o of sira) {
       const on = bsOnde(o);
       if ((kip === 'on') !== on) continue;
       c.save();
-      if (on && Z && typeof Z.alfa === 'function') { const a = Z.alfa(o, o.x - o.w / 2, o.y - o.h / 2, o.w, o.h); if (a !== 1) c.globalAlpha *= a; }
+      if (on && Z && typeof Z.alfa === 'function') { const yk = o.yuk > 0 ? o.yuk : 0, a = Z.alfa(o, o.x - o.w / 2, o.y - o.h / 2 - yk, o.w, o.h); if (a !== 1) c.globalAlpha *= a; }
       else o._solma = 1;
       try { if (bsOgeCiz(c, o)) api.bsCizilen++; } finally { c.restore(); }
     }

@@ -253,49 +253,6 @@
   ],
   "ekle": [
     {
-      "tur": "obje3b",
-      "katalog": "semb-MA-01",
-      "x": 2200,
-      "y": 390,
-      "olcek": 1.15,
-      "tohum": 1,
-      "aci": 75
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-MA-09",
-      "x": 6885,
-      "y": 488,
-      "olcek": 1.03,
-      "tohum": 3,
-      "ayna": true
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-MA-04",
-      "x": 3910,
-      "y": 328,
-      "olcek": 1.27,
-      "tohum": 4
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-MA-08",
-      "x": 640,
-      "y": 385,
-      "olcek": 1.16,
-      "tohum": 5,
-      "ayna": true
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-MA-10",
-      "x": 513,
-      "y": 223,
-      "olcek": 1.21,
-      "tohum": 6
-    },
-    {
       "tur": "bordur",
       "katalog": "bord-MA-01",
       "x": 595,
@@ -425,6 +382,82 @@
       "y": 530,
       "olcek": 1,
       "tohum": 21
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-kameriye-2",
+      "x": 513,
+      "y": 222,
+      "olcek": 1,
+      "tohum": 22,
+      "boy": 118
+    },
+    {
+      "tur": "obje3b",
+      "katalog": "semb-MA-01",
+      "x": 509,
+      "y": 270,
+      "olcek": 1,
+      "tohum": 23,
+      "boy": 25,
+      "yuk": 44
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-tezgah-1",
+      "x": 6885,
+      "y": 487,
+      "olcek": 1,
+      "tohum": 24,
+      "boy": 100
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MA-09",
+      "x": 6885,
+      "y": 528,
+      "olcek": 1,
+      "tohum": 25,
+      "boy": 21,
+      "yuk": 39
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MA-04",
+      "x": 3906,
+      "y": 376,
+      "olcek": 1,
+      "tohum": 26,
+      "boy": 26
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-kameriye-2",
+      "x": 640,
+      "y": 382,
+      "olcek": 1,
+      "tohum": 27,
+      "boy": 118
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MA-10",
+      "x": 636,
+      "y": 432,
+      "olcek": 1,
+      "tohum": 28,
+      "boy": 20,
+      "yuk": 44
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MA-08",
+      "x": 600,
+      "y": 413,
+      "olcek": 1,
+      "tohum": 29,
+      "boy": 59,
+      "yuk": 19
     }
   ],
   "ayar": {},

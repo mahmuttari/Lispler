@@ -237,58 +237,6 @@
   ],
   "ekle": [
     {
-      "tur": "obje3b",
-      "katalog": "semb-UG-01",
-      "x": 3870,
-      "y": 320,
-      "olcek": 1.04,
-      "tohum": 1,
-      "aci": 270
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-UG-08",
-      "x": 5630,
-      "y": 320,
-      "olcek": 1.23,
-      "tohum": 3,
-      "ayna": true
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-UG-03",
-      "x": 537,
-      "y": 320,
-      "olcek": 1.05,
-      "tohum": 4
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-UG-06",
-      "x": 790,
-      "y": 345,
-      "olcek": 1.02,
-      "tohum": 5,
-      "ayna": true
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-UG-07",
-      "x": 656,
-      "y": 274,
-      "olcek": 1.24,
-      "tohum": 6
-    },
-    {
-      "tur": "sembol",
-      "katalog": "semb-UG-09",
-      "x": 2903,
-      "y": 305,
-      "olcek": 1.24,
-      "tohum": 7,
-      "ayna": true
-    },
-    {
       "tur": "bordur",
       "katalog": "bord-UG-01",
       "x": 466,
@@ -514,6 +462,92 @@
       "y": 402,
       "olcek": 1,
       "tohum": 35
+    },
+    {
+      "tur": "obje3b",
+      "katalog": "semb-UG-01",
+      "x": 3866,
+      "y": 359,
+      "olcek": 1,
+      "tohum": 36,
+      "boy": 36
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-tezgah-3",
+      "x": 5630,
+      "y": 329,
+      "olcek": 1,
+      "tohum": 37,
+      "boy": 100
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-UG-08",
+      "x": 5630,
+      "y": 363,
+      "olcek": 1,
+      "tohum": 38,
+      "boy": 35,
+      "yuk": 39
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-tezgah-3",
+      "x": 656,
+      "y": 284,
+      "olcek": 1,
+      "tohum": 39,
+      "boy": 100
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-UG-03",
+      "x": 627,
+      "y": 321,
+      "olcek": 1,
+      "tohum": 40,
+      "boy": 27,
+      "yuk": 39
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-UG-06",
+      "x": 656,
+      "y": 321,
+      "olcek": 1,
+      "tohum": 41,
+      "boy": 28,
+      "yuk": 39
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-UG-07",
+      "x": 685,
+      "y": 323,
+      "olcek": 1,
+      "tohum": 42,
+      "boy": 24,
+      "yuk": 39
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-kameriye-3",
+      "x": 2903,
+      "y": 306,
+      "olcek": 1,
+      "tohum": 43,
+      "boy": 118
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-UG-09",
+      "x": 2861,
+      "y": 342,
+      "olcek": 1,
+      "tohum": 44,
+      "boy": 50,
+      "yuk": 28
     }
   ],
   "ayar": {},

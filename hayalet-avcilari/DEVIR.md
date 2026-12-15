@@ -1,5 +1,21 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 15 Aralık 2026 (yerel, 1. bilgisayar) — BSK1 avcı çevresindeki dikdörtgen, ESK1 eski görsel yedeği, SYR1 sembol sahneleri (yerel commit, push YOK)
+
+- BSK1 (`0d757ae1`): `harita-yama.js` sembol/3B obje avcının çevresinden dikdörtgen kırpıyordu; artık `bsKatmanCiz(c,'arka'|'on')`
+  ile avcıyla aynı derinlik sırasında çizilir, önde kalan `ZEM3A.alfa` ile solar. Denetim betiği `test/bsk1-gorsel.mjs`.
+- ESK1 (`0d757ae1`): Celsus gibi yapı resmi yüklenemezse eski kod çizimi çıkıyordu ve resim bir daha istenmiyordu; `gorsel.js`
+  3 kez yeniden ister, `engeller.js` beklerken yalnız gölge çizer. Bütün YAPILAR / `ulke-XX-1/2` resimleri listede var (eksik 0).
+- SYR1: semboller gerçekçi boyda ve bağlamında. ChatGPT (Codex) 51 ülkenin 360 sembolü için sahne yazdı (`gorsel/sembol-yer/
+  yanit-1.txt`: taşıyıcı kameriye/tezgah/bank, öğe "uzerinde" kameriye|tezgah|bank|duvar|zemin, "boy" px) ve taşıyıcıları çizdi
+  (TS01 → `araclar/tasiyici_kes.py` → `tas-kameriye-1..3`, `tas-tezgah-1..3`; bank = `donati-bank`). Yeni BS türü `tasiyici`;
+  sembolde `boy` (ekran yüksekliği) ve `yuk` (taşıyıcı yüzeyine yükselti; çarpışma taşıyıcıdan) alanları.
+  Uygulama `araclar/sembol_sahne.mjs --ulke hepsi [--yaz] [--yakin] [--alan]`; çakışan sahnelerin yeri 5 ChatGPT turunda düzeltildi
+  (`yer-duzelt.json`; son turlar yakın plan resimden, geçit bandı kırmızı). Denetim: harita_gpt `denetle` + taşıyıcı + geçit bandı
+  ±50 px + %12 görüntü örtüşmesi; KE-09, SA-10, TR-05'te kalan küçük örtüşmeler görüntüde sorunsuz (ChatGPT "kalsın").
+  DİKKAT: araç eski sembol konumlarını haritadan okur; yeniden çalıştırmadan önce `www/harita-yama/tur-*.json` SYR1 öncesine
+  (git) döndürülmeli. Sınamalar bs1 19, bs2 22, hb4 15, tak1 15 geçti. Web yayını kullanıcının onayında.
+
 ## 13 Aralık 2026 sabah (yerel, 1. bilgisayar) — 3.31.0 (80) web + Play'de; BS5 Türkiye haritası ChatGPT düzeni + geçişli bordür kiti, ARS2 üç evreli araç sesi (3 YEREL commit, push YOK)
 
 Kurallar (değişmedi): Türkçe; "devam eden işi bozma"; "asla limit harcama, bütün işleri API'ye yaptır" (kod Claude API

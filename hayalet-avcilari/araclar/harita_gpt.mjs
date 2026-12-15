@@ -342,7 +342,7 @@ function duzenUygula(a) {
 // bordur-yolda) + HB5: yolsuz-ana-bina. Kod oradan kopyalandı (o dosya içe alınınca ana() çalışır; dokunulmadı).
 function denetle(a) {
   const SABIT = ['su', 'gecit', 'kopru', 'sinir', 'dogus', 'tak', 'arena', 'portal', 'timsah', 'balik'];
-  const KATI = ['duvar', 'yapi', 'yuva', 'donati', 'canli', 'sandik', 'ev', 'sembol', 'obje3b', 'cali'];
+  const KATI = ['duvar', 'yapi', 'yuva', 'donati', 'canli', 'sandik', 'ev', 'sembol', 'obje3b', 'tasiyici', 'cali']; // SYR1: taşıyıcı
   const DEGERLI = ['yuva', 'ev', 'sandik'];
   const ANA_BINA = ['sembol', 'obje3b', 'yapi'];
   const KURALLAR = ['yolda', 'suda', 'ust-uste', 'kesisen', 'sinir-disi', 'bordur-yolda', 'yolsuz-ana-bina'];
@@ -407,7 +407,7 @@ function denetle(a) {
     const s = sular.find((k) => icinde(k, n.t.cx, n.t.cy));
     if (s) bulgu('suda', n, s.tur + ' ' + s.kimlik + ' içinde');
   }
-  const SUS = ['donati', 'sembol', 'obje3b'];
+  const SUS = ['donati', 'sembol', 'obje3b', 'tasiyici']; // SYR1
   const cift = katilar.filter((n) => n.tur !== 'cali');
   // bulgu küçük olana yazılır; küçük olan yuva/ev/sandik ise ve diğeri değilse diğerine
   const sirala = (p, q, ap, aq) => {
@@ -671,4 +671,7 @@ async function ana() {
   process.exitCode = hata ? 1 : 0;
 }
 
-ana().catch((e) => { console.error(e); process.exitCode = 1; });
+// SYR1: başka araç (sembol_sahne.mjs) içe alınca ana() çalışmaz; ortak parçalar dışa verilir
+const anaModul = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (anaModul) ana().catch((e) => { console.error(e); process.exitCode = 1; });
+export { sunucuAc, sayfaAc, haritaAc, mevcutAc, haritaResmi, denetle, karsilastirmaYaz, listeOku, listeYaz, jsonYaz };

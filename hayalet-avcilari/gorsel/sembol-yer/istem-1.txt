@@ -1,0 +1,80 @@
+Bir çocuk oyunu (2B, 22° eğik kameradan tepeden bakış, sevimli resimli stil) için düzenleme görevi. Yalnız JSON yaz, başka metin yazma.
+
+Durum: Her ülkenin haritasına o ülkenin kültürel sembolleri (tabak, akordeon, sepet, sandık...) tek başına, çok büyük
+(avcı karakteri boyunda ve daha büyük) ve anlamsızca yere konmuş. Kullanıcı istiyor:
+1) Gerçekçi ölçek: avcı (çocuk boylu karakter) 80 px boyunda. 1 m ≈ 46 px. Gerçek boyu küçük nesneler okunabilir kalsın diye
+   en az 20 px olsun; ama gerçek orana yakın kalsın (tabak ≈ 20-24 px, akordeon ≈ 26-30 px, büyük sandık ≈ 40-50 px,
+   elma kasası ≈ 28 px). Avcıdan büyük olan tek şey gerçekten büyük nesneler (heykel, tekne, totem...) olabilir.
+2) Bağlam: nesne gerçek hayatta nerede durursa oraya konsun. Kullanılabilir taşıyıcılar:
+   - "kameriye": ahşap sokak kameriyesi, altında masa; masa üstü yüzeyi zeminden 34 px yukarıda; üstüne en çok 3 küçük nesne.
+     (tabak, demlik, bardak, yiyecek, kurabiye, simit, küçük süs eşyası için)
+   - "tezgah": tenteli pazar tezgâhı; yüzey 36 px yukarıda; en çok 3 nesne (satılan ürünler: meyve, mantar sepeti, kehribar,
+     kumaş, baharat, el sanatı ürünleri)
+   - "bank": tahta bank; oturak 20 px yukarıda; en çok 2 nesne (çalgılar: akordeon, gitar, bağlama; çanta, şapka, kitap)
+   - "duvar": kameriyenin direğine/çatısına asılı (kâğıt oyması, kilim, fener, çan, rüzgâr çanı); kameriye ile aynı sahnede olmalı
+   - "zemin": yere konur (sandık, kasa, fıçı, büyük vazo/küp, heykel, araba, tekne, totem, büyük sepet)
+3) Sahne bütünlüğü: aynı ülkede birbirine 400 px'ten yakın nesneler tek sahnede toplanabilir (ör. akordeon bankta, yanında
+   kehribar tezgâhta değil, ikisi aynı yerde ise ikisi aynı sahnenin parçası: bank + tezgah ayrı taşıyıcı olabilir, ama aynı
+   sahnede komşu dururlar). Uzaktakiler kendi sahnelerini kurar. Bir sahnede en çok 2 taşıyıcı olur. Bir nesnenin yeri yalnız
+   bir sahnedir. "zemin" nesne bir sahneye eklenebilir (taşıyıcının yanında yerde durur) ya da tek başına kalabilir.
+
+Girdi: her ülke için yerleştirilmiş semboller: kimlik=ad@x,y (dünya koordinatı px).
+Çıktı biçimi (tam olarak bu JSON):
+{"ulkeler":{"PL":[{"yer":"<o sahnenin konumunu verecek sembol kimliği>","tasiyicilar":["bank"],"ogeler":[{"k":"PL-07","boy":28,"uzerinde":"bank"}]}]}}
+- "uzerinde": "kameriye" | "tezgah" | "bank" | "duvar" | "zemin". kameriye/tezgah/bank yazılan nesnenin taşıyıcısı o sahnenin
+  "tasiyicilar" listesinde olmalı. "duvar" ise sahnede "kameriye" olmalı.
+- "boy": nesnenin ekrandaki yüksekliği (px), gerçekçi ölçek kuralına göre.
+- Bütün sembolleri (her kimliği tam bir kez) kullan. Kimlikleri değiştirme. 51 ülkenin hepsini yaz.
+
+Semboller:
+AF: AF-01=İstalif testisi@6480,276; AF-07=Uçurtma@3685,488; AF-09=Pakol şapka@5810,640; AF-05=Nan ekmeği@578,717; AF-04=Kabili pilav tabağı@1990,307; AF-06=Lacivert taşı@650,351; AF-08=Kuru kayısı kasesi@2850,350; AF-02=Rebab@4620,735
+AO: AO-01=Muamba tenceresi@6448,782; AO-07=Pano kumaşı@526,288; AO-06=Baobab ağacı@5600,330; AO-02=Marimba@650,330; AO-09=Telden oyuncak araba@557,760; AO-10=Palmiye yelpaze@3060,475; AO-08=Sisal sepet@2630,510
+AR: AR-01=Mate kabağı@6731,319; AR-02=Empanada tabağı@395,300; AR-04=Asado ızgarası@6968,455; AR-08=Fileteado süs panosu@4530,460; AR-10=Chimichurri kasesi@2910,400; AR-06=Alfajor kutusu@537,281
+BD: BD-01=Toprak çömlek@5930,365; BD-08=Şapla nilüferi@6876,317; BD-04=Ektara@520,300; BD-10=Rikşa sanatı panosu@3565,244; BD-02=Jüt çanta@546,757; BD-06=Mişti doi kabı@3770,342; BD-09=Pitha keki@2610,330
+BR: BR-01=Futbol topu@5518,215; BR-03=Pandeiro@3535,400; BR-08=Peynirli ekmek sepeti@593,300; BR-07=Brigadeiro tepsisi@5963,305; BR-09=Hamak@1989,270; BR-02=Açaí kasesi@395,290; BR-06=Parmak arası terlik@1180,300; BR-04=Feijoada tenceresi@3110,415
+CA: CA-01=Akçaağaç şurubu sürahisi@6456,240; CA-07=Kütük kulübe@5900,420; CA-02=Kano@1044,305; CA-05=Ponponlu bere@330,365; CA-06=Kar ayakkabısı@4920,315; CA-10=İnukşuk taş yığını@546,287; CA-08=Kırmızı akçaağaç yaprakları@2790,380
+CD: CD-01=Likembe@2780,332; CD-02=Kuba kumaşı@587,296; CD-03=Pondu tenceresi@5835,363; CD-10=Hurma yağı kavanozu@900,407; CD-06=Muz salkımı@512,757; CD-09=Rumba gitarı@2630,264
+CI: CI-01=Cembe davulu@3708,343; CI-02=Kakao meyvesi sepeti@557,732; CI-10=Senufo taburesi@5850,650; CI-06=Rafya yelpaze@511,236; CI-05=Korhogo kumaşı@2180,370; CI-07=Ananas@640,360
+CN: CN-01=Yixing demliği@552,253; CN-07=Mavi beyaz porselen vazo@1610,325; CN-09=Abaküs@555,776; CN-06=Erişte kasesi@3791,420; CN-02=Kırmızı fener@5500,512; CN-08=Kırmızı Çin düğümü@3157,360; CN-03=Buharlıkta mantı@6747,312; CN-04=İpek yelpaze@2618,535
+CO: CO-01=Çiva otobüsü oyuncağı@2114,345; CO-10=Tropik meyve sepeti@6924,464; CO-08=Tiple gitarı@4501,460; CO-07=Balmumu palmiyesi@545,250; CO-02=Vueltiao şapkası@1651,250; CO-05=Kolombiya kahvesi fincanı@3633,530; CO-06=Zümrüt@3133,520; CO-03=Vayuu çantası@6720,320
+DE: DE-01=Guguklu saat@5101,320; DE-07=Fachwerk ev maketi@549,773; DE-09=Okul külahı@6045,455; DE-04=Tahta oyuncak tren@6765,308; DE-02=Bretzel@4085,316; DE-03=Kara Orman pastası@1210,480; DE-08=Kapaklı taş sürahi@506,225; DE-05=Sosis tabağı@2010,655
+DZ: DZ-01=Kuskus tenceresi@2618,312; DZ-10=Hurma lifi sepet@6800,301; DZ-03=Kabil testisi@5630,339; DZ-05=Mandol@4895,350; DZ-02=Kesra ekmeği@494,230; DZ-06=Hurma fidanı@665,366; DZ-04=Kabil gümüş broşu@501,774
+EG: EG-01=Piramit maketi@563,741; EG-10=Bakır tepsi@532,225; EG-07=Darbuka@6933,501; EG-04=Felucca yelkenlisi@4870,393; EG-02=Papirüs resmi@635,310; EG-03=Koşari kasesi@2900,400
+ES: ES-07=Botijo testisi@4600,658; ES-09=Portakal kasası@467,680; ES-02=Yelpaze@1090,349; ES-06=Churros kabı@501,242; ES-03=İspanyol gitarı@3575,280; ES-08=Zeytin ağacı saksısı@6692,316; ES-04=Kastanyet@2055,310; ES-10=La Mancha yel değirmeni@6987,553
+ET: ET-01=Cebena kahve demliği@690,367; ET-09=Kahve kavurma tavası@6460,787; ET-03=İnjera tabağı@5980,355; ET-05=Kahve fincanı tepsisi@4829,305; ET-10=Berbere baharatı@3180,145; ET-02=Mesob sepeti@510,765; ET-07=Masenko@514,263; ET-04=Krar@2595,484
+FR: FR-10=Bakır tencere@3740,335; FR-06=Lavanta demeti@320,240; FR-01=Eyfel Kulesi maketi@6810,309; FR-03=Kruvasan tabağı@5655,405; FR-07=Makaron kutusu@970,350; FR-08=Kafe masası@516,252
+GB: GB-01=Kırmızı telefon kulübesi@1978,479; GB-07=Çift katlı otobüs oyuncağı@5810,356; GB-03=Çaydanlık ve fincan@740,320; GB-05=Şemsiye@3590,449; GB-04=Fish and chips külahı@573,299; GB-08=Melon şapka@1585,250
+GH: GH-01=Aşanti taburesi@3070,274; GH-09=Oware oyunu@969,440; GH-10=Kızarmış muz külahı@610,220; GH-05=Kakao meyveleri@4885,390; GH-04=Konuşan davul@5816,481; GH-06=Adinkra mührü@2680,270; GH-08=Boncuk bilezik@491,751
+ID: ID-01=Kendang davulu@300,340; ID-08=Camu bitki şişeleri@4896,420; ID-06=Becak oyuncağı@499,252; ID-07=Rattan sandalye@1190,480; ID-10=Tongkonan evi@5768,340; ID-02=Batik kumaş@2885,595; ID-04=Nasi goreng@3620,475
+IN: IN-01=Tabla@467,218; IN-09=Cutti ayakkabı@5828,370; IN-05=Patang uçurtma@2200,430; IN-03=Çay ocağı@620,370; IN-07=Thali tabağı@521,778; IN-04=Baharat kutusu@4910,410
+IQ: IQ-01=Mudhif kamış evi@5488,465; IQ-03=Irak udu@1040,378; IQ-09=Meşhuf kayığı@6469,263; IQ-08=Kil küp@1825,365; IQ-02=Kliça kurabiyesi@525,744; IQ-10=İncir kasesi@1920,680; IQ-05=Samun ekmeği@586,313; IQ-07=Mavi çini pano@4800,355
+IR: IR-01=Hatemkâri kutu@2618,285; IR-10=Gez helvası kutusu@539,250; IR-07=Mineli tabak@731,310; IR-02=İran halısı@4758,385; IR-04=Tahdig pilavı@491,691; IR-06=Kalemkâr kumaş@5585,320
+IT: IT-01=Moka demliği@4960,270; IT-07=Zeytinyağı şişesi@650,344; IT-08=Limon ağacı saksısı@2135,320; IT-05=Gondol maketi@533,236; IT-09=Skuter oyuncağı@550,690; IT-10=Murano cam vazo@6798,486
+JP: JP-01=Tetsubin demliği@1980,375; JP-05=Bonsai@350,340; JP-02=Suşi tabağı@532,232; JP-09=Ramen kasesi@4750,370; JP-06=Şamisen@5802,467; JP-07=Kendama@900,365
+KE: KE-01=Sabuntaşı kâse@6953,323; KE-06=Sukuma tabağı@5660,420; KE-07=Çay yaprağı sepeti@920,340; KE-09=Akasya ağacı@498,235; KE-05=Nyama choma ızgarası@2140,245; KE-10=Mandazi tabağı@3545,440
+KR: KR-01=Onggi küpü@2995,444; KR-02=Kimçi kasesi@3620,442; KR-04=Gayageum@504,227; KR-06=Yut oyunu@1730,340; KR-08=Seladon vazo@2090,250; KR-07=Hanok maketi@5829,688; KR-10=Tteok pirinç keki@4640,685; KR-03=Bibimbap kasesi@570,350
+MA: MA-01=Tajin@2200,390; MA-09=Boyalı seramik kâse@6885,488; MA-04=Deri puf@3910,328; MA-08=Berberi halısı@640,385; MA-10=Hurma kasesi@513,223
+MG: MG-01=Valiha@3160,500; MG-06=Antaimoro kâğıdı@3870,335; MG-04=Lamba şalı@2618,545; MG-08=Değerli taş yığını@4000,345; MG-10=Gül ağacı kutu@6775,319; MG-02=Vanilya çubukları@495,302; MG-07=Yolcu palmiyesi@6040,340; MG-05=Laokalı pilav kasesi@644,310
+MM: MM-01=Lake kutu@4720,325; MM-07=Lahpet salatası@537,231; MM-03=Longyi kumaşı@2980,310; MM-06=Kâğıt şemsiye@490,774; MM-05=Saung arpı@4995,390; MM-10=Yeşim taşı@1100,390; MM-02=Tanaka odunu@5880,425
+MX: MX-01=Molcajete havanı@1950,345; MX-09=Sarape battaniye@4910,380; MX-05=Marakas@527,230; MX-06=Talavera vazo@740,365; MX-04=Taco tabağı@545,688; MX-03=Pinyata@5700,392
+MY: MY-01=Rantang sefertası@5990,252; MY-04=Nasi lemak paketi@562,304; MY-02=Vau uçurtma@1143,435; MY-06=Gasing topacı@4500,265; MY-08=Kompang def@2764,325; MY-10=Durian@505,752; MY-03=Songket kumaşı@3831,442
+MZ: MZ-01=Piri piri kavanozu@1047,689; MZ-06=Hindistan cevizi@3913,315; MZ-08=Hasır şapka@1600,480; MZ-07=Dau yelkenlisi@2800,315; MZ-02=Kapulana kumaşı@6795,524; MZ-09=Matapa tenceresi@514,249; MZ-04=Makonde abanoz kâse@4781,450
+NG: NG-01=Toprak su küpü@3808,520; NG-10=Yer fıstığı piramidi@2600,500; NG-08=Mercan boncuk kolye@5835,370; NG-07=Agbada kaftanı@1116,315; NG-05=Döğme yam kasesi@675,703; NG-02=Adire kumaşı@2215,485; NG-09=Çinçin kavanozu@660,375
+PE: PE-01=Chulucanas çömleği@440,320; PE-03=Çarango@5020,365; PE-02=Çullo bere@595,290; PE-06=Patates sepeti@2160,340; PE-08=Totora kamış kayığı@6810,518; PE-04=Ceviche kasesi@875,405
+PH: PH-01=Cipni oyuncağı@3890,420; PH-05=Adobo tenceresi@2979,387; PH-02=Kapiz pencere@5660,390; PH-06=Sungka oyunu@6470,690; PH-09=Banduria@625,300; PH-03=Banig hasırı@5525,285; PH-08=Salakot şapka@495,234; PH-10=Kalamansi kasesi@518,761
+PK: PK-01=Süslü çaydanlık@6448,274; PK-08=Süslü kamyon oyuncağı@2050,365; PK-09=Rilli yorganı@5800,610; PK-07=Kulhar çay bardağı@1620,245; PK-02=Multan mavi vazosu@3900,340; PK-05=Biryani tenceresi@875,390; PK-06=Celebi tatlısı@497,290
+PL: PL-01=Bolesławiec demliği@3890,670; PL-07=Akordeon@610,365; PL-08=Elma kasası@5680,435; PL-09=Mantar sepeti@4820,460; PL-04=Kehribar taşı@598,219; PL-10=Toruń zencefilli kurabiyesi@2180,320; PL-03=Wycinanki kâğıt oyması@6476,208; PL-06=Zakopane sandığı@547,717
+PS: PS-01=El Halil cam vazo@425,220; PS-09=Boyalı seramik tabak@4620,565; PS-04=Tatriz minderi@602,277; PS-02=Zeytinyağı küpü@3055,358; PS-03=Zahter kasesi@925,363; PS-05=Maklube tenceresi@5736,468
+RU: RU-01=Gjel çaydanlığı@700,680; RU-05=Blini@944,674; RU-03=Hohloma kasesi@4622,395; RU-02=Balalayka@6812,688; RU-06=Valenki keçe çizme@525,227; RU-09=Pavlovo Posad şalı@2929,300; RU-08=Huş kabuğu kutu@1905,457; RU-07=Uşanka şapka@6904,490
+SA: SA-01=Dallah@6460,215; SA-05=Sadu minderi@5530,770; SA-06=Hurma yaprağı sepet@549,255; SA-02=Fincan seti@585,700; SA-10=Hurma ağacı@725,365; SA-04=Kabsa tabağı@3800,394; SA-03=Hurma tabağı@6980,485; SA-08=Çöl çadırı@2865,405
+SD: SD-01=Cabana kahve demliği@2900,420; SD-04=Kisra ekmeği@572,679; SD-09=Tanbur lir@700,580; SD-05=Karkade sürahisi@6046,726; SD-10=Zir su küpü@5094,243; SD-07=Angarib yatağı@4900,434; SD-03=Ful kasesi@531,214; SD-06=Arap zamkı@5809,607
+TH: TH-01=Tuk tuk oyuncağı@5700,587; TH-05=Ranat ksilofon@4795,250; TH-10=Üçgen yastık@4870,351; TH-02=Pad thai tabağı@2881,425; TH-04=Bo Sang şemsiyesi@470,260; TH-09=Orkide saksısı@620,355
+TR: TR-06=Kilim@321,760; TR-01=Semaver@321,760; TR-02=İnce belli çay bardağı@250,713; TR-02=İnce belli çay bardağı@393,714; TR-03=Simit tepsisi@321,679; TR-07=Cezve@260,823; TR-10=Tavla@379,835; TR-08=Lokum kutusu@3651,259; TR-04=İznik tabağı@3716,256; TR-09=Mozaik lamba@3783,256; TR-06=Kilim@3864,228; TR-07=Cezve@3876,292; TR-06=Kilim@3825,732; TR-05=Bağlama@3825,824
+TZ: TZ-01=Zanzibar kapısı maketi@5495,252; TZ-10=Abanoz baston@5835,365; TZ-08=Tanzanit taşı@515,240; TZ-03=Kanga kumaşı@2860,465; TZ-09=Çapati yığını@805,320; TZ-04=Baharat sepetleri@557,748; TZ-02=Tinga tinga tablosu@3950,410
+UA: UA-01=Toprak testi@3717,365; UA-02=İşlemeli havlu@588,296; UA-05=Varenik kasesi@730,363; UA-08=Söğüt sepet@463,777; UA-10=Buğday demeti@3840,316; UA-06=Korovay ekmeği@6797,515
+UG: UG-01=Engoma davulu@3870,320; UG-08=Gomesi elbisesi@5630,320; UG-03=Ağaç kabuğu kumaşı@537,320; UG-06=Kapaklı örgü sepet@790,345; UG-07=Kahve dalı@656,274; UG-09=Papirüs hasır@2903,305
+US: US-01=Jukebox@2585,350; US-02=Sosisli sandviç@1660,350; US-07=Sarı taksi oyuncağı@523,782; US-03=Beyzbol eldiveni@6860,540; US-08=Banjo@5055,355
+UZ: UZ-01=Pilav kazanı@1950,375; UZ-10=Oymalı ahşap sütun@870,337; UZ-02=Suzani işlemesi@2704,550; UZ-03=Non ekmeği@4849,458; UZ-08=Kavun@513,229; UZ-05=Doppi takke@6448,314; UZ-06=Atlas ipek kumaş@4633,295; UZ-04=Rişton seramik kâse@5800,678
+VN: VN-01=Fin kahve süzgeci@4000,326; VN-06=Ao dai@531,734; VN-07=Hoi An feneri@2790,393; VN-09=Banh chung keki@6879,683; VN-08=Sepet kayık@4925,375; VN-05=Dan bau@690,340; VN-03=Pho kasesi@5614,360; VN-02=Non la şapka@533,275
+YE: YE-01=Sana kule evi maketi@440,300; YE-07=Kanbus udu@598,276; YE-03=Sidr balı kavanozu@5744,350; YE-10=Ejder kanı ağacı@2745,340; YE-08=Tihame hasır şapkası@800,365; YE-05=Selta taş çömleği@6724,319; YE-02=Muha kahvesi çuvalı@4547,360
+ZA: ZA-01=Potjie tenceresi@6884,476; ZA-06=Braai mangalı@6685,321; ZA-03=Vuvuzela@660,315; ZA-05=Rooibos çaydanlığı@2560,375; ZA-04=Ndebele boncuk kolye@4600,350; ZA-07=Biltong tahtası@850,355; ZA-08=Zulu sepeti@499,260

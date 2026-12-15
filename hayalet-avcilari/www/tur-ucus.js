@@ -27,6 +27,22 @@ const ULKE_KONUM = {
 const TUR_BAYRAK_DIP = [0.23, 0.95], TUR_BAYRAK_BOY = 34, TUR_UCAK_BOY = 44;
 const TUR_DENIZ = "#17506e"; // haritanın dışı (görüş alanı harita kenarını aşarsa)
 
+// UCS2: geçiş resimleri genel resim kuyruğunu (açılışta ~1.100 resim) beklemesin: betik yüklenince ayrıca, öncelikli istenir.
+// Telefonda kuyruk ilk ülkenin sonuna kadar bitmeyebiliyordu; o zaman eski perde açılıyordu.
+const _turOnYuklu = {};
+for (const k of ["tur-dunya", "tur-bayrak", "tur-ucak-ust"]) {
+  const im = new Image();
+  if ("fetchPriority" in im) im.fetchPriority = "high";
+  im.decoding = "async";
+  im.src = `gorsel/${k}.webp`;
+  _turOnYuklu[k] = im;
+}
+function turResim(k) {
+  const g = typeof gorsel === "function" ? gorsel(k) : null;
+  if (g) return g;
+  const im = _turOnYuklu[k];
+  return im && im.complete && im.naturalWidth > 0 ? im : null;
+}
 const _r = Math.PI / 180;
 function _birim(kod) {
   const k = ULKE_KONUM[kod]; if (!k) return null;
@@ -66,7 +82,7 @@ function turKonumXY(kod, W, H) {
 }
 // Harita ve uçak resmi hazır ve iki ülkenin konumu biliniyorsa true (yoksa eski perde)
 function turUcusHazir(onceki, sonraki) {
-  return !!(onceki && sonraki && ULKE_KONUM[onceki.kod] && ULKE_KONUM[sonraki.kod] && gorsel("tur-dunya"));
+  return !!(onceki && sonraki && ULKE_KONUM[onceki.kod] && ULKE_KONUM[sonraki.kod] && turResim("tur-dunya"));
 }
 // Görüş kutusu (harita pikseli): yolun sınır kutusu + pay, en az 46° boylam genişliği, tuvalin en-boy oranında;
 // harita sığıyorsa kenarlara kıstırılır
@@ -94,7 +110,7 @@ function turUcusHtml(onceki, sonraki) {
 // Uçuşu çizer; süreyi (ms) döner. surdur() false olunca (perde kapandı ya da yenisi açıldı) çizim durur.
 function turUcusBaslat(el, onceki, sonraki, surdur) {
   const tuval = el.querySelector(".tur-ucus-tuval");
-  const harita = gorsel("tur-dunya"), ucak = gorsel("tur-ucak-ust"), bayrak = gorsel("tur-bayrak");
+  const harita = turResim("tur-dunya"), ucak = turResim("tur-ucak-ust"), bayrak = turResim("tur-bayrak");
   const sure = turUcusSuresi(onceki.kod, sonraki.kod);
   if (!tuval || !harita) return sure;
   const W = harita.naturalWidth, H = harita.naturalHeight;

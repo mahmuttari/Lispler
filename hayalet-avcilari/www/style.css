@@ -1942,7 +1942,19 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 .tur-ucus-adlar .tur-gecis-ad { flex: 1; }
 .tur-ucus-ok { color: #ffd166; font-size: 20px; flex: none; }
 [dir="rtl"] .tur-ucus-ok { transform: scaleX(-1); }
-.tur-ucus-tuval { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: 68vh; border-radius: 12px; background: #17506e; }
+.tur-ucus-tuval { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: 62vh; border-radius: 12px; background: #17506e; }
+/* UCS3: haritada gezinme (sürükle, iki parmak, tekerlek) ve "Devam" düğmesi; perdenin geri kalanı dokunuşu geçirmeye devam eder */
+.tur-ucus-kutu { pointer-events: auto; }
+.tur-ucus-tuval { touch-action: none; cursor: grab; }
+.tur-ucus-tuval:active { cursor: grabbing; }
+.tur-ucus-devam {
+  align-self: center; min-width: 160px; padding: 10px 26px; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(#ffe08a, #f5b82e); color: #3b2306; font: 800 20px Nunito, "Baloo 2", sans-serif;
+  box-shadow: 0 4px 0 #b7791f, 0 8px 18px rgba(0,0,0,0.4); animation: tur-kart-ac 0.35s ease-out both;
+}
+.tur-ucus-devam[hidden] { display: none; }
+.tur-ucus-devam:active { transform: translateY(2px); box-shadow: 0 2px 0 #b7791f; }
+[dir="rtl"] .tur-ucus-devam { direction: rtl; }
 .tur-durum-resim { display: block; width: 22px; height: 22px; object-fit: contain; }
 [dir="rtl"] .tur-ucak { transform: scaleX(-1); }
 @keyframes tur-ucak { from { inset-inline-start: 0; } to { inset-inline-start: calc(100% - 28px); } }

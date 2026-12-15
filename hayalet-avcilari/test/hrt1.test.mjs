@@ -209,6 +209,7 @@ async function sayfaAc(genislik = 390, yukseklik = 740, secenek = {}) {
     if (!sessionStorage.getItem('_hrtKuruldu')) { for (const [k, v] of Object.entries(YEREL)) localStorage.setItem(k, v); sessionStorage.setItem('_hrtKuruldu', '1'); }
   }, { DIL: secenek.dil || 'tr', YEREL: secenek.yerel || {} });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
+  await p.route(/\/gorsel\/tur-dunya\.webp/, (r) => r.abort()); // UCS3 haritalı uçuş Devam bekler (ucs1 sınar); burada eski zamanlı perde
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForFunction(() => typeof startGame === 'function' && typeof hikayeDefterCiz === 'function');
   if (secenek.hazir !== false) {

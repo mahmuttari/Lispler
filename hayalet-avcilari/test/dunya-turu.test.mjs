@@ -32,6 +32,8 @@ async function sayfaAc(dil = 'tr', genislik = 390) {
   p.on('pageerror', (e) => hatalar.push(e.message));
   await p.addInitScript((dil) => { localStorage.setItem('hayaletAvcilariDil', dil); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); }, dil);
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
+  // UCS3: dünya haritalı uçuş "Devam"a basılana dek bekler (test/ucs1.test.mjs sınar); bu sınama eski zamanlı perdeyi ölçer
+  await p.route(/\/gorsel\/tur-dunya\.webp/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForTimeout(300);
   return p;

@@ -298,8 +298,8 @@ function damgaGoster(u) {
   return !!src;
 }
 // UCS1: dünya haritası resmi hazırsa uçak gerçek haritada başkentten başkente uçar ve damgalı ülkelerde bayraklar dikilidir
-// (tur-ucus.js; süre uzaklığa göre 2,6–4 sn). Resim yoksa eski perde: iki ülke adı arasında kesikli çizgide uçak.
-// Bitince perde kapanır ve bitince() çağrılır.
+// (tur-ucus.js; uçuş uzaklığa göre 4–6 sn, sonra "Devam" düğmesi; haritada gezinilebilir). Resim yoksa eski perde: iki ülke
+// adı arasında kesikli çizgide uçak. Bitince perde kapanır ve bitince() çağrılır.
 function ucakGecisi(onceki, sonraki, bitince) {
   const el = document.getElementById("tur-gecis");
   if (typeof turUcusHazir === "function" && turUcusHazir(onceki, sonraki)) {
@@ -307,11 +307,28 @@ function ucakGecisi(onceki, sonraki, bitince) {
     const no = perdeAc(el);
     game._turSonraki = sonraki;
     turMuzigiBaslat(sonraki.kod);
-    const sure = turUcusBaslat(el, onceki, sonraki, () => _perdeNo === no && el.classList.contains("active"));
-    setTimeout(() => {
+    // UCS3: uçak konunca "Devam" düğmesi çıkar; oyun ona basılınca sürer. Çevrimiçi oyunda (öbür oyuncular beklemesin)
+    // düğme geri sayar, TUR_OTO_DEVAM_MS sonra kendiliğinden devam eder. Perde başka bir yolla kapanırsa akış yine sürer.
+    let bitti = false, sayac = 0;
+    const btn = el.querySelector(".tur-ucus-devam");
+    const devam = () => {
+      if (bitti) return;
+      bitti = true; clearInterval(sayac);
       if (_perdeNo === no) el.classList.remove("active");
       if (bitince) bitince();
-    }, sure);
+    };
+    btn.addEventListener("click", devam);
+    turUcusBaslat(el, onceki, sonraki, () => _perdeNo === no && el.classList.contains("active") && !bitti, () => {
+      btn.hidden = false;
+      try { btn.focus({ preventScroll: true }); } catch (e) { /* eski tarayıcı */ }
+      if (!(typeof online === "object" && online && online.mode)) return;
+      const son = performance.now() + TUR_OTO_DEVAM_MS, yaz = () => {
+        const k = Math.ceil((son - performance.now()) / 1000);
+        btn.querySelector(".tur-ucus-sayac").textContent = k > 0 ? `(${k})` : "";
+        if (k <= 0) devam();
+      };
+      yaz(); sayac = setInterval(yaz, 250);
+    }, devam);
     return;
   }
   const ad = (u, sinif) => `<div class="tur-gecis-ad ${sinif}"><span class="tur-gecis-sira">${u.sira}</span> <bdi>${escapeHtml(u.ad)}</bdi></div>`;

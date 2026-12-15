@@ -165,7 +165,8 @@ try {
   sina('geçiş başlarken sonraki ülke (MA) yüklenmeye başlar', () => {
     assert.equal(g1.onceMA, false); assert.equal(g1.sonraMA, true); assert.equal(g1.lv, 8);
   });
-  await p.waitForFunction(() => game.level === 9 && !game._turGeciste, null, { timeout: 20000 });
+  // UCS3: haritalı uçuş inince "Devam" bekler; oyuncu gibi basılır
+  await p.waitForFunction(() => { const dv = document.querySelector('#tur-gecis .tur-ucus-devam'); if (dv && !dv.hidden) dv.click(); return game.level === 9 && !game._turGeciste; }, null, { timeout: 20000, polling: 100 });
   const basT = await p.evaluate(() => { window.__basT = performance.now(); window.__silBas = __sil; return __basT; });
   await p.waitForTimeout(2500);
   const g2 = await p.evaluate(() => ({ sonra: __gy.filter((e) => e.t > __basT).length, once: __gy.filter((e) => e.t <= __basT && e.lv === 8).length,

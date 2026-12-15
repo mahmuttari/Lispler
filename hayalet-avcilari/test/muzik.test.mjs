@@ -114,6 +114,7 @@ try {
   // MUZ2: tam parça yolu kapalı; bu sınama eski yolu (teaser + döngü) ölçer, tam parçayı test/muz2.test.mjs sınar
   await p.addInitScript(() => { window.MUZIK_TAM_KAPALI = true; localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
+  await p.route(/\/gorsel\/tur-dunya\.webp/, (r) => r.abort()); // UCS3 haritalı uçuş Devam bekler (ucs1 sınar); burada eski zamanlı perde
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForTimeout(300);
 

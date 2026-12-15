@@ -36,6 +36,7 @@ async function sayfaAc(viewport, dil) {
     localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1');
   }, dil);
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
+  await p.route(/\/gorsel\/tur-dunya\.webp/, (r) => r.abort()); // UCS3 haritalı uçuş Devam bekler (ucs1 sınar); burada eski uçak resmi sınanır
   await p.goto(adres, { waitUntil: 'load' });
   return p;
 }

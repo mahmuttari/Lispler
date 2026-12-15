@@ -989,7 +989,7 @@
     game.paused = false; game.player.invuln = 1e9; game.ghosts = []; game.bossSpawnTimer = 1e9; game.spawnTimer = 1e9;
     const kod = turUlkesi().kod; game.bossDefeated = true; game.bossGanimetBitis = 0;
     const a = new Set();
-    const ok = await kosul(() => { if (game.gec1 && game.gec1.asama) a.add(game.gec1.asama); if (document.getElementById("tur-gecis").children.length) a.add("ucak"); return game.level === 3 && !game._yukle && !game._turGeciste; }, 22000, 80);
+    const ok = await kosul(() => { if (game.gec1 && game.gec1.asama) a.add(game.gec1.asama); if (document.getElementById("tur-gecis").children.length) a.add("ucak"); const dv = document.querySelector("#tur-gecis .tur-ucus-devam"); if (dv && !dv.hidden) { a.add("devam"); dv.click(); } /* UCS3: haritalı uçuş Devam bekler */ return game.level === 3 && !game._yukle && !game._turGeciste; }, 22000, 80);
     dogru(ok, "sonraki ülkeye geçilemedi (aşamalar " + [...a].join(">") + ", bölüm " + game.level + ")");
     dogru(save.dunyaTuru.damgalar[kod], "ülke damgası basılmadı"); esit(turUlkesi().sira, 3, "yeni ülke");
     c.not("aşamalar: " + [...a].join(" → "));

@@ -41,8 +41,8 @@ async function sayfa(gen, yuk, haritasiz, dil = 'tr') {
 }
 
 const liste = fs.readFileSync(path.join(WWW, 'gorsel', 'liste.js'), 'utf8');
-await sina('liste ve disk: tur-dunya 1536×768, tur-bayrak', () => {
-  assert.match(liste, /"tur-dunya": \[ 1536, 768 \]/);
+await sina('liste ve disk: tur-dunya 4096×2048 (DH2), tur-bayrak', () => {
+  assert.match(liste, /"tur-dunya": \[ 4096, 2048 \]/);
   assert.match(liste, /"tur-bayrak": \[ \d+, 192 \]/);
   for (const k of ['tur-dunya', 'tur-bayrak', 'tur-ucak-ust']) assert.ok(fs.existsSync(path.join(WWW, 'gorsel', k + '.webp')), k);
 });

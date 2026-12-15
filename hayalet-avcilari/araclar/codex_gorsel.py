@@ -49,7 +49,11 @@ for kod in sys.argv[1:]:
     istem = re.search(r'```\n(.*?)\n```', blok, re.S).group(1)
     saydam = 'TRANSPARENT' in istem.upper() and 'OPAQUE' not in istem.upper()[:400]
     on = ("Use your image generation tool to create exactly ONE image from the prompt below. This is 2D illustrated sprite art for a "
-          "cute children's video game. Attached images are style and ground references only (do not copy them). "
+          "cute children's video game. "
+          # DH2 (15 Aralık 2026): CODEX_EK_KOPYA=1 iken ek resim yeniden çizilecek içeriğin kendisidir (harita paftasını yüksek çözünürlükte çizdirme)
+          + ("The attached image is the exact content to redraw at higher resolution: keep its layout, shapes and colours. "
+             if os.environ.get('CODEX_EK_KOPYA') else "Attached images are style and ground references only (do not copy them). ")
+          + 
           f"Output size {os.environ.get('CODEX_BOYUT', '1536x1024 (landscape)')}, PNG{' with a transparent background' if saydam else ', fully opaque'}. "
           + ("The background must be FULLY transparent (alpha 0) everywhere outside the objects: no white, grey or misty backdrop, "
              "no haze, no glow box, no vignette. " if saydam else "")

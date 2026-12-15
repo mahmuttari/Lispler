@@ -2119,3 +2119,16 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - `www/tur-ucus.js` (index.html'de dunya-turu.js'ten sonra): `ULKE_KONUM` (51 başkent enlem/boylam), büyük çember yolu, kamera iki ülkeyi kadraja alır, uçak (tur-ucak-ust) yol teğetine döner ve gölgeli, damgalı ülkelerde bayrak, az önce biten ülkenin bayrağı düşerek dikilir, varışta atan halka. Süre 2,6–4 sn (uzaklığa göre). `dunya-turu.js ucakGecisi` harita hazırsa bunu açar, yoksa eski perde. Az harekette durağan son kare. Siyasi sınır ve yazı yok.
 - Sınama `test/ucs1.test.mjs` 12/12 (Windows: PLAYWRIGHT_MODULE=C:\dev\pw\node_modules\playwright\index.mjs, CHROMIUM=chromium_headless_shell-1259 exe; tam chrome.exe Desktop Commander'dan açılmıyor). Görüntüler `test/ekran/ucs1-*.png`.
 - Açık: kullanıcı ulusal bayrak isterse 51 bayrak ChatGPT paftası + doğruluk denetimi gerekir; Dünya Turu menüsüne de harita konabilir. Push/yayın kullanıcının "yayınla"sını bekler.
+
+
+## UCS3 (15 Ara 2026, commit 825c3579, web'de yayında)
+- Uçuş 4-6 sn (mesafeyle), yamuk hız profili (yavaş kalkış %30, hızlı uçuş, yavaş iniş %30); uçak 32 px.
+- İnince "Devam" düğmesi; çevrim içi odada 8 sn sayaçla kendiliğinden geçer.
+- Harita iki parmak / teker ile yakınlaştırılır, sürüklenir; 51 başkent adı oyuncunun dilinde.
+- Eski zamanlı perdeyi ölçen sınamalar (dunya-turu, hrt1, muzik, gor2) tur-dunya.webp isteğini keser; tak1 ve deneme-sinama Devam'a basar.
+- Bilinen: dunya-turu "ortadan katılan" tanıtım denetimi UCS3 öncesinde de başarısız (c78aa772'de denendi); hrt1 D5 süre ölçümü 403 ms > 400 ms.
+
+## DH2 (15 Ara 2026): uçuş haritası 4096x2048
+- araclar/dunya_harita_buyut.py hazirla -> 8 pafta (1024 + 64 px bindirme) gorsel/hamdunya2/DYnn-girdi.png ve gorsel/CHATGPT-ISTEMI-DUNYA2.md.
+- ChatGPT (Codex, DC kabuğunda doğrudan çalıştı): CODEX_HOME=%USERPROFILE%\.codex-chatgpt CODEX_ISTEM=CHATGPT-ISTEMI-DUNYA2.md CODEX_BOYUT=1024x1024 CODEX_EK_KOPYA=1 python araclar/codex_gorsel.py DY01..DY08 (pafta başına ~1 dk).
+- birlestir --yaz: hizalama (kenar ilintisi), yumuşak bindirme, Natural Earth IoU 0.938 (eski 0.947), 51 başkent karada; webp 827 KB.

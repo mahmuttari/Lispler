@@ -11738,6 +11738,7 @@ function render() {
   if (typeof yolculukCiz === "function") yolculukCiz(ctx); // yolculuk geçitleri (yolculuk.js)
   if (typeof yolculukDonatilariCiz === "function") yolculukDonatilariCiz(ctx, "arka"); // yolculuk süs objeleri (yolculuk.js)
   if (typeof ulkeDonatiCiz === "function") ulkeDonatiCiz(ctx, "arka"); // DON3 (ulke-canli-donati.js)
+  if (typeof bsKatmanCiz === "function") bsKatmanCiz(ctx, "arka"); // BSK1: bordür + avcının gerisindeki sembol/3B obje (harita-yama.js)
   if (typeof sandiklariCiz === "function") sandiklariCiz(ctx, "arka"); // SND2: hazine sandıkları (süslerle aynı katman)
   if (typeof yolculukTemaParcalariCiz === "function") yolculukTemaParcalariCiz(ctx, "arka"); // tema parçaları (GOR1C)
   if (typeof yolculukYuvalariCiz === "function") yolculukYuvalariCiz(ctx, "arka"); // yolculuk hayalet yuvaları (yolculuk.js)
@@ -11937,6 +11938,7 @@ function render() {
   engelleriCiz(ctx, "on");
   if (typeof yolculukDonatilariCiz === "function") yolculukDonatilariCiz(ctx, "on");
   if (typeof ulkeDonatiCiz === "function") ulkeDonatiCiz(ctx, "on");
+  if (typeof bsKatmanCiz === "function") bsKatmanCiz(ctx, "on"); // BSK1: avcının önündeki sembol/3B obje (örterse solar)
   if (typeof sandiklariCiz === "function") sandiklariCiz(ctx, "on");
   if (typeof yolculukTemaParcalariCiz === "function") yolculukTemaParcalariCiz(ctx, "on");
   if (typeof yolculukYuvalariCiz === "function") yolculukYuvalariCiz(ctx, "on");

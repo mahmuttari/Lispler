@@ -996,28 +996,45 @@
     if (uc) api.bs3bToplam++;
     return true;
   }
-  // render()'dan sonra: önce bordürler, sonra semboller/3B objeler taban y'sine göre. Avcının altında/arkasında kalanlar
-  // avcı kutusu kırpılarak çizilir (avcı üstte görünür).
-  function bsCiz() {
+  // BSK1: bordür/sembol/3B obje, render() içinde öteki donatılar gibi iki katmanda çizilir (game.js çağırır):
+  // "arka" = bordürler + tabanı avcının gerisinde kalanlar (avcıdan ÖNCE, avcı üstte görünür);
+  // "on" = tabanı avcının önünde kalanlar (avcıdan SONRA; avcıyı örterse 0,5'e solar, ZEM3A ile aynı kural).
+  // Eskiden avcının çevresi dikdörtgen kırpılıyordu; nesnede dikdörtgen delik açılıyordu.
+  function bsOnde(o) {
+    if (o.bs === 'bordur') return false;
+    const Z = window.ZEM3A, x = o.x - o.w / 2, y = o.y - o.h / 2, taban = o.y + o.h / 2;
+    if (Z && typeof Z.onKutu === 'function') return !!Z.onKutu(x, y, o.w, o.h, taban);
+    const P = oyun() && oyun().player;
+    return !!(P && taban > P.y);
+  }
+  function bsKatmanCiz(c, kip) {
     const G = oyun(), L = G && G._bsOgeler;
-    api.bsCizilen = 0;
-    if (!L || !L.length || !G.ctx || !G.canvas || !G.camera) return;
-    const c = G.ctx, z = G.canvas.width / Math.max(1, innerWidth) * (G.viewScale || 1);
-    const cx = G.camera.x, cy = G.camera.y, x1 = cx + G.canvas.width / z, y1 = cy + G.canvas.height / z;
-    const P = G.player, pr = P && sayi(P.x) && sayi(P.y) ? P.r || P.radius || 20 : 0;
-    const sira = L.filter((o) => o.x + o.w / 2 > cx && o.x - o.w / 2 < x1 && o.y + o.h / 2 > cy && o.y - o.h / 2 < y1)
+    if (kip !== 'on') api.bsCizilen = 0;
+    api._bsKatmanli = true;
+    if (!L || !L.length || !c || !G.camera) return;
+    const cam = G.camera, W = G.W || (G.canvas ? G.canvas.width : 0) || innerWidth, H = G.H || (G.canvas ? G.canvas.height : 0) || innerHeight;
+    const pay = 200, x0 = cam.x - pay, y0 = cam.y - pay, x1 = cam.x + W + pay, y1 = cam.y + H + pay;
+    const sira = L.filter((o) => o.x + o.w / 2 > x0 && o.x - o.w / 2 < x1 && o.y + o.h / 2 > y0 && o.y - o.h / 2 < y1)
       .sort((a, b) => (a.bs === 'bordur' ? 0 : 1) - (b.bs === 'bordur' ? 0 : 1) || (a.y + a.h / 2) - (b.y + b.h / 2));
-    if (!sira.length) return;
-    c.save();
-    c.setTransform(z, 0, 0, z, -cx * z, -cy * z);
+    const Z = window.ZEM3A;
     for (const o of sira) {
+      const on = bsOnde(o);
+      if ((kip === 'on') !== on) continue;
       c.save();
-      if (pr && (o.bs === 'bordur' || o.y + o.h / 2 < P.y)) {
-        c.beginPath(); c.rect(cx, cy, x1 - cx, y1 - cy); c.rect(P.x - pr * 1.3, P.y - pr * 2.8, pr * 2.6, pr * 3.9); c.clip('evenodd');
-      }
+      if (on && Z && typeof Z.alfa === 'function') { const a = Z.alfa(o, o.x - o.w / 2, o.y - o.h / 2, o.w, o.h); if (a !== 1) c.globalAlpha *= a; }
+      else o._solma = 1;
       try { if (bsOgeCiz(c, o)) api.bsCizilen++; } finally { c.restore(); }
     }
-    c.restore();
+  }
+  window.bsKatmanCiz = bsKatmanCiz;
+  // Yedek: game.js katman çağrısı yoksa (eski yapı) render() sonrası hepsi tek seferde, kırpmasız
+  function bsCiz() {
+    const G = oyun();
+    if (api._bsKatmanli || !G || !G.ctx || !G.canvas || !G.camera) return;
+    const c = G.ctx, z = G.canvas.width / Math.max(1, innerWidth) * (G.viewScale || 1);
+    c.save();
+    c.setTransform(z, 0, 0, z, -G.camera.x * z, -G.camera.y * z);
+    try { bsKatmanCiz(c, 'arka'); bsKatmanCiz(c, 'on'); } finally { api._bsKatmanli = false; c.restore(); }
   }
   let cizimSarili = false;
   function cizimSar() {
@@ -1025,6 +1042,7 @@
     const eski = window.render;
     cizimSarili = true;
     window.render = function () {
+      api._bsKatmanli = false;
       const r = eski.apply(this, arguments);
       try { bsCiz(); } catch (e) { console.error('harita-yama bs çizim', e); }
       return r;

@@ -42,9 +42,21 @@ function _ulkeDizinKur() {
   return _ulkeDizin;
 }
 
-function _gorselBaslat(k, kod) {
+const _gorselBekleyen = new Map(); // ESK1: anahtar → yüklenen Image (aynı resim iki kez istenmez)
+function _gorselBaslat(k, kod, deneme) {
   if (GORSEL[k]) return;
+  const bek = _gorselBekleyen.get(k);
+  if (bek && !deneme) return;
   const im = new Image();
+  _gorselBekleyen.set(k, im);
+  // ESK1: indirme bozulursa (mobil ağ kesintisi) resim bir daha istenmiyordu; yapı/obje kalıcı olarak eski kod çizimiyle
+  // kalıyordu. 3 kez artan aralıkla yeniden denenir; sonra gorselUlkeHazirla yeniden çağrılınca baştan denenir.
+  im.onerror = () => {
+    if (_gorselBekleyen.get(k) !== im) return;
+    const n = (deneme || 0) + 1;
+    if (n > 3) { _gorselBekleyen.delete(k); return; }
+    setTimeout(() => { if (!GORSEL[k] && _gorselBekleyen.get(k) === im && (!kod || _ulkeYuklu.includes(kod))) _gorselBaslat(k, kod, n); }, 1500 * n);
+  };
   im.decoding = "async";
   // TAK4 (6 Aralık 2026): onload'da resim indirilmiş ama çözülmemiştir; ilk drawImage/createPattern çözmeyi o karede ana iş
   // parçacığında eşzamanlı yapıyordu (iz kaydında "Decode LazyPixelRef", tek karede 100+ ms). Resim artık decode() ile arka planda
@@ -55,6 +67,7 @@ function _gorselBaslat(k, kod) {
   };
   const kaydet = () => {
     if (GORSEL[k] === im) return;
+    if (_gorselBekleyen.get(k) === im) _gorselBekleyen.delete(k);
     if (kod && !_ulkeYuklu.includes(kod)) return; // yüklenirken ülke bırakıldı
     GORSEL[k] = im;
     if (k.startsWith("hayvan-")) return; // HAY1: gezen hayvan parçaları tembel yüklenir; hayvanlar.js resme kendisi bakar (olay yok)
@@ -89,7 +102,11 @@ function gorselUlkeHazirla(kod) {
   const ks = _ulkeDizinKur()[kod];
   if (!ks) return false;
   const i = _ulkeYuklu.indexOf(kod);
-  if (i >= 0) { if (i !== _ulkeYuklu.length - 1) { _ulkeYuklu.splice(i, 1); _ulkeYuklu.push(kod); } return true; }
+  if (i >= 0) {
+    if (i !== _ulkeYuklu.length - 1) { _ulkeYuklu.splice(i, 1); _ulkeYuklu.push(kod); }
+    for (const k of ks) if (!GORSEL[k]) _gorselBaslat(k, kod); // ESK1: yüklenemeyen (ya da bırakılırken düşen) resimler yeniden istenir
+    return true;
+  }
   _ulkeYuklu.push(kod);
   while (!_gorselHepsi && _ulkeYuklu.length > _ULKE_EN_COK) gorselUlkeBirak(_ulkeYuklu[0]);
   for (const k of ks) _gorselBaslat(k, kod);
@@ -100,7 +117,7 @@ function gorselUlkeBirak(kod) {
   const i = _ulkeYuklu.indexOf(kod);
   if (i >= 0) _ulkeYuklu.splice(i, 1);
   for (const k of (_ulkeDizinKur()[kod] || [])) {
-    delete GORSEL[k];
+    delete GORSEL[k]; _gorselBekleyen.delete(k);
     for (const a of Object.keys(_gorselRenk)) if (a.startsWith(k + "|")) delete _gorselRenk[a];
   }
 }

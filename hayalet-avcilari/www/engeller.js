@@ -1831,6 +1831,14 @@
     // leke biçimine sığmayan resim kırpılınca kıyıları kesik görünüyordu (kullanıcı: "aynı sınır yöntemleriyle", 27 Kasım).
     return null;
   }
+  function objeBekleRessam(ctx, w, h) { // ESK1: resim beklenirken yalnız yumuşak zemin gölgesi
+    if (!(w > 0 && h > 0)) return [];
+    ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(1, h / w);
+    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.5);
+    gr.addColorStop(0, "rgba(0,0,0,0.16)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gr; ctx.fillRect(-w / 2, -w / 2, w, w); ctx.restore();
+    return [];
+  }
   function ressam(o) {
     if (o.tur === "diken") return [dikenCiz, {}];
     if (o.tur === "lav") return [lavCiz, {}];
@@ -1838,6 +1846,10 @@
     const T = window.ENGEL_TEMALARI || [];
     const set = typeof o.tema === "string" ? (window.ulkeEngelSeti(o.tema) || {}) : (T[o.tema] || T[0] || {});
     const resim = engelResimRessami(o);
+    // ESK1: obje resmi listede var ama henüz yüklenmediyse eski kod çizimi (kum zemin, sütun parçaları) gösterilmez; yalnız
+    // gölge çizilir, resim gelince "gorsel-yuklendi" önbelleği siler ve resim çizilir. Listede olmayan resimde kod yedeği kalır.
+    if (!resim && (o.tur === "obje1" || o.tur === "obje2") && typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI
+      && GORSEL_LISTESI[objeResimAnahtari(o, o.tur, o.tema)]) return [objeBekleRessam, {}];
     return [resim || set[o.tur === "sinir" ? "duvar" : o.tur] || yedekRessam, set.palet || {}];
   }
   // Engeli ctx'e yerel koordinatta çizer; canlı katman noktalarını döndürür. Rastgele dizi biçiminkinden ayrı tohumdan.

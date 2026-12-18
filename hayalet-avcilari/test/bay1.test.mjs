@@ -31,8 +31,8 @@ function sonuc(ad, ok, ayrinti = '') {
   sonuc('a) index.html: "0" hâlâ kapatır', index.includes('if (!secim || secim === "0") return;'));
   sonuc('a) game.js: ODA_SURUM 3, OYUNCU_SV 4', /const ODA_SURUM = 3;/.test(game) && /const OYUNCU_SV = 4;/.test(game));
   const gradle = fs.readFileSync(path.join(KOK, 'android', 'app', 'build.gradle'), 'utf8');
-  // BS (13 Ara): 3.31.0 (80) — 51 ülke sembol/bordür ve 3B objeler
-  sonuc('a) Play: versionCode 80, versionName 3.31.0 (51 ülke sembol/bordür ve 3B objeler)', /versionCode 80\b/.test(gradle) && /versionName '3\.31\.0'/.test(gradle) && /const APP_VERSION = "3\.31\.0";/.test(game));
+  // SYR1 (18 Ara): 3.31.0 (81) — semboller gerçekçi boyda sahnelerde, avcı çevresindeki dikdörtgen, eski görsel yedeği
+  sonuc('a) Play: versionCode 81, versionName 3.31.0 (SYR1 sembol sahneleri, BSK1, ESK1)', /versionCode 81\b/.test(gradle) && /versionName '3\.31\.0'/.test(gradle) && /const APP_VERSION = "3\.31\.0";/.test(game));
   sonuc('a) kural: yj >= 3 odada sv >= 4', kural.includes("newData.child('sv').val() >= 4 || (data.parent().parent().child('yj').val() < 3 && newData.child('sv').val() >= 3)"));
 }
 

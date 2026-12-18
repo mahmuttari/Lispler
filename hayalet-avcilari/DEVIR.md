@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 15 Aralık 2026 (yerel, 1. bilgisayar) — BSK1 avcı çevresindeki dikdörtgen, ESK1 eski görsel yedeği, SYR1 sembol sahneleri (yerel commit, push YOK)
+## 15 Aralık 2026 (yerel, 1. bilgisayar) — BSK1 avcı çevresindeki dikdörtgen, ESK1 eski görsel yedeği, SYR1 sembol sahneleri (web + Play 3.31.0 (81) YAYINDA)
 
 - BSK1 (`0d757ae1`): `harita-yama.js` sembol/3B obje avcının çevresinden dikdörtgen kırpıyordu; artık `bsKatmanCiz(c,'arka'|'on')`
   ile avcıyla aynı derinlik sırasında çizilir, önde kalan `ZEM3A.alfa` ile solar. Denetim betiği `test/bsk1-gorsel.mjs`.
@@ -14,7 +14,11 @@
   (`yer-duzelt.json`; son turlar yakın plan resimden, geçit bandı kırmızı). Denetim: harita_gpt `denetle` + taşıyıcı + geçit bandı
   ±50 px + %12 görüntü örtüşmesi; KE-09, SA-10, TR-05'te kalan küçük örtüşmeler görüntüde sorunsuz (ChatGPT "kalsın").
   DİKKAT: araç eski sembol konumlarını haritadan okur; yeniden çalıştırmadan önce `www/harita-yama/tur-*.json` SYR1 öncesine
-  (git) döndürülmeli. Sınamalar bs1 19, bs2 22, hb4 15, tak1 15 geçti. Web yayını kullanıcının onayında.
+  (git) döndürülmeli. Sınamalar bs1 19, bs2 22, hb4 15, tak1 15 geçti.
+- 18 Ara YAYIN (kullanıcı: "Yayınlansın, play a de gönder"): push `8788706c` (versionCode 81, versionName 3.31.0 aynı; bay1 a) 81) →
+  web'de canlı (51 tur-*.json md5 aynı, 6 tas-*.webp 200, canlı sayfa hatası 0). Android derleme 50221791077 → Play koşusu 50222480651
+  başarılı, yedek AAB bildirimi yok: üretim 3.31.0 (81) %100, Google incelemesinde. Not: play-istek.txt'de yapılmış 80 satırı
+  yorum değildi, koşu iki "yukle" komutunu da çalıştırdı (ikisi de 81 AAB'si, hata yok); iki satır da "yapıldı" kaydına çevrildi.
 
 ## 13 Aralık 2026 sabah (yerel, 1. bilgisayar) — 3.31.0 (80) web + Play'de; BS5 Türkiye haritası ChatGPT düzeni + geçişli bordür kiti, ARS2 üç evreli araç sesi (3 YEREL commit, push YOK)
 

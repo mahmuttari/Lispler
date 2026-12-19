@@ -158,9 +158,9 @@ try {
     }
     return r;
   }, TURLER);
-  sina('4) en yüksek hız tablodaki değeri aşmaz ve hız sırası: zeplin < robot < vakum < tank < hali < heli < hover < cip < jet < motor', () => {
+  sina('4) en yüksek hız tablodaki değeri aşmaz ve hız sırası: zeplin < vakum < robot < tank < hali < heli < hover < cip < jet < motor', () => {
     for (const k of TURLER) { assert.ok(hiz[k].en <= hiz[k].tr + 1, `${k} ${hiz[k].en} > ${hiz[k].tr}`); assert.ok(hiz[k].yol > 30, `${k} yol ${hiz[k].yol}`); }
-    const sira = ['zeplin', 'robot', 'vakum', 'tank', 'hali', 'heli', 'hover', 'cip', 'jet', 'motor'];
+    const sira = ['zeplin', 'vakum', 'robot', 'tank', 'hali', 'heli', 'hover', 'cip', 'jet', 'motor'];
     for (let i = 1; i < sira.length; i++) assert.ok(hiz[sira[i - 1]].en < hiz[sira[i]].en, `${sira[i - 1]} (${hiz[sira[i - 1]].en}) < ${sira[i]} (${hiz[sira[i]].en})`);
   });
   sina('4) hoverkraft kaygan: girdi kesilince tankın tersine uzun süre kayar', async () => {});

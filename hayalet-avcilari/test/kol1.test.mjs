@@ -120,11 +120,33 @@ try {
     const g = { x: game.player.x + 100, y: game.player.y, r: 44, speed: 0, hp: 0, maxHp: 50, size: 80, isBoss: true };
     game.ghosts = [g];
     killGhost(g, 0);
-    const n = Object.values(save.koleksiyon.k).reduce((a, b) => a + b, 0);
+    const say = () => Object.values(save.koleksiyon.k).reduce((a, b) => a + b, 0);
+    const r = { yerde: kolYerdekiler.length, albumOnce: say() };
+    // KOL2: kart yerde ışıldar; düşüş bitmeden alınmaz, sonra avcı yaklaşınca süzülüp toplanır
+    const o = kolYerdekiler[0], P = game.player;
+    P.x = o.x + 300; P.y = o.y; game.paused = false;
+    for (let i = 0; i < 60; i++) kolGuncelle(1 / 60);
+    r.uzakta = kolYerdekiler.length;
+    const c = document.createElement('canvas').getContext('2d'); let ciz = null;
+    try { kolYerCiz(c); ciz = true; } catch (e) { ciz = e.message; }
+    r.ciz = ciz;
+    P.x = o.x + 100;
+    for (let i = 0; i < 60 && kolYerdekiler.length; i++) kolGuncelle(1 / 60);
+    r.toplandi = kolYerdekiler.length === 0; r.albumSonra = say(); r.patlama = kolPatlamalar.length > 0;
+    // yerde kalan kart oyun bitince albüme eklenir
+    const g2 = { x: P.x + 400, y: P.y, r: 44, speed: 0, hp: 0, maxHp: 50, size: 80, isBoss: true };
+    game.ghosts = [g2]; killGhost(g2, 0);
+    r.ikinciYerde = kolYerdekiler.length;
+    game.paused = true;
     endGame(false);
-    return n;
+    r.bitince = say(); r.bitinceYerde = kolYerdekiler.length;
+    return r;
   });
-  ok('killGhost: boss yenilince albüme kart', kanca === 1, String(kanca));
+  ok('KOL2: boss kartı yere düşer, albüme hemen girmez', kanca.yerde === 1 && kanca.albumOnce === 0, JSON.stringify(kanca));
+  ok('KOL2: uzaktayken toplanmaz', kanca.uzakta === 1, JSON.stringify(kanca));
+  ok('KOL2: yerdeki kart hatasız çizilir', kanca.ciz === true, String(kanca.ciz));
+  ok('KOL2: avcı yaklaşınca kart toplanır, yıldız patlaması', kanca.toplandi && kanca.albumSonra === 1 && kanca.patlama, JSON.stringify(kanca));
+  ok('KOL2: oyun bitince yerde kalan kart albüme eklenir', kanca.ikinciYerde === 1 && kanca.bitince === 2 && kanca.bitinceYerde === 0, JSON.stringify(kanca));
 
   // 6) Albüm ekranı ve menü rozeti
   await p.waitForTimeout(1100);

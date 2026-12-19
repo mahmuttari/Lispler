@@ -111,7 +111,103 @@ function kolOlum(g, bana) {
   if (g.isBoss) olas = 1;
   else if (bana) olas = g.elit ? KOL.ELIT_OLAS : Math.min(0.03, KOL.NORMAL_OLAS + (game.level || 1) * 0.0002);
   if (!(olas > 0) || kolRast() >= olas) return null;
-  return kolKartVer(kolKartSec(), g.x, g.y);
+  return kolYereBirak(kolKartSec(), g.x, g.y);
+}
+
+// ---- KOL2: kart yere düşer, ışıldar; avcı üstünden geçince toplanır (bulma hissi) ----
+// Kart hayaletin düştüğü yerde zıplayarak belirir, ters yüzü (seri simgesi) görünür; yaklaşınca avcıya doğru süzülür.
+// Bölüm değişince ya da oyun bitince yerde kalan kartlar kaybolmaz: hemen albüme eklenir (çocuk kartını kaçırmasın).
+const KOL_YER = { TOPLA: 40, CEK: 85, CEK_HIZ: 520, DUSUS: 0.55 };
+const kolYerdekiler = []; // { id, x, y, t, sx, sy, cek }
+let _kolYerBolum = null;
+function kolYereBirak(id, x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || typeof game !== "object" || !game || !game.running) return kolKartVer(id, x, y);
+  const n = kolYerdekiler.length;
+  const yan = ((n * 37) % 5 - 2) * 14; // aynı yere düşenler üst üste binmesin
+  kolYerdekiler.push({ id, x: x + yan, y: y + 18, t: 0, sx: x, sy: y, cek: false });
+  _kolYerBolum = game.level;
+  kolSes("dus");
+  return { id, yerde: true };
+}
+const kolPatlamalar = []; // toplama anındaki yıldız halkası { x, y, t }
+function kolYerdekiTopla(i) {
+  const o = kolYerdekiler[i];
+  kolYerdekiler.splice(i, 1);
+  if (kolPatlamalar.length < 6) kolPatlamalar.push({ x: o.x, y: o.y - 22, t: 0 });
+  return kolKartVer(o.id, o.x, o.y);
+}
+function kolYerdekileriVer() { while (kolYerdekiler.length) kolYerdekiTopla(0); }
+function kolGuncelle(dt) {
+  for (let i = kolPatlamalar.length - 1; i >= 0; i--) if ((kolPatlamalar[i].t += dt) > 0.5) kolPatlamalar.splice(i, 1);
+  if (!kolYerdekiler.length) return;
+  if (typeof game !== "object" || !game || !game.running || game.level !== _kolYerBolum) { kolYerdekileriVer(); return; }
+  if (game.paused) return;
+  const P = game.player;
+  for (let i = kolYerdekiler.length - 1; i >= 0; i--) {
+    const o = kolYerdekiler[i];
+    o.t += dt;
+    if (o.t < KOL_YER.DUSUS || !P || P.dead) continue;
+    const dx = P.x - o.x, dy = P.y - o.y, d = Math.hypot(dx, dy);
+    if (d < KOL_YER.CEK) o.cek = true;
+    if (o.cek && d > 1) { const a = Math.min(d, KOL_YER.CEK_HIZ * dt * (1 + o.t * 0.5)); o.x += dx / d * a; o.y += dy / d * a; }
+    if (Math.hypot(P.x - o.x, P.y - o.y) < KOL_YER.TOPLA) kolYerdekiTopla(i);
+  }
+}
+// Görseller ChatGPT paftası KD01'den (kolyer-*); resim yüklenmemişse basit kod yedeği
+function kolResim(ctx, ad, x, y, w, h, alfa = 1) {
+  const im = typeof gorsel === "function" ? gorsel(ad) : null;
+  if (!im) return false;
+  ctx.save(); ctx.globalAlpha *= alfa; ctx.drawImage(im, x - w / 2, y - h / 2, w, h); ctx.restore();
+  return true;
+}
+function kolYerCiz(ctx) {
+  if (typeof game !== "object" || !game || !game.running) return;
+  const az = typeof aeAzHareket === "function" && aeAzHareket(), simdi = performance.now() / 1000;
+  for (const p of kolPatlamalar) {
+    const f = p.t / 0.5, r = 50 + f * 70;
+    if (!kolResim(ctx, "kolyer-patlama", p.x, p.y, r * 2, r * 2, 1 - f)) {
+      ctx.save(); ctx.globalAlpha = 1 - f; ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.7, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+  }
+  for (const o of kolYerdekiler) {
+    const kart = kolKartBul(o.id);
+    if (!kart) continue;
+    const seri = KOL_SERILER[kart.seri];
+    const f = Math.min(1, o.t / KOL_YER.DUSUS);
+    // düşüş: hayaletin yerinden kavisle yere; sonra yavaşça süzülür
+    const x = o.sx + (o.x - o.sx) * (o.cek ? 1 : f), zip = o.cek ? 0 : Math.sin(f * Math.PI) * 46;
+    const yer = o.cek ? o.y : o.sy + (o.y - o.sy) * f;
+    const y = yer - zip - (az || f < 1 ? 4 : 10 + Math.sin(simdi * 3 + o.sx) * 5);
+    const isik = 0.75 + (az ? 0 : Math.sin(simdi * 4 + o.sy) * 0.25);
+    // yerde ışık havuzu ve yükselen ışın
+    if (!kolResim(ctx, "kolyer-havuz", x, yer, 104, 46, isik)) {
+      const g = ctx.createRadialGradient(x, yer, 2, x, yer, 44);
+      g.addColorStop(0, `rgba(255,236,140,${0.6 * isik})`); g.addColorStop(1, "rgba(255,236,140,0)");
+      ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, yer, 44, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    if (!az) kolResim(ctx, "kolyer-isin", x, yer - 58, 40, 120, 0.55 * isik);
+    // ters yüzü dönük kart (seri resmi); ne çıkacağı toplanınca görünür
+    const don = az ? 1 : Math.abs(Math.cos(simdi * 1.6 + o.sx * 0.01)) * 0.7 + 0.3, w = 38, h = 50;
+    ctx.save();
+    ctx.translate(x, y - h / 2);
+    ctx.scale(don, 1);
+    kolResim(ctx, "kolyer-kure", 0, 0, 70, 70, 0.5 * isik);
+    if (!kolResim(ctx, "kolyer-arka-" + seri.id, 0, 0, w, h)) {
+      ctx.fillStyle = "#7c3aed"; ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.rect(-w / 2, -h / 2, w, h); ctx.fill(); ctx.stroke();
+      ctx.font = "20px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(seri.e, 0, 1);
+    }
+    ctx.restore();
+    // ışıltı yıldızcıkları kartın çevresinde döner
+    if (!az) for (let k = 0; k < 3; k++) {
+      const a = simdi * 2 + k * 2.1 + o.sx, r = 24 + (k * 7) % 10, sn = (Math.sin(simdi * 5 + k * 1.7) + 1) / 2;
+      const yx = x + Math.cos(a) * r, yy = y - h / 2 + Math.sin(a) * r * 0.8, b = 10 + sn * 8;
+      if (!kolResim(ctx, "kolyer-parilti", yx, yy, b, b, sn)) {
+        ctx.save(); ctx.globalAlpha = sn; ctx.fillStyle = "#fffbe6"; ctx.fillRect(yx - 2, yy - 2, 4, 4); ctx.restore();
+      }
+    }
+  }
 }
 
 function kolSimgeHtml(kart, sinif = "") {
@@ -126,8 +222,8 @@ function kolSes(tur) {
   if (typeof audio.init === "function" && !audio.ctx) audio.init();
   const ctx = audio.ctx;
   if (!ctx) return false;
-  const notalar = tur === "seri" ? [523, 659, 784, 1047, 784, 1047, 1319] : tur === "tekrar" ? [784, 988] : [880, 1109, 1319, 1760];
-  const adim = tur === "seri" ? 0.11 : 0.07;
+  const notalar = tur === "dus" ? [1319, 1568, 2093] : tur === "seri" ? [523, 659, 784, 1047, 784, 1047, 1319] : tur === "tekrar" ? [784, 988] : [880, 1109, 1319, 1760];
+  const adim = tur === "seri" ? 0.11 : tur === "dus" ? 0.05 : 0.07;
   const v = 0.15 * (typeof audio._v === "function" ? audio._v("sfx") : 1);
   const t0 = ctx.currentTime + 0.01;
   notalar.forEach((f, i) => {

@@ -2003,8 +2003,12 @@ KOL_PAFTALAR = {
     # AVS1 (CHATGPT-ISTEMI-AVCISUS.md): avcı izi parçacıkları ve ayak haleleri; tam ad verilir (kol- öneki yok), 2 satır
     'AS01': [['avs-iz-yildiz', 'avs-iz-kalp', 'avs-iz-kar', 'avs-iz-balon', 'avs-iz-nota', 'avs-iz-cicek'],
              ['avs-hale-pembe', 'avs-hale-mavi', 'avs-hale-yesil', 'avs-hale-altin', 'avs-hale-mor', 'avs-hale-gokkusagi']],
+    # KOL2 (CHATGPT-ISTEMI-KOLYER.md): yerde ışıldayan kartların arka yüzleri ve ışıltıları; tam ad, 2 satır
+    'KD01': [['kolyer-arka-oyuncak', 'kolyer-arka-tatli', 'kolyer-arka-fener', 'kolyer-arka-hayvan', 'kolyer-arka-uzay', 'kolyer-arka-hazine'],
+             ['kolyer-havuz', 'kolyer-isin', 'kolyer-parilti', 'kolyer-patlama', 'kolyer-pariltilar', 'kolyer-kure']],
 }
-KOL_OZEL_UZUN = {'avs-iz': 64, 'avs-hale': 192}
+KOL_OZEL_UZUN = {'avs-iz': 64, 'avs-hale': 192, 'kolyer-arka': 128, 'kolyer-havuz': 192, 'kolyer-isin': 256,
+                 'kolyer-parilti': 96, 'kolyer-patlama': 96, 'kolyer-pariltilar': 96, 'kolyer-kure': 96}
 
 
 def kol_paftalari(liste):
@@ -2017,9 +2021,12 @@ def kol_paftalari(liste):
         resim = soluklari_sil(Image.open(yol).convert('RGBA'))
         if resim.size != (1536, 1024):
             sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
-        esik = 20 if pafta.startswith('AS') else 100  # AVS1: halelerin yumuşak ışıması korunur
+        esik = 20 if pafta.startswith(('AS', 'KD')) else 100  # AVS1, KOL2: yumuşak ışıma korunur
         resim.putalpha(resim.getchannel('A').point(lambda v, e=esik: 0 if v < e else v))  # yarı saydam hale komşu simgeyi birleştirmesin (KO2 ufo-gezegen)
-        hucreler = yuva_hucreleri(resim, len(satirlar), 6, genis=0)
+        if pafta.startswith('KD'):  # KOL2: ışıltılar dağınık parçalı (yıldız halkası); sabit ızgarayla kesilir
+            hucreler = {(r, c): resim.crop((c * 256, r * 512, c * 256 + 256, r * 512 + 512)) for r in range(len(satirlar)) for c in range(6)}
+        else:
+            hucreler = yuva_hucreleri(resim, len(satirlar), 6, genis=0)
         for sat, kartlar in enumerate(satirlar):
             for sut, kart in enumerate(kartlar):
                 hucre = hucreler.get((sat, sut))

@@ -63,7 +63,7 @@ const ARAC_TURLERI = {
     vurus: ARAC.VURUS, silah: "emme", bekleme: 0, menzil: 220, oto: "surekli", engel: ARAC_ENGEL_YER, ucar: false, kayma: false, palet: false, golge: 46,
     emme: { koni: 70, dps: 4, carpan: 2, cek: 150, agiz: 34, yutHp: 8, yutCarpan: 6, yavas: 0.6 },
     namlu: { piv: 27, L: 15, h: 9.8, dy: -5 }, egzoz: { x: -13.6, l: 14.6, dy: -17 }, ses: { rolanti: 0.85, yuru: 0.85, atis: [0.5, 0.56] }, minSeviye: 2, sira: 2 },
-  robot: { kod: "robot", model: "arac-robot", ikon: "🤖", hp: 130, hiz: 85, ivme: 3.0, donus: 2.4, taretDonus: 6.0, r: 30, olcek: 1.3,
+  robot: { kod: "robot", model: "arac-robot", ikon: "🤖", hp: 130, hiz: 110, ivme: 4.0, donus: 2.4, taretDonus: 6.0, r: 30, olcek: 1.3,
     vurus: ARAC.VURUS, silah: "yumruk", bekleme: 1.1, menzil: 130, oto: "yakin", engel: Object.assign({}, ARAC_ENGEL_YER, { diken: false }), ucar: false, kayma: false, palet: false, golge: 44,
     yumruk: { alan: 80, uzanma: 70, taban: 8, carpan: 10 }, // YMR1: alan darbe noktasının çevresi
     namlu: { piv: 2.5, pl: -17.8, L: 24.8, h: 21.1, dy: -11 }, egzoz: { x: -10, l: 0, dy: -20 }, ses: { rolanti: 0.8, yuru: 0.75, atis: [0.6, 0.7] }, minSeviye: 2, sira: 3 },

@@ -4541,6 +4541,7 @@ function renderLobby() {
     `${t("{a}/{b} oyuncu", { a: uids.length, b: max })} · ${online.isHost ? t("Sen Host'sun") : t("Host: {ad}", { ad: (host && host.name) || room.hostName || "?" })}`;
   const kodEl = document.getElementById("lobby-kod");
   if (kodEl) kodEl.textContent = online.roomId || "";
+  if (typeof karekodGuncelle === "function") karekodGuncelle(online.roomId || ""); // QR1
   const turEl = document.getElementById("lobby-tur"), turSatiri = odaTurSatiri(room);
   if (turEl) { turEl.textContent = turSatiri; turEl.style.display = turSatiri ? "" : "none"; }
 

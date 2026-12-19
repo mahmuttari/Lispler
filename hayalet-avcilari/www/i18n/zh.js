@@ -2291,4 +2291,6 @@ I18N.zh = {
   "{ad} takısı bulundu!": "找到饰品：{ad}！",
   "💍 Takı": "💍 饰品",
   "Dokun: tak": "点击：佩戴",
+  "Telefon kamerasıyla okut, odaya katıl": "用手机相机扫描即可加入房间",
+  "Avcı adını yaz, sonra 🔑 Kodla Katıl'a bas": "输入猎人名字，然后点击 🔑 用代码加入",
 };

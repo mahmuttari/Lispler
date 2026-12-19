@@ -2291,4 +2291,6 @@ I18N.ar = {
   "{ad} takısı bulundu!": "وجدتَ حِلية {ad}!",
   "💍 Takı": "💍 حِلية",
   "Dokun: tak": "المس: ارتدِ",
+  "Telefon kamerasıyla okut, odaya katıl": "امسحه بكاميرا الهاتف للانضمام إلى الغرفة",
+  "Avcı adını yaz, sonra 🔑 Kodla Katıl'a bas": "اكتب اسم الصياد ثم اضغط 🔑 انضم بالرمز",
 };

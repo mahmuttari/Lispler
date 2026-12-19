@@ -2291,4 +2291,6 @@ I18N.hi = {
   "{ad} takısı bulundu!": "{ad} गहना मिल गया!",
   "💍 Takı": "💍 गहना",
   "Dokun: tak": "छुओ: पहनो",
+  "Telefon kamerasıyla okut, odaya katıl": "कमरे में जुड़ने के लिए फ़ोन कैमरे से स्कैन करें",
+  "Avcı adını yaz, sonra 🔑 Kodla Katıl'a bas": "अपना शिकारी नाम लिखें, फिर 🔑 कोड से जुड़ें दबाएँ",
 };

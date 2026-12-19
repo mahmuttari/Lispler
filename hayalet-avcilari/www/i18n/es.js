@@ -2291,4 +2291,6 @@ I18N.es = {
   "{ad} takısı bulundu!": "¡Encontraste el amuleto {ad}!",
   "💍 Takı": "💍 Amuleto",
   "Dokun: tak": "Toca: equipar",
+  "Telefon kamerasıyla okut, odaya katıl": "Escanéalo con la cámara del móvil para unirte a la sala",
+  "Avcı adını yaz, sonra 🔑 Kodla Katıl'a bas": "Escribe tu nombre de cazador y pulsa 🔑 Unirse con código",
 };

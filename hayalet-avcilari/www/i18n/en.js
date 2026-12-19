@@ -2291,4 +2291,6 @@ I18N.en = {
   "{ad} takısı bulundu!": "Found the {ad} charm!",
   "💍 Takı": "💍 Charm",
   "Dokun: tak": "Tap: equip",
+  "Telefon kamerasıyla okut, odaya katıl": "Scan with a phone camera to join the room",
+  "Avcı adını yaz, sonra 🔑 Kodla Katıl'a bas": "Enter your hunter name, then tap 🔑 Join with Code",
 };

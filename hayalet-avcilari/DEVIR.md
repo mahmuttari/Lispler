@@ -1,5 +1,28 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 19 Aralık 2026 (yerel, MARFEN) — çocuk istekleri: QR1, EMJ1, HAY2, GUL1, KOL1, GOR1, KUL1, AVS1 (YEREL COMMIT, YAYINDA DEĞİL)
+
+Kullanıcının 19 Ara mesajındaki 8 istek yapıldı; hepsi `ccr-e316a7ca-5sw0ow` dalında yerel commit, push EDİLMEDİ (onay bekliyor).
+- QR1 `3791242b`: oda kodunun yanında karekod (`karekod.js`, `lib/qrcode.js`); test qr1 9/9.
+- EMJ1 `e07b88c9`: emojili kısa mesajlar + sentez sesler (`emoji-mesaj.js`). Firebase kuralı `em` `firebase/database.rules.json`'a
+  yazıldı ama YAYINLANMADI (açık onay gerekir); yayınlanana kadar yalnız gönderen kendi balonunu görür. Test emj1 11/11.
+- HAY2 `fe4eab3f`: ülke başına 3-4 hayvan türü. hayvan.test'teki "TR tiftik-keçisi duvar" hatası ÖNCEDEN VAR (HEAD'de de düşüyor).
+- GUL1 `f2ba57d3`…`560970f3`: sevimli ifadeler (kıkırdama `gul`, dil çıkarma `dil`) 51 ülke + klasik; paftalar GL01-GL13
+  (`gorsel/CHATGPT-ISTEMI-GUL.md`, `hamgul/`); `hayalet-yuz.js` kıkırdama sesi (WebAudio). Test gul1 21/21.
+- KOL1 `6114e3e4`, `560970f3`: kart albümü (`koleksiyon.js`): 6 seri × 6 kart, seri ödülü 5.000-50.000 altın, albüm bitince 200 elmas;
+  menüde 📒 Albüm. Kart resimleri KO1/KO2 (`CHATGPT-ISTEMI-KOL.md`, `hamkol/`, `kol-*.webp`). Test kol1 27/27.
+  NOT: TOP1 kodu eskiden alınmıştı (test/top1 başka iş); bu yüzden KOL1.
+- GOR1 `560970f3`: günlük 3 görev (tarihten belirlenimli) + çevrimiçi takım görevleri (`gorevler.js`; uzak oyuncu kaydındaki mevcut `av`
+  alanı, yeni ağ alanı yok). Menüde 🎯 Görevler. Test gor1 22/22.
+- KUL1 `097ce52f`: 10. bölümden 1, 25.'den 2 sabit mitralyöz kulesi (`kule.js`); avcı üstüne çıkınca biner, 9 sn ateşte ısınır, 22 sn
+  soğur, boss'a binişte en çok %8. Hasar `totemVur` yoluyla. Pafta KU01 (`CHATGPT-ISTEMI-KULE.md`, `hamtotem/`). Test kul1 21/21.
+  Kule yalnız sahibinin ekranında çizilir (ağda görsel kopya yok).
+- AVS1 `43501f41`: süsler (`avci-sus.js`): 6 iz, 6 ayak halesi, 6 araç boyası (arac-3d.js `susAracBoya` kancası, bütün doygun gövde
+  malzemeleri seçilen tona). Seri ödülü süsler kart serisiyle açılır. Pafta AS01 (`CHATGPT-ISTEMI-AVCISUS.md`). Kod adları SUS1/SU01
+  ÖNCEDEN ALINMIŞTI (zemin süsleri, süper atış); bu yüzden AVS1/AS01, görseller `avs-*`. Test avs1 20/20; arc1 44, arc6 34 geçti.
+- 3D avcılara şapka yapılmadı (her model için ayrı oturtma gerekir); kullanıcıya sonraki iş olarak söylendi.
+- Bekleyen onaylar: (1) Firebase `em` kuralını yayınlamak, (2) web'e push.
+
 ## 15 Aralık 2026 (yerel, 1. bilgisayar) — BSK1 avcı çevresindeki dikdörtgen, ESK1 eski görsel yedeği, SYR1 sembol sahneleri (web + Play 3.31.0 (81) YAYINDA)
 
 - BSK1 (`0d757ae1`): `harita-yama.js` sembol/3B obje avcının çevresinden dikdörtgen kırpıyordu; artık `bsKatmanCiz(c,'arka'|'on')`

@@ -2412,4 +2412,10 @@ I18N.hi = {
   "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "हर दिन खेलो, लड़ी बढ़ाओ; 7वें दिन बड़ा इनाम!",
   "Sıradaki ödül:": "अगला इनाम:",
   "En uzun seri:": "सबसे लंबी लड़ी:",
+  "🔥 Günlük seri: her gün oyna, 7. günde büyük ödül.": "🔥 रोज़ की लड़ी: हर दिन खेलो, 7वें दिन बड़ा इनाम।",
+  "🃏 Kart albümü: yere düşen ışıltılı kartları topla, serileri tamamla.": "🃏 कार्ड एल्बम: गिरे हुए चमकते कार्ड उठाओ, सेट पूरे करो।",
+  "☀️ Günün görevleri ve takım görevleri.": "☀️ रोज़ के काम और टीम के काम।",
+  "🔫 Mitralyöz kulesi ve süsler; çevrimiçi arkadaşın da görür.": "🔫 मशीन-गन टावर और सजावट; ऑनलाइन दोस्त भी देखता है।",
+  "😀 Oyunda emoji gönder, karekodla arkadaş ekle.": "😀 खेल में इमोजी भेजो, QR कोड से दोस्त जोड़ो।",
+  "🚶 Avcın daha akıcı yürüyor, dururken poz veriyor.": "🚶 तुम्हारा शिकारी अब और सहज चलता है, रुकने पर पोज़ देता है।",
 };

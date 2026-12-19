@@ -2412,4 +2412,10 @@ I18N.ar = {
   "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "العب كل يوم لتكبر سلسلتك؛ جائزة كبيرة في اليوم السابع!",
   "Sıradaki ödül:": "الجائزة التالية:",
   "En uzun seri:": "أطول سلسلة:",
+  "🔥 Günlük seri: her gün oyna, 7. günde büyük ödül.": "🔥 السلسلة اليومية: العب كل يوم، جائزة كبيرة في اليوم السابع.",
+  "🃏 Kart albümü: yere düşen ışıltılı kartları topla, serileri tamamla.": "🃏 ألبوم البطاقات: اجمع البطاقات اللامعة التي تسقط وأكمل المجموعات.",
+  "☀️ Günün görevleri ve takım görevleri.": "☀️ مهام يومية ومهام جماعية.",
+  "🔫 Mitralyöz kulesi ve süsler; çevrimiçi arkadaşın da görür.": "🔫 برج رشاش وزينة؛ يراها صديقك على الإنترنت أيضًا.",
+  "😀 Oyunda emoji gönder, karekodla arkadaş ekle.": "😀 أرسل الرموز التعبيرية في اللعبة وأضف أصدقاء برمز QR.",
+  "🚶 Avcın daha akıcı yürüyor, dururken poz veriyor.": "🚶 صيادك يمشي بسلاسة أكبر ويتخذ وضعية عندما يقف ساكنًا.",
 };

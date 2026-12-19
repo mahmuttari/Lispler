@@ -2412,4 +2412,10 @@ I18N.zh = {
   "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "每天来玩，连胜越来越长；第 7 天有大奖！",
   "Sıradaki ödül:": "下一个奖励：",
   "En uzun seri:": "最长连胜：",
+  "🔥 Günlük seri: her gün oyna, 7. günde büyük ödül.": "🔥 每日连胜：天天来玩，第 7 天有大奖。",
+  "🃏 Kart albümü: yere düşen ışıltılı kartları topla, serileri tamamla.": "🃏 卡片相册：捡起掉落的闪亮卡片，集齐整套。",
+  "☀️ Günün görevleri ve takım görevleri.": "☀️ 每日任务和团队任务。",
+  "🔫 Mitralyöz kulesi ve süsler; çevrimiçi arkadaşın da görür.": "🔫 机枪塔和装饰；在线好友也能看到。",
+  "😀 Oyunda emoji gönder, karekodla arkadaş ekle.": "😀 在游戏中发送表情，用二维码添加好友。",
+  "🚶 Avcın daha akıcı yürüyor, dururken poz veriyor.": "🚶 你的猎人走得更流畅，站着不动时会摆姿势。",
 };

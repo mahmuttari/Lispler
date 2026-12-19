@@ -2412,4 +2412,10 @@ I18N.es = {
   "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "¡Juega cada día para aumentar tu racha; gran premio el día 7!",
   "Sıradaki ödül:": "Próximo premio:",
   "En uzun seri:": "Racha más larga:",
+  "🔥 Günlük seri: her gün oyna, 7. günde büyük ödül.": "🔥 Racha diaria: juega cada día, gran premio el día 7.",
+  "🃏 Kart albümü: yere düşen ışıltılı kartları topla, serileri tamamla.": "🃏 Álbum de cartas: recoge las cartas brillantes que caen y completa las series.",
+  "☀️ Günün görevleri ve takım görevleri.": "☀️ Misiones diarias y misiones de equipo.",
+  "🔫 Mitralyöz kulesi ve süsler; çevrimiçi arkadaşın da görür.": "🔫 Torreta ametralladora y adornos; tu amigo en línea también los ve.",
+  "😀 Oyunda emoji gönder, karekodla arkadaş ekle.": "😀 Envía emojis en el juego y añade amigos con un código QR.",
+  "🚶 Avcın daha akıcı yürüyor, dururken poz veriyor.": "🚶 Tu cazador camina con más fluidez y posa cuando está quieto.",
 };

@@ -44,9 +44,9 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🏺 Each country's map now has its own cultural symbols and road borders.
-🧊 The signature objects of all 51 countries are now 3D: pots, teapots, drums, tuk-tuks and more.
-🍳 New legendary item Frying Pan: the hunter swings it at the crocodile, which squeaks and flees, dropping 10 coins.
-🏪 Shops now use each country's own buildings.
-↩️ Back buttons sit in the top left on every screen.
-🛡️ When the shield totem absorbs a hit, you are briefly invulnerable.
+🔥 Daily streak: play every day, big reward on day 7.
+🃏 Card album: pick up the sparkling cards that drop and complete the sets.
+☀️ Daily quests and team quests.
+🔫 Machine-gun turret and decorations; your online friend sees them too.
+😀 Send emojis in game and add friends with a QR code.
+🚶 Your hunter walks more smoothly and strikes a pose when standing still.

@@ -2412,4 +2412,10 @@ I18N.en = {
   "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "Play every day to grow your streak; big reward on day 7!",
   "Sıradaki ödül:": "Next reward:",
   "En uzun seri:": "Longest streak:",
+  "🔥 Günlük seri: her gün oyna, 7. günde büyük ödül.": "🔥 Daily streak: play every day, big reward on day 7.",
+  "🃏 Kart albümü: yere düşen ışıltılı kartları topla, serileri tamamla.": "🃏 Card album: pick up the sparkling cards that drop and complete the sets.",
+  "☀️ Günün görevleri ve takım görevleri.": "☀️ Daily quests and team quests.",
+  "🔫 Mitralyöz kulesi ve süsler; çevrimiçi arkadaşın da görür.": "🔫 Machine-gun turret and decorations; your online friend sees them too.",
+  "😀 Oyunda emoji gönder, karekodla arkadaş ekle.": "😀 Send emojis in game and add friends with a QR code.",
+  "🚶 Avcın daha akıcı yürüyor, dururken poz veriyor.": "🚶 Your hunter walks more smoothly and strikes a pose when standing still.",
 };

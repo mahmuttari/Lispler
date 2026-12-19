@@ -910,6 +910,18 @@ function pozModelAnahtar(charKey, costumeIdx) {
 function pozModelAl(charKey, costumeIdx) {
   const k = pozModelAnahtar(charKey, costumeIdx);
   if (!k) return null;
+  if (efsaneKostumMu(charKey, costumeIdx)) { // EFK1: pozlu modelin altın kopyası (taban model paylaşılır, malzemeler kopyadır)
+    const ek = k + "#efsane";
+    if (_pozModel.has(ek)) return _pozModel.get(ek);
+    const taban = _pozModel.has(k) ? _pozModel.get(k) : (_pozModelBekleyen.has(k) || pozModelYukle(k), undefined);
+    if (taban === undefined) return null;
+    if (!taban) { _pozModel.set(ek, null); return null; }
+    const kok = taban.kok.clone(true);
+    efsaneGiydir(kok);
+    const kopya = Object.assign({}, taban, { kok });
+    _pozModel.set(ek, kopya);
+    return kopya;
+  }
   if (_pozModel.has(k)) return _pozModel.get(k);
   if (!_pozModelBekleyen.has(k)) pozModelYukle(k);
   return null;
@@ -1037,6 +1049,23 @@ function zirhTanimAl(charKey, id) {
   const tn = typeof f === "function" ? f(id) : null;
   return tn && tn.avci === charKey ? tn : null;
 }
+// EFK1 (19 Ara 2026, kullanıcı: "Fanatik isimli karakterin efsane ve beyaz gi kostümleri arasında bir fark yok"): Efsane kostümün
+// kendi modeli yok (kostüm-1 modeli); 3B'de altın kaplama ve hafif altın ışıma ile ayrışır (iskelet, pozlu model, pişirilmiş kareler).
+function efsaneKostumMu(charKey, costumeIdx) {
+  if (charKey === "bot") return false;
+  try { return !!(typeof COSTUMES !== "undefined" && COSTUMES[charKey] && COSTUMES[charKey][costumeIdx] && COSTUMES[charKey][costumeIdx].efsane); } catch (_) { return false; }
+}
+const EFSANE_RENK = new THREE.Color("#ffd36b"), EFSANE_ISIK = new THREE.Color("#8a5a00");
+function efsaneGiydir(kok) {
+  kok.traverse((n) => {
+    if (!n.isMesh || !n.material || n.material.name === "kontur" || n.userData.malAd === "kontur") return;
+    const m = n.material.clone();
+    if (m.map) m.color = EFSANE_RENK.clone();
+    else if (m.color) m.color = m.color.clone().lerp(new THREE.Color("#fbbf24"), 0.55);
+    if ("emissive" in m) { m.emissive = EFSANE_ISIK.clone(); m.emissiveIntensity = 0.45; }
+    n.material = m;
+  });
+}
 function avciGlbIskelet(charKey, costumeIdx, gunKey, zirh) {
   const kok = _avciGlb.get(avciGlbAnahtar(charKey, costumeIdx)).clone(true);
   kok.traverse((n) => {
@@ -1047,6 +1076,7 @@ function avciGlbIskelet(charKey, costumeIdx, gunKey, zirh) {
   });
   const j = (ad) => kok.getObjectByName(ad);
   for (const ad of AVCI_EKLEM) { const e = j(ad).rotation; e.set(e.x + 0, e.y + 0, e.z + 0); } // yükleyici kuaterniyondan -0 üretebilir: +0'a çevrilir
+  if (efsaneKostumMu(charKey, costumeIdx)) efsaneGiydir(kok); // EFK1: silah eklenmeden (silah altın olmaz)
   const silah = silahUcuBul((gunKey && silahDukkanKur(gunKey)) || karSilahGlb(charKey, kinkinSilahKur()));
   const elSag = j("elSag");
   elSag.add(silah.grup); // kod iskeletiyle aynı: silah grubu elSag başlangıcında (kabza avuçta durur)
@@ -1794,7 +1824,21 @@ function canlandir(rig, d, o, dt, simdi) {
   }
   if (rig.silahGrup) rig.silahGrup.visible = otur !== "oturAta"; // SUR2: sürüşte (motor) silah gizli; başka her durumda görünür
   // Ok yalnız nişanda ve ateş ederken görünür (Güllu'nun yayı; GUL2: nişanda da)
-  if (rig.silahOk) rig.silahOk.visible = rec > 0.05 || d.nisan > 0.5;
+  // OKA1 (19 Ara 2026, kullanıcı: "Ok saçma bir şekilde elinde duruyor. Oku gerip atsın"): nişanda ok tam gerili (kirişe doğru geride);
+  // atış anında (rec > 0,7) ok bırakılmıştır, yayda görünmez (mermi olarak uçar); sonra yeni ok yerleşir ve geriye çekilir.
+  if (rig.silahOk) {
+    const ok = rig.silahOk;
+    if (ok.userData.y0 === undefined) {
+      ok.userData.y0 = ok.position.y;
+      let uz = 0;
+      ok.traverse((n) => { if (n.isMesh && n.geometry) { if (!n.geometry.boundingBox) n.geometry.computeBoundingBox(); const b = n.geometry.boundingBox; uz = Math.max(uz, (b.max.y - b.min.y) * Math.abs(n.scale.y || 1)); } });
+      ok.userData.uz = uz * Math.abs(ok.scale.y || 1);
+    }
+    const birakti = rec > 0.7;
+    ok.visible = !birakti && (rec > 0.05 || d.nisan > 0.5);
+    const ger = birakti ? 0 : rec > 0.05 ? 1 - rec / 0.7 : 1; // 0: yeni yerleşti, 1: tam gerili
+    ok.position.y = ok.userData.y0 + ger * 0.32 * (ok.userData.uz || 0);
+  }
   if (o.kimlik !== "bake" && dt > 0) gecisUygula(rig, d, poz ? "poz" : kl ? kl.poz : "kod", simdi);
   // Ara sıra göz kırpma (göz kutuları dikeyde kısalır)
   const dongu = (simdi / 1000 + (o.kimlik || "").length * 0.37) % 3.4;
@@ -1902,7 +1946,7 @@ function yerSec(s, gorunum) {
 // ATL1: atlas yardımcıları. Model anahtarı avciGlbAnahtar (aynı GLB'yi kullanan kostümler tek atlas modelidir); ülke botu (aksesuarlı) atlas dışı.
 // Durum: 0 atlasta yok (canlı pişirme), 1 yükleniyor, 2 var.
 const NADIR_SILAH_3D = { buzkristal: 1, firtina: 1, kuyruklu: 1 }; // AZR4: nadir silahlar atlasta yok, 3B yoldan çizilir
-function atlasModel(charKey, costumeIdx, gunKey) { const zk = zirhAyir(gunKey); return (charKey === "bot" && costumeIdx > 0) || zk.zirh || NADIR_SILAH_3D[zk.gun] ? null : avciGlbAnahtar(charKey, costumeIdx); } // AZR2: zırhlı avcı atlas dışı
+function atlasModel(charKey, costumeIdx, gunKey) { const zk = zirhAyir(gunKey); return (charKey === "bot" && costumeIdx > 0) || efsaneKostumMu(charKey, costumeIdx) || zk.zirh || NADIR_SILAH_3D[zk.gun] ? null : avciGlbAnahtar(charKey, costumeIdx); } // AZR2: zırhlı avcı atlas dışı
 function atlasDurum(charKey, costumeIdx, gunKey) {
   if (!_atlasAcik) return 0;
   if (!_atlas) return 1; // modül yükleniyor

@@ -914,6 +914,7 @@ const _izParlama = (() => { // yumuşak parlama sprite'ı bir kez çizilir (kare
 })();
 function aeMermiIziCiz(ctx, p) {
   if (!p || p.charKey === "bot") return;
+  if (p.charKey === "gul" && !p.gun && !p.sup) return; // OKA1: Güllü'nün oku parlayan top gibi görünmesin
   const t = performance.now() / 1000;
   // Yumuşak parlama (nabız): önceden çizilmiş sprite
   const r = 10 + Math.sin(t * 10 + p.x * 0.05) * 2;
@@ -964,7 +965,8 @@ function aeMermiKareCiz(ctx, p, ang) {
   // Varsayılan mermi: mermi-enerji kareleri varsa hıza göre döndürülür. Avcının kendi mermi resmi (mermi-<avcı>) varsa o çizilir
   // (game.js drawProjectile); enerji kareleri yalnız resmi olmayan avcıya yedektir (önceden Kent'in resmi hiç görünmüyordu).
   const kendiResmi = p.charKey && typeof gorsel === "function" && gorsel("mermi-" + p.charKey);
-  if (!p.gun && p.charKey !== "bot" && !kendiResmi && hos && animHazir("mermi-enerji")) {
+  // OKA1: okçular (Güllü, Mark) resim gelmeden enerji topu atmaz; kod ya da ok resmi çizilir
+  if (!p.gun && p.charKey !== "bot" && p.charKey !== "gul" && p.charKey !== "mark" && !kendiResmi && hos && animHazir("mermi-enerji")) {
     const kare = animDongu("mermi-enerji", performance.now() / 1000, 12);
     if (kare) { ctx.save(); ctx.rotate(ang); animCiz(ctx, "mermi-enerji", kare, -10, -10, 20, 20); ctx.restore(); return true; }
   }

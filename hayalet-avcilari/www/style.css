@@ -3923,3 +3923,21 @@ html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: aut
 }
 #screen-menu.dekor-durgun .hunter-toz .yildiz { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { #screen-menu .hunter-toz .yildiz { animation: none !important; opacity: 0.8; } }
+
+/* UYR2 (19 Ara 2026, kullanıcı: "Uyarı yazıları çok büyük. Bunlar biraz küçülsün ve flu olsun"): oyun sırasında elit bandı,
+   üst şerit ve kısa bildirimler daha küçük ve yarı saydam; menüde (oyun dışı) eski boyutları kalır */
+body.oyunda #elit-bant { font-size: 10.5px; padding: 3px 9px; gap: 5px; }
+body.oyunda #elit-bant.show { opacity: 0.6; }
+body.oyunda #elit-bant .eb-ik { font-size: 14px; }
+body.oyunda #elit-bant .eb-ip { font-size: 10px; }
+body.oyunda .toast { font-size: 12px; padding: 6px 11px; background: rgba(16, 9, 34, 0.55); border-color: rgba(255, 201, 77, 0.35); box-shadow: none; }
+body.oyunda .toast.show { opacity: 0.78; }
+body.oyunda .bnr-serit { font-size: 12px; }
+body.oyunda .bnr-serit.show { opacity: 0.72; }
+body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
+
+/* MRT1: avcı mertebesi rozeti (menüde adın yanında; dokununca ilerleme) */
+.mertebe-rozet { margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; border: 1px solid rgba(255, 201, 77, 0.6);
+  background: rgba(255, 201, 77, 0.14); color: var(--altin, #fbbf24); font: 700 12px/1.4 var(--font-baslik, inherit); cursor: pointer;
+  white-space: nowrap; vertical-align: middle; }
+.mertebe-rozet:empty { display: none; }

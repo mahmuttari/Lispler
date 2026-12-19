@@ -81,6 +81,7 @@ function tavaVur(tm) {
   const p = game.player;
   d.bekle = TAVA.ara;
   d.salla = { t: 0, a: Math.atan2(k.y - p.y, k.x - p.x), vx: k.x, vy: k.y };
+  game._tavaAgSayac = ((game._tavaAgSayac || 0) + 1) % 170; // TAV-AG: öbür oyunculara sallama (game.js tavaGonder)
   d.viyak = TAVA.viyakGecikme;
   const ys = enYakinSu(tm.x, tm.y);
   d.korku.push({ su: ys.su, x: tm.x, y: tm.y, kalan: TAVA.kiyiSure });

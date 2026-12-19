@@ -1966,3 +1966,32 @@
   AG._pingSinif = pingSinif;
   AG._pingGoster = pingGoster;
 })();
+
+// YNO1 (19 Ara 2026, kullanıcı: "Oyunu yenilemezsek hayaletler çıkmıyor online oyunda"): yeni oyun için sunucuya yeniden bağlanırken
+// önceki oyunun harita / yolculuk / hayalet durumu taşınmaz; bağlantı sayfa yenilenmiş gibi sıfırdan kurulur (harita yeniden ölçülür,
+// yolculuk kurulumu yeniden yollanır, eski hayalet kimlikleri "ölü" sayılmaz).
+(function () {
+  'use strict';
+  var AG = window.AgSunucu;
+  if (!AG || !AG._k || typeof AG.basla !== 'function') return;
+  var K = AG._k;
+  AG.durumSifirla = function () {
+    K.haritaIs = null; K.izgara = null; K.haritaRle = null; K.haritaKimlik = 0; K.sunucuHaritaKimlik = 0;
+    K.haritaImza = ''; K.haritaImzaZaman = -1e9; K.haritaGonderimMs = -1e9; K._sonWalls = null; K._sonWaters = null;
+    K.yolDuzen = null; K.yolKurulum = 0; K.yolGonderildi = false; K.yolSayac = null; K.yolGorulen = null;
+    K.oyunDurum = { bolum: 0, bayrak: 0 }; K.bolumZaman = -1e9;
+    if (K.olenler && K.olenler.clear) K.olenler.clear();
+    if (K.vurusKuyruk && K.vurusKuyruk.clear) K.vurusKuyruk.clear();
+    if (K.hayaletler && K.hayaletler.clear) {
+      if (K.hayaletler.size > 0 && typeof game !== 'undefined' && game && game.ghosts) game.ghosts = game.ghosts.filter(function (g) { return !g.sunucu; });
+      K.hayaletler.clear();
+    }
+    K.deger = null; K.degerZaman = -1;
+  };
+  var eskiBasla = AG.basla;
+  AG.basla = function (oda, uid) {
+    if (K.calisiyor) AG.dur();
+    try { AG.durumSifirla(); } catch (e) { AG.istatistik.sonHata = 'sifirla hata'; }
+    return eskiBasla.call(this, oda, uid);
+  };
+})();

@@ -64,6 +64,7 @@ try {
       out['idle' + dir.toFixed(1)] = olc('gul', 'idle', 0, false, dir);
       out['walk' + dir.toFixed(1)] = olc('gul', 'walk', 3, false, dir);
       out['shoot' + dir.toFixed(1)] = olc('gul', 'shoot', 1, true, dir);
+      out['ger' + dir.toFixed(1)] = olc('gul', 'shoot', 0, true, dir); // OKA1: gerilmiş yay (rec 0,45)
       out['walkN' + dir.toFixed(1)] = olc('gul', 'walk', 3, true, dir);
     }
     // TPM2: atış karesinde Kinkin'in gövdesi geri yaslanır, eldeki silah da kalkar (Güllu'nun yayı dünyaya sabit). Nişan yönü
@@ -89,10 +90,12 @@ try {
       assert.ok(q.ileri[0] < -0.8, ad + ': namlu sağa dönük değil ' + q.ileri);
     }
   });
-  await sina('nişanda ve atışta ok görünür; yay dikey düzlemde, namlu ileri (0, sin 0,69, cos 0,69) — her bakış yönünde aynı', () => {
+  await sina('nişanda ve gerilmiş yayda ok görünür, atış karesinde ok uçmuştur; yay dikey düzlemde, namlu ileri (0, sin 0,69, cos 0,69) — her bakış yönünde aynı', () => {
     for (const ad of ['shoot0.0', 'shoot0.5', 'shoot1.6', 'walkN0.0', 'walkN1.6']) {
       const q = r[ad];
-      assert.equal(q.ok, true, ad + ': ok görünmüyor');
+      // OKA1: atış karesinde (rec 1) ok yaydan çıkmıştır (gizli); gerilmiş karede ve nişanda görünür
+      assert.equal(q.ok, !ad.startsWith('shoot'), ad + ': ok görünürlüğü yanlış');
+      if (ad.startsWith('shoot')) assert.equal(r['ger' + ad.slice(5)].ok, true, ad + ': gerilmiş karede ok görünmüyor');
       yakin(q.ileri, [0, Math.sin(0.69), Math.cos(0.69)], 0.03, ad + ' namlu');
       yakin(q.yukari, [0, Math.cos(0.69), -Math.sin(0.69)], 0.03, ad + ' yukarı');
     }

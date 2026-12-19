@@ -3228,6 +3228,32 @@ function efsaneAuraCiz(ctx, x, y, now = performance.now()) {
   ctx.restore();
 }
 
+// OKA1 (19 Ara 2026, kullanıcı: "Güllü'nün oku gittiği görünsün, ok atıyor, başka bir şey uçuyor havada"): Güllü'nün mermisi
+// gerçek ok: Mark'ın ok resmi (ChatGPT) bir kez kopyalanır, yeşil tüyler Güllü'nün pembesine boyanır.
+let _gulOk = null, _gulOkYukle = null;
+function gulOkResmi() {
+  if (_gulOk) return _gulOk;
+  let im = typeof gorsel === "function" ? gorsel("mermi-mark") : null;
+  if (!im) { // Mark'ın ülke resimleri henüz yüklenmemiş olabilir: ok resmi kendisi yüklenir
+    if (!_gulOkYukle) { _gulOkYukle = new Image(); _gulOkYukle.src = "gorsel/mermi-mark.webp"; }
+    im = _gulOkYukle;
+  }
+  if (!im || !im.complete || !im.naturalWidth) return null;
+  try {
+    const c = document.createElement("canvas");
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext("2d");
+    x.drawImage(im, 0, 0);
+    const v = x.getImageData(0, 0, c.width, c.height), d = v.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      if (g > r + 20 && g > b + 10) { const l = g; d[i] = Math.min(255, l * 1.15 + 40); d[i + 1] = Math.round(l * 0.45); d[i + 2] = Math.min(255, Math.round(l * 0.8 + 20)); }
+    }
+    x.putImageData(v, 0, 0);
+    _gulOk = c;
+  } catch (_) { _gulOk = null; return null; }
+  return _gulOk;
+}
 function drawProjectile(ctx, p) {
   if (typeof aeMermiIziCiz === "function") aeMermiIziCiz(ctx, p); // iz ve parlama (anim-ek.js)
   if (p.sup && typeof superMermiCiz === "function") superMermiCiz(ctx, p); // SLH3: süper mermi ışığı, izi, pırıltıları
@@ -3236,6 +3262,15 @@ function drawProjectile(ctx, p) {
   if (p.sup && typeof superMermiOlcek === "function") { const so = superMermiOlcek(p); ctx.scale(so, so); } // SLH3: kademe büyüklüğü
   const ang = Math.atan2(p.vy, p.vx);
   if (typeof aeMermiKareCiz === "function" && aeMermiKareCiz(ctx, p, ang)) { ctx.restore(); return; }
+  if (!p.gun && p.charKey === "gul" && typeof gulOkResmi === "function") { // OKA1: Güllü gerçek ok atar (kalpli anahtar değil)
+    const ok = gulOkResmi();
+    if (ok) {
+      const en = 50 * (p.k || 1), boy = en * ok.height / ok.width;
+      ctx.save(); ctx.rotate(ang);
+      ctx.drawImage(ok, -en / 2, -boy / 2, en, boy);
+      ctx.restore(); ctx.restore(); return;
+    }
+  }
   if (!p.gun && p.charKey) {
     const yaricap = { kinkin: 8, veryi: 8, kornet: 9, mark: 13, gul: 13, kent: 9, ponko: 8, rani: 5.5, beti: 7, fanatik: 10, silsen: 7, sercin: 18 }[p.charKey];
     if (yaricap && typeof gorsel === "function" && gorsel("mermi-" + p.charKey) && typeof gorselKutuya === "function") {
@@ -3352,6 +3387,7 @@ function drawProjectile(ctx, p) {
     case "gul": {
       // Tahta ok (Mark kırmızı tüy / Gül sarı tüy)
       ctx.rotate(ang);
+      if (p.charKey === "gul") ctx.scale(1.7, 1.7); // OKA1: resim yoksa da ok seçilir boyda
       ctx.fillStyle = "#92400e";
       ctx.fillRect(-9, -1, 16, 2);
       ctx.fillStyle = "#9ca3af";
@@ -3935,6 +3971,7 @@ function akiPariltiEkle(el) {
 // ====== EKRAN YÖNETİMİ ======
 function showScreen(id) {
   const yeni = document.getElementById(id);
+  document.body.classList.toggle("oyunda", id === "screen-game"); // UYR2: oyun içi uyarılar küçük ve yarı saydam (style.css)
   const az = akiAzHareket();
   document.querySelectorAll(".screen").forEach((s) => {
     if (s === yeni) return;
@@ -4478,6 +4515,7 @@ function kaydimiTazele(zorla) {
   _sonGn = null; _gnBeklet = 0;
   _sonTt = null; _ttBeklet = 0; // TOT4: kayıt yeniden yazılınca totemler de yeniden gider
   _sonNr = -1; _nrBeklet = 0; // NARA-AG
+  _sonTv = -1; _tvBeklet = 0; // TAV-AG
   rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, kayit);
   if (game.running && online.mode) ayrilmaKaydiHazirla(true); // AYR1: kopup geri gelen yeniden odada (ayrılan sayılmaz); kayıt yeni avla yazılır
 }
@@ -4799,6 +4837,7 @@ function startMpSync() {
   _sonGn = null; _gnBeklet = 0;
   _sonTt = null; _ttBeklet = 0; // TOT4: kayıt yeniden yazılınca totemler de yeniden gider
   _sonNr = -1; _nrBeklet = 0; // NARA-AG
+  _sonTv = -1; _tvBeklet = 0; // TAV-AG
   _sonPickupImza = "";
   online.pushTimer = setInterval(mpPush, MP_PUSH_MS);
   if (online.mode === "host") startEventsListener();
@@ -4912,6 +4951,7 @@ async function kaydimiGonder() {
   silahiGonder();
   totemleriGonder();
   naraGonder(); // NARA-AG
+  tavaGonder(); // TAV-AG
   if (!Object.keys(degisen).length) return;
   Object.assign(_sonOyuncuKaydi, degisen);
   delete _sonOyuncuKaydi.lastSeen;
@@ -4985,6 +5025,34 @@ async function totemleriGonder() {
     if (await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { tt: k.metin })) _sonTt = k.imza;
     else _ttBeklet = performance.now() + 30000;
   } finally { _ttYolda = false; }
+}
+
+// TAV-AG (kullanıcı, 19 Ara 2026: "Online oyunda tava vurma hareketini diğer oyuncular göremiyor"): her tava vuruşunda
+// tv = sayaç × 360 + açı (derece, 0-359; sayaç 0-169, en çok 61.559) yazılır; öbür istemciler değer değişince sallamayı oynatır.
+// Kural tv'yi henüz bilmiyorsa yazım reddedilir, 30 sn denenmez (oyun etkilenmez).
+let _sonTv = -1, _tvBeklet = 0, _tvYolda = false;
+async function tavaGonder() {
+  const simdi = performance.now();
+  if (_tvYolda || simdi < _tvBeklet || !online.roomId || !online.uid) return;
+  const s = game.tava && game.tava.salla;
+  if (!s || !(game._tavaAgSayac >= 0)) return;
+  const tv = (game._tavaAgSayac % 170) * 360 + ((Math.round(s.a * 180 / Math.PI) % 360) + 360) % 360;
+  if (tv === _sonTv) return;
+  _tvYolda = true;
+  try {
+    if (await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { tv })) _sonTv = tv;
+    else _tvBeklet = performance.now() + 30000;
+  } finally { _tvYolda = false; }
+}
+function tavaUzakGeldi(rp, tv) {
+  if (!(tv >= 0)) return;
+  if (rp._sonTv === undefined) { rp._sonTv = tv; return; } // katılırken eski değer oynatılmaz
+  if (rp._sonTv === tv) return;
+  rp._sonTv = tv;
+  const a = (tv % 360) * Math.PI / 180;
+  rp._tavaSalla = { t: 0, bas: performance.now(), a, vx: rp.x + Math.cos(a) * 60, vy: rp.y + Math.sin(a) * 60 };
+  if (typeof audio !== "undefined" && typeof audio.tavaVur === "function" && game.player
+    && Math.hypot(rp.x - game.player.x, rp.y - game.player.y) < 700) audio.tavaVur();
 }
 
 // NARA-AG: son karakter sözüm (nr = sıra × 64 + söz dizini, nara.js naraAgDeger) — öbür oyuncular sesini duyar, yazısını görür.
@@ -5942,6 +6010,7 @@ function uzakOyunculariGuncelle(players) {
     rp.gun = typeof np.gn === "string" && GUNS[np.gn] ? np.gn : ""; // DNG5: envanter silahı (eski sürüm/kural: alan yok → "")
     rp.totemler = totemAyristir(np.tt, rp.totemler, simdi); // TOT4: öbür oyuncunun totemleri (eski sürüm/kural: alan yok → [])
     if (typeof np.nr === "number" && typeof naraUzakGeldi === "function") naraUzakGeldi(uid, rp, np.nr); // NARA-AG: öbür oyuncunun karakter sözü
+    if (typeof np.tv === "number") tavaUzakGeldi(rp, np.tv); // TAV-AG: öbür oyuncunun tava sallaması
     if (typeof emojiUzakGeldi === "function") emojiUzakGeldi(uid, np.name, np.em); // EMJ1: emojili kısa mesaj
     if (typeof gorevUzakAv === "function") gorevUzakAv(uid, np.av); // GOR1: takım görevi (avcıların yakaladığı toplam)
     if (typeof susUzakGeldi === "function") susUzakGeldi(rp, np.sb); // AVS2: arkadaşın izi, halesi ve binik olduğu kule
@@ -6517,6 +6586,7 @@ window.addEventListener("uc-avci-model", gor3bYenile);
 // ====== MENÜ ======
 function refreshMenu() {
   document.getElementById("menu-player").textContent = save.playerName || t("Avcı");
+  if (typeof mertebeYaz === "function") mertebeYaz(); // MRT1
   akiSayacYaz(document.getElementById("menu-para"), save.para);
   akiSayacYaz(document.getElementById("menu-elmas"), save.elmas);
   akiSayacYaz(document.getElementById("menu-zumrut"), save.zumrut);
@@ -7160,7 +7230,22 @@ function showShopTab(tab) {
   refreshShop();
 }
 
+// MGZ1 (19 Ara 2026, kullanıcı: "Mağazadan cephane satın alırken sayfa yenilenir gibi oluyor, yok olup geri geliyor"): liste yeniden
+// kurulurken yüksekliği ve kaydırma konumu korunur, resimler önceki kareden hazır kalır; satın alınca sayfa başa sıçramaz, boş görünmez.
 function refreshShop() {
+  const content = document.getElementById("shop-content");
+  if (!content) return _refreshShopIc();
+  const kaplar = [];
+  for (let e = content; e && e !== document.body; e = e.parentElement) if (e.scrollTop > 0) kaplar.push([e, e.scrollTop]);
+  const yuk = content.offsetHeight;
+  if (yuk) content.style.minHeight = yuk + "px";
+  try { _refreshShopIc(); } finally {
+    for (const [e, st] of kaplar) e.scrollTop = st;
+    content.style.minHeight = "";
+    for (const [e, st] of kaplar) if (e.scrollTop !== st) e.scrollTop = st;
+  }
+}
+function _refreshShopIc() {
   akiSayacYaz(document.getElementById("shop-para"), save.para);
   akiSayacYaz(document.getElementById("shop-elmas"), save.elmas);
   const content = document.getElementById("shop-content");
@@ -12522,6 +12607,7 @@ function oyunSonu(won, cevrimici, reklamsiz = false, siralama = null) {
   // (eski sürümlü kurucuyla 52, 53… bölüm oynanabilir: ülke sayısı 51'de sınırlı)
   const gecilen = tur ? Math.max(0, Math.min(game.level, ULKE_SAYISI) - (game.turBaslangic || game.level) + (turBitti ? 1 : 0)) : Math.max(0, game.level - (game.baslangicBolum || 1));
   const completionBonus = gecilen * 50;
+  if (typeof mertebeIlerle === "function") mertebeIlerle(gecilen); // MRT1: geçilen bölümler mertebeye sayılır
   const finalPara = game.runPara + completionBonus;
 
   // Yüksek bölüm rekoru (yeni rekor sevinç anıdır: geçiş reklamı gösterilmez). Ortadan katılan istemci rekor kırmaz.

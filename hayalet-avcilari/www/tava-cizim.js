@@ -96,14 +96,27 @@ function tavaAltinCiz(ctx) {
 }
 
 // 6) Üst katman çizimi (sallama + timsah yıldızları)
+// TAV-AG (kullanıcı, 19 Ara 2026: "Online oyunda tava vurma hareketini diğer oyuncular göremiyor"): sallama çizimi her
+// avcı için (kendi avcımız ve çevrimiçindeki öbür oyuncular, game.js tavaUzakGeldi) aynı işlevle çizilir.
 function tavaUstCiz(ctx) {
   const az = typeof aeAzHareket === "function" && aeAzHareket();
   const t = game.tava;
-  if (t && t.salla && game.player && !game.player.olu) {
-    const salla = t.salla;
+  if (t && t.salla && game.player && !game.player.olu) tavaSallaCiz(ctx, t.salla, game.player.x, game.player.y, az);
+  if (typeof online !== "undefined" && online && online.mode && online.remotePlayers) {
+    const simdi = performance.now();
+    for (const rp of Object.values(online.remotePlayers)) {
+      const s = rp && rp._tavaSalla;
+      if (!s) continue;
+      s.t = (simdi - s.bas) / 1000;
+      if (s.t > TAVA.sallaSure || rp.dead || !Number.isFinite(rp.x)) { rp._tavaSalla = null; continue; }
+      tavaSallaCiz(ctx, s, rp.x, rp.y, az);
+    }
+  }
+  tavaTimsahYildizCiz(ctx, az);
+}
+function tavaSallaCiz(ctx, salla, px, py, az) {
+  {
     const u = Math.min(1, salla.t / TAVA.sallaSure);
-    const px = game.player.x;
-    const py = game.player.y;
     const aci = salla.a - 1.2 + 2.4 * (1 - Math.pow(1 - u, 2));
     // Yay izi
     if (!az) {
@@ -143,6 +156,8 @@ function tavaUstCiz(ctx) {
       ctx.restore();
     }
   }
+}
+function tavaTimsahYildizCiz(ctx, az) {
   // Vurulan timsahların üstünde yıldızlar
   if (game.timsahlar) {
     const now = performance.now();

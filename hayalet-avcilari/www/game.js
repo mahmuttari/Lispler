@@ -5286,18 +5286,33 @@ function aradegerle(o, simdi, gecikme) {
   o.y = _gk.y + (o._ky || 0);
 }
 
+// YAT1 (kullanıcı, 19 Ara 2026: "atış yaparken ve yürürken ayakları duruyormuş gibi oluyor; bir anlık duraklayıp yürümeye devam
+// etsin ama ani olmasın, yavaşça yavaşlayıp yavaşça hızlansın"): yürürken her atışta hız kısa bir eğriyle düşer ve geri gelir
+// (50 ms yumuşak iniş, 20 ms bekleme, 130 ms yumuşak çıkış; en düşük %45). Bu eğri oyuncunun yürüme hızına
+// uygulanır; adım fazı gidilen yoldan aktığı için bacaklar da aynı oranda yavaşlar (ayak kaymaz).
+const YAT_IN = 50, YAT_BEKLE = 20, YAT_CIK = 130, YAT_ALT = 0.45;
+function yatYumusak(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+function atisYavaslama(t) {
+  if (!(t >= 0)) return 1;
+  if (t < YAT_IN) return 1 - (1 - YAT_ALT) * yatYumusak(t / YAT_IN);
+  if (t < YAT_IN + YAT_BEKLE) return YAT_ALT;
+  if (t < YAT_IN + YAT_BEKLE + YAT_CIK) return YAT_ALT + (1 - YAT_ALT) * yatYumusak((t - YAT_IN - YAT_BEKLE) / YAT_CIK);
+  return 1;
+}
+// YAT1: uc-avci.js yürürken atışta alt gövdeyi yürüyüş klibinden alır (ayaklar donmaz).
+
 // ADM1: yürüme fazı zamandan değil gidilen yoldan akar (adım attığı kadar ilerler, ilerlediği kadar adım atar).
 // o[alan] fazdır (walkPhase birimi; 12 ile çarpılınca radyan, bir devir ADM_PERIYOT = bir tam adım çifti); 0 = duruyor.
 // dx, dy: bu karedeki gerçek yer değiştirme (duvara çarpan ya da yavaşlatan bölge zaten küçük yol verir; hız yükseltmesi,
 // Kinkin gücü, joystick'in kısmi eğimi hep aynı yoldan geçer). Duruşta ayaklar en yakın "bacaklar yan yana" duruşuna
 // oturur (ani sıçrama olmaz). bilgi: { charKey, costumeIdx, gunKey, size, aci } (aci: modelin bakış açısı, yoksa gidiş yönü).
 const ADM_PERIYOT = 2 * Math.PI / 12;
-const ADM_EN_COK_DEVIR = 4;   // YRY1: saniyede en çok 4 tam adım çifti (önce 8)
+const ADM_EN_COK_DEVIR = 5;   // YRY1: saniyede en çok 4 tam adım çifti (önce 8); KAY1: 5 (güçle hızlanınca tavan ayağı kaydırmasın)
 // YRY1 (4 Aralık 2026, kullanıcı: "yürüyüş ... daha makul gerçekçi bir hız olsun, böyle pır pır hızlı olması iyi değil"): avcı
 // taban hızda (≈190 px/sn) bacak boyuna göre saniyede 5-6 tam adım çifti (10-12 adım) atıyordu. Kısa (chibi) bacak o hızı ayak
 // kaymadan ancak çok sık adımla karşılar; adım sıklığı bu çarpanla seyrekleşir (≈2 devir/sn, saniyede 4 adım: koşar adım),
 // destek ayağı gövdeyle birlikte yerde (1 − ADM_KADANS) oranında düzgünce kayar (titremez; test/adm1 bunu ölçer).
-const ADM_KADANS = 0.38;
+const ADM_KADANS = 0.5; // KAY1 (19 Ara 2026, kullanıcı: "yürüyüş ile ilerleme arasında belirgin bir kayma var"): 0,38 → 0,5 (kayma %62 → %50; adım sıklığı ≈2,6/sn)
 const ADM_OTURMA_HIZ = 2.5;   // durunca oturma hızı: devir/sn
 const ADM_YEDEK_CEVRIM = 96;  // 3D yokken (kare tablosu yedeği) bir devir için yol, size 70'te piksel (YRY1: 44 → 96, ≈2 devir/sn)
 // bilgi.cevrimPx verilirse (2D petler) adım uzunluğu o sabittir, bilgi.periyot fazın bir devrinin birimidir.
@@ -6408,10 +6423,11 @@ function girisYerlesim(G, w, h) {
 function girisDiziCiz() {
   const G = _girisDizi, U = window.UcAvci;
   if (!G || !G.cv.isConnected || !girisAcik() || !U || !U.hazir) return 0;
-  const cv = G.cv, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cv = G.cv, dpr = Math.min(window.devicePixelRatio || 1, 3); // PZM3: 3x telefonda keskin (eskiden 2)
   const w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const c = cv.getContext("2d");
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
   c.clearRect(0, 0, w, h);
   const yer = girisYerlesim(G, w, h);
   let say = 0;
@@ -6568,6 +6584,9 @@ const MENU_KAYAN_PARCALAR = [
   ["kayan-kivilcim", 21, 92, -10, -180, 0.48], ["kayan-top-mor", 13, 104, 5, 90, 0.6],
   ["kayan-parilti-cam", 16, 72, -12, 300, 0.72], ["kayan-yildiz-pembe", 16, 96, 9, -200, 0.84],
 ];
+// YLD1: [x %, y %, boy px, süre sn, gecikme sn] — koninin içinde, avcının çevresinde
+const MENU_YILDIZLAR = [[18, 62, 14, 2.6, 0], [78, 48, 11, 3.1, -1.2], [30, 30, 9, 2.2, -0.6], [66, 78, 13, 2.8, -2.0],
+  [50, 18, 8, 3.4, -1.7], [86, 70, 9, 2.4, -0.3], [10, 40, 8, 3.0, -2.4]];
 const MENU_TOZLAR = [
   [22, 18, 3, 7.5, -1.2], [36, 46, 4, 9, -5.5], [48, 10, 3, 8.2, -3.1], [58, 34, 5, 10.5, -7.4],
   [70, 22, 3, 7.8, -2.6], [80, 52, 4, 9.6, -6.2], [30, 70, 3, 8.8, -4.3], [64, 64, 4, 11, -0.6],
@@ -6714,6 +6733,14 @@ function menuDekoruKur() {
       z.style.cssText = `--x:${x}%;--y:${y}%;--cap:${cap}px;--sure:${sure}s;--gecikme:${gecikme}s`;
       toz.appendChild(z);
     }
+    // YLD1 (kullanıcı, 19 Ara 2026: "haleli ışığın içinde görünen parıltı yıldızları hareketli olsun"): ışık konisinin içinde
+    // dört köşeli yıldızlar parlayıp söner, döner ve yavaşça süzülür (sabit yerler; hareket CSS'te)
+    for (const [x, y, cap, sure, gecikme] of MENU_YILDIZLAR) {
+      const z = document.createElement("span");
+      z.className = "yildiz";
+      z.style.cssText = `--x:${x}%;--y:${y}%;--cap:${cap}px;--sure:${sure}s;--gecikme:${gecikme}s`;
+      toz.appendChild(z);
+    }
   }
   const kaide = document.getElementById("hunter-kaide");
   if (kaide) kaide.innerHTML = gorsel("menu-kaide") ? `<img class="menu-resim" src="${gorsel("menu-kaide").src}" alt="" draggable="false">` : "";
@@ -6795,8 +6822,14 @@ function karakterKartResmi(key) {
   // MSH5: ChatGPT kart resmi kalktı; 3D çizilene dek avcının durağan Meshy karesi (drawCharacter yedeği) görünür
   const cv = document.createElement("canvas");
   cv.className = "char-kart-tuval";
-  cv.width = 160; cv.height = 180;
-  drawCharacter(cv.getContext("2d"), key, save.selectedCostume[key] || 0, 80, 120, 160, 0, 0, 0, 0, "", null, null, null, pozluSimge(key, save.selectedCostume[key])); // PZM1
+  // PZM3 (kullanıcı, 19 Ara 2026: "karakter seçim ekranında da çok düşük çözünürlüktüler"): tuval ekranın piksel yoğunluğunda
+  // (en çok 3x) çizilir; eskiden 160×180 sabit tuval telefonda 3 kat büyütülüp bulanıklaşıyordu
+  const kd = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  cv.width = Math.round(160 * kd); cv.height = Math.round(180 * kd);
+  const kc = cv.getContext("2d");
+  kc.imageSmoothingEnabled = true; kc.imageSmoothingQuality = "high";
+  kc.scale(kd, kd);
+  drawCharacter(kc, key, save.selectedCostume[key] || 0, 80, 120, 160, 0, 0, 0, 0, "", null, null, null, pozluSimge(key, save.selectedCostume[key])); // PZM1
   kap.appendChild(cv);
   return kap;
 }
@@ -9214,7 +9247,8 @@ function update(dt, now) {
       const speedMul = (power && power.type === "kinkin") ? DENGE.gucHiz : 1.0;
       // DNG2: geçici × kalıcı hız bileşiği karakterin taban hızının DENGE.hizTavan katını aşmaz
       const hizSinir = (CHARACTERS[game.player.charKey] || CHARACTERS.kinkin).baseSpeed * 60 * DENGE.hizTavan;
-      const yurumeHizi = Math.min(game.player.speed * speedMul * (typeof avciTakiCarpan === "function" ? avciTakiCarpan("hiz") : 1), hizSinir); // AZR4: Rüzgâr Tüyü
+      const yurumeHizi = Math.min(game.player.speed * speedMul * (typeof avciTakiCarpan === "function" ? avciTakiCarpan("hiz") : 1), hizSinir) // AZR4: Rüzgâr Tüyü
+        * (game.player._yatT ? atisYavaslama(performance.now() - game.player._yatT) : 1); // YAT1: atışta bir anlık yumuşak duraklama
       const nx = game.player.x + mx * yurumeHizi * dt;
       const ny = game.player.y + my * yurumeHizi * dt;
       const waterBlock = !game.player.waterImmune;
@@ -11013,6 +11047,7 @@ function fireProjectile(target) {
     }
   }
   game.player.shootRecoil = 1;
+  game.player._yatT = performance.now(); // YAT1: kısa, yumuşak yavaşlama
   game.player.aimRaise = 1;
   tepmeVer(game.player, baseAng, tepmeGucu(game.player.gun, sup, yildizBuyuk)); // TPM1: silahın gücüne göre geri tepme
   // SLS2: ses mermiyle aynı silahtan: game.player.gun (takılı envanter silahı ya da sandıktan bulunan süreli silah), yoksa karakterin

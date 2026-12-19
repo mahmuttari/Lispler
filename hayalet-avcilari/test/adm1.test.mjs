@@ -200,14 +200,14 @@ try {
       for (let i = 0; i < 60; i++) adimIlerlet(o, 'faz', 20, 0, dt, { charKey: 'kornet', costumeIdx: 0, gunKey: '', size: 70, aci: Math.PI / 2 });
       return o.faz / (2 * Math.PI / 12);
     });
-    sina('adım sıklığı saniyede 4 devri aşmaz (YRY1)', () => assert.ok(tavan <= 4.05, `bir saniyede ${tavan.toFixed(2)} devir`));
-    // YRY1: taban hızda adım sıklığı makul (pır pır değil): 1,4-2,6 devir/sn (saniyede 3-5 adım)
+    sina('adım sıklığı saniyede 5 devri aşmaz (YRY1; KAY1 19 Ara: 4 → 5)', () => assert.ok(tavan <= 5.05, `bir saniyede ${tavan.toFixed(2)} devir`));
+    // YRY1: taban hızda adım sıklığı makul (pır pır değil): 1,4-2,8 devir/sn (saniyede 3-5,6 adım; KAY1 19 Ara: kaymayı azaltmak için üst sınır 2,8)
     const kadans = await p.evaluate(() => {
       const o = { faz: 0 }, dt = 1 / 60, v = CHARACTERS.kinkin.baseSpeed * 60;
       for (let i = 0; i < 60; i++) adimIlerlet(o, 'faz', v * dt, 0, dt, { charKey: 'kinkin', costumeIdx: 0, gunKey: '', size: 70, aci: Math.PI / 2 });
       return o.faz / (2 * Math.PI / 12);
     });
-    sina(`taban hızda saniyede 1,4-2,6 tam adım çifti (ölçülen ${kadans.toFixed(2)})`, () => assert.ok(kadans >= 1.4 && kadans <= 2.6, String(kadans)));
+    sina(`taban hızda saniyede 1,4-2,8 tam adım çifti (ölçülen ${kadans.toFixed(2)})`, () => assert.ok(kadans >= 1.4 && kadans <= 2.8, String(kadans)));
 
     // ADM2: modeli henüz yüklenmemiş avcı yürürken adım hesabı çökmez (derin sınama: "veryi/yürür → null 'klip'"); yedek çevrimle ilerler
     const yuklenmemis = await p.evaluate(() => {

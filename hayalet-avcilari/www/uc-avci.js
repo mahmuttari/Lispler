@@ -1455,7 +1455,17 @@ function klipSec(rig, o, simdi) {
     else if (poz.indexOf("ozel:") === 0 && !oturPozMu(poz)) kf = ((((simdi % 1000) + 1000) % 1000) / 1000) * klip.n;
     if (kf >= 0) { kareA = Math.floor(kf) % klip.n; f = kf - Math.floor(kf); }
   }
-  return { klip, kare: Math.min(klip.n - 1, kareA), poz, f };
+  // YAT1: yürürken atışta alt gövde (kalça, bacaklar) yürüyüş klibinden gelir; yalnız üst gövde atar
+  let alt = null;
+  if (poz === "shoot" && o.kimlik !== "bake" && (!!o.yuruyor || (o.walkPhase || 0) > 0)) {
+    const ak = rig.klip[o.kosuyor ? "run" : "walk"] || rig.klip.walk;
+    if (ak && ak.n > 1) {
+      const ikiPi = Math.PI * 2;
+      const kf = ((((o.walkPhase || 0) * 12) % ikiPi + ikiPi) % ikiPi) / ikiPi * ak.n;
+      alt = { klip: ak, kare: Math.floor(kf) % ak.n, f: kf - Math.floor(kf) };
+    }
+  }
+  return { klip, kare: Math.min(klip.n - 1, kareA), poz, f, alt };
 }
 const _qA = new THREE.Quaternion(), _qB = new THREE.Quaternion(), _eA = new THREE.Euler(), _eB = new THREE.Euler();
 // Klibi eklemlere uygular; üstüne nişan (sağ kol ileri, dirsek düze yakın, geri tepme) ve gövde dönüşü sönümü biner.
@@ -1465,18 +1475,23 @@ function klipUygula(rig, kl, nisanAgirlik, rec, salinim) {
   const i = kl.kare, e = kl.klip.eklem;
   const atis = kl.poz === "shoot"; // TPM2: geri tepmede kalça ve bacaklar atışın ilk karesinde kalır (ayaklar sabit), yalnız üst gövde oynar
   const f = atis ? 0 : (kl.f || 0), i2 = (i + 1) % kl.klip.n; // AKI2: kareler arası kesir
+  const alt = atis ? kl.alt : null; // YAT1: yürürken atış
   for (const ad in e) {
-    const j = rig[ad], v = e[ad][atis && ALT_GOVDE.has(ad) ? 0 : i];
+    const altBu = alt && ALT_GOVDE.has(ad) && alt.klip.eklem[ad];
+    const j = rig[ad], v = altBu ? alt.klip.eklem[ad][alt.kare] : e[ad][atis && ALT_GOVDE.has(ad) ? 0 : i];
     if (!j || !v) continue;
-    const v2 = f > 0.001 ? e[ad][i2] : null;
+    const v2 = altBu ? (alt.f > 0.001 ? alt.klip.eklem[ad][(alt.kare + 1) % alt.klip.n] : null) : (f > 0.001 ? e[ad][i2] : null);
+    const fx = altBu ? alt.f : f;
     if (v2) {
       _qA.setFromEuler(_eA.set(v[0], v[1], v[2], "XYZ"));
       _qB.setFromEuler(_eB.set(v2[0], v2[1], v2[2], "XYZ"));
-      j.quaternion.copy(_qA.slerp(_qB, f));
+      j.quaternion.copy(_qA.slerp(_qB, fx));
     } else j.rotation.set(v[0], v[1], v[2], "XYZ");
   }
-  const ko0 = kl.klip.kok ? kl.klip.kok[atis ? 0 : i] : null, ko2 = f > 0.001 && kl.klip.kok ? kl.klip.kok[i2] : null, c0 = rig.klipKalca0;
-  const ko = ko0 && ko2 ? [ko0[0] + (ko2[0] - ko0[0]) * f, ko0[1] + (ko2[1] - ko0[1]) * f, ko0[2] + (ko2[2] - ko0[2]) * f] : ko0;
+  const kk = alt && alt.klip.kok ? alt : null; // YAT1: yürürken atışta kalça salınımı yürüyüşten
+  const kKlip = kk ? kk.klip : kl.klip, kI = kk ? kk.kare : (atis ? 0 : i), kF = kk ? kk.f : f, kI2 = kk ? (kk.kare + 1) % kk.klip.n : i2;
+  const ko0 = kKlip.kok ? kKlip.kok[kI] : null, ko2 = kF > 0.001 && kKlip.kok ? kKlip.kok[kI2] : null, c0 = rig.klipKalca0;
+  const ko = ko0 && ko2 ? [ko0[0] + (ko2[0] - ko0[0]) * kF, ko0[1] + (ko2[1] - ko0[1]) * kF, ko0[2] + (ko2[2] - ko0[2]) * kF] : ko0;
   rig.kalca.position.set(c0.x + (ko ? ko[0] : 0), c0.y + (ko ? ko[1] : 0), c0.z + (ko ? ko[2] : 0));
   const ks = kl.klip.kokS ? kl.klip.kokS[i] : null;
   rig.kok.scale.set(ks ? ks[0] : 1, ks ? ks[1] : 1, ks ? ks[2] : 1);
@@ -1662,7 +1677,7 @@ function gecisUygula(rig, d, tur, simdi) {
 
 // Animasyon: yürü/koş bacak salınımı, boş kol, nişan ve geri tepme; eklem açıları ~10/sn ile yumuşatılır.
 function canlandir(rig, d, o, dt, simdi) {
-  const fazA = (o.walkPhase || 0) * 12; // radyan; bir devir = bir tam adım çifti (ADM1: faz yoldan akar)
+  const fazA = (o.walkPhase || 0) * 12; // YAT1: atıştaki kısa yavaşlamayı oyun hareketin kendisine uygular (game.js); faz yoldan akar // radyan; bir devir = bir tam adım çifti (ADM1: faz yoldan akar)
   const faz = Math.sin(fazA);
   const kos = !!o.kosuyor;
   // SUR1: araçta oturan sürücü ("otur", "oturAta"); kartın POZ1 pozunda değil. Yürüme salınımı ve zıplama bacaklara uygulanmaz.
@@ -2818,7 +2833,8 @@ function ciz(ctx, o) {
   // Oyun karakterinde kare 160 px (eskiden 256). Önizleme tavanı 256'dan 768'e çıktı (PZM2, kullanıcı 19 Ara 2026: "bunların
   // çözünürlüğü neden düşük?"): menü kürsüsü ve hikâye sahnesi telefonda ~300 CSS px boyunda, 3x ekranda 256 px bulanık görünüyordu.
   // Küçük kartlar boyuna göre küçük kalır (n = boy × dpr × 1,3).
-  const n = Math.max(16, Math.min(onizleme ? 768 : 160, Math.round(size * (window.devicePixelRatio || 1) * 1.3)));
+  // PZM3 (kullanıcı, 19 Ara 2026: "en azından buralarda yüksek çözünürlüklü olmalı modeller"): önizleme tavanı 768 → 1024
+  const n = Math.max(16, Math.min(onizleme ? 1024 : 160, Math.round(size * (window.devicePixelRatio || 1) * 1.3)));
   boyutAyarla(n);
   rig.kok.updateMatrixWorld(true);
   if (pozModel) pozModel.kok.updateMatrixWorld(true);

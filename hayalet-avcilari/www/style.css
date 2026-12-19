@@ -3892,3 +3892,34 @@ html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: aut
 .gorev-panel .seri-satir .seri-gun { background: rgba(255, 255, 255, 0.12); color: #fde68a; }
 .gorev-panel .seri-satir .seri-gun.gecti { background: #f59e0b; color: #fff; }
 .gorev-panel .seri-satir .seri-gun.bugun { background: #ef4444; color: #fff; }
+
+/* ====== HUD2 (kullanıcı, 19 Ara 2026: "Atışlar, totem tuşları hafif flu olsun. Üstteki kalp ve diğer yazılar biraz küçülsün.") ======
+   Üst bilgi kutuları (kalpler, Bölüm, hayalet sayısı, altın, duraklat) %80 boyutta; köşelerine yaslı kalır.
+   Atış, eşya ve totem tuşları yarı saydam: oyun alanını örtmez, basılınca/etkinken tam görünür. */
+#screen-game .hud-left { transform: scale(0.8); transform-origin: top left; }
+#screen-game .hud-right { transform: scale(0.8); transform-origin: top right; }
+[dir="rtl"] #screen-game .hud-left { transform-origin: top right; }
+[dir="rtl"] #screen-game .hud-right { transform-origin: top left; }
+.weapon-bar .weapon-slot, .weapon-bar .weapon-more, #inv-btn, .totem-btn {
+  opacity: 0.68; transition: opacity 0.15s ease;
+}
+.weapon-bar .weapon-slot:active, .weapon-bar .weapon-more:active, #inv-btn:active, .totem-btn:active,
+.weapon-bar .weapon-slot.secili, .totem-btn.aktif { opacity: 1; }
+
+/* YLD1: kaide ışığındaki parıltı yıldızları — parlar, döner, hafifçe yükselir */
+#screen-menu .hunter-toz .yildiz {
+  position: absolute; left: var(--x); top: var(--y); width: var(--cap); height: var(--cap); margin: calc(var(--cap) / -2) 0 0 calc(var(--cap) / -2);
+  background: radial-gradient(circle, #fffef2 0 18%, #ffe9a6 34%, rgba(255, 210, 110, 0.9) 60%);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 3px rgba(255, 230, 150, 0.95));
+  opacity: 0; animation: m4Yildiz var(--sure) ease-in-out var(--gecikme) infinite; will-change: transform, opacity;
+}
+@keyframes m4Yildiz {
+  0% { opacity: 0; transform: translateY(0) scale(0.2) rotate(0deg); }
+  30% { opacity: 1; transform: translateY(-4px) scale(1.15) rotate(45deg); }
+  55% { opacity: 0.55; transform: translateY(-8px) scale(0.75) rotate(90deg); }
+  75% { opacity: 1; transform: translateY(-11px) scale(1) rotate(135deg); }
+  100% { opacity: 0; transform: translateY(-16px) scale(0.2) rotate(180deg); }
+}
+#screen-menu.dekor-durgun .hunter-toz .yildiz { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { #screen-menu .hunter-toz .yildiz { animation: none !important; opacity: 0.8; } }

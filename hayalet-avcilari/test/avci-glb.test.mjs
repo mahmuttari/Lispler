@@ -84,7 +84,7 @@ async function sayfaAc(b, { engelle = false, tut = false } = {}) {
   const p = await b.newPage({ viewport: { width: 844, height: 390 } });
   p.on('pageerror', (e) => hatalar.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|Firebase SDK/.test(m.text())) hatalar.push(m.text()); });
-  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
+  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariCanliBen', '0'); /* AKI2: pişmiş sprite yolu ölçülür */ localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   if (engelle) await p.route(/\/model\/avci-.*\.glb/, (r) => r.abort());
   else if (tut) await p.route(/\/model\/avci-.*\.glb/, async (r) => { await kapi; r.continue().catch(() => {}); }); // GLB isteği birak() çağrılana dek tutulur

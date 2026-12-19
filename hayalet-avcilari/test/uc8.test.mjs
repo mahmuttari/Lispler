@@ -29,7 +29,7 @@ async function sayfaAc(b, kayit) {
   const p = await b.newPage({ viewport: { width: 844, height: 390 } });
   p.on('pageerror', (e) => hatalar.push(e.message));
   await p.addInitScript(({ save, anahtar }) => {
-    localStorage.setItem('hayaletAvcilariDil', 'tr');
+    localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariCanliBen', '0'); /* AKI2: pişmiş sprite yolu ölçülür */
     localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9');
     localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1');
     if (save && !localStorage.getItem(anahtar)) localStorage.setItem(anahtar, JSON.stringify(save));

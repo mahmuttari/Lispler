@@ -26,8 +26,10 @@ const KOL_SERILER = [
 ];
 const KOL = {
   HEPSI_ELMAS: 200,           // bütün seriler tamamlanınca
-  NORMAL_OLAS: 0.012,         // kendi vurduğun hayaletten kart olasılığı (bölüm başına +0,0002; en çok 0,03)
-  ELIT_OLAS: 0.15,
+  NORMAL_OLAS: 0.005,         // kendi vurduğun hayaletten kart olasılığı (bölüm başına +0,0001; en çok 0,012). KOL3 (kullanıcı, 19 Ara 2026:
+                              // "çok çabuk bulundu bunlar") eskiden 0,012 / +0,0002 / 0,03, elit 0,15, boss her zaman
+  ELIT_OLAS: 0.06,
+  BOSS_OLAS: 0.5,
   TEKRAR_ALTIN: 25,           // tekrar kart: 25 × seri sırası (1-6) altın
   EKSIK_YENIDEN: 2,           // çıkan kart zaten varsa o seride kaç kez yeniden çekilir (eksik kart olasılığını artırır)
   KART_SN: 2600,
@@ -108,8 +110,8 @@ function kolKartVer(id, x, y) {
 function kolOlum(g, bana) {
   if (!g || typeof game !== "object" || !game) return null;
   let olas = 0;
-  if (g.isBoss) olas = 1;
-  else if (bana) olas = g.elit ? KOL.ELIT_OLAS : Math.min(0.03, KOL.NORMAL_OLAS + (game.level || 1) * 0.0002);
+  if (g.isBoss) olas = KOL.BOSS_OLAS;
+  else if (bana) olas = g.elit ? KOL.ELIT_OLAS : Math.min(0.012, KOL.NORMAL_OLAS + (game.level || 1) * 0.0001);
   if (!(olas > 0) || kolRast() >= olas) return null;
   return kolYereBirak(kolKartSec(), g.x, g.y);
 }

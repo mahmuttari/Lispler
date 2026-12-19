@@ -83,16 +83,16 @@ try {
   const dusus = await p.evaluate(() => {
     __sifirla(777);
     game.level = 1;
-    const boss = []; for (let i = 0; i < 20; i++) boss.push(!!kolOlum({ isBoss: true, x: 0, y: 0 }, false));
+    let boss = 0; for (let i = 0; i < 2000; i++) if (kolOlum({ isBoss: true, x: 0, y: 0 }, false)) boss++;
     let baskasi = 0; for (let i = 0; i < 2000; i++) if (kolOlum({ x: 0, y: 0 }, false)) baskasi++;
     let benim = 0; const N = 20000; for (let i = 0; i < N; i++) if (kolOlum({ x: 0, y: 0 }, true)) benim++;
     let elit = 0; for (let i = 0; i < 2000; i++) if (kolOlum({ x: 0, y: 0, elit: 'kalkanli' }, true)) elit++;
-    return { boss: boss.every(Boolean), baskasi, oran: benim / N, elit: elit / 2000 };
+    return { boss: boss / 2000, baskasi, oran: benim / N, elit: elit / 2000 };
   });
-  ok('boss her zaman kart bırakır', dusus.boss, JSON.stringify(dusus));
+  ok('boss yarı yarıya kart bırakır (KOL3)', dusus.boss > 0.44 && dusus.boss < 0.56, JSON.stringify(dusus));
   ok('başkasının vurduğu normal hayaletten kart yok', dusus.baskasi === 0, JSON.stringify(dusus));
-  ok('kendi vuruşunda kart oranı ≈ %1,2', dusus.oran > 0.008 && dusus.oran < 0.017, JSON.stringify(dusus));
-  ok('elitte kart oranı ≈ %15', dusus.elit > 0.11 && dusus.elit < 0.19, JSON.stringify(dusus));
+  ok('kendi vuruşunda kart oranı ≈ %0,5 (KOL3)', dusus.oran > 0.003 && dusus.oran < 0.0075, JSON.stringify(dusus));
+  ok('elitte kart oranı ≈ %6 (KOL3)', dusus.elit > 0.04 && dusus.elit < 0.08, JSON.stringify(dusus));
   // Seri seyrekliği ve eksik kart eğilimi
   const dagilim = await p.evaluate(() => {
     __sifirla(4242);
@@ -116,7 +116,7 @@ try {
   const kanca = await p.evaluate(() => {
     if (game.running) endGame(false);
     online.mode = null; startGame(); game.paused = true; game.spawnTimer = 1e9; game.bossSpawnTimer = 1e9;
-    __sifirla(31);
+    __sifirla(31); KOL.BOSS_OLAS = 1; // kanca sınaması: boss kesin kart bıraksın
     const g = { x: game.player.x + 100, y: game.player.y, r: 44, speed: 0, hp: 0, maxHp: 50, size: 80, isBoss: true };
     game.ghosts = [g];
     killGhost(g, 0);
@@ -162,6 +162,10 @@ try {
   }));
   ok('albümde 36 yuva, 7 kart, 6 seri', album.kart === 36 && album.var === 7 && album.seri === 6, JSON.stringify(album));
   ok('tekrar kart sayısı gösterilir', album.adet === '×2', JSON.stringify(album));
+  const tasma = await p.evaluate(() => { for (const id of ['kaplumbaga', 'baykus']) if (kolKartBul(id)) kolKartVer(id); albumAc();
+    const bad = []; for (const sr of document.querySelectorAll('#kol-album .kol-kartlar')) { const r = sr.getBoundingClientRect();
+      for (const k of sr.children) { const kr = k.getBoundingClientRect(); if (kr.right > r.right + 1) bad.push(k.textContent.trim()); } } return bad; });
+  ok('KOL3: uzun adlı kart (Kaplumbağa) satırdan taşmaz', tasma.length === 0, JSON.stringify(tasma));
   ok('albüm açılınca rozet sıfırlanır', album.rozet === 'none' && album.y === 0, JSON.stringify(album));
   if (SS) await p.screenshot({ path: `${SS}/album.png` });
   await p.evaluate(() => albumKapat());

@@ -59,7 +59,7 @@ async function sayfaAc(b, { glbEngelle = false, gorselHepsi = false, uc3d = true
   p.on('pageerror', (e) => hatalar.push(e.message));
   await p.addInitScript((hepsi) => {
     if (hepsi) window.GORSEL_HEPSI = true;
-    localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1');
+    localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariCanliBen', '0'); /* AKI2: pişmiş sprite yolu ölçülür */ localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1');
   }, gorselHepsi);
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   if (glbEngelle) await p.route(/\/model\/silah-.*\.glb/, (r) => r.abort());

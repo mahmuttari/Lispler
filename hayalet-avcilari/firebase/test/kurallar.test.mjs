@@ -417,6 +417,18 @@ describe("rooms — Dünya Turu odası (3.14.0)", () => {
       await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).update(bozuk));
     }
   });
+  test("EMJ1/AVS2: emoji mesajı (em, 0-64000 sayı) ve süs/kule alanı (sb, en çok 48 harf) yalnız kendi kaydına", async () => {
+    await odaKur(HOST, [KONUK]);
+    const h = anonim(HOST), k = anonim(KONUK);
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ em: 12345 }));
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ sb: "kalp|pembe|0|-157" }));
+    await assertSucceeds(k.ref(`rooms/${ODA}/players/${KONUK}`).update({ sb: "|||" }));
+    await assertFails(h.ref(`rooms/${ODA}/players/${KONUK}`).update({ sb: "kalp|||" }));   // başkasının kaydı
+    await assertFails(h.ref(`rooms/${ODA}/players/${KONUK}`).update({ em: 1 }));
+    for (const bozuk of [{ sb: 3 }, { sb: true }, { sb: "x".repeat(49) }, { em: -1 }, { em: 64001 }, { em: "1" }]) {
+      await assertFails(k.ref(`rooms/${ODA}/players/${KONUK}`).update(bozuk));
+    }
+  });
   test("eski oda (tur alanı yok) bugünkü gibi çalışır", async () => {
     await odaAkisi(anonim(HOST), anonim(KONUK), HOST, KONUK);
     await odaKur(HOST, [KONUK]);

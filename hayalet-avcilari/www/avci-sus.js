@@ -6,7 +6,8 @@
      - Ayak halesi: avcının altında yerde parlayan renkli halka (pembe, mavi, yeşil, altın, mor, gökkuşağı)
      - Araç boyası: tank, cip ve öteki araçların ana rengini değiştirir (arac-3d.js'teki malzeme tonu; çizim yok)
    Süsler altınla alınır; bazıları kart albümündeki serinin tamamlanmasıyla açılır (koleksiyon.js, save.koleksiyon.s).
-   Kayıt: save.sus = { iz, hale, boya, al: { "iz-kalp": 1, ... } }. Süsler yalnız kendi ekranında görünür (ağa yeni alan yok).
+   Kayıt: save.sus = { iz, hale, boya, al: { "iz-kalp": 1, ... } }. AVS2: iz, hale ve binilen kule çevrimiçi arkadaşlara oyuncu kaydının
+   "sb" alanıyla gider (susGonder / susUzakGeldi; kural firebase/database.rules.json).
    Görseller ChatGPT paftası AS01'den (avs-iz-*, avs-hale-*); resim yoksa basit kod yedeği. Rastgelelik yok.
    Sınama: test/avs1.test.mjs
    ============================================================ */
@@ -106,51 +107,77 @@ function susAracBoya(malzemeler) {
   }
 }
 
-// ---- Avcı izi ve halesi ----
+// ---- Avcı izi ve halesi (kendi avcın ve çevrimiçi arkadaşların) ----
+// Parçacık: { tur } hangi izin resmi; kendi avcın ve öbür oyuncular aynı havuzu kullanır.
 const _susPar = [];
-for (let i = 0; i < 36; i++) _susPar.push({ act: false, x: 0, y: 0, vx: 0, vy: 0, t: 0, omur: 1, a: 0, n: 0 });
-let _susSay = 0, _susSonX = null, _susSonY = 0;
+for (let i = 0; i < 60; i++) _susPar.push({ act: false, x: 0, y: 0, vx: 0, vy: 0, t: 0, omur: 1, a: 0, n: 0, tur: "" });
+let _susSay = 0;
+const _susSon = {}; // anahtar ("ben" ya da uid) → { x, y } son parçacık yeri
 
 function susAracta() { return !!(game && game._aracIci); }
 
-function susGuncelle(dt) {
-  for (const p of _susPar) if (p.act) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t >= p.omur) p.act = false; }
-  const S = susKayit(), P = game && game.player;
-  if (!S.iz || !P || P.dead || !game.running || game.paused || susAracta() || !susSahip("iz", S.iz)) { _susSonX = null; return; }
-  if (_susSonX === null) { _susSonX = P.x; _susSonY = P.y; return; }
-  const d = Math.hypot(P.x - _susSonX, P.y - _susSonY);
-  if (d < 22) return;
-  const az = typeof aeAzHareket === "function" && aeAzHareket();
-  const p = _susPar.find((x) => !x.act);
-  _susSonX = P.x; _susSonY = P.y;
+function susIzUret(anahtar, x, y, tur) {
+  const son = _susSon[anahtar];
+  if (!son) { _susSon[anahtar] = { x, y }; return; }
+  if (Math.hypot(x - son.x, y - son.y) < 22) return;
+  son.x = x; son.y = y;
+  const p = _susPar.find((q) => !q.act);
   if (!p) return;
+  const az = typeof aeAzHareket === "function" && aeAzHareket();
   _susSay++;
   const yan = ((_susSay * 7) % 5 - 2) * 5; // sabit düzende sağa sola dağılım
-  p.act = true; p.t = 0; p.omur = az ? 0.6 : 1.0; p.n = _susSay;
-  p.x = P.x + yan; p.y = P.y + 6;
+  p.act = true; p.t = 0; p.omur = az ? 0.6 : 1.0; p.n = _susSay; p.tur = tur;
+  p.x = x + yan; p.y = y + 6;
   p.vx = az ? 0 : yan * 1.6; p.vy = az ? 0 : -34 - (_susSay % 3) * 10;
   p.a = ((_susSay * 37) % 60 - 30) * Math.PI / 180;
+}
+
+// Çevrimiçi öbür oyuncular: [{ anahtar, x, y, iz, hale }]
+function susUzaklar() {
+  const r = [];
+  if (typeof online !== "object" || !online || !online.mode || !online.remotePlayers) return r;
+  for (const uid in online.remotePlayers) {
+    const rp = online.remotePlayers[uid];
+    if (!rp || rp.dead || rp.gizli || rp.invisible || !Number.isFinite(rp.x) || !Number.isFinite(rp.y)) continue;
+    if (!rp.susIz && !rp.susHale) continue;
+    r.push({ anahtar: uid, x: rp.x, y: rp.y, iz: rp.susIz || "", hale: rp.susHale || "" });
+  }
+  return r;
+}
+
+function susGuncelle(dt) {
+  for (const p of _susPar) if (p.act) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t >= p.omur) p.act = false; }
+  if (!game || !game.running || game.paused) return;
+  const S = susKayit(), P = game.player;
+  if (S.iz && P && !P.dead && !susAracta() && susSahip("iz", S.iz)) susIzUret("ben", P.x, P.y, S.iz);
+  else delete _susSon.ben;
+  for (const u of susUzaklar()) if (u.iz) susIzUret(u.anahtar, u.x, u.y, u.iz);
+  susGonder();
+}
+
+function susHaleCiz(ctx, x, y, k, simdi, az) {
+  const o = susBul("hale", k);
+  if (!o) return;
+  const nabiz = az ? 1 : 1 + Math.sin(simdi * 3) * 0.05, w = 86 * nabiz, h = 42 * nabiz;
+  ctx.save();
+  ctx.globalAlpha = 0.9;
+  if (!(typeof gorselKutuya === "function" && gorselKutuya(ctx, "avs-hale-" + o.k, x - w / 2, y + 4 - h / 2, w, h))) {
+    ctx.strokeStyle = o.renk; ctx.lineWidth = 4; ctx.globalAlpha = 0.7;
+    ctx.beginPath(); ctx.ellipse(x, y + 4, w * 0.42, h * 0.38, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function susZeminCiz(ctx) {
   const S = susKayit(), P = game && game.player;
   const simdi = performance.now() / 1000, az = typeof aeAzHareket === "function" && aeAzHareket();
-  if (P && !P.dead && S.hale && !susAracta() && susSahip("hale", S.hale)) {
-    const o = susBul("hale", S.hale), nabiz = az ? 1 : 1 + Math.sin(simdi * 3) * 0.05;
-    const w = 86 * nabiz, h = 42 * nabiz;
-    ctx.save();
-    ctx.globalAlpha = 0.9;
-    if (!(typeof gorselKutuya === "function" && gorselKutuya(ctx, "avs-hale-" + o.k, P.x - w / 2, P.y + 4 - h / 2, w, h))) {
-      ctx.strokeStyle = o.renk; ctx.lineWidth = 4; ctx.globalAlpha = 0.7;
-      ctx.beginPath(); ctx.ellipse(P.x, P.y + 4, w * 0.42, h * 0.38, 0, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.restore();
-  }
-  const iz = S.iz && susBul("iz", S.iz);
-  if (!iz) return;
-  const im = typeof gorsel === "function" ? gorsel("avs-iz-" + iz.k) : null;
+  if (P && !P.dead && S.hale && !susAracta() && susSahip("hale", S.hale)) susHaleCiz(ctx, P.x, P.y, S.hale, simdi, az);
+  for (const u of susUzaklar()) if (u.hale) susHaleCiz(ctx, u.x, u.y, u.hale, simdi, az);
   for (const p of _susPar) {
     if (!p.act) continue;
+    const iz = susBul("iz", p.tur);
+    if (!iz) continue;
+    const im = typeof gorsel === "function" ? gorsel("avs-iz-" + iz.k) : null;
     const f = p.t / p.omur, boy = 22 * (f < 0.2 ? 0.5 + f * 2.5 : 1 - (f - 0.2) * 0.4);
     ctx.save();
     ctx.globalAlpha = Math.max(0, 1 - f * f);
@@ -159,6 +186,43 @@ function susZeminCiz(ctx) {
     else { ctx.font = `${Math.round(boy)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(iz.ikon, 0, 0); }
     ctx.restore();
   }
+}
+
+// ---- Çevrimiçi: oyuncu kaydının "sb" alanı (AVS2) ----
+// Biçim "iz|hale|kule|açı": iz ve hale süs kodu (takılı değilse boş), kule = binilen mitralyöz kulesinin sırası (kule.js; binik değilse
+// boş), açı = namlu açısı × 100 (tam sayı). Kural: dize, en çok 48 karakter (firebase/database.rules.json). Eski kural alanı reddederse
+// 30 sn denenmez; eski sürümler alanı okumaz (görünmez, bozulmaz). Araç boyası gönderilmez: araçlar yalnız çevrimdışı oyunda çıkar.
+let _susSonSb = null, _susSbBeklet = 0, _susSbYolda = false, _susSbZaman = 0;
+function susKodla() {
+  const S = susKayit(), P = game && game.player;
+  const iz = S.iz && susSahip("iz", S.iz) ? S.iz : "", hale = S.hale && susSahip("hale", S.hale) ? S.hale : "";
+  let kule = "", aci = "";
+  const k = typeof kuleBinikBilgi === "function" ? kuleBinikBilgi() : null;
+  if (k && P && !P.dead) { kule = String(k.i); aci = String(Math.round(k.aci * 6.67) * 15); } // ~0,15 rad adımla (yazım sıklığı)
+  return `${iz}|${hale}|${kule}|${aci}`;
+}
+async function susGonder() {
+  if (typeof online !== "object" || !online || !online.roomId || !online.uid || typeof rtdb !== "object") return;
+  const simdi = performance.now();
+  if (_susSbYolda || simdi < _susSbBeklet || simdi - _susSbZaman < 250) return;
+  const sb = susKodla();
+  if (sb === _susSonSb) return;
+  _susSbYolda = true; _susSbZaman = simdi;
+  try {
+    if (await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { sb })) _susSonSb = sb;
+    else _susSbBeklet = performance.now() + 30000;
+  } catch (_) { _susSbBeklet = performance.now() + 30000; } finally { _susSbYolda = false; }
+}
+// game.js uzakOyunculariGuncelle çağırır: alanı doğrulayıp rp'ye yazar (bilinmeyen kod yok sayılır)
+function susUzakGeldi(rp, sb) {
+  if (!rp) return;
+  rp.susIz = ""; rp.susHale = ""; rp.kuleI = -1; rp.kuleA = 0;
+  if (typeof sb !== "string" || sb.length > 48) return;
+  const [iz, hale, kule, aci] = sb.split("|");
+  if (iz && susBul("iz", iz)) rp.susIz = iz;
+  if (hale && susBul("hale", hale)) rp.susHale = hale;
+  const ki = kule === "" || kule === undefined ? -1 : Number(kule), a = Number(aci) / 100;
+  if (Number.isInteger(ki) && ki >= 0 && ki < 4 && Number.isFinite(a)) { rp.kuleI = ki; rp.kuleA = a; }
 }
 
 // ---- Ses (WebAudio sentez, kredisiz) ----

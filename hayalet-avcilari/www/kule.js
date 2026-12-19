@@ -65,6 +65,23 @@ function kuleBinik() {
   return !!(S && S.oyuncu === game.player && S.kuleler.some((k) => k.binik));
 }
 
+// AVS2: kendi binik kulenin sırası ve namlu açısı (avci-sus.js oyuncu kaydının "sb" alanıyla arkadaşlara yollar)
+function kuleBinikBilgi() {
+  const S = _kul;
+  if (!S || S.oyuncu !== game.player) return null;
+  const i = S.kuleler.findIndex((k) => k.binik);
+  return i < 0 ? null : { i, aci: S.kuleler[i].aci };
+}
+// AVS2: çevrimiçi arkadaş bu kuleye binmiş mi (kayıttaki kule sırası + kuleye yakınlık)
+function kuleUzakBinen(k, i) {
+  if (typeof online !== "object" || !online || !online.mode || !online.remotePlayers) return null;
+  for (const uid in online.remotePlayers) {
+    const rp = online.remotePlayers[uid];
+    if (rp && !rp.dead && rp.kuleI === i && Number.isFinite(rp.x) && Math.hypot(rp.x - k.x, rp.y - k.y) < KULE.INME + 30) return rp;
+  }
+  return null;
+}
+
 function kuleGuncelle(dt) {
   if (!game.running || game.paused) return;
   const S = kuleDurum();
@@ -75,7 +92,21 @@ function kuleGuncelle(dt) {
     const n = Number(save.kuleIpucu) || 0;
     if (n < 3 && typeof showToast === "function") { showToast(t("🔫 Haritada mitralyöz kulesi var! Üstüne çık, hayaletleri tara!")); save.kuleIpucu = n + 1; if (typeof persistSave === "function") persistSave(); }
   }
-  for (const k of S.kuleler) {
+  for (let ki = 0; ki < S.kuleler.length; ki++) {
+    const k = S.kuleler[ki];
+    // AVS2: arkadaş bu kuleye binmişse: namlusu onun açısına döner, görsel atış yapar (hasarı arkadaşın oyunu verir); sen binemezsin
+    const uzak = k.binik ? null : kuleUzakBinen(k, ki);
+    k.uzak = !!uzak;
+    if (uzak) {
+      let fark = uzak.kuleA - k.aci;
+      while (fark > Math.PI) fark -= Math.PI * 2;
+      while (fark < -Math.PI) fark += Math.PI * 2;
+      k.aci += fark * Math.min(1, dt * 14);
+      k.alev = Math.max(0, k.alev - dt); k.tepme = Math.max(0, k.tepme - dt * 10);
+      k.sayac -= dt;
+      if (k.sayac <= 0) { k.sayac += KULE.ARALIK * 1.5; kuleGorselAtis(k); }
+      continue;
+    }
     if (k.bekle > 0) { k.bekle = Math.max(0, k.bekle - dt); if (!k.bekle) k.isi = 0; }
     k.alev = Math.max(0, k.alev - dt);
     k.tepme = Math.max(0, k.tepme - dt * 10);
@@ -109,6 +140,15 @@ function kuleGuncelle(dt) {
     }
   }
   for (const m of S.mermiler) if (m.act) { m.t += dt; if (m.t >= m.dur) m.act = false; }
+}
+
+// AVS2: arkadaşın kulesinde yalnız görüntü: namlu yönünde mermi izi ve ağız alevi (hasar yok)
+function kuleGorselAtis(k) {
+  const S = _kul, uzun = 46, nx = k.x + Math.cos(k.aci) * uzun, ny = k.y - 14 + Math.sin(k.aci) * uzun, d = KULE.MENZIL * 0.7;
+  const m = S.mermiler.find((x) => !x.act);
+  if (m) { m.act = true; m.x0 = nx; m.y0 = ny; m.x1 = nx + Math.cos(k.aci) * d; m.y1 = ny + Math.sin(k.aci) * d; m.t = 0; m.dur = d / KULE.MERMI_HIZ; }
+  k.alev = 0.06; k.tepme = 1;
+  if (k.sesSay++ % 4 === 0) kuleSes("ates");
 }
 
 function kuleAtes(k, g) {
@@ -223,7 +263,7 @@ function kuleUstCiz(ctx) {
       ctx.fillStyle = "white"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(String(Math.ceil(k.bekle)), k.x, k.y - 62);
       ctx.restore();
-    } else {
+    } else if (!k.uzak) { // AVS2: arkadaş binikken üstte simge yok
       const zip = az ? 0 : Math.sin(simdi * 4) * 5;
       if (!(typeof gorselKutuya === "function" && gorselKutuya(ctx, "kule-simge", k.x - 18, k.y - 92 + zip, 36, 36))) {
         ctx.save(); ctx.fillStyle = "#fde047"; ctx.beginPath();

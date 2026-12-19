@@ -58,6 +58,7 @@
             "tt":         { ".validate": "newData.isString() && newData.val().length <= 120" },
             "nr":         { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 64000" },
             "em":         { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 64000" },
+            "sb":         { ".validate": "newData.isString() && newData.val().length <= 48" },
             "$other":     { ".validate": false }
           }
         },

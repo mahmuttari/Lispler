@@ -5482,6 +5482,7 @@ function hayaletGitti(g) {
     pgsHayalet(game.totalCaught);
     if (!(iz.cam && iz.camSes)) { if (g.fromBoss && typeof audio.minyonOl === "function") audio.minyonOl(); else audio.kill(); } // CAM1: cam sesi çaldıysa kill çalmaz (çift ses yok); BTS1: minyonun tatlı "pof"u
   }
+  if (typeof kolOlum === "function") kolOlum(g, !!(vurus && performance.now() - vurus < 3000)); // KOL1: istemcide kart (boss herkese)
 }
 
 // --- Host olma / bırakma ---
@@ -10562,6 +10563,7 @@ function killGhost(g, idx) {
     }
   }
   const bana = !g.uzakVurdu; // son vuruş başka oyuncudansa o kendine sayar (hayaletGitti)
+  if (typeof kolOlum === "function") kolOlum(g, bana); // KOL1: toplanabilir kart (yerel albüm)
   if (bana && typeof naraOlum === "function") naraOlum(g, performance.now()); // NARA2
 
   if (g.isBoss) {

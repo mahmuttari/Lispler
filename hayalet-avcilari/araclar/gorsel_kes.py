@@ -1989,6 +1989,44 @@ def yuz_paftalari(liste, govde, paftalar=None, ham=None, sutunlar=None, etiket='
         print(f'✓ {pafta} ({etiket}: {", ".join(k or "klasik" for k in satirlar)})')
 
 
+# KOL1 (CHATGPT-ISTEMI-KOL.md): toplanabilir kart simgeleri, 2 pafta × 3 satır × 6 sütun; satır = seri, sütun = kart (www/koleksiyon.js
+# KOL_SERILER sırası). Çıktı kol-<kart>.webp, uzun kenar KOL_UZUN.
+HAMKOL = os.path.join(KOK, 'gorsel', 'hamkol')
+KOL_UZUN = 192
+KOL_PAFTALAR = {
+    'KO1': [['ayicik', 'yoyo', 'ucurtma', 'robot', 'tren', 'balon'],
+            ['lolipop', 'kek', 'halka', 'kurabiye', 'dondurma', 'seker'],
+            ['kfener', 'mum', 'elfeneri', 'ampul', 'kandil', 'yildiztozu']],
+    'KO2': [['kedi', 'kopek', 'tilki', 'panda', 'baykus', 'kaplumbaga'],
+            ['roket', 'ufo', 'gezegen', 'ay', 'kuyruklu', 'uzayli'],
+            ['tac', 'yuzuk', 'kupa', 'anahtar', 'kese', 'tekboynuz']],
+}
+
+
+def kol_paftalari(liste):
+    for pafta, satirlar in KOL_PAFTALAR.items():
+        if not secili_mi(pafta):
+            continue
+        yol = os.path.join(HAMKOL, f'{pafta}.png')
+        if not os.path.exists(yol):
+            continue
+        resim = soluklari_sil(Image.open(yol).convert('RGBA'))
+        if resim.size != (1536, 1024):
+            sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
+        hucreler = yuva_hucreleri(resim, 3, 6)
+        for sat, kartlar in enumerate(satirlar):
+            for sut, kart in enumerate(kartlar):
+                hucre = hucreler.get((sat, sut))
+                if hucre is None:
+                    sys.exit(f'{pafta} kol-{kart}: hücre boş: paftayı yeniden ürettir')
+                hucre = hucre.crop(hucre.getbbox())
+                o = KOL_UZUN / max(hucre.size)
+                hucre = hucre.resize((max(1, round(hucre.width * o)), max(1, round(hucre.height * o))), Image.LANCZOS)
+                hucre.save(os.path.join(CIKTI, f'kol-{kart}.webp'), 'WEBP', quality=88, method=6)
+                liste[f'kol-{kart}'] = [hucre.width, hucre.height]
+        print(f'✓ {pafta} (kart simgeleri: {len(satirlar) * 6})')
+
+
 # KLK2 (CHATGPT-ISTEMI-KALKAN.md): KL1 hücre 1-4 = aynı kalkanın dört hasar kademesi (sağlam → hafif → derin çatlak → kırılmak üzere),
 # hücre 5-6 + KL2 hücre 1-6 = kırık kalkan parçaları. Kademeler AYNI kare kutuyla kesilir (kutu, sağlam kalkanın merkezinde; en geniş
 # kademeyi (saçılan kırıntılar) kapsar), böylece aynı boyut ve hizada kalır ve oyunda üst üste bindirilince oynamaz. Ölçek: sağlam kalkanın
@@ -2120,6 +2158,7 @@ def ek_kes():
     sekil_paftalari(liste)
     yuz_paftalari(liste, govde)
     yuz_paftalari(liste, govde, GUL_PAFTALAR, HAMGUL, GUL_SUTUN, 'sevimli ifadeler')  # GUL1
+    kol_paftalari(liste)  # KOL1
     bossyuz_paftalari(liste)  # BYZ1
     balon_paftalari(liste)
     zirh_paftalari(liste)

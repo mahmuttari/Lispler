@@ -2404,4 +2404,12 @@ I18N.en = {
   "Yeşil boya": "Green paint",
   "Kırmızı boya": "Red paint",
   "Altın boya": "Gold paint",
+  "🔥 {n}. gün üst üste!": "🔥 Day {n} in a row!",
+  "🔥 Günlük seri başladı!": "🔥 Daily streak started!",
+  "Günlük seri": "Daily streak",
+  "{n} gündür üst üste oynuyorsun! Yarın gel, seri sürsün.": "You've played {n} days in a row! Come back tomorrow to keep it going.",
+  "{n} gündür üst üste oynuyorsun! Bugün oyna, seri sürsün.": "You've played {n} days in a row! Play today to keep it going.",
+  "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "Play every day to grow your streak; big reward on day 7!",
+  "Sıradaki ödül:": "Next reward:",
+  "En uzun seri:": "Longest streak:",
 };

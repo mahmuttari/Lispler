@@ -254,7 +254,7 @@ function hikayeSahneYuvasi(slot, key, ayna) {
   slot.setAttribute("data-avci", key || "");
   if (key && typeof canliOnizleme === "function") {
     const idx = (typeof save !== "undefined" && save.selectedCostume && save.selectedCostume[key]) || 0;
-    canliOnizleme(slot, key, idx, { atis: false });
+    canliOnizleme(slot, key, idx, { atis: false, poz: true }); // PZM1: hikâye sahnesinde avcının kendi duruş pozu (kullanıcı: "karakterler çok donuk")
   }
   return true;
 }
@@ -294,7 +294,7 @@ function hikayeAvciTuvasiCiz(cv, key) {
   ctx.clearRect(0, 0, boy, boy);
   if (typeof drawCharacter !== "function") return false;
   const idx = (typeof save !== "undefined" && save.selectedCostume && save.selectedCostume[key]) || 0;
-  drawCharacter(ctx, key, idx, boy / 2, boy * 0.62, boy * 0.8, 0);
+  drawCharacter(ctx, key, idx, boy / 2, boy * 0.62, boy * 0.8, 0, 0, 0, 0, "", null, null, null, typeof pozluSimge === "function" ? pozluSimge(key, idx) : null); // PZM1
   return true;
 }
 // .hikaye-avci[data-avci] yuvalarını tuvalle doldurur .

@@ -1943,10 +1943,20 @@ function gunIconUrl(key) {
   return (_gunIconCache[key] = cv.toDataURL());
 }
 
+// PZM1: durağan simgeler (lobi, arkadaş, mağaza, kart, hikâye, paylaşım) pozlu çizilir. Pozu modele pişmiş avcının modeli henüz
+// yüklenmediyse simge yüklemeyi tetiklemez (mağaza/liste 36 modeli birden indirmesin, ~33 MB): o an eski duruşla çizilir; model
+// menü kürsüsü, hikâye ya da Karakterler ekranı yüzünden yüklendiğinde sonraki çizim pozlu olur.
+function pozluSimge(key, idx) {
+  const U = window.UcAvci;
+  if (!U || !U.hazir || typeof U.pozModelDurum !== "function") return null;
+  const d = U.pozModelDurum(key, idx || 0);
+  return d === null || d === "hazir" ? "poz" : null;
+}
+
 function charIconUrl(charKey) {
   const cv = document.createElement("canvas");
   cv.width = 80; cv.height = 90;
-  drawCharacter(cv.getContext("2d"), charKey, save.selectedCostume[charKey] || 0, 40, 60, 80);
+  drawCharacter(cv.getContext("2d"), charKey, save.selectedCostume[charKey] || 0, 40, 60, 80, 0, 0, 0, 0, "", null, null, null, pozluSimge(charKey, save.selectedCostume[charKey])); // PZM1: simgeler de pozlu
   return cv.toDataURL();
 }
 
@@ -4526,8 +4536,10 @@ function karakterSimgesi(charKey, costumeIdx) {
   const cv = document.createElement("canvas");
   cv.width = 80; cv.height = 90;
   _zirhsizCiz = true; // AZR2: lobi simgesi zırhsız (öbür oyuncular da kullanır)
-  try { drawCharacter(cv.getContext("2d"), charKey, costumeIdx || 0, 40, 60, 80); } finally { _zirhsizCiz = false; }
-  return (_simgeOnbellek[anahtar] = cv.toDataURL());
+  try { drawCharacter(cv.getContext("2d"), charKey, costumeIdx || 0, 40, 60, 80, 0, 0, 0, 0, "", null, null, null, pozluSimge(charKey, costumeIdx)); } finally { _zirhsizCiz = false; } // PZM1: pozlu
+  const url = cv.toDataURL();
+  if (pozluSimge(charKey, costumeIdx)) _simgeOnbellek[anahtar] = url; // PZM1: 3D hazır olmadan çizilen eski 2D görünüm önbelleğe girmesin
+  return url;
 }
 
 function renderLobby() {
@@ -6483,7 +6495,7 @@ function refreshMenu() {
   const charKey = save.selectedChar;
   const c = CHARACTERS[charKey];
   const costumeIdx = save.selectedCostume[charKey];
-  canliOnizleme(document.getElementById("character-preview"), charKey, costumeIdx, { ayakAlt: MENU_AYAK_ALT, boyOran: MENU_BOY_ORAN, silah: true, dolDenet: true }); // GOR3B: kürsü boş kalmasın
+  canliOnizleme(document.getElementById("character-preview"), charKey, costumeIdx, { ayakAlt: MENU_AYAK_ALT, boyOran: MENU_BOY_ORAN, atis: false, poz: true, dolDenet: true }); // GOR3B: kürsü boş kalmasın; PZM1: kürsüde kendi duruş pozu (kullanıcı: "Burada da", donuk durmasın)
 
   document.getElementById("character-name").textContent = c.name;
   const stats = computeStats(charKey);
@@ -6776,7 +6788,7 @@ function karakterKartResmi(key) {
   const cv = document.createElement("canvas");
   cv.className = "char-kart-tuval";
   cv.width = 160; cv.height = 180;
-  drawCharacter(cv.getContext("2d"), key, save.selectedCostume[key] || 0, 80, 120, 160);
+  drawCharacter(cv.getContext("2d"), key, save.selectedCostume[key] || 0, 80, 120, 160, 0, 0, 0, 0, "", null, null, null, pozluSimge(key, save.selectedCostume[key])); // PZM1
   kap.appendChild(cv);
   return kap;
 }
@@ -6998,7 +7010,7 @@ function karakterDetayCiz() {
     chip.setAttribute("tabindex", "0");
     const cv = document.createElement("canvas");
     cv.width = 48; cv.height = 56;
-    drawCharacter(cv.getContext("2d"), key, idx, 24, 38, 52);
+    drawCharacter(cv.getContext("2d"), key, idx, 24, 38, 52, 0, 0, 0, 0, "", null, null, null, pozluSimge(key, idx)); // PZM1
     chip.appendChild(cv);
     const ad = document.createElement("span");
     ad.className = "char-kostum-ad";
@@ -7414,7 +7426,7 @@ function refreshShop() {
         const cv = document.createElement("canvas");
         cv.width = 50; cv.height = 60;
         const ctx = cv.getContext("2d");
-        drawCharacter(ctx, charKey, idx, 25, 40, 56);
+        drawCharacter(ctx, charKey, idx, 25, 40, 56, 0, 0, 0, 0, "", null, null, null, pozluSimge(charKey, idx)); // PZM1
         const icon = document.createElement("div");
         icon.className = "item-icon";
         icon.style.backgroundImage = `url(${cv.toDataURL()})`;

@@ -235,7 +235,7 @@ await sina('e) kaynak: POZ1 satırlarında Math.random yok, poz-tablo.js\'te Dat
   const gameSatirlari = game.split('\n');
   let sayac = 0;
   for (const s of gameSatirlari) if (s.includes('poz: true')) { sayac++; assert.ok(s.includes('canliOnizleme'), 'poz: true yalnız önizleme çağrısında'); }
-  assert.equal(sayac, 2, `game.js poz: true sayısı: ${sayac}`); // kart + DTP1 detay paneli
+  assert.equal(sayac, 3, `game.js poz: true sayısı: ${sayac}`); // kart + DTP1 detay paneli + PZM1 menü kürsüsü
 });
 
 await b.close();

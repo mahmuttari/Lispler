@@ -130,7 +130,7 @@ try {
     const c = document.createElement('canvas').getContext('2d'); let ciz = null;
     try { kolYerCiz(c); ciz = true; } catch (e) { ciz = e.message; }
     r.ciz = ciz;
-    P.x = o.x + 100;
+    P.x = o.x + 70;
     for (let i = 0; i < 60 && kolYerdekiler.length; i++) kolGuncelle(1 / 60);
     r.toplandi = kolYerdekiler.length === 0; r.albumSonra = say(); r.patlama = kolPatlamalar.length > 0;
     // yerde kalan kart oyun bitince albüme eklenir

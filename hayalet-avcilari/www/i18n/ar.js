@@ -2404,4 +2404,12 @@ I18N.ar = {
   "Yeşil boya": "طلاء أخضر",
   "Kırmızı boya": "طلاء أحمر",
   "Altın boya": "طلاء ذهبي",
+  "🔥 {n}. gün üst üste!": "🔥 اليوم {n} على التوالي!",
+  "🔥 Günlük seri başladı!": "🔥 بدأت السلسلة اليومية!",
+  "Günlük seri": "السلسلة اليومية",
+  "{n} gündür üst üste oynuyorsun! Yarın gel, seri sürsün.": "لعبت {n} أيام متتالية! عد غدًا لتستمر السلسلة.",
+  "{n} gündür üst üste oynuyorsun! Bugün oyna, seri sürsün.": "لعبت {n} أيام متتالية! العب اليوم لتستمر السلسلة.",
+  "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "العب كل يوم لتكبر سلسلتك؛ جائزة كبيرة في اليوم السابع!",
+  "Sıradaki ödül:": "الجائزة التالية:",
+  "En uzun seri:": "أطول سلسلة:",
 };

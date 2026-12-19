@@ -2404,4 +2404,12 @@ I18N.zh = {
   "Yeşil boya": "绿色涂装",
   "Kırmızı boya": "红色涂装",
   "Altın boya": "金色涂装",
+  "🔥 {n}. gün üst üste!": "🔥 连续第 {n} 天！",
+  "🔥 Günlük seri başladı!": "🔥 每日连胜开始！",
+  "Günlük seri": "每日连胜",
+  "{n} gündür üst üste oynuyorsun! Yarın gel, seri sürsün.": "你已经连续玩了 {n} 天！明天再来，保持连胜。",
+  "{n} gündür üst üste oynuyorsun! Bugün oyna, seri sürsün.": "你已经连续玩了 {n} 天！今天也来玩，保持连胜。",
+  "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "每天来玩，连胜越来越长；第 7 天有大奖！",
+  "Sıradaki ödül:": "下一个奖励：",
+  "En uzun seri:": "最长连胜：",
 };

@@ -3878,3 +3878,17 @@ html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: aut
 .sus-kart .sus-durum { font-size: 13px; color: #86efac; }
 .sus-kart.giyili { border-color: #86efac; background: rgba(134, 239, 172, 0.16); }
 .sus-kart.kilitli { opacity: 0.7; }
+
+/* SER1: günlük seri ödülü (gorevler.js) */
+.seri-yol { display: flex; gap: 4px; margin: 6px 0 4px; }
+.seri-gun { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: rgba(120, 80, 30, 0.18); color: #7a4a10; border: 2px solid rgba(245, 158, 11, 0.35); }
+.seri-gun.gecti { background: #f59e0b; color: #fff; border-color: #d97706; }
+.seri-gun.bugun { background: #ef4444; color: #fff; border-color: #fde68a; transform: scale(1.18); box-shadow: 0 0 10px rgba(255, 140, 40, 0.9); }
+.seri-gun.siradaki { border-style: dashed; border-color: #ef4444; color: #b91c1c; }
+.seri-gun.buyuk { font-size: 14px; }
+.seri-alev { animation: seri-alev 0.9s ease-in-out infinite alternate; }
+@keyframes seri-alev { from { transform: scale(1) rotate(-4deg); } to { transform: scale(1.12) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .seri-alev { animation: none; } }
+.gorev-panel .seri-satir .seri-gun { background: rgba(255, 255, 255, 0.12); color: #fde68a; }
+.gorev-panel .seri-satir .seri-gun.gecti { background: #f59e0b; color: #fff; }
+.gorev-panel .seri-satir .seri-gun.bugun { background: #ef4444; color: #fff; }

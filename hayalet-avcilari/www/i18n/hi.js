@@ -2404,4 +2404,12 @@ I18N.hi = {
   "Yeşil boya": "हरा रंग",
   "Kırmızı boya": "लाल रंग",
   "Altın boya": "सुनहरा रंग",
+  "🔥 {n}. gün üst üste!": "🔥 लगातार {n}वाँ दिन!",
+  "🔥 Günlük seri başladı!": "🔥 रोज़ की लड़ी शुरू!",
+  "Günlük seri": "रोज़ की लड़ी",
+  "{n} gündür üst üste oynuyorsun! Yarın gel, seri sürsün.": "तुम {n} दिन से लगातार खेल रहे हो! कल फिर आना, लड़ी चलती रहे।",
+  "{n} gündür üst üste oynuyorsun! Bugün oyna, seri sürsün.": "तुम {n} दिन से लगातार खेल रहे हो! आज खेलो, लड़ी चलती रहे।",
+  "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "हर दिन खेलो, लड़ी बढ़ाओ; 7वें दिन बड़ा इनाम!",
+  "Sıradaki ödül:": "अगला इनाम:",
+  "En uzun seri:": "सबसे लंबी लड़ी:",
 };

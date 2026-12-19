@@ -265,7 +265,7 @@ function tavaTanitimCiz(ctx, w, h, z) {
   if (typeof drawCharacter === "function" && typeof save !== "undefined") {
     const charKey = save.selectedChar;
     const costume = (save.selectedCostume || {})[charKey] || 0;
-    drawCharacter(ctx, charKey, costume, ax, ay, aboy);
+    drawCharacter(ctx, charKey, costume, ax, ay, aboy, 0, 0, 0, 0, "", null, null, null, typeof pozluSimge === "function" ? pozluSimge(charKey, costume) : null); // PZM1: paylaşım resminde pozlu
   } else {
     ctx.save();
     ctx.fillStyle = "#fbbf24";

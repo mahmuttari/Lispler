@@ -135,9 +135,79 @@ function gorTakimBoss() {
 
 // ---- 1 sn'lik yoklama: tek kişilik ilerleme ve takım görevi ----
 const _gr = { kosu: false, tc: 0, lv: 0 };
+// ---- SER1: günlük seri ödülü (kullanıcı, 19 Aralık 2026: "oyunu seri bir şekilde oynamaya ayrı bir ödül", "üst üste oynamaktan
+// bahsediyorum") ----
+// Her gün ilk oyun başlayınca seri bir artar (dün de oynandıysa), bir gün atlanırsa 1'e döner. Ödül 7 günlük döngü: 7. gün büyük ödül
+// (altın + elmas), sonra yeniden 1. gün ödülüyle sürer ama seri sayısı büyümeye devam eder. Kayıt: save.gunSeri = { son, n, en }.
+const SERI_ODUL = [{ a: 500 }, { a: 1000 }, { a: 1500 }, { a: 2000 }, { a: 3000 }, { a: 4000 }, { a: 5000, e: 20 }];
+function seriKayit() {
+  if (typeof save !== "object" || !save) return null;
+  let s = save.gunSeri;
+  if (!s || typeof s !== "object" || Array.isArray(s)) s = save.gunSeri = {};
+  if (typeof s.son !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s.son)) s.son = "";
+  s.n = Math.max(0, Math.floor(Number(s.n) || 0));
+  s.en = Math.max(s.n, Math.floor(Number(s.en) || 0));
+  return s;
+}
+function seriDun(d = new Date()) { return gorGun(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)); }
+// Seri hâlâ sürüyor mu (bugün ya da dün oynandı); sürmüyorsa gösterilecek sayı 0
+function seriGecerli() {
+  const s = seriKayit();
+  if (!s) return 0;
+  return s.son === gorGun() || s.son === seriDun() ? s.n : 0;
+}
+// Bugünün ilk oyununda çağrılır: seriyi ilerletir, ödülü verir. Döner: { n, odul } ya da null (bugün zaten sayıldı)
+function seriOyna(d = new Date()) {
+  const s = seriKayit();
+  if (!s) return null;
+  const bugun = gorGun(d);
+  if (s.son === bugun) return null;
+  s.n = s.son === seriDun(d) ? s.n + 1 : 1;
+  s.son = bugun; s.en = Math.max(s.en, s.n);
+  const odul = SERI_ODUL[(s.n - 1) % 7];
+  save.para = (save.para || 0) + odul.a;
+  if (odul.e) save.elmas = (save.elmas || 0) + odul.e;
+  if (typeof persistSave === "function") persistSave();
+  seriGoster(s.n, odul);
+  return { n: s.n, odul };
+}
+function seriSes() {
+  if (typeof audio === "undefined" || !audio || !audio.enabled) return;
+  if (typeof audio.init === "function" && !audio.ctx) audio.init();
+  const ctx = audio.ctx;
+  if (!ctx) return;
+  const v = 0.14 * (typeof audio._v === "function" ? audio._v("sfx") : 1), t0 = ctx.currentTime + 0.02;
+  [659, 784, 988, 1319].forEach((f, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), b = t0 + i * 0.09;
+    o.type = i % 2 ? "triangle" : "sine"; o.frequency.setValueAtTime(f, b);
+    g.gain.setValueAtTime(0.0001, b); g.gain.exponentialRampToValueAtTime(v, b + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, b + 0.35);
+    o.connect(g); g.connect(ctx.destination); o.start(b); o.stop(b + 0.4);
+  });
+}
+// Oyun başında üstte kısa şerit: 🔥 seri sayısı, 7 günlük yol, bugünün ödülü (dokunmayı engellemez)
+// n: seri sayısı; bugunAlindi false ise n gün geçmiş, sıradaki (n+1) gün "bugün" olarak işaretlenir
+function seriYolHtml(n, bugunAlindi = true) {
+  const k = bugunAlindi ? n : n + 1, gun = k > 0 ? ((k - 1) % 7) + 1 : 0;
+  let h = `<div class="seri-yol">`;
+  for (let i = 1; i <= 7; i++) h += `<span class="seri-gun${i < gun ? " gecti" : i === gun ? (bugunAlindi ? " bugun" : " siradaki") : ""}${i === 7 ? " buyuk" : ""}">${i === 7 ? "🎁" : i}</span>`;
+  return h + `</div>`;
+}
+function seriGoster(n, odul) {
+  document.querySelectorAll(".seri-bildirim").forEach((e) => e.remove());
+  const el = document.createElement("div");
+  el.className = "kol-bildirim seri-bildirim";
+  el.innerHTML = `<div class="kol-bildirim-simge seri-alev">🔥</div><div class="kol-bildirim-yazi"><b class="kol-yeni"></b>` +
+    `<span class="kol-ad">+${odul.a} 💰${odul.e ? ` +${odul.e} 💎` : ""}</span>${seriYolHtml(n)}</div>`;
+  el.querySelector(".kol-yeni").textContent = n > 1 ? t("🔥 {n}. gün üst üste!", { n }) : t("🔥 Günlük seri başladı!");
+  document.body.appendChild(el);
+  setTimeout(() => { el.classList.add("cik"); setTimeout(() => el.remove(), 450); }, 3400);
+  seriSes();
+}
+
 function gorYokla() {
   if (typeof game !== "object" || !game) return;
   if (game.running && (!_gr.kosu || (game.totalCaught || 0) < _gr.tc)) { // yeni oyun başladı (sayı sıfırlandıysa da)
+    seriOyna(); // SER1
     _gr.kosu = true; _gr.tc = game.totalCaught || 0; _gr.lv = game.level || 0;
     Object.assign(gorTakim, { anahtar: "", taban: {}, av: {}, hedef: 0, bitti: false, bossBitti: false, yari: false, benTaban: game.totalCaught || 0 });
   } else if (!game.running && _gr.kosu) _gr.kosu = false;
@@ -182,6 +252,7 @@ function gorPanelCiz() {
   const liste = gorGunGorevleri(g.gun);
   let h = `<div class="kol-album-kutu"><div class="kol-album-ust"><h2>🎯 ${escapeHtml(t("Görevler"))}</h2>` +
     `<button class="kol-kapat" onclick="gorevlerKapat()" aria-label="${escapeHtml(t("Kapat"))}">✕</button></div>` +
+    `<h3 class="gorev-baslik">🔥 ${escapeHtml(t("Günlük seri"))}</h3>` + seriPanelHtml() +
     `<h3 class="gorev-baslik">☀️ ${escapeHtml(t("Günün görevleri"))}</h3>`;
   liste.forEach((x, k) => {
     const n = Math.min(g.i[x.id] || 0, x.n), bitti = n >= x.n, alindi = !!g.al[k];
@@ -195,6 +266,16 @@ function gorPanelCiz() {
     `<div class="gorev-satir"><div class="gorev-yazi"><b>👑 ${escapeHtml(t("Bossu birlikte yenin"))}</b><small>${escapeHtml(t("Çevrimiçi odada boss yenilince herkese ödül."))} 🎁 ${GOR.TAKIM_BOSS_ODUL} 💰</small></div></div>` +
     `<p class="kol-album-alt">${escapeHtml(t("Bitirdiğin takım görevi:"))} ${g.tk}</p></div>`;
   el.innerHTML = h;
+}
+
+function seriPanelHtml() {
+  const s = seriKayit(), n = seriGecerli(), bugunOynadi = s && s.son === gorGun();
+  const sonraki = SERI_ODUL[n % 7];
+  const yazi = n > 0
+    ? (bugunOynadi ? t("{n} gündür üst üste oynuyorsun! Yarın gel, seri sürsün.", { n }) : t("{n} gündür üst üste oynuyorsun! Bugün oyna, seri sürsün.", { n }))
+    : t("Her gün oyna, seri büyüsün; 7. günde büyük ödül!");
+  return `<div class="gorev-satir seri-satir"><div class="gorev-yazi"><b>${escapeHtml(yazi)}</b>${seriYolHtml(n, !!bugunOynadi)}` +
+    `<small>${escapeHtml(t("Sıradaki ödül:"))} ${sonraki.a} 💰${sonraki.e ? ` + ${sonraki.e} 💎` : ""}${s && s.en ? ` · ${escapeHtml(t("En uzun seri:"))} ${s.en}` : ""}</small></div></div>`;
 }
 
 function gorRozetGuncelle() {

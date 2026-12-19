@@ -2404,4 +2404,12 @@ I18N.es = {
   "Yeşil boya": "Pintura verde",
   "Kırmızı boya": "Pintura roja",
   "Altın boya": "Pintura dorada",
+  "🔥 {n}. gün üst üste!": "🔥 ¡Día {n} seguido!",
+  "🔥 Günlük seri başladı!": "🔥 ¡Racha diaria iniciada!",
+  "Günlük seri": "Racha diaria",
+  "{n} gündür üst üste oynuyorsun! Yarın gel, seri sürsün.": "¡Llevas {n} días seguidos jugando! Vuelve mañana para seguir la racha.",
+  "{n} gündür üst üste oynuyorsun! Bugün oyna, seri sürsün.": "¡Llevas {n} días seguidos jugando! Juega hoy para seguir la racha.",
+  "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "¡Juega cada día para aumentar tu racha; gran premio el día 7!",
+  "Sıradaki ödül:": "Próximo premio:",
+  "En uzun seri:": "Racha más larga:",
 };

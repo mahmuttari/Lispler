@@ -129,7 +129,7 @@ try {
   ok('menüde alınacak ödül rozeti', rozet.g && rozet.m === '1', JSON.stringify(rozet));
   if (SS) await p.screenshot({ path: `${SS}/menu.png` });
   await p.evaluate(() => gorevlerAc());
-  const panel = await p.evaluate(() => ({ satir: document.querySelectorAll('#gorev-panel .gorev-satir').length, al: document.querySelectorAll('#gorev-panel .gorev-al').length }));
+  const panel = await p.evaluate(() => ({ satir: document.querySelectorAll('#gorev-panel .gorev-satir:not(.seri-satir)').length, al: document.querySelectorAll('#gorev-panel .gorev-al').length }));
   ok('panelde 3 günlük + 2 takım görevi, 1 "Al" düğmesi', panel.satir === 5 && panel.al === 1, JSON.stringify(panel));
   if (SS) await p.screenshot({ path: `${SS}/panel.png` });
   await p.click('#gorev-panel .gorev-al', { force: true });

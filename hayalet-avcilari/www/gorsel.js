@@ -642,7 +642,7 @@ function canliOnizleme(el, charKey, costumeIdx, opts = {}) {
   return cv;
 }
 
-// Bir önizlemeyi çizer: tuval kabın CSS kutusu × devicePixelRatio (üst sınır 2; kutu gizliyken 0 olur, çizilmez).
+// Bir önizlemeyi çizer: tuval kabın CSS kutusu × devicePixelRatio (üst sınır 3; kutu gizliyken 0 olur, çizilmez).
 // Karakter kutun ortasında, ayakları h*0.62 hizasında; boy min(w, h/1.15)*0.9 (şapka ve ayaklar sığar).
 function canliOnizlemeCiz(o, an, hareketsiz = false) {
   if (!o.el.isConnected || !o.cv.isConnected || o.el.offsetParent === null) return;
@@ -659,7 +659,7 @@ function canliOnizlemeCiz(o, an, hareketsiz = false) {
     if (!uc) { if (o.cv.width > 1) { o.cv.width = 1; o.cv.height = 1; } return; }
   }
   if (o.el.clientWidth < 4 || o.el.clientHeight < 4) return; // GOR3B: boyutu henüz olmayan kutuya çizilmez
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 3); // PZM2: 3x telefon ekranında bulanık görünmesin (eskiden 2)
   const w = Math.max(1, Math.round(o.el.clientWidth * dpr));
   const h = Math.max(1, Math.round(o.el.clientHeight * dpr));
   if (o.cv.width !== w || o.cv.height !== h) { o.cv.width = w; o.cv.height = h; }

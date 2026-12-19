@@ -2742,8 +2742,10 @@ function ciz(ctx, o) {
   }
   canlandir(rig, d, { ...secenek, kimlik, onizleme, poz: pozOnizleme, ozel: pozOnizleme ? undefined : secenek.ozel }, dt, simdi);
   if (pozModel) pozModel.kok.rotation.set(0, rig.kok.rotation.y, 0); // kart açısı ve tablodaki dönüş iskeletle aynı
-  // Oyun karakterinde kare 160 px (eskiden 256), önizlemede 256: oyun boyutunda hâlâ net.
-  const n = Math.max(16, Math.min(onizleme ? 256 : 160, Math.round(size * (window.devicePixelRatio || 1) * 1.3)));
+  // Oyun karakterinde kare 160 px (eskiden 256). Önizleme tavanı 256'dan 768'e çıktı (PZM2, kullanıcı 19 Ara 2026: "bunların
+  // çözünürlüğü neden düşük?"): menü kürsüsü ve hikâye sahnesi telefonda ~300 CSS px boyunda, 3x ekranda 256 px bulanık görünüyordu.
+  // Küçük kartlar boyuna göre küçük kalır (n = boy × dpr × 1,3).
+  const n = Math.max(16, Math.min(onizleme ? 768 : 160, Math.round(size * (window.devicePixelRatio || 1) * 1.3)));
   boyutAyarla(n);
   rig.kok.updateMatrixWorld(true);
   if (pozModel) pozModel.kok.updateMatrixWorld(true);

@@ -2373,4 +2373,7 @@ I18N.zh = {
   "🤝 Takım görevi: birlikte {n} hayalet yakalayın!": "🤝 团队任务：一起抓住 {n} 个幽灵！",
   "🤝 Takım görevi yarılandı: {n}/{h}": "🤝 团队任务过半：{n}/{h}",
   "🤝 Takım görevi tamam: {h} hayalet!": "🤝 团队任务完成：{h} 个幽灵！",
+  "🔫 Haritada mitralyöz kulesi var! Üstüne çık, hayaletleri tara!": "🔫 地图上有机枪塔！站上去扫射幽灵！",
+  "🔫 Mitralyöze geçtin! Hayaletleri tara!": "🔫 你上了机枪塔！扫射幽灵！",
+  "🔥 Mitralyöz ısındı! {sn} sn soğuyacak.": "🔥 机枪过热！冷却 {sn} 秒。",
 };

@@ -9138,6 +9138,7 @@ function update(dt, now) {
   if (typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
   if (typeof balonGuncelle === "function") balonGuncelle(dt); // BAL1: bombardıman balonu uçuşu ve şarjı (balon.js)
   if (typeof totemGuncelle === "function") totemGuncelle(dt); // TOT1: süreli totem kuleler (totem.js)
+  if (typeof kuleGuncelle === "function") kuleGuncelle(dt); // KUL1: ileri bölümlerde binilen mitralyöz kulesi (kule.js)
   if (typeof aracGuncelle === "function") aracGuncelle(dt, now); // ARC1: tank sürüşü, top, dayanım, infilak (arac.js)
   if (typeof naraGuncelle === "function") naraGuncelle(dt, now); // NARA1
   if (typeof atisGuncelle === "function") atisGuncelle(dt, now); // ATS1: hayalet atış efektleri; istemcide yerel parabol ilerlemesi, iniş, dinamit patlaması (hayalet-atis.js)
@@ -11780,6 +11781,7 @@ function render() {
   if (typeof aeTozlariCiz === "function") aeTozlariCiz(ctx, performance.now()); // ayak tozları (AKI1)
   if (typeof balonZeminCiz === "function") balonZeminCiz(ctx); // BAL1: balonun yer gölgesi, bomba hedef halkaları
   if (typeof totemZeminCiz === "function") totemZeminCiz(ctx); // TOT1: totem gövdesi, kalkan aurası
+  if (typeof kuleZeminCiz === "function") kuleZeminCiz(ctx); // KUL1: mitralyöz kulesinin tabanı
 
   // Hayaletler (boss en üstte)
   if (typeof bossSaldiriAltCiz === "function") bossSaldiriAltCiz(ctx); // BOS2: boss vuruş uyarıları (halka, şerit, kanca, ok)
@@ -11807,6 +11809,7 @@ function render() {
   if (typeof camCiz === "function") camCiz(ctx, performance.now()); // CAM1
   if (typeof fsCiz === "function") fsCiz(ctx, performance.now()); // FSK1: gerçekçi havai fişek (roket, ince izli yıldızlar, çıtırtı, duman; havai-fisek.js)
   if (typeof totemUstCiz === "function") totemUstCiz(ctx); // TOT1: totem okları, şimşek çizgisi
+  if (typeof kuleUstCiz === "function") kuleUstCiz(ctx); // KUL1: namlu, mermiler, ısı çubuğu
   if (typeof atisUstCiz === "function") atisUstCiz(ctx); // ATS1: havadaki parabol topu
   if (typeof yolculukKilitleriCiz === "function") yolculukKilitleriCiz(ctx); // KLT1: köprü kilidi açılma görseli (yolculuk.js)
   if (typeof kasirgaCiz === "function" && !game.player.dead && (game.player.kasirgaUntil || 0) > performance.now()) {

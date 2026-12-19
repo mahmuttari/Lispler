@@ -2373,4 +2373,7 @@ I18N.es = {
   "🤝 Takım görevi: birlikte {n} hayalet yakalayın!": "🤝 Misión de equipo: ¡atrapen {n} fantasmas juntos!",
   "🤝 Takım görevi yarılandı: {n}/{h}": "🤝 Misión de equipo a la mitad: {n}/{h}",
   "🤝 Takım görevi tamam: {h} hayalet!": "🤝 ¡Misión de equipo cumplida: {h} fantasmas!",
+  "🔫 Haritada mitralyöz kulesi var! Üstüne çık, hayaletleri tara!": "🔫 ¡Hay una torreta en el mapa! ¡Súbete y barre a los fantasmas!",
+  "🔫 Mitralyöze geçtin! Hayaletleri tara!": "🔫 ¡Estás en la torreta! ¡Barre a los fantasmas!",
+  "🔥 Mitralyöz ısındı! {sn} sn soğuyacak.": "🔥 ¡La torreta se sobrecalentó! Se enfría {sn} s.",
 };

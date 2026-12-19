@@ -2373,4 +2373,7 @@ I18N.en = {
   "🤝 Takım görevi: birlikte {n} hayalet yakalayın!": "🤝 Team quest: catch {n} ghosts together!",
   "🤝 Takım görevi yarılandı: {n}/{h}": "🤝 Team quest halfway: {n}/{h}",
   "🤝 Takım görevi tamam: {h} hayalet!": "🤝 Team quest complete: {h} ghosts!",
+  "🔫 Haritada mitralyöz kulesi var! Üstüne çık, hayaletleri tara!": "🔫 There's a blaster turret on the map! Step on it and sweep the ghosts!",
+  "🔫 Mitralyöze geçtin! Hayaletleri tara!": "🔫 You're on the blaster! Sweep the ghosts!",
+  "🔥 Mitralyöz ısındı! {sn} sn soğuyacak.": "🔥 The blaster overheated! Cooling for {sn} s.",
 };

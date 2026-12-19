@@ -2275,6 +2275,9 @@ HAMTOTEM = os.path.join(KOK, 'gorsel', 'hamtotem')
 TOTEM_PAFTALAR = {
     'TT01': {(0, 0): ('totem-ok', 256), (0, 1): ('totem-kalkan', 256), (0, 2): ('totem-simsek', 256),
              (1, 0): ('totem-ok-mermi', 128), (1, 1): ('totem-aura', 256), (1, 2): ('totem-kivilcim', 128)},
+    # KUL1 (CHATGPT-ISTEMI-KULE.md): mitralyöz kulesi parçaları
+    'KU01': {(0, 0): ('kule-taban', 192), (0, 1): ('kule-namlu', 160), (0, 2): ('kule-namlu-sicak', 160),
+             (1, 0): ('kule-mermi', 64), (1, 1): ('kule-alev', 96), (1, 2): ('kule-simge', 128)},
 }
 
 

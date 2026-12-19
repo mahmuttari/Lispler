@@ -2373,4 +2373,7 @@ I18N.hi = {
   "🤝 Takım görevi: birlikte {n} hayalet yakalayın!": "🤝 टीम मिशन: साथ मिलकर {n} भूत पकड़ो!",
   "🤝 Takım görevi yarılandı: {n}/{h}": "🤝 टीम मिशन आधा: {n}/{h}",
   "🤝 Takım görevi tamam: {h} hayalet!": "🤝 टीम मिशन पूरा: {h} भूत!",
+  "🔫 Haritada mitralyöz kulesi var! Üstüne çık, hayaletleri tara!": "🔫 नक्शे पर मशीनगन टावर है! उस पर चढ़ो, भूतों को उड़ाओ!",
+  "🔫 Mitralyöze geçtin! Hayaletleri tara!": "🔫 तुम मशीनगन पर हो! भूतों को उड़ाओ!",
+  "🔥 Mitralyöz ısındı! {sn} sn soğuyacak.": "🔥 मशीनगन गरम हो गई! {sn} सेकंड ठंडी होगी।",
 };

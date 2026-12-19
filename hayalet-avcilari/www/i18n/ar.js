@@ -2373,4 +2373,7 @@ I18N.ar = {
   "🤝 Takım görevi: birlikte {n} hayalet yakalayın!": "🤝 مهمة جماعية: اصطادوا {n} شبحًا معًا!",
   "🤝 Takım görevi yarılandı: {n}/{h}": "🤝 المهمة الجماعية في منتصفها: {n}/{h}",
   "🤝 Takım görevi tamam: {h} hayalet!": "🤝 اكتملت المهمة الجماعية: {h} شبحًا!",
+  "🔫 Haritada mitralyöz kulesi var! Üstüne çık, hayaletleri tara!": "🔫 يوجد برج رشاش على الخريطة! اصعد عليه واكنس الأشباح!",
+  "🔫 Mitralyöze geçtin! Hayaletleri tara!": "🔫 أنت على الرشاش! اكنس الأشباح!",
+  "🔥 Mitralyöz ısındı! {sn} sn soğuyacak.": "🔥 ارتفعت حرارة الرشاش! سيبرد خلال {sn} ث.",
 };

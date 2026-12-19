@@ -5058,6 +5058,14 @@ async function durumuGonder() {
   if (imza !== _sonPickupImza) { govde.p = p; _sonPickupImza = imza; }
   if (game._alindi && game._alindi.length && !online._aldYok) govde.ald = game._alindi;
   let oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
+  // DRE1 (kullanıcı, 19 Ara 2026: "Online oynuyoruz. Dere çıkmıyor"): aşağıdaki "kural bu alanı bilmiyor" yedekleri yalnız gerçek kural
+  // reddinde (hâlâ kurucuyken) denenir. Kurucu el değiştirirken eski kurucunun yazımı da reddedilir; eskiden bu,
+  // yolculuk alanlarını (_yjYok) kalıcı kapatıyor, sonraki bölüm nehirsiz eski arenada açılıyordu.
+  const kurucuDegil = online.mode !== "host" || !!(online.cachedRoom && online.cachedRoom.hostUid && online.cachedRoom.hostUid !== online.uid);
+  if (!oldu && kurucuDegil) {
+    if (govde.p && _sonPickupImza === imza) _sonPickupImza = "";
+    return;
+  }
   if (!oldu && !online._elYok && g.some((o) => "el" in o)) {
     // BEC1: kurallar elit alanlarını (el, ef, ex, ey) henüz bilmiyor: alansız dene; tutarsa bu odada elit yok (elitler sıradan hayalete döner)
     const g2 = g.map((o) => { const c = { ...o }; delete c.el; delete c.ef; delete c.ex; delete c.ey; return c; });

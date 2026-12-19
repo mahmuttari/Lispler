@@ -4320,6 +4320,7 @@ async function joinRoom(roomId) {
 
 function enterLobby(room) {
   listeyiKapat();
+  if (typeof emojiSifirla === "function") emojiSifirla(); // EMJ1
   online.ayriliyor = false;
   online.cachedRoom = {
     name: room.name, maxPlayers: room.maxPlayers || 5, hostUid: room.hostUid, hostName: room.hostName,
@@ -4542,6 +4543,7 @@ function renderLobby() {
   const kodEl = document.getElementById("lobby-kod");
   if (kodEl) kodEl.textContent = online.roomId || "";
   if (typeof karekodGuncelle === "function") karekodGuncelle(online.roomId || ""); // QR1
+  if (typeof emojiUzakGeldi === "function") for (const [u, p] of Object.entries(players)) if (p) emojiUzakGeldi(u, p.name, p.em); // EMJ1
   const turEl = document.getElementById("lobby-tur"), turSatiri = odaTurSatiri(room);
   if (turEl) { turEl.textContent = turSatiri; turEl.style.display = turSatiri ? "" : "none"; }
 
@@ -5895,6 +5897,7 @@ function uzakOyunculariGuncelle(players) {
     rp.gun = typeof np.gn === "string" && GUNS[np.gn] ? np.gn : ""; // DNG5: envanter silahı (eski sürüm/kural: alan yok → "")
     rp.totemler = totemAyristir(np.tt, rp.totemler, simdi); // TOT4: öbür oyuncunun totemleri (eski sürüm/kural: alan yok → [])
     if (typeof np.nr === "number" && typeof naraUzakGeldi === "function") naraUzakGeldi(uid, rp, np.nr); // NARA-AG: öbür oyuncunun karakter sözü
+    if (typeof emojiUzakGeldi === "function") emojiUzakGeldi(uid, np.name, np.em); // EMJ1: emojili kısa mesaj
     rp.hp = typeof np.hp === "number" ? np.hp : 3;
     rp.maxHp = np.maxHp || 3;
     rp.dead = !!np.dead;

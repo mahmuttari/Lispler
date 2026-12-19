@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oyundar · Ailece oyunlar</title>
+<meta name="description" content="Oyundar: Poyraz Workshop'un aileler ve çocuklar için yaptığı oyunlar. Hayalet Avcıları'nı tarayıcıda oyna ya da Google Play'den indir.">
+<meta name="theme-color" content="#1a1440">
+<link rel="icon" href="gorsel/oyundar-ikon.png">
+<style>
+/* VOICE: sıcak, oyunbaz bir gece — çocuk oyunu stüdyosunun vitrini; az söz, çok resim.
+   IDEA: oyunların açıldığı sihirli bir pencere/portal; her oyun o pencereden bakılan bir dünya.
+   PICTURE: ilk ekranda tam genişlik Codex/ChatGPT O1 sahnesi (gece köyü + oyun portalı); O3 sandık "yakında" kartında, O2 maskot logo ve stüdyoda.
+   COLOUR and TYPE: gece çividi zemin, fener sarısı vurgu, nane yeşili ikinci renk; Baloo 2 başlık, Nunito metin (oyunla aynı).
+   LAYOUT: tam genişlik bantlar; başlık + portal ilk ekran, altında oyun vitrini, stüdyo, iletişim. 600px altında tek sütun. */
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(fonts/baloo-2-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(fonts/baloo-2-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Nunito";font-weight:400 900;font-display:swap;src:url(fonts/nunito-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Nunito";font-weight:400 900;font-display:swap;src:url(fonts/nunito-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+:root{color-scheme:dark;--gece:#1a1440;--gece2:#251c5c;--gece3:#0f0b2a;--fener:#ffc94a;--fener2:#ffe08a;--nane:#5ee6c0;--pembe:#ff8fb8;--yazi:#f6f2ff;--soluk:#c9c1ea}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--gece);color:var(--yazi);font:17px/1.6 "Nunito",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%;height:auto}
+h1,h2,h3{font-family:"Baloo 2","Nunito",sans-serif;line-height:1.05;margin:0;text-wrap:balance;font-weight:800}
+.band{padding:clamp(28px,5vw,72px) max(5vw,16px)}
+.ic{max-width:1240px;margin:0 auto}
+.ust{position:sticky;top:0;z-index:5;background:rgb(26 20 64/.86);backdrop-filter:blur(10px);border-bottom:1px solid rgb(255 255 255/.06)}
+.ust{padding:0 max(5vw,16px)}.ust .ic{display:flex;align-items:center;gap:16px;padding:10px 0;flex-wrap:wrap}
+.marka{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 26px/1 "Baloo 2",sans-serif;letter-spacing:.2px}
+.marka img{width:40px;height:40px;filter:drop-shadow(0 2px 6px rgb(0 0 0/.4))}
+.marka b{color:var(--fener)}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:700;color:var(--soluk)}
+nav a:hover,nav a:focus-visible{color:var(--yazi);background:rgb(255 255 255/.08)}
+.kahraman{position:relative;background:linear-gradient(90deg,rgb(18 13 48/.94) 0,rgb(18 13 48/.78) 34%,rgb(18 13 48/.15) 62%,transparent 80%),linear-gradient(0deg,var(--gece3) 0,transparent 22%),url(gorsel/sahne.webp) 70% 50%/cover,var(--gece);overflow:hidden}
+.kahraman::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff8 50%,transparent),radial-gradient(1px 1px at 30% 64%,#fff6 50%,transparent),radial-gradient(2px 2px at 48% 12%,#fff9 50%,transparent),radial-gradient(1px 1px at 8% 82%,#fff5 50%,transparent),radial-gradient(1.5px 1.5px at 62% 88%,#fff6 50%,transparent),radial-gradient(1px 1px at 90% 14%,#fff7 50%,transparent),radial-gradient(1.5px 1.5px at 22% 44%,#fff5 50%,transparent);pointer-events:none}
+.kahraman .ic{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;min-height:min(82vh,720px)}
+.kahraman h1,.kahraman p{text-shadow:0 2px 18px rgb(10 6 30/.7)}
+.kahraman h1{font-size:clamp(40px,5.4vw,64px)}
+.kahraman h1 span{color:var(--fener)}
+.kahraman p{color:#e4ddff;font-size:clamp(17px,1.6vw,19px);max-width:34em;margin:18px 0 28px}
+.dugmeler{display:flex;flex-wrap:wrap;gap:12px}
+.dg{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 24px;border-radius:999px;font:800 18px/1 "Baloo 2",sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .15s}
+.dg:hover{transform:translateY(-2px)}
+.dg:focus-visible,nav a:focus-visible,.marka:focus-visible{outline:3px solid var(--nane);outline-offset:3px}
+.dg.ana{background:linear-gradient(180deg,var(--fener2),var(--fener));color:#3b2300;box-shadow:0 8px 0 #c98e14,0 14px 30px rgb(255 201 74/.3)}
+.dg.ikinci{background:rgb(255 255 255/.08);color:var(--yazi);box-shadow:inset 0 0 0 2px rgb(255 255 255/.18)}
+.dg.pasif{background:rgb(94 230 192/.12);color:var(--nane);box-shadow:inset 0 0 0 2px rgb(94 230 192/.35);cursor:default}
+.dg.pasif:hover{transform:none}
+.yuzen{animation:yuz 6s ease-in-out infinite}
+@keyframes yuz{50%{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){.yuzen{animation:none}.dg{transition:none}html{scroll-behavior:auto}}
+.baslik{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.baslik h2{font-size:clamp(32px,4vw,44px)}
+.baslik p{color:var(--soluk);margin:0;max-width:36em}
+.oyunlar{background:var(--gece3)}
+.vitrin{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.kart{border-radius:28px;overflow:hidden;background:var(--gece2);box-shadow:0 1px 0 rgb(255 255 255/.08) inset,0 20px 50px rgb(0 0 0/.35)}
+.oyun{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.oyun .resim{position:relative;min-height:320px;background:url(gorsel/hayalet-arka.webp) center 30%/cover}
+.oyun .resim img{position:absolute;left:50%;bottom:0;width:88%;max-height:96%;object-fit:contain;object-position:bottom;transform:translateX(-50%)}
+.oyun.minik .resim{background:linear-gradient(160deg,#cfe6ff 0%,#ffd6e7 100%)}
+.oyun.minik .resim img{width:auto;max-width:86%;max-height:90%;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgb(0 0 0/.18)}
+.oyun .govde{padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:14px}
+.ikonlu{display:flex;align-items:center;gap:14px}
+.ikonlu img{width:64px;height:64px;border-radius:18px;box-shadow:0 6px 16px rgb(0 0 0/.4)}
+.ikonlu h3{font-size:clamp(28px,3vw,36px)}
+.ikonlu small{display:block;color:var(--nane);font-weight:800;font-size:14px}
+.oyun p{margin:0;color:var(--soluk)}
+.rozetler{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.rozetler li{padding:6px 12px;border-radius:999px;background:rgb(255 255 255/.07);font-weight:700;font-size:14px;white-space:nowrap}
+.rozetler li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--nane);margin-right:8px;vertical-align:1px}
+.oyun .dugmeler{margin-top:auto}
+.yakinda{display:flex;flex-direction:column;justify-content:end;min-height:320px;padding:clamp(22px,3vw,32px);background:#3b1d9a}
+.yakinda img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;margin-bottom:auto}
+.yakinda h3{font-size:28px;margin-top:22px}
+.yakinda p{margin:6px 0 0;color:var(--soluk)}
+.studyo .ic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.studyo h2{font-size:clamp(32px,4vw,44px)}
+.studyo p{color:var(--soluk)}
+.ilke{display:grid;gap:14px}
+.maskot{width:min(200px,40vw);display:block;margin:0 0 18px;filter:drop-shadow(0 14px 24px rgb(0 0 0/.45))}
+.ilke div{padding:18px 20px;border-radius:20px;background:var(--gece2);border-left:0}
+.ilke b{display:block;font:800 20px/1.2 "Baloo 2",sans-serif;color:var(--fener2);margin-bottom:4px}
+.ilke span{color:var(--soluk)}
+.alt{background:var(--gece3);color:var(--soluk);font-size:15px}
+.alt .ic{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+.alt a{color:var(--yazi);text-underline-offset:3px}
+.alt .baglar{display:flex;flex-wrap:wrap;gap:8px 20px}
+@media(max-width:900px){.vitrin{grid-template-columns:minmax(0,1fr)}.oyun{grid-template-columns:minmax(0,1fr)}.studyo .ic{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.kahraman{background:linear-gradient(180deg,transparent 0,transparent 36%,var(--gece) 58%),url(gorsel/sahne-960.webp) 62% 0/auto 60vw no-repeat,var(--gece);background-size:auto,max(100%,560px) auto}.kahraman .ic{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:max(54vw,250px)}nav a{padding:10px 10px}}
+@media(max-width:600px){.ust .ic{gap:6px}nav{margin-left:0;width:100%}.dg{width:100%}.oyun .resim{min-height:260px}}
+</style>
+</head>
+<body>
+<header class="ust">
+  <div class="ic">
+    <a class="marka" href="#ust" aria-label="Oyundar ana sayfa"><img src="gorsel/oyundar-ikon.png" alt="" width="38" height="38"><span>Oyun<b>dar</b></span></a>
+    <nav aria-label="Ana menü">
+      <a href="#oyunlar">Oyunlar</a>
+      <a href="#studyo">Stüdyo</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+  </div>
+</header>
+
+<main id="ust">
+  <section class="band kahraman">
+    <div class="ic">
+      <div>
+        <h1>Ailece oynanacak <span>sevimli oyunlar</span></h1>
+        <p>Oyundar, Poyraz Workshop'un oyunlarının evi. Hayaletleri yakalayın, bossları yenin, kostüm toplayın: tarayıcıda hemen oynayın ya da telefonunuza indirin.</p>
+        <div class="dugmeler">
+          <a class="dg ana" href="hayalet-avcilari/">Hayalet Avcıları'nı oyna</a>
+          <a class="dg ikinci" href="https://play.google.com/store/apps/details?id=com.poyrazworkshop.hayaletavcilari" rel="noopener">Google Play'den indir</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band oyunlar" id="oyunlar">
+    <div class="ic">
+      <div class="baslik">
+        <h2>Oyunlarımız</h2>
+        <p>Her oyun çocukların güvenle açabileceği şekilde tasarlanır; tarayıcıda hemen oynanır.</p>
+      </div>
+      <div class="vitrin">
+        <article class="kart oyun" id="hayalet-avcilari">
+          <div class="resim"><img src="gorsel/hayalet-kahraman.webp" alt="Hayalet Avcıları'nın kahramanları" width="768" height="914" loading="lazy"></div>
+          <div class="govde">
+            <div class="ikonlu"><img src="gorsel/hayalet-ikon.png" alt="" width="64" height="64"><div><small>Aksiyon · Macera</small><h3>Hayalet Avcıları</h3></div></div>
+            <p>Hayaletleri yakala, bossları yen, kostüm topla! Dünyayı ülke ülke dolaş, araçlara bin, arkadaşınla birlikte avlan.</p>
+            <ul class="rozetler">
+              <li>Ücretsiz</li>
+              <li>Gerçek parayla satın alma yok</li>
+              <li>Reklamlar yalnız bölüm aralarında</li>
+              <li>Tek başına ya da arkadaşınla</li>
+            </ul>
+            <div class="dugmeler">
+              <a class="dg ana" href="hayalet-avcilari/">Tarayıcıda oyna</a>
+              <a class="dg ikinci" href="https://play.google.com/store/apps/details?id=com.poyrazworkshop.hayaletavcilari" rel="noopener">Google Play</a>
+            </div>
+          </div>
+        </article>
+        <article class="kart oyun minik" id="minik-gardirop">
+          <div class="resim"><img src="gorsel/minik-gardirop-ekran.webp" alt="Minik Gardırop'ta odada giydirilmiş bir çocuk" width="640" height="688" loading="lazy"></div>
+          <div class="govde">
+            <div class="ikonlu"><img src="gorsel/minik-gardirop-ikon.png" alt="" width="64" height="64"><div><small>Giydirme · 3-6 yaş</small><h3>Minik Gardırop</h3></div></div>
+            <p>Dokun, giydir, fotoğrafını çek! 16 kategoride 320 kıyafet, oda, park ve kış sahneleri, sesli okuma. Beğendiğin kombini fotoğrafla, albümüne kaydet.</p>
+            <ul class="rozetler">
+              <li>Ücretsiz</li>
+              <li>Gerçek parayla satın alma yok</li>
+              <li>Hesap ve kişisel bilgi yok</li>
+              <li>Türkçe, İngilizce, Arapça, Hintçe</li>
+            </ul>
+            <div class="dugmeler">
+              <a class="dg ana" href="minik-gardirop/">Tarayıcıda oyna</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band studyo" id="studyo">
+    <div class="ic">
+      <div>
+        <img class="maskot yuzen" src="gorsel/maskot.webp" alt="Oyundar maskotu: oyun kumandası tutan sevimli hayalet" width="501" height="512">
+        <h2>Küçük bir stüdyo, büyük bir oyun sevgisi</h2>
+        <p>Poyraz Workshop, aile içinde başlayan bir oyun atölyesi. Karakterlerimiz evde kâğıt üzerinde doğuyor, sonra oyunlara taşınıyor. Oyundar bu oyunları tek bir yerde toplar.</p>
+      </div>
+      <div class="ilke">
+        <div><b>Çocuklar için güvenli</b><span>Gerçek parayla satın alma yok; reklamlar yalnız bölüm aralarında ve aile dostu.</span></div>
+        <div><b>Her yerde oynanır</b><span>Telefonda, tablette ve kurulum gerekmeden doğrudan tarayıcıda.</span></div>
+        <div><b>Birlikte daha eğlenceli</b><span>Arkadaşınla aynı haritada, birlikte hayalet avı.</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band alt" id="iletisim">
+  <div class="ic">
+    <div>© 2026 Poyraz Workshop · İletişim: <a href="mailto:poyrazworkshop7@gmail.com">poyrazworkshop7@gmail.com</a></div>
+    <div class="baglar">
+      <a href="https://hayalet-avcilari.web.app/gizlilik.html" rel="noopener">Gizlilik politikası</a>
+      <a href="https://hayalet-avcilari.web.app/hesap-silme.html" rel="noopener">Hesap silme</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

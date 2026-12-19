@@ -44,8 +44,9 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🎬 Out of lives on the World Tour? Watch an ad and carry on where you left off (3 times per game).
-🐊 Crocodiles now lurk in the water: linger on the shore and they may bite!
-🌉 Swaying rope bridges over the lakes: cross quickly, linger in the middle and you'll fall in!
-🐾 Pets are here: take a cat, dog or bird along and fight ghosts together!
-🌿 Hide in bushes where ghosts can't see you; ghosts no longer spawn right next to you.
+🏺 Each country's map now has its own cultural symbols and road borders.
+🧊 The signature objects of all 51 countries are now 3D: pots, teapots, drums, tuk-tuks and more.
+🍳 New legendary item Frying Pan: the hunter swings it at the crocodile, which squeaks and flees, dropping 10 coins.
+🏪 Shops now use each country's own buildings.
+↩️ Back buttons sit in the top left on every screen.
+🛡️ When the shield totem absorbs a hit, you are briefly invulnerable.

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hayalet Avcıları — Harita düzenleyici</title>
+<meta http-equiv="refresh" content="0; url=index.html?duzenle=1&amp;sunucu=0">
+<script>
+  // HDZ2b1: düzenleyici oyunun kendi sayfasında açılır (index.html?duzenle=1); ek sorgu (ör. harita=tur-TR) korunur
+  (function () {
+    var q = location.search.replace(/^[?]/, '');
+    location.replace('index.html?duzenle=1&sunucu=0' + (q ? '&' + q : ''));
+  })();
+</script>
+</head>
+<body>
+<p>Harita düzenleyici açılıyor… <a href="index.html?duzenle=1&amp;sunucu=0">Aç</a></p>
+</body>
+</html>

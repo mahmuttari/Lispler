@@ -1,0 +1,3344 @@
+{
+ "AF": [
+  {
+   "i": 0,
+   "k": "semb-AF-01",
+   "ad": "İstalif testisi",
+   "tur": "obje3b",
+   "x": 6480,
+   "y": 276,
+   "olcek": 1.21
+  },
+  {
+   "i": 1,
+   "k": "semb-AF-07",
+   "ad": "Uçurtma",
+   "tur": "sembol",
+   "x": 3685,
+   "y": 488,
+   "olcek": 1.04
+  },
+  {
+   "i": 2,
+   "k": "semb-AF-09",
+   "ad": "Pakol şapka",
+   "tur": "sembol",
+   "x": 5810,
+   "y": 640,
+   "olcek": 1.29
+  },
+  {
+   "i": 3,
+   "k": "semb-AF-05",
+   "ad": "Nan ekmeği",
+   "tur": "sembol",
+   "x": 578,
+   "y": 717,
+   "olcek": 1.12
+  },
+  {
+   "i": 4,
+   "k": "semb-AF-04",
+   "ad": "Kabili pilav tabağı",
+   "tur": "sembol",
+   "x": 1990,
+   "y": 307,
+   "olcek": 1.04
+  },
+  {
+   "i": 5,
+   "k": "semb-AF-06",
+   "ad": "Lacivert taşı",
+   "tur": "sembol",
+   "x": 650,
+   "y": 351,
+   "olcek": 1.21
+  },
+  {
+   "i": 6,
+   "k": "semb-AF-08",
+   "ad": "Kuru kayısı kasesi",
+   "tur": "sembol",
+   "x": 2850,
+   "y": 350,
+   "olcek": 1.12
+  },
+  {
+   "i": 7,
+   "k": "semb-AF-02",
+   "ad": "Rebab",
+   "tur": "sembol",
+   "x": 4620,
+   "y": 735,
+   "olcek": 1.08
+  }
+ ],
+ "AO": [
+  {
+   "i": 0,
+   "k": "semb-AO-01",
+   "ad": "Muamba tenceresi",
+   "tur": "obje3b",
+   "x": 6448,
+   "y": 782,
+   "olcek": 1.09
+  },
+  {
+   "i": 1,
+   "k": "semb-AO-07",
+   "ad": "Pano kumaşı",
+   "tur": "sembol",
+   "x": 526,
+   "y": 288,
+   "olcek": 1.13
+  },
+  {
+   "i": 2,
+   "k": "semb-AO-06",
+   "ad": "Baobab ağacı",
+   "tur": "sembol",
+   "x": 5600,
+   "y": 330,
+   "olcek": 1.29
+  },
+  {
+   "i": 3,
+   "k": "semb-AO-02",
+   "ad": "Marimba",
+   "tur": "sembol",
+   "x": 650,
+   "y": 330,
+   "olcek": 1.13
+  },
+  {
+   "i": 4,
+   "k": "semb-AO-09",
+   "ad": "Telden oyuncak araba",
+   "tur": "sembol",
+   "x": 557,
+   "y": 760,
+   "olcek": 1.25
+  },
+  {
+   "i": 5,
+   "k": "semb-AO-10",
+   "ad": "Palmiye yelpaze",
+   "tur": "sembol",
+   "x": 3060,
+   "y": 475,
+   "olcek": 1.02
+  },
+  {
+   "i": 6,
+   "k": "semb-AO-08",
+   "ad": "Sisal sepet",
+   "tur": "sembol",
+   "x": 2630,
+   "y": 510,
+   "olcek": 1.15
+  }
+ ],
+ "AR": [
+  {
+   "i": 0,
+   "k": "semb-AR-01",
+   "ad": "Mate kabağı",
+   "tur": "obje3b",
+   "x": 6731,
+   "y": 319,
+   "olcek": 1.16
+  },
+  {
+   "i": 1,
+   "k": "semb-AR-02",
+   "ad": "Empanada tabağı",
+   "tur": "sembol",
+   "x": 395,
+   "y": 300,
+   "olcek": 1.11
+  },
+  {
+   "i": 2,
+   "k": "semb-AR-04",
+   "ad": "Asado ızgarası",
+   "tur": "sembol",
+   "x": 6968,
+   "y": 455,
+   "olcek": 1.27
+  },
+  {
+   "i": 3,
+   "k": "semb-AR-08",
+   "ad": "Fileteado süs panosu",
+   "tur": "sembol",
+   "x": 4530,
+   "y": 460,
+   "olcek": 1.01
+  },
+  {
+   "i": 4,
+   "k": "semb-AR-10",
+   "ad": "Chimichurri kasesi",
+   "tur": "sembol",
+   "x": 2910,
+   "y": 400,
+   "olcek": 1.24
+  },
+  {
+   "i": 5,
+   "k": "semb-AR-06",
+   "ad": "Alfajor kutusu",
+   "tur": "sembol",
+   "x": 537,
+   "y": 281,
+   "olcek": 1.07
+  }
+ ],
+ "BD": [
+  {
+   "i": 0,
+   "k": "semb-BD-01",
+   "ad": "Toprak çömlek",
+   "tur": "obje3b",
+   "x": 5930,
+   "y": 365,
+   "olcek": 1.21
+  },
+  {
+   "i": 1,
+   "k": "semb-BD-08",
+   "ad": "Şapla nilüferi",
+   "tur": "sembol",
+   "x": 6876,
+   "y": 317,
+   "olcek": 1.16
+  },
+  {
+   "i": 2,
+   "k": "semb-BD-04",
+   "ad": "Ektara",
+   "tur": "sembol",
+   "x": 520,
+   "y": 300,
+   "olcek": 1.14
+  },
+  {
+   "i": 3,
+   "k": "semb-BD-10",
+   "ad": "Rikşa sanatı panosu",
+   "tur": "sembol",
+   "x": 3565,
+   "y": 244,
+   "olcek": 1.1
+  },
+  {
+   "i": 4,
+   "k": "semb-BD-02",
+   "ad": "Jüt çanta",
+   "tur": "sembol",
+   "x": 546,
+   "y": 757,
+   "olcek": 1.12
+  },
+  {
+   "i": 5,
+   "k": "semb-BD-06",
+   "ad": "Mişti doi kabı",
+   "tur": "sembol",
+   "x": 3770,
+   "y": 342,
+   "olcek": 1.01
+  },
+  {
+   "i": 6,
+   "k": "semb-BD-09",
+   "ad": "Pitha keki",
+   "tur": "sembol",
+   "x": 2610,
+   "y": 330,
+   "olcek": 1.02
+  }
+ ],
+ "BR": [
+  {
+   "i": 0,
+   "k": "semb-BR-01",
+   "ad": "Futbol topu",
+   "tur": "obje3b",
+   "x": 5518,
+   "y": 215,
+   "olcek": 1.05
+  },
+  {
+   "i": 1,
+   "k": "semb-BR-03",
+   "ad": "Pandeiro",
+   "tur": "sembol",
+   "x": 3535,
+   "y": 400,
+   "olcek": 1.23
+  },
+  {
+   "i": 2,
+   "k": "semb-BR-08",
+   "ad": "Peynirli ekmek sepeti",
+   "tur": "sembol",
+   "x": 593,
+   "y": 300,
+   "olcek": 1.25
+  },
+  {
+   "i": 3,
+   "k": "semb-BR-07",
+   "ad": "Brigadeiro tepsisi",
+   "tur": "sembol",
+   "x": 5963,
+   "y": 305,
+   "olcek": 1.28
+  },
+  {
+   "i": 4,
+   "k": "semb-BR-09",
+   "ad": "Hamak",
+   "tur": "sembol",
+   "x": 1989,
+   "y": 270,
+   "olcek": 1
+  },
+  {
+   "i": 5,
+   "k": "semb-BR-02",
+   "ad": "Açaí kasesi",
+   "tur": "sembol",
+   "x": 395,
+   "y": 290,
+   "olcek": 1.22
+  },
+  {
+   "i": 6,
+   "k": "semb-BR-06",
+   "ad": "Parmak arası terlik",
+   "tur": "sembol",
+   "x": 1180,
+   "y": 300,
+   "olcek": 1.03
+  },
+  {
+   "i": 7,
+   "k": "semb-BR-04",
+   "ad": "Feijoada tenceresi",
+   "tur": "sembol",
+   "x": 3110,
+   "y": 415,
+   "olcek": 1.03
+  }
+ ],
+ "CA": [
+  {
+   "i": 0,
+   "k": "semb-CA-01",
+   "ad": "Akçaağaç şurubu sürahisi",
+   "tur": "obje3b",
+   "x": 6456,
+   "y": 240,
+   "olcek": 1.01
+  },
+  {
+   "i": 1,
+   "k": "semb-CA-07",
+   "ad": "Kütük kulübe",
+   "tur": "sembol",
+   "x": 5900,
+   "y": 420,
+   "olcek": 1.01
+  },
+  {
+   "i": 2,
+   "k": "semb-CA-02",
+   "ad": "Kano",
+   "tur": "sembol",
+   "x": 1044,
+   "y": 305,
+   "olcek": 1.05
+  },
+  {
+   "i": 3,
+   "k": "semb-CA-05",
+   "ad": "Ponponlu bere",
+   "tur": "sembol",
+   "x": 330,
+   "y": 365,
+   "olcek": 1.01
+  },
+  {
+   "i": 4,
+   "k": "semb-CA-06",
+   "ad": "Kar ayakkabısı",
+   "tur": "sembol",
+   "x": 4920,
+   "y": 315,
+   "olcek": 1.27
+  },
+  {
+   "i": 5,
+   "k": "semb-CA-10",
+   "ad": "İnukşuk taş yığını",
+   "tur": "sembol",
+   "x": 546,
+   "y": 287,
+   "olcek": 1.14
+  },
+  {
+   "i": 6,
+   "k": "semb-CA-08",
+   "ad": "Kırmızı akçaağaç yaprakları",
+   "tur": "sembol",
+   "x": 2790,
+   "y": 380,
+   "olcek": 1.14
+  }
+ ],
+ "CD": [
+  {
+   "i": 0,
+   "k": "semb-CD-01",
+   "ad": "Likembe",
+   "tur": "obje3b",
+   "x": 2780,
+   "y": 332,
+   "olcek": 1.11
+  },
+  {
+   "i": 1,
+   "k": "semb-CD-02",
+   "ad": "Kuba kumaşı",
+   "tur": "sembol",
+   "x": 587,
+   "y": 296,
+   "olcek": 1.02
+  },
+  {
+   "i": 2,
+   "k": "semb-CD-03",
+   "ad": "Pondu tenceresi",
+   "tur": "sembol",
+   "x": 5835,
+   "y": 363,
+   "olcek": 1.08
+  },
+  {
+   "i": 3,
+   "k": "semb-CD-10",
+   "ad": "Hurma yağı kavanozu",
+   "tur": "sembol",
+   "x": 900,
+   "y": 407,
+   "olcek": 1.09
+  },
+  {
+   "i": 4,
+   "k": "semb-CD-06",
+   "ad": "Muz salkımı",
+   "tur": "sembol",
+   "x": 512,
+   "y": 757,
+   "olcek": 1.06
+  },
+  {
+   "i": 5,
+   "k": "semb-CD-09",
+   "ad": "Rumba gitarı",
+   "tur": "sembol",
+   "x": 2630,
+   "y": 264,
+   "olcek": 1.08
+  }
+ ],
+ "CI": [
+  {
+   "i": 0,
+   "k": "semb-CI-01",
+   "ad": "Cembe davulu",
+   "tur": "obje3b",
+   "x": 3708,
+   "y": 343,
+   "olcek": 1.15
+  },
+  {
+   "i": 1,
+   "k": "semb-CI-02",
+   "ad": "Kakao meyvesi sepeti",
+   "tur": "sembol",
+   "x": 557,
+   "y": 732,
+   "olcek": 1.15
+  },
+  {
+   "i": 2,
+   "k": "semb-CI-10",
+   "ad": "Senufo taburesi",
+   "tur": "sembol",
+   "x": 5850,
+   "y": 650,
+   "olcek": 1.26
+  },
+  {
+   "i": 3,
+   "k": "semb-CI-06",
+   "ad": "Rafya yelpaze",
+   "tur": "sembol",
+   "x": 511,
+   "y": 236,
+   "olcek": 1.23
+  },
+  {
+   "i": 4,
+   "k": "semb-CI-05",
+   "ad": "Korhogo kumaşı",
+   "tur": "sembol",
+   "x": 2180,
+   "y": 370,
+   "olcek": 1.05
+  },
+  {
+   "i": 5,
+   "k": "semb-CI-07",
+   "ad": "Ananas",
+   "tur": "sembol",
+   "x": 640,
+   "y": 360,
+   "olcek": 1.17
+  }
+ ],
+ "CN": [
+  {
+   "i": 0,
+   "k": "semb-CN-01",
+   "ad": "Yixing demliği",
+   "tur": "obje3b",
+   "x": 552,
+   "y": 253,
+   "olcek": 1.24
+  },
+  {
+   "i": 1,
+   "k": "semb-CN-07",
+   "ad": "Mavi beyaz porselen vazo",
+   "tur": "sembol",
+   "x": 1610,
+   "y": 325,
+   "olcek": 1.13
+  },
+  {
+   "i": 2,
+   "k": "semb-CN-09",
+   "ad": "Abaküs",
+   "tur": "sembol",
+   "x": 555,
+   "y": 776,
+   "olcek": 1.15
+  },
+  {
+   "i": 3,
+   "k": "semb-CN-06",
+   "ad": "Erişte kasesi",
+   "tur": "sembol",
+   "x": 3791,
+   "y": 420,
+   "olcek": 1.21
+  },
+  {
+   "i": 4,
+   "k": "semb-CN-02",
+   "ad": "Kırmızı fener",
+   "tur": "sembol",
+   "x": 5500,
+   "y": 512,
+   "olcek": 1.1
+  },
+  {
+   "i": 5,
+   "k": "semb-CN-08",
+   "ad": "Kırmızı Çin düğümü",
+   "tur": "sembol",
+   "x": 3157,
+   "y": 360,
+   "olcek": 1.18
+  },
+  {
+   "i": 6,
+   "k": "semb-CN-03",
+   "ad": "Buharlıkta mantı",
+   "tur": "sembol",
+   "x": 6747,
+   "y": 312,
+   "olcek": 1.03
+  },
+  {
+   "i": 7,
+   "k": "semb-CN-04",
+   "ad": "İpek yelpaze",
+   "tur": "sembol",
+   "x": 2618,
+   "y": 535,
+   "olcek": 1.18
+  }
+ ],
+ "CO": [
+  {
+   "i": 0,
+   "k": "semb-CO-01",
+   "ad": "Çiva otobüsü oyuncağı",
+   "tur": "obje3b",
+   "x": 2114,
+   "y": 345,
+   "olcek": 1.28
+  },
+  {
+   "i": 1,
+   "k": "semb-CO-10",
+   "ad": "Tropik meyve sepeti",
+   "tur": "sembol",
+   "x": 6924,
+   "y": 464,
+   "olcek": 1.25
+  },
+  {
+   "i": 2,
+   "k": "semb-CO-08",
+   "ad": "Tiple gitarı",
+   "tur": "sembol",
+   "x": 4501,
+   "y": 460,
+   "olcek": 1.08
+  },
+  {
+   "i": 3,
+   "k": "semb-CO-07",
+   "ad": "Balmumu palmiyesi",
+   "tur": "sembol",
+   "x": 545,
+   "y": 250,
+   "olcek": 1.1
+  },
+  {
+   "i": 4,
+   "k": "semb-CO-02",
+   "ad": "Vueltiao şapkası",
+   "tur": "sembol",
+   "x": 1651,
+   "y": 250,
+   "olcek": 1.16
+  },
+  {
+   "i": 5,
+   "k": "semb-CO-05",
+   "ad": "Kolombiya kahvesi fincanı",
+   "tur": "sembol",
+   "x": 3633,
+   "y": 530,
+   "olcek": 1.21
+  },
+  {
+   "i": 6,
+   "k": "semb-CO-06",
+   "ad": "Zümrüt",
+   "tur": "sembol",
+   "x": 3133,
+   "y": 520,
+   "olcek": 1.13
+  },
+  {
+   "i": 7,
+   "k": "semb-CO-03",
+   "ad": "Vayuu çantası",
+   "tur": "sembol",
+   "x": 6720,
+   "y": 320,
+   "olcek": 1.01
+  }
+ ],
+ "DE": [
+  {
+   "i": 0,
+   "k": "semb-DE-01",
+   "ad": "Guguklu saat",
+   "tur": "obje3b",
+   "x": 5101,
+   "y": 320,
+   "olcek": 1.06
+  },
+  {
+   "i": 1,
+   "k": "semb-DE-07",
+   "ad": "Fachwerk ev maketi",
+   "tur": "sembol",
+   "x": 549,
+   "y": 773,
+   "olcek": 1.16
+  },
+  {
+   "i": 2,
+   "k": "semb-DE-09",
+   "ad": "Okul külahı",
+   "tur": "sembol",
+   "x": 6045,
+   "y": 455,
+   "olcek": 1.11
+  },
+  {
+   "i": 3,
+   "k": "semb-DE-04",
+   "ad": "Tahta oyuncak tren",
+   "tur": "sembol",
+   "x": 6765,
+   "y": 308,
+   "olcek": 1.08
+  },
+  {
+   "i": 4,
+   "k": "semb-DE-02",
+   "ad": "Bretzel",
+   "tur": "sembol",
+   "x": 4085,
+   "y": 316,
+   "olcek": 1.04
+  },
+  {
+   "i": 5,
+   "k": "semb-DE-03",
+   "ad": "Kara Orman pastası",
+   "tur": "sembol",
+   "x": 1210,
+   "y": 480,
+   "olcek": 1.05
+  },
+  {
+   "i": 6,
+   "k": "semb-DE-08",
+   "ad": "Kapaklı taş sürahi",
+   "tur": "sembol",
+   "x": 506,
+   "y": 225,
+   "olcek": 1.21
+  },
+  {
+   "i": 7,
+   "k": "semb-DE-05",
+   "ad": "Sosis tabağı",
+   "tur": "sembol",
+   "x": 2010,
+   "y": 655,
+   "olcek": 1.03
+  }
+ ],
+ "DZ": [
+  {
+   "i": 0,
+   "k": "semb-DZ-01",
+   "ad": "Kuskus tenceresi",
+   "tur": "obje3b",
+   "x": 2618,
+   "y": 312,
+   "olcek": 1.14
+  },
+  {
+   "i": 1,
+   "k": "semb-DZ-10",
+   "ad": "Hurma lifi sepet",
+   "tur": "sembol",
+   "x": 6800,
+   "y": 301,
+   "olcek": 1.26
+  },
+  {
+   "i": 2,
+   "k": "semb-DZ-03",
+   "ad": "Kabil testisi",
+   "tur": "sembol",
+   "x": 5630,
+   "y": 339,
+   "olcek": 1.23
+  },
+  {
+   "i": 3,
+   "k": "semb-DZ-05",
+   "ad": "Mandol",
+   "tur": "sembol",
+   "x": 4895,
+   "y": 350,
+   "olcek": 1.15
+  },
+  {
+   "i": 4,
+   "k": "semb-DZ-02",
+   "ad": "Kesra ekmeği",
+   "tur": "sembol",
+   "x": 494,
+   "y": 230,
+   "olcek": 1.05
+  },
+  {
+   "i": 5,
+   "k": "semb-DZ-06",
+   "ad": "Hurma fidanı",
+   "tur": "sembol",
+   "x": 665,
+   "y": 366,
+   "olcek": 1.25
+  },
+  {
+   "i": 6,
+   "k": "semb-DZ-04",
+   "ad": "Kabil gümüş broşu",
+   "tur": "sembol",
+   "x": 501,
+   "y": 774,
+   "olcek": 1.22
+  }
+ ],
+ "EG": [
+  {
+   "i": 0,
+   "k": "semb-EG-01",
+   "ad": "Piramit maketi",
+   "tur": "obje3b",
+   "x": 563,
+   "y": 741,
+   "olcek": 1.28
+  },
+  {
+   "i": 1,
+   "k": "semb-EG-10",
+   "ad": "Bakır tepsi",
+   "tur": "sembol",
+   "x": 532,
+   "y": 225,
+   "olcek": 1.14
+  },
+  {
+   "i": 2,
+   "k": "semb-EG-07",
+   "ad": "Darbuka",
+   "tur": "sembol",
+   "x": 6933,
+   "y": 501,
+   "olcek": 1.29
+  },
+  {
+   "i": 3,
+   "k": "semb-EG-04",
+   "ad": "Felucca yelkenlisi",
+   "tur": "sembol",
+   "x": 4870,
+   "y": 393,
+   "olcek": 1.17
+  },
+  {
+   "i": 4,
+   "k": "semb-EG-02",
+   "ad": "Papirüs resmi",
+   "tur": "sembol",
+   "x": 635,
+   "y": 310,
+   "olcek": 1.02
+  },
+  {
+   "i": 5,
+   "k": "semb-EG-03",
+   "ad": "Koşari kasesi",
+   "tur": "sembol",
+   "x": 2900,
+   "y": 400,
+   "olcek": 1.25
+  }
+ ],
+ "ES": [
+  {
+   "i": 0,
+   "k": "semb-ES-07",
+   "ad": "Botijo testisi",
+   "tur": "obje3b",
+   "x": 4600,
+   "y": 658,
+   "olcek": 1.07
+  },
+  {
+   "i": 1,
+   "k": "semb-ES-09",
+   "ad": "Portakal kasası",
+   "tur": "sembol",
+   "x": 467,
+   "y": 680,
+   "olcek": 1.01
+  },
+  {
+   "i": 2,
+   "k": "semb-ES-02",
+   "ad": "Yelpaze",
+   "tur": "sembol",
+   "x": 1090,
+   "y": 349,
+   "olcek": 1.28
+  },
+  {
+   "i": 3,
+   "k": "semb-ES-06",
+   "ad": "Churros kabı",
+   "tur": "sembol",
+   "x": 501,
+   "y": 242,
+   "olcek": 1.22
+  },
+  {
+   "i": 4,
+   "k": "semb-ES-03",
+   "ad": "İspanyol gitarı",
+   "tur": "sembol",
+   "x": 3575,
+   "y": 280,
+   "olcek": 1.06
+  },
+  {
+   "i": 5,
+   "k": "semb-ES-08",
+   "ad": "Zeytin ağacı saksısı",
+   "tur": "sembol",
+   "x": 6692,
+   "y": 316,
+   "olcek": 1.13
+  },
+  {
+   "i": 6,
+   "k": "semb-ES-04",
+   "ad": "Kastanyet",
+   "tur": "sembol",
+   "x": 2055,
+   "y": 310,
+   "olcek": 1.19
+  },
+  {
+   "i": 7,
+   "k": "semb-ES-10",
+   "ad": "La Mancha yel değirmeni",
+   "tur": "sembol",
+   "x": 6987,
+   "y": 553,
+   "olcek": 1.14
+  }
+ ],
+ "ET": [
+  {
+   "i": 0,
+   "k": "semb-ET-01",
+   "ad": "Cebena kahve demliği",
+   "tur": "obje3b",
+   "x": 690,
+   "y": 367,
+   "olcek": 1.22
+  },
+  {
+   "i": 1,
+   "k": "semb-ET-09",
+   "ad": "Kahve kavurma tavası",
+   "tur": "sembol",
+   "x": 6460,
+   "y": 787,
+   "olcek": 1.1
+  },
+  {
+   "i": 2,
+   "k": "semb-ET-03",
+   "ad": "İnjera tabağı",
+   "tur": "sembol",
+   "x": 5980,
+   "y": 355,
+   "olcek": 1.14
+  },
+  {
+   "i": 3,
+   "k": "semb-ET-05",
+   "ad": "Kahve fincanı tepsisi",
+   "tur": "sembol",
+   "x": 4829,
+   "y": 305,
+   "olcek": 1.26
+  },
+  {
+   "i": 4,
+   "k": "semb-ET-10",
+   "ad": "Berbere baharatı",
+   "tur": "sembol",
+   "x": 3180,
+   "y": 145,
+   "olcek": 1.24
+  },
+  {
+   "i": 5,
+   "k": "semb-ET-02",
+   "ad": "Mesob sepeti",
+   "tur": "sembol",
+   "x": 510,
+   "y": 765,
+   "olcek": 1.24
+  },
+  {
+   "i": 6,
+   "k": "semb-ET-07",
+   "ad": "Masenko",
+   "tur": "sembol",
+   "x": 514,
+   "y": 263,
+   "olcek": 1.14
+  },
+  {
+   "i": 7,
+   "k": "semb-ET-04",
+   "ad": "Krar",
+   "tur": "sembol",
+   "x": 2595,
+   "y": 484,
+   "olcek": 1.12
+  }
+ ],
+ "FR": [
+  {
+   "i": 0,
+   "k": "semb-FR-10",
+   "ad": "Bakır tencere",
+   "tur": "obje3b",
+   "x": 3740,
+   "y": 335,
+   "olcek": 1.07
+  },
+  {
+   "i": 1,
+   "k": "semb-FR-06",
+   "ad": "Lavanta demeti",
+   "tur": "sembol",
+   "x": 320,
+   "y": 240,
+   "olcek": 1.26
+  },
+  {
+   "i": 2,
+   "k": "semb-FR-01",
+   "ad": "Eyfel Kulesi maketi",
+   "tur": "sembol",
+   "x": 6810,
+   "y": 309,
+   "olcek": 1.05
+  },
+  {
+   "i": 3,
+   "k": "semb-FR-03",
+   "ad": "Kruvasan tabağı",
+   "tur": "sembol",
+   "x": 5655,
+   "y": 405,
+   "olcek": 1.15
+  },
+  {
+   "i": 4,
+   "k": "semb-FR-07",
+   "ad": "Makaron kutusu",
+   "tur": "sembol",
+   "x": 970,
+   "y": 350,
+   "olcek": 1.19
+  },
+  {
+   "i": 5,
+   "k": "semb-FR-08",
+   "ad": "Kafe masası",
+   "tur": "sembol",
+   "x": 516,
+   "y": 252,
+   "olcek": 1.06
+  }
+ ],
+ "GB": [
+  {
+   "i": 0,
+   "k": "semb-GB-01",
+   "ad": "Kırmızı telefon kulübesi",
+   "tur": "obje3b",
+   "x": 1978,
+   "y": 479,
+   "olcek": 1.01
+  },
+  {
+   "i": 1,
+   "k": "semb-GB-07",
+   "ad": "Çift katlı otobüs oyuncağı",
+   "tur": "sembol",
+   "x": 5810,
+   "y": 356,
+   "olcek": 1.21
+  },
+  {
+   "i": 2,
+   "k": "semb-GB-03",
+   "ad": "Çaydanlık ve fincan",
+   "tur": "sembol",
+   "x": 740,
+   "y": 320,
+   "olcek": 1.21
+  },
+  {
+   "i": 3,
+   "k": "semb-GB-05",
+   "ad": "Şemsiye",
+   "tur": "sembol",
+   "x": 3590,
+   "y": 449,
+   "olcek": 1.24
+  },
+  {
+   "i": 4,
+   "k": "semb-GB-04",
+   "ad": "Fish and chips külahı",
+   "tur": "sembol",
+   "x": 573,
+   "y": 299,
+   "olcek": 1.14
+  },
+  {
+   "i": 5,
+   "k": "semb-GB-08",
+   "ad": "Melon şapka",
+   "tur": "sembol",
+   "x": 1585,
+   "y": 250,
+   "olcek": 1.13
+  }
+ ],
+ "GH": [
+  {
+   "i": 0,
+   "k": "semb-GH-01",
+   "ad": "Aşanti taburesi",
+   "tur": "obje3b",
+   "x": 3070,
+   "y": 274,
+   "olcek": 1.2
+  },
+  {
+   "i": 1,
+   "k": "semb-GH-09",
+   "ad": "Oware oyunu",
+   "tur": "sembol",
+   "x": 969,
+   "y": 440,
+   "olcek": 1.08
+  },
+  {
+   "i": 2,
+   "k": "semb-GH-10",
+   "ad": "Kızarmış muz külahı",
+   "tur": "sembol",
+   "x": 610,
+   "y": 220,
+   "olcek": 1.05
+  },
+  {
+   "i": 3,
+   "k": "semb-GH-05",
+   "ad": "Kakao meyveleri",
+   "tur": "sembol",
+   "x": 4885,
+   "y": 390,
+   "olcek": 1.25
+  },
+  {
+   "i": 4,
+   "k": "semb-GH-04",
+   "ad": "Konuşan davul",
+   "tur": "sembol",
+   "x": 5816,
+   "y": 481,
+   "olcek": 1.22
+  },
+  {
+   "i": 5,
+   "k": "semb-GH-06",
+   "ad": "Adinkra mührü",
+   "tur": "sembol",
+   "x": 2680,
+   "y": 270,
+   "olcek": 1.12
+  },
+  {
+   "i": 6,
+   "k": "semb-GH-08",
+   "ad": "Boncuk bilezik",
+   "tur": "sembol",
+   "x": 491,
+   "y": 751,
+   "olcek": 1.03
+  }
+ ],
+ "ID": [
+  {
+   "i": 0,
+   "k": "semb-ID-01",
+   "ad": "Kendang davulu",
+   "tur": "obje3b",
+   "x": 300,
+   "y": 340,
+   "olcek": 1.26
+  },
+  {
+   "i": 1,
+   "k": "semb-ID-08",
+   "ad": "Camu bitki şişeleri",
+   "tur": "sembol",
+   "x": 4896,
+   "y": 420,
+   "olcek": 1.24
+  },
+  {
+   "i": 2,
+   "k": "semb-ID-06",
+   "ad": "Becak oyuncağı",
+   "tur": "sembol",
+   "x": 499,
+   "y": 252,
+   "olcek": 1.06
+  },
+  {
+   "i": 3,
+   "k": "semb-ID-07",
+   "ad": "Rattan sandalye",
+   "tur": "sembol",
+   "x": 1190,
+   "y": 480,
+   "olcek": 1.23
+  },
+  {
+   "i": 4,
+   "k": "semb-ID-10",
+   "ad": "Tongkonan evi",
+   "tur": "sembol",
+   "x": 5768,
+   "y": 340,
+   "olcek": 1.02
+  },
+  {
+   "i": 5,
+   "k": "semb-ID-02",
+   "ad": "Batik kumaş",
+   "tur": "sembol",
+   "x": 2885,
+   "y": 595,
+   "olcek": 1.2
+  },
+  {
+   "i": 6,
+   "k": "semb-ID-04",
+   "ad": "Nasi goreng",
+   "tur": "sembol",
+   "x": 3620,
+   "y": 475,
+   "olcek": 1.13
+  }
+ ],
+ "IN": [
+  {
+   "i": 0,
+   "k": "semb-IN-01",
+   "ad": "Tabla",
+   "tur": "obje3b",
+   "x": 467,
+   "y": 218,
+   "olcek": 1.07
+  },
+  {
+   "i": 1,
+   "k": "semb-IN-09",
+   "ad": "Cutti ayakkabı",
+   "tur": "sembol",
+   "x": 5828,
+   "y": 370,
+   "olcek": 1.01
+  },
+  {
+   "i": 2,
+   "k": "semb-IN-05",
+   "ad": "Patang uçurtma",
+   "tur": "sembol",
+   "x": 2200,
+   "y": 430,
+   "olcek": 1.21
+  },
+  {
+   "i": 3,
+   "k": "semb-IN-03",
+   "ad": "Çay ocağı",
+   "tur": "sembol",
+   "x": 620,
+   "y": 370,
+   "olcek": 1.23
+  },
+  {
+   "i": 4,
+   "k": "semb-IN-07",
+   "ad": "Thali tabağı",
+   "tur": "sembol",
+   "x": 521,
+   "y": 778,
+   "olcek": 1.19
+  },
+  {
+   "i": 5,
+   "k": "semb-IN-04",
+   "ad": "Baharat kutusu",
+   "tur": "sembol",
+   "x": 4910,
+   "y": 410,
+   "olcek": 1.07
+  }
+ ],
+ "IQ": [
+  {
+   "i": 0,
+   "k": "semb-IQ-01",
+   "ad": "Mudhif kamış evi",
+   "tur": "obje3b",
+   "x": 5488,
+   "y": 465,
+   "olcek": 1.19
+  },
+  {
+   "i": 1,
+   "k": "semb-IQ-03",
+   "ad": "Irak udu",
+   "tur": "sembol",
+   "x": 1040,
+   "y": 378,
+   "olcek": 1.18
+  },
+  {
+   "i": 2,
+   "k": "semb-IQ-09",
+   "ad": "Meşhuf kayığı",
+   "tur": "sembol",
+   "x": 6469,
+   "y": 263,
+   "olcek": 1.04
+  },
+  {
+   "i": 3,
+   "k": "semb-IQ-08",
+   "ad": "Kil küp",
+   "tur": "sembol",
+   "x": 1825,
+   "y": 365,
+   "olcek": 1.01
+  },
+  {
+   "i": 4,
+   "k": "semb-IQ-02",
+   "ad": "Kliça kurabiyesi",
+   "tur": "sembol",
+   "x": 525,
+   "y": 744,
+   "olcek": 1.03
+  },
+  {
+   "i": 5,
+   "k": "semb-IQ-10",
+   "ad": "İncir kasesi",
+   "tur": "sembol",
+   "x": 1920,
+   "y": 680,
+   "olcek": 1.3
+  },
+  {
+   "i": 6,
+   "k": "semb-IQ-05",
+   "ad": "Samun ekmeği",
+   "tur": "sembol",
+   "x": 586,
+   "y": 313,
+   "olcek": 1.09
+  },
+  {
+   "i": 7,
+   "k": "semb-IQ-07",
+   "ad": "Mavi çini pano",
+   "tur": "sembol",
+   "x": 4800,
+   "y": 355,
+   "olcek": 1.07
+  }
+ ],
+ "IR": [
+  {
+   "i": 0,
+   "k": "semb-IR-01",
+   "ad": "Hatemkâri kutu",
+   "tur": "obje3b",
+   "x": 2618,
+   "y": 285,
+   "olcek": 1.27
+  },
+  {
+   "i": 1,
+   "k": "semb-IR-10",
+   "ad": "Gez helvası kutusu",
+   "tur": "sembol",
+   "x": 539,
+   "y": 250,
+   "olcek": 1.23
+  },
+  {
+   "i": 2,
+   "k": "semb-IR-07",
+   "ad": "Mineli tabak",
+   "tur": "sembol",
+   "x": 731,
+   "y": 310,
+   "olcek": 1.28
+  },
+  {
+   "i": 3,
+   "k": "semb-IR-02",
+   "ad": "İran halısı",
+   "tur": "sembol",
+   "x": 4758,
+   "y": 385,
+   "olcek": 1.11
+  },
+  {
+   "i": 4,
+   "k": "semb-IR-04",
+   "ad": "Tahdig pilavı",
+   "tur": "sembol",
+   "x": 491,
+   "y": 691,
+   "olcek": 1.03
+  },
+  {
+   "i": 5,
+   "k": "semb-IR-06",
+   "ad": "Kalemkâr kumaş",
+   "tur": "sembol",
+   "x": 5585,
+   "y": 320,
+   "olcek": 1.22
+  }
+ ],
+ "IT": [
+  {
+   "i": 0,
+   "k": "semb-IT-01",
+   "ad": "Moka demliği",
+   "tur": "obje3b",
+   "x": 4960,
+   "y": 270,
+   "olcek": 1.11
+  },
+  {
+   "i": 1,
+   "k": "semb-IT-07",
+   "ad": "Zeytinyağı şişesi",
+   "tur": "sembol",
+   "x": 650,
+   "y": 344,
+   "olcek": 1.22
+  },
+  {
+   "i": 2,
+   "k": "semb-IT-08",
+   "ad": "Limon ağacı saksısı",
+   "tur": "sembol",
+   "x": 2135,
+   "y": 320,
+   "olcek": 1.24
+  },
+  {
+   "i": 3,
+   "k": "semb-IT-05",
+   "ad": "Gondol maketi",
+   "tur": "sembol",
+   "x": 533,
+   "y": 236,
+   "olcek": 1.05
+  },
+  {
+   "i": 4,
+   "k": "semb-IT-09",
+   "ad": "Skuter oyuncağı",
+   "tur": "sembol",
+   "x": 550,
+   "y": 690,
+   "olcek": 1.16
+  },
+  {
+   "i": 5,
+   "k": "semb-IT-10",
+   "ad": "Murano cam vazo",
+   "tur": "sembol",
+   "x": 6798,
+   "y": 486,
+   "olcek": 1.18
+  }
+ ],
+ "JP": [
+  {
+   "i": 0,
+   "k": "semb-JP-01",
+   "ad": "Tetsubin demliği",
+   "tur": "obje3b",
+   "x": 1980,
+   "y": 375,
+   "olcek": 1.21
+  },
+  {
+   "i": 1,
+   "k": "semb-JP-05",
+   "ad": "Bonsai",
+   "tur": "sembol",
+   "x": 350,
+   "y": 340,
+   "olcek": 1.22
+  },
+  {
+   "i": 2,
+   "k": "semb-JP-02",
+   "ad": "Suşi tabağı",
+   "tur": "sembol",
+   "x": 532,
+   "y": 232,
+   "olcek": 1.21
+  },
+  {
+   "i": 3,
+   "k": "semb-JP-09",
+   "ad": "Ramen kasesi",
+   "tur": "sembol",
+   "x": 4750,
+   "y": 370,
+   "olcek": 1.18
+  },
+  {
+   "i": 4,
+   "k": "semb-JP-06",
+   "ad": "Şamisen",
+   "tur": "sembol",
+   "x": 5802,
+   "y": 467,
+   "olcek": 1.25
+  },
+  {
+   "i": 5,
+   "k": "semb-JP-07",
+   "ad": "Kendama",
+   "tur": "sembol",
+   "x": 900,
+   "y": 365,
+   "olcek": 1.22
+  }
+ ],
+ "KE": [
+  {
+   "i": 0,
+   "k": "semb-KE-01",
+   "ad": "Sabuntaşı kâse",
+   "tur": "obje3b",
+   "x": 6953,
+   "y": 323,
+   "olcek": 1.05
+  },
+  {
+   "i": 1,
+   "k": "semb-KE-06",
+   "ad": "Sukuma tabağı",
+   "tur": "sembol",
+   "x": 5660,
+   "y": 420,
+   "olcek": 1.13
+  },
+  {
+   "i": 2,
+   "k": "semb-KE-07",
+   "ad": "Çay yaprağı sepeti",
+   "tur": "sembol",
+   "x": 920,
+   "y": 340,
+   "olcek": 1.23
+  },
+  {
+   "i": 3,
+   "k": "semb-KE-09",
+   "ad": "Akasya ağacı",
+   "tur": "sembol",
+   "x": 498,
+   "y": 235,
+   "olcek": 1.16
+  },
+  {
+   "i": 4,
+   "k": "semb-KE-05",
+   "ad": "Nyama choma ızgarası",
+   "tur": "sembol",
+   "x": 2140,
+   "y": 245,
+   "olcek": 1.19
+  },
+  {
+   "i": 5,
+   "k": "semb-KE-10",
+   "ad": "Mandazi tabağı",
+   "tur": "sembol",
+   "x": 3545,
+   "y": 440,
+   "olcek": 1.08
+  }
+ ],
+ "KR": [
+  {
+   "i": 0,
+   "k": "semb-KR-01",
+   "ad": "Onggi küpü",
+   "tur": "obje3b",
+   "x": 2995,
+   "y": 444,
+   "olcek": 1.03
+  },
+  {
+   "i": 1,
+   "k": "semb-KR-02",
+   "ad": "Kimçi kasesi",
+   "tur": "sembol",
+   "x": 3620,
+   "y": 442,
+   "olcek": 1.03
+  },
+  {
+   "i": 2,
+   "k": "semb-KR-04",
+   "ad": "Gayageum",
+   "tur": "sembol",
+   "x": 504,
+   "y": 227,
+   "olcek": 1.09
+  },
+  {
+   "i": 3,
+   "k": "semb-KR-06",
+   "ad": "Yut oyunu",
+   "tur": "sembol",
+   "x": 1730,
+   "y": 340,
+   "olcek": 1.29
+  },
+  {
+   "i": 4,
+   "k": "semb-KR-08",
+   "ad": "Seladon vazo",
+   "tur": "sembol",
+   "x": 2090,
+   "y": 250,
+   "olcek": 1.05
+  },
+  {
+   "i": 5,
+   "k": "semb-KR-07",
+   "ad": "Hanok maketi",
+   "tur": "sembol",
+   "x": 5829,
+   "y": 688,
+   "olcek": 1.18
+  },
+  {
+   "i": 6,
+   "k": "semb-KR-10",
+   "ad": "Tteok pirinç keki",
+   "tur": "sembol",
+   "x": 4640,
+   "y": 685,
+   "olcek": 1.06
+  },
+  {
+   "i": 7,
+   "k": "semb-KR-03",
+   "ad": "Bibimbap kasesi",
+   "tur": "sembol",
+   "x": 570,
+   "y": 350,
+   "olcek": 1.11
+  }
+ ],
+ "MA": [
+  {
+   "i": 0,
+   "k": "semb-MA-01",
+   "ad": "Tajin",
+   "tur": "obje3b",
+   "x": 2200,
+   "y": 390,
+   "olcek": 1.15
+  },
+  {
+   "i": 1,
+   "k": "semb-MA-09",
+   "ad": "Boyalı seramik kâse",
+   "tur": "sembol",
+   "x": 6885,
+   "y": 488,
+   "olcek": 1.03
+  },
+  {
+   "i": 2,
+   "k": "semb-MA-04",
+   "ad": "Deri puf",
+   "tur": "sembol",
+   "x": 3910,
+   "y": 328,
+   "olcek": 1.27
+  },
+  {
+   "i": 3,
+   "k": "semb-MA-08",
+   "ad": "Berberi halısı",
+   "tur": "sembol",
+   "x": 640,
+   "y": 385,
+   "olcek": 1.16
+  },
+  {
+   "i": 4,
+   "k": "semb-MA-10",
+   "ad": "Hurma kasesi",
+   "tur": "sembol",
+   "x": 513,
+   "y": 223,
+   "olcek": 1.21
+  }
+ ],
+ "MG": [
+  {
+   "i": 0,
+   "k": "semb-MG-01",
+   "ad": "Valiha",
+   "tur": "obje3b",
+   "x": 3160,
+   "y": 500,
+   "olcek": 1.16
+  },
+  {
+   "i": 1,
+   "k": "semb-MG-06",
+   "ad": "Antaimoro kâğıdı",
+   "tur": "sembol",
+   "x": 3870,
+   "y": 335,
+   "olcek": 1.06
+  },
+  {
+   "i": 2,
+   "k": "semb-MG-04",
+   "ad": "Lamba şalı",
+   "tur": "sembol",
+   "x": 2618,
+   "y": 545,
+   "olcek": 1.17
+  },
+  {
+   "i": 3,
+   "k": "semb-MG-08",
+   "ad": "Değerli taş yığını",
+   "tur": "sembol",
+   "x": 4000,
+   "y": 345,
+   "olcek": 1.3
+  },
+  {
+   "i": 4,
+   "k": "semb-MG-10",
+   "ad": "Gül ağacı kutu",
+   "tur": "sembol",
+   "x": 6775,
+   "y": 319,
+   "olcek": 1.08
+  },
+  {
+   "i": 5,
+   "k": "semb-MG-02",
+   "ad": "Vanilya çubukları",
+   "tur": "sembol",
+   "x": 495,
+   "y": 302,
+   "olcek": 1.01
+  },
+  {
+   "i": 6,
+   "k": "semb-MG-07",
+   "ad": "Yolcu palmiyesi",
+   "tur": "sembol",
+   "x": 6040,
+   "y": 340,
+   "olcek": 1
+  },
+  {
+   "i": 7,
+   "k": "semb-MG-05",
+   "ad": "Laokalı pilav kasesi",
+   "tur": "sembol",
+   "x": 644,
+   "y": 310,
+   "olcek": 1.06
+  }
+ ],
+ "MM": [
+  {
+   "i": 0,
+   "k": "semb-MM-01",
+   "ad": "Lake kutu",
+   "tur": "obje3b",
+   "x": 4720,
+   "y": 325,
+   "olcek": 1.1
+  },
+  {
+   "i": 1,
+   "k": "semb-MM-07",
+   "ad": "Lahpet salatası",
+   "tur": "sembol",
+   "x": 537,
+   "y": 231,
+   "olcek": 1.17
+  },
+  {
+   "i": 2,
+   "k": "semb-MM-03",
+   "ad": "Longyi kumaşı",
+   "tur": "sembol",
+   "x": 2980,
+   "y": 310,
+   "olcek": 1.07
+  },
+  {
+   "i": 3,
+   "k": "semb-MM-06",
+   "ad": "Kâğıt şemsiye",
+   "tur": "sembol",
+   "x": 490,
+   "y": 774,
+   "olcek": 1.09
+  },
+  {
+   "i": 4,
+   "k": "semb-MM-05",
+   "ad": "Saung arpı",
+   "tur": "sembol",
+   "x": 4995,
+   "y": 390,
+   "olcek": 1.13
+  },
+  {
+   "i": 5,
+   "k": "semb-MM-10",
+   "ad": "Yeşim taşı",
+   "tur": "sembol",
+   "x": 1100,
+   "y": 390,
+   "olcek": 1.21
+  },
+  {
+   "i": 6,
+   "k": "semb-MM-02",
+   "ad": "Tanaka odunu",
+   "tur": "sembol",
+   "x": 5880,
+   "y": 425,
+   "olcek": 1.19
+  }
+ ],
+ "MX": [
+  {
+   "i": 0,
+   "k": "semb-MX-01",
+   "ad": "Molcajete havanı",
+   "tur": "obje3b",
+   "x": 1950,
+   "y": 345,
+   "olcek": 1.17
+  },
+  {
+   "i": 1,
+   "k": "semb-MX-09",
+   "ad": "Sarape battaniye",
+   "tur": "sembol",
+   "x": 4910,
+   "y": 380,
+   "olcek": 1.23
+  },
+  {
+   "i": 2,
+   "k": "semb-MX-05",
+   "ad": "Marakas",
+   "tur": "sembol",
+   "x": 527,
+   "y": 230,
+   "olcek": 1.15
+  },
+  {
+   "i": 3,
+   "k": "semb-MX-06",
+   "ad": "Talavera vazo",
+   "tur": "sembol",
+   "x": 740,
+   "y": 365,
+   "olcek": 1.3
+  },
+  {
+   "i": 4,
+   "k": "semb-MX-04",
+   "ad": "Taco tabağı",
+   "tur": "sembol",
+   "x": 545,
+   "y": 688,
+   "olcek": 1.04
+  },
+  {
+   "i": 5,
+   "k": "semb-MX-03",
+   "ad": "Pinyata",
+   "tur": "sembol",
+   "x": 5700,
+   "y": 392,
+   "olcek": 1.07
+  }
+ ],
+ "MY": [
+  {
+   "i": 0,
+   "k": "semb-MY-01",
+   "ad": "Rantang sefertası",
+   "tur": "obje3b",
+   "x": 5990,
+   "y": 252,
+   "olcek": 1.01
+  },
+  {
+   "i": 1,
+   "k": "semb-MY-04",
+   "ad": "Nasi lemak paketi",
+   "tur": "sembol",
+   "x": 562,
+   "y": 304,
+   "olcek": 1.26
+  },
+  {
+   "i": 2,
+   "k": "semb-MY-02",
+   "ad": "Vau uçurtma",
+   "tur": "sembol",
+   "x": 1143,
+   "y": 435,
+   "olcek": 1.27
+  },
+  {
+   "i": 3,
+   "k": "semb-MY-06",
+   "ad": "Gasing topacı",
+   "tur": "sembol",
+   "x": 4500,
+   "y": 265,
+   "olcek": 1.11
+  },
+  {
+   "i": 4,
+   "k": "semb-MY-08",
+   "ad": "Kompang def",
+   "tur": "sembol",
+   "x": 2764,
+   "y": 325,
+   "olcek": 1.2
+  },
+  {
+   "i": 5,
+   "k": "semb-MY-10",
+   "ad": "Durian",
+   "tur": "sembol",
+   "x": 505,
+   "y": 752,
+   "olcek": 1.01
+  },
+  {
+   "i": 6,
+   "k": "semb-MY-03",
+   "ad": "Songket kumaşı",
+   "tur": "sembol",
+   "x": 3831,
+   "y": 442,
+   "olcek": 1.15
+  }
+ ],
+ "MZ": [
+  {
+   "i": 0,
+   "k": "semb-MZ-01",
+   "ad": "Piri piri kavanozu",
+   "tur": "obje3b",
+   "x": 1047,
+   "y": 689,
+   "olcek": 1.08
+  },
+  {
+   "i": 1,
+   "k": "semb-MZ-06",
+   "ad": "Hindistan cevizi",
+   "tur": "sembol",
+   "x": 3913,
+   "y": 315,
+   "olcek": 1.11
+  },
+  {
+   "i": 2,
+   "k": "semb-MZ-08",
+   "ad": "Hasır şapka",
+   "tur": "sembol",
+   "x": 1600,
+   "y": 480,
+   "olcek": 1.2
+  },
+  {
+   "i": 3,
+   "k": "semb-MZ-07",
+   "ad": "Dau yelkenlisi",
+   "tur": "sembol",
+   "x": 2800,
+   "y": 315,
+   "olcek": 1.13
+  },
+  {
+   "i": 4,
+   "k": "semb-MZ-02",
+   "ad": "Kapulana kumaşı",
+   "tur": "sembol",
+   "x": 6795,
+   "y": 524,
+   "olcek": 1.1
+  },
+  {
+   "i": 5,
+   "k": "semb-MZ-09",
+   "ad": "Matapa tenceresi",
+   "tur": "sembol",
+   "x": 514,
+   "y": 249,
+   "olcek": 1.29
+  },
+  {
+   "i": 6,
+   "k": "semb-MZ-04",
+   "ad": "Makonde abanoz kâse",
+   "tur": "sembol",
+   "x": 4781,
+   "y": 450,
+   "olcek": 1.07
+  }
+ ],
+ "NG": [
+  {
+   "i": 0,
+   "k": "semb-NG-01",
+   "ad": "Toprak su küpü",
+   "tur": "obje3b",
+   "x": 3808,
+   "y": 520,
+   "olcek": 1.13
+  },
+  {
+   "i": 1,
+   "k": "semb-NG-10",
+   "ad": "Yer fıstığı piramidi",
+   "tur": "sembol",
+   "x": 2600,
+   "y": 500,
+   "olcek": 1.1
+  },
+  {
+   "i": 2,
+   "k": "semb-NG-08",
+   "ad": "Mercan boncuk kolye",
+   "tur": "sembol",
+   "x": 5835,
+   "y": 370,
+   "olcek": 1.01
+  },
+  {
+   "i": 3,
+   "k": "semb-NG-07",
+   "ad": "Agbada kaftanı",
+   "tur": "sembol",
+   "x": 1116,
+   "y": 315,
+   "olcek": 1.01
+  },
+  {
+   "i": 4,
+   "k": "semb-NG-05",
+   "ad": "Döğme yam kasesi",
+   "tur": "sembol",
+   "x": 675,
+   "y": 703,
+   "olcek": 1.15
+  },
+  {
+   "i": 5,
+   "k": "semb-NG-02",
+   "ad": "Adire kumaşı",
+   "tur": "sembol",
+   "x": 2215,
+   "y": 485,
+   "olcek": 1.18
+  },
+  {
+   "i": 6,
+   "k": "semb-NG-09",
+   "ad": "Çinçin kavanozu",
+   "tur": "sembol",
+   "x": 660,
+   "y": 375,
+   "olcek": 1.25
+  }
+ ],
+ "PE": [
+  {
+   "i": 0,
+   "k": "semb-PE-01",
+   "ad": "Chulucanas çömleği",
+   "tur": "obje3b",
+   "x": 440,
+   "y": 320,
+   "olcek": 1.1
+  },
+  {
+   "i": 1,
+   "k": "semb-PE-03",
+   "ad": "Çarango",
+   "tur": "sembol",
+   "x": 5020,
+   "y": 365,
+   "olcek": 1.09
+  },
+  {
+   "i": 2,
+   "k": "semb-PE-02",
+   "ad": "Çullo bere",
+   "tur": "sembol",
+   "x": 595,
+   "y": 290,
+   "olcek": 1.12
+  },
+  {
+   "i": 3,
+   "k": "semb-PE-06",
+   "ad": "Patates sepeti",
+   "tur": "sembol",
+   "x": 2160,
+   "y": 340,
+   "olcek": 1.22
+  },
+  {
+   "i": 4,
+   "k": "semb-PE-08",
+   "ad": "Totora kamış kayığı",
+   "tur": "sembol",
+   "x": 6810,
+   "y": 518,
+   "olcek": 1.19
+  },
+  {
+   "i": 5,
+   "k": "semb-PE-04",
+   "ad": "Ceviche kasesi",
+   "tur": "sembol",
+   "x": 875,
+   "y": 405,
+   "olcek": 1.26
+  }
+ ],
+ "PH": [
+  {
+   "i": 0,
+   "k": "semb-PH-01",
+   "ad": "Cipni oyuncağı",
+   "tur": "obje3b",
+   "x": 3890,
+   "y": 420,
+   "olcek": 1.17
+  },
+  {
+   "i": 1,
+   "k": "semb-PH-05",
+   "ad": "Adobo tenceresi",
+   "tur": "sembol",
+   "x": 2979,
+   "y": 387,
+   "olcek": 1.2
+  },
+  {
+   "i": 2,
+   "k": "semb-PH-02",
+   "ad": "Kapiz pencere",
+   "tur": "sembol",
+   "x": 5660,
+   "y": 390,
+   "olcek": 1.13
+  },
+  {
+   "i": 3,
+   "k": "semb-PH-06",
+   "ad": "Sungka oyunu",
+   "tur": "sembol",
+   "x": 6470,
+   "y": 690,
+   "olcek": 1.28
+  },
+  {
+   "i": 4,
+   "k": "semb-PH-09",
+   "ad": "Banduria",
+   "tur": "sembol",
+   "x": 625,
+   "y": 300,
+   "olcek": 1.13
+  },
+  {
+   "i": 5,
+   "k": "semb-PH-03",
+   "ad": "Banig hasırı",
+   "tur": "sembol",
+   "x": 5525,
+   "y": 285,
+   "olcek": 1.17
+  },
+  {
+   "i": 6,
+   "k": "semb-PH-08",
+   "ad": "Salakot şapka",
+   "tur": "sembol",
+   "x": 495,
+   "y": 234,
+   "olcek": 1.16
+  },
+  {
+   "i": 7,
+   "k": "semb-PH-10",
+   "ad": "Kalamansi kasesi",
+   "tur": "sembol",
+   "x": 518,
+   "y": 761,
+   "olcek": 1.03
+  }
+ ],
+ "PK": [
+  {
+   "i": 0,
+   "k": "semb-PK-01",
+   "ad": "Süslü çaydanlık",
+   "tur": "obje3b",
+   "x": 6448,
+   "y": 274,
+   "olcek": 1.06
+  },
+  {
+   "i": 1,
+   "k": "semb-PK-08",
+   "ad": "Süslü kamyon oyuncağı",
+   "tur": "sembol",
+   "x": 2050,
+   "y": 365,
+   "olcek": 1.16
+  },
+  {
+   "i": 2,
+   "k": "semb-PK-09",
+   "ad": "Rilli yorganı",
+   "tur": "sembol",
+   "x": 5800,
+   "y": 610,
+   "olcek": 1.13
+  },
+  {
+   "i": 3,
+   "k": "semb-PK-07",
+   "ad": "Kulhar çay bardağı",
+   "tur": "sembol",
+   "x": 1620,
+   "y": 245,
+   "olcek": 1.13
+  },
+  {
+   "i": 4,
+   "k": "semb-PK-02",
+   "ad": "Multan mavi vazosu",
+   "tur": "sembol",
+   "x": 3900,
+   "y": 340,
+   "olcek": 1.27
+  },
+  {
+   "i": 5,
+   "k": "semb-PK-05",
+   "ad": "Biryani tenceresi",
+   "tur": "sembol",
+   "x": 875,
+   "y": 390,
+   "olcek": 1.16
+  },
+  {
+   "i": 6,
+   "k": "semb-PK-06",
+   "ad": "Celebi tatlısı",
+   "tur": "sembol",
+   "x": 497,
+   "y": 290,
+   "olcek": 1.26
+  }
+ ],
+ "PL": [
+  {
+   "i": 0,
+   "k": "semb-PL-01",
+   "ad": "Bolesławiec demliği",
+   "tur": "obje3b",
+   "x": 3890,
+   "y": 670,
+   "olcek": 1.2
+  },
+  {
+   "i": 1,
+   "k": "semb-PL-07",
+   "ad": "Akordeon",
+   "tur": "sembol",
+   "x": 610,
+   "y": 365,
+   "olcek": 1.29
+  },
+  {
+   "i": 2,
+   "k": "semb-PL-08",
+   "ad": "Elma kasası",
+   "tur": "sembol",
+   "x": 5680,
+   "y": 435,
+   "olcek": 1.12
+  },
+  {
+   "i": 3,
+   "k": "semb-PL-09",
+   "ad": "Mantar sepeti",
+   "tur": "sembol",
+   "x": 4820,
+   "y": 460,
+   "olcek": 1.07
+  },
+  {
+   "i": 4,
+   "k": "semb-PL-04",
+   "ad": "Kehribar taşı",
+   "tur": "sembol",
+   "x": 598,
+   "y": 219,
+   "olcek": 1.05
+  },
+  {
+   "i": 5,
+   "k": "semb-PL-10",
+   "ad": "Toruń zencefilli kurabiyesi",
+   "tur": "sembol",
+   "x": 2180,
+   "y": 320,
+   "olcek": 1.08
+  },
+  {
+   "i": 6,
+   "k": "semb-PL-03",
+   "ad": "Wycinanki kâğıt oyması",
+   "tur": "sembol",
+   "x": 6476,
+   "y": 208,
+   "olcek": 1.05
+  },
+  {
+   "i": 7,
+   "k": "semb-PL-06",
+   "ad": "Zakopane sandığı",
+   "tur": "sembol",
+   "x": 547,
+   "y": 717,
+   "olcek": 1.11
+  }
+ ],
+ "PS": [
+  {
+   "i": 0,
+   "k": "semb-PS-01",
+   "ad": "El Halil cam vazo",
+   "tur": "obje3b",
+   "x": 425,
+   "y": 220,
+   "olcek": 1.06
+  },
+  {
+   "i": 1,
+   "k": "semb-PS-09",
+   "ad": "Boyalı seramik tabak",
+   "tur": "sembol",
+   "x": 4620,
+   "y": 565,
+   "olcek": 1.15
+  },
+  {
+   "i": 2,
+   "k": "semb-PS-04",
+   "ad": "Tatriz minderi",
+   "tur": "sembol",
+   "x": 602,
+   "y": 277,
+   "olcek": 1.17
+  },
+  {
+   "i": 3,
+   "k": "semb-PS-02",
+   "ad": "Zeytinyağı küpü",
+   "tur": "sembol",
+   "x": 3055,
+   "y": 358,
+   "olcek": 1.01
+  },
+  {
+   "i": 4,
+   "k": "semb-PS-03",
+   "ad": "Zahter kasesi",
+   "tur": "sembol",
+   "x": 925,
+   "y": 363,
+   "olcek": 1.19
+  },
+  {
+   "i": 5,
+   "k": "semb-PS-05",
+   "ad": "Maklube tenceresi",
+   "tur": "sembol",
+   "x": 5736,
+   "y": 468,
+   "olcek": 1.1
+  }
+ ],
+ "RU": [
+  {
+   "i": 0,
+   "k": "semb-RU-01",
+   "ad": "Gjel çaydanlığı",
+   "tur": "obje3b",
+   "x": 700,
+   "y": 680,
+   "olcek": 1.25
+  },
+  {
+   "i": 1,
+   "k": "semb-RU-05",
+   "ad": "Blini",
+   "tur": "sembol",
+   "x": 944,
+   "y": 674,
+   "olcek": 1.01
+  },
+  {
+   "i": 2,
+   "k": "semb-RU-03",
+   "ad": "Hohloma kasesi",
+   "tur": "sembol",
+   "x": 4622,
+   "y": 395,
+   "olcek": 1.17
+  },
+  {
+   "i": 3,
+   "k": "semb-RU-02",
+   "ad": "Balalayka",
+   "tur": "sembol",
+   "x": 6812,
+   "y": 688,
+   "olcek": 1.23
+  },
+  {
+   "i": 4,
+   "k": "semb-RU-06",
+   "ad": "Valenki keçe çizme",
+   "tur": "sembol",
+   "x": 525,
+   "y": 227,
+   "olcek": 1.23
+  },
+  {
+   "i": 5,
+   "k": "semb-RU-09",
+   "ad": "Pavlovo Posad şalı",
+   "tur": "sembol",
+   "x": 2929,
+   "y": 300,
+   "olcek": 1.07
+  },
+  {
+   "i": 6,
+   "k": "semb-RU-08",
+   "ad": "Huş kabuğu kutu",
+   "tur": "sembol",
+   "x": 1905,
+   "y": 457,
+   "olcek": 1.25
+  },
+  {
+   "i": 7,
+   "k": "semb-RU-07",
+   "ad": "Uşanka şapka",
+   "tur": "sembol",
+   "x": 6904,
+   "y": 490,
+   "olcek": 1.18
+  }
+ ],
+ "SA": [
+  {
+   "i": 0,
+   "k": "semb-SA-01",
+   "ad": "Dallah",
+   "tur": "obje3b",
+   "x": 6460,
+   "y": 215,
+   "olcek": 1.06
+  },
+  {
+   "i": 1,
+   "k": "semb-SA-05",
+   "ad": "Sadu minderi",
+   "tur": "sembol",
+   "x": 5530,
+   "y": 770,
+   "olcek": 1.08
+  },
+  {
+   "i": 2,
+   "k": "semb-SA-06",
+   "ad": "Hurma yaprağı sepet",
+   "tur": "sembol",
+   "x": 549,
+   "y": 255,
+   "olcek": 1.01
+  },
+  {
+   "i": 3,
+   "k": "semb-SA-02",
+   "ad": "Fincan seti",
+   "tur": "sembol",
+   "x": 585,
+   "y": 700,
+   "olcek": 1.25
+  },
+  {
+   "i": 4,
+   "k": "semb-SA-10",
+   "ad": "Hurma ağacı",
+   "tur": "sembol",
+   "x": 725,
+   "y": 365,
+   "olcek": 1.21
+  },
+  {
+   "i": 5,
+   "k": "semb-SA-04",
+   "ad": "Kabsa tabağı",
+   "tur": "sembol",
+   "x": 3800,
+   "y": 394,
+   "olcek": 1.06
+  },
+  {
+   "i": 6,
+   "k": "semb-SA-03",
+   "ad": "Hurma tabağı",
+   "tur": "sembol",
+   "x": 6980,
+   "y": 485,
+   "olcek": 1.1
+  },
+  {
+   "i": 7,
+   "k": "semb-SA-08",
+   "ad": "Çöl çadırı",
+   "tur": "sembol",
+   "x": 2865,
+   "y": 405,
+   "olcek": 1.25
+  }
+ ],
+ "SD": [
+  {
+   "i": 0,
+   "k": "semb-SD-01",
+   "ad": "Cabana kahve demliği",
+   "tur": "obje3b",
+   "x": 2900,
+   "y": 420,
+   "olcek": 1.19
+  },
+  {
+   "i": 1,
+   "k": "semb-SD-04",
+   "ad": "Kisra ekmeği",
+   "tur": "sembol",
+   "x": 572,
+   "y": 679,
+   "olcek": 1.12
+  },
+  {
+   "i": 2,
+   "k": "semb-SD-09",
+   "ad": "Tanbur lir",
+   "tur": "sembol",
+   "x": 700,
+   "y": 580,
+   "olcek": 1.16
+  },
+  {
+   "i": 3,
+   "k": "semb-SD-05",
+   "ad": "Karkade sürahisi",
+   "tur": "sembol",
+   "x": 6046,
+   "y": 726,
+   "olcek": 1.04
+  },
+  {
+   "i": 4,
+   "k": "semb-SD-10",
+   "ad": "Zir su küpü",
+   "tur": "sembol",
+   "x": 5094,
+   "y": 243,
+   "olcek": 1
+  },
+  {
+   "i": 5,
+   "k": "semb-SD-07",
+   "ad": "Angarib yatağı",
+   "tur": "sembol",
+   "x": 4900,
+   "y": 434,
+   "olcek": 1
+  },
+  {
+   "i": 6,
+   "k": "semb-SD-03",
+   "ad": "Ful kasesi",
+   "tur": "sembol",
+   "x": 531,
+   "y": 214,
+   "olcek": 1.08
+  },
+  {
+   "i": 7,
+   "k": "semb-SD-06",
+   "ad": "Arap zamkı",
+   "tur": "sembol",
+   "x": 5809,
+   "y": 607,
+   "olcek": 1.25
+  }
+ ],
+ "TH": [
+  {
+   "i": 0,
+   "k": "semb-TH-01",
+   "ad": "Tuk tuk oyuncağı",
+   "tur": "obje3b",
+   "x": 5700,
+   "y": 587,
+   "olcek": 1.19
+  },
+  {
+   "i": 1,
+   "k": "semb-TH-05",
+   "ad": "Ranat ksilofon",
+   "tur": "sembol",
+   "x": 4795,
+   "y": 250,
+   "olcek": 1.29
+  },
+  {
+   "i": 2,
+   "k": "semb-TH-10",
+   "ad": "Üçgen yastık",
+   "tur": "sembol",
+   "x": 4870,
+   "y": 351,
+   "olcek": 1.15
+  },
+  {
+   "i": 3,
+   "k": "semb-TH-02",
+   "ad": "Pad thai tabağı",
+   "tur": "sembol",
+   "x": 2881,
+   "y": 425,
+   "olcek": 1.07
+  },
+  {
+   "i": 4,
+   "k": "semb-TH-04",
+   "ad": "Bo Sang şemsiyesi",
+   "tur": "sembol",
+   "x": 470,
+   "y": 260,
+   "olcek": 1.01
+  },
+  {
+   "i": 5,
+   "k": "semb-TH-09",
+   "ad": "Orkide saksısı",
+   "tur": "sembol",
+   "x": 620,
+   "y": 355,
+   "olcek": 1.03
+  }
+ ],
+ "TR": [
+  {
+   "i": 206,
+   "k": "semb-TR-06",
+   "ad": "Kilim",
+   "tur": "sembol",
+   "x": 321,
+   "y": 760,
+   "olcek": 0.812
+  },
+  {
+   "i": 207,
+   "k": "semb-TR-01",
+   "ad": "Semaver",
+   "tur": "obje3b",
+   "x": 321,
+   "y": 760,
+   "olcek": 0.636
+  },
+  {
+   "i": 208,
+   "k": "semb-TR-02",
+   "ad": "İnce belli çay bardağı",
+   "tur": "sembol",
+   "x": 250,
+   "y": 713,
+   "olcek": 0.4
+  },
+  {
+   "i": 209,
+   "k": "semb-TR-02",
+   "ad": "İnce belli çay bardağı",
+   "tur": "sembol",
+   "x": 393,
+   "y": 714,
+   "olcek": 0.4
+  },
+  {
+   "i": 210,
+   "k": "semb-TR-03",
+   "ad": "Simit tepsisi",
+   "tur": "sembol",
+   "x": 321,
+   "y": 679,
+   "olcek": 0.417
+  },
+  {
+   "i": 211,
+   "k": "semb-TR-07",
+   "ad": "Cezve",
+   "tur": "sembol",
+   "x": 260,
+   "y": 823,
+   "olcek": 0.417
+  },
+  {
+   "i": 212,
+   "k": "semb-TR-10",
+   "ad": "Tavla",
+   "tur": "sembol",
+   "x": 379,
+   "y": 835,
+   "olcek": 0.573
+  },
+  {
+   "i": 272,
+   "k": "semb-TR-08",
+   "ad": "Lokum kutusu",
+   "tur": "sembol",
+   "x": 3651,
+   "y": 259,
+   "olcek": 0.5
+  },
+  {
+   "i": 273,
+   "k": "semb-TR-04",
+   "ad": "İznik tabağı",
+   "tur": "sembol",
+   "x": 3716,
+   "y": 256,
+   "olcek": 0.469
+  },
+  {
+   "i": 274,
+   "k": "semb-TR-09",
+   "ad": "Mozaik lamba",
+   "tur": "sembol",
+   "x": 3783,
+   "y": 256,
+   "olcek": 0.542
+  },
+  {
+   "i": 275,
+   "k": "semb-TR-06",
+   "ad": "Kilim",
+   "tur": "sembol",
+   "x": 3864,
+   "y": 228,
+   "olcek": 0.812
+  },
+  {
+   "i": 282,
+   "k": "semb-TR-07",
+   "ad": "Cezve",
+   "tur": "sembol",
+   "x": 3876,
+   "y": 292,
+   "olcek": 0.417
+  },
+  {
+   "i": 287,
+   "k": "semb-TR-06",
+   "ad": "Kilim",
+   "tur": "sembol",
+   "x": 3825,
+   "y": 732,
+   "olcek": 0.812
+  },
+  {
+   "i": 288,
+   "k": "semb-TR-05",
+   "ad": "Bağlama",
+   "tur": "sembol",
+   "x": 3825,
+   "y": 824,
+   "olcek": 0.625
+  }
+ ],
+ "TZ": [
+  {
+   "i": 0,
+   "k": "semb-TZ-01",
+   "ad": "Zanzibar kapısı maketi",
+   "tur": "obje3b",
+   "x": 5495,
+   "y": 252,
+   "olcek": 1.18
+  },
+  {
+   "i": 1,
+   "k": "semb-TZ-10",
+   "ad": "Abanoz baston",
+   "tur": "sembol",
+   "x": 5835,
+   "y": 365,
+   "olcek": 1.15
+  },
+  {
+   "i": 2,
+   "k": "semb-TZ-08",
+   "ad": "Tanzanit taşı",
+   "tur": "sembol",
+   "x": 515,
+   "y": 240,
+   "olcek": 1.26
+  },
+  {
+   "i": 3,
+   "k": "semb-TZ-03",
+   "ad": "Kanga kumaşı",
+   "tur": "sembol",
+   "x": 2860,
+   "y": 465,
+   "olcek": 1.23
+  },
+  {
+   "i": 4,
+   "k": "semb-TZ-09",
+   "ad": "Çapati yığını",
+   "tur": "sembol",
+   "x": 805,
+   "y": 320,
+   "olcek": 1.12
+  },
+  {
+   "i": 5,
+   "k": "semb-TZ-04",
+   "ad": "Baharat sepetleri",
+   "tur": "sembol",
+   "x": 557,
+   "y": 748,
+   "olcek": 1.15
+  },
+  {
+   "i": 6,
+   "k": "semb-TZ-02",
+   "ad": "Tinga tinga tablosu",
+   "tur": "sembol",
+   "x": 3950,
+   "y": 410,
+   "olcek": 1.17
+  }
+ ],
+ "UA": [
+  {
+   "i": 0,
+   "k": "semb-UA-01",
+   "ad": "Toprak testi",
+   "tur": "obje3b",
+   "x": 3717,
+   "y": 365,
+   "olcek": 1.14
+  },
+  {
+   "i": 1,
+   "k": "semb-UA-02",
+   "ad": "İşlemeli havlu",
+   "tur": "sembol",
+   "x": 588,
+   "y": 296,
+   "olcek": 1.09
+  },
+  {
+   "i": 2,
+   "k": "semb-UA-05",
+   "ad": "Varenik kasesi",
+   "tur": "sembol",
+   "x": 730,
+   "y": 363,
+   "olcek": 1.15
+  },
+  {
+   "i": 3,
+   "k": "semb-UA-08",
+   "ad": "Söğüt sepet",
+   "tur": "sembol",
+   "x": 463,
+   "y": 777,
+   "olcek": 1.04
+  },
+  {
+   "i": 4,
+   "k": "semb-UA-10",
+   "ad": "Buğday demeti",
+   "tur": "sembol",
+   "x": 3840,
+   "y": 316,
+   "olcek": 1.19
+  },
+  {
+   "i": 5,
+   "k": "semb-UA-06",
+   "ad": "Korovay ekmeği",
+   "tur": "sembol",
+   "x": 6797,
+   "y": 515,
+   "olcek": 1.1
+  }
+ ],
+ "UG": [
+  {
+   "i": 0,
+   "k": "semb-UG-01",
+   "ad": "Engoma davulu",
+   "tur": "obje3b",
+   "x": 3870,
+   "y": 320,
+   "olcek": 1.04
+  },
+  {
+   "i": 1,
+   "k": "semb-UG-08",
+   "ad": "Gomesi elbisesi",
+   "tur": "sembol",
+   "x": 5630,
+   "y": 320,
+   "olcek": 1.23
+  },
+  {
+   "i": 2,
+   "k": "semb-UG-03",
+   "ad": "Ağaç kabuğu kumaşı",
+   "tur": "sembol",
+   "x": 537,
+   "y": 320,
+   "olcek": 1.05
+  },
+  {
+   "i": 3,
+   "k": "semb-UG-06",
+   "ad": "Kapaklı örgü sepet",
+   "tur": "sembol",
+   "x": 790,
+   "y": 345,
+   "olcek": 1.02
+  },
+  {
+   "i": 4,
+   "k": "semb-UG-07",
+   "ad": "Kahve dalı",
+   "tur": "sembol",
+   "x": 656,
+   "y": 274,
+   "olcek": 1.24
+  },
+  {
+   "i": 5,
+   "k": "semb-UG-09",
+   "ad": "Papirüs hasır",
+   "tur": "sembol",
+   "x": 2903,
+   "y": 305,
+   "olcek": 1.24
+  }
+ ],
+ "US": [
+  {
+   "i": 0,
+   "k": "semb-US-01",
+   "ad": "Jukebox",
+   "tur": "obje3b",
+   "x": 2585,
+   "y": 350,
+   "olcek": 1.15
+  },
+  {
+   "i": 1,
+   "k": "semb-US-02",
+   "ad": "Sosisli sandviç",
+   "tur": "sembol",
+   "x": 1660,
+   "y": 350,
+   "olcek": 1.25
+  },
+  {
+   "i": 2,
+   "k": "semb-US-07",
+   "ad": "Sarı taksi oyuncağı",
+   "tur": "sembol",
+   "x": 523,
+   "y": 782,
+   "olcek": 1.15
+  },
+  {
+   "i": 3,
+   "k": "semb-US-03",
+   "ad": "Beyzbol eldiveni",
+   "tur": "sembol",
+   "x": 6860,
+   "y": 540,
+   "olcek": 1.3
+  },
+  {
+   "i": 4,
+   "k": "semb-US-08",
+   "ad": "Banjo",
+   "tur": "sembol",
+   "x": 5055,
+   "y": 355,
+   "olcek": 1.29
+  }
+ ],
+ "UZ": [
+  {
+   "i": 0,
+   "k": "semb-UZ-01",
+   "ad": "Pilav kazanı",
+   "tur": "obje3b",
+   "x": 1950,
+   "y": 375,
+   "olcek": 1.14
+  },
+  {
+   "i": 1,
+   "k": "semb-UZ-10",
+   "ad": "Oymalı ahşap sütun",
+   "tur": "sembol",
+   "x": 870,
+   "y": 337,
+   "olcek": 1.01
+  },
+  {
+   "i": 2,
+   "k": "semb-UZ-02",
+   "ad": "Suzani işlemesi",
+   "tur": "sembol",
+   "x": 2704,
+   "y": 550,
+   "olcek": 1.28
+  },
+  {
+   "i": 3,
+   "k": "semb-UZ-03",
+   "ad": "Non ekmeği",
+   "tur": "sembol",
+   "x": 4849,
+   "y": 458,
+   "olcek": 1.06
+  },
+  {
+   "i": 4,
+   "k": "semb-UZ-08",
+   "ad": "Kavun",
+   "tur": "sembol",
+   "x": 513,
+   "y": 229,
+   "olcek": 1.26
+  },
+  {
+   "i": 5,
+   "k": "semb-UZ-05",
+   "ad": "Doppi takke",
+   "tur": "sembol",
+   "x": 6448,
+   "y": 314,
+   "olcek": 1.24
+  },
+  {
+   "i": 6,
+   "k": "semb-UZ-06",
+   "ad": "Atlas ipek kumaş",
+   "tur": "sembol",
+   "x": 4633,
+   "y": 295,
+   "olcek": 1.16
+  },
+  {
+   "i": 7,
+   "k": "semb-UZ-04",
+   "ad": "Rişton seramik kâse",
+   "tur": "sembol",
+   "x": 5800,
+   "y": 678,
+   "olcek": 1.05
+  }
+ ],
+ "VN": [
+  {
+   "i": 0,
+   "k": "semb-VN-01",
+   "ad": "Fin kahve süzgeci",
+   "tur": "obje3b",
+   "x": 4000,
+   "y": 326,
+   "olcek": 1.02
+  },
+  {
+   "i": 1,
+   "k": "semb-VN-06",
+   "ad": "Ao dai",
+   "tur": "sembol",
+   "x": 531,
+   "y": 734,
+   "olcek": 1.26
+  },
+  {
+   "i": 2,
+   "k": "semb-VN-07",
+   "ad": "Hoi An feneri",
+   "tur": "sembol",
+   "x": 2790,
+   "y": 393,
+   "olcek": 1.06
+  },
+  {
+   "i": 3,
+   "k": "semb-VN-09",
+   "ad": "Banh chung keki",
+   "tur": "sembol",
+   "x": 6879,
+   "y": 683,
+   "olcek": 1.04
+  },
+  {
+   "i": 4,
+   "k": "semb-VN-08",
+   "ad": "Sepet kayık",
+   "tur": "sembol",
+   "x": 4925,
+   "y": 375,
+   "olcek": 1.18
+  },
+  {
+   "i": 5,
+   "k": "semb-VN-05",
+   "ad": "Dan bau",
+   "tur": "sembol",
+   "x": 690,
+   "y": 340,
+   "olcek": 1.25
+  },
+  {
+   "i": 6,
+   "k": "semb-VN-03",
+   "ad": "Pho kasesi",
+   "tur": "sembol",
+   "x": 5614,
+   "y": 360,
+   "olcek": 1.2
+  },
+  {
+   "i": 7,
+   "k": "semb-VN-02",
+   "ad": "Non la şapka",
+   "tur": "sembol",
+   "x": 533,
+   "y": 275,
+   "olcek": 1.25
+  }
+ ],
+ "YE": [
+  {
+   "i": 0,
+   "k": "semb-YE-01",
+   "ad": "Sana kule evi maketi",
+   "tur": "obje3b",
+   "x": 440,
+   "y": 300,
+   "olcek": 1.27
+  },
+  {
+   "i": 1,
+   "k": "semb-YE-07",
+   "ad": "Kanbus udu",
+   "tur": "sembol",
+   "x": 598,
+   "y": 276,
+   "olcek": 1.17
+  },
+  {
+   "i": 2,
+   "k": "semb-YE-03",
+   "ad": "Sidr balı kavanozu",
+   "tur": "sembol",
+   "x": 5744,
+   "y": 350,
+   "olcek": 1.08
+  },
+  {
+   "i": 3,
+   "k": "semb-YE-10",
+   "ad": "Ejder kanı ağacı",
+   "tur": "sembol",
+   "x": 2745,
+   "y": 340,
+   "olcek": 1.23
+  },
+  {
+   "i": 4,
+   "k": "semb-YE-08",
+   "ad": "Tihame hasır şapkası",
+   "tur": "sembol",
+   "x": 800,
+   "y": 365,
+   "olcek": 1.07
+  },
+  {
+   "i": 5,
+   "k": "semb-YE-05",
+   "ad": "Selta taş çömleği",
+   "tur": "sembol",
+   "x": 6724,
+   "y": 319,
+   "olcek": 1.15
+  },
+  {
+   "i": 6,
+   "k": "semb-YE-02",
+   "ad": "Muha kahvesi çuvalı",
+   "tur": "sembol",
+   "x": 4547,
+   "y": 360,
+   "olcek": 1.08
+  }
+ ],
+ "ZA": [
+  {
+   "i": 0,
+   "k": "semb-ZA-01",
+   "ad": "Potjie tenceresi",
+   "tur": "obje3b",
+   "x": 6884,
+   "y": 476,
+   "olcek": 1.28
+  },
+  {
+   "i": 1,
+   "k": "semb-ZA-06",
+   "ad": "Braai mangalı",
+   "tur": "sembol",
+   "x": 6685,
+   "y": 321,
+   "olcek": 1.02
+  },
+  {
+   "i": 2,
+   "k": "semb-ZA-03",
+   "ad": "Vuvuzela",
+   "tur": "sembol",
+   "x": 660,
+   "y": 315,
+   "olcek": 1.1
+  },
+  {
+   "i": 3,
+   "k": "semb-ZA-05",
+   "ad": "Rooibos çaydanlığı",
+   "tur": "sembol",
+   "x": 2560,
+   "y": 375,
+   "olcek": 1.04
+  },
+  {
+   "i": 4,
+   "k": "semb-ZA-04",
+   "ad": "Ndebele boncuk kolye",
+   "tur": "sembol",
+   "x": 4600,
+   "y": 350,
+   "olcek": 1.27
+  },
+  {
+   "i": 5,
+   "k": "semb-ZA-07",
+   "ad": "Biltong tahtası",
+   "tur": "sembol",
+   "x": 850,
+   "y": 355,
+   "olcek": 1.05
+  },
+  {
+   "i": 6,
+   "k": "semb-ZA-08",
+   "ad": "Zulu sepeti",
+   "tur": "sembol",
+   "x": 499,
+   "y": 260,
+   "olcek": 1.08
+  }
+ ]
+}

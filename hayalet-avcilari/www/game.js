@@ -9139,6 +9139,7 @@ function update(dt, now) {
   if (typeof balonGuncelle === "function") balonGuncelle(dt); // BAL1: bombardıman balonu uçuşu ve şarjı (balon.js)
   if (typeof totemGuncelle === "function") totemGuncelle(dt); // TOT1: süreli totem kuleler (totem.js)
   if (typeof kuleGuncelle === "function") kuleGuncelle(dt); // KUL1: ileri bölümlerde binilen mitralyöz kulesi (kule.js)
+  if (typeof susGuncelle === "function") susGuncelle(dt); // AVS1: avcı izi parçacıkları (avci-sus.js)
   if (typeof aracGuncelle === "function") aracGuncelle(dt, now); // ARC1: tank sürüşü, top, dayanım, infilak (arac.js)
   if (typeof naraGuncelle === "function") naraGuncelle(dt, now); // NARA1
   if (typeof atisGuncelle === "function") atisGuncelle(dt, now); // ATS1: hayalet atış efektleri; istemcide yerel parabol ilerlemesi, iniş, dinamit patlaması (hayalet-atis.js)
@@ -11782,6 +11783,7 @@ function render() {
   if (typeof balonZeminCiz === "function") balonZeminCiz(ctx); // BAL1: balonun yer gölgesi, bomba hedef halkaları
   if (typeof totemZeminCiz === "function") totemZeminCiz(ctx); // TOT1: totem gövdesi, kalkan aurası
   if (typeof kuleZeminCiz === "function") kuleZeminCiz(ctx); // KUL1: mitralyöz kulesinin tabanı
+  if (typeof susZeminCiz === "function") susZeminCiz(ctx); // AVS1: avcının ayak halesi ve iz parçacıkları
 
   // Hayaletler (boss en üstte)
   if (typeof bossSaldiriAltCiz === "function") bossSaldiriAltCiz(ctx); // BOS2: boss vuruş uyarıları (halka, şerit, kanca, ok)

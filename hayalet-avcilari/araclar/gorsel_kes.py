@@ -2000,7 +2000,11 @@ KOL_PAFTALAR = {
     'KO2': [['kedi', 'kopek', 'tilki', 'panda', 'baykus', 'kaplumbaga'],
             ['roket', 'ufo', 'gezegen', 'ay', 'kuyruklu', 'uzayli'],
             ['tac', 'yuzuk', 'kupa', 'anahtar', 'kese', 'tekboynuz']],
+    # AVS1 (CHATGPT-ISTEMI-AVCISUS.md): avcı izi parçacıkları ve ayak haleleri; tam ad verilir (kol- öneki yok), 2 satır
+    'AS01': [['avs-iz-yildiz', 'avs-iz-kalp', 'avs-iz-kar', 'avs-iz-balon', 'avs-iz-nota', 'avs-iz-cicek'],
+             ['avs-hale-pembe', 'avs-hale-mavi', 'avs-hale-yesil', 'avs-hale-altin', 'avs-hale-mor', 'avs-hale-gokkusagi']],
 }
+KOL_OZEL_UZUN = {'avs-iz': 64, 'avs-hale': 192}
 
 
 def kol_paftalari(liste):
@@ -2013,18 +2017,20 @@ def kol_paftalari(liste):
         resim = soluklari_sil(Image.open(yol).convert('RGBA'))
         if resim.size != (1536, 1024):
             sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
-        resim.putalpha(resim.getchannel('A').point(lambda v: 0 if v < 100 else v))  # yarı saydam hale komşu simgeyi birleştirmesin (KO2 ufo-gezegen)
-        hucreler = yuva_hucreleri(resim, 3, 6, genis=0)
+        esik = 20 if pafta.startswith('AS') else 100  # AVS1: halelerin yumuşak ışıması korunur
+        resim.putalpha(resim.getchannel('A').point(lambda v, e=esik: 0 if v < e else v))  # yarı saydam hale komşu simgeyi birleştirmesin (KO2 ufo-gezegen)
+        hucreler = yuva_hucreleri(resim, len(satirlar), 6, genis=0)
         for sat, kartlar in enumerate(satirlar):
             for sut, kart in enumerate(kartlar):
                 hucre = hucreler.get((sat, sut))
                 if hucre is None:
                     sys.exit(f'{pafta} kol-{kart}: hücre boş: paftayı yeniden ürettir')
+                ad = kart if '-' in kart else f'kol-{kart}'
                 hucre = hucre.crop(hucre.getbbox())
-                o = KOL_UZUN / max(hucre.size)
+                o = next((v for k, v in KOL_OZEL_UZUN.items() if ad.startswith(k)), KOL_UZUN) / max(hucre.size)
                 hucre = hucre.resize((max(1, round(hucre.width * o)), max(1, round(hucre.height * o))), Image.LANCZOS)
-                hucre.save(os.path.join(CIKTI, f'kol-{kart}.webp'), 'WEBP', quality=88, method=6)
-                liste[f'kol-{kart}'] = [hucre.width, hucre.height]
+                hucre.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
+                liste[ad] = [hucre.width, hucre.height]
         print(f'✓ {pafta} (kart simgeleri: {len(satirlar) * 6})')
 
 

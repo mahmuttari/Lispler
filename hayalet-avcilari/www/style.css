@@ -3861,3 +3861,20 @@ html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: aut
 .gorev-yazi .kol-cubuk { margin: 4px 0 2px; }
 .gorev-al { margin: 0; min-height: 40px; padding: 0 14px; font-size: 15px; background: linear-gradient(180deg, #4ade80, #16a34a); animation: kol-zipla 0.7s ease-in-out infinite alternate; }
 .gorev-tik { font-size: 22px; }
+
+/* AVS1: avcı ve araç süsleri paneli (avci-sus.js); kart albümünün kabını kullanır */
+.sus-panel { display: flex; }
+.sus-sekmeler { display: flex; gap: 6px; margin: 8px 0 10px; }
+.sus-sekme { flex: 1; padding: 8px 4px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: white; font: inherit; font-weight: 700; font-size: 14px; }
+.sus-sekme.secili { background: linear-gradient(180deg, #f472b6, #a855f7); border-color: #ffd34d; }
+.sus-izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sus-kart { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.07); color: white; font: inherit; min-height: 118px; }
+.sus-kart img { width: 54px; height: 54px; object-fit: contain; }
+.sus-kart > span:first-child { font-size: 38px; line-height: 54px; }
+.sus-kart .sus-renk { display: block; width: 44px; height: 44px; margin: 5px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.85); box-shadow: 0 0 12px rgba(255, 255, 255, 0.35); }
+.sus-kart .sus-ad { font-size: 13px; font-weight: 700; text-align: center; }
+.sus-kart small { font-size: 11px; opacity: 0.8; text-align: center; }
+.sus-kart .sus-fiyat { font-size: 13px; color: #ffd34d; }
+.sus-kart .sus-durum { font-size: 13px; color: #86efac; }
+.sus-kart.giyili { border-color: #86efac; background: rgba(134, 239, 172, 0.16); }
+.sus-kart.kilitli { opacity: 0.7; }

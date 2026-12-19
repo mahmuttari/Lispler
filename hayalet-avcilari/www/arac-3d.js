@@ -169,6 +169,7 @@ function uygula(d, M) {
   if (dugum.etek) { const k = 1 + 0.03 * Math.sin(d.etekFaz || 0); dugum.etek.scale.set(k, 1 + 0.06 * Math.sin((d.etekFaz || 0) * 1.7 + 1), k); }
   for (let i = 0; i < dugum.alev.length; i++) { const k = 0.8 + 0.35 * Math.abs(Math.sin((d.pervaneA || 0) * 0.9 + i * 1.7)); dugum.alev[i].scale.set(0.85 + 0.15 * k, 0.5 + 1.1 * k, 0.85 + 0.15 * k); } // alev boyu glTF Y (aşağı) ekseninde
   if (dugum.yuzey) { const f = d.etekFaz || 0; dugum.yuzey.rotation.x = 0.06 * Math.sin(f); dugum.yuzey.rotation.z = 0.05 * Math.sin(f * 0.8 + 1.3); }
+  if (typeof window.susAracBoya === "function") window.susAracBoya(dugum.hepsi); // AVS1: oyuncunun seçtiği araç boyası (avci-sus.js)
   for (const m of dugum.hepsi) {
     if (!m.userData.taban) continue;
     const k = 1 - 0.55 * Math.min(1, d.kararma);

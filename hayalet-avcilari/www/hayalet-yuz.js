@@ -15,6 +15,10 @@ const YUZ = {
   sallaAra: [2, 5], sallaSn: 0.55,
   atisOnSn: 0.3, geriTepSn: 0.16,
   sersemSn: 0.6,
+  gulAra: [7, 15], gulSn: 0.75,  // GUL1: kıkırdama aralığı ve süresi (sn; kimlikten tohumlu)
+  dilAra: [9, 18], dilSn: 0.85,  // GUL1: dil çıkarma (yalnız oyuncu 320 px'ten yakınken)
+  gulSesAra: 4,                  // GUL1: iki kıkırdama sesi arası en az (sn, bütün hayaletler; sık çalıp bıktırmasın)
+  gulSesMenzil: 460,             // GUL1: oyuncuya bu kadar yakın hayalet kıkırdayınca ses
   coksa: 40,              // bu kadar hayalet varken sade kip: ez-uzat, sallanma ve parçacık yok
   parcacik: 0,            // bu karede çizilen sis parçacığı sayısı (sınama için; her çizimde artar, yuzSayacSifirla ile sıfırlanır)
 };
@@ -61,7 +65,7 @@ function yuzDurum(g, now, an) {
     const tohum = yuzTohum(g);
     st = g.__yz = { tohum, t0: now, pt: -1, px: g.x, py: g.y, vx: 0, vy: 0, hiz: 0, ivme: 0, yon: 1, f: 1, sonDon: -1e9, egim: 0, imp: 0,
       hp: g.hp, hit: -1e9, hitYon: 1, sersem: -1e9, ns: g.nextShot, atis: -1e9, atisYon: 1,
-      kirp: { n: tohum ^ 0xA5A5A5A5 }, salla: { n: tohum ^ 0x5A5A5A5A }, faz: yuzRast(tohum ^ 0x1234567).v * Math.PI * 2, sallaYon: 1 };
+      kirp: { n: tohum ^ 0xA5A5A5A5 }, gul: { n: tohum ^ 0x3C3C3C3C }, dil: { n: tohum ^ 0xC3C3C3C3 }, gulOlay: -1, salla: { n: tohum ^ 0x5A5A5A5A }, faz: yuzRast(tohum ^ 0x1234567).v * Math.PI * 2, sallaYon: 1 };
   }
   const o = st.o || (st.o = { dx: 0, dy: 0, sx: 1, sy: 1, aci: 0, fx: 1, yuz: null, par: 0, yon: 1 }); // hayalet başına tek çıktı nesnesi (kare başına nesne yok)
   const az = typeof aeAzHareket === "function" ? aeAzHareket() : (typeof animAzHareket === "function" && animAzHareket());
@@ -114,7 +118,16 @@ function yuzDurum(g, now, an) {
   o.fx = Math.abs(st.f) < 0.05 ? (st.f < 0 ? -0.05 : 0.05) : st.f;
   const hitSn = (now - st.hit) / 1000;
   if (hitSn >= 0 && hitSn < YUZ.acisn) o.yuz = "aci"; // acı yüzü kırpmadan önceliklidir (az hareket kipinde de: yalnız resim değişir)
-  else if (!(typeof g.frozenUntil === "number" && g.frozenUntil > now) && yuzZamanla(st.kirp, sn, YUZ.kirpAra, YUZ.kirpSn) >= 0) o.yuz = "kirp";
+  else if (!(typeof g.frozenUntil === "number" && g.frozenUntil > now)) {
+    // GUL1: sevimli kareler (kıkırdama, yakındayken dil çıkarma) kırpmadan önceliklidir; kıkırdamanın başında bir kez ses
+    const gk = yuzZamanla(st.gul, sn, YUZ.gulAra, YUZ.gulSn);
+    const yakin = oyuncu ? Math.hypot(oyuncu.x - g.x, oyuncu.y - g.y) : 1e9;
+    if (gk >= 0) {
+      o.yuz = "gul";
+      if (st.gulOlay !== st.gul.bas) { st.gulOlay = st.gul.bas; if (yakin < YUZ.gulSesMenzil) yuzKikirdaSes(g); }
+    } else if (yakin < 320 && yuzZamanla(st.dil, sn, YUZ.dilAra, YUZ.dilSn) >= 0) o.yuz = "dil";
+    else if (yuzZamanla(st.kirp, sn, YUZ.kirpAra, YUZ.kirpSn) >= 0) o.yuz = "kirp";
+  }
   if (az) return o;
   // eğilme: hız yönüne 7° (yumuşatılmış)
   st.egim += (Math.max(-1, Math.min(1, st.vx / 45)) * YUZ.egimEn - st.egim) * Math.min(1, dt * 8);
@@ -189,4 +202,46 @@ function yuzParcacikCiz(ctx, g, s, now) {
   }
   ctx.restore();
   return 3;
+}
+
+// GUL1: komik kıkırdama sesi ("hi-hi-hi"): ses dosyası yok, WebAudio ile üretilir (kredisiz). Testere dişi kaynak + iki bant geçiren süzgeç
+// ("i" ünlüsü biçimleyicileri) + her hecenin başında kısa nefes gürültüsü. Perde hayalet türünden (mini daha ince) ve kimlikten; hece sayısı
+// 3-6, perde her hecede biraz iner (gülmenin doğal düşüşü). Bütün hayaletler için en çok YUZ.gulSesAra sn'de bir; ses kapalıysa çalmaz; belirlenimli (tohumlu).
+let _yzGulSon = -1e9, _yzGulSay = 0, _yzGurultu = null;
+function yuzKikirdaSes(g, zorla) {
+  if (typeof audio === "undefined" || !audio || !audio.enabled || !audio.ctx) return false;
+  const simdi = performance.now();
+  if (!zorla && simdi - _yzGulSon < YUZ.gulSesAra * 1000) return false;
+  _yzGulSon = simdi;
+  const ctx = audio.ctx;
+  const r1 = yuzRast(((g && g.__yz ? g.__yz.tohum : 7) ^ (++_yzGulSay * 0x9E3779B1)) >>> 0), r2 = yuzRast(r1.t), r3 = yuzRast(r2.t);
+  const mini = g && (g.size || 0) < 24;
+  const f0 = (mini ? 820 : g && g.canShoot ? 520 : 640) * (0.9 + r1.v * 0.2);
+  const hece = 3 + Math.floor(r2.v * 4), uzun = 0.075 + r3.v * 0.02, ara = 0.05;
+  let v = 0.2 * (typeof audio._v === "function" ? audio._v("ghost") : 1);
+  const oy = typeof game === "object" && game && game.player;
+  if (g && oy) v *= Math.max(0.25, 1 - Math.hypot(oy.x - g.x, oy.y - g.y) / (YUZ.gulSesMenzil * 1.3));
+  if (!_yzGurultu) { // kısa beyaz gürültü tamponu (belirlenimli üreteç)
+    _yzGurultu = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
+    const d = _yzGurultu.getChannelData(0); let s = 12345;
+    for (let i = 0; i < d.length; i++) { s = (Math.imul(s, 1103515245) + 12345) >>> 0; d[i] = (s / 4294967296) * 2 - 1; }
+  }
+  const cikis = ctx.createGain(); cikis.gain.value = v; cikis.connect(ctx.destination);
+  const t0 = ctx.currentTime + 0.01;
+  for (let k = 0; k < hece; k++) {
+    const b = t0 + k * (uzun + ara), f = f0 * (1 - k * 0.045);
+    const o = ctx.createOscillator(); o.type = "sawtooth";
+    o.frequency.setValueAtTime(f * 1.08, b); o.frequency.exponentialRampToValueAtTime(f * 0.92, b + uzun);
+    const b1 = ctx.createBiquadFilter(); b1.type = "bandpass"; b1.frequency.value = 340; b1.Q.value = 4;
+    const b2 = ctx.createBiquadFilter(); b2.type = "bandpass"; b2.frequency.value = mini ? 2900 : 2400; b2.Q.value = 6;
+    const z = ctx.createGain();
+    z.gain.setValueAtTime(0.0001, b); z.gain.exponentialRampToValueAtTime(1, b + 0.012); z.gain.exponentialRampToValueAtTime(0.0001, b + uzun);
+    o.connect(b1); o.connect(b2); b1.connect(z); b2.connect(z); z.connect(cikis);
+    o.start(b); o.stop(b + uzun + 0.02);
+    const n = ctx.createBufferSource(); n.buffer = _yzGurultu;
+    const nf = ctx.createBiquadFilter(); nf.type = "highpass"; nf.frequency.value = 2500;
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(0.35, b); ng.gain.exponentialRampToValueAtTime(0.0001, b + 0.03);
+    n.connect(nf); nf.connect(ng); ng.connect(cikis); n.start(b); n.stop(b + 0.04);
+  }
+  return true;
 }

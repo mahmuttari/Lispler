@@ -17,7 +17,7 @@ let _gorselOlayUlkeler = new Set(); // TAK1: bu olay grubunda yüklenen ülke ko
 // Resim gelene dek gorsel() null döner: çağıran bugünkü kod çizimi yedeğini çizer, gelince "gorsel-yuklendi" olayı
 // önbellekleri tazeler. Harita kurulumu resme bakmaz (boylar GORSEL_LISTESI'nden): belirlenim yüklemeden bağımsızdır.
 // Sınama/araç için window.GORSEL_HEPSI = true (sayfa betiklerinden önce) ya da gorselHepsiniYukle() eski "hepsi açılışta" yoludur.
-const _ULKE_TEMBEL = /^(?:pr-)?ulke-|^kutlama-[A-Z]{2}$|^yapi-|^yuva-[a-z]{2}-\d|^hayalet-(?:normal|mini|atici)-[a-z]{2}$|^hayalet-(?:normal|atici)-[a-z]{2}-s[12]$|^hayalet-(?:normal|mini|atici)-[a-z]{2}-(?:kirp|aci)$|^boss-[A-Z]{2}-(?:kovala|bekle|kirp|aci|ofke)$|^elit-(?:kalkanli|isinlanan|bolunen|cagiran|atilgan|ayna|golge|sifaci)-[a-z]{2}$|^donati-[a-z]{2}-\d-|^tak-[A-Z]{2}-(?:arka|on)$/; // ULK2: kutlama-<KOD> ülke kutlama kartı; BYZ1: boss-<KOD>-<ifade> boss yüz ifadeleri; KAR2: elit-<tür>-<kod> ülke elitleri; YUV4: yuva-<kod küçük>-<1..4> ülkeye özel hayalet yuvaları; KAR1: hayalet-<tür>-<kod> ülke hayaletleri (MSH5: bot-<kod> resimleri kaldırıldı; bot yalnız Meshy); UTK1: tak-<KOD>-arka|on ülkeye özgü 3B tak
+const _ULKE_TEMBEL = /^(?:pr-)?ulke-|^kutlama-[A-Z]{2}$|^yapi-|^yuva-[a-z]{2}-\d|^hayalet-(?:normal|mini|atici)-[a-z]{2}$|^hayalet-(?:normal|atici)-[a-z]{2}-s[12]$|^hayalet-(?:normal|mini|atici)-[a-z]{2}-(?:kirp|aci|gul|dil)$|^boss-[A-Z]{2}-(?:kovala|bekle|kirp|aci|ofke)$|^elit-(?:kalkanli|isinlanan|bolunen|cagiran|atilgan|ayna|golge|sifaci)-[a-z]{2}$|^donati-[a-z]{2}-\d-|^tak-[A-Z]{2}-(?:arka|on)$/; // ULK2: kutlama-<KOD> ülke kutlama kartı; BYZ1: boss-<KOD>-<ifade> boss yüz ifadeleri; KAR2: elit-<tür>-<kod> ülke elitleri; YUV4: yuva-<kod küçük>-<1..4> ülkeye özel hayalet yuvaları; KAR1: hayalet-<tür>-<kod> ülke hayaletleri (MSH5: bot-<kod> resimleri kaldırıldı; bot yalnız Meshy); UTK1: tak-<KOD>-arka|on ülkeye özgü 3B tak
 const _ULKE_EN_COK = 3;
 let _ulkeDizin = null;       // ülke kodu → [anahtar…] (GORSEL_LISTESI'nden, ilk istekte kurulur)
 const _ulkeYuklu = [];       // bellekteki ülke kodları, en son istenen sonda
@@ -28,7 +28,7 @@ function _ulkeKoduBul(k) {
   let kod = _tembelKod.get(k);
   if (kod === undefined) {
     kod = "";
-    if (_ULKE_TEMBEL.test(k)) { const p = k.split("-"); kod = (k.startsWith("pr-") ? p[2] : p[1]) || ""; if (k.startsWith("yuva-") || k.startsWith("donati-")) kod = kod.toUpperCase(); else if (/^(?:hayalet|elit)-/.test(k)) kod = p[/-(?:s[12]|kirp|aci)$/.test(k) ? p.length - 2 : p.length - 1].toUpperCase(); } // SEK1: hayalet-<tür>-<kod>-s1|s2
+    if (_ULKE_TEMBEL.test(k)) { const p = k.split("-"); kod = (k.startsWith("pr-") ? p[2] : p[1]) || ""; if (k.startsWith("yuva-") || k.startsWith("donati-")) kod = kod.toUpperCase(); else if (/^(?:hayalet|elit)-/.test(k)) kod = p[/-(?:s[12]|kirp|aci|gul|dil)$/.test(k) ? p.length - 2 : p.length - 1].toUpperCase(); } // SEK1: hayalet-<tür>-<kod>-s1|s2
     _tembelKod.set(k, kod);
   }
   return kod;
@@ -393,11 +393,11 @@ function hayaletResmiCiz(ctx, g, s, renk, donmus, an, ulkeKod = null) {
   // YUZ1: şekil 0 hayalette göz kırpma ya da acı karesi (an.yuz, hayalet-yuz.js); resim listede yoksa / yüklenmediyse taban resim
   let ky = null;
   if (an && an.yuz && !ulkeKod && !g.isBoss && /^hayalet-(?:normal|mini|atici)(?:-[a-z]{2})?$/.test(taban)) {
-    const a = taban + (an.yuz === "aci" ? "-aci" : "-kirp");
+    const a = taban + (an.yuz === "aci" ? "-aci" : an.yuz === "gul" ? "-gul" : an.yuz === "dil" ? "-dil" : "-kirp"); // GUL1: -gul / -dil sevimli kareler
     if (typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && GORSEL_LISTESI[a] && gorsel(a)) ky = a;
   }
   const k = ky && taban !== "hayalet-normal" && taban !== "hayalet-atici" ? ky : taban; // klasik normal ve atıcı kare animasyonundadır: ifade aşağıda gövde kutusuna oturtulur
-  const ukHay = !ulkeKod && !g.isBoss && /^hayalet-[a-z]+-[a-z]{2}(?:-(?:s[12]|kirp|aci))?$/.test(k); // KAR1: ülke hayaleti (aksesuarlı, biraz geniş kutu; tek resim, süzülme kodla)
+  const ukHay = !ulkeKod && !g.isBoss && /^hayalet-[a-z]+-[a-z]{2}(?:-(?:s[12]|kirp|aci|gul|dil))?$/.test(k); // KAR1: ülke hayaleti (aksesuarlı, biraz geniş kutu; tek resim, süzülme kodla)
   const [x, y, w, h] = HAYALET_KUTU[ulkeKod ? "ulke" : ukHay ? "karakter" : g.isBoss ? "boss" : "normal"];
   const now = performance.now();
   // Kare kare animasyon (N01, N03, N04): hazırsa durağan resmin yerine; anahtar ve kare
@@ -420,7 +420,7 @@ function hayaletResmiCiz(ctx, g, s, renk, donmus, an, ulkeKod = null) {
   const by = g.isBoss && an && an.byuz && typeof bossYuzResim === "function" ? bossYuzResim(an.byuz, taban) : null;
   if (by && ad === "boss-bekle") { ad = null; kare = 0; }
   const renkli = (anahtar) => donmus ? gorselRenkli(anahtar, "#bae6fd")
-    : ((taban === "hayalet-normal" || /^hayalet-normal-s[12]$/.test(k) || k === "hayalet-normal-kirp" || k === "hayalet-normal-aci") && renk !== "#a78bfa") ? gorselRenkli(anahtar, renk)
+    : ((taban === "hayalet-normal" || /^hayalet-normal-s[12]$/.test(k) || k === "hayalet-normal-kirp" || k === "hayalet-normal-aci" || k === "hayalet-normal-gul" || k === "hayalet-normal-dil") && renk !== "#a78bfa") ? gorselRenkli(anahtar, renk)
     : (ukHay && k.startsWith("hayalet-normal-") && renk !== "#a78bfa") ? gorselRenkli(anahtar, renk, "yari") : gorsel(anahtar); // can kademesi rengi (ülke hayaletinde yarı: aksesuar renkleri bozulmasın)
   if (by && !kare) { // BYZ1: yüz karesi, önceki kare altta kalıp 0,11 sn'de solar (ani kare atlaması yok)
     if (by.onceki) resmiKutuyaCiz(ctx, renkli(by.onceki), x * s, y * s, w * s, h * s, true);

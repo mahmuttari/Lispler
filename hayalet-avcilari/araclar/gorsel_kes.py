@@ -1955,11 +1955,19 @@ def yuz_taban_boyu(liste, govde, tur, kod):
     return tuple(liste[ad])
 
 
-def yuz_paftalari(liste, govde):
-    for pafta, satirlar in YUZ_PAFTALAR.items():
+# GUL1 (CHATGPT-ISTEMI-GUL.md, araclar/gul_istem.py): sevimli ifadeler, 13 pafta (GL01-GL13), aynı ızgara ve satırlar; sütunlar
+# normal-gul, normal-dil, mini-gul, mini-dil, atici-gul, atici-dil (gul: kıkırdama, dil: göz kırpıp dil çıkarma). Kesim YUZ1 ile aynı.
+HAMGUL = os.path.join(KOK, 'gorsel', 'hamgul')
+GUL_PAFTALAR = {f'GL{i + 1:02d}': SEKIL_SATIRLAR[i * 4:i * 4 + 4] for i in range(13)}
+GUL_SUTUN = [('normal', 'gul'), ('normal', 'dil'), ('mini', 'gul'), ('mini', 'dil'), ('atici', 'gul'), ('atici', 'dil')]
+
+
+def yuz_paftalari(liste, govde, paftalar=None, ham=None, sutunlar=None, etiket='yüz ifadeleri'):
+    paftalar, ham, sutunlar = paftalar or YUZ_PAFTALAR, ham or HAMYUZ, sutunlar or YUZ_SUTUN
+    for pafta, satirlar in paftalar.items():
         if not secili_mi(pafta):
             continue
-        yol = os.path.join(HAMYUZ, f'{pafta}.png')
+        yol = os.path.join(ham, f'{pafta}.png')
         if not os.path.exists(yol):
             continue
         resim = soluklari_sil(Image.open(yol).convert('RGBA'))
@@ -1968,7 +1976,7 @@ def yuz_paftalari(liste, govde):
         resim = elit_satir_dikisi(resim)
         hucreler = yuva_hucreleri(resim, 4, 6)
         for sat, kod in enumerate(satirlar):
-            for sut, (tur, ifade) in enumerate(YUZ_SUTUN):
+            for sut, (tur, ifade) in enumerate(sutunlar):
                 ad = f'hayalet-{tur}-{kod.lower()}-{ifade}' if kod else f'hayalet-{tur}-{ifade}'
                 hucre = hucreler.get((sat, sut))
                 if hucre is None:
@@ -1978,7 +1986,7 @@ def yuz_paftalari(liste, govde):
                 hucre = hucre.resize((bw, bh), Image.LANCZOS)
                 hucre.save(os.path.join(CIKTI, f'{ad}.webp'), 'WEBP', quality=88, method=6)
                 liste[ad] = [hucre.width, hucre.height]
-        print(f'✓ {pafta} (yüz ifadeleri: {", ".join(k or "klasik" for k in satirlar)})')
+        print(f'✓ {pafta} ({etiket}: {", ".join(k or "klasik" for k in satirlar)})')
 
 
 # KLK2 (CHATGPT-ISTEMI-KALKAN.md): KL1 hücre 1-4 = aynı kalkanın dört hasar kademesi (sağlam → hafif → derin çatlak → kırılmak üzere),
@@ -2111,6 +2119,7 @@ def ek_kes():
         kalkan_paftalari(liste)  # KLK2: yalnız adıyla seçilince (--ek KL1 KL2)
     sekil_paftalari(liste)
     yuz_paftalari(liste, govde)
+    yuz_paftalari(liste, govde, GUL_PAFTALAR, HAMGUL, GUL_SUTUN, 'sevimli ifadeler')  # GUL1
     bossyuz_paftalari(liste)  # BYZ1
     balon_paftalari(liste)
     zirh_paftalari(liste)

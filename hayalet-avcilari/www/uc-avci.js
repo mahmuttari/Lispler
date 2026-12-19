@@ -2884,8 +2884,17 @@ function ciz(ctx, o) {
 }
 
 let _canliBenSay = 0, _canliBenPoz = false;
+// DON1 (kullanıcı, 19 Ara 2026: "Online oynuyoruz ... çok fazla donuyor"): her karede 3B çizim telefonda ve çevrimiçinde ağır
+// geldi. Canlı avcı yalnız masaüstünde ve tek kişilik oyunda açık; dokunmatik cihazda ve çevrimiçinde pişmiş kareler kullanılır.
+// localStorage "1" zorla açar, "0" kapatır.
 function canliBenAcik() {
-  try { return localStorage.getItem("hayaletAvcilariCanliBen") !== "0"; } catch (_) { return true; }
+  let k = null;
+  try { k = localStorage.getItem("hayaletAvcilariCanliBen"); } catch (_) { /* sessiz */ }
+  if (k === "0") return false;
+  if (k === "1") return true;
+  if (cevrimici()) return false;
+  try { if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return false; } catch (_) { /* sessiz */ }
+  return true;
 }
 
 function ayaklar(kimlik) {

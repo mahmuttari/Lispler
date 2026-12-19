@@ -54,5 +54,4 @@
 # istek 2026-12-12: NARA-AG kuralı (kullanıcının açık onayı, 12 Aralık: "Karakter sesleri için Firebase "nr" kuralını yayınlayayım mı?" → "Evet, yayınla"): rooms/$id/players/$uid/nr (sayı, 0–64000; oyuncunun son karakter sözü sırası). Yalnız ekleme; istemci 9e3a9920 ile yayında.
 # (yapıldı 2026-12-12, koşu 48977821717 başarılı; players/$uid/nr yayında) durum, yayinla
 # istek 2026-12-19: EMJ1 + AVS2 kuralları (kullanıcının açık onayı, 19 Aralık: "Kurallar yayınlansın ve kod web'e gönderilsin mi?" → "Onaylıyorum firebase e gönder"): rooms/$id/players/$uid/em (sayı, 0–64000; emojili kısa mesaj, e07b88c9) ve rooms/$id/players/$uid/sb (metin, en çok 48 harf; iz|hale|kule|açı, edf4c1bc). Yalnız ekleme; eski istemciler etkilenmez.
-durum
-yayinla
+# (yapıldı 2026-12-19, koşu 50478990969 başarılı; players/$uid/em ve players/$uid/sb yayında) durum, yayinla

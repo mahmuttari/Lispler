@@ -3849,3 +3849,15 @@ html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: aut
 .kol-soru { font-size: 26px; font-weight: 900; opacity: .4; }
 .kol-kart-ad { font-size: 9px; font-weight: 700; text-align: center; line-height: 1.05; margin-top: 2px; }
 .kol-adet { position: absolute; top: -5px; inset-inline-end: -4px; padding: 0 5px; border-radius: 8px; background: #7c3aed; color: white; font-size: 10px; font-weight: 800; }
+/* ====== GOR1: günlük ve takım görevleri (gorevler.js) ====== */
+.btn-gorev { position: relative; }
+.gorev-baslik { margin: 12px 0 6px; font-size: 16px; color: #fde047; }
+.gorev-satir { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); }
+.gorev-satir.bitti { background: rgba(74, 222, 128, 0.16); box-shadow: inset 0 0 0 2px rgba(74, 222, 128, 0.55); }
+.gorev-satir.alindi { opacity: .65; }
+.gorev-yazi { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.gorev-yazi b { font-size: 15px; }
+.gorev-yazi small { font-size: 12px; opacity: .85; }
+.gorev-yazi .kol-cubuk { margin: 4px 0 2px; }
+.gorev-al { margin: 0; min-height: 40px; padding: 0 14px; font-size: 15px; background: linear-gradient(180deg, #4ade80, #16a34a); animation: kol-zipla 0.7s ease-in-out infinite alternate; }
+.gorev-tik { font-size: 22px; }

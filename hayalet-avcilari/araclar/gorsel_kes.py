@@ -1633,14 +1633,14 @@ YUVA_PAFTALAR = {
 YUVA_UZUN_KENAR = 256
 
 
-def yuva_hucreleri(resim, satir_sayisi=3, sutun_sayisi=4):
+def yuva_hucreleri(resim, satir_sayisi=3, sutun_sayisi=4, genis=4):
     """Paftadaki yuvaları bağlı bileşenlerden bulur ve merkezlerine göre 4 × 3 hücreye atar (ChatGPT yuvaları hücre çizgisine tam
     oturtmuyor: kenara taşan yuva da kesilir). Dönüş: {(satır, sütun): RGBA resim}. Hücrede bileşen yoksa ya da hücreye birden çok
     büyük bileşen düşerse (yuva ikiye bölünmüş / komşuya karışmış) kesim durur."""
     import numpy as np
     from scipy import ndimage
     a = np.asarray(resim.getchannel('A'))
-    dolu = ndimage.binary_dilation(a > ALFA_ESIK, iterations=4)
+    dolu = ndimage.binary_dilation(a > ALFA_ESIK, iterations=genis) if genis else a > ALFA_ESIK  # KOL1: genis=0 (yakın simgeler birleşmesin)
     etiket, n = ndimage.label(dolu, structure=np.ones((3, 3)))
     alan = ndimage.sum(a > ALFA_ESIK, etiket, range(1, n + 1))
     kutular = ndimage.find_objects(etiket)
@@ -2013,7 +2013,8 @@ def kol_paftalari(liste):
         resim = soluklari_sil(Image.open(yol).convert('RGBA'))
         if resim.size != (1536, 1024):
             sys.exit(f'{pafta}: boyut {resim.size}, 1536 × 1024 olmalı')
-        hucreler = yuva_hucreleri(resim, 3, 6)
+        resim.putalpha(resim.getchannel('A').point(lambda v: 0 if v < 100 else v))  # yarı saydam hale komşu simgeyi birleştirmesin (KO2 ufo-gezegen)
+        hucreler = yuva_hucreleri(resim, 3, 6, genis=0)
         for sat, kartlar in enumerate(satirlar):
             for sut, kart in enumerate(kartlar):
                 hucre = hucreler.get((sat, sut))

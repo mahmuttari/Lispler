@@ -97,6 +97,7 @@ function kolKartVer(id, x, y) {
     if (!k.h && kolToplamSayi() === kolKartlar.length) { k.h = true; sonuc.hepsi = true; save.elmas = (save.elmas || 0) + KOL.HEPSI_ELMAS; }
   } else sonuc.altin += KOL.TEKRAR_ALTIN * (kart.seri + 1);
   if (sonuc.altin) save.para = (save.para || 0) + sonuc.altin;
+  if (typeof gorevOlay === "function") gorevOlay("kart"); // GOR1
   if (typeof persistSave === "function") persistSave();
   kolGoster(sonuc, x, y);
   kolRozetGuncelle();
@@ -153,6 +154,7 @@ function kolGoster(s, x, y) {
     kolSes("tekrar");
     return;
   }
+  document.querySelectorAll(".kol-bildirim").forEach((e) => e.remove()); // üst üste binmesin
   const el = document.createElement("div");
   el.className = "kol-bildirim";
   el.innerHTML = `<div class="kol-bildirim-simge">${kolSimgeHtml(kart)}</div><div class="kol-bildirim-yazi"><b class="kol-yeni">${escapeHtml(t("YENİ KART!"))}</b>` +

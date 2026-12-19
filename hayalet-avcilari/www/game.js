@@ -5483,6 +5483,7 @@ function hayaletGitti(g) {
     if (!(iz.cam && iz.camSes)) { if (g.fromBoss && typeof audio.minyonOl === "function") audio.minyonOl(); else audio.kill(); } // CAM1: cam sesi çaldıysa kill çalmaz (çift ses yok); BTS1: minyonun tatlı "pof"u
   }
   if (typeof kolOlum === "function") kolOlum(g, !!(vurus && performance.now() - vurus < 3000)); // KOL1: istemcide kart (boss herkese)
+  if (typeof gorevOlum === "function") gorevOlum(g, !!(vurus && performance.now() - vurus < 3000)); // GOR1: görev ilerlemesi
 }
 
 // --- Host olma / bırakma ---
@@ -5899,6 +5900,7 @@ function uzakOyunculariGuncelle(players) {
     rp.totemler = totemAyristir(np.tt, rp.totemler, simdi); // TOT4: öbür oyuncunun totemleri (eski sürüm/kural: alan yok → [])
     if (typeof np.nr === "number" && typeof naraUzakGeldi === "function") naraUzakGeldi(uid, rp, np.nr); // NARA-AG: öbür oyuncunun karakter sözü
     if (typeof emojiUzakGeldi === "function") emojiUzakGeldi(uid, np.name, np.em); // EMJ1: emojili kısa mesaj
+    if (typeof gorevUzakAv === "function") gorevUzakAv(uid, np.av); // GOR1: takım görevi (avcıların yakaladığı toplam)
     rp.hp = typeof np.hp === "number" ? np.hp : 3;
     rp.maxHp = np.maxHp || 3;
     rp.dead = !!np.dead;
@@ -10564,6 +10566,7 @@ function killGhost(g, idx) {
   }
   const bana = !g.uzakVurdu; // son vuruş başka oyuncudansa o kendine sayar (hayaletGitti)
   if (typeof kolOlum === "function") kolOlum(g, bana); // KOL1: toplanabilir kart (yerel albüm)
+  if (typeof gorevOlum === "function") gorevOlum(g, bana); // GOR1: görev ilerlemesi (boss, elit)
   if (bana && typeof naraOlum === "function") naraOlum(g, performance.now()); // NARA2
 
   if (g.isBoss) {

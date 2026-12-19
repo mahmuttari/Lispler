@@ -67,22 +67,25 @@ const HAYVAN_TUR = {};
 for (const [kod, ad, m, tip, tepki, grup, kum] of HAYVAN_TUR_ISHAM) HAYVAN_TUR[kod] = { kod, ad, boy: m, boyPx: hayvanBoyPx(m), tip, tepki, grup, kum: !!kum };
 
 // Ülke → türler (rota sırası ulkeler.js; şartname §2)
+// HAY2 (kullanıcı, 19 Aralık 2026: "ülkede gezinen hayvanları çoğaltabiliriz mevcutların yanına"): her ülkeye mevcut türlerden
+// 1-3 uygun tür daha eklendi (yeni resim gerekmez); ülke başına 3-4 tür.
 const HAYVAN_ULKE = {
-  TR: ["tiftik-kecisi", "van-kedisi"], UA: ["kaz", "tavsan"], PL: ["bizon"], DE: ["sincap", "kirpi"], GB: ["koyun", "kirpi"],
-  FR: ["horoz", "at"], IT: ["manda", "esek"], ES: ["vasak", "keklik"], MA: ["keci"], DZ: ["col-tilkisi", "deve"],
-  CI: ["suaygiri"], GH: ["antilop", "horoz"], NG: ["sigir"], CD: ["gri-papagan"], AO: ["antilop"],
-  ZA: ["antilop", "devekusu"], MZ: ["yaban-domuzu"], MG: ["kaplumbaga"], TZ: ["zebra"], UG: ["tacli-turna", "suaygiri"],
-  KE: ["zebra", "devekusu"], ET: ["esek", "keci"], SD: ["sigir"], EG: ["esek", "balikcil"], YE: ["keci"],
-  SA: ["oriks", "deve"], PS: ["ceylan"], IQ: ["keklik", "manda"], IR: ["ceylan", "keklik"], UZ: ["koyun", "at"],
-  AF: ["keci", "esek"], PK: ["markhor", "keklik"], IN: ["geyik"], BD: ["balikcil", "keci"], MM: ["manda", "balikcil"],
-  TH: ["fil"], MY: ["tapir"], ID: ["manda", "horoz"], PH: ["manda", "horoz"], VN: ["manda", "ordek"],
-  CN: ["sulun", "ordek"], KR: ["saksagan", "turna"], JP: ["geyik", "turna"], RU: ["mus", "kaz"], CA: ["mus", "vasak"],
-  US: ["bizon", "cayir-kopegi"], MX: ["armadillo", "tavsan"], CO: ["kapibara"], PE: ["kaya-horozu"], BR: ["kapibara", "armadillo"],
-  AR: ["at", "koyun"],
+  TR: ["tiftik-kecisi", "van-kedisi", "koyun", "keklik"], UA: ["kaz", "tavsan", "at", "kirpi"], PL: ["bizon", "geyik", "sincap"], DE: ["sincap", "kirpi", "geyik", "tavsan"], GB: ["koyun", "kirpi", "at", "sincap"],
+  FR: ["horoz", "at", "koyun", "ordek"], IT: ["manda", "esek", "keci", "kaz"], ES: ["vasak", "keklik", "koyun", "esek"], MA: ["keci", "esek", "deve"], DZ: ["col-tilkisi", "deve", "keci"],
+  CI: ["suaygiri", "gri-papagan", "antilop"], GH: ["antilop", "horoz", "gri-papagan"], NG: ["sigir", "keci", "horoz"], CD: ["gri-papagan", "suaygiri", "antilop"], AO: ["antilop", "zebra", "sigir"],
+  ZA: ["antilop", "devekusu", "zebra"], MZ: ["yaban-domuzu", "antilop", "zebra"], MG: ["kaplumbaga", "horoz", "sigir"], TZ: ["zebra", "antilop", "devekusu"], UG: ["tacli-turna", "suaygiri", "antilop"],
+  KE: ["zebra", "devekusu", "antilop"], ET: ["esek", "keci", "koyun", "at"], SD: ["sigir", "deve", "keci"], EG: ["esek", "balikcil", "deve"], YE: ["keci", "deve", "koyun"],
+  SA: ["oriks", "deve", "ceylan"], PS: ["ceylan", "keci", "koyun"], IQ: ["keklik", "manda", "koyun"], IR: ["ceylan", "keklik", "koyun", "keci"], UZ: ["koyun", "at", "deve"],
+  AF: ["keci", "esek", "koyun"], PK: ["markhor", "keklik", "manda"], IN: ["geyik", "fil", "manda", "horoz"], BD: ["balikcil", "keci", "manda"], MM: ["manda", "balikcil", "fil"],
+  TH: ["fil", "manda", "horoz"], MY: ["tapir", "balikcil"], ID: ["manda", "horoz", "ordek"], PH: ["manda", "horoz", "keci"], VN: ["manda", "ordek", "horoz"],
+  CN: ["sulun", "ordek", "manda", "turna"], KR: ["saksagan", "turna", "sincap"], JP: ["geyik", "turna", "sincap"], RU: ["mus", "kaz", "at", "sincap"], CA: ["mus", "vasak", "kaz", "sincap"],
+  US: ["bizon", "cayir-kopegi", "at", "tavsan"], MX: ["armadillo", "tavsan", "esek", "horoz"], CO: ["kapibara", "kaya-horozu", "at"], PE: ["kaya-horozu", "koyun", "at"], BR: ["kapibara", "armadillo", "sigir"],
+  AR: ["at", "koyun", "sigir", "armadillo"],
 };
 // Klasik temalar (Rastgele mod): yalnız çayırı olan Yeşil Orman (LEVEL_THEMES[1])
 const HAYVAN_TEMA = { orman: ["tavsan", "sincap"] };
 
+const HAYVAN_GRUP_EN_COK = 8, HAYVAN_EN_COK = 20; // HAY2: bölümde en çok grup ve hayvan (önce 6 ve 14)
 const HAYVAN_KAT = 3; // resimler boyun 3 katı çözünürlükte kesilir
 const HAYVAN_PARCALAR = { D: ["govde", "bas", "on-bacak", "arka-bacak", "kuyruk", "yatan"], K: ["govde", "bas", "bacak", "kanat", "kuyruk", "yatan"] };
 const H_YURU = 0, H_OTLA = 1, H_BAK = 2, H_YAT = 3, H_TEPKI = 4;
@@ -353,13 +356,13 @@ function hayvanlariKur() {
   let sayac = 0;
   const rnd = () => (typeof yolculukRastgele === "function" ? yolculukRastgele(bolum, ulke, "hayvan", sayac++) : hyR());
   const W = game.worldW || 0, H = game.worldH || 0;
-  const grupSayi = Math.max(1, Math.min(6, Math.round((W * H) / 1.4e6)));
+  const grupSayi = Math.max(1, Math.min(HAYVAN_GRUP_EN_COK, Math.round((W * H) / 1.0e6))); // HAY2: 6 → 8 grup
   const merkezler = [];
   let toplam = 0;
-  for (let gi = 0; gi < grupSayi && toplam < 14; gi++) {
+  for (let gi = 0; gi < grupSayi && toplam < HAYVAN_EN_COK; gi++) {
     const T = hayvanTur(turler[gi % turler.length]);
     let boyut = T.d.grup === "s" ? 2 + Math.floor(rnd() * 3) : T.d.grup === "k" ? 1 + Math.floor(rnd() * 2) : 1;
-    boyut = Math.min(boyut, 14 - toplam);
+    boyut = Math.min(boyut, HAYVAN_EN_COK - toplam);
     let mx = 0, my = 0, bulundu = false;
     for (let dn = 0; dn < 500 && !bulundu; dn++) {
       const x = 80 + rnd() * Math.max(1, W - 160), y = 80 + rnd() * Math.max(1, H - 160);

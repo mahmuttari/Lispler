@@ -53,7 +53,7 @@ try {
     game.player.x = merkez.x; game.player.y = merkez.y - 400; game.player.dead = false;
     game.camera.x = merkez.x - game.W / 2; game.camera.y = merkez.y - game.H / 2;
     let i = 0;
-    while (HY.liste.length < 14) {
+    while (HY.liste.length < 20) {
       const t = bas[i % bas.length].T;
       const h = hayvanYeni(t, merkez.x - 300 + (i * 61) % 600, merkez.y - 120 + ((i * 47) % 240), 0, merkez.x, merkez.y);
       HY.liste.push(h); i++;
@@ -84,7 +84,7 @@ try {
     return { ort, p95: s[Math.floor(s.length * 0.95)], gor: HY.sonSayi, parcali: HY.liste.filter((h) => h.gorunur && h.parcali).length, yiginGunc, yiginCiz };
   });
   console.log(JSON.stringify(r));
-  sina('14 hayvan: ortalama ek süre <= 0,6 ms/kare', () => assert.ok(r.ort <= 0.6, JSON.stringify(r)));
+  sina('20 hayvan (HAY2): ortalama ek süre <= 0,6 ms/kare', () => assert.ok(r.ort <= 0.6, JSON.stringify(r)));
   sina('%95 dilim <= 1,5 ms', () => assert.ok(r.p95 <= 1.5, JSON.stringify(r)));
   sina('çoğu hayvan görünür, en çok 8 tanesi parça parça', () => { assert.ok(r.gor >= 9, JSON.stringify(r)); assert.ok(r.parcali <= 8, JSON.stringify(r)); });
   // Güncelleme bizim kodumuz: ayırma yok. Çizimde drawImage her çağrıda tarayıcı tarafında küçük yığın payı bırakır (ayrı ölçüldü)

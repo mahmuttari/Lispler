@@ -95,15 +95,15 @@ try {
   sina('TR, KE, JP: aynı bölümde iki kur aynı yerleri verir', () => {
     for (const k of ['TR', 'KE', 'JP']) { assert.ok(yer[k].n > 0, k + ' hayvan yok'); assert.deepEqual(yer[k].ilk, yer[k].iki, k); }
   });
-  sina('sayı <= 14, grup <= 6, hepsi uygun noktada', () => {
-    for (const k of ['TR', 'KE', 'JP']) { assert.ok(yer[k].n <= 14 && yer[k].gr <= 6, k); assert.equal(yer[k].kotu, 0, k); }
+  sina('sayı <= 20, grup <= 8, hepsi uygun noktada (HAY2)', () => {
+    for (const k of ['TR', 'KE', 'JP']) { assert.ok(yer[k].n <= 20 && yer[k].gr <= 8, k); assert.equal(yer[k].kotu, 0, k); }
   });
   sina('türler ülkenin listesinden; boy tabloya uyar (tiftik 50, Van kedisi 29, zebra 76, devekuşu 99, geyik 67, turna 76)', () => {
     const beklenen = { 'tiftik-kecisi': 50, 'van-kedisi': 29, zebra: 76, devekusu: 99, geyik: 67, turna: 76 };
-    for (const k of ['TR', 'KE', 'JP']) for (const [kod, boy, tablo] of yer[k].kutu) { assert.equal(boy, beklenen[kod], kod); assert.equal(tablo, beklenen[kod]); }
-    assert.ok(yer.TR.kutu.every(([kod]) => ['tiftik-kecisi', 'van-kedisi'].includes(kod)));
+    for (const k of ['TR', 'KE', 'JP']) for (const [kod, boy, tablo] of yer[k].kutu) { assert.equal(boy, tablo, kod); if (beklenen[kod]) assert.equal(boy, beklenen[kod], kod); }
+    assert.ok(yer.TR.kutu.every(([kod]) => ['tiftik-kecisi', 'van-kedisi', 'koyun', 'keklik'].includes(kod))); // HAY2
   });
-  sina('resmi olmayan tür (Tayland fili) atlanır', () => assert.equal(yer.TH.n, 0));
+  sina('resmi olmayan tür (Tayland fili) atlanır; ülkenin öbür türleri yerleşir (HAY2)', () => { assert.ok(!yer.TH.kutu.some(([kod]) => kod === 'fil')); assert.ok(yer.TH.n > 0); });
 
   // --- resimler: bölümde yalnız o ülkenin türleri istenir
   const pt = await sayfa();
@@ -113,7 +113,7 @@ try {
   await pt.close();
   const istenen = [...new Set(istekler.filter(hayvanResmi).map((u) => u.split('hayvan-')[1].replace(/-(govde|bas|on-bacak|arka-bacak|kuyruk|yatan|bacak|kanat)\.webp$/, '')))];
   sina('TR bölümünde yalnız TR türlerinin resmi istenir', () => {
-    assert.ok(istenen.length >= 1 && istenen.every((t) => ['tiftik-kecisi', 'van-kedisi'].includes(t)), JSON.stringify(istenen));
+    assert.ok(istenen.length >= 1 && istenen.every((t) => ['tiftik-kecisi', 'van-kedisi', 'koyun', 'keklik'].includes(t)), JSON.stringify(istenen));
   });
 
   // --- çayır: yalnız çayır; duvar/su/yol/köprü/çalı/yuva kutularına değmez

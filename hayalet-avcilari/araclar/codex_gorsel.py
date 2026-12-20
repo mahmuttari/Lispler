@@ -61,7 +61,7 @@ for kod in sys.argv[1:]:
              "in the current directory (copy it from wherever the tool saves it). Do not write any other files. When done, print the saved path.\n\n"
              if not KAYIT else "Do NOT run any shell commands and do not write any files yourself: just generate the image once and then say done.\n\n"))
     open(f'{D}/istem-{kod}.txt', 'w', encoding='utf-8').write(on + istem)
-    args = [shutil.which('codex') or 'codex', 'exec',  # MRK2: Windows'ta npm kısayolu codex.cmd (which ile bulunur)
+    args = [shutil.which('codex') or 'codex', 'exec', '-c', 'model_reasoning_effort="high"',  # kullanıcı 20 Ara 2026: ChatGPT'de düşünme eforu yüksek  # MRK2: Windows'ta npm kısayolu codex.cmd (which ile bulunur)
             '--skip-git-repo-check', '-s', 'read-only' if KAYIT else 'workspace-write', '-C', D]
     for r in refs[:int(os.environ.get('CODEX_EK_SINIR', '10'))]: args += ['--image', r]
     args.append('-')

@@ -8,6 +8,7 @@
   **Bulut oturumu Codex CLI ile doğrudan üretir (kullanıcı, 28 Kasım 2026: "Codex ile GPT'ye doğrudan bağlan, daha az maliyetli"):**
   `codex exec` görsel üretme aracı kullanıcının ChatGPT hesabıyla çalışır (API kredisi gerekmez). Paftalar için
   `python3 araclar/codex_gorsel.py <KOD…>` (istem dosyasındaki blok + ekler). Mac penceresi yedek yol.
+  **Kullanıcı, 20 Aralık 2026: "Sen hiçbir şekilde görsel oluşturma. Bütün görselleri ChatGPT oluştursun. Yapay zeka eforunu da yüksek tut ChatGPT'de."** `codex_gorsel.py` her üretimde `model_reasoning_effort="high"` ile çalışır.
   Eski yol `araclar/chatgpt_uret.py` (OpenAI Images API) kredi yoksa `credit_balance_exhausted` döner.
 - **İş bölümü (kullanıcı, 26 Kasım 2026):** "Hiçbir görseli sen hazırlama, tüm görsel işini ChatGPT'ye yaptır; sen yalnız
   yönet ve kodlamayı yaptır, en verimli şekilde çalış; akıl yürütme Fable, kodlama uygun gördüğün modeller." Claude görsel

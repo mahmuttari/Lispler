@@ -5504,7 +5504,10 @@ function durumGeldi(st) {
   }
   if (game.baslangicBolum == null && typeof st.lvl === "number") game.baslangicBolum = st.lvl; // ilk durum: katıldığı bölüm
   const turdaUygulandi = game.dunyaTuru && turDurumGeldi(st); // damga, tur sonu ve müzik (dunya-turu.js)
-  if (!turdaUygulandi && typeof st.lvl === "number" && st.lvl !== game.level) clientApplyLevelParcali(st.lvl); // OYN1: karelere bölünmüş kurulum
+  if (!turdaUygulandi && typeof st.lvl === "number" && st.lvl !== game.level) {
+    if (st.lvl === game.level + 1 && game.running && typeof bykBaslat === "function") bykBaslat(st.lvl); // BYK1: bir sonraki bölüm perde ardında
+    clientApplyLevelParcali(st.lvl);
+  } // OYN1: karelere bölünmüş kurulum
   if (st.bd && !game.bossDefeated && typeof haritaBossYenildi === "function") haritaBossYenildi();
   if (st.lt && !game.levelTransitioning && typeof gec1Basla === "function") gec1Basla(); // kurucu bölümü bitirdi: kutlama
   game.bossDefeated = !!st.bd;
@@ -8181,6 +8184,7 @@ let _donguNo = 0; // her startGame yeni döngü açar; eski döngü kendini biti
 function startGame(secenek) {
   // OYN1: süren parçalı yükleme (ör. istemcinin bölüm kurulumu) yeni oyunun içine sızmasın: iptal edilir
   _yukleSayaci++; game._yukle = false; game._istemciBolumYukle = false;
+  if (typeof bykSifirla === "function") bykSifirla(); // BYK1: eski oyunun geçiş perdesi kalmasın
   if (typeof bulmacaOyunBasi === "function") bulmacaOyunBasi(); // BUL1
   if (typeof magaraOyunBasi === "function") magaraOyunBasi(); // MGR1
   const g = startGameAdim(secenek, false);
@@ -8950,7 +8954,7 @@ window.__kareTempo = function () {
 
 function gameLoop(now, no) {
   if (!game.running || no !== _donguNo) return;
-  if (game._yukle) { game.lastFrame = now; requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // BAS2: bölüm adım adım kuruluyor; dünya yarım, kare ilerlemez
+  if (game._yukle || game._bykTut) { game.lastFrame = now; requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // BAS2 (BYK1: geçiş perdesi açıkken de): bölüm adım adım kuruluyor; dünya yarım, kare ilerlemez
   if (!kareTempoKarar(now)) { cozKarar(now, -1); requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // atlanan rAF: yalnız sonrakini kur
   const kareBas = performance.now();
   _kareFarki = now - kareBas;
@@ -9506,7 +9510,9 @@ function update(dt, now) {
       const gecis = () => {
         if (!game.running || no !== _donguNo) return;
         if (game.paused) { setTimeout(gecis, 200); return; } // duraklatma bitince devam
-        nextLevel();
+        // BYK1: yeni bölüm "Bölüm n hazırlanıyor" perdesinin ardında karelere bölünerek kurulur; perde herkes hazır olunca kalkar
+        if (typeof bykBaslat === "function" && !game._yukle) { bykBaslat(game.level + 1); nextLevelParcali(() => {}); }
+        else nextLevel();
       };
       setTimeout(gecis, 1800);
     }
@@ -12569,6 +12575,7 @@ function resumeGame() {
 function quitToMenu() {
   // DNT-A-4: süren parçalı yükleme (Tekrar Oyna) iptal edilir; yoksa menüye dönüldükten sonra oyun ekranı donuk açılıyordu
   _yukleSayaci++; game._yukle = false; game._istemciBolumYukle = false;
+  if (typeof bykSifirla === "function") bykSifirla(); // BYK1: eski oyunun geçiş perdesi kalmasın
   // Odadaysa (oyunda ya da tur sonu ekranında) odadan çık; kazançlar kaydedilir
   if (online.roomId) odadanCik();
   // Tek kişilikte yarıda bırakılan oyunun kazançları kaybolmasın (bölüm bonusu ve rekor değişmez)

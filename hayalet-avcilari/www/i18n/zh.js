@@ -2472,4 +2472,7 @@ I18N.zh = {
   "Dışarı çıkılıyor…": "正在出去…",
   "Tangram": "七巧板",
   "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "拖动拼块填满影子。点一下拼块可旋转。",
+  "Yükleniyor…": "加载中…",
+  "Arkadaşların bekleniyor…": "正在等待朋友…",
+  "Hazır!": "准备好了！",
 };

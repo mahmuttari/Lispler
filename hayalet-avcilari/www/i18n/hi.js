@@ -2472,4 +2472,7 @@ I18N.hi = {
   "Dışarı çıkılıyor…": "बाहर निकल रहे हैं…",
   "Tangram": "टैनग्राम",
   "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "टुकड़ों को खींचकर परछाई भरो। घुमाने के लिए टुकड़े को छुओ।",
+  "Yükleniyor…": "लोड हो रहा है…",
+  "Arkadaşların bekleniyor…": "दोस्तों का इंतज़ार…",
+  "Hazır!": "तैयार!",
 };

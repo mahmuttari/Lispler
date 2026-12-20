@@ -2472,4 +2472,7 @@ I18N.ar = {
   "Dışarı çıkılıyor…": "جارٍ الخروج…",
   "Tangram": "تانغرام",
   "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "اسحب القطع لملء الظل. المس القطعة لتدويرها.",
+  "Yükleniyor…": "جارٍ التحميل…",
+  "Arkadaşların bekleniyor…": "بانتظار أصدقائك…",
+  "Hazır!": "جاهز!",
 };

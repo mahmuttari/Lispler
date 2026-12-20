@@ -158,6 +158,14 @@ function gorselHepsiniYukle() {
   _gorselHepsi = true;
   for (const kod of Object.keys(_ulkeDizinKur())) gorselUlkeHazirla(kod);
 }
+// BYK1: ülkenin henüz inmemiş (yüklemesi süren) resim sayısı; yüklenemeyip bırakılanlar beklenmez
+function gorselUlkeKalan(kod) {
+  const ks = _ulkeDizinKur()[kod] || [];
+  let kalan = 0;
+  for (const k of ks) if (!GORSEL[k] && _gorselBekleyen.has(k)) kalan++;
+  return { kalan, toplam: ks.length };
+}
+window.gorselUlkeKalan = gorselUlkeKalan;
 window.gorselUlkeHazirla = gorselUlkeHazirla; window.gorselUlkeBirak = gorselUlkeBirak; window.gorselHepsiniYukle = gorselHepsiniYukle;
 
 // TAK4: gorselSessiz > 0 iken eksik ülke resmi istenmez (Dünya Turu küçük resimleri 51 ülkeyi sırayla yükletip önbellekten atıyordu)

@@ -14,7 +14,7 @@
      bolum|rol(H/A)|x|y|gizli|korkuttugu|korkutSira|korkutulanUid|vurusSira|tahminBolum|tahminUid|can
    Hayaletin konumunu ve korkutma olayını hayalet yazar; vuruşları ve tahmini avcılar yazar. Kural yayında değilse yazım
    reddedilir, 30 sn denenmez (oyun etkilenmez).
-   game.js kancaları: update (gizliGirdi, gizliHedef, gizliMermiKontrol), render (gizliCiz), kameraGuncelle
+   game.js kancaları: update (gizliGirdi, gizliHedef, gizliMermiKontrol), render (gzhCiz), kameraGuncelle
    (gizliKameraHedef), nearestGhost/gorunurPencereDisi (gizliAvciKamera), kaydimiGonder (gizliGonder),
    uzakOyunculariGuncelle (gizliUzakGeldi).
    ============================================================
@@ -281,7 +281,7 @@ function gizliMermiKontrol() {
 }
 
 // ---- Çizim -------------------------------------------------------------------------------------------------------------
-function gizliCiz(ctx) {
+function gzhCiz(ctx) { // GZD1: adı cali.js'teki gizliCiz ile çakışıyordu (çalıda gözler ve süre halkası çizilmiyordu)
   if (!gzhCevrimici() || typeof drawGhost !== "function") return;
   if (gzh.ben) {
     if (gzh.gizli) return;

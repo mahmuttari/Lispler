@@ -12691,6 +12691,7 @@ function odulSayaclariniBitir() {
 // reklamsiz: arkadaşın davetiyle odaya geçerken (arkadaslar.js davetiKabulEt) oyun sonu reklamı gösterilmez
 // siralama: çevrimiçi turun sıralaması (turSiralamasi); birinci kupa kazanır
 function oyunSonu(won, cevrimici, reklamsiz = false, siralama = null) {
+  if (typeof dugmeDuzenAcikMi === "function" && dugmeDuzenAcikMi() && typeof dugmeDuzenKapat === "function") dugmeDuzenKapat(); // GZD1: düğme düzenleyici sonuç ekranının üstünde kalmasın
   if (typeof kolYerdekileriVer === "function") kolYerdekileriVer(); // KOL2: yerde kalan kartlar kaybolmaz
   game.running = false;
   game.menude = false;

@@ -4700,6 +4700,7 @@ async function odadanCik() {
   online.ayriliyor = true;
   if (game.running && online.mode) flushOnlineRewards();
   stopMpSync();
+  if (typeof gzhKapat === "function") gzhKapat(); // GZD1
   stopRoomListener();
   odaNabziniDurdur();
   const uid = online.uid;
@@ -4729,6 +4730,7 @@ function odaKapandi() {
   if (game.running && online.mode) flushOnlineRewards();
   _yukleSayaci++; game._yukle = false; game._istemciBolumYukle = false; // GZD1: süren parçalı bölüm kurulumu menüde devam etmesin
   if (typeof audio !== "undefined" && audio.ortamDurdur) audio.ortamDurdur(); // GZD1: şelale/lav sesi menüde sürmesin
+  if (typeof gzhKapat === "function") gzhKapat(); // GZD1
   stopMpSync();
   stopRoomListener();
   odaNabziniDurdur();

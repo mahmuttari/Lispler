@@ -96,6 +96,13 @@ function gzhSifirla() {
   gzhRozetGoster(false);
 }
 
+// GZD1: odadan çıkınca / oda kapanınca rozet, tahmin paneli ve sayacı menüde kalmasın; uzak durum sonraki oyuna taşınmasın
+function gzhKapat() {
+  gzhSifirla();
+  clearInterval(gzh._tahminZ);
+  for (const id of ["gzh-tahmin", "gzh-afis"]) { const el = document.getElementById(id); if (el) el.style.display = "none"; }
+}
+
 // Bölüm değişimi: önceki turun tahmini açılır, yeni tur kurulur
 function gzhTur(now) {
   if (!gzhCevrimici()) { if (gzh.bolum) gzhSifirla(); return; }
@@ -316,6 +323,7 @@ function gzhUzakIlerlet(dt) {
 // ---- Ağ ---------------------------------------------------------------------------------------------------------------
 function gzhDeger() {
   if (!gzh.bolum) return "";
+  if (!gzhModAcik() && !gzh.hayaletUid && !gzh.tb) return gzh.sonDeger || ""; // GZD1: mod kapalıyken odaya hiçbir şey yazılmaz
   const rol = gzh.ben ? "H" : "A";
   return [gzh.bolum, rol, gzh.ben ? Math.round(gzh.x) : 0, gzh.ben ? Math.round(gzh.y) : 0, gzh.ben ? gzh.gizli : 0,
     gzh.ben ? gzh.korkut : 0, gzh.kq, gzh.ben ? gzh.kh : "", gzh.vq, gzh.tb, gzh.tu, gzh.ben ? gzh.can : 0].join("|").slice(0, 160);

@@ -2198,3 +2198,8 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - Keşif sisi: hücre başına 1 px'lik sis tuvali büyütülerek çizilir. Görülmemiş hücre kapkara, KESIF (4,5 hücre) içi görülmüş olur, fener ISIK_HUCRE–ISIK_SON arası yumuşak, görülmüş ama uzak yer GORULMUS (0,66) loşluğunda.
 - Sınama mgr1 32/32.
 - MGR3b (20 Ara): kullanıcı "donatı yerleşiminde bütünlük olsun, rastgele olmasın" → `magaraSuslar` ve `magaraKayalar` artık zarsız: oda rolleri (giriş / yuva / hazine / bekçi) ve odanın dikey eksenine ayna çiftleri; bir yanı koridor ağzına düşen çift hiç konmaz. Koridor sarkıtları sabit ritimde (L≥10: 3 hücre, öncesi 4). Sınamada simetri maddesi ve tüm harita görüntüsü (5-harita.png). mgr1 33/33.
+
+## MGR4 (20 Ara 2026): engebeli mağara zemini
+- Kullanıcı: "Zemin çok sade olmuş… ChatGPT ile güzel bir şey oluştur, engebeli olsun."
+- ChatGPT (Codex) MG24–MG28: tür başına boyalı kabartmalı, engebeli döşenebilir zemin (kristal levha+kristal kırıkları, buz plakaları+kar, lav bazaltı+parlayan çatlaklar, maden toprağı+moloz/tahta, orman yosunu+kökler). Ham: gorsel/hammagara/MG24–28.png.
+- Kesim: `python araclar/magara_kes.py --zemin` → www/gorsel/mag-zemin-<tur>.webp (512, eskilerinin yerine). Kod değişmedi.

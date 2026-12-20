@@ -417,3 +417,78 @@ Row 2:
  5 a ring of tall glowing blue and teal mushrooms.
  6 a big knotted tree root arching out of the floor, covered in moss and tiny flowers.
 ```
+
+## MGR4 engebeli zemin (MG24–MG28): sade zeminin yerine
+
+Kullanıcı (20 Ara): "Zemin çok sade olmuş, zemini çok daha güzel olmalı, ChatGPT ile güzel bir şey oluştur, engebeli olsun."
+Üretim: `CODEX_BOYUT=1024x1024`. Kesim: `python araclar/magara_kes.py --zemin` → `www/gorsel/mag-zemin-<tur>.webp` (512).
+
+### MG24: kristal engebeli zemin dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-kristal.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above (top-down), for the walkable floor of a purple-grey CRYSTAL cave: uneven cracked violet flagstones of different sizes, raised rocky bumps and little ridges, small clusters of tiny embedded amethyst crystal shards poking out of the ground, scattered pebbles and grit in the cracks, a couple of shallow dips.
+Style: richly hand-painted cute 2D cartoon children's game art, same palette and style as the attached reference, with strong
+painted relief: every bump, stone and ridge has a soft highlight on its top-left and a soft shadow on its bottom-right, so the
+ground looks clearly UNEVEN and three-dimensional, lots of variety and detail everywhere, but no single giant feature.
+No objects that block walking, no characters, no text, no border, no vignette, no overall lighting gradient.
+The left edge must continue seamlessly into the right edge and the top edge into the bottom edge. Medium brightness, readable
+but not too busy so small ghosts and treasure stay visible on top of it.
+```
+
+### MG25: buz engebeli zemin dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-buz.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above (top-down), for the walkable floor of a ICE cave: bumpy frozen ground of pale blue ice slabs and frosted rock, cracked ice plates with raised edges, small frozen lumps and snow drifts in the hollows, a few icy pebbles, frost crystals in the cracks.
+Style: richly hand-painted cute 2D cartoon children's game art, same palette and style as the attached reference, with strong
+painted relief: every bump, stone and ridge has a soft highlight on its top-left and a soft shadow on its bottom-right, so the
+ground looks clearly UNEVEN and three-dimensional, lots of variety and detail everywhere, but no single giant feature.
+No objects that block walking, no characters, no text, no border, no vignette, no overall lighting gradient.
+The left edge must continue seamlessly into the right edge and the top edge into the bottom edge. Medium brightness, readable
+but not too busy so small ghosts and treasure stay visible on top of it.
+```
+
+### MG26: lav engebeli zemin dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-lav.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above (top-down), for the walkable floor of a LAVA cave: rough dark basalt ground with cracked uneven slabs and raised bumps, thin glowing orange cracks between some stones, small cooled lava blobs and ash-grey pebbles, a few shallow scorched dips.
+Style: richly hand-painted cute 2D cartoon children's game art, same palette and style as the attached reference, with strong
+painted relief: every bump, stone and ridge has a soft highlight on its top-left and a soft shadow on its bottom-right, so the
+ground looks clearly UNEVEN and three-dimensional, lots of variety and detail everywhere, but no single giant feature.
+No objects that block walking, no characters, no text, no border, no vignette, no overall lighting gradient.
+The left edge must continue seamlessly into the right edge and the top edge into the bottom edge. Medium brightness, readable
+but not too busy so small ghosts and treasure stay visible on top of it.
+```
+
+### MG27: maden engebeli zemin dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-maden.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above (top-down), for the walkable floor of a old MINE tunnel: uneven packed brown earth and rubble, loose stones and gravel, cracked rocky lumps, a few half-buried wooden plank pieces and old rusty nails, small coal bits, cart-wheel ruts.
+Style: richly hand-painted cute 2D cartoon children's game art, same palette and style as the attached reference, with strong
+painted relief: every bump, stone and ridge has a soft highlight on its top-left and a soft shadow on its bottom-right, so the
+ground looks clearly UNEVEN and three-dimensional, lots of variety and detail everywhere, but no single giant feature.
+No objects that block walking, no characters, no text, no border, no vignette, no overall lighting gradient.
+The left edge must continue seamlessly into the right edge and the top edge into the bottom edge. Medium brightness, readable
+but not too busy so small ghosts and treasure stay visible on top of it.
+```
+
+### MG28: orman engebeli zemin dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-orman.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above (top-down), for the walkable floor of a FOREST root cave: uneven mossy earth floor with patches of green moss over bumpy stones, thick tree roots crawling across the ground, fallen leaves, small mushrooms flat against the ground, pebbles and damp soil hollows.
+Style: richly hand-painted cute 2D cartoon children's game art, same palette and style as the attached reference, with strong
+painted relief: every bump, stone and ridge has a soft highlight on its top-left and a soft shadow on its bottom-right, so the
+ground looks clearly UNEVEN and three-dimensional, lots of variety and detail everywhere, but no single giant feature.
+No objects that block walking, no characters, no text, no border, no vignette, no overall lighting gradient.
+The left edge must continue seamlessly into the right edge and the top edge into the bottom edge. Medium brightness, readable
+but not too busy so small ghosts and treasure stay visible on top of it.
+```

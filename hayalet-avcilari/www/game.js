@@ -6090,7 +6090,7 @@ function uzaktakiAtislar(dt, simdi) {
   for (const [uid, rp] of Object.entries(online.remotePlayers)) {
     if (!rp || rp.dead || typeof rp.x !== "number") { if (rp) rp.aimRaise = 0; continue; }
     const c = CHARACTERS[rp.charKey] || CHARACTERS.kinkin;
-    let hedef = null, en = c.baseRange * 1.25;
+    let hedef = null, en = rp.atisMz > 0 ? rp.atisMz + 20 : c.baseRange * 1.25; // MZA1: öbür oyuncunun gerçek erişimi (+20: konum gecikmesi payı)
     for (const g of game.ghosts) {
       const d = Math.hypot(g.x - rp.x, g.y - rp.y);
       if (d < en) { en = d; hedef = g; }
@@ -6109,7 +6109,7 @@ function uzaktakiAtislar(dt, simdi) {
     const ugun = GUNS[rp.gun]; // DNG5: elindeki envanter silahı (görünüş: hız, desen, mermi biçimi; hasar yok)
     // Ponko gücü ve silah hızı yereldeki gibi toplanır: 1 + (DENGE.gucAtis - 1) + (1 / delayMul - 1) (SLH4, DNG5)
     const uHiz = 1 + (gucAcik && rp.charKey === "ponko" ? DENGE.gucAtis - 1 : 0) + (ugun ? 1 / ugun.delayMul - 1 : 0);
-    const aralik = tepmeAtisAyari(rp.gun || "", Math.max(60, c.baseFireDelay / uHiz)).aralik; // TPM3: yereldeki gibi tepme döngüsünden hızlı değil
+    const aralik = tepmeAtisAyari(rp.gun || "", Math.max(60, (rp.atisAh > 0 ? rp.atisAh : c.baseFireDelay) / uHiz)).aralik; // MZA1: geliştirilmiş atış hızı // TPM3: yereldeki gibi tepme döngüsünden hızlı değil
     if (hedef && simdi - (rp.sonAtis || 0) >= aralik) {
       rp.sonAtis = simdi;
       rp.recoil = 1;

@@ -51,10 +51,13 @@ try {
     const sahipsiz = susKodla();
     return { bos, binik, sahipsiz };
   });
-  ok('takılı süsler kodlanır, kule yok', kod.bos === 'kalp|mor||', kod.bos);
-  ok('binik kule sırası ve açısı kodlanır', /^kalp\|mor\|0\|-1(5[0-9]|6[0-9])$/.test(kod.binik), kod.binik);
+  ok('takılı süsler kodlanır, kule yok', /^kalp\|mor\|\|\|\d+\|\d+$/.test(kod.bos), kod.bos);
+  ok('binik kule sırası ve açısı kodlanır', /^kalp\|mor\|0\|-1(5[0-9]|6[0-9])\|\d+\|\d+$/.test(kod.binik), kod.binik);
   ok('satın alınmamış süs gönderilmez', kod.sahipsiz.startsWith('||'), kod.sahipsiz);
 
+  // MZA1: öbür oyuncunun menzili ve atış aralığı ayrıştırılır (bozuk değer yok sayılır)
+  const mza = await p.evaluate(() => { const r = (sb) => { const rp = {}; susUzakGeldi(rp, sb); return [rp.atisMz, rp.atisAh]; }; return [r('|||'), r('||||525|210'), r('||||99999|-5')]; });
+  ok('MZA1: menzil ve atış aralığı okunur', JSON.stringify(mza) === '[[0,0],[525,210],[0,0]]', JSON.stringify(mza));
   // 2) Uzak kaydı ayrıştırma (bozuk değerler yok sayılır)
   const ayr = await p.evaluate(() => {
     const r = (sb) => { const rp = {}; susUzakGeldi(rp, sb); return [rp.susIz, rp.susHale, rp.kuleI, rp.kuleA]; };
@@ -103,7 +106,7 @@ try {
     rtdb.patch = eski; online.roomId = null; online.uid = null;
     return yazilan;
   });
-  ok('sb yalnız değişince bir kez yazılır', gon.length === 1 && gon[0] === 'kar|||', JSON.stringify(gon));
+  ok('sb yalnız değişince bir kez yazılır', gon.length === 1 && /^kar\|\|\|\|\d+\|\d+$/.test(gon[0]), JSON.stringify(gon));
   ok('kod Math.random kullanmaz', !/Math\.random/.test(fs.readFileSync(path.join(WWW, 'avci-sus.js'), 'utf8') + fs.readFileSync(path.join(WWW, 'kule.js'), 'utf8')));
 } catch (e) { ok('sınama tamamlandı', false, e.stack); } finally { await b.close(); sunucu.close(); }
 ok('sayfa hatası yok', !hatalar.length, hatalar.slice(0, 3).join(' | '));

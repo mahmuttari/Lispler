@@ -144,7 +144,7 @@ function petGuncelle(dt, now) {
         if (tanim.sersem) {
           if (online.mode === "client") {
             // İstemcinin köpeği sersemletti: host kendi peti gibi dondursun
-            if (typeof hedef._idx === "number") online.pendingEvents.push({ type: "stun", gi: hedef._idx, duration: tanim.sersem * 1000 });
+            if (typeof hedef._idx === "number") online.pendingEvents.push({ type: "stun", gi: hedef._idx, duration: Math.min(5000, Math.round(tanim.sersem * 1000)), by: online.uid }); // KRL1: kural "by" ister, yoksa olay reddedilirdi
           } else {
             hedef.frozenUntil = Math.max(hedef.frozenUntil || 0, performance.now() + tanim.sersem * 1000);
           }

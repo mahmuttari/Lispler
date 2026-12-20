@@ -211,6 +211,10 @@ Play API iş akışıyla yüklenir. `surum.gradle`, `surum-notu.txt` ve `diller/
   - **Cihaz ya da diğer kimlikler:** SDK'nın anonim müşteri kimliği; amaçlara uygulama işlevi eklenir.
 - Android'de Apple ile giriş düğmesi kapalıdır (`APPLE_SIGN_IN_ANDROID: false`; HESAP-3.6.0.md §5 bitince açılır). Google girişi açıktır.
 
+**3.7.4 (3007004), 20 Aralık 2026** (kullanıcı: "Hepsini hallet"): Markdown (.md) görüntüleyici, uçtan uca ekran
+(`EdgeToEdge.enable`), R8 kaynak ayıklama. Veri güvenliği değişmez (yeni veri toplanmıyor; Markdown dosyası cihazda işlenir).
+3.7.3 (3007003) Play Console'dan elle yüklenmişti; bu dosyadaki sürüm 3.7.2'den doğrudan 3.7.4'e geçer.
+
 ## App Store
 
 Bu klasör yalnız Google Play içindir. Master Office'in iOS sürümü yoktur; App Store Connect API'si yeni uygulama kaydı

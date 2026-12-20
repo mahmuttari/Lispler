@@ -1,1 +1,1 @@
-Yenilikler: İsteğe bağlı olarak Google hesabınızla tema, dil, okuma ve araç ayarlarınızı cihazlarınız arasında eşitleyebilirsiniz; belgeleriniz hiçbir sunucuya yüklenmez. Satın alma ve abonelik altyapısı iyileştirildi, satın almalar daha güvenilir doğrulanıyor. Hata düzeltmeleri.
+Yenilikler: Markdown (.md) dosyalarını açabilirsiniz; başlıklar, listeler, tablolar, kod blokları ve bağlantılar biçimli gösterilir, içindekiler, arama, yazdırma ve PDF'ye kaydetme çalışır. Android 15 ve sonrası için uçtan uca ekran iyileştirmesi. Hata düzeltmeleri.

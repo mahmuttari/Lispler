@@ -57,4 +57,4 @@ Your documents stay on your phone; the app never sends them anywhere. The intern
 
 ## Sürüm notu
 
-What's new: optionally sync your theme, language, reading and tool settings across your devices with your Google account; your documents are never uploaded. Improved purchase and subscription system: purchases are verified more reliably. Bug fixes.
+What's new: open Markdown (.md) files with headings, lists, tables, code blocks and links formatted; contents, search, print and save as PDF work. Edge-to-edge display improvements for Android 15 and later. Bug fixes.

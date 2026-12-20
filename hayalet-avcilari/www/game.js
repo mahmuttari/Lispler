@@ -4692,7 +4692,6 @@ async function odadanCik() {
   odaNabziniDurdur();
   const uid = online.uid;
   const players = (online.cachedRoom && online.cachedRoom.players) || {};
-  const tekBasina = Object.keys(players).every((u) => u === uid);
   const hostum = online.isHost;
   online.roomId = null;
   online.isHost = false;
@@ -4702,9 +4701,12 @@ async function odadanCik() {
   const db = fbDb();
   if (db) db.ref(`rooms/${roomId}/players/${uid}`).onDisconnect().cancel().catch(() => {});
   if (db) db.ref(`rooms/${roomId}/ayrilanlar/${uid}`).onDisconnect().cancel().catch(() => {}); // AYR1
-  if (oyunda && !(hostum && tekBasina)) { await rtdb.put(`rooms/${roomId}/ayrilanlar/${uid}`, ayrilmaKaydi()); sonOdaYaz(roomId); } // AYR1: oyundan çıkan sıralamada kalır, geri dönebilir
+  // KPN1 (20 Ara 2026, kullanıcı: "Oda kurduğu yerden ayrılınca oda hala yerinde kalıyor. Oda kapansın kurucu ayrıldığında"):
+  // kurucu kendisi ayrılınca oda öbür oyuncular varken de silinir; onlar "Oda kapandı" görür, kazançları kaydedilir (odaKapandi).
+  // Bağlantı kopması (onDisconnect) ve arka plana geçiş eskisi gibi kurucuyu devreder: kısa kopmada oyun bitmesin.
+  if (oyunda && !hostum) { await rtdb.put(`rooms/${roomId}/ayrilanlar/${uid}`, ayrilmaKaydi()); sonOdaYaz(roomId); } // AYR1: oyundan çıkan sıralamada kalır, geri dönebilir
   else sonOdaSil();
-  if (hostum && tekBasina) await rtdb.remove(`rooms/${roomId}`);
+  if (hostum) await rtdb.remove(`rooms/${roomId}`);
   else await rtdb.remove(`rooms/${roomId}/players/${uid}`);
   online.ayriliyor = false;
   durumumuYaz(); // arkadaşlara yeniden 🟢
@@ -9355,8 +9357,12 @@ function update(dt, now) {
       const speedMul = (power && power.type === "kinkin") ? DENGE.gucHiz : 1.0;
       // DNG2: geçici × kalıcı hız bileşiği karakterin taban hızının DENGE.hizTavan katını aşmaz
       const hizSinir = (CHARACTERS[game.player.charKey] || CHARACTERS.kinkin).baseSpeed * 60 * DENGE.hizTavan;
-      const yurumeHizi = Math.min(game.player.speed * speedMul * (typeof avciTakiCarpan === "function" ? avciTakiCarpan("hiz") : 1), hizSinir) // AZR4: Rüzgâr Tüyü
-        * (game.player._yatT ? atisYavaslama(performance.now() - game.player._yatT) : 1); // YAT1: atışta bir anlık yumuşak duraklama
+      const tabanYurume = Math.min(game.player.speed * speedMul * (typeof avciTakiCarpan === "function" ? avciTakiCarpan("hiz") : 1), hizSinir); // AZR4: Rüzgâr Tüyü
+      // YAT1: atışta bir anlık yumuşak duraklama. ISN1 (20 Ara 2026, kullanıcı: "Online oyunda ışınlanma var"): sunucu kipinde
+      // duraklama uygulanmaz; her atışta hız 16'lık adımlarla değişip AYAR olarak sunucuya gidiyor, sunucu hızı tahminden birkaç
+      // adım geç uyguladığı için düzeltmeler avcıyı ileri geri sıçratıyordu. Sunucuya hep taban hız gider.
+      const _agHareket = !!(_ag && typeof _ag.hareketEtkin === "function" && _ag.hareketEtkin());
+      const yurumeHizi = tabanYurume * (!_agHareket && game.player._yatT ? atisYavaslama(performance.now() - game.player._yatT) : 1);
       const nx = game.player.x + mx * yurumeHizi * dt;
       const ny = game.player.y + my * yurumeHizi * dt;
       const waterBlock = !game.player.waterImmune;

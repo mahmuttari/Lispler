@@ -5133,7 +5133,10 @@ async function durumuGonder() {
   const imza = JSON.stringify(p);
   if (imza !== _sonPickupImza) { govde.p = p; _sonPickupImza = imza; }
   if (game._alindi && game._alindi.length && !online._aldYok) govde.ald = game._alindi;
-  let oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
+  const durumYolu = `rooms/${online.roomId}/state`;
+  online.lastError = null;
+  let oldu = await rtdb.patch(durumYolu, govde);
+  const izinReddi = !oldu && /permission/i.test(online.lastError || "");
   // DRE1 (kullanıcı, 19 Ara 2026: "Online oynuyoruz. Dere çıkmıyor"): aşağıdaki "kural bu alanı bilmiyor" yedekleri yalnız gerçek kural
   // reddinde (hâlâ kurucuyken) denenir. Kurucu el değiştirirken eski kurucunun yazımı da reddedilir; eskiden bu,
   // yolculuk alanlarını (_yjYok) kalıcı kapatıyor, sonraki bölüm nehirsiz eski arenada açılıyordu.
@@ -5141,6 +5144,16 @@ async function durumuGonder() {
   if (!oldu && kurucuDegil) {
     if (govde.p && _sonPickupImza === imza) _sonPickupImza = "";
     return;
+  }
+  // DRE2 (kullanıcı, 20 Ara 2026: "Dere kayboluyor", "sayfa yenilenmezse hayaletler çıkmıyor"): yazım kural reddi dışında bir nedenle
+  // düştüyse (gövdede NaN / undefined, bağlantı) "kural bu alanı bilmiyor" yedekleri denenmez. Eskiden her başarısız yazım sandık
+  // (_sdYok), yolculuk (_yjYok) ve ald alanlarını bu odada kalıcı kapatıyordu: yolculukAcik() kurucuda false oluyor, dere ve köprüler
+  // kayboluyor, kurucu ile konuk ayrı harita kuruyor, oda sayfa yenilenene dek bozuk kalıyordu. Geçersiz sayı varsa temizlenmiş gövde denenir.
+  if (!oldu && !izinReddi) {
+    let temiz = null;
+    try { temiz = JSON.parse(JSON.stringify(govde)); } catch (_) { temiz = null; }
+    if (temiz) oldu = await rtdb.patch(durumYolu, temiz);
+    if (!oldu) { if (govde.p && _sonPickupImza === imza) _sonPickupImza = ""; return; }
   }
   if (!oldu && !online._elYok && g.some((o) => "el" in o)) {
     // BEC1: kurallar elit alanlarını (el, ef, ex, ey) henüz bilmiyor: alansız dene; tutarsa bu odada elit yok (elitler sıradan hayalete döner)
@@ -5161,29 +5174,24 @@ async function durumuGonder() {
       oldu = true;
     }
   }
-  if (!oldu && "sd" in govde && govde.sd > 63 && !online._sdNadirYok) {
-    // AZR1c: kural sd'yi 63'te sınırlıyorsa nadir sandık biti (64) olmadan yeniden dene; bu odada bit 6 bir daha gönderilmez
-    online._sdNadirYok = true;
-    govde.sd &= 63;
-    oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
-  }
-  if (!oldu && "sd" in govde) {
-    // SND2: kural sd alanını henüz bilmiyor: sd'siz yeniden dene, bu odada bir daha gönderme (yolculuk alanları kalır)
-    online._sdYok = true;
-    delete govde.sd;
-    oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
-  }
-  if (!oldu && "kp" in govde && !online._yjYok) {
-    // Kural yolculuk alanlarını bilmiyor: alansız yeniden dene; sonraki bölümde eski haritaya dön
-    online._yjYok = true;
-    delete govde.kp; delete govde.bz; delete govde.ab; delete govde.aw;
-    oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
-  }
-  if (!oldu && govde.ald) {
-    // Kural "ald" alanını henüz bilmiyor: alansız yeniden dene, bir daha gönderme (eski davranış)
-    online._aldYok = true;
-    delete govde.ald;
-    oldu = await rtdb.patch(`rooms/${online.roomId}/state`, govde);
+  if (!oldu) {
+    // Kural yedekleri (AZR1c: sd'de nadir sandık biti; SND2: sd; yolculuk alanları kp/bz/ab/aw; ald). Alanlar sırayla, birikerek çıkarılır.
+    // DRE2: bayrak ancak indirgenmiş gövde GEÇERSE ve hemen ardından tam gövde yine reddedilirse açılır. Eskiden bayraklar denemeden
+    // önce açılıyordu: geçici bir ret (kurucu devri yarışı, oturum yenilenmesi) odada yolculuğu kalıcı kapatıyordu.
+    const dene = { ...govde }, adimlar = [];
+    if ("sd" in dene && dene.sd > 63 && !online._sdNadirYok) adimlar.push(["_sdNadirYok", () => { dene.sd &= 63; }]);
+    if ("sd" in dene) adimlar.push(["_sdYok", () => { delete dene.sd; }]);
+    if ("kp" in dene && !online._yjYok) adimlar.push(["_yjYok", () => { delete dene.kp; delete dene.bz; delete dene.ab; delete dene.aw; }]);
+    if (dene.ald) adimlar.push(["_aldYok", () => { delete dene.ald; }]);
+    const acilan = [];
+    for (const [bayrak, uygula] of adimlar) {
+      uygula(); acilan.push(bayrak);
+      if (await rtdb.patch(durumYolu, dene)) {
+        if (!(await rtdb.patch(durumYolu, govde))) for (const b of acilan) online[b] = true;
+        oldu = true;
+        break;
+      }
+    }
   }
   if (!oldu && govde.p && _sonPickupImza === imza) _sonPickupImza = "";
 }
@@ -6537,6 +6545,12 @@ function girisDiziCiz() {
   }
   cv.dataset.cizilen = String(say);
   if (say > 0) cv.style.opacity = "1";
+  if (/[?&]tani=giris/.test(location.search) && U.tani) { // TNI1: çözünürlük tanısı ekrana yazılır (kullanıcı ekran görüntüsü yollar)
+    const satir = [`dpr ${window.devicePixelRatio} tuval ${w}x${h} css ${cv.clientWidth}x${cv.clientHeight}`];
+    yer.forEach((o, i) => { const x = U.tani("onizleme-giris-" + o.k); if (i === 0) satir.push(`gpu ${x.gpu} tampon ${x.tampon} aa ${x.aa} hafif ${x.hafif} poz ${x.poz}`); satir.push(`${o.k}: boy ${x.boy} n ${x.n} olcek ${x.olcek}`); });
+    c.save(); c.font = `${Math.round(13 * dpr)}px sans-serif`; c.fillStyle = "rgba(0,0,0,0.75)"; const y0 = Math.round(h * 0.28); c.fillRect(0, y0, w, satir.length * 17 * dpr + 8 * dpr);
+    c.fillStyle = "#fff"; satir.forEach((s, i) => c.fillText(s, 6 * dpr, y0 + (i + 1) * 17 * dpr)); c.restore();
+  }
   return say;
 }
 function girisDiziDongu() {

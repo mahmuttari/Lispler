@@ -2462,4 +2462,6 @@ I18N.es = {
   "🧩 Bulmacayı çözdün! +{n} 💰": "🧩 ¡Rompecabezas resuelto! +{n} 💰",
   "🧩 Bulmacalar": "🧩 Rompecabezas",
   "🧩 Bulmacaları çöz": "🧩 Resolver rompecabezas",
+  "Tangram": "Tangram",
+  "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "Arrastra las piezas para llenar la sombra. Toca una pieza para girarla.",
 };

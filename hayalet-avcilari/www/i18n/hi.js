@@ -2462,4 +2462,6 @@ I18N.hi = {
   "🧩 Bulmacayı çözdün! +{n} 💰": "🧩 पहेली हल! +{n} 💰",
   "🧩 Bulmacalar": "🧩 पहेलियाँ",
   "🧩 Bulmacaları çöz": "🧩 पहेलियाँ हल करो",
+  "Tangram": "टैनग्राम",
+  "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "टुकड़ों को खींचकर परछाई भरो। घुमाने के लिए टुकड़े को छुओ।",
 };

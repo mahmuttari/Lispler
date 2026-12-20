@@ -2462,4 +2462,6 @@ I18N.ar = {
   "🧩 Bulmacayı çözdün! +{n} 💰": "🧩 حللت اللغز! +{n} 💰",
   "🧩 Bulmacalar": "🧩 الألغاز",
   "🧩 Bulmacaları çöz": "🧩 حل الألغاز",
+  "Tangram": "تانغرام",
+  "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "اسحب القطع لملء الظل. المس القطعة لتدويرها.",
 };

@@ -10,14 +10,14 @@
 const BUL = {
   KALP: 3, HATA: 3, SAAT: [1, 2, 3, 4], AZAMI: 12, SANS: 15, // SANS: binde, yakalanan her hayalet için (oyun başına en çok 1)
   ODUL: { kolay: 150, orta: 300, zor: 500 },
-  TURLER: ["yapboz", "kaydir", "desen", "golge"],
+  TURLER: ["yapboz", "kaydir", "desen", "golge", "tangram"],
   RESIM: ["hikaye-acilis", "hikaye-bolum-1", "hikaye-bolum-2", "hikaye-bolum-3", "hikaye-bolum-4", "hikaye-bolum-5",
     "hikaye-bolum-6", "hikaye-bolum-7", "hikaye-bolum-8", "hikaye-bolum-9", "hikaye-bolum-10"],
   BOSS: ["TR", "US", "JP", "FR", "GB", "IT", "ES", "DE", "EG", "IN", "MX", "BR", "RU", "KR", "CN", "SA", "MA", "PE", "TH", "KE"],
   SIMGE: ["👻", "🎃", "⭐", "🍬", "🦇", "💎", "🔥", "❄️", "🍀", "🌙"],
 };
-const BUL_AD = () => ({ yapboz: t("Yapboz"), kaydir: t("Kaydırmalı"), desen: t("Desen"), golge: t("Gölge") });
-const BUL_IKON = { yapboz: "🧩", kaydir: "🔢", desen: "🔮", golge: "👤" };
+const BUL_AD = () => ({ yapboz: t("Yapboz"), kaydir: t("Kaydırmalı"), desen: t("Desen"), golge: t("Gölge"), tangram: t("Tangram") });
+const BUL_IKON = { yapboz: "🧩", kaydir: "🔢", desen: "🔮", golge: "👤", tangram: "🔷" };
 const BUL_ZOR_AD = () => ({ kolay: t("Kolay"), orta: t("Orta"), zor: t("Zor") });
 
 function bulSimdi() { return Date.now() + (window.__bulZamanKaydir || 0); }
@@ -159,7 +159,7 @@ function bulBasla(i) {
   if (!b || k.kalp <= 0) { bulListeCiz(); return; }
   const r = bulRng(b.tohum);
   _bulAktif = { b, r, zamanlayici: null };
-  const kur = { yapboz: bulYapbozKur, kaydir: bulKaydirKur, desen: bulDesenKur, golge: bulGolgeKur }[b.tur];
+  const kur = { yapboz: bulYapbozKur, kaydir: bulKaydirKur, desen: bulDesenKur, golge: bulGolgeKur, tangram: bulTangramKur }[b.tur];
   kur(_bulAktif);
   bulOyunCiz();
 }
@@ -328,6 +328,106 @@ function bulGolgeKur(a) {
         a.ciz(alan);
       } else { d.disabled = true; bulHata(d); }
     });
+  };
+}
+
+// --- Tangram: hedef gölge şekli verilen parçalarla doldurulur. Parçayı sürükle; dokununca 90° döner (paralelkenar dört dönüşten
+// sonra ters çevrilir). Konum 1 birimlik ızgaraya oturur. Parça dokuları ChatGPT görseli (tangram-0..7.webp), şekil yalnız maske.
+// Çözüm 4×4 karede; hedef çözümün bir alt kümesi (kolay 2-3, orta 4, zor 6-7 parça), 90° döndürülmüş ya da aynalanmış. Süre bitince hata.
+const TANGRAM = {
+  T1: [[0, 0], [4, 0], [2, 2]], T2: [[0, 0], [2, 2], [0, 4]], T3: [[4, 2], [4, 4], [2, 4]], T4: [[3, 1], [4, 0], [4, 2]],
+  T5: [[2, 2], [3, 3], [1, 3]], KR: [[2, 2], [3, 1], [4, 2], [3, 3]], PR: [[0, 4], [1, 3], [3, 3], [2, 4]],
+  KUME: {
+    kolay: [["T1", "T2"], ["T1", "T4", "KR"], ["T3", "PR", "T5"]],
+    orta: [["T1", "T4", "KR", "T3"], ["T2", "T5", "PR", "T3"], ["T1", "T2", "T5", "KR"]],
+    zor: [["T1", "T2", "T3", "T4", "T5", "KR", "PR"], ["T1", "T2", "T4", "T5", "KR", "PR"], ["T1", "T2", "T3", "T5", "KR", "PR"]],
+  },
+  EN: 8, BOY: 10, // sahne birimleri; hedef üstte (2,1)'den başlayan 4×4 alanda, parçalar altta
+};
+const TG_ADLAR = ["T1", "T2", "T3", "T4", "T5", "KR", "PR"];
+function tgDonustur(nk, rot, ayna) { // 4×4 karede döndür (90°·rot); ayna ise önce x'i çevir
+  return nk.map(([x, y]) => { if (ayna) x = 4 - x; for (let i = 0; i < rot; i++) [x, y] = [4 - y, x]; return [x, y]; });
+}
+function tgNormal(nk) { const mx = Math.min(...nk.map((p) => p[0])), my = Math.min(...nk.map((p) => p[1])); return nk.map(([x, y]) => [x - mx, y - my]); }
+function tgIcinde(px, py, nk) {
+  let ic = false;
+  for (let i = 0, j = nk.length - 1; i < nk.length; j = i++) {
+    const [xi, yi] = nk[i], [xj, yj] = nk[j];
+    if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) ic = !ic;
+  }
+  return ic;
+}
+function bulTangramKur(a) {
+  const kumeler = TANGRAM.KUME[a.b.zor];
+  const kume = kumeler[Math.floor(a.r() * kumeler.length)];
+  const rot = Math.floor(a.r() * 4), ayna = a.r() < 0.5;
+  a.hedef = kume.map((ad) => tgDonustur(TANGRAM[ad], rot, ayna).map(([x, y]) => [x + 2, y + 1]));
+  a.cozum = kume.map((ad, i) => { const nk = a.hedef[i]; return { ad, rot, ayna, x: Math.min(...nk.map((q) => q[0])), y: Math.min(...nk.map((q) => q[1])) }; });
+  let x = 0, y = 6, satirBoy = 0;
+  a.parca = bulKarisik(kume, a.r).map((ad) => {
+    const p = { ad, doku: TG_ADLAR.indexOf(ad), rot: Math.floor(a.r() * 4), ayna: false, x: 0, y: 0 };
+    const nk = tgNormal(tgDonustur(TANGRAM[ad], p.rot, false));
+    const w = Math.max(...nk.map((q) => q[0])), h = Math.max(...nk.map((q) => q[1]));
+    if (x + w > TANGRAM.EN) { x = 0; y += satirBoy; satirBoy = 0; }
+    p.x = x; p.y = Math.min(y, TANGRAM.BOY - h); x += w; satirBoy = Math.max(satirBoy, h);
+    return p;
+  });
+  a.sure = { kolay: 180, orta: 300, zor: 420 }[a.b.zor]; a.kalan = a.sure;
+  a.zamanlayici = setInterval(() => {
+    if (_bulAktif !== a) { clearInterval(a.zamanlayici); return; }
+    a.kalan--;
+    const s = document.getElementById("bul-sure");
+    if (s) s.textContent = `⏱ ${bulSureYaz(a.kalan * 1000)}`;
+    if (a.kalan <= 0) { a.kalan = a.sure; if (!bulHata(document.getElementById("bul-alan"))) showToast(t("⏱ Süre bitti! Bir hata sayıldı.")); }
+  }, 1000);
+  a.kose = (p) => tgNormal(tgDonustur(TANGRAM[p.ad], p.rot, p.ayna)).map(([x, y]) => [x + p.x, y + p.y]);
+  a.kontrol = () => { // hedefin her örnek noktası tam bir parçayla, hedef dışı hiçbir nokta örtülü değil
+    const tum = a.parca.map(a.kose);
+    if (!tum.every((k) => k.every(([x, y]) => x >= 2 && x <= 6 && y >= 1 && y <= 5))) return false;
+    for (let gx = 2; gx < 6; gx += 0.25) for (let gy = 1; gy < 5; gy += 0.25) {
+      const px = gx + 0.1, py = gy + 0.17;
+      const hedefte = a.hedef.some((h) => tgIcinde(px, py, h));
+      const say = tum.filter((k) => tgIcinde(px, py, k)).length;
+      if (hedefte ? say !== 1 : say !== 0) return false;
+    }
+    return true;
+  };
+  a.ciz = (alan) => {
+    const W = Math.min(alan.clientWidth || 340, 440), u = W / TANGRAM.EN;
+    const kutu = (nk) => { const w = Math.max(...nk.map((q) => q[0])) || 1, h = Math.max(...nk.map((q) => q[1])) || 1; return { w, h, yol: `polygon(${nk.map(([x, y]) => `${(x / w) * 100}% ${(y / h) * 100}%`).join(",")})` }; };
+    let h = `<p class="bul-sure" id="bul-sure">⏱ ${bulSureYaz(a.kalan * 1000)}</p><div class="bul-tg" style="width:${W}px;height:${u * TANGRAM.BOY}px">`;
+    // hedef tek gölge: bütün parçalar tek path() içinde birleşir (iç çizgiler görünmez, çözüm ele verilmez)
+    const yol = a.hedef.map((hk) => "M" + hk.map(([x, y]) => `${((x - 2) * u).toFixed(1)} ${((y - 1) * u).toFixed(1)}`).join(" L") + " Z").join(" ");
+    h += `<div class="bul-tg-hedef" style="left:${2 * u}px;top:${u}px;width:${4 * u}px;height:${4 * u}px;clip-path:path('${yol}')"></div>`;
+    a.parca.forEach((p, i) => {
+      const k = kutu(tgNormal(tgDonustur(TANGRAM[p.ad], p.rot, p.ayna)));
+      h += `<div class="bul-tg-parca" data-tp="${i}" style="left:${p.x * u}px;top:${p.y * u}px;width:${k.w * u}px;height:${k.h * u}px;clip-path:${k.yol};background-image:url(gorsel/tangram-${p.doku}.webp)"></div>`;
+    });
+    alan.innerHTML = h + `</div><p class="bul-ipucu">${escapeHtml(t("Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun."))}</p>`;
+    let ust = 10;
+    alan.querySelectorAll("[data-tp]").forEach((d) => {
+      const p = a.parca[+d.dataset.tp];
+      d.onpointerdown = (e) => {
+        e.preventDefault(); try { d.setPointerCapture(e.pointerId); } catch (_) {}
+        d.style.zIndex = String(++ust);
+        const bx = e.clientX, by = e.clientY, l0 = p.x * u, t0 = p.y * u; let oynadi = false;
+        d.onpointermove = (m) => { const dx = m.clientX - bx, dy = m.clientY - by; if (Math.hypot(dx, dy) > 6) oynadi = true; if (oynadi) { d.style.left = (l0 + dx) + "px"; d.style.top = (t0 + dy) + "px"; } };
+        d.onpointerup = (m) => {
+          d.onpointermove = d.onpointerup = null;
+          if (!oynadi) { p.rot = (p.rot + 1) % 4; if (p.rot === 0 && p.ad === "PR") p.ayna = !p.ayna; }
+          else { p.x = Math.round((l0 + m.clientX - bx) / u); p.y = Math.round((t0 + m.clientY - by) / u); }
+          a.yerlestir(p);
+        };
+      };
+    });
+  };
+  a.yerlestir = (p) => { // ızgaraya sınırla, çözüldü mü bak, yeniden çiz
+    const nk = tgNormal(tgDonustur(TANGRAM[p.ad], p.rot, p.ayna));
+    p.x = Math.max(0, Math.min(TANGRAM.EN - Math.max(...nk.map((q) => q[0])), p.x));
+    p.y = Math.max(0, Math.min(TANGRAM.BOY - Math.max(...nk.map((q) => q[1])), p.y));
+    if (a.kontrol()) { bulCozuldu(); return; }
+    const alan = document.getElementById("bul-alan");
+    if (alan) a.ciz(alan);
   };
 }
 

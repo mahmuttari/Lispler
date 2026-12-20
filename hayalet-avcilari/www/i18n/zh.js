@@ -2462,4 +2462,6 @@ I18N.zh = {
   "🧩 Bulmacayı çözdün! +{n} 💰": "🧩 谜题解开了！+{n} 💰",
   "🧩 Bulmacalar": "🧩 谜题",
   "🧩 Bulmacaları çöz": "🧩 去解谜",
+  "Tangram": "七巧板",
+  "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "拖动拼块填满影子。点一下拼块可旋转。",
 };

@@ -2462,4 +2462,6 @@ I18N.en = {
   "🧩 Bulmacayı çözdün! +{n} 💰": "🧩 Puzzle solved! +{n} 💰",
   "🧩 Bulmacalar": "🧩 Puzzles",
   "🧩 Bulmacaları çöz": "🧩 Solve puzzles",
+  "Tangram": "Tangram",
+  "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "Drag the pieces to fill the shadow. Tap a piece to rotate it.",
 };

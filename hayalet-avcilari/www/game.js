@@ -7389,6 +7389,7 @@ function _refreshShopIc() {
       if (save[oz.key]) akiPariltiEkle(item);
       content.appendChild(item);
     });
+    if (typeof botTamirSatiri === "function" && (save.bot1 || save.extraBot)) content.appendChild(botTamirSatiri()); // BDY1
     if (typeof tavaMagazaSatiri === "function") content.appendChild(tavaMagazaSatiri()); // TAV1
   } else if (currentShopTab === "ammo") {
     const activeChar = save.selectedChar;
@@ -9631,6 +9632,7 @@ function update(dt, now) {
         damagePlayer();
       }
     }
+    if ((game.bot || game.bot2) && typeof botTemasHasar === "function") botTemasHasar(g); // BDY1: hayalet bota da çarpar
 
     if (!g.isBoss && !g.canShoot && typeof atisHayalet === "function") atisHayalet(g, hedef, now); // ATS1: dinamit bırakan hayalet
     // Ateş edebilen hayaletler / boss: kovaladığı hedefe
@@ -9691,6 +9693,7 @@ function update(dt, now) {
       game.enemyProjectiles.splice(i, 1);
       continue;
     }
+    if ((game.bot || game.bot2) && typeof botMermiHasar === "function" && botMermiHasar(p)) { game.enemyProjectiles.splice(i, 1); continue; } // BDY1
     // Oyuncuya isabet
     if (!ghostMode && !playerInvisible && game.player.invuln <= 0) {
       const d = Math.hypot(p.x - game.player.x, p.y - game.player.y);
@@ -11499,6 +11502,7 @@ function spawnBot() {
   if (!botGerekli()) return;
   game.bot = botYeni(freeSpot(game.player.x + 60, game.player.y + 10, 18, botEngel));
   if (save.extraBot && save.bot1) game.bot2 = botYeni(freeSpot(game.player.x - 60, game.player.y + 10, 18, botEngel));
+  if (typeof botBaslangicDenetle === "function") botBaslangicDenetle(); // BDY1: bozuk bot oyuna gelmez
 }
 
 // K3: yeni bot nesnesi (spawnBot ve efsaneHemenUygula ortak)
@@ -11599,6 +11603,7 @@ function botAyrisma(b, P) {
 function updateBot(dt, now, b = game.bot) {
   if (!b || online.mode) return;
   if (b.hitFlash > 0) b.hitFlash -= dt;
+  if (typeof botBozukGuncelle === "function" && botBozukGuncelle(b, dt)) return; // BDY1: bozuk bot durur, ateş etmez
   b.shootRecoil = Math.max(0, b.shootRecoil - dt * 6);
   const P = game.player;
   const dp = Math.hypot(P.x - b.x, P.y - b.y) || 1;
@@ -11639,7 +11644,8 @@ function updateBot(dt, now, b = game.bot) {
   b.yhKip = kip;
   const gX = kip === 0 ? b.yhX - b.x : dx, gY = kip === 0 ? b.yhY - b.y : dy, gd = Math.hypot(gX, gY) || 1;
   if (gd > durMesafe) {
-    const hizMax = P.speed * (kanat ? (gd > 140 ? 1.35 : gd > 60 ? 1.2 : gd > 30 ? 1.0 : 0.9) : 0.95); // uzaksa yetişir, yakında sakin
+    const hizMax = P.speed * (kanat ? (gd > 140 ? 1.35 : gd > 60 ? 1.2 : gd > 30 ? 1.0 : 0.9) : 0.95) // uzaksa yetişir, yakında sakin
+      * (typeof botHizCarpan === "function" ? botHizCarpan(b) : 1); // BDY1: hasarlı bot yavaşlar
     const yav = kip === 0 ? Math.min(1, 0.15 + (gd - durMesafe) / 60) : 1;
     istX = (gX / gd) * hizMax * yav; istY = (gY / gd) * hizMax * yav;
   }
@@ -11782,6 +11788,7 @@ function botEtiketi(ctx, b) {
       ctx.fillStyle = "#10b981"; ctx.fillRect(b.x - w / 2, b.y - 40, w * oran, 4);
     }
   }
+  if (typeof botDayanimCiz === "function") botDayanimCiz(ctx, b); // BDY1
   if (game.player && game.player.botTargetUntil > performance.now()) {
     ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(b.x, b.y - 8, 34, 0, Math.PI * 2); ctx.stroke();

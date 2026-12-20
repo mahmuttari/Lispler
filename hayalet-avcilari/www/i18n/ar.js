@@ -2430,4 +2430,13 @@ I18N.ar = {
   "En yüksek mertebe!": "أعلى رتبة!",
   "{ikon} {ad} · Geçilen bölüm: {n} · Sonraki {ikon2} {ad2}: {k} bölüm daha": "{ikon} {ad} · المراحل المجتازة: {n} · التالية {ikon2} {ad2}: {k} أخرى",
   "{ikon} {ad} · Geçilen bölüm: {n} · En yüksek mertebe!": "{ikon} {ad} · المراحل المجتازة: {n} · أعلى رتبة!",
+  "🔧 Bot bozuldu! Mağazadan tamir edebilirsin.": "🔧 تعطّل الروبوت! يمكنك إصلاحه في المتجر.",
+  "⚠️ Bot çok hasarlı, yavaşladı!": "⚠️ الروبوت متضرر كثيرًا وأصبح أبطأ!",
+  "🔧 Bozuk": "🔧 معطّل",
+  "🔧 Botun bozuk. Mağazada tamir edebilirsin.": "🔧 روبوتك معطّل. يمكنك إصلاحه في المتجر.",
+  "{ad} tamiri": "إصلاح {ad}",
+  "Bozuk: tamir edilmeden oyuna gelmez.": "معطّل: لن يشارك في اللعب قبل إصلاحه.",
+  "Dayanıklılık: %{d}. Hasar aldıkça yavaşlar.": "المتانة: {d}%. يبطؤ كلما تضرر.",
+  "✓ Sağlam": "✓ سليم",
+  "🔧 Bot tamir edildi!": "🔧 تم إصلاح الروبوت!",
 };

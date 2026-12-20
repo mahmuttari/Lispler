@@ -2430,4 +2430,13 @@ I18N.es = {
   "En yüksek mertebe!": "¡Rango máximo!",
   "{ikon} {ad} · Geçilen bölüm: {n} · Sonraki {ikon2} {ad2}: {k} bölüm daha": "{ikon} {ad} · Niveles superados: {n} · Siguiente {ikon2} {ad2}: {k} más",
   "{ikon} {ad} · Geçilen bölüm: {n} · En yüksek mertebe!": "{ikon} {ad} · Niveles superados: {n} · ¡Rango máximo!",
+  "🔧 Bot bozuldu! Mağazadan tamir edebilirsin.": "🔧 ¡El bot se averió! Puedes repararlo en la tienda.",
+  "⚠️ Bot çok hasarlı, yavaşladı!": "⚠️ ¡El bot está muy dañado y va más lento!",
+  "🔧 Bozuk": "🔧 Averiado",
+  "🔧 Botun bozuk. Mağazada tamir edebilirsin.": "🔧 Tu bot está averiado. Puedes repararlo en la tienda.",
+  "{ad} tamiri": "Reparar {ad}",
+  "Bozuk: tamir edilmeden oyuna gelmez.": "Averiado: no jugará hasta que lo repares.",
+  "Dayanıklılık: %{d}. Hasar aldıkça yavaşlar.": "Resistencia: {d}%. Se vuelve más lento con el daño.",
+  "✓ Sağlam": "✓ Intacto",
+  "🔧 Bot tamir edildi!": "🔧 ¡Bot reparado!",
 };

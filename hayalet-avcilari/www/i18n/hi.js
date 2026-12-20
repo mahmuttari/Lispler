@@ -2430,4 +2430,13 @@ I18N.hi = {
   "En yüksek mertebe!": "सबसे ऊँचा पद!",
   "{ikon} {ad} · Geçilen bölüm: {n} · Sonraki {ikon2} {ad2}: {k} bölüm daha": "{ikon} {ad} · पार स्तर: {n} · अगला {ikon2} {ad2}: {k} और",
   "{ikon} {ad} · Geçilen bölüm: {n} · En yüksek mertebe!": "{ikon} {ad} · पार स्तर: {n} · सबसे ऊँचा पद!",
+  "🔧 Bot bozuldu! Mağazadan tamir edebilirsin.": "🔧 बॉट खराब हो गया! दुकान में मरम्मत करो।",
+  "⚠️ Bot çok hasarlı, yavaşladı!": "⚠️ बॉट बहुत क्षतिग्रस्त है, धीमा हो गया!",
+  "🔧 Bozuk": "🔧 खराब",
+  "🔧 Botun bozuk. Mağazada tamir edebilirsin.": "🔧 तुम्हारा बॉट खराब है। दुकान में मरम्मत करो।",
+  "{ad} tamiri": "{ad} मरम्मत",
+  "Bozuk: tamir edilmeden oyuna gelmez.": "खराब: मरम्मत के बिना खेल में नहीं आएगा।",
+  "Dayanıklılık: %{d}. Hasar aldıkça yavaşlar.": "टिकाऊपन: {d}%। चोट लगने पर धीमा होता है।",
+  "✓ Sağlam": "✓ ठीक",
+  "🔧 Bot tamir edildi!": "🔧 बॉट ठीक हो गया!",
 };

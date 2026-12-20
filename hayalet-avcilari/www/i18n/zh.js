@@ -2430,4 +2430,13 @@ I18N.zh = {
   "En yüksek mertebe!": "最高称号！",
   "{ikon} {ad} · Geçilen bölüm: {n} · Sonraki {ikon2} {ad2}: {k} bölüm daha": "{ikon} {ad} · 已通关：{n} · 下一个 {ikon2} {ad2}：还需 {k} 关",
   "{ikon} {ad} · Geçilen bölüm: {n} · En yüksek mertebe!": "{ikon} {ad} · 已通关：{n} · 最高称号！",
+  "🔧 Bot bozuldu! Mağazadan tamir edebilirsin.": "🔧 机器人坏了！可以在商店修理。",
+  "⚠️ Bot çok hasarlı, yavaşladı!": "⚠️ 机器人严重受损，变慢了！",
+  "🔧 Bozuk": "🔧 已损坏",
+  "🔧 Botun bozuk. Mağazada tamir edebilirsin.": "🔧 你的机器人坏了。可以在商店修理。",
+  "{ad} tamiri": "{ad} 维修",
+  "Bozuk: tamir edilmeden oyuna gelmez.": "已损坏：修好之前不会参战。",
+  "Dayanıklılık: %{d}. Hasar aldıkça yavaşlar.": "耐久度：{d}%。受伤越多越慢。",
+  "✓ Sağlam": "✓ 完好",
+  "🔧 Bot tamir edildi!": "🔧 机器人修好了！",
 };

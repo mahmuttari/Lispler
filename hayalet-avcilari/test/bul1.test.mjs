@@ -91,6 +91,32 @@ sina('d) kaydırmalı, desen, gölge çözülür', () => { assert.equal(s.kaydir
 sina('e) 3 hata 1 hak götürür', () => assert.equal(s.kalpSonra, 2));
 sina('f) haklar bitince bulmaca kapanır, listede kalır, düğme kapalı', () => { assert.equal(s.kalpBitti, 0); assert.ok(s.aktifKapandi); assert.ok(s.dugmeKapali); assert.equal(s.listeKaldi, 1); });
 sina('g) ilk yeni hak 1 saat, sonraki 2 saat sonra', () => { assert.equal(s.kalan1, 60); assert.equal(s.kalpGeldi, 1); assert.equal(s.kademe, 1); assert.equal(s.kalan2, 120); });
+const tg = await p.evaluate(async () => {
+  const o = { cozuldu: [], yanlis: [] };
+  try {
+    save.bulmaca = null; save.para = 0;
+    for (const z of ['kolay', 'orta', 'zor']) for (let k = 0; k < 4; k++) {
+      bulmacaEkle(null, 'tangram', z); bulmacaAc(); bulBasla(bulKayit().liste.length - 1);
+      const a = _bulAktif;
+      o.yanlis.push(a.kontrol());
+      // dokunma döndürür
+      const d = document.querySelector('[data-tp="0"]'), r = d.getBoundingClientRect(), r0 = a.parca[0].rot;
+      d.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 2, clientY: r.top + 2, pointerId: 1 }));
+      d.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: r.left + 2, clientY: r.top + 2, pointerId: 1 }));
+      o.dondu = (o.dondu || 0) + (a.parca[0].rot !== r0 || a.parca[0].ayna ? 1 : 0);
+      for (const p of a.parca) { const c = a.cozum.find((x) => x.ad === p.ad); Object.assign(p, { rot: c.rot, ayna: c.ayna, x: c.x, y: c.y }); }
+      a.yerlestir(a.parca[0]);
+      o.cozuldu.push(_bulAktif === null);
+    }
+    o.para = save.para; bulmacaKapat();
+  } catch (e) { o.hata = String(e && e.stack || e); }
+  return o;
+});
+console.log(JSON.stringify(tg));
+sina('h2) tangram: karışık hâl çözüm sayılmaz, dokununca döner, doğru yerleşim çözülür (3 zorluk × 4)', () => {
+  assert.equal(tg.hata, undefined, tg.hata); assert.ok(tg.yanlis.every((x) => x === false)); assert.equal(tg.dondu, 12);
+  assert.ok(tg.cozuldu.every(Boolean), JSON.stringify(tg.cozuldu)); assert.equal(tg.para, 4 * 150 + 4 * 300 + 4 * 500);
+});
 sina('h) sayfa hatası yok', () => assert.equal(hatalar.length, 0, hatalar.slice(0, 2).join(' | ')));
 await b.close(); sunucu.close();
 for (const x of sonuclar) console.log(x);

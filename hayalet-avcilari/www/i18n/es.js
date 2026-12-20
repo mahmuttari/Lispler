@@ -2470,4 +2470,6 @@ I18N.es = {
   "🕳️ Mağara temizlendi!": "🕳️ ¡Cueva limpia!",
   "Mağaraya giriliyor…": "Entrando en la cueva…",
   "Dışarı çıkılıyor…": "Saliendo…",
+  "Tangram": "Tangram",
+  "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "Arrastra las piezas para llenar la sombra. Toca una pieza para girarla.",
 };

@@ -2470,4 +2470,6 @@ I18N.hi = {
   "🕳️ Mağara temizlendi!": "🕳️ गुफा साफ़!",
   "Mağaraya giriliyor…": "गुफा में जा रहे हैं…",
   "Dışarı çıkılıyor…": "बाहर निकल रहे हैं…",
+  "Tangram": "टैनग्राम",
+  "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "टुकड़ों को खींचकर परछाई भरो। घुमाने के लिए टुकड़े को छुओ।",
 };

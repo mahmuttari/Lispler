@@ -2470,4 +2470,6 @@ I18N.en = {
   "🕳️ Mağara temizlendi!": "🕳️ Cave cleared!",
   "Mağaraya giriliyor…": "Entering the cave…",
   "Dışarı çıkılıyor…": "Going outside…",
+  "Tangram": "Tangram",
+  "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "Drag the pieces to fill the shadow. Tap a piece to rotate it.",
 };

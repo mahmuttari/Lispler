@@ -2470,4 +2470,6 @@ I18N.ar = {
   "🕳️ Mağara temizlendi!": "🕳️ تم تنظيف الكهف!",
   "Mağaraya giriliyor…": "جارٍ دخول الكهف…",
   "Dışarı çıkılıyor…": "جارٍ الخروج…",
+  "Tangram": "تانغرام",
+  "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "اسحب القطع لملء الظل. المس القطعة لتدويرها.",
 };

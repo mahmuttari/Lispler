@@ -2470,4 +2470,6 @@ I18N.zh = {
   "🕳️ Mağara temizlendi!": "🕳️ 洞穴已清空！",
   "Mağaraya giriliyor…": "正在进入洞穴…",
   "Dışarı çıkılıyor…": "正在出去…",
+  "Tangram": "七巧板",
+  "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "拖动拼块填满影子。点一下拼块可旋转。",
 };

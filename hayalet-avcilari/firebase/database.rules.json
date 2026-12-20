@@ -63,6 +63,7 @@
             "fx":         { ".validate": "newData.isString() && newData.val().length <= 200" },
             "bl":         { ".validate": "newData.isString() && newData.val().length <= 60" },
             "hz":         { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+            "gh":         { ".validate": "newData.isString() && newData.val().length <= 160" },
             "$other":     { ".validate": false }
           }
         },

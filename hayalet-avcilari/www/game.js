@@ -4959,6 +4959,7 @@ async function kaydimiGonder() {
   totemleriGonder();
   naraGonder(); // NARA-AG
   tavaGonder(); // TAV-AG
+  if (typeof gizliGonder === "function") gizliGonder().catch(() => {}); // GZH1: gizli hayalet konumu, korkutma, vuruş, tahmin
   if (typeof efektGonder === "function") efektGonder().catch(() => {}); // FXA1: dondurma, şimşek, şifa, balon
   if (!Object.keys(degisen).length) return;
   Object.assign(_sonOyuncuKaydi, degisen);
@@ -6034,6 +6035,7 @@ function uzakOyunculariGuncelle(players) {
     rp.totemler = totemAyristir(np.tt, rp.totemler, simdi); // TOT4: öbür oyuncunun totemleri (eski sürüm/kural: alan yok → [])
     if (typeof np.nr === "number" && typeof naraUzakGeldi === "function") naraUzakGeldi(uid, rp, np.nr); // NARA-AG: öbür oyuncunun karakter sözü
     if (typeof np.tv === "number") tavaUzakGeldi(rp, np.tv); // TAV-AG: öbür oyuncunun tava sallaması
+    if (typeof gizliUzakGeldi === "function") gizliUzakGeldi(uid, rp, np.gh); // GZH1: gizli hayalet
     if (typeof efektUzakGeldi === "function") efektUzakGeldi(rp, np.fx, np.bl); // FXA1
     if (typeof emojiUzakGeldi === "function") emojiUzakGeldi(uid, np.name, np.em); // EMJ1: emojili kısa mesaj
     if (typeof gorevUzakAv === "function") gorevUzakAv(uid, np.av); // GOR1: takım görevi (avcıların yakaladığı toplam)
@@ -9251,7 +9253,7 @@ function kayarakYuru(o, dx, dy, engel, mesafe) {
 // ====== AKI1: yumuşak kamera (yalnız görüntü) ======
 // Kamera hedefi: oyuncu merkezde + hareket yönünde küçük ileri bakış (en çok 36 px), dünyaya kenetli.
 function kameraGuncelle(dt, ani) {
-  const p = game.player;
+  const p = (online.mode && typeof gizliKameraHedef === "function" && gizliKameraHedef()) || game.player; // GZH1: gizli hayaletsem kamera hayaleti izler
   if (!p) return;
   const az = typeof aeAzHareket === "function" && aeAzHareket();
   let hedefBakX = 0, hedefBakY = 0;
@@ -9338,6 +9340,8 @@ function update(dt, now) {
   let dirY = game.inputDir.y;
   const kb = readKeyboardInput();
   if (kb) { dirX = kb.x; dirY = kb.y; }
+  if (typeof gizliKare === "function") gizliKare(dt); // GZH1: uzak gizli hayaletin konumu
+  { const gz = typeof gizliGirdi === "function" ? gizliGirdi(dirX, dirY, dt, now) : null; if (gz) { dirX = gz.x; dirY = gz.y; } } // GZH1: gizli hayaletsem girdi hayaleti, yapay zekâ avcımı yürütür
   if (game.menude) { dirX = 0; dirY = 0; } // çevrimiçi menü açıkken oyun sürer, oyuncu durur
   if (game._aracIci) { dirX = 0; dirY = 0; } // ARC1: tankın içindeyken tank sürülür (arac.js), oyuncu yürümez
   // HB1: portalın otomatik yürüyüşünde ve perde kapanırken girdi yok sayılır (basılı ok tuşu / joystick avcıyı portaldan uzak tutup
@@ -9939,6 +9943,7 @@ function update(dt, now) {
       Math.hypot(bot.x - game.player.x, bot.y - game.player.y) < game.player.range * 1.5) {
     fireTarget = bot;
   }
+  if (online.mode && typeof gizliHedef === "function") fireTarget = gizliHedef(fireTarget, silahErisim()); // GZH1
   if (fireTarget && now - game.lastFire >= fireDelay) {
     fireProjectile(fireTarget);
     game.lastFire = now;
@@ -9957,6 +9962,7 @@ function update(dt, now) {
   game.player.shootRecoil = Math.max(0, (game.player.shootRecoil || 0) - dt * 6);
 
   // Mermiler
+  if (online.mode && typeof gizliMermiKontrol === "function") gizliMermiKontrol(); // GZH1: gizli hayalete değen mermiler
   for (let i = game.projectiles.length - 1; i >= 0; i--) {
     const p = game.projectiles[i];
     if (p.homing) steerHoming(p, dt);
@@ -11215,7 +11221,7 @@ function superHasar(g, dmg) {
 
 // Oyuncu mermisi kamera görünümünün 24 px dışına çıktı mı? (görünüm dışındaki hayaletlere hasar yok)
 function gorunurPencereDisi(x, y, pay = 24) {
-  const cam = game.camera;
+  const cam = (online.mode && typeof gizliAvciKamera === "function" && gizliAvciKamera()) || game.camera; // GZH1
   return x < cam.x - pay || x > cam.x + game.W + pay ||
          y < cam.y - pay || y > cam.y + game.H + pay;
 }
@@ -11223,7 +11229,7 @@ function gorunurPencereDisi(x, y, pay = 24) {
 function nearestGhost(maxR) {
   let best = null;
   let bestD = maxR;
-  const cam = game.camera;
+  const cam = (online.mode && typeof gizliAvciKamera === "function" && gizliAvciKamera()) || game.camera; // GZH1: gizli hayaletsem avcım kendi çevresine ateş eder
   const pad = 30;
   for (const g of game.ghosts) {
     // Sadece ekrana girmiş hayaletleri hedefle (kamera viewport)
@@ -12002,6 +12008,7 @@ function render() {
   if (typeof elitAltCiz === "function") elitAltCiz(ctx); // BEC1: elit uyarıları (şifa halkası, ışınlanma işareti, atılış çizgisi, gölge)
   for (const g of game.ghosts) if (!g.isBoss) drawGhost(ctx, g);
   for (const g of game.ghosts) if (g.isBoss) drawGhost(ctx, g);
+  if (online.mode && typeof gizliCiz === "function") gizliCiz(ctx); // GZH1: gizli hayalet (oyuncunun yönettiği)
   if (typeof zirhEfektCiz === "function") zirhEfektCiz(ctx); // ZIR2: kıvılcım ve uçan zırh parçaları
   if (typeof bossEvreUstCiz === "function") bossEvreUstCiz(ctx); // BOS5: evre kalkanı kabarcığı, öfke halkası
   if (typeof bossSaldiriUstCiz === "function") bossSaldiriUstCiz(ctx); // BOS2: bumerang, boss kalkanı

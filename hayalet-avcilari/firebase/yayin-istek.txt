@@ -62,3 +62,6 @@
 # istek 2026-12-20: BYK1 kuralı (kullanıcı 20 Aralık: "Firebase kurallarını her zaman onaylıyorum"; "uçuş görüntüsünde yükleme başlasın … tamamen yüklenince oyuna geçsin"): rooms/$id/players/$uid/hz (sayı, 0–100000; oyuncunun yüklediği bölüm no, geçiş perdesi herkes hazır olunca kalkar). Yalnız ekleme.
 durum
 yayinla
+# istek 2026-12-20: GZH1 kuralı (kullanıcı 20 Aralık: "Firebase kurallarını her zaman onaylıyorum"; Gizli Hayalet özelliği): rooms/$id/players/$uid/gh (metin ≤ 160; gizli hayalet konumu, korkutma, vuruş, tahmin). Yalnız ekleme.
+durum
+yayinla

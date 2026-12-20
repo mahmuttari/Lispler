@@ -79,6 +79,7 @@ function bykZamanlayiciKur() {
   BYK.zamanlayici = setInterval(bykTik, 200);
 }
 function bykTik() {
+  if (typeof game === "undefined" || typeof online === "undefined") return; // game.js henüz yüklenmediyse (yavaş ağda ilk tıklar) hata atma
   if (!game.running) { if (BYK.aktif) bykSifirla(); BYK.sonHz = -1; return; }
   bykHzYaz();
   // Konuk: kurucunun yeni ülkesi damga sırasında geldi ama uçuş hiç açılmadıysa geçiş kilidi 30 sn sonra kalkar

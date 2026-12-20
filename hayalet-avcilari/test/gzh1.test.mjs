@@ -67,6 +67,15 @@ try {
   await K.p.evaluate(async () => { await openOnline(); await openRoomList(); });
   await K.p.evaluate((kod) => { document.getElementById('room-code-input').value = kod.toLowerCase(); kodlaKatil(); }, oda);
   await bekle(K, () => online.cachedRoom && online.cachedRoom.players[online.uid] && document.getElementById('screen-lobby').classList.contains('active'));
+  // Oyun modu: varsayılan kapalı; konuk değiştiremez, kurucu açar, konuk da açık görür
+  await bekle(K, () => document.getElementById('lobby-gzh-btn') && /KAPALI/.test(document.getElementById('lobby-gzh-btn').textContent));
+  const mod0 = await K.p.evaluate(() => ({ kapali: !gzhModAcik(), kilitli: document.getElementById('lobby-gzh-btn').disabled }));
+  const modH0 = await H.p.evaluate(() => ({ kapali: !gzhModAcik(), kilitli: document.getElementById('lobby-gzh-btn').disabled }));
+  await H.p.evaluate(async () => { await gzhModDegistir(); });
+  const modAcildi = await bekle(K, () => gzhModAcik() && /AÇIK/.test(document.getElementById('lobby-gzh-btn').textContent), null, 10000).then(() => true, () => false);
+  sina('Gizli Hayalet modu varsayılan kapalı, yalnız kurucu açar, konuk açıldığını görür', () => {
+    assert.equal(mod0.kapali, true); assert.equal(mod0.kilitli, true); assert.equal(modH0.kapali, true); assert.equal(modH0.kilitli, false); assert.equal(modAcildi, true);
+  });
   await K.p.evaluate(async () => { await toggleReady(); });
   await bekle(H, () => document.getElementById('lobby-start-btn').style.display !== 'none');
   await H.p.evaluate(async () => { await startMpGame(); });
@@ -153,6 +162,14 @@ try {
   });
   const b3 = { H: await H.p.evaluate(() => gzh.hayaletUid), K: await K.p.evaluate(() => gzh.hayaletUid) };
   sina('3. bölümde sıra öbür oyuncuya geçer', () => { assert.equal(b3.H, b3.K); assert.equal(b3.H, aUid); });
+
+  // Mod kapalıyken hayalet seçilmez (kurallar oyun sırasında değişmez; burada iki cihazda kapalı mod taklit edilir)
+  for (const s of [H, K]) await s.p.evaluate(() => { online.cachedRoom.gzh = false; });
+  await H.p.evaluate(() => { nextLevel(); });
+  await bekle(K, () => game.level === 4 && gzh.bolum === 4, null, 40000);
+  await bekle(H, () => game.level === 4 && gzh.bolum === 4, null, 20000);
+  const b4 = { H: await H.p.evaluate(() => gzh.hayaletUid), K: await K.p.evaluate(() => gzh.hayaletUid) };
+  sina('mod kapalıyken kimse gizli hayalet olmaz', () => { assert.equal(b4.H, null); assert.equal(b4.K, null); });
 
   for (const s of [H, K]) await s.p.evaluate(() => { try { render(); } catch (e) { throw e; } });
   sina('sayfada JS hatası yok', () => { assert.deepEqual([...H.hatalar, ...K.hatalar], [], JSON.stringify([...H.hatalar, ...K.hatalar]).slice(0, 400)); });

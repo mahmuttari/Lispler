@@ -4024,3 +4024,9 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 @keyframes byk-suzul { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 @keyframes byk-nabiz { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) { .byk-hayalet, .byk-yazi, .tur-ucus-yukle-yazi { animation: none; } }
+
+/* GZH1: Gizli Hayalet modu düğmesi (lobi; kurucu açar/kapatır) */
+.gzh-mod-btn { opacity: 0.85; }
+.gzh-mod-btn.gzh-acik { opacity: 1; background: linear-gradient(180deg, #8b5cf6, #6d28d9); color: #fff; box-shadow: 0 0 12px rgba(167, 139, 250, 0.7); animation: gzhModParla 2.2s ease-in-out infinite; }
+.gzh-mod-btn:disabled { cursor: default; }
+@keyframes gzhModParla { 0%, 100% { box-shadow: 0 0 8px rgba(167, 139, 250, 0.5); } 50% { box-shadow: 0 0 18px rgba(196, 181, 253, 0.95); } }

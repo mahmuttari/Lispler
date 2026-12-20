@@ -4384,7 +4384,7 @@ function enterLobby(room) {
   online.cachedRoom = {
     name: room.name, maxPlayers: room.maxPlayers || 5, hostUid: room.hostUid, hostName: room.hostName,
     status: room.status || "lobby", players: room.players || {}, ayrilanlar: room.ayrilanlar || {}, tur: !!room.tur, level: room.level || 1,
-    yj: Number(room.yj) || 0,
+    yj: Number(room.yj) || 0, gzh: room.gzh === true, // GZH1: Gizli Hayalet modu
   };
   online.alinanlar = new Set();
   online._aldBekleyen = new Map();
@@ -4415,6 +4415,7 @@ function startRoomListener() {
   odaDinle(`${yol}/status`, (v) => durumDegisti(v));
   odaDinle(`${yol}/players`, (v) => oyuncularDegisti(v || {}));
   odaDinle(`${yol}/ayrilanlar`, (v) => { if (online.cachedRoom) online.cachedRoom.ayrilanlar = v || {}; }); // AYR1
+  if (typeof gzhOdaDinle === "function") gzhOdaDinle(yol); // GZH1: Gizli Hayalet modu
   if (online.cachedRoom && online.cachedRoom.tur) { // Dünya Turu odası: kalınan ülke (kurucu tur sonunda yazar)
     odaDinle(`${yol}/level`, (v) => {
       if (typeof v !== "number" || !online.cachedRoom) return;
@@ -4609,6 +4610,7 @@ function renderLobby() {
   if (typeof emojiUzakGeldi === "function") for (const [u, p] of Object.entries(players)) if (p) emojiUzakGeldi(u, p.name, p.em); // EMJ1
   const turEl = document.getElementById("lobby-tur"), turSatiri = odaTurSatiri(room);
   if (turEl) { turEl.textContent = turSatiri; turEl.style.display = turSatiri ? "" : "none"; }
+  if (typeof gzhLobiYaz === "function") gzhLobiYaz(); // GZH1
 
   const list = document.getElementById("lobby-players");
   list.innerHTML = "";

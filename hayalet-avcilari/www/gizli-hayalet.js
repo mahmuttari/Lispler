@@ -17,7 +17,11 @@
    game.js kancaları: update (gizliGirdi, gizliHedef, gizliMermiKontrol), render (gizliCiz), kameraGuncelle
    (gizliKameraHedef), nearestGhost/gorunurPencereDisi (gizliAvciKamera), kaydimiGonder (gizliGonder),
    uzakOyunculariGuncelle (gizliUzakGeldi).
-   ============================================================ */
+   ============================================================
+   Oyun modu (kullanıcı, 20 Ara 2026: "Bu gizli hayalet olayı oyun modu olsun. Açıkken çalışsın, kapalıyken
+   çalışmasın."): odada rooms/$id/gzh (true/false). Kurucu lobide açar ya da kapatır, varsayılan kapalı. Kapalıyken
+   kimse hayalet seçilmez. Lobi düğmesi #lobby-gzh-btn (gzhLobiYaz, gzhModDegistir), dinleyici gzhOdaDinle.
+ */
 
 const GZH = {
   MIN_BOLUM: 2, HIZ: 250, R: 22, KORKUT_R: 50, KORKUT_ARA: 4000, KORKUT_GENEL_ARA: 700, DONMA: 2000,
@@ -42,6 +46,38 @@ function gzhHash(s) {
 
 function gzhCevrimici() {
   return !!(typeof online !== "undefined" && online.mode && online.roomId && online.uid && game.running && game.player);
+}
+
+function gzhModAcik() {
+  return !!(typeof online !== "undefined" && online.cachedRoom && online.cachedRoom.gzh === true);
+}
+
+// Lobi: kurucu için açma-kapama düğmesi, öbürleri için durum
+function gzhLobiYaz() {
+  const d = document.getElementById("lobby-gzh-btn");
+  if (!d || typeof online === "undefined" || !online.cachedRoom) return;
+  const acik = gzhModAcik();
+  d.textContent = "👻 " + t("Gizli Hayalet modu") + ": " + (acik ? t("AÇIK") : t("KAPALI"));
+  d.classList.toggle("gzh-acik", acik);
+  d.disabled = !online.isHost;
+  d.title = online.isHost ? t("Açıkken 2. bölümden başlayarak her bölüm bir oyuncu gizlice hayalet olur") : t("Modu kurucu seçer");
+}
+
+async function gzhModDegistir() {
+  if (typeof online === "undefined" || !online.isHost || !online.roomId || !online.cachedRoom) return;
+  const yeni = !gzhModAcik();
+  online.cachedRoom.gzh = yeni; gzhLobiYaz();
+  const ok = await rtdb.patch(`rooms/${online.roomId}`, { gzh: yeni });
+  if (!ok) { online.cachedRoom.gzh = !yeni; gzhLobiYaz(); setOnlineStatus(t("Gizli Hayalet modu şu an değiştirilemedi")); }
+}
+
+function gzhOdaDinle(yol) {
+  if (typeof odaDinle !== "function") return;
+  odaDinle(`${yol}/gzh`, (v) => {
+    if (!online.cachedRoom) return;
+    online.cachedRoom.gzh = v === true;
+    gzhLobiYaz();
+  });
 }
 
 function gzhOyuncular() {
@@ -69,7 +105,7 @@ function gzhTur(now) {
   if (eski && eskiHayalet && game.level > eski) gzhTahminBaslat(eski, eskiHayalet, eskiAd, eskiKorkut);
   const liste = gzhOyuncular();
   gzh.hayaletUid = null; gzh.ben = false; gzh.vq = 0; gzh.korkuldu = {}; gzh.vurusGoruldu = {};
-  if (liste.length >= 2 && game.level >= GZH.MIN_BOLUM && !game.dunyaTuruBekle) {
+  if (gzhModAcik() && liste.length >= 2 && game.level >= GZH.MIN_BOLUM && !game.dunyaTuruBekle) {
     const i = (game.level * 7 + gzhHash(String(online.roomId))) % liste.length;
     gzh.hayaletUid = liste[i];
     gzh.hayaletAd = gzhAd(gzh.hayaletUid);

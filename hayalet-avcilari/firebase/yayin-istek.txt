@@ -65,3 +65,6 @@ yayinla
 # istek 2026-12-20: GZH1 kuralı (kullanıcı 20 Aralık: "Firebase kurallarını her zaman onaylıyorum"; Gizli Hayalet özelliği): rooms/$id/players/$uid/gh (metin ≤ 160; gizli hayalet konumu, korkutma, vuruş, tahmin). Yalnız ekleme.
 durum
 yayinla
+# istek 2026-12-20: GZH1 oyun modu kuralı (kullanıcı 20 Aralık: "Firebase kurallarını her zaman onaylıyorum"; "Bu gizli hayalet olayı oyun modu olsun"): rooms/$roomId/gzh (yalnız kurucu yazar, true/false). Yalnız ekleme.
+durum
+yayinla

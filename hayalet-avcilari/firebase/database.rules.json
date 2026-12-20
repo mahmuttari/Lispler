@@ -20,6 +20,8 @@
                         ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000" },
         "tur":        { ".validate": "newData.isBoolean()" },
         "yj":         { ".validate": "newData.isNumber()" },
+        "gzh":        { ".write": "auth != null && data.parent().child('hostUid').val() === auth.uid",
+                        ".validate": "newData.isBoolean()" },
         "status":     { ".write": "auth != null && data.parent().child('hostUid').val() === auth.uid",
                         ".validate": "newData.val() === 'lobby' || newData.val() === 'playing'" },
         "maxPlayers": { ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 6" },

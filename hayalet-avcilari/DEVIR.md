@@ -2197,3 +2197,4 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - Dehlizler: başlangıç ve bekçi odası dışındaki odalarda 1 (L≥8: 2); oda uyanınca DEHLIZ_ARA saniyede bir ek hayalet çıkar (DEHLIZ_HAYALET: 1–4); dehliz tükenmeden mağara temiz sayılmaz.
 - Keşif sisi: hücre başına 1 px'lik sis tuvali büyütülerek çizilir. Görülmemiş hücre kapkara, KESIF (4,5 hücre) içi görülmüş olur, fener ISIK_HUCRE–ISIK_SON arası yumuşak, görülmüş ama uzak yer GORULMUS (0,66) loşluğunda.
 - Sınama mgr1 32/32.
+- MGR3b (20 Ara): kullanıcı "donatı yerleşiminde bütünlük olsun, rastgele olmasın" → `magaraSuslar` ve `magaraKayalar` artık zarsız: oda rolleri (giriş / yuva / hazine / bekçi) ve odanın dikey eksenine ayna çiftleri; bir yanı koridor ağzına düşen çift hiç konmaz. Koridor sarkıtları sabit ritimde (L≥10: 3 hücre, öncesi 4). Sınamada simetri maddesi ve tüm harita görüntüsü (5-harita.png). mgr1 33/33.

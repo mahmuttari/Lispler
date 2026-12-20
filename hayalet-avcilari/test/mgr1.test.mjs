@@ -94,6 +94,14 @@ try {
   if (SS) {
     const url = await p.evaluate(() => MAGARA_TEST.durum().ic.tuval.toDataURL('image/png'));
     fs.writeFileSync(path.join(SS, '4-yerlesim.png'), Buffer.from(url.split(',')[1], 'base64'));
+    await p.waitForTimeout(1500);
+    const url2 = await p.evaluate(() => { // tüm harita süsleriyle (sis yok)
+      const ic = MAGARA_TEST.durum().ic, Y = ic.Y, t = document.createElement('canvas'); t.width = Y.W / 2; t.height = Y.H / 2;
+      const c = t.getContext('2d'); c.scale(0.5, 0.5); c.drawImage(ic.tuval, 0, 0, Y.W, Y.H);
+      magaraSusCiz(c, ic); magaraKayaCiz(c, false); magaraKayaCiz(c, true);
+      return t.toDataURL('image/png');
+    });
+    fs.writeFileSync(path.join(SS, '5-harita.png'), Buffer.from(url2.split(',')[1], 'base64'));
   }
   // 4) Yerleşim: belirlenimli, ulaşılır, dar; duvarlar kayayı tam kaplar
   const yer = await p.evaluate(() => {
@@ -144,6 +152,17 @@ try {
     return { yakin, uzak, simdi, eski };
   });
   ok('karanlık: görülmemiş yer kapkara, avcının çevresi aydınlık, gezilen yer loş', sis.uzak === 255 && sis.yakin === 0 && sis.simdi === 0 && sis.eski > 60 && sis.eski < 255, JSON.stringify(sis));
+
+  const simetri = await p.evaluate(() => {
+    const ic = MAGARA_TEST.durum().ic, Y = ic.Y, C = Y.C, a = MAGARA_TEST.suslar(Y, ic.tur, ic.hazineler, []), b = MAGARA_TEST.suslar(Y, ic.tur, ic.hazineler, []);
+    let bozuk = 0; // her odadaki dikili süsler odanın dikey eksenine göre ayna çiftleri olmalı
+    Y.odalar.forEach((o) => {
+      const ex = (o.x + o.w / 2) * C, ic2 = a.dikili.filter((d) => d.x > o.x * C && d.x < (o.x + o.w) * C && d.y > o.y * C && d.y < (o.y + o.h) * C);
+      for (const d of ic2) if (!ic2.some((e) => e.sus === d.sus && Math.abs(e.y - d.y) < 1 && Math.abs((e.x - ex) + (d.x - ex)) < 1)) bozuk++;
+    });
+    return { bozuk, ayni: JSON.stringify(a) === JSON.stringify(b), dikili: a.dikili.length };
+  });
+  ok('süsler kurallı: odalarda ayna simetrisi, aynı mağarada hep aynı yer', simetri.bozuk === 0 && simetri.ayni && simetri.dikili > 0, JSON.stringify(simetri));
 
   // 5) Uyuyan odalar: odaya girince o oda uyanır, uzak oda uyur
   const uyku = await p.evaluate(() => {

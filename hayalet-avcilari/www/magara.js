@@ -30,8 +30,7 @@ const MAGARA = {
   KAYA: 3,                    // büyük odaların köşesinde en çok 3 kaya sütunu
   HAZINE: 4,                  // 4 kırılan hazine yığını (dokununca kırılır)
   HAZINE_PARA: (L) => 6 + L,
-  // MGR3 süsler (mag-sus-<tur>-1..6: ağ, sarkıt, dikit, hayalet dehlizi, türe özgü 2 süs); yoğunluk bölümle artar
-  SUS_YOGUN: (L) => 1 + Math.min(1, L / 15),
+  // MGR3 süsler (mag-sus-<tur>-1..6: ağ, sarkıt, dikit, hayalet dehlizi, türe özgü 2 süs); yerleşim kurallı (magaraSuslar)
   DEHLIZ_HAYALET: (L) => Math.min(4, 1 + Math.floor(L / 5)), // uyanan odada her dehlizden çıkan ek hayalet
   DEHLIZ_ARA: 2.5,            // sn, dehlizden iki çıkış arası  // yığın başına 3 para pikabı, her biri bu değer; yığınlardan biri ayrıca 1 elmas
 };
@@ -236,67 +235,83 @@ function magaraKoridoraYakin(Y, o, ix, iy) {
   return false;
 }
 
-// MGR3: süsler. duz: zemine/duvara yapışık (çarpışmasız, arka katman); dikili: dikit + türe özgü süs (küçük çarpışma kutusu, derinlik sıralı);
-// dehlizler: hayaletlerin çıktığı delikler. Hepsi bölüm + ülke tohumuyla (magaraRastgele), yoğunluk bölümle artar.
+// MGR3b: süsler kurallı yerleşir (kullanıcı: "bütünlük olsun, rastgele olmasın"). Hiç zar yok; her odanın bir ROLÜ var ve süsler
+// o role göre odanın dikey eksenine SİMETRİK konur. Bir çiftin iki yanından biri koridor ağzına düşüyorsa ikisi de konmaz (simetri bozulmaz).
+//  giriş odası : tünelin iki yanında türe özgü süs çifti (fener/kemer…), üst köşelerde sarkıt
+//  yuva odası  : ortada hayalet dehlizi (L≥8: eksenin iki yanında iki dehliz), dehlizin iki yanında dikit çifti, iki üst köşede örümcek ağı,
+//                üst duvar ortasında sarkıt
+//  hazine odası: hazineler ortada, dehliz üst duvar ortasında, alt köşelerde türe özgü süs çifti, üst köşelerde sarkıt
+//  bekçi odası : dört iç köşede dikit (taht çerçevesi), yan duvar ortalarında türe özgü süs çifti, iki üst köşede ağ
+//  koridorlar  : üstü kaya olan koridor hücrelerinde eşit aralıklı sarkıt dizisi (bölüm 10'dan sonra sıklaşır)
+// Ülke/mağara türü resimleri seçer (mag-sus-<tur>-n), bölüm dehliz sayısını ve sarkıt ritmini değiştirir.
 function magaraSuslar(Y, tur, hazineler, kayalar) {
-  const C = Y.C, L = game.level || 1, k = MAGARA.SUS_YOGUN(L), R = (a) => magaraRastgele(`sus|${a}`);
-  const duz = [], dikili = [], dehlizler = [], dolu = [];
-  const bos = (x, y, d) => !dolu.some((q) => Math.hypot(q.x - x, q.y - y) < d) && !hazineler.some((h) => Math.hypot(h.x - x, h.y - y) < 90) && !kayalar.some((q) => Math.hypot(q.x - x, q.y - y) < 90);
-  const isim = (n) => `mag-sus-${tur}-${n}`;
+  const C = Y.C, L = game.level || 1, isim = (n) => `mag-sus-${tur}-${n}`;
+  const duz = [], dikili = [], dehlizler = [], dolu = kayalar.map((q) => ({ x: q.x, y: q.y }));
+  const hazineOda = new Set(hazineler.map((h) => h.oda));
+  const yurur = (ix, iy) => ix >= 0 && iy >= 0 && ix < Y.nx && iy < Y.ny && !!Y.hucre[iy * Y.nx + ix];
+  const uygun = (o, ix, iy, d = 96) => {
+    if (!yurur(ix, iy) || ix < o.x || ix >= o.x + o.w || iy < o.y || iy >= o.y + o.h) return false;
+    for (let y = iy - 1; y <= iy + 1; y++) for (let x = ix - 1; x <= ix + 1; x++) // koridor ağzına bitişik olmasın
+      if (yurur(x, y) && (x < o.x || x >= o.x + o.w || y < o.y || y >= o.y + o.h)) return false;
+    const x = (ix + 0.5) * C, y = (iy + 0.5) * C;
+    return !dolu.some((q) => Math.hypot(q.x - x, q.y - y) < d) && !hazineler.some((h) => Math.hypot(h.x - x, h.y - y) < 90);
+  };
+  const dik = (ix, iy, n) => { const x = (ix + 0.5) * C, y = (iy + 0.5) * C; dikili.push({ x, y, sus: isim(n), boy: n === 3 ? 92 : 104, taban: 14, duvar: { x: x - 22, y: y - 12, w: 44, h: 24 } }); dolu.push({ x, y }); };
+  // eksene göre ayna çifti: sol hücre ixL ise sağ hücre o.x + o.w - 1 - (ixL - o.x)
+  const ciftler = (o, adaylar, n) => adaylar.some(([ixL, iy]) => cift(o, ixL, iy, n)); // ilk uygun simetrik çift
+  const cift = (o, ixL, iy, n) => { const ixR = 2 * o.x + o.w - 1 - ixL; if (ixR - ixL < 2 || !uygun(o, ixL, iy) || !uygun(o, ixR, iy)) return false; dik(ixL, iy, n); dik(ixR, iy, n); return true; };
+  const ag = (o) => { duz.push({ sus: isim(1), x: o.x * C, y: o.y * C, boy: 92, kose: 1 }); duz.push({ sus: isim(1), x: (o.x + o.w) * C, y: o.y * C, boy: 92, kose: -1 }); };
+  const sarkitKose = (o) => { for (const ix of [o.x, o.x + o.w - 1]) if (!yurur(ix, o.y - 1)) duz.push({ sus: isim(2), x: (ix + 0.5) * C, y: o.y * C - 14, boy: 96, sarkit: true }); };
+  const sarkitOrta = (o) => { const cx = (o.x + o.w / 2) * C; if (!yurur(Math.floor(o.x + o.w / 2), o.y - 1)) duz.push({ sus: isim(2), x: cx, y: o.y * C - 14, boy: 104, sarkit: true }); };
+  const dehliz = (o, i, x, y) => { dehlizler.push({ x, y, oda: i, kalan: MAGARA.DEHLIZ_HAYALET(L), sayac: 0.6 + dehlizler.length % 2, isik: 0 }); dolu.push({ x, y }); };
   Y.odalar.forEach((o, i) => {
-    // örümcek ağları: odanın üst iç köşeleri
-    if (R(`ag-sol${i}`) < 0.35 * k) duz.push({ sus: isim(1), x: o.x * C, y: o.y * C, boy: 92, kose: 1 });
-    if (R(`ag-sag${i}`) < 0.35 * k) duz.push({ sus: isim(1), x: (o.x + o.w) * C, y: o.y * C, boy: 92, kose: -1 });
-    // dehlizler: başlangıç ve bekçi odası dışında 1 (L ≥ 8: 2)
-    if (i && i !== Y.son) {
-      const n = L >= 8 ? 2 : 1;
-      for (let d = 0, kondu = 0; d < 30 && kondu < n; d++) {
-        const ix = o.x + 1 + Math.floor(R(`dz-x${i}|${d}`) * Math.max(1, o.w - 2)), iy = o.y + 1 + Math.floor(R(`dz-y${i}|${d}`) * Math.max(1, o.h - 2));
-        const x = (ix + 0.5) * C, y = (iy + 0.5) * C;
-        if (magaraKoridoraYakin(Y, o, ix, iy) && o.w > 4) continue;
-        if (!bos(x, y, 110)) continue;
-        dehlizler.push({ x, y, oda: i, kalan: MAGARA.DEHLIZ_HAYALET(L), sayac: 0.6 + kondu, isik: 0 });
-        dolu.push({ x, y }); kondu++;
-      }
-    }
-    // dikit ve türe özgü süsler: duvar dibindeki oda hücrelerine, koridor ağzından uzak
-    if (i) {
-      const adet = Math.round((0.6 + R(`dk-n${i}`) * 1.2) * k);
-      for (let d = 0, kondu = 0; d < 40 && kondu < adet; d++) {
-        const ix = o.x + Math.floor(R(`dk-x${i}|${d}`) * o.w), iy = o.y + Math.floor(R(`dk-y${i}|${d}`) * o.h);
-        const duvarDibi = !Y.hucre[(iy - 1) * Y.nx + ix] || !Y.hucre[iy * Y.nx + ix - 1] || !Y.hucre[iy * Y.nx + ix + 1];
-        if (!duvarDibi || magaraKoridoraYakin(Y, o, ix, iy)) continue;
-        const x = (ix + 0.5) * C, y = (iy + 0.5) * C;
-        if (!bos(x, y, 100) || (i === Y.son && Math.hypot(x - (o.x + o.w / 2) * C, y - (o.y + o.h / 2) * C) < 120)) continue;
-        const sec = R(`dk-t${i}|${d}`), n = sec < 0.4 ? 3 : sec < 0.7 ? 5 : 6;
-        dikili.push({ x, y, sus: isim(n), boy: n === 3 ? 92 : 104, taban: 14, duvar: { x: x - 22, y: y - 12, w: 44, h: 24 } });
-        dolu.push({ x, y }); kondu++;
-      }
+    const cx = (o.x + o.w / 2) * C, cy = (o.y + o.h / 2) * C, alt = o.y + o.h - 1;
+    if (i === 0) { // giriş
+      ciftler(o, [[o.x, alt], [o.x + 1, alt], [o.x, alt - 1], [o.x, o.y]], 6);
+      sarkitKose(o);
+    } else if (i === Y.son) { // bekçi
+      cift(o, o.x, alt, 3); if (o.h >= 4) cift(o, o.x + 1, o.y + 1, 3);
+      ciftler(o, [[o.x, Math.floor(o.y + o.h / 2)], [o.x + 1, alt], [o.x + 1, o.y]], 5);
+      ag(o); sarkitOrta(o);
+    } else if (hazineOda.has(i)) { // hazine
+      dehliz(o, i, cx, (o.y + 0.6) * C);
+      ciftler(o, [[o.x, alt], [o.x + 1, alt], [o.x, alt - 1], [o.x, o.y + 1]], 5);
+      sarkitKose(o);
+    } else { // yuva
+      if (L >= 8 && o.w >= 5) { dehliz(o, i, cx - 1.1 * C, cy); dehliz(o, i, cx + 1.1 * C, cy); }
+      else dehliz(o, i, cx, cy);
+      const iy = Math.floor(o.y + o.h / 2);
+      ciftler(o, [[o.x, iy], [o.x, alt], [o.x + 1, alt], [o.x + 1, iy]], 3); // üst köşeler ağların
+      ag(o); sarkitOrta(o);
     }
   });
-  // sarkıtlar: üstü kaya olan yürünür hücrelerin duvar dudağından sarkar (odalar ve koridorlar)
-  let son = -9;
-  for (let y = 2; y < Y.ny - 2; y++) for (let x = 2; x < Y.nx - 2; x++) {
-    const c = y * Y.nx + x;
-    if (!Y.hucre[c] || Y.hucre[c - Y.nx]) continue;
-    if (c - son < 3 || R(`sk${c}`) > 0.2 * k) continue;
-    duz.push({ sus: isim(2), x: (x + 0.5) * C, y: y * C - 14, boy: 104, sarkit: true });
-    son = c;
+  // koridor sarkıtları: üstü kaya olan, hiçbir odaya ait olmayan hücrelerde sabit ritim
+  const odada = (x, y) => Y.odalar.some((o) => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
+  const ritim = L >= 10 ? 3 : 4;
+  for (let y = 1; y < Y.ny - 1; y++) for (let x = 1; x < Y.nx - 1; x++) {
+    if (!yurur(x, y) || yurur(x, y - 1) || odada(x, y) || x % ritim) continue;
+    if (!yurur(x - 1, y) || !yurur(x + 1, y)) continue; // yalnız yatay koridorun düz kısmında
+    duz.push({ sus: isim(2), x: (x + 0.5) * C, y: y * C - 14, boy: 88, sarkit: true });
   }
   return { duz, dikili, dehlizler };
 }
 
+// Kayalar da kurallı: hazine/yuva odalarının (≥5x4) alt köşelerine simetrik çift; en çok MAGARA.KAYA çift
 function magaraKayalar(Y, hazineler) {
   const list = [], C = Y.C;
-  for (let i = 1; i < Y.odalar.length && list.length < MAGARA.KAYA; i++) {
+  const bos = (o, ix, iy) => {
+    if (magaraKoridoraYakin(Y, o, ix, iy)) return false;
+    const x = (ix + 0.5) * C, y = (iy + 0.5) * C;
+    return !hazineler.some((h) => Math.hypot(h.x - x, h.y - y) < 110);
+  };
+  let cift = 0;
+  for (let i = 1; i < Y.odalar.length && cift < MAGARA.KAYA; i++) {
     const o = Y.odalar[i];
     if (i === Y.son || o.w < 5 || o.h < 4) continue;
-    const sag = magaraRastgele(`kaya-x${i}`) < 0.5, alt = magaraRastgele(`kaya-y${i}`) < 0.5;
-    const ix = sag ? o.x + o.w - 2 : o.x + 1, iy = alt ? o.y + o.h - 2 : o.y + 1;
-    if (magaraKoridoraYakin(Y, o, ix, iy)) continue; // koridor ağzını tıkamasın
-    const x = (ix + 0.5) * C, yy = (iy + 0.5) * C;
-    if (hazineler.some((h) => Math.hypot(h.x - x, h.y - yy) < 110)) continue;
-    list.push({ x, y: yy, duvar: { x: x - 30, y: yy - 18, w: 60, h: 36 } });
+    const iy = o.y + o.h - 2, a = o.x + 1, b = o.x + o.w - 2;
+    if (!bos(o, a, iy) || !bos(o, b, iy)) continue;
+    for (const ix of [a, b]) { const x = (ix + 0.5) * C, y = (iy + 0.5) * C; list.push({ x, y, duvar: { x: x - 30, y: y - 18, w: 60, h: 36 } }); }
+    cift++;
   }
   return list;
 }

@@ -634,7 +634,7 @@
     var blokSutun = Math.ceil(sutun / hucreBasinaBlok);
     var blokSatir = Math.ceil(satir / hucreBasinaBlok);
 
-    // HRT1 (20 Ara 2026, kullanıcı: "Online oyunda ışınlanma var", canlı ölçüm): harita aynı bölümde yeniden kurulurken (köprü açıldı)
+    // HZK1 (20 Ara 2026, kullanıcı: "Online oyunda ışınlanma var", canlı ölçüm): harita aynı bölümde yeniden kurulurken (köprü açıldı)
     // eski ızgara yerinde kalır; eskiden ızgara hemen bırakılıyor, yenisi kurulana dek (masaüstünde 1,6 sn, telefonda 15-20 sn) oyuncu
     // yerel yürüme koduna dönüyor, sunucuya girdi gitmiyor, öbür oyuncular onu donmuş görüp kurulum bitince ışınlanmış görüyordu.
     // Bölüm ya da dünya boyutu değiştiyse eski ızgara yanlış haritadır: bırakılır (oyun kendi yürüme koduna döner; AgSunucu.yuru → -1).
@@ -771,7 +771,7 @@
     K.izgara = D.izgaraOlustur(is.W, is.H, is.hucre, veri);
     K.haritaW = is.W;
     K.haritaH = is.H;
-    K.haritaSeviye = is.seviye; // HRT1
+    K.haritaSeviye = is.seviye; // HZK1
     K.haritaKimlik = P.izgaraOzet(is.W, is.H, is.hucre, veri);
     K.haritaRle = P.izgaraKodla(veri);
 
@@ -793,7 +793,7 @@
     }
   }
 
-  // ---- HRT1: hızlı kurucu ----
+  // ---- HZK1: hızlı kurucu ----
   // Canlı ölçüm (20 Ara 2026, bölüm 1 yolculuk haritası 7200 × 1000): eski kurucu 780-960 ms sürüyordu (4 kat yavaş işlemcide 4 sn;
   // karede 6 ms'lik dilimlerle telefonda 15-20 sn). O sürede sunucuda harita yoktur: hayalet doğmaz, hareket sunucuya gitmez.
   // Sürenin dörtte üçü üst ve alt sınır duvarının 361 parçalı biçiminin her hücrede üç yarıçapla baştan gezilmesiydi.
@@ -801,7 +801,7 @@
   // ayıklanır (uzak parça hiçbir eşiği geçemez), hücrede engel başına uzaklık bir kez ölçülüp üç yarıçap birlikte sınanır.
   // Güvence: örnek bloklar ve hücreler oyunun kendi çarpışma işlevleriyle (collidesWalls, kopruluSuCarpar…) karşılaştırılır; tek
   // uyuşmazlıkta hızlı yol bu oturumda kapanır ve harita eski kurucuyla baştan kurulur.
-  var UST = 256, HRT_PAY = 16;
+  var UST = 256, HZK_PAY = 16;
   function hizliOlur() {
     return typeof engelUzaklik === 'function' && typeof collidesWalls === 'function' && typeof collidesWaters === 'function' &&
       typeof kopruluSuCarpar === 'function' && typeof koprudeMi === 'function' && typeof game !== 'undefined' && !!game && Array.isArray(game.walls);
@@ -815,7 +815,7 @@
     var cikis = [];
     if (!liste) return cikis;
     var x1 = x0 + UST, y1 = y0 + UST, mx = x0 + UST / 2, my = y0 + UST / 2;
-    var esik = enR + UST * 0.7072 + HRT_PAY;
+    var esik = enR + UST * 0.7072 + HZK_PAY;
     for (var i = 0; i < liste.length; i++) {
       var o = liste[i];
       if (!o) continue;

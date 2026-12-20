@@ -250,7 +250,7 @@ function susSes(tur) {
   notalar.forEach((fr, i) => {
     const o = ctx.createOscillator(), g = ctx.createGain(), b = t0 + i * 0.07;
     o.type = "triangle"; o.frequency.value = fr;
-    g.gain.setValueAtTime(0.0001, b); g.gain.exponentialRampToValueAtTime(v, b + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, b + 0.22);
+    g.gain.setValueAtTime(0.0001, b); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v || 0), /* SHB1: ses kapalıyken v=0 üstel rampada hata veriyordu */ b + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, b + 0.22);
     o.connect(g); g.connect(ctx.destination); o.start(b); o.stop(b + 0.25);
   });
   return true;

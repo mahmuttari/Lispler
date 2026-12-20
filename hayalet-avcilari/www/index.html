@@ -744,10 +744,16 @@
       div = document.createElement("div");
       div.id = "err-banner";
       div.style.cssText = "position:fixed;top:0;left:0;right:0;background:#dc2626;color:white;padding:8px;font:bold 11px monospace;z-index:9999;white-space:pre-wrap;max-height:40vh;overflow:auto;";
+      div.title = "Kapat";
+      div.addEventListener("click", () => { div.style.display = "none"; }); // SHB1: dokununca kapanır
       document.body.appendChild(div);
     }
     window.__lastErrors.push(msg);
     div.textContent = "JS HATA:\n" + window.__lastErrors.slice(-3).join("\n---\n");
+    div.style.display = "";
+    // SHB1 (20 Ara 2026): bant oyunu sürekli kapatmasın; hata bildirmek için yeterince görünür, 10 sn sonra kendisi kapanır
+    clearTimeout(window.__hataBantZaman);
+    window.__hataBantZaman = setTimeout(() => { div.style.display = "none"; }, 10000);
   }
   window.addEventListener("error", (e) => {
     showErrBanner(`${e.message} @ ${e.filename}:${e.lineno}:${e.colno}`);

@@ -1,0 +1,178 @@
+# Hayalet Avcıları: mağaralar (MGR1) için ChatGPT istem paketi (MG01–MG08)
+
+Hazırlandı: 20 Aralık 2026 (MGR1). Kullanıcı: "Bazen bazı bölümlerde mağaralar olsun. Mağaraya girince farklı bir yere geçiş yapılsın.
+Mağara içindeki hayaletleri temizlesin. Orada ganimetler bulsun. Mağara tasvirlerini ChatGPT'ye yaptır." Oyun kodu `www/magara.js`.
+Görseller yalnız ChatGPT'den gelir (Codex, `CODEX_HOME=%USERPROFILE%\.codex-chatgpt`); Claude çizmez, yalnız keser. Meshy yok.
+
+## Kurallar
+
+- Beş mağara türü: kristal (mor/pembe kristaller), buz, lav, kumtaşı maden (eski ahşap destekler, raylar), orman kökü (dev kökler, ışıldayan mantarlar).
+- İç oda (MG01–MG05): 1536 × 1024, OPAK. Kamera oyunla aynı: yukarıdan hafif eğik (3/4 üstten). Ortada geniş, BOŞ, düz bir oval zemin
+  (resmin yatayda %10–%90'ı, dikeyde %14–%90'ı arası); bu ovalin içinde hiçbir kaya, kristal, sütun, çukur, su ya da yazı yok
+  (oyun engelleri kendisi koyar). Ovalin dışında kalın kaya duvarlar. Alt kenarın ortasında oyuncunun girdiği tünel ağzı (ışıklı).
+- Saydam paftalar (MG06–MG08): 1536 × 1024, 3 sütun × 2 satır (hücre 512 × 512), her parça hücresinin ortasında, kenarlardan en az
+  40 px boşluk, parçalar birbirine değmez, yazı yok.
+- Biçem: ekteki oyun görselleriyle aynı: 2B çizgi film, kalın koyu dış hat, parlak dostça renkler, yumuşak ışık, çocuklara uygun, korkutucu değil.
+
+## Üretim (aynı anda tek istek)
+
+```
+CODEX_HOME=%USERPROFILE%\.codex-chatgpt CODEX_ISTEM=CHATGPT-ISTEMI-MAGARA.md CODEX_CIKIS=<kök>/hayalet-avcilari/gorsel/hammagara python araclar/codex_gorsel.py MG01 … MG08
+```
+
+## Kesim
+
+`python araclar/magara_kes.py` → `www/gorsel/mag-ic-<tur>.webp` (iç oda), `mag-agiz-<tur>`, `mag-kaya-<tur>`, `mag-hazine-<tur>`, `mag-simge`;
+`liste.js`'e eklenir. Türler: kristal, buz, lav, maden, orman.
+
+## Paftalar
+
+### MG01: kristal mağarası iç oda (opak)
+
+Ekler: `www/gorsel/tema6-zemin.webp`, `www/gorsel/sandik-acik.webp`.
+
+```
+A single top-down game background (3/4 view from slightly above) for a cute children's ghost-hunting game: the inside of a
+magical CRYSTAL CAVE. FULLY OPAQUE, 1536x1024, landscape.
+Layout (very important, the game places its own obstacles): a wide, FLAT, EMPTY oval cave floor fills the middle of the image
+(from about 10% to 90% of the width and from about 14% to 90% of the height). Inside this oval there are NO rocks, NO crystals,
+NO pillars, NO holes, NO water, NO characters and NO text: just smooth purple-grey stone floor with very soft subtle texture,
+gentle pools of pink and violet light and a few tiny sparkles painted flat on the ground.
+Outside the oval: thick rounded cave walls all around, with big glowing purple, pink and cyan crystal clusters growing out of the
+walls, soft glow, a little mist at the wall bases. At the BOTTOM CENTRE edge, a lit tunnel opening in the wall (the way back
+outside), with warm daylight coming in.
+Style: 2D cartoon, thick dark outlines on the walls and crystals, bright friendly colours, soft magical lighting, cosy not scary.
+```
+
+### MG02: buz mağarası iç oda (opak)
+
+Ekler: `www/gorsel/tema4-zemin.webp`, `www/gorsel/sandik-acik.webp`.
+
+```
+A single top-down game background (3/4 view from slightly above) for a cute children's ghost-hunting game: the inside of an
+ICE CAVE. FULLY OPAQUE, 1536x1024, landscape.
+Layout (very important, the game places its own obstacles): a wide, FLAT, EMPTY oval cave floor fills the middle of the image
+(from about 10% to 90% of the width and from about 14% to 90% of the height). Inside this oval there are NO rocks, NO ice spikes,
+NO pillars, NO holes, NO water, NO characters and NO text: just smooth pale blue frosted ice floor with very soft subtle cracks
+and a light dusting of snow, a few soft reflections painted flat on the ground.
+Outside the oval: thick rounded walls of blue glacier ice and snowy rock all around, with hanging icicles, frozen blue crystals
+and soft cold glow. At the BOTTOM CENTRE edge, a lit tunnel opening in the ice wall (the way back outside), warm daylight coming in.
+Style: 2D cartoon, thick dark outlines on the walls, bright friendly colours, soft lighting, cosy not scary.
+```
+
+### MG03: lav mağarası iç oda (opak)
+
+Ekler: `www/gorsel/tema5-zemin.webp`, `www/gorsel/sandik-acik.webp`.
+
+```
+A single top-down game background (3/4 view from slightly above) for a cute children's ghost-hunting game: the inside of a
+friendly VOLCANO LAVA CAVE. FULLY OPAQUE, 1536x1024, landscape.
+Layout (very important, the game places its own obstacles): a wide, FLAT, EMPTY oval cave floor fills the middle of the image
+(from about 10% to 90% of the width and from about 14% to 90% of the height). Inside this oval there are NO rocks, NO lava,
+NO pillars, NO holes, NO characters and NO text: just smooth dark basalt stone floor with very soft warm orange glow cracks
+painted flat on the ground (safe, not lava).
+Outside the oval: thick rounded dark volcanic rock walls all around, with small bright orange lava falls and glowing lava pools
+ONLY in the walls, red-orange crystals and a little warm smoke. At the BOTTOM CENTRE edge, a lit tunnel opening in the wall
+(the way back outside), daylight coming in.
+Style: 2D cartoon, thick dark outlines on the walls, bright friendly colours, warm soft lighting, cosy and fun, not scary.
+```
+
+### MG04: kumtaşı maden iç oda (opak)
+
+Ekler: `www/gorsel/tema3-zemin.webp`, `www/gorsel/sandik-acik.webp`.
+
+```
+A single top-down game background (3/4 view from slightly above) for a cute children's ghost-hunting game: the inside of an old
+SANDSTONE TREASURE MINE cave. FULLY OPAQUE, 1536x1024, landscape.
+Layout (very important, the game places its own obstacles): a wide, FLAT, EMPTY oval cave floor fills the middle of the image
+(from about 10% to 90% of the width and from about 14% to 90% of the height). Inside this oval there are NO rocks, NO carts,
+NO pillars, NO holes, NO water, NO characters and NO text: just smooth packed sandy-orange floor with very soft subtle texture
+and a few tiny gold glints painted flat on the ground.
+Outside the oval: thick rounded sandstone walls all around, with old wooden mine support beams, hanging lanterns giving warm
+light, little gold ore veins and an old rail track disappearing into the wall at one side. At the BOTTOM CENTRE edge, a lit tunnel
+opening in the wall framed with wooden beams (the way back outside), daylight coming in.
+Style: 2D cartoon, thick dark outlines on the walls, bright friendly colours, warm soft lighting, cosy not scary.
+```
+
+### MG05: orman kökü mağarası iç oda (opak)
+
+Ekler: `www/gorsel/tema2-zemin.webp`, `www/gorsel/sandik-acik.webp`.
+
+```
+A single top-down game background (3/4 view from slightly above) for a cute children's ghost-hunting game: the inside of a
+FOREST ROOT CAVE under a giant tree. FULLY OPAQUE, 1536x1024, landscape.
+Layout (very important, the game places its own obstacles): a wide, FLAT, EMPTY oval cave floor fills the middle of the image
+(from about 10% to 90% of the width and from about 14% to 90% of the height). Inside this oval there are NO rocks, NO roots,
+NO mushrooms, NO pillars, NO holes, NO water, NO characters and NO text: just smooth soft earthy floor with very soft moss
+patches painted flat on the ground and gentle green light spots.
+Outside the oval: thick rounded earth and stone walls all around, with huge twisting tree roots growing through them, glowing
+blue and green mushrooms, hanging vines and fireflies. At the BOTTOM CENTRE edge, a lit tunnel opening between the roots
+(the way back outside), daylight coming in.
+Style: 2D cartoon, thick dark outlines on the walls and roots, bright friendly colours, soft magical lighting, cosy not scary.
+```
+
+### MG06: mağara ağızları (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/pr-ev-tema4-taban.webp`, `www/gorsel/kule-taban.webp`, `www/gorsel/sandik-acik.webp`.
+
+```
+A sprite sheet of 6 separate game objects for a cute children's ghost-hunting game: CAVE ENTRANCES that sit on the ground of
+the outdoor map. FULLY TRANSPARENT background. Exactly 3 columns and 2 rows on a 1536x1024 canvas, one object centred in each
+512x512 cell, at least 40 px of empty space around every object, objects never touch. No text.
+Every entrance: seen from slightly above and in front (3/4 view, same camera as the attached house), a small rocky hill / mound
+with a big dark arched cave opening facing the viewer at the bottom middle, a soft glow coming from deep inside, a little
+ghost-shaped wisp peeking from the darkness (cute, not scary). The bottom edge is the ground line.
+Row 1:
+ 1 CRYSTAL cave entrance: grey-purple rock with glowing purple and pink crystals around the arch.
+ 2 ICE cave entrance: snowy rock and blue glacier ice with icicles around the arch.
+ 3 LAVA cave entrance: dark volcanic rock with tiny glowing orange cracks and a little warm smoke at the top.
+Row 2:
+ 4 MINE entrance: sandstone hill with a wooden beam frame around the opening, a hanging lantern and a little rail track coming out.
+ 5 FOREST ROOT cave entrance: an earthy mound under big twisting tree roots and moss, glowing mushrooms at the sides.
+ 6 HUD ICON: a small round simple cave entrance with a glowing opening and a tiny cute ghost face inside, readable at small size.
+```
+
+Kesim: mag-agiz-<tur> 320 (uzun kenar), mag-simge 128.
+
+### MG07: mağara kayaları (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/kule-taban.webp`, `www/gorsel/sandik-acik.webp`.
+
+```
+A sprite sheet of 6 separate game obstacles for a cute children's ghost-hunting game: ROCK PILLARS that stand on the floor
+inside caves. FULLY TRANSPARENT background. Exactly 3 columns and 2 rows on a 1536x1024 canvas, one object centred in each
+512x512 cell, at least 40 px of empty space around every object, objects never touch. No text.
+Every pillar: seen from slightly above (3/4 top-down view), a chunky round rock formation about as wide as it is tall, with a
+round base footprint and a soft dark contact shadow under it. The bottom edge is the floor line.
+Row 1:
+ 1 CRYSTAL cave pillar: grey-purple rock with a cluster of glowing purple and pink crystals on top.
+ 2 ICE cave pillar: a block of blue glacier ice and snowy rock with small icicles.
+ 3 LAVA cave pillar: dark basalt rock with glowing orange cracks (no flowing lava).
+Row 2:
+ 4 MINE pillar: a sandstone boulder with an old wooden support beam leaning on it.
+ 5 FOREST ROOT pillar: a mossy rock wrapped by thick twisting tree roots with two small glowing mushrooms.
+ 6 A plain round grey cave boulder with moss spots (spare).
+```
+
+Kesim: mag-kaya-<tur> 200, mag-kaya-yedek 200.
+
+### MG08: kırılan hazine yığınları (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/sandik-acik.webp`, `www/gorsel/sandik-mucevher-acik.webp`.
+
+```
+A sprite sheet of 6 separate game objects for a cute children's ghost-hunting game: small BREAKABLE TREASURE CLUSTERS that the
+player shoots to get coins inside caves. FULLY TRANSPARENT background. Exactly 3 columns and 2 rows on a 1536x1024 canvas, one
+object centred in each 512x512 cell, at least 40 px of empty space around every object, objects never touch. No text.
+Every cluster: seen from slightly above (3/4 view), sitting on the floor, small and sparkly, with a soft contact shadow.
+Row 1:
+ 1 CRYSTAL cave: a cluster of shiny purple and pink crystals with gold coins peeking between them.
+ 2 ICE cave: a clear blue ice crystal lump with gold coins and a gem frozen inside.
+ 3 LAVA cave: a cracked open geode rock glowing orange inside, full of red gems and gold coins.
+Row 2:
+ 4 MINE: a small pile of gold ore nuggets and coins on a little wooden plank.
+ 5 FOREST ROOT cave: a glowing mushroom cluster with gems and coins at its base.
+ 6 BROKEN version (generic): a small scatter of crystal shards and pebbles on the floor, no coins (shown after breaking).
+```
+
+Kesim: mag-hazine-<tur> 150, mag-hazine-kirik 150.

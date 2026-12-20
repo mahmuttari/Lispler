@@ -2462,4 +2462,12 @@ I18N.es = {
   "🧩 Bulmacayı çözdün! +{n} 💰": "🧩 ¡Rompecabezas resuelto! +{n} 💰",
   "🧩 Bulmacalar": "🧩 Rompecabezas",
   "🧩 Bulmacaları çöz": "🧩 Resolver rompecabezas",
+  "🕳️ Mağaraya gir: önünde dur!": "🕳️ Entra en la cueva: ¡quédate delante!",
+  "👻 Dalga {n}/3": "👻 Oleada {n}/3",
+  "🗿 Mağara bekçisi geldi!": "🗿 ¡Llegó el guardián de la cueva!",
+  "✨ Mağara temizlendi! Hazine sandığını aç": "✨ ¡Cueva limpia! Abre el cofre del tesoro",
+  "🚪 Çıkış açıldı: tünelden dışarı çık": "🚪 Salida abierta: sal por el túnel",
+  "🕳️ Mağara temizlendi!": "🕳️ ¡Cueva limpia!",
+  "Mağaraya giriliyor…": "Entrando en la cueva…",
+  "Dışarı çıkılıyor…": "Saliendo…",
 };

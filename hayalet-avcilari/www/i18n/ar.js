@@ -2462,4 +2462,12 @@ I18N.ar = {
   "🧩 Bulmacayı çözdün! +{n} 💰": "🧩 حللت اللغز! +{n} 💰",
   "🧩 Bulmacalar": "🧩 الألغاز",
   "🧩 Bulmacaları çöz": "🧩 حل الألغاز",
+  "🕳️ Mağaraya gir: önünde dur!": "🕳️ ادخل الكهف: قف أمامه!",
+  "👻 Dalga {n}/3": "👻 الموجة {n}/3",
+  "🗿 Mağara bekçisi geldi!": "🗿 جاء حارس الكهف!",
+  "✨ Mağara temizlendi! Hazine sandığını aç": "✨ تم تنظيف الكهف! افتح صندوق الكنز",
+  "🚪 Çıkış açıldı: tünelden dışarı çık": "🚪 فُتح المخرج: اخرج عبر النفق",
+  "🕳️ Mağara temizlendi!": "🕳️ تم تنظيف الكهف!",
+  "Mağaraya giriliyor…": "جارٍ دخول الكهف…",
+  "Dışarı çıkılıyor…": "جارٍ الخروج…",
 };

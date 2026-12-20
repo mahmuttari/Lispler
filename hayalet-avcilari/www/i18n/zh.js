@@ -2462,4 +2462,12 @@ I18N.zh = {
   "🧩 Bulmacayı çözdün! +{n} 💰": "🧩 谜题解开了！+{n} 💰",
   "🧩 Bulmacalar": "🧩 谜题",
   "🧩 Bulmacaları çöz": "🧩 去解谜",
+  "🕳️ Mağaraya gir: önünde dur!": "🕳️ 进入洞穴：站在洞口前！",
+  "👻 Dalga {n}/3": "👻 第 {n}/3 波",
+  "🗿 Mağara bekçisi geldi!": "🗿 洞穴守卫来了！",
+  "✨ Mağara temizlendi! Hazine sandığını aç": "✨ 洞穴已清空！打开宝箱",
+  "🚪 Çıkış açıldı: tünelden dışarı çık": "🚪 出口已开：从隧道出去",
+  "🕳️ Mağara temizlendi!": "🕳️ 洞穴已清空！",
+  "Mağaraya giriliyor…": "正在进入洞穴…",
+  "Dışarı çıkılıyor…": "正在出去…",
 };

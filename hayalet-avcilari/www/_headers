@@ -1,6 +1,0 @@
-# YKP1 (20 Ara 2026): resimler her açılışta tek tek yeniden sorulmasın. Tarayıcı bir saat sormadan kullanır; sonra bir hafta
-# boyunca önbellekteki resmi hemen gösterip arkadan tazeler. Betikler ve sayfa varsayılan kalır (güncelleme hemen gelsin).
-/gorsel/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
-/hayalet-avcilari/gorsel/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=604800

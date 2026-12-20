@@ -1,0 +1,832 @@
+/* ============================================================
+   HAYALET AVCILARI — MAĞARALAR (MGR1)
+   Kullanıcı (20 Aralık 2026): "Bazen bazı bölümlerde mağaralar olsun. Mağaraya girince farklı bir yere geçiş yapılsın. Mağara
+   içindeki hayaletleri temizlesin. Orada ganimetler bulsun."
+   - MAGARA.ILK. bölümden başlayıp her MAGARA.ARALIK bölümde (Dünya Turu'nda aynı sıra numarası) haritada bir mağara ağzı durur.
+   - Ağzın önünde GIRIS_SURE sn durunca kararma perdesiyle mağaranın iç dünyasına geçilir; dış dünya saklanır, çıkışta geri konur.
+   - MGR2 (kullanıcı: "açık meydan gibi olmasın, küçük küçük dehlizlerden geçiyormuş gibi olsun"): içerisi küçük odalar ve
+     dar dehlizler; her odada uyuyan hayaletler, odaya girince uyanır; en uzak odada mağara bekçisi. Etraf karanlık.
+   - Hepsi temizlenince bekçi odasında hazine sandığı belirir; açılınca çıkış açılır.
+   - Dokununca kırılan hazine yığınları para (biri ayrıca elmas) düşürür. Erken çıkış serbest ama temizlenmeyen mağara baştan başlar.
+   - Yalnız çevrimdışı (online.mode doluysa hiçbir şey yapılmaz). Rastgelelik yok: tohum yolculukRastgele ile.
+   - Görseller: mag-ic-<tur>, mag-agiz-<tur>, mag-kaya-<tur>, mag-hazine-<tur>, mag-hazine-kirik; yoksa kod yedeği.
+   ============================================================ */
+
+const MAGARA = {
+  ILK: 3, ARALIK: 3,          // 3, 6, 9, 12 … bölümlerde bir mağara ağzı (Dünya Turu'nda aynı sıra numarası)
+  C: 64, NX: 44, NY: 30,       // MGR2: 64 px hücreli ızgara (dünya 2816x1920); kenardaki 2 hücre hep kaya
+  ODA: 8,                     // küçük oda sayısı (4-6 x 3-5 hücre), aralarında 2 hücrelik (128 px) dar dehlizler
+  UYANMA: 360,                // uyuyan hayalete bu kadar yaklaşınca (ya da odasına girince) o odanın hayaletleri uyanır
+  ISIK_IC: 200, ISIK_DIS: 460, // yuvarlak ışık halkası (ekran px; sisin üstüne hafif)
+  // MGR3 keşif sisi (kullanıcı: "ilerisi görünmesin, yürüdükçe aydınlansın"): hücre birimi
+  ISIK_HUCRE: 2.6, ISIK_SON: 5,  // fener: bu yarıçapa dek tam aydınlık, ISIK_SON'da görülmüş-loşluğuna iner
+  KESIF: 4.5,                  // avcının bu yarıçapındaki hücreler "görülmüş" olur
+  GORULMUS: 0.66,              // görülmüş ama fener dışındaki yerin karanlığı (0 açık, 1 kapkara); görülmemiş yer 1
+  AGIZ_BOY: 230,              // ağız resminin dünyadaki uzun kenarı (px)
+  GIRIS_YARICAP: 46, GIRIS_SURE: 1.0, // ağzın önündeki noktaya bu kadar yakın bu kadar sn durunca girilir
+  PERDE: 0.55,                // sn, kararma geçişi (az harekette 0)
+  CIKIS_YARICAP: 60, CIKIS_ERKEN: 3, // tünel noktası; erken çıkış girişten 3 sn sonra serbest
+  BEKCI_CAN: (L) => 10 + 2 * L, // en uzak odada tek büyük "mağara bekçisi" (isBoss DEĞİL)
+  KAYA: 3,                    // büyük odaların köşesinde en çok 3 kaya sütunu
+  HAZINE: 4,                  // 4 kırılan hazine yığını (dokununca kırılır)
+  HAZINE_PARA: (L) => 6 + L,
+  // MGR3 süsler (mag-sus-<tur>-1..6: ağ, sarkıt, dikit, hayalet dehlizi, türe özgü 2 süs); yerleşim kurallı (magaraSuslar)
+  DEHLIZ_HAYALET: (L) => Math.min(4, 1 + Math.floor(L / 5)), // uyanan odada her dehlizden çıkan ek hayalet
+  DEHLIZ_ARA: 2.5,            // sn, dehlizden iki çıkış arası  // yığın başına 3 para pikabı, her biri bu değer; yığınlardan biri ayrıca 1 elmas
+};
+
+const MAGARA_TURLER = ["kristal", "buz", "lav", "maden", "orman"];
+// kod yedeği renkleri: taş (dış), zemin (oval), vurgu (elmaslar)
+const MAGARA_RENK = {
+  kristal: { tas: "#1e1533", zemin: "#4c3d6e", vurgu: "#c084fc" },
+  buz: { tas: "#0f2333", zemin: "#5b8bb0", vurgu: "#bae6fd" },
+  lav: { tas: "#2a0f0a", zemin: "#5c2c1c", vurgu: "#f97316" },
+  maden: { tas: "#1f1a14", zemin: "#5a4a36", vurgu: "#facc15" },
+  orman: { tas: "#0f1f14", zemin: "#3d5c34", vurgu: "#86efac" },
+};
+// mağaraya girerken saklanıp yeni boş diziyle değiştirilen dünya alanları
+const MAGARA_DIZILER = ["walls", "waters", "spikes", "lavas", "kopruler", "_kopruSular", "kopruAcik", "timsahlar", "calilar", "_caliSular",
+  "baliklar", "ghosts", "pickups", "projectiles", "enemyProjectiles", "effects", "yuvalar", "sandiklar"];
+const MAGARA_ALANLAR = ["worldW", "worldH", ...MAGARA_DIZILER, "ev", "_yolculukDuzen", "_yolculukDonatilar"];
+
+let _mag = null; // { anahtar, oyuncu, agiz, temiz, ilerleme, ic, perde, ipucu, uzaklas }
+
+// ---- Yardımcılar ----
+function magaraKapali() { return typeof online === "object" && online && !!online.mode; }
+function magaraIcinde() { return !!(_mag && _mag.ic); }
+function magaraPerdede() { return !!(_mag && _mag.perde); } // game.js: perdede avcı yürümez, hedeflenmez
+function magaraBolumSayisi(lv) { return lv >= MAGARA.ILK && (lv - MAGARA.ILK) % MAGARA.ARALIK === 0; }
+function magaraOyunBasi() { _mag = null; } // içerideysek dünyayı geri yüklemeden at: yeni oyun dünyayı kendisi kurar
+
+function magaraT(m, d) {
+  if (typeof t === "function") return t(m, d);
+  return d ? Object.keys(d).reduce((s, k) => s.split("{" + k + "}").join(d[k]), m) : m;
+}
+function magaraToast(m, d) { if (typeof showToast === "function") showToast(magaraT(m, d)); }
+function magaraSes(ad) { if (typeof audio === "object" && audio && typeof audio[ad] === "function") audio[ad](); }
+function magaraGorsel(k) {
+  const g = typeof gorsel === "function" ? gorsel(k) : null;
+  return g && g.naturalWidth ? g : null;
+}
+function magaraBos(x, y, r) {
+  const s = typeof freeSpot === "function" ? freeSpot(x, y, r) : null;
+  return s && Number.isFinite(s.x) ? s : { x, y };
+}
+
+function magaraAnahtar() {
+  const ulke = typeof turUlkesi === "function" && turUlkesi() && typeof yolculukUlkeKodu === "function" ? yolculukUlkeKodu() : "-";
+  return `${game.level}|${game.dunyaTuru ? 1 : 0}|${ulke}`;
+}
+
+// Belirlenimli [0,1): bölüm + ülke + anahtar
+function magaraRastgele(anahtar) {
+  const ulke = typeof yolculukUlkeKodu === "function" ? yolculukUlkeKodu() : "-";
+  if (typeof yolculukRastgele === "function") return yolculukRastgele(game.level || 0, ulke, 77, anahtar);
+  let h = 2166136261;
+  const s = `${game.level}|${ulke}|${anahtar}`;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+  return h / 4294967296;
+}
+
+function magaraTurSec() {
+  const u = typeof turUlkesi === "function" ? turUlkesi() : null;
+  if (u) {
+    const a = u.aile;
+    if (a === "K" || a === "KA") return "buz";
+    if (a === "DA" || a === "LA") return "lav";
+    if (a === "KS" || a === "KP" || a === "SH") return "maden";
+    if (a === "SV" || a === "GA" || a === "GDA") return "orman";
+    return "kristal";
+  }
+  const i = typeof LEVEL_THEMES !== "undefined" && typeof getTheme === "function" ? LEVEL_THEMES.indexOf(getTheme()) : -1;
+  return ["kristal", "orman", "maden", "buz", "lav", "kristal"][i] || "kristal";
+}
+
+// ---- Kurulum (dışarıdayken, anahtar değişince) ----
+function magaraKur() {
+  _mag = { anahtar: magaraAnahtar(), oyuncu: game.player, agiz: null, temiz: false, ilerleme: 0, ic: null, perde: null, ipucu: false, uzaklas: false };
+  if (!magaraBolumSayisi(game.level || 0) || typeof totemYerBul !== "function") return _mag;
+  const W = game.worldW, H = game.worldH;
+  let yer = null;
+  for (const [fx, fy] of [[0.5, 0.3], [0.35, 0.7], [0.65, 0.7]]) { yer = totemYerBul(W * fx, H * fy, 70); if (yer) break; }
+  if (!yer) return _mag;
+  const tur = magaraTurSec(), g = magaraGorsel(`mag-agiz-${tur}`);
+  let w = 230, h = 190;
+  if (g) {
+    if (g.naturalWidth >= g.naturalHeight) { w = MAGARA.AGIZ_BOY; h = w * g.naturalHeight / g.naturalWidth; }
+    else { h = MAGARA.AGIZ_BOY; w = h * g.naturalWidth / g.naturalHeight; }
+  }
+  const nokta = magaraBos(yer.x, yer.y + h / 2 + 18, 20);
+  _mag.agiz = { x: yer.x, y: yer.y, w, h, nokta, tur }; // x,y: ağzın ortası; ağız çarpışmaya girmez
+  return _mag;
+}
+
+// ---- Yerleşim (MGR2): küçük odalar + 2 hücrelik dar dehlizler ----
+// Saf: rnd(anahtar) → [0,1). Hücre 1 = yürünür. Oda 0 başlangıç (altta ortada, tünel), son = başlangıca en uzak oda (bekçi).
+function magaraYerlesim(rnd) {
+  const C = MAGARA.C, nx = MAGARA.NX, ny = MAGARA.NY, hucre = new Uint8Array(nx * ny), odalar = [], koridorlar = [];
+  const icerde = (o) => o.x >= 2 && o.y >= 2 && o.x + o.w <= nx - 2 && o.y + o.h <= ny - 2;
+  const carpisir = (o) => odalar.some((b) => o.x < b.x + b.w + 2 && o.x + o.w + 2 > b.x && o.y < b.y + b.h + 2 && o.y + o.h + 2 > b.y);
+  const ilk = { x: Math.floor(nx / 2) - 2, y: ny - 3 - 4, w: 5, h: 4, bag: [] };
+  odalar.push(ilk);
+  for (let d = 0; d < 900 && odalar.length < MAGARA.ODA; d++) {
+    const bi = rnd(`b${d}`) < 0.6 ? odalar.length - 1 : Math.floor(rnd(`bs${d}`) * odalar.length);
+    const b = odalar[bi];
+    const w = 4 + Math.floor(rnd(`w${d}`) * 3), h = 3 + Math.floor(rnd(`h${d}`) * 3);
+    const yon = Math.floor(rnd(`y${d}`) * 4), ara = 3 + Math.floor(rnd(`a${d}`) * 5), kay = Math.floor(rnd(`k${d}`) * 5) - 2;
+    const o = { w, h, bag: [] };
+    if (yon === 0) { o.x = b.x + b.w + ara; o.y = b.y + Math.floor((b.h - h) / 2) + kay; }
+    else if (yon === 1) { o.x = b.x - ara - w; o.y = b.y + Math.floor((b.h - h) / 2) + kay; }
+    else if (yon === 2) { o.y = b.y - ara - h; o.x = b.x + Math.floor((b.w - w) / 2) + kay; }
+    else { o.y = b.y + b.h + ara; o.x = b.x + Math.floor((b.w - w) / 2) + kay; }
+    if (!icerde(o) || carpisir(o)) continue;
+    const yi = odalar.length;
+    odalar.push(o); o.bag.push(bi); b.bag.push(yi);
+    koridorlar.push({ a: bi, b: yi, yatayOnce: rnd(`l${d}`) < 0.5 });
+  }
+  // en çok bir döngü: birbirine yakın, bağlı olmayan iki oda
+  if (rnd("dongu") < 0.5) {
+    let en = null, enD = 15;
+    for (let i = 1; i < odalar.length; i++) for (let j = i + 1; j < odalar.length; j++) {
+      if (odalar[i].bag.includes(j)) continue;
+      const A = odalar[i], B = odalar[j];
+      const dd = Math.abs(A.x + A.w / 2 - B.x - B.w / 2) + Math.abs(A.y + A.h / 2 - B.y - B.h / 2);
+      if (dd < enD) { enD = dd; en = [i, j]; }
+    }
+    if (en) { odalar[en[0]].bag.push(en[1]); odalar[en[1]].bag.push(en[0]); koridorlar.push({ a: en[0], b: en[1], yatayOnce: rnd("dongu-l") < 0.5 }); }
+  }
+  const oy = (x0, y0, x1, y1) => {
+    for (let y = Math.max(2, y0); y <= Math.min(ny - 3, y1); y++)
+      for (let x = Math.max(2, x0); x <= Math.min(nx - 3, x1); x++) hucre[y * nx + x] = 1;
+  };
+  for (const o of odalar) oy(o.x, o.y, o.x + o.w - 1, o.y + o.h - 1);
+  const merkez = (o) => [Math.floor(o.x + o.w / 2), Math.floor(o.y + o.h / 2)];
+  for (const k of koridorlar) {
+    let [ax, ay] = merkez(odalar[k.a]), [bx, by] = merkez(odalar[k.b]);
+    if (!k.yatayOnce) { [ax, ay, bx, by] = [bx, by, ax, ay]; } // dikey önce = ters yönden yatay önce
+    oy(Math.min(ax, bx) - 1, ay - 1, Math.max(ax, bx), ay); // yatay kol (2 hücre)
+    oy(bx - 1, Math.min(ay, by) - 1, bx, Math.max(ay, by)); // dikey kol (2 hücre)
+  }
+  // başlangıçtan uzaklık (hücre BFS)
+  const uzak = new Int32Array(nx * ny).fill(-1), kuyruk = [];
+  const [sx, sy] = merkez(ilk);
+  uzak[sy * nx + sx] = 0; kuyruk.push(sy * nx + sx);
+  for (let q = 0; q < kuyruk.length; q++) {
+    const c = kuyruk[q], x = c % nx, y = (c - x) / nx;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const X = x + dx, Yy = y + dy, n = Yy * nx + X;
+      if (X < 0 || Yy < 0 || X >= nx || Yy >= ny || !hucre[n] || uzak[n] >= 0) continue;
+      uzak[n] = uzak[c] + 1; kuyruk.push(n);
+    }
+  }
+  let son = 0, sonD = -1;
+  odalar.forEach((o, i) => { const [mx, my] = merkez(o); o.uzak = uzak[my * nx + mx]; if (i && o.uzak > sonD) { sonD = o.uzak; son = i; } });
+  const cikmazlar = [];
+  odalar.forEach((o, i) => { if (i && i !== son && o.bag.length === 1) cikmazlar.push(i); });
+  return { C, nx, ny, W: nx * C, H: ny * C, hucre, odalar, koridorlar, baslangic: 0, son, cikmazlar, uzak };
+}
+
+// Yürünmez hücreleri dikdörtgenlere birleştirir (satır şeritleri, alt alta aynı şeritler tek kutu). deger: birleştirilecek hücre değeri.
+function magaraDuvarlarIzgara(Y, deger = 0) {
+  const { C, nx, ny, hucre } = Y, out = [];
+  let acik = new Map();
+  for (let y = 0; y <= ny; y++) {
+    const yeni = new Map();
+    if (y < ny) {
+      for (let x = 0; x < nx;) {
+        if (hucre[y * nx + x] !== deger) { x++; continue; }
+        const x0 = x;
+        while (x < nx && hucre[y * nx + x] === deger) x++;
+        const k = `${x0},${x}`, eski = acik.get(k);
+        if (eski) { eski.h += C; acik.delete(k); yeni.set(k, eski); }
+        else yeni.set(k, { x: x0 * C, y: y * C, w: (x - x0) * C, h: C });
+      }
+    }
+    for (const r of acik.values()) out.push(r);
+    acik = yeni;
+  }
+  return out;
+}
+
+function magaraOdaPx(Y, o) {
+  const C = Y.C;
+  return { x: o.x * C, y: o.y * C, w: o.w * C, h: o.h * C, cx: (o.x + o.w / 2) * C, cy: (o.y + o.h / 2) * C };
+}
+
+function magaraHazineler(Y) {
+  const sira = Y.cikmazlar.slice();
+  Y.odalar.forEach((o, i) => { if (i && i !== Y.son && !sira.includes(i)) sira.push(i); });
+  if (!sira.length) sira.push(Y.son);
+  const list = [], sayac = {};
+  for (let i = 0; i < MAGARA.HAZINE; i++) {
+    const oi = sira[i % sira.length], n = sayac[oi] = (sayac[oi] || 0) + 1, R = magaraOdaPx(Y, Y.odalar[oi]);
+    const ofs = [[0, 0], [-80, 30], [80, 30], [0, -50]][(n - 1) % 4];
+    list.push({ x: R.cx + ofs[0], y: R.cy + ofs[1], oda: oi, kirik: false, ilk: i === 0 });
+  }
+  return list;
+}
+
+// Oda içi hücre koridor ağzına (odanın dışındaki yürünür hücreye) 2 hücreden yakın mı
+function magaraKoridoraYakin(Y, o, ix, iy) {
+  for (let y = iy - 2; y <= iy + 2; y++) for (let x = ix - 2; x <= ix + 2; x++) {
+    if (x < 0 || y < 0 || x >= Y.nx || y >= Y.ny || !Y.hucre[y * Y.nx + x]) continue;
+    if (x < o.x || x >= o.x + o.w || y < o.y || y >= o.y + o.h) return true;
+  }
+  return false;
+}
+
+// MGR3b: süsler kurallı yerleşir (kullanıcı: "bütünlük olsun, rastgele olmasın"). Hiç zar yok; her odanın bir ROLÜ var ve süsler
+// o role göre odanın dikey eksenine SİMETRİK konur. Bir çiftin iki yanından biri koridor ağzına düşüyorsa ikisi de konmaz (simetri bozulmaz).
+//  giriş odası : tünelin iki yanında türe özgü süs çifti (fener/kemer…), üst köşelerde sarkıt
+//  yuva odası  : ortada hayalet dehlizi (L≥8: eksenin iki yanında iki dehliz), dehlizin iki yanında dikit çifti, iki üst köşede örümcek ağı,
+//                üst duvar ortasında sarkıt
+//  hazine odası: hazineler ortada, dehliz üst duvar ortasında, alt köşelerde türe özgü süs çifti, üst köşelerde sarkıt
+//  bekçi odası : dört iç köşede dikit (taht çerçevesi), yan duvar ortalarında türe özgü süs çifti, iki üst köşede ağ
+//  koridorlar  : üstü kaya olan koridor hücrelerinde eşit aralıklı sarkıt dizisi (bölüm 10'dan sonra sıklaşır)
+// Ülke/mağara türü resimleri seçer (mag-sus-<tur>-n), bölüm dehliz sayısını ve sarkıt ritmini değiştirir.
+function magaraSuslar(Y, tur, hazineler, kayalar) {
+  const C = Y.C, L = game.level || 1, isim = (n) => `mag-sus-${tur}-${n}`;
+  const duz = [], dikili = [], dehlizler = [], dolu = kayalar.map((q) => ({ x: q.x, y: q.y }));
+  const hazineOda = new Set(hazineler.map((h) => h.oda));
+  const yurur = (ix, iy) => ix >= 0 && iy >= 0 && ix < Y.nx && iy < Y.ny && !!Y.hucre[iy * Y.nx + ix];
+  const uygun = (o, ix, iy, d = 96) => {
+    if (!yurur(ix, iy) || ix < o.x || ix >= o.x + o.w || iy < o.y || iy >= o.y + o.h) return false;
+    for (let y = iy - 1; y <= iy + 1; y++) for (let x = ix - 1; x <= ix + 1; x++) // koridor ağzına bitişik olmasın
+      if (yurur(x, y) && (x < o.x || x >= o.x + o.w || y < o.y || y >= o.y + o.h)) return false;
+    const x = (ix + 0.5) * C, y = (iy + 0.5) * C;
+    return !dolu.some((q) => Math.hypot(q.x - x, q.y - y) < d) && !hazineler.some((h) => Math.hypot(h.x - x, h.y - y) < 90);
+  };
+  const dik = (ix, iy, n) => { const x = (ix + 0.5) * C, y = (iy + 0.5) * C; dikili.push({ x, y, sus: isim(n), boy: n === 3 ? 92 : 104, taban: 14, duvar: { x: x - 22, y: y - 12, w: 44, h: 24 } }); dolu.push({ x, y }); };
+  // eksene göre ayna çifti: sol hücre ixL ise sağ hücre o.x + o.w - 1 - (ixL - o.x)
+  const ciftler = (o, adaylar, n) => adaylar.some(([ixL, iy]) => cift(o, ixL, iy, n)); // ilk uygun simetrik çift
+  const cift = (o, ixL, iy, n) => { const ixR = 2 * o.x + o.w - 1 - ixL; if (ixR - ixL < 2 || !uygun(o, ixL, iy) || !uygun(o, ixR, iy)) return false; dik(ixL, iy, n); dik(ixR, iy, n); return true; };
+  const ag = (o) => { duz.push({ sus: isim(1), x: o.x * C, y: o.y * C, boy: 92, kose: 1 }); duz.push({ sus: isim(1), x: (o.x + o.w) * C, y: o.y * C, boy: 92, kose: -1 }); };
+  const sarkitKose = (o) => { for (const ix of [o.x, o.x + o.w - 1]) if (!yurur(ix, o.y - 1)) duz.push({ sus: isim(2), x: (ix + 0.5) * C, y: o.y * C - 14, boy: 96, sarkit: true }); };
+  const sarkitOrta = (o) => { const cx = (o.x + o.w / 2) * C; if (!yurur(Math.floor(o.x + o.w / 2), o.y - 1)) duz.push({ sus: isim(2), x: cx, y: o.y * C - 14, boy: 104, sarkit: true }); };
+  const dehliz = (o, i, x, y) => { dehlizler.push({ x, y, oda: i, kalan: MAGARA.DEHLIZ_HAYALET(L), sayac: 0.6 + dehlizler.length % 2, isik: 0 }); dolu.push({ x, y }); };
+  Y.odalar.forEach((o, i) => {
+    const cx = (o.x + o.w / 2) * C, cy = (o.y + o.h / 2) * C, alt = o.y + o.h - 1;
+    if (i === 0) { // giriş
+      ciftler(o, [[o.x, alt], [o.x + 1, alt], [o.x, alt - 1], [o.x, o.y]], 6);
+      sarkitKose(o);
+    } else if (i === Y.son) { // bekçi
+      cift(o, o.x, alt, 3); if (o.h >= 4) cift(o, o.x + 1, o.y + 1, 3);
+      ciftler(o, [[o.x, Math.floor(o.y + o.h / 2)], [o.x + 1, alt], [o.x + 1, o.y]], 5);
+      ag(o); sarkitOrta(o);
+    } else if (hazineOda.has(i)) { // hazine
+      dehliz(o, i, cx, (o.y + 0.6) * C);
+      ciftler(o, [[o.x, alt], [o.x + 1, alt], [o.x, alt - 1], [o.x, o.y + 1]], 5);
+      sarkitKose(o);
+    } else { // yuva
+      if (L >= 8 && o.w >= 5) { dehliz(o, i, cx - 1.1 * C, cy); dehliz(o, i, cx + 1.1 * C, cy); }
+      else dehliz(o, i, cx, cy);
+      const iy = Math.floor(o.y + o.h / 2);
+      ciftler(o, [[o.x, iy], [o.x, alt], [o.x + 1, alt], [o.x + 1, iy]], 3); // üst köşeler ağların
+      ag(o); sarkitOrta(o);
+    }
+  });
+  // koridor sarkıtları: üstü kaya olan, hiçbir odaya ait olmayan hücrelerde sabit ritim
+  const odada = (x, y) => Y.odalar.some((o) => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
+  const ritim = L >= 10 ? 3 : 4;
+  for (let y = 1; y < Y.ny - 1; y++) for (let x = 1; x < Y.nx - 1; x++) {
+    if (!yurur(x, y) || yurur(x, y - 1) || odada(x, y) || x % ritim) continue;
+    if (!yurur(x - 1, y) || !yurur(x + 1, y)) continue; // yalnız yatay koridorun düz kısmında
+    duz.push({ sus: isim(2), x: (x + 0.5) * C, y: y * C - 14, boy: 88, sarkit: true });
+  }
+  return { duz, dikili, dehlizler };
+}
+
+// Kayalar da kurallı: hazine/yuva odalarının (≥5x4) alt köşelerine simetrik çift; en çok MAGARA.KAYA çift
+function magaraKayalar(Y, hazineler) {
+  const list = [], C = Y.C;
+  const bos = (o, ix, iy) => {
+    if (magaraKoridoraYakin(Y, o, ix, iy)) return false;
+    const x = (ix + 0.5) * C, y = (iy + 0.5) * C;
+    return !hazineler.some((h) => Math.hypot(h.x - x, h.y - y) < 110);
+  };
+  let cift = 0;
+  for (let i = 1; i < Y.odalar.length && cift < MAGARA.KAYA; i++) {
+    const o = Y.odalar[i];
+    if (i === Y.son || o.w < 5 || o.h < 4) continue;
+    const iy = o.y + o.h - 2, a = o.x + 1, b = o.x + o.w - 2;
+    if (!bos(o, a, iy) || !bos(o, b, iy)) continue;
+    for (const ix of [a, b]) { const x = (ix + 0.5) * C, y = (iy + 0.5) * C; list.push({ x, y, duvar: { x: x - 30, y: y - 18, w: 60, h: 36 } }); }
+    cift++;
+  }
+  return list;
+}
+
+function magaraYoldaslar(P) {
+  const ofs = [[-60, 8], [60, 8], [-40, 50]];
+  ["bot", "bot2", "pet"].forEach((ad, i) => {
+    const b = game[ad];
+    if (!b || !Number.isFinite(b.x)) return;
+    const s = magaraBos(P.x + ofs[i][0], P.y + ofs[i][1], b.r || 14);
+    b.x = s.x; b.y = s.y;
+  });
+}
+
+function magaraKameraOrtala() {
+  const P = game.player, W = game.W || 0, H = game.H || 0;
+  const x = Math.max(0, Math.min(Math.max(0, game.worldW - W), P.x - W / 2));
+  const y = Math.max(0, Math.min(Math.max(0, game.worldH - H), P.y - H / 2));
+  if (game.camera) { game.camera.x = x; game.camera.y = y; }
+  if (game.mantikKamera) { game.mantikKamera.x = x; game.mantikKamera.y = y; }
+}
+
+function magaraUyut(g, oda) {
+  g._magUyku = { hiz: g.speed, ates: g.nextShot };
+  g.speed = 0; g.nextShot = Infinity; g.oda = oda;
+}
+function magaraOdaUyandir(ic, oda) {
+  const simdi = performance.now();
+  for (const g of game.ghosts) {
+    if (!g._magUyku || g.oda !== oda) continue;
+    g.speed = g._magUyku.hiz;
+    g.nextShot = Number.isFinite(g._magUyku.ates) ? simdi + 800 : g._magUyku.ates;
+    g._magUyku = null;
+    if (g.magaraBekci) magaraToast("🗿 Mağara bekçisi geldi!");
+  }
+  ic.uyanik[oda] = true;
+}
+
+// Odalara uyuyan hayaletler ve son odaya bekçi (girişte bir kez)
+function magaraHayaletleriKur(ic) {
+  const Y = ic.Y, C = Y.C, L = game.level || 1, duvarlar = game.walls;
+  const n = Math.min(5, 2 + Math.floor(L / 4));
+  game.walls = []; // spawnGhost'un boş yer araması kaya içinde uzun sürmesin; yer aşağıda odadan seçilir
+  const yeni = [];
+  Y.odalar.forEach((o, i) => {
+    if (!i || i === Y.son || typeof spawnGhost !== "function") return;
+    for (let k = 0; k < n; k++) {
+      const once = game.ghosts.length;
+      spawnGhost();
+      if (game.ghosts.length <= once) continue;
+      const g = game.ghosts[game.ghosts.length - 1];
+      yeni.push({ g, o, i, k });
+    }
+  });
+  game.walls = duvarlar;
+  for (const { g, o, i, k } of yeni) {
+    let yer = null;
+    for (let d = 0; d < 24 && !yer; d++) {
+      const x = (o.x + 1 + Math.floor(magaraRastgele(`hx${i}|${k}|${d}`) * Math.max(1, o.w - 2)) + 0.5) * C;
+      const y = (o.y + 1 + Math.floor(magaraRastgele(`hy${i}|${k}|${d}`) * Math.max(1, o.h - 2)) + 0.5) * C;
+      if (collidesWalls(x, y, g.r || 20)) continue;
+      if (game.ghosts.some((h) => h !== g && h.oda === i && Math.hypot(h.x - x, h.y - y) < 44)) continue;
+      yer = { x, y };
+    }
+    if (!yer) { const R = magaraOdaPx(Y, o); yer = magaraBos(R.cx, R.cy, g.r || 20); }
+    g.x = yer.x; g.y = yer.y;
+    magaraUyut(g, i);
+  }
+  const R = magaraOdaPx(Y, Y.odalar[Y.son]), hp = MAGARA.BEKCI_CAN(L), s = magaraBos(R.cx, R.cy, 30);
+  const b = { x: s.x, y: s.y, r: 30, speed: Math.min(90, 45 + L * 2), hp, maxHp: hp, size: 72, magaraBekci: true, nextSound: performance.now() + 1500 };
+  game.ghosts.push(b);
+  magaraUyut(b, Y.son);
+  ic.kuruldu = true;
+}
+
+// ---- Dünya değiştirme ----
+function magaraGir() {
+  const S = _mag, P = game.player;
+  const tur = S.agiz ? S.agiz.tur : magaraTurSec();
+  const disari = {};
+  for (const k of MAGARA_ALANLAR) disari[k] = game[k];
+  const Y = magaraYerlesim((k) => magaraRastgele(`y|${k}`));
+  const ilk = magaraOdaPx(Y, Y.odalar[0]), tunel = { x: ilk.cx, y: ilk.y + ilk.h - 40 };
+  const hazineler = magaraHazineler(Y), kayalar = magaraKayalar(Y, hazineler);
+  const sus = magaraSuslar(Y, tur, hazineler, kayalar);
+  for (const d of sus.dikili) kayalar.push(d);
+  S.ic = {
+    tur, disari, Y, tunel, kayalar, hazineler, tuval: null, uyanik: {}, kesif: new Uint8Array(Y.nx * Y.ny), sis: null, suslar: sus.duz, dehlizler: sus.dehlizler,
+    oyuncuEski: { x: P.x, y: P.y },
+    kameraEski: game.camera ? { x: game.camera.x, y: game.camera.y } : null,
+    botlar: ["bot", "bot2", "pet"].map((ad) => (game[ad] ? { ad, x: game[ad].x, y: game[ad].y } : null)),
+    ghostsCaught: game.ghostsCaught,
+    kuruldu: false, temiz: false, sandik: null, cikisAcik: false, cikis2: null, gecen: 0, ayrildi: false,
+  };
+  game.worldW = Y.W; game.worldH = Y.H;
+  for (const k of MAGARA_DIZILER) game[k] = [];
+  game.ev = null; game._yolculukDuzen = null; game._yolculukDonatilar = null;
+  game.walls = magaraDuvarlarIzgara(Y).concat(kayalar.map((k) => k.duvar));
+  P.x = tunel.x; P.y = tunel.y; P.facing = -Math.PI / 2;
+  magaraHayaletleriKur(S.ic);
+  magaraYoldaslar(P);
+  magaraKameraOrtala();
+  S.ilerleme = 0;
+}
+
+function magaraCik() {
+  const S = _mag, ic = S.ic, P = game.player;
+  for (const k of MAGARA_ALANLAR) game[k] = ic.disari[k]; // mağaradaki pikaplar ve hayaletler atılır
+  game.ghostsCaught = ic.ghostsCaught;
+  const a = S.agiz;
+  const s = a ? magaraBos(a.nokta.x, a.nokta.y + 40, P.r || 16) : ic.oyuncuEski;
+  P.x = s.x; P.y = s.y; P.facing = Math.PI / 2;
+  magaraYoldaslar(P);
+  magaraKameraOrtala();
+  if (ic.temiz) { S.temiz = true; magaraToast("🕳️ Mağara temizlendi!"); }
+  S.ic = null; S.ilerleme = 0;
+  S.uzaklas = true; // ağzın önüne konduk: uzaklaşmadan yeniden girilmesin
+}
+
+function magaraPerdeBaslat(yon) {
+  const S = _mag;
+  if ((typeof aeAzHareket === "function" && aeAzHareket()) || !(MAGARA.PERDE > 0)) {
+    if (yon === "gir") magaraGir(); else magaraCik();
+    return;
+  }
+  S.perde = { yon, kalan: MAGARA.PERDE, sure: MAGARA.PERDE, degisti: false };
+}
+
+// ---- Güncelleme ----
+function magaraGuncelle(dt) {
+  if (magaraKapali() || typeof game !== "object" || !game || !game.player || !game.running || game.paused) return;
+  let S = _mag;
+  if (!S || S.oyuncu !== game.player || (!S.ic && !S.perde && S.anahtar !== magaraAnahtar())) S = magaraKur();
+  if (S.perde) {
+    const p = S.perde;
+    game.player.invisibleUntil = Math.max(game.player.invisibleUntil || 0, performance.now() + 400); // ev perdesi gibi: hasar ve hedefleme yok
+    p.kalan -= dt;
+    if (!p.degisti && p.kalan <= p.sure / 2) { p.degisti = true; if (p.yon === "gir") magaraGir(); else magaraCik(); }
+    if (p.kalan <= 0) S.perde = null;
+    return;
+  }
+  if (S.ic) { magaraIcGuncelle(S.ic, dt); return; }
+  const a = S.agiz, P = game.player;
+  if (!a || S.temiz || P.dead || game._aracIci || game.levelTransitioning || game.evPerde) { S.ilerleme = 0; return; }
+  const d = Math.hypot(P.x - a.nokta.x, P.y - a.nokta.y);
+  if (!S.ipucu && d < 200) { S.ipucu = true; magaraToast("🕳️ Mağaraya gir: önünde dur!"); }
+  if (S.uzaklas) { if (d > MAGARA.GIRIS_YARICAP + 24) S.uzaklas = false; S.ilerleme = 0; return; }
+  if (d < MAGARA.GIRIS_YARICAP) {
+    S.ilerleme += dt;
+    if (S.ilerleme >= MAGARA.GIRIS_SURE) { S.ilerleme = 0; magaraPerdeBaslat("gir"); }
+  } else S.ilerleme = 0;
+}
+
+// MGR3: avcının çevresindeki hücreler görülmüş olur (sis bir daha tam kararmaz)
+function magaraKesifGuncelle(ic) {
+  const P = game.player, Y = ic.Y, C = Y.C, R = MAGARA.KESIF, px = P.x / C, py = P.y / C;
+  for (let y = Math.max(0, Math.floor(py - R)); y <= Math.min(Y.ny - 1, Math.ceil(py + R)); y++)
+    for (let x = Math.max(0, Math.floor(px - R)); x <= Math.min(Y.nx - 1, Math.ceil(px + R)); x++)
+      if (Math.hypot(x + 0.5 - px, y + 0.5 - py) <= R) ic.kesif[y * Y.nx + x] = 1;
+}
+
+// Hücre başına bir piksellik sis tuvali: görülmemiş 1, görülmüş GORULMUS, fener içinde 0'a iner; büyütülünce yumuşar
+function magaraSisCiz(ctx, ic) {
+  const Y = ic.Y, C = Y.C, P = game.player;
+  if (!ic.sis) {
+    const t = document.createElement("canvas"); t.width = Y.nx; t.height = Y.ny;
+    const c = t.getContext("2d");
+    if (!c) return;
+    ic.sis = { t, c, v: c.createImageData(Y.nx, Y.ny) };
+  }
+  const { t, c, v } = ic.sis, d = v.data, px = P.x / C, py = P.y / C, A = MAGARA.ISIK_HUCRE, B = MAGARA.ISIK_SON, G = MAGARA.GORULMUS;
+  for (let y = 0; y < Y.ny; y++) for (let x = 0; x < Y.nx; x++) {
+    const i = y * Y.nx + x, u = Math.hypot(x + 0.5 - px, y + 0.5 - py);
+    const fener = u <= A ? 0 : u >= B ? 1 : (u - A) / (B - A);
+    d[i * 4 + 3] = ic.kesif[i] ? Math.round(fener * G * 255) : 255; // görülmemiş: kapkara (fener yarıçapı KESIF'ten küçük, hep görülmüş)
+  }
+  c.putImageData(v, 0, 0);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(t, -game.camera.x, -game.camera.y, Y.nx * C, Y.ny * C);
+  ctx.restore();
+}
+
+// MGR3: uyanmış odanın dehlizlerinden aralıklı ek hayalet çıkar (dehliz tükenmeden mağara temizlenmez)
+function magaraDehlizGuncelle(ic, dt) {
+  for (const d of ic.dehlizler) {
+    d.isik = Math.max(0, d.isik - dt);
+    if (d.kalan <= 0 || !ic.uyanik[d.oda] || game.player.dead || typeof spawnGhost !== "function") continue;
+    d.sayac -= dt;
+    if (d.sayac > 0) continue;
+    d.sayac = MAGARA.DEHLIZ_ARA;
+    const once = game.ghosts.length, duvarlar = game.walls;
+    game.walls = []; // boş yer araması kaya içinde uzun sürmesin; yer dehlizin ağzı
+    spawnGhost();
+    game.walls = duvarlar;
+    d.kalan--;
+    if (game.ghosts.length <= once) continue;
+    const g = game.ghosts[game.ghosts.length - 1];
+    g.x = d.x; g.y = d.y - 6; g.oda = d.oda; g._yumusakBas = 0.6;
+    d.isik = 0.6;
+  }
+}
+
+// Oyuncu bir odaya girince (ya da uyuyan hayalete UYANMA px yaklaşınca, ya da hayalet hasar alınca) o odanın hepsi uyanır
+function magaraUyanmaGuncelle(ic) {
+  const P = game.player, Y = ic.Y, C = Y.C;
+  if (!P.dead) {
+    Y.odalar.forEach((o, i) => {
+      if (ic.uyanik[i]) return;
+      if (P.x > (o.x - 1) * C && P.x < (o.x + o.w + 1) * C && P.y > (o.y - 1) * C && P.y < (o.y + o.h + 1) * C) magaraOdaUyandir(ic, i);
+    });
+  }
+  for (const g of game.ghosts) {
+    if (!g._magUyku || ic.uyanik[g.oda]) continue;
+    if ((Number.isFinite(g.maxHp) && g.hp < g.maxHp) || (!P.dead && Math.hypot(g.x - P.x, g.y - P.y) < MAGARA.UYANMA)) magaraOdaUyandir(ic, g.oda);
+  }
+}
+
+function magaraIcGuncelle(ic, dt) {
+  const P = game.player;
+  ic.gecen += dt;
+  magaraUyanmaGuncelle(ic);
+  magaraKesifGuncelle(ic);
+  magaraDehlizGuncelle(ic, dt);
+  if (ic.kuruldu && !ic.temiz && !game.ghosts.length && ic.dehlizler.every((d) => d.kalan <= 0)) {
+    ic.temiz = true;
+    const R = magaraOdaPx(ic.Y, ic.Y.odalar[ic.Y.son]);
+    ic.sandik = { x: R.cx, y: R.cy, i: 3, bolge: 77, tur: "sandik", acik: false, acZaman: 0, ilerleme: 0 };
+    magaraToast("✨ Mağara temizlendi! Hazine sandığını aç");
+    magaraSes("levelUp");
+  }
+  if (!P.dead) {
+    const L = game.level || 1;
+    ic.hazineler.forEach((h, i) => {
+      if (h.kirik || Math.hypot(P.x - h.x, P.y - h.y) >= 44) return;
+      h.kirik = true;
+      for (let j = 0; j < 3; j++) {
+        const a = (j / 3) * Math.PI * 2 + magaraRastgele(`haz-a${i}|${j}`) * 0.8, d = 30 + magaraRastgele(`haz-d${i}|${j}`) * 20;
+        game.pickups.push({ x: h.x + Math.cos(a) * d, y: h.y + Math.sin(a) * d, kind: "para", value: MAGARA.HAZINE_PARA(L) });
+      }
+      if (h.ilk) game.pickups.push({ x: h.x, y: h.y + 4, kind: "elmas", value: 1 });
+      if (typeof showFloat === "function") showFloat("💰", h.x, h.y - 30);
+      magaraSes("buy");
+    });
+    const s = ic.sandik;
+    if (s && !s.acik) {
+      const sure = typeof SANDIK !== "undefined" && SANDIK && SANDIK.acmaSure > 0 ? SANDIK.acmaSure : 0.8;
+      if (Math.hypot(P.x - s.x, P.y - s.y) < 60) {
+        s.ilerleme += dt / sure;
+        if (s.ilerleme >= 1) {
+          s.ilerleme = 0; s.acik = true; s.acZaman = performance.now();
+          magaraSes("buy");
+          if (typeof _sandikGanimetDusur === "function") _sandikGanimetDusur(s);
+          ic.cikisAcik = true;
+          ic.cikis2 = magaraCikis2Yer(ic, s); // bekçi odasından da çıkılır: uzun yolu geri yürümesin
+          ic.cikis2Ayrildi = Math.hypot(P.x - ic.cikis2.x, P.y - ic.cikis2.y) > MAGARA.CIKIS_YARICAP + 30;
+          magaraToast("🚪 Çıkış açıldı: tünelden dışarı çık");
+        }
+      } else s.ilerleme = 0;
+    }
+  }
+  // çıkış: tünelden bir kez ayrıldıktan sonra yeniden yaklaşınca (temizlenmediyse mağara durumu atılır)
+  const dT = Math.hypot(P.x - ic.tunel.x, P.y - ic.tunel.y);
+  if (dT > MAGARA.CIKIS_YARICAP + 30) ic.ayrildi = true;
+  if (!P.dead && ic.ayrildi && dT < MAGARA.CIKIS_YARICAP && (ic.cikisAcik || ic.gecen >= MAGARA.CIKIS_ERKEN)) { magaraPerdeBaslat("cik"); return; }
+  if (ic.cikis2 && !P.dead) {
+    const d2 = Math.hypot(P.x - ic.cikis2.x, P.y - ic.cikis2.y);
+    if (d2 > MAGARA.CIKIS_YARICAP + 30) ic.cikis2Ayrildi = true;
+    if (ic.cikis2Ayrildi && d2 < MAGARA.CIKIS_YARICAP) magaraPerdeBaslat("cik");
+  }
+}
+
+// Bekçi odasında sandıktan en uzak, duvara değmeyen hücre ortası (ikinci çıkış)
+function magaraCikis2Yer(ic, s) {
+  const Y = ic.Y, o = Y.odalar[Y.son], C = Y.C;
+  let en = null, enD = -1;
+  for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
+    const px = (x + 0.5) * C, py = (y + 0.5) * C;
+    if (collidesWalls(px, py, 24)) continue;
+    const d = Math.hypot(px - s.x, py - s.y);
+    if (d > enD) { enD = d; en = { x: px, y: py }; }
+  }
+  return en || magaraBos(s.x, s.y + 110, 20);
+}
+
+// ---- Çizim ----
+function magaraHalka(ctx, x, y, oran) {
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#fde047"; ctx.lineWidth = 5; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(x, y, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, oran)); ctx.stroke();
+  ctx.restore();
+}
+
+function magaraIsik(ctx, x, y, r, renk, alfa) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, renk); g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.save();
+  ctx.globalAlpha = alfa; ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function magaraElmasCiz(ctx, x, y, s, renk) {
+  ctx.fillStyle = renk;
+  ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.7, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * 0.7, y); ctx.closePath(); ctx.fill();
+}
+
+// Dışarıdaki ağız: "arka" oyuncudan önce (oyuncu ağzın altındaysa), "on" oyuncudan sonra (oyuncu ağzın gerisindeyse)
+function magaraDisCiz(ctx, kip) {
+  const S = _mag;
+  if (magaraKapali() || !S || S.ic || !S.agiz || S.oyuncu !== game.player) return;
+  const a = S.agiz, P = game.player, alt = a.y + a.h / 2;
+  if (kip === "on" ? P.y >= alt : P.y < alt) return;
+  const az = typeof aeAzHareket === "function" && aeAzHareket();
+  if (!S.temiz) magaraIsik(ctx, a.nokta.x, a.nokta.y, 64, "rgba(253,224,71,0.9)", az ? 0.6 : 0.45 + 0.25 * Math.sin(performance.now() / 250));
+  const g = magaraGorsel(`mag-agiz-${a.tur}`);
+  ctx.save();
+  if (g) {
+    const o = Math.min(a.w / g.naturalWidth, a.h / g.naturalHeight), w = g.naturalWidth * o, h = g.naturalHeight * o;
+    ctx.drawImage(g, a.x - w / 2, alt - h, w, h);
+  } else {
+    // kod yedeği: kahverengi-gri tepe ve koyu kemer
+    ctx.fillStyle = "#6b5b4b"; ctx.strokeStyle = "#3f342a"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(a.x, a.y + a.h * 0.05, a.w / 2, a.h * 0.45, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const kw = a.w * 0.22, ky = a.y + a.h * 0.08;
+    ctx.fillStyle = "#1a1210";
+    ctx.beginPath(); ctx.moveTo(a.x - kw, alt - 4); ctx.lineTo(a.x - kw, ky); ctx.arc(a.x, ky, kw, Math.PI, 0); ctx.lineTo(a.x + kw, alt - 4); ctx.closePath(); ctx.fill();
+  }
+  if (S.temiz) {
+    ctx.fillStyle = "#4ade80"; ctx.strokeStyle = "rgba(0,0,0,0.7)"; ctx.lineWidth = 4;
+    ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    ctx.strokeText(magaraT("✓"), a.x, a.y - a.h / 2 - 4); ctx.fillText(magaraT("✓"), a.x, a.y - a.h / 2 - 4);
+  }
+  ctx.restore();
+  if (!S.temiz && S.ilerleme > 0) magaraHalka(ctx, a.nokta.x, a.nokta.y - 56, S.ilerleme / MAGARA.GIRIS_SURE);
+}
+
+// Kayalar: on=false oyuncunun gerisindekiler (zeminde), on=true önündekiler
+function magaraKayaCiz(ctx, on) {
+  const ic = _mag.ic, P = game.player, g = magaraGorsel(`mag-kaya-${ic.tur}`);
+  for (const k of ic.kayalar) {
+    const alt = k.y + (k.taban || 18);
+    if ((alt > P.y) !== on) continue;
+    const gk = k.sus ? magaraGorsel(k.sus) : g;
+    if (gk) {
+      const o = (k.boy || 96) / Math.max(gk.naturalWidth, gk.naturalHeight), w = gk.naturalWidth * o, h = gk.naturalHeight * o;
+      ctx.drawImage(gk, k.x - w / 2, alt - h, w, h);
+      continue;
+    }
+    if (k.sus) continue; // süs resmi yoksa çizilmez
+    ctx.save();
+    ctx.fillStyle = "#6b7280"; ctx.strokeStyle = "#374151"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(k.x, alt - 26, 36, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// Girişte bir kez: kaya + zemin + duvar dibi gölgesi yarı çözünürlükte bir tuvale (her karede tek drawImage)
+function magaraTuvalKur(ic) {
+  if (typeof document === "undefined") return null;
+  const Y = ic.Y, C = Y.C, W = Y.W, H = Y.H, K = 0.5;
+  const tv = document.createElement("canvas");
+  tv.width = Math.round(W * K); tv.height = Math.round(H * K);
+  const c = tv.getContext("2d");
+  if (!c) return null;
+  c.scale(K, K);
+  const renk = MAGARA_RENK[ic.tur] || MAGARA_RENK.kristal, g = magaraGorsel(`mag-ic-${ic.tur}`);
+  const desen = (x0, y0, x1, y1) => {
+    if (!g) return null;
+    const w = g.naturalWidth, h = g.naturalHeight, pc = document.createElement("canvas");
+    pc.width = Math.max(1, Math.round(w * (x1 - x0))); pc.height = Math.max(1, Math.round(h * (y1 - y0)));
+    pc.getContext("2d").drawImage(g, w * x0, h * y0, pc.width, pc.height, 0, 0, pc.width, pc.height);
+    return c.createPattern(pc, "repeat");
+  };
+  const doku = (ad) => { const d = magaraGorsel(ad); return d ? c.createPattern(d, "repeat") : null; };
+  // kaya: ChatGPT duvar dokusu (MG10…), yoksa iç resmin üst şeridi
+  c.fillStyle = renk.tas; c.fillRect(0, 0, W, H);
+  const kaya = doku(`mag-duvar-${ic.tur}`) || desen(0.1, 0, 0.9, 0.2);
+  if (kaya) { c.save(); c.globalAlpha = 0.9; c.fillStyle = kaya; c.fillRect(0, 0, W, H); c.restore(); }
+  c.fillStyle = "rgba(0,0,0,0.28)"; c.fillRect(0, 0, W, H); // duvar zeminden koyu
+  const zeminKutular = magaraDuvarlarIzgara(Y, 1), yol = new Path2D();
+  for (const r of zeminKutular) yol.rect(r.x, r.y, r.w, r.h);
+  c.fillStyle = doku(`mag-zemin-${ic.tur}`) || desen(0.3, 0.35, 0.7, 0.75) || renk.zemin;
+  c.fill(yol);
+  // zemin düz durmasın: biraz koyulaştır ve belirlenimli lekeler (maden dokusu çok parlak: daha koyu)
+  c.save(); c.clip(yol);
+  c.fillStyle = `rgba(0,0,0,${ic.tur === "maden" ? 0.3 : 0.14})`; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 160; i++) {
+    const x = magaraRastgele(`lx${i}`) * W, y = magaraRastgele(`ly${i}`) * H, r = 30 + magaraRastgele(`lr${i}`) * 90;
+    c.fillStyle = i % 3 ? "rgba(0,0,0,0.07)" : "rgba(255,255,255,0.05)";
+    c.beginPath(); c.ellipse(x, y, r, r * 0.6, magaraRastgele(`la${i}`) * Math.PI, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+  // duvar kenarları: zemin tarafında gölge şeridi, kaya tarafında koyu çizgi ve açık dudak
+  const { nx, ny, hucre } = Y, D = 40;
+  const kenar = (x0, y0, x1, y1, dx, dy) => { // (x0,y0)-(x1,y1) kenar; (dx,dy) zemine doğru birim yön
+    const g = c.createLinearGradient(x0, y0, x0 + dx * D, y0 + dy * D);
+    g.addColorStop(0, "rgba(0,0,0,0.62)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = g;
+    c.fillRect(Math.min(x0, x1, x0 + dx * D), Math.min(y0, y1, y0 + dy * D), Math.abs(x1 - x0) + Math.abs(dx) * D, Math.abs(y1 - y0) + Math.abs(dy) * D);
+    c.fillStyle = "rgba(255,255,255,0.10)"; // kaya dudağı
+    c.fillRect(Math.min(x0, x1, x0 - dx * 12), Math.min(y0, y1, y0 - dy * 12), Math.abs(x1 - x0) + Math.abs(dx) * 12, Math.abs(y1 - y0) + Math.abs(dy) * 12);
+    c.strokeStyle = "rgba(0,0,0,0.55)"; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+  };
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+    if (!hucre[y * nx + x]) continue;
+    const X = x * C, Yp = y * C;
+    if (!hucre[(y - 1) * nx + x]) kenar(X, Yp, X + C, Yp, 0, 1);
+    if (!hucre[(y + 1) * nx + x]) kenar(X, Yp + C, X + C, Yp + C, 0, -1);
+    if (!hucre[y * nx + x - 1]) kenar(X, Yp, X, Yp + C, 1, 0);
+    if (!hucre[y * nx + x + 1]) kenar(X + C, Yp, X + C, Yp + C, -1, 0);
+  }
+  // tünel ağzı (başlangıç odasının alt kenarı)
+  const ilk = magaraOdaPx(Y, Y.odalar[0]);
+  c.fillStyle = "#0b0806";
+  c.beginPath(); c.ellipse(ilk.cx, ilk.y + ilk.h, 74, 44, 0, Math.PI, 0); c.fill();
+  return tv;
+}
+
+function magaraIcZeminCiz(ctx) {
+  if (magaraKapali() || !magaraIcinde()) return;
+  const ic = _mag.ic, Y = ic.Y, W = Y.W, H = Y.H, renk = MAGARA_RENK[ic.tur] || MAGARA_RENK.kristal;
+  const az = typeof aeAzHareket === "function" && aeAzHareket();
+  const resimli = !!(magaraGorsel(`mag-zemin-${ic.tur}`) && magaraGorsel(`mag-duvar-${ic.tur}`));
+  if (!ic.tuval || (!ic.tuvalResimli && resimli)) { ic.tuval = magaraTuvalKur(ic); ic.tuvalResimli = resimli; } // dokular sonradan yüklenirse yeniden
+  ctx.save();
+  if (ic.tuval) ctx.drawImage(ic.tuval, 0, 0, W, H);
+  else {
+    ctx.fillStyle = renk.tas; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = renk.zemin;
+    for (const r of magaraDuvarlarIzgara(Y, 1)) ctx.fillRect(r.x, r.y, r.w, r.h);
+  }
+  magaraSusCiz(ctx, ic);
+  for (const h of ic.hazineler) {
+    const gh = magaraGorsel(h.kirik ? "mag-hazine-kirik" : `mag-hazine-${ic.tur}`);
+    if (gh) { const w = 64 * gh.naturalWidth / gh.naturalHeight; ctx.drawImage(gh, h.x - w / 2, h.y - 48, w, 64); continue; }
+    if (h.kirik) { magaraElmasCiz(ctx, h.x - 10, h.y + 6, 5, "#6b7280"); magaraElmasCiz(ctx, h.x + 9, h.y + 8, 4, "#6b7280"); continue; }
+    magaraElmasCiz(ctx, h.x - 12, h.y, 10, "#facc15");
+    magaraElmasCiz(ctx, h.x + 12, h.y, 10, renk.vurgu);
+    magaraElmasCiz(ctx, h.x, h.y - 12, 12, "#a855f7");
+  }
+  const s = ic.sandik;
+  if (s) {
+    if (typeof sandikCiz === "function") sandikCiz(ctx, s, performance.now());
+    else { ctx.fillStyle = "#a16207"; ctx.fillRect(s.x - 26, s.y - 20, 52, 36); ctx.fillStyle = "#facc15"; ctx.fillRect(s.x - 5, s.y - 8, 10, 10); }
+    if (!s.acik && s.ilerleme > 0) magaraHalka(ctx, s.x, s.y - 52, s.ilerleme);
+  }
+  if (ic.cikisAcik) {
+    const n = az ? 0 : Math.sin(performance.now() / 220);
+    for (const c of [ic.tunel, ic.cikis2]) {
+      if (!c) continue;
+      magaraIsik(ctx, c.x, c.y, 80, "rgba(220,255,230,0.95)", az ? 0.7 : 0.55 + 0.25 * n);
+      ctx.fillStyle = "#bbf7d0"; ctx.strokeStyle = "rgba(0,0,0,0.7)"; ctx.lineWidth = 4;
+      ctx.font = "bold 26px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.strokeText(magaraT("⬇"), c.x, c.y - 40 + n * 4); ctx.fillText(magaraT("⬇"), c.x, c.y - 40 + n * 4);
+    }
+  }
+  ctx.restore();
+  magaraKayaCiz(ctx, false);
+}
+
+function magaraSusCiz(ctx, ic) {
+  const az = typeof aeAzHareket === "function" && aeAzHareket();
+  for (const d of ic.dehlizler) {
+    const g = magaraGorsel(`mag-sus-${ic.tur}-4`);
+    if (d.kalan > 0 || d.isik > 0) magaraIsik(ctx, d.x, d.y, 70, "rgba(192,132,252,0.95)", az ? 0.5 : 0.35 + 0.25 * Math.sin(performance.now() / 300) + d.isik);
+    if (g) { const o = 110 / g.naturalWidth; ctx.drawImage(g, d.x - 55, d.y - g.naturalHeight * o / 2, 110, g.naturalHeight * o); }
+    else { ctx.fillStyle = "#0b0612"; ctx.beginPath(); ctx.ellipse(d.x, d.y, 40, 22, 0, 0, Math.PI * 2); ctx.fill(); }
+  }
+  for (const s of ic.suslar) {
+    const g = magaraGorsel(s.sus);
+    if (!g) continue;
+    const o = s.boy / Math.max(g.naturalWidth, g.naturalHeight), w = g.naturalWidth * o, h = g.naturalHeight * o;
+    if (s.kose) { // ağ: resmin sol üstü köşeye; sağ köşede yatay aynalanır
+      ctx.save(); ctx.translate(s.x, s.y); ctx.scale(s.kose, 1); ctx.drawImage(g, 0, 0, w, h); ctx.restore();
+    } else if (s.sarkit) ctx.drawImage(g, s.x - w / 2, s.y, w, h);
+    else ctx.drawImage(g, s.x - w / 2, s.y - h / 2, w, h);
+  }
+}
+
+function magaraIcOnCiz(ctx) {
+  if (magaraKapali() || !magaraIcinde()) return;
+  magaraKayaCiz(ctx, true);
+}
+
+// Ekran uzayı: mağarada oyuncu çevresi dışı karanlık; giriş/çıkışta kararma perdesi
+function magaraPerdeCiz(ctx) {
+  const S = _mag;
+  if (magaraKapali() || !S) return;
+  const W = game.W || ctx.canvas.width, H = game.H || ctx.canvas.height;
+  if (S.ic && game.player && game.camera) {
+    magaraSisCiz(ctx, S.ic);
+    const x = game.player.x - game.camera.x, y = game.player.y - game.camera.y;
+    const g = ctx.createRadialGradient(x, y, MAGARA.ISIK_IC, x, y, MAGARA.ISIK_DIS);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.3)"); // fener halkası yuvarlak görünsün
+    ctx.save(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+  if (!S.perde) return;
+  const p = S.perde, yar = p.sure / 2;
+  const alfa = Math.max(0, Math.min(1, 1 - Math.abs(p.kalan - yar) / yar));
+  ctx.save();
+  ctx.globalAlpha = alfa;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "white"; ctx.strokeStyle = "rgba(10,5,20,0.9)"; ctx.lineWidth = 6; ctx.lineJoin = "round";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const yazi = p.yon === "gir" ? magaraT("Mağaraya giriliyor…") : magaraT("Dışarı çıkılıyor…");
+  if (p.yon === "gir") { ctx.font = "bold 48px sans-serif"; ctx.fillText(magaraT("🕳️"), W / 2, H / 2 - 44); }
+  ctx.font = "bold 28px sans-serif";
+  ctx.strokeText(yazi, W / 2, H / 2 + 10); ctx.fillText(yazi, W / 2, H / 2 + 10);
+  ctx.restore();
+}
+
+if (typeof window !== "undefined") {
+  window.MAGARA_TEST = { MAGARA, durum: () => _mag, turSec: magaraTurSec, bolumSayisi: magaraBolumSayisi, yerlesim: magaraYerlesim, duvarlarIzgara: magaraDuvarlarIzgara, suslar: magaraSuslar };
+}

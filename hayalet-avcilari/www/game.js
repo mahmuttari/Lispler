@@ -8182,6 +8182,7 @@ function startGame(secenek) {
   // OYN1: süren parçalı yükleme (ör. istemcinin bölüm kurulumu) yeni oyunun içine sızmasın: iptal edilir
   _yukleSayaci++; game._yukle = false; game._istemciBolumYukle = false;
   if (typeof bulmacaOyunBasi === "function") bulmacaOyunBasi(); // BUL1
+  if (typeof magaraOyunBasi === "function") magaraOyunBasi(); // MGR1
   const g = startGameAdim(secenek, false);
   while (!g.next().done);
 }
@@ -8225,6 +8226,7 @@ function parcaliCalistir(gen, bitti) {
 function startGameParcali(secenek) {
   if (game._yukle) return; // yükleme sürerken ikinci OYNA dokunuşu yok sayılır
   if (typeof bulmacaOyunBasi === "function") bulmacaOyunBasi(); // BUL1
+  if (typeof magaraOyunBasi === "function") magaraOyunBasi(); // MGR1
   game._yukle = true; game._yukleOlcum = null;
   parcaliCalistir(startGameAdim(secenek, true), null);
 }
@@ -9312,17 +9314,19 @@ function oyuncuCiz(...a) {
 }
 
 function update(dt, now) {
+  // MGR1: mağara (magara.js; yalnız çevrimdışı). İçerideyken dış dünyanın bölüm akışı ve harita modülleri bekler.
+  const _mg = !online.mode && typeof magaraGuncelle === "function" ? (magaraGuncelle(dt), magaraIcinde()) : false;
   game._sonDt = dt; // NML1: atış anında çizilecek geri tepme (1 − dt·6) için
   if (online.mode && window.AgSunucu && AgSunucu.oyunKare) AgSunucu.oyunKare(now, dt); // SRV8: sunucudaki hayaletler game.ghosts'a işlenir, kurucu bölümü bildirir
-  if (typeof audio !== "undefined" && audio.ortamGuncelle) audio.ortamGuncelle(); // SES1: şelale/lav döngüleri
-  if (typeof yuvaCanlilariGuncelle === "function") yuvaCanlilariGuncelle(dt); // YUV1: yuva fareleri/yarasaları
-  if (typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
-  if (typeof balonGuncelle === "function") balonGuncelle(dt); // BAL1: bombardıman balonu uçuşu ve şarjı (balon.js)
-  if (typeof totemGuncelle === "function") totemGuncelle(dt); // TOT1: süreli totem kuleler (totem.js)
-  if (typeof kuleGuncelle === "function") kuleGuncelle(dt); // KUL1: ileri bölümlerde binilen mitralyöz kulesi (kule.js)
+  if (!_mg && typeof audio !== "undefined" && audio.ortamGuncelle) audio.ortamGuncelle(); // SES1: şelale/lav döngüleri
+  if (!_mg && typeof yuvaCanlilariGuncelle === "function") yuvaCanlilariGuncelle(dt); // YUV1: yuva fareleri/yarasaları
+  if (!_mg && typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
+  if (!_mg && typeof balonGuncelle === "function") balonGuncelle(dt); // BAL1: bombardıman balonu uçuşu ve şarjı (balon.js)
+  if (!_mg && typeof totemGuncelle === "function") totemGuncelle(dt); // TOT1: süreli totem kuleler (totem.js)
+  if (!_mg && typeof kuleGuncelle === "function") kuleGuncelle(dt); // KUL1: ileri bölümlerde binilen mitralyöz kulesi (kule.js)
   if (typeof susGuncelle === "function") susGuncelle(dt); // AVS1: avcı izi parçacıkları (avci-sus.js)
-  if (typeof kolGuncelle === "function") kolGuncelle(dt); // KOL2: yerdeki ışıltılı kartlar (koleksiyon.js)
-  if (typeof aracGuncelle === "function") aracGuncelle(dt, now); // ARC1: tank sürüşü, top, dayanım, infilak (arac.js)
+  if (!_mg && typeof kolGuncelle === "function") kolGuncelle(dt); // KOL2: yerdeki ışıltılı kartlar (koleksiyon.js)
+  if (!_mg && typeof aracGuncelle === "function") aracGuncelle(dt, now); // ARC1: tank sürüşü, top, dayanım, infilak (arac.js)
   if (typeof naraGuncelle === "function") naraGuncelle(dt, now); // NARA1
   if (typeof atisGuncelle === "function") atisGuncelle(dt, now); // ATS1: hayalet atış efektleri; istemcide yerel parabol ilerlemesi, iniş, dinamit patlaması (hayalet-atis.js)
   // Oyuncu hareketi
@@ -9337,7 +9341,7 @@ function update(dt, now) {
   { const g1 = game.gec1; if (g1 && g1.aktif && ((g1.asama === "portal" && performance.now() >= g1.otoBas) || g1.asama === "kapan" || g1.asama === "fadeKapan")) { dirX = 0; dirY = 0; } }
   // EV (sandik.js, ev işi): perdedeki oyuncu yürümez, ateş etmez; hasar ve hayalet hedeflemesi Görünmezlik alanıyla
   // (invisibleUntil) atlanır, perde bitince 0,4 sn daha sürer. game.evPerde yoksa (null) hiçbir şey değişmez.
-  if (game.evPerde) {
+  if (game.evPerde || (typeof magaraPerdede === "function" && magaraPerdede())) { // MGR1: mağara perdesinde de
     dirX = 0; dirY = 0;
     game.player.invisibleUntil = Math.max(game.player.invisibleUntil || 0, now + 400);
   }
@@ -9445,18 +9449,19 @@ function update(dt, now) {
     damagePlayer();
     showFloat(t("🔥 Lav!"), game.player.x, game.player.y - 30);
   }
-  kopruGuncelle(dt, movedThisFrame);
-  if (typeof yolculukGuncelle === "function") yolculukGuncelle(dt);
-  if (typeof sandikGuncelle === "function") sandikGuncelle(dt);           // SND2: sandık açma (sandik.js)
+  if (!_mg) kopruGuncelle(dt, movedThisFrame); // MGR1: mağarada dış dünya modülleri bekler
+  if (!_mg && typeof yolculukGuncelle === "function") yolculukGuncelle(dt);
+  if (!_mg && typeof sandikGuncelle === "function") sandikGuncelle(dt);           // SND2: sandık açma (sandik.js)
   if (typeof sureliSilahGuncelle === "function") sureliSilahGuncelle(dt); // SND2: bulunan silahın süresi
-  caliGuncelle(dt); // çalıda saklanma (cali.js) // sallanan ip köprü: suyun üstünde oyalanan düşer (kopru.js)
-  if (typeof tavaGuncelle === "function") tavaGuncelle(dt); // TAV1
-  timsahGuncelle(dt); // sudan çıkan timsahlar: kıyıda duranı bazen ısırır (timsah.js)
+  if (!_mg) caliGuncelle(dt); // çalıda saklanma (cali.js) // sallanan ip köprü: suyun üstünde oyalanan düşer (kopru.js)
+  if (!_mg && typeof tavaGuncelle === "function") tavaGuncelle(dt); // TAV1
+  if (!_mg) timsahGuncelle(dt); // sudan çıkan timsahlar: kıyıda duranı bazen ısırır (timsah.js)
 
   // ========== HOST-ONLY blok (spawn, AI, transition, AOE güç efektleri) ==========
   // Client modunda bu blok atlanır — state host'tan snapshot olarak gelir
   if (online.mode !== "client") {
 
+  if (!_mg) { // MGR1: mağaradayken bölüm sayacı, boss, doğum ve bölüm sonu bekler (girinti değişmedi)
   // Bölüm zamanlayıcısı
   game.levelTimer += dt;
   bossVurusOdulu(); // BEC1: büyük hayalete hasar verirken küçük vuruş ödülü (kurucu ve tek kişilik)
@@ -9514,6 +9519,7 @@ function update(dt, now) {
     else if (!game.turBitisi) game.turBitisi = now + 2500;
     else if (now >= game.turBitisi) { game.turBitisi = now + 5000; turuBitir(); }
   }
+  } // MGR1
 
   // Hayaletler hareket eder (duvardan dolaşma mantığı ile)
   const power = getActivePower();
@@ -9918,7 +9924,7 @@ function update(dt, now) {
   if (game.bot2) updateBot(dt, now, game.bot2);
   petGuncelle(dt, now); // pet: oyuncuyu izler, yakındaki hayalete saldırır (pet.js)
   botPetAyir(); // bot ile pet üst üste binmesin
-  havaGuncelle(dt); // yarasalar ve fırtına bulutu: yalnız görsel (hava.js)
+  if (!_mg) havaGuncelle(dt); // yarasalar ve fırtına bulutu: yalnız görsel (hava.js)
   if (online.mode) uzakPetleriGuncelle(dt);
   if (keys["b"] && game.bot) game.player.botTargetUntil = now + 300; // klavye: B'ye basılıyken Bot'a ateş
   let fireTarget = (!game.player.dead && !game.player.gizli && !game.evPerde) ? nearestGhost(silahErisim()) : null; // çalıda ve ev perdesinde ateş yok; SLH4: kısa menzilli silah erişemediğine ateş etmez
@@ -10139,8 +10145,8 @@ function update(dt, now) {
     }
   }
   aldBekleyenleriGuncelle(performance.now()); // host onayı gelmezse eski davranış: 1,5 sn sonra yerel ödül
-  if (typeof hikayeGuncelle === "function") hikayeGuncelle(); // hatıraya değme (mıknatıs çekmez)
-  if (typeof haritaGuncelle === "function") haritaGuncelle();
+  if (!_mg && typeof hikayeGuncelle === "function") hikayeGuncelle(); // hatıraya değme (mıknatıs çekmez)
+  if (!_mg && typeof haritaGuncelle === "function") haritaGuncelle();
 
   // Parçacıklar
   for (let i = game.particles.length - 1; i >= 0; i--) {
@@ -10169,7 +10175,7 @@ function update(dt, now) {
   // Kamera takibi: kare hızından bağımsız yumuşatma + ileri bakış (AKI1)
   kameraGuncelle(dt, false);
   if (typeof balonSikistir === "function") balonSikistir(); // BAL3: balon konumu oyuncu ve kamera güncellendikten sonra menzile ve pencereye yeniden kıstırılır (balon.js)
-  if (typeof yon1Guncelle === "function") yon1Guncelle(dt); // YON1: hayaletler bitince "bu yöne git" ipucu (yalnız görüntü)
+  if (!_mg && typeof yon1Guncelle === "function") yon1Guncelle(dt); // YON1: hayaletler bitince "bu yöne git" ipucu (yalnız görüntü)
 
   updateHUD();
 }
@@ -11898,6 +11904,9 @@ function render() {
   ctx.save();
   const sars = typeof aeSarsintiOfset === "function" ? aeSarsintiOfset() : { x: 0, y: 0 };
   ctx.translate(-game.camera.x + sars.x, -game.camera.y + sars.y);
+  const _mg = typeof magaraIcinde === "function" && magaraIcinde(); // MGR1: mağara içi kendi zeminini çizer
+  if (_mg) magaraIcZeminCiz(ctx);
+  if (!_mg) { // MGR1 (girinti değişmedi)
 
   // Zemin: Dünya Turu'nda ailenin deseni (dunya-turu.js turZeminCiz), değilse bölüm temasının rengi ve ızgara
   if (!(window.turZeminCiz && turZeminCiz(ctx))) {
@@ -11951,6 +11960,8 @@ function render() {
   if (typeof hayvanlariCiz === "function") hayvanlariCiz(ctx, "arka"); // HAY1: gezen hayvanlar (hayvanlar.js)
   timsahlariCiz(ctx); // sudaki timsahlar (timsah.js)
   calilariCiz(ctx);   // saklanma çalıları (cali.js)
+  if (typeof magaraDisCiz === "function") magaraDisCiz(ctx, "arka"); // MGR1: mağara ağzı
+  } // MGR1
 
   // Toplanabilirler
   for (const p of game.pickups) { // TAV1
@@ -11959,9 +11970,9 @@ function render() {
       if (typeof tavaKilitRozet === "function") tavaKilitRozet(ctx, p); // TAV1
     } else drawPickup(ctx, p); // TAV1
   }
-  if (typeof tavaAltinCiz === "function") tavaAltinCiz(ctx); // TAV1
-  if (typeof hikayeCiz === "function") hikayeCiz(ctx); // parlayan hatıra baloncuğu
-  if (typeof haritaDunyaCiz === "function") haritaDunyaCiz(ctx);
+  if (!_mg && typeof tavaAltinCiz === "function") tavaAltinCiz(ctx); // TAV1
+  if (!_mg && typeof hikayeCiz === "function") hikayeCiz(ctx); // parlayan hatıra baloncuğu
+  if (!_mg && typeof haritaDunyaCiz === "function") haritaDunyaCiz(ctx);
 
   // Mermiler
   if (typeof atisIzleriCiz === "function") atisIzleriCiz(ctx, performance.now()); // ATS2: havuzlu ince atış izleri
@@ -11975,10 +11986,10 @@ function render() {
   drawGhostFades(ctx);
   if (typeof aeTozlariCiz === "function") aeTozlariCiz(ctx, performance.now()); // ayak tozları (AKI1)
   if (typeof balonZeminCiz === "function") balonZeminCiz(ctx); // BAL1: balonun yer gölgesi, bomba hedef halkaları
-  if (typeof totemZeminCiz === "function") totemZeminCiz(ctx); // TOT1: totem gövdesi, kalkan aurası
-  if (typeof kuleZeminCiz === "function") kuleZeminCiz(ctx); // KUL1: mitralyöz kulesinin tabanı
+  if (!_mg && typeof totemZeminCiz === "function") totemZeminCiz(ctx); // TOT1: totem gövdesi, kalkan aurası
+  if (!_mg && typeof kuleZeminCiz === "function") kuleZeminCiz(ctx); // KUL1: mitralyöz kulesinin tabanı
   if (typeof susZeminCiz === "function") susZeminCiz(ctx); // AVS1: avcının ayak halesi ve iz parçacıkları
-  if (typeof kolYerCiz === "function") kolYerCiz(ctx); // KOL2: yerde ışıldayan kartlar
+  if (!_mg && typeof kolYerCiz === "function") kolYerCiz(ctx); // KOL2: yerde ışıldayan kartlar
 
   // Hayaletler (boss en üstte)
   if (typeof bossSaldiriAltCiz === "function") bossSaldiriAltCiz(ctx); // BOS2: boss vuruş uyarıları (halka, şerit, kanca, ok)
@@ -12005,10 +12016,10 @@ function render() {
   if (typeof ppCiz === "function") ppCiz(ctx, performance.now()); // BOM2: zemine göre savrulan resimli parçalar (patlama-parca.js)
   if (typeof camCiz === "function") camCiz(ctx, performance.now()); // CAM1
   if (typeof fsCiz === "function") fsCiz(ctx, performance.now()); // FSK1: gerçekçi havai fişek (roket, ince izli yıldızlar, çıtırtı, duman; havai-fisek.js)
-  if (typeof totemUstCiz === "function") totemUstCiz(ctx); // TOT1: totem okları, şimşek çizgisi
-  if (typeof kuleUstCiz === "function") kuleUstCiz(ctx); // KUL1: namlu, mermiler, ısı çubuğu
+  if (!_mg && typeof totemUstCiz === "function") totemUstCiz(ctx); // TOT1: totem okları, şimşek çizgisi
+  if (!_mg && typeof kuleUstCiz === "function") kuleUstCiz(ctx); // KUL1: namlu, mermiler, ısı çubuğu
   if (typeof atisUstCiz === "function") atisUstCiz(ctx); // ATS1: havadaki parabol topu
-  if (typeof yolculukKilitleriCiz === "function") yolculukKilitleriCiz(ctx); // KLT1: köprü kilidi açılma görseli (yolculuk.js)
+  if (!_mg && typeof yolculukKilitleriCiz === "function") yolculukKilitleriCiz(ctx); // KLT1: köprü kilidi açılma görseli (yolculuk.js)
   if (typeof kasirgaCiz === "function" && !game.player.dead && (game.player.kasirgaUntil || 0) > performance.now()) {
     kasirgaCiz(ctx, game.player.x, game.player.y, performance.now(), game.player.kasirgaUntil);
   }
@@ -12092,7 +12103,7 @@ function render() {
   const aktifGucAura = typeof getActivePower === "function" ? getActivePower() : null;
   if (typeof aeGucAuraCiz === "function" && !game.player.dead) aeGucAuraCiz(ctx, game.player, aktifGucAura, performance.now());
 
-  if (typeof aracCiz === "function") aracCiz(ctx); // ARC1: tank gövdesi (park ya da sürülürken)
+  if (!_mg && typeof aracCiz === "function") aracCiz(ctx); // ARC1: tank gövdesi (park ya da sürülürken)
   // Oyuncu (yanıp sönme efekti yaralandığında, görünmez iken yarı saydam, ölü iken hayalet)
   const blink = !game.player.dead && game.player.invuln > 0 && Math.floor(game.player.invuln * 10) % 2 === 0;
   const batma = kopruBatma(); // köprüden suya düşen: belinden aşağısı suda (kopru.js)
@@ -12144,6 +12155,9 @@ function render() {
   uzakPetleriCiz(ctx, true);
 
   // ZEM3A: oyuncunun önünde kalan yüksek nesneler (duvar/obje, yolculuk süsü, tema parçası, yuva) oyuncudan sonra
+  if (_mg) magaraIcOnCiz(ctx); // MGR1: avcının önündeki mağara kayaları
+  if (!_mg) { // MGR1 (girinti değişmedi)
+  if (typeof magaraDisCiz === "function") magaraDisCiz(ctx, "on"); // MGR1: avcı mağara ağzının arkasındayken
   engelleriCiz(ctx, "on");
   if (typeof yolculukDonatilariCiz === "function") yolculukDonatilariCiz(ctx, "on");
   if (typeof ulkeDonatiCiz === "function") ulkeDonatiCiz(ctx, "on");
@@ -12154,6 +12168,7 @@ function render() {
   if (typeof yuvaCanlilariCiz === "function") yuvaCanlilariCiz(ctx, "on"); // YUV1: yuva yarasaları her şeyin üstünde
   if (typeof hayvanlariCiz === "function") hayvanlariCiz(ctx, "on"); // HAY1: havalanan kuşlar
   if (typeof yapiEtiketleriCiz === "function") yapiEtiketleriCiz(ctx, performance.now()); // YAP-P: ünlü yapının "ad · şehir" etiketi
+  } // MGR1
 
   // Parçacıklar
   for (const p of game.particles) {
@@ -12172,11 +12187,11 @@ function render() {
     ctx.restore();
   }
   if (typeof aePuanlariCiz === "function") aePuanlariCiz(ctx, performance.now()); // uçan hasar/ödül sayıları (AKI1)
-  havaCiz(ctx); // yarasalar, fırtına bulutu ve şimşek (hava.js)
+  if (!_mg) havaCiz(ctx); // yarasalar, fırtına bulutu ve şimşek (hava.js)
   if (typeof gec1DunyaCiz === "function") gec1DunyaCiz(ctx, performance.now()); // portal + konfeti (GEC1)
-  if (typeof aracUstCiz === "function") aracUstCiz(ctx); // ARC1: tank dumanı, ateşi, infilak, enkaz, kabuklar, dayanım çubuğu
-  if (typeof balonUstCiz === "function") balonUstCiz(ctx); // BAL1: balon, sepet, pervane, düşen bombalar; BAL4: karakterlerin ve araçların üstünde
-  if (typeof tavaUstCiz === "function") tavaUstCiz(ctx); // TAV1
+  if (!_mg && typeof aracUstCiz === "function") aracUstCiz(ctx); // ARC1: tank dumanı, ateşi, infilak, enkaz, kabuklar, dayanım çubuğu
+  if (!_mg && typeof balonUstCiz === "function") balonUstCiz(ctx); // BAL1: balon, sepet, pervane, düşen bombalar; BAL4: karakterlerin ve araçların üstünde
+  if (!_mg && typeof tavaUstCiz === "function") tavaUstCiz(ctx); // TAV1
 
   ctx.restore();
   // ZEM3B: oyuncu çevresinde ekran uzayında yumuşak ışık halkası (dünyanın üstünde, HUD'un altında)
@@ -12184,11 +12199,12 @@ function render() {
     isikHalkasiCiz(ctx, game.player.x - game.camera.x + sars.x, game.player.y - game.camera.y + sars.y);
   }
   if (typeof aeUcuslarCiz === "function") aeUcuslarCiz(ctx, performance.now()); // HUD'a para uçuşu (AKI1)
-  if (typeof yon1Ciz === "function") yon1Ciz(ctx); // YON1: kenar oku + göz atan hayalet
+  if (!_mg && typeof yon1Ciz === "function") yon1Ciz(ctx); // YON1: kenar oku + göz atan hayalet
   if (typeof gec1EkranCiz === "function") gec1EkranCiz(ctx, performance.now()); // iris/soluk perde + başlık kartı
   if (typeof aeEkranEfektleriCiz === "function") aeEkranEfektleriCiz(ctx, performance.now());
   havaParlamaCiz(ctx); // şimşeğin ekran parlaması
   if (typeof evPerdeCiz === "function") evPerdeCiz(ctx); // EV (ev işi, sandik.js): "İçeride arıyor…" perdesi, HUD üstünde
+  if (typeof magaraPerdeCiz === "function") magaraPerdeCiz(ctx); // MGR1: mağaraya giriş/çıkış kararması
 }
 
 // Yolculuk çubuğu simgesi: resim yüklüyse arka plan resmi, değilse bugünkü kod simgesi kalır

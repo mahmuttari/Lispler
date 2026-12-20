@@ -2175,3 +2175,11 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - araclar/dunya_harita_buyut.py hazirla -> 8 pafta (1024 + 64 px bindirme) gorsel/hamdunya2/DYnn-girdi.png ve gorsel/CHATGPT-ISTEMI-DUNYA2.md.
 - ChatGPT (Codex, DC kabuğunda doğrudan çalıştı): CODEX_HOME=%USERPROFILE%\.codex-chatgpt CODEX_ISTEM=CHATGPT-ISTEMI-DUNYA2.md CODEX_BOYUT=1024x1024 CODEX_EK_KOPYA=1 python araclar/codex_gorsel.py DY01..DY08 (pafta başına ~1 dk).
 - birlestir --yaz: hizalama (kenar ilintisi), yumuşak bindirme, Natural Earth IoU 0.938 (eski 0.947), 51 başkent karada; webp 827 KB.
+
+## MGR1 (20 Ara 2026): bölümlerde mağara (yalnız tek oyunculu)
+- Kullanıcı: "Bazen bazı bölümlerde mağaralar olsun, girince farklı yere geçilsin, içindeki hayaletler temizlensin, ganimet bulunsun, tasvirleri ChatGPT yapsın."
+- Görseller ChatGPT (Codex, kredi yok): `gorsel/CHATGPT-ISTEMI-MAGARA.md` MG01–MG08 (5 iç mekân: kristal, buz, lav, maden, orman; ağızlar + HUD simgesi; kaya sütunları; hazine yığınları). Ham: `gorsel/hammagara/`. Kesme: `araclar/magara_kes.py` → `www/gorsel/mag-*.webp` (23 dosya, 844 KB) + liste.js.
+- Kod `www/magara.js` (Claude API kodla.py, görev `araclar/gorev-MGR1.md`, sonra elle düzeltildi). Bölüm 3, 6, 9… haritaya bir mağara ağzı konur; 1 sn önünde durunca kararan perdeyle dünya alanları (MAGARA_ALANLAR listesi) takas edilir. İçeride 3 dalga + bekçi (boss değil), dokununca kırılan hazine yığınları (para), temizlenince sandık (i:3, bolge 77), sonra tünelden çıkış, dünya geri yüklenir. 3 sn'den önce çıkarsa mağara sıfırlanır; temizlenen mağaraya yeniden girilmez. Math.random yok.
+- `game.js` kancaları "MGR1" yorumlu: update başında `_mg` (online.mode varsa hep false), dünya modülleri `!_mg &&` ile donar, bölüm zamanlayıcısı/turuBitir bloğu mağarada çalışmaz; render'da zemin/katmanlar yerine magaraIcZeminCiz/magaraIcOnCiz. Çevrimiçi kod yolu değişmedi.
+- 5 dile 8 çeviri (i18n CRLF). Sınama `test/mgr1.test.mjs` 22/22, dil TAMAM, bul1 9/9. snd3 (12–14) ve ev1 (10–11) değişiklikten önce de düşüyor.
+- Açık: çevrimiçi odada mağara yok (ilk sürüm kararı); kullanıcı isterse sonraki adım.

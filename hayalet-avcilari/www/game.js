@@ -2279,6 +2279,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
         game.particles.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.8, color: "#bae6fd" });
       }
       showFloat(t("❄️ Hayaletler dondu!"), px, py - 36); // SLH4: donan oyuncu değil hayaletler
+      if (typeof agEfekt === "function") agEfekt("D", px, py, 0); // FXA1
       if (typeof animEfektEkle === "function") animEfektEkle("kare", px, py, { ad: "buz", sure: 0.6, boyut: 220 }); // N09
       // Her donan hayalete buz kaplaması: önce "donma", sonra blok, son 0,4 sn "cozulme" (anim-ek.js)
       if (typeof aeDonmaBasladi === "function") for (const g of game.ghosts) if ((g.frozenUntil || 0) > now) aeDonmaBasladi(g, g.frozenUntil);
@@ -2300,6 +2301,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
           spawnHitParticles(g.x, g.y);
           game.effects.push({ type: "spark", x: g.x, y: g.y, ghost: g, life: 0.5, maxLife: 0.5 });
           if (typeof aeSimsekVur === "function") aeSimsekVur(g, hit); // gökten inen yıldırım (40 ms arayla)
+          if (typeof agEfekt === "function") agEfekt("S", g.x, g.y); // FXA1
           hit++;
         }
       } else {
@@ -2309,6 +2311,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
           spawnHitParticles(g.x, g.y);
           game.effects.push({ type: "spark", x: g.x, y: g.y, ghost: g, life: 0.5, maxLife: 0.5 });
           if (typeof aeSimsekVur === "function") aeSimsekVur(g, hit); // gökten inen yıldırım (40 ms arayla)
+          if (typeof agEfekt === "function") agEfekt("S", g.x, g.y); // FXA1
           hit++;
         }
       }
@@ -2334,6 +2337,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
       } else {
         showFloat(`+${heal} ❤️`, px, py - 36);
         if (typeof aeSifaEkle === "function") aeSifaEkle(px, py); // yeşil-pembe halka, kalpler, artılar
+        if (typeof agEfekt === "function") agEfekt("H", px, py); // FXA1
         if (typeof audio.sifa === "function") audio.sifa(); else audio.heart();
       }
       break;
@@ -4516,6 +4520,7 @@ function kaydimiTazele(zorla) {
   _sonTt = null; _ttBeklet = 0; // TOT4: kayıt yeniden yazılınca totemler de yeniden gider
   _sonNr = -1; _nrBeklet = 0; // NARA-AG
   _sonTv = -1; _tvBeklet = 0; // TAV-AG
+  if (typeof fxSifirla === "function") fxSifirla(); // FXA1
   rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, kayit);
   if (game.running && online.mode) ayrilmaKaydiHazirla(true); // AYR1: kopup geri gelen yeniden odada (ayrılan sayılmaz); kayıt yeni avla yazılır
 }
@@ -4837,7 +4842,7 @@ function startMpSync() {
   _sonGn = null; _gnBeklet = 0;
   _sonTt = null; _ttBeklet = 0; // TOT4: kayıt yeniden yazılınca totemler de yeniden gider
   _sonNr = -1; _nrBeklet = 0; // NARA-AG
-  _sonTv = -1; _tvBeklet = 0; // TAV-AG
+  _sonTv = -1; _tvBeklet = 0; if (typeof fxSifirla === "function") fxSifirla(); // TAV-AG, FXA1
   _sonPickupImza = "";
   online.pushTimer = setInterval(mpPush, MP_PUSH_MS);
   if (online.mode === "host") startEventsListener();
@@ -4952,6 +4957,7 @@ async function kaydimiGonder() {
   totemleriGonder();
   naraGonder(); // NARA-AG
   tavaGonder(); // TAV-AG
+  if (typeof efektGonder === "function") efektGonder().catch(() => {}); // FXA1: dondurma, şimşek, şifa, balon
   if (!Object.keys(degisen).length) return;
   Object.assign(_sonOyuncuKaydi, degisen);
   delete _sonOyuncuKaydi.lastSeen;
@@ -5527,7 +5533,11 @@ function durumGeldi(st) {
     g.r = g.isBoss ? 44 : (g.size <= 30 ? 14 : 22);
     if (typeof elitIstemciUygula === "function") elitIstemciUygula(g, s); // BEC1: elit türü ve evresi (eski kurucuda alan yok)
     if (typeof bossSaldiriIstemciGhost === "function") bossSaldiriIstemciGhost(g, s); // BOS2: boss kalkanı (eski kurucuda alan yok)
-    g.frozenUntil = s.frozen ? simdi + 300 : 0;
+    // FXA1: buz kaplaması istemcide de baştan oynar (donma başında tahmini 5 sn, bitince kısa çözülme); önceden hep "çözülme" evresindeydi
+    if (s.frozen) {
+      if (!(g.frozenUntil > simdi)) { g.frozenUntil = simdi + 5000; if (typeof aeDonmaBasladi === "function") aeDonmaBasladi(g, g.frozenUntil); }
+      else if (g.frozenUntil < simdi + 300) g.frozenUntil = simdi + 300;
+    } else if (g.frozenUntil > simdi + 400) g.frozenUntil = simdi + 400;
     goruntuEkle(g, s.x, s.y, ag, sik);
     yeni.push(g);
   }
@@ -6011,6 +6021,7 @@ function uzakOyunculariGuncelle(players) {
     rp.totemler = totemAyristir(np.tt, rp.totemler, simdi); // TOT4: öbür oyuncunun totemleri (eski sürüm/kural: alan yok → [])
     if (typeof np.nr === "number" && typeof naraUzakGeldi === "function") naraUzakGeldi(uid, rp, np.nr); // NARA-AG: öbür oyuncunun karakter sözü
     if (typeof np.tv === "number") tavaUzakGeldi(rp, np.tv); // TAV-AG: öbür oyuncunun tava sallaması
+    if (typeof efektUzakGeldi === "function") efektUzakGeldi(rp, np.fx, np.bl); // FXA1
     if (typeof emojiUzakGeldi === "function") emojiUzakGeldi(uid, np.name, np.em); // EMJ1: emojili kısa mesaj
     if (typeof gorevUzakAv === "function") gorevUzakAv(uid, np.av); // GOR1: takım görevi (avcıların yakaladığı toplam)
     if (typeof susUzakGeldi === "function") susUzakGeldi(rp, np.sb); // AVS2: arkadaşın izi, halesi ve binik olduğu kule

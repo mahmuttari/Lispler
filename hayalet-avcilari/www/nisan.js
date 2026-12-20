@@ -121,9 +121,11 @@ function nisanSimsek(h) {
     spawnHitParticles(g.x, g.y);
     game.effects.push({ type: "spark", x: g.x, y: g.y, ghost: g, life: 0.5, maxLife: 0.5 });
     if (typeof aeSimsekVur === "function") aeSimsekVur(g, hit);
+    if (typeof agEfekt === "function" && hit < 6) agEfekt("S", g.x, g.y); // FXA1
     hit++;
   }
   if (client) online.pendingEvents.push({ type: "areaDmg", x: Math.round(h.x), y: Math.round(h.y), r, dmg, by: online.uid });
+  if (typeof agEfekt === "function") agEfekt("Z", h.x, h.y, r); // FXA1
   game.effects.push({ type: "boom", x: h.x, y: h.y, r: 0, rMax: r, life: 0.4, maxLife: 0.4 });
   for (let i = 0; i < 14; i++) {
     const a = Math.random() * Math.PI * 2;
@@ -154,6 +156,7 @@ function nisanDondur(h) {
   }
   game.effects.push({ type: "boom", x: h.x, y: h.y, r: 0, rMax: r, life: 0.4, maxLife: 0.4 });
   showFloat(`❄️ ${n}`, h.x, h.y - 36);
+  if (typeof agEfekt === "function") agEfekt("D", h.x, h.y, r); // FXA1
   if (typeof animEfektEkle === "function") animEfektEkle("kare", h.x, h.y, { ad: "buz", sure: 0.6, boyut: 220 });
   if (typeof audio.buz === "function") audio.buz(); else audio.unlock();
 }

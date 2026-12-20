@@ -435,6 +435,7 @@ function balonGuncelle(dt) {
         } else if (b.hg && b.sonDus >= BALON.aralikEnaz && Math.hypot(b.x - b.hx, b.y - b.hy) <= BALON.yakin && balonEnYakinHayalet(b.x, b.y) <= BALON.hayaletYakin) {
           if (!balonYasakMi(b.x, b.y)) {
             bm.x = b.x; bm.y = b.y; bm.irt = b.irtifa - b.ek; bm.durum = 1; bm.t = 0; b.say++; b.sonDus = 0; b.bekle = 0;
+            if (typeof agEfekt === "function") agEfekt("b", bm.x, bm.y, bm.irt); // FXA1: öbür oyuncular da düşen bombayı görür
             b.hg = null; b.hedefT = 0; // bomba bırakıldı: kilit açılır, sıradaki hedef seçilir
             if (typeof audio === "object" && typeof audio.bombaDus === "function") audio.bombaDus(1, BALON.sesDusPerde); // SFX3: düşüş ıslığı (aynı anda en çok 3, ses-sentez.js)
           } else {
@@ -533,9 +534,12 @@ if (typeof document !== "undefined") {
 
 // ---- Çizim ----
 // Yer gölgesi (varlıkların altında): balonun yere izdüşümü + düşmekte olan bombaların hedef halkası
+// FXA1: öbür oyuncuların balonları da (ag-efekt.js fxUzakBalonlar) aynı çizimle
 function balonZeminCiz(ctx) {
-  const b = _balon;
-  if (!b) return;
+  if (_balon) _balonZeminCizB(ctx, _balon);
+  if (typeof fxUzakBalonlar === "function") for (const b of fxUzakBalonlar()) _balonZeminCizB(ctx, b);
+}
+function _balonZeminCizB(ctx, b) {
   const cam = game.camera;
   if (b.x < cam.x - 200 || b.x > cam.x + game.W + 200 || b.y < cam.y - 200 || b.y > cam.y + game.H + 200) return;
   ctx.save();
@@ -571,8 +575,12 @@ function balonAltindaKarakter(bx, by, olcek, GW, GH, SH) {
 
 // Balon, sepet, pervane ve düşen bombalar (her şeyin üstünde; BAL4: karakterlerden sonra çizilir)
 function balonUstCiz(ctx) {
-  const b = _balon;
-  if (!b) return;
+  if (_balon) _balonUstCizB(ctx, _balon);
+  if (typeof online !== "undefined" && online && online.mode && online.remotePlayers) {
+    for (const rp of Object.values(online.remotePlayers)) if (rp && rp._balon) _balonUstCizB(ctx, rp._balon);
+  }
+}
+function _balonUstCizB(ctx, b) {
   const cam = game.camera;
   const yerde = b.x > cam.x - 220 && b.x < cam.x + game.W + 220 && b.y - b.irtifa > cam.y - 320 && b.y - b.irtifa < cam.y + game.H + 220;
   // Düşen bombalar: yukarıdan (balon yüksekliği) yere, küçülerek ve hafif dönerek

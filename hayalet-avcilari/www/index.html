@@ -74,6 +74,76 @@
 </script>
 </head>
 <body>
+<!-- YKP1 (20 Ara 2026, kullanıcı: "webde yüklenene kadar bir yükleme ekranı gelmeli, saçma sapan arkadan tek tek yükleniyor"):
+     açılış resimleri inene kadar perde. Hayalet ChatGPT'nin süzülme kareleri (an-hayalet-suzul-1..6) kodla oynatılır. -->
+<div id="yukleme-perdesi" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Yükleniyor">
+  <style>
+    #yukleme-perdesi { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: radial-gradient(ellipse at 50% 35%, #3b1f8a 0%, #1d0f4a 55%, #0d0624 100%); color: #fff; font-family: system-ui, sans-serif;
+      transition: opacity .45s ease, visibility .45s; touch-action: none; user-select: none; }
+    #yukleme-perdesi.bitti { opacity: 0; visibility: hidden; pointer-events: none; }
+    #yukleme-perdesi .ykp-hayalet { width: 112px; height: 137px; background: center / contain no-repeat; animation: ykpSuzul 2.4s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(120, 220, 255, .35)); }
+    #yukleme-perdesi .ykp-golge { width: 80px; height: 12px; border-radius: 50%; background: rgba(0, 0, 0, .35); margin-top: -10px; animation: ykpGolge 2.4s ease-in-out infinite; }
+    #yukleme-perdesi .ykp-baslik { font-size: clamp(22px, 4.5vmin, 34px); font-weight: 800; letter-spacing: .04em; color: #ffd166; text-shadow: 0 3px 0 #6b2fb8, 0 6px 16px rgba(0,0,0,.5); }
+    #yukleme-perdesi .ykp-cubuk { width: min(320px, 70vw); height: 14px; border-radius: 9px; background: rgba(255, 255, 255, .12); overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
+    #yukleme-perdesi .ykp-dolgu { height: 100%; width: 0; border-radius: 9px; transition: width .25s ease-out;
+      background: linear-gradient(90deg, #7cf0ff, #b07cff, #7cf0ff); background-size: 200% 100%; animation: ykpParilti 1.6s linear infinite; }
+    #yukleme-perdesi .ykp-yazi { font-size: 14px; opacity: .85; min-height: 18px; animation: ykpNefes 1.8s ease-in-out infinite; }
+    @keyframes ykpSuzul { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-16px) rotate(3deg); } }
+    @keyframes ykpGolge { 0%, 100% { transform: scale(1); opacity: .45; } 50% { transform: scale(.75); opacity: .25; } }
+    @keyframes ykpParilti { from { background-position: 0 0; } to { background-position: -200% 0; } }
+    @keyframes ykpNefes { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { #yukleme-perdesi .ykp-hayalet, #yukleme-perdesi .ykp-golge { animation-duration: 6s; } }
+  </style>
+  <div class="ykp-hayalet" id="ykp-hayalet"></div>
+  <div class="ykp-golge"></div>
+  <div class="ykp-baslik">HAYALET AVCILARI</div>
+  <div class="ykp-cubuk"><div class="ykp-dolgu" id="ykp-dolgu"></div></div>
+  <div class="ykp-yazi" id="ykp-yazi">Yükleniyor…</div>
+</div>
+<script>
+  (function () {
+    var p = document.getElementById("yukleme-perdesi");
+    // Otomatik sınamalar (navigator.webdriver) perdeyi beklemez; ?perde=1 ile sınanır
+    if (navigator.webdriver && !/[?&]perde=1/.test(location.search)) { p.remove(); window.yuklemePerdesi = { ilerle: function () {}, bitir: function () {} }; return; }
+    var dil = ""; try { dil = localStorage.getItem("hayaletAvcilariDil") || ""; } catch (e) {}
+    if (!dil) dil = (navigator.language || "tr").slice(0, 2);
+    var yazi = { tr: "Yükleniyor…", en: "Loading…", de: "Wird geladen…", fr: "Chargement…", es: "Cargando…", ar: "جارٍ التحميل…", ru: "Загрузка…", ja: "読み込み中…" }[dil] || "Loading…";
+    document.getElementById("ykp-yazi").textContent = yazi;
+    // Süzülme kareleri: önce hepsi indirilir, sonra sırayla gösterilir (resim gelmeden boş kare görünmez)
+    var kareler = [], hazir = 0, el = document.getElementById("ykp-hayalet"), i;
+    for (i = 1; i <= 6; i++) { var im = new Image(); im.onload = function () { hazir++; }; im.src = "gorsel/an-hayalet-suzul-" + i + ".webp"; kareler.push(im.src); }
+    var kare = 0, oynat = setInterval(function () { if (hazir >= 6 || (hazir > 0 && kare === 0)) { el.style.backgroundImage = 'url("' + kareler[kare % 6] + '")'; if (hazir >= 6) kare++; } if (!kapandi) goster(); }, 110);
+    var bas = Date.now(), oran = 0, gorselBasladi = false, gorselBitti = false, sayfaBitti = false, kapandi = false;
+    function goster() {
+      // Betikler inerken çubuk yavaşça %25'e ilerler; sonra açılış resimleri %25'ten %100'e götürür
+      var on = gorselBasladi ? 25 : Math.min(24, 3 + (Date.now() - bas) / 400);
+      var y = Math.max(2, Math.min(100, Math.round(on + oran * 75)));
+      document.getElementById("ykp-dolgu").style.width = y + "%";
+      p.setAttribute("aria-valuenow", String(y));
+    }
+    function dene() {
+      if (kapandi || !sayfaBitti || !gorselBitti) return;
+      var f = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      f.then(function () { setTimeout(kapat, 250); });
+    }
+    function kapat() {
+      if (kapandi) return; kapandi = true;
+      document.getElementById("ykp-dolgu").style.width = "100%";
+      p.classList.add("bitti");
+      setTimeout(function () { clearInterval(oynat); if (p.parentNode) p.parentNode.removeChild(p); }, 600);
+      window.yuklemePerdesiSure = Date.now() - bas;
+    }
+    window.yuklemePerdesi = {
+      ilerle: function (biten, toplam) { gorselBasladi = true; oran = toplam > 0 ? biten / toplam : 1; goster(); if (toplam <= 0 || biten >= toplam) { gorselBitti = true; dene(); } },
+      bitir: kapat
+    };
+    window.addEventListener("load", function () { sayfaBitti = true; goster(); dene(); });
+    // Ağ çok yavaşsa ya da bir resim takılırsa oyun yine açılır
+    setTimeout(kapat, 45000);
+    goster();
+  })();
+</script>
 
 <!-- ========== AÇILIŞ EKRANI ========== -->
 <div id="screen-welcome" class="screen active">
@@ -674,10 +744,16 @@
       div = document.createElement("div");
       div.id = "err-banner";
       div.style.cssText = "position:fixed;top:0;left:0;right:0;background:#dc2626;color:white;padding:8px;font:bold 11px monospace;z-index:9999;white-space:pre-wrap;max-height:40vh;overflow:auto;";
+      div.title = "Kapat";
+      div.addEventListener("click", () => { div.style.display = "none"; }); // SHB1: dokununca kapanır
       document.body.appendChild(div);
     }
     window.__lastErrors.push(msg);
     div.textContent = "JS HATA:\n" + window.__lastErrors.slice(-3).join("\n---\n");
+    div.style.display = "";
+    // SHB1 (20 Ara 2026): bant oyunu sürekli kapatmasın; hata bildirmek için yeterince görünür, 10 sn sonra kendisi kapanır
+    clearTimeout(window.__hataBantZaman);
+    window.__hataBantZaman = setTimeout(() => { div.style.display = "none"; }, 10000);
   }
   window.addEventListener("error", (e) => {
     showErrBanner(`${e.message} @ ${e.filename}:${e.lineno}:${e.colno}`);
@@ -759,6 +835,7 @@
 <script src="kostumler.js"></script>
 <script src="dunya-turu.js"></script>
 <script src="tur-ucus.js"></script>
+<script src="bolum-yukle.js"></script>
 <script src="hikaye-veri.js"></script>
 <script src="hikaye.js"></script>
 <script src="harita-veri.js"></script>

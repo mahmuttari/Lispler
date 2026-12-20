@@ -2472,4 +2472,7 @@ I18N.en = {
   "Dışarı çıkılıyor…": "Going outside…",
   "Tangram": "Tangram",
   "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "Drag the pieces to fill the shadow. Tap a piece to rotate it.",
+  "Yükleniyor…": "Loading…",
+  "Arkadaşların bekleniyor…": "Waiting for your friends…",
+  "Hazır!": "Ready!",
 };

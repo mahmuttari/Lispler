@@ -62,6 +62,7 @@
             "tv":         { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 64000" },
             "fx":         { ".validate": "newData.isString() && newData.val().length <= 200" },
             "bl":         { ".validate": "newData.isString() && newData.val().length <= 60" },
+            "hz":         { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
             "$other":     { ".validate": false }
           }
         },

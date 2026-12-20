@@ -38,6 +38,17 @@ for (const k of ["tur-dunya", "tur-bayrak", "tur-ucak-ust"]) {
   im.src = `gorsel/${k}.webp`;
   _turOnYuklu[k] = im;
 }
+// BYK1 (oyun kaydı, 20 Aralık 2026: her uçuşun ilk karesi 137–152 ms "tur-ucus.js:kare"): büyük dünya haritası her uçuşta yeniden
+// çözülüyordu. Bir kez çözülmüş kopyası (ImageBitmap) bellekte tutulur ve çizim ondan yapılır; hazır değilse resmin kendisi.
+let _turHaritaBit = null, _turHaritaIstendi = false;
+function turHaritaHazir(im) {
+  if (_turHaritaBit) return _turHaritaBit;
+  if (im && !_turHaritaIstendi && typeof createImageBitmap === "function") {
+    _turHaritaIstendi = true;
+    createImageBitmap(im).then((b) => { _turHaritaBit = b; }).catch(() => {});
+  }
+  return im;
+}
 function turResim(k) {
   const g = typeof gorsel === "function" ? gorsel(k) : null;
   if (g) return g;
@@ -120,6 +131,7 @@ function turUcusHtml(onceki, sonraki) {
   const ad = (u, sinif) => `<div class="tur-gecis-ad ${sinif}"><span class="tur-gecis-sira">${u.sira}</span> <bdi>${escapeHtml(u.ad)}</bdi></div>`;
   return `<div class="tur-perde-kutu tur-ucus-kutu"><div class="tur-ucus-adlar">${ad(onceki, "bas")}<span class="tur-ucus-ok" aria-hidden="true">✈</span>${ad(sonraki, "son")}</div>` +
     `<canvas class="tur-ucus-tuval" aria-hidden="true"></canvas>` +
+    `<div class="tur-ucus-yukle" hidden><span class="tur-ucus-yukle-yazi"></span><span class="tur-ucus-yukle-cubuk"><i></i></span></div>` + // BYK1
     `<button type="button" class="tur-ucus-devam" hidden><bdi>${escapeHtml(t("Devam"))}</bdi> <span class="tur-ucus-sayac"></span> ▶</button></div>`;
 }
 
@@ -130,10 +142,10 @@ function turUcusHtml(onceki, sonraki) {
 // çakışan adlardan önemsiz olanı (varış > kalkış > damgalı > öbürleri) çizilmez.
 function turUcusBaslat(el, onceki, sonraki, surdur, inince, kapaninca) {
   const tuval = el.querySelector(".tur-ucus-tuval");
-  const harita = turResim("tur-dunya"), ucak = turResim("tur-ucak-ust"), bayrak = turResim("tur-bayrak");
+  const harita0 = turResim("tur-dunya"), harita = turHaritaHazir(harita0), ucak = turResim("tur-ucak-ust"), bayrak = turResim("tur-bayrak");
   const sure = turUcusSuresi(onceki.kod, sonraki.kod);
   if (!tuval || !harita) return sure;
-  const W = harita.naturalWidth, H = harita.naturalHeight;
+  const W = harita0.naturalWidth, H = harita0.naturalHeight;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const cw = Math.max(1, tuval.clientWidth), ch = Math.max(1, tuval.clientHeight), oran = cw / ch;
   tuval.width = Math.round(cw * dpr); tuval.height = Math.round(ch * dpr);

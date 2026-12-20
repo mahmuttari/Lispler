@@ -309,20 +309,42 @@ function ucakGecisi(onceki, sonraki, bitince) {
     turMuzigiBaslat(sonraki.kod);
     // UCS3: uçak konunca "Devam" düğmesi çıkar; oyun ona basılınca sürer. Çevrimiçi oyunda (öbür oyuncular beklemesin)
     // düğme geri sayar, TUR_OTO_DEVAM_MS sonra kendiliğinden devam eder. Perde başka bir yolla kapanırsa akış yine sürer.
-    let bitti = false, sayac = 0;
+    let bitti = false, sayac = 0, yukBekle = 0;
     const btn = el.querySelector(".tur-ucus-devam");
+    const yukEl = el.querySelector(".tur-ucus-yukle");
+    // BYK1: yeni bölüm uçuş başlarken kurulmaya başlar (kurucu ve tek kişilik: nextLevelParcali; konuk: kurucunun bölüm haberiyle
+    // turDurumGeldi). Oyun karesi Devam'a dek ilerlemez; Devam yalnız bölüm kurulup resimler inince (çevrimiçinde herkes hazırken) çıkar.
+    if (typeof bykBaslat === "function") {
+      bykBaslat(sonraki.sira, { ucus: true, kod: sonraki.kod });
+      if (bitince && game.level < sonraki.sira && typeof nextLevelParcali === "function") nextLevelParcali(() => {});
+    }
     const devam = () => {
       if (bitti) return;
-      bitti = true; clearInterval(sayac);
+      bitti = true; clearInterval(sayac); clearTimeout(yukBekle);
       if (_perdeNo === no) el.classList.remove("active");
+      if (typeof bykBitir === "function") bykBitir();
+      if (!bitince && game.level >= sonraki.sira) { game._turGeciste = false; game._turSonraki = null; game._turGecisSon = 0; } // konuk: geçiş burada biter
       if (bitince) bitince();
     };
     btn.addEventListener("click", devam);
-    turUcusBaslat(el, onceki, sonraki, () => _perdeNo === no && el.classList.contains("active") && !bitti, () => {
+    turUcusBaslat(el, onceki, sonraki, () => _perdeNo === no && el.classList.contains("active") && !bitti, function indi() {
+      // BYK1: uçak kondu; yükleme sürüyorsa Devam yerine durum yazısı ve çubuk
+      const d = typeof bykDurum === "function" ? bykDurum() : { hazir: true };
+      if (!d.hazir) {
+        if (bitti) return;
+        if (yukEl) {
+          yukEl.hidden = false;
+          yukEl.querySelector(".tur-ucus-yukle-yazi").textContent = bykYazi(d);
+          yukEl.querySelector(".tur-ucus-yukle-cubuk i").style.width = Math.round((d.kendi ? 1 : d.oran) * 100) + "%";
+        }
+        yukBekle = setTimeout(indi, 200);
+        return;
+      }
+      if (yukEl) yukEl.hidden = true;
       btn.hidden = false;
       try { btn.focus({ preventScroll: true }); } catch (e) { /* eski tarayıcı */ }
       if (!(typeof online === "object" && online && online.mode)) return;
-      const son = performance.now() + TUR_OTO_DEVAM_MS, yaz = () => {
+      const son = performance.now() + Math.min(TUR_OTO_DEVAM_MS, 3000), yaz = () => { // BYK1: herkes hazır, kısa geri sayım
         const k = Math.ceil((son - performance.now()) / 1000);
         btn.querySelector(".tur-ucus-sayac").textContent = k > 0 ? `(${k})` : "";
         if (k <= 0) devam();
@@ -374,6 +396,7 @@ function turUlkesiBitti() {
   const jeton = (game._turJeton = {});
   // TAK1: sonraki ülkenin resimleri damga ve uçak sırasında yüklenir; yeni bölümde önbellekler resimlerle bir kez kurulur
   if (u.sira < ULKE_SAYISI && window.gorselUlkeHazirla) window.gorselUlkeHazirla(ulkeSirada(u.sira + 1).kod);
+  if (typeof turHaritaHazir === "function") turHaritaHazir(turResim("tur-dunya")); // BYK1: harita uçuştan önce çözülür
   let kartli = false;
   if (game._turDamgali !== u.kod) { // istemciyken damgası basılmış ülke (geçişin ortasında host olan) tekrar basılmaz
     game._turDamgali = u.kod;
@@ -385,7 +408,9 @@ function turUlkesiBitti() {
   game._turBekleMs = kartli ? TUR_KART_MS : TUR_BEKLE_MS; // ULK2: kutlama kartı açıksa uçak kart kapanınca kalkar
   turSonra(game._turBekleMs, jeton, () => {
     if (u.sira >= ULKE_SAYISI) { turTamamlandi(); return; }
-    ucakGecisi(u, ulkeSirada(u.sira + 1), () => turSonra(0, jeton, () => nextLevel()));
+    // BYK1: bölüm uçuş sırasında kurulur (ucakGecisi); Devam'da kurulmamışsa (yedek perde) eski yol: eşzamanlı kurulum
+    const hedef = u.sira + 1;
+    ucakGecisi(u, ulkeSirada(hedef), () => turSonra(0, jeton, () => { if (game.level < hedef) nextLevel(); }));
   });
 }
 // 51. ülke bitti. Tek kişilikte oyun sonu; çevrimiçi kurucu durumda bölümü 52 yazar (istemciler turu tamamlar) ve 2 sn
@@ -606,9 +631,13 @@ function turDurumGeldi(st) {
     return true;
   }
   const yeni = ulkeSirada(lvl);
-  game._turGeciste = false; game._turSonraki = null; game._turJeton = null; // istemcinin geçişi burada biter
+  // BYK1: kurucu yeni ülkeyi uçuş başlarken kurar; konuk o sırada damga ya da uçuştaysa geçişi sürer (uçuşu iptal olmaz), bölüm
+  // uçuş perdesinin ardında kurulur ve Devam geçişi bitirir. Başka durumda (ortadan katılma, kaybolan durum) geçiş burada biter.
+  const ucusta = game._turGeciste && !ilk && lvl === onceki + 1;
+  if (ucusta) game._turGecisSon = performance.now() + 30000;
+  else { game._turGeciste = false; game._turSonraki = null; game._turJeton = null; } // istemcinin geçişi burada biter
   if (typeof clientApplyLevelParcali === "function") clientApplyLevelParcali(lvl); else clientApplyLevel(lvl); // OYN1: karelere bölünmüş
-  if (muzik.kod !== yeni.kod) turMuzigiBaslat(yeni.kod, muzikSecenegi); // uçakla başlamış müzik yeniden başlamaz
+  if (!ucusta && muzik.kod !== yeni.kod) turMuzigiBaslat(yeni.kod, muzikSecenegi); // uçuştaysa müziği uçuş başlatır // uçakla başlamış müzik yeniden başlamaz
   // Geçiş görülmediyse (ortadan katılma, kaybolan durum) damga bölüm değişince basılır
   if (!ilk && lvl === onceki + 1 && game._turDamgali !== ulkeSirada(onceki).kod) istemciDamgasi(ulkeSirada(onceki), lvl);
   return true;
@@ -620,6 +649,8 @@ function istemciGecisi(u) {
   game._turGeciste = true;
   game._turSonraki = null;
   const jeton = (game._turJeton = {});
+  if (typeof turHaritaHazir === "function") turHaritaHazir(turResim("tur-dunya")); // BYK1
+  if (u.sira < ULKE_SAYISI && window.gorselUlkeHazirla) window.gorselUlkeHazirla(ulkeSirada(u.sira + 1).kod); // BYK1: konukta da önden
   const kartli = istemciDamgasi(u);
   turMuzigiSondur();
   turSonra(kartli ? TUR_KART_MS : TUR_BEKLE_MS, jeton, () => { if (u.sira < ULKE_SAYISI) ucakGecisi(u, ulkeSirada(u.sira + 1)); });

@@ -29,3 +29,4 @@
   betik yazılır ve kullanılır; dış hizmet (Meshy, Codex, Evren) ve alt ajan ancak araçla yapılamayan işe harcanır. Model işlerinde
   `araclar/MODEL-ARACLARI.md` (pafta kesme, renk, 6 açı render, siluet puanı, GLB denetimi). **Araçlar Meshy'siz, Blender'da** yapılır.
 - Gizli anahtarlar hiçbir dosyaya, commit'e ya da sohbete yazılmaz.
+- **Hareket (kullanıcı, 20 Aralık 2026: "Böyle şeyler animasyonlu olsun. Sabit hiçbir şey istemiyorum."):** süsler, simgeler ve oyundaki efektler sabit durmaz; ChatGPT resmi kodla oynatılır (büyüme, süzülme, parıltı), yeni çizim yapılmaz.

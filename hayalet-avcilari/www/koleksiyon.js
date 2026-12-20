@@ -234,7 +234,7 @@ function kolSes(tur) {
     const b = t0 + i * adim;
     o.frequency.setValueAtTime(f, b);
     g.gain.setValueAtTime(0.0001, b);
-    g.gain.exponentialRampToValueAtTime(v, b + 0.01);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v || 0), /* SHB1: ses kapalıyken v=0 üstel rampada hata veriyordu */ b + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, b + adim * (i === notalar.length - 1 ? 4 : 1.8));
     o.connect(g); g.connect(ctx.destination);
     o.start(b); o.stop(b + adim * 4.2);
@@ -260,7 +260,7 @@ function kolGoster(s, x, y) {
   el.querySelector(".kol-ad").textContent = t(kart.ad);
   document.body.appendChild(el);
   setTimeout(() => { el.classList.add("cik"); setTimeout(() => el.remove(), 450); }, KOL.KART_SN);
-  kolSes("kart");
+  try { kolSes("kart"); } catch (_) { /* SHB1: ses hatası oyun karesini kesmesin */ }
   if (s.seri || s.hepsi) setTimeout(() => kolSeriKutla(s), 900);
 }
 

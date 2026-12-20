@@ -2472,4 +2472,7 @@ I18N.es = {
   "Dışarı çıkılıyor…": "Saliendo…",
   "Tangram": "Tangram",
   "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "Arrastra las piezas para llenar la sombra. Toca una pieza para girarla.",
+  "Yükleniyor…": "Cargando…",
+  "Arkadaşların bekleniyor…": "Esperando a tus amigos…",
+  "Hazır!": "¡Listo!",
 };

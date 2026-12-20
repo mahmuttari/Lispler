@@ -2860,7 +2860,7 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
     padding-top: calc(8px + var(--ust)); padding-bottom: calc(8px + var(--alt));
   }
   #screen-menu .menu-sol { min-height: 0; }
-  #screen-menu .menu-sag { justify-content: center; overflow-y: auto; max-height: 100%; scrollbar-width: none; }
+  #screen-menu .menu-sag { justify-content: safe center; overflow-y: auto; max-height: 100%; scrollbar-width: none; }
   #screen-menu .menu-sag::-webkit-scrollbar { display: none; }
   #screen-menu .character-name { font-size: 22px; }
   #screen-menu .character-stats { font-size: 13px; padding: 2px 12px; }
@@ -3984,3 +3984,43 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 .sus-kart:nth-child(3n) img, .sus-kart:nth-child(3n) .sus-renk, .sus-kart:nth-child(3n) > span:first-child { animation-delay: -1.2s; }
 @media (prefers-reduced-motion: reduce) { .sus-kart img, .sus-kart .sus-renk, .sus-kart > span:first-child { animation-duration: 4s; } }
 .sus-kart.sus-boya img { animation: susIz 2s ease-in-out infinite; transform-origin: 50% 90%; }
+
+/* TYG1 (20 Ara 2026, kullanıcı: "Tablette yatay görünümde sıkıntı var webde"): yatay tablet ve geniş ekranda menü dar tek
+   sütundu; sahne düğmelerin arkasında eziliyor, avcı adı OYNA'nın üstüne biniyordu. Yatay telefondaki gibi iki sütun:
+   solda büyük sahne, sağda düğmeler. Düğme sütunu dikeyde ortalanır, sığmazsa kendi içinde kayar. */
+@media (orientation: landscape) and (min-height: 541px) and (min-width: 760px) {
+  #screen-menu { --m-ara: clamp(8px, 1.4vh, 14px); --m-bh: clamp(46px, 6.4vh, 58px); --m-oyna: clamp(54px, 8.2vh, 72px); --m-tur: clamp(48px, 7vh, 62px); --m-alt: clamp(48px, 6.6vh, 58px); }
+  #screen-menu .menu-content.ana-menu {
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 56px); align-items: stretch;
+    max-width: min(1180px, 100%); padding-top: calc(16px + var(--ust)); padding-bottom: calc(16px + var(--alt));
+  }
+  #screen-menu .menu-sol { min-height: 0; }
+  #screen-menu .menu-sag { justify-content: safe center; overflow-y: auto; max-height: 100%; scrollbar-width: none; }
+  #screen-menu .menu-sag::-webkit-scrollbar { display: none; }
+  #screen-menu .hunter-sahne { min-height: 220px; }
+  #screen-menu .character-name { font-size: clamp(24px, 3.4vh, 32px); }
+  #screen-menu .btn-big.btn-play { font-size: clamp(26px, 3.8vh, 34px); }
+  #screen-menu .menu-buttons > .btn { font-size: clamp(16px, 2.2vh, 19px); }
+}
+
+/* BYK1: bölüm geçişinde yükleme (uçuş haritasında durum yazısı + çubuk; uçuşsuz çevrimiçi geçişte "Bölüm n" perdesi) */
+.tur-ucus-yukle { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 220px;
+  color: #fff; font: 800 17px Nunito, "Baloo 2", sans-serif; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+.tur-ucus-yukle[hidden] { display: none; }
+.tur-ucus-yukle-yazi { animation: byk-nabiz 1.2s ease-in-out infinite; }
+.tur-ucus-yukle-cubuk, .byk-cubuk { display: block; width: 220px; height: 10px; border-radius: 999px; overflow: hidden;
+  background: rgba(255,255,255,0.18); box-shadow: inset 0 1px 3px rgba(0,0,0,0.5); }
+.tur-ucus-yukle-cubuk i, .byk-cubuk i { display: block; height: 100%; width: 0; border-radius: inherit;
+  background: linear-gradient(90deg, #a78bfa, #f5b82e); transition: width 0.25s ease-out; }
+#bolum-yukle { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, rgba(60,30,120,0.92), rgba(12,6,30,0.97)); opacity: 0; pointer-events: none;
+  transition: opacity 0.35s ease; }
+#bolum-yukle.acik { opacity: 1; pointer-events: auto; }
+.byk-kutu { display: flex; flex-direction: column; align-items: center; gap: 12px; color: #fff; font: 800 18px Nunito, "Baloo 2", sans-serif;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+.byk-hayalet { width: 120px; height: 120px; object-fit: contain; animation: byk-suzul 2.4s ease-in-out infinite; }
+.byk-baslik { font-size: 30px; color: #ffe08a; }
+.byk-yazi { animation: byk-nabiz 1.2s ease-in-out infinite; }
+@keyframes byk-suzul { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes byk-nabiz { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .byk-hayalet, .byk-yazi, .tur-ucus-yukle-yazi { animation: none; } }

@@ -180,7 +180,7 @@ function seriSes() {
   [659, 784, 988, 1319].forEach((f, i) => {
     const o = ctx.createOscillator(), g = ctx.createGain(), b = t0 + i * 0.09;
     o.type = i % 2 ? "triangle" : "sine"; o.frequency.setValueAtTime(f, b);
-    g.gain.setValueAtTime(0.0001, b); g.gain.exponentialRampToValueAtTime(v, b + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, b + 0.35);
+    g.gain.setValueAtTime(0.0001, b); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v || 0), /* SHB1: ses kapalıyken v=0 üstel rampada hata veriyordu */ b + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, b + 0.35);
     o.connect(g); g.connect(ctx.destination); o.start(b); o.stop(b + 0.4);
   });
 }

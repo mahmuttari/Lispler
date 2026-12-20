@@ -853,7 +853,9 @@ const _avciGlb = new Map();         // charKey -> şablon (kok düğümü) | nul
 const _avciGlbBekleyen = new Map(); // charKey -> Promise
 let _avciKontur = null;
 function avciKonturMalzeme() {
-  if (!_avciKontur) _avciKontur = new THREE.MeshBasicMaterial({ color: new THREE.Color("#1b1030") }); // ters kabuk: yüzler içe bakar
+  // ters kabuk: yüzler içe bakar. YZD1: kabuk derinlikte geriye itilir; burun altı, ağız köşesi gibi çukurlarda tenin içinden çıkıp
+  // yüze koyu çizgi atmaz, yalnız dış çizgide görünür.
+  if (!_avciKontur) _avciKontur = new THREE.MeshBasicMaterial({ color: new THREE.Color("#1b1030"), polygonOffset: true, polygonOffsetFactor: 12, polygonOffsetUnits: 120 });
   return _avciKontur;
 }
 // Şablonu bir kez hazırlar: gerekli eklemler yoksa null; ağların malzeme adı ve rengi userData'ya alınır (rig başına yeniden boyanır).
@@ -942,7 +944,7 @@ function pozModelYukle(anahtar) {
       if (m && m.name === "kontur") {
         n.material = avciKonturMalzeme();
       } else if (m && m.map) {
-        n.material = new THREE.MeshToonMaterial({ color: 0xffffff, map: m.map, gradientMap: rampaAl() });
+        n.material = avciDokuToon(m.map); // YZD1
       } else {
         n.material = toonMalzeme("#" + (m && m.color ? m.color.getHexString() : "ffffff"));
       }
@@ -1028,10 +1030,16 @@ function avciGlbGecis(charKey, anahtar) {
   _adimOnb.clear();
 }
 // GLB şablonundan (karakter, kostüm, silah) rig'i: eklem düğümleri adla rig alanlarına eşlenir; malzemeler oyunun toon malzemesine çevrilir.
-function avciDokuMalzeme(hid) { // Meshy dokusu: oyunun toon malzemesine (aynı kademe haritası) dokulu geçer; harita başına tek malzeme
+function avciDokuMalzeme(hid) { // Meshy dokusu: oyunun toon malzemesine dokulu geçer; harita başına tek malzeme
   let m = _avciHaritaMal.get(hid);
-  if (!m) { m = new THREE.MeshToonMaterial({ color: 0xffffff, map: _avciHaritalar.get(hid), gradientMap: rampaAl() }); _avciHaritaMal.set(hid, m); }
+  if (!m) { m = avciDokuToon(_avciHaritalar.get(hid)); _avciHaritaMal.set(hid, m); }
   return m;
+}
+// YZD1 (20 Ara 2026, kullanıcı: "Yüz ifadelerini görüyor musun ne kadar kötü"): Meshy modelinde burun, yanak ve ağız köşesi hafif tümsek;
+// 3 kademeli sert gölge bu tümseklere koyu lekeler atıp ağzı eğri, yüzü kirli gösteriyordu (doku düz bakınca temiz). Dokulu avcı ağları
+// yumuşak kademeli rampayla gölgelenir, dokunun kendisi hafif ışıması olarak eklenir: gölgeli yüzde de çizgiler ve ten okunur kalır.
+function avciDokuToon(harita) {
+  return new THREE.MeshToonMaterial({ color: 0xffffff, map: harita, gradientMap: rampaYumusakAl(), emissive: 0xffffff, emissiveMap: harita, emissiveIntensity: 0.28 });
 }
 let _ulkeAks = null;
 function _ulke() { return _ulkeAks || (_ulkeAks = ulkeAksesuarKur({ yapi, YG })); }

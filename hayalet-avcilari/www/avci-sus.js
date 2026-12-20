@@ -204,7 +204,15 @@ function susKodla() {
   let kule = "", aci = "";
   const k = typeof kuleBinikBilgi === "function" ? kuleBinikBilgi() : null;
   if (k && P && !P.dead) { kule = String(k.i); aci = String(Math.round(k.aci * 6.67) * 15); } // ~0,15 rad adımla (yazım sıklığı)
-  return `${iz}|${hale}|${kule}|${aci}`;
+  // MZA1 (20 Ara 2026, kullanıcı: "birbirimizin atışlarını görmüyoruz"): öbür oyuncular atışı yerelde benzetir; menzil ve atış
+  // aralığı geliştirmeleri bilinmeyince taban menzille benzetiliyordu (menzil 10'da atışların ~%85'i görünmüyordu). Etkin erişim
+  // (silahErisim) ve güç/silah öncesi atış aralığı da gider. Sıra eski sürümleri bozmaz (fazla alanları okumazlar), dize ≤ 48.
+  let mz = "", ah = "";
+  if (P && typeof silahErisim === "function") {
+    mz = String(Math.max(0, Math.min(1500, Math.round(silahErisim()))));
+    ah = String(Math.max(40, Math.min(5000, Math.round((P.fireDelay || 0) * (typeof avciTakiCarpan === "function" ? avciTakiCarpan("atis") : 1)))));
+  }
+  return `${iz}|${hale}|${kule}|${aci}|${mz}|${ah}`;
 }
 async function susGonder() {
   if (typeof online !== "object" || !online || !online.roomId || !online.uid || typeof rtdb !== "object") return;
@@ -221,9 +229,12 @@ async function susGonder() {
 // game.js uzakOyunculariGuncelle çağırır: alanı doğrulayıp rp'ye yazar (bilinmeyen kod yok sayılır)
 function susUzakGeldi(rp, sb) {
   if (!rp) return;
-  rp.susIz = ""; rp.susHale = ""; rp.kuleI = -1; rp.kuleA = 0;
+  rp.susIz = ""; rp.susHale = ""; rp.kuleI = -1; rp.kuleA = 0; rp.atisMz = 0; rp.atisAh = 0;
   if (typeof sb !== "string" || sb.length > 48) return;
-  const [iz, hale, kule, aci] = sb.split("|");
+  const [iz, hale, kule, aci, mz, ah] = sb.split("|");
+  const m = Number(mz), h = Number(ah); // MZA1
+  if (mz && Number.isFinite(m) && m > 0 && m <= 1500) rp.atisMz = m;
+  if (ah && Number.isFinite(h) && h >= 40 && h <= 5000) rp.atisAh = h;
   if (iz && susBul("iz", iz)) rp.susIz = iz;
   if (hale && susBul("hale", hale)) rp.susHale = hale;
   const ki = kule === "" || kule === undefined ? -1 : Number(kule), a = Number(aci) / 100;
@@ -239,7 +250,7 @@ function susSes(tur) {
   notalar.forEach((fr, i) => {
     const o = ctx.createOscillator(), g = ctx.createGain(), b = t0 + i * 0.07;
     o.type = "triangle"; o.frequency.value = fr;
-    g.gain.setValueAtTime(0.0001, b); g.gain.exponentialRampToValueAtTime(v, b + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, b + 0.22);
+    g.gain.setValueAtTime(0.0001, b); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v || 0), /* SHB1: ses kapalıyken v=0 üstel rampada hata veriyordu */ b + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, b + 0.22);
     o.connect(g); g.connect(ctx.destination); o.start(b); o.stop(b + 0.25);
   });
   return true;

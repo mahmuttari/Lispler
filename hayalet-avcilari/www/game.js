@@ -5506,7 +5506,10 @@ function durumGeldi(st) {
   }
   if (game.baslangicBolum == null && typeof st.lvl === "number") game.baslangicBolum = st.lvl; // ilk durum: katıldığı bölüm
   const turdaUygulandi = game.dunyaTuru && turDurumGeldi(st); // damga, tur sonu ve müzik (dunya-turu.js)
-  if (!turdaUygulandi && typeof st.lvl === "number" && st.lvl !== game.level) clientApplyLevelParcali(st.lvl); // OYN1: karelere bölünmüş kurulum
+  if (!turdaUygulandi && typeof st.lvl === "number" && st.lvl !== game.level) {
+    if (st.lvl === game.level + 1 && game.running && typeof bykBaslat === "function") bykBaslat(st.lvl); // BYK1: bir sonraki bölüm perde ardında
+    clientApplyLevelParcali(st.lvl);
+  } // OYN1: karelere bölünmüş kurulum
   if (st.bd && !game.bossDefeated && typeof haritaBossYenildi === "function") haritaBossYenildi();
   if (st.lt && !game.levelTransitioning && typeof gec1Basla === "function") gec1Basla(); // kurucu bölümü bitirdi: kutlama
   game.bossDefeated = !!st.bd;
@@ -6092,7 +6095,7 @@ function uzaktakiAtislar(dt, simdi) {
   for (const [uid, rp] of Object.entries(online.remotePlayers)) {
     if (!rp || rp.dead || typeof rp.x !== "number") { if (rp) rp.aimRaise = 0; continue; }
     const c = CHARACTERS[rp.charKey] || CHARACTERS.kinkin;
-    let hedef = null, en = c.baseRange * 1.25;
+    let hedef = null, en = rp.atisMz > 0 ? rp.atisMz + 20 : c.baseRange * 1.25; // MZA1: öbür oyuncunun gerçek erişimi (+20: konum gecikmesi payı)
     for (const g of game.ghosts) {
       const d = Math.hypot(g.x - rp.x, g.y - rp.y);
       if (d < en) { en = d; hedef = g; }
@@ -6111,7 +6114,7 @@ function uzaktakiAtislar(dt, simdi) {
     const ugun = GUNS[rp.gun]; // DNG5: elindeki envanter silahı (görünüş: hız, desen, mermi biçimi; hasar yok)
     // Ponko gücü ve silah hızı yereldeki gibi toplanır: 1 + (DENGE.gucAtis - 1) + (1 / delayMul - 1) (SLH4, DNG5)
     const uHiz = 1 + (gucAcik && rp.charKey === "ponko" ? DENGE.gucAtis - 1 : 0) + (ugun ? 1 / ugun.delayMul - 1 : 0);
-    const aralik = tepmeAtisAyari(rp.gun || "", Math.max(60, c.baseFireDelay / uHiz)).aralik; // TPM3: yereldeki gibi tepme döngüsünden hızlı değil
+    const aralik = tepmeAtisAyari(rp.gun || "", Math.max(60, (rp.atisAh > 0 ? rp.atisAh : c.baseFireDelay) / uHiz)).aralik; // MZA1: geliştirilmiş atış hızı // TPM3: yereldeki gibi tepme döngüsünden hızlı değil
     if (hedef && simdi - (rp.sonAtis || 0) >= aralik) {
       rp.sonAtis = simdi;
       rp.recoil = 1;
@@ -8183,6 +8186,7 @@ let _donguNo = 0; // her startGame yeni döngü açar; eski döngü kendini biti
 function startGame(secenek) {
   // OYN1: süren parçalı yükleme (ör. istemcinin bölüm kurulumu) yeni oyunun içine sızmasın: iptal edilir
   _yukleSayaci++; game._yukle = false; game._istemciBolumYukle = false;
+  if (typeof bykSifirla === "function") bykSifirla(); // BYK1: eski oyunun geçiş perdesi kalmasın
   if (typeof bulmacaOyunBasi === "function") bulmacaOyunBasi(); // BUL1
   if (typeof magaraOyunBasi === "function") magaraOyunBasi(); // MGR1
   const g = startGameAdim(secenek, false);
@@ -8952,7 +8956,7 @@ window.__kareTempo = function () {
 
 function gameLoop(now, no) {
   if (!game.running || no !== _donguNo) return;
-  if (game._yukle) { game.lastFrame = now; requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // BAS2: bölüm adım adım kuruluyor; dünya yarım, kare ilerlemez
+  if (game._yukle || game._bykTut) { game.lastFrame = now; requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // BAS2 (BYK1: geçiş perdesi açıkken de): bölüm adım adım kuruluyor; dünya yarım, kare ilerlemez
   if (!kareTempoKarar(now)) { cozKarar(now, -1); requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // atlanan rAF: yalnız sonrakini kur
   const kareBas = performance.now();
   _kareFarki = now - kareBas;
@@ -9508,7 +9512,9 @@ function update(dt, now) {
       const gecis = () => {
         if (!game.running || no !== _donguNo) return;
         if (game.paused) { setTimeout(gecis, 200); return; } // duraklatma bitince devam
-        nextLevel();
+        // BYK1: yeni bölüm "Bölüm n hazırlanıyor" perdesinin ardında karelere bölünerek kurulur; perde herkes hazır olunca kalkar
+        if (typeof bykBaslat === "function" && !game._yukle) { bykBaslat(game.level + 1); nextLevelParcali(() => {}); }
+        else nextLevel();
       };
       setTimeout(gecis, 1800);
     }
@@ -12571,6 +12577,7 @@ function resumeGame() {
 function quitToMenu() {
   // DNT-A-4: süren parçalı yükleme (Tekrar Oyna) iptal edilir; yoksa menüye dönüldükten sonra oyun ekranı donuk açılıyordu
   _yukleSayaci++; game._yukle = false; game._istemciBolumYukle = false;
+  if (typeof bykSifirla === "function") bykSifirla(); // BYK1: eski oyunun geçiş perdesi kalmasın
   // Odadaysa (oyunda ya da tur sonu ekranında) odadan çık; kazançlar kaydedilir
   if (online.roomId) odadanCik();
   // Tek kişilikte yarıda bırakılan oyunun kazançları kaybolmasın (bölüm bonusu ve rekor değişmez)

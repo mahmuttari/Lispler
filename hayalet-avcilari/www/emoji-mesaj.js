@@ -49,7 +49,7 @@ function emjSes(i) {
     o.frequency.exponentialRampToValueAtTime(f, bas + 0.03);
     lfo.frequency.value = 18; lg.gain.value = f * 0.02; lfo.connect(lg); lg.connect(o.frequency);
     g.gain.setValueAtTime(0.0001, bas);
-    g.gain.exponentialRampToValueAtTime(v, bas + 0.012);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v || 0), /* SHB1: ses kapalıyken v=0 üstel rampada hata veriyordu */ bas + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, bas + adim * 1.6);
     o.connect(g); g.connect(ctx.destination);
     o.start(bas); lfo.start(bas); o.stop(bas + adim * 1.7); lfo.stop(bas + adim * 1.7);

@@ -43,6 +43,13 @@ function _ulkeDizinKur() {
 }
 
 const _gorselBekleyen = new Map(); // ESK1: anahtar → yüklenen Image (aynı resim iki kez istenmez)
+// YKP1: açılıştaki resimler yükleme perdesinin ilerleme çubuğunu sürer (yüklenen ya da 3 denemede yüklenemeyen = bitti)
+let _acilisKalan = null, _acilisToplam = 0, _acilisBiten = 0;
+function _acilisBitti(k) {
+  if (!_acilisKalan || !_acilisKalan.delete(k)) return;
+  _acilisBiten++;
+  if (window.yuklemePerdesi) window.yuklemePerdesi.ilerle(_acilisBiten, _acilisToplam);
+}
 function _gorselBaslat(k, kod, deneme) {
   if (GORSEL[k]) return;
   const bek = _gorselBekleyen.get(k);
@@ -54,7 +61,7 @@ function _gorselBaslat(k, kod, deneme) {
   im.onerror = () => {
     if (_gorselBekleyen.get(k) !== im) return;
     const n = (deneme || 0) + 1;
-    if (n > 3) { _gorselBekleyen.delete(k); return; }
+    if (n > 3) { _gorselBekleyen.delete(k); _acilisBitti(k); return; }
     setTimeout(() => { if (!GORSEL[k] && _gorselBekleyen.get(k) === im && (!kod || _ulkeYuklu.includes(kod))) _gorselBaslat(k, kod, n); }, 1500 * n);
   };
   im.decoding = "async";
@@ -67,6 +74,7 @@ function _gorselBaslat(k, kod, deneme) {
   };
   const kaydet = () => {
     if (GORSEL[k] === im) return;
+    _acilisBitti(k); // YKP1
     if (_gorselBekleyen.get(k) === im) _gorselBekleyen.delete(k);
     if (kod && !_ulkeYuklu.includes(kod)) return; // yüklenirken ülke bırakıldı
     GORSEL[k] = im;
@@ -89,12 +97,16 @@ function _gorselBaslat(k, kod, deneme) {
 function gorselYukle() {
   if (typeof GORSEL_LISTESI !== "object" || !GORSEL_LISTESI) return;
   if (window.GORSEL_HEPSI) _gorselHepsi = true;
+  _acilisKalan = new Set(); // YKP1
   for (const k of Object.keys(GORSEL_LISTESI)) {
     if (k.startsWith("giris-poster")) continue; // GOR3B: eski 2B karakterli giriş posteri hiç yüklenmez
     if (!_gorselHepsi && _ulkeKoduBul(k)) continue; // ülkeye özel: ülke belli olunca (gorselUlkeHazirla)
     if (!_gorselHepsi && k.startsWith("hayvan-")) continue; // HAY1: gezen hayvan resimleri açılışta yüklenmez (hayvanResimleriIste); GORSEL_HEPSI hepsini yükler
+    if (!GORSEL[k]) _acilisKalan.add(k); // YKP1
     _gorselBaslat(k, "");
   }
+  _acilisToplam = _acilisKalan.size + _acilisBiten; // YKP1
+  if (window.yuklemePerdesi) window.yuklemePerdesi.ilerle(_acilisBiten, _acilisToplam);
 }
 
 // Bir ülkenin bütün ülke resimlerini yükler (yüklüyse ya da yükleniyorsa yalnız "en son kullanılan" yapar). Listede yoksa false.
@@ -146,6 +158,14 @@ function gorselHepsiniYukle() {
   _gorselHepsi = true;
   for (const kod of Object.keys(_ulkeDizinKur())) gorselUlkeHazirla(kod);
 }
+// BYK1: ülkenin henüz inmemiş (yüklemesi süren) resim sayısı; yüklenemeyip bırakılanlar beklenmez
+function gorselUlkeKalan(kod) {
+  const ks = _ulkeDizinKur()[kod] || [];
+  let kalan = 0;
+  for (const k of ks) if (!GORSEL[k] && _gorselBekleyen.has(k)) kalan++;
+  return { kalan, toplam: ks.length };
+}
+window.gorselUlkeKalan = gorselUlkeKalan;
 window.gorselUlkeHazirla = gorselUlkeHazirla; window.gorselUlkeBirak = gorselUlkeBirak; window.gorselHepsiniYukle = gorselHepsiniYukle;
 
 // TAK4: gorselSessiz > 0 iken eksik ülke resmi istenmez (Dünya Turu küçük resimleri 51 ülkeyi sırayla yükletip önbellekten atıyordu)

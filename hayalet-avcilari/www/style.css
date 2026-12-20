@@ -3972,3 +3972,14 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 .bul-tg { position: relative; background: rgba(0,0,0,0.3); border-radius: 10px; touch-action: none; }
 .bul-tg-hedef { position: absolute; background: url(gorsel/tangram-7.webp) center / cover; }
 .bul-tg-parca { position: absolute; background-size: cover; cursor: grab; touch-action: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5)); }
+
+/* AVS3 (20 Ara 2026): Süsler penceresinde hiçbir simge sabit durmaz (kullanıcı: "Sabit hiçbir şey istemiyorum") */
+@keyframes susHale { 0%,100% { transform: translateY(2px) scale(0.94); filter: drop-shadow(0 0 2px currentColor) brightness(1); } 50% { transform: translateY(-4px) scale(1.08); filter: drop-shadow(0 0 10px rgba(255,255,255,0.7)) brightness(1.35); } }
+@keyframes susIz { 0%,100% { transform: translateY(2px) rotate(-10deg) scale(0.95); } 50% { transform: translateY(-5px) rotate(10deg) scale(1.1); } }
+@keyframes susBoya { 0%,100% { transform: scale(0.94); box-shadow: 0 0 6px rgba(255,255,255,0.25); } 50% { transform: scale(1.06); box-shadow: 0 0 18px rgba(255,255,255,0.7); } }
+.sus-kart.sus-hale img { animation: susHale 2.2s ease-in-out infinite; }
+.sus-kart.sus-iz img, .sus-kart.sus-iz > span:first-child { animation: susIz 1.8s ease-in-out infinite; }
+.sus-kart .sus-renk { animation: susBoya 2s ease-in-out infinite; }
+.sus-kart:nth-child(3n+2) img, .sus-kart:nth-child(3n+2) .sus-renk, .sus-kart:nth-child(3n+2) > span:first-child { animation-delay: -0.6s; }
+.sus-kart:nth-child(3n) img, .sus-kart:nth-child(3n) .sus-renk, .sus-kart:nth-child(3n) > span:first-child { animation-delay: -1.2s; }
+@media (prefers-reduced-motion: reduce) { .sus-kart img, .sus-kart .sus-renk, .sus-kart > span:first-child { animation-duration: 4s; } }

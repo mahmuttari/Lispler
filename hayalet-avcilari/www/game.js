@@ -6465,6 +6465,9 @@ async function clearLeaderboard() {
 // pozlu model) CHARACTERS sırasıyla yan yana, seçili avcı ortada ve biraz büyük. Dizi tek tuvale bir kez çizilir (tuval önbellektir);
 // 3B'si hazır olmayan avcı çizilmez, model gelince (uc-avci-model) dizi yeniden çizilir. Ekran kapalıyken çizim yapılmaz.
 let _girisDizi = null, _girisZaman = 0;
+// GRS1 (kullanıcı, 20 Ara 2026: "Bu duruş açısı güzel değil, daha önce ChatGPT'nin hazırladığı görsel gibi dursunlar"): açılış avcıları
+// posterdeki gibi göz hizasından görünür (kamera eğimi 47° yerine GIRIS_KAMERA) ve yüzleri izleyiciye, yandakiler hafif ortaya döner.
+const GIRIS_KAMERA = 10, GIRIS_ACI_ORTA = 0, GIRIS_ACI_YAN = 0.45;
 function girisAcik() {
   const e = document.getElementById("screen-welcome");
   return !!(e && e.classList.contains("active"));
@@ -6506,6 +6509,7 @@ function girisYerlesim(G, w, h) {
       L.push({ k: G.sira[i], x: w / arka.length * (j + 0.5), ayak: zemin - h * 0.1 - h * 0.03 * u * u, boy: boyOn * 0.8, z: -1 });
     });
   }
+  for (const o of L) { const u = Math.max(-1, Math.min(1, (o.x - w / 2) / (w / 2))); o.aci = GIRIS_ACI_ORTA - GIRIS_ACI_YAN * u; } // GRS1
   return L.sort((a, b) => a.z - b.z || a.x - b.x); // arkadakiler önce, seçili avcı en son (önde)
 }
 function girisDiziCiz() {
@@ -6525,7 +6529,7 @@ function girisDiziCiz() {
     let ok = false;
     try {
       ok = !!U.ciz(c, { charKey: k, costumeIdx: kostum, x: o.x, y: o.ayak - kk.alt * o.boy / 100, size: o.boy,
-        aci: null, kimlik: "onizleme-giris-" + k, ozel: "poz" });
+        aci: o.aci, kameraDerece: GIRIS_KAMERA, kimlik: "onizleme-giris-" + k, ozel: "poz" });
     } catch (_) { ok = false; }
     if (ok) say++;
   }

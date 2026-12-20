@@ -2883,7 +2883,8 @@ function ciz(ctx, o) {
   rig.kok.updateMatrixWorld(true);
   if (pozModel) pozModel.kok.updateMatrixWorld(true);
   // KMR3: kart/önizleme eski 47,29°'de çizilir; sonra kamera oyun açısına döner.
-  if (!canliBen) kameraAci(KART_ACI_DERECE); // AKI2: oyunda canlı çizilen avcı pişmiş avcılarla aynı oyun açısında kalır
+  // GRS1: açılış dizisi gibi önizlemeler kendi eğimini isteyebilir (kameraDerece; ör. poster gibi göz hizası)
+  if (!canliBen) kameraAci(onizleme && Number.isFinite(secenek.kameraDerece) ? secenek.kameraDerece : KART_ACI_DERECE); // AKI2: oyunda canlı çizilen avcı pişmiş avcılarla aynı oyun açısında kalır
   try {
   // Her parçanın kendi kutusunu kameraya yansıt: tüm modelin (saç, taç, silah) sınırı, kırpılmadan.
   kamera.zoom = 1;

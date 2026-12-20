@@ -30,7 +30,7 @@ function olcu(dosya) {
 
 test('paket adı ve sürüm', () => {
   assert.equal(play.PAKET, 'com.ofivora.app');
-  assert.deepEqual(play.surumBilgisi(oku(KOK, 'master-office', 'surum.gradle')), { versionCode: 3007004, versionName: '3.7.4' });
+  assert.deepEqual(play.surumBilgisi(oku(KOK, 'master-office', 'surum.gradle')), { versionCode: 3008000, versionName: '3.8.0' });
 });
 
 test('mağaza metinleri: tr-TR ve en-US, Play sınırları içinde', () => {

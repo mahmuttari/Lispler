@@ -222,3 +222,7 @@ oluşturamaz (kayıt web sitesinden açılır). iOS sürümü, Google/Apple giri
 kaynak kodundan çıkarılır: web katmanı (`js/native.js`: `MoBilling`, `MoAds`, `DocIntentPlugin`) iOS'ta Swift
 eklentileriyle (StoreKit, AdMob iOS, belge açma/paylaşma) karşılanır; "Dosyalar" sekmesi iOS'ta bütün dosyaları
 tarayamaz. App Store ekran görüntüleri iOS derlemesinden çekilir (Android çerçeveli görseller Apple'da reddedilir).
+
+**3.8.0 (3008000), 20 Aralık 2026** (kullanıcı: "Hızlıca bir gözden geçir. Ondan sonra yayınlayalım."): Capacitor 9 / AGP 9,
+hedef API 37, en düşük Android 8.0 (API 26), abonelik SDK'sı 0.3.1; HTML tabanlı .doc, .NET üretimi .docx ve .html açılır.
+Veri güvenliği formu değişmez. Kanal (dahili test ya da üretim) kullanıcının kararına göre; istek dosyasına yazılır.

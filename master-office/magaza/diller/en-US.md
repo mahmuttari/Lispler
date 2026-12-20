@@ -57,4 +57,4 @@ Your documents stay on your phone; the app never sends them anywhere. The intern
 
 ## Sürüm notu
 
-What's new: open Markdown (.md) files with headings, lists, tables, code blocks and links formatted; contents, search, print and save as PDF work. Edge-to-edge display improvements for Android 15 and later. Bug fixes.
+What's new: opens .doc files that are saved as HTML, Word files written by other software that earlier failed to open, and .html files, also from inside a zip. Platform update for newer Android versions. The minimum Android version is now 8.0. Bug fixes.

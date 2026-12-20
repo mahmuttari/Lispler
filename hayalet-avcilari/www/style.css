@@ -3941,3 +3941,31 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
   background: rgba(255, 201, 77, 0.14); color: var(--altin, #fbbf24); font: 700 12px/1.4 var(--font-baslik, inherit); cursor: pointer;
   white-space: nowrap; vertical-align: middle; }
 .mertebe-rozet:empty { display: none; }
+
+/* BUL1: bulmaca sayfası */
+.bulmaca-panel { z-index: 74; }
+.bul-kalpler { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; font-size: 20px; }
+.bul-kalpler .bul-hata, .bul-kalpler .bul-bekle { font-size: 13px; opacity: 0.9; margin-left: 6px; }
+.bul-satir.bul-kolay .bul-zor { color: #86efac; } .bul-satir.bul-orta .bul-zor { color: #fde047; } .bul-satir.bul-zor .bul-zor { color: #fca5a5; }
+.bul-geri { margin-left: auto; padding: 6px 10px; font-size: 13px; }
+.bul-alan { display: flex; flex-direction: column; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; }
+.bul-tahta { display: grid; gap: 2px; width: min(100%, 460px); background: rgba(0,0,0,0.35); border-radius: 10px; padding: 4px; }
+.bul-yuva { background: rgba(255,255,255,0.08); border-radius: 4px; border: 1px dashed rgba(255,255,255,0.25); background-repeat: no-repeat; }
+.bul-yuva.dolu { border: none; }
+.bul-yuva.bos { background: transparent; border: none; }
+.bul-yuva.kayar { cursor: pointer; }
+.bul-tepsi { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 4px; width: min(100%, 460px); }
+.bul-parca { border-radius: 4px; background-repeat: no-repeat; cursor: pointer; outline: 2px solid transparent; }
+.bul-parca.secili { outline-color: #fde047; transform: scale(1.06); }
+.bul-ipucu { margin: 2px 0; font-size: 13px; opacity: 0.85; text-align: center; }
+.bul-sure { margin: 0; font-weight: 800; }
+.bul-dizi { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; font-size: 30px; }
+.bul-dizi .bul-soru { animation: bulNabiz 1s ease-in-out infinite; }
+.bul-secenek { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.bul-secenek .btn { font-size: 28px; min-width: 64px; padding: 8px 12px; }
+.bul-secenek.bul-resimli .btn { padding: 4px; min-width: 0; }
+.bul-secenek.bul-resimli img { width: 84px; height: 84px; object-fit: contain; display: block; }
+.bul-golge img { width: 150px; height: 150px; object-fit: contain; filter: brightness(0); opacity: 0.85; }
+.bul-titre { animation: bulTitre 0.35s; }
+@keyframes bulTitre { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes bulNabiz { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }

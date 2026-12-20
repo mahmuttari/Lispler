@@ -8167,6 +8167,7 @@ let _donguNo = 0; // her startGame yeni döngü açar; eski döngü kendini biti
 function startGame(secenek) {
   // OYN1: süren parçalı yükleme (ör. istemcinin bölüm kurulumu) yeni oyunun içine sızmasın: iptal edilir
   _yukleSayaci++; game._yukle = false; game._istemciBolumYukle = false;
+  if (typeof bulmacaOyunBasi === "function") bulmacaOyunBasi(); // BUL1
   const g = startGameAdim(secenek, false);
   while (!g.next().done);
 }
@@ -8209,6 +8210,7 @@ function parcaliCalistir(gen, bitti) {
 }
 function startGameParcali(secenek) {
   if (game._yukle) return; // yükleme sürerken ikinci OYNA dokunuşu yok sayılır
+  if (typeof bulmacaOyunBasi === "function") bulmacaOyunBasi(); // BUL1
   game._yukle = true; game._yukleOlcum = null;
   parcaliCalistir(startGameAdim(secenek, true), null);
 }
@@ -10785,7 +10787,7 @@ function killGhost(g, idx) {
   }
 
   game.ghostsCaught++;
-  if (bana) { game.totalCaught++; pgsHayalet(game.totalCaught); }
+  if (bana) { game.totalCaught++; pgsHayalet(game.totalCaught); if (typeof bulmacaAvSans === "function") bulmacaAvSans(g); } // BUL1: ara sıra bulmaca düşer
   if (iz.cam && iz.camSes && typeof audio.camKir === "function") audio.camKir(); else if (g.fromBoss && typeof audio.minyonOl === "function") audio.minyonOl(); else audio.kill(); // CAM1; BTS1: minyon
 
   // Patlama gücü: çevreye AOE hasar (yalnız öldüren yerel oyuncunun Güllü gücü varsa)

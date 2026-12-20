@@ -22,7 +22,7 @@ const Protokol = require('../www/cekirdek/protokol.js');
 const Rng = require('../www/cekirdek/rng.js');
 
 function secenekler(argv) {
-  const o = { port: 8787, gecikme: 0, titreme: 0, kayip: 0, goruntuHz: 20, delta: true, tohum: undefined, odaSureSn: 30 * 60, katilBekleSn: 10, host: undefined };
+  const o = { port: 8787, gecikme: 0, titreme: 0, kayip: 0, goruntuHz: 20, delta: true, tohum: undefined, odaSureSn: 6 * 60 * 60, katilBekleSn: 10, host: undefined };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i], v = argv[i + 1];
     if (a === '--port') { o.port = Number(v); i++; }
@@ -42,7 +42,7 @@ function secenekler(argv) {
 const opt = secenekler(process.argv);
 const ag = Rng.olustur(Rng.tohumdan('ag-benzetimi')); // yapay gecikme/kayıp için tohumlu üreteç (Math.random yok)
 const simdi = () => Number(process.hrtime.bigint() / 1000000n);
-const zamanlayici = { kur: (fn, ms) => setInterval(fn, ms), kaldir: (t) => clearInterval(t) };
+const zamanlayici = { kur: (fn, ms) => setInterval(() => { try { fn(); } catch (e) { console.error('ilerle', e); } }, ms), kaldir: (t) => clearInterval(t) };
 const odalar = new Map(); // kimlik → Oda
 const EN_COK_ODA = 50, EN_COK_BAGLANTI = 200;
 const ODA_ADI = /^[\p{L}\p{N}_-]{1,32}$/u;
@@ -163,7 +163,7 @@ wss.on('connection', (ws, istek) => {
       oda = o; oyuncu = id; clearTimeout(katilBekle);
       return;
     }
-    oda.mesaj(oyuncu, u8);
+    try { oda.mesaj(oyuncu, u8); } catch (e) { console.error('mesaj', e); try { ws.close(1011); } catch (_) {} } // GZD1: tek odanın hatası bütün odaları düşürmesin
   });
   ws.on('message', (veri) => isle(new Uint8Array(veri.buffer, veri.byteOffset, veri.byteLength)));
   let bitti = false;

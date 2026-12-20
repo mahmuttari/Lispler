@@ -5619,6 +5619,7 @@ function hayaletGitti(g) {
     }
     game.totalCaught++;
     pgsHayalet(game.totalCaught);
+    if (typeof bulmacaAvSans === "function") bulmacaAvSans(g); // GZD1: konuk da bulmaca bulur (yalnız kurucuda düşüyordu)
     if (!(iz.cam && iz.camSes)) { if (g.fromBoss && typeof audio.minyonOl === "function") audio.minyonOl(); else audio.kill(); } // CAM1: cam sesi çaldıysa kill çalmaz (çift ses yok); BTS1: minyonun tatlı "pof"u
   }
   if (typeof kolOlum === "function") kolOlum(g, !!(vurus && performance.now() - vurus < 3000)); // KOL1: istemcide kart (boss herkese)
@@ -12597,6 +12598,7 @@ function quitToMenu() {
     game.runPara = 0; game.runElmas = 0; game.runZumrut = 0;
     persistSave();
   }
+  if (typeof kolYerdekileriVer === "function") kolYerdekileriVer(); // GZD1: menüye dönerken yerde kalan kart kaybolmasın
   game._duraklamaBas = 0;
   game.running = false;
   game.menude = false;

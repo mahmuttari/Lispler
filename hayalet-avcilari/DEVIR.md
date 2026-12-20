@@ -2189,3 +2189,11 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - magara.js: tek oval oda yerine `magaraYerlesim` (64 px hücreli 44x30 ızgara, 8 küçük oda 4-6x3-5 hücre, 2 hücrelik L koridorlar, en çok 1 döngü; belirlenimli). Duvarlar `magaraDuvarlarIzgara` ile kutulara birleşir. Hayaletler odalarda uyur (speed 0), odaya girince / 360 px yaklaşınca / vurulunca o oda uyanır; en uzak odada bekçi, temizlenince sandık orada, açılınca o odada ikinci çıkış. Ekran uzayında karanlık (ISIK_IC/DIS). Dalga sistemi kalktı.
 - Zemin/duvar: ChatGPT döşenebilir dokuları MG09–MG18 (`araclar/magara_kes.py --doku` → mag-zemin-<tur>, mag-duvar-<tur>, 512, kenar karışımıyla dikişsiz). Girişte yarım çözünürlüklü tek tuvale ön çizim.
 - Claude API kotası 1 Ocak 2027'ye kadar dolu (kodla.py 400); kod elle yazıldı. Sınama mgr1 28/28.
+
+## MGR3 (20 Ara 2026): mağara süsleri ve karanlık keşif
+- Kullanıcı: "Mağaranın içini donat: örümcek ağları, sarkıtlar, hayaletlerin doğduğu dehlizler, her ülkeye/bölüme göre" ve "içi karanlık olsun, yürürken çevreyi aydınlatan ışık, ilerisi görünmesin, yürüdükçe aydınlansın".
+- Görseller: MG19–MG23 (tür başına 6 süs: ağ, sarkıt, dikit, hayalet dehlizi, türe özgü 2) → `magara_kes.py --sus` → mag-sus-<tur>-1..6.
+- `magaraSuslar`: ağlar oda üst köşelerinde, sarkıtlar üstü kaya olan hücrelerin dudağında, dikit/türe özgü süsler duvar diplerinde (küçük çarpışma kutusu, kayalarla aynı derinlik çizimi). Tohum bölüm+ülke, yoğunluk bölümle artar (SUS_YOGUN).
+- Dehlizler: başlangıç ve bekçi odası dışındaki odalarda 1 (L≥8: 2); oda uyanınca DEHLIZ_ARA saniyede bir ek hayalet çıkar (DEHLIZ_HAYALET: 1–4); dehliz tükenmeden mağara temiz sayılmaz.
+- Keşif sisi: hücre başına 1 px'lik sis tuvali büyütülerek çizilir. Görülmemiş hücre kapkara, KESIF (4,5 hücre) içi görülmüş olur, fener ISIK_HUCRE–ISIK_SON arası yumuşak, görülmüş ama uzak yer GORULMUS (0,66) loşluğunda.
+- Sınama mgr1 32/32.

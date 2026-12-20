@@ -117,6 +117,34 @@ try {
   ok('dehlizler dar: yürünür alan %35 altı, oda 6x5 hücreyi geçmez', yer.oran < 0.35 && yer.enBuyuk <= 30, JSON.stringify(yer));
   ok('duvar kutuları kaya hücrelerini tam kaplar', yer.hata === 0, JSON.stringify(yer));
 
+  const sus = await p.evaluate(() => {
+    const ic = MAGARA_TEST.durum().ic, say = (f) => ic.suslar.filter(f).length;
+    const dikili = ic.kayalar.filter((k) => k.sus), duvarda = dikili.filter((k) => game.walls.includes(k.duvar)).length;
+    const turlu = new Set(ic.suslar.map((s) => s.sus).concat(dikili.map((k) => k.sus)));
+    const P = game.player, yol = dikili.every((k) => true);
+    return { ag: say((s) => s.kose), sarkit: say((s) => s.sarkit), dehliz: ic.dehlizler.length, dikili: dikili.length, duvarda, cesit: turlu.size, tur: ic.tur };
+  });
+  ok('süsler kurulur: örümcek ağı, sarkıt, dehliz, dikit/türe özgü süs', sus.ag > 0 && sus.sarkit > 0 && sus.dehliz > 0 && sus.dikili > 0 && sus.duvarda === sus.dikili, JSON.stringify(sus));
+  const susBolum = await p.evaluate(() => {
+    const ic = MAGARA_TEST.durum().ic, Y = ic.Y, L0 = game.level, imza = () => JSON.stringify(MAGARA_TEST.suslar(Y, ic.tur, ic.hazineler, []).duz.map((s) => [Math.round(s.x), Math.round(s.y)]));
+    const a = imza(), b = imza(); game.level = 15; const c = imza(); game.level = L0;
+    return { ayni: a === b, farkli: a !== c };
+  });
+  ok('süsler belirlenimli ve bölüme göre değişir', susBolum.ayni && susBolum.farkli, JSON.stringify(susBolum));
+
+  const sis = await p.evaluate(() => {
+    const ic = MAGARA_TEST.durum().ic, Y = ic.Y, P = game.player, C = Y.C;
+    render();
+    const al = (x, y) => ic.sis.v.data[(Math.floor(y / C) * Y.nx + Math.floor(x / C)) * 4 + 3];
+    const uzakOda = Y.odalar[Y.son], ux = (uzakOda.x + uzakOda.w / 2) * C, uy = (uzakOda.y + uzakOda.h / 2) * C;
+    const yakin = al(P.x, P.y), uzak = al(ux, uy), x0 = P.x, y0 = P.y;
+    __git(ux, uy); __adim(0.1, () => { game.player.hp = game.player.maxHp; }); render();
+    const simdi = al(ux, uy), eski = al(x0, y0);
+    __git(x0, y0); __adim(0.1); render();
+    return { yakin, uzak, simdi, eski };
+  });
+  ok('karanlık: görülmemiş yer kapkara, avcının çevresi aydınlık, gezilen yer loş', sis.uzak === 255 && sis.yakin === 0 && sis.simdi === 0 && sis.eski > 60 && sis.eski < 255, JSON.stringify(sis));
+
   // 5) Uyuyan odalar: odaya girince o oda uyanır, uzak oda uyur
   const uyku = await p.evaluate(() => {
     const ic = MAGARA_TEST.durum().ic, Y = ic.Y;
@@ -155,11 +183,16 @@ try {
         }
       });
     }
-    __adim(1);
-    return { temiz: ic.temiz, sandik: !!ic.sandik, toplam: gorulen.size, bekci, oda: Y.odalar.length, kalan: game.ghosts.length };
+    const dehliz0 = ic.dehlizler.reduce((t, d) => t + d.kalan, 0);
+    __adim(30, () => { // dehlizlerin ek hayaletleri tükenene kadar
+      game.player.hp = game.player.maxHp;
+      for (const g of game.ghosts) { if (g._magUyku) continue; gorulen.add(g); g._yas = (g._yas || 0) + 1; if (g._yas > 20) g.hp = 0; }
+    });
+    return { dehliz: ic.dehlizler.length, dehliz0, dehlizSon: ic.dehlizler.reduce((t, d) => t + d.kalan, 0), temiz: ic.temiz, sandik: !!ic.sandik, toplam: gorulen.size, bekci, oda: Y.odalar.length, kalan: game.ghosts.length };
   });
   ok('bütün odalar ve bekçi temizlenince mağara temiz', dalga.temiz && dalga.bekci && dalga.toplam >= (dalga.oda - 2) * 2 + 1, JSON.stringify(dalga));
   ok('hazine sandığı belirir', dalga.sandik, JSON.stringify(dalga));
+  ok('dehlizler var ve ek hayaletleri çıkıp tükenir', dalga.dehliz > 0 && dalga.dehlizSon === 0 && dalga.toplam > (dalga.oda - 2) * 2 + 1, JSON.stringify(dalga));
 
   // 7) Hazine yığını, sandık, bekçi odasındaki çıkış
   const cik = await p.evaluate(() => {

@@ -302,3 +302,118 @@ shapes with thick soft dark outlines. Clearly darker and rougher than a walkable
 no characters, no text, no border, no vignette. The left edge must continue seamlessly into the right edge and the top edge into
 the bottom edge.
 ```
+
+## MGR3 süs paftaları (MG19–MG23): örümcek ağı, sarkıt, dikit, hayalet dehlizi + türe özgü iki süs
+
+Kullanıcı: "Mağaranın içini donat: çeşit çeşit örümcek ağları, sarkıtlar, hayaletlerin doğduğu dehlizler, her ülkeye göre, her bölüme göre."
+Her tür için bir saydam pafta (3 sütun x 2 satır). Kesim: `python araclar/magara_kes.py --sus` → `www/gorsel/mag-sus-<tur>-<n>.webp`.
+
+### MG19: kristal mağarası süsleri (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-kaya-kristal.webp`, `www/gorsel/mag-duvar-kristal.webp`, `www/gorsel/mag-hazine-kristal.webp`.
+
+```
+A sprite sheet of 6 separate decorations for the inside of a CRYSTAL cave (grey-purple rock, glowing purple/pink/cyan crystals) in a cute children's ghost-hunting game, same 2D cartoon style
+as the attached references (thick soft dark outlines, friendly colours, not scary). FULLY TRANSPARENT background. Exactly 3
+columns and 2 rows on a 1536x1024 canvas, one object centred in each 512x512 cell, at least 40 px of empty space around every
+object, objects never touch, no text. View: 3/4 top-down from slightly above, like the references.
+Row 1:
+ 1 A big SPIDER WEB stretched across an inside corner: the web is anchored at the TOP-LEFT of the cell and fans out down and to
+   the right as a quarter-circle, thin pale silvery threads, a tiny cute round spider hanging from one thread. No wall drawn.
+ 2 STALACTITES: a row of 4-6 pointed rock icicles hanging DOWN from a short horizontal strip of ceiling rock at the very top of
+   the object, matching this cave's colours, a few water drops. Wider than tall.
+ 3 STALAGMITES: a cluster of 3 pointed rock spikes standing UP from the floor, different heights, soft contact shadow at the base.
+Row 2:
+ 4 A GHOST BURROW: a dark round hole in the cave floor with a rocky rim, faint purple-violet ghostly glow and a few wisps of mist
+   rising out of it (no ghost drawn), seen from slightly above, wider than tall.
+ 5 a cluster of glowing purple and cyan crystals growing from the floor.
+ 6 a cracked-open round geode showing glowing pink crystals inside.
+```
+
+### MG20: buz mağarası süsleri (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-kaya-buz.webp`, `www/gorsel/mag-duvar-buz.webp`, `www/gorsel/mag-hazine-buz.webp`.
+
+```
+A sprite sheet of 6 separate decorations for the inside of a ICE cave (blue-grey rock, clear blue ice, snow) in a cute children's ghost-hunting game, same 2D cartoon style
+as the attached references (thick soft dark outlines, friendly colours, not scary). FULLY TRANSPARENT background. Exactly 3
+columns and 2 rows on a 1536x1024 canvas, one object centred in each 512x512 cell, at least 40 px of empty space around every
+object, objects never touch, no text. View: 3/4 top-down from slightly above, like the references.
+Row 1:
+ 1 A big SPIDER WEB stretched across an inside corner: the web is anchored at the TOP-LEFT of the cell and fans out down and to
+   the right as a quarter-circle, thin pale silvery threads, a tiny cute round spider hanging from one thread. No wall drawn.
+ 2 STALACTITES: a row of 4-6 pointed rock icicles hanging DOWN from a short horizontal strip of ceiling rock at the very top of
+   the object, matching this cave's colours, a few water drops. Wider than tall.
+ 3 STALAGMITES: a cluster of 3 pointed rock spikes standing UP from the floor, different heights, soft contact shadow at the base.
+Row 2:
+ 4 A GHOST BURROW: a dark round hole in the cave floor with a rocky rim, faint purple-violet ghostly glow and a few wisps of mist
+   rising out of it (no ghost drawn), seen from slightly above, wider than tall.
+ 5 a pile of fallen icicles and snow chunks on the floor.
+ 6 a small frozen pond patch with a cute frozen fish visible under the ice.
+```
+
+### MG21: lav mağarası süsleri (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-kaya-lav.webp`, `www/gorsel/mag-duvar-lav.webp`, `www/gorsel/mag-hazine-lav.webp`.
+
+```
+A sprite sheet of 6 separate decorations for the inside of a LAVA cave (black basalt, glowing orange cracks) in a cute children's ghost-hunting game, same 2D cartoon style
+as the attached references (thick soft dark outlines, friendly colours, not scary). FULLY TRANSPARENT background. Exactly 3
+columns and 2 rows on a 1536x1024 canvas, one object centred in each 512x512 cell, at least 40 px of empty space around every
+object, objects never touch, no text. View: 3/4 top-down from slightly above, like the references.
+Row 1:
+ 1 A big SPIDER WEB stretched across an inside corner: the web is anchored at the TOP-LEFT of the cell and fans out down and to
+   the right as a quarter-circle, thin pale silvery threads, a tiny cute round spider hanging from one thread. No wall drawn.
+ 2 STALACTITES: a row of 4-6 pointed rock icicles hanging DOWN from a short horizontal strip of ceiling rock at the very top of
+   the object, matching this cave's colours, a few water drops. Wider than tall.
+ 3 STALAGMITES: a cluster of 3 pointed rock spikes standing UP from the floor, different heights, soft contact shadow at the base.
+Row 2:
+ 4 A GHOST BURROW: a dark round hole in the cave floor with a rocky rim, faint purple-violet ghostly glow and a few wisps of mist
+   rising out of it (no ghost drawn), seen from slightly above, wider than tall.
+ 5 a small round bubbling lava pool with a dark rock rim.
+ 6 a smoking volcanic vent: a low cone of black rock puffing a soft grey smoke curl.
+```
+
+### MG22: maden mağarası süsleri (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-kaya-maden.webp`, `www/gorsel/mag-duvar-maden.webp`, `www/gorsel/mag-hazine-maden.webp`.
+
+```
+A sprite sheet of 6 separate decorations for the inside of a old sandstone MINE (brown rock, wooden beams, gold specks) in a cute children's ghost-hunting game, same 2D cartoon style
+as the attached references (thick soft dark outlines, friendly colours, not scary). FULLY TRANSPARENT background. Exactly 3
+columns and 2 rows on a 1536x1024 canvas, one object centred in each 512x512 cell, at least 40 px of empty space around every
+object, objects never touch, no text. View: 3/4 top-down from slightly above, like the references.
+Row 1:
+ 1 A big SPIDER WEB stretched across an inside corner: the web is anchored at the TOP-LEFT of the cell and fans out down and to
+   the right as a quarter-circle, thin pale silvery threads, a tiny cute round spider hanging from one thread. No wall drawn.
+ 2 STALACTITES: a row of 4-6 pointed rock icicles hanging DOWN from a short horizontal strip of ceiling rock at the very top of
+   the object, matching this cave's colours, a few water drops. Wider than tall.
+ 3 STALAGMITES: a cluster of 3 pointed rock spikes standing UP from the floor, different heights, soft contact shadow at the base.
+Row 2:
+ 4 A GHOST BURROW: a dark round hole in the cave floor with a rocky rim, faint purple-violet ghostly glow and a few wisps of mist
+   rising out of it (no ghost drawn), seen from slightly above, wider than tall.
+ 5 an old wooden mine cart full of rocks and a little gold on a short broken rail piece.
+ 6 a wooden post with a warm glowing oil lantern hanging from it, a pickaxe leaning on it.
+```
+
+### MG23: orman mağarası süsleri (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-kaya-orman.webp`, `www/gorsel/mag-duvar-orman.webp`, `www/gorsel/mag-hazine-orman.webp`.
+
+```
+A sprite sheet of 6 separate decorations for the inside of a FOREST-ROOT cave (dark earth, thick tree roots, moss, glowing mushrooms) in a cute children's ghost-hunting game, same 2D cartoon style
+as the attached references (thick soft dark outlines, friendly colours, not scary). FULLY TRANSPARENT background. Exactly 3
+columns and 2 rows on a 1536x1024 canvas, one object centred in each 512x512 cell, at least 40 px of empty space around every
+object, objects never touch, no text. View: 3/4 top-down from slightly above, like the references.
+Row 1:
+ 1 A big SPIDER WEB stretched across an inside corner: the web is anchored at the TOP-LEFT of the cell and fans out down and to
+   the right as a quarter-circle, thin pale silvery threads, a tiny cute round spider hanging from one thread. No wall drawn.
+ 2 STALACTITES: a row of 4-6 pointed rock icicles hanging DOWN from a short horizontal strip of ceiling rock at the very top of
+   the object, matching this cave's colours, a few water drops. Wider than tall.
+ 3 STALAGMITES: a cluster of 3 pointed rock spikes standing UP from the floor, different heights, soft contact shadow at the base.
+Row 2:
+ 4 A GHOST BURROW: a dark round hole in the cave floor with a rocky rim, faint purple-violet ghostly glow and a few wisps of mist
+   rising out of it (no ghost drawn), seen from slightly above, wider than tall.
+ 5 a ring of tall glowing blue and teal mushrooms.
+ 6 a big knotted tree root arching out of the floor, covered in moss and tiny flowers.
+```

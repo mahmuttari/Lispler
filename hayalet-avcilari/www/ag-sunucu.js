@@ -634,10 +634,18 @@
     var blokSutun = Math.ceil(sutun / hucreBasinaBlok);
     var blokSatir = Math.ceil(satir / hucreBasinaBlok);
 
-    // harita değişti: yenisi kurulana dek eski ızgarayla yürünmez (oyun kendi yürüme koduna döner; AgSunucu.yuru → -1)
-    K.izgara = null; K.haritaRle = null; K.haritaKimlik = 0;
+    // HRT1 (20 Ara 2026, kullanıcı: "Online oyunda ışınlanma var", canlı ölçüm): harita aynı bölümde yeniden kurulurken (köprü açıldı)
+    // eski ızgara yerinde kalır; eskiden ızgara hemen bırakılıyor, yenisi kurulana dek (masaüstünde 1,6 sn, telefonda 15-20 sn) oyuncu
+    // yerel yürüme koduna dönüyor, sunucuya girdi gitmiyor, öbür oyuncular onu donmuş görüp kurulum bitince ışınlanmış görüyordu.
+    // Bölüm ya da dünya boyutu değiştiyse eski ızgara yanlış haritadır: bırakılır (oyun kendi yürüme koduna döner; AgSunucu.yuru → -1).
+    var seviye = g.level || 0;
+    if (!(K.izgara && K.haritaSeviye === seviye && K.haritaW === W && K.haritaH === H)) { K.izgara = null; K.haritaRle = null; K.haritaKimlik = 0; }
     K.haritaIs = {
       imza: imza,
+      seviye: seviye,
+      hizli: !K.haritaHizliYok && hizliOlur(),
+      ust: null,
+      denetim: 0,
       W: W,
       H: H,
       r: r,
@@ -656,7 +664,7 @@
     };
   }
 
-  function surdur() {
+  function surdurYavas(butce) {
     var is = K.haritaIs;
     if (!is) return;
 
@@ -750,35 +758,206 @@
       is.bx = bx;
       is.by = by;
 
-      if (performance.now() - baslaZaman >= 6) break;
+      if (performance.now() - baslaZaman >= butce) break;
     }
 
     is.ms += performance.now() - baslaZaman;
 
-    if (by >= blokSatir) {
-      K.izgara = D.izgaraOlustur(is.W, is.H, is.hucre, veri);
-      K.haritaW = is.W;
-      K.haritaH = is.H;
-      K.haritaKimlik = P.izgaraOzet(is.W, is.H, is.hucre, veri);
-      K.haritaRle = P.izgaraKodla(veri);
+    if (by >= blokSatir) bitir(is);
+  }
 
-      if (!K.izgara) {
-        K.haritaRle = null;
-        K.haritaKimlik = 0;
-      }
+  function bitir(is) {
+    var veri = is.veri;
+    K.izgara = D.izgaraOlustur(is.W, is.H, is.hucre, veri);
+    K.haritaW = is.W;
+    K.haritaH = is.H;
+    K.haritaSeviye = is.seviye; // HRT1
+    K.haritaKimlik = P.izgaraOzet(is.W, is.H, is.hucre, veri);
+    K.haritaRle = P.izgaraKodla(veri);
 
-      K.haritaImza = is.imza;
-      K.haritaMs = is.ms;
-      K.haritaBlok = { toplam: is.blokToplam, ince: is.blokInce };
-      K.haritaIs = null;
-      K.haritaGonderimMs = -1e9;
-
-      if (K.tahmin) {
-        K.tahmin.engeller = K.izgara;
-        K.tahmin.s.dunyaW = is.W;
-        K.tahmin.s.dunyaH = is.H;
-      }
+    if (!K.izgara) {
+      K.haritaRle = null;
+      K.haritaKimlik = 0;
     }
+
+    K.haritaImza = is.imza;
+    K.haritaMs = is.ms;
+    K.haritaBlok = { toplam: is.blokToplam, ince: is.blokInce, hizli: !!is.hizli, denetim: is.denetim || 0 };
+    K.haritaIs = null;
+    K.haritaGonderimMs = -1e9;
+
+    if (K.tahmin) {
+      K.tahmin.engeller = K.izgara;
+      K.tahmin.s.dunyaW = is.W;
+      K.tahmin.s.dunyaH = is.H;
+    }
+  }
+
+  // ---- HRT1: hızlı kurucu ----
+  // Canlı ölçüm (20 Ara 2026, bölüm 1 yolculuk haritası 7200 × 1000): eski kurucu 780-960 ms sürüyordu (4 kat yavaş işlemcide 4 sn;
+  // karede 6 ms'lik dilimlerle telefonda 15-20 sn). O sürede sunucuda harita yoktur: hayalet doğmaz, hareket sunucuya gitmez.
+  // Sürenin dörtte üçü üst ve alt sınır duvarının 361 parçalı biçiminin her hücrede üç yarıçapla baştan gezilmesiydi.
+  // Hızlı kurucu aynı sonucu (bayt bayt aynı ızgara) verir: 256 px'lik üst bloklar için engellerin yalnız yakındaki biçim parçaları
+  // ayıklanır (uzak parça hiçbir eşiği geçemez), hücrede engel başına uzaklık bir kez ölçülüp üç yarıçap birlikte sınanır.
+  // Güvence: örnek bloklar ve hücreler oyunun kendi çarpışma işlevleriyle (collidesWalls, kopruluSuCarpar…) karşılaştırılır; tek
+  // uyuşmazlıkta hızlı yol bu oturumda kapanır ve harita eski kurucuyla baştan kurulur.
+  var UST = 256, HRT_PAY = 16;
+  function hizliOlur() {
+    return typeof engelUzaklik === 'function' && typeof collidesWalls === 'function' && typeof collidesWaters === 'function' &&
+      typeof kopruluSuCarpar === 'function' && typeof koprudeMi === 'function' && typeof game !== 'undefined' && !!game && Array.isArray(game.walls);
+  }
+  function parcaUz(q, x, y) {
+    if (window.ENGEL && typeof window.ENGEL.parcaUzaklik === 'function') return window.ENGEL.parcaUzaklik(q, x, y);
+    return engelUzaklik([q], x, y);
+  }
+  // Üst blok (x0, y0, UST × UST) için listedeki engellerden yakın olanlar, biçimleri yakın parçalara indirgenmiş
+  function ayikla(liste, x0, y0, enR) {
+    var cikis = [];
+    if (!liste) return cikis;
+    var x1 = x0 + UST, y1 = y0 + UST, mx = x0 + UST / 2, my = y0 + UST / 2;
+    var esik = enR + UST * 0.7072 + HRT_PAY;
+    for (var i = 0; i < liste.length; i++) {
+      var o = liste[i];
+      if (!o) continue;
+      if (x0 - enR >= o.x + o.w || x1 + enR <= o.x || y0 - enR >= o.y + o.h || y1 + enR <= o.y) continue; // hiçbir sorgunun ön elemesinden geçemez
+      if (!o.carpisma) { cikis.push({ o: o, p: null }); continue; }
+      var p = [];
+      for (var j = 0; j < o.carpisma.length; j++) {
+        var q = o.carpisma[j];
+        if (!(parcaUz(q, mx - o.x, my - o.y) >= esik)) p.push(q); // NaN dâhil: emin değilsek parça kalır
+      }
+      if (p.length) cikis.push({ o: o, p: p });
+    }
+    return cikis;
+  }
+  // engelCarpisir'in (engeller.js) üç yarıçap için birlikte hesabı: bit 0 → r1, bit 1 → r2, bit 2 → r3 (r3 en büyük)
+  function carp3(L, x, y, r1, r2, r3) {
+    var m = 0;
+    for (var i = 0; i < L.length; i++) {
+      var o = L[i].o;
+      if (x + r3 <= o.x || x - r3 >= o.x + o.w || y + r3 <= o.y || y - r3 >= o.y + o.h) continue;
+      var d;
+      if (L[i].p) d = engelUzaklik(L[i].p, x - o.x, y - o.y);
+      else { var cx = Math.max(o.x, Math.min(x, o.x + o.w)), cy = Math.max(o.y, Math.min(y, o.y + o.h)); d = Math.hypot(x - cx, y - cy); }
+      if (d < r3) m |= 4;
+      if (d < r1 && !(x + r1 <= o.x || x - r1 >= o.x + o.w || y + r1 <= o.y || y - r1 >= o.y + o.h)) m |= 1;
+      if (d < r2 && !(x + r2 <= o.x || x - r2 >= o.x + o.w || y + r2 <= o.y || y - r2 >= o.y + o.h)) m |= 2;
+      if (m === 7) break;
+    }
+    return m;
+  }
+  function kapaliTak(x, y, r) { // collidesWalls'un (game.js) engel listesi dışındaki iki terimi
+    return (typeof yolculukKopruKapaliNokta === 'function' && yolculukKopruKapaliNokta(x, y, r)) || (typeof yolculukTakCarpisir === 'function' && yolculukTakCarpisir(x, y, r));
+  }
+  // Köprü yan kulelerinin (kopruYanEngel) olabileceği x aralıkları; bilinemiyorsa null (her yerde sorulur)
+  function yanAraliklar() {
+    try {
+      if (typeof kopruYanEngel !== 'function') return [];
+      if (typeof koprulerHazir !== 'function' || typeof yolculukKopruKutu !== 'function' || typeof yolculukKopruTabloAnahtari !== 'function') return null;
+      var a = [], ks = koprulerHazir(), anahtar = yolculukKopruTabloAnahtari();
+      for (var i = 0; i < ks.length; i++) {
+        var k = ks[i];
+        if (!k.su || !k.su.gecit) continue;
+        var kutu = yolculukKopruKutu(anahtar, (k.a + k.b) / 2, k.c);
+        a.push(kutu.x + 6, kutu.x + kutu.w - 6);
+      }
+      return a;
+    } catch (e) { return null; }
+  }
+  function yanOlabilir(a, xa, xb) {
+    if (a === null) return true;
+    for (var i = 0; i < a.length; i += 2) if (xb >= a[i] && xa <= a[i + 1]) return true;
+    return false;
+  }
+  function hizliVazgec(is, neden) {
+    K.haritaHizliYok = true;
+    K.haritaHizliHata = neden;
+    AG.istatistik.sonHata = 'harita hizli: ' + neden;
+    is.hizli = false; is.ust = null; is.by = 0; is.bx = 0; is.blokInce = 0; is.denetim = 0;
+    is.veri = new Uint8Array(is.sutun * is.satir);
+  }
+  function surdurHizli(butce) {
+    var is = K.haritaIs;
+    if (!is) return;
+    var baslaZaman = performance.now();
+    var sutun = is.sutun, satir = is.satir, hucre = is.hucre, r = is.r, veri = is.veri, BLOK = is.BLOK, hb = is.hb, bs = is.bs;
+    var blokSatir = Math.ceil(satir / hb);
+    var R = r + BLOK * 0.7072, R44 = Math.max(r, 44) + BLOK * 0.7072;
+    var lavVarMi = typeof collidesLavas === 'function', yanFn = typeof kopruYanEngel === 'function' ? kopruYanEngel : null;
+    var ustSutun = Math.ceil(is.W / UST) + 1;
+    try {
+      if (!is.ust) is.ust = { m: new Map(), yan: yanAraliklar() };
+      var U = is.ust, by = is.by, bx = is.bx, sayac = 0;
+      while (by < blokSatir) {
+        var x0 = bx * BLOK, y0 = by * BLOK, cx = x0 + BLOK * 0.5, cy = y0 + BLOK * 0.5;
+        var ua = Math.floor(x0 / UST) + Math.floor(y0 / UST) * ustSutun, u = U.m.get(ua);
+        if (!u) {
+          var ux = Math.floor(x0 / UST) * UST, uy = Math.floor(y0 / UST) * UST;
+          u = { d: ayikla(game.walls, ux, uy, R44), s: ayikla(game.waters, ux, uy, R), l: lavVarMi ? ayikla(game.lavas, ux, uy, R) : [] };
+          U.m.set(ua, u);
+        }
+        var md = carp3(u.d, cx, cy, R, R, R44);
+        var duvarVar = !!(md & 1) || kapaliTak(cx, cy, R);
+        var duvar44Var = !!(md & 4) || kapaliTak(cx, cy, R44);
+        var suVar = !!(carp3(u.s, cx, cy, R, R, R) & 4);
+        var lavVar = lavVarMi && !!(carp3(u.l, cx, cy, R, R, R) & 4);
+        var yanVar = false, xi, yi;
+        if (yanFn && yanOlabilir(U.yan, x0, x0 + 32)) {
+          for (xi = 0; xi < 3 && !yanVar; xi++) for (yi = 0; yi < 3; yi++) if (yanFn(x0 + xi * 16, y0 + yi * 16, r)) { yanVar = true; break; }
+        }
+        var blokNo = by * bs + bx;
+        if ((blokNo & 15) === 5) { // güvence: kaba karar oyunun kendi işlevleriyle aynı mı
+          var yy = false;
+          if (yanFn) for (xi = 0; xi < 3 && !yy; xi++) for (yi = 0; yi < 3; yi++) if (yanFn(x0 + xi * 16, y0 + yi * 16, r)) { yy = true; break; }
+          if (!!collidesWalls(cx, cy, R) !== duvarVar || !!collidesWalls(cx, cy, R44) !== duvar44Var || !!collidesWaters(cx, cy, R) !== suVar ||
+              (lavVarMi && !!collidesLavas(cx, cy, R) !== lavVar) || yy !== yanVar) { hizliVazgec(is, 'kaba ' + bx + ',' + by); return; }
+          is.denetim++;
+        }
+        if (duvarVar || suVar || yanVar || duvar44Var || lavVar) {
+          is.blokInce++;
+          var syBas = by * hb, syBit = Math.min(satir, syBas + hb), sxBas = bx * hb, sxBit = Math.min(sutun, sxBas + hb);
+          var dsx = -1, dsy = -1;
+          if ((is.blokInce & 7) === 3) { dsx = sxBas + (is.blokInce >> 3) % (sxBit - sxBas); dsy = syBas + (is.blokInce >> 5) % (syBit - syBas); }
+          for (var sy = syBas; sy < syBit; sy++) {
+            var hy = (sy + 0.5) * hucre;
+            for (var sx = sxBas; sx < sxBit; sx++) {
+              var hx = (sx + 0.5) * hucre, v = 0, c = 0;
+              if (duvarVar || duvar44Var || yanVar) c = carp3(u.d, hx, hy, r, 4, 44); // bit 0: r, bit 1: 4 (mermi duvarı), bit 2: 44 (boss)
+              if ((duvarVar || yanVar) && ((c & 1) || kapaliTak(hx, hy, r) || (yanFn && yanOlabilir(U.yan, hx, hx) && yanFn(hx, hy, r)))) v |= 1;
+              if (suVar && (carp3(u.s, hx, hy, r, r, r) & 4) && !koprudeMi(hx, hy, r)) v |= 2;
+              if ((v & 1) && ((c & 2) || kapaliTak(hx, hy, 4))) v |= 4;
+              if (duvar44Var && ((c & 4) || kapaliTak(hx, hy, 44))) v |= 8;
+              if (lavVar && (carp3(u.l, hx, hy, r, r, r) & 4)) v |= 16;
+              veri[sy * sutun + sx] = v;
+              if (sx === dsx && sy === dsy) { // güvence: hücre değeri eski kurucunun formülüyle aynı mı
+                var e = 0;
+                if ((duvarVar || yanVar) && (collidesWalls(hx, hy, r) || (yanFn && yanFn(hx, hy, r)))) e |= 1;
+                if (suVar && kopruluSuCarpar(hx, hy, r)) e |= 2;
+                if ((e & 1) && collidesWalls(hx, hy, 4)) e |= 4;
+                if (duvar44Var && collidesWalls(hx, hy, 44)) e |= 8;
+                if (lavVar && collidesLavas(hx, hy, r)) e |= 16;
+                if (e !== v) { hizliVazgec(is, 'hucre ' + sx + ',' + sy + ' ' + v + '/' + e); return; }
+                is.denetim++;
+              }
+            }
+          }
+        }
+        bx++;
+        if (bx >= bs) { bx = 0; by++; }
+        is.bx = bx; is.by = by;
+        if ((++sayac & 7) === 0 && performance.now() - baslaZaman >= butce) break;
+      }
+    } catch (e) { hizliVazgec(is, 'hata ' + (e && e.message ? String(e.message).slice(0, 40) : '')); return; }
+    is.ms += performance.now() - baslaZaman;
+    if (is.by >= blokSatir) bitir(is);
+  }
+
+  function surdur() {
+    var is = K.haritaIs;
+    if (!is) return;
+    // Izgara hiç yokken (oyun başı, bölüm geçişi) kurulum öne alınır: o sırada hareket sunucuda değildir, hayalet doğmaz.
+    var butce = K.izgara ? 4 : 10;
+    if (is.hizli) surdurHizli(butce); else surdurYavas(K.izgara ? 6 : 8);
   }
 
   function gonderimDenetle(simdiMs) {
@@ -1976,7 +2155,7 @@
   if (!AG || !AG._k || typeof AG.basla !== 'function') return;
   var K = AG._k;
   AG.durumSifirla = function () {
-    K.haritaIs = null; K.izgara = null; K.haritaRle = null; K.haritaKimlik = 0; K.sunucuHaritaKimlik = 0;
+    K.haritaIs = null; K.izgara = null; K.haritaRle = null; K.haritaKimlik = 0; K.sunucuHaritaKimlik = 0; K.haritaSeviye = -1;
     K.haritaImza = ''; K.haritaImzaZaman = -1e9; K.haritaGonderimMs = -1e9; K._sonWalls = null; K._sonWaters = null;
     K.yolDuzen = null; K.yolKurulum = 0; K.yolGonderildi = false; K.yolSayac = null; K.yolGorulen = null;
     K.oyunDurum = { bolum: 0, bayrak: 0 }; K.bolumZaman = -1e9;

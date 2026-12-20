@@ -523,7 +523,7 @@ try {
       online.mode = 'host'; online.uid = 'h'; online.roomId = 'ABC234'; online._elYok = false;
       const g = elitKur(__hayalet(900, 500, { bolge: 1 }), 'kalkanli', 3, 1);
       const gonderilen = [];
-      rtdb.patch = async (yol, govde) => { gonderilen.push(JSON.parse(JSON.stringify(govde))); return !(govde.g || []).some((o) => 'el' in o); };
+      rtdb.patch = async (yol, govde) => { gonderilen.push(JSON.parse(JSON.stringify(govde))); const red = (govde.g || []).some((o) => 'el' in o); if (red) online.lastError = 'PERMISSION_DENIED: Permission denied'; return !red; }; // DRE2: yedekler yalnız kural reddinde denenir
       await durumuGonder();
       const out = { sayi: gonderilen.length, ilkEl: gonderilen[0].g.some((o) => 'el' in o), ikinciEl: gonderilen[1] ? gonderilen[1].g.some((o) => 'el' in o) : null, yok: online._elYok, elit: g.elit, boyut: g.size };
       await durumuGonder();

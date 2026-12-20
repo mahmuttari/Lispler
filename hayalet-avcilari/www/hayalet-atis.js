@@ -131,6 +131,7 @@ function atisHayalet(g, hedef, now) {
     g._din = atisDinamitci(kimlik(g), game.level, g.bolge);
     g._dinBekle = now + 1200 + (atisHash(kimlik(g), game.level, 3) % 2400);
   }
+  if (g._magUyku) return; // GZD1: uyuyan mağara hayaleti dinamit bırakmaz
   if (!g._din || !hedef || !(g.hp > 0) || (g.frozenUntil || 0) > now || g._dinBekle > now) return;
   if (g._dinP && game.enemyProjectiles.indexOf(g._dinP) >= 0) return; // hayalet başına en çok 1 aktif
   const dx = hedef.x - g.x, dy = hedef.y - g.y;

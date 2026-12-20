@@ -68,7 +68,7 @@ const audio = {
   _v(cat) { const v = this.volumes && this.volumes[cat]; return v == null ? 1 : v; },
   init() {
     if (this.ctx) {
-      if (this.ctx.state === "suspended") this.ctx.resume();
+      if (this.ctx.state !== "running" && this.ctx.state !== "closed") { try { const sz = this.ctx.resume(); if (sz && sz.catch) sz.catch(() => {}); } catch (_) {} } // GZD1: iOS "interrupted" (arama/Siri sonrası) durumunda da uyanır
       this.preloadSamples();
       return;
     }

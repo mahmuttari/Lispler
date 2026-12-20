@@ -433,6 +433,9 @@ function magaraGir() {
   };
   game.worldW = Y.W; game.worldH = Y.H;
   for (const k of MAGARA_DIZILER) game[k] = [];
+  game._caliSular = game.waters; game._kopruSular = game.waters; // GZD1: tembel kurucular mağarada görünmez çalı/köprü kurmasın
+  P.gizli = false; P.gizliSure = 0; // GZD1: çalıda gizliyken girilirse içeride ateş edilemiyordu
+  if (game.hava) game.hava.parlama = 0; // GZD1: şimşek parlaması mağarada donup kalmasın
   game.ev = null; game._yolculukDuzen = null; game._yolculukDonatilar = null;
   game.walls = magaraDuvarlarIzgara(Y).concat(kayalar.map((k) => k.duvar));
   P.x = tunel.x; P.y = tunel.y; P.facing = -Math.PI / 2;
@@ -474,7 +477,12 @@ function magaraGuncelle(dt) {
     const p = S.perde;
     game.player.invisibleUntil = Math.max(game.player.invisibleUntil || 0, performance.now() + 400); // ev perdesi gibi: hasar ve hedefleme yok
     p.kalan -= dt;
-    if (!p.degisti && p.kalan <= p.sure / 2) { p.degisti = true; if (p.yon === "gir") magaraGir(); else magaraCik(); }
+    if (!p.degisti && p.kalan <= p.sure / 2) {
+      p.degisti = true;
+      // GZD1: perde başladıktan sonra bölüm bittiyse (geçiş başladı) ya da avcı öldüyse içeri girilmez; yeni bölüm mağaranın içinde kuruluyordu
+      if (p.yon === "gir" && (game.levelTransitioning || game.gec1 || game.player.dead)) { S.perde = null; S.ilerleme = 0; return; }
+      if (p.yon === "gir") magaraGir(); else magaraCik();
+    }
     if (p.kalan <= 0) S.perde = null;
     return;
   }

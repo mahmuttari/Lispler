@@ -1474,7 +1474,7 @@ function loadSave() {
 
 function persistSave() {
   if (typeof BulutKayit !== "undefined" && BulutKayit.kaydedildi) BulutKayit.kaydedildi(save); // ESL1: damga + gecikmeli otomatik bulut eşitlemesi
-  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} // GZD1: depolama dolu/kapalıyken çağıran yarıda kesilmesin
 }
 
 // Oyun içi onay penceresi (tarayıcının confirm() kutusu yerine). Claude denemesi korumalı çerçevede (sandbox) çalışır; orada confirm()
@@ -2363,7 +2363,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
             vy: (dyr / dist) * speed,
             target: null, // hedef yok → hasar uygulanmaz, sadece görsel
             damage: 0,
-            life: dist / speed + 0.5,
+            life: dist / speed, // GZD1: hedefsiz görsel roket hedefin yerinde patlar (360 px ötesinde değil)
           });
         } else {
           game.effects.push({
@@ -3761,7 +3761,7 @@ function drawPickupGovde(ctx, p) {
     ctx.closePath();
     ctx.fill();
     if (typeof mucevherParilti === "function") mucevherParilti(ctx, performance.now(), p.x + 7);
-  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum" || p.kind === "azirh" || p.kind === "nsilah" || p.kind === "taki") && typeof sandikPikapCiz === "function") { // AZR1c: zırh kalkanı; AZR4
+  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum" || p.kind === "azirh" || p.kind === "nsilah" || p.kind === "taki" || p.kind === "tava") && typeof sandikPikapCiz === "function") { // AZR1c: zırh kalkanı; AZR4; GZD1: tava da çizilir
     sandikPikapCiz(ctx, p); // SND2: sandık ganimeti (eşya kesesi; silah + ⏳ rozeti); SND3: kostüm
   }
   ctx.restore();
@@ -4175,7 +4175,14 @@ window.addEventListener("load", () => {
   setInterval(() => { if (!document.hidden) surUyumDenetle(); }, SUR_UYUM_ARALIK_MS);
 });
 
+// GZD1: çift dokunuşta iki oda kurulmasın (ilk oda sahipsiz kalıp listede görünüyordu)
+let _odaKuruluyor = false;
 async function submitCreateRoom() {
+  if (_odaKuruluyor) return;
+  _odaKuruluyor = true;
+  try { await submitCreateRoomIc(); } finally { _odaKuruluyor = false; }
+}
+async function submitCreateRoomIc() {
   if (!save.playerName) { showToast(t("Önce avcı adını ayarla")); return; }
   const name = (document.getElementById("room-name-input").value || "").trim() || t("Oda");
   showToast(t("⏳ Oda kuruluyor..."));

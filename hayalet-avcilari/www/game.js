@@ -15,6 +15,8 @@ const CANLI_SESLERI = ["panda", "komodo", "ejder-alev", "leylek", "fil", "pengue
 const FARE_SURUM = 10;
 const FARE_VARYANT = { "fare-cik": "fare-cik-", "fare-kac": "fare-kac-" };
 for (const ad of Object.keys(FARE_VARYANT)) for (let i = 1; i <= FARE_SURUM; i++) CANLI_SESLERI.push(FARE_VARYANT[ad] + i);
+// MGR5: mağara canlıları (ElevenLabs, araclar/sfx_canli.py)
+CANLI_SESLERI.push("mag-ezil-1", "mag-ezil-2", "mag-ezil-3", "mag-bocek-kac-1", "mag-bocek-kac-2", "mag-cirlak", "mag-kurbaga-1", "mag-kurbaga-2", "mag-sumuk", "mag-yarasa");
 const audio = {
   ctx: null,
   enabled: true,

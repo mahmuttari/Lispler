@@ -492,3 +492,229 @@ No objects that block walking, no characters, no text, no border, no vignette, n
 The left edge must continue seamlessly into the right edge and the top edge into the bottom edge. Medium brightness, readable
 but not too busy so small ghosts and treasure stay visible on top of it.
 ```
+
+## MGR5 mağara canlıları (MG29–MG33)
+
+Kullanıcı (20 Ara): "Böcekler yürüsün. Çeşit çeşit. En az 20 çeşit böcek, değişik mağara hayvanı oluştur. Hatta yürürken bazen ayak altına denk gelirse ezilsinler."
+Üretim: `CODEX_BOYUT=1536x1024`. Kesim: `python araclar/magara_kes.py --canli` → `www/gorsel/mag-canli-1..24.webp`, `mag-ezik-1..6.webp`.
+
+### MG29: böcekler 1 (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-sus-kristal-1.webp`, `www/gorsel/mag-hazine-maden.webp`.
+
+```
+A sprite sheet of 6 separate small CAVE CREATURES for a cute children's ghost-hunting game, same 2D cartoon style as the attached
+references (thick soft dark outlines, friendly colours, cute and funny, not scary or gross). FULLY TRANSPARENT background. Exactly 3
+columns and 2 rows on a 1536x1024 canvas, one creature centred in each 512x512 cell, filling about 70% of the cell, at least 40 px of
+empty space around every creature, creatures never touch, no text, no ground, no shadow.
+View: STRAIGHT TOP-DOWN (seen from directly above), every creature FACING UP: head at the TOP of its cell, tail/back end at the
+bottom, legs spread symmetrically to the left and right, so the game can rotate it in the walking direction.
+Row 1:
+ 1 a shiny round black CAVE BEETLE with tiny feelers.
+ 2 a brown COCKROACH with long wavy antennae.
+ 3 a long orange CENTIPEDE with many little legs, gently curved.
+Row 2:
+ 4 a red-brown ANT with big head.
+ 5 a yellow CAVE BEETLE with black spots.
+ 6 a brown EARWIG with two little pincers at the back.
+```
+
+### MG30: böcekler 2 (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-sus-kristal-1.webp`, `www/gorsel/mag-hazine-maden.webp`.
+
+```
+A sprite sheet of 6 separate small CAVE CREATURES for a cute children's ghost-hunting game, same 2D cartoon style as the attached
+references (thick soft dark outlines, friendly colours, cute and funny, not scary or gross). FULLY TRANSPARENT background. Exactly 3
+columns and 2 rows on a 1536x1024 canvas, one creature centred in each 512x512 cell, filling about 70% of the cell, at least 40 px of
+empty space around every creature, creatures never touch, no text, no ground, no shadow.
+View: STRAIGHT TOP-DOWN (seen from directly above), every creature FACING UP: head at the TOP of its cell, tail/back end at the
+bottom, legs spread symmetrically to the left and right, so the game can rotate it in the walking direction.
+Row 1:
+ 1 a fuzzy grey CAVE SPIDER with 8 legs and big cute eyes.
+ 2 a sandy-yellow SCORPION with its tail curled up.
+ 3 a pale long-legged CAVE CRICKET with very long antennae.
+Row 2:
+ 4 a grey round PILLBUG (woodlouse) with segmented shell.
+ 5 a dark brown MILLIPEDE, long with many short legs.
+ 6 a silver shiny SILVERFISH with three tail bristles.
+```
+
+### MG31: mağara hayvanları (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-sus-kristal-1.webp`, `www/gorsel/mag-hazine-maden.webp`.
+
+```
+A sprite sheet of 6 separate small CAVE CREATURES for a cute children's ghost-hunting game, same 2D cartoon style as the attached
+references (thick soft dark outlines, friendly colours, cute and funny, not scary or gross). FULLY TRANSPARENT background. Exactly 3
+columns and 2 rows on a 1536x1024 canvas, one creature centred in each 512x512 cell, filling about 70% of the cell, at least 40 px of
+empty space around every creature, creatures never touch, no text, no ground, no shadow.
+View: STRAIGHT TOP-DOWN (seen from directly above), every creature FACING UP: head at the TOP of its cell, tail/back end at the
+bottom, legs spread symmetrically to the left and right, so the game can rotate it in the walking direction.
+Row 1:
+ 1 a pale pink CAVE SALAMANDER (olm) with tiny legs and long tail.
+ 2 a small grey MOUSE with round ears and long tail.
+ 3 a little green-brown TOAD with spotty back.
+Row 2:
+ 4 a SNAIL with a swirly brown shell (shell seen from above).
+ 5 a yellow SLUG with two eye stalks.
+ 6 a little furry BAT crawling on the ground with folded wings.
+```
+
+### MG32: türe özgü (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-sus-kristal-1.webp`, `www/gorsel/mag-hazine-maden.webp`.
+
+```
+A sprite sheet of 6 separate small CAVE CREATURES for a cute children's ghost-hunting game, same 2D cartoon style as the attached
+references (thick soft dark outlines, friendly colours, cute and funny, not scary or gross). FULLY TRANSPARENT background. Exactly 3
+columns and 2 rows on a 1536x1024 canvas, one creature centred in each 512x512 cell, filling about 70% of the cell, at least 40 px of
+empty space around every creature, creatures never touch, no text, no ground, no shadow.
+View: STRAIGHT TOP-DOWN (seen from directly above), every creature FACING UP: head at the TOP of its cell, tail/back end at the
+bottom, legs spread symmetrically to the left and right, so the game can rotate it in the walking direction.
+Row 1:
+ 1 a CRYSTAL BEETLE whose shell is a glowing purple gem.
+ 2 a FROST SPIDER, icy blue with snowflake pattern.
+ 3 a LAVA BEETLE, black with glowing orange cracks on its back.
+Row 2:
+ 4 a MINE RAT, brown with a tiny miner helmet lamp.
+ 5 a GLOWWORM larva, soft green and glowing at the tail.
+ 6 a fuzzy green MOSS CATERPILLAR with little leaves on its back.
+```
+
+### MG33: ezilme lekeleri (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-sus-kristal-1.webp`.
+
+```
+A sprite sheet of 6 separate flat cartoon SQUISH SPLATS for a cute children's game, seen straight from above, same 2D cartoon style
+as the attached reference (soft dark outlines, friendly, funny, not gross, no blood). FULLY TRANSPARENT background. Exactly 3
+columns and 2 rows on a 1536x1024 canvas, one splat centred in each 512x512 cell, about 60% of the cell, never touching, no text.
+Each is a flat irregular goo splat with a few small droplets around it and one or two tiny cartoon legs or antennae sticking out:
+ 1 green goo, 2 yellow goo, 3 purple goo. Row 2: 4 orange goo, 5 light blue goo, 6 brown goo.
+```
+
+## MGR5b canlı yürüme kareleri (MG34–MG41)
+
+Kullanıcı (20 Ara): "Bu yeni oluşturulacak hayvanlar da yine animasyonlu" ve "Sen hiçbir şekilde görsel oluşturma. Bütün görselleri ChatGPT oluştursun. Yapay zeka eforunu da yüksek tut." Her pafta 3 canlının 2 yürüme karesi: sütun = canlı, 1. satır = A adımı, 2. satır = B adımı. Ekli resimler sırayla sütun 1, 2, 3 canlılarıdır.
+Üretim: `CODEX_BOYUT=1536x1024` (codex_gorsel.py yüksek efor). Kesim: `python araclar/magara_kes.py --kare` → `mag-canli-<n>-a/-b.webp` (aynı kutu, hizalı).
+
+### MG34: yürüme kareleri 1–3 (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-canli-1.webp`, `www/gorsel/mag-canli-2.webp`, `www/gorsel/mag-canli-3.webp`.
+
+```
+A WALK-CYCLE sprite sheet for 3 small cave creatures of a cute children's game. Redraw EXACTLY the three attached creatures (same
+design, colours, proportions, outline thickness and size; attachment 1 = column 1 the black cave beetle, attachment 2 = column 2 the
+cockroach, attachment 3 = column 3 the centipede). FULLY TRANSPARENT background. Exactly 3 columns and 2 rows on a 1536x1024
+canvas, one creature centred in each 512x512 cell at the SAME size and SAME position in both rows, at least 40 px of empty space
+around it, no text, no ground, no shadow. View: STRAIGHT TOP-DOWN, every creature FACING UP (head at the top of the cell).
+Row 1 = walking pose A, Row 2 = walking pose B of the same creature: only the legs (and feelers, tail, body wiggle for legless
+ones like the slug, snail, glowworm and caterpillar) change, alternating like a two-frame walk cycle, so flipping between row 1
+and row 2 looks like the creature is walking. Body, head and colours stay identical between the two rows.
+```
+
+### MG35: yürüme kareleri 4–6 (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-canli-4.webp`, `www/gorsel/mag-canli-5.webp`, `www/gorsel/mag-canli-6.webp`.
+
+```
+A WALK-CYCLE sprite sheet for 3 small cave creatures of a cute children's game. Redraw EXACTLY the three attached creatures (same
+design, colours, proportions, outline thickness and size; attachment 1 = column 1 the ant, attachment 2 = column 2 the
+yellow spotted cave beetle, attachment 3 = column 3 the earwig). FULLY TRANSPARENT background. Exactly 3 columns and 2 rows on a 1536x1024
+canvas, one creature centred in each 512x512 cell at the SAME size and SAME position in both rows, at least 40 px of empty space
+around it, no text, no ground, no shadow. View: STRAIGHT TOP-DOWN, every creature FACING UP (head at the top of the cell).
+Row 1 = walking pose A, Row 2 = walking pose B of the same creature: only the legs (and feelers, tail, body wiggle for legless
+ones like the slug, snail, glowworm and caterpillar) change, alternating like a two-frame walk cycle, so flipping between row 1
+and row 2 looks like the creature is walking. Body, head and colours stay identical between the two rows.
+```
+
+### MG36: yürüme kareleri 7–9 (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-canli-7.webp`, `www/gorsel/mag-canli-8.webp`, `www/gorsel/mag-canli-9.webp`.
+
+```
+A WALK-CYCLE sprite sheet for 3 small cave creatures of a cute children's game. Redraw EXACTLY the three attached creatures (same
+design, colours, proportions, outline thickness and size; attachment 1 = column 1 the cave spider, attachment 2 = column 2 the
+scorpion, attachment 3 = column 3 the cave cricket). FULLY TRANSPARENT background. Exactly 3 columns and 2 rows on a 1536x1024
+canvas, one creature centred in each 512x512 cell at the SAME size and SAME position in both rows, at least 40 px of empty space
+around it, no text, no ground, no shadow. View: STRAIGHT TOP-DOWN, every creature FACING UP (head at the top of the cell).
+Row 1 = walking pose A, Row 2 = walking pose B of the same creature: only the legs (and feelers, tail, body wiggle for legless
+ones like the slug, snail, glowworm and caterpillar) change, alternating like a two-frame walk cycle, so flipping between row 1
+and row 2 looks like the creature is walking. Body, head and colours stay identical between the two rows.
+```
+
+### MG37: yürüme kareleri 10–12 (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-canli-10.webp`, `www/gorsel/mag-canli-11.webp`, `www/gorsel/mag-canli-12.webp`.
+
+```
+A WALK-CYCLE sprite sheet for 3 small cave creatures of a cute children's game. Redraw EXACTLY the three attached creatures (same
+design, colours, proportions, outline thickness and size; attachment 1 = column 1 the pillbug, attachment 2 = column 2 the
+millipede, attachment 3 = column 3 the silverfish). FULLY TRANSPARENT background. Exactly 3 columns and 2 rows on a 1536x1024
+canvas, one creature centred in each 512x512 cell at the SAME size and SAME position in both rows, at least 40 px of empty space
+around it, no text, no ground, no shadow. View: STRAIGHT TOP-DOWN, every creature FACING UP (head at the top of the cell).
+Row 1 = walking pose A, Row 2 = walking pose B of the same creature: only the legs (and feelers, tail, body wiggle for legless
+ones like the slug, snail, glowworm and caterpillar) change, alternating like a two-frame walk cycle, so flipping between row 1
+and row 2 looks like the creature is walking. Body, head and colours stay identical between the two rows.
+```
+
+### MG38: yürüme kareleri 13–15 (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-canli-13.webp`, `www/gorsel/mag-canli-14.webp`, `www/gorsel/mag-canli-15.webp`.
+
+```
+A WALK-CYCLE sprite sheet for 3 small cave creatures of a cute children's game. Redraw EXACTLY the three attached creatures (same
+design, colours, proportions, outline thickness and size; attachment 1 = column 1 the cave salamander, attachment 2 = column 2 the
+mouse, attachment 3 = column 3 the toad). FULLY TRANSPARENT background. Exactly 3 columns and 2 rows on a 1536x1024
+canvas, one creature centred in each 512x512 cell at the SAME size and SAME position in both rows, at least 40 px of empty space
+around it, no text, no ground, no shadow. View: STRAIGHT TOP-DOWN, every creature FACING UP (head at the top of the cell).
+Row 1 = walking pose A, Row 2 = walking pose B of the same creature: only the legs (and feelers, tail, body wiggle for legless
+ones like the slug, snail, glowworm and caterpillar) change, alternating like a two-frame walk cycle, so flipping between row 1
+and row 2 looks like the creature is walking. Body, head and colours stay identical between the two rows.
+```
+
+### MG39: yürüme kareleri 16–18 (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-canli-16.webp`, `www/gorsel/mag-canli-17.webp`, `www/gorsel/mag-canli-18.webp`.
+
+```
+A WALK-CYCLE sprite sheet for 3 small cave creatures of a cute children's game. Redraw EXACTLY the three attached creatures (same
+design, colours, proportions, outline thickness and size; attachment 1 = column 1 the snail, attachment 2 = column 2 the
+slug, attachment 3 = column 3 the crawling bat). FULLY TRANSPARENT background. Exactly 3 columns and 2 rows on a 1536x1024
+canvas, one creature centred in each 512x512 cell at the SAME size and SAME position in both rows, at least 40 px of empty space
+around it, no text, no ground, no shadow. View: STRAIGHT TOP-DOWN, every creature FACING UP (head at the top of the cell).
+Row 1 = walking pose A, Row 2 = walking pose B of the same creature: only the legs (and feelers, tail, body wiggle for legless
+ones like the slug, snail, glowworm and caterpillar) change, alternating like a two-frame walk cycle, so flipping between row 1
+and row 2 looks like the creature is walking. Body, head and colours stay identical between the two rows.
+```
+
+### MG40: yürüme kareleri 19–21 (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-canli-19.webp`, `www/gorsel/mag-canli-20.webp`, `www/gorsel/mag-canli-21.webp`.
+
+```
+A WALK-CYCLE sprite sheet for 3 small cave creatures of a cute children's game. Redraw EXACTLY the three attached creatures (same
+design, colours, proportions, outline thickness and size; attachment 1 = column 1 the crystal beetle, attachment 2 = column 2 the
+frost spider, attachment 3 = column 3 the lava beetle). FULLY TRANSPARENT background. Exactly 3 columns and 2 rows on a 1536x1024
+canvas, one creature centred in each 512x512 cell at the SAME size and SAME position in both rows, at least 40 px of empty space
+around it, no text, no ground, no shadow. View: STRAIGHT TOP-DOWN, every creature FACING UP (head at the top of the cell).
+Row 1 = walking pose A, Row 2 = walking pose B of the same creature: only the legs (and feelers, tail, body wiggle for legless
+ones like the slug, snail, glowworm and caterpillar) change, alternating like a two-frame walk cycle, so flipping between row 1
+and row 2 looks like the creature is walking. Body, head and colours stay identical between the two rows.
+```
+
+### MG41: yürüme kareleri 22–24 (saydam, 2 satır × 3 parça)
+
+Ekler: `www/gorsel/mag-canli-22.webp`, `www/gorsel/mag-canli-23.webp`, `www/gorsel/mag-canli-24.webp`.
+
+```
+A WALK-CYCLE sprite sheet for 3 small cave creatures of a cute children's game. Redraw EXACTLY the three attached creatures (same
+design, colours, proportions, outline thickness and size; attachment 1 = column 1 the mine rat, attachment 2 = column 2 the
+glowworm, attachment 3 = column 3 the moss caterpillar). FULLY TRANSPARENT background. Exactly 3 columns and 2 rows on a 1536x1024
+canvas, one creature centred in each 512x512 cell at the SAME size and SAME position in both rows, at least 40 px of empty space
+around it, no text, no ground, no shadow. View: STRAIGHT TOP-DOWN, every creature FACING UP (head at the top of the cell).
+Row 1 = walking pose A, Row 2 = walking pose B of the same creature: only the legs (and feelers, tail, body wiggle for legless
+ones like the slug, snail, glowworm and caterpillar) change, alternating like a two-frame walk cycle, so flipping between row 1
+and row 2 looks like the creature is walking. Body, head and colours stay identical between the two rows.
+```

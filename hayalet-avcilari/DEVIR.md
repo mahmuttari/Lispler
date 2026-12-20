@@ -2203,3 +2203,10 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - Kullanıcı: "Zemin çok sade olmuş… ChatGPT ile güzel bir şey oluştur, engebeli olsun."
 - ChatGPT (Codex) MG24–MG28: tür başına boyalı kabartmalı, engebeli döşenebilir zemin (kristal levha+kristal kırıkları, buz plakaları+kar, lav bazaltı+parlayan çatlaklar, maden toprağı+moloz/tahta, orman yosunu+kökler). Ham: gorsel/hammagara/MG24–28.png.
 - Kesim: `python araclar/magara_kes.py --zemin` → www/gorsel/mag-zemin-<tur>.webp (512, eskilerinin yerine). Kod değişmedi.
+
+## MGR5 (20 Ara 2026): mağarada yürüyen böcekler ve mağara hayvanları
+- Kullanıcı: "Böcekler yürüsün. Çeşit çeşit. En az 20 çeşit… ayak altına denk gelirse ezilsinler." + "hayvanlar animasyonlu, sesleri ElevenLabs" + "Sen hiçbir şekilde görsel oluşturma, bütün görselleri ChatGPT (yüksek efor)".
+- Görseller ChatGPT: MG29–MG32 24 canlı (tepeden, yukarı bakar), MG33 6 ezilme lekesi, MG34–MG41 her canlıya 2 yürüme karesi (A/B). Kesim: `magara_kes.py --canli` ve `--kare` (iki kare aynı kutuda). Kodla çizim yok (gölge de yok); kod yalnız döndürür, kareyi değiştirir, solar.
+- Kod (www/magara.js): MAGARA_CANLI [boy, hız, çeviklik, leke]; 1–18 her mağarada, 19–24 türe özgü (kristal 19+23, buz 20+23, lav 21, maden 22+23, orman 24+23). MAGARA.CANLI(L)=min(34, 22+L/3). Dolaşır, durur, duvara çarpınca döner; avcı yürüyerek yaklaşınca kaçar; üstüne basılınca bir kez zar: zar ≥ çeviklik ise ezilir (leke 14 sn), değilse sıçrayıp kaçar. Belirlenimli (magaraRastgele).
+- Ses ElevenLabs (`araclar/sfx_canli.py` mag-*: ezil 1–3, bocek-kac 1–2, cirlak, kurbaga 1–2, sumuk, yarasa; fare/sıçan var olan fare-cik-1..10). game.js CANLI_SESLERI'ne eklendi.
+- test/mgr1: 36 madde (çeşit ≥20, yürünür zeminde kalma, ezilme + leke).

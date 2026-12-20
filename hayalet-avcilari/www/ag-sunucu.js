@@ -1829,7 +1829,14 @@
 
   var _eskiOyunDurumF = AG._oyunDurum; // HB1
   AG._oyunDurum = function (o) { // HB1: bölüm değişince eski bölümün yolculuk sayaçları bırakılır
-    if (o && o.bolum !== K.oyunDurum.bolum) K.yolSayac = null; // HB1
+    if (o && o.bolum !== K.oyunDurum.bolum) {
+      K.yolSayac = null; // HB1
+      // YBG1 (20 Ara 2026, kullanıcı: "Yine yeni bölümde hayaletler çıkmadı", canlıda iki oyuncuyla üretildi): yolculuk kurulumu
+      // bölüm iletisinden ÖNCE sunucuya varırsa sunucu bölümü değiştirirken onu siler (dunya.js oyunAyarla: d.yolc = null); kurucu
+      // "gönderildi" sandığı için bir daha yollamaz ve yeni bölümde hiç hayalet doğmaz. Sunucu yeni bölüme geçtiğini bildirince kurulum
+      // yeniden gider; sunucu aynı kurulumu ikinci kez almaz (yolculukAyarla aynı kimliği yok sayar), yani fazladan gönderim zararsızdır.
+      K.yolGonderildi = false;
+    }
     if (typeof _eskiOyunDurumF === 'function') _eskiOyunDurumF(o); // HB1
   }; // HB1
 

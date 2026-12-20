@@ -146,22 +146,22 @@ try {
 
   // 13) Eski kurallar "ald" alanını reddederse durum yazımı alansız yeniden denenir
   const push = await p.evaluate(async () => {
-    __hazir('host'); online.uid = 'h'; online.roomId = 'TEST03'; online._aldYok = false;
+    __hazir('host'); online.uid = 'h'; online.roomId = 'TEST03'; online._aldYok = false; online.cachedRoom = Object.assign({}, online.cachedRoom, { hostUid: 'h' }); // DRE1: yedekler yalnız hâlâ kurucuyken
     game._alindi = [[1, 'a']]; game.ghosts = []; game.pickups = []; game.enemyProjectiles = [];
     const cagri = [];
     const asil = rtdb.patch;
     rtdb.patch = async (yol, govde) => {
       cagri.push(JSON.parse(JSON.stringify(govde)));
-      return cagri.length === 1 ? null : govde;
+      if (govde.ald) { online.lastError = 'PERMISSION_DENIED: Permission denied'; return null; } // DRE2: eski kural ald'lı her yazımı reddeder
+      return govde;
     };
     await durumuGonder();
     rtdb.patch = asil;
     return { cagri, aldYok: online._aldYok };
   });
   sina('ald alanı reddedilince yazım alansız yeniden denenir, _aldYok işaretlenir', () => {
-    assert.equal(push.cagri.length, 2);
     assert.deepEqual(push.cagri[0].ald, [[1, 'a']]);
-    assert.equal('ald' in push.cagri[1], false);
+    assert.ok(push.cagri.some((c) => !('ald' in c)), 'alansız yazım yok');
     assert.equal(push.aldYok, true);
   });
 

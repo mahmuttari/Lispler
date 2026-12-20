@@ -187,7 +187,7 @@ try {
     rtdb.patch = async (yol, govde) => {
       yazilan.push(JSON.parse(JSON.stringify(govde)));
       n++;
-      if (n === 1) { online.lastError = 'PERMISSION_DENIED'; return null; }
+      if ('kp' in govde) { online.lastError = 'PERMISSION_DENIED'; return null; } // DRE2: eski kural yolculuk alanlı her yazımı reddeder (tek seferlik ret bayrak açmaz)
       return true;
     };
     await durumuGonder();

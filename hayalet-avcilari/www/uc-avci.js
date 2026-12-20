@@ -3433,6 +3433,20 @@ const api = {
     },
   },
 };
+// TNI1 (20 Ara 2026): giriş ekranı çözünürlük tanısı (?tani=giris): önbellek boyutu, ölçek, çizici sınırları ve GPU
+api.tani = (kimlik) => {
+  const d = durumAl(kimlik), o = { n: d.gN, olcek: d.gOlcek && +d.gOlcek.toFixed(2), boy: d.gBoyut && Math.round(d.gBoyut), poz: _pozModelCizimSay };
+  try {
+    const gl = renderer && renderer.getContext();
+    if (gl) {
+      const ek = gl.getExtension("WEBGL_debug_renderer_info");
+      o.gpu = ek ? gl.getParameter(ek.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      o.tampon = gl.drawingBufferWidth + "x" + gl.drawingBufferHeight; o.tuval = tuval.width + "x" + tuval.height;
+      o.aa = gl.getContextAttributes().antialias; o.hafif = _hafif;
+    }
+  } catch (_) {}
+  return o;
+};
 window.UcAvci = api;
 // AZR2: zırh değişince (giy, çıkar, kırıl) eski zırhlı oyuncu grubu korumadan çıkar; menü ısınması yeni anahtarla yeniden başlar
 try { document.addEventListener("avcizirh", () => { if (_rolGrup.ben) _grupCizim.delete(_rolGrup.ben); _menuImza = ""; }); } catch (_) { /* sessiz */ }

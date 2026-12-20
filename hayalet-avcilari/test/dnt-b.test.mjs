@@ -193,7 +193,7 @@ if (hazir) {
     const AG = AgSunucu, K = AG._k, D = window.__dnt, P = Cekirdek.protokol, r = {};
     const kos = (hk, sk, ob) => {
       D.sifirla(); D.bagla(); online.mode = 'host';
-      K.haritaKimlik = hk; K.sunucuHaritaKimlik = sk; K.bolumZaman = -1e9;
+      K.haritaKimlik = hk; K.sunucuHaritaKimlik = sk; K.bolumZaman = -1e9; K._sonWalls = game.walls; K._sonWaters = game.waters; // HB1: harita şimdiki duvar dizisinden kurulmuş sayılır
       K.oyunDurum = { bolum: (game.level | 0) || 1, bayrak: ob };
       const y = D.yakala();
       AG.oyunKare(performance.now(), 0.016);

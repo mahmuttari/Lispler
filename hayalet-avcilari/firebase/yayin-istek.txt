@@ -57,3 +57,6 @@
 # (yapıldı 2026-12-19, koşu 50478990969 başarılı; players/$uid/em ve players/$uid/sb yayında) durum, yayinla
 # istek 2026-12-20: TAV-AG kuralı (kullanıcı 20 Aralık: "Firebase kurallarını onaya sunup durmana gerek yok"): rooms/$id/players/$uid/tv (sayı, 0–64000; tava sallama sayacı+açı, 6317c3de). Yalnız ekleme; eski istemciler etkilenmez.
 # (yapıldı 2026-12-20, koşu 50585836102 başarılı; players/$uid/tv yayında) durum, yayinla
+# istek 2026-12-20: FXA1 kuralları (kullanıcı 20 Aralık: "Firebase kurallarını her zaman onaylıyorum"; "bir tarafta oluşan görüntü diğer online oyuncularda da eksik olmayacak"): rooms/$id/players/$uid/fx (metin ≤ 200; dondurma/şimşek/şifa/balon bombası görüntü olayları) ve rooms/$id/players/$uid/bl (metin ≤ 60; uçan balon konumu). Yalnız ekleme.
+durum
+yayinla

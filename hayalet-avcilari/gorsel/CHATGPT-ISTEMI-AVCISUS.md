@@ -43,3 +43,22 @@ hollow centre, soft outer glow, a few tiny sparkles on the ring), one colour eac
 ```
 
 Kesim (uzun kenar): iz parçacıkları 64 px, haleler 192 px.
+
+### AS02: araç boyası simgeleri (saydam, 1 satır × 6 parça)
+
+Hazırlandı: 20 Aralık 2026 (AVS3). Kullanıcı: "Sen hiçbir şekilde görsel oluşturma. Bütün görselleri ChatGPT oluştursun."
+Eskiden Süsler penceresinin "Araç boyası" sekmesinde kodla çizilmiş renk daireleri vardı; bunların yerine geçer.
+Kesim: `python3 araclar/gorsel_kes.py --ek AS02`, çıktı `avs-boya-<renk>` (128 px).
+
+Ekler: `www/gorsel/avs-hale-pembe.webp`, `www/gorsel/avs-iz-yildiz.webp`.
+
+```
+A sprite sheet of 6 separate small game icons for a cute children's ghost-hunting game. FULLY TRANSPARENT background.
+Exactly 6 columns and 1 row on a 1536x1024 canvas: each cell is 256 px wide, one icon centred in each cell (vertically centred
+on the canvas), each icon about 200 px, at least 28 px of empty space around every icon, icons never touch. No text.
+Style: same as the attached pieces: 2D cartoon, thick dark outline, bright glossy colours, soft glow, cute.
+Each icon = a small open PAINT BUCKET with a thick glossy paint splash bulging out of its top and one fat drip running down
+its side, the paint and the splash in one colour, a white shine highlight, a tiny sparkle. The bucket body is a light grey
+metal can with a dark outline. Same bucket shape in all 6; only the paint colour changes, left to right:
+ 1 hot pink   2 violet purple   3 sky blue   4 lime green   5 bright red   6 shiny metallic gold (yellow-gold with highlights)
+```

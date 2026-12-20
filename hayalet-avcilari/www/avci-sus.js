@@ -158,12 +158,17 @@ function susGuncelle(dt) {
 function susHaleCiz(ctx, x, y, k, simdi, az) {
   const o = susBul("hale", k);
   if (!o) return;
-  const nabiz = az ? 1 : 1 + Math.sin(simdi * 3) * 0.05, w = 86 * nabiz, h = 42 * nabiz;
+  // AVS3 (20 Ara 2026): hale sabit durmaz; nefes alır gibi büyüyüp küçülür, hafifçe yükselip iner ve parıltısı dalgalanır
+  // (ChatGPT resmi "lighter" ile üst üste konur; yeni çizim yok). Az hareket ayarında yalnız yumuşak parıltı kalır.
+  const nabiz = az ? 1 : 1 + Math.sin(simdi * 3) * 0.09, w = 86 * nabiz, h = 42 * nabiz;
+  const yz = az ? 0 : Math.sin(simdi * 2.2) * 2.5, par = 0.5 + 0.5 * Math.sin(simdi * (az ? 1.5 : 4.5));
   ctx.save();
-  ctx.globalAlpha = 0.9;
-  if (!(typeof gorselKutuya === "function" && gorselKutuya(ctx, "avs-hale-" + o.k, x - w / 2, y + 4 - h / 2, w, h))) {
+  ctx.globalAlpha = 0.78 + 0.2 * par;
+  const ciz = () => typeof gorselKutuya === "function" && gorselKutuya(ctx, "avs-hale-" + o.k, x - w / 2, y + 4 + yz - h / 2, w, h);
+  if (ciz()) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.45 * par; ciz(); }
+  else {
     ctx.strokeStyle = o.renk; ctx.lineWidth = 4; ctx.globalAlpha = 0.7;
-    ctx.beginPath(); ctx.ellipse(x, y + 4, w * 0.42, h * 0.38, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x, y + 4 + yz, w * 0.42, h * 0.38, 0, 0, Math.PI * 2); ctx.stroke();
   }
   ctx.restore();
 }
@@ -267,12 +272,12 @@ function susCiz() {
     let simge;
     if (_susSekme === "iz") simge = typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI["avs-iz-" + o.k] ? `<img src="gorsel/avs-iz-${o.k}.webp" alt="">` : `<span>${o.ikon}</span>`;
     else if (_susSekme === "hale") simge = typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI["avs-hale-" + o.k] ? `<img src="gorsel/avs-hale-${o.k}.webp" alt="">` : `<span class="sus-renk" style="background:${o.renk}"></span>`;
-    else simge = `<span class="sus-renk" style="background:${o.renk}"></span>`;
+    else simge = typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI["avs-boya-" + o.k] ? `<img src="gorsel/avs-boya-${o.k}.webp" alt="">` : `<span class="sus-renk" style="background:${o.renk}"></span>`; // AVS3: ChatGPT paftası AS02
     const alt = giyili ? `<b class="sus-durum">✓ ${t("Takılı")}</b>`
       : sahip ? `<b class="sus-durum">${t("Tak")}</b>`
         : o.seri ? `<small>🔒 ${t("{seri} serisini tamamla", { seri: seriAd(o.seri) })}</small>`
           : `<b class="sus-fiyat">${o.fiyat.toLocaleString("tr-TR")} 💰</b>`;
-    return `<button class="sus-kart${giyili ? " giyili" : ""}${!sahip && o.seri ? " kilitli" : ""}" onclick="susSecTik('${_susSekme}','${o.k}')">${simge}<span class="sus-ad">${escapeHtml(t(o.ad))}</span>${alt}</button>`;
+    return `<button class="sus-kart sus-${_susSekme}${giyili ? " giyili" : ""}${!sahip && o.seri ? " kilitli" : ""}" onclick="susSecTik('${_susSekme}','${o.k}')">${simge}<span class="sus-ad">${escapeHtml(t(o.ad))}</span>${alt}</button>`;
   };
   el.innerHTML = `<div class="kol-album-kutu">
     <div class="kol-album-ust"><h2>🎀 ${escapeHtml(t("Süsler"))}</h2><button class="kol-kapat" onclick="susKapat()" aria-label="${escapeHtml(t("Kapat"))}">✕</button></div>

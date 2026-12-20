@@ -272,7 +272,7 @@ function susCiz() {
     let simge;
     if (_susSekme === "iz") simge = typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI["avs-iz-" + o.k] ? `<img src="gorsel/avs-iz-${o.k}.webp" alt="">` : `<span>${o.ikon}</span>`;
     else if (_susSekme === "hale") simge = typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI["avs-hale-" + o.k] ? `<img src="gorsel/avs-hale-${o.k}.webp" alt="">` : `<span class="sus-renk" style="background:${o.renk}"></span>`;
-    else simge = `<span class="sus-renk" style="background:${o.renk}"></span>`;
+    else simge = typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI["avs-boya-" + o.k] ? `<img src="gorsel/avs-boya-${o.k}.webp" alt="">` : `<span class="sus-renk" style="background:${o.renk}"></span>`; // AVS3: ChatGPT paftası AS02
     const alt = giyili ? `<b class="sus-durum">✓ ${t("Takılı")}</b>`
       : sahip ? `<b class="sus-durum">${t("Tak")}</b>`
         : o.seri ? `<small>🔒 ${t("{seri} serisini tamamla", { seri: seriAd(o.seri) })}</small>`

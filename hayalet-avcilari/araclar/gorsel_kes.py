@@ -2003,11 +2003,13 @@ KOL_PAFTALAR = {
     # AVS1 (CHATGPT-ISTEMI-AVCISUS.md): avcı izi parçacıkları ve ayak haleleri; tam ad verilir (kol- öneki yok), 2 satır
     'AS01': [['avs-iz-yildiz', 'avs-iz-kalp', 'avs-iz-kar', 'avs-iz-balon', 'avs-iz-nota', 'avs-iz-cicek'],
              ['avs-hale-pembe', 'avs-hale-mavi', 'avs-hale-yesil', 'avs-hale-altin', 'avs-hale-mor', 'avs-hale-gokkusagi']],
+    # AVS3: araç boyası simgeleri (1 satır)
+    'AS02': [['avs-boya-pembe', 'avs-boya-mor', 'avs-boya-mavi', 'avs-boya-yesil', 'avs-boya-kirmizi', 'avs-boya-altin']],
     # KOL2 (CHATGPT-ISTEMI-KOLYER.md): yerde ışıldayan kartların arka yüzleri ve ışıltıları; tam ad, 2 satır
     'KD01': [['kolyer-arka-oyuncak', 'kolyer-arka-tatli', 'kolyer-arka-fener', 'kolyer-arka-hayvan', 'kolyer-arka-uzay', 'kolyer-arka-hazine'],
              ['kolyer-havuz', 'kolyer-isin', 'kolyer-parilti', 'kolyer-patlama', 'kolyer-pariltilar', 'kolyer-kure']],
 }
-KOL_OZEL_UZUN = {'avs-iz': 64, 'avs-hale': 192, 'kolyer-arka': 128, 'kolyer-havuz': 192, 'kolyer-isin': 256,
+KOL_OZEL_UZUN = {'avs-iz': 64, 'avs-boya': 128, 'avs-hale': 192, 'kolyer-arka': 128, 'kolyer-havuz': 192, 'kolyer-isin': 256,
                  'kolyer-parilti': 96, 'kolyer-patlama': 96, 'kolyer-pariltilar': 96, 'kolyer-kure': 96}
 
 

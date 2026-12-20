@@ -3983,3 +3983,4 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 .sus-kart:nth-child(3n+2) img, .sus-kart:nth-child(3n+2) .sus-renk, .sus-kart:nth-child(3n+2) > span:first-child { animation-delay: -0.6s; }
 .sus-kart:nth-child(3n) img, .sus-kart:nth-child(3n) .sus-renk, .sus-kart:nth-child(3n) > span:first-child { animation-delay: -1.2s; }
 @media (prefers-reduced-motion: reduce) { .sus-kart img, .sus-kart .sus-renk, .sus-kart > span:first-child { animation-duration: 4s; } }
+.sus-kart.sus-boya img { animation: susIz 2s ease-in-out infinite; transform-origin: 50% 90%; }

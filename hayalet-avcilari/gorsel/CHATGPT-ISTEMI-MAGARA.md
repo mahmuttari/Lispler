@@ -176,3 +176,129 @@ Row 2:
 ```
 
 Kesim: mag-hazine-<tur> 150, mag-hazine-kirik 150.
+
+## MGR2 dokuları (MG09–MG18): dar dehlizli mağara için döşenebilir zemin ve kaya
+
+Kullanıcı: "Mağaranın içi açık meydan gibi olmasın, küçük küçük dehlizlerden geçiyormuş gibi olsun." Oyun odaları ve koridorları
+kendisi kurar; ChatGPT yalnız kesintisiz döşenebilir (seamless tileable) iki doku çizer: yürünen zemin ve duvar kayasının üstü.
+Üretim: `CODEX_BOYUT=1024x1024`. Kesim: `python araclar/magara_kes.py --doku` → `www/gorsel/mag-zemin-<tur>.webp`, `mag-duvar-<tur>.webp` (512).
+
+### MG09: kristal zemin dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-kristal.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above, for the walkable floor of a magical CRYSTAL cave in a cute
+2D cartoon children's game (same painted style as the attached reference). Content: smooth purple-grey stone with faint violet veins and a few tiny flat sparkles. Evenly spread small details, no big
+single features, no strong lighting gradient, no vignette, no shadows from walls, no objects, no characters, no text, no border.
+The left edge must continue seamlessly into the right edge and the top edge into the bottom edge. Medium brightness (it will be
+lit by the game).
+```
+
+### MG10: kristal duvar kayası dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-kristal.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above, showing the TOP of solid cave wall rock of
+a magical CRYSTAL cave in a cute 2D cartoon children's game (same painted style as the attached reference). Content: dark purple-grey cave rock with small glowing purple, pink and cyan crystal clusters poking up, chunky rounded rock
+shapes with thick soft dark outlines. Clearly darker and rougher than a walkable floor. No wooden beams, no lanterns, no objects,
+no characters, no text, no border, no vignette. The left edge must continue seamlessly into the right edge and the top edge into
+the bottom edge.
+```
+
+### MG11: buz zemin dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-buz.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above, for the walkable floor of a ICE cave in a cute
+2D cartoon children's game (same painted style as the attached reference). Content: pale blue packed snow and smooth frosted ice patches with faint cracks. Evenly spread small details, no big
+single features, no strong lighting gradient, no vignette, no shadows from walls, no objects, no characters, no text, no border.
+The left edge must continue seamlessly into the right edge and the top edge into the bottom edge. Medium brightness (it will be
+lit by the game).
+```
+
+### MG12: buz duvar kayası dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-buz.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above, showing the TOP of solid cave wall rock of
+a ICE cave in a cute 2D cartoon children's game (same painted style as the attached reference). Content: dark blue-grey frozen rock covered with chunks of clear blue ice and frost, chunky rounded rock
+shapes with thick soft dark outlines. Clearly darker and rougher than a walkable floor. No wooden beams, no lanterns, no objects,
+no characters, no text, no border, no vignette. The left edge must continue seamlessly into the right edge and the top edge into
+the bottom edge.
+```
+
+### MG13: lav zemin dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-lav.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above, for the walkable floor of a LAVA cave in a cute
+2D cartoon children's game (same painted style as the attached reference). Content: dark reddish-brown basalt stone floor with faint warm orange glow in thin cracks. Evenly spread small details, no big
+single features, no strong lighting gradient, no vignette, no shadows from walls, no objects, no characters, no text, no border.
+The left edge must continue seamlessly into the right edge and the top edge into the bottom edge. Medium brightness (it will be
+lit by the game).
+```
+
+### MG14: lav duvar kayası dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-lav.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above, showing the TOP of solid cave wall rock of
+a LAVA cave in a cute 2D cartoon children's game (same painted style as the attached reference). Content: black volcanic rock with glowing orange lava cracks and small embers, chunky rounded rock
+shapes with thick soft dark outlines. Clearly darker and rougher than a walkable floor. No wooden beams, no lanterns, no objects,
+no characters, no text, no border, no vignette. The left edge must continue seamlessly into the right edge and the top edge into
+the bottom edge.
+```
+
+### MG15: maden zemin dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-maden.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above, for the walkable floor of a old sandstone MINE in a cute
+2D cartoon children's game (same painted style as the attached reference). Content: packed sandy-brown dirt with small pebbles, faint wheel ruts and a few scattered coal crumbs. Evenly spread small details, no big
+single features, no strong lighting gradient, no vignette, no shadows from walls, no objects, no characters, no text, no border.
+The left edge must continue seamlessly into the right edge and the top edge into the bottom edge. Medium brightness (it will be
+lit by the game).
+```
+
+### MG16: maden duvar kayası dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-maden.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above, showing the TOP of solid cave wall rock of
+a old sandstone MINE in a cute 2D cartoon children's game (same painted style as the attached reference). Content: rough brown-grey rock with a few glinting gold and copper ore specks, chunky rounded rock
+shapes with thick soft dark outlines. Clearly darker and rougher than a walkable floor. No wooden beams, no lanterns, no objects,
+no characters, no text, no border, no vignette. The left edge must continue seamlessly into the right edge and the top edge into
+the bottom edge.
+```
+
+### MG17: orman zemin dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-orman.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above, for the walkable floor of a FOREST-ROOT cave in a cute
+2D cartoon children's game (same painted style as the attached reference). Content: dark mossy earth with small grass tufts, fallen leaves and tiny glowing blue mushrooms painted flat. Evenly spread small details, no big
+single features, no strong lighting gradient, no vignette, no shadows from walls, no objects, no characters, no text, no border.
+The left edge must continue seamlessly into the right edge and the top edge into the bottom edge. Medium brightness (it will be
+lit by the game).
+```
+
+### MG18: orman duvar kayası dokusu (opak, döşenebilir)
+
+Ekler: `www/gorsel/mag-ic-orman.webp`.
+
+```
+A SEAMLESS TILEABLE square texture, FULLY OPAQUE, 1024x1024, seen straight from above, showing the TOP of solid cave wall rock of
+a FOREST-ROOT cave in a cute 2D cartoon children's game (same painted style as the attached reference). Content: dark earth and rock tangled with thick twisting tree roots, moss and a few glowing mushrooms, chunky rounded rock
+shapes with thick soft dark outlines. Clearly darker and rougher than a walkable floor. No wooden beams, no lanterns, no objects,
+no characters, no text, no border, no vignette. The left edge must continue seamlessly into the right edge and the top edge into
+the bottom edge.
+```

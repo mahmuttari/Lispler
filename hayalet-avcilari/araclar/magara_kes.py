@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # MGR1 (20 Aralık 2026): ChatGPT mağara paftalarını (gorsel/hammagara/MG01-MG08) keser, www/gorsel'e webp yazar ve liste.js'e ekler.
-#   python araclar/magara_kes.py
-import json, os, re
+#   python araclar/magara_kes.py          (MG01-MG08)
+#   python araclar/magara_kes.py --doku   (MGR2: MG09-MG18 döşenebilir zemin/duvar dokuları → mag-zemin-<tur>, mag-duvar-<tur>, 512)
+import json, os, re, sys
 from PIL import Image
 K = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 HAM, W = f'{K}/gorsel/hammagara', f'{K}/www/gorsel'
@@ -12,10 +13,27 @@ PAFTA = {
     'MG08': ([f'mag-hazine-{t}' for t in TURLER] + ['mag-hazine-kirik'], [150] * 6),
 }
 yazilan = {}
-for i, t in enumerate(TURLER):
+
+def doseme(im):
+    # Kenarları kesintisiz yap: yarım kaydırılmış kopyayla kenara doğru artan karışım (ChatGPT tam döşenebilir çizmezse dikiş görünmesin)
+    import numpy as np
+    a = np.asarray(im, dtype=np.float32); h, w = a.shape[:2]
+    r = np.roll(np.roll(a, h // 2, 0), w // 2, 1)
+    yy, xx = np.mgrid[0:h, 0:w]
+    k = np.minimum(np.minimum(xx, w - 1 - xx) / (w * 0.22), np.minimum(yy, h - 1 - yy) / (h * 0.22)).clip(0, 1)[..., None]
+    return Image.fromarray((a * k + r * (1 - k)).round().clip(0, 255).astype('uint8'))
+
+if '--doku' in sys.argv:
+    for i, t in enumerate(TURLER):
+        for j, tip in enumerate(['zemin', 'duvar']):
+            kod = f'MG{9 + i * 2 + j:02d}'
+            im = Image.open(f'{HAM}/{kod}.png').convert('RGB').resize((1024, 1024), Image.LANCZOS)
+            im = doseme(im).resize((512, 512), Image.LANCZOS)
+            ad = f'mag-{tip}-{t}'; im.save(f'{W}/{ad}.webp', 'WEBP', quality=82, method=6); yazilan[ad] = list(im.size)
+for i, t in enumerate([] if '--doku' in sys.argv else TURLER):
     im = Image.open(f'{HAM}/MG0{i + 1}.png').convert('RGB').resize((1536, 1024), Image.LANCZOS)
     ad = f'mag-ic-{t}'; im.save(f'{W}/{ad}.webp', 'WEBP', quality=80, method=6); yazilan[ad] = list(im.size)
-for kod, (adlar, boylar) in PAFTA.items():
+for kod, (adlar, boylar) in ({} if '--doku' in sys.argv else PAFTA).items():
     im = Image.open(f'{HAM}/{kod}.png').convert('RGBA')
     cw, ch = im.width // 3, im.height // 2
     for n, (ad, boy) in enumerate(zip(adlar, boylar)):

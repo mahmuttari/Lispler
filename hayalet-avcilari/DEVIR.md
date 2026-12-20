@@ -2183,3 +2183,9 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - `game.js` kancaları "MGR1" yorumlu: update başında `_mg` (online.mode varsa hep false), dünya modülleri `!_mg &&` ile donar, bölüm zamanlayıcısı/turuBitir bloğu mağarada çalışmaz; render'da zemin/katmanlar yerine magaraIcZeminCiz/magaraIcOnCiz. Çevrimiçi kod yolu değişmedi.
 - 5 dile 8 çeviri (i18n CRLF). Sınama `test/mgr1.test.mjs` 22/22, dil TAMAM, bul1 9/9. snd3 (12–14) ve ev1 (10–11) değişiklikten önce de düşüyor.
 - Açık: çevrimiçi odada mağara yok (ilk sürüm kararı); kullanıcı isterse sonraki adım.
+
+## MGR2 (20 Ara 2026): mağara içi dar dehlizler
+- Kullanıcı: "Mağaranın içi öyle açık meydan gibi olmasın, küçük küçük dehlizlerden geçiyormuş gibi olsun."
+- magara.js: tek oval oda yerine `magaraYerlesim` (64 px hücreli 44x30 ızgara, 8 küçük oda 4-6x3-5 hücre, 2 hücrelik L koridorlar, en çok 1 döngü; belirlenimli). Duvarlar `magaraDuvarlarIzgara` ile kutulara birleşir. Hayaletler odalarda uyur (speed 0), odaya girince / 360 px yaklaşınca / vurulunca o oda uyanır; en uzak odada bekçi, temizlenince sandık orada, açılınca o odada ikinci çıkış. Ekran uzayında karanlık (ISIK_IC/DIS). Dalga sistemi kalktı.
+- Zemin/duvar: ChatGPT döşenebilir dokuları MG09–MG18 (`araclar/magara_kes.py --doku` → mag-zemin-<tur>, mag-duvar-<tur>, 512, kenar karışımıyla dikişsiz). Girişte yarım çözünürlüklü tek tuvale ön çizim.
+- Claude API kotası 1 Ocak 2027'ye kadar dolu (kodla.py 400); kod elle yazıldı. Sınama mgr1 28/28.

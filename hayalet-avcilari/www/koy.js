@@ -196,12 +196,13 @@ function koyEkranYaz() {
   const koyluSay = Math.max(1, Math.min(3, Math.ceil(kurulu / 2)));
   for (let j = 0; j < koyluSay; j++) {
     const kl = KOY_KOYLU[j];
-    h += `<div class="koy-koylu koy-koylu-${j}"><div class="koy-koylu-resim" style="background-image:url('${koyYol(kl.yuru)}')"></div></div>`;
+    h += `<div class="koy-koylu" data-j="${j}"><div class="koy-koylu-govde"><div class="koy-koylu-resim kare-dur" style="background-image:url('${koyYol(kl.dur)}')"></div>` +
+      `<div class="koy-koylu-resim kare-yuru" style="background-image:url('${koyYol(kl.yuru)}')"></div></div></div>`;
   }
   KOY_YAPILAR.forEach((y, i) => {
     const s = k.y[y.k], [x, yy] = KOY_YER[i];
     const yeni = koy.yeni && koy.yeni.i === i;
-    h += `<button type="button" class="koy-arsa${s ? " dolu" : ""}${koy.secili === i ? " secili" : ""}${yeni ? " yeni" : ""}" style="left:${x}%;top:${yy}%" onclick="koySec(${i})" aria-label="${escapeHtml(t(y.ad))}">`;
+    h += `<button type="button" class="koy-arsa${s ? " dolu" : ""}${koy.secili === i ? " secili" : ""}${yeni ? " yeni" : ""}" style="left:${x}%;top:${yy}%;z-index:${2 + yy}" onclick="koySec(${i})" aria-label="${escapeHtml(t(y.ad))}">`;
     if (s) {
       h += `<span class="koy-yapi s${s} y-${y.k}" style="background-image:url('${koyYol(i * 3 + s)}');animation-delay:${-i * 0.37}s"></span>`;
       if (y.k === "ev" || y.k === "firin" || y.k === "demirci") h += `<span class="koy-duman"><i></i><i></i><i></i></span>`;
@@ -236,6 +237,74 @@ function koyEkranYaz() {
   h += `<p class="cnv-para">💰 ${(save.para || 0).toLocaleString("tr-TR")} · 💎 ${(save.elmas || 0).toLocaleString("tr-TR")}</p></div>`;
   el.innerHTML = h;
   koy.yeni = null;
+  koyKoyluBasla();
+}
+
+// ---- Köylüler yürür (kullanıcı, 21 Ara: "Karakterler yürümüyor ... yürüsünler, resim kod karışık çalışsın") ----
+// Resim: yürürken iki ChatGPT karesi (duruş ↔ adım) sırayla değişir; dururken duruş karesi sallanıp el sallar.
+// Kod: köylü çayırda bir yapının önüne ya da yola yürür, gövdesi adımla zıplar ve öne eğilir, yönüne döner, varınca durup bekler.
+const KOY_DURAK = [[8, 62], [24, 50], [46, 52], [70, 56], [92, 60], [10, 95], [30, 93], [50, 96], [74, 95], [93, 94], [4, 30], [3, 80]];
+koy.koylular = [];
+function koyKoyluBasla() {
+  const el = document.getElementById("koy-ekran");
+  if (!el) return;
+  el.querySelectorAll(".koy-koylu").forEach((d, j) => {
+    let k = koy.koylular[j];
+    if (!k) {
+      const [x, y] = KOY_DURAK[(j * 5 + 2) % KOY_DURAK.length];
+      k = koy.koylular[j] = { x, y, hx: x, hy: y, bekle: 300 + j * 700, faz: j * 1.7, yon: 1, hiz: 7.5 + j * 1.6 };
+    }
+    k.el = d;
+    koyKoyluYerlestir(k, performance.now());
+  });
+  if (!koy.koyluDongu) {
+    let once = performance.now();
+    const adim = (an) => {
+      const ekran = document.getElementById("koy-ekran");
+      if (!ekran || !ekran.classList.contains("acik")) { koy.koyluDongu = 0; return; }
+      const dt = Math.min(0.05, Math.max(0, (an - once) / 1000)); once = an;
+      for (const k of koy.koylular) if (k && k.el && k.el.isConnected) koyKoyluKare(k, dt, an);
+      koy.koyluDongu = requestAnimationFrame(adim);
+    };
+    koy.koyluDongu = requestAnimationFrame(adim);
+  }
+}
+function koyKoyluKare(k, dt, an) {
+  if (k.bekle > 0) {
+    k.bekle -= dt * 1000;
+    if (k.bekle <= 0) { // yeni hedef: uzakça başka bir durak
+      let n; do { n = KOY_DURAK[Math.floor(Math.random() * KOY_DURAK.length)]; } while (Math.hypot(n[0] - k.x, n[1] - k.y) < 15);
+      k.hx = n[0]; k.hy = n[1];
+    }
+    k.yuruyor = false;
+  } else {
+    const dx = k.hx - k.x, dy = (k.hy - k.y) * 2, u = Math.hypot(dx, dy); // sahne yatayda iki kat geniş: dikey adım ölçeklenir
+    if (u < 0.6) { k.bekle = 1200 + Math.random() * 2200; k.yuruyor = false; }
+    else {
+      const ad = Math.min(u, k.hiz * dt);
+      k.x += dx / u * ad; k.y += dy / u * ad / 2;
+      if (Math.abs(dx) > 0.2) k.yon = dx > 0 ? 1 : -1;
+      k.yuruyor = true; k.faz += dt * 9;
+    }
+  }
+  koyKoyluYerlestir(k, an);
+}
+function koyKoyluYerlestir(k, an) {
+  const d = k.el;
+  if (!d) return;
+  d.style.left = k.x + "%"; d.style.top = k.y + "%";
+  d.style.zIndex = String(2 + Math.round(k.y));
+  const govde = d.firstElementChild;
+  if (!govde) return;
+  if (k.yuruyor) {
+    govde.classList.toggle("adim", Math.floor(k.faz / Math.PI) % 2 === 1); // her adımda resim karesi değişir
+    const zip = Math.abs(Math.sin(k.faz)) * 9;
+    govde.style.transform = `scaleX(${k.yon}) translateY(${-zip}%) rotate(${4 + Math.sin(k.faz) * 3}deg)`;
+  } else {
+    govde.classList.remove("adim");
+    const t = an / 1000 + k.faz;
+    govde.style.transform = `scaleX(${k.yon}) translateY(${-Math.abs(Math.sin(t * 3)) * 3}%) rotate(${Math.sin(t * 2.2) * 5}deg) scale(${1 + Math.sin(t * 3) * 0.02}, ${1 - Math.sin(t * 3) * 0.02})`;
+  }
 }
 
 // Menü düğmesinde günlük ürün hazırsa küçük işaret

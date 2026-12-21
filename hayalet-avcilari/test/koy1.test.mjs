@@ -78,8 +78,13 @@ try {
   sina('31 köy görseli iner', () => assert.deepEqual(gr, []));
   const sesler = await p.evaluate(async () => { const r = []; for (const a of ['koyKur', 'koySeviye', 'koyTopla', 'koyYasasin']) r.push((await fetch('sfx/oyun/' + a + '-1.m4a')).ok); return r; });
   sina('4 köy sesi var', () => assert.deepEqual(sesler, [true, true, true, true]));
-  const anim = await p.evaluate(() => { const q = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).animationName : null; }; return { yapi: q('.koy-yapi'), koylu: q('.koy-koylu'), adim: q('.koy-koylu-resim'), duman: q('.koy-duman i') }; });
+  const anim = await p.evaluate(() => { const q = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).animationName : null; }; return { yapi: q('.koy-yapi'), duman: q('.koy-duman i') }; });
   sina(`köy hareketli (${JSON.stringify(anim)})`, () => { for (const v of Object.values(anim)) { assert.ok(v && v !== 'none'); } });
+  // Köylüler yürür: konum değişir, yürürken resim karesi (duruş ↔ adım) değişir
+  const yr = await p.evaluate(async () => { const el = () => [...document.querySelectorAll('#koy-ekran .koy-koylu')]; const k0 = el().map((d) => d.style.left + d.style.top);
+    let adim = 0, dur = 0; for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 70)); for (const d of el()) { if (d.firstElementChild.classList.contains('adim')) adim++; else dur++; } }
+    return { n: el().length, degisen: el().filter((d, i) => d.style.left + d.style.top !== k0[i]).length, adim, dur }; });
+  sina(`köylüler yürür, adım karesi değişir (${JSON.stringify(yr)})`, () => { assert.ok(yr.n >= 1); assert.ok(yr.degisen >= 1); assert.ok(yr.adim > 0 && yr.dur > 0); });
 } finally {
   await b.close(); sunucu.close();
 }

@@ -2176,7 +2176,7 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - ChatGPT (Codex, DC kabuğunda doğrudan çalıştı): CODEX_HOME=%USERPROFILE%\.codex-chatgpt CODEX_ISTEM=CHATGPT-ISTEMI-DUNYA2.md CODEX_BOYUT=1024x1024 CODEX_EK_KOPYA=1 python araclar/codex_gorsel.py DY01..DY08 (pafta başına ~1 dk).
 - birlestir --yaz: hizalama (kenar ilintisi), yumuşak bindirme, Natural Earth IoU 0.938 (eski 0.947), 51 başkent karada; webp 827 KB.
 
-## MGR1 (20 Ara 2026): bölümlerde mağara (yalnız tek oyunculu)
+## MGR1 (20 Ara 2026): bölümlerde mağara (MGR6'dan beri çevrimiçide de)
 - Kullanıcı: "Bazen bazı bölümlerde mağaralar olsun, girince farklı yere geçilsin, içindeki hayaletler temizlensin, ganimet bulunsun, tasvirleri ChatGPT yapsın."
 - Görseller ChatGPT (Codex, kredi yok): `gorsel/CHATGPT-ISTEMI-MAGARA.md` MG01–MG08 (5 iç mekân: kristal, buz, lav, maden, orman; ağızlar + HUD simgesi; kaya sütunları; hazine yığınları). Ham: `gorsel/hammagara/`. Kesme: `araclar/magara_kes.py` → `www/gorsel/mag-*.webp` (23 dosya, 844 KB) + liste.js.
 - Kod `www/magara.js` (Claude API kodla.py, görev `araclar/gorev-MGR1.md`, sonra elle düzeltildi). Bölüm 3, 6, 9… haritaya bir mağara ağzı konur; 1 sn önünde durunca kararan perdeyle dünya alanları (MAGARA_ALANLAR listesi) takas edilir. İçeride 3 dalga + bekçi (boss değil), dokununca kırılan hazine yığınları (para), temizlenince sandık (i:3, bolge 77), sonra tünelden çıkış, dünya geri yüklenir. 3 sn'den önce çıkarsa mağara sıfırlanır; temizlenen mağaraya yeniden girilmez. Math.random yok.
@@ -2210,3 +2210,10 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - Kod (www/magara.js): MAGARA_CANLI [boy, hız, çeviklik, leke]; 1–18 her mağarada, 19–24 türe özgü (kristal 19+23, buz 20+23, lav 21, maden 22+23, orman 24+23). MAGARA.CANLI(L)=min(34, 22+L/3). Dolaşır, durur, duvara çarpınca döner; avcı yürüyerek yaklaşınca kaçar; üstüne basılınca bir kez zar: zar ≥ çeviklik ise ezilir (leke 14 sn), değilse sıçrayıp kaçar. Belirlenimli (magaraRastgele).
 - Ses ElevenLabs (`araclar/sfx_canli.py` mag-*: ezil 1–3, bocek-kac 1–2, cirlak, kurbaga 1–2, sumuk, yarasa; fare/sıçan var olan fare-cik-1..10). game.js CANLI_SESLERI'ne eklendi.
 - test/mgr1: 36 madde (çeşit ≥20, yürünür zeminde kalma, ezilme + leke).
+
+## MGR6 (21 Ara 2026): mağaralar çevrimiçi odalarda
+- Kullanıcı (21 Ara): mağaralar çevrimiçi odalara da eklensin ("Onaylıyorum, tamamını da yap").
+- Kurucu otoriter. Ağzın önünde HERHANGİ bir avcı 1 sn durunca kurucu girer; bütün oda birlikte geçer. Kurucu her durum yazımına `mg` ekler (magaraAgPaket: l bölüm, d içeride, x/y ağız, nx/ny giriş noktası, i ilerleme 0–10, s bitleri 1 temiz/2 sandık açık/4 dışarıda bitti, h kırık hazineler, z dolu dehlizler). İstemci `durumGeldi`'de g/p'den ÖNCE `magaraAgGeldi` ile dünyayı hemen değiştirir (pikaplar doğru diziye girsin), perde yarıdan açılır. Yerleşim, tünel, süsler tohumdan her iki yanda aynı; hayaletler (uyuyan/bekçi) yalnız kurucuda kurulur, istemciye g ile gider.
+- Hazine, sandık, oda uyanması her avcının konumuyla kurucuda (magaraAvcilar; geçişten sonra UZAK_BEKLE 1,5 sn oyun süresi uzak avcı sayılmaz). Çıkış: sandık açıldıysa tünele/bekçi çıkışına dönen herhangi bir avcı herkesi çıkarır; erken çıkış için yaşayan bütün avcılar tünelde toplanmalı. Çıkışta ağzın önüne konan avcılar (S.uzaklas, S.uzaklasan) uzaklaşmadan yeniden girilmez. Böcekler her ekranda yerel; her avcının ayağı ezer.
+- Uyum: OYUNCU_SV 5→6; odada sv<6 avcı varsa girilmez (uyarı). Kural `rooms/$id/state/mg` eklendi; kural tanımazsa yazım yedeği `online._mgYok` açar ve çevrimiçi mağara kapanır. Oda sunucusu: mağaradayken BOLUM bayrağı 0, hayaletKipi false (hayaletler kurucuda, Firebase yolu); çıkışta sunucu hayaletleri yeniden gelir, saklanan dış listeden `sunucu` hayaletleri atılır. Kurucu içerideyken ayrılırsa yeni kurucu odayı dışarı alır.
+- test/mgr6 (iki sayfa, 21 madde); oda1 ve sur-uyum sv 6'ya güncellendi.

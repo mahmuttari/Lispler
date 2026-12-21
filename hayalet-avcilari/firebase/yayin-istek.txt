@@ -68,3 +68,6 @@ yayinla
 # istek 2026-12-20: GZH1 oyun modu kuralı (kullanıcı 20 Aralık: "Firebase kurallarını her zaman onaylıyorum"; "Bu gizli hayalet olayı oyun modu olsun"): rooms/$roomId/gzh (yalnız kurucu yazar, true/false). Yalnız ekleme.
 durum
 yayinla
+# istek 2026-12-21: MGR6 kuralı (kullanıcı 20 Aralık: "Firebase kurallarını her zaman onaylıyorum"; 21 Aralık: mağaralar çevrimiçi odalara, "Onaylıyorum, tamamını da yap"): rooms/$id/state/mg (l, d, s, i, h, z, x, y, nx, ny sayıları; kurucunun mağara durumu). Yalnız ekleme.
+durum
+yayinla

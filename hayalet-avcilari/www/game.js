@@ -4100,7 +4100,7 @@ function selectMaxPlayers(n) {
 // BAY1: 3 = sunucu kipi varsayılan açık istemciler (eski sürüm sunucunun hayaletlerini görmez); kural yj >= 3 odada sv >= 4 ister.
 // SUR-UYUM 12 Ara: 4 = 12 Ara sonrası (kurucu köprü güvenlik ağı, söz şeridi, sunucu kökü); eski istemci yeni odaya, yeni istemci eski odaya girmez
 const ODA_SURUM = 4;
-const OYUNCU_SV = 5;
+const OYUNCU_SV = 6; // MGR6: 6 = çevrimiçi mağarayı bilen istemci (kurucu odada daha eski avcı varsa mağaraya girmez)
 function odaEskiMi(oda) { return !(oda && Number(oda.yj) >= ODA_SURUM); }
 function odaYeniMi(oda) { return !!(oda && Number(oda.yj) > ODA_SURUM); } // SUR-UYUM: bu istemci eski
 function eskiOdaBildir() { showToast(t("Bu oda eski sürümde. Arkadaşın oyunu güncellesin.")); }
@@ -5138,6 +5138,7 @@ async function durumuGonder() {
   const imza = JSON.stringify(p);
   if (imza !== _sonPickupImza) { govde.p = p; _sonPickupImza = imza; }
   if (game._alindi && game._alindi.length && !online._aldYok) govde.ald = game._alindi;
+  if (!online._mgYok && typeof magaraAgPaket === "function") { const mg = magaraAgPaket(); if (mg) govde.mg = mg; } // MGR6: mağara durumu
   const durumYolu = `rooms/${online.roomId}/state`;
   online.lastError = null;
   let oldu = await rtdb.patch(durumYolu, govde);
@@ -5184,6 +5185,7 @@ async function durumuGonder() {
     // DRE2: bayrak ancak indirgenmiş gövde GEÇERSE ve hemen ardından tam gövde yine reddedilirse açılır. Eskiden bayraklar denemeden
     // önce açılıyordu: geçici bir ret (kurucu devri yarışı, oturum yenilenmesi) odada yolculuğu kalıcı kapatıyordu.
     const dene = { ...govde }, adimlar = [];
+    if ("mg" in dene) adimlar.push(["_mgYok", () => { delete dene.mg; }]); // MGR6: kural mg'yi bilmiyorsa çevrimiçi mağara kapanır
     if ("sd" in dene && dene.sd > 63 && !online._sdNadirYok) adimlar.push(["_sdNadirYok", () => { dene.sd &= 63; }]);
     if ("sd" in dene) adimlar.push(["_sdYok", () => { delete dene.sd; }]);
     if ("kp" in dene && !online._yjYok) adimlar.push(["_yjYok", () => { delete dene.kp; delete dene.bz; delete dene.ab; delete dene.aw; }]);
@@ -5508,6 +5510,7 @@ function durumGeldi(st) {
     if (String(d[1]) === online.uid) collectPickup(b); // benim toplamam onaylandı
   }
   if (game.baslangicBolum == null && typeof st.lvl === "number") game.baslangicBolum = st.lvl; // ilk durum: katıldığı bölüm
+  if (st.mg && typeof magaraAgGeldi === "function") magaraAgGeldi(st.mg); // MGR6: mağara dünyası g/p'den önce değişir
   const turdaUygulandi = game.dunyaTuru && turDurumGeldi(st); // damga, tur sonu ve müzik (dunya-turu.js)
   if (!turdaUygulandi && typeof st.lvl === "number" && st.lvl !== game.level) {
     if (st.lvl === game.level + 1 && game.running && typeof bykBaslat === "function") bykBaslat(st.lvl); // BYK1: bir sonraki bölüm perde ardında
@@ -6034,6 +6037,7 @@ function uzakOyunculariGuncelle(players) {
     rp.uid = uid; // SRV6
     rp.name = np.name;
     rp.charKey = np.charKey;
+    rp.sv = Number(np.sv) || 0; // MGR6: oyuncu sürümü (çevrimiçi mağara için ≥ 6)
     rp.costumeIdx = np.costumeIdx || 0;
     rp.gun = typeof np.gn === "string" && GUNS[np.gn] ? np.gn : ""; // DNG5: envanter silahı (eski sürüm/kural: alan yok → "")
     rp.totemler = totemAyristir(np.tt, rp.totemler, simdi); // TOT4: öbür oyuncunun totemleri (eski sürüm/kural: alan yok → [])
@@ -9324,8 +9328,8 @@ function oyuncuCiz(...a) {
 }
 
 function update(dt, now) {
-  // MGR1: mağara (magara.js; yalnız çevrimdışı). İçerideyken dış dünyanın bölüm akışı ve harita modülleri bekler.
-  const _mg = !online.mode && typeof magaraGuncelle === "function" ? (magaraGuncelle(dt), magaraIcinde()) : false;
+  // MGR1: mağara (magara.js; MGR6'dan beri çevrimiçide de: kurucu karar verir, istemci mg durumunu izler). İçerideyken dış dünyanın bölüm akışı ve harita modülleri bekler.
+  const _mg = typeof magaraGuncelle === "function" ? (magaraGuncelle(dt), magaraIcinde()) : false; // MGR6: çevrimiçide de
   game._sonDt = dt; // NML1: atış anında çizilecek geri tepme (1 − dt·6) için
   if (online.mode && window.AgSunucu && AgSunucu.oyunKare) AgSunucu.oyunKare(now, dt); // SRV8: sunucudaki hayaletler game.ghosts'a işlenir, kurucu bölümü bildirir
   if (!_mg && typeof audio !== "undefined" && audio.ortamGuncelle) audio.ortamGuncelle(); // SES1: şelale/lav döngüleri

@@ -1055,8 +1055,9 @@
     K.vurusKuyruk.clear();
   }
 
+  function magarada() { return typeof magaraIcinde === 'function' && magaraIcinde(); } // MGR6: mağarada hayaletler kurucuda (Firebase yolu)
   AG.hayaletKipi = function () { // SRV13
-    return AG.bagliMi() && AG.hos && AG.hos.kip === 2 && sunucuKipi(); // SRV13
+    return AG.bagliMi() && AG.hos && AG.hos.kip === 2 && sunucuKipi() && !magarada(); // SRV13 // MGR6
   }; // SRV13
   AG.sunucuKipi = sunucuKipi; // SRV13: sınamalar ve HUD için
 
@@ -1202,6 +1203,7 @@
       var yolHazir = K.yolGonderildi && K.yolDuzen === game._yolculukDuzen; // HB1
       var dogum = !game.bossDefeated && !(typeof gec1SpawnKilit === 'function' && gec1SpawnKilit());
       var bayrak = klasik() ? ((esit) ? (2 | (dogum ? 1 : 0)) : (tut ? 2 : 0)) : ((esit && yolHazir) ? (2 | 4 | (dogum ? 1 : 0)) : (((tut || esit) && K.yolGonderildi) ? (2 | 4) : 0)); // SRV13 // DNT-B-10 // HB1
+      if (magarada()) bayrak = 0; // MGR6: mağaradayken sunucu hayalet doğurmaz (çıkışta yeniden açılır, hayaletler sunucudan yeniden gelir)
       var bolum = game.level | 0;
       if (bolum < 1) bolum = 1;
       if (bolum > 200) bolum = 200;
@@ -1211,7 +1213,7 @@
       }
     }
 
-    if ((K.oyunDurum.bayrak & 2) === 0 || !K.tampon) { temizle(); return; }
+    if ((K.oyunDurum.bayrak & 2) === 0 || !K.tampon || magarada()) { temizle(); return; } // MGR6
 
     if (K.degerZaman !== simdiMs) {
       K.deger = K.tampon.degerle(AG._simdi());

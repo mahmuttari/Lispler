@@ -107,12 +107,14 @@ function cnvResmi(ctx, tur, s, durum) {
   if (!im) return false;
   const { yurume = 0, saldiri = 0, kanat = 0 } = durum;
   const zaman = performance.now() / 1000;
-  const boy = tn.boy * s, nefes = Math.sin(zaman * 3.2) * 0.04;
-  const hop = yurume > 0 ? Math.abs(Math.sin(yurume * 16)) * 4 * s : 0;
+  const boy = tn.boy * s, nefes = Math.sin(zaman * 3.2) * 0.06;
+  // Dururken de kıpır kıpır: hafif zıplama ve sağa sola sallanma; yürürken adım zıplaması; uçan canavar süzülür
+  const durus = yurume > 0 ? 0 : Math.abs(Math.sin(zaman * 2.6)) * 3 * s;
+  const hop = yurume > 0 ? Math.abs(Math.sin(yurume * 16)) * 5 * s : durus;
   ctx.save();
-  ctx.translate(saldiri * 7 * s, 10 * s - hop);
-  if (tn.ucar) ctx.rotate(Math.sin(kanat * 4) * 0.06);
-  ctx.scale(1 + nefes, 1 - nefes);
+  ctx.translate(saldiri * 9 * s, 10 * s - hop - (tn.ucar ? Math.sin(zaman * 2.4) * 5 * s : 0));
+  ctx.rotate(tn.ucar ? Math.sin(kanat * 4) * 0.08 : Math.sin(zaman * 1.9) * 0.06 + (yurume > 0 ? Math.sin(yurume * 16) * 0.06 : 0));
+  ctx.scale(1 + nefes + saldiri * 0.1, 1 - nefes);
   ctx.drawImage(im, -boy / 2, -boy, boy, boy);
   ctx.restore();
   return true;

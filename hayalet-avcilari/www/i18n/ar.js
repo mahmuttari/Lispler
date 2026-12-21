@@ -2308,7 +2308,7 @@ I18N.ar = {
   "SERİ TAMAM!": "اكتملت المجموعة!",
   "BÜTÜN ALBÜM TAMAM!": "اكتمل الألبوم كله!",
   "Kapatmak için dokun": "المس للإغلاق",
-  "Hayaletleri yakala, kartları topla! Boss her zaman kart bırakır. Seriyi tamamla, altını kap.": "اصطد الأشباح واجمع البطاقات! الزعيم يُسقط بطاقة دائمًا. أكمل المجموعة واحصل على الذهب.",
+  "Hayaletleri yakala, kartları topla! Boss'tan kart çıkma şansı yüksek. Seriyi tamamla, altını kap.": "اصطد الأشباح واجمع البطاقات! فرصة إسقاط الزعيم لبطاقة عالية. أكمل المجموعة واحصل على الذهب.",
   "Aynı kart tekrar çıkarsa altına dönüşür.": "البطاقة المكررة تتحول إلى ذهب.",
   "Bütün albüm:": "الألبوم كله:",
   "Hayalet Oyuncakları": "ألعاب الأشباح",
@@ -2519,4 +2519,59 @@ I18N.ar = {
   "Bilemedin!": "تخمين خاطئ!",
   "Tahmin etmedin.": "لم تخمّن.",
   "👻 Gizli Hayalet modu: KAPALI": "👻 وضع الشبح السري: متوقف",
+  "📸 Fotoğraflar": "📸 الصور", // FTA1/CNV1/GZH1
+  "Fotoğraflar": "الصور", // FTA1/CNV1/GZH1
+  "🥚 Canavarım": "🥚 وحشي", // FTA1/CNV1/GZH1
+  "Canavarım": "وحشي", // FTA1/CNV1/GZH1
+  "Kaçtı! Fotoğrafını çek, vurma!": "هرب! التقط صورته، لا تطلق النار!", // FTA1/CNV1/GZH1
+  "Yeni fotoğraf!": "صورة جديدة!", // FTA1/CNV1/GZH1
+  "ALBÜM TAMAM!": "اكتمل الألبوم!", // FTA1/CNV1/GZH1
+  "24 komik hayaletin hepsinin fotoğrafını çektin!": "التقطت صور الأشباح المضحكة الـ24 كلها!", // FTA1/CNV1/GZH1
+  "USTA FOTOĞRAFÇI!": "مصور محترف!", // FTA1/CNV1/GZH1
+  "Bütün fotoğraflar 3 yıldız!": "كل الصور 3 نجوم!", // FTA1/CNV1/GZH1
+  "Harika!": "رائع!", // FTA1/CNV1/GZH1
+  "Albümü tamamla:": "أكمل الألبوم:", // FTA1/CNV1/GZH1
+  "Hepsi 3 yıldız (Usta Fotoğrafçı):": "كلها 3 نجوم (مصور محترف):", // FTA1/CNV1/GZH1
+  "Nadir komik hayaletler birkaç saniyeliğine çıkar. Vurma! 📷 düğmesine bas, fotoğrafını çek. Ekranın ortasına ne kadar yakınsa o kadar çok yıldız.": "تظهر أشباح مضحكة نادرة لثوانٍ. لا تطلق النار! اضغط 📷 لالتقاط الصورة. كلما اقتربت من وسط الشاشة زادت النجوم.", // FTA1/CNV1/GZH1
+  "🫥 Saklan": "🫥 اختبئ", // FTA1/CNV1/GZH1
+  "Saklan": "اختبئ", // FTA1/CNV1/GZH1
+  "Çık": "اخرج", // FTA1/CNV1/GZH1
+  "Saklı": "مختبئ", // FTA1/CNV1/GZH1
+  "Saklandın!": "اختبأت!", // FTA1/CNV1/GZH1
+  "Arkadaşlarına dokun, korkut. Bir nesnenin içine girip 🫥 ile saklanabilirsin. Kimseye söyleme!": "المس أصدقاءك لتخيفهم. ادخل في جسم واضغط 🫥 لتختبئ. لا تخبر أحدًا!", // FTA1/CNV1/GZH1
+  "Yumurtan çatladı! Menüde 🥚 Canavarım'a bak.": "فقس بيضك! انظر إلى 🥚 وحشي في القائمة.", // FTA1/CNV1/GZH1
+  "Canavar yumurtası!": "بيضة وحش!", // FTA1/CNV1/GZH1
+  "Canavar yumurtası buldun! {n} bölüm sonra çatlayacak.": "وجدت بيضة وحش! ستفقس بعد {n} مراحل.", // FTA1/CNV1/GZH1
+  "Henüz yumurtan yok": "ليس لديك بيضة بعد", // FTA1/CNV1/GZH1
+  "Mağaralarda parıldayan bir canavar yumurtası ara! Üstünden geçince senin olur.": "ابحث عن بيضة وحش لامعة في الكهوف! امشِ فوقها لتصبح لك.", // FTA1/CNV1/GZH1
+  "Yumurta ısınıyor…": "البيضة تدفأ…", // FTA1/CNV1/GZH1
+  "{n} bölüm daha oyna, çatlasın!": "العب {n} مراحل أخرى لتفقس!", // FTA1/CNV1/GZH1
+  "Yavru": "صغير", // FTA1/CNV1/GZH1
+  "Genç": "يافع", // FTA1/CNV1/GZH1
+  "Yetişkin": "بالغ", // FTA1/CNV1/GZH1
+  "genç": "يافعًا", // FTA1/CNV1/GZH1
+  "yetişkin": "بالغًا", // FTA1/CNV1/GZH1
+  "Tam büyüdü! Yine de besleyebilirsin; şekli en çok yediğine göre değişir.": "اكتمل نموه! يمكنك إطعامه أيضًا؛ شكله يتغير حسب ما يأكله أكثر.", // FTA1/CNV1/GZH1
+  "{n} yem sonra {a} olacak. En çok yediği yem şeklini belirler.": "بعد {n} وجبات سيصبح {a}. الطعام الذي يأكله أكثر يحدد شكله.", // FTA1/CNV1/GZH1
+  "Et": "لحم", // FTA1/CNV1/GZH1
+  "Meyve": "فاكهة", // FTA1/CNV1/GZH1
+  "Kristal": "كريستال", // FTA1/CNV1/GZH1
+  "Yanımdan ayır": "أبعده عني", // FTA1/CNV1/GZH1
+  "Canavarın seninle savaşıyor. (Petin yerine geçer.)": "وحشك يقاتل معك. (يحل محل حيوانك الأليف.)", // FTA1/CNV1/GZH1
+  "Paran yetmiyor": "لا تكفي نقودك", // FTA1/CNV1/GZH1
+  "Büyüdü!": "كبر!", // FTA1/CNV1/GZH1
+  "Yavru Canavar": "وحش صغير", // FTA1/CNV1/GZH1
+  "Genç Ateş Canavarı": "وحش النار اليافع", // FTA1/CNV1/GZH1
+  "Genç Rüzgâr Canavarı": "وحش الرياح اليافع", // FTA1/CNV1/GZH1
+  "Genç Kristal Canavarı": "وحش الكريستال اليافع", // FTA1/CNV1/GZH1
+  "Ateş Canavarı": "وحش النار", // FTA1/CNV1/GZH1
+  "Rüzgâr Canavarı": "وحش الرياح", // FTA1/CNV1/GZH1
+  "Kristal Canavarı": "وحش الكريستال", // FTA1/CNV1/GZH1
+  "Minik ama cesur.": "صغير لكنه شجاع.", // FTA1/CNV1/GZH1
+  "Ateş topu atar.": "يرمي كرات النار.", // FTA1/CNV1/GZH1
+  "Rüzgâr gibi hızlı çarpar.": "يضرب بسرعة الريح.", // FTA1/CNV1/GZH1
+  "Sana gelen mermileri kırar.": "يكسر الرصاص القادم نحوك.", // FTA1/CNV1/GZH1
+  "Güçlü ateş topları atar.": "يرمي كرات نار قوية.", // FTA1/CNV1/GZH1
+  "Uçar, şimşek gibi çarpar.": "يطير ويضرب كالبرق.", // FTA1/CNV1/GZH1
+  "Mermi kalkanı, sağlam gövde.": "درع ضد الرصاص وجسم قوي.", // FTA1/CNV1/GZH1
 };

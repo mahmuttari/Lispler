@@ -2310,7 +2310,7 @@ I18N.zh = {
   "SERİ TAMAM!": "系列集齐！",
   "BÜTÜN ALBÜM TAMAM!": "图鉴全部集齐！",
   "Kapatmak için dokun": "点击关闭",
-  "Hayaletleri yakala, kartları topla! Boss her zaman kart bırakır. Seriyi tamamla, altını kap.": "抓幽灵，收集卡片！首领一定会掉落卡片。集齐一个系列，拿走金币。",
+  "Hayaletleri yakala, kartları topla! Boss'tan kart çıkma şansı yüksek. Seriyi tamamla, altını kap.": "抓幽灵，收集卡片！首领有很高几率掉落卡片。集齐一个系列，拿走金币。",
   "Aynı kart tekrar çıkarsa altına dönüşür.": "重复的卡片会变成金币。",
   "Bütün albüm:": "全部图鉴：",
   "Hayalet Oyuncakları": "幽灵玩具",
@@ -2521,4 +2521,59 @@ I18N.zh = {
   "Bilemedin!": "猜错了！",
   "Tahmin etmedin.": "你没有猜。",
   "👻 Gizli Hayalet modu: KAPALI": "👻 秘密幽灵模式：关",
+  "📸 Fotoğraflar": "📸 照片", // FTA1/CNV1/GZH1
+  "Fotoğraflar": "照片", // FTA1/CNV1/GZH1
+  "🥚 Canavarım": "🥚 我的小怪兽", // FTA1/CNV1/GZH1
+  "Canavarım": "我的小怪兽", // FTA1/CNV1/GZH1
+  "Kaçtı! Fotoğrafını çek, vurma!": "它跑了！拍照，别开枪！", // FTA1/CNV1/GZH1
+  "Yeni fotoğraf!": "新照片！", // FTA1/CNV1/GZH1
+  "ALBÜM TAMAM!": "相册完成！", // FTA1/CNV1/GZH1
+  "24 komik hayaletin hepsinin fotoğrafını çektin!": "你拍下了全部24个搞笑幽灵！", // FTA1/CNV1/GZH1
+  "USTA FOTOĞRAFÇI!": "摄影大师！", // FTA1/CNV1/GZH1
+  "Bütün fotoğraflar 3 yıldız!": "所有照片都是3星！", // FTA1/CNV1/GZH1
+  "Harika!": "太棒了！", // FTA1/CNV1/GZH1
+  "Albümü tamamla:": "完成相册：", // FTA1/CNV1/GZH1
+  "Hepsi 3 yıldız (Usta Fotoğrafçı):": "全部3星（摄影大师）：", // FTA1/CNV1/GZH1
+  "Nadir komik hayaletler birkaç saniyeliğine çıkar. Vurma! 📷 düğmesine bas, fotoğrafını çek. Ekranın ortasına ne kadar yakınsa o kadar çok yıldız.": "稀有的搞笑幽灵会出现几秒钟。别开枪！按📷拍照。越靠近屏幕中央，星星越多。", // FTA1/CNV1/GZH1
+  "🫥 Saklan": "🫥 躲藏", // FTA1/CNV1/GZH1
+  "Saklan": "躲藏", // FTA1/CNV1/GZH1
+  "Çık": "出来", // FTA1/CNV1/GZH1
+  "Saklı": "已躲藏", // FTA1/CNV1/GZH1
+  "Saklandın!": "你躲起来了！", // FTA1/CNV1/GZH1
+  "Arkadaşlarına dokun, korkut. Bir nesnenin içine girip 🫥 ile saklanabilirsin. Kimseye söyleme!": "碰到朋友来吓他们。进入物体里按🫥就能躲起来。别告诉任何人！", // FTA1/CNV1/GZH1
+  "Yumurtan çatladı! Menüde 🥚 Canavarım'a bak.": "你的蛋孵化了！去菜单看看🥚我的小怪兽。", // FTA1/CNV1/GZH1
+  "Canavar yumurtası!": "怪兽蛋！", // FTA1/CNV1/GZH1
+  "Canavar yumurtası buldun! {n} bölüm sonra çatlayacak.": "你找到了怪兽蛋！{n}关后会孵化。", // FTA1/CNV1/GZH1
+  "Henüz yumurtan yok": "你还没有蛋", // FTA1/CNV1/GZH1
+  "Mağaralarda parıldayan bir canavar yumurtası ara! Üstünden geçince senin olur.": "在洞穴里寻找发光的怪兽蛋！走过去它就是你的了。", // FTA1/CNV1/GZH1
+  "Yumurta ısınıyor…": "蛋正在变暖…", // FTA1/CNV1/GZH1
+  "{n} bölüm daha oyna, çatlasın!": "再玩{n}关就会孵化！", // FTA1/CNV1/GZH1
+  "Yavru": "幼崽", // FTA1/CNV1/GZH1
+  "Genç": "少年", // FTA1/CNV1/GZH1
+  "Yetişkin": "成年", // FTA1/CNV1/GZH1
+  "genç": "少年", // FTA1/CNV1/GZH1
+  "yetişkin": "成年", // FTA1/CNV1/GZH1
+  "Tam büyüdü! Yine de besleyebilirsin; şekli en çok yediğine göre değişir.": "完全长大了！你还可以喂它；它的样子取决于吃得最多的食物。", // FTA1/CNV1/GZH1
+  "{n} yem sonra {a} olacak. En çok yediği yem şeklini belirler.": "再喂{n}次就会变成{a}。吃得最多的食物决定它的样子。", // FTA1/CNV1/GZH1
+  "Et": "肉", // FTA1/CNV1/GZH1
+  "Meyve": "水果", // FTA1/CNV1/GZH1
+  "Kristal": "水晶", // FTA1/CNV1/GZH1
+  "Yanımdan ayır": "不带它", // FTA1/CNV1/GZH1
+  "Canavarın seninle savaşıyor. (Petin yerine geçer.)": "你的怪兽和你并肩作战。（它会代替你的宠物。）", // FTA1/CNV1/GZH1
+  "Paran yetmiyor": "金币不够", // FTA1/CNV1/GZH1
+  "Büyüdü!": "长大了！", // FTA1/CNV1/GZH1
+  "Yavru Canavar": "幼崽怪兽", // FTA1/CNV1/GZH1
+  "Genç Ateş Canavarı": "少年火焰怪兽", // FTA1/CNV1/GZH1
+  "Genç Rüzgâr Canavarı": "少年疾风怪兽", // FTA1/CNV1/GZH1
+  "Genç Kristal Canavarı": "少年水晶怪兽", // FTA1/CNV1/GZH1
+  "Ateş Canavarı": "火焰怪兽", // FTA1/CNV1/GZH1
+  "Rüzgâr Canavarı": "疾风怪兽", // FTA1/CNV1/GZH1
+  "Kristal Canavarı": "水晶怪兽", // FTA1/CNV1/GZH1
+  "Minik ama cesur.": "小小的但很勇敢。", // FTA1/CNV1/GZH1
+  "Ateş topu atar.": "会扔火球。", // FTA1/CNV1/GZH1
+  "Rüzgâr gibi hızlı çarpar.": "像风一样快速攻击。", // FTA1/CNV1/GZH1
+  "Sana gelen mermileri kırar.": "击碎射向你的子弹。", // FTA1/CNV1/GZH1
+  "Güçlü ateş topları atar.": "会扔强力火球。", // FTA1/CNV1/GZH1
+  "Uçar, şimşek gibi çarpar.": "会飞，像闪电一样攻击。", // FTA1/CNV1/GZH1
+  "Mermi kalkanı, sağlam gövde.": "子弹护盾，身体结实。", // FTA1/CNV1/GZH1
 };

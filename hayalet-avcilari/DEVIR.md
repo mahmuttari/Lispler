@@ -31,6 +31,15 @@ Kullanıcı: "Oyunu baştan sona gözden geçir. Hataları bul ve düzelt." Büt
 - AÇIK: hostuDevret Firebase kuralınca reddediliyor; 15 sn'yi aşan kopmada sunucu değişip oda bölünebiliyor; bağlantısız "Odadan Ayrıl" takılıyor;
   konukta Ejder Nefesi yanığı yok; oyun içi markette kostüm/pet o oyuna yansımıyor; albüm metni "her zaman" ama BOSS_OLAS 0.5 (kullanıcı kararı);
   3B'de WebGL bağlam kaybı ve boss sayfası belleği; bulmaca hakları gün değişince yenilenmiyor.
+- **GZD2 (21 Ara sabah, web 3d537791 + Firebase kuralı koşu 50732764537, YAYINDA):** kullanıcı "Onaylıyorum, tamamını da yap". Kuruculuk devri
+  (kural: kurucu hostUid'i odadaki oyuncuya yazabilir, hostName buna uyar; `hostuDevret` yalnız oyun içinde, lobide devir yok), girilen sunucuya
+  bağlı kalma (`aday.girdi`: 12 deneme ≈ 2 dk, çevrimdışıyken hak harcanmaz; eskiden 7 sn'de başka sunucuya geçip oda bölünüyordu), `odadanCik`
+  yazımları en çok 2,5 sn bekler, konukta Ejder Nefesi yanığı (`konukYanikGuncelle`; hayalet döngüsü yalnız kurucuda çalışır), albüm yazısı
+  "Boss'tan kart çıkma şansı yüksek" (BOSS_OLAS 0.5 kaldı, kullanıcı kararı). "Oyun içi markette kostüm/pet yansımıyor" bulgusu geçersiz (gizli).
+  ARS2 araç sesleri 14 Ara'dan beri canlıda (kullanıcı 21 Ara: "olduğu gibi koy"; yapılacak iş yok). Canlı denetim: devir sonrası 2. bölüm, atışlar,
+  2.–5. geçişler ışınlanma 0. Not: 4× yavaşlatılmış konuk ölçümü bilgisayar yükünde (öbür oturumların sınamaları) aynı sürümde bile bozuluyor; sakin anda ölç.
+- **İstanbul VPS hâlâ eski sunucu kodunda.** MARFEN için anahtar üretildi (`~/.ssh/hayalet_oda_tr_marfen`); açık anahtarın TeknikOfis'ten sunucuya
+  eklenmesi bekleniyor (kullanıcıya komut verildi). Eklendikten sonra: paket (mt-paket/mt_paketle.py) → scp → `/opt/hayalet-sunucu` → `systemctl restart hayalet-oda`.
 - Yayın öncesi iki oyunculu ölçüm yolu: www'yi yerelde sun, canlı betikleri `ADRES=http://localhost:PORT/index.html` ile koş (gerçek Firebase + oda sunucusu).
 
 ## 19 Aralık 2026 (yerel, MARFEN) — çocuk istekleri: QR1, EMJ1, HAY2, GUL1, KOL1, GOR1, KUL1, AVS1 (YEREL COMMIT, YAYINDA DEĞİL)

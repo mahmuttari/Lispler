@@ -2310,7 +2310,7 @@ I18N.es = {
   "SERİ TAMAM!": "¡SERIE COMPLETA!",
   "BÜTÜN ALBÜM TAMAM!": "¡ÁLBUM COMPLETO!",
   "Kapatmak için dokun": "Toca para cerrar",
-  "Hayaletleri yakala, kartları topla! Boss her zaman kart bırakır. Seriyi tamamla, altını kap.": "¡Atrapa fantasmas y colecciona cartas! El jefe siempre suelta una carta. Completa la serie y llévate el oro.",
+  "Hayaletleri yakala, kartları topla! Boss'tan kart çıkma şansı yüksek. Seriyi tamamla, altını kap.": "¡Atrapa fantasmas y colecciona cartas! Los jefes tienen muchas probabilidades de soltar una carta. Completa la serie y llévate el oro.",
   "Aynı kart tekrar çıkarsa altına dönüşür.": "Una carta repetida se convierte en oro.",
   "Bütün albüm:": "Álbum completo:",
   "Hayalet Oyuncakları": "Juguetes Fantasma",
@@ -2521,4 +2521,59 @@ I18N.es = {
   "Bilemedin!": "¡Has fallado!",
   "Tahmin etmedin.": "No has adivinado.",
   "👻 Gizli Hayalet modu: KAPALI": "👻 Modo Fantasma Secreto: DESACTIVADO",
+  "📸 Fotoğraflar": "📸 Fotos", // FTA1/CNV1/GZH1
+  "Fotoğraflar": "Fotos", // FTA1/CNV1/GZH1
+  "🥚 Canavarım": "🥚 Mi monstruo", // FTA1/CNV1/GZH1
+  "Canavarım": "Mi monstruo", // FTA1/CNV1/GZH1
+  "Kaçtı! Fotoğrafını çek, vurma!": "¡Se escapó! ¡Hazle una foto, no dispares!", // FTA1/CNV1/GZH1
+  "Yeni fotoğraf!": "¡Foto nueva!", // FTA1/CNV1/GZH1
+  "ALBÜM TAMAM!": "¡ÁLBUM COMPLETO!", // FTA1/CNV1/GZH1
+  "24 komik hayaletin hepsinin fotoğrafını çektin!": "¡Fotografiaste a los 24 fantasmas graciosos!", // FTA1/CNV1/GZH1
+  "USTA FOTOĞRAFÇI!": "¡FOTÓGRAFO EXPERTO!", // FTA1/CNV1/GZH1
+  "Bütün fotoğraflar 3 yıldız!": "¡Todas las fotos tienen 3 estrellas!", // FTA1/CNV1/GZH1
+  "Harika!": "¡Genial!", // FTA1/CNV1/GZH1
+  "Albümü tamamla:": "Completa el álbum:", // FTA1/CNV1/GZH1
+  "Hepsi 3 yıldız (Usta Fotoğrafçı):": "Todo 3 estrellas (Fotógrafo experto):", // FTA1/CNV1/GZH1
+  "Nadir komik hayaletler birkaç saniyeliğine çıkar. Vurma! 📷 düğmesine bas, fotoğrafını çek. Ekranın ortasına ne kadar yakınsa o kadar çok yıldız.": "Fantasmas graciosos y raros aparecen unos segundos. ¡No dispares! Pulsa 📷 para hacer la foto. Cuanto más cerca del centro, más estrellas.", // FTA1/CNV1/GZH1
+  "🫥 Saklan": "🫥 Esconderse", // FTA1/CNV1/GZH1
+  "Saklan": "Esconderse", // FTA1/CNV1/GZH1
+  "Çık": "Salir", // FTA1/CNV1/GZH1
+  "Saklı": "Escondido", // FTA1/CNV1/GZH1
+  "Saklandın!": "¡Te escondiste!", // FTA1/CNV1/GZH1
+  "Arkadaşlarına dokun, korkut. Bir nesnenin içine girip 🫥 ile saklanabilirsin. Kimseye söyleme!": "Toca a tus amigos para asustarlos. Métete en un objeto y pulsa 🫥 para esconderte. ¡No se lo digas a nadie!", // FTA1/CNV1/GZH1
+  "Yumurtan çatladı! Menüde 🥚 Canavarım'a bak.": "¡Tu huevo eclosionó! Mira 🥚 Mi monstruo en el menú.", // FTA1/CNV1/GZH1
+  "Canavar yumurtası!": "¡Huevo de monstruo!", // FTA1/CNV1/GZH1
+  "Canavar yumurtası buldun! {n} bölüm sonra çatlayacak.": "¡Encontraste un huevo de monstruo! Eclosionará en {n} niveles.", // FTA1/CNV1/GZH1
+  "Henüz yumurtan yok": "Aún no tienes un huevo", // FTA1/CNV1/GZH1
+  "Mağaralarda parıldayan bir canavar yumurtası ara! Üstünden geçince senin olur.": "¡Busca un huevo de monstruo brillante en las cuevas! Pasa por encima y será tuyo.", // FTA1/CNV1/GZH1
+  "Yumurta ısınıyor…": "El huevo se está calentando…", // FTA1/CNV1/GZH1
+  "{n} bölüm daha oyna, çatlasın!": "¡Juega {n} niveles más para que eclosione!", // FTA1/CNV1/GZH1
+  "Yavru": "Bebé", // FTA1/CNV1/GZH1
+  "Genç": "Joven", // FTA1/CNV1/GZH1
+  "Yetişkin": "Adulto", // FTA1/CNV1/GZH1
+  "genç": "joven", // FTA1/CNV1/GZH1
+  "yetişkin": "adulto", // FTA1/CNV1/GZH1
+  "Tam büyüdü! Yine de besleyebilirsin; şekli en çok yediğine göre değişir.": "¡Ya creció del todo! Puedes seguir alimentándolo; su forma depende de lo que más come.", // FTA1/CNV1/GZH1
+  "{n} yem sonra {a} olacak. En çok yediği yem şeklini belirler.": "Con {n} comidas más será {a}. La comida que más come decide su forma.", // FTA1/CNV1/GZH1
+  "Et": "Carne", // FTA1/CNV1/GZH1
+  "Meyve": "Fruta", // FTA1/CNV1/GZH1
+  "Kristal": "Cristal", // FTA1/CNV1/GZH1
+  "Yanımdan ayır": "Dejarlo", // FTA1/CNV1/GZH1
+  "Canavarın seninle savaşıyor. (Petin yerine geçer.)": "Tu monstruo lucha contigo. (Reemplaza a tu mascota.)", // FTA1/CNV1/GZH1
+  "Paran yetmiyor": "No tienes suficientes monedas", // FTA1/CNV1/GZH1
+  "Büyüdü!": "¡Creció!", // FTA1/CNV1/GZH1
+  "Yavru Canavar": "Monstruo bebé", // FTA1/CNV1/GZH1
+  "Genç Ateş Canavarı": "Monstruo de fuego joven", // FTA1/CNV1/GZH1
+  "Genç Rüzgâr Canavarı": "Monstruo de viento joven", // FTA1/CNV1/GZH1
+  "Genç Kristal Canavarı": "Monstruo de cristal joven", // FTA1/CNV1/GZH1
+  "Ateş Canavarı": "Monstruo de fuego", // FTA1/CNV1/GZH1
+  "Rüzgâr Canavarı": "Monstruo de viento", // FTA1/CNV1/GZH1
+  "Kristal Canavarı": "Monstruo de cristal", // FTA1/CNV1/GZH1
+  "Minik ama cesur.": "Pequeño pero valiente.", // FTA1/CNV1/GZH1
+  "Ateş topu atar.": "Lanza bolas de fuego.", // FTA1/CNV1/GZH1
+  "Rüzgâr gibi hızlı çarpar.": "Golpea rápido como el viento.", // FTA1/CNV1/GZH1
+  "Sana gelen mermileri kırar.": "Rompe las balas que vienen hacia ti.", // FTA1/CNV1/GZH1
+  "Güçlü ateş topları atar.": "Lanza potentes bolas de fuego.", // FTA1/CNV1/GZH1
+  "Uçar, şimşek gibi çarpar.": "Vuela y golpea como un rayo.", // FTA1/CNV1/GZH1
+  "Mermi kalkanı, sağlam gövde.": "Escudo antibalas, cuerpo robusto.", // FTA1/CNV1/GZH1
 };

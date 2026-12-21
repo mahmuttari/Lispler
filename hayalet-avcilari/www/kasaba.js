@@ -29,7 +29,7 @@ const KASABA_YAPILAR = [
 const KASABA_SUSLER = [
   [15, -3, 24, 9, "ks-lamba"], [15, 94, 49, 9, "ks-lamba ks-g2"], [15, -3, 74, 9, "ks-lamba ks-g3"],
   [18, 92, 92, 10, "ks-kabak"], [18, -2, 50, 8, "ks-kabak ks-g2"],
-  [16, 79, 72, 19, "ks-agac"], [17, 2, 88, 10, "ks-tabela"],
+  [16, -1, 74, 13, "ks-agac"], [16, 88, 72, 13, "ks-agac ks-g2"], [17, 7, 90, 8, "ks-tabela"],
 ];
 const KASABA_ATESBOCEGI = 7; // sabit yollar (kasaba.css: .ks-ab1 … .ks-ab7)
 

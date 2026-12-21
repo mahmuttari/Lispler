@@ -1,5 +1,21 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 21 Aralık 2026 (yerel, MARFEN) — GZD1: baştan sona gözden geçirme (YAYINDA: web e522fbf8, Cloudflare Worker aa923ce8)
+
+Kullanıcı: "Oyunu baştan sona gözden geçir. Hataları bul ve düzelt." Bütün kod okundu, 40'a yakın düzeltme 9 commit (88c958d8…e522fbf8, yorumlarda GZD1).
+- Çevrimiçi: sunucu yürüyüş ızgarası yükleme perdesi ARDINDA kurulur (`bolum-yukle.js` bykIzgaraHazir/bykIzgaraSurdur, en çok 20 sn). Ölçüm (iki oyuncu,
+  gerçek sunucu, konuk 4× yavaş işlemci, 2.–5. bölüm): eski sürümde geçiş başına 1 ışınlanma + konukta 2–4 sn ızgarasız süre; yenide 0. Canlıda da 0.
+- Sunucu: oda süresi 30 dk → 6 saat (node-sunucu odaSureSn, worker ODA_EN_UZUN_MS; süre kuruluştan sayılıyordu), mesaj/zamanlayıcı try/catch,
+  mermi kotası 40/sn → 120/sn (çoklu namluda reddedilen mermi vurmuş görünüp hasar vermiyordu). **Worker yayında; İSTANBUL VPS (oda-tr) VE MT ESKİ KODDA:**
+  VPS anahtarı yalnız TeknikOfis'te (`~/.ssh/hayalet_oda_tr`), oradan güncellenmeli. Protokol değişmedi, eski sunucuyla uyumlu.
+- Diğerleri: gzhCiz ad çakışması (çalıda gizli hayalet gözleri), gzhKapat, konukta bulmaca şansı, bulmaca ödülü sayaçları, mağara perdesi kilidi,
+  uyuyan mağara hayaleti ateşi, çift oda kurma koruması, odaKapandi temizliği, iOS ses `interrupted`, 5 dilde 24 GZH anahtarı, TYG1 1 px, srv6 1e (HEAD sayılmaz).
+- Sınama: taban sürümde de düşenler (GZD1 ile ilgisiz, bakılmalı): bas2, gec1, mrk1, snd3 (12–14); alti ve cevrimici bu makinede fps eşiğinden.
+- AÇIK: hostuDevret Firebase kuralınca reddediliyor; 15 sn'yi aşan kopmada sunucu değişip oda bölünebiliyor; bağlantısız "Odadan Ayrıl" takılıyor;
+  konukta Ejder Nefesi yanığı yok; oyun içi markette kostüm/pet o oyuna yansımıyor; albüm metni "her zaman" ama BOSS_OLAS 0.5 (kullanıcı kararı);
+  3B'de WebGL bağlam kaybı ve boss sayfası belleği; bulmaca hakları gün değişince yenilenmiyor.
+- Yayın öncesi iki oyunculu ölçüm yolu: www'yi yerelde sun, canlı betikleri `ADRES=http://localhost:PORT/index.html` ile koş (gerçek Firebase + oda sunucusu).
+
 ## 19 Aralık 2026 (yerel, MARFEN) — çocuk istekleri: QR1, EMJ1, HAY2, GUL1, KOL1, GOR1, KUL1, AVS1 (YEREL COMMIT, YAYINDA DEĞİL)
 
 Kullanıcının 19 Ara mesajındaki 8 istek yapıldı; hepsi `ccr-e316a7ca-5sw0ow` dalında yerel commit, push EDİLMEDİ (onay bekliyor).
@@ -2198,3 +2214,15 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - Keşif sisi: hücre başına 1 px'lik sis tuvali büyütülerek çizilir. Görülmemiş hücre kapkara, KESIF (4,5 hücre) içi görülmüş olur, fener ISIK_HUCRE–ISIK_SON arası yumuşak, görülmüş ama uzak yer GORULMUS (0,66) loşluğunda.
 - Sınama mgr1 32/32.
 - MGR3b (20 Ara): kullanıcı "donatı yerleşiminde bütünlük olsun, rastgele olmasın" → `magaraSuslar` ve `magaraKayalar` artık zarsız: oda rolleri (giriş / yuva / hazine / bekçi) ve odanın dikey eksenine ayna çiftleri; bir yanı koridor ağzına düşen çift hiç konmaz. Koridor sarkıtları sabit ritimde (L≥10: 3 hücre, öncesi 4). Sınamada simetri maddesi ve tüm harita görüntüsü (5-harita.png). mgr1 33/33.
+
+## MGR4 (20 Ara 2026): engebeli mağara zemini
+- Kullanıcı: "Zemin çok sade olmuş… ChatGPT ile güzel bir şey oluştur, engebeli olsun."
+- ChatGPT (Codex) MG24–MG28: tür başına boyalı kabartmalı, engebeli döşenebilir zemin (kristal levha+kristal kırıkları, buz plakaları+kar, lav bazaltı+parlayan çatlaklar, maden toprağı+moloz/tahta, orman yosunu+kökler). Ham: gorsel/hammagara/MG24–28.png.
+- Kesim: `python araclar/magara_kes.py --zemin` → www/gorsel/mag-zemin-<tur>.webp (512, eskilerinin yerine). Kod değişmedi.
+
+## MGR5 (20 Ara 2026): mağarada yürüyen böcekler ve mağara hayvanları
+- Kullanıcı: "Böcekler yürüsün. Çeşit çeşit. En az 20 çeşit… ayak altına denk gelirse ezilsinler." + "hayvanlar animasyonlu, sesleri ElevenLabs" + "Sen hiçbir şekilde görsel oluşturma, bütün görselleri ChatGPT (yüksek efor)".
+- Görseller ChatGPT: MG29–MG32 24 canlı (tepeden, yukarı bakar), MG33 6 ezilme lekesi, MG34–MG41 her canlıya 2 yürüme karesi (A/B). Kesim: `magara_kes.py --canli` ve `--kare` (iki kare aynı kutuda). Kodla çizim yok (gölge de yok); kod yalnız döndürür, kareyi değiştirir, solar.
+- Kod (www/magara.js): MAGARA_CANLI [boy, hız, çeviklik, leke]; 1–18 her mağarada, 19–24 türe özgü (kristal 19+23, buz 20+23, lav 21, maden 22+23, orman 24+23). MAGARA.CANLI(L)=min(34, 22+L/3). Dolaşır, durur, duvara çarpınca döner; avcı yürüyerek yaklaşınca kaçar; üstüne basılınca bir kez zar: zar ≥ çeviklik ise ezilir (leke 14 sn), değilse sıçrayıp kaçar. Belirlenimli (magaraRastgele).
+- Ses ElevenLabs (`araclar/sfx_canli.py` mag-*: ezil 1–3, bocek-kac 1–2, cirlak, kurbaga 1–2, sumuk, yarasa; fare/sıçan var olan fare-cik-1..10). game.js CANLI_SESLERI'ne eklendi.
+- test/mgr1: 36 madde (çeşit ≥20, yürünür zeminde kalma, ezilme + leke).

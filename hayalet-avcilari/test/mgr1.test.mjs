@@ -246,6 +246,29 @@ try {
   ok('erken çıkılabilir, mağara temiz sayılmaz ve yeniden girilir', erken.icerde && erken.cikti && !erken.temiz && erken.yeniden, JSON.stringify(erken));
   ok('yeni oyun mağaradan dış dünyada başlar', erken.yeniOyunDisarida, JSON.stringify(erken));
 
+  // 8b) MGR5: yürüyen böcekler ve mağara hayvanları; ayak altında ezilir
+  const can = await p.evaluate(() => {
+    __bas(6); __adim(0.05); const a = MAGARA_TEST.durum().agiz;
+    __git(a.nokta.x, a.nokta.y); __adim(2);
+    const ic = MAGARA_TEST.durum().ic, Y = ic.Y;
+    const birlesim = new Set(); for (const t of ['kristal', 'buz', 'lav', 'maden', 'orman']) MAGARA_TEST.canliHavuz(t).forEach((n) => birlesim.add(n));
+    const adet = ic.canlilar.length, cesit = new Set(ic.canlilar.map((c) => c.tip)).size, ilk = ic.canlilar.map((c) => [c.x, c.y]);
+    __git(ic.tunel.x, ic.tunel.y - 30); __adim(4);
+    const yurur = (x, y) => { const ix = Math.floor(x / Y.C), iy = Math.floor(y / Y.C); return Y.hucre[iy * Y.nx + ix] === 1; };
+    const icerde = ic.canlilar.every((c) => yurur(c.x, c.y));
+    const kipirdadi = ic.canlilar.filter((c, i) => ilk[i] && Math.hypot(c.x - ilk[i][0], c.y - ilk[i][1]) > 20).length;
+    let ezilen = 0;
+    for (const c of ic.canlilar.filter((c) => c.cevik <= 0.15).slice(0, 4)) {
+      const once = ic.canlilar.length;
+      for (let k = 0; k < 40 && ic.canlilar.includes(c); k++) { __git(c.x - 40 + k * 2, c.y); __adim(1 / 60); }
+      if (ic.canlilar.length < once) ezilen++;
+    }
+    return { adet, cesit, birlesim: birlesim.size, icerde, kipirdadi, ezilen, leke: ic.ezikler.length };
+  });
+  ok('mağarada en az 22 canlı, en az 20 çeşit; tüm mağaralarda 24 çeşit', can.adet >= 22 && can.cesit >= 20 && can.birlesim >= 24, JSON.stringify(can));
+  ok('canlılar yürür ve hep yürünür zeminde kalır', can.icerde && can.kipirdadi >= can.adet / 3, JSON.stringify(can));
+  ok('üstüne basılan yavaş canlı ezilir, leke kalır', can.ezilen >= 1 && can.leke >= can.ezilen, JSON.stringify(can));
+
   // 9) Çevrimiçinde hiçbir şey yok
   const cev = await p.evaluate(() => {
     __bas(3); online.mode = 'host'; const once = MAGARA_TEST.durum();

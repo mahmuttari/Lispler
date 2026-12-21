@@ -184,7 +184,9 @@
       p.speed += (y.speed - eskiStat.speed) * 60;
       p.damage += y.damage - eskiStat.damage;
       p.fireDelay += y.fireDelay - eskiStat.fireDelay;
-      p.range += y.range - eskiStat.range;
+      const mf = y.range - eskiStat.range; // GZD1: araçtayken menzil araçta saklıdır (inince geri yazılır); fark oraya eklenir
+      if (game._aracIci && typeof aracTank !== "undefined" && aracTank && typeof aracTank._range === "number") aracTank._range += mf;
+      else p.range += mf;
     }
     eskiStat = null;
     if (typeof refreshWeaponBar === "function") { try { refreshWeaponBar(); } catch (_) {} }

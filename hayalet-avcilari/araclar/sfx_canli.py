@@ -54,6 +54,17 @@ S = {
  'fare-kac-8':  (0.5, 'one mouse bolting away, super fast pitter patter and a tiny squeak'),
  'fare-kac-9':  (1.0, 'a mouse scrabbling and scurrying away with a rising squeak'),
  'fare-kac-10': (1.2, 'a family of mice scurrying off, overlapping patter and chirpy squeaks'),
+ # MGR5 mağara canlıları (www/magara.js): ezilme, kaçış, cırcır, kurbağa, sümüklü/salyangoz
+ 'mag-ezil-1':     (0.6, 'a cartoon bug getting squished under a shoe, short wet squish pop, funny not gross'),
+ 'mag-ezil-2':     (0.6, 'a tiny comic splat, squelchy little squash with a cute squeak'),
+ 'mag-ezil-3':     (0.6, 'a small crunchy beetle squash, quick crackle and soft splat, cartoon'),
+ 'mag-bocek-kac-1': (0.8, 'tiny insect legs scurrying fast over stone, quick clicky skitter'),
+ 'mag-bocek-kac-2': (0.8, 'a little beetle scuttling away on cave rock, rapid tiny tapping'),
+ 'mag-cirlak':     (1.0, 'a single cave cricket chirping a few times in an echoey cave'),
+ 'mag-kurbaga-1':  (0.8, 'a little cartoon toad croak, one short ribbit'),
+ 'mag-kurbaga-2':  (0.8, 'a small toad double croak, cute'),
+ 'mag-sumuk':      (0.8, 'a slow slimy slug or snail squelch, soft gooey slurp, cute'),
+ 'mag-yarasa':     (1.0, 'a tiny bat squeaking and fluttering its wings in a cave'),
  # çevre (yakındayken alçak sesle döngü)
  'selale':      (4.0, 'small waterfall gentle rushing water, seamless loop'),
  'lav':         (3.0, 'lava bubbling softly, thick blub blub pops, seamless loop'),

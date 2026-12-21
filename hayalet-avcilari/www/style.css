@@ -3988,7 +3988,7 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 /* TYG1 (20 Ara 2026, kullanıcı: "Tablette yatay görünümde sıkıntı var webde"): yatay tablet ve geniş ekranda menü dar tek
    sütundu; sahne düğmelerin arkasında eziliyor, avcı adı OYNA'nın üstüne biniyordu. Yatay telefondaki gibi iki sütun:
    solda büyük sahne, sağda düğmeler. Düğme sütunu dikeyde ortalanır, sığmazsa kendi içinde kayar. */
-@media (orientation: landscape) and (min-height: 541px) and (min-width: 760px) {
+@media (orientation: landscape) and (min-height: 540.01px) and (min-width: 760px) {
   #screen-menu { --m-ara: clamp(8px, 1.4vh, 14px); --m-bh: clamp(46px, 6.4vh, 58px); --m-oyna: clamp(54px, 8.2vh, 72px); --m-tur: clamp(48px, 7vh, 62px); --m-alt: clamp(48px, 6.6vh, 58px); }
   #screen-menu .menu-content.ana-menu {
     display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 56px); align-items: stretch;

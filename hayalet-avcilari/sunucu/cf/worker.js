@@ -10,7 +10,7 @@ import OdaModulu from '../oda.js';                 // CJS: varsayılan içe akta
 import Protokol from '../../www/cekirdek/protokol.js';
 const { Oda } = OdaModulu;
 
-const ODA_EN_UZUN_MS = 30 * 60 * 1000;
+const ODA_EN_UZUN_MS = 6 * 60 * 60 * 1000; // GZD1: 30 dk idi; süre odanın kuruluşundan sayıldığı için uzun oyun (Dünya Turu) ortasında herkes atılıyordu
 const BOSTA_ATMA_MS = 60 * 1000;     // ek sigorta; oda.js sessiz oyuncuyu zaten 10 sn'de çıkarır (cikinca → bağlantı kapanır)
 const KATIL_BEKLE_MS = 10 * 1000;
 // Yerel denemede kısaltılabilir: wrangler dev --var BOSTA_ATMA_SN:5 --var ODA_EN_UZUN_SN:20 (yayında değişken yok → varsayılanlar)

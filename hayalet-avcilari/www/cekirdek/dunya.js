@@ -367,7 +367,7 @@
 
   function oyuncuEkle(d) {
     var s = d.s;
-    var o = { id: kimlikAl(d), x: 0, y: 0, r: s.oyuncuYaricap, hp: s.oyuncuHp, olu: false, dokunulmaz: 0, atesBekleme: 0, canlanma: 0, aci: 0, atesTick: -99, hiz: 0, seyirci: false, suBagisik: false, gorunmez: false, hasarsiz: false, mermiHak: 48, gorusW: s.gorusW, gorusH: s.gorusH, maxHp: s.oyuncuHp, canBildi: false, yikik: false, olumSayac: 0, kenit: false, cek: null }; // SRV10 // SRV16
+    var o = { id: kimlikAl(d), x: 0, y: 0, r: s.oyuncuYaricap, hp: s.oyuncuHp, olu: false, dokunulmaz: 0, atesBekleme: 0, canlanma: 0, aci: 0, atesTick: -99, hiz: 0, seyirci: false, suBagisik: false, gorunmez: false, hasarsiz: false, mermiHak: 120, gorusW: s.gorusW, gorusH: s.gorusH, maxHp: s.oyuncuHp, canBildi: false, yikik: false, olumSayac: 0, kenit: false, cek: null }; // SRV10 // SRV16
     oyuncuYeri(d, o);
     d.oyuncular.push(o);
     return o.id;
@@ -1029,8 +1029,8 @@
     var i, j, p, g;
     for (i = 0; i < ps.length; i++) {
       p = ps[i];
-      var mh = (p.mermiHak || 0) + 40 * dt;
-      if (mh > 48) mh = 48;
+      var mh = (p.mermiHak || 0) + 120 * dt; // GZD1: 40/sn ve 48 tavan çoklu namlu + çok yönlü güçte (atış başına 15-24 mermi) tükeniyor, reddedilen mermi vurmuş görünüp hasar vermiyordu
+      if (mh > 120) mh = 120;
       p.mermiHak = mh;
       olumAdim(d, p, dt); // SRV16
     }

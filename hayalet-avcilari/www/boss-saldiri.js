@@ -547,7 +547,7 @@ function bsDaire(ctx, s, renk, az) {
   ctx.strokeStyle = renk; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.arc(0, 0, s.b, 0, Math.PI * 2); ctx.stroke();
   ctx.globalAlpha = 0.85 * sonUst; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(0, 0, s.b - 3, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, Math.max(0, s.b - 3), 0, Math.PI * 2); ctx.stroke(); // GZD1: eksik yarıçapta istisna atmasın
   ctx.restore();
 }
 function bsOk(ctx, x, y, a, boy) { // gidiş yönünü gösteren üçgen uç

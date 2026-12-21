@@ -1,5 +1,21 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 21 Aralık 2026 (yerel, MARFEN) — GZD1: baştan sona gözden geçirme (YAYINDA: web e522fbf8, Cloudflare Worker aa923ce8)
+
+Kullanıcı: "Oyunu baştan sona gözden geçir. Hataları bul ve düzelt." Bütün kod okundu, 40'a yakın düzeltme 9 commit (88c958d8…e522fbf8, yorumlarda GZD1).
+- Çevrimiçi: sunucu yürüyüş ızgarası yükleme perdesi ARDINDA kurulur (`bolum-yukle.js` bykIzgaraHazir/bykIzgaraSurdur, en çok 20 sn). Ölçüm (iki oyuncu,
+  gerçek sunucu, konuk 4× yavaş işlemci, 2.–5. bölüm): eski sürümde geçiş başına 1 ışınlanma + konukta 2–4 sn ızgarasız süre; yenide 0. Canlıda da 0.
+- Sunucu: oda süresi 30 dk → 6 saat (node-sunucu odaSureSn, worker ODA_EN_UZUN_MS; süre kuruluştan sayılıyordu), mesaj/zamanlayıcı try/catch,
+  mermi kotası 40/sn → 120/sn (çoklu namluda reddedilen mermi vurmuş görünüp hasar vermiyordu). **Worker yayında; İSTANBUL VPS (oda-tr) VE MT ESKİ KODDA:**
+  VPS anahtarı yalnız TeknikOfis'te (`~/.ssh/hayalet_oda_tr`), oradan güncellenmeli. Protokol değişmedi, eski sunucuyla uyumlu.
+- Diğerleri: gzhCiz ad çakışması (çalıda gizli hayalet gözleri), gzhKapat, konukta bulmaca şansı, bulmaca ödülü sayaçları, mağara perdesi kilidi,
+  uyuyan mağara hayaleti ateşi, çift oda kurma koruması, odaKapandi temizliği, iOS ses `interrupted`, 5 dilde 24 GZH anahtarı, TYG1 1 px, srv6 1e (HEAD sayılmaz).
+- Sınama: taban sürümde de düşenler (GZD1 ile ilgisiz, bakılmalı): bas2, gec1, mrk1, snd3 (12–14); alti ve cevrimici bu makinede fps eşiğinden.
+- AÇIK: hostuDevret Firebase kuralınca reddediliyor; 15 sn'yi aşan kopmada sunucu değişip oda bölünebiliyor; bağlantısız "Odadan Ayrıl" takılıyor;
+  konukta Ejder Nefesi yanığı yok; oyun içi markette kostüm/pet o oyuna yansımıyor; albüm metni "her zaman" ama BOSS_OLAS 0.5 (kullanıcı kararı);
+  3B'de WebGL bağlam kaybı ve boss sayfası belleği; bulmaca hakları gün değişince yenilenmiyor.
+- Yayın öncesi iki oyunculu ölçüm yolu: www'yi yerelde sun, canlı betikleri `ADRES=http://localhost:PORT/index.html` ile koş (gerçek Firebase + oda sunucusu).
+
 ## 19 Aralık 2026 (yerel, MARFEN) — çocuk istekleri: QR1, EMJ1, HAY2, GUL1, KOL1, GOR1, KUL1, AVS1 (YEREL COMMIT, YAYINDA DEĞİL)
 
 Kullanıcının 19 Ara mesajındaki 8 istek yapıldı; hepsi `ccr-e316a7ca-5sw0ow` dalında yerel commit, push EDİLMEDİ (onay bekliyor).

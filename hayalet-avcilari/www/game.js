@@ -12837,6 +12837,7 @@ function init() {
   menuSimgeleriniUygula(); // dilUygula sonrası: resmi olan menü simgeleri emojinin yerine geçer
   odulSandigiKur(); // oyun sonu ödül sandığı (bir kez)
   menuDekoruKur(); // ana menü süsü (emblem, kaide, dekoratif katmanlar)
+  if (typeof kasabaKur === "function") kasabaKur(); // KSB1: menü düğmeleri kasaba yapılarına dönüşür
   ekranGorselleriKur(); // dükkân/karakter/hesap ve çevrimiçi ekranlarının arka planı, joystick resimleri
   // Hoşgeldin ekranında ismi varsa göster
   if (save.playerName) {

@@ -32,7 +32,7 @@ function olc() {
   const dugmeler = [
     ...topla('#screen-menu .btn-tur'), ...topla('#screen-menu .btn-play'), ...topla('#screen-menu .menu-buttons > .btn'), ...topla('#screen-menu .menu-satir > .btn'),
     ...topla('#screen-menu .menu-footer-row .btn'), ...topla('#screen-menu .player-bar .btn-tiny'),
-  ];
+  ].filter((d, i, liste) => liste.findIndex((e) => e.x === d.x && e.y === d.y && e.w === d.w && e.h === d.h) === i); // KSB1: kasabada Dünya Turu/OYNA da .menu-buttons içinde
   const yazilar = [
     ...topla('#screen-menu .resource'), ...topla('#screen-menu .player-tag'),
     ...topla('#screen-menu .character-name'), ...topla('#screen-menu .character-stats'),

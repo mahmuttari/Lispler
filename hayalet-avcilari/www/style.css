@@ -4231,3 +4231,60 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 @keyframes cnvOyna { 0%, 100% { transform: translateY(0) rotate(-4deg) scale(1, 1); } 20% { transform: translateY(0) rotate(-4deg) scale(1.06, 0.94); } 45% { transform: translateY(-18px) rotate(3deg) scale(0.96, 1.05); } 70% { transform: translateY(0) rotate(5deg) scale(1.05, 0.95); } 85% { transform: translateY(-6px) rotate(0) scale(1, 1); } }
 @keyframes cnvGolge { 0%, 20%, 70%, 100% { transform: scale(1); opacity: 0.35; } 45% { transform: scale(0.7); opacity: 0.2; } }
 .cnv-sahne { isolation: isolate; }
+
+/* KOY1 (21 Aralık 2026): 🏡 Köyüm ekranı — her şey hareketli (yapılar nefes alır, duman tüter, köylüler dolaşır) */
+.koy-kutu { max-width: 760px; width: 96vw; }
+.koy-sahne { position: relative; width: 100%; aspect-ratio: 16 / 8; border-radius: 16px; background-size: cover; background-position: center; overflow: hidden; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18), 0 6px 18px rgba(0, 0, 0, 0.35); animation: koyGunes 9s ease-in-out infinite; }
+.koy-arsa { position: absolute; width: 20%; aspect-ratio: 1; transform: translate(-50%, -100%); background: none; border: 0; padding: 0; cursor: pointer; z-index: 2; -webkit-tap-highlight-color: transparent; }
+.koy-arsa.dolu { z-index: 3; }
+.koy-arsa.secili::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -4%; height: 16%; border-radius: 50%; border: 3px solid #ffd84a; box-shadow: 0 0 12px #ffd84a; animation: koySecHalka 1.4s ease-in-out infinite; }
+.koy-yapi { position: absolute; inset: 0; background: center bottom / contain no-repeat; transform-origin: 50% 100%; animation: koyNefes 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35)); }
+.koy-yapi.y-degirmen { animation: koySallan 2.4s ease-in-out infinite; }
+.koy-yapi.y-cesme, .koy-yapi.y-kuyu { animation: koyNefes 2s ease-in-out infinite; }
+.koy-yapi.s3 { filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 6px rgba(255, 216, 74, 0.55)); }
+.koy-arsa.yeni .koy-yapi { animation: koyKurul 0.9s cubic-bezier(.3, 1.6, .5, 1) both, koyNefes 3.2s 0.9s ease-in-out infinite; }
+.koy-bos { position: absolute; left: 22%; right: 22%; bottom: 6%; height: 46%; border: 3px dashed rgba(255, 255, 255, 0.75); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-size: 26px; font-weight: 900; line-height: 1; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.5); background: rgba(40, 90, 30, 0.25); animation: koyBosNabiz 1.8s ease-in-out infinite; }
+.koy-bos small { font-size: 18px; margin-top: 2px; }
+.koy-duman { position: absolute; left: 58%; top: 2%; width: 18%; height: 30%; pointer-events: none; }
+.koy-duman i { position: absolute; left: 30%; bottom: 0; width: 40%; aspect-ratio: 1; border-radius: 50%; background: rgba(235, 235, 235, 0.75); animation: koyDuman 3s linear infinite; }
+.koy-duman i:nth-child(2) { animation-delay: 1s; }
+.koy-duman i:nth-child(3) { animation-delay: 2s; }
+.koy-koylu { position: absolute; width: 9%; aspect-ratio: 1; top: 56%; z-index: 4; pointer-events: none; animation: koyYuru 22s linear infinite; }
+.koy-koylu-1 { top: 64%; animation-duration: 28s; animation-delay: -9s; }
+.koy-koylu-2 { top: 50%; animation-duration: 19s; animation-delay: -14s; }
+.koy-koylu-resim { width: 100%; height: 100%; background: center bottom / contain no-repeat; transform-origin: 50% 100%; animation: koyAdim 0.5s ease-in-out infinite alternate; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.koy-sevinc { position: absolute; width: 42%; aspect-ratio: 1; left: -18%; bottom: -6%; background: center bottom / contain no-repeat; animation: koySevinc 0.45s ease-in-out 6 alternate, koySevincGit 3.4s ease-in forwards; z-index: 5; }
+.koy-sevinc.iki { left: auto; right: -18%; animation-delay: 0.2s, 0s; }
+.koy-panel { display: flex; gap: 12px; align-items: center; margin: 10px 0 6px; padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); text-align: left; }
+.koy-panel-resim { flex: 0 0 84px; height: 84px; background: center bottom / contain no-repeat; animation: koyNefes 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.koy-panel-yazi { flex: 1; min-width: 0; }
+.koy-panel-ad { margin: 0 0 2px; font-weight: 900; font-size: 17px; color: #fff; }
+.koy-seviye { font-size: 13px; margin-left: 4px; }
+.koy-panel-etki, .koy-sonraki { margin: 0 0 6px; color: #e9d5ff; font-size: 14px; }
+.koy-sonraki { color: #b7f5b0; font-size: 13px; }
+.koy-tam { margin: 0; color: #ffd84a; font-weight: 800; }
+.koy-kur.yetmez { opacity: 0.55; }
+.koy-topla { animation: koyToplaParla 1.3s ease-in-out infinite; }
+.koy-ucan { position: fixed; z-index: 99999; transform: translate(-50%, 0); font-weight: 900; font-size: 22px; color: #ffd84a; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); pointer-events: none; animation: koyUcan 2s ease-out both; }
+#menu-koy.koy-hazir { animation: koyToplaParla 1.3s ease-in-out infinite; }
+@keyframes koyNefes { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, 0.975); } }
+@keyframes koySallan { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg) scale(1.02, 0.98); } }
+@keyframes koyKurul { 0% { transform: scale(0.1, 0.1) translateY(-30%); opacity: 0; } 60% { transform: scale(1.15, 0.9); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes koyBosNabiz { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes koySecHalka { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.12); opacity: 0.5; } }
+@keyframes koyDuman { 0% { transform: translate(0, 0) scale(0.4); opacity: 0; } 15% { opacity: 0.8; } 100% { transform: translate(40%, -260%) scale(1.6); opacity: 0; } }
+@keyframes koyYuru { 0% { left: -10%; transform: scaleX(1); } 49% { left: 100%; transform: scaleX(1); } 50% { left: 100%; transform: scaleX(-1); } 99% { left: -10%; transform: scaleX(-1); } 100% { left: -10%; transform: scaleX(1); } }
+@keyframes koyAdim { 0% { transform: translateY(0) rotate(-4deg); } 100% { transform: translateY(-8%) rotate(4deg); } }
+@keyframes koySevinc { 0% { transform: translateY(0); } 100% { transform: translateY(-22%) scale(1.05); } }
+@keyframes koySevincGit { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes koyToplaParla { 0%, 100% { box-shadow: 0 0 0 rgba(255, 216, 74, 0); transform: scale(1); } 50% { box-shadow: 0 0 18px rgba(255, 216, 74, 0.9); transform: scale(1.04); } }
+@keyframes koyUcan { 0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; } 15% { transform: translate(-50%, -20px) scale(1.15); opacity: 1; } 100% { transform: translate(-50%, -140px) scale(1); opacity: 0; } }
+@keyframes koyGunes { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.07) saturate(1.08); } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .koy-kutu { max-width: 900px; max-height: 96vh; overflow-y: auto; display: grid; grid-template-columns: 1.55fr 1fr; grid-template-rows: auto auto auto 1fr; column-gap: 12px; align-items: start; }
+  .koy-kutu > .kol-album-ust { grid-column: 1 / 3; }
+  .koy-kutu > .koy-sahne { grid-column: 1; grid-row: 2 / 5; aspect-ratio: 16 / 10; }
+  .koy-kutu > :not(.kol-album-ust):not(.koy-sahne) { grid-column: 2; }
+  .koy-panel { margin-top: 0; flex-direction: column; text-align: center; }
+  .koy-panel-resim { flex-basis: 64px; height: 64px; width: 64px; }
+}

@@ -1,0 +1,245 @@
+/* Hayalet Avcıları — 🏡 Köy kurma (KOY1, 21 Aralık 2026)
+ *
+ * Kullanıcının onayladığı tasarım (21 Ara): menüde "🏡 Köyüm" ekranı. Hayaletlerden kurtarılan çayıra parayla 8 yapı
+ * kurulur (ev, fırın, kuyu, değirmen, demirci, bahçe, çeşme, gözetleme kulesi); her biri 3 seviyeye çıkar ve her
+ * seviyede görünüşü değişir. Yapılar oyuna yardım eder; günde bir "Topla" ile birikmiş ödül alınır. Köy hareketlidir:
+ * köylüler dolaşır, yapılar nefes alır, bacalardan duman çıkar, yeni yapıya köylüler sevinir.
+ *
+ * Görseller ChatGPT'nin (gorsel/CHATGPT-ISTEMI-KOY.md → araclar/koy_kes.py): k01..k24 = yapı i (0..7) seviye l (1..3)
+ * → i*3+l; k25..k30 köylüler (kız dur/yürü, dede dur/yürü, çocuk sevinç/yürü); koy-cayir.webp çayır. Sesler ElevenLabs.
+ *
+ * Kayıt: save.koy = { y: { ev: 0..3, ... }, son: "YYYY-MM-DD" (son Topla günü) }.
+ * Güçler: demirci hasar, çeşme hız, kule menzil (computeStats sarmalı); değirmen bölüm parası, fırın can
+ * (nextLevelAdim sarmalı); ev/kuyu/bahçe günlük Topla ödülü.
+ */
+"use strict";
+
+const KOY_YAPILAR = [
+  { k: "ev", ad: "Ev", simge: "🏠", fiyat: [1500, 5000, 14000], etki: "Her gün para biriktirir: {d} 💰", d: [300, 800, 2000] },
+  { k: "firin", ad: "Fırın", simge: "🍞", fiyat: [2000, 6000, 16000], etki: "Taze ekmek: her {d}. bölümde 1 ❤️ dolar", d: [3, 2, 1] },
+  { k: "kuyu", ad: "Kuyu", simge: "🪣", fiyat: [2500, 7000, 18000], etki: "Her gün elmas biriktirir: {d} 💎", d: [5, 12, 25] },
+  { k: "degirmen", ad: "Değirmen", simge: "🌾", fiyat: [3000, 8000, 20000], etki: "Her bölüm sonu +{d} 💰", d: [40, 90, 160] },
+  { k: "demirci", ad: "Demirci", simge: "⚒️", fiyat: [3500, 9000, 22000], etki: "Hasarın +%{d}", d: [5, 10, 15] },
+  { k: "bahce", ad: "Bahçe", simge: "🥕", fiyat: [2000, 6000, 15000], etki: "Her gün canavarına {d} bedava meyve (canavar yoksa para)", d: [1, 2, 3] },
+  { k: "cesme", ad: "Çeşme", simge: "⛲", fiyat: [3000, 8000, 20000], etki: "Koşma hızın +%{d}", d: [4, 8, 12] },
+  { k: "kule", ad: "Gözetleme Kulesi", simge: "🗼", fiyat: [4000, 10000, 24000], etki: "Hayaletleri daha uzaktan görüp vurursun: menzil +%{d}", d: [6, 12, 18] },
+];
+const KOY_YER = [ // çayırdaki arsalar (% konum, sahnenin solundan/üstünden; yapının alt ortası)
+  [16, 44], [39, 38], [62, 40], [85, 46], [12, 88], [36, 84], [62, 88], [87, 86],
+];
+const KOY_KOYLU = [{ dur: 25, yuru: 26 }, { dur: 27, yuru: 28 }, { dur: 29, yuru: 30 }];
+
+const koy = { resim: {}, ses: {}, secili: 0, koyluZaman: null };
+
+function koyYol(no) { return no === 0 ? "gorsel/koy/koy-cayir.webp" : "gorsel/koy/k" + String(no).padStart(2, "0") + ".webp"; }
+setTimeout(() => { for (let i = 0; i <= 30; i++) { const im = new Image(); im.decoding = "async"; im.src = koyYol(i); koy.resim[i] = im; } }, 0);
+
+function koyKayit() {
+  if (typeof save !== "object" || !save) return { y: {}, son: "" };
+  const k = save.koy && typeof save.koy === "object" ? save.koy : (save.koy = {});
+  if (!k.y || typeof k.y !== "object") k.y = {};
+  for (const y of KOY_YAPILAR) { const v = k.y[y.k] | 0; k.y[y.k] = Math.max(0, Math.min(3, v)); }
+  if (typeof k.son !== "string") k.son = "";
+  return k;
+}
+function koySeviye(ad) { return koyKayit().y[ad] | 0; }
+function koyDeger(ad) { const s = koySeviye(ad); return s ? KOY_YAPILAR.find((y) => y.k === ad).d[s - 1] : 0; }
+function koyBugun() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+// ---- Güçler ----
+const _koyEskiComputeStats = computeStats;
+computeStats = function (charKey) {
+  const s = _koyEskiComputeStats(charKey);
+  if (!s) return s;
+  return Object.assign({}, s, {
+    damage: s.damage * (1 + koyDeger("demirci") / 100),
+    speed: s.speed * (1 + koyDeger("cesme") / 100),
+    range: s.range * (1 + koyDeger("kule") / 100),
+  });
+};
+
+const _koyEskiNextLevelAdim = nextLevelAdim;
+nextLevelAdim = function* () {
+  koyBolumGecti();
+  yield* _koyEskiNextLevelAdim.apply(this, arguments);
+};
+function koyBolumGecti() {
+  if (typeof game !== "object" || !game || game.dunyaTuru) return;
+  const p = game.player;
+  const para = koyDeger("degirmen");
+  if (para && Number.isFinite(game.runPara)) {
+    game.runPara += para;
+    if (p && typeof showFloat === "function") try { showFloat("🌾 +" + para + " 💰", p.x, p.y - 40, "#ffd84a"); } catch (_) {}
+  }
+  const her = koyDeger("firin");
+  if (her && p && !p.dead && p.hp < p.maxHp && ((game.level | 0) % her === 0)) {
+    p.hp++;
+    if (typeof showFloat === "function") try { showFloat("🍞 +1 ❤️", p.x, p.y - 62, "#ff8a8a"); } catch (_) {}
+  }
+}
+
+// ---- Günlük Topla ----
+function koyBirikim() {
+  const k = koyKayit();
+  if (k.son === koyBugun()) return null;
+  const o = { para: koyDeger("ev"), elmas: koyDeger("kuyu"), meyve: 0 };
+  const b = koyDeger("bahce");
+  if (b) {
+    const cnvK = typeof cnvKayit === "function" ? cnvKayit() : null;
+    if (cnvK && cnvK.cikti) o.meyve = b; else o.para += b * 250;
+  }
+  return o.para || o.elmas || o.meyve ? o : null;
+}
+function koyTopla() {
+  const o = koyBirikim();
+  if (!o) return false;
+  const k = koyKayit();
+  k.son = koyBugun();
+  save.para = (save.para || 0) + o.para;
+  save.elmas = (save.elmas || 0) + o.elmas;
+  if (o.meyve && typeof cnvKayit === "function") cnvKayit().yem.r += o.meyve;
+  if (typeof persistSave === "function") persistSave();
+  koySes("koyTopla");
+  const el = document.getElementById("koy-ekran");
+  const btn = el && el.querySelector(".koy-topla");
+  if (btn) {
+    const r = btn.getBoundingClientRect();
+    const parca = [];
+    if (o.para) parca.push("+" + o.para.toLocaleString("tr-TR") + " 💰");
+    if (o.elmas) parca.push("+" + o.elmas + " 💎");
+    if (o.meyve) parca.push("+" + o.meyve + " 🍓");
+    parca.forEach((m, i) => {
+      const s = document.createElement("div");
+      s.className = "koy-ucan"; s.textContent = m;
+      s.style.left = (r.left + r.width / 2) + "px"; s.style.top = (r.top - 10) + "px"; s.style.animationDelay = (i * 0.18) + "s";
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 2200);
+    });
+  }
+  if (typeof refreshMenu === "function") try { refreshMenu(); } catch (_) {}
+  koyEkranYaz();
+  return true;
+}
+
+// ---- Kur / yükselt ----
+function koyKur(i) {
+  const y = KOY_YAPILAR[i];
+  if (!y) return false;
+  const k = koyKayit(), s = k.y[y.k];
+  if (s >= 3) return false;
+  const f = y.fiyat[s];
+  if ((save.para || 0) < f) {
+    if (typeof showToast === "function") showToast("💰 " + t("Paran yetmiyor"));
+    return false;
+  }
+  save.para -= f;
+  k.y[y.k] = s + 1;
+  if (typeof persistSave === "function") persistSave();
+  koySes(s ? "koySeviye" : "koyKur");
+  setTimeout(() => koySes("koyYasasin"), 650);
+  koy.secili = i;
+  koy.yeni = { i, an: performance.now() };
+  koyEkranYaz();
+  if (typeof konfetiPatlat === "function") try { konfetiPatlat(); } catch (_) {}
+  if (typeof refreshMenu === "function") try { refreshMenu(); } catch (_) {}
+  return true;
+}
+
+function koySes(ad) {
+  if (typeof audio === "undefined" || !audio || !audio.enabled) return;
+  if (typeof audio.init === "function" && !audio.ctx) audio.init();
+  const ctx = audio.ctx;
+  if (!ctx) return;
+  const cal = (buf) => {
+    try {
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(typeof audio._cikis === "function" ? audio._cikis() : ctx.destination); src.start();
+    } catch (_) {}
+  };
+  const tm = koy.ses[ad];
+  if (tm && tm !== "yok" && tm !== "yukleniyor") return cal(tm);
+  if (tm) return;
+  koy.ses[ad] = "yukleniyor";
+  fetch("sfx/oyun/" + ad + "-1.m4a").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+    .then((b) => ctx.decodeAudioData(b)).then((buf) => { koy.ses[ad] = buf; cal(buf); })
+    .catch(() => { koy.ses[ad] = "yok"; });
+}
+
+// ---- 🏡 Köyüm ekranı ----
+function koyEkranAc() {
+  let el = document.getElementById("koy-ekran");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "koy-ekran"; el.className = "kol-album koy-ekran";
+    el.addEventListener("click", (e) => { if (e.target === el) koyEkranKapat(); });
+    document.body.appendChild(el);
+  }
+  koy.yeni = null;
+  koyEkranYaz();
+  el.classList.add("acik");
+}
+function koyEkranKapat() {
+  const el = document.getElementById("koy-ekran");
+  if (el) el.classList.remove("acik");
+}
+function koySec(i) { koy.secili = i; koyEkranYaz(); }
+
+function koyEkranYaz() {
+  const el = document.getElementById("koy-ekran");
+  if (!el) return;
+  const k = koyKayit();
+  const kurulu = KOY_YAPILAR.filter((y) => k.y[y.k]).length;
+  let h = `<div class="kol-album-kutu koy-kutu"><div class="kol-album-ust"><h2>🏡 ${escapeHtml(t("Köyüm"))}</h2>` +
+    `<button class="kol-kapat" onclick="koyEkranKapat()" aria-label="${escapeHtml(t("Kapat"))}">✕</button></div>` +
+    `<div class="koy-sahne" style="background-image:url('${koyYol(0)}')">`;
+  // Köylüler: yapı sayısı kadar (en az 1, en çok 3) dolaşır
+  const koyluSay = Math.max(1, Math.min(3, Math.ceil(kurulu / 2)));
+  for (let j = 0; j < koyluSay; j++) {
+    const kl = KOY_KOYLU[j];
+    h += `<div class="koy-koylu koy-koylu-${j}"><div class="koy-koylu-resim" style="background-image:url('${koyYol(kl.yuru)}')"></div></div>`;
+  }
+  KOY_YAPILAR.forEach((y, i) => {
+    const s = k.y[y.k], [x, yy] = KOY_YER[i];
+    const yeni = koy.yeni && koy.yeni.i === i;
+    h += `<button type="button" class="koy-arsa${s ? " dolu" : ""}${koy.secili === i ? " secili" : ""}${yeni ? " yeni" : ""}" style="left:${x}%;top:${yy}%" onclick="koySec(${i})" aria-label="${escapeHtml(t(y.ad))}">`;
+    if (s) {
+      h += `<span class="koy-yapi s${s} y-${y.k}" style="background-image:url('${koyYol(i * 3 + s)}');animation-delay:${-i * 0.37}s"></span>`;
+      if (y.k === "ev" || y.k === "firin" || y.k === "demirci") h += `<span class="koy-duman"><i></i><i></i><i></i></span>`;
+      if (yeni) h += `<span class="koy-sevinc" style="background-image:url('${koyYol(29)}')"></span><span class="koy-sevinc iki" style="background-image:url('${koyYol(25)}')"></span>`;
+    } else {
+      h += `<span class="koy-bos">＋<small>${y.simge}</small></span>`;
+    }
+    h += `</button>`;
+  });
+  h += `</div>`;
+  // Seçili yapının paneli
+  const y = KOY_YAPILAR[koy.secili] || KOY_YAPILAR[0], s = k.y[y.k];
+  h += `<div class="koy-panel"><div class="koy-panel-resim" style="background-image:url('${koyYol(koy.secili * 3 + Math.max(1, s))}')${s ? "" : ";filter:grayscale(1) opacity(.55)"}"></div><div class="koy-panel-yazi">` +
+    `<p class="koy-panel-ad">${y.simge} ${escapeHtml(t(y.ad))} <span class="koy-seviye">${s ? "⭐".repeat(s) : escapeHtml(t("Kurulmadı"))}</span></p>` +
+    `<p class="koy-panel-etki">${escapeHtml(t(y.etki, { d: y.d[Math.max(0, s - 1)] }))}</p>`;
+  if (s < 3) {
+    const f = y.fiyat[s], yeter = (save.para || 0) >= f;
+    const sonraki = s ? " → " + escapeHtml(t(y.etki, { d: y.d[s] })) : "";
+    h += `<button class="btn koy-kur${yeter ? "" : " yetmez"}" type="button" onclick="koyKur(${koy.secili})">${s ? "⬆️ " + escapeHtml(t("Yükselt")) : "🔨 " + escapeHtml(t("Kur"))} · ${f.toLocaleString("tr-TR")} 💰</button>`;
+    if (sonraki) h += `<p class="koy-sonraki">${sonraki}</p>`;
+  } else h += `<p class="koy-tam">🏆 ${escapeHtml(t("En yüksek seviye!"))}</p>`;
+  h += `</div></div>`;
+  const b = koyBirikim();
+  if (b) {
+    const p = [];
+    if (b.para) p.push(b.para.toLocaleString("tr-TR") + " 💰");
+    if (b.elmas) p.push(b.elmas + " 💎");
+    if (b.meyve) p.push(b.meyve + " 🍓");
+    h += `<button class="btn btn-big koy-topla" type="button" onclick="koyTopla()">🎁 ${escapeHtml(t("Topla"))}: ${p.join(" + ")}</button>`;
+  } else if (kurulu) h += `<p class="kol-album-ipucu">${escapeHtml(t("Bugünkü ürünü topladın. Yarın yine gel!"))}</p>`;
+  else h += `<p class="kol-album-ipucu">${escapeHtml(t("Boş bir arsaya dokun ve ilk yapını kur!"))}</p>`;
+  h += `<p class="cnv-para">💰 ${(save.para || 0).toLocaleString("tr-TR")} · 💎 ${(save.elmas || 0).toLocaleString("tr-TR")}</p></div>`;
+  el.innerHTML = h;
+  koy.yeni = null;
+}
+
+// Menü düğmesinde günlük ürün hazırsa küçük işaret
+setInterval(() => {
+  const d = document.getElementById("menu-koy");
+  if (d) d.classList.toggle("koy-hazir", !!koyBirikim());
+}, 2000);

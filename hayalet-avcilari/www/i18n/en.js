@@ -2310,7 +2310,7 @@ I18N.en = {
   "SERİ TAMAM!": "SET COMPLETE!",
   "BÜTÜN ALBÜM TAMAM!": "WHOLE ALBUM COMPLETE!",
   "Kapatmak için dokun": "Tap to close",
-  "Hayaletleri yakala, kartları topla! Boss her zaman kart bırakır. Seriyi tamamla, altını kap.": "Catch ghosts, collect cards! A boss always drops a card. Complete a set and grab the gold.",
+  "Hayaletleri yakala, kartları topla! Boss'tan kart çıkma şansı yüksek. Seriyi tamamla, altını kap.": "Catch ghosts, collect cards! Bosses have a high chance to drop a card. Complete a set and grab the gold.",
   "Aynı kart tekrar çıkarsa altına dönüşür.": "A duplicate card turns into gold.",
   "Bütün albüm:": "Whole album:",
   "Hayalet Oyuncakları": "Ghost Toys",

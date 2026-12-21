@@ -2310,7 +2310,7 @@ I18N.es = {
   "SERİ TAMAM!": "¡SERIE COMPLETA!",
   "BÜTÜN ALBÜM TAMAM!": "¡ÁLBUM COMPLETO!",
   "Kapatmak için dokun": "Toca para cerrar",
-  "Hayaletleri yakala, kartları topla! Boss her zaman kart bırakır. Seriyi tamamla, altını kap.": "¡Atrapa fantasmas y colecciona cartas! El jefe siempre suelta una carta. Completa la serie y llévate el oro.",
+  "Hayaletleri yakala, kartları topla! Boss'tan kart çıkma şansı yüksek. Seriyi tamamla, altını kap.": "¡Atrapa fantasmas y colecciona cartas! Los jefes tienen muchas probabilidades de soltar una carta. Completa la serie y llévate el oro.",
   "Aynı kart tekrar çıkarsa altına dönüşür.": "Una carta repetida se convierte en oro.",
   "Bütün albüm:": "Álbum completo:",
   "Hayalet Oyuncakları": "Juguetes Fantasma",

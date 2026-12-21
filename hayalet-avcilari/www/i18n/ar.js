@@ -2308,7 +2308,7 @@ I18N.ar = {
   "SERİ TAMAM!": "اكتملت المجموعة!",
   "BÜTÜN ALBÜM TAMAM!": "اكتمل الألبوم كله!",
   "Kapatmak için dokun": "المس للإغلاق",
-  "Hayaletleri yakala, kartları topla! Boss her zaman kart bırakır. Seriyi tamamla, altını kap.": "اصطد الأشباح واجمع البطاقات! الزعيم يُسقط بطاقة دائمًا. أكمل المجموعة واحصل على الذهب.",
+  "Hayaletleri yakala, kartları topla! Boss'tan kart çıkma şansı yüksek. Seriyi tamamla, altını kap.": "اصطد الأشباح واجمع البطاقات! فرصة إسقاط الزعيم لبطاقة عالية. أكمل المجموعة واحصل على الذهب.",
   "Aynı kart tekrar çıkarsa altına dönüşür.": "البطاقة المكررة تتحول إلى ذهب.",
   "Bütün albüm:": "الألبوم كله:",
   "Hayalet Oyuncakları": "ألعاب الأشباح",

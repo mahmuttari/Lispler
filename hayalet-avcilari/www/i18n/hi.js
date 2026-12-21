@@ -2310,7 +2310,7 @@ I18N.hi = {
   "SERİ TAMAM!": "सेट पूरा!",
   "BÜTÜN ALBÜM TAMAM!": "पूरा एल्बम पूरा!",
   "Kapatmak için dokun": "बंद करने के लिए छुएँ",
-  "Hayaletleri yakala, kartları topla! Boss her zaman kart bırakır. Seriyi tamamla, altını kap.": "भूतों को पकड़ो, कार्ड इकट्ठा करो! बॉस हमेशा एक कार्ड गिराता है। सेट पूरा करो और सोना पाओ।",
+  "Hayaletleri yakala, kartları topla! Boss'tan kart çıkma şansı yüksek. Seriyi tamamla, altını kap.": "भूतों को पकड़ो, कार्ड इकट्ठा करो! बॉस से कार्ड मिलने की संभावना ज़्यादा है। सेट पूरा करो और सोना पाओ।",
   "Aynı kart tekrar çıkarsa altına dönüşür.": "दोहराया गया कार्ड सोने में बदल जाता है।",
   "Bütün albüm:": "पूरा एल्बम:",
   "Hayalet Oyuncakları": "भूत खिलौने",

@@ -2310,7 +2310,7 @@ I18N.zh = {
   "SERİ TAMAM!": "系列集齐！",
   "BÜTÜN ALBÜM TAMAM!": "图鉴全部集齐！",
   "Kapatmak için dokun": "点击关闭",
-  "Hayaletleri yakala, kartları topla! Boss her zaman kart bırakır. Seriyi tamamla, altını kap.": "抓幽灵，收集卡片！首领一定会掉落卡片。集齐一个系列，拿走金币。",
+  "Hayaletleri yakala, kartları topla! Boss'tan kart çıkma şansı yüksek. Seriyi tamamla, altını kap.": "抓幽灵，收集卡片！首领有很高几率掉落卡片。集齐一个系列，拿走金币。",
   "Aynı kart tekrar çıkarsa altına dönüşür.": "重复的卡片会变成金币。",
   "Bütün albüm:": "全部图鉴：",
   "Hayalet Oyuncakları": "幽灵玩具",

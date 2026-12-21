@@ -138,7 +138,7 @@
         AG.hos = h;
         AG.kimlik = h.kimlik;
         AG.taban = aday.adres;
-        aday.hata = 0; // DNT-B-2: bağlanınca deneme sayacı sıfırlanır
+        aday.hata = 0; aday.girdi = true; // DNT-B-2: bağlanınca deneme sayacı sıfırlanır; GZD2: bu odada bu sunucuya bir kez girildi (oda orada)
         AG.durum = 'bagli';
         AG._k.deneme = 0;
         AG.istatistik.baglanma++;
@@ -237,8 +237,9 @@
   function sonraki() {
     if (!AG._k.calisiyor || AG.bagliMi()) return;
     var simdiki = AG._k.adaylar[AG._k.adayIndeks]; // DNT-B-2: ping'e yanıt veren (oto sırasındaki) sunucu anlık hatada hemen bırakılmaz
-    if (simdiki && !simdiki.uyumsuz && isFinite(simdiki.ping) && (simdiki.hata || 0) < 3) { // DNT-B-2: en çok 3 kez geri çekilerek aynı sunucuyu dene (oda iki sunucuya bölünmesin)
-      simdiki.hata = (simdiki.hata || 0) + 1; // DNT-B-2
+    if (simdiki && !simdiki.uyumsuz && isFinite(simdiki.ping) && (simdiki.hata || 0) < (simdiki.girdi ? 12 : 3)) { // GZD2: oda bu sunucudaysa (girdi) kendi ağımız kopunca ~2 dk aynı sunucu denenir; 7 sn'de başka sunucuya geçmek odayı bölüyordu
+      // DNT-B-2: en çok 3 kez geri çekilerek aynı sunucuyu dene (oda iki sunucuya bölünmesin)
+      if (!(simdiki.girdi && typeof navigator !== 'undefined' && navigator.onLine === false)) simdiki.hata = (simdiki.hata || 0) + 1; // DNT-B-2; GZD2: cihaz çevrimdışıyken deneme hakkı harcanmaz
       bekleVeBaglan(); // DNT-B-2
       return; // DNT-B-2
     } // DNT-B-2
@@ -1055,8 +1056,9 @@
     K.vurusKuyruk.clear();
   }
 
+  function magarada() { return typeof magaraIcinde === 'function' && magaraIcinde(); } // MGR6: mağarada hayaletler kurucuda (Firebase yolu)
   AG.hayaletKipi = function () { // SRV13
-    return AG.bagliMi() && AG.hos && AG.hos.kip === 2 && sunucuKipi(); // SRV13
+    return AG.bagliMi() && AG.hos && AG.hos.kip === 2 && sunucuKipi() && !magarada(); // SRV13 // MGR6
   }; // SRV13
   AG.sunucuKipi = sunucuKipi; // SRV13: sınamalar ve HUD için
 
@@ -1170,7 +1172,7 @@
     } else if (tur === 2) {
       if (a === AG.kimlik) {
         K.hSay.hasar++;
-        if (typeof game !== 'undefined' && game.player && !game.player.dead && !(game.player.invuln > 0) && (AG.ekBayrak() & 12) === 0) {
+        if (typeof game !== 'undefined' && game.player && !game.player.dead && !(game.player.invuln > 0) && (AG.ekBayrak() & 12) === 0 && !game._bykTut && !game._yukle) { // GZD1: geçiş perdesi açıkken (kare ilerlemiyor) hasar işlenmez
           if (typeof damagePlayer === 'function') {
             if (e._mermi || (K.dmermiler && K.dmermiler.has(b))) damagePlayer('mermi'); // AZR1: sunucu mermisi = atış (avcı zırhı yutar)
             else damagePlayer(); // hayalet teması, boss, alan: eskisi gibi
@@ -1202,6 +1204,7 @@
       var yolHazir = K.yolGonderildi && K.yolDuzen === game._yolculukDuzen; // HB1
       var dogum = !game.bossDefeated && !(typeof gec1SpawnKilit === 'function' && gec1SpawnKilit());
       var bayrak = klasik() ? ((esit) ? (2 | (dogum ? 1 : 0)) : (tut ? 2 : 0)) : ((esit && yolHazir) ? (2 | 4 | (dogum ? 1 : 0)) : (((tut || esit) && K.yolGonderildi) ? (2 | 4) : 0)); // SRV13 // DNT-B-10 // HB1
+      if (magarada()) bayrak = 0; // MGR6: mağaradayken sunucu hayalet doğurmaz (çıkışta yeniden açılır, hayaletler sunucudan yeniden gelir)
       var bolum = game.level | 0;
       if (bolum < 1) bolum = 1;
       if (bolum > 200) bolum = 200;
@@ -1211,7 +1214,7 @@
       }
     }
 
-    if ((K.oyunDurum.bayrak & 2) === 0 || !K.tampon) { temizle(); return; }
+    if ((K.oyunDurum.bayrak & 2) === 0 || !K.tampon || magarada()) { temizle(); return; } // MGR6
 
     if (K.degerZaman !== simdiMs) {
       K.deger = K.tampon.degerle(AG._simdi());

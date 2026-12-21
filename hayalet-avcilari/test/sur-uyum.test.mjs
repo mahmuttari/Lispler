@@ -104,9 +104,9 @@ const e = await p.evaluate(async () => {
   } finally { delete window.Capacitor; window.fetch = asil; surUyumSifirla(); }
 });
 
-sina('a) ODA_SURUM 4, OYUNCU_SV 5', () => {
+sina('a) ODA_SURUM 4, OYUNCU_SV 6 (MGR6)', () => {
   assert.equal(a.oda, 4);
-  assert.equal(a.sv, 5);
+  assert.equal(a.sv, 6);
 });
 sina('b) odaEskiMi({yj:3}) doğru, odaYeniMi({yj:5}) doğru, {yj:4} ikisi de yanlış', () => {
   assert.equal(a.eski3, true);

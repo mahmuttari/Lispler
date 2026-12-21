@@ -108,7 +108,7 @@
     if (navigator.webdriver && !/[?&]perde=1/.test(location.search)) { p.remove(); window.yuklemePerdesi = { ilerle: function () {}, bitir: function () {} }; return; }
     var dil = ""; try { dil = localStorage.getItem("hayaletAvcilariDil") || ""; } catch (e) {}
     if (!dil) dil = (navigator.language || "tr").slice(0, 2);
-    var yazi = { tr: "Yükleniyor…", en: "Loading…", de: "Wird geladen…", fr: "Chargement…", es: "Cargando…", ar: "جارٍ التحميل…", ru: "Загрузка…", ja: "読み込み中…" }[dil] || "Loading…";
+    var yazi = { tr: "Yükleniyor…", en: "Loading…", es: "Cargando…", ar: "جارٍ التحميل…", hi: "लोड हो रहा है…", zh: "加载中…" }[dil] || "Loading…";
     document.getElementById("ykp-yazi").textContent = yazi;
     // Süzülme kareleri: önce hepsi indirilir, sonra sırayla gösterilir (resim gelmeden boş kare görünmez)
     var kareler = [], hazir = 0, el = document.getElementById("ykp-hayalet"), i;

@@ -95,7 +95,7 @@ function _gorselBaslat(k, kod, deneme) {
 }
 
 function gorselYukle() {
-  if (typeof GORSEL_LISTESI !== "object" || !GORSEL_LISTESI) return;
+  if (typeof GORSEL_LISTESI !== "object" || !GORSEL_LISTESI) { if (window.yuklemePerdesi && window.yuklemePerdesi.ilerle) window.yuklemePerdesi.ilerle(0, 0); return; } // GZD1: liste inmediyse perde 45 sn beklemesin
   if (window.GORSEL_HEPSI) _gorselHepsi = true;
   _acilisKalan = new Set(); // YKP1
   for (const k of Object.keys(GORSEL_LISTESI)) {

@@ -14,7 +14,7 @@
      bolum|rol(H/A)|x|y|gizli|korkuttugu|korkutSira|korkutulanUid|vurusSira|tahminBolum|tahminUid|can
    Hayaletin konumunu ve korkutma olayını hayalet yazar; vuruşları ve tahmini avcılar yazar. Kural yayında değilse yazım
    reddedilir, 30 sn denenmez (oyun etkilenmez).
-   game.js kancaları: update (gizliGirdi, gizliHedef, gizliMermiKontrol), render (gizliCiz), kameraGuncelle
+   game.js kancaları: update (gizliGirdi, gizliHedef, gizliMermiKontrol), render (gzhCiz), kameraGuncelle
    (gizliKameraHedef), nearestGhost/gorunurPencereDisi (gizliAvciKamera), kaydimiGonder (gizliGonder),
    uzakOyunculariGuncelle (gizliUzakGeldi).
    ============================================================
@@ -98,6 +98,13 @@ function gzhSifirla() {
   gzh.bolum = 0; gzh.hayaletUid = null; gzh.ben = false; gzh.uzak = {}; gzh.korkuldu = {}; gzh.vurusGoruldu = {};
   gzh.tb = 0; gzh.tu = ""; gzh.vq = 0; gzh.sakli = 0; gzh.sakliNesne = null;
   gzhRozetGoster(false);
+}
+
+// GZD1: odadan çıkınca / oda kapanınca rozet, tahmin paneli ve sayacı menüde kalmasın; uzak durum sonraki oyuna taşınmasın
+function gzhKapat() {
+  gzhSifirla();
+  clearInterval(gzh._tahminZ);
+  for (const id of ["gzh-tahmin", "gzh-afis"]) { const el = document.getElementById(id); if (el) el.style.display = "none"; }
 }
 
 // Bölüm değişimi: önceki turun tahmini açılır, yeni tur kurulur
@@ -358,7 +365,7 @@ function gizliMermiKontrol() {
 }
 
 // ---- Çizim -------------------------------------------------------------------------------------------------------------
-function gizliCiz(ctx) {
+function gzhCiz(ctx) { // GZD1: adı cali.js'teki gizliCiz ile çakışıyordu (çalıda gözler ve süre halkası çizilmiyordu)
   if (!gzhCevrimici() || typeof drawGhost !== "function") return;
   if (gzh.ben) {
     if (gzh.gizli) return;
@@ -407,6 +414,7 @@ function gzhUzakIlerlet(dt) {
 // ---- Ağ ---------------------------------------------------------------------------------------------------------------
 function gzhDeger() {
   if (!gzh.bolum) return "";
+  if (!gzhModAcik() && !gzh.hayaletUid && !gzh.tb) return gzh.sonDeger || ""; // GZD1: mod kapalıyken odaya hiçbir şey yazılmaz
   const rol = gzh.ben ? "H" : "A";
   return [gzh.bolum, rol, gzh.ben ? Math.round(gzh.x) : 0, gzh.ben ? Math.round(gzh.y) : 0, gzh.ben ? (gzh.gizli ? 1 : gzh.sakli ? 2 : 0) : 0,
     gzh.ben ? gzh.korkut : 0, gzh.kq, gzh.ben ? gzh.kh : "", gzh.vq, gzh.tb, gzh.tu, gzh.ben ? gzh.can : 0].join("|").slice(0, 160);

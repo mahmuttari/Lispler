@@ -68,3 +68,6 @@ yayinla
 # istek 2026-12-20: GZH1 oyun modu kuralı (kullanıcı 20 Aralık: "Firebase kurallarını her zaman onaylıyorum"; "Bu gizli hayalet olayı oyun modu olsun"): rooms/$roomId/gzh (yalnız kurucu yazar, true/false). Yalnız ekleme.
 durum
 yayinla
+# istek 2026-12-21: GZD2 kuralı (kullanıcı 20 Aralık: "Firebase kurallarını her zaman onaylıyorum"; 21 Aralık: "Onaylıyorum, tamamını da yap"): rooms/$roomId/hostUid ve hostName, kurucu oyun içinde arka plana geçince kuruculuğu odadaki bir oyuncuya devredebilir (eskiden kural reddediyordu, konuklar "Host bekleniyor" görüyordu).
+durum
+yayinla

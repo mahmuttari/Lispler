@@ -4549,6 +4549,7 @@ function setupOnDisconnect() {
 function hostuDevret() {
   const r = online.cachedRoom;
   if (!r || !online.roomId || online.mode !== "host") return;
+  if (!game.running) return; // GZD2: lobide devir yok (kurucu davet için uygulama değiştirince tacı kaybetmesin); oyun içinde oda donmasın diye devredilir
   const players = r.players || {};
   const adaylar = Object.keys(players).filter((u) => u !== online.uid);
   if (!adaylar.length) return;

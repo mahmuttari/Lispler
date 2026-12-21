@@ -8,7 +8,12 @@
      dar dehlizler; her odada uyuyan hayaletler, odaya girince uyanır; en uzak odada mağara bekçisi. Etraf karanlık.
    - Hepsi temizlenince bekçi odasında hazine sandığı belirir; açılınca çıkış açılır.
    - Dokununca kırılan hazine yığınları para (biri ayrıca elmas) düşürür. Erken çıkış serbest ama temizlenmeyen mağara baştan başlar.
-   - Yalnız çevrimdışı (online.mode doluysa hiçbir şey yapılmaz). Rastgelelik yok: tohum yolculukRastgele ile.
+   - Rastgelelik yok: tohum yolculukRastgele ile (bölüm + ülke: her avcıda aynı yerleşim).
+   - MGR6 (kullanıcı, 21 Aralık 2026: mağaralar çevrimiçi odalara da eklensin, "Onaylıyorum, tamamını da yap"): çevrimiçide bütün
+     oda birlikte girer, birlikte çıkar. Kurucu otoriter: herhangi bir avcı ağzın önünde durunca kurucu girer, durum alanı `mg` ile
+     (magaraAgPaket) istemciler aynı dünyaya geçer; hayaletler ve pikaplar her zamanki g/p yolundan gelir. Hazine, sandık, uyanma ve
+     çıkış her avcının konumuyla kurucuda karar verilir. Böcekler her ekranda yereldir (her avcı ayağıyla ezebilir). Eski sürümlü
+     (sv < MAGARA.AG_SV) avcı varsa ya da kural `mg`'yi tanımıyorsa (online._mgYok) çevrimiçi mağaraya girilmez.
    - Görseller: mag-ic-<tur>, mag-agiz-<tur>, mag-kaya-<tur>, mag-hazine-<tur>, mag-hazine-kirik; yoksa kod yedeği.
    ============================================================ */
 
@@ -35,6 +40,8 @@ const MAGARA = {
   CANLI: (L) => Math.min(34, 22 + Math.floor(L / 3)), // MGR5: zeminde yürüyen böcek/mağara hayvanı sayısı
   CANLI_KACIS: 150,           // avcı bu kadar yakında yürürse canlı kaçar
   EZIK_SURE: 14,              // sn, ezilme lekesi kalır (son 3 sn solar)
+  AG_SV: 6,                   // MGR6: çevrimiçi mağarayı bilen istemcinin oyuncu sürümü (game.js OYUNCU_SV)
+  UZAK_BEKLE: 1.5,            // MGR6: geçişten sonra bu kadar sn uzak avcıların (henüz eski dünyada görünen) konumu sayılmaz
   DEHLIZ_ARA: 2.5,            // sn, dehlizden iki çıkış arası  // yığın başına 3 para pikabı, her biri bu değer; yığınlardan biri ayrıca 1 elmas
 };
 
@@ -77,7 +84,24 @@ const MAGARA_ALANLAR = ["worldW", "worldH", ...MAGARA_DIZILER, "ev", "_yolculukD
 let _mag = null; // { anahtar, oyuncu, agiz, temiz, ilerleme, ic, perde, ipucu, uzaklas }
 
 // ---- Yardımcılar ----
-function magaraKapali() { return typeof online === "object" && online && !!online.mode; }
+function magaraAg() { return typeof online === "object" && online && !!online.mode; }
+function magaraKapali() { return magaraAg() && !!online._mgYok; } // MGR6: çevrimiçi de açık; kural mg alanını bilmiyorsa kapalı
+function magaraIstemci() { return magaraAg() && online.mode === "client"; }
+// MGR6: bu dünyadaki avcılar: yerel + (çevrimiçide, geçişten UZAK_BEKLE sn sonra) uzaktakiler. { id, x, y, dead, ben }
+function magaraAvcilar() {
+  const P = game.player, l = [{ id: "", x: P.x, y: P.y, dead: !!P.dead, ben: true }];
+  const S = _mag;
+  if (!magaraAg() || !online.remotePlayers || (S && S.gecisSn < MAGARA.UZAK_BEKLE)) return l;
+  for (const [uid, rp] of Object.entries(online.remotePlayers)) {
+    if (rp && Number.isFinite(rp.x) && Number.isFinite(rp.y)) l.push({ id: uid, x: rp.x, y: rp.y, dead: !!rp.dead, ben: false });
+  }
+  return l;
+}
+// MGR6: odada mağarayı bilmeyen (eski sürüm) avcı varsa çevrimiçi mağaraya girilmez
+function magaraUyumsuz() {
+  if (!magaraAg() || !online.remotePlayers) return false;
+  return Object.values(online.remotePlayers).some((rp) => !(Number(rp && rp.sv) >= MAGARA.AG_SV));
+}
 function magaraIcinde() { return !!(_mag && _mag.ic); }
 function magaraPerdede() { return !!(_mag && _mag.perde); } // game.js: perdede avcı yürümez, hedeflenmez
 function magaraBolumSayisi(lv) { return lv >= MAGARA.ILK && (lv - MAGARA.ILK) % MAGARA.ARALIK === 0; }
@@ -413,11 +437,12 @@ function magaraHayaletleriKur(ic) {
 }
 
 // ---- Dünya değiştirme ----
-function magaraGir() {
+function magaraGir(takip = false) {
   const S = _mag, P = game.player;
   const tur = S.agiz ? S.agiz.tur : magaraTurSec();
   const disari = {};
   for (const k of MAGARA_ALANLAR) disari[k] = game[k];
+  if (Array.isArray(disari.ghosts)) disari.ghosts = disari.ghosts.filter((g) => !g.sunucu); // MGR6: oda sunucusunun hayaletleri çıkışta sunucudan yeniden gelir
   const Y = magaraYerlesim((k) => magaraRastgele(`y|${k}`));
   const ilk = magaraOdaPx(Y, Y.odalar[0]), tunel = { x: ilk.cx, y: ilk.y + ilk.h - 40 };
   const hazineler = magaraHazineler(Y), kayalar = magaraKayalar(Y, hazineler);
@@ -430,6 +455,7 @@ function magaraGir() {
     botlar: ["bot", "bot2", "pet"].map((ad) => (game[ad] ? { ad, x: game[ad].x, y: game[ad].y } : null)),
     ghostsCaught: game.ghostsCaught,
     kuruldu: false, temiz: false, sandik: null, cikisAcik: false, cikis2: null, gecen: 0, ayrildi: false,
+    ayr: new Set(), ayr2: new Set(), ayakOnce: {}, takip, // MGR6: tünelden ayrılmış avcılar; takip = istemci (kurucuyu izler)
   };
   game.worldW = Y.W; game.worldH = Y.H;
   for (const k of MAGARA_DIZILER) game[k] = [];
@@ -439,10 +465,12 @@ function magaraGir() {
   game.ev = null; game._yolculukDuzen = null; game._yolculukDonatilar = null;
   game.walls = magaraDuvarlarIzgara(Y).concat(kayalar.map((k) => k.duvar));
   P.x = tunel.x; P.y = tunel.y; P.facing = -Math.PI / 2;
-  magaraHayaletleriKur(S.ic);
+  if (takip) S.ic.kuruldu = true; // MGR6: istemcide hayaletler kurucudan gelir
+  else magaraHayaletleriKur(S.ic);
   magaraYoldaslar(P);
   magaraKameraOrtala();
   S.ilerleme = 0;
+  S.gecisSn = 0;
 }
 
 function magaraCik() {
@@ -457,6 +485,8 @@ function magaraCik() {
   if (ic.temiz) { S.temiz = true; magaraToast("🕳️ Mağara temizlendi!"); }
   S.ic = null; S.ilerleme = 0;
   S.uzaklas = true; // ağzın önüne konduk: uzaklaşmadan yeniden girilmesin
+  S.uzaklasan = new Set(magaraAg() && online.remotePlayers ? Object.keys(online.remotePlayers) : []); // MGR6: arkadaşlar da ağzın önüne konur
+  S.gecisSn = 0;
 }
 
 function magaraPerdeBaslat(yon) {
@@ -473,6 +503,7 @@ function magaraGuncelle(dt) {
   if (magaraKapali() || typeof game !== "object" || !game || !game.player || !game.running || game.paused) return;
   let S = _mag;
   if (!S || S.oyuncu !== game.player || (!S.ic && !S.perde && S.anahtar !== magaraAnahtar())) S = magaraKur();
+  S.gecisSn = (S.gecisSn || 0) + dt; // MGR6: son giriş/çıkıştan beri oyun süresi (uzak avcılar bekletilir)
   if (S.perde) {
     const p = S.perde;
     game.player.invisibleUntil = Math.max(game.player.invisibleUntil || 0, performance.now() + 400); // ev perdesi gibi: hasar ve hedefleme yok
@@ -486,16 +517,125 @@ function magaraGuncelle(dt) {
     if (p.kalan <= 0) S.perde = null;
     return;
   }
+  if (magaraIstemci()) { magaraTakipGuncelle(S, dt); return; } // MGR6: istemci kurucunun mg durumunu izler (magaraAgGeldi)
+  if (S.ic && S.ic.takip) { magaraPerdeBaslat("cik"); return; } // MGR6: kurucu içerideyken ayrıldı, yeni kurucu odayı dışarı alır
   if (S.ic) { magaraIcGuncelle(S.ic, dt); return; }
   const a = S.agiz, P = game.player;
-  if (!a || S.temiz || P.dead || game._aracIci || game.levelTransitioning || game.evPerde) { S.ilerleme = 0; return; }
+  if (!a || S.temiz || game.levelTransitioning || game.evPerde) { S.ilerleme = 0; return; }
   const d = Math.hypot(P.x - a.nokta.x, P.y - a.nokta.y);
   if (!S.ipucu && d < 200) { S.ipucu = true; magaraToast("🕳️ Mağaraya gir: önünde dur!"); }
-  if (S.uzaklas) { if (d > MAGARA.GIRIS_YARICAP + 24) S.uzaklas = false; S.ilerleme = 0; return; }
-  if (d < MAGARA.GIRIS_YARICAP) {
+  if (S.uzaklas && d > MAGARA.GIRIS_YARICAP + 24) S.uzaklas = false;
+  // MGR6: ağzın önünde duran herhangi bir avcı (çevrimdışında yalnız yerel avcı); yerel avcı çıkıştan sonra önce uzaklaşmalı
+  let yakin = false;
+  for (const o of magaraAvcilar()) {
+    const u = Math.hypot(o.x - a.nokta.x, o.y - a.nokta.y);
+    if (!o.ben && S.uzaklasan && S.uzaklasan.has(o.id)) { if (u > MAGARA.GIRIS_YARICAP + 24) S.uzaklasan.delete(o.id); continue; }
+    if (o.dead || (o.ben && (S.uzaklas || game._aracIci))) continue;
+    if (u < MAGARA.GIRIS_YARICAP) yakin = true;
+  }
+  if (yakin && magaraUyumsuz()) {
+    if (!S.uyumsuzIpucu) { S.uyumsuzIpucu = true; magaraToast("🕳️ Mağara için arkadaşların oyunu güncellemeli"); }
+    yakin = false;
+  }
+  if (yakin) {
     S.ilerleme += dt;
     if (S.ilerleme >= MAGARA.GIRIS_SURE) { S.ilerleme = 0; magaraPerdeBaslat("gir"); }
   } else S.ilerleme = 0;
+}
+
+// ---- MGR6: çevrimiçi (kurucu → istemci) ----
+// Kurucunun her durum yazımına eklenen küçük paket: l bölüm, d içeride mi, x/y ağız ortası, nx/ny giriş noktası, i ilerleme (0-10:
+// dışarıda giriş, içeride sandık), s bitler (1 mağara temizlendi, 2 sandık açık, 4 dışarıda bu mağara bitti), h kırık hazineler, z dolu dehlizler
+function magaraAgPaket() {
+  if (!magaraAg() || online.mode !== "host" || online._mgYok || typeof game !== "object" || !game || !game.player) return null;
+  const S = _mag, o = { l: game.level | 0, d: 0, s: 0, i: 0, h: 0, z: 0 };
+  if (!S || S.oyuncu !== game.player) return o;
+  const ic = S.ic;
+  if (S.agiz) { o.x = Math.round(S.agiz.x); o.y = Math.round(S.agiz.y); o.nx = Math.round(S.agiz.nokta.x); o.ny = Math.round(S.agiz.nokta.y); }
+  if (S.temiz) o.s |= 4;
+  if (ic && !ic.takip) {
+    o.d = 1;
+    if (ic.temiz) o.s |= 1;
+    if (ic.sandik && ic.sandik.acik) o.s |= 2;
+    ic.hazineler.forEach((q, k) => { if (q.kirik && k < 30) o.h |= 1 << k; });
+    ic.dehlizler.forEach((q, k) => { if (q.kalan > 0 && k < 30) o.z |= 1 << k; });
+    if (ic.sandik && !ic.sandik.acik) o.i = Math.round(Math.min(1, ic.sandik.ilerleme) * 10);
+  } else o.i = Math.round(Math.min(1, S.ilerleme / MAGARA.GIRIS_SURE) * 10);
+  return o;
+}
+
+// İstemci: kurucunun mg paketi (game.js durumGeldi, g/p uygulanmadan önce). Dünya hemen değişir (pikaplar doğru diziye girsin);
+// kararma perdesi yarısından (tam karanlık) başlayıp açılır.
+function magaraAgGeldi(mg) {
+  if (!magaraIstemci() || !mg || typeof game !== "object" || !game || !game.player || !game.running) return;
+  if ((Number(mg.l) | 0) !== (game.level | 0)) { if (magaraIcinde()) _mag = null; return; } // bölüm değişiyor: yeni bölüm dünyayı kendisi kurar
+  let S = _mag;
+  if (!S || S.oyuncu !== game.player || (!S.ic && !S.perde && S.anahtar !== magaraAnahtar())) S = magaraKur();
+  S.agGeldi = true;
+  if (Number.isFinite(mg.x) && Number.isFinite(mg.y) && Number.isFinite(mg.nx) && Number.isFinite(mg.ny)) {
+    if (!S.agiz) S.agiz = { x: mg.x, y: mg.y, w: 230, h: 190, nokta: { x: mg.nx, y: mg.ny }, tur: magaraTurSec() };
+    else { S.agiz.x = mg.x; S.agiz.y = mg.y; S.agiz.nokta = { x: mg.nx, y: mg.ny }; }
+  }
+  const s = Number(mg.s) | 0, i = Math.max(0, Math.min(10, Number(mg.i) | 0)) / 10;
+  const perde = (yon) => {
+    if ((typeof aeAzHareket === "function" && aeAzHareket()) || !(MAGARA.PERDE > 0)) return;
+    S.perde = { yon, kalan: MAGARA.PERDE / 2, sure: MAGARA.PERDE, degisti: true };
+  };
+  if (mg.d === 1 && !S.ic) { magaraGir(true); perde("gir"); }
+  else if (mg.d !== 1 && S.ic) { S.ic.temiz = !!(s & 1) || S.ic.temiz; magaraCik(); perde("cik"); }
+  if (s & 4) S.temiz = true;
+  const ic = S.ic;
+  if (!ic) { S.ilerleme = S.temiz ? 0 : i * MAGARA.GIRIS_SURE; return; }
+  const h = Number(mg.h) | 0, z = Number(mg.z) | 0;
+  ic.hazineler.forEach((q, k) => {
+    if (q.kirik || !(h & (1 << k))) return;
+    q.kirik = true;
+    if (typeof showFloat === "function") showFloat("💰", q.x, q.y - 30);
+    magaraSes("buy");
+  });
+  ic.dehlizler.forEach((q, k) => { q.kalan = (z & (1 << k)) ? Math.max(1, q.kalan) : 0; });
+  if ((s & 1) && !ic.temiz) {
+    ic.temiz = true;
+    const R = magaraOdaPx(ic.Y, ic.Y.odalar[ic.Y.son]);
+    ic.sandik = { x: R.cx, y: R.cy, i: 3, bolge: 77, tur: "sandik", acik: false, acZaman: 0, ilerleme: 0 };
+    magaraToast("✨ Mağara temizlendi! Hazine sandığını aç");
+    magaraSes("levelUp");
+  }
+  const sd = ic.sandik;
+  if (sd && !sd.acik) {
+    sd.ilerleme = i;
+    if (s & 2) {
+      sd.ilerleme = 0; sd.acik = true; sd.acZaman = performance.now();
+      magaraSes("buy");
+      ic.cikisAcik = true;
+      ic.cikis2 = magaraCikis2Yer(ic, sd);
+      magaraToast("🚪 Çıkış açıldı: tünelden dışarı çık");
+    }
+  }
+}
+
+// İstemci karesi: dışarıda yalnız ipucu; içeride keşif sisi ve böcekler (karar kurucuda)
+function magaraTakipGuncelle(S, dt) {
+  const P = game.player;
+  if (!S.ic) {
+    const a = S.agiz;
+    if (a && S.agGeldi && !S.temiz && !S.ipucu && Math.hypot(P.x - a.nokta.x, P.y - a.nokta.y) < 200) { S.ipucu = true; magaraToast("🕳️ Mağaraya gir: önünde dur!"); }
+    return;
+  }
+  const ic = S.ic;
+  ic.gecen += dt;
+  for (const d of ic.dehlizler) d.isik = Math.max(0, d.isik - dt);
+  magaraKesifGuncelle(ic);
+  magaraCanliGuncelle(ic, dt);
+  magaraErkenCikisIpucu(ic);
+}
+
+// Çevrimiçi erken çıkış: herkes tünelde toplanınca. Tünelde tek bekleyene bir kez söylenir.
+function magaraErkenCikisIpucu(ic) {
+  if (!magaraAg() || ic.cikisAcik || ic.erkenIpucu || ic.gecen < MAGARA.CIKIS_ERKEN || !online.remotePlayers || !Object.keys(online.remotePlayers).length) return;
+  const P = game.player, dT = Math.hypot(P.x - ic.tunel.x, P.y - ic.tunel.y);
+  if (dT > MAGARA.CIKIS_YARICAP + 30) ic.yerelAyrildi = true;
+  if (!P.dead && ic.yerelAyrildi && dT < MAGARA.CIKIS_YARICAP) { ic.erkenIpucu = true; magaraToast("🚪 Herkes tünelde toplanınca dışarı çıkılır"); }
 }
 
 // MGR3: avcının çevresindeki hücreler görülmüş olur (sis bir daha tam kararmaz)
@@ -550,8 +690,8 @@ function magaraDehlizGuncelle(ic, dt) {
 
 // Oyuncu bir odaya girince (ya da uyuyan hayalete UYANMA px yaklaşınca, ya da hayalet hasar alınca) o odanın hepsi uyanır
 function magaraUyanmaGuncelle(ic) {
-  const P = game.player, Y = ic.Y, C = Y.C;
-  if (!P.dead) {
+  const Y = ic.Y, C = Y.C, avcilar = magaraAvcilar().filter((o) => !o.dead); // MGR6: odadaki her avcı uyandırır
+  for (const P of avcilar) {
     Y.odalar.forEach((o, i) => {
       if (ic.uyanik[i]) return;
       if (P.x > (o.x - 1) * C && P.x < (o.x + o.w + 1) * C && P.y > (o.y - 1) * C && P.y < (o.y + o.h + 1) * C) magaraOdaUyandir(ic, i);
@@ -559,7 +699,7 @@ function magaraUyanmaGuncelle(ic) {
   }
   for (const g of game.ghosts) {
     if (!g._magUyku || ic.uyanik[g.oda]) continue;
-    if ((Number.isFinite(g.maxHp) && g.hp < g.maxHp) || (!P.dead && Math.hypot(g.x - P.x, g.y - P.y) < MAGARA.UYANMA)) magaraOdaUyandir(ic, g.oda);
+    if ((Number.isFinite(g.maxHp) && g.hp < g.maxHp) || avcilar.some((P) => Math.hypot(g.x - P.x, g.y - P.y) < MAGARA.UYANMA)) magaraOdaUyandir(ic, g.oda);
   }
 }
 
@@ -585,14 +725,22 @@ function magaraCanlilar(Y, tur, tunel) {
   return liste;
 }
 function magaraCanliGuncelle(ic, dt) {
-  const Y = ic.Y, P = game.player, once = ic.oyuncuOnce || { x: P.x, y: P.y };
-  const yuruyor = !P.dead && Math.hypot(P.x - once.x, P.y - once.y) > 0.4;
-  ic.oyuncuOnce = { x: P.x, y: P.y };
+  const Y = ic.Y, ayakOnce = ic.ayakOnce || (ic.ayakOnce = {});
+  // MGR6: her avcının ayağı (çevrimiçide arkadaşlar da ezer, böcekler onlardan da kaçar); en yakın ayak sayılır
+  const ayaklar = [];
+  for (const o of magaraAvcilar()) {
+    const once = ayakOnce[o.id] || o;
+    ayaklar.push({ x: o.x, y: o.y, r: o.ben ? (game.player.r || 18) : 18, yuruyor: !o.dead && Math.hypot(o.x - once.x, o.y - once.y) > 0.4 });
+    ayakOnce[o.id] = { x: o.x, y: o.y };
+  }
   const zar = (k) => magaraRastgele(`cr|${ic.canliSayac++}|${k}`);
   for (let i = ic.canlilar.length - 1; i >= 0; i--) {
-    const c = ic.canlilar[i], uz = Math.hypot(c.x - P.x, c.y - P.y);
+    const c = ic.canlilar[i];
+    let P = ayaklar[0], uz = Infinity;
+    for (const a of ayaklar) { const u = Math.hypot(c.x - a.x, c.y - a.y); if (u < uz) { uz = u; P = a; } }
+    const yuruyor = P.yuruyor;
     // ayak altı: temas başladığında bir kez karar (çevik olanlar çoğu zaman sıçrayıp kaçar)
-    const deger = yuruyor && uz < (P.r || 18) * 0.8 + c.boy * 0.3;
+    const deger = yuruyor && uz < P.r * 0.8 + c.boy * 0.3;
     if (deger && !c.temas) {
       if (zar("ez") >= c.cevik) {
         ic.canlilar.splice(i, 1);
@@ -657,10 +805,11 @@ function magaraIcGuncelle(ic, dt) {
     magaraToast("✨ Mağara temizlendi! Hazine sandığını aç");
     magaraSes("levelUp");
   }
-  if (!P.dead) {
+  const avcilar = magaraAvcilar().filter((o) => !o.dead); // MGR6: hazine, sandık ve çıkış için odadaki her avcı
+  if (avcilar.length) {
     const L = game.level || 1;
     ic.hazineler.forEach((h, i) => {
-      if (h.kirik || Math.hypot(P.x - h.x, P.y - h.y) >= 44) return;
+      if (h.kirik || !avcilar.some((P) => Math.hypot(P.x - h.x, P.y - h.y) < 44)) return;
       h.kirik = true;
       for (let j = 0; j < 3; j++) {
         const a = (j / 3) * Math.PI * 2 + magaraRastgele(`haz-a${i}|${j}`) * 0.8, d = 30 + magaraRastgele(`haz-d${i}|${j}`) * 20;
@@ -673,7 +822,7 @@ function magaraIcGuncelle(ic, dt) {
     const s = ic.sandik;
     if (s && !s.acik) {
       const sure = typeof SANDIK !== "undefined" && SANDIK && SANDIK.acmaSure > 0 ? SANDIK.acmaSure : 0.8;
-      if (Math.hypot(P.x - s.x, P.y - s.y) < 60) {
+      if (avcilar.some((P) => Math.hypot(P.x - s.x, P.y - s.y) < 60)) {
         s.ilerleme += dt / sure;
         if (s.ilerleme >= 1) {
           s.ilerleme = 0; s.acik = true; s.acZaman = performance.now();
@@ -681,21 +830,26 @@ function magaraIcGuncelle(ic, dt) {
           if (typeof _sandikGanimetDusur === "function") _sandikGanimetDusur(s);
           ic.cikisAcik = true;
           ic.cikis2 = magaraCikis2Yer(ic, s); // bekçi odasından da çıkılır: uzun yolu geri yürümesin
-          ic.cikis2Ayrildi = Math.hypot(P.x - ic.cikis2.x, P.y - ic.cikis2.y) > MAGARA.CIKIS_YARICAP + 30;
+          for (const o of avcilar) if (Math.hypot(o.x - ic.cikis2.x, o.y - ic.cikis2.y) > MAGARA.CIKIS_YARICAP + 30) ic.ayr2.add(o.id);
           magaraToast("🚪 Çıkış açıldı: tünelden dışarı çık");
         }
       } else s.ilerleme = 0;
     }
   }
-  // çıkış: tünelden bir kez ayrıldıktan sonra yeniden yaklaşınca (temizlenmediyse mağara durumu atılır)
-  const dT = Math.hypot(P.x - ic.tunel.x, P.y - ic.tunel.y);
-  if (dT > MAGARA.CIKIS_YARICAP + 30) ic.ayrildi = true;
-  if (!P.dead && ic.ayrildi && dT < MAGARA.CIKIS_YARICAP && (ic.cikisAcik || ic.gecen >= MAGARA.CIKIS_ERKEN)) { magaraPerdeBaslat("cik"); return; }
-  if (ic.cikis2 && !P.dead) {
-    const d2 = Math.hypot(P.x - ic.cikis2.x, P.y - ic.cikis2.y);
-    if (d2 > MAGARA.CIKIS_YARICAP + 30) ic.cikis2Ayrildi = true;
-    if (ic.cikis2Ayrildi && d2 < MAGARA.CIKIS_YARICAP) magaraPerdeBaslat("cik");
+  // çıkış: tünelden bir kez ayrıldıktan sonra yeniden yaklaşınca (temizlenmediyse mağara durumu atılır).
+  // MGR6: sandık açıldıysa tünele (ya da bekçi odasındaki çıkışa) dönen herhangi bir avcı herkesi çıkarır; erken çıkış için
+  // yaşayan bütün avcılar tünelde toplanmalı (bir çocuk kazayla herkesi dışarı almasın). Çevrimdışında tek avcı: eskisi gibi.
+  const tunelde = (o) => Math.hypot(o.x - ic.tunel.x, o.y - ic.tunel.y) < MAGARA.CIKIS_YARICAP;
+  for (const o of avcilar) {
+    if (Math.hypot(o.x - ic.tunel.x, o.y - ic.tunel.y) > MAGARA.CIKIS_YARICAP + 30) ic.ayr.add(o.id);
+    if (ic.cikis2 && Math.hypot(o.x - ic.cikis2.x, o.y - ic.cikis2.y) > MAGARA.CIKIS_YARICAP + 30) ic.ayr2.add(o.id);
   }
+  if (avcilar.length) {
+    if (ic.cikisAcik && avcilar.some((o) => ic.ayr.has(o.id) && tunelde(o))) { magaraPerdeBaslat("cik"); return; }
+    if (!ic.cikisAcik && ic.gecen >= MAGARA.CIKIS_ERKEN && avcilar.every((o) => ic.ayr.has(o.id) && tunelde(o))) { magaraPerdeBaslat("cik"); return; }
+    if (ic.cikis2 && avcilar.some((o) => ic.ayr2.has(o.id) && Math.hypot(o.x - ic.cikis2.x, o.y - ic.cikis2.y) < MAGARA.CIKIS_YARICAP)) { magaraPerdeBaslat("cik"); return; }
+  }
+  magaraErkenCikisIpucu(ic);
 }
 
 // Bekçi odasında sandıktan en uzak, duvara değmeyen hücre ortası (ikinci çıkış)
@@ -739,6 +893,7 @@ function magaraElmasCiz(ctx, x, y, s, renk) {
 function magaraDisCiz(ctx, kip) {
   const S = _mag;
   if (magaraKapali() || !S || S.ic || !S.agiz || S.oyuncu !== game.player) return;
+  if (magaraIstemci() && !S.agGeldi) return; // MGR6: kurucu mağarayı bilmiyorsa (eski sürüm) istemcide ağız görünmez
   const a = S.agiz, P = game.player, alt = a.y + a.h / 2;
   if (kip === "on" ? P.y >= alt : P.y < alt) return;
   const az = typeof aeAzHareket === "function" && aeAzHareket();

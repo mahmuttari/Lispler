@@ -4030,3 +4030,37 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 .gzh-mod-btn.gzh-acik { opacity: 1; background: linear-gradient(180deg, #8b5cf6, #6d28d9); color: #fff; box-shadow: 0 0 12px rgba(167, 139, 250, 0.7); animation: gzhModParla 2.2s ease-in-out infinite; }
 .gzh-mod-btn:disabled { cursor: default; }
 @keyframes gzhModParla { 0%, 100% { box-shadow: 0 0 8px rgba(167, 139, 250, 0.5); } 50% { box-shadow: 0 0 18px rgba(196, 181, 253, 0.95); } }
+
+/* FTA1: Fotoğraf avı (📷 düğmesi, çekilen fotoğraf, albüm) */
+.fta-btn { position: fixed; right: calc(18px + env(safe-area-inset-right)); top: 34%; width: 78px; height: 78px; z-index: 40; display: none; border: none; border-radius: 50%; background: radial-gradient(circle, rgba(196, 181, 253, 0.45), rgba(124, 58, 237, 0.15) 70%, transparent 72%) center / contain no-repeat; background-size: contain; font-size: 44px; line-height: 78px; padding: 0; cursor: pointer; filter: drop-shadow(0 0 10px rgba(196, 181, 253, 0.9)); touch-action: none; -webkit-tap-highlight-color: transparent; }
+.fta-foto { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 71; pointer-events: none; text-align: center; color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
+.fta-polaroid { width: 170px; height: 170px; margin: 0 auto; background: url("gorsel/fta/fta-cerceve.webp") center / contain no-repeat; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)); }
+.fta-polaroid-ic { width: 104px; height: 104px; margin-top: -14px; background: center / contain no-repeat; }
+.fta-foto-ad { font-weight: 800; font-size: 18px; margin-top: 2px; }
+.fta-foto-yildiz { font-size: 24px; letter-spacing: 2px; }
+.fta-foto-odul { font-weight: 800; font-size: 17px; color: #fde68a; }
+.fta-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 8px; }
+.fta-kart { display: flex; flex-direction: column; align-items: center; padding: 6px 4px 4px; border-radius: 12px; background: url("gorsel/fta/fta-cerceve.webp") center top / 100% 86% no-repeat, rgba(255, 255, 255, 0.06); min-height: 120px; }
+.fta-kart.altin { box-shadow: 0 0 14px rgba(253, 224, 71, 0.8); }
+.fta-kart-foto { width: 62px; height: 62px; margin-top: 6px; background: center / contain no-repeat; animation: ftaSuzul 2s ease-in-out infinite; }
+.fta-kart-foto.golge { filter: brightness(0) opacity(0.35); animation: none; }
+.fta-kart-ad { font-size: 10px; font-weight: 700; color: #3b1d6e; text-align: center; line-height: 1.05; margin-top: 4px; max-width: 78%; overflow-wrap: anywhere; }
+.fta-kart.yok .fta-kart-ad { color: #6b5b95; font-size: 16px; }
+.fta-kart-yildiz { font-size: 11px; }
+@keyframes ftaSuzul { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-5px) rotate(5deg); } }
+.fta-album-odul { margin-top: 10px; font-weight: 700; color: #fde68a; line-height: 1.5; text-align: center; }
+.fta-kutlama { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(10, 5, 24, 0.72); }
+.fta-kutlama-kutu { width: min(420px, 92%); padding: 16px; border-radius: 22px; text-align: center; color: #fff; background: linear-gradient(180deg, #5b21b6, #1e0f3d); border: 3px solid #fde047; box-shadow: 0 0 30px rgba(253, 224, 71, 0.6); }
+.fta-kutlama-kutu h2 { margin: 4px 0; font-size: 26px; color: #fde047; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+.fta-kutlama-kutu p { margin: 2px 0 6px; }
+.fta-kutlama-resim { width: 150px; height: 150px; margin: 0 auto; background: center / contain no-repeat; filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.9)); }
+.fta-kutlama-odul { font-size: 24px; font-weight: 900; color: #fde68a; margin: 4px 0 10px; }
+.fta-kutlama-kutu { max-height: 94vh; overflow-y: auto; }
+@media (max-height: 520px) {
+  .fta-kutlama-kutu { padding: 10px 14px; width: min(560px, 92%); }
+  .fta-kutlama-resim { width: 84px; height: 84px; }
+  .fta-kutlama-kutu h2 { font-size: 20px; margin: 2px 0; }
+  .fta-kutlama-kutu p { margin: 0 0 2px; font-size: 14px; }
+  .fta-kutlama-odul { font-size: 19px; margin: 2px 0 6px; }
+  .fta-kutlama-kutu .btn-big { padding: 6px 24px; font-size: 18px; }
+}

@@ -137,6 +137,19 @@
           "ab":     { ".validate": "newData.isNumber()" },
           "aw":     { ".validate": "newData.isNumber()" },
           "sd":     { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255" },
+          "mg": {
+            "l":      { ".validate": "newData.isNumber()" },
+            "d":      { ".validate": "newData.isNumber()" },
+            "s":      { ".validate": "newData.isNumber()" },
+            "i":      { ".validate": "newData.isNumber()" },
+            "h":      { ".validate": "newData.isNumber()" },
+            "z":      { ".validate": "newData.isNumber()" },
+            "x":      { ".validate": "newData.isNumber()" },
+            "y":      { ".validate": "newData.isNumber()" },
+            "nx":     { ".validate": "newData.isNumber()" },
+            "ny":     { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          },
           "ald": {
             "$i": {
               "0":      { ".validate": "newData.isNumber()" },

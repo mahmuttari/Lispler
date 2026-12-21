@@ -4718,10 +4718,12 @@ async function odadanCik() {
   // KPN1 (20 Ara 2026, kullanıcı: "Oda kurduğu yerden ayrılınca oda hala yerinde kalıyor. Oda kapansın kurucu ayrıldığında"):
   // kurucu kendisi ayrılınca oda öbür oyuncular varken de silinir; onlar "Oda kapandı" görür, kazançları kaydedilir (odaKapandi).
   // Bağlantı kopması (onDisconnect) ve arka plana geçiş eskisi gibi kurucuyu devreder: kısa kopmada oyun bitmesin.
-  if (oyunda && !hostum) { await rtdb.put(`rooms/${roomId}/ayrilanlar/${uid}`, ayrilmaKaydi()); sonOdaYaz(roomId); } // AYR1: oyundan çıkan sıralamada kalır, geri dönebilir
+  // GZD2: bağlantı yokken yazımlar yanıt vermez; eskiden "Odadan Ayrıl" sonsuza dek bekliyordu. En çok 2,5 sn beklenir, yazım SDK kuyruğunda kalır.
+  const enCok = (soz) => Promise.race([Promise.resolve(soz).catch(() => {}), new Promise((coz) => setTimeout(coz, 2500))]);
+  if (oyunda && !hostum) { await enCok(rtdb.put(`rooms/${roomId}/ayrilanlar/${uid}`, ayrilmaKaydi())); sonOdaYaz(roomId); } // AYR1: oyundan çıkan sıralamada kalır, geri dönebilir
   else sonOdaSil();
-  if (hostum) await rtdb.remove(`rooms/${roomId}`);
-  else await rtdb.remove(`rooms/${roomId}/players/${uid}`);
+  if (hostum) await enCok(rtdb.remove(`rooms/${roomId}`));
+  else await enCok(rtdb.remove(`rooms/${roomId}/players/${uid}`));
   online.ayriliyor = false;
   durumumuYaz(); // arkadaşlara yeniden 🟢
 }
@@ -9572,7 +9574,7 @@ function update(dt, now) {
     // Periyodik hayalet sesi (hayatta olduğu sürece)
     hayaletSesi(g, now);
     if (g.sunucu) { // SRV8: sunucunun hayaleti (konum, temas, can sunucudan); kurucuda yalnız yanma ve kasırga hasarı işlenir, sunucuya vuruş olarak gider
-      if (g.burnUntil > now && now >= (g.burnNext || 0)) { g.burnNext = now + 500; g.hp -= bossHasarSinirla(g, 1); } // SRV15
+      if (g.burnUntil > now && now >= (g.burnNext || 0)) { g.burnNext = now + 500; if (online.mode === "client") uzaktanVur(g, 1); else g.hp -= bossHasarSinirla(g, 1); } // SRV15; GZD2: konuğun yaktığı hayalet de yanar (vuruş olarak gider)
       if (playerKasirga && !game.player.dead) {
         const sdx = g.x - game.player.x, sdy = g.y - game.player.y;
         if (sdx * sdx + sdy * sdy < KASIRGA_R * KASIRGA_R) g.hp -= g.isBoss ? bossHasarSinirla(g, kasirgaBossPay(g, KASIRGA_DPS * dt)) : KASIRGA_YAKALA_DPS * dt; // SRV15
@@ -9592,7 +9594,7 @@ function update(dt, now) {
         if (online.mode !== "client") {
           g.hp -= bossHasarSinirla(g, 1);
           if (g.hp <= 0) { killGhost(g, game.ghosts.indexOf(g)); continue; }
-        }
+        } else if (g._benYaktim) uzaktanVur(g, 1); // GZD2: konuğun Ejder Nefesi yanığı kurucuya vuruş olarak gider
       }
     }
 
@@ -10102,6 +10104,7 @@ function update(dt, now) {
         if (online.mode === "client") {
           // Client: host'a hit event gönder
           uzaktanVur(g, p.dmg);
+          if (p.yaki) { g._benYaktim = true; g.burnUntil = Math.max(g.burnUntil || 0, now + 1500); if (!g.burnNext || g.burnNext < now) g.burnNext = now + 500; } // GZD2: konukta Ejder Nefesi yanığı (eskiden yalnız kurucuda yakıyordu)
           if (!(typeof zirhVurus === "function" && zirhVurus(g, p.x, p.y))) audio.hit(); // ZIR2: zırhlıda demir sesi
         } else {
           g.hp -= bossHasarSinirla(g, p.dmg);

@@ -1,5 +1,22 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 21 Aralık 2026 (yerel, MARFEN) — BUL3: bulmaca serisi zenginleştirme (dal bulmaca-bul3, PR 53 taslak, YAYINDA DEĞİL)
+
+- Kullanıcı: "Fable 5.2 ile bu bulmaca serisini zenginleştirelim. Görselleri yine ChatGPT hazırlasın. Kurguyu, organizasyonu Fable yapsın";
+  "Hareketlere de ses efekti, çeşitli animasyonlar eklenebilir. Ses efektlerini de yine Eleven Labs ile yapalım"; kurgu önerisine "Yapılsın".
+- Çalışma kopyası `C:\dev\hayalet-bulmaca`. Kod `www/bulmaca.js` (çekirdek, `bulSes`, kutlama) + `www/bulmaca-seri.js` (Hayalet Dosyaları, yeni türler).
+- Kurgu "Hayalet Dosyaları": 20 boss × 5 adım (`bulDosyaPlan`: bir dosyada beş ayrı tür, kolay-kolay-orta-orta-zor). Türü verilmeden eklenen
+  bulmaca "ipucu zarfı"dır, sıradaki adıma bağlanır (`b.d`, `b.a`). Yıldız: hatasız 3, en çok 2 hata 2, yoksa 1 (`k.dy[d][a]`). Dosya bitince
+  rozet + 1000 para + 25 elmas (`k.dodul[d]=1`), 15 yıldızda +25 elmas (`=2`). Çözülen adım Dosyalar sayfasından yeniden oynanır (para yok).
+  Günün zarfı: sayfa günde ilk açılışta (`k.gunZarf`). Gün serisi: günün ilk çözümünde seri kadar elmas, en çok 7 (`k.seri`, `k.seriGun`).
+- Yeni türler: hafıza (boss çiftleri, serbest yanlış hakkı bitince her yanlış çift hata), sıralama (hikâye kareleri, "Kontrol et"),
+  fark bul (hikâye resmine ChatGPT nesneleri yerleştirilir; fark: nesne tek tarafta / ters / küçük; boş yere dokunmak hata).
+- Sesler ElevenLabs: `araclar/ses_uret_bul.py` → `www/sfx/oyun/bul*-N.m4a` (62 dosya, ~350 kredi); sürümler sırayla dolaşılır.
+- Görseller ChatGPT (Codex): `gorsel/CHATGPT-ISTEMI-BULMACA.md` BL01–BL03 → `gorsel/hambulmaca`, kesim `araclar/bul_kes.py` →
+  `www/gorsel/bul-kart-arka|kart-on|yildiz|yildiz-bos|dosya|zarf|rozet (6 kare şerit)|nesne-0..11`.
+- Sınama: `test/bul1.test.mjs` 9/9, `test/bul3.test.mjs` 12/12. `test/dil.test.mjs` yalnız BUL3 dışı "📸 Fotoğraflar" çevirisinde düşüyor (FTA1'den).
+- Kalan: web yayını (onay bekliyor), sürüm notu/sürüm numarası yayınla birlikte.
+
 ## 21 Aralık 2026 (yerel, MARFEN) — GZD1: baştan sona gözden geçirme (YAYINDA: web e522fbf8, Cloudflare Worker aa923ce8)
 
 Kullanıcı: "Oyunu baştan sona gözden geçir. Hataları bul ve düzelt." Bütün kod okundu, 40'a yakın düzeltme 9 commit (88c958d8…e522fbf8, yorumlarda GZD1).

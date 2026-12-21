@@ -39,7 +39,7 @@ const s = await p.evaluate(async () => {
   const o = {}; const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
     save.bulmaca = null; save.para = 0;
-    const k = bulKayit();
+    const k = bulKayit(); k.gunZarf = bulGun(); // BUL3: günün zarfı bu sınamanın sayılarını değiştirmesin
     o.kalp0 = k.kalp;
     // bulma: oyun başına en çok 1
     bulmacaOyunBasi(); let n = 0; for (let i = 0; i < 2000; i++) bulmacaAvSans(null); o.bulunan = k.liste.length;
@@ -94,7 +94,7 @@ sina('g) ilk yeni hak 1 saat, sonraki 2 saat sonra', () => { assert.equal(s.kala
 const tg = await p.evaluate(async () => {
   const o = { cozuldu: [], yanlis: [] };
   try {
-    save.bulmaca = null; save.para = 0;
+    save.bulmaca = null; save.para = 0; bulKayit().gunZarf = bulGun();
     for (const z of ['kolay', 'orta', 'zor']) for (let k = 0; k < 4; k++) {
       bulmacaEkle(null, 'tangram', z); bulmacaAc(); bulBasla(bulKayit().liste.length - 1);
       const a = _bulAktif;

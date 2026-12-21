@@ -3997,6 +3997,61 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 .bul-odul-yazi { font-size: 30px; font-weight: 900; color: #fde047; text-shadow: 0 2px 0 rgba(0,0,0,0.6); animation: bulOdul 1.5s ease-out; }
 @keyframes bulOdul { 0% { transform: translateY(24px) scale(0.4); opacity: 0; } 35% { transform: translateY(0) scale(1.25); opacity: 1; } 55% { transform: scale(1); } 100% { transform: translateY(-14px); } }
 @media (prefers-reduced-motion: reduce) { .bul-gir, .bul-otur, .bul-kay, .bul-don, .bul-birak, .bul-canlan, .bul-parca.secili, .bul-sure-az { animation: none; } }
+/* BUL3: Hayalet Dosyaları, yıldız, rozet, hafıza, sıralama, fark bul (görseller ChatGPT: bul-*.webp) */
+.bul-dosya-kart { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 8px 10px; border-radius: 14px; background: rgba(255,255,255,0.08); border: 1px solid rgba(253,224,71,0.35); }
+.bul-dosya-kapak { flex: 0 0 76px; height: 76px; background: url(gorsel/bul-dosya.webp) center / contain no-repeat; display: flex; align-items: center; justify-content: center; }
+.bul-dosya-kapak img { width: 56%; height: 56%; object-fit: contain; }
+.bul-dosya-kapak.kucuk { flex-basis: 54px; height: 54px; }
+.bul-dosya-govde { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; text-align: left; }
+.bul-dosya-govde > small { opacity: 0.8; font-size: 12px; }
+.bul-seri { font-weight: 800; color: #fdba74; }
+.bul-tum { padding: 8px 10px; font-size: 13px; white-space: nowrap; }
+.bul-adimlar { display: flex; gap: 6px; flex-wrap: wrap; }
+.bul-adim { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 46px; padding: 4px 6px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); color: inherit; font: inherit; }
+.bul-adim b { font-size: 18px; line-height: 1.1; } .bul-adim small { font-size: 12px; }
+.bul-adim.kilitli { opacity: 0.45; } .bul-adim.bekliyor { border-color: #fde047; animation: bulNabiz 1.4s ease-in-out infinite; }
+.bul-adim.cozuldu { border-color: #86efac; } button.bul-adim { cursor: pointer; } button.bul-adim:active { transform: scale(0.93); }
+.bul-dosyalar { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; }
+.bul-dosya-satir { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,0.06); }
+.bul-dosya-satir.uzak { opacity: 0.55; } .bul-dosya-satir.bitti { background: rgba(134,239,172,0.12); }
+.bul-yildiz { display: inline-block; width: 44px; height: 44px; background: url(gorsel/bul-yildiz.webp) center / contain no-repeat; }
+.bul-yildiz.bos { background-image: url(gorsel/bul-yildiz-bos.webp); }
+.bul-yildiz.kucuk { width: 13px; height: 13px; }
+.bul-yildiz-sira { display: inline-flex; gap: 1px; }
+.bul-yildizlar { display: flex; gap: 8px; }
+.bul-yildizlar .bul-yildiz.dolu { animation: bulYildizGel 0.5s cubic-bezier(.3,1.7,.5,1) both; }
+@keyframes bulYildizGel { from { transform: scale(0) rotate(-140deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.bul-rozet { position: relative; flex: 0 0 54px; width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; }
+.bul-rozet img { width: 58%; height: 58%; object-fit: contain; }
+.bul-rozet i { position: absolute; inset: 0; background: url(gorsel/bul-rozet.webp) 0 0 / 600% 100% no-repeat; animation: bulRozet 0.9s steps(6, jump-none) infinite; pointer-events: none; }
+@keyframes bulRozet { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+.bul-rozet.buyuk { flex: none; width: 190px; height: 190px; }
+.bul-kutlama-uzun { animation-duration: 3.4s; }
+.bul-kutlama-not { font-weight: 800; font-size: 16px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,0.6); }
+.bul-kutlama img.bul-canlan { max-height: 40vh; }
+.bul-hafiza { display: grid; gap: 6px; width: min(100%, 430px); }
+.bul-kart { aspect-ratio: 1; padding: 0; border: none; background: none; perspective: 600px; cursor: pointer; }
+.bul-kart-ic { position: relative; display: block; width: 100%; height: 100%; transition: transform 0.32s; transform-style: preserve-3d; }
+.bul-kart.acik .bul-kart-ic { transform: rotateY(180deg); }
+.bul-kart-arka, .bul-kart-on { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; }
+.bul-kart-arka { background: url(gorsel/bul-kart-arka.webp) center / cover; }
+.bul-kart-on { background: url(gorsel/bul-kart-on.webp) center / cover; transform: rotateY(180deg); }
+.bul-kart-on img { width: 74%; height: 74%; object-fit: contain; }
+.bul-kart.bulundu { animation: bulOtur 0.45s; } .bul-kart.bulundu .bul-kart-on { filter: brightness(1.12); }
+.bul-sirala { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.bul-kare { position: relative; flex: 1 1 110px; max-width: 170px; padding: 0; border: 3px solid transparent; border-radius: 10px; overflow: hidden; background: none; cursor: pointer; transition: transform 0.15s; }
+.bul-kare img { display: block; width: 100%; aspect-ratio: 3/2; object-fit: cover; }
+.bul-kare em { position: absolute; left: 4px; top: 4px; min-width: 20px; padding: 1px 5px; border-radius: 8px; background: rgba(0,0,0,0.65); color: #fff; font-style: normal; font-weight: 800; font-size: 13px; }
+.bul-kare.secili { border-color: #fde047; transform: scale(1.07) rotate(-1.5deg); z-index: 2; }
+.bul-kare.dogru-yer { border-color: #86efac; }
+.bul-kontrol { padding: 8px 18px; }
+.bul-fark { display: flex; gap: 8px; width: 100%; justify-content: center; }
+.bul-fark-pano { position: relative; flex: 1 1 0; max-width: 420px; aspect-ratio: 3/2; border-radius: 10px; overflow: hidden; cursor: pointer; }
+.bul-fark-zemin { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bul-fark-nesne { position: absolute; height: auto; pointer-events: none; }
+.bul-fark-hedef { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid transparent; background: none; padding: 0; cursor: pointer; }
+.bul-fark-hedef.bulundu { border-color: #fde047; box-shadow: 0 0 0 2px rgba(0,0,0,0.5); animation: bulOtur 0.4s; }
+@media (max-width: 560px) { .bul-fark { flex-direction: column; align-items: center; } .bul-fark-pano { width: 100%; flex: none; } }
 .bul-tg { position: relative; background: rgba(0,0,0,0.3); border-radius: 10px; touch-action: none; }
 .bul-tg-hedef { position: absolute; background: url(gorsel/tangram-7.webp) center / cover; }
 .bul-tg-parca { position: absolute; background-size: cover; cursor: grab; touch-action: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5)); }

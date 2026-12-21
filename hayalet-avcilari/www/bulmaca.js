@@ -10,14 +10,15 @@
 const BUL = {
   KALP: 3, HATA: 3, SAAT: [1, 2, 3, 4], AZAMI: 12, SANS: 15, // SANS: binde, yakalanan her hayalet için (oyun başına en çok 1)
   ODUL: { kolay: 150, orta: 300, zor: 500 },
-  TURLER: ["yapboz", "kaydir", "desen", "golge", "tangram"],
+  TURLER: ["yapboz", "kaydir", "desen", "golge", "tangram", "hafiza", "sirala", "fark"], // BUL3: hafıza, sıralama, fark bul
+  FARK_HAZIR: true, NESNE: 12, // fark bul nesne görselleri: ChatGPT, gorsel/bul-nesne-<n>.webp (araclar/bul_kes.py)
   RESIM: ["hikaye-acilis", "hikaye-bolum-1", "hikaye-bolum-2", "hikaye-bolum-3", "hikaye-bolum-4", "hikaye-bolum-5",
     "hikaye-bolum-6", "hikaye-bolum-7", "hikaye-bolum-8", "hikaye-bolum-9", "hikaye-bolum-10"],
   BOSS: ["TR", "US", "JP", "FR", "GB", "IT", "ES", "DE", "EG", "IN", "MX", "BR", "RU", "KR", "CN", "SA", "MA", "PE", "TH", "KE"],
   SIMGE: ["👻", "🎃", "⭐", "🍬", "🦇", "💎", "🔥", "❄️", "🍀", "🌙"],
 };
-const BUL_AD = () => ({ yapboz: t("Yapboz"), kaydir: t("Kaydırmalı"), desen: t("Desen"), golge: t("Gölge"), tangram: t("Tangram") });
-const BUL_IKON = { yapboz: "🧩", kaydir: "🔢", desen: "🔮", golge: "👤", tangram: "🔷" };
+const BUL_AD = () => ({ yapboz: t("Yapboz"), kaydir: t("Kaydırmalı"), desen: t("Desen"), golge: t("Gölge"), tangram: t("Tangram"), hafiza: t("Hafıza"), sirala: t("Sıralama"), fark: t("Fark Bul") });
+const BUL_IKON = { yapboz: "🧩", kaydir: "🔢", desen: "🔮", golge: "👤", tangram: "🔷", hafiza: "🃏", sirala: "🎞️", fark: "🔍" };
 const BUL_ZOR_AD = () => ({ kolay: t("Kolay"), orta: t("Orta"), zor: t("Zor") });
 
 function bulSimdi() { return Date.now() + (window.__bulZamanKaydir || 0); }
@@ -39,6 +40,9 @@ function bulKayit() {
   if (!Number.isFinite(k.cozulen)) k.cozulen = 0;
   if (!Number.isFinite(k.say)) k.say = 0;
   if (k.bekleBas === undefined) k.bekleBas = null;
+  if (!Array.isArray(k.dy)) k.dy = []; // BUL3: dosya yıldızları k.dy[dosya][adım] (0 = çözülmedi)
+  if (!k.dodul || typeof k.dodul !== "object") k.dodul = {}; // dosya ödülü: 1 tamamlandı, 2 hepsi 3 yıldız
+  if (!Number.isFinite(k.seri)) k.seri = 0;
   bulKalpGuncelle(k);
   return k;
 }
@@ -82,8 +86,12 @@ function bulmacaEkle(r, tur, zor) {
   r = r || bulRng(k.say * 7919 + k.liste.length + 1);
   const z = r();
   const zorluk = zor || (z < 0.5 ? "kolay" : z < 0.85 ? "orta" : "zor");
-  const tr = tur || BUL.TURLER[Math.floor(r() * BUL.TURLER.length)];
+  const turler = BUL.TURLER.filter(bulTurVar);
+  const tr = tur || turler[Math.floor(r() * turler.length)];
   const b = { id: (k.say * 1000 + Math.floor(r() * 1000)) >>> 0, tur: tr, zor: zorluk, tohum: Math.floor(r() * 2147483647) };
+  // BUL3: türü ve zorluğu verilmeyen bulmaca bir "ipucu zarfı"dır: sıradaki Hayalet Dosyası adımına bağlanır
+  const sira = !tur && !zor && typeof bulDosyaSiradaki === "function" ? bulDosyaSiradaki(k) : null;
+  if (sira) { const pl = bulDosyaPlan(sira.d, sira.a); b.tur = pl.tur; b.zor = pl.zor; b.tohum = pl.tohum; b.d = sira.d; b.a = sira.a; }
   k.liste.push(b);
   try { persistSave(); } catch (_) {}
   bulRozetGuncelle();
@@ -92,7 +100,7 @@ function bulmacaEkle(r, tur, zor) {
 
 // --- BUL3: hareket sesleri (ElevenLabs kayıtları sfx/oyun/bul*-<n>.m4a; araclar/ses_uret_bul.py). Sık çalanlar 10 sürüm; sürüm
 // sırayla dolaşılır (Math.random yok), art arda aynı dosya çalmaz. Dosya yoksa sessiz. ---
-const BUL_SES = { bulAl: 4, bulOtur: 10, bulKay: 10, bulDon: 6, bulBirak: 4, bulYanlis: 4, bulDogru: 4, bulHak: 2, bulSure: 2, bulAc: 2, bulCoz: 3, bulYildiz: 3 };
+const BUL_SES = { bulAl: 4, bulOtur: 10, bulKay: 10, bulDon: 6, bulBirak: 4, bulYanlis: 4, bulDogru: 4, bulHak: 2, bulSure: 2, bulAc: 2, bulCoz: 3, bulYildiz: 3, bulKart: 6, bulDosya: 2 };
 const _bulSesTampon = {}, _bulSesSira = {};
 function bulSes(ad) {
   if (typeof audio === "undefined" || !audio || !audio.enabled || !BUL_SES[ad]) return;
@@ -122,15 +130,25 @@ function bulSureYazEl(a) {
   if (a.kalan === 10 || a.kalan === 5) bulSes("bulSure");
 }
 // Çözüm kutlaması: listenin üstünde kısa süre görünen, dokunmayı engellemeyen katman (resimli türlerde resim canlanır)
-function bulKutla(a, odul) {
+function bulKutla(a, odul, ek) {
   const kutu = document.getElementById("bulmaca-panel");
   if (!kutu) return;
+  ek = ek || { yildiz: 0 };
   const d = document.createElement("div");
-  d.className = "bul-kutlama";
-  d.innerHTML = (a.resim ? `<img class="bul-canlan" src="gorsel/${a.resim}.webp" alt="" draggable="false">` : `<div class="bul-canlan bul-kutlama-ikon">${BUL_IKON[a.b.tur]}</div>`) +
-    `<div class="bul-odul-yazi">+${odul} 💰</div>`;
+  d.className = "bul-kutlama" + (ek.dosya ? " bul-kutlama-uzun" : "");
+  let h = ek.dosya && a.b.d != null ? bulRozetHtml(a.b.d, true) :
+    a.resim ? `<img class="bul-canlan" src="gorsel/${a.resim}.webp" alt="" draggable="false">` : `<div class="bul-canlan bul-kutlama-ikon">${BUL_IKON[a.b.tur]}</div>`;
+  if (ek.yildiz) { h += `<div class="bul-yildizlar">`; for (let i = 0; i < 3; i++) h += `<span class="bul-yildiz ${i < ek.yildiz ? "dolu" : "bos"}" style="animation-delay:${0.35 + i * 0.25}s"></span>`; h += `</div>`; }
+  if (odul) h += `<div class="bul-odul-yazi">+${odul} 💰${ek.elmas ? ` +${ek.elmas} 💎` : ""}</div>`;
+  else if (ek.elmas) h += `<div class="bul-odul-yazi">+${ek.elmas} 💎</div>`;
+  if (ek.dosya) h += `<div class="bul-kutlama-not">📁 ${escapeHtml(ek.usta ? t("Dosya kusursuz kapandı!") : t("Dosya kapandı! Rozet kazandın."))}</div>`;
+  else if (ek.usta) h += `<div class="bul-kutlama-not">🏅 ${escapeHtml(t("Dosyanın bütün yıldızları tamam!"))}</div>`;
+  if (ek.seri > 1) h += `<div class="bul-kutlama-not">🔥 ${escapeHtml(t("{n} gün üst üste!", { n: ek.seri }))}</div>`;
+  d.innerHTML = h;
   kutu.appendChild(d);
-  setTimeout(() => d.remove(), 1900);
+  for (let i = 0; i < ek.yildiz; i++) setTimeout(() => d.isConnected && bulSes("bulYildiz"), 350 + i * 250);
+  if (ek.dosya) setTimeout(() => d.isConnected && bulSes("bulDosya"), 1100);
+  setTimeout(() => d.remove(), ek.dosya ? 3400 : 2300);
 }
 
 // --- Sayfa ---
@@ -144,6 +162,7 @@ function bulmacaAc() {
     document.body.appendChild(el);
   }
   el.classList.add("acik");
+  if (typeof bulGunlukZarf === "function") bulGunlukZarf();
   bulListeCiz();
 }
 function bulmacaKapat() {
@@ -174,11 +193,12 @@ function bulListeCiz() {
   if (!el) return;
   bulAktifBitir();
   const k = bulKayit(), ad = BUL_AD(), za = BUL_ZOR_AD();
-  let h = `<div class="kol-album-kutu bul-kutu">` + bulUstHtml(`🧩 ${escapeHtml(t("Bulmacalar"))}`, false) + bulKalpHtml(k);
+  let h = `<div class="kol-album-kutu bul-kutu">` + bulUstHtml(`🧩 ${escapeHtml(t("Bulmacalar"))}`, false) + bulKalpHtml(k) +
+    (typeof bulDosyaKartHtml === "function" ? bulDosyaKartHtml(k) : "");
   if (!k.liste.length) h += `<p class="kol-album-ipucu">${escapeHtml(t("Henüz bulmacan yok. Hayalet avlarken ara sıra bulmaca düşer."))}</p>`;
   k.liste.forEach((b, i) => {
     h += `<div class="gorev-satir bul-satir bul-${b.zor}"><div class="gorev-yazi"><b>${BUL_IKON[b.tur]} ${escapeHtml(ad[b.tur])}</b>` +
-      `<small><span class="bul-zor">${escapeHtml(za[b.zor])}</span> · 🎁 ${BUL.ODUL[b.zor]} 💰</small></div>` +
+      `<small>${b.d != null ? `📁 ${escapeHtml(t("Dosya"))} ${b.d + 1} · ${b.a + 1}/${BUL_DOSYA.ADIM} · ` : ""}<span class="bul-zor">${escapeHtml(za[b.zor])}</span> · 🎁 ${BUL.ODUL[b.zor]} 💰</small></div>` +
       `<button class="btn gorev-al" ${k.kalp > 0 ? "" : "disabled"} onclick="bulBasla(${i})">${escapeHtml(t("Çöz"))}</button></div>`;
   });
   h += `<p class="kol-album-ipucu">${escapeHtml(t("3 hata 1 hak götürür. Haklar bitince yeni hak 1 saat, sonra 2, 3, 4 saat sonra gelir."))}` +
@@ -198,13 +218,14 @@ function bulListeCiz() {
 }
 function bulVazgec() { bulListeCiz(); }
 
-function bulBasla(i) {
+function bulBasla(i) { bulBaslat(bulKayit().liste[i]); }
+function bulBaslat(b) {
   const k = bulKayit();
-  const b = k.liste[i];
   if (!b || k.kalp <= 0) { bulListeCiz(); return; }
   const r = bulRng(b.tohum);
-  _bulAktif = { b, r, zamanlayici: null };
-  const kur = { yapboz: bulYapbozKur, kaydir: bulKaydirKur, desen: bulDesenKur, golge: bulGolgeKur, tangram: bulTangramKur }[b.tur];
+  _bulAktif = { b, r, zamanlayici: null, hataSay: 0 };
+  const kur = { yapboz: bulYapbozKur, kaydir: bulKaydirKur, desen: bulDesenKur, golge: bulGolgeKur, tangram: bulTangramKur,
+    hafiza: bulHafizaKur, sirala: bulSiralaKur, fark: bulFarkKur }[b.tur];
   kur(_bulAktif);
   bulSes("bulAc");
   bulOyunCiz();
@@ -222,6 +243,7 @@ function bulOyunCiz() {
 function bulHata(eleman) {
   const k = bulKayit();
   k.hata++;
+  if (_bulAktif) _bulAktif.hataSay = (_bulAktif.hataSay || 0) + 1; // BUL3: yıldız hesabı
   let giden = false;
   if (eleman) { eleman.classList.remove("bul-titre"); void eleman.offsetWidth; eleman.classList.add("bul-titre"); }
   if (k.hata >= BUL.HATA) {
@@ -241,17 +263,23 @@ function bulCozuldu() {
   const k = bulKayit();
   const i = k.liste.indexOf(a.b);
   if (i >= 0) k.liste.splice(i, 1);
-  const odul = BUL.ODUL[a.b.zor];
+  // BUL3: yıldız (hatasız 3, en çok 2 hata 2, yoksa 1); tekrar çözümde para yok, yalnız yıldız yükselir
+  const yildiz = !a.hataSay ? 3 : a.hataSay <= 2 ? 2 : 1;
+  const ek = { yildiz, dosyaPara: 0, elmas: 0, seri: 0, dosya: false, usta: false };
+  if (a.b.d != null && typeof bulDosyaIsle === "function") bulDosyaIsle(k, a.b, yildiz, ek);
+  if (typeof bulSeriIsle === "function") bulSeriIsle(k, ek);
+  const odul = (a.b.tekrar ? 0 : BUL.ODUL[a.b.zor]) + ek.dosyaPara;
   save.para = (save.para || 0) + odul;
-  k.cozulen++;
+  if (ek.elmas) save.elmas = (save.elmas || 0) + ek.elmas;
+  if (!a.b.tekrar) k.cozulen++;
   try { persistSave(); } catch (_) {}
   bulAktifBitir();
   if (typeof konfetiPatlat === "function") konfetiPatlat();
   bulSes("bulCoz");
-  showToast(t("🧩 Bulmacayı çözdün! +{n} 💰", { n: odul }));
-  if (typeof akiSayacYaz === "function") for (const id of ["menu-para", "shop-para"]) { const pe = document.getElementById(id); if (pe) akiSayacYaz(pe, save.para); } // GZD1: sayaç ödülden sonra güncellenir
+  if (typeof akiSayacYaz === "function") for (const id of ["menu-para", "shop-para"]) { const pe = document.getElementById(id); if (pe) akiSayacYaz(pe, save.para); }
+  if (ek.elmas) for (const id of ["menu-elmas", "shop-elmas"]) { const pe = document.getElementById(id); if (pe) pe.textContent = String(save.elmas); } // GZD1: sayaç ödülden sonra güncellenir
   bulListeCiz();
-  bulKutla(a, odul);
+  bulKutla(a, odul, ek);
   bulRozetGuncelle();
 }
 

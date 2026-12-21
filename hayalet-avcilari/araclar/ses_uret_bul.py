@@ -22,6 +22,8 @@ SESLER = {
     "bulSure":  (2, 0.8, 0.70, "a hurry up warning, three quick soft clock ticks getting slightly louder"),
     "bulAc":    (2, 0.9, 0.80, "a paper envelope opening with a magical sparkle shimmer, a mystery puzzle revealed"),
     "bulCoz":   (3, 2.0, 1.90, "a happy puzzle solved victory jingle, sparkly rising chimes and a cheerful short marimba flourish, ta-da"),
+    "bulKart":  (6, 0.5, 0.24, "a single playing card flipped over on a table, quick soft paper flick"),
+    "bulDosya": (2, 2.5, 2.40, "a grand but cute case closed fanfare, a rubber stamp thump followed by triumphant sparkly bells and a short brass ta-da"),
     "bulYildiz": (3, 0.7, 0.60, "a single shiny star awarded, bright twinkling bell ding with glitter"),
 }
 anahtar = os.environ.get("ELEVENLABS_API_KEY")
@@ -50,6 +52,13 @@ for ad in ([a for a in sys.argv[1:] if not a.startswith("--")] or SESLER):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-af", suzgec, "-ac", "1", "-ar", "44100",
                         "-c:a", "aac", "-b:a", "64k", hedef], check=True)
         os.remove(mp3)
+        # kısa seslerde loudnorm tutarsız: tepe -3 dB'ye getirilir
+        olcum = subprocess.run(["ffmpeg", "-hide_banner", "-i", hedef, "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+        tepe = float(olcum.split("max_volume:")[1].split("dB")[0])
+        gecici = hedef[:-4] + "-t.m4a"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", hedef, "-af", "volume=%.1fdB" % (-3.0 - tepe), "-ac", "1", "-ar", "44100",
+                        "-c:a", "aac", "-b:a", "64k", gecici], check=True)
+        os.replace(gecici, hedef)
         print(ad, n, "TAMAM", os.path.getsize(hedef), "bayt", flush=True)
 son, _ = kredi()
 print("kredi sayacı", son, "harcanan", son - bas)

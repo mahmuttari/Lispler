@@ -741,7 +741,20 @@
 <script>
   // Global hata yakalayıcı — JS hatalarını ekrana yansıt
   window.__lastErrors = [];
+  // GZD4 (21 Ara 2026, kullanıcı: "kırmızı hata bandı oyunculardan gizlensin, kayıtlar sürsün"): bant yalnız geliştiricide görünür
+  // (yerel adres, ?hata=1 ya da localStorage hataBandi=1). Hata her durumda __lastErrors'a ve oyun kaydına (kayit.js) yazılır.
+  function hataBandiAcik() {
+    try {
+      const uygulama = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); // uygulama da localhost'tan sunulur: oyuncudur
+      if (!uygulama && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return true;
+      if (/[?&]hata=1(&|$)/.test(location.search)) return true;
+      return localStorage.getItem("hataBandi") === "1";
+    } catch (e) { return false; }
+  }
   function showErrBanner(msg) {
+    window.__lastErrors.push(msg);
+    if (window.__lastErrors.length > 50) window.__lastErrors.splice(0, window.__lastErrors.length - 50);
+    if (!hataBandiAcik()) return;
     let div = document.getElementById("err-banner");
     if (!div) {
       div = document.createElement("div");
@@ -751,7 +764,6 @@
       div.addEventListener("click", () => { div.style.display = "none"; }); // SHB1: dokununca kapanır
       document.body.appendChild(div);
     }
-    window.__lastErrors.push(msg);
     div.textContent = "JS HATA:\n" + window.__lastErrors.slice(-3).join("\n---\n");
     div.style.display = "";
     // SHB1 (20 Ara 2026): bant oyunu sürekli kapatmasın; hata bildirmek için yeterince görünür, 10 sn sonra kendisi kapanır

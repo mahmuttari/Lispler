@@ -4064,3 +4064,11 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
   .fta-kutlama-odul { font-size: 19px; margin: 2px 0 6px; }
   .fta-kutlama-kutu .btn-big { padding: 6px 24px; font-size: 18px; }
 }
+/* GZH1 saklanma düğmesi */
+.gzh-sakla-btn { position: fixed; right: 14px; top: 52%; z-index: 60; width: 86px; height: 86px; border-radius: 50%; border: 3px solid #c4b5fd; background: radial-gradient(circle at 40% 35%, #7c3aed, #2e1065); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 0 18px rgba(196, 181, 253, 0.7); animation: gzhSaklaNefes 1.6s ease-in-out infinite; touch-action: none; cursor: pointer; }
+.gzh-sakla-btn.sakli { border-color: #fde047; background: radial-gradient(circle at 40% 35%, #4c1d95, #1e0f3d); }
+.gzh-sakla-resim { width: 44px; height: 44px; background: url("gorsel/gzh-hayalet.webp") center / contain no-repeat; animation: gzhSaklaSuz 1.2s ease-in-out infinite; }
+.gzh-sakla-btn.sakli .gzh-sakla-resim { opacity: 0.45; }
+.gzh-sakla-yazi { font-size: 12px; font-weight: 800; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+@keyframes gzhSaklaNefes { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes gzhSaklaSuz { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-4px) rotate(6deg); } }

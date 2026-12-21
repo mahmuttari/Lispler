@@ -2579,4 +2579,29 @@ I18N.es = {
   "Güçlü ateş topları atar.": "Lanza potentes bolas de fuego.", // FTA1/CNV1/GZH1
   "Uçar, şimşek gibi çarpar.": "Vuela y golpea como un rayo.", // FTA1/CNV1/GZH1
   "Mermi kalkanı, sağlam gövde.": "Escudo antibalas, cuerpo robusto.", // FTA1/CNV1/GZH1
+  "🏡 Köyüm": "🏡 Mi aldea", // KOY1
+  "Köyüm": "Mi aldea", // KOY1
+  "Ev": "Casa", // KOY1
+  "Fırın": "Panadería", // KOY1
+  "Kuyu": "Pozo", // KOY1
+  "Değirmen": "Molino", // KOY1
+  "Demirci": "Herrería", // KOY1
+  "Bahçe": "Huerto", // KOY1
+  "Çeşme": "Fuente", // KOY1
+  "Gözetleme Kulesi": "Torre de vigía", // KOY1
+  "Her gün para biriktirir: {d} 💰": "Ahorra monedas cada día: {d} 💰", // KOY1
+  "Taze ekmek: her {d}. bölümde 1 ❤️ dolar": "Pan fresco: recupera 1 ❤️ cada {d} nivel(es)", // KOY1
+  "Her gün elmas biriktirir: {d} 💎": "Ahorra gemas cada día: {d} 💎", // KOY1
+  "Her bölüm sonu +{d} 💰": "+{d} 💰 al final de cada nivel", // KOY1
+  "Hasarın +%{d}": "Daño +{d}%", // KOY1
+  "Her gün canavarına {d} bedava meyve (canavar yoksa para)": "{d} fruta gratis para tu monstruo cada día (monedas si no tienes)", // KOY1
+  "Koşma hızın +%{d}": "Velocidad +{d}%", // KOY1
+  "Hayaletleri daha uzaktan görüp vurursun: menzil +%{d}": "Ves y disparas a los fantasmas desde más lejos: alcance +{d}%", // KOY1
+  "Kurulmadı": "Sin construir", // KOY1
+  "Yükselt": "Mejorar", // KOY1
+  "Kur": "Construir", // KOY1
+  "En yüksek seviye!": "¡Nivel máximo!", // KOY1
+  "Topla": "Recoger", // KOY1
+  "Bugünkü ürünü topladın. Yarın yine gel!": "Ya recogiste la cosecha de hoy. ¡Vuelve mañana!", // KOY1
+  "Boş bir arsaya dokun ve ilk yapını kur!": "¡Toca un terreno vacío y construye tu primer edificio!", // KOY1
 };

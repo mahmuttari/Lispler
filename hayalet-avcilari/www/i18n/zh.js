@@ -2579,4 +2579,29 @@ I18N.zh = {
   "Güçlü ateş topları atar.": "会扔强力火球。", // FTA1/CNV1/GZH1
   "Uçar, şimşek gibi çarpar.": "会飞，像闪电一样攻击。", // FTA1/CNV1/GZH1
   "Mermi kalkanı, sağlam gövde.": "子弹护盾，身体结实。", // FTA1/CNV1/GZH1
+  "🏡 Köyüm": "🏡 我的村庄", // KOY1
+  "Köyüm": "我的村庄", // KOY1
+  "Ev": "房子", // KOY1
+  "Fırın": "面包房", // KOY1
+  "Kuyu": "水井", // KOY1
+  "Değirmen": "风车", // KOY1
+  "Demirci": "铁匠铺", // KOY1
+  "Bahçe": "菜园", // KOY1
+  "Çeşme": "喷泉", // KOY1
+  "Gözetleme Kulesi": "瞭望塔", // KOY1
+  "Her gün para biriktirir: {d} 💰": "每天攒金币：{d} 💰", // KOY1
+  "Taze ekmek: her {d}. bölümde 1 ❤️ dolar": "新鲜面包：每{d}关恢复1 ❤️", // KOY1
+  "Her gün elmas biriktirir: {d} 💎": "每天攒钻石：{d} 💎", // KOY1
+  "Her bölüm sonu +{d} 💰": "每关结束 +{d} 💰", // KOY1
+  "Hasarın +%{d}": "伤害 +{d}%", // KOY1
+  "Her gün canavarına {d} bedava meyve (canavar yoksa para)": "每天给怪兽{d}个免费水果（没有怪兽就给金币）", // KOY1
+  "Koşma hızın +%{d}": "奔跑速度 +{d}%", // KOY1
+  "Hayaletleri daha uzaktan görüp vurursun: menzil +%{d}": "更远就能发现并射击幽灵：射程 +{d}%", // KOY1
+  "Kurulmadı": "未建造", // KOY1
+  "Yükselt": "升级", // KOY1
+  "Kur": "建造", // KOY1
+  "En yüksek seviye!": "最高等级！", // KOY1
+  "Topla": "收取", // KOY1
+  "Bugünkü ürünü topladın. Yarın yine gel!": "今天的收成已收取。明天再来！", // KOY1
+  "Boş bir arsaya dokun ve ilk yapını kur!": "点一块空地，建造你的第一座建筑！", // KOY1
 };

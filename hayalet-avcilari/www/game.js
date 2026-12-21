@@ -6001,6 +6001,17 @@ function flushOnlineRewards() {
 
 // --- Oyun içi çevrimiçi yardımcılar ---
 // İstemci: hayalete hasarı host'a bildirir; hayalet 3 sn içinde ölürse yakaladıklarıma sayılır
+// GZD2: konuğun Ejder Nefesi yanığı. Hayalet döngüsü yalnız kurucuda çalışır; konuğun yaktığı hayalet 1,5 sn boyunca 0,5 sn'de bir
+// 1 hasarı vuruş olarak kurucuya/sunucuya yollar (eskiden konukta yanık hiç işlemiyordu).
+function konukYanikGuncelle(now, dt) {
+  for (const g of game.ghosts) {
+    if (!g._benYaktim) continue;
+    if (!(g.burnUntil > now)) { g._benYaktim = false; continue; }
+    if (Math.random() < dt * 12) game.particles.push({ x: g.x + (Math.random() - 0.5) * g.r, y: g.y + (Math.random() - 0.5) * g.r, vx: 0, vy: -40, life: 0.35, color: Math.random() < 0.5 ? "#fb923c" : "#fde047" });
+    if (now >= (g.burnNext || 0)) { g.burnNext = now + 500; uzaktanVur(g, 1); }
+  }
+}
+
 function uzaktanVur(g, dmg) {
   if (g.sunucu) { if (window.AgSunucu && AgSunucu.vurus) AgSunucu.vurus(g, g.isBoss && typeof bossHasarSinirla === "function" ? bossHasarSinirla(g, dmg) : dmg); return; } // SRV15
   if (typeof g._idx !== "number") return;
@@ -9490,6 +9501,7 @@ function update(dt, now) {
 
   // ========== HOST-ONLY blok (spawn, AI, transition, AOE güç efektleri) ==========
   // Client modunda bu blok atlanır — state host'tan snapshot olarak gelir
+  if (online.mode === "client") konukYanikGuncelle(now, dt); // GZD2
   if (online.mode !== "client") {
 
   if (!_mg) { // MGR1: mağaradayken bölüm sayacı, boss, doğum ve bölüm sonu bekler (girinti değişmedi)
@@ -9574,7 +9586,7 @@ function update(dt, now) {
     // Periyodik hayalet sesi (hayatta olduğu sürece)
     hayaletSesi(g, now);
     if (g.sunucu) { // SRV8: sunucunun hayaleti (konum, temas, can sunucudan); kurucuda yalnız yanma ve kasırga hasarı işlenir, sunucuya vuruş olarak gider
-      if (g.burnUntil > now && now >= (g.burnNext || 0)) { g.burnNext = now + 500; if (online.mode === "client") uzaktanVur(g, 1); else g.hp -= bossHasarSinirla(g, 1); } // SRV15; GZD2: konuğun yaktığı hayalet de yanar (vuruş olarak gider)
+      if (g.burnUntil > now && now >= (g.burnNext || 0)) { g.burnNext = now + 500; g.hp -= bossHasarSinirla(g, 1); } // SRV15
       if (playerKasirga && !game.player.dead) {
         const sdx = g.x - game.player.x, sdy = g.y - game.player.y;
         if (sdx * sdx + sdy * sdy < KASIRGA_R * KASIRGA_R) g.hp -= g.isBoss ? bossHasarSinirla(g, kasirgaBossPay(g, KASIRGA_DPS * dt)) : KASIRGA_YAKALA_DPS * dt; // SRV15
@@ -9594,7 +9606,7 @@ function update(dt, now) {
         if (online.mode !== "client") {
           g.hp -= bossHasarSinirla(g, 1);
           if (g.hp <= 0) { killGhost(g, game.ghosts.indexOf(g)); continue; }
-        } else if (g._benYaktim) uzaktanVur(g, 1); // GZD2: konuğun Ejder Nefesi yanığı kurucuya vuruş olarak gider
+        }
       }
     }
 

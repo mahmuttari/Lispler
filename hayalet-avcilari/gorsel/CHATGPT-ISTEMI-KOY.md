@@ -45,3 +45,19 @@ Ekler: `www/gorsel/amblem-hayalet.webp`
 ```
 Background for a cute children's mobile game village builder screen: a wide empty sunny green meadow seen from a 3/4 top-down view, soft rolling grass with small flowers, a winding light dirt path, a few small bushes and rocks only near the edges, gentle hills and a distant forest line at the top edge, blue sky barely visible at the very top. The middle area must stay mostly open flat grass so buildings can be placed on it. Same cartoon style as the attached ghost (clean outlines, soft cel shading, warm saturated colors). No buildings, no characters, no text. Full opaque image, no transparency.
 ```
+
+## KOY2 (21 Ara 2026) — kullanıcı: "Köy yerleşimini biraz daha kaotik yapalım. Aralarında yollar olsun. Köyde gezinen hayvanlar olsun. Koyunlar, keçiler, inekler. Daha güzel, sıcak bir görüntü."
+
+### KY07
+Ekler: `www/gorsel/amblem-hayalet.webp`
+
+```
+Background for a cute children's mobile game village builder screen, wide landscape 3:2, seen from a 3/4 top-down view, warm golden late-afternoon sunlight, cozy and inviting. A lush green countryside clearing crossed by a NETWORK of winding light-brown dirt village roads: one main road that snakes from the bottom-left corner to the right edge, with three or four smaller side paths branching off irregularly and joining again, forming an organic, slightly chaotic village street pattern. Between the roads leave about ten EMPTY flat grassy patches of different sizes at irregular positions (where buildings will be placed later) — the patches must be empty grass with nothing on them. Decorate ONLY along the road edges and the image borders: small wooden fences, haystacks, flower patches, a few round trees and bushes, little stones, a small pond with reeds in one corner, wildflowers, puddles of warm sunlight. Same cartoon style as the attached ghost (clean outlines, soft cel shading, warm saturated colors). No buildings, no people, no animals, no text. Full opaque image, no transparency.
+```
+
+### KY08
+Ekler: `www/gorsel/amblem-hayalet.webp`
+
+```
+Sprite sheet for a cute children's mobile game: exactly SIX separate farm animals arranged in a neat grid of 3 columns and 2 rows, each centered in its own equal cell with generous empty space between cells (nothing touches another item or the cell edge), each about 70% of its cell. All animals shown from the SIDE facing RIGHT, full body, same scale family (cow biggest), standing on nothing (no ground patch). Same cartoon style as the attached ghost (clean bold outlines, soft cel shading, glossy highlights, warm colors), very cute, big friendly eyes. No text, no frames, no grid lines. TRANSPARENT background. The six items, left to right, top row then bottom row: (1) fluffy white sheep standing, legs straight; (2) the SAME sheep mid-walk, legs in a stride (front and back legs apart); (3) brown-and-white goat with small horns and beard standing; (4) the SAME goat mid-walk with legs in a stride; (5) black-and-white spotted cow with a little bell standing; (6) the SAME cow mid-walk with legs in a stride.
+```

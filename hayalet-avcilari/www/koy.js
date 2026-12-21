@@ -24,15 +24,23 @@ const KOY_YAPILAR = [
   { k: "cesme", ad: "Çeşme", simge: "⛲", fiyat: [3000, 8000, 20000], etki: "Koşma hızın +%{d}", d: [4, 8, 12] },
   { k: "kule", ad: "Gözetleme Kulesi", simge: "🗼", fiyat: [4000, 10000, 24000], etki: "Hayaletleri daha uzaktan görüp vurursun: menzil +%{d}", d: [6, 12, 18] },
 ];
-const KOY_YER = [ // çayırdaki arsalar (% konum, sahnenin solundan/üstünden; yapının alt ortası)
-  [16, 44], [39, 38], [62, 40], [85, 46], [12, 88], [36, 84], [62, 88], [87, 86],
+// KOY2 (kullanıcı, 21 Ara: "Köy yerleşimini biraz daha kaotik yapalım. Aralarında yollar olsun."): ChatGPT'nin yollu çayırı
+// (KY07, 3:2) üzerinde yapılar yolların arasındaki çimen adacıklarına düzensiz, farklı boylarda oturur.
+const KOY_YER = [ // [x %, yapının alt kenarı y %, boy çarpanı]
+  [15, 45, 1.05], [45, 37, 1.1], [30, 22, 0.8], [81, 29, 1.05], [18, 73, 1], [55, 75, 0.95], [86, 61, 0.85], [73, 93, 1],
 ];
 const KOY_KOYLU = [{ dur: 25, yuru: 26 }, { dur: 27, yuru: 28 }, { dur: 29, yuru: 30 }];
+// KOY2 (kullanıcı, 21 Ara: "Köyde gezinen hayvanlar olsun. Koyunlar, keçiler, inekler."): k31..k36 = koyun, keçi, inek (duruş/adım)
+const KOY_HAYVAN = [
+  { dur: 31, yuru: 32, boy: 8, hiz: 3.2, ad: "koyun" }, { dur: 31, yuru: 32, boy: 7, hiz: 3.6, ad: "koyun" },
+  { dur: 33, yuru: 34, boy: 8, hiz: 4.2, ad: "keci" }, { dur: 35, yuru: 36, boy: 11.5, hiz: 2.6, ad: "inek" },
+];
+const KOY_RESIM_SON = 36;
 
 const koy = { resim: {}, ses: {}, secili: 0, koyluZaman: null };
 
 function koyYol(no) { return no === 0 ? "gorsel/koy/koy-cayir.webp" : "gorsel/koy/k" + String(no).padStart(2, "0") + ".webp"; }
-setTimeout(() => { for (let i = 0; i <= 30; i++) { const im = new Image(); im.decoding = "async"; im.src = koyYol(i); koy.resim[i] = im; } }, 0);
+setTimeout(() => { for (let i = 0; i <= KOY_RESIM_SON; i++) { const im = new Image(); im.decoding = "async"; im.src = koyYol(i); koy.resim[i] = im; } }, 0);
 
 function koyKayit() {
   if (typeof save !== "object" || !save) return { y: {}, son: "" };
@@ -194,15 +202,16 @@ function koyEkranYaz() {
     `<div class="koy-sahne" style="background-image:url('${koyYol(0)}')">`;
   // Köylüler: yapı sayısı kadar (en az 1, en çok 3) dolaşır
   const koyluSay = Math.max(1, Math.min(3, Math.ceil(kurulu / 2)));
-  for (let j = 0; j < koyluSay; j++) {
-    const kl = KOY_KOYLU[j];
-    h += `<div class="koy-koylu" data-j="${j}"><div class="koy-koylu-govde"><div class="koy-koylu-resim kare-dur" style="background-image:url('${koyYol(kl.dur)}')"></div>` +
+  const gezenler = KOY_HAYVAN.map((a) => Object.assign({ hayvan: 1 }, a)).concat(KOY_KOYLU.slice(0, koyluSay));
+  for (let j = 0; j < gezenler.length; j++) {
+    const kl = gezenler[j];
+    h += `<div class="koy-koylu${kl.hayvan ? " koy-hayvan koy-" + kl.ad : ""}" data-j="${j}"${kl.boy ? ` style="width:${kl.boy}%"` : ""}><div class="koy-koylu-govde"><div class="koy-koylu-resim kare-dur" style="background-image:url('${koyYol(kl.dur)}')"></div>` +
       `<div class="koy-koylu-resim kare-yuru" style="background-image:url('${koyYol(kl.yuru)}')"></div></div></div>`;
   }
   KOY_YAPILAR.forEach((y, i) => {
-    const s = k.y[y.k], [x, yy] = KOY_YER[i];
+    const s = k.y[y.k], [x, yy, boy] = KOY_YER[i];
     const yeni = koy.yeni && koy.yeni.i === i;
-    h += `<button type="button" class="koy-arsa${s ? " dolu" : ""}${koy.secili === i ? " secili" : ""}${yeni ? " yeni" : ""}" style="left:${x}%;top:${yy}%;z-index:${2 + yy}" onclick="koySec(${i})" aria-label="${escapeHtml(t(y.ad))}">`;
+    h += `<button type="button" class="koy-arsa${s ? " dolu" : ""}${koy.secili === i ? " secili" : ""}${yeni ? " yeni" : ""}" style="left:${x}%;top:${yy}%;width:${20 * boy}%;z-index:${2 + yy}" onclick="koySec(${i})" aria-label="${escapeHtml(t(y.ad))}">`;
     if (s) {
       h += `<span class="koy-yapi s${s} y-${y.k}" style="background-image:url('${koyYol(i * 3 + s)}');animation-delay:${-i * 0.37}s"></span>`;
       if (y.k === "ev" || y.k === "firin" || y.k === "demirci") h += `<span class="koy-duman"><i></i><i></i><i></i></span>`;
@@ -243,7 +252,10 @@ function koyEkranYaz() {
 // ---- Köylüler yürür (kullanıcı, 21 Ara: "Karakterler yürümüyor ... yürüsünler, resim kod karışık çalışsın") ----
 // Resim: yürürken iki ChatGPT karesi (duruş ↔ adım) sırayla değişir; dururken duruş karesi sallanıp el sallar.
 // Kod: köylü çayırda bir yapının önüne ya da yola yürür, gövdesi adımla zıplar ve öne eğilir, yönüne döner, varınca durup bekler.
-const KOY_DURAK = [[8, 62], [24, 50], [46, 52], [70, 56], [92, 60], [10, 95], [30, 93], [50, 96], [74, 95], [93, 94], [4, 30], [3, 80]];
+// Köylüler yollarda yürür; hayvanlar boş çimenlerde otlar
+const KOY_DURAK = [[6, 93], [19, 76], [33, 58], [49, 52], [63, 44], [77, 36], [95, 31], [26, 22], [36, 6], [8, 58], [69, 13], [69, 60], [74, 70], [47, 74], [41, 96], [88, 64]];
+const KOY_OTLAK = [[30, 84], [40, 90], [10, 64], [62, 64], [86, 47], [38, 22], [90, 18], [60, 27], [22, 92], [56, 88]];
+function koyDuraklari(k) { return k.hayvan ? KOY_OTLAK : KOY_DURAK; }
 koy.koylular = [];
 function koyKoyluBasla() {
   const el = document.getElementById("koy-ekran");
@@ -251,8 +263,9 @@ function koyKoyluBasla() {
   el.querySelectorAll(".koy-koylu").forEach((d, j) => {
     let k = koy.koylular[j];
     if (!k) {
-      const [x, y] = KOY_DURAK[(j * 5 + 2) % KOY_DURAK.length];
-      k = koy.koylular[j] = { x, y, hx: x, hy: y, bekle: 300 + j * 700, faz: j * 1.7, yon: 1, hiz: 7.5 + j * 1.6 };
+      const a = j < KOY_HAYVAN.length ? KOY_HAYVAN[j] : null;
+      const liste = a ? KOY_OTLAK : KOY_DURAK, [x, y] = liste[(j * 5 + 2) % liste.length];
+      k = koy.koylular[j] = { x, y, hx: x, hy: y, bekle: 300 + j * 700, faz: j * 1.7, yon: j % 2 ? -1 : 1, hiz: a ? a.hiz : 7.5 + j * 1.6, hayvan: !!a };
     }
     k.el = d;
     koyKoyluYerlestir(k, performance.now());
@@ -273,18 +286,18 @@ function koyKoyluKare(k, dt, an) {
   if (k.bekle > 0) {
     k.bekle -= dt * 1000;
     if (k.bekle <= 0) { // yeni hedef: uzakça başka bir durak
-      let n; do { n = KOY_DURAK[Math.floor(Math.random() * KOY_DURAK.length)]; } while (Math.hypot(n[0] - k.x, n[1] - k.y) < 15);
+      const liste = koyDuraklari(k); let n; do { n = liste[Math.floor(Math.random() * liste.length)]; } while (Math.hypot(n[0] - k.x, n[1] - k.y) < 15);
       k.hx = n[0]; k.hy = n[1];
     }
     k.yuruyor = false;
   } else {
     const dx = k.hx - k.x, dy = (k.hy - k.y) * 2, u = Math.hypot(dx, dy); // sahne yatayda iki kat geniş: dikey adım ölçeklenir
-    if (u < 0.6) { k.bekle = 1200 + Math.random() * 2200; k.yuruyor = false; }
+    if (u < 0.6) { k.bekle = k.hayvan ? 2500 + Math.random() * 4500 : 1200 + Math.random() * 2200; k.yuruyor = false; } // hayvan varınca otlar
     else {
       const ad = Math.min(u, k.hiz * dt);
       k.x += dx / u * ad; k.y += dy / u * ad / 2;
       if (Math.abs(dx) > 0.2) k.yon = dx > 0 ? 1 : -1;
-      k.yuruyor = true; k.faz += dt * 9;
+      k.yuruyor = true; k.faz += dt * (k.hayvan ? 7 : 9);
     }
   }
   koyKoyluYerlestir(k, an);
@@ -298,8 +311,13 @@ function koyKoyluYerlestir(k, an) {
   if (!govde) return;
   if (k.yuruyor) {
     govde.classList.toggle("adim", Math.floor(k.faz / Math.PI) % 2 === 1); // her adımda resim karesi değişir
-    const zip = Math.abs(Math.sin(k.faz)) * 9;
-    govde.style.transform = `scaleX(${k.yon}) translateY(${-zip}%) rotate(${4 + Math.sin(k.faz) * 3}deg)`;
+    const zip = Math.abs(Math.sin(k.faz)) * (k.hayvan ? 4 : 9);
+    govde.style.transform = `scaleX(${k.yon}) translateY(${-zip}%) rotate(${(k.hayvan ? 1 : 4) + Math.sin(k.faz) * (k.hayvan ? 1.5 : 3)}deg)`;
+  } else if (k.hayvan) {
+    // Otlama: başını eğip kaldırır (öne doğru eğilme), karnı nefesle şişer, arada kuyruk sallar gibi kıpırdar
+    govde.classList.remove("adim");
+    const t = an / 1000 + k.faz, egil = Math.max(0, Math.sin(t * 0.9));
+    govde.style.transform = `scaleX(${k.yon}) rotate(${egil * 7 + Math.sin(t * 9) * egil * 1.2}deg) scale(${1 + Math.sin(t * 2.4) * 0.025}, ${1 - Math.sin(t * 2.4) * 0.02})`;
   } else {
     govde.classList.remove("adim");
     const t = an / 1000 + k.faz;

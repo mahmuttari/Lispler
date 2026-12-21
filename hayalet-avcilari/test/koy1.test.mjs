@@ -73,9 +73,9 @@ try {
   sina(`bölüm geçince değirmen parası ve fırın canı (${JSON.stringify(bl)})`, () => { assert.equal(bl.lv, 1); assert.ok(bl.para >= 160); assert.ok(bl.hp >= 2); });
   // Görseller ve sesler
   await p.evaluate(() => { game.running = false; koyEkranAc(); });
-  await p.waitForFunction(() => { for (let i = 0; i <= 30; i++) { const im = koy.resim[i]; if (!im || !im.complete || !im.naturalWidth) return false; } return true; }, null, { timeout: 90000 }).catch(() => {});
-  const gr = await p.evaluate(() => { const eksik = []; for (let i = 0; i <= 30; i++) { const im = koy.resim[i]; if (!im || !im.naturalWidth) eksik.push(i); } return eksik; });
-  sina('31 köy görseli iner', () => assert.deepEqual(gr, []));
+  await p.waitForFunction(() => { for (let i = 0; i <= KOY_RESIM_SON; i++) { const im = koy.resim[i]; if (!im || !im.complete || !im.naturalWidth) return false; } return true; }, null, { timeout: 90000 }).catch(() => {});
+  const gr = await p.evaluate(() => { const eksik = []; for (let i = 0; i <= KOY_RESIM_SON; i++) { const im = koy.resim[i]; if (!im || !im.naturalWidth) eksik.push(i); } return eksik; });
+  sina('37 köy görseli iner (yapılar, köylüler, hayvanlar, çayır)', () => assert.deepEqual(gr, []));
   const sesler = await p.evaluate(async () => { const r = []; for (const a of ['koyKur', 'koySeviye', 'koyTopla', 'koyYasasin']) r.push((await fetch('sfx/oyun/' + a + '-1.m4a')).ok); return r; });
   sina('4 köy sesi var', () => assert.deepEqual(sesler, [true, true, true, true]));
   const anim = await p.evaluate(() => { const q = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).animationName : null; }; return { yapi: q('.koy-yapi'), duman: q('.koy-duman i') }; });
@@ -83,8 +83,8 @@ try {
   // Köylüler yürür: konum değişir, yürürken resim karesi (duruş ↔ adım) değişir
   const yr = await p.evaluate(async () => { const el = () => [...document.querySelectorAll('#koy-ekran .koy-koylu')]; const k0 = el().map((d) => d.style.left + d.style.top);
     let adim = 0, dur = 0; for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 70)); for (const d of el()) { if (d.firstElementChild.classList.contains('adim')) adim++; else dur++; } }
-    return { n: el().length, degisen: el().filter((d, i) => d.style.left + d.style.top !== k0[i]).length, adim, dur }; });
-  sina(`köylüler yürür, adım karesi değişir (${JSON.stringify(yr)})`, () => { assert.ok(yr.n >= 1); assert.ok(yr.degisen >= 1); assert.ok(yr.adim > 0 && yr.dur > 0); });
+    return { n: el().length, hayvan: document.querySelectorAll('#koy-ekran .koy-hayvan').length, degisen: el().filter((d, i) => d.style.left + d.style.top !== k0[i]).length, adim, dur }; });
+  sina(`köylüler ve hayvanlar (koyun, keçi, inek) gezinir, adım karesi değişir (${JSON.stringify(yr)})`, () => { assert.ok(yr.n >= 5); assert.equal(yr.hayvan, 4); assert.ok(yr.degisen >= 1); assert.ok(yr.adim > 0 && yr.dur > 0); });
 } finally {
   await b.close(); sunucu.close();
 }

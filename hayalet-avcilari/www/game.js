@@ -68,7 +68,7 @@ const audio = {
   _v(cat) { const v = this.volumes && this.volumes[cat]; return v == null ? 1 : v; },
   init() {
     if (this.ctx) {
-      if (this.ctx.state === "suspended") this.ctx.resume();
+      if (this.ctx.state !== "running" && this.ctx.state !== "closed") { try { const sz = this.ctx.resume(); if (sz && sz.catch) sz.catch(() => {}); } catch (_) {} } // GZD1: iOS "interrupted" (arama/Siri sonrası) durumunda da uyanır
       this.preloadSamples();
       return;
     }
@@ -1474,7 +1474,7 @@ function loadSave() {
 
 function persistSave() {
   if (typeof BulutKayit !== "undefined" && BulutKayit.kaydedildi) BulutKayit.kaydedildi(save); // ESL1: damga + gecikmeli otomatik bulut eşitlemesi
-  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} // GZD1: depolama dolu/kapalıyken çağıran yarıda kesilmesin
 }
 
 // Oyun içi onay penceresi (tarayıcının confirm() kutusu yerine). Claude denemesi korumalı çerçevede (sandbox) çalışır; orada confirm()
@@ -2363,7 +2363,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
             vy: (dyr / dist) * speed,
             target: null, // hedef yok → hasar uygulanmaz, sadece görsel
             damage: 0,
-            life: dist / speed + 0.5,
+            life: dist / speed, // GZD1: hedefsiz görsel roket hedefin yerinde patlar (360 px ötesinde değil)
           });
         } else {
           game.effects.push({
@@ -3761,7 +3761,7 @@ function drawPickupGovde(ctx, p) {
     ctx.closePath();
     ctx.fill();
     if (typeof mucevherParilti === "function") mucevherParilti(ctx, performance.now(), p.x + 7);
-  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum" || p.kind === "azirh" || p.kind === "nsilah" || p.kind === "taki") && typeof sandikPikapCiz === "function") { // AZR1c: zırh kalkanı; AZR4
+  } else if ((p.kind === "esya" || p.kind === "silah" || p.kind === "kostum" || p.kind === "azirh" || p.kind === "nsilah" || p.kind === "taki" || p.kind === "tava") && typeof sandikPikapCiz === "function") { // AZR1c: zırh kalkanı; AZR4; GZD1: tava da çizilir
     sandikPikapCiz(ctx, p); // SND2: sandık ganimeti (eşya kesesi; silah + ⏳ rozeti); SND3: kostüm
   }
   ctx.restore();
@@ -4175,7 +4175,14 @@ window.addEventListener("load", () => {
   setInterval(() => { if (!document.hidden) surUyumDenetle(); }, SUR_UYUM_ARALIK_MS);
 });
 
+// GZD1: çift dokunuşta iki oda kurulmasın (ilk oda sahipsiz kalıp listede görünüyordu)
+let _odaKuruluyor = false;
 async function submitCreateRoom() {
+  if (_odaKuruluyor) return;
+  _odaKuruluyor = true;
+  try { await submitCreateRoomIc(); } finally { _odaKuruluyor = false; }
+}
+async function submitCreateRoomIc() {
   if (!save.playerName) { showToast(t("Önce avcı adını ayarla")); return; }
   const name = (document.getElementById("room-name-input").value || "").trim() || t("Oda");
   showToast(t("⏳ Oda kuruluyor..."));
@@ -4394,6 +4401,7 @@ function enterLobby(room) {
   online._yjYok = false;
   online._sdYok = false;
   online._sdNadirYok = false; // AZR1c
+  online._elYok = false; online._bsYok = false; // GZD1: önceki odadan kalmasın
   online.vuranlar = new Set();
   online.vurduklarim = new Map();
   showScreen("screen-lobby");
@@ -4692,6 +4700,7 @@ async function odadanCik() {
   online.ayriliyor = true;
   if (game.running && online.mode) flushOnlineRewards();
   stopMpSync();
+  if (typeof gzhKapat === "function") gzhKapat(); // GZD1
   stopRoomListener();
   odaNabziniDurdur();
   const uid = online.uid;
@@ -4719,6 +4728,9 @@ async function odadanCik() {
 // Oda silindi (eski sürümlü host çıktı ya da oda kapandı): kazançlar kaydedilir
 function odaKapandi() {
   if (game.running && online.mode) flushOnlineRewards();
+  _yukleSayaci++; game._yukle = false; game._istemciBolumYukle = false; // GZD1: süren parçalı bölüm kurulumu menüde devam etmesin
+  if (typeof audio !== "undefined" && audio.ortamDurdur) audio.ortamDurdur(); // GZD1: şelale/lav sesi menüde sürmesin
+  if (typeof gzhKapat === "function") gzhKapat(); // GZD1
   stopMpSync();
   stopRoomListener();
   odaNabziniDurdur();
@@ -4800,7 +4812,9 @@ async function geriDonusDenetle(soru) {
   const uid = online.uid || await onlineKimlik();
   if (!uid) return;
   online.uid = uid;
+  online.lastError = null;
   const oda = await rtdb.get(`rooms/${s.oda}`);
+  if (!oda && online.lastError) return; // GZD1: ağ hatası "oda yok" sayılmaz, geri dönüş kaydı korunur
   if (!oda || oda.status !== "playing") { sonOdaSil(); return; }
   if (btn) { btn.style.display = ""; btn.dataset.oda = s.oda; }
   if (soru && !game.running && document.getElementById("screen-menu").classList.contains("active")) {
@@ -5622,6 +5636,7 @@ function hayaletGitti(g) {
     }
     game.totalCaught++;
     pgsHayalet(game.totalCaught);
+    if (typeof bulmacaAvSans === "function") bulmacaAvSans(g); // GZD1: konuk da bulmaca bulur (yalnız kurucuda düşüyordu)
     if (!(iz.cam && iz.camSes)) { if (g.fromBoss && typeof audio.minyonOl === "function") audio.minyonOl(); else audio.kill(); } // CAM1: cam sesi çaldıysa kill çalmaz (çift ses yok); BTS1: minyonun tatlı "pof"u
   }
   if (typeof kolOlum === "function") kolOlum(g, !!(vurus && performance.now() - vurus < 3000)); // KOL1: istemcide kart (boss herkese)
@@ -8849,8 +8864,9 @@ const keys = {};
 function setupKeyboard() {
   if (window._kbInited) return;
   window._kbInited = true;
-  window.addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = true; });
-  window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+  window.addEventListener("keydown", (e) => { if (e.key) keys[e.key.toLowerCase()] = true; }); // GZD1: otomatik doldurma key'siz olay üretir
+  window.addEventListener("keyup", (e) => { if (e.key) keys[e.key.toLowerCase()] = false; });
+  window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; }); // GZD1: odak gidince tuş basılı kalmasın
 }
 
 function readKeyboardInput() {
@@ -9349,6 +9365,7 @@ function update(dt, now) {
   const kb = readKeyboardInput();
   if (kb) { dirX = kb.x; dirY = kb.y; }
   if (typeof gizliKare === "function") gizliKare(dt); // GZH1: uzak gizli hayaletin konumu
+  if (!_mg && typeof ftaKare === "function") ftaKare(dt, now); // FTA1: nadir komik hayalet (foto-avi.js)
   { const gz = typeof gizliGirdi === "function" ? gizliGirdi(dirX, dirY, dt, now) : null; if (gz) { dirX = gz.x; dirY = gz.y; } } // GZH1: gizli hayaletsem girdi hayaleti, yapay zekâ avcımı yürütür
   if (game.menude) { dirX = 0; dirY = 0; } // çevrimiçi menü açıkken oyun sürer, oyuncu durur
   if (game._aracIci) { dirX = 0; dirY = 0; } // ARC1: tankın içindeyken tank sürülür (arac.js), oyuncu yürümez
@@ -10256,6 +10273,7 @@ function gec1Miknatis(dt) {
     const dx = P.x - p.x, dy = P.y - p.y, d = Math.hypot(dx, dy);
     if (d < P.r + 14) {
       collectPickup(p);
+      if (online.mode === "host" && degerliToplama(p.kind) && game._alindi) game._alindi.push([kimlik(p), String(online.uid || "")]); // GZD1: mıknatısla alınan değerli de onaylanır (çift ödül olmasın)
       game.pickups.splice(i, 1);
       continue;
     }
@@ -12016,7 +12034,8 @@ function render() {
   if (typeof elitAltCiz === "function") elitAltCiz(ctx); // BEC1: elit uyarıları (şifa halkası, ışınlanma işareti, atılış çizgisi, gölge)
   for (const g of game.ghosts) if (!g.isBoss) drawGhost(ctx, g);
   for (const g of game.ghosts) if (g.isBoss) drawGhost(ctx, g);
-  if (online.mode && typeof gizliCiz === "function") gizliCiz(ctx); // GZH1: gizli hayalet (oyuncunun yönettiği)
+  if (online.mode && typeof gzhCiz === "function") gzhCiz(ctx); // GZH1: gizli hayalet (oyuncunun yönettiği)
+  if (typeof ftaCiz === "function") ftaCiz(ctx); // FTA1: fotoğrafı çekilecek nadir hayalet
   if (typeof zirhEfektCiz === "function") zirhEfektCiz(ctx); // ZIR2: kıvılcım ve uçan zırh parçaları
   if (typeof bossEvreUstCiz === "function") bossEvreUstCiz(ctx); // BOS5: evre kalkanı kabarcığı, öfke halkası
   if (typeof bossSaldiriUstCiz === "function") bossSaldiriUstCiz(ctx); // BOS2: bumerang, boss kalkanı
@@ -12554,6 +12573,11 @@ function oyunSaatiniKaydir(ms) {
     }
   }
   if (game.activePower && typeof game.activePower.expires === "number" && game.activePower.expires > simdi) game.activePower.expires += ms;
+  // GZD1: bölüm geçişi damgaları ve ganimet/güç bekleme süreleri de duraklamada erimesin
+  const gs = game.gec1;
+  if (gs) for (const k in gs) if (k.endsWith("Bas") && typeof gs[k] === "number" && gs[k] > 0) gs[k] += ms;
+  if (typeof game.bossGanimetBitis === "number" && game.bossGanimetBitis > simdi) game.bossGanimetBitis += ms;
+  if (typeof game.gucBitis === "number" && game.gucBitis > 0) game.gucBitis += ms;
 }
 
 // Çevrimiçi oyunda menü oyunu durdurmaz: host dursa herkesin oyunu donardı
@@ -12601,8 +12625,10 @@ function quitToMenu() {
     game.runPara = 0; game.runElmas = 0; game.runZumrut = 0;
     persistSave();
   }
+  if (typeof kolYerdekileriVer === "function") kolYerdekileriVer(); // GZD1: menüye dönerken yerde kalan kart kaybolmasın
   game._duraklamaBas = 0;
   game.running = false;
+  if (typeof audio !== "undefined" && audio.ortamDurdur) audio.ortamDurdur(); // GZD1
   game.menude = false;
   turPerdeleriniKapat();
   turMuzigiSondur();
@@ -12673,6 +12699,7 @@ function odulSayaclariniBitir() {
 // reklamsiz: arkadaşın davetiyle odaya geçerken (arkadaslar.js davetiKabulEt) oyun sonu reklamı gösterilmez
 // siralama: çevrimiçi turun sıralaması (turSiralamasi); birinci kupa kazanır
 function oyunSonu(won, cevrimici, reklamsiz = false, siralama = null) {
+  if (typeof dugmeDuzenAcikMi === "function" && dugmeDuzenAcikMi() && typeof dugmeDuzenKapat === "function") dugmeDuzenKapat(); // GZD1: düğme düzenleyici sonuç ekranının üstünde kalmasın
   if (typeof kolYerdekileriVer === "function") kolYerdekileriVer(); // KOL2: yerde kalan kartlar kaybolmaz
   game.running = false;
   game.menude = false;

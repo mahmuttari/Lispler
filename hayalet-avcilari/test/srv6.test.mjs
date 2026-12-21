@@ -29,7 +29,8 @@ try {
   const { chromium } = await import(pathToFileURL(PW).href);
 
   statik = http.createServer((q, r) => {
-    istekler.push(q.url);
+    // SUR-UYUM sürüm denetimi dosyaları HEAD ile yoklar (gövde inmez); 1e yalnız gerçek indirmeleri (GET) sayar
+    if (q.method !== 'HEAD') istekler.push(q.url);
     const f = path.join(WWW, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
     if (!f.startsWith(WWW) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'content-type': TUR[path.extname(f)] || 'application/octet-stream' });

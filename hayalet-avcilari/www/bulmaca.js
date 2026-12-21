@@ -62,6 +62,7 @@ function bulSureYaz(ms) {
 }
 
 // --- Bulma: yakalanan hayalette ara sıra (tohumlu), oyun başına en çok 1 ---
+let _bulBekleZ = 0; // GZD1: bekleme sayacının zamanlayıcısı
 let _bulOyundaBulundu = false;
 function bulmacaOyunBasi() { _bulOyundaBulundu = false; }
 function bulmacaAvSans(g) {
@@ -142,7 +143,8 @@ function bulListeCiz() {
   el.innerHTML = h;
   if (bulKalanMs(k) > 0) {
     _bulAktif = null;
-    const z = setInterval(() => {
+    if (_bulBekleZ) clearInterval(_bulBekleZ); // GZD1: liste yeniden çizilince eski sayaç birikmesin
+    const z = _bulBekleZ = setInterval(() => {
       const s = el.querySelector("[data-bul-bekle]");
       if (!el.classList.contains("acik") || !s) { clearInterval(z); return; }
       const kk = bulKayit();
@@ -203,7 +205,7 @@ function bulCozuldu() {
   if (typeof konfetiPatlat === "function") konfetiPatlat();
   if (typeof audio === "object" && audio.buy) audio.buy();
   showToast(t("🧩 Bulmacayı çözdün! +{n} 💰", { n: odul }));
-  if (typeof akiSayacYaz === "function") try { akiSayacYaz(); } catch (_) {}
+  if (typeof akiSayacYaz === "function") for (const id of ["menu-para", "shop-para"]) { const pe = document.getElementById(id); if (pe) akiSayacYaz(pe, save.para); } // GZD1: sayaç ödülden sonra güncellenir
   bulListeCiz();
   bulRozetGuncelle();
 }

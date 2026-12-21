@@ -1456,7 +1456,7 @@ function aracHudKur() {
   if (!window._aracKlavye) {
     window._aracKlavye = true;
     window.addEventListener("keydown", (e) => {
-      if (e.repeat || !game || !game.running || e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.repeat || !game || !game.running || game.paused || game.menude || game.evPerde || e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       if (e.key === "e" || e.key === "E") { if (aracTank && (aracTank.icinde || aracYakin())) aracBinIn(); }
     });
   }

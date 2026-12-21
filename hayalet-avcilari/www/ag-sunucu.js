@@ -1171,7 +1171,7 @@
     } else if (tur === 2) {
       if (a === AG.kimlik) {
         K.hSay.hasar++;
-        if (typeof game !== 'undefined' && game.player && !game.player.dead && !(game.player.invuln > 0) && (AG.ekBayrak() & 12) === 0) {
+        if (typeof game !== 'undefined' && game.player && !game.player.dead && !(game.player.invuln > 0) && (AG.ekBayrak() & 12) === 0 && !game._bykTut && !game._yukle) { // GZD1: geçiş perdesi açıkken (kare ilerlemiyor) hasar işlenmez
           if (typeof damagePlayer === 'function') {
             if (e._mermi || (K.dmermiler && K.dmermiler.has(b))) damagePlayer('mermi'); // AZR1: sunucu mermisi = atış (avcı zırhı yutar)
             else damagePlayer(); // hayalet teması, boss, alan: eskisi gibi

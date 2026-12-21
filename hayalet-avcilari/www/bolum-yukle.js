@@ -12,6 +12,7 @@ const BYK = { aktif: false, hedef: 0, ucus: false, bas: 0, kendiAn: 0, kod: "", 
 // Bölüm geçişini başlatır: hedef bölüm, ucus true ise perde Dünya Turu uçuşudur (tur-ucus.js), değilse burada açılır.
 function bykBaslat(hedef, secenek) {
   const s = secenek || {};
+  BYK.izgHedef = -1; BYK.izgAn = 0; // GZD1
   BYK.aktif = true; BYK.hedef = hedef; BYK.ucus = !!s.ucus; BYK.bas = performance.now(); BYK.kendiAn = 0; BYK.kod = s.kod || "";
   game._bykTut = true;
   if (!BYK.ucus) bykPerdeAc(hedef);
@@ -35,7 +36,27 @@ function bykKendiDurum() {
   let kalan = 0, toplam = 0;
   if (BYK.kod && typeof window.gorselUlkeKalan === "function") { const r = window.gorselUlkeKalan(BYK.kod); kalan = r.kalan; toplam = r.toplam; }
   const resim = toplam ? (toplam - kalan) / toplam : 1;
-  return { hazir: bolum && kalan === 0, oran: Math.min(1, (bolum ? 0.5 : 0.15) + 0.5 * resim) };
+  return { hazir: bolum && kalan === 0 && bykIzgaraHazir(bolum), oran: Math.min(1, (bolum ? 0.5 : 0.15) + 0.5 * resim) };
+}
+// GZD1 (21 Aralık 2026): çevrimiçinde sunucu yürüyüşünün engel ızgarası da perde ARDINDA kurulur. Eskiden ızgara perde kalktıktan
+// sonra, oyun karelerinin içinde kuruluyordu (telefonda saniyeler): o sürede oyuncu sunucuya girdi yollamıyor, öbür ekranlarda eski
+// yerinde donmuş görünüp ızgara bitince ışınlanıyor, kurucunun haritası gitmediği için hayalet de geç doğuyordu.
+const BYK_IZGARA_EN_COK_MS = 20000; // ızgara bu sürede kurulmazsa perde yine kalkar (eski davranış)
+function bykIzgaraSurdur() {
+  const A = window.AgSunucu;
+  if (!A || !A._k || !A.haritaDenetle || !online || !online.mode || game._yukle || game.level !== BYK.hedef) return;
+  if (!(A.bagliMi && A.bagliMi()) || !A._k.tahmin) return;
+  const t0 = performance.now();
+  try { do { A.haritaDenetle(performance.now()); } while (A._k.haritaIs && performance.now() - t0 < 120); } catch (_) {}
+}
+function bykIzgaraHazir(bolum) {
+  if (!bolum) return false;
+  const A = window.AgSunucu;
+  if (!A || !A._k || !online || !online.mode || !(A.bagliMi && A.bagliMi()) || !A._k.tahmin) return true; // tek kişilik, sunucu kapalı ya da bağlı değil
+  if (BYK.izgHedef !== BYK.hedef) { BYK.izgHedef = BYK.hedef; BYK.izgAn = performance.now(); }
+  if (performance.now() - BYK.izgAn > BYK_IZGARA_EN_COK_MS) return true;
+  const K = A._k;
+  return !!(K.izgara && !K.haritaIs && K.haritaSeviye === (game.level || 0));
 }
 // Odadaki öbür oyuncular (hz yazan, yakın zamanda ses veren) hedef bölümü yükledi mi? { bekleyen, toplam }
 function bykOdaDurum(hedef) {
@@ -87,6 +108,7 @@ function bykTik() {
     game._turGecisSon = 0; game._turGeciste = false; game._turSonraki = null; game._turJeton = null;
   }
   if (!BYK.aktif) return;
+  bykIzgaraSurdur(); // GZD1
   const d = bykDurum();
   if (!BYK.ucus) {
     bykPerdeYaz(d);

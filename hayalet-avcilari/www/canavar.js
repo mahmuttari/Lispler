@@ -1,8 +1,8 @@
 /* ============================================================
    HAYALET AVCILARI — CANAVAR YETİŞTİRME (CNV1)
    Kullanıcı (21 Aralık 2026, tasarım onayı: "Başlasın bu tasarım."):
-   - Mağarada parıldayan bir yumurta bulunur (ilk mağarada mutlaka; çevrimiçinde mağara olmadığı için 4. bölümden sonra
-     bazen haritada da çıkar). Yumurta 3 bölüm sonra çatlar, yavru canavar çıkar.
+   - Mağarada parıldayan bir yumurta bulunur (yumurtası olmayana her mağarada; mağaralar çevrimiçinde de var, MGR6). Mağara
+     kapalıysa (çevrimiçi oda kuralı mg alanını bilmiyorsa) 4. bölümden sonra bazen haritada çıkar. Yumurta 3 bölüm sonra çatlar, yavru canavar çıkar.
    - Menüdeki "🥚 Canavarım" ekranında parayla üç yem verilir: 🍖 et (ateş), 🍓 meyve (rüzgâr), 💎 kristal (kristal).
      10 yemde gençleşir, 30 yemde yetişkin olur; şekli en çok yediği yeme göre değişir.
    - "Yanına al" deyince pet gibi oyuncuyla gelir (save.pet = "canavar"; aynı anda ya pet ya canavar). Ateşli canavar
@@ -148,7 +148,7 @@ function cnvKare(dt, now) {
   cnvKalkan(now);
 }
 
-// Yumurta: yumurtası olmayan oyuncu için mağaranın ortadaki odasında; çevrimiçinde 4. bölümden sonra bazen haritada
+// Yumurta: yumurtası olmayan oyuncu için mağaranın ortadaki odasında; mağara kapalıysa 4. bölümden sonra bazen haritada
 function cnvYumurtaYerlestir() {
   const k = cnvKayit();
   if (k.yum || cnv.yumurta) return;
@@ -159,7 +159,7 @@ function cnvYumurtaYerlestir() {
     cnv.yumurta = { x: R.cx + 40, y: R.cy - 30 };
     return;
   }
-  if (!(typeof online === "object" && online && online.mode) || cnv.haritaBakti || game.level < CNV.HARITA_ILK) return;
+  if (!(typeof magaraKapali === "function" && magaraKapali()) || cnv.haritaBakti || game.level < CNV.HARITA_ILK) return;
   cnv.haritaBakti = true;
   const tohum = ((Math.sin(game.level * 91.7 + 3.1) + 1) / 2);
   if (tohum > CNV.HARITA_SANS) return;

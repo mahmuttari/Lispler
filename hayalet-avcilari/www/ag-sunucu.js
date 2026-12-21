@@ -138,7 +138,7 @@
         AG.hos = h;
         AG.kimlik = h.kimlik;
         AG.taban = aday.adres;
-        aday.hata = 0; // DNT-B-2: bağlanınca deneme sayacı sıfırlanır
+        aday.hata = 0; aday.girdi = true; // DNT-B-2: bağlanınca deneme sayacı sıfırlanır; GZD2: bu odada bu sunucuya bir kez girildi (oda orada)
         AG.durum = 'bagli';
         AG._k.deneme = 0;
         AG.istatistik.baglanma++;
@@ -237,8 +237,9 @@
   function sonraki() {
     if (!AG._k.calisiyor || AG.bagliMi()) return;
     var simdiki = AG._k.adaylar[AG._k.adayIndeks]; // DNT-B-2: ping'e yanıt veren (oto sırasındaki) sunucu anlık hatada hemen bırakılmaz
-    if (simdiki && !simdiki.uyumsuz && isFinite(simdiki.ping) && (simdiki.hata || 0) < 3) { // DNT-B-2: en çok 3 kez geri çekilerek aynı sunucuyu dene (oda iki sunucuya bölünmesin)
-      simdiki.hata = (simdiki.hata || 0) + 1; // DNT-B-2
+    if (simdiki && !simdiki.uyumsuz && isFinite(simdiki.ping) && (simdiki.hata || 0) < (simdiki.girdi ? 12 : 3)) { // GZD2: oda bu sunucudaysa (girdi) kendi ağımız kopunca ~2 dk aynı sunucu denenir; 7 sn'de başka sunucuya geçmek odayı bölüyordu
+      // DNT-B-2: en çok 3 kez geri çekilerek aynı sunucuyu dene (oda iki sunucuya bölünmesin)
+      if (!(simdiki.girdi && typeof navigator !== 'undefined' && navigator.onLine === false)) simdiki.hata = (simdiki.hata || 0) + 1; // DNT-B-2; GZD2: cihaz çevrimdışıyken deneme hakkı harcanmaz
       bekleVeBaglan(); // DNT-B-2
       return; // DNT-B-2
     } // DNT-B-2

@@ -4549,6 +4549,7 @@ function setupOnDisconnect() {
 function hostuDevret() {
   const r = online.cachedRoom;
   if (!r || !online.roomId || online.mode !== "host") return;
+  if (!game.running) return; // GZD2: lobide devir yok (kurucu davet için uygulama değiştirince tacı kaybetmesin); oyun içinde oda donmasın diye devredilir
   const players = r.players || {};
   const adaylar = Object.keys(players).filter((u) => u !== online.uid);
   if (!adaylar.length) return;
@@ -4717,10 +4718,12 @@ async function odadanCik() {
   // KPN1 (20 Ara 2026, kullanıcı: "Oda kurduğu yerden ayrılınca oda hala yerinde kalıyor. Oda kapansın kurucu ayrıldığında"):
   // kurucu kendisi ayrılınca oda öbür oyuncular varken de silinir; onlar "Oda kapandı" görür, kazançları kaydedilir (odaKapandi).
   // Bağlantı kopması (onDisconnect) ve arka plana geçiş eskisi gibi kurucuyu devreder: kısa kopmada oyun bitmesin.
-  if (oyunda && !hostum) { await rtdb.put(`rooms/${roomId}/ayrilanlar/${uid}`, ayrilmaKaydi()); sonOdaYaz(roomId); } // AYR1: oyundan çıkan sıralamada kalır, geri dönebilir
+  // GZD2: bağlantı yokken yazımlar yanıt vermez; eskiden "Odadan Ayrıl" sonsuza dek bekliyordu. En çok 2,5 sn beklenir, yazım SDK kuyruğunda kalır.
+  const enCok = (soz) => Promise.race([Promise.resolve(soz).catch(() => {}), new Promise((coz) => setTimeout(coz, 2500))]);
+  if (oyunda && !hostum) { await enCok(rtdb.put(`rooms/${roomId}/ayrilanlar/${uid}`, ayrilmaKaydi())); sonOdaYaz(roomId); } // AYR1: oyundan çıkan sıralamada kalır, geri dönebilir
   else sonOdaSil();
-  if (hostum) await rtdb.remove(`rooms/${roomId}`);
-  else await rtdb.remove(`rooms/${roomId}/players/${uid}`);
+  if (hostum) await enCok(rtdb.remove(`rooms/${roomId}`));
+  else await enCok(rtdb.remove(`rooms/${roomId}/players/${uid}`));
   online.ayriliyor = false;
   durumumuYaz(); // arkadaşlara yeniden 🟢
 }
@@ -6001,6 +6004,17 @@ function flushOnlineRewards() {
 
 // --- Oyun içi çevrimiçi yardımcılar ---
 // İstemci: hayalete hasarı host'a bildirir; hayalet 3 sn içinde ölürse yakaladıklarıma sayılır
+// GZD2: konuğun Ejder Nefesi yanığı. Hayalet döngüsü yalnız kurucuda çalışır; konuğun yaktığı hayalet 1,5 sn boyunca 0,5 sn'de bir
+// 1 hasarı vuruş olarak kurucuya/sunucuya yollar (eskiden konukta yanık hiç işlemiyordu).
+function konukYanikGuncelle(now, dt) {
+  for (const g of game.ghosts) {
+    if (!g._benYaktim) continue;
+    if (!(g.burnUntil > now)) { g._benYaktim = false; continue; }
+    if (Math.random() < dt * 12) game.particles.push({ x: g.x + (Math.random() - 0.5) * g.r, y: g.y + (Math.random() - 0.5) * g.r, vx: 0, vy: -40, life: 0.35, color: Math.random() < 0.5 ? "#fb923c" : "#fde047" });
+    if (now >= (g.burnNext || 0)) { g.burnNext = now + 500; uzaktanVur(g, 1); }
+  }
+}
+
 function uzaktanVur(g, dmg) {
   if (g.sunucu) { if (window.AgSunucu && AgSunucu.vurus) AgSunucu.vurus(g, g.isBoss && typeof bossHasarSinirla === "function" ? bossHasarSinirla(g, dmg) : dmg); return; } // SRV15
   if (typeof g._idx !== "number") return;
@@ -9366,6 +9380,7 @@ function update(dt, now) {
   if (kb) { dirX = kb.x; dirY = kb.y; }
   if (typeof gizliKare === "function") gizliKare(dt); // GZH1: uzak gizli hayaletin konumu
   if (!_mg && typeof ftaKare === "function") ftaKare(dt, now); // FTA1: nadir komik hayalet (foto-avi.js)
+  if (typeof cnvKare === "function") cnvKare(dt, now); // CNV1: canavar yumurtası, ateş topu, kristal kalkan (canavar.js)
   { const gz = typeof gizliGirdi === "function" ? gizliGirdi(dirX, dirY, dt, now) : null; if (gz) { dirX = gz.x; dirY = gz.y; } } // GZH1: gizli hayaletsem girdi hayaleti, yapay zekâ avcımı yürütür
   if (game.menude) { dirX = 0; dirY = 0; } // çevrimiçi menü açıkken oyun sürer, oyuncu durur
   if (game._aracIci) { dirX = 0; dirY = 0; } // ARC1: tankın içindeyken tank sürülür (arac.js), oyuncu yürümez
@@ -9492,6 +9507,7 @@ function update(dt, now) {
 
   // ========== HOST-ONLY blok (spawn, AI, transition, AOE güç efektleri) ==========
   // Client modunda bu blok atlanır — state host'tan snapshot olarak gelir
+  if (online.mode === "client") konukYanikGuncelle(now, dt); // GZD2
   if (online.mode !== "client") {
 
   if (!_mg) { // MGR1: mağaradayken bölüm sayacı, boss, doğum ve bölüm sonu bekler (girinti değişmedi)
@@ -10106,6 +10122,7 @@ function update(dt, now) {
         if (online.mode === "client") {
           // Client: host'a hit event gönder
           uzaktanVur(g, p.dmg);
+          if (p.yaki) { g._benYaktim = true; g.burnUntil = Math.max(g.burnUntil || 0, now + 1500); if (!g.burnNext || g.burnNext < now) g.burnNext = now + 500; } // GZD2: konukta Ejder Nefesi yanığı (eskiden yalnız kurucuda yakıyordu)
           if (!(typeof zirhVurus === "function" && zirhVurus(g, p.x, p.y))) audio.hit(); // ZIR2: zırhlıda demir sesi
         } else {
           g.hp -= bossHasarSinirla(g, p.dmg);
@@ -12036,6 +12053,7 @@ function render() {
   for (const g of game.ghosts) if (g.isBoss) drawGhost(ctx, g);
   if (online.mode && typeof gzhCiz === "function") gzhCiz(ctx); // GZH1: gizli hayalet (oyuncunun yönettiği)
   if (typeof ftaCiz === "function") ftaCiz(ctx); // FTA1: fotoğrafı çekilecek nadir hayalet
+  if (typeof cnvCiz === "function") cnvCiz(ctx); // CNV1: canavar yumurtası ve ateş topları
   if (typeof zirhEfektCiz === "function") zirhEfektCiz(ctx); // ZIR2: kıvılcım ve uçan zırh parçaları
   if (typeof bossEvreUstCiz === "function") bossEvreUstCiz(ctx); // BOS5: evre kalkanı kabarcığı, öfke halkası
   if (typeof bossSaldiriUstCiz === "function") bossSaldiriUstCiz(ctx); // BOS2: bumerang, boss kalkanı

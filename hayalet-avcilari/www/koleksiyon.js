@@ -334,7 +334,7 @@ function albumAc() {
   const toplam = kolToplamSayi(), pToplam = kolKartlar.filter((x) => k.p[x.id] > 0).length;
   let h = `<div class="kol-album-kutu"><div class="kol-album-ust"><h2>📒 ${escapeHtml(t("Albüm"))}</h2><span class="kol-album-say">${toplam}/${kolKartlar.length}</span><span class="kol-album-say kol-p-say">✨ ${pToplam}/${kolKartlar.length}</span>` +
     `<button class="kol-kapat" onclick="albumKapat()" aria-label="${escapeHtml(t("Kapat"))}">✕</button></div>` +
-    `<p class="kol-album-ipucu">${escapeHtml(t("Hayaletleri yakala, kartları topla! Boss her zaman kart bırakır. Seriyi tamamla, altını kap."))}</p>`;
+    `<p class="kol-album-ipucu">${escapeHtml(t("Hayaletleri yakala, kartları topla! Boss'tan kart çıkma şansı yüksek. Seriyi tamamla, altını kap."))}</p>`;
   KOL_SERILER.forEach((s, si) => {
     const n = kolSeriSayi(si), tamam = k.s.includes(s.id);
     h += `<section class="kol-seri${tamam ? " tamam" : ""}"><div class="kol-seri-ust"><b>${s.e} ${escapeHtml(t(s.ad))}</b><span>${n}/${s.kartlar.length}</span>` +

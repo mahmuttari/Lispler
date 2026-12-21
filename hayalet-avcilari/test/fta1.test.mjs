@@ -101,6 +101,21 @@ try {
     return l;
   });
   sina('24 hayalet, kamera ve çerçeve görselleri iner', () => assert.ok(gorseller.every((w) => w > 0), JSON.stringify(gorseller)));
+  // Albüm ödülü: 23 fotoğraf varken 24.'yü (3 yıldız, öbürleri de 3) çekince büyük ödül ve usta ödülü bir kez
+  await p.evaluate(() => { ftaAlbumKapat(); const f = {}; for (let i = 1; i <= 23; i++) f[i] = 3; save.fotoAvi = { f }; save.para = 1000; save.elmas = 10; startGame(); });
+  await p.waitForFunction(() => game.running && game.player, null, { timeout: 30000 });
+  await p.evaluate(() => { fta.h = null; fta.sonraki = performance.now() - 1; });
+  await p.waitForFunction(() => fta.h && !fta.h.kacis, null, { timeout: 5000 });
+  const c7 = await p.evaluate(() => { fta.h.no = 24; fta.h.x0 = game.camera.x + game.W / 2; fta.h.y0 = game.camera.y + game.H / 2; fta.sonCek = 0; game.projectiles = []; ftaKare(0.016, performance.now()); const s = ftaCek(); return { s, para: save.para, elmas: save.elmas, t: save.fotoAvi.t, u: save.fotoAvi.u }; });
+  await p.waitForTimeout(3300);
+  const c8 = await p.evaluate(() => { const el = document.getElementById('fta-kutlama'); return el && el.textContent; });
+  sina(`albüm tamamlanınca büyük ödül: +25.000 💰 +300 💎, hepsi 3 yıldız +200 💎, kutlama (${(c8 || '').slice(0, 40)})`, () => {
+    assert.equal(c7.s.yildiz, 3); assert.equal(c7.para, 26000); assert.equal(c7.elmas, 510); assert.equal(c7.t, 1); assert.equal(c7.u, 1); assert.match(c8 || '', /ALBÜM TAMAM/); assert.match(c8, /USTA/);
+  });
+  await p.evaluate(() => { document.getElementById('fta-kutlama').querySelector('button').click(); fta.h = null; fta.sonraki = performance.now() - 1; });
+  await p.waitForFunction(() => fta.h && !fta.h.kacis, null, { timeout: 5000 });
+  const c9 = await p.evaluate(() => { fta.h.no = 5; fta.h.x0 = game.camera.x + game.W / 2; fta.h.y0 = game.camera.y + game.H / 2; fta.sonCek = 0; game.projectiles = []; ftaKare(0.016, performance.now()); ftaCek(); return { para: save.para, elmas: save.elmas }; });
+  sina('ödül ikinci kez verilmez', () => { assert.equal(c9.para, 26000); assert.equal(c9.elmas, 510); });
   const sesler = ['ftaBelir', 'ftaCek', 'ftaYeni', 'ftaKac'].filter((s) => !fs.existsSync(path.join(WWW, 'sfx', 'oyun', s + '-1.m4a')));
   sina('ses dosyaları var', () => assert.deepEqual(sesler, []));
   await p.evaluate(() => { try { render(); } catch (e) { if (game.running) throw e; } });

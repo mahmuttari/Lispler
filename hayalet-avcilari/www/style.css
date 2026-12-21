@@ -4048,3 +4048,19 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 .fta-kart.yok .fta-kart-ad { color: #6b5b95; font-size: 16px; }
 .fta-kart-yildiz { font-size: 11px; }
 @keyframes ftaSuzul { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-5px) rotate(5deg); } }
+.fta-album-odul { margin-top: 10px; font-weight: 700; color: #fde68a; line-height: 1.5; text-align: center; }
+.fta-kutlama { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(10, 5, 24, 0.72); }
+.fta-kutlama-kutu { width: min(420px, 92%); padding: 16px; border-radius: 22px; text-align: center; color: #fff; background: linear-gradient(180deg, #5b21b6, #1e0f3d); border: 3px solid #fde047; box-shadow: 0 0 30px rgba(253, 224, 71, 0.6); }
+.fta-kutlama-kutu h2 { margin: 4px 0; font-size: 26px; color: #fde047; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+.fta-kutlama-kutu p { margin: 2px 0 6px; }
+.fta-kutlama-resim { width: 150px; height: 150px; margin: 0 auto; background: center / contain no-repeat; filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.9)); }
+.fta-kutlama-odul { font-size: 24px; font-weight: 900; color: #fde68a; margin: 4px 0 10px; }
+.fta-kutlama-kutu { max-height: 94vh; overflow-y: auto; }
+@media (max-height: 520px) {
+  .fta-kutlama-kutu { padding: 10px 14px; width: min(560px, 92%); }
+  .fta-kutlama-resim { width: 84px; height: 84px; }
+  .fta-kutlama-kutu h2 { font-size: 20px; margin: 2px 0; }
+  .fta-kutlama-kutu p { margin: 0 0 2px; font-size: 14px; }
+  .fta-kutlama-odul { font-size: 19px; margin: 2px 0 6px; }
+  .fta-kutlama-kutu .btn-big { padding: 6px 24px; font-size: 18px; }
+}

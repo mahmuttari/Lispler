@@ -10,12 +10,15 @@
    - Tek başına da çevrimiçi de çalışır; her oyuncunun kendi nadir hayaleti vardır (ağa bir şey gitmez). Mağarada çıkmaz.
    Görseller ChatGPT (gorsel/CHATGPT-ISTEMI-FTA.md → www/gorsel/fta/), hareket kodla (süzülme, sallanma, parıltı).
    Sesler ElevenLabs (araclar/ses_uret_fta.py → sfx/oyun/fta*-1.m4a).
-   Kayıt: save.fotoAvi = { f: { "<no>": yıldız } }.
+   Albüm ödülü (kullanıcı, 21 Aralık 2026: "Bu albümü tamamlamanın bir ödülü olsun. Büyük bir ödül."): 24 fotoğrafın hepsi
+   +25.000 💰 ve +300 💎, hepsi 3 yıldız olunca "Usta Fotoğrafçı" +200 💎. Ödül doğrudan kayda yazılır (save.para, save.elmas).
+   Kayıt: save.fotoAvi = { f: { "<no>": yıldız }, t: albüm ödülü alındı, u: usta ödülü alındı }.
    game.js kancaları: update (ftaKare), render (ftaCiz); index.html menü düğmesi (ftaAlbumAc).
    ============================================================ */
 
 const FTA = {
   ILK_BEKLE: [18000, 32000], ARA: [32000, 58000], SURE: 5600, ALTIN_SURE: 4000, R: 36, BOY: 92,
+  TAMAM_PARA: 25000, TAMAM_ELMAS: 300, USTA_ELMAS: 200, // albüm ödülü (kullanıcı, 21 Ara: "Bu albümü tamamlamanın bir ödülü olsun. Büyük bir ödül.")
   ODUL: 30, ALTIN_ODUL: 100, YILDIZ_ODUL: 10, TEKRAR_ODUL: 5, SAYI: 24, ALTIN: 24, UZAK_MIN: 150,
 };
 
@@ -181,13 +184,56 @@ function ftaCek() {
   else if (yildiz > onceki) para = FTA.YILDIZ_ODUL;
   k.f[h.no] = Math.max(onceki, yildiz);
   game.runPara = (game.runPara || 0) + para;
+  const buyuk = ftaAlbumOdulu();
   if (typeof persistSave === "function") persistSave();
+  if (buyuk) setTimeout(() => ftaKutlama(buyuk), 2900);
   h.kacis = now; h.kacYon = 0; // fotoğrafı çekilen hayalet mutlu mutlu uçar
   fta.sonraki = now + ftaRastgele(FTA.ARA);
   ftaDugme(false);
   ftaFotoGoster(h.no, yildiz, !onceki, para, yildiz > onceki && onceki > 0);
   if (!onceki) setTimeout(() => ftaSes("ftaYeni"), 350);
   return { yildiz, para, yeni: !onceki };
+}
+
+// Albüm tamamlanınca büyük ödül (bir kez); hepsi 3 yıldızsa usta ödülü (bir kez)
+function ftaAlbumOdulu() {
+  const k = ftaKayit();
+  let tamam = false, usta = false;
+  if (!k.t && ftaSayi() === FTA.SAYI) {
+    k.t = 1; tamam = true;
+    save.para = (save.para || 0) + FTA.TAMAM_PARA;
+    save.elmas = (save.elmas || 0) + FTA.TAMAM_ELMAS;
+  }
+  let hepsi3 = true;
+  for (let i = 1; i <= FTA.SAYI; i++) if ((k.f[i] || 0) < 3) { hepsi3 = false; break; }
+  if (!k.u && hepsi3) {
+    k.u = 1; usta = true;
+    save.elmas = (save.elmas || 0) + FTA.USTA_ELMAS;
+  }
+  if (typeof updateMenuStats === "function") try { updateMenuStats(); } catch (_) {}
+  return tamam || usta ? { tamam, usta } : null;
+}
+
+// Kutlama: altın hayalet büyüyüp sallanır, konfeti patlar, ödül yazısı
+function ftaKutlama(o) {
+  const el = document.createElement("div");
+  el.id = "fta-kutlama"; el.className = "fta-kutlama";
+  let h = `<div class="fta-kutlama-kutu"><div class="fta-kutlama-resim"></div>`;
+  if (o.tamam) h += `<h2>📸 ${escapeHtml(t("ALBÜM TAMAM!"))}</h2><p>${escapeHtml(t("24 komik hayaletin hepsinin fotoğrafını çektin!"))}</p><div class="fta-kutlama-odul">+${FTA.TAMAM_PARA.toLocaleString("tr-TR")} 💰  +${FTA.TAMAM_ELMAS} 💎</div>`;
+  if (o.usta) h += `<h2>🏆 ${escapeHtml(t("USTA FOTOĞRAFÇI!"))}</h2><p>${escapeHtml(t("Bütün fotoğraflar 3 yıldız!"))}</p><div class="fta-kutlama-odul">+${FTA.USTA_ELMAS} 💎</div>`;
+  h += `<button class="btn btn-big" type="button">${escapeHtml(t("Harika!"))}</button></div>`;
+  el.innerHTML = h;
+  el.querySelector(".fta-kutlama-resim").style.backgroundImage = `url("${ftaYol(FTA.ALTIN)}")`;
+  const kapat = () => el.remove();
+  el.querySelector("button").addEventListener("click", kapat);
+  el.addEventListener("click", (e) => { if (e.target === el) kapat(); });
+  document.body.appendChild(el);
+  const r = el.querySelector(".fta-kutlama-resim");
+  r.animate && r.animate([{ transform: "scale(0.2) rotate(-20deg)" }, { transform: "scale(1.15) rotate(8deg)", offset: 0.4 }, { transform: "scale(1) rotate(-4deg)" }], { duration: 900, easing: "ease-out" });
+  setTimeout(() => { r.animate && r.animate([{ transform: "translateY(0) rotate(-5deg)" }, { transform: "translateY(-10px) rotate(5deg)" }, { transform: "translateY(0) rotate(-5deg)" }], { duration: 1600, iterations: Infinity, easing: "ease-in-out" }); }, 900);
+  if (typeof konfetiPatlat === "function") try { konfetiPatlat(); } catch (_) {}
+  ftaSes("ftaYeni");
+  setTimeout(() => ftaSes("ftaBelir"), 700);
 }
 
 function ftaFlas() {
@@ -308,7 +354,8 @@ function ftaAlbumAc() {
       ? `<div class="fta-kart var${i === FTA.ALTIN ? " altin" : ""}"><div class="fta-kart-foto" style="background-image:url('${ftaYol(i)}');animation-delay:-${(i * 0.37) % 2}s"></div><span class="fta-kart-ad">${escapeHtml(t(FTA_ADLAR[i - 1]))}</span><span class="fta-kart-yildiz">${ftaYildizMetni(y)}</span></div>`
       : `<div class="fta-kart yok"><div class="fta-kart-foto golge" style="background-image:url('${ftaYol(i)}')"></div><span class="fta-kart-ad">?</span></div>`;
   }
-  h += `</div></div>`;
+  const k = ftaKayit();
+  h += `</div><p class="kol-album-alt fta-album-odul">${k.t ? "✅" : "🎁"} ${escapeHtml(t("Albümü tamamla:"))} +${FTA.TAMAM_PARA.toLocaleString("tr-TR")} 💰 +${FTA.TAMAM_ELMAS} 💎<br>${k.u ? "✅" : "🏆"} ${escapeHtml(t("Hepsi 3 yıldız (Usta Fotoğrafçı):"))} +${FTA.USTA_ELMAS} 💎</p></div>`;
   el.innerHTML = h;
   el.classList.add("acik");
 }

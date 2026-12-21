@@ -2579,4 +2579,29 @@ I18N.hi = {
   "Güçlü ateş topları atar.": "ताकतवर आग के गोले फेंकता है।", // FTA1/CNV1/GZH1
   "Uçar, şimşek gibi çarpar.": "उड़ता है, बिजली की तरह मारता है।", // FTA1/CNV1/GZH1
   "Mermi kalkanı, sağlam gövde.": "गोली ढाल, मज़बूत शरीर।", // FTA1/CNV1/GZH1
+  "🏡 Köyüm": "🏡 मेरा गाँव", // KOY1
+  "Köyüm": "मेरा गाँव", // KOY1
+  "Ev": "घर", // KOY1
+  "Fırın": "बेकरी", // KOY1
+  "Kuyu": "कुआँ", // KOY1
+  "Değirmen": "पवनचक्की", // KOY1
+  "Demirci": "लोहार", // KOY1
+  "Bahçe": "बगीचा", // KOY1
+  "Çeşme": "फव्वारा", // KOY1
+  "Gözetleme Kulesi": "निगरानी मीनार", // KOY1
+  "Her gün para biriktirir: {d} 💰": "हर दिन सिक्के जमा करता है: {d} 💰", // KOY1
+  "Taze ekmek: her {d}. bölümde 1 ❤️ dolar": "ताज़ी रोटी: हर {d} स्तर पर 1 ❤️ भरता है", // KOY1
+  "Her gün elmas biriktirir: {d} 💎": "हर दिन हीरे जमा करता है: {d} 💎", // KOY1
+  "Her bölüm sonu +{d} 💰": "हर स्तर के अंत में +{d} 💰", // KOY1
+  "Hasarın +%{d}": "नुकसान +{d}%", // KOY1
+  "Her gün canavarına {d} bedava meyve (canavar yoksa para)": "हर दिन तुम्हारे राक्षस को {d} मुफ़्त फल (राक्षस न हो तो सिक्के)", // KOY1
+  "Koşma hızın +%{d}": "दौड़ने की गति +{d}%", // KOY1
+  "Hayaletleri daha uzaktan görüp vurursun: menzil +%{d}": "भूतों को दूर से देखकर मारो: रेंज +{d}%", // KOY1
+  "Kurulmadı": "नहीं बना", // KOY1
+  "Yükselt": "अपग्रेड", // KOY1
+  "Kur": "बनाओ", // KOY1
+  "En yüksek seviye!": "अधिकतम स्तर!", // KOY1
+  "Topla": "इकट्ठा करो", // KOY1
+  "Bugünkü ürünü topladın. Yarın yine gel!": "आज की फ़सल इकट्ठा कर ली। कल फिर आना!", // KOY1
+  "Boş bir arsaya dokun ve ilk yapını kur!": "किसी खाली ज़मीन को छुओ और पहली इमारत बनाओ!", // KOY1
 };

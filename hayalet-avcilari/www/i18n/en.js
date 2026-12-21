@@ -2579,4 +2579,29 @@ I18N.en = {
   "Güçlü ateş topları atar.": "Throws powerful fireballs.", // FTA1/CNV1/GZH1
   "Uçar, şimşek gibi çarpar.": "Flies and strikes like lightning.", // FTA1/CNV1/GZH1
   "Mermi kalkanı, sağlam gövde.": "Bullet shield, sturdy body.", // FTA1/CNV1/GZH1
+  "🏡 Köyüm": "🏡 My Village", // KOY1
+  "Köyüm": "My Village", // KOY1
+  "Ev": "House", // KOY1
+  "Fırın": "Bakery", // KOY1
+  "Kuyu": "Well", // KOY1
+  "Değirmen": "Windmill", // KOY1
+  "Demirci": "Blacksmith", // KOY1
+  "Bahçe": "Garden", // KOY1
+  "Çeşme": "Fountain", // KOY1
+  "Gözetleme Kulesi": "Watchtower", // KOY1
+  "Her gün para biriktirir: {d} 💰": "Saves coins every day: {d} 💰", // KOY1
+  "Taze ekmek: her {d}. bölümde 1 ❤️ dolar": "Fresh bread: 1 ❤️ refills every {d} level(s)", // KOY1
+  "Her gün elmas biriktirir: {d} 💎": "Saves gems every day: {d} 💎", // KOY1
+  "Her bölüm sonu +{d} 💰": "+{d} 💰 at the end of every level", // KOY1
+  "Hasarın +%{d}": "Damage +{d}%", // KOY1
+  "Her gün canavarına {d} bedava meyve (canavar yoksa para)": "{d} free fruit for your monster every day (coins if no monster)", // KOY1
+  "Koşma hızın +%{d}": "Running speed +{d}%", // KOY1
+  "Hayaletleri daha uzaktan görüp vurursun: menzil +%{d}": "Spot and shoot ghosts from farther: range +{d}%", // KOY1
+  "Kurulmadı": "Not built", // KOY1
+  "Yükselt": "Upgrade", // KOY1
+  "Kur": "Build", // KOY1
+  "En yüksek seviye!": "Max level!", // KOY1
+  "Topla": "Collect", // KOY1
+  "Bugünkü ürünü topladın. Yarın yine gel!": "You collected today's harvest. Come back tomorrow!", // KOY1
+  "Boş bir arsaya dokun ve ilk yapını kur!": "Tap an empty plot and build your first building!", // KOY1
 };

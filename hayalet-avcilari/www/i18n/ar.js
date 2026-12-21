@@ -2577,4 +2577,29 @@ I18N.ar = {
   "Güçlü ateş topları atar.": "يرمي كرات نار قوية.", // FTA1/CNV1/GZH1
   "Uçar, şimşek gibi çarpar.": "يطير ويضرب كالبرق.", // FTA1/CNV1/GZH1
   "Mermi kalkanı, sağlam gövde.": "درع ضد الرصاص وجسم قوي.", // FTA1/CNV1/GZH1
+  "🏡 Köyüm": "🏡 قريتي", // KOY1
+  "Köyüm": "قريتي", // KOY1
+  "Ev": "منزل", // KOY1
+  "Fırın": "مخبز", // KOY1
+  "Kuyu": "بئر", // KOY1
+  "Değirmen": "طاحونة", // KOY1
+  "Demirci": "حداد", // KOY1
+  "Bahçe": "حديقة", // KOY1
+  "Çeşme": "نافورة", // KOY1
+  "Gözetleme Kulesi": "برج المراقبة", // KOY1
+  "Her gün para biriktirir: {d} 💰": "يجمع نقودًا كل يوم: {d} 💰", // KOY1
+  "Taze ekmek: her {d}. bölümde 1 ❤️ dolar": "خبز طازج: يمتلئ 1 ❤️ كل {d} مرحلة", // KOY1
+  "Her gün elmas biriktirir: {d} 💎": "يجمع ألماسًا كل يوم: {d} 💎", // KOY1
+  "Her bölüm sonu +{d} 💰": "+{d} 💰 في نهاية كل مرحلة", // KOY1
+  "Hasarın +%{d}": "الضرر +{d}%", // KOY1
+  "Her gün canavarına {d} bedava meyve (canavar yoksa para)": "{d} فاكهة مجانية لوحشك كل يوم (نقود إن لم يكن لديك وحش)", // KOY1
+  "Koşma hızın +%{d}": "سرعة الجري +{d}%", // KOY1
+  "Hayaletleri daha uzaktan görüp vurursun: menzil +%{d}": "ترى الأشباح وتطلق عليها من أبعد: المدى +{d}%", // KOY1
+  "Kurulmadı": "غير مبني", // KOY1
+  "Yükselt": "ترقية", // KOY1
+  "Kur": "ابنِ", // KOY1
+  "En yüksek seviye!": "أعلى مستوى!", // KOY1
+  "Topla": "اجمع", // KOY1
+  "Bugünkü ürünü topladın. Yarın yine gel!": "جمعت محصول اليوم. عد غدًا!", // KOY1
+  "Boş bir arsaya dokun ve ilk yapını kur!": "المس أرضًا فارغة وابنِ أول مبنى لك!", // KOY1
 };

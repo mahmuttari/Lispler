@@ -563,6 +563,7 @@ function magaraAgGeldi(mg) {
   if ((Number(mg.l) | 0) !== (game.level | 0)) { if (magaraIcinde()) _mag = null; return; } // bölüm değişiyor: yeni bölüm dünyayı kendisi kurar
   let S = _mag;
   if (!S || S.oyuncu !== game.player || (!S.ic && !S.perde && S.anahtar !== magaraAnahtar())) S = magaraKur();
+  S.agGeldi = true;
   if (Number.isFinite(mg.x) && Number.isFinite(mg.y) && Number.isFinite(mg.nx) && Number.isFinite(mg.ny)) {
     if (!S.agiz) S.agiz = { x: mg.x, y: mg.y, w: 230, h: 190, nokta: { x: mg.nx, y: mg.ny }, tur: magaraTurSec() };
     else { S.agiz.x = mg.x; S.agiz.y = mg.y; S.agiz.nokta = { x: mg.nx, y: mg.ny }; }
@@ -610,7 +611,7 @@ function magaraTakipGuncelle(S, dt) {
   const P = game.player;
   if (!S.ic) {
     const a = S.agiz;
-    if (a && !S.temiz && !S.ipucu && Math.hypot(P.x - a.nokta.x, P.y - a.nokta.y) < 200) { S.ipucu = true; magaraToast("🕳️ Mağaraya gir: önünde dur!"); }
+    if (a && S.agGeldi && !S.temiz && !S.ipucu && Math.hypot(P.x - a.nokta.x, P.y - a.nokta.y) < 200) { S.ipucu = true; magaraToast("🕳️ Mağaraya gir: önünde dur!"); }
     return;
   }
   const ic = S.ic;
@@ -884,6 +885,7 @@ function magaraElmasCiz(ctx, x, y, s, renk) {
 function magaraDisCiz(ctx, kip) {
   const S = _mag;
   if (magaraKapali() || !S || S.ic || !S.agiz || S.oyuncu !== game.player) return;
+  if (magaraIstemci() && !S.agGeldi) return; // MGR6: kurucu mağarayı bilmiyorsa (eski sürüm) istemcide ağız görünmez
   const a = S.agiz, P = game.player, alt = a.y + a.h / 2;
   if (kip === "on" ? P.y >= alt : P.y < alt) return;
   const az = typeof aeAzHareket === "function" && aeAzHareket();

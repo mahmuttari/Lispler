@@ -3969,6 +3969,34 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 .bul-titre { animation: bulTitre 0.35s; }
 @keyframes bulTitre { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @keyframes bulNabiz { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+/* BUL3: bulmaca hareket animasyonları (yalnız dönüşüm ve parlaklık; çizim yok) */
+.bul-gir { animation: bulGir 0.28s ease-out; }
+@keyframes bulGir { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+.bul-otur { animation: bulOtur 0.42s cubic-bezier(.3,1.6,.5,1); position: relative; z-index: 2; }
+@keyframes bulOtur { 0% { transform: scale(1.35) rotate(-4deg); filter: brightness(1.9); } 55% { transform: scale(0.94); filter: brightness(1.3); } 100% { transform: none; filter: none; } }
+.bul-parca { transition: transform 0.15s ease-out, outline-color 0.15s; }
+.bul-parca.secili { animation: bulSecili 0.9s ease-in-out infinite; }
+@keyframes bulSecili { 0%,100% { transform: scale(1.06); } 50% { transform: scale(1.13) rotate(1.5deg); } }
+.bul-kay { animation: bulKay 0.16s ease-out; }
+@keyframes bulKay { from { transform: translate(var(--bdx, 0), var(--bdy, 0)); } to { transform: none; } }
+.bul-don { animation: bulDon 0.22s ease-out; }
+@keyframes bulDon { from { transform: rotate(-90deg) scale(1.08); } to { transform: none; } }
+.bul-birak { animation: bulBirak 0.2s ease-out; }
+@keyframes bulBirak { from { transform: scale(1.1) translateY(-4px); } to { transform: none; } }
+.bul-tg-parca.bul-tutulan { transform: scale(1.06); filter: drop-shadow(0 8px 6px rgba(0,0,0,0.55)) brightness(1.1); cursor: grabbing; }
+.bul-sure-az { color: #fca5a5; animation: bulNabiz 0.5s ease-in-out infinite; }
+.bul-kalp-giden { animation: bulKalpGiden 0.7s ease-out; }
+@keyframes bulKalpGiden { 0% { transform: scale(1.9) rotate(-12deg); filter: brightness(2); } 40% { transform: scale(0.7) rotate(10deg); } 100% { transform: none; filter: none; } }
+.bul-secenek .btn { transition: transform 0.12s; } .bul-secenek .btn:active { transform: scale(0.92); }
+.bul-kutlama { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; pointer-events: none; z-index: 5; background: rgba(10,6,30,0.72); animation: bulKutlama 1.9s ease-in-out forwards; }
+@keyframes bulKutlama { 0% { opacity: 0; } 12%,80% { opacity: 1; } 100% { opacity: 0; } }
+.bul-kutlama img.bul-canlan { max-width: min(78%, 420px); max-height: 56vh; border-radius: 12px; }
+.bul-kutlama-ikon { font-size: 84px; }
+.bul-canlan { animation: bulCanlan 1.5s ease-out; }
+@keyframes bulCanlan { 0% { transform: scale(0.6) rotate(-6deg); filter: brightness(2.4) saturate(0.2); } 35% { transform: scale(1.1) rotate(2deg); filter: brightness(1.3) saturate(1.3); } 55% { transform: scale(0.98); } 100% { transform: none; filter: none; } }
+.bul-odul-yazi { font-size: 30px; font-weight: 900; color: #fde047; text-shadow: 0 2px 0 rgba(0,0,0,0.6); animation: bulOdul 1.5s ease-out; }
+@keyframes bulOdul { 0% { transform: translateY(24px) scale(0.4); opacity: 0; } 35% { transform: translateY(0) scale(1.25); opacity: 1; } 55% { transform: scale(1); } 100% { transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) { .bul-gir, .bul-otur, .bul-kay, .bul-don, .bul-birak, .bul-canlan, .bul-parca.secili, .bul-sure-az { animation: none; } }
 .bul-tg { position: relative; background: rgba(0,0,0,0.3); border-radius: 10px; touch-action: none; }
 .bul-tg-hedef { position: absolute; background: url(gorsel/tangram-7.webp) center / cover; }
 .bul-tg-parca { position: absolute; background-size: cover; cursor: grab; touch-action: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5)); }

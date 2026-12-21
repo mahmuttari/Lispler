@@ -90,6 +90,49 @@ function bulmacaEkle(r, tur, zor) {
   return b;
 }
 
+// --- BUL3: hareket sesleri (ElevenLabs kayıtları sfx/oyun/bul*-<n>.m4a; araclar/ses_uret_bul.py). Sık çalanlar 10 sürüm; sürüm
+// sırayla dolaşılır (Math.random yok), art arda aynı dosya çalmaz. Dosya yoksa sessiz. ---
+const BUL_SES = { bulAl: 4, bulOtur: 10, bulKay: 10, bulDon: 6, bulBirak: 4, bulYanlis: 4, bulDogru: 4, bulHak: 2, bulSure: 2, bulAc: 2, bulCoz: 3, bulYildiz: 3 };
+const _bulSesTampon = {}, _bulSesSira = {};
+function bulSes(ad) {
+  if (typeof audio === "undefined" || !audio || !audio.enabled || !BUL_SES[ad]) return;
+  if (typeof audio.init === "function" && !audio.ctx) audio.init();
+  const ctx = audio.ctx;
+  if (!ctx) return;
+  const sira = _bulSesSira[ad] = (_bulSesSira[ad] || 0) + 1;
+  const dosya = ad + "-" + (1 + (sira * 7) % BUL_SES[ad]);
+  const cal = (buf) => {
+    try {
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(typeof audio._cikis === "function" ? audio._cikis() : ctx.destination); src.start();
+    } catch (_) {}
+  };
+  const tm = _bulSesTampon[dosya];
+  if (tm && tm !== "yok" && tm !== "yukleniyor") return cal(tm);
+  if (tm) return;
+  _bulSesTampon[dosya] = "yukleniyor";
+  fetch("sfx/oyun/" + dosya + ".m4a").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+    .then((b) => ctx.decodeAudioData(b)).then((buf) => { _bulSesTampon[dosya] = buf; cal(buf); })
+    .catch(() => { _bulSesTampon[dosya] = "yok"; });
+}
+// Süre sayacı: son 10 saniyede uyarı sesi ve nabız
+function bulSureYazEl(a) {
+  const s = document.getElementById("bul-sure");
+  if (s) { s.textContent = `⏱ ${bulSureYaz(a.kalan * 1000)}`; s.classList.toggle("bul-sure-az", a.kalan <= 10); }
+  if (a.kalan === 10 || a.kalan === 5) bulSes("bulSure");
+}
+// Çözüm kutlaması: listenin üstünde kısa süre görünen, dokunmayı engellemeyen katman (resimli türlerde resim canlanır)
+function bulKutla(a, odul) {
+  const kutu = document.getElementById("bulmaca-panel");
+  if (!kutu) return;
+  const d = document.createElement("div");
+  d.className = "bul-kutlama";
+  d.innerHTML = (a.resim ? `<img class="bul-canlan" src="gorsel/${a.resim}.webp" alt="" draggable="false">` : `<div class="bul-canlan bul-kutlama-ikon">${BUL_IKON[a.b.tur]}</div>`) +
+    `<div class="bul-odul-yazi">+${odul} 💰</div>`;
+  kutu.appendChild(d);
+  setTimeout(() => d.remove(), 1900);
+}
+
 // --- Sayfa ---
 let _bulAktif = null; // { b, durum, zamanlayici }
 function bulmacaAc() {
@@ -113,9 +156,9 @@ function bulAktifBitir() {
   if (_bulAktif && _bulAktif.zamanlayici) clearInterval(_bulAktif.zamanlayici);
   _bulAktif = null;
 }
-function bulKalpHtml(k) {
+function bulKalpHtml(k, giden) {
   let h = `<div class="bul-kalpler">`;
-  for (let i = 0; i < BUL.KALP; i++) h += `<span class="${i < k.kalp ? "dolu" : "bos"}">${i < k.kalp ? "❤️" : "🤍"}</span>`;
+  for (let i = 0; i < BUL.KALP; i++) h += `<span class="${i < k.kalp ? "dolu" : "bos"}${giden && i === k.kalp ? " bul-kalp-giden" : ""}">${i < k.kalp ? "❤️" : "🤍"}</span>`;
   h += `<span class="bul-hata">${escapeHtml(t("Hata"))}: ${"●".repeat(k.hata)}${"○".repeat(BUL.HATA - k.hata)}</span>`;
   const kalan = bulKalanMs(k);
   if (kalan > 0) h += `<span class="bul-bekle" data-bul-bekle>⏳ ${escapeHtml(t("Yeni hak:"))} ${bulSureYaz(kalan)}</span>`;
@@ -163,6 +206,7 @@ function bulBasla(i) {
   _bulAktif = { b, r, zamanlayici: null };
   const kur = { yapboz: bulYapbozKur, kaydir: bulKaydirKur, desen: bulDesenKur, golge: bulGolgeKur, tangram: bulTangramKur }[b.tur];
   kur(_bulAktif);
+  bulSes("bulAc");
   bulOyunCiz();
 }
 function bulOyunCiz() {
@@ -171,24 +215,24 @@ function bulOyunCiz() {
   const k = bulKayit();
   el.innerHTML = `<div class="kol-album-kutu bul-kutu bul-oyun">` +
     bulUstHtml(`${BUL_IKON[a.b.tur]} ${escapeHtml(BUL_AD()[a.b.tur])} · ${escapeHtml(BUL_ZOR_AD()[a.b.zor])}`, true) + bulKalpHtml(k) +
-    `<div class="bul-alan" id="bul-alan"></div></div>`;
+    `<div class="bul-alan bul-gir" id="bul-alan"></div></div>`;
   a.ciz(document.getElementById("bul-alan"));
 }
 // Hata: 3 hata 1 kalp; kalp biterse bulmaca kapanır (bulmaca listede kalır)
 function bulHata(eleman) {
   const k = bulKayit();
   k.hata++;
-  if (typeof audio === "object" && audio.hit) audio.hit();
+  let giden = false;
   if (eleman) { eleman.classList.remove("bul-titre"); void eleman.offsetWidth; eleman.classList.add("bul-titre"); }
   if (k.hata >= BUL.HATA) {
-    k.hata = 0; k.kalp = Math.max(0, k.kalp - 1);
+    k.hata = 0; k.kalp = Math.max(0, k.kalp - 1); giden = true; bulSes("bulHak");
     if (k.kalp <= 0) k.bekleBas = bulSimdi();
     try { persistSave(); } catch (_) {}
     if (k.kalp <= 0) { showToast(t("💔 Hakların bitti. Yeni hak için bekle.")); bulListeCiz(); return true; }
     showToast(t("💔 Bir hak gitti!"));
-  } else { try { persistSave(); } catch (_) {} }
+  } else { bulSes("bulYanlis"); try { persistSave(); } catch (_) {} }
   const ust = document.querySelector("#bulmaca-panel .bul-kalpler");
-  if (ust) ust.outerHTML = bulKalpHtml(k);
+  if (ust) ust.outerHTML = bulKalpHtml(k, giden);
   return false;
 }
 function bulCozuldu() {
@@ -203,10 +247,11 @@ function bulCozuldu() {
   try { persistSave(); } catch (_) {}
   bulAktifBitir();
   if (typeof konfetiPatlat === "function") konfetiPatlat();
-  if (typeof audio === "object" && audio.buy) audio.buy();
+  bulSes("bulCoz");
   showToast(t("🧩 Bulmacayı çözdün! +{n} 💰", { n: odul }));
   if (typeof akiSayacYaz === "function") for (const id of ["menu-para", "shop-para"]) { const pe = document.getElementById(id); if (pe) akiSayacYaz(pe, save.para); } // GZD1: sayaç ödülden sonra güncellenir
   bulListeCiz();
+  bulKutla(a, odul);
   bulRozetGuncelle();
 }
 
@@ -216,21 +261,22 @@ function bulYapbozKur(a) {
   a.n = n; a.resim = BUL.RESIM[Math.floor(a.r() * BUL.RESIM.length)];
   a.yerli = new Array(n * n).fill(false);
   a.tepsi = bulKarisik([...Array(n * n).keys()], a.r);
-  a.secili = -1;
+  a.secili = -1; a.sonYuva = -1;
   a.ciz = (alan) => {
     const parca = (p) => `background-image:url(gorsel/${a.resim}.webp);background-size:${n * 100}% ${n * 100}%;background-position:${(p % n) / (n - 1) * 100}% ${Math.floor(p / n) / (n - 1) * 100}%`;
     let h = `<div class="bul-tahta" style="grid-template-columns:repeat(${n},1fr);aspect-ratio:3/2">`;
-    for (let p = 0; p < n * n; p++) h += `<div class="bul-yuva${a.yerli[p] ? " dolu" : ""}" data-yuva="${p}" style="${a.yerli[p] ? parca(p) : ""}"></div>`;
+    for (let p = 0; p < n * n; p++) h += `<div class="bul-yuva${a.yerli[p] ? " dolu" : ""}${a.sonYuva === p ? " bul-otur" : ""}" data-yuva="${p}" style="${a.yerli[p] ? parca(p) : ""}"></div>`;
     h += `</div><p class="bul-ipucu">${escapeHtml(t("Bir parçaya, sonra yerine dokun."))}</p><div class="bul-tepsi">`;
     for (const p of a.tepsi) h += `<div class="bul-parca${a.secili === p ? " secili" : ""}" data-parca="${p}" style="${parca(p)};aspect-ratio:3/2"></div>`;
     alan.innerHTML = h + `</div>`;
-    alan.querySelectorAll("[data-parca]").forEach((d) => d.onclick = () => { a.secili = +d.dataset.parca; a.ciz(alan); });
+    a.sonYuva = -1;
+    alan.querySelectorAll("[data-parca]").forEach((d) => d.onclick = () => { a.secili = +d.dataset.parca; bulSes("bulAl"); a.ciz(alan); });
     alan.querySelectorAll("[data-yuva]").forEach((d) => d.onclick = () => {
       const y = +d.dataset.yuva;
       if (a.secili < 0 || a.yerli[y]) return;
       if (a.secili === y) {
-        a.yerli[y] = true; a.tepsi = a.tepsi.filter((p) => p !== y); a.secili = -1;
-        if (typeof kolSes === "function") kolSes("al");
+        a.yerli[y] = true; a.tepsi = a.tepsi.filter((p) => p !== y); a.secili = -1; a.sonYuva = y;
+        bulSes("bulOtur");
         if (a.yerli.every(Boolean)) { bulCozuldu(); return; }
         a.ciz(alan);
       } else if (!bulHata(d)) { a.secili = -1; setTimeout(() => _bulAktif === a && a.ciz(alan), 250); }
@@ -253,8 +299,7 @@ function bulKaydirKur(a) {
   a.zamanlayici = setInterval(() => {
     if (_bulAktif !== a) { clearInterval(a.zamanlayici); return; }
     a.kalan--;
-    const s = document.getElementById("bul-sure");
-    if (s) s.textContent = `⏱ ${bulSureYaz(a.kalan * 1000)}`;
+    bulSureYazEl(a);
     if (a.kalan <= 0) { a.kalan = a.sure; if (!bulHata(document.getElementById("bul-alan"))) showToast(t("⏱ Süre bitti! Bir hata sayıldı.")); }
   }, 1000);
   a.ciz = (alan) => {
@@ -262,13 +307,16 @@ function bulKaydirKur(a) {
     for (let i = 0; i < n * n; i++) {
       const p = a.d[i];
       h += p === n * n - 1 ? `<div class="bul-yuva bos"></div>` :
-        `<div class="bul-yuva dolu kayar" data-k="${i}" style="background-image:url(gorsel/${a.resim}.webp);background-size:${n * 100}% ${n * 100}%;background-position:${(p % n) / (n - 1) * 100}% ${Math.floor(p / n) / (n - 1) * 100}%"></div>`;
+        `<div class="bul-yuva dolu kayar${a.kayan && a.kayan.i === i ? " bul-kay" : ""}" data-k="${i}" style="${a.kayan && a.kayan.i === i ? `--bdx:${a.kayan.dx * 100}%;--bdy:${a.kayan.dy * 100}%;` : ""}background-image:url(gorsel/${a.resim}.webp);background-size:${n * 100}% ${n * 100}%;background-position:${(p % n) / (n - 1) * 100}% ${Math.floor(p / n) / (n - 1) * 100}%"></div>`;
     }
     alan.innerHTML = h + `</div><p class="bul-ipucu">${escapeHtml(t("Boş kareye komşu parçaya dokun."))}</p>`;
+    a.kayan = null;
     alan.querySelectorAll("[data-k]").forEach((d) => d.onclick = () => {
       const i = +d.dataset.k, b = a.d.indexOf(n * n - 1);
       if (!bulKomsu(b, n).includes(i)) return;
       a.d[b] = a.d[i]; a.d[i] = n * n - 1;
+      a.kayan = { i: b, dx: (i % n) - (b % n), dy: Math.floor(i / n) - Math.floor(b / n) }; // parça eski yerinden yenisine kayar
+      bulSes("bulKay");
       if (a.d.every((p, j) => p === j)) { bulCozuldu(); return; }
       a.ciz(alan);
     });
@@ -299,9 +347,10 @@ function bulDesenKur(a) {
     alan.querySelectorAll("[data-s]").forEach((d) => d.onclick = () => {
       if (x.secenek[+d.dataset.s] === x.dogru) {
         a.tur++;
-        if (typeof kolSes === "function") kolSes("al");
+        bulSes("bulDogru");
         if (a.tur >= a.turlar.length) { bulCozuldu(); return; }
         a.ciz(alan);
+        alan.classList.remove("bul-gir"); void alan.offsetWidth; alan.classList.add("bul-gir");
       } else { d.disabled = true; bulHata(d); }
     });
   };
@@ -325,9 +374,10 @@ function bulGolgeKur(a) {
     alan.querySelectorAll("[data-s]").forEach((d) => d.onclick = () => {
       if (x.secenek[+d.dataset.s] === x.dogru) {
         a.tur++;
-        if (typeof kolSes === "function") kolSes("al");
+        bulSes("bulDogru");
         if (a.tur >= a.turlar.length) { bulCozuldu(); return; }
         a.ciz(alan);
+        alan.classList.remove("bul-gir"); void alan.offsetWidth; alan.classList.add("bul-gir");
       } else { d.disabled = true; bulHata(d); }
     });
   };
@@ -378,8 +428,7 @@ function bulTangramKur(a) {
   a.zamanlayici = setInterval(() => {
     if (_bulAktif !== a) { clearInterval(a.zamanlayici); return; }
     a.kalan--;
-    const s = document.getElementById("bul-sure");
-    if (s) s.textContent = `⏱ ${bulSureYaz(a.kalan * 1000)}`;
+    bulSureYazEl(a);
     if (a.kalan <= 0) { a.kalan = a.sure; if (!bulHata(document.getElementById("bul-alan"))) showToast(t("⏱ Süre bitti! Bir hata sayıldı.")); }
   }, 1000);
   a.kose = (p) => tgNormal(tgDonustur(TANGRAM[p.ad], p.rot, p.ayna)).map(([x, y]) => [x + p.x, y + p.y]);
@@ -403,21 +452,22 @@ function bulTangramKur(a) {
     h += `<div class="bul-tg-hedef" style="left:${2 * u}px;top:${u}px;width:${4 * u}px;height:${4 * u}px;clip-path:path('${yol}')"></div>`;
     a.parca.forEach((p, i) => {
       const k = kutu(tgNormal(tgDonustur(TANGRAM[p.ad], p.rot, p.ayna)));
-      h += `<div class="bul-tg-parca" data-tp="${i}" style="left:${p.x * u}px;top:${p.y * u}px;width:${k.w * u}px;height:${k.h * u}px;clip-path:${k.yol};background-image:url(gorsel/tangram-${p.doku}.webp)"></div>`;
+      h += `<div class="bul-tg-parca${a.donen === p ? " bul-don" : a.birakilan === p ? " bul-birak" : ""}" data-tp="${i}" style="left:${p.x * u}px;top:${p.y * u}px;width:${k.w * u}px;height:${k.h * u}px;clip-path:${k.yol};background-image:url(gorsel/tangram-${p.doku}.webp)"></div>`;
     });
     alan.innerHTML = h + `</div><p class="bul-ipucu">${escapeHtml(t("Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun."))}</p>`;
+    a.donen = a.birakilan = null;
     let ust = 10;
     alan.querySelectorAll("[data-tp]").forEach((d) => {
       const p = a.parca[+d.dataset.tp];
       d.onpointerdown = (e) => {
         e.preventDefault(); try { d.setPointerCapture(e.pointerId); } catch (_) {}
-        d.style.zIndex = String(++ust);
+        d.style.zIndex = String(++ust); d.classList.add("bul-tutulan"); bulSes("bulAl");
         const bx = e.clientX, by = e.clientY, l0 = p.x * u, t0 = p.y * u; let oynadi = false;
         d.onpointermove = (m) => { const dx = m.clientX - bx, dy = m.clientY - by; if (Math.hypot(dx, dy) > 6) oynadi = true; if (oynadi) { d.style.left = (l0 + dx) + "px"; d.style.top = (t0 + dy) + "px"; } };
         d.onpointerup = (m) => {
           d.onpointermove = d.onpointerup = null;
-          if (!oynadi) { p.rot = (p.rot + 1) % 4; if (p.rot === 0 && p.ad === "PR") p.ayna = !p.ayna; }
-          else { p.x = Math.round((l0 + m.clientX - bx) / u); p.y = Math.round((t0 + m.clientY - by) / u); }
+          if (!oynadi) { p.rot = (p.rot + 1) % 4; if (p.rot === 0 && p.ad === "PR") p.ayna = !p.ayna; a.donen = p; bulSes("bulDon"); }
+          else { a.birakilan = p; bulSes("bulBirak"); p.x = Math.round((l0 + m.clientX - bx) / u); p.y = Math.round((t0 + m.clientY - by) / u); }
           a.yerlestir(p);
         };
       };

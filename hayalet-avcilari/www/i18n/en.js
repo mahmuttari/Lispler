@@ -2307,6 +2307,9 @@ I18N.en = {
   "📒 Albüm": "📒 Album",
   "Albüm": "Album",
   "YENİ KART!": "NEW CARD!",
+  "PARILTILI KART!": "SHINY CARD!",
+  "Çok nadir!": "Super rare!",
+  "Çok nadiren parıltılı kart çıkar; her yeni parıltılı kart": "Very rarely a shiny card appears; every new shiny card gives",
   "SERİ TAMAM!": "SET COMPLETE!",
   "BÜTÜN ALBÜM TAMAM!": "WHOLE ALBUM COMPLETE!",
   "Kapatmak için dokun": "Tap to close",
@@ -2471,6 +2474,28 @@ I18N.en = {
   "Mağaraya giriliyor…": "Entering the cave…",
   "Dışarı çıkılıyor…": "Going outside…",
   "Tangram": "Tangram",
+  "Hafıza": "Memory",
+  "Sıralama": "Ordering",
+  "Fark Bul": "Spot the Difference",
+  "Dosya": "File",
+  "Dosya kusursuz kapandı!": "File closed flawlessly!",
+  "Dosya kapandı! Rozet kazandın.": "File closed! You earned a badge.",
+  "Dosyanın bütün yıldızları tamam!": "All stars of this file collected!",
+  "{n} gün üst üste!": "{n} days in a row!",
+  "📩 Günün ipucu zarfı geldi!": "📩 Today's clue envelope has arrived!",
+  "Yeniden çöz": "Solve again",
+  "Hayalet Dosyası": "Ghost File",
+  "Bütün dosyaları kapattın!": "You closed every file!",
+  "Her ipucu zarfı dosyanın bir adımını açar. 5 adım bitince rozet senin.": "Each clue envelope opens one step of the file. Finish 5 steps and the badge is yours.",
+  "Dosyalar": "Files",
+  "Hayalet Dosyaları": "Ghost Files",
+  "Çözdüğün adıma dokunup daha çok yıldız için yeniden çözebilirsin.": "Tap a solved step to play it again for more stars.",
+  "Aynı iki kartı bul.": "Find the two matching cards.",
+  "Hatasız deneme hakkı: {n}": "Free tries left: {n}",
+  "Hikâyeyi baştan sona sırala. İki kareye dokun, yer değiştirsinler.": "Put the story in order from start to end. Tap two frames to swap them.",
+  "Kontrol et": "Check",
+  "Fark": "Difference",
+  "İki resim arasındaki farkları bul.": "Find the differences between the two pictures.",
   "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "Drag the pieces to fill the shadow. Tap a piece to rotate it.",
   "Yükleniyor…": "Loading…",
   "Arkadaşların bekleniyor…": "Waiting for your friends…",
@@ -2499,4 +2524,59 @@ I18N.en = {
   "Bilemedin!": "Wrong guess!",
   "Tahmin etmedin.": "You didn't guess.",
   "👻 Gizli Hayalet modu: KAPALI": "👻 Secret Ghost mode: OFF",
+  "📸 Fotoğraflar": "📸 Photos", // FTA1/CNV1/GZH1
+  "Fotoğraflar": "Photos", // FTA1/CNV1/GZH1
+  "🥚 Canavarım": "🥚 My Monster", // FTA1/CNV1/GZH1
+  "Canavarım": "My Monster", // FTA1/CNV1/GZH1
+  "Kaçtı! Fotoğrafını çek, vurma!": "It ran away! Take a photo, don't shoot!", // FTA1/CNV1/GZH1
+  "Yeni fotoğraf!": "New photo!", // FTA1/CNV1/GZH1
+  "ALBÜM TAMAM!": "ALBUM COMPLETE!", // FTA1/CNV1/GZH1
+  "24 komik hayaletin hepsinin fotoğrafını çektin!": "You photographed all 24 funny ghosts!", // FTA1/CNV1/GZH1
+  "USTA FOTOĞRAFÇI!": "MASTER PHOTOGRAPHER!", // FTA1/CNV1/GZH1
+  "Bütün fotoğraflar 3 yıldız!": "Every photo has 3 stars!", // FTA1/CNV1/GZH1
+  "Harika!": "Awesome!", // FTA1/CNV1/GZH1
+  "Albümü tamamla:": "Complete the album:", // FTA1/CNV1/GZH1
+  "Hepsi 3 yıldız (Usta Fotoğrafçı):": "All 3 stars (Master Photographer):", // FTA1/CNV1/GZH1
+  "Nadir komik hayaletler birkaç saniyeliğine çıkar. Vurma! 📷 düğmesine bas, fotoğrafını çek. Ekranın ortasına ne kadar yakınsa o kadar çok yıldız.": "Rare funny ghosts appear for a few seconds. Don't shoot! Press 📷 to take a photo. The closer to the center of the screen, the more stars.", // FTA1/CNV1/GZH1
+  "🫥 Saklan": "🫥 Hide", // FTA1/CNV1/GZH1
+  "Saklan": "Hide", // FTA1/CNV1/GZH1
+  "Çık": "Come out", // FTA1/CNV1/GZH1
+  "Saklı": "Hidden", // FTA1/CNV1/GZH1
+  "Saklandın!": "You're hidden!", // FTA1/CNV1/GZH1
+  "Arkadaşlarına dokun, korkut. Bir nesnenin içine girip 🫥 ile saklanabilirsin. Kimseye söyleme!": "Touch your friends to scare them. Go inside an object and press 🫥 to hide. Don't tell anyone!", // FTA1/CNV1/GZH1
+  "Yumurtan çatladı! Menüde 🥚 Canavarım'a bak.": "Your egg hatched! Check 🥚 My Monster in the menu.", // FTA1/CNV1/GZH1
+  "Canavar yumurtası!": "Monster egg!", // FTA1/CNV1/GZH1
+  "Canavar yumurtası buldun! {n} bölüm sonra çatlayacak.": "You found a monster egg! It will hatch in {n} levels.", // FTA1/CNV1/GZH1
+  "Henüz yumurtan yok": "You don't have an egg yet", // FTA1/CNV1/GZH1
+  "Mağaralarda parıldayan bir canavar yumurtası ara! Üstünden geçince senin olur.": "Look for a shining monster egg in the caves! Walk over it to make it yours.", // FTA1/CNV1/GZH1
+  "Yumurta ısınıyor…": "The egg is warming up…", // FTA1/CNV1/GZH1
+  "{n} bölüm daha oyna, çatlasın!": "Play {n} more levels to hatch it!", // FTA1/CNV1/GZH1
+  "Yavru": "Baby", // FTA1/CNV1/GZH1
+  "Genç": "Young", // FTA1/CNV1/GZH1
+  "Yetişkin": "Adult", // FTA1/CNV1/GZH1
+  "genç": "young", // FTA1/CNV1/GZH1
+  "yetişkin": "adult", // FTA1/CNV1/GZH1
+  "Tam büyüdü! Yine de besleyebilirsin; şekli en çok yediğine göre değişir.": "Fully grown! You can still feed it; its shape depends on what it eats most.", // FTA1/CNV1/GZH1
+  "{n} yem sonra {a} olacak. En çok yediği yem şeklini belirler.": "{n} more meals until it becomes {a}. The food it eats most decides its shape.", // FTA1/CNV1/GZH1
+  "Et": "Meat", // FTA1/CNV1/GZH1
+  "Meyve": "Fruit", // FTA1/CNV1/GZH1
+  "Kristal": "Crystal", // FTA1/CNV1/GZH1
+  "Yanımdan ayır": "Send away", // FTA1/CNV1/GZH1
+  "Canavarın seninle savaşıyor. (Petin yerine geçer.)": "Your monster fights with you. (It replaces your pet.)", // FTA1/CNV1/GZH1
+  "Paran yetmiyor": "Not enough coins", // FTA1/CNV1/GZH1
+  "Büyüdü!": "It grew!", // FTA1/CNV1/GZH1
+  "Yavru Canavar": "Baby Monster", // FTA1/CNV1/GZH1
+  "Genç Ateş Canavarı": "Young Fire Monster", // FTA1/CNV1/GZH1
+  "Genç Rüzgâr Canavarı": "Young Wind Monster", // FTA1/CNV1/GZH1
+  "Genç Kristal Canavarı": "Young Crystal Monster", // FTA1/CNV1/GZH1
+  "Ateş Canavarı": "Fire Monster", // FTA1/CNV1/GZH1
+  "Rüzgâr Canavarı": "Wind Monster", // FTA1/CNV1/GZH1
+  "Kristal Canavarı": "Crystal Monster", // FTA1/CNV1/GZH1
+  "Minik ama cesur.": "Tiny but brave.", // FTA1/CNV1/GZH1
+  "Ateş topu atar.": "Throws fireballs.", // FTA1/CNV1/GZH1
+  "Rüzgâr gibi hızlı çarpar.": "Strikes fast as the wind.", // FTA1/CNV1/GZH1
+  "Sana gelen mermileri kırar.": "Breaks bullets coming at you.", // FTA1/CNV1/GZH1
+  "Güçlü ateş topları atar.": "Throws powerful fireballs.", // FTA1/CNV1/GZH1
+  "Uçar, şimşek gibi çarpar.": "Flies and strikes like lightning.", // FTA1/CNV1/GZH1
+  "Mermi kalkanı, sağlam gövde.": "Bullet shield, sturdy body.", // FTA1/CNV1/GZH1
 };

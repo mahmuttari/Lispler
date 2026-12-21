@@ -33,6 +33,11 @@ const KOL = {
   TEKRAR_ALTIN: 25,           // tekrar kart: 25 × seri sırası (1-6) altın
   EKSIK_YENIDEN: 2,           // çıkan kart zaten varsa o seride kaç kez yeniden çekilir (eksik kart olasılığını artırır)
   KART_SN: 2600,
+  // KPA1 (kullanıcı, 21 Ara 2026: "çok nadir bulunan kartlar olsun, ışıltılı, parıltılı, animasyonlu"): düşen her kart
+  // %3 olasılıkla parıltılı çıkar. Albümde ayrı sayılır, gökkuşağı ışıltısıyla oynar; yeni parıltılı kart elmas verir.
+  PARILTI_OLAS: 0.03,
+  PARILTI_ELMAS: 30,
+  PARILTI_SN: 3600,
 };
 const kolKartlar = []; // düz liste: { id, e, ad, seri, sira }
 KOL_SERILER.forEach((s, si) => s.kartlar.forEach(([id, e, ad]) => kolKartlar.push({ id, e, ad, seri: si })));
@@ -45,6 +50,8 @@ function kolKayit() {
   if (!k || typeof k !== "object" || Array.isArray(k)) k = save.koleksiyon = {};
   if (!k.k || typeof k.k !== "object" || Array.isArray(k.k)) k.k = {};
   for (const id of Object.keys(k.k)) { const n = Math.floor(Number(k.k[id])); if (!kolKartBul(id) || !(n > 0)) delete k.k[id]; else k.k[id] = Math.min(n, 9999); }
+  if (!k.p || typeof k.p !== "object" || Array.isArray(k.p)) k.p = {};
+  for (const id of Object.keys(k.p)) { const n = Math.floor(Number(k.p[id])); if (!kolKartBul(id) || !(n > 0)) delete k.p[id]; else k.p[id] = Math.min(n, 9999); }
   if (!Array.isArray(k.s)) k.s = [];
   k.s = k.s.filter((s, i, a) => KOL_SERILER.some((x) => x.id === s) && a.indexOf(s) === i);
   if (!Number.isFinite(k.r) || k.r <= 0) k.r = ((Date.now() ^ Math.floor(performance.now() * 1000)) >>> 0) || 0x9E3779B9;
@@ -84,12 +91,17 @@ function kolKartSec() {
 }
 
 // Kartı albüme ekler; tekrar ise altın, seri tamamlanırsa ödül. Döner: { id, yeni, altin, seri: tamamlanan seri | null, hepsi }
-function kolKartVer(id, x, y) {
+function kolKartVer(id, x, y, parilti = false) {
   const k = kolKayit();
   const kart = kolKartBul(id);
   if (!k || !kart) return null;
-  const sonuc = { id, yeni: !(k.k[id] > 0), altin: 0, seri: null, hepsi: false };
+  const sonuc = { id, yeni: !(k.k[id] > 0), altin: 0, seri: null, hepsi: false, parilti: !!parilti, pYeni: false, elmas: 0 };
   k.k[id] = (k.k[id] || 0) + 1;
+  if (parilti) {
+    sonuc.pYeni = !(k.p[id] > 0);
+    k.p[id] = (k.p[id] || 0) + 1;
+    if (sonuc.pYeni) { sonuc.elmas = KOL.PARILTI_ELMAS; save.elmas = (save.elmas || 0) + KOL.PARILTI_ELMAS; k.y++; }
+  }
   if (sonuc.yeni) {
     k.y++;
     const s = KOL_SERILER[kart.seri];
@@ -97,7 +109,7 @@ function kolKartVer(id, x, y) {
       k.s.push(s.id); sonuc.seri = s.id; sonuc.altin += s.odul;
     }
     if (!k.h && kolToplamSayi() === kolKartlar.length) { k.h = true; sonuc.hepsi = true; save.elmas = (save.elmas || 0) + KOL.HEPSI_ELMAS; }
-  } else sonuc.altin += KOL.TEKRAR_ALTIN * (kart.seri + 1);
+  } else if (!parilti) sonuc.altin += KOL.TEKRAR_ALTIN * (kart.seri + 1);
   if (sonuc.altin) save.para = (save.para || 0) + sonuc.altin;
   if (typeof gorevOlay === "function") gorevOlay("kart"); // GOR1
   if (typeof persistSave === "function") persistSave();
@@ -113,7 +125,8 @@ function kolOlum(g, bana) {
   if (g.isBoss) olas = KOL.BOSS_OLAS;
   else if (bana) olas = g.elit ? KOL.ELIT_OLAS : Math.min(0.012, KOL.NORMAL_OLAS + (game.level || 1) * 0.0001);
   if (!(olas > 0) || kolRast() >= olas) return null;
-  return kolYereBirak(kolKartSec(), g.x, g.y);
+  const id = kolKartSec();
+  return kolYereBirak(id, g.x, g.y, kolRast() < KOL.PARILTI_OLAS);
 }
 
 // ---- KOL2: kart yere düşer, ışıldar; avcı üstünden geçince toplanır (bulma hissi) ----
@@ -122,21 +135,21 @@ function kolOlum(g, bana) {
 const KOL_YER = { TOPLA: 40, CEK: 85, CEK_HIZ: 520, DUSUS: 0.55 };
 const kolYerdekiler = []; // { id, x, y, t, sx, sy, cek }
 let _kolYerBolum = null;
-function kolYereBirak(id, x, y) {
-  if (!Number.isFinite(x) || !Number.isFinite(y) || typeof game !== "object" || !game || !game.running) return kolKartVer(id, x, y);
+function kolYereBirak(id, x, y, parilti = false) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || typeof game !== "object" || !game || !game.running) return kolKartVer(id, x, y, parilti);
   const n = kolYerdekiler.length;
   const yan = ((n * 37) % 5 - 2) * 14; // aynı yere düşenler üst üste binmesin
-  kolYerdekiler.push({ id, x: x + yan, y: y + 18, t: 0, sx: x, sy: y, cek: false });
+  kolYerdekiler.push({ id, x: x + yan, y: y + 18, t: 0, sx: x, sy: y, cek: false, parilti: !!parilti });
   _kolYerBolum = game.level;
-  kolSes("dus");
-  return { id, yerde: true };
+  kolSes(parilti ? "parilti" : "dus");
+  return { id, yerde: true, parilti: !!parilti };
 }
 const kolPatlamalar = []; // toplama anındaki yıldız halkası { x, y, t }
 function kolYerdekiTopla(i) {
   const o = kolYerdekiler[i];
   kolYerdekiler.splice(i, 1);
   if (kolPatlamalar.length < 6) kolPatlamalar.push({ x: o.x, y: o.y - 22, t: 0 });
-  return kolKartVer(o.id, o.x, o.y);
+  return kolKartVer(o.id, o.x, o.y, o.parilti);
 }
 function kolYerdekileriVer() { while (kolYerdekiler.length) kolYerdekiTopla(0); }
 function kolGuncelle(dt) {
@@ -182,6 +195,12 @@ function kolYerCiz(ctx) {
     const yer = o.cek ? o.y : o.sy + (o.y - o.sy) * f;
     const y = yer - zip - (az || f < 1 ? 4 : 10 + Math.sin(simdi * 3 + o.sx) * 5);
     const isik = 0.75 + (az ? 0 : Math.sin(simdi * 4 + o.sy) * 0.25);
+    if (o.parilti) { // KPA1: yerdeki parıltılı kartın çevresinde dönen gökkuşağı halesi
+      const hue = (simdi * 120 + o.sx) % 360, r0 = 34 + (az ? 0 : Math.sin(simdi * 6) * 5);
+      const g = ctx.createRadialGradient(x, yer - 28, 4, x, yer - 28, r0 * 1.6);
+      g.addColorStop(0, `hsla(${hue},100%,80%,0.75)`); g.addColorStop(0.5, `hsla(${(hue + 120) % 360},100%,65%,0.35)`); g.addColorStop(1, `hsla(${(hue + 240) % 360},100%,60%,0)`);
+      ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, yer - 28, r0 * 1.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
     // yerde ışık havuzu ve yükselen ışın
     if (!kolResim(ctx, "kolyer-havuz", x, yer, 104, 46, isik)) {
       const g = ctx.createRadialGradient(x, yer, 2, x, yer, 44);
@@ -202,7 +221,7 @@ function kolYerCiz(ctx) {
     }
     ctx.restore();
     // ışıltı yıldızcıkları kartın çevresinde döner
-    if (!az) for (let k = 0; k < 3; k++) {
+    if (!az) for (let k = 0, kn = o.parilti ? 8 : 3; k < kn; k++) {
       const a = simdi * 2 + k * 2.1 + o.sx, r = 24 + (k * 7) % 10, sn = (Math.sin(simdi * 5 + k * 1.7) + 1) / 2;
       const yx = x + Math.cos(a) * r, yy = y - h / 2 + Math.sin(a) * r * 0.8, b = 10 + sn * 8;
       if (!kolResim(ctx, "kolyer-parilti", yx, yy, b, b, sn)) {
@@ -212,6 +231,12 @@ function kolYerCiz(ctx) {
   }
 }
 
+// KPA1: parıltılı kartın ışıltı katmanları (gökkuşağı süpürmesi, dönen yıldızcıklar: ChatGPT parıltı resmi kodla oynatılır)
+function kolParlakKatman() {
+  const yildiz = typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && GORSEL_LISTESI["kolyer-parilti"]
+    ? '<img src="gorsel/kolyer-parilti.webp" alt="" draggable="false">' : "✦";
+  return `<span class="kol-holo" aria-hidden="true"></span><span class="kol-yildizlar" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="y${i}">${yildiz}</i>`).join("")}</span>`;
+}
 function kolSimgeHtml(kart, sinif = "") {
   const ad = "kol-" + kart.id;
   if (typeof GORSEL_LISTESI === "object" && GORSEL_LISTESI && GORSEL_LISTESI[ad]) return `<img class="kol-resim ${sinif}" src="gorsel/${ad}.webp" alt="" draggable="false">`;
@@ -224,8 +249,8 @@ function kolSes(tur) {
   if (typeof audio.init === "function" && !audio.ctx) audio.init();
   const ctx = audio.ctx;
   if (!ctx) return false;
-  const notalar = tur === "dus" ? [1319, 1568, 2093] : tur === "seri" ? [523, 659, 784, 1047, 784, 1047, 1319] : tur === "tekrar" ? [784, 988] : [880, 1109, 1319, 1760];
-  const adim = tur === "seri" ? 0.11 : tur === "dus" ? 0.05 : 0.07;
+  const notalar = tur === "parilti" ? [1047, 1319, 1568, 2093, 2637, 2093, 2637, 3136] : tur === "dus" ? [1319, 1568, 2093] : tur === "seri" ? [523, 659, 784, 1047, 784, 1047, 1319] : tur === "tekrar" ? [784, 988] : [880, 1109, 1319, 1760];
+  const adim = tur === "seri" ? 0.11 : tur === "parilti" ? 0.06 : tur === "dus" ? 0.05 : 0.07;
   const v = 0.15 * (typeof audio._v === "function" ? audio._v("sfx") : 1);
   const t0 = ctx.currentTime + 0.01;
   notalar.forEach((f, i) => {
@@ -247,6 +272,20 @@ function kolGoster(s, x, y) {
   const kart = kolKartBul(s.id);
   if (!kart) return;
   const seri = KOL_SERILER[kart.seri];
+  if (s.parilti) {
+    document.querySelectorAll(".kol-bildirim").forEach((e) => e.remove());
+    const el = document.createElement("div");
+    el.className = "kol-bildirim parilti";
+    el.innerHTML = `<div class="kol-bildirim-simge kol-parlak">${kolSimgeHtml(kart)}${kolParlakKatman()}</div><div class="kol-bildirim-yazi"><b class="kol-yeni">✨ ${escapeHtml(t("PARILTILI KART!"))}</b>` +
+      `<span class="kol-ad"></span><small>${s.pYeni ? `+${KOL.PARILTI_ELMAS} 💎` : escapeHtml(t("Çok nadir!"))}</small></div>`;
+    el.querySelector(".kol-ad").textContent = t(kart.ad);
+    document.body.appendChild(el);
+    setTimeout(() => { el.classList.add("cik"); setTimeout(() => el.remove(), 450); }, KOL.PARILTI_SN);
+    try { kolSes("parilti"); } catch (_) { /* ses hatası oyunu kesmesin */ }
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([40, 30, 40, 30, 120]);
+    if (s.seri || s.hepsi) setTimeout(() => kolSeriKutla(s), 1400);
+    return;
+  }
   if (!s.yeni) {
     if (typeof showFloat === "function" && Number.isFinite(x)) showFloat(`${kart.e} +${s.altin} 💰`, x, y - 30, "#fbbf24");
     kolSes("tekrar");
@@ -292,8 +331,8 @@ function albumAc() {
     el.addEventListener("click", (e) => { if (e.target === el) albumKapat(); });
     document.body.appendChild(el);
   }
-  const toplam = kolToplamSayi();
-  let h = `<div class="kol-album-kutu"><div class="kol-album-ust"><h2>📒 ${escapeHtml(t("Albüm"))}</h2><span class="kol-album-say">${toplam}/${kolKartlar.length}</span>` +
+  const toplam = kolToplamSayi(), pToplam = kolKartlar.filter((x) => k.p[x.id] > 0).length;
+  let h = `<div class="kol-album-kutu"><div class="kol-album-ust"><h2>📒 ${escapeHtml(t("Albüm"))}</h2><span class="kol-album-say">${toplam}/${kolKartlar.length}</span><span class="kol-album-say kol-p-say">✨ ${pToplam}/${kolKartlar.length}</span>` +
     `<button class="kol-kapat" onclick="albumKapat()" aria-label="${escapeHtml(t("Kapat"))}">✕</button></div>` +
     `<p class="kol-album-ipucu">${escapeHtml(t("Hayaletleri yakala, kartları topla! Boss'tan kart çıkma şansı yüksek. Seriyi tamamla, altını kap."))}</p>`;
   KOL_SERILER.forEach((s, si) => {
@@ -302,13 +341,14 @@ function albumAc() {
       `<span class="kol-seri-odul">${tamam ? "✅ " : "🎁 "}${s.odul.toLocaleString("tr-TR")} 💰</span></div>` +
       `<div class="kol-cubuk"><i style="width:${Math.round((n / s.kartlar.length) * 100)}%"></i></div><div class="kol-kartlar">`;
     for (const [id] of s.kartlar) {
-      const kart = kolKartBul(id), adet = k.k[id] || 0;
+      const kart = kolKartBul(id), adet = k.k[id] || 0, pa = k.p[id] || 0;
       h += adet > 0
-        ? `<div class="kol-kart var" title="${escapeHtml(t(kart.ad))}">${kolSimgeHtml(kart)}<span class="kol-kart-ad">${escapeHtml(t(kart.ad))}</span>${adet > 1 ? `<span class="kol-adet">×${adet}</span>` : ""}</div>`
+        ? `<div class="kol-kart var${pa ? " kol-parlak" : ""}" title="${escapeHtml(t(kart.ad))}">${kolSimgeHtml(kart)}<span class="kol-kart-ad">${escapeHtml(t(kart.ad))}</span>${adet > 1 ? `<span class="kol-adet">×${adet}</span>` : ""}${pa ? `<span class="kol-p-rozet">✨${pa > 1 ? pa : ""}</span>${kolParlakKatman()}` : ""}</div>`
         : `<div class="kol-kart yok"><span class="kol-soru">?</span></div>`;
     }
     h += `</div></section>`;
   });
+  h += `<p class="kol-album-alt">✨ ${escapeHtml(t("Çok nadiren parıltılı kart çıkar; her yeni parıltılı kart"))} +${KOL.PARILTI_ELMAS} 💎</p>`;
   h += `<p class="kol-album-alt">${escapeHtml(t("Aynı kart tekrar çıkarsa altına dönüşür."))} · ${escapeHtml(t("Bütün albüm:"))} +${KOL.HEPSI_ELMAS} 💎</p></div>`;
   el.innerHTML = h;
   el.classList.add("acik");

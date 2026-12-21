@@ -9380,6 +9380,7 @@ function update(dt, now) {
   if (kb) { dirX = kb.x; dirY = kb.y; }
   if (typeof gizliKare === "function") gizliKare(dt); // GZH1: uzak gizli hayaletin konumu
   if (!_mg && typeof ftaKare === "function") ftaKare(dt, now); // FTA1: nadir komik hayalet (foto-avi.js)
+  if (typeof cnvKare === "function") cnvKare(dt, now); // CNV1: canavar yumurtası, ateş topu, kristal kalkan (canavar.js)
   { const gz = typeof gizliGirdi === "function" ? gizliGirdi(dirX, dirY, dt, now) : null; if (gz) { dirX = gz.x; dirY = gz.y; } } // GZH1: gizli hayaletsem girdi hayaleti, yapay zekâ avcımı yürütür
   if (game.menude) { dirX = 0; dirY = 0; } // çevrimiçi menü açıkken oyun sürer, oyuncu durur
   if (game._aracIci) { dirX = 0; dirY = 0; } // ARC1: tankın içindeyken tank sürülür (arac.js), oyuncu yürümez
@@ -12052,6 +12053,7 @@ function render() {
   for (const g of game.ghosts) if (g.isBoss) drawGhost(ctx, g);
   if (online.mode && typeof gzhCiz === "function") gzhCiz(ctx); // GZH1: gizli hayalet (oyuncunun yönettiği)
   if (typeof ftaCiz === "function") ftaCiz(ctx); // FTA1: fotoğrafı çekilecek nadir hayalet
+  if (typeof cnvCiz === "function") cnvCiz(ctx); // CNV1: canavar yumurtası ve ateş topları
   if (typeof zirhEfektCiz === "function") zirhEfektCiz(ctx); // ZIR2: kıvılcım ve uçan zırh parçaları
   if (typeof bossEvreUstCiz === "function") bossEvreUstCiz(ctx); // BOS5: evre kalkanı kabarcığı, öfke halkası
   if (typeof bossSaldiriUstCiz === "function") bossSaldiriUstCiz(ctx); // BOS2: bumerang, boss kalkanı

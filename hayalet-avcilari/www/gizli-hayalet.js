@@ -21,17 +21,21 @@
    Oyun modu (kullanıcı, 20 Ara 2026: "Bu gizli hayalet olayı oyun modu olsun. Açıkken çalışsın, kapalıyken
    çalışmasın."): odada rooms/$id/gzh (true/false). Kurucu lobide açar ya da kapatır, varsayılan kapalı. Kapalıyken
    kimse hayalet seçilmez. Lobi düğmesi #lobby-gzh-btn (gzhLobiYaz, gzhModDegistir), dinleyici gzhOdaDinle.
+   Saklanma (kullanıcı, 21 Ara 2026: "gizli hayalet bütün nesnelerin içinde saklanabilsin, istediğinde oradan çıksın.
+   Böylece hemen vurulmamış olur."): hayalet bir engelin (kaya, ağaç, ev; game.walls'taki iç engeller) içindeyken ya da
+   kıyısındayken 🫥 düğmesi (ya da Q) ile saklanır. Saklıyken avcılar onu görmez ve vuramaz, o da kıpırdamaz, korkutamaz.
+   Düğmeye yeniden basınca (ya da Q, ya da joystick) çıkar. Ağda gh'nin "gizli" alanı 2 olur (kural değişmez).
  */
 
 const GZH = {
   MIN_BOLUM: 2, HIZ: 250, R: 22, KORKUT_R: 50, KORKUT_ARA: 4000, KORKUT_GENEL_ARA: 700, DONMA: 2000,
   KORKUT_PARA: 5, CAN: 3, CANLAN: 3000, CANLAN_PARA: 5, TAHMIN_MS: 8000, ACIKLAMA_MS: 4500, ODUL: 20,
-  YAZ_ARA: 90, BEKLET: 30000, DOGUS_UZAK: 420,
+  YAZ_ARA: 90, BEKLET: 30000, DOGUS_UZAK: 420, SAKLAN_PAY: 34, CIKIS_KORUMA: 600,
 };
 
 const gzh = {
   bolum: 0, hayaletUid: null, hayaletAd: "", ben: false,
-  x: 0, y: 0, vx: 0, vy: 0, gizli: 0, can: GZH.CAN, canlanAn: 0, korkut: 0, kq: 0, kh: "", sonKorkut: {}, sonKorkutGenel: 0,
+  x: 0, y: 0, vx: 0, vy: 0, gizli: 0, sakli: 0, sakliBitis: 0, sakliNesne: null, can: GZH.CAN, canlanAn: 0, korkut: 0, kq: 0, kh: "", sonKorkut: {}, sonKorkutGenel: 0,
   vq: 0, tb: 0, tu: "", uzak: {}, korkuldu: {}, vurusGoruldu: {},
   sonYaz: 0, sonDeger: null, yolda: false, beklet: 0,
   ai: { vx: 0, vy: 0, yan: 1, yanDegis: 0, kacisAci: 0, kacisBitis: 0, izX: 0, izY: 0, izAn: 0 },
@@ -92,7 +96,7 @@ function gzhAd(uid) {
 
 function gzhSifirla() {
   gzh.bolum = 0; gzh.hayaletUid = null; gzh.ben = false; gzh.uzak = {}; gzh.korkuldu = {}; gzh.vurusGoruldu = {};
-  gzh.tb = 0; gzh.tu = ""; gzh.vq = 0;
+  gzh.tb = 0; gzh.tu = ""; gzh.vq = 0; gzh.sakli = 0; gzh.sakliNesne = null;
   gzhRozetGoster(false);
 }
 
@@ -111,7 +115,7 @@ function gzhTur(now) {
   gzh.bolum = game.level;
   if (eski && eskiHayalet && game.level > eski) gzhTahminBaslat(eski, eskiHayalet, eskiAd, eskiKorkut);
   const liste = gzhOyuncular();
-  gzh.hayaletUid = null; gzh.ben = false; gzh.vq = 0; gzh.korkuldu = {}; gzh.vurusGoruldu = {};
+  gzh.hayaletUid = null; gzh.ben = false; gzh.sakli = 0; gzh.vq = 0; gzh.korkuldu = {}; gzh.vurusGoruldu = {};
   if (gzhModAcik() && liste.length >= 2 && game.level >= GZH.MIN_BOLUM && !game.dunyaTuruBekle) {
     const i = (game.level * 7 + gzhHash(String(online.roomId))) % liste.length;
     gzh.hayaletUid = liste[i];
@@ -122,8 +126,8 @@ function gzhTur(now) {
     const p = game.player, a = (gzhHash(online.roomId + ":" + game.level) % 628) / 100;
     gzh.x = Math.max(60, Math.min(game.worldW - 60, p.x + Math.cos(a) * GZH.DOGUS_UZAK));
     gzh.y = Math.max(60, Math.min(game.worldH - 60, p.y + Math.sin(a) * GZH.DOGUS_UZAK));
-    gzh.gizli = 0; gzh.can = GZH.CAN; gzh.korkut = 0; gzh.sonKorkut = {};
-    gzhAfis("🤫 " + t("Bu bölüm SEN gizli hayaletsin!"), t("Arkadaşlarına dokun, korkut. Avcın kendi kendine oynuyor. Kimseye söyleme!"), 4200);
+    gzh.gizli = 0; gzh.sakli = 0; gzh.sakliNesne = null; gzh.can = GZH.CAN; gzh.korkut = 0; gzh.sonKorkut = {};
+    gzhAfis("🤫 " + t("Bu bölüm SEN gizli hayaletsin!"), t("Arkadaşlarına dokun, korkut. Bir nesnenin içine girip 🫥 ile saklanabilirsin. Kimseye söyleme!"), 4200);
     gzhSes("gzhBasla");
   } else if (gzh.hayaletUid) {
     gzhAfis("👀 " + t("Aranızda gizli bir hayalet var!"), t("Bölüm sonunda kim olduğunu tahmin et."), 3200);
@@ -147,6 +151,9 @@ function gizliGirdi(dirX, dirY, dt, now) {
   if (!gzh.ben) return null;
   if (gzh.gizli) {
     if (now >= gzh.canlanAn) gzhCanlan();
+  } else if (gzh.sakli) {
+    // Saklıyken kıpırdamaz; joystick bir an tam itilirse (0,6 sn sonra) çıkar
+    if (Math.hypot(dirX, dirY) > 0.85 && now - gzh.sakliBitis > 600) gzhSaklan(false);
   } else if (!game.menude && !game.evPerde) {
     let mx = dirX, my = dirY; const m = Math.hypot(mx, my);
     if (m > 1) { mx /= m; my /= m; }
@@ -160,6 +167,7 @@ function gizliGirdi(dirX, dirY, dt, now) {
 }
 
 function gzhKorkutDenetle(now) {
+  if (gzh.sakli) return;
   if (now - gzh.sonKorkutGenel < GZH.KORKUT_GENEL_ARA) return;
   for (const [uid, rp] of Object.entries(online.remotePlayers || {})) {
     if (!rp || rp.dead || !Number.isFinite(rp.x)) continue;
@@ -189,9 +197,78 @@ function gzhCanlan() {
     if (d > enIyiD) { enIyiD = d; enIyi = { x, y }; }
   }
   if (enIyi) { gzh.x = enIyi.x; gzh.y = enIyi.y; }
-  gzh.gizli = 0; gzh.can = GZH.CAN;
+  gzh.gizli = 0; gzh.can = GZH.CAN; gzh.sakli = 0;
   gzh.sonYaz = 0;
 }
+
+// ---- Saklanma ----------------------------------------------------------------------------------------------------------
+// Hayaletin içinde ya da kıyısında olduğu iç engel (dünya kenarındaki sınır duvarları sayılmaz)
+function gzhSaklanabilir() {
+  if (!gzh.ben || gzh.gizli || !game.walls) return null;
+  const W = game.worldW, H = game.worldH, pay = GZH.SAKLAN_PAY;
+  let en = null, enD = 1e9;
+  for (const w of game.walls) {
+    if (!w || w.x <= 5 || w.y <= 5 || w.x + w.w >= W - 5 || w.y + w.h >= H - 5) continue;
+    const dx = Math.max(w.x - gzh.x, 0, gzh.x - (w.x + w.w));
+    const dy = Math.max(w.y - gzh.y, 0, gzh.y - (w.y + w.h));
+    const d = Math.hypot(dx, dy);
+    if (d <= pay && d < enD) { enD = d; en = w; }
+  }
+  return en;
+}
+
+function gzhSaklan(gir) {
+  const now = performance.now();
+  if (gir) {
+    const w = gzhSaklanabilir();
+    if (!w || gzh.sakli) return false;
+    gzh.sakli = 1; gzh.sakliNesne = w; gzh.sakliBitis = now;
+    // Nesnenin içine süzülür (ortasına doğru), kıyıda kalıp görünmesin
+    gzh.x = Math.max(w.x + 8, Math.min(w.x + w.w - 8, gzh.x));
+    gzh.y = Math.max(w.y + 8, Math.min(w.y + w.h - 8, gzh.y));
+    gzh.vx = 0; gzh.vy = 0;
+    if (typeof spawnHitParticles === "function") spawnHitParticles(gzh.x, gzh.y);
+    if (typeof showFloat === "function") showFloat("🫥 " + t("Saklandın!"), gzh.x, gzh.y - 40, "#c4b5fd");
+    gzhSes("gzhKac");
+  } else {
+    if (!gzh.sakli) return false;
+    gzh.sakli = 0; gzh.sakliNesne = null; gzh.sakliBitis = now;
+    if (typeof spawnHitParticles === "function") spawnHitParticles(gzh.x, gzh.y);
+    gzhSes("gzhBo");
+  }
+  gzh.sonYaz = 0;
+  gzhSaklaDugme();
+  return true;
+}
+
+function gzhSaklaDegistir() { return gzhSaklan(!gzh.sakli); }
+
+// Sağda süzülen 🫥 düğmesi: saklanılabilir yerdeyken "Saklan", saklıyken "Çık"
+function gzhSaklaDugme() {
+  let b = document.getElementById("gzh-sakla-btn");
+  const goster = gzh.ben && gzhCevrimici() && game.running && !game.paused && !gzh.gizli && (gzh.sakli || !!gzhSaklanabilir());
+  if (!goster) { if (b) b.style.display = "none"; return; }
+  if (!b) {
+    b = document.createElement("button");
+    b.id = "gzh-sakla-btn"; b.type = "button"; b.className = "gzh-sakla-btn";
+    b.innerHTML = '<span class="gzh-sakla-resim"></span><span class="gzh-sakla-yazi"></span>';
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); gzhSaklaDegistir(); });
+    document.body.appendChild(b);
+  }
+  b.style.display = "";
+  b.classList.toggle("sakli", !!gzh.sakli);
+  const yazi = gzh.sakli ? "🚪 " + t("Çık") : "🫥 " + t("Saklan");
+  const y = b.querySelector(".gzh-sakla-yazi");
+  if (y.textContent !== yazi) y.textContent = yazi;
+}
+setInterval(() => { try { if (typeof game !== "undefined" && game) gzhSaklaDugme(); } catch (_) {} }, 200);
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "q" || e.key === "Q") && !e.repeat && gzh.ben && typeof game !== "undefined" && game.running && !game.paused) {
+    const el = document.activeElement;
+    if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && el.offsetParent !== null) return; // görünür yazı alanında Q yazılır
+    gzhSaklaDegistir();
+  }
+});
 
 // Hayaletin avcısını yürüten basit yapay zekâ: yakın hayaletten kaçar, uzaktakine yaklaşır, arada yan yan dolaşır,
 // takılınca kısa bir kaçış yönü dener. Ateşi oyunun otomatik atışı yapar.
@@ -292,6 +369,20 @@ function gzhCiz(ctx) { // GZD1: adı cali.js'teki gizliCiz ile çakışıyordu (
   if (!gzhCevrimici() || typeof drawGhost !== "function") return;
   if (gzh.ben) {
     if (gzh.gizli) return;
+    if (gzh.sakli) {
+      // Kendi ekranımda: nesnenin içinde yarı saydam, nefes alır gibi; üstünde "Saklı" yazısı
+      if (!gzh.benVekil) gzh.benVekil = { x: 0, y: 0, r: GZH.R, size: 40, hp: GZH.CAN, maxHp: GZH.CAN, speed: 100, gzh: true };
+      const v = gzh.benVekil, tt = performance.now() / 1000;
+      v.x = gzh.x; v.y = gzh.y + Math.sin(tt * 2.2) * 2; v.hp = gzh.can; v.vx = 0; v.vy = 0;
+      ctx.save(); ctx.globalAlpha = 0.32 + Math.sin(tt * 2.2) * 0.08; drawGhost(ctx, v); ctx.restore();
+      ctx.save();
+      ctx.font = "bold 13px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "#ede9fe"; ctx.strokeStyle = "rgba(30, 27, 75, 0.8)"; ctx.lineWidth = 3;
+      const ys = gzh.y - 36 - Math.sin(tt * 3) * 3, yz = "🫥 " + t("Saklı");
+      ctx.strokeText(yz, gzh.x, ys); ctx.fillText(yz, gzh.x, ys);
+      ctx.restore();
+      return;
+    }
     if (!gzh.benVekil) gzh.benVekil = { x: 0, y: 0, r: GZH.R, size: 40, hp: GZH.CAN, maxHp: GZH.CAN, speed: 100, gzh: true };
     const v = gzh.benVekil;
     v.x = gzh.x; v.y = gzh.y; v.hp = gzh.can; v.vx = gzh.vx; v.vy = gzh.vy;
@@ -325,7 +416,7 @@ function gzhDeger() {
   if (!gzh.bolum) return "";
   if (!gzhModAcik() && !gzh.hayaletUid && !gzh.tb) return gzh.sonDeger || ""; // GZD1: mod kapalıyken odaya hiçbir şey yazılmaz
   const rol = gzh.ben ? "H" : "A";
-  return [gzh.bolum, rol, gzh.ben ? Math.round(gzh.x) : 0, gzh.ben ? Math.round(gzh.y) : 0, gzh.ben ? gzh.gizli : 0,
+  return [gzh.bolum, rol, gzh.ben ? Math.round(gzh.x) : 0, gzh.ben ? Math.round(gzh.y) : 0, gzh.ben ? (gzh.gizli ? 1 : gzh.sakli ? 2 : 0) : 0,
     gzh.ben ? gzh.korkut : 0, gzh.kq, gzh.ben ? gzh.kh : "", gzh.vq, gzh.tb, gzh.tu, gzh.ben ? gzh.can : 0].join("|").slice(0, 160);
 }
 

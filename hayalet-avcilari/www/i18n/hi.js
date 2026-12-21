@@ -2307,6 +2307,9 @@ I18N.hi = {
   "📒 Albüm": "📒 एल्बम",
   "Albüm": "एल्बम",
   "YENİ KART!": "नया कार्ड!",
+  "PARILTILI KART!": "चमकीला कार्ड!",
+  "Çok nadir!": "बहुत दुर्लभ!",
+  "Çok nadiren parıltılı kart çıkar; her yeni parıltılı kart": "बहुत कम ही चमकीला कार्ड मिलता है; हर नया चमकीला कार्ड देता है",
   "SERİ TAMAM!": "सेट पूरा!",
   "BÜTÜN ALBÜM TAMAM!": "पूरा एल्बम पूरा!",
   "Kapatmak için dokun": "बंद करने के लिए छुएँ",
@@ -2471,6 +2474,28 @@ I18N.hi = {
   "Mağaraya giriliyor…": "गुफा में जा रहे हैं…",
   "Dışarı çıkılıyor…": "बाहर निकल रहे हैं…",
   "Tangram": "टैनग्राम",
+  "Hafıza": "स्मृति",
+  "Sıralama": "क्रम लगाओ",
+  "Fark Bul": "अंतर खोजो",
+  "Dosya": "फ़ाइल",
+  "Dosya kusursuz kapandı!": "फ़ाइल बिना गलती के बंद हुई!",
+  "Dosya kapandı! Rozet kazandın.": "फ़ाइल बंद! तुम्हें बैज मिला।",
+  "Dosyanın bütün yıldızları tamam!": "फ़ाइल के सारे सितारे पूरे!",
+  "{n} gün üst üste!": "लगातार {n} दिन!",
+  "📩 Günün ipucu zarfı geldi!": "📩 आज का सुराग लिफ़ाफ़ा आ गया!",
+  "Yeniden çöz": "फिर से हल करो",
+  "Hayalet Dosyası": "भूत फ़ाइल",
+  "Bütün dosyaları kapattın!": "तुमने सारी फ़ाइलें बंद कर दीं!",
+  "Her ipucu zarfı dosyanın bir adımını açar. 5 adım bitince rozet senin.": "हर सुराग लिफ़ाफ़ा फ़ाइल का एक चरण खोलता है। 5 चरण पूरे करो और बैज तुम्हारा।",
+  "Dosyalar": "फ़ाइलें",
+  "Hayalet Dosyaları": "भूत फ़ाइलें",
+  "Çözdüğün adıma dokunup daha çok yıldız için yeniden çözebilirsin.": "ज़्यादा सितारों के लिए हल किए चरण को छूकर फिर खेलो।",
+  "Aynı iki kartı bul.": "दो एक जैसे कार्ड खोजो।",
+  "Hatasız deneme hakkı: {n}": "मुफ़्त कोशिशें: {n}",
+  "Hikâyeyi baştan sona sırala. İki kareye dokun, yer değiştirsinler.": "कहानी को शुरू से अंत तक क्रम में लगाओ। दो चित्र छूकर उनकी जगह बदलो।",
+  "Kontrol et": "जाँचो",
+  "Fark": "अंतर",
+  "İki resim arasındaki farkları bul.": "दोनों चित्रों के बीच अंतर खोजो।",
   "Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun.": "टुकड़ों को खींचकर परछाई भरो। घुमाने के लिए टुकड़े को छुओ।",
   "Yükleniyor…": "लोड हो रहा है…",
   "Arkadaşların bekleniyor…": "दोस्तों का इंतज़ार…",
@@ -2499,4 +2524,59 @@ I18N.hi = {
   "Bilemedin!": "गलत अनुमान!",
   "Tahmin etmedin.": "तुमने अनुमान नहीं लगाया।",
   "👻 Gizli Hayalet modu: KAPALI": "👻 गुप्त भूत मोड: बंद",
+  "📸 Fotoğraflar": "📸 तस्वीरें", // FTA1/CNV1/GZH1
+  "Fotoğraflar": "तस्वीरें", // FTA1/CNV1/GZH1
+  "🥚 Canavarım": "🥚 मेरा राक्षस", // FTA1/CNV1/GZH1
+  "Canavarım": "मेरा राक्षस", // FTA1/CNV1/GZH1
+  "Kaçtı! Fotoğrafını çek, vurma!": "भाग गया! फोटो खींचो, गोली मत चलाओ!", // FTA1/CNV1/GZH1
+  "Yeni fotoğraf!": "नई तस्वीर!", // FTA1/CNV1/GZH1
+  "ALBÜM TAMAM!": "एल्बम पूरा!", // FTA1/CNV1/GZH1
+  "24 komik hayaletin hepsinin fotoğrafını çektin!": "तुमने सभी 24 मज़ेदार भूतों की तस्वीर ली!", // FTA1/CNV1/GZH1
+  "USTA FOTOĞRAFÇI!": "मास्टर फ़ोटोग्राफ़र!", // FTA1/CNV1/GZH1
+  "Bütün fotoğraflar 3 yıldız!": "सभी तस्वीरें 3 सितारे!", // FTA1/CNV1/GZH1
+  "Harika!": "शानदार!", // FTA1/CNV1/GZH1
+  "Albümü tamamla:": "एल्बम पूरा करो:", // FTA1/CNV1/GZH1
+  "Hepsi 3 yıldız (Usta Fotoğrafçı):": "सभी 3 सितारे (मास्टर फ़ोटोग्राफ़र):", // FTA1/CNV1/GZH1
+  "Nadir komik hayaletler birkaç saniyeliğine çıkar. Vurma! 📷 düğmesine bas, fotoğrafını çek. Ekranın ortasına ne kadar yakınsa o kadar çok yıldız.": "दुर्लभ मज़ेदार भूत कुछ सेकंड के लिए आते हैं। गोली मत चलाओ! 📷 दबाकर फोटो लो। स्क्रीन के बीच के जितना पास, उतने ज़्यादा सितारे।", // FTA1/CNV1/GZH1
+  "🫥 Saklan": "🫥 छिपो", // FTA1/CNV1/GZH1
+  "Saklan": "छिपो", // FTA1/CNV1/GZH1
+  "Çık": "बाहर आओ", // FTA1/CNV1/GZH1
+  "Saklı": "छिपा", // FTA1/CNV1/GZH1
+  "Saklandın!": "तुम छिप गए!", // FTA1/CNV1/GZH1
+  "Arkadaşlarına dokun, korkut. Bir nesnenin içine girip 🫥 ile saklanabilirsin. Kimseye söyleme!": "दोस्तों को छूकर डराओ। किसी चीज़ के अंदर जाकर 🫥 से छिप सकते हो। किसी को मत बताना!", // FTA1/CNV1/GZH1
+  "Yumurtan çatladı! Menüde 🥚 Canavarım'a bak.": "तुम्हारा अंडा फूट गया! मेनू में 🥚 मेरा राक्षस देखो।", // FTA1/CNV1/GZH1
+  "Canavar yumurtası!": "राक्षस का अंडा!", // FTA1/CNV1/GZH1
+  "Canavar yumurtası buldun! {n} bölüm sonra çatlayacak.": "तुम्हें राक्षस का अंडा मिला! यह {n} स्तर बाद फूटेगा।", // FTA1/CNV1/GZH1
+  "Henüz yumurtan yok": "अभी तुम्हारे पास अंडा नहीं है", // FTA1/CNV1/GZH1
+  "Mağaralarda parıldayan bir canavar yumurtası ara! Üstünden geçince senin olur.": "गुफाओं में चमकता राक्षस अंडा ढूँढो! उसके ऊपर से गुज़रो, वह तुम्हारा हो जाएगा।", // FTA1/CNV1/GZH1
+  "Yumurta ısınıyor…": "अंडा गर्म हो रहा है…", // FTA1/CNV1/GZH1
+  "{n} bölüm daha oyna, çatlasın!": "{n} और स्तर खेलो, यह फूटेगा!", // FTA1/CNV1/GZH1
+  "Yavru": "बच्चा", // FTA1/CNV1/GZH1
+  "Genç": "किशोर", // FTA1/CNV1/GZH1
+  "Yetişkin": "वयस्क", // FTA1/CNV1/GZH1
+  "genç": "किशोर", // FTA1/CNV1/GZH1
+  "yetişkin": "वयस्क", // FTA1/CNV1/GZH1
+  "Tam büyüdü! Yine de besleyebilirsin; şekli en çok yediğine göre değişir.": "पूरा बड़ा हो गया! फिर भी खिला सकते हो; उसका रूप सबसे ज़्यादा खाए खाने पर निर्भर है।", // FTA1/CNV1/GZH1
+  "{n} yem sonra {a} olacak. En çok yediği yem şeklini belirler.": "{n} और भोजन के बाद यह {a} बनेगा। सबसे ज़्यादा खाया भोजन उसका रूप तय करता है।", // FTA1/CNV1/GZH1
+  "Et": "मांस", // FTA1/CNV1/GZH1
+  "Meyve": "फल", // FTA1/CNV1/GZH1
+  "Kristal": "क्रिस्टल", // FTA1/CNV1/GZH1
+  "Yanımdan ayır": "साथ से हटाओ", // FTA1/CNV1/GZH1
+  "Canavarın seninle savaşıyor. (Petin yerine geçer.)": "तुम्हारा राक्षस तुम्हारे साथ लड़ता है। (पालतू की जगह लेता है।)", // FTA1/CNV1/GZH1
+  "Paran yetmiyor": "सिक्के कम हैं", // FTA1/CNV1/GZH1
+  "Büyüdü!": "बड़ा हो गया!", // FTA1/CNV1/GZH1
+  "Yavru Canavar": "बच्चा राक्षस", // FTA1/CNV1/GZH1
+  "Genç Ateş Canavarı": "किशोर अग्नि राक्षस", // FTA1/CNV1/GZH1
+  "Genç Rüzgâr Canavarı": "किशोर पवन राक्षस", // FTA1/CNV1/GZH1
+  "Genç Kristal Canavarı": "किशोर क्रिस्टल राक्षस", // FTA1/CNV1/GZH1
+  "Ateş Canavarı": "अग्नि राक्षस", // FTA1/CNV1/GZH1
+  "Rüzgâr Canavarı": "पवन राक्षस", // FTA1/CNV1/GZH1
+  "Kristal Canavarı": "क्रिस्टल राक्षस", // FTA1/CNV1/GZH1
+  "Minik ama cesur.": "छोटा पर बहादुर।", // FTA1/CNV1/GZH1
+  "Ateş topu atar.": "आग के गोले फेंकता है।", // FTA1/CNV1/GZH1
+  "Rüzgâr gibi hızlı çarpar.": "हवा जैसी तेज़ी से मारता है।", // FTA1/CNV1/GZH1
+  "Sana gelen mermileri kırar.": "तुम्हारी ओर आती गोलियाँ तोड़ता है।", // FTA1/CNV1/GZH1
+  "Güçlü ateş topları atar.": "ताकतवर आग के गोले फेंकता है।", // FTA1/CNV1/GZH1
+  "Uçar, şimşek gibi çarpar.": "उड़ता है, बिजली की तरह मारता है।", // FTA1/CNV1/GZH1
+  "Mermi kalkanı, sağlam gövde.": "गोली ढाल, मज़बूत शरीर।", // FTA1/CNV1/GZH1
 };

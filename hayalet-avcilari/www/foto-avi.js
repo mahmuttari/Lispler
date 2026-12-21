@@ -1,0 +1,319 @@
+/* ============================================================
+   HAYALET AVCILARI — FOTOĞRAF AVI (FTA1)
+   Kullanıcı (20 Aralık 2026) fikri beğendi; tasarım onayı 21 Aralık 2026 ("Başla"):
+   - Her bölümde ara sıra nadir ve komik bir hayalet birkaç saniyeliğine çıkar (dans eden, güneş gözlüklü, dondurma
+     yiyen ...). Önce parıltı ve kıkırdama sesi gelir.
+   - O sırada ekranda 📷 düğmesi belirir. Hayaleti ekranın ortasına yakın tutup basınca flaş patlar, fotoğraf çekilir.
+     Mermi değerse hayalet kaçar.
+   - Menüde "📸 Fotoğraflar" albümü: 24 komik hayalet. İlk fotoğraf para ödülü verir (altın hayalet daha çok). Hayalet
+     ekranın ortasına ne kadar yakınsa o kadar çok yıldız (1-3). Daha çok yıldızlı yeni fotoğraf küçük bir ödül daha verir.
+   - Tek başına da çevrimiçi de çalışır; her oyuncunun kendi nadir hayaleti vardır (ağa bir şey gitmez). Mağarada çıkmaz.
+   Görseller ChatGPT (gorsel/CHATGPT-ISTEMI-FTA.md → www/gorsel/fta/), hareket kodla (süzülme, sallanma, parıltı).
+   Sesler ElevenLabs (araclar/ses_uret_fta.py → sfx/oyun/fta*-1.m4a).
+   Kayıt: save.fotoAvi = { f: { "<no>": yıldız } }.
+   game.js kancaları: update (ftaKare), render (ftaCiz); index.html menü düğmesi (ftaAlbumAc).
+   ============================================================ */
+
+const FTA = {
+  ILK_BEKLE: [18000, 32000], ARA: [32000, 58000], SURE: 5600, ALTIN_SURE: 4000, R: 36, BOY: 92,
+  ODUL: 30, ALTIN_ODUL: 100, YILDIZ_ODUL: 10, TEKRAR_ODUL: 5, SAYI: 24, ALTIN: 24, UZAK_MIN: 150,
+};
+
+const FTA_ADLAR = [
+  "Disko Hayalet", "Havalı Gözlüklü", "Dondurmacı", "Balonlu Sakız", "Parti Hayaleti", "Uykucu",
+  "Aşçı Hayalet", "Rockçı", "Süper Hayalet", "Kaykaycı", "Hokkabaz", "Dalgıç",
+  "Kral Hayalet", "Özçekimci", "Hapşırık", "Kovboy", "Kitap Kurdu", "Pizzacı",
+  "Balkabağı Kask", "Ressam", "Pervaneli", "Astronot", "Gökkuşağı Dostu", "Altın Hayalet",
+];
+
+const fta = { sonraki: 0, h: null, resim: {}, btn: null, foto: null, ses: {}, sonCek: 0 };
+
+function ftaKayit() {
+  if (typeof save !== "object" || !save) return { f: {} };
+  let k = save.fotoAvi;
+  if (!k || typeof k !== "object" || Array.isArray(k)) k = save.fotoAvi = { f: {} };
+  if (!k.f || typeof k.f !== "object" || Array.isArray(k.f)) k.f = {};
+  return k;
+}
+
+function ftaSayi() {
+  const f = ftaKayit().f;
+  let n = 0;
+  for (let i = 1; i <= FTA.SAYI; i++) if (f[i] > 0) n++;
+  return n;
+}
+
+function ftaYol(no) { return "gorsel/fta/f" + String(no).padStart(2, "0") + ".webp"; }
+
+function ftaResim(no) {
+  let r = fta.resim[no];
+  if (!r) { r = fta.resim[no] = new Image(); r.src = ftaYol(no); }
+  return r;
+}
+
+// Açılışta bütün fotoğraf hayaletleri sıraya girer (ilk çıkış 18 sn sonra; o zamana iner)
+setTimeout(() => { for (let i = 1; i <= FTA.SAYI; i++) ftaResim(i); new Image().src = "gorsel/fta/fta-kamera.webp"; new Image().src = "gorsel/fta/fta-cerceve.webp"; }, 0);
+
+function ftaRastgele(a) { return a[0] + Math.random() * (a[1] - a[0]); }
+
+// Henüz çekilmemiş hayaletler üç kat daha sık çıkar; altın hayalet en nadiri
+function ftaSec() {
+  const f = ftaKayit().f, agirlik = [];
+  let top = 0;
+  for (let i = 1; i <= FTA.SAYI; i++) {
+    const w = (i === FTA.ALTIN ? 0.6 : 2) * (f[i] > 0 ? 1 : 3);
+    agirlik.push(w); top += w;
+  }
+  let r = Math.random() * top;
+  for (let i = 0; i < agirlik.length; i++) { r -= agirlik[i]; if (r <= 0) return i + 1; }
+  return 1;
+}
+
+function ftaCalisir() {
+  return typeof game !== "undefined" && game && game.running && !game.paused && !game.menude && game.player && !game.player.dead;
+}
+
+// ---- Oyun döngüsü ----------------------------------------------------------------------------------------------------
+function ftaKare(dt, now) {
+  if (!ftaCalisir()) { if (fta.h && !fta.h.kacis) ftaBitir(false); return; }
+  if (!fta.sonraki) fta.sonraki = now + ftaRastgele(FTA.ILK_BEKLE);
+  if (!fta.h && now >= fta.sonraki) ftaCikar(now);
+  const h = fta.h;
+  if (!h) return;
+  const yas = (now - h.dogus) / 1000;
+  if (h.kacis) {
+    const k = (now - h.kacis) / 650;
+    h.y -= dt * 420; h.x += dt * h.kacYon * 160;
+    if (k >= 1) { fta.h = null; ftaDugme(false); }
+    return;
+  }
+  // Komik süzülme: her hayalet kendi yolunu çizer (sekiz çizer, zıplar, döner)
+  const tur = h.no % 4;
+  if (tur === 0) { h.x = h.x0 + Math.sin(yas * 1.4) * 46; h.y = h.y0 + Math.sin(yas * 2.8) * 18; }
+  else if (tur === 1) { h.x = h.x0 + Math.sin(yas * 0.9) * 60; h.y = h.y0 - Math.abs(Math.sin(yas * 3.2)) * 34; }
+  else if (tur === 2) { h.x = h.x0 + Math.cos(yas * 1.7) * 36; h.y = h.y0 + Math.sin(yas * 1.7) * 26; }
+  else { h.x = h.x0 + Math.sin(yas * 2.2) * 24; h.y = h.y0 + Math.cos(yas * 1.1) * 30; }
+  if (now >= h.bitis) { ftaBitir(true); return; }
+  // Mermi değerse kaçar
+  const ml = game.projectiles || [];
+  for (const p of ml) {
+    if (Math.hypot(p.x - h.x, p.y - h.y) < FTA.R + 8) {
+      if (typeof showFloat === "function") showFloat(t("Kaçtı! Fotoğrafını çek, vurma!"), h.x, h.y - 50, "#c4b5fd");
+      ftaBitir(true);
+      return;
+    }
+  }
+}
+
+function ftaCikar(now) {
+  const cam = game.camera || { x: 0, y: 0 }, W = game.W || 800, H = game.H || 450, p = game.player;
+  let x = 0, y = 0;
+  for (let i = 0; i < 12; i++) {
+    x = cam.x + W * (0.18 + Math.random() * 0.64);
+    y = cam.y + H * (0.2 + Math.random() * 0.55);
+    if (Math.hypot(x - p.x, y - p.y) >= FTA.UZAK_MIN) break;
+  }
+  x = Math.max(60, Math.min((game.worldW || W) - 60, x));
+  y = Math.max(60, Math.min((game.worldH || H) - 60, y));
+  const no = ftaSec(), r = ftaResim(no);
+  if (!(r.complete && r.naturalWidth)) { fta.sonraki = now + 1500; return; } // resim inmeden çıkmaz (açılışta yüzlerce resim sırada)
+  fta.h = { no, x0: x, y0: y, x, y, dogus: now, bitis: now + (no === FTA.ALTIN ? FTA.ALTIN_SURE : FTA.SURE), kacis: 0, kacYon: Math.random() < 0.5 ? -1 : 1 };
+  if (typeof spawnHitParticles === "function") spawnHitParticles(x, y);
+  ftaSes("ftaBelir");
+  ftaDugme(true);
+}
+
+// Hayalet gider; kacti: kıkırdayarak uçar
+function ftaBitir(kacti) {
+  const now = performance.now();
+  if (fta.h && !fta.h.kacis) {
+    fta.h.kacis = now;
+    if (kacti) ftaSes("ftaKac");
+  }
+  if (!fta.h) ftaDugme(false);
+  fta.sonraki = now + ftaRastgele(FTA.ARA);
+  ftaDugme(false);
+}
+
+// ---- Çizim (dünya koordinatı) ----------------------------------------------------------------------------------------
+function ftaCiz(ctx) {
+  const h = fta.h;
+  if (!h) return;
+  const now = performance.now(), yas = (now - h.dogus) / 1000;
+  let alfa = Math.min(1, yas / 0.35), olcek = 0.6 + 0.4 * Math.min(1, yas / 0.35) + Math.sin(yas * 5) * 0.04;
+  if (h.kacis) { const k = Math.min(1, (now - h.kacis) / 650); alfa *= 1 - k; olcek *= 1 - 0.4 * k; }
+  else if (h.bitis - now < 900) alfa *= 0.55 + 0.45 * Math.abs(Math.sin(now / 90)); // gitmek üzere: yanıp söner
+  const r = fta.resim[h.no], boy = FTA.BOY * olcek;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, alfa);
+  ctx.translate(h.x, h.y);
+  ctx.rotate(Math.sin(yas * 3.1) * 0.14);
+  if (r && r.complete && r.naturalWidth) {
+    ctx.shadowColor = h.no === FTA.ALTIN ? "rgba(253, 224, 71, 0.95)" : "rgba(196, 181, 253, 0.9)";
+    ctx.shadowBlur = 16 + Math.sin(yas * 6) * 8;
+    ctx.drawImage(r, -boy / 2, -boy / 2, boy, boy);
+  } else if (typeof drawGhost === "function") {
+    ctx.restore();
+    drawGhost(ctx, { x: h.x, y: h.y, r: 22, size: 40, hp: 1, maxHp: 1, speed: 0, vx: 0, vy: 0 }); // yedek: resim inmediyse
+    return;
+  }
+  ctx.restore();
+}
+
+// ---- Fotoğraf çekme --------------------------------------------------------------------------------------------------
+function ftaCek() {
+  const h = fta.h, now = performance.now();
+  if (!h || h.kacis || !ftaCalisir() || now - fta.sonCek < 300) return false;
+  fta.sonCek = now;
+  const cam = game.camera || { x: 0, y: 0 }, W = game.W || 800, H = game.H || 450;
+  const sx = h.x - cam.x, sy = h.y - cam.y;
+  ftaFlas();
+  ftaSes("ftaCek");
+  if (sx < -20 || sy < -20 || sx > W + 20 || sy > H + 20) {
+    if (typeof showFloat === "function") showFloat(t("Kadrajda değil!"), game.player.x, game.player.y - 50, "#fca5a5");
+    return false;
+  }
+  const d = Math.hypot(sx - W / 2, sy - H / 2) / (Math.min(W, H) / 2);
+  const yildiz = d < 0.32 ? 3 : d < 0.62 ? 2 : 1;
+  const k = ftaKayit(), onceki = k.f[h.no] || 0;
+  let para = FTA.TEKRAR_ODUL;
+  if (!onceki) para = h.no === FTA.ALTIN ? FTA.ALTIN_ODUL : FTA.ODUL;
+  else if (yildiz > onceki) para = FTA.YILDIZ_ODUL;
+  k.f[h.no] = Math.max(onceki, yildiz);
+  game.runPara = (game.runPara || 0) + para;
+  if (typeof persistSave === "function") persistSave();
+  h.kacis = now; h.kacYon = 0; // fotoğrafı çekilen hayalet mutlu mutlu uçar
+  fta.sonraki = now + ftaRastgele(FTA.ARA);
+  ftaDugme(false);
+  ftaFotoGoster(h.no, yildiz, !onceki, para, yildiz > onceki && onceki > 0);
+  if (!onceki) setTimeout(() => ftaSes("ftaYeni"), 350);
+  return { yildiz, para, yeni: !onceki };
+}
+
+function ftaFlas() {
+  const el = document.createElement("div");
+  el.style.cssText = "position:fixed;inset:0;background:#fff;pointer-events:none;z-index:70;opacity:0.9;";
+  document.body.appendChild(el);
+  const a = el.animate ? el.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 420, easing: "ease-out" }) : null;
+  setTimeout(() => el.remove(), 440);
+  return a;
+}
+
+function ftaYildizMetni(n) { return "⭐".repeat(n) + "☆".repeat(3 - n); }
+
+// Çekilen fotoğraf: polaroid çerçevede hayalet, yıldızlar ve ödül; büyüyüp sallanarak gelir, sonra kaybolur
+function ftaFotoGoster(no, yildiz, yeni, para, dahaIyi) {
+  if (fta.foto) fta.foto.remove();
+  const el = document.createElement("div");
+  el.id = "fta-foto"; el.className = "fta-foto";
+  el.innerHTML = `<div class="fta-polaroid"><div class="fta-polaroid-ic"></div></div>` +
+    `<div class="fta-foto-ad">${escapeHtml(t(FTA_ADLAR[no - 1]))}</div>` +
+    `<div class="fta-foto-yildiz">${ftaYildizMetni(yildiz)}</div>` +
+    `<div class="fta-foto-odul">${yeni ? escapeHtml(t("Yeni fotoğraf!")) + " " : dahaIyi ? escapeHtml(t("Daha iyi fotoğraf!")) + " " : ""}+${para} 💰</div>`;
+  el.querySelector(".fta-polaroid-ic").style.backgroundImage = `url("${ftaYol(no)}")`;
+  document.body.appendChild(el);
+  fta.foto = el;
+  if (el.animate) {
+    el.animate([
+      { transform: "translate(-50%, -50%) scale(0.3) rotate(-14deg)", opacity: 0 },
+      { transform: "translate(-50%, -50%) scale(1.08) rotate(4deg)", opacity: 1, offset: 0.16 },
+      { transform: "translate(-50%, -50%) scale(1) rotate(-3deg)", opacity: 1, offset: 0.3 },
+      { transform: "translate(-50%, -50%) scale(1) rotate(2deg)", opacity: 1, offset: 0.85 },
+      { transform: "translate(-50%, -80%) scale(0.6) rotate(8deg)", opacity: 0 },
+    ], { duration: 2800, easing: "ease-in-out" });
+    const ic = el.querySelector(".fta-polaroid-ic");
+    ic.animate && ic.animate([{ transform: "translateY(0) rotate(-5deg)" }, { transform: "translateY(-6px) rotate(5deg)" }, { transform: "translateY(0) rotate(-5deg)" }], { duration: 1200, iterations: 3 });
+  }
+  setTimeout(() => { if (fta.foto === el) fta.foto = null; el.remove(); }, 2850);
+}
+
+// ---- 📷 düğmesi ---------------------------------------------------------------------------------------------------
+function ftaDugme(goster) {
+  let b = fta.btn;
+  if (!b) {
+    if (!goster) return;
+    b = fta.btn = document.createElement("button");
+    b.id = "fta-btn"; b.className = "fta-btn"; b.type = "button";
+    b.setAttribute("aria-label", t("Fotoğraf çek"));
+    const den = new Image();
+    den.onload = () => { b.style.backgroundImage = 'url("gorsel/fta/fta-kamera.webp")'; b.textContent = ""; };
+    den.src = "gorsel/fta/fta-kamera.webp";
+    b.textContent = "📷";
+    const bas = (e) => { e.preventDefault(); e.stopPropagation(); ftaCek(); };
+    b.addEventListener("pointerdown", bas);
+    b.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+    document.body.appendChild(b);
+  }
+  if (goster) {
+    b.style.display = "block";
+    if (b.animate && !b._oynuyor) {
+      b._oynuyor = b.animate([{ transform: "scale(1) rotate(-6deg)" }, { transform: "scale(1.14) rotate(6deg)" }, { transform: "scale(1) rotate(-6deg)" }], { duration: 700, iterations: Infinity, easing: "ease-in-out" });
+    }
+  } else {
+    b.style.display = "none";
+    if (b._oynuyor) { b._oynuyor.cancel(); b._oynuyor = null; }
+  }
+}
+
+// Oyun dışına çıkılınca (menü, duraklatma) düğme ve hayalet kalmasın; yeni oyunda sayaç baştan
+setInterval(() => {
+  if (typeof game === "undefined" || !game) return;
+  if (!game.running) { if (fta.h) fta.h = null; fta.sonraki = 0; ftaDugme(false); }
+  else if (game.paused || game.menude) ftaDugme(false);
+  else if (fta.h && !fta.h.kacis) ftaDugme(true);
+}, 400);
+
+// F tuşu: klavyede fotoğraf çek
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "f" || e.key === "F") && fta.h && !e.repeat && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) ftaCek();
+});
+
+// ---- Ses (ElevenLabs) -----------------------------------------------------------------------------------------------
+function ftaSes(ad) {
+  if (typeof audio === "undefined" || !audio || !audio.enabled) return;
+  if (typeof audio.init === "function" && !audio.ctx) audio.init();
+  const ctx = audio.ctx;
+  if (!ctx) return;
+  const cal = (buf) => {
+    try {
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(typeof audio._cikis === "function" ? audio._cikis() : ctx.destination); src.start();
+    } catch (_) {}
+  };
+  const tm = fta.ses[ad];
+  if (tm && tm !== "yok" && tm !== "yukleniyor") return cal(tm);
+  if (tm) return;
+  fta.ses[ad] = "yukleniyor";
+  fetch("sfx/oyun/" + ad + "-1.m4a").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+    .then((b) => ctx.decodeAudioData(b)).then((buf) => { fta.ses[ad] = buf; cal(buf); })
+    .catch(() => { fta.ses[ad] = "yok"; });
+}
+
+// ---- 📸 Fotoğraf albümü --------------------------------------------------------------------------------------------
+function ftaAlbumAc() {
+  const f = ftaKayit().f;
+  let el = document.getElementById("fta-album");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "fta-album"; el.className = "kol-album fta-album";
+    el.addEventListener("click", (e) => { if (e.target === el) ftaAlbumKapat(); });
+    document.body.appendChild(el);
+  }
+  let h = `<div class="kol-album-kutu"><div class="kol-album-ust"><h2>📸 ${escapeHtml(t("Fotoğraflar"))}</h2><span class="kol-album-say">${ftaSayi()}/${FTA.SAYI}</span>` +
+    `<button class="kol-kapat" onclick="ftaAlbumKapat()" aria-label="${escapeHtml(t("Kapat"))}">✕</button></div>` +
+    `<p class="kol-album-ipucu">${escapeHtml(t("Nadir komik hayaletler birkaç saniyeliğine çıkar. Vurma! 📷 düğmesine bas, fotoğrafını çek. Ekranın ortasına ne kadar yakınsa o kadar çok yıldız."))}</p><div class="fta-izgara">`;
+  for (let i = 1; i <= FTA.SAYI; i++) {
+    const y = f[i] || 0;
+    h += y > 0
+      ? `<div class="fta-kart var${i === FTA.ALTIN ? " altin" : ""}"><div class="fta-kart-foto" style="background-image:url('${ftaYol(i)}');animation-delay:-${(i * 0.37) % 2}s"></div><span class="fta-kart-ad">${escapeHtml(t(FTA_ADLAR[i - 1]))}</span><span class="fta-kart-yildiz">${ftaYildizMetni(y)}</span></div>`
+      : `<div class="fta-kart yok"><div class="fta-kart-foto golge" style="background-image:url('${ftaYol(i)}')"></div><span class="fta-kart-ad">?</span></div>`;
+  }
+  h += `</div></div>`;
+  el.innerHTML = h;
+  el.classList.add("acik");
+}
+
+function ftaAlbumKapat() {
+  const el = document.getElementById("fta-album");
+  if (el) el.classList.remove("acik");
+}

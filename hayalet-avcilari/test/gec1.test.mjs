@@ -84,7 +84,7 @@ try {
   const kapan = await p.waitForFunction(() => game.gec1 && (game.gec1.asama === 'kapan' || game.gec1.asama === 'fadeKapan'), null, { timeout: 5000 }).then(() => true).catch(() => false);
   sina('portal avcıyı içine alınca iris perdesi kapanır', () => assert.equal(kapan, true));
 
-  await p.waitForFunction(() => game.level === 2 && game.gec1 && game.gec1.asama === 'kart', null, { timeout: 3000 });
+  await p.waitForFunction(() => game.level === 2 && game.gec1 && game.gec1.asama === 'kart', null, { timeout: 15000 }); // GZD3: perde kapalıyken avcı duruşları da pişer (ONY1); yazılım çizimli sınama makinesinde 6-7 sn
   const yeni = await p.evaluate(() => ({
     x: game.player.x, y: game.player.y, bas: yolculukBaslangic(),
     kart: game.gec1 && game.gec1.asama, kartMetni: document.getElementById('gec1-banner')?.textContent || '',
@@ -117,7 +117,7 @@ try {
   const eskiPortal = await p.evaluate(() => game.gec1.yolculuk);
   sina('eski harita yolunda portal yok', () => assert.equal(eskiPortal, false));
   await p.evaluate(() => { game.gec1.bas = performance.now() - 3000; });
-  await p.waitForFunction(() => game.level === 2 && game.gec1 && game.gec1.asama === 'kart', null, { timeout: 3000 });
+  await p.waitForFunction(() => game.level === 2 && game.gec1 && game.gec1.asama === 'kart', null, { timeout: 15000 }); // GZD3: perde kapalıyken avcı duruşları da pişer (ONY1); yazılım çizimli sınama makinesinde 6-7 sn
   sina('eski harita: perde kapanır, bölüm ilerler, başlık kartı açılır', () => {});
   await p.evaluate(() => { game.gec1.bas = performance.now(); game.gec1.aktif = false; game.gec1 = null; });
 
@@ -135,7 +135,7 @@ try {
   await p.waitForFunction(() => game.levelTransitioning && game.gec1 && game.gec1.asama === 'kutlama', null, { timeout: 3000 });
   const cev = await p.evaluate(() => ({ lt: game.levelTransitioning, online: game.gec1 && game.gec1.online }));
   sina('çevrimiçi kurucu: lt=1 ve kutlama başlar', () => { assert.equal(cev.lt, true); assert.equal(cev.online, true); });
-  await p.waitForFunction(() => game.level === 2, null, { timeout: 4000 });
+  await p.waitForFunction(() => game.level === 2 && !game.levelTransitioning && !game._yukle, null, { timeout: 15000 }); // GZD3: bölüm adım adım kurulur (BAS2/BYK); başlık kartı kurulumun sonunda gelir
   const cev2 = await p.evaluate(() => ({ lt: game.levelTransitioning, kart: game.gec1 && game.gec1.asama }));
   sina('çevrimiçi: 1,8 sn sonra bölüm ilerler, lt düşer, başlık kartı gelir', () => {
     assert.equal(cev2.lt, false);

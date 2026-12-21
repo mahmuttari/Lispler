@@ -58,7 +58,7 @@ try {
           cephane: getComputedStyle(ekran.querySelectorAll('.shop-tabs .tab-btn')[2]).display !== 'none', silah: getComputedStyle(ekran.querySelectorAll('.shop-tabs .tab-btn')[3]).display !== 'none',
           donGorunur: getComputedStyle(ekran.querySelector('.market-don')).display !== 'none', geriGizli: getComputedStyle(ekran.querySelector('.btn-geri')).display === 'none' };
         // hız geliştirmesi al (ilk satır)
-        const dugme = document.querySelector('#shop-content .shop-item button');
+        const dugme = document.querySelector('#shop-content .shop-item:not(.market-arac) button'); // GZD3: MRK-A1'den beri listenin başında satılık araçlar var; ilk geliştirme satırı onlardan sonradır
         const fiyat = UPGRADES.speed.costs[0];
         dugme.click();
         sonuc.alim = { sv: up.speed, fiyat };

@@ -113,6 +113,9 @@ try {
       out.esz[ad + ' L' + game.level] = window.__ozet();
       for (let i = 1; i < n; i++) { nextLevel(); game.paused = true; out.esz[ad + ' L' + game.level] = window.__ozet(); }
     };
+    // GZD3: Dünya Turu haritalarının yaması (HDZ1) ağdan gelir; eşzamanlı yol beklemez. Karşılaştırma yarışa bağlı kalmasın diye
+    // üç ülkenin yaması önce parçalı yolla ısıtılır (yama önbelleğe girer), sonra iki yol aynı veriden kurulur.
+    for (const kod of ['TR', 'KE', 'JP']) { if (game.running) endGame(false); startGameParcali({ tur: true, ulke: ulkeKodla(kod).sira }); while (game._yukle) await new Promise((r) => setTimeout(r, 4)); await new Promise((r) => setTimeout(r, 300)); }
     dene('klasik', undefined, 10);
     for (const kod of ['TR', 'KE', 'JP']) { const u = ulkeKodla(kod); dene('tur-' + kod, { tur: true, ulke: u.sira }, 2); }
     // parçalı: klasik L1-L3 (başlat + iki geçiş) ve TR turu

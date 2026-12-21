@@ -57,4 +57,4 @@ Your documents stay on your phone; the app never sends them anywhere. The intern
 
 ## Sürüm notu
 
-What's new: opens .doc files that are saved as HTML, Word files written by other software that earlier failed to open, and .html files, also from inside a zip. Platform update for newer Android versions. The minimum Android version is now 8.0. Bug fixes.
+What's new: in the PDF editor, "Edit text" changes the text on the page in place and "Delete" removes text, images, drawings and notes; both can be undone. The app now tells you when a new version is out. Fixed a crash seen on some devices. Bug fixes.

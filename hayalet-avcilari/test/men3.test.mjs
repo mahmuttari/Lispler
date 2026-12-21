@@ -18,7 +18,7 @@ const sunucu = http.createServer((q, r) => {
   if (!f.startsWith(WWW) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TUR[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0);
-const adres = `http://127.0.0.1:${sunucu.address().port}/index.html`;
+const adres = `http://127.0.0.1:${sunucu.address().port}/index.html?kasaba=0`; // KSB1: kasaba öncesi hap düğmeli düzen (?kasaba=0)
 const sonuclar = [];
 const sina = (ad, fn) => { try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); } };
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });

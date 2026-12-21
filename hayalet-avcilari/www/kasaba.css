@@ -1,0 +1,183 @@
+/* ============================================================
+   KSB1 (21 Aralık 2026): ana menü kasabası (kasaba.js). Düğmeler ChatGPT'nin çizdiği yapılara dönüşür.
+   Izgara (dikey): 1. sıra Dünya Turu | OYNA kapısı (2 sütun) | Online kulesi; sonra 4 × 3 yapı.
+   Yapı yüksekliği ekran yüksekliğine göre ölçeklenir (--ks-h, --ks-oh): sahne ve alt sıra her telefonda sığar.
+   Hareketler yalnız CSS: yapılar soluklanır, balon salınır, girdap döner, duman/kalp yükselir, parıltı göz kırpar.
+   ============================================================ */
+#screen-menu.kasaba-menu { --ks-h: clamp(52px, 10.2vh, 96px); --ks-oh: clamp(72px, 14vh, 132px); --ks-yazi: clamp(12px, 3.3vw, 15px); }
+
+#screen-menu.kasaba-menu .menu-buttons.kasaba {
+  position: relative; isolation: isolate;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 6px; row-gap: 2px; align-items: end;
+  margin: 0 -8px; padding: 10px 8px 6px;
+  /* Kasaba zemini: ChatGPT'nin gece çayırı; üst kenarı menü arka planına yumuşakça karışır */
+  background: url("gorsel/kasaba/kasaba-zemin-dikey.webp") center 72% / cover no-repeat;
+  border-radius: 28px 28px 18px 18px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 34px);
+}
+#screen-menu.kasaba-menu .menu-buttons.kasaba > .ks-tur { grid-column: 1; grid-row: 1; }
+#screen-menu.kasaba-menu .menu-buttons.kasaba > .ks-oyna { grid-column: 2 / span 2; grid-row: 1; }
+#screen-menu.kasaba-menu .menu-buttons.kasaba > .ks-online { grid-column: 4; grid-row: 1; }
+
+/* Yapı: düğmenin kendi görünüşü (mor hap, 9 dilimli resim, gölge) kalkar; resim + tabela */
+#screen-menu.kasaba-menu .kasaba-yapi,
+#screen-menu.kasaba-menu .kasaba-yapi:hover,
+#screen-menu.kasaba-menu .kasaba-yapi:active {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0;
+  width: 100%; min-width: 0; height: auto; min-height: 44px; margin: 0; padding: 0;
+  background: none !important; border: 0; box-shadow: none; border-radius: 12px;
+  -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; filter: none; transform: none;
+  -webkit-tap-highlight-color: transparent; animation: none; /* OYNA hapının nefesi yerine kapının kendi nabzı */
+}
+#screen-menu.kasaba-menu .kasaba-yapi::before, #screen-menu.kasaba-menu .kasaba-yapi::after { display: none; }
+#screen-menu.kasaba-menu .kasaba-yapi:focus-visible { outline: 3px solid #ffd76a; outline-offset: 2px; }
+#screen-menu.kasaba-menu .kasaba-resim {
+  position: relative; display: block; height: var(--ks-h); aspect-ratio: 1 / 1; max-width: 112%; pointer-events: none;
+}
+#screen-menu.kasaba-menu .ks-oyna .kasaba-resim, #screen-menu.kasaba-menu .ks-tur .kasaba-resim,
+#screen-menu.kasaba-menu .ks-online .kasaba-resim { height: var(--ks-oh); }
+#screen-menu.kasaba-menu .ks-tur .kasaba-resim, #screen-menu.kasaba-menu .ks-online .kasaba-resim { max-width: 118%; }
+#screen-menu.kasaba-menu .kasaba-resim > img:first-child {
+  display: block; width: 100%; height: 100%; object-fit: contain;
+  transform-origin: 50% 92%; animation: ksNefes 4.2s ease-in-out infinite;
+  filter: drop-shadow(0 4px 6px rgba(8, 4, 26, 0.55));
+}
+/* Sabit gecikmeler (rastgele değil): yan yana yapılar aynı anda soluklanmaz */
+#screen-menu.kasaba-menu .kasaba-yapi:nth-child(4n+1) .kasaba-resim > img:first-child { animation-delay: -0.6s; }
+#screen-menu.kasaba-menu .kasaba-yapi:nth-child(4n+2) .kasaba-resim > img:first-child { animation-delay: -1.7s; }
+#screen-menu.kasaba-menu .kasaba-yapi:nth-child(4n+3) .kasaba-resim > img:first-child { animation-delay: -2.8s; }
+#screen-menu.kasaba-menu .kasaba-yapi:nth-child(4n) .kasaba-resim > img:first-child { animation-delay: -3.6s; }
+@keyframes ksNefes { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-2px) scale(1.015, 1.03); } }
+/* Balon: ipinde salınır */
+#screen-menu.kasaba-menu .ks-tur .kasaba-resim > img:first-child { animation: ksBalon 5.2s ease-in-out infinite; transform-origin: 50% 96%; }
+@keyframes ksBalon { 0%, 100% { transform: rotate(-2.2deg) translateY(0); } 50% { transform: rotate(2.2deg) translateY(-3px); } }
+/* OYNA kapısı: ışık nabzı */
+#screen-menu.kasaba-menu .ks-oyna .kasaba-resim > img:first-child { animation: ksKapi 2.6s ease-in-out infinite; }
+@keyframes ksKapi {
+  0%, 100% { filter: drop-shadow(0 4px 6px rgba(8, 4, 26, 0.55)) drop-shadow(0 0 4px rgba(90, 255, 140, 0.25)); transform: scale(1); }
+  50% { filter: drop-shadow(0 4px 6px rgba(8, 4, 26, 0.55)) drop-shadow(0 0 14px rgba(90, 255, 140, 0.75)); transform: scale(1.025); }
+}
+/* Dokununca zıplama */
+#screen-menu.kasaba-menu .kasaba-yapi.ks-zipla .kasaba-resim { animation: ksZipla 0.38s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ksZipla { 0% { transform: scale(1); } 35% { transform: scale(1.12, 0.9); } 70% { transform: scale(0.95, 1.08); } 100% { transform: scale(1); } }
+
+/* Tabela: tahta levha, yapının tabanına biner */
+#screen-menu.kasaba-menu .kasaba-tabela {
+  position: relative; z-index: 2; display: block; width: max-content; max-width: 104%; margin-top: -9px; padding: 2px 5px 3px;
+  font-family: var(--font-baslik); font-size: var(--ks-yazi); line-height: 1.08; color: #fff3d2; text-align: center;
+  overflow-wrap: normal; word-break: normal; hyphens: none; text-shadow: 0 1px 0 #3a1d06, 0 0 3px rgba(40, 18, 4, 0.8);
+  background: linear-gradient(180deg, #b9773a 0%, #8e5222 55%, #74401a 100%);
+  border: 1.5px solid #4a260b; border-radius: 9px;
+  box-shadow: inset 0 1px 0 rgba(255, 226, 170, 0.55), 0 2px 4px rgba(10, 4, 26, 0.5);
+}
+#screen-menu.kasaba-menu .ks-oyna .kasaba-tabela {
+  font-size: calc(var(--ks-yazi) * 1.7); letter-spacing: 1px; padding: 3px 26px 4px; margin-top: -12px; border-radius: 999px;
+  color: #fff; text-shadow: 0 2px 0 #1d6b08, 0 0 6px rgba(20, 80, 0, 0.7);
+  background: linear-gradient(180deg, #9cff5c 0%, #4fd21c 50%, #2f9e0c 100%); border: 2px solid #1f6a06;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 3px 8px rgba(10, 4, 26, 0.55);
+  animation: ksOynaTabela 2.6s ease-in-out infinite;
+}
+@keyframes ksOynaTabela { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+#screen-menu.kasaba-menu .ks-online .kasaba-tabela, #screen-menu.kasaba-menu [data-ks="14"] .kasaba-tabela {
+  background: linear-gradient(180deg, #3fe3e0 0%, #13a8b4 60%, #0b7f8c 100%); border-color: #0a5560; text-shadow: 0 1px 0 #064650;
+}
+#screen-menu.kasaba-menu .ks-tur .kasaba-tabela {
+  background: linear-gradient(180deg, #ffc14d 0%, #f08a12 60%, #c9650a 100%); border-color: #7a3a04; text-shadow: 0 1px 0 #6a3000;
+}
+#screen-menu.kasaba-menu .kasaba-yapi .rozet { position: absolute; top: 2px; right: 8%; z-index: 3; }
+
+/* ---- Efektler (ChatGPT resimleri; yer --x/--y yapı resminin yüzdesi) ---- */
+#screen-menu.kasaba-menu .kasaba-efekt { position: absolute; pointer-events: none; left: var(--x, 50%); top: var(--y, 10%); }
+/* Baca dumanı */
+#screen-menu.kasaba-menu .ks-duman { width: 26%; margin: -13% 0 0 -13%; opacity: 0; animation: ksDuman 4.2s ease-out infinite; }
+#screen-menu.kasaba-menu .ks-duman.ks-g2 { animation-delay: 1.4s; }
+#screen-menu.kasaba-menu .ks-duman.ks-g3 { animation-delay: 2.8s; }
+@keyframes ksDuman {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3); } 15% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate(14%, -150%) scale(1.15); }
+}
+#screen-menu.kasaba-menu [data-ks="7"] { --x: 22%; --y: 17%; }
+#screen-menu.kasaba-menu [data-ks="14"] .ks-duman { --x: 23%; --y: 11%; }
+/* Parıltı */
+#screen-menu.kasaba-menu .ks-parilti { width: 22%; margin: -11% 0 0 -11%; opacity: 0; animation: ksParilti 2.4s ease-in-out infinite; }
+#screen-menu.kasaba-menu .ks-parilti.ks-g2 { width: 15%; margin: -7.5% 0 0 -7.5%; animation-delay: 1.2s; left: var(--x2, 70%); top: var(--y2, 30%); }
+@keyframes ksParilti { 0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 45% { opacity: 1; transform: scale(1) rotate(45deg); } 70% { opacity: 0; transform: scale(0.4) rotate(90deg); } }
+#screen-menu.kasaba-menu [data-ks="2"] { --x: 22%; --y: 34%; --x2: 78%; --y2: 34%; }
+#screen-menu.kasaba-menu [data-ks="3"] { --x: 63%; --y: 12%; --x2: 22%; --y2: 18%; }
+#screen-menu.kasaba-menu [data-ks="4"] { --x: 41%; --y: 64%; --x2: 73%; --y2: 62%; }
+#screen-menu.kasaba-menu [data-ks="5"] { --x: 40%; --y: 10%; --x2: 64%; --y2: 22%; }
+#screen-menu.kasaba-menu [data-ks="11"] { --x: 54%; --y: 6%; --x2: 30%; --y2: 40%; }
+/* OYNA kapısının girdabı döner (kapının yeşil kemerinin üstünde, ekran karışımıyla) */
+#screen-menu.kasaba-menu .ks-girdap {
+  left: 35%; top: 39%; width: 30%; opacity: 0.6; mix-blend-mode: screen; border-radius: 50%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent); mask-image: radial-gradient(closest-side, #000 60%, transparent);
+  animation: ksGirdap 3.4s linear infinite;
+}
+@keyframes ksGirdap { to { transform: rotate(-360deg); } }
+/* Balonun çevresinde uçan küçük hayalet */
+#screen-menu.kasaba-menu .ks-ucan { left: 0; top: 0; width: 30%; z-index: 3; animation: ksUcan 9s ease-in-out infinite; }
+@keyframes ksUcan {
+  0% { transform: translate(-30%, 40%) scale(0.85) scaleX(1); opacity: 0; } 8% { opacity: 1; }
+  45% { transform: translate(240%, -10%) scale(1) scaleX(1); }
+  50% { transform: translate(250%, 0%) scale(1) scaleX(-1); }
+  92% { opacity: 1; } 100% { transform: translate(-30%, 40%) scale(0.85) scaleX(-1); opacity: 0; }
+}
+/* Kalpler yükselir (kafe ve süs butiği) */
+#screen-menu.kasaba-menu .ks-kalp { width: 17%; margin-left: -8.5%; opacity: 0; animation: ksKalp 3.6s ease-out infinite; }
+#screen-menu.kasaba-menu .ks-kalp.ks-g2 { animation-delay: 1.8s; left: var(--x2, 60%); }
+@keyframes ksKalp { 0% { opacity: 0; transform: translateY(0) scale(0.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120%) scale(1) rotate(10deg); } }
+#screen-menu.kasaba-menu [data-ks="12"] .ks-kalp { --x: 40%; --y: 8%; --x2: 66%; }
+#screen-menu.kasaba-menu [data-ks="14"] .ks-kalp { --x: 80%; --y: 22%; --x2: 88%; }
+/* Online kulesinin anten ışığı ve fotoğraf makinesinin flaşı */
+#screen-menu.kasaba-menu .ks-sinyal {
+  left: 38%; top: 8%; width: 22%; margin: -11% 0 0 -11%; filter: hue-rotate(95deg) saturate(1.4); mix-blend-mode: screen;
+  animation: ksSinyal 1.8s ease-out infinite;
+}
+#screen-menu.kasaba-menu .ks-sinyal.ks-g2 { animation-delay: 0.9s; }
+@keyframes ksSinyal { 0% { opacity: 0.95; transform: scale(0.4); } 100% { opacity: 0; transform: scale(2.4); } }
+#screen-menu.kasaba-menu .ks-flas { left: 60%; top: 13%; width: 34%; margin: -17% 0 0 -17%; opacity: 0; mix-blend-mode: screen; animation: ksFlas 4s ease-out infinite; }
+@keyframes ksFlas { 0%, 70% { opacity: 0; transform: scale(0.3); } 74% { opacity: 1; transform: scale(1.2) rotate(20deg); } 86%, 100% { opacity: 0; transform: scale(0.6) rotate(45deg); } }
+
+/* ---- Süsler (lamba, balkabağı) ve ateşböcekleri: yapıların arkasında ---- */
+#screen-menu.kasaba-menu .kasaba-sus { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; border-radius: inherit; }
+#screen-menu.kasaba-menu .kasaba-sus img { position: absolute; display: block; height: auto; }
+#screen-menu.kasaba-menu .kasaba-sus .ks-lamba { animation: ksLamba 3s ease-in-out infinite; }
+#screen-menu.kasaba-menu .kasaba-sus .ks-g2 { animation-delay: -1s; }
+#screen-menu.kasaba-menu .kasaba-sus .ks-g3 { animation-delay: -2s; }
+@keyframes ksLamba { 0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 200, 90, 0.4)); } 50% { filter: drop-shadow(0 0 10px rgba(255, 210, 110, 0.95)); } }
+#screen-menu.kasaba-menu .kasaba-sus .ks-kabak { transform-origin: 50% 100%; animation: ksKabak 2.8s ease-in-out infinite; }
+@keyframes ksKabak { 0%, 100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(3deg) scale(1.04, 0.97); } }
+#screen-menu.kasaba-menu .kasaba-sus .ks-ab { width: 5%; mix-blend-mode: screen; opacity: 0; }
+#screen-menu.kasaba-menu .ks-ab1 { left: 8%; top: 30%; animation: ksAb1 7s ease-in-out infinite; }
+#screen-menu.kasaba-menu .ks-ab2 { left: 46%; top: 52%; animation: ksAb2 8s ease-in-out -2s infinite; }
+#screen-menu.kasaba-menu .ks-ab3 { left: 80%; top: 26%; animation: ksAb1 9s ease-in-out -4s infinite; }
+#screen-menu.kasaba-menu .ks-ab4 { left: 24%; top: 70%; animation: ksAb2 7.5s ease-in-out -1s infinite; }
+#screen-menu.kasaba-menu .ks-ab5 { left: 64%; top: 82%; animation: ksAb1 8.5s ease-in-out -5s infinite; }
+#screen-menu.kasaba-menu .ks-ab6 { left: 90%; top: 60%; animation: ksAb2 6.5s ease-in-out -3s infinite; }
+#screen-menu.kasaba-menu .ks-ab7 { left: 34%; top: 12%; animation: ksAb1 7.8s ease-in-out -6s infinite; }
+@keyframes ksAb1 { 0%, 100% { opacity: 0; transform: translate(0, 0); } 20% { opacity: 0.9; } 50% { opacity: 0.5; transform: translate(140%, -160%); } 80% { opacity: 0.9; transform: translate(-60%, -260%); } }
+@keyframes ksAb2 { 0%, 100% { opacity: 0; transform: translate(0, 0); } 25% { opacity: 0.85; } 50% { opacity: 0.4; transform: translate(-150%, -120%); } 75% { opacity: 0.9; transform: translate(80%, -220%); } }
+
+/* Yatay telefon: kasaba sağ sütunda; zemin yatay resim */
+@media (orientation: landscape) and (max-height: 540px) {
+  #screen-menu.kasaba-menu { --ks-h: clamp(40px, 12vh, 66px); --ks-oh: clamp(52px, 17vh, 92px); --ks-yazi: 12px; }
+  #screen-menu.kasaba-menu .menu-buttons.kasaba {
+    background-image: url("gorsel/kasaba/kasaba-zemin-yatay.webp"); background-position: center 60%; padding-top: 4px; border-radius: 18px;
+    -webkit-mask-image: none; mask-image: none;
+  }
+}
+/* Kısa dikey telefon (360×640): yapılar biraz küçülür, avcı sahnesi sıkışmaz; isim kasabanın üstüne binmez */
+@media (orientation: portrait) and (max-height: 700px) {
+  #screen-menu.kasaba-menu { --ks-h: clamp(48px, 8.8vh, 70px); --ks-oh: clamp(62px, 11.5vh, 90px); }
+  #screen-menu.kasaba-menu .character-stats { display: none; }
+}
+#screen-menu.kasaba-menu .hunter-sahne { min-height: 84px; }
+#screen-menu.kasaba-menu .menu-sol { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  #screen-menu.kasaba-menu .ks-ucan, #screen-menu.kasaba-menu .ks-ab { animation-duration: 18s; }
+}
+/* Boş köşedeki ağaç rüzgârda salınır, yol tabelası hafifçe sallanır */
+#screen-menu.kasaba-menu .kasaba-sus .ks-agac { transform-origin: 50% 100%; animation: ksAgac 4.6s ease-in-out infinite; }
+@keyframes ksAgac { 0%, 100% { transform: rotate(-1.6deg) scale(1); } 50% { transform: rotate(1.6deg) scale(1.02, 0.99); } }
+#screen-menu.kasaba-menu .kasaba-sus .ks-tabela { transform-origin: 50% 100%; animation: ksKabak 3.4s ease-in-out -1.2s infinite; }

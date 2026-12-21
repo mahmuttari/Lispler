@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 21 Aralık 2026 (yerel, MARFEN) — BUL3: bulmaca serisi zenginleştirme (dal bulmaca-bul3, PR 53 taslak, YAYINDA DEĞİL)
+## 21 Aralık 2026 (yerel, MARFEN) — BUL3: bulmaca serisi zenginleştirme (YAYINDA: web 800459c0, 21 Ara 14:15; PR 53)
 
 - Kullanıcı: "Fable 5.2 ile bu bulmaca serisini zenginleştirelim. Görselleri yine ChatGPT hazırlasın. Kurguyu, organizasyonu Fable yapsın";
   "Hareketlere de ses efekti, çeşitli animasyonlar eklenebilir. Ses efektlerini de yine Eleven Labs ile yapalım"; kurgu önerisine "Yapılsın".
@@ -15,7 +15,7 @@
 - Görseller ChatGPT (Codex): `gorsel/CHATGPT-ISTEMI-BULMACA.md` BL01–BL03 → `gorsel/hambulmaca`, kesim `araclar/bul_kes.py` →
   `www/gorsel/bul-kart-arka|kart-on|yildiz|yildiz-bos|dosya|zarf|rozet (6 kare şerit)|nesne-0..11`.
 - Sınama: `test/bul1.test.mjs` 9/9, `test/bul3.test.mjs` 12/12. `test/dil.test.mjs` yalnız BUL3 dışı "📸 Fotoğraflar" çevirisinde düşüyor (FTA1'den).
-- Kalan: web yayını (onay bekliyor), sürüm notu/sürüm numarası yayınla birlikte.
+- Kullanıcı "Yayınlansın" dedi; gerileme sınamaları (srv6, srv14b, kpr-srv, cevrimici-akicilik, oda1, ayr1) 6/6 geçti, canlıda duman sınaması temiz. Play yok.
 
 ## 21 Aralık 2026 (yerel, MARFEN) — GZD1: baştan sona gözden geçirme (YAYINDA: web e522fbf8, Cloudflare Worker aa923ce8)
 

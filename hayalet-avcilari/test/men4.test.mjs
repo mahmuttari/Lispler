@@ -89,7 +89,7 @@ try {
         const kaideAlt = o.kaide.y + o.kaide.h * (187 / 217); // resmin opak alt kenarı
         assert.ok(o.ad.y >= o.ayak + 8, `isim ${o.ad.y.toFixed(1)}, ayak ${o.ayak.toFixed(1)}`);
         assert.ok(o.ad.y >= kaideAlt, `isim ${o.ad.y.toFixed(1)}, kaide altı ${kaideAlt.toFixed(1)}`);
-        assert.ok(o.st.y >= o.ad.b - 0.5, 'istatistik isimle üst üste');
+        assert.ok(o.st.h === 0 || o.st.y >= o.ad.b - 0.5, 'istatistik isimle üst üste'); // KSB1: kısa dikey ekranda istatistik gizli
       });
       // 1-2 piksellik iz küçük tuvalde (kısa ekran) yüzdeyi şişirir; nicemleme payı olarak en çok 2 px kabul
       sina(`tuvalde zemin gölgesi yok: gölge kaidede (${etiket})`, () => assert.ok(o.golgeTasma < 0.012 || o.golgePx <= 2, `ayak altında yarı saydam iz: tuval yüksekliğinin %${(o.golgeTasma * 100).toFixed(1)}'i`));

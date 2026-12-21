@@ -2259,3 +2259,10 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - Hazine, sandık, oda uyanması her avcının konumuyla kurucuda (magaraAvcilar; geçişten sonra UZAK_BEKLE 1,5 sn oyun süresi uzak avcı sayılmaz). Çıkış: sandık açıldıysa tünele/bekçi çıkışına dönen herhangi bir avcı herkesi çıkarır; erken çıkış için yaşayan bütün avcılar tünelde toplanmalı. Çıkışta ağzın önüne konan avcılar (S.uzaklas, S.uzaklasan) uzaklaşmadan yeniden girilmez. Böcekler her ekranda yerel; her avcının ayağı ezer.
 - Uyum: OYUNCU_SV 5→6; odada sv<6 avcı varsa girilmez (uyarı). Kural `rooms/$id/state/mg` eklendi; kural tanımazsa yazım yedeği `online._mgYok` açar ve çevrimiçi mağara kapanır. Oda sunucusu: mağaradayken BOLUM bayrağı 0, hayaletKipi false (hayaletler kurucuda, Firebase yolu); çıkışta sunucu hayaletleri yeniden gelir, saklanan dış listeden `sunucu` hayaletleri atılır. Kurucu içerideyken ayrılırsa yeni kurucu odayı dışarı alır.
 - test/mgr6 (iki sayfa, 21 madde); oda1 ve sur-uyum sv 6'ya güncellendi.
+
+## KSB1 — Ana menü kasabası (21 Aralık 2026)
+Kullanıcı isteği: menü düğmeleri yerine küçük güzel görseller, ekran bir kasaba/üs gibi görünsün (görseller ChatGPT). Sonra: avcı büyüsün, son sıradaki 3 yapı ortalansın, görseller daha sade olsun. Kullanıcı onayıyla ("bunu yayınla") yayınlandı.
+- `www/kasaba.js`: düğmeler DOM'da yerinde kalır (kimlik, onclick, rozet, çeviri aynı); her birine yapı resmi + tahta tabela eklenir. `?kasaba=0` eski hap düzeni (men3/men5 bununla koşar).
+- `www/kasaba.css`: 8 yarım sütunlu ızgara; tüm hareketler CSS (soluklanma, balon, girdap, duman, kalp, parıltı, ateşböceği, ağaç).
+- Görseller `www/gorsel/kasaba/ks01–ks24` + zeminler; istemler `gorsel/CHATGPT-ISTEMI-KASABA.md`, kesim `araclar/kasaba_kes.py`, ilk ayrıntılı sürüm `gorsel/hamkasaba-ilk`.
+- Sınama `test/ksb1.test.mjs` (39/39); men2/men4 uyarlandı. Yayın öncesi srv6, srv14b, kpr-srv, oda1, ayr1, cevrimici-akicilik geçti.

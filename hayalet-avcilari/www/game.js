@@ -2275,6 +2275,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
         const until = now + 5000;
         for (const g of game.ghosts) g.frozenUntil = until;
       }
+      game.player.dondurmaGosUntil = now + 5000; // YSG1: kalan süre göstergesi
       for (let i = 0; i < 18; i++) {
         const a = Math.random() * Math.PI * 2;
         const sp = 60 + Math.random() * 100;
@@ -2389,6 +2390,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
     case "gorunmez": {
       if ((game.player.invisibleUntil || 0) > now) { showFloat(t("Zaten açık"), px, py - 36); consumed = false; break; } // SLH4
       game.player.invisibleUntil = now + 5000;
+      game.player.gorunmezGosUntil = now + 5000; // YSG1: kalan süre göstergesi
       showFloat(t("🕵 Görünmez!"), px, py - 36);
       if (typeof aeGorunmezBasla === "function") aeGorunmezBasla(px, py, 5000); // başta ve sonda parıltı
       if (typeof audio.gorunmez === "function") audio.gorunmez(); else audio.unlock();
@@ -3868,14 +3870,15 @@ function konfetiParcali(resimler, kaynak) {
   }
   const parcalar = _knf.parcalar;
   // kenara yakın düğmede koni ekranın ortasına doğru eğilir (parçalar ekrandan kaçmasın)
-  const egim = Math.max(-0.6, Math.min(0.6, ((W / 2 - ox) / W) * 1.4));
+  const kose = !!(kaynak && kaynak.kose);
+  const egim = kose ? 0 : Math.max(-0.6, Math.min(0.6, ((W / 2 - ox) / W) * 1.4));
   for (const tur of KNF_TURLER) {
     const liste = resimler[tur];
     if (!liste.length) continue;
     const A = KNF_AYAR[tur];
-    for (let i = 0; i < KNF_ADET[tur]; i++) {
+    for (let i = 0; i < KNF_ADET[tur] * (kose ? 0.4 : 1); i++) {
       const aci = -Math.PI / 2 + egim + knfAra(-1.05, 1.05); // yukarı doğru geniş koni
-      const hiz = knfAra(330, 720) * olcek * (tur === "isilti" ? 0.8 : 1);
+      const hiz = knfAra(330, 720) * olcek * (tur === "isilti" ? 0.8 : 1) * (kose ? 0.4 : 1);
       parcalar.push({
         tur, im: liste[Math.floor(Math.random() * liste.length)],
         x: ox + knfAra(-10, 10), y: oy + knfAra(-6, 6),
@@ -3947,6 +3950,7 @@ function konfetiKare(simdi) {
 // (o da yoksa sessizce atlanır).
 function konfetiPatlat(kaynak) {
   if (akiAzHareket()) return;
+  if (!kaynak && document.body.classList.contains("oyunda")) kaynak = { x: document.documentElement.dir === "rtl" ? 70 : window.innerWidth - 70, y: 130, kose: true }; // BLD1: oyunda köşede küçük patlama
   const parcalar = knfResimleri();
   if (parcalar) { konfetiParcali(parcalar, kaynak); return; }
   const im = typeof gorsel === "function" ? gorsel("menu-konfeti") : null;
@@ -7744,34 +7748,42 @@ function showBanner(metin, simgeAnahtari, emoji) {
 }
 
 // BUF1: aktif güç simgeleri. Süre/uzatma/duraklatma mantığı değişmez (power.expires); yalnız sunum.
+// YSG1: karakter gücünün yanında süreli yetenekler de (görünmezlik, kasırga, dondurma, mitralyöz; bildirim.js yetenekSureleri)
+// alt alta dizilir; her birinin yanında kalan saniye yazar.
 function bufGuncelle(power) {
   const kap = document.getElementById("power-bar");
   if (!kap) return;
-  if (!power) {
-    if (kap.firstChild) kap.innerHTML = "";
-    return;
+  const simdi = performance.now();
+  const liste = typeof yetenekSureleri === "function" ? yetenekSureleri(simdi) : [];
+  if (power) liste.unshift({ k: "guc", power, kalan: Math.max(0, power.expires - simdi), sure: power.duration || 15000, ad: power.name, simge: () => uiSimgeHTML(`guc-${power.type}`, power.icon, "") });
+  for (let i = kap.children.length - 1; i >= 0; i--) {
+    const el = kap.children[i];
+    if (!liste.some((y) => y.k === el._k && y.power === el._power)) el.remove();
   }
-  let el = kap.querySelector(".buf");
-  if (!el || el._power !== power) {
-    kap.innerHTML = "";
-    el = document.createElement("div");
-    el.className = "buf";
-    el._power = power;
-    el.setAttribute("role", "img");
-    el.setAttribute("aria-label", power.name);
-    el.innerHTML =
-      `<span class="buf-halka power-ring" aria-hidden="true"><span class="buf-ic">${uiSimgeHTML(`guc-${power.type}`, power.icon, "")}</span><span class="buf-sweep"></span></span>` +
-      `<span class="buf-ad"></span>`;
-    el.querySelector(".buf-ad").textContent = power.name;
-    kap.appendChild(el);
+  for (const y of liste) {
+    let el = null;
+    for (const c of kap.children) if (c._k === y.k) { el = c; break; }
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "buf";
+      el._k = y.k; el._power = y.power;
+      el.setAttribute("role", "img");
+      el.setAttribute("aria-label", y.ad);
+      el.innerHTML =
+        `<span class="buf-halka power-ring" aria-hidden="true"><span class="buf-ic">${y.simge()}</span><span class="buf-sweep"></span></span>` +
+        `<span class="buf-sn" dir="ltr"></span><span class="buf-ad"></span>`;
+      el.querySelector(".buf-ad").textContent = y.ad;
+      kap.appendChild(el);
+    }
+    const oran = Math.max(0, Math.min(1, y.kalan / y.sure));
+    if (!(Math.abs((el._oran ?? -1) - oran) < 0.004)) {
+      el._oran = oran;
+      el.querySelector(".buf-halka").style.setProperty("--ae-p", String(oran));
+    }
+    const sn = Math.ceil(y.kalan / 1000);
+    if (el._sn !== sn) { el._sn = sn; el.querySelector(".buf-sn").textContent = String(sn); }
+    el.classList.toggle("bitiyor", y.kalan < 2000);
   }
-  const kalan = Math.max(0, power.expires - performance.now());
-  const oran = Math.max(0, Math.min(1, kalan / (power.duration || 15000)));
-  if (!(Math.abs((el._oran ?? -1) - oran) < 0.004)) {
-    el._oran = oran;
-    el.querySelector(".buf-halka").style.setProperty("--ae-p", String(oran));
-  }
-  el.classList.toggle("bitiyor", kalan < 2000);
 }
 
 function eskiToastuKapat() {
@@ -11972,6 +11984,7 @@ function drawBot(ctx, b) {
 function damagePlayer(kaynak) { // AZR1: kaynak "mermi" = atış hasarı (giyili avcı zırhı yutar); verilmezse temas
   if (game.player.dead || game.devamBekliyor) return;
   if (game.evPerde) return; // EV: perdedeki oyuncu lav/timsah gibi temaslardan da hasar almaz (hayalet ve mermi invisibleUntil ile atlanır)
+  if (typeof kuleBinik === "function" && kuleBinik()) return; // KUL2: mitralyözdeyken vurulamaz (enerjisi bitene kadar)
   if (game._turGeciste) return; // ülkeden ülkeye uçak geçişinde oyuncu güvende
   if (typeof aracHasarYut === "function" && aracHasarYut()) return; // ARC1: tankın içindeyken vuruşu tank yer
   if (typeof totemHasarSoger === "function" && totemHasarSoger()) return; // TOT1: kalkan totemi aurasında her ikinci vuruş emilir
@@ -12217,7 +12230,7 @@ function render() {
 
   if (!_mg && typeof aracCiz === "function") aracCiz(ctx); // ARC1: tank gövdesi (park ya da sürülürken)
   // Oyuncu (yanıp sönme efekti yaralandığında, görünmez iken yarı saydam, ölü iken hayalet)
-  const blink = !game.player.dead && game.player.invuln > 0 && Math.floor(game.player.invuln * 10) % 2 === 0;
+  const blink = !game.player.dead && game.player.invuln > 0 && !(typeof kuleBinik === "function" && kuleBinik()) && Math.floor(game.player.invuln * 10) % 2 === 0;
   const batma = kopruBatma(); // köprüden suya düşen: belinden aşağısı suda (kopru.js)
   if (batma) {
     ctx.save();

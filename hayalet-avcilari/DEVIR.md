@@ -48,6 +48,61 @@ Kullanıcı: "Oyunu baştan sona gözden geçir. Hataları bul ve düzelt." Büt
   eklenmesi bekleniyor (kullanıcıya komut verildi). Eklendikten sonra: paket (mt-paket/mt_paketle.py) → scp → `/opt/hayalet-sunucu` → `systemctl restart hayalet-oda`.
 - Yayın öncesi iki oyunculu ölçüm yolu: www'yi yerelde sun, canlı betikleri `ADRES=http://localhost:PORT/index.html` ile koş (gerçek Firebase + oda sunucusu).
 
+# Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
+
+## 22 Aralık 2026 (yerel, MARFEN) — BLD1 + YSG1 + KUL2: bildirimler sağ üstte, yetenek süreleri, mitralyözde vurulmama (web yayını 22 Ara; kullanıcı onayı: "Evet")
+
+- Kullanıcı: tebrik ve hayalet fotoğrafı oyunun ortasını kapatmasın, sağ üstte belirsin; "Kullanılan yeteneğin süresi bir tarafta görünsün";
+  "mitralyoze binince vurulamasın. Mitralyozun enerjisi bitene kadar vurulamasın."
+- BLD1 (`www/bildirim.js`, style.css sonu): oyunda bütün kısa bildirimler `#bld-yigin` içinde sağ üstte (Arapçada sol üstte) dizilir. Yeni bildirim
+  eklerken `document.body` yerine `bildirimKap()` kullan. Oyun dışında yığın `display: contents`. Ülke kartı, bölüm geçişi ve havai fişek yerinde kaldı.
+- YSG1: güç sütununda birden çok süre (karakter gücü, görünmezlik, kasırga, dondurma, mitralyöz) halka + saniye. Yeni süreli yetenek: `YETENEK_SURELERI`.
+- KUL2 (`www/kule.js`): binikken hasar yok, enerji ateş edilmese de azalır, 9 sn sonra iner; `SOGUMA` 0,35 → 0,05 (in-bin ile sürekli korunma olmasın).
+- Sınama: `test/bld1.test.mjs` 44/44. Taban sürümde de düşenler (bu işle ilgisiz): hud2 ve arayuz (duraklat düğmesi 35 px), kasirga (kare süresi).
+- Bekleyen: genel yetenek geliştirmesi ve mitralyöz çeşitleri tasarımı kullanıcıya soruldu.
+
+## 21 Aralık 2026 (yerel, MARFEN) — BUL3: bulmaca serisi zenginleştirme (YAYINDA: web 800459c0, 21 Ara 14:15; PR 53)
+
+- Kullanıcı: "Fable 5.2 ile bu bulmaca serisini zenginleştirelim. Görselleri yine ChatGPT hazırlasın. Kurguyu, organizasyonu Fable yapsın";
+  "Hareketlere de ses efekti, çeşitli animasyonlar eklenebilir. Ses efektlerini de yine Eleven Labs ile yapalım"; kurgu önerisine "Yapılsın".
+- Çalışma kopyası `C:\dev\hayalet-bulmaca`. Kod `www/bulmaca.js` (çekirdek, `bulSes`, kutlama) + `www/bulmaca-seri.js` (Hayalet Dosyaları, yeni türler).
+- Kurgu "Hayalet Dosyaları": 20 boss × 5 adım (`bulDosyaPlan`: bir dosyada beş ayrı tür, kolay-kolay-orta-orta-zor). Türü verilmeden eklenen
+  bulmaca "ipucu zarfı"dır, sıradaki adıma bağlanır (`b.d`, `b.a`). Yıldız: hatasız 3, en çok 2 hata 2, yoksa 1 (`k.dy[d][a]`). Dosya bitince
+  rozet + 1000 para + 25 elmas (`k.dodul[d]=1`), 15 yıldızda +25 elmas (`=2`). Çözülen adım Dosyalar sayfasından yeniden oynanır (para yok).
+  Günün zarfı: sayfa günde ilk açılışta (`k.gunZarf`). Gün serisi: günün ilk çözümünde seri kadar elmas, en çok 7 (`k.seri`, `k.seriGun`).
+- Yeni türler: hafıza (boss çiftleri, serbest yanlış hakkı bitince her yanlış çift hata), sıralama (hikâye kareleri, "Kontrol et"),
+  fark bul (hikâye resmine ChatGPT nesneleri yerleştirilir; fark: nesne tek tarafta / ters / küçük; boş yere dokunmak hata).
+- Sesler ElevenLabs: `araclar/ses_uret_bul.py` → `www/sfx/oyun/bul*-N.m4a` (62 dosya, ~350 kredi); sürümler sırayla dolaşılır.
+- Görseller ChatGPT (Codex): `gorsel/CHATGPT-ISTEMI-BULMACA.md` BL01–BL03 → `gorsel/hambulmaca`, kesim `araclar/bul_kes.py` →
+  `www/gorsel/bul-kart-arka|kart-on|yildiz|yildiz-bos|dosya|zarf|rozet (6 kare şerit)|nesne-0..11`.
+- Sınama: `test/bul1.test.mjs` 9/9, `test/bul3.test.mjs` 12/12. `test/dil.test.mjs` yalnız BUL3 dışı "📸 Fotoğraflar" çevirisinde düşüyor (FTA1'den).
+- Kullanıcı "Yayınlansın" dedi; gerileme sınamaları (srv6, srv14b, kpr-srv, cevrimici-akicilik, oda1, ayr1) 6/6 geçti, canlıda duman sınaması temiz. Play yok.
+
+## 21 Aralık 2026 (yerel, MARFEN) — GZD1: baştan sona gözden geçirme (YAYINDA: web e522fbf8, Cloudflare Worker aa923ce8)
+
+Kullanıcı: "Oyunu baştan sona gözden geçir. Hataları bul ve düzelt." Bütün kod okundu, 40'a yakın düzeltme 9 commit (88c958d8…e522fbf8, yorumlarda GZD1).
+- Çevrimiçi: sunucu yürüyüş ızgarası yükleme perdesi ARDINDA kurulur (`bolum-yukle.js` bykIzgaraHazir/bykIzgaraSurdur, en çok 20 sn). Ölçüm (iki oyuncu,
+  gerçek sunucu, konuk 4× yavaş işlemci, 2.–5. bölüm): eski sürümde geçiş başına 1 ışınlanma + konukta 2–4 sn ızgarasız süre; yenide 0. Canlıda da 0.
+- Sunucu: oda süresi 30 dk → 6 saat (node-sunucu odaSureSn, worker ODA_EN_UZUN_MS; süre kuruluştan sayılıyordu), mesaj/zamanlayıcı try/catch,
+  mermi kotası 40/sn → 120/sn (çoklu namluda reddedilen mermi vurmuş görünüp hasar vermiyordu). **Worker yayında; İSTANBUL VPS (oda-tr) VE MT ESKİ KODDA:**
+  VPS anahtarı yalnız TeknikOfis'te (`~/.ssh/hayalet_oda_tr`), oradan güncellenmeli. Protokol değişmedi, eski sunucuyla uyumlu.
+- Diğerleri: gzhCiz ad çakışması (çalıda gizli hayalet gözleri), gzhKapat, konukta bulmaca şansı, bulmaca ödülü sayaçları, mağara perdesi kilidi,
+  uyuyan mağara hayaleti ateşi, çift oda kurma koruması, odaKapandi temizliği, iOS ses `interrupted`, 5 dilde 24 GZH anahtarı, TYG1 1 px, srv6 1e (HEAD sayılmaz).
+- Sınama: taban sürümde de düşenler (GZD1 ile ilgisiz, bakılmalı): bas2, gec1, mrk1, snd3 (12–14); alti ve cevrimici bu makinede fps eşiğinden.
+- AÇIK: hostuDevret Firebase kuralınca reddediliyor; 15 sn'yi aşan kopmada sunucu değişip oda bölünebiliyor; bağlantısız "Odadan Ayrıl" takılıyor;
+  konukta Ejder Nefesi yanığı yok; oyun içi markette kostüm/pet o oyuna yansımıyor; albüm metni "her zaman" ama BOSS_OLAS 0.5 (kullanıcı kararı);
+  3B'de WebGL bağlam kaybı ve boss sayfası belleği; bulmaca hakları gün değişince yenilenmiyor.
+- **GZD2 (21 Ara sabah, web 3d537791 + Firebase kuralı koşu 50732764537, YAYINDA):** kullanıcı "Onaylıyorum, tamamını da yap". Kuruculuk devri
+  (kural: kurucu hostUid'i odadaki oyuncuya yazabilir, hostName buna uyar; `hostuDevret` yalnız oyun içinde, lobide devir yok), girilen sunucuya
+  bağlı kalma (`aday.girdi`: 12 deneme ≈ 2 dk, çevrimdışıyken hak harcanmaz; eskiden 7 sn'de başka sunucuya geçip oda bölünüyordu), `odadanCik`
+  yazımları en çok 2,5 sn bekler, konukta Ejder Nefesi yanığı (`konukYanikGuncelle`; hayalet döngüsü yalnız kurucuda çalışır), albüm yazısı
+  "Boss'tan kart çıkma şansı yüksek" (BOSS_OLAS 0.5 kaldı, kullanıcı kararı). "Oyun içi markette kostüm/pet yansımıyor" bulgusu geçersiz (gizli).
+  ARS2 araç sesleri 14 Ara'dan beri canlıda (kullanıcı 21 Ara: "olduğu gibi koy"; yapılacak iş yok). Canlı denetim: devir sonrası 2. bölüm, atışlar,
+  2.–5. geçişler ışınlanma 0. Not: 4× yavaşlatılmış konuk ölçümü bilgisayar yükünde (öbür oturumların sınamaları) aynı sürümde bile bozuluyor; sakin anda ölç.
+- **İstanbul VPS hâlâ eski sunucu kodunda.** MARFEN için anahtar üretildi (`~/.ssh/hayalet_oda_tr_marfen`); açık anahtarın TeknikOfis'ten sunucuya
+  eklenmesi bekleniyor (kullanıcıya komut verildi). Eklendikten sonra: paket (mt-paket/mt_paketle.py) → scp → `/opt/hayalet-sunucu` → `systemctl restart hayalet-oda`.
+- Yayın öncesi iki oyunculu ölçüm yolu: www'yi yerelde sun, canlı betikleri `ADRES=http://localhost:PORT/index.html` ile koş (gerçek Firebase + oda sunucusu).
+
 ## 19 Aralık 2026 (yerel, MARFEN) — çocuk istekleri: QR1, EMJ1, HAY2, GUL1, KOL1, GOR1, KUL1, AVS1 (YEREL COMMIT, YAYINDA DEĞİL)
 
 Kullanıcının 19 Ara mesajındaki 8 istek yapıldı; hepsi `ccr-e316a7ca-5sw0ow` dalında yerel commit, push EDİLMEDİ (onay bekliyor).

@@ -267,7 +267,7 @@ function kolSes(tur) {
   return true;
 }
 
-// Kart açılış bildirimi (ekranın üstünde, dokunmayı engellemez)
+// Kart açılış bildirimi (BLD1: oyunda sağ üstteki yığında; dokunmayı engellemez)
 function kolGoster(s, x, y) {
   const kart = kolKartBul(s.id);
   if (!kart) return;
@@ -279,7 +279,7 @@ function kolGoster(s, x, y) {
     el.innerHTML = `<div class="kol-bildirim-simge kol-parlak">${kolSimgeHtml(kart)}${kolParlakKatman()}</div><div class="kol-bildirim-yazi"><b class="kol-yeni">✨ ${escapeHtml(t("PARILTILI KART!"))}</b>` +
       `<span class="kol-ad"></span><small>${s.pYeni ? `+${KOL.PARILTI_ELMAS} 💎` : escapeHtml(t("Çok nadir!"))}</small></div>`;
     el.querySelector(".kol-ad").textContent = t(kart.ad);
-    document.body.appendChild(el);
+    bildirimKap().appendChild(el);
     setTimeout(() => { el.classList.add("cik"); setTimeout(() => el.remove(), 450); }, KOL.PARILTI_SN);
     try { kolSes("parilti"); } catch (_) { /* ses hatası oyunu kesmesin */ }
     if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([40, 30, 40, 30, 120]);
@@ -297,7 +297,7 @@ function kolGoster(s, x, y) {
   el.innerHTML = `<div class="kol-bildirim-simge">${kolSimgeHtml(kart)}</div><div class="kol-bildirim-yazi"><b class="kol-yeni">${escapeHtml(t("YENİ KART!"))}</b>` +
     `<span class="kol-ad"></span><small>${seri.e} ${escapeHtml(t(seri.ad))} ${kolSeriSayi(kart.seri)}/${seri.kartlar.length}</small></div>`;
   el.querySelector(".kol-ad").textContent = t(kart.ad);
-  document.body.appendChild(el);
+  bildirimKap().appendChild(el);
   setTimeout(() => { el.classList.add("cik"); setTimeout(() => el.remove(), 450); }, KOL.KART_SN);
   try { kolSes("kart"); } catch (_) { /* SHB1: ses hatası oyun karesini kesmesin */ }
   if (s.seri || s.hepsi) setTimeout(() => kolSeriKutla(s), 900);
@@ -314,7 +314,7 @@ function kolSeriKutla(s) {
   el.innerHTML = `<div class="kol-kutlama-kutu">${satirlar.join("")}<small>${escapeHtml(t("Kapatmak için dokun"))}</small></div>`;
   const kapat = () => { el.classList.add("cik"); setTimeout(() => el.remove(), 350); };
   el.addEventListener("click", kapat);
-  document.body.appendChild(el);
+  bildirimKap().appendChild(el);
   setTimeout(kapat, 4500);
   kolSes("seri");
   if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([80, 40, 80, 40, 160]);

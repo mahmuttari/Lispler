@@ -1457,8 +1457,7 @@ function gec1EkranCiz(ctx, now = performance.now()) {
   if (!s || !s.aktif) return;
   const W = game.W, H = game.H;
   if (s.asama === "kutlama") {
-    if (typeof gorselKutuya === "function") gorselKutuya(ctx, "kutlama-serit", W / 2 - 150, 10, 300, 52);
-    return;
+    return; // BLD1: kutlama şeridi resmi artık sağ üstteki bölüm bildiriminde (style.css .gec1-banner::before)
   }
   const cx = s.wipeX - game.camera.x, cy = s.wipeY - game.camera.y;
   const maxR = Math.hypot(W, H) || 1;

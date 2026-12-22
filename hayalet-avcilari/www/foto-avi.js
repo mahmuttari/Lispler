@@ -227,7 +227,9 @@ function ftaKutlama(o) {
   const kapat = () => el.remove();
   el.querySelector("button").addEventListener("click", kapat);
   el.addEventListener("click", (e) => { if (e.target === el) kapat(); });
-  document.body.appendChild(el);
+  const oyunda = bldOyunda(); // BLD1: oyun sürerken küçük kart olarak sağ üstte, kendiliğinden kapanır
+  bildirimKap().appendChild(el);
+  if (oyunda) setTimeout(kapat, 6500);
   const r = el.querySelector(".fta-kutlama-resim");
   r.animate && r.animate([{ transform: "scale(0.2) rotate(-20deg)" }, { transform: "scale(1.15) rotate(8deg)", offset: 0.4 }, { transform: "scale(1) rotate(-4deg)" }], { duration: 900, easing: "ease-out" });
   setTimeout(() => { r.animate && r.animate([{ transform: "translateY(0) rotate(-5deg)" }, { transform: "translateY(-10px) rotate(5deg)" }, { transform: "translateY(0) rotate(-5deg)" }], { duration: 1600, iterations: Infinity, easing: "ease-in-out" }); }, 900);
@@ -238,9 +240,9 @@ function ftaKutlama(o) {
 
 function ftaFlas() {
   const el = document.createElement("div");
-  el.style.cssText = "position:fixed;inset:0;background:#fff;pointer-events:none;z-index:70;opacity:0.9;";
+  el.style.cssText = "position:fixed;inset:0;background:#fff;pointer-events:none;z-index:70;opacity:0.35;"; // BLD1: flaş oyunu örtmesin, yarı saydam
   document.body.appendChild(el);
-  const a = el.animate ? el.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 420, easing: "ease-out" }) : null;
+  const a = el.animate ? el.animate([{ opacity: 0.35 }, { opacity: 0 }], { duration: 260, easing: "ease-out" }) : null;
   setTimeout(() => el.remove(), 440);
   return a;
 }
@@ -257,10 +259,17 @@ function ftaFotoGoster(no, yildiz, yeni, para, dahaIyi) {
     `<div class="fta-foto-yildiz">${ftaYildizMetni(yildiz)}</div>` +
     `<div class="fta-foto-odul">${yeni ? escapeHtml(t("Yeni fotoğraf!")) + " " : dahaIyi ? escapeHtml(t("Daha iyi fotoğraf!")) + " " : ""}+${para} 💰</div>`;
   el.querySelector(".fta-polaroid-ic").style.backgroundImage = `url("${ftaYol(no)}")`;
-  document.body.appendChild(el);
+  const oyunda = bldOyunda();
+  bildirimKap().appendChild(el); // BLD1: oyunda sağ üstte küçük kart
   fta.foto = el;
   if (el.animate) {
-    el.animate([
+    el.animate(oyunda ? [
+      { transform: "translateX(60px) scale(0.6) rotate(10deg)", opacity: 0 },
+      { transform: "translateX(0) scale(1.06) rotate(-3deg)", opacity: 1, offset: 0.14 },
+      { transform: "translateX(0) scale(1) rotate(1.5deg)", opacity: 1, offset: 0.3 },
+      { transform: "translateX(0) scale(1) rotate(-1.5deg)", opacity: 1, offset: 0.87 },
+      { transform: "translateX(50px) scale(0.8) rotate(6deg)", opacity: 0 },
+    ] : [
       { transform: "translate(-50%, -50%) scale(0.3) rotate(-14deg)", opacity: 0 },
       { transform: "translate(-50%, -50%) scale(1.08) rotate(4deg)", opacity: 1, offset: 0.16 },
       { transform: "translate(-50%, -50%) scale(1) rotate(-3deg)", opacity: 1, offset: 0.3 },
@@ -290,6 +299,7 @@ function ftaDugme(goster) {
     b.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
     document.body.appendChild(b);
   }
+  document.body.classList.toggle("fta-dugme-acik", !!goster); // BLD1: bildirimler düğmenin üstüne binmesin
   if (goster) {
     b.style.display = "block";
     if (b.animate && !b._oynuyor) {

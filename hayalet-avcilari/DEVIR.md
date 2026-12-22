@@ -1,5 +1,11 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 22 Aralık 2026: KIS1, KTR1, KTR2 (YAYINLANMADI, onay bekliyor)
+
+- KIS1: çevrimiçinde her ek oyuncu +%25 hayalet (`KISI_ARTIS`, `cekirdek/dunya.js kisiArtis`). Bölge kotasını kurucu ölçekler; aynı anda en çok yolculukta 22, klasikte 40. Oyuncu ayrılınca kota iner, sonradan giren bir sonraki bölümde artırır. Doğum hızı ve tavan sunucudadır: Cloudflare Worker ve İstanbul sunucusu (`mt-paket/istanbul-guncelle.sh`) güncellenmezse toplam yine artar ama eskisi hızında gelir. Sınama `test/kis1`.
+- KTR1: girdi ~0,1 sn'de tam hıza çıkar (`girdiYumusat`), gövde yumuşak döner (`donusAdim`), hedef bırakılmaz (`hedefTut`), gövde dönmeden mermi çıkmaz (en çok 0,2 sn).
+- KTR2: araca atlayarak binme/inme (`aracGecisPoz`, yalnız çizim), gövde dönüşü (`aracGovdeDon`), süzülen araçta fren (`ARAC_FREN`). Sınama `test/ktr1`.
+
 ## 21 Aralık 2026 (yerel, MARFEN) — BUL3: bulmaca serisi zenginleştirme (YAYINDA: web 800459c0, 21 Ara 14:15; PR 53)
 
 - Kullanıcı: "Fable 5.2 ile bu bulmaca serisini zenginleştirelim. Görselleri yine ChatGPT hazırlasın. Kurguyu, organizasyonu Fable yapsın";

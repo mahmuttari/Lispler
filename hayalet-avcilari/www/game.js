@@ -12236,7 +12236,7 @@ function render() {
   const atlama = !game.evPerde && typeof aracGecisPoz === "function" ? aracGecisPoz() : null; // KTR2: araca binerken / inerken atlayış
   if (atlama) {
     ctx.save(); ctx.translate(atlama.x, atlama.y + yuk); ctx.scale(atlama.olcek, atlama.olcek);
-    oyuncuCiz(ctx, game.player.charKey, game.player.costumeIdx, 0, 0, 70, game.player.facing, 0, 0, 0, game.player.gun, !!game.player.bakisSol, game.player.aci3d, "ben", null);
+    oyuncuCiz(ctx, game.player.charKey, game.player.costumeIdx, 0, 0, 70, game.player.facing, 0, 0, 0, game.player.gun, !!game.player.bakisSol, game.player.aci3d, "ben", null, false, true);
     ctx.restore();
   }
   else if ((game.evPerde || (game._aracIci && !(typeof aracOyuncuGorunur === "function" && aracOyuncuGorunur()))) && !game.player.dead) { /* EV: içeride arıyor; ARC1: tankın içinde. Oyuncu çizilmez */ }

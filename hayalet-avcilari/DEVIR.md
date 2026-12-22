@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 22 Aralık 2026: KIS1, KTR1, KTR2 (YAYINLANMADI, onay bekliyor)
+## 22 Aralık 2026: KIS1, KTR1, KTR2 (web yayını 22 Ara 21:0x; kullanıcı: "Hayalet sayısını ve yeni kontrolleri yayınla, iki oda sunucusunu güncelle")
 
 - KIS1: çevrimiçinde her ek oyuncu +%25 hayalet (`KISI_ARTIS`, `cekirdek/dunya.js kisiArtis`). Bölge kotasını kurucu ölçekler; aynı anda en çok yolculukta 22, klasikte 40. Oyuncu ayrılınca kota iner, sonradan giren bir sonraki bölümde artırır. Doğum hızı ve tavan sunucudadır: Cloudflare Worker ve İstanbul sunucusu (`mt-paket/istanbul-guncelle.sh`) güncellenmezse toplam yine artar ama eskisi hızında gelir. Sınama `test/kis1`.
 - KTR1: girdi ~0,1 sn'de tam hıza çıkar (`girdiYumusat`), gövde yumuşak döner (`donusAdim`), hedef bırakılmaz (`hedefTut`), gövde dönmeden mermi çıkmaz (en çok 0,2 sn).

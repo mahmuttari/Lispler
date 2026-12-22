@@ -1,5 +1,5 @@
 // Hayalet Avcıları KSB1: ana menü kasabası. Dört boyutta (TR 412×780, TR 360×640, EN 390×844, AR 340×740, TR 844×390):
-// 14 yapı var ve resimleri yüklü; her yapı ≥ 44 px dokunma hedefi, ekranın içinde, birbirine binmez; tabela yazısı ≥ 12 px ve
+// 15 yapı var ve resimleri yüklü; her yapı ≥ 44 px dokunma hedefi, ekranın içinde, birbirine binmez; tabela yazısı ≥ 12 px ve
 // emojisiz; kimlik/onclick/rozetler yerinde; DOM sırası = görsel sıra; yapılar ve efektler hareketli (CSS animasyonu koşuyor);
 // isim kasabanın üstüne binmez; kayma, yatay taşma, sayfa hatası yok; dokununca asıl işlev çalışır; ?kasaba=0 eski düzen.
 // Çalıştırma: node test/ksb1.test.mjs
@@ -23,7 +23,7 @@ const sonuclar = [];
 function sina(ad, fn) { try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); } }
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
 const hatalar = [];
-const SIRA = ['openDunyaTuru', 'startGameParcali', 'openOnline', 'openCharacters', 'openShop', 'openLeaderboard', 'albumAc', 'koyEkranAc',
+const SIRA = ['openDunyaTuru', 'startGameParcali', 'openOnline', 'openCharacters', 'openShop', 'openLeaderboard', 'albumAc', 'koyEkranAc', 'yrsEkranAc',
   'cnvEkranAc', 'ftaAlbumAc', 'gorevlerAc', 'bulmacaAc', 'susAc', 'openFriends'];
 
 async function ac(dil, en, boy, ek = '') {
@@ -69,8 +69,8 @@ try {
   for (const [dil, en, boy] of [['tr', 412, 780], ['tr', 360, 640], ['en', 390, 844], ['ar', 340, 740], ['tr', 844, 390]]) {
     const p = await ac(dil, en, boy);
     const o = await p.evaluate(olc), et = `${dil} ${en}×${boy}`;
-    sina(`14 yapı, hepsinin resmi yüklü (${et})`, () => {
-      assert.equal(o.yapilar.length, 14); for (const y of o.yapilar) assert.ok(y.resim, `${y.ad} resmi yok`);
+    sina(`15 yapı, hepsinin resmi yüklü (${et})`, () => {
+      assert.equal(o.yapilar.length, 15); for (const y of o.yapilar) assert.ok(y.resim, `${y.ad} resmi yok`);
     });
     sina(`DOM sırası = görsel sıra, işlevler yerinde (${et})`, () => {
       assert.deepEqual(o.yapilar.map((y) => y.ad), SIRA);

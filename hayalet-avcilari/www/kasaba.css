@@ -21,7 +21,7 @@
 #screen-menu.kasaba-menu .menu-buttons.kasaba > .ks-tur { grid-column: 1 / span 2; grid-row: 1; }
 #screen-menu.kasaba-menu .menu-buttons.kasaba > .ks-oyna { grid-column: 3 / span 4; grid-row: 1; }
 #screen-menu.kasaba-menu .menu-buttons.kasaba > .ks-online { grid-column: 7 / span 2; grid-row: 1; }
-#screen-menu.kasaba-menu .menu-buttons.kasaba > #menu-bulmaca { grid-column: 2 / span 2; }
+/* ARY1: 🏁 Yarış garajı eklenince alt sıralar 4'erli doldu; Bulmacalar'ı ortalayan kaydırma kalktı */
 
 /* Yapı: düğmenin kendi görünüşü (mor hap, 9 dilimli resim, gölge) kalkar; resim + tabela */
 #screen-menu.kasaba-menu .kasaba-yapi,

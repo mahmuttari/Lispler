@@ -38,3 +38,11 @@ Ekler: `www/gorsel/amblem-hayalet.webp`
 ```
 Top-down (straight overhead, 90 degrees) view of a cute cartoon kart RACE TRACK for a children's mobile game, landscape 3:2. ONE single closed-loop circuit road that goes all the way around the image like a rounded bean / soft kidney shape with a few gentle curves, centered, the loop passing about 12% from each image edge; the road is uniform smooth medium-GREY asphalt of constant width (about 9% of the image height), with red-and-white striped curbs on both edges, and a black-and-white checkered START/FINISH line across the road at the middle of the BOTTOM straight. The road must never cross itself, never branch, no bridges, no pit lane, nothing on the road surface (no cars, no puddles, no arrows). Same cartoon style as the attached ghost (clean outlines, soft cel shading, warm saturated colors). No text, no letters, no characters, no vehicles. Full opaque image. Theme: HAUNTED GRAVEYARD at dusk (still bright and friendly for kids): dark purple-green grass, cute cartoon tombstones, glowing pumpkins, crooked trees, little lanterns, soft fog patches in the infield; the road stays clearly grey and readable.
 ```
+
+### YR07
+Ana menü kasabasında 🏁 Yarış düğmesinin yapısı (KSB1 KS01 üslubunda tek yapı) → www/gorsel/kasaba/ks25.webp
+Ekler: `www/gorsel/amblem-hayalet.webp`, `www/gorsel/kasaba/ks07.webp`
+
+```
+ONE single building for a cute children's ghost-hunting mobile game whose main menu is a small night-time hunters' town. Match EXACTLY the style of the attached town building (ks07): 3/4 top-down view, SIMPLE, CLEAN, MINIMAL style, few large shapes, very little small detail, flat colors with soft simple shading, clean bold outlines, a limited palette of 3-4 colors, like a clean modern casual mobile game icon, sitting on a small plain round grass base patch, warm glowing yellow windows. Friendly, cute, never scary. The building: RACE GARAGE: a small kart racing garage with a wide open roll-up door showing a little red go-kart inside, a big black-and-white checkered flag waving on a pole on the roof, a short curved strip of grey race track with red-and-white curbs passing in front of it. Centered, filling about 80% of the image, nothing touching the edges. No text, no letters, no numbers, no people, no frames. TRANSPARENT background.
+```

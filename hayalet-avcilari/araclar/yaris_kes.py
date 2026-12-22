@@ -55,12 +55,21 @@ def pist_kes(kod):
         P = [[round((P[i - 1][j] + 2 * P[i][j] + P[(i + 1) % n][j]) / 4, 2) for j in (0, 1)] for i in range(n)]
     return ad, {"yol": P, "genislik": round(float(np.median(genis)) / H * 100, 2)}
 
+def kasaba_yapi(kod):  # YR07 → ana menü kasabasındaki Yarış yapısı (kasaba_kes.py'deki gibi 288 px, alta oturtulmuş)
+    im = Image.open(os.path.join(HAM, kod + ".png")).convert("RGBA")
+    a = np.array(im); a[:, :, 3][a[:, :, 3] <= 24] = 0; im = Image.fromarray(a); kut = im.getbbox(); im = im.crop(kut)
+    w, h = im.size; s = int(max(w, h) * 1.1); t = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    t.alpha_composite(im, ((s - w) // 2, s - h - int(max(w, h) * 0.02)))
+    t.resize((288, 288), Image.LANCZOS).save(os.path.join(KOK, "www", "gorsel", "kasaba", "ks25.webp"), quality=88)
+    print(kod, "→ kasaba/ks25")
+
 kodlar = sys.argv[1:] or ["YR02", "YR03", "YR04", "YR05", "YR06"]
 pistler = {}
 jf = os.path.join(CIK, "pistler.json")
 if os.path.exists(jf): pistler = json.load(open(jf, encoding="utf-8"))
 for k in kodlar:
-    if k in PAFTA: pafta_kes(k)
+    if k == "YR07": kasaba_yapi(k)
+    elif k in PAFTA: pafta_kes(k)
     elif k in PIST:
         ad, v = pist_kes(k); pistler[ad] = v; print(k, "→ pist-" + ad, len(v["yol"]), "nokta, yol genişliği %", v["genislik"])
 json.dump(pistler, open(jf, "w", encoding="utf-8"), separators=(",", ":"))

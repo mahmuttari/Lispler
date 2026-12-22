@@ -57,4 +57,4 @@ Your documents stay on your phone; the app never sends them anywhere. The intern
 
 ## Sürüm notu
 
-What's new: in the PDF editor, "Edit text" changes the text on the page in place and "Delete" removes text, images, drawings and notes; both can be undone. The app now tells you when a new version is out. Fixed a crash seen on some devices. Bug fixes.
+What's new: in the PDF editor, draw shapes (rectangle, ellipse, line, arrow), cover content with a white or black box, add a picture and replace a picture on the page. "Delete" can now select several items and remove them at once. Excel formulas saved without results are now calculated. Fixed a possible crash while the app closes. Bug fixes.

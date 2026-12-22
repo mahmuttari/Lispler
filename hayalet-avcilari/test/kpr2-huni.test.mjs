@@ -52,7 +52,7 @@ try {
       game.paused = true; game.ghosts = []; game.spawnTimer = -1e9; game.bossSpawnTimer = 1e9; game.enemyProjectiles = [];
       game.pickups = []; game.projectiles = []; game.effects = []; game.bot = null; game.bot2 = null;
       const P = game.player; P.hp = 3; P.invuln = 1e9; P.dead = false; P.dusus = null; P.power = null; P.waterImmune = false;
-      game.inputDir.x = 0; game.inputDir.y = 0; game._timsahSus = 1e9; game._timsahAra = 1e9;
+      game.inputDir.x = 0; game.inputDir.y = 0; game._girdi = null; /* KTR1: her deneme durgun başlar */ game._timsahSus = 1e9; game._timsahAra = 1e9;
     };
     // Duvarsız alanda tek göl ve köprüsü (kopru.test / bot2.test ile aynı kurulum)
     window.__gol = (L, dikey) => {
@@ -89,7 +89,7 @@ try {
         if (z % 4 === 0) iz.push([Math.round(P.x), Math.round(P.y)]);
         if ((P.x - son.x) * ax[0] + (P.y - son.y) * ax[1] > 40 && bitisZ === null) { bitisZ = z / 60; break; }
       }
-      game.inputDir.x = 0; game.inputDir.y = 0;
+      game.inputDir.x = 0; game.inputDir.y = 0; game._girdi = null; /* KTR1: her deneme durgun başlar */
       return { girdiZ, bitisZ, ihlal, iz, konum: [Math.round(P.x), Math.round(P.y)] };
     };
   });
@@ -160,7 +160,7 @@ try {
         if (__ihlal(P.x, P.y, P.r)) ihlal++;
         if ((P.x - son.x) * ax[0] + (P.y - son.y) * ax[1] > 60) { cikisZ = z / 60; break; }
       }
-      game.inputDir.x = 0; game.inputDir.y = 0;
+      game.inputDir.x = 0; game.inputDir.y = 0; game._girdi = null; /* KTR1: her deneme durgun başlar */
       return { cikisZ, ihlal, konum: [Math.round(P.x), Math.round(P.y)] };
     };
   });
@@ -224,7 +224,7 @@ try {
         update(1 / 60, performance.now());
         sonuc.paralelYanal = Math.max(sonuc.paralelYanal, Math.abs((k.yatay ? P.y : P.x) - y0));
       }
-      game.inputDir.x = 0; game.inputDir.y = 0;
+      game.inputDir.x = 0; game.inputDir.y = 0; game._girdi = null; /* KTR1: her deneme durgun başlar */
     }
     // c3) dik geçiş: ağzın 40 px önünde, eksene dik yürür (yanal -120 .. +120); yön değişmez
     {
@@ -237,7 +237,7 @@ try {
         sonuc.dikSapma = Math.max(sonuc.dikSapma, aciFark(yn[0], yn[1], bx, by));
         update(1 / 60, performance.now());
       }
-      game.inputDir.x = 0; game.inputDir.y = 0;
+      game.inputDir.x = 0; game.inputDir.y = 0; game._girdi = null; /* KTR1: her deneme durgun başlar */
     }
     // c4) kapalı yolculuk köprüsüne huni çekmez; su bağışık oyuncuda büküm yok (yürüyüş eskisiyle aynı)
     online.mode = null;
@@ -272,7 +272,7 @@ try {
         game.inputDir.x = Math.cos(0.6); game.inputDir.y = -Math.sin(0.6); game.ghosts = [];
         update(1 / 60, performance.now()); sonuc.push([P.x, P.y]);
       }
-      game.inputDir.x = 0; game.inputDir.y = 0; P.waterImmune = false; __huni(true);
+      game.inputDir.x = 0; game.inputDir.y = 0; game._girdi = null; /* KTR1: her deneme durgun başlar */ P.waterImmune = false; __huni(true);
       return sonuc;
     };
     const a = iz(false), b2 = iz(true);
@@ -282,7 +282,7 @@ try {
     P.x = uc[0].x - 80; P.y = uc[0].y + 40; game.inputDir.x = 1; game.inputDir.y = -0.3;
     const y0 = P.y; for (let z = 0; z < 30; z++) { game.ghosts = []; update(1 / 60, performance.now()); }
     const seyirci = { dy: P.y - y0, dx: P.x - (uc[0].x - 80) };
-    P.dead = false; game.inputDir.x = 0; game.inputDir.y = 0;
+    P.dead = false; game.inputDir.x = 0; game.inputDir.y = 0; game._girdi = null; /* KTR1: her deneme durgun başlar */
     return { fark, seyirci };
   });
   sina(`su bağışık oyuncu (waterImmune): yürüyüş huni açıkken eskisiyle aynı (en büyük fark ${imm.fark.toFixed(4)} px)`, () => { assert.ok(imm.fark < 1e-6); });

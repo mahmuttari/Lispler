@@ -2604,4 +2604,26 @@ I18N.es = {
   "Topla": "Recoger", // KOY1
   "Bugünkü ürünü topladın. Yarın yine gel!": "Ya recogiste la cosecha de hoy. ¡Vuelve mañana!", // KOY1
   "Boş bir arsaya dokun ve ilk yapını kur!": "¡Toca un terreno vacío y construye tu primer edificio!", // KOY1
+  "🏁 Yarış": "🏁 Carrera", // ARY1
+  "Yarış": "Carrera", // ARY1
+  "Kupalar": "Trofeos", // ARY1
+  "En iyi süre": "Mejor tiempo", // ARY1
+  "Yarış!": "¡Corre!", // ARY1
+  "Kilitli: önceki pistte birinci ol": "Bloqueada: gana en la pista anterior", // ARY1
+  "Orman Pisti": "Pista del bosque", // ARY1
+  "Kumsal Pisti": "Pista de la playa", // ARY1
+  "Perili Mezarlık": "Cementerio embrujado", // ARY1
+  "Tur": "Vuelta", // ARY1
+  "Sıra": "Puesto", // ARY1
+  "Başla!": "¡Ya!", // ARY1
+  "Son tur!": "¡Última vuelta!", // ARY1
+  "Birinci!": "¡Primero!", // ARY1
+  "İkinci": "Segundo", // ARY1
+  "Üçüncü": "Tercero", // ARY1
+  "Dördüncü": "Cuarto", // ARY1
+  "Süre": "Tiempo", // ARY1
+  "Yeni rekor!": "¡Nuevo récord!", // ARY1
+  "Yeni pist açıldı!": "¡Nueva pista desbloqueada!", // ARY1
+  "Tekrar yarış": "Correr otra vez", // ARY1
+  "Pistler": "Pistas", // ARY1
 };

@@ -2604,4 +2604,26 @@ I18N.en = {
   "Topla": "Collect", // KOY1
   "Bugünkü ürünü topladın. Yarın yine gel!": "You collected today's harvest. Come back tomorrow!", // KOY1
   "Boş bir arsaya dokun ve ilk yapını kur!": "Tap an empty plot and build your first building!", // KOY1
+  "🏁 Yarış": "🏁 Race", // ARY1
+  "Yarış": "Race", // ARY1
+  "Kupalar": "Trophies", // ARY1
+  "En iyi süre": "Best time", // ARY1
+  "Yarış!": "Race!", // ARY1
+  "Kilitli: önceki pistte birinci ol": "Locked: finish first on the previous track", // ARY1
+  "Orman Pisti": "Forest Track", // ARY1
+  "Kumsal Pisti": "Beach Track", // ARY1
+  "Perili Mezarlık": "Haunted Graveyard", // ARY1
+  "Tur": "Lap", // ARY1
+  "Sıra": "Place", // ARY1
+  "Başla!": "Go!", // ARY1
+  "Son tur!": "Final lap!", // ARY1
+  "Birinci!": "First!", // ARY1
+  "İkinci": "Second", // ARY1
+  "Üçüncü": "Third", // ARY1
+  "Dördüncü": "Fourth", // ARY1
+  "Süre": "Time", // ARY1
+  "Yeni rekor!": "New record!", // ARY1
+  "Yeni pist açıldı!": "New track unlocked!", // ARY1
+  "Tekrar yarış": "Race again", // ARY1
+  "Pistler": "Tracks", // ARY1
 };

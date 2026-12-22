@@ -2602,4 +2602,26 @@ I18N.ar = {
   "Topla": "اجمع", // KOY1
   "Bugünkü ürünü topladın. Yarın yine gel!": "جمعت محصول اليوم. عد غدًا!", // KOY1
   "Boş bir arsaya dokun ve ilk yapını kur!": "المس أرضًا فارغة وابنِ أول مبنى لك!", // KOY1
+  "🏁 Yarış": "🏁 سباق", // ARY1
+  "Yarış": "سباق", // ARY1
+  "Kupalar": "الكؤوس", // ARY1
+  "En iyi süre": "أفضل وقت", // ARY1
+  "Yarış!": "انطلق!", // ARY1
+  "Kilitli: önceki pistte birinci ol": "مقفلة: اربح المركز الأول في الحلبة السابقة", // ARY1
+  "Orman Pisti": "حلبة الغابة", // ARY1
+  "Kumsal Pisti": "حلبة الشاطئ", // ARY1
+  "Perili Mezarlık": "المقبرة المسكونة", // ARY1
+  "Tur": "لفة", // ARY1
+  "Sıra": "المركز", // ARY1
+  "Başla!": "انطلق!", // ARY1
+  "Son tur!": "اللفة الأخيرة!", // ARY1
+  "Birinci!": "الأول!", // ARY1
+  "İkinci": "الثاني", // ARY1
+  "Üçüncü": "الثالث", // ARY1
+  "Dördüncü": "الرابع", // ARY1
+  "Süre": "الوقت", // ARY1
+  "Yeni rekor!": "رقم قياسي جديد!", // ARY1
+  "Yeni pist açıldı!": "فُتحت حلبة جديدة!", // ARY1
+  "Tekrar yarış": "سابق مرة أخرى", // ARY1
+  "Pistler": "الحلبات", // ARY1
 };

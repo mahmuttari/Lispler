@@ -2604,4 +2604,26 @@ I18N.hi = {
   "Topla": "इकट्ठा करो", // KOY1
   "Bugünkü ürünü topladın. Yarın yine gel!": "आज की फ़सल इकट्ठा कर ली। कल फिर आना!", // KOY1
   "Boş bir arsaya dokun ve ilk yapını kur!": "किसी खाली ज़मीन को छुओ और पहली इमारत बनाओ!", // KOY1
+  "🏁 Yarış": "🏁 रेस", // ARY1
+  "Yarış": "रेस", // ARY1
+  "Kupalar": "ट्रॉफ़ियाँ", // ARY1
+  "En iyi süre": "सबसे अच्छा समय", // ARY1
+  "Yarış!": "रेस!", // ARY1
+  "Kilitli: önceki pistte birinci ol": "बंद: पिछले ट्रैक पर पहले आओ", // ARY1
+  "Orman Pisti": "जंगल ट्रैक", // ARY1
+  "Kumsal Pisti": "समुद्र तट ट्रैक", // ARY1
+  "Perili Mezarlık": "भूतिया कब्रिस्तान", // ARY1
+  "Tur": "लैप", // ARY1
+  "Sıra": "स्थान", // ARY1
+  "Başla!": "चलो!", // ARY1
+  "Son tur!": "आख़िरी लैप!", // ARY1
+  "Birinci!": "पहले!", // ARY1
+  "İkinci": "दूसरे", // ARY1
+  "Üçüncü": "तीसरे", // ARY1
+  "Dördüncü": "चौथे", // ARY1
+  "Süre": "समय", // ARY1
+  "Yeni rekor!": "नया रिकॉर्ड!", // ARY1
+  "Yeni pist açıldı!": "नया ट्रैक खुला!", // ARY1
+  "Tekrar yarış": "फिर से रेस", // ARY1
+  "Pistler": "ट्रैक", // ARY1
 };

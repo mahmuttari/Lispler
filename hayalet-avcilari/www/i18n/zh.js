@@ -2604,4 +2604,26 @@ I18N.zh = {
   "Topla": "收取", // KOY1
   "Bugünkü ürünü topladın. Yarın yine gel!": "今天的收成已收取。明天再来！", // KOY1
   "Boş bir arsaya dokun ve ilk yapını kur!": "点一块空地，建造你的第一座建筑！", // KOY1
+  "🏁 Yarış": "🏁 赛车", // ARY1
+  "Yarış": "赛车", // ARY1
+  "Kupalar": "奖杯", // ARY1
+  "En iyi süre": "最佳时间", // ARY1
+  "Yarış!": "开赛！", // ARY1
+  "Kilitli: önceki pistte birinci ol": "未解锁：在上一条赛道获得第一", // ARY1
+  "Orman Pisti": "森林赛道", // ARY1
+  "Kumsal Pisti": "海滩赛道", // ARY1
+  "Perili Mezarlık": "闹鬼墓地", // ARY1
+  "Tur": "圈", // ARY1
+  "Sıra": "名次", // ARY1
+  "Başla!": "出发！", // ARY1
+  "Son tur!": "最后一圈！", // ARY1
+  "Birinci!": "第一名！", // ARY1
+  "İkinci": "第二名", // ARY1
+  "Üçüncü": "第三名", // ARY1
+  "Dördüncü": "第四名", // ARY1
+  "Süre": "时间", // ARY1
+  "Yeni rekor!": "新纪录！", // ARY1
+  "Yeni pist açıldı!": "新赛道已解锁！", // ARY1
+  "Tekrar yarış": "再赛一次", // ARY1
+  "Pistler": "赛道", // ARY1
 };

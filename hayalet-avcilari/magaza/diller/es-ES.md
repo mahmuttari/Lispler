@@ -44,9 +44,9 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-🔥 Racha diaria: juega cada día, gran premio el día 7.
-🃏 Álbum de cartas: recoge las cartas brillantes que caen y completa las series.
-☀️ Misiones diarias y misiones de equipo.
-🔫 Torreta ametralladora y adornos; tu amigo en línea también los ve.
-😀 Envía emojis en el juego y añade amigos con un código QR.
-🚶 Tu cazador camina con más fluidez y posa cuando está quieto.
+🏁 Carrera de coches: compite con robots en 3 pistas y gana copas.
+🏡 Construye tu propia aldea con caminos, ovejas, cabras y vacas.
+👾 Cría tu propio monstruo y haz fotos a los fantasmas.
+👻 Modo fantasma secreto y cuevas con amigos.
+🧩 Nuevos puzles y un menú principal con forma de pueblo.
+🔥 Racha diaria, álbum de cartas y misiones diarias.

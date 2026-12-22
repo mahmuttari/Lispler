@@ -44,9 +44,9 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🔥 Daily streak: play every day, big reward on day 7.
-🃏 Card album: pick up the sparkling cards that drop and complete the sets.
-☀️ Daily quests and team quests.
-🔫 Machine-gun turret and decorations; your online friend sees them too.
-😀 Send emojis in game and add friends with a QR code.
-🚶 Your hunter walks more smoothly and strikes a pose when standing still.
+🏁 Kart race: race robot rivals on 3 tracks and win cups.
+🏡 Build your own village with roads, sheep, goats and cows.
+👾 Raise your own monster and take photos of ghosts.
+👻 Secret ghost mode, plus caves to explore with friends.
+🧩 New puzzles and a main menu that looks like a town.
+🔥 Daily streak, card album and daily quests.

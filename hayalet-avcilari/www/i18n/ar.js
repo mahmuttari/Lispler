@@ -2624,4 +2624,11 @@ I18N.ar = {
   "Yeni pist açıldı!": "فُتحت حلبة جديدة!", // ARY1
   "Tekrar yarış": "سابق مرة أخرى", // ARY1
   "Pistler": "الحلبات", // ARY1
+  "Tatil arası!": "استراحة العطلة!", // ARY2
+  "Atla": "تخطٍّ", // ARY2
+  "Nürnberg": "نورنبرغ", // ARY2
+  "Miami": "ميامي", // ARY2
+  "Le Mans": "لومان", // ARY2
+  "{sehir} yarış pistine uçuyoruz!": "نطير إلى حلبة سباق {sehir}!", // ARY2
+  "{sehir} pistine hoş geldin!": "مرحبًا بك في حلبة {sehir}!", // ARY2
 };

@@ -4333,3 +4333,23 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 .yrs-odul { font-size: 1.15em; font-weight: 800; }
 .yrs-sonuc-dugme { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 @media (max-width: 640px) { .yrs-pistler { grid-template-columns: 1fr; } .yrs-pist { display: grid; grid-template-columns: 40% 1fr; gap: 4px 10px; text-align: left; align-items: center; } .yrs-pist-resim { grid-row: 1 / 5; } }
+/* ===== ARY2: 🏖️ Tatil arası (yarış şehrine uçuş) ===== */
+.yrs-pist-sehir { font-size: .85em; font-weight: 700; color: #ffd166; margin-top: 2px; }
+.yrs-ucus { width: min(96vw, 960px); height: min(94vh, 640px); margin: auto; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px;
+  background: rgba(15,10,35,.94); border: 2px solid #ffd166; border-radius: 20px; color: #fff; box-shadow: 0 12px 34px rgba(0,0,0,.55); animation: tur-kart-ac .35s ease-out both; }
+.yrs-ucus-ust { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-inline: 6px 48px; position: relative; }
+.yrs-ucus-ust h2 { margin: 0; font-size: clamp(18px, 4vw, 28px); color: #ffd166; animation: yrsDugme 1.6s ease-in-out infinite; }
+.yrs-ucus-ust p { margin: 0; font-weight: 800; font-size: clamp(13px, 2.4vw, 18px); }
+.yrs-ucus-ust .kol-kapat { position: absolute; top: 0; inset-inline-end: 0; }
+.yrs-ucus-harita { position: relative; flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; }
+.yrs-ucus-harita .tur-ucus-tuval { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
+.yrs-tatil-hayalet { position: absolute; left: 10px; bottom: 8px; width: clamp(72px, 17%, 140px); pointer-events: none; animation: yrsTatilSuz 1.8s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+@keyframes yrsTatilSuz { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-12px) rotate(5deg); } }
+.yrs-kartpostal { position: absolute; top: 10px; right: 10px; width: clamp(130px, 34%, 300px); text-align: center; pointer-events: none; animation: yrsKartGel .7s cubic-bezier(.2,1.5,.4,1) both, yrsKartSalla 3s .7s ease-in-out infinite; }
+.yrs-kartpostal[hidden] { display: none; }
+.yrs-kartpostal img { display: block; width: 100%; filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); }
+.yrs-kartpostal b { display: inline-block; margin-top: 4px; padding: 3px 10px; border-radius: 999px; background: rgba(30,12,60,.85); font-size: clamp(11px, 2vw, 16px); }
+@keyframes yrsKartGel { from { transform: translateX(120%) rotate(25deg); } to { transform: rotate(3deg); } }
+@keyframes yrsKartSalla { 0%,100% { transform: rotate(3deg); } 50% { transform: rotate(-3deg) translateY(-4px); } }
+.yrs-ucus-dugme { position: absolute; bottom: 12px; left: 50%; translate: -50% 0; width: auto; margin: 0; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .yrs-ucus, .yrs-ucus-ust h2, .yrs-tatil-hayalet, .yrs-kartpostal { animation: none; } }

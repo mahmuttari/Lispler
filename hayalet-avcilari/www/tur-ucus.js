@@ -23,6 +23,9 @@ const ULKE_KONUM = {
   JP: [35.68, 139.69], RU: [55.76, 37.62], CA: [45.42, -75.70], US: [38.91, -77.04], MX: [19.43, -99.13], CO: [4.71, -74.07],
   PE: [-12.05, -77.04], BR: [-15.79, -47.88], AR: [-34.60, -58.38],
 };
+// ARY2: ülke listesi dışındaki uçuş noktaları (yarış şehirleri; yaris.js doldurur). ULKE_KONUM 51 ülke olarak kalır.
+const TUR_EK_KONUM = {};
+function turKonum(kod) { return ULKE_KONUM[kod] || TUR_EK_KONUM[kod] || null; }
 // Bayrak resminin dikme noktası (resme oranla; dunya_harita_kes.py --bayrak ölçer) ve ekrandaki boyu (CSS px)
 const TUR_BAYRAK_DIP = [0.23, 0.95], TUR_BAYRAK_BOY = 34, TUR_UCAK_BOY = 32; // UCS3: uçak küçüldü (44 → 32)
 const TUR_OTO_DEVAM_MS = 8000; // çevrimiçi kurucu: iniş sonrası "Devam"a basılmazsa bu kadar sonra kendiliğinden
@@ -57,7 +60,7 @@ function turResim(k) {
 }
 const _r = Math.PI / 180;
 function _birim(kod) {
-  const k = ULKE_KONUM[kod]; if (!k) return null;
+  const k = turKonum(kod); if (!k) return null;
   const la = k[0] * _r, lo = k[1] * _r;
   return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)];
 }
@@ -104,12 +107,12 @@ function turUcusYolu(a, b, W, H, n = 64) {
   return yol;
 }
 function turKonumXY(kod, W, H) {
-  const k = ULKE_KONUM[kod];
+  const k = turKonum(kod);
   return k ? { x: (k[1] + 180) / 360 * W, y: (90 - k[0]) / 180 * H } : null;
 }
 // Harita ve uçak resmi hazır ve iki ülkenin konumu biliniyorsa true (yoksa eski perde)
 function turUcusHazir(onceki, sonraki) {
-  return !!(onceki && sonraki && ULKE_KONUM[onceki.kod] && ULKE_KONUM[sonraki.kod] && turResim("tur-dunya"));
+  return !!(onceki && sonraki && turKonum(onceki.kod) && turKonum(sonraki.kod) && turResim("tur-dunya"));
 }
 // Görüş kutusu (harita pikseli): yolun sınır kutusu + pay, en az 46° boylam genişliği, tuvalin en-boy oranında;
 // harita sığıyorsa kenarlara kıstırılır
@@ -154,14 +157,15 @@ function turUcusBaslat(el, onceki, sonraki, surdur, inince, kapaninca) {
   const kutu = turGorusKutusu(yol, W, H, oran);
   const kayit = typeof turKaydi === "function" ? turKaydi() : { damgalar: {} };
   const damgali = new Set(Object.keys(kayit.damgalar || {}).filter((k) => ULKE_KONUM[k]));
-  const bayraklar = [...damgali].filter((k) => k !== onceki.kod).map((k) => ({ kod: k, ...turKonumXY(k, W, H) }));
+  const bayraklar = [...damgali].filter((k) => onceki.bayraksiz || k !== onceki.kod).map((k) => ({ kod: k, ...turKonumXY(k, W, H) }));
   const adlar = (typeof ULKELER !== "undefined" ? ULKELER : []).filter((u) => ULKE_KONUM[u.kod]).map((u) => ({
     ad: u.ad, ...turKonumXY(u.kod, W, H),
     onem: u.kod === sonraki.kod ? 3 : u.kod === onceki.kod ? 2 : damgali.has(u.kod) ? 1 : 0,
-  })).sort((a, b) => b.onem - a.onem);
+  })).concat(TUR_EK_KONUM[sonraki.kod] ? [{ ad: sonraki.ad, ...turKonumXY(sonraki.kod, W, H), onem: 3 }] : []) // ARY2: şehir adı
+    .sort((a, b) => b.onem - a.onem);
   const az = typeof animAzHareket === "function" && animAzHareket();
   const bas = performance.now();
-  let indi = false, kapandi = false, kul = null; // kul: oyuncunun görüşü { cx, cy, w } (harita pikseli)
+  let indi = false, indiAn = 0, kapandi = false, kul = null; // kul: oyuncunun görüşü { cx, cy, w } (harita pikseli)
   const durum = { gorus: null, etiket: 0, indi: false };
   el._ucus = durum;
 
@@ -278,12 +282,19 @@ function turUcusBaslat(el, onceki, sonraki, surdur, inince, kapaninca) {
     durum.etiket = etiket;
     // Bayraklar: eski damgalı ülkeler + az önce biten ülke (düşerek dikilir); kuzeyden güneye sıralı
     const ea = ekran(turKonumXY(onceki.kod, W, H));
-    const liste = bayraklar.map((b) => ({ ...ekran(b), yeni: false })).concat([{ ...ea, yeni: true }]).sort((a, b) => a.y - b.y);
+    const liste = bayraklar.map((b) => ({ ...ekran(b), yeni: false })).concat(onceki.bayraksiz ? [] : [{ ...ea, yeni: true }]).sort((a, b) => a.y - b.y);
     for (const b of liste) {
       if (b.x < -40 || b.x > cw + 40 || b.y < -10 || b.y > ch + 60) continue;
       if (!b.yeni) { bayrakCiz(b.x, b.y, 0.85, 0); continue; }
       const t0 = az ? 1 : Math.min(1, ms / 520);
       bayrakCiz(b.x, b.y, 1.05 * (t0 < 1 ? 1 + 0.25 * Math.sin(t0 * Math.PI) : 1), (1 - t0) * (1 - t0) * 60);
+    }
+    // ARY2: varışta yarış bayrağı düşerek dikilir ve dalgalanır
+    const vr = sonraki.varisResim;
+    if (indi && vr && vr.complete && vr.naturalWidth > 0) {
+      const t1 = az ? 1 : Math.min(1, (an - indiAn) / 520), h = 46, w = h * vr.naturalWidth / vr.naturalHeight;
+      ctx.save(); ctx.translate(eb.x, eb.y - (1 - t1) * (1 - t1) * 80); ctx.rotate(az ? 0 : Math.sin(an / 260) * 0.09);
+      ctx.drawImage(vr, -w * 0.3, -h, w, h); ctx.restore();
     }
     // Uçak: yönü yolun teğeti; kalkışta yükselir (büyür, gölgesi uzaklaşır), inişte alçalır
     const j = Math.min(n, i0 + 1), ileri = ekranYol(yol[j]), geri = ekranYol(yol[Math.max(0, i0)]);
@@ -298,10 +309,10 @@ function turUcusBaslat(el, onceki, sonraki, surdur, inince, kapaninca) {
       ctx.save(); ctx.translate(eu.x, eu.y); ctx.rotate(aci - Math.PI / 4); ctx.font = `${Math.round(boy * 0.8)}px sans-serif`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✈️", 0, 0); ctx.restore();
     }
-    if (!indi && ms >= sure) { indi = true; durum.indi = true; if (inince) inince(); }
+    if (!indi && ms >= sure) { indi = true; indiAn = an; durum.indi = true; if (inince) inince(); }
     requestAnimationFrame(kare);
   }
   requestAnimationFrame(kare);
   return sure;
 }
-Object.assign(window, { ULKE_KONUM, turUcusSuresi, turUcusKesri, turUcusYuksekligi, turUcusYolu, turKonumXY, turUcusHazir, turGorusKutusu });
+Object.assign(window, { ULKE_KONUM, TUR_EK_KONUM, turUcusSuresi, turUcusKesri, turUcusYuksekligi, turUcusYolu, turKonumXY, turUcusHazir, turGorusKutusu });

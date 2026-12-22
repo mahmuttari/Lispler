@@ -2626,4 +2626,11 @@ I18N.zh = {
   "Yeni pist açıldı!": "新赛道已解锁！", // ARY1
   "Tekrar yarış": "再赛一次", // ARY1
   "Pistler": "赛道", // ARY1
+  "Tatil arası!": "假期时间！", // ARY2
+  "Atla": "跳过", // ARY2
+  "Nürnberg": "纽伦堡", // ARY2
+  "Miami": "迈阿密", // ARY2
+  "Le Mans": "勒芒", // ARY2
+  "{sehir} yarış pistine uçuyoruz!": "我们正飞往{sehir}赛道！", // ARY2
+  "{sehir} pistine hoş geldin!": "欢迎来到{sehir}赛道！", // ARY2
 };

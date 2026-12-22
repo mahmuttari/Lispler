@@ -12,6 +12,7 @@ SESLER = {
     "yrsBalcik": ("Cartoon car slipping on slime: squelchy splat and a funny wobbly skid, kids game", 1.2),
     "yrsJeton": ("Single bright coin pickup ding, arcade, kids game", 0.5),
     "yrsBitis": ("Race finish: short triumphant cartoon fanfare with crowd cheer, kids game", 2.5),
+    "yrsUcak": ("Cute cartoon propeller airplane takes off cheerfully, flies by with light engine hum, then soft landing touch, kids game", 5.0),
     "yrsKikir": ("Mischievous cute cartoon ghost giggling playfully, short, kids game", 1.2),
 }
 anahtar = os.environ.get("ELEVENLABS_API_KEY")

@@ -2626,4 +2626,11 @@ I18N.en = {
   "Yeni pist açıldı!": "New track unlocked!", // ARY1
   "Tekrar yarış": "Race again", // ARY1
   "Pistler": "Tracks", // ARY1
+  "Tatil arası!": "Holiday break!", // ARY2
+  "Atla": "Skip", // ARY2
+  "Nürnberg": "Nuremberg", // ARY2
+  "Miami": "Miami", // ARY2
+  "Le Mans": "Le Mans", // ARY2
+  "{sehir} yarış pistine uçuyoruz!": "We are flying to the {sehir} race track!", // ARY2
+  "{sehir} pistine hoş geldin!": "Welcome to the {sehir} track!", // ARY2
 };

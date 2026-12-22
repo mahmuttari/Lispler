@@ -6,17 +6,21 @@
 // Ana oyunu ve çevrimiçi odaları etkilemez; kayıt save.yaris.
 
 const YRS_PISTLER = [
-  { ad: "orman", baslik: "Orman Pisti", simge: "🌲", zorluk: 0.84, toz: "176,140,90" },
-  { ad: "kumsal", baslik: "Kumsal Pisti", simge: "🏖️", zorluk: 0.92, toz: "235,205,140" },
-  { ad: "mezarlik", baslik: "Perili Mezarlık", simge: "🎃", zorluk: 1.0, toz: "150,140,170" },
+  { ad: "orman", baslik: "Orman Pisti", simge: "🌲", zorluk: 0.84, toz: "176,140,90", sehir: "Nürnberg", ulke: "DE", konum: [49.45, 11.08] },
+  { ad: "kumsal", baslik: "Kumsal Pisti", simge: "🏖️", zorluk: 0.92, toz: "235,205,140", sehir: "Miami", ulke: "US", konum: [25.76, -80.19] },
+  { ad: "mezarlik", baslik: "Perili Mezarlık", simge: "🎃", zorluk: 1.0, toz: "150,140,170", sehir: "Le Mans", ulke: "FR", konum: [48.01, 0.20] },
 ];
+// ARY2 (kullanıcı, 22 Ara 2026: "Yarışa geçerken tatil arası deyip ... yarış pistlerinin olduğu konumlara uçsun"): her pist bir
+// yarış şehrine bağlıdır; Yarış!'a basınca uçak Dünya Turu haritasında oyuncunun bulunduğu ülkeden o şehre uçar (tur-ucus.js).
+if (typeof TUR_EK_KONUM === "object") YRS_PISTLER.forEach((p) => { TUR_EK_KONUM["yrs-" + p.ad] = p.konum; });
+const YRS_INIS_SN = 4; // indikten sonra yarış bu kadar saniyede kendiliğinden başlar
 const YRS_TUR = 3;
 const YRS_ODUL = [{ para: 1500, elmas: 10 }, { para: 700, elmas: 0 }, { para: 400, elmas: 0 }, { para: 150, elmas: 0 }];
 const YRS_JETON_DEGER = 20;
 const YRS_RENK = ["kirmizi", "mavi", "yesil", "sari"];
 const YRS_W = 1200, YRS_H = 800, YRS_N = 320;
 const YRS_HIZ = 270;           // px/sn (dünya: 1200×800)
-const yrs = { resim: {}, ses: {}, pistVeri: null, d: null, raf: 0, motor: null, tus: { sol: false, sag: false }, otoSurus: false };
+const yrs = { resim: {}, ses: {}, pistVeri: null, d: null, raf: 0, motor: null, ucus: null, tus: { sol: false, sag: false }, otoSurus: false };
 
 function yrsKayit() {
   if (!save.yaris || typeof save.yaris !== "object") save.yaris = {};
@@ -51,11 +55,12 @@ function yrsSesYukle(ad) {
   return p;
 }
 function yrsSes(ad, ses = 0.8) {
-  yrsSesYukle(ad).then((buf) => {
+  return yrsSesYukle(ad).then((buf) => {
     try {
       const ctx = audio.ctx, src = ctx.createBufferSource(), g = ctx.createGain();
       g.gain.value = ses; src.buffer = buf; src.connect(g);
       g.connect(typeof audio._cikis === "function" ? audio._cikis() : ctx.destination); src.start();
+      return src;
     } catch (_) {}
   }).catch(() => {});
 }
@@ -111,7 +116,7 @@ function yrsEkranAc() {
     document.body.appendChild(el);
   }
   YRS_PISTLER.forEach((p) => yrsResim("pist-" + p.ad));
-  ["kupa", "madalya-gumus", "madalya-bronz", "bayrak", "jeton"].forEach(yrsResim);
+  ["kupa", "madalya-gumus", "madalya-bronz", "bayrak", "jeton", "tatil-hayalet"].forEach(yrsResim);
   if (!yrs.pistVeri) {
     fetch("gorsel/yaris/pistler.json").then((r) => r.json()).then((j) => { yrs.pistVeri = j; }).catch(() => {});
   }
@@ -119,6 +124,7 @@ function yrsEkranAc() {
   el.classList.add("acik");
 }
 function yrsEkranKapat() {
+  yrsUcusBitir();
   yrsYarisBitir(true);
   const el = document.getElementById("yrs-ekran");
   if (el) { el.classList.remove("acik"); el.innerHTML = ""; }
@@ -136,18 +142,67 @@ function yrsSecimYaz() {
     h += `<div class="yrs-pist${acik ? "" : " kilitli"}" style="animation-delay:${-i * 0.6}s">` +
       `<div class="yrs-pist-resim" style="background-image:url('gorsel/yaris/pist-${p.ad}.webp')">${acik ? "" : '<span class="yrs-kilit">🔒</span>'}</div>` +
       `<div class="yrs-pist-ad">${p.simge} ${escapeHtml(t(p.baslik))}</div>` +
+      `<div class="yrs-pist-sehir">📍 <bdi>${escapeHtml(yrsSehir(p))}</bdi></div>` +
       `<div class="yrs-pist-en">⏱️ ${escapeHtml(t("En iyi süre"))}: <b>${yrsSure(k.en[p.ad])}</b></div>` +
-      (acik ? `<button class="btn yrs-basla" onclick="yrsYarisBaslat(${i})">🏁 ${escapeHtml(t("Yarış!"))}</button>`
+      (acik ? `<button class="btn yrs-basla" onclick="yrsUcusBaslat(${i})">🏁 ${escapeHtml(t("Yarış!"))}</button>`
         : `<div class="yrs-kilit-yazi">${escapeHtml(t("Kilitli: önceki pistte birinci ol"))}</div>`) + `</div>`;
   });
   h += `</div><p class="cnv-para">💰 ${(save.para || 0).toLocaleString("tr-TR")} · 💎 ${(save.elmas || 0).toLocaleString("tr-TR")}</p></div>`;
   el.innerHTML = h;
 }
 
+// ---- Tatil arası: yarış şehrine uçuş (ARY2) ----
+function yrsSehir(p) {
+  const u = typeof ulkeKodla === "function" ? ulkeKodla(p.ulke) : null;
+  return t(p.sehir) + (u ? ", " + u.ad : "");
+}
+function yrsUcusBitir() {
+  const u = yrs.ucus;
+  yrs.ucus = null; // turUcusBaslat'ın çizimi bir sonraki karede durur
+  if (!u) return;
+  clearInterval(u.sayac);
+  if (u.ses) u.ses.then((src) => { try { src && src.stop(); } catch (_) {} });
+}
+function yrsUcusBaslat(pi) {
+  const el = document.getElementById("yrs-ekran"), p = YRS_PISTLER[pi];
+  if (!el || !p) return;
+  yrsUcusBitir();
+  // Oyuncunun Dünya Turu'nda bulunduğu ülke (tur hiç oynanmadıysa Türkiye)
+  let evi = null;
+  try { evi = ulkeSirada(turKaydi().acik); } catch (_) {}
+  const nereden = evi && { kod: evi.kod, ad: evi.ad, bayraksiz: true };
+  const nereye = { kod: "yrs-" + p.ad, ad: t(p.sehir), varisResim: yrsResim("bayrak") };
+  if (!nereden || typeof turUcusHazir !== "function" || !turUcusHazir(nereden, nereye)) return yrsYarisBaslat(pi); // harita inmediyse beklemeden yarış
+  yrsResim("pist-" + p.ad); yrsResim("kart-" + p.ad); YRS_RENK.forEach((r) => yrsResim("araba-" + r)); // uçarken pist yüklenir
+  const u = yrs.ucus = { pi, sayac: 0, indi: false, ses: null };
+  el.innerHTML = `<div class="yrs-ucus"><div class="yrs-ucus-ust"><h2>🏖️ ${escapeHtml(t("Tatil arası!"))}</h2>` +
+    `<p aria-live="polite">${escapeHtml(t("{sehir} yarış pistine uçuyoruz!", { sehir: t(p.sehir) }))}</p>` +
+    `<button class="kol-kapat" onclick="yrsSecimeDon()" aria-label="${escapeHtml(t("Kapat"))}">✕</button></div>` +
+    `<div class="yrs-ucus-harita"><canvas class="tur-ucus-tuval" aria-hidden="true"></canvas>` +
+    `<img class="yrs-tatil-hayalet" src="gorsel/yaris/tatil-hayalet.webp" alt="">` +
+    `<div class="yrs-kartpostal" hidden><img src="gorsel/yaris/kart-${p.ad}.webp" alt=""><b>📍 <bdi>${escapeHtml(yrsSehir(p))}</bdi></b></div>` +
+    `<button class="btn yrs-ucus-dugme">${escapeHtml(t("Atla"))} ⏭</button></div></div>`;
+  const dugme = el.querySelector(".yrs-ucus-dugme");
+  const basla = () => { if (yrs.ucus !== u) return; yrsUcusBitir(); yrsYarisBaslat(pi); };
+  dugme.addEventListener("click", basla);
+  u.ses = yrsSes("yrsUcak", 0.6);
+  turUcusBaslat(el, nereden, nereye, () => yrs.ucus === u && el.classList.contains("acik"), () => {
+    if (yrs.ucus !== u) return;
+    u.indi = true;
+    el.querySelector(".yrs-kartpostal").hidden = false;
+    el.querySelector(".yrs-ucus-ust p").textContent = t("{sehir} pistine hoş geldin!", { sehir: t(p.sehir) });
+    let k = YRS_INIS_SN;
+    const yaz = () => { dugme.textContent = `🏁 ${t("Yarış!")} (${k})`; };
+    dugme.classList.add("yrs-basla"); yaz();
+    u.sayac = setInterval(() => { if (--k <= 0) basla(); else yaz(); }, 1000);
+  });
+}
+
 // ---- Yarış ----
 function yrsYarisBaslat(pi, tekrar = 0) {
   const el = document.getElementById("yrs-ekran");
   if (!el) return;
+  yrsUcusBitir();
   if (!yrs.pistVeri) { // pist verisi gelmediyse kısa bekle
     if (tekrar > 40) return;
     fetch("gorsel/yaris/pistler.json").then((r) => r.json()).then((j) => { yrs.pistVeri = j; }).catch(() => {});
@@ -207,7 +262,7 @@ function yrsJetonDiz() {
     for (let k = 0; k < 4; k++) d.jetonlar.push({ idx: Math.round(f * YRS_N) + k * 7, yan: (g % 2 ? 0.45 : -0.45) * d.yol.yg * (1 - k * 0.25), alindi: 0 });
   });
 }
-function yrsSecimeDon() { yrsYarisBitir(true); yrsSecimYaz(); }
+function yrsSecimeDon() { yrsUcusBitir(); yrsYarisBitir(true); yrsSecimYaz(); }
 function yrsYarisBitir(iptal) {
   cancelAnimationFrame(yrs.raf); yrsMotorDur();
   if (iptal) yrs.d = null;

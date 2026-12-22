@@ -365,7 +365,7 @@ function aracSilahAciklama(tr) {
 function aracInisYeri(T) {
   const tr = aracTr(T), pr = (T && T._r) || (game.player && game.player.r) || 18;
   if (tr.ucar) return aracOyuncuYuruyebilir(T.x, T.y, pr) ? { x: T.x, y: T.y } : null;
-  const d = tr.r + pr + 16, a0 = T.govdeA + Math.PI / 2; // aracın yan tarafı
+  const d = tr.r + pr + 16, a0 = T.govdeA + (Math.cos(T.govdeA) < -0.01 ? -1 : 1) * Math.PI / 2; // aracın yan tarafı; KTR2: aracın arkasında kaybolmasın diye ekranda öne (aşağıya) bakan yan
   for (let k = 0; k < 16; k++) {
     const a = a0 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 0.4;
     const x = T.x + Math.cos(a) * d, y = T.y + Math.sin(a) * d;
@@ -395,9 +395,10 @@ function aracIn() {
     if (typeof showToast === "function") showToast(t("Burada inemezsin"));
     return false;
   }
-  const cikX = game.player.x, cikY = game.player.y, cikZ = Math.max(14, aracOyuncuYuk() || T.yukA || 0); // KTR2
+  const cikX = game.player.x, cikY = game.player.y, cikZ = aracKoltukYuk(T), cikB = aracBinici(T); // KTR2
   aracOyuncuyuGeriVer(true);
   aracGecisBasla(-1, cikX, cikY, cikZ);
+  if (T.gecis) T.gecis.son = cikB ? cikB.olcek || 1 : aracTr(T).oyuncuGorunur ? 1 : 0.5;
   T.durum = "park"; T.hiz = 0; T.vx = 0; T.vy = 0;
   game.player.invuln = Math.max(game.player.invuln || 0, 0.5);
   if (typeof audio !== "undefined" && audio.aracIn) audio.aracIn();
@@ -859,12 +860,19 @@ function aracGecisGuncelle(T, dt) {
   T.gecis.t += dt;
   if (T.gecis.t >= ARAC_GECIS_SURE) { if (T.gecis.yon > 0) T.yayT = 0.26; T.gecis = null; } // araca konunca gövde esner
 }
+// Avcının araçtaki yeri yerden ne kadar yukarıda: sürücü koltuğu (render'daki ayak payıyla), jet ya da kapalı aracın üst kapağı
+function aracKoltukYuk(T) {
+  const P = game.player, b = aracBinici(T), ol = b && b.olcek > 0 ? b.olcek : 1;
+  if (b) return aracOyuncuYuk() + (typeof ayakY === "function" ? ayakY(P.charKey, P.costumeIdx, 0.7 * ol) : 0);
+  return (T.yukA || 0) + (aracTr(T).oyuncuGorunur ? 0 : ARAC_KAPAK);
+}
+const ARAC_KAPAK = 30;
 // Atlayan avcının ekran yeri ({x, y, olcek}) ya da null
 function aracGecisPoz() {
   const T = aracTank, P = game.player, G = T && T.gecis;
   if (!G || !P || P.dead || T.durum === "patliyor") return null;
-  const k = Math.min(1, G.t / ARAC_GECIS_SURE), e = k * k * (3 - 2 * k), b = aracBinici(T), son = b && b.olcek ? b.olcek : aracTr(T).oyuncuGorunur ? 1 : 0.72;
-  const hx = G.yon > 0 && !b ? T.x : P.x, hy = G.yon > 0 && !b ? T.y : P.y, hz = G.yon > 0 ? (b ? aracOyuncuYuk() : (T.yukA || 0) + (aracTr(T).oyuncuGorunur ? 0 : 14)) : 0;
+  const k = Math.min(1, G.t / ARAC_GECIS_SURE), e = k * k * (3 - 2 * k), b = aracBinici(T), son = G.son ? G.son : b && b.olcek ? b.olcek : aracTr(T).oyuncuGorunur ? 1 : 0.5;
+  const hx = G.yon > 0 && !b ? T.x : P.x, hy = G.yon > 0 && !b ? T.y : P.y, hz = G.yon > 0 ? aracKoltukYuk(T) : 0;
   return { x: G.x + (hx - G.x) * e, y: G.y + (hy - G.y) * e - (G.z + (hz - G.z) * e) - 26 * Math.sin(Math.PI * k), olcek: G.yon > 0 ? 1 + (son - 1) * e : son + (1 - son) * e };
 }
 
@@ -1539,7 +1547,7 @@ function aracHudGuncelle() {
   const H = aracHudKur();
   if (!H) return;
   const goster = !!T && game.running && !game.paused && T.durum !== "patliyor";
-  const icinde = goster && T.icinde, yakin = goster && !T.icinde && aracYakin();
+  const icinde = goster && T.icinde, yakin = goster && !T.icinde && !T.gecis && aracYakin(); // KTR2: iniş atlayışını düğme örtmesin
   document.body.classList.toggle("arac-icinde", icinde);
   H.ates.style.display = icinde ? "flex" : "none";
   H.bin.style.display = icinde || yakin ? "flex" : "none";

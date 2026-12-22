@@ -59,6 +59,7 @@
       hayaletEnFazlaBaz: 12,    // game.js:8783 min(40, 12 + level * 4)
       hayaletEnFazlaBolum: 4,
       hayaletEnFazlaTavan: 40,
+      kisiArtis: 0.25,          // KIS1: her ek oyuncu için hayalet artışı (game.js KISI_ARTIS ile aynı)
       dogumKenar: 60,           // game.js:9750 margin
       dogumUzaklik: 320,        // game.js:9735 HAYALET_DOGUM_UZAKLIK
       dogumDeneme: 16,          // game.js:9801 deneme < 16
@@ -140,6 +141,7 @@
       yolDogumAralikTaban: 0.3, // SRV13
       yolEnFazlaBaz: 7, // SRV13
       yolEnFazlaTavan: 15, // SRV13
+      yolEnFazlaKisiTavan: 22, // KIS1: kalabalıkta aynı anda en çok (telefon akıcılığı); fazlası öldükçe gelir
       yolBaslaUzaklik: 300, // SRV13
       yolYuvaUzaklik: 320, // SRV13
       yolYuvaAgizPay: 16, // SRV13
@@ -1050,9 +1052,11 @@
       yolDogOyun(d, dt); // SRV13
     } else { // SRV13
     d.dogumSayac -= dt;
-    if (d.dogumAcik && d.dogumSayac <= 0 && d.hayaletler.length < d.hayaletEnFazla && d.oyuncular.length > 0) {
+    var kisiK = kisiCarpan(d); // KIS1
+    var enFazla = kisiK > 1 ? Math.max(d.hayaletEnFazla, Math.min(d.s.hayaletEnFazlaTavan, Math.round(d.hayaletEnFazla * kisiK))) : d.hayaletEnFazla;
+    if (d.dogumAcik && d.dogumSayac <= 0 && d.hayaletler.length < enFazla && d.oyuncular.length > 0) {
       hayaletDogOyun(d);
-      d.dogumSayac = d.dogumAralik;
+      d.dogumSayac = d.dogumAralik / kisiK;
     }
     } // SRV13
     if (d.dogumSayac < 0) d.dogumSayac = 0;
@@ -1453,6 +1457,10 @@
       bolge: z, cikis: cikis, yumusak: s.yolYumusakSure // SRV13
     }); // SRV13
   } // SRV13
+  // KIS1 (22 Ara 2026, kullanıcı: "kişi başına %20-25 artsın"): odadaki her ek oyuncu için çarpan; tek kişide 1
+  function kisiCarpan(d) {
+    return 1 + d.s.kisiArtis * Math.max(0, Math.min(6, d.oyuncular.length) - 1);
+  }
   function yolDogOyun(d, dt) { // SRV13
     if (!d.yolKip || !d.yolc || !d.dogumAcik) return; // SRV13
     var s = d.s; // SRV13
@@ -1460,6 +1468,8 @@
     var bolum = s.bolum; // SRV13
     var aralik = Math.max(s.yolDogumAralikTaban, s.yolDogumAralikBaz - bolum * s.yolDogumAralikAzalma); // SRV13
     var tavan = Math.min(s.yolEnFazlaTavan, s.yolEnFazlaBaz + bolum); // SRV13
+    var kisiK = kisiCarpan(d); // KIS1: tavan ve doğum hızı odadaki kişiyle artar; bölge kotasını kurucu ölçekleyip yollar
+    if (kisiK > 1) { tavan = Math.max(tavan, Math.min(s.yolEnFazlaKisiTavan, Math.round(tavan * kisiK))); aralik /= kisiK; }
     var toplam = d.hayaletler.length + d.yolDis; // SRV13
     var z = d.yolAktif; // SRV13
     var i, j, g, p, b; // SRV13

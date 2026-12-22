@@ -2053,6 +2053,10 @@ function dirAl(aci) {
   const t = ((y % ikiPi) + ikiPi) % ikiPi;
   return Math.round(t / ikiPi * DIR_SAY) % DIR_SAY;
 }
+// KTR1: gövde dönüş adımı oyunla ortak (game.js donusAdim); oyun kodu yoksa (önizleme sayfası) sabit 12 rad/sn
+function donusYumusak(fark, dt) {
+  return typeof window.donusAdim === "function" ? window.donusAdim(fark, dt) : Math.min(Math.abs(fark), 12 * dt) * Math.sign(fark);
+}
 function dirAci(dir) { return dir / DIR_SAY * Math.PI * 2; }
 
 function pozAl(o) {
@@ -2820,8 +2824,7 @@ function ciz(ctx, o) {
   if (d.aci === null || dt === 0) d.aci = hedefAci; // ilk kare / aynı anda ikinci çizim: yumuşatma yok
   else {
     const fark = aciFarki(hedefAci - d.aci);
-    const adim = Math.min(Math.abs(fark), 12 * dt) * Math.sign(fark);
-    d.aci += adim;
+    d.aci += donusYumusak(fark, dt); // KTR1
   }
   // AKI2 (kullanıcı, 19 Ara 2026: "yürüyüş Brawl Stars'taki gibi daha düzgün olmalı"; "dururken poza geçsin, geçiş anlaşılmasın"):
   // oyuncunun kendi avcısı ("ben") pişmiş 8 kareli/16 yönlü sprite yerine her karede canlı çizilir: yürüyüş fazı, dönüş açısı ve
@@ -2981,7 +2984,7 @@ function namluAtis(kimlik, hedefAci, rec) {
   let aci = d.aci;
   if (Number.isFinite(hedefAci) && Number.isFinite(aci)) {
     const fark = aciFarki(hedefAci - aci);
-    aci += Math.min(Math.abs(fark), 12 / 60) * Math.sign(fark);
+    aci += donusYumusak(fark, 1 / 60); // KTR1
   }
   const dir = dirAl(Number.isFinite(aci) ? aci : 0.5);
   const kare = rec !== undefined && !(rec > 0.8) ? 0 : 1; // kareAl: geri tepme > 0,8 → kare 1; yavaş karede (dt büyük) kare 0 çizilir

@@ -234,7 +234,7 @@ const tablo = [];
   const dg = al(/Math\.max\(0\.25, ([\d.]+) - game\.level \* ([\d.]+)\)/, 'doğum aralığı');
   satir('doğum aralığı tabanı', Number(dg[1]), S.dogumAralikBaz, 'sn', '0.8 − L × 0.06 (en az 0.25)');
   satir('doğum aralığı azalması', Number(dg[2]), S.dogumAralikAzalma, 'sn/bölüm', '');
-  const ef = al(/Math\.min\((\d+), (\d+) \+ game\.level \* (\d+)\);\s*\n\s*if \(yolculuk\)/, 'en fazla hayalet');
+  const ef = al(/Math\.min\((\d+), (\d+) \+ game\.level \* (\d+)\);/, 'en fazla hayalet');
   satir('en fazla hayalet tavanı', Number(ef[1]), S.hayaletEnFazlaTavan, '', 'min(40, 12 + L × 4)');
   satir('en fazla hayalet tabanı', Number(ef[2]), S.hayaletEnFazlaBaz, '', '');
   satir('en fazla hayalet bölüm çarpanı', Number(ef[3]), S.hayaletEnFazlaBolum, '', '');

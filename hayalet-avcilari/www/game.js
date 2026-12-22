@@ -9368,6 +9368,35 @@ function odaKisiSayisi() {
 }
 function kisiCarpani(n = odaKisiSayisi()) { return 1 + KISI_ARTIS * (n - 1); }
 
+// ===== KTR1 (22 Ara 2026, kullanıcı: "karakterlerin dönüşleri, yürüyüşleri, atışları ... yeniden oluşturalım") =====
+const KTR = { hizlan: 13, dur: 17, atisAci: 0.5, atisBekle: 0.2, tutPay: 1.3, yakin: 85 };
+function girdiYumusat(x, y, dt, kilit) {
+  const g = game._girdi || (game._girdi = { x: 0, y: 0 });
+  if (kilit) { g.x = 0; g.y = 0; return g; }
+  const m = Math.hypot(x, y);
+  if (m > 1) { x /= m; y /= m; }
+  const dx = x - g.x, dy = y - g.y, d = Math.hypot(dx, dy);
+  const adim = (m > SBT.oluBolge ? KTR.hizlan : KTR.dur) * Math.max(0, dt || 0);
+  if (d <= adim) { g.x = x; g.y = y; } else { g.x += dx / d * adim; g.y += dy / d * adim; }
+  return g;
+}
+// Gövde dönüşü: büyük farkta hızlı, hedefe yaklaşırken yumuşak durur (180° ≈ 0,25 sn). uc-avci.js çizimde aynı adımı kullanır.
+function donusAdim(fark, dt) {
+  const f = Math.atan2(Math.sin(fark), Math.cos(fark)), a = Math.abs(f);
+  return Math.sign(f) * Math.min(a, (2 + Math.min(18, a * 12)) * Math.max(0, dt || 0));
+}
+// Hedef tutma: seçili hayalet erişimde kaldıkça bırakılmaz; başka biri belirgin yakınsa ya da dibe girdiyse ona geçilir
+function hedefTut(yeni, erisim) {
+  const P = game.player, e = game._atisHedef;
+  let h = yeni;
+  if (yeni && e && e !== yeni && e.hp > 0 && game.ghosts.includes(e) && !(e.elit && typeof elitHedefDisi === "function" && elitHedefDisi(e)) && !gorunurPencereDisi(e.x, e.y, 30)) {
+    const de = Math.hypot(e.x - P.x, e.y - P.y), dy = Math.hypot(yeni.x - P.x, yeni.y - P.y);
+    if (de < erisim && dy > KTR.yakin && de < dy * KTR.tutPay) h = e;
+  }
+  game._atisHedef = h;
+  return h;
+}
+
 function update(dt, now) {
   // MGR1: mağara (magara.js; MGR6'dan beri çevrimiçide de: kurucu karar verir, istemci mg durumunu izler). İçerideyken dış dünyanın bölüm akışı ve harita modülleri bekler.
   const _mg = typeof magaraGuncelle === "function" ? (magaraGuncelle(dt), magaraIcinde()) : false; // MGR6: çevrimiçide de
@@ -9397,6 +9426,7 @@ function update(dt, now) {
   if (game._aracIci) { dirX = 0; dirY = 0; } // ARC1: tankın içindeyken tank sürülür (arac.js), oyuncu yürümez
   // HB1: portalın otomatik yürüyüşünde ve perde kapanırken girdi yok sayılır (basılı ok tuşu / joystick avcıyı portaldan uzak tutup
   // geçişi, dolayısıyla doğum kilidini sonsuza dek sürdüremez)
+  const _kilit = !!(game.menude || game._aracIci); // KTR1
   { const g1 = game.gec1; if (g1 && g1.aktif && ((g1.asama === "portal" && performance.now() >= g1.otoBas) || g1.asama === "kapan" || g1.asama === "fadeKapan")) { dirX = 0; dirY = 0; } }
   // EV (sandik.js, ev işi): perdedeki oyuncu yürümez, ateş etmez; hasar ve hayalet hedeflemesi Görünmezlik alanıyla
   // (invisibleUntil) atlanır, perde bitince 0,4 sn daha sürer. game.evPerde yoksa (null) hiçbir şey değişmez.
@@ -9404,8 +9434,11 @@ function update(dt, now) {
     dirX = 0; dirY = 0;
     game.player.invisibleUntil = Math.max(game.player.invisibleUntil || 0, now + 400);
   }
-  const mag = Math.hypot(dirX, dirY);
   const playerFrozen = (game.player.frozenUntil || 0) > now || !!game.player.dusus; // dusus: köprüden suya düştü (kopru.js)
+  // KTR1: girdi tek karede değil ~0,1 sn'de tam hıza çıkar ve ~0,07 sn'de durur; dönüş kısa bir yay çizer. Sunucuya da bu yumuşak girdi gider.
+  const hamX = dirX, hamY = dirY;
+  { const y = girdiYumusat(dirX, dirY, dt, _kilit || playerFrozen || !!game.evPerde); dirX = y.x; dirY = y.y; }
+  const mag = Math.hypot(dirX, dirY);
   const isSpectator = !!game.player.dead;
   let movedThisFrame = false;
   const _ag = online.mode && window.AgSunucu && AgSunucu.yuru ? AgSunucu : null; // SRV6
@@ -9475,7 +9508,7 @@ function update(dt, now) {
     P.x = Math.max(SBT.kenar, Math.min(game.worldW - SBT.kenar, P.x)); P.y = Math.max(SBT.kenar, Math.min(game.worldH - SBT.kenar, P.y));
   }
   // 3D bakış: hedef yokken hareket yönü (atan2(dx, dy)); dururken önceki yön korunur
-  if (movedThisFrame) game.player.aci3d = Math.atan2(dirX, dirY);
+  if (movedThisFrame) game.player.aci3d = Math.hypot(hamX, hamY) > SBT.oluBolge ? Math.atan2(hamX, hamY) : Math.atan2(dirX, dirY); // KTR1: gövde istenen yöne hemen dönmeye başlar
   // Yürüme animasyonu fazı
   // ADM1: adım fazı gidilen yoldan akar (hız yükseltmesi, güç, yavaşlatıcı bölge, joystick eğimi ayağı kaydırmaz);
   // durunca ayaklar yan yana duruşa oturur. Bakış: ateş hedefi varsa onun yönü (önceki karenin değeri), yoksa gidiş yönü.
@@ -9992,16 +10025,23 @@ function update(dt, now) {
   if (!_mg) havaGuncelle(dt); // yarasalar ve fırtına bulutu: yalnız görsel (hava.js)
   if (online.mode) uzakPetleriGuncelle(dt);
   if (keys["b"] && game.bot) game.player.botTargetUntil = now + 300; // klavye: B'ye basılıyken Bot'a ateş
-  let fireTarget = (!game.player.dead && !game.player.gizli && !game.evPerde) ? nearestGhost(silahErisim()) : null; // çalıda ve ev perdesinde ateş yok; SLH4: kısa menzilli silah erişemediğine ateş etmez
+  let fireTarget = (!game.player.dead && !game.player.gizli && !game.evPerde) ? hedefTut(nearestGhost(silahErisim()), silahErisim()) : null; // çalıda ve ev perdesinde ateş yok; SLH4: kısa menzilli silah erişemediğine ateş etmez
   const bot = game.bot;
   if (bot && !game.player.dead && !game.evPerde && game.player.botTargetUntil > now &&
       Math.hypot(bot.x - game.player.x, bot.y - game.player.y) < game.player.range * 1.5) {
     fireTarget = bot;
   }
   if (online.mode && typeof gizliHedef === "function") fireTarget = gizliHedef(fireTarget, silahErisim()); // GZH1
-  if (fireTarget && now - game.lastFire >= fireDelay) {
-    fireProjectile(fireTarget);
-    game.lastFire = now;
+  // KTR1: gövde hedefe dönmeden mermi çıkmaz (en çok 0,2 sn beklenir; hazırlık sürerken de döndüğü için atış hızı düşmez)
+  {
+    const P = game.player, aci = fireTarget ? Math.atan2(fireTarget.x - P.x, fireTarget.y - P.y) : P.aci3d;
+    if (!Number.isFinite(P._govdeAci)) P._govdeAci = Number.isFinite(aci) ? aci : 0;
+    else if (Number.isFinite(aci)) P._govdeAci += donusAdim(aci - P._govdeAci, dt);
+    if (fireTarget && now - game.lastFire >= fireDelay) {
+      P._nisanBek = (P._nisanBek || 0) + dt;
+      const fark = Math.abs(Math.atan2(Math.sin(aci - P._govdeAci), Math.cos(aci - P._govdeAci)));
+      if (fark < KTR.atisAci || P._nisanBek >= KTR.atisBekle) { fireProjectile(fireTarget); game.lastFire = now; P._nisanBek = 0; }
+    } else P._nisanBek = 0;
   }
   // Silah yükseltme/indirme animasyonu: hedef varken yukarı çekilir, yoksa iner
   if (fireTarget) {
@@ -12193,7 +12233,13 @@ function render() {
   const portalaGirer = typeof aePortalOyuncu === "function" && aePortalOyuncu(ctx, game.player); // PRT1: avcı portala çekilir
   const _cosEfs = !game.player.dead && (COSTUMES[game.player.charKey] || [])[game.player.costumeIdx];
   if (_cosEfs && _cosEfs.efsane) efsaneAuraCiz(ctx, game.player.x, game.player.y, performance.now());
-  if ((game.evPerde || (game._aracIci && !(typeof aracOyuncuGorunur === "function" && aracOyuncuGorunur()))) && !game.player.dead) { /* EV: içeride arıyor; ARC1: tankın içinde. Oyuncu çizilmez */ }
+  const atlama = !game.evPerde && typeof aracGecisPoz === "function" ? aracGecisPoz() : null; // KTR2: araca binerken / inerken atlayış
+  if (atlama) {
+    ctx.save(); ctx.translate(atlama.x, atlama.y + yuk); ctx.scale(atlama.olcek, atlama.olcek);
+    oyuncuCiz(ctx, game.player.charKey, game.player.costumeIdx, 0, 0, 70, game.player.facing, 0, 0, 0, game.player.gun, !!game.player.bakisSol, game.player.aci3d, "ben", null);
+    ctx.restore();
+  }
+  else if ((game.evPerde || (game._aracIci && !(typeof aracOyuncuGorunur === "function" && aracOyuncuGorunur()))) && !game.player.dead) { /* EV: içeride arıyor; ARC1: tankın içinde. Oyuncu çizilmez */ }
   else if (typeof caliSiluetMi === "function" && caliSiluetMi(game.player)) caliSiluetCiz(ctx, game.player.x, game.player.y, (c) => oyuncuCiz(c, game.player.charKey, game.player.costumeIdx, game.player.x, game.player.y, 70, game.player.facing, game.player.walkTimer || 0, 0, 0, "", !!game.player.bakisSol, game.player.aci3d, "ben", null, false, true)); // CIM1: çimde silüet (normal çizim, silahsız)
   else if (game.player.gizli && !game.player.dead) gizliCiz(ctx); // çalıda yalnız gözler (cali.js)
   else if (!blink) {

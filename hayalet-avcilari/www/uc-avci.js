@@ -855,7 +855,8 @@ let _avciKontur = null;
 function avciKonturMalzeme() {
   // ters kabuk: yüzler içe bakar. YZD1: kabuk derinlikte geriye itilir; burun altı, ağız köşesi gibi çukurlarda tenin içinden çıkıp
   // yüze koyu çizgi atmaz, yalnız dış çizgide görünür.
-  if (!_avciKontur) _avciKontur = new THREE.MeshBasicMaterial({ color: new THREE.Color("#1b1030"), polygonOffset: true, polygonOffsetFactor: 12, polygonOffsetUnits: 120 });
+  // YZD2: 120 birim (~0,004 model birimi) yetmiyordu; göz kapağı, kaş, burun ve dikişlerde siyah lekeler kalıyordu. 60000 birim ≈ 2 model birimi.
+  if (!_avciKontur) _avciKontur = new THREE.MeshBasicMaterial({ color: new THREE.Color("#1b1030"), polygonOffset: true, polygonOffsetFactor: 12, polygonOffsetUnits: 60000 });
   return _avciKontur;
 }
 // Şablonu bir kez hazırlar: gerekli eklemler yoksa null; ağların malzeme adı ve rengi userData'ya alınır (rig başına yeniden boyanır).

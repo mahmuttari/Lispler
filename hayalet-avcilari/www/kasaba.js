@@ -18,6 +18,7 @@ const KASABA_YAPILAR = [
   ["[onclick='openLeaderboard()']", 5, "", ["parilti"]],
   ["#menu-album", 6, "", []],
   ["#menu-koy", 7, "", ["duman"]],
+  ["#menu-yaris", 25, "", ["parilti"]], // ARY1: 🏁 Yarış garajı (ChatGPT YR07)
   ["#menu-cnv", 8, "", []],
   ["#menu-fta", 9, "", ["flas"]],
   ["#menu-gorev", 10, "", []],

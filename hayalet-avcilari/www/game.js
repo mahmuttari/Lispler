@@ -9357,6 +9357,17 @@ function oyuncuCiz(...a) {
   if (q > 0) ctx.restore();
 }
 
+// KIS1 (22 Ara 2026, kullanıcı: "hayalet sayısı kişi başına %20-25 artsın"): tek kişilik sayı taban, her ek oyuncu +%25.
+// Sunucudaki karşılığı cekirdek/dunya.js kisiArtis.
+const KISI_ARTIS = 0.25;
+function odaKisiSayisi() {
+  if (!online || !online.mode) return 1;
+  const oda = online.cachedRoom && online.cachedRoom.players ? Object.keys(online.cachedRoom.players).length : 0;
+  const n = oda || 1 + Object.keys(online.remotePlayers || {}).length;
+  return Math.max(1, Math.min(6, n));
+}
+function kisiCarpani(n = odaKisiSayisi()) { return 1 + KISI_ARTIS * (n - 1); }
+
 function update(dt, now) {
   // MGR1: mağara (magara.js; MGR6'dan beri çevrimiçide de: kurucu karar verir, istemci mg durumunu izler). İçerideyken dış dünyanın bölüm akışı ve harita modülleri bekler.
   const _mg = typeof magaraGuncelle === "function" ? (magaraGuncelle(dt), magaraIcinde()) : false; // MGR6: çevrimiçide de
@@ -9528,8 +9539,11 @@ function update(dt, now) {
   // Hayalet spawn — boss yenildikten sonra yeni hayalet gelmesin (2 katı: hem cap hem hız)
   // Yolculuk haritasında Y2 denge ölçümüne göre daha seyrek doğum ve daha az aynı anda hayalet (bölge kotaları
   // zaten uzun bir bölüm demek); eski harita ve çevrimiçi eski harita değişmez: 0.8 - 0.06·bölüm, 12 + 4·bölüm (en çok 40)
-  const spawnInterval = yolculuk ? Math.max(0.3, 0.9 - game.level * 0.05) : Math.max(0.25, 0.8 - game.level * 0.06);
-  const maxGhosts = yolculuk ? Math.min(15, 7 + game.level) : Math.min(40, 12 + game.level * 4);
+  // KIS1: çevrimiçinde odadaki her ek oyuncu %25 daha çok hayalet getirir; aynı anda ekranda olan yolculukta 22'yi, klasikte 40'ı aşmaz
+  const kisiK = kisiCarpani();
+  const spawnInterval = (yolculuk ? Math.max(0.3, 0.9 - game.level * 0.05) : Math.max(0.25, 0.8 - game.level * 0.06)) / kisiK;
+  const maxTaban = yolculuk ? Math.min(15, 7 + game.level) : Math.min(40, 12 + game.level * 4);
+  const maxGhosts = kisiK > 1 ? Math.max(maxTaban, Math.min(yolculuk ? 22 : 40, Math.round(maxTaban * kisiK))) : maxTaban;
   if (yolculuk) {
     if (!gec1SpawnKilit() && typeof yolculukSpawnGuncelle === "function") yolculukSpawnGuncelle(dt, spawnInterval, maxGhosts);
   } else {

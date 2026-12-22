@@ -498,11 +498,33 @@ function yolculukKprSrvSure(z, sc, dt) {
   return S.sure >= (gorunen ? KPR_SRV_BEKLE : KPR_SRV_GORUNMEZ);
 }
 
+// KIS1: oyuncu ayrılınca bitmemiş bölgelerin kotası kalan kişiye göre iner (geri dönerse bölüm başındaki sayıya kadar çıkar); sonradan
+// giren oyuncu yeni kotayı bir sonraki bölümde getirir. Kota yalnız kurucuda işler.
+// Bekçi: sunucunun kotası bizimkinden küçük kalmışsa (kurucu devri, eski sürüm kurucu) doğum durur ve köprü hiç açılmazdı; tek kişilik
+// sayı doğmuş, sağ hayalet kalmamış ve KIS_BEKLE sn yeni hayalet gelmemişse bölge tamam sayılır.
+const KIS_BEKLE = 8;
+function yolculukKotaGuncelle(dt) {
+  if (typeof online === "undefined" || online.mode !== "host" || !game.bolgeKotaIlk) return;
+  const k = kisiCarpani();
+  for (let z = 1; z <= YOLCULUK_AYAR.zoneCount; z++) {
+    if (!game.bolgeTemiz[z] && game.bolgeKotaIlk[z]) game.bolgeKota[z] = Math.min(game.bolgeKotaIlk[z], Math.round(game.bolgeKotaBaz[z] * k));
+  }
+  const z = game.bolge, dogan = game.bolgeDogan[z] || 0;
+  const srv = window.AgSunucu && AgSunucu.hayaletKipi && AgSunucu.hayaletKipi();
+  if (!srv || z >= 7 || dogan < game.bolgeKotaBaz[z] || dogan >= game.bolgeKota[z]
+      || AgSunucu.bolgeCanli(z) > 0 || game.ghosts.some((g) => g.bolge === z)) { game._kotaDur = null; return; }
+  const d = game._kotaDur;
+  if (!d || d.z !== z || d.dogan !== dogan) { game._kotaDur = { z, dogan, t: 0 }; return; }
+  d.t += Math.max(0, dt || 0);
+  if (d.t >= KIS_BEKLE) { game.bolgeKotaIlk[z] = game.bolgeKota[z] = dogan; game._kotaDur = null; }
+}
+
 // Bölgeleri güncelle: kotası dolan ve hayaleti kalmayan bölge temizlenir, köprüsü açılır, sıradaki bölge etkin olur.
 // Arena (7): son köprü açıkken canlı oyuncuların hepsi ya da ilk girenden 10 sn sonra boss gelir.
 function yolculukBolgeGuncelle(dt) {
   if (!yolculukAcik() || !game || !game._yolculukDuzen || !game.bolgeTemiz) return;
   const A = YOLCULUK_AYAR;
+  yolculukKotaGuncelle(dt); // KIS1
   let ilk = 0; // KPR-SRV: etkin (ilk temizlenmemiş) bölge
   for (let z = 1; z <= A.zoneCount; z++) {
     if (game.bolgeTemiz[z]) continue;
@@ -903,10 +925,13 @@ function* yolculukHaritaKurAdim() {
   game._kopruAnim = {};
   game.bolge = 1; // etkin bölge: en soldaki temizlenmemiş bölge, hepsi bitince 7 (arena)
   game.bolgeKota = {};
+  game.bolgeKotaBaz = {}; game.bolgeKotaIlk = {}; game._kotaDur = null; // KIS1
+  const kisiK = typeof kisiCarpani === "function" ? kisiCarpani() : 1;
   game.bolgeDogan = {};
   game.bolgeTemiz = {};
   for (let i = 1; i <= A.zoneCount; i++) {
-    game.bolgeKota[i] = A.kota(bolum, i);
+    game.bolgeKotaBaz[i] = A.kota(bolum, i); // KIS1: tek kişilik sayı
+    game.bolgeKota[i] = game.bolgeKotaIlk[i] = Math.round(game.bolgeKotaBaz[i] * kisiK);
     game.bolgeDogan[i] = 0;
     game.bolgeTemiz[i] = false;
   }

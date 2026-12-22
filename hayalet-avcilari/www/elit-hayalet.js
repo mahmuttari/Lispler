@@ -151,7 +151,7 @@ function elitTotemKur(sahip) {
 // yolculuk.js: bölge doğumundan sonra çağırır (sayaç artırıldıktan sonra, doğan hayalet listenin sonundadır)
 function elitDogumKontrol(bolge, ghost) {
   if (!ghost || !elitIzinli() || !game.bolgeDogan || !game.bolgeKota) return false;
-  if (game.bolgeDogan[bolge] !== elitDogumNo(game.bolgeKota[bolge])) return false;
+  if (game.bolgeDogan[bolge] !== elitDogumNo((game.bolgeKotaIlk || game.bolgeKota)[bolge])) return false;
   elitKur(ghost, elitTurSec(game.level, elitUlke(), bolge), game.level, bolge);
   return true;
 }

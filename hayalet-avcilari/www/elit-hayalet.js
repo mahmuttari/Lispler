@@ -665,7 +665,7 @@ function elitBantKur() {
     document.head.appendChild(st);
   }
   let el = document.getElementById("elit-bant");
-  if (!el) { el = document.createElement("div"); el.id = "elit-bant"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  if (!el) { el = document.createElement("div"); el.id = "elit-bant"; el.setAttribute("role", "status"); (document.getElementById("bld-yigin") || document.body).appendChild(el); }
   return el;
 }
 try { elitBantKur(); } catch (e) { /* belge hazır değil: ilk bantta kurulur */ }

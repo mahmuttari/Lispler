@@ -1,6 +1,6 @@
 // Hayalet Avcıları: BUF1 — aktif güçler kenarda dairesel (MOBA tarzı) simge, köprü bildirimi dar şerit.
 // Güç: 40-48 px yuvarlak, sol kenarda (Arapçada sağ), üstünde yazı yok; ad ilk ~2 sn küçük hapta görünür; radyal geri sayım
-// (--ae-p) azalır; güç bitince simge kalkar. Köprü açıldı: ilerleme çubuğunun altında üst ortada şerit, ~2 sn, tıklamayı engellemez.
+// (--ae-p) azalır; güç bitince simge kalkar. Köprü açıldı: BLD1'den beri sağ üstteki bildirim yığınında şerit, ~2 sn, tıklamayı engellemez.
 // Çalıştırma: node hayalet-avcilari/test/buf1.test.mjs   (Playwright + Chromium; ağ ve Firebase gerekmez)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -72,6 +72,8 @@ async function calistir(dil, en, boy) {
     };
   });
 
+  await p.addStyleTag({ content: '.karakter-soz { display: none !important; }' }); // YSG1: karakter konuşurken ad hapı gizlenir; ölçüm konuşmasız
+  await p.evaluate(() => document.querySelectorAll('.karakter-soz').forEach((e) => { new MutationObserver(() => { if (e.classList.contains('acik')) e.classList.remove('acik'); }).observe(e, { attributes: true }); e.classList.remove('acik'); }));
   const t0 = Date.now();
   await p.evaluate(() => activatePower(game.player.charKey || 'kinkin'));
   await bekle(500 - (Date.now() - t0));
@@ -114,13 +116,13 @@ async function calistir(dil, en, boy) {
   await p.evaluate(() => { game.kopruAcik.fill(false); yolculukKopruAc(0); });
   await bekle(500);
   const k1 = await olc();
-  sina(`${etiket}: köprü şeridi üst ortada, çubuğun altında, hiçbir şeye binmez, tıklamayı engellemez`, () => {
+  sina(`${etiket}: köprü şeridi sağ üstte (Arapçada sol), göstergelerin altında, hiçbir şeye binmez, tıklamayı engellemez`, () => {
     assert.ok(k1.bnrOpak > 0.5, `şerit görünmüyor (${k1.bnrOpak})`);
     assert.match(k1.bnrMetin, /Köprü|Bridge|Brücke|الجسر/);
     assert.ok(k1.bnrResim || /🌉/.test(k1.bnrMetin), 'köprü simgesi yok');
     assert.equal(k1.bnrPE, 'none');
-    const cx = (k1.bnr.left + k1.bnr.right) / 2;
-    assert.ok(Math.abs(cx - k1.w / 2) < 2, `ortada değil ${cx}`);
+    const kenar = k1.rtl ? k1.bnr.left : k1.w - k1.bnr.right;
+    assert.ok(kenar >= 0 && kenar < 110, `kenarda değil ${kenar}`);
     assert.ok(k1.yol, 'ilerleme çubuğu yok');
     assert.ok(!kesisir(k1.bnr, k1.yol), 'ilerleme çubuğuna biniyor');
     assert.ok(k1.bnr.top >= k1.yol.bottom - 1, 'çubuğun altında değil');

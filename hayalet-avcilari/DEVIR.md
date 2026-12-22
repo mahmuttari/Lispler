@@ -1,5 +1,16 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 22 Aralık 2026 (yerel, MARFEN) — BLD1 + YSG1 + KUL2: bildirimler sağ üstte, yetenek süreleri, mitralyözde vurulmama (YAYINLANMADI, onay bekliyor)
+
+- Kullanıcı: tebrik ve hayalet fotoğrafı oyunun ortasını kapatmasın, sağ üstte belirsin; "Kullanılan yeteneğin süresi bir tarafta görünsün";
+  "mitralyoze binince vurulamasın. Mitralyozun enerjisi bitene kadar vurulamasın."
+- BLD1 (`www/bildirim.js`, style.css sonu): oyunda bütün kısa bildirimler `#bld-yigin` içinde sağ üstte (Arapçada sol üstte) dizilir. Yeni bildirim
+  eklerken `document.body` yerine `bildirimKap()` kullan. Oyun dışında yığın `display: contents`. Ülke kartı, bölüm geçişi ve havai fişek yerinde kaldı.
+- YSG1: güç sütununda birden çok süre (karakter gücü, görünmezlik, kasırga, dondurma, mitralyöz) halka + saniye. Yeni süreli yetenek: `YETENEK_SURELERI`.
+- KUL2 (`www/kule.js`): binikken hasar yok, enerji ateş edilmese de azalır, 9 sn sonra iner; `SOGUMA` 0,35 → 0,05 (in-bin ile sürekli korunma olmasın).
+- Sınama: `test/bld1.test.mjs` 44/44. Taban sürümde de düşenler (bu işle ilgisiz): hud2 ve arayuz (duraklat düğmesi 35 px), kasirga (kare süresi).
+- Bekleyen: genel yetenek geliştirmesi ve mitralyöz çeşitleri tasarımı kullanıcıya soruldu.
+
 ## 21 Aralık 2026 (yerel, MARFEN) — BUL3: bulmaca serisi zenginleştirme (YAYINDA: web 800459c0, 21 Ara 14:15; PR 53)
 
 - Kullanıcı: "Fable 5.2 ile bu bulmaca serisini zenginleştirelim. Görselleri yine ChatGPT hazırlasın. Kurguyu, organizasyonu Fable yapsın";

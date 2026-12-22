@@ -141,6 +141,7 @@ function nisanSimsek(h) {
 function nisanDondur(h) {
   const now = performance.now();
   const r = NISAN_AYAR.dondurR, r2 = r * r, sure = NISAN_AYAR.dondurSure, client = online.mode === "client";
+  game.player.dondurmaGosUntil = now + sure; // YSG1
   let n = 0;
   for (const g of game.ghosts) {
     if (g.hp <= 0 || g.cikis > 0) continue;

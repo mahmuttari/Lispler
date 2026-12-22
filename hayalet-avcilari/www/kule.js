@@ -5,7 +5,7 @@
    - KULE.SEVIYE. bölümden (Dünya Turu'nda aynı sıradaki ülkeden) başlayarak haritada sabit mitralyöz kulesi durur (25. bölümden 2 tane).
      Yeri haritanın ortasına göre belirlenimlidir (odadaki herkes aynı yerde görür).
    - Avcı kulenin üstüne çıkınca kuleye geçer: kule en yakın hayalete çok hızlı ateş eder (avcının kendi silahı da atmaya devam eder).
-     Ateş ettikçe ısınır; KULE.SURE sn ateşten sonra ısınır ve avcı iner, kule KULE.BEKLEME sn soğur. Avcı inince ısı yavaşça düşer.
+     Binikken ısınır (enerjisi azalır) ve avcı vurulamaz (KUL2); KULE.SURE sn sonra avcı iner, kule KULE.BEKLEME sn soğur. Avcı inince ısı yavaşça düşer.
    - Boss'a bir binişte en çok boss canının KULE.BOSS_ORAN kadarı (boss savaşı kısalmasın).
    - Hasar totem.js'in totemVur yoluyla: tek kişilik/kurucu doğrudan, istemci mevcut "hit" olayıyla (yeni ağ alanı yok).
    - Görseller ChatGPT paftası KU01'den (kule-taban, kule-namlu, kule-namlu-sicak, kule-mermi, kule-alev, kule-simge); yoksa kod yedeği.
@@ -20,7 +20,7 @@ const KULE = {
   ARALIK: 0.085,      // sn: iki atış arası
   MENZIL: 430,
   SURE: 9,            // sn: ısınmadan önce toplam ateş süresi
-  SOGUMA: 0.35,       // inikken ısının saniyede düşen oranı (SURE'ye göre)
+  SOGUMA: 0.05,       // inikken ısının saniyede düşen oranı (SURE'ye göre). KUL2: 0,35 idi; in-bin yaparak sürekli korunma olmasın
   BEKLEME: 22,        // sn: ısınınca soğuma
   HASAR: 0.6,         // avcı hasarının katı (en az 1)
   BOSS_ORAN: 0.08,
@@ -63,6 +63,14 @@ function kuleDurum() {
 function kuleBinik() {
   const S = _kul;
   return !!(S && S.oyuncu === game.player && S.kuleler.some((k) => k.binik));
+}
+
+// KUL2 (kullanıcı, 22 Ara 2026: "mitralyoze binince vurulamasın. Mitralyozun enerjisi bitene kadar vurulamasın."): enerji binikken
+// ateş edilmese de azalır (sınırsız korunma olmasın); bitince avcı iner ve koruma kalkar. Kalan enerji güç sütununda görünür (YSG1).
+function kuleEnerji() {
+  const S = _kul;
+  const k = S && S.oyuncu === game.player && !game.player.dead ? S.kuleler.find((x) => x.binik) : null;
+  return k ? { kalan: Math.max(0, 1 - k.isi) * KULE.SURE, sure: KULE.SURE } : null;
 }
 
 // AVS2: kendi binik kulenin sırası ve namlu açısı (avci-sus.js oyuncu kaydının "sb" alanıyla arkadaşlara yollar)
@@ -113,11 +121,20 @@ function kuleGuncelle(dt) {
     const d = P && !P.dead ? Math.hypot(P.x - k.x, P.y - k.y) : 1e9;
     if (!k.binik && !k.bekle && d < KULE.BINME) {
       k.binik = true; k.tt.bossOran = 0; k.sayac = 0;
-      if (typeof showToast === "function") showToast(t("🔫 Mitralyöze geçtin! Hayaletleri tara!"));
+      if (typeof showToast === "function") showToast(t("🔫 Mitralyöze geçtin! Enerjisi bitene kadar vurulamazsın!"));
       kuleSes("bin");
       if (typeof navigator !== "undefined") navigator.vibrate?.(30);
     } else if (k.binik && (d > KULE.INME || (P && P.dead))) k.binik = false;
     if (!k.binik) { k.isi = Math.max(0, k.isi - dt * KULE.SOGUMA); continue; }
+    // KUL2: enerji her durumda azalır; invuln çevrimiçi oyunda sunucuya ve kurucuya da gider (temas, mermi, lav, boss vuruşu)
+    k.isi += dt / KULE.SURE;
+    P.invuln = Math.max(P.invuln || 0, 0.3);
+    if (k.isi >= 1) {
+      k.isi = 1; k.binik = false; k.bekle = KULE.BEKLEME;
+      if (typeof showToast === "function") showToast(t("🔥 Mitralyöz ısındı! {sn} sn soğuyacak.", { sn: KULE.BEKLEME }));
+      kuleSes("isindi");
+      continue;
+    }
     // binik: en yakın hayalete dön ve ateş et
     const g = typeof totemEnYakin === "function" ? totemEnYakin(k.x, k.y - 14, KULE.MENZIL) : null;
     if (!g) continue;
@@ -126,17 +143,11 @@ function kuleGuncelle(dt) {
     while (fark > Math.PI) fark -= Math.PI * 2;
     while (fark < -Math.PI) fark += Math.PI * 2;
     k.aci += fark * Math.min(1, dt * 18);
-    k.isi += dt / KULE.SURE;
     k.sayac -= dt;
     while (k.sayac <= 0) {
       k.sayac += KULE.ARALIK;
       kuleAtes(k, g);
       if (!(g.hp > 0) || game.ghosts.indexOf(g) < 0) break;
-    }
-    if (k.isi >= 1) {
-      k.isi = 1; k.binik = false; k.bekle = KULE.BEKLEME;
-      if (typeof showToast === "function") showToast(t("🔥 Mitralyöz ısındı! {sn} sn soğuyacak.", { sn: KULE.BEKLEME }));
-      kuleSes("isindi");
     }
   }
   for (const m of S.mermiler) if (m.act) { m.t += dt; if (m.t >= m.dur) m.act = false; }

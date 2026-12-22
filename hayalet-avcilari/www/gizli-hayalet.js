@@ -507,12 +507,15 @@ const GZH_PANEL_CSS = "position:fixed;left:50%;top:18%;transform:translate(-50%,
 function gzhAfis(baslik, alt, sure) {
   const el = gzhKutu("gzh-afis", GZH_PANEL_CSS + "pointer-events:none;");
   el.innerHTML = "";
-  el.appendChild(gzhResim(96));
-  const b = document.createElement("div"); b.style.cssText = "font-size:20px;font-weight:800;margin:4px 0;"; b.textContent = baslik;
-  const a = document.createElement("div"); a.style.cssText = "font-size:14px;opacity:.9;"; a.textContent = alt;
+  const oyunda = bldOyunda(); // BLD1: oyunda sağ üstte küçük kart
+  bildirimKap().appendChild(el);
+  el.style.minWidth = oyunda ? "0" : "260px"; el.style.padding = oyunda ? "6px 10px" : "16px 20px";
+  el.appendChild(gzhResim(oyunda ? 44 : 96));
+  const b = document.createElement("div"); b.style.cssText = `font-size:${oyunda ? 13 : 20}px;font-weight:800;margin:${oyunda ? 2 : 4}px 0;`; b.textContent = baslik;
+  const a = document.createElement("div"); a.style.cssText = `font-size:${oyunda ? 11 : 14}px;opacity:.9;`; a.textContent = alt;
   el.appendChild(b); el.appendChild(a);
   el.style.display = "block";
-  el.animate && el.animate([{ transform: "translate(-50%,-14px) scale(.85)", opacity: 0 }, { transform: "translate(-50%,0) scale(1)", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,1.4,.4,1)" });
+  if (!oyunda) el.animate && el.animate([{ transform: "translate(-50%,-14px) scale(.85)", opacity: 0 }, { transform: "translate(-50%,0) scale(1)", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,1.4,.4,1)" });
   clearTimeout(gzh._afisZ);
   gzh._afisZ = setTimeout(() => { el.style.display = "none"; }, sure || 3000);
 }

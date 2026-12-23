@@ -2630,8 +2630,7 @@ I18N.es = {
   "Tatil arası!": "¡Pausa de vacaciones!", // ARY2
   "Atla": "Saltar", // ARY2
   "Nürnberg": "Núremberg", // ARY2
-  "Miami": "Miami", // ARY2
-  "Le Mans": "Le Mans", // ARY2
+  "Monako": "Mónaco", // ARY2
   "{sehir} yarış pistine uçuyoruz!": "¡Volamos a la pista de {sehir}!", // ARY2
   "{sehir} pistine hoş geldin!": "¡Bienvenido a la pista de {sehir}!", // ARY2
 };

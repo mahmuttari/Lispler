@@ -2630,8 +2630,7 @@ I18N.zh = {
   "Tatil arası!": "假期时间！", // ARY2
   "Atla": "跳过", // ARY2
   "Nürnberg": "纽伦堡", // ARY2
-  "Miami": "迈阿密", // ARY2
-  "Le Mans": "勒芒", // ARY2
+  "Monako": "摩纳哥", // ARY2
   "{sehir} yarış pistine uçuyoruz!": "我们正飞往{sehir}赛道！", // ARY2
   "{sehir} pistine hoş geldin!": "欢迎来到{sehir}赛道！", // ARY2
 };

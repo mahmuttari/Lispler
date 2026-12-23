@@ -7,8 +7,8 @@
 
 const YRS_PISTLER = [
   { ad: "orman", baslik: "Orman Pisti", simge: "🌲", zorluk: 0.84, toz: "176,140,90", sehir: "Nürnberg", ulke: "DE", konum: [49.45, 11.08] },
-  { ad: "kumsal", baslik: "Kumsal Pisti", simge: "🏖️", zorluk: 0.92, toz: "235,205,140", sehir: "Miami", ulke: "US", konum: [25.76, -80.19] },
-  { ad: "mezarlik", baslik: "Perili Mezarlık", simge: "🎃", zorluk: 1.0, toz: "150,140,170", sehir: "Le Mans", ulke: "FR", konum: [48.01, 0.20] },
+  { ad: "kumsal", baslik: "Kumsal Pisti", simge: "🏖️", zorluk: 0.92, toz: "235,205,140", sehir: "Monako", ulke: "", konum: [43.74, 7.42] },
+  { ad: "mezarlik", baslik: "Perili Mezarlık", simge: "🎃", zorluk: 1.0, toz: "150,140,170", sehir: "İstanbul", ulke: "TR", konum: [41.01, 28.98] },
 ];
 // ARY2 (kullanıcı, 22 Ara 2026: "Yarışa geçerken tatil arası deyip ... yarış pistlerinin olduğu konumlara uçsun"): her pist bir
 // yarış şehrine bağlıdır; Yarış!'a basınca uçak Dünya Turu haritasında oyuncunun bulunduğu ülkeden o şehre uçar (tur-ucus.js).

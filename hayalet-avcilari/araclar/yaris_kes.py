@@ -63,12 +63,14 @@ def kasaba_yapi(kod):  # YR07 → ana menü kasabasındaki Yarış yapısı (kas
     t.resize((288, 288), Image.LANCZOS).save(os.path.join(KOK, "www", "gorsel", "kasaba", "ks25.webp"), quality=88)
     print(kod, "→ kasaba/ks25")
 
+TATIL = {"YR08": [("tatil-hayalet", 320), ("kart-orman", 480), ("kart-miami", 480), ("kart-lemans", 480)],  # son ikisi YR09 ile değişti
+         "YR09": [("kart-kumsal", 480), ("kart-mezarlik", 480)]}
 def tatil_kes(kod):  # YR08 → bavullu hayalet ve üç şehir kartpostalı ("Tatil arası" uçuşu); hücre sınırını aşan parça bağlı bileşenle alınır
     from scipy import ndimage
     im = Image.open(os.path.join(HAM, kod + ".png")).convert("RGBA"); a = np.array(im)
     et, n = ndimage.label(a[:, :, 3] > 200); boy = ndimage.sum(np.ones_like(et), et, range(1, n + 1))
-    ilk = sorted(np.argsort(boy)[::-1][:4] + 1, key=lambda e: (lambda m: (m[0] > im.size[1] / 2, m[1]))(ndimage.center_of_mass(et == e)))
-    for e, (ad, en) in zip(ilk, [("tatil-hayalet", 320), ("kart-orman", 480), ("kart-kumsal", 480), ("kart-mezarlik", 480)]):
+    ilk = sorted(np.argsort(boy)[::-1][:len(TATIL[kod])] + 1, key=lambda e: (lambda m: (m[0] > im.size[1] * 0.6, m[1]))(ndimage.center_of_mass(et == e)))
+    for e, (ad, en) in zip(ilk, TATIL[kod]):
         maske = ndimage.binary_dilation(ndimage.binary_fill_holes(et == e), iterations=1)
         b = a.copy(); b[:, :, 3] = np.where(maske, b[:, :, 3], 0); h = Image.fromarray(b); h = h.crop(h.getbbox())
         h.thumbnail((en, en), Image.LANCZOS); h.save(os.path.join(CIK, ad + ".webp"), quality=84); print(kod, "→", ad, h.size)
@@ -79,7 +81,7 @@ jf = os.path.join(CIK, "pistler.json")
 if os.path.exists(jf): pistler = json.load(open(jf, encoding="utf-8"))
 for k in kodlar:
     if k == "YR07": kasaba_yapi(k)
-    elif k == "YR08": tatil_kes(k)
+    elif k in TATIL: tatil_kes(k)
     elif k in PAFTA: pafta_kes(k)
     elif k in PIST:
         ad, v = pist_kes(k); pistler[ad] = v; print(k, "→ pist-" + ad, len(v["yol"]), "nokta, yol genişliği %", v["genislik"])

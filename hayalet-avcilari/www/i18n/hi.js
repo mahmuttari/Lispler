@@ -2630,8 +2630,7 @@ I18N.hi = {
   "Tatil arası!": "छुट्टी का ब्रेक!", // ARY2
   "Atla": "छोड़ें", // ARY2
   "Nürnberg": "न्यूरेम्बर्ग", // ARY2
-  "Miami": "मियामी", // ARY2
-  "Le Mans": "ले मां", // ARY2
+  "Monako": "मोनाको", // ARY2
   "{sehir} yarış pistine uçuyoruz!": "हम {sehir} के रेस ट्रैक की ओर उड़ रहे हैं!", // ARY2
   "{sehir} pistine hoş geldin!": "{sehir} के ट्रैक पर स्वागत है!", // ARY2
 };

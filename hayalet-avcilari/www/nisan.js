@@ -140,14 +140,14 @@ function nisanSimsek(h) {
 // hayalet başına "stun" olayı (duration 5000; kurucu en çok 5 sn kabul eder), kurucu ve tek kişilik doğrudan donar.
 function nisanDondur(h) {
   const now = performance.now();
-  const r = NISAN_AYAR.dondurR, r2 = r * r, sure = NISAN_AYAR.dondurSure, client = online.mode === "client";
+  const r = NISAN_AYAR.dondurR, r2 = r * r, sure = NISAN_AYAR.dondurSure * yetenekCarpani(), client = online.mode === "client";
   game.player.dondurmaGosUntil = now + sure; // YSG1
   let n = 0;
   for (const g of game.ghosts) {
     if (g.hp <= 0 || g.cikis > 0) continue;
     const dx = g.x - h.x, dy = g.y - h.y;
     if (dx * dx + dy * dy >= r2) continue;
-    if (client) { if (typeof g._idx === "number") online.pendingEvents.push({ type: "stun", gi: g._idx, duration: sure, by: online.uid }); }
+    if (client) { if (typeof g._idx === "number") dondurYolla({ type: "stun", gi: g._idx, by: online.uid }, sure); }
     else { g.frozenUntil = Math.max(g.frozenUntil || 0, now + sure); if (typeof aeDonmaBasladi === "function") aeDonmaBasladi(g, g.frozenUntil); }
     n++;
   }

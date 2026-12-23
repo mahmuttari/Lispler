@@ -1,5 +1,11 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 23 Aralık 2026 (yerel, MARFEN): YSG2 Yetenek Süresi + KUL3 kule tipleri (TASLAK, yayınlanmadı)
+
+- YSG2: tek geliştirme, bütün avcılar ortak (`save.yetenekSv` 0-5; `YETENEK_GEL`, `yetenekCarpani`, `yetenekSuresi`, game.js). Seviye başına %10, bedeller 500/1500/4000/10000/25000. Karakter gücü, görünmezlik, kasırga, dondurma uzar; mitralyöz enerjisi ve totem süreleri uzamaz. Ağ kuralı dondurmayı 5 sn ile sınırlar: istemci ikinci olayla tamamlar (`dondurYolla`, `dondurBekleyenGonder`).
+- KUL3: `KULE_TIP` mitralyoz/top/sacma/buz (kule.js); `kuleTipi(bölüm, sıra)` belirlenimli. Çevrimiçinde Buz, sunucudaki hayaletleri kalkan totemi iletisiyle yavaşlatır (çevrede %30; tek kişilikte koni içinde %50). Sunucu ve kural değişikliği yok.
+- Görseller ChatGPT KU02, KU03; sesler ElevenLabs `araclar/ses_uret_kule.py` (3 dosya). Sınama `test/kul3`; kul1 ve avs2 Mitralyöz tipine sabitlendi.
+
 ## 22 Aralık 2026: KIS1, KTR1, KTR2 (web yayını 22 Ara 21:0x; kullanıcı: "Hayalet sayısını ve yeni kontrolleri yayınla, iki oda sunucusunu güncelle")
 
 - KIS1: çevrimiçinde her ek oyuncu +%25 hayalet (`KISI_ARTIS`, `cekirdek/dunya.js kisiArtis`). Bölge kotasını kurucu ölçekler; aynı anda en çok yolculukta 22, klasikte 40. Oyuncu ayrılınca kota iner, sonradan giren bir sonraki bölümde artırır. Doğum hızı ve tavan sunucudadır: Cloudflare Worker ve İstanbul sunucusu (`mt-paket/istanbul-guncelle.sh`) güncellenmezse toplam yine artar ama eskisi hızında gelir. Sınama `test/kis1`.

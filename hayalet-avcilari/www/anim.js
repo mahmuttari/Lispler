@@ -488,9 +488,9 @@ function hortumCiz(ctx, x, y, t, olcek, alfa, az) {
   ctx.restore();
 }
 
-function kasirgaCiz(ctx, px, py, now, bitis) {
+function kasirgaCiz(ctx, px, py, now, bitis, sure = KASIRGA_SURE_MS) { // YSG2: sure uzatılmış olabilir
   const az = animAzHareket();
-  const bas = bitis - KASIRGA_SURE_MS;
+  const bas = bitis - sure;
   const alfa = Math.max(0, Math.min(1, (now - bas) / 300, (bitis - now) / 500));
   if (alfa <= 0) return;
   const t = now / 1000;

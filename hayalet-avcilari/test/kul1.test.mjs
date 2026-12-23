@@ -35,7 +35,8 @@ try {
       if (game.running) endGame(false);
       online.mode = null; startGame(); game.paused = true; game.spawnTimer = 1e9; game.bossSpawnTimer = 1e9;
       game.level = lv; game.ghosts = [];
-      return kuleDurum();
+      const S = kuleDurum(); for (const k of S.kuleler) k.tip = 'mitralyoz'; // KUL3: bu sınama Mitralyöz tipini ölçer (öbür tipler kul3)
+      return S;
     };
     window.__adim = (sn, dt = 1 / 60) => { game.paused = false; for (let t = 0; t < sn; t += dt) kuleGuncelle(dt); game.paused = true; };
   });

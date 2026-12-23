@@ -340,9 +340,9 @@ function totemKalkanIcinde(x, y) {
 // SRV14: kendi kalkan totemi (sunucuya bildirilir); yoksa null
 function totemKalkanBilgi() { // SRV14
   const S = _tot; // SRV14
-  if (!S || !game || !game.player || S.oyuncu !== game.player) return null; // SRV14
-  const k = S.t.kalkan; // SRV14
-  if (!k) return null; // SRV14
+  if (!game || !game.player) return null; // SRV14
+  const k = S && S.oyuncu === game.player ? S.t.kalkan : null; // SRV14
+  if (!k) return typeof kuleBuzBilgi === "function" ? kuleBuzBilgi() : null; // KUL3: Buz kulesi aynı iletiyle yavaşlatır; kalkan totemi önceliklidir
   const kalan = Math.max(0, k.sure - k.t); // SRV14
   return { x: k.x, y: k.y, aura: k.aura || DENGE.totem.kalkan.aura, kalan: kalan }; // SRV14
 } // SRV14

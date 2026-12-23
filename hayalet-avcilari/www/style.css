@@ -2738,7 +2738,7 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 }
 #screen-menu .hunter-spot { z-index: 1; opacity: 0.85; }
 #screen-menu .hunter-isik-on {
-  z-index: 4; opacity: 0.3; mix-blend-mode: screen;
+  z-index: 4; opacity: 0.1; mix-blend-mode: screen; /* YZD2: 0.3 avcının renklerini soldurup yüzünü siliyordu */
   /* lamba gövdesi ve kaidenin alt gövdesi ikinci kez boyanmaz: yalnız koninin orta kısmı */
   -webkit-mask-image: linear-gradient(to bottom, transparent 16%, #000 40%, #000 78%, transparent 88%);
   mask-image: linear-gradient(to bottom, transparent 16%, #000 40%, #000 78%, transparent 88%);

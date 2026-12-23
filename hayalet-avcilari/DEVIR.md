@@ -14,6 +14,12 @@
   `game.js _onizlemeBakis`, açılar `GIRIS_KAMERA`/`GIRIS_ACI_ORTA`). Küçük simgeler, hikâye ve oyun içi açı değişmedi.
 - Kürsüde avcının önündeki ışık 0,3 → 0,1 (`.hunter-isik-on`): renkleri ve yüzü solduruyordu.
 
+## 22 Aralık 2026: EFR2, efor sesleri konuşma sesiyle (YAYINLANMADI, dinletme bekliyor)
+
+- Kullanıcı: efor sesleri konuşan dublajla aynı sesten yeniden üretilsin. Eski `efor*-1.m4a` ses efektiydi (çocuk sesi tarifi); yenileri avcının NARA sesiyle `eleven_v3` ("[grunts] ...", "[shouting with effort] ..."), avcı başına 2 × 3 aday, ~740 kredi.
+- Beti ve Fanatik'in ses kimliği hesapta yok (10/10 yer dolu): `/v1/text-to-voice/design` + kendi nara kayıtları `reference_audio_base64` (yer harcamaz, kaydedilmez). Hiçbir ses silinmedi.
+- Seçim ölçüyle (süre, F0 ve tını yakınlığı, tek nida); kulakla denetim kullanıcıda. Betik `araclar/ses_uret_efor.py`.
+
 ## 22 Aralık 2026: KIS1, KTR1, KTR2 (web yayını 22 Ara 21:0x; kullanıcı: "Hayalet sayısını ve yeni kontrolleri yayınla, iki oda sunucusunu güncelle")
 
 - KIS1: çevrimiçinde her ek oyuncu +%25 hayalet (`KISI_ARTIS`, `cekirdek/dunya.js kisiArtis`). Bölge kotasını kurucu ölçekler; aynı anda en çok yolculukta 22, klasikte 40. Oyuncu ayrılınca kota iner, sonradan giren bir sonraki bölümde artırır. Doğum hızı ve tavan sunucudadır: Cloudflare Worker ve İstanbul sunucusu (`mt-paket/istanbul-guncelle.sh`) güncellenmezse toplam yine artar ama eskisi hızında gelir. Sınama `test/kis1`.
@@ -74,23 +80,6 @@ Kullanıcı: "Oyunu baştan sona gözden geçir. Hataları bul ve düzelt." Büt
 - KUL2 (`www/kule.js`): binikken hasar yok, enerji ateş edilmese de azalır, 9 sn sonra iner; `SOGUMA` 0,35 → 0,05 (in-bin ile sürekli korunma olmasın).
 - Sınama: `test/bld1.test.mjs` 44/44. Taban sürümde de düşenler (bu işle ilgisiz): hud2 ve arayuz (duraklat düğmesi 35 px), kasirga (kare süresi).
 - Bekleyen: genel yetenek geliştirmesi ve mitralyöz çeşitleri tasarımı kullanıcıya soruldu.
-
-## 21 Aralık 2026 (yerel, MARFEN) — BUL3: bulmaca serisi zenginleştirme (YAYINDA: web 800459c0, 21 Ara 14:15; PR 53)
-
-- Kullanıcı: "Fable 5.2 ile bu bulmaca serisini zenginleştirelim. Görselleri yine ChatGPT hazırlasın. Kurguyu, organizasyonu Fable yapsın";
-  "Hareketlere de ses efekti, çeşitli animasyonlar eklenebilir. Ses efektlerini de yine Eleven Labs ile yapalım"; kurgu önerisine "Yapılsın".
-- Çalışma kopyası `C:\dev\hayalet-bulmaca`. Kod `www/bulmaca.js` (çekirdek, `bulSes`, kutlama) + `www/bulmaca-seri.js` (Hayalet Dosyaları, yeni türler).
-- Kurgu "Hayalet Dosyaları": 20 boss × 5 adım (`bulDosyaPlan`: bir dosyada beş ayrı tür, kolay-kolay-orta-orta-zor). Türü verilmeden eklenen
-  bulmaca "ipucu zarfı"dır, sıradaki adıma bağlanır (`b.d`, `b.a`). Yıldız: hatasız 3, en çok 2 hata 2, yoksa 1 (`k.dy[d][a]`). Dosya bitince
-  rozet + 1000 para + 25 elmas (`k.dodul[d]=1`), 15 yıldızda +25 elmas (`=2`). Çözülen adım Dosyalar sayfasından yeniden oynanır (para yok).
-  Günün zarfı: sayfa günde ilk açılışta (`k.gunZarf`). Gün serisi: günün ilk çözümünde seri kadar elmas, en çok 7 (`k.seri`, `k.seriGun`).
-- Yeni türler: hafıza (boss çiftleri, serbest yanlış hakkı bitince her yanlış çift hata), sıralama (hikâye kareleri, "Kontrol et"),
-  fark bul (hikâye resmine ChatGPT nesneleri yerleştirilir; fark: nesne tek tarafta / ters / küçük; boş yere dokunmak hata).
-- Sesler ElevenLabs: `araclar/ses_uret_bul.py` → `www/sfx/oyun/bul*-N.m4a` (62 dosya, ~350 kredi); sürümler sırayla dolaşılır.
-- Görseller ChatGPT (Codex): `gorsel/CHATGPT-ISTEMI-BULMACA.md` BL01–BL03 → `gorsel/hambulmaca`, kesim `araclar/bul_kes.py` →
-  `www/gorsel/bul-kart-arka|kart-on|yildiz|yildiz-bos|dosya|zarf|rozet (6 kare şerit)|nesne-0..11`.
-- Sınama: `test/bul1.test.mjs` 9/9, `test/bul3.test.mjs` 12/12. `test/dil.test.mjs` yalnız BUL3 dışı "📸 Fotoğraflar" çevirisinde düşüyor (FTA1'den).
-- Kullanıcı "Yayınlansın" dedi; gerileme sınamaları (srv6, srv14b, kpr-srv, cevrimici-akicilik, oda1, ayr1) 6/6 geçti, canlıda duman sınaması temiz. Play yok.
 
 ## 21 Aralık 2026 (yerel, MARFEN) — GZD1: baştan sona gözden geçirme (YAYINDA: web e522fbf8, Cloudflare Worker aa923ce8)
 

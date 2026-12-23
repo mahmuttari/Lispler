@@ -2829,6 +2829,8 @@ function avciZirhCizimAnahtari(charKey, kimlik) {
   }
   return goster ? (avciZirhGorunumAnahtari(charKey) || "") : "";
 }
+// YZD2: canlı önizleme (kürsü, karakter kartı, ayrıntı) göz hizasından çizilirken { derece, aci }; yalnız çizim süresince dolu
+let _onizlemeBakis = null;
 let _onizlemeGolgesiz = false; // gorsel.js canliOnizlemeCiz yalnız çizim süresince açar (ayakAlt verilen önizleme)
 const _onizlemeKimlikleri = new WeakMap();
 let _onizlemeKimlikSayac = 0;
@@ -2887,7 +2889,7 @@ function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPh
   if (window.UcAvci && window.UcAvci.hazir) {
     const kimlik = kimlik3d || (aci3d !== null ? "ben" : _onizlemeKimlik(ctx));
     if (ucCizOlc(ctx, {
-      charKey, costumeIdx, x: 0, y: 0, size, aci: aci3d,
+      charKey, costumeIdx, x: 0, y: 0, size, aci: _onizlemeBakis ? _onizlemeBakis.aci : aci3d, kameraDerece: _onizlemeBakis ? _onizlemeBakis.derece : undefined,
       yuruyor: isWalking, kosuyor: false, walkPhase, shootRecoil,
       aimRaise, nisan: aimRaise > 0.4, gunKey, kimlik, ozel: ozel3d || undefined, sadeceOnbellek,
       zirh: avciZirhCizimAnahtari(charKey, kimlik), // AZR2: giyili avcı zırhı
@@ -6698,7 +6700,7 @@ function refreshMenu() {
   const charKey = save.selectedChar;
   const c = CHARACTERS[charKey];
   const costumeIdx = save.selectedCostume[charKey];
-  canliOnizleme(document.getElementById("character-preview"), charKey, costumeIdx, { ayakAlt: MENU_AYAK_ALT, boyOran: MENU_BOY_ORAN, atis: false, poz: true, dolDenet: true }); // GOR3B: kürsü boş kalmasın; PZM1: kürsüde kendi duruş pozu (kullanıcı: "Burada da", donuk durmasın)
+  canliOnizleme(document.getElementById("character-preview"), charKey, costumeIdx, { ayakAlt: MENU_AYAK_ALT, boyOran: MENU_BOY_ORAN, atis: false, poz: true, dolDenet: true, gozHizasi: true }); // GOR3B: kürsü boş kalmasın; PZM1: kürsüde kendi duruş pozu (kullanıcı: "Burada da", donuk durmasın)
 
   document.getElementById("character-name").textContent = c.name;
   const stats = computeStats(charKey);
@@ -7075,7 +7077,7 @@ function refreshCharacters() {
     if (selected) akiPariltiEkle(card); // R49: seçili kartta pırıltı
     list.appendChild(card);
     // Canlı 3D: atışsız, en çok 10 kare/sn; ekran dışındaki kart çizilmez
-    canliOnizleme(img.firstChild, key, save.selectedCostume[key] || 0, { atis: false, yalniz3d: true, aralikMs: 100, olcek: 1.2, ayak: 0.56, poz: true }); // POZ1
+    canliOnizleme(img.firstChild, key, save.selectedCostume[key] || 0, { atis: false, yalniz3d: true, aralikMs: 100, olcek: 1.2, ayak: 0.56, poz: true, gozHizasi: true }); // POZ1
   });
   akiListeGiris(list, ".char-card");
 
@@ -7215,7 +7217,7 @@ function karakterDetayCiz() {
       `<button type="button" class="btn btn-big char-eylem"></button>` +
     `</div>`;
 
-  canliOnizleme(panel.querySelector(".char-detay-onizleme"), key, charDetayKostum, { silah: true, poz: true }); // DTP1: kartlar gibi pozlu (kullanıcı: "Evet, pozlu olsun"); envanter silahı takılıysa silahlı eski görünüm
+  canliOnizleme(panel.querySelector(".char-detay-onizleme"), key, charDetayKostum, { silah: true, poz: true, gozHizasi: true }); // DTP1: kartlar gibi pozlu (kullanıcı: "Evet, pozlu olsun"); envanter silahı takılıysa silahlı eski görünüm
 
   // Kostüm çipleri: sahip olunanlar önizlenir/seçilir, olmayanlar yalnız önizlenir
   const chipKap = panel.querySelector(".char-kostumlar");

@@ -6,6 +6,14 @@
 - KUL3: `KULE_TIP` mitralyoz/top/sacma/buz (kule.js); `kuleTipi(bölüm, sıra)` belirlenimli. Çevrimiçinde Buz, sunucudaki hayaletleri kalkan totemi iletisiyle yavaşlatır (çevrede %30; tek kişilikte koni içinde %50). Sunucu ve kural değişikliği yok.
 - Görseller ChatGPT KU02, KU03; sesler ElevenLabs `araclar/ses_uret_kule.py` (3 dosya). Sınama `test/kul3`; kul1 ve avs2 Mitralyöz tipine sabitlendi.
 
+## 22 Aralık 2026 (yerel, MARFEN) — YZD2: avcı yüzleri (web yayını 23 Ara; kullanıcı: "Yeni avcı görünümünü sınama temizse oyundar.net'e yayınla"; Play yok)
+
+- Kullanıcı: "Opus 5.6 ile giriş ekranındaki karakter görünümü, karakterlerin yüzlerindeki detayları düzeltelim." Yeni görsel ya da model üretilmedi.
+- Siyah lekeler dış çizgi kabuğunun (`kontur`) yüzün içinden sızmasıydı: `uc-avci.js avciKonturMalzeme` `polygonOffsetUnits` 120 → 60000.
+- Ana menü kürsüsü, Karakterler kartları ve ayrıntı paneli açılış ekranı gibi göz hizasından, izleyiciye dönük çizilir (`canliOnizleme` `gozHizasi`,
+  `game.js _onizlemeBakis`, açılar `GIRIS_KAMERA`/`GIRIS_ACI_ORTA`). Küçük simgeler, hikâye ve oyun içi açı değişmedi.
+- Kürsüde avcının önündeki ışık 0,3 → 0,1 (`.hunter-isik-on`): renkleri ve yüzü solduruyordu.
+
 ## 22 Aralık 2026: KIS1, KTR1, KTR2 (web yayını 22 Ara 21:0x; kullanıcı: "Hayalet sayısını ve yeni kontrolleri yayınla, iki oda sunucusunu güncelle")
 
 - KIS1: çevrimiçinde her ek oyuncu +%25 hayalet (`KISI_ARTIS`, `cekirdek/dunya.js kisiArtis`). Bölge kotasını kurucu ölçekler; aynı anda en çok yolculukta 22, klasikte 40. Oyuncu ayrılınca kota iner, sonradan giren bir sonraki bölümde artırır. Doğum hızı ve tavan sunucudadır: Cloudflare Worker ve İstanbul sunucusu (`mt-paket/istanbul-guncelle.sh`) güncellenmezse toplam yine artar ama eskisi hızında gelir. Sınama `test/kis1`.

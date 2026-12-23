@@ -1,0 +1,4 @@
+Bu oyunda kullanılan açık kaynaklı parçalar:
+- three.js (MIT) https://github.com/mrdoob/three.js
+- Rapier (Apache-2.0) https://github.com/dimforge/rapier
+- Baloo 2 yazı tipi (SIL Open Font License 1.1) https://github.com/EkType/Baloo2

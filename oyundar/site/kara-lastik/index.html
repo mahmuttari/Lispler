@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kara Lastik</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="icon" href="./ikon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./site.webmanifest">
+<link rel="canonical" href="https://oyundar.net/kara-lastik/">
+<meta name="theme-color" content="#1d3a1a">
+<meta name="description" content="Karadeniz yokuşlarında motorsuz tahta arabanla üç rakibe karşı yarış. Çay topla, ayağınla fren yap, üç canını koru. Telefonda ve bilgisayarda ücretsiz oynanır.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Kara Lastik">
+<meta property="og:description" content="Karadeniz yokuşlarında motorsuz tahta arabanla üç rakibe karşı yarış. Çay topla, ayağınla fren yap, üç canını koru. Telefonda ve bilgisayarda ücretsiz oynanır.">
+<meta property="og:url" content="https://oyundar.net/kara-lastik/">
+<meta property="og:image" content="https://oyundar.net/kara-lastik/paylasim.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kara Lastik oyunundan tahta araba yarışı">
+<meta name="twitter:card" content="summary_large_image">
+  <script type="module" crossorigin src="./assets/index-CWP6sstZ.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-BMmLc8Ig.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-ZNA7soiD.css">
+</head>
+<body data-s="load">
+<noscript>Bu oyun için tarayıcında JavaScript açık olmalı.</noscript>
+<canvas id="c" aria-label="Oyun ekranı"></canvas>
+
+<section id="load"><div class="logo"><b>KARA</b><b>LASTİK</b></div><div class="barw"><i id="lbar"></i></div><p id="lmsg">Yokuş hazırlanıyor</p></section>
+
+<section id="menu" class="ui">
+  <div class="logo"><b>KARA</b><b>LASTİK</b></div>
+  <div class="panel">
+    <div class="tabs" role="tablist"><button data-tab="pist" class="on">Pist</button><button data-tab="araba">Araba</button><button data-tab="ayar">Ayar</button></div>
+    <div class="tab on" id="t-pist"></div>
+    <div class="tab" id="t-araba"></div>
+    <div class="tab" id="t-ayar"></div>
+    <button class="go" id="go">YARIŞ</button>
+  </div>
+  <button class="arr l" id="prev" aria-label="Önceki araba"></button><button class="arr r" id="next" aria-label="Sonraki araba"></button>
+</section>
+
+<section id="hud" class="ui" aria-live="off">
+  <div class="top"><div class="fin"><span>Bitişe</span><b id="left">0 m</b></div><div class="prog"><i id="pbar"></i><span id="dots"></span></div></div>
+  <div class="tl"><div id="hearts" role="img"></div><div class="pos"><b id="pos">4</b><span>/4</span></div></div>
+  <div class="tr"><button id="pause" aria-label="Duraklat"></button><div class="time" id="time">0:00,0</div></div>
+  <div class="spd"><b id="kmh">0</b><span>km/sa</span></div>
+  <div id="big"></div><div id="msg"></div>
+  <div class="pad"><div id="wheel" role="slider" aria-label="Direksiyon" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><svg viewBox="-100 -100 200 200"><g id="rot"><circle r="82" fill="none" stroke="#3b220f" stroke-width="27"/><circle r="82" fill="none" stroke="#b8773a" stroke-width="20"/><circle r="85" fill="none" stroke="#d99a58" stroke-width="5"/><g stroke="#3b220f" stroke-width="21"><path d="M-74 0H74M0 0V74"/></g><g stroke="#a5672f" stroke-width="14"><path d="M-74 0H74M0 0V74"/></g><circle r="23" fill="#1b1b1d" stroke="#3b220f" stroke-width="5"/><circle r="9" fill="#d9c08a"/><g stroke="#ead9ac" stroke-width="5"><path d="M-13-95l3 26M-4-96v26M5-96l-1 26M14-95l-4 26"/></g></g></svg></div>
+    <div class="btns"><button id="bBoost" aria-label="Çay gücü, it"><svg viewBox="0 0 48 48"><path d="M15 8h18c1 7-4 10-4 15s5 8 3 16H16c-2-8 3-11 3-16S14 15 15 8z" fill="#fff" opacity=".35"/><path d="M16.500 15h15c-.8 3-2.900 5-2.900 8 0 5 4.600 8 3 14.500H16.400C14.800 31 19.400 28 19.400 23c0-3-2.100-5-2.900-8z" fill="#d23a10"/><path d="M10 41h28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><span>İT</span><em id="teaN">0</em></button><button id="bBrake" aria-label="Ayak freni"><svg viewBox="0 0 48 48"><path d="M8 12h14l2 12c4 3 14 3 17 8 1 3 0 6-2 6H9c-2-8-2-18-1-26z" fill="#17171a" stroke="#fff" stroke-width="2.500"/><path d="M9 34h31" stroke="#777" stroke-width="3"/></svg><span>FREN</span></button></div></div>
+</section>
+
+<section id="pausebox" class="ui modal"><div class="card"><h2>Durakladı</h2><button class="go" id="resume">Devam</button><button class="alt" id="retry1">Baştan başla</button><button class="alt" id="home1">Ana menü</button></div></section>
+<section id="result" class="ui modal"><div class="card"><h2 id="rT"></h2><p id="rS"></p><ol id="rL"></ol><dl id="rD"></dl><div class="row"><button class="go" id="again">Tekrar</button><button class="alt" id="nextT">Sıradaki pist</button><button class="alt" id="home2">Ana menü</button></div></div></section>
+</body>
+</html>

@@ -51,17 +51,17 @@ try {
   const MAGARA_W = await p.evaluate(() => MAGARA_TEST.MAGARA.C * MAGARA_TEST.MAGARA.NX);
   // 1) Hangi bölümler
   const bs = await p.evaluate(() => [1, 2, 3, 4, 5, 6, 9, 12, 13].filter((n) => MAGARA_TEST.bolumSayisi(n)));
-  ok('mağara bölümleri 3, 6, 9, 12', JSON.stringify(bs) === '[3,6,9,12]', JSON.stringify(bs));
+  ok('mağara bölümleri iki bölümde bir: 2, 4, 6, 12 (MGR7)', JSON.stringify(bs) === '[2,4,6,12]', JSON.stringify(bs));
 
   // 2) Ağız kurulur, yeri belirlenimli; mağarasız bölümde yok
   const agiz = await p.evaluate(() => {
-    __bas(2); __adim(0.05); const yok = MAGARA_TEST.durum().agiz;
-    __bas(3); __adim(0.05); const a = MAGARA_TEST.durum().agiz;
-    __bas(3); __adim(0.05); const b = MAGARA_TEST.durum().agiz;
+    __bas(3); __adim(0.05); const yok = MAGARA_TEST.durum().agiz;
+    __bas(4); __adim(0.05); const a = MAGARA_TEST.durum().agiz;
+    __bas(4); __adim(0.05); const b = MAGARA_TEST.durum().agiz;
     return { yok, a: a && [Math.round(a.x), Math.round(a.y), a.tur], b: b && [Math.round(b.x), Math.round(b.y)] };
   });
   ok('2. bölümde mağara yok', agiz.yok === null, JSON.stringify(agiz));
-  ok('3. bölümde mağara ağzı var', !!agiz.a, JSON.stringify(agiz));
+  ok('4. bölümde mağara ağzı var', !!agiz.a, JSON.stringify(agiz));
   ok('ağız yeri her seferinde aynı', agiz.a && agiz.b && agiz.a[0] === agiz.b[0] && agiz.a[1] === agiz.b[1], JSON.stringify(agiz));
 
   if (SS) {
@@ -271,12 +271,37 @@ try {
 
   // 9) Çevrimiçinde hiçbir şey yok
   const cev = await p.evaluate(() => {
-    __bas(3); online.mode = 'host'; const once = MAGARA_TEST.durum();
+    __bas(4); online.mode = 'host'; const once = MAGARA_TEST.durum();
     magaraGuncelle(0.1); const sonra = MAGARA_TEST.durum();
     online.mode = null;
     return { ayni: once === sonra, kapali: once === null || !once.agiz || once === sonra };
   });
   ok('çevrimiçinde mağara kurulmaz/güncellenmez', cev.ayni, JSON.stringify(cev));
+  // 10) MGR7: duyuru, kenar işareti, çubuk simgesi
+  const m7 = await p.evaluate(() => {
+    const yaz = []; const eski = window.showToast; window.showToast = (m) => { yaz.push(String(m)); };
+    __bas(4); __adim(0.5); const erken = yaz.some((m) => /gizli bir mağara/.test(m));
+    __adim(2.5); const duyuru = yaz.filter((m) => /gizli bir mağara/.test(m)).length;
+    __adim(3); const birKez = yaz.filter((m) => /gizli bir mağara/.test(m)).length;
+    __bas(3); yaz.length = 0; __adim(3); const yok = yaz.some((m) => /gizli bir mağara/.test(m));
+    window.showToast = eski;
+    __bas(4); __adim(0.1);
+    const S = MAGARA_TEST.durum(), cv = document.querySelector('canvas'), ctx = cv.getContext('2d');
+    const ciz = () => { MAGARA_TEST.kenarSifirla(); game.paused = false; magaraKenarCiz(ctx); game.paused = true; return MAGARA_TEST.kenar(); };
+    const uzak = ciz();
+    __git(S.agiz.nokta.x, S.agiz.nokta.y + 120); __adim(0.3); const yakin = ciz();
+    const cubuk = document.getElementById('yc-cubuk') || document.createElement('div');
+    const pct = (x) => x / game.worldW * 100;
+    magaraCubukGuncelle(cubuk, pct); const el = cubuk.querySelector('.yc-magara');
+    const cub = el ? { sol: parseFloat(el.style.left), resim: !!el.dataset.k } : null;
+    const gercek = !!document.querySelector('#yc-cubuk .yc-magara');
+    S.temiz = true; magaraCubukGuncelle(cubuk, pct); const kalkti = !cubuk.querySelector('.yc-magara'); const bitince = ciz();
+    return { erken, duyuru, birKez, yok, uzak, yakin, W: game.W, cub, ax: pct(S.agiz.x), gercek, kalkti, bitince };
+  });
+  ok('MGR7: mağaralı bölümde birkaç sn sonra bir kez "gizli bir mağara var" yazısı; mağarasız bölümde yok', !m7.erken && m7.duyuru === 1 && m7.birKez === 1 && !m7.yok, JSON.stringify(m7));
+  ok('MGR7: ağız ekran dışındayken sağ kenarda işaret, ağız görününce yok', m7.uzak && m7.uzak.x > m7.W / 2 && Math.abs(m7.uzak.aci) < 1.2 && !m7.yakin, JSON.stringify([m7.uzak, m7.yakin]));
+  ok('MGR7: çubukta ağzın yerinde mağara simgesi (ağız resmiyle), oyunun çubuğunda da', m7.cub && Math.abs(m7.cub.sol - m7.ax) < 1 && m7.cub.resim && m7.gercek, JSON.stringify(m7.cub) + ' gercek=' + m7.gercek);
+  ok('MGR7: mağara bitince simge ve kenar işareti kalkar', m7.kalkti && !m7.bitince, JSON.stringify([m7.kalkti, m7.bitince]));
   const kod = fs.readFileSync(path.join(WWW, 'magara.js'), 'utf8');
   ok('kod Math.random kullanmaz', !/Math\.random/.test(kod));
 } finally {

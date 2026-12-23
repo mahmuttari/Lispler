@@ -90,12 +90,12 @@ try {
     }
   }
 
-  await K.evaluate(() => __bas(3)); await I.evaluate(() => __bas(3));
+  await K.evaluate(() => __bas(4)); await I.evaluate(() => __bas(4));
   await tur(0.05);
   const bas = { k: await kOzet(), i: await iOzet() };
-  ok('3. bölümde iki tarafta da ağız var, istemcinin ağzı kurucununkiyle aynı yerde', !!bas.k.agiz && JSON.stringify(bas.k.agiz) === JSON.stringify(bas.i.agiz), JSON.stringify([bas.k.agiz, bas.i.agiz]));
+  ok('4. bölümde iki tarafta da ağız var, istemcinin ağzı kurucununkiyle aynı yerde', !!bas.k.agiz && JSON.stringify(bas.k.agiz) === JSON.stringify(bas.i.agiz), JSON.stringify([bas.k.agiz, bas.i.agiz]));
   const paket = await K.evaluate(() => window.__son && window.__son.mg);
-  ok('kurucunun durum yazımında mg paketi var (dışarıda d=0)', paket && paket.d === 0 && paket.l === 3, JSON.stringify(paket));
+  ok('kurucunun durum yazımında mg paketi var (dışarıda d=0)', paket && paket.d === 0 && paket.l === 4, JSON.stringify(paket));
 
   // 1) Eski sürümlü arkadaş: istemci ağızda dursa da girilmez
   const a = bas.k.agiz;
@@ -167,11 +167,11 @@ try {
   ok('çıkışta ağzın önüne konan avcılar uzaklaşmadan yeniden girilmez', c6.k.agiz && !c6.k.ic, '');
 
   // 8) Kural mg'yi bilmiyorsa (yazım reddi) çevrimiçi mağara kapanır, durum alanı mg'siz yazılır
-  const red = await K.evaluate(async () => { __bas(3); window.__red = true; __adim(0.05); await durumuGonder(); window.__red = false; return { yok: online._mgYok, mg: !!(window.__son && window.__son.mg), kapali: magaraKapali() }; });
+  const red = await K.evaluate(async () => { __bas(4); window.__red = true; __adim(0.05); await durumuGonder(); window.__red = false; return { yok: online._mgYok, mg: !!(window.__son && window.__son.mg), kapali: magaraKapali() }; });
   ok('kural mg alanını reddederse mg\'siz yazılır, çevrimiçi mağara kapanır', red.yok === true && red.mg === false && red.kapali === true, JSON.stringify(red));
 
   // 9) Çevrimdışı oyun değişmedi: oda yokken tek avcıyla girilir
-  const tek = await K.evaluate(() => { __bas(3); online.mode = null; online.remotePlayers = {}; const n = MAGARA_TEST.durum() ? null : null; __adim(0.05); const a = MAGARA_TEST.durum().agiz.nokta; __git(a.x, a.y); __adim(1.8); return !!MAGARA_TEST.durum().ic; });
+  const tek = await K.evaluate(() => { __bas(4); online.mode = null; online.remotePlayers = {}; const n = MAGARA_TEST.durum() ? null : null; __adim(0.05); const a = MAGARA_TEST.durum().agiz.nokta; __git(a.x, a.y); __adim(1.8); return !!MAGARA_TEST.durum().ic; });
   ok('çevrimdışında tek avcı eskisi gibi girer', tek);
 } catch (e) { hatalar.push('sınama: ' + e.message.split('\n')[0]); } finally {
   await b.close();

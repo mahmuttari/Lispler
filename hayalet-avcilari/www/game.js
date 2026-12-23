@@ -12331,6 +12331,7 @@ function render() {
   }
   if (typeof aeUcuslarCiz === "function") aeUcuslarCiz(ctx, performance.now()); // HUD'a para uçuşu (AKI1)
   if (!_mg && typeof yon1Ciz === "function") yon1Ciz(ctx); // YON1: kenar oku + göz atan hayalet
+  if (!_mg && typeof magaraKenarCiz === "function") magaraKenarCiz(ctx); // MGR7: ekran dışındaki mağara ağzının kenar işareti
   if (typeof gec1EkranCiz === "function") gec1EkranCiz(ctx, performance.now()); // iris/soluk perde + başlık kartı
   if (typeof aeEkranEfektleriCiz === "function") aeEkranEfektleriCiz(ctx, performance.now());
   havaParlamaCiz(ctx); // şimşeğin ekran parlaması
@@ -12559,6 +12560,7 @@ function updateHUD() {
       ycSimge(basEl, "yol-cubuk-baslangic");
       ycSimge(yHud.querySelector(".yc-tac"), "yol-cubuk-boss");
       ycOyuncularGuncelle(cubuk, pct);
+      if (typeof magaraCubukGuncelle === "function") magaraCubukGuncelle(cubuk, pct); // MGR7: çubukta mağara ağzının yeri
       const aktif = game.bolge || 1;
       const bolgeEl = document.getElementById("yc-bolge");
       if (bolgeEl) {

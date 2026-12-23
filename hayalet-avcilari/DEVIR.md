@@ -2321,6 +2321,14 @@ düğmeleri tuvalde dikişsiz), PRF2 (yolculuk çiziminde kare başı israf azal
 - Uyum: OYUNCU_SV 5→6; odada sv<6 avcı varsa girilmez (uyarı). Kural `rooms/$id/state/mg` eklendi; kural tanımazsa yazım yedeği `online._mgYok` açar ve çevrimiçi mağara kapanır. Oda sunucusu: mağaradayken BOLUM bayrağı 0, hayaletKipi false (hayaletler kurucuda, Firebase yolu); çıkışta sunucu hayaletleri yeniden gelir, saklanan dış listeden `sunucu` hayaletleri atılır. Kurucu içerideyken ayrılırsa yeni kurucu odayı dışarı alır.
 - test/mgr6 (iki sayfa, 21 madde); oda1 ve sur-uyum sv 6'ya güncellendi.
 
+## MGR7 (23 Ara 2026): mağaralar bulunur oldu
+- Kullanıcı: "Mağaraların nerede olduğunu anlamadım. Hiç mağaraya denk gelmiyorum." → üç önerinin hepsi ("Tamam hepsi").
+- MAGARA.ILK/ARALIK 3/3 → 2/2 (2, 4, 6 … bölüm). Bölüm başından DUYURU_SN 2,5 sn sonra bir kez "🕳️ Bu bölümde gizli bir mağara var!" (istemcide kurucu mg bildirince).
+- magaraKenarCiz: ağız ekran dışındayken kenarda koyu yuvarlak içinde ağzın kendi ChatGPT resmi (mag-agiz-<tur>) + YON1 biçiminde dışa bakan ok; YON1 oku aynı yerdeyse 64 px kayar. game.js yon1Ciz'den sonra çağırır.
+- magaraCubukGuncelle: yolculuk çubuğunda ağzın x'inde .yc-magara (ağız resmi, yoksa 🕳️), geçit kilidinin 10 px sağında. Mağara bitince/içeride ikisi de kalkar.
+- Çeviri: yeni yazı + MGR6'nın iki çevrilmemiş yazısı 5 dile eklendi. test/mgr1 40 madde (4 MGR7), mgr6 bölüm 3→4.
+- Bilinen: test/y3 sv=4 bekliyor (MGR6'dan önce de eskiydi).
+
 ## KSB1 — Ana menü kasabası (21 Aralık 2026)
 Kullanıcı isteği: menü düğmeleri yerine küçük güzel görseller, ekran bir kasaba/üs gibi görünsün (görseller ChatGPT). Sonra: avcı büyüsün, son sıradaki 3 yapı ortalansın, görseller daha sade olsun. Kullanıcı onayıyla ("bunu yayınla") yayınlandı.
 - `www/kasaba.js`: düğmeler DOM'da yerinde kalır (kimlik, onclick, rozet, çeviri aynı); her birine yapı resmi + tahta tabela eklenir. `?kasaba=0` eski hap düzeni (men3/men5 bununla koşar).

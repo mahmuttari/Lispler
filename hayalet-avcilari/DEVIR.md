@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 22 Aralık 2026 (yerel, MARFEN) — YZD2: avcı yüzleri (yayında değil, kullanıcı onayı bekliyor)
+## 22 Aralık 2026 (yerel, MARFEN) — YZD2: avcı yüzleri (web yayını 23 Ara; kullanıcı: "Yeni avcı görünümünü sınama temizse oyundar.net'e yayınla"; Play yok)
 
 - Kullanıcı: "Opus 5.6 ile giriş ekranındaki karakter görünümü, karakterlerin yüzlerindeki detayları düzeltelim." Yeni görsel ya da model üretilmedi.
 - Siyah lekeler dış çizgi kabuğunun (`kontur`) yüzün içinden sızmasıydı: `uc-avci.js avciKonturMalzeme` `polygonOffsetUnits` 120 → 60000.

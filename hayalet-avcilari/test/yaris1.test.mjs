@@ -54,7 +54,8 @@ try {
     if (d.geri > 0) z.geri.push(Math.ceil(d.geri)); }, 100); });
   await p.waitForTimeout(2500);
   const g0 = await p.evaluate(() => ({ geri: yrs.d.geri, v: yrs.d.arabalar.map((c) => Math.round(c.v)) }));
-  await p.waitForTimeout(4000);
+  // Sabit süre yerine ilerleme beklenir: yoğun makinede oyun saati (kare başına en çok 50 ms) gerçek saatten yavaş akar
+  await p.waitForFunction(() => yrs.d.arabalar.every((c) => c.tur * 320 + c.idx > 330 && c.v > 100), null, { timeout: 25000 }).catch(() => {});
   const g1 = await p.evaluate(() => ({ ilerleme: yrs.d.arabalar.map((c) => c.tur * 320 + c.idx), v: yrs.d.arabalar.map((c) => Math.round(c.v)) }));
   sina(`3-2-1 sırasında arabalar durur, sonra hepsi ilerler (${JSON.stringify([g0, g1])})`, () => { assert.ok(g0.geri > 0); for (const v of g0.v) assert.equal(v, 0); for (const i of g1.ilerleme) assert.ok(i > 330); for (const v of g1.v) assert.ok(v > 100); });
   // elle sürüş: ◀ basılıyken direksiyon sola

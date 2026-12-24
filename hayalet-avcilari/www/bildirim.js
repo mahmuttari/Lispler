@@ -35,19 +35,20 @@ if (typeof ResizeObserver === "function") {
 // ---- YSG1: süreli yetenekler ----
 // Görünmezlik kendi damgasını kullanır: player.invisibleUntil ev, mağara ve market perdesinde de kısa kısa uzatılır, onlar gösterilmez.
 // Adları "Until" ile biten alanlar duraklatmada oyunSaatiniKaydir ile kayar.
+// YSG2: tam süre = YETENEK_SURE × yetenekCarpani() (game.js)
 const YETENEK_SURELERI = [
-  { k: "gorunmez", alan: "gorunmezGosUntil", sure: 5000 },
-  { k: "kasirga", alan: "kasirgaUntil", sure: 8000 },
-  { k: "dondurma", alan: "dondurmaGosUntil", sure: 5000 },
+  { k: "gorunmez", alan: "gorunmezGosUntil" },
+  { k: "kasirga", alan: "kasirgaUntil" },
+  { k: "dondurma", alan: "dondurmaGosUntil" },
 ];
 function yetenekSureleri(simdi) {
   const P = game.player, l = [];
   if (!P || P.dead) return l;
   for (const y of YETENEK_SURELERI) {
     const kalan = (P[y.alan] || 0) - simdi;
-    if (kalan > 0) l.push({ k: y.k, kalan, sure: y.sure, ad: WEAPONS[y.k].name, simge: () => esyaSimgesiHTML(y.k, WEAPONS[y.k].icon, "") });
+    if (kalan > 0) l.push({ k: y.k, kalan, sure: yetenekSuresi(y.k), ad: WEAPONS[y.k].name, simge: () => esyaSimgesiHTML(y.k, WEAPONS[y.k].icon, "") });
   }
   const kule = typeof kuleEnerji === "function" ? kuleEnerji() : null;
-  if (kule) l.push({ k: "kule", kalan: kule.kalan * 1000, sure: kule.sure * 1000, ad: t("Mitralyöz"), simge: () => uiSimgeHTML("kule-simge", "🔫", "") });
+  if (kule) l.push({ k: "kule", kalan: kule.kalan * 1000, sure: kule.sure * 1000, ad: KULE_TIP[kule.tip].ad, simge: () => uiSimgeHTML(KULE_TIP[kule.tip].on + "-simge", KULE_TIP[kule.tip].ikon, "") });
   return l;
 }

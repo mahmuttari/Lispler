@@ -1326,6 +1326,7 @@ const defaultSave = {
     sercin:  { speed: 0, damage: 0, fireRate: 0, range: 0 },
   },
   _charUpgradesIsolated: true,
+  yetenekSv: 0, // YSG2: Yetenek Süresi geliştirmesi (0-5, bütün karakterler ortak)
   ammoByChar: {
     kinkin:  { bomba: 0, dondurma: 0, simsek: 0, kasirga: 0, ilkyrd: 0, roket: 0, gorunmez: 0 },
     veryi:   { bomba: 0, dondurma: 0, simsek: 0, kasirga: 0, ilkyrd: 0, roket: 0, gorunmez: 0 },
@@ -1426,6 +1427,7 @@ function loadSave() {
     merged.extraHeart = !!data.extraHeart;
     merged.bot1 = !!data.bot1;
     merged.balon = !!data.balon;
+    merged.yetenekSv = Math.max(0, Math.min(5, Math.floor(Number(data.yetenekSv)) || 0)); // YSG2
     merged.tava = !!data.tava; // TAV1
     merged.karakterSes = data.karakterSes !== false; // NARA2
     merged.karakterYazi = data.karakterYazi !== false; // NARA2
@@ -1851,7 +1853,7 @@ const CHAR_POWERS = {
 
 function activatePower(charKey) {
   const def = CHAR_POWERS[charKey] || CHAR_POWERS.kinkin;
-  const dur = def.duration || 15000;
+  const dur = Math.round((def.duration || 15000) * yetenekCarpani()); // YSG2
   game.player.power = {
     type: charKey,
     expires: performance.now() + dur,
@@ -2270,12 +2272,12 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
     case "dondurma": {
       if (nisanHdf && typeof nisanDondur === "function") { nisanDondur(nisanHdf); break; } // BEC1: alan dondurma (elle nişan)
       if (online.mode === "client") {
-        online.pendingEvents.push({ type: "freezeAll", duration: 5000, by: online.uid });
+        dondurYolla({ type: "freezeAll", by: online.uid }, yetenekSuresi("dondurma"));
       } else {
-        const until = now + 5000;
+        const until = now + yetenekSuresi("dondurma");
         for (const g of game.ghosts) g.frozenUntil = until;
       }
-      game.player.dondurmaGosUntil = now + 5000; // YSG1: kalan süre göstergesi
+      game.player.dondurmaGosUntil = now + yetenekSuresi("dondurma"); // YSG1: kalan süre göstergesi
       for (let i = 0; i < 18; i++) {
         const a = Math.random() * Math.PI * 2;
         const sp = 60 + Math.random() * 100;
@@ -2325,7 +2327,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
     }
     case "kasirga": {
       if ((game.player.kasirgaUntil || 0) > now) { showFloat(t("Zaten açık"), px, py - 36); consumed = false; break; } // SLH4: süre uzamıyordu, stok boşa gidiyordu
-      game.player.kasirgaUntil = now + 8000;
+      game.player.kasirgaUntil = now + yetenekSuresi("kasirga");
       showFloat(t("🌪️ Kasırga!"), px, py - 36);
       if (typeof audio.kasirga === "function") audio.kasirga(); else audio.unlock();
       break;
@@ -2389,10 +2391,10 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
     }
     case "gorunmez": {
       if ((game.player.invisibleUntil || 0) > now) { showFloat(t("Zaten açık"), px, py - 36); consumed = false; break; } // SLH4
-      game.player.invisibleUntil = now + 5000;
-      game.player.gorunmezGosUntil = now + 5000; // YSG1: kalan süre göstergesi
+      game.player.invisibleUntil = now + yetenekSuresi("gorunmez");
+      game.player.gorunmezGosUntil = now + yetenekSuresi("gorunmez"); // YSG1: kalan süre göstergesi
       showFloat(t("🕵 Görünmez!"), px, py - 36);
-      if (typeof aeGorunmezBasla === "function") aeGorunmezBasla(px, py, 5000); // başta ve sonda parıltı
+      if (typeof aeGorunmezBasla === "function") aeGorunmezBasla(px, py, yetenekSuresi("gorunmez")); // başta ve sonda parıltı
       if (typeof audio.gorunmez === "function") audio.gorunmez(); else audio.unlock();
       break;
     }
@@ -2763,6 +2765,28 @@ const UPGRADES = {
   fireRate: { name: t("Atış Hızı"),icon: "⚡", gorsel: "gel-atis",   desc: t("Hızlı ateş et."),    max: 10, costs: [60,  120, 240, 480,  960,  1920, 3840, 7680,  15000, 30000] },
   range:    { name: t("Menzil"),   icon: "🎯", gorsel: "gel-menzil", desc: t("Uzaktan vur."),       max: 10, costs: [50,  100, 200, 400,  800,  1600, 3200, 6400,  12000, 24000] },
 };
+
+// YSG2 (kullanıcının onayladığı tasarım, 22-23 Ara 2026): tek geliştirme, bütün karakterlerde bütün süreli yetenekleri uzatır (karakter gücü,
+// görünmezlik, kasırga, dondurma). Seviye başına %10, en çok %50; çevrimiçinde de aynı. Mitralyöz enerjisi uzamaz.
+const YETENEK_GEL = { name: t("Yetenek Süresi"), icon: "⏳", gorsel: "gel-yetenek", max: 5, oran: 0.1, costs: [500, 1500, 4000, 10000, 25000] };
+const YETENEK_SURE = { gorunmez: 5000, kasirga: 8000, dondurma: 5000 }; // ms, geliştirmesiz
+function yetenekSeviye() { return Math.max(0, Math.min(YETENEK_GEL.max, Math.floor(Number(save && save.yetenekSv)) || 0)); }
+function yetenekCarpani() { return Math.round((1 + yetenekSeviye() * YETENEK_GEL.oran) * 100) / 100; }
+function yetenekSuresi(k) { return Math.round(YETENEK_SURE[k] * yetenekCarpani()); }
+// Dondurma olayı ağda en çok 5 sn taşınır (veritabanı kuralı ve kurucu sınırı): uzun süre ikinci olayla tamamlanır
+function dondurYolla(ev, sure) {
+  const ilk = Math.min(5000, Math.round(sure));
+  online.pendingEvents.push({ ...ev, duration: ilk });
+  if (sure > ilk) (game.dondurBekleyen || (game.dondurBekleyen = [])).push({ an: performance.now() + sure - 5000, ev: { ...ev, duration: 5000 }, oyuncu: game.player });
+}
+function dondurBekleyenGonder(simdi) {
+  const l = game.dondurBekleyen;
+  if (!l || !l.length) return;
+  for (let i = l.length - 1; i >= 0; i--) {
+    if (l[i].oyuncu !== game.player || online.mode !== "client") { l.splice(i, 1); continue; }
+    if (simdi >= l[i].an) { online.pendingEvents.push(l[i].ev); l.splice(i, 1); }
+  }
+}
 
 // DNG2 kayıt göçü (bir kerelik, sürüm 3): kayıt VAR ve dengeSurum < 2 ise hız yükseltmesinin etkisi küçüldüğü için
 // her karakterde hıza harcanan paranın %50'si (DENGE.hizIade) iade edilir (karakter başına yarım yukarı; iki kez
@@ -6043,12 +6067,12 @@ function uzakGucGuncelle(rp, np, gc, simdi) {
   const guc = (gc & 1) === 1, kas = (gc & 2) === 2;
   if (guc && !rp.gcGuc) {
     const sure = (CHAR_POWERS[rp.charKey] || CHAR_POWERS.kinkin).duration || 15000;
-    rp.guc = { type: rp.charKey || "kinkin", expires: simdi + sure + 1000 };
+    rp.guc = { type: rp.charKey || "kinkin", expires: simdi + sure * 1.5 + 1000 }; // YSG2: arkadaşın süresi en çok %50 uzun; bitişini kendi biti kapatır
     const yer = Number.isFinite(rp.x) ? rp : (Number.isFinite(np.x) && Number.isFinite(np.y) ? np : null); // ilk kayıtta ara değerleme henüz yok
     if (yer && typeof aeGucPatlama === "function") aeGucPatlama(rp.guc.type, yer);
   } else if (!guc && rp.gcGuc && rp.guc) rp.guc.expires = simdi + 300;
   rp.gcGuc = guc;
-  if (kas && !rp.gcKas) rp.kasirgaUntil = simdi + (typeof KASIRGA_SURE_MS === "number" ? KASIRGA_SURE_MS : 8000);
+  if (kas && !rp.gcKas) rp.kasirgaUntil = simdi + YETENEK_SURE.kasirga * 1.5; // YSG2
   else if (!kas && rp.gcKas) rp.kasirgaUntil = simdi;
   rp.gcKas = kas;
   // PTL2: bit 2 (bomba havada) ve bit 3 (füze attı) yükselen kenarda yerel görsel: hedef izleyende hesaplanır (birkaç on px sapabilir);
@@ -7179,8 +7203,8 @@ function karakterDetayCiz() {
       `<div class="char-guc-kutu"><div class="char-guc-baslik">` +
         `<span class="char-guc">${uiSimgeHTML(`guc-${key}`, power.icon, power.name)}</span>` +
         `<strong>${escapeHtml(power.name)}</strong>` +
-        `<span class="char-guc-sure">${escapeHtml(t("{n} sn", { n: power.duration / 1000 }))}</span></div>` +
-        `<p>${escapeHtml((detay.guc || "").replace(/\{sn\}/g, String(power.duration / 1000)))}</p></div>` + // SLH4: süre koddan (rozetle aynı)
+        `<span class="char-guc-sure">${escapeHtml(t("{n} sn", { n: Math.round(power.duration * yetenekCarpani() / 100) / 10 }))}</span></div>` +
+        `<p>${escapeHtml((detay.guc || "").replace(/\{sn\}/g, String(Math.round(power.duration * yetenekCarpani() / 100) / 10)))}</p></div>` + // SLH4: süre koddan (rozetle aynı)
       (typeof totemListeHTML === "function" ? `<div class="char-totem"><div class="char-totem-baslik">${escapeHtml(t("🗿 Totem Kuleler"))}</div>${totemListeHTML(key)}</div>` : "") +
       `<div class="char-bilgi">` +
         `<p><strong>${escapeHtml(t("Silah"))}:</strong> ` +
@@ -7384,6 +7408,38 @@ function _refreshShopIc() {
 
       content.appendChild(item);
     });
+
+    // YSG2: bütün avcılarda ortak Yetenek Süresi geliştirmesi
+    const yBas = document.createElement("div");
+    yBas.className = "upgrade-header";
+    yBas.innerHTML = t("⏳ <b>Bütün avcılar için</b>");
+    content.appendChild(yBas);
+    const ySv = yetenekSeviye(), yOge = document.createElement("div");
+    yOge.className = "shop-item yetenek-gel";
+    const yOran = (n) => Math.round(n * YETENEK_GEL.oran * 100);
+    yOge.innerHTML = `<div class="item-icon">${uiSimgeHTML(YETENEK_GEL.gorsel, YETENEK_GEL.icon, YETENEK_GEL.name)}</div>` +
+      `<div class="item-info"><div class="item-name">${YETENEK_GEL.name} (${t("Sv {a}/{b}", { a: ySv, b: YETENEK_GEL.max })})</div>` +
+      `<div class="item-desc">${t("Karakter gücü, görünmezlik, kasırga ve dondurma daha uzun sürer.")} ` +
+      `${ySv >= YETENEK_GEL.max ? t("Şimdi: +%{a}", { a: yOran(ySv) }) : t("Şimdi: +%{a} → +%{b}", { a: yOran(ySv), b: yOran(ySv + 1) })}</div></div>`;
+    const yBtn = document.createElement("button");
+    if (ySv >= YETENEK_GEL.max) { yBtn.textContent = "MAX"; yBtn.disabled = true; }
+    else {
+      const bedel = YETENEK_GEL.costs[ySv];
+      yBtn.textContent = `💰 ${bedel}`;
+      yBtn.disabled = save.para < bedel;
+      yBtn.onclick = () => {
+        if (save.para < bedel || yetenekSeviye() !== ySv) return;
+        save.para -= bedel;
+        save.yetenekSv = ySv + 1;
+        persistSave();
+        refreshShop();
+        konfetiPatlat();
+        showToast(t("⏳ Yetenek süresi +%{a} oldu!", { a: yOran(ySv + 1) }));
+        audio.buy();
+      };
+    }
+    yOge.appendChild(yBtn);
+    content.appendChild(yOge);
 
     // TOT1: totem kuleler: geliştirmeyle açılır (kilit ve koşul görünür)
     if (typeof totemListeHTML === "function") {
@@ -9421,6 +9477,7 @@ function update(dt, now) {
   if (!_mg && typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
   if (!_mg && typeof balonGuncelle === "function") balonGuncelle(dt); // BAL1: bombardıman balonu uçuşu ve şarjı (balon.js)
   if (!_mg && typeof totemGuncelle === "function") totemGuncelle(dt); // TOT1: süreli totem kuleler (totem.js)
+  dondurBekleyenGonder(performance.now()); // YSG2
   if (!_mg && typeof kuleGuncelle === "function") kuleGuncelle(dt); // KUL1: ileri bölümlerde binilen mitralyöz kulesi (kule.js)
   if (typeof susGuncelle === "function") susGuncelle(dt); // AVS1: avcı izi parçacıkları (avci-sus.js)
   if (!_mg && typeof kolGuncelle === "function") kolGuncelle(dt); // KOL2: yerdeki ışıltılı kartlar (koleksiyon.js)
@@ -9740,6 +9797,7 @@ function update(dt, now) {
     }
     if ((g._aracYavasSon || 0) > now) hiz *= 0.5; // ARC6: ışık cipinin UV ışını / vakum huni yavaşlatır (arac.js)
     if (typeof totemYavasla === "function") hiz *= totemYavasla(g); // TOT1: kalkan totemi aurasında %30 yavaş
+    if ((g._kuleBuzSon || 0) > now) hiz *= KULE_TIP.buz.yavas; // KUL3: Buz kulesi
     if ((g._buzYavasSon || 0) > now) hiz *= (typeof HNS === "object" && HNS ? HNS.silah.buzkristal.yavasCarpan : 0.6); // AZR4: Buz Kristali
     // FIX4: yol alanı + kayarak adım + süzülerek kurtulma (hayaletHareket)
     g.temassiz = false;
@@ -12148,7 +12206,7 @@ function render() {
   if (typeof atisUstCiz === "function") atisUstCiz(ctx); // ATS1: havadaki parabol topu
   if (!_mg && typeof yolculukKilitleriCiz === "function") yolculukKilitleriCiz(ctx); // KLT1: köprü kilidi açılma görseli (yolculuk.js)
   if (typeof kasirgaCiz === "function" && !game.player.dead && (game.player.kasirgaUntil || 0) > performance.now()) {
-    kasirgaCiz(ctx, game.player.x, game.player.y, performance.now(), game.player.kasirgaUntil);
+    kasirgaCiz(ctx, game.player.x, game.player.y, performance.now(), game.player.kasirgaUntil, yetenekSuresi("kasirga"));
   }
 
   // Diğer oyuncular (multiplayer)
@@ -12166,7 +12224,7 @@ function render() {
       } else if (rp.gizli && !rp.dead) { caliGozleri(ctx, rp.x, rp.y, performance.now() / 1000); return; } // çalıda saklanıyor
       const cizimAni = performance.now();
       // GUC1: öbür oyuncunun kasırgası (yereldeki çağrının aynısı; karakterin altında)
-      if (!rp.dead && (rp.kasirgaUntil || 0) > cizimAni && typeof kasirgaCiz === "function") kasirgaCiz(ctx, rp.x, rp.y, cizimAni, rp.kasirgaUntil);
+      if (!rp.dead && (rp.kasirgaUntil || 0) > cizimAni && typeof kasirgaCiz === "function") kasirgaCiz(ctx, rp.x, rp.y, cizimAni, rp.kasirgaUntil, YETENEK_SURE.kasirga * 1.5);
       if (rp.dead) {
         hayaletOyuncuCiz(ctx, rp.charKey || "kinkin", rp.costumeIdx || 0, rp.x, rp.y, 0.45); // mavi hayalet
       } else if (!siluet) {

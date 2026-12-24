@@ -2637,4 +2637,16 @@ I18N.es = {
   "Le Mans": "Le Mans", // ARY2
   "{sehir} yarış pistine uçuyoruz!": "¡Volamos a la pista de {sehir}!", // ARY2
   "{sehir} pistine hoş geldin!": "¡Bienvenido a la pista de {sehir}!", // ARY2
+  "Top Kulesi": "Torre cañón", // KUL3 + YSG2
+  "Saçma Kulesi": "Torre de perdigones", // KUL3 + YSG2
+  "Buz Kulesi": "Torre de hielo", // KUL3 + YSG2
+  "{ad}: enerjisi bitene kadar vurulamazsın!": "{ad}: ¡nada puede dañarte hasta que se agote su energía!", // KUL3 + YSG2
+  "🧊 Buz Kulesi dondu! {sn} sn çözülecek.": "🧊 ¡La Torre de hielo se congeló! Se descongela en {sn} s.", // KUL3 + YSG2
+  "🔥 {ad} ısındı! {sn} sn soğuyacak.": "🔥 ¡{ad} se sobrecalentó! Se enfría en {sn} s.", // KUL3 + YSG2
+  "Yetenek Süresi": "Duración de habilidades", // KUL3 + YSG2
+  "⏳ <b>Bütün avcılar için</b>": "⏳ <b>Para todos los cazadores</b>", // KUL3 + YSG2
+  "Karakter gücü, görünmezlik, kasırga ve dondurma daha uzun sürer.": "El poder del héroe, la invisibilidad, el tornado y la congelación duran más.", // KUL3 + YSG2
+  "Şimdi: +%{a}": "Ahora: +{a} %", // KUL3 + YSG2
+  "Şimdi: +%{a} → +%{b}": "Ahora: +{a} % → +{b} %", // KUL3 + YSG2
+  "⏳ Yetenek süresi +%{a} oldu!": "⏳ ¡La duración de habilidades es ahora +{a} %!", // KUL3 + YSG2
 };

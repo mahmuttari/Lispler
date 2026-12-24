@@ -2467,6 +2467,9 @@ I18N.en = {
   "🧩 Bulmacalar": "🧩 Puzzles",
   "🧩 Bulmacaları çöz": "🧩 Solve puzzles",
   "🕳️ Mağaraya gir: önünde dur!": "🕳️ Enter the cave: stand in front of it!",
+  "🕳️ Bu bölümde gizli bir mağara var!": "🕳️ There's a hidden cave in this level!",
+  "🕳️ Mağara için arkadaşların oyunu güncellemeli": "🕳️ Your friends need to update the game for the cave",
+  "🚪 Herkes tünelde toplanınca dışarı çıkılır": "🚪 You leave when everyone gathers at the tunnel",
   "👻 Dalga {n}/3": "👻 Wave {n}/3",
   "🗿 Mağara bekçisi geldi!": "🗿 The cave guardian is here!",
   "✨ Mağara temizlendi! Hazine sandığını aç": "✨ Cave cleared! Open the treasure chest",
@@ -2633,4 +2636,16 @@ I18N.en = {
   "Monako": "Monaco", // ARY2
   "{sehir} yarış pistine uçuyoruz!": "We are flying to the {sehir} race track!", // ARY2
   "{sehir} pistine hoş geldin!": "Welcome to the {sehir} track!", // ARY2
+  "Top Kulesi": "Cannon Turret", // KUL3 + YSG2
+  "Saçma Kulesi": "Scatter Turret", // KUL3 + YSG2
+  "Buz Kulesi": "Ice Turret", // KUL3 + YSG2
+  "{ad}: enerjisi bitene kadar vurulamazsın!": "{ad}: nothing can hurt you until its energy runs out!", // KUL3 + YSG2
+  "🧊 Buz Kulesi dondu! {sn} sn çözülecek.": "🧊 The Ice Turret froze up! Thawing for {sn} s.", // KUL3 + YSG2
+  "🔥 {ad} ısındı! {sn} sn soğuyacak.": "🔥 {ad} overheated! Cooling for {sn} s.", // KUL3 + YSG2
+  "Yetenek Süresi": "Ability Time", // KUL3 + YSG2
+  "⏳ <b>Bütün avcılar için</b>": "⏳ <b>For all hunters</b>", // KUL3 + YSG2
+  "Karakter gücü, görünmezlik, kasırga ve dondurma daha uzun sürer.": "Hero power, invisibility, tornado and freeze last longer.", // KUL3 + YSG2
+  "Şimdi: +%{a}": "Now: +{a}%", // KUL3 + YSG2
+  "Şimdi: +%{a} → +%{b}": "Now: +{a}% → +{b}%", // KUL3 + YSG2
+  "⏳ Yetenek süresi +%{a} oldu!": "⏳ Ability time is now +{a}%!", // KUL3 + YSG2
 };

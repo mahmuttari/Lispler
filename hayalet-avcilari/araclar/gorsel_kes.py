@@ -2293,6 +2293,11 @@ TOTEM_PAFTALAR = {
     # KUL1 (CHATGPT-ISTEMI-KULE.md): mitralyöz kulesi parçaları
     'KU01': {(0, 0): ('kule-taban', 192), (0, 1): ('kule-namlu', 160), (0, 2): ('kule-namlu-sicak', 160),
              (1, 0): ('kule-mermi', 64), (1, 1): ('kule-alev', 96), (1, 2): ('kule-simge', 128)},
+    # KUL3: top, saçma ve buz kuleleri; YSG2 geliştirme simgesi
+    'KU02': {(0, 0): ('kule-top-namlu', 160), (0, 1): ('kule-sacma-namlu', 160), (0, 2): ('kule-buz-namlu', 160),
+             (1, 0): ('kule-top-namlu-sicak', 160), (1, 1): ('kule-sacma-namlu-sicak', 160), (1, 2): ('kule-buz-namlu-sicak', 160)},
+    'KU03': {(0, 0): ('kule-gulle', 64), (0, 1): ('kule-buz-puf', 96), (0, 2): ('gel-yetenek', 128),
+             (1, 0): ('kule-top-simge', 128), (1, 1): ('kule-sacma-simge', 128), (1, 2): ('kule-buz-simge', 128)},
 }
 
 

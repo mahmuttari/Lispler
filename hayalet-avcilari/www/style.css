@@ -862,6 +862,16 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
   100% { transform: translate(-50%, -50%) scale(1); filter: none; }
 }
 @media (prefers-reduced-motion: reduce) { .yc-kapi.yc-acildi, .yc-kilit.yc-sonraki { animation: none; } }
+/* MGR7: çubukta mağara ağzının yeri (ağzın kendi resmi; yoksa 🕳️) */
+.yc-magara {
+  position: absolute; left: 0; top: 50%; z-index: 2;
+  width: 18px; height: 15px;
+  transform: translate(calc(-50% + 10px), -50%); /* geçit kilidinin yanında dursun, üstüne binmesin */
+  background: center / contain no-repeat; font-size: 11px; line-height: 15px; text-align: center; font-style: normal;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 3px rgba(253, 230, 138, 0.9));
+  pointer-events: none;
+}
+.yc-magara.yc-foto { font-size: 0; }
 .yc-tac.yc-resim { width: 16px; height: 14px; }
 .yc-bas { position: absolute; left: 0; top: 50%; transform: translate(-35%, -50%); }
 .yc-bas.yc-resim { width: 14px; height: 13px; }

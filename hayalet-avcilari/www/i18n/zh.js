@@ -2467,6 +2467,9 @@ I18N.zh = {
   "🧩 Bulmacalar": "🧩 谜题",
   "🧩 Bulmacaları çöz": "🧩 去解谜",
   "🕳️ Mağaraya gir: önünde dur!": "🕳️ 进入洞穴：站在洞口前！",
+  "🕳️ Bu bölümde gizli bir mağara var!": "🕳️ 这一关有一个隐藏的洞穴！",
+  "🕳️ Mağara için arkadaşların oyunu güncellemeli": "🕳️ 你的朋友需要更新游戏才能进入洞穴",
+  "🚪 Herkes tünelde toplanınca dışarı çıkılır": "🚪 所有人在隧道集合后才能出去",
   "👻 Dalga {n}/3": "👻 第 {n}/3 波",
   "🗿 Mağara bekçisi geldi!": "🗿 洞穴守卫来了！",
   "✨ Mağara temizlendi! Hazine sandığını aç": "✨ 洞穴已清空！打开宝箱",
@@ -2633,4 +2636,16 @@ I18N.zh = {
   "Monako": "摩纳哥", // ARY2
   "{sehir} yarış pistine uçuyoruz!": "我们正飞往{sehir}赛道！", // ARY2
   "{sehir} pistine hoş geldin!": "欢迎来到{sehir}赛道！", // ARY2
+  "Top Kulesi": "大炮炮塔", // KUL3 + YSG2
+  "Saçma Kulesi": "散弹炮塔", // KUL3 + YSG2
+  "Buz Kulesi": "寒冰炮塔", // KUL3 + YSG2
+  "{ad}: enerjisi bitene kadar vurulamazsın!": "{ad}：能量耗尽前你不会受伤！", // KUL3 + YSG2
+  "🧊 Buz Kulesi dondu! {sn} sn çözülecek.": "🧊 寒冰炮塔冻住了！{sn} 秒后解冻。", // KUL3 + YSG2
+  "🔥 {ad} ısındı! {sn} sn soğuyacak.": "🔥 {ad}过热了！冷却 {sn} 秒。", // KUL3 + YSG2
+  "Yetenek Süresi": "技能时长", // KUL3 + YSG2
+  "⏳ <b>Bütün avcılar için</b>": "⏳ <b>适用于所有猎人</b>", // KUL3 + YSG2
+  "Karakter gücü, görünmezlik, kasırga ve dondurma daha uzun sürer.": "角色能力、隐身、龙卷风和冰冻持续更久。", // KUL3 + YSG2
+  "Şimdi: +%{a}": "当前：+{a}%", // KUL3 + YSG2
+  "Şimdi: +%{a} → +%{b}": "当前：+{a}% → +{b}%", // KUL3 + YSG2
+  "⏳ Yetenek süresi +%{a} oldu!": "⏳ 技能时长现在 +{a}%！", // KUL3 + YSG2
 };

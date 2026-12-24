@@ -2465,6 +2465,9 @@ I18N.ar = {
   "🧩 Bulmacalar": "🧩 الألغاز",
   "🧩 Bulmacaları çöz": "🧩 حل الألغاز",
   "🕳️ Mağaraya gir: önünde dur!": "🕳️ ادخل الكهف: قف أمامه!",
+  "🕳️ Bu bölümde gizli bir mağara var!": "🕳️ في هذه المرحلة كهف مخفي!",
+  "🕳️ Mağara için arkadaşların oyunu güncellemeli": "🕳️ على أصدقائك تحديث اللعبة لدخول الكهف",
+  "🚪 Herkes tünelde toplanınca dışarı çıkılır": "🚪 تخرجون عندما يجتمع الجميع عند النفق",
   "👻 Dalga {n}/3": "👻 الموجة {n}/3",
   "🗿 Mağara bekçisi geldi!": "🗿 جاء حارس الكهف!",
   "✨ Mağara temizlendi! Hazine sandığını aç": "✨ تم تنظيف الكهف! افتح صندوق الكنز",
@@ -2631,4 +2634,16 @@ I18N.ar = {
   "Monako": "موناكو", // ARY2
   "{sehir} yarış pistine uçuyoruz!": "نطير إلى حلبة سباق {sehir}!", // ARY2
   "{sehir} pistine hoş geldin!": "مرحبًا بك في حلبة {sehir}!", // ARY2
+  "Top Kulesi": "برج المدفع", // KUL3 + YSG2
+  "Saçma Kulesi": "برج الرذاذ", // KUL3 + YSG2
+  "Buz Kulesi": "برج الجليد", // KUL3 + YSG2
+  "{ad}: enerjisi bitene kadar vurulamazsın!": "{ad}: لا شيء يؤذيك حتى تنفد طاقته!", // KUL3 + YSG2
+  "🧊 Buz Kulesi dondu! {sn} sn çözülecek.": "🧊 تجمّد برج الجليد! يذوب خلال {sn} ث.", // KUL3 + YSG2
+  "🔥 {ad} ısındı! {sn} sn soğuyacak.": "🔥 سخن {ad}! يبرد خلال {sn} ث.", // KUL3 + YSG2
+  "Yetenek Süresi": "مدة القدرات", // KUL3 + YSG2
+  "⏳ <b>Bütün avcılar için</b>": "⏳ <b>لكل الصيادين</b>", // KUL3 + YSG2
+  "Karakter gücü, görünmezlik, kasırga ve dondurma daha uzun sürer.": "تدوم قوة الشخصية والاختفاء والإعصار والتجميد مدة أطول.", // KUL3 + YSG2
+  "Şimdi: +%{a}": "الآن: +{a}%", // KUL3 + YSG2
+  "Şimdi: +%{a} → +%{b}": "الآن: +{a}% ← +{b}%", // KUL3 + YSG2
+  "⏳ Yetenek süresi +%{a} oldu!": "⏳ أصبحت مدة القدرات +{a}%!", // KUL3 + YSG2
 };

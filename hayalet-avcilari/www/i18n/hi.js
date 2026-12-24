@@ -2467,6 +2467,9 @@ I18N.hi = {
   "🧩 Bulmacalar": "🧩 पहेलियाँ",
   "🧩 Bulmacaları çöz": "🧩 पहेलियाँ हल करो",
   "🕳️ Mağaraya gir: önünde dur!": "🕳️ गुफा में जाओ: उसके सामने खड़े रहो!",
+  "🕳️ Bu bölümde gizli bir mağara var!": "🕳️ इस लेवल में एक छिपी हुई गुफा है!",
+  "🕳️ Mağara için arkadaşların oyunu güncellemeli": "🕳️ गुफा के लिए तुम्हारे दोस्तों को गेम अपडेट करना होगा",
+  "🚪 Herkes tünelde toplanınca dışarı çıkılır": "🚪 सब सुरंग पर इकट्ठा होंगे तब बाहर निकलेंगे",
   "👻 Dalga {n}/3": "👻 लहर {n}/3",
   "🗿 Mağara bekçisi geldi!": "🗿 गुफा का पहरेदार आ गया!",
   "✨ Mağara temizlendi! Hazine sandığını aç": "✨ गुफा साफ़! खज़ाने का संदूक खोलो",
@@ -2633,4 +2636,16 @@ I18N.hi = {
   "Monako": "मोनाको", // ARY2
   "{sehir} yarış pistine uçuyoruz!": "हम {sehir} के रेस ट्रैक की ओर उड़ रहे हैं!", // ARY2
   "{sehir} pistine hoş geldin!": "{sehir} के ट्रैक पर स्वागत है!", // ARY2
+  "Top Kulesi": "तोप टावर", // KUL3 + YSG2
+  "Saçma Kulesi": "छर्रा टावर", // KUL3 + YSG2
+  "Buz Kulesi": "बर्फ़ टावर", // KUL3 + YSG2
+  "{ad}: enerjisi bitene kadar vurulamazsın!": "{ad}: ऊर्जा ख़त्म होने तक कुछ भी तुम्हें चोट नहीं पहुँचा सकता!", // KUL3 + YSG2
+  "🧊 Buz Kulesi dondu! {sn} sn çözülecek.": "🧊 बर्फ़ टावर जम गया! {sn} सेकंड में पिघलेगा।", // KUL3 + YSG2
+  "🔥 {ad} ısındı! {sn} sn soğuyacak.": "🔥 {ad} गरम हो गया! {sn} सेकंड में ठंडा होगा।", // KUL3 + YSG2
+  "Yetenek Süresi": "क्षमता का समय", // KUL3 + YSG2
+  "⏳ <b>Bütün avcılar için</b>": "⏳ <b>सभी शिकारियों के लिए</b>", // KUL3 + YSG2
+  "Karakter gücü, görünmezlik, kasırga ve dondurma daha uzun sürer.": "हीरो की शक्ति, अदृश्यता, बवंडर और जमाना ज़्यादा देर चलते हैं।", // KUL3 + YSG2
+  "Şimdi: +%{a}": "अभी: +{a}%", // KUL3 + YSG2
+  "Şimdi: +%{a} → +%{b}": "अभी: +{a}% → +{b}%", // KUL3 + YSG2
+  "⏳ Yetenek süresi +%{a} oldu!": "⏳ क्षमता का समय अब +{a}% है!", // KUL3 + YSG2
 };

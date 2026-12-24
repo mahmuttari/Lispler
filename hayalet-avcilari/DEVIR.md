@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 23 Aralık 2026 (yerel, MARFEN): YSG2 Yetenek Süresi + KUL3 kule tipleri (TASLAK, yayınlanmadı)
+## 23 Aralık 2026 (yerel, MARFEN): YSG2 Yetenek Süresi + KUL3 kule tipleri (web yayını 24 Ara; kullanıcı: "Hayalet Avcıları'nın efor seslerini, Yetenek Süresi ile yeni kuleleri, … sınamalar temizse oyundar.net'e yayınla."; Play yok)
 
 - YSG2: tek geliştirme, bütün avcılar ortak (`save.yetenekSv` 0-5; `YETENEK_GEL`, `yetenekCarpani`, `yetenekSuresi`, game.js). Seviye başına %10, bedeller 500/1500/4000/10000/25000. Karakter gücü, görünmezlik, kasırga, dondurma uzar; mitralyöz enerjisi ve totem süreleri uzamaz. Ağ kuralı dondurmayı 5 sn ile sınırlar: istemci ikinci olayla tamamlar (`dondurYolla`, `dondurBekleyenGonder`).
 - KUL3: `KULE_TIP` mitralyoz/top/sacma/buz (kule.js); `kuleTipi(bölüm, sıra)` belirlenimli. Çevrimiçinde Buz, sunucudaki hayaletleri kalkan totemi iletisiyle yavaşlatır (çevrede %30; tek kişilikte koni içinde %50). Sunucu ve kural değişikliği yok.
@@ -14,7 +14,7 @@
   `game.js _onizlemeBakis`, açılar `GIRIS_KAMERA`/`GIRIS_ACI_ORTA`). Küçük simgeler, hikâye ve oyun içi açı değişmedi.
 - Kürsüde avcının önündeki ışık 0,3 → 0,1 (`.hunter-isik-on`): renkleri ve yüzü solduruyordu.
 
-## 22 Aralık 2026: EFR2, efor sesleri konuşma sesiyle (YAYINLANMADI, dinletme bekliyor)
+## 22 Aralık 2026: EFR2, efor sesleri konuşma sesiyle (web yayını 24 Ara; kullanıcı: "Hayalet Avcıları'nın efor seslerini, Yetenek Süresi ile yeni kuleleri, … sınamalar temizse oyundar.net'e yayınla."; Play yok)
 
 - Kullanıcı: efor sesleri konuşan dublajla aynı sesten yeniden üretilsin. Eski `efor*-1.m4a` ses efektiydi (çocuk sesi tarifi); yenileri avcının NARA sesiyle `eleven_v3` ("[grunts] ...", "[shouting with effort] ..."), avcı başına 2 × 3 aday, ~740 kredi.
 - Beti ve Fanatik'in ses kimliği hesapta yok (10/10 yer dolu): `/v1/text-to-voice/design` + kendi nara kayıtları `reference_audio_base64` (yer harcamaz, kaydedilmez). Hiçbir ses silinmedi.

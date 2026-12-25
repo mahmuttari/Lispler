@@ -1,8 +1,8 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 25 Aralık 2026 (yerel, MARFEN): HDZ3 harita düzeni, MGB1 mağara bilgi kartı, CRZ1 çerez onayı (YAYINLANMADI; Play yok)
+## 25 Aralık 2026 (yerel, MARFEN): HDZ3 harita düzeni, MGB1 mağara bilgi kartı, CRZ1 çerez onayı (HDZ3 ve MGB1 25 Ara'da web'de yayında, bc2c2056; CRZ1 ve kayıt silme YAYINLANMADI; Play yok)
 
-- İstekler kullanıcıdan koordinatör aracılığıyla geldi: bütün bölümlerin haritaları gözden geçirilsin ve düzeltilsin; mağarada böcek ezilmesi kalksın, yerine korkunç olmadıklarını anlatan bilgi gelsin; web'e çerez onay penceresi. Yayın onayı verilmedi.
+- İstekler kullanıcıdan koordinatör aracılığıyla geldi: bütün bölümlerin haritaları gözden geçirilsin ve düzeltilsin; mağarada böcek ezilmesi kalksın, yerine korkunç olmadıklarını anlatan bilgi gelsin; web'e çerez onay penceresi. Çerez penceresi ve kayıt silme için yayın onayı yok.
 - HDZ3: 51 tur + 30 klasik harita, nesnelerin ekranda gerçekten çizilen boyuyla ölçüldü. Üst üste binen, nehre, kapıya, taka ya da mağara ağzına giren nesneler en yakın boş yere kaydırıldı. Sonuç yalnız `www/harita-yama/*.json` yamalarıdır; klasik haritalar için de `bolum-N` yaması eklendi. Yama çevrimiçi oyunda uygulanmaz (HARITA-YAMA.md).
 - Mağara ağzı çizimi 230 px iken yeri 70 px boşluğa göre seçiliyordu: `magara.js` önce 118, bulamazsa 70 dener. Bu düzeltme çevrimiçinde de geçerlidir.
 - MGB1: `www/magara-bilgi.js`, 24 canlı, 6 dil, kaynaklar `MAGARA_BILGI_KAYNAK` (arama özetlerinden; sayfaların tamamı okunmadı). Ezilme yalnız görsel ve sesti, puan ya da göreve bağlı değildi. Sınama `test/mgr1` 8b.

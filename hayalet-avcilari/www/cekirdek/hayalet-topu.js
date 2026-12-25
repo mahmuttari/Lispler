@@ -17,7 +17,7 @@
     ATIS: 640, SURTUNME: 0.9, SEK: 0.75, YARDIM: 0.6,        // YARDIM: kaleye/takım arkadaşına nişan yardımı açısı (rad)
     SURE: 90, GOL_ARA: 1.6,
     // istemci
-    PAY_EN_COK: 200, KESTIR: 0.3, YUMUSAK: 6, EKRAN_HIZ: 1000 // EKRAN_HIZ: top ekranda bundan hızlı gitmez (ışınlanmaz, kayar)
+    PAY_EN_COK: 250, PAY_EK: 30, KESTIR: 0.3, YUMUSAK: 6, EKRAN_HIZ: 1000 // EKRAN_HIZ: top ekranda bundan hızlı gitmez (ışınlanmaz, kayar)
   };
   function rng(s) { s = s >>> 0 || 1; return function () { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
   function aciFark(a, b) { var f = (a - b) % (2 * Math.PI); if (f > Math.PI) f -= 2 * Math.PI; if (f < -Math.PI) f += 2 * Math.PI; return f; }
@@ -62,7 +62,7 @@
   }
   function adim(d, dt) {
     if (d.bitti) return;
-    var k, o, p = d.top;
+    var k, i, o, p = d.top, L = Object.keys(d.oyuncular); d.cift = !d.cift; if (d.cift) L.reverse(); // sıra her adımda döner: aynı anda yetişen iki takımdan hep aynısı kazanmasın
     for (k in d.bekle) if ((d.bekle[k] -= dt) <= 0) delete d.bekle[k];
     if (d.ara > 0) { d.ara -= dt; for (k in d.oyuncular) d.basili[k] = d.oyuncular[k].cek; return; }
     d.t += dt;
@@ -72,14 +72,14 @@
       p.x = o.x + Math.cos(o.aci) * A.TASI; p.y = o.y + Math.sin(o.aci) * A.TASI; p.vx = p.vy = 0;
       if (!o.cek) { var kim = d.tutan; birak(d, A.ATIS, atisAcisi(o, d.oyuncular)); olay(d, 'at', kim); }
       else if (d.tutmaSure > A.TASI_SURE) { olay(d, 'kacti', d.tutan); birak(d, 0); }
-      else for (k in d.oyuncular) { // rakip vakumla koparır
+      else for (i = 0; i < L.length; i++) { k = L[i]; // rakip vakumla koparır
         var r = d.oyuncular[k]; if (r.takim === o.takim) continue;
         if (r.cek && Math.hypot(r.x - p.x, r.y - p.y) < A.KOPAR_R) { if ((d.kopar[k] = (d.kopar[k] || 0) + dt) > A.KOPAR_SURE) {
           var a = Math.atan2(r.y - p.y, r.x - p.x); olay(d, 'kopar', k); birak(d, 260, a); break; } } else d.kopar[k] = 0;
       }
     } else {
       var ax = 0, ay = 0, cekilen = false, enD = 1e9, en = null;
-      for (k in d.oyuncular) { o = d.oyuncular[k]; var dx = o.x - p.x, dy = o.y - p.y, m = Math.hypot(dx, dy) || 1;
+      for (i = 0; i < L.length; i++) { k = L[i]; o = d.oyuncular[k]; var dx = o.x - p.x, dy = o.y - p.y, m = Math.hypot(dx, dy) || 1;
         if (m < enD) { enD = m; en = o; }
         if (!o.cek || d.bekle[k] || m > A.CEK_R || Math.abs(aciFark(Math.atan2(-dy, -dx), o.aci)) > A.CEK_ACI) continue;
         if (m < A.YAKALA_R) { d.tutan = k; d.tutmaSure = 0; d.kopar = {}; olay(d, 'yakala', k); break; }
@@ -100,14 +100,20 @@
     if (d.tutan === null) { var g = duvar(p); if (g) { var t = g > 0 ? 0 : 1; d.skor[t]++; olay(d, 'gol', t); p.x = A.W / 2; p.y = A.H / 2; p.vx = p.vy = 0; d.ara = A.GOL_ARA; d.bekle = {}; } }
   }
   // Adalet: gecikmesi az olan (ya da hakemin kendisi olan) oyuncu topa hep önce yetişmesin. Girdiler gönderildikleri ana + ortak paya (pay ms)
-  // göre işlenir; pay = en yavaş oyuncunun ölçülen tek yön gecikmesi (en çok PAY_EN_COK). Aynı pay görüntüyü ERKEN alan istemcide de beklenir.
+  // göre işlenir; aynı pay görüntüyü ERKEN alan istemcide de beklenir. pay = en yavaş oyuncunun iki yöndeki tek yön gecikmesinin büyüğü
+  // (en çok PAY_EN_COK): oyuncudan hakeme (gec) ve hakemden oyuncuya (asagi; oyuncu kendisi ölçüp bildirir).
+  // Cihaz saatleri birbirini tutmaz (açılışta 100-250 ms hata görüldü): iki ham ölçümün farkının yarısı saat kaymasıdır (kay), ortalaması gerçek
+  // gecikmedir. Bütün zamanlar hakemin saatine çevrilir: hakem saati = oyuncu saati + kay.
+  function gecikmeOrt(e, n) { return e === undefined ? n : e + (n - e) * (n > e ? 0.3 : 0.03); }
   function tampon() {
-    var k = [], t = { pay: 0, gec: {} };
-    t.ekle = function (id, g, gonderim, simdi) { var n = simdi - gonderim, e = t.gec[id]; t.gec[id] = e === undefined ? n : e + (n - e) * (n > e ? 0.3 : 0.03); k.push({ id: id, g: g, z: gonderim }); };
+    var k = [], t = { pay: 0, gec: {}, asagi: {} };
+    t.ekle = function (id, g, gonderim, simdi) { t.gec[id] = gecikmeOrt(t.gec[id], simdi - gonderim); k.push({ id: id, g: g, z: gonderim }); };
+    t.kay = function (id) { return t.gec[id] === undefined || t.asagi[id] === undefined ? 0 : (t.gec[id] - t.asagi[id]) / 2; };
+    t.unut = function (id) { delete t.gec[id]; delete t.asagi[id]; k = k.filter(function (x) { return x.id !== id; }); };
     t.uygula = function (d, simdi) {
-      var en = 0, i, kal = []; for (i in t.gec) if (d.oyuncular[i]) en = Math.max(en, t.gec[i]);
-      t.pay = Math.min(A.PAY_EN_COK, en);
-      for (i = 0; i < k.length; i++) if (k[i].z + t.pay <= simdi) girdi(d, k[i].id, k[i].g); else kal.push(k[i]);
+      var en = 0, i, kal = []; for (i in t.gec) if (d.oyuncular[i]) en = Math.max(en, t.asagi[i] === undefined ? t.gec[i] : (t.gec[i] + t.asagi[i]) / 2);
+      t.pay = Math.min(A.PAY_EN_COK, en + A.PAY_EK);
+      for (i = 0; i < k.length; i++) if (k[i].z + t.kay(k[i].id) + t.pay <= simdi) girdi(d, k[i].id, k[i].g); else kal.push(k[i]);
       k = kal;
     };
     return t;
@@ -122,6 +128,43 @@
   function coz(m) {
     var p = String(m).split('|'); if (p[0] !== 'HT' || p.length < 16) return null;
     return { s: +p[1], z: +p[2], x: +p[3], y: +p[4], vx: +p[5], vy: +p[6], k: p[7] || null, a: +p[8], b: +p[9], kalan: p[10] / 10, ara: +p[11], son: +p[12], o: +p[13], ot: p[14], ok: p[15] };
+  }
+
+  // ---- Oda paketi: her oyuncu kendi kaydındaki tek kısa metin alanına (gh, en çok 160 karakter) yazar. Hakemin paketi topu, koltukları ve
+  // robotları da taşır. Koltuk: oyuncu kimliğinin 4 harflik özeti ('' = robot). Ayraç virgüldür: eski sürümler bu metni yok sayar.
+  var OT = ['', 'yakala', 'kacti', 'kopar', 'at', 'gol', 'son'], ZM = 60466176; // 36^5 ms ≈ 16,8 saat
+  function b36(n, u) { var m = Math.max(0, Math.min(Math.pow(36, u) - 1, Math.round(n) || 0)).toString(36); while (m.length < u) m = '0' + m; return m; }
+  function s36(m) { return parseInt(m, 36) || 0; }
+  function ozet(kimlik) { var h = 2166136261; kimlik = String(kimlik); for (var i = 0; i < kimlik.length; i++) { h ^= kimlik.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return b36(h % 1679616, 4); }
+  var KAY0 = 23328; // işaretli sayı 3 harfte: ±23 sn
+  function yerYaz(o) { var t = Math.round(o.aci / (2 * Math.PI) * 1296) % 1296; return b36(o.x, 2) + b36(o.y, 2) + b36(t < 0 ? t + 1296 : t, 2) + (o.cek ? '1' : '0'); }
+  function yerOku(m) { var a = s36(m.slice(4, 6)) / 1296 * 2 * Math.PI; return { x: s36(m.slice(0, 2)), y: s36(m.slice(2, 4)), aci: a > Math.PI ? a - 2 * Math.PI : a, cek: m[6] === '1' }; }
+  // p: { mac, z, gec, ben: {x,y,aci,cek} | null, hakem: null | { e, p, k: [özet], g: görüntü, r: { koltuk: yer } } }
+  function paket(p) {
+    var a = ['HT', p.mac, b36(p.z % ZM, 5), p.gec === undefined ? '' : b36(p.gec + KAY0, 3), p.ben ? yerYaz(p.ben) : ''], h = p.hakem, i, r = '';
+    if (h) {
+      var g = h.g; for (i in h.r) r += i + yerYaz(h.r[i]);
+      a.push(h.e.toString(36), b36(h.p, 2), h.k.map(function (o, j) { return o ? o + b36((h.kay && h.kay[j] || 0) + KAY0, 3) : ''; }).join('.'), g.s.toString(36), b36(g.x, 2) + b36(g.y, 2) + b36(g.vx / 4 + 600, 2) + b36(g.vy / 4 + 600, 2) + (g.k === null ? '-' : g.k),
+        g.a.toString(36), g.b.toString(36), b36(g.kalan * 10, 3) + (g.ara + 2 * g.son), g.o.toString(36), OT.indexOf(g.ot) + (/^\d$/.test(g.ok) ? g.ok : '-'), r);
+    }
+    return a.join(',');
+  }
+  function paketCoz(m, simdi) {
+    var a = String(m).split(','); if (a[0] !== 'HT' || a.length < 5 || !/^[0-9a-z]{5}$/.test(a[2])) return null;
+    var z = Math.floor(simdi / ZM) * ZM + s36(a[2]); if (z - simdi > ZM / 2) z -= ZM; else if (simdi - z > ZM / 2) z += ZM;
+    var p = { mac: a[1], z: z, gec: a[3] ? s36(a[3]) - KAY0 : undefined, ben: a[4].length === 7 ? yerOku(a[4]) : null, hakem: null };
+    if (a.length >= 16 && a[9].length === 9 && a[12].length === 4) {
+      var t = a[9], f = +a[12][3], r = {}, i; for (i = 0; i + 8 <= a[15].length; i += 8) r[a[15][i]] = yerOku(a[15].slice(i + 1, i + 8));
+      p.hakem = { e: s36(a[5]), p: s36(a[6]), k: a[7].split('.').map(function (o) { return o.slice(0, 4); }), kay: a[7].split('.').map(function (o) { return o ? s36(o.slice(4)) - KAY0 : 0; }), r: r, g: { s: s36(a[8]), z: z, x: s36(t.slice(0, 2)), y: s36(t.slice(2, 4)), vx: (s36(t.slice(4, 6)) - 600) * 4, vy: (s36(t.slice(6, 8)) - 600) * 4,
+        k: t[8] === '-' ? null : t[8], a: s36(a[10]), b: s36(a[11]), kalan: s36(a[12].slice(0, 3)) / 10, ara: f & 1, son: f >> 1, o: s36(a[13]), ot: OT[+a[14][0]] || '', ok: a[14][1] === '-' ? '' : a[14][1] } };
+    }
+    return p;
+  }
+  // Koltuklar: takım = koltuk % 2. İki kişi birlikte robotlara karşı oynar (birlikte) ya da karşılıklı; sıra her maçta kayar, takımlar değişir.
+  function koltukla(kimlikler, tur, birlikte) {
+    var n = kimlikler.length, k = [], m = Math.max(4, n + n % 2), i; for (i = 0; i < m; i++) k.push('');
+    for (i = 0; i < n; i++) k[n === 2 && birlikte ? i * 2 : i] = ozet(kimlikler[(i + tur) % n]);
+    return k;
   }
 
   // Hakem (kurucu) düştü: son görüntüden maçı sürdürecek yeni hakem durumu
@@ -198,5 +241,5 @@
     var dur = tutan === o.id ? 20 : 55;
     if (u > dur) { var v = A.YURU * 0.9 * dt; o.x = sinirla(o.x + dx / u * v, A.OYUNCU_R, A.W - A.OYUNCU_R); o.y = sinirla(o.y + dy / u * v, A.OYUNCU_R, A.H - A.OYUNCU_R); }
   }
-  return { A: A, olustur: olustur, girdi: girdi, tampon: tampon, ayril: ayril, devral: devral, adim: adim, goruntu: goruntu, metin: metin, coz: coz, gorunum: gorunum, robot: robot, atisAcisi: atisAcisi, rng: rng, aciFark: aciFark };
+  return { A: A, olustur: olustur, girdi: girdi, tampon: tampon, ayril: ayril, devral: devral, adim: adim, goruntu: goruntu, metin: metin, coz: coz, gorunum: gorunum, robot: robot, paket: paket, paketCoz: paketCoz, ozet: ozet, koltukla: koltukla, gecikmeOrt: gecikmeOrt, atisAcisi: atisAcisi, rng: rng, aciFark: aciFark };
 });

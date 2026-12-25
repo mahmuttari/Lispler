@@ -4435,13 +4435,14 @@ html body.oyunda #bld-yigin > :is(.kol-kutlama, .fta-kutlama) { display: block; 
 @media (prefers-reduced-motion: reduce) { .buf.bitiyor .buf-sn { animation: none; } }
 
 /* ===== HTP1: Hayalet Topu (deneme, yalnız ?htp=1) ===== */
-#htp-ekran { z-index: 9000; padding: 0; align-items: center; background: #160a2e; overflow: hidden; }
+#htp-ekran { z-index: 9000; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0; align-items: center; background: #160a2e; overflow: hidden; }
 .htp-saha { position: relative; width: min(100vw, calc(100vh * 12 / 7)); }
 #htp-cv { display: block; width: 100%; height: auto; aspect-ratio: 12 / 7; touch-action: none; }
 .htp-hud span { font-size: clamp(16px, 3vw, 30px); min-width: 1.6em; text-align: center; }
 .htp-hud .htp-mavi, .htp-sonuc .htp-mavi { background: #1f7be0; } .htp-hud .htp-turuncu { background: #ef7d1a; }
 .yrs-sonuc-kutu .htp-mavi { color: #6bb6ff; } .yrs-sonuc-kutu .htp-turuncu { color: #ffab57; }
-.htp-cek { position: absolute; right: 18px; bottom: 18px; width: clamp(84px, 15vw, 140px); aspect-ratio: 1; border: 0; border-radius: 50%; background: url("gorsel/htp/dugme.webp") center / contain no-repeat; touch-action: none; animation: yrsDugme 1.6s ease-in-out infinite; }
+.htp-cek { position: absolute; right: calc((100% - 100vw) / 2 + 14px); bottom: 18px; width: clamp(84px, 15vw, 140px); aspect-ratio: 1; border: 0; border-radius: 50%; background: url("gorsel/htp/dugme.webp") center / contain no-repeat; touch-action: none; animation: yrsDugme 1.6s ease-in-out infinite; }
+@media (orientation: portrait) { .htp-cek { bottom: auto; top: calc(100% + 36px); width: 132px; } }
 .htp-cek.basili { animation: htpTitre .16s linear infinite; filter: brightness(1.25); }
 @keyframes htpTitre { 0%,100% { transform: scale(.9) rotate(-4deg); } 50% { transform: scale(.94) rotate(4deg); } }
 .htp-kol { position: absolute; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.5); display: none; pointer-events: none; }

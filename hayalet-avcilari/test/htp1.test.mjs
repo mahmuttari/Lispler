@@ -29,7 +29,7 @@ for (const [n, gec, oyna] of [[2, 60, 30], [4, 60, 30], [4, 150, 80]]) {
   const s = []; for (let i = 0; i < n; i++) s.push(await ac(`&htp=1&oto=1&hoda=T${n}${gec}&hn=${n}&hben=${i}&gecikme=${gec}&oyna=${oyna}`));
   await s[0].waitForTimeout(3000); for (const q of s) await q.evaluate(() => { Object.assign(htp.m.olcum, { kare: 0, zip: 0, ek: 0, sx: null }); }); await s[0].waitForTimeout(20000);
   const d = await Promise.all(s.map(durum)); console.log(`  ${n} sekme, ${gec}+${oyna} ms:`, JSON.stringify(d.map((x) => ({ skor: x.skor, olay: x.olay, kare: x.o.kare, zip: x.o.zip, ek: Math.round(x.o.ek), robot: x.robot }))));
-  sina(`${n} sekme, ${gec}+${oyna} ms: herkes bağlı, olay sayısı yakın, zıplama < 2 / 20 sn`, () => { for (const x of d) { assert.equal(x.robot, 0); assert.ok(Math.abs(x.olay - d[0].olay) <= 3); assert.ok(x.o.zip < 2, 'zip ' + x.o.zip); } });
+  sina(`${n} sekme, ${gec}+${oyna} ms: herkes bağlı, olay sayısı yakın, zıplama < 2 / 20 sn`, () => { for (const x of d) { assert.equal(x.robot, 4 - n); assert.ok(Math.abs(x.olay - d[0].olay) <= 3); assert.ok(x.o.zip < 2, 'zip ' + x.o.zip); } });
   if (n === 4 && gec === 60) { if (CIK) await s[1].screenshot({ path: CIK + '/htp-sekme.png' }); await s[0].close(); await s[1].waitForTimeout(8000); const e = await Promise.all(s.slice(1).map(durum));
     sina(`hakem kapanınca tek yeni hakem maçı sürdürür (${JSON.stringify(e.map((x) => [x.d, x.kalan | 0, x.skor]))})`, () => { assert.equal(e.filter((x) => x.d).length, 1); for (const x of e) { assert.ok(x.kalan < d[0].kalan - 3); assert.ok(x.skor[0] >= d[0].skor[0]); } }); s.shift(); }
   for (const q of s) await q.close();

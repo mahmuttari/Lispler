@@ -63,12 +63,6 @@
       "y": 173
     },
     {
-      "tur": "yuva",
-      "kimlik": 6,
-      "x": 1570,
-      "y": 350
-    },
-    {
       "tur": "donati",
       "kimlik": 3,
       "x": 1810,
@@ -229,6 +223,18 @@
       "kimlik": 5,
       "x": 5960,
       "y": 793
+    },
+    {
+      "tur": "diken",
+      "kimlik": 1,
+      "x": 3786.429763333333,
+      "y": 335.50933
+    },
+    {
+      "tur": "yuva",
+      "kimlik": 6,
+      "x": 1570,
+      "y": 302
     }
   ],
   "sil": [
@@ -456,7 +462,7 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-tezgah-1",
-      "x": 4849,
+      "x": 4885,
       "y": 459,
       "olcek": 1,
       "tohum": 36,
@@ -465,7 +471,7 @@
     {
       "tur": "sembol",
       "katalog": "semb-UZ-03",
-      "x": 4829,
+      "x": 4865,
       "y": 499,
       "olcek": 1,
       "tohum": 37,
@@ -475,7 +481,7 @@
     {
       "tur": "sembol",
       "katalog": "semb-UZ-06",
-      "x": 4869,
+      "x": 4905,
       "y": 496,
       "olcek": 1,
       "tohum": 38,
@@ -505,7 +511,7 @@
       "tur": "tasiyici",
       "katalog": "tas-tezgah-1",
       "x": 5800,
-      "y": 678,
+      "y": 642,
       "olcek": 1,
       "tohum": 41,
       "boy": 100
@@ -514,7 +520,7 @@
       "tur": "sembol",
       "katalog": "semb-UZ-04",
       "x": 5800,
-      "y": 719,
+      "y": 683,
       "olcek": 1,
       "tohum": 42,
       "boy": 21,

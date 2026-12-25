@@ -235,6 +235,12 @@
       "kimlik": 4,
       "x": 4630,
       "y": 340
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 21,
+      "x": 6580,
+      "y": 156
     }
   ],
   "sil": [
@@ -326,16 +332,16 @@
     {
       "tur": "bordur",
       "katalog": "bord-IN-01",
-      "x": 4565,
-      "y": 430,
+      "x": 4602,
+      "y": 544,
       "olcek": 1,
       "tohum": 17
     },
     {
       "tur": "bordur",
       "katalog": "bord-IN-04",
-      "x": 4508,
-      "y": 430,
+      "x": 4545,
+      "y": 544,
       "olcek": 1,
       "tohum": 18,
       "ayna": true
@@ -343,8 +349,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-IN-04",
-      "x": 4621,
-      "y": 430,
+      "x": 4658,
+      "y": 544,
       "olcek": 1,
       "tohum": 19
     },

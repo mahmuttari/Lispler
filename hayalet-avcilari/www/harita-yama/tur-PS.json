@@ -444,8 +444,8 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-kameriye-1",
-      "x": 980,
-      "y": 361,
+      "x": 1096,
+      "y": 529,
       "olcek": 1,
       "tohum": 35,
       "boy": 118
@@ -473,8 +473,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-PS-03",
-      "x": 976,
-      "y": 411,
+      "x": 1092,
+      "y": 579,
       "olcek": 1,
       "tohum": 38,
       "boy": 20,
@@ -483,8 +483,8 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-kameriye-1",
-      "x": 4620,
-      "y": 561,
+      "x": 4632,
+      "y": 333,
       "olcek": 1,
       "tohum": 39,
       "boy": 118
@@ -492,8 +492,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-PS-09",
-      "x": 4616,
-      "y": 610,
+      "x": 4628,
+      "y": 382,
       "olcek": 1,
       "tohum": 40,
       "boy": 23,
@@ -511,8 +511,8 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-kameriye-1",
-      "x": 5736,
-      "y": 462,
+      "x": 5655,
+      "y": 486,
       "olcek": 1,
       "tohum": 42,
       "boy": 118
@@ -520,8 +520,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-PS-05",
-      "x": 5732,
-      "y": 509,
+      "x": 5651,
+      "y": 533,
       "olcek": 1,
       "tohum": 43,
       "boy": 26,

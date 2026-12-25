@@ -246,7 +246,7 @@ try {
   ok('erken çıkılabilir, mağara temiz sayılmaz ve yeniden girilir', erken.icerde && erken.cikti && !erken.temiz && erken.yeniden, JSON.stringify(erken));
   ok('yeni oyun mağaradan dış dünyada başlar', erken.yeniOyunDisarida, JSON.stringify(erken));
 
-  // 8b) MGR5: yürüyen böcekler ve mağara hayvanları; ayak altında ezilir
+  // 8b) MGR5: yürüyen böcekler ve mağara hayvanları; MGB1: ezilmez, dokununca bilgi kartı
   const can = await p.evaluate(() => {
     __bas(6); __adim(0.05); const a = MAGARA_TEST.durum().agiz;
     __git(a.nokta.x, a.nokta.y); __adim(2);
@@ -257,17 +257,27 @@ try {
     const yurur = (x, y) => { const ix = Math.floor(x / Y.C), iy = Math.floor(y / Y.C); return Y.hucre[iy * Y.nx + ix] === 1; };
     const icerde = ic.canlilar.every((c) => yurur(c.x, c.y));
     const kipirdadi = ic.canlilar.filter((c, i) => ilk[i] && Math.hypot(c.x - ilk[i][0], c.y - ilk[i][1]) > 20).length;
-    let ezilen = 0;
+    let basilan = 0;
     for (const c of ic.canlilar.filter((c) => c.cevik <= 0.15).slice(0, 4)) {
-      const once = ic.canlilar.length;
-      for (let k = 0; k < 40 && ic.canlilar.includes(c); k++) { __git(c.x - 40 + k * 2, c.y); __adim(1 / 60); }
-      if (ic.canlilar.length < once) ezilen++;
+      for (let k = 0; k < 40; k++) { __git(c.x - 40 + k * 2, c.y); __adim(1 / 60); if (c.temas) { basilan++; break; } }
     }
-    return { adet, cesit, birlesim: birlesim.size, icerde, kipirdadi, ezilen, leke: ic.ezikler.length };
+    return { adet, cesit, birlesim: birlesim.size, icerde, kipirdadi, basilan, sonra: ic.canlilar.length };
   });
   ok('mağarada en az 22 canlı, en az 20 çeşit; tüm mağaralarda 24 çeşit', can.adet >= 22 && can.cesit >= 20 && can.birlesim >= 24, JSON.stringify(can));
   ok('canlılar yürür ve hep yürünür zeminde kalır', can.icerde && can.kipirdadi >= can.adet / 3, JSON.stringify(can));
-  ok('üstüne basılan yavaş canlı ezilir, leke kalır', can.ezilen >= 1 && can.leke >= can.ezilen, JSON.stringify(can));
+  ok('üstüne basılan canlı ezilmez, hiçbiri eksilmez', can.basilan >= 1 && can.sonra === can.adet, JSON.stringify(can));
+  const bil = await p.evaluate(() => {
+    const ic = MAGARA_TEST.durum().ic, c = ic.canlilar[0], bos = magaraDokun(-500, -500, 1);
+    const once = [game.score, game.coins, game.player.hp, game.ghostsCaught].join();
+    const v = game.viewScale || 1; game.camera.x = c.x - 200 / v; game.camera.y = c.y - 150 / v; const tip = c.tip;
+    game.paused = false; game.canvas.dispatchEvent(new PointerEvent('pointerdown', { clientX: 200, clientY: 150, bubbles: true })); game.paused = true;
+    const el = document.getElementById('mag-bilgi');
+    const r = { bos, acik: !!el && el.classList.contains('show'), dogru: !!el && Number(el.dataset.tip) === tip, selam: c.selam > 0, ayni: once === [game.score, game.coins, game.player.hp, game.ghostsCaught].join(),
+      tam: Object.keys(MAGARA_TEST.CANLI).every((n) => MAGARA_BILGI[n] && MAGARA_BILGI[n][1].length > 20 && MAGARA_BILGI_KAYNAK[n]),
+      ceviri: Object.values(MAGARA_BILGI).flat().every((m) => ['en', 'es', 'zh', 'hi', 'ar'].every((d) => I18N[d][m])) };
+    magaraBilgiKapat(); r.kapandi = !el.classList.contains('show'); return r;
+  });
+  ok('MGB1: canlıya dokununca doğru bilgi kartı açılır, canlı zıplar, puan ve can değişmez; 24 bilgi 5 dile çevrili', !bil.bos && bil.acik && bil.dogru && bil.selam && bil.ayni && bil.tam && bil.ceviri && bil.kapandi, JSON.stringify(bil));
 
   // 9) Çevrimiçinde hiçbir şey yok
   const cev = await p.evaluate(() => {

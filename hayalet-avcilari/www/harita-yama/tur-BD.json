@@ -367,7 +367,7 @@
       "tur": "bordur",
       "katalog": "bord-BD-01",
       "x": 3938,
-      "y": 625,
+      "y": 601,
       "olcek": 1,
       "tohum": 17
     },
@@ -375,7 +375,7 @@
       "tur": "bordur",
       "katalog": "bord-BD-04",
       "x": 3866,
-      "y": 625,
+      "y": 601,
       "olcek": 1,
       "tohum": 18,
       "ayna": true
@@ -384,7 +384,7 @@
       "tur": "bordur",
       "katalog": "bord-BD-04",
       "x": 4010,
-      "y": 625,
+      "y": 601,
       "olcek": 1,
       "tohum": 19
     },
@@ -392,7 +392,7 @@
       "tur": "bordur",
       "katalog": "bord-BD-01",
       "x": 4778,
-      "y": 625,
+      "y": 565,
       "olcek": 1,
       "tohum": 20
     },
@@ -400,7 +400,7 @@
       "tur": "bordur",
       "katalog": "bord-BD-04",
       "x": 4706,
-      "y": 625,
+      "y": 565,
       "olcek": 1,
       "tohum": 21,
       "ayna": true
@@ -409,7 +409,7 @@
       "tur": "bordur",
       "katalog": "bord-BD-04",
       "x": 4850,
-      "y": 625,
+      "y": 565,
       "olcek": 1,
       "tohum": 22
     },

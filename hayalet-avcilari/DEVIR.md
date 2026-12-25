@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 25 Aralık 2026 (yerel, MARFEN): HDZ3 harita düzeni, MGB1 mağara bilgi kartı (web yayını 25 Ara; kullanıcı: "Harita düzeltmelerini ve mağara böceklerini oyundar.net'e yayınla."; Play yok)
+
+- İstekler kullanıcıdan koordinatör aracılığıyla geldi: bütün bölümlerin haritaları gözden geçirilsin ve düzeltilsin; mağarada böcek ezilmesi kalksın, yerine korkunç olmadıklarını anlatan bilgi gelsin.
+- HDZ3: 51 tur + 30 klasik harita, nesnelerin ekranda gerçekten çizilen boyuyla ölçüldü. Üst üste binen, nehre, kapıya, taka ya da mağara ağzına giren nesneler en yakın boş yere kaydırıldı. Sonuç yalnız `www/harita-yama/*.json` yamalarıdır; klasik haritalar için de `bolum-N` yaması eklendi. Yama çevrimiçi oyunda uygulanmaz (HARITA-YAMA.md).
+- Mağara ağzı çizimi 230 px iken yeri 70 px boşluğa göre seçiliyordu: `magara.js` önce 118, bulamazsa 70 dener. Bu düzeltme çevrimiçinde de geçerlidir.
+- MGB1: `www/magara-bilgi.js`, 24 canlı, 6 dil, kaynaklar `MAGARA_BILGI_KAYNAK` (arama özetlerinden; sayfaların tamamı okunmadı). Ezilme yalnız görsel ve sesti, puan ya da göreve bağlı değildi. Sınama `test/mgr1` 8b.
+
 ## 23 Aralık 2026 (yerel, MARFEN): YSG2 Yetenek Süresi + KUL3 kule tipleri (web yayını 24 Ara; kullanıcı: "Hayalet Avcıları'nın efor seslerini, Yetenek Süresi ile yeni kuleleri, … sınamalar temizse oyundar.net'e yayınla."; Play yok)
 
 - YSG2: tek geliştirme, bütün avcılar ortak (`save.yetenekSv` 0-5; `YETENEK_GEL`, `yetenekCarpani`, `yetenekSuresi`, game.js). Seviye başına %10, bedeller 500/1500/4000/10000/25000. Karakter gücü, görünmezlik, kasırga, dondurma uzar; mitralyöz enerjisi ve totem süreleri uzamaz. Ağ kuralı dondurmayı 5 sn ile sınırlar: istemci ikinci olayla tamamlar (`dondurYolla`, `dondurBekleyenGonder`).

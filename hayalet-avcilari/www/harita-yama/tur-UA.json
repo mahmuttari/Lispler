@@ -109,6 +109,12 @@
       "kimlik": 4,
       "x": 4619,
       "y": 795
+    },
+    {
+      "tur": "sandik",
+      "kimlik": 0,
+      "x": 720.24564,
+      "y": 692.9396959999999
     }
   ],
   "sil": [
@@ -204,16 +210,16 @@
     {
       "tur": "bordur",
       "katalog": "bord-UA-01",
-      "x": 3541,
-      "y": 370,
+      "x": 3748,
+      "y": 466,
       "olcek": 1,
       "tohum": 17
     },
     {
       "tur": "bordur",
       "katalog": "bord-UA-04",
-      "x": 3602,
-      "y": 370,
+      "x": 3809,
+      "y": 466,
       "olcek": 1,
       "tohum": 19
     },
@@ -253,7 +259,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-UA-01",
-      "x": 5971,
+      "x": 6007,
       "y": 328,
       "olcek": 1,
       "tohum": 24
@@ -261,7 +267,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-UA-04",
-      "x": 5911,
+      "x": 5947,
       "y": 328,
       "olcek": 1,
       "tohum": 25,
@@ -270,7 +276,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-UA-04",
-      "x": 6032,
+      "x": 6068,
       "y": 328,
       "olcek": 1,
       "tohum": 26

@@ -121,6 +121,30 @@
       "kimlik": 5,
       "x": 5540,
       "y": 230
+    },
+    {
+      "tur": "diken",
+      "kimlik": 2,
+      "x": 3541.7756766666666,
+      "y": 163.79915
+    },
+    {
+      "tur": "diken",
+      "kimlik": 5,
+      "x": 5949.002646666667,
+      "y": 385.0108
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 10,
+      "x": 4644.666666666666,
+      "y": 175
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 22,
+      "x": 6530,
+      "y": 257.5
     }
   ],
   "sil": [],
@@ -153,8 +177,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-CD-01",
-      "x": 1820,
-      "y": 690,
+      "x": 1803,
+      "y": 673,
       "olcek": 1,
       "tohum": 11,
       "aci": 20
@@ -162,8 +186,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-CD-01",
-      "x": 1881,
-      "y": 707,
+      "x": 1864,
+      "y": 690,
       "olcek": 1,
       "tohum": 12,
       "aci": 10
@@ -171,8 +195,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-CD-04",
-      "x": 1758,
-      "y": 668,
+      "x": 1741,
+      "y": 651,
       "olcek": 1,
       "tohum": 13,
       "aci": 20,
@@ -181,8 +205,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-CD-04",
-      "x": 1945,
-      "y": 721,
+      "x": 1928,
+      "y": 704,
       "olcek": 1,
       "tohum": 14,
       "aci": 10
@@ -256,7 +280,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-CD-01",
-      "x": 4707,
+      "x": 4755,
       "y": 425,
       "olcek": 1,
       "tohum": 23
@@ -264,7 +288,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-CD-01",
-      "x": 4770,
+      "x": 4818,
       "y": 425,
       "olcek": 1,
       "tohum": 24
@@ -272,7 +296,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-CD-04",
-      "x": 4642,
+      "x": 4690,
       "y": 425,
       "olcek": 1,
       "tohum": 25,
@@ -281,7 +305,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-CD-04",
-      "x": 4836,
+      "x": 4884,
       "y": 425,
       "olcek": 1,
       "tohum": 26
@@ -372,8 +396,8 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-kameriye-3",
-      "x": 5835,
-      "y": 356,
+      "x": 5798,
+      "y": 520,
       "olcek": 1,
       "tohum": 36,
       "boy": 118
@@ -381,8 +405,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-CD-03",
-      "x": 5833,
-      "y": 403,
+      "x": 5796,
+      "y": 567,
       "olcek": 1,
       "tohum": 37,
       "boy": 25,

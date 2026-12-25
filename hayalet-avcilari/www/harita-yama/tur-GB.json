@@ -109,6 +109,18 @@
       "kimlik": 7,
       "x": 3895,
       "y": 330
+    },
+    {
+      "tur": "canli",
+      "kimlik": 17,
+      "x": 4927.787533333333,
+      "y": 634
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 9,
+      "x": 4044.696039090833,
+      "y": 194.822796804
     }
   ],
   "sil": [],
@@ -305,7 +317,7 @@
       "tur": "obje3b",
       "katalog": "semb-GB-01",
       "x": 1974,
-      "y": 479,
+      "y": 443,
       "olcek": 1,
       "tohum": 30,
       "boy": 112
@@ -362,7 +374,7 @@
       "tur": "tasiyici",
       "katalog": "tas-bank-1",
       "x": 3590,
-      "y": 486,
+      "y": 426,
       "olcek": 1,
       "tohum": 36,
       "boy": 46
@@ -371,7 +383,7 @@
       "tur": "sembol",
       "katalog": "semb-GB-05",
       "x": 3592,
-      "y": 491,
+      "y": 431,
       "olcek": 1,
       "tohum": 37,
       "boy": 38,

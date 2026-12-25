@@ -117,12 +117,6 @@
       "y": 854
     },
     {
-      "tur": "ev",
-      "kimlik": 0,
-      "x": 4780,
-      "y": 265
-    },
-    {
       "tur": "duvar",
       "kimlik": 1,
       "x": 1000,
@@ -151,6 +145,18 @@
       "kimlik": 2,
       "x": 2885,
       "y": 170
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 10,
+      "x": 4654,
+      "y": 173.5
+    },
+    {
+      "tur": "ev",
+      "kimlik": 0,
+      "x": 4768,
+      "y": 541
     }
   ],
   "sil": [
@@ -349,8 +355,8 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-tezgah-3",
-      "x": 3870,
-      "y": 336,
+      "x": 3796,
+      "y": 564,
       "olcek": 1,
       "tohum": 27,
       "boy": 100
@@ -358,8 +364,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-MG-06",
-      "x": 3848,
-      "y": 375,
+      "x": 3774,
+      "y": 603,
       "olcek": 1,
       "tohum": 28,
       "boy": 23,
@@ -368,8 +374,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-MG-08",
-      "x": 3892,
-      "y": 377,
+      "x": 3818,
+      "y": 605,
       "olcek": 1,
       "tohum": 29,
       "boy": 20,

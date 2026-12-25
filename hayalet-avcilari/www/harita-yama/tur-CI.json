@@ -64,12 +64,6 @@
     },
     {
       "tur": "duvar",
-      "kimlik": 9,
-      "x": 3964,
-      "y": 185
-    },
-    {
-      "tur": "duvar",
       "kimlik": 13,
       "x": 4625,
       "y": 692
@@ -91,6 +85,12 @@
       "kimlik": 4,
       "x": 4981,
       "y": 810
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 9,
+      "x": 3964,
+      "y": 197
     }
   ],
   "sil": [
@@ -132,16 +132,16 @@
     {
       "tur": "bordur",
       "katalog": "bord-CI-01",
-      "x": 1808,
-      "y": 444,
+      "x": 1740,
+      "y": 469,
       "olcek": 1,
       "tohum": 11
     },
     {
       "tur": "bordur",
       "katalog": "bord-CI-04",
-      "x": 1731,
-      "y": 444,
+      "x": 1663,
+      "y": 469,
       "olcek": 1,
       "tohum": 12,
       "ayna": true
@@ -149,8 +149,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-CI-04",
-      "x": 1885,
-      "y": 444,
+      "x": 1817,
+      "y": 469,
       "olcek": 1,
       "tohum": 13
     },
@@ -225,7 +225,7 @@
       "tur": "obje3b",
       "katalog": "semb-CI-01",
       "x": 3704,
-      "y": 390,
+      "y": 342,
       "olcek": 1,
       "tohum": 23,
       "boy": 32

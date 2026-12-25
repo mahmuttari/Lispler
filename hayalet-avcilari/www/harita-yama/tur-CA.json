@@ -94,12 +94,6 @@
     },
     {
       "tur": "canli",
-      "kimlik": 9,
-      "x": 3598,
-      "y": 164.99999999999997
-    },
-    {
-      "tur": "canli",
       "kimlik": 15,
       "x": 2738,
       "y": 735
@@ -187,6 +181,18 @@
       "kimlik": 3,
       "x": 3660,
       "y": 285
+    },
+    {
+      "tur": "diken",
+      "kimlik": 2,
+      "x": 3839.302293333333,
+      "y": 264.90918999999997
+    },
+    {
+      "tur": "canli",
+      "kimlik": 9,
+      "x": 3598,
+      "y": 116.99999999999997
     }
   ],
   "sil": [
@@ -216,7 +222,7 @@
       "tur": "bordur",
       "katalog": "bord-CA-01",
       "x": 490,
-      "y": 446,
+      "y": 470,
       "olcek": 1,
       "tohum": 9
     },
@@ -224,7 +230,7 @@
       "tur": "bordur",
       "katalog": "bord-CA-04",
       "x": 425,
-      "y": 446,
+      "y": 470,
       "olcek": 1,
       "tohum": 10,
       "ayna": true
@@ -233,7 +239,7 @@
       "tur": "bordur",
       "katalog": "bord-CA-04",
       "x": 556,
-      "y": 446,
+      "y": 470,
       "olcek": 1,
       "tohum": 11
     },
@@ -241,7 +247,7 @@
       "tur": "bordur",
       "katalog": "bord-CA-01",
       "x": 605,
-      "y": 442,
+      "y": 466,
       "olcek": 1,
       "tohum": 12
     },
@@ -249,7 +255,7 @@
       "tur": "bordur",
       "katalog": "bord-CA-04",
       "x": 540,
-      "y": 442,
+      "y": 466,
       "olcek": 1,
       "tohum": 13,
       "ayna": true
@@ -258,7 +264,7 @@
       "tur": "bordur",
       "katalog": "bord-CA-04",
       "x": 671,
-      "y": 442,
+      "y": 466,
       "olcek": 1,
       "tohum": 14
     },
@@ -290,16 +296,16 @@
     {
       "tur": "bordur",
       "katalog": "bord-CA-01",
-      "x": 3788,
-      "y": 336,
+      "x": 3800,
+      "y": 467,
       "olcek": 1,
       "tohum": 18
     },
     {
       "tur": "bordur",
       "katalog": "bord-CA-04",
-      "x": 3723,
-      "y": 336,
+      "x": 3735,
+      "y": 467,
       "olcek": 1,
       "tohum": 19,
       "ayna": true
@@ -307,8 +313,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-CA-04",
-      "x": 3854,
-      "y": 336,
+      "x": 3866,
+      "y": 467,
       "olcek": 1,
       "tohum": 20
     },
@@ -384,8 +390,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-CA-07",
-      "x": 5896,
-      "y": 396,
+      "x": 6019,
+      "y": 444,
       "olcek": 1,
       "tohum": 29,
       "boy": 145

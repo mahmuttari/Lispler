@@ -148,12 +148,6 @@
     },
     {
       "tur": "canli",
-      "kimlik": 19,
-      "x": 3978,
-      "y": 865
-    },
-    {
-      "tur": "canli",
       "kimlik": 20,
       "x": 4570,
       "y": 775
@@ -181,6 +175,24 @@
       "kimlik": 1,
       "x": 5032,
       "y": 862
+    },
+    {
+      "tur": "diken",
+      "kimlik": 1,
+      "x": 2785.9041766666664,
+      "y": 135.27681
+    },
+    {
+      "tur": "cali",
+      "kimlik": 0,
+      "x": 6458.0252908235925,
+      "y": 285.2913452825421
+    },
+    {
+      "tur": "canli",
+      "kimlik": 19,
+      "x": 3978,
+      "y": 889
     }
   ],
   "sil": [
@@ -259,7 +271,7 @@
       "tur": "bordur",
       "katalog": "bord-PK-01",
       "x": 735,
-      "y": 600,
+      "y": 576,
       "olcek": 1,
       "tohum": 14
     },
@@ -267,7 +279,7 @@
       "tur": "bordur",
       "katalog": "bord-PK-01",
       "x": 795,
-      "y": 600,
+      "y": 576,
       "olcek": 1,
       "tohum": 15
     },
@@ -275,7 +287,7 @@
       "tur": "bordur",
       "katalog": "bord-PK-04",
       "x": 686,
-      "y": 600,
+      "y": 576,
       "olcek": 1,
       "tohum": 16,
       "ayna": true
@@ -284,23 +296,23 @@
       "tur": "bordur",
       "katalog": "bord-PK-04",
       "x": 844,
-      "y": 600,
+      "y": 576,
       "olcek": 1,
       "tohum": 17
     },
     {
       "tur": "bordur",
       "katalog": "bord-PK-01",
-      "x": 3610,
-      "y": 375,
+      "x": 3635,
+      "y": 517,
       "olcek": 1,
       "tohum": 18
     },
     {
       "tur": "bordur",
       "katalog": "bord-PK-04",
-      "x": 3561,
-      "y": 375,
+      "x": 3586,
+      "y": 517,
       "olcek": 1,
       "tohum": 19,
       "ayna": true
@@ -308,8 +320,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-PK-04",
-      "x": 3659,
-      "y": 375,
+      "x": 3684,
+      "y": 517,
       "olcek": 1,
       "tohum": 20
     },

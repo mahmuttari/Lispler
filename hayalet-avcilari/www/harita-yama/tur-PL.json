@@ -175,6 +175,12 @@
       "kimlik": 0,
       "x": 2788,
       "y": 396
+    },
+    {
+      "tur": "donati",
+      "kimlik": 6,
+      "x": 2736.133333333333,
+      "y": 237
     }
   ],
   "sil": [
@@ -380,7 +386,7 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-kameriye-1",
-      "x": 3890,
+      "x": 3854,
       "y": 677,
       "olcek": 1,
       "tohum": 33,
@@ -389,7 +395,7 @@
     {
       "tur": "obje3b",
       "katalog": "semb-PL-01",
-      "x": 3886,
+      "x": 3850,
       "y": 726,
       "olcek": 1,
       "tohum": 34,

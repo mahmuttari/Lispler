@@ -169,6 +169,12 @@
       "kimlik": 7,
       "x": 4055,
       "y": 305
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 16,
+      "x": 5918.757968007467,
+      "y": 511.1891317504
     }
   ],
   "sil": [
@@ -225,7 +231,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-ID-01",
-      "x": 2012,
+      "x": 1976,
       "y": 335,
       "olcek": 1,
       "tohum": 10,
@@ -234,7 +240,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-ID-04",
-      "x": 1925,
+      "x": 1889,
       "y": 331,
       "olcek": 1,
       "tohum": 11,
@@ -244,7 +250,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-ID-04",
-      "x": 2099,
+      "x": 2063,
       "y": 339,
       "olcek": 1,
       "tohum": 12,
@@ -348,7 +354,7 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-tezgah-3",
-      "x": 4896,
+      "x": 4860,
       "y": 430,
       "olcek": 1,
       "tohum": 25,
@@ -357,7 +363,7 @@
     {
       "tur": "sembol",
       "katalog": "semb-ID-08",
-      "x": 4896,
+      "x": 4860,
       "y": 469,
       "olcek": 1,
       "tohum": 26,

@@ -16,7 +16,7 @@ const FARE_SURUM = 10;
 const FARE_VARYANT = { "fare-cik": "fare-cik-", "fare-kac": "fare-kac-" };
 for (const ad of Object.keys(FARE_VARYANT)) for (let i = 1; i <= FARE_SURUM; i++) CANLI_SESLERI.push(FARE_VARYANT[ad] + i);
 // MGR5: mağara canlıları (ElevenLabs, araclar/sfx_canli.py)
-CANLI_SESLERI.push("mag-ezil-1", "mag-ezil-2", "mag-ezil-3", "mag-bocek-kac-1", "mag-bocek-kac-2", "mag-cirlak", "mag-kurbaga-1", "mag-kurbaga-2", "mag-sumuk", "mag-yarasa");
+CANLI_SESLERI.push("mag-bocek-kac-1", "mag-bocek-kac-2", "mag-cirlak", "mag-kurbaga-1", "mag-kurbaga-2", "mag-sumuk", "mag-yarasa");
 const audio = {
   ctx: null,
   enabled: true,
@@ -11946,10 +11946,12 @@ function damageBot(dmg) {
 // Ekrana dokunuş Bot'un üstündeyse 2,5 sn boyunca ona ateş et
 function botaDokun(clientX, clientY) {
   const b = game.bot;
-  if (!game.running || game.paused || !b || !game.player || game.player.dead) return;
+  if (!game.running || game.paused || !game.player || game.player.dead) return;
   const vs = game.viewScale || 1;
   const wx = clientX / vs + game.camera.x;
   const wy = clientY / vs + game.camera.y;
+  if (typeof magaraDokun === "function" && magaraDokun(wx, wy, vs)) return; // MGB1: mağara canlısına dokunuş bilgi kartı açar
+  if (!b) return;
   if (Math.hypot(wx - b.x, wy - (b.y - 8)) > 46) return;
   game.player.botTargetUntil = performance.now() + 2500;
 }

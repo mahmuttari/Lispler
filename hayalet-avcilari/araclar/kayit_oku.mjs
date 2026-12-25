@@ -41,6 +41,7 @@ function argumanlar(argv) {
 }
 
 async function belirtec() {
+  if (process.env.HAYALET_DB_TOKEN) return process.env.HAYALET_DB_TOKEN; // GitHub işi (hayalet-kayit-silme.yml): kısa ömürlü belirteç
   let auth;
   try { auth = require("../firebase/node_modules/firebase-tools/lib/auth.js"); }
   catch (_) { throw new Error("firebase-tools bulunamadı: önce `cd firebase && npm ci`"); }

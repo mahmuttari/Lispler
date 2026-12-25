@@ -2697,4 +2697,11 @@ I18N.zh = {
   "Tırtıl": "毛毛虫", // MGB1
   "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "它长大时会变成全新的身体，最后成为蝴蝶或飞蛾。", // MGB1
   "🔎 Böceklere dokun, onları tanı!": "🔎 点一点小虫，认识它们！", // MGB1
+  "Reklam çerezleri": "广告 Cookie", // CRZ1
+  "Oyunda reklam göstermek için Google çerez kullanır. Kabul edersen reklam gösterilir. Reddedersen oyunu reklamsız, eksiksiz oynarsın; yalnız reklam izleyerek ödül alma kapalı olur.": "Google 使用 Cookie 在游戏中展示广告。接受则显示广告；拒绝则可无广告畅玩完整游戏，仅关闭看广告得奖励。", // CRZ1
+  "Seçimini ana menüdeki 🔒 Gizlilik düğmesinden istediğin zaman değiştirebilirsin. Çocuksan bu seçimi bir büyüğünle yap.": "你可以随时通过主菜单的 🔒 隐私按钮更改选择。小朋友请和大人一起选择。", // CRZ1
+  "Kabul et": "接受", // CRZ1
+  "Reddet": "拒绝", // CRZ1
+  "Gizlilik politikası": "隐私政策", // CRZ1
+  "Şu anki seçimin: {a}": "当前选择：{a}", // CRZ1
 };

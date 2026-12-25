@@ -4457,3 +4457,15 @@ body.is-tablet .mag-bilgi { font-size: 18px; max-width: 560px; }
 @keyframes magBilgiGel { from { transform: translateX(-50%) translateY(-24px) scale(0.7); } to { transform: translateX(-50%); } }
 @keyframes magBilgiSallan { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg) translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .mag-bilgi.show, .mag-bilgi.show .mag-bilgi-resim img { animation: none; } }
+
+/* CRZ1: reklam çerezi onayı (reklam-web.js, yalnız web). İki düğme aynı boyda ve aynı renkte */
+.cerez-onay { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(8, 4, 20, 0.72); }
+.cerez-kutu { width: min(520px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 18px 20px; border-radius: 22px; border: 2px solid rgba(192, 132, 252, 0.7); background: linear-gradient(180deg, #33195f, #180b33); color: #f5efff; font-size: 15px; line-height: 1.4; text-align: start; animation: cerezGel 0.3s ease-out; }
+.cerez-kutu h2 { margin: 0 0 8px; font-family: var(--font-baslik); font-size: 21px; }
+.cerez-kutu p { margin: 0 0 9px; }
+.cerez-kutu a { color: #d8b4fe; text-decoration: underline; }
+.cerez-dugmeler { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 8px; }
+.cerez-dugmeler button { min-height: 50px; padding: 8px; border-radius: 14px; border: 2px solid #c4a1ff; background: #6d3fc0; color: #fff; font: 800 17px var(--font-baslik); cursor: pointer; }
+.cerez-dugmeler button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@keyframes cerezGel { from { transform: translateY(18px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cerez-kutu { animation: none; } }

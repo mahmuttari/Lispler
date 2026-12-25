@@ -2697,4 +2697,11 @@ I18N.es = {
   "Tırtıl": "Oruga", // MGB1
   "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "Al crecer cambia a un cuerpo totalmente nuevo y se vuelve mariposa o polilla.", // MGB1
   "🔎 Böceklere dokun, onları tanı!": "🔎 ¡Toca los bichos para conocerlos!", // MGB1
+  "Reklam çerezleri": "Cookies publicitarias", // CRZ1
+  "Oyunda reklam göstermek için Google çerez kullanır. Kabul edersen reklam gösterilir. Reddedersen oyunu reklamsız, eksiksiz oynarsın; yalnız reklam izleyerek ödül alma kapalı olur.": "Google usa cookies para mostrar anuncios en el juego. Si aceptas, verás anuncios. Si rechazas, juegas el juego completo sin anuncios; solo se desactivan los premios por ver anuncios.", // CRZ1
+  "Seçimini ana menüdeki 🔒 Gizlilik düğmesinden istediğin zaman değiştirebilirsin. Çocuksan bu seçimi bir büyüğünle yap.": "Puedes cambiar tu elección cuando quieras con el botón 🔒 Privacidad del menú principal. Si eres niño o niña, elige con un adulto.", // CRZ1
+  "Kabul et": "Aceptar", // CRZ1
+  "Reddet": "Rechazar", // CRZ1
+  "Gizlilik politikası": "Política de privacidad", // CRZ1
+  "Şu anki seçimin: {a}": "Tu elección actual: {a}", // CRZ1
 };

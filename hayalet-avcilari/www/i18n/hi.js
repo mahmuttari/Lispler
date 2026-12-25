@@ -2697,4 +2697,11 @@ I18N.hi = {
   "Tırtıl": "इल्ली", // MGB1
   "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "बढ़ते हुए इसका शरीर बिल्कुल नया बन जाता है और यह तितली या पतंगा बन जाती है।", // MGB1
   "🔎 Böceklere dokun, onları tanı!": "🔎 कीड़ों को छूकर उन्हें जानो!", // MGB1
+  "Reklam çerezleri": "विज्ञापन कुकीज़", // CRZ1
+  "Oyunda reklam göstermek için Google çerez kullanır. Kabul edersen reklam gösterilir. Reddedersen oyunu reklamsız, eksiksiz oynarsın; yalnız reklam izleyerek ödül alma kapalı olur.": "खेल में विज्ञापन दिखाने के लिए Google कुकीज़ का उपयोग करता है। स्वीकार करने पर विज्ञापन दिखेंगे। अस्वीकार करने पर पूरा खेल बिना विज्ञापन खेलोगे; सिर्फ़ विज्ञापन देखकर मिलने वाले इनाम बंद रहेंगे।", // CRZ1
+  "Seçimini ana menüdeki 🔒 Gizlilik düğmesinden istediğin zaman değiştirebilirsin. Çocuksan bu seçimi bir büyüğünle yap.": "मुख्य मेन्यू के 🔒 गोपनीयता बटन से अपनी पसंद कभी भी बदल सकते हो। अगर तुम बच्चे हो तो किसी बड़े के साथ चुनो।", // CRZ1
+  "Kabul et": "स्वीकार करें", // CRZ1
+  "Reddet": "अस्वीकार करें", // CRZ1
+  "Gizlilik politikası": "गोपनीयता नीति", // CRZ1
+  "Şu anki seçimin: {a}": "अभी की पसंद: {a}", // CRZ1
 };

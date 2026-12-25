@@ -2695,4 +2695,11 @@ I18N.ar = {
   "Tırtıl": "اليرقة", // MGB1
   "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "عندما تكبر يتحول جسمها إلى جسم جديد تمامًا، وتصبح فراشة أو عثة.", // MGB1
   "🔎 Böceklere dokun, onları tanı!": "🔎 المس الحشرات لتتعرف عليها!", // MGB1
+  "Reklam çerezleri": "ملفات تعريف الارتباط الإعلانية", // CRZ1
+  "Oyunda reklam göstermek için Google çerez kullanır. Kabul edersen reklam gösterilir. Reddedersen oyunu reklamsız, eksiksiz oynarsın; yalnız reklam izleyerek ödül alma kapalı olur.": "تستخدم Google ملفات تعريف الارتباط لعرض الإعلانات في اللعبة. إذا قبلت تظهر الإعلانات. وإذا رفضت تلعب اللعبة كاملة بلا إعلانات، وتتوقف فقط مكافآت مشاهدة الإعلانات.", // CRZ1
+  "Seçimini ana menüdeki 🔒 Gizlilik düğmesinden istediğin zaman değiştirebilirsin. Çocuksan bu seçimi bir büyüğünle yap.": "يمكنك تغيير اختيارك في أي وقت من زر 🔒 الخصوصية في القائمة الرئيسية. إن كنت طفلًا فاختر مع شخص كبير.", // CRZ1
+  "Kabul et": "قبول", // CRZ1
+  "Reddet": "رفض", // CRZ1
+  "Gizlilik politikası": "سياسة الخصوصية", // CRZ1
+  "Şu anki seçimin: {a}": "اختيارك الحالي: {a}", // CRZ1
 };

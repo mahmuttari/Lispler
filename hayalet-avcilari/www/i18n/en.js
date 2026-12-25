@@ -2697,4 +2697,11 @@ I18N.en = {
   "Tırtıl": "Caterpillar", // MGB1
   "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "As it grows it changes into a whole new body and becomes a butterfly or a moth.", // MGB1
   "🔎 Böceklere dokun, onları tanı!": "🔎 Tap the bugs to get to know them!", // MGB1
+  "Reklam çerezleri": "Advertising cookies", // CRZ1
+  "Oyunda reklam göstermek için Google çerez kullanır. Kabul edersen reklam gösterilir. Reddedersen oyunu reklamsız, eksiksiz oynarsın; yalnız reklam izleyerek ödül alma kapalı olur.": "Google uses cookies to show ads in the game. If you accept, ads are shown. If you decline, you play the full game without ads; only the rewards for watching ads are off.", // CRZ1
+  "Seçimini ana menüdeki 🔒 Gizlilik düğmesinden istediğin zaman değiştirebilirsin. Çocuksan bu seçimi bir büyüğünle yap.": "You can change your choice any time with the 🔒 Privacy button in the main menu. If you are a child, choose together with a grown-up.", // CRZ1
+  "Kabul et": "Accept", // CRZ1
+  "Reddet": "Decline", // CRZ1
+  "Gizlilik politikası": "Privacy policy", // CRZ1
+  "Şu anki seçimin: {a}": "Your current choice: {a}", // CRZ1
 };

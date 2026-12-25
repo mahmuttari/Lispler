@@ -13,6 +13,10 @@
      = "1" ile açar.
    - Reklam içerik sınırı (en çok G), AB onayı (CMP) ve çocuklara yönelik ayarlar AdSense hesabında yapılır
      (Engelleme denetimleri › hassas kategoriler; Gizlilik ve mesajlaşma). Yayıncı kimliği AdMob ile aynı hesap.
+   - CRZ1 (kullanıcı, 25 Aralık 2026: "Çerez onayını yapalım", hedef kitle "Aile ve çocuk"): Google betiği ONAYDAN ÖNCE YÜKLENMEZ.
+     Kendi onay penceremiz her ülkede sorar (Kabul et / Reddet aynı boyda). Reddedince reklam yok, oyun eksiksiz sürer. Seçim
+     localStorage "hayaletReklamOnay"da durur; ana menüdeki 🔒 Gizlilik düğmesinden değişir. Kabul edilse de istekler çocuklara
+     yönelik (data-tag-for-child-directed-treatment="1") ve kişiselleştirilmemiş (requestNonPersonalizedAds=1) gider.
    - Yerel/deneme adreslerinde (localhost, ?reklamdeneme=1) data-adbreak-test="on": Google deneme reklamı gösterir.
    ============================================================ */
 (function () {
@@ -31,18 +35,86 @@
   let betikDurum = "yukleniyor"; // "yukleniyor" | "hazir" | "hata"
   const betikBekleyen = [];
   const betikBitti = (d) => { if (betikDurum !== "yukleniyor") return; betikDurum = d; betikBekleyen.splice(0).forEach((f) => f(d)); };
-  const s = document.createElement("script");
-  s.async = true;
-  s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + YAYINCI;
-  s.crossOrigin = "anonymous";
-  s.setAttribute("data-ad-client", YAYINCI);
-  s.setAttribute("data-ad-frequency-hint", "30s"); // asıl sınırı reklam.js koyar (4 dk, saatte 4); Google'ın alt sınırı
-  let deneme = false;
-  try { deneme = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || new URLSearchParams(location.search).has("reklamdeneme"); } catch (_) { /* eski tarayıcı */ }
-  if (deneme) s.setAttribute("data-adbreak-test", "on");
-  s.onerror = () => betikBitti("hata"); // reklam engelleyici ya da ağ yok: reklamsız oynanır
-  (document.head || document.documentElement).appendChild(s);
-  adConfig({ preloadAdBreaks: "on", sound: "on", onReady: () => betikBitti("hazir") });
+  let betikIstendi = false;
+  function betikYukle() { // yalnız onay "kabul" iken çağrılır
+    if (betikIstendi) return;
+    betikIstendi = true;
+    window.adsbygoogle.requestNonPersonalizedAds = 1;
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + YAYINCI;
+    s.crossOrigin = "anonymous";
+    s.setAttribute("data-ad-client", YAYINCI);
+    s.setAttribute("data-ad-frequency-hint", "30s"); // asıl sınırı reklam.js koyar (4 dk, saatte 4); Google'ın alt sınırı
+    s.setAttribute("data-tag-for-child-directed-treatment", "1"); // hedef kitle aile ve çocuk
+    let deneme = false;
+    try { deneme = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || new URLSearchParams(location.search).has("reklamdeneme"); } catch (_) { /* eski tarayıcı */ }
+    if (deneme) s.setAttribute("data-adbreak-test", "on");
+    s.onerror = () => betikBitti("hata"); // reklam engelleyici ya da ağ yok: reklamsız oynanır
+    (document.head || document.documentElement).appendChild(s);
+    adConfig({ preloadAdBreaks: "on", sound: "on", onReady: () => betikBitti("hazir") });
+  }
+  async function betikBekle() {
+    betikYukle();
+    if (betikDurum === "yukleniyor") await new Promise((coz) => { betikBekleyen.push(coz); setTimeout(coz, 8000); });
+    return betikDurum !== "hata";
+  }
+
+  // ---- CRZ1: onay ----
+  const ONAY = "hayaletReklamOnay";
+  let onayBellek = null; // depolama kapalıysa yalnız bu oturum
+  function onayOku() {
+    try { const o = JSON.parse(localStorage.getItem(ONAY) || "null"); if (o && (o.s === "kabul" || o.s === "ret")) return o.s; } catch (_) { /* bozuk ya da kapalı */ }
+    return onayBellek;
+  }
+  function onayYaz(s) {
+    onayBellek = s;
+    try { localStorage.setItem(ONAY, JSON.stringify({ v: 1, s, z: Date.now() })); } catch (_) { /* depolama kapalı */ }
+  }
+  // Onay geri alınınca reklam betiğinin bu sitede bıraktığı çerezler silinir (Google'ın kendi alan adındakileri tarayıcı ayarları siler)
+  function reklamCerezleriniSil() {
+    try {
+      for (const c of document.cookie.split(";")) {
+        const ad = c.split("=")[0].trim();
+        if (!/^(__gads|__gpi|__eoi|__gpi_optout|_gcl_\w+)$/.test(ad)) continue;
+        const p = location.hostname.split(".");
+        for (let i = 0; i < Math.max(1, p.length - 1); i++) document.cookie = `${ad}=; Max-Age=0; path=/; domain=.${p.slice(i).join(".")}`;
+        document.cookie = `${ad}=; Max-Age=0; path=/`;
+      }
+    } catch (_) { /* çerez kapalı */ }
+  }
+  const cev = (m, d) => (typeof window.t === "function" ? window.t(m, d) : m);
+  let pencere = null; // açık pencerenin sözü: ikinci çağrı aynı pencereyi bekler
+  function onayPenceresi() {
+    if (pencere) return pencere;
+    pencere = new Promise((coz) => {
+      const el = document.createElement("div");
+      el.className = "cerez-onay"; el.id = "cerez-onay";
+      el.innerHTML = '<div class="cerez-kutu" role="dialog" aria-modal="true" aria-labelledby="cerez-baslik"><h2 id="cerez-baslik"></h2><p></p><p></p>' +
+        '<p class="cerez-simdi"></p><div class="cerez-dugmeler"><button type="button" data-s="kabul"></button><button type="button" data-s="ret"></button></div>' +
+        '<a href="/gizlilik.html" target="_blank" rel="noopener"></a></div>';
+      const p = el.querySelectorAll("p"), b = el.querySelectorAll("button"), simdi = onayOku();
+      el.querySelector("h2").textContent = "🍪 " + cev("Reklam çerezleri");
+      p[0].textContent = cev("Oyunda reklam göstermek için Google çerez kullanır. Kabul edersen reklam gösterilir. Reddedersen oyunu reklamsız, eksiksiz oynarsın; yalnız reklam izleyerek ödül alma kapalı olur.");
+      p[1].textContent = cev("Seçimini ana menüdeki 🔒 Gizlilik düğmesinden istediğin zaman değiştirebilirsin. Çocuksan bu seçimi bir büyüğünle yap.");
+      b[0].textContent = cev("Kabul et"); b[1].textContent = cev("Reddet");
+      if (simdi) p[2].textContent = cev("Şu anki seçimin: {a}", { a: cev(simdi === "kabul" ? "Kabul et" : "Reddet") }); else p[2].remove();
+      el.querySelector("a").textContent = cev("Gizlilik politikası");
+      // Oyunun klavye ve dokunuş dinleyicileri pencerenin altında çalışmasın; Tab pencerede kalır
+      for (const o of ["pointerdown", "touchstart", "mousedown", "keyup"]) el.addEventListener(o, (e) => e.stopPropagation());
+      const odak = [b[0], b[1], el.querySelector("a")];
+      el.addEventListener("keydown", (e) => {
+        e.stopPropagation();
+        if (e.key === "Tab") { e.preventDefault(); const i = odak.indexOf(document.activeElement); odak[(i + (e.shiftKey ? 2 : 1)) % 3].focus(); }
+      });
+      const sec = (s) => { onayYaz(s); el.remove(); pencere = null; coz(s); };
+      b.forEach((x) => x.addEventListener("click", () => sec(x.dataset.s)));
+      el.tabIndex = -1;
+      document.body.appendChild(el); el.focus(); // hiçbir düğme önceden seçili değil
+    });
+    return pencere;
+  }
+  const onayBilgi = (ok, durum) => ({ status: durum || "OBTAINED", canRequestAds: ok, isConsentFormAvailable: true, privacyOptionsRequirementStatus: "REQUIRED" });
 
   const dinleyiciler = {};
   const yay = (ad, veri) => (dinleyiciler[ad] || []).slice().forEach((f) => { try { f(veri || {}); } catch (e) { console.warn("ReklamWeb", ad, e); } });
@@ -93,21 +165,21 @@
 
   window.ReklamWeb = {
     web: true,
-    async initialize() {
-      if (betikDurum === "yukleniyor") {
-        const d = await new Promise((coz) => { betikBekleyen.push(coz); setTimeout(() => coz(betikDurum), 8000); });
-        if (d === "hata") throw new Error("adsbygoogle yüklenemedi");
-      } else if (betikDurum === "hata") throw new Error("adsbygoogle yüklenemedi");
-    },
-    // AB onayı AdSense'in kendi onay iletisiyle (Google CMP) sayfa açılışında sorulur
+    async initialize() { /* betik onaydan sonra yüklenir (requestConsentInfo / showConsentForm) */ },
     async requestConsentInfo() {
-      const fc = !!(window.googlefc && typeof window.googlefc.showRevocationMessage === "function");
-      return { status: "OBTAINED", canRequestAds: true, isConsentFormAvailable: false,
-        privacyOptionsRequirementStatus: fc ? "REQUIRED" : "NOT_REQUIRED" };
+      const s = onayOku();
+      if (!s) return onayBilgi(false, "REQUIRED");
+      return onayBilgi(s === "kabul" && await betikBekle());
     },
-    async showConsentForm() { return this.requestConsentInfo(); },
+    async showConsentForm() { await onayPenceresi(); return this.requestConsentInfo(); },
+    // 🔒 Gizlilik düğmesi: seçim değişince reklam hemen açılır ya da kapanır
     async showPrivacyOptionsForm() {
-      if (window.googlefc && typeof window.googlefc.showRevocationMessage === "function") window.googlefc.showRevocationMessage();
+      const once = onayOku(), s = await onayPenceresi();
+      if (s === once) return;
+      if (s === "kabul") { if (typeof window.reklamBaslat === "function") await window.reklamBaslat(); return; }
+      window.adsbygoogle.pauseAdRequests = 1;
+      reklamCerezleriniSil();
+      if (betikIstendi) location.reload(); // yüklenmiş Google betiği ancak sayfa yenilenince tamamen kalkar
     },
     // H5 API geçiş reklamını kendisi önceden yükler (preloadAdBreaks)
     async prepareInterstitial() { if (betikDurum === "hata") throw new Error("reklam yok"); },

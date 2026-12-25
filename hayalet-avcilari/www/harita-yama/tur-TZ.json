@@ -160,21 +160,9 @@
     },
     {
       "tur": "canli",
-      "kimlik": 3,
-      "x": 2634,
-      "y": 131
-    },
-    {
-      "tur": "canli",
       "kimlik": 4,
       "x": 1761,
       "y": 131
-    },
-    {
-      "tur": "canli",
-      "kimlik": 5,
-      "x": 3115,
-      "y": 145
     },
     {
       "tur": "canli",
@@ -265,6 +253,30 @@
       "kimlik": 4,
       "x": 4790,
       "y": 382
+    },
+    {
+      "tur": "canli",
+      "kimlik": 3,
+      "x": 2634,
+      "y": 83
+    },
+    {
+      "tur": "canli",
+      "kimlik": 5,
+      "x": 3098,
+      "y": 128
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 20,
+      "x": 6592,
+      "y": 156.5
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 13,
+      "x": 4881.491383372533,
+      "y": 181.980141424
     }
   ],
   "sil": [
@@ -415,8 +427,8 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-kameriye-3",
-      "x": 3950,
-      "y": 407,
+      "x": 3882,
+      "y": 432,
       "olcek": 1,
       "tohum": 22,
       "boy": 118
@@ -424,8 +436,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-TZ-02",
-      "x": 3908,
-      "y": 451,
+      "x": 3840,
+      "y": 476,
       "olcek": 1,
       "tohum": 23,
       "boy": 35,

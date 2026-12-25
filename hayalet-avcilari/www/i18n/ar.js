@@ -2646,4 +2646,60 @@ I18N.ar = {
   "Şimdi: +%{a}": "الآن: +{a}%", // KUL3 + YSG2
   "Şimdi: +%{a} → +%{b}": "الآن: +{a}% ← +{b}%", // KUL3 + YSG2
   "⏳ Yetenek süresi +%{a} oldu!": "⏳ أصبحت مدة القدرات +{a}%!", // KUL3 + YSG2
+  "Yer böceği": "خنفساء الأرض", // MGB1
+  "Bahçenin dostudur: bitkilere zarar veren küçük böcekleri yer.": "صديقة الحديقة: تأكل الحشرات الصغيرة التي تضر النباتات.", // MGB1
+  "Hamam böceği": "الصرصور", // MGB1
+  "Türlerinin çoğu evde değil doğada yaşar; kuru yaprakları toprağa geri kazandırır.": "معظم أنواعه تعيش في الطبيعة لا في البيوت، وتعيد الأوراق اليابسة إلى التربة.", // MGB1
+  "Çıyan": "أم أربع وأربعين", // MGB1
+  "Bacak çiftlerinin sayısı hep tektir! Sinek ve böcek avlar. Uzaktan izle, dokunma.": "عدد أزواج أرجلها فردي دائمًا! تصطاد الذباب والحشرات. راقبها من بعيد ولا تلمسها.", // MGB1
+  "Karınca": "النملة", // MGB1
+  "Kendi ağırlığının 10-50 katını taşıyabilir. Ağır yükleri arkadaşlarıyla birlikte çeker.": "تستطيع حمل 10 إلى 50 ضعف وزنها، وتسحب الأحمال الثقيلة مع صديقاتها.", // MGB1
+  "Sarı uğur böceği": "الدعسوقة الصفراء", // MGB1
+  "Yaprakların üstündeki küfü yer, yani bitkileri temizler.": "تأكل العفن الذي على الأوراق، فتساعد في تنظيف النباتات.", // MGB1
+  "Kulağakaçan": "أبو مقص", // MGB1
+  "Adına bakma, kulağa kaçmaz! Anne kulağakaçan yumurtalarını temizler ve korur.": "لا يدخل الأذن كما يُقال! الأم تنظف بيضها وتحرسه.", // MGB1
+  "Mağara örümceği": "عنكبوت الكهف", // MGB1
+  "Örümceklerin neredeyse hepsi insana zararsızdır ve pek çok böcek yer. Uzaktan izle.": "معظم العناكب لا تؤذي الناس، وهي تأكل حشرات كثيرة. راقبه من بعيد.", // MGB1
+  "Akrep": "العقرب", // MGB1
+  "Morötesi ışıkta mavi-yeşil parlar. Anne akrep yavrularını sırtında taşır. Uzaktan izle, dokunma.": "يتوهج بالأزرق المخضر تحت الأشعة فوق البنفسجية، والأم تحمل صغارها على ظهرها. لا تلمسه.", // MGB1
+  "Mağara çekirgesi": "جدجد الكهف", // MGB1
+  "Zehri yoktur. Karanlıkta yolunu upuzun antenleriyle bulur.": "ليس له سم، ويتحسس طريقه في الظلام بقرني استشعار طويلين جدًا.", // MGB1
+  "Tespih böceği": "حمار قبان", // MGB1
+  "Böcek değil, karidesin akrabasıdır! Korkunca top gibi yuvarlanır.": "ليس حشرة بل قريب للروبيان! وعندما يخاف يلتف مثل الكرة.", // MGB1
+  "Kırkayak": "ألفية الأرجل", // MGB1
+  "Isırmaz, sokmaz. Kuru yaprakları yiyip toprağa geri kazandırır.": "لا تعض ولا تلسع. تأكل الأوراق اليابسة وتعيدها إلى التربة.", // MGB1
+  "Gümüşçün": "السمك الفضي", // MGB1
+  "İnsanı ısırmaz. Adını gümüş gibi parlayan pullarından alır.": "لا يعض الناس، وقد سُمي بذلك لحراشفه الفضية اللامعة.", // MGB1
+  "Mağara semenderi": "سمندل الكهف", // MGB1
+  "Çok uzun yaşar: 100 yılı aşabileceği hesaplanıyor. Biri yedi yıl neredeyse hiç kıpırdamadı!": "يعيش طويلًا جدًا: يُقدَّر أنه قد يتجاوز 100 عام. وأحدها لم يتحرك تقريبًا سبع سنوات!", // MGB1
+  "Fare": "الفأر", // MGB1
+  "Erkek fareler şarkı söyler! Sesleri o kadar incedir ki biz duyamayız.": "ذكور الفئران تغني! لكن صوتها رفيع جدًا فلا نسمعه.", // MGB1
+  "Kara kurbağası": "العلجوم", // MGB1
+  "Siğil yapmaz, bu yalnız bir masal. Sümüklü böcekleri yiyerek bahçeye yardım eder.": "لا يسبب الثآليل، فهذه مجرد خرافة. يساعد الحديقة بأكل البزاقات.", // MGB1
+  "Salyangoz": "الحلزون", // MGB1
+  "Ağzında binlerce minicik diş vardır; yiyeceğini onlarla törpüler.": "في فمه آلاف الأسنان الصغيرة جدًا يبرد بها طعامه.", // MGB1
+  "Sümüklü böcek": "البزاقة", // MGB1
+  "Sümüğü, yerde yumuşacık kaymasına yardım eder.": "يساعدها مخاطها على الانزلاق بنعومة فوق الأرض.", // MGB1
+  "Yarasa": "الخفاش", // MGB1
+  "Avını sesinin yankısıyla bulur ve her gece bir sürü böcek yer. Uzaktan izle, dokunma.": "يجد فريسته بصدى صوته ويأكل حشرات كثيرة كل ليلة. راقبه من بعيد ولا تلمسه.", // MGB1
+  "Kristal böceği": "خنفساء الكريستال", // MGB1
+  "Bu bir masal böceği! Gerçek mücevher böceklerinin parıltısı boyadan değil, kabuğunun yapısından gelir.": "هذه من الخيال! أما خنافس الجواهر الحقيقية فتلمع بسبب بنية قشرتها لا بسبب صبغة.", // MGB1
+  "Buz örümceği": "عنكبوت الجليد", // MGB1
+  "Bu bir masal örümceği! Ama gerçekte de bazı örümcekler kışın karın altında dolaşır.": "هذا من الخيال! لكن بعض العناكب الحقيقية تنشط تحت الثلج في الشتاء.", // MGB1
+  "Lav böceği": "خنفساء الحمم", // MGB1
+  "Bu bir masal böceği! Gerçekte bazı böcekler orman yangınının sıcaklığını kilometrelerce uzaktan sezer.": "هذه من الخيال! لكن بعض الخنافس الحقيقية تشعر بحرارة حريق الغابة من على بعد كيلومترات.", // MGB1
+  "Maden sıçanı": "جرذ المنجم", // MGB1
+  "Sıçanlar gıdıklanınca bizim duyamadığımız incecik sesler çıkarır, sanki güler gibi!": "عندما تُدغدغ الجرذان تصدر أصواتًا رفيعة لا نسمعها، وكأنها تضحك!", // MGB1
+  "Işıldayan larva": "اليرقة المضيئة", // MGB1
+  "Mavi ışığıyla minik uçan böcekleri kendine çeker.": "يجذب ضوؤها الأزرق الحشرات الطائرة الصغيرة.", // MGB1
+  "Tırtıl": "اليرقة", // MGB1
+  "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "عندما تكبر يتحول جسمها إلى جسم جديد تمامًا، وتصبح فراشة أو عثة.", // MGB1
+  "🔎 Böceklere dokun, onları tanı!": "🔎 المس الحشرات لتتعرف عليها!", // MGB1
+  "Reklam çerezleri": "ملفات تعريف الارتباط الإعلانية", // CRZ1
+  "Oyunda reklam göstermek için Google çerez kullanır. Kabul edersen reklam gösterilir. Reddedersen oyunu reklamsız, eksiksiz oynarsın; yalnız reklam izleyerek ödül alma kapalı olur.": "تستخدم Google ملفات تعريف الارتباط لعرض الإعلانات في اللعبة. إذا قبلت تظهر الإعلانات. وإذا رفضت تلعب اللعبة كاملة بلا إعلانات، وتتوقف فقط مكافآت مشاهدة الإعلانات.", // CRZ1
+  "Seçimini ana menüdeki 🔒 Gizlilik düğmesinden istediğin zaman değiştirebilirsin. Çocuksan bu seçimi bir büyüğünle yap.": "يمكنك تغيير اختيارك في أي وقت من زر 🔒 الخصوصية في القائمة الرئيسية. إن كنت طفلًا فاختر مع شخص كبير.", // CRZ1
+  "Kabul et": "قبول", // CRZ1
+  "Reddet": "رفض", // CRZ1
+  "Gizlilik politikası": "سياسة الخصوصية", // CRZ1
+  "Şu anki seçimin: {a}": "اختيارك الحالي: {a}", // CRZ1
 };

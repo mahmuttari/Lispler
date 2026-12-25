@@ -2648,4 +2648,60 @@ I18N.es = {
   "Şimdi: +%{a}": "Ahora: +{a} %", // KUL3 + YSG2
   "Şimdi: +%{a} → +%{b}": "Ahora: +{a} % → +{b} %", // KUL3 + YSG2
   "⏳ Yetenek süresi +%{a} oldu!": "⏳ ¡La duración de habilidades es ahora +{a} %!", // KUL3 + YSG2
+  "Yer böceği": "Escarabajo de tierra", // MGB1
+  "Bahçenin dostudur: bitkilere zarar veren küçük böcekleri yer.": "Amigo del jardín: se come los pequeños insectos que dañan las plantas.", // MGB1
+  "Hamam böceği": "Cucaracha", // MGB1
+  "Türlerinin çoğu evde değil doğada yaşar; kuru yaprakları toprağa geri kazandırır.": "La mayoría vive en la naturaleza, no en casas. Convierte hojas secas en tierra.", // MGB1
+  "Çıyan": "Ciempiés", // MGB1
+  "Bacak çiftlerinin sayısı hep tektir! Sinek ve böcek avlar. Uzaktan izle, dokunma.": "¡Siempre tiene un número impar de pares de patas! Caza moscas e insectos. Míralo de lejos, sin tocar.", // MGB1
+  "Karınca": "Hormiga", // MGB1
+  "Kendi ağırlığının 10-50 katını taşıyabilir. Ağır yükleri arkadaşlarıyla birlikte çeker.": "Puede cargar de 10 a 50 veces su peso. Las cargas pesadas las mueven en equipo.", // MGB1
+  "Sarı uğur böceği": "Mariquita amarilla", // MGB1
+  "Yaprakların üstündeki küfü yer, yani bitkileri temizler.": "Come el moho de las hojas, así ayuda a limpiar las plantas.", // MGB1
+  "Kulağakaçan": "Tijereta", // MGB1
+  "Adına bakma, kulağa kaçmaz! Anne kulağakaçan yumurtalarını temizler ve korur.": "¡No se mete en las orejas! La madre limpia y cuida sus huevos.", // MGB1
+  "Mağara örümceği": "Araña de cueva", // MGB1
+  "Örümceklerin neredeyse hepsi insana zararsızdır ve pek çok böcek yer. Uzaktan izle.": "Casi todas las arañas son inofensivas para las personas y comen muchos insectos. Mírala de lejos.", // MGB1
+  "Akrep": "Escorpión", // MGB1
+  "Morötesi ışıkta mavi-yeşil parlar. Anne akrep yavrularını sırtında taşır. Uzaktan izle, dokunma.": "Brilla azul verdoso bajo luz ultravioleta. La madre lleva a sus crías en la espalda. No lo toques.", // MGB1
+  "Mağara çekirgesi": "Grillo de cueva", // MGB1
+  "Zehri yoktur. Karanlıkta yolunu upuzun antenleriyle bulur.": "No tiene veneno. En la oscuridad se guía con sus larguísimas antenas.", // MGB1
+  "Tespih böceği": "Cochinilla de bola", // MGB1
+  "Böcek değil, karidesin akrabasıdır! Korkunca top gibi yuvarlanır.": "¡No es un insecto, es pariente del camarón! Si se asusta, se hace una bola.", // MGB1
+  "Kırkayak": "Milpiés", // MGB1
+  "Isırmaz, sokmaz. Kuru yaprakları yiyip toprağa geri kazandırır.": "No muerde ni pica. Come hojas secas y las convierte en tierra.", // MGB1
+  "Gümüşçün": "Pececillo de plata", // MGB1
+  "İnsanı ısırmaz. Adını gümüş gibi parlayan pullarından alır.": "No muerde a las personas. Debe su nombre a sus escamas plateadas.", // MGB1
+  "Mağara semenderi": "Proteo", // MGB1
+  "Çok uzun yaşar: 100 yılı aşabileceği hesaplanıyor. Biri yedi yıl neredeyse hiç kıpırdamadı!": "Vive muchísimo: se calcula que puede superar los 100 años. ¡Uno casi no se movió en siete años!", // MGB1
+  "Fare": "Ratón", // MGB1
+  "Erkek fareler şarkı söyler! Sesleri o kadar incedir ki biz duyamayız.": "¡Los ratones macho cantan! Su canto es tan agudo que no podemos oírlo.", // MGB1
+  "Kara kurbağası": "Sapo", // MGB1
+  "Siğil yapmaz, bu yalnız bir masal. Sümüklü böcekleri yiyerek bahçeye yardım eder.": "No causa verrugas, eso es un cuento. Ayuda al jardín comiendo babosas.", // MGB1
+  "Salyangoz": "Caracol", // MGB1
+  "Ağzında binlerce minicik diş vardır; yiyeceğini onlarla törpüler.": "Tiene miles de dientes diminutos y con ellos raspa su comida.", // MGB1
+  "Sümüklü böcek": "Babosa", // MGB1
+  "Sümüğü, yerde yumuşacık kaymasına yardım eder.": "Su baba la ayuda a deslizarse suavemente por el suelo.", // MGB1
+  "Yarasa": "Murciélago", // MGB1
+  "Avını sesinin yankısıyla bulur ve her gece bir sürü böcek yer. Uzaktan izle, dokunma.": "Encuentra a sus presas con el eco de su voz y come muchos insectos cada noche. No lo toques.", // MGB1
+  "Kristal böceği": "Escarabajo de cristal", // MGB1
+  "Bu bir masal böceği! Gerçek mücevher böceklerinin parıltısı boyadan değil, kabuğunun yapısından gelir.": "¡Este es de cuento! Los escarabajos joya reales brillan por la estructura de su caparazón.", // MGB1
+  "Buz örümceği": "Araña de hielo", // MGB1
+  "Bu bir masal örümceği! Ama gerçekte de bazı örümcekler kışın karın altında dolaşır.": "¡Esta es de cuento! Pero algunas arañas reales andan bajo la nieve en invierno.", // MGB1
+  "Lav böceği": "Escarabajo de lava", // MGB1
+  "Bu bir masal böceği! Gerçekte bazı böcekler orman yangınının sıcaklığını kilometrelerce uzaktan sezer.": "¡Este es de cuento! Algunos escarabajos reales sienten el calor de un incendio a kilómetros.", // MGB1
+  "Maden sıçanı": "Rata minera", // MGB1
+  "Sıçanlar gıdıklanınca bizim duyamadığımız incecik sesler çıkarır, sanki güler gibi!": "Cuando les hacen cosquillas, las ratas hacen sonidos agudos que no oímos, ¡como si rieran!", // MGB1
+  "Işıldayan larva": "Larva luminosa", // MGB1
+  "Mavi ışığıyla minik uçan böcekleri kendine çeker.": "Su luz azul atrae a pequeños insectos voladores.", // MGB1
+  "Tırtıl": "Oruga", // MGB1
+  "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "Al crecer cambia a un cuerpo totalmente nuevo y se vuelve mariposa o polilla.", // MGB1
+  "🔎 Böceklere dokun, onları tanı!": "🔎 ¡Toca los bichos para conocerlos!", // MGB1
+  "Reklam çerezleri": "Cookies publicitarias", // CRZ1
+  "Oyunda reklam göstermek için Google çerez kullanır. Kabul edersen reklam gösterilir. Reddedersen oyunu reklamsız, eksiksiz oynarsın; yalnız reklam izleyerek ödül alma kapalı olur.": "Google usa cookies para mostrar anuncios en el juego. Si aceptas, verás anuncios. Si rechazas, juegas el juego completo sin anuncios; solo se desactivan los premios por ver anuncios.", // CRZ1
+  "Seçimini ana menüdeki 🔒 Gizlilik düğmesinden istediğin zaman değiştirebilirsin. Çocuksan bu seçimi bir büyüğünle yap.": "Puedes cambiar tu elección cuando quieras con el botón 🔒 Privacidad del menú principal. Si eres niño o niña, elige con un adulto.", // CRZ1
+  "Kabul et": "Aceptar", // CRZ1
+  "Reddet": "Rechazar", // CRZ1
+  "Gizlilik politikası": "Política de privacidad", // CRZ1
+  "Şu anki seçimin: {a}": "Tu elección actual: {a}", // CRZ1
 };

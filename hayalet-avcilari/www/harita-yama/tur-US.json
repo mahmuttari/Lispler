@@ -36,7 +36,7 @@
       "tur": "duvar",
       "kimlik": 11,
       "x": 4810,
-      "y": 770
+      "y": 794
     }
   ],
   "sil": [
@@ -244,8 +244,8 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-kameriye-1",
-      "x": 1660,
-      "y": 351,
+      "x": 1626,
+      "y": 317,
       "olcek": 1,
       "tohum": 26,
       "boy": 118
@@ -253,8 +253,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-US-02",
-      "x": 1656,
-      "y": 401,
+      "x": 1622,
+      "y": 367,
       "olcek": 1,
       "tohum": 27,
       "boy": 20,

@@ -2648,4 +2648,60 @@ I18N.hi = {
   "Şimdi: +%{a}": "अभी: +{a}%", // KUL3 + YSG2
   "Şimdi: +%{a} → +%{b}": "अभी: +{a}% → +{b}%", // KUL3 + YSG2
   "⏳ Yetenek süresi +%{a} oldu!": "⏳ क्षमता का समय अब +{a}% है!", // KUL3 + YSG2
+  "Yer böceği": "ज़मीनी भृंग", // MGB1
+  "Bahçenin dostudur: bitkilere zarar veren küçük böcekleri yer.": "यह बगीचे का दोस्त है: पौधों को नुकसान पहुँचाने वाले छोटे कीड़े खाता है।", // MGB1
+  "Hamam böceği": "तिलचट्टा", // MGB1
+  "Türlerinin çoğu evde değil doğada yaşar; kuru yaprakları toprağa geri kazandırır.": "इसकी ज़्यादातर प्रजातियाँ घरों में नहीं, प्रकृति में रहती हैं और सूखे पत्तों को मिट्टी में बदलती हैं।", // MGB1
+  "Çıyan": "कनखजूरा", // MGB1
+  "Bacak çiftlerinin sayısı hep tektir! Sinek ve böcek avlar. Uzaktan izle, dokunma.": "इसके पैरों के जोड़े हमेशा विषम संख्या में होते हैं! यह मक्खियाँ और कीड़े पकड़ता है। दूर से देखो, छुओ मत।", // MGB1
+  "Karınca": "चींटी", // MGB1
+  "Kendi ağırlığının 10-50 katını taşıyabilir. Ağır yükleri arkadaşlarıyla birlikte çeker.": "यह अपने वज़न से 10-50 गुना भार उठा सकती है। भारी चीज़ें चींटियाँ मिलकर खींचती हैं।", // MGB1
+  "Sarı uğur böceği": "पीली लेडीबग", // MGB1
+  "Yaprakların üstündeki küfü yer, yani bitkileri temizler.": "यह पत्तों पर लगी फफूंद खाती है, यानी पौधों को साफ़ रखती है।", // MGB1
+  "Kulağakaçan": "इयरविग", // MGB1
+  "Adına bakma, kulağa kaçmaz! Anne kulağakaçan yumurtalarını temizler ve korur.": "यह कान में नहीं घुसता! माँ अपने अंडों को साफ़ रखती है और उनकी रक्षा करती है।", // MGB1
+  "Mağara örümceği": "गुफा मकड़ी", // MGB1
+  "Örümceklerin neredeyse hepsi insana zararsızdır ve pek çok böcek yer. Uzaktan izle.": "लगभग सभी मकड़ियाँ इंसानों के लिए हानिरहित हैं और बहुत सारे कीड़े खाती हैं। दूर से देखो।", // MGB1
+  "Akrep": "बिच्छू", // MGB1
+  "Morötesi ışıkta mavi-yeşil parlar. Anne akrep yavrularını sırtında taşır. Uzaktan izle, dokunma.": "पराबैंगनी रोशनी में यह नीला-हरा चमकता है। माँ बच्चों को पीठ पर उठाती है। दूर से देखो, छुओ मत।", // MGB1
+  "Mağara çekirgesi": "गुफा झींगुर", // MGB1
+  "Zehri yoktur. Karanlıkta yolunu upuzun antenleriyle bulur.": "इसमें ज़हर नहीं होता। अँधेरे में यह अपने लंबे एंटीना से रास्ता टटोलता है।", // MGB1
+  "Tespih böceği": "गोली कीड़ा", // MGB1
+  "Böcek değil, karidesin akrabasıdır! Korkunca top gibi yuvarlanır.": "यह कीट नहीं, झींगे का रिश्तेदार है! डरने पर गेंद की तरह गोल हो जाता है।", // MGB1
+  "Kırkayak": "सहस्रपाद", // MGB1
+  "Isırmaz, sokmaz. Kuru yaprakları yiyip toprağa geri kazandırır.": "यह न काटता है, न डंक मारता है। सूखे पत्ते खाकर उन्हें मिट्टी में बदल देता है।", // MGB1
+  "Gümüşçün": "सिल्वरफ़िश", // MGB1
+  "İnsanı ısırmaz. Adını gümüş gibi parlayan pullarından alır.": "यह इंसानों को नहीं काटती। इसका नाम इसके चाँदी जैसे चमकीले शल्कों से पड़ा है।", // MGB1
+  "Mağara semenderi": "गुफा सैलामैंडर", // MGB1
+  "Çok uzun yaşar: 100 yılı aşabileceği hesaplanıyor. Biri yedi yıl neredeyse hiç kıpırdamadı!": "यह बहुत लंबा जीता है: अनुमान है कि 100 साल से भी ज़्यादा। एक तो सात साल तक लगभग हिला ही नहीं!", // MGB1
+  "Fare": "चूहा", // MGB1
+  "Erkek fareler şarkı söyler! Sesleri o kadar incedir ki biz duyamayız.": "नर चूहे गाना गाते हैं! आवाज़ इतनी महीन होती है कि हम सुन नहीं सकते।", // MGB1
+  "Kara kurbağası": "टोड", // MGB1
+  "Siğil yapmaz, bu yalnız bir masal. Sümüklü böcekleri yiyerek bahçeye yardım eder.": "इससे मस्से नहीं होते, यह बस एक कहानी है। यह स्लग खाकर बगीचे की मदद करता है।", // MGB1
+  "Salyangoz": "घोंघा", // MGB1
+  "Ağzında binlerce minicik diş vardır; yiyeceğini onlarla törpüler.": "इसके मुँह में हज़ारों नन्हे दाँत होते हैं, जिनसे यह खाना खुरचता है।", // MGB1
+  "Sümüklü böcek": "स्लग", // MGB1
+  "Sümüğü, yerde yumuşacık kaymasına yardım eder.": "इसकी चिपचिपी परत इसे ज़मीन पर आराम से फिसलने में मदद करती है।", // MGB1
+  "Yarasa": "चमगादड़", // MGB1
+  "Avını sesinin yankısıyla bulur ve her gece bir sürü böcek yer. Uzaktan izle, dokunma.": "यह अपनी आवाज़ की गूँज से शिकार ढूँढता है और हर रात ढेर सारे कीड़े खाता है। दूर से देखो, छुओ मत।", // MGB1
+  "Kristal böceği": "क्रिस्टल भृंग", // MGB1
+  "Bu bir masal böceği! Gerçek mücevher böceklerinin parıltısı boyadan değil, kabuğunun yapısından gelir.": "यह कहानी वाला भृंग है! असली ज्वेल बीटल रंग से नहीं, अपने खोल की बनावट से चमकते हैं।", // MGB1
+  "Buz örümceği": "बर्फ़ीली मकड़ी", // MGB1
+  "Bu bir masal örümceği! Ama gerçekte de bazı örümcekler kışın karın altında dolaşır.": "यह कहानी वाली मकड़ी है! पर कुछ असली मकड़ियाँ सर्दियों में बर्फ़ के नीचे घूमती हैं।", // MGB1
+  "Lav böceği": "लावा भृंग", // MGB1
+  "Bu bir masal böceği! Gerçekte bazı böcekler orman yangınının sıcaklığını kilometrelerce uzaktan sezer.": "यह कहानी वाला भृंग है! कुछ असली भृंग जंगल की आग की गर्मी कई किलोमीटर दूर से भाँप लेते हैं।", // MGB1
+  "Maden sıçanı": "खदान का चूहा", // MGB1
+  "Sıçanlar gıdıklanınca bizim duyamadığımız incecik sesler çıkarır, sanki güler gibi!": "गुदगुदी करने पर बड़े चूहे इतनी महीन आवाज़ निकालते हैं कि हम सुन नहीं सकते, मानो हँस रहे हों!", // MGB1
+  "Işıldayan larva": "चमकता लार्वा", // MGB1
+  "Mavi ışığıyla minik uçan böcekleri kendine çeker.": "इसकी नीली रोशनी नन्हे उड़ने वाले कीड़ों को अपनी ओर खींचती है।", // MGB1
+  "Tırtıl": "इल्ली", // MGB1
+  "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "बढ़ते हुए इसका शरीर बिल्कुल नया बन जाता है और यह तितली या पतंगा बन जाती है।", // MGB1
+  "🔎 Böceklere dokun, onları tanı!": "🔎 कीड़ों को छूकर उन्हें जानो!", // MGB1
+  "Reklam çerezleri": "विज्ञापन कुकीज़", // CRZ1
+  "Oyunda reklam göstermek için Google çerez kullanır. Kabul edersen reklam gösterilir. Reddedersen oyunu reklamsız, eksiksiz oynarsın; yalnız reklam izleyerek ödül alma kapalı olur.": "खेल में विज्ञापन दिखाने के लिए Google कुकीज़ का उपयोग करता है। स्वीकार करने पर विज्ञापन दिखेंगे। अस्वीकार करने पर पूरा खेल बिना विज्ञापन खेलोगे; सिर्फ़ विज्ञापन देखकर मिलने वाले इनाम बंद रहेंगे।", // CRZ1
+  "Seçimini ana menüdeki 🔒 Gizlilik düğmesinden istediğin zaman değiştirebilirsin. Çocuksan bu seçimi bir büyüğünle yap.": "मुख्य मेन्यू के 🔒 गोपनीयता बटन से अपनी पसंद कभी भी बदल सकते हो। अगर तुम बच्चे हो तो किसी बड़े के साथ चुनो।", // CRZ1
+  "Kabul et": "स्वीकार करें", // CRZ1
+  "Reddet": "अस्वीकार करें", // CRZ1
+  "Gizlilik politikası": "गोपनीयता नीति", // CRZ1
+  "Şu anki seçimin: {a}": "अभी की पसंद: {a}", // CRZ1
 };

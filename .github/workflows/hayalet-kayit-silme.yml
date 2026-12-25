@@ -1,0 +1,41 @@
+# Hayalet Avcıları: 90 günden eski hata kayıtlarını (Firebase kayitlar/{uid}/{oturum}) her gün siler.
+# Depo değişkeni HAYALET_KAYIT_SIL "evet" DEĞİLSE hiçbir şey silmez, yalnız kaç oturumun eski olduğunu yazar.
+# Zamanlama ancak dosya varsayılan dalda (main) olunca çalışır. Kimlik: hayalet-kural-yayini.yml ile aynı hizmet hesabı.
+name: Hata kaydı silme (Hayalet Avcıları)
+
+on:
+  schedule:
+    - cron: '20 1 * * *' # 04:20 Türkiye
+  workflow_dispatch:
+
+concurrency:
+  group: hayalet-kayit-silme
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  sil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ccr-e316a7ca-5sw0ow # oyunun canlı dalı (araç ve kimlik dosyası orada)
+      - run: grep -E '^(PLAY_WIF_PROVIDER|PLAY_SERVICE_ACCOUNT)=' android/play-kimlik.env >> "$GITHUB_ENV"
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.PLAY_WIF_PROVIDER }}
+          service_account: ${{ env.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+      - name: 90 günden eski kayıtlar
+        env:
+          HAYALET_DB_TOKEN: ${{ steps.auth.outputs.access_token }}
+          SIL: ${{ vars.HAYALET_KAYIT_SIL }}
+        run: |
+          if [ "$SIL" = evet ]; then node hayalet-avcilari/araclar/kayit_oku.mjs --temizle 90 --evet
+          else node hayalet-avcilari/araclar/kayit_oku.mjs --temizle 90; fi

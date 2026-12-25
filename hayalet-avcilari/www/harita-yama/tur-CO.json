@@ -124,12 +124,6 @@
     },
     {
       "tur": "canli",
-      "kimlik": 0,
-      "x": 3545,
-      "y": 140
-    },
-    {
-      "tur": "canli",
       "kimlik": 1,
       "x": 4170,
       "y": 145
@@ -187,6 +181,24 @@
       "kimlik": 22,
       "x": 5883,
       "y": 130
+    },
+    {
+      "tur": "diken",
+      "kimlik": 2,
+      "x": 4061.21204,
+      "y": 472.0897
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 13,
+      "x": 4859.095012926333,
+      "y": 642.9483338496
+    },
+    {
+      "tur": "canli",
+      "kimlik": 0,
+      "x": 3521,
+      "y": 140
     }
   ],
   "sil": [
@@ -241,7 +253,7 @@
       "tur": "bordur",
       "katalog": "bord-CO-01",
       "x": 2031,
-      "y": 420,
+      "y": 468,
       "olcek": 1,
       "tohum": 13
     },
@@ -249,7 +261,7 @@
       "tur": "bordur",
       "katalog": "bord-CO-04",
       "x": 1994,
-      "y": 420,
+      "y": 468,
       "olcek": 1,
       "tohum": 14,
       "ayna": true
@@ -258,15 +270,15 @@
       "tur": "bordur",
       "katalog": "bord-CO-04",
       "x": 2068,
-      "y": 420,
+      "y": 468,
       "olcek": 1,
       "tohum": 15
     },
     {
       "tur": "bordur",
       "katalog": "bord-CO-01",
-      "x": 3851,
-      "y": 428,
+      "x": 3826,
+      "y": 570,
       "olcek": 1,
       "tohum": 16,
       "aci": 10
@@ -274,8 +286,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-CO-01",
-      "x": 3892,
-      "y": 434,
+      "x": 3867,
+      "y": 576,
       "olcek": 1,
       "tohum": 17,
       "aci": 10
@@ -283,8 +295,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-CO-04",
-      "x": 3814,
-      "y": 423,
+      "x": 3789,
+      "y": 565,
       "olcek": 1,
       "tohum": 18,
       "aci": 10,
@@ -293,8 +305,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-CO-04",
-      "x": 3928,
-      "y": 440,
+      "x": 3903,
+      "y": 582,
       "olcek": 1,
       "tohum": 19,
       "aci": 10
@@ -302,8 +314,8 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-tezgah-3",
-      "x": 2114,
-      "y": 365,
+      "x": 2089,
+      "y": 340,
       "olcek": 1,
       "tohum": 20,
       "boy": 100
@@ -311,8 +323,8 @@
     {
       "tur": "obje3b",
       "katalog": "semb-CO-01",
-      "x": 2114,
-      "y": 405,
+      "x": 2089,
+      "y": 380,
       "olcek": 1,
       "tohum": 21,
       "boy": 22,

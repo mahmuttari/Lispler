@@ -178,12 +178,6 @@
     },
     {
       "tur": "duvar",
-      "kimlik": 4,
-      "x": 2870,
-      "y": 125
-    },
-    {
-      "tur": "duvar",
       "kimlik": 5,
       "x": 2930,
       "y": 855
@@ -229,6 +223,12 @@
       "kimlik": 4,
       "x": 4613,
       "y": 185
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 4,
+      "x": 2749,
+      "y": 400
     }
   ],
   "sil": [
@@ -291,7 +291,7 @@
       "tur": "bordur",
       "katalog": "bord-FR-01",
       "x": 1873,
-      "y": 710,
+      "y": 686,
       "olcek": 1,
       "tohum": 12
     },
@@ -299,7 +299,7 @@
       "tur": "bordur",
       "katalog": "bord-FR-01",
       "x": 1959,
-      "y": 710,
+      "y": 686,
       "olcek": 1,
       "tohum": 13
     },
@@ -307,7 +307,7 @@
       "tur": "bordur",
       "katalog": "bord-FR-04",
       "x": 1813,
-      "y": 710,
+      "y": 686,
       "olcek": 1,
       "tohum": 14,
       "ayna": true
@@ -316,31 +316,31 @@
       "tur": "bordur",
       "katalog": "bord-FR-04",
       "x": 2019,
-      "y": 710,
+      "y": 686,
       "olcek": 1,
       "tohum": 15
     },
     {
       "tur": "bordur",
       "katalog": "bord-FR-01",
-      "x": 3093,
-      "y": 320,
+      "x": 3118,
+      "y": 462,
       "olcek": 1,
       "tohum": 16
     },
     {
       "tur": "bordur",
       "katalog": "bord-FR-01",
-      "x": 3179,
-      "y": 320,
+      "x": 3204,
+      "y": 462,
       "olcek": 1,
       "tohum": 17
     },
     {
       "tur": "bordur",
       "katalog": "bord-FR-04",
-      "x": 3033,
-      "y": 320,
+      "x": 3058,
+      "y": 462,
       "olcek": 1,
       "tohum": 18,
       "ayna": true

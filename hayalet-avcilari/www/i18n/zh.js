@@ -2648,4 +2648,60 @@ I18N.zh = {
   "Şimdi: +%{a}": "当前：+{a}%", // KUL3 + YSG2
   "Şimdi: +%{a} → +%{b}": "当前：+{a}% → +{b}%", // KUL3 + YSG2
   "⏳ Yetenek süresi +%{a} oldu!": "⏳ 技能时长现在 +{a}%！", // KUL3 + YSG2
+  "Yer böceği": "步甲", // MGB1
+  "Bahçenin dostudur: bitkilere zarar veren küçük böcekleri yer.": "它是花园的朋友，会吃掉伤害植物的小虫。", // MGB1
+  "Hamam böceği": "蟑螂", // MGB1
+  "Türlerinin çoğu evde değil doğada yaşar; kuru yaprakları toprağa geri kazandırır.": "大多数种类住在大自然里，不住在家里，会把枯叶变回泥土。", // MGB1
+  "Çıyan": "蜈蚣", // MGB1
+  "Bacak çiftlerinin sayısı hep tektir! Sinek ve böcek avlar. Uzaktan izle, dokunma.": "它的足总是奇数对！它捕食苍蝇和小虫。远远观看，不要触摸。", // MGB1
+  "Karınca": "蚂蚁", // MGB1
+  "Kendi ağırlığının 10-50 katını taşıyabilir. Ağır yükleri arkadaşlarıyla birlikte çeker.": "它能搬动自己体重10到50倍的东西，重物由伙伴们一起拉。", // MGB1
+  "Sarı uğur böceği": "黄色瓢虫", // MGB1
+  "Yaprakların üstündeki küfü yer, yani bitkileri temizler.": "它吃叶子上的霉菌，帮植物保持干净。", // MGB1
+  "Kulağakaçan": "蠼螋", // MGB1
+  "Adına bakma, kulağa kaçmaz! Anne kulağakaçan yumurtalarını temizler ve korur.": "别信传说，它不会钻进耳朵！妈妈会清洁并守护自己的卵。", // MGB1
+  "Mağara örümceği": "洞穴蜘蛛", // MGB1
+  "Örümceklerin neredeyse hepsi insana zararsızdır ve pek çok böcek yer. Uzaktan izle.": "几乎所有蜘蛛都对人无害，还会吃掉许多虫子。远远观看吧。", // MGB1
+  "Akrep": "蝎子", // MGB1
+  "Morötesi ışıkta mavi-yeşil parlar. Anne akrep yavrularını sırtında taşır. Uzaktan izle, dokunma.": "它在紫外线下会发出蓝绿色的光，妈妈把宝宝背在背上。不要触摸。", // MGB1
+  "Mağara çekirgesi": "洞穴蟋蟀", // MGB1
+  "Zehri yoktur. Karanlıkta yolunu upuzun antenleriyle bulur.": "它没有毒，在黑暗中靠长长的触角探路。", // MGB1
+  "Tespih böceği": "球鼠妇", // MGB1
+  "Böcek değil, karidesin akrabasıdır! Korkunca top gibi yuvarlanır.": "它不是昆虫，而是虾的亲戚！害怕时会缩成一个球。", // MGB1
+  "Kırkayak": "马陆", // MGB1
+  "Isırmaz, sokmaz. Kuru yaprakları yiyip toprağa geri kazandırır.": "它不咬人也不蜇人，会吃枯叶，把它们变回泥土。", // MGB1
+  "Gümüşçün": "衣鱼", // MGB1
+  "İnsanı ısırmaz. Adını gümüş gibi parlayan pullarından alır.": "它不咬人，银鱼这个别名来自它闪亮的银色鳞片。", // MGB1
+  "Mağara semenderi": "洞螈", // MGB1
+  "Çok uzun yaşar: 100 yılı aşabileceği hesaplanıyor. Biri yedi yıl neredeyse hiç kıpırdamadı!": "它非常长寿，科学家估计能活过100岁。有一只七年几乎没动过！", // MGB1
+  "Fare": "老鼠", // MGB1
+  "Erkek fareler şarkı söyler! Sesleri o kadar incedir ki biz duyamayız.": "公老鼠会唱歌！声音太高，我们听不见。", // MGB1
+  "Kara kurbağası": "蟾蜍", // MGB1
+  "Siğil yapmaz, bu yalnız bir masal. Sümüklü böcekleri yiyerek bahçeye yardım eder.": "它不会让人长疣，那只是传说。它吃蛞蝓，帮助花园。", // MGB1
+  "Salyangoz": "蜗牛", // MGB1
+  "Ağzında binlerce minicik diş vardır; yiyeceğini onlarla törpüler.": "它嘴里有成千上万颗小牙齿，用来刮食物。", // MGB1
+  "Sümüklü böcek": "蛞蝓", // MGB1
+  "Sümüğü, yerde yumuşacık kaymasına yardım eder.": "身上的黏液能帮它在地面上轻轻滑行。", // MGB1
+  "Yarasa": "蝙蝠", // MGB1
+  "Avını sesinin yankısıyla bulur ve her gece bir sürü böcek yer. Uzaktan izle, dokunma.": "它靠自己声音的回声找到猎物，每晚吃掉许多虫子。不要触摸。", // MGB1
+  "Kristal böceği": "水晶甲虫", // MGB1
+  "Bu bir masal böceği! Gerçek mücevher böceklerinin parıltısı boyadan değil, kabuğunun yapısından gelir.": "它是童话里的虫子！真正的吉丁虫闪亮是因为外壳的结构，不是颜料。", // MGB1
+  "Buz örümceği": "冰霜蜘蛛", // MGB1
+  "Bu bir masal örümceği! Ama gerçekte de bazı örümcekler kışın karın altında dolaşır.": "它是童话里的蜘蛛！但真的有些蜘蛛冬天会在雪下活动。", // MGB1
+  "Lav böceği": "熔岩甲虫", // MGB1
+  "Bu bir masal böceği! Gerçekte bazı böcekler orman yangınının sıcaklığını kilometrelerce uzaktan sezer.": "它是童话里的虫子！真的有些甲虫能在几公里外感到森林火灾的热。", // MGB1
+  "Maden sıçanı": "矿洞大鼠", // MGB1
+  "Sıçanlar gıdıklanınca bizim duyamadığımız incecik sesler çıkarır, sanki güler gibi!": "被挠痒痒时，大鼠会发出我们听不见的细小声音，好像在笑！", // MGB1
+  "Işıldayan larva": "发光幼虫", // MGB1
+  "Mavi ışığıyla minik uçan böcekleri kendine çeker.": "它用蓝色的光吸引小飞虫。", // MGB1
+  "Tırtıl": "毛毛虫", // MGB1
+  "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "它长大时会变成全新的身体，最后成为蝴蝶或飞蛾。", // MGB1
+  "🔎 Böceklere dokun, onları tanı!": "🔎 点一点小虫，认识它们！", // MGB1
+  "Reklam çerezleri": "广告 Cookie", // CRZ1
+  "Oyunda reklam göstermek için Google çerez kullanır. Kabul edersen reklam gösterilir. Reddedersen oyunu reklamsız, eksiksiz oynarsın; yalnız reklam izleyerek ödül alma kapalı olur.": "Google 使用 Cookie 在游戏中展示广告。接受则显示广告；拒绝则可无广告畅玩完整游戏，仅关闭看广告得奖励。", // CRZ1
+  "Seçimini ana menüdeki 🔒 Gizlilik düğmesinden istediğin zaman değiştirebilirsin. Çocuksan bu seçimi bir büyüğünle yap.": "你可以随时通过主菜单的 🔒 隐私按钮更改选择。小朋友请和大人一起选择。", // CRZ1
+  "Kabul et": "接受", // CRZ1
+  "Reddet": "拒绝", // CRZ1
+  "Gizlilik politikası": "隐私政策", // CRZ1
+  "Şu anki seçimin: {a}": "当前选择：{a}", // CRZ1
 };

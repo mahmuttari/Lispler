@@ -130,12 +130,6 @@
     },
     {
       "tur": "canli",
-      "kimlik": 12,
-      "x": 4580,
-      "y": 264
-    },
-    {
-      "tur": "canli",
       "kimlik": 13,
       "x": 4772,
       "y": 313
@@ -157,6 +151,18 @@
       "kimlik": 24,
       "x": 5115,
       "y": 875
+    },
+    {
+      "tur": "donati",
+      "kimlik": 11,
+      "x": 2006.886197333333,
+      "y": 627.7922639999999
+    },
+    {
+      "tur": "canli",
+      "kimlik": 12,
+      "x": 4544,
+      "y": 264
     }
   ],
   "sil": [
@@ -258,7 +264,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-GH-01",
-      "x": 3704,
+      "x": 3776,
       "y": 399,
       "olcek": 1,
       "tohum": 17,
@@ -267,7 +273,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-GH-04",
-      "x": 3660,
+      "x": 3732,
       "y": 360,
       "olcek": 1,
       "tohum": 18,
@@ -277,7 +283,7 @@
     {
       "tur": "bordur",
       "katalog": "bord-GH-04",
-      "x": 3748,
+      "x": 3820,
       "y": 437,
       "olcek": 1,
       "tohum": 19,
@@ -286,8 +292,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-GH-01",
-      "x": 4815,
-      "y": 587,
+      "x": 4719,
+      "y": 421,
       "olcek": 1,
       "tohum": 20,
       "aci": 20
@@ -295,8 +301,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-GH-04",
-      "x": 4760,
-      "y": 567,
+      "x": 4664,
+      "y": 401,
       "olcek": 1,
       "tohum": 21,
       "aci": 20,
@@ -305,8 +311,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-GH-04",
-      "x": 4869,
-      "y": 608,
+      "x": 4773,
+      "y": 442,
       "olcek": 1,
       "tohum": 22,
       "aci": 20
@@ -428,7 +434,7 @@
       "tur": "tasiyici",
       "katalog": "tas-bank-1",
       "x": 5816,
-      "y": 517,
+      "y": 493,
       "olcek": 1,
       "tohum": 35,
       "boy": 46
@@ -437,7 +443,7 @@
       "tur": "sembol",
       "katalog": "semb-GH-04",
       "x": 5818,
-      "y": 527,
+      "y": 503,
       "olcek": 1,
       "tohum": 36,
       "boy": 27,

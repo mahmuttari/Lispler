@@ -12,7 +12,7 @@
    - MGR6 (kullanıcı, 21 Aralık 2026: mağaralar çevrimiçi odalara da eklensin, "Onaylıyorum, tamamını da yap"): çevrimiçide bütün
      oda birlikte girer, birlikte çıkar. Kurucu otoriter: herhangi bir avcı ağzın önünde durunca kurucu girer, durum alanı `mg` ile
      (magaraAgPaket) istemciler aynı dünyaya geçer; hayaletler ve pikaplar her zamanki g/p yolundan gelir. Hazine, sandık, uyanma ve
-     çıkış her avcının konumuyla kurucuda karar verilir. Böcekler her ekranda yereldir (her avcı ayağıyla ezebilir). Eski sürümlü
+     çıkış her avcının konumuyla kurucuda karar verilir. Böcekler her ekranda yereldir (ezilmez, kaçar; dokununca bilgi kartı: MGB1, magara-bilgi.js). Eski sürümlü
      (sv < MAGARA.AG_SV) avcı varsa ya da kural `mg`'yi tanımıyorsa (online._mgYok) çevrimiçi mağaraya girilmez.
    - MGR7 (kullanıcı, 23 Aralık 2026: "Tamam hepsi" — mağaralar bulunmuyordu): mağaralar iki bölümde bir; bölüm başında
      "Bu bölümde gizli bir mağara var!" yazısı; ağız ekran dışındayken kenarda ağzın kendi resmiyle (mag-agiz-<tur>) yön işareti;
@@ -44,7 +44,6 @@ const MAGARA = {
   DEHLIZ_HAYALET: (L) => Math.min(4, 1 + Math.floor(L / 5)), // uyanan odada her dehlizden çıkan ek hayalet
   CANLI: (L) => Math.min(34, 22 + Math.floor(L / 3)), // MGR5: zeminde yürüyen böcek/mağara hayvanı sayısı
   CANLI_KACIS: 150,           // avcı bu kadar yakında yürürse canlı kaçar
-  EZIK_SURE: 14,              // sn, ezilme lekesi kalır (son 3 sn solar)
   AG_SV: 6,                   // MGR6: çevrimiçi mağarayı bilen istemcinin oyuncu sürümü (game.js OYUNCU_SV)
   UZAK_BEKLE: 1.5,            // MGR6: geçişten sonra bu kadar sn uzak avcıların (henüz eski dünyada görünen) konumu sayılmaz
   DEHLIZ_ARA: 2.5,            // sn, dehlizden iki çıkış arası  // yığın başına 3 para pikabı, her biri bu değer; yığınlardan biri ayrıca 1 elmas
@@ -52,12 +51,12 @@ const MAGARA = {
 
 const MAGARA_TURLER = ["kristal", "buz", "lav", "maden", "orman"];
 // kod yedeği renkleri: taş (dış), zemin (oval), vurgu (elmaslar)
-// MGR5: 24 canlı (ChatGPT MG29-MG32, mag-canli-<n>). 1-18 her mağarada; 19-24 türe özgü. [boy px, hız px/sn, çeviklik 0-1, ezik lekesi]
+// MGR5: 24 canlı (ChatGPT MG29-MG32, mag-canli-<n>). 1-18 her mağarada; 19-24 türe özgü. [boy px, hız px/sn, çeviklik 0-1]
 const MAGARA_CANLI = {
-  1: [39, 70, 0.3, 1], 2: [44, 120, 0.75, 6], 3: [68, 60, 0.4, 4], 4: [31, 90, 0.5, 6], 5: [39, 55, 0.25, 2], 6: [39, 75, 0.45, 6],
-  7: [52, 95, 0.6, 3], 8: [57, 55, 0.5, 2], 9: [49, 130, 0.8, 2], 10: [36, 35, 0.15, 6], 11: [65, 40, 0.3, 6], 12: [39, 140, 0.85, 5],
-  13: [65, 45, 0.35, 3], 14: [52, 115, 0.8, 6], 15: [49, 50, 0.55, 1], 16: [47, 18, 0.05, 6], 17: [49, 22, 0.1, 2], 18: [57, 60, 0.6, 6],
-  19: [44, 65, 0.4, 3], 20: [52, 90, 0.6, 5], 21: [44, 65, 0.4, 4], 22: [55, 110, 0.75, 6], 23: [44, 25, 0.1, 1], 24: [52, 30, 0.15, 1],
+  1: [39, 70, 0.3], 2: [44, 120, 0.75], 3: [68, 60, 0.4], 4: [31, 90, 0.5], 5: [39, 55, 0.25], 6: [39, 75, 0.45],
+  7: [52, 95, 0.6], 8: [57, 55, 0.5], 9: [49, 130, 0.8], 10: [36, 35, 0.15], 11: [65, 40, 0.3], 12: [39, 140, 0.85],
+  13: [65, 45, 0.35], 14: [52, 115, 0.8], 15: [49, 50, 0.55], 16: [47, 18, 0.05], 17: [49, 22, 0.1], 18: [57, 60, 0.6],
+  19: [44, 65, 0.4], 20: [52, 90, 0.6], 21: [44, 65, 0.4], 22: [55, 110, 0.75], 23: [44, 25, 0.1], 24: [52, 30, 0.15],
 };
 const MAGARA_CANLI_TUR = { kristal: [19, 23], buz: [20, 23], lav: [21], maden: [22, 23], orman: [24, 23] };
 // sesler: ElevenLabs (araclar/sfx_canli.py, www/sfx/canli). Kaçarken türüne göre; cırcır, kurbağa, yarasa ara sıra kendiliğinden
@@ -162,7 +161,8 @@ function magaraKur() {
   if (!magaraBolumSayisi(game.level || 0) || typeof totemYerBul !== "function") return _mag;
   const W = game.worldW, H = game.worldH;
   let yer = null;
-  for (const [fx, fy] of [[0.5, 0.3], [0.35, 0.7], [0.65, 0.7]]) { yer = totemYerBul(W * fx, H * fy, 70); if (yer) break; }
+  for (const [fx, fy] of [[0.5, 0.3], [0.35, 0.7], [0.65, 0.7]]) { yer = totemYerBul(W * fx, H * fy, 118); if (yer) break; } // HDZ3: ağız 230 px; 70 iken bina ve duvarların üstüne biniyordu
+  for (const [fx, fy] of [[0.5, 0.3], [0.35, 0.7], [0.65, 0.7]]) { if (yer) break; yer = totemYerBul(W * fx, H * fy, 70); }
   if (!yer) return _mag;
   const tur = magaraTurSec(), g = magaraGorsel(`mag-agiz-${tur}`);
   let w = 230, h = 190;
@@ -454,7 +454,7 @@ function magaraGir(takip = false) {
   const sus = magaraSuslar(Y, tur, hazineler, kayalar);
   for (const d of sus.dikili) kayalar.push(d);
   S.ic = {
-    tur, disari, Y, tunel, kayalar, hazineler, tuval: null, uyanik: {}, kesif: new Uint8Array(Y.nx * Y.ny), sis: null, suslar: sus.duz, dehlizler: sus.dehlizler, canlilar: magaraCanlilar(Y, tur, tunel), ezikler: [], canliSayac: 0,
+    tur, disari, Y, tunel, kayalar, hazineler, tuval: null, uyanik: {}, kesif: new Uint8Array(Y.nx * Y.ny), sis: null, suslar: sus.duz, dehlizler: sus.dehlizler, canlilar: magaraCanlilar(Y, tur, tunel), canliSayac: 0,
     oyuncuEski: { x: P.x, y: P.y },
     kameraEski: game.camera ? { x: game.camera.x, y: game.camera.y } : null,
     botlar: ["bot", "bot2", "pet"].map((ad) => (game[ad] ? { ad, x: game[ad].x, y: game[ad].y } : null)),
@@ -476,6 +476,9 @@ function magaraGir(takip = false) {
   magaraKameraOrtala();
   S.ilerleme = 0;
   S.gecisSn = 0;
+  try { // MGB1: ilk girişte bir kez ipucu
+    if (!localStorage.getItem("hayaletMagBilgi")) { localStorage.setItem("hayaletMagBilgi", "1"); setTimeout(() => { if (_mag && _mag.ic) magaraToast("🔎 Böceklere dokun, onları tanı!"); }, 2500); }
+  } catch (e) { /* depolama kapalı */ }
 }
 
 function magaraCik() {
@@ -712,7 +715,7 @@ function magaraUyanmaGuncelle(ic) {
   }
 }
 
-// ---- MGR5: zeminde yürüyen böcekler ve mağara hayvanları; avcı üstüne basarsa çevik olmayanlar ezilir ----
+// ---- MGR5: zeminde yürüyen böcekler ve mağara hayvanları; MGB1: ezilmezler, avcı gelince kaçışırlar ----
 function magaraYurunur(Y, x, y) {
   const ix = Math.floor(x / Y.C), iy = Math.floor(y / Y.C);
   return ix >= 0 && iy >= 0 && ix < Y.nx && iy < Y.ny && Y.hucre[iy * Y.nx + ix] === 1;
@@ -728,14 +731,14 @@ function magaraCanlilar(Y, tur, tunel) {
   for (let i = 0; i < adet; i++) {
     const tip = havuz[i % havuz.length], v = MAGARA_CANLI[tip];
     const [x, y] = hucreler[Math.floor(magaraRastgele(`cy${i}`) * hucreler.length)];
-    liste.push({ tip, boy: v[0], hiz: v[1], cevik: v[2], ezik: v[3], x: x + (magaraRastgele(`cx${i}`) - 0.5) * C * 0.6, y: y + (magaraRastgele(`cz${i}`) - 0.5) * C * 0.6,
+    liste.push({ tip, boy: v[0], hiz: v[1], cevik: v[2], selam: 0, x: x + (magaraRastgele(`cx${i}`) - 0.5) * C * 0.6, y: y + (magaraRastgele(`cz${i}`) - 0.5) * C * 0.6,
       yon: magaraRastgele(`cd${i}`) * Math.PI * 2, sayac: magaraRastgele(`cs${i}`) * 2, dur: false, kac: 0, temas: false, adim: magaraRastgele(`ca${i}`) * 6 });
   }
   return liste;
 }
 function magaraCanliGuncelle(ic, dt) {
   const Y = ic.Y, ayakOnce = ic.ayakOnce || (ic.ayakOnce = {});
-  // MGR6: her avcının ayağı (çevrimiçide arkadaşlar da ezer, böcekler onlardan da kaçar); en yakın ayak sayılır
+  // MGR6: her avcının ayağı (böcekler çevrimiçide arkadaşlardan da kaçar); en yakın ayak sayılır
   const ayaklar = [];
   for (const o of magaraAvcilar()) {
     const once = ayakOnce[o.id] || o;
@@ -748,19 +751,14 @@ function magaraCanliGuncelle(ic, dt) {
     let P = ayaklar[0], uz = Infinity;
     for (const a of ayaklar) { const u = Math.hypot(c.x - a.x, c.y - a.y); if (u < uz) { uz = u; P = a; } }
     const yuruyor = P.yuruyor;
-    // ayak altı: temas başladığında bir kez karar (çevik olanlar çoğu zaman sıçrayıp kaçar)
+    // ayak altı: temas başladığında canlı ayağın altından sıçrayıp kaçar
     const deger = yuruyor && uz < P.r * 0.8 + c.boy * 0.3;
     if (deger && !c.temas) {
-      if (zar("ez") >= c.cevik) {
-        ic.canlilar.splice(i, 1);
-        ic.ezikler.push({ x: c.x, y: c.y, yon: c.yon, boy: c.boy * 1.25, ezik: c.ezik, kalan: MAGARA.EZIK_SURE });
-        magaraCanliSes(`mag-ezil-${1 + (ic.canliSayac % 3)}`, c.x, c.y, 0.75);
-        continue;
-      }
       c.kac = 0.9; c.yon = Math.atan2(c.y - P.y, c.x - P.x);
       magaraCanliSes(magaraCanliSesAdi(c.tip, ic.canliSayac), c.x, c.y, 0.5);
     }
     c.temas = deger;
+    if (c.selam > 0) c.selam = Math.max(0, c.selam - dt);
     // davranış: dolaş, ara sıra dur; avcı yaklaşıp yürürse kaç
     if (yuruyor && uz < MAGARA.CANLI_KACIS && c.kac <= 0 && zar("k") < c.cevik * dt * 6) { c.kac = 0.7; c.yon = Math.atan2(c.y - P.y, c.x - P.x) + (zar("ky") - 0.5); magaraCanliSes(magaraCanliSesAdi(c.tip, ic.canliSayac), c.x, c.y, 0.35); }
     c.sayac -= dt;
@@ -777,16 +775,8 @@ function magaraCanliGuncelle(ic, dt) {
     if (magaraYurunur(Y, nx + Math.cos(c.yon) * k, ny + Math.sin(c.yon) * k)) { c.x = nx; c.y = ny; c.adim += hiz * dt / 12; }
     else { c.yon += Math.PI * (0.6 + zar("g") * 0.8); c.sayac = 0.4 + zar("gs"); }
   }
-  for (let i = ic.ezikler.length - 1; i >= 0; i--) if ((ic.ezikler[i].kalan -= dt) <= 0) ic.ezikler.splice(i, 1);
 }
 function magaraCanliCiz(ctx, ic) {
-  for (const e of ic.ezikler) {
-    const g = magaraGorsel(`mag-ezik-${e.ezik}`);
-    if (!g) continue;
-    const o = e.boy / Math.max(g.naturalWidth, g.naturalHeight);
-    ctx.save(); ctx.globalAlpha = Math.min(1, e.kalan / 3); ctx.translate(e.x, e.y); ctx.rotate(e.yon);
-    ctx.drawImage(g, -g.naturalWidth * o / 2, -g.naturalHeight * o / 2, g.naturalWidth * o, g.naturalHeight * o); ctx.restore();
-  }
   const az = typeof aeAzHareket === "function" && aeAzHareket();
   for (const c of ic.canlilar) {
     // ChatGPT yürüme kareleri (MG34-MG41): yürürken A/B değişir; duruyorsa A. Kareler yoksa tek resim
@@ -795,7 +785,8 @@ function magaraCanliCiz(ctx, ic) {
     if (!g) continue;
     const o = c.boy / Math.max(g.naturalWidth, g.naturalHeight), w = g.naturalWidth * o, h = g.naturalHeight * o;
     const kipir = c.dur || az ? 0 : Math.sin(c.adim * Math.PI) * 0.05;
-    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.yon + Math.PI / 2 + kipir);
+    const zip = c.selam > 0 && !az ? Math.abs(Math.sin(c.selam * Math.PI * 2.7)) : 0; // MGB1: dokununca sevinçle zıplar
+    ctx.save(); ctx.translate(c.x, c.y - zip * 16); ctx.rotate(c.yon + Math.PI / 2 + kipir + zip * 0.18); if (zip) ctx.scale(1 + zip * 0.22, 1 + zip * 0.22);
     ctx.drawImage(g, -w / 2, -h / 2, w, h); ctx.restore();
   }
 }

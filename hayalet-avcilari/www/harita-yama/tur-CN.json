@@ -181,6 +181,18 @@
       "kimlik": 11,
       "x": 4810,
       "y": 789
+    },
+    {
+      "tur": "diken",
+      "kimlik": 4,
+      "x": 4915.94528,
+      "y": 660.7249800000001
+    },
+    {
+      "tur": "lav",
+      "kimlik": 0,
+      "x": 2903.233566666667,
+      "y": 439.15181
     }
   ],
   "sil": [
@@ -274,16 +286,16 @@
     {
       "tur": "bordur",
       "katalog": "bord-CN-01",
-      "x": 1868,
-      "y": 690,
+      "x": 1893,
+      "y": 665,
       "olcek": 1,
       "tohum": 15
     },
     {
       "tur": "bordur",
       "katalog": "bord-CN-04",
-      "x": 1818,
-      "y": 690,
+      "x": 1843,
+      "y": 665,
       "olcek": 1,
       "tohum": 16,
       "ayna": true
@@ -291,8 +303,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-CN-04",
-      "x": 1918,
-      "y": 690,
+      "x": 1943,
+      "y": 665,
       "olcek": 1,
       "tohum": 17
     },
@@ -325,7 +337,7 @@
       "tur": "bordur",
       "katalog": "bord-CN-01",
       "x": 3763,
-      "y": 711,
+      "y": 675,
       "olcek": 1,
       "tohum": 21
     },
@@ -333,7 +345,7 @@
       "tur": "bordur",
       "katalog": "bord-CN-01",
       "x": 3830,
-      "y": 711,
+      "y": 675,
       "olcek": 1,
       "tohum": 22
     },
@@ -341,7 +353,7 @@
       "tur": "bordur",
       "katalog": "bord-CN-04",
       "x": 3713,
-      "y": 711,
+      "y": 675,
       "olcek": 1,
       "tohum": 23,
       "ayna": true
@@ -350,7 +362,7 @@
       "tur": "bordur",
       "katalog": "bord-CN-04",
       "x": 3880,
-      "y": 711,
+      "y": 675,
       "olcek": 1,
       "tohum": 24
     },
@@ -467,8 +479,8 @@
     {
       "tur": "tasiyici",
       "katalog": "tas-kameriye-1",
-      "x": 3057,
-      "y": 358,
+      "x": 3092,
+      "y": 282,
       "olcek": 1,
       "tohum": 37,
       "boy": 118
@@ -476,8 +488,8 @@
     {
       "tur": "sembol",
       "katalog": "semb-CN-08",
-      "x": 3017,
-      "y": 406,
+      "x": 3052,
+      "y": 330,
       "olcek": 1,
       "tohum": 38,
       "boy": 26,

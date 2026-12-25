@@ -886,8 +886,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-11",
-      "x": 3615,
-      "y": 336,
+      "x": 3503,
+      "y": 728,
       "olcek": 1,
       "tohum": 40,
       "aci": 85
@@ -895,8 +895,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-12",
-      "x": 3664,
-      "y": 390,
+      "x": 3552,
+      "y": 782,
       "olcek": 0.99,
       "tohum": 41,
       "aci": 340
@@ -904,8 +904,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-12",
-      "x": 3914,
-      "y": 414,
+      "x": 3802,
+      "y": 806,
       "olcek": 0.99,
       "tohum": 42,
       "aci": 20
@@ -913,8 +913,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-13",
-      "x": 3986,
-      "y": 443,
+      "x": 3874,
+      "y": 835,
       "olcek": 0.81,
       "tohum": 43,
       "aci": 20
@@ -922,8 +922,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-12",
-      "x": 4028,
-      "y": 411,
+      "x": 3916,
+      "y": 803,
       "olcek": 0.99,
       "tohum": 44,
       "aci": 305
@@ -1004,7 +1004,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-11",
       "x": 5552,
-      "y": 290,
+      "y": 326,
       "olcek": 1,
       "tohum": 53,
       "aci": 85
@@ -1013,7 +1013,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-19",
       "x": 5600,
-      "y": 351,
+      "y": 387,
       "olcek": 1.02,
       "tohum": 54,
       "aci": 5
@@ -1022,7 +1022,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-13",
       "x": 5676,
-      "y": 356,
+      "y": 392,
       "olcek": 0.81,
       "tohum": 55,
       "aci": 5
@@ -1031,7 +1031,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-12",
       "x": 5885,
-      "y": 354,
+      "y": 390,
       "olcek": 0.99,
       "tohum": 56,
       "aci": 350
@@ -1040,7 +1040,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-13",
       "x": 5962,
-      "y": 343,
+      "y": 379,
       "olcek": 0.81,
       "tohum": 57,
       "aci": 350
@@ -1049,7 +1049,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-11",
       "x": 5982,
-      "y": 293,
+      "y": 329,
       "olcek": 1,
       "tohum": 58,
       "aci": 275
@@ -1757,8 +1757,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-20",
-      "x": 3618,
-      "y": 384,
+      "x": 3506,
+      "y": 776,
       "olcek": 0.515,
       "tohum": 140,
       "aci": 85
@@ -1766,16 +1766,16 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-14",
-      "x": 3620,
-      "y": 407,
+      "x": 3508,
+      "y": 799,
       "olcek": 1,
       "tohum": 141
     },
     {
       "tur": "bordur",
       "katalog": "bord-TR-20",
-      "x": 3708,
-      "y": 372,
+      "x": 3596,
+      "y": 764,
       "olcek": 0.515,
       "tohum": 142,
       "aci": 340
@@ -1783,8 +1783,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-17",
-      "x": 3609,
-      "y": 247,
+      "x": 3497,
+      "y": 639,
       "olcek": 0.959,
       "tohum": 143,
       "aci": 265
@@ -1792,8 +1792,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-20",
-      "x": 3612,
-      "y": 288,
+      "x": 3500,
+      "y": 680,
       "olcek": 0.515,
       "tohum": 144,
       "aci": 85
@@ -1801,16 +1801,16 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-18",
-      "x": 3732,
-      "y": 363,
+      "x": 3620,
+      "y": 755,
       "olcek": 1.65,
       "tohum": 145
     },
     {
       "tur": "bordur",
       "katalog": "bord-TR-20",
-      "x": 3958,
-      "y": 432,
+      "x": 3846,
+      "y": 824,
       "olcek": 0.515,
       "tohum": 146,
       "aci": 20
@@ -1818,16 +1818,16 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-14",
-      "x": 4000,
-      "y": 449,
+      "x": 3888,
+      "y": 841,
       "olcek": 1,
       "tohum": 147
     },
     {
       "tur": "bordur",
       "katalog": "bord-TR-20",
-      "x": 4056,
-      "y": 372,
+      "x": 3944,
+      "y": 764,
       "olcek": 0.515,
       "tohum": 148,
       "aci": 305
@@ -1835,16 +1835,16 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-18",
-      "x": 3870,
-      "y": 396,
+      "x": 3758,
+      "y": 788,
       "olcek": 1.65,
       "tohum": 149
     },
     {
       "tur": "bordur",
       "katalog": "bord-TR-17",
-      "x": 4089,
-      "y": 327,
+      "x": 3977,
+      "y": 719,
       "olcek": 0.959,
       "tohum": 150,
       "aci": 305
@@ -1852,8 +1852,8 @@
     {
       "tur": "bordur",
       "katalog": "bord-TR-20",
-      "x": 4065,
-      "y": 360,
+      "x": 3953,
+      "y": 752,
       "olcek": 0.515,
       "tohum": 151,
       "aci": 305
@@ -2012,7 +2012,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-20",
       "x": 5555,
-      "y": 338,
+      "y": 374,
       "olcek": 0.515,
       "tohum": 169,
       "aci": 85
@@ -2021,7 +2021,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-14",
       "x": 5555,
-      "y": 348,
+      "y": 384,
       "olcek": 1,
       "tohum": 170
     },
@@ -2029,7 +2029,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-20",
       "x": 5646,
-      "y": 354,
+      "y": 390,
       "olcek": 0.515,
       "tohum": 171,
       "aci": 5
@@ -2038,7 +2038,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-20",
       "x": 5707,
-      "y": 358,
+      "y": 394,
       "olcek": 0.515,
       "tohum": 172,
       "aci": 5
@@ -2047,7 +2047,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-17",
       "x": 5548,
-      "y": 201,
+      "y": 237,
       "olcek": 0.959,
       "tohum": 173,
       "aci": 265
@@ -2056,7 +2056,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-20",
       "x": 5550,
-      "y": 242,
+      "y": 278,
       "olcek": 0.515,
       "tohum": 174,
       "aci": 85
@@ -2065,7 +2065,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-18",
       "x": 5718,
-      "y": 359,
+      "y": 395,
       "olcek": 1.65,
       "tohum": 175
     },
@@ -2073,7 +2073,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-20",
       "x": 5932,
-      "y": 347,
+      "y": 383,
       "olcek": 0.515,
       "tohum": 176,
       "aci": 350
@@ -2082,7 +2082,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-14",
       "x": 5980,
-      "y": 341,
+      "y": 377,
       "olcek": 1,
       "tohum": 177
     },
@@ -2090,7 +2090,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-20",
       "x": 5984,
-      "y": 245,
+      "y": 281,
       "olcek": 0.515,
       "tohum": 178,
       "aci": 275
@@ -2099,7 +2099,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-18",
       "x": 5838,
-      "y": 360,
+      "y": 396,
       "olcek": 1.65,
       "tohum": 179
     },
@@ -2107,7 +2107,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-17",
       "x": 5987,
-      "y": 186,
+      "y": 222,
       "olcek": 0.959,
       "tohum": 180,
       "aci": 275
@@ -2116,7 +2116,7 @@
       "tur": "bordur",
       "katalog": "bord-TR-20",
       "x": 5985,
-      "y": 227,
+      "y": 263,
       "olcek": 0.515,
       "tohum": 181,
       "aci": 275

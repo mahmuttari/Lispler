@@ -2648,4 +2648,60 @@ I18N.en = {
   "Şimdi: +%{a}": "Now: +{a}%", // KUL3 + YSG2
   "Şimdi: +%{a} → +%{b}": "Now: +{a}% → +{b}%", // KUL3 + YSG2
   "⏳ Yetenek süresi +%{a} oldu!": "⏳ Ability time is now +{a}%!", // KUL3 + YSG2
+  "Yer böceği": "Ground beetle", // MGB1
+  "Bahçenin dostudur: bitkilere zarar veren küçük böcekleri yer.": "A garden friend: it eats the small insects that harm plants.", // MGB1
+  "Hamam böceği": "Cockroach", // MGB1
+  "Türlerinin çoğu evde değil doğada yaşar; kuru yaprakları toprağa geri kazandırır.": "Most kinds live in nature, not in homes. They turn dead leaves back into soil.", // MGB1
+  "Çıyan": "Centipede", // MGB1
+  "Bacak çiftlerinin sayısı hep tektir! Sinek ve böcek avlar. Uzaktan izle, dokunma.": "It always has an odd number of leg pairs! It hunts flies and bugs. Watch from afar, don't touch.", // MGB1
+  "Karınca": "Ant", // MGB1
+  "Kendi ağırlığının 10-50 katını taşıyabilir. Ağır yükleri arkadaşlarıyla birlikte çeker.": "It can carry 10-50 times its own weight. Ants pull heavy loads together.", // MGB1
+  "Sarı uğur böceği": "Yellow ladybird", // MGB1
+  "Yaprakların üstündeki küfü yer, yani bitkileri temizler.": "It eats the mildew on leaves, so it helps keep plants clean.", // MGB1
+  "Kulağakaçan": "Earwig", // MGB1
+  "Adına bakma, kulağa kaçmaz! Anne kulağakaçan yumurtalarını temizler ve korur.": "Despite its name, it does not crawl into ears! The mother cleans and guards her eggs.", // MGB1
+  "Mağara örümceği": "Cave spider", // MGB1
+  "Örümceklerin neredeyse hepsi insana zararsızdır ve pek çok böcek yer. Uzaktan izle.": "Nearly all spiders are harmless to people, and they eat lots of insects. Watch from afar.", // MGB1
+  "Akrep": "Scorpion", // MGB1
+  "Morötesi ışıkta mavi-yeşil parlar. Anne akrep yavrularını sırtında taşır. Uzaktan izle, dokunma.": "It glows blue-green under ultraviolet light. The mother carries her babies on her back. Don't touch.", // MGB1
+  "Mağara çekirgesi": "Cave cricket", // MGB1
+  "Zehri yoktur. Karanlıkta yolunu upuzun antenleriyle bulur.": "It has no venom. In the dark it feels its way with very long antennae.", // MGB1
+  "Tespih böceği": "Pill bug", // MGB1
+  "Böcek değil, karidesin akrabasıdır! Korkunca top gibi yuvarlanır.": "It is not an insect but a relative of shrimp! When scared, it rolls into a ball.", // MGB1
+  "Kırkayak": "Millipede", // MGB1
+  "Isırmaz, sokmaz. Kuru yaprakları yiyip toprağa geri kazandırır.": "It doesn't bite or sting. It eats dead leaves and turns them back into soil.", // MGB1
+  "Gümüşçün": "Silverfish", // MGB1
+  "İnsanı ısırmaz. Adını gümüş gibi parlayan pullarından alır.": "It doesn't bite people. It is named after its shiny, silvery scales.", // MGB1
+  "Mağara semenderi": "Olm", // MGB1
+  "Çok uzun yaşar: 100 yılı aşabileceği hesaplanıyor. Biri yedi yıl neredeyse hiç kıpırdamadı!": "It lives very long: scientists estimate it can pass 100 years. One hardly moved for seven years!", // MGB1
+  "Fare": "Mouse", // MGB1
+  "Erkek fareler şarkı söyler! Sesleri o kadar incedir ki biz duyamayız.": "Male mice sing! Their songs are so high-pitched that we can't hear them.", // MGB1
+  "Kara kurbağası": "Toad", // MGB1
+  "Siğil yapmaz, bu yalnız bir masal. Sümüklü böcekleri yiyerek bahçeye yardım eder.": "It doesn't give you warts, that's just a tale. It helps gardens by eating slugs.", // MGB1
+  "Salyangoz": "Snail", // MGB1
+  "Ağzında binlerce minicik diş vardır; yiyeceğini onlarla törpüler.": "It has thousands of tiny teeth and uses them to scrape its food.", // MGB1
+  "Sümüklü böcek": "Slug", // MGB1
+  "Sümüğü, yerde yumuşacık kaymasına yardım eder.": "Its slime helps it glide softly along the ground.", // MGB1
+  "Yarasa": "Bat", // MGB1
+  "Avını sesinin yankısıyla bulur ve her gece bir sürü böcek yer. Uzaktan izle, dokunma.": "It finds its prey by the echo of its voice and eats lots of insects each night. Don't touch.", // MGB1
+  "Kristal böceği": "Crystal beetle", // MGB1
+  "Bu bir masal böceği! Gerçek mücevher böceklerinin parıltısı boyadan değil, kabuğunun yapısından gelir.": "This one is make-believe! Real jewel beetles shine because of their shell's structure, not paint.", // MGB1
+  "Buz örümceği": "Frost spider", // MGB1
+  "Bu bir masal örümceği! Ama gerçekte de bazı örümcekler kışın karın altında dolaşır.": "This one is make-believe! But some real spiders do stay active under the snow in winter.", // MGB1
+  "Lav böceği": "Lava beetle", // MGB1
+  "Bu bir masal böceği! Gerçekte bazı böcekler orman yangınının sıcaklığını kilometrelerce uzaktan sezer.": "This one is make-believe! Some real beetles sense the heat of a forest fire from kilometres away.", // MGB1
+  "Maden sıçanı": "Mine rat", // MGB1
+  "Sıçanlar gıdıklanınca bizim duyamadığımız incecik sesler çıkarır, sanki güler gibi!": "When tickled, rats make tiny high sounds we can't hear, almost like laughing!", // MGB1
+  "Işıldayan larva": "Glowworm larva", // MGB1
+  "Mavi ışığıyla minik uçan böcekleri kendine çeker.": "Its blue glow attracts tiny flying insects.", // MGB1
+  "Tırtıl": "Caterpillar", // MGB1
+  "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "As it grows it changes into a whole new body and becomes a butterfly or a moth.", // MGB1
+  "🔎 Böceklere dokun, onları tanı!": "🔎 Tap the bugs to get to know them!", // MGB1
+  "Reklam çerezleri": "Advertising cookies", // CRZ1
+  "Oyunda reklam göstermek için Google çerez kullanır. Kabul edersen reklam gösterilir. Reddedersen oyunu reklamsız, eksiksiz oynarsın; yalnız reklam izleyerek ödül alma kapalı olur.": "Google uses cookies to show ads in the game. If you accept, ads are shown. If you decline, you play the full game without ads; only the rewards for watching ads are off.", // CRZ1
+  "Seçimini ana menüdeki 🔒 Gizlilik düğmesinden istediğin zaman değiştirebilirsin. Çocuksan bu seçimi bir büyüğünle yap.": "You can change your choice any time with the 🔒 Privacy button in the main menu. If you are a child, choose together with a grown-up.", // CRZ1
+  "Kabul et": "Accept", // CRZ1
+  "Reddet": "Decline", // CRZ1
+  "Gizlilik politikası": "Privacy policy", // CRZ1
+  "Şu anki seçimin: {a}": "Your current choice: {a}", // CRZ1
 };

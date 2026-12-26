@@ -10078,7 +10078,7 @@ function update(dt, now) {
 
   // Diğer oyuncular: ara değerleme, yürüme adımı, görüntü atışları; "Host bekleniyor" şeridi ve takım listesi
   if (online.mode) {
-    for (const rp of Object.values(online.remotePlayers)) {
+    for (const [uid, rp] of Object.entries(online.remotePlayers)) {
       const ox = rp.x, oy = rp.y;
       const gecikme = rp.akis ? akisGecikme(rp.akis, now) : 0;
       aradegerle(rp, now, gecikme);

@@ -105,13 +105,14 @@ function htpKare(m, dt) {
     }
     if (once && !ben.cek && m.v.birakildi(hak, m.oy)) htpSes("yrsTurbo", 0.6);
   }
-  for (const id in m.oy) { const o = m.oy[id], ox = o.x, oy = o.y;
+  for (const id in m.oy) { const o = m.oy[id], ox = o._cx === undefined ? o.x : o._cx, oy = o._cx === undefined ? o.y : o._cy; // önceki kare: kendi oyuncum yukarıda yürüdü, onun da yolu sayılsın
     if (o !== ben) {
       if (m.d && !o.robot && (id === m.ben || z - o.sonGelen > 4000)) o.robot = true; // düşen ya da dinlenen oyuncunun yerini robot alır
       if (m.d && o.robot) { if (!m.bitti) HTP.robot(o, m.v, tutan, m.oy, o.rnd, dt); o.hx = o.x; o.hy = o.y; o.ha = o.aci; o.cekU = o.cek; }
       else { const s = Math.min(1, 12 * dt); o.x += (o.hx - o.x) * s; o.y += (o.hy - o.y) * s; o.aci += HTP.aciFark(o.ha, o.aci) * s; o.cek = !!o.cekU; }
     } else o.robot = false;
-    const h = dt > 0 ? Math.hypot(o.x - ox, o.y - oy) / dt : 0; o.yurume = h > 25 ? (o.yurume || 0.01) + dt : 0;
+    const h = dt > 0 ? Math.hypot(o.x - ox, o.y - oy) / dt : 0, yur = h > 25; // YUR1: adım gidilen yoldan akar, ayak kaymaz
+    adimIlerlet(o, "yurume", yur ? o.x - ox : 0, yur ? o.y - oy : 0, dt, { kimlik: "htp" + o.id, charKey: o.karakter, costumeIdx: o === ben ? (save.selectedCostume[o.karakter] || 0) : o.kostum, gunKey: "", size: 92, aci: Math.PI / 2 - o.aci }); o._cx = o.x; o._cy = o.y;
   }
   // Hakem görevi: hakem 1,5 sn susarsa yaşayan en küçük koltuk devralır
   if (!m.d && m.ben !== null && g && !g.son && z - m.hakemGorulen > 1500 && !Object.values(m.oy).some((o) => +o.id < +m.ben && +o.id !== m.hakem && m.koltuk[o.id] && z - o.sonGelen < 1000)) {
@@ -178,7 +179,7 @@ function htpCiz(m) {
     const poz = tutan !== null && tutan !== undefined ? 4 : cekilen ? 3 : kacan || v.atis ? 2 : 1, b = 88 * (1 + Math.sin(T * 6) * 0.05), sal = tutan ? Math.sin(T * 26) * 0.16 : poz === 3 ? Math.atan2(cekilen.y - v.y, cekilen.x - v.x) : Math.sin(T * 3) * 0.14;
     const sol = poz === 3 && Math.abs(sal) > Math.PI / 2; c.fillStyle = "rgba(20,10,50,.25)"; c.beginPath(); c.ellipse(v.x, v.y + 36, 26, 8, 0, 0, 7); c.fill(); resim("hayalet-" + poz, v.x, v.y + Math.sin(T * 5) * 4, b * (1 + Math.sin(T * 7) * 0.04), b, sal, 1, sol); };
   let cizildi = !g;
-  L.forEach((o) => { if (!cizildi && v.y < o.y) { top(); cizildi = true; } try { drawCharacter(c, o.karakter, o.id === m.ben ? (save.selectedCostume[o.karakter] || 0) : o.kostum, o.x, o.y - 26, 92, o.aci, o.yurume, o.cek ? 1 : 0, 0, "", null, o.aci, "htp" + o.id); } catch (_) {} });
+  L.forEach((o) => { if (!cizildi && v.y < o.y) { top(); cizildi = true; } try { drawCharacter(c, o.karakter, o.id === m.ben ? (save.selectedCostume[o.karakter] || 0) : o.kostum, o.x, o.y - 26, 92, o.aci, o.yurume, o.cek ? 1 : 0, 0, "", null, Math.PI / 2 - o.aci, "htp" + o.id); } catch (_) {} });
   if (!cizildi) top();
   c.font = "800 20px sans-serif"; c.textAlign = "center"; c.lineWidth = 5; c.lineJoin = "round"; c.strokeStyle = "rgba(20,10,50,.75)";
   L.forEach((o) => { const ad = o.robot ? "🤖" : o.ad; if (!ad) return; c.fillStyle = o.takim ? "#ffd2a1" : "#c4e2ff"; c.strokeText(ad, o.x, o.y + 56); c.fillText(ad, o.x, o.y + 56); });

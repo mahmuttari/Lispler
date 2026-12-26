@@ -110,7 +110,7 @@ function cnvResmi(ctx, tur, s, durum) {
   const boy = tn.boy * s, nefes = Math.sin(zaman * 3.2) * 0.06;
   // Dururken de kıpır kıpır: hafif zıplama ve sağa sola sallanma; yürürken adım zıplaması; uçan canavar süzülür
   const durus = yurume > 0 ? 0 : Math.abs(Math.sin(zaman * 2.6)) * 3 * s;
-  const hop = yurume > 0 ? Math.abs(Math.sin(yurume * 16)) * 5 * s : durus;
+  const hop = yurume > 0 ? 0 : durus; // YUR1: yürürken zıplama pet.js petAdimKay ile gelir
   ctx.save();
   ctx.translate(saldiri * 9 * s, 10 * s - hop - (tn.ucar ? Math.sin(zaman * 2.4) * 5 * s : 0));
   ctx.rotate(tn.ucar ? Math.sin(kanat * 4) * 0.08 : Math.sin(zaman * 1.9) * 0.06 + (yurume > 0 ? Math.sin(yurume * 16) * 0.06 : 0));

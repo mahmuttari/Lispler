@@ -228,7 +228,7 @@ function pet(ctx, tur, s, durum) {
   if (!api.hazir || !ayar) return false;
   if (!M || !M.hazir || M.hata) { if (!M || (!M.yukleniyor && !M.hata)) yukle(tur); return false; }
   try {
-    const ev = tur === 'kus' ? (durum.kanat || 0) * 22 / (Math.PI * 2) : (durum.yurume || 0) * 16 / (Math.PI * 2);
+    const ev = tur === 'kus' ? (durum.kanat || 0) * 22 / (Math.PI * 2) : (durum.yurume || 0) * 16 / (Math.PI * 2) + 0.5 / EVRE; // YUR1: kare, evresinin ortasında gösterilir (ayak kilidi bunu bekler)
     const cv = kareAl(M, tur, 0, evreDilim(ev), 0, ayar.bakis || 0);
     if (!cv) return false;
     const sal = durum.saldiri || 0, D = 2 * ayar.yari * ayar.boy * s;

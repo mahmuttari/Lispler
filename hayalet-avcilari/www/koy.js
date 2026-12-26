@@ -282,6 +282,9 @@ function koyKoyluBasla() {
     koy.koyluDongu = requestAnimationFrame(adim);
   }
 }
+// Adımın yerden yüksekliği (0..1): her adımın başında ve sonunda ayak bir süre yerde (0); ortalaması KOY_ADIM_ORT
+function koyAdimYuk(faz) { return Math.max(0, Math.abs(Math.sin(faz)) - 0.25) / 0.75; }
+const KOY_ADIM_ORT = 0.542;
 function koyKoyluKare(k, dt, an) {
   if (k.bekle > 0) {
     k.bekle -= dt * 1000;
@@ -294,10 +297,12 @@ function koyKoyluKare(k, dt, an) {
     const dx = k.hx - k.x, dy = (k.hy - k.y) * 2, u = Math.hypot(dx, dy); // sahne yatayda iki kat geniş: dikey adım ölçeklenir
     if (u < 0.6) { k.bekle = k.hayvan ? 2500 + Math.random() * 4500 : 1200 + Math.random() * 2200; k.yuruyor = false; } // hayvan varınca otlar
     else {
-      const ad = Math.min(u, k.hiz * dt);
+      // YUR1: köylü adım adım yürür: ayağı yerdeyken durur, yolu zıplarken alır (kaymaz)
+      k.faz += dt * (k.hayvan ? 7 : 9);
+      const ad = Math.min(u, k.hiz * dt * koyAdimYuk(k.faz) / KOY_ADIM_ORT);
       k.x += dx / u * ad; k.y += dy / u * ad / 2;
       if (Math.abs(dx) > 0.2) k.yon = dx > 0 ? 1 : -1;
-      k.yuruyor = true; k.faz += dt * (k.hayvan ? 7 : 9);
+      k.yuruyor = true;
     }
   }
   koyKoyluYerlestir(k, an);
@@ -311,7 +316,7 @@ function koyKoyluYerlestir(k, an) {
   if (!govde) return;
   if (k.yuruyor) {
     govde.classList.toggle("adim", Math.floor(k.faz / Math.PI) % 2 === 1); // her adımda resim karesi değişir
-    const zip = Math.abs(Math.sin(k.faz)) * (k.hayvan ? 4 : 9);
+    const zip = koyAdimYuk(k.faz) * (k.hayvan ? 4 : 9);
     govde.style.transform = `scaleX(${k.yon}) translateY(${-zip}%) rotate(${(k.hayvan ? 1 : 4) + Math.sin(k.faz) * (k.hayvan ? 1.5 : 3)}deg)`;
   } else if (k.hayvan) {
     // Otlama: başını eğip kaldırır (öne doğru eğilme), karnı nefesle şişer, arada kuyruk sallar gibi kıpırdar

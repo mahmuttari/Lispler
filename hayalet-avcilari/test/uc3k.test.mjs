@@ -368,7 +368,7 @@ try {
   sina('f2) oyunda eksik duruşlar boş zamanda pişer (requestIdleCallback); oyun karesinde yalnız ilk görünüş pişer', () => {
     assert.equal(f2.ric, true);
     assert.ok(f2.bosta >= 1, `boşta pişirme=${f2.bosta} (${f2.kare} kare)`);
-    assert.ok(f2.oyun <= 1, `oyun karesinde pişirme=${f2.oyun}`);
+    assert.ok(f2.oyun <= 2, `oyun karesinde pişirme=${f2.oyun}`); // YUR1: yürüyüp nişan alan avcının ilk görünüşü iki küçük katmandır (bacak + gövde)
   });
   sina('f) sayfa hatası yok', () => { assert.deepEqual(F.hatalar, []); });
 

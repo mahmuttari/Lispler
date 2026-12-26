@@ -1024,7 +1024,7 @@ function avciGlbGecis(charKey, anahtar) {
     if (a[0] !== charKey || !etkilenir(+a[1])) continue;
     const rig = rigler.get(k);
     if (aktifRig === rig) { try { sahne.remove(rig.kok); } catch (_) { /* sessiz */ } aktifRig = null; }
-    rigler.delete(k);
+    rigSil(k);
   }
   for (const [ak, v] of [..._onbellek]) if (v.charKey === charKey && etkilenir(v.costumeIdx)) eskiyeTasi(ak, v);
   for (const g of [..._isinmaBasladi]) { const a = g.split("|"); if (a[0] === charKey && etkilenir(+a[1])) _isinmaBasladi.delete(g); }
@@ -1123,6 +1123,7 @@ function avciGlbIskelet(charKey, costumeIdx, gunKey, zirh) {
     bacakY0: j("bacakSag").position.y,
   };
   rig.tabanNokSag = taban(rig.bilekSag); rig.tabanNokSol = taban(rig.bilekSol);
+  esnekKur(rig);
   // UBT1: Dünya Turu ülke botu = bot'un Meshy modeli + ülkenin aksesuarları (kafa/gövde/omuz kemiğine bağlı küçük parçalar)
   if (charKey === "bot" && costumeIdx > 0) { const kod = ulkeBotKodu(costumeIdx); if (kod) _ulke().ulkeGiydir(rig, kod); }
   // AZR2: giyili avcı zırhı (kodla kurulan parçalar); hata olursa zırhsız iskelet kalır (model geçersiz sayılmaz)
@@ -1130,6 +1131,40 @@ function avciGlbIskelet(charKey, costumeIdx, gunKey, zirh) {
     try { const tn = zirhTanimAl(charKey, zirh); if (tn) _zirhKur().zirhGiydir(rig, tn); } catch (_) { /* sessiz */ }
   }
   return rig;
+}
+
+// YUR2: diz ve dirsek esnek bükülür. Meshy ağı eklemde kesik iki sert parçadır; büküldükçe kesik ağzı açılıp yırtık görünüyordu. Eklemin
+// iki yanındaki köşeler iki kemiğe paylaştırılır (deri ağırlığı dinlenme duruşundaki yerden hesaplanır): kesiğin iki kenarı aynı ağırlığı aldığı
+// için birleşik kalır. Ağırlıklar paylaşılan geometride bir kez hesaplanır; bilek, el ve gövde parçaları sert kalır.
+const ESNEK_EKLEM = [["bacakSag", "dizSag", "bilekSag"], ["bacakSol", "dizSol", "bilekSol"], ["kolSag", "dirsekSag", "elSag"], ["kolSol", "dirsekSol", "elSol"]];
+function esnekKur(rig) {
+  const kemik = [];
+  for (const [a, b] of ESNEK_EKLEM) { if (!rig[a] || !rig[b]) return; kemik.push(rig[a], rig[b]); }
+  rig.kok.updateMatrixWorld(true);
+  const iskeletD = new THREE.Skeleton(kemik), P = new THREE.Vector3(), Q = new THREE.Vector3(), R = new THREE.Vector3(), v = new THREE.Vector3();
+  ESNEK_EKLEM.forEach(([a, b, c], i) => {
+    rig[a].getWorldPosition(P); rig[b].getWorldPosition(Q); rig[c].getWorldPosition(R);
+    const eksen = R.clone().sub(P).normalize(), yari = Math.min(Q.distanceTo(P), R.distanceTo(Q)) * 0.36;
+    for (const ust of [rig[a], rig[b]]) for (const n of [...ust.children]) {
+      if (!n.isMesh || !/^(m|kontur)_/.test(n.name)) continue;
+      const g = n.geometry, poz = g.attributes.position;
+      if (!g.attributes.skinWeight) {
+        const si = new Uint8Array(poz.count * 4), sw = new Float32Array(poz.count * 4);
+        for (let k = 0; k < poz.count; k++) {
+          v.fromBufferAttribute(poz, k).applyMatrix4(n.matrixWorld).sub(Q);
+          const t = Math.max(0, Math.min(1, (v.dot(eksen) / yari + 1) / 2)), w = t * t * (3 - 2 * t);
+          si[k * 4] = i * 2; si[k * 4 + 1] = i * 2 + 1; sw[k * 4] = 1 - w; sw[k * 4 + 1] = w;
+        }
+        g.setAttribute("skinIndex", new THREE.BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.BufferAttribute(sw, 4));
+      }
+      const m = new THREE.SkinnedMesh(g, n.material);
+      m.name = n.name; m.userData = n.userData; m.frustumCulled = false; m.renderOrder = n.renderOrder; m.visible = n.visible;
+      m.position.copy(n.position); m.quaternion.copy(n.quaternion); m.scale.copy(n.scale);
+      ust.add(m); ust.remove(n); m.updateMatrixWorld(true);
+      m.bind(iskeletD, m.matrixWorld);
+    }
+  });
+  rig.deri = iskeletD;
 }
 
 // (karakter, kostüm) iskeleti: yalnız Meshy GLB'den. Model henüz yüklenmediyse (ya da yüklenemediyse) null: kod iskeleti YOK (MSH5).
@@ -1144,6 +1179,7 @@ function iskelet(charKey, costumeIdx, gunKey) {
   return null;
 }
 
+function rigSil(k) { const r = rigler.get(k); if (r && r.deri) r.deri.dispose(); rigler.delete(k); } // YUR2: esnek eklemin kemik dokusu GPU'da kalmasın
 function rigAl(charKey, costumeIdx, gunKey) {
   const k = `${charKey}|${costumeIdx}|${gunKey || ""}`;
   let rig = rigler.get(k);
@@ -1176,7 +1212,7 @@ function ulkeRigSiniri(k) {
     if (eski === _rolGrup.bot || eski === _rolGrup.ben) { i++; continue; } // yalnız rol grupları (bot/oyuncu) atılmaz
     _ulkeRigSira.splice(i, 1);
     const rig = rigler.get(eski);
-    rigler.delete(eski);
+    rigSil(eski);
     _isinmaBasladi.delete(eski);
     for (let j = _isinmaKuyruk.length - 1; j >= 0; j--) if (_isinmaKuyruk[j].grup === eski) _isinmaKuyruk.splice(j, 1);
     for (const [ak, v] of _onbellek) if (v.grup === eski) onbellekSil(ak, v);
@@ -1202,7 +1238,7 @@ function zirhRigSiniri(k) {
     if (eski === _rolGrup.ben) { i++; continue; }
     _zirhRigSira.splice(i, 1);
     const rig = rigler.get(eski);
-    rigler.delete(eski);
+    rigSil(eski);
     _isinmaBasladi.delete(eski);
     for (let j = _isinmaKuyruk.length - 1; j >= 0; j--) if (_isinmaKuyruk[j].grup === eski) _isinmaKuyruk.splice(j, 1);
     for (const [ak, v] of _onbellek) if (v.grup === eski) onbellekSil(ak, v);
@@ -1223,7 +1259,7 @@ function zirhGlbHazir(id) {
     if (!eslesir(k)) continue;
     const rig = rigler.get(k);
     if (aktifRig === rig) { try { sahne.remove(rig.kok); } catch (_) { /* sessiz */ } aktifRig = null; }
-    rigler.delete(k);
+    rigSil(k);
     const i = _zirhRigSira.indexOf(k);
     if (i >= 0) _zirhRigSira.splice(i, 1);
     try { zirhBirak(rig); } catch (_) { /* sessiz */ }
@@ -1351,7 +1387,7 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
   let gorunum = (kk.alt - kk.ust) * (size / 100) * 1.06 * 0.92;
   if (rig.glb) gorunum *= AVCI_GLB_BOY; // YUR1: modelPise ile aynı boy
   const v = new THREE.Vector3();
-  const kr = rig.klip ? klipRef(rig, charKey, costumeIdx, gunKey || "", dir, nisan) : null;
+  const kr = klipRef(rig, charKey, costumeIdx, gunKey || "", dir, nisan); // YUR2: ölçek duran avcıdan (diz kırınca boy şişmesin)
   // Her karede iki ayağın taban noktası: x kökten, y duruşun en alt noktasından (sprite alt noktasından yere oturur)
   const fx = [new Float64Array(8), new Float64Array(8)], fy = [new Float64Array(8), new Float64Array(8)]; // [sağ, sol]
   const ayakEkran = (kare) => {
@@ -1476,7 +1512,7 @@ function zenginAnimAyarla(charKey, acik) {
     if (!k.startsWith(charKey + "|")) continue;
     const rig = rigler.get(k);
     if (aktifRig === rig) { sahne.remove(rig.kok); aktifRig = null; }
-    rigler.delete(k);
+    rigSil(k);
   }
   for (const [ak, v] of [..._onbellek]) if (v.charKey === charKey) onbellekSil(ak, v, true);
   _adimOnb.clear();
@@ -1630,7 +1666,7 @@ function klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan, govde) {
 }
 // Ayağın taban noktası (dünya): klipli iskelette bilek altındaki düğüm (diz bükülünce de ayağı izler), öbürlerinde düz bacağın ucu.
 function tabanDunya(rig, bacak, v) {
-  const n = rig.klip ? (bacak === rig.bacakSag ? rig.tabanNokSag : bacak === rig.bacakSol ? rig.tabanNokSol : null) : null;
+  const n = rig.glb ? (bacak === rig.bacakSag ? rig.tabanNokSag : bacak === rig.bacakSol ? rig.tabanNokSol : null) : null;
   if (n) return n.getWorldPosition(v);
   v.set(0, -(rig.bacakBoyu || 26), 0); return bacak.localToWorld(v);
 }
@@ -1736,6 +1772,69 @@ function gecisUygula(rig, d, tur, simdi) {
   if (w > 0) rig.pozKirli = true; // karıştırılan, olağan yolun her karede kurmadığı eklemler sonraki karede sıfırlansın
 }
 
+// ===== YUR2: diz kırmalı, gövdesi hareketli yürüyüş =====
+// Kullanıcı (26 Aralık 2026): "Yürüyüşü diz kırmalı, vücut hareketlerini daha böyle gerçekçi, belirgin hale getirecek bir çalışma yapalım."
+// Eskiden yalnız Kinkin'in dizi bükülüyordu; öbür avcılar düz bacak sallıyordu. Şimdi bütün avcılarda (ve botta) bacak iki kemikli
+// ters kinematikle kurulur: ayağın yeri belirlenir, diz ve kalça açısı ondan çıkar. Ayağın ileri-geri yolu eskisiyle aynıdır
+// (bacakDalga), adım boyu ve ayak kilidi (YUR1) değişmez. Faz: q = 0 sağ destek ortası, 2 sağ ayak arkada, 4 sağ ayak havada geçiyor, 6 önde.
+const YURU_BICIM = {
+  dik: 0.93,      // destek ortasında kalça yüksekliği (bacak boyuna oranı): diz hafif kırık
+  kaldir: 0.36,   // havadaki ayağın en çok yükselmesi (bacak boyuna oranı)
+  itis: 0.75,     // kalkışta topuk yükselir (rad)
+  basis: 0.32,    // basmadan önce burun yukarı (rad)
+  kalcaDon: 0.2, kalcaYat: 0.09, kalcaKay: 0.07, // kalça dönüşü, yana yatması (rad), destek ayağına kayması (bacak boyuna oranı)
+  govdeOne: 0.12, govdeDon: 0.34, govdeYat: 0.06, govdeYay: 0.05, // öne eğim, kalçaya ters dönüş, yana yatma, her adımda esneme
+  kolSol: 0.85, dirsek: 0.95, dirsekOynak: 0.35, kolSag: 0.3, // boş kol salınımı, dirsek kırığı, silahlı kolun salınımı
+};
+function yuruBacak(rig, bacak, diz, bilek, faz, genlik, kalcaH) {
+  const B = YURU_BICIM, L = rig.yuruL;
+  const u = ((faz / (2 * Math.PI)) % 1 + 1) % 1; // 0 destek ortası; 0,25 arkada; 0,5 havada; 0,75 önde
+  const z = -L * Math.sin(genlik * bacakDalga(faz));
+  let kal = 0, egim = 0;
+  if (u > 0.15 && u < 0.85) { // yerden kesik: önce topuk hızla kalkar, sonra ayak öne uzanıp iner
+    const t = (u - 0.15) / 0.7;
+    kal = Math.pow(Math.sin(Math.PI * Math.pow(t, 0.8)), 1.3) * B.kaldir * L;
+    egim = t < 0.55 ? B.itis * Math.sin(Math.PI * t / 0.55) : -B.basis * Math.sin(Math.PI * (t - 0.55) / 0.45);
+  }
+  const dy = diz.position.y, dz = diz.position.z, by = bilek.position.y, bz = bilek.position.z;
+  const a = Math.hypot(dy, dz), b = Math.hypot(by, bz), fa = Math.atan2(-dz, -dy), fb = Math.atan2(-bz, -by);
+  const h = Math.max(L * 0.25, kalcaH - kal), D = Math.min((a + b) * 0.998, Math.max(Math.abs(a - b) * 1.02 + 0.01, Math.hypot(h, z)));
+  const yon = Math.atan2(-z, h); // + geriye
+  const ca = Math.max(-1, Math.min(1, (a * a + D * D - b * b) / (2 * a * D))), ck = Math.max(-1, Math.min(1, (a * a + b * b - D * D) / (2 * a * b)));
+  const uyluk = yon - Math.acos(ca), baldir = uyluk + Math.PI - Math.acos(ck); // diz öne kırılır
+  bacak.rotation.set(uyluk - fa, 0, 0, "XYZ");
+  diz.rotation.set(baldir - fb - (uyluk - fa), 0, 0, "XYZ");
+  bilek.rotation.set(-(baldir - fb) + egim, 0, 0, "XYZ");
+}
+function yuruyusUygula(rig, fazA, nisan, rec) {
+  const B = YURU_BICIM;
+  if (!rig.yuruL) rig.yuruL = Math.hypot(rig.dizSag.position.y, rig.dizSag.position.z) + Math.hypot(rig.bilekSag.position.y, rig.bilekSag.position.z);
+  const L = rig.yuruL, G = rig.adimGenlik || ADIM_GENLIK_AZ;
+  const sn = Math.sin(fazA), cs = Math.cos(fazA), w = Math.max(0, Math.min(1, nisan)), serbest = 1 - w;
+  // Kalça, destek ayağı uzaklaştıkça alçalır (ters sarkaç): her adımda belirgin iniş çıkış
+  const zD = L * Math.sin(G * bacakDalga(fazA)), H = Math.min(B.dik * L, Math.sqrt(Math.max(0.1, 0.97 * 0.97 - (zD / L) * (zD / L))) * L);
+  yuruBacak(rig, rig.bacakSag, rig.dizSag, rig.bilekSag, fazA, G, H);
+  yuruBacak(rig, rig.bacakSol, rig.dizSol, rig.bilekSol, fazA + Math.PI, G, H);
+  rig.bacakSag.position.y = rig.bacakSol.position.y = rig.bacakY0 || 0;
+  const k0 = rig.pozKalca0;
+  // sn > 0: sağ ayak arkada, sol önde; cs > 0: ağırlık sağda. Sağ taraf modelin +x yanındadır.
+  if (k0) rig.kalca.position.set(k0.x + B.kalcaKay * L * cs, k0.y, k0.z);
+  rig.kalca.rotation.set(0, B.kalcaDon * sn * (1 - 0.7 * w), B.kalcaYat * cs, "XYZ");
+  rig.govde.rotation.set(B.govdeOne * (1 - 0.5 * w) - B.govdeYay * Math.cos(2 * fazA), -(B.govdeDon + B.kalcaDon) * sn * serbest - B.kalcaDon * 0.3 * sn * w, -(B.kalcaYat + B.govdeYat) * cs * (1 - 0.5 * w), "XYZ");
+  rig.govde.scale.y = 1;
+  if (rig.bas) rig.bas.rotation.set(-B.govdeOne * 0.6 * (1 - 0.5 * w) + B.govdeYay * 0.8 * Math.cos(2 * fazA + 0.6), B.govdeDon * 0.8 * sn * serbest, B.govdeYat * 0.8 * cs * (1 - 0.5 * w), "XYZ");
+  // Sol kol sağ bacakla birlikte ileri gider (sn > 0: sağ bacak arkada, sol kol arkada)
+  rig.omuzSol.rotation.set(B.kolSol * sn - 0.1, 0, 0.12, "XYZ");
+  if (rig.dirsekSol) rig.dirsekSol.rotation.set(-B.dirsek + B.dirsekOynak * sn, 0, 0, "XYZ");
+  if (serbest > 0.001) { // silahlı kol: nişan yokken öbür kolun tersine, daha az sallanır
+    const o = rig.omuzSag.rotation, L1 = (a, b) => a + (b - a) * serbest;
+    o.set(L1(o.x, -0.6 - B.kolSag * sn), o.y * w, o.z * w - 0.08 * serbest, "XYZ");
+    if (rig.dirsekSag) { const e = rig.dirsekSag.rotation; e.set(L1(e.x, -0.55 + 0.2 * sn), e.y * w, e.z * w, "XYZ"); }
+  }
+  govdeTepmesi(rig, rec);
+  rig.pozKirli = true; // yürümeyen kodlu duruşlar bütün eklemleri kurmaz: sonraki duruş sıfırdan başlar
+}
+
 // Animasyon: yürü/koş bacak salınımı, boş kol, nişan ve geri tepme; eklem açıları ~10/sn ile yumuşatılır.
 const _bacakQ = new THREE.Quaternion(), _bacakEksen = new THREE.Vector3(0, 1, 0);
 function canlandir(rig, d, o, dt, simdi) {
@@ -1838,6 +1937,8 @@ function canlandir(rig, d, o, dt, simdi) {
   rig.elSag.rotation.x = d.elSagX;
   govdeTepmesi(rig, rec);
   }
+  const yuru2 = yuru && !tekme && !sevinc && !poz && !o.ozel && !!rig.dizSag && !!rig.bilekSag;
+  if (yuru2) { rig.kok.position.y = 0; yuruyusUygula(rig, fazA, d.nisan, rec); }
   if (otur) oturUygula(rig, otur); // SUR1: üst gövde olağan yoldan kuruldu; bacaklar oturuşa, kalça oturma yüzeyine
   if (otur) oturKolUygula(rig, otur); // SUR2: motorda (oturAta) eller gidonda; nişan/geri tepme yolundan sonra
   // Çekici olan karakterde silah dinlenirken omuzda, nişanda önde: tutuş açısı yumuşak geçer.
@@ -1873,7 +1974,7 @@ function canlandir(rig, d, o, dt, simdi) {
     const ger = birakti ? 0 : rec > 0.05 ? 1 - rec / 0.7 : 1; // 0: yeni yerleşti, 1: tam gerili
     ok.position.y = ok.userData.y0 + ger * 0.32 * (ok.userData.uz || 0);
   }
-  if (o.kimlik !== "bake" && dt > 0) gecisUygula(rig, d, poz ? "poz" : kl ? kl.poz : "kod", simdi);
+  if (o.kimlik !== "bake" && dt > 0) gecisUygula(rig, d, poz ? "poz" : yuru2 ? "walk" : kl ? kl.poz : "kod", simdi);
   if (yuru && !tekme && o.bacakYon) { // YUR1: nişan başka yöndeyken bacaklar gidiş yönüne adımlar, üst gövde nişanda kalır
     const cs = Math.cos(o.bacakYon), sn = Math.sin(o.bacakYon);
     _bacakQ.setFromAxisAngle(_bacakEksen, o.bacakYon);
@@ -2293,7 +2394,7 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   const d = bakeDurum(dir);
   const so = bakeSecenek(charKey, costumeIdx, gunKey, poz, kare, nisan);
   const otur = oturPozMu(poz); // SUR1
-  const kr = rig.klip || otur ? klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan) : null; // sabit ölçek ve zemin (klip); SUR1: oturan avcı ayakta boyunda kalır
+  const kr = rig.klip || otur || poz === "walk" || poz === "bacak" ? klipRef(rig, charKey, costumeIdx, gunKey, dir, nisan) : null; // sabit ölçek ve zemin (klip); SUR1: oturan avcı ayakta boyunda kalır
   canlandir(rig, d, so, 0, bakeSimdi(poz, kare));
   boyutAyarla(boyut);
   rig.kok.updateMatrixWorld(true);

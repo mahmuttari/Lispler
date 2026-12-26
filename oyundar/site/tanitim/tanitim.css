@@ -1,0 +1,75 @@
+/* Oyun tanıtım sayfaları (tanitim/*.html). Renk, yazı tipi ve düğmeler ana sayfayla (../index.html) aynıdır. */
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(../fonts/baloo-2-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(../fonts/baloo-2-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Nunito";font-weight:400 900;font-display:swap;src:url(../fonts/nunito-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Nunito";font-weight:400 900;font-display:swap;src:url(../fonts/nunito-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+:root{color-scheme:dark;--gece:#1a1440;--gece2:#251c5c;--gece3:#0f0b2a;--fener:#ffc94a;--fener2:#ffe08a;--nane:#5ee6c0;--yazi:#f6f2ff;--soluk:#c9c1ea;--cizgi:rgb(255 255 255/.1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--gece);color:var(--yazi);font:18px/1.65 "Nunito",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%;height:auto}
+h1,h2{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0 0 1em}
+p:last-child{margin-bottom:0}
+.ic{max-width:1120px;margin:0 auto}
+.ust{position:sticky;top:0;z-index:5;padding:0 max(5vw,16px);background:rgb(26 20 64/.9);backdrop-filter:blur(10px);border-bottom:1px solid rgb(255 255 255/.06)}
+.ust .ic{display:flex;align-items:center;gap:8px 16px;padding:10px 0;flex-wrap:wrap}
+.marka{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 26px/1 "Baloo 2",sans-serif}
+.marka img{width:40px;height:40px}
+.marka b{color:var(--fener)}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:700;color:var(--soluk)}
+nav a:hover,nav a:focus-visible,nav a[aria-current]{color:var(--yazi);background:rgb(255 255 255/.08)}
+a:focus-visible{outline:3px solid var(--nane);outline-offset:3px}
+.kapak{padding:0 max(5vw,16px);overflow:hidden}
+.kapak .ic{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:center}
+.kapak .soz{padding:clamp(32px,5vw,64px) 0}
+.kapak .resim{align-self:end;display:flex;justify-content:center}
+.kapak .resim img{display:block;max-height:480px;width:auto}
+.kapak h1{font-size:clamp(40px,5.4vw,64px)}
+.kapak h2{font-size:clamp(24px,2.6vw,30px);margin:22px 0 10px}
+.tur{color:var(--nane);font-weight:800;margin:0 0 6px}
+.dugmeler{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.dg{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;border-radius:999px;font:800 18px/1 "Baloo 2",sans-serif;text-decoration:none;transition:transform .15s}
+.dg:hover{transform:translateY(-2px)}
+.dg.ana{background:linear-gradient(180deg,var(--fener2),var(--fener));color:#3b2300;box-shadow:0 6px 0 #c98e14}
+.dg.ikinci{background:rgb(255 255 255/.1);color:var(--yazi);box-shadow:inset 0 0 0 2px rgb(255 255 255/.22)}
+.hayalet .kapak{background:linear-gradient(90deg,rgb(18 13 48/.9),rgb(18 13 48/.55) 55%,transparent),url(../gorsel/hayalet-arka.webp) center 24%/cover,var(--gece3)}
+.minik .kapak{background:linear-gradient(120deg,#cfe6ff 0%,#ffd6e7 100%);color:#2a2352}
+.minik .kapak .tur{color:#a3264f}
+.minik .kapak .dg.ikinci{color:#2a2352;background:rgb(255 255 255/.6);box-shadow:inset 0 0 0 2px rgb(42 35 82/.25)}
+.minik .kapak .resim img{border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgb(42 35 82/.18)}
+.yazilar{padding:clamp(12px,3vw,32px) max(5vw,16px) clamp(40px,6vw,80px)}
+.bolum{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,42rem);gap:14px clamp(28px,5vw,72px);padding:clamp(32px,4.5vw,52px) 0;border-top:1px solid var(--cizgi)}
+.bolum:first-child{border-top:0}
+.bolum h2{font-size:clamp(26px,2.8vw,32px);color:var(--fener2)}
+.bolum p,.bolum li,.bolum td{color:#ddd6f6}
+.bolum strong{color:var(--yazi);font-weight:800}
+ol,ul{margin:0 0 1.2em;padding:0;list-style:none}
+ol:last-child,ul:last-child{margin-bottom:0}
+li+li{margin-top:12px}
+ol{counter-reset:adim}
+ol li{counter-increment:adim;position:relative;padding-left:52px;min-height:36px}
+ol li::before{content:counter(adim);position:absolute;left:0;top:-2px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--fener);color:#3b2300;font:800 19px/1 "Baloo 2",sans-serif}
+ul li{position:relative;padding-left:24px}
+ul li::before{content:"";position:absolute;left:2px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--nane)}
+.gucler li{display:flex;align-items:center;gap:16px;padding-left:0}
+.gucler li::before{content:none}
+.gucler img{flex:0 0 48px;width:48px;height:48px;object-fit:contain;animation:salin 3.6s ease-in-out infinite}
+.gucler li:nth-child(even) img{animation-delay:-1.8s}
+table{width:100%;border-collapse:collapse;margin:0 0 1.2em}
+th{text-align:left;color:var(--soluk);font-size:15px;font-weight:700}
+th,td{padding:10px 14px 10px 0;border-bottom:1px solid var(--cizgi);vertical-align:top}
+td:first-child{font-weight:800;color:var(--yazi)}
+td:nth-child(2){color:var(--fener2)}
+.alt{padding:32px max(5vw,16px);background:var(--gece3);color:var(--soluk);font-size:15px}
+.alt .ic{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+.alt a{color:var(--yazi);text-underline-offset:3px}
+.alt .baglar{display:flex;flex-wrap:wrap;gap:8px 20px}
+.yuzen{animation:yuz 6s ease-in-out infinite}
+@keyframes yuz{50%{transform:translateY(-10px)}}
+@keyframes salin{50%{transform:translateY(-4px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.yuzen,.gucler img{animation:none}.dg{transition:none}}
+@media(max-width:800px){.kapak .ic,.bolum{grid-template-columns:minmax(0,1fr)}.kapak .soz{padding-bottom:0}.kapak .resim img{max-height:340px}.hayalet .kapak{background:linear-gradient(180deg,rgb(18 13 48/.9),rgb(18 13 48/.82) 60%,rgb(18 13 48/.15)),url(../gorsel/hayalet-arka.webp) center bottom/cover,var(--gece3)}}
+@media(max-width:600px){nav{margin-left:-14px;width:calc(100% + 14px)}nav a{padding:10px 14px}.dg{width:100%}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tr{display:grid;grid-template-columns:5.2em minmax(0,1fr);padding:12px 0;border-bottom:1px solid var(--cizgi)}td{padding:0;border:0}td:nth-child(3){grid-column:2}}

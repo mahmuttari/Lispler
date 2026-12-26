@@ -59,7 +59,7 @@ try {
   const oku = () => p.evaluate(() => ({ yaz: window.__yaz, lobi: window.__lobi, bildirimler: window.__bildirimler }));
   const oda = (yj, ek = {}) => Object.assign({ hostUid: 'baska', name: 'Oda', hostName: 'Ali', status: 'lobby', maxPlayers: 6, createdAt: 1, players: { baska: { name: 'Ali' } } }, yj === undefined ? {} : { yj }, ek);
 
-  await sina('ODA1 (a) kurulan odada yj 4, kurucu kaydında sv 6', async () => {
+  await sina('ODA1 (a) kurulan odada yj 4, kurucu kaydında sv 7', async () => {
     await kur();
     const res = await p.evaluate(async () => {
       let inp = document.getElementById('room-name-input');
@@ -71,7 +71,7 @@ try {
     const koyulan = res.yaz.filter((x) => x.islem === 'put' && x.yol.startsWith('rooms/'));
     assert.equal(koyulan.length, 1, 'tek oda yazımı olmalı');
     assert.equal(koyulan[0].govde.yj, 4);
-    assert.equal(koyulan[0].govde.players['ben_uid_123'].sv, 6);
+    assert.equal(koyulan[0].govde.players['ben_uid_123'].sv, 7);
     assert.ok(res.lobi, 'enterLobby çağrılmamış');
   });
 
@@ -114,18 +114,18 @@ try {
     assert.equal(res.bildirimler[res.bildirimler.length - 1], ESKI);
   });
 
-  await sina('ODA1 (c) joinRoom yj 4 odada sv 6 yazılır', async () => {
+  await sina('ODA1 (c) joinRoom yj 4 odada sv 7 yazılır', async () => {
     await kur({ 'rooms/ABCDEF': oda(4) });
     await p.evaluate(() => joinRoom('ABCDEF'));
     const res = await oku();
     const put = res.yaz.find((x) => x.islem === 'put' && x.yol === 'rooms/ABCDEF/players/ben_uid_123');
     assert.ok(put, 'oyuncu kaydı yazılmamış');
-    assert.equal(put.govde.sv, 6);
+    assert.equal(put.govde.sv, 7);
     assert.ok(res.lobi, 'enterLobby çağrılmamış');
     assert.equal(res.bildirimler.length, 0);
   });
 
-  await sina('ODA1 (d) yeniden bağlanma (kaydimiTazele) yj 1 odaya yazmaz, yj 4 odaya sv 6 yazar', async () => {
+  await sina('ODA1 (d) yeniden bağlanma (kaydimiTazele) yj 1 odaya yazmaz, yj 4 odaya sv 7 yazar', async () => {
     await kur();
     await p.evaluate(() => { online.roomId = 'ABCDEF'; online.cachedRoom = { players: { baska: {} }, status: 'lobby', yj: 1 }; kaydimiTazele(true); });
     let res = await oku();
@@ -135,7 +135,7 @@ try {
     res = await oku();
     const yama = res.yaz.find((x) => x.islem === 'patch' && x.yol === 'rooms/ABCDEF/players/ben_uid_123');
     assert.ok(yama, 'yj 4 odaya kayıt yazılmamış');
-    assert.equal(yama.govde.sv, 6);
+    assert.equal(yama.govde.sv, 7);
   });
 
   await sina('ODA1 (g) oda listesinde eski sürüm işaretlenir, tıklanınca bildirim; yeni oda katılır', async () => {

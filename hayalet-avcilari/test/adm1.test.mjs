@@ -39,7 +39,7 @@ async function benzet(p, ayar) {
     const aci = a.aciDeg * Math.PI / 180, ux = Math.sin(aci), uy = Math.cos(aci);
     window.__admSay = (window.__admSay || 0) + 1;
     const kim = (a.kimlik || 't') + '_' + window.__admSay; // her koşuya yeni durum: bakış yumuşatması hedef açıdan başlar
-    const ciz = (o, fz) => UcAvci.ciz(ctx, { charKey: a.ck, costumeIdx: 0, x: o.x, y: o.y, size: a.boyut, aci, yuruyor: fz > 0, walkPhase: fz, kimlik: kim, gunKey: '' });
+    const ciz = (o, fz) => UcAvci.ciz(ctx, { charKey: a.ck, costumeIdx: 0, x: o.x, y: o.y, size: a.boyut, aci, yuruyor: fz > 0, walkPhase: fz, kimlik: kim, gunKey: '', adm: fz > 0 && typeof admDurumAl === 'function' ? admDurumAl(kim) : null });
     // ısınma: bu yönün sekiz yürüme karesi pişsin (oyundaki ısınmanın yerini tutar)
     // (yük altında pişirme bütçesi karede tek duruşa izin verir: duruş gerçekten pişene kadar beklenir, en çok 40 deneme)
     for (let k = 0; k < 8; k++) {
@@ -62,8 +62,8 @@ async function benzet(p, ayar) {
       let fz;
       if (a.mod === 'eski') { o.faz = t; fz = o.faz; }
       else if (a.mod === 'uzak') {
-        uzakDurus(o, ox, oy, dt); fz = o.yurume || 0;
-      } else { adimIlerlet(o, 'faz', o.x - ox, o.y - oy, dt, { charKey: a.ck, costumeIdx: 0, gunKey: '', size: a.boyut, aci }); fz = o.faz; }
+        o._kimlik = kim; uzakDurus(o, ox, oy, dt); fz = o.yurume || 0;
+      } else { adimIlerlet(o, 'faz', o.x - ox, o.y - oy, dt, { kimlik: kim, charKey: a.ck, costumeIdx: 0, gunKey: '', size: a.boyut, aci }); fz = o.faz; }
       ciz(o, fz);
       const ay = UcAvci.ayaklar(kim);
       kayit.push({ bx: o.x, by: o.y, sag: ay.sag, sol: ay.sol, kare: ay.kare, poz: ay.poz, tam: ay.tam, fz });
@@ -84,13 +84,13 @@ function surusAnaliz(r) {
   const sonuc = [];
   const kf = kayit.map((k) => { let q = (k.fz * 12 / (2 * Math.PI)) * 8; q -= Math.floor(q / 8) * 8; return q; });
   for (const ad of ['sag', 'sol']) {
-    const destek = (q) => (ad === 'sag' ? (q >= 6 || q < 2) : (q >= 2 && q < 6));
+    const destek = (q) => (ad === 'sag' ? (q >= 6.82 || q < 1.18) : (q >= 2.82 && q < 5.18)); // YUR1: iki uçta ayak havada
     let i = 1;
     while (i < kayit.length) {
       if (!(kayit[i].poz === 'walk' && destek(kf[i]) && !destek(kf[i - 1]))) { i++; continue; }
       let j = i;
       while (j + 1 < kayit.length && kayit[j + 1].poz === 'walk' && destek(kf[j + 1])) j++;
-      if (j + 1 < kayit.length && j - i >= 2) {
+      if (j + 1 < kayit.length && j - i >= 1) {
         const n = j - i + 1;
         let sx = 0, sy = 0;
         const ax = (q) => kayit[q][ad].x - kay * (kayit[q].bx - kayit[i].bx), ay2 = (q) => kayit[q][ad].y - kay * (kayit[q].by - kayit[i].by);
@@ -125,7 +125,7 @@ try {
   // MSH2: ölçülen avcıların ve botun GLB'si önce yüklensin; yoksa ölçüm ortasında gelen GLB pişmiş duruşları atar (eksik duruş)
   await p.evaluate(() => { const k = ['kinkin', 'rani', 'kornet', 'bot']; for (const a of k) UcAvci._test.rigAl(a, 0, ''); return Promise.all(k.map((a) => UcAvci._test.avciGlbBekle(a))); });
 
-  KAYMA = 1 - await p.evaluate(() => (typeof ADM_KADANS === 'number' ? ADM_KADANS : 1));
+  KAYMA = 0; // YUR1: izin verilen kayma yok
   const taban = await p.evaluate(() => Object.fromEntries(['kinkin', 'rani', 'kornet'].map((k) => [k, CHARACTERS[k].baseSpeed * 60])));
   taban.bot = taban.kinkin * 0.95;
   const hizlar = (ck) => {
@@ -201,13 +201,13 @@ try {
       return o.faz / (2 * Math.PI / 12);
     });
     sina('adım sıklığı saniyede 5 devri aşmaz (YRY1; KAY1 19 Ara: 4 → 5)', () => assert.ok(tavan <= 5.05, `bir saniyede ${tavan.toFixed(2)} devir`));
-    // YRY1: taban hızda adım sıklığı makul (pır pır değil): 1,4-2,8 devir/sn (saniyede 3-5,6 adım; KAY1 19 Ara: kaymayı azaltmak için üst sınır 2,8)
+    // YRY1: taban hızda adım sıklığı makul (pır pır değil): 1,4-3,3 devir/sn (YUR1: kalan yolu sıçrama alır)
     const kadans = await p.evaluate(() => {
       const o = { faz: 0 }, dt = 1 / 60, v = CHARACTERS.kinkin.baseSpeed * 60;
       for (let i = 0; i < 60; i++) adimIlerlet(o, 'faz', v * dt, 0, dt, { charKey: 'kinkin', costumeIdx: 0, gunKey: '', size: 70, aci: Math.PI / 2 });
       return o.faz / (2 * Math.PI / 12);
     });
-    sina(`taban hızda saniyede 1,4-2,8 tam adım çifti (ölçülen ${kadans.toFixed(2)})`, () => assert.ok(kadans >= 1.4 && kadans <= 2.8, String(kadans)));
+    sina(`taban hızda saniyede 1,4-3,3 tam adım çifti (ölçülen ${kadans.toFixed(2)})`, () => assert.ok(kadans >= 1.4 && kadans <= 3.3, String(kadans)));
 
     // ADM2: modeli henüz yüklenmemiş avcı yürürken adım hesabı çökmez (derin sınama: "veryi/yürür → null 'klip'"); yedek çevrimle ilerler
     const yuklenmemis = await p.evaluate(() => {
@@ -215,14 +215,14 @@ try {
       const once = UcAvci._test.rigAl(k, ci, '') ? 'yuklu' : 'yok';
       let r = 'atla', faz = 0, hata = '';
       try {
-        r = once === 'yok' ? UcAvci.adimDevir(k, ci, '', 70, 3, 0, Math.PI / 2, false) : 'yuklu';
+        r = once === 'yok' ? UcAvci.adimUz(k, ci, '', 70, Math.PI / 2, false) : 'yuklu';
         const o = { faz: 0 };
         for (let i = 0; i < 30; i++) adimIlerlet(o, 'faz', 3, 0, 1 / 60, { charKey: k, costumeIdx: ci, gunKey: '', size: 70, aci: Math.PI / 2 });
         faz = o.faz;
       } catch (e) { hata = String(e && e.message); }
       return { once, r, faz, hata };
     });
-    sina('ADM2: modeli yüklenmemiş avcıda adimDevir null döner, adimIlerlet çökmeden yedek çevrimle ilerler', () => {
+    sina('ADM2: modeli yüklenmemiş avcıda adimUz null döner, adimIlerlet çökmeden yedek çevrimle ilerler', () => {
       assert.equal(yuklenmemis.hata, '', yuklenmemis.hata);
       assert.equal(yuklenmemis.once, 'yok', 'model önceden yüklenmiş: sınama yedek yolu denemedi'); assert.equal(yuklenmemis.r, null);
       assert.ok(yuklenmemis.faz > 0, JSON.stringify(yuklenmemis));

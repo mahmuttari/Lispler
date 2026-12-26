@@ -393,7 +393,7 @@ function timsahlariCiz(ctx) {
     for (const rp of Object.values(online.remotePlayers)) {
       for (const tm of (rp && rp.timsahlar) || []) {
         const t1 = tm.t0 + (simdi - tm.alindi) / 1000;
-        if (t1 < timsahOmru(tm.tur) + (tm.tur === "gez" ? 2 : 0)) timsahCiz(ctx, { ...tm, t: t1, ft: (tm.ft0 || 0) + (simdi - tm.alindi) / 1000 });
+        if (t1 < timsahOmru(tm.tur) + (tm.tur === "gez" ? 2 : 0)) timsahCiz(ctx, { ...tm, _oz: tm, t: t1, ft: (tm.ft0 || 0) + (simdi - tm.alindi) / 1000 });
       }
     }
   }
@@ -588,7 +588,7 @@ function timsahBakisCiz(ctx, tm) {
 }
 
 // HYV1: Meshy 3B timsah (hayvan-3d.js). Gözler (bekle, süs) ve WebGL'siz durum eski 2B çizimde kalır. Çevrimiçi öbür oyuncuların
-// timsahları da buradan geçer (tm.yol yoksa adım zamandan akar).
+// timsahları da buradan geçer (tm.yol yoksa adım ekrandaki yer değişiminden akar).
 function timsah3DCiz(ctx, tm) {
   const H = window.Hayvan3D;
   if (!H || !H.hazir || tm.tur === "sus") return false;
@@ -607,7 +607,11 @@ function timsah3DCiz(ctx, tm) {
     else alfa = 1 - Math.min(1, (z - uyari - atilma) / batis);
   }
   const k = timsahKonum(tm);
-  const adim = tm.yol !== undefined ? tm.yol / 48 : (yurur ? performance.now() / 1000 * 2.2 : 0);
+  if (tm.yol === undefined) { // YUR1: öbür oyuncuların timsahı da ekranda gittiği yoldan adımlar (zamandan değil)
+    const z = tm._oz || tm, d = Number.isFinite(z._cx) ? Math.hypot(k.x - z._cx, k.y - z._cy) : 0; // çizime her karede kopya gelir, birikim asılda
+    tm._cyol = z._cyol = (z._cyol || 0) + (d < 40 ? d : 0); z._cx = k.x; z._cy = k.y;
+  }
+  const adim = (tm.yol !== undefined ? tm.yol : tm._cyol) / 48;
   ctx.save();
   ctx.globalAlpha *= Math.max(0, alfa);
   if (tm.tur === "gez" && tm.faz !== "cik" && tm.faz !== "gir" && tm.faz !== "bat") { // ayak gölgesi (2B yoldaki gibi)

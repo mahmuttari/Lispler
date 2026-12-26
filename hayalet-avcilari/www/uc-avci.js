@@ -1348,7 +1348,8 @@ function adimBilgi(charKey, costumeIdx, gunKey, size, dir, nisan) {
   if (!rig) return null; // ADM2: Meshy modeli henüz yüklenmedi (MSH5: kod iskeleti yok); çağıran yedek adım hesabına düşer, önbelleğe yazılmaz
   const z0 = kamera.zoom;
   kamera.zoom = 1; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
-  const gorunum = (kk.alt - kk.ust) * (size / 100) * 1.06 * 0.92;
+  let gorunum = (kk.alt - kk.ust) * (size / 100) * 1.06 * 0.92;
+  if (rig.glb) gorunum *= AVCI_GLB_BOY; // YUR1: modelPise ile aynı boy
   const v = new THREE.Vector3();
   const kr = rig.klip ? klipRef(rig, charKey, costumeIdx, gunKey || "", dir, nisan) : null;
   // Her karede iki ayağın taban noktası: x kökten, y duruşun en alt noktasından (sprite alt noktasından yere oturur)
@@ -1392,23 +1393,44 @@ function adimHesap(fx, fy, dir) {
       sh[i][k * 2] = lx - fx[i][k]; sh[i][k * 2 + 1] = ly - fy[i][k];
     }
   }
-  return { ex, ey, uz, cevrim: 2 * uz, sh };
+  return { ex, ey, uz, cevrim: 2 * uz, sh, n: [{ x: fx[0][0], y: fy[0][0] }, { x: fx[1][4], y: fy[1][4] }] };
 }
 // Bacak boyu (piksel) kısaysa adım yetişsin diye genlik büyür; ADIM_HEDEF_PX'e ulaşamayan bacak üst sınırda kalır.
 function genlikSec(LS) {
   const sin = Math.min(0.97, ADIM_HEDEF_PX / Math.max(1e-3, LS));
   return Math.max(ADIM_GENLIK_AZ, Math.min(ADIM_GENLIK_COK, Math.asin(sin)));
 }
-// Bu karedeki yer değiştirme (dx, dy; dünya pikseli) kaç devir adım eder? ileri: işaretli (adım vektörüne izdüşüm),
-// mutlak: hareketin büyüklüğü (yan yürüyüşte taban hız için). bakisAci: modelin bakış açısı (atan2(x, y)); yoksa gidiş yönü.
-// Bir devir = iki adım = adım vektörünün iki katı yol; en küçük kareler: devir = (d · E) / (2 |E|²).
-function adimDevir(charKey, costumeIdx, gunKey, size, dx, dy, bakisAci, nisan) {
-  const D = Math.hypot(dx, dy);
-  if (!(D > 0)) return { ileri: 0, mutlak: 0 };
-  const dir = dirAl(Number.isFinite(bakisAci) ? bakisAci : Math.atan2(dx, dy)); // çizimdeki gibi 22,5° adımlı yön
-  const b = adimBilgi(charKey, costumeIdx, gunKey, size, dir, !!nisan);
-  if (!b) return null; // ADM2: model hazır değil
-  return { ileri: (dx * b.ex + dy * b.ey) / (2 * b.uz * b.uz), mutlak: D / b.cevrim };
+// YUR1: bacaklar ekranda 'aci' (atan2(x, y)) yönüne adımlarken bir adımda yerdeki ayağın aldığı yol (piksel); model hazır değilse null (ADM2)
+function adimUz(charKey, costumeIdx, gunKey, size, aci, nisan) {
+  const b = adimBilgi(charKey, costumeIdx, gunKey, size, dirAl(aci), !!nisan);
+  return b ? b.uz : null;
+}
+// YUR1 ayak kilidi: çizilen karenin ayakları (A: [sağ, sol], ayak çizgisine göre) ile yerde durması gereken yer arasındaki fark.
+// Yerdeki ayak, adımın ortasındaki yerinden (N) gövdenin gittiği yolun tersine düz çizgide geri kalır; sprite bu farkla kaydırılır.
+// Ayak değişiminde (havada) iki ayağın farkı yumuşak karışır. kf: 0..8 (0 = sağ ayak ortada, 4 = sol ayak ortada).
+const KILIT_GECIS = 0.2; // game.js ADM_UCUS ile aynı
+const _kilit = { x: 0, y: 0 };
+function ayakKilit(kf, A, N, fx, fy, enCok) {
+  const q0 = ((kf - 6 + 16) % 8) / 4; // sağ ayağın adımı 0..1, 1..2 = sol ayağınki
+  const sagda = q0 < 1, p = sagda ? q0 : q0 - 1, i = sagda ? 0 : 1;
+  const S = (j, q) => { _kilit.x = N[j].x + fx * (0.5 - q) - A[j].x; _kilit.y = N[j].y + fy * (0.5 - q) - A[j].y; };
+  S(i, p);
+  let x = _kilit.x, y = _kilit.y;
+  let w = 0, q = 0; // öbür ayağın payı
+  if (p > 1 - KILIT_GECIS) { w = (p - 1 + KILIT_GECIS) / (2 * KILIT_GECIS); q = p - 1; }
+  else if (p < KILIT_GECIS) { w = (KILIT_GECIS - p) / (2 * KILIT_GECIS); q = 1 + p; }
+  if (w > 0) { w = w * w * (3 - 2 * w); S(1 - i, q); x += (_kilit.x - x) * w; y += (_kilit.y - y) * w; }
+  const u = Math.hypot(x, y);
+  if (u > enCok) { x *= enCok / u; y *= enCok / u; }
+  _kilit.x = x; _kilit.y = y;
+  return _kilit;
+}
+// Çizimin adım bilgisi: oyundan gelen gidiş yönü (o.adm), yoksa bakış yönü. fx, fy: bacakların ileri adım vektörü (piksel)
+function admCoz(o, aci, size, uzYedek) {
+  const a = o.adm;
+  if (!a) return { fx: Math.sin(aci) * uzYedek, fy: Math.cos(aci) * uzYedek, bacAci: aci };
+  const u = a.uz * size / (a.size || 70) * a.yon;
+  return { fx: a.mx * u, fy: a.my * u, bacAci: a.bacAci };
 }
 
 // ===== Zengin animasyon (klip) =====
@@ -1715,7 +1737,10 @@ function gecisUygula(rig, d, tur, simdi) {
 }
 
 // Animasyon: yürü/koş bacak salınımı, boş kol, nişan ve geri tepme; eklem açıları ~10/sn ile yumuşatılır.
+const _bacakQ = new THREE.Quaternion(), _bacakEksen = new THREE.Vector3(0, 1, 0);
 function canlandir(rig, d, o, dt, simdi) {
+  // YUR1: bacaklar gidiş yönüne döndürülmüş olabilir (aşağıda); kalça eklemi önce kendi yerine alınır
+  if (rig.bacakYonlu) { for (const [b, x, z] of rig.bacakYonlu) { b.position.x = x; b.position.z = z; } rig.bacakYonlu = null; }
   const fazA = (o.walkPhase || 0) * 12; // YAT1: atıştaki kısa yavaşlamayı oyun hareketin kendisine uygular (game.js); faz yoldan akar // radyan; bir devir = bir tam adım çifti (ADM1: faz yoldan akar)
   const faz = Math.sin(fazA);
   const kos = !!o.kosuyor;
@@ -1800,8 +1825,8 @@ function canlandir(rig, d, o, dt, simdi) {
   } else {
   rig.govde.rotation.x = d.govdeX;
   rig.govde.scale.y = 1 + nefes;
-  rig.bacakSag.rotation.x = d.bacakSagX;
-  rig.bacakSol.rotation.x = d.bacakSolX;
+  rig.bacakSag.rotation.x = d.bacakSagX; rig.bacakSag.rotation.y = 0;
+  rig.bacakSol.rotation.x = d.bacakSolX; rig.bacakSol.rotation.y = 0;
   rig.bacakSag.rotation.z = tekme ? 1.15 : 0; // tekme: bir bacak yana açık
   rig.bacakSol.rotation.z = 0;
   // ADM1: öne sallanan (havadaki) bacak biraz kalkar; destek bacağı yerde kalır, ayak yere sürtünüp kaymaz
@@ -1849,6 +1874,12 @@ function canlandir(rig, d, o, dt, simdi) {
     ok.position.y = ok.userData.y0 + ger * 0.32 * (ok.userData.uz || 0);
   }
   if (o.kimlik !== "bake" && dt > 0) gecisUygula(rig, d, poz ? "poz" : kl ? kl.poz : "kod", simdi);
+  if (yuru && !tekme && o.bacakYon) { // YUR1: nişan başka yöndeyken bacaklar gidiş yönüne adımlar, üst gövde nişanda kalır
+    const cs = Math.cos(o.bacakYon), sn = Math.sin(o.bacakYon);
+    _bacakQ.setFromAxisAngle(_bacakEksen, o.bacakYon);
+    rig.bacakYonlu = [rig.bacakSag, rig.bacakSol].map((b) => [b, b.position.x, b.position.z]);
+    for (const [b, x, z] of rig.bacakYonlu) { b.position.x = x * cs + z * sn; b.position.z = z * cs - x * sn; b.quaternion.premultiply(_bacakQ); }
+  }
   // Ara sıra göz kırpma (göz kutuları dikeyde kısalır)
   const dongu = (simdi / 1000 + (o.kimlik || "").length * 0.37) % 3.4;
   const kirp = dongu < 0.1 ? 0.12 : 1;
@@ -2066,7 +2097,7 @@ function pozAl(o) {
   const yuru = !!o.yuruyor || (o.walkPhase || 0) > 0;
   let poz;
   if (o.ozel) poz = "ozel:" + o.ozel;
-  else if (rec > 0.05) poz = "shoot";
+  else if (rec > 0.05 && !(yuru && o.pismis)) poz = "shoot"; // YUR1: pişmiş yolda yürürken ateş bacakları dondurmaz
   else if (yuru) poz = o.kosuyor ? "run" : "walk";
   else poz = "idle";
   return { poz, nisan, rec };
@@ -2093,8 +2124,8 @@ function bakeDurum(dir) {
 function bakeSecenek(charKey, costumeIdx, gunKey, poz, kare, nisan) {
   const o = { charKey, costumeIdx, gunKey, nisan, kimlik: "bake" };
   const ikiPi = Math.PI * 2;
-  if (poz === "walk" || poz === "run") { o.yuruyor = true; o.kosuyor = poz === "run"; o.walkPhase = kare * (ikiPi / 12) / 8; }
-  else if (poz === "shoot") { o.yuruyor = false; o.shootRecoil = kare ? 1 : 0.45; }
+  if (poz === "walk" || poz === "run" || poz === "bacak") { o.yuruyor = true; o.kosuyor = poz === "run"; o.walkPhase = kare * (ikiPi / 12) / 8; }
+  else if (poz === "shoot" || poz === "ustA") { o.yuruyor = false; o.shootRecoil = kare ? 1 : 0.45; }
   else if (poz.indexOf("ozel:") === 0) { o.ozel = poz.slice(5); o.yuruyor = false; }
   else { o.yuruyor = false; o.walkPhase = 0; }
   return o;
@@ -2102,8 +2133,8 @@ function bakeSecenek(charKey, costumeIdx, gunKey, poz, kare, nisan) {
 
 function bakeSimdi(poz, kare) {
   if (poz === "idle") return kare * 400 + 1;
-  if (poz === "walk" || poz === "run") return 1000 + kare * 37;
-  if (poz === "shoot") return 1000;
+  if (poz === "walk" || poz === "run" || poz === "bacak") return 1000 + kare * 37;
+  if (poz === "shoot" || poz === "ustA") return 1000;
   if (poz.indexOf("ozel:") === 0) return kare * 125 + 1;
   return 0;
 }
@@ -2209,6 +2240,7 @@ function yakinOnbellek(charKey, costumeIdx, gunKey, dir, poz, kare, boyut, harit
   let enIyi = null, enIyiSkor = Infinity;
   for (const s of harita.values()) {
     if (s.charKey !== charKey || s.costumeIdx !== costumeIdx || s.gunKey !== (gunKey || "") || s.boyut !== boyut) continue;
+    if (s.poz !== poz && (katmanMi(s.poz) || katmanMi(poz))) continue; // YUR1: yarım gövde başka duruşun yerine basılmaz
     const dd = Math.min(Math.abs(s.dir - dir), DIR_SAY - Math.abs(s.dir - dir));
     let skor = (s.poz === poz ? 0 : 100) + dd;
     if (s.poz === poz) {
@@ -2240,6 +2272,16 @@ function isinmaSogukAdim(g) {
   return performance.now() - bas;
 }
 
+// YUR1: yürürken ateş eden ya da gidiş yönünden başka yöne nişan alan avcı iki katmandan basılır: "bacak" (yalnız bacaklar, gidiş
+// yönünde adım atar; 8 kare) ve "ust" / "ustA" (bacaksız gövde, nişan yönünde; duruş ve geri tepme). Böylece ayaklar hiç donmaz,
+// yön × nişan birleşimlerinin her biri ayrıca pişmez.
+function katmanMi(poz) { return poz === "bacak" || poz === "ust" || poz === "ustA"; }
+function katmanGizle(rig, poz) {
+  const bacak = new Set(), gizli = [];
+  for (const b of [rig.bacakSag, rig.bacakSol]) b.traverse((n) => { if (n.isMesh) bacak.add(n); });
+  rig.kok.traverse((n) => { if (n.isMesh && n.visible && bacak.has(n) !== (poz === "bacak")) { n.visible = false; gizli.push(n); } });
+  return gizli;
+}
 function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk, tam) {
   if (!rendererGerek()) throw new Error("WebGL yok");
   const rig = rigAl(charKey, costumeIdx, gunKey);
@@ -2277,13 +2319,18 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
   const izH = kr ? Math.max(1, kr.yuk * z * boyut / 2) : Math.max(1, altPx - ustPx);
   const olcek = gorunum / izH;
   const cv = havuzdanTuval(); // boyu aşağıda yeniden kurulur: içerik sıfırlanır
-  renderer.render(sahne, kamera);
+  const kalca = new THREE.Vector3(), kalca2 = new THREE.Vector3(); // iki kalça ekleminin ortası: katmanlar bu noktada birleşir
+  rig.bacakSag.getWorldPosition(kalca); rig.bacakSol.getWorldPosition(kalca2); kalca.add(kalca2).multiplyScalar(0.5).project(kamera);
+  const gizli = katmanMi(poz) ? katmanGizle(rig, poz) : null;
+  const sk = gizli ? ekranSinir(rig.kok, rig.silahGrup) : null; // kırpma katmanın kendi sınırından (yakınlaştırılmış NDC)
+  try { renderer.render(sahne, kamera); } finally { if (gizli) for (const n of gizli) n.visible = true; }
   _renderSay++; _bakeSay++;
   // Yalnız içeriği kopyala: model köşelerinin piksel dikdörtgeni + 3 px pay, tuvale kırpılır.
   let sx = 0, sy = 0, sw = boyut, sh = boyut;
   if (tam !== true) {
-    sx = Math.floor(pxX(minX)) - 3; sy = Math.floor(pxY(maxY)) - 3;
-    sw = Math.ceil(pxX(maxX)) - sx + 3; sh = Math.ceil(pxY(minY)) - sy + 3;
+    const kx0 = sk ? sk.minX / z : minX, kx1 = sk ? sk.maxX / z : maxX, ky0 = sk ? sk.minY / z : minY, ky1 = sk ? sk.maxY / z : maxY;
+    sx = Math.floor(pxX(kx0)) - 3; sy = Math.floor(pxY(ky1)) - 3;
+    sw = Math.ceil(pxX(kx1)) - sx + 3; sh = Math.ceil(pxY(ky0)) - sy + 3;
     sx = Math.max(0, Math.min(boyut - 1, sx)); sy = Math.max(0, Math.min(boyut - 1, sy));
     sw = Math.max(1, Math.min(boyut - sx, sw)); sh = Math.max(1, Math.min(boyut - sy, sh));
   }
@@ -2301,6 +2348,7 @@ function modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
     canvas: cv, charKey, costumeIdx, gunKey: gunKey || "", dir, poz, nisan: !!nisan, kare, boyut,
     ayakX, altPx: yerPx, ox: sx, oy: sy, w: sw, h: sh, tabanSag: tabanPx(rig.bacakSag), tabanSol: tabanPx(rig.bacakSol),
     namluX0: (m.x + 1) / 2 * boyut - sx, namluY0: (1 - m.y) / 2 * boyut - sy, // NML1: project() zoom'u içerir; pxX'teki ikinci z çarpımı uygulanmaz
+    kalcaX: (kalca.x + 1) / 2 * boyut, kalcaY: (1 - kalca.y) / 2 * boyut,
     olcek, refS: sRef, kkBoy: kk.alt - kk.ust, izH, zoom: z, // ATL1: zoom yalnız ölçümde okunur
   };
   return s;
@@ -2399,7 +2447,8 @@ function katmanPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, o) {
   return { ...sonuc, canvas: cv, ox: x0 - fark, oy: y0 - fark, w, h };
 }
 
-// Isınma kümesi: oyunda görülen bütün duruşlar; 16 yön × (yürüme 8 + boşta 4, nişanlı ve nişansız) + ateş 2 = 416.
+// Isınma kümesi: oyunda görülen bütün duruşlar; 16 yön × (yürüme 8 + boşta nişansız 4 + nişanlı 4 + ateş 2
+// + YUR1 bacak katmanı 8 + üst gövde katmanı 4 (küçük resimler)) = 480. Nişanlı ve ateşli yürüyüş iki katmandan basılır.
 // Sıra: önce bakılan yön ve iki yanındaki ikişer yön, o nişan durumuyla; kalanlar yön yakınlığına göre.
 function isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir) {
   if (_atlasAcik && atlasDurum(charKey, costumeIdx, gunKey) !== 0) return; // ATL1: atlası var (ya da yükleniyor): pişirme yok; atlasDurum çağrısı kümeyi yüklemeye başlatır
@@ -2414,8 +2463,9 @@ function isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir) 
     for (let k = 0; k < kn; k++) liste.push({ grup, charKey, costumeIdx, gunKey, dir: d, poz, kare: k, nisan: ni, boyut, sRef, kk, pi });
   };
   for (let d = 0; d < DIR_SAY; d++) {
-    for (const ni of [false, true]) { ekle(d, "walk", 8, ni, 0); ekle(d, "idle", 4, ni, 1); }
+    ekle(d, "walk", 8, false, 0); for (const ni of [false, true]) ekle(d, "idle", 4, ni, 1); // YUR1: nişanlı yürüyüş katmanlardan
     ekle(d, "shoot", 2, true, 2); // geri tepmede nişan hep açık (pozAl)
+    ekle(d, "bacak", 8, false, 3); ekle(d, "ust", 1, true, 3); ekle(d, "ust", 1, false, 3); ekle(d, "ustA", 2, true, 3); // YUR1
   }
   const skor = (g) => {
     const dd = yakinDir(g.dir);
@@ -2643,6 +2693,62 @@ function hafifIste(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
 }
 
 // UC3K: kareye sığarsa veya ilk görünüşte pişir; yoksa yakın duruşu bas, eksiği boş zamana bırak.
+// Yürüme fazı -> 0..8 (0 = sağ ayak adımının ortası)
+function yuruKf(faz) { const kf = (faz || 0) * 12 / (Math.PI * 2) * 8; return kf - Math.floor(kf / 8) * 8; }
+function katmanAl(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk, pisir) {
+  const anahtar = anahtarYap(charKey, costumeIdx, gunKey, dir, poz, nisan, kare, boyut);
+  let s = onbellekAl(anahtar);
+  if (s) return s;
+  const kareBos = _sonBakeKare !== _kareSayac || performance.now() - _sonKareBittiMs > 100;
+  if (pisir && kareBos && performance.now() - _sonBakeMs > 30 && Math.max(0, _sonKareMs) + _pisirmeTahminMs <= KARE_BUTCE_MS) {
+    const bas = performance.now();
+    s = modelPise(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk);
+    onbellekKoy(anahtar, s);
+    pisirmeOlc(performance.now() - bas);
+    _oyunBakeSay++; _sonBakeKare = _kareSayac; _sonBakeMs = performance.now();
+    return s;
+  }
+  hafifIste(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk);
+  // Yakını: aynı katmanın ±1 yön ve ±1 karesi (ayak kilidi yerini düzeltir)
+  for (const [dd, dk] of [[0, 1], [0, 7], [1, 0], [15, 0], [1, 1], [15, 7]]) {
+    if (dk && poz !== "bacak") continue;
+    s = _onbellek.get(anahtarYap(charKey, costumeIdx, gunKey, (dir + dd) % DIR_SAY, poz, nisan, dk ? (kare + dk) % 8 : kare, boyut));
+    if (s) return s;
+  }
+  return null;
+}
+function katmanliCiz(ctx, secenek, charKey, costumeIdx, gunKey, size, x, y, kk, d, dir, nisan, rec, boyut, sRef, hafif, kimlik) {
+  const f = admCoz(secenek, d.aci, size, 1), dirB = dirAl(f.bacAci);
+  const ayri = Math.min(Math.abs(dirB - dir), DIR_SAY - Math.abs(dirB - dir));
+  if (!(rec > 0.05) && !nisan && ayri < 2) return false;
+  const uKare = rec > 0.05 ? (rec > 0.8 ? 1 : 0) : 0, uPoz = rec > 0.05 ? "ustA" : "ust", uNisan = rec > 0.05 || !!nisan;
+  const kf = yuruKf(secenek.walkPhase), kare = Math.round(kf) % 8;
+  // Isınma kaydı yalnız bu yoldan geçen avcıda da başlasın
+  if (kimlik === "ben" || kimlik === "bot") rolAta(kimlik, charKey, costumeIdx, gunKey, boyut, sRef, kk, dir, uNisan);
+  const B = katmanAl(charKey, costumeIdx, gunKey, dirB, "bacak", kare, false, boyut, sRef, kk, !hafif);
+  const U = katmanAl(charKey, costumeIdx, gunKey, dir, uPoz, uKare, uNisan, boyut, sRef, kk, !hafif);
+  const b = B && U ? adimBilgi(charKey, costumeIdx, gunKey, size, B.dir, false) : null;
+  if (!b) return false; // katman hazır değil: eski tek resimli yol
+  const kkBoy = kk.alt - kk.ust, oran = sRef / U.refS;
+  const oU = (U.kkBoy === kkBoy ? U.olcek : (kkBoy * U.refS * 1.06 * 0.92 * AVCI_GLB_BOY) / U.izH) * oran, oB = oU * U.zoom / B.zoom; // iki katman aynı model ölçeğinde
+  const y0 = y + kk.alt * sRef;
+  let bx = x - B.ayakX * oB, by = y0 - B.altPx * oB;
+  const A = [{ x: bx + B.tabanSag.x * oB - x, y: by + B.tabanSag.y * oB - y0 }, { x: bx + B.tabanSol.x * oB - x, y: by + B.tabanSol.y * oB - y0 }];
+  const F = secenek.adm ? f : { fx: f.fx * b.uz, fy: f.fy * b.uz };
+  const g = ayakKilit(kf, A, b.n, F.fx, F.fy, size * 0.1);
+  bx += g.x; by += g.y;
+  const ux = bx + B.kalcaX * oB - U.kalcaX * oU, uy = by + B.kalcaY * oB - U.kalcaY * oU;
+  ctx.drawImage(B.canvas, bx + B.ox * oB, by + B.oy * oB, B.w * oB, B.h * oB);
+  ctx.drawImage(U.canvas, ux + U.ox * oU, uy + U.oy * oU, U.w * oU, U.h * oU);
+  namluYaz(ctx, d, ux + (U.ox + U.namluX0) * oU, uy + (U.oy + U.namluY0) * oU);
+  d.kay = { x: ux - (x - U.ayakX * oU), y: uy - (y0 - U.altPx * oU) };
+  d.ayakSag = { x: bx + B.tabanSag.x * oB, y: by + B.tabanSag.y * oB };
+  d.ayakSol = { x: bx + B.tabanSol.x * oB, y: by + B.tabanSol.y * oB };
+  d.sonKareNo = B.kare; d.sonPoz = "walk"; d.sonDirNo = B.dir; d.istenenKare = kare; d.istenenDir = dirB; d.sonEski = false;
+  _katmanCizSay++;
+  return true;
+}
+let _katmanCizSay = 0;
 function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
   if (!_ilkOyunCizMs) _ilkOyunCizMs = performance.now();
   const hafif = _hafif || !!secenek.sadeceOnbellek;
@@ -2654,6 +2760,7 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
   if (kim0 === "ben" || kim0 === "bot" || cevrimde) {
     _grupCizim.set(grupYap(charKey, costumeIdx, gunKey), performance.now());
   }
+  secenek.pismis = !_atlasAcik;
   const { poz, nisan, rec } = pozAl(secenek);
   const dir = dirAl(d.aci);
   const kare = kareAl(poz, secenek, rec, simdi);
@@ -2678,26 +2785,15 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
     const olcek = (s.kkBoy === kkBoy ? s.olcek : (kkBoy * s.refS * 1.06 * 0.92) / s.izH) * oran;
     let dx = x - s.ayakX * olcek;
     let dy = y + kk.alt * sRef - s.altPx * olcek;
-    // ADM1 ayak sabitleme: 8 kareli döngüde gerçek faz pişmiş kareden en çok yarım kare ayrılır; destek ayağı bu farkla
-    // yerde sürünürdü. Sprite, adım vektörü (ayak çizgisi) boyunca farkın karşılığı kadar geri/ileri kaydırılır:
-    // shift = -(kareFloat - kare) / 4 · E (bir kare = adımın dörtte biri, E = bir adım vektörü). Alt piksel, sürekli.
-    if (s.poz === "walk" && poz === "walk") {
-      let kf = ((secenek.walkPhase || 0) * 12 / (Math.PI * 2)) * 8;
-      kf -= Math.floor(kf / 8) * 8;
-      let fark = kf - s.kare;
-      fark -= Math.round(fark / 8) * 8;
-      if (fark > 0.6) fark = 0.6; else if (fark < -0.6) fark = -0.6;
-      if (d.admDir !== s.dir || d.admNisan !== !!nisan || d.admSize !== size || d.admChar !== charKey || d.admCos !== costumeIdx || d.admGun !== gunKey || d.admKk !== kkBoy) {
-        d.admB = adimBilgi(charKey, costumeIdx, gunKey, size, s.dir, !!nisan);
-        if (d.admB) { d.admDir = s.dir; d.admNisan = !!nisan; d.admSize = size; d.admChar = charKey; d.admCos = costumeIdx; d.admGun = gunKey; d.admKk = kkBoy; } // ADM2: null ise sonraki karede yeniden
-      }
-      if (d.admB) {
-      dx -= fark * 0.25 * d.admB.ex;
-      dy -= fark * 0.25 * d.admB.ey;
-      // Adım yönüne dik oynama (destek ayağının bot eğilmesi ve kalça düşmesiyle yükselip alçalması) da giderilir.
-      const ft = kf >= 6 || kf < 2 ? 0 : 1; // destek ayağı: sağ 6→2, sol 2→6
-      dx += d.admB.sh[ft][s.kare * 2];
-      dy += d.admB.sh[ft][s.kare * 2 + 1];
+    // ADM1/YUR1 ayak kilidi: pişmiş karenin yerdeki ayağı, gövdenin gittiği yola göre durması gereken noktaya oturtulur
+    d.kay = null;
+    if (s.poz === "walk" && poz === "walk" && s.tabanSag && s.tabanSol) {
+      const b = adimBilgi(charKey, costumeIdx, gunKey, size, s.dir, s.nisan);
+      if (b) {
+        const y0 = y + kk.alt * sRef;
+        const A = [{ x: dx + s.tabanSag.x * olcek - x, y: dy + s.tabanSag.y * olcek - y0 }, { x: dx + s.tabanSol.x * olcek - x, y: dy + s.tabanSol.y * olcek - y0 }];
+        const f = admCoz(secenek, d.aci, size, b.uz), g = ayakKilit(yuruKf(secenek.walkPhase), A, b.n, f.fx, f.fy, size * 0.1);
+        dx += g.x; dy += g.y; d.kay = { x: g.x, y: g.y };
       }
     }
     if (s.atlas) { // ATL1: gövde katmanı, üstüne silah katmanı (aynı çizim noktası ve ölçek); 9 bağımsız değişkenli drawImage (sayfa dikdörtgeni)
@@ -2711,6 +2807,8 @@ function oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi) {
     d.sonKareNo = s.kare; d.sonPoz = s.poz; d.sonDirNo = s.dir; d.istenenKare = kare; d.istenenDir = dir;
     d.sonEski = !!eski; // eski modelin yedeği: istenen duruş henüz pişmedi (ayaklar().tam yanlış)
   };
+  // YUR1: yürürken ateş ya da gidişten 45° ve daha ayrı bakış: bacaklar gidiş yönünde, gövde nişanda (iki katman)
+  if (!_atlasAcik && !secenek.ozel && !secenek.kosuyor && (secenek.walkPhase || 0) > 0 && katmanliCiz(ctx, secenek, charKey, costumeIdx, gunKey, size, x, y, kk, d, dir, nisan, rec, boyut, sRef, hafif, kim0)) return true;
   if (_atlasAcik) {
     // ATL1: atlası olan duruş atlastan basılır (pişirme, çizici ve GLB yok). 1: atlas ya da sayfaları yükleniyor (çağıran durağan Meshy karesini çizer);
     // 0: bu (model, silah, duruş) atlasta yok: eski canlı pişirme (GLB ve çizici o zaman yüklenir).
@@ -2884,7 +2982,11 @@ function ciz(ctx, o) {
     oyunPoz = !hareketli && simdi - d.durBas > 2500 && !!POZ_TABLO[charKey];
     _canliBenSay++; _canliBenPoz = oyunPoz;
   }
-  canlandir(rig, d, { ...secenek, kimlik, onizleme, poz: pozOnizleme, oyunPoz, ozel: pozOnizleme ? undefined : secenek.ozel }, dt, simdi);
+  const adimda = canliBen && yuru && !secenek.ozel && (secenek.walkPhase || 0) > 0;
+  const admF = adimda ? admCoz(secenek, d.aci, size, 1) : null;
+  const admB = adimda ? adimBilgi(charKey, costumeIdx, gunKey, size, dirAl(admF.bacAci), false) : null; // rig'i oynatır: canlandir'dan önce
+  const bacakYon = adimda && secenek.adm ? aciFarki(ekranDunyaAci(admF.bacAci) - d.aci) : 0;
+  canlandir(rig, d, { ...secenek, bacakYon, kimlik, onizleme, poz: pozOnizleme, oyunPoz, ozel: pozOnizleme ? undefined : secenek.ozel }, dt, simdi);
   if (pozModel) pozModel.kok.rotation.set(0, rig.kok.rotation.y, 0); // kart açısı ve tablodaki dönüş iskeletle aynı
   // Oyun karakterinde kare 160 px (eskiden 256). Önizleme tavanı 256'dan 768'e çıktı (PZM2, kullanıcı 19 Ara 2026: "bunların
   // çözünürlüğü neden düşük?"): menü kürsüsü ve hikâye sahnesi telefonda ~300 CSS px boyunda, 3x ekranda 256 px bulanık görünüyordu.
@@ -2918,8 +3020,18 @@ function ciz(ctx, o) {
   const yerPx = pxY(yerSec(sn0, gorunum));
   const izH = Math.max(1, altPx - ustPx);
   const olcek = gorunum / izH;
-  const dx = x - ayakX * olcek;
-  const dy = y + kk.alt * s - yerPx * olcek;
+  let dx = x - ayakX * olcek;
+  let dy = y + kk.alt * s - yerPx * olcek;
+  d.kay = null;
+  if (admB) { // YUR1: canlı çizimde de yerdeki ayak kilitli
+    const y0 = y + kk.alt * s, v = new THREE.Vector3();
+    const A = [rig.bacakSag, rig.bacakSol].map((bc) => { tabanDunya(rig, bc, v); v.project(kamera); return { x: (v.x + 1) / 2 * n * olcek + dx - x, y: (1 - v.y) / 2 * n * olcek + dy - y0 }; });
+    const F = secenek.adm ? admF : { fx: admF.fx * admB.uz, fy: admF.fy * admB.uz };
+    const g = ayakKilit(yuruKf(secenek.walkPhase), A, admB.n, F.fx, F.fy, size * 0.1);
+    dx += g.x; dy += g.y; d.kay = { x: g.x, y: g.y };
+    d.ayakSag = { x: A[0].x + x + g.x, y: A[0].y + y0 + g.y }; d.ayakSol = { x: A[1].x + x + g.x, y: A[1].y + y0 + g.y };
+    d.sonPoz = "walk"; d.sonKareNo = d.istenenKare = 0; d.sonDirNo = d.istenenDir = 0; d.sonEski = false;
+  }
   renderer.render(sahne, kamera);
   // Görüntüyü kimliğe özel 2D tuvale al: sonraki karelerde yalnız bu kopya basılır.
   if (!d.onbellek) d.onbellek = document.createElement("canvas");
@@ -2996,11 +3108,12 @@ function namluAtis(kimlik, hedefAci, rec) {
     return a && a !== 1 ? a : null;
   };
   const s = _onbellek.get(anahtarYap(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", true, kare, e.boyut)) || at(dir);
-  if (s) return { ...namluKonum(s, e.sRef, e.kk), tam: true };
+  const kay = (p) => { if (d.kay) { p.x += d.kay.x; p.y += d.kay.y; } return p; }; // YUR1: yürürken gövde kalça ile birlikte oynar
+  if (s) return { ...kay(namluKonum(s, e.sRef, e.kk)), tam: true };
   // yoksa ±1 yönlü (22,5°) pişmiş atış duruşu: namlu ucu birkaç px kayar ama doğru silah ve duruştur
   for (const dd of [1, -1]) {
     const y = _onbellek.get(anahtarYap(e.charKey, e.costumeIdx, e.gunKey || "", (dir + dd + DIR_SAY) % DIR_SAY, "shoot", true, kare, e.boyut)) || at((dir + dd + DIR_SAY) % DIR_SAY);
-    if (y) { hafifIste(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", kare, true, e.boyut, e.sRef, e.kk); return { ...namluKonum(y, e.sRef, e.kk), tam: false }; }
+    if (y) { hafifIste(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", kare, true, e.boyut, e.sRef, e.kk); return { ...kay(namluKonum(y, e.sRef, e.kk)), tam: false }; }
   }
   hafifIste(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", kare, true, e.boyut, e.sRef, e.kk);
   return d.namluYerel ? { x: d.namluYerel.x, y: d.namluYerel.y, tam: false } : null;
@@ -3127,8 +3240,8 @@ const api = {
     hafif: _hafif, hafifSeviye: _hafifSeviye, hafifAralik: HAFIF_ARALIK[_hafifSeviye],
     bostaBake: _bostaBakeSay, pisirmeTahmin: Math.round(_pisirmeTahminMs * 10) / 10,
     atlasAcik: _atlasAcik, atlasCiz: _atlasCizSay, atlasYedek: _atlasYedekSay, atlas: _atlas ? _atlas.sayac() : null, renderer: !!renderer, rendererNeden: _renderNeden,
-    oyunBake: _oyunBakeSay, isinmaBake: _isinmaBakeSay, yuklemeBake: _yuklemeBakeSay, tahliye: _tahliyeSay, gecersiz: _gecersizSay, onbellekSinir: onbellekSiniri(), kutuDuzelt: _kutuDuzeltSay }),
-  adimDevir,
+    oyunBake: _oyunBakeSay, isinmaBake: _isinmaBakeSay, yuklemeBake: _yuklemeBakeSay, katmanCiz: _katmanCizSay, tahliye: _tahliyeSay, gecersiz: _gecersizSay, onbellekSinir: onbellekSiniri(), kutuDuzelt: _kutuDuzeltSay }),
+  adimUz,
   adimBilgi,
   yuklemePisir,
   ulkeBotHazirla,

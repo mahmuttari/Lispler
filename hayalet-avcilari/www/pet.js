@@ -100,7 +100,17 @@ function petHedefi(p) {
 }
 
 const PET_ADIM_PERIYOT = 2 * Math.PI / 16; // yurume*16 radyan: bir devir = bir yürüyüş döngüsü
-const PET_ADIM_CEVRIM = 58; // bir döngüde pet gövdesinin yolu (piksel): gövde boyunun ~1,2 katı
+// YUR1: bir döngüde (iki adım) gövdenin yolu (piksel). Bacaklı 3B pet kısa ve sık adımlar, tek resimlik canavar daha uzun zıplar
+const PET_ADIM_CEVRIM = 46, PET_HOP_CEVRIM = 58;
+const PET_BACAK_YOLU = { kedi: 13.5, kopek: 13.5 }; // yerdeki ayağın gövdeye göre süpürdüğü yol (3B modelden ölçüldü)
+function petCevrim(tur) { return PET_BACAK_YOLU[tur] ? PET_ADIM_CEVRIM : PET_HOP_CEVRIM; }
+// Çizim kaydırması: ayak yerdeyken yerinde durur, gövde kalan yolu havada alır
+function petAdimKay(o, tur, yurume) {
+  if (!(yurume > 0)) return { x: 0, y: 0, zip: 0 };
+  const uc3 = PET_BACAK_YOLU[tur] && window.Hayvan3D && window.Hayvan3D.hazirMi(tur);
+  const h = uc3 ? hopAdim(yurume * 16, PET_ADIM_CEVRIM / 2, PET_BACAK_YOLU[tur], 0.75, 8) : hopAdim(yurume * 16, petCevrim(tur) / 2, 0, 0.35, 0);
+  return { x: (o._admMx || 0) * h.kay, y: (o._admMy || 0) * h.kay, zip: h.zip * (uc3 ? 3 : 6) };
+}
 function petYuru(p, hx, hy, hiz, dt) {
   const dx = hx - p.x, dy = hy - p.y, d = Math.hypot(dx, dy);
   if (d < 1) return false;
@@ -159,7 +169,7 @@ function petGuncelle(dt, now) {
   }
   p.saldiriyor = vuruyor;
   // ADM1: pet adımı da gidilen yoldan akar (yurume * 16 = radyan; bir devir ≈ bir tam yürüyüş döngüsü, PET_ADIM_CEVRIM px)
-  adimIlerlet(p, "yurume", yurudu ? p.x - petX0 : 0, yurudu ? p.y - petY0 : 0, dt, { cevrimPx: PET_ADIM_CEVRIM, periyot: PET_ADIM_PERIYOT });
+  adimIlerlet(p, "yurume", yurudu ? p.x - petX0 : 0, yurudu ? p.y - petY0 : 0, dt, { cevrimPx: petCevrim(p.tur), periyot: PET_ADIM_PERIYOT });
   // Yürüyen pet oyuncuya dönerken 2,5 sn'de 20 px yaklaşamadıysa (suda kayarak takılma) yanına ışınlan
   if (!tanim.ucar && !hedef) {
     if (p.sonMesafe === undefined) { p.sonMesafe = 1e9; p.ilerlemeSure = 0; }
@@ -302,17 +312,19 @@ function petCiz(ctx, ucanlar) {
   if (!p || p.baygin > 0 || !!PETLER[p.tur].ucar !== !!ucanlar) return;
   const zaman = performance.now() / 1000, ucar = PETLER[p.tur].ucar;
   if (p.koruma > 0 && Math.floor(p.koruma * 10) % 2 === 0) return; // vurulunca yanıp söner
-  const yuk = ucar ? 24 + Math.sin(zaman * 3) * 3 - p.saldiri * 14 : Math.abs(Math.sin(p.yurume * 16)) * 2 + p.saldiri * 6;
+  const yuk = ucar ? 24 + Math.sin(zaman * 3) * 3 - p.saldiri * 14 : p.saldiri * 6;
+  const adk = ucar ? null : petAdimKay(p, p.tur, p.yurume); // YUR1
   const kopruYuk = (!ucar && typeof kopruYukselti === "function") ? kopruYukselti(p.x, p.y) : 0; // GLG1: yer peti köprü kemerinde yükselir
   ctx.save();
   if (kopruYuk) ctx.translate(0, -kopruYuk);
+  if (adk) ctx.translate(adk.x, adk.y);
   ctx.fillStyle = "rgba(0,0,0,0.25)";                                                                                // gölge
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 10, ucar ? 9 : 15, ucar ? 4 : 5, 0, 0, Math.PI * 2); ctx.fill();
   if (!ucar) { // GLG1: yer petinin ayaklarına temas gölgesi
     ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath(); ctx.ellipse(p.x, p.y + 10, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
   }
-  ctx.translate(p.x, p.y - yuk);
+  ctx.translate(p.x, p.y - yuk - (adk ? adk.zip : 0));
   if (typeof anmYalpa === "function") ctx.rotate(ucar ? anmYalpa(zaman * 3, 0.05) : (p.yurume > 0 ? anmYalpa(p.yurume * 16, 0.06) : 0)); // ANM1: yalpa
   ctx.scale(p.yon, 1);
   petResmi(ctx, p.tur, 1, { yurume: p.yurume, saldiri: p.saldiri, kanat: p.kanat, zaman });
@@ -363,7 +375,7 @@ function uzakPetleriGuncelle(dt) {
     if (Math.abs(dx) > 1.5) rp.petYon = dx > 0 ? 1 : -1;
     // ADM1: uzak petin adımı da ekrandaki gerçek yer değiştirmeden akar
     const adimDx = dx * k, adimDy = dy * k;
-    adimIlerlet(rp, "petYurume", Math.hypot(dx, dy) > 2 ? adimDx : 0, Math.hypot(dx, dy) > 2 ? adimDy : 0, dt, { cevrimPx: PET_ADIM_CEVRIM, periyot: PET_ADIM_PERIYOT });
+    adimIlerlet(rp, "petYurume", Math.hypot(dx, dy) > 2 ? adimDx : 0, Math.hypot(dx, dy) > 2 ? adimDy : 0, dt, { cevrimPx: petCevrim(rp.pet), periyot: PET_ADIM_PERIYOT });
     rp.petKanat = (rp.petKanat || 0) + dt;
   }
 }
@@ -373,17 +385,19 @@ function uzakPetleriCiz(ctx, ucanlar) {
   const zaman = performance.now() / 1000;
   for (const rp of Object.values(online.remotePlayers)) {
     if (!rp || !rp.pet || !Number.isFinite(rp.petX) || !!PETLER[rp.pet].ucar !== !!ucanlar) continue;
-    const yuk = ucanlar ? 24 + Math.sin(zaman * 3) * 3 : Math.abs(Math.sin((rp.petYurume || 0) * 16)) * 2;
+    const yuk = ucanlar ? 24 + Math.sin(zaman * 3) * 3 : 0;
+    const adk = ucanlar ? null : petAdimKay(rp, rp.pet, rp.petYurume || 0); // YUR1
     const kopruYuk = (!ucanlar && typeof kopruYukselti === "function") ? kopruYukselti(rp.petX, rp.petY) : 0;
     ctx.save();
     if (kopruYuk) ctx.translate(0, -kopruYuk);
+    if (adk) ctx.translate(adk.x, adk.y);
     ctx.fillStyle = "rgba(0,0,0,0.25)";
     ctx.beginPath(); ctx.ellipse(rp.petX, rp.petY + 10, ucanlar ? 9 : 15, ucanlar ? 4 : 5, 0, 0, Math.PI * 2); ctx.fill();
     if (!ucanlar) {
       ctx.fillStyle = "rgba(0,0,0,0.3)";
       ctx.beginPath(); ctx.ellipse(rp.petX, rp.petY + 10, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.translate(rp.petX, rp.petY - yuk);
+    ctx.translate(rp.petX, rp.petY - yuk - (adk ? adk.zip : 0));
     if (typeof anmYalpa === "function") ctx.rotate(ucanlar ? anmYalpa(zaman * 3, 0.05) : ((rp.petYurume || 0) > 0 ? anmYalpa(rp.petYurume * 16, 0.06) : 0));
     ctx.scale(rp.petYon || 1, 1);
     petResmi(ctx, rp.pet, 1, { yurume: rp.petYurume || 0, kanat: rp.petKanat || 0, zaman });

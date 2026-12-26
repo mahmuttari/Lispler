@@ -589,18 +589,22 @@ function hayvanTetikle(h) {
   if (tetik) hayvanTepkiXY(h, kx, ky);
 }
 
+// YUR1: yerdeki ayak sabit hızla geriye gider (sinüste ortada fazla hızlı, uçta yavaştı: ayak kayıyordu); dönüşler yumuşak
+function hayvanDalga(f) { return Math.asin(0.985 * Math.sin(f)) / 1.3974; }
+// Bacak açısı A olan yürüyüşte bir döngünün yolu (T.adim, yürüyüş açısı içindir)
+function hayvanCevrim(T, A) { return T.adim * Math.sin(A * H_DERECE) / Math.sin((T.tip === "K" ? 26 : 22) * H_DERECE); }
 function hayvanYuru(h, dt) {
   const T = h.T;
   const dx = h.hx - h.x, dy = h.hy - h.y, d = Math.hypot(dx, dy);
   if (d < 3 || h.t >= h.sure) { hayvanSonraki(h); return; }
-  const adim = Math.min(d, h.hiz * dt);
+  const adim = Math.min(d, h.hiz * dt), x0 = h.x, y0 = h.y;
   const a = Math.atan2(dy, dx);
   if (!hayvanIlerle(h, a, adim / Math.max(dt, 1e-6), dt)) {
     if (++h.donus > 3 || !hayvanHedefSec(h)) { hayvanDurum(h, H_BAK); return; }
   }
   if (Math.abs(dx) > 2) h.yon = dx < 0 ? -1 : 1;
-  h.faz += (h.hiz / T.adim) * 6.2832 * dt;
-  const s = Math.sin(h.faz), A = T.tip === "K" ? 26 : 22;
+  h.faz += (Math.hypot(h.x - x0, h.y - y0) / T.adim) * 6.2832; // gerçekten gidilen yol
+  const s = hayvanDalga(h.faz), A = T.tip === "K" ? 26 : 22;
   h.la1 = A * s; h.la2 = -A * s; h.la3 = -A * s; h.la4 = A * s;
   h.bob = 1.5 * Math.abs(s);
   h.haH = -0.5 + 3.5 * Math.sin(h.faz + 1);
@@ -657,8 +661,8 @@ function hayvanTepkiGuncelle(h, dt) {
           h.ang += (h.donus % 2 ? 1 : -1) * 60 * H_DERECE;
           h.yon = Math.cos(h.ang) < 0 ? -1 : 1;
         }
-        h.faz += (v / T.adim) * 6.2832 * dt;
-        const s = Math.sin(h.faz), A = 34;
+        h.faz += (v / hayvanCevrim(T, 34)) * 6.2832 * dt;
+        const s = hayvanDalga(h.faz), A = 34;
         if (T.tip === "K") { h.la1 = A * s; h.la3 = -A * s; } else { h.la1 = A * s; h.la2 = -A * s; h.la3 = -A * s; h.la4 = A * s; }
         h.bob = 2.5 * Math.abs(s); h.haH = -6 + 4 * Math.sin(h.faz + 1);
         h.kuyA = h.kod === "yaban-domuzu" ? -40 : 14 * Math.sin(h.faz * 1.3);
@@ -682,8 +686,8 @@ function hayvanTepkiGuncelle(h, dt) {
           if (++h.donus > 3) { h.fz = 2; h.t = 0; }
           else { h.ang += (h.donus % 2 ? 1 : -1) * 60 * H_DERECE; h.yon = Math.cos(h.ang) < 0 ? -1 : 1; }
         } else h.dist += v * dt;
-        h.faz += (v / T.adim) * 6.2832 * dt;
-        const s = Math.sin(h.faz), A = 28;
+        h.faz += (v / hayvanCevrim(T, 28)) * 6.2832 * dt;
+        const s = hayvanDalga(h.faz), A = 28;
         if (T.tip === "K") { h.la1 = A * s; h.la3 = -A * s; } else { h.la1 = A * s; h.la2 = -A * s; h.la3 = -A * s; h.la4 = A * s; }
         h.bob = 2 * Math.abs(s); h.haH = -4;
         if (T.tip === "K" && T.im && T.im.kanat && h.t < 0.6) { h.kanG = true; h.kanA = -10 + 55 * Math.sin(h.t * 22); } else h.kanG = false;
@@ -771,8 +775,8 @@ function hayvanTepkiGuncelle(h, dt) {
       if (d > 40 + h.boy * 0.3) {
         const v = T.boyPx * 0.3;
         hayvanIlerle(h, Math.atan2(dy, dx), v, dt);
-        h.faz += (v / T.adim) * 6.2832 * dt;
-        const s = Math.sin(h.faz), A = 18;
+        h.faz += (v / hayvanCevrim(T, 18)) * 6.2832 * dt;
+        const s = hayvanDalga(h.faz), A = 18;
         if (T.tip === "K") { h.la1 = A * s; h.la3 = -A * s; } else { h.la1 = A * s; h.la2 = -A * s; h.la3 = -A * s; h.la4 = A * s; }
         h.bob = Math.abs(s);
       } else hayvanBacakSon(h, dt, false);

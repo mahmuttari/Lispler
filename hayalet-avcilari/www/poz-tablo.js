@@ -346,3 +346,41 @@ export function pozKanalSinir(charKey) {
   if (j) for (const [eklem, eksen, genlik] of j.kanallar) ekle(eklem, eksen, genlik);
   return sinir;
 }
+
+// ===== BKL1: beklerken doğal hareketler =====
+// Kullanıcı (26 Aralık 2026): "Beklerken doğal hareketler yapsınlar, eğilsin kalksın, ayakkabısını düzeltsin, bir şeyler etsin."
+// Her hareket anahtar karelerden oluşur: [saniye, { eklem: [x, y, z] }]. Karede yazılmayan eklem avcının kendi duruş pozundadır;
+// ilk ve son kare boştur, hareket pozdan çıkıp poza döner. "cok" (0..1) çömelme: ayaklar düz basar, diz ve kalça ondan hesaplanır.
+const _BAGCIK = (t, k) => [t, { cok: 1.12, govde: [0.5, -0.14, -0.06], bas: [0.12 + 0.05 * k, -0.15, 0], omuzSol: [-1.0 + 0.1 * k, 0, 0.12 - 0.1 * k], dirsekSol: [-0.2 - 0.25 * k, 0, 0], omuzSag: [-0.35, 0, 0.2], dirsekSag: [-1.35, 0, 0] }];
+const _BAKIN = (t, y) => [t, { bas: [-0.02, y, 0], govde: [0.06, y * 0.45, 0], omuzSol: [-2.0, 0, -0.55], dirsekSol: [-1.5, 0, 0] }];
+const _KASI = (t, k) => [t, { bas: [0.12, 0.12, 0.14], govde: [0.03, 0, 0.05], omuzSol: [-2.55, 0, -0.52 + 0.08 * k], dirsekSol: [-1.1 - 0.35 * k, 0, 0] }];
+const _TEMPO = (t, k) => [t, { bacakSol: [-0.3, 0, -0.1], dizSol: [0.12, 0, 0], bilekSol: [0.12 - 0.42 * k, 0, 0], omuzSol: [0.55, 0.7, -0.1], dirsekSol: [-1.5, 0, 0], bas: [0.02, 0.28, 0.1], govde: [0, 0.08, 0.05] }];
+const _SILAH = (t, y) => [t, { omuzSag: [-1.15, 0.25, 0.1], dirsekSag: [-0.85, 0, 0], elSag: [0, 0, y], omuzSol: [-1.05, 0, 0.45], dirsekSol: [-0.95, 0, 0], bas: [0.24, -0.2, 0], govde: [0.1, -0.1, 0] }];
+export const BEKLEME = {
+  bagcik: { sure: 5.0, kareler: [[0, {}], _BAGCIK(0.9, 0), _BAGCIK(1.3, 1), _BAGCIK(1.65, 0), _BAGCIK(2.0, 1), _BAGCIK(2.35, 0), _BAGCIK(2.7, 1), _BAGCIK(3.1, 0), _BAGCIK(3.7, 0.2), [5.0, {}]] },
+  egil: { sure: 4.0, kareler: [[0, {}],
+    [0.8, { cok: 1, govde: [0.42, 0, 0], bas: [-0.2, 0, 0], omuzSol: [-1.35, 0, 0], dirsekSol: [-0.15, 0, 0] }],
+    [1.5, { cok: 0.12, govde: [0.02, 0, 0], bas: [0, 0, 0], omuzSol: [-0.1, 0, -0.15], dirsekSol: [-0.25, 0, 0] }],
+    [2.3, { cok: 1, govde: [0.42, 0, 0], bas: [-0.2, 0, 0], omuzSol: [-1.35, 0, 0], dirsekSol: [-0.15, 0, 0] }],
+    [3.1, { cok: 0.08, govde: [-0.05, 0, 0], bas: [-0.05, 0, 0], omuzSol: [-0.05, 0, -0.2], dirsekSol: [-0.2, 0, 0] }], [4.0, {}]] },
+  esne: { sure: 4.2, kareler: [[0, {}],
+    [0.9, { govde: [-0.2, 0, 0], bas: [-0.28, 0, 0], omuzSol: [-2.95, 0, -0.1], dirsekSol: [-0.2, 0, 0] }],
+    [1.6, { govde: [-0.14, 0, 0.26], bas: [-0.2, 0, 0.12], omuzSol: [-2.95, 0, 0.12], dirsekSol: [-0.35, 0, 0] }],
+    [2.4, { govde: [-0.14, 0, -0.2], bas: [-0.2, 0, -0.1], omuzSol: [-2.95, 0, -0.2], dirsekSol: [-0.1, 0, 0] }],
+    [3.2, { govde: [0.12, 0, 0], bas: [0.12, 0, 0], omuzSol: [-0.5, 0, -0.5], dirsekSol: [-0.4, 0, 0] }], [4.2, {}]] },
+  bakin: { sure: 4.4, kareler: [[0, {}], _BAKIN(0.8, 0.55), _BAKIN(1.7, 0.62), _BAKIN(2.5, -0.5), _BAKIN(3.5, -0.58), [4.4, {}]] },
+  kasi: { sure: 3.2, kareler: [[0, {}], _KASI(0.7, 0), _KASI(0.95, 1), _KASI(1.2, 0), _KASI(1.45, 1), _KASI(1.7, 0), _KASI(1.95, 1), _KASI(2.3, 0), [3.2, {}]] },
+  tempo: { sure: 3.6, kareler: [[0, {}], _TEMPO(0.6, 0), _TEMPO(0.85, 1), _TEMPO(1.1, 0), _TEMPO(1.35, 1), _TEMPO(1.6, 0), _TEMPO(1.85, 1), _TEMPO(2.1, 0), _TEMPO(2.35, 1), _TEMPO(2.7, 0), [3.6, {}]] },
+  silah: { sure: 3.8, kareler: [[0, {}], _SILAH(0.8, 0), _SILAH(1.5, 0.45), _SILAH(2.3, -0.35), _SILAH(2.9, 0), [3.8, {}]] },
+};
+export const BEKLEME_SIRA = ["bagcik", "bakin", "egil", "kasi", "esne", "tempo", "silah"];
+export const BEKLEME_ILK = 4.2, BEKLEME_ARA = 7.4; // sn: durduktan sonra ilk hareket; iki hareketin başlangıç aralığı
+// Durma süresine göre oynayan hareket: { ad, t } ya da null. Saf işlev; tohum (durma anı) sıranın başını değiştirir, art arda aynı hareket gelmez.
+export function beklemeSec(charKey, durmaSn, tohum) {
+  const u = durmaSn - BEKLEME_ILK;
+  if (!(u >= 0)) return null;
+  const n = Math.floor(u / BEKLEME_ARA), t = u - n * BEKLEME_ARA;
+  const bas = Math.abs(Math.floor(tohum || 0)) + Math.max(0, POZ_SIRA.indexOf(charKey));
+  const ad = BEKLEME_SIRA[(bas + n * 3) % BEKLEME_SIRA.length]; // 3 adım 7 hareketin hepsini dolaşır
+  return t < BEKLEME[ad].sure ? { ad, t } : null;
+}

@@ -4,7 +4,7 @@ import * as THREE from './lib/three.module.min.js';
 import { ulkeBotNo, ulkeBotKodu } from './uc-ulke-bot.js';
 import { ulkeAksesuarKur } from './uc-ulke-aksesuar.js';
 import { avciZirhKurucu, kemikKutusu, govdeKutusu, zirhBirak, AVCI_ZIRH_GLB, zirhGlbDurum, zirhGlbBekle } from './uc-avci-zirh.js'; // AZR2, AZR3
-import { POZ_TABLO, pozCanlilik } from './poz-tablo.js'; // POZ1
+import { POZ_TABLO, pozCanlilik, BEKLEME, beklemeSec } from './poz-tablo.js'; // POZ1, BKL1
 
 const BOY = 100; // model dünya birimi: ayak 0, baş tepesi ~100 (kostüm tacı taşabilir)
 // ATL1 (7 Aralık 2026, "doğrudan WebGL ve atlasa başla"): duruşlar derleme zamanında atlasa yazılır (araclar/avci_atlas.mjs, www/avci-atlas.js,
@@ -1835,6 +1835,49 @@ function yuruyusUygula(rig, fazA, nisan, rec) {
   rig.pozKirli = true; // yürümeyen kodlu duruşlar bütün eklemleri kurmaz: sonraki duruş sıfırdan başlar
 }
 
+// Yere değen en alt nokta: ayaklar ya da çökünce diz
+function beklemeTaban(rig) {
+  return Math.min(_zeminKutu.setFromObject(rig.bilekSag, true).min.y, _zeminKutu.setFromObject(rig.bilekSol, true).min.y,
+    rig.dizSag.getWorldPosition(_bkP).y - 4, rig.dizSol.getWorldPosition(_bkP).y - 4);
+}
+// BKL1: pişmiş kareyle çizilen avcılar (telefon, çevrimiçi, bot, arkadaş) hareket süresince canlı çizilir. Yük sınırı: aynı anda tek avcı,
+// saniyede en çok 16 çizim; kare hızı düşükse (hafif kip) ya da az hareket tercihinde hiç oynamaz.
+let _bekSahip = null, _bekSahipMs = 0;
+function bekleCanliMi(charKey, o, kimlik, d, simdi) {
+  const hareketli = !!o.yuruyor || (o.walkPhase || 0) > 0 || (o.shootRecoil || 0) > 0.05 || !!o.nisan || (o.aimRaise || 0) > 0.4 || !!o.ozel;
+  if (hareketli || !d.durBas) d.durBas = simdi;
+  if (hareketli || _hafif || _atlasAcik || o.sadeceOnbellek || o._canli || kimlik === "bake") return null;
+  const bk = beklemeSec(charKey, (simdi - d.durBas) / 1000, d.durBas);
+  if (!bk || (typeof animAzHareket === "function" && animAzHareket())) return null;
+  const bos = _bekSahip === null || _bekSahip === kimlik || simdi - _bekSahipMs > 400 || simdi < _bekSahipMs;
+  if (!bos || (d.bekAd !== bk.ad && bk.t > 0.3)) return null; // sırası geçen avcı hareketin ortasından başlamaz
+  _bekSahip = kimlik; _bekSahipMs = simdi;
+  return bk;
+}
+// BKL1: bekleme hareketi, kurulmuş duruş pozunun üstüne: her eklem iki anahtar kare arasında yumuşak döner; karede yoksa pozdaki yerindedir.
+const _bkE = new THREE.Euler(), _bkA = new THREE.Quaternion(), _bkB = new THREE.Quaternion(), _bkP = new THREE.Vector3();
+function beklemeUygula(rig, bk) {
+  const K = BEKLEME[bk.ad].kareler;
+  let i = 0; while (i < K.length - 2 && bk.t >= K[i + 1][0]) i++;
+  const a = K[i][1], b = K[i + 1][1];
+  let w = Math.max(0, Math.min(1, (bk.t - K[i][0]) / (K[i + 1][0] - K[i][0]))); w = w * w * (3 - 2 * w);
+  const uygula = (ad, ra, rb) => {
+    const j = rig[ad]; if (!j || (!ra && !rb)) return;
+    if (ra) _bkA.setFromEuler(_bkE.set(ra[0], ra[1], ra[2], "XYZ")); else _bkA.copy(j.quaternion);
+    if (rb) _bkB.setFromEuler(_bkE.set(rb[0], rb[1], rb[2], "XYZ")); else _bkB.copy(j.quaternion);
+    j.quaternion.copy(_bkA).slerp(_bkB, w);
+  };
+  for (const ad of new Set([...Object.keys(a), ...Object.keys(b)])) if (ad !== "cok") uygula(ad, a[ad], b[ad]);
+  if (a.cok === undefined && b.cok === undefined) return;
+  // Çömelme: ayak kalçanın altında düz basar, bacak boyu kısalır; diz ve kalça açısı iki kemikli bacaktan çıkar
+  const L1 = Math.abs(rig.dizSag.position.y), L2 = Math.abs(rig.bilekSag.position.y);
+  const c = (a.cok === undefined ? b.cok : a.cok) + ((b.cok === undefined ? a.cok : b.cok) - (a.cok === undefined ? b.cok : a.cok)) * w;
+  const D = (L1 + L2) * (0.995 - 0.4 * c), kis = (x) => Math.acos(Math.max(-1, Math.min(1, x)));
+  const kal = kis((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)), diz = Math.PI - kis((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2));
+  for (const [y, s] of [["Sag", 1], ["Sol", -1]]) for (const [ad, r] of [["bacak", [-kal, 0, 0.1 * s]], ["diz", [diz, 0, 0]], ["bilek", [kal - diz, 0, 0]]])
+    uygula(ad + y, a.cok === undefined ? null : r, b.cok === undefined ? null : r);
+}
+
 // Animasyon: yürü/koş bacak salınımı, boş kol, nişan ve geri tepme; eklem açıları ~10/sn ile yumuşatılır.
 const _bacakQ = new THREE.Quaternion(), _bacakEksen = new THREE.Vector3(0, 1, 0);
 function canlandir(rig, d, o, dt, simdi) {
@@ -1913,9 +1956,10 @@ function canlandir(rig, d, o, dt, simdi) {
     if (cn) for (const c of cn) if (rig[c.eklem]) rig[c.eklem].rotation[c.eksen] += c.deger;
     rig.kok.rotation.y = d.aci + (pt.don || 0);
     rig.kok.position.y = 0;
+    if (o.bekle && rig.dizSag && rig.bilekSag) beklemeUygula(rig, o.bekle); // BKL1
     // Yere oturtma: iki bilek kutusunun en alt noktası y=0'a gelsin.
     rig.kok.updateMatrixWorld(true);
-    const y = Math.min(_zeminKutu.setFromObject(rig.bilekSag, true).min.y, _zeminKutu.setFromObject(rig.bilekSol, true).min.y);
+    const y = o.bekle && rig.dizSag ? beklemeTaban(rig) : Math.min(_zeminKutu.setFromObject(rig.bilekSag, true).min.y, _zeminKutu.setFromObject(rig.bilekSol, true).min.y);
     if (Number.isFinite(y) && Math.abs(y) < 30) rig.kalca.position.y -= y;
     rig.pozKirli = true;
   } else if (kl) {
@@ -1939,6 +1983,13 @@ function canlandir(rig, d, o, dt, simdi) {
   }
   const yuru2 = yuru && !tekme && !sevinc && !poz && !o.ozel && !!rig.dizSag && !!rig.bilekSag;
   if (yuru2) { rig.kok.position.y = 0; yuruyusUygula(rig, fazA, d.nisan, rec); }
+  if (o.bekle && !poz && !yuru && !otur && rig.dizSag && rig.bilekSag) { // BKL1: pişmiş yolda hareket duran avcının üstüne kurulur
+    beklemeUygula(rig, o.bekle);
+    rig.kok.updateMatrixWorld(true);
+    const y = beklemeTaban(rig);
+    if (Number.isFinite(y) && Math.abs(y) < 30) rig.kalca.position.y -= y;
+    rig.pozKirli = true;
+  }
   if (otur) oturUygula(rig, otur); // SUR1: üst gövde olağan yoldan kuruldu; bacaklar oturuşa, kalça oturma yüzeyine
   if (otur) oturKolUygula(rig, otur); // SUR2: motorda (oturAta) eller gidonda; nişan/geri tepme yolundan sonra
   // Çekici olan karakterde silah dinlenirken omuzda, nişanda önde: tutuş açısı yumuşak geçer.
@@ -3030,7 +3081,10 @@ function ciz(ctx, o) {
   // oyuncunun kendi avcısı ("ben") pişmiş 8 kareli/16 yönlü sprite yerine her karede canlı çizilir: yürüyüş fazı, dönüş açısı ve
   // duruş geçişleri sürekli. Kare süresi uzarsa (UC3K hafif kip) ya da atlas açıksa eski pişmiş yola döner. Öteki avcılar pişmiş kalır.
   const canliBen = !onizleme && kimlik === "ben" && canliBenAcik() && !_hafif && !_atlasAcik && !secenek.sadeceOnbellek && !secenek._canli;
-  if (!onizleme && !canliBen) {
+  const bekBu = onizleme || canliBen ? null : bekleCanliMi(charKey, secenek, kimlik, d, simdi); // BKL1: telefonda, çevrimiçinde ve öbür avcılarda da
+  const bekIlk = !!bekBu && d.bekAd !== bekBu.ad; // hareketin ilk karesi: eklemler duran sprite'ın yerinden başlar
+  d.bekAd = bekBu ? bekBu.ad : null;
+  if (!onizleme && !canliBen && !bekBu) {
     try { return oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi); } catch (_) { return false; } // rig kurulamadıysa (model geçersiz) durağan kare
   }
 
@@ -3047,6 +3101,7 @@ function ciz(ctx, o) {
   if (modelDegisti) tazele = true;
   else if (secenek.sadeceOnbellek) tazele = !d.onbellek || boyutDegisti; // 3'ten sonraki uzak oyuncular: yalnız önbellek
   else if (canliBen) tazele = true; // AKI2: her karede
+  else if (bekBu) tazele = bekIlk || boyutDegisti || simdi - d.sonRender >= 62; // BKL1: saniyede en çok 16 çizim
   else if (onizleme) tazele = !d.onbellek || boyutDegisti || simdi - d.sonRender >= 50; // önizleme en çok 20 fps
   else tazele = !d.onbellek || boyutDegisti || aciDegisti || durum !== d.sonDurum
     || (_kareSayac - d.sonKare >= 2 && (_kareSayac & 1) === d.faz)
@@ -3076,18 +3131,20 @@ function ciz(ctx, o) {
     aktifRig = cizilen;
   }
   // AKI2: oyunda 2,5 sn boyunca yürümeyen, ateş etmeyen, nişan almayan avcı kendi duruş pozuna geçer (geçiş 0,6 sn yumuşak)
-  let oyunPoz = false;
+  let oyunPoz = false, bekle = null;
   if (canliBen) {
     const hareketli = yuru || (secenek.shootRecoil || 0) > 0.05 || !!secenek.nisan || (secenek.aimRaise || 0) > 0.4 || !!secenek.ozel;
     if (hareketli || !d.durBas) d.durBas = simdi;
     oyunPoz = !hareketli && simdi - d.durBas > 2500 && !!POZ_TABLO[charKey];
-    _canliBenSay++; _canliBenPoz = oyunPoz;
+    if (oyunPoz && !(typeof animAzHareket === "function" && animAzHareket())) bekle = beklemeSec(charKey, (simdi - d.durBas) / 1000, d.durBas); // BKL1
+    _canliBenSay++; _canliBenPoz = oyunPoz; _canliBekle = bekle;
   }
+  if (bekBu) { bekle = bekBu; _canliBekle = bekle; if (bekIlk) d.gecis = null; }
   const adimda = canliBen && yuru && !secenek.ozel && (secenek.walkPhase || 0) > 0;
   const admF = adimda ? admCoz(secenek, d.aci, size, 1) : null;
   const admB = adimda ? adimBilgi(charKey, costumeIdx, gunKey, size, dirAl(admF.bacAci), false) : null; // rig'i oynatır: canlandir'dan önce
   const bacakYon = adimda && secenek.adm ? aciFarki(ekranDunyaAci(admF.bacAci) - d.aci) : 0;
-  canlandir(rig, d, { ...secenek, bacakYon, kimlik, onizleme, poz: pozOnizleme, oyunPoz, ozel: pozOnizleme ? undefined : secenek.ozel }, dt, simdi);
+  canlandir(rig, d, { ...secenek, bacakYon, kimlik, onizleme, poz: pozOnizleme, oyunPoz, bekle, ozel: pozOnizleme ? undefined : secenek.ozel }, bekIlk ? 0 : dt, simdi);
   if (pozModel) pozModel.kok.rotation.set(0, rig.kok.rotation.y, 0); // kart açısı ve tablodaki dönüş iskeletle aynı
   // Oyun karakterinde kare 160 px (eskiden 256). Önizleme tavanı 256'dan 768'e çıktı (PZM2, kullanıcı 19 Ara 2026: "bunların
   // çözünürlüğü neden düşük?"): menü kürsüsü ve hikâye sahnesi telefonda ~300 CSS px boyunda, 3x ekranda 256 px bulanık görünüyordu.
@@ -3099,7 +3156,7 @@ function ciz(ctx, o) {
   if (pozModel) pozModel.kok.updateMatrixWorld(true);
   // KMR3: kart/önizleme eski 47,29°'de çizilir; sonra kamera oyun açısına döner.
   // GRS1: açılış dizisi gibi önizlemeler kendi eğimini isteyebilir (kameraDerece; ör. poster gibi göz hizası)
-  if (!canliBen) kameraAci(onizleme && Number.isFinite(secenek.kameraDerece) ? secenek.kameraDerece : KART_ACI_DERECE); // AKI2: oyunda canlı çizilen avcı pişmiş avcılarla aynı oyun açısında kalır
+  if (!canliBen && !bekBu) kameraAci(onizleme && Number.isFinite(secenek.kameraDerece) ? secenek.kameraDerece : KART_ACI_DERECE); // AKI2: oyunda canlı çizilen avcı pişmiş avcılarla aynı oyun açısında kalır
   try {
   // Her parçanın kendi kutusunu kameraya yansıt: tüm modelin (saç, taç, silah) sınırı, kırpılmadan.
   kamera.zoom = 1;
@@ -3117,9 +3174,12 @@ function ciz(ctx, o) {
   const ayak = new THREE.Vector3(); cizilen.kok.getWorldPosition(ayak); ayak.project(kamera);
   const ayakX = pxX(ayak.x);
   const hedefBoy = (kk.alt - kk.ust) * s * 1.06;
-  const gorunum = hedefBoy * 0.92; // %8 üst pay: saç/silah tepeye yapışmaz
-  const yerPx = pxY(yerSec(sn0, gorunum));
-  const izH = Math.max(1, altPx - ustPx);
+  const gorunum = hedefBoy * 0.92 * (bekBu && rig.glb ? AVCI_GLB_BOY : 1); // BKL1: pişmiş kareyle aynı boy; // %8 üst pay: saç/silah tepeye yapışmaz
+  // BKL1: çömelen avcı büyütülmez: hareket boyunca ölçek ve zemin payı hareketten önceki duruştan alınır
+  if (!bekle || bekIlk) d.bekOlc = { boy: maxY - minY, pay: yerSec(sn0, gorunum) - sn0.yerY };
+  const kilit = bekle && d.bekOlc;
+  const yerPx = pxY(kilit ? sn0.yerY + kilit.pay : yerSec(sn0, gorunum));
+  const izH = Math.max(1, kilit ? kilit.boy * z / 2 * n : altPx - ustPx);
   const olcek = gorunum / izH;
   let dx = x - ayakX * olcek;
   let dy = y + kk.alt * s - yerPx * olcek;
@@ -3153,7 +3213,7 @@ function ciz(ctx, o) {
   } finally { kameraAci(OYUN_ACI_DERECE); }
 }
 
-let _canliBenSay = 0, _canliBenPoz = false;
+let _canliBenSay = 0, _canliBenPoz = false, _canliBekle = null;
 // DON1 (kullanıcı, 19 Ara 2026: "Online oynuyoruz ... çok fazla donuyor"): her karede 3B çizim telefonda ve çevrimiçinde ağır
 // geldi. Canlı avcı yalnız masaüstünde ve tek kişilik oyunda açık; dokunmatik cihazda ve çevrimiçinde pişmiş kareler kullanılır.
 // localStorage "1" zorla açar, "0" kapatır.
@@ -3325,7 +3385,7 @@ const api = {
   namlu: () => null,
   pozOlc,
   pozTablo: POZ_TABLO,
-  aki2: () => { const d = durumlar.get("ben"); return { canli: _canliBenSay, poz: _canliBenPoz, gecis: !!(d && d.gecis && d.gecis.snap), tur: d && d.gecis ? d.gecis.tur : null }; }, // AKI2 sınaması
+  aki2: () => { const d = durumlar.get("ben"); return { canli: _canliBenSay, poz: _canliBenPoz, bekle: _canliBekle, gecis: !!(d && d.gecis && d.gecis.snap), tur: d && d.gecis ? d.gecis.tur : null }; }, // AKI2 sınaması
   pozModelDurum: (charKey, costumeIdx) => { const k = pozModelAnahtar(charKey, costumeIdx || 0); return !k ? null : _pozModel.has(k) ? (_pozModel.get(k) ? "hazir" : "yok") : (_pozModelBekleyen.has(k) ? "bekliyor" : "istenmedi"); },
   pozModelCizili: () => !!(aktifRig && aktifRig.pozModel),
   pozModelCizimSay: () => _pozModelCizimSay,

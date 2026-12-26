@@ -275,7 +275,7 @@ sina('f) ses kapalıyken ses çalmaz, hata yok, şerit görünür; açıkken 0,9
 });
 sina('g) nara.js\'de Math.random yok; index.html ve game.js bağlantıları yerinde', () => {
   assert.ok(!/Math\.random/.test(fs.readFileSync(path.join(WWW, 'nara.js'), 'utf8').replace(/\/\/[^\n]*/g, '')), 'nara.js');
-  const html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(html.indexOf('<script src="arac.js"></script>\n<script src="nara-veri.js"></script>\n<script src="nara.js"></script>') >= 0, 'index.html betik sırası');
   const oyun = fs.readFileSync(path.join(WWW, 'game.js'), 'utf8');
   assert.ok(oyun.includes('naraGuncelle(dt, now); // NARA1'), 'update');

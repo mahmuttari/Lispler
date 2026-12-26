@@ -1,0 +1,194 @@
+{
+ "bilmeceler": [
+  {
+   "soru": "Kızıl gövdemle ocağa yaklaşınca,\nİçimde koyu bir koku kabarır,\nMisafire sıcak neşe sunarım.",
+   "secenek": [
+    "Baltık Kehribar Taşı",
+    "Bakır Kahve Cezvesi",
+    "Düğümlü Tuzlu Brezel"
+   ],
+   "dogru": 1,
+   "bolum": [
+    "İstanbul'da eski bir sandıkta bulduğumuz silik Dostluk Haritası'nın bir köşesi renkleniverdi.",
+    "Kâğıdın üstünde titrek harflerle bir soru belirdi: “Beni duyan var mı?”",
+    "“Duyuyoruz!” diye seslenince yanımızdaki küçük hayaletin yüzü aydınlandı.",
+    "Meğer hayaletler hiç de kötü değilmiş, sadece evlerinin yolunu kaybetmiş yalnız ruhlarmış.",
+    "Peki, eskiden evlerinin yolunu nasıl buluyorlardı?"
+   ]
+  },
+  {
+   "soru": "Katlı dururken bir çubuğum,\nBileğini sallayınca kanatlanırım,\nYüzüne tatlı meltem taşırım.",
+   "secenek": [
+    "Tereyağlı Çıtır Kruvasan",
+    "Venedik Karnaval Maskesi",
+    "Boyalı El Yelpazesi"
+   ],
+   "dogru": 2,
+   "bolum": [
+    "Haritadaki boyalı yelpaze açıldı, kıvrımlarından yıldızlı bir gökyüzü çıktı.",
+    "Küçük hayalet, göğü bir uçtan öbürüne saran incecik ışığı görünce “İşte bizim yolumuz!” dedi.",
+    "Eskiden her gece o ışığın peşine takılıp evlerine dönerlermiş.",
+    "“Şimdiyse rüzgâr nereye eserse oraya gidiyoruz, bazen de dönüp dolaşıp aynı ağaca geliyoruz!”",
+    "Tam o sırada ışığın bir ucunda uzun, ince bir gölge belirdi."
+   ]
+  },
+  {
+   "soru": "Avucunda otururum, telim yok,\nİnce dillerime dokununca öterim,\nYol boyu neşeli ezgiler yayarım.",
+   "secenek": [
+    "Likembe Parmak Piyanosu",
+    "Oware Oyun Taşları",
+    "Düşünen Tahta Heykelcik"
+   ],
+   "dogru": 0,
+   "bolum": [
+    "Likembenin son notası çınlarken gölge, haritanın ta güneyinde bir kuleye dönüştü.",
+    "“Şu minicik kule mi bütün göğü aydınlatıyordu?”",
+    "“Buradan bakınca sen de miniciksin!” dedi küçük hayalet, iyice yükseğe süzülüp.",
+    "Dünyanın ucundaki bu kulenin adı Dostluk Feneri'ymiş, ışığı da yıllardır sönükmüş.",
+    "Acaba nasıl bir fırtına söndürmüştü o koca feneri?"
+   ]
+  },
+  {
+   "soru": "İnce bir dal gibiyim, ağaç değilim,\nDondurmaya girince yüzler güler,\nBurnuna sıcak rayiha taşırım.",
+   "secenek": [
+    "Kırmızı Rooibos Çayı",
+    "Siyah Vanilya Çubuğu",
+    "Tingatinga Küçük Tablo"
+   ],
+   "dogru": 1,
+   "bolum": [
+    "Haritada öyle bir fırtına koptu ki dalgalar neredeyse kulenin tepesine ulaştı.",
+    "Oysa fener hâlâ pırıl pırıldı!",
+    "Derken insanlar birbirlerine selam vermeyi, yiyeceklerini paylaşmayı, oturup dert dinlemeyi unutmuş.",
+    "Unutulan her küçük iyilikle fenerin alevi biraz daha küçülmüş, sonunda da sönmüş.",
+    "Küçük hayalet usulca sordu: “Yeniden yakmak için bir kibrit yeter mi dersiniz?”"
+   ]
+  },
+  {
+   "soru": "Suya yakın saplardan doğarım,\nSarılarak taşınır, açılınca düzleşirim,\nÜstümde kadim öyküler yaşar.",
+   "secenek": [
+    "Oyma Sabuntaşı Figürü",
+    "Altın Sidr Balı",
+    "Papirüs Çizim Rulosu"
+   ],
+   "dogru": 2,
+   "bolum": [
+    "Papirüs rulosu açılınca üstünde fenerin kocaman cam küresini gördük.",
+    "Yanında bir kibrit resmi vardı, üstü de güzelce çizilmişti.",
+    "“Peki ya biraz sihir?” dedik, bu kez de üstü çizili bir sihirli değnek belirdi.",
+    "Cam küreyi ancak dünyanın dört bir yanında biriktirdiğimiz neşeli anıların sıcaklığı yakabilirmiş.",
+    "Tam o sırada birimiz sırt çantasını çıkarıp şaşkın şaşkın içine baktı."
+   ]
+  },
+  {
+   "soru": "Küp biçiminde, solgun dururum,\nSuyun altında ellerinde köpürürüm,\nGiderken tertemiz koku bırakırım.",
+   "secenek": [
+    "Nablus Doğal Sabunu",
+    "Altın Safran Şişesi",
+    "Turkuaz Seramik Kâse"
+   ],
+   "dogru": 0,
+   "bolum": [
+    "“Çanta sıcacık! İçine kim sıcak ekmek koydu?”",
+    "“Kimse! Çantayı topladığımız hatıralar ısıtıyor. Bak, Nablus sabunu bile soba gibi!”",
+    "Her hatırada bir ezginin, bir oyunun, bir dokumanın ya da bir lokma tatlının kıvılcımı saklıymış.",
+    "O anıları hatırlayıp gülümsedikçe haritada kıtaları birbirine bağlayan altın çizgiler parladı.",
+    "Çizgiler tam ortada buluştu, aralarında el yazısıyla yazılmış küçük bir not belirdi."
+   ]
+  },
+  {
+   "soru": "Tek başıma sessizce beklerim,\nAyakların yere vurdukça şıngırdarım,\nMüzik başlayınca hiç durmam.",
+   "secenek": [
+    "Pembe Kaya Tuzu",
+    "Bilek Dans Zilleri",
+    "Altın Jüt Sepeti"
+   ],
+   "dogru": 1,
+   "bolum": [
+    "“Kimse tek başına bütün dünyayı dolaşamaz,” diye okuduk hep bir ağızdan.",
+    "Altına minicik harflerle bir satır daha eklenmişti: “Hele bu feneri tek başına hiç yakamaz!”",
+    "Birimiz parmağını haritadaki kuleye koyunca tepesinde bir yıldız yandı.",
+    "Sırayla hepimiz denedik, her seferinde ilk yıldızın yanına bir yenisi eklendi.",
+    "Son yıldızdan uzanan mavi çizgi karayı geçip okyanusa dalınca hepimiz haritaya eğildik."
+   ]
+  },
+  {
+   "soru": "Tek ayağımda hiç sendelemem,\nSavrulunca vızıldayarak raks ederim,\nYorulunca usulca yana yatarım.",
+   "secenek": [
+    "Örgü Rattan Topu",
+    "Bambu Angklung Çalgısı",
+    "Ahşap Gasing Topacı"
+   ],
+   "dogru": 2,
+   "bolum": [
+    "Mavi çizgi okyanusları aşarken kulağımıza rüzgârın uğultusu arasında tanıdık bir ezgi geldi.",
+    "“Bu, geçen gün likembeyle çaldığımız parça değil mi?”",
+    "Arkamıza bir döndük, hayaletler peşimize takılmış, hep bir ağızdan o ezgiyi mırıldanıyorlar!",
+    "Artık rüzgâr estikçe sağa sola savrulmuyor, yanımızda ışıl ışıl süzülüyorlardı.",
+    "Küçük hayalet birden şarkıyı kesip haritayı gösterdi: “Şu kıyı neden hâlâ karanlık?”"
+   ]
+  },
+  {
+   "soru": "Başta dümdüz bir sayfaydım,\nKıvrımlarla kanatlı bir biçim aldım,\nHafif bir nefesle masada kayarım.",
+   "secenek": [
+    "Origami Kâğıt Turnası",
+    "Ahşap Boncuklu Abaküs",
+    "Hohloma Ahşap Kaşığı"
+   ],
+   "dogru": 0,
+   "bolum": [
+    "Haritanın neredeyse tamamı ışıl ışıldı, yalnızca en güneydeki buzlu kıyı karanlıkta kalmıştı.",
+    "Kâğıt turna kanatlarını açınca altından fenerin cam küresini gösteren bir çizim çıktı.",
+    "Kürenin çevresinde el izleri vardı, sayınca gördük ki hepimize birer tane düşüyordu.",
+    "Hepimiz aynı anda cama dokununca hatıralardaki kıvılcımlar birleşip tek bir alev olacakmış.",
+    "İyi de o upuzun kıyının neresinde bulacaktık feneri?"
+   ]
+  },
+  {
+   "soru": "Ufak deliklerimden rüzgâr geçer,\nSadece havan yeter, başka araç gerekmez,\nYolda bile tatlı melodi kurarım.",
+   "secenek": [
+    "Renkli Alebrije Figürü",
+    "Cep Boyu Mızıka",
+    "Pandeiro El Tefi"
+   ],
+   "dogru": 1,
+   "bolum": [
+    "Mızıkanın son notasıyla birlikte Dostluk Haritası'nın son parçası da canlandı!",
+    "Arjantin'in en güneyinde, dalgaların köpük köpük dağıldığı kayalıkların üstünde bir deniz feneri belirdi.",
+    "Küçük hayalet sevinçle bir takla attı: “Bu kez yolu ben göstereceğim!”",
+    "Çantamızda dünyanın dört bir yanından topladığımız hatıralar, dilimizde hayaletlerin şarkısı vardı.",
+    "Dostluk Feneri'ni hep birlikte yakmak için dünyanın ucuna doğru yola koyulduk."
+   ]
+  }
+ ],
+ "final": [
+  {
+   "k": "anlatici",
+   "m": "Arjantin'in buz gibi güney rüzgârı uğuldarken on iki dost, deniz fenerinin son basamağını da çıkıyor."
+  },
+  {
+   "k": "gezgin",
+   "m": "Hatıraları kürenin çevresine dizdik mi? Güzel, şimdi herkes bir elini cama koysun. Bir, iki..."
+  },
+  {
+   "k": "arkadas",
+   "m": "Dur, bana da biraz yer açın! Hah, şimdi oldu. Üç!"
+  },
+  {
+   "k": "anlatici",
+   "m": "Kıvılcımlar birleşiyor, Dostluk Feneri'nden göğe uzanan altın ışıkta hayaletler evlerine süzülüyor."
+  },
+  {
+   "k": "arkadas",
+   "m": "İyi ki beraber geldik! Tek başına hem yolu şaşırırdın hem de atıştırmalıkları kiminle paylaşırdın?"
+  },
+  {
+   "k": "gezgin",
+   "m": "Düşünsene, o sandığı açtığımda bir harita buldum diye sevinmiştim. Meğer on bir dost bulacakmışım!"
+  },
+  {
+   "k": "anlatici",
+   "m": "Kahkahalar dinerken uzaklardan tanıdık bir ses geliyor: “Beni duyuyor musunuz? Eve geldim!”"
+  }
+ ]
+}

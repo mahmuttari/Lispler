@@ -4130,7 +4130,7 @@ function selectMaxPlayers(n) {
 // BAY1: 3 = sunucu kipi varsayılan açık istemciler (eski sürüm sunucunun hayaletlerini görmez); kural yj >= 3 odada sv >= 4 ister.
 // SUR-UYUM 12 Ara: 4 = 12 Ara sonrası (kurucu köprü güvenlik ağı, söz şeridi, sunucu kökü); eski istemci yeni odaya, yeni istemci eski odaya girmez
 const ODA_SURUM = 4;
-const OYUNCU_SV = 6; // MGR6: 6 = çevrimiçi mağarayı bilen istemci (kurucu odada daha eski avcı varsa mağaraya girmez)
+const OYUNCU_SV = 7; // HTP2: 7 = Hayalet Topu'nu bilen istemci (odada daha eski avcı varsa maç açılmaz). MGR6: 6 = çevrimiçi mağarayı bilen istemci (kurucu odada daha eski avcı varsa mağaraya girmez)
 function odaEskiMi(oda) { return !(oda && Number(oda.yj) >= ODA_SURUM); }
 function odaYeniMi(oda) { return !!(oda && Number(oda.yj) > ODA_SURUM); } // SUR-UYUM: bu istemci eski
 function eskiOdaBildir() { showToast(t("Bu oda eski sürümde. Arkadaşın oyunu güncellesin.")); }
@@ -4291,7 +4291,7 @@ function makePlayerEntry(ready) {
     joinedAt: sunucuZamani(),
     lastSeen: sunucuZamani(),
   };
-  kayit.sv = typeof htpUzakGeldi === "function" ? 7 : OYUNCU_SV; /* HTP2 deneme: 7 = Hayalet Topu'nu bilen istemci */ // yolculuk protokolü sürümü: kural yj >= 2 odada sv >= 3, yj >= 3 odada sv >= 4 ister (BAY1)
+  kayit.sv = OYUNCU_SV; // yolculuk protokolü sürümü: kural yj >= 2 odada sv >= 3, yj >= 3 odada sv >= 4 ister (BAY1)
   return kayit;
 }
 
@@ -6104,7 +6104,7 @@ function uzakOyunculariGuncelle(players) {
     if (typeof np.nr === "number" && typeof naraUzakGeldi === "function") naraUzakGeldi(uid, rp, np.nr); // NARA-AG: öbür oyuncunun karakter sözü
     if (typeof np.tv === "number") tavaUzakGeldi(rp, np.tv); // TAV-AG: öbür oyuncunun tava sallaması
     if (typeof gizliUzakGeldi === "function") gizliUzakGeldi(uid, rp, np.gh); // GZH1: gizli hayalet
-    if (typeof htpUzakGeldi === "function") htpUzakGeldi(uid, np.gh); // HTP2: Hayalet Topu maçı (deneme)
+    if (typeof htpUzakGeldi === "function") htpUzakGeldi(uid, np.gh); // HTP2: Hayalet Topu maçı
     if (typeof efektUzakGeldi === "function") efektUzakGeldi(rp, np.fx, np.bl); // FXA1
     if (typeof emojiUzakGeldi === "function") emojiUzakGeldi(uid, np.name, np.em); // EMJ1: emojili kısa mesaj
     if (typeof gorevUzakAv === "function") gorevUzakAv(uid, np.av); // GOR1: takım görevi (avcıların yakaladığı toplam)
@@ -9066,6 +9066,7 @@ window.__kareTempo = function () {
 
 function gameLoop(now, no) {
   if (!game.running || no !== _donguNo) return;
+  if (game._htpMac && online.mode && window.AgSunucu && AgSunucu.yuru) AgSunucu.yuru(game.player, 0, 0, -1, 0, now); // HTP2: maçta sunucuya "duruyor, görünmez, hasarsız" gider (yoksa sunucu öldürür)
   if (game._yukle || game._bykTut || game._htpMac) { game.lastFrame = now; requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // BAS2 (BYK1: geçiş perdesi açıkken de): bölüm adım adım kuruluyor; dünya yarım, kare ilerlemez
   if (!kareTempoKarar(now)) { cozKarar(now, -1); requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // atlanan rAF: yalnız sonrakini kur
   const kareBas = performance.now();

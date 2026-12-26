@@ -1882,6 +1882,7 @@
 
   var _eskiEkBayrak = AG.ekBayrak; // SRV14
   AG.ekBayrak = function () { // SRV14
+    if (typeof game !== 'undefined' && game._htpMac) return P.AYAR_BAYRAK.GORUNMEZ | P.AYAR_BAYRAK.HASARSIZ; // HTP2: Hayalet Topu maçında dünya donuk; sunucudaki hayaletler oyuncuyu görmez, değemez
     var bayrak = (typeof _eskiEkBayrak === 'function') ? _eskiEkBayrak() : 0; // SRV14
     if (typeof online !== 'undefined' && online.mode === 'host' && // SRV14
         typeof game !== 'undefined' && game.player && // SRV14

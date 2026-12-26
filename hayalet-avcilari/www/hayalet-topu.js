@@ -1,12 +1,12 @@
-// Hayalet Topu HTP1 + HTP2 (DENEME): 2'ye 2 maç ekranı ve oda bağlantısı. Kurallar, ağ yumuşatması ve oda paketi cekirdek/hayalet-topu.js'te.
-// Yalnız adreste ?htp=1 ya da ?htp=oda varken yüklenir (index.html); menüde yeri yok, normal oyunu etkilemez.
-//   ?htp=1                                   tek başına: sen + 3 robot
+// Hayalet Topu HTP1 + HTP2: 2'ye 2 maç ekranı ve oda bağlantısı. Kurallar, ağ yumuşatması ve oda paketi cekirdek/hayalet-topu.js'te.
+// Çevrimiçi odada (en az 2 kişi, herkes sv >= 7) bölümler arasında kendiliğinden açılır; tek kişilik oyunda ve menüde yeri yok. Adres seçenekleri:
+//   ?htp=0                                   kapatır (?hilk=1 ilk maç oyun başlayınca; ?hbolum=N kaç bölümde bir; ?hsure=N saniye)
+//   ?htp=1                                   tek başına deneme: sen + 3 robot
 //   ?htp=1&hoda=A&hn=4&hben=0..3             aynı bilgisayarda birden çok sekme (BroadcastChannel); boş koltukları robot doldurur
 //   &gecikme=60&oyna=30                      yapay tek yön gecikme ve oynama (ms)
-//   ?htp=oda&hilk=1&hbolum=4                 çevrimiçi oda: bölümler arasında maç (hilk: ilk maç oyun başlayınca; hbolum: kaç bölümde bir)
 // Oda: her oyuncu saniyede 10 kez kendi kaydındaki gh alanına bir paket yazar (kural ve sunucu değişmez). Topu hakem hesaplar: önce odanın
 // kurucusu; susarsa en küçük koltuklu oyuncu maçı son görüntüden sürdürür (devir sayısı büyük olan geçerlidir). Maçta oyun dünyası donar.
-// Ayar (Mahmut onaylamadı, kolay değişsin): HTP_AYAR.
+// Ayar: HTP_AYAR.
 const HTP_AYAR = { sure: 90, kacBolumdeBir: 4, atlanabilir: true, ikiKisiBirlikte: true, odul: { kazanan: 600, kaybeden: 400, berabere: 500 }, hz: 20, odaHz: 10, sonucSn: 6 };
 const HTP = Cekirdek.hayaletTopu, HTP_A = HTP.A;
 const htp = { m: null, resim: {}, raf: 0, tus: {}, kol: null, cek: false };
@@ -200,7 +200,7 @@ function htpCik(m, dugme) {
 }
 function htpKapat() { cancelAnimationFrame(htp.raf); const m = htp.m; htp.m = null; htp.kol = null; htp.cek = false; htp.tus = {}; if (m) { m.ag.kapat(); m.el.el.remove(); if (m.sec.kapaninca) m.sec.kapaninca(m); } }
 
-// ---- HTP2: çevrimiçi oda (yalnız ?htp=oda) ----
+// ---- HTP2: çevrimiçi oda ----
 const htpOda = { acik: false, ilk: false, her: HTP_AYAR.kacBolumdeBir, oyun: -1, lv: 0, gecilen: 0, bas: 0, biten: "", son: {}, sonNabiz: 0, tur: 0, yolda: 0, dondu: 0 };
 function htpOyuncular() { return (online.cachedRoom && online.cachedRoom.players) || {}; }
 function htpKisi(h) { const P = htpOyuncular(); for (const uid in P) if (HTP.ozet(uid) === h) return { ad: String(P[uid].name || "").slice(0, 12), karakter: P[uid].charKey, kostum: P[uid].costumeIdx }; return null; }
@@ -211,6 +211,7 @@ function htpTik() {
   if (htp.m && htp.m.sec.canli) { if (z - htpOda.sonNabiz < 1000) return true; htpOda.sonNabiz = z; return false; }
   if (htpOda.oyun !== _donguNo) Object.assign(htpOda, { oyun: _donguNo, lv: game.level, gecilen: 0, bas: z, ilkBitti: false });
   if (game._yukle || game._bykTut) return false;
+  if (typeof magaraIcinde === "function" && magaraIcinde()) { htpOda.bas = z; return false; } // mağaradayken açılmaz, çıkışı bekler
   if (game.level !== htpOda.lv) { htpOda.lv = game.level; htpOda.gecilen++; htpOda.bekleyen = htpOda.gecilen % htpOda.her === 0; htpOda.bas = z; }
   if (online.mode === "host" && z - htpOda.bas > 2500 && (htpOda.bekleyen || (htpOda.ilk && !htpOda.ilkBitti))) { htpOda.bekleyen = false; htpOda.ilkBitti = true; if (htpUygun()) htpOdaMaci(null); }
   return false;
@@ -229,7 +230,8 @@ function htpOdaMaci(p) { // p yoksa kurucu maçı açar; varsa hakemin paketinde
   htpBaslat({ ben: b < 0 ? null : b, benOzet: ben, koltuk, hakem: !p, mac: p ? p.mac : Math.floor(sunucuSimdi() / 1000 % 46656).toString(36), sure: htpOda.sure, oto: htpOda.oto, saat: sunucuSimdi, hz: HTP_AYAR.odaHz, kisi: htpKisi, uyeler: htpUyeler,
     canli: () => !!online.mode && online.roomId === oda && game.running, kurucu: () => online.mode === "host",
     ag: () => ({ yolla: htpOdaYaz, kapat: () => htpOdaYaz("") }),
-    kapaninca: (m) => { htpOda.biten = m.mac; htpOda.bas = performance.now(); game._htpMac = false; if (typeof oyunSaatiniKaydir === "function") oyunSaatiniKaydir(performance.now() - htpOda.dondu); game.lastFrame = performance.now(); } });
+    kapaninca: (m) => { htpOda.biten = m.mac; htpOda.bas = performance.now(); game._htpMac = false; if (typeof oyunSaatiniKaydir === "function") oyunSaatiniKaydir(performance.now() - htpOda.dondu); game.lastFrame = performance.now();
+      if (game.player && !game.player.dead) game.player.invuln = Math.max(game.player.invuln || 0, 3); } }); // sunucudaki hayaletler maçta da yürür: dönünce 3 sn dokunulmazlık
   if (p) htpGeldi(htp.m, p.kim, p);
 }
 function htpOdaYaz(gh) {
@@ -238,7 +240,7 @@ function htpOdaYaz(gh) {
 }
 // uzakOyunculariGuncelle: oyuncu kaydındaki gh değişti
 function htpUzakGeldi(uid, gh) {
-  if (!htpOda.acik || typeof gh !== "string" || htpOda.son[uid] === gh) return;
+  if (!htpOda.acik || !game.running || typeof gh !== "string" || htpOda.son[uid] === gh) return;
   htpOda.son[uid] = gh; const p = gh ? HTP.paketCoz(gh, sunucuSimdi()) : null; if (!p) return;
   p.kim = HTP.ozet(uid);
   if (htp.m) htpGeldi(htp.m, p.kim, p);
@@ -246,7 +248,7 @@ function htpUzakGeldi(uid, gh) {
 }
 (function () {
   const p = new URLSearchParams(location.search), sayi = (k, v) => { const x = Number(p.get(k)); return p.has(k) && Number.isFinite(x) ? x : v; };
-  if (p.get("htp") === "oda") { Object.assign(htpOda, { acik: true, ilk: p.has("hilk"), her: Math.max(1, sayi("hbolum", HTP_AYAR.kacBolumdeBir)), sure: Math.min(120, sayi("hsure", 0)), oto: p.has("oto") }); return; }
+  if (p.get("htp") !== "1") { Object.assign(htpOda, { acik: p.get("htp") !== "0", ilk: p.has("hilk"), her: Math.max(1, sayi("hbolum", HTP_AYAR.kacBolumdeBir)), sure: Math.min(120, sayi("hsure", 0)), oto: p.has("oto") }); return; }
   const ac = () => { const n = Math.max(2, Math.min(6, sayi("hn", 4))), oda = p.get("hoda") || "", ben = Math.max(0, Math.min(n - 1, sayi("hben", 0)));
     const koltuk = Array.from({ length: Math.max(4, n + n % 2) }, (_, i) => (oda ? i < n : i === ben) ? HTP.ozet("k" + i) : "");
     htpBaslat({ oda, ben, koltuk, hakem: ben === 0, mac: "d", gecikme: sayi("gecikme", 0), oyna: sayi("oyna", 0), oto: p.has("oto"), sure: sayi("hsure", 0), saat: Date.now, hz: HTP_AYAR.hz, kisi: (h) => (h === HTP.ozet("k" + ben) ? { ad: "", karakter: save.selectedChar || "kinkin" } : null) }); };

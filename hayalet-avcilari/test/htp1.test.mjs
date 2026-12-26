@@ -1,4 +1,4 @@
-// HTP1 Hayalet Topu (deneme). Sınanan: ?htp=1 yokken hiçbir şey yüklenmez; tek başına + 3 robot maçı baştan sona; klavye ile çekme, yakalama, atma;
+// HTP1 Hayalet Topu. Sınanan: normal açılışta maç açılmaz, resimleri inmez; tek başına + 3 robot maçı baştan sona; klavye ile çekme, yakalama, atma;
 // yapay gecikmeyle 2 ve 4 sekme aynı skoru görür, top zıplamaz; hakem sekmesi kapanınca maç sürer; dış sunucuya oyun verisi gitmez.
 // Çalıştırma: node test/htp1.test.mjs  (PLAYWRIGHT_MODULE, CHROMIUM; HTP_CIK: ekran görüntüsü klasörü)
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -14,7 +14,7 @@ await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
 await ctx.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
 const ac = async (ek) => { const p = await ctx.newPage(); p.on('pageerror', (e) => hatalar.push(e.message)); await p.goto(kok + ek, { waitUntil: 'load', timeout: 90000 }); return p; };
 const durum = (p) => p.evaluate(() => { const m = htp.m, g = m && m.v.g; return m && { skor: g && [g.a, g.b], kalan: g && g.kalan, olay: g && g.o, son: g && g.son, d: !!m.d, o: { ...m.olcum }, robot: Object.values(m.oy).filter((o) => o.robot).length }; });
-const p0 = await ac(''); const yok = await p0.evaluate(() => typeof Cekirdek === 'undefined' || !Cekirdek.hayaletTopu); sina('normal açılışta Hayalet Topu kodu yok', () => assert.ok(yok)); await p0.close();
+const p0 = await ac(''); const yok = await p0.evaluate(() => !htp.m && !document.getElementById('htp-ekran') && !performance.getEntriesByType('resource').some((r) => r.name.includes('/htp/'))); sina('normal açılışta maç yok, maç resimleri inmez', () => assert.ok(yok)); await p0.close();
 // tek başına
 let p = await ac('&htp=1&hsure=25'); await p.waitForFunction(() => window.htp === undefined ? typeof htp !== 'undefined' && htp.m && htp.m.v.g : true, null, { timeout: 60000 });
 await p.evaluate(() => { const m = htp.m; m.d.ara = 0; m.d.top.x = 420; m.d.top.y = m.oy[0].y; });

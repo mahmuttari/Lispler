@@ -4457,7 +4457,7 @@ body.is-tablet .mag-bilgi { font-size: 18px; max-width: 560px; }
 @keyframes magBilgiGel { from { transform: translateX(-50%) translateY(-24px) scale(0.7); } to { transform: translateX(-50%); } }
 @keyframes magBilgiSallan { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg) translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .mag-bilgi.show, .mag-bilgi.show .mag-bilgi-resim img { animation: none; } }
-/* ===== HTP1: Hayalet Topu (deneme, yalnız ?htp=1) ===== */
+/* ===== HTP1 + HTP2: Hayalet Topu ===== */
 #htp-ekran { z-index: 9000; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0; align-items: center; background: #160a2e; overflow: hidden; }
 .htp-saha { position: relative; width: min(100vw, calc(100vh * 12 / 7)); }
 #htp-cv { display: block; width: 100%; height: auto; aspect-ratio: 12 / 7; touch-action: none; }

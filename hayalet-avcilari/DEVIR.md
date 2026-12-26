@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 26 Aralık 2026 (yerel, MARFEN): HTP1 + HTP2 Hayalet Topu (web yayını 26 Ara; kullanıcı: "Hayalet Topu'nu sınamalar temizse oyundar.net'e yayınla"; Play yok)
+
+- Çevrimiçi odada her 4 bölümde bir, bölüm başında 90 sn'lik maç açılır (`HTP_AYAR`, hayalet-topu.js). En az 2 kişi; ikisi aynı takımda, boş koltuklar robot. Odadaki herkes `sv >= 7` olmalı (yayından önce açılmış sayfa ya da Play sürümü varsa maç açılmaz), gizli hayalet odasında açılmaz. `?htp=0` kapatır.
+- Kural ve sunucu değişmedi: maç, oyuncunun kendi kaydındaki `gh` metniyle (en çok 160 karakter, saniyede 10) yürür. Hakem kurucu; susarsa en küçük koltuk devralır.
+- Oda sunucusu canı kendisi de sayar: maçta istemci sunucuya "görünmez + hasarsız" bayrağını yollar (`AgSunucu.ekBayrak`, `game._htpMac`; gameLoop donukken `AgSunucu.yuru`). Bu olmadan sunucudaki hayaletler donuk oyuncuları öldürüyordu. Dönüşte 3 sn dokunulmazlık.
+- Sınama: `test/htp1`, `test/htp2-oda` (önce `node araclar/htp_ortak_deneme.mjs --acma`; `HTP_SUNUCU=yerel` için ayrıca `node sunucu/node-sunucu.mjs --port 8787`). `test/cevrimici` güncel davranışa uyduruldu (KPN1 kurucu çıkınca oda kapanır, AYR1 kopan sıralamada kalır, birincilik ödülü yazısı).
+- Eksik: maçın kendi sesleri yok (yarış sesleri kullanılıyor), odada ödül verilmiyor.
+
 ## 25 Aralık 2026 (yerel, MARFEN): HDZ3 harita düzeni, MGB1 mağara bilgi kartı (web yayını 25 Ara; kullanıcı: "Harita düzeltmelerini ve mağara böceklerini oyundar.net'e yayınla."; Play yok)
 
 - İstekler kullanıcıdan koordinatör aracılığıyla geldi: bütün bölümlerin haritaları gözden geçirilsin ve düzeltilsin; mağarada böcek ezilmesi kalksın, yerine korkunç olmadıklarını anlatan bilgi gelsin.

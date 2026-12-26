@@ -1,0 +1,278 @@
+{
+ "kinkin": [
+  {
+   "no": 9,
+   "yazi": "Bir tur daha var mı?",
+   "tr": "Bir tur daha var mı?",
+   "neden": "Küçümseme yerine yarış hevesini öne çıkarıyor."
+  },
+  {
+   "no": 10,
+   "yazi": "Daha yeni hızlandım!",
+   "tr": "Daha yeni hızlandım!",
+   "neden": "Hayaletin yavaşlığıyla alay etmiyor."
+  },
+  {
+   "no": 12,
+   "yazi": "Gölgemi bile geçtim!",
+   "tr": "Gölgemi bile geçtim!",
+   "neden": "Küçümseyici sözü eğlenceli bir hız iddiasına dönüştürüyor."
+  },
+  {
+   "no": 13,
+   "yazi": "Hız göstergesi yetişemiyor!",
+   "tr": "Hız göstergesi yetişemiyor!",
+   "neden": "Alay yerine bisiklet geçmişine yakışan bir şaka getiriyor."
+  },
+  {
+   "no": 20,
+   "yazi": "Piller dolu, pedala kuvvet!",
+   "tr": "Piller dolu, pedala kuvvet!",
+   "neden": "Hayaletleri yok etme çağrısını kaldırıyor, bisikletini hatırlatıyor."
+  }
+ ],
+ "veryi": [
+  {
+   "no": 7,
+   "yazi": "Niech lecą iskry!",
+   "tr": "Kıvılcımlar uçuşsun!",
+   "neden": "Diğer çekiç naralarından ayrılıyor, demirci dükkânını hatırlatıyor."
+  },
+  {
+   "no": 9,
+   "yazi": "Jedną ręką!",
+   "tr": "Tek elle!",
+   "neden": "Hayaleti küçümsemeden olağanüstü gücünü gösteriyor."
+  },
+  {
+   "no": 12,
+   "yazi": "Lekki jak piórko!",
+   "tr": "Tüy kadar hafif!",
+   "neden": "Tehdit yerine dev çekicin ağırlığıyla ilgili bir şaka getiriyor."
+  }
+ ],
+ "kornet": [
+  {
+   "no": 9,
+   "yazi": "Ti vedo anche al buio!",
+   "tr": "Karanlıkta bile seni görüyorum!",
+   "neden": "Küçümseme yerine keskin görüşünü öne çıkarıyor."
+  },
+  {
+   "no": 11,
+   "yazi": "Segui la mia luce!",
+   "tr": "Işığımı takip et!",
+   "neden": "İyilik için sihir yapan bir büyücüye daha uygun."
+  },
+  {
+   "no": 12,
+   "yazi": "Basta un soffio!",
+   "tr": "Bir üflemem yeter!",
+   "neden": "Onuncu sözle aynı kolaylık iddiasına sihirli bir dokunuş katıyor."
+  }
+ ],
+ "mark": [
+  {
+   "no": 5,
+   "yazi": "J'ai trouvé une piste !",
+   "tr": "Bir ipucu buldum!",
+   "neden": "Fransızcada daha doğal bir hazine avı ifadesi."
+  },
+  {
+   "no": 9,
+   "yazi": "J'entends des pièces tinter !",
+   "tr": "Para şıngırtısı duyuyorum!",
+   "neden": "Alay yerine paraları hemen fark etme becerisini gösteriyor."
+  },
+  {
+   "no": 13,
+   "yazi": "Même pas fatiguée !",
+   "tr": "Yorulmadım bile!",
+   "neden": "Dişil yazımı düzeltiyor. Okunuş aynı, mevcut ses korunabilir."
+  },
+  {
+   "no": 17,
+   "yazi": "Pas une pièce oubliée !",
+   "tr": "Tek para bile unutmadım!",
+   "neden": "Genel temizlik sözü yerine hazine avcısına özgü bir zafer narası."
+  },
+  {
+   "no": 18,
+   "yazi": "Carte en main, en route !",
+   "tr": "Harita elimde, yola çıkalım!",
+   "neden": "Eski sözün canlılığını koruyarak altı sözcüğü beşe indiriyor."
+  }
+ ],
+ "kent": [
+  {
+   "no": 9,
+   "yazi": "Ora aqui, ora ali!",
+   "tr": "Bir buradayım, bir orada!",
+   "neden": "Küçümseme yerine gölgeler arasındaki çevikliğini anlatıyor."
+  },
+  {
+   "no": 12,
+   "yazi": "Quem me viu passar?",
+   "tr": "Geçtiğimi kim gördü?",
+   "neden": "Hayalete sataşmadan gizlenme becerisiyle övünüyor."
+  },
+  {
+   "no": 13,
+   "yazi": "Nem fiz barulho!",
+   "tr": "Ses bile çıkarmadım!",
+   "neden": "Hayaletleri kıyaslamak yerine sessiz hareket edişini vurguluyor."
+  },
+  {
+   "no": 20,
+   "yazi": "Sei o caminho de volta!",
+   "tr": "Dönüş yolunu biliyorum!",
+   "neden": "Kaybolup geri dönmüş bir avcının geçmişini hikâyeye bağlıyor."
+  }
+ ],
+ "ponko": [
+  {
+   "no": 5,
+   "yazi": "Fuata kofia yangu!",
+   "tr": "Şapkamı takip et!",
+   "neden": "Sıradan bir seslenişi kocaman şapkasına özgü bir şakaya çeviriyor."
+  },
+  {
+   "no": 9,
+   "yazi": "Hata sijaanza kukimbia!",
+   "tr": "Daha koşmaya bile başlamadım!",
+   "neden": "Hayaleti küçümsemeden hızına güvenini gösteriyor."
+  },
+  {
+   "no": 11,
+   "yazi": "Nimekupata, rafiki!",
+   "tr": "Seni buldum, arkadaşım!",
+   "neden": "Alaycı yakalama sözünü dostça bir karşılaşmaya dönüştürüyor."
+  }
+ ],
+ "gul": [
+  {
+   "no": 9,
+   "yazi": "شايفة الهدف من بعيد!",
+   "tr": "Hedefi uzaktan görüyorum!",
+   "neden": "Küçümseme yerine okçunun dikkatini öne çıkarıyor."
+  },
+  {
+   "no": 13,
+   "yazi": "سهمي أسرع من الريح!",
+   "tr": "Okum rüzgârdan hızlı!",
+   "neden": "Hayalete hakaret etmeden okunun hızıyla övünüyor."
+  }
+ ],
+ "rani": [
+  {
+   "no": 9,
+   "yazi": "مين بده شوية طاقة؟",
+   "tr": "Kim biraz enerji ister?",
+   "neden": "Küçümseyici söz yerine arkadaşlarını gözeten şifacıyı konuşturuyor."
+  },
+  {
+   "no": 11,
+   "yazi": "صغيرة بس شاطرة!",
+   "tr": "Küçüğüm ama becerikliyim!",
+   "neden": "Arapçadaki iki eril sıfatı karaktere uygun biçimde düzeltiyor."
+  },
+  {
+   "no": 12,
+   "yazi": "نوري بيسبق الريح!",
+   "tr": "Işığım rüzgârı geçer!",
+   "neden": "Hayaletle alay etmeden ışığının hızını anlatıyor."
+  },
+  {
+   "no": 14,
+   "yazi": "ما بترك حدا لحاله!",
+   "tr": "Kimseyi yalnız bırakmam!",
+   "neden": "Meydan okumayı şifacının koruyucu yanına bağlıyor."
+  }
+ ],
+ "beti": [
+  {
+   "no": 9,
+   "yazi": "هنوز کلی شیرینی دارم!",
+   "tr": "Daha bir sürü şekerim var!",
+   "neden": "Küçümseme yerine bitmek bilmeyen şekerleriyle övünüyor."
+  },
+  {
+   "no": 13,
+   "yazi": "از آب هم می‌گذرم!",
+   "tr": "Sudan bile geçerim!",
+   "neden": "Hayalete sataşmadan suda yürüyebilmesini hatırlatıyor."
+  },
+  {
+   "no": 16,
+   "yazi": "پیروزی چه شیرین است!",
+   "tr": "Zafer ne kadar tatlı!",
+   "neden": "Belirsiz övgüyü şeker perisine yakışan bir zafer sevincine çeviriyor."
+  }
+ ],
+ "fanatik": [
+  {
+   "no": 7,
+   "yazi": "ကွန်ဖူးအစွမ်း ပြမယ်!",
+   "tr": "Kunfu gücümü göstereceğim!",
+   "neden": "Tekrarlanan kolaylık iddiası yerine uzmanlığını öne çıkarıyor."
+  },
+  {
+   "no": 9,
+   "yazi": "ခြေတစ်ဖက်နဲ့တောင် ရတယ်!",
+   "tr": "Tek ayakla bile yaparım!",
+   "neden": "Küçümseme yerine denge becerisiyle ilgili neşeli bir iddia getiriyor."
+  },
+  {
+   "no": 13,
+   "yazi": "မျက်တောင်မခတ်နဲ့!",
+   "tr": "Gözünü kırpma!",
+   "neden": "Alaycı soruyu heyecanlı bir gösteri çağrısına dönüştürüyor."
+  },
+  {
+   "no": 14,
+   "yazi": "နောက်တစ်ပတ် လှည့်မယ်!",
+   "tr": "Bir tur daha döneceğim!",
+   "neden": "Tekrarlanan kolaylık sözünü hareketli bir kunfu narasıyla değiştiriyor."
+  }
+ ],
+ "silsen": [
+  {
+   "no": 8,
+   "yazi": "Uulan ng bulaklak!",
+   "tr": "Çiçek yağacak!",
+   "neden": "İkinci söze çok benzeyen naraya bahar havası katıyor."
+  },
+  {
+   "no": 9,
+   "yazi": "May bulaklak din para sa'yo!",
+   "tr": "Sana da çiçek var!",
+   "neden": "Küçümseme yerine hayaleti de oyuna katan bir sürpriz sunuyor."
+  },
+  {
+   "no": 10,
+   "yazi": "Isang talulot lang ang kailangan!",
+   "tr": "Tek bir taç yaprağı yeter!",
+   "neden": "On ikinci sözle aynı kolaylık iddiasını çiçeklerle somutlaştırıyor."
+  },
+  {
+   "no": 16,
+   "yazi": "Namukadkad ang mga bulaklak!",
+   "tr": "Çiçekler açtı!",
+   "neden": "Önceki zafer narasından ayrılıyor, bahar bekçisinin sevincini gösteriyor."
+  }
+ ],
+ "sercin": [
+  {
+   "no": 10,
+   "yazi": "小鳥が教えてくれた！",
+   "tr": "Küçük kuş bana söyledi!",
+   "neden": "Kolaylık iddiası yerine kuşlarla konuşabilmesini hatırlatıyor."
+  },
+  {
+   "no": 11,
+   "yazi": "もう一周いけるよ！",
+   "tr": "Bir tur daha atabilirim!",
+   "neden": "Hayaletin yavaşlığıyla alay etmeden yarış hevesini gösteriyor."
+  }
+ ]
+}

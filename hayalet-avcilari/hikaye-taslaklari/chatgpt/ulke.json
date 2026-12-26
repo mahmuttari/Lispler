@@ -1,320 +1,11 @@
 {
- "katilis": {
-  "kinkin": [
-   {
-    "k": "katilan",
-    "m": "Vızz! Bir şey mi dedin? Fren sesinden duyamadım!"
-   },
-   {
-    "k": "gezgin",
-    "m": "Dünyayı dolaşacağım, dedim. Sen hep böyle hızlı mısın?"
-   },
-   {
-    "k": "katilan",
-    "m": "İlk hayaletimi bisikletle kovaladığım günden beri! Bir saniye... Dünya turu mu dedin?"
-   },
-   {
-    "k": "gezgin",
-    "m": "Evet! Önden koşup yolunu kaybetmiş hayaletleri bulmaya var mısın?"
-   },
-   {
-    "k": "katilan",
-    "m": "Varım! Bağcıklarım sıkı, enerji tabancam dolu. İlk durağa kadar yarışalım mı?"
-   },
-   {
-    "k": "gezgin",
-    "m": "Olur da önce şu freni biraz yağlayalım. Kulaklarım hâlâ çınlıyor!"
-   }
-  ],
-  "veryi": [
-   {
-    "k": "katilan",
-    "m": "Hele dur, şu çekici bir yere koyayım da rahat rahat konuşalım."
-   },
-   {
-    "k": "gezgin",
-    "m": "Of! Yer titredi. Bunu bütün gün tek elle mi taşıyorsun?"
-   },
-   {
-    "k": "katilan",
-    "m": "Eh, dedemin demirci dükkânında büyüdüm. Alıştım artık. Ver, çantanı da alayım."
-   },
-   {
-    "k": "gezgin",
-    "m": "Yalnız ben dünyayı dolaşmaya gidiyorum. O çantayı epey taşıman gerekecek!"
-   },
-   {
-    "k": "katilan",
-    "m": "Biraz yavaş yürürüm. Sana uyarsa yolun yarısında çanta bende, yarısında sende."
-   },
-   {
-    "k": "gezgin",
-    "m": "Anlaştık. Çekiç de yolun tamamında sende kalsın!"
-   }
-  ],
-  "kornet": [
-   {
-    "k": "katilan",
-    "m": "Şşş... Şu uzaktaki minik hayalete el sallar mısın?"
-   },
-   {
-    "k": "gezgin",
-    "m": "Hangi tarafa? Şu an tek görebildiğim kabarık mor tüyler."
-   },
-   {
-    "k": "katilan",
-    "m": "Ah, pardon. Şöyle yanıma geç. Şimdi kristal asamın ucundan bak."
-   },
-   {
-    "k": "gezgin",
-    "m": "Aa, o da iki eliyle birden el sallıyor! Kim bilir kaç tanesini görmeden geçtim."
-   },
-   {
-    "k": "katilan",
-    "m": "Dilersen ben de geleyim. Sihirle en uzaktakini bile bulurum. İlk selamı sen verirsin."
-   },
-   {
-    "k": "gezgin",
-    "m": "Seve seve! Bak, hâlâ sallıyor. Gidip biraz sohbet edelim mi?"
-   }
-  ],
-  "mark": [
-   {
-    "k": "katilan",
-    "m": "Dur dur dur! O haritanın köşesinde az önce bir şey parladı. Hazine mi arıyorsun?"
-   },
-   {
-    "k": "gezgin",
-    "m": "Haritada saklı hatıraları arıyorum. Ufacık bir parıltıyı nasıl gördün?"
-   },
-   {
-    "k": "katilan",
-    "m": "Hazine avcısıyım! Bir para yere düşerken daha sesini duymadan kaparım. Çantamı açsana."
-   },
-   {
-    "k": "gezgin",
-    "m": "Pusula, üç harita... Geri kalan her şey yeniyor galiba?"
-   },
-   {
-    "k": "katilan",
-    "m": "Yedek pusulayı saymazsak evet. Beni de yanına alırsan sandviçlerin yarısı senin!"
-   },
-   {
-    "k": "gezgin",
-    "m": "Gel tabii! Yalnız şu peynirlinin altından bir harita daha çıktı."
-   }
-  ],
-  "kent": [
-   {
-    "k": "katilan",
-    "m": "Şu hayaletin yanına biraz otursak olur mu?"
-   },
-   {
-    "k": "gezgin",
-    "m": "Olur. Az önce evini sordum. Başını eğip öylece kaldı."
-   },
-   {
-    "k": "katilan",
-    "m": "Ben de öyle yapmıştım. Hayaletlerin dünyasında kaybolduğumda."
-   },
-   {
-    "k": "gezgin",
-    "m": "Oradan geri dönmeyi başaran tek çocuk sen misin? Nasıl yardım edebiliriz ona?"
-   },
-   {
-    "k": "katilan",
-    "m": "Önce biraz yanında kalalım. Sonra ben de sizinle gelirim. Dönüş yolunu birlikte ararız."
-   },
-   {
-    "k": "gezgin",
-    "m": "Tamam. Bak, sana yer açtı bile."
-   }
-  ],
-  "ponko": [
-   {
-    "k": "katilan",
-    "m": "Selam yolcu! Şu koca şapkanın altına bir de sen sığarsın. Biraz gölge ister misin?"
-   },
-   {
-    "k": "gezgin",
-    "m": "Sağ ol! Aa, burada bir hayalet de varmış."
-   },
-   {
-    "k": "katilan",
-    "m": "Bizim kasabadan beri peşimde. Şerif oldum olalı ilk kez biri şapkamın altında uyukluyor."
-   },
-   {
-    "k": "gezgin",
-    "m": "Belki de evinin yolunu arıyordur. Dünyayı dolaşıp kaybolanlara yardım edeceğiz. Gelir misin?"
-   },
-   {
-    "k": "katilan",
-    "m": "Şerif yıldızımı bir parlatayım, hemen çıkalım! Haydi bakalım, ufaklık uyanmış mı?"
-   },
-   {
-    "k": "gezgin",
-    "m": "Yok, hâlâ horluyor. Şapkanı sıkı tut da rüzgâr keyfini bozmasın!"
-   }
-  ],
-  "gul": [
-   {
-    "k": "katilan",
-    "m": "Senden küçük bir ricam var. Tacımı bir an tutar mısın?"
-   },
-   {
-    "k": "gezgin",
-    "m": "Tabii. Şu yayını omzuna asana kadar mı?"
-   },
-   {
-    "k": "katilan",
-    "m": "Evet, yayın kirişi hep tacıma takılıyor. Sarayda tahtta otururken böyle bir derdim yoktu."
-   },
-   {
-    "k": "gezgin",
-    "m": "Peki, hiç özlüyor musun tahtını?"
-   },
-   {
-    "k": "katilan",
-    "m": "Bazen. Özellikle de oturacak yer bulamayınca! Söylesene, yolculuğa bir okçu daha katılabilir mi?"
-   },
-   {
-    "k": "gezgin",
-    "m": "Memnuniyetle! Al bakalım tacını. Şimdi de ben haritayı açayım, ilk hatırayı kim görecek?"
-   }
-  ],
-  "rani": [
-   {
-    "k": "katilan",
-    "m": "Biraz mola versek mi? Peşinden gelen minik hayaletin gözleri kapanıyor."
-   },
-   {
-    "k": "gezgin",
-    "m": "Yoruldu mu acaba? Oysa ayakları yere bile değmiyor."
-   },
-   {
-    "k": "katilan",
-    "m": "Sen de yüzerken yere basmıyorsun. Yorulmuyor musun?"
-   },
-   {
-    "k": "gezgin",
-    "m": "Hem de nasıl! İyi ki fark ettin. Bizimle gelip ona göz kulak olur musun?"
-   },
-   {
-    "k": "katilan",
-    "m": "Olurum! Şifalı kalbim ikinize de yeter. Sen de otur bakayım, biraz su iç."
-   },
-   {
-    "k": "gezgin",
-    "m": "Sağ ol. Yalnız biraz daha kısık sesle konuşalım. Omzumda uyuyakaldı."
-   }
-  ],
-  "beti": [
-   {
-    "k": "katilan",
-    "m": "Şıp şıp şıp... Ay, dur! Sana sarılmadan önce biraz süzüleyim."
-   },
-   {
-    "k": "gezgin",
-    "m": "Gölün içinden mi geldin? Bir de... Burnuma çilek kokusu mu geliyor?"
-   },
-   {
-    "k": "katilan",
-    "m": "Evet, ikisine de evet! Şeker fabrikasında bugün çilekli şeker yaptık. Berem bile çilek kokuyor!"
-   },
-   {
-    "k": "gezgin",
-    "m": "Şu lolipoplu bere mi? Peki, gölden geçerken şeker topların erimedi mi?"
-   },
-   {
-    "k": "katilan",
-    "m": "Onları başımın üstünde taşıdım! Ben de seninle geleyim mi? Hayaletleri tatlı tatlı uğurlarız."
-   },
-   {
-    "k": "gezgin",
-    "m": "Gel! Bir dahaki gölde şekerleri ben taşırım. Sen de rahat rahat yüzersin."
-   }
-  ],
-  "fanatik": [
-   {
-    "k": "katilan",
-    "m": "Bir, iki, üç... Nunçakuyu çevir, dur ve eğil!"
-   },
-   {
-    "k": "gezgin",
-    "m": "Seni alkışlayan şu hayaletler de mi ders alıyor?"
-   },
-   {
-    "k": "katilan",
-    "m": "Onlar seyirci. Dağdaki ustam siyah kuşağımı verdiğinde bile bu kadar alkış almamıştım!"
-   },
-   {
-    "k": "gezgin",
-    "m": "Bir kez daha yapsana. Bu sefer ben de deneyeyim."
-   },
-   {
-    "k": "katilan",
-    "m": "Önce denge. Tek ayak üstünde dur, derin bir nefes al... İstersen yol boyunca çalışırız."
-   },
-   {
-    "k": "gezgin",
-    "m": "Demek sen de geliyorsun! Peki, öbür ayağımı ne zaman yere koyabilirim?"
-   }
-  ],
-  "silsen": [
-   {
-    "k": "katilan",
-    "m": "Yüzüne ılık bir esinti geldi mi? Asamın ucundaki papatya yine baharı erkenden getirdi."
-   },
-   {
-    "k": "gezgin",
-    "m": "Geldi! Bir de taze çimen kokusu... O papatya ne zamandır orada?"
-   },
-   {
-    "k": "katilan",
-    "m": "O kadar uzun zaman oldu ki unuttum. Bir tek yaprağı bile solmadı."
-   },
-   {
-    "k": "gezgin",
-    "m": "Şu haritaya da bir koklatsak mı? Zavallının bütün renkleri solmuş."
-   },
-   {
-    "k": "katilan",
-    "m": "Deneyelim! Ben de sizinle gelirim. Çiçek toplarım hayaletlere değince nasıl ışıldıyorlar, görürsün."
-   },
-   {
-    "k": "gezgin",
-    "m": "Bak, haritanın üstüne bir arı kondu. Galiba papatyanı biraz daha yaklaştırman gerekecek!"
-   }
-  ],
-  "sercin": [
-   {
-    "k": "katilan",
-    "m": "Sonunda buldum seni! Rüzgâr büyük bir yolculuktan söz etti, serçeler de yolunu tarif etti."
-   },
-   {
-    "k": "gezgin",
-    "m": "Şu üçü mü? Az önce başımın üstünde dönüp duruyorlardı. Ne dediler?"
-   },
-   {
-    "k": "katilan",
-    "m": "Biri sağa git dedi, biri sola. En küçüğü de gagamla gösteririm deyip önüme düştü!"
-   },
-   {
-    "k": "gezgin",
-    "m": "İyi ki onu dinlemişsin! Sen de gökyüzünden bize yol gösterir misin?"
-   },
-   {
-    "k": "katilan",
-    "m": "Elbette! Ben rüzgârla yarışırken tüylerim de en iyi saklanan hayaleti bile bulur."
-   },
-   {
-    "k": "gezgin",
-    "m": "O zaman havalanalım! Dur, küçük serçe yine bir şey söylüyor. Bu kez nereye gidiyoruz?"
-   }
-  ]
- },
- "ulke": {
-  "TR": [
+ "TR": {
+  "hatira": {
+   "ad": "Bakır Kahve Cezvesi",
+   "simge": "☕",
+   "not": "El yapımı uzun saplı küçük bakır kap; kısık ateşte bol köpüklü kahve pişirmek için kullanılır."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Sabah güneşi peri bacalarının tepelerine vuruyor, bahçede rengârenk laleler sallanıyor."
@@ -331,8 +22,15 @@
     "k": "gezgin",
     "m": "Peki, evini bulamayan bunca hayalete tek başıma nasıl yol göstereceğim?"
    }
-  ],
-  "UA": [
+  ]
+ },
+ "UA": {
+  "hatira": {
+   "ad": "Ahşap Sopilka Flütü",
+   "simge": "🎶",
+   "not": "İnce ahşaptan oyulan, üzerindeki deliklere parmak basılarak neşeli halk ezgileri çalınan geleneksel flüt."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Ayçiçeği tarlasının öte ucunda saman çatılı beyaz evler sıralanıyor."
@@ -345,8 +43,15 @@
     "k": "gezgin",
     "m": "Sen de mi sıcacık bir ışık arıyorsun? Hani akşamları evinin penceresinden sızan..."
    }
-  ],
-  "PL": [
+  ]
+ },
+ "PL": {
+  "hatira": {
+   "ad": "Baltık Kehribar Taşı",
+   "simge": "💎",
+   "not": "Milyonlarca yıllık çam reçinesinin taşlaşmasıyla oluşan, güneş gibi parlayan sıcak sarı süs taşı."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Bir leylek, Wawel ejderinin heykeli üzerinden süzülüp çatıdaki yuvasına konuyor."
@@ -363,8 +68,15 @@
     "k": "arkadas",
     "m": "Öyleyse sen ejderhayı izle, ben de leyleğin peşine takılan şu küçük hayaleti!"
    }
-  ],
-  "DE": [
+  ]
+ },
+ "DE": {
+  "hatira": {
+   "ad": "Düğümlü Tuzlu Brezel",
+   "simge": "🍞",
+   "not": "Düğüm biçiminde kıvrılıp iri tuz serpilerek fırınlanan, dışı çıtır içi yumuşak geleneksel çörek."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Guguklu saat evinin tahta kuşu ötünce sesi ahşap çatkılı evlerin arasında yankılanıyor."
@@ -381,8 +93,15 @@
     "k": "gezgin",
     "m": "Yok, o benim karnımdı. Fırından gelen kokuyu almadın mı?"
    }
-  ],
-  "GB": [
+  ]
+ },
+ "GB": {
+  "hatira": {
+   "ad": "Çiçekli Çay Kutusu",
+   "simge": "🍵",
+   "not": "Beş çayı geleneğinde kokulu yaprakları taze tutmak için kullanılan, çiçek desenli küçük metal kutu."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Saat kulesinin çanı ağır ağır çalarken sisin içinde kırmızı telefon kulübeleri beliriyor."
@@ -399,8 +118,15 @@
     "k": "arkadas",
     "m": "Şey... Haritanın arkasına hiç baktık mı?"
    }
-  ],
-  "FR": [
+  ]
+ },
+ "FR": {
+  "hatira": {
+   "ad": "Tereyağlı Çıtır Kruvasan",
+   "simge": "🥐",
+   "not": "İncecik hamur katlarının tereyağıyla sarılıp hilal biçiminde fırınlanmasıyla yapılan mis kokulu çörek."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Haritanın bir ucunda Eyfel Kulesi bulutlara uzanıyor, öbür ucunda mor lavanta tarlaları var."
@@ -417,8 +143,15 @@
     "k": "gezgin",
     "m": "Ya evi orası ya da o da sıcak tereyağı kokusunu aldı!"
    }
-  ],
-  "IT": [
+  ]
+ },
+ "IT": {
+  "hatira": {
+   "ad": "Venedik Karnaval Maskesi",
+   "simge": "🎭",
+   "not": "Kâğıt hamurundan elde biçimlendirilip parlak boyalar ve yaldızla süslenen geleneksel yüz maskesi."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Roma'da Kolezyum'un kemerleri gün batımında kızarırken Venedik'te iskeleye bir gondol yanaşıyor."
@@ -435,8 +168,15 @@
     "k": "arkadas",
     "m": "Ben daha ağzımı açmadım ki! Gondolun ucuna bak, üçü birden söylüyor!"
    }
-  ],
-  "ES": [
+  ]
+ },
+ "ES": {
+  "hatira": {
+   "ad": "Boyalı El Yelpazesi",
+   "simge": "💃",
+   "not": "Sıcak günlerde serinlemek için açılıp kapanan, ince ahşap çıtalı ve el boyamalı geleneksel yelpaze."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "La Mancha'da yel değirmenleri dönüyor, Elhamra'nın Aslanlı Çeşmesi'nde sular şırıldıyor."
@@ -453,8 +193,15 @@
     "k": "gezgin",
     "m": "Aa, kanadın ucunda bir hayalet var! Her turda bir merhaba!"
    }
-  ],
-  "MA": [
+  ]
+ },
+ "MA": {
+  "hatira": {
+   "ad": "Deri Babuş Terliği",
+   "simge": "👞",
+   "not": "Yumuşak deriden elde dikilen, ucu hafif sivri ve çarşı yürüyüşlerinde çok rahat giyilen geleneksel terlik."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Şefşavan'ın masmavi sokaklarında çarşı fenerleri taş basamaklara benek benek ışık düşürüyor."
@@ -471,8 +218,15 @@
     "k": "arkadas",
     "m": "Tezgâhtaki beyaz kediyi gösterip “O bulut niye miyavlıyor?” diye sordu!"
    }
-  ],
-  "DZ": [
+  ]
+ },
+ "DZ": {
+  "hatira": {
+   "ad": "Kristal Kum Çiçeği",
+   "simge": "🌹",
+   "not": "Çöl kumları ile tuzlu suların yüzyıllar içinde taç yaprak biçiminde oluşturduğu doğal mineral kümesi."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Sahra'nın altın rengi kumulları boyunca esen rüzgâr, Tassili n'Ajjer'in kaya kemerlerinden geçiyor."
@@ -489,8 +243,15 @@
     "k": "gezgin",
     "m": "Olur. Ben de ayakkabılarıma dolan yarım çölü boşaltırım!"
    }
-  ],
-  "CI": [
+  ]
+ },
+ "CI": {
+  "hatira": {
+   "ad": "Boncuklu Kabak Çıngırağı",
+   "simge": "🎊",
+   "not": "Kurutulmuş su kabağının üstüne renkli boncuk ağı geçirilerek yapılan, sallandıkça ritim tutan çalgı."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Kakao ağaçlarının gövdelerinden iri meyveler sarkıyor, uzaktaki açıklıktan bir fil ailesi geçiyor."
@@ -507,8 +268,15 @@
     "k": "arkadas",
     "m": "Şu geriden gelen minik hayalet için mi? Gel bakalım, aramızda sana da yer var!"
    }
-  ],
-  "GH": [
+  ]
+ },
+ "GH": {
+  "hatira": {
+   "ad": "Oware Oyun Taşları",
+   "simge": "🎲",
+   "not": "Oyulmuş tahta çukurlarda iki kişiyle oynanan geleneksel zekâ oyununun pürüzsüz tohum taşları."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Kente tezgâhında mekik gidip geliyor, Kakum'da asma köprü ağaç tepelerinin arasında sallanıyor."
@@ -525,8 +293,15 @@
     "k": "gezgin",
     "m": "Aa, hayaletmiş! Köprü sallandıkça o da bizimle birlikte sallanıyor!"
    }
-  ],
-  "NG": [
+  ]
+ },
+ "NG": {
+  "hatira": {
+   "ad": "Çivit Boyalı Kumaş",
+   "simge": "🎀",
+   "not": "Doğal bitkisel boyayla bağlanıp renklendirilen, dalga ve yıldız desenli geleneksel pamuklu parça."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Ufukta Zuma Kayası yükselirken sokaklarda konuşan davulların sesi yankılanıyor."
@@ -543,8 +318,15 @@
     "k": "arkadas",
     "m": "Ayaklarım çoktan sohbete başladı bile! Duyuyor musun?"
    }
-  ],
-  "CD": [
+  ]
+ },
+ "CD": {
+  "hatira": {
+   "ad": "Likembe Parmak Piyanosu",
+   "simge": "🎹",
+   "not": "Küçük ahşap kutu üstüne dizilmiş metal şeritlerin başparmakla tınlatıldığı taşınabilir çalgı."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Ormanda yapraklar hışırdıyor, Kongo Nehri'nde ağaç gövdelerinden oyulmuş kayıklar süzülüyor."
@@ -561,8 +343,15 @@
     "k": "gezgin",
     "m": "Peki, o iki kulağın arasından bize el sallayan kim?"
    }
-  ],
-  "AO": [
+  ]
+ },
+ "AO": {
+  "hatira": {
+   "ad": "Düşünen Tahta Heykelcik",
+   "simge": "🗿",
+   "not": "Avuç içine sığan, başını ellerine yaslamış bilge figürlü geleneksel ahşap oyma heykelcik."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Kalandula Şelalesi köpük köpük çağlıyor, kurak topraklarda bin yıl yaşayabilen welwitschia yetişiyor."
@@ -579,8 +368,15 @@
     "k": "arkadas",
     "m": "Bir de diplerine bak. Hepsi iki yaprakmış! Uçları şerit şerit ayrılmış."
    }
-  ],
-  "ZA": [
+  ]
+ },
+ "ZA": {
+  "hatira": {
+   "ad": "Kırmızı Rooibos Çayı",
+   "simge": "🌿",
+   "not": "Yalnız güney dağlarında yetişen kırmızı çalı yapraklarından yapılan, kafeinsiz ve bal kokulu çay kesesi."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Masa Dağı'nın dümdüz tepesini bulutlar örtmüş, kumsalda Afrika penguenleri paytak paytak yürüyor."
@@ -597,8 +393,15 @@
     "k": "arkadas",
     "m": "Aaa, hepsi denize daldı! Anlaşılan balığı kendileri tutacaklar."
    }
-  ],
-  "MZ": [
+  ]
+ },
+ "MZ": {
+  "hatira": {
+   "ad": "Piri Piri Biberi",
+   "simge": "🌶️",
+   "not": "Küçücük boyuna rağmen yemeklere güçlü bir tat ve neşe katan, güneşte kurutulmuş kırmızı biber."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Denizden esen rüzgâr dau teknelerinin üçgen yelkenlerini şişiriyor, kıyıda kaju dalları sallanıyor."
@@ -615,8 +418,15 @@
     "k": "gezgin",
     "m": "Evet! Baksana, ağaçta öyle yetişiyormuş. Ben hep meyvenin içinde sanırdım!"
    }
-  ],
-  "MG": [
+  ]
+ },
+ "MG": {
+  "hatira": {
+   "ad": "Siyah Vanilya Çubuğu",
+   "simge": "🌱",
+   "not": "Orkide çiçeğinin olgunlaşıp güneşte kurutulmuş, tatlılara eşsiz koku veren koyu renkli meyve çubuğu."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Baobab Caddesi'nde kalın gövdeler göğe uzanıyor, dalların arasında çizgili kuyruklar sallanıyor."
@@ -633,8 +443,15 @@
     "k": "arkadas",
     "m": "Hah, şimdi ağaçlar düzeldi. Ama sen baş aşağı duruyorsun!"
    }
-  ],
-  "TZ": [
+  ]
+ },
+ "TZ": {
+  "hatira": {
+   "ad": "Tingatinga Küçük Tablo",
+   "simge": "🎨",
+   "not": "Parlak boyalar ve benekli fırça darbeleriyle neşeli doğa sahneleri çizen geleneksel küçük tablo."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Kilimanjaro'nun karlı tepesi güneşte parlıyor, Zanzibar'ın ahşap kapılarını ince oymalar süslüyor."
@@ -651,8 +468,15 @@
     "k": "gezgin",
     "m": "Çektiğin fotoğrafa bak! Dağın tamamı avucuma sığmış!"
    }
-  ],
-  "UG": [
+  ]
+ },
+ "UG": {
+  "hatira": {
+   "ad": "Mutuba Kabuk Kumaşı",
+   "simge": "🍂",
+   "not": "İncir ağacının kabuğu tahta tokmakla dövülüp yumuşatılarak yapılan, tarçın renkli geleneksel örtü."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Sisli ormanda dağ gorilleri dinleniyor, Murchison Şelalesi'nde sular dar bir geçitten gürleyerek akıyor."
@@ -669,8 +493,15 @@
     "k": "arkadas",
     "m": "Demin o gurultu senden mi geldi? Ben hâlâ şelaleyi duyuyorum sanıyordum!"
    }
-  ],
-  "KE": [
+  ]
+ },
+ "KE": {
+  "hatira": {
+   "ad": "Oyma Sabuntaşı Figürü",
+   "simge": "💠",
+   "not": "Yumuşak doğal taşın elde yontulup pürüzsüzce parlatılmasıyla yapılan, avuç içi boyunda taş süs."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Zürafalar akasyaların en üst dallarına uzanıyor, göl kıyısı binlerce flamingodan pespembe görünüyor."
@@ -687,8 +518,15 @@
     "k": "arkadas",
     "m": "Hangisi? Hepsi öyle... Ha, suyun bir karış üstünde duran mı?"
    }
-  ],
-  "ET": [
+  ]
+ },
+ "ET": {
+  "hatira": {
+   "ad": "Kavrulmuş Kahve Çekirdeği",
+   "simge": "🌰",
+   "not": "Yüksek yaylalardaki ağaçlardan toplanıp mis kokusu çıkana dek tavada kavrulan aromatik kahve taneleri."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Aksum'un eski dikili taşları göğe yükseliyor, yaylada yeleli gelada maymunları avuç avuç ot topluyor."
@@ -705,8 +543,15 @@
     "k": "gezgin",
     "m": "Evet, aynı koku! Dur, haritayı katlayınca daha da güçleniyor."
    }
-  ],
-  "SD": [
+  ]
+ },
+ "SD": {
+  "hatira": {
+   "ad": "Kurutulmuş Karkade Çiçeği",
+   "simge": "🌺",
+   "not": "Sıcak ya da soğuk demlendiğinde yakut rengi alan, ekşimsi ve ferahlatıcı kurutulmuş çiçek yaprakları."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Meroe piramitlerinin gölgeleri kızıl kumlara düşüyor, deve pazarından çan sesleri geliyor."
@@ -723,8 +568,15 @@
     "k": "arkadas",
     "m": "O zaman üç bardak olsun. İzlerin sahibi orada tek başına oturuyor."
    }
-  ],
-  "EG": [
+  ]
+ },
+ "EG": {
+  "hatira": {
+   "ad": "Papirüs Çizim Rulosu",
+   "simge": "📜",
+   "not": "Nehir kıyısındaki sazların şeritler hâlinde preslenip kurutulmasıyla yapılan, el boyamalı eski tip kâğıt."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Gize piramitlerinin önünde Sfenks ufka bakıyor, Nil'de beyaz yelkenli felukalar süzülüyor."
@@ -741,8 +593,15 @@
     "k": "arkadas",
     "m": "Rüzgâr! Çabuk, sen de haritanın öbür ucunu tut!"
    }
-  ],
-  "YE": [
+  ]
+ },
+ "YE": {
+  "hatira": {
+   "ad": "Altın Sidr Balı",
+   "simge": "🍯",
+   "not": "Dağ vadilerindeki hünnap ağaçlarının çiçeklerinden toplanan, yoğun kıvamlı ve mis kokulu altın bal."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Sokotra'da ejder kanı ağaçları şemsiye gibi açılıyor, Sana'nın kule evlerini beyaz desenler süslüyor."
@@ -759,8 +618,15 @@
     "k": "gezgin",
     "m": "Şimdi anladım şu küçük hayaletin pencere önünde kaşıkla ne beklediğini."
    }
-  ],
-  "SA": [
+  ]
+ },
+ "SA": {
+  "hatira": {
+   "ad": "Sadu Dokuma Şeridi",
+   "simge": "🐪",
+   "not": "Çöl yaşamının geometrik desenlerini taşıyan, koyun yününden el tezgâhında dokunmuş renkli şerit."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Hurma bahçelerinin serin gölgesinden çıkınca karşımıza El-Ula'nın dev Fil Kayası çıkıyor."
@@ -777,8 +643,15 @@
     "k": "arkadas",
     "m": "Aaa, o kulağıymış gibi duran küçük bir hayalet! Şimdi de hortumuna kayıyor!"
    }
-  ],
-  "PS": [
+  ]
+ },
+ "PS": {
+  "hatira": {
+   "ad": "Nablus Doğal Sabunu",
+   "simge": "🛁",
+   "not": "Saf bitkisel yağın büyük kazanlarda pişirilip kalıplara dökülerek kurutulmasıyla yapılan beyaz sabun."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Asırlık zeytin ağaçlarının yaprakları gümüş gibi parlıyor, Hayat Ağacı mozaiği güneşte ışıldıyor."
@@ -795,8 +668,15 @@
     "k": "gezgin",
     "m": "Aa, ben koca ağacın tek bir yaprağına bakıyormuşum!"
    }
-  ],
-  "IQ": [
+  ]
+ },
+ "IQ": {
+  "hatira": {
+   "ad": "Çivi Yazılı Tablet",
+   "simge": "📝",
+   "not": "Islak nehir kiline ince bir kamış ucuyla basılarak hazırlanan, avuç içi büyüklüğünde kil yazı levhası."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Su kıyısında kamıştan mudhif evleri yükseliyor, ahşap şenaşil balkonlar sokaklara gölge düşürüyor."
@@ -813,8 +693,15 @@
     "k": "arkadas",
     "m": "Bizim yolculuğu da öyle yazsak kaç sepet kil gerekir dersin?"
    }
-  ],
-  "IR": [
+  ]
+ },
+ "IR": {
+  "hatira": {
+   "ad": "Altın Safran Şişesi",
+   "simge": "🌸",
+   "not": "Mor çiçeklerin incecik kırmızı liflerinin elle toplanıp kurutulduğu, yemeklere altın rengi veren baharat."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Siose Pol Köprüsü'nün kemerleri suya yansıyor, Yezd'in rüzgâr kuleleri evlere serinlik taşıyor."
@@ -831,8 +718,15 @@
     "k": "gezgin",
     "m": "Birazını da haritanın altına göndermişler. Çabuk, öbür ucunu tut!"
    }
-  ],
-  "UZ": [
+  ]
+ },
+ "UZ": {
+  "hatira": {
+   "ad": "Turkuaz Seramik Kâse",
+   "simge": "🔵",
+   "not": "Çarkta şekillendirildikten sonra doğal bitki külü sırlamasıyla parlak maviye boyanan geleneksel çay kâsesi."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "İpek Yolu'nda kervan çanları tınlıyor, kavun pazarından bal gibi tatlı bir koku yayılıyor."
@@ -849,8 +743,15 @@
     "k": "arkadas",
     "m": "O da olur. Ben karnımı dinliyordum. Yaklaştıkça daha çok gurulduyor!"
    }
-  ],
-  "AF": [
+  ]
+ },
+ "AF": {
+  "hatira": {
+   "ad": "Lacivert Lapis Taşı",
+   "simge": "🔷",
+   "not": "İçinde altın benekler parlayan, derin gökyüzü mavisiyle binlerce yıldır süslemede kullanılan doğal taş."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Tepede rengârenk uçurtmalar süzülüyor, aşağıdaki bahçelerde kırmızı narlar dalları eğiyor."
@@ -867,8 +768,15 @@
     "k": "gezgin",
     "m": "Bir hayaletmiş! Hadi tepeye çıkalım, belki oradan bizi de görür."
    }
-  ],
-  "PK": [
+  ]
+ },
+ "PK": {
+  "hatira": {
+   "ad": "Pembe Kaya Tuzu",
+   "simge": "💖",
+   "not": "Eski deniz yataklarından çıkarılan, mineraller sayesinde uçuk pembe renk alan doğal kristal tuz parçası."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Çiçek resimleriyle süslü kamyonlar zillerini şıngırdatarak geçiyor, Hunza Vadisi kayısı kokuyor."
@@ -885,8 +793,15 @@
     "k": "arkadas",
     "m": "Kayısıyı almak için senin çantana uzanan bir el!"
    }
-  ],
-  "IN": [
+  ]
+ },
+ "IN": {
+  "hatira": {
+   "ad": "Bilek Dans Zilleri",
+   "simge": "🔔",
+   "not": "Klasik danslarda her adımda neşeli ritim tutan, kalın ipe dizilmiş küçücük pirinç çanlar."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Hawa Mahal'in pembe cephesindeki minik pencerelerden esen rüzgâr, lotus göletinde dalgacıklar yaratıyor."
@@ -903,8 +818,15 @@
     "k": "gezgin",
     "m": "Suyun üstündeki yansımasıymış! Bir dalga geldi, bütün renkler birbirine karıştı."
    }
-  ],
-  "BD": [
+  ]
+ },
+ "BD": {
+  "hatira": {
+   "ad": "Altın Jüt Sepeti",
+   "simge": "👜",
+   "not": "Nehir ovalarında yetişen parlak bitki liflerinin elde örülmesiyle yapılan, hafif ve dayanıklı küçük sepet."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Sokaklarda el boyaması rikşaların zilleri çalıyor, Sundarbans'ta bir Bengal kaplanı sessizce suya giriyor."
@@ -921,8 +843,15 @@
     "k": "arkadas",
     "m": "Tıpatıp! Yalnız bunun geldiğini zilinden anlıyorsun."
    }
-  ],
-  "MM": [
+  ]
+ },
+ "MM": {
+  "hatira": {
+   "ad": "Lake Bambu Kâsesi",
+   "simge": "🍚",
+   "not": "İncecik örülmüş bambunun ağaç özüyle kat kat cilalanıp ince desenlerle kazındığı tüy gibi hafif kâse."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Inle Gölü'nde balıkçılar bir bacaklarıyla kürek çekiyor, kıyıda renkli Pathein şemsiyeleri kuruyor."
@@ -939,8 +868,15 @@
     "k": "arkadas",
     "m": "İyi ki söyledin. Daha ayağımı kaldırırken sana tutundum!"
    }
-  ],
-  "TH": [
+  ]
+ },
+ "TH": {
+  "hatira": {
+   "ad": "Örgü Rattan Topu",
+   "simge": "⚽",
+   "not": "İnce palmiye şeritlerinden delikli örülen, ayakla havada sektirilerek oynanan geleneksel oyun topu."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Yüzen pazarda meyve yüklü kayıklar yan yana süzülüyor, kıyıdaki yolda renkli tuk-tuklar vızır vızır geçiyor."
@@ -957,8 +893,15 @@
     "k": "gezgin",
     "m": "İlk kez bir meyve almak için tezgâhın peşinden koşacağım!"
    }
-  ],
-  "MY": [
+  ]
+ },
+ "MY": {
+  "hatira": {
+   "ad": "Ahşap Gasing Topacı",
+   "simge": "🌀",
+   "not": "Sert ağaçtan yontulan ve ip sarılıp fırlatıldığında dakikalarca dengede dönen geleneksel oyun topacı."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Petronas İkiz Kuleleri'nin camlarında bulutlar geziniyor, yağmur ormanında dev bir Rafflesia açmış."
@@ -975,8 +918,15 @@
     "k": "arkadas",
     "m": "Rüzgâr birazdan senin tarafına döner. Bence olduğun yerden de bir adım geri çekil!"
    }
-  ],
-  "ID": [
+  ]
+ },
+ "ID": {
+  "hatira": {
+   "ad": "Bambu Angklung Çalgısı",
+   "simge": "🎋",
+   "not": "Farklı boydaki bambu boruların el hareketiyle sallanarak berrak bir nota çıkardığı geleneksel çalgı."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Pirinç terasları yamaçtan basamak basamak iniyor, Komodo ejderleri güneşin altında ağır ağır ilerliyor."
@@ -993,8 +943,15 @@
     "k": "gezgin",
     "m": "Bir de aşağı bak. Pirinç tarlalarının suyunda her basamakta bir tane daha var!"
    }
-  ],
-  "PH": [
+  ]
+ },
+ "PH": {
+  "hatira": {
+   "ad": "Sedef Rüzgâr Çanı",
+   "simge": "🐚",
+   "not": "İncecik doğal istiridye kabuklarının iplere dizilerek rüzgâr estikçe hafifçe tınladığı geleneksel süs."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Çikolata Tepeleri sıra sıra uzanıyor, rengârenk jeepneyler korna çalarak geçiyor."
@@ -1011,8 +968,15 @@
     "k": "arkadas",
     "m": "Buradan bakınca sanki tepenin ucunu ısırıyor. Gel, tam durduğum yerden bak!"
    }
-  ],
-  "VN": [
+  ]
+ },
+ "VN": {
+  "hatira": {
+   "ad": "Metal Phin Süzgeci",
+   "simge": "🥛",
+   "not": "Bardağın üstüne oturtulup ince öğütülmüş kahveyi damla damla süzen, avuç içi boyunda demleme aracı."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Ha Long Körfezi'nin yeşil adacıklarını sis sararken Hoi An'da ipek fenerler yanıyor."
@@ -1029,8 +993,15 @@
     "k": "gezgin",
     "m": "Bak, bizi yanına çağırıyor! Galiba en sevdiğini buldu."
    }
-  ],
-  "CN": [
+  ]
+ },
+ "CN": {
+  "hatira": {
+   "ad": "Ahşap Boncuklu Abaküs",
+   "simge": "🔢",
+   "not": "Çerçeve içindeki çubuklara dizili tahta boncukları kaydırarak hızlıca hesap yapmaya yarayan geleneksel araç."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Pandalar bambu filizlerini kıtır kıtır kemirirken meydanda ejder dansı başlıyor."
@@ -1047,8 +1018,15 @@
     "k": "arkadas",
     "m": "Hem de nasıl! Şimdi de ayaklarımı yerinde tutamıyorum!"
    }
-  ],
-  "KR": [
+  ]
+ },
+ "KR": {
+  "hatira": {
+   "ad": "Katlı Kâğıt Ttakji",
+   "simge": "🎴",
+   "not": "İki kare kâğıdın katlanıp iç içe geçirilmesiyle yapılan, yere vurup ters çevirmeye dayalı oyun kartı."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Kıvrık çatılı hanok evlerinin avlularında sıra sıra toprak kimçi küpleri var."
@@ -1065,8 +1043,15 @@
     "k": "gezgin",
     "m": "Demek saklambaç oynuyoruz! Gözlerimi kapatıyorum. Bir, iki, üç..."
    }
-  ],
-  "JP": [
+  ]
+ },
+ "JP": {
+  "hatira": {
+   "ad": "Origami Kâğıt Turnası",
+   "simge": "🐦",
+   "not": "Hiç makas ve yapıştırıcı kullanmadan tek bir kare kâğıdın katlanmasıyla yapılan, umut simgesi küçük kuş."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Uzakta Fuji Dağı'nın karlı tepesi görünüyor, kiraz ağaçlarından pembe çiçekler dökülüyor."
@@ -1083,8 +1068,15 @@
     "k": "arkadas",
     "m": "Boş ver, sen de gel! İkimize de yetecek kadar yağıyor."
    }
-  ],
-  "RU": [
+  ]
+ },
+ "RU": {
+  "hatira": {
+   "ad": "Hohloma Ahşap Kaşığı",
+   "simge": "🥄",
+   "not": "Siyah zemin üstüne altın ve kırmızı meyve desenleri işlenip fırınlanarak parlatılan geleneksel tahta kaşık."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Ahşap izbanın ince oymalı penceresi önünde boy boy matruşka bebekleri gülümsüyor."
@@ -1101,8 +1093,15 @@
     "k": "gezgin",
     "m": "O zaman haritayı biraz daha yakına tutarız. O da görsün!"
    }
-  ],
-  "CA": [
+  ]
+ },
+ "CA": {
+  "hatira": {
+   "ad": "Taş İnukşuk Figürü",
+   "simge": "⛰️",
+   "not": "Kuzey ovalarında yolculara yön göstermek için üst üste dengelenen taşlardan esinlenen küçük figür."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Okyanusun öte yanında, Kanada'nın kızıl akçaağaçları arasında kunduzlar baraj kuruyor."
@@ -1119,8 +1118,15 @@
     "k": "arkadas",
     "m": "İyi ki yetişti! Az daha ben de dereye giriyordum."
    }
-  ],
-  "US": [
+  ]
+ },
+ "US": {
+  "hatira": {
+   "ad": "Cep Boyu Mızıka",
+   "simge": "🎵",
+   "not": "Nefes alıp vererek çalınan, cepte taşınacak kadar küçük ve neşeli ezgiler çıkaran metal çalgı."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Özgürlük Heykeli'nin meşalesi güneşte parlıyor, batıda Büyük Kanyon'un kızıl kayaları uzanıyor."
@@ -1137,8 +1143,15 @@
     "k": "gezgin",
     "m": "Bu koca kanyonda sesimizin yankısı yarın sabah anca döner!"
    }
-  ],
-  "MX": [
+  ]
+ },
+ "MX": {
+  "hatira": {
+   "ad": "Renkli Alebrije Figürü",
+   "simge": "🦎",
+   "not": "Hafif ağaçtan oyulup parlak nokta ve çizgilerle süslenen, hayal gücü ürünü sevimli halk sanatı figürü."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Pazarın üstünde renkli papel picado süsleri uçuşuyor, gölette ajoloteler yüzüyor."
@@ -1155,8 +1168,15 @@
     "k": "arkadas",
     "m": "Aa, bütün ekip aynı onun gibi gülümsüyor!"
    }
-  ],
-  "CO": [
+  ]
+ },
+ "CO": {
+  "hatira": {
+   "ad": "Wayuu Örgü Kesesi",
+   "simge": "👝",
+   "not": "Parlak iplerle tığ işi dokunan, doğadan esinlenen geometrik desenli küçük el kesesi."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Kokora Vadisi'nde mum palmiyeleri sise uzanıyor, Cartagena'nın balkonlarından çiçekler sarkıyor."
@@ -1173,8 +1193,15 @@
     "k": "gezgin",
     "m": "Peki, haritayı geri katlıyorum. Şu ikisi bir de düet yapsın bakalım!"
    }
-  ],
-  "PE": [
+  ]
+ },
+ "PE": {
+  "hatira": {
+   "ad": "And Kamış Flütü",
+   "simge": "🎼",
+   "not": "Yan yana bağlanmış farklı boydaki kamış borulara üflenerek dağ rüzgârı gibi ses çıkaran çalgı."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Machu Picchu'nun taş terasları arasından bulutlar geçiyor, patikanın kıyısında lamalar otluyor."
@@ -1191,8 +1218,15 @@
     "k": "arkadas",
     "m": "Acele etme. O daha ilk lokmasını çiğniyor!"
    }
-  ],
-  "BR": [
+  ]
+ },
+ "BR": {
+  "hatira": {
+   "ad": "Pandeiro El Tefi",
+   "simge": "🥁",
+   "not": "Kenarındaki metal zillerle ritme neşe katan, tek elle çalınan geleneksel samba çalgısı."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Amazon'da tukanlar ve ara papağanları ötüşüyor, kıyıda Şeker Somunu Dağı yükseliyor."
@@ -1209,8 +1243,15 @@
     "k": "arkadas",
     "m": "Parmağını biraz çeker misin? Aa, son durağımız!"
    }
-  ],
-  "AR": [
+  ]
+ },
+ "AR": {
+  "hatira": {
+   "ad": "Oyma Mate Kabağı",
+   "simge": "🏺",
+   "not": "Kurutulmuş küçük su kabağından yapılan, metal kamışıyla dostlar arasında paylaşılan bitki çayı kabı."
+  },
+  "sahne": [
    {
     "k": "anlatici",
     "m": "Caminito'nun rengârenk evleri güneşle aydınlanıyor, güneyde Perito Moreno Buzulu masmavi parlıyor."
@@ -1228,107 +1269,5 @@
     "m": "Yalnızdım. Şimdi on ikiyiz! Haydi, Dostluk Feneri'ni birlikte yakalım!"
    }
   ]
- },
- "bolum": [
-  [
-   "İstanbul'da eski bir sandıkta bulduğumuz silik Dostluk Haritası'nın bir köşesi renkleniverdi.",
-   "Kâğıdın üstünde titrek harflerle bir soru belirdi: “Beni duyan var mı?”",
-   "“Duyuyoruz!” diye seslenince yanımızdaki küçük hayaletin yüzü aydınlandı.",
-   "Meğer hayaletler hiç de kötü değilmiş, sadece evlerinin yolunu kaybetmiş yalnız ruhlarmış.",
-   "Peki, eskiden evlerinin yolunu nasıl buluyorlardı?"
-  ],
-  [
-   "Haritadaki boyalı yelpaze açıldı, kıvrımlarından yıldızlı bir gökyüzü çıktı.",
-   "Küçük hayalet, göğü bir uçtan öbürüne saran incecik ışığı görünce “İşte bizim yolumuz!” dedi.",
-   "Eskiden her gece o ışığın peşine takılıp evlerine dönerlermiş.",
-   "“Şimdiyse rüzgâr nereye eserse oraya gidiyoruz, bazen de dönüp dolaşıp aynı ağaca geliyoruz!”",
-   "Tam o sırada ışığın bir ucunda uzun, ince bir gölge belirdi."
-  ],
-  [
-   "Likembenin son notası çınlarken gölge, haritanın ta güneyinde bir kuleye dönüştü.",
-   "“Şu minicik kule mi bütün göğü aydınlatıyordu?”",
-   "“Buradan bakınca sen de miniciksin!” dedi küçük hayalet, iyice yükseğe süzülüp.",
-   "Dünyanın ucundaki bu kulenin adı Dostluk Feneri'ymiş, ışığı da yıllardır sönükmüş.",
-   "Acaba nasıl bir fırtına söndürmüştü o koca feneri?"
-  ],
-  [
-   "Haritada öyle bir fırtına koptu ki dalgalar neredeyse kulenin tepesine ulaştı.",
-   "Oysa fener hâlâ pırıl pırıldı!",
-   "Derken insanlar birbirlerine selam vermeyi, yiyeceklerini paylaşmayı, oturup dert dinlemeyi unutmuş.",
-   "Unutulan her küçük iyilikle fenerin alevi biraz daha küçülmüş, sonunda da sönmüş.",
-   "Küçük hayalet usulca sordu: “Yeniden yakmak için bir kibrit yeter mi dersiniz?”"
-  ],
-  [
-   "Papirüs rulosu açılınca üstünde fenerin kocaman cam küresini gördük.",
-   "Yanında bir kibrit resmi vardı, üstü de güzelce çizilmişti.",
-   "“Peki ya biraz sihir?” dedik, bu kez de üstü çizili bir sihirli değnek belirdi.",
-   "Cam küreyi ancak dünyanın dört bir yanında biriktirdiğimiz neşeli anıların sıcaklığı yakabilirmiş.",
-   "Tam o sırada birimiz sırt çantasını çıkarıp şaşkın şaşkın içine baktı."
-  ],
-  [
-   "“Çanta sıcacık! İçine kim sıcak ekmek koydu?”",
-   "“Kimse! Çantayı topladığımız hatıralar ısıtıyor. Bak, Nablus sabunu bile soba gibi!”",
-   "Her hatırada bir ezginin, bir oyunun, bir dokumanın ya da bir lokma tatlının kıvılcımı saklıymış.",
-   "O anıları hatırlayıp gülümsedikçe haritada kıtaları birbirine bağlayan altın çizgiler parladı.",
-   "Çizgiler tam ortada buluştu, aralarında el yazısıyla yazılmış küçük bir not belirdi."
-  ],
-  [
-   "“Kimse tek başına bütün dünyayı dolaşamaz,” diye okuduk hep bir ağızdan.",
-   "Altına minicik harflerle bir satır daha eklenmişti: “Hele bu feneri tek başına hiç yakamaz!”",
-   "Birimiz parmağını haritadaki kuleye koyunca tepesinde bir yıldız yandı.",
-   "Sırayla hepimiz denedik, her seferinde ilk yıldızın yanına bir yenisi eklendi.",
-   "Son yıldızdan uzanan mavi çizgi karayı geçip okyanusa dalınca hepimiz haritaya eğildik."
-  ],
-  [
-   "Mavi çizgi okyanusları aşarken kulağımıza rüzgârın uğultusu arasında tanıdık bir ezgi geldi.",
-   "“Bu, geçen gün likembeyle çaldığımız parça değil mi?”",
-   "Arkamıza bir döndük, hayaletler peşimize takılmış, hep bir ağızdan o ezgiyi mırıldanıyorlar!",
-   "Artık rüzgâr estikçe sağa sola savrulmuyor, yanımızda ışıl ışıl süzülüyorlardı.",
-   "Küçük hayalet birden şarkıyı kesip haritayı gösterdi: “Şu kıyı neden hâlâ karanlık?”"
-  ],
-  [
-   "Haritanın neredeyse tamamı ışıl ışıldı, yalnızca en güneydeki buzlu kıyı karanlıkta kalmıştı.",
-   "Kâğıt turna kanatlarını açınca altından fenerin cam küresini gösteren bir çizim çıktı.",
-   "Kürenin çevresinde el izleri vardı, sayınca gördük ki hepimize birer tane düşüyordu.",
-   "Hepimiz aynı anda cama dokununca hatıralardaki kıvılcımlar birleşip tek bir alev olacakmış.",
-   "İyi de o upuzun kıyının neresinde bulacaktık feneri?"
-  ],
-  [
-   "Mızıkanın son notasıyla birlikte Dostluk Haritası'nın son parçası da canlandı!",
-   "Arjantin'in en güneyinde, dalgaların köpük köpük dağıldığı kayalıkların üstünde bir deniz feneri belirdi.",
-   "Küçük hayalet sevinçle bir takla attı: “Bu kez yolu ben göstereceğim!”",
-   "Çantamızda dünyanın dört bir yanından topladığımız hatıralar, dilimizde hayaletlerin şarkısı vardı.",
-   "Dostluk Feneri'ni hep birlikte yakmak için dünyanın ucuna doğru yola koyulduk."
-  ]
- ],
- "final": [
-  {
-   "k": "anlatici",
-   "m": "Arjantin'in buz gibi güney rüzgârı uğuldarken on iki dost, deniz fenerinin son basamağını da çıkıyor."
-  },
-  {
-   "k": "gezgin",
-   "m": "Hatıraları kürenin çevresine dizdik mi? Güzel, şimdi herkes bir elini cama koysun. Bir, iki..."
-  },
-  {
-   "k": "arkadas",
-   "m": "Dur, bana da biraz yer açın! Hah, şimdi oldu. Üç!"
-  },
-  {
-   "k": "anlatici",
-   "m": "Kıvılcımlar birleşiyor, Dostluk Feneri'nden göğe uzanan altın ışıkta hayaletler evlerine süzülüyor."
-  },
-  {
-   "k": "arkadas",
-   "m": "İyi ki beraber geldik! Tek başına hem yolu şaşırırdın hem de atıştırmalıkları kiminle paylaşırdın?"
-  },
-  {
-   "k": "gezgin",
-   "m": "Düşünsene, o sandığı açtığımda bir harita buldum diye sevinmiştim. Meğer on bir dost bulacakmışım!"
-  },
-  {
-   "k": "anlatici",
-   "m": "Kahkahalar dinerken uzaklardan tanıdık bir ses geliyor: “Beni duyuyor musunuz? Eve geldim!”"
-  }
- ]
+ }
 }

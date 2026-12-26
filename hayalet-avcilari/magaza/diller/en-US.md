@@ -44,8 +44,9 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🎬 Out of lives on the World Tour? Watch an ad and carry on where you left off (3 times per game).
-🐊 Crocodiles now lurk in the water: linger on the shore and they may bite!
-🌉 Swaying rope bridges over the lakes: cross quickly, linger in the middle and you'll fall in!
-🐾 Pets are here: take a cat, dog or bird along and fight ghosts together!
-🌿 Hide in bushes where ghosts can't see you; ghosts no longer spawn right next to you.
+🏁 Kart race: race robot rivals on 3 tracks and win cups.
+🏡 Build your own village with roads, sheep, goats and cows.
+👾 Raise your own monster and take photos of ghosts.
+👻 Secret ghost mode, plus caves to explore with friends.
+🧩 New puzzles and a main menu that looks like a town.
+🔥 Daily streak, card album and daily quests.

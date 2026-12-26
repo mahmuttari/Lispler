@@ -1,0 +1,718 @@
+{
+  "surum": 1,
+  "anahtar": "tur-MZ",
+  "tasi": [
+    {
+      "tur": "yuva",
+      "kimlik": 0,
+      "x": 1034,
+      "y": 130
+    },
+    {
+      "tur": "yuva",
+      "kimlik": 9,
+      "x": 2983,
+      "y": 155
+    },
+    {
+      "tur": "yuva",
+      "kimlik": 11,
+      "x": 2780,
+      "y": 150
+    },
+    {
+      "tur": "yuva",
+      "kimlik": 15,
+      "x": 3510,
+      "y": 865
+    },
+    {
+      "tur": "yuva",
+      "kimlik": 16,
+      "x": 4934,
+      "y": 127
+    },
+    {
+      "tur": "yuva",
+      "kimlik": 21,
+      "x": 5523,
+      "y": 128
+    },
+    {
+      "tur": "sandik",
+      "kimlik": 0,
+      "x": 1858,
+      "y": 875
+    },
+    {
+      "tur": "sandik",
+      "kimlik": 1,
+      "x": 4577,
+      "y": 875
+    },
+    {
+      "tur": "cali",
+      "kimlik": 0,
+      "x": 110,
+      "y": 140
+    },
+    {
+      "tur": "cali",
+      "kimlik": 2,
+      "x": 4696,
+      "y": 305
+    },
+    {
+      "tur": "donati",
+      "kimlik": 3,
+      "x": 215,
+      "y": 210
+    },
+    {
+      "tur": "donati",
+      "kimlik": 6,
+      "x": 2075,
+      "y": 290
+    },
+    {
+      "tur": "donati",
+      "kimlik": 9,
+      "x": 128,
+      "y": 384
+    },
+    {
+      "tur": "donati",
+      "kimlik": 14,
+      "x": 2630,
+      "y": 750
+    },
+    {
+      "tur": "donati",
+      "kimlik": 18,
+      "x": 115,
+      "y": 850
+    },
+    {
+      "tur": "donati",
+      "kimlik": 19,
+      "x": 4940,
+      "y": 810
+    },
+    {
+      "tur": "canli",
+      "kimlik": 1,
+      "x": 1176,
+      "y": 121
+    },
+    {
+      "tur": "canli",
+      "kimlik": 2,
+      "x": 2220,
+      "y": 125
+    },
+    {
+      "tur": "canli",
+      "kimlik": 3,
+      "x": 3865,
+      "y": 125
+    },
+    {
+      "tur": "canli",
+      "kimlik": 4,
+      "x": 5877,
+      "y": 125
+    },
+    {
+      "tur": "canli",
+      "kimlik": 5,
+      "x": 5965,
+      "y": 125
+    },
+    {
+      "tur": "canli",
+      "kimlik": 6,
+      "x": 4535,
+      "y": 135
+    },
+    {
+      "tur": "canli",
+      "kimlik": 7,
+      "x": 4850,
+      "y": 132
+    },
+    {
+      "tur": "canli",
+      "kimlik": 8,
+      "x": 5025,
+      "y": 135
+    },
+    {
+      "tur": "canli",
+      "kimlik": 9,
+      "x": 2889,
+      "y": 132
+    },
+    {
+      "tur": "canli",
+      "kimlik": 11,
+      "x": 2150,
+      "y": 275
+    },
+    {
+      "tur": "canli",
+      "kimlik": 12,
+      "x": 730,
+      "y": 435
+    },
+    {
+      "tur": "canli",
+      "kimlik": 18,
+      "x": 4995,
+      "y": 878
+    },
+    {
+      "tur": "canli",
+      "kimlik": 19,
+      "x": 3975,
+      "y": 853
+    },
+    {
+      "tur": "canli",
+      "kimlik": 20,
+      "x": 2757,
+      "y": 869
+    },
+    {
+      "tur": "canli",
+      "kimlik": 21,
+      "x": 2845,
+      "y": 869
+    },
+    {
+      "tur": "canli",
+      "kimlik": 22,
+      "x": 1969,
+      "y": 850
+    },
+    {
+      "tur": "canli",
+      "kimlik": 23,
+      "x": 5600,
+      "y": 350
+    },
+    {
+      "tur": "ev",
+      "kimlik": 0,
+      "x": 2074,
+      "y": 580
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 1,
+      "x": 1167,
+      "y": 225
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 16,
+      "x": 5948,
+      "y": 245
+    },
+    {
+      "tur": "yapi",
+      "kimlik": 1,
+      "x": 1930,
+      "y": 180
+    },
+    {
+      "tur": "yapi",
+      "kimlik": 2,
+      "x": 3080,
+      "y": 300
+    },
+    {
+      "tur": "yuva",
+      "kimlik": 27,
+      "x": 6583.667117789216,
+      "y": 124.978045719056
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 8,
+      "x": 3731,
+      "y": 209
+    }
+  ],
+  "sil": [
+    {
+      "tur": "cali",
+      "kimlik": 1
+    },
+    {
+      "tur": "donati",
+      "kimlik": 0
+    },
+    {
+      "tur": "donati",
+      "kimlik": 4
+    },
+    {
+      "tur": "donati",
+      "kimlik": 8
+    },
+    {
+      "tur": "donati",
+      "kimlik": 10
+    },
+    {
+      "tur": "donati",
+      "kimlik": 17
+    },
+    {
+      "tur": "donati",
+      "kimlik": 20
+    },
+    {
+      "tur": "canli",
+      "kimlik": 0
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 4
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 5
+    }
+  ],
+  "ekle": [
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-01",
+      "x": 434,
+      "y": 429,
+      "olcek": 1,
+      "tohum": 8,
+      "aci": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-04",
+      "x": 384,
+      "y": 423,
+      "olcek": 1,
+      "tohum": 9,
+      "aci": 10,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-04",
+      "x": 483,
+      "y": 436,
+      "olcek": 1,
+      "tohum": 10,
+      "aci": 10
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-01",
+      "x": 2024,
+      "y": 355,
+      "olcek": 1,
+      "tohum": 11
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-04",
+      "x": 1974,
+      "y": 355,
+      "olcek": 1,
+      "tohum": 12,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-04",
+      "x": 2074,
+      "y": 355,
+      "olcek": 1,
+      "tohum": 13
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-01",
+      "x": 4882,
+      "y": 490,
+      "olcek": 1,
+      "tohum": 14
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-04",
+      "x": 4832,
+      "y": 490,
+      "olcek": 1,
+      "tohum": 15,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-04",
+      "x": 4932,
+      "y": 490,
+      "olcek": 1,
+      "tohum": 16
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-01",
+      "x": 5614,
+      "y": 442,
+      "olcek": 1,
+      "tohum": 17,
+      "aci": 5
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-04",
+      "x": 5564,
+      "y": 439,
+      "olcek": 1,
+      "tohum": 18,
+      "aci": 5,
+      "ayna": true
+    },
+    {
+      "tur": "bordur",
+      "katalog": "bord-MZ-04",
+      "x": 5663,
+      "y": 446,
+      "olcek": 1,
+      "tohum": 19,
+      "aci": 5
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-tezgah-3",
+      "x": 1047,
+      "y": 698,
+      "olcek": 1,
+      "tohum": 20,
+      "boy": 100
+    },
+    {
+      "tur": "obje3b",
+      "katalog": "semb-MZ-01",
+      "x": 1047,
+      "y": 739,
+      "olcek": 1,
+      "tohum": 21,
+      "boy": 20,
+      "yuk": 39
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-tezgah-3",
+      "x": 3913,
+      "y": 318,
+      "olcek": 1,
+      "tohum": 22,
+      "boy": 100
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-06",
+      "x": 3913,
+      "y": 359,
+      "olcek": 1,
+      "tohum": 23,
+      "boy": 21,
+      "yuk": 39
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-bank-1",
+      "x": 1670,
+      "y": 515,
+      "olcek": 1,
+      "tohum": 24,
+      "boy": 46
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-08",
+      "x": 1672,
+      "y": 528,
+      "olcek": 1,
+      "tohum": 25,
+      "boy": 22,
+      "yuk": 20
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-07",
+      "x": 2796,
+      "y": 289,
+      "olcek": 1,
+      "tohum": 26,
+      "boy": 160
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-tezgah-3",
+      "x": 6795,
+      "y": 527,
+      "olcek": 1,
+      "tohum": 27,
+      "boy": 100
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-02",
+      "x": 6795,
+      "y": 564,
+      "olcek": 1,
+      "tohum": 28,
+      "boy": 27,
+      "yuk": 39
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-kameriye-3",
+      "x": 514,
+      "y": 252,
+      "olcek": 1,
+      "tohum": 29,
+      "boy": 118
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-09",
+      "x": 512,
+      "y": 299,
+      "olcek": 1,
+      "tohum": 30,
+      "boy": 25,
+      "yuk": 42
+    },
+    {
+      "tur": "tasiyici",
+      "katalog": "tas-tezgah-3",
+      "x": 4781,
+      "y": 403,
+      "olcek": 1,
+      "tohum": 31,
+      "boy": 100
+    },
+    {
+      "tur": "sembol",
+      "katalog": "semb-MZ-04",
+      "x": 4781,
+      "y": 444,
+      "olcek": 1,
+      "tohum": 32,
+      "boy": 21,
+      "yuk": 39
+    }
+  ],
+  "ayar": {},
+  "patikalar": [
+    {
+      "noktalar": [
+        [
+          492,
+          538
+        ],
+        [
+          514,
+          440
+        ],
+        [
+          514,
+          330
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          816,
+          506
+        ],
+        [
+          819,
+          278
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          961,
+          470
+        ],
+        [
+          945,
+          570
+        ],
+        [
+          945,
+          770
+        ],
+        [
+          1047,
+          770
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          1601,
+          695
+        ],
+        [
+          1600,
+          557
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          1945,
+          463
+        ],
+        [
+          1930,
+          282
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          2812,
+          434
+        ],
+        [
+          2800,
+          386
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          3080,
+          463
+        ],
+        [
+          3080,
+          414
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          3941,
+          462
+        ],
+        [
+          3913,
+          388
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          3678,
+          498
+        ],
+        [
+          3600,
+          610
+        ],
+        [
+          3600,
+          810
+        ],
+        [
+          3625,
+          890
+        ],
+        [
+          3744,
+          890
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          4778,
+          621
+        ],
+        [
+          4781,
+          520
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          4778,
+          621
+        ],
+        [
+          4650,
+          710
+        ],
+        [
+          4650,
+          925
+        ],
+        [
+          4793,
+          925
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          5711,
+          557
+        ],
+        [
+          5702,
+          276
+        ]
+      ]
+    },
+    {
+      "noktalar": [
+        [
+          6520,
+          405
+        ],
+        [
+          6520,
+          489
+        ],
+        [
+          6658,
+          595
+        ],
+        [
+          6795,
+          595
+        ]
+      ]
+    }
+  ]
+}

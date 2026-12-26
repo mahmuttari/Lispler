@@ -44,8 +44,9 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-🎬 ¿Sin vidas en la Gira mundial? Mira un anuncio y sigue donde lo dejaste (3 veces por partida).
-🐊 Ahora hay cocodrilos en el agua: ¡si te quedas en la orilla, pueden morderte!
-🌉 Puentes de cuerda colgantes sobre los lagos: cruza rápido, ¡si te entretienes en medio, te caes al agua!
-🐾 ¡Llegan las mascotas: lleva un gato, un perro o un pájaro y atacad juntos a los fantasmas!
-🌿 Escóndete en los arbustos: los fantasmas no te ven; ya no aparecen a tu lado.
+🏁 Carrera de coches: compite con robots en 3 pistas y gana copas.
+🏡 Construye tu propia aldea con caminos, ovejas, cabras y vacas.
+👾 Cría tu propio monstruo y haz fotos a los fantasmas.
+👻 Modo fantasma secreto y cuevas con amigos.
+🧩 Nuevos puzles y un menú principal con forma de pueblo.
+🔥 Racha diaria, álbum de cartas y misiones diarias.

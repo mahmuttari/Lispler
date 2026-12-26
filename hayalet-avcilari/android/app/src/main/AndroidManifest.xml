@@ -49,6 +49,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- 3D zorunlu (kullanıcı, 5 Aralık 2026: "3D desteklemeyen cihaz bunu indiremesin"): oyun three.js r170 ile WebGL2 kullanır,
+         WebGL2 cihazda OpenGL ES 3.0 ister. Play bu satırla OpenGL ES 3.0'ı olmayan cihazlara uygulamayı göstermez ve indirtmez. -->
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+
     <!-- Dokunmatik ekranı zorunlu tutma: Play'de daha çok tablet uyumlu görünsün (3.8.4) -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen.multitouch" android:required="false" />

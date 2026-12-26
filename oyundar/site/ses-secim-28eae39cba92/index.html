@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silah sesleri karşılaştırma</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Bir çocuk oyununun 24 silah atış sesini eski ve yeni adaylarıyla yan yana dinleyip karşılaştırma sayfası. Her silah için mevcut seslerden üç örnek ve yeni üretilmiş dört aday çalınır, beğenilen seçilir. Koyu, oyun kutusu görünümlü bir ses seçim tablosu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#160f2b;--kart:#22184a;--ink:#f3eefe;--sol:#b8acd9;--eski:#5d7cff;--yeni:#ff9f1c;--sec:#2ee59d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{padding:28px 16px 18px;max-width:1100px;margin:auto}
+h1{font:700 clamp(30px,6vw,46px)/1.05 Fredoka,sans-serif;margin:0 0 10px}
+p{margin:0 0 8px;color:var(--sol);max-width:68ch}
+#durum{color:var(--sec);font-weight:700}
+main{max-width:1100px;margin:auto;padding:0 16px 48px;display:grid;gap:12px}
+.s{background:var(--kart);border-radius:16px;padding:14px 16px;display:grid;gap:10px;grid-template-columns:minmax(0,190px) minmax(0,1fr)}
+.s h2{font:700 19px/1.2 Fredoka,sans-serif;margin:0}
+.s small{color:var(--sol);font-size:13px}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.r b{width:64px;font-size:13px;color:var(--sol)}
+button{font:700 15px Nunito,sans-serif;border:0;border-radius:12px;min-height:44px;min-width:52px;padding:0 12px;cursor:pointer;color:#120c24}
+button.e{background:var(--eski)}button.y{background:var(--yeni)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.calar{filter:brightness(1.35)}
+.secim{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.secim label{display:flex;align-items:center;gap:6px;background:#2d2160;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px;min-height:44px}
+.secim input{width:18px;height:18px;accent-color:var(--sec)}
+.secim label:has(input:checked){background:#14543f;color:#fff}
+@media(max-width:640px){.s{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Silah atış sesleri: eski mi, yeni mi?</h1>
+<p>Her silahta <span style="color:var(--eski)">mavi</span> düğmeler oyundaki mevcut seslerden üç örnek, <span style="color:var(--yeni)">turuncu</span> düğmeler ElevenLabs'in yeni, daha tok ürettiği dört aday. Beğendiğini işaretle; seçimin bu tarayıcıda saklanır. Bitince en alttaki <b>Seçimleri kopyala</b> düğmesine bas ve metni Claude'a yapıştır.</p>
+<p>Seçtiğin yeni aday oyunda o silahın 10 çeşidinin temeli olur (perde ve kuyruk farklarıyla). "Mevcut kalsın" derseniz o silaha dokunulmaz.</p>
+<p id="durum">Seçimler yükleniyor…</p>
+</header>
+<main id="liste"></main>
+<footer style="max-width:1100px;margin:auto;padding:0 16px 60px"><button id="kopya" style="background:var(--sec)">📋 Seçimleri kopyala</button> <span id="kd" style="color:var(--sol)"></span><textarea id="metin" readonly style="display:block;width:100%;margin-top:12px;min-height:120px;font:14px monospace;background:#0e0a1d;color:var(--ink);border-radius:10px;padding:10px"></textarea></footer>
+<script>
+{
+const S=[["fireKinkin","Kinkin","Enerji Tabancası"],["fireVeryi","Veryi","Dev Savaş Çekici"],["fireKornet","Kornet","Kristal Asa"],["fireMark","Mark","Kompakt Arbalet"],["fireKent","Kent","Gölge Hançeri"],["firePonko","Ponko","Kovboy Tabancası"],["fireGul","Gül","Kraliyet Yayı"],["fireRani","Rani","Taş Sapan"],["fireBeti","Beti","Lolipop Asası"],["fireFanatik","Fanatik","Nunçaku"],["fireSilsen","Silsen","Çiçekli Bayrak Asa"],["fireSercin","Serçin","Kanat Tüyleri"],["fireYildiz","Efsane","Yıldız Tüfeği"],["fireEjder","Efsane","Ejder Nefesi"],["fireGokkusagi","Efsane","Gökkuşağı Işını"],["atisSu","Araç","Su topu"],["atisIsik","Araç","Işık atışı"],["atisBalon","Araç (zeplin)","Su balonu"],["atisPlazma","Araç (jet)","Plazma topu"],["atisKure","Araç (halı)","Büyü küresi"],["atisYumruk","Robot","Roket yumruk atışı"],["yumrukVurus","Robot","Yumruğun yere vuruşu"],["isinUv","Araç","UV ışını"],["isinEmme","Vakum","Emme ışını"]];
+const L=document.getElementById("liste"),D=document.getElementById("durum");
+const sec={};
+L.innerHTML=S.map(([k,a,s])=>`<section class="s" id="${k}"><div><h2>${s}</h2><small>${a}</small></div><div>
+<div class="r"><b>Mevcut</b>${[1,2,3].map(i=>`<button class="e" data-f="${k}-eski${i}">▶ ${i}</button>`).join("")}</div>
+<div class="r" style="margin-top:8px"><b>Yeni</b>${[1,2,3,4].map(i=>`<button class="y" data-f="${k}-yeni${i}">▶ ${i}</button>`).join("")}</div></div>
+<div class="secim">${[["eski","Mevcut kalsın"],["yeni1","Yeni 1"],["yeni2","Yeni 2"],["yeni3","Yeni 3"],["yeni4","Yeni 4"]].map(([v,t])=>`<label><input type="radio" name="${k}" value="${v}">${t}</label>`).join("")}</div></section>`).join("");
+let ses=null,dg=null;
+L.addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;
+ try{if(ses)ses.pause();if(dg)dg.classList.remove("calar");ses=new Audio("a/"+b.dataset.f+".mp3");dg=b;b.classList.add("calar");ses.onended=()=>b.classList.remove("calar");ses.play().catch(()=>{});}catch(_){}});
+const AN="sls2-secim";try{Object.assign(sec,JSON.parse(localStorage.getItem(AN)||"{}"))}catch(_){}
+for(const[k,v]of Object.entries(sec)){const r=document.querySelector(`input[name="${CSS.escape(k)}"][value="${CSS.escape(String(v))}"]`);if(r)r.checked=true;else delete sec[k];}
+const M=document.getElementById("metin");
+function metin(){return "SLS2 silah sesi seçimleri ("+Object.keys(sec).length+"/"+S.length+"):\n"+S.map(([k,a,s])=>`${k} (${s}): ${sec[k]?(sec[k]==="eski"?"mevcut kalsın":sec[k]):"seçilmedi"}`).join("\n");}
+function say(){D.textContent=`${Object.keys(sec).length} / ${S.length} silah seçildi`;M.value=metin();}
+L.addEventListener("change",e=>{const i=e.target;if(i.type!=="radio")return;sec[i.name]=i.value;try{localStorage.setItem(AN,JSON.stringify(sec))}catch(_){}say();});
+document.getElementById("kopya").addEventListener("click",async()=>{const kd=document.getElementById("kd");try{await navigator.clipboard.writeText(metin());kd.textContent="Kopyalandı, Claude'a yapıştır.";}catch(_){M.select();kd.textContent="Metin seçildi; Ctrl+C ile kopyala.";}});
+say();
+}
+</script>
+</body>
+</html>

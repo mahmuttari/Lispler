@@ -1,0 +1,21 @@
+{
+  "surum": 1,
+  "anahtar": "bolum-24",
+  "tasi": [
+    {
+      "tur": "donati",
+      "kimlik": 11,
+      "x": 3559.333333333333,
+      "y": 181.8
+    },
+    {
+      "tur": "duvar",
+      "kimlik": 10,
+      "x": 3763,
+      "y": 233
+    }
+  ],
+  "sil": [],
+  "ekle": [],
+  "ayar": {}
+}

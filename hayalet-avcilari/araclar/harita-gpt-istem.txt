@@ -1,0 +1,41 @@
+You are the level designer of a cute top-down 2D children's ghost-hunting game. You designed its maps before. Redesign the LAYOUT of the map of country {{ULKE}} (Dünya Turu). Attached image: the map as it is now, with a 500 px grid and x/y labels (world pixels, origin top-left, x to the right, y down).
+
+You decide where the footpaths go and how the objects are arranged. The game tool only applies exactly what you return and then audits it; it never searches for a place itself. Anything invalid is rejected and reported back to you.
+
+STATE (JSON at the end of this message):
+- worldW, worldH: map size in px.
+- anaYol: the main dirt road. Each entry has ortaCizgi (centerline points every 50 px) and yariGenislik (half width in px). The road is FIXED.
+- patikalar: footpaths that already exist.
+- sabit: fixed things: su (lakes), gecit (river strips), kopru (bridges), dogus (hunter spawn), tak/arena (boss arena). x,y is the box center, w,h the box size. FIXED.
+- arena: x0 = where the boss arena starts. Nothing new goes to the right of x0 - 60.
+- nesneler: every object you may rearrange: tur (type), kimlik (id), ad (name), x, y (box CENTER), w, h.
+- bordurKiti: the kerb pieces of this country (bord-{{ULKE}}-01 .. bord-{{ULKE}}-10). The tool lays them along your kerb lines.
+
+DESIGN RULES (the owner's words, follow them strictly):
+1. Kerbs must NOT close the road from end to end. Use them only "here and there", "in places close to buildings": SHORT pieces (each kerb line at most 320 px long) in front of a building or a plaza. Crossing from one side of the road to the other must stay open everywhere, so leave wide gaps between kerb lines.
+2. "Roads can connect to buildings, to the main buildings": every main building (tur sembol, obje3b or yapi with w >= 60) must be reached by the main road or by a footpath. No main building may be left without a road. A footpath starts ON the main road centerline and ends just below the bottom-center of the building (x, y + h/2), within 40 px of it, outside its box.
+3. No object may intersect or overlap another object, and no object may stand on the road or on water.
+4. Make the layout "more sensible, holistic": divide the map into districts (bolgeler) with a clear theme each and group objects believably inside them; nothing floats randomly.
+5. Rivers (gecit), lakes (su), bridges (kopru), the arena, the spawn point and the main road do NOT change.
+6. An object never changes river bank: its new x must stay on the same side of every gecit strip as its old x.
+7. Keep at least 12 px of free space between the boxes of any two objects.
+8. A footpath never enters water and never passes through an object's box. 2 to 8 points per path, total length 40 to 900 px, at most 24 paths.
+9. All coordinates must be inside the map, at least 90 px away from every edge.
+10. Keep object bases at least 20 px away from the road edge (centerline distance > yariGenislik + 20) and at least 70 px away from bridges.
+11. Kerb lines run beside the road, never on it: every point of a kerb line must be at least yariGenislik + 25 px away from the centerline. Do not put kerb lines within 110 px of a river strip, a bridge or the arena.
+12. Delete (sil) only decoration types: donati, cali, canli, duvar. Never delete yuva, ev, sandik or sembol; move them instead. Move (tasi) only objects listed in nesneler; never move su, gecit, kopru.
+13. Only list objects in tasi that really need a new place.
+
+OUTPUT: return ONLY one JSON object, no other text, no markdown, in exactly this format:
+{ "bolgeler":[{"ad":"...","x1":0,"x2":0,"tema":"..."}],
+  "tasi":[{"tur":"...","kimlik":0,"x":0,"y":0}],
+  "sil":[{"tur":"...","kimlik":0}],
+  "patikalar":[{"hedef":"<tur> <kimlik>","noktalar":[[0,0],[0,0]]}],
+  "bordur_hatlari":[{"noktalar":[[0,0],[0,0]],"bas":true,"son":true}],
+  "notlar":"..." }
+- tasi: x,y is the NEW box center of an existing object (tur and kimlik exactly as in nesneler).
+- patikalar: hedef names the building the path leads to; noktalar goes from the main road to the building.
+- bordur_hatlari: each line is a short polyline (<= 320 px in total); bas/son true puts an end cap on that end.
+- notlar: one or two sentences about your design.
+
+STATE = {{DURUM_JSON}}

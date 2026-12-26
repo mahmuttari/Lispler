@@ -303,6 +303,81 @@ const NARA_VERI = {
     "hi": "मेरी ऊर्जा चरम पर, कोई भूत न बचे!",
     "ar": "طاقتي في القمة، لن يبقى أي شبح!"
    }
+  },
+  {
+   "yazi": "Ensendeyim, hayalet!",
+   "tr": "Ensendeyim, hayalet!",
+   "an": "yaklasma",
+   "ses": "sfx/nara/kinkin-21.m4a",
+   "dil": "tr",
+   "anlam": {
+    "tr": "Ensendeyim, hayalet!",
+    "en": "Right behind you, ghost!",
+    "es": "¡Justo detrás, fantasma!",
+    "zh": "幽灵，我就在你身后！",
+    "hi": "तेरे पीछे हूँ, भूत!",
+    "ar": "أنا خلفك يا شبح!"
+   }
+  },
+  {
+   "yazi": "İşte dişime göre biri!",
+   "tr": "İşte dişime göre biri!",
+   "an": "elit",
+   "ses": "sfx/nara/kinkin-22.m4a",
+   "dil": "tr",
+   "anlam": {
+    "tr": "İşte dişime göre biri!",
+    "en": "Finally, a worthy rival!",
+    "es": "¡Por fin un buen rival!",
+    "zh": "总算碰到对手了！",
+    "hi": "अब मिला असली मुकाबला!",
+    "ar": "أخيرًا خصم يليق بي!"
+   }
+  },
+  {
+   "yazi": "Hop, bu taraftayım!",
+   "tr": "Hop, bu taraftayım!",
+   "an": "iddia",
+   "ses": "sfx/nara/kinkin-23.m4a",
+   "dil": "tr",
+   "anlam": {
+    "tr": "Hop, bu taraftayım!",
+    "en": "Hey, over here!",
+    "es": "¡Eh, por aquí!",
+    "zh": "嘿，我在这边！",
+    "hi": "अरे, इधर हूँ!",
+    "ar": "هيه، أنا هنا!"
+   }
+  },
+  {
+   "yazi": "Sana bir tur avans!",
+   "tr": "Sana bir tur avans!",
+   "an": "iddia",
+   "ses": "sfx/nara/kinkin-24.m4a",
+   "dil": "tr",
+   "anlam": {
+    "tr": "Sana bir tur avans!",
+    "en": "A one-lap head start!",
+    "es": "¡Una vuelta de ventaja!",
+    "zh": "让你先跑一圈！",
+    "hi": "चल, एक चक्कर की बढ़त ले!",
+    "ar": "سأدعك تسبقني بلفة!"
+   }
+  },
+  {
+   "yazi": "Açık ara kazandım!",
+   "tr": "Açık ara kazandım!",
+   "an": "zafer",
+   "ses": "sfx/nara/kinkin-25.m4a",
+   "dil": "tr",
+   "anlam": {
+    "tr": "Açık ara kazandım!",
+    "en": "I won by miles!",
+    "es": "¡Gané de lejos!",
+    "zh": "我赢了一大截！",
+    "hi": "बड़े फ़र्क से जीता!",
+    "ar": "فزت بفارق كبير!"
+   }
   }
  ],
  "veryi": [
@@ -604,6 +679,81 @@ const NARA_VERI = {
     "zh": "虽慢但有效！",
     "hi": "धीमा पर असरदार!",
     "ar": "ببطء ولكن بفعالية!"
+   }
+  },
+  {
+   "yazi": "Mam cię na oku!",
+   "tr": "Gözüm üstünde!",
+   "an": "yaklasma",
+   "ses": "sfx/nara/veryi-21.m4a",
+   "dil": "pl",
+   "anlam": {
+    "tr": "Gözüm üstünde!",
+    "en": "Got my eye on you!",
+    "es": "¡Te tengo fichado!",
+    "zh": "我盯上你了！",
+    "hi": "तुझ पर नज़र है!",
+    "ar": "عيني عليك!"
+   }
+  },
+  {
+   "yazi": "Oho, ale wielkolud!",
+   "tr": "Vay, ne devmiş!",
+   "an": "elit",
+   "ses": "sfx/nara/veryi-22.m4a",
+   "dil": "pl",
+   "anlam": {
+    "tr": "Vay, ne devmiş!",
+    "en": "Whoa, what a giant!",
+    "es": "¡Vaya gigante!",
+    "zh": "哇，好大的家伙！",
+    "hi": "अरे, कितना बड़ा है!",
+    "ar": "يا له من عملاق!"
+   }
+  },
+  {
+   "yazi": "Kto tu kogo straszy?",
+   "tr": "Kim kimi korkutuyor?",
+   "an": "iddia",
+   "ses": "sfx/nara/veryi-23.m4a",
+   "dil": "pl",
+   "anlam": {
+    "tr": "Kim kimi korkutuyor?",
+    "en": "Who's scaring who?",
+    "es": "¿Quién asusta a quién?",
+    "zh": "谁吓唬谁呀？",
+    "hi": "कौन किसे डरा रहा है?",
+    "ar": "من يخيف من؟"
+   }
+  },
+  {
+   "yazi": "Nawet nie drgnę!",
+   "tr": "Kılım bile kıpırdamaz!",
+   "an": "iddia",
+   "ses": "sfx/nara/veryi-24.m4a",
+   "dil": "pl",
+   "anlam": {
+    "tr": "Kılım bile kıpırdamaz!",
+    "en": "I won't even flinch!",
+    "es": "¡Ni me inmuto!",
+    "zh": "我动都不会动一下！",
+    "hi": "मैं हिलूँगा भी नहीं!",
+    "ar": "لن أتحرك قيد شعرة!"
+   }
+  },
+  {
+   "yazi": "Bum! W dziesiątkę!",
+   "tr": "Güm! Tam isabet!",
+   "an": "zafer",
+   "ses": "sfx/nara/veryi-25.m4a",
+   "dil": "pl",
+   "anlam": {
+    "tr": "Güm! Tam isabet!",
+    "en": "Boom! Bullseye!",
+    "es": "¡Pum! ¡En el blanco!",
+    "zh": "砰！正中靶心！",
+    "hi": "धड़ाम! सही निशाना!",
+    "ar": "بوم! في الصميم!"
    }
   }
  ],
@@ -907,6 +1057,81 @@ const NARA_VERI = {
     "hi": "देखते हैं तुम क्या कर सकते हो!",
     "ar": "لنرَ ماذا تستطيعون أن تفعلوا!"
    }
+  },
+  {
+   "yazi": "Esci dall'ombra!",
+   "tr": "Gölgelerden çık!",
+   "an": "yaklasma",
+   "ses": "sfx/nara/kornet-21.m4a",
+   "dil": "it",
+   "anlam": {
+    "tr": "Gölgelerden çık!",
+    "en": "Out of the shadows!",
+    "es": "¡Sal de las sombras!",
+    "zh": "从阴影里出来！",
+    "hi": "साये से बाहर आ!",
+    "ar": "اخرج من الظلال!"
+   }
+  },
+  {
+   "yazi": "Non mi fai paura!",
+   "tr": "Senden korkmam!",
+   "an": "elit",
+   "ses": "sfx/nara/kornet-22.m4a",
+   "dil": "it",
+   "anlam": {
+    "tr": "Senden korkmam!",
+    "en": "You don't scare me!",
+    "es": "¡No me das miedo!",
+    "zh": "我才不怕你！",
+    "hi": "मैं तुझसे नहीं डरता!",
+    "ar": "أنت لا تخيفني!"
+   }
+  },
+  {
+   "yazi": "Al buio comando io!",
+   "tr": "Karanlıkta söz benim!",
+   "an": "iddia",
+   "ses": "sfx/nara/kornet-23.m4a",
+   "dil": "it",
+   "anlam": {
+    "tr": "Karanlıkta söz benim!",
+    "en": "I rule the dark!",
+    "es": "¡A oscuras mando yo!",
+    "zh": "黑暗里我说了算！",
+    "hi": "अँधेरे में मेरा राज है!",
+    "ar": "في الظلام أنا الآمر!"
+   }
+  },
+  {
+   "yazi": "Tremi già, fantasma?",
+   "tr": "Titredin bile, hayalet?",
+   "an": "iddia",
+   "ses": "sfx/nara/kornet-24.m4a",
+   "dil": "it",
+   "anlam": {
+    "tr": "Titredin bile, hayalet?",
+    "en": "Shaking already, ghost?",
+    "es": "¿Ya tiemblas, fantasma?",
+    "zh": "幽灵，这就发抖了？",
+    "hi": "अभी से काँप रहा है, भूत?",
+    "ar": "أترتجف من الآن يا شبح؟"
+   }
+  },
+  {
+   "yazi": "Preso al volo!",
+   "tr": "Havada kaptım!",
+   "an": "zafer",
+   "ses": "sfx/nara/kornet-25.m4a",
+   "dil": "it",
+   "anlam": {
+    "tr": "Havada kaptım!",
+    "en": "Caught you midair!",
+    "es": "¡Te atrapé al vuelo!",
+    "zh": "半空中就抓住你了！",
+    "hi": "हवा में ही पकड़ लिया!",
+    "ar": "أمسكت بك في الهواء!"
+   }
   }
  ],
  "mark": [
@@ -1208,6 +1433,81 @@ const NARA_VERI = {
     "zh": "今天谁想玩？",
     "hi": "आज कौन खेलना चाहता है?",
     "ar": "من يريد أن يلعب اليوم؟"
+   }
+  },
+  {
+   "yazi": "Je t'ai repéré !",
+   "tr": "Seni gördüm!",
+   "an": "yaklasma",
+   "ses": "sfx/nara/mark-21.m4a",
+   "dil": "fr",
+   "anlam": {
+    "tr": "Seni gördüm!",
+    "en": "I've spotted you!",
+    "es": "¡Ya te vi!",
+    "zh": "发现你了！",
+    "hi": "तुम्हें देख लिया!",
+    "ar": "لمحتك!"
+   }
+  },
+  {
+   "yazi": "Ah, du costaud !",
+   "tr": "Vay, dişli biri!",
+   "an": "elit",
+   "ses": "sfx/nara/mark-22.m4a",
+   "dil": "fr",
+   "anlam": {
+    "tr": "Vay, dişli biri!",
+    "en": "Whoa, a tough one!",
+    "es": "¡Vaya, uno fuerte!",
+    "zh": "哇，来了个厉害的！",
+    "hi": "वाह, दमदार है!",
+    "ar": "واو، هذا قوي!"
+   }
+  },
+  {
+   "yazi": "Tu te dégonfles ?",
+   "tr": "Korktun mu yoksa?",
+   "an": "iddia",
+   "ses": "sfx/nara/mark-23.m4a",
+   "dil": "fr",
+   "anlam": {
+    "tr": "Korktun mu yoksa?",
+    "en": "Chickening out?",
+    "es": "¿Te acobardas?",
+    "zh": "你怕了？",
+    "hi": "डर गए क्या?",
+    "ar": "هل خفت؟"
+   }
+  },
+  {
+   "yazi": "Raté, fantôme !",
+   "tr": "Iskaladın, hayalet!",
+   "an": "iddia",
+   "ses": "sfx/nara/mark-24.m4a",
+   "dil": "fr",
+   "anlam": {
+    "tr": "Iskaladın, hayalet!",
+    "en": "You missed, ghost!",
+    "es": "¡Fallaste, fantasma!",
+    "zh": "没打中，幽灵！",
+    "hi": "चूक गए, भूत!",
+    "ar": "أخطأت يا شبح!"
+   }
+  },
+  {
+   "yazi": "À moi le butin !",
+   "tr": "Ganimet benim!",
+   "an": "zafer",
+   "ses": "sfx/nara/mark-25.m4a",
+   "dil": "fr",
+   "anlam": {
+    "tr": "Ganimet benim!",
+    "en": "The loot is mine!",
+    "es": "¡El botín es mío!",
+    "zh": "宝藏归我了！",
+    "hi": "खज़ाना मेरा है!",
+    "ar": "الغنيمة لي!"
    }
   }
  ],
@@ -1511,6 +1811,81 @@ const NARA_VERI = {
     "hi": "गायब होने के लिए तैयार?",
     "ar": "هل أنتم مستعدون للاختفاء؟"
    }
+  },
+  {
+   "yazi": "Aí vou eu!",
+   "tr": "Geliyorum!",
+   "an": "yaklasma",
+   "ses": "sfx/nara/kent-21.m4a",
+   "dil": "pt",
+   "anlam": {
+    "tr": "Geliyorum!",
+    "en": "Here I come!",
+    "es": "¡Allá voy!",
+    "zh": "我来啦！",
+    "hi": "मैं आ रहा हूँ!",
+    "ar": "ها أنا قادم!"
+   }
+  },
+  {
+   "yazi": "Este dá luta!",
+   "tr": "Bu iyi kapışır!",
+   "an": "elit",
+   "ses": "sfx/nara/kent-22.m4a",
+   "dil": "pt",
+   "anlam": {
+    "tr": "Bu iyi kapışır!",
+    "en": "This one's a fighter!",
+    "es": "¡Este da batalla!",
+    "zh": "这家伙有两下子！",
+    "hi": "ये टक्कर देगा!",
+    "ar": "هذا خصم عنيد!"
+   }
+  },
+  {
+   "yazi": "Consegues ver-me?",
+   "tr": "Beni görebiliyor musun?",
+   "an": "iddia",
+   "ses": "sfx/nara/kent-23.m4a",
+   "dil": "pt",
+   "anlam": {
+    "tr": "Beni görebiliyor musun?",
+    "en": "Can you see me?",
+    "es": "¿Puedes verme?",
+    "zh": "看得见我吗？",
+    "hi": "मैं दिख रहा हूँ?",
+    "ar": "هل تراني؟"
+   }
+  },
+  {
+   "yazi": "No escuro, mando eu!",
+   "tr": "Karanlıkta ben hükmederim!",
+   "an": "iddia",
+   "ses": "sfx/nara/kent-24.m4a",
+   "dil": "pt",
+   "anlam": {
+    "tr": "Karanlıkta ben hükmederim!",
+    "en": "I rule the dark!",
+    "es": "¡En la oscuridad mando yo!",
+    "zh": "黑暗中我说了算！",
+    "hi": "अँधेरे में मेरा राज!",
+    "ar": "في الظلام أنا السيد!"
+   }
+  },
+  {
+   "yazi": "Nem um escapou!",
+   "tr": "Bir tanesi bile kaçamadı!",
+   "an": "zafer",
+   "ses": "sfx/nara/kent-25.m4a",
+   "dil": "pt",
+   "anlam": {
+    "tr": "Bir tanesi bile kaçamadı!",
+    "en": "Not one got away!",
+    "es": "¡Ni uno escapó!",
+    "zh": "一个都没跑掉！",
+    "hi": "एक भी नहीं बचा!",
+    "ar": "لم يفلت أحد!"
+   }
   }
  ],
  "ponko": [
@@ -1812,6 +2187,81 @@ const NARA_VERI = {
     "zh": "谁想被追？",
     "hi": "कौन पीछा करवाना चाहता है?",
     "ar": "من يريد أن يُطارَد؟"
+   }
+  },
+  {
+   "yazi": "Huyo hapo!",
+   "tr": "İşte orada!",
+   "an": "yaklasma",
+   "ses": "sfx/nara/ponko-21.m4a",
+   "dil": "sw",
+   "anlam": {
+    "tr": "İşte orada!",
+    "en": "There he is!",
+    "es": "¡Ahí está!",
+    "zh": "就在那儿！",
+    "hi": "वो रहा!",
+    "ar": "ها هو هناك!"
+   }
+  },
+  {
+   "yazi": "Huyu ni mkali!",
+   "tr": "Bu bayağı dişli!",
+   "an": "elit",
+   "ses": "sfx/nara/ponko-22.m4a",
+   "dil": "sw",
+   "anlam": {
+    "tr": "Bu bayağı dişli!",
+    "en": "This one's fierce!",
+    "es": "¡Este es bravo!",
+    "zh": "这家伙真猛！",
+    "hi": "ये तो बड़ा दमदार है!",
+    "ar": "هذا شرس حقًا!"
+   }
+  },
+  {
+   "yazi": "Acha mbwembwe!",
+   "tr": "Bırak şu havaları!",
+   "an": "iddia",
+   "ses": "sfx/nara/ponko-23.m4a",
+   "dil": "sw",
+   "anlam": {
+    "tr": "Bırak şu havaları!",
+    "en": "Quit showing off!",
+    "es": "¡Deja de presumir!",
+    "zh": "别耍威风了！",
+    "hi": "अकड़ दिखाना छोड़ो!",
+    "ar": "كفاك استعراضًا!"
+   }
+  },
+  {
+   "yazi": "Raundi nyingine?",
+   "tr": "Bir tur daha?",
+   "an": "iddia",
+   "ses": "sfx/nara/ponko-24.m4a",
+   "dil": "sw",
+   "anlam": {
+    "tr": "Bir tur daha?",
+    "en": "Another round?",
+    "es": "¿Otra ronda?",
+    "zh": "再来一局？",
+    "hi": "एक और राउंड?",
+    "ar": "جولة أخرى؟"
+   }
+  },
+  {
+   "yazi": "Ushindi ni wetu!",
+   "tr": "Zafer bizim!",
+   "an": "zafer",
+   "ses": "sfx/nara/ponko-25.m4a",
+   "dil": "sw",
+   "anlam": {
+    "tr": "Zafer bizim!",
+    "en": "Victory is ours!",
+    "es": "¡La victoria es nuestra!",
+    "zh": "胜利属于我们！",
+    "hi": "जीत हमारी है!",
+    "ar": "النصر لنا!"
    }
   }
  ],
@@ -2115,6 +2565,81 @@ const NARA_VERI = {
     "hi": "आज हमारा दिन है, दोस्तों!",
     "ar": "اليوم يومنا يا جماعة!"
    }
+  },
+  {
+   "yazi": "أقيف محلك!",
+   "tr": "Dur bakalım!",
+   "an": "yaklasma",
+   "ses": "sfx/nara/gul-21.m4a",
+   "dil": "ar",
+   "anlam": {
+    "tr": "Dur bakalım!",
+    "en": "Hold it right there!",
+    "es": "¡Alto ahí!",
+    "zh": "站住！",
+    "hi": "वहीं रुक जाओ!",
+    "ar": "قف مكانك!"
+   }
+  },
+  {
+   "yazi": "دا تقيل عديل!",
+   "tr": "Bu bayağı dişli!",
+   "an": "elit",
+   "ses": "sfx/nara/gul-22.m4a",
+   "dil": "ar",
+   "anlam": {
+    "tr": "Bu bayağı dişli!",
+    "en": "This one's really tough!",
+    "es": "¡Este sí que es fuerte!",
+    "zh": "这家伙真厉害！",
+    "hi": "ये तो बड़ा दमदार है!",
+    "ar": "هذا قوي حقًا!"
+   }
+  },
+  {
+   "yazi": "خفت ولّا شنو؟",
+   "tr": "Korktun mu yoksa?",
+   "an": "iddia",
+   "ses": "sfx/nara/gul-23.m4a",
+   "dil": "ar",
+   "anlam": {
+    "tr": "Korktun mu yoksa?",
+    "en": "Scared or what?",
+    "es": "¿Te asustaste o qué?",
+    "zh": "怎么，怕了？",
+    "hi": "डर गए क्या?",
+    "ar": "خفت أم ماذا؟"
+   }
+  },
+  {
+   "yazi": "سابقني لو بتقدر!",
+   "tr": "Sıkıysa yarış benimle!",
+   "an": "iddia",
+   "ses": "sfx/nara/gul-24.m4a",
+   "dil": "ar",
+   "anlam": {
+    "tr": "Sıkıysa yarış benimle!",
+    "en": "Race me if you dare!",
+    "es": "¡Mídete conmigo si puedes!",
+    "zh": "有本事跟我赛跑！",
+    "hi": "दम है तो दौड़ लगाओ!",
+    "ar": "سابقني إن استطعت!"
+   }
+  },
+  {
+   "yazi": "غلبناك يا شبح!",
+   "tr": "Seni yendik, hayalet!",
+   "an": "zafer",
+   "ses": "sfx/nara/gul-25.m4a",
+   "dil": "ar",
+   "anlam": {
+    "tr": "Seni yendik, hayalet!",
+    "en": "We beat you, ghost!",
+    "es": "¡Te vencimos, fantasma!",
+    "zh": "幽灵，我们打败你了！",
+    "hi": "हमने तुझे हरा दिया, भूत!",
+    "ar": "هزمناك يا شبح!"
+   }
   }
  ],
  "rani": [
@@ -2416,6 +2941,81 @@ const NARA_VERI = {
     "zh": "笑一笑，游戏开始了！",
     "hi": "मुस्कुराओ, खेल शुरू हो गया!",
     "ar": "ابتسموا، بدأت اللعبة!"
+   }
+  },
+  {
+   "yazi": "هيّني جاية!",
+   "tr": "İşte geliyorum!",
+   "an": "yaklasma",
+   "ses": "sfx/nara/rani-21.m4a",
+   "dil": "ar",
+   "anlam": {
+    "tr": "İşte geliyorum!",
+    "en": "Here I come!",
+    "es": "¡Allá voy!",
+    "zh": "我来啦！",
+    "hi": "मैं आ रही हूँ!",
+    "ar": "ها أنا قادمة!"
+   }
+  },
+  {
+   "yazi": "هالعملاق إلي!",
+   "tr": "Bu dev benim!",
+   "an": "elit",
+   "ses": "sfx/nara/rani-22.m4a",
+   "dil": "ar",
+   "anlam": {
+    "tr": "Bu dev benim!",
+    "en": "This giant's mine!",
+    "es": "¡Este gigante es mío!",
+    "zh": "这个巨人交给我！",
+    "hi": "ये दानव मेरा है!",
+    "ar": "هذا العملاق لي!"
+   }
+  },
+  {
+   "yazi": "لوين؟ لسا بكّير!",
+   "tr": "Nereye? Daha erken!",
+   "an": "iddia",
+   "ses": "sfx/nara/rani-23.m4a",
+   "dil": "ar",
+   "anlam": {
+    "tr": "Nereye? Daha erken!",
+    "en": "Leaving so soon?",
+    "es": "¿Ya te vas?",
+    "zh": "这么快就想走？",
+    "hi": "इतनी जल्दी कहाँ चले?",
+    "ar": "إلى أين؟ ما زال مبكرًا!"
+   }
+  },
+  {
+   "yazi": "هسّا دوري أنا!",
+   "tr": "Şimdi sıra bende!",
+   "an": "iddia",
+   "ses": "sfx/nara/rani-24.m4a",
+   "dil": "ar",
+   "anlam": {
+    "tr": "Şimdi sıra bende!",
+    "en": "Now it's my turn!",
+    "es": "¡Ahora me toca a mí!",
+    "zh": "现在轮到我了！",
+    "hi": "अब मेरी बारी है!",
+    "ar": "الآن حان دوري!"
+   }
+  },
+  {
+   "yazi": "مسكناهم كلّهم!",
+   "tr": "Hepsini yakaladık!",
+   "an": "zafer",
+   "ses": "sfx/nara/rani-25.m4a",
+   "dil": "ar",
+   "anlam": {
+    "tr": "Hepsini yakaladık!",
+    "en": "We caught them all!",
+    "es": "¡Los atrapamos a todos!",
+    "zh": "全抓住了！",
+    "hi": "सबको पकड़ लिया!",
+    "ar": "أمسكنا بهم جميعًا!"
    }
   }
  ],
@@ -3323,6 +3923,81 @@ const NARA_VERI = {
     "hi": "क्या तुम तैयार हो?",
     "ar": "هل أنتم مستعدون؟"
    }
+  },
+  {
+   "yazi": "Tabi, ako na!",
+   "tr": "Çekilin, ben hallederim!",
+   "an": "yaklasma",
+   "ses": "sfx/nara/silsen-21.m4a",
+   "dil": "fil",
+   "anlam": {
+    "tr": "Çekilin, ben hallederim!",
+    "en": "Move, I've got this!",
+    "es": "¡Paso, yo me encargo!",
+    "zh": "让开，我来！",
+    "hi": "हटो, मैं संभालूँगी!",
+    "ar": "تنحّوا، أنا لها!"
+   }
+  },
+  {
+   "yazi": "Aba, malakas 'to!",
+   "tr": "Vay, bu güçlü!",
+   "an": "elit",
+   "ses": "sfx/nara/silsen-22.m4a",
+   "dil": "fil",
+   "anlam": {
+    "tr": "Vay, bu güçlü!",
+    "en": "Whoa, this one's strong!",
+    "es": "¡Vaya, este es fuerte!",
+    "zh": "哟，这个够强！",
+    "hi": "अरे, ये तो ताकतवर है!",
+    "ar": "أوه، هذا قوي!"
+   }
+  },
+  {
+   "yazi": "Nanginginig ka ba?",
+   "tr": "Titriyor musun?",
+   "an": "iddia",
+   "ses": "sfx/nara/silsen-23.m4a",
+   "dil": "fil",
+   "anlam": {
+    "tr": "Titriyor musun?",
+    "en": "Are you shaking?",
+    "es": "¿Estás temblando?",
+    "zh": "你在发抖吗？",
+    "hi": "काँप रहे हो क्या?",
+    "ar": "هل ترتجف؟"
+   }
+  },
+  {
+   "yazi": "Kita pa rin kita!",
+   "tr": "Seni hâlâ görüyorum!",
+   "an": "iddia",
+   "ses": "sfx/nara/silsen-24.m4a",
+   "dil": "fil",
+   "anlam": {
+    "tr": "Seni hâlâ görüyorum!",
+    "en": "Still see you!",
+    "es": "¡Todavía te veo!",
+    "zh": "我还看得见你！",
+    "hi": "अब भी दिख रहे हो!",
+    "ar": "ما زلت أراك!"
+   }
+  },
+  {
+   "yazi": "Sinong panalo? Ako!",
+   "tr": "Kim kazandı? Ben!",
+   "an": "zafer",
+   "ses": "sfx/nara/silsen-25.m4a",
+   "dil": "fil",
+   "anlam": {
+    "tr": "Kim kazandı? Ben!",
+    "en": "Who won? Me!",
+    "es": "¿Quién ganó? ¡Yo!",
+    "zh": "谁赢了？我！",
+    "hi": "कौन जीती? मैं!",
+    "ar": "من فاز؟ أنا!"
+   }
   }
  ],
  "sercin": [
@@ -3624,6 +4299,81 @@ const NARA_VERI = {
     "zh": "准备得妥妥的！",
     "hi": "पूरी तैयारी है!",
     "ar": "كل شيء جاهز تمامًا!"
+   }
+  },
+  {
+   "yazi": "突撃っ！",
+   "tr": "Hücum!",
+   "an": "yaklasma",
+   "ses": "sfx/nara/sercin-21.m4a",
+   "dil": "ja",
+   "anlam": {
+    "tr": "Hücum!",
+    "en": "Charge!",
+    "es": "¡Al ataque!",
+    "zh": "冲啊！",
+    "hi": "धावा बोलो!",
+    "ar": "هجوم!"
+   }
+  },
+  {
+   "yazi": "大物が来た！",
+   "tr": "İri olan geldi!",
+   "an": "elit",
+   "ses": "sfx/nara/sercin-22.m4a",
+   "dil": "ja",
+   "anlam": {
+    "tr": "İri olan geldi!",
+    "en": "Big one's here!",
+    "es": "¡Llegó el grandote!",
+    "zh": "来了个大家伙！",
+    "hi": "बड़ा वाला आ गया!",
+    "ar": "جاء العملاق!"
+   }
+  },
+  {
+   "yazi": "どこ見てるの？",
+   "tr": "Nereye bakıyorsun?",
+   "an": "iddia",
+   "ses": "sfx/nara/sercin-23.m4a",
+   "dil": "ja",
+   "anlam": {
+    "tr": "Nereye bakıyorsun?",
+    "en": "Where are you looking?",
+    "es": "¿Adónde miras?",
+    "zh": "往哪儿看呢？",
+    "hi": "किधर देख रहे हो?",
+    "ar": "أين تنظر؟"
+   }
+  },
+  {
+   "yazi": "すきありっ！",
+   "tr": "Açık verdin!",
+   "an": "iddia",
+   "ses": "sfx/nara/sercin-24.m4a",
+   "dil": "ja",
+   "anlam": {
+    "tr": "Açık verdin!",
+    "en": "Caught you off guard!",
+    "es": "¡Bajaste la guardia!",
+    "zh": "有破绽！",
+    "hi": "मौका मिल गया!",
+    "ar": "وجدت ثغرة!"
+   }
+  },
+  {
+   "yazi": "みんなつかまえた！",
+   "tr": "Hepsini yakaladım!",
+   "an": "zafer",
+   "ses": "sfx/nara/sercin-25.m4a",
+   "dil": "ja",
+   "anlam": {
+    "tr": "Hepsini yakaladım!",
+    "en": "Caught them all!",
+    "es": "¡Los atrapé a todos!",
+    "zh": "全抓到了！",
+    "hi": "सबको पकड़ लिया!",
+    "ar": "أمسكت بهم جميعًا!"
    }
   }
  ]

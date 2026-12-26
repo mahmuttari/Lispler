@@ -202,18 +202,18 @@ const s = await p.evaluate(() => {
   return o;
 });
 
-sina('a) NARA_VERI: 12 avcı × 20 söz; ≥4 yaklasma, ≥2 elit, iddia/zafer/baslangic var; her ses dosyası diskte', () => {
+sina('a) NARA_VERI: 12 avcı × 20–25 söz; ≥4 yaklasma, ≥2 elit, iddia/zafer/baslangic var; her ses dosyası diskte', () => {
   const k = Object.keys(veri);
   assert.equal(k.length, 12, `avcı sayısı ${k.length}`);
   const TURLER = ['yaklasma', 'elit', 'iddia', 'zafer', 'baslangic'];
   for (const ch of k) {
     const l = veri[ch];
-    assert.equal(l.length, 20, `${ch}: ${l.length} söz`);
+    assert.ok(l.length === 20 || l.length === 25, `${ch}: ${l.length} söz`);
     const say = (an) => l.filter((n) => n.an === an).length;
     assert.ok(say('yaklasma') >= 4, `${ch}: yaklasma ${say('yaklasma')}`);
     assert.ok(say('elit') >= 2, `${ch}: elit ${say('elit')}`);
     for (const an of ['iddia', 'zafer', 'baslangic']) assert.ok(say(an) >= 1, `${ch}: ${an} yok`);
-    assert.equal(TURLER.reduce((t, an) => t + say(an), 0), 20, `${ch}: bilinmeyen an`);
+    assert.equal(TURLER.reduce((t, an) => t + say(an), 0), l.length, `${ch}: bilinmeyen an`);
     for (const n of l) {
       assert.ok(typeof n.yazi === 'string' && n.yazi.trim(), `${ch}: yazı boş`);
       assert.ok(typeof n.dil === 'string' && n.dil, `${ch}: dil yok`);
@@ -275,7 +275,7 @@ sina('f) ses kapalıyken ses çalmaz, hata yok, şerit görünür; açıkken 0,9
 });
 sina('g) nara.js\'de Math.random yok; index.html ve game.js bağlantıları yerinde', () => {
   assert.ok(!/Math\.random/.test(fs.readFileSync(path.join(WWW, 'nara.js'), 'utf8').replace(/\/\/[^\n]*/g, '')), 'nara.js');
-  const html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(html.indexOf('<script src="arac.js"></script>\n<script src="nara-veri.js"></script>\n<script src="nara.js"></script>') >= 0, 'index.html betik sırası');
   const oyun = fs.readFileSync(path.join(WWW, 'game.js'), 'utf8');
   assert.ok(oyun.includes('naraGuncelle(dt, now); // NARA1'), 'update');

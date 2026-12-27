@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 27 Aralık 2026 (yerel, MARFEN): BRL1 yardımcı birlik, DENEME (YAYINLANMADI; kullanıcı: "Yardımcı birlik çağırma ekstra gücü deneyelim")
+
+- `www/birlik.js`: boru düğmesi birliği arkadan çağırır, basılı tutunca birlik seçilir. Okçu 15, mızraklı 20, buz büyücüsü 30, topçu 40 zümrütle açılır; 2-5. seviye 20/45/90/160 elmas (kullanıcı: "elmas, zümrüt … kullanalım").
+- 3, 3, 5, 5, 5 asker; 18-28 sn sahada, 45 sn dolum. Hasar `totemVur` ile, boss tavanı çağrı başına %10. Askerler hedef alınmaz, vurulmaz. Kayıt `save.birlik`.
+- Yalnız tek oyunculu ve mağara dışı: çevrimiçinde düğme gizlidir, ağ eşlemesi yazılmadı.
+- Görseller ChatGPT (`gorsel/CHATGPT-ISTEMI-BIRLIK.md`), kesim `araclar/brl_kes.py`; sesler `araclar/ses_uret_brl.py`.
+- Sınama `test/brl1`. Deneme: Drive'da `Hayalet Avcıları/Yardimci Birlik Dene.cmd` (127.0.0.1:8812, `C:/dev/hayalet-birlik` klasörünü sunar).
+
 ## 27 Aralık 2026 (yerel, MARFEN): ULK1 ülke biçimli haritalar, EGK1, AGZ1, DSU2, DAG1, KAO1, DHS1 (web yayını 27 Ara; kullanıcı: "Ülke haritalarını, dere süslerini ve Dünya Turu haritasını oyundar.net'e yayınla, İstanbul ve Cloudflare oda sunucularını da güncelle"; Play yok)
 
 - ULK1: Dünya Turu'nun 51 ülkesi gerçek harita biçiminde oynanır (`ulke-haritasi.js`, veri `ulke-verisi.js`). Eski tur haritaları duruyor: `?ulkeharita=0`. Normal bölümler bire bir aynı. Harita yamaları (`harita-yama/*.json`) ülke haritasında uygulanmaz.

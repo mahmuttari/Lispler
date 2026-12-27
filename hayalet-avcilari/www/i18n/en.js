@@ -2804,4 +2804,21 @@ I18N.en = {
   "Tırtıl": "Caterpillar", // MGB1
   "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "As it grows it changes into a whole new body and becomes a butterfly or a moth.", // MGB1
   "🔎 Böceklere dokun, onları tanı!": "🔎 Tap the bugs to get to know them!", // MGB1
+  "Okçular": "Archers", // BRL1
+  "Mızraklılar": "Spear Guards", // BRL1
+  "Buz Büyücüleri": "Ice Mages", // BRL1
+  "Topçular": "Gunners", // BRL1
+  "Uzaktan ok yağdırır.": "They rain arrows from afar.", // BRL1
+  "Yaklaşan hayalete koşar, dürter ve geri iter.": "They run at nearby ghosts, poke them and push them back.", // BRL1
+  "Buz topu atar, vurduğu hayaletler yavaşlar.": "They throw ice balls that slow the ghosts they hit.", // BRL1
+  "Gülle atar, düştüğü yerdeki kalabalığı dağıtır.": "They lob cannonballs that scatter the crowd where they land.", // BRL1
+  "🎺 Önce Mağaza'dan bir birlik aç!": "🎺 Unlock a troop in the Shop first!", // BRL1
+  "⏳ Birlik {sn} sn sonra hazır": "⏳ Troop ready in {sn} s", // BRL1
+  "Birlik çağır": "Call troop", // BRL1
+  "🔒 {ad}: Mağaza'dan {n} 💚 ile açılır": "🔒 {ad}: unlock in the Shop for {n} 💚", // BRL1
+  "🎺 <b>Yardımcı Birlikler</b>": "🎺 <b>Helper Troops</b>", // BRL1
+  "Oyunda boru düğmesine dokun, birlik arkandan koşup gelsin. Basılı tutunca birlik değişir.": "Tap the horn button in the game and the troop runs in from behind you. Hold it to change troops.", // BRL1
+  "{n} asker, güç ×{g}, {sn} sn": "{n} soldiers, power ×{g}, {sn} s", // BRL1
+  "🎺 {ad} {n}. seviyeye çıktı!": "🎺 {ad} reached level {n}!", // BRL1
+  "🎺 {ad} artık seninle!": "🎺 {ad} are with you now!", // BRL1
 };

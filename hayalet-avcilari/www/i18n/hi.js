@@ -2804,4 +2804,21 @@ I18N.hi = {
   "Tırtıl": "इल्ली", // MGB1
   "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "बढ़ते हुए इसका शरीर बिल्कुल नया बन जाता है और यह तितली या पतंगा बन जाती है।", // MGB1
   "🔎 Böceklere dokun, onları tanı!": "🔎 कीड़ों को छूकर उन्हें जानो!", // MGB1
+  "Okçular": "तीरंदाज़", // BRL1
+  "Mızraklılar": "भालाधारी", // BRL1
+  "Buz Büyücüleri": "बर्फ़ के जादूगर", // BRL1
+  "Topçular": "तोपची", // BRL1
+  "Uzaktan ok yağdırır.": "दूर से तीरों की बारिश करते हैं।", // BRL1
+  "Yaklaşan hayalete koşar, dürter ve geri iter.": "पास आते भूतों की ओर दौड़कर उन्हें पीछे धकेलते हैं।", // BRL1
+  "Buz topu atar, vurduğu hayaletler yavaşlar.": "बर्फ़ के गोले फेंकते हैं, जिनसे भूत धीमे हो जाते हैं।", // BRL1
+  "Gülle atar, düştüğü yerdeki kalabalığı dağıtır.": "गोले दागते हैं, जो भीड़ को तितर-बितर कर देते हैं।", // BRL1
+  "🎺 Önce Mağaza'dan bir birlik aç!": "🎺 पहले दुकान से एक टुकड़ी खोलो!", // BRL1
+  "⏳ Birlik {sn} sn sonra hazır": "⏳ टुकड़ी {sn} सेकंड में तैयार", // BRL1
+  "Birlik çağır": "टुकड़ी बुलाओ", // BRL1
+  "🔒 {ad}: Mağaza'dan {n} 💚 ile açılır": "🔒 {ad}: दुकान में {n} 💚 से खुलेगी", // BRL1
+  "🎺 <b>Yardımcı Birlikler</b>": "🎺 <b>सहायक टुकड़ियाँ</b>", // BRL1
+  "Oyunda boru düğmesine dokun, birlik arkandan koşup gelsin. Basılı tutunca birlik değişir.": "खेल में बिगुल बटन छुओ, टुकड़ी पीछे से दौड़ी आएगी। टुकड़ी बदलने के लिए दबाए रखो।", // BRL1
+  "{n} asker, güç ×{g}, {sn} sn": "{n} सैनिक, ताकत ×{g}, {sn} सेकंड", // BRL1
+  "🎺 {ad} {n}. seviyeye çıktı!": "🎺 {ad} स्तर {n} पर पहुँचे!", // BRL1
+  "🎺 {ad} artık seninle!": "🎺 {ad} अब तुम्हारे साथ हैं!", // BRL1
 };

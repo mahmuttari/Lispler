@@ -7492,6 +7492,8 @@ function _refreshShopIc() {
     yOge.appendChild(yBtn);
     content.appendChild(yOge);
 
+    if (typeof brlMarketBolumu === "function") brlMarketBolumu(content); // BRL1: yardımcı birlikler (zümrüt ve elmasla)
+
     // TOT1: totem kuleler: geliştirmeyle açılır (kilit ve koşul görünür)
     if (typeof totemListeHTML === "function") {
       const toHeader = document.createElement("div");
@@ -9531,6 +9533,7 @@ function update(dt, now) {
   if (!_mg && typeof totemGuncelle === "function") totemGuncelle(dt); // TOT1: süreli totem kuleler (totem.js)
   dondurBekleyenGonder(performance.now()); // YSG2
   if (!_mg && typeof kuleGuncelle === "function") kuleGuncelle(dt); // KUL1: ileri bölümlerde binilen mitralyöz kulesi (kule.js)
+  if (!_mg && typeof brlGuncelle === "function") brlGuncelle(dt); // BRL1: yardımcı birlik (birlik.js)
   if (typeof susGuncelle === "function") susGuncelle(dt); // AVS1: avcı izi parçacıkları (avci-sus.js)
   if (!_mg && typeof kolGuncelle === "function") kolGuncelle(dt); // KOL2: yerdeki ışıltılı kartlar (koleksiyon.js)
   if (!_mg && typeof aracGuncelle === "function") aracGuncelle(dt, now); // ARC1: tank sürüşü, top, dayanım, infilak (arac.js)
@@ -12225,6 +12228,7 @@ function render() {
   if (typeof balonZeminCiz === "function") balonZeminCiz(ctx); // BAL1: balonun yer gölgesi, bomba hedef halkaları
   if (!_mg && typeof totemZeminCiz === "function") totemZeminCiz(ctx); // TOT1: totem gövdesi, kalkan aurası
   if (!_mg && typeof kuleZeminCiz === "function") kuleZeminCiz(ctx); // KUL1: mitralyöz kulesinin tabanı
+  if (!_mg && typeof brlZeminCiz === "function") brlZeminCiz(ctx); // BRL1: yardımcı birliğin askerleri
   if (typeof susZeminCiz === "function") susZeminCiz(ctx); // AVS1: avcının ayak halesi ve iz parçacıkları
   if (!_mg && typeof kolYerCiz === "function") kolYerCiz(ctx); // KOL2: yerde ışıldayan kartlar
 
@@ -12258,6 +12262,7 @@ function render() {
   if (typeof fsCiz === "function") fsCiz(ctx, performance.now()); // FSK1: gerçekçi havai fişek (roket, ince izli yıldızlar, çıtırtı, duman; havai-fisek.js)
   if (!_mg && typeof totemUstCiz === "function") totemUstCiz(ctx); // TOT1: totem okları, şimşek çizgisi
   if (!_mg && typeof kuleUstCiz === "function") kuleUstCiz(ctx); // KUL1: namlu, mermiler, ısı çubuğu
+  if (!_mg && typeof brlUstCiz === "function") brlUstCiz(ctx); // BRL1: ok, gülle, buz topu
   if (typeof atisUstCiz === "function") atisUstCiz(ctx); // ATS1: havadaki parabol topu
   if (!_mg && typeof yolculukKilitleriCiz === "function") yolculukKilitleriCiz(ctx); // KLT1: köprü kilidi açılma görseli (yolculuk.js)
   if (typeof kasirgaCiz === "function" && !game.player.dead && (game.player.kasirgaUntil || 0) > performance.now()) {

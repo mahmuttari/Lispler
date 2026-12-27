@@ -2804,4 +2804,21 @@ I18N.es = {
   "Tırtıl": "Oruga", // MGB1
   "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "Al crecer cambia a un cuerpo totalmente nuevo y se vuelve mariposa o polilla.", // MGB1
   "🔎 Böceklere dokun, onları tanı!": "🔎 ¡Toca los bichos para conocerlos!", // MGB1
+  "Okçular": "Arqueros", // BRL1
+  "Mızraklılar": "Lanceros", // BRL1
+  "Buz Büyücüleri": "Magos de hielo", // BRL1
+  "Topçular": "Artilleros", // BRL1
+  "Uzaktan ok yağdırır.": "Lanzan flechas desde lejos.", // BRL1
+  "Yaklaşan hayalete koşar, dürter ve geri iter.": "Corren hacia los fantasmas cercanos, los pinchan y los empujan.", // BRL1
+  "Buz topu atar, vurduğu hayaletler yavaşlar.": "Lanzan bolas de hielo que ralentizan a los fantasmas.", // BRL1
+  "Gülle atar, düştüğü yerdeki kalabalığı dağıtır.": "Lanzan balas de cañón que dispersan a la multitud.", // BRL1
+  "🎺 Önce Mağaza'dan bir birlik aç!": "🎺 ¡Primero desbloquea una tropa en la Tienda!", // BRL1
+  "⏳ Birlik {sn} sn sonra hazır": "⏳ Tropa lista en {sn} s", // BRL1
+  "Birlik çağır": "Llamar tropa", // BRL1
+  "🔒 {ad}: Mağaza'dan {n} 💚 ile açılır": "🔒 {ad}: se desbloquea en la Tienda por {n} 💚", // BRL1
+  "🎺 <b>Yardımcı Birlikler</b>": "🎺 <b>Tropas de ayuda</b>", // BRL1
+  "Oyunda boru düğmesine dokun, birlik arkandan koşup gelsin. Basılı tutunca birlik değişir.": "Toca el botón del cuerno en el juego y la tropa llegará corriendo por detrás. Mantenlo pulsado para cambiar de tropa.", // BRL1
+  "{n} asker, güç ×{g}, {sn} sn": "{n} soldados, fuerza ×{g}, {sn} s", // BRL1
+  "🎺 {ad} {n}. seviyeye çıktı!": "🎺 ¡{ad} subió al nivel {n}!", // BRL1
+  "🎺 {ad} artık seninle!": "🎺 ¡{ad} ya están contigo!", // BRL1
 };

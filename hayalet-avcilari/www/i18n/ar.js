@@ -2802,4 +2802,21 @@ I18N.ar = {
   "Tırtıl": "اليرقة", // MGB1
   "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "عندما تكبر يتحول جسمها إلى جسم جديد تمامًا، وتصبح فراشة أو عثة.", // MGB1
   "🔎 Böceklere dokun, onları tanı!": "🔎 المس الحشرات لتتعرف عليها!", // MGB1
+  "Okçular": "الرماة", // BRL1
+  "Mızraklılar": "حملة الرماح", // BRL1
+  "Buz Büyücüleri": "سحرة الجليد", // BRL1
+  "Topçular": "المدفعيون", // BRL1
+  "Uzaktan ok yağdırır.": "يمطرون السهام من بعيد.", // BRL1
+  "Yaklaşan hayalete koşar, dürter ve geri iter.": "يركضون نحو الأشباح القريبة وينكزونها ويدفعونها للخلف.", // BRL1
+  "Buz topu atar, vurduğu hayaletler yavaşlar.": "يرمون كرات جليد تبطئ الأشباح التي تصيبها.", // BRL1
+  "Gülle atar, düştüğü yerdeki kalabalığı dağıtır.": "يطلقون قذائف تفرّق الحشد حيث تسقط.", // BRL1
+  "🎺 Önce Mağaza'dan bir birlik aç!": "🎺 افتح فرقة من المتجر أولًا!", // BRL1
+  "⏳ Birlik {sn} sn sonra hazır": "⏳ الفرقة جاهزة بعد {sn} ث", // BRL1
+  "Birlik çağır": "استدعِ الفرقة", // BRL1
+  "🔒 {ad}: Mağaza'dan {n} 💚 ile açılır": "🔒 {ad}: تُفتح من المتجر مقابل {n} 💚", // BRL1
+  "🎺 <b>Yardımcı Birlikler</b>": "🎺 <b>فرق المساعدة</b>", // BRL1
+  "Oyunda boru düğmesine dokun, birlik arkandan koşup gelsin. Basılı tutunca birlik değişir.": "المس زر البوق أثناء اللعب لتأتي الفرقة راكضة من خلفك. اضغط مطولًا لتغيير الفرقة.", // BRL1
+  "{n} asker, güç ×{g}, {sn} sn": "{n} جنود، القوة ×{g}، {sn} ث", // BRL1
+  "🎺 {ad} {n}. seviyeye çıktı!": "🎺 وصلت {ad} إلى المستوى {n}!", // BRL1
+  "🎺 {ad} artık seninle!": "🎺 {ad} معك الآن!", // BRL1
 };

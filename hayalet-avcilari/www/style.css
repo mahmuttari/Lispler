@@ -4500,3 +4500,23 @@ body.is-tablet .mag-bilgi { font-size: 18px; max-width: 560px; }
 @keyframes htpTitre { 0%,100% { transform: scale(.9) rotate(-4deg); } 50% { transform: scale(.94) rotate(4deg); } }
 .htp-kol { position: absolute; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.5); display: none; pointer-events: none; }
 .htp-kol.acik { display: block; } .htp-kol i { position: absolute; inset: 24px; border-radius: 50%; background: rgba(255,255,255,.75); }
+
+/* BRL1: yardımcı birlik düğmesi, seçme paneli, mağaza satırları (birlik.js) */
+.birlik-kim { display: block; width: 100%; height: 100%; background: center / contain no-repeat; pointer-events: none; }
+.birlik-btn .totem-ikon { width: 96%; height: 96%; }
+.birlik-btn .birlik-kim { animation: birlik-nefes 1.6s ease-in-out infinite; }
+.birlik-btn .birlik-boru { position: absolute; top: -10px; inset-inline-start: -10px; width: 54%; height: 54%; background: url("gorsel/birlik/boru.webp") center / contain no-repeat; pointer-events: none; }
+.birlik-btn.hazir .birlik-boru { animation: birlik-boru 1.8s ease-in-out infinite; }
+.birlik-btn.sarjda .birlik-boru { filter: grayscale(0.85) brightness(0.7); }
+@keyframes birlik-nefes { 50% { transform: translateY(-3%) scale(1.03); } }
+@keyframes birlik-boru { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-14deg) scale(1.15); } 80% { transform: rotate(10deg) scale(1.15); } 90% { transform: rotate(-6deg); } }
+.birlik-panel { position: fixed; z-index: 12; display: none; gap: 6px; padding: 8px; border-radius: 16px; background: rgba(15, 10, 30, 0.82); border: 1.5px solid rgba(255, 255, 255, 0.35); }
+.birlik-panel.open { display: flex; }
+.birlik-sec { position: relative; width: 58px; height: 66px; min-width: 0; margin: 0; padding: 2px 2px 14px; border-radius: 12px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.12); box-shadow: none; touch-action: manipulation; }
+.birlik-sec.secili { border-color: var(--renk); background: rgba(255, 255, 255, 0.24); }
+.birlik-sec.kilit .birlik-kim { filter: grayscale(1) brightness(0.6); }
+.birlik-sec .birlik-ad { position: absolute; inset-inline: 0; bottom: 2px; text-align: center; font: 800 12px/1 var(--font-baslik, Nunito, sans-serif); color: #fff; }
+.birlik-oge .birlik-kim.canli { width: 56px; height: 56px; background-image: var(--a); animation: birlik-atis 2.4s steps(1) infinite; }
+@keyframes birlik-atis { 0%, 100% { background-image: var(--a); } 50% { background-image: var(--b); } 72% { background-image: var(--c); } 86% { background-image: var(--a); } }
+.birlik-kese { font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .birlik-btn .birlik-kim, .birlik-btn .birlik-boru, .birlik-oge .birlik-kim.canli { animation: none; } }

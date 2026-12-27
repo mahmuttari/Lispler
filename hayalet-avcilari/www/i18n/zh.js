@@ -2804,4 +2804,21 @@ I18N.zh = {
   "Tırtıl": "毛毛虫", // MGB1
   "Büyürken yepyeni bir bedene dönüşür; sonunda kelebek ya da güve olur.": "它长大时会变成全新的身体，最后成为蝴蝶或飞蛾。", // MGB1
   "🔎 Böceklere dokun, onları tanı!": "🔎 点一点小虫，认识它们！", // MGB1
+  "Okçular": "弓箭手", // BRL1
+  "Mızraklılar": "长矛卫士", // BRL1
+  "Buz Büyücüleri": "寒冰法师", // BRL1
+  "Topçular": "炮手", // BRL1
+  "Uzaktan ok yağdırır.": "从远处放箭。", // BRL1
+  "Yaklaşan hayalete koşar, dürter ve geri iter.": "冲向靠近的幽灵，把它们戳退。", // BRL1
+  "Buz topu atar, vurduğu hayaletler yavaşlar.": "投出冰球，被击中的幽灵会变慢。", // BRL1
+  "Gülle atar, düştüğü yerdeki kalabalığı dağıtır.": "投射炮弹，炸散落点的幽灵群。", // BRL1
+  "🎺 Önce Mağaza'dan bir birlik aç!": "🎺 请先在商店解锁一支部队！", // BRL1
+  "⏳ Birlik {sn} sn sonra hazır": "⏳ 部队 {sn} 秒后就绪", // BRL1
+  "Birlik çağır": "召唤部队", // BRL1
+  "🔒 {ad}: Mağaza'dan {n} 💚 ile açılır": "🔒 {ad}：在商店用 {n} 💚 解锁", // BRL1
+  "🎺 <b>Yardımcı Birlikler</b>": "🎺 <b>援军部队</b>", // BRL1
+  "Oyunda boru düğmesine dokun, birlik arkandan koşup gelsin. Basılı tutunca birlik değişir.": "游戏中点号角按钮，部队会从你身后跑来。按住可更换部队。", // BRL1
+  "{n} asker, güç ×{g}, {sn} sn": "{n} 名士兵，威力 ×{g}，{sn} 秒", // BRL1
+  "🎺 {ad} {n}. seviyeye çıktı!": "🎺 {ad}升到 {n} 级！", // BRL1
+  "🎺 {ad} artık seninle!": "🎺 {ad}加入了你！", // BRL1
 };

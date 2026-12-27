@@ -45,7 +45,7 @@ test('mağaza metinleri: tr-TR ve en-US, Play sınırları içinde', () => {
   assert.match(m.listings['en-US'].shortDescription, /PDF reader/);
   for (const l of Object.values(m.listings)) assert.doesNotMatch(l.fullDescription, /oturum aç|giriş yap|hesabınla|sign in|log in/i);
   assert.match(m.details.contactEmail, /^[^@\s]+@[^@\s]+\.[a-z]+$/);
-  assert.equal(m.details.contactWebsite, 'https://mahmuttari.github.io/master-office/');
+  assert.equal(m.details.contactWebsite, 'https://masterofficeapp.com/');
   // Play meta veri kuralları: adda emoji / büyük harf / "en iyi" / "ücretsiz" yok
   for (const l of Object.values(m.listings)) assert.doesNotMatch(l.title + l.shortDescription, /en iyi|ücretsiz|best|free|#1/i);
 });

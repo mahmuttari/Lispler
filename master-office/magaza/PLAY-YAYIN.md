@@ -103,7 +103,7 @@ android-telefon` (7 sahne).
 | Varsayılan dil | Türkçe – tr-TR; çeviri en-US (API yükler) |
 | Uygulama / oyun · fiyat | **Uygulama** · **Ücretsiz** (AdMob + yıllık abonelikler) |
 | Kategori · etiketler | **Verimlilik**; etiketler listede varsa Belge görüntüleyici, PDF, Ofis gibi en yakın 5 tanesi |
-| İletişim e-postası · web sitesi | `info@marfen.com.tr` · `https://mahmuttari.github.io/master-office/` |
+| İletişim e-postası · web sitesi | `info@marfen.com.tr` · `https://masterofficeapp.com/` |
 | Gizlilik politikası | `https://mahmuttari.github.io/master-office/gizlilik.html` (kaynak: `mahmuttari/mahmuttari.github.io` › `master-office/`; Pages main'den yayınlar) |
 | Kullanıcılar | `mahmuttari@gmail.com`: hesabın sahibi (zaten tam yetkili). `bunyaminodabasi@gmail.com`: **hesap genelinde Yönetici (tüm izinler)**. İkisi de dahili test kullanıcısı ve lisans test kullanıcısı |
 | Ülkeler | Tüm ülkeler ve bölgeler |

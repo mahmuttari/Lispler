@@ -2,7 +2,7 @@
 
 `android/play.mjs magaza` (`PLAY_UYGULAMA=masteroffice`) bu dosyadan "Uygulama adı", "Destek e-postası", "Gizlilik
 politikası" satırlarını ve "Kısa açıklama" / "Uzun açıklama" bölümlerini okur (ad ≤30, kısa ≤80, uzun ≤4000 karakter).
-Web sitesi adresi gizlilik politikası adresinden çıkarılır. İngilizce metin `diller/en-US.md`'dedir (aynı biçim +
+Web sitesi "Web sitesi" satırından gelir (27 Aralık 2026: Play'deki mevcut adres korunur). İngilizce metin `diller/en-US.md`'dedir (aynı biçim +
 "Sürüm notu" bölümü, ≤500 karakter). Gizlilik ve tanıtım sayfası MARFEN uygulama sayfalarındadır (`mahmuttari/mahmuttari.github.io` › `master-office/`).
 Form cevapları ve görseller `MasterOffice_PlayStore_Paketi`'nden (10 Kasım 2026) **birebir** alındı. Ad, kısa ve uzun
 açıklama 14 Kasım 2026'da mağaza görünürlüğü için yeniden yazıldı (sahip: "market görünürlüğünü artıracak metin çalışmalarını
@@ -18,6 +18,7 @@ sahibi kullanıcıdır; kaynak kodu hiçbir yerde yoktur.
 - **Tür ve kategori:** Uygulama · Verimlilik (Productivity)
 - **Hedef kitle:** 18 ve üzeri (13 altı seçilmez)
 - **Gizlilik politikası:** https://mahmuttari.github.io/master-office/gizlilik.html
+- **Web sitesi:** https://masterofficeapp.com/
 - **Destek e-postası:** info@marfen.com.tr
 - **Mağaza dilleri:** tr-TR (varsayılan), en-US
 

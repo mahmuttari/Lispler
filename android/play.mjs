@@ -86,7 +86,8 @@ export function magazaMetinleri(md, ceviriler = {}) {
   const alan = (ad) => mdAlan(md, ad);
   const email = alan('Destek e-postası');
   if (!/^[^@\s]+@[^@\s]+$/.test(email || '')) throw new Error('aciklamalar.md: "Destek e-postası" satırı yok');
-  const site = /^- \*\*Gizlilik politikası:\*\* (https:\/\/\S+?)gizlilik\.html$/m.exec(md)?.[1];
+  // İsteğe bağlı "Web sitesi" satırı; yoksa adres gizlilik politikasından çıkarılır
+  const site = /^- \*\*Web sitesi:\*\* (https:\/\/\S+)$/m.exec(md)?.[1] ?? /^- \*\*Gizlilik politikası:\*\* (https:\/\/\S+?)gizlilik\.html$/m.exec(md)?.[1];
   return {
     details: { defaultLanguage: 'tr-TR', contactEmail: email, ...(site ? { contactWebsite: site } : {}) },
     listings: { 'tr-TR': listing, ...Object.fromEntries(Object.entries(ceviriler).map(([dil, cmd]) => [dil, listingOku(cmd, dil)])) },

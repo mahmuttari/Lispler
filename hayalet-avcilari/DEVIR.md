@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 27 Aralık 2026 (yerel, MARFEN): MNH1 ana menü hayaletleri (YALNIZ YEREL, yayın onayı yok; dal menu-hayalet)
+## 27 Aralık 2026 (yerel, MARFEN): MNH1 ana menü hayaletleri (web yayını 27 Ara; kullanıcı: "Menü hayaletlerini oyundar.net'e yayınla"; Play yok)
 - Kullanıcı: "Bu hayaletler çok anlamsızca elini kaldırıp indirip duruyor. Daha makul, daha mantıklı, eğlenceli, sevecen hareketler yapsınlar. Bir de böyle üst üste gelmesinler bir şeylerle. Bunları güzelleştirir."
 - `www/menu-hayalet.js` (index.html'de game.js'ten ÖNCE: resimler erken gelirse menuDekoruKur onu hemen çağırır). Dört hayalet, dört öykü: ceee, fener bekçisi (ateş böceği), uykucu (bulut), buluttan bakan (#dekor-bakan, dokununca ürker). Eski iki kareli el sallama ve ayrı fener kalktı.
 - Yerleşim sahnenin ölçüsünden ve kaidenin gerçek genişliğinden hesaplanır; yer yoksa alttaki ya da üstteki gösterilmez. Kayan yıldız `.kayan-yol` şeridinde, hayaletlerin arasından geçer; yarasa yıldız geçerken sahnede değildir. Kasabadaki küçük `ks-ucan` hayaleti balonun yanında durur.

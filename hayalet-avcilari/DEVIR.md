@@ -1,5 +1,15 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 27 Aralık 2026 (yerel, MARFEN): ULK1 ülke biçimli haritalar, EGK1, AGZ1, DSU2, DAG1, KAO1, DHS1 (web yayını 27 Ara; kullanıcı: "Ülke haritalarını, dere süslerini ve Dünya Turu haritasını oyundar.net'e yayınla, İstanbul ve Cloudflare oda sunucularını da güncelle"; Play yok)
+
+- ULK1: Dünya Turu'nun 51 ülkesi gerçek harita biçiminde oynanır (`ulke-haritasi.js`, veri `ulke-verisi.js`). Eski tur haritaları duruyor: `?ulkeharita=0`. Normal bölümler bire bir aynı. Harita yamaları (`harita-yama/*.json`) ülke haritasında uygulanmaz.
+- EGK1/KAO1: yedi bölge eğik ve kıvrımlı sınırlarla ayrılır. Kıvrım, geçit ve yol verisi çevrimdışı üretilmiş `ulke-kaos.js` tablosundadır (elle düzenlenmez; üretici betikler Drive'da `Hayalet Avcıları/ulke-haritasi-deneme/egik-bolme`).
+- DAG1: sınır dere ya da dağ sırasıdır; dağda köprü yerine kapı vardır (`ulke-dag.js`, kopru.js `kopruKapiMi`). DSU2/AGZ1: hareketli dere kıyısı süsleri ve denize açılan ağızlar (`ulke-canli-donati.js`). Görseller ChatGPT, `www/gorsel/uh-*.webp`.
+- DHS1: Dünya Turu ülke seçimi, oda kurma ve lobi dünya haritasında (`tur-harita.js`).
+- Oda sunucusu: YOLCULUK iletisine isteğe bağlı 6 × 129 satırlık sınır eki, ızgara sınırı 1.600.000 hücre. Ek yoksa eski ileti aynen okunur; protokol SURUM 8 kaldı. İstemci ile sunucu satır sayısı aynı olmalı. Tur odası `yj` 5 (`TUR_ODA_SURUM`): eski istemci tur odasına giremez, normal odalar 4.
+- Sınama: `test/dag1` (9), `test/yd1`, `test/yolculuk`, `test/dunya-turu`, `test/dt1` (son ikisi zaman ölçer, tek başına çalıştır). Yayındaki sürümde de düşenler: bay1, hrt1, srv8 C9, srv2 hız eşliği.
+- Denenmedi: gerçek telefonda akıcılık, gerçek internette iki telefon.
+
 ## 26 Aralık 2026 (yerel, MARFEN): HTP1 + HTP2 Hayalet Topu (web yayını 26 Ara; kullanıcı: "Hayalet Topu'nu sınamalar temizse oyundar.net'e yayınla"; Play yok)
 
 - Çevrimiçi odada her 4 bölümde bir, bölüm başında 90 sn'lik maç açılır (`HTP_AYAR`, hayalet-topu.js). En az 2 kişi; ikisi aynı takımda, boş koltuklar robot. Odadaki herkes `sv >= 7` olmalı (yayından önce açılmış sayfa ya da Play sürümü varsa maç açılmaz), gizli hayalet odasında açılmaz. `?htp=0` kapatır.

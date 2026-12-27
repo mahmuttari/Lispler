@@ -196,7 +196,21 @@
     const c = q.t === "k" ? q.x + q.w / 2 : q.x, e = q.t === "k" ? q.y + q.h / 2 : q.y;
     return d - gurultu(q.g, Math.atan2(y - e, x - c));
   }
-  function engelUzaklik(P, x, y) { let m = Infinity; for (const q of P) m = Math.min(m, parcaUzaklik(q, x, y)); return m; }
+  // EGK1: eğik geçit nehri (P.dilim = dilim yüksekliği; yukarıdan aşağı bitişik dilimler). Yalnız y'ye yakın dilimlere bakılır; sonuç
+  // sinir'den küçükse tam uzaklıktır, değilse sinir'e eşit ya da büyük bir değerdir (kutu bütün haritayı kapladığı için tam tarama ağırdı)
+  function dilimUzaklik(P, x, y, sinir) {
+    const n = P.length, D = P.dilim; let m = Infinity; if (!n) return m;
+    let i = Math.max(0, Math.min(n - 1, Math.floor((y - P[0].y) / D)));
+    while (i > 0 && P[i].y > y) i--; // dünya dışında kalan dilimler atlanmış olabilir: sıra y'den doğrudan çıkmaz
+    while (i + 1 < n && P[i + 1].y <= y) i++;
+    for (let k = 0; k < n; k++) {
+      if ((k - 1) * D >= Math.min(m, sinir)) break;
+      if (i - k >= 0) m = Math.min(m, parcaUzaklik(P[i - k], x, y));
+      if (k && i + k < n) m = Math.min(m, parcaUzaklik(P[i + k], x, y));
+    }
+    return m;
+  }
+  function engelUzaklik(P, x, y, sinir = Infinity) { if (P.dilim) return dilimUzaklik(P, x, y, sinir); let m = Infinity; for (const q of P) m = Math.min(m, parcaUzaklik(q, x, y)); return m; }
   // Birleşimin dış hattı boyunca noktalar (her parçanın b kadar büyütülmüş çevresinden, başka parçanın içinde
   // kalmayanlar); y'ye göre sıralı. (Taslaktaki denetim noktayı yarı yola çekip b ile karşılaştırdığı için b ≥ 2'de hiç
   // nokta dönmüyordu: kamış, lav kıyısı taşları ve palmiye çizilmiyordu.)
@@ -740,7 +754,7 @@
       if (!adaylar) continue;
       for (const o of adaylar) {
         if (x + r <= o.x || x - r >= o.x + o.w || y + r <= o.y || y - r >= o.y + o.h) continue;
-        const d = o.carpisma ? engelUzaklik(o.carpisma, x - o.x, y - o.y) : parcaUzaklik({ t: "k", x: o.x, y: o.y, w: o.w, h: o.h, rr: 0 }, x, y);
+        const d = o.carpisma ? engelUzaklik(o.carpisma, x - o.x, y - o.y, m) : parcaUzaklik({ t: "k", x: o.x, y: o.y, w: o.w, h: o.h, rr: 0 }, x, y);
         if (d < m) m = d;
       }
     }
@@ -761,7 +775,7 @@
           if (Math.hypot(x - cx, y - cy) < r) return true;
           continue;
         }
-        if (engelUzaklik(o.carpisma, x - o.x, y - o.y) < r) return true;
+        if (engelUzaklik(o.carpisma, x - o.x, y - o.y, r) < r) return true;
       }
     }
     return false;

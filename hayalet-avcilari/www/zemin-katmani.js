@@ -452,7 +452,7 @@
     try {
       if (typeof game === "undefined" || !game) return false;
       const d = game._yolculukDuzen;
-      return !!(d && d.arena && x >= d.arena.x0);
+      return !!(d && d.arena && (d.egik ? hangiBolge(x, y) === 7 : x >= d.arena.x0));
     } catch (e) { return false; }
   }
 
@@ -973,6 +973,7 @@
     c.lineCap = "round";
     c.lineJoin = "round";
     yield;
+    if (window.UlkeHarita && window.UlkeHarita.acik) yield* window.UlkeHarita.parcaZemin(c, ox, oy, PARCA); // ULK1
     // Alan çeşitliliği: yumuşak zemin lekeleri yolların altına boyanır
     for (const leke of (zemin.lekeler || [])) {
       if (!leke) continue;
@@ -1018,6 +1019,7 @@
     }
     // Düzensiz yol katmanını parçaya bindir (hafif dış gölge + kendisi)
     if (kc && katman) {
+      if (window.UlkeHarita && window.UlkeHarita.acik) window.UlkeHarita.yolKirp(kc); // ULK1
       c.save();
       c.setTransform(1, 0, 0, 1, 0, 0);
       const w = katman.width, h = katman.height;
@@ -1033,6 +1035,7 @@
       }
       c.restore();
     }
+    if (window.UlkeHarita && window.UlkeHarita.acik) window.UlkeHarita.parcaUst(c, ox, oy, PARCA); // ULK1
     // ZEM1B: temas gölgeleri ve taban süsleri (yolların üstüne; parça başına bir kez)
     for (const g of (zemin.golgeler || [])) {
       if (!g) continue;
@@ -1189,7 +1192,7 @@
           if (Array.isArray(z._sablonYol) && z._sablonYol.length) {
             // YER1: şablonun "yol" noktaları ana patikaya yön verir
             noktalar = bas.slice();
-            for (const p of z._sablonYol) if (!K || (p.x < solSinir && p.x > sagSinir)) noktalar.push({ x: p.x, y: p.y });
+            for (const p of z._sablonYol) if (!K || d.egik || (p.x < solSinir && p.x > sagSinir)) noktalar.push({ x: p.x, y: p.y });
             for (const p of son) noktalar.push(p);
           } else {
             noktalar = araliNoktalar(basSon, son[0], bolum, ulke, i * 2 + 1);
@@ -1208,9 +1211,9 @@
         }
         {
           const bas = oncekiDuz ? oncekiDuz : [onceki];
-          const arenaNokta = araliNoktalar(bas[bas.length - 1], { x: d.arena.x0 - 20, y: A.worldH / 2 }, bolum, ulke, 999);
+          const arenaNokta = araliNoktalar(bas[bas.length - 1], { x: d.arena.x0 - 20, y: yolculukOrtaY() }, bolum, ulke, 999);
           // Arena girişi köprü ucundan önceyse (arena köprüye bitişik) yol eksende düz biter, geri dönmez
-          const arenayaDuz = oncekiDuz && bas[bas.length - 1].x >= d.arena.x0 - 60;
+          const arenayaDuz = oncekiDuz && !d.egik && bas[bas.length - 1].x >= d.arena.x0 - 60;
           const yol = { noktalar: arenayaDuz ? bas.slice() : oncekiDuz ? bas.slice(0, -1).concat(arenaNokta) : arenaNokta, gen: 64 };
           if (oncekiDuz) { yol.duzBas = KYB_CIKIS; yol.kafaBas = oncekiKafa; }
           yollar.push(yol);

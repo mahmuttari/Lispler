@@ -58,7 +58,7 @@
   var DMERMI_NEDEN = { DEGDI: 1, VURULDU: 2, PATLADI: 3, CAN: 4, SONDU: 5 }; // SRV12
   var HARITA_BASLIK = 12;
   var HARITA_PARCA_EN_COK = 3000;
-  var IZGARA_EN_COK = 600000;
+  var IZGARA_EN_COK = 1600000; // ULK1
   var GIRDI_EN_COK = 8;          // bir iletideki en çok girdi
   var GIRDI_BOY = 9;
   var VARLIK_BOY = 9;
@@ -485,11 +485,13 @@
 
   function u16Yaz(u, o, v) { v = sayiKirp(v || 0, 0, 65535); u[o] = v & 255; u[o + 1] = v >> 8; return o + 2; } // SRV13: küçük-uçlu (LE)
   function u16Oku(u, o) { return u[o] | (u[o + 1] << 8); } // SRV13
+  var YOL_SINIR_BAYT = 6 * 129 * 2; // EGK1: YOLCULUK iletisinin isteğe bağlı eki (eğik bölme sınırları)
   function yolculukYaz(o) { // SRV13
     var yuvalar = o.yuvalar || [];
     var bolgeler = o.bolgeler || [];
     var n = Math.min(yuvalar.length, 64); // SRV13: okuyucu 64'ten çoğunu reddeder
-    var u = new Uint8Array(4 + 7 * 10 + n * 7);
+    var sn = o.sinirlar && o.sinirlar.length === 6 ? YOL_SINIR_BAYT : 0; // EGK1
+    var u = new Uint8Array(4 + 7 * 10 + n * 7 + sn);
     var o2 = 0;
     u[o2++] = TUR.YOLCULUK;
     o2 = u16Yaz(u, o2, o.kurulum);
@@ -509,6 +511,7 @@
       u[o2++] = sayiKirp(y.r, 0, 255);
       u[o2++] = sayiKirp(y.bolge, 0, 255);
     }
+    if (sn) for (var a = 0; a < 6; a++) for (var c = 0; c < 129; c++) o2 = u16Yaz(u, o2, o.sinirlar[a][c]); // EGK1
     return u;
   }
   function yolculukOku(u) { // SRV13
@@ -517,7 +520,8 @@
     var kurulum = u16Oku(u, 1); // SRV13: [21][kurulum u16][yuvaSay u8]
     var n = u[3];
     if (n > 64) return null;
-    if (u.length !== 4 + 7 * 10 + n * 7) return null;
+    var ek = u.length === 4 + 7 * 10 + n * 7 + YOL_SINIR_BAYT; // EGK1
+    if (!ek && u.length !== 4 + 7 * 10 + n * 7) return null;
     var o = 4;
     var bolgeler = [];
     for (var i = 0; i < 7; i++) {
@@ -539,7 +543,9 @@
       if (y.bolge < 1 || y.bolge > 7) return null;
       yuvalar.push(y);
     }
-    return { kurulum: kurulum, bolgeler: bolgeler, yuvalar: yuvalar };
+    var son = { kurulum: kurulum, bolgeler: bolgeler, yuvalar: yuvalar };
+    if (ek) { son.sinirlar = []; for (var a = 0; a < 6; a++) { var dz = []; for (var c = 0; c < 129; c++) { dz.push(u16Oku(u, o)); o += 2; } son.sinirlar.push(dz); } } // EGK1
+    return son;
   }
   function yolDurumYaz(o) { // SRV13
     var u = new Uint8Array(5);

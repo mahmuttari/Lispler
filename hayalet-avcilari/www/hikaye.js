@@ -70,6 +70,7 @@ function hikayeHatiraYeri(kod, veri) {
   if (typeof yolculukAcik === "function" && yolculukAcik() && typeof yolculukDuzeni === "function") {
     const d = yolculukDuzeni();
     minX = d.zones[0].x0 + 40; maxX = d.zones[3].x1 - 40;
+    if (d.egik) { const k = d.zones.slice(0, 4).map((z) => z.ic); minX = Math.min(...k.map((q) => q.x0)); maxX = Math.max(...k.map((q) => q.x1)); minY = Math.min(...k.map((q) => q.y0)); maxY = Math.max(...k.map((q) => q.y1)); } // EGK1
   }
   for (let i = 0; i < 800; i++) {
     const x = minX + rng() * (maxX - minX), y = minY + rng() * (maxY - minY);

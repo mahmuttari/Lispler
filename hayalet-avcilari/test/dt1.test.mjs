@@ -126,11 +126,12 @@ try {
       const cv = document.createElement('canvas'); cv.width = 600; cv.height = 600;
       const x = cv.getContext('2d');
       const z = game._yolculukDuzen.zones[0], egri = z._gecitEgri;
-      const camx = egri.merkez - 300, camy = 0;
+      const sy = UlkeHarita.acik ? Math.round(z.gate.cy) - 250 : 300; // ULK1: ülke haritasında y=300 deniz ya da komşu ülke olabilir
+      const camx = egri.merkez - 300, camy = sy - 300;
       game.camera = { x: camx, y: camy }; game.W = 600; game.H = 600;
       x.save(); x.translate(-camx, -camy); yolculukGecitCiz(x); x.restore();
-      const sy = 300, wx = egri.merkez + egri.offset(sy);
-      const d = x.getImageData(Math.round(wx - camx), sy, 1, 1).data;
+      const wx = egri.merkez + egri.offset(sy);
+      const d = x.getImageData(Math.round(wx - camx), 300, 1, 1).data;
       return { r: d[0], g: d[1], b: d[2], a: d[3] };
     };
   });
@@ -197,7 +198,9 @@ try {
       }
       const p = { aile, kod, kopruAcik: yolculukTemaParca('kopru-acik'), kopruKapali: yolculukTemaParca('kopru-kapali'), arena: yolculukTemaParca('arena'),
         tabela: yolculukTemaParca('tabela'), bayrak: yolculukTemaParca('bayrak'), nehir: yolculukTemaParca('nehir') };
-      const d = game._yolculukDuzen, z = d.zones[0], g = z.gate;
+      const dagda = (i) => !!(UlkeHarita.dagMi && UlkeHarita.dagMi(i));
+      const d = game._yolculukDuzen, z = d.zones[[0, 1, 2, 3, 4, 5].find((i) => !dagda(i)) ?? 0], g = z.gate; // DAG1: köprü nehir sınırındadır, dağ sınırında kapı durur
+      p.dagda = dagda(z.i - 1);
       game.W = 600; game.H = 600;
       game.kopruAcik = new Array(6).fill(false); game._kopruAnim = {};
       game.camera = { x: g.x0 - 120, y: g.bridgeY0 - 120 };
@@ -205,7 +208,8 @@ try {
       game.kopruAcik = new Array(6).fill(true); game._kopruAnim = {};
       game.camera = { x: Math.min(g.x0, g.x1) - 120, y: g.bridgeY0 - 120 };
       p.cAcik = __ciz((x) => koprulerCiz(x));
-      game.camera = { x: d.arena.x0 - 300, y: A.worldH / 2 - 300 };
+      const tak = UlkeHarita.acik && yolculukTakYer(d);
+      game.camera = tak ? { x: tak.x - 150, y: tak.y - 100 } : { x: d.arena.x0 - 300, y: A.worldH / 2 - 300 }; // ULK1: ülke haritasında tak son köprünün ağzındadır
       p.cArena = __ciz((x) => yolculukTemaParcalariCiz(x));
       o.iller.push(p);
     }
@@ -225,6 +229,7 @@ try {
   sina('Dünya Turu: kapalı/açık köprü aile resminden, arena girişi ZTK1 takı, yol<n>-* çizilmez', () => {
     for (const p of tur.iller) {
       const a = p.aile;
+      assert.ok(!p.dagda, `${a}: nehir sınırı kalmadı`);
       assert.ok(p.cKapali.srcs.some((s) => s.includes(`yolA-${a}-kopru-kapali`)), `${a} kapalı: ${p.cKapali.srcs}`);
       assert.ok(p.cAcik.srcs.some((s) => s.includes(`yolA-${a}-kopru-acik`)), `${a} açık: ${p.cAcik.srcs}`);
       // UTK1: ülkesinin 3B takı varsa o (tak-<KOD>-arka/on), yoksa ortak tak (boyalı tuval kaynağı da tak-arka/on'dur)

@@ -100,7 +100,7 @@ try {
         }
       }
       const bas = yolculukBaslangic();
-      const yol = yolculukYolVarMi(bas.x, bas.y, A.worldW - A.startW, A.worldH / 2);
+      const yol = yolculukYolVarMi(bas.x, bas.y, A.arenaHedefX || A.worldW - A.startW, yolculukOrtaY());
       const k = game.kopruler[0];
       game.player.x = k.a - 55; game.player.y = k.c; game.player.invuln = 1e9;
       game.inputDir = { x: 1, y: 0 };

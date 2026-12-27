@@ -64,7 +64,7 @@ function yon1Sifirla(y) {
 function yon1GecitHedefi(y, px) {
   if (typeof yolculukAcik !== "function" || !yolculukAcik() || !game._yolculukDuzen || !Array.isArray(game.kopruAcik)) return false;
   const duzen = game._yolculukDuzen, zones = duzen.zones;
-  const b = hangiBolge(px);
+  const b = hangiBolge(px, game.player.y);
   if (b >= 7) return false; // arena: boss akışı kendi yürür
   let aktif = 7; // ilk kapalı köprünün bölgesi (köprüler yalnız bölge temizlenince açılır)
   for (let i = 0; i < game.kopruAcik.length; i++) if (!game.kopruAcik[i]) { aktif = i + 1; break; }
@@ -88,7 +88,7 @@ function yon1Guncelle(dt) {
   if (sus) { yon1Sifirla(y); y.acik = Math.max(0, y.acik - dt * 4); return; }
   const cam = game.camera, W = game.W, H = game.H, pay = YON1.pay;
   const yolculuk = typeof yolculukAcik === "function" && yolculukAcik() && !!game._yolculukDuzen;
-  if (yolculuk && hangiBolge(p.x) === 7) { yon1Sifirla(y); y.acik = Math.max(0, y.acik - dt * 4); return; }
+  if (yolculuk && hangiBolge(p.x, p.y) === 7) { yon1Sifirla(y); y.acik = Math.max(0, y.acik - dt * 4); return; }
 
   // Ekranda (pay dâhil) hayalet var mı; yoksa ekran dışındaki en yakın canlı hayalet
   let ekranda = false, enYakin = null, enD = Infinity;

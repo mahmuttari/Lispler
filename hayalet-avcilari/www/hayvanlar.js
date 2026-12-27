@@ -232,7 +232,7 @@ function hayvanEngelKutulari() {
   hayvanZeminTazele();
   HY.arenaX = Infinity;
   const d = g._yolculukDuzen;
-  if (d && d.arena && Number.isFinite(d.arena.x0)) HY.arenaX = d.arena.x0 - 300;
+  if (d && d.arena && !d.egik && Number.isFinite(d.arena.x0)) HY.arenaX = d.arena.x0 - 300;
   if (g.yolculuk && typeof yolculukBaslangic === "function") { const b = yolculukBaslangic(); HY.bas.x = b.x; HY.bas.y = b.y; }
   else { HY.bas.x = (g.worldW || 0) / 2; HY.bas.y = (g.worldH || 0) / 2; }
 }

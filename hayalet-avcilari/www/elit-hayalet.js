@@ -229,7 +229,7 @@ function elitHareket(g, hedef, dt, now, hiz) {
           for (let i = 0; i < 8 && k.mx === undefined; i++) {
             const a = elitRnd(g.elSeed, k.n * 8 + i) * Math.PI * 2;
             const mx = ba.x + Math.cos(a) * 110, my = ba.y + Math.sin(a) * 110;
-            const bol = typeof hangiBolge === "function" ? hangiBolge(mx) === hangiBolge(g.x) : true;
+            const bol = typeof hangiBolge === "function" ? hangiBolge(mx, my) === hangiBolge(g.x, g.y) : true;
             if (bol && mx > 40 && my > 40 && mx < game.worldW - 40 && my < game.worldH - 40 && !collidesWalls(mx, my, g.r) &&
                 !(typeof collidesWaters === "function" && collidesWaters(mx, my, g.r))) { k.mx = mx; k.my = my; }
           }

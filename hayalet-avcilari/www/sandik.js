@@ -270,8 +270,8 @@ function sandikInisNoktalari(s, n, tuz, dolu = []) {
   const uygun = (x, y) => {
     if (x < 20 || x > A.worldW - 20 || y < 20 || y > A.worldH - 20) return false;
     if (typeof yolculukYuruyebilir === "function" && !yolculukYuruyebilir(x, y, 12)) return false;
-    if (typeof hangiBolge === "function" && hangiBolge(x) !== s.bolge) return false;
-    if (duzen && duzen.zones.some((z) => x >= z.gate.x0 - 12 && x <= z.gate.x1 + 12)) return false;
+    if (typeof hangiBolge === "function" && hangiBolge(x, y) !== s.bolge) return false;
+    if (duzen && duzen.egik ? yolculukYasakKutu(x - 6, y - 6, 12, 12, duzen, duzen.zones[s.bolge - 1] || duzen.zones[5], 0, 2) : duzen && duzen.zones.some((z) => x >= z.gate.x0 - 12 && x <= z.gate.x1 + 12)) return false;
     return !sonuc.concat(dolu).some((q) => Math.hypot(q.x - x, q.y - y) < SANDIK.sacAralik);
   };
   for (let j = 0; j < n; j++) {
@@ -689,7 +689,7 @@ function sandikDurumUygula(m) {
   let yeniBoss = false;
   if ((m & 120) && !game.sandiklar.some((s) => s.boss) && game._yolculukDuzen) {
     const ar = game._yolculukDuzen.arena;
-    const nokta = game.bossSon || { x: (ar.x0 + ar.x1) / 2, y: YOLCULUK_AYAR.worldH / 2 };
+    const nokta = game.bossSon || { x: (ar.x0 + ar.x1) / 2, y: yolculukOrtaY() };
     yeniBoss = !!bossSandiklariKur(nokta.x, nokta.y, true);
   }
   for (const s of game.sandiklar) {

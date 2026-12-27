@@ -632,7 +632,15 @@
       <button class="lb-tab" data-sekme="defter" onclick="turSekmesi('defter')">📖 Defter</button>
     </div>
     <div id="tur-yakinda-banner" class="tur-yakinda-banner-wrap" style="display:none"></div>
-    <div id="tur-liste" class="tur-liste"></div>
+    <div id="tur-liste" class="tur-rota">
+      <div id="tur-harita-sec"></div>
+      <div class="th-secim">
+        <button type="button" id="tur-onceki" class="kip-btn th-ok" onclick="turUlkeKaydir(-1)">◀</button>
+        <div id="tur-secili" class="tur-kart th-panel" aria-live="polite"></div>
+        <button type="button" id="tur-sonraki" class="kip-btn th-ok" onclick="turUlkeKaydir(1)">▶</button>
+      </div>
+      <div id="tur-yakinda-kart" class="th-yakinda"></div>
+    </div>
     <div id="tur-pasaport" class="tur-pasaport" style="display:none"></div>
     <div id="tur-defter" class="tur-defter" style="display:none"></div>
     <button data-ui-simge="ui-oyna" id="tur-basla" class="btn btn-big btn-play" onclick="dunyaTuruBaslat(true)">▶ Başla</button>
@@ -694,6 +702,7 @@
       <button class="kip-btn active" data-kip="normal" onclick="odaKipiSec('normal')">🎮 Normal</button>
       <button class="kip-btn" data-kip="tur" onclick="odaKipiSec('tur')">🌍 Dünya Turu</button>
     </div>
+    <div id="oda-ulke-harita" style="display:none"></div>
     <div id="oda-ulke-secici" class="oda-ulke-secici" style="display:none">
       <button id="oda-ulke-geri" class="kip-btn" onclick="odaUlkesiKaydir(-1)">◀</button>
       <bdi id="oda-ulke-ad" class="oda-ulke-ad"></bdi>
@@ -716,7 +725,10 @@
       <b id="lobby-kod" class="oda-kodu-deger"></b>
       <span aria-hidden="true">📋</span>
     </button>
-    <div id="lobby-karekod" class="oda-karekod" style="display:none" onclick="karekodBuyut()" role="button" aria-label="QR"></div>
+    <div class="lobi-satir">
+      <div id="lobby-harita" class="th-lobi" style="display:none"></div>
+      <div id="lobby-karekod" class="oda-karekod" style="display:none" onclick="karekodBuyut()" role="button" aria-label="QR"></div>
+    </div>
     <div id="lobby-players" class="lobby-players"></div>
     <p id="lobby-ipucu" class="online-sub lobby-ipucu"></p>
     <button id="lobby-gzh-btn" class="btn gzh-mod-btn" onclick="gzhModDegistir()">👻 Gizli Hayalet modu: KAPALI</button>
@@ -855,6 +867,7 @@
 <script src="kostumler.js"></script>
 <script src="dunya-turu.js"></script>
 <script src="tur-ucus.js"></script>
+<script src="tur-harita.js"></script>
 <script src="bolum-yukle.js"></script>
 <script src="hikaye-veri.js"></script>
 <script src="hikaye.js"></script>
@@ -870,6 +883,10 @@
 <script src="avci-nadir.js"></script>
 <script src="harita-yama.js"></script>
 <script src="game.js"></script>
+<script src="ulke-verisi.js"></script>
+<script src="ulke-dag.js"></script>
+<script src="ulke-kaos.js"></script>
+<script src="ulke-haritasi.js"></script> <!-- ULK1 -->
 <script src="bildirim.js"></script>
 <script src="karekod.js"></script>
 <script src="emoji-mesaj.js"></script>

@@ -134,6 +134,7 @@ I18N.zh = {
   "⭐ Yıldız Tüfeği": "⭐ 星星炮",
   "🌈 Gökkuşağı Işını": "🌈 彩虹光束",
   "🌉 Göllerde sallanan ip köprüler: hızlı geç, ortada oyalanırsan suya düşersin!": "🌉 湖上新增摇晃的绳桥：快速通过，在中间逗留就会掉进水里！",
+  "🚪 Kapı açıldı!": "🚪 大门已打开！",
   "🌉 Köprü açıldı!": "🌉 桥已打开！",
   "🌉 Köprü sallanıyor!": "🌉 桥在摇晃！",
   "🌍 Dünya Turu": "🌍 环游世界",

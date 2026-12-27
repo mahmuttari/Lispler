@@ -14,7 +14,7 @@ const sunucu = http.createServer((q, r) => {
   if (!f.startsWith(WWW) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TUR[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0);
-const adres = `http://127.0.0.1:${sunucu.address().port}/index.html`;
+const adres = `http://127.0.0.1:${sunucu.address().port}/index.html?ulkeharita=0`; // ULK1: düzenleyici ve yamaları eski düz haritalara aittir
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
 const hatalar = [], sonuc = [];
 const s = (ad, ok) => sonuc.push([ad, !!ok]);

@@ -71,6 +71,7 @@
     if (!d || !Array.isArray(d.zones)) return false;
     for (const z of d.zones) {
       if (!z) continue;
+      if (d.egik) { const o = (G.waters || []).find((q) => q.egik && q._z === z.i); if (o && yolculukEgikSudaMi(o, x0, y0, w, h, 12)) return true; continue; } // EGK1
       const sol = z.gecitSol != null ? z.gecitSol : z.gate && z.gate.x0, sag = z.gecitSag != null ? z.gecitSag : z.gate && z.gate.x1;
       if (!sayi(sol) || !sayi(sag)) continue;
       const a = sol - 12, b = sag + 12;
@@ -124,6 +125,7 @@
   }
   // Yamadaki hayvan listesi (ayar.hayvan: [[kod, x, y, grup], ...]) hayvanlariKur'dan hemen sonra kurulur
   function hayvanAnlikKur() {
+    if (window.UlkeHarita && window.UlkeHarita.acik) return; // ULK1: bugünkü TR yaması yalnız bugünkü haritaya aittir
     if (api.devreDisi || cevrimici() || typeof HY !== 'object' || !HY || durum.anahtar !== haritaYamaAnahtari()) return;
     const L = durum.yama.ayar && durum.yama.ayar.hayvan;
     if (!Array.isArray(L) || typeof hayvanTur !== 'function' || typeof hayvanYeni !== 'function') return;
@@ -247,7 +249,7 @@
     ver(o, x, y) {
       o.x = x; o.y = y;
       if (o._hw) { o._hw.x = x - o.w / 2; o._hw.y = y - o.h / 2; }
-      if (typeof hangiBolge === 'function') o.bolge = hangiBolge(x);
+      if (typeof hangiBolge === 'function') o.bolge = hangiBolge(x, y);
     },
     yeni(k, s) {
       if (typeof YOLCULUK_DONATI !== 'object') return null;
@@ -289,7 +291,7 @@
       const K = p.kutu, ox = K ? K.x + K.w / 2 - p.x : 0, oy = K ? K.y + K.h / 2 - p.y : 0;
       p.x = x - ox; p.y = y - oy;
       if (p.b && typeof ulkeDonatiKutu === 'function') p.kutu = ulkeDonatiKutu(p.b, p.tip, p.x, p.y);
-      if (typeof hangiBolge === 'function') p.bolge = hangiBolge(p.x);
+      if (typeof hangiBolge === 'function') p.bolge = hangiBolge(p.x, p.y);
     },
     yeni(k, s, tohum) {
       const m = /^udonati-([A-Z]{2})-([1-9])$/.exec(k);
@@ -328,7 +330,7 @@
     tur: 'sandik', ad: 'Hazine sandığı', kaynak: [], silinebilir: true, tasinabilir: true, kopyalanabilir: true, kilitli: false,
     dizi() { const G = oyun(); return G && Array.isArray(G.sandiklar) ? G.sandiklar : []; },
     al: (o) => ({ x: o.x, y: o.y }), boyut: () => ({ w: 64, h: 64 }),
-    ver(o, x, y) { o.x = x; o.y = y; if (typeof hangiBolge === 'function') o.bolge = hangiBolge(x); },
+    ver(o, x, y) { o.x = x; o.y = y; if (typeof hangiBolge === 'function') o.bolge = hangiBolge(x, y); },
     // ekleme: bölümün ilk sandığının (sandik.js'in kurduğu) kopyası; bölümde sandık yoksa eklenemez
     yeni(k) { return k === 'sandik' && sandikSablon ? klonla(sandikSablon) : null; },
     koy(o) { const G = oyun(); if (!Array.isArray(G.sandiklar)) G.sandiklar = []; G.sandiklar.push(o); },
@@ -554,7 +556,7 @@
       for (const yv of G.yuvalar) {
         if (!yv._yd) continue;
         delete yv._yd;
-        if (typeof hangiBolge === 'function') yv.bolge = hangiBolge(yv.x);
+        if (typeof hangiBolge === 'function') yv.bolge = hangiBolge(yv.x, yv.y);
         try {
           if (yv.bolge >= 1 && G._yolculukDuzen && typeof yolculukYuvaBolgesi === 'function') {
             const kb = yolculukYuvaBolgesi(yv), ag = yolculukYuvaAgzi(yv);
@@ -694,7 +696,7 @@
   }
   function canliMi() {
     const G = oyun();
-    return !cevrimici() && !api.devreDisi && !!G && Array.isArray(G.walls);
+    return !cevrimici() && !api.devreDisi && !(window.UlkeHarita && window.UlkeHarita.acik) && !!G && Array.isArray(G.walls);
   }
 
   // game.js kancası: bölüm üretildi, oyuncu kondu; ızgaralar ve önbellekler henüz kurulmadı
@@ -710,6 +712,7 @@
     if (G.ev) evSablon = { a, o: evKlon(G.ev) };
     if (Array.isArray(G.sandiklar) && G.sandiklar[0]) sandikSablon = klonla(G.sandiklar[0]);
     if (api.devreDisi || cevrimici() || !a) return false;
+    if (window.UlkeHarita && window.UlkeHarita.acik) return false; // ULK1
     let y = null, kaynak = '';
     try { const s = localStorage.getItem(LS + a); if (s) { y = normalize(s, a); kaynak = 'yerel'; } } catch (e) { y = null; }
     if (!y && dosya.yamalar.get(a)) { y = kopya(dosya.yamalar.get(a)); kaynak = 'dosya'; }

@@ -120,7 +120,7 @@ try {
     const kotu = [];
     const denetle = (etiket) => {
       const d = game._yolculukDuzen;
-      const b = yolculukBaslangic(), a = { x: d.arena.x0 + 200, y: 500 };
+      const b = yolculukBaslangic(), a = UlkeHarita.acik ? { x: (d.arena.x0 + d.arena.x1) / 2, y: yolculukOrtaY() } : { x: d.arena.x0 + 200, y: 500 }; // ULK1: ülke haritasında y=500 deniz olabilir
       game.kopruAcik.fill(true);
       if (!yolculukYolVarMi(b.x, b.y, a.x, a.y)) kotu.push(`${etiket}: açık`);
       for (let i = 0; i < 6; i++) {

@@ -4132,9 +4132,12 @@ function selectMaxPlayers(n) {
 // BAY1: 3 = sunucu kipi varsayılan açık istemciler (eski sürüm sunucunun hayaletlerini görmez); kural yj >= 3 odada sv >= 4 ister.
 // SUR-UYUM 12 Ara: 4 = 12 Ara sonrası (kurucu köprü güvenlik ağı, söz şeridi, sunucu kökü); eski istemci yeni odaya, yeni istemci eski odaya girmez
 const ODA_SURUM = 4;
+// ULK1: 5 = ülke biçimli Dünya Turu haritası. Yalnız tur odaları 5 taşır; normal odalar 4'te kalır, eski istemcilerle birlikte oynanır.
+const TUR_ODA_SURUM = 5;
+function odaSurumu(oda) { return oda && oda.tur ? TUR_ODA_SURUM : ODA_SURUM; }
 const OYUNCU_SV = 7; // HTP2: 7 = Hayalet Topu'nu bilen istemci (odada daha eski avcı varsa maç açılmaz). MGR6: 6 = çevrimiçi mağarayı bilen istemci (kurucu odada daha eski avcı varsa mağaraya girmez)
-function odaEskiMi(oda) { return !(oda && Number(oda.yj) >= ODA_SURUM); }
-function odaYeniMi(oda) { return !!(oda && Number(oda.yj) > ODA_SURUM); } // SUR-UYUM: bu istemci eski
+function odaEskiMi(oda) { return !(oda && Number(oda.yj) >= odaSurumu(oda)); }
+function odaYeniMi(oda) { return !!(oda && Number(oda.yj) > odaSurumu(oda)); } // SUR-UYUM: bu istemci eski
 function eskiOdaBildir() { showToast(t("Bu oda eski sürümde. Arkadaşın oyunu güncellesin.")); }
 function guncelOdaBildir() { showToast(t("Bu oda daha yeni sürümde. Oyunu güncelle.")); surUyumSeritGoster(true); }
 
@@ -4241,7 +4244,7 @@ async function submitCreateRoomIc() {
       players: { [uid]: makePlayerEntry(true) },
     };
     if (tur) room.tur = true; // normal odada alan yok: 3.13.x kuralları da kabul eder
-    room.yj = ODA_SURUM; // çevrimiçi yolculuk haritası (yeni kurallar); yj'siz ya da eski haritalı oda KURULMAZ
+    room.yj = odaSurumu(room); // çevrimiçi yolculuk haritası (yeni kurallar); yj'siz ya da eski haritalı oda KURULMAZ
     const yazildi = await rtdb.put(`rooms/${id}`, room);
     if (yazildi) roomId = id;
     else if (/permission/i.test(online.lastError || "")) {
@@ -4653,6 +4656,7 @@ function renderLobby() {
   if (typeof emojiUzakGeldi === "function") for (const [u, p] of Object.entries(players)) if (p) emojiUzakGeldi(u, p.name, p.em); // EMJ1
   const turEl = document.getElementById("lobby-tur"), turSatiri = odaTurSatiri(room);
   if (turEl) { turEl.textContent = turSatiri; turEl.style.display = turSatiri ? "" : "none"; }
+  if (typeof lobiHaritaCiz === "function") lobiHaritaCiz(turOdaUlkesi(room)); // DHS1
   if (typeof gzhLobiYaz === "function") gzhLobiYaz(); // GZH1
 
   const list = document.getElementById("lobby-players");
@@ -5748,7 +5752,7 @@ function hostOl() {
   // DNT-D-D2-1: istemciyken bölge sayaçları ilerlemez; açık köprülerin bölgeleri temiz sayılır, devralınan hayaletlere bölge verilir
   if (typeof yolculukAcik === "function" && yolculukAcik() && Array.isArray(game.kopruAcik) && game.bolgeTemiz && game.bolgeDogan && game.bolgeKota) {
     for (let z = 1; z <= game.kopruAcik.length; z++) if (game.kopruAcik[z - 1]) { game.bolgeTemiz[z] = true; game.bolgeDogan[z] = game.bolgeKota[z] || 0; }
-    for (const g of game.ghosts) if (!g.sunucu && !g.isBoss && g.bolge == null && typeof hangiBolge === "function") { const b = hangiBolge(g.x); if (b >= 1) g.bolge = b; }
+    for (const g of game.ghosts) if (!g.sunucu && !g.isBoss && g.bolge == null && typeof hangiBolge === "function") { const b = hangiBolge(g.x, g.y); if (b >= 1) g.bolge = b; }
   }
   if (typeof elitHostOl === "function") elitHostOl(); // BEC1: elit hayaletlerin yapay zekâ alanları
   if (typeof bossSaldiriHostOl === "function") bossSaldiriHostOl(); // BOS2: boss vuruşlarının kurucu alanları
@@ -10703,7 +10707,7 @@ function spawnBoss() {
   if (typeof yolculukAcik === "function" && yolculukAcik() && game._yolculukDuzen) {
     // Yolculuk: boss arenanın sağ tarafında çıkar
     const ar = game._yolculukDuzen.arena;
-    x = ar.x1 - 220; y = game.worldH / 2;
+    x = ar.x1 - (window.UlkeHarita && window.UlkeHarita.acik ? Math.min(220, Math.max(90, ar.x1 - ar.x0 - 470)) : 220); y = yolculukOrtaY(); // ULK1: dar arenada boss girişten uzakta doğar
     ({ x, y } = freeSpot(x, y, 60, (px, py, pr) => collidesWalls(px, py, pr) || collidesWaters(px, py, pr)));
     placed = true;
   }
@@ -12534,7 +12538,7 @@ function ycOyuncularGuncelle(cubuk, pct) {
   if (nokta && game.player) {
     ycAvatar(nokta, game.player.charKey, save && save.playerName);
     nokta.classList.toggle("yc-olu", !!game.player.dead);
-    liste.push({ el: nokta, x: pct(game.player.x) });
+    liste.push({ el: nokta, x: pct(game.player.x, game.player.y) });
   }
   const canli = new Set();
   const uzaklar = (typeof online !== "undefined" && online && online.remotePlayers) || {};
@@ -12552,7 +12556,7 @@ function ycOyuncularGuncelle(cubuk, pct) {
     }
     ycAvatar(el, rp.charKey, rp.name);
     el.classList.toggle("yc-olu", !!rp.dead);
-    liste.push({ el, x: pct(rp.x) });
+    liste.push({ el, x: pct(rp.x, rp.y) });
   }
   for (const [uid, el] of ycOyuncuDugumleri) {
     if (!canli.has(uid)) { el.remove(); ycOyuncuDugumleri.delete(uid); }
@@ -12647,15 +12651,15 @@ function updateHUD() {
     yHud.style.display = yolculuk && game._yolculukDuzen ? "flex" : "none";
     if (yolculuk && game._yolculukDuzen) {
       const W = game.worldW || 1;
-      const pct = (x) => Math.max(0, Math.min(100, (x / W) * 100));
       const d = game._yolculukDuzen;
+      const pct = (x, y) => Math.max(0, Math.min(100, d.egik && y != null ? window.UlkeHarita.ilerleme(x, y) * 100 : (x / W) * 100)); // EGK1: eğik bölmede çubuk, geçilen yolu gösterir
       const kapilar = yHud.querySelectorAll(".yc-kapi");
       let sonrakiKilit = -1;
       for (let i = 0; i < d.zones.length && game.kopruAcik; i++) {
-        if (!game.kopruAcik[i] && (!game.player || d.zones[i].gate.x1 > game.player.x - 4)) { sonrakiKilit = i; break; }
+        if (!game.kopruAcik[i] && (!game.player || (d.egik ? hangiBolge(game.player.x, game.player.y) <= i + 1 : d.zones[i].gate.x1 > game.player.x - 4))) { sonrakiKilit = i; break; }
       }
       for (let i = 0; i < kapilar.length && i < d.zones.length; i++) {
-        kapilar[i].style.left = pct(d.zones[i].gate.x1) + "%";
+        kapilar[i].style.left = (d.egik ? (i + 1) / 7 * 100 : pct(d.zones[i].gate.x1)) + "%";
         const acik = !!(game.kopruAcik && game.kopruAcik[i]);
         ycSimge(kapilar[i], acik ? "yol-cubuk-kopru" : "yol-cubuk-kilit");
         // BAR1: oyuncunun önündeki ilk kilit (sıradaki hedef) ayrıca vurgulanır
@@ -12680,8 +12684,8 @@ function updateHUD() {
         else if (aktif === 7) b = d.arena;
         if (b) {
           bolgeEl.style.display = "block";
-          bolgeEl.style.left = pct(b.x0) + "%";
-          bolgeEl.style.width = Math.max(0, pct(b.x1) - pct(b.x0)) + "%";
+          bolgeEl.style.left = (d.egik ? (aktif - 1) / 7 * 100 : pct(b.x0)) + "%";
+          bolgeEl.style.width = (d.egik ? 100 / 7 : Math.max(0, pct(b.x1) - pct(b.x0))) + "%";
         } else bolgeEl.style.display = "none";
       }
       const kalanEl = document.getElementById("yc-kalan");

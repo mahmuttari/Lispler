@@ -930,7 +930,7 @@ function aracSur(dt, now) {
   }
   // K5: uçan araç ve hoverkraft kilitli geçidin şeridine dışarıdan giremez; şeridin içinde başlayan araç dışarı çıkabilir
   if ((tr.ucar || !(tr.engel || ARAC_ENGEL_YER).su) && typeof yolculukKapaliGecitSeridi === "function"
-      && !yolculukKapaliGecitSeridi(ox, tr.r) && yolculukKapaliGecitSeridi(T.x, tr.r)) {
+      && !yolculukKapaliGecitSeridi(ox, tr.r, oy) && yolculukKapaliGecitSeridi(T.x, tr.r, T.y)) {
     if (aracYuruyebilir(ox, T.y, tr.r, tr)) T.x = ox; else { T.x = ox; T.y = oy; }
     if (tr.kayma) { T.vx = 0; T.hiz = Math.hypot(T.vx, T.vy); } else T.hiz *= 0.4;
   }

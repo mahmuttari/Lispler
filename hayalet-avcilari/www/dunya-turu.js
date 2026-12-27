@@ -464,8 +464,6 @@ function openDunyaTuru() {
   // Listeden sonra: küçük resimler her ülkeyi tembel ister, en çok 3 ülke kalır; seçili ülke en son istenen olmalı
   if (window.gorselUlkeHazirla) window.gorselUlkeHazirla(ulkeSirada(_turSecili).kod);
   turSekmesi("rota");
-  const liste = document.getElementById("tur-liste"), kart = liste.querySelector(".tur-kart.secili");
-  if (kart) liste.scrollTop = kart.offsetTop - (liste.clientHeight - kart.offsetHeight) / 2;
 }
 // "Yakında" önizlemesi: gorsel("yakinda-pamukkale") varsa resmi, yoksa yumuşak degrade yer tutucu
 function turYakindaResmi() {
@@ -512,19 +510,9 @@ function turYakindaKapat() {
 function renderDunyaTuru() {
   const k = turKaydi();
   document.getElementById("tur-sayac").textContent = `🛂 ${Object.keys(k.damgalar).length}/${ULKE_SAYISI}`;
-  const kitalar = { avrupa: t("Avrupa"), afrika: t("Afrika"), asya: t("Asya"), amerika: t("Amerika") };
-  let html = "", kita = null;
-  for (const u of ULKELER) {
-    if (u.kita !== kita) { kita = u.kita; html += `<h3 class="tur-kita">${kitalar[kita]}</h3>`; }
-    const durum = turDurumu(u, k), resim = ulkeKucukResmi(u);
-    html += `<button class="tur-kart ${durum}${u.sira === _turSecili ? " secili" : ""}" data-sira="${u.sira}" onclick="turUlkeSec(${u.sira})"` +
-      `${durum === "kilitli" ? ' aria-disabled="true"' : ""}><span class="tur-sira">${u.sira}</span>` +
-      (resim ? `<img class="tur-resim" src="${resim}" alt="">`
-        : `<span class="tur-resim bos" aria-hidden="true"${ulkeKucukBekliyor(u) ? ` data-kucuk="${u.kod}"` : ""}></span>`) +
-      `<bdi class="tur-ad">${escapeHtml(u.ad)}</bdi><span class="tur-durum">${turDurumSimgeHTML(durum)}</span></button>`;
-  }
-  html += turYakindaKartHtml();
-  document.getElementById("tur-liste").innerHTML = html;
+  if (typeof turHaritaCiz === "function") turHaritaCiz(_turSecili); // DHS1: liste yerine dünya haritası (tur-harita.js)
+  const yk = document.getElementById("tur-yakinda-kart");
+  if (yk) yk.innerHTML = k.bitti ? "" : turYakindaKartHtml(); // tur bitince üstte banner olarak görünür
   turYakindaBannerCiz();
 }
 function turSekmesi(ad) {
@@ -548,17 +536,14 @@ function turSekmesi(ad) {
     damgaYazilariniSigdir(pp);
   }
 }
-// Kilitli kart seçilmez (kart kısa bir sallanmayla cevap verir)
-function turUlkeSec(n) {
+function turSeciliUlke() { return _turSecili; }
+// Kilitli ülke seçilmez (haritanın altındaki kart kısa bir sallanmayla cevap verir). kaydir: harita ülkeye gider (◀ ▶)
+function turUlkeSec(n, kaydir) {
   const u = ulkeSirada(n);
-  const kart = document.querySelector(`#tur-liste .tur-kart[data-sira="${u.sira}"]`);
-  if (turDurumu(u, turKaydi()) === "kilitli") {
-    if (kart) { kart.classList.remove("salla"); void kart.offsetWidth; kart.classList.add("salla"); }
-    return;
-  }
+  if (turDurumu(u, turKaydi()) === "kilitli") return;
   _turSecili = u.sira;
   if (window.gorselUlkeHazirla) window.gorselUlkeHazirla(u.kod); // TAK1: seçilen ülkenin resimleri şimdiden yüklenir
-  document.querySelectorAll("#tur-liste .tur-kart").forEach((el) => el.classList.toggle("secili", +el.dataset.sira === _turSecili));
+  if (typeof turHaritaCiz === "function") turHaritaCiz(_turSecili, kaydir);
 }
 function dunyaTuruBaslat(parcali) { // TAK4: "▶ Başla" düğmesi parcali=true (eşzamanlı yükleme telefonda ~1 sn donduruyordu)
   const k = turKaydi();
@@ -584,6 +569,8 @@ function odaKipiSec(kip) {
   document.querySelectorAll("#screen-create-room .kip-btn").forEach((b) => b.classList.toggle("active", b.dataset.kip === online.selectedKip));
   const secici = document.getElementById("oda-ulke-secici");
   if (secici) secici.style.display = online.selectedKip === "tur" ? "" : "none";
+  const odaHarita = document.getElementById("oda-ulke-harita"); // DHS1
+  if (odaHarita) odaHarita.style.display = online.selectedKip === "tur" ? "" : "none";
   if (online.selectedKip === "tur") odaUlkesiSec(online.selectedUlke || turKaydi().acik);
 }
 function odaUlkesiSec(n) {
@@ -594,6 +581,7 @@ function odaUlkesiSec(n) {
   const geri = document.getElementById("oda-ulke-geri"), ileri = document.getElementById("oda-ulke-ileri");
   if (geri) geri.disabled = online.selectedUlke <= 1;
   if (ileri) ileri.disabled = online.selectedUlke >= acik;
+  if (typeof odaHaritaCiz === "function") odaHaritaCiz(online.selectedUlke); // DHS1
 }
 function odaUlkesiKaydir(d) { odaUlkesiSec((online.selectedUlke || 1) + d); }
 

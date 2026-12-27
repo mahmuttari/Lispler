@@ -87,12 +87,14 @@ function koprudeki(x, y, r) {
   }
   return null;
 }
+// DAG1: dağ sınırındaki geçit köprü değil kapıdır (kemer, sallanma ve suya düşme yok)
+function kopruKapiMi(k) { return !!(k && k.sira != null && window.UlkeHarita && window.UlkeHarita.dagMi && window.UlkeHarita.dagMi(k.sira)); }
 function koprudeMi(x, y, r) { return !!koprudeki(x, y, r); }
 
 // KPR1: köprü kemerinin çizim yüksekliği (yalnız görüntü); göl ip köprülerinde 0
 function kopruYukselti(x, y) {
   const k = koprudeki(x, y);
-  if (!k || !k.su || !k.su.gecit) return 0;
+  if (!k || !k.su || !k.su.gecit || kopruKapiMi(k)) return 0;
   const gecitAcik = !(game.kopruAcik && k.sira != null && !game.kopruAcik[k.sira]);
   if (!gecitAcik) return 0;
   const t = Math.min(1, Math.max(0, (x - k.a) / (k.b - k.a)));
@@ -106,7 +108,7 @@ function kopruYanEngel(x, y, r) {
   if (typeof yolculukKopruKutu !== "function" || typeof yolculukKopruTabloAnahtari !== "function") return false;
   for (const k of koprulerHazir()) {
     if (!k.su || !k.su.gecit) continue;
-    const K = yolculukKopruKutu(yolculukKopruTabloAnahtari(), (k.a + k.b) / 2, k.c);
+    const K = kopruKapiMi(k) ? window.UlkeHarita.kapiKutu(k) : yolculukKopruKutu(yolculukKopruTabloAnahtari(), (k.a + k.b) / 2, k.c);
     if (x >= K.x + 6 && x <= K.x + K.w - 6 && y >= K.y + 0.10 * K.h - 30 && y <= K.y + K.h - 30 &&
       Math.abs(y - k.c) > yolculukKopruYurumeYari(r)) return true;
   }
@@ -172,7 +174,7 @@ function kopruAgizlari(k, r) {
   let sa = k.a, sb = k.b;
   if (gecit && typeof yolculukKopruKutu === "function" && typeof yolculukKopruTabloAnahtari === "function") {
     // Yan kuleler resmin dışına kadar uzanır: ağız kulelerin dış kenarıdır
-    const K = yolculukKopruKutu(yolculukKopruTabloAnahtari(), (k.a + k.b) / 2, k.c);
+    const K = kopruKapiMi(k) ? window.UlkeHarita.kapiKutu(k) : yolculukKopruKutu(yolculukKopruTabloAnahtari(), (k.a + k.b) / 2, k.c);
     sa = Math.min(sa, K.x + 6); sb = Math.max(sb, K.x + K.w - 6);
   }
   return [{ sm: sa, dis: -1, h: h0 }, { sm: sb, dis: 1, h: h0 }];
@@ -326,7 +328,7 @@ function kopruGuncelle(dt, yurudu) {
   }
   if (game._aracIci) { game._kopruDurma = 0; game._kopruUyardi = false; return; } // KPR3: tankın içindeki oyuncu köprüde sallanmaz/düşmez (tank ağır; sürerken ya da dururken)
   const k = !p.dead && koprudeki(p.x, p.y);
-  if (!k || enYakinSu(p.x, p.y).d >= 0) { game._kopruDurma = 0; game._kopruUyardi = false; return; }
+  if (!k || kopruKapiMi(k) || enYakinSu(p.x, p.y).d >= 0) { game._kopruDurma = 0; game._kopruUyardi = false; return; }
   game._kopruDurma = yurudu ? Math.max(0, game._kopruDurma - dt * 2) : game._kopruDurma + dt;
   if (game._kopruDurma >= KOPRU.uyari && !game._kopruUyardi) {
     game._kopruUyardi = true;
@@ -355,6 +357,7 @@ function koprulerCiz(ctx) {
     const boy = k.b - k.a, yari = KOPRU.kalin / 2;
     // Yolculuk geçidi köprüleri: açık köprü resmi varsa kod tahtaları yerine resim çizilir.
     // Göl köprüleri (su.gecit yok) değişmez; kapalı geçit köprüsünü yolculukCiz çizer.
+    if (kopruKapiMi(k) && (kopruKapaliMi(k) || window.UlkeHarita.kapiCiz(ctx, k.sira, 1))) continue; // DAG1
     if (k.su && k.su.gecit && typeof gorsel === "function") {
       const tk = typeof yolculukTemaParca === "function" ? yolculukTemaParca("kopru-acik") : null;
       const anahtar = tk || "kopru-acik";

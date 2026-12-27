@@ -91,7 +91,7 @@ try {
     const kontroller = [];
     const denetle = (etiket) => {
       const d = game._yolculukDuzen;
-      const b = yolculukBaslangic(), a = { x: d.arena.x0 + 200, y: 500 };
+      const b = yolculukBaslangic(), a = { x: YOLCULUK_AYAR.arenaHedefX || d.arena.x0 + 200, y: yolculukOrtaY() }; // ULK1: ülke biçimli haritada arenanın ortası
       game.kopruAcik.fill(true);
       const acik = yolculukYolVarMi(b.x, b.y, a.x, a.y);
       const kapali = [];
@@ -139,6 +139,8 @@ try {
           { x0: z.gate.x1, x1: z.gate.x1 + 160 },
         ];
         for (const o of engeller) for (const b2 of bantlar) {
+          // ULK1: ülke haritası çok daha yüksek; bant orada köprünün önündeki şerittir, bütün sütun değil
+          if (UlkeHarita.acik && (o.deniz || o.y > z.gate.bridgeY1 || o.y + o.h < z.gate.bridgeY0)) continue;
           if (o.x < b2.x1 && o.x + o.w > b2.x0) kotu.push(`${etiket}:g${z.i}`);
         }
       }

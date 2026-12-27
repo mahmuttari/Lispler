@@ -60,7 +60,8 @@ function ulkeDonatiKur(cizCak, cizEkle) {
   // kademe 0 normal, 1 gevşek (süs payı yok, yuvaya biraz yakın), 2 son çare (yuvaya 100 px, engel payı 3 px, donatılar arası 8 px),
   // 3 yalnız bölgede 2'den az donatı kaldıysa (yuvaya 90 px, engel payı 0, çizilen kutu defteri yok sayılır, donatılar arası 4 px)
   const uygun = (U, cx, cy, z, oncekiCy, kademe) => {
-    if (U.x < z.x0 + 30 || U.x + U.w > z.gate.x0 - 20 || U.y < 60 || U.y + U.h > A.worldH - 60) return false;
+    const ic = yolculukIcKutu(z);
+    if (U.x < ic.x0 || U.x + U.w > ic.x1 || U.y < ic.y0 || U.y + U.h > ic.y1) return false;
     if (yolculukMeydanda(cx, cy, z, U.w, U.h) || yolculukYasakKutu(U.x, U.y, U.w, U.h, d, z, oncekiCy)) return false;
     if (yolculukArenaKapida(d, U.x, U.y, U.w, U.h)) return false;
     if (d.zones.some((zz) => U.x < zz.gate.x1 + 140 && U.x + U.w > zz.gate.x0 - 140 && U.y < zz.gate.bridgeY1 + 140 && U.y + U.h > zz.gate.bridgeY0 - 140)) return false;
@@ -82,7 +83,7 @@ function ulkeDonatiKur(cizCak, cizEkle) {
   for (let bolge = 1; bolge <= A.zoneCount; bolge++) {
     const z = d.zones[bolge - 1];
     const adet = ULKE_DONATI_BOLGE_ADET[0] + Math.floor(rnd(bolge, 1) * (ULKE_DONATI_BOLGE_ADET[1] - ULKE_DONATI_BOLGE_ADET[0] + 1));
-    const bas0 = Math.floor(rnd(bolge, 2) * 3), x0 = z.x0 + 30, x1 = z.gate.x0 - 20;
+    const bas0 = Math.floor(rnd(bolge, 2) * 3), { x0, x1, y0, y1 } = yolculukIcKutu(z);
     for (let q = 0; q < adet; q++) {
       let kondu = false;
       for (let tur = 0; tur < 3 && !kondu; tur++) { // sıradaki tür sığmazsa ötekiler denenir
@@ -98,12 +99,12 @@ function ulkeDonatiKur(cizCak, cizEkle) {
         };
         for (let deneme = 0; deneme < 150 && !kondu; deneme++) {
           const cx = x0 + b.gw / 2 + rnd(bolge, 400 + q * 977 + tur * 131 + deneme * 2) * Math.max(0, x1 - x0 - b.gw);
-          const cy = 60 + b.gh / 2 + rnd(bolge, 401 + q * 977 + tur * 131 + deneme * 2) * Math.max(0, A.worldH - 120 - b.gh);
+          const cy = y0 + b.gh / 2 + rnd(bolge, 401 + q * 977 + tur * 131 + deneme * 2) * Math.max(0, y1 - y0 - b.gh);
           kondu = sadece(cx, cy, 0);
         }
         // Yedek: seyrek ızgara taraması (belirlenimli sıra)
         const enKd = liste.filter((o) => o.bolge === bolge).length < 2 ? 3 : 2;
-        for (let kd = 1; kd <= enKd && !kondu; kd++) for (let gy = 90; gy <= A.worldH - 90 && !kondu; gy += kd === 1 ? 44 : kd === 2 ? 26 : 20) for (let gx = x0 + 30; gx <= x1 - 30 && !kondu; gx += kd === 1 ? 44 : kd === 2 ? 26 : 20) kondu = sadece(gx, gy, kd);
+        for (let kd = 1; kd <= enKd && !kondu; kd++) for (let gy = y0 + 30; gy <= y1 - 30 && !kondu; gy += kd === 1 ? 44 : kd === 2 ? 26 : 20) for (let gx = x0 + 30; gx <= x1 - 30 && !kondu; gx += kd === 1 ? 44 : kd === 2 ? 26 : 20) kondu = sadece(gx, gy, kd);
       }
     }
     oncekiCy = z.gate.cy;

@@ -1745,7 +1745,7 @@
         zx0: zone.x0, // SRV13
         zx1: zone.x1, // SRV13
         dx0: zone.x0 + 20, // SRV13
-        dx1: Math.min(zone.gate.x0 - 20, gx0 - 30), // SRV13
+        dx1: d.egik ? zone.x1 : Math.min(zone.gate.x0 - 20, gx0 - 30), // SRV13
         kota: game.bolgeKota[z] // SRV13
       }); // SRV13
     } // SRV13
@@ -1754,7 +1754,7 @@
       zx1: d.arena.x1, // SRV13
       dx0: d.arena.x0 + 40, // SRV13
       dx1: d.arena.x1 - 40, // SRV13
-      kota: 0 // SRV13
+      kota: window.UlkeHarita && window.UlkeHarita.acik ? Math.round(yolculukOrtaY()) : 0 // ULK1: ülke haritasında arenanın orta y'si (sunucu boss'u oraya koyar)
     }); // SRV13
     var yuvalar = []; // SRV13
     if (game.yuvalar) { // SRV13
@@ -1764,7 +1764,9 @@
         yuvalar.push({ x: y.x, y: y.y, r: y.r, bolge: y.bolge }); // SRV13
       } // SRV13
     } // SRV13
-    return { kurulum: K.yolKurulum, bolgeler: bolgeler, yuvalar: yuvalar }; // SRV13
+    var sinirlar = null; // EGK1: eğik bölmede altı sınır (nehrin sağ kıyısı), harita boyunca eşit aralıklı 129 satırda x
+    if (d.egik) { sinirlar = []; for (var q = 0; q < 6; q++) { var e = d.zones[q]._gecitEgri, dizi = []; for (var j = 0; j <= 128; j++) { var sy = game.worldH * j / 128; dizi.push(Math.max(0, Math.min(65535, Math.round(e.merkez + e.offset(sy) + e.yari(sy))))); } sinirlar.push(dizi); } }
+    return { kurulum: K.yolKurulum, bolgeler: bolgeler, yuvalar: yuvalar, sinirlar: sinirlar }; // SRV13
   } // SRV13
 
   function kurucuMu() { return typeof online !== 'undefined' && online.mode === 'host'; } // SRV13: YOLCULUK / YOL_DURUM yalnız kurucudan

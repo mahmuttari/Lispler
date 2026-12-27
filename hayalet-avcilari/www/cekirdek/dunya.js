@@ -386,7 +386,7 @@
     if (!(dunyaH >= 200 && dunyaH <= 16384) || dunyaH !== Math.floor(dunyaH)) return false;
     var sutun = Math.ceil(dunyaW / hucre), satir = Math.ceil(dunyaH / hucre);
     var n = sutun * satir;
-    if (n > 600000) return false;
+    if (n > 1600000) return false; // ULK1: ülke biçimli haritalar (en büyüğü 9060 × 10268, 8 px hücre)
     if (!veri || veri.length !== n) return false;
     d.s.dunyaW = dunyaW;
     d.s.dunyaH = dunyaH;
@@ -1384,9 +1384,14 @@
     } // SRV13
     return { dogan: dogan, canli: canli }; // SRV13
   } // SRV13
-  function yolBolgeBul(d, x) { // SRV13
+  function yolBolgeBul(d, x, py) { // SRV13
     var y = d.yolc; // SRV13
     if (!y || !y.bolgeler) return 0; // SRV13
+    if (y.sinirlar && py !== undefined) { // EGK1: eğik bölme
+      var t = Math.max(0, Math.min(127.999, py / d.s.dunyaH * 128)), j = Math.floor(t);
+      for (var k = 0; k < 6; k++) if (x < y.sinirlar[k][j] + (y.sinirlar[k][j + 1] - y.sinirlar[k][j]) * (t - j)) return k + 1;
+      return 7;
+    }
     for (var i = 0; i < y.bolgeler.length && i < 7; i++) { // SRV13
       var b = y.bolgeler[i]; // SRV13
       if (x >= b.zx0 && x < b.zx1) return i + 1; // SRV13: bölge sınırı (zx), doğum aralığı (dx) değil
@@ -1480,6 +1485,7 @@
         var ar = y.bolgeler[6]; // SRV13
         var ax = ar.dx0 + d.r.sonraki() * (ar.dx1 - ar.dx0); // SRV13
         var ay = s.dogumKenar + d.r.sonraki() * (s.dunyaH - s.dogumKenar * 2); // SRV13
+        if (ar.kota > 0) ay = Math.max(s.dogumKenar, Math.min(s.dunyaH - s.dogumKenar, ar.kota - 450 + d.r.sonraki() * 900)); // ULK1: arenanın çevresinde kal
         var bs = hy.bosYer(d.yol, ax, ay, 24, d.r); // SRV13
         yolHayaletKur(d, 7, bs.x, bs.y, 0); // SRV13
         d.dogumSayac = aralik; // SRV13
@@ -1493,17 +1499,18 @@
     var basla = false; // SRV13
     for (i = 0; i < konumlar.length; i++) { // SRV13
       p = konumlar[i]; // SRV13
-      if (yolBolgeBul(d, p.x) === z) { basla = true; break; } // SRV13
+      if (yolBolgeBul(d, p.x, p.y) === z) { basla = true; break; } // SRV13
       if (z === 1) { if (p.x >= zone.zx0 - s.yolBaslaUzaklik) { basla = true; break; } } // SRV13
       else if ((d.yolKopru & (1 << (z - 2))) !== 0) { // SRV13
         var uzak = Math.max(zone.zx0 - p.x, p.x - zone.zx1, 0); // SRV13
+        if (y.sinirlar) uzak = yolBolgeBul(d, p.x + 200, p.y) >= z || yolBolgeBul(d, p.x, p.y + 200) >= z || yolBolgeBul(d, p.x, p.y - 200) >= z ? 0 : 1e9; // EGK1
         if (uzak <= s.yolBaslaUzaklik) { basla = true; break; } // SRV13
       } // SRV13
     } // SRV13
     if (!basla) return; // SRV13
     var geride = false; // SRV13
     for (i = 0; i < konumlar.length; i++) { // SRV13
-      b = yolBolgeBul(d, konumlar[i].x); // SRV13
+      b = yolBolgeBul(d, konumlar[i].x, konumlar[i].y); // SRV13
       if (b >= 1 && b < z) { geride = true; break; } // SRV13
     } // SRV13
     if (geride) { // SRV13
@@ -1544,6 +1551,7 @@
       for (deneme = 0; deneme < s.dogumDeneme; deneme++) { // SRV13
         ax2 = d.r.sonraki() < 0.5 ? zone.dx0 + d.r.sonraki() * kirp : zone.dx1 - d.r.sonraki() * kirp; // SRV13
         ay2 = s.dogumKenar + d.r.sonraki() * (s.dunyaH - s.dogumKenar * 2); // SRV13
+        if (y.sinirlar && yolBolgeBul(d, ax2, ay2) !== z) continue; // EGK1
         dd2 = uzaklikOyun(d, ax2, ay2); // SRV13
         if (dd2 > enIyi) { enIyi = dd2; x = ax2; yy = ay2; } // SRV13
         if (dd2 >= s.dogumUzaklik) break; // SRV13
@@ -1589,6 +1597,11 @@
       if (x < x0 + KURT_PAY || x > x1 - KURT_PAY) x = enP.x - ux; // SRV-KOK: yansıt (uzaklık aynı kalır)
       if (x < x0 + KURT_PAY) x = x0 + KURT_PAY; else if (x > x1 - KURT_PAY) x = x1 - KURT_PAY; // SRV-KOK
       if (y < yk || y > s.dunyaH - yk) y = enP.y - uy; // SRV-KOK
+      if (d.yolc.sinirlar) { // EGK1: oyuncunun çevresinde aynı bölgede bir yön ara; yoksa sonraki denemeye bırak
+        var tamamE = false;
+        for (var de = 0; de < 12 && !tamamE; de++) { x = enP.x + Math.cos(aci + de * 0.5236) * R; y = enP.y + Math.sin(aci + de * 0.5236) * R; tamamE = y > yk && y < s.dunyaH - yk && yolBolgeBul(d, x, y) === z; }
+        if (!tamamE) continue;
+      }
       bs = hy.bosYer(d.yol, x, y, KURT_PAY, d.r); // SRV-KOK
       g.x = bs.x; g.y = bs.y; // SRV-KOK
       g.cikis = s.yolCikisSure; // SRV-KOK: görünür çıkış
@@ -1734,6 +1747,8 @@
     if (d.yolKip && d.yolc) { // SRV15
       x = d.yolc.bolgeler[6].zx1 - s.bossArenaPay; // SRV15
       y = s.dunyaH / 2; // SRV15
+      var arK = d.yolc.bolgeler[6]; // ULK1: ülke haritasında arenanın kotası arenanın orta y'sini taşır (0 = harita ortası)
+      if (arK.kota > 0) { y = arK.kota; x = arK.zx1 - Math.min(s.bossArenaPay, Math.max(90, arK.zx1 - arK.zx0 - 470)); } // ULK1
       bs = hy.bosYer(d.yolB, x, y, s.bossDogumYaricap, d.r, 10); // SRV15
       x = bs.x; y = bs.y; // SRV15
     } else { // SRV15

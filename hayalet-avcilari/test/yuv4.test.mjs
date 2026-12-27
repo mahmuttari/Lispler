@@ -92,7 +92,9 @@ try {
       }
     }
     assert.deepEqual(hatali, [], hatali.slice(0, 3).join(' | '));
-    assert.ok(turSonuc.every((s) => s.toplam >= 28), 'yuva sayısı beklenenden az');
+    // ULK1: ülke biçimli haritada dar bölgeye 4 yuva sığmayabilir; hiçbir bölge yuvasız kalmaz
+    const az = turSonuc.filter((s) => s.toplam < 18 || [1, 2, 3, 4, 5, 6, 7].some((b) => !(s.bolgeler[b] || []).length));
+    assert.equal(az.length, 0, 'yuva sayısı beklenenden az: ' + JSON.stringify(az.slice(0, 3)));
   });
   sina('Dünya Turu: bir ülkede 4 türün hepsi kullanılır', () => {
     for (const { k, bolgeler } of turSonuc) {

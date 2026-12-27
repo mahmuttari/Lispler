@@ -1132,7 +1132,7 @@ function magaraCubukGuncelle(cubuk, pct) {
   if (typeof ycFoto === "function") ycFoto(el, k);
   if (!el.dataset.k && el.textContent !== "🕳️") el.textContent = "🕳️";
   else if (el.dataset.k && el.textContent) el.textContent = "";
-  const sol = (Math.round(pct(a.x) * 5) / 5).toFixed(1) + "%";
+  const sol = (Math.round(pct(a.x, a.y) * 5) / 5).toFixed(1) + "%";
   if (el.dataset.sol !== sol) { el.style.left = sol; el.dataset.sol = sol; }
 }
 

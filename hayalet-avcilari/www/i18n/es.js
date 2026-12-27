@@ -134,6 +134,7 @@ I18N.es = {
   "⭐ Yıldız Tüfeği": "⭐ Lanzaestrellas",
   "🌈 Gökkuşağı Işını": "🌈 Rayo arcoíris",
   "🌉 Göllerde sallanan ip köprüler: hızlı geç, ortada oyalanırsan suya düşersin!": "🌉 Puentes de cuerda colgantes sobre los lagos: cruza rápido, ¡si te entretienes en medio, te caes al agua!",
+  "🚪 Kapı açıldı!": "🚪 ¡Puerta abierta!",
   "🌉 Köprü açıldı!": "🌉 ¡Puente abierto!",
   "🌉 Köprü sallanıyor!": "🌉 ¡El puente se tambalea!",
   "🌍 Dünya Turu": "🌍 Gira mundial",

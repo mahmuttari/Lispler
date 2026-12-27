@@ -145,21 +145,20 @@ try {
     const turDugme = menu.findIndex((b) => (b.getAttribute('onclick') || '').includes('openDunyaTuru')), online = menu.findIndex((b) => (b.getAttribute('onclick') || '').includes('openOnline'));
     save.dunyaTuru = { acik: 7, damgalar: { TR: 1, UA: 1 }, bitti: 0 }; persistSave();
     openDunyaTuru();
-    const kart = (n) => document.querySelector(`#tur-liste .tur-kart[data-sira="${n}"]`);
-    const kartlar = [...document.querySelectorAll('#tur-liste .tur-kart')];
-    const say = (s) => kartlar.filter((k) => k.classList.contains(s)).length;
-    const secili = () => [...document.querySelectorAll('#tur-liste .tur-kart.secili')].map((k) => +k.dataset.sira);
+    // DHS1: ülkeler liste yerine dünya haritasında; altta yalnız seçili ülkenin kartı (#tur-secili) durur
+    const say = (s) => ULKELER.filter((u) => turDurumu(u, turKaydi()) === s).length, panel = document.getElementById('tur-secili');
+    const secili = () => [+panel.dataset.sira], tuval = document.querySelector('#tur-harita-sec canvas'), kutu = tuval.getBoundingClientRect();
     const r = {
       turDugme, online, aktif: document.getElementById('screen-dunya-turu').classList.contains('active'),
-      sayi: kartlar.filter((k) => k.dataset.sira).length, yakinda: kartlar.filter((k) => k.classList.contains('yakinda')).length,
+      sayi: ULKELER.length, yakinda: document.querySelectorAll('#tur-yakinda-kart .tur-kart.yakinda').length,
       damgali: say('damgali'), acik: say('acik'), kilitli: say('kilitli'),
-      sayac: document.getElementById('tur-sayac').textContent.trim(), kitalar: document.querySelectorAll('#tur-liste .tur-kita').length,
-      ilkSecili: secili(), enKisa: Math.min(...kartlar.map((k) => k.getBoundingClientRect().height)),
-      trResim: (kart(1).querySelector('img') || {}).src || '', ad: (kart(6).querySelector('bdi') || {}).textContent,
-      durum: [kart(1), kart(3), kart(20)].map((k) => ['damgali', 'acik', 'kilitli'].find((c) => k.classList.contains(c))),
+      sayac: document.getElementById('tur-sayac').textContent.trim(), harita: [Math.round(kutu.width), Math.round(kutu.height)],
+      ilkSecili: secili(), enKisa: Math.min(...[panel, ...document.querySelectorAll('#tur-harita-sec .th-dugme, #tur-onceki, #tur-sonraki')].map((k) => k.getBoundingClientRect().height)),
+      ad: (turUlkeSec(6), panel.querySelector('bdi').textContent),
+      durum: [1, 3, 20].map((n) => turDurumu(ulkeSirada(n), turKaydi())),
     };
-    kart(20).click(); r.kilitliSonra = secili();
-    kart(3).click(); r.acikSonra = secili();
+    turUlkeSec(7); turUlkeSec(20); r.kilitliSonra = secili();
+    turUlkeSec(3); r.acikSonra = secili();
     turSekmesi('pasaport');
     const gorunur = (id) => getComputedStyle(document.getElementById(id)).display !== 'none';
     r.pasaport = { gorunur: gorunur('tur-pasaport'), liste: gorunur('tur-liste'), damga: document.querySelectorAll('#tur-pasaport .damga:not(.bos)').length,
@@ -171,17 +170,18 @@ try {
   // TAK4: küçük resimler boşta, toBlob ile üretilir (açılış eşzamanlı PNG kodlamasıyla ~0,5 sn donuyordu): kart önce yer tutucu,
   // resim gelince <img> olur. Açılış süresi ve resmin gelişi ayrı ölçülür.
   e.trResim = await p.evaluate(async () => {
-    openDunyaTuru();
-    const kart1 = () => document.querySelector('#tur-liste .tur-kart[data-sira="1"]');
+    openDunyaTuru(); turUlkeSec(1);
+    const kart1 = () => document.querySelector('#tur-secili[data-sira="1"]');
     for (let i = 0; i < 200; i++) { const im = kart1() && kart1().querySelector('img.tur-resim'); if (im && im.src) return im.src; await new Promise((r) => setTimeout(r, 50)); }
     return 'yok: ' + ((kart1() && kart1().innerHTML.slice(0, 200)) || document.querySelectorAll('.tur-kart').length);
   });
   e.acilisMs = await p.evaluate(() => { goToMenu(); const t = performance.now(); openDunyaTuru(); return performance.now() - t; });
   sina('ana menüde 🌍 Dünya Turu düğmesi Online Oyna\'nın üstünde', () => { assert.ok(e.turDugme >= 0 && e.turDugme < e.online, `${e.turDugme} / ${e.online}`); });
-  sina('Dünya Turu ekranı: 51 ülke + 1 Yakında kartı (2 damgalı, 5 açık, 44 kilitli), 4 kıta, sayaç 🛂 2/51', () => {
+  sina('Dünya Turu ekranı: 51 ülke + 1 Yakında kartı (2 damgalı, 5 açık, 44 kilitli), dünya haritası, sayaç 🛂 2/51', () => {
     assert.ok(e.aktif);
-    for (const [ad, v, bek] of [['sayi', e.sayi, 51], ['yakinda', e.yakinda, 1], ['damgali', e.damgali, 2], ['acik', e.acik, 5], ['kilitli', e.kilitli, 44], ['kitalar', e.kitalar, 4]])
+    for (const [ad, v, bek] of [['sayi', e.sayi, 51], ['yakinda', e.yakinda, 1], ['damgali', e.damgali, 2], ['acik', e.acik, 5], ['kilitli', e.kilitli, 44]])
       assert.equal(v, bek, `${ad}=${v} (beklenen ${bek}); sayaç ${e.sayac}, durum ${JSON.stringify(e.durum)}`);
+    assert.ok(e.harita[0] >= 250 && e.harita[1] >= 150, `harita tuvali ${e.harita}`);
     assert.equal(e.sayac, '🛂 2/51', `sayaç ${e.sayac}`);
     // Durum simgesi artık metin değil, kart sınıfıyla (damgalı/açık/kilitli) belirlenir
     assert.deepEqual(e.durum, ['damgali', 'acik', 'kilitli'], JSON.stringify(e.durum));
@@ -203,7 +203,7 @@ try {
     save.dunyaTuru = { acik: 7, damgalar: {}, bitti: 0 }; persistSave();
     delete GORSEL['yakinda-pamukkale'];
     openDunyaTuru();
-    const kart = document.querySelector('#tur-liste .tur-kart.yakinda');
+    const kart = document.querySelector('#tur-yakinda-kart .tur-kart.yakinda');
     const r = {
       var: !!kart, ad: kart.querySelector('bdi').textContent, alt: kart.querySelector('img') ? kart.querySelector('img').getAttribute('alt') : null,
       yukseklik: kart.getBoundingClientRect().height, aria: kart.getAttribute('aria-label'), img: !!kart.querySelector('img'),
@@ -222,9 +222,10 @@ try {
     r.bannerBitti = gorunur('tur-yakinda-banner');
     r.bannerMetin = document.getElementById('tur-yakinda-banner').textContent;
     GORSEL['yakinda-pamukkale'] = { complete: true, naturalWidth: 1, src: png };
-    openDunyaTuru();
-    r.resimSrc = (document.querySelector('#tur-liste .tur-kart.yakinda img') || {}).src;
-    r.resimAlt = (document.querySelector('#tur-liste .tur-kart.yakinda img') || {}).getAttribute?.('alt') ?? null;
+    save.dunyaTuru.bitti = 0; openDunyaTuru(); // DHS1: tur bitince kart yerine üstteki banner görünür
+    r.resimSrc = (document.querySelector('#tur-yakinda-kart .tur-kart.yakinda img') || {}).src;
+    r.resimAlt = (document.querySelector('#tur-yakinda-kart .tur-kart.yakinda img') || {}).getAttribute?.('alt') ?? null;
+    save.dunyaTuru.bitti = Date.now(); openDunyaTuru();
     r.bannerResim = !!document.querySelector('#tur-yakinda-banner img');
     delete GORSEL['yakinda-pamukkale'];
     return r;
@@ -255,7 +256,7 @@ try {
     const liste = document.getElementById('tur-liste'), bnr = document.getElementById('tur-yakinda-banner');
     return { dir: document.documentElement.dir, listeTasma: liste.scrollWidth - liste.clientWidth,
       govde: document.documentElement.scrollWidth - window.innerWidth, bannerTasma: bnr.scrollWidth - bnr.clientWidth,
-      kart: document.querySelector('#tur-liste .tur-kart.yakinda').getBoundingClientRect().height };
+      kart: (save.dunyaTuru.bitti = 0, openDunyaTuru(), document.querySelector('#tur-yakinda-kart .tur-kart.yakinda').getBoundingClientRect().height) };
   });
   await par.close();
   sina('Arapça 340 px: RTL, yatay taşma yok, "Yakında" kartı ≥ 44 px', () => {

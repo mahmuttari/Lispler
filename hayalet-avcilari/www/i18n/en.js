@@ -134,6 +134,7 @@ I18N.en = {
   "⭐ Yıldız Tüfeği": "⭐ Star Blaster",
   "🌈 Gökkuşağı Işını": "🌈 Rainbow Beam",
   "🌉 Göllerde sallanan ip köprüler: hızlı geç, ortada oyalanırsan suya düşersin!": "🌉 Swaying rope bridges over the lakes: cross quickly, linger in the middle and you'll fall in!",
+  "🚪 Kapı açıldı!": "🚪 Gate open!",
   "🌉 Köprü açıldı!": "🌉 Bridge open!",
   "🌉 Köprü sallanıyor!": "🌉 The bridge is swaying!",
   "🌍 Dünya Turu": "🌍 World Tour",

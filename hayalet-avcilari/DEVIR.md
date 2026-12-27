@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 27 Aralık 2026 (yerel, MARFEN): MNH1 ana menü hayaletleri (YALNIZ YEREL, yayın onayı yok; dal menu-hayalet)
+- Kullanıcı: "Bu hayaletler çok anlamsızca elini kaldırıp indirip duruyor. Daha makul, daha mantıklı, eğlenceli, sevecen hareketler yapsınlar. Bir de böyle üst üste gelmesinler bir şeylerle. Bunları güzelleştirir."
+- `www/menu-hayalet.js` (index.html'de game.js'ten ÖNCE: resimler erken gelirse menuDekoruKur onu hemen çağırır). Dört hayalet, dört öykü: ceee, fener bekçisi (ateş böceği), uykucu (bulut), buluttan bakan (#dekor-bakan, dokununca ürker). Eski iki kareli el sallama ve ayrı fener kalktı.
+- Yerleşim sahnenin ölçüsünden ve kaidenin gerçek genişliğinden hesaplanır; yer yoksa alttaki ya da üstteki gösterilmez. Kayan yıldız `.kayan-yol` şeridinde, hayaletlerin arasından geçer; yarasa yıldız geçerken sahnede değildir. Kasabadaki küçük `ks-ucan` hayaleti balonun yanında durur.
+- Görseller ChatGPT: istem `gorsel/CHATGPT-ISTEMI-MENU-HAYALET.md`, ham `gorsel/hammenuhayalet`, kesim `araclar/menu_hayalet_kes.py`, sonuç `www/gorsel/menu-hayalet` (24 dosya).
+- Sınama `test/mnh1.test.mjs` (sekiz ekran boyu); gor3b fener denetimi yeni yere uyarlandı.
+
 ## 27 Aralık 2026 (yerel, MARFEN): ULK1 ülke biçimli haritalar, EGK1, AGZ1, DSU2, DAG1, KAO1, DHS1 (web yayını 27 Ara; kullanıcı: "Ülke haritalarını, dere süslerini ve Dünya Turu haritasını oyundar.net'e yayınla, İstanbul ve Cloudflare oda sunucularını da güncelle"; Play yok)
 
 - ULK1: Dünya Turu'nun 51 ülkesi gerçek harita biçiminde oynanır (`ulke-haritasi.js`, veri `ulke-verisi.js`). Eski tur haritaları duruyor: `?ulkeharita=0`. Normal bölümler bire bir aynı. Harita yamaları (`harita-yama/*.json`) ülke haritasında uygulanmaz.

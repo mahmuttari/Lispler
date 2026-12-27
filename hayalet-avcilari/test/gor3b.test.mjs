@@ -224,7 +224,7 @@ try {
       openShop(); sonuc.shop = tasma();
       openLeaderboard(); sonuc.lider = tasma();
       goToMenu();
-      const f = document.getElementById('dekor-fener').getBoundingClientRect();
+      const f = document.querySelector('.mh-fener').getBoundingClientRect(); // MNH1: fener bekçi hayaletin elinde
       const dugmeler = [...document.querySelectorAll('#screen-menu .btn')].map((d) => d.getBoundingClientRect());
       const cakis = dugmeler.some((d) => !(f.right <= d.left || f.left >= d.right || f.bottom <= d.top || f.top >= d.bottom));
       sonuc.fener = { cakis, w: Math.round(f.width), h: Math.round(f.height) };
@@ -232,15 +232,15 @@ try {
     });
   }
   const yer = await yerlesim(p);
-  sina('(h) 390×844: menü/dükkân/liderlik yatay taşmaz, fener düğmeye değmez', () => {
+  sina('(h) 390×844: menü/dükkân/liderlik yatay taşmaz, fenerli hayalet düğmeye değmez', () => {
     assert.ok(yer.menu <= 0, `menu ${yer.menu}`); assert.ok(yer.shop <= 0, `shop ${yer.shop}`); assert.ok(yer.lider <= 0, `lider ${yer.lider}`);
-    assert.equal(yer.fener.cakis, false); assert.equal(yer.fener.w, 40); assert.equal(yer.fener.h, 44);
+    assert.equal(yer.fener.cakis, false); assert.ok(yer.fener.w >= 46 && yer.fener.w === yer.fener.h, JSON.stringify(yer.fener));
   });
 
   // (h) yatay telefon 844×390
   const y = await sayfa('tr', 844, 390);
   const yerY = await yerlesim(y);
-  sina('(h) 844×390: menü/dükkân/liderlik yatay taşmaz, fener düğmeye değmez', () => {
+  sina('(h) 844×390: menü/dükkân/liderlik yatay taşmaz, fenerli hayalet düğmeye değmez', () => {
     assert.ok(yerY.menu <= 0, `menu ${yerY.menu}`); assert.ok(yerY.shop <= 0, `shop ${yerY.shop}`); assert.ok(yerY.lider <= 0, `lider ${yerY.lider}`);
     assert.equal(yerY.fener.cakis, false);
   });

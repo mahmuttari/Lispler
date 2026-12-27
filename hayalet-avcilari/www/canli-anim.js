@@ -321,7 +321,7 @@
   e("game/boss-elit", "suzulme+saldiri-kareleri", false, "mevcut", "game.js:drawGhost, boss-saldiri.js, elit-hayalet.js");
   e("game/boss-yuz", "kovala+bekle+kirp+aci+ofke+ez-uzat+egilme+sisme", false, "mevcut", "game.js:drawGhost > boss-yuz.js, gorsel.js hayaletResmiCiz (BYZ1)");
   e("game/avci-bot", "yurume+nisan", false, "mevcut", "game.js:drawCharacter, drawBot (uc-avci.js)");
-  e("menu/dekor", "suzulme+yarasa+fener", false, "mevcut", "style.css:dekorSuzul (index.html .menu-dekor)");
+  e("menu/dekor", "dort-hayalet+yarasa", false, "mevcut", "menu-hayalet.js (index.html .menu-dekor)");
   e("hikaye/hayalet", "kare-dizisi", false, "mevcut", "hikaye.js:hikayeAnimImg");
   e("yuva-canlilar/fare-yarasa", "kos+ucus", false, "baska-ajan", "yuva-canlilar.js (LAV3b dışı: başka ajan)");
   e("pet/kedi-kopek-kus", "yurume+kanat", false, "baska-ajan", "pet.js (başka ajan)");

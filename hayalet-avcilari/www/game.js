@@ -6802,7 +6802,7 @@ function welcomeAmblemiKur() {
 
 // Ana menü süsü (3.21.0): dekoratif katmanlar yalnız menü açıkken çalışır. Resim varsa gorsel() ile,
 // yoksa emoji/hayalet-normal ile çizilir; hiçbiri dokunuşu engellemez (bakan hayalet dışında).
-const _menuDekor = { kuruldu: false, acik: false, kareZamanlayici: 0 };
+const _menuDekor = { kuruldu: false, acik: false };
 // MEN4: menü avcısı kaidenin üst yüzeyinde durur. Önizleme kutusu sahnenin alt %86'sıdır (style.css); ayak tabanı kutunun
 // %75'ine gelir = sahnenin ≈ %77,5'i (ölçülen) = kaide resmindeki camgöbeği diskin ortası (%77,6). Boy kutu yüksekliğinin %58'i.
 const MENU_AYAK_ALT = 0.75;
@@ -6829,50 +6829,6 @@ function _menuAzHareket() {
 function _menuResimVeyaEmoji(k, emoji) {
   const im = gorsel(k); // yüklü resmin kendi adresi (paketli denemede data URL, uygulamada dosya)
   return im ? `<img class="menu-resim" src="${im.src}" alt="" draggable="false">` : emoji;
-}
-function _menuHayaletKareCiz() {
-  const kutu = document.getElementById("dekor-hayaletler");
-  if (!kutu) return;
-  const sn = performance.now() / 1000;
-  for (const c of kutu.querySelectorAll("canvas.dekor-hayalet-tuval")) {
-    const ctx = c.getContext("2d");
-    const n = animHazir("menu-hayalet");
-    if (!ctx || !n) continue;
-    ctx.clearRect(0, 0, c.width, c.height);
-    animCiz(ctx, "menu-hayalet", 1 + (Math.floor(sn * 4 + (+c.dataset.faz || 0)) % n), 0, 0, c.width, c.height);
-  }
-}
-function _menuHayaletleriKur() {
-  const kutu = document.getElementById("dekor-hayaletler");
-  if (!kutu) return;
-  const kareVar = typeof animHazir === "function" && animHazir("menu-hayalet") > 0;
-  if (kutu.dataset.kuruldu === "1") {
-    // Resimler sonradan yüklendiyse yedeği (emoji / hayalet-normal) tazele
-    if (kareVar && !kutu.querySelector("canvas.dekor-hayalet-tuval")) {
-      kutu.innerHTML = ""; kutu.dataset.kuruldu = "0";
-    } else if (!kareVar) {
-      const kaynak = _menuResimVeyaEmoji("hayalet-normal", "👻");
-      for (const h of kutu.querySelectorAll(".dekor-hayalet")) if (h.innerHTML !== kaynak) h.innerHTML = kaynak;
-      return;
-    } else return;
-  }
-  kutu.dataset.kuruldu = "1";
-  for (let i = 0; i < 3; i++) {
-    const h = document.createElement("div");
-    h.className = "dekor-hayalet dekor-hayalet-" + (i + 1);
-    if (kareVar) {
-      const c = document.createElement("canvas");
-      c.className = "dekor-hayalet-tuval";
-      c.width = 66; c.height = 80; c.dataset.faz = String(i * 2);
-      h.appendChild(c);
-    } else {
-      h.innerHTML = _menuResimVeyaEmoji("hayalet-normal", "👻");
-    }
-    kutu.appendChild(h);
-  }
-  if (kareVar && _menuDekor.acik && !_menuDekor.kareZamanlayici && !_menuAzHareket()) {
-    _menuDekor.kareZamanlayici = setInterval(_menuHayaletKareCiz, 250);
-  }
 }
 // Uzun menü düğmeleri: 3 parçalı (uç + orta + uç) resim, boyuta göre BİR KEZ tuvale çizilip arka plan yapılır.
 // CSS border-image dilim sınırlarında bilineer örnekleme / kesirli piksel yüzünden ince koyu çizgi bırakıyordu (MEN3);
@@ -6992,10 +6948,7 @@ function menuDekoruKur() {
       : "🦇";
   }
   const bakan = document.getElementById("dekor-bakan");
-  if (bakan) bakan.innerHTML = _menuResimVeyaEmoji("menu-bakan", "👻");
-  const fener = document.getElementById("dekor-fener");
-  if (fener) fener.innerHTML = _menuResimVeyaEmoji("menu-fener", "");
-  _menuHayaletleriKur();
+  menuHayaletKur(); // MNH1: dört hayalet (menu-hayalet.js); fener artık bekçi hayaletin elinde
   _menuDekorDugmeleriKur();
   if (!_menuDekor.kuruldu) {
     _menuDekor.kuruldu = true;
@@ -7011,11 +6964,7 @@ function menuDekorDurum(acik) {
   if (!el) return;
   _menuDekor.acik = !!acik;
   el.classList.toggle("dekor-durgun", !acik);
-  if (!acik && _menuDekor.kareZamanlayici) { clearInterval(_menuDekor.kareZamanlayici); _menuDekor.kareZamanlayici = 0; }
-  if (acik && !_menuDekor.kareZamanlayici && !_menuAzHareket() &&
-      typeof animHazir === "function" && animHazir("menu-hayalet") > 0) {
-    _menuDekor.kareZamanlayici = setInterval(_menuHayaletKareCiz, 250);
-  }
+  menuHayaletDurum(acik); // MNH1
 }
 
 // ====== KARAKTERLER EKRANI (3.20.0) ======

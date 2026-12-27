@@ -1,5 +1,9 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 27 Aralık 2026 (yerel, MARFEN): MHT1 küçük ülke haritası parmakla (web yayını 27 Ara; kullanıcı: "Küçük harita değişikliğini oyundar.net'e yayınla"; Play yok)
+- `www/ulke-haritasi.js` (#uh-harita): tek parmak taşır, iki parmak büyütür/küçültür (farede tekerlek), kısa dokunuş eskisi gibi büyük haritayı açar. İkinci parmak kutunun 90 px yanına, oyun alanına da basabilir. Yer ve boy `hayaletAvcilariMiniHarita` kaydında (ekran kesri).
+- Sınama `test/mht1.test.mjs` (13). Gerçek telefonda sınanmadı.
+
 ## 27 Aralık 2026 (yerel, MARFEN): MNH1 ana menü hayaletleri (web yayını 27 Ara; kullanıcı: "Menü hayaletlerini oyundar.net'e yayınla"; Play yok)
 - Kullanıcı: "Bu hayaletler çok anlamsızca elini kaldırıp indirip duruyor. Daha makul, daha mantıklı, eğlenceli, sevecen hareketler yapsınlar. Bir de böyle üst üste gelmesinler bir şeylerle. Bunları güzelleştirir."
 - `www/menu-hayalet.js` (index.html'de game.js'ten ÖNCE: resimler erken gelirse menuDekoruKur onu hemen çağırır). Dört hayalet, dört öykü: ceee, fener bekçisi (ateş böceği), uykucu (bulut), buluttan bakan (#dekor-bakan, dokununca ürker). Eski iki kareli el sallama ve ayrı fener kalktı.

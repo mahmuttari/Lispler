@@ -583,11 +583,56 @@
     if (!ac) { if (kutu) kutu.style.display = "none"; if (perde) perde.style.display = "none"; return; }
     if (!kutu) {
       kutu = document.createElement("div"); kutu.id = "uh-harita";
-      kutu.style.cssText = "position:fixed;left:10px;top:130px;width:172px;height:74px;border-radius:10px;border:2px solid rgba(255,255,255,.75);background:#1479c4 center/100% 100%;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:pointer";
+      kutu.style.cssText = "position:fixed;left:10px;top:130px;width:172px;height:74px;border-radius:10px;border:2px solid rgba(255,255,255,.75);background:#1479c4 center/100% 100%;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
       nokta = document.createElement("i"); nokta.style.cssText = "position:absolute;width:10px;height:10px;margin:-6px 0 0 -6px;border-radius:50%;background:#ffd23e;border:2px solid #7a1020;box-shadow:0 0 6px #fff";
-      kutu.appendChild(nokta); document.body.appendChild(kutu); kutu.addEventListener("click", () => acilisGoster(true));
+      kutu.appendChild(nokta); document.body.appendChild(kutu); kutuParmak();
     }
-    const kw = Math.min(172, 120 * W / H); kutu.style.width = kw + "px"; kutu.style.height = Math.round(kw * H / W) + "px"; kutu.style.display = "block";
+    kutuYerlestir(); kutu.style.display = "block";
+  }
+  // MHT1: küçük harita tek parmakla taşınır, iki parmakla büyür/küçülür (farede tekerlek); kısa dokunuş yine büyük haritayı açar.
+  // Yer, ekranda kalan boşluğun kesri olarak saklanır: telefon dönünce ya da ülke değişince kutu ekrandan taşmaz.
+  const KUTU_KAYIT = "hayaletAvcilariMiniHarita";
+  const yer = { o: 1, x: null, y: null };
+  try { const k = JSON.parse(localStorage.getItem(KUTU_KAYIT) || "{}"); for (const a in yer) if (Number.isFinite(k[a])) yer[a] = k[a]; } catch (e) { /* kayıt yok ya da bozuk: varsayılan yer */ }
+  function kutuYerlestir() {
+    const vw = innerWidth, vh = innerHeight, tw = Math.min(172, 120 * W / H), th = tw * H / W;
+    const enAz = 84 / Math.max(tw, th), enCok = Math.max(enAz, Math.min((vw - 16) / tw, vh * 0.6 / th));
+    const o = Math.max(enAz, Math.min(enCok, yer.o)), w = tw * o, h = th * o, bx = Math.max(8, vw - w - 8), by = Math.max(8, vh - h - 8);
+    const x = Math.max(8, Math.min(bx, yer.x === null ? 10 : yer.x * vw)), y = Math.max(8, Math.min(by, yer.y === null ? 130 : yer.y * vh));
+    Object.assign(kutu.style, { width: w + "px", height: h + "px", left: x + "px", top: y + "px" });
+    return { x, y, w, h, o };
+  }
+  function kutuParmak() {
+    const el = new Map(); let bas = null, oynadi = false; // el: kutuyu tutan parmaklar (en çok iki)
+    const orta = () => { const p = [...el.values()], a = p[0], b = p[1] || a; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
+    const basla = () => { bas = el.size ? { ...orta(), k: kutuYerlestir() } : null; };
+    const kaydet = () => { try { localStorage.setItem(KUTU_KAYIT, JSON.stringify(yer)); } catch (e) { /* saklanamadı: bu oturumda geçerli */ } };
+    const ayarla = (o, tx, ty, cx, cy, k) => { // k kutusunun (tx, ty) noktası (cx, cy) altında kalsın
+      yer.o = o; yer.o = kutuYerlestir().o; const s = yer.o / k.o;
+      yer.x = (cx - (tx - k.x) * s) / innerWidth; yer.y = (cy - (ty - k.y) * s) / innerHeight;
+      const n = kutuYerlestir(); yer.x = n.x / innerWidth; yer.y = n.y / innerHeight;
+    };
+    window.addEventListener("pointerdown", (e) => {
+      if (kutu.style.display === "none" || el.size > 1 || (e.pointerType === "mouse" && e.button !== 0)) return;
+      if (!kutu.contains(e.target)) { // kutu küçük: ikinci parmak hemen yanına, oyun alanına da basabilir
+        const r = kutu.getBoundingClientRect(), pay = 90;
+        if (!el.size || e.target !== game.canvas || e.clientX < r.left - pay || e.clientX > r.right + pay || e.clientY < r.top - pay || e.clientY > r.bottom + pay) return;
+      }
+      e.preventDefault(); e.stopPropagation(); if (!el.size) oynadi = false; else oynadi = true;
+      el.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { kutu.setPointerCapture(e.pointerId); } catch (err) { /* pencere dinleyicileri yine izler */ }
+      basla();
+    }, true);
+    window.addEventListener("pointermove", (e) => {
+      const p = el.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
+      const c = orta(); if (!oynadi && Math.hypot(c.x - bas.x, c.y - bas.y) < 8) return; oynadi = true;
+      ayarla(bas.d > 0 ? bas.k.o * c.d / bas.d : bas.k.o, bas.x, bas.y, c.x, c.y, bas.k);
+    }, true);
+    const birak = (e) => {
+      if (!el.delete(e.pointerId)) return; basla(); if (el.size) return;
+      if (oynadi) kaydet(); else if (e.type === "pointerup") acilisGoster(true);
+    };
+    window.addEventListener("pointerup", birak, true); window.addEventListener("pointercancel", birak, true); kutu.addEventListener("lostpointercapture", birak);
+    kutu.addEventListener("wheel", (e) => { e.preventDefault(); const k = kutuYerlestir(); ayarla(k.o * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY, e.clientX, e.clientY, k); kaydet(); }, { passive: false });
   }
   function acilisGoster(elle) { perdeAn = elle ? -1 : -2; }
   function perdeAc(sure) {

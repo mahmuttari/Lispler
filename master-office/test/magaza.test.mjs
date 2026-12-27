@@ -30,7 +30,7 @@ function olcu(dosya) {
 
 test('paket adı ve sürüm', () => {
   assert.equal(play.PAKET, 'com.ofivora.app');
-  assert.deepEqual(play.surumBilgisi(oku(KOK, 'master-office', 'surum.gradle')), { versionCode: 3008003, versionName: '3.8.3' });
+  assert.deepEqual(play.surumBilgisi(oku(KOK, 'master-office', 'surum.gradle')), { versionCode: 3008004, versionName: '3.8.4' });
 });
 
 test('mağaza metinleri: tr-TR ve en-US, Play sınırları içinde', () => {
@@ -48,6 +48,14 @@ test('mağaza metinleri: tr-TR ve en-US, Play sınırları içinde', () => {
   assert.equal(m.details.contactWebsite, 'https://mahmuttari.github.io/master-office/');
   // Play meta veri kuralları: adda emoji / büyük harf / "en iyi" / "ücretsiz" yok
   for (const l of Object.values(m.listings)) assert.doesNotMatch(l.title + l.shortDescription, /en iyi|ücretsiz|best|free|#1/i);
+});
+
+// 24 Aralık 2026 (Apple 4.1 / 5.6): başka şirketin ürün adı mağaza metninde geçmez; dosyalar biçim adıyla anılır
+test('mağaza metni ve sürüm notlarında başka ürün adı yok', () => {
+  const URUN = /\b(word|excel|power\s?point|microsoft|office 365|lego|adobe|acrobat|winrar|winzip|whatsapp|telegram|wps|latex)(?!\p{L})/iu;
+  const m = play.magazaMetinleri(oku(MAGAZA, 'aciklamalar.md'), play.dilDosyalari(MAGAZA));
+  for (const [dil, l] of Object.entries(m.listings)) for (const [alan, metin] of Object.entries(l)) assert.doesNotMatch(String(metin), URUN, `${dil} ${alan}`);
+  for (const n of play.surumNotlari(oku(MAGAZA, 'surum-notu.txt'), play.dilDosyalari(MAGAZA))) assert.doesNotMatch(n.text, URUN, n.language);
 });
 
 test('sürüm notları ≤ 500 karakter', () => {
@@ -90,7 +98,7 @@ test('Veri güvenliği CSV (3.7.2): AdMob\'un dört veri türü + hesap + satın
   }
 });
 
-test('görseller: simge 512 (32 bit), tanıtım 1024×500 (saydamsız), 8 telefon görüntüsü 1080×1920 (tr-TR ve en-US)', () => {
+test('görseller: simge 512 (32 bit), tanıtım 1024×500 (saydamsız), 7 telefon görüntüsü 1080×1920 (tr-TR ve en-US)', () => {
   const g = play.gorseller('tr-TR');
   const s = olcu(g.icon[0]);
   assert.deepEqual([s.tur, s.w, s.h], ['png', 512, 512]);
@@ -101,10 +109,10 @@ test('görseller: simge 512 (32 bit), tanıtım 1024×500 (saydamsız), 8 telefo
     assert.notEqual(t.renk, 6, `${f}: tanıtım görselinde saydamlık olmamalı`);
   }
   assert.ok(play.gorseller('en-US').featureGraphic[0].includes(`${path.sep}en-US${path.sep}`), 'en-US tanıtım görseli kendi klasöründen');
-  assert.equal(g.phoneScreenshots.length, 8);
-  // en-US: İngilizce telefon görüntüleri kendi klasöründen (rehber eki 1, 11 Kasım 2026); Türkçelerle aynı sıra
+  assert.equal(g.phoneScreenshots.length, 7);
+  // en-US: İngilizce telefon görüntüleri kendi klasöründen (27 Aralık 2026); Türkçelerle aynı sıra
   const en = play.gorseller('en-US');
-  assert.equal(en.phoneScreenshots.length, 8, 'en-US: 8 İngilizce telefon görüntüsü');
+  assert.equal(en.phoneScreenshots.length, 7, 'en-US: 7 İngilizce telefon görüntüsü');
   for (const f of en.phoneScreenshots) assert.ok(f.includes(`${path.sep}en-US${path.sep}`), `${f}: en-US klasöründen olmalı`);
   for (const f of [...g.phoneScreenshots, ...en.phoneScreenshots]) {
     const t = olcu(f);

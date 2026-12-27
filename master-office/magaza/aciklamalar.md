@@ -6,7 +6,8 @@ Web sitesi adresi gizlilik politikası adresinden çıkarılır. İngilizce meti
 "Sürüm notu" bölümü, ≤500 karakter). Gizlilik ve tanıtım sayfası MARFEN uygulama sayfalarındadır (`mahmuttari/mahmuttari.github.io` › `master-office/`).
 Form cevapları ve görseller `MasterOffice_PlayStore_Paketi`'nden (10 Kasım 2026) **birebir** alındı. Ad, kısa ve uzun
 açıklama 14 Kasım 2026'da mağaza görünürlüğü için yeniden yazıldı (sahip: "market görünürlüğünü artıracak metin çalışmalarını
-yap ve yayınla"; gerekçe ve aranan kelimeler `PLAY-YAYIN.md` › "Mağaza görünürlüğü"); içerik 3.5.2'nin özelliklerine sadıktır (hesap / giriş yok). Uygulamanın
+yap ve yayınla"; gerekçe ve aranan kelimeler `PLAY-YAYIN.md` › "Mağaza görünürlüğü"); içerik 3.5.2'nin özelliklerine sadıktır (hesap / giriş yok). 24 Aralık 2026: Apple'ın 4.1 bildiriminden
+sonra başka şirketlerin ürün adları metinden ve görsellerden çıktı (dosyalar biçim adıyla anılır); isteğe bağlı ayar eşitleme eklendi. Uygulamanın
 sahibi kullanıcıdır; kaynak kodu hiçbir yerde yoktur.
 
 ## Ortak
@@ -22,16 +23,16 @@ sahibi kullanıcıdır; kaynak kodu hiçbir yerde yoktur.
 
 ## Kısa açıklama
 
-Belge ve PDF okuyucu: Word, Excel aç; PDF düzenle, birleştir, böl ve imzala
+Belge ve PDF okuyucu: DOCX, XLSX aç; PDF düzenle, birleştir, böl ve imzala
 
 ## Uzun açıklama
 
 Master Office; PDF okuyucu, belge görüntüleyici ve PDF düzenleyiciyi tek uygulamada toplar.
 
-PDF, Word (DOC, DOCX, RTF), Excel (XLS, XLSX, CSV), PowerPoint (PPT, PPTX), TXT ve ZIP/RAR dosyalarını hızla aç; PDF birleştir, PDF böl, PDF imzala ve PDF'i Word'e dönüştür. Belgelerin telefonunda açılır, hiçbir yere yüklenmez. Bütün araçlar internet olmadan çalışır.
+PDF, DOCX, XLSX, PPTX, TXT ve ZIP/RAR dosyalarını hızla aç; PDF birleştir, PDF böl, PDF imzala ve PDF'i DOCX'e dönüştür. Belgelerin telefonunda açılır, hiçbir yere yüklenmez. Bütün araçlar internet olmadan çalışır.
 
 PDF OKUYUCU VE BELGE GÖRÜNTÜLEYİCİ
-• PDF, Word, Excel, PowerPoint, TXT ve resim dosyalarını tek uygulamada aç
+• PDF, metin belgesi (DOC, DOCX, RTF), tablo (XLS, XLSX, CSV), sunu (PPT, PPTX), TXT ve resim dosyalarını tek uygulamada aç
 • ZIP ve RAR arşivlerinin içini gör, içindeki belgeleri doğrudan aç
 • Dosyalar sekmesi: telefondaki bütün belgeleri tek listede bul; İndirilenler ve mesajlaşma uygulamalarıyla gelen belgeler dahil
 • Metinde arama, akıcı sayfa geçişi, not alma ve yazdırma
@@ -41,11 +42,11 @@ PDF DÜZENLEYİCİ
 • PDF birleştirme: dosyaları sırala, kapak sayfası ekle
 • PDF bölme: sayfa aralığına göre ya da her sayfayı ayrı dosya olarak ayır
 • Sayfaları düzenle: döndür, sil, çoğalt, taşı, boş sayfa ekle
-• PDF Lego Modu: sayfayı bloklara ayır; taşı, boyutlandır, düzenle
+• PDF Blok Modu: sayfayı bloklara ayır; taşı, boyutlandır, düzenle
 
 PDF DÖNÜŞTÜRÜCÜ
-• PDF'den Word'e ve Word'den PDF'e
-• PDF'den PowerPoint'e ve PowerPoint'ten PDF'e
+• PDF → DOCX, DOCX → PDF
+• PDF → PPTX, PPTX → PDF
 • Resimden PDF oluştur, PDF sayfalarını resme çevir
 
 PDF İMZALAMA, MÜHÜR VE GÜVENLİK
@@ -54,15 +55,18 @@ PDF İMZALAMA, MÜHÜR VE GÜVENLİK
 • Filigran ekle, PDF'e parola koy
 
 MÜHENDİSLER İÇİN
-• Metraj & Not: ölçekli çizimde uzunluk ve alan ölç, fotoğraflı not ekle, sonucu Excel'e aktar
-• Word'de formül: LaTeX ya da hazır mühendislik şablonlarıyla düzenlenebilir denklem ekle
+• Metraj & Not: ölçekli çizimde uzunluk ve alan ölç, fotoğraflı not ekle, sonucu XLSX olarak aktar
+• Belgede formül: yazarak ya da hazır mühendislik şablonlarıyla düzenlenebilir denklem ekle
 
-WORD VE EXCEL DÜZENLEME
-• Word belgelerinde metin düzenleme
-• Excel'de hücre düzenleme, açılır listeler, anında formül hesaplama, sıralama ve filtreleme
+BELGE VE TABLO DÜZENLEME
+• DOCX belgelerinde metin düzenleme
+• XLSX tablolarında hücre düzenleme, açılır listeler, anında formül hesaplama, sıralama ve filtreleme
 
 KİMLER İÇİN
 Okulda ödev ve ders notu, işte sözleşme, teklif ve fatura, sahada çizim ve metraj: telefona gelen her belgeyi açmak, imzalayıp geri göndermek ya da birkaç PDF'i tek dosyada toplamak için.
+
+AYARLARIN HER CİHAZDA
+İstersen hesabını bağla: tema, dil, okuma ve araç ayarların cihazlarında aynı olsun. Hesap isteğe bağlıdır ve yalnız ayarları eşitler; belgelerin hiçbir yere gitmez.
 
 PAKETLER
 Belgeleri açmak ve görüntülemek her zaman ücretsizdir. Ücretsiz sürümde reklam gösterilir; belge görüntülerken reklam çıkmaz. Araçlar her gün ücretsiz kullanılabilir: günün ilk kullanımı tam, ikincisi kısıtlıdır.
@@ -71,7 +75,7 @@ Belgeleri açmak ve görüntülemek her zaman ücretsizdir. Ücretsiz sürümde 
 Paketler yıllık ve otomatik yenilenen Google Play abonelikleridir. İlk yıl indirimli giriş fiyatı bir kez uygulanır; sonraki yıllarda normal yıllık fiyat alınır. Aboneliğini istediğin zaman Google Play > Ödemeler ve abonelikler bölümünden iptal edebilirsin; iptal edilen abonelik dönem sonuna kadar sürer.
 
 GİZLİLİK
-Belgelerin telefonunda kalır; uygulama belgelerini hiçbir yere göndermez. İnternet yalnız ücretsiz sürümdeki reklamlar ve Google Play satın alımları için kullanılır.
+Belgelerin telefonunda kalır; uygulama belgelerini hiçbir yere göndermez. İnternet yalnız ücretsiz sürümdeki reklamlar, Google Play satın alımları, sürüm denetimi ve isteğe bağlı ayar eşitleme için kullanılır.
 
 ## Google Play – Uygulama içeriği formları
 
@@ -94,8 +98,8 @@ Belgelerin telefonunda kalır; uygulama belgelerini hiçbir yere göndermez. İn
 
 ```
 Master Office bir belge görüntüleme ve belge yönetimi uygulamasıdır. Ana özelliği olan
-"Dosyalar" sekmesi, telefondaki bütün ofis belgelerini (PDF, Word, Excel, PowerPoint,
-TXT, ZIP/RAR) İndirilenler ve WhatsApp gibi başka uygulamaların klasörleri dahil bütün
+"Dosyalar" sekmesi, telefondaki bütün ofis belgelerini (PDF, DOCX, XLSX, PPTX,
+TXT, ZIP/RAR) İndirilenler ve mesajlaşma uygulamalarının klasörleri dahil bütün
 klasörlerde listeler; kullanıcı bunları açar, paylaşır ve siler. Android'in dosya seçicisi
 yalnız tek tek seçilen dosyalara erişim verdiği için bu liste onunla oluşturulamaz.
 Belgeler yalnız telefonda açılır, hiçbir yere yüklenmez.
@@ -105,9 +109,8 @@ Belgeler yalnız telefonda açılır, hiçbir yere yüklenmez.
 
 ```
 Master Office is a document viewer and document management app. Its core feature, the
-"Files" tab, lists every office document on the device (PDF, Word, Excel, PowerPoint,
-TXT, ZIP/RAR) in all folders, including Download and the folders of other apps such as
-WhatsApp, so the user can open, share and delete them. The system file picker only grants
+"Files" tab, lists every office document on the device (PDF, DOCX, XLSX, PPTX,
+TXT, ZIP/RAR) in all folders, including Download and the folders of messaging apps, so the user can open, share and delete them. The system file picker only grants
 access to files chosen one by one, so it cannot build this list. Documents are opened
 only on the device and are never uploaded.
 ```

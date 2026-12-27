@@ -83,6 +83,14 @@ Sahip: "Master Office uygulamamızın market görünürlüğünü artıracak met
   açılırsa her dilin metnine "uygulama dili İngilizce ve Türkçe" satırı ve en-US ekran görüntüleri konur, yoksa yükleyip silen kullanıcı
   ve kötü puan riski var.
 
+## Marka temizliği (24-27 Aralık 2026, 3.8.4)
+
+Apple 24 Aralık 2026'da 4.1 (benzerlik) ve 5.6 bildirdi; iOS 3.8.4 26 Aralık'ta onaylandı. Sahip 27 Aralık'ta aynı düzeltmenin Play'e
+gönderilmesini onayladı. Kural: mağaza metninde ve görsellerde başka şirketlerin ürün adı ya da işareti **kullanılmaz** (dosya türü olarak
+da); biçim adı yazılır (DOCX, XLSX, PPTX), "PDF Lego Modu" → "PDF Blok Modu". `test/magaza.test.mjs` bunu denetler. Yukarıdaki 14 Kasım
+metin alıntıları tarihçedir. Görseller master-office deposunda üretilir: `tools/ham_ekran.mjs … android` → `tools/magaza_gorsel.py …
+android-telefon` (7 sahne).
+
 ## Sabit bilgiler
 
 | Alan | Değer |
@@ -102,7 +110,7 @@ Sahip: "Master Office uygulamamızın market görünürlüğünü artıracak met
 | Metinler ve form cevapları | [`aciklamalar.md`](aciklamalar.md) (tr-TR + formlar), [`diller/en-US.md`](diller/en-US.md) |
 | Veri güvenliği | [`aciklamalar.md` › Veri güvenliği formu](aciklamalar.md#veri-güvenliği-formu); CSV [`veri-guvenligi.csv`](veri-guvenligi.csv) |
 | Abonelikler | `mo_reklamsiz`, `mo_pro`, `mo_master`; temel plan `yillik`, teklif `ilk-yil`: [`fiyatlandirma.md`](fiyatlandirma.md) |
-| Görseller | [`play/`](play/): `simge-512.png` (32 bit), `tanitim-gorseli-1024x500.png` (tr-TR) ve `en-US/` altında İngilizcesi, 8 × `telefon-*.jpg` (1080×1920, sırayla); en-US'in 8 İngilizce telefon görüntüsü `play/en-US/telefon-*.jpg` (rehber eki 1, 11 Kasım 2026) |
+| Görseller | [`play/`](play/): `simge-512.png` (32 bit), `tanitim-gorseli-1024x500.png` (tr-TR) ve `en-US/` altında İngilizcesi, 7 × `telefon-*.jpg` (1080×1920, sırayla); en-US'in 7 İngilizce telefon görüntüsü `play/en-US/telefon-*.jpg` (27 Aralık 2026) |
 
 ## Onay paketi (oturumun başında kullanıcıya gösterilir)
 

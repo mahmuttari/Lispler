@@ -1,1 +1,1 @@
-Yenilikler: PDF düzenleyicide şekil çizin (dikdörtgen, elips, çizgi, ok), beyaz ya da siyah örtüyle kapatın, görsel ekleyin ve sayfadaki görseli değiştirin. "Sil" aracında birden çok öğeyi seçip tek seferde silin. Sonuçları kaydedilmemiş Excel formülleri artık hesaplanır. Uygulama kapanırken görülebilen bir kilitlenme giderildi. Hata düzeltmeleri.
+Yenilikler: Yeni uygulama simgesi ve yenilenen belge simgeleri. Araçlar ve ekranlar artık dosya biçimleriyle adlandırılıyor (DOCX, XLSX, PPTX). Sayfayı bloklara ayıran aracın adı PDF Blok Modu oldu.

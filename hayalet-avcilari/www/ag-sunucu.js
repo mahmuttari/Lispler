@@ -452,8 +452,15 @@
     AG.gonder(P.isinlaYaz({ sira: t.sira, x: fx, y: fy }));
   }
 
+  // KPF1 (Mahmut, 28 Aralık: "Şuan boss bölümündeyim?"): eldeki ızgara şimdiki haritanın mı? Yeni bölüm başlarken eski ülkenin ızgarası süren
+  // kurulum bitene dek yürürlükte kalıyor, oyuncu eski dünyanın sınırına kırpılıp kilitli kapıların ötesine yürüyebiliyordu.
+  K.haritaUygun = function () {
+    if (typeof magaraBireyselIc === 'function' && magaraBireyselIc()) return true; // MGR8: ağızda bekleyen bedenin haritası sunucuda değişmedi, görünmez + hasarsız bayrağı gitmeyi sürdürmeli
+    if (!K.haritaW || typeof game === 'undefined' || !game || typeof game.worldW !== 'number') return true;
+    return K.haritaW === game.worldW && K.haritaH === game.worldH && K.haritaSeviye === (game.level || 0);
+  };
   AG.hareketEtkin = function () {
-    return !!(AG.bagliMi() && K.tahmin && K.izgara);
+    return !!(AG.bagliMi() && K.tahmin && K.izgara && K.haritaUygun());
   };
 
   AG.yuru = function (p, mx, my, hiz, bayrak, simdiMs) {
@@ -594,7 +601,7 @@
   K._sonWalls = null;
   K._sonWaters = null;
 
-  function imzaAl() {
+  function imzaAl(temel) { // temel: köprü durumu dışındaki her şey (KPF1)
     var g;
     try { g = game; } catch (e) { return ''; }
     if (!g || !g.walls) return '';
@@ -606,7 +613,7 @@
     parcalar.push(g.walls.length);
     parcalar.push(g.waters ? g.waters.length : 0);
     parcalar.push(g.kopruler ? g.kopruler.length : 0);
-    parcalar.push(g.kopruAcik ? JSON.stringify(g.kopruAcik) : '');
+    if (!temel) parcalar.push(g.kopruAcik ? JSON.stringify(g.kopruAcik) : '');
 
     if (g.walls !== K._sonWalls || g.waters !== K._sonWaters) {
       K._haritaNo = (K._haritaNo || 0) + 1;
@@ -643,6 +650,9 @@
     if (!(K.izgara && K.haritaSeviye === seviye && K.haritaW === W && K.haritaH === H)) { K.izgara = null; K.haritaRle = null; K.haritaKimlik = 0; }
     K.haritaIs = {
       imza: imza,
+      temel: imzaAl(true), // KPF1
+      kopru: (g.kopruAcik || []).slice(),
+      duvar: g.walls,
       seviye: seviye,
       hizli: !K.haritaHizliYok && hizliOlur(),
       ust: null,
@@ -782,6 +792,7 @@
     }
 
     K.haritaImza = is.imza;
+    K.haritaTemel = is.temel; K.haritaKopru = is.kopru; K.yamaOnceki = 0; // KPF1
     K.haritaMs = is.ms;
     K.haritaBlok = { toplam: is.blokToplam, ince: is.blokInce, hizli: !!is.hizli, denetim: is.denetim || 0 };
     K.haritaIs = null;
@@ -953,6 +964,35 @@
     if (is.by >= blokSatir) bitir(is);
   }
 
+  // KPF1 (Mahmut, 28 Aralık: "Bazen köprüden geçemiyoruz"): köprü ya da kapı açılınca bütün harita baştan kuruluyordu; telefonda 8-28 sn boyunca
+  // hem oyuncu hem sunucu geçidi kapalı sayıyordu. Yalnız geçidin çevresindeki hücreler oyunun kendi çarpışma işlevleriyle yeniden ölçülür.
+  function yamala(imza) {
+    var g = game, d = g._yolculukDuzen, yeni = g.kopruAcik, eski = K.haritaKopru, G = K.izgara;
+    if (!d || !Array.isArray(yeni) || !eski || eski.length !== yeni.length || !G || !G.veri || typeof collidesWalls !== 'function' || typeof kopruluSuCarpar !== 'function') return false;
+    var t0 = performance.now(), veri = new Uint8Array(G.veri), h = G.hucre, sutun = Math.ceil(K.haritaW / h), satir = Math.ceil(K.haritaH / h), r = (g.player && g.player.r) || 22, PAY = 60;
+    if (veri.length !== sutun * satir) return false;
+    var yan = typeof kopruYanEngel === 'function' ? kopruYanEngel : null;
+    for (var i = 0; i < yeni.length; i++) {
+      if (!!yeni[i] === !!eski[i]) continue;
+      if (!yeni[i]) return false; // yeniden kapanan geçit: baştan kurulum
+      var k = d.zones[i] && d.zones[i].gate; if (!k) return false;
+      var sx0 = Math.max(0, Math.floor((k.x0 - PAY) / h)), sx1 = Math.min(sutun - 1, Math.ceil((k.x1 + PAY) / h));
+      var sy0 = Math.max(0, Math.floor((k.bridgeY0 - PAY) / h)), sy1 = Math.min(satir - 1, Math.ceil((k.bridgeY1 + PAY) / h));
+      for (var sy = sy0; sy <= sy1; sy++) for (var sx = sx0; sx <= sx1; sx++) {
+        var x = (sx + 0.5) * h, y = (sy + 0.5) * h, no = sy * sutun + sx, v = veri[no] & 18; // su ve lav geçidin kilidine bağlı değil
+        if (!veri[no] || !(veri[no] & 13)) continue; // açılan geçit yeni engel getirmez
+        if (collidesWalls(x, y, 44)) v |= 8;
+        if (((v & 8) && collidesWalls(x, y, r)) || (yan && yan(x, y, r))) v |= 1;
+        if ((v & 9) === 9 && collidesWalls(x, y, 4)) v |= 4;
+        veri[sy * sutun + sx] = v;
+      }
+    }
+    var onceki = K.haritaKimlik;
+    bitir({ W: K.haritaW, H: K.haritaH, hucre: h, veri: veri, seviye: K.haritaSeviye, imza: imza, temel: K.haritaTemel, kopru: yeni.slice(), ms: performance.now() - t0, blokToplam: 0, blokInce: 0 });
+    K.yamaOnceki = onceki; K.yamaMs = performance.now(); K.yamaSayisi = (K.yamaSayisi || 0) + 1;
+    return !!K.izgara;
+  }
+
   function surdur() {
     var is = K.haritaIs;
     if (!is) return;
@@ -964,7 +1004,9 @@
   function gonderimDenetle(simdiMs) {
     if (!AG.bagliMi() || !K.haritaRle || K.haritaKimlik === K.sunucuHaritaKimlik) return;
     // SRV8: sunucuda harita varken yalnız kurucu yenisini yollar (iki istemcinin haritası farklıysa sunucudaki harita gidip gelmesin; kurucununki geçerli)
-    if (K.sunucuHaritaKimlik !== 0 && typeof online !== 'undefined' && online.mode === 'client') return;
+    // KPF1: sunucudaki harita bu istemcinin yama öncesi haritasıyla aynıysa (yalnız köprü açıldı) kurucu 0,7 sn içinde yollamadıysa istemci yollar
+    if (K.sunucuHaritaKimlik !== 0 && typeof online !== 'undefined' && online.mode === 'client' &&
+        !(K.yamaOnceki && K.yamaOnceki === K.sunucuHaritaKimlik && performance.now() - K.yamaMs > 700)) return;
     if (simdiMs - K.haritaGonderimMs < 3000) return;
 
     K.haritaGonderimMs = simdiMs;
@@ -996,15 +1038,19 @@
   }
 
   AG.haritaDenetle = function (simdiMs) {
+    if (typeof magaraBireyselIc === 'function' && magaraBireyselIc()) return; // MGR8: game.walls şimdi mağaranın, sunucudaki harita değişmez
+    // KPF1: harita değiştiyse (yeni bölüm) süren kurulum eskidir: bırakılır, yenisi hemen başlar
+    if (K.haritaIs && typeof game !== 'undefined' && game && (K.haritaIs.W !== game.worldW || K.haritaIs.H !== game.worldH || K.haritaIs.seviye !== (game.level || 0) || K.haritaIs.duvar !== game.walls)) { K.haritaIs = null; K.haritaImzaZaman = -1e9; }
+    if (K.izgara && !K.haritaIs && !K.haritaUygun()) K.haritaImzaZaman = -1e9;
     if (K.haritaIs) {
       surdur();
       return;
     }
 
-    if (simdiMs - K.haritaImzaZaman >= 500) {
+    if (simdiMs - K.haritaImzaZaman >= 200) {
       K.haritaImzaZaman = simdiMs;
       var imza = imzaAl();
-      if (imza !== '' && imza !== K.haritaImza) {
+      if (imza !== '' && imza !== K.haritaImza && !(K.izgara && K.haritaUygun() && K.haritaTemel === imzaAl(true) && yamala(imza))) {
         baslat(imza);
       }
     }
@@ -1056,6 +1102,7 @@
     K.vurusKuyruk.clear();
   }
 
+  AG.magaraTemizle = temizle; // MGR8
   function magarada() { return typeof magaraIcinde === 'function' && magaraIcinde(); } // MGR6: mağarada hayaletler kurucuda (Firebase yolu)
   AG.hayaletKipi = function () { // SRV13
     return AG.bagliMi() && AG.hos && AG.hos.kip === 2 && sunucuKipi() && !magarada(); // SRV13 // MGR6
@@ -1095,6 +1142,7 @@
 
   AG.ekBayrak = function () {
     if (typeof game === 'undefined' || !game.player) return 0;
+    if (typeof magaraBireyselIc === 'function' && magaraBireyselIc()) return 12; // MGR8: haritada görünmez ve hasarsız
     var bayrak = 0;
     var simdi = performance.now();
     if ((game.player.invisibleUntil || 0) > simdi || game.player.gizli) bayrak |= 4;
@@ -1403,6 +1451,8 @@
     } catch (e) {} // SRV10
     K.dmermiler.clear(); // SRV10
   } // SRV10
+  var _eskiMagaraTemizle = AG.magaraTemizle; // MGR8
+  AG.magaraTemizle = function () { _eskiMagaraTemizle(); dTemizle(); }; // MGR8: tek başına mağaraya girerken; çıkışta sunucudan yeniden gelir
 
   function dSil(p) { // SRV12
     if (typeof game !== 'undefined' && game.enemyProjectiles) { // SRV12
@@ -1730,6 +1780,14 @@
     return K.yolSayac ? K.yolSayac.canli[z - 1] : 0; // SRV13
   }; // SRV13
 
+  function devirMi() { // DNT-B-8, KRC1: sunucu bu bölümün yolculuğunu zaten yürütüyor (bölüm durumunda 4 biti geri bildirilmez, sayaç gelmesi yeter)
+    return K.yolGorulen === game._yolculukDuzen && !!K.yolSayac && (K.oyunDurum.bayrak & 2) !== 0 && K.oyunDurum.bolum === (game.level | 0);
+  }
+  function devral() {
+    K.yolDuzen = game._yolculukDuzen;
+    K.yolKurulum = 0; // yeniden bağlanırsa eskisi gibi yeni kurulum seçilir
+    K.yolGonderildi = true;
+  }
   function yolKurulumSec() { // SRV13
     K.yolSeri = (K.yolSeri || 0) + 1; // SRV13
     return 1 + ((Date.now() + K.yolSeri * 7919) % 65534); // SRV13
@@ -1809,6 +1867,9 @@
 
   var _eskiOyunKare = AG.oyunKare; // SRV13
   AG.oyunKare = function (simdiMs, dt) { // SRV13
+    // KRC1: kuruculuk bölüm ortasında bana geçtiyse, bölüm iletisinden (D) ÖNCE yolculuk "gönderildi" sayılır. Eskiden devirden sonraki ilk
+    // karede kurucu bayrağı 0 gidiyor, sunucu bölgenin hayaletlerini siliyor ve bir daha doğurmuyordu: harita boş kalıyor, köprü açılmıyordu.
+    if (typeof game !== 'undefined' && typeof online !== 'undefined' && online.mode === 'host' && game._yolculukDuzen && K.yolDuzen !== game._yolculukDuzen && devirMi()) devral();
     if (typeof _eskiOyunKare === 'function') _eskiOyunKare(simdiMs, dt); // SRV13
     if (typeof game === 'undefined' || typeof online === 'undefined') return; // SRV13
     if (online.mode === 'client' && game._yolculukDuzen) K.yolGorulen = game._yolculukDuzen; // DNT-B-8: konukken görülen bölüm düzeni (kurucu devrinde tanınır)
@@ -1817,10 +1878,8 @@
     if (typeof yolculukAcik !== 'function' || !yolculukAcik()) return; // SRV13
     if (!game._yolculukDuzen || !game.bolgeKota || !game.yuvalar) return; // SRV13
     if (K.yolDuzen !== game._yolculukDuzen) { // SRV13
-      if (K.yolGorulen === game._yolculukDuzen && K.yolSayac && (K.oyunDurum.bayrak & 4) !== 0 && K.oyunDurum.bolum === (game.level | 0)) { // DNT-B-8: bölüm ortasında kurucu oldu; sunucu bu bölümün yolculuğunu yürütüyor, yeni kurulum yollanırsa hayaletler ve sayaçlar silinirdi
-        K.yolDuzen = game._yolculukDuzen; // DNT-B-8
-        K.yolKurulum = 0; // DNT-B-8: yeniden bağlanırsa eskisi gibi yeni kurulum seçilir
-        K.yolGonderildi = true; // DNT-B-8
+      if (devirMi()) { // DNT-B-8: bölüm ortasında kurucu oldu; sunucu bu bölümün yolculuğunu yürütüyor, yeni kurulum yollanırsa hayaletler ve sayaçlar silinirdi
+        devral(); // DNT-B-8
       } else { // DNT-B-8
       K.yolDuzen = game._yolculukDuzen; // SRV13
       K.yolKurulum = yolKurulumSec(); // SRV13
@@ -2089,6 +2148,7 @@
   }; // SRV16
 
   AG._bsaldiri = function (m) { // SRV16
+    if (typeof magaraBireyselIc === 'function' && magaraBireyselIc()) return; // MGR8
     if (!m || !AG.hayaletEtkin()) return; // Claude: bağlantı dışında yerel boss'un vuruşlarını silmesin // SRV16
     if (typeof bossSaldiriIstemciUygula === 'function') { // SRV16
       var liste = m.liste || []; // SRV16

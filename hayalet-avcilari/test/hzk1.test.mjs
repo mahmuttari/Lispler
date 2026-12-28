@@ -81,6 +81,8 @@ try {
     const dolu = (iz) => (iz.veri[Math.floor(ky / iz.hucre) * iz.sutun + Math.floor(kx / iz.hucre)] & 3) !== 0;
     const once = dolu(eski);
     yolculukKopruAc(0);
+    // KPF1: köprü açılışı artık yamadır (kpf1.test.mjs); burada tam yeniden kurulum sınanır
+    K.haritaTemel = '';
     let t = 2e6, bosKare = 0, kare = 0, kimlikSifir = 0;
     AgSunucu.haritaDenetle(t);
     const basladi = !!K.haritaIs;

@@ -469,7 +469,7 @@ function yolculukCanliKonumlar() {
   if (game && game.player && !game.player.dead) k.push({ x: game.player.x, y: game.player.y });
   if (typeof online !== "undefined" && online && online.mode === "host") {
     for (const rp of Object.values(online.remotePlayers || {})) {
-      if (rp && !rp.dead && Number.isFinite(rp.x) && Number.isFinite(rp.y)) k.push({ x: rp.x, y: rp.y });
+      if (rp && !rp.dead && !rp.magarada && Number.isFinite(rp.x) && Number.isFinite(rp.y)) k.push({ x: rp.x, y: rp.y });
     }
   }
   return k;
@@ -2758,7 +2758,8 @@ function yolculukGecitCiz(ctx) {
     const susler = z._gecitSus || (z._gecitSus = yolculukGecitSuslari(z, egri, z._gecitDilimler, game.level, yolculukUlkeKodu()));
     const azHareket = yolculukAzHareket();
     ctx.save();
-    if (window.UlkeHarita && window.UlkeHarita.acik) window.UlkeHarita.nehirKirp(ctx, z); // ULK1
+    const uh = window.UlkeHarita && window.UlkeHarita.acik ? window.UlkeHarita : null;
+    if (uh) { uh.nehirKirp(ctx, z); ctx.save(); uh.nehirUcu(ctx, z); } // ULK1, UCK1
     ctx.lineJoin = "round"; ctx.lineCap = "round";
     // Kanal duvarları: su dışında toprak şerit; dış kenarda açık zemin hattı (sol gölgede, sağ aydınlık)
     // UYUM: kenar şeridi resmi varsa kıyı su dolgusundan sonra şeritle çizilir; yoksa bugünkü düz çizgiler
@@ -2790,8 +2791,10 @@ function yolculukGecitCiz(ctx) {
       ctx.fillRect(z.gecitSol, vy0, z.gecitSag - z.gecitSol, vy1 - vy0);
     }
     // Kanal derinliği: banklara yakın iç gölge (geniş sonra ince) ve orta çizgide açık bant
+    if (uh) { ctx.save(); uh.kolAgzi(ctx, z); } // UCK1: kolun ağzında kıyı gölgesi yok
     ctx.strokeStyle = "rgba(0,0,0,0.26)"; ctx.lineWidth = 15; ctx.stroke(yol);
     ctx.strokeStyle = "rgba(0,0,0,0.16)"; ctx.lineWidth = 7; ctx.stroke(yol);
+    if (uh) ctx.restore();
     ctx.strokeStyle = "rgba(255,255,255,0.10)"; ctx.lineWidth = 28; ctx.stroke(orta);
     // Merkez çizgiyi izleyen, aşağı akan parıltı çizgileri (banklara yakın olanlar ince ve soluk)
     // İki yan çizgi aynı biçimde: tek yolda toplanıp bir kez çizilir (orta çizgi ayrı)
@@ -2832,12 +2835,14 @@ function yolculukGecitCiz(ctx) {
     yolculukBalikDogur(z, egri, cam, H, vy0, vy1, zaman, game.level, yolculukUlkeKodu());
     yolculukBalikCiz(ctx, z, zaman);
     if (serit) {
+      if (uh) uh.kolAgzi(ctx, z); // UCK1
       for (const b of [serit.sol, serit.sag].flat()) {
         if (b.x > cam.x + W || b.x + b.c.width < cam.x) continue;
         const sy0 = Math.max(vy0, b.y), sy1 = Math.min(vy1, b.y + b.c.height);
         if (sy1 > sy0) ctx.drawImage(b.c, 0, sy0 - b.y, b.c.width, sy1 - sy0, b.x, sy0, b.c.width, sy1 - sy0);
       }
     }
+    if (uh) ctx.restore(); // UCK1: süsler uç kırpmasına girmez
     // Bank süsleri (kamış, çakıl, dal, çiçek): bank çizgilerinden sonra
     for (const s of susler) {
       if (s.kind === 2 || s.kind === 4) continue;
@@ -2850,6 +2855,7 @@ function yolculukGecitCiz(ctx) {
     if (window.UlkeHarita && window.UlkeHarita.acik) window.UlkeHarita.nehirAgzi(ctx, z); // AGZ1
     ctx.restore();
   }
+  if (window.UlkeHarita && window.UlkeHarita.acik) window.UlkeHarita.nehirUstDag(ctx); // UCK1
 }
 // LAV3b: köprü açılış karışımı (saf). ilerleme 0..1 → n görüntü (0 = kapalı … n-1 = açık) arasında sürekli geçiş.
 // Sonuç {i0, i1 (0 tabanlı), a0, a1 (çizim alfaları), w1}. n = 2: kapalı/açık yarısında değil 0,25–0,75 arasında karışır.

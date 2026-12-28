@@ -2010,7 +2010,7 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 
 /* Çevrimiçi Dünya Turu: hayalet olan oyuncunun "Reklam izle, diril" düğmesi (3.15.0) */
 .diril-btn {
-  position: absolute;
+  position: fixed;
   top: calc(60px + var(--ust));
   left: 50%;
   transform: translateX(-50%);
@@ -2019,9 +2019,12 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
   min-height: 44px;
   padding: 10px 18px;
   font-size: 16px;
-  z-index: 20;
+  z-index: 31; /* KRC2: küçük ülke haritasının (30) üstünde; altında kalınca yazısı okunmuyor, düğmeye basılmıyordu */
   white-space: nowrap;
 }
+body:not(.oyunda) .diril-btn { display: none !important; } /* oyun ekranı dışında (düğme gövdeye taşınır) */
+/* Dikey ekranda üstte canlar, harita sayacı ve küçük harita var: düğme "Host bekleniyor" yazısının altına iner */
+@media (orientation: portrait) { .diril-btn { top: calc(34% + 52px); } }
 
 /* 3.20.0 arayüz */
 /* Genel simge (uiSimgeHTML): metin içinde emoji yerine geçen küçük resim */
@@ -2484,11 +2487,6 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 
 /* Süzülen hayaletler, kayan yıldız ve yarasa: yalnız süs, ekran taşmaz */
 .dekor-hayalet { position: absolute; width: 64px; height: 80px; opacity: 0.8; filter: drop-shadow(0 4px 10px rgba(167, 139, 250, 0.35)); animation: dekorSuzul 16s linear infinite; }
-.dekor-hayalet-1 { top: 18%; animation-duration: 16s; animation-delay: -2s; }
-.dekor-hayalet-2 { top: 52%; width: 46px; height: 58px; opacity: 0.55; animation-duration: 22s; animation-delay: -9s; }
-.dekor-hayalet-3 { top: 34%; width: 54px; height: 68px; opacity: 0.7; animation-duration: 26s; animation-delay: -16s; }
-.dekor-hayalet-tuval { width: 100%; height: 100%; display: block; }
-.dekor-hayalet .menu-resim { width: 100%; height: 100%; object-fit: contain; display: block; }
 @keyframes dekorSuzul {
   0% { transform: translateX(calc(100vw + 90px)) translateY(0); }
   50% { transform: translateX(50vw) translateY(-18px); }
@@ -2697,28 +2695,6 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 .odul-sandik { display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; }
 .odul-sandik .ui-simge { width: 40px; height: 40px; object-fit: contain; }
 
-.dekor-fener {
-  position: absolute;
-  top: 30%;
-  inset-inline-end: 6%;
-  width: 40px;
-  height: 44px;
-  pointer-events: none;
-  animation: dekorFener 4s ease-in-out infinite;
-}
-.dekor-fener .menu-resim { width: 100%; height: 100%; object-fit: contain; display: block; }
-@keyframes dekorFener {
-  0%, 100% { transform: translateY(-6px); }
-  50% { transform: translateY(6px); }
-}
-#screen-menu.dekor-durgun .dekor-fener { animation-play-state: paused !important; }
-@media (prefers-reduced-motion: reduce) {
-  .dekor-fener { animation: none !important; }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .dekor-fener { top: 2%; }
-}
-
 /* ====== MEN2: ana menü baştan düzen (üst şerit, sahne, OYNA, 2×2, Online, alt sıra) ======
    Ölçek 8/12/16/24. Süsler sahnenin (hunter-sahne) içinde ve kenar boşluklarında kalır: yazı ve düğmenin üstüne çıkmaz. */
 #screen-menu { --m-ara: 12px; --m-bh: 52px; --m-oyna: 64px; --m-tur: 56px; --m-alt: 52px; }
@@ -2835,21 +2811,48 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 
 /* Süsler yalnız sahnenin içinde (üst şerit, yazı ve düğmelerin altında kalan alan) */
 #screen-menu .menu-dekor { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
-#screen-menu .dekor-hayalet { animation: m2Bob 5s ease-in-out infinite; }
-#screen-menu .dekor-hayalet-1 { top: 4%; inset-inline-start: 1%; width: 56px; height: 70px; animation-delay: -1s; }
-#screen-menu .dekor-hayalet-2 { top: auto; bottom: 6%; inset-inline-start: 3%; width: 40px; height: 50px; opacity: 0.6; animation-delay: -3s; }
-#screen-menu .dekor-hayalet-3 { top: 30%; inset-inline-end: 1%; width: 46px; height: 58px; animation-delay: -2s; }
-@keyframes m2Bob { 0%, 100% { transform: translateY(-5px) rotate(-2deg); } 50% { transform: translateY(5px) rotate(2deg); } }
-#screen-menu .dekor-fener { top: 2%; inset-inline-end: 3%; width: 40px; height: 44px; }
-#screen-menu .dekor-yarasa { top: 10%; left: -14%; animation: m2Ucus 11s linear infinite, yarSuz 3.1s linear infinite; }
-@keyframes m2Ucus { 0% { left: -14%; transform: scaleX(1); } 49% { left: 100%; transform: scaleX(1); } 50% { left: 100%; transform: scaleX(-1); } 100% { left: -14%; transform: scaleX(-1); } }
-#screen-menu .dekor-kayan { top: 6%; left: -10%; animation: m2Kayan 9s ease-in infinite; }
-@keyframes m2Kayan { 0%, 78% { opacity: 0; left: -10%; top: 6%; } 82% { opacity: 1; } 100% { opacity: 0; left: 100%; top: 36%; } }
-#screen-menu #dekor-bakan {
-  bottom: 0; left: auto; inset-inline-end: 2%; width: 56px; height: 56px; line-height: 56px; transform: none; z-index: 4;
+/* MNH1: dört hayalet (menu-hayalet.js). Yer ve boy sahnenin ölçüsünden gelir; hiçbiri ötekinin, yarasanın ya da ışığın üstüne binmez */
+#screen-menu .dekor-hayalet, #screen-menu #dekor-bakan {
+  position: absolute; inset: auto; display: block; padding: 0; border: 0; background: none; opacity: 1; filter: none; transform: none; font-size: 0; line-height: 0;
+  animation: mhSuzul 5.6s ease-in-out infinite; transition: none; z-index: 1; -webkit-tap-highlight-color: transparent;
 }
-#screen-menu #dekor-bakan:hover, #screen-menu #dekor-bakan:focus-visible { transform: translateY(-4px); }
-#screen-menu #dekor-bakan.gizli { transform: translateY(72px); opacity: 0; }
+#screen-menu .dekor-hayalet-2 { animation-duration: 6.4s; animation-delay: -2.1s; }
+#screen-menu .dekor-hayalet-3 { animation-duration: 7.6s; animation-delay: -3.4s; }
+#screen-menu #dekor-bakan { animation-duration: 6.9s; animation-delay: -4.8s; }
+@keyframes mhSuzul { 0%, 100% { transform: translateY(1.5px); } 50% { transform: translateY(-1.5px); } }
+#screen-menu #dekor-bakan.gizli { pointer-events: none; }
+#screen-menu .mh-govde { position: absolute; inset: 0; display: block; transform-origin: 50% 88%; }
+#screen-menu .mh-poz { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; opacity: 0; }
+#screen-menu .mh-poz.acik { opacity: 1; z-index: 1; }
+#screen-menu .mh-ates, #screen-menu .mh-kalp { position: absolute; width: 22%; height: auto; opacity: 0; z-index: 2; }
+#screen-menu .mh-ates { left: 53%; top: 23%; width: 16%; }
+#screen-menu .mh-kalp { left: 62%; top: 18%; }
+/* Yarasa: ışığın solundaki boşlukta sekiz çizer, uzaklaşıp küçülür, sağdaki boşlukta geri gelir; kenarda kesilmez.
+   18 sn'lik turu yıldızınkinin iki katıdır: yıldız geçerken (9 sn'nin %78-100'ü) yarasa uzaktadır */
+#screen-menu .dekor-yarasa { top: 0; left: 0; animation: mhYarasa 18s ease-in-out infinite, yarSuz 3.1s linear infinite; }
+#screen-menu .dekor-yarasa.yer-yok { visibility: hidden; }
+@keyframes mhYarasa {
+  0% { opacity: 0; transform: translate(calc(var(--yar-x, 0px)), 2px) scale(0.3); }
+  4% { opacity: 1; }
+  10% { transform: translate(calc(var(--yar-x, 0px) - var(--yar-gez, 0px)), var(--yar-in, 12px)) scale(1); }
+  17% { transform: translate(calc(var(--yar-x, 0px) + var(--yar-gez, 0px)), 6px) scale(1); }
+  24% { transform: translate(calc(var(--yar-x, 0px) - var(--yar-gez, 0px)), 4px) scale(1); }
+  32% { opacity: 1; transform: translate(calc(var(--yar-x, 0px) + var(--yar-gez, 0px)), var(--yar-in, 12px)) scale(1); }
+  38%, 49.9% { opacity: 0; transform: translate(calc(var(--yar-x, 0px)), 2px) scale(0.3); }
+  50% { opacity: 0; transform: translate(calc(var(--yar-x, 0px) + var(--yar-sag, 0px)), 2px) scale(0.3); }
+  54% { opacity: 1; }
+  60% { transform: translate(calc(var(--yar-x, 0px) + var(--yar-sag, 0px) - var(--yar-gez, 0px)), var(--yar-in, 12px)) scale(1); }
+  67% { transform: translate(calc(var(--yar-x, 0px) + var(--yar-sag, 0px) + var(--yar-gez, 0px)), 6px) scale(1); }
+  74% { transform: translate(calc(var(--yar-x, 0px) + var(--yar-sag, 0px) - var(--yar-gez, 0px)), 4px) scale(1); }
+  82% { opacity: 1; transform: translate(calc(var(--yar-x, 0px) + var(--yar-sag, 0px) + var(--yar-gez, 0px)), var(--yar-in, 12px)) scale(1); }
+  88%, 100% { opacity: 0; transform: translate(calc(var(--yar-x, 0px) + var(--yar-sag, 0px)), 2px) scale(0.3); }
+}
+/* Kayan yıldız iki hayalet sütununun arasındaki gökyüzünden, kenarlarda yumuşakça belirip silinerek geçer (hayaletlere değmez) */
+#screen-menu .kayan-yol {
+  position: absolute; top: 0; bottom: 0; left: var(--yol-kenar, 22%); right: var(--yol-kenar, 22%); overflow: hidden; z-index: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
 
 /* Düğmeler: hepsi aynı yüksekliklerde, aynı yarıçap; resimli olanlar 3 parçalı (uç + orta) çizilir */
 #screen-menu .btn { margin: 0; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
@@ -3163,8 +3166,8 @@ html[dir="rtl"] .defter-fener { inset-inline-end: auto; inset-inline-start: 6px;
    parça resimleri (kayan-*.webp, ChatGPT KY01) dökülür. Yalnız geçerken çizilir (visibility), geçiş dışında GPU yükü yok. */
 #screen-menu .dekor-kayan {
   --kyl-aci: 18deg;
-  --kyl-yol: min(122vw, 160vh);
-  top: 8%; left: -16%; width: 60px; height: 46px;
+  --kyl-yol: var(--yol-boy, min(122vw, 160vh));
+  top: 0; left: -40px; width: 60px; height: 46px;
   transform-origin: 50% 50%;
   pointer-events: none;
   animation: kylYol 9s linear infinite;

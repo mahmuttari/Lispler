@@ -197,9 +197,8 @@
     <div class="hunter-sahne">
       <div class="menu-dekor" id="menu-dekor" aria-hidden="true">
         <div class="dekor-hayaletler" id="dekor-hayaletler"></div>
-        <div class="dekor-kayan" id="dekor-kayan"></div>
+        <div class="kayan-yol" id="kayan-yol"><div class="dekor-kayan" id="dekor-kayan"></div></div>
         <div class="dekor-yarasa" id="dekor-yarasa"></div>
-        <div class="dekor-fener" id="dekor-fener"></div>
         <button type="button" class="dekor-bakan" id="dekor-bakan" tabindex="-1" aria-label="👻">👻</button>
       </div>
       <div class="hunter-spot" id="hunter-spot"></div>
@@ -885,10 +884,12 @@
 <script src="avci-zirh.js"></script>
 <script src="avci-nadir.js"></script>
 <script src="harita-yama.js"></script>
+<script src="menu-hayalet.js"></script> <!-- MNH1: game.js'ten önce; resimler erken yüklenince menuDekoruKur onu hemen çağırır -->
 <script src="game.js"></script>
 <script src="ulke-verisi.js"></script>
 <script src="ulke-dag.js"></script>
 <script src="ulke-kaos.js"></script>
+<script src="ulke-yerlesim.js"></script>
 <script src="ulke-haritasi.js"></script> <!-- ULK1 -->
 <script src="birlik.js"></script> <!-- BRL1 -->
 <script src="bildirim.js"></script>

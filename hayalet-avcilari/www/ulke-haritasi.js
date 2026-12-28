@@ -108,9 +108,11 @@
     V.dag = Array.from({ length: 6 }, (_, i) => { const q = D[i + 1]; return !q ? [] : typeof q === "string" ? [{ r: ad_(q), a: 0, b: H }] : q.map(([r, u, v]) => ({ r: ad_(r), a: Math.max(0, Y(u)), b: Math.min(H, Y(v)) })); });
     V.dagTum = V.dag.map((q) => q.some((p) => p.a <= 0 && p.b >= H)); V.bir = V.kaos ? V.kaos.map((q) => q.bir) : [[], [], [], [], [], []];
     V.bir.forEach((B, i) => { for (const [u, v] of B) V.dag[i] = V.dag[i].flatMap((p) => (v < p.a || u > p.b ? [p] : [{ ...p, b: u }, { ...p, a: v }].filter((s) => s.b - s.a > 60))); }); // KAO1: birleşen kol önceki sınırda biter
+    // UCK1: köprülü geçide 200 px'ten yakın dağ kırpılır (dağ köprünün ağzını kapatmasın); geçidi içine alan parça dağ kapısıdır, kalır
+    V.dag = V.dag.map((Q, i) => { const c = Y(KOPRU_LAT[i]); return Q.map((p) => (c > p.a && c < p.b ? p : p.b <= c ? { ...p, b: Math.min(p.b, c - 200) } : { ...p, a: Math.max(p.a, c + 200) })).filter((p) => p.b - p.a > 60); });
     SUS = V.sus; YAPI = V.yapi; BOLGE = V.bolge; GEMI = V.gemi || []; YUNUS = V.yunus || []; BALON = V.balon || [];
     U.egik = !!V.egim; egriK = ""; agizD = null;
-    maskeler = null; susler = []; buyukHarita = null; dvK = "";
+    maskeler = null; ucD = null; susler = []; buyukHarita = null; dvK = "";
     Object.assign(U, { V, YOL, kara, engel, SINIR_X, CANAKKALE, W, H });
   }
 
@@ -328,9 +330,60 @@
     yol.moveTo(q.x - c * l + nx * b, q.y - s * l + ny * b); yol.lineTo(q.x + c * l + nx * b, q.y + s * l + ny * b);
     yol.lineTo(q.x + c * l + nx * a, q.y + s * l + ny * a); yol.lineTo(q.x - c * l + nx * a, q.y - s * l + ny * a); yol.closePath();
   }
+  // UCK1 (Mahmut, 28 Aralık: "Tuhaf paradoks durumlar var. Çelişkili görüntüler var."): dağa varan ya da başka dereye katılan nehir düz yatay
+  // çizgiyle kesiliyordu. Artık uç akışa diktir: dağa varan nehir dağın ortasına dek sürer ve dağ üstüne yeniden çizilir (yamaçtan doğar),
+  // dereye katılan nehrin ağzında iki derenin kıyı şeridi ve kıyı gölgesi kesilir (tek su).
+  const egimY = (e, y) => (e.offset(y + 8) - e.offset(y - 8)) / 16;
+  function nehirBandi(e, y0, y1, pay) { // [y0, y1] arasında eksene dik genişlikte bant
+    const sol = [], sag = [], n = Math.max(2, Math.ceil(Math.abs(y1 - y0) / 6));
+    for (let i = 0; i <= n; i++) { const y = y0 + (y1 - y0) * i / n, m = egimY(e, y), h = Math.hypot(1, m), r = e.yari(y) / h + pay, x = e.merkez + e.offset(y); sol.push([x - r / h, y + r * m / h]); sag.push([x + r / h, y - r * m / h]); }
+    const p = new Path2D(); sol.concat(sag.reverse()).forEach(([x, y], i) => p[i ? "lineTo" : "moveTo"](x, y)); p.closePath(); return p;
+  }
+  let ucD = null;
+  function ucKur() {
+    const d = game._yolculukDuzen; if (!d || ucD === d || !U.egik || !d.zones.every((z) => z._gecitEgri)) return; ucD = d;
+    const D = susler.filter((s) => s.dag);
+    for (const z of d.zones) { z._uhUst = []; z._uhDis = []; z._uhBant2 = null; }
+    for (const z of d.zones) {
+      const e = z._gecitEgri, ar = nehirAralik(z); if (!ar) continue; const bant = z._uhBant2 = new Path2D();
+      const yuru = (y0, yon, enCok, bak) => { let yol = 0, y = y0; while (yol < enCok && y > 0 && y < H) { if (bak(e.merkez + e.offset(y), y)) return y; yol += 2 * Math.hypot(1, egimY(e, y)); y += 2 * yon; } return null; };
+      const uc = (y0, yon) => {
+        if (y0 <= 0 || y0 >= H) return y0;
+        let en = 0.8, yer = null; // en yakın dağın ortası
+        yuru(y0 - yon * 40, yon, 330, (x, y) => { for (const s of D) { const u = Math.hypot((x - s.x) / s.w, (y - s.y) / s.h) * 2; if (u < en - 0.02) { en = u; yer = y; } } return en < 0.25; });
+        if (yer != null) { // nehir dağ sırasının altından çıkana dek geri gidilir; L: yol boyunca değen dağlar
+          let geri = yer, bos = 0; const L = new Set(); yuru(yer, -yon, 1500, (x, y) => { let var_ = false; for (const s of D) if (Math.abs(x - s.x) < s.w * 0.5 + 75 && Math.abs(y - s.y) < s.h * 0.5 + 75) { L.add(s); var_ = true; } geri = y; bos = var_ ? 0 : bos + 1; return bos > 12; });
+          const Lx = susler.filter((s) => L.has(s)), k4 = [Math.min(...Lx.map((s) => s.x - s.w)), Math.min(...Lx.map((s) => s.y - s.h)), Math.max(...Lx.map((s) => s.x + s.w)), Math.max(...Lx.map((s) => s.y + s.h))];
+          z._uhUst.push({ L: Lx, k: k4, yol: nehirBandi(e, geri, yer + yon * 14 / Math.hypot(1, egimY(e, yer)), 30) }); return yer; }
+        for (const o of d.zones) { // başka dereye katılma: ötekinin kıyısından biraz içeride biter
+          const f = o._gecitEgri, oa = o !== z && !U.nehirsiz(o) && (nehirAralik(o) || [[0, H]]); if (!oa) continue;
+          const y = yuru(y0 - yon * 90, yon, 420, (x, v) => { const h = Math.hypot(1, egimY(f, v)); return oa.some(([a, b]) => v > a - 10 && v < b + 10) && Math.abs(x - f.merkez - f.offset(v)) / h < f.yari(v) / h - 20; });
+          if (y == null) continue;
+          const git = (g, v, yn) => { let q = v, t = 0; while (t < 260 && q > 0 && q < H) { t += 4 * Math.hypot(1, egimY(g, q)); q += 4 * yn; } return q; };
+          const cev = (p) => { const r = new Path2D(); r.rect(-500, -500, W + 1000, H + 1000); r.addPath(p); return r; };
+          z._uhDis.push(cev(nehirBandi(f, git(f, y, -1), git(f, y, 1), -1))); o._uhDis.push(cev(nehirBandi(e, git(e, y, -yon), y, -1))); return y;
+        }
+        const kb = yuru(y0, yon, 200, (x, y) => !karada(x, y) && !karada(x - 40, y) && !karada(x + 40, y)); if (kb != null) return kb; // ülke kenarından girer
+        (z._uhAcik || (z._uhAcik = [])).push([Math.round(e.merkez + e.offset(y0)), Math.round(y0)]); return y0; // yanında ne dağ ne dere var (sınama listeler)
+      };
+      for (const [a, b] of ar) { const ya = uc(a, -1), yb = uc(b, 1); if (yb - ya > 20) bant.addPath(nehirBandi(e, ya, yb, 30)); }
+    }
+  }
+  U.nehirUcu = function (ctx, z) { ucKur(); if (z._uhBant2) ctx.clip(z._uhBant2); };
+  U.kolAgzi = function (ctx, z) { if (z._uhDis) for (const p of z._uhDis) ctx.clip(p, "evenodd"); };
+  // Nehirlerden sonra: nehrin vardığı dağ, nehrin bandı içinde yeniden çizilir
+  U.nehirUstDag = function (ctx) {
+    const d = game._yolculukDuzen, c = game.camera; if (!U.acik || !d || !U.resimHazir || ucD !== d) return;
+    for (const z of d.zones) for (const q of z._uhUst || []) {
+      if (q.k[2] < c.x || q.k[0] > c.x + game.W || q.k[3] < c.y || q.k[1] > c.y + game.H) continue;
+      ctx.save(); ctx.clip(q.yol);
+      for (const s of q.L) { const im = R[s.k]; if (im && s.x + s.w > c.x && s.x - s.w < c.x + game.W && s.y + s.h > c.y && s.y - s.h < c.y + game.H) ctx.drawImage(im, s.x - s.w / 2, s.y - s.h / 2, s.w, s.h); }
+      ctx.restore();
+    }
+  };
   U.nehirKirp = function (ctx, z) {
     agizKur(); const g = z.gate, ar = nehirAralik(z);
-    if (ar) { ctx.beginPath(); for (const [a, b] of ar) ctx.rect(U.egik ? 0 : g.x0 - 140, a - 60, U.egik ? W : g.x1 - g.x0 + 280, b - a + 120); ctx.clip(); }
+    if (ar && !U.egik) { ctx.beginPath(); for (const [a, b] of ar) ctx.rect(g.x0 - 140, a - 60, g.x1 - g.x0 + 280, b - a + 120); ctx.clip(); }
     if (z._uhKirp) ctx.clip(z._uhKirp);
   };
   // DSU2 (Mahmut, 27 Aralık: "Dere kenarlarında çeşitli donatılar olsun, sazlık, kayalık, şelaleler", "Güzel animasyonlu"): nehrin iki kıyısı boyunca
@@ -520,9 +573,43 @@
     const x0 = Math.max(0, cam.x - 2), y0 = Math.max(0, cam.y - 2);
     if (!denizVar(cam.x, cam.y, vw, vh)) return true; // görünümde deniz yok: zemin parçaları tam örter
     agizKur(); denizDoku(ctx, x0, y0, cam.x + vw, cam.y + vh, 1);
-    if (R.kopuk) for (const f of [0, 0.5]) { const u = (t * 0.17 + f) % 1; seritler(ctx, R.kopuk, 20, 12 - 26 * (1 - u) - 6, cam.x, cam.y, cam.x + vw, cam.y + vh, () => Math.sin(u * Math.PI) * 0.75); }
+    if (R.kopuk) kopukCiz(ctx, cam, vw, vh, t);
     return true;
   };
+  // TKL1: kıyı köpüğü her karede yüzlerce döndürülmüş resim çiziyordu (telefonda karenin büyük kısmı). Köpük artık arka
+  // tuvale kare başına birkaç parça çizilir, bitince öne alınır; ekrana tek resim basılır. Köpük yavaş kıpırdadığı için fark görünmez.
+  const KOPUK_PAY = 200; let kp = null;
+  function kopukCiz(ctx, cam, vw, vh, t) {
+    const bw = Math.ceil(vw + 2 * KOPUK_PAY), bh = Math.ceil(vh + 2 * KOPUK_PAY);
+    if (!kp || kp.w !== bw || kp.h !== bh || kp.kiyi !== kiyi) {
+      const yap = () => { const c = document.createElement("canvas"); c.width = bw; c.height = bh; return { c, g: c.getContext("2d"), x: 0, y: 0, dolu: false, liste: null, i: 0, t: 0 }; };
+      kp = { w: bw, h: bh, kiyi, on: yap(), arka: yap() };
+    }
+    const im = R.kopuk, s = 20 / im.naturalHeight, iw = im.naturalWidth;
+    const kur = () => {
+      const a = kp.arka; a.x = Math.round(cam.x - KOPUK_PAY); a.y = Math.round(cam.y - KOPUK_PAY); a.t = t; a.i = 0;
+      a.liste = kiyi.filter((q) => !q.agiz && q.x > a.x - 60 && q.x < a.x + bw + 60 && q.y > a.y - 60 && q.y < a.y + bh + 60);
+      a.g.setTransform(1, 0, 0, 1, 0, 0); a.g.clearRect(0, 0, bw, bh); a.g.setTransform(1, 0, 0, 1, -a.x, -a.y);
+    };
+    const adim = (n) => {
+      const a = kp.arka, c = a.g, u0 = (a.t * 0.17) % 1, u1 = (a.t * 0.17 + 0.5) % 1, son = Math.min(a.liste.length, a.i + n);
+      for (; a.i < son; a.i++) {
+        const q = a.liste[a.i], L = q.L + 1.6 + q.ek, sw = L / s, sx = (iw - ((((q.u + q.L + q.ek / 2) / s) % iw) + iw) % iw) % iw;
+        c.save(); c.translate(q.x, q.y); c.rotate(q.aci + Math.PI);
+        for (const u of [u0, u1]) {
+          const dis = 12 - 26 * (1 - u) - 6; c.globalAlpha = Math.sin(u * Math.PI) * 0.75;
+          if (sx + sw <= iw) c.drawImage(im, sx, 0, sw, im.naturalHeight, -L / 2, -dis, L, 20);
+          else { const b = iw - sx; c.drawImage(im, sx, 0, b, im.naturalHeight, -L / 2, -dis, b * s, 20); c.drawImage(im, 0, 0, sw - b, im.naturalHeight, -L / 2 + b * s, -dis, (sw - b) * s, 20); }
+        }
+        c.restore();
+      }
+      if (a.i >= a.liste.length) { a.dolu = true; a.liste = null; kp.arka = kp.on; kp.on = a; }
+    };
+    const on = kp.on;
+    if (!on.dolu || cam.x < on.x || cam.y < on.y || cam.x + vw > on.x + bw || cam.y + vh > on.y + bh) { kur(); adim(1e9); } // görünüm öndeki tuvalin dışına taştı: bir kerede kur
+    else { if (!kp.arka.liste) kur(); adim(Math.max(12, Math.ceil(kp.arka.liste.length / 24))); }
+    ctx.drawImage(kp.on.c, kp.on.x, kp.on.y);
+  }
   let dvK = "", dvS = true;
   function denizVar(x, y, w, h) {
     const k = Math.floor(x / 64) + "|" + Math.floor(y / 64); if (k === dvK) return dvS; dvK = k; dvS = false;
@@ -583,11 +670,56 @@
     if (!ac) { if (kutu) kutu.style.display = "none"; if (perde) perde.style.display = "none"; return; }
     if (!kutu) {
       kutu = document.createElement("div"); kutu.id = "uh-harita";
-      kutu.style.cssText = "position:fixed;left:10px;top:130px;width:172px;height:74px;border-radius:10px;border:2px solid rgba(255,255,255,.75);background:#1479c4 center/100% 100%;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:pointer";
+      kutu.style.cssText = "position:fixed;left:10px;top:130px;width:172px;height:74px;border-radius:10px;border:2px solid rgba(255,255,255,.75);background:#1479c4 center/100% 100%;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
       nokta = document.createElement("i"); nokta.style.cssText = "position:absolute;width:10px;height:10px;margin:-6px 0 0 -6px;border-radius:50%;background:#ffd23e;border:2px solid #7a1020;box-shadow:0 0 6px #fff";
-      kutu.appendChild(nokta); document.body.appendChild(kutu); kutu.addEventListener("click", () => acilisGoster(true));
+      kutu.appendChild(nokta); document.body.appendChild(kutu); kutuParmak();
     }
-    const kw = Math.min(172, 120 * W / H); kutu.style.width = kw + "px"; kutu.style.height = Math.round(kw * H / W) + "px"; kutu.style.display = "block";
+    kutuYerlestir(); kutu.style.display = "block";
+  }
+  // MHT1: küçük harita tek parmakla taşınır, iki parmakla büyür/küçülür (farede tekerlek); kısa dokunuş yine büyük haritayı açar.
+  // Yer, ekranda kalan boşluğun kesri olarak saklanır: telefon dönünce ya da ülke değişince kutu ekrandan taşmaz.
+  const KUTU_KAYIT = "hayaletAvcilariMiniHarita";
+  const yer = { o: 1, x: null, y: null };
+  try { const k = JSON.parse(localStorage.getItem(KUTU_KAYIT) || "{}"); for (const a in yer) if (Number.isFinite(k[a])) yer[a] = k[a]; } catch (e) { /* kayıt yok ya da bozuk: varsayılan yer */ }
+  function kutuYerlestir() {
+    const vw = innerWidth, vh = innerHeight, tw = Math.min(172, 120 * W / H), th = tw * H / W;
+    const enAz = 84 / Math.max(tw, th), enCok = Math.max(enAz, Math.min((vw - 16) / tw, vh * 0.6 / th));
+    const o = Math.max(enAz, Math.min(enCok, yer.o)), w = tw * o, h = th * o, bx = Math.max(8, vw - w - 8), by = Math.max(8, vh - h - 8);
+    const x = Math.max(8, Math.min(bx, yer.x === null ? 10 : yer.x * vw)), y = Math.max(8, Math.min(by, yer.y === null ? 130 : yer.y * vh));
+    Object.assign(kutu.style, { width: w + "px", height: h + "px", left: x + "px", top: y + "px" });
+    return { x, y, w, h, o };
+  }
+  function kutuParmak() {
+    const el = new Map(); let bas = null, oynadi = false; // el: kutuyu tutan parmaklar (en çok iki)
+    const orta = () => { const p = [...el.values()], a = p[0], b = p[1] || a; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
+    const basla = () => { bas = el.size ? { ...orta(), k: kutuYerlestir() } : null; };
+    const kaydet = () => { try { localStorage.setItem(KUTU_KAYIT, JSON.stringify(yer)); } catch (e) { /* saklanamadı: bu oturumda geçerli */ } };
+    const ayarla = (o, tx, ty, cx, cy, k) => { // k kutusunun (tx, ty) noktası (cx, cy) altında kalsın
+      yer.o = o; yer.o = kutuYerlestir().o; const s = yer.o / k.o;
+      yer.x = (cx - (tx - k.x) * s) / innerWidth; yer.y = (cy - (ty - k.y) * s) / innerHeight;
+      const n = kutuYerlestir(); yer.x = n.x / innerWidth; yer.y = n.y / innerHeight;
+    };
+    window.addEventListener("pointerdown", (e) => {
+      if (kutu.style.display === "none" || el.size > 1 || (e.pointerType === "mouse" && e.button !== 0)) return;
+      if (!kutu.contains(e.target)) { // kutu küçük: ikinci parmak hemen yanına, oyun alanına da basabilir
+        const r = kutu.getBoundingClientRect(), pay = 90;
+        if (!el.size || e.target !== game.canvas || e.clientX < r.left - pay || e.clientX > r.right + pay || e.clientY < r.top - pay || e.clientY > r.bottom + pay) return;
+      }
+      e.preventDefault(); e.stopPropagation(); if (!el.size) oynadi = false; else oynadi = true;
+      el.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { kutu.setPointerCapture(e.pointerId); } catch (err) { /* pencere dinleyicileri yine izler */ }
+      basla();
+    }, true);
+    window.addEventListener("pointermove", (e) => {
+      const p = el.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
+      const c = orta(); if (!oynadi && Math.hypot(c.x - bas.x, c.y - bas.y) < 8) return; oynadi = true;
+      ayarla(bas.d > 0 ? bas.k.o * c.d / bas.d : bas.k.o, bas.x, bas.y, c.x, c.y, bas.k);
+    }, true);
+    const birak = (e) => {
+      if (!el.delete(e.pointerId)) return; basla(); if (el.size) return;
+      if (oynadi) kaydet(); else if (e.type === "pointerup") acilisGoster(true);
+    };
+    window.addEventListener("pointerup", birak, true); window.addEventListener("pointercancel", birak, true); kutu.addEventListener("lostpointercapture", birak);
+    kutu.addEventListener("wheel", (e) => { e.preventDefault(); const k = kutuYerlestir(); ayarla(k.o * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY, e.clientX, e.clientY, k); kaydet(); }, { passive: false });
   }
   function acilisGoster(elle) { perdeAn = elle ? -1 : -2; }
   function perdeAc(sure) {

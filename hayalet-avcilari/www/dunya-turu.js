@@ -726,6 +726,7 @@ function turDirilTeklifi() {
   const uygun = !!(p && p.dead && online.mode && game.running && game.dunyaTuru && !game.turBitti && game.turDevamKalan > 0 && reklam.hazir);
   btn.style.display = uygun ? "" : "none";
   if (!uygun) return;
+  if (btn.parentNode !== document.body) document.body.appendChild(btn); // KRC2: küçük ülke haritası gövdede duruyor; oyun ekranının içindeki düğme hep onun altında kalıyordu
   btn.textContent = t("🎬 Reklam izle, diril ({n}/{toplam})", { n: game.turDevamKalan, toplam: TUR_DEVAM_HAKKI });
   delete btn.dataset.uiSimgeUygulandi; if (typeof menuSimgeleriniUygula === "function") menuSimgeleriniUygula(); // 🎬 → ui-reklam simgesi
   btn.disabled = !reklamDevamHazir() || !!reklam.devamSonucu;

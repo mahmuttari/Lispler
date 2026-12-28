@@ -70,7 +70,9 @@ for kod in sys.argv[1:]:
     with open(f'{D}/istem-{kod}.txt', encoding='utf-8') as fi, open(f'{D}/codex-{kod}.log', 'w', encoding='utf-8') as fo:
         subprocess.run(args, stdin=fi, stdout=fo, stderr=subprocess.STDOUT, timeout=1200)
     if KAYIT:  # MRK2: üretilen resim CODEX_HOME/generated_images'tan alınır, istenen boyuta getirilir
-        yeni = [f for f in glob.glob(os.path.join(KAYIT, 'generated_images', '*', '*.png')) if os.path.getmtime(f) >= bas_zaman - 1]
+        # BRL2: yalnız bu çağrının oturum klasörü; aynı anda çalışan başka işin resmi alınmasın
+        ot = re.search(r'session id: ([0-9a-f-]+)', open(f'{D}/codex-{kod}.log', encoding='utf-8', errors='replace').read()); oturum = ot.group(1) if ot else 'yok'
+        yeni = [f for f in glob.glob(os.path.join(KAYIT, 'generated_images', oturum, '*.png')) if os.path.getmtime(f) >= bas_zaman - 1]
         if yeni:
             im = Image.open(max(yeni, key=os.path.getmtime)).convert('RGBA')
             bw, bh = (int(v) for v in re.findall(r'\d+', os.environ.get('CODEX_BOYUT', '1536x1024'))[:2])

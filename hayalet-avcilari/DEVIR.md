@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 28 Aralık 2026 (yerel, MARFEN): BRL2 yardımcı birlik 3 boyutlu, DENEME (YAYINLANMADI; kullanıcı: "Meshi AI ile onları 3 boyutlu hale getirip öyle ekleyelim. Eklerken çözünürlükleri çok düşmesin.")
+
+- Dört gövde Meshy'de (120 kredi harcandı, 25 kaldı); 30.000 üçgene sadeleştirme, iskelet ve hazır hareketler ücretsiz. GLB'ler depoda değil: `C:/dev/birlik-deneme/glb/{okcu,mizrak,buz,top}.glb` (30 MB'lık dosyalar).
+- Silahlara kredi yetmedi (5 × 30 = 150 gerekirdi): `araclar/birlik_kare_sayfa.js` ChatGPT'nin silah görünüşünü (`gorsel/meshy-girdi/brl-*`) kabartıp 3B gövde yapar ve ele yerleştirir; nişan ve atış kolları iki kemikli çözümle.
+- `node araclar/birlik_kare.mjs <glb klasörü> hepsi` → `www/gorsel/birlik/<tur>-3b.webp` (8 yön × 16 kare, 256 px hücre, sayfa ~0,65 MB, bellekte 32 MB; yalnız seçili birlik yüklü) ve düğme/mağaza görselleri `<tur>-3b-{dur,nisan,atis}.webp`. Kamera 36°: 55°'de başlıklar yüzü örtüyordu.
+- `www/birlik.js`: sekiz yöne yumuşak dönüş, 8 kareli koşu; sayfa yüklenemezse eski 2B kareler. MARFEN'de 844×390 ×3 ekranda 5 askerle 60 kare/sn, 2B ile aynı. Gerçek telefonda denenmedi.
+- Sınama `test/brl1` 22/22, `test/duman` 5/5.
+
 ## 27 Aralık 2026 (yerel, MARFEN): BRL1 yardımcı birlik, DENEME (YAYINLANMADI; kullanıcı: "Yardımcı birlik çağırma ekstra gücü deneyelim")
 
 - `www/birlik.js`: boru düğmesi birliği arkadan çağırır, basılı tutunca birlik seçilir. Okçu 15, mızraklı 20, buz büyücüsü 30, topçu 40 zümrütle açılır; 2-5. seviye 20/45/90/160 elmas (kullanıcı: "elmas, zümrüt … kullanalım").

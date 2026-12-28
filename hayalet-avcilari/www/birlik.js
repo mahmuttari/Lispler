@@ -10,6 +10,8 @@
    - Askerler vurulmaz, hayaletler onları hedef almaz. Boss'a bir çağrıda en çok boss canının BRL.BOSS_ORAN kadarı.
    - DENEME SÜRÜMÜ: yalnız tek kişilik oyunda ve mağara dışında. Çevrimiçi odada düğme gizlidir.
    Hasar totem.js'in totemVur yoluyla. Kayıt: save.birlik = { sv: { okcu: 1, ... }, secili: "okcu" }.
+   BRL2 (28 Aralık 2026, Mahmut: "Meshi AI ile onları 3 boyutlu hale getirip öyle ekleyelim. Eklerken çözünürlükleri çok düşmesin."):
+   askerler Meshy 3B modelinden 8 yönlü kare sayfası (<tur>-3b.webp, araclar/birlik_kare.mjs); 2B kareler yalnız yedek.
    Görseller ChatGPT (gorsel/CHATGPT-ISTEMI-BIRLIK.md, BR01-BR05 → gorsel/birlik/), sesler ElevenLabs (araclar/ses_uret_brl.py).
    Sınama: test/brl1.test.mjs
    ============================================================ */
@@ -22,6 +24,8 @@ const BRL = {
   BEDEL: [20, 45, 90, 160],          // 💎 2., 3., 4., 5. seviye
   BOSS_ORAN: 0.1,
   BOY: 56,                           // px: askerin karesinin yüksekliği
+  HUCRE: 256,                        // px: 3B kare sayfasının hücresi (araclar/birlik_kare.mjs: 8 yön × 16 kare)
+  BOY3B: 98,                         // px: hücrenin oyundaki boyu (gövde ~58 px, 2,6 kat çözünürlük payı)
   AYAK: 27,                          // px: ayak hizası (merkezden aşağı)
   R: 13,
   UZAK: 520,                         // px: bu kadar geride kalan yeniden arkadan koşar
@@ -84,8 +88,12 @@ function brlResim(ad) {
   if (!im) { im = new Image(); im.decoding = "async"; im.src = brlYol(ad); brl.resim[ad] = im; }
   return im.complete && im.naturalWidth ? im : null;
 }
+// BRL2: 3B kare sayfası yalnız seçili birlik için yüklenir, öbürleri bellekten bırakılır; yüklenemezse eski 2B kareler
+function brlSayfa(tur) { return brlResim(tur + "-3b"); }
+function brlSayfaBozuk(tur) { const im = brl.resim[tur + "-3b"]; return !!im && im.complete && !im.naturalWidth; }
 function brlResimYukle(tur) {
-  for (const k of BRL_KARE) brlResim(tur + "-" + k);
+  for (const t0 of BRL_SIRA) if (t0 !== tur && t0 !== brl.tur) delete brl.resim[t0 + "-3b"];
+  brlSayfa(tur);
   for (const a of ["ok", "buz-top", "buz-patla", "dur", "toz"]) brlResim(a);
 }
 
@@ -217,7 +225,7 @@ function brlYuru(a, hx, hy, hiz, dt) {
     a.zip = { x0: a.x, y0: a.y, x1: p.x, y1: p.y, t: 0, dur: 0.42 };
     a.takil = 0;
   }
-  if (g > 0.2) { a.faz += g / BRL.ADIM; if (Math.abs(dx) > 6) a.sol = dx < 0; }
+  if (g > 0.2) { a.faz += g / BRL.ADIM; brlDon(a, Math.atan2(a.y - y0, a.x - x0), dt); if (Math.abs(dx) > 6) a.sol = dx < 0; }
   return g;
 }
 
@@ -288,6 +296,7 @@ function brlAskerAdim(a, dt) {
     if (!brlHedefCanli(a.hedef)) a.hedef = brlHedefSec(a, T);
     if (!a.hedef) { a.durum = "yer"; a.sayac = 0.2; return false; }
     if (Math.abs(a.hedef.x - a.x) > 6) a.sol = a.hedef.x < a.x;
+    brlDon(a, Math.atan2(a.hedef.y - a.y, a.hedef.x - a.x), dt * 1.6);
     if (a.t >= T.on) { brlAtis(a, T); a.durum = "atis"; a.t = 0; }
     return false;
   }
@@ -346,12 +355,27 @@ function brlKareSec(a) {
   if (a.kosu) return "kos" + (1 + Math.floor(a.faz) % 6);
   return "dur";
 }
+// 3B sayfanın sütunu: 0–7 koşu, 8 duruş, 9–10 nişan, 11–12 atış, 13–15 sevinç
+function brlSutun(a) {
+  if (a.zip) return 14;
+  if (a.durum === "sevin") return 13 + Math.floor(Math.max(0, a.t) * 7) % 3;
+  if (a.durum === "nisan") return a.t < BRL_TUR[brl.tur].on * 0.45 ? 9 : 10;
+  if (a.durum === "atis") return a.t < 0.15 ? 11 : 12;
+  return a.kosu ? Math.floor(a.faz * 8 / 6) % 8 : 8;
+}
+// Baktığı yöne kısa yoldan döner; satır = 45°'lik dilim (0 sağ, 2 aşağı)
+function brlDon(a, hedef, dt) {
+  if (a.aci === undefined) { a.aci = hedef; return; }
+  const f = Math.atan2(Math.sin(hedef - a.aci), Math.cos(hedef - a.aci));
+  a.aci += Math.abs(f) < 0.02 ? f : f * Math.min(1, dt * 14);
+}
+function brlSatir(a) { const y = a.aci === undefined ? (a.sol ? Math.PI : 0) : a.aci; return ((Math.round(y / (Math.PI / 4)) % 8) + 8) % 8; }
 function brlZeminCiz(ctx) {
   if (brl.oyuncu !== game.player || !brl.asker.length) return;
   const az = typeof aeAzHareket === "function" && aeAzHareket(), an = performance.now() / 1000;
   for (const a of brl.asker.slice().sort((p, q) => p.y - q.y)) {
     if (a.gecik > 0 || a.gor <= 0) continue;
-    const im = brlResim(brl.tur + "-" + brlKareSec(a)) || brlResim(brl.tur + "-dur");
+    const syf = brlSayfa(brl.tur), im = syf || !brlSayfaBozuk(brl.tur) ? null : brlResim(brl.tur + "-" + brlKareSec(a)) || brlResim(brl.tur + "-dur");
     let yuk = 0, egim = 0, sx = 1, sy = 1;
     if (a.zip) yuk = Math.sin(Math.min(1, a.zip.t / a.zip.dur) * Math.PI) * 42;
     else if (a.durum === "sevin") yuk = az ? 0 : Math.abs(Math.sin(Math.max(0, a.t) * 9)) * 12;
@@ -363,9 +387,11 @@ function brlZeminCiz(ctx) {
     ctx.globalAlpha = a.gor;
     if (typeof zeminGolgesi === "function") zeminGolgesi(ctx, a.x, a.y + BRL.AYAK, 0.62 * (1 - yuk / 120));
     ctx.translate(a.x, a.y + BRL.AYAK - yuk);
-    ctx.scale((a.sol ? -1 : 1) * sx, sy);
-    ctx.rotate(egim);
-    if (im) { const h = BRL.BOY / 0.8, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, -w / 2, -h * 0.94, w, h); } // kesim: ayak %94, gövde %80
+    const ayna = syf ? 1 : a.sol ? -1 : 1;
+    ctx.scale(ayna * sx, sy);
+    ctx.rotate(syf ? 0 : egim); // 3B karelerde eğim modelin kendisinde
+    if (syf) { const H = BRL.HUCRE, b = BRL.BOY3B; ctx.drawImage(syf, brlSutun(a) * H, brlSatir(a) * H, H, H, -b / 2, -b * 0.775, b, b); } // ayak hücrenin %77,5'inde
+    else if (im) { const h = BRL.BOY / 0.8, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, -w / 2, -h * 0.94, w, h); } // kesim: ayak %94, gövde %80
     else { ctx.fillStyle = BRL_TUR[brl.tur].renk; ctx.beginPath(); ctx.ellipse(0, -24, 13, 22, 0, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
@@ -413,7 +439,7 @@ function brlDugmeYaz(zorla) {
   el.style.setProperty("--p", String(aktif ? Math.max(0, brl.kalan / brl.sure) : 1 - brl.bekle / BRL.BEKLEME));
   el.querySelector(".totem-sure").textContent = aktif || hazir ? "" : String(Math.ceil(brl.bekle));
   const kutu = el.querySelector(".birlik-kim");
-  if (kutu.dataset.tur !== k.secili) { kutu.dataset.tur = k.secili; kutu.style.backgroundImage = `url('${brlYol(k.secili + "-dur")}')`; brlResimYukle(k.secili); }
+  if (kutu.dataset.tur !== k.secili) { kutu.dataset.tur = k.secili; kutu.style.backgroundImage = `url('${brlYol(k.secili + "-3b-dur")}')`; brlResimYukle(k.secili); }
   el.setAttribute("aria-label", t("Birlik çağır") + ": " + t(BRL_TUR[k.secili].ad));
   brlDugmeKonumla(el);
 }
@@ -441,7 +467,7 @@ function brlPanelAc() {
     b.className = "birlik-sec" + (tur === k.secili ? " secili" : "") + (sv ? "" : " kilit");
     b.style.setProperty("--renk", BRL_TUR[tur].renk);
     b.setAttribute("aria-label", t(BRL_TUR[tur].ad));
-    b.innerHTML = `<span class="birlik-kim" style="background-image:url('${brlYol(tur + "-dur")}')"></span><span class="birlik-ad">${sv ? "×" + BRL.ADET[sv - 1] : "🔒"}</span>`;
+    b.innerHTML = `<span class="birlik-kim" style="background-image:url('${brlYol(tur + "-3b-dur")}')"></span><span class="birlik-ad">${sv ? "×" + BRL.ADET[sv - 1] : "🔒"}</span>`;
     b.onclick = (e) => { e.stopPropagation(); if (sv) { brlSec(tur); brlPanelKapat(); } else showToast(t("🔒 {ad}: Mağaza'dan {n} 💚 ile açılır", { ad: t(BRL_TUR[tur].ad), n: BRL_TUR[tur].zumrut })); };
     p.appendChild(b);
   }
@@ -483,7 +509,7 @@ function brlMarketBolumu(content) {
     const T = BRL_TUR[tur], sv = brlSv(tur), b = brlBedel(tur), oge = document.createElement("div");
     oge.className = "shop-item birlik-oge"; oge.dataset.tur = tur;
     const ozet = (s) => t("{n} asker, güç ×{g}, {sn} sn", { n: BRL.ADET[s - 1], g: BRL.GUC[s - 1], sn: BRL.SURE[s - 1] });
-    oge.innerHTML = `<div class="item-icon"><span class="birlik-kim canli" style="--a:url('${brlYol(tur + "-dur")}');--b:url('${brlYol(tur + "-nisan")}');--c:url('${brlYol(tur + "-atis")}')"></span></div>` +
+    oge.innerHTML = `<div class="item-icon"><span class="birlik-kim canli" style="--a:url('${brlYol(tur + "-3b-dur")}');--b:url('${brlYol(tur + "-3b-nisan")}');--c:url('${brlYol(tur + "-3b-atis")}')"></span></div>` +
       `<div class="item-info"><div class="item-name">${t(T.ad)}${sv ? " (" + t("Sv {a}/{b}", { a: sv, b: 5 }) + ")" : ""}</div>` +
       `<div class="item-desc">${t(T.acik)}<br>${!sv ? ozet(1) : sv >= 5 ? ozet(5) : ozet(sv) + "<br>→ " + ozet(sv + 1)}</div></div>`;
     const btn = document.createElement("button");

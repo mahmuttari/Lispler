@@ -520,9 +520,43 @@
     const x0 = Math.max(0, cam.x - 2), y0 = Math.max(0, cam.y - 2);
     if (!denizVar(cam.x, cam.y, vw, vh)) return true; // görünümde deniz yok: zemin parçaları tam örter
     agizKur(); denizDoku(ctx, x0, y0, cam.x + vw, cam.y + vh, 1);
-    if (R.kopuk) for (const f of [0, 0.5]) { const u = (t * 0.17 + f) % 1; seritler(ctx, R.kopuk, 20, 12 - 26 * (1 - u) - 6, cam.x, cam.y, cam.x + vw, cam.y + vh, () => Math.sin(u * Math.PI) * 0.75); }
+    if (R.kopuk) kopukCiz(ctx, cam, vw, vh, t);
     return true;
   };
+  // TKL1: kıyı köpüğü her karede yüzlerce döndürülmüş resim çiziyordu (telefonda karenin büyük kısmı). Köpük artık arka
+  // tuvale kare başına birkaç parça çizilir, bitince öne alınır; ekrana tek resim basılır. Köpük yavaş kıpırdadığı için fark görünmez.
+  const KOPUK_PAY = 200; let kp = null;
+  function kopukCiz(ctx, cam, vw, vh, t) {
+    const bw = Math.ceil(vw + 2 * KOPUK_PAY), bh = Math.ceil(vh + 2 * KOPUK_PAY);
+    if (!kp || kp.w !== bw || kp.h !== bh || kp.kiyi !== kiyi) {
+      const yap = () => { const c = document.createElement("canvas"); c.width = bw; c.height = bh; return { c, g: c.getContext("2d"), x: 0, y: 0, dolu: false, liste: null, i: 0, t: 0 }; };
+      kp = { w: bw, h: bh, kiyi, on: yap(), arka: yap() };
+    }
+    const im = R.kopuk, s = 20 / im.naturalHeight, iw = im.naturalWidth;
+    const kur = () => {
+      const a = kp.arka; a.x = Math.round(cam.x - KOPUK_PAY); a.y = Math.round(cam.y - KOPUK_PAY); a.t = t; a.i = 0;
+      a.liste = kiyi.filter((q) => !q.agiz && q.x > a.x - 60 && q.x < a.x + bw + 60 && q.y > a.y - 60 && q.y < a.y + bh + 60);
+      a.g.setTransform(1, 0, 0, 1, 0, 0); a.g.clearRect(0, 0, bw, bh); a.g.setTransform(1, 0, 0, 1, -a.x, -a.y);
+    };
+    const adim = (n) => {
+      const a = kp.arka, c = a.g, u0 = (a.t * 0.17) % 1, u1 = (a.t * 0.17 + 0.5) % 1, son = Math.min(a.liste.length, a.i + n);
+      for (; a.i < son; a.i++) {
+        const q = a.liste[a.i], L = q.L + 1.6 + q.ek, sw = L / s, sx = (iw - ((((q.u + q.L + q.ek / 2) / s) % iw) + iw) % iw) % iw;
+        c.save(); c.translate(q.x, q.y); c.rotate(q.aci + Math.PI);
+        for (const u of [u0, u1]) {
+          const dis = 12 - 26 * (1 - u) - 6; c.globalAlpha = Math.sin(u * Math.PI) * 0.75;
+          if (sx + sw <= iw) c.drawImage(im, sx, 0, sw, im.naturalHeight, -L / 2, -dis, L, 20);
+          else { const b = iw - sx; c.drawImage(im, sx, 0, b, im.naturalHeight, -L / 2, -dis, b * s, 20); c.drawImage(im, 0, 0, sw - b, im.naturalHeight, -L / 2 + b * s, -dis, (sw - b) * s, 20); }
+        }
+        c.restore();
+      }
+      if (a.i >= a.liste.length) { a.dolu = true; a.liste = null; kp.arka = kp.on; kp.on = a; }
+    };
+    const on = kp.on;
+    if (!on.dolu || cam.x < on.x || cam.y < on.y || cam.x + vw > on.x + bw || cam.y + vh > on.y + bh) { kur(); adim(1e9); } // görünüm öndeki tuvalin dışına taştı: bir kerede kur
+    else { if (!kp.arka.liste) kur(); adim(Math.max(12, Math.ceil(kp.arka.liste.length / 24))); }
+    ctx.drawImage(kp.on.c, kp.on.x, kp.on.y);
+  }
   let dvK = "", dvS = true;
   function denizVar(x, y, w, h) {
     const k = Math.floor(x / 64) + "|" + Math.floor(y / 64); if (k === dvK) return dvS; dvK = k; dvS = false;

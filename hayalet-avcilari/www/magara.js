@@ -44,8 +44,7 @@ const MAGARA = {
   DEHLIZ_HAYALET: (L) => Math.min(4, 1 + Math.floor(L / 5)), // uyanan odada her dehlizden çıkan ek hayalet
   CANLI: (L) => Math.min(34, 22 + Math.floor(L / 3)), // MGR5: zeminde yürüyen böcek/mağara hayvanı sayısı
   CANLI_KACIS: 150,           // avcı bu kadar yakında yürürse canlı kaçar
-  AG_SV: 6,                   // MGR6: çevrimiçi mağarayı bilen istemcinin oyuncu sürümü (game.js OYUNCU_SV)
-  UZAK_BEKLE: 1.5,            // MGR6: geçişten sonra bu kadar sn uzak avcıların (henüz eski dünyada görünen) konumu sayılmaz
+  AG_SV: 8,                   // MGR8: mağaraya tek tek giren istemcinin oyuncu sürümü (game.js OYUNCU_SV)
   DEHLIZ_ARA: 2.5,            // sn, dehlizden iki çıkış arası  // yığın başına 3 para pikabı, her biri bu değer; yığınlardan biri ayrıca 1 elmas
 };
 
@@ -91,17 +90,12 @@ let _mag = null; // { anahtar, oyuncu, agiz, temiz, ilerleme, ic, perde, ipucu, 
 function magaraAg() { return typeof online === "object" && online && !!online.mode; }
 function magaraKapali() { return magaraAg() && !!online._mgYok; } // MGR6: çevrimiçi de açık; kural mg alanını bilmiyorsa kapalı
 function magaraIstemci() { return magaraAg() && online.mode === "client"; }
-// MGR6: bu dünyadaki avcılar: yerel + (çevrimiçide, geçişten UZAK_BEKLE sn sonra) uzaktakiler. { id, x, y, dead, ben }
+// Bu mağara dünyasındaki avcılar: MGR8'den beri yalnız yerel avcı (herkes kendi mağarasına girer). { id, x, y, dead, ben }
 function magaraAvcilar() {
-  const P = game.player, l = [{ id: "", x: P.x, y: P.y, dead: !!P.dead, ben: true }];
-  const S = _mag;
-  if (!magaraAg() || !online.remotePlayers || (S && S.gecisSn < MAGARA.UZAK_BEKLE)) return l;
-  for (const [uid, rp] of Object.entries(online.remotePlayers)) {
-    if (rp && Number.isFinite(rp.x) && Number.isFinite(rp.y)) l.push({ id: uid, x: rp.x, y: rp.y, dead: !!rp.dead, ben: false });
-  }
-  return l;
+  const P = game.player;
+  return [{ id: "", x: P.x, y: P.y, dead: !!P.dead, ben: true }];
 }
-// MGR6: odada mağarayı bilmeyen (eski sürüm) avcı varsa çevrimiçi mağaraya girilmez
+// MGR6/MGR8: odada tek tek girişi bilmeyen (eski sürüm) avcı varsa çevrimiçi mağaraya girilmez
 function magaraUyumsuz() {
   if (!magaraAg() || !online.remotePlayers) return false;
   return Object.values(online.remotePlayers).some((rp) => !(Number(rp && rp.sv) >= MAGARA.AG_SV));
@@ -448,6 +442,7 @@ function magaraGir(takip = false) {
   const disari = {};
   for (const k of MAGARA_ALANLAR) disari[k] = game[k];
   if (Array.isArray(disari.ghosts)) disari.ghosts = disari.ghosts.filter((g) => !g.sunucu); // MGR6: oda sunucusunun hayaletleri çıkışta sunucudan yeniden gelir
+  if (Array.isArray(disari.enemyProjectiles)) disari.enemyProjectiles = disari.enemyProjectiles.filter((p) => !p.sunucu);
   const Y = magaraYerlesim((k) => magaraRastgele(`y|${k}`));
   const ilk = magaraOdaPx(Y, Y.odalar[0]), tunel = { x: ilk.cx, y: ilk.y + ilk.h - 40 };
   const hazineler = magaraHazineler(Y), kayalar = magaraKayalar(Y, hazineler);
@@ -493,14 +488,131 @@ function magaraCik() {
   if (ic.temiz) { S.temiz = true; magaraToast("🕳️ Mağara temizlendi!"); }
   S.ic = null; S.ilerleme = 0;
   S.uzaklas = true; // ağzın önüne konduk: uzaklaşmadan yeniden girilmesin
-  S.uzaklasan = new Set(magaraAg() && online.remotePlayers ? Object.keys(online.remotePlayers) : []); // MGR6: arkadaşlar da ağzın önüne konur
   S.gecisSn = 0;
+}
+
+// ---- MGR8: çevrimiçinde tek tek giriş ----
+// Kullanıcı (28 Ara 2026): "biri mağaraya girince herkes mağaraya girdi bireysel girilebilir olsun". MGR6'da kurucu girince bütün oda
+// taşınıyordu. Artık her oyuncu kendi mağarasına girer; içerideyken kare, çizim ve silah tek kişilik gibi işler (magaraYerel), ağ kodu
+// gerçek rolü görür. Ötekiler onu ağızda, görünmez bilir (invisible 2). Kurucu girerse rol haritadaki bir oyuncuya emanet edilir.
+// Haritada kimse kalmadıysa harita, biri çıkana dek durur.
+let _magYerel = false, _magDevirZamani = 0;
+function magaraYerelMi() { return _magYerel; }
+function magaraYerel(fn) {
+  const kip = online.mode;
+  online.mode = null; _magYerel = true;
+  try { return fn(); } finally { _magYerel = false; online.mode = kip; }
+}
+// Odadaki kurucu tek tek girişi biliyor mu (bilmiyorsa eski, toplu yol: magaraAgGeldi)
+function magaraBireyselOda() {
+  if (!magaraAg()) return false;
+  if (online.mode === "host") return true;
+  const uid = online.cachedRoom && online.cachedRoom.hostUid, rp = uid && online.remotePlayers && online.remotePlayers[uid];
+  return !!rp && Number(rp.sv) >= MAGARA.AG_SV;
+}
+// Çevrimiçi odadayım ve kendi mağaramdayım (magaraYerel içindeyken false: özyineleme durur)
+function magaraBireyselIc() { return !!(_mag && _mag.ic && _mag.ic.bireysel && _mag.oyuncu === game.player && magaraAg()); }
+function magaraDisNokta() { return magaraBireyselIc() ? _mag.ic.disNokta : null; }
+
+function magaraDegistir(yon) {
+  const S = _mag;
+  if (_magYerel || (magaraAg() && !(S.ic && S.ic.takip))) { S.degis = yon; return; } // dünya karenin ortasında değişmez
+  if (yon === "gir") magaraGir(); else magaraCik();
+}
+function magaraDegisUygula() {
+  const S = _mag, yon = S.degis, P = game.player;
+  S.degis = null;
+  if (yon === "gir") {
+    if (S.ic || game.levelTransitioning || game.gec1 || game._yukle || P.dead) { S.perde = null; return; }
+    if (window.AgSunucu && AgSunucu.magaraTemizle) AgSunucu.magaraTemizle();
+    if (typeof bossSaldiriIstemciUygula === "function") bossSaldiriIstemciUygula([]);
+    const n = S.agiz.nokta;
+    magaraYerel(() => magaraGir());
+    Object.assign(S.ic, { bireysel: true, ilkRol: online.mode, rolDegisti: false, sonDurum: null, disNokta: { x: n.x, y: n.y, dead: false, speed: P.speed, waterImmune: P.waterImmune } });
+    if (online.roomId && typeof kaydimiGonder === "function") kaydimiGonder().catch(() => {}); // rolden önce "mağaradayım" gitsin
+    _magDevirZamani = 0;
+    return;
+  }
+  magaraBireyselCik(false);
+  if (yon === "olum") { S.perde = null; P.dead = false; becomeSpectator(); }
+  else P.invuln = Math.max(P.invuln || 0, 2); // harita ben yokken sürdü: ağızda hayalet olabilir
+}
+// yeniBolum: kurucudan yeni bölüm geldi, tutulan son durum uygulanmaz
+function magaraBireyselCik(yeniBolum) {
+  const S = _mag, ic = S.ic, kip = online.mode, son = yeniBolum ? null : ic.sonDurum;
+  S.degis = null;
+  magaraCik();
+  if (ic.ilkRol === "host" && ic.rolDegisti) istemciDunya();
+  if (kip === "client") { if (son) durumGeldi(son); return; }
+  if (ic.ilkRol === "client" || ic.rolDegisti) {
+    if (son) { online.mode = "client"; durumGeldi(son); }
+    hostOl();
+  }
+}
+function magaraRolDegisti(benim) {
+  _mag.ic.rolDegisti = true;
+  if (benim) { online.mode = "host"; durumDinlemeyiBirak(); }
+  else { online.mode = "client"; stopEventsListener(); durumDinle(); }
+}
+// Kurucudan gelen durum: içerideyken yalnız saklanır; bölüm değiştiyse mağaradan çıkılır ve durum her zamanki gibi uygulanır
+function magaraDurumTut(st) {
+  if (!magaraBireyselIc()) return false;
+  if (typeof st.lvl === "number" && st.lvl !== game.level) {
+    magaraToast("🌟 Bölüm temiz! Sıradaki bölüm geliyor...");
+    _mag.perde = null;
+    magaraBireyselCik(true);
+    return false;
+  }
+  bolgeSayimi(st);
+  _mag.ic.sonDurum = st;
+  return true;
+}
+function magaraOldu() {
+  if (!_mag || !_mag.ic || !_mag.ic.bireysel || !(_magYerel || magaraAg())) return false;
+  if (_mag.degis !== "olum") { game.player.hp = 0; game.player.dead = true; _mag.degis = "olum"; }
+  return true;
+}
+// Kurucuysam: içerideyken rolü haritadaki birine ver; dışarıdayken emaneti, mağaradan çıkan asıl kurucuya geri ver
+function magaraDevirDenetle(simdi) {
+  const r = online.cachedRoom;
+  if (online.mode !== "host" || !r || !r.players || !online.roomId || simdi < _magDevirZamani) return;
+  const canli = (u) => {
+    const p = r.players[u];
+    return !!p && u !== online.uid && !oyuncuMagarada(p) && Number(p.sv) >= MAGARA.AG_SV && sunucuSimdi() - (Number(p.lastSeen) || 0) < 12000;
+  };
+  let yeni = "";
+  if (magaraBireyselIc()) {
+    if (online._emanet && canli(online._emanet)) yeni = online._emanet;
+    else yeni = Object.keys(r.players).filter(canli).sort((a, b) => (r.players[a].joinedAt || 0) - (r.players[b].joinedAt || 0) || (a < b ? -1 : 1))[0] || "";
+  } else if (online._emanet) {
+    if (!r.players[online._emanet] || online._emanet === online.uid) online._emanet = null;
+    else if (canli(online._emanet) && !game.levelTransitioning && !game.gec1 && !game._yukle && !game._bykTut && !(_mag && _mag.perde)) yeni = online._emanet;
+  }
+  _magDevirZamani = simdi + (yeni ? 1500 : 300);
+  if (yeni) hostuVer(yeni);
+}
+// Oda sunucusu: ben ağızda duruyorum, görünmez ve hasarsız (AG.ekBayrak)
+function magaraSunucuKare(simdi) {
+  if (window.AgSunucu && AgSunucu.yuru) AgSunucu.yuru(_mag.ic.disNokta, 0, 0, -1, 0, simdi);
+}
+// update'in başında: true ise kareyi mağara işledi
+function magaraKare(dt, simdi) {
+  if (_magYerel || !magaraAg() || !game.running) return false;
+  if (_mag && _mag.degis && _mag.oyuncu === game.player) magaraDegisUygula();
+  magaraDevirDenetle(simdi);
+  if (!magaraBireyselIc()) return false;
+  magaraYerel(() => update(dt, simdi));
+  if (_mag && _mag.degis) magaraDegisUygula();
+  if (magaraBireyselIc()) magaraSunucuKare(simdi);
+  hostBeklemeGostergesi(simdi);
+  takimCiz(simdi);
+  return true;
 }
 
 function magaraPerdeBaslat(yon) {
   const S = _mag;
   if ((typeof aeAzHareket === "function" && aeAzHareket()) || !(MAGARA.PERDE > 0)) {
-    if (yon === "gir") magaraGir(); else magaraCik();
+    magaraDegistir(yon);
     return;
   }
   S.perde = { yon, kalan: MAGARA.PERDE, sure: MAGARA.PERDE, degisti: false };
@@ -511,6 +623,8 @@ function magaraGuncelle(dt) {
   if (magaraKapali() || typeof game !== "object" || !game || !game.player || !game.running || game.paused) return;
   let S = _mag;
   if (!S || S.oyuncu !== game.player || (!S.ic && !S.perde && S.anahtar !== magaraAnahtar())) S = magaraKur();
+  // MGR8: durum yeni bölüm kurulurken geldiyse ve sonra hiç değişmediyse Firebase onu bir daha göndermez: ağız istemcide hiç görünmüyordu
+  if (!S.agGeldi && !S.ic && magaraIstemci() && online._sonMg && online._sonMg.l === game.level) magaraAgGeldi(online._sonMg);
   S.gecisSn = (S.gecisSn || 0) + dt; // MGR6: son giriş/çıkıştan beri oyun süresi (uzak avcılar bekletilir)
   if (S.perde) {
     const p = S.perde;
@@ -520,7 +634,7 @@ function magaraGuncelle(dt) {
       p.degisti = true;
       // GZD1: perde başladıktan sonra bölüm bittiyse (geçiş başladı) ya da avcı öldüyse içeri girilmez; yeni bölüm mağaranın içinde kuruluyordu
       if (p.yon === "gir" && (game.levelTransitioning || game.gec1 || game.player.dead)) { S.perde = null; S.ilerleme = 0; return; }
-      if (p.yon === "gir") magaraGir(); else magaraCik();
+      magaraDegistir(p.yon);
     }
     if (p.kalan <= 0) S.perde = null;
     return;
@@ -529,22 +643,17 @@ function magaraGuncelle(dt) {
   if (!S.duyuru && !S.ic && S.agiz && !S.temiz && S.gecisSn >= MAGARA.DUYURU_SN && (!magaraIstemci() || S.agGeldi) && !game.levelTransitioning) {
     S.duyuru = true; magaraToast("🕳️ Bu bölümde gizli bir mağara var!");
   }
-  if (magaraIstemci()) { magaraTakipGuncelle(S, dt); return; } // MGR6: istemci kurucunun mg durumunu izler (magaraAgGeldi)
+  if (magaraIstemci() && ((S.ic && S.ic.takip) || !magaraBireyselOda())) { magaraTakipGuncelle(S, dt); return; } // MGR6: eski sürüm kurucunun mg durumunu izler (magaraAgGeldi)
   if (S.ic && S.ic.takip) { magaraPerdeBaslat("cik"); return; } // MGR6: kurucu içerideyken ayrıldı, yeni kurucu odayı dışarı alır
   if (S.ic) { magaraIcGuncelle(S.ic, dt); return; }
   const a = S.agiz, P = game.player;
-  if (!a || S.temiz || game.levelTransitioning || game.evPerde) { S.ilerleme = 0; return; }
+  if (magaraIstemci() && !S.agGeldi) { S.ilerleme = 0; return; } // kurucu mağarayı henüz bildirmedi (ağız çizilmiyor)
+  if (!a || S.temiz || S.degis || game.levelTransitioning || game.evPerde || (magaraAg() && typeof gizliKameraHedef === "function" && gizliKameraHedef())) { S.ilerleme = 0; return; } // gizli hayalet olan oyuncunun avcısını yapay zekâ yürütür: girmez
   const d = Math.hypot(P.x - a.nokta.x, P.y - a.nokta.y);
   if (!S.ipucu && d < 200) { S.ipucu = true; magaraToast("🕳️ Mağaraya gir: önünde dur!"); }
   if (S.uzaklas && d > MAGARA.GIRIS_YARICAP + 24) S.uzaklas = false;
-  // MGR6: ağzın önünde duran herhangi bir avcı (çevrimdışında yalnız yerel avcı); yerel avcı çıkıştan sonra önce uzaklaşmalı
-  let yakin = false;
-  for (const o of magaraAvcilar()) {
-    const u = Math.hypot(o.x - a.nokta.x, o.y - a.nokta.y);
-    if (!o.ben && S.uzaklasan && S.uzaklasan.has(o.id)) { if (u > MAGARA.GIRIS_YARICAP + 24) S.uzaklasan.delete(o.id); continue; }
-    if (o.dead || (o.ben && (S.uzaklas || game._aracIci))) continue;
-    if (u < MAGARA.GIRIS_YARICAP) yakin = true;
-  }
+  // MGR8: yalnız kendi avcım; çıkıştan sonra önce uzaklaşmalı
+  let yakin = !P.dead && !S.uzaklas && !game._aracIci && d < MAGARA.GIRIS_YARICAP;
   if (yakin && magaraUyumsuz()) {
     if (!S.uyumsuzIpucu) { S.uyumsuzIpucu = true; magaraToast("🕳️ Mağara için arkadaşların oyunu güncellemeli"); }
     yakin = false;
@@ -564,15 +673,14 @@ function magaraAgPaket() {
   if (!S || S.oyuncu !== game.player) return o;
   const ic = S.ic;
   if (S.agiz) { o.x = Math.round(S.agiz.x); o.y = Math.round(S.agiz.y); o.nx = Math.round(S.agiz.nokta.x); o.ny = Math.round(S.agiz.nokta.y); }
-  if (S.temiz) o.s |= 4;
-  if (ic && !ic.takip) {
+  if (ic && !ic.takip && !ic.bireysel) {
     o.d = 1;
     if (ic.temiz) o.s |= 1;
     if (ic.sandik && ic.sandik.acik) o.s |= 2;
     ic.hazineler.forEach((q, k) => { if (q.kirik && k < 30) o.h |= 1 << k; });
     ic.dehlizler.forEach((q, k) => { if (q.kalan > 0 && k < 30) o.z |= 1 << k; });
     if (ic.sandik && !ic.sandik.acik) o.i = Math.round(Math.min(1, ic.sandik.ilerleme) * 10);
-  } else o.i = Math.round(Math.min(1, S.ilerleme / MAGARA.GIRIS_SURE) * 10);
+  } // MGR8: giriş ilerlemesi ve bitmiş mağara kişiye ait, odaya yazılmaz
   return o;
 }
 
@@ -588,6 +696,7 @@ function magaraAgGeldi(mg) {
     if (!S.agiz) S.agiz = { x: mg.x, y: mg.y, w: 230, h: 190, nokta: { x: mg.nx, y: mg.ny }, tur: magaraTurSec() };
     else { S.agiz.x = mg.x; S.agiz.y = mg.y; S.agiz.nokta = { x: mg.nx, y: mg.ny }; }
   }
+  if (magaraBireyselOda() && !(S.ic && S.ic.takip)) return; // MGR8: herkes kendi girer
   const s = Number(mg.s) | 0, i = Math.max(0, Math.min(10, Number(mg.i) | 0)) / 10;
   const perde = (yon) => {
     if ((typeof aeAzHareket === "function" && aeAzHareket()) || !(MAGARA.PERDE > 0)) return;

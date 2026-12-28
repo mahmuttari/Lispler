@@ -469,7 +469,7 @@ function yolculukCanliKonumlar() {
   if (game && game.player && !game.player.dead) k.push({ x: game.player.x, y: game.player.y });
   if (typeof online !== "undefined" && online && online.mode === "host") {
     for (const rp of Object.values(online.remotePlayers || {})) {
-      if (rp && !rp.dead && Number.isFinite(rp.x) && Number.isFinite(rp.y)) k.push({ x: rp.x, y: rp.y });
+      if (rp && !rp.dead && !rp.magarada && Number.isFinite(rp.x) && Number.isFinite(rp.y)) k.push({ x: rp.x, y: rp.y });
     }
   }
   return k;

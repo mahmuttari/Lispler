@@ -12,7 +12,7 @@
         ".validate": "newData.hasChildren(['name', 'hostUid', 'status', 'maxPlayers', 'createdAt', 'lastSeen'])",
 
         "name":       { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
-        "hostUid":    { ".write": "auth != null && ((newData.val() === auth.uid && !data.parent().child('players').child(data.val()).exists() && data.parent().child('players').child(auth.uid).exists()) || (data.val() === auth.uid && newData.val() !== auth.uid && data.parent().child('players').child(newData.val()).exists()))",
+        "hostUid":    { ".write": "auth != null && ((newData.val() === auth.uid && !data.parent().child('players').child(data.val()).exists() && data.parent().child('players').child(auth.uid).exists()) || (data.val() === auth.uid && newData.val() !== auth.uid && data.parent().child('players').child(newData.val()).exists()) || (newData.val() === auth.uid && data.parent().child('players').child(auth.uid).exists() && data.parent().child('status').val() === 'playing' && data.parent().child('players').child(data.val()).child('lastSeen').isNumber() && now - data.parent().child('players').child(data.val()).child('lastSeen').val() > 8000))",
                         ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 40 && newData.val().matches(/^[A-Za-z0-9_]+$/)" },
         "hostName":   { ".write": "auth != null && (newData.parent().child('hostUid').val() === auth.uid || data.parent().child('hostUid').val() === auth.uid)",
                         ".validate": "newData.isString() && newData.val().length <= 50" },

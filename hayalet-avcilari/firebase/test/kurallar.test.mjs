@@ -211,6 +211,22 @@ describe("rooms — girişli oda (3.10.2, anonim giriş)", () => {
     await assertSucceeds(k.ref(`rooms/${ODA}/hostUid`).set(KONUK));
   });
 
+  test("KRC2: 8 sn'dir yazmayan kurucunun rolü oyunda alınır; canlı kurucudan, lobide ve oda dışından alınamaz", async () => {
+    await odaKur(HOST, [KONUK]);
+    const k = anonim(KONUK), h = anonim(HOST), al = () => k.ref(`rooms/${ODA}`).update({ hostUid: KONUK, hostName: "Ayşe" });
+    await assertSucceeds(h.ref(`rooms/${ODA}`).update({ status: "playing", lastSeen: 0 }));
+    await assertSucceeds(h.ref(`rooms/${ODA}/players/${HOST}/lastSeen`).set(Date.now() - 4000));
+    await assertFails(al());
+    await assertSucceeds(h.ref(`rooms/${ODA}/players/${HOST}/lastSeen`).set(Date.now() - 9500));
+    await assertFails(anonim(YABANCI).ref(`rooms/${ODA}`).update({ hostUid: YABANCI }));
+    await assertFails(k.ref(`rooms/${ODA}`).update({ hostUid: YABANCI }));
+    await assertSucceeds(h.ref(`rooms/${ODA}`).update({ status: "lobby" }));
+    await assertFails(al());
+    await assertSucceeds(h.ref(`rooms/${ODA}`).update({ status: "playing" }));
+    await assertSucceeds(al());
+    await assertFails(h.ref(`rooms/${ODA}`).update({ status: "lobby" })); // uyanan eski kurucu artık yönetemez
+  });
+
   test("odada olmayan, girişsiz ya da konuk biri host işlerine karışamaz", async () => {
     await odaKur(HOST, [KONUK], { type: "hit", gi: 0, dmg: 3, by: KONUK });
     for (const [kim, db] of [["yabancı", anonim(YABANCI)], ["girişsiz", misafir()], ["konuk", anonim(KONUK)]]) {

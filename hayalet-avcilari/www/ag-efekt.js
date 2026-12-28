@@ -99,7 +99,7 @@ function efektUzakGeldi(rp, fx, bl) {
     if (rp._fxSira === undefined) rp._fxSira = sira; // ilk görülen: eski olay oynatılmaz
     else if (sira !== rp._fxSira) {
       rp._fxSira = sira;
-      if (bar > 0 && typeof game === "object" && game && game.running) fxOynat(rp, fx.slice(bar + 1).split(";"));
+      if (bar > 0 && typeof game === "object" && game && game.running && !(typeof magaraIcinde === "function" && magaraIcinde())) fxOynat(rp, fx.slice(bar + 1).split(";"));
     }
   }
   if (typeof bl === "string" && bl) {

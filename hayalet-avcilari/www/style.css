@@ -2010,7 +2010,7 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
 
 /* Çevrimiçi Dünya Turu: hayalet olan oyuncunun "Reklam izle, diril" düğmesi (3.15.0) */
 .diril-btn {
-  position: absolute;
+  position: fixed;
   top: calc(60px + var(--ust));
   left: 50%;
   transform: translateX(-50%);
@@ -2019,9 +2019,12 @@ details.arkadas-bolum > summary::-webkit-details-marker { display: none; }
   min-height: 44px;
   padding: 10px 18px;
   font-size: 16px;
-  z-index: 20;
+  z-index: 31; /* KRC2: küçük ülke haritasının (30) üstünde; altında kalınca yazısı okunmuyor, düğmeye basılmıyordu */
   white-space: nowrap;
 }
+body:not(.oyunda) .diril-btn { display: none !important; } /* oyun ekranı dışında (düğme gövdeye taşınır) */
+/* Dikey ekranda üstte canlar, harita sayacı ve küçük harita var: düğme "Host bekleniyor" yazısının altına iner */
+@media (orientation: portrait) { .diril-btn { top: calc(34% + 52px); } }
 
 /* 3.20.0 arayüz */
 /* Genel simge (uiSimgeHTML): metin içinde emoji yerine geçen küçük resim */

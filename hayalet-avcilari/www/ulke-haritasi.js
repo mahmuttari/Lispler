@@ -108,9 +108,11 @@
     V.dag = Array.from({ length: 6 }, (_, i) => { const q = D[i + 1]; return !q ? [] : typeof q === "string" ? [{ r: ad_(q), a: 0, b: H }] : q.map(([r, u, v]) => ({ r: ad_(r), a: Math.max(0, Y(u)), b: Math.min(H, Y(v)) })); });
     V.dagTum = V.dag.map((q) => q.some((p) => p.a <= 0 && p.b >= H)); V.bir = V.kaos ? V.kaos.map((q) => q.bir) : [[], [], [], [], [], []];
     V.bir.forEach((B, i) => { for (const [u, v] of B) V.dag[i] = V.dag[i].flatMap((p) => (v < p.a || u > p.b ? [p] : [{ ...p, b: u }, { ...p, a: v }].filter((s) => s.b - s.a > 60))); }); // KAO1: birleşen kol önceki sınırda biter
+    // UCK1: köprülü geçide 200 px'ten yakın dağ kırpılır (dağ köprünün ağzını kapatmasın); geçidi içine alan parça dağ kapısıdır, kalır
+    V.dag = V.dag.map((Q, i) => { const c = Y(KOPRU_LAT[i]); return Q.map((p) => (c > p.a && c < p.b ? p : p.b <= c ? { ...p, b: Math.min(p.b, c - 200) } : { ...p, a: Math.max(p.a, c + 200) })).filter((p) => p.b - p.a > 60); });
     SUS = V.sus; YAPI = V.yapi; BOLGE = V.bolge; GEMI = V.gemi || []; YUNUS = V.yunus || []; BALON = V.balon || [];
     U.egik = !!V.egim; egriK = ""; agizD = null;
-    maskeler = null; susler = []; buyukHarita = null; dvK = "";
+    maskeler = null; ucD = null; susler = []; buyukHarita = null; dvK = "";
     Object.assign(U, { V, YOL, kara, engel, SINIR_X, CANAKKALE, W, H });
   }
 
@@ -328,9 +330,60 @@
     yol.moveTo(q.x - c * l + nx * b, q.y - s * l + ny * b); yol.lineTo(q.x + c * l + nx * b, q.y + s * l + ny * b);
     yol.lineTo(q.x + c * l + nx * a, q.y + s * l + ny * a); yol.lineTo(q.x - c * l + nx * a, q.y - s * l + ny * a); yol.closePath();
   }
+  // UCK1 (Mahmut, 28 Aralık: "Tuhaf paradoks durumlar var. Çelişkili görüntüler var."): dağa varan ya da başka dereye katılan nehir düz yatay
+  // çizgiyle kesiliyordu. Artık uç akışa diktir: dağa varan nehir dağın ortasına dek sürer ve dağ üstüne yeniden çizilir (yamaçtan doğar),
+  // dereye katılan nehrin ağzında iki derenin kıyı şeridi ve kıyı gölgesi kesilir (tek su).
+  const egimY = (e, y) => (e.offset(y + 8) - e.offset(y - 8)) / 16;
+  function nehirBandi(e, y0, y1, pay) { // [y0, y1] arasında eksene dik genişlikte bant
+    const sol = [], sag = [], n = Math.max(2, Math.ceil(Math.abs(y1 - y0) / 6));
+    for (let i = 0; i <= n; i++) { const y = y0 + (y1 - y0) * i / n, m = egimY(e, y), h = Math.hypot(1, m), r = e.yari(y) / h + pay, x = e.merkez + e.offset(y); sol.push([x - r / h, y + r * m / h]); sag.push([x + r / h, y - r * m / h]); }
+    const p = new Path2D(); sol.concat(sag.reverse()).forEach(([x, y], i) => p[i ? "lineTo" : "moveTo"](x, y)); p.closePath(); return p;
+  }
+  let ucD = null;
+  function ucKur() {
+    const d = game._yolculukDuzen; if (!d || ucD === d || !U.egik || !d.zones.every((z) => z._gecitEgri)) return; ucD = d;
+    const D = susler.filter((s) => s.dag);
+    for (const z of d.zones) { z._uhUst = []; z._uhDis = []; z._uhBant2 = null; }
+    for (const z of d.zones) {
+      const e = z._gecitEgri, ar = nehirAralik(z); if (!ar) continue; const bant = z._uhBant2 = new Path2D();
+      const yuru = (y0, yon, enCok, bak) => { let yol = 0, y = y0; while (yol < enCok && y > 0 && y < H) { if (bak(e.merkez + e.offset(y), y)) return y; yol += 2 * Math.hypot(1, egimY(e, y)); y += 2 * yon; } return null; };
+      const uc = (y0, yon) => {
+        if (y0 <= 0 || y0 >= H) return y0;
+        let en = 0.8, yer = null; // en yakın dağın ortası
+        yuru(y0 - yon * 40, yon, 330, (x, y) => { for (const s of D) { const u = Math.hypot((x - s.x) / s.w, (y - s.y) / s.h) * 2; if (u < en - 0.02) { en = u; yer = y; } } return en < 0.25; });
+        if (yer != null) { // nehir dağ sırasının altından çıkana dek geri gidilir; L: yol boyunca değen dağlar
+          let geri = yer, bos = 0; const L = new Set(); yuru(yer, -yon, 1500, (x, y) => { let var_ = false; for (const s of D) if (Math.abs(x - s.x) < s.w * 0.5 + 75 && Math.abs(y - s.y) < s.h * 0.5 + 75) { L.add(s); var_ = true; } geri = y; bos = var_ ? 0 : bos + 1; return bos > 12; });
+          const Lx = susler.filter((s) => L.has(s)), k4 = [Math.min(...Lx.map((s) => s.x - s.w)), Math.min(...Lx.map((s) => s.y - s.h)), Math.max(...Lx.map((s) => s.x + s.w)), Math.max(...Lx.map((s) => s.y + s.h))];
+          z._uhUst.push({ L: Lx, k: k4, yol: nehirBandi(e, geri, yer + yon * 14 / Math.hypot(1, egimY(e, yer)), 30) }); return yer; }
+        for (const o of d.zones) { // başka dereye katılma: ötekinin kıyısından biraz içeride biter
+          const f = o._gecitEgri, oa = o !== z && !U.nehirsiz(o) && (nehirAralik(o) || [[0, H]]); if (!oa) continue;
+          const y = yuru(y0 - yon * 90, yon, 420, (x, v) => { const h = Math.hypot(1, egimY(f, v)); return oa.some(([a, b]) => v > a - 10 && v < b + 10) && Math.abs(x - f.merkez - f.offset(v)) / h < f.yari(v) / h - 20; });
+          if (y == null) continue;
+          const git = (g, v, yn) => { let q = v, t = 0; while (t < 260 && q > 0 && q < H) { t += 4 * Math.hypot(1, egimY(g, q)); q += 4 * yn; } return q; };
+          const cev = (p) => { const r = new Path2D(); r.rect(-500, -500, W + 1000, H + 1000); r.addPath(p); return r; };
+          z._uhDis.push(cev(nehirBandi(f, git(f, y, -1), git(f, y, 1), -1))); o._uhDis.push(cev(nehirBandi(e, git(e, y, -yon), y, -1))); return y;
+        }
+        const kb = yuru(y0, yon, 200, (x, y) => !karada(x, y) && !karada(x - 40, y) && !karada(x + 40, y)); if (kb != null) return kb; // ülke kenarından girer
+        (z._uhAcik || (z._uhAcik = [])).push([Math.round(e.merkez + e.offset(y0)), Math.round(y0)]); return y0; // yanında ne dağ ne dere var (sınama listeler)
+      };
+      for (const [a, b] of ar) { const ya = uc(a, -1), yb = uc(b, 1); if (yb - ya > 20) bant.addPath(nehirBandi(e, ya, yb, 30)); }
+    }
+  }
+  U.nehirUcu = function (ctx, z) { ucKur(); if (z._uhBant2) ctx.clip(z._uhBant2); };
+  U.kolAgzi = function (ctx, z) { if (z._uhDis) for (const p of z._uhDis) ctx.clip(p, "evenodd"); };
+  // Nehirlerden sonra: nehrin vardığı dağ, nehrin bandı içinde yeniden çizilir
+  U.nehirUstDag = function (ctx) {
+    const d = game._yolculukDuzen, c = game.camera; if (!U.acik || !d || !U.resimHazir || ucD !== d) return;
+    for (const z of d.zones) for (const q of z._uhUst || []) {
+      if (q.k[2] < c.x || q.k[0] > c.x + game.W || q.k[3] < c.y || q.k[1] > c.y + game.H) continue;
+      ctx.save(); ctx.clip(q.yol);
+      for (const s of q.L) { const im = R[s.k]; if (im && s.x + s.w > c.x && s.x - s.w < c.x + game.W && s.y + s.h > c.y && s.y - s.h < c.y + game.H) ctx.drawImage(im, s.x - s.w / 2, s.y - s.h / 2, s.w, s.h); }
+      ctx.restore();
+    }
+  };
   U.nehirKirp = function (ctx, z) {
     agizKur(); const g = z.gate, ar = nehirAralik(z);
-    if (ar) { ctx.beginPath(); for (const [a, b] of ar) ctx.rect(U.egik ? 0 : g.x0 - 140, a - 60, U.egik ? W : g.x1 - g.x0 + 280, b - a + 120); ctx.clip(); }
+    if (ar && !U.egik) { ctx.beginPath(); for (const [a, b] of ar) ctx.rect(g.x0 - 140, a - 60, g.x1 - g.x0 + 280, b - a + 120); ctx.clip(); }
     if (z._uhKirp) ctx.clip(z._uhKirp);
   };
   // DSU2 (Mahmut, 27 Aralık: "Dere kenarlarında çeşitli donatılar olsun, sazlık, kayalık, şelaleler", "Güzel animasyonlu"): nehrin iki kıyısı boyunca

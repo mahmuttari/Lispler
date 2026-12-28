@@ -4133,7 +4133,7 @@ function selectMaxPlayers(n) {
 // SUR-UYUM 12 Ara: 4 = 12 Ara sonrası (kurucu köprü güvenlik ağı, söz şeridi, sunucu kökü); eski istemci yeni odaya, yeni istemci eski odaya girmez
 const ODA_SURUM = 4;
 // ULK1: 5 = ülke biçimli Dünya Turu haritası. Yalnız tur odaları 5 taşır; normal odalar 4'te kalır, eski istemcilerle birlikte oynanır.
-const TUR_ODA_SURUM = 5;
+const TUR_ODA_SURUM = 6;
 function odaSurumu(oda) { return oda && oda.tur ? TUR_ODA_SURUM : ODA_SURUM; }
 const OYUNCU_SV = 7; // HTP2: 7 = Hayalet Topu'nu bilen istemci (odada daha eski avcı varsa maç açılmaz). MGR6: 6 = çevrimiçi mağarayı bilen istemci (kurucu odada daha eski avcı varsa mağaraya girmez)
 function odaEskiMi(oda) { return !(oda && Number(oda.yj) >= odaSurumu(oda)); }

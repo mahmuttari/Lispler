@@ -11,6 +11,13 @@
 - Görseller ChatGPT: istem `gorsel/CHATGPT-ISTEMI-MENU-HAYALET.md`, ham `gorsel/hammenuhayalet`, kesim `araclar/menu_hayalet_kes.py`, sonuç `www/gorsel/menu-hayalet` (24 dosya).
 - Sınama `test/mnh1.test.mjs` (sekiz ekran boyu); gor3b fener denetimi yeni yere uyarlandı.
 
+## 28 Aralık 2026 (yerel, MARFEN): TKL1 ülke haritasında takılma (YEREL, yayın onayı yok)
+
+- Kullanıcı (koordinatör aracılığıyla): "Çok fazla takılıyor. Acilen bu takılma problemini çözelim." Android telefon, oyundar.net, Dünya Turu, dört kişilik oda, gecikme 10–13 ms.
+- Ölçüm: ülke haritasında `turZeminCiz` kıyı köpüğünü her karede ana tuvale 576 döndürülmüş resimle çiziyordu (karedeki bütün çizimlerin yaklaşık %78'i). Kare başına çizim: önce yaklaşık 740, sonra 163; eski tur haritası 136.
+- Düzeltme (`ulke-haritasi.js` `kopukCiz`): köpük arka tuvale kare başına birkaç parça çizilir, bitince öne alınır, ekrana tek resim basılır. Görünüm tuvalin dışına taşarsa bir kerede kurulur. Çevrimiçi kod ve oda sunucusu etkilenmez. Sınama `test/tkl1`.
+- Açık: yürürken zemin parçalarının kurulması ara sıra uzun kare yapıyor (ülke haritasında parça başına bölge maskesi); gerçek telefonda ölçülmedi.
+
 ## 27 Aralık 2026 (yerel, MARFEN): ULK1 ülke biçimli haritalar, EGK1, AGZ1, DSU2, DAG1, KAO1, DHS1 (web yayını 27 Ara; kullanıcı: "Ülke haritalarını, dere süslerini ve Dünya Turu haritasını oyundar.net'e yayınla, İstanbul ve Cloudflare oda sunucularını da güncelle"; Play yok)
 
 - ULK1: Dünya Turu'nun 51 ülkesi gerçek harita biçiminde oynanır (`ulke-haritasi.js`, veri `ulke-verisi.js`). Eski tur haritaları duruyor: `?ulkeharita=0`. Normal bölümler bire bir aynı. Harita yamaları (`harita-yama/*.json`) ülke haritasında uygulanmaz.

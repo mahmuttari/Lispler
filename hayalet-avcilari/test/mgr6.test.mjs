@@ -1,4 +1,4 @@
-// Hayalet Avcıları MGR6: çevrimiçi odada mağara (kurucu karar verir, istemci `mg` durumunu izler).
+// Hayalet Avcıları MGR6: çevrimiçi odada mağara (ağzı kurucu bildirir, herkes kendi mağarasına girer: MGR8).
 // İki sayfa: kurucu ve istemci. Kurucunun durum yazımı (durumuGonder → rtdb.patch) istemcinin durumGeldi'sine elle taşınır;
 // iki sayfa birbirinin avcısını online.remotePlayers'ta görür. Ağ, Firebase ve oda sunucusu gerekmez (?sunucu=0).
 // Çalıştırma: node test/mgr6.test.mjs
@@ -30,7 +30,7 @@ async function sayfa(ad) {
     localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1');
   });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
-  await p.goto(adres, { waitUntil: 'load' });
+  await p.goto(adres, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await p.waitForFunction(() => typeof startGame === 'function' && typeof durumuGonder === 'function' && typeof magaraAgPaket === 'function');
   await p.waitForTimeout(800);
   await p.evaluate((mod) => {
@@ -40,7 +40,7 @@ async function sayfa(ad) {
     window.__bas = (lv) => {
       online.mode = null; startGame(); game.paused = true;
       game.level = lv; game.ghosts = []; game.spawnTimer = 1e9; game.bossSpawnTimer = 1e9; game.bot = null; game.bot2 = null;
-      online.mode = mod; online.roomId = 'oda'; online.cachedRoom = null; online.uid = mod === 'host' ? 'kur' : 'ist';
+      online.mode = mod; online.roomId = 'oda'; online.cachedRoom = { hostUid: 'kur', players: {} }; online.uid = mod === 'host' ? 'kur' : 'ist';
       online.pendingEvents = []; online.vurduklarim = new Map(); online.remotePlayers = {}; online._mgYok = false;
       game.baslangicBolum = 1;
       window.__son = null;
@@ -56,7 +56,7 @@ async function sayfa(ad) {
       game.paused = true;
     };
     window.__git = (x, y) => { game.player.x = x; game.player.y = y; };
-    window.__uzak = (uid, x, y, sv = 6, dead = false) => { online.remotePlayers = { [uid]: { uid, x, y, sv, dead, name: uid, hp: 3, maxHp: 3 } }; };
+    window.__uzak = (uid, x, y, sv = 8, dead = false) => { online.remotePlayers = { [uid]: { uid, x, y, sv, dead, name: uid, hp: 3, maxHp: 3 } }; };
     window.__ozet = () => {
       const S = MAGARA_TEST.durum(), ic = S && S.ic;
       return { ic: !!ic, w: game.worldW, P: [Math.round(game.player.x), Math.round(game.player.y)], g: game.ghosts.length,
@@ -97,74 +97,42 @@ try {
   const paket = await K.evaluate(() => window.__son && window.__son.mg);
   ok('kurucunun durum yazımında mg paketi var (dışarıda d=0)', paket && paket.d === 0 && paket.l === 4, JSON.stringify(paket));
 
-  // 1) Eski sürümlü arkadaş: istemci ağızda dursa da girilmez
+  // 1) Eski sürümlü arkadaş: ağızda duran kurucu girmez
   const a = bas.k.agiz;
-  await I.evaluate(([x, y]) => __git(x, y), a);
+  await K.evaluate(([x, y]) => __git(x, y), a);
   await eslestir();
-  await K.evaluate(() => { const r = online.remotePlayers.ist; r.sv = 5; __adim(1.6); });
+  await K.evaluate(() => { const r = online.remotePlayers.ist; r.sv = 7; __adim(1.6); });
   const eski = await K.evaluate(() => ({ ic: !!MAGARA_TEST.durum().ic, b: window.__bildirim.slice() }));
   ok('odada eski sürümlü avcı varken mağaraya girilmez, uyarı çıkar', !eski.ic && eski.b.some((m) => /güncellemeli/.test(m)), JSON.stringify(eski));
 
-  // 2) İstemci ağızda durunca kurucu girer, istemci de aynı mağaraya geçer
+  // MGR8 (28 Ara 2026, kullanıcı: "bireysel girilebilir olsun"): herkes kendi mağarasına girer. Gerçek odadaki sınama: mgr8-oda.test.mjs
+  // 2) İstemci ağızda durunca yalnız o girer; kurucu haritada kalır
+  await K.evaluate(([x, y]) => __git(x - 400, y), a); await I.evaluate(([x, y]) => __git(x, y), a);
   await tur(0.4, 5);
   const ic1 = { k: await kOzet(), i: await iOzet() };
-  ok('istemcinin avcısı ağızda durunca kurucu mağaraya girer', ic1.k.ic, JSON.stringify(ic1.k).slice(0, 200));
-  ok('istemci de mağaraya geçer (aynı yerleşim, aynı tünel)', ic1.i.ic && ic1.i.hucre === ic1.k.hucre && JSON.stringify(ic1.i.tunel) === JSON.stringify(ic1.k.tunel), JSON.stringify({ k: ic1.k.tunel, i: ic1.i.tunel }));
-  ok('istemcinin avcısı tünelde, dünya mağara boyunda', ic1.i.w === ic1.k.w && Math.hypot(ic1.i.P[0] - ic1.i.tunel[0], ic1.i.P[1] - ic1.i.tunel[1]) < 80, JSON.stringify(ic1.i));
-  ok('istemci hayaletleri kurucudan alır (kendisi doğurmaz)', ic1.k.g > 0 && ic1.i.g === ic1.k.g, `${ic1.k.g} / ${ic1.i.g}`);
+  ok('istemci tek başına girer, kurucu haritada kalır', ic1.i.ic && !ic1.k.ic && ic1.k.w === bas.k.w, JSON.stringify([ic1.k.ic, ic1.i.ic]));
+  ok('istemcinin mağarasında kendi hayaletleri var, avcısı tünelde', ic1.i.g > 0 && ic1.i.tunel && Math.hypot(ic1.i.P[0] - ic1.i.tunel[0], ic1.i.P[1] - ic1.i.tunel[1]) < 80, JSON.stringify(ic1.i).slice(0, 200));
 
-  // 3) Hazine: istemcinin avcısı hazineye basınca kurucu kırar, para düşer; istemcide de kırık görünür
-  const haz = await K.evaluate(() => { const h = MAGARA_TEST.durum().ic.hazineler[0]; return [h.x, h.y]; });
-  await I.evaluate(([x, y]) => __git(x, y), haz);
-  await tur(0.5, 4);
-  const hz = { k: await kOzet(), i: await iOzet() };
-  ok('istemcinin bastığı hazineyi kurucu kırar, para düşer', hz.k.kirik[0] === '1' && hz.k.para >= 3, JSON.stringify(hz.k));
-  ok('istemcide de hazine kırık görünür', hz.i.kirik[0] === '1', hz.i.kirik);
-
-  // 4) Erken çıkış: kurucu tek başına tünelde beklese de çıkılmaz (istemci uzakta)
-  await K.evaluate(() => { const t = MAGARA_TEST.durum().ic.tunel; __git(t.x, t.y - 200); __adim(0.1); __git(t.x, t.y); });
-  await tur(0.5, 8);
-  const erken = await kOzet();
-  ok('erken çıkış: kurucu tek başına tünelde dursa çıkılmaz', erken.ic, JSON.stringify(erken).slice(0, 120));
-  await K.evaluate(([x, y]) => __git(x, y), haz); // kurucu tünelden uzaklaşır (sandık açılınca tünelde duran herkesi çıkarırdı)
-
-  // 5) Temizlenince sandık; istemcinin avcısı sandığı açar, çıkış iki tarafta da açılır
-  await K.evaluate(() => { const ic = MAGARA_TEST.durum().ic; game.ghosts = []; for (const d of ic.dehlizler) d.kalan = 0; });
-  await tur(0.1, 2);
-  const tm = { k: await kOzet(), i: await iOzet() };
-  ok('mağara temizlenince iki tarafta da sandık belirir', tm.k.sandik && tm.i.sandik && tm.i.temiz, JSON.stringify({ k: tm.k.sandik, i: tm.i.sandik }));
-  const sd = await K.evaluate(() => { const s = MAGARA_TEST.durum().ic.sandik; return [s.x, s.y]; });
-  await I.evaluate(([x, y]) => __git(x, y), sd);
-  await tur(0.3, 6);
-  const ac = { k: await kOzet(), i: await iOzet() };
-  if (process.env.MGR6_HATA) console.log(await K.evaluate(() => { const ic = MAGARA_TEST.durum().ic; return JSON.stringify({ s: ic.sandik, uz: online.remotePlayers, av: magaraAvcilar(), P: [game.player.x, game.player.y, game.player.dead] }); }));
-  ok('istemcinin avcısı sandığı açar, çıkış iki tarafta da açılır', ac.k.acik && ac.k.cikisAcik && ac.i.acik && ac.i.cikisAcik, JSON.stringify({ k: [ac.k.acik, ac.k.cikisAcik], i: [ac.i.acik, ac.i.cikisAcik] }));
-
-  // 6) Çıkış: tünele dönen bir avcı herkesi dışarı çıkarır; mağara iki tarafta da bitmiş sayılır
-  const t = ic1.k.tunel;
-  await I.evaluate(([x, y]) => __git(x, y), t);
-  await tur(0.3, 6);
+  // 3) Hazine, sandık ve çıkış istemcinin kendi mağarasında işler; kurucunun ağzı bitmiş sayılmaz
+  const haz = await I.evaluate(() => { const h = MAGARA_TEST.durum().ic.hazineler[0]; return [h.x, h.y]; });
+  await I.evaluate(([x, y]) => __git(x, y), haz); await tur(0.5, 3);
+  const hz = await iOzet(); ok('istemci bastığı hazineyi kendisi kırar', hz.kirik[0] === '1', hz.kirik);
+  await I.evaluate(() => { const ic = MAGARA_TEST.durum().ic; game.ghosts = []; for (const d of ic.dehlizler) d.kalan = 0; }); await tur(0.1, 2);
+  const sd = await I.evaluate(() => { const s = MAGARA_TEST.durum().ic.sandik; return s && [s.x, s.y]; });
+  ok('mağara temizlenince sandık belirir', !!sd);
+  await I.evaluate(([x, y]) => __git(x, y), sd); await tur(0.3, 6);
+  await I.evaluate(([x, y]) => __git(x, y), ic1.i.tunel); await tur(0.3, 6);
   const cik = { k: await kOzet(), i: await iOzet() };
-  ok('sandık açıldıktan sonra tünele dönen istemci herkesi çıkarır', !cik.k.ic && !cik.i.ic && cik.k.w === bas.k.w && cik.i.w === bas.i.w, JSON.stringify({ k: [cik.k.ic, cik.k.w], i: [cik.i.ic, cik.i.w] }));
-  ok('dışarıda mağara iki tarafta da bitti (✓)', cik.k.disTemiz && cik.i.disTemiz, JSON.stringify({ k: cik.k.disTemiz, i: cik.i.disTemiz }));
-  ok('istemcinin avcısı ağzın önüne konur', Math.hypot(cik.i.P[0] - bas.k.agiz[0], cik.i.P[1] - bas.k.agiz[1]) < 160, JSON.stringify([cik.i.P, bas.k.agiz]));
+  ok('sandıktan sonra tünele dönen istemci çıkar, ağzın önüne konur', !cik.i.ic && cik.i.w === bas.i.w && Math.hypot(cik.i.P[0] - a[0], cik.i.P[1] - a[1]) < 160, JSON.stringify(cik.i).slice(0, 160));
+  ok('mağara yalnız istemci için bitti', cik.i.disTemiz && !cik.k.disTemiz, JSON.stringify([cik.k.disTemiz, cik.i.disTemiz]));
 
-  // 7) Erken çıkış herkes tünelde toplanınca (yeni bölüm: 6)
-  await K.evaluate(() => __bas(6)); await I.evaluate(() => __bas(6));
-  await tur(0.05);
-  const a6 = await K.evaluate(() => { const n = MAGARA_TEST.durum().agiz.nokta; return [n.x, n.y]; });
-  await K.evaluate(([x, y]) => __git(x, y), a6);
-  await tur(0.4, 5);
-  const g6 = { k: await kOzet(), i: await iOzet() };
-  ok('kurucu ağızda durunca ikisi de girer (6. bölüm)', g6.k.ic && g6.i.ic, JSON.stringify([g6.k.ic, g6.i.ic]));
-  const t6 = g6.k.tunel;
-  for (const S of [K, I]) await S.evaluate(([x, y]) => __git(x, y - 220), t6);
-  await tur(0.5, 4);
-  for (const S of [K, I]) await S.evaluate(([x, y]) => __git(x, y), t6);
-  await tur(0.5, 8);
-  const c6 = { k: await kOzet(), i: await iOzet() };
-  ok('erken çıkış: iki avcı da tünelde toplanınca herkes çıkar, mağara bitmiş sayılmaz', !c6.k.ic && !c6.i.ic && !c6.k.disTemiz, JSON.stringify([c6.k.ic, c6.i.ic, c6.k.disTemiz]));
-  ok('çıkışta ağzın önüne konan avcılar uzaklaşmadan yeniden girilmez', c6.k.agiz && !c6.k.ic, '');
+  // 4) Kurucu da tek başına girer ve erken çıkar
+  await K.evaluate(([x, y]) => __git(x, y), a); await tur(0.4, 5);
+  const kg = { k: await kOzet(), i: await iOzet() };
+  ok('kurucu girer, istemci haritada kalır', kg.k.ic && !kg.i.ic, JSON.stringify([kg.k.ic, kg.i.ic]));
+  await K.evaluate(([x, y]) => __git(x, y - 220), kg.k.tunel); await tur(0.5, 7);
+  await K.evaluate(([x, y]) => __git(x, y), kg.k.tunel); await tur(0.5, 4);
+  const kc = await kOzet(); ok('kurucu erken çıkar, mağarası bitmiş sayılmaz', !kc.ic && !kc.disTemiz && kc.w === bas.k.w, JSON.stringify([kc.ic, kc.disTemiz]));
 
   // 8) Kural mg'yi bilmiyorsa (yazım reddi) çevrimiçi mağara kapanır, durum alanı mg'siz yazılır
   const red = await K.evaluate(async () => { __bas(4); window.__red = true; __adim(0.05); await durumuGonder(); window.__red = false; return { yok: online._mgYok, mg: !!(window.__son && window.__son.mg), kapali: magaraKapali() }; });

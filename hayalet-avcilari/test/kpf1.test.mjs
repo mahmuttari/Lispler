@@ -38,5 +38,7 @@ const g = await p.evaluate(() => {
   AgSunucu.haritaDenetle = asil; return { suren, enBolge };
 });
 sina('yeni ülke açılırken eski ülkenin ızgarası kullanılmaz: kapılar kilitliyken 1. bölgede kalınır', () => { assert.ok(g.suren); assert.equal(g.enBolge, 1); });
+const m = await p.evaluate(() => { const K = AgSunucu._k, W = game.worldW, eski = window.magaraBireyselIc; K.haritaW = W; K.haritaH = game.worldH; K.haritaSeviye = game.level || 0; game.worldW = 1234; const disarida = K.haritaUygun(); window.magaraBireyselIc = () => true; const icerde = K.haritaUygun(); window.magaraBireyselIc = eski; game.worldW = W; return { disarida, icerde }; });
+sina('tek başına mağaradayken ağızdaki beden sunucuya bildirilmeyi sürdürür (MGR8)', () => assert.deepEqual(m, { disarida: false, icerde: true }));
 sina('sayfa hatası yok', () => assert.deepEqual(hata, []));
 await b.close(); s.close(); console.log(`${gecti} geçti, ${kaldi} kaldı`); process.exit(kaldi ? 1 : 0);

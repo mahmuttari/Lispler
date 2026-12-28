@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 28 Aralık 2026 (yerel, MARFEN): KPF1, UCK1, YRL1 ülke haritası düzeltmeleri (web yayını 28 Ara; kullanıcı: "Harita düzeltmelerini oyundar.net'e yayınla"; Play yok)
+- KPF1 (`www/ag-sunucu.js`): köprü açılınca oda ızgarasının yalnız geçit çevresi yenilenir (`yamala`); eskiden bütün harita baştan hesaplanıyor, yavaş telefonda köprü 8-28 sn kapalı kalıyordu. Eski ülkenin ızgarası yeni ülkede kullanılmaz (`haritaUygun`): kilitli kapılardan geçilip boss bölgesine varılabiliyordu.
+- UCK1 (`www/ulke-haritasi.js`, `www/yolculuk.js`): dere uçları dağın altına girer, birleşen kollar tek su çizilir. Köprüye 200 px'ten yakın dağ kırpılır (Hindistan 4. köprü).
+- YRL1 (`www/ulke-yerlesim.js`): açık görünüp geçilemeyen dar aralıklar 130 → 7 (kalanlar dolaşılır). Denetim araçları Drive'da `Hayalet Avcıları/ulke-haritasi-deneme` (`plandene.mjs`, `planres.mjs`).
+- Yerleşim değiştiği için tur odası `yj` 6 (`TUR_ODA_SURUM`); normal odalar 4. Oda sunucusu kodu değişmedi.
+- Sınama `test/kpf1.test.mjs` (`HEPSI=1` → 51 ülke). Gerçek telefonlarla denenmedi. Bazı ülkelerde erişilmeyen cepler duruyor (Almanya güneyi).
+
 ## 27 Aralık 2026 (yerel, MARFEN): MHT1 küçük ülke haritası parmakla (web yayını 27 Ara; kullanıcı: "Küçük harita değişikliğini oyundar.net'e yayınla"; Play yok)
 - `www/ulke-haritasi.js` (#uh-harita): tek parmak taşır, iki parmak büyütür/küçültür (farede tekerlek), kısa dokunuş eskisi gibi büyük haritayı açar. İkinci parmak kutunun 90 px yanına, oyun alanına da basabilir. Yer ve boy `hayaletAvcilariMiniHarita` kaydında (ekran kesri).
 - Sınama `test/mht1.test.mjs` (13). Gerçek telefonda sınanmadı.
@@ -10,6 +17,13 @@
 - Yerleşim sahnenin ölçüsünden ve kaidenin gerçek genişliğinden hesaplanır; yer yoksa alttaki ya da üstteki gösterilmez. Kayan yıldız `.kayan-yol` şeridinde, hayaletlerin arasından geçer; yarasa yıldız geçerken sahnede değildir. Kasabadaki küçük `ks-ucan` hayaleti balonun yanında durur.
 - Görseller ChatGPT: istem `gorsel/CHATGPT-ISTEMI-MENU-HAYALET.md`, ham `gorsel/hammenuhayalet`, kesim `araclar/menu_hayalet_kes.py`, sonuç `www/gorsel/menu-hayalet` (24 dosya).
 - Sınama `test/mnh1.test.mjs` (sekiz ekran boyu); gor3b fener denetimi yeni yere uyarlandı.
+
+## 28 Aralık 2026 (yerel, MARFEN): TKL1 ülke haritasında takılma (YEREL, yayın onayı yok)
+
+- Kullanıcı (koordinatör aracılığıyla): "Çok fazla takılıyor. Acilen bu takılma problemini çözelim." Android telefon, oyundar.net, Dünya Turu, dört kişilik oda, gecikme 10–13 ms.
+- Ölçüm: ülke haritasında `turZeminCiz` kıyı köpüğünü her karede ana tuvale 576 döndürülmüş resimle çiziyordu (karedeki bütün çizimlerin yaklaşık %78'i). Kare başına çizim: önce yaklaşık 740, sonra 163; eski tur haritası 136.
+- Düzeltme (`ulke-haritasi.js` `kopukCiz`): köpük arka tuvale kare başına birkaç parça çizilir, bitince öne alınır, ekrana tek resim basılır. Görünüm tuvalin dışına taşarsa bir kerede kurulur. Çevrimiçi kod ve oda sunucusu etkilenmez. Sınama `test/tkl1`.
+- Açık: yürürken zemin parçalarının kurulması ara sıra uzun kare yapıyor (ülke haritasında parça başına bölge maskesi); gerçek telefonda ölçülmedi.
 
 ## 27 Aralık 2026 (yerel, MARFEN): ULK1 ülke biçimli haritalar, EGK1, AGZ1, DSU2, DAG1, KAO1, DHS1 (web yayını 27 Ara; kullanıcı: "Ülke haritalarını, dere süslerini ve Dünya Turu haritasını oyundar.net'e yayınla, İstanbul ve Cloudflare oda sunucularını da güncelle"; Play yok)
 

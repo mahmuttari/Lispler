@@ -2250,6 +2250,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa otomatik hedef
+  if (typeof magaraBireyselIc === "function" && magaraBireyselIc()) return magaraYerel(() => useWeapon(key, nisanHdf)); // MGR8
   if (!game || !game.player || !game.running || game.paused) return;
   if (game.player.dead) return; // hayalet (seyirci) silah kullanamaz
   if (game.evPerde) return; // EV: perdedeki oyuncunun girdisi yok sayılır
@@ -4135,7 +4136,7 @@ const ODA_SURUM = 4;
 // ULK1: 5 = ülke biçimli Dünya Turu haritası. Yalnız tur odaları 5 taşır; normal odalar 4'te kalır, eski istemcilerle birlikte oynanır.
 const TUR_ODA_SURUM = 6;
 function odaSurumu(oda) { return oda && oda.tur ? TUR_ODA_SURUM : ODA_SURUM; }
-const OYUNCU_SV = 7; // HTP2: 7 = Hayalet Topu'nu bilen istemci (odada daha eski avcı varsa maç açılmaz). MGR6: 6 = çevrimiçi mağarayı bilen istemci (kurucu odada daha eski avcı varsa mağaraya girmez)
+const OYUNCU_SV = 8; // MGR8: 8 = mağaraya tek tek girilen sürüm. HTP2: 7 = Hayalet Topu'nu bilen istemci (odada daha eski avcı varsa maç açılmaz). MGR6: 6 = çevrimiçi mağarayı bilen istemci (kurucu odada daha eski avcı varsa mağaraya girmez)
 function odaEskiMi(oda) { return !(oda && Number(oda.yj) >= odaSurumu(oda)); }
 function odaYeniMi(oda) { return !!(oda && Number(oda.yj) > odaSurumu(oda)); } // SUR-UYUM: bu istemci eski
 function eskiOdaBildir() { showToast(t("Bu oda eski sürümde. Arkadaşın oyunu güncellesin.")); }
@@ -4496,11 +4497,18 @@ function hostDegisti(hostUid) {
   r.hostUid = hostUid;
   const benim = hostUid === online.uid;
   online.isHost = benim;
+  // MGR8: kurucu mağaraya girince rol haritadaki bir oyuncuya emanet edilir, çıkınca geri döner; ikisi de sessiz
+  const oyuncular = r.players || {}, icerde = typeof magaraBireyselIc === "function" && magaraBireyselIc();
+  const emanet = !!onceki && onceki !== hostUid && !!oyuncular[onceki] && (oyuncuMagarada(oyuncular[onceki]) || (onceki === online.uid && icerde));
+  const donus = !!online._emanet && online._emanet === hostUid;
+  if (donus) online._emanet = null;
+  else if (emanet && !online._emanet) online._emanet = onceki;
   if (game.running && online.mode) {
-    if (benim && online.mode !== "host") hostOl();
+    if (icerde) { if (benim !== (online.mode === "host")) magaraRolDegisti(benim); } // dünya mağarada: rolün işi çıkışta yapılır
+    else if (benim && online.mode !== "host") hostOl();
     else if (!benim && online.mode === "host") istemciOl();
   }
-  if (onceki && onceki !== hostUid) {
+  if (onceki && onceki !== hostUid && !emanet && !donus) {
     const p = r.players && r.players[hostUid];
     showToast(benim ? t("👑 Artık sen Host'sun!") : t("👑 Yeni host: {ad}", { ad: (p && p.name) || "?" }));
   }
@@ -4586,15 +4594,49 @@ function hostuDevret() {
   if (!r || !online.roomId || online.mode !== "host") return;
   if (!game.running) return; // GZD2: lobide devir yok (kurucu davet için uygulama değiştirince tacı kaybetmesin); oyun içinde oda donmasın diye devredilir
   const players = r.players || {};
-  const adaylar = Object.keys(players).filter((u) => u !== online.uid);
+  // KRC2: arka plandaki (yazmayan) oyuncuya verilmez, verilseydi oda onda takılı kalırdı. Kimse yoksa rol bende kalır; ilk dönen kurucuYokDenetle ile alır
+  const adaylar = Object.keys(players).filter((u) => u !== online.uid && oyuncuTaze(players[u]));
   if (!adaylar.length) return;
   adaylar.sort((a, b) => {
+    const ma = oyuncuMagarada(players[a]), mb = oyuncuMagarada(players[b]);
+    if (ma !== mb) return ma ? 1 : -1; // MGR8: önce haritada olan
     const ja = players[a].joinedAt || 0, jb = players[b].joinedAt || 0;
     if (ja !== jb) return ja - jb;
     return a < b ? -1 : 1;
   });
-  const yeni = adaylar[0];
-  rtdb.patch(`rooms/${online.roomId}`, { hostUid: yeni, hostName: (players[yeni] && players[yeni].name) || t("Avcı") });
+  hostuVer(adaylar[0]);
+}
+function hostuVer(uid) {
+  const p = online.cachedRoom && online.cachedRoom.players && online.cachedRoom.players[uid];
+  return rtdb.patch(`rooms/${online.roomId}`, { hostUid: uid, hostName: (p && p.name) || t("Avcı") });
+}
+// MGR8: oyuncu kaydındaki invisible 2 = tek başına mağarada (eski sürümler bunu "görünmez" okur, hedef almaz)
+function oyuncuMagarada(p) { return !!p && Number(p.invisible) === 2; }
+
+// KRC2: oyuncunun kaydı son 7 sn içinde yazıldı mı (duran oyuncu 5 sn'de bir yazar, arka plandaki hiç yazmaz)
+function oyuncuTaze(p, ms) { return !!p && sunucuSimdi() - (Number(p.lastSeen) || 0) < (ms || 7000); }
+// KRC2 (28 Ara 2026, kullanıcı: "Host ayrıldı bekliyor"): telefonu uyuyan ya da ağı kopan kurucunun kaydı odada kalabilir; rol yalnız kayıt
+// silinince geçtiği için oda "Host bekleniyor"da kalıyordu. Kurucu 8 sn hiç yazmazsa haritadaki en eski oyuncu rolü alır (o da yoksa sıradaki,
+// 2,5 sn arayla). Aynı 8 sn koşulu Firebase kuralında da var: canlı kurucunun rolü alınamaz.
+// Yavaş telefonda yanlış devir olmasın: sessizlik yalnız benim oyunum akarken sayılır, bölüm yeni açıldıysa (herkes harita kurarken) 20 sn beklenir.
+const KURUCU_YOK_MS = 8000, KURUCU_YOK_BOLUM_MS = 20000;
+let _kurucuYokDeneme = 0;
+const _kurucuSes = { son: 0, damga: 0, sure: 0, bolum: 0, bolumAn: 0 };
+function kurucuYokDenetle(simdi) {
+  const r = online.cachedRoom, players = r && r.players, K = _kurucuSes;
+  const damga = Math.max(online.sonDurum || 0, online.kurucuNabiz || 0), dt = Math.min(300, Math.max(0, simdi - K.son));
+  K.son = simdi;
+  if (K.bolum !== game.level || game._yukle || game._bykTut) { K.bolum = game.level; K.bolumAn = simdi; }
+  if (K.damga !== damga) { K.damga = damga; K.sure = 0; } else K.sure += dt;
+  if (online.mode !== "client" || online.isHost || !players || !players[online.uid] || !players[r.hostUid] || simdi < _kurucuYokDeneme) return;
+  const sessiz = Math.min(K.sure, sunucuSimdi() - (Number(players[r.hostUid].lastSeen) || 0));
+  const esik = simdi - K.bolumAn < KURUCU_YOK_BOLUM_MS ? KURUCU_YOK_BOLUM_MS : KURUCU_YOK_MS + 300;
+  if (sessiz < esik) return;
+  const sira = Object.keys(players).filter((u) => u === online.uid || (u !== r.hostUid && oyuncuTaze(players[u]))).sort((a, b) =>
+    (oyuncuMagarada(players[a]) - oyuncuMagarada(players[b])) || ((players[a].joinedAt || 0) - (players[b].joinedAt || 0)) || (a < b ? -1 : 1)).indexOf(online.uid);
+  if (sessiz < esik + sira * 2500) return;
+  _kurucuYokDeneme = simdi + 3000;
+  hostuVer(online.uid);
 }
 
 // Mevcut host odada değilse deterministik olarak yeni host seç (herkes aynı kararı verir)
@@ -4602,6 +4644,8 @@ function maybeBecomeNewHost(players) {
   const r = online.cachedRoom;
   if (!players || !r || (r.hostUid && players[r.hostUid])) return;
   const uids = Object.keys(players).sort((a, b) => {
+    const ma = oyuncuMagarada(players[a]), mb = oyuncuMagarada(players[b]);
+    if (ma !== mb) return ma ? 1 : -1; // MGR8: önce haritada olan
     const ja = players[a].joinedAt || 0, jb = players[b].joinedAt || 0;
     if (ja !== jb) return ja - jb;
     return a < b ? -1 : 1;
@@ -4742,7 +4786,7 @@ async function odadanCik() {
   odaNabziniDurdur();
   const uid = online.uid;
   const players = (online.cachedRoom && online.cachedRoom.players) || {};
-  const hostum = online.isHost;
+  const hostum = online.isHost && !(online._emanet && players[online._emanet]); // MGR8: rol emanetse (asıl kurucu mağarada) oda kapanmaz
   online.roomId = null;
   online.isHost = false;
   online.mode = null;
@@ -4903,6 +4947,7 @@ function startMpSync() {
   _sonNr = -1; _nrBeklet = 0; // NARA-AG
   _sonTv = -1; _tvBeklet = 0; if (typeof fxSifirla === "function") fxSifirla(); // TAV-AG, FXA1
   _sonPickupImza = "";
+  online._emanet = null; online._sayimKim = 0; // MGR8
   online.pushTimer = setInterval(mpPush, MP_PUSH_MS);
   if (online.mode === "host") startEventsListener();
   else durumDinle();
@@ -4956,6 +5001,7 @@ function durumDinlemeyiBirak() {
 async function mpPush() {
   if (!online.roomId || !game.player || !game.running || !online.mode) return;
   if (document.hidden) return; // arka plandayken yazılmaz; diğerleri "Host bekleniyor" görür
+  kurucuYokDenetle(performance.now()); // KRC2
   if (typeof htpTik === "function" && htpTik()) return; // HTP2: maç sürerken oyun donuk, saniyede bir yazılır
   // Yazım bir öncekinin onayını beklemez: bekleseydi gidiş-dönüşü 100 ms'yi aşan ağda (mobil veri) saniyede 10 yerine
   // 3-5 görüntü giderdi ve karşıdaki herkes kesik kesik hareket ederdi. Bağlantı takılırsa en çok MP_YOLDA_TAVAN yazım birikir.
@@ -4977,6 +5023,8 @@ function oyuncuAnlik() {
   const p = game.player;
   const simdi = performance.now();
   const say = (v) => (Number.isFinite(v) ? v : 0);
+  const dis = typeof magaraDisNokta === "function" ? magaraDisNokta() : null; // MGR8: mağaradayken ötekiler beni ağızda, görünmez bilir
+  if (dis) return { x: Math.round(dis.x), y: Math.round(dis.y), facing: 0, hp: say(p.hp), maxHp: say(p.maxHp) || 3, walk: 0, invuln: true, invisible: 2, dead: p.dead ? 1 : 0 };
   return {
     x: Math.round(say(p.x)),
     y: Math.round(say(p.y)),
@@ -5031,7 +5079,7 @@ let _sonEk = {}, _ekBeklet = 0, _ekYolda = false;
 async function ekleriGonder() {
   const simdi = performance.now();
   if (_ekYolda || simdi < _ekBeklet || !online.roomId) return;
-  const p = game.player, pet = game.pet, tm = timsahDizisi();
+  const p = game.player, pet = typeof magaraBireyselIc === "function" && magaraBireyselIc() ? null : game.pet, tm = timsahDizisi(); // MGR8: mağaradaki pet haritada görünmez
   const anlik = { pet: pet && !pet.baygin ? pet.tur : "", px: pet ? Math.round(pet.x) : 0, py: pet ? Math.round(pet.y) : 0, gz: p.gizli && !p.dead ? 1 : 0 };
   const degisen = {};
   for (const k of Object.keys(anlik)) if (_sonEk[k] !== anlik[k]) degisen[k] = anlik[k];
@@ -5083,6 +5131,7 @@ async function silahiGonder() {
 // TOT4: kendi totemlerini Firebase oyuncu kaydına yazar; imza değişmedikçe yazmaz, reddedilirse 30 sn beklemez.
 let _sonTt = null, _ttBeklet = 0, _ttYolda = false;
 async function totemleriGonder() {
+  if (typeof magaraBireyselIc === "function" && magaraBireyselIc()) return; // MGR8: totem yerleri mağara koordinatında olurdu
   const simdi = performance.now();
   if (_ttYolda || simdi < _ttBeklet || !online.roomId || !online.uid || !game.player) return;
   const k = totemKodla();
@@ -5140,6 +5189,7 @@ async function naraGonder() {
 // Host: hayaletler, düşman mermileri ve bölüm bilgisi her seferinde; paralar yalnız değişince
 async function durumuGonder() {
   if (!online.roomId) return;
+  if (typeof magaraBireyselIc === "function" && magaraBireyselIc()) return; // MGR8: mağaradaki kurucu kendi mağarasını odaya yazmaz
   const simdi = performance.now();
   const sayi = (v) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : 0);
   const g = [];
@@ -5584,6 +5634,19 @@ function uzakDurus(rp, ox, oy, dt) {
   }
 }
 
+// MGR8: istemci de bölgede doğan hayaletleri sayar (kimlikler artar); kurucu olunca bölge baştan doğurulmasın
+function bolgeSayimi(st) {
+  if (game._yukle || st.lvl !== game.level || !game.bolgeDogan || !game.bolgeKota) return;
+  const once = online._sayimKim || 0, z = Number(st.bz) || 0;
+  let en = once;
+  for (const s of diziyeCevir(st.g)) {
+    if (!(s.i > once)) continue;
+    if (s.i > en) en = s.i;
+    if (!s.isBoss && (s.size || 40) > 30 && z >= 1 && (game.bolgeDogan[z] || 0) < (game.bolgeKota[z] || 0)) game.bolgeDogan[z] = (game.bolgeDogan[z] || 0) + 1;
+  }
+  online._sayimKim = en;
+}
+
 function durumGeldi(st) {
   if (online.mode !== "client" || !game.running) return;
   const simdi = performance.now();
@@ -5607,6 +5670,9 @@ function durumGeldi(st) {
     if (String(d[1]) === online.uid) collectPickup(b); // benim toplamam onaylandı
   }
   if (game.baslangicBolum == null && typeof st.lvl === "number") game.baslangicBolum = st.lvl; // ilk durum: katıldığı bölüm
+  if (typeof magaraDurumTut === "function" && magaraDurumTut(st)) return; // MGR8: ben mağaradayım, harita çıkışta güncellenir
+  bolgeSayimi(st); // MGR8
+  online._sonMg = st.mg || null; // MGR8
   if (st.mg && typeof magaraAgGeldi === "function") magaraAgGeldi(st.mg); // MGR6: mağara dünyası g/p'den önce değişir
   const turdaUygulandi = game.dunyaTuru && turDurumGeldi(st); // damga, tur sonu ve müzik (dunya-turu.js)
   if (!turdaUygulandi && typeof st.lvl === "number" && st.lvl !== game.level) {
@@ -5732,6 +5798,7 @@ function hostOl() {
   online.mode = "host";
   durumDinlemeyiBirak();
   const lv = game.level, simdi = performance.now();
+  _sonKimlik = Math.max(_sonKimlik, online._sayimKim || 0); // MGR8: eski kurucunun verdiği kimlikler yeniden kullanılmaz
   for (const g of game.ghosts) {
     if (g.sunucu) continue; // SRV8
     g.id = g._idx;
@@ -5773,19 +5840,25 @@ function istemciOl() {
   stopEventsListener();
   game.gec1 = null; // host geçişi istemcide yarıda kalmasın
   if (typeof gec1BannerKapat === "function") gec1BannerKapat();
+  istemciDunya();
+  durumDinle();
+}
+function istemciDunya() {
+  online._sayimKim = _sonKimlik; // MGR8
   // Kurucuyken yerel yürüyen nesnelerin eski görüntü tamponu geçersiz: ilk durumda yeniden kurulur
   for (const g of game.ghosts) { g._idx = kimlik(g); g._gt = undefined; g._tr = undefined; }
   for (const p of game.pickups) p._idx = kimlik(p);
   for (const p of game.enemyProjectiles) { if (p.sunucu) continue; p._idx = kimlik(p); p._gt = undefined; p._tr = undefined; } // SRV10
   online.durumAkis = null;
   online.sonDurum = performance.now();
-  durumDinle();
 }
 
 // --- Tur sonu: herkes hayalet olunca host turu bitirir ---
 function herkesOlduMu() {
   if (!online.mode || !game.player || !game.player.dead) return false;
-  return Object.values(online.remotePlayers).every((rp) => rp.dead);
+  // KRC2: 20 sn'dir hiç yazmayan (telefonu uyuyan) oyuncu beklenmez, yoksa hayalet kalanlar için tur hiç bitmezdi
+  const oda = (online.cachedRoom && online.cachedRoom.players) || {};
+  return Object.entries(online.remotePlayers).every(([uid, rp]) => rp.dead || (oda[uid] && !oyuncuTaze(oda[uid], 20000)));
 }
 
 async function turuBitir() {
@@ -5901,6 +5974,7 @@ function hayaletBul(id) {
 }
 function applyHostEvent(ev) {
   if (!ev || !ev.type) return;
+  if (typeof magaraBireyselIc === "function" && magaraBireyselIc()) return; // MGR8: olay haritaya ait, burada mağaranın dünyası var
   if (ev.type === "hit") {
     const g = hayaletBul(ev.gi);
     if (g) {
@@ -6129,7 +6203,7 @@ function uzakGucGuncelle(rp, np, gc, simdi) {
   // hasar ve itme yok. Füzeyi host zaten kendi oynatır (rocketShot), orada yinelenmez.
   const bom = (gc & 4) === 4, rok = (gc & 8) === 8;
   if ((bom && !rp.gcBomba) || (rok && !rp.gcRoket)) {
-    const yer = Number.isFinite(rp.x) ? rp : (Number.isFinite(np.x) && Number.isFinite(np.y) ? np : null);
+    const yer = typeof magaraIcinde === "function" && magaraIcinde() ? null : Number.isFinite(rp.x) ? rp : (Number.isFinite(np.x) && Number.isFinite(np.y) ? np : null); // MGR8: mağaradayken haritadaki bomba görünmez
     if (yer && bom && !rp.gcBomba) bombaAt(yer.x, yer.y, typeof np.facing === "number" ? np.facing : rp.facing, true);
     if (yer && rok && !rp.gcRoket && online.mode !== "host") roketGorselBasla(yer.x, yer.y);
   }
@@ -6162,6 +6236,7 @@ function uzakOyunculariGuncelle(players) {
     rp.maxHp = np.maxHp || 3;
     rp.dead = !!np.dead;
     rp.invisible = !!np.invisible;
+    rp.magarada = oyuncuMagarada(np); // MGR8: çizilmez, hedef olmaz
     uzakGucGuncelle(rp, np, typeof np.gc === "number" ? np.gc : 0, simdi); // GUC1: etkin güç (eski sürümde alan yok: 0)
     // 3.15.0: pet, çalıda saklanma ve timsahlar (pet.js, cali.js, timsah.js)
     rp.gizli = !!np.gz;
@@ -6211,7 +6286,7 @@ const UZAK_GUC_DESEN = {
 let _uzakAtisSesSon = 0; // SLS7: son öbür-oyuncu atış sesi zamanı
 function uzaktakiAtislar(dt, simdi) {
   for (const [uid, rp] of Object.entries(online.remotePlayers)) {
-    if (!rp || rp.dead || typeof rp.x !== "number") { if (rp) rp.aimRaise = 0; continue; }
+    if (!rp || rp.dead || rp.magarada || typeof rp.x !== "number") { if (rp) rp.aimRaise = 0; continue; }
     const c = CHARACTERS[rp.charKey] || CHARACTERS.kinkin;
     let hedef = null, en = rp.atisMz > 0 ? rp.atisMz + 20 : c.baseRange * 1.25; // MZA1: öbür oyuncunun gerçek erişimi (+20: konum gecikmesi payı)
     for (const g of game.ghosts) {
@@ -6274,6 +6349,7 @@ function uzaktakiAtislar(dt, simdi) {
 // İstemci: host'tan bir süredir görüntü gelmiyorsa uyarı
 let _beklemeAcik = false;
 function hostBeklemeGostergesi(simdi) {
+  if (typeof magaraYerelMi === "function" && magaraYerelMi()) return; // MGR8: magaraKare gerçek oda durumuyla çağırır
   const canli = Math.max(online.sonDurum || 0, online.kurucuNabiz || 0); // NBZ1: durum ya da kurucunun kendi kaydı
   const acik = online.mode === "client" && game.running && simdi - canli > HOST_BEKLEME_MS;
   if (acik === _beklemeAcik) return;
@@ -6287,23 +6363,24 @@ let _takimZamani = 0;
 function takimCiz(simdi) {
   const el = document.getElementById("takim");
   if (!el) return;
+  if (typeof magaraYerelMi === "function" && magaraYerelMi()) return; // MGR8
   if (!online.mode) { if (el.innerHTML) el.innerHTML = ""; return; }
   if (simdi - _takimZamani < 300) return;
   _takimZamani = simdi;
   const hostUid = online.cachedRoom && online.cachedRoom.hostUid;
   // Canlar #lives gibi ChatGPT kalp resmiyle (boş can aynı resmin sönük hâli); resim yoksa emoji yedek (KLP1)
   const kalp = typeof gorsel === "function" ? gorsel("kalp") : null;
-  const satir = (ad, hp, maxHp, olu, host) => {
+  const satir = (ad, hp, maxHp, olu, host, mag) => { // mag: MGR8, mağaradaki oyuncu
     const dolu = Math.max(0, Math.min(hp, maxHp)), bos = Math.max(0, maxHp - dolu);
     const can = olu ? "👻"
       : kalp ? `<img class="can-kalp" src="${kalp.src}" alt="" draggable="false">`.repeat(dolu)
         + `<img class="can-kalp bos" src="${kalp.src}" alt="" draggable="false">`.repeat(bos)
       : "❤️".repeat(dolu) + "🖤".repeat(bos);
     const etiket = !olu && kalp ? ` role="img" aria-label="${dolu}/${maxHp}"` : "";
-    return `<div class="takim-oyuncu${olu ? " olu" : ""}"><bdi>${host ? "👑 " : ""}${escapeHtml(String(ad || "?").slice(0, 10))}</bdi> <span${etiket}>${can}</span></div>`;
+    return `<div class="takim-oyuncu${olu ? " olu" : ""}"><bdi>${host ? "👑 " : ""}${mag ? "🕳️ " : ""}${escapeHtml(String(ad || "?").slice(0, 10))}</bdi> <span${etiket}>${can}</span></div>`;
   };
-  let html = satir(save.playerName || t("Avcı"), game.player.hp, game.player.maxHp, game.player.dead, hostUid === online.uid);
-  for (const [uid, rp] of Object.entries(online.remotePlayers)) html += satir(rp.name, rp.hp, rp.maxHp, rp.dead, uid === hostUid);
+  let html = satir(save.playerName || t("Avcı"), game.player.hp, game.player.maxHp, game.player.dead, hostUid === online.uid, typeof magaraBireyselIc === "function" && magaraBireyselIc());
+  for (const [uid, rp] of Object.entries(online.remotePlayers)) html += satir(rp.name, rp.hp, rp.maxHp, rp.dead, uid === hostUid, rp.magarada);
   el.innerHTML = html;
 }
 
@@ -9064,7 +9141,8 @@ window.__kareTempo = function () {
 
 function gameLoop(now, no) {
   if (!game.running || no !== _donguNo) return;
-  if (game._htpMac && online.mode && window.AgSunucu && AgSunucu.yuru) AgSunucu.yuru(game.player, 0, 0, -1, 0, now); // HTP2: maçta sunucuya "duruyor, görünmez, hasarsız" gider (yoksa sunucu öldürür)
+  if (game._htpMac && typeof magaraBireyselIc === "function" && magaraBireyselIc()) magaraSunucuKare(now); // MGR8
+  else if (game._htpMac && online.mode && window.AgSunucu && AgSunucu.yuru) AgSunucu.yuru(game.player, 0, 0, -1, 0, now); // HTP2: maçta sunucuya "duruyor, görünmez, hasarsız" gider (yoksa sunucu öldürür)
   if (game._yukle || game._bykTut || game._htpMac) { game.lastFrame = now; requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // BAS2 (BYK1: geçiş perdesi açıkken de): bölüm adım adım kuruluyor; dünya yarım, kare ilerlemez
   if (!kareTempoKarar(now)) { cozKarar(now, -1); requestAnimationFrame((zaman) => gameLoop(zaman, no)); return; } // atlanan rAF: yalnız sonrakini kur
   const kareBas = performance.now();
@@ -9469,6 +9547,7 @@ function hedefTut(yeni, erisim) {
 }
 
 function update(dt, now) {
+  if (typeof magaraKare === "function" && magaraKare(dt, now)) return; // MGR8: çevrimiçinde tek başına mağara (yerel dünya)
   // MGR1: mağara (magara.js; MGR6'dan beri çevrimiçide de: kurucu karar verir, istemci mg durumunu izler). İçerideyken dış dünyanın bölüm akışı ve harita modülleri bekler.
   const _mg = typeof magaraGuncelle === "function" ? (magaraGuncelle(dt), magaraIcinde()) : false; // MGR6: çevrimiçide de
   game._sonDt = dt; // NML1: atış anında çizilecek geri tepme (1 − dt·6) için
@@ -12059,6 +12138,7 @@ function damagePlayer(kaynak) { // AZR1: kaynak "mermi" = atış hasarı (giyili
   audio.damage();
   navigator.vibrate?.(120);
   if (game.player.hp <= 0) {
+    if (typeof magaraOldu === "function" && magaraOldu()) return; // MGR8: önce mağaradan çıkar, sonra haritada hayalet olur
     if (online.mode) {
       becomeSpectator();
     } else if (!turDevamTeklifi()) { // Dünya Turu: "Reklam izle, devam et" (dunya-turu.js)
@@ -12068,6 +12148,7 @@ function damagePlayer(kaynak) { // AZR1: kaynak "mermi" = atış hasarı (giyili
 }
 
 function becomeSpectator() {
+  if (typeof magaraOldu === "function" && magaraOldu()) return; // MGR8
   game.player.dead = true;
   game.player.hp = 0;
   game.player.invuln = 999999; // hasar almasın
@@ -12083,6 +12164,7 @@ function collidesWalls(x, y, r) {
 
 // ====== ÇİZİM ======
 function render() {
+  if (typeof magaraBireyselIc === "function" && magaraBireyselIc()) return magaraYerel(render); // MGR8
   const ctx = game.ctx;
   ctx.clearRect(0, 0, game.W, game.H);
 
@@ -12219,7 +12301,7 @@ function render() {
     const hostUid = online.cachedRoom && online.cachedRoom.hostUid;
     Object.keys(rps).forEach((uid, sira) => {
       const rp = rps[uid];
-      if (!rp || !Number.isFinite(rp.x) || !Number.isFinite(rp.y)) return;
+      if (!rp || rp.magarada || !Number.isFinite(rp.x) || !Number.isFinite(rp.y)) return; // MGR8
       const yuk = typeof kopruYukselti === "function" ? kopruYukselti(rp.x, rp.y) : 0; // KPR1: köprü kemeri (çizim)
       const siluet = !rp.dead && typeof caliSiluetMi === "function" && caliSiluetMi(rp); // CIM1: çimde silüet
       if (siluet) {

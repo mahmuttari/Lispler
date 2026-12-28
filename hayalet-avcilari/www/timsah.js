@@ -238,7 +238,7 @@ function timsahGezIlerlet(tm, dt, p) {
 // gölleri de seçer: süsler ortaktır
 function timsahSusle() {
   const cam = game.camera || { x: 0, y: 0 }, W = game.W || 0, H = game.H || 0;
-  const uzaklar = online.mode === "host" ? Object.values(online.remotePlayers).filter((rp) => rp && Number.isFinite(rp.x)) : [];
+  const uzaklar = online.mode === "host" ? Object.values(online.remotePlayers).filter((rp) => rp && !rp.magarada && Number.isFinite(rp.x)) : [];
   const gorunen = (game.waters || []).filter((o) => (o.x < cam.x + W && o.x + o.w > cam.x && o.y < cam.y + H && o.y + o.h > cam.y) ||
     uzaklar.some((rp) => Math.abs(rp.x - (o.x + o.w / 2)) < 500 && Math.abs(rp.y - (o.y + o.h / 2)) < 700));
   if (!gorunen.length) return null;

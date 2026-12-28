@@ -133,7 +133,9 @@ await sina('uyku', 'kurucunun telefonu uyur: 8-10 sn sonra arkadaşı kurucu olu
   const S = await kur(3, tut); await uyu(2000); await uyu(19000); const A = await ozet(S[0]); const t0 = Date.now(); await uyut(S[0]);
   await uyu(5000); assert.equal((await ozet(S[1])).mod, 'client', 'canlı sayılacak sürede rol alındı'); assert.ok(await beklemede(S[1])); await ekran(S[1], 'uyku-bekleniyor');
   await bekle(S[1], () => online.mode === 'host', null, 15000); const sn = Math.round((Date.now() - t0) / 100) / 10; await uyu(2000);
-  assert.ok(!(await beklemede(S[1])) && !(await beklemede(S[2])), 'yazı kalkmadı'); const B = await hepsi(S); assert.equal(B[2].mod, 'client'); assert.ok(B[1].dogan >= A.dogan && B[1].g > 0); await esit([S[1], S[2]]);
+  assert.ok(!(await beklemede(S[1])) && !(await beklemede(S[2])), 'yazı kalkmadı'); const B = await hepsi(S); assert.equal(B[2].mod, 'client'); if (B[1].bz === A.bz) assert.ok(B[1].dogan >= A.dogan, 'bölge baştan başladı');
+  // bölge bu arada temizlenmiş olabilir: yeni kurucu etkin bölgeye gidince orada hayalet doğmalı
+  await bekle(S[1], () => { if (game.ghosts.length > 0) return true; const z = game._yolculukDuzen.zones[game.bolge - 1]; if (hangiBolge(game.player.x, game.player.y) !== game.bolge) { const y = freeSpot((z.x0 + z.x1) / 2, game.worldH / 2, game.player.r, collidesWalls); __git(y.x, y.y); } return false; }); await esit([S[1], S[2]]);
   await uyut(S[0], false); await bekle(S[0], () => online.mode === 'client'); await uyu(1500); await esit(S); return sn + ' sn';
 });
 await sina('sirayla', 'sıradaki de uyuyorsa rol uyanık olana geçer; canlı kurucudan rol alınamaz', async (tut) => {

@@ -93,10 +93,10 @@ try {
     }
     return sonuc;
   });
-  sina('1) balon en çok 150 px/sn ile süzülür (BAL2 hızı korunur), uçuş 7-16 sn (BAL3: giriş + bomba aralıkları + çıkış)', () => {
+  sina('1) balon en çok 320 px/sn ile uçar (BAL5), uçuş 7-16 sn (BAL3: giriş + bomba aralıkları + çıkış)', () => {
     for (const k of Object.keys(hiz)) {
       const h = hiz[k], G = k + JSON.stringify(h);
-      assert.ok(h.enHiz <= 150 * 1.5 + 1, 'hız ' + G); // kıstırma payı: oyuncu/pencere sınırı hız ekleyebilir
+      assert.ok(h.enHiz <= 320 * 1.5 + 1, 'hız ' + G); // kıstırma payı: oyuncu/pencere sınırı hız ekleyebilir
       assert.ok(h.ucus >= 7 && h.ucus <= 16, 'süre ' + G); assert.equal(h.bitti, true, G);
     }
   });
@@ -130,8 +130,8 @@ try {
 
   // ---------------- 3) hasar dengesi ----------------
   const denge = await p.evaluate(() => ({ hasar: BALON.hasar, n: BALON.bomba, enaz: BALON.bombaEnaz, oran: BALON.bossOran, toplamEn: BALON.hasar * BALON.bomba, eskiToplam: 40 * 6 }));
-  sina('3) bomba başı hasar 28 (< 40) ama toplam eskisinden güçlü; boss tavanı %14', () => {
-    assert.equal(denge.hasar, 28); assert.ok(denge.hasar < 40); assert.ok(denge.toplamEn > denge.eskiToplam * 1.5); assert.equal(denge.oran, 0.14); assert.equal(denge.n, 14); assert.equal(denge.enaz, 12);
+  sina('3) BAL5: bomba başı hasar 45, boss tavanı %30', () => {
+    assert.equal(denge.hasar, 45); assert.ok(denge.toplamEn > denge.eskiToplam * 1.5); assert.equal(denge.oran, 0.3); assert.equal(denge.n, 14); assert.equal(denge.enaz, 12);
   });
   const boss = await p.evaluate(() => {
     const P = __sahne({ facing: 0 });
@@ -142,7 +142,7 @@ try {
     balonKullan(); __ilerle(25); window.__sabit = null;
     return { kayip: 1000 - bo.hp, tavan: 1000 * BALON.bossOran, itildi: Math.hypot(bo.x - bx, bo.y - by) };
   });
-  sina('3) boss: tüm bombalardan toplam hasar ≤ %14 ve boss itilmez', () => {
+  sina('3) boss: tüm bombalardan toplam hasar ≤ %30 ve boss itilmez', () => {
     assert.ok(boss.kayip > 0 && boss.kayip <= boss.tavan + 0.01, JSON.stringify(boss)); assert.equal(boss.itildi, 0, JSON.stringify(boss));
   });
 
@@ -212,14 +212,14 @@ try {
     const dis = gs.map((g, i) => (g.x - bas[i].x) * (bas[i].x - cx) + (g.y - bas[i].y) * (bas[i].y - cy) >= 0);
     return { yol, dis, icinde, hp: gs.map((g) => g.hp), ort, bossYol: Math.hypot(bs.x - bossBas.x, bs.y - bossBas.y), bossHp: bs.hp, kayit: !!gs[0].itme };
   });
-  sina('6) ölmeyen hayaletler merkezden dışa ≥ 85 px itilir (hasar 28 alır, ölmez), duvara girmez', () => {
+  sina('6) ölmeyen hayaletler merkezden dışa ≥ 85 px itilir (hasar 45 alır, ölmez), duvara girmez', () => {
     for (let i = 0; i < 3; i++) assert.ok(sac.yol[i] >= 85 && sac.dis[i], `${i}: ${JSON.stringify(sac)}`);
     assert.ok(sac.yol[3] < 35, 'duvar dibinde ilerleyemez ' + JSON.stringify(sac)); assert.equal(sac.icinde, 0, JSON.stringify(sac));
-    assert.deepEqual(sac.hp, [72, 72, 72, 72]);
+    assert.deepEqual(sac.hp, [55, 55, 55, 55]);
   });
   sina('6) saçılırken döner (≥ 3 rad) ve yerden seker (zip > 0); boss itilmez', () => {
     assert.ok(Math.abs(sac.ort.don) >= 3 && sac.ort.zip > 0, JSON.stringify(sac.ort));
-    assert.equal(sac.bossYol, 0); assert.ok(sac.bossHp < 1000 && sac.bossHp >= 1000 - 10.01);
+    assert.equal(sac.bossYol, 0); assert.ok(sac.bossHp < 1000 && sac.bossHp >= 1000 - 300 / 14 - 0.01);
   });
 
   // ---------------- 7) ölen hayalet fırlar, sonra pop ----------------

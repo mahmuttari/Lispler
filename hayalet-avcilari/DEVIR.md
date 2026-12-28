@@ -1,5 +1,11 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 28 Aralık 2026 (yerel, MARFEN): BAL5 bombardıman balonu güçlendi (YAYINLANMADI, yayın onayı yok)
+- Kullanıcı: "Bombardıman balonu çok zayıf verdiğimiz paranın hakkını vermeli daha kısa sürede şarj olsun daha akıllı etkili olsun doğrudan düşmana hucum etsin".
+- Asıl kusur: bomba yalnız balonun altına düşüyordu, gövde pencereye sığmak zorunda olduğundan yatay telefonda üst yarıya ulaşılamıyordu; 12-14 bombanın 1-5'i atılıyordu. Artık bomba hedefe atılır ve onu izler (`balonBombaGudum`), hedef ölürse yakındakine döner, 12-14'ün hepsi atılır.
+- Şarj 300 → 90 sn (eski kayıttaki uzun şarj 90'a kırpılır), hasar 28 → 45, boss toplamı %14 → %30, hız 150 → 320, menzil 200 → 450 (yalnız görüş alanı), aralık 0,5 → 0,4 sn. Fiyat 400000 aynı. bombaR 170 değişmedi (çevrimiçi olay ve kurucu bununla tanır): Firebase kuralı ve oda sunucusu güncellemesi gerekmez.
+- Dal `bombardiman-balonu` (C:\dev\hayalet-balon, taban 8c41512a). Sınama `test/bal5.test.mjs`; bal1-3 yeni sayılara uyarlandı. Gerçek telefonda sınanmadı.
+
 ## 27 Aralık 2026 (yerel, MARFEN): MHT1 küçük ülke haritası parmakla (web yayını 27 Ara; kullanıcı: "Küçük harita değişikliğini oyundar.net'e yayınla"; Play yok)
 - `www/ulke-haritasi.js` (#uh-harita): tek parmak taşır, iki parmak büyütür/küçültür (farede tekerlek), kısa dokunuş eskisi gibi büyük haritayı açar. İkinci parmak kutunun 90 px yanına, oyun alanına da basabilir. Yer ve boy `hayaletAvcilariMiniHarita` kaydında (ekran kesri).
 - Sınama `test/mht1.test.mjs` (13). Gerçek telefonda sınanmadı.

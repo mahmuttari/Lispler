@@ -1431,7 +1431,7 @@ function loadSave() {
     merged.tava = !!data.tava; // TAV1
     merged.karakterSes = data.karakterSes !== false; // NARA2
     merged.karakterYazi = data.karakterYazi !== false; // NARA2
-    merged.balonSarj = merged.balon && Number.isFinite(data.balonSarj) ? Math.max(0, Math.min(300, data.balonSarj)) : 0; // BAL1
+    merged.balonSarj = merged.balon && Number.isFinite(data.balonSarj) ? Math.max(0, Math.min(90, data.balonSarj)) : 0; // BAL1
     merged.totemGorulen = {}; // TOT1: yalnız bilinen karakter, 0-3 tam sayı
     if (data.totemGorulen && typeof data.totemGorulen === "object") {
       Object.keys(data.totemGorulen).forEach((ck) => { if (merged.upgradesByChar[ck]) merged.totemGorulen[ck] = Math.max(0, Math.min(3, Number(data.totemGorulen[ck]) | 0)); });
@@ -7462,7 +7462,7 @@ function _refreshShopIc() {
       { key: "bot1", ad: t("🤖 Yardımcı Bot"), desc: t("6. bölümden sonra da yanında savaşır. (İlk 5 bölümde herkese gelir.)"), cost: DENGE.bot1Fiyat },
       { key: "extraBot", ad: t("🤖 İkinci Bot"), desc: t("Yanında ikinci bir yardımcı bot savaşır."), cost: 250000 },
       { key: "extraHeart", ad: t("❤️ Fazladan Kalp"), desc: t("Bütün karakterlerde azami kalp 3 yerine 4 olur."), cost: 80000 },
-      { key: "balon", ad: t("🎈 Bombardıman Balonu"), desc: t("Çevrende hayalet toplanınca yanında belirir ve üstlerine bomba yağdırır. Her kullanımdan sonra 5 dakikada şarj olur."), cost: DENGE.balonFiyat },
+      { key: "balon", ad: t("🎈 Bombardıman Balonu"), desc: t("Hayaletler toplanınca kalkar, doğrudan üstlerine gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur."), cost: DENGE.balonFiyat },
     ];
     ozellikler.forEach((oz) => {
       const item = document.createElement("div");

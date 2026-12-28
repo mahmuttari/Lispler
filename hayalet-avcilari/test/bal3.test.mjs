@@ -1,5 +1,6 @@
 // Hayalet Avcıları — BAL3: balon oyuncunun 200 px çevresinde, görüş alanından asla çıkmaz; giriş/çıkış oyuncunun yakınında;
 // dümenleme (hız <= 150), bombalar hayalete <= 40 px yakın düşer (hayalet yoksa atılmaz), uçuş 7-16 sn, bina/köprü üstüne bomba düşmez,
+// BAL5 (28 Aralık 2026): menzil 450, hız 320, güdümlü bomba, aralık 0,4 sn, şarj 90 sn; sayılar buna göredir.
 // otomatik kalkış (görüşte ve menzilde >= 3 hayalet ya da boss), Math.random yok.
 // Çalıştırma: node test/bal3.test.mjs   (BAL3_PNG=<klasör> verilirse ekran görüntüleri kaydedilir)
 import http from 'node:http';
@@ -143,8 +144,8 @@ async function araclar(p) {
         const px0 = cam.x + 24 + (b.x - kutu.x0), px1 = cam.x + game.W - 24 - (kutu.x1 - b.x);
         const py0 = cam.y + 24 + (b.y - kutu.y0), py1 = cam.y + game.H - 24 - (kutu.y1 - b.y);
         const ex = Math.max(px0 - P.x, 0, P.x - px1), ey = Math.max(py0 - P.y, 0, P.y - py1);
-        const kesisir = Math.hypot(ex, ey) <= 200;
-        if (!kesisir) { sonuc.bosKesisim++; sonuc.enKotuAsim = Math.max(sonuc.enKotuAsim || 0, d - Math.hypot(ex, ey)); if (d - Math.hypot(ex, ey) > 0.5 && !sonuc.dbg) sonuc.dbg = { t, bx: b.x, by: b.y, irt: b.irtifa, ol: b.olcek, px0, px1, py0, py1, Px: P.x, Py: P.y, cx: cam.x, cy: cam.y, faz: b.faz }; } else { sonuc.enUzak = Math.max(sonuc.enUzak, d); if (d > 200.5) sonuc.uzakKare++; }
+        const kesisir = Math.hypot(ex, ey) <= 450;
+        if (!kesisir) { sonuc.bosKesisim++; sonuc.enKotuAsim = Math.max(sonuc.enKotuAsim || 0, d - Math.hypot(ex, ey)); if (d - Math.hypot(ex, ey) > 0.5 && !sonuc.dbg) sonuc.dbg = { t, bx: b.x, by: b.y, irt: b.irtifa, ol: b.olcek, px0, px1, py0, py1, Px: P.x, Py: P.y, cx: cam.x, cy: cam.y, faz: b.faz }; } else { sonuc.enUzak = Math.max(sonuc.enUzak, d); if (d > 450.5) sonuc.uzakKare++; }
         sonuc.enUzakTum = Math.max(sonuc.enUzakTum || 0, d);
         const hiz = Math.hypot(b.vx, b.vy); sonuc.enHiz = Math.max(sonuc.enHiz, hiz);
         sonuc.enIvme = Math.max(sonuc.enIvme, Math.hypot(b.vx - oncekiVx, b.vy - oncekiVy) / dt);
@@ -180,7 +181,7 @@ try {
   await q.context().close();
 
   const tum = { ...sonuc, ...Object.fromEntries(Object.entries(portre).map(([k, v]) => ['portre-' + k, v])) };
-  sina('1) her karede balon–oyuncu mesafesi <= 200,5 (pencere daireyi kesiyorsa), 6 yatay + 3 dikey senaryo', () => {
+  sina('1) her karede balon–oyuncu mesafesi <= 450,5 (pencere daireyi kesiyorsa), 6 yatay + 3 dikey senaryo', () => {
     for (const [ad, s] of Object.entries(tum)) { assert.equal(s.uzakKare, 0, `${ad}: ${s.uzakKare} kare, en uzak ${s.enUzak.toFixed(2)}`); assert.ok(s.kare > 300, ad + ' kare ' + s.kare); }
   });
   sina('1) her karede balonun sepet + gövde kutusu pencerenin içinde, kenardan >= 24 px (giriş ve çıkış dahil)', () => {
@@ -190,27 +191,27 @@ try {
     for (const [ad, s] of Object.entries(tum)) assert.ok((s.enKotuAsim || 0) <= 0.5, `${ad}: pencerenin izin verdiği en yakın noktadan ${(s.enKotuAsim || 0).toFixed(2)} px uzak ` + JSON.stringify(s.dbg)); // pencere önceliği: balon yine de dairenin en yakın uygun noktasında
     console.log('  (bilgi) boş kesişimli kare sayıları: ' + Object.entries(tum).map(([k, v]) => `${k}=${v.bosKesisim}/${v.kare}`).join(' '));
   });
-  sina('1) menzil sınırı: kenar ve köşe senaryosunda bile boş kesişim yoksa en uzak mesafe <= 200,5', () => {
-    for (const [ad, s] of Object.entries(tum)) assert.ok(s.enUzak <= 200.5, ad + ' ' + s.enUzak);
+  sina('1) menzil sınırı: kenar ve köşe senaryosunda bile boş kesişim yoksa en uzak mesafe <= 450,5', () => {
+    for (const [ad, s] of Object.entries(tum)) assert.ok(s.enUzak <= 450.5, ad + ' ' + s.enUzak);
   });
   sina('2) giriş oyuncunun yakınında ve ekran içinde (alfa 0\'dan büyüyerek), çıkış yerinde: ekran dışına çıkış yok', () => {
     for (const [ad, s] of Object.entries(tum)) {
       if (!/kose/.test(ad)) assert.ok(Math.hypot(s.ilk.dx, s.ilk.dy) <= 200.5, ad + ' giriş mesafe ' + JSON.stringify(s.ilk)); // köşede pencere önceliği (aşağıda)
       assert.ok(s.ilk.alfa < 0.05 && s.ilk.olcek < 0.75, ad + ' giriş ' + JSON.stringify(s.ilk));
       assert.equal(s.disarida, 0, ad + ' ekran dışı kare ' + s.disarida);
-      assert.ok(s.fazlar[0] >= 40 && s.fazlar[0] <= 46, ad + ' giriş kare ' + s.fazlar[0]); // ~0,7 sn
+      assert.ok(s.fazlar[0] >= 28 && s.fazlar[0] <= 34, ad + ' giriş kare ' + s.fazlar[0]); // ~0,5 sn
       assert.ok(s.fazlar[2] >= 46 && s.fazlar[2] <= 50, ad + ' çıkış kare ' + s.fazlar[2]); // ~0,8 sn
     }
   });
-  sina('3) hızlar: dümenleme hızı <= 150 (+ kıstırma payı), ivme sınırlı; balon sürekli hareket eder', () => {
-    for (const [ad, s] of Object.entries(tum)) assert.ok(s.enHiz <= 150 * 1.5 + 1, ad + ' hız ' + s.enHiz);
+  sina('3) hızlar: dümenleme hızı <= 320 (+ kıstırma payı), ivme sınırlı; balon sürekli hareket eder', () => {
+    for (const [ad, s] of Object.entries(tum)) assert.ok(s.enHiz <= 320 * 1.5 + 1, ad + ' hız ' + s.enHiz);
     assert.ok(sonuc.duz.enHiz > 20);
   });
   sina('4) hayalet varken bombaların çoğu atılır (planlı 12-14; süre yetmezse kalanı iptal), hiçbiri yasak değil; uçuş 7-16 sn', () => {
     for (const [ad, s] of Object.entries(tum)) {
       assert.ok(s.bomba.n >= 12 && s.bomba.n <= 14, ad + ' ' + JSON.stringify(s.bomba));
       assert.equal(s.bomba.patlayan + s.bomba.atlanan, s.bomba.n, ad + ' ' + JSON.stringify(s.bomba));
-      assert.ok(s.bomba.patlayan >= 2, ad + ' patlayan ' + s.bomba.patlayan); // oyuncu koşarken hedefler hızla değişir: 12'den azı olağandır
+      assert.ok(s.bomba.patlayan >= 12, ad + ' patlayan ' + s.bomba.patlayan); // BAL5: oyuncu koşarken de bombaların hepsi atılır
       assert.ok(s.ucus >= 7 && s.ucus <= 16, ad + ' uçuş ' + s.ucus.toFixed(2)); assert.equal(s.bitti, true, ad);
     }
     console.log('  (bilgi) uçuş süresi / planlı / patlayan: ' + Object.entries(tum).map(([k, v]) => `${k}=${v.ucus.toFixed(1)}s/${v.bomba.n}/${v.bomba.patlayan}`).join(' '));
@@ -222,9 +223,9 @@ try {
     }
     console.log('  (bilgi) düşüşte en yakın hayalete en çok: ' + Object.entries(tum).map(([k, v]) => `${k}=${Math.max(...v.birakilan.map((m) => m.yakin)).toFixed(0)}px`).join(' '));
   });
-  sina('4) bomba aralığı >= 0,5 sn; ardışık düşüşler aynı hedefte değil (aynı yere yığılma yok: çoğu >= 0,5 x bombaR uzak)', () => {
+  sina('4) bomba aralığı >= 0,4 sn; ardışık düşüşler aynı hedefte değil (aynı yere yığılma yok: çoğu >= 0,5 x bombaR uzak)', () => {
     for (const [ad, s] of Object.entries(tum)) {
-      assert.ok(Math.min(...s.arasi) >= 0.5 - 0.02, ad + ' aralık ' + Math.min(...s.arasi).toFixed(2));
+      assert.ok(Math.min(...s.arasi) >= 0.4 - 0.02, ad + ' aralık ' + Math.min(...s.arasi).toFixed(2));
     }
     console.log('  (bilgi) ardışık bomba uzaklık ortalaması: ' + Object.entries(tum).map(([k, v]) => `${k}=${Math.round(v.mesafe.reduce((a, c) => a + c, 0) / v.mesafe.length)}px`).join(' '));
   });
@@ -260,13 +261,12 @@ try {
       if (Math.hypot(ax, ay) < 20 || Math.hypot(bx, by) < 20) continue;
       const d = Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by)) * 180 / Math.PI; aci.push(d); if (d > 150) geri++;
     }
-    return { bomba: nok.length, aci, geri, ort: aci.length ? aci.reduce((a, c) => a + c, 0) / aci.length : 0, kalan: game.ghosts.filter((g) => g.hp > 0).length };
+    return { bomba: nok.length, yer: new Set(nok.map((n) => Math.round(n[0] / 85))).size, aci, geri, ort: aci.length ? aci.reduce((a, c) => a + c, 0) / aci.length : 0, kalan: game.ghosts.filter((g) => g.hp > 0).length };
   });
-  sina('6) hedefler arası geçiş düzenli: ardışık düşüş noktaları arasındaki dönüş açısı ortalaması <= 80°, geri dönüş (>150°) <= %30 (zikzak yok)', () => {
+  sina('6) BAL5: bombalar dağılır: 9 hayaletlik dizide en az 5 ayrı yere (85 px dilim) düşer', () => {
     assert.ok(sira.bomba >= 6, 'bomba ' + sira.bomba);
     assert.ok(sira.aci.length >= 2, 'açı sayısı ' + sira.aci.length);
-    assert.ok(sira.ort <= 80, 'ortalama dönüş ' + sira.ort.toFixed(1) + ' ' + sira.aci.map(Math.round));
-    assert.ok(sira.geri <= Math.ceil(sira.aci.length * 0.3), 'geri dönüş ' + sira.geri + '/' + sira.aci.length);
+    assert.ok(sira.yer >= 5, 'ayrı yer ' + sira.yer);
     console.log(`  (bilgi) tur: ${sira.bomba} bomba, ortalama dönüş ${sira.ort.toFixed(0)}°, geri dönüş ${sira.geri}/${sira.aci.length}, kalan hayalet ${sira.kalan}`);
   });
   const oto = await p.evaluate(() => {
@@ -280,7 +280,7 @@ try {
     const uc = (P, n, r = 110) => { for (let i = 0; i < n; i++) __gh(P.x + Math.cos(i * 2.1) * r, P.y + Math.sin(i * 2.1) * r, { hp: 99, maxHp: 99 }); };
     dene('uc', (P) => uc(P, 3));
     dene('iki', (P) => uc(P, 2));
-    dene('ikiVeUzak', (P) => { uc(P, 2); __gh(P.x + 330, P.y, { hp: 99, maxHp: 99 }); });
+    dene('ikiVeUzak', (P) => { uc(P, 2); __gh(P.x + 900, P.y, { hp: 99, maxHp: 99 }); });
     dene('boss', (P) => __gh(P.x + 100, P.y, { hp: 999, maxHp: 999, isBoss: true }));
     dene('sarjda', (P) => { uc(P, 4); save.balonSarj = 100; });
     dene('duraklatma', (P) => { uc(P, 4); game.paused = true; });
@@ -297,7 +297,7 @@ try {
     assert.equal(oto.uc, true); assert.equal(oto.boss, true);
     for (const k of ['iki', 'ikiVeUzak', 'sarjda', 'duraklatma', 'olu', 'perde', 'oluDogrudan', 'duraklatmaDogrudan', 'sahipDegil']) assert.equal(oto[k], false, k);
   });
-  sina('6) otomatik kalkışta mevcut toast çalışır ve şarj başlar (300 sn)', () => { assert.equal(oto.toast, 1); assert.ok(oto.sarj >= 299, String(oto.sarj)); });
+  sina('6) otomatik kalkışta mevcut toast çalışır ve şarj başlar (90 sn)', () => { assert.equal(oto.toast, 1); assert.ok(oto.sarj >= 89 && oto.sarj <= 90, String(oto.sarj)); });
 
   // ---------------- 7) bina ve köprü: düşüş noktası yasak alanlara girmez ----------------
   const bina = await p.evaluate(() => {

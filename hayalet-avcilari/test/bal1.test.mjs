@@ -1,4 +1,4 @@
-// Hayalet Avcıları — BAL1: Bombardıman Balonu (balon.js): mağaza, HUD düğmesi, 300 sn şarj, arkadan giriş, bomba kümeleri,
+// Hayalet Avcıları — BAL1: Bombardıman Balonu (balon.js): mağaza, HUD düğmesi, 90 sn şarj (BAL5), arkadan giriş, bomba kümeleri,
 // boss tavanı, determinizm, az hareket, kare başına nesne üretimi yok, çevrimiçi olay.
 // Çalıştırma: node test/bal1.test.mjs   (BAL1_PNG=<klasör> verilirse ekran görüntüleri kaydedilir)
 import http from 'node:http';
@@ -127,7 +127,7 @@ try {
   });
   sina('2) düğme silah yayı, ana düğme ve joystick ile çakışmaz (844×390)', () => assert.deepEqual(cakisma, [], JSON.stringify(cakisma)));
 
-  // ---------------- 3) kullanım ve 300 sn şarj ----------------
+  // ---------------- 3) kullanım ve 90 sn şarj (BAL5) ----------------
   const sarj = await p.evaluate(() => {
     __sahne(); refreshWeaponBar();
     const hazirOnce = balonHazirMi();
@@ -135,37 +135,37 @@ try {
     const s0 = save.balonSarj, uc = balonAktifMi();
     const k2 = balonKullan(); // şarjdayken ikinci kullanım yok
     const kayit0 = JSON.parse(localStorage.getItem(SAVE_KEY)).balonSarj;
-    __ilerle(100, null, 0.1);
+    __ilerle(30, null, 0.1);
     const s100 = save.balonSarj;
     // duraklatma: gameLoop update çağırmaz → şarj durur
     game.paused = true;
     for (let i = 0; i < 5; i++) gameLoop(performance.now() + 16 * (i + 1), _donguNo);
     const sDur = save.balonSarj;
     game.paused = false;
-    __ilerle(100, null, 0.1);
+    __ilerle(30, null, 0.1);
     const s200 = save.balonSarj;
     const btnMetin = document.querySelector('#balon-btn .balon-sure').textContent;
     const kayit1 = JSON.parse(localStorage.getItem(SAVE_KEY)).balonSarj;
     // bölümler arası: yeni oyun kurulunca şarj korunur
     __sahne({ koru: true });
     const sYeni = save.balonSarj;
-    __ilerle(100.5, null, 0.1);
+    __ilerle(30.5, null, 0.1);
     const sBitis = save.balonSarj, hazirSon = balonHazirMi();
     const k3 = (() => { const a = balonKullan(); if (a) balonDurum() && 0; return a; })();
     return { hazirOnce, k1, s0, uc, k2, kayit0, s100, sDur, s200, btnMetin, kayit1, sYeni, sBitis, hazirSon, k3, sureYazi: balonSureYazi(200) };
   });
-  sina('3) kullanınca 300 sn şarj başlar, şarjdayken yeniden kullanılmaz, kayda yazılır', () => {
-    assert.equal(sarj.hazirOnce, true); assert.equal(sarj.k1, true); assert.equal(sarj.s0, 300); assert.equal(sarj.uc, true);
-    assert.equal(sarj.k2, false); assert.equal(sarj.kayit0, 300);
+  sina('3) kullanınca 90 sn şarj başlar, şarjdayken yeniden kullanılmaz, kayda yazılır', () => {
+    assert.equal(sarj.hazirOnce, true); assert.equal(sarj.k1, true); assert.equal(sarj.s0, 90); assert.equal(sarj.uc, true);
+    assert.equal(sarj.k2, false); assert.equal(sarj.kayit0, 90);
   });
-  sina('3) şarj oyun süresiyle işler (100 sn → 200), duraklatmada durur, kayıt güncellenir', () => {
-    assert.ok(Math.abs(sarj.s100 - 200) < 0.6, 's100 ' + sarj.s100);
+  sina('3) şarj oyun süresiyle işler (30 sn → 60), duraklatmada durur, kayıt güncellenir', () => {
+    assert.ok(Math.abs(sarj.s100 - 60) < 0.6, 's100 ' + sarj.s100);
     assert.equal(sarj.sDur, sarj.s100);
-    assert.ok(Math.abs(sarj.s200 - 100) < 0.6, 's200 ' + sarj.s200);
-    assert.ok(sarj.kayit1 <= 110 && sarj.kayit1 >= 90, 'kayıt ' + sarj.kayit1);
-    assert.equal(sarj.btnMetin, '1:40');
+    assert.ok(Math.abs(sarj.s200 - 30) < 0.6, 's200 ' + sarj.s200);
+    assert.ok(sarj.kayit1 <= 40 && sarj.kayit1 >= 25, 'kayıt ' + sarj.kayit1);
+    assert.match(sarj.btnMetin, /^0:3[01]$/); // kayan toplama payı
   });
-  sina('3) yeni bölüm/oyun şarjı sıfırlamaz; 300 sn dolunca hazır ve yeniden kullanılır', () => {
+  sina('3) yeni bölüm/oyun şarjı sıfırlamaz; 90 sn dolunca hazır ve yeniden kullanılır', () => {
     assert.ok(Math.abs(sarj.sYeni - sarj.s200) < 0.2, JSON.stringify([sarj.sYeni, sarj.s200]));
     assert.equal(sarj.sBitis, 0); assert.equal(sarj.hazirSon, true); assert.equal(sarj.k3, true);
   });
@@ -231,10 +231,10 @@ try {
     __kume(P2); balonKullan(); __ilerle(20);
     return { tek, karisik: bo2.hp };
   });
-  sina('6) boss tek başına: toplam hasar canının %8-14\'ü (anlamlı ama sınırlı)', () => {
-    const kayip = 1000 - boss.tek; assert.ok(kayip >= 80 && kayip <= 140.01, 'kayıp ' + kayip);
+  sina('6) boss tek başına: toplam hasar canının %20-30\'u (BAL5) (anlamlı ama sınırlı)', () => {
+    const kayip = 1000 - boss.tek; assert.ok(kayip >= 200 && kayip <= 300.01, 'kayıp ' + kayip);
   });
-  sina('6) kümelerle birlikte boss payı yine ≤ %14', () => assert.ok(1000 - boss.karisik <= 140.01 && boss.karisik < 1000, 'kayıp ' + (1000 - boss.karisik)));
+  sina('6) kümelerle birlikte boss payı yine ≤ %30', () => assert.ok(1000 - boss.karisik <= 300.01 && boss.karisik < 1000, 'kayıp ' + (1000 - boss.karisik)));
 
   // ---------------- 7) deterministik ----------------
   const kosu = () => p.evaluate(() => {
@@ -286,8 +286,8 @@ try {
     applyHostEvent(ev[0]);
     return { ev, hpIstemci, normalOldu: game.ghosts.indexOf(n) < 0 || n.hp <= 0, bossKayip: 1000 - bo.hp, tavan: 1000 * BALON.bossOran / BALON.bomba };
   });
-  sina('9) istemci mevcut areaDmg olayını yollar (r=170, dmg=40, yeni alan yok); kendi hasarını yazmaz', () => {
-    assert.equal(cev.ev.length, 1); assert.equal(cev.ev[0].type, 'areaDmg'); assert.equal(cev.ev[0].r, 170); assert.equal(cev.ev[0].dmg, 28);
+  sina('9) istemci mevcut areaDmg olayını yollar (r=170, dmg=45, yeni alan yok); kendi hasarını yazmaz', () => {
+    assert.equal(cev.ev.length, 1); assert.equal(cev.ev[0].type, 'areaDmg'); assert.equal(cev.ev[0].r, 170); assert.equal(cev.ev[0].dmg, 45);
     assert.deepEqual(Object.keys(cev.ev[0]).sort(), ['by', 'dmg', 'r', 'type', 'x', 'y']); assert.equal(cev.hpIstemci, 5);
   });
   sina('9) kurucu olayı uygular: normal hayalet ölür, boss payı bomba başına tavanlı', () => {

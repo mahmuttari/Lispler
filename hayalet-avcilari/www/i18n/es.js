@@ -1907,7 +1907,7 @@ I18N.es = {
   "⚔ ELİT": "⚔ ÉLITE",
   "ELİT YENİLDİ!": "¡ÉLITE DERROTADO!",
   "🎈 Bombardıman Balonu": "🎈 Globo bombardero",
-  "Çevrende hayalet toplanınca yanında belirir ve üstlerine bomba yağdırır. Her kullanımdan sonra 5 dakikada şarj olur.": "Aparece a tu lado cuando los fantasmas se agrupan cerca y les llueve bombas. Se recarga en 5 minutos tras cada uso.",
+  "Hayaletler toplanınca kalkar, doğrudan üstlerine gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "Despega cuando se juntan los fantasmas, vuela directo hacia ellos y lanza bombas que siguen a su objetivo. Se recarga en 90 segundos.",
   "⏳ Balon {sn} sonra hazır": "⏳ Globo listo en {sn}",
   "🎈 Bombardıman balonu geliyor!": "🎈 ¡Llega el globo bombardero!",
   "🎈 Balon hazır!": "🎈 ¡Globo listo!",

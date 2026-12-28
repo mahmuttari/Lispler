@@ -1907,7 +1907,7 @@ I18N.en = {
   "⚔ ELİT": "⚔ ELITE",
   "ELİT YENİLDİ!": "ELITE DEFEATED!",
   "🎈 Bombardıman Balonu": "🎈 Bomber Balloon",
-  "Çevrende hayalet toplanınca yanında belirir ve üstlerine bomba yağdırır. Her kullanımdan sonra 5 dakikada şarj olur.": "Appears beside you when ghosts gather around and rains bombs on them. Recharges in 5 minutes after each use.",
+  "Hayaletler toplanınca kalkar, doğrudan üstlerine gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "Takes off when ghosts gather, flies straight at them and rains bombs that follow their targets. Recharges in 90 seconds.",
   "⏳ Balon {sn} sonra hazır": "⏳ Balloon ready in {sn}",
   "🎈 Bombardıman balonu geliyor!": "🎈 Bomber balloon incoming!",
   "🎈 Balon hazır!": "🎈 Balloon ready!",

@@ -60,4 +60,4 @@ Your documents stay on your phone; the app never sends them anywhere. The intern
 
 ## Sürüm notu
 
-What's new: a new app icon and redrawn document icons. Tools and screens are now named after file formats (DOCX, XLSX, PPTX). The tool that splits a page into blocks is now called PDF Block Mode.
+What's new: in PDF Block Mode you can zoom the page in and out with two fingers or with the − and + buttons, so small blocks are easier to select, move and resize.

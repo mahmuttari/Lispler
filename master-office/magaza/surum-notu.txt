@@ -1,1 +1,1 @@
-Yenilikler: Yeni uygulama simgesi ve yenilenen belge simgeleri. Araçlar ve ekranlar artık dosya biçimleriyle adlandırılıyor (DOCX, XLSX, PPTX). Sayfayı bloklara ayıran aracın adı PDF Blok Modu oldu.
+Yenilikler: PDF Blok Modu'nda sayfayı iki parmakla ya da − ve + düğmeleriyle yakınlaştırıp uzaklaştırabilirsiniz; küçük blokları seçmek, taşımak ve boyutlandırmak kolaylaştı.

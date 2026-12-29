@@ -189,13 +189,15 @@ try {
     assert.equal(r, 0);
   });
 
-  await sina('d) bsBumResim merkez pikseli küre renginde (G 200±3)', async () => {
+  await sina('d) bumerang resmi inmemişse bsBumResim küreye düşer: merkez pikseli küre renginde (G 200±3)', async () => {
     const r = await p.evaluate(() => {
       const c = document.createElement('canvas'); c.width = 200; c.height = 200;
       const x = c.getContext('2d');
       x.fillStyle = '#000'; x.fillRect(0, 0, 200, 200);
       x.save(); x.translate(100, 100);
+      const eskiP = window.pervaneResimCiz; window.pervaneResimCiz = () => false; // BMR1: resim yokmuş gibi
       bsBumResim(x, 0, 40, '#f00');
+      window.pervaneResimCiz = eskiP;
       x.restore();
       const d = x.getImageData(100, 100, 1, 1).data;
       return { g: d[1], a: d[3] };

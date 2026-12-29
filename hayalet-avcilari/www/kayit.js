@@ -28,7 +28,10 @@
   // ---------- bulut (KYT2) ----------
   const ACIL = { "hata": 1, "uyarı": 1, "takılma": 1, "ağ": 1, "işaret": 1 }, PARCA_EN_COK = 60, PARCA_BOY = 15000;
   const kuyruk = [];
-  let parcaNo = 0, gonderiyor = false, bulutBekle = 0, bulutZamanlayici = 0, sorunVar = false; // sorunsuz oturum hiç gönderilmez
+  // TLF1: deneme telefonu. Adres bir kez ?deneme=1 ile açılınca bu cihaz sorunsuz oturumu da gönderir (?deneme=0 kapatır); öteki oyuncularda kapalıdır
+  let deneme = false;
+  try { const q = /[?&]deneme=([01])/.exec(location.search); if (q) localStorage.setItem("hayaletAvcilariDeneme", q[1]); deneme = localStorage.getItem("hayaletAvcilariDeneme") === "1"; } catch (_) {}
+  let parcaNo = 0, gonderiyor = false, bulutBekle = 0, bulutZamanlayici = 0, sorunVar = deneme; // sorunsuz oturum gönderilmez
   function bulutPlanla(ms) { if (!bulutZamanlayici) bulutZamanlayici = setTimeout(() => { bulutZamanlayici = 0; bulutGonder(); }, ms); }
   function cihazBasligi() {
     const yerel = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -96,11 +99,28 @@
     for (const s of satirlar) { if (s[1] !== onceki) { govde += "—— oturum " + s[1] + " ——\n"; onceki = s[1]; } govde += satirMetni(s) + "\n"; }
     return bas + govde;
   }
+  // TLF1: aynı odadaki cihazların kayıtlarını eşleştirmek için kısa özet. Oda kodu, oyuncu adı ve kimliği kayda yazılmaz.
+  function ozet(m) { let h = 2166136261; for (let i = 0; i < m.length; i++) h = Math.imul(h ^ m.charCodeAt(i), 16777619); return (h >>> 0).toString(36).slice(-5); }
+  function cihazEtiketi(uid) { return uid && online.roomId ? ozet(online.roomId + "|" + uid) : "?"; }
+  function odaMetni(kurucu) { return "oda #" + ozet("oda|" + online.roomId) + ", bu cihaz #" + cihazEtiketi(online.uid) + (kurucu === online.uid ? " (kurucu)" : "") + ", kurucu #" + cihazEtiketi(kurucu) + ", " + Object.keys((online.cachedRoom && online.cachedRoom.players) || {}).length + " oyuncu"; }
+  function kurucuNedeni(yeni) { // hostDegisti'den hemen önce: oda verisi henüz eski kurucuyu gösterir
+    const r = online.cachedRoom || {}, P = r.players || {}, eski = r.hostUid, p = P[eski];
+    if (online._emanet && online._emanet === yeni) return "asıl kurucu mağaradan döndü";
+    if (!p) return "eski kurucu odadan çıktı ya da bağlantısı koptu";
+    if (Number(p.invisible) === 2 || (eski === online.uid && typeof magaraBireyselIc === "function" && magaraBireyselIc())) return "eski kurucu mağaraya girdi";
+    const sus = typeof sunucuSimdi === "function" ? sunucuSimdi() - (Number(p.lastSeen) || 0) : 0;
+    return sus > 7000 ? "eski kurucu " + Math.round(sus / 1000) + " sn sessiz kaldı" : "eski kurucu devretti (uygulama arka plana geçti)";
+  }
+  function sahne() { // oyuncunun yeri: ağır çizimin haritada nerede olduğu kayıttan bulunur
+    if (!game.running || !game.player) return "";
+    const ic = typeof _mag !== "undefined" && _mag && _mag.ic;
+    return " yer " + Math.round(game.player.x) + "," + Math.round(game.player.y) + (ic ? " mağara " + ic.tur : "");
+  }
   function durum() { // takılma ve süreç satırlarına eklenen kısa bağlam
     try {
       if (typeof game === "undefined") return "";
       const om = typeof online !== "undefined" && online ? online.mode : null;
-      return " (bölüm " + game.level + (game.dunyaTuru ? " tur" : "") + (om ? " " + om : "") + (game._yukle ? " yükleniyor" : "") + (game.paused ? " duraklı" : "") + ")";
+      return " (bölüm " + game.level + (game.dunyaTuru ? " tur" : "") + (om ? " " + om : "") + (game._yukle ? " yükleniyor" : "") + (game.paused ? " duraklı" : "") + sahne() + ")";
     } catch (_) { return ""; }
   }
 
@@ -128,13 +148,15 @@
   }
   // TBL1 (8 Aralık 2026): kare hızı zamanla düşüyorsa büyüyen bir şey var mı? 30 sn'de oluşturulan tuval sayısı ve JS yığını
   // (performance.memory yalnız Chromium'da). Kişisel veri yok.
-  let tuvalSay = 0;
+  let tuvalSay = 0, tuvaller = []; // TLF1: yaşayan tuvallerin toplam boyu (telefonda ekran kartı belleği doluyor mu)
   try {
     const asilOlustur = document.createElement;
-    document.createElement = function (ad) { if (ad === "canvas" || ad === "CANVAS") tuvalSay++; return asilOlustur.apply(this, arguments); };
+    document.createElement = function (ad) { const e = asilOlustur.apply(this, arguments); if (ad === "canvas" || ad === "CANVAS") { tuvalSay++; if (typeof WeakRef === "function") tuvaller.push(new WeakRef(e)); } return e; };
   } catch (_) { /* sayaç yok: özet yalnız yığını yazar */ }
   function bellekOzeti() {
     let m = " · tuval +" + tuvalSay; tuvalSay = 0;
+    let top = 0; tuvaller = tuvaller.filter((r) => { const e = r.deref(); if (e) top += e.width * e.height * 4; return !!e; });
+    if (tuvaller.length) m += " (" + tuvaller.length + " adet " + Math.round(top / 1048576) + " MB)";
     try { const p = performance.memory; if (p && p.usedJSHeapSize) m += ", yığın " + Math.round(p.usedJSHeapSize / 1048576) + " MB"; } catch (_) { /* yok */ }
     return m;
   }
@@ -372,7 +394,11 @@
     sar("enterLobby", () => yaz("ağ", "lobiye girildi"));
     sar("startMpGame", () => yaz("ağ", "çevrimiçi oyun başlatılıyor (kurucu)"));
     sar("startMpGameClient", () => yaz("ağ", "çevrimiçi oyuna katılınıyor (istemci)"));
-    sar("hostDegisti", () => yaz("ağ", "kurucu değişti"));
+    sar("hostDegisti", (yeni) => {
+      if (!yeni || typeof online === "undefined" || !online.roomId || !online.cachedRoom) return;
+      const eski = online.cachedRoom.hostUid;
+      yaz("ağ", eski && eski !== yeni ? "kurucu değişti: " + kurucuNedeni(yeni) + "; " + odaMetni(yeni) : odaMetni(yeni));
+    });
     sar("leaveRoom", () => yaz("ağ", "odadan çıkıldı"));
     // Oyun içi bildirimler (showToast) kayda girmez: yedek kodu ve oyuncu adları içerebilir
     // kurucudan durum iletileri arasındaki uzun boşluklar (istemci)

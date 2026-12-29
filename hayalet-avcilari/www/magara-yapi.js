@@ -261,14 +261,18 @@ function magaraYapiZeminCiz(ctx, ic) {
     // akan su: ikinci kat, tam piksele oturan desen (AKC1: ölçek 1 olmazsa yavaş)
     const g = magaraGorsel("mag-su-sarnic");
     if (g && !az) {
-      const p = S.desen || (S.desen = ctx.createPattern(g, "repeat"));
+      // TLF1: resimden kurulan ölçekli desen her karede yeniden örnekleniyordu (telefonda karenin çoğu); aygıt ölçeğinde pişmiş tuval deseni
+      const m = ctx.getTransform(), px = Math.max(1, Math.round(g.naturalWidth * m.a)), py = Math.max(1, Math.round(g.naturalHeight * m.d));
+      if (!S.desen || S.desenG !== g || S.desenA !== m.a) { const c = document.createElement("canvas"); c.width = px; c.height = py; c.getContext("2d").drawImage(g, 0, 0, px, py); S.desen = ctx.createPattern(c, "repeat"); S.desenG = g; S.desenA = m.a; }
+      const p = S.desen;
       if (!S.kutular) S.kutular = magaraDuvarlarIzgara({ C, nx: Y.nx, ny: Y.ny, hucre: su }, 1);
       const ox = Math.round(simdi / 60 % g.naturalWidth), oy = Math.round(Math.sin(simdi / 2600) * 14) + 256;
-      ctx.save(); ctx.globalAlpha = 0.34; ctx.translate(ox, oy); ctx.fillStyle = p;
+      if (p.setTransform) p.setTransform(new DOMMatrix([1 / m.a, 0, 0, 1 / m.d, (Math.round(m.a * ox + m.e) - m.e) / m.a, (Math.round(m.d * oy + m.f) - m.f) / m.d]));
+      ctx.save(); ctx.globalAlpha = 0.34; ctx.fillStyle = p;
       const k = game.camera, W = game.W || 0, H = game.H || 0;
       for (const r of S.kutular) {
         const x0 = Math.max(r.x, Math.floor(k.x)), y0 = Math.max(r.y, Math.floor(k.y)), x1 = Math.min(r.x + r.w, Math.ceil(k.x + W)), y1 = Math.min(r.y + r.h, Math.ceil(k.y + H));
-        if (x1 > x0 && y1 > y0) ctx.fillRect(x0 - ox, y0 - oy, x1 - x0, y1 - y0);
+        if (x1 > x0 && y1 > y0) ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
       }
       ctx.restore();
     }

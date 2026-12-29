@@ -1353,6 +1353,7 @@ const defaultSave = {
   // Efsane özellikler: ikinci yardımcı bot ve +1 azami kalp
   extraBot: false,
   extraHeart: false,
+  kayik: false, // KYK1: Beri'nin kayığı
   balon: false,    // BAL1: Bombardıman Balonu kalıcı satın alındı mı (balon.js)
   tava: false, // TAV1
   zirhByChar: {}, // AZR1: avcı zırhları { avcı: { sahip: { kimlik: kalan }, giyili } } (avci-zirh.js)
@@ -1425,6 +1426,7 @@ function loadSave() {
     delete merged.upgrades;
     merged.extraBot = !!data.extraBot;
     merged.extraHeart = !!data.extraHeart;
+    merged.kayik = data.kayik === true; // KYK1
     merged.bot1 = !!data.bot1;
     merged.balon = !!data.balon;
     merged.yetenekSv = Math.max(0, Math.min(5, Math.floor(Number(data.yetenekSv)) || 0)); // YSG2
@@ -1625,14 +1627,14 @@ const CHARACTERS = {
   },
   beti: {
     name: "Beri",
-    desc: t("Lolipop canavarı! Suyun içinden geçer."),
+    desc: t("Lolipop canavarı! Kayığıyla suyun üstünden geçer."),
     cost: 20,
     baseSpeed: 3.0,
     baseDamage: 2,
     baseFireDelay: 550,
     baseRange: 190,
     color: { hair: "#9d4edd", skin: "#fef3c7", body: "#f43f5e", legs: "#7c3aed", weapon: "#ec4899" },
-    waterImmune: true,
+    waterImmune: true, // KYK1: suyu ancak kayığı alınmışsa geçer (kayik.js kayikVar)
   },
   fanatik: {
     name: "Fanatik",
@@ -7278,6 +7280,7 @@ function karakterDetayCiz() {
         `<span class="char-yildiz">${karakterZorlukYildiz(detay.zorluk)}</span> ` +
         `<span>${escapeHtml(karakterZorlukAd(detay.zorluk))}</span></p>` +
       `<div class="char-kostumlar"></div>` +
+      `<div class="char-kayik"></div>` + // KYK1: Beri'nin kayığı
       `<div class="char-zirh"></div>` + // AZR1b: avcının zırhları
       `<div class="char-taki"></div>` + // AZR4: avcının takıları
       `<div class="char-statlar">${statHTML}</div>` +
@@ -7360,6 +7363,7 @@ function karakterDetayCiz() {
   });
 
   if (typeof avciZirhKartKur === "function") avciZirhKartKur(panel.querySelector(".char-zirh"), key, unlocked); // AZR1b: kilitli avcıda yalnız göz atma
+  kayikKartKur(panel.querySelector(".char-kayik"), key, unlocked); // KYK1
   if (typeof avciTakiKartKur === "function") avciTakiKartKur(panel.querySelector(".char-taki"), key, unlocked); // AZR4: takı satırı
   panel.querySelector(".char-detay-kapat").addEventListener("click", karakterDetayKapat);
   panel.querySelector(".char-detay-onceki").addEventListener("click", () => karakterDetayGez(-1));
@@ -7546,6 +7550,7 @@ function _refreshShopIc() {
       { key: "extraBot", ad: t("🤖 İkinci Bot"), desc: t("Yanında ikinci bir yardımcı bot savaşır."), cost: 250000 },
       { key: "extraHeart", ad: t("❤️ Fazladan Kalp"), desc: t("Bütün karakterlerde azami kalp 3 yerine 4 olur."), cost: 80000 },
       { key: "balon", ad: t("🎈 Bombardıman Balonu"), desc: t("Hayaletler toplanınca kalkar, doğrudan üstlerine gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur."), cost: DENGE.balonFiyat },
+      { key: "kayik", ad: t("🛶 Beri'nin Kayığı"), desc: t("Beri suyun üstünden kayığıyla geçer. Bölge temizlenmeden karşı kıyıya çıkamaz."), cost: KYK.BEDEL }, // KYK1
     ];
     ozellikler.forEach((oz) => {
       const item = document.createElement("div");
@@ -7554,7 +7559,7 @@ function _refreshShopIc() {
       item.style.boxShadow = "0 0 10px rgba(251,191,36,0.35)";
       const icon = document.createElement("div");
       icon.className = "item-icon";
-      icon.innerHTML = oz.key === "bot1" ? uiSimgeHTML("bot", "🤖", t("Yardımcı Bot")) : oz.key === "extraBot" ? uiSimgeHTML("bot", "🤖", t("İkinci Bot")) : oz.key === "balon" ? uiSimgeHTML("balon-simge", "🎈", t("Bombardıman Balonu")) : uiSimgeHTML("gel-can", "❤️", t("Fazladan Kalp"));
+      icon.innerHTML = oz.key === "kayik" ? `<img src="gorsel/kayik/simge.webp" alt="" width="52" height="52">` : oz.key === "bot1" ? uiSimgeHTML("bot", "🤖", t("Yardımcı Bot")) : oz.key === "extraBot" ? uiSimgeHTML("bot", "🤖", t("İkinci Bot")) : oz.key === "balon" ? uiSimgeHTML("balon-simge", "🎈", t("Bombardıman Balonu")) : uiSimgeHTML("gel-can", "❤️", t("Fazladan Kalp"));
       item.appendChild(icon);
       const info = document.createElement("div");
       info.className = "item-info";
@@ -8511,7 +8516,7 @@ function* startGameAdim(secenek, parcali) {
     facing: 0,
     bakisSol: false, // 3D kareler sağa dönük: sola bakarken yatay aynalanır (ateşte hedefe, yoksa yürüme yönüne bakar)
     aci3d: null, // 3D modelin dönüşü (atan2(dx, dy)); hedefe, yoksa hareket yönüne bakar, dururken korunur
-    waterImmune: !!CHARACTERS[charKey].waterImmune,
+    waterImmune: typeof kayikVar === "function" && kayikVar(charKey), // KYK1
     power: null,
     aimRaise: 0,
     shootRecoil: 0,
@@ -9494,7 +9499,7 @@ function kameraAniKonumla() {
 function oyuncuCiz(...a) {
   const ctx = a[0];
   // SUR1: açık araçta oturan sürücünün kendi yer gölgesi çizilmez (aracın gölgesi yeter)
-  if (typeof aracBinici === "function" && aracBinici()) { // aracBinici araç içinde değilken null (kanca sınırı)
+  if ((typeof aracBinici === "function" && aracBinici()) || kayikta("ben")) { // KYK1: kayıkta da; aracBinici araç içinde değilken null (kanca sınırı)
     if (a[15] === undefined) a[15] = false; a[16] = true; }
   const bas = game.player && game.player.__aeDonus;
   let q = 0;
@@ -9636,6 +9641,7 @@ function update(dt, now) {
       // adım geç uyguladığı için düzeltmeler avcıyı ileri geri sıçratıyordu. Sunucuya hep taban hız gider.
       const _agHareket = !!(_ag && typeof _ag.hareketEtkin === "function" && _ag.hareketEtkin());
       const yurumeHizi = tabanYurume * (!_agHareket && game.player._yatT ? atisYavaslama(performance.now() - game.player._yatT) : 1);
+      if (game.player.waterImmune) { const ky = kayikYonu(game.player, mx, my, yurumeHizi * dt); mx = ky.x; my = ky.y; } // KYK1: kilitli geçidin karşı kıyısına geçilmez
       const nx = game.player.x + mx * yurumeHizi * dt;
       const ny = game.player.y + my * yurumeHizi * dt;
       const waterBlock = !game.player.waterImmune;
@@ -9649,6 +9655,7 @@ function update(dt, now) {
       const adimYurudu = _agY >= 0 ? _agY > 0 : (typeof kopruAdimi === "function"
         ? kopruAdimi(game.player, nx - game.player.x, ny - game.player.y, engel, mesafe, waterBlock)
         : kayarakYuru(game.player, nx - game.player.x, ny - game.player.y, engel, mesafe));
+      if (_agY < 0 && !waterBlock && kayikSinir(adimX0, adimY0, game.player.x, game.player.y)) { game.player.x = adimX0; game.player.y = adimY0; } // KYK1: duvara sürtünürken de çizgi aşılmaz
       if (adimYurudu) movedThisFrame = true;
       else if (typeof yolculukKopruKapaliNokta === "function" && yolculukKopruKapaliNokta(nx, ny, game.player.r)) {
         const simdi = performance.now();
@@ -9663,7 +9670,7 @@ function update(dt, now) {
   // TPM1: silah tepmesi (hayalet seyirci ve araçtayken yok)
   if (!isSpectator && (game.player.tepVx || game.player.tepVy)) {
     const P = game.player, suEngel = !P.waterImmune;
-    tepmeIlerlet(P, dt, (x, y, r) => collidesWalls(x, y, r) || (suEngel && kopruluSuCarpar(x, y, r)),
+    tepmeIlerlet(P, dt, (x, y, r) => collidesWalls(x, y, r) || (!suEngel && kayikSinir(P.x, P.y, x, y)) || (suEngel && kopruluSuCarpar(x, y, r)),
       (x, y, r) => Math.min(engelMesafesi(game.walls, x, y, r), suEngel ? kopruluSuMesafesi(x, y, r) : Infinity));
     P.x = Math.max(SBT.kenar, Math.min(game.worldW - SBT.kenar, P.x)); P.y = Math.max(SBT.kenar, Math.min(game.worldH - SBT.kenar, P.y));
   }
@@ -9672,9 +9679,11 @@ function update(dt, now) {
   // Yürüme animasyonu fazı
   // ADM1: adım fazı gidilen yoldan akar (hız yükseltmesi, güç, yavaşlatıcı bölge, joystick eğimi ayağı kaydırmaz);
   // durunca ayaklar yan yana duruşa oturur. Bakış: ateş hedefi varsa onun yönü (önceki karenin değeri), yoksa gidiş yönü.
-  adimIlerlet(game.player, "walkTimer", movedThisFrame ? game.player.x - adimX0 : 0, movedThisFrame ? game.player.y - adimY0 : 0, dt,
+  if (!_mg) kayikGuncelle(dt); else kayikSifirla(); // KYK1
+  const adimAtar = movedThisFrame && !kayikta("ben"); // KYK1: kayıkta ayakta durur, adım atmaz
+  adimIlerlet(game.player, "walkTimer", adimAtar ? game.player.x - adimX0 : 0, adimAtar ? game.player.y - adimY0 : 0, dt,
     { kimlik: "ben", charKey: game.player.charKey, costumeIdx: game.player.costumeIdx || 0, gunKey: game.player.gun || "", size: 70, aci: game.player._adimBakis, nisan: (game.player.aimRaise || 0) > 0.4 });
-  if (movedThisFrame) {
+  if (adimAtar) {
     // AKI1: yürürken ayak tozları (0.22 sn'de bir, havuzlu)
     game._tozZaman = (game._tozZaman || 0) + dt;
     if (game._tozZaman >= 0.22) {
@@ -11809,6 +11818,7 @@ function botYeni(yer) {
 
 // K3 (bulgu A11): mağazadan alınan efsane eşya süren tek kişilik oyunda hemen etkili olur (yeni oyunu beklemez)
 function efsaneHemenUygula(key) {
+  if (key === "kayik") return kayikUygula(); // KYK1: çevrimiçinde de (bayrak sunucuya kendiliğinden gider)
   if (online.mode || !game.player) return;
   const P = game.player;
   if (key === "extraHeart") {
@@ -12340,9 +12350,12 @@ function render() {
           }
           aeGucAuraCiz(ctx, rp, gg, cizimAni);
         }
-        drawCharacter(ctx, rp.charKey || "kinkin", rp.costumeIdx || 0, rp.x, rp.y, 70, rp.facing || 0, rp.yurume || 0,
+        const _ky = kayikta(uid), _kyS = kayikSalinim(uid); // KYK1
+        kayikArkaCiz(ctx, uid);
+        drawCharacter(ctx, rp.charKey || "kinkin", rp.costumeIdx || 0, rp.x, rp.y + _kyS, 70, rp.facing || 0, _ky ? 0 : rp.yurume || 0,
           rp.aimRaise || 0, rp.recoil || 0, rp.gun || "", !!rp.bakisSol,
-          typeof rp.aci3d === "number" ? rp.aci3d : null, uid, null, sira >= 3);
+          typeof rp.aci3d === "number" ? rp.aci3d : null, uid, null, sira >= 3, _ky);
+        kayikOnCiz(ctx, uid);
         ctx.restore();
       }
       // İsim etiketi (host'un adında taç)
@@ -12402,6 +12415,9 @@ function render() {
   const yuk = ((typeof kopruYukselti === "function" && !game.player.dusus && !game.player.dead) ? kopruYukselti(game.player.x, game.player.y) : 0) + (typeof aracOyuncuYuk === "function" ? aracOyuncuYuk() : 0)
     + (binici ? ayakY(game.player.charKey, game.player.costumeIdx, 0.7 * binOlcek) : 0); // SUR2: ayak payı sürücü ölçeğiyle // SUR1: oturuşta rig orijini (oturma yüzeyi) ayak çizgisinde basılır; ayak payı geri alınır // ARC6: jet çantadaki oyuncu havada
   if (yuk) { ctx.save(); ctx.translate(0, -yuk); }
+  kayikArkaCiz(ctx, "ben"); // KYK1: kayık avcının altında
+  const kykS = kayikSalinim("ben");
+  if (kykS) { ctx.save(); ctx.translate(0, kykS); }
   const portalaGirer = typeof aePortalOyuncu === "function" && aePortalOyuncu(ctx, game.player); // PRT1: avcı portala çekilir
   const _cosEfs = !game.player.dead && (COSTUMES[game.player.charKey] || [])[game.player.costumeIdx];
   if (_cosEfs && _cosEfs.efsane) efsaneAuraCiz(ctx, game.player.x, game.player.y, performance.now());
@@ -12436,6 +12452,8 @@ function render() {
     }
   }
   if (portalaGirer) ctx.restore();
+  if (kykS) ctx.restore();
+  kayikOnCiz(ctx, "ben"); // KYK1: ön borda ayakları örter
   if (yuk) ctx.restore();
   if (typeof caliOnCiz === "function") caliOnCiz(ctx); // CIM1: çimin ön yaprakları silüetin önünde
   // NARA2: baş üstü balon kaldırıldı; karakter sözleri sol kenar şeridinde (nara.js)

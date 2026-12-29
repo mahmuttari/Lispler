@@ -5,6 +5,12 @@
 - Çevrimiçinde kurucu oyun başında öbür oyuncuları en çok 6 sn bekler (`hz`: 0 → bölüm); ekranı açılmamış oyuncu ateş etmez, hasar almaz. Oda sunucusu ve Firebase kuralı değişmedi.
 - `hayaletAvcilariHikayeSahnesiz=1` kullanan sınamalar beklemeyi atlar; `hayaletAvcilariIlkGoruntu=1` açar. Sınama `test/ilk1.test.mjs`. Gerçek telefonda denenmedi.
 
+
+## 29 Aralık 2026 (yerel, MARFEN): KYK1 Beri'nin kayığı (web yayını 29 Ara; kullanıcı: "Beri'nin kayığını … oyundar.net'e yayınla"; Play yok; kullanıcı: "Beri suyun üstünde yürüyebiliyor. Bu özelliğini açabilmesi paralı olsun. 50.000 lira gibi iyi bir para … altına bir tane kayık gibi bir şey koyalım … Bölüm bitmeden karşıya geçemesin.")
+- `www/kayik.js`: kayık 50.000 💰 (oyun parası) ile bir kez alınır; mağazada Efsane Özellikler ya da Beri'nin sayfası. Kayıt `save.kayik`. Alınmadan Beri için de su engeldir; Beri'yi önceden açmış oyuncu da kayığı alır.
+- Kilit: nehre girilir ama kilitli geçidin orta çizgisi geçilmez (`kayikYonu`, yön sunucuya gitmeden süzülür; `kayikSinir` son denetim). Çizgi harita boyunca sürer, denizden dolaşılmaz. Nehirlerin birleştiği yerde (Mısır, Japonya, Arjantin) açık geçitten sonra sıradaki kilitli nehir durdurur. Oda sunucusu değişmedi.
+- Görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-KAYIK.md` → `araclar/kayik_kes.py`), ses ElevenLabs (`araclar/ses_uret_kayik.py`).
+- Sınama `test/kyk1.test.mjs` (8 harita, `KYK1_HARITA` ile parça parça) ve `test/kyk1-oda.test.mjs` (iki oyuncu, emülatör + yerel oda sunucusu). Gerçek telefonda denenmedi.
 ## 29 Aralık 2026 (yerel, MARFEN): LBO1 lobi oyunları ve hazır mesajlar (web yayını 29 Ara; kullanıcı: "… lobi oyunlarını oyundar.net'e yayınla"; Play yok; istek: "Lobide beklerken … küçük basit eğlenceli içerikler koyalım, oyunlar koyalım. Lobide oyuncular birbirlerine hazır mesajlar gönderebilsin.")
 - `www/lobi-oyun.js`: Hayalet Yakala, Hızlı Parmak, Taş Kâğıt Makas. Oyuncunun `gh` alanına yalnız lobide `LB|1|oyun|tur|durum|veri` yazılır (en çok saniyede bir); Firebase kuralı ve oda sunucusu değişmedi. Ödül yok.
 - `www/emoji-mesaj.js`: lobide hep görünen şerit, 6 yeni mesaj (10–15), son 4 mesaj yazılı kalır. Düzeltme: oyuncunun ilk mesajı öbürlerinde hiç görünmüyordu.

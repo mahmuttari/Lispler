@@ -17,12 +17,36 @@ const YRS_ORMAN2 = {
     { r: "sus-balon", h: "suz", x: 0, y: 330, b: 130, faz: 0.25 }, { r: "sus-balon", h: "suz", x: 0, y: 820, b: 116, faz: 0.7 },
   ],
 };
+// PST2 (kullanıcı, 29 Ara 2026: "Bu pistleri de iyileştie"): Kumsal (Monako limanı) ve Perili Mezarlık (gece İstanbul'u), süsler PS04 ve PS06
+const YRS_KUMSAL2 = {
+  turbo: [0.24, 0.43, 0.93],
+  jeton: [0.06, 0.2, 0.37, 0.52, 0.66, 0.82],
+  sus: [
+    { r: "sus-yat", h: "yuz", x: 745, y: 440, rx: 95, ry: 28, b: 108 }, { r: "sus-yelkenli", h: "yuz", x: 745, y: 425, rx: 95, ry: 28, b: 78, faz: 3.1 },
+    { r: "sus-yunus", h: "zipla", x: 1130, y: 56, x2: 1390, y2: 54, b: 72 },
+    { r: "sus-yengec", h: "zipla", x: 1340, y: 692, x2: 1700, y2: 690, b: 66, faz: 2 },
+    { r: "sus-seyirci-plaj", h: "sevin", x: 1110, y: 688, b: 124 }, { r: "sus-seyirci-plaj", h: "sevin", x: 1786, y: 1348, b: 112 },
+    { r: "sus-marti", h: "suz", x: 0, y: 250, b: 92, faz: 0.2, hiz: 0.045, kanat: 5 }, { r: "sus-marti", h: "suz", x: 0, y: 800, b: 80, faz: 0.55, hiz: 0.038, kanat: 6 }, { r: "sus-marti", h: "suz", x: 0, y: 1140, b: 86, faz: 0.85, hiz: 0.042, kanat: 5.5 },
+  ],
+};
+const YRS_MEZARLIK2 = {
+  turbo: [0.17, 0.53, 0.93],
+  jeton: [0.06, 0.2, 0.35, 0.47, 0.64, 0.83],
+  sus: [
+    { r: "sus-kayik", h: "yuz", x: 1452, y: 528, rx: 36, ry: 15, b: 64 },
+    { r: "sus-kedi", h: "zipla", x: 1085, y: 780, x2: 1290, y2: 780, b: 92 },
+    { r: "sus-kabak", h: "sevin", x: 1195, y: 862, b: 58 },
+    { r: "sus-seyirci-gece", h: "sevin", x: 965, y: 1116, b: 104 }, { r: "sus-seyirci-gece", h: "sevin", x: 815, y: 1348, b: 116 }, { r: "sus-seyirci-gece", h: "sevin", x: 1795, y: 1345, b: 112 },
+    { r: "sus-yarasa", h: "suz", x: 0, y: 300, b: 92, faz: 0.15, hiz: 0.05, kanat: 11 }, { r: "sus-yarasa", h: "suz", x: 0, y: 1120, b: 84, faz: 0.6, hiz: 0.055, kanat: 12 },
+    { r: "sus-balon-kabak", h: "suz", x: 0, y: 700, b: 104, faz: 0.4 },
+  ],
+};
 const YRS_PISTLER = [
   // PST1 (kullanıcı, 29 Ara 2026: "Bu pistler çok basit olmuş"): "resim" yeni büyük pist görseli ve pistler.json anahtarıdır; rekor da onunla
   // tutulur (yeni pistte en iyi süre sıfırdan başlar, eski pistin süresi kayıtta durur).
   { ad: "orman", resim: "orman2", tur: 2, turbo: YRS_ORMAN2.turbo, jeton: YRS_ORMAN2.jeton, sus: YRS_ORMAN2.sus, baslik: "Orman Pisti", simge: "🌲", zorluk: 0.84, toz: "176,140,90", sehir: "Nürnberg", ulke: "DE", konum: [49.45, 11.08] },
-  { ad: "kumsal", baslik: "Kumsal Pisti", simge: "🏖️", zorluk: 0.92, toz: "235,205,140", sehir: "Monako", ulke: "", konum: [43.74, 7.42] },
-  { ad: "mezarlik", baslik: "Perili Mezarlık", simge: "🎃", zorluk: 1.0, toz: "150,140,170", sehir: "İstanbul", ulke: "TR", konum: [41.01, 28.98] },
+  { ad: "kumsal", resim: "kumsal2", tur: 2, turbo: YRS_KUMSAL2.turbo, jeton: YRS_KUMSAL2.jeton, sus: YRS_KUMSAL2.sus, baslik: "Kumsal Pisti", simge: "🏖️", zorluk: 0.92, toz: "235,205,140", sehir: "Monako", ulke: "", konum: [43.74, 7.42] },
+  { ad: "mezarlik", resim: "mezarlik2", tur: 2, turbo: YRS_MEZARLIK2.turbo, jeton: YRS_MEZARLIK2.jeton, sus: YRS_MEZARLIK2.sus, baslik: "Perili Mezarlık", simge: "🎃", zorluk: 1.0, toz: "150,140,170", sehir: "İstanbul", ulke: "TR", konum: [41.01, 28.98] },
 ];
 // ARY2 (kullanıcı, 22 Ara 2026: "Yarışa geçerken tatil arası deyip ... yarış pistlerinin olduğu konumlara uçsun"): her pist bir
 // yarış şehrine bağlıdır; Yarış!'a basınca uçak Dünya Turu haritasında oyuncunun bulunduğu ülkeden o şehre uçar (tur-ucus.js).
@@ -496,7 +520,7 @@ function yrsKamera(d) {
   k.gx += (hx - k.gx) * e; k.gy += (hy - k.gy) * e; k.x = Math.round(k.gx); k.y = Math.round(k.gy);
   return k;
 }
-// Hareketli süsler: don (döner), yuz (gölde tur atar), zipla (iki nokta arasında sıçrar), sevin (yerinde zıplar), suz (gökte süzülür), dur (sabit gövde)
+// Hareketli süsler: don (döner), yuz (gölde tur atar), zipla (iki nokta arasında sıçrar), sevin (yerinde zıplar), suz (gökte süzülür; hiz geçiş hızı, kanat çırpma hızı), dur (sabit gövde)
 function yrsSusCiz(ctx, d, gor, ust) {
   const zt = d.t;
   (d.pist.sus || []).forEach((z, i) => {
@@ -509,7 +533,7 @@ function yrsSusCiz(ctx, d, gor, ust) {
       const T = 9, f = (zt + (z.faz || 0)) % T / T, git = f < 0.5, u = git ? f * 2 : 2 - f * 2, b = Math.abs(Math.sin(u * Math.PI * 4));
       x += (z.x2 - z.x) * u; y += (z.y2 - z.y) * u - b * 16; sx = (z.x2 > z.x) === git ? 1 : -1; a = (0.5 - b) * 0.18 * sx;
     } else if (z.h === "sevin") { const b = Math.abs(Math.sin(zt * 5 + i * 1.7)); y -= b * 9; sy = 0.96 + b * 0.07; }
-    else if (z.h === "suz") { const f = (zt * 0.016 + (z.faz || 0)) % 1; x = -200 + (d.yol.w + 400) * f; y += Math.sin(zt * 0.7 + i) * 22; a = Math.sin(zt * 0.9) * 0.05; }
+    else if (z.h === "suz") { const f = (zt * (z.hiz || 0.016) + (z.faz || 0)) % 1; x = -200 + (d.yol.w + 400) * f; y += Math.sin(zt * 0.7 + i) * 22; a = Math.sin(zt * 0.9) * 0.05; if (z.kanat) sy = 0.88 + Math.sin(zt * z.kanat + i) * 0.14; }
     if (!gor(x, y, z.b)) return;
     const en = z.b, boy = z.b * im.naturalHeight / im.naturalWidth;
     ctx.save();

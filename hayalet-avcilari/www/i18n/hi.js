@@ -957,6 +957,12 @@ I18N.hi = {
   "Deravar Kalesi": "देरावर किला",
   "Deri Babuş Terliği": "चमड़े की बाबूश चप्पल",
   "Destansı": "महाकाव्य",
+  "Bumerang": "बूमरैंग",
+  "Keskin Pervane": "तेज़ प्रोपेलर",
+  "Fırıldak Testere": "घूमती आरी",
+  "Kavis çizip eline döner; giderken de dönerken de vurur.": "घुमावदार उड़कर हाथ में लौटता है; जाते और आते दोनों समय वार करता है।",
+  "Hayaletten hayalete seker, üç hayalete vurup eline döner.": "भूत से भूत पर उछलता है, तीन पर वार करके हाथ में लौटता है।",
+  "Hedefin yanında havada döner, çevresine vurur, eline döner.": "निशाने के पास हवा में घूमती है, आसपास वार करती है, फिर हाथ में लौटती है।",
   "Dev Bazuka": "विशाल बज़ूका",
   "Dev Kaldırımı": "जायंट्स कॉज़वे",
   "Dev Mıknatıs": "बड़ा चुंबक",
@@ -1912,7 +1918,7 @@ I18N.hi = {
   "⚔ ELİT": "⚔ एलीट",
   "ELİT YENİLDİ!": "एलीट हारा!",
   "🎈 Bombardıman Balonu": "🎈 बमवर्षक गुब्बारा",
-  "Hayaletler toplanınca kalkar, doğrudan üstlerine gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "भूत जमा होते ही उड़ता है, सीधे उन पर जाता है और लक्ष्य का पीछा करने वाले बम बरसाता है। 90 सेकंड में फिर चार्ज होता है।",
+  "Düğmesine basınca kalkar, doğrudan hayaletlerin üstüne gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "इसका बटन दबाने पर उड़ता है, सीधे भूतों पर जाता है और लक्ष्य का पीछा करने वाले बम बरसाता है। 90 सेकंड में फिर चार्ज होता है।",
   "⏳ Balon {sn} sonra hazır": "⏳ गुब्बारा {sn} में तैयार",
   "🎈 Bombardıman balonu geliyor!": "🎈 बमवर्षक गुब्बारा आ रहा है!",
   "🎈 Balon hazır!": "🎈 गुब्बारा तैयार!",
@@ -2862,4 +2868,10 @@ I18N.hi = {
   "👻 Hayalet": "👻 भूत", // LBO1
   "🔁 Tekrar oyna": "🔁 फिर खेलो", // LBO1
   "🤝 Berabere!": "🤝 बराबरी!", // LBO1
+  "Onarım": "मरम्मत", // ONR1
+  "Onarım Merkezi": "मरम्मत केंद्र", // ONR1
+  "Onarım bekleyen: {n}": "मरम्मत बाकी: {n}", // ONR1
+  "Her şey sağlam! Onarılacak bir şey yok.": "सब कुछ ठीक है! मरम्मत के लिए कुछ नहीं।", // ONR1
+  "Hepsini onar": "सब ठीक करो", // ONR1
+  "🔧 Hepsi onarıldı!": "🔧 सब ठीक हो गया!", // ONR1
 };

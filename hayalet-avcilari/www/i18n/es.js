@@ -957,6 +957,12 @@ I18N.es = {
   "Deravar Kalesi": "Fuerte de Derawar",
   "Deri Babuş Terliği": "Babuchas de Cuero",
   "Destansı": "Épico",
+  "Bumerang": "Bumerán",
+  "Keskin Pervane": "Hélice Afilada",
+  "Fırıldak Testere": "Sierra Giratoria",
+  "Kavis çizip eline döner; giderken de dönerken de vurur.": "Vuela en curva y vuelve a tu mano; golpea a la ida y a la vuelta.",
+  "Hayaletten hayalete seker, üç hayalete vurup eline döner.": "Rebota de fantasma en fantasma, golpea a tres y vuelve a tu mano.",
+  "Hedefin yanında havada döner, çevresine vurur, eline döner.": "Gira en el aire junto al objetivo, golpea a su alrededor y vuelve a tu mano.",
   "Dev Bazuka": "Bazuca Gigante",
   "Dev Kaldırımı": "Calzada del Gigante",
   "Dev Mıknatıs": "Superimán",
@@ -1912,7 +1918,7 @@ I18N.es = {
   "⚔ ELİT": "⚔ ÉLITE",
   "ELİT YENİLDİ!": "¡ÉLITE DERROTADO!",
   "🎈 Bombardıman Balonu": "🎈 Globo bombardero",
-  "Hayaletler toplanınca kalkar, doğrudan üstlerine gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "Despega cuando se juntan los fantasmas, vuela directo hacia ellos y lanza bombas que siguen a su objetivo. Se recarga en 90 segundos.",
+  "Düğmesine basınca kalkar, doğrudan hayaletlerin üstüne gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "Despega cuando pulsas su botón, vuela directo hacia los fantasmas y lanza bombas que siguen a su objetivo. Se recarga en 90 segundos.",
   "⏳ Balon {sn} sonra hazır": "⏳ Globo listo en {sn}",
   "🎈 Bombardıman balonu geliyor!": "🎈 ¡Llega el globo bombardero!",
   "🎈 Balon hazır!": "🎈 ¡Globo listo!",
@@ -2862,4 +2868,10 @@ I18N.es = {
   "👻 Hayalet": "👻 Fantasma", // LBO1
   "🔁 Tekrar oyna": "🔁 Jugar otra vez", // LBO1
   "🤝 Berabere!": "🤝 ¡Empate!", // LBO1
+  "Onarım": "Taller", // ONR1
+  "Onarım Merkezi": "Centro de reparación", // ONR1
+  "Onarım bekleyen: {n}": "Por reparar: {n}", // ONR1
+  "Her şey sağlam! Onarılacak bir şey yok.": "¡Todo está en buen estado! No hay nada que reparar.", // ONR1
+  "Hepsini onar": "Reparar todo", // ONR1
+  "🔧 Hepsi onarıldı!": "🔧 ¡Todo reparado!", // ONR1
 };

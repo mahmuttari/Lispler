@@ -4320,6 +4320,29 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 .koy-kur.yetmez { opacity: 0.55; }
 .koy-topla { animation: koyToplaParla 1.3s ease-in-out infinite; }
 .koy-ucan { position: fixed; z-index: 99999; transform: translate(-50%, 0); font-weight: 900; font-size: 22px; color: #ffd84a; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); pointer-events: none; animation: koyUcan 2s ease-out both; }
+/* KOY3: ürünü biriken yapının üstünde zıplayan malzeme balonu ve menüdeki işaret */
+.koy-urun { position: absolute; z-index: 120; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 2px; min-height: 30px; padding: 2px 9px 2px 5px; border: 2px solid #ffb300; border-radius: 16px; background: #fffbe8; color: #5b2c00; font-weight: 900; font-size: 13px; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); animation: koyUrun 1.35s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+.koy-urun::before { content: ""; position: absolute; inset: -9px; } /* parmak için geniş alan */
+.koy-urun i { font-style: normal; font-size: 18px; }
+@keyframes koyUrun { 0%, 100% { transform: translate(-50%, -50%) scale(1, 1); } 45% { transform: translate(-50%, -78%) scale(1.06, 1.1); } 90% { transform: translate(-50%, -48%) scale(1.08, 0.92); } }
+.rozet.koy-isaret { background: #fffbe8; box-shadow: 0 0 0 2px #ffb300, 0 2px 6px rgba(0, 0, 0, 0.5); font-size: 11px; height: 19px; line-height: 19px; padding: 0 4px; white-space: nowrap; animation: koyIsaret 1.35s ease-in-out infinite; }
+@keyframes koyIsaret { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-5px) scale(1.1); } }
+/* ONR1: 🔧 Onarım Merkezi */
+#menu-onarim .rozet { background: #f59e0b; color: #2a1505; }
+#menu-onarim.onr-bekliyor .rozet { animation: koyIsaret 1.6s ease-in-out infinite; }
+#menu-onarim.onr-kirik .rozet { background: #ef4444; color: #fff; animation: onrSalla 1.6s ease-in-out infinite; }
+@keyframes onrSalla { 0%, 55%, 100% { transform: rotate(0) scale(1); } 65% { transform: rotate(-16deg) scale(1.2); } 75% { transform: rotate(16deg) scale(1.2); } 85% { transform: rotate(-9deg) scale(1.1); } }
+.onr-bas { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 10px; font-weight: 800; }
+.onr-bas p { margin: 2px 0; }
+.onr-yapi { width: 96px; height: 96px; transform-origin: 50% 100%; animation: koyNefes 3.2s ease-in-out infinite; }
+.onr-hepsi { display: block; width: 100%; margin: 0 0 10px; }
+.onr-hepsi:disabled { opacity: 0.5; }
+.onr-satir { margin-bottom: 8px; }
+.onr-satir.kirik { border-color: #ef4444; }
+.onr-satir.kirik .item-icon { animation: onrSalla 1.8s ease-in-out infinite; }
+.onr-satir .item-info { min-width: 0; }
+.onr-satir .kol-cubuk { margin: 5px 0 0; }
+.onr-satir.kirik .kol-cubuk { background: rgba(239, 68, 68, 0.45); }
 #menu-koy.koy-hazir { animation: koyToplaParla 1.3s ease-in-out infinite; }
 @keyframes koyNefes { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, 0.975); } }
 @keyframes koySallan { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg) scale(1.02, 0.98); } }
@@ -4371,6 +4394,12 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 .yrs-yon.basili { transform: scale(.88); background: rgba(255,210,63,.75); }
 @keyframes yrsYonNefes { 0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.35); } 50% { box-shadow: 0 0 0 8px rgba(255,255,255,0); } }
 .yrs-sol { left: 12px; } .yrs-sag { right: 12px; }
+/* PST1: dik telefonda yazılar pistin üstüne, yön düğmeleri altına alınır; pisti ve arabayı örtmezler */
+@media (orientation: portrait) {
+  .yrs-hud { top: auto; bottom: calc(100% + 10px); width: 100%; }
+  .yrs-cik { top: auto; bottom: calc(100% + 64px); }
+  .yrs-yon { bottom: auto; top: calc(100% + 14px); width: 104px; height: 104px; font-size: 38px; }
+}
 .yrs-sonuc { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; }
 .yrs-sonuc.acik { display: flex; }
 .yrs-sonuc-kutu { pointer-events: auto; background: rgba(30,12,60,.92); color: #fff; border-radius: 20px; padding: 16px 22px; text-align: center; animation: yrsSonucGel .6s cubic-bezier(.2,1.6,.4,1) both; max-width: 90%; }

@@ -25,6 +25,7 @@ const KASABA_YAPILAR = [
   ["#menu-bulmaca", 11, "", ["parilti"]],
   ["#menu-sus", 12, "", ["kalp"]],
   ["#menu-arkadas", 14, "", ["kalp", "duman"]],
+  ["#menu-onarim", 26, "", ["parilti"]], // ONR1: 🔧 Onarım Merkezi (ChatGPT KS26)
 ];
 // Süsler: [resim no, sol %, üst %, genişlik %, sınıf] (yapıların arkasında, dokunulmaz)
 const KASABA_SUSLER = [

@@ -957,6 +957,12 @@ I18N.zh = {
   "Deravar Kalesi": "德拉瓦尔堡",
   "Deri Babuş Terliği": "巴布什皮拖鞋",
   "Destansı": "史诗",
+  "Bumerang": "回旋镖",
+  "Keskin Pervane": "锋利螺旋桨",
+  "Fırıldak Testere": "旋风飞锯",
+  "Kavis çizip eline döner; giderken de dönerken de vurur.": "沿弧线飞出再回到手中，去和回都能命中。",
+  "Hayaletten hayalete seker, üç hayalete vurup eline döner.": "在幽灵之间弹跳，命中三个后回到手中。",
+  "Hedefin yanında havada döner, çevresine vurur, eline döner.": "在目标旁悬空旋转，攻击周围，然后回到手中。",
   "Dev Bazuka": "巨型火箭筒",
   "Dev Kaldırımı": "巨人之路",
   "Dev Mıknatıs": "巨型磁铁",
@@ -1912,7 +1918,7 @@ I18N.zh = {
   "⚔ ELİT": "⚔ 精英",
   "ELİT YENİLDİ!": "精英已击败！",
   "🎈 Bombardıman Balonu": "🎈 轰炸热气球",
-  "Hayaletler toplanınca kalkar, doğrudan üstlerine gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "幽灵聚集时起飞，直接冲向它们，投下会追踪目标的炸弹。90 秒后重新充能。",
+  "Düğmesine basınca kalkar, doğrudan hayaletlerin üstüne gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "点击按钮后起飞，直接冲向幽灵，投下会追踪目标的炸弹。90 秒后重新充能。",
   "⏳ Balon {sn} sonra hazır": "⏳ 热气球 {sn} 后就绪",
   "🎈 Bombardıman balonu geliyor!": "🎈 轰炸热气球来了！",
   "🎈 Balon hazır!": "🎈 热气球就绪！",
@@ -2862,4 +2868,10 @@ I18N.zh = {
   "👻 Hayalet": "👻 幽灵", // LBO1
   "🔁 Tekrar oyna": "🔁 再玩一次", // LBO1
   "🤝 Berabere!": "🤝 平局！", // LBO1
+  "Onarım": "维修", // ONR1
+  "Onarım Merkezi": "维修中心", // ONR1
+  "Onarım bekleyen: {n}": "等待维修：{n}", // ONR1
+  "Her şey sağlam! Onarılacak bir şey yok.": "一切完好！没有需要维修的东西。", // ONR1
+  "Hepsini onar": "全部修理", // ONR1
+  "🔧 Hepsi onarıldı!": "🔧 全部修好了！", // ONR1
 };

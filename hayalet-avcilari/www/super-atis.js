@@ -32,6 +32,10 @@ const SUPER_PROFIL = {
   yildiz:   { tur: "patlama", p: 0.058,  q: [0.70, 0.22, 0.08], m: [1.4, 1.8, 2.6], renk: "253,224,71" },
   ejder:    { tur: "patlama", p: 0.11,  q: [0.62, 0.28, 0.10], m: [1.5, 2.0, 2.6], renk: "251,146,60" },
   gokkusagi:{ tur: "zincir",  p: 0.085,  q: [0.60, 0.30, 0.10], m: [1.5, 2.0, 2.8], renk: "192,132,252" },
+  // BMR1: gösteri atış başına bir kez (pervane.js)
+  bumerang: { tur: "patlama", p: 0.09,  q: [0.68, 0.25, 0.07], m: [1.4, 1.8, 2.5], renk: "253,186,116" },
+  pervane:  { tur: "yagmur",  p: 0.07,  q: [0.70, 0.23, 0.07], m: [1.4, 1.8, 2.5], renk: "190,242,100" },
+  testere:  { tur: "sok",     p: 0.10,  q: [0.66, 0.26, 0.08], m: [1.4, 1.8, 2.4], renk: "196,181,253" },
 };
 // İkinci hedefler (kademe başına, ana vuruşun temel hasarı = 1 birim): delen ok ikinci hedefe de ÇARPANLI hasar verir; sekme 1/1/2 sekme
 // temel hasarla; zincir 1/2/3 ark × 0,4 hasar; şok, patlama, yağmur yalnız görsel + geri itme.

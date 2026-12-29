@@ -280,6 +280,17 @@
   const AGIZ = 34; let agizD = null, agizEksik = false;
   // DAG1: köprüsü dağda olan geçit (köprü yerine kapı çizilir); sıra 0'dan
   U.dagMi = (i) => { if (!U.acik || !V || i == null || !V.dag[i]) return false; const c = Y(KOPRU_LAT[i]); return V.dag[i].some((q) => c > q.a && c < q.b); };
+  // SUD1: burada gerçekten su var mı. Ülke dışının tamamı (gri komşu ülkeler dahil) ve dağ sırasının altı çarpışmada "su" sayılır;
+  // timsah ve kayık yalnız denizi, dereyi ve gölü kullanır.
+  U.suMu = (x, y) => {
+    if (!U.acik || !V) return true;
+    if (!karada(x, y)) return !komsu.some((k) => { let ic = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) { const a = k[i], b = k[j]; if ((a.y > y) !== (b.y > y) && x < a.x + (y - a.y) * (b.x - a.x) / (b.y - a.y)) ic = !ic; } return ic; });
+    const d = typeof game !== "undefined" && game && game._yolculukDuzen; if (!d) return false;
+    return d.zones.some((z) => {
+      const e = z._gecitEgri || yolculukGecitEgri(z), i = z.i - 1; if (Math.abs(x - e.merkez - e.offset(y)) > e.yari(y)) return false;
+      return !V.dag[i].some((p) => y > p.a - 30 && y < p.b + 30) && !V.bir[i].some(([a, b]) => y > a && y < b);
+    });
+  };
   U.nehirsiz = (z) => V.dagTum[z.i - 1];
   function nehirAralik(z) {
     const D = V.dag[z.i - 1].concat(V.bir[z.i - 1].map(([a, b]) => ({ a: a < 60 ? 0 : a + 40, b: b > H - 60 ? H : b - 40 })));
@@ -791,7 +802,8 @@
     perde.style.display = "flex"; perde.style.opacity = "1"; perdeAn = performance.now() + sure;
   }
   function haritaGuncelle() {
-    const n = performance.now(); if (n - son < 120) return; son = n;
+    const n = performance.now();
+    if (n - son < 120) return; son = n;
     if (!buyukHarita) { const c = U.haritaResmi(1400); buyukHarita = { c, url: c.toDataURL("image/webp", 0.85) }; haritaKutusu(true); kutu.style.backgroundImage = `url(${buyukHarita.url})`; }
     haritaKutusu(true);
     if (game.player) { nokta.style.left = game.player.x / W * 100 + "%"; nokta.style.top = game.player.y / H * 100 + "%"; }
@@ -801,6 +813,7 @@
     else if (perdeAn && n > perdeAn) { perde.style.opacity = "0"; if (n > perdeAn + 600) { perde.style.display = "none"; perdeAn = 0; } }
   }
   // Menüye dönünce kutu gizlenir
-  setInterval(() => { if (kutu && (!U.acik || typeof game === "undefined" || !game.running)) haritaKutusu(false); }, 400);
+  // MHT3: mağarada da gizlenir (harita orada güncellenmez: donmuş nokta yanlış yeri gösterir, açık kalan büyük harita ekranı kapatırdı)
+  setInterval(() => { if (kutu && (!U.acik || typeof game === "undefined" || !game.running || (typeof magaraIcinde === "function" && magaraIcinde()))) { haritaKutusu(false); if (perdeAn > 0) perdeAn = 0; } }, 400);
   Object.assign(U, { X, Y, tamYol, sec, satirAralik });
 })();

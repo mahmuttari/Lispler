@@ -54,6 +54,13 @@ function suKopru(o) {
   return null;
 }
 
+// SUD1: ülke haritasında gri komşu toprağı ve dağ altı da game.waters içindedir; timsah gövdesinin dört yanı da gerçek su/ülke toprağı olmalı
+function timsahGercekSu(o, x, y) {
+  const U = typeof window !== "undefined" && window.UlkeHarita;
+  if (!U || !U.acik || !U.suMu || !o.gecit) return true;
+  return U.suMu(x, y) && [[30, 0], [-30, 0], [0, 30], [0, -30]].every(([a, b]) => U.karada(x + a, y + b) || U.suMu(x + a, y + b));
+}
+
 // Oyuncuya en yakın göl ve uzaklığı
 function enYakinSu(x, y) {
   let en = null, d = Infinity;
@@ -78,7 +85,7 @@ function kiyidaNokta(o, x, y) {
     px -= (gx / g) * adim; py -= (gy / g) * adim;
     if (Math.abs(suUzakligi(o, px, py) + TIMSAH.icPay) < 3) break;
   }
-  return suUzakligi(o, px, py) < -6 ? { x: px, y: py } : null;
+  return suUzakligi(o, px, py) < -6 && timsahGercekSu(o, px, py) ? { x: px, y: py } : null;
 }
 
 function timsahSesi(tur) {
@@ -250,7 +257,7 @@ function timsahSusle() {
   for (let i = 0; i < 40; i++) {
     const x = o.x + Math.random() * o.w, y = y0 + Math.random() * (y1 - y0);
     if (kop && Math.abs(y - kop.c) < 120) continue;
-    if (suUzakligi(o, x, y) < -22) {
+    if (suUzakligi(o, x, y) < -22 && timsahGercekSu(o, x, y)) {
       const tur = Math.random() < TIMSAH.bosOlasilik ? "bos" : "sus";
       const tm = { id: ++_timsahNo, tur, x, y, a: Math.random() * Math.PI * 2, t: 0 };
       game.timsahlar.push(tm);

@@ -2357,7 +2357,7 @@ function useWeapon(key, nisanHdf) { // nisanHdf: elle nişan (nisan.js); yoksa o
     }
     case "roket": {
       if (nisanHdf && typeof nisanRoket === "function") { nisanRoket(nisanHdf); break; } // BEC1: yönlü roket
-      const hedef = nearestGhost(99999); // "t" adı çeviri işlevini gölgeliyordu: hedef yokken "Hedef yok" yazılamıyordu
+      const hedef = nearestGhost(99999, true); /* ENG1: füze düz gider, engelde patlar; önü kapalıysa atılmaz ve harcanmaz */ // "t" adı çeviri işlevini gölgeliyordu: hedef yokken "Hedef yok" yazılamıyordu
       if (hedef) {
         const dxr = hedef.x - px, dyr = hedef.y - py;
         const dist = Math.hypot(dxr, dyr) || 1;
@@ -6304,7 +6304,7 @@ function uzaktakiAtislar(dt, simdi) {
     let hedef = null, en = rp.atisMz > 0 ? rp.atisMz + 20 : c.baseRange * 1.25; // MZA1: öbür oyuncunun gerçek erişimi (+20: konum gecikmesi payı)
     for (const g of game.ghosts) {
       const d = Math.hypot(g.x - rp.x, g.y - rp.y);
-      if (d < en) { en = d; hedef = g; }
+      if (d < en && atisYoluAcik(rp.x, rp.y, g)) { en = d; hedef = g; } // ENG1
     }
     rp.aimRaise = hedef ? Math.min(1, (rp.aimRaise || 0) + dt * 6) : Math.max(0, (rp.aimRaise || 0) - dt * 4);
     // 3D karelerin bakış yönü (yerel hesaplanır, ağa gitmez): hedef varsa hedefe bak; yoksa yürüme yönü,
@@ -6325,10 +6325,10 @@ function uzaktakiAtislar(dt, simdi) {
       rp.sonAtis = simdi;
       rp.recoil = 1;
       // NML1: görsel mermi öbür oyuncunun görünen namlu ucundan çıkar (ağdan yeni alan gelmez; yerelde hesaplanır)
-      const mz = namluDuvarKontrol(rp.x, rp.y, atisNoktasi({
+      const mz = namluYolKontrol(rp.x, rp.y, namluDuvarKontrol(rp.x, rp.y, atisNoktasi({
         kimlik: uid, charKey: rp.charKey || "kinkin", costumeIdx: rp.costumeIdx || 0, gunKey: rp.gun || "", size: 70,
         x: rp.x, y: rp.y, aci3d: Math.atan2(hedef.x - rp.x, hedef.y - rp.y), bakisSol: hedef.x < rp.x, walk: rp.yurume || 0,
-      }));
+      })), hedef);
       const a0 = Math.hypot(hedef.x - mz.x, hedef.y - mz.y) > 24 ? Math.atan2(hedef.y - mz.y, hedef.x - mz.x) : Math.atan2(hedef.y - rp.y, hedef.x - rp.x); // NML2
       const gucDesen = gucAcik && UZAK_GUC_DESEN[rp.charKey];
       // ATS2: öbür oyuncunun atışı da karakterine özel görünür (desen karakter anahtarından türer; ağdan alan gelmez, hasar yok)
@@ -9366,7 +9366,7 @@ function bombaPatlat(e) {
 // Öbür oyuncunun füzesi (gc bit 3): en yakın hayalete uçan, hasarsız görsel füze
 function roketGorselBasla(px, py) {
   let hedef = null, en = Infinity;
-  for (const g of game.ghosts) { const d = Math.hypot(g.x - px, g.y - py); if (d < en) { en = d; hedef = g; } }
+  for (const g of game.ghosts) { const d = Math.hypot(g.x - px, g.y - py); if (d < en && atisYoluAcik(px, py, g)) { en = d; hedef = g; } } // ENG1
   if (!hedef) return;
   const dx = hedef.x - px, dy = hedef.y - py, dist = Math.hypot(dx, dy) || 1, sp = 720;
   game.effects.push({ type: "rocket", x: px, y: py, vx: dx / dist * sp, vy: dy / dist * sp, target: null, damage: 0, life: dist / sp + 0.5, izle: true });
@@ -9560,7 +9560,7 @@ function hedefTut(yeni, erisim) {
   let h = yeni;
   if (yeni && e && e !== yeni && e.hp > 0 && game.ghosts.includes(e) && !(e.elit && typeof elitHedefDisi === "function" && elitHedefDisi(e)) && !gorunurPencereDisi(e.x, e.y, 30)) {
     const de = Math.hypot(e.x - P.x, e.y - P.y), dy = Math.hypot(yeni.x - P.x, yeni.y - P.y);
-    if (de < erisim && dy > KTR.yakin && de < dy * KTR.tutPay) h = e;
+    if (de < erisim && dy > KTR.yakin && de < dy * KTR.tutPay && atisYoluAcik(P.x, P.y, e)) h = e; // ENG1
   }
   game._atisHedef = h;
   return h;
@@ -10203,13 +10203,14 @@ function update(dt, now) {
   if (!_mg) havaGuncelle(dt); // yarasalar ve fırtına bulutu: yalnız görsel (hava.js)
   if (online.mode) uzakPetleriGuncelle(dt);
   if (keys["b"] && game.bot) game.player.botTargetUntil = now + 300; // klavye: B'ye basılıyken Bot'a ateş
-  let fireTarget = (!game.player.dead && !game.player.gizli && !game.evPerde && !(online.mode && typeof ilkGoruntuBekliyor === "function" && ilkGoruntuBekliyor())) ? hedefTut(nearestGhost(silahErisim()), silahErisim()) : null; // çalıda ve ev perdesinde ateş yok; SLH4: kısa menzilli silah erişemediğine ateş etmez
+  let fireTarget = (!game.player.dead && !game.player.gizli && !game.evPerde && !(online.mode && typeof ilkGoruntuBekliyor === "function" && ilkGoruntuBekliyor())) ? hedefTut(nearestGhost(silahErisim(), true), silahErisim()) : null; // çalıda ve ev perdesinde ateş yok; SLH4: kısa menzilli silah erişemediğine ateş etmez
   const bot = game.bot;
   if (bot && !game.player.dead && !game.evPerde && game.player.botTargetUntil > now &&
       Math.hypot(bot.x - game.player.x, bot.y - game.player.y) < game.player.range * 1.5) {
     fireTarget = bot;
   }
   if (online.mode && typeof gizliHedef === "function") fireTarget = gizliHedef(fireTarget, silahErisim()); // GZH1
+  if (fireTarget && (fireTarget === bot || fireTarget.gzh) && !atisYoluAcik(game.player.x, game.player.y, fireTarget)) fireTarget = null; // ENG1
   // KTR1: gövde hedefe dönmeden mermi çıkmaz (en çok 0,2 sn beklenir; hazırlık sürerken de döndüğü için atış hızı düşmez)
   {
     const P = game.player, aci = fireTarget ? Math.atan2(fireTarget.x - P.x, fireTarget.y - P.y) : P.aci3d;
@@ -11411,10 +11412,10 @@ function fireProjectile(target) {
   const gun = GUNS[game.player.gun];
   const speed = gun ? gun.speed : SBT.mermiHiz;
   // NML1: mermi görünen namlu ucundan çıkar (karakter merkezinden değil)
-  const mz = namluDuvarKontrol(game.player.x, game.player.y, atisNoktasi({
+  const mz = namluYolKontrol(game.player.x, game.player.y, namluDuvarKontrol(game.player.x, game.player.y, atisNoktasi({
     kimlik: "ben", charKey: game.player.charKey, costumeIdx: game.player.costumeIdx || 0, gunKey: game.player.gun || "", size: 70,
     x: game.player.x, y: game.player.y, aci3d: Math.atan2(dx, dy), bakisSol: dx < 0, walk: game.player.walkTimer || 0,
-  }));
+  })), target); // ENG1
   // NML2 (4 Aralık 2026): yön namlu ucundan hedefe ölçülür. Önce merkezden ölçülüyordu: mermi namludan merkez→hedef çizgisine
   // paralel gidiyor, namlu merkezden ~25 px yukarıdaysa (dikey telefon ekranı, kare tablosu yedeği) hayaletin üstünden ıskalıyordu
   // (kullanıcının telefonundaki sınama: "bazuka/kinkin/yagmur: hayalet hasar almadı"). Hedef namluya çok yakınsa merkez yönü kalır.
@@ -11506,7 +11507,7 @@ function gorunurPencereDisi(x, y, pay = 24) {
          y < cam.y - pay || y > cam.y + game.H + pay;
 }
 
-function nearestGhost(maxR) {
+function nearestGhost(maxR, yolAcik = false) { // ENG1: yolAcik: yalnız düz merminin ulaşabildiği hayaletler
   let best = null;
   let bestD = maxR;
   const cam = (online.mode && typeof gizliAvciKamera === "function" && gizliAvciKamera()) || game.camera; // GZH1: gizli hayaletsem avcım kendi çevresine ateş eder
@@ -11517,7 +11518,7 @@ function nearestGhost(maxR) {
         g.y < cam.y - pad || g.y > cam.y + game.H + pad) continue;
     if (g.elit && typeof elitHedefDisi === "function" && elitHedefDisi(g)) continue; // BEC1: görünmez gölge hedef olmaz
     const d = Math.hypot(g.x - game.player.x, g.y - game.player.y);
-    if (d < bestD) { best = g; bestD = d; }
+    if (d < bestD && (!yolAcik || atisYoluAcik(game.player.x, game.player.y, g))) { best = g; bestD = d; }
   }
   return best;
 }
@@ -12000,7 +12001,7 @@ function updateBot(dt, now, b = game.bot) {
   let hedef = null, en = 240;
   for (const g of game.ghosts) {
     const gd = Math.hypot(g.x - b.x, g.y - b.y);
-    if (gd < en) { en = gd; hedef = g; }
+    if (gd < en && atisYoluAcik(b.x, b.y, g)) { en = gd; hedef = g; } // ENG1
   }
   b.aimRaise = hedef ? Math.min(1, b.aimRaise + dt * 6) : Math.max(0, b.aimRaise - dt * 4);
   // BAK1: bot nişan alırken hedefine döner (oyuncunun ateşte hedefe bakması gibi); hedef kaybolunca silah inene
@@ -12020,10 +12021,10 @@ function updateBot(dt, now, b = game.bot) {
   const bakisHizali = !Number.isFinite(b.hedefAci) || Math.abs(Math.atan2(Math.sin(b.hedefAci - b.bakisAci), Math.cos(b.hedefAci - b.bakisAci))) < 0.35;
   if (hedef && bakisHizali && now - b.lastFire >= 750) {
     // NML1: bot mermisi de botun görünen namlu ucundan çıkar (drawBot ile aynı açı: hedefe dönük)
-    const mz = namluDuvarKontrol(b.x, b.y, atisNoktasi({
+    const mz = namluYolKontrol(b.x, b.y, namluDuvarKontrol(b.x, b.y, atisNoktasi({
       kimlik: "bot", charKey: "bot", costumeIdx: 0, gunKey: "", size: 62, x: b.x, y: b.y,
       aci3d: b.bakisAci, bakisSol: Math.sin(b.bakisAci) < 0, walk: b.walkTimer || 0,
-    }));
+    })), hedef);
     const a = Math.hypot(hedef.x - mz.x, hedef.y - mz.y) > 24 ? Math.atan2(hedef.y - mz.y, hedef.x - mz.x) : Math.atan2(hedef.y - b.y, hedef.x - b.x); // NML2
     game.projectiles.push({
       x: mz.x, y: mz.y, yeni: true, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460, life: 1.2,
@@ -12193,6 +12194,28 @@ function becomeSpectator() {
 function collidesWalls(x, y, r) {
   if (engelCarpisir(game.walls, x, y, r)) return true;
   return (typeof yolculukKopruKapaliNokta === "function" && yolculukKopruKapaliNokta(x, y, r)) || (typeof yolculukTakCarpisir === "function" && yolculukTakCarpisir(x, y, r)); // ZTK1: takın ayakları katı
+}
+
+// ENG1 (29 Aralık 2026, kullanıcı: "atış mümkün değilse atmasın ama havan atışı tipi bomba atışı atılabilir"): düz giden mermi (x, y)'den
+// g'ye varabiliyor mu? Merminin duvar kuralıyla aynı engeller (collidesWalls); mermi hayaletin gövdesine değince durduğu için yol orada biter.
+// Kavisli atışlar (bomba, Top kulesi, topçu birliği, zeplin balonu) buna bakmaz.
+function atisYoluAcik(x, y, g) {
+  const r = SBT.mermiDuvarYaricap, dx = g.x - x, dy = g.y - y, d = Math.hypot(dx, dy), ulas = d - (g.r || 22) - SBT.mermiVurusPay;
+  if (ulas <= 0) return true;
+  if (engelYoluKeser(game.walls, x, y, x + dx / d * ulas, y + dy / d * ulas, r)) return false;
+  const kopru = typeof yolculukKopruKapaliNokta === "function", tak = typeof yolculukTakCarpisir === "function";
+  if (!game._yolculukDuzen || !(kopru || tak)) return true;
+  for (let n = Math.ceil(ulas / 8), i = 1; i <= n; i++) {
+    const nx = x + dx / d * ulas * i / n, ny = y + dy / d * ulas * i / n;
+    if ((kopru && yolculukKopruKapaliNokta(nx, ny, r)) || (tak && yolculukTakCarpisir(nx, ny, r))) return false;
+  }
+  return true;
+}
+// ENG1: avcının önü açıkken yandaki namlu ucu engele takılıyorsa mermi gövde ekseninden çıkar
+function namluYolKontrol(px, py, m, g) {
+  if (atisYoluAcik(m.x, m.y, g) || !atisYoluAcik(px, py, g)) return m;
+  const d = Math.hypot(g.x - px, g.y - py) || 1, k = Math.min(14, d / 2) / d;
+  return { x: px + (g.x - px) * k, y: py + (g.y - py) * k };
 }
 
 // ====== ÇİZİM ======

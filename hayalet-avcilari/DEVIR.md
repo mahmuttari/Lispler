@@ -1,5 +1,11 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): ENG1 engel arkasından ateş yok (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla"; Play yok; istek: "Karakter dağın arkasından engelin arkasından ateş etmeye alışıyor atış mümkün değilse atmasın ama havan atışı tipi bomba atışı atılabilir")
+- `www/engeller.js` engelYoluKeser: iki nokta arası engel denetimi (sütun kovaları, kutu kırpma, 6 px örnek). `www/game.js` atisYoluAcik (duvar, kapalı köprü kapısı, arena kemeri) ve namluYolKontrol (namlu kapalı, gövde ekseni açıksa mermi gövdeden çıkar). `nearestGhost(maxR, true)` yalnız yolu açık hedefi verir.
+- Düz (engel keser): bütün karakter ve silah atışları, kendi nişan alan roket, bot, uzaktaki oyuncunun mermi görüntüsü, mitralyöz/saçma/buz kulesi, ok totemi, buz büyücüsü, kara araçlarının kendi atışı, Ateş Canavarı.
+- Havadan (serbest): bomba, top kulesi, topçu, okçu, zeplin ve bombardıman balonu, şimşek, dondurma, şimşek totemi, uçan araçlar, robot yumruğu. Elle yön verilen roket ve elle basılan araç atışı değişmedi.
+- Kule, buz büyücüsü, ok totemi, araç ve Ateş Canavarı eskiden engelin içinden vuruyordu; artık vurmaz. Oda sunucusu ve Firebase kuralı değişmedi (istemci atışı hiç bildirmez).
+- Sınama `test/eng1.test.mjs` (`WWW=` başka sürüm, `OLC=1` yalnız ölçüm). Gerçek telefonda denenmedi.
 ## 29 Aralık 2026 (yerel, MARFEN): GRS1 mağara duvarları ve harita görsel düzeltmeleri (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla", "Hepsini yayına al, tamamını"; Play yok)
 - `www/magara.js` magaraKayaHatti: mağara duvarı köşeli değil, düzensiz girintili çıkıntılı; hat yalnız kayanın içine kayar (koridor daralmaz). Görünen çizgi ile çarpışma aynı uzaklık alanından (`carpisma.uzaklik`, engeller.js).
 - SUD1 (`timsah.js`, `kayik.js`, `UlkeHarita.suMu`): timsah yalnız gerçek sudan çıkar, kayık ülke dışındaki gri alana girmez. MHT3: mağaradayken küçük harita gizlenir.

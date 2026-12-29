@@ -950,7 +950,8 @@ function aracSur(dt, now) {
   P.x = T.x; P.y = T.y;
   P.facing = T.govdeA;
   // taret: görüştekiler arasında en yakın hayalete döner; yoksa gövde yönüne (robotta silah yok: yumruk her yöne)
-  const hedef = typeof nearestGhost === "function" ? nearestGhost(tr.menzil) : null;
+  // ENG1: yer aracının düz silahı engelin arkasındaki hayalete kendiliğinden ateş etmez; uçan araç üstten atar, robot yumruğu engeli aşar
+  const hedef = typeof nearestGhost === "function" ? nearestGhost(tr.menzil, !tr.ucar && tr.silah !== "yumruk") : null;
   T.hedef = hedef;
   const hA = hedef ? Math.atan2(hedef.y - T.y, hedef.x - T.x) : T.govdeA;
   if (tr.silahDon === false) T.taretA = T.govdeA;

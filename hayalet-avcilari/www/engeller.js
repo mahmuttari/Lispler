@@ -781,6 +781,33 @@
     return false;
   }
 
+  // ENG1: (x0, y0) → (x1, y1) doğrusu, r yarıçaplı mermi için listedeki bir engele takılıyor mu? Önce dikdörtgenle eleme (çoğu engel
+  // burada düşer), sonra yalnız dikdörtgenin içinde kalan parçada 6 px adımla biçime bakılır.
+  function engelYoluKeser(liste, x0, y0, x1, y1, r) {
+    if (!liste || !liste.length) return false;
+    const kolonlar = kolonlarAl(liste), dx = x1 - x0, dy = y1 - y0, boy = Math.hypot(dx, dy);
+    const i0 = Math.floor((Math.min(x0, x1) - r) / KOLON_GENISLIGI), i1 = Math.floor((Math.max(x0, x1) + r) / KOLON_GENISLIGI);
+    for (let i = i0; i <= i1; i++) {
+      const adaylar = kolonlar.get(i);
+      if (!adaylar) continue;
+      for (const o of adaylar) {
+        const ax = o.x - r, bx = o.x + o.w + r, ay = o.y - r, by = o.y + o.h + r;
+        let t0 = 0, t1 = 1;
+        if (dx === 0) { if (x0 <= ax || x0 >= bx) continue; }
+        else { const u = (ax - x0) / dx, v = (bx - x0) / dx; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); if (t0 >= t1) continue; }
+        if (dy === 0) { if (y0 <= ay || y0 >= by) continue; }
+        else { const u = (ay - y0) / dy, v = (by - y0) / dy; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); if (t0 >= t1) continue; }
+        if (!o.carpisma) return true;
+        const n = Math.max(1, Math.ceil((t1 - t0) * boy / 6));
+        for (let k = 0; k <= n; k++) {
+          const t = t0 + (t1 - t0) * k / n;
+          if (engelUzaklik(o.carpisma, x0 + dx * t - o.x, y0 + dy * t - o.y, r) < r) return true;
+        }
+      }
+    }
+    return false;
+  }
+
   // ---------- ortak ressamlar: kıyı taşları, su tabanı, diken, lav ----------
   // Biçimin hattına dizili yuvarlak taşlar (b: hattan dışarı kayma, en: en büyük taş)
   // LAV3a: dağınık biçimde (P.duzenli === false) taşlar ara sıra (~%6) eksik kalır, normal boyunca ±%30 kayar
@@ -2692,7 +2719,7 @@
     if (kip !== "on") onbellegiIsit(t0, s);
   }
 
-  Object.assign(window, { engelRastgele, engelTohumu, engelUzaklik, engelOlustur, objeKutusuUydur, objeResimAnahtari, engelBicimleriniKur, engelCarpisir, engelMesafesi, ENGEL_AILELERI,
+  Object.assign(window, { engelRastgele, engelTohumu, engelUzaklik, engelOlustur, objeKutusuUydur, objeResimAnahtari, engelBicimleriniKur, engelCarpisir, engelYoluKeser, engelMesafesi, ENGEL_AILELERI,
     engelOlcegi, engelTuvalleriBirak, tuvalBirak, engelResmi, engelResmiTam, suSeritResmi, engelBoya, engelleriCiz, lavCanli, ENGEL_CANLI,
     CANLI_SES, canliObjeSesi, OBJE_PARCA, OBJE_PARCA_HAREKET, objeParcaHazir, objeParcaDurum, objeParcaCiz });
   window.ENGEL_TEST = { sinirParca, resimCiz }; // SNR1 sınaması

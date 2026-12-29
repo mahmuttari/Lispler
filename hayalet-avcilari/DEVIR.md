@@ -1,5 +1,7 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### HRK1–HRK4 YAYINDA: 29 Ara 2026, oyundar.net (1340dd28). Kullanıcı (proje sohbeti, 15:32Z): "Tamam, hepsi çok iyi. Hepsini yayınla." Canlıda telefon boyutunda denendi: canlı çizim çalışıyor, sayfa hatası yok. Play yok. Gerçek telefonda ve iki cihazla çevrimiçi denenmedi. Aşağıdaki "yayın onayı yok" başlıkları yayından önceki durumdur.
+
 ### HRK4: canlı çizim ve hareket canlılığı 12 avcının hepsinde (29 Ara, yerel, YAYIN ONAYI YOK)
 - Kullanıcı (proje sohbeti, 29 Ara 15:09Z): "Tamam, harika olmuş. Bu şekilde 3 boyutlu canlı yapalım." Yayın cümlesi değil.
 - `CANLI_TEL = null` ve `HRK.acik = null`: bütün avcılar. Bekçi avcı (model) değişince sıfırlanır. 16 resimli pişmiş yürüyüş (HRK2) hâlâ yalnız Kinkin'de: pişmiş kare artık yalnız öteki oyuncularda, botta ve bekçi düşünce kullanılıyor.

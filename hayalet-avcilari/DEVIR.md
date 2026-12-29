@@ -1,5 +1,29 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): SRN1 İstanbul sarnıcı ve Kapadokya yeraltı şehri (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Bazı bölümlere sarnıçlar eklenebilir … yeraltı şehirleri eklenebilir bazı bölümlere.")
+- `www/magara-yapi.js` (index.html'de magara.js'ten SONRA): iki yeni mağara türü, `sarnic` ve `yeralti`. Yalnız Dünya Turu Türkiye'de; tek kişilikte bir gün sarnıç, bir gün yeraltı şehri gelir (UTC gün); çevrimiçi odada hep sarnıç. Denemek için `?yer=sarnic` / `?yer=yeralti`. Öteki ülkeler eski mağaralarla sürer.
+- 31 görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-YERALTI.md` → `araclar/yeralti_kes.py`), açılışta yüklenmez, ağız kurulunca istenir; 5 ses ElevenLabs. Pakete yaklaşık 0,6 MB. Oda sunucusu ve Firebase kuralı değişmedi.
+- Sınama `test/srn1.test.mjs`. Gerçek telefonda ve iki oyunculu odada denenmedi.
+
+## 29 Aralık 2026 (yerel, MARFEN): DON6 süslerin hareketi gerçek işleyişe uyar (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla"; Play yok; istek: "Maden arabasının animasyonu çok mantıksız … rayın eksenine dik … mantıklı hale getirelim")
+- `www/ulke-canli-donati.js`: `ULKE_DONATI_OZEL` (maden arabası, kızak, şaduf, ağ kolu, bambu, semafor, mekikler, hamak, salıncak …) ve yön, düzgün dönme, vinç, damla, ağaç gövdesi tabloları. Yalnız çizim; çarpışma, sunucu ve Firebase kuralı değişmedi.
+- DE-2 rayı yandan ve uzun (540 px, ChatGPT), tekerlek ayrı resim; US-2 çarkı ve EG-3 ayağı da yenilendi. Ray uzadığı için Almanya'nın 2. bölgesinde bir süs eksildi.
+- `www/canli-anim.js` koiCiz: ters yönde dönen koi halkası aynalanır.
+- Sınama `test/don6.test.mjs` (tarayıcısız). Gerçek telefonda denenmedi.
+## 29 Aralık 2026 (yerel, MARFEN): BMR1 bumerang ve pervaneli silahlar (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını." ve "Sen sınama bitmese de yayınla"; Play yok; istek: "Bumerang atışlarını güzelleştirelim Bumerang a benzeyen keskili pervaneli silahlar türet")
+- `www/pervane.js`: üç kalıcı silah (GUNS sonunda, sıra numaraları bozulmaz; sandıktan çıkmaz). `bumerang` 5.000 💰 kavis çizer, giderken ve dönerken vurur; `pervane` 15.000 💰 en çok 3 hayalete seker; `testere` 40.000 💰 hedefte 1,1 sn döner, çevresine vurur. Üçü de ele döner, engelden geri döner, atış başına bir düşman mermisi keser.
+- Konukta hasar `hit` olayıyla gider; sunucuya düz mermi (`atesBildir`) bildirilmez. Öbür oyuncunun atışı yalnız görüntüdür. Oda sunucusu ve Firebase kuralı değişmedi.
+- `www/uc-avci.js` firlat*: silah elde (yüzü kameraya döner), kol geriden öne savrulur, atınca el boşalır. `www/boss-saldiri.js` BS_BUM: top yerine gerçek bumerang; yol ve vuruş alanı aynı.
+- ENG1 (`engel-ates`) birleşince `_prvAcik` onun `atisYoluAcik`'ını kullanır; `fireProjectile`/`uzaktakiAtislar` yakınında elle birleştirme gerekebilir.
+- Görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-BUMERANG.md` → `araclar/bmr_kes.py`), ses ElevenLabs (`araclar/ses_uret_bumerang.py`). Sınama `test/bmr1.test.mjs`. Gerçek telefonda ve çevrimiçi odada denenmedi.
+
+## 29 Aralık 2026 (yerel, MARFEN): DNZ2 deniz hayvanları oynaşır, gemiler dalga bırakır (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla"; Play yok)
+- İstek (Mahmut): "3b deniz hayvanları acele gibi duruyor daha hareketli olsunlar oynaşsınlar", "Yüzen gemiler de dalga bıraksın arkasında".
+- `www/deniz-canlilari.js`: grup oyunları (`OYUN`, `mod`, `grupYurut`): yunus kovala/birlikte/halka/kuyruk, fok (artık ikişer) kovala/halka/sırtüstü/bak, köpek balığı atak/dönüş; balina sırayla kuyruk kaldırma, fırlama, kuyruk vurma. Sıçrama gerçek atış eğrisi (`atla`), burun yörüngeyi izler; hız ve dönüş yumuşak.
+- Kıyı: `acikBoy` burun, orta ve kuyruğa bakar, 50 px köpük payı bırakır; TUR.acik değerleri büyüdü, dar suya hayvan konmaz (Türkiye'de balina 3 → 1). Hayvanlar gemiye yol verir (`gemiYerleri`).
+- Gemi izi: `gemiIzi`, var olan dc-*.webp köpükleriyle; geminin yeri `UlkeHarita.gemiYer(i, t)` (ulke-haritasi.js), iz geçmiş anlardaki yerden bulunur. Yeni görsel ve ses yok.
+- Sınama: `test/dnz1.test.mjs` (hızlandırılmış 90 sn; `DenizCanlilari._t.adim`).
+
 ## 29 Aralık 2026 (yerel, MARFEN): ILK1 hayaletler ekran görülünce doğar (web yayını 29 Ara; kullanıcı: "hayalet bekleme düzeltmesini ... oyundar.net'e yayınla"; Play yok)
 - `www/bolum-yukle.js` ilkGoruntu*: bölüm başında ülke resimleri inip ekran 1,2 sn görülene dek doğum kilitli (`gec1SpawnKilit`); resim beklemesi en çok 20 sn, yükleme çubuğu görünür.
 - Çevrimiçinde kurucu oyun başında öbür oyuncuları en çok 6 sn bekler (`hz`: 0 → bölüm); ekranı açılmamış oyuncu ateş etmez, hasar almaz. Oda sunucusu ve Firebase kuralı değişmedi.

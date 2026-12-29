@@ -675,22 +675,29 @@ function bossSaldiriUstCiz(ctx) {
     if (s.k !== BS_BUM || s.t < -0.01) continue;
     if (!bsGorunur(s.x, s.y, 320)) continue;
     if (!renk) renk = bsRenk();
-    const e = s.t - s.d, boy = 38;
+    const e = s.t - s.d;
     ctx.save();
     if (e < 0) { // uyarı: boss'un elinde dönen, büyüyen bumerang
       const ilerleme = Math.max(0, s.t / s.d);
       ctx.translate(s.x, s.y - 4);
       ctx.globalAlpha = 0.4 + 0.5 * ilerleme;
-      bsBumResim(ctx, az ? 0 : s.t * 14, boy * (0.5 + 0.5 * ilerleme), renk);
+      // BMR1: boss kolunu geri çeker (bumerang yönün tersine iner), giderek hızlanarak döner
+      const ger = az ? 0 : Math.sin(Math.min(1, ilerleme * 1.15) * Math.PI) * 26;
+      ctx.translate(-Math.cos(s.a) * ger, -Math.sin(s.a) * ger);
+      bsBumResim(ctx, az ? 0 : s.t * (8 + 14 * ilerleme), 54 * (0.45 + 0.55 * ilerleme), renk, 0.2 + 0.3 * ilerleme);
     } else if (e <= BS_AC[BS_BUM]) {
+      if (!az) bsBumIz(ctx, s, renk);
       bsBumKonum(s, BS.p);
       ctx.translate(BS.p.x, BS.p.y);
       ctx.globalAlpha = 0.25; ctx.fillStyle = renk;
-      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); // parıltı
+      ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill(); // parıltı
       ctx.globalAlpha = 1;
-      bsBumResim(ctx, az ? 0 : e * 18, boy, renk);
+      const u = e / BS_AC[BS_BUM];
+      bsBumResim(ctx, az ? 0 : e * 20, 54 * (az ? 1 : 1 + 0.14 * Math.sin(Math.PI * u)), renk, 0.5); // BMR1: yolun ucunda yükselir
     }
     ctx.restore();
+    const yak = e - BS_AC[BS_BUM] + 0.14; // BMR1: ele dönüş pırıltısı (kuyruk 0,1 sn; son 0,14 sn'de başlar)
+    if (!az && yak > 0 && yak < 0.24 && typeof pervaneEfektCiz === "function") pervaneEfektCiz(ctx, { x: s.x, y: s.y - 6, boy: 80, maxLife: 0.24, life: 0.24 - yak });
   }
   for (const g of game.ghosts) {
     if (!g.isBoss || !(g.bk > 0)) continue;
@@ -710,7 +717,26 @@ function bossSaldiriUstCiz(ctx) {
     ctx.restore();
   }
 }
-function bsBumResim(ctx, ac, boy, renk) {
+// BMR1: bumerangın geçtiği yolun son parçası, uca doğru incelip sönen şerit
+const _bsIzP = { x: 0, y: 0 };
+function bsBumIz(ctx, s, renk) {
+  const t0 = s.t;
+  ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = renk;
+  bsBumKonum(s, _bsIzP);
+  let x = _bsIzP.x, y = _bsIzP.y;
+  for (let q = 1; q <= 8; q++) {
+    s.t = t0 - q * 0.03;
+    if (s.t < s.d) break;
+    bsBumKonum(s, _bsIzP);
+    ctx.globalAlpha = 0.5 * (1 - q / 9); ctx.lineWidth = 13 * (1 - q / 9);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(_bsIzP.x, _bsIzP.y); ctx.stroke();
+    x = _bsIzP.x; y = _bsIzP.y;
+  }
+  s.t = t0;
+  ctx.restore();
+}
+function bsBumResim(ctx, ac, boy, renk, halka) {
+  if (typeof pervaneResimCiz === "function" && pervaneResimCiz(ctx, "bmr-boss", 0, 0, boy, ac, halka)) return; // BMR1: gerçek bumerang
   if (typeof boss3dAtisKare === "function" && boss3dAtisKare(ctx, 0, Math.floor(((ac / (Math.PI * 2)) * 16 % 16 + 16) % 16), boy)) return; // BSM1: 3B küre (dönüş kareyle)
   ctx.rotate(ac);
   if (typeof gorsel === "function" && typeof gorselKutuya === "function" && gorsel("atis-boss")) { gorselKutuya(ctx, "atis-boss", -boy / 2, -boy / 2, boy, boy); return; }

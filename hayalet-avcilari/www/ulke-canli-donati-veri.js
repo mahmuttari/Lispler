@@ -4,7 +4,7 @@ const ULKE_DONATI_VERI = {
   TR: [["Su değirmeni", "don", 106], ["Köy çeşmesi", "dus", 62], ["Çaydanlık", "yuk", 62]],
   UA: [["Çıkrıklı kuyu", "eks", 82, 10, 1], ["Ayçiçeği", "yal", 82], ["Asılı çömlekler", "sal", 82]],
   PL: [["Kömür ocağı", "yuk", 82], ["Tuz madeni çıkrığı", "don", 82], ["Mantar dizisi", "sal", 82]],
-  DE: [["Oluk çarkı", "don", 62], ["Maden vagonu", "kay", 62], ["Asma tabela", "sal", 82]],
+  DE: [["Oluk çarkı", "don", 62], ["Maden vagonu", "kay", 73], ["Asma tabela", "sal", 82]],
   GB: [["Kanal teknesi", "bob", 82], ["Rüzgâr ölçer", "eks", 82, 8, 3], ["Çiçek sepeti", "sal", 82]],
   FR: [["Yel değirmeni", "don", 130], ["Bahçe çeşmesi", "dus", 82], ["Ekmek fırını", "yuk", 82]],
   IT: [["Kanal kayığı", "bob", 62], ["Çamaşır ipi", "sal", 82], ["Meydan çeşmesi", "dus", 82]],

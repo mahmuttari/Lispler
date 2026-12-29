@@ -30,6 +30,11 @@ try {
   S('dört tür de denizde', ['yunus', 'kopekbaligi', 'balina', 'fok'].every((k) => o.say[k] > 0), JSON.stringify(o.say));
   S('hiçbiri karaya çıkmıyor', Object.values(o.enAz).length === 4 && Object.values(o.enAz).every((v) => v > 0), JSON.stringify(o.enAz));
   S('yüzüyorlar', o.yol > 0, `${o.yol}/${o.n}`); S('sesler çalıyor', Object.keys(o.calinan).length >= 3, JSON.stringify(o.calinan) + ' ' + o.ses);
+  // DNZ2: hızlandırılmış 90 sn: gövde kıyı payına girmez, gruplar oynar, geminin ardında iz çizilir
+  const z = await p.evaluate(async () => { game.paused = true; const D = DenizCanlilari, T = D._t, U = UlkeHarita, r = { pay: 1e9, oyun: {}, zip: 0 }; const ilk = D.liste.map((c) => T.acikBoy(c, c.x, c.y, c.yon)); r.basta = Math.round(Math.min(...ilk));
+    for (let i = 0; i < 3600; i++) { T.adim(1 / 40); if (i < 400) continue; for (const c of D.liste) { r.pay = Math.min(r.pay, T.acikBoy(c, c.x, c.y, c.yon)); if (c.zip && !c._z) r.zip++; c._z = !!c.zip; r.oyun[c.G.mod] = 1; } }
+    const g = U.gemiYer(0, U.gemiAn()); Object.defineProperty(game, 'camera', { configurable: true, get: () => ({ x: Math.max(0, g.x - game.W / 2), y: Math.max(0, g.y - game.H / 2) }), set() {} }); await new Promise((r) => setTimeout(r, 1200)); r.iz = D.gemi; r.pay = Math.round(r.pay); r.oyun = Object.keys(r.oyun); return r; });
+  S('gövde kıyı köpüğüne girmiyor', z.pay > -34, JSON.stringify([z.basta, z.pay])); S('gruplar oynuyor ve atlıyor', ['kovala', 'birlikte'].every((m) => z.oyun.includes(m)) && z.zip > 10, z.oyun.join(',') + ' ' + z.zip); S('geminin ardında dalga izi', z.iz > 0, String(z.iz));
   S('sayfa hatası yok', !p.hata.length, p.hata.join(' | ')); S('eksik dosya yok', !p.eksik.length, p.eksik.join(' ')); if (process.env.RESIM) await p.screenshot({ path: process.env.RESIM }); await p.kapat();
   const q = await ac('TR', '&denizcanli=0'); await q.waitForTimeout(1500); S('kapatılınca eski deniz', await q.evaluate(() => !DenizCanlilari.hazir && !DenizCanlilari.liste.length) && !q.hata.length, q.hata.join(' | ')); await q.kapat();
   const e = await ac('TR', '', /dc-.*\.glb/); await e.waitForTimeout(2500); S('modeller inmezse oyun sürüyor', await e.evaluate(() => !DenizCanlilari.hazir && game.running) && !e.hata.length, e.hata.join(' | ')); await e.kapat();

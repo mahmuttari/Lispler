@@ -63,6 +63,12 @@ try {
   __git(ic.tunel.x,ic.tunel.y-200);__adim(0.3);__git(ic.tunel.x,ic.tunel.y);__adim(3);r.disarida=!MAGARA_TEST.durum().ic;r.W=game.worldW;r.bitti=MAGARA_TEST.durum().temiz;return r;});
     ok(`${tur}: temizlenir, hazineler kırılır, sandık açılır, dışarı çıkılır`, o.temiz && o.kirik === 4 && o.sandikAcik && o.disarida && o.bitti, JSON.stringify(o));
   }
+  const sira = await p.evaluate(() => {
+    history.replaceState(null, '', '?'); if (game.running) endGame(false); online.mode = null; startGame({ tur: true }); game.paused = true;
+    const D = Date.now, gun = (n) => { Date.now = () => 864e5 * n + 5; return magaraYapiSec(); };
+    const r = [gun(20000), gun(20001), gun(20002)]; online.mode = 'host'; r.push(gun(20001)); online.mode = null; Date.now = D; return r.join();
+  });
+  ok('tek kişilikte gün gün sırayla, çevrimiçi odada hep sarnıç', sira === 'sarnic,yeralti,sarnic,sarnic', sira);
   const eski = await p.evaluate(() => { endGame(false); startGame(); game.paused = true; game.level = 2; __adim(0.05); return MAGARA_TEST.durum().agiz && MAGARA_TEST.durum().agiz.tur; });
   ok('öteki bölümlerde eski mağara türleri', ['kristal', 'buz', 'lav', 'maden', 'orman'].includes(eski), String(eski));
   ok('sayfa hatası yok', !hatalar.length, hatalar.slice(0, 3).join(' | '));

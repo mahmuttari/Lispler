@@ -565,9 +565,57 @@ function silahDukkanKurKod(gunKey) {
       for (const [x, renk] of [[-2.6, "#ef4444"], [0, "#22c55e"], [2.6, "#3b82f6"]]) susKure(s, 2.2, renk, x, 3.5);
       return s;
     }
+    case "bumerang": case "pervane": case "testere": return firlatSilahKur(gunKey); // BMR1
     default: return null;
   }
 }
+// BMR1: elde tutulan bumerang/pervane/testere. ChatGPT resmi üst üste dört ince katmanla kalınlık kazanır; yüz avcının yanına ve yukarı bakar
+// (kamera hem yandan hem önden görür). Resim iskeletten sonra inerse katmanlar o an eklenir ve bu silahın pişmiş duruşları atılır.
+const FIRLAT_SILAH = { bumerang: 1, pervane: 1, testere: 1 };
+const _firlatMal = {}, _firlatBekleyen = [];
+function firlatKatman(g, k) {
+  const im = typeof gorsel === "function" ? gorsel("silah-" + k) : null;
+  if (!im) return false;
+  if (!_firlatMal[k]) {
+    const h = new THREE.Texture(im); h.colorSpace = THREE.SRGBColorSpace; h.needsUpdate = true;
+    _firlatMal[k] = [new THREE.MeshBasicMaterial({ map: h, alphaTest: 0.5, side: THREE.DoubleSide }), new THREE.MeshBasicMaterial({ map: h, alphaTest: 0.5, side: THREE.DoubleSide, color: 0x6b6480 })];
+  }
+  const d = new THREE.Group(), geo = new THREE.PlaneGeometry(32, 32);
+  geo.boundingBox = new THREE.Box3(new THREE.Vector3(-16, -16, -16), new THREE.Vector3(16, 16, 16)); // kamera yönüne döndüğü için sınır küptür (kırpılmasın)
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 24);
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.Mesh(geo, _firlatMal[k][i === 0 || i === 3 ? 0 : 1]);
+    m.userData.kat = (i - 1.5) * 1.1; m.onBeforeRender = firlatYuzDon; d.add(m);
+  }
+  d.position.set(0, -9, 3); // yerel -Y ileri, +Z yukarı
+  g.add(d);
+  return true;
+}
+// Yassı bıçak hangi yöne bakılırsa bakılsın görünsün: yüzü hafif yatık olarak kameraya döner (yoksa yandan ince bir çizgi kalıyordu)
+const _fyK = new THREE.Vector3(), _fyO = new THREE.Vector3(), _fyQ = new THREE.Quaternion(), _fyE = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.42, 0.38, 0.5));
+function firlatYuzDon(_r, _s, kam) {
+  this.parent.matrixWorld.decompose(_fyK, _fyQ, _fyO);
+  _fyO.set(Math.abs(_fyO.x), Math.abs(_fyO.y), Math.abs(_fyO.z));
+  kam.getWorldQuaternion(_fyQ).multiply(_fyE);
+  this.matrixWorld.compose(_fyK, _fyQ, _fyO);
+  const e = this.matrixWorld.elements, z = this.userData.kat;
+  e[12] += e[8] * z; e[13] += e[9] * z; e[14] += e[10] * z;
+}
+function firlatSilahKur(k) {
+  const g = grup(), namlu = new THREE.Object3D();
+  namlu.position.set(0, -24, 3); g.add(namlu);
+  if (!firlatKatman(g, k)) _firlatBekleyen.push([g, k]);
+  return { grup: g, namlu, ucBulundu: true };
+}
+window.addEventListener("gorsel-yuklendi", () => {
+  for (let i = _firlatBekleyen.length - 1; i >= 0; i--) {
+    const [g, k] = _firlatBekleyen[i];
+    if (!firlatKatman(g, k)) continue;
+    _firlatBekleyen.splice(i, 1);
+    for (const [ak, v] of [..._onbellek]) if (zirhAyir(v.gunKey).gun === k) onbellekSil(ak, v, true);
+    for (const a of [..._isinmaBasladi]) if (zirhAyir(a.split("|")[2]).gun === k) _isinmaBasladi.delete(a);
+  }
+});
 
 let _rampaYumusak = null;
 function rampaYumusakAl() {
@@ -1189,7 +1237,7 @@ function rigAl(charKey, costumeIdx, gunKey) {
     bacakOlc(rig); klipBagla(charKey, rig); rigler.set(k, rig);
     rig.pozKalca0 = rig.kalca.position.clone(); // SUR1/POZ1: kalçanın dinlenme konumu (klipBagla dinlenmeye döndürür); pozSifirla buna döner
     const zk = zirhAyir(gunKey); // AZR2: zırh payı silah sayılmaz
-    rig.tepGun = zk.gun; rig.tepYakin = (charKey === "veryi" || charKey === "kent") && !zk.gun; // TPM2: gövde tepmesinin gücü
+    rig.tepGun = zk.gun; rig.firlat = !!FIRLAT_SILAH[zk.gun]; rig.tepYakin = rig.firlat || ((charKey === "veryi" || charKey === "kent") && !zk.gun); // TPM2: gövde tepmesinin gücü
     if (charKey === "bot" && costumeIdx > 0) ulkeRigSiniri(k);
     if (zk.zirh) zirhRigSiniri(k); // AZR2: zırhlı iskelet sınırı
   } else if (zirhAyir(gunKey).zirh) { // AZR2: LRU
@@ -1599,7 +1647,8 @@ function klipUygula(rig, kl, nisanAgirlik, rec, salinim) {
     rig.kalca.rotation.y *= yaw; rig.govde.rotation.y *= yaw;
     const L = (a, b) => a + (b - a) * w;
     const os = rig.omuzSag.rotation, ds = rig.dirsekSag.rotation, es = rig.elSag.rotation;
-    os.set(L(os.x, -Math.PI / 2 - 0.35 * rec + salinim * 0.03), os.y * (1 - w), os.z * (1 - w), "XYZ");
+    const fx = !rig.firlat ? -Math.PI / 2 - 0.35 * rec + salinim * 0.03 : rec > 0.02 ? -Math.PI / 2 + 0.55 * (1 - rec) : -2.3 + salinim * 0.04; // BMR1: kol geride hazır, atışta öne savrulur
+    os.set(L(os.x, fx), os.y * (1 - w), os.z * (1 - w), "XYZ");
     ds.set(L(ds.x, -0.06 - 0.12 * rec), ds.y * (1 - w), ds.z * (1 - w), "XYZ");
     es.set(L(es.x, -0.15 * rec), es.y * (1 - w), es.z * (1 - w), "XYZ");
   }
@@ -1895,7 +1944,7 @@ function canlandir(rig, d, o, dt, simdi) {
   const rec = poz ? 0 : Math.max(0, Math.min(1, o.shootRecoil || 0));
   const bacakGenlik = kos ? Math.max(0.87, rig.adimGenlik || 0.52) : (rig.adimGenlik || ADIM_GENLIK_AZ);
   const kolOran = Math.min(1.5, bacakGenlik / 0.52);
-  const yakin = !poz && (o.charKey === "veryi" || o.charKey === "kent") && !zirhAyir(o.gunKey).gun; // AZR2: zırh silah sayılmaz; // çekiç/hançer: ateşte yay çizerek iner; SLH4: envanter silahı takılıysa nişan alır
+  const yakin = !poz && (rig.firlat || ((o.charKey === "veryi" || o.charKey === "kent") && !zirhAyir(o.gunKey).gun)); // BMR1: fırlatma da kolu geriden öne savurur // AZR2: zırh silah sayılmaz; // çekiç/hançer: ateşte yay çizerek iner; SLH4: envanter silahı takılıysa nişan alır
   const tekme = !poz && o.ozel === "tekme"; // Fanatik'in Tornado Tekme gücü
   const sevinc = !poz && o.ozel === "sevinc"; // bölüm sonu kutlaması
   d.nisan += ((poz ? 0 : (onizleme || o.nisan || (o.aimRaise || 0) > 0.4 || rec > 0.05 ? 1 : 0)) - d.nisan) * (dt > 0 ? 1 - Math.exp(-10 * dt) : 1);
@@ -2007,6 +2056,10 @@ function canlandir(rig, d, o, dt, simdi) {
   }
   else if (rig.silahGrup && rig.silahAci) {
     rig.silahGrup.rotation.x = rig.silahAci.dinlen + (rig.silahAci.nisan - rig.silahAci.dinlen) * d.nisan;
+  }
+  if (rig.firlat && rig.silahGrup) { // BMR1: fırlatılınca el boşalır (ağın kendisi gizlenir; katmanlı çizim grubun görünürlüğünü değiştirir)
+    const bos = rec > 0.3;
+    rig.silahGrup.traverse((n) => { if (n.userData.kat !== undefined) n.visible = !bos; });
   }
   if (rig.silahGrup) rig.silahGrup.visible = otur !== "oturAta"; // SUR2: sürüşte (motor) silah gizli; başka her durumda görünür
   // Ok yalnız nişanda ve ateş ederken görünür (Güllu'nun yayı; GUL2: nişanda da)
@@ -2137,7 +2190,7 @@ function yerSec(s, gorunum) {
 
 // ATL1: atlas yardımcıları. Model anahtarı avciGlbAnahtar (aynı GLB'yi kullanan kostümler tek atlas modelidir); ülke botu (aksesuarlı) atlas dışı.
 // Durum: 0 atlasta yok (canlı pişirme), 1 yükleniyor, 2 var.
-const NADIR_SILAH_3D = { buzkristal: 1, firtina: 1, kuyruklu: 1 }; // AZR4: nadir silahlar atlasta yok, 3B yoldan çizilir
+const NADIR_SILAH_3D = { buzkristal: 1, firtina: 1, kuyruklu: 1, bumerang: 1, pervane: 1, testere: 1 }; // AZR4: nadir silahlar atlasta yok, 3B yoldan çizilir
 function atlasModel(charKey, costumeIdx, gunKey) { const zk = zirhAyir(gunKey); return (charKey === "bot" && costumeIdx > 0) || efsaneKostumMu(charKey, costumeIdx) || zk.zirh || NADIR_SILAH_3D[zk.gun] ? null : avciGlbAnahtar(charKey, costumeIdx); } // AZR2: zırhlı avcı atlas dışı
 function atlasDurum(charKey, costumeIdx, gunKey) {
   if (!_atlasAcik) return 0;

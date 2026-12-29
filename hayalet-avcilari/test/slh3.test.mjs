@@ -15,7 +15,7 @@ const PW = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwr
 const { chromium } = await import(pathToFileURL(PW).href);
 const CHROMIUM = process.env.CHROMIUM || '/opt/pw-browsers/chromium';
 const KARAKTER = 'kinkin veryi kornet mark kent ponko gul rani beti fanatik silsen sercin'.split(' ');
-const SILAH = 'baloncuk lazer yesil pompali bazuka yildiz ejder gokkusagi'.split(' ');
+const SILAH = 'baloncuk lazer yesil pompali bazuka yildiz ejder gokkusagi bumerang pervane testere'.split(' '); // BMR1: son üçü
 const HEPSI = [...KARAKTER, ...SILAH];
 const SES = 'superEnerji superYildirim superYay superOk superKristal superKristalYagmur superSekme superSekmeBuyuk superSok superSokBuyuk superPatla superPatlaBuyuk'.split(' ');
 const sonuclar = [];
@@ -90,7 +90,7 @@ try {
 
   // Profil
   const pr = await p.evaluate(() => JSON.parse(JSON.stringify(SUPER_PROFIL)));
-  sina('20 silahın (12 imza + 8 envanter) süper profili tanımlı', () => assert.deepEqual(Object.keys(pr).sort(), [...HEPSI].sort()));
+  sina('23 silahın (12 imza + 11 envanter) süper profili tanımlı', () => assert.deepEqual(Object.keys(pr).sort(), [...HEPSI].sort()));
   sina('olasılıklar %4-%15 arası ve karışık (en az 12 farklı oran)', () => {
     for (const k of HEPSI) assert.ok(pr[k].p >= 0.04 && pr[k].p <= 0.15, `${k}=${pr[k].p}`);
     assert.ok(new Set(HEPSI.map((k) => pr[k].p)).size >= 12);

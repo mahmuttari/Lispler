@@ -17,9 +17,11 @@ function magaraYapiMi(tur) { return YAPI_TURLER.includes(tur); }
 function magaraYapiKaydi() {
   const u = typeof turUlkesi === "function" ? turUlkesi() : null, liste = u && YAPI_ULKE[u.kod];
   if (!liste) return null;
+  // Çevrimiçi odada herkes aynı yapıyı görsün: hep ilk satır. Tek kişilikte yapılar gün gün sırayla gelir.
+  if (typeof online !== "undefined" && online && online.mode) return liste[0];
   let ist = "";
   try { ist = new URLSearchParams(location.search).get("yer") || ""; } catch (e) { /* adres yok */ }
-  return liste.find((q) => q[0] === ist) || liste[0];
+  return liste.find((q) => q[0] === ist) || liste[Math.floor(Date.now() / 864e5) % liste.length];
 }
 function magaraYapiSec() { const k = magaraYapiKaydi(); return k ? k[0] : null; }
 // Ülke haritasında yapının gerçek yeri (dünya oranı); harita ülke biçiminde değilse null

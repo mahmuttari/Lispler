@@ -15,6 +15,115 @@ const ULKE_DONATI_TAU = Math.PI * 2;
 // Hız 'don' formülüyle aynı, ×ULKE_DONATI_EKS_HIZ (kare geçişi 10-12 kare/tur: 'don'daki yavaşlıkta takılır görünürdü).
 const ULKE_DONATI_EKS_HIZ = 2;
 
+// ---------------------------------------------------------------------------------------------------------------
+// DON6 (29 Ara 2026, kullanıcı: "maden arabası rayın eksenine dik gidip geliyor, mantıksız animasyonları mantıklı hale getirelim"):
+// hareketi genel türe uymayan donatılar nesnenin gerçek işleyişine göre oynar. Yalnız çizim; yerleşim, kutu ve ağ değişmez.
+//   bag: parçanın gövdedeki yeri (gövdeye oran), mf: parçanın mafsalı (parçaya oran), ol: parça ölçeği (sayı ya da [en, boy])
+//   oz: özel çizici (ULKE_DONATI_OZCIZ). Uzunluklar resim pikseli (×b.s = oyun pikseli).
+const ULKE_DONATI_OZEL = {
+  "DE-2": { oz: "ray", yol: 158, sure: 6, dur: 1.3, teker: [[56.5, 151], [142, 151]], yari: 27 },                 // araba rayın üstünde, tekerlek yol/yarıçap kadar döner
+  "RU-1": { oz: "kizak", a: [0.46, 0.3], b: [0.74, 0.72], aci: 0.72, ol: 0.62 },                                   // kızak kar yolundan aşağı kayar, yavaşça yukarı çekilir
+  "GH-1": { oz: "mekik", bag: [0.5, 0.42], ol: 0.5, yol: 0.15, aci: 0 },
+  "PE-2": { oz: "mekik", bag: [0.55, 0.33], ol: 0.5, yol: 0.14, aci: 0.2 },
+  "AF-2": { oz: "tarak", bag: [0.5, 0.5], ol: 0.5, yol: 0.17 },                                                     // kirkit: dişler aşağı, dokumayı yukarıdan döver
+  "IN-1": { oz: "kaldirac", bag: [0.66, 0.07], ol: 0.8, kol: "kol", mf: [141, 50], a0: -0.05, a1: 0.55, sure: 7, asili: [["ag", 207, 14, 112, 2, 0.8]] },
+  "EG-3": { oz: "kaldirac", bag: [0.525, 0.105], ol: 1, kol: "kol", mf: [84, 9], a0: 0.32, a1: -0.3, sure: 6, asili: [["agirlik", 134, 10, 21, 2, 1], ["kova", 6, 12, 15.5, 2, 1]] },
+  "JP-1": { oz: "bambu", bag: [0.66, 0.2], mf: [0.55, 0.5] },
+  "KE-2": { oz: "semafor", mf: [0.5, 0.1], ol: 0.72 },
+  "MX-2": { oz: "asili", bag: [0.5, 0.13], k: 0.16, sy: 0.05, per: 3.4 },                                          // hamak: iki ucu bağlı, karnı sallanır
+  "MA-3": { oz: "asili", bag: [0.595, 0.35], ol: 1.05, k: 0.05, sy: 0.015, per: 3.1 },                               // halı iki kancada
+  "UA-3": { oz: "asili", bag: [0.5, 0.42], ol: 0.74, k: 0.1, sy: 0, per: 2.3 },                                    // çömlek ipi iki çit kazığına bağlı
+  "PL-3": { oz: "asili", bag: [0.515, 0.34], ol: 0.7, k: 0.09, sy: 0, per: 2.2 },                                  // kurutma ipi iki direğe bağlı
+  "YE-3": { oz: "asili", bag: [0.5, 0.33], ol: [0.68, 0.56], k: 0.015, sy: 0.085, per: 2.6 },                       // salıncak öne arkaya (karşıdan: boyu uzar kısalır)
+  "US-3": { oz: "asili", bag: [0.55, 0.36], ol: 0.56, k: 0.01, sy: 0.06, per: 3 },
+  "PS-2": { oz: "tas", yol: 0.07, per: 9 },                                                                        // değirmen taşı teknede yuvarlanır
+  "US-2": { mf: [0.511, 0.485] }, "CO-2": { bag: [0.755, 0.35] }, "ET-3": { bag: [0.945, 0.5] },                                                   // askı kancanın ucunda
+  "ZA-3": { bag: [0.5, 0.3] }, "AR-1": { bag: [0.65, 0.21], mf: [0.25, 1] },                                       // duman ızgaranın üstünden, buhar çaydanlığın ağzından
+};
+function ulkeDonatiOzel(p) { return p._oz !== undefined ? p._oz : (p._oz = ULKE_DONATI_OZEL[p.kod + "-" + p.n] || null); }
+// Dönen parçanın yönü (+1 ekranda saat yönü): su çarkında suyun akışına, fırıldakta kanat kıvrımına, yel değirmeninde alışılmış yöne uyar.
+const ULKE_DONATI_YON = { "DZ-1": -1, "IQ-1": -1, "KR-1": -1, "PK-2": -1, "CN-1": -1, "FR-1": -1, "RU-3": -1 };
+// Düzgün dönenler (su çarkı, elle çevrilen çark): esinti dalgalanması yok denecek kadar az. Kalanı rüzgârla döner.
+const ULKE_DONATI_DUZGUN = { "TR-1": 1, "DE-1": 1, "BR-2": 1, "DZ-1": 1, "UG-3": 1, "IN-2": 1, "IQ-1": 1, "AF-1": 1, "KR-1": 1, "EG-1": 1, "PH-3": 1, "US-2": 1, "CO-3": 1, "NG-3": 1, "UZ-1": 1, "TZ-1": 1, "MM-2": 1, "MA-2": 1 };
+// Yük çeken makaralar: sarar, durur, geri salar, durur.
+const ULKE_DONATI_VINC = { "PL-2": 1, "ZA-1": 1, "ET-2": 1, "UA-1": 1, "YE-2": 1 };
+// Damla: [su yüzeyi (gövde yüksekliğine oran), ölçek, saniyede damla]; damla ağızda büyür, hızlanarak düşer, su yüzeyinde kaybolur.
+const ULKE_DONATI_DAMLA = { "TR-2": [0.675, 0.3, 0.8], "FR-2": [0.73, 0.28, 0.8], "IT-3": [0.69, 0.42, 0.8], "DZ-3": [0.73, 0.2, 0.9], "NG-1": [0.94, 0.45, 0.55], "PS-3": [0.74, 0.25, 0.8], "MY-2": [0.745, 0.3, 0.3], "ID-1": [0.69, 0.28, 0.8], "CA-1": [0.74, 0.3, 0.32] };
+// Kalın gövdeli ağaçlar: gövdenin alt payı kıpırdamaz, yalnız taç eğilir.
+const ULKE_DONATI_GOVDE = { "YE-1": 0.4, "PS-1": 0.35, "MZ-3": 0.32, "IN-3": 0.38, "IR-2": 0.42, "UZ-2": 0.36, "RU-2": 0.4 };
+
+function _udYumusak(u) { return u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (u * (6 * u - 15) + 10); }
+// Gidiş geliş 0..1: git (sure), dur (bekle), dön (sure), dur. Hız uçlarda sıfıra iner.
+function ulkeDonatiGidis(t, faz, sure, bekle) {
+  const T = 2 * (sure + bekle), u = (((t / T + faz) % 1) + 1) % 1 * T;
+  return u < sure ? _udYumusak(u / sure) : u < sure + bekle ? 1 : u < 2 * sure + bekle ? 1 - _udYumusak((u - sure - bekle) / sure) : 0;
+}
+// Tek resim basar: mafsal (mx, my) (px, py)'de, w × h oyun pikseli; k: yana yatırma (alt/üst sabit), a: dönme
+function ulkeDonatiBas(ctx, im, px, py, w, h, mx, my, a, k, olcek, ayna) {
+  const e = gorselKucuk(im, w, h, olcek);
+  ctx.save(); ctx.translate(px, py);
+  if (a) ctx.rotate(a);
+  if (ayna || k) ctx.transform(ayna ? -1 : 1, 0, k || 0, 1, 0, 0);
+  ctx.drawImage(e ? e.c : im, -mx, -my, w, h);
+  ctx.restore();
+}
+// Çiziciler: x, y gövdenin sol üstü (oyun pikseli); b boyut; t sn; az: az hareket (durağan, mantıklı bir poz)
+const ULKE_DONATI_OZCIZ = {
+  ray(ctx, p, O, pim, x, y, b, t, az, olc) {
+    const S = b.s, v = az ? 0.35 : ulkeDonatiGidis(t, p.faz, O.sure, O.dur), yol = (v * 2 - 1) * O.yol, tk = gorsel(ulkeDonatiAnahtar(p.kod, p.n, "teker"));
+    const cx = x + b.ax * b.gw + yol * S, cy = y + b.ay * b.gh, r = O.yari * S;
+    ulkeDonatiBas(ctx, pim, cx, cy, b.pw, b.ph, b.pw / 2, b.ph / 2, 0, 0, olc);
+    if (tk) for (const q of O.teker) ulkeDonatiBas(ctx, tk, cx - b.pw / 2 + q[0] * S, cy - b.ph / 2 + q[1] * S, 2 * r + 2 * S, 2 * r + 2 * S, r + S, r + S, yol / O.yari, 0, olc);
+  },
+  kizak(ctx, p, O, pim, x, y, b, t, az, olc) { // 0-1,6 sn hızlanarak iner, durur, 5 sn'de yavaşça yukarı çekilir, durur
+    const u = (t + p.faz * 9.4) % 9.4, v = az ? 0.4 : u < 1.6 ? (u / 1.6) * (u / 1.6) * (2.2 - 1.2 * (u / 1.6)) : u < 2.8 ? 1 : u < 7.8 ? 1 - _udYumusak((u - 2.8) / 5) : 0;
+    const w = b.pw * O.ol, h = b.ph * O.ol;
+    ulkeDonatiBas(ctx, pim, x + (O.a[0] + (O.b[0] - O.a[0]) * v) * b.gw, y + (O.a[1] + (O.b[1] - O.a[1]) * v) * b.gh, w, h, w / 2, h * 0.75, O.aci, 0, olc, true);
+  },
+  mekik(ctx, p, O, pim, x, y, b, t, az, olc) { // çözgünün arasından bir yana, bekler, öbür yana
+    const v = az ? 0.5 : ulkeDonatiGidis(t, p.faz, 0.9, 0.8), w = b.pw * O.ol, h = b.ph * O.ol;
+    ulkeDonatiBas(ctx, pim, x + (O.bag[0] + (v * 2 - 1) * O.yol) * b.gw, y + O.bag[1] * b.gh, w, h, w / 2, h / 2, O.aci, 0, olc);
+  },
+  tarak(ctx, p, O, pim, x, y, b, t, az, olc) { // bir yerde üç vuruş, sonra yana geçer
+    const u = az ? 0 : t / 2.4 + p.faz * 4, n = Math.floor(u), f = u - n, yer = (i) => ((((i % 4) + 4) % 4) === 3 ? 1 : ((i % 4) + 4) % 4) - 1; // -1, 0, 1, 0
+    const g = _udYumusak((f - 0.8) / 0.2), yan = (yer(n) * (1 - g) + yer(n + 1) * g) * O.yol, vur = az || f > 0.75 ? 0 : Math.pow(Math.abs(Math.sin(f * 4 * Math.PI)), 0.7);
+    const w = b.pw * O.ol, h = b.ph * O.ol;
+    ulkeDonatiBas(ctx, pim, x + (O.bag[0] + yan) * b.gw, y + O.bag[1] * b.gh - vur * b.gh * 0.09, w, h, w, h / 2, Math.PI / 2, 0, olc);
+  },
+  kaldirac(ctx, p, O, pim, x, y, b, t, az, olc) { // kol mafsalında kalkıp iner; asılı yükler dik kalır
+    const S = b.s * O.ol, v = az ? 0.2 : ulkeDonatiGidis(t, p.faz, O.sure * 0.45, O.sure * 0.12), a = O.a0 + (O.a1 - O.a0) * v, c = Math.cos(a), s = Math.sin(a);
+    const kim = gorsel(ulkeDonatiAnahtar(p.kod, p.n, O.kol)); if (!kim) return;
+    const px = x + O.bag[0] * b.gw, py = y + O.bag[1] * b.gh;
+    for (const q of O.asili) {
+      const im = gorsel(ulkeDonatiAnahtar(p.kod, p.n, q[0])); if (!im) continue;
+      const dx = (q[1] - O.mf[0]) * S, dy = (q[2] - O.mf[1]) * S, S2 = S * (q[5] || 1);
+      ulkeDonatiBas(ctx, im, px + dx * c - dy * s, py + dx * s + dy * c, (im.naturalWidth || im.width) * S2, (im.naturalHeight || im.height) * S2, q[3] * S2, q[4] * S2, az ? 0 : 0.035 * Math.sin(t * 2.1 + p.faz * 6), 0, olc);
+    }
+    ulkeDonatiBas(ctx, kim, px, py, (kim.naturalWidth || kim.width) * S, (kim.naturalHeight || kim.height) * S, O.mf[0] * S, O.mf[1] * S, a, 0, olc);
+  },
+  bambu(ctx, p, O, pim, x, y, b, t, az, olc) { // bambu su düdüğü: ağzı yukarıda dolar, birden devrilip boşalır, geri düşüp tıklar
+    const u = az ? 1 : (t + p.faz * 6) % 6, dolu = 0.72;
+    const a = u < 3.9 ? dolu - 0.1 * _udYumusak(u / 3.9) : u < 4.25 ? (dolu - 0.1) * (1 - Math.pow((u - 3.9) / 0.35, 2)) : u < 5 ? 0 : u < 5.35 ? dolu * Math.pow((u - 5) / 0.35, 2) : dolu - 0.09 * Math.abs(Math.sin((u - 5.35) * 9.7)) * Math.max(0, 1 - (u - 5.35) / 0.65);
+    ulkeDonatiBas(ctx, pim, x + O.bag[0] * b.gw, y + O.bag[1] * b.gh, b.pw, b.ph, O.mf[0] * b.pw, O.mf[1] * b.ph, a, 0, olc);
+  },
+  semafor(ctx, p, O, pim, x, y, b, t, az, olc) { // işaret kolu iki konum arasında geçer, konumda bekler, dururken hafifçe seker
+    const u = az ? 0 : (t + p.faz * 9) % 9, A = -1.45, B = -0.7, git = (d) => 1 - Math.exp(-5 * d) * Math.cos(9 * d);
+    const a = u < 4.5 ? B + (A - B) * git(u) : A + (B - A) * git(u - 4.5);
+    ulkeDonatiBas(ctx, pim, x + b.ax * b.gw, y + b.ay * b.gh, b.pw * O.ol, b.ph * O.ol, O.mf[0] * b.pw * O.ol, O.mf[1] * b.ph * O.ol, a, 0, olc);
+  },
+  asili(ctx, p, O, pim, x, y, b, t, az, olc) { // iki noktadan asılı: üst kenar sabit, altı yana kayar (k) ya da öne arkaya gelir (sy)
+    const f = p.faz * ULKE_DONATI_TAU, w = ULKE_DONATI_TAU / O.per, r = 0.75 + 0.25 * Math.sin(t * 0.31 + f);
+    const k = az ? 0 : O.k * r * Math.sin(t * w + f), sy = az ? 1 : 1 + O.sy * r * Math.sin(t * w + f + 1), ow = Array.isArray(O.ol) ? O.ol[0] : O.ol || 1, oh = Array.isArray(O.ol) ? O.ol[1] : O.ol || 1;
+    const e = gorselKucuk(pim, b.pw * ow, b.ph * oh, olc);
+    ctx.save(); ctx.translate(x + O.bag[0] * b.gw, y + O.bag[1] * b.gh); ctx.transform(1, 0, k, sy, 0, 0);
+    ctx.drawImage(e ? e.c : pim, -b.pw * ow / 2, 0, b.pw * ow, b.ph * oh); ctx.restore();
+  },
+  tas(ctx, p, O, pim, x, y, b, t, az, olc) { // kaymadan yuvarlanır: dönme = yol / yarıçap
+    const d = az ? 0 : O.yol * b.gw * Math.sin(t * ULKE_DONATI_TAU / O.per + p.faz * ULKE_DONATI_TAU);
+    ulkeDonatiBas(ctx, pim, x + b.ax * b.gw + d, y + b.ay * b.gh, b.pw, b.ph, b.pw / 2, b.ph / 2, d / (b.pw / 2), 0, olc);
+  },
+};
+
 function ulkeDonatiAnahtar(kod, n, ad) { return "donati-" + kod.toLowerCase() + "-" + n + "-" + ad; }
 
 // Bir donatının resim boyları (liste sabiti): gövde kutusu ve parça kutusu oyun pikseli olarak; hazır değilse null
@@ -161,6 +270,15 @@ function ulkeDonatiParcacik(ctx, p, ox, oy, t, but) {
   return say;
 }
 
+// Dönen parçanın tur sayısı: yön donatıya özgü, sabit (tohumdan değil); makara sarıp geri salar, çark düzgün, yel esintiyle döner
+function ulkeDonatiTur(p, t, az, kat) {
+  const k = p.kod + "-" + p.n, f = p.faz;
+  if (az) return f;
+  if (ULKE_DONATI_VINC[k]) return f + 2.5 * ulkeDonatiGidis(t, f, 9 / kat + 2, 1.6);
+  if (ULKE_DONATI_DUZGUN[k]) return f + (ULKE_DONATI_YON[k] || 1) * (0.09 + 0.05 * p.hz) * kat * (t + 0.3 * Math.sin(0.31 * t + f * 6));
+  return f + (ULKE_DONATI_YON[k] || 1) * (0.1 + 0.12 * p.hz) * kat * (t + 2 * Math.sin(0.31 * t + f * 6));
+}
+
 // Hareket: zaman sn, p tohumlu parametreler. Sonuç ortak nesneye yazılır (kare başına nesne üretilmez).
 const _udH = { x: 0, y: 0, a: 0, al: 1, ol: 1, k: 0 };
 function ulkeDonatiHareket(p, t, az) {
@@ -169,20 +287,23 @@ function ulkeDonatiHareket(p, t, az) {
   // Rüzgâr: yavaş, her donatıda faz farkıyla esen ortak kuvvet
   const ruzgar = 0.75 + 0.25 * Math.sin(t * 0.31 + f * ULKE_DONATI_TAU);
   switch (p.tip) {
-    case "eks": h.k = az ? f : p.yon * (0.1 + 0.12 * p.hz) * ULKE_DONATI_EKS_HIZ * (t + 2 * Math.sin(0.31 * t + f * 6)) + f; break; // tur sayısı (kesirli); kare seçimi ulkeDonatiCiz'de
-    case "don": h.a = az ? f * ULKE_DONATI_TAU : p.yon * ULKE_DONATI_TAU * (0.1 + 0.12 * p.hz) * (t + 2 * Math.sin(0.31 * t + f * 6)) + f * ULKE_DONATI_TAU; break;
+    case "eks": h.k = ulkeDonatiTur(p, t, az, ULKE_DONATI_EKS_HIZ); break; // tur sayısı (kesirli); kare seçimi ulkeDonatiCiz'de
+    case "don": h.a = ULKE_DONATI_TAU * ulkeDonatiTur(p, t, az, 1); break;
     case "sal": if (!az) h.a = 0.15 * ruzgar * (0.7 * Math.sin(t * (1.5 + p.hz * 0.7) + f * ULKE_DONATI_TAU) + 0.3 * Math.sin(t * 3.4 + f * 3)); break;
     case "yal": if (!az) h.a = 0.075 * ruzgar * (0.7 * Math.sin(t * (1.1 + p.hz * 0.5) + f * ULKE_DONATI_TAU) + 0.3 * Math.sin(t * 2.6 + f * 3)); break;
     case "bob": if (!az) { h.y = Math.sin(t * 1.7 + f * 6.28) * boy * 0.03; h.a = 0.05 * Math.sin(t * 1.3 + f * 6.28 + 1); h.x = Math.sin(t * 0.7 + f * 5) * boy * 0.02; } break;
     case "yuk": { // LAV3b: yükselirken yana yalpalar (u ile büyür); ateşte ölçek ve alfa hafif titrer
-      const u = az ? 0.45 : (t * 0.3 + f) % 1; h.y = -u * boy * 0.5; h.ol = 0.55 + 0.65 * u; h.al = Math.min(1, u * 4) * (1 - u) * 1.4; if (h.al > 0.85) h.al = 0.85;
+      const u = az ? 0.45 : (t * 0.3 + f) % 1; h.y = -u * boy * 0.5; h.ol = 0.55 + 0.65 * u; h.al = Math.min(1, u * 9) * (1 - u) * 1.4; if (h.al > 0.85) h.al = 0.85;
       if (!az) {
         h.x = Math.sin(t * 1.3 + f * 6.28) * boy * 0.045 * u;
         if (ULKE_DONATI_ATES[p.kod]) { h.ol *= 1 + 0.05 * Math.sin(t * 11 + f * 30) + 0.03 * Math.sin(t * 17.3 + f * 11); h.al *= 0.9 + 0.1 * Math.sin(t * 13 + f * 21); }
       }
       break;
     }
-    case "dus": { const u = az ? 0.3 : (t * 0.85 + f) % 1; h.y = u * u * boy * 0.4; h.al = u < 0.8 ? 1 : (1 - u) * 5; h.ol = 0.55; break; } // damla resmi şişman çiziliyor: yarıya yakın küçültülür
+    case "dus": { // DON6: ağızda büyür (u < 0.4), hızlanarak su yüzeyine düşer; yüzeyin altı çizilmez (ulkeDonatiCiz)
+      const D = ULKE_DONATI_DAMLA[p.kod + "-" + p.n] || [0.75, 0.3, 0.8], u = az ? 0.4 : (t * D[2] + f) % 1, d = Math.max(0, (u - 0.4) / 0.6);
+      h.ol = D[1] * (u < 0.4 ? 0.15 + 0.85 * _udYumusak(u / 0.4) : 1); h.y = d * d * Math.max(0, D[0] - (p.b ? p.b.ay : 0.5)) * boy; break;
+    }
     case "kay": if (!az) h.x = Math.sin(t * 0.55 + f * 6.28) * p.w * 0.22; break;
   }
   return h;
@@ -224,10 +345,14 @@ function ulkeDonatiCiz(ctx, kip) {
     const ga = ctx.globalAlpha;
     let ga0 = ga;
     resmiKutuyaCizKucuk(ctx, gim, bx, by, b.gw, b.gh, olcek, true);
-    const h = ulkeDonatiHareket(p, t, az), mf = ULKE_DONATI_MAFSAL[p.tip];
+    const oz = ulkeDonatiOzel(p);
+    if (oz && oz.oz) { ULKE_DONATI_OZCIZ[oz.oz](ctx, p, oz, pim, bx, by, b, t, az, olcek); ctx.globalAlpha = eski; continue; } // DON6
+    const h = ulkeDonatiHareket(p, t, az), mf = (oz && oz.mf) || ULKE_DONATI_MAFSAL[p.tip], ax = oz && oz.bag ? oz.bag[0] : b.ax, ay = oz && oz.bag ? oz.bag[1] : b.ay;
     const pw = b.pw * h.ol, ph = b.ph * h.ol;
     ctx.save();
-    ctx.translate(bx + b.ax * b.gw + h.x, by + b.ay * b.gh + h.y);
+    ctx.translate(bx + ax * b.gw + h.x, by + ay * b.gh + h.y);
+    if (p.tip === "yal") { ulkeDonatiEgilen(ctx, pim, b, olcek, h.a, ULKE_DONATI_GOVDE[p.kod + "-" + p.n] || 0); ctx.restore(); ctx.globalAlpha = eski; continue; }
+    if (p.tip === "dus") { ulkeDonatiDamla(ctx, pim, b, olcek, pw, ph, Math.max(0, ((ULKE_DONATI_DAMLA[p.kod + "-" + p.n] || [0.75])[0] - ay) * b.gh - h.y)); ctx.restore(); ctx.globalAlpha = eski; continue; }
     if (h.a !== 0) ctx.rotate(h.a);
     if (h.al !== 1) ctx.globalAlpha = ga * h.al;
     let cim = pim, cim2 = null, a2 = 0;
@@ -245,10 +370,10 @@ function ulkeDonatiCiz(ctx, kip) {
     ctx.restore();
     ctx.globalAlpha = eski;
     if (p.tip === "yuk" && !az) { // faz kaydırmalı ikinci kopya (yarım döngü sonra) ve kodla ince parçacıklar
-      const ox = bx + b.ax * b.gw + h.x, oy = by + b.ay * b.gh;
+      const ox = bx + ax * b.gw + h.x, oy = by + ay * b.gh;
       const h2 = ulkeDonatiYukIkinci(p, t);
       ctx.save();
-      ctx.translate(bx + b.ax * b.gw + h2.x, by + b.ay * b.gh + h2.y);
+      ctx.translate(bx + ax * b.gw + h2.x, by + ay * b.gh + h2.y);
       ctx.globalAlpha = ga * h2.al * 0.6;
       ulkeDonatiParcaCiz(ctx, pim, b, olcek, mf, b.pw * h2.ol, b.ph * h2.ol);
       ctx.restore();
@@ -268,6 +393,18 @@ function animKarisimUlke(f, az) {
 function ulkeDonatiParcaCiz(ctx, cim, b, olcek, mf, pw, ph) {
   const e = gorselKucuk(cim, b.pw, b.ph, olcek); // önbellek her zaman taban boyda (yuk ölçeği karede değişir)
   if (e) ctx.drawImage(e.c, -mf[0] * pw, -mf[1] * ph, pw, ph); else ctx.drawImage(cim, -mf[0] * pw, -mf[1] * ph, pw, ph);
+}
+// Bitki rüzgârda: kök sabit, tepe yana kayar (bütün gövde dönmez); g > 0 ise gövdenin alt payı hiç kıpırdamaz
+function ulkeDonatiEgilen(ctx, im, b, olcek, a, g) {
+  const e = gorselKucuk(im, b.pw, b.ph, olcek), c = e ? e.c : im, iw = c.naturalWidth || c.width, ih = c.naturalHeight || c.height, w = b.pw, h = b.ph;
+  if (g > 0) { const sy = Math.floor(ih * (1 - g)); ctx.drawImage(c, 0, sy, iw, ih - sy, -w / 2, -h * (1 - sy / ih), w, h * (1 - sy / ih)); ctx.translate(0, -h * (1 - sy / ih)); ctx.transform(1, 0, -a * 0.8, 1, 0, 0); ctx.drawImage(c, 0, 0, iw, Math.min(ih, sy + 1), -w / 2, -h * sy / ih, w, h * Math.min(ih, sy + 1) / ih); return; }
+  ctx.transform(1, 0, -a, 1, 0, 0); ctx.drawImage(c, -w / 2, -h, w, h);
+}
+// Damla: su yüzeyinin (kalan px aşağıda) altında kalan bölümü çizilmez, suya girer gibi kaybolur
+function ulkeDonatiDamla(ctx, im, b, olcek, w, h, kalan) {
+  const o = Math.min(1, kalan / h); if (o <= 0.02) return;
+  const e = gorselKucuk(im, b.pw, b.ph, olcek), c = e ? e.c : im, iw = c.naturalWidth || c.width, ih = c.naturalHeight || c.height;
+  ctx.drawImage(c, 0, 0, iw, ih * o, -w / 2, 0, w, h * o);
 }
 // 'yuk' ikinci kopyası: ilk kopyanın yarım döngü gerisindeki evre (faz + 0.5), kendi yalpası; ortak nesne
 const _udH2 = { x: 0, y: 0, ol: 1, al: 1 };

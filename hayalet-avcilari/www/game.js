@@ -1921,6 +1921,11 @@ const GUNS = {
   buzkristal: Object.assign({ name: t("❄️ Buz Kristali"), cost: 0, desc: t("Hızlı buz ışını bir hayaleti deler, vurduğunu 1,5 sn yavaşlatır."), delayMul: 0.8, dmgMul: 1.3, speed: 760, pierce: 1, nadir: true, taban: "lazer", emoji: "❄️" }, typeof nadirSilahTemel === "function" ? nadirSilahTemel("buzkristal") : {}),
   firtina: Object.assign({ name: t("⚡ Fırtına Tabancası"), cost: 0, desc: t("Her vuruşta şimşek yakındaki bir hayalete de sıçrar."), delayMul: 0.7, dmgMul: 1.2, speed: 520, nadir: true, taban: "baloncuk", emoji: "⚡" }, typeof nadirSilahTemel === "function" ? nadirSilahTemel("firtina") : {}),
   kuyruklu: Object.assign({ name: t("☄️ Kuyruklu Yıldız"), cost: 0, desc: t("Ağır kuyruklu yıldız; çarptığı yerde küçük patlama yapar."), delayMul: 1.25, dmgMul: 2.6, speed: 430, nadir: true, taban: "bazuka", emoji: "☄️" }, typeof nadirSilahTemel === "function" ? nadirSilahTemel("kuyruklu") : {}),
+  // BMR1: bumerang ve pervaneli silahlar (pervane.js; prv: davranış). Sandıktan çıkmaz, dükkânda satılır; anahtarlar SONA eklenir (sandık ve ağ sıra numarası kullanır).
+  // Tek hedef sn hasarı (taban 1): bumerang 2,00 (gidiş + dönüş) · pervane 1,89 (+2 sekme) · testere 2,32 (5 vuruş; yanındakilere de). Fiyatlar kullanıcı onayı bekliyor.
+  bumerang: { name: t("Bumerang"),         cost: 5000,  desc: t("Kavis çizip eline döner; giderken de dönerken de vurur."),     delayMul: 1.1,  dmgMul: 2.2, speed: 520, pay: 0.5, prv: "bumerang" },
+  pervane:  { name: t("Keskin Pervane"),   cost: 15000, desc: t("Hayaletten hayalete seker, üç hayalete vurup eline döner."),   delayMul: 0.9,  dmgMul: 1.7, speed: 560, prv: "pervane" },
+  testere:  { name: t("Fırıldak Testere"), cost: 40000, desc: t("Hedefin yanında havada döner, çevresine vurur, eline döner."), delayMul: 1.25, dmgMul: 2.9, speed: 520, pay: 0.2, prv: "testere" },
 };
 
 // SLH4: otomatik atışın hedef arama yarıçapı. Kısa ömürlü mermili silah (Saçmalı Top, Ejder Nefesi) merminin gerçekten gidebildiği
@@ -2682,6 +2687,7 @@ function drawEffects(ctx) {
         ctx.fill();
       }
       ctx.restore();
+    } else if (e.type === "prvParilti") { pervaneEfektCiz(ctx, e); // BMR1
     } else if (e.type === "tepAlan") { // TPM3: hızlı atışın yavaşlatılınca kazandığı vuruş alanı: genişleyip sönen ince halka
       const alpha = Math.max(0, e.life / e.maxLife);
       ctx.save();
@@ -2990,7 +2996,7 @@ function drawFeather(ctx, x, y, len) {
 
 // Envanter silahları: sapı aşağıda, namlusu sağa bakan "L" biçimi (çizimlerdeki gibi). Birim: s.
 // Silahların kod çizimindeki kutusu (s birimi; x, y, w, h): resim bu kutuya sığdırılır
-const SILAH_KUTU = { baloncuk: [-2, -6, 21, 15], lazer: [-2, -5, 25, 14], yesil: [-1, -5, 16, 13], pompali: [-4, -6, 28, 15], bazuka: [-6, -8, 30, 18] };
+const SILAH_KUTU = { baloncuk: [-2, -6, 21, 15], lazer: [-2, -5, 25, 14], yesil: [-1, -5, 16, 13], pompali: [-4, -6, 28, 15], bazuka: [-6, -8, 30, 18], bumerang: [-4, -11, 20, 20], pervane: [-4, -11, 20, 20], testere: [-4, -11, 20, 20] }; // BMR1
 
 // Dükkân silahlarının 3D resim uzunluğu (s birimi; W3 paftası, gorsel.js)
 const SILAH3D_DUKKAN = { baloncuk: 21, lazer: 25, yesil: 16, pompali: 28, bazuka: 30 };
@@ -3294,6 +3300,7 @@ function gulOkResmi() {
   return _gulOk;
 }
 function drawProjectile(ctx, p) {
+  if (p.prv) return; // BMR1: hayaletlerin üstünde çizilir (pervaneUstCiz)
   if (typeof aeMermiIziCiz === "function") aeMermiIziCiz(ctx, p); // iz ve parlama (anim-ek.js)
   if (p.sup && typeof superMermiCiz === "function") superMermiCiz(ctx, p); // SLH3: süper mermi ışığı, izi, pırıltıları
   ctx.save();
@@ -6337,6 +6344,7 @@ function uzaktakiAtislar(dt, simdi) {
             gun: rp.gun || undefined,
             k: e.olcek !== 1 ? e.olcek : undefined, dalga: uzakListe ? atisDalga(rp.charKey, (rp.sonAtis | 0) >> 8) : undefined,
           });
+          if (ugun && ugun.prv) pervaneKur(game.projectiles[game.projectiles.length - 1], hedef, uid); // BMR1: aynı yol, yalnız görüntü
         }
       }
       // SLS7: öbür oyuncunun atışı duyulsun (konum kazancıyla, en az 90 ms aralıkla)
@@ -10230,6 +10238,7 @@ function update(dt, now) {
   if (online.mode && typeof gizliMermiKontrol === "function") gizliMermiKontrol(); // GZH1: gizli hayalete değen mermiler
   for (let i = game.projectiles.length - 1; i >= 0; i--) {
     const p = game.projectiles[i];
+    if (p.prv) { if (pervaneIlerle(p, dt, now)) { const z = game.projectiles.indexOf(p); if (z >= 0) game.projectiles.splice(z, 1); } continue; } // BMR1
     if (p.homing) steerHoming(p, dt);
     if (p.yeni) p.yeni = false; // NML1: doğduğu karede ilerlemez (ilk çizim namlu ucunda)
     else { p.x += p.vx * dt; p.y += p.vy * dt; if (p.dalga) atisDalgaIlerle(p, dt); }
@@ -11348,7 +11357,7 @@ function atisDalgaIlerle(p, dt) {
 // bir defada verdiği hasarla orantılı (bazuka 3× tek mermi en güçlü, saçmalı top 3 saçma; baloncuk hızlı ama hafif).
 // Toplam itme ≈ TEPME_HIZ · itme / TEPME_SONUM piksel (bazuka ≈ 14 px, saçmalı ≈ 10 px; hafif silah itmez); duvar ve su engeli kayarakYuru ile
 // gözetilir, ayak adımı sayılmaz. Güçlü atışta (≥ 0,6) ekran da kısa sarsılır; görsel tepme (shootRecoil) güçle büyür.
-const TEPME = { "": 0.25, baloncuk: 0.15, lazer: 0.2, yesil: 0.3, pompali: 0.8, bazuka: 1, yildiz: 0.4, ejder: 0.5, gokkusagi: 0.45 };
+const TEPME = { "": 0.25, baloncuk: 0.15, lazer: 0.2, yesil: 0.3, pompali: 0.8, bazuka: 1, yildiz: 0.4, ejder: 0.5, gokkusagi: 0.45, bumerang: 0.25, pervane: 0.2, testere: 0.35 };
 const TEPME_HIZ = 200, TEPME_SONUM = 14;
 function tepmeGucu(gun, sup, buyukYildiz) {
   let g = TEPME[gun || ""] !== undefined ? TEPME[gun || ""]
@@ -11369,7 +11378,7 @@ function tepmeAtisAyari(gun, aralik) {
   const D = tepmeDonguMs(gun);
   if (!(aralik < D)) return { aralik, carpan: 1, alan: 0 };
   const carpan = D / aralik, g = GUNS[gun];
-  const delen = !!(g && (g.pierce || gun === "gokkusagi"));
+  const delen = !!(g && (g.pierce || g.prv || gun === "gokkusagi"));
   return { aralik: D, carpan, alan: !delen && carpan >= 1.2 ? Math.round(Math.min(72, 22 + 30 * (carpan - 1))) : 0 };
 }
 // Fiziksel itme yalnız güçlü atışta (güç > TEPME_ESIK): hafif silahla dururken sürekli ateş avcıyı geriye kaydırıp hedefi menzilden
@@ -11461,7 +11470,10 @@ function fireProjectile(target) {
           atBot: target === game.bot,
           oyuncuMermisi: true,
         });
-        if (online.mode && window.AgSunucu && AgSunucu.atesBildir) AgSunucu.atesBildir(game.projectiles[game.projectiles.length - 1]); // SRV8: düz mermi sunucuya bildirilir
+        if (gun && gun.prv) { // BMR1: gidip dönen silah; sunucuya düz mermi diye bildirilmez (hasar "vuruş" yoluyla)
+          const q = game.projectiles[game.projectiles.length - 1];
+          pervaneKur(q, Math.abs(off) > 0.6 ? { x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d } : target);
+        } else if (online.mode && window.AgSunucu && AgSunucu.atesBildir) AgSunucu.atesBildir(game.projectiles[game.projectiles.length - 1]); // SRV8: düz mermi sunucuya bildirilir
       }
     }
   }
@@ -12292,6 +12304,7 @@ function render() {
   if (typeof zirhEfektCiz === "function") zirhEfektCiz(ctx); // ZIR2: kıvılcım ve uçan zırh parçaları
   if (typeof bossEvreUstCiz === "function") bossEvreUstCiz(ctx); // BOS5: evre kalkanı kabarcığı, öfke halkası
   if (typeof bossSaldiriUstCiz === "function") bossSaldiriUstCiz(ctx); // BOS2: bumerang, boss kalkanı
+  pervaneUstCiz(ctx); // BMR1
   if (typeof elitUstCiz === "function") elitUstCiz(ctx); // BEC1: kalkan, ayna parlaması
   if (typeof aeOlumPoplariCiz === "function") aeOlumPoplariCiz(ctx, performance.now()); // ölüm popu (AKI1)
   // Donmuş hayaletlerin buz kaplaması (anim-ek.js)

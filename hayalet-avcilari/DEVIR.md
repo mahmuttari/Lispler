@@ -5,6 +5,18 @@
 - 31 görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-YERALTI.md` → `araclar/yeralti_kes.py`), açılışta yüklenmez, ağız kurulunca istenir; 5 ses ElevenLabs. Pakete yaklaşık 0,6 MB. Oda sunucusu ve Firebase kuralı değişmedi.
 - Sınama `test/srn1.test.mjs`. Gerçek telefonda ve iki oyunculu odada denenmedi.
 
+## 29 Aralık 2026 (yerel, MARFEN): PST1 zengin yarış pisti, örnek Orman (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Bu pistler çok basit olmuş.")
+- `www/yaris.js`: `resim` alanlı pist büyük dünyadır (orman2: 2160×1440, 799 yol noktası, 2 tur, ~55 sn); kamera oyuncuyu izler, küçük harita, hareketli süsler (`sus`), yoldan 0,9 sn uzak kalan araba yola konur. Yol genişliği noktaya göre değişir.
+- Rekor `save.yaris.en.orman2`'de sıfırdan başlar; eski `en.orman` silinmez. Kumsal ve mezarlık eski tek ekranlık düzende çalışır.
+- Görseller ChatGPT (`gorsel/CHATGPT-ISTEMI-PIST2.md`); yol ölçümü `araclar/pist_olc.py`, süs kesimi `araclar/pist_sus_kes.py`.
+- Dik ekranda yazılar pistin üstünde, yön düğmeleri altındadır (bütün pistler). Yarış resimleri `fetchPriority=high`.
+- Kare çizimi (yazılım çizici, ortanca) 6,4 → 6,2 ms. Sınama yaris1, yaris2. Gerçek telefonda denenmedi.
+## 29 Aralık 2026 (yerel, MARFEN): ENG1 engel arkasından ateş yok (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla"; Play yok; istek: "Karakter dağın arkasından engelin arkasından ateş etmeye alışıyor atış mümkün değilse atmasın ama havan atışı tipi bomba atışı atılabilir")
+- `www/engeller.js` engelYoluKeser: iki nokta arası engel denetimi (sütun kovaları, kutu kırpma, 6 px örnek). `www/game.js` atisYoluAcik (duvar, kapalı köprü kapısı, arena kemeri) ve namluYolKontrol (namlu kapalı, gövde ekseni açıksa mermi gövdeden çıkar). `nearestGhost(maxR, true)` yalnız yolu açık hedefi verir.
+- Düz (engel keser): bütün karakter ve silah atışları, kendi nişan alan roket, bot, uzaktaki oyuncunun mermi görüntüsü, mitralyöz/saçma/buz kulesi, ok totemi, buz büyücüsü, kara araçlarının kendi atışı, Ateş Canavarı.
+- Havadan (serbest): bomba, top kulesi, topçu, okçu, zeplin ve bombardıman balonu, şimşek, dondurma, şimşek totemi, uçan araçlar, robot yumruğu. Elle yön verilen roket ve elle basılan araç atışı değişmedi.
+- Kule, buz büyücüsü, ok totemi, araç ve Ateş Canavarı eskiden engelin içinden vuruyordu; artık vurmaz. Oda sunucusu ve Firebase kuralı değişmedi (istemci atışı hiç bildirmez).
+- Sınama `test/eng1.test.mjs` (`WWW=` başka sürüm, `OLC=1` yalnız ölçüm). Gerçek telefonda denenmedi.
 ## 29 Aralık 2026 (yerel, MARFEN): GRS1 mağara duvarları ve harita görsel düzeltmeleri (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla", "Hepsini yayına al, tamamını"; Play yok)
 - `www/magara.js` magaraKayaHatti: mağara duvarı köşeli değil, düzensiz girintili çıkıntılı; hat yalnız kayanın içine kayar (koridor daralmaz). Görünen çizgi ile çarpışma aynı uzaklık alanından (`carpisma.uzaklik`, engeller.js).
 - SUD1 (`timsah.js`, `kayik.js`, `UlkeHarita.suMu`): timsah yalnız gerçek sudan çıkar, kayık ülke dışındaki gri alana girmez. MHT3: mağaradayken küçük harita gizlenir.

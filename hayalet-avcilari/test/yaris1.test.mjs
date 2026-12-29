@@ -42,12 +42,12 @@ try {
     return { btn, acik: document.getElementById('yrs-ekran').classList.contains('acik'), pist: document.querySelectorAll('#yrs-ekran .yrs-pist').length,
       kilitli: document.querySelectorAll('#yrs-ekran .yrs-pist.kilitli').length, basla: document.querySelectorAll('#yrs-ekran .yrs-basla').length, t: document.getElementById('yrs-ekran').innerText }; });
   sina('menüde 🏁 Yarış, 3 pist, yalnız ilki açık', () => { assert.ok(m0.btn); assert.ok(m0.acik); assert.equal(m0.pist, 3); assert.equal(m0.kilitli, 2); assert.equal(m0.basla, 1); assert.match(m0.t, /Orman Pisti/); });
-  const gr = await p.evaluate(async () => { const ad = ['pist-orman', 'pist-kumsal', 'pist-mezarlik', 'araba-kirmizi', 'araba-mavi', 'araba-yesil', 'araba-sari', 'turbo', 'balcik', 'kupa', 'madalya-gumus', 'madalya-bronz', 'bayrak', 'hayalet-kova', 'jeton'];
+  const gr = await p.evaluate(async () => { const ad = ['pist-orman2', 'pist-orman2-kucuk', 'sus-degirmen', 'sus-pervane', 'sus-ordek', 'sus-geyik', 'sus-balon', 'sus-seyirci', 'pist-kumsal', 'pist-mezarlik', 'araba-kirmizi', 'araba-mavi', 'araba-yesil', 'araba-sari', 'turbo', 'balcik', 'kupa', 'madalya-gumus', 'madalya-bronz', 'bayrak', 'hayalet-kova', 'jeton'];
     const eksik = []; for (const a of ad) { const im = new Image(); im.src = 'gorsel/yaris/' + a + '.webp'; try { await im.decode(); } catch (_) { eksik.push(a); } }
     const ses = []; for (const a of ['yrsMotor', 'yrsBip', 'yrsBasla', 'yrsTurbo', 'yrsBalcik', 'yrsJeton', 'yrsBitis', 'yrsKikir']) if (!(await fetch('sfx/oyun/' + a + '-1.m4a')).ok) ses.push(a);
     const j = await (await fetch('gorsel/yaris/pistler.json')).json();
     return { eksik, ses, pist: Object.keys(j).map((k) => j[k].yol.length) }; });
-  sina(`15 yarış görseli, 8 ses ve 3 pist yolu iner (${JSON.stringify(gr)})`, () => { assert.deepEqual(gr.eksik, []); assert.deepEqual(gr.ses, []); assert.equal(gr.pist.length, 3); for (const n of gr.pist) assert.ok(n > 100); });
+  sina(`22 yarış görseli, 8 ses ve pist yolları iner (${JSON.stringify(gr)})`, () => { assert.deepEqual(gr.eksik, []); assert.deepEqual(gr.ses, []); assert.ok(gr.pist.length >= 3); for (const n of gr.pist) assert.ok(n > 100); });
   // Yarış: oyuncu kendi kendine sürer (yalnız sınama), robotlar yarışır
   await p.evaluate(() => { yrs.otoSurus = true; yrsYarisBaslat(0); window.__iz = { hayalet: 0, balcik: 0, toz: 0, iz: 0, geri: [] }; window.__yoklama = setInterval(() => { const d = yrs.d; if (!d) return; const z = window.__iz;
     z.hayalet = Math.max(z.hayalet, d.hayaletler.length); z.balcik = Math.max(z.balcik, d.balciklar.length); z.toz = Math.max(z.toz, d.parcacik.length); z.iz = Math.max(z.iz, d.izler.length);
@@ -55,9 +55,13 @@ try {
   await p.waitForTimeout(2500);
   const g0 = await p.evaluate(() => ({ geri: yrs.d.geri, v: yrs.d.arabalar.map((c) => Math.round(c.v)) }));
   // Sabit süre yerine ilerleme beklenir: yoğun makinede oyun saati (kare başına en çok 50 ms) gerçek saatten yavaş akar
-  await p.waitForFunction(() => yrs.d.arabalar.every((c) => c.tur * 320 + c.idx > 330 && c.v > 100), null, { timeout: 25000 }).catch(() => {});
-  const g1 = await p.evaluate(() => ({ ilerleme: yrs.d.arabalar.map((c) => c.tur * 320 + c.idx), v: yrs.d.arabalar.map((c) => Math.round(c.v)) }));
-  sina(`3-2-1 sırasında arabalar durur, sonra hepsi ilerler (${JSON.stringify([g0, g1])})`, () => { assert.ok(g0.geri > 0); for (const v of g0.v) assert.equal(v, 0); for (const i of g1.ilerleme) assert.ok(i > 330); for (const v of g1.v) assert.ok(v > 100); });
+  await p.waitForFunction(() => yrs.d.arabalar.every((c) => c.tur * yrs.d.yol.n + c.idx > yrs.d.yol.n + 10 && c.v > 100), null, { timeout: 25000 }).catch(() => {});
+  const g1 = await p.evaluate(() => ({ n: yrs.d.yol.n, ilerleme: yrs.d.arabalar.map((c) => c.tur * yrs.d.yol.n + c.idx), v: yrs.d.arabalar.map((c) => Math.round(c.v)) }));
+  sina(`3-2-1 sırasında arabalar durur, sonra hepsi ilerler (${JSON.stringify([g0, g1])})`, () => { assert.ok(g0.geri > 0); for (const v of g0.v) assert.equal(v, 0); for (const i of g1.ilerleme) assert.ok(i > g1.n + 10); for (const v of g1.v) assert.ok(v > 100); });
+  // PST1: büyük dünya, kamera oyuncuyu izler, küçük harita; yoldan uzağa giden araba yola geri konur
+  const k = await p.evaluate(() => { const d = yrs.d, c = d.arabalar[0], r = { w: d.yol.w, n: d.yol.n, harita: !!d.harita, gorunur: c.x > d.kam.x && c.x < d.kam.x + 1200 && c.y > d.kam.y && c.y < d.kam.y + 800, sus: d.pist.sus.length };
+    const [x, y, a] = yrsNokta(d.yol, c.idx, yrsYarim(d.yol, c.idx) * 2.6); Object.assign(c, { x, y, a: a + Math.PI / 2, kayip: 0.89 }); yrsGuncelle(0.05); const [px, py] = yrsNokta(d.yol, c.idx); return { ...r, geri: Math.hypot(px - c.x, py - c.y), parla: c.parla }; });
+  sina(`büyük pist, kamera, küçük harita, süsler, yola geri konma (${JSON.stringify(k)})`, () => { assert.ok(k.w > 1200 && k.n > 600); assert.ok(k.harita && k.gorunur); assert.ok(k.sus >= 8); assert.ok(k.geri < 20 && k.parla > 0); });
   // elle sürüş: ◀ basılıyken direksiyon sola
   const yon = await p.evaluate(async () => { yrs.otoSurus = false; const b = document.querySelector('.yrs-sol'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     await new Promise((r) => setTimeout(r, 300)); const sol = yrs.d.arabalar[0].dir; b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
@@ -69,7 +73,7 @@ try {
     kutu: !!document.querySelector('#yrs-sonuc.acik .yrs-sonuc-resim'), konfeti: d ? d.konfeti.length : 0, anim: (() => { const e = document.querySelector('.yrs-sonuc-resim'); return e ? getComputedStyle(e).animationName : null; })() }; });
   sina(`3 tur biter, sonuç ve ödül (${JSON.stringify(s.sonuc)}, para ${s.para}, elmas ${s.elmas})`, () => {
     assert.ok(s.sonuc); assert.ok(s.kutu); assert.ok(s.sonuc.sure > 15000 && s.sonuc.sure < 120000);
-    const o = [1500, 700, 400, 150][s.sonuc.sira]; assert.equal(s.para, o + s.sonuc.jetonPara); assert.ok(s.kayit && s.kayit.en.orman === s.sonuc.sure);
+    const o = [1500, 700, 400, 150][s.sonuc.sira]; assert.equal(s.para, o + s.sonuc.jetonPara); assert.ok(s.kayit && s.kayit.en.orman2 === s.sonuc.sure);
     if (s.sonuc.sira === 0) { assert.equal(s.elmas, 10); assert.equal(s.kayit.acik, 2); assert.equal(s.kayit.kupa, 1); assert.ok(s.sonuc.yeniPist); }
   });
   sina(`hareket: geri sayım, şakacı hayalet, balçık, toz/duman, kayma izi, konfeti, ödül zıplaması (${JSON.stringify({ ...s.iz, geri: [...new Set(s.iz.geri)], konfeti: s.konfeti, anim: s.anim })})`, () => {

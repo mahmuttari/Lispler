@@ -4371,6 +4371,12 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 .yrs-yon.basili { transform: scale(.88); background: rgba(255,210,63,.75); }
 @keyframes yrsYonNefes { 0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.35); } 50% { box-shadow: 0 0 0 8px rgba(255,255,255,0); } }
 .yrs-sol { left: 12px; } .yrs-sag { right: 12px; }
+/* PST1: dik telefonda yazılar pistin üstüne, yön düğmeleri altına alınır; pisti ve arabayı örtmezler */
+@media (orientation: portrait) {
+  .yrs-hud { top: auto; bottom: calc(100% + 10px); width: 100%; }
+  .yrs-cik { top: auto; bottom: calc(100% + 64px); }
+  .yrs-yon { bottom: auto; top: calc(100% + 14px); width: 104px; height: 104px; font-size: 38px; }
+}
 .yrs-sonuc { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; }
 .yrs-sonuc.acik { display: flex; }
 .yrs-sonuc-kutu { pointer-events: auto; background: rgba(30,12,60,.92); color: #fff; border-radius: 20px; padding: 16px 22px; text-align: center; animation: yrsSonucGel .6s cubic-bezier(.2,1.6,.4,1) both; max-width: 90%; }

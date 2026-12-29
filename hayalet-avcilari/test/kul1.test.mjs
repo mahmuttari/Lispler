@@ -81,7 +81,12 @@ try {
     const S = __bas(12), k = S.kuleler[0], P = game.player;
     P.x = k.x; P.y = k.y;
     game.ghosts = [];
-    for (let i = 0; i < 6; i++) game.ghosts.push({ x: k.x + 150 + i * 30, y: k.y - 60 + i * 20, r: 22, speed: 0, hp: 3, maxHp: 3, size: 40 });
+    // ENG1: kule engel arkasındaki hayalete ateş etmez; altı hayalet kulenin görebildiği yerlere konur
+    for (let i = 0; i < 60 && game.ghosts.length < 6; i++) {
+      const g = { x: k.x + 150 + (i % 6) * 30, y: k.y - 60 + (i % 6) * 20 - Math.floor(i / 6) * 15, r: 22, speed: 0, hp: 3, maxHp: 3, size: 40 };
+      if (typeof kuleYolAcik !== 'function' || kuleYolAcik(k, g)) game.ghosts.push(g);
+    }
+    if (game.ghosts.length < 6) return 'yer yok';
     __adim(2);
     return game.ghosts.filter((g) => g.hp > 0).length;
   });

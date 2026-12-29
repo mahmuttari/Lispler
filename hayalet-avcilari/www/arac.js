@@ -924,8 +924,12 @@ function aracSur(dt, now) {
       kopruAdimi(ao, dx, dy, (x, y, r) => !aracYuruyebilir(x, y, r, tr), (x, y, r) => aracEngelMesafesi(tr, x, y, r));
       T.x = ao.x; T.y = ao.y;
       const yol = Math.hypot(T.x - ox, T.y - oy);
-      if (yol < boy * 0.25) yavasla(0.4);          // gerçekten sıkıştı: dur
-      else if (yol < boy * 0.95 && tr.kayma) { T.vx = (T.x - ox) / dt; T.vy = (T.y - oy) / dt; } // süzülen araç engel boyunca kayar: hız yüzeye paralel
+      const enAz = tr.hiz * 0.3; // HIZ1: engele sürtünen araç bu hızın altına inmez; yavaş araç köprü ağzında 2 sn takılıyordu
+      if (yol < boy * 0.25) { if (T.hiz > enAz) yavasla(0.4); } // gerçekten sıkıştı: yavaşla
+      else if (yol < boy * 0.95 && tr.kayma) { // süzülen araç engel boyunca kayar: hız yüzeye paralel
+        const v = yol / dt, c = g.mag > 0.15 && v > 1e-6 && v < enAz ? enAz / v : 1;
+        T.vx = (T.x - ox) / dt * c; T.vy = (T.y - oy) / dt * c;
+      }
     }
   }
   // K5: uçan araç ve hoverkraft kilitli geçidin şeridine dışarıdan giremez; şeridin içinde başlayan araç dışarı çıkabilir

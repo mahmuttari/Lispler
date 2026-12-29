@@ -1,5 +1,17 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### HIZ1: avcı, hayalet ve boss hızları yavaşlatıldı (29 Ara 2026, yerel, dal hiz-yavas, YAYIN ONAYI YOK)
+- Kullanıcı (29 Ara 18:26Z): "Oyun çok hızlı, biraz yavaşlatmalıyız karakter bu kadar hızlanmamalı hayaletler de aynı şekilde"; 20:06Z: "Örnek oyunla eşit olan olsun". Bunlar yayın cümlesi değil.
+- Tek ayar yeri `www/cekirdek/sabitler.js` `HIZ_BIRIM = 106/720`. Avcı sınıfları 650/720/770/820 birim = 96/106/113/121 px/sn (Kinkin 192 → 106). Hayalet, boss, minyon, elit, büyü, araç, birlik eski değer × `hizOran` (0,552). Mermi hızları değişmedi (büyü hariç: avcıyı kovaladığı için yavaşladı, menzili aynı).
+- `DENGE`: hız yükseltmesi en çok %40 → %20, Kinkin gücü 1,4 → 1,25, toplam tavan 1,8 → 1,4. Boss vuruş uyarıları uzadı (`bossUyariEk`), yoksa yavaş avcı kaçamıyordu.
+- Çevrimiçi: `ODA_SURUM` 4 → 5, `TUR_ODA_SURUM` 6 → 7, `SABITLER_SURUMU` 1 → 2. Yeni sunucu 1'i de tanır: boş odanın sürümünü ilk giren belirler, eski uygulama kendi odasında eski hızla oynar. Yayın sırası: ÖNCE sunucular (Cloudflare Worker ve İstanbul), SONRA web. Firebase kuralı değişmez. Play yeni sürüm alana dek Play ile web oyuncusu aynı odaya giremez.
+- Bilerek dokunulmadı: Hayalet Topu yürüyüşü, bombardıman balonu.
+- Ölçüm (bot, C:\dev\hrk-is\sure.mjs): 1. bölümde boss alanına varış ortalama 162 → 198 sn; bölüm 10'da 420 sn'de alınan isabet ortalama 73 → 46. Ayak kayması yatay ve çaprazda 0 px, aşağı yürüyüşte 1,53 px (eskisi 1,40).
+- Gerçek telefonda ve iki cihazla denenmedi. Video: Hayalet_Hareket\hiz-eski-yeni.mp4. Sınama: `test/hiz1` 12/12.
+
+  - Yavaşlamanın ortaya çıkardığı iki hata düzeltildi: süzülen araç köprü ağzında 2 sn takılıyordu (`arac.js`, engele sürtünürken en az hızın %30'u);
+    kayık çevrimiçinde harita kenarında/engel çevresinde kilitli çizgiyi azar azar aşıyordu (`kayik.js kayikAsar` + `kayikGeri`). `kyk1-oda` 8/8 temiz.
+  - Yeni sunucu + eski oyun (27c0858a) iki oyunculu odada sınandı, çalışıyor: sunucu siteden önce güncellenebilir.
 ### PLAY83: 3.33.0 (83) 29 Ara 2026'da Play üretimine %100 gönderildi, Google incelemesinde (koşu 52606151316; kullanıcı: "google play a da son halini yayınla")
 - İçerik: 22-29 Aralık web yayınlarının tamamı ve SIG1. Telefon takılması (TLF1) ve hız değişikliği pakette YOK. AAB derlemesi 52601651544 (27c0858a), 264,6 MB. Sıradaki versionCode ≥ 84.
 - Sınama: srv6, srv14b, kpr-srv, oda1, ayr1, cevrimici-akicilik, sig1, dil, magaza-not geçti; bay1 13/19 (6 madde eski: ODA_SURUM/OYUNCU_SV ve `?sunucu=0` beklentileri güncellenmemiş). Paket Android 14 emülatöründe açıldı, 1. bölüm oynandı, çevrimiçi ekranı açıldı. Gerçek telefonda denenmedi; çevrimiçinde 8-10 kare/sn sorunu açık.

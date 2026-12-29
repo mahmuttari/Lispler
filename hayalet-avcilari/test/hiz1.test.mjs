@@ -68,6 +68,18 @@ sina('sürüm 1 dünyada avcı 192, sürüm 2 dünyada 106 px/sn yürür', () =>
 });
 sina('oda sürümü yükseldi: oda 5, tur odası 7', () => { assert.ok(/const ODA_SURUM = 5;/.test(OYUN)); assert.ok(/const TUR_ODA_SURUM = 7;/.test(OYUN)); });
 sina('oda.js ilk katılanın sürümünü alır', () => { assert.ok(/surumAyarla/.test(ODA)); });
+sina('eski uygulama kendi odasında eski hızla; yeni istemci o odaya, eski istemci yeni odaya giremez', () => {
+  const { Oda } = require('../sunucu/oda.js'), P = require('../www/cekirdek/protokol.js');
+  for (const [ilk, ikinci, v] of [[1, 2, 192], [2, 1, 106]]) {
+    const oda = new Oda({ kimlik: 'hiz1', simdi: () => 1000, zamanlayici: { kur: () => 1, kaldir: () => {} }, tohum: 7, gonder: () => {}, kapaninca: () => {} });
+    const gir = (surum) => { let red = null; const id = oda.katil({}, P.katilOku(P.katilYaz({ sabitSurum: surum, karakter: 0, kip: P.KIP.HAREKET, etiket: 5 })), (k) => { red = k; }); return { id, red }; };
+    const a = gir(ilk); assert.ok(a.id !== null && a.red === null, `sürüm ${ilk} giremedi`);
+    assert.equal(oda.dunya.s.oyuncuHiz, v);
+    const b = gir(ikinci); assert.equal(b.id, null); assert.equal(b.red, P.RED.SURUM);
+    const c = gir(ilk); assert.ok(c.id !== null, 'aynı sürüm giremedi');
+    if (oda.kapat) oda.kapat();
+  }
+});
 sina('CHARACTERS dışındaki hayalet hızları da orana bağlı (elit, gizli, mağara, birlik, araç)', () => {
   for (const f of ['elit-hayalet', 'gizli-hayalet', 'magara', 'birlik', 'arac']) assert.ok(/hizOran|HIZ_ORAN/.test(oku(`www/${f}.js`)), f);
 });

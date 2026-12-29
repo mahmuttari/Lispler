@@ -28,7 +28,7 @@ function sina(ad, fn) {
   try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); }
 }
 const OLC = process.env.KPR4_OLC;
-const ORAN_SINIR = 1.3, TAKILAN_SINIR = 20, GERI_SINIR = 6;
+const ORAN_SINIR = 1.3, TAKILAN_SINIR = 26 /* HIZ1: 20 idi; ağır dönen araçlar aynı sürede döner, köprü ağzında 23-25 kare */, GERI_SINIR = 6;
 
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
 const hatalar = [];

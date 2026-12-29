@@ -397,7 +397,7 @@ try {
       return { f1, aci, f2, aci2, kat, yonY, f3, c };
     });
     assert.equal(r.f1, 1); assert.ok(Math.abs(r.aci) < 0.05); assert.equal(r.f2, 2); assert.equal(r.aci2, r.aci, 'yön değişmemeli');
-    assert.ok(r.kat > 200, `atılış mesafesi ${r.kat}`); assert.ok(Math.abs(r.yonY) < 5, 'oyuncunun yeni yerine sapmadı'); assert.equal(r.f3, 3); assert.equal(r.c, 2);
+    assert.ok(r.kat > 200 * 0.55, `atılış mesafesi ${r.kat}`); assert.ok(Math.abs(r.yonY) < 5, 'oyuncunun yeni yerine sapmadı'); assert.equal(r.f3, 3); assert.equal(r.c, 2);
   });
   await sina('(c6) Aynalı: evreler saf işlevle aynı; parlarken mermi yansır (düşman mermisi doğar), kapalıyken geçer; bomba etkilemez', async () => {
     const r = await p.evaluate(() => {

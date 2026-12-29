@@ -117,6 +117,7 @@
     var kare = 0, oynat = setInterval(function () { if (hazir >= 6 || (hazir > 0 && kare === 0)) { el.style.backgroundImage = 'url("' + kareler[kare % 6] + '")'; if (hazir >= 6) kare++; } if (!kapandi) goster(); }, 110);
     var bas = Date.now(), oran = 0, gorselBasladi = false, gorselBitti = false, sayfaBitti = false, kapandi = false;
     function goster() {
+      if (kapandi) return; // TLF1: yavaş ağda perde 45 sn sonra kalkar, resimler inmeyi sürdürür; kalkmış çubuğa yazmak hata veriyordu
       // Betikler inerken çubuk yavaşça %25'e ilerler; sonra açılış resimleri %25'ten %100'e götürür
       var on = gorselBasladi ? 25 : Math.min(24, 3 + (Date.now() - bas) / 400);
       var y = Math.max(2, Math.min(100, Math.round(on + oran * 75)));
@@ -936,6 +937,14 @@
 <script>if (window.HD_KIP) { document.write('<script src="gorsel/bs-katalog.js"><\/script>'); document.write('<script src="harita-duzenle.js"><\/script>'); document.write('<script src="harita-duzenle-panel.js"><\/script>'); } // HDZ2b1/HDZ2b2: yalnız ?duzenle=1</script>
 <script src="bulut-kayit.js"></script>
 <script src="market.js"></script>
+<script>
+  // TLF1 (Redmi 13C kaydı, 29 Aralık 2026): yavaş ağda 3B dosyaları bir kez düşünce oyun boyunca hiç yüklenmiyordu. Düşen dosya artan arayla 5 kez yeniden istenir.
+  window.addEventListener("error", function (e) {
+    var h = e.target, m = h && h.tagName === "SCRIPT" && h.type === "module" && /^([a-z0-9-]+\.js)(\?tekrar=(\d+))?$/.exec(h.getAttribute("src") || "");
+    var n = m ? Number(m[3] || 0) + 1 : 9; if (n > 5) return;
+    setTimeout(function () { var s = document.createElement("script"); s.type = "module"; s.src = m[1] + "?tekrar=" + n; document.body.appendChild(s); }, [1500, 4000, 10000, 20000, 40000][n - 1]);
+  }, true);
+</script>
 <script type="module" src="uc-avci.js"></script>
 <script type="module" src="arac-3d.js"></script>
 <script type="module" src="portal-3d.js"></script>

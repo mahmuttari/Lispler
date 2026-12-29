@@ -2394,9 +2394,20 @@ function egikBankParcalari(egri, gy0, gy1, taraf, im, E) {
     const c = document.createElement("canvas"), y0 = nok[0].y - pad; c.width = Math.ceil(mx - mn + 2 * pad); c.height = Math.ceil(nok[nok.length - 1].y - y0 + pad);
     const cx = c.getContext("2d"); if (!cx) return null;
     cx.translate(pad - mn, -y0); E.seritDizi(cx, nok, im, NEHIR_SERIT, taraf < 0 ? -1 : 1, 4);
+    nehirKiyiGolge(cx, egri, taraf, gy0, gy1, a, Math.min(gy1, a + 256));
     out.push({ c, x: mn - pad, y: y0 });
   }
   return out;
+}
+// TLF1: kıyının suya düşen iç gölgesi (15 ve 7 px'lik iki saydam çizgi) kıyı şeridinin tuvaline bir kez pişer; eskiden her karede çiziliyordu
+function nehirKiyiGolge(cx, egri, taraf, gy0, gy1, a, b) {
+  const x = (y, t) => egri.merkez + egri.offset(y) + t * egri.yari(y), y0 = Math.max(gy0, a - 40), y1 = Math.min(gy1, b + 40), kiyi = new Path2D(), su = new Path2D();
+  for (let y = y0; y <= y1; y += 4) { kiyi[y === y0 ? "moveTo" : "lineTo"](x(y, taraf), y); su[y === y0 ? "moveTo" : "lineTo"](x(y, taraf), y); }
+  for (let y = y1; y >= y0; y -= 4) su.lineTo(egri.merkez + egri.offset(y), y);
+  su.closePath();
+  cx.save(); cx.beginPath(); cx.rect(-1e4, a, 3e4, b - a); cx.clip(); cx.clip(su); cx.globalCompositeOperation = "destination-over"; cx.lineJoin = "round";
+  cx.strokeStyle = "rgba(0,0,0,0.26)"; cx.lineWidth = 15; cx.stroke(kiyi); cx.strokeStyle = "rgba(0,0,0,0.16)"; cx.lineWidth = 7; cx.stroke(kiyi);
+  cx.restore();
 }
 function yolculukBankSerit(z, egri, gy0, gy1) {
   const k = yolculukKenarAnahtari();
@@ -2416,6 +2427,7 @@ function yolculukBankSerit(z, egri, gy0, gy1) {
     if (!cx) return null;
     cx.translate(pad - mn, pad - gy0);
     E.seritDizi(cx, nok, im, NEHIR_SERIT, taraf < 0 ? -1 : 1, 4);
+    nehirKiyiGolge(cx, egri, taraf, gy0, gy1, gy0, gy1);
     return { c, x: mn - pad, y: gy0 - pad };
   };
   let sol = null, sag = null;
@@ -2689,6 +2701,47 @@ function yolculukSelaleCiz(ctx, d, egri, vy0, vy1, zt) {
     ctx.beginPath(); ctx.arc(bx, by, 1.2 + (i % 3) * 0.5, 0, Math.PI * 2); ctx.fill();
   }
 }
+// TLF1 (telefon kaydı, 29 Aralık 2026: Samsung A55 ve Redmi 13C'de kare 60-100 ms, oyun kodu 7 ms): nehrin kırpma ve kenar yolları bütün
+// haritanın yoluydu (binlerce nokta, her karede 14 kez); ekran kartı bunları her karede yeniden işliyor, çözünürlük düşse de hafiflemiyordu.
+// Yol bir kez nokta olarak tutulur, çizimde yalnız görünümün çevresine (256 px'lik pencere) kesilmiş parçası verilir. Görüntü aynıdır:
+// kesik kenarlar ekranın en az 160 px dışında kalır.
+class YerelYol {
+  constructor(acik) { this.acik = !!acik; this.alt = []; this.k = ""; this.p = null; }
+  moveTo(x, y) { this.alt.push([[x, y]]); }
+  lineTo(x, y) { if (this.alt.length) this.alt[this.alt.length - 1].push([x, y]); else this.moveTo(x, y); }
+  closePath() { /* kapalı yolda her alt yol zaten kapatılır */ }
+  rect(x, y, w, h) { this.alt.push([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]); }
+  addPath(q) { for (const a of q.alt) this.alt.push(a.slice()); }
+  al() {
+    const c = game.camera || { x: 0, y: 0 }, x0 = Math.floor((c.x - 160) / 256) * 256, y0 = Math.floor((c.y - 160) / 256) * 256,
+      x1 = Math.ceil((c.x + (game.W || 0) + 160) / 256) * 256, y1 = Math.ceil((c.y + (game.H || 0) + 160) / 256) * 256, k = x0 + "|" + y0 + "|" + x1 + "|" + y1;
+    if (this.p && this.k === k) return this.p;
+    const p = new Path2D(); this.k = k; this.p = p;
+    for (const a of this.alt) {
+      if (this.acik) { // açık çizgi: penceredeki kesintisiz parçalar
+        let once = null, ciz = false;
+        for (const q of a) { const ic = q[1] >= y0 && q[1] <= y1; if (ic || ciz) { if (!ciz) { const b = once || q; p.moveTo(b[0], b[1]); } p.lineTo(q[0], q[1]); } ciz = ic; once = q; }
+        continue;
+      }
+      const L = yolKes(yolKes(yolKes(yolKes(a, 0, x0, 1), 0, x1, -1), 1, y0, 1), 1, y1, -1);
+      if (L.length < 3) continue;
+      p.moveTo(L[0][0], L[0][1]); for (let i = 1; i < L.length; i++) p.lineTo(L[i][0], L[i][1]); p.closePath();
+    }
+    return p;
+  }
+}
+// Çokgeni tek kenardan keser (Sutherland-Hodgman). e: eksen 0 x, 1 y; yon 1: s'den büyük taraf kalır
+function yolKes(a, e, s, yon) {
+  let hepsi = true; for (const q of a) if ((q[e] - s) * yon < 0) { hepsi = false; break; }
+  if (hepsi) return a;
+  const o = [], n = a.length;
+  for (let i = 0; i < n; i++) {
+    const A = a[(i + n - 1) % n], B = a[i], ia = (A[e] - s) * yon >= 0, ib = (B[e] - s) * yon >= 0;
+    if (ia !== ib) { const t = (s - A[e]) / (B[e] - A[e]); o.push(e ? [A[0] + (B[0] - A[0]) * t, s] : [s, A[1] + (B[1] - A[1]) * t]); }
+    if (ib) o.push(B);
+  }
+  return o;
+}
 // Kıyı hattı: her 4 px'de merkez çizgiden (yolculukGecitEgri) sol/sağ bank. Bölge başına bir kez kurulur.
 function yolculukGecitYollari(z, egri, gy0, gy1) {
   if (z._gecitYol) return;
@@ -2711,6 +2764,10 @@ function yolculukGecitYollari(z, egri, gy0, gy1) {
     orta.lineTo(egri.merkez + egri.offset(y), y);
   }
   z._gecitSolBank = sol; z._gecitSagBank = sag; z._gecitOrta = orta;
+  const yy = z._gecitYerel = { yol: new YerelYol(), sol: new YerelYol(true), sag: new YerelYol(true), orta: new YerelYol(true) }; // TLF1: çizimde kullanılanlar
+  const Y = []; for (let y = gy0; y < gy1; y += 4) Y.push(y); Y.push(gy1);
+  Y.forEach((y, i) => { const q = bank(y), ad = i ? "lineTo" : "moveTo"; yy.yol[ad](q[0], y); yy.sol[ad](q[0], y); yy.sag[ad](q[1], y); yy.orta[ad](egri.merkez + egri.offset(y), y); });
+  for (let i = Y.length - 1; i >= 0; i--) yy.yol.lineTo(bank(Y[i])[1], Y[i]);
 }
 // DON2: nehrin bir kez kurulan parçaları (kıyı yolları, süsler, iki kenar şeridi tuvali) eskiden nehir ekrana İLK girdiği
 // karede kuruluyordu: her köprüye yaklaşırken bir karelik takılma. Şimdi bölüm başında, dört karede bir, bir bölgenin
@@ -2753,6 +2810,8 @@ function yolculukGecitOnHazirla(gy0, gy1) {
     const su = yolculukNehirSuyu();
     if (su) { d._suDesenOn = true; if (typeof desenKaynagi === "function" && desenKaynagi(su) !== su) return; }
   }
+  // 5. adım (TLF1): nehrin denize karıştığı yerlerin saydamlık maskeleri
+  if (window.UlkeHarita && UlkeHarita.agizOnHazirla) for (const z of d.zones) if (z._gecitEgri && UlkeHarita.agizOnHazirla(z)) return;
   if (!bekleyen) d._gecitOnBitti = true;
 }
 function yolculukGecitCiz(ctx) {
@@ -2771,7 +2830,7 @@ function yolculukGecitCiz(ctx) {
     if (!egri || z.gecitSag < cam.x || z.gecitSol > cam.x + W) continue;
     if (window.UlkeHarita && window.UlkeHarita.acik && window.UlkeHarita.nehirsiz(z)) continue; // DAG1: sınır dağdır, su yok
     yolculukGecitYollari(z, egri, gy0, gy1); // kıyı yolları (bir kez)
-    const yol = z._gecitYol, solBank = z._gecitSolBank, sagBank = z._gecitSagBank, orta = z._gecitOrta;
+    const yy = z._gecitYerel, yol = yy.yol.al(), solBank = yy.sol.al(), sagBank = yy.sag.al(), orta = yy.orta.al(); // TLF1
     const susler = z._gecitSus || (z._gecitSus = yolculukGecitSuslari(z, egri, z._gecitDilimler, game.level, yolculukUlkeKodu()));
     const azHareket = yolculukAzHareket();
     ctx.save();
@@ -2808,10 +2867,12 @@ function yolculukGecitCiz(ctx) {
       ctx.fillRect(z.gecitSol, vy0, z.gecitSag - z.gecitSol, vy1 - vy0);
     }
     // Kanal derinliği: banklara yakın iç gölge (geniş sonra ince) ve orta çizgide açık bant
-    if (uh) { ctx.save(); uh.kolAgzi(ctx, z); } // UCK1: kolun ağzında kıyı gölgesi yok
-    ctx.strokeStyle = "rgba(0,0,0,0.26)"; ctx.lineWidth = 15; ctx.stroke(yol);
-    ctx.strokeStyle = "rgba(0,0,0,0.16)"; ctx.lineWidth = 7; ctx.stroke(yol);
-    if (uh) ctx.restore();
+    if (!serit) { // TLF1: şerit varsa gölge şeridin tuvalinde
+      if (uh) { ctx.save(); uh.kolAgzi(ctx, z); } // UCK1: kolun ağzında kıyı gölgesi yok
+      ctx.strokeStyle = "rgba(0,0,0,0.26)"; ctx.lineWidth = 15; ctx.stroke(yol);
+      ctx.strokeStyle = "rgba(0,0,0,0.16)"; ctx.lineWidth = 7; ctx.stroke(yol);
+      if (uh) ctx.restore();
+    }
     ctx.strokeStyle = "rgba(255,255,255,0.10)"; ctx.lineWidth = 28; ctx.stroke(orta);
     // Merkez çizgiyi izleyen, aşağı akan parıltı çizgileri (banklara yakın olanlar ince ve soluk)
     // İki yan çizgi aynı biçimde: tek yolda toplanıp bir kez çizilir (orta çizgi ayrı)

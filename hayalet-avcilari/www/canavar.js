@@ -12,6 +12,8 @@
    Kayıt: save.canavar = { yum, bolum, cikti, gor, yem: { a, r, k } }.
    Pet altyapısı (pet.js) kullanılır: PETLER'e sayılmayan (mağazada görünmeyen) cnv türleri eklenir, petSecili, petResmi
    ve petVur sarılır. game.js kancaları: update (cnvKare), render (cnvCiz).
+   CNV3B (29 Aralık 2026, kullanıcı: "Canavarı tamamen 3b hale getir yemesi sevinmesi sevimli hareketleri tamamen gerçek olsun"):
+   canavar-3b.js modeli çizer ve oynatır (ekran, pet, yumurta, ateş topu); hazır değilse buradaki 2B resimler görünür.
    Sınama: test/cnv1.test.mjs.
    ============================================================ */
 
@@ -103,7 +105,9 @@ petVur = function (g, dmg) {
 
 // Canavarın resmi (merkez ayak hizası 0,+10): nefes alır, yürürken zıplar, saldırırken öne atılır
 function cnvResmi(ctx, tur, s, durum) {
-  const tn = CNV_TURLER[tur], im = cnvResim(tn.resim);
+  const tn = CNV_TURLER[tur];
+  if (window.Canavar3B && window.Canavar3B.pet(ctx, tur, s, durum, tn.boy)) return true; // CNV3B: pişmiş 3B kare
+  const im = cnvResim(tn.resim);
   if (!im) return false;
   const { yurume = 0, saldiri = 0, kanat = 0 } = durum;
   const zaman = performance.now() / 1000;
@@ -228,7 +232,8 @@ function cnvCiz(ctx) {
     ctx.globalAlpha = 1;
     ctx.shadowColor = "#e9d5ff"; ctx.shadowBlur = 18 + Math.sin(zaman * 4) * 8;
     ctx.translate(0, 16); ctx.rotate(sal);
-    if (im) ctx.drawImage(im, -24, -56, 48, 56);
+    if (window.Canavar3B && window.Canavar3B.nesne(ctx, "yumurta", 0, -28, 58, zaman * 0.25)) { /* CNV3B */ }
+    else if (im) ctx.drawImage(im, -24, -56, 48, 56);
     else { ctx.fillStyle = "#c4b5fd"; ctx.beginPath(); ctx.ellipse(0, -26, 20, 26, 0, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
@@ -239,7 +244,8 @@ function cnvCiz(ctx) {
     ctx.rotate(f.aci || 0); // resimde top sağda, kuyruk solda: top uçuş yönüne bakar
     const s = 1 + Math.sin(zaman * 30 + f.yas * 10) * 0.08;
     ctx.scale(s, s);
-    if (ates) ctx.drawImage(ates, -22, -11, 44, 22);
+    if (window.Canavar3B && window.Canavar3B.nesne(ctx, "ates", -8, 0, 46, f.yas * 3)) { /* CNV3B */ }
+    else if (ates) ctx.drawImage(ates, -22, -11, 44, 22);
     else { ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
@@ -277,14 +283,15 @@ function cnvEkranAc() {
   }
   cnvEkranYaz();
   el.classList.add("acik");
+  if (window.Canavar3B) window.Canavar3B.dongu();
   const k = cnvKayit();
   if (k.cikti && !k.gor) {
     // İlk açılışta çatlama gösterisi
     k.gor = 1;
     if (typeof persistSave === "function") persistSave();
     el.querySelector(".cnv-sahne").classList.add("catliyor");
-    cnvSes("cnvCatla");
-    setTimeout(() => cnvSes("cnvKukre"), 1300);
+    if (window.Canavar3B && window.Canavar3B.catla()) { setTimeout(() => cnvSes("cnvCatla"), 900); setTimeout(() => cnvSes("cnvKukre"), 2100); } // CNV3B: yumurta sarsılır, sonra çatlar
+    else { cnvSes("cnvCatla"); setTimeout(() => cnvSes("cnvKukre"), 1300); }
   }
 }
 
@@ -293,7 +300,15 @@ function cnvEkranKapat() {
   if (el) el.classList.remove("acik");
 }
 
-function cnvEkranYaz() {
+// CNV3B: canlı 3B sahneyi ekrana koyar (tek tuval, her yazışta yeni kutuya taşınır). gosterilen: büyürken önce eski biçim yer.
+function cnv3bKoy(el, k, tur) {
+  const kutu = el.querySelector(".cnv-sahne");
+  if (!window.Canavar3B || !kutu) return;
+  window.Canavar3B.dokunma = (ad) => { const s = performance.now(); if (ad === "gidik" && s - (cnv.dokunAn || -1e9) > 2500) { cnv.dokunAn = s; cnvSes("cnvKukre"); } };
+  window.Canavar3B.yerlestir(kutu, { mod: !k.yum ? "yok" : !k.cikti ? "yumurta" : "canavar", tur, bolum: k.bolum, bolumEn: CNV.CATLAMA, gor: k.gor });
+}
+
+function cnvEkranYaz(gosterilen) {
   const el = document.getElementById("cnv-ekran");
   if (!el) return;
   const k = cnvKayit(), tur = cnvTur(k), n = cnvYemToplam(k);
@@ -322,7 +337,7 @@ function cnvEkranYaz() {
       `<div class="cnv-yemler">`;
     for (const y of CNV_YEMLER) {
       const yeter = (save.para || 0) >= CNV.YEM_FIYAT;
-      h += `<button class="cnv-yem${yeter ? "" : " yetmez"}" type="button" onclick="cnvBesle('${y.k}')"><span class="cnv-yem-resim" style="background-image:url('${cnvYol(y.resim)}')"></span>` +
+      h += `<button class="cnv-yem${yeter ? "" : " yetmez"}" type="button" data-y="${y.k}" onclick="cnvBesle('${y.k}')"><span class="cnv-yem-resim" style="background-image:url('${cnvYol(y.resim)}')"></span>` +
         `<span class="cnv-yem-ad">${escapeHtml(t(y.ad))} ×${k.yem[y.k]}</span><span class="cnv-yem-fiyat">${CNV.YEM_FIYAT} 💰</span></button>`;
     }
     h += `</div><button class="btn btn-big cnv-yanina" type="button" onclick="cnvYaninaAl()">${yanimda ? "👋 " + escapeHtml(t("Yanımdan ayır")) : "🐾 " + escapeHtml(t("Yanına al"))}</button>`;
@@ -330,6 +345,7 @@ function cnvEkranYaz() {
   }
   h += `<p class="cnv-para">💰 ${(save.para || 0).toLocaleString("tr-TR")}</p></div>`;
   el.innerHTML = h;
+  cnv3bKoy(el, k, gosterilen || tur);
 }
 
 function cnvBesle(yk) {
@@ -345,9 +361,10 @@ function cnvBesle(yk) {
   const yeniTur = cnvTur(k);
   if (typeof persistSave === "function") persistSave();
   if (typeof refreshMenu === "function") try { refreshMenu(); } catch (_) {}
-  cnvEkranYaz();
+  cnvEkranYaz(yeniTur !== eskiTur ? eskiTur : "");
   const el = document.getElementById("cnv-ekran");
   const sahne = el && el.querySelector(".cnv-sahne");
+  if (sahne && cnvBesle3B(sahne, yk, yeniTur !== eskiTur ? yeniTur : "")) return true;
   if (sahne) {
     const yem = CNV_YEMLER.find((y) => y.k === yk);
     const uc = document.createElement("div");
@@ -374,6 +391,22 @@ function cnvBesle(yk) {
   return true;
 }
 
+// CNV3B: yemi gerçekten yer; ses ilk ısırıkta, "Büyüdü!" yazısı ve konfeti biçim değiştiği anda gelir. 3B hazır değilse false.
+function cnvBesle3B(sahne, yk, yeni) {
+  if (!window.Canavar3B || !window.Canavar3B.aktif()) return false;
+  const buyudu = () => {
+    cnvSes("cnvBuyu");
+    const kutu = document.querySelector("#cnv-ekran .cnv-sahne") || sahne, yz = document.createElement("div");
+    yz.className = "cnv-buyudu"; yz.textContent = "✨ " + t("Büyüdü!") + " ✨";
+    kutu.appendChild(yz); setTimeout(() => yz.remove(), 1700);
+    if (typeof konfetiPatlat === "function") try { konfetiPatlat(); } catch (_) {}
+    setTimeout(() => cnvSes("cnvKukre"), 700);
+  };
+  if (!window.Canavar3B.ye(yk, yeni, { ses: () => cnvSes("cnvYe"), buyudu: yeni ? buyudu : undefined })) return false;
+  sahne.classList.add(yeni ? "buyuyor" : "yiyor");
+  return true;
+}
+
 function cnvYaninaAl() {
   const tur = cnvTur();
   if (!tur) return;
@@ -382,4 +415,5 @@ function cnvYaninaAl() {
   if (typeof persistSave === "function") persistSave();
   if (typeof refreshShop === "function") try { refreshShop(); } catch (_) {}
   cnvEkranYaz();
+  if (save.pet === "canavar" && window.Canavar3B && window.Canavar3B.aktif()) window.Canavar3B.sevin();
 }

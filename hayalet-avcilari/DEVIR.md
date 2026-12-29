@@ -2441,3 +2441,9 @@ Kullanıcı isteği: menü düğmeleri yerine küçük güzel görseller, ekran 
 - `www/kasaba.css`: 8 yarım sütunlu ızgara; tüm hareketler CSS (soluklanma, balon, girdap, duman, kalp, parıltı, ateşböceği, ağaç).
 - Görseller `www/gorsel/kasaba/ks01–ks24` + zeminler; istemler `gorsel/CHATGPT-ISTEMI-KASABA.md`, kesim `araclar/kasaba_kes.py`, ilk ayrıntılı sürüm `gorsel/hamkasaba-ilk`.
 - Sınama `test/ksb1.test.mjs` (39/39); men2/men4 uyarlandı. Yayın öncesi srv6, srv14b, kpr-srv, oda1, ayr1, cevrimici-akicilik geçti.
+
+## CNV3B — Canavar 3 boyutlu (29 Aralık 2026)
+Kullanıcı isteği: "Canavarı tamamen 3b hale getir yemesi sevinmesi sevimli hareketleri tamamen gerçek olsun". Kullanıcı onayıyla web'de yayınlandı.
+- `www/canavar-3b.js` (`window.Canavar3B`): tek WebGL bağlamı. "Canavarım" ekranı açıkken canlı sahne (yeme, sevinme, büyüme, çatlama, dokunma); oyunda pet, yumurta ve ateş topu önceden pişmiş karelerle basılır. Model ya da WebGL yoksa canavar.js 2B resme düşer.
+- Modeller `www/model/cnv-<kod>.glb` (Y, Ga, Gr, Gk, Ta, Tr, Tk, yumurta, yem) ChatGPT tasarımlarından kodla modellendi; yalnız gerekince iner.
+- Sınama `test/cnv3b.test.mjs`.

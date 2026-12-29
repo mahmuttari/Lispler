@@ -71,6 +71,11 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.i, gl.STATIC_DRAW); gl.bindVertexArray(null);
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m.resim); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const an = gl.getExtension("EXT_texture_filter_anisotropic"); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    if (!m.dilim) { // gövdenin boyuna 10 dilimi: sıkı ekran kutusu için (kutuBul)
+      const N = 10, d = Array.from({ length: N }, () => [9, -9, 9, -9, 9, -9]);
+      for (let i = 0; i < m.p.length; i += 3) { const b = d[sikis(Math.floor((m.p[i] + 0.5) * N), 0, N - 1)]; for (let k = 0; k < 3; k++) { const v = m.p[i + k]; if (v < b[2 * k]) b[2 * k] = v; if (v > b[2 * k + 1]) b[2 * k + 1] = v; } }
+      m.dilim = d.filter((b) => b[0] <= b[1]);
+    }
     m.vao = vao; m.t = t; m.say = m.i.length; m.tip = m.i instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
   }
   let istendi = false;
@@ -228,18 +233,51 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
 
   // ---------- çizim ----------
   const gorunen = [];
+  // Köşe gölgelendiricisindeki bükülmenin aynısı dilim köşelerine uygulanır: canlının o anki ekran kutusu (boy birimi, y aşağı)
+  function kutuBul(c) {
+    const T = c.T, don = sikis(c.don * 0.35, -0.4, 0.4), kf = T.kanat * Math.sin(c.faz * 0.5) * 2.4;
+    const cy = Math.cos(c.yat), sy = Math.sin(c.yat), cb = Math.cos(c.bas), sb = Math.sin(c.bas), ca = Math.cos(c.yon), sa = Math.sin(c.yon);
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+    for (const d of M[c.k].dilim) for (let i = 0; i < 8; i++) {
+      const px = d[i & 1]; let y = d[2 + (i >> 1 & 1)], z = d[4 + (i >> 2 & 1)];
+      const k = sikis((0.22 - px) / 0.72, 0, 1), o = T.gen * k * k * Math.sin(c.faz + px * 4.2);
+      y += kf * Math.max(Math.abs(z) - 0.13, 0); if (T.yan > 0.5) z += o; else y += o;
+      z += px < 0 ? -0.9 * don * (px * px - 0.04) : don * px * px * 0.35;
+      const y2 = cy * y - sy * z, z2 = sy * y + cy * z, x3 = cb * px - sb * y2, H = sb * px + cb * y2 + c.h, ex = ca * x3 - sa * z2, ey = (sa * x3 + ca * z2) * SIN - H * COS;
+      if (ex < x0) x0 = ex; if (ex > x1) x1 = ex; if (ey < y0) y0 = ey; if (ey > y1) y1 = ey;
+    }
+    return [x0 - 0.02, x1 + 0.02, y0 - 0.02, y1 + 0.02];
+  }
+  // Rafa dizme: w genişliğinde gereken yükseklik (sığmazsa 0); yük verilirse yerleri yazar
+  function diz(l, w, yuk) {
+    let x = 0, y = 0, sat = 0;
+    for (const c of l) { if (c.pw > w) return 0; if (x + c.pw > w) { x = 0; y += sat; sat = 0; } if (yuk) { c.px = x; c.py = y; if (y + c.ph > yuk) c.p = 0; } x += c.pw; if (c.ph > sat) sat = c.ph; }
+    const h = Math.ceil((y + sat) / 64) * 64; return yuk || h <= 2048 ? h : 0;
+  }
   function modelleriCiz(ctx, t) {
     const mt = ctx.getTransform ? ctx.getTransform() : null, olcek = sikis(mt ? Math.hypot(mt.a, mt.b) || 1 : 1, 0.5, 4);
-    let x = 0, y = 0, sat = 0; // rafa dizme: her canlı kendi ekran boyunda
-    for (const c of gorunen) { const k = c.kutu = c.boy * 1.75, p = Math.min(1024, Math.ceil(k * olcek / 16) * 16); if (x + p > 2048) { x = 0; y += sat; sat = 0; } if (y + p > 2048) { c.p = 0; continue; } c.px = x; c.py = y; c.p = p; x += p; sat = Math.max(sat, p); }
-    const W = y ? 2048 : Math.max(1024, Math.ceil(x / 512) * 512), H = Math.max(512, Math.ceil((y + sat) / 512) * 512);
-    // Tuval gerektiği kadar: büyük tuval her karede boşuna kopyalanmasın (küçültme iki saniye bekler)
-    if (tuval.width < W || tuval.height < H) { tuval.width = Math.max(tuval.width, W); tuval.height = Math.max(tuval.height, H); D.bos = 0; } else if (tuval.width > W || tuval.height > H) { if (++D.bos > 120) { tuval.width = W; tuval.height = H; D.bos = 0; } } else D.bos = 0;
+    // Eksenler düzse her canlı ekranın kendi piksellerine oturur: ölçeksiz basılır, ekran dışı hiç çizilmez
+    D.duz = !!mt && Math.abs(mt.b) < 1e-6 && Math.abs(mt.c) < 1e-6 && Math.abs(mt.a - mt.d) < 1e-6 && mt.a === olcek;
+    const ox = D.duz ? mt.e : 0, oy = D.duz ? mt.f : 0, sira = [];
+    for (const c of gorunen) {
+      const q = kutuBul(c), s = c.s = olcek * c.boy; c.dx = c.x * olcek + ox; c.dy = c.y * olcek + oy;
+      let x0 = Math.floor(c.dx + q[0] * s) - 2, x1 = Math.ceil(c.dx + q[1] * s) + 2, y0 = Math.floor(c.dy + q[2] * s) - 2, y1 = Math.ceil(c.dy + q[3] * s) + 2;
+      if (D.duz) { x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(ctx.canvas.width, x1); y1 = Math.min(ctx.canvas.height, y1); }
+      c.ex = x0; c.ey = y0; c.pw = x1 - x0; c.ph = y1 - y0; c.p = c.pw > 0 && c.ph > 0 && c.pw <= 2048 && c.ph <= 2048 ? 1 : 0; if (c.p) sira.push(c);
+    }
+    if (!sira.length) return;
+    // Tuvalin oyuna kopyalanma süresi alanıyla artar (AKC2): en küçük tuval aranır; büyüme hemen, küçülme bir saniye sonra
+    sira.sort((a, b) => b.ph - a.ph);
+    let W = 0, H = 0; const sig = diz(sira, tuval.width);
+    for (let w = 128; w <= 2048; w += 128) { const h = diz(sira, w); if (h && (!W || w * h < W * H)) { W = w; H = h; } }
+    if (!W) { W = H = 2048; }
+    if (!sig || sig > tuval.height || (W * H < tuval.width * tuval.height * 0.75 && ++D.bos > 60)) { tuval.width = W; tuval.height = H; D.bos = 0; } else if (W * H >= tuval.width * tuval.height * 0.75) D.bos = 0;
+    diz(sira, tuval.width, tuval.height);
     const tw = tuval.width, th = tuval.height;
     gl.viewport(0, 0, tw, th); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(prog); gl.enable(gl.SCISSOR_TEST); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(yer.doku, 0); gl.uniform1f(yer.t, t);
-    for (const c of gorunen) {
-      if (!c.p) continue; const m = M[c.k], T = c.T; gl.viewport(c.px, th - c.py - c.p, c.p, c.p); gl.scissor(c.px, th - c.py - c.p, c.p, c.p);
-      gl.uniform4f(yer.hucre, 0, 0, 1, 1); gl.uniform1f(yer.olc, 2 / 1.75);
+    for (const c of sira) {
+      if (!c.p) continue; const m = M[c.k], T = c.T; gl.viewport(c.px, th - c.py - c.ph, c.pw, c.ph); gl.scissor(c.px, th - c.py - c.ph, c.pw, c.ph);
+      gl.uniform4f(yer.hucre, 2 * (c.dx - c.ex) / c.pw - 1, 1 - 2 * (c.dy - c.ey) / c.ph, 2 * c.s / c.pw, 2 * c.s / c.ph); gl.uniform1f(yer.olc, 1);
       gl.uniform1f(yer.faz, c.faz); gl.uniform1f(yer.gen, T.gen); gl.uniform1f(yer.yan, T.yan); gl.uniform1f(yer.kanat, T.kanat); gl.uniform1f(yer.don, sikis(c.don * 0.35, -0.4, 0.4)); gl.uniform1f(yer.bas, c.bas); gl.uniform1f(yer.yat, c.yat); gl.uniform1f(yer.yon, c.yon); gl.uniform1f(yer.h, c.h); gl.uniform1f(yer.sol, 1);
       gl.bindTexture(gl.TEXTURE_2D, m.t); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.say, m.tip, 0);
     }
@@ -275,7 +313,8 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
     gorunen.sort((a, b) => a.y - b.y); modelleriCiz(ctx, now);
     for (const c of gorunen) yuzeyCiz(ctx, c, now); // önce suyun yüzündeki izler
     for (const c of gorunen) {
-      if (c.p) ctx.drawImage(tuval, c.px, c.py, c.p, c.p, c.x - c.kutu / 2, c.y - c.kutu / 2, c.kutu, c.kutu);
+      if (c.p && D.duz) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(tuval, c.px, c.py, c.pw, c.ph, c.ex, c.ey, c.pw, c.ph); ctx.restore(); }
+      else if (c.p) { const o = c.boy / c.s; ctx.drawImage(tuval, c.px, c.py, c.pw, c.ph, c.ex * o, c.ey * o, c.pw * o, c.ph * o); }
       for (const e of c.ef) {
         if (YERDE[e.ad] || e.t < 0 || e.t >= e.sure) continue; const u = e.t / e.sure, a = Math.min(1, u * 7) * Math.min(1, (1 - u) * 2.2);
         if (e.ad === "fiskiye") resim(ctx, S.fiskiye, c.x + Math.cos(c.yon) * c.boy * 0.27, c.y + Math.sin(c.yon) * c.boy * 0.27 * SIN - c.boy * (c.h + 0.17) * COS, e.w * (0.45 + 0.6 * Math.sqrt(u)), a * 0.92, true);

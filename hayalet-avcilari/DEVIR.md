@@ -66,7 +66,13 @@
 - Görseller ChatGPT: istem `gorsel/CHATGPT-ISTEMI-MENU-HAYALET.md`, ham `gorsel/hammenuhayalet`, kesim `araclar/menu_hayalet_kes.py`, sonuç `www/gorsel/menu-hayalet` (24 dosya).
 - Sınama `test/mnh1.test.mjs` (sekiz ekran boyu); gor3b fener denetimi yeni yere uyarlandı.
 
-## 29 Aralık 2026 (yerel, MARFEN): AKC1 akıcılık, kod ve hazır resim karışık çizim (YEREL, yayın onayı yok)
+## 29 Aralık 2026 (yerel, MARFEN): AKC2 deniz hayvanlarının çizimi hafifledi (YEREL, yayın onayı yok)
+
+- Ölçüm: hayvan çiziminde süre, 3B tuvalin oyuna basılmasında geçiyor ve hayvan sayısına değil tuvalin alanına bağlı (2048 × 1536: 20 ms, 1024 × 512: 3,5 ms; yazılım çizici). Her hayvan boyunun 1,75 katı karede, ekran dışındakiler de çiziliyordu.
+- `deniz-canlilari.js`: `kutuBul` gölgelendiricideki bükülmeyi gövde dilimlerinin köşelerine uygulayıp o anki sıkı ekran kutusunu bulur; ekran dışı kırpılır; `diz` en küçük tuvali arar. Eksenler düzse aygıt pikseline oturmuş ölçeksiz basım. Gölgelendiricideki bükülme değişirse `kutuBul` da değişmeli.
+- Kare çizimi ortanca: Türkiye 53 → 33 ms, Japonya 41 → 35 ms. 24 sabit duruş eskisiyle karşılaştırıldı, kutu kenarında kesilme yok. dnz1, tkl1, dag1, yd1 geçti. Gerçek telefonda ölçülmedi.
+
+## 29 Aralık 2026 (yerel, MARFEN): AKC1 akıcılık, kod ve hazır resim karışık çizim (web'de YAYINDA, 6937500f)
 
 - Kullanıcı (koordinatör aracılığıyla): "Oyun akıcılığını düşüren durumları tespit et kod resim karışık hibrit çözüm bul".
 - Ölçüm (başsız Chromium, yazılım çizici, 412 × 915, DPR 2, kare çizimi ortanca ms; yayındaki a18bb8ff ile karşılaştırma): klasik bölüm 23 → 9,5; Japonya 35 → 31 (deniz kısmı 19 → 9); Türkiye 26,5 → 25.

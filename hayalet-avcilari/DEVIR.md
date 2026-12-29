@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 29 Aralık 2026 (yerel, MARFEN): PST1 zengin yarış pisti, örnek Orman (YAYIN ONAYI YOK; kullanıcı: "Bu pistler çok basit olmuş.")
+## 29 Aralık 2026 (yerel, MARFEN): PST1 zengin yarış pisti, örnek Orman (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Bu pistler çok basit olmuş.")
 - `www/yaris.js`: `resim` alanlı pist büyük dünyadır (orman2: 2160×1440, 799 yol noktası, 2 tur, ~55 sn); kamera oyuncuyu izler, küçük harita, hareketli süsler (`sus`), yoldan 0,9 sn uzak kalan araba yola konur. Yol genişliği noktaya göre değişir.
 - Rekor `save.yaris.en.orman2`'de sıfırdan başlar; eski `en.orman` silinmez. Kumsal ve mezarlık eski tek ekranlık düzende çalışır.
 - Görseller ChatGPT (`gorsel/CHATGPT-ISTEMI-PIST2.md`); yol ölçümü `araclar/pist_olc.py`, süs kesimi `araclar/pist_sus_kes.py`.

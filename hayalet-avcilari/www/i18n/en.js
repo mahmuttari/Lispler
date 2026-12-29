@@ -2826,4 +2826,40 @@ I18N.en = {
   "{n} asker, güç ×{g}, {sn} sn": "{n} soldiers, power ×{g}, {sn} s", // BRL1
   "🎺 {ad} {n}. seviyeye çıktı!": "🎺 {ad} reached level {n}!", // BRL1
   "🎺 {ad} artık seninle!": "🎺 {ad} are with you now!", // BRL1
+  "Ben hazırım!": "I'm ready!", // LBO1
+  "Hazır mısın?": "Are you ready?", // LBO1
+  "Bekle, geliyorum!": "Wait, I'm coming!", // LBO1
+  "Başlatalım!": "Let's start!", // LBO1
+  "Oyun oynayalım mı?": "Shall we play a game?", // LBO1
+  "İyi oyunlar!": "Have fun!", // LBO1
+  "Hayalet Yakala": "Catch the Ghost", // LBO1
+  "Hızlı Parmak": "Quick Finger", // LBO1
+  "Taş Kâğıt Makas": "Rock Paper Scissors", // LBO1
+  "Kazandan çıkan hayaletlere dokun, balkabağına dokunma!": "Tap the ghosts popping out of the pots, but not the pumpkin!", // LBO1
+  "Hayalet gözlerini açınca hemen dokun!": "Tap as soon as the ghost opens its eyes!", // LBO1
+  "Birini seç! Herkes seçince eller açılır.": "Pick one! Hands open when everyone has picked.", // LBO1
+  "Taş": "Rock", // LBO1
+  "Kâğıt": "Paper", // LBO1
+  "Makas": "Scissors", // LBO1
+  "Bekle…": "Wait…", // LBO1
+  "Birini seç!": "Pick one!", // LBO1
+  "Bu el puan yok": "No points this round", // LBO1
+  "Erken bastın!": "Too early!", // LBO1
+  "Geç kaldın!": "Too late!", // LBO1
+  "{ms} ms": "{ms} ms", // LBO1
+  "Öbürleri seçiyor…": "The others are picking…", // LBO1
+  "ŞİMDİ!": "NOW!", // LBO1
+  "⏳ Öbürleri bitiriyor…": "⏳ The others are finishing…", // LBO1
+  "▶ Yeni tura katıl": "▶ Join the new round", // LBO1
+  "▶ {ad} oynuyor": "▶ {ad} playing", // LBO1
+  "⭐ +{n} puan!": "⭐ +{n} points!", // LBO1
+  "🎮 Beklerken oyna": "🎮 Play while you wait", // LBO1
+  "🎮 {ad} oynuyor: {oyun}. Sen de katıl!": "🎮 {ad} is playing {oyun}. Join in!", // LBO1
+  "🏅 Rekorun: {puan}": "🏅 Your best: {puan}", // LBO1
+  "🏅 Yeni rekor!": "🏅 New record!", // LBO1
+  "🏆 Sen kazandın!": "🏆 You won!", // LBO1
+  "🏆 {ad} kazandı!": "🏆 {ad} won!", // LBO1
+  "👻 Hayalet": "👻 Ghost", // LBO1
+  "🔁 Tekrar oyna": "🔁 Play again", // LBO1
+  "🤝 Berabere!": "🤝 It's a tie!", // LBO1
 };

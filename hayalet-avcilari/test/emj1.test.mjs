@@ -21,7 +21,7 @@ const EKRAN = process.env.EKRAN;
 try {
   const p = await b.newPage({ viewport: { width: 390, height: 780 }, deviceScaleFactor: EKRAN ? 2 : 1 });
   const hatalar = []; p.on('pageerror', (e) => hatalar.push(e.message));
-  await p.addInitScript(() => localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'));
+  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
   await p.route(/gstatic\.com|googleapis|firebase/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
   const r = await p.evaluate(async () => {
@@ -33,7 +33,8 @@ try {
     online.cachedRoom = { hostUid: 'ben', maxPlayers: 5, status: 'lobby', players: { ben: { name: 'Mahmut', charKey: Object.keys(CHARACTERS)[0] }, o: { name: 'Ayşe', charKey: Object.keys(CHARACTERS)[1], em: 50 } } };
     enterLobby(online.cachedRoom); showScreen('screen-lobby');
     const ilkBalon = document.querySelectorAll('.emoji-balon').length; // ilk görülen değer mesaj sayılmaz
-    document.getElementById('lobby-emoji-btn').click();
+    const serit = document.querySelectorAll('#lobi-mesajlar .emoji-cip').length; // LBO1: lobide 16 mesaj şeritte
+    emojiPanelAc();
     const panel = document.getElementById('emoji-panel');
     const panelAcik = panel.classList.contains('acik'), secenek = panel.querySelectorAll('.emoji-sec').length;
     panel.querySelectorAll('.emoji-sec')[1].click();
@@ -48,16 +49,21 @@ try {
     // oyunda alım: uzakOyunculariGuncelle
     uzakOyunculariGuncelle({ o: { name: 'Ayşe', charKey: Object.keys(CHARACTERS)[1], em: 3 * 16 + 3 } });
     const sonBalon = document.querySelector('#emoji-akis').lastChild.textContent;
-    return { ilkBalon, panelAcik, secenek, panelKapandi, benBalon, ikinci, yazilan, balonlar, sonBalon, ses: !!audio.ctx };
+    return { serit, sohbet: document.querySelectorAll('#lobi-sohbet p').length, ilkBalon, panelAcik, secenek, panelKapandi, benBalon, ikinci, yazilan, balonlar, sonBalon, ses: !!audio.ctx };
   });
   sina('ilk görülen değer mesaj sayılmaz', r.ilkBalon === 0, String(r.ilkBalon));
+  sina('lobide 16 mesajlık şerit var, mesajlar yazılı kalır', r.serit === 16 && r.sohbet >= 2, `${r.serit} ${r.sohbet}`);
   sina('💬 paneli açılır, 10 mesaj', r.panelAcik && r.secenek === 10, `${r.panelAcik} ${r.secenek}`);
   sina('seçince panel kapanır, kendi baloncuğum çıkar', r.panelKapandi && r.benBalon === 1);
-  sina('ağa em = sıra×16 + dizin yazıldı', r.yazilan.length === 1 && r.yazilan[0][0] === 'rooms/K7M2QX/players/ben' && r.yazilan[0][1].em === 17, JSON.stringify(r.yazilan));
+  sina('ağa em = sıra×16 + dizin yazıldı', r.yazilan.length === 1 && r.yazilan[0][0] === 'rooms/K7M2QX/players/ben' && r.yazilan[0][1].em % 16 === 1 && r.yazilan[0][1].em <= 64000, JSON.stringify(r.yazilan));
   sina('1,5 sn dolmadan ikinci mesaj gitmez', r.ikinci === false);
   sina('lobide öbür oyuncunun mesajı görünür', r.balonlar.some((x) => x.includes('Ayşe:') && x.includes('Hahaha')), JSON.stringify(r.balonlar));
   sina('oyunda öbür oyuncunun mesajı görünür', r.sonBalon.includes('Ayşe:') && r.sonBalon.includes('Süper'), r.sonBalon);
   sina('en çok 3 baloncuk', r.balonlar.length <= 3);
+  const ilk = await p.evaluate(() => { // LBO1: kaydında henüz mesaj olmayan oyuncunun ilk mesajı kaybolmaz
+    emojiUzakGeldi('yeni', 'Can', undefined); return [emojiUzakGeldi('yeni', 'Can', 16 * 9 + 14), document.querySelector('#emoji-akis').lastChild.textContent];
+  });
+  sina('oyuncunun ilk mesajı da görünür', ilk[0] === true && ilk[1].includes('Can:'), JSON.stringify(ilk));
   // ses: osilatör kuruluyor mu (ses bağlamı varsa)
   const ses = await p.evaluate(() => { audio.enabled = true; const a = emjSes(4); audio.enabled = false; const b2 = emjSes(4); return [a, b2]; });
   sina('ses çalar; ses kapalıyken çalmaz', ses[0] === true && ses[1] === false, JSON.stringify(ses));

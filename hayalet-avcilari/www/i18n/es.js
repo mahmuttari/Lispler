@@ -2826,4 +2826,40 @@ I18N.es = {
   "{n} asker, güç ×{g}, {sn} sn": "{n} soldados, fuerza ×{g}, {sn} s", // BRL1
   "🎺 {ad} {n}. seviyeye çıktı!": "🎺 ¡{ad} subió al nivel {n}!", // BRL1
   "🎺 {ad} artık seninle!": "🎺 ¡{ad} ya están contigo!", // BRL1
+  "Ben hazırım!": "¡Estoy listo!", // LBO1
+  "Hazır mısın?": "¿Listo?", // LBO1
+  "Bekle, geliyorum!": "¡Espera, ya voy!", // LBO1
+  "Başlatalım!": "¡Empecemos!", // LBO1
+  "Oyun oynayalım mı?": "¿Jugamos a algo?", // LBO1
+  "İyi oyunlar!": "¡Buena partida!", // LBO1
+  "Hayalet Yakala": "Atrapa fantasmas", // LBO1
+  "Hızlı Parmak": "Dedo rápido", // LBO1
+  "Taş Kâğıt Makas": "Piedra, papel o tijera", // LBO1
+  "Kazandan çıkan hayaletlere dokun, balkabağına dokunma!": "¡Toca los fantasmas que salen de los calderos, pero no la calabaza!", // LBO1
+  "Hayalet gözlerini açınca hemen dokun!": "¡Toca en cuanto el fantasma abra los ojos!", // LBO1
+  "Birini seç! Herkes seçince eller açılır.": "¡Elige una! Las manos se muestran cuando todos hayan elegido.", // LBO1
+  "Taş": "Piedra", // LBO1
+  "Kâğıt": "Papel", // LBO1
+  "Makas": "Tijera", // LBO1
+  "Bekle…": "Espera…", // LBO1
+  "Birini seç!": "¡Elige una!", // LBO1
+  "Bu el puan yok": "Sin puntos esta ronda", // LBO1
+  "Erken bastın!": "¡Demasiado pronto!", // LBO1
+  "Geç kaldın!": "¡Demasiado tarde!", // LBO1
+  "{ms} ms": "{ms} ms", // LBO1
+  "Öbürleri seçiyor…": "Los demás están eligiendo…", // LBO1
+  "ŞİMDİ!": "¡AHORA!", // LBO1
+  "⏳ Öbürleri bitiriyor…": "⏳ Los demás están terminando…", // LBO1
+  "▶ Yeni tura katıl": "▶ Únete a la nueva ronda", // LBO1
+  "▶ {ad} oynuyor": "▶ {ad} jugando", // LBO1
+  "⭐ +{n} puan!": "⭐ ¡+{n} puntos!", // LBO1
+  "🎮 Beklerken oyna": "🎮 Juega mientras esperas", // LBO1
+  "🎮 {ad} oynuyor: {oyun}. Sen de katıl!": "🎮 {ad} está jugando a {oyun}. ¡Únete!", // LBO1
+  "🏅 Rekorun: {puan}": "🏅 Tu récord: {puan}", // LBO1
+  "🏅 Yeni rekor!": "🏅 ¡Nuevo récord!", // LBO1
+  "🏆 Sen kazandın!": "🏆 ¡Has ganado!", // LBO1
+  "🏆 {ad} kazandı!": "🏆 ¡{ad} ha ganado!", // LBO1
+  "👻 Hayalet": "👻 Fantasma", // LBO1
+  "🔁 Tekrar oyna": "🔁 Jugar otra vez", // LBO1
+  "🤝 Berabere!": "🤝 ¡Empate!", // LBO1
 };

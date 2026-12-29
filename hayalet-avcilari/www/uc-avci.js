@@ -3392,7 +3392,7 @@ function ciz(ctx, o) {
   // AKI2 (kullanıcı, 19 Ara 2026: "yürüyüş Brawl Stars'taki gibi daha düzgün olmalı"; "dururken poza geçsin, geçiş anlaşılmasın"):
   // oyuncunun kendi avcısı ("ben") pişmiş 8 kareli/16 yönlü sprite yerine her karede canlı çizilir: yürüyüş fazı, dönüş açısı ve
   // duruş geçişleri sürekli. Kare süresi uzarsa (UC3K hafif kip) ya da atlas açıksa eski pişmiş yola döner. Öteki avcılar pişmiş kalır.
-  const canliBen = !onizleme && kimlik === "ben" && canliBenAcik() && !_hafif && !_atlasAcik && !secenek.sadeceOnbellek && !secenek._canli;
+  const canliBen = !onizleme && (kimlik === "ben" || !!secenek._canliCok) && canliBenAcik(charKey, simdi) && !_hafif && !_atlasAcik && !secenek.sadeceOnbellek && !secenek._canli;
   const bekBu = onizleme || canliBen ? null : bekleCanliMi(charKey, secenek, kimlik, d, simdi); // BKL1: telefonda, çevrimiçinde ve öbür avcılarda da
   const bekIlk = !!bekBu && d.bekAd !== bekBu.ad; // hareketin ilk karesi: eklemler duran sprite'ın yerinden başlar
   d.bekAd = bekBu ? bekBu.ad : null;
@@ -3429,6 +3429,7 @@ function ciz(ctx, o) {
   }
 
   const gunKey = secenek.gunKey || "";
+  const canliBas = canliBen ? performance.now() : 0; // HRK3: canlı çizimin süresi ölçülür (bekçi)
   const rig = rigAl(charKey, costumeIdx, gunKey);
   if (!rig) return false; // DNT-D-10: iskelet kurulamadıysa (model geçersiz) TypeError yerine durağan kare
   // POZ1: ozel "poz" yalnız önizleme kimliğinde geçerli; canlandir'a poz:true olarak gider, ozel temizlenir.
@@ -3521,6 +3522,7 @@ function ciz(ctx, o) {
   d.gBoyut = size; d.gAyakX = ayakX; d.gAltPx = yerPx; d.gOlcek = olcek; d.gN = n;
   d.namluX0 = mx0; d.namluY0 = my0;
   d.sonKare = _kareSayac; d.sonAci = d.aci; d.sonDurum = durum; d.sonRender = simdi; d.sonModel = model;
+  if (canliBen) canliOlc(performance.now() - canliBas, simdi);
   return true;
   } finally { kameraAci(OYUN_ACI_DERECE); }
 }
@@ -3529,14 +3531,37 @@ let _canliBenSay = 0, _canliBenPoz = false, _canliBekle = null;
 // DON1 (kullanıcı, 19 Ara 2026: "Online oynuyoruz ... çok fazla donuyor"): her karede 3B çizim telefonda ve çevrimiçinde ağır
 // geldi. Canlı avcı yalnız masaüstünde ve tek kişilik oyunda açık; dokunmatik cihazda ve çevrimiçinde pişmiş kareler kullanılır.
 // localStorage "1" zorla açar, "0" kapatır.
-function canliBenAcik() {
+// HRK3 (kullanıcı, 29 Ara 2026: "Aynını biz yapamaz mıyız?"): telefonda ve çevrimiçinde de oyuncunun KENDİ avcısı canlı çizilir
+// (örnek aşaması: yalnız CANLI_TEL içindeki avcılar). Öteki oyuncular, botlar pişmiş kalır. Canlı çizimin süresi ölçülür;
+// bütçeyi aşarsa (canliOlc) pişmiş kareye dönülür, bekleme her seferinde iki katına çıkar, dördüncüde oturum boyunca kapanır.
+const CANLI_TEL = { kinkin: 1 };
+const CANLI_BEKCI = { butceMs: 5, tekMs: 40, pencere: 30, atla: 12, cezaMs: 8000, enCokCeza: 4 };
+const _canliOlcum = { say: 0, top: 0, uzun: 0, liste: [], ceza: 0, kapaliKadar: 0, sonMs: 0, enUzun: 0 };
+function canliDar() { // dokunmatik cihaz ya da çevrimiçi oyun: bekçi burada çalışır
+  if (cevrimici()) return true;
+  try { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (_) { return false; }
+}
+function canliOlc(ms, simdi) {
+  const o = _canliOlcum;
+  o.say++; o.top += ms; o.sonMs = ms; if (o.say > CANLI_BEKCI.atla && ms > o.enUzun) o.enUzun = ms;
+  if (o.say <= CANLI_BEKCI.atla || !canliDar()) return; // ilk kareler (gölgelendirici derlemesi) sayılmaz
+  o.liste.push(ms); if (o.liste.length > CANLI_BEKCI.pencere) o.liste.shift();
+  const dolu = o.liste.length >= CANLI_BEKCI.pencere;
+  const ort = o.liste.reduce((a, b) => a + b, 0) / o.liste.length;
+  o.uzun = o.liste.filter((v) => v > CANLI_BEKCI.tekMs).length; // son penceredeki uzun çizimler
+  if ((dolu && ort > CANLI_BEKCI.butceMs) || o.uzun >= 2) {
+    o.ceza++; o.liste.length = 0; o.uzun = 0;
+    o.kapaliKadar = o.ceza >= CANLI_BEKCI.enCokCeza ? Infinity : simdi + CANLI_BEKCI.cezaMs * Math.pow(2, o.ceza - 1);
+  }
+}
+function canliBenAcik(charKey, simdi) {
   let k = null;
   try { k = localStorage.getItem("hayaletAvcilariCanliBen"); } catch (_) { /* sessiz */ }
   if (k === "0") return false;
+  if (!canliDar()) return true; // masaüstü tek kişilik: eskisi gibi
+  if ((simdi === undefined ? performance.now() : simdi) < _canliOlcum.kapaliKadar) return false; // bekçi: yavaş cihaz pişmiş karede
   if (k === "1") return true;
-  if (cevrimici()) return false;
-  try { if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return false; } catch (_) { /* sessiz */ }
-  return true;
+  return !!CANLI_TEL[charKey] && typeof hrkAcikMi === "function" && hrkAcikMi(charKey);
 }
 
 function ayaklar(kimlik) {
@@ -3710,6 +3735,7 @@ const api = {
   ayar: _yavasAyar,
   _sayac: () => ({ render: _renderSay, bake: _bakeSay, onbellekSay: _onbellek.size, onbellekBayt: _onbellekBayt,
     isinmaKalan: _isinmaKuyruk.length + (_atlasAcik ? atlasBekleyen() : 0), isinmaCalisiyor: _isinmaCalisiyor,
+    canli: { say: _canliOlcum.say, ort: _canliOlcum.say ? _canliOlcum.top / _canliOlcum.say : 0, son: _canliOlcum.sonMs, enUzun: _canliOlcum.enUzun, ceza: _canliOlcum.ceza, kapali: performance.now() < _canliOlcum.kapaliKadar, bekci: CANLI_BEKCI },
     hafif: _hafif, hafifSeviye: _hafifSeviye, hafifAralik: HAFIF_ARALIK[_hafifSeviye],
     bostaBake: _bostaBakeSay, pisirmeTahmin: Math.round(_pisirmeTahminMs * 10) / 10,
     atlasAcik: _atlasAcik, atlasCiz: _atlasCizSay, atlasYedek: _atlasYedekSay, atlas: _atlas ? _atlas.sayac() : null, renderer: !!renderer, rendererNeden: _renderNeden,

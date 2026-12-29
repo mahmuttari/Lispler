@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### HRK3: telefonda ve çevrimiçinde kendi avcı canlı çizilir, örnek yalnız Kinkin (29 Ara, yerel, yayın onayı yok)
+- Kullanıcı (proje sohbeti, 29 Ara): "Bu yürüyüş olayı bu Brawl Stars'ta da bu şekilde mi sağlanıyor?", "Aynını biz yapamaz mıyız?". Koordinatörün isteğiyle denendi.
+- `uc-avci.js`: `CANLI_TEL`, `CANLI_BEKCI`, `canliDar`, `canliOlc`, `canliBenAcik(charKey, simdi)`. Dokunmatik cihazda ve çevrimiçinde yalnız "ben" canlı (AKI2 yolu); ötekiler pişmiş. Bekçi: son 30 canlı çizimin ortalaması 5 ms'yi ya da iki çizim 40 ms'yi aşarsa pişmiş kareye döner (8, 16, 32 sn bekler; dördüncüde oturum boyunca kapalı). `hayaletAvcilariCanliBen=0` tümden kapatır. `_sayac().canli` ölçümü verir. `_canliCok` yalnız ölçüm içindir.
+- Ölçüm (C:\dev\hrk-is\olc.mjs, 844×390, dokunmatik, Intel Iris Xe, yavaşlatmasız): pişmiş 17,0 ms/kare, canlı 17,8 ms/kare; canlı çizim avcı başına yaklaşık 2 ms. Toplam 3 canlı avcıda 60 kare/sn korunuyor, 4'te p95 33 ms, 6'da ortalama 22 ms. İşlemci 2, 4, 6 kat yavaşlatıldığında makine yoğunluğu yüzünden pişmiş taban bile 34–270 ms/kare çıktı; bu koşulardan sayı çıkarılmaz, yalnız bekçinin her birinde pişmiş kareye döndüğü görüldü.
+- Bilinen eksik: oyunun başında ilk canlı çizimlerde 100–200 ms'lik tek takılma ölçüldü (bekçiyi bir kez tetikliyor). Çevrimiçi gerçek iki cihazla denenmedi; 19 Ara donmasının (DON1) geri gelmediği bu bilgisayarda kanıtlanamaz, gerçek telefon gerekir.
+- Video: Hayalet_Hareket\kinkin-8-16-canli.mp4.
+
 ### HRK2: Kinkin'de 16 resimli yürüyüş (29 Ara, yerel, yayın onayı yok)
 - Pişmiş yürüyüşte adım döngüsü yalnız Kinkin'de 8 yerine 16 resim (yarım kareler 0, 0.5 … 7.5). `uc-avci.js`: `YURU_INCE`, `yuruInce`, `yuruKare`; `kareAl`, `katmanliCiz`, `katmanAl` komşu listesi, `isinmaBaslat` (yarım kareler tam karelerden sonra pişer). HRK kapalıyken (`hayaletAvcilariHrk=0`) eski 8 resme döner.
 - Ölçüm (yazılım GL, bu bilgisayar): pişmiş duruş 960 → 1219, önbellek 34,8 MB → 42,6 MB (yaklaşık +7,9 MB, yalnız Kinkin). Kare süresi ortalaması 22–24 ms → 26 ms (makine yoğundu, gürültü payı içinde; kesin sonuç sayılmaz). Gerçek telefonda denenmedi.

@@ -1,5 +1,9 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### PLAY83: 3.33.0 (83) 29 Ara 2026'da Play üretimine %100 gönderildi, Google incelemesinde (koşu 52606151316; kullanıcı: "google play a da son halini yayınla")
+- İçerik: 22-29 Aralık web yayınlarının tamamı ve SIG1. Telefon takılması (TLF1) ve hız değişikliği pakette YOK. AAB derlemesi 52601651544 (27c0858a), 264,6 MB. Sıradaki versionCode ≥ 84.
+- Sınama: srv6, srv14b, kpr-srv, oda1, ayr1, cevrimici-akicilik, sig1, dil, magaza-not geçti; bay1 13/19 (6 madde eski: ODA_SURUM/OYUNCU_SV ve `?sunucu=0` beklentileri güncellenmemiş). Paket Android 14 emülatöründe açıldı, 1. bölüm oynandı, çevrimiçi ekranı açıldı. Gerçek telefonda denenmedi; çevrimiçinde 8-10 kare/sn sorunu açık.
+
 ### SIG1: ekranlar telefona sığar, Geri/Hazır/Başlat kaydırmadan görünür YAYINDA: 29 Ara 2026 oyundar.net. Kullanıcı (19:41Z): "Ekran sığdırma işini oyundar.net'e yayınla google play a da son halini yayınla" (Play ayrı işte).
 - Kullanıcı (29 Ara 18:24Z): "Ekranları fitle kaydırarak geri hazır başlat tuşları aramayalım sadece sığmayan karakter mağaza vs sayfalarda kaydırma gereksin".
 - `style.css` sonunda SIG1 bloğu. Başlık sabit Geri ile aynı satırda; lobi, Oda Kur, Oyun Bitti, Ses, Hesap, Dil, Duraklat, Dünya Turu ekrana sığar, yatayda iki sütun. Karakter, mağaza, oda, şampiyon, pasaport ve defterde yalnız liste kutusu kayar.

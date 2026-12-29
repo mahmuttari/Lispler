@@ -66,7 +66,7 @@
 - Görseller ChatGPT: istem `gorsel/CHATGPT-ISTEMI-MENU-HAYALET.md`, ham `gorsel/hammenuhayalet`, kesim `araclar/menu_hayalet_kes.py`, sonuç `www/gorsel/menu-hayalet` (24 dosya).
 - Sınama `test/mnh1.test.mjs` (sekiz ekran boyu); gor3b fener denetimi yeni yere uyarlandı.
 
-## 29 Aralık 2026 (yerel, MARFEN): AKC2 deniz hayvanlarının çizimi hafifledi (YEREL, yayın onayı yok)
+## 29 Aralık 2026 (yerel, MARFEN): AKC2 deniz hayvanlarının çizimi hafifledi (web yayını, kullanıcı onayıyla)
 
 - Ölçüm: hayvan çiziminde süre, 3B tuvalin oyuna basılmasında geçiyor ve hayvan sayısına değil tuvalin alanına bağlı (2048 × 1536: 20 ms, 1024 × 512: 3,5 ms; yazılım çizici). Her hayvan boyunun 1,75 katı karede, ekran dışındakiler de çiziliyordu.
 - `deniz-canlilari.js`: `kutuBul` gölgelendiricideki bükülmeyi gövde dilimlerinin köşelerine uygulayıp o anki sıkı ekran kutusunu bulur; ekran dışı kırpılır; `diz` en küçük tuvali arar. Eksenler düzse aygıt pikseline oturmuş ölçeksiz basım. Gölgelendiricideki bükülme değişirse `kutuBul` da değişmeli.

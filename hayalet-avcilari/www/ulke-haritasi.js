@@ -655,14 +655,17 @@
   // Rotalar: iki uç arasında gidip gelir; yön değişince resim aynalanır
   const gor = (x, y, r) => { const c = game.camera; return x + r > c.x && x - r < c.x + game.W && y + r > c.y && y - r < c.y + game.H; };
   const bas = (ctx, im, x, y, w, ters, aci) => { const h = w * im.naturalHeight / im.naturalWidth; ctx.save(); ctx.translate(x, y); if (ters) ctx.scale(-1, 1); if (aci) ctx.rotate(aci); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); };
+  // Geminin t anındaki yeri ve yönü; deniz-canlilari.js ardındaki dalgayı da bundan çizer
+  U.gemiAn = an; Object.defineProperty(U, "gemiler", { configurable: true, get: () => GEMI });
+  U.gemiYer = (i, t) => {
+    const [k, a, b, w, hiz] = GEMI[i], A = P(a), B = P(b), L = Math.hypot(B.x - A.x, B.y - A.y) || 1, q = (((t * hiz + i * 311) % (2 * L)) + 2 * L) % (2 * L) / L, ileri = q < 1, v = ileri ? q : 2 - q, s = ileri ? 1 : -1;
+    return { x: A.x + (B.x - A.x) * v, y: A.y + (B.y - A.y) * v + Math.sin(t * 1.6 + i) * 3, dx: (B.x - A.x) / L * s, dy: (B.y - A.y) / L * s, w, hiz, boyY: R[k] ? w * R[k].naturalHeight / R[k].naturalWidth : w * 0.7 };
+  };
   window.zeminKatmaniCiz = function (ctx) {
     o_.parca(ctx);
     if (!U.acik || !U.resimHazir) return;
     const t = an();
-    GEMI.forEach(([k, a, b, w, hiz], i) => {
-      const A = P(a), B = P(b), L = Math.hypot(B.x - A.x, B.y - A.y), u = ((t * hiz + i * 311) % (2 * L)) / L, ileri = u < 1, v = ileri ? u : 2 - u, x = A.x + (B.x - A.x) * v, y = A.y + (B.y - A.y) * v + Math.sin(t * 1.6 + i) * 3;
-      if (gor(x, y, 120)) bas(ctx, R[k], x, y, w, (B.x > A.x) !== ileri, Math.sin(t * 1.3 + i) * 0.035);
-    });
+    GEMI.forEach(([k], i) => { const g = U.gemiYer(i, t); if (gor(g.x, g.y, 120)) bas(ctx, R[k], g.x, g.y, g.w, g.dx < 0, Math.sin(t * 1.3 + i) * 0.035); });
     if (!(window.DenizCanlilari && DenizCanlilari.hazir)) YUNUS.forEach((q, i) => { const p = P(q), u = ((t + i * 1.9) % 5) / 1.5; if (u < 1 && gor(p.x, p.y, 120)) { ctx.globalAlpha = Math.min(1, Math.sin(u * Math.PI) * 3); bas(ctx, R.yunus, p.x - 45 + u * 90, p.y - Math.sin(u * Math.PI) * 42, 62, false, -0.6 + u * 1.3); ctx.globalAlpha = 1; } });
   };
   yolculukKilitleriCiz = function (ctx) {

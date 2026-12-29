@@ -65,7 +65,7 @@ function kuleKur() {
   const adaylar = n === 1 ? [[cx, cy + 60]] : [[cx - game.worldW * 0.22, cy + 40], [cx + game.worldW * 0.22, cy + 40]];
   for (let ai = 0; ai < adaylar.length; ai++) {
     const [x, y] = adaylar[ai];
-    const yer = totemYerBul(x, y, KULE.YER);
+    const yer = totemYerBul(x, y, KULE.YER, null, { en: 56, boy: 52 }) || totemYerBul(x, y, KULE.YER);
     if (!yer) continue;
     _kul.kuleler.push({ tip: kuleTipi(game.level, ai), x: yer.x, y: yer.y, aci: -Math.PI / 4, isi: 0, bekle: 0, bekleMax: KULE.BEKLEME, binik: false, sayac: 0, alev: 0, tepme: 0,
       tt: { bossTavan: KULE.BOSS_ORAN, bossOran: 0, vurus: 0 }, atis: 0, sesSay: 0 });
@@ -165,7 +165,7 @@ function kuleGuncelle(dt) {
       continue;
     }
     // binik: en yakın hayalete dön ve ateş et
-    const g = typeof totemEnYakin === "function" ? totemEnYakin(k.x, k.y - 14, T.menzil) : null;
+    const g = typeof totemEnYakin === "function" ? totemEnYakin(k.x, k.y - 14, T.menzil, null, null, null, k.tip !== "top") : null; // ENG1: gülle yay çizer, engeli aşar
     if (!g) { k.sayac = Math.max(0, k.sayac - dt); continue; } // hedef yokken de yeniden dolar
     const hedefAci = Math.atan2(g.y - (k.y - 14), g.x - k.x);
     let fark = hedefAci - k.aci;
@@ -205,6 +205,8 @@ function kuleGullePatla(m) {
   else if (typeof hayaletItmeUygula === "function") hayaletItmeUygula(x, y, T.alan, "bomba");
 }
 
+function kuleYolAcik(k, g) { return typeof atisYoluAcik !== "function" || atisYoluAcik(k.x, k.y - 14, g); } // ENG1
+
 // Saçma: yelpazedeki her mermi kendi yolundaki ilk hayalete vurur
 function kuleSacmaAt(k, vur) {
   const T = KULE_TIP.sacma, dmg = kuleHasar(T);
@@ -214,7 +216,7 @@ function kuleSacmaAt(k, vur) {
     if (vur) for (const g of game.ghosts) {
       if (!totemHedefMi(g)) continue;
       const dx = g.x - k.x, dy = g.y - (k.y - 14), b = dx * c + dy * s;
-      if (b > 0 && b < enB && Math.abs(dy * c - dx * s) < T.en) { enB = b; en = g; }
+      if (b > 0 && b < enB && Math.abs(dy * c - dx * s) < T.en && kuleYolAcik(k, g)) { enB = b; en = g; }
     }
     kuleMermi(k, k.x + c * enB, k.y - 14 + s * enB, Math.max(0.05, (enB - 46) / 900), false);
     if (en) totemVur(k.tt, en, dmg);
@@ -231,7 +233,7 @@ function kuleBuzPuskurt(k, vur) {
   for (const g of game.ghosts.slice()) {
     if (!totemHedefMi(g)) continue;
     const dx = g.x - k.x, dy = g.y - (k.y - 14);
-    if (Math.hypot(dx, dy) > T.menzil || Math.abs(kuleAciFark(Math.atan2(dy, dx), k.aci)) > T.yay / 2) continue;
+    if (Math.hypot(dx, dy) > T.menzil || Math.abs(kuleAciFark(Math.atan2(dy, dx), k.aci)) > T.yay / 2 || !kuleYolAcik(k, g)) continue;
     g._kuleBuzSon = son;
     totemVur(k.tt, g, dmg);
   }

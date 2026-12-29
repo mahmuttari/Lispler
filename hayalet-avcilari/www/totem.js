@@ -194,18 +194,27 @@ function totemEngelli(x, y, r) {
 }
 // freeSpot düzeni, ama sabit halka sırasıyla (Math.random yok): önce istenen yer, sonra 16 px'lik halkalar.
 // sinir (TOT2, sürükleyerek yerleştirme): { x, y, r, maxD } — aday yer (x, y)'ye en çok r uzaklıkta olmalı, arama en çok maxD'ye kadar.
-function totemYerBul(px, py, r, sinir) {
+// KPB1: nokta bir köprü kapısının resmine (yaklaşık 244 × 170) en/boy payıyla değiyor mu (kule ve mağara ağzı kapının üstüne biniyordu)
+function kapiyaBiner(x, y, en, boy) {
+  const d = game._yolculukDuzen;
+  if (!d || !Array.isArray(d.zones)) return false;
+  return d.zones.some((z) => z.gate && Math.abs(x - (z.gate.x0 + z.gate.x1) / 2) < 122 + en && Math.abs(y - z.gate.cy) < 85 + boy);
+}
+
+// kapiPay (isteğe bağlı): { en, boy } yarı ölçüleri; verilirse köprü kapılarının üstüne binen yer seçilmez
+function totemYerBul(px, py, r, sinir, kapiPay) {
   const minX = 30 + r, maxX = game.worldW - 30 - r, minY = 30 + r, maxY = game.worldH - 30 - r;
   const kx = (v) => Math.max(minX, Math.min(maxX, v)), ky = (v) => Math.max(minY, Math.min(maxY, v));
   const iceride = (x, y) => !sinir || Math.hypot(x - sinir.x, y - sinir.y) <= sinir.r + 0.5;
   px = kx(px); py = ky(py);
-  if (!totemEngelli(px, py, r) && iceride(px, py)) return { x: px, y: py };
+  const uygun = (x, y) => !totemEngelli(x, y, r) && iceride(x, y) && !(kapiPay && kapiyaBiner(x, y, kapiPay.en, kapiPay.boy));
+  if (uygun(px, py)) return { x: px, y: py };
   const enUzak = (sinir && sinir.maxD) || 320;
   for (let d = 16; d <= enUzak; d += 16) {
     const adim = Math.max(8, Math.round((2 * Math.PI * d) / 24));
     for (let k = 0; k < adim; k++) {
       const a = (k / adim) * Math.PI * 2, x = kx(px + Math.cos(a) * d), y = ky(py + Math.sin(a) * d);
-      if (!totemEngelli(x, y, r) && iceride(x, y)) return { x, y };
+      if (uygun(x, y)) return { x, y };
     }
   }
   return null;
@@ -281,12 +290,12 @@ function totemVur(tt, g, dmg) {
 function totemHedefMi(g) { return g.hp > 0 && !(g.cikis > 0); }
 
 // (x, y)'ye en yakın hedef (menzil içinde); haric: zincirde zaten seçilenler
-function totemEnYakin(x, y, menzil, h0, h1, haric) {
+function totemEnYakin(x, y, menzil, h0, h1, haric, yolAcik) { // ENG1: yolAcik: yalnız düz atışın ulaşabildikleri
   let en = null, enD = menzil * menzil;
   for (const g of game.ghosts) {
     if (!totemHedefMi(g) || g === h0 || g === h1 || (haric && haric.indexOf(g) >= 0)) continue;
     const dx = g.x - x, dy = g.y - y, d = dx * dx + dy * dy;
-    if (d < enD) { enD = d; en = g; }
+    if (d < enD && (!yolAcik || typeof atisYoluAcik !== "function" || atisYoluAcik(x, y, g))) { enD = d; en = g; }
   }
   return en;
 }
@@ -387,7 +396,7 @@ function totemGuncelle(dt) {
     if (tur === "ok") {
       tt.sayac += dt;
       if (tt.sayac >= cfg.ok.aralik && tt.t > 0.4) {
-        const g = totemEnYakin(tt.x, tt.y, tt.menzil || cfg.ok.menzil, null, null);
+        const g = totemEnYakin(tt.x, tt.y, tt.menzil || cfg.ok.menzil, null, null, null, true); // ENG1
         if (g && totemOkAt(tt, g)) tt.sayac = 0; else tt.sayac = cfg.ok.aralik; // hedef yoksa hazır bekler
       }
     } else if (tur === "simsek") {

@@ -77,7 +77,16 @@ function kayikSinir(x, y, x1, y1) {
 }
 // Girdi yönü: çizgiyi aşacaksa çizgi boyunca kayar, o da olmazsa durur. Dönüş: { x, y }
 const _kykYon = { x: 0, y: 0 };
+// SUD1: kayık ülke dışındaki gri toprağa çıkmaz (orası çarpışmada su sayılır); kıyısı boyunca kayar
 function kayikYonu(P, mx, my, adim) {
+  const y = kayikGecitYonu(P, mx, my, adim), U = window.UlkeHarita;
+  if (!P.waterImmune || !U || !U.acik || !U.suMu || !(y.x || y.y)) return y;
+  const kuru = (a, b) => !U.karada(a, b) && !U.suMu(a, b), k = (a, b) => { const L = Math.hypot(a, b); return L > 1e-6 && kuru(P.x + a / L * (adim + 24), P.y + b / L * (adim + 24)); };
+  if (kuru(P.x, P.y) || !k(y.x, y.y)) return y;
+  if (y.x && !k(y.x, 0)) y.y = 0; else if (y.y && !k(0, y.y)) y.x = 0; else y.x = y.y = 0;
+  return y;
+}
+function kayikGecitYonu(P, mx, my, adim) {
   _kykYon.x = mx; _kykYon.y = my;
   const boy = Math.hypot(mx, my);
   if (!P.waterImmune || boy < 1e-6) return _kykYon;

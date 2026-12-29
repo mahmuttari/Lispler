@@ -436,8 +436,8 @@
     return out.sort((a, b) => a.y - b.y);
   };
   U.dereSusCiz = function (ctx, s, az) {
-    const t = az ? 0 : an(), su = s.kind === 2 || s.kind === 4, Yv = game.yuvalar || [], M = typeof _mag !== "undefined" && _mag && _mag.agiz;
-    if (s.yn !== Yv.length + (M ? 1000 : 0)) { s.yn = Yv.length + (M ? 1000 : 0); s.gizli = !su && (Yv.some((o) => Math.hypot(o.x - s.x, o.y - s.y) < s.size * 0.36 + 100) || !!(M && Math.hypot(M.x - s.x, M.y - s.y) < s.size * 0.36 + 150)); } // yuvalar ve mağara sonradan kurulur
+    const t = az ? 0 : an(), su = s.kind === 2 || s.kind === 4, Yv = game.yuvalar || [], M = typeof _mag !== "undefined" && _mag && _mag.agizlar && _mag.agizlar.length ? _mag.agizlar : null;
+    if (s.yn !== Yv.length + (M ? 1000 : 0)) { s.yn = Yv.length + (M ? 1000 : 0); s.gizli = !su && (Yv.some((o) => Math.hypot(o.x - s.x, o.y - s.y) < s.size * 0.36 + 100) || !!(M && M.some((m) => Math.hypot(m.x - s.x, m.y - s.y) < s.size * 0.36 + 150))); } // yuvalar ve mağara sonradan kurulur
     if (s.gizli) return;
     if (s.kind === "d-selale") { // dört kare, yumuşak geçişle akar
       const v = (t * 7 + s.faz * 3) % 4, a = Math.floor(v), f = v - a, A = R["d-selale-" + (a + 1)], B = R["d-selale-" + ((a + 1) % 4 + 1)]; if (!A || !B) return;
@@ -517,6 +517,14 @@
       c.restore();
     }
   }
+  // MGY1: (x, y)'deki zemin dokusunun adı (maskeKur ile aynı dalgalı sınır) ve yanında yanardağ/dağ süsü var mı (mağara türü)
+  U.zeminTuru = function (x, y) {
+    if (!V) return null;
+    const l = LON0 + x / KX + 0.18 * 303 / KX * Math.sin(y / 97 + x / 210) + 0.08 * 303 / KX * Math.sin(y / 41), e = LAT0 - y / KY + 0.14 * 390 / KY * Math.sin(x / 113 + y / 180) + 0.06 * 390 / KY * Math.sin(x / 47);
+    let ad = V.taban; for (const [k, f] of BOLGE) if (f(l, e) >= 0.5) ad = k;
+    const yakin = (s, d) => Math.hypot(Math.max(Math.abs(s.x - x) - s.w / 2, 0), Math.max(Math.abs(s.y - y) - s.h / 2, 0)) < d;
+    return { ad: ad.replace(/^z-/, ""), volkan: susler.some((s) => /volkan/.test(s.k) && yakin(s, 420)), dag: susler.some((s) => /^(b-(?!volkan)|karadeniz|toros|agri|erciyes|uludag|dogu|himalaya|mesa|karst|kilimanjaro|tepe)/.test(s.k) && yakin(s, 150)) };
+  };
   // Bir kare parçanın karasını boyar; deniz saydam kalır (altında canlı deniz çizilir)
   U.parcaZemin = function* (c, ox, oy, B, yBoy) {
     const BY = yBoy || B;

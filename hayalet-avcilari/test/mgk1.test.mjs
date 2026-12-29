@@ -32,6 +32,23 @@ try {
     });
     S(`${kod}: mağaradan çıkan avcı yürüyebiliyor`, o.cikti && !o.suda && o.bolge && o.yol.filter((d) => d > 25).length >= 5, JSON.stringify(o));
   }
+  // MGY1: iki ağız; birinden giren ötekinden çıkar, ikisinden de girilir; ağızlar yolun ve köprü başının dışında, aynı bölgede
+  if (!process.env.MGK_TEK) for (const kod of ['DE', 'UA', 'RU', 'ID', 'klasik2']) {
+    await p.evaluate((k) => { online.mode = null; if (game.running) endGame(false); if (k.startsWith('klasik')) { startGame(); game.level = +k.slice(6) - 1; nextLevel(); } else startGame({ tur: true, ulke: ulkeKodla(k).sira }); }, kod);
+    await p.waitForFunction(() => game.running && !game._yukle && !game._bykTut && _mag && _mag.oyuncu === game.player && _mag.agiz && _mag.anahtar === magaraAnahtar(), null, { timeout: 90000 }).catch(() => {});
+    const o = await p.evaluate(() => {
+      const P = game.player, adim = (sn) => { game.paused = false; for (let t = 0; t < sn; t += 1 / 60) { P.invuln = 9; P.hp = P.maxHp; if (!_mag.ic) game.ghosts = []; update(1 / 60, performance.now()); } game.paused = true; };
+      const A = _mag.agizlar || [], iz = [], yol = magaraYolNoktalari(); if (A.length !== 2) return { agiz: A.length, bolum: game.level };
+      game.inputDir.x = game.inputDir.y = 0; P.x = A[0].nokta.x; P.y = A[0].nokta.y;
+      for (let i = 0; i < 2; i++) { // çıktığı ağızdan uzaklaşıp geri dönerek yeniden girer
+        P.y += 260; P.x += 200; adim(0.4); P.x = A[i].nokta.x; P.y = A[i].nokta.y; adim(2.2); if (!_mag.ic) { iz.push('girmedi'); break; }
+        const t = _mag.ic.tunel; P.x = t.x; P.y = t.y - 160; adim(3.4); P.x = t.x; P.y = t.y; adim(1.2); if (_mag.ic) { iz.push('çıkmadı'); break; }
+        iz.push(magaraYakinAgiz(_mag, P.x, P.y)); adim(2.5); if (_mag.ic) { iz.push('kendiliğinden girdi'); break; }
+      }
+      return { agiz: 2, iz, bolge: hangiBolge(A[0].x, A[0].y) === hangiBolge(A[1].x, A[1].y), tur: A.map((a) => a.tur), ara: Math.round(Math.hypot(A[0].x - A[1].x, A[0].y - A[1].y)), yol: A.map((a) => Math.round(magaraYolAra(yol, a.x - a.w / 2, a.y - a.h / 2 + 20, a.x + a.w / 2, a.y + a.h / 2 - 14))), serbest: A.map((a) => magaraAcikYon(a.nokta.x, a.nokta.y, 20)) };
+    });
+    S(`${kod}: birinden giren ötekinden çıkar, ikisinden de girilir`, o.agiz === 2 && o.iz.join() === '1,0' && o.bolge && o.yol.every((d) => d >= 0) && o.serbest.every((d) => d >= 6), JSON.stringify(o));
+  }
   S('sayfa hatası yok', !hata.length, hata.slice(0, 3).join(' | '));
 } catch (e) { kotu++; console.log('✗ HATA', e.message.slice(0, 400)); } finally { await b.close(); sr.close(); }
 process.exit(kotu ? 1 : 0);

@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): MGK1 + MGY1 mağara çıkışı ve yerleşimi (YAYIN ONAYI YOK)
+- MGK1 (dal `magara-kilit`, ayrı küçük paket): kıyıdaki ağızdan çıkan avcı nehrin içine konup kilitleniyordu (Almanya, Cezayir). `magaraDisYer` su ve lavaya da bakar.
+- MGY1 (dal `magara-cikis`): iki ağız. Birinden giren ötekinden çıkar, ikisinden de girilir; ikisi aynı bölgede, 260-1100 px arayla. Yer `magaraPlanAdim` ile harita kurulurken bir kez hesaplanır; yola, köprü başına, suya, yapılara binmez; yola 460 px'ten yakınsa kısa patika çizilir. Endonezya'da ağızlar %76 boyda.
+- Mağara türü ağzın durduğu zemine göre (`UlkeHarita.zeminTuru`, `MAGARA_ZEMIN`): kar → buz, yanardağ yanı → lav, dağ yanı → kristal, çayır/orman → orman, kuru toprak → maden. Klasik haritada tema belirler.
+- Çevrimiçi: ikinci ağız `mg.h` ve `mg.z` alanlarında (x * 10000 + y); Firebase kuralı, oda sunucusu ve OYUNCU_SV değişmedi.
+- Sınama: `test/mgk1`, `mgr1`, `mgr6`, `mgr8-oda` (yeni: `iki`). Gerçek telefonda denenmedi.
+
 ## 29 Aralık 2026 (yerel, MARFEN): ILK1 hayaletler ekran görülünce doğar (web yayını 29 Ara; kullanıcı: "hayalet bekleme düzeltmesini ... oyundar.net'e yayınla"; Play yok)
 - `www/bolum-yukle.js` ilkGoruntu*: bölüm başında ülke resimleri inip ekran 1,2 sn görülene dek doğum kilitli (`gec1SpawnKilit`); resim beklemesi en çok 20 sn, yükleme çubuğu görünür.
 - Çevrimiçinde kurucu oyun başında öbür oyuncuları en çok 6 sn bekler (`hz`: 0 → bölüm); ekranı açılmamış oyuncu ateş etmez, hasar almaz. Oda sunucusu ve Firebase kuralı değişmedi.

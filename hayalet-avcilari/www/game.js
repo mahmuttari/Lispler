@@ -4023,6 +4023,7 @@ function showScreen(id) {
     } else s.classList.remove("screen-cikis");
   });
   if (!yeni) return;
+  if (id !== "screen-lobby" && typeof lboKapat === "function") lboKapat(); // LBO1: lobiden çıkınca lobi oyunu kapanır
   yeni.classList.remove("screen-cikis");
   yeni.classList.add("active"); // .active her zaman eşzamanlı (testler ve kod bunu bekler)
   if (typeof menuMuzigiDenetle === "function") setTimeout(menuMuzigiDenetle, 0); // MNM1: oyun dışı ekranlarda menü müziği
@@ -4546,7 +4547,7 @@ function oyuncularDegisti(players) {
   // Host odada değilse en eski oyuncu host olur
   if (r.hostUid && !players[r.hostUid] && Object.keys(players).length) maybeBecomeNewHost(players);
   uzakOyunculariGuncelle(players);
-  if (lobidemi()) renderLobby();
+  if (lobidemi()) { if (typeof lboHafifMi === "function" && lboHafifMi(onceki, players)) lobiHafifGuncelle(players); else renderLobby(); } // LBO1: yalnız mesaj/oyun değiştiyse lobi baştan kurulmaz
   // Açıksa davet penceresi ("Bu odada", oda dolu) yalnız biri gelip gidince: oyunda her oyuncu saniyede 10 kez yazar,
   // her yazımda bütün listeyi yeniden kurmak kurucunun karesini düşürüyordu
   const uyeler = Object.keys(players);
@@ -4698,6 +4699,8 @@ function renderLobby() {
   if (kodEl) kodEl.textContent = online.roomId || "";
   if (typeof karekodGuncelle === "function") karekodGuncelle(online.roomId || ""); // QR1
   if (typeof emojiUzakGeldi === "function") for (const [u, p] of Object.entries(players)) if (p) emojiUzakGeldi(u, p.name, p.em); // EMJ1
+  if (typeof emojiSeritKur === "function") emojiSeritKur(document.getElementById("lobi-mesajlar")); // LBO1
+  if (typeof lboGuncelle === "function") lboGuncelle(players); // LBO1
   const turEl = document.getElementById("lobby-tur"), turSatiri = odaTurSatiri(room);
   if (turEl) { turEl.textContent = turSatiri; turEl.style.display = turSatiri ? "" : "none"; }
   if (typeof lobiHaritaCiz === "function") lobiHaritaCiz(turOdaUlkesi(room)); // DHS1

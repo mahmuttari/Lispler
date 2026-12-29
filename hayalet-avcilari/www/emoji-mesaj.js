@@ -1,11 +1,13 @@
 /* ============================================================
    HAYALET AVCILARI — EMOJİLİ KISA MESAJLAR (EMJ1)
    Kullanıcı (19 Aralık 2026): "güzel eğlenceli kısa emojili mesajlar atılabilir şirin sesler ekleyerek".
-   - Çevrimiçi lobide ve oyunda 💬 düğmesi; açılan panelde 10 hazır mesaj. Tek dokunuşla gönderilir.
+   - Çevrimiçi oyunda 💬 düğmesi; açılan panelde 10 hazır mesaj. Tek dokunuşla gönderilir.
+   - LBO1 (29 Aralık 2026): lobide bütün hazır mesajlar (16) her zaman görünen bir şeritte durur, son mesajlar altında yazılı kalır.
+     Son 6 mesaj lobiye özgüdür (eski sürümler bu dizinleri tanımaz, sessizce atlar).
    - Gelen ve giden mesaj ekranın üstünde baloncukla görünür ("Ad: 👻 Buradayım!") ve mesaja özgü şirin bir ses çalar.
    - Ses dosyası yok: her mesajın kısa ezgisi WebAudio osilatörüyle üretilir (kredisiz). Ses kapalıysa (audio.enabled) çalmaz.
    - Ağ: oyuncunun kendi kaydına em = sıra × 16 + mesaj dizini (0–64000) yazılır (NARA-AG'deki nr gibi). Öbür oyuncular kaydı
-     okuyunca (lobide renderLobby, oyunda uzakOyunculariGuncelle) her yeni değer bir mesajdır; ilk görülen değer yalnız kaydedilir.
+     okuyunca (lobide renderLobby, oyunda uzakOyunculariGuncelle) her yeni değer bir mesajdır; kayıtla birlikte gelen ilk değer yalnız kaydedilir.
      Firebase kuralı gerekir: rooms/$id/players/$uid/em (sayı, 0–64000). Kural yayında değilse yazım reddedilir, 30 sn denenmez;
      gönderenin kendi baloncuğu yine görünür.
    - Aşırı gönderim yok: iki mesaj arası en az 1,5 sn. Math.random yok.
@@ -23,9 +25,17 @@ const EMJ_MESAJLAR = [
   { e: "❤️", m: "Teşekkürler!", notalar: [784, 659, 784] },
   { e: "😱", m: "Eyvah!", notalar: [900, 500] },
   { e: "🏆", m: "Kazandık!", notalar: [523, 784, 1047, 1319] },
+  { e: "✅", m: "Ben hazırım!", notalar: [587, 880, 1175] }, // 10–15: LBO1, lobi mesajları
+  { e: "❓", m: "Hazır mısın?", notalar: [587, 740, 988] },
+  { e: "⏳", m: "Bekle, geliyorum!", notalar: [494, 494, 659] },
+  { e: "🚀", m: "Başlatalım!", notalar: [392, 523, 659, 1047] },
+  { e: "🎮", m: "Oyun oynayalım mı?", notalar: [659, 784, 659, 988] },
+  { e: "🍀", m: "İyi oyunlar!", notalar: [698, 880, 1047] },
 ];
+const EMJ_OYUNDA = 10; // oyundaki panelde yalnız ilk 10 mesaj
+const EMJ_LOBI = [0, 11, 10, 14, 12, 13, 2, 4, 3, 5, 7, 8, 15, 1, 6, 9]; // lobi şeridindeki sıra
 const EMJ = { ARA: 1500, SURE: 3200, EN_COK: 3, BEKLET: 30000 };
-const emjDurum = { sira: 0, son: -1e9, gorulen: {}, yolda: false, beklet: 0, sonDeger: -1 };
+const emjDurum = { sira: Math.floor(Date.now() / 1000) % 4000, /* sayfa yenilenince eski değer yinelenmesin */  son: -1e9, gorulen: {}, yolda: false, beklet: 0, sonDeger: -1 };
 
 function emjMetin(i) {
   const x = EMJ_MESAJLAR[i];
@@ -57,6 +67,25 @@ function emjSes(i) {
   return true;
 }
 
+// LBO1: lobide (ve lobi oyunlarında) kaydırılan hazır mesaj şeridi
+function emojiSeritKur(kap) {
+  if (!kap) return;
+  if (!kap.firstChild) for (const i of EMJ_LOBI) {
+    const d = document.createElement("button");
+    d.type = "button"; d.className = "emoji-cip"; d.dataset.i = i;
+    d.onclick = () => { if (!emojiGonder(i)) return; d.classList.remove("gitti"); void d.offsetWidth; d.classList.add("gitti"); };
+    kap.appendChild(d);
+  }
+  for (const d of kap.children) { const y = emjMetin(+d.dataset.i); if (d.textContent !== y) d.textContent = y; } // dil değişince yenilenir
+}
+// Lobide son 4 mesaj yazılı kalır (baloncuk 3 sn'de kaybolur)
+function emjSohbetYaz(ad, i, ben) {
+  const kap = document.getElementById("lobi-sohbet"); if (!kap) return;
+  const p = document.createElement("p"); if (ben) p.className = "ben";
+  p.innerHTML = "<b></b> <span></span>"; p.firstChild.textContent = (ad || "?") + ":"; p.lastChild.textContent = emjMetin(i);
+  kap.appendChild(p); while (kap.children.length > 4) kap.removeChild(kap.firstChild);
+}
+
 // Ekranın üstünde baloncuk (en çok 3 tane; en eskisi çıkar)
 function emjBaloncuk(ad, i, ben) {
   let kap = document.getElementById("emoji-akis");
@@ -68,6 +97,7 @@ function emjBaloncuk(ad, i, ben) {
   const b = document.createElement("div");
   b.className = "emoji-balon" + (ben ? " ben" : "");
   const x = EMJ_MESAJLAR[i];
+  emjSohbetYaz(ad, i, ben);
   b.innerHTML = `<span class="emoji-buyuk">${x.e}</span><span class="emoji-yazi"><b></b> ${escapeHtml(t(x.m))}</span>`;
   b.querySelector("b").textContent = (ad || "?") + ":";
   kap.appendChild(b);
@@ -85,7 +115,7 @@ function emojiPanelAc(ac) {
   if (!p) {
     p = document.createElement("div");
     p.id = "emoji-panel"; p.className = "emoji-panel";
-    EMJ_MESAJLAR.forEach((x, i) => {
+    EMJ_MESAJLAR.slice(0, EMJ_OYUNDA).forEach((x, i) => {
       const d = document.createElement("button");
       d.type = "button"; d.className = "emoji-sec";
       d.innerHTML = `<span class="emoji-buyuk">${x.e}</span><span>${escapeHtml(t(x.m))}</span>`;
@@ -123,6 +153,8 @@ async function emjAgaYaz(deger) {
 
 // Öbür oyuncunun kaydı geldi (lobi ve oyun): yeni em değeri bir mesajdır
 function emojiUzakGeldi(uid, ad, em) {
+  // LBO1: kayıtta henüz mesaj yok; bundan sonra gelen ilk değer gerçek bir mesajdır (önceden herkesin ilk mesajı kayboluyordu)
+  if (uid && (em === undefined || em === null) && emjDurum.gorulen[uid] === undefined) { emjDurum.gorulen[uid] = -1; return false; }
   if (!uid || typeof em !== "number" || !Number.isFinite(em) || em < 0) return false;
   if (emjCevrimici() && uid === online.uid) return false;
   const onceki = emjDurum.gorulen[uid];
@@ -136,7 +168,11 @@ function emojiUzakGeldi(uid, ad, em) {
 }
 
 // Odadan çıkınca ya da yeni odaya girince eski değerler unutulur
-function emojiSifirla() { emjDurum.gorulen = {}; emojiPanelAc(false); }
+function emojiSifirla() {
+  emjDurum.gorulen = {}; emojiPanelAc(false);
+  const s = document.getElementById("lobi-sohbet"); if (s) s.innerHTML = "";
+  if (typeof lboSifirla === "function") lboSifirla(); // LBO1
+}
 
 // Oyunda 💬 düğmesi yalnız çevrimiçi oyunda görünür
 function emojiDugmeGuncelle() {

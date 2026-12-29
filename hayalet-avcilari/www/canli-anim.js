@@ -270,7 +270,7 @@
     const yon = n < 0.5 ? 1 : -1;
     const aci = ((k && k.a) || 0) + (az ? 0 : yon * zaman * 0.32);
     const s = az ? 1 : 1 + 0.03 * Math.sin(TAU * (zaman / 4.2 + n));
-    ctx.save(); ctx.translate(x, y); ctx.rotate(aci); ctx.scale(s, s);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(aci); ctx.scale(yon * s, s); // DON6: ters yönde dönen halka aynalanır, balık geri geri yüzmez
     ctx.drawImage(im, -g / 2, -gh / 2, g, gh);
     ctx.restore();
   }

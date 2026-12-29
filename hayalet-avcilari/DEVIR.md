@@ -1,5 +1,11 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): DON6 süslerin hareketi gerçek işleyişe uyar (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla"; Play yok; istek: "Maden arabasının animasyonu çok mantıksız … rayın eksenine dik … mantıklı hale getirelim")
+- `www/ulke-canli-donati.js`: `ULKE_DONATI_OZEL` (maden arabası, kızak, şaduf, ağ kolu, bambu, semafor, mekikler, hamak, salıncak …) ve yön, düzgün dönme, vinç, damla, ağaç gövdesi tabloları. Yalnız çizim; çarpışma, sunucu ve Firebase kuralı değişmedi.
+- DE-2 rayı yandan ve uzun (540 px, ChatGPT), tekerlek ayrı resim; US-2 çarkı ve EG-3 ayağı da yenilendi. Ray uzadığı için Almanya'nın 2. bölgesinde bir süs eksildi.
+- `www/canli-anim.js` koiCiz: ters yönde dönen koi halkası aynalanır.
+- Sınama `test/don6.test.mjs` (tarayıcısız). Gerçek telefonda denenmedi.
+
 ## 29 Aralık 2026 (yerel, MARFEN): ILK1 hayaletler ekran görülünce doğar (web yayını 29 Ara; kullanıcı: "hayalet bekleme düzeltmesini ... oyundar.net'e yayınla"; Play yok)
 - `www/bolum-yukle.js` ilkGoruntu*: bölüm başında ülke resimleri inip ekran 1,2 sn görülene dek doğum kilitli (`gec1SpawnKilit`); resim beklemesi en çok 20 sn, yükleme çubuğu görünür.
 - Çevrimiçinde kurucu oyun başında öbür oyuncuları en çok 6 sn bekler (`hz`: 0 → bölüm); ekranı açılmamış oyuncu ateş etmez, hasar almaz. Oda sunucusu ve Firebase kuralı değişmedi.

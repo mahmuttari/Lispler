@@ -2891,6 +2891,8 @@ function drawCharacter(ctx, charKey, costumeIdx, x, y, size, faceDir = 0, walkPh
   if (!_onizlemeGolgesiz && !golgesiz) zeminGolgesi(ctx, 0, ayakY(charKey, costumeIdx, s), s); // SUR1: araçta oturan sürücüde gölge yok
   ctx.translate(0, -bob);
   if (yalpaY) { ctx.translate(0, yalpaY); ctx.rotate(torsoLean); ctx.translate(0, -yalpaY); } else ctx.rotate(torsoLean);
+  // HRK1: yaylı ağırlık hissi (kalkış, duruş, yatma, atış sallanması, darbe); yalnız oyun avcılarında, dururken dönüşüm yok
+  if (typeof hrkAl === "function" && kimlik.indexOf("onizleme") !== 0 && !ozel3d) hrkUygula(ctx, hrkAl(kimlik, charKey, x, y, isWalking, shootRecoil, aci3d, performance.now()), ayakY(charKey, costumeIdx, s));
   // Dururken hafif nefes (anim.js): ayak hizası sabit, gövde çok az uzayıp kısalır
   const nefes = typeof avciNefes === "function" ? avciNefes(performance.now(), isWalking) : 0;
   if (nefes) { ctx.translate(0, 45 * s); ctx.scale(1 - nefes * 0.5, 1 + nefes); ctx.translate(0, -45 * s); }
@@ -12039,6 +12041,7 @@ function damageBot(dmg) {
   if (!b) return;
   b.hp -= dmg;
   b.hitFlash = 0.25;
+  if (typeof hrkDarbe === "function") hrkDarbe("bot", 0); // HRK1: büzülüp toparlanır
   spawnHitParticles(b.x, b.y);
   audio.hit();
   if (b.hp > 0) {
@@ -12126,6 +12129,7 @@ function drawBot(ctx, b) {
   if (b.walkTimer > 0 && typeof anmYalpa === "function") { // ANM1: yürürken hafif yalpa (ayak hizasından)
     ctx.translate(0, 45 * s); ctx.rotate(anmYalpa(b.walkTimer * 12, 0.025)); ctx.translate(0, -45 * s);
   }
+  if (typeof hrkAl === "function") hrkUygula(ctx, hrkAl("bot", "bot", b.x, b.y, b.walkTimer > 0, b.shootRecoil || 0, Number.isFinite(b.bakisAci) ? b.bakisAci : null, performance.now()), 45 * s); // HRK1
   // KAR3: Dünya Turu'nda bot yine 3D modelle (yürüme/nişan animasyonu) çizilir; MSH5: ülke botu da bot'un Meshy modelidir (ülke yalnız
   // önbellek anahtarını ayırır). 3D hazır değilse / kapalıysa bot'un durağan Meshy karesi çizilir.
   const turKodu = game.dunyaTuru && typeof olumUlkeKodu === "function" ? olumUlkeKodu() : null;
@@ -12167,6 +12171,7 @@ function damagePlayer(kaynak) { // AZR1: kaynak "mermi" = atış hasarı (giyili
   if (typeof avciZirhHasarYut === "function" && avciZirhHasarYut(kaynak)) return; // AZR1: avcı zırhı atış hasarını yutar (avci-zirh.js)
   game.player.hp--;
   game.player.invuln = SBT.dokunulmazSn;
+  if (typeof hrkDarbe === "function") hrkDarbe("ben", game.player.bakisSol ? 1 : -1); // HRK1: baktığı yönün tersine savrulur
   if (typeof aeHasarEkle === "function") aeHasarEkle(game.player.x, game.player.y); // hasar patlaması, kırmızı vinyet, sarsıntı
   audio.damage();
   navigator.vibrate?.(120);

@@ -2068,6 +2068,7 @@ function canlandir(rig, d, o, dt, simdi) {
   if (rig.silahGrup) rig.silahGrup.visible = otur !== "oturAta"; // SUR2: sürüşte (motor) silah gizli; başka her durumda görünür
   if (rig.silahOk && !rig.okcuCizdi) okcuKiris(rig, 0, 0, false); // poz, oturuş, sevinç: kiriş düz, ok yok
   rig.okcuCizdi = false;
+  hrkIskelet(rig, d, o, dt, yuru, rec, poz || !!otur || !!o.ozel); // HRK1
   if (o.kimlik !== "bake" && dt > 0) gecisUygula(rig, d, poz ? "poz" : yuru2 ? "walk" : kl ? kl.poz : "kod", simdi);
   if (yuru && !tekme && o.bacakYon) { // YUR1: nişan başka yöndeyken bacaklar gidiş yönüne adımlar, üst gövde nişanda kalır
     const cs = Math.cos(o.bacakYon), sn = Math.sin(o.bacakYon);
@@ -2079,6 +2080,49 @@ function canlandir(rig, d, o, dt, simdi) {
   const dongu = (simdi / 1000 + (o.kimlik || "").length * 0.37) % 3.4;
   const kirp = dongu < 0.1 ? 0.12 : 1;
   for (const goz of rig.gozler) goz.scale.y = kirp;
+}
+
+// ===== HRK1 (29 Aralık 2026, Mahmut: "hareketler daha akıcı, daha detaylı olsun"): canlı çizilen iskelette gecikmeli izleme =====
+// Dönüşte gövde geriden gelir, baş hedefe önce döner; kalkışta gövde öne, duruşta geriye yaylanıp oturur; atışta baş geriye savrulup
+// toparlanır. Nişandayken gövdeye dokunulmaz (silah ve namlu ucu kıpırdamaz), yalnız baş oynar. Pişirmede (dt = 0) hiç çalışmaz:
+// pişmiş kareler değişmez. Eklenen dönüş bir sonraki karede geri alınır (eklemi başka kimse yeniden kurmadıysa birikmesin).
+const HRK3 = { yay: 190, sonum: 15, don: 0.04, donSinir: 0.3, kalkis: 2.0, durus: 2.6, bas: 1.7 };
+const _hrkQ = new THREE.Quaternion(), _hrkE = new THREE.Euler(), _hrkT = new THREE.Quaternion();
+function hrkEkle(rig, ad, x, y) {
+  const j = rig[ad];
+  if (!j) return;
+  const kay = rig._hrk || (rig._hrk = {});
+  let k = kay[ad];
+  if (k && k.dolu && j.quaternion.equals(k.son)) j.quaternion.multiply(_hrkT.copy(k.q).invert());
+  if (Math.abs(x) < 1e-4 && Math.abs(y) < 1e-4) { if (k) k.dolu = false; return; }
+  if (!k) k = kay[ad] = { q: new THREE.Quaternion(), son: new THREE.Quaternion(), dolu: false };
+  k.q.setFromEuler(_hrkE.set(x, y, 0, "YXZ"));
+  j.quaternion.multiply(k.q);
+  k.son.copy(j.quaternion); k.dolu = true;
+}
+function hrkIskelet(rig, d, o, dt, yuru, rec, kapali) {
+  const acik = !kapali && dt > 0 && o.kimlik !== "bake" && typeof hrkAcikMi === "function" && hrkAcikMi(o.charKey);
+  let h = d.hrk3;
+  if (!acik) {
+    if (h) { h.don = h.donV = h.egim = h.egimV = h.bas = h.basV = 0; h.aci = null; }
+    if (rig._hrk) { hrkEkle(rig, "govde", 0, 0); hrkEkle(rig, "bas", 0, 0); }
+    return;
+  }
+  if (!h) h = d.hrk3 = { aci: null, yuru, rec, don: 0, donV: 0, egim: 0, egimV: 0, bas: 0, basV: 0 };
+  const adim = Math.min(0.05, dt);
+  const w = h.aci === null ? 0 : Math.max(-8, Math.min(8, aciFarki(d.aci - h.aci) / dt)); // dönüş hızı (rad/sn)
+  h.aci = d.aci;
+  if (yuru !== h.yuru) { h.egimV += yuru ? HRK3.kalkis : -HRK3.durus; h.yuru = yuru; }
+  if (rec > h.rec + 0.3) h.basV -= HRK3.bas;
+  h.rec = rec;
+  const hedef = Math.max(-HRK3.donSinir, Math.min(HRK3.donSinir, -w * HRK3.don));
+  h.donV += (-HRK3.yay * (h.don - hedef) - HRK3.sonum * h.donV) * adim; h.don += h.donV * adim;
+  h.egimV += (-HRK3.yay * h.egim - HRK3.sonum * h.egimV) * adim; h.egim += h.egimV * adim;
+  h.basV += (-HRK3.yay * h.bas - HRK3.sonum * h.basV) * adim; h.bas += h.basV * adim;
+  const serbest = 1 - Math.max(0, Math.min(1, d.nisan)); // nişanda gövde sabit: namlu ucu oynamaz
+  const sinir = (v, m) => Math.max(-m, Math.min(m, v));
+  hrkEkle(rig, "govde", sinir(h.egim, 0.22) * serbest, sinir(h.don, 0.3) * 0.6 * serbest);
+  hrkEkle(rig, "bas", sinir(h.bas - h.egim * 0.5 * serbest, 0.3), -sinir(h.don, 0.3) * (0.35 + 0.25 * serbest));
 }
 
 // GUL2: silahın yönü karakter gövdesine göre kurulur (kol eklemlerinin hangi eksende döndüğünden bağımsız; Meshy klipleri

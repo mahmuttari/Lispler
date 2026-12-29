@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): HRK1 hareket canlılığı, ÖRNEK yalnız Kinkin (yayın onayı YOK; kullanıcı: "karakterlerin yürüyüşleri, hareketleri, bütün bu aksiyonları daha güzel, daha akıcı, daha detaylı")
+
+- `www/hareket-canli.js` (yeni): yaylı çizim dönüşümü, ayak çizgisi çevresinde eğilme ve ez-uzat. Kalkışta uzama, duruşta çöküp geriye yaylanma, gidiş yönüne yatma, atışta nişanın tersine sallanma, darbede büzülme. Pişmiş karelerde de çalışır (telefon, çevrimiçi, bot). Dururken dönüşüm yok. `HRK.acik` = örnekteki avcılar; localStorage `hayaletAvcilariHrk` "1" hepsi, "0" kapalı. Az hareket tercihinde kapalı.
+- `www/uc-avci.js` `hrkIskelet`: yalnız canlı çizilen iskelette (masaüstü tek kişilik) dönüşte gövde geriden gelir, baş önce döner; atışta baş savrulur. Nişanda gövdeye dokunmaz (namlu ucu oynamaz), pişirmede çalışmaz.
+- `www/game.js`: `drawCharacter`, `drawBot` (dönüşüm), `damagePlayer`, `damageBot` (darbe itkisi). Konum, hız, hasar, atış anı, sunucu ve Firebase değişmedi. Sınama `test/hrk1` (tarayıcısız).
+- Eksik kalanlar (onay sonrası): öteki 11 avcı ve bot için açmak (`HRK.acik`), hayaletler ve yardımcı birlikler (hazır kare sayfalarıyla çiziliyor, aynı katman bağlanabilir), saç/şapka/pelerin sallanması (modellerde ayrı kemik yok, Blender'da ayırmak gerekir), yere düşme ve dirilme hareketi (bugün yok: ölen avcı hemen hayalet resmine döner).
+
 ## 29 Aralık 2026 (yerel, MARFEN): ATS1 + OKC1 atış duruşları, BRL3 birlik 10 kademe (yayın onayı 29 Ara: "Düzeltmeleri tamamını yayınla", "Hepsini yayına al, tamamını")
 
 - ATS1 `www/uc-avci.js` `ATS` tablosu: her avcı kendi silahını türüne göre kullanır (cift: Kinkin, Marli; sapan: Rani; savur: Veryi, Kenit, Fanatik, Kornet, Beri, Silsen, Serçin; tek: Ponko). Mağaza silahlarında tutuş değişmedi. Sınama `test/atd1`.

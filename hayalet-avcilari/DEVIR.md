@@ -70,6 +70,10 @@
 - `www/kasaba.css` ızgarası 20 sütun: son sırada 5 yapı. Sınama `test/onr1.test.mjs`; `ksb1` 16 yapıya güncellendi. Gerçek telefonda denenmedi.
 
 
+## 29 Aralık 2026 (yerel, MARFEN): PST2 Kumsal ve Perili Mezarlık zengin pistleri (web yayını 29 Ara; kullanıcı: "Yeni pistleri oyundar.net'e yayınla"; Play yok; istek: "Bu pistleri de iyileştie")
+- Pist görselleri PS03/PS05, süsler PS04/PS06 (ChatGPT, istem CHATGPT-ISTEMI-PIST2.md); yol pist_olc.py ile ölçüldü (kumsal2, mezarlik2). YRS_KUMSAL2 / YRS_MEZARLIK2: turbo, jeton, süs yerleri. suz süsüne hiz ve kanat eklendi.
+- Eski pist-kumsal.webp ve pist-mezarlik.webp silindi; en iyi süre yeni anahtarla tutulur (kumsal2, mezarlik2), eskiler kayıtta kalır. 2 tur ~55–59 sn. yaris1 ve yaris2 geçti; gerçek telefonda denenmedi.
+
 ## 29 Aralık 2026 (yerel, MARFEN): PST1 zengin yarış pisti, örnek Orman (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Bu pistler çok basit olmuş.")
 - `www/yaris.js`: `resim` alanlı pist büyük dünyadır (orman2: 2160×1440, 799 yol noktası, 2 tur, ~55 sn); kamera oyuncuyu izler, küçük harita, hareketli süsler (`sus`), yoldan 0,9 sn uzak kalan araba yola konur. Yol genişliği noktaya göre değişir.
 - Rekor `save.yaris.en.orman2`'de sıfırdan başlar; eski `en.orman` silinmez. Kumsal ve mezarlık eski tek ekranlık düzende çalışır.

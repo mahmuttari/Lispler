@@ -1,5 +1,10 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### KMR4: kamera biraz daha yakın, 1050 → 950 (29 Ara, yerel, YAYIN ONAYI YOK)
+- Kullanıcı (proje sohbeti, 29 Ara 15:34Z): "Birazcık daha yakın oynayalım karaktere." `game.js` `KAMERA_UZUN_KENAR` 1050 → 950 (telefon 844×390'da ölçek 0,804 → 0,888; avcı %10,5 büyük; görünen dünya 1050×485 → 950×439, alan %18 az).
+- Oyun mantığı görüşü (mantikW/mantikH, KMR1) değişmedi: hayalet doğuşu, hedefleme, sunucuya giden görüş aynı. 950 CSS pikselden geniş ekranlar (tablet, masaüstü) eskisi gibi görür. Görünen ama mantık görüşünün dışında kalan şerit her yanda 103 → 53 birim.
+- Sınama: kmr1 10/10 (değerler 950'ye çekildi), engel-bicim 16 ✓ 1 ✗ ("kayarak yürüme", 1050 değerinde de düşüyor; kamerayla ilgisiz). Görüntü: Hayalet_Hareket\kamera-once-sonra.png. Dal hareket-canli, itilmedi.
+
 ### HRK1–HRK4 YAYINDA: 29 Ara 2026, oyundar.net (1340dd28). Kullanıcı (proje sohbeti, 15:32Z): "Tamam, hepsi çok iyi. Hepsini yayınla." Canlıda telefon boyutunda denendi: canlı çizim çalışıyor, sayfa hatası yok. Play yok. Gerçek telefonda ve iki cihazla çevrimiçi denenmedi. Aşağıdaki "yayın onayı yok" başlıkları yayından önceki durumdur.
 
 ### HRK4: canlı çizim ve hareket canlılığı 12 avcının hepsinde (29 Ara, yerel, YAYIN ONAYI YOK)

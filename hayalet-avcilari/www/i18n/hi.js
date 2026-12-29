@@ -1912,7 +1912,7 @@ I18N.hi = {
   "⚔ ELİT": "⚔ एलीट",
   "ELİT YENİLDİ!": "एलीट हारा!",
   "🎈 Bombardıman Balonu": "🎈 बमवर्षक गुब्बारा",
-  "Hayaletler toplanınca kalkar, doğrudan üstlerine gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "भूत जमा होते ही उड़ता है, सीधे उन पर जाता है और लक्ष्य का पीछा करने वाले बम बरसाता है। 90 सेकंड में फिर चार्ज होता है।",
+  "Düğmesine basınca kalkar, doğrudan hayaletlerin üstüne gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "इसका बटन दबाने पर उड़ता है, सीधे भूतों पर जाता है और लक्ष्य का पीछा करने वाले बम बरसाता है। 90 सेकंड में फिर चार्ज होता है।",
   "⏳ Balon {sn} sonra hazır": "⏳ गुब्बारा {sn} में तैयार",
   "🎈 Bombardıman balonu geliyor!": "🎈 बमवर्षक गुब्बारा आ रहा है!",
   "🎈 Balon hazır!": "🎈 गुब्बारा तैयार!",

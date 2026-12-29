@@ -12,6 +12,8 @@
   - Yavaşlamanın ortaya çıkardığı iki hata düzeltildi: süzülen araç köprü ağzında 2 sn takılıyordu (`arac.js`, engele sürtünürken en az hızın %30'u);
     kayık çevrimiçinde harita kenarında/engel çevresinde kilitli çizgiyi azar azar aşıyordu (`kayik.js kayikAsar` + `kayikGeri`). `kyk1-oda` 8/8 temiz.
   - Yeni sunucu + eski oyun (27c0858a) iki oyunculu odada sınandı, çalışıyor: sunucu siteden önce güncellenebilir.
+  - SUNUCULAR GÜNCELLENDİ (30 Ara 2026, kullanıcı 29 Ara 21:54Z: "Sunucu için de gerekli güncellemeleri yap"): İstanbul `ca5948bf`, Cloudflare Worker `48346333` (öncekisi `2e7691a0`). SİTE DEĞİLDİR. Site yayınına dek
+    `istanbul-guncelle.sh` koşturulursa İstanbul eski koda döner (canlı dalı çeker). MT (`ev`) güncellenmedi, istemci uyumsuz sunucuyu atlar.
 ### TLF1 YAYINDA: gerçek telefonlarda çevrimiçi takılma, 30 Ara 2026 oyundar.net. Kullanıcı (proje sohbeti, 29 Ara 21:46Z): "Telefon takılma düzeltmelerini oyundar.net'e yayınla". Play'de yok (3.33.0 bunu içermez), gerçek telefonda denenmedi
 - Deneme: 29 Ara 20:25, beş cihaz aynı odada (A55, 13C, Mali-G51, iki Adreno 830). Beşinin de kaydı Firebase'de (`araclar/kayit_oku.mjs --gun 1`). Adreno'lar akıcı; A55 ve 13C 20:27:30 sonrası 8-10 kare/sn.
 - Kayıt okuma: "engel N ms" = tarayıcının uzun kare ölçeri (ana iş parçacığı bloklaması), oyundaki engel önbelleği DEĞİL. "durum N ms değişmedi, kurucu canlı" tek başına kopma değildir (hayaletler oda sunucusunda, MGR8'de herkes mağaradayken durum susar).

@@ -2868,4 +2868,10 @@ I18N.es = {
   "👻 Hayalet": "👻 Fantasma", // LBO1
   "🔁 Tekrar oyna": "🔁 Jugar otra vez", // LBO1
   "🤝 Berabere!": "🤝 ¡Empate!", // LBO1
+  "Onarım": "Taller", // ONR1
+  "Onarım Merkezi": "Centro de reparación", // ONR1
+  "Onarım bekleyen: {n}": "Por reparar: {n}", // ONR1
+  "Her şey sağlam! Onarılacak bir şey yok.": "¡Todo está en buen estado! No hay nada que reparar.", // ONR1
+  "Hepsini onar": "Reparar todo", // ONR1
+  "🔧 Hepsi onarıldı!": "🔧 ¡Todo reparado!", // ONR1
 };

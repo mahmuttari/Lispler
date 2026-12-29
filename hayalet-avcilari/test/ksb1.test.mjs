@@ -24,7 +24,7 @@ function sina(ad, fn) { try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { so
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
 const hatalar = [];
 const SIRA = ['openDunyaTuru', 'startGameParcali', 'openOnline', 'openCharacters', 'openShop', 'openLeaderboard', 'albumAc', 'koyEkranAc', 'yrsEkranAc',
-  'cnvEkranAc', 'ftaAlbumAc', 'gorevlerAc', 'bulmacaAc', 'susAc', 'openFriends'];
+  'cnvEkranAc', 'ftaAlbumAc', 'gorevlerAc', 'bulmacaAc', 'susAc', 'openFriends', 'onrEkranAc'];
 
 async function ac(dil, en, boy, ek = '') {
   const p = await b.newPage({ viewport: { width: en, height: boy }, hasTouch: true });
@@ -69,8 +69,8 @@ try {
   for (const [dil, en, boy] of [['tr', 412, 780], ['tr', 360, 640], ['en', 390, 844], ['ar', 340, 740], ['tr', 844, 390]]) {
     const p = await ac(dil, en, boy);
     const o = await p.evaluate(olc), et = `${dil} ${en}×${boy}`;
-    sina(`15 yapı, hepsinin resmi yüklü (${et})`, () => {
-      assert.equal(o.yapilar.length, 15); for (const y of o.yapilar) assert.ok(y.resim, `${y.ad} resmi yok`);
+    sina(`16 yapı, hepsinin resmi yüklü (${et})`, () => {
+      assert.equal(o.yapilar.length, 16); for (const y of o.yapilar) assert.ok(y.resim, `${y.ad} resmi yok`);
     });
     sina(`DOM sırası = görsel sıra, işlevler yerinde (${et})`, () => {
       assert.deepEqual(o.yapilar.map((y) => y.ad), SIRA);

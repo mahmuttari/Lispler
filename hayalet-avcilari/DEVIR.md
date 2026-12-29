@@ -1,5 +1,14 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### TLF1: gerçek telefonlarda çevrimiçi takılma (29 Ara 2026, yerel, YAYIN ONAYI YOK, Play yok)
+- Deneme: 29 Ara 20:25, beş cihaz aynı odada (A55, 13C, Mali-G51, iki Adreno 830). Beşinin de kaydı Firebase'de (`araclar/kayit_oku.mjs --gun 1`). Adreno'lar akıcı; A55 ve 13C 20:27:30 sonrası 8-10 kare/sn.
+- Kayıt okuma: "engel N ms" = tarayıcının uzun kare ölçeri (ana iş parçacığı bloklaması), oyundaki engel önbelleği DEĞİL. "durum N ms değişmedi, kurucu canlı" tek başına kopma değildir (hayaletler oda sunucusunda, MGR8'de herkes mağaradayken durum susar).
+- Kanıtlı neden 1: SRN1 sarnıcının akan suyu (`magara-yapi.js`) ölçekli resim deseniyle boyanıyordu: Iris Xe'de kare 22 ms, 18'i bu. Aygıt ölçeğinde pişmiş tuval deseniyle 9 ms. Beş telefonda 20:26:09-20:27:24 arasındaki kod süresi artışıyla uyumlu.
+- Neden 2 (belirti, süre kazancı KANITLANMADI): nehir yanı kare başına en ağır yer. `U.nehirAgzi` 30 resim / 26 ekran dolusu boyuyordu: maske + tek basım (<1 ekran). Bütün-harita kırpma yolları `YerelYol` ile pencereye kesildi (14 kırpma/9310 nokta → 2/1340), kıyı iç gölgesi şerit tuvaline pişti. Görüntü farkı ortalama 0,03/255. Iris Xe'de süre değişmedi; nehir yanı hâlâ ~10 ms fazla. Telefonda ölçülmeli.
+- Açılış: 45 sn'de kalkan perdeye `goster()` yazıyordu (null style). Düşen `type=module` dosyaları artan arayla 5 kez yeniden istenir.
+- Kayıt (`kayit.js`): kurucu değişim nedeni, oda/cihaz özeti (#5 harf; oda kodu, ad, kimlik yazılmaz), konum ve mağara türü, yaşayan tuval belleği. `?deneme=1` bir kez açılınca o cihaz sorunsuz oturumu da gönderir, `?deneme=0` kapatır.
+- Sınama: srn1, mgr1, yd1, kyt1, kyt2 geçti; mgr8-oda 11/11 (emülatör). ksl1 yük altında ara ara, kpr2, don2, ulk2 yayındaki sürümde de düşüyor. A55/13C'deki uzun çöküşün kesin nedeni bulunmadı.
+
 ### KMR4: kamera yüzde 15 yakın, 1050 → 913. YAYINDA: 29 Ara 2026 oyundar.net; kullanıcı (17:13Z): "Kamera yakınlığını oyundar.net'e yayınla". Play yok, gerçek telefonda denenmedi.
 - GÜNCEL DEĞER 913 (yüzde 15 yakın): kullanıcı dört seçenekli görüntüden "%15" seçti (29 Ara 16:53Z). Telefonda ölçek 0,924, görünen 913×422. Görünen pay yatayda 34, dikeyde 16 birim: mantık görüşünün 40 birimlik payından dar, yani ekranın hemen dışındaki (en çok 6–24 birim) hayalet hedeflenebilir. Tablet 1280 artık eski ölçek tavanında (1,35). kmr1 10/10, engel-bicim 16 ✓ 1 ✗ (bilinen "kayarak yürüme"). Aşağıdaki 950 satırları ilk denemedir.
 - Kullanıcı (proje sohbeti, 29 Ara 15:34Z): "Birazcık daha yakın oynayalım karaktere." `game.js` `KAMERA_UZUN_KENAR` 1050 → 950 (telefon 844×390'da ölçek 0,804 → 0,888; avcı %10,5 büyük; görünen dünya 1050×485 → 950×439, alan %18 az).

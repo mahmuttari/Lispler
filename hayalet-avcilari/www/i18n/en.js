@@ -2868,4 +2868,10 @@ I18N.en = {
   "👻 Hayalet": "👻 Ghost", // LBO1
   "🔁 Tekrar oyna": "🔁 Play again", // LBO1
   "🤝 Berabere!": "🤝 It's a tie!", // LBO1
+  "Onarım": "Repairs", // ONR1
+  "Onarım Merkezi": "Repair Center", // ONR1
+  "Onarım bekleyen: {n}": "Waiting for repair: {n}", // ONR1
+  "Her şey sağlam! Onarılacak bir şey yok.": "Everything is in good shape! Nothing to repair.", // ONR1
+  "Hepsini onar": "Repair all", // ONR1
+  "🔧 Hepsi onarıldı!": "🔧 Everything repaired!", // ONR1
 };

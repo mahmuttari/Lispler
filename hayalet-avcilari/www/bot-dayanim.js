@@ -109,6 +109,17 @@ function botBaslangicDenetle() {
   if (uyar && typeof showToast === "function") setTimeout(() => { if (game.running) showToast(t("🔧 Botun bozuk. Mağazada tamir edebilirsin.")); }, 2500);
 }
 
+// Botu tamir eder (mağaza ve ONR1 onarım merkezi); para yetmezse ya da bot sağlamsa false
+function botTamirEt(a) {
+  const bedel = botTamirBedeli(a);
+  if (bedel <= 0 || (save.para || 0) < bedel) return false;
+  save.para -= bedel;
+  botDayanimKayit()[a] = 100;
+  persistSave();
+  for (const b of [game.bot, game.bot2]) if (b && botAnahtar(b) === a) { b.bozuk = false; b._bdyUyari = false; }
+  if (typeof efsaneHemenUygula === "function") efsaneHemenUygula(a === "b1" ? "bot1" : "extraBot"); // süren oyunda bot geri gelir
+  return true;
+}
 function botTamirBedeli(a) { return Math.ceil((100 - Math.max(0, Math.min(100, botDayanimKayit()[a]))) * BDY.PARA); }
 
 // Mağaza satırı (Efsane bölümü): sahip olunan ve hasarlı her bot için "Tamir et" düğmesi
@@ -132,13 +143,7 @@ function botTamirSatiri() {
       btn.textContent = `🔧 ${bedel} 💰`;
       btn.disabled = save.para < bedel;
       btn.onclick = () => {
-        const b2 = botTamirBedeli(a);
-        if (b2 <= 0 || save.para < b2) return;
-        save.para -= b2;
-        k[a] = 100;
-        persistSave();
-        for (const b of [game.bot, game.bot2]) if (b && botAnahtar(b) === a) { b.bozuk = false; b._bdyUyari = false; }
-        if (typeof efsaneHemenUygula === "function") efsaneHemenUygula(a === "b1" ? "bot1" : "extraBot"); // süren oyunda bot geri gelir
+        if (!botTamirEt(a)) return;
         if (typeof audio === "object" && audio.buy) audio.buy();
         if (typeof showToast === "function") showToast(t("🔧 Bot tamir edildi!"));
         if (typeof refreshShop === "function") refreshShop();

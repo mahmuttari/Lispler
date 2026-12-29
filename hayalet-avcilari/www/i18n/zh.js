@@ -2821,4 +2821,40 @@ I18N.zh = {
   "{n} asker, güç ×{g}, {sn} sn": "{n} 名士兵，威力 ×{g}，{sn} 秒", // BRL1
   "🎺 {ad} {n}. seviyeye çıktı!": "🎺 {ad}升到 {n} 级！", // BRL1
   "🎺 {ad} artık seninle!": "🎺 {ad}加入了你！", // BRL1
+  "Ben hazırım!": "我准备好了！", // LBO1
+  "Hazır mısın?": "你准备好了吗？", // LBO1
+  "Bekle, geliyorum!": "等等，我来了！", // LBO1
+  "Başlatalım!": "开始吧！", // LBO1
+  "Oyun oynayalım mı?": "玩个小游戏吗？", // LBO1
+  "İyi oyunlar!": "玩得开心！", // LBO1
+  "Hayalet Yakala": "抓幽灵", // LBO1
+  "Hızlı Parmak": "快手指", // LBO1
+  "Taş Kâğıt Makas": "石头剪刀布", // LBO1
+  "Kazandan çıkan hayaletlere dokun, balkabağına dokunma!": "点击从锅里冒出来的幽灵，别碰南瓜！", // LBO1
+  "Hayalet gözlerini açınca hemen dokun!": "幽灵一睁眼就马上点！", // LBO1
+  "Birini seç! Herkes seçince eller açılır.": "选一个！大家都选好后一起亮出来。", // LBO1
+  "Taş": "石头", // LBO1
+  "Kâğıt": "布", // LBO1
+  "Makas": "剪刀", // LBO1
+  "Bekle…": "等一下…", // LBO1
+  "Birini seç!": "选一个！", // LBO1
+  "Bu el puan yok": "这一轮没有得分", // LBO1
+  "Erken bastın!": "太早了！", // LBO1
+  "Geç kaldın!": "太晚了！", // LBO1
+  "{ms} ms": "{ms} 毫秒", // LBO1
+  "Öbürleri seçiyor…": "其他人正在选…", // LBO1
+  "ŞİMDİ!": "现在！", // LBO1
+  "⏳ Öbürleri bitiriyor…": "⏳ 其他人快完成了…", // LBO1
+  "▶ Yeni tura katıl": "▶ 加入新一轮", // LBO1
+  "▶ {ad} oynuyor": "▶ {ad} 在玩", // LBO1
+  "⭐ +{n} puan!": "⭐ +{n} 分！", // LBO1
+  "🎮 Beklerken oyna": "🎮 等待时玩一玩", // LBO1
+  "🎮 {ad} oynuyor: {oyun}. Sen de katıl!": "🎮 {ad} 正在玩{oyun}，快加入！", // LBO1
+  "🏅 Rekorun: {puan}": "🏅 你的纪录：{puan}", // LBO1
+  "🏅 Yeni rekor!": "🏅 新纪录！", // LBO1
+  "🏆 Sen kazandın!": "🏆 你赢了！", // LBO1
+  "🏆 {ad} kazandı!": "🏆 {ad} 赢了！", // LBO1
+  "👻 Hayalet": "👻 幽灵", // LBO1
+  "🔁 Tekrar oyna": "🔁 再玩一次", // LBO1
+  "🤝 Berabere!": "🤝 平局！", // LBO1
 };

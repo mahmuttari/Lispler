@@ -733,13 +733,16 @@
     </div>
     <div id="lobby-players" class="lobby-players"></div>
     <p id="lobby-ipucu" class="online-sub lobby-ipucu"></p>
-    <button id="lobby-gzh-btn" class="btn gzh-mod-btn" onclick="gzhModDegistir()">👻 Gizli Hayalet modu: KAPALI</button>
-    <button data-ui-simge="ui-davet" id="lobby-davet-btn" class="btn" onclick="openInviteModal()">📨 Davet et</button>
-    <button id="lobby-emoji-btn" class="btn emoji-lobi-btn" onclick="emojiPanelAc()">💬 Mesaj</button>
     <div class="lobby-actions">
       <button id="lobby-ready-btn" class="btn btn-big" onclick="toggleReady()">✓ HAZIR</button>
       <button data-ui-simge="ui-oyna" id="lobby-start-btn" class="btn btn-big btn-play" onclick="startMpGame()" style="display:none;">▶ BAŞLAT</button>
     </div>
+    <!-- LBO1: hazır mesaj şeridi, son mesajlar ve beklerken oynanan küçük oyunlar (emoji-mesaj.js, lobi-oyun.js) -->
+    <div id="lobi-mesajlar" class="lobi-mesajlar"></div>
+    <div id="lobi-sohbet" class="lobi-sohbet" aria-live="polite"></div>
+    <div id="lobi-oyunlar" class="lobi-oyunlar"></div>
+    <button id="lobby-gzh-btn" class="btn gzh-mod-btn" onclick="gzhModDegistir()">👻 Gizli Hayalet modu: KAPALI</button>
+    <button data-ui-simge="ui-davet" id="lobby-davet-btn" class="btn" onclick="openInviteModal()">📨 Davet et</button>
     <button data-ui-simge="ui-cikis" class="btn btn-geri" onclick="leaveRoom()">🚪 Odadan Ayrıl</button>
   </div>
 </div>
@@ -895,6 +898,7 @@
 <script src="bildirim.js"></script>
 <script src="karekod.js"></script>
 <script src="emoji-mesaj.js"></script>
+<script src="lobi-oyun.js"></script> <!-- LBO1 -->
 <script src="gizli-hayalet.js"></script>
 <script src="foto-avi.js"></script>
 <script src="canavar.js"></script>

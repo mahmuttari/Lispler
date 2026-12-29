@@ -2819,4 +2819,40 @@ I18N.ar = {
   "{n} asker, güç ×{g}, {sn} sn": "{n} جنود، القوة ×{g}، {sn} ث", // BRL1
   "🎺 {ad} {n}. seviyeye çıktı!": "🎺 وصلت {ad} إلى المستوى {n}!", // BRL1
   "🎺 {ad} artık seninle!": "🎺 {ad} معك الآن!", // BRL1
+  "Ben hazırım!": "أنا جاهز!", // LBO1
+  "Hazır mısın?": "هل أنت جاهز؟", // LBO1
+  "Bekle, geliyorum!": "انتظر، أنا قادم!", // LBO1
+  "Başlatalım!": "لنبدأ!", // LBO1
+  "Oyun oynayalım mı?": "هل نلعب لعبة؟", // LBO1
+  "İyi oyunlar!": "لعبًا ممتعًا!", // LBO1
+  "Hayalet Yakala": "أمسك الشبح", // LBO1
+  "Hızlı Parmak": "الإصبع السريع", // LBO1
+  "Taş Kâğıt Makas": "حجر ورقة مقص", // LBO1
+  "Kazandan çıkan hayaletlere dokun, balkabağına dokunma!": "المس الأشباح التي تخرج من القدور، ولا تلمس اليقطينة!", // LBO1
+  "Hayalet gözlerini açınca hemen dokun!": "المس فور أن يفتح الشبح عينيه!", // LBO1
+  "Birini seç! Herkes seçince eller açılır.": "اختر واحدة! تُكشف الأيدي عندما يختار الجميع.", // LBO1
+  "Taş": "حجر", // LBO1
+  "Kâğıt": "ورقة", // LBO1
+  "Makas": "مقص", // LBO1
+  "Bekle…": "انتظر…", // LBO1
+  "Birini seç!": "اختر واحدة!", // LBO1
+  "Bu el puan yok": "لا نقاط في هذه الجولة", // LBO1
+  "Erken bastın!": "مبكر جدًا!", // LBO1
+  "Geç kaldın!": "تأخرت!", // LBO1
+  "{ms} ms": "{ms} م.ث", // LBO1
+  "Öbürleri seçiyor…": "الآخرون يختارون…", // LBO1
+  "ŞİMDİ!": "الآن!", // LBO1
+  "⏳ Öbürleri bitiriyor…": "⏳ الآخرون على وشك الانتهاء…", // LBO1
+  "▶ Yeni tura katıl": "▶ انضم إلى الجولة الجديدة", // LBO1
+  "▶ {ad} oynuyor": "▶ {ad} يلعب", // LBO1
+  "⭐ +{n} puan!": "⭐ +{n} نقاط!", // LBO1
+  "🎮 Beklerken oyna": "🎮 العب أثناء الانتظار", // LBO1
+  "🎮 {ad} oynuyor: {oyun}. Sen de katıl!": "🎮 {ad} يلعب {oyun}. انضم إليه!", // LBO1
+  "🏅 Rekorun: {puan}": "🏅 رقمك القياسي: {puan}", // LBO1
+  "🏅 Yeni rekor!": "🏅 رقم قياسي جديد!", // LBO1
+  "🏆 Sen kazandın!": "🏆 لقد فزت!", // LBO1
+  "🏆 {ad} kazandı!": "🏆 فاز {ad}!", // LBO1
+  "👻 Hayalet": "👻 الشبح", // LBO1
+  "🔁 Tekrar oyna": "🔁 العب مجددًا", // LBO1
+  "🤝 Berabere!": "🤝 تعادل!", // LBO1
 };

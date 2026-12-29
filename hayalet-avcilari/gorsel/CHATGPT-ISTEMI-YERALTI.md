@@ -1,4 +1,4 @@
-# Hayalet Avcıları: insan yapısı yeraltı yerleri (YER1), ChatGPT istem paketi (YR01–YR11)
+# Hayalet Avcıları: insan yapısı yeraltı yerleri (SRN1), ChatGPT istem paketi (YR01–YR11)
 
 Kullanıcı (29 Aralık 2026): "Bazı bölümlere sarnıçlar eklenebilir. Mesela İstanbul'da sarnıç var. İşte veya böyle yeraltı şehirleri eklenebilir bazı bölümlere."
 Oyun kodu `www/magara-yapi.js`. Üretim `araclar/codex_gorsel.py`, kesim `araclar/yeralti_kes.py`. Claude çizmez, yalnız keser.

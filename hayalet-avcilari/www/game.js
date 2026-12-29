@@ -17,7 +17,7 @@ const FARE_VARYANT = { "fare-cik": "fare-cik-", "fare-kac": "fare-kac-" };
 for (const ad of Object.keys(FARE_VARYANT)) for (let i = 1; i <= FARE_SURUM; i++) CANLI_SESLERI.push(FARE_VARYANT[ad] + i);
 // MGR5: mağara canlıları (ElevenLabs, araclar/sfx_canli.py)
 CANLI_SESLERI.push("mag-bocek-kac-1", "mag-bocek-kac-2", "mag-cirlak", "mag-kurbaga-1", "mag-kurbaga-2", "mag-sumuk", "mag-yarasa");
-CANLI_SESLERI.push("yer-su-adim-1", "yer-su-adim-2", "yer-damla-1", "yer-damla-2", "yer-tas-kapi"); // YER1
+CANLI_SESLERI.push("yer-su-adim-1", "yer-su-adim-2", "yer-damla-1", "yer-damla-2", "yer-tas-kapi"); // SRN1
 const audio = {
   ctx: null,
   enabled: true,

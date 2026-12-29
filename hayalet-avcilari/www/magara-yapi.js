@@ -1,5 +1,5 @@
 /* ============================================================
-   HAYALET AVCILARI — İNSAN YAPISI YERALTI YERLERİ (YER1)
+   HAYALET AVCILARI — İNSAN YAPISI YERALTI YERLERİ (SRN1)
    Kullanıcı (29 Aralık 2026): "Bazı bölümlere sarnıçlar eklenebilir. Mesela İstanbul'da sarnıç var. İşte veya böyle yeraltı
    şehirleri eklenebilir bazı bölümlere."
    - İki yeni mağara türü: "sarnic" (sütunlu, sulu salonlar) ve "yeralti" (üç kat hâlinde odalar, dar tüneller, değirmen taşı kapılar).

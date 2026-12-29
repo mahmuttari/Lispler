@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# YER1 (29 Aralık 2026): ChatGPT sarnıç ve yeraltı şehri paftalarını (gorsel/hamyeralti/YR01-YR12, istem: gorsel/CHATGPT-ISTEMI-YERALTI.md)
+# SRN1 (29 Aralık 2026): ChatGPT sarnıç ve yeraltı şehri paftalarını (gorsel/hamyeralti/YR01-YR12, istem: gorsel/CHATGPT-ISTEMI-YERALTI.md)
 # keser, www/gorsel'e webp yazar, liste.js'i günceller.   python araclar/yeralti_kes.py
 import json, os, re
 import numpy as np

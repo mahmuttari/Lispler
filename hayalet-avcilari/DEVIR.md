@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### SIG1: ekranlar telefona sığar, Geri/Hazır/Başlat kaydırmadan görünür (29 Ara 2026, yerel, YAYIN ONAYI YOK)
+- Kullanıcı (29 Ara 18:24Z): "Ekranları fitle kaydırarak geri hazır başlat tuşları aramayalım sadece sığmayan karakter mağaza vs sayfalarda kaydırma gereksin".
+- `style.css` sonunda SIG1 bloğu. Başlık sabit Geri ile aynı satırda; lobi, Oda Kur, Oyun Bitti, Ses, Hesap, Dil, Duraklat, Dünya Turu ekrana sığar, yatayda iki sütun. Karakter, mağaza, oda, şampiyon, pasaport ve defterde yalnız liste kutusu kayar.
+- `index.html`: lobide `.lobi-sol`/`.lobi-sag` (dikeyde `display: contents` + `order`), Oda Kur'da `.ok-sol`/`.ok-sag`, Oyun Bitti'de `.go-bilgi`/`.go-dugme`, Hesap'ta `.hesap-kod`/`.hesap-geri`. Lobide karekod küçük, dokununca ortada büyür; avcı adı etiketi (lp-tag) gizli.
+- `game.js` karakter ayrıntısı: `.char-detay-govde` kayar, ✕ ve Seç/Al sabit. `bulmaca.js`: tangram ekranın kalan yüksekliğine göre küçülür. Albüm, görev, foto pencerelerinde ✕ yapışık.
+- Sınama: yeni `test/sig1.test.mjs` 117/117 (360×607, 384×696, 607×360, 696×384). gri1 27, gri2 16, emj1 13, qr1 9, lbo1-oda, gzh1, onr1, koy1, cnv1, cnv3b, yrs1, bul1, bul3, dug1, oda1, sampiyon geçti. gor3b (2), arayuz (3), karakter-ekrani (3), dunya-turu (2) canlı sürümde de aynı maddelerden düşüyor. arkadas sınaması koşulamadı (firebase/node_modules yok). dil (6 dil, taşma yok) geçti.
+- Bilinen: İspanyolca Google girişli Hesap ekranı yatayda yaklaşık 20 px kayar (Geri sabit). Gerçek telefonda denenmedi.
+
 ### KMR4: kamera yüzde 15 yakın, 1050 → 913. YAYINDA: 29 Ara 2026 oyundar.net; kullanıcı (17:13Z): "Kamera yakınlığını oyundar.net'e yayınla". Play yok, gerçek telefonda denenmedi.
 - GÜNCEL DEĞER 913 (yüzde 15 yakın): kullanıcı dört seçenekli görüntüden "%15" seçti (29 Ara 16:53Z). Telefonda ölçek 0,924, görünen 913×422. Görünen pay yatayda 34, dikeyde 16 birim: mantık görüşünün 40 birimlik payından dar, yani ekranın hemen dışındaki (en çok 6–24 birim) hayalet hedeflenebilir. Tablet 1280 artık eski ölçek tavanında (1,35). kmr1 10/10, engel-bicim 16 ✓ 1 ✗ (bilinen "kayarak yürüme"). Aşağıdaki 950 satırları ilk denemedir.
 - Kullanıcı (proje sohbeti, 29 Ara 15:34Z): "Birazcık daha yakın oynayalım karaktere." `game.js` `KAMERA_UZUN_KENAR` 1050 → 950 (telefon 844×390'da ölçek 0,804 → 0,888; avcı %10,5 büyük; görünen dünya 1050×485 → 950×439, alan %18 az).

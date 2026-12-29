@@ -445,15 +445,17 @@
     <!-- Manuel kod yedek bölümü -->
     <div class="account-card">
       <div class="account-label" style="font-size:14px;margin-bottom:8px;color:#fff;">🔑 Manuel Kod (Google hesabın yoksa)</div>
-      <div class="account-row"><span class="account-label">Kodun:</span> <b id="account-code" class="account-code">—</b></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+      <div class="hesap-kod">
+        <div class="account-row"><span class="account-label">Kodun:</span> <b id="account-code" class="account-code">—</b></div>
         <button class="btn btn-small" onclick="copyAccountCode()">📋 Kopyala</button>
         <button data-ui-simge="ui-yedek" class="btn btn-small btn-play" onclick="backupAccount()">⬆ Yedekle</button>
       </div>
       <p class="online-sub" style="margin-top:12px;font-size:13px">Başka cihazda kod ile geri yükle:</p>
+      <div class="hesap-geri">
       <input id="restore-code-input" class="name-input" type="text" maxlength="8" placeholder="ABC-D23" autocomplete="off"
              style="font-size:20px;letter-spacing:2px;text-transform:uppercase;">
       <button data-ui-simge="ui-yedek-indir" class="btn" onclick="restoreAccount()">⬇ Kodla Geri Yükle</button>
+      </div>
     </div>
 
     <p class="online-sub" style="font-size:11px;opacity:0.7">Manuel kodu kaybedersen ilerleme kurtarılamaz. Güvenli yere not al.</p>
@@ -543,6 +545,7 @@
 <!-- ========== OYUN BİTTİ ========== -->
 <div id="screen-gameover" class="screen modal">
   <div class="modal-content">
+    <div class="go-bilgi">
     <div id="gameover-resim" class="gameover-resim" aria-hidden="true" hidden></div>
     <h2 id="gameover-title">👻 Oyun Bitti</h2>
     <p id="gameover-rank" class="gameover-rank"></p>
@@ -558,6 +561,8 @@
       <p>💎 Kazanılan elmas: <b id="final-elmas">0</b></p>
       <p>💚 Kazanılan zümrüt: <b id="final-zumrut">0</b></p>
     </div>
+    </div>
+    <div class="go-dugme">
     <button data-ui-simge="ui-sifirla" id="btn-tekrar" class="btn btn-big" onclick="tekrarOyna(true)">🔁 Tekrar Oyna</button>
     <button data-ui-simge="ui-online" id="btn-lobiye-don" class="btn btn-big btn-play" style="display:none" onclick="lobiyeDon()">🎮 Lobiye Dön</button>
     <button class="btn btn-play" id="btn-reklam-ikikat" data-ui-simge="ui-hediye" style="display:none" onclick="odulluIzle('para')">🎬 Reklam izle: 2× 💰</button>
@@ -565,6 +570,7 @@
     <button id="btn-bulmaca-son" class="btn btn-play" style="display:none" onclick="bulmacaAc()">🧩 Bulmacaları çöz</button>
     <button data-ui-simge="ui-sampiyon" class="btn btn-geri" onclick="openLeaderboard()">🏆 Şampiyonlar</button>
     <button data-ui-simge="ui-ev" class="btn btn-geri" onclick="quitToMenu()">🏠 Menü</button>
+    </div>
   </div>
 </div>
 
@@ -690,6 +696,7 @@
   <div class="menu-bg"></div>
   <div class="menu-content">
     <h2>➕ ODA KUR</h2>
+    <div class="ok-sol">
     <p class="online-sub">Oda adı (kısa, eğlenceli)</p>
     <input id="room-name-input" class="name-input" type="text" maxlength="20" placeholder="Eğlenceli oda" autocomplete="off">
     <p class="online-sub">Maksimum oyuncu</p>
@@ -705,6 +712,8 @@
       <button class="kip-btn active" data-kip="normal" onclick="odaKipiSec('normal')">🎮 Normal</button>
       <button class="kip-btn" data-kip="tur" onclick="odaKipiSec('tur')">🌍 Dünya Turu</button>
     </div>
+    </div>
+    <div class="ok-sag">
     <div id="oda-ulke-harita" style="display:none"></div>
     <div id="oda-ulke-secici" class="oda-ulke-secici" style="display:none">
       <button id="oda-ulke-geri" class="kip-btn" onclick="odaUlkesiKaydir(-1)">◀</button>
@@ -712,6 +721,7 @@
       <button id="oda-ulke-ileri" class="kip-btn" onclick="odaUlkesiKaydir(1)">▶</button>
     </div>
     <button class="btn btn-big btn-play" onclick="submitCreateRoom()">🚀 ODA KUR</button>
+    </div>
     <button data-ui-simge="ui-geri" class="btn btn-geri" onclick="leaveOnlineToOnline()">⬅ Geri</button>
   </div>
 </div>
@@ -723,27 +733,34 @@
     <h2 id="lobby-title">🎮 Lobi</h2>
     <p class="online-sub" id="lobby-subtitle">Oyuncuların gelmesini bekle</p>
     <p class="lobby-tur" id="lobby-tur" style="display:none"></p>
-    <button class="oda-kodu" onclick="odaKodunuKopyala()">
-      <span class="oda-kodu-etiket">Oda kodu</span>
-      <b id="lobby-kod" class="oda-kodu-deger"></b>
-      <span aria-hidden="true">📋</span>
-    </button>
+    <!-- SIG1: iki sütun sarmalayıcı; dikeyde "display: contents" (sıra style.css'te), yatayda sol ve sağ sütun -->
+    <div class="lobi-sol">
     <div class="lobi-satir">
-      <div id="lobby-harita" class="th-lobi" style="display:none"></div>
+      <button class="oda-kodu" onclick="odaKodunuKopyala()">
+        <span class="oda-kodu-etiket">Oda kodu</span>
+        <b id="lobby-kod" class="oda-kodu-deger"></b>
+        <span aria-hidden="true">📋</span>
+      </button>
       <div id="lobby-karekod" class="oda-karekod" style="display:none" onclick="karekodBuyut()" role="button" aria-label="QR"></div>
     </div>
+    <div id="lobby-harita" class="th-lobi" style="display:none"></div>
+    <!-- LBO1: hazır mesaj şeridi, son mesajlar ve beklerken oynanan küçük oyunlar (emoji-mesaj.js, lobi-oyun.js) -->
+    <div id="lobi-oyunlar" class="lobi-oyunlar"></div>
+    <div id="lobi-sohbet" class="lobi-sohbet" aria-live="polite"></div>
+    <div id="lobi-mesajlar" class="lobi-mesajlar"></div>
+    </div>
+    <div class="lobi-sag">
     <div id="lobby-players" class="lobby-players"></div>
     <p id="lobby-ipucu" class="online-sub lobby-ipucu"></p>
+    <div class="lobi-ek">
+      <button id="lobby-gzh-btn" class="btn gzh-mod-btn" onclick="gzhModDegistir()">👻 Gizli Hayalet modu: KAPALI</button>
+      <button data-ui-simge="ui-davet" id="lobby-davet-btn" class="btn" onclick="openInviteModal()">📨 Davet et</button>
+    </div>
     <div class="lobby-actions">
       <button id="lobby-ready-btn" class="btn btn-big" onclick="toggleReady()">✓ HAZIR</button>
       <button data-ui-simge="ui-oyna" id="lobby-start-btn" class="btn btn-big btn-play" onclick="startMpGame()" style="display:none;">▶ BAŞLAT</button>
     </div>
-    <!-- LBO1: hazır mesaj şeridi, son mesajlar ve beklerken oynanan küçük oyunlar (emoji-mesaj.js, lobi-oyun.js) -->
-    <div id="lobi-mesajlar" class="lobi-mesajlar"></div>
-    <div id="lobi-sohbet" class="lobi-sohbet" aria-live="polite"></div>
-    <div id="lobi-oyunlar" class="lobi-oyunlar"></div>
-    <button id="lobby-gzh-btn" class="btn gzh-mod-btn" onclick="gzhModDegistir()">👻 Gizli Hayalet modu: KAPALI</button>
-    <button data-ui-simge="ui-davet" id="lobby-davet-btn" class="btn" onclick="openInviteModal()">📨 Davet et</button>
+    </div>
     <button data-ui-simge="ui-cikis" class="btn btn-geri" onclick="leaveRoom()">🚪 Odadan Ayrıl</button>
   </div>
 </div>

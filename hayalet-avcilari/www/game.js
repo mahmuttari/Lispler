@@ -7282,6 +7282,7 @@ function karakterDetayCiz() {
   panel.innerHTML =
     `<div class="char-detay-kart">` +
       `<button type="button" class="char-detay-kapat" aria-label="${escapeHtml(t("Kapat"))}">✕</button>` +
+      `<div class="char-detay-govde">` + // SIG1: yalnız bu bölüm kayar; ✕ ve alttaki Seç/Al düğmesi sabit
       `<div class="char-detay-ust">` +
         `<button type="button" class="char-detay-gezin char-detay-onceki" aria-label="${escapeHtml(t("Önceki karakter"))}">‹</button>` +
         `<div class="char-detay-onizleme"></div>` +
@@ -7310,7 +7311,7 @@ function karakterDetayCiz() {
           ((ATIS_PROFIL[key] && detay.silah && t(ATIS_PROFIL[key].ad).toLocaleLowerCase(DIL) === detay.silah.toLocaleLowerCase(DIL)) ? "" :
             `${ATIS_PROFIL[key] ? ": " : ""}${escapeHtml(detay.silah || "")}`) + `</p>` +
         `<p class="char-hikaye">${escapeHtml(detay.hikaye || "")}</p>` +
-        `<p class="char-ipucu">💡 ${escapeHtml(detay.ipucu || "")}</p></div>` +
+        `<p class="char-ipucu">💡 ${escapeHtml(detay.ipucu || "")}</p></div></div>` +
       `<button type="button" class="btn btn-big char-eylem"></button>` +
     `</div>`;
 

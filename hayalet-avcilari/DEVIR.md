@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): DNZ1 deniz canlıları (web yayını 29 Ara; kullanıcı: "Deniz hayvanlarını ve haritada oyuncu konumlarını oyundar.net'e yayınla"; Play yok)
+- `www/deniz-canlilari.js` (index.html'de ulke-haritasi.js'ten SONRA; `turZeminCiz`'i sarar): ülke haritalarının denizinde 3B yunus, köpek balığı, balina, fok. Ayrı WebGL2 tuvali, yüzme köşe gölgelendiricisinde. Hazır olunca eski 2B yunus çizilmez; model inmezse ya da `?denizcanli=0` ile eski deniz kalır.
+- Tasarım ChatGPT, model Meshy, sadeleştirme Blender: `www/model/dc-*.glb` (~9000 üçgen, 1,2 MB toplam). Su efektleri `www/gorsel/dc-*.webp` (ChatGPT), sesler `www/sfx/oyun/dnz*-1.m4a` (ElevenLabs). Üretim betikleri Drive'da `Hayalet Avcıları/deniz-canlilari-deneme`.
+- Yalnız görüntü ve ses: çarpışma, ağ, kayıt alanı yok; her telefonda canlıların yeri ayrıdır. Oda sunucusu değişmedi.
+- Yük: İran'da yaklaşık 40 MB sekme + 150 MB ekran kartı belleği; akıcılık ölçümü kararsız (48 → 30 ve 50 → 51 kare/sn). Gerçek telefonda ve çevrimiçi odada denenmedi.
+- Sınama `test/dnz1.test.mjs`.
+
 ## 28 Aralık 2026 (yerel, MARFEN): BRL2 yardımcı birlik 3 boyutlu, web yayını (kullanıcı onayı 28 Aralık: "Yardımcı birlikleri oyundar.net'e yayınla"; "Meshi AI ile onları 3 boyutlu hale getirip öyle ekleyelim. Eklerken çözünürlükleri çok düşmesin.")
 
 - Dört gövde Meshy'de (120 kredi harcandı, 25 kaldı); 30.000 üçgene sadeleştirme, iskelet ve hazır hareketler ücretsiz. GLB'ler depoda değil: `C:/dev/birlik-deneme/glb/{okcu,mizrak,buz,top}.glb` (30 MB'lık dosyalar).

@@ -628,7 +628,7 @@
       const A = P(a), B = P(b), L = Math.hypot(B.x - A.x, B.y - A.y), u = ((t * hiz + i * 311) % (2 * L)) / L, ileri = u < 1, v = ileri ? u : 2 - u, x = A.x + (B.x - A.x) * v, y = A.y + (B.y - A.y) * v + Math.sin(t * 1.6 + i) * 3;
       if (gor(x, y, 120)) bas(ctx, R[k], x, y, w, (B.x > A.x) !== ileri, Math.sin(t * 1.3 + i) * 0.035);
     });
-    YUNUS.forEach((q, i) => { const p = P(q), u = ((t + i * 1.9) % 5) / 1.5; if (u < 1 && gor(p.x, p.y, 120)) { ctx.globalAlpha = Math.min(1, Math.sin(u * Math.PI) * 3); bas(ctx, R.yunus, p.x - 45 + u * 90, p.y - Math.sin(u * Math.PI) * 42, 62, false, -0.6 + u * 1.3); ctx.globalAlpha = 1; } });
+    if (!(window.DenizCanlilari && DenizCanlilari.hazir)) YUNUS.forEach((q, i) => { const p = P(q), u = ((t + i * 1.9) % 5) / 1.5; if (u < 1 && gor(p.x, p.y, 120)) { ctx.globalAlpha = Math.min(1, Math.sin(u * Math.PI) * 3); bas(ctx, R.yunus, p.x - 45 + u * 90, p.y - Math.sin(u * Math.PI) * 42, 62, false, -0.6 + u * 1.3); ctx.globalAlpha = 1; } });
   };
   yolculukKilitleriCiz = function (ctx) {
     if (o_.kilit) o_.kilit(ctx);

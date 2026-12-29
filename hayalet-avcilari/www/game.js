@@ -6100,6 +6100,7 @@ function clientApplyLevelParcali(newLevel) {
 }
 function* clientApplyLevelAdim(newLevel) {
   game.level = newLevel;
+  if (typeof ilkGoruntuBasla === "function") ilkGoruntuBasla(false); // ILK1
   game.levelTimer = 0;
   game.ghostsCaught = 0;
   if (typeof totemBolumSifirla === "function") totemBolumSifirla(); // DNT-C-7: istemcide de eski bölümün totemleri silinir
@@ -8566,6 +8567,7 @@ function* startGameAdim(secenek, parcali) {
   else if (!game.dunyaTuru && window.ULKE_MUZIKLERI && ULKE_MUZIKLERI.KL) turMuzigiBaslat("KL");
   else turMuzigiSondur(0);
   if (typeof hikayeBolumBasladi === "function") hikayeBolumBasladi(); // hikâye: hatıra, gezgin, sahne (hikaye.js)
+  if (typeof ilkGoruntuBasla === "function") ilkGoruntuBasla(true); // ILK1
   game.lastFrame = performance.now();
   const no = ++_donguNo;
   requestAnimationFrame((zaman) => gameLoop(zaman, no));
@@ -9552,6 +9554,7 @@ function update(dt, now) {
   if (typeof magaraKare === "function" && magaraKare(dt, now)) return; // MGR8: çevrimiçinde tek başına mağara (yerel dünya)
   // MGR1: mağara (magara.js; MGR6'dan beri çevrimiçide de: kurucu karar verir, istemci mg durumunu izler). İçerideyken dış dünyanın bölüm akışı ve harita modülleri bekler.
   const _mg = typeof magaraGuncelle === "function" ? (magaraGuncelle(dt), magaraIcinde()) : false; // MGR6: çevrimiçide de
+  if (typeof ilkGoruntuGuncelle === "function") ilkGoruntuGuncelle(dt); // ILK1: oyuncunun gördüğü süre
   game._sonDt = dt; // NML1: atış anında çizilecek geri tepme (1 − dt·6) için
   if (online.mode && window.AgSunucu && AgSunucu.oyunKare) AgSunucu.oyunKare(now, dt); // SRV8: sunucudaki hayaletler game.ghosts'a işlenir, kurucu bölümü bildirir
   if (!_mg && typeof audio !== "undefined" && audio.ortamGuncelle) audio.ortamGuncelle(); // SES1: şelale/lav döngüleri
@@ -10180,7 +10183,7 @@ function update(dt, now) {
   if (!_mg) havaGuncelle(dt); // yarasalar ve fırtına bulutu: yalnız görsel (hava.js)
   if (online.mode) uzakPetleriGuncelle(dt);
   if (keys["b"] && game.bot) game.player.botTargetUntil = now + 300; // klavye: B'ye basılıyken Bot'a ateş
-  let fireTarget = (!game.player.dead && !game.player.gizli && !game.evPerde) ? hedefTut(nearestGhost(silahErisim()), silahErisim()) : null; // çalıda ve ev perdesinde ateş yok; SLH4: kısa menzilli silah erişemediğine ateş etmez
+  let fireTarget = (!game.player.dead && !game.player.gizli && !game.evPerde && !(online.mode && typeof ilkGoruntuBekliyor === "function" && ilkGoruntuBekliyor())) ? hedefTut(nearestGhost(silahErisim()), silahErisim()) : null; // çalıda ve ev perdesinde ateş yok; SLH4: kısa menzilli silah erişemediğine ateş etmez
   const bot = game.bot;
   if (bot && !game.player.dead && !game.evPerde && game.player.botTargetUntil > now &&
       Math.hypot(bot.x - game.player.x, bot.y - game.player.y) < game.player.range * 1.5) {
@@ -10445,7 +10448,7 @@ function update(dt, now) {
 
 // ====== GEC1: bölüm geçişi (kutlama → portal → iris → başlık kartı) ======
 function gec1Aktif() { return !!(game.gec1 && game.gec1.aktif); }
-function gec1SpawnKilit() { return gec1Aktif(); }
+function gec1SpawnKilit() { return gec1Aktif() || (typeof ilkGoruntuKilit === "function" && ilkGoruntuKilit()); } // ILK1: oyuncu ekranı görmeden hayalet doğmaz
 
 function gec1BannerKapat() {
   const el = document.getElementById("gec1-banner");
@@ -10661,6 +10664,7 @@ function* nextLevelAdim() {
   game.levelTransitioning = false;
   game.bossSpawnTimer = getBossTimerForLevel(game.level);
   game.spawnTimer = 0;
+  if (typeof ilkGoruntuBasla === "function") ilkGoruntuBasla(false); // ILK1
   yield;
   yield* buildWallsAdim();
   buildWaters();
@@ -12129,6 +12133,7 @@ function drawBot(ctx, b) {
 
 function damagePlayer(kaynak) { // AZR1: kaynak "mermi" = atış hasarı (giyili avcı zırhı yutar); verilmezse temas
   if (game.player.dead || game.devamBekliyor) return;
+  if (online.mode && typeof ilkGoruntuBekliyor === "function" && ilkGoruntuBekliyor()) return; // ILK1: ekranı açılmamış oyuncu hasar almaz
   if (game.evPerde) return; // EV: perdedeki oyuncu lav/timsah gibi temaslardan da hasar almaz (hayalet ve mermi invisibleUntil ile atlanır)
   if (typeof kuleBinik === "function" && kuleBinik()) return; // KUL2: mitralyözdeyken vurulamaz (enerjisi bitene kadar)
   if (game._turGeciste) return; // ülkeden ülkeye uçak geçişinde oyuncu güvende

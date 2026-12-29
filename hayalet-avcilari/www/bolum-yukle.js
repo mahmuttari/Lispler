@@ -28,6 +28,61 @@ function bykBitir() {
   // Çevrimiçi başlık kartı perde ardında bitmiş olabilir: perde kalkınca yeniden başlar
   if (game.gec1 && game.gec1.asama === "kart") { const n = performance.now(); game.gec1.kartBas = n; game.gec1.wipeBas = n - 600; }
 }
+// ILK1 (29 Aralık 2026, kullanıcı: "Oyun başlarken biz daha oyunda bir şey görmeden atış yapmaya başlıyor karakter. Hayaletler biz
+// ekranı gördükten sonra çıkmaya başlasın."): bölümün başında harita resimleri inip oyuncu ekranı ILK_GORME_SN boyunca görene dek
+// hayalet doğmaz. Süre yalnız çizilen karelerde ilerler (yükleme, perde, duraklatma, hikâye sahnesi sayılmaz). Çevrimiçinde kurucu
+// oyunun başında öbür oyuncuların ekranını da kısa süre bekler; ekranı açılmamış oyuncu ateş etmez ve hasar almaz.
+const ILK_GORME_SN = 1.2;      // resimler geldikten sonra bu kadar görülür
+const ILK_RESIM_EN_COK_MS = 20000; // resimler bu sürede inmezse oyun yine başlar
+const ILK_ODA_EN_COK_MS = 6000;    // kurucu kendi ekranı açıldıktan sonra öbürlerini en çok bu kadar bekler
+const ILK = { goren: ILK_GORME_SN, bas: 0, son: 0, gorduAn: 0, oda: false, sifirGoren: null };
+function ulkeResmiEksik() { const U = window.UlkeHarita; return !!(U && U.acik && !U.resimHazir); }
+// Bölüm kurulunca çağrılır; oyunBasi: yeni oyun (kurucu odayı da bekler)
+function ilkGoruntuBasla(oyunBasi) {
+  ILK.goren = 0; ILK.bas = 0; ILK.son = 0; ILK.gorduAn = 0;
+  ILK.oda = !!oyunBasi; ILK.sifirGoren = new Set();
+}
+function ilkResimEksik() {
+  if (ulkeResmiEksik()) return true;
+  const u = typeof turUlkesi === "function" ? turUlkesi() : null;
+  return !!u && typeof window.gorselUlkeKalan === "function" && window.gorselUlkeKalan(u.kod).kalan > 0;
+}
+// update() her karede çağırır (dt: oyun süresi)
+function ilkGoruntuGuncelle(dt) {
+  if (ILK.oda) ilkOdaIzle();
+  if (ILK.goren >= ILK_GORME_SN) return;
+  const simdi = performance.now();
+  if (!ILK.bas) ILK.bas = simdi;
+  const gecen = ILK.son ? Math.min(0.25, (simdi - ILK.son) / 1000) : 0; // yavaş telefonda gerçek kare süresi, donma en çok 0,25 sn sayılır
+  ILK.son = simdi;
+  if (ilkResimEksik() && simdi - ILK.bas < ILK_RESIM_EN_COK_MS) {
+    if (simdi - ILK.bas > 250 && typeof ony1Goster === "function") ony1Goster(Math.min(0.95, (simdi - ILK.bas) / ILK_RESIM_EN_COK_MS)); // ilerleme çubuğu (kendiliğinden kapanır)
+    return;
+  }
+  ILK.goren += Math.max(dt, gecen);
+  if (ILK.goren >= ILK_GORME_SN) ILK.gorduAn = simdi;
+}
+function ilkGoruntuBekliyor() { return ILK.goren < ILK_GORME_SN; } // bu oyuncu ekranı henüz görmedi
+// Oyuncu oyun başında hz: 0, ekranı görünce hz: bölüm yazar. Önceki oyundan kalan hz, 0 görülene dek hazır sayılmaz.
+function ilkOdaIzle() {
+  const oy = typeof online !== "undefined" && online.mode === "host" && online.cachedRoom && online.cachedRoom.players;
+  if (!oy) return;
+  for (const [uid, p] of Object.entries(oy)) if (p && p.hz === 0) ILK.sifirGoren.add(uid);
+}
+function ilkOdaBekliyor() {
+  if (!ILK.oda) return false;
+  const oy = typeof online !== "undefined" && online.mode === "host" && online.cachedRoom && online.cachedRoom.players;
+  let bekle = false;
+  if (oy && performance.now() - ILK.gorduAn < ILK_ODA_EN_COK_MS) {
+    for (const [uid, p] of Object.entries(oy)) if (uid !== online.uid && p && !(ILK.sifirGoren.has(uid) && p.hz >= 1)) bekle = true;
+  }
+  if (!bekle) ILK.oda = false; // bir kez açılan kilit geri kapanmaz (sonradan katılan oyuncu doğumu durdurmaz)
+  return bekle;
+}
+function ilkGoruntuKilit() { return ilkGoruntuBekliyor() || ilkOdaBekliyor(); } // hayalet doğumu bekler
+window.ilkGoruntuBasla = ilkGoruntuBasla; window.ilkGoruntuGuncelle = ilkGoruntuGuncelle;
+window.ilkGoruntuBekliyor = ilkGoruntuBekliyor; window.ilkGoruntuKilit = ilkGoruntuKilit;
+
 function bykSifirla() { BYK.aktif = false; game._bykTut = false; if (BYK.perde) BYK.perde.classList.remove("acik"); }
 
 // Kendi bölümüm kurulu mu, resimleri indi mi? oran 0–1 (gösterim için)
@@ -36,7 +91,7 @@ function bykKendiDurum() {
   let kalan = 0, toplam = 0;
   if (BYK.kod && typeof window.gorselUlkeKalan === "function") { const r = window.gorselUlkeKalan(BYK.kod); kalan = r.kalan; toplam = r.toplam; }
   const resim = toplam ? (toplam - kalan) / toplam : 1;
-  return { hazir: bolum && kalan === 0 && bykIzgaraHazir(bolum), oran: Math.min(1, (bolum ? 0.5 : 0.15) + 0.5 * resim) };
+  return { hazir: bolum && kalan === 0 && !ulkeResmiEksik() && bykIzgaraHazir(bolum), oran: Math.min(1, (bolum ? 0.5 : 0.15) + 0.5 * resim) };
 }
 // GZD1 (21 Aralık 2026): çevrimiçinde sunucu yürüyüşünün engel ızgarası da perde ARDINDA kurulur. Eskiden ızgara perde kalktıktan
 // sonra, oyun karelerinin içinde kuruluyordu (telefonda saniyeler): o sürede oyuncu sunucuya girdi yollamıyor, öbür ekranlarda eski
@@ -85,9 +140,11 @@ function bykDurum() {
 // Kendi hazırlığımı odaya yaz (yalnız değişince; kural yoksa sessizce düşer)
 function bykHzYaz() {
   if (!online || !online.mode || !online.roomId || !online.uid || !game.running || BYK.hzYolda) return;
+  const gormedi = !BYK.aktif && ilkGoruntuBekliyor(); // ILK1: ekranı açılmamış oyuncu hazır sayılmaz (oyun başında 0 yazar)
   const hazir = !game._yukle && (!BYK.aktif || bykKendiDurum().hazir || game.level < BYK.hedef);
-  if (!hazir || BYK.sonHz === game.level) return;
-  const lv = game.level;
+  if (!hazir || (gormedi && BYK.sonHz >= 0)) return;
+  const lv = gormedi ? 0 : game.level;
+  if (BYK.sonHz === lv) return;
   BYK.hzYolda = true;
   Promise.resolve(rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, { hz: lv }))
     .then((ok) => { if (ok !== false) BYK.sonHz = lv; })

@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): LBO1 lobi oyunları ve hazır mesajlar (web yayını 29 Ara; kullanıcı: "… lobi oyunlarını oyundar.net'e yayınla"; Play yok; istek: "Lobide beklerken … küçük basit eğlenceli içerikler koyalım, oyunlar koyalım. Lobide oyuncular birbirlerine hazır mesajlar gönderebilsin.")
+- `www/lobi-oyun.js`: Hayalet Yakala, Hızlı Parmak, Taş Kâğıt Makas. Oyuncunun `gh` alanına yalnız lobide `LB|1|oyun|tur|durum|veri` yazılır (en çok saniyede bir); Firebase kuralı ve oda sunucusu değişmedi. Ödül yok.
+- `www/emoji-mesaj.js`: lobide hep görünen şerit, 6 yeni mesaj (10–15), son 4 mesaj yazılı kalır. Düzeltme: oyuncunun ilk mesajı öbürlerinde hiç görünmüyordu.
+- `www/game.js`: yalnız `em`/`gh` değişince lobi baştan kurulmaz (`lobiHafifGuncelle`).
+- Görseller ChatGPT (`gorsel/CHATGPT-ISTEMI-LBO.md`), kesim `araclar/lbo_kes.py`; sesler var olanlardan.
+- Sınama `test/lbo1-oda.test.mjs` (3 oyuncu, emülatör), `test/emj1.test.mjs`. Deneme: Drive `Hayalet Avcıları/Lobi Oyunlari Dene.cmd` (`C:/dev/lobi-oyun-deneme`, 8821). Gerçek telefonda denenmedi.
+
 ## 29 Aralık 2026 (yerel, MARFEN): DNZ1 deniz canlıları (web yayını 29 Ara; kullanıcı: "Deniz hayvanlarını ve haritada oyuncu konumlarını oyundar.net'e yayınla"; Play yok)
 - `www/deniz-canlilari.js` (index.html'de ulke-haritasi.js'ten SONRA; `turZeminCiz`'i sarar): ülke haritalarının denizinde 3B yunus, köpek balığı, balina, fok. Ayrı WebGL2 tuvali, yüzme köşe gölgelendiricisinde. Hazır olunca eski 2B yunus çizilmez; model inmezse ya da `?denizcanli=0` ile eski deniz kalır.
 - Tasarım ChatGPT, model Meshy, sadeleştirme Blender: `www/model/dc-*.glb` (~9000 üçgen, 1,2 MB toplam). Su efektleri `www/gorsel/dc-*.webp` (ChatGPT), sesler `www/sfx/oyun/dnz*-1.m4a` (ElevenLabs). Üretim betikleri Drive'da `Hayalet Avcıları/deniz-canlilari-deneme`.

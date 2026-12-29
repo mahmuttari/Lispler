@@ -2821,4 +2821,40 @@ I18N.hi = {
   "{n} asker, güç ×{g}, {sn} sn": "{n} सैनिक, ताकत ×{g}, {sn} सेकंड", // BRL1
   "🎺 {ad} {n}. seviyeye çıktı!": "🎺 {ad} स्तर {n} पर पहुँचे!", // BRL1
   "🎺 {ad} artık seninle!": "🎺 {ad} अब तुम्हारे साथ हैं!", // BRL1
+  "Ben hazırım!": "मैं तैयार हूँ!", // LBO1
+  "Hazır mısın?": "क्या तुम तैयार हो?", // LBO1
+  "Bekle, geliyorum!": "रुको, मैं आ रहा हूँ!", // LBO1
+  "Başlatalım!": "चलो शुरू करें!", // LBO1
+  "Oyun oynayalım mı?": "एक खेल खेलें?", // LBO1
+  "İyi oyunlar!": "खेल का मज़ा लो!", // LBO1
+  "Hayalet Yakala": "भूत पकड़ो", // LBO1
+  "Hızlı Parmak": "तेज़ उँगली", // LBO1
+  "Taş Kâğıt Makas": "पत्थर काग़ज़ कैंची", // LBO1
+  "Kazandan çıkan hayaletlere dokun, balkabağına dokunma!": "हाँडी से निकलते भूतों को छुओ, कद्दू को मत छुओ!", // LBO1
+  "Hayalet gözlerini açınca hemen dokun!": "भूत आँखें खोले तो तुरंत छुओ!", // LBO1
+  "Birini seç! Herkes seçince eller açılır.": "एक चुनो! सबके चुनने पर हाथ खुलेंगे।", // LBO1
+  "Taş": "पत्थर", // LBO1
+  "Kâğıt": "काग़ज़", // LBO1
+  "Makas": "कैंची", // LBO1
+  "Bekle…": "रुको…", // LBO1
+  "Birini seç!": "एक चुनो!", // LBO1
+  "Bu el puan yok": "इस बार कोई अंक नहीं", // LBO1
+  "Erken bastın!": "बहुत जल्दी!", // LBO1
+  "Geç kaldın!": "देर हो गई!", // LBO1
+  "{ms} ms": "{ms} मि.से.", // LBO1
+  "Öbürleri seçiyor…": "बाकी चुन रहे हैं…", // LBO1
+  "ŞİMDİ!": "अभी!", // LBO1
+  "⏳ Öbürleri bitiriyor…": "⏳ बाकी पूरा कर रहे हैं…", // LBO1
+  "▶ Yeni tura katıl": "▶ नए राउंड में शामिल हो", // LBO1
+  "▶ {ad} oynuyor": "▶ {ad} खेल में", // LBO1
+  "⭐ +{n} puan!": "⭐ +{n} अंक!", // LBO1
+  "🎮 Beklerken oyna": "🎮 इंतज़ार में खेलो", // LBO1
+  "🎮 {ad} oynuyor: {oyun}. Sen de katıl!": "🎮 {ad} खेल रहा है: {oyun}। तुम भी आओ!", // LBO1
+  "🏅 Rekorun: {puan}": "🏅 तुम्हारा रिकॉर्ड: {puan}", // LBO1
+  "🏅 Yeni rekor!": "🏅 नया रिकॉर्ड!", // LBO1
+  "🏆 Sen kazandın!": "🏆 तुम जीत गए!", // LBO1
+  "🏆 {ad} kazandı!": "🏆 {ad} जीत गया!", // LBO1
+  "👻 Hayalet": "👻 भूत", // LBO1
+  "🔁 Tekrar oyna": "🔁 फिर खेलो", // LBO1
+  "🤝 Berabere!": "🤝 बराबरी!", // LBO1
 };

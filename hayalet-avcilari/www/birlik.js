@@ -4,7 +4,8 @@
    silahlı birlikler 3'erli 5'erli geliştirilebilir. Çağırabilelim." ve "Bu birliklerin satın alınmasında ve geliştirilmesinde elmas,
    zümrüt gibi diğer şeyleri kullanalım".
    - Dört birlik: okçu (uzaktan, tek hedef), topçu (gülle, alan hasarı, dağıtır), mızraklı (koşup dürter, iter), buz büyücüsü (yavaşlatır).
-   - Zümrütle açılır, elmasla 5. seviyeye kadar gelişir: 1-2. seviyede 3, 3. seviyeden sonra 5 asker; hasar ve süre artar.
+   - Zümrütle açılır, elmasla 10. seviyeye kadar gelişir (BRL3, 29 Aralık 2026, Mahmut: "Ek birlik geliştirmeleri
+     10 Kademe olsun"): 3 askerle başlar, 7 askere çıkar; hasar ve süre artar. İlk beş seviye değişmedi, eski kayıtlar seviyesini korur.
    - Oyunda boru düğmesi: dokununca seçili birlik avcının arkasından koşarak gelir, arkasında sıra tutar, süre bitince el sallayıp
      gider; düğme BRL.BEKLEME sn dolar. Düğmeye basılı tutunca (ya da sağ tık) birlik seçme paneli açılır.
    - Askerler vurulmaz, hayaletler onları hedef almaz. Boss'a bir çağrıda en çok boss canının BRL.BOSS_ORAN kadarı.
@@ -18,10 +19,10 @@
 
 const BRL = {
   BEKLEME: 45,                       // sn: birlik gittikten sonra dolma
-  ADET: [3, 3, 5, 5, 5],             // seviyeye göre asker sayısı
-  GUC: [1, 1.35, 1.35, 1.7, 2.1],    // hasar katı
-  SURE: [18, 20, 22, 25, 28],        // sn
-  BEDEL: [20, 45, 90, 160],          // 💎 2., 3., 4., 5. seviye
+  ADET: [3, 3, 5, 5, 5, 5, 6, 6, 7, 7],             // seviyeye göre asker sayısı
+  GUC: [1, 1.35, 1.35, 1.7, 2.1, 2.5, 2.5, 2.9, 2.9, 3.5],    // hasar katı
+  SURE: [18, 20, 22, 25, 28, 30, 32, 34, 37, 40],        // sn
+  BEDEL: [20, 45, 90, 160, 220, 290, 370, 460, 560], // 💎 2. … 10. seviye
   BOSS_ORAN: 0.1,
   BOY: 56,                           // px: askerin karesinin yüksekliği
   HUCRE: 256,                        // px: 3B kare sayfasının hücresi (araclar/birlik_kare.mjs: 8 yön × 16 kare)
@@ -52,14 +53,14 @@ const brl = {
 function brlKayit() {
   const k = save.birlik && typeof save.birlik === "object" ? save.birlik : (save.birlik = {});
   if (!k.sv || typeof k.sv !== "object") k.sv = {};
-  for (const t0 of BRL_SIRA) k.sv[t0] = Math.max(0, Math.min(5, Math.floor(Number(k.sv[t0])) || 0));
+  for (const t0 of BRL_SIRA) k.sv[t0] = Math.max(0, Math.min(BRL.GUC.length, Math.floor(Number(k.sv[t0])) || 0));
   if (!BRL_TUR[k.secili] || !k.sv[k.secili]) k.secili = BRL_SIRA.find((x) => k.sv[x]) || "";
   return k;
 }
 function brlSv(tur) { return brlKayit().sv[tur] || 0; }
 function brlBedel(tur) { // sıradaki adım: { para: "zumrut" | "elmas", n } ya da null (en üst seviye)
   const sv = brlSv(tur);
-  return sv >= 5 ? null : sv === 0 ? { para: "zumrut", n: BRL_TUR[tur].zumrut } : { para: "elmas", n: BRL.BEDEL[sv - 1] };
+  return sv >= BRL.GUC.length ? null : sv === 0 ? { para: "zumrut", n: BRL_TUR[tur].zumrut } : { para: "elmas", n: BRL.BEDEL[sv - 1] };
 }
 function brlYukselt(tur) {
   if (!BRL_TUR[tur]) return false;
@@ -130,7 +131,7 @@ function brlSifirla() {
 }
 function brlAnahtar() { return `${game.level}|${game.worldW}|${game.worldH}`; }
 
-// Askerin sıradaki yeri: avcının arkasında yay; 3 asker tek sıra, 5 asker iki sıra
+// Askerin sıradaki yeri: avcının arkasında yay; 3 asker tek sıra, fazlası ikinci sırada (en çok 4)
 function brlYer(i, n) {
   const P = game.player, on = n > 3 && i >= 3, sayi = on ? n - 3 : Math.min(3, n), j = on ? i - 3 : i;
   const yan = (j - (sayi - 1) / 2) * 58, geri = (on ? 112 : 62) + Math.abs(j - (sayi - 1) / 2) * -6;
@@ -510,8 +511,8 @@ function brlMarketBolumu(content) {
     oge.className = "shop-item birlik-oge"; oge.dataset.tur = tur;
     const ozet = (s) => t("{n} asker, güç ×{g}, {sn} sn", { n: BRL.ADET[s - 1], g: BRL.GUC[s - 1], sn: BRL.SURE[s - 1] });
     oge.innerHTML = `<div class="item-icon"><span class="birlik-kim canli" style="--a:url('${brlYol(tur + "-3b-dur")}');--b:url('${brlYol(tur + "-3b-nisan")}');--c:url('${brlYol(tur + "-3b-atis")}')"></span></div>` +
-      `<div class="item-info"><div class="item-name">${t(T.ad)}${sv ? " (" + t("Sv {a}/{b}", { a: sv, b: 5 }) + ")" : ""}</div>` +
-      `<div class="item-desc">${t(T.acik)}<br>${!sv ? ozet(1) : sv >= 5 ? ozet(5) : ozet(sv) + "<br>→ " + ozet(sv + 1)}</div></div>`;
+      `<div class="item-info"><div class="item-name">${t(T.ad)}${sv ? " (" + t("Sv {a}/{b}", { a: sv, b: BRL.GUC.length }) + ")" : ""}</div>` +
+      `<div class="item-desc">${t(T.acik)}<br>${!sv ? ozet(1) : !b ? ozet(sv) : ozet(sv) + "<br>→ " + ozet(sv + 1)}</div></div>`;
     const btn = document.createElement("button");
     if (!b) { btn.textContent = "MAX"; btn.disabled = true; }
     else {

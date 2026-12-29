@@ -184,8 +184,8 @@ try {
   sina('iz bellekleri kare başına yeniden ayrılmaz (Float64Array tamponları sabit)', () => { assert.ok(havuz.ayni); assert.ok(havuz.tipler); });
   sina('bütün stiller en çok 10 nokta kullanır', async () => {});
   const uzun = await p.evaluate(() => Object.fromEntries(Object.entries(ATIS_IZ).map(([k, s]) => [k, izUzunluk(s)])));
-  sina('izlerin uzunluğu ≤ 10 (20 stil: 8 silah + 12 karakter)', () => {
-    assert.equal(Object.keys(uzun).length, 20);
+  sina('izlerin uzunluğu ≤ 10 (23 stil: 11 silah + 12 karakter)', () => {
+    assert.equal(Object.keys(uzun).length, 23);
     for (const [k, v] of Object.entries(uzun)) assert.ok(v >= 4 && v <= 10, `${k}=${v}`);
   });
 

@@ -61,7 +61,7 @@
 - `www/kasaba.css` ızgarası 20 sütun: son sırada 5 yapı. Sınama `test/onr1.test.mjs`; `ksb1` 16 yapıya güncellendi. Gerçek telefonda denenmedi.
 
 
-## 29 Aralık 2026 (yerel, MARFEN): PST2 Kumsal ve Perili Mezarlık zengin pistleri (WEB YAYINI YOK, onay bekliyor; istek: "Bu pistleri de iyileştie")
+## 29 Aralık 2026 (yerel, MARFEN): PST2 Kumsal ve Perili Mezarlık zengin pistleri (web yayını 29 Ara; kullanıcı: "Yeni pistleri oyundar.net'e yayınla"; Play yok; istek: "Bu pistleri de iyileştie")
 - Pist görselleri PS03/PS05, süsler PS04/PS06 (ChatGPT, istem CHATGPT-ISTEMI-PIST2.md); yol pist_olc.py ile ölçüldü (kumsal2, mezarlik2). YRS_KUMSAL2 / YRS_MEZARLIK2: turbo, jeton, süs yerleri. suz süsüne hiz ve kanat eklendi.
 - Eski pist-kumsal.webp ve pist-mezarlik.webp silindi; en iyi süre yeni anahtarla tutulur (kumsal2, mezarlik2), eskiler kayıtta kalır. 2 tur ~55–59 sn. yaris1 ve yaris2 geçti; gerçek telefonda denenmedi.
 

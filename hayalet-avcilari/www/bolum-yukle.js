@@ -41,6 +41,8 @@ function ulkeResmiEksik() { const U = window.UlkeHarita; return !!(U && U.acik &
 function ilkGoruntuBasla(oyunBasi) {
   ILK.goren = 0; ILK.bas = 0; ILK.son = 0; ILK.gorduAn = 0;
   ILK.oda = !!oyunBasi; ILK.sifirGoren = new Set();
+  // Geliştirici anahtarı: doğumu/atışı hemen bekleyen sınamalar (hikâye sahnesiz) beklemeyi atlar; ilk1 sınaması IlkGoruntu ile açar
+  try { if (localStorage.getItem("hayaletAvcilariHikayeSahnesiz") === "1" && localStorage.getItem("hayaletAvcilariIlkGoruntu") !== "1") { ILK.goren = ILK_GORME_SN; ILK.oda = false; } } catch (_) {}
 }
 function ilkResimEksik() {
   if (ulkeResmiEksik()) return true;

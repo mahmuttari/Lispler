@@ -24,7 +24,7 @@ const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/
 try {
   const p = await b.newPage({ viewport: { width: 844, height: 390 } });
   p.on('pageerror', (e) => { console.log('✗ sayfa hatası', e.message); hata++; });
-  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
+  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); localStorage.setItem('hayaletAvcilariIlkGoruntu', '1'); });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   await p.goto(`http://127.0.0.1:${sunucu.address().port}/index.html`, { waitUntil: 'load' });
   await p.waitForFunction(() => typeof startGame === 'function' && window.UlkeHarita);

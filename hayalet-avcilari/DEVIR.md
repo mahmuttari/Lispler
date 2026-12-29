@@ -2516,4 +2516,5 @@ Kullanıcı isteği: menü düğmeleri yerine küçük güzel görseller, ekran 
 Kullanıcı isteği: "Canavarı tamamen 3b hale getir yemesi sevinmesi sevimli hareketleri tamamen gerçek olsun". Kullanıcı onayıyla web'de yayınlandı.
 - `www/canavar-3b.js` (`window.Canavar3B`): tek WebGL bağlamı. "Canavarım" ekranı açıkken canlı sahne (yeme, sevinme, büyüme, çatlama, dokunma); oyunda pet, yumurta ve ateş topu önceden pişmiş karelerle basılır. Model ya da WebGL yoksa canavar.js 2B resme düşer.
 - Modeller `www/model/cnv-<kod>.glb` (Y, Ga, Gr, Gk, Ta, Tr, Tk, yumurta, yem) ChatGPT tasarımlarından kodla modellendi; yalnız gerekince iner.
+- CNV3B-2 (29 Aralık): oyuncunun canavarı oyunda canlı çizilir (`canliPet`): yönü ve adımı kendi yer değiştirmesinden çıkar; süre ölçülür, ağırsa 8 yönlü hazır kareye düşer. Öbür oyuncuların canavarı hep hazır kare.
 - Sınama `test/cnv3b.test.mjs`.

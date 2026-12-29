@@ -1,7 +1,8 @@
 // Hayalet Avcıları CNV3B: "Canavarım" ejderhasının gerçek 3B hali. Modeller www/model/cnv-<kod>.glb (Y, Ga, Gr, Gk, Ta, Tr, Tk), cnv-yumurta, cnv-yem.
 // İki kullanım, TEK WebGL bağlamı (ilk gerektiğinde kurulur):
 //   1) "Canavarım" ekranı: canlı sahne. Yalnız ekran açıkken kare çizer; kapanınca durur. Soluk alma, göz kırpma, bakış, esneme, yeme, sevinme, büyüme, çatlama.
-//   2) Oyundaki pet: kareler ÖNCEDEN pişer (yürüme, bekleme, saldırı) ve önbellekten basılır; oyun karesi başına WebGL çizimi yapılmaz (hayvan-3d.js yolu).
+//   2) Oyundaki pet (CNV3B-2): oyuncunun canavarı CANLI çizilir: gittiği yöne bedeniyle döner, adımı yoldan akar, saldırır, beklerken oynar (canliPet).
+//      Cihaz yavaşsa (çizim süresi ölçülür) ve öbür oyuncuların canavarlarında 8 yönlü hazır kareler: kareler ÖNCEDEN pişer (yürüme, bekleme, saldırı) ve önbellekten basılır; oyun karesi başına WebGL çizimi yapılmaz (hayvan-3d.js yolu).
 // Yüz: kapa (ağız kapalı), ac (ağız çok açık), yanak (şiş) şekilleri; göz kapakları, iris ve kaşlar ayrı düğüm. Math.random yok: kendi sayı üreteci.
 // WebGL ya da model yoksa çağrılar false döner, canavar.js bugünkü 2B resme düşer.
 import * as THREE from './lib/three.module.min.js';
@@ -27,7 +28,7 @@ const yeniYay = () => ({ x: 0, v: 0 });
 
 let renderer = null, sahne = null, kamP = null, kamO = null, tuval = null, isiklar = null, golge = null, yukleyici = null;
 const model = {}; // kod -> { hazir, hata, pivot, N, morf, onbellek }
-const sayac = { pisen: 0, basilan: 0, yedek: 0, kare: 0 };
+const sayac = { pisen: 0, canli: 0, basilan: 0, yedek: 0, kare: 0 };
 
 function kur() {
   if (renderer) return true;
@@ -63,6 +64,7 @@ function yukle(kod) {
   }).catch((e) => { M.hata = true; api.sonHata = String((e && e.message) || e); return null; });
   return M.soz;
 }
+let _bw = 0, _bh = 0; function boyutla(w, h) { if (w !== _bw || h !== _bh) { _bw = w; _bh = h; renderer.setSize(w, h, false); } } // tuval yalnız boyu değişince yeniden kurulur
 function parlat(M, g) { for (const m of M.mal) if (m.emissive) { if (!m.userData.e0) m.userData.e0 = m.emissive.clone(); m.emissive.copy(m.userData.e0).lerp(BEYAZ, g); } } // büyürken ışır
 const BEYAZ = new THREE.Color(1, 0.95, 0.8);
 
@@ -95,7 +97,7 @@ function yuru(d, M, f, g) { // f: evre (rad), g: genlik
 }
 
 // ---------- oyundaki pet: pişmiş kareler ----------
-const KENAR = 224, YARI = 0.74, BEKLE_N = 16, YURU_N = 10, SALDIRI_N = 4, UC_N = 12, BAKIS = 0.62, EL = 16 * DER, EN_COK = 260;
+const KENAR = 256, YARI = 0.92, BEKLE_N = 16, YURU_N = 10, SALDIRI_N = 4, UC_N = 12, EL = 20 * DER, EN_COK = 200;
 let _butce = 1, _bekliyor = false; const _sira = []; // kullanım sırası: [M, anahtar]
 function pisirPoz(M, tur, i) {
   const d = bos(), u = BICIM[M.kod].ucar; let z = i * 0.09;
@@ -105,34 +107,74 @@ function pisirPoz(M, tur, i) {
   if (u) { const f = (tur === 'u' ? i / UC_N : (i % UC_N) / UC_N) * TAU; d.kan = 0.15 + Math.sin(f) * 0.62; d.kanUc = Math.sin(f - 0.9) * 0.4; d.zip = -Math.sin(f) * 0.02; d.onX = [-0.7, -0.6]; d.arX = [0.85, 0.75]; d.kuyX = Math.sin(f - 0.6) * 0.09; d.kuyY = Math.sin(f) * 0.15; if (tur === 's') d.ac = 1; }
   return [d, z];
 }
-function pisir(M, tur, i) {
-  const [d, z] = pisirPoz(M, tur, i), K = KENAR, b = BICIM[M.kod]; uygula(M, d, z); parlat(M, 0);
+function pisir(M, tur, i, yon = 2) {
+  const [d, z] = pisirPoz(M, tur, i); return resimle(M, d, z, yon * Math.PI / 4, KENAR);
+}
+// Verilen duruşu ve yönü (0 bize, +90° sağa bakar) kare tuvale çizer; hedef verilirse ona, yoksa yeni tuvale
+function resimle(M, d, z, aci, K, hedef) {
+  const b = BICIM[M.kod]; uygula(M, d, z); parlat(M, 0);
   const gor = []; for (const o of sahne.children) if (o !== isiklar) { gor.push([o, o.visible]); o.visible = o === M.pivot; }
-  const y0 = M.pivot.rotation.y, p0 = M.pivot.position.clone(), s0 = M.pivot.scale.x; M.pivot.rotation.set(0, Math.PI / 2 - BAKIS, 0); M.pivot.position.set(-b.uz * Math.cos(BAKIS), 0, 0); M.pivot.scale.setScalar(1);
-  renderer.setSize(K, K, false); kamO.left = -YARI; kamO.right = YARI; kamO.top = YARI; kamO.bottom = -YARI; kamO.updateProjectionMatrix(); kamO.position.set(0, 0.5 + Math.sin(EL) * 6, Math.cos(EL) * 6); kamO.lookAt(0, 0.5, 0);
-  renderer.render(sahne, kamO); const cv = document.createElement('canvas'); cv.width = cv.height = K; cv.getContext('2d').drawImage(tuval, 0, 0);
-  M.pivot.rotation.y = y0; M.pivot.position.copy(p0); M.pivot.scale.setScalar(s0); for (const [o, v] of gor) o.visible = v; ekranBoyut(); sayac.pisen++; return cv;
+  const y0 = M.pivot.rotation.y, p0 = M.pivot.position.clone(), s0 = M.pivot.scale.x; M.pivot.rotation.set(0, aci, 0); M.pivot.position.set(-b.uz * Math.sin(aci), 0, -b.uz * Math.cos(aci)); M.pivot.scale.setScalar(1);
+  boyutla(K, K); kamO.left = -YARI; kamO.right = YARI; kamO.top = YARI; kamO.bottom = -YARI; kamO.updateProjectionMatrix(); kamO.position.set(0, 0.5 + Math.sin(EL) * 6, Math.cos(EL) * 6); kamO.lookAt(0, 0.5, 0);
+  renderer.render(sahne, kamO); const cv = hedef || document.createElement('canvas'); if (cv.width !== K) cv.width = cv.height = K; const c2 = cv.getContext('2d'); if (hedef) c2.clearRect(0, 0, K, K); c2.drawImage(tuval, 0, 0);
+  M.pivot.rotation.y = y0; M.pivot.position.copy(p0); M.pivot.scale.setScalar(s0); for (const [o, v] of gor) o.visible = v; if (hedef) sayac.canli++; else sayac.pisen++; return cv;
 }
-function kareAl(M, tur, i) {
-  const a = tur + i; let cv = M.onbellek.get(a); if (cv) return cv;
-  if (_butce <= 0 && M.onbellek.size) { sayac.yedek++; for (let j = 1; j < 16; j++) if ((cv = M.onbellek.get(tur + (i - j)) || M.onbellek.get(tur + (i + j)))) return cv; return M.onbellek.values().next().value; }
+function kareAl(M, tur, i, yon) {
+  const son = '_' + yon, a = tur + i + son; let cv = M.onbellek.get(a); if (cv) return cv;
+  if (_butce <= 0 && M.onbellek.size) { sayac.yedek++; for (let j = 1; j < 16; j++) if ((cv = M.onbellek.get(tur + (i - j) + son) || M.onbellek.get(tur + (i + j) + son))) return cv; return M.onbellek.values().next().value; }
   _butce--; if (!_bekliyor) { _bekliyor = true; requestAnimationFrame(() => { _butce = 1; _bekliyor = false; }); }
-  cv = pisir(M, tur, i); M.onbellek.set(a, cv); _sira.push([M, a]); if (_sira.length > EN_COK) { const [m, x] = _sira.shift(); m.onbellek.delete(x); } return cv;
+  cv = pisir(M, tur, i, yon); M.onbellek.set(a, cv); _sira.push([M, a]); if (_sira.length > EN_COK) { const [m, x] = _sira.shift(); m.onbellek.delete(x); } return cv;
 }
-function isit(M) { // boşta, karede en çok bir tane
-  if (M.isindi) return; M.isindi = true; const l = []; if (BICIM[M.kod].ucar) for (let i = 0; i < UC_N; i++) l.push(['u', i]); else { for (let i = 0; i < YURU_N; i++) l.push(['y', i]); for (let i = 0; i < BEKLE_N; i++) l.push(['b', i]); } for (let i = 0; i < SALDIRI_N; i++) l.push(['s', i]);
-  const adim = () => { while (l.length && M.onbellek.has(l[0].join(''))) l.shift(); if (!l.length || !api.hazir) return; const [t, i] = l.shift(); try { M.onbellek.set(t + i, pisir(M, t, i)); _sira.push([M, t + i]); } catch (_) { return; } setTimeout(adim, 45); }; setTimeout(adim, 60);
+// Her canavarın kendi hareket durumu: yer değiştirmesinden yön, hız ve adım evresi çıkar; ani değişim yok, hepsi yumuşar
+const _hal = new WeakMap(), OYUN_KENDI = ['bak', 'bas', 'hopla', 'kanat', 'esne', 'kovala', 'sevin'];
+const acFark = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+function halGuncelle(M, o, durum, px) {
+  const t = performance.now() / 1000; let h = _hal.get(o); const x = durum.x, y = durum.y, yon = durum.yon < 0 ? -1 : 1;
+  if (!h) { h = { x, y, t, aci: yon * 0.9, hiz: 0, donus: 0, fark: 0, evre: 0, g: 0, sal: 9, sonSal: 0, ey: null, bekle: 1.5 + zar() * 2, kirp: 2, zip: yeniYay(), basY: yeniYay(), zipO: 0, mx: 0, my: 0, dt: 0 }; _hal.set(o, h); }
+  const ham = t - h.t; if (ham < 0.001) { h.dt = 0; return h; } const dt = h.dt = Math.min(0.06, ham), dx = x - h.x, dy = y - h.y, L = Math.hypot(dx, dy), isin = L > 120 || ham > 0.6; h.t = t; h.x = x; h.y = y;
+  const v = isin ? 0 : L / ham, kv = 1 - Math.exp(-dt * 9); h.hiz += (v - h.hiz) * kv; if (!isin && L > 0.01) { h.mx += (dx / L - h.mx) * kv; h.my += (dy / L - h.my) * kv; }
+  const yurur = h.hiz > 14, sal = durum.saldiri || 0; if (sal > h.sonSal + 0.3) { h.sal = 0; h.ey = null; } h.sonSal = sal; h.sal += dt;
+  let hedef = yurur ? Math.atan2(h.mx, h.my) : yon * 0.75; if (h.sal < 0.6) hedef = yurur ? Math.atan2(yon * 1.6, h.my * 0.6) : yon * 1.25; // saldırırken hedefe, dururken bize doğru yan döner
+  const f = acFark(h.aci, hedef), w = Math.max(-11, Math.min(11, f * 9)); h.donus += (w - h.donus) * (1 - Math.exp(-dt * 14)); h.aci += h.donus * dt; h.fark = f;
+  h.g += ((yurur ? Math.min(1, 0.45 + h.hiz / 220) : 0) - h.g) * (1 - Math.exp(-dt * 10)); h.evre += (isin ? 0 : L) / (px * 0.78) * TAU; if (h.evre > 1e4) h.evre -= 1000 * TAU; // bir döngüde gövde ~0,78 boy yol alır: ayak kaymaz
+  if (yurur || h.sal < 0.7) { h.ey = null; h.bekle = 1 + zar() * 2; } else if (h.ey) h.ey.t += dt; else if ((h.bekle -= dt) < 0) { let a = OYUN_KENDI[Math.floor(zar() * OYUN_KENDI.length)]; if (a === h.son) a = OYUN_KENDI[(OYUN_KENDI.indexOf(a) + 1) % OYUN_KENDI.length]; h.son = a; h.ey = { ad: a, t: 0, a: 1, b: 1, c: 1 }; }
+  return h;
 }
-// ctx (0,0): petin merkezi, ayak hizası +10; başı sağa (sola bakış ctx aynasıyla gelir). Çizilirse true.
+function oyunPoz(M, h) {
+  const b = BICIM[M.kod], d = bos(), t = h.t, dt = h.dt || 0.016, q = 1 - h.g; d.iki = b.tip === IKI; d.titre = 0; d.yuru = 0;
+  d.ez = Math.sin(t * 3) * 0.018 * (0.4 + q); d.gogX = Math.sin(t * 3) * 0.03 * q; d.basX = Math.sin(t * 3 - 0.6) * 0.035 * q; d.basZ = Math.sin(t * 1.1) * 0.06 * q; d.kan = Math.sin(t * 3 - 0.3) * 0.12; d.kuyY = Math.sin(t * 3.1) * 0.4 * (0.35 + q * 0.65); d.kuyX = Math.sin(t * 1.7) * 0.06; if (d.iki) d.kol[2] = Math.sin(t * 3 - 0.4) * 0.1 * q;
+  h.kirp -= dt; if (h.kirp < 0) { d.goz = Math.sin(sik(-h.kirp / 0.17) * Math.PI); if (h.kirp < -0.17) h.kirp = 1.8 + zar() * 2.8; }
+  if (b.ucar) { const f = t * (8 + h.g * 4); d.kan += 0.12 + Math.sin(f) * 0.58; d.kanUc += Math.sin(f - 0.9) * 0.4; d.zip -= Math.sin(f) * 0.025; d.onX = [-0.6 + Math.sin(t * 2.2) * 0.12, -0.5 - Math.sin(t * 2.2) * 0.12]; d.arX = [0.6 + h.g * 0.25, 0.5 + h.g * 0.25]; d.govX = 0.12 * h.g; d.kuyX += Math.sin(f - 0.6) * 0.07; }
+  else if (h.g > 0.01) { yuru(d, M, h.evre, h.g * 1.35); d.zip += Math.abs(Math.sin(h.evre)) * 0.075 * h.g; d.ez += Math.cos(h.evre * 2) * 0.03 * h.g; d.govX += 0.07 * h.g; d.gogX -= Math.sin(h.evre * 2) * 0.05 * h.g; }
+  if (h.ey && EYLEM[h.ey.ad](d, h.ey.t, h.ey)) { h.ey = null; h.bekle = 2 + zar() * 3; }
+  if (d.yuru) yuru(d, M, t * 17, d.yuru);
+  const s = h.sal; if (s < 0.6) { const ger = tepe(0, 0.05, 0.06, 0.14, s), at = tepe(0.05, 0.15, 0.26, 0.55, s); d.govX += -0.24 * ger + (d.iki ? 0.26 : 0.1) * at; d.basX += -0.3 * ger - 0.05 * at; d.ac = Math.max(d.ac, at); d.kapa = 0; d.on += -0.05 * ger + 0.16 * at; d.zip += 0.1 * Math.sin(sik((s - 0.04) / 0.32) * Math.PI); d.kan += 0.75 * at; d.kasEgri = at; d.kol[1] += at; d.kol[0] -= 0.4 * at; d.alev = 1 + 0.45 * at; d.ez += 0.1 * ger - 0.05 * at; d.goz *= 1 - at; }
+  // dönüşe baş önden girer, gövde yatar, kuyruk geriden savrulur; zıplamayı kuyruk ve kanat yaylanarak izler
+  d.basY = yay(h.basY, d.basY + Math.max(-0.7, Math.min(0.7, h.fark * 0.55)), 190, 20, dt); d.govZ -= h.donus * 0.022; d.kuyY -= h.donus * 0.09; const vz = Math.max(-3, Math.min(3, (d.zip - h.zipO) / dt)); h.zipO = d.zip; d.kuyX -= yay(h.zip, vz * 0.13, 120, 14, dt); d.kan -= h.zip.x * 0.5; d.basX += h.zip.x * 0.3; d.kabuk += h.zip.x * 0.12;
+  return d;
+}
+// Canlı çizim: tek tuval yeniden kullanılır. Süre ölçülür: iki karede bir çizer, cihaz hızlıysa her karede; ağırsa hazır karelere geçer
+const canliT = { cv: null, sure: 0, n: 0, her: 2, say: 0, kapali: false };
+function canliPet(M, h, K) {
+  const C = canliT; if (!C.cv) C.cv = document.createElement('canvas'); if (C.M === M && ++C.say % C.her && C.cv.width === K) return C.cv; C.M = M;
+  const a = performance.now(), d = oyunPoz(M, h); resimle(M, d, h.t, h.aci + d.don, K, C.cv); const ms = performance.now() - a;
+  if (++C.n > 12) C.sure += (Math.min(ms, 30) - C.sure) * 0.04; if (C.n > 60) { if (C.sure > 9) { C.kapali = true; api.yavas = true; } else if (C.sure > 2.5) C.her = 2; else if (C.sure < 1.5) C.her = 1; } return C.cv;
+}
+// ctx (0,0): petin merkezi, ayak hizası +10. durum.o (petin kendisi) ile x, y, yon gelirse canlı 3B; yoksa hazır yan kare. Çizilirse true.
 function pet(ctx, tur, s, durum, boy) {
   const kod = String(tur).slice(3), b = BICIM[kod]; if (!b || api.hata) return false;
   const M = model[kod]; if (!M) { yukle(kod); return false; } if (!M.hazir || M.hata || !api.hazir) return false;
   try {
-    isit(M); const z = performance.now() / 1000, sal = durum.saldiri || 0, yr = durum.yurume || 0; let cv;
-    if (sal > 0.08) cv = kareAl(M, 's', Math.min(SALDIRI_N - 1, Math.floor(Math.sin(Math.min(1, sal) * Math.PI) * SALDIRI_N * 0.999)));
-    else if (b.ucar) cv = kareAl(M, 'u', Math.floor((z * 1.7 % 1) * UC_N)); else if (yr > 0) cv = kareAl(M, 'y', ((Math.floor(yr * 16 / TAU * YURU_N) % YURU_N) + YURU_N) % YURU_N); else cv = kareAl(M, 'b', Math.floor((z / 2.4 % 1) * BEKLE_N));
-    if (!cv) return false; const px = boy * s * b.k, D = 2 * YARI * px, dy = 0.5 * Math.cos(EL) * px;
-    ctx.save(); ctx.translate(sal * 9 * s, 10 * s - (b.ucar ? Math.sin(z * 2.4) * 5 * s : 0)); if (b.ucar) ctx.rotate(Math.sin(z * 2.4 + 1) * 0.05); ctx.drawImage(cv, -D / 2, -D / 2 - dy, D, D); ctx.restore(); sayac.basilan++; return true;
+    const px = boy * s * b.k, D = 2 * YARI * px, dy = 0.5 * Math.cos(EL) * px, m = ctx.getTransform(), olc = Math.hypot(m.a, m.b), z = performance.now() / 1000, sal = durum.saldiri || 0; let cv, sag = 1;
+    const h = durum.o ? halGuncelle(M, durum.o, durum, px) : null;
+    if (h && durum.kendi && !canliT.kapali) cv = canliPet(M, h, Math.max(96, Math.min(320, Math.ceil(D * olc / 32) * 32)));
+    else {
+      const yr = h ? h.g > 0.15 : (durum.yurume || 0) > 0, yon = h ? ((Math.round(h.aci / (Math.PI / 4)) % 8) + 8) % 8 : 1, ev = h ? h.evre : (durum.yurume || 0) * 16;
+      if (sal > 0.08) cv = kareAl(M, 's', Math.min(SALDIRI_N - 1, Math.floor(Math.sin(Math.min(1, sal) * Math.PI) * SALDIRI_N * 0.999)), yon);
+      else if (b.ucar) cv = kareAl(M, 'u', Math.floor((z * 1.7 % 1) * UC_N), yon); else if (yr) cv = kareAl(M, 'y', ((Math.floor(ev / TAU * YURU_N) % YURU_N) + YURU_N) % YURU_N, yon); else cv = kareAl(M, 'b', Math.floor((z / 2.4 % 1) * BEKLE_N), yon);
+    }
+    if (!cv) return false; ctx.save(); if (h) { ctx.setTransform(olc, 0, 0, olc, m.e, m.f); } // yön modelden gelir: resim aynalanmaz, eğilmez
+    ctx.translate(0, 10 * s - (b.ucar ? Math.sin(z * 2.4) * 5 * s : 0)); ctx.drawImage(cv, -D / 2, -D / 2 - dy, D, D); ctx.restore(); sayac.basilan++; return true;
   } catch (e) { M.hata = true; api.sonHata = String((e && e.message) || e); return false; }
 }
 
@@ -145,8 +187,8 @@ function nesne(ctx, ad, x, y, boy, evre) {
       _butce--; if (!_bekliyor) { _bekliyor = true; requestAnimationFrame(() => { _butce = 1; _bekliyor = false; }); }
       const K = 112, gor = [], N = M.N, f = i / n * TAU; for (const o of sahne.children) if (o !== isiklar) { gor.push([o, o.visible]); o.visible = o === M.pivot; } const p = M.pivot, p0 = p.position.clone(), r0 = p.rotation.clone(), s0 = p.scale.x, ag = [];
       p.scale.setScalar(1); p.rotation.set(0, 0, 0); if (ad === 'ates') { for (const k of N.kok.children) { ag.push([k, k.visible]); k.visible = k.name === 'ates'; } N.ates.scale.set(1 + Math.sin(f) * 0.1, 1 + Math.sin(f + 2) * 0.12, 1); N.ates.rotation.x = f; p.position.set(0, 0, 0); } else { p.position.set(0, -0.5, 0); p.rotation.y = f; N.ust.position.set(0, 0.512, 0); N.ust.rotation.set(0, 0, 0); N.ust.visible = N.ic.visible = true; N.ic.scale.setScalar(1); for (const m of M.mal) if (m.userData.r) m.color.copy(m.userData.r); }
-      renderer.setSize(K, K, false); kamO.left = -0.62; kamO.right = 0.62; kamO.top = 0.62; kamO.bottom = -0.62; kamO.updateProjectionMatrix(); kamO.position.set(0, ad === 'ates' ? 0 : 1.2, 6); kamO.lookAt(0, 0, 0); renderer.render(sahne, kamO);
-      cv = document.createElement('canvas'); cv.width = cv.height = K; cv.getContext('2d').drawImage(tuval, 0, 0); M.onbellek.set(a, cv); sayac.pisen++; for (const [k, v] of ag) k.visible = v; p.position.copy(p0); p.rotation.copy(r0); p.scale.setScalar(s0); for (const [o, v] of gor) o.visible = v; ekranBoyut();
+      boyutla(K, K); kamO.left = -0.62; kamO.right = 0.62; kamO.top = 0.62; kamO.bottom = -0.62; kamO.updateProjectionMatrix(); kamO.position.set(0, ad === 'ates' ? 0 : 1.2, 6); kamO.lookAt(0, 0, 0); renderer.render(sahne, kamO);
+      cv = document.createElement('canvas'); cv.width = cv.height = K; cv.getContext('2d').drawImage(tuval, 0, 0); M.onbellek.set(a, cv); sayac.pisen++; for (const [k, v] of ag) k.visible = v; p.position.copy(p0); p.rotation.copy(r0); p.scale.setScalar(s0); for (const [o, v] of gor) o.visible = v;
     }
   }
   const D = boy * 1.24; ctx.drawImage(cv, x - D / 2, y - D / 2, D, D); return true;
@@ -157,8 +199,8 @@ const yemUrl = {};
 function yemResmi(yk) {
   if (yemUrl[yk]) return yemUrl[yk]; const M = model.yem; if (!M || !M.hazir || !api.hazir || !YEM[yk]) return '';
   const K = 160, p = M.pivot, gor = [], ag = []; for (const o of sahne.children) if (o !== isiklar) { gor.push([o, o.visible]); o.visible = o === p; } for (const k of M.N.kok.children) { ag.push([k, k.visible]); k.visible = k.name === YEM[yk].ad + '0'; }
-  const p0 = p.position.clone(), r0 = p.rotation.clone(), s0 = p.scale.x; p.position.set(0, 0, 0); p.rotation.set(0.15, 0.35, 0); p.scale.setScalar(1); renderer.setSize(K, K, false); kamO.left = -0.58; kamO.right = 0.58; kamO.top = 0.58; kamO.bottom = -0.58; kamO.updateProjectionMatrix(); kamO.position.set(0, 1.2, 6); kamO.lookAt(0, 0, 0); renderer.render(sahne, kamO);
-  yemUrl[yk] = tuval.toDataURL('image/png'); for (const [k, v] of ag) k.visible = v; for (const [o, v] of gor) o.visible = v; p.position.copy(p0); p.rotation.copy(r0); p.scale.setScalar(s0); ekranBoyut(); return yemUrl[yk];
+  const p0 = p.position.clone(), r0 = p.rotation.clone(), s0 = p.scale.x; p.position.set(0, 0, 0); p.rotation.set(0.15, 0.35, 0); p.scale.setScalar(1); boyutla(K, K); kamO.left = -0.58; kamO.right = 0.58; kamO.top = 0.58; kamO.bottom = -0.58; kamO.updateProjectionMatrix(); kamO.position.set(0, 1.2, 6); kamO.lookAt(0, 0, 0); renderer.render(sahne, kamO);
+  yemUrl[yk] = tuval.toDataURL('image/png'); for (const [k, v] of ag) k.visible = v; for (const [o, v] of gor) o.visible = v; p.position.copy(p0); p.rotation.copy(r0); p.scale.setScalar(s0); return yemUrl[yk];
 }
 
 // ---------- Canavarım ekranı ----------
@@ -186,7 +228,6 @@ const kalpler = (n) => { for (let i = 0; i < n; i++) parcaAt('kalp', [0xff4d7a, 
 const yildizlar = (n, h = 0.45) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + zar(); parcaAt('yildiz', [0xffd23c, 0xfff08a, 0xffb347][i % 3], _v.set(Math.cos(a) * 0.15, h, Math.sin(a) * 0.15), new THREE.Vector3(Math.cos(a) * (0.7 + zar() * 0.5), 0.9 + zar() * 0.8, Math.sin(a) * 0.7), 1.1 + zar() * 0.4, 0.034 + zar() * 0.018, 2.2); } };
 const kirintilar = (y, p, n) => { for (let i = 0; i < n; i++) parcaAt('kirinti', YEM[y].renk[i % 3], p, new THREE.Vector3((zar() - 0.5) * 0.9, 0.3 + zar() * 0.7, 0.15 + zar() * 0.45), 0.9 + zar() * 0.4, 0.009 + zar() * 0.011, 3.6); };
 
-function ekranBoyut() { if (ek.cv && ek.W) renderer.setSize(ek.W, ek.H, false); }
 function yerlestir(kutu, durum) { // durum: { mod: 'yok' | 'yumurta' | 'canavar', tur, bolum, bolumEn }
   if (!kutu || !kur()) return false;
   if (!ek.cv) { ek.cv = document.createElement('canvas'); ek.cv.className = 'cnv-3b'; ek.cv.setAttribute('aria-hidden', 'true'); ek.ctx = ek.cv.getContext('2d'); dokunKur(ek.cv); }
@@ -273,11 +314,11 @@ function kare(simdi) {
   ek.raf = 0; if (!acikMi() || !api.hazir) return; const ham = (simdi - ek.son) / 1000, dt = Math.min(0.05, Math.max(0.001, ham)); ek.son = simdi; adim(dt); if (ham > 0.026 && ham < 0.2) ek.agir++; else ek.agir = Math.max(0, ek.agir - 0.5); if (ek.agir > 30 && ek.dpr > 1) { ek.dpr = 1; ek.agir = 0; } ek.raf = requestAnimationFrame(kare);
 }
 function adim(dt) {
-  const w = ek.cv.clientWidth || 300, h = ek.cv.clientHeight || 220, D = Math.min(ek.dpr0 || (ek.dpr0 = ek.dpr = Math.min(2, window.devicePixelRatio || 1)), ek.dpr), W = Math.round(w * D), H = Math.round(h * D); if (W !== ek.W || H !== ek.H) { ek.W = W; ek.H = H; ek.cv.width = W; ek.cv.height = H; ekranBoyut(); }
+  const w = ek.cv.clientWidth || 300, h = ek.cv.clientHeight || 220, D = Math.min(ek.dpr0 || (ek.dpr0 = ek.dpr = Math.min(2, window.devicePixelRatio || 1)), ek.dpr), W = Math.round(w * D), H = Math.round(h * D); if (W !== ek.W || H !== ek.H) { ek.W = W; ek.H = H; ek.cv.width = W; ek.cv.height = H; }
   ek.t += dt; const t = ek.t; for (const k in model) if (model[k].pivot && k !== 'yem') model[k].pivot.visible = false;
   if (ek.mod !== 'canavar') yumurtaKare(t); else if (ek.M && BICIM[ek.kod]) canavarKare(t, dt);
   parcaKare(dt); kamP.aspect = W / H; const uz = 3.5 * Math.max(1, 1.02 / kamP.aspect); kamP.position.set(0, 0.62 + 0.5, uz); kamP.lookAt(0, 0.63, 0); kamP.updateProjectionMatrix();
-  renderer.render(sahne, kamP); ek.ctx.clearRect(0, 0, W, H); ek.ctx.drawImage(tuval, 0, 0); sayac.kare++;
+  boyutla(W, H); renderer.render(sahne, kamP); ek.ctx.clearRect(0, 0, W, H); ek.ctx.drawImage(tuval, 0, 0); sayac.kare++;
 }
 function yumurtaKare(t) {
   const M = model.yumurta; if (!M || !M.hazir) return; const N = M.N, yok = ek.mod === 'yok', q = (t % 3.2) / 3.2, du = t - (ek.durt === undefined ? -9 : ek.durt), s = tepe(0.55, 0.62, 0.8, 0.92, q) * Math.sin(t * 24) * (0.05 + ek.bolum * 0.08) + (du < 0.9 ? Math.sin(du * 30) * 0.16 * (1 - du / 0.9) : 0);
@@ -302,7 +343,7 @@ function canavarKare(t, dt) {
 }
 
 const api = {
-  hazir: false, hata: '', sonHata: '', sayac, model, ek, yukle, pet, nesne, yemResmi, yerlestir, dongu,
+  hazir: false, hata: '', sonHata: '', sayac, model, ek, yukle, pet, uc3: (tur) => { const M = model[String(tur).slice(3)]; return !!(M && M.hazir && !M.hata && api.hazir && BICIM[M.kod]); }, canliT, hal: (o) => _hal.get(o), oynat(o, ad) { const h = _hal.get(o); if (h) h.ey = { ad, t: 0, a: 1, b: 1, c: 1 }; }, nesne, yemResmi, yerlestir, dongu,
   // yem: 'a' | 'r' | 'k'; yeniTur verilirse yedikten sonra büyür. Ses ve yazı çağıranın verdiği işlevlerle, tam anında gelir.
   ye(yem, yeniTur, { ses, buyudu } = {}) { if (!api.aktif()) return false; const y = yeniTur ? String(yeniTur).slice(3) : ''; if (y) yukle(y); if (ek.ey && ek.ey.ad === 'buyu') return false; const o = ek.ey && ek.ey.ad === 'ye' ? ek.ey : null; eylem('ye', { yem, ses, yeni: y || (o && o.yeni) || '', buyudu: buyudu || (o && o.buyudu) }); return true; },
   catla() { if (ek.mod !== 'canavar') return false; eylem('catla'); return true; }, sevin() { if (api.aktif()) eylem('sevin'); },

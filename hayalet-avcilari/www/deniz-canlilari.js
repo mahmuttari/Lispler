@@ -4,6 +4,8 @@
    gölgelendiricisinde bükülür; her canlı ekrandaki gerçek boyunda ayrı WebGL2 tuvaline çizilip oyuna basılır (kare tablosu yok, bulanıklaşmaz).
    Köpük, dalga ve ses (28 Aralık 2026; Mahmut: "yüzen atlayıp dalan canlılara köpük dalga efekti uygula ayrıca ses efekti de"): görseller
    ChatGPT, hareket kod; sesler ElevenLabs (ses_uret_dnz.py), oyunun ses ayarına, kameraya uzaklığa ve en az araya uyar.
+   Oyun (29 Aralık 2026; Mahmut: "daha hareketli olsunlar oynaşsınlar"): sürüler kovalaşır, yan yana atlar, çember çizer, kuyruk üstünde dikilir;
+   foklar sırtüstü döner ve bakışır; köpek balığı atağa kalkar; balina fırlar ve kuyruğunu suya vurur. Gemilerin ardında dalga izi (gemiIzi).
    Yalnız görüntü ve ses: çarpışma, ağ ve kayıt alanı yok. Su efektleri gorsel/dc-*.webp (ChatGPT). ?denizcanli=0 kapatır. */
 (function () {
   "use strict";
@@ -12,10 +14,10 @@
 
   // boy: ekranda oyun pikseli; hiz: px/sn; yan: kuyruk yana (balık) mı aşağı yukarı (memeli) mı; gen: kuyruk genliği; tempo: kuyruk vuruşu; acik: karadan en az uzaklık
   const TUR = {
-    yunus: { boy: 145, hiz: 62, yan: 0, gen: 0.075, tempo: 7.5, kanat: 0.10, acik: 85 },
-    kopekbaligi: { boy: 172, hiz: 46, yan: 1, gen: 0.085, tempo: 4.6, kanat: 0.03, acik: 95 },
-    balina: { boy: 330, hiz: 26, yan: 0, gen: 0.06, tempo: 1.9, kanat: 0.16, acik: 190 },
-    fok: { boy: 108, hiz: 40, yan: 1, gen: 0.07, tempo: 6, kanat: 0.20, acik: 62 },
+    yunus: { boy: 145, hiz: 62, yan: 0, gen: 0.075, tempo: 7.5, kanat: 0.10, acik: 125 },
+    kopekbaligi: { boy: 172, hiz: 46, yan: 1, gen: 0.085, tempo: 4.6, kanat: 0.03, acik: 145 },
+    balina: { boy: 330, hiz: 26, yan: 0, gen: 0.06, tempo: 1.9, kanat: 0.16, acik: 255 },
+    fok: { boy: 108, hiz: 40, yan: 1, gen: 0.07, tempo: 6, kanat: 0.20, acik: 100 },
   };
   const EN_COK = 26, ARA = 400, HUCRE = 24, TAU = Math.PI * 2, SIN = Math.sin(50 * Math.PI / 180), COS = Math.cos(50 * Math.PI / 180);
   const kar = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -108,8 +110,8 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
     return u;
   }
   const acik = (x, y) => { // karaya ve harita kenarına uzaklık
-    const i = Math.floor(x / HUCRE), j = Math.floor(y / HUCRE); if (i < 0 || j < 0 || i >= alan.gw || j >= alan.gh) return -1;
-    return Math.min(alan.hepsi[j * alan.gw + i], x + 40, y + 40, U.W - x + 40, U.H - y + 40);
+    const i = sikis(Math.floor(x / HUCRE), 0, alan.gw - 1), j = sikis(Math.floor(y / HUCRE), 0, alan.gh - 1); // harita kenarı kara değil: gövde biraz dışarı taşabilir
+    return Math.min(alan.hepsi[j * alan.gw + i], x + 150, y + 150, U.W - x + 150, U.H - y + 150);
   };
 
   // ---------- yerleşim ----------
@@ -122,6 +124,9 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
     if (Math.abs(lat) > 30 && r > 0.72) return "fok"; // foklar ılıman ve soğuk denizlerde
     return r < 0.62 ? "yunus" : "kopekbaligi";
   }
+  // Dolaşacak yeri var mı: kendi çevresinde dönebilir ve bir boy ötede en az üç yönde de dönebilir (dar koya, boğaza hayvan konmaz)
+  const donus = (k, o) => KIYI + TUR[k].boy * o * 1.1 * 0.61, ferah = (k, x, y, o = 1) => { if (acik(x, y) < donus(k, o)) return false; let n = 0; for (let i = 0; i < 8; i++) { const a = i * TAU / 8, u = TUR[k].boy * o; if (acik(x + Math.cos(a) * u, y + Math.sin(a) * u) >= donus(k, o) && x + Math.cos(a) * u > 0 && y + Math.sin(a) * u > 0 && x + Math.cos(a) * u < U.W && y + Math.sin(a) * u < U.H) n++; } return n >= 3; };
+  const KUCUK = 0.62; // dar denizde balina yavru boyunda (yine en büyüğü)
   function yerlestir() {
     D.liste = []; damlalar = []; D.say = {}; alanKod = U.V.kod;
     if (!(U.V.yunus || []).length) return; // yalnız göl kıyısı olan ya da denizsiz ülke
@@ -132,17 +137,18 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
     const secilen = [], say = {};
     const V_ = (x, y) => [V.LON0 + x / V.KX, V.LAT0 - y / V.KY];
     const zor = []; // her denizde sığan türlerden en az birkaçı bulunsun
-    for (const [k, n] of [["balina", 3], ["kopekbaligi", 3]]) { let m = 0; for (const q of ada) { if (m >= n) break; if (q[2] < TUR[k].acik || zor.some((z) => Math.hypot(z[0] - q[0], z[1] - q[1]) < 900)) continue; const o = turUygun(k, ...V_(q[0], q[1])); if (o) { zor.push([...q, k]); m++; } } }
+    for (const [k, n] of [["balina", 3], ["kopekbaligi", 3]]) { let m = 0; for (const q of ada) { if (m >= n) break; const o_ = k === "balina" ? KUCUK : 1; if (q[2] < TUR[k].acik * o_ || !ferah(k, q[0], q[1], o_) || zor.some((z) => Math.hypot(z[0] - q[0], z[1] - q[1]) < 900)) continue; const o = turUygun(k, ...V_(q[0], q[1])); if (o) { zor.push([...q, k]); m++; } } }
     for (const [x, y, a, r, z_] of [...zor, ...ada]) {
       if (secilen.length >= EN_COK) break;
       if (secilen.some((s) => Math.hypot(s.x - x, s.y - y) < ARA)) continue;
-      let k = z_ || turSec(...V_(x, y), a, kar(r * 991, 3)); if (a < TUR[k].acik && !hazar(...V_(x, y))) k = a > TUR.yunus.acik ? "yunus" : Math.abs(V.LAT0 - y / V.KY) > 30 ? "fok" : ""; if (!k || (a < TUR[k].acik)) continue;
+      let k = z_ || turSec(...V_(x, y), a, kar(r * 991, 3)); const kb = k === "balina" && !ferah(k, x, y) ? KUCUK : 1; if ((a < TUR[k].acik * kb || !ferah(k, x, y, kb)) && !hazar(...V_(x, y))) k = a > TUR.yunus.acik ? "yunus" : Math.abs(V.LAT0 - y / V.KY) > 30 ? "fok" : ""; const o = k === "balina" ? kb : 1; if (!k || a < TUR[k].acik * o || !ferah(k, x, y, o)) continue;
       secilen.push({ x, y }); say[k] = (say[k] || 0) + 1;
-      const n = k === "yunus" ? 2 + (kar(r, 5) > 0.55 ? 1 : 0) : 1; let bas = null;
+      const n = k === "yunus" ? 2 + (kar(r, 5) > 0.55 ? 1 : 0) : k === "fok" ? 2 : 1, G = { u: [], mod: "gez", t: 0, sure: 1.2 + 3 * kar(r, 11), toh: r * 977, no: 0, son: "", kare: 0 }; let bas = null;
       for (let q = 0; q < n; q++) {
-        const f = kar(x + q * 13, y), c = { k, T: TUR[k], x: x - q * 34, y: y + (q % 2 ? 46 : -40) * (q ? 1 : 0), evx: x, evy: y, yon: f * TAU, don: 0, faz: f * 20, h: -0.12, bas: 0, yat: 0, hiz: TUR[k].hiz, boy: TUR[k].boy * (0.9 + 0.2 * f) * (q ? 0.92 : 1), f, saat: f * 9, evre: 0, lider: bas, sira: q, ef: [] };
-        if (q && acik(c.x, c.y) < c.boy * 0.55) continue; // sürü arkadaşı karaya konmasın
-        if (!q) bas = c; D.liste.push(c);
+        const f = kar(x + q * 13, y), c = { k, T: TUR[k], x: x - q * 34, y: y + (q % 2 ? 46 : -40) * (q ? 1 : 0), evx: x, evy: y, yon: f * TAU, don: 0, faz: f * 20, h: -0.12, bas: 0, yat: 0, hiz: TUR[k].hiz, boy: TUR[k].boy * (0.9 + 0.2 * f) * (q ? 0.92 : 1) * o, f, saat: f * 9, evre: 0, lider: bas, sira: q, no: 0, G, kan: TUR[k].kanat, gen: TUR[k].gen, ef: [] };
+        let en = -1e9; for (let i = 0; i < 12; i++) { const a = c.yon + i * TAU / 12, p = acikBoy(c, c.x, c.y, a) - i * 0.5; if (p > en) { en = p; c.yonEn = a; } } c.yon = c.yonEn;
+        if (q && acikBoy(c, c.x, c.y, c.yon) < 0) continue; // sürü arkadaşı kıyıya konmasın
+        if (!q) bas = c; c.no = G.u.length; G.u.push(c); D.liste.push(c);
       }
     }
     D.say = say;
@@ -185,62 +191,140 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
       .then((buf) => { sesler[ad] = buf; if (performance.now() - an < 500) cal(buf); }).catch(() => { sesler[ad] = "yok"; });
   }
   const ses2 = (c, ad, duzey, ara, gec) => setTimeout(() => ses(c, ad, duzey, ara), gec);
+  // Kıyı payı: gövdenin burnu, ortası ve kuyruğu kıyı köpüğünün (~45 px) dışında kalır; sonuç eksiyse gövde kıyıya taşıyor demektir
+  const KIYI = 50, ihtiyac = (c) => KIYI + c.boy * 0.15;
+  const acikBoy = (c, x, y, a) => { const ux = Math.cos(a) * c.boy * 0.46, uy = Math.sin(a) * c.boy * 0.46 * SIN; return Math.min(acik(x, y), acik(x + ux, y + uy), acik(x - ux, y - uy)) - ihtiyac(c); };
+  const yonu = (dx, dy) => Math.atan2(dy / SIN, dx), yumus = (v) => { v = sikis(v, 0, 1); return v * v * (3 - 2 * v); };
+
+  // Sudan sıçrama: gerçek atış eğrisi (tepe: boy oranı); burnu yörüngeyi izler. Yolu ve ineceği yer açık değilse olmaz.
+  const zipHiz = (c) => c.T.hiz * (c.k === "balina" ? 2.5 : 1.95);
+  function atla(c, burgu, tepe, sure, gec) {
+    if (c.zip) return false; tepe = tepe || 0.6; sure = sure || 1.45; const yol = zipHiz(c) * sure;
+    for (const o of [0.4, 0.75, 1.05]) { const x = c.x + Math.cos(c.yon) * yol * o, y = c.y + Math.sin(c.yon) * yol * o * SIN; if (gemiYerleri.some((g) => Math.hypot(g.x - x, g.y - y) < g.w * 0.55 + c.boy * 0.5) || acikBoy(c, x, y, c.yon) < 0 || (o > 1 && acik(x, y) < c.boy * 0.62)) return false; }
+    c.zip = { t: -(gec || 0), sure, tepe, burgu: burgu || 0, e: 0 }; return true;
+  }
+  // Grup oyunları: gezinti araya girer, art arda aynı oyun gelmez
+  const OYUN = { yunus: [["kovala", 6.5], ["birlikte", 5.2], ["halka", 6], ["kuyruk", 3.4]], fok: [["kovala", 6], ["halka", 5], ["sirtustu", 5], ["bak", 4.8]], kopekbaligi: [["atak", 1.9], ["donus", 5]], balina: [] };
+  const zar = (G) => kar(G.toh + ++G.no * 1.7, G.no * 0.37);
+  function mod(G, ad, sure) { G.mod = ad; G.t = 0; G.sure = sure; G.adim = 0; G.sobe = 0; G.fi = 0; G.kacan = Math.floor(zar(G) * G.u.length); const L = G.u[0]; G.yn = zar(G) > 0.5 ? 1 : -1;
+    let x = 0, y = 0; for (const c of G.u) { x += c.x; y += c.y; } G.cx = x / G.u.length; G.cy = y / G.u.length;
+    if (ad === "halka") { const a = G.u.length > 1 ? 0 : L.yon + G.yn * Math.PI / 2, r = G.u.length > 1 ? 0 : L.boy * 0.72; G.cx += Math.cos(a) * r; G.cy += Math.sin(a) * r * SIN; const c = G.u[0]; G.fi = yonu(c.x - G.cx, c.y - G.cy); } }
+  function grupYurut(G, dt, az) {
+    G.t += dt; if (az) { G.mod = "gez"; return; }
+    if (G.t < G.sure) return; const L = G.u[0];
+    if (G.mod !== "gez" || !OYUN[L.k].length) { if (G.mod === "halka") for (const c of G.u) if (c.k === "yunus") atla(c, 0, 0.6, 1.45, c.sira * 0.12); mod(G, "gez", 2.2 + zar(G) * 2.6); return; }
+    const uz = Math.max(...G.u.map((c) => Math.hypot(c.x - L.x, c.y - L.y))), l = OYUN[L.k].filter(([ad]) => ad !== G.son && (G.u.length > 1 || (ad !== "kovala" && ad !== "halka")) && uz < 330 && (ad !== "halka" && ad !== "kuyruk" || acik(L.x, L.y) > L.boy * 1.25 + KIYI));
+    if (!l.length) { G.son = ""; return mod(G, "gez", 2); }
+    const [ad, sure] = l[Math.floor(zar(G) * l.length)]; G.son = ad; mod(G, ad, sure); if (ad !== "atak" && ad !== "donus") ses(L, L.k === "fok" ? "dnzFok" : "dnzYunus", 0.24, 3500);
+  }
+  // Çemberde yüzme: (cx,cy) çevresinde, sıradaki yerine doğru hızlanıp yavaşlayarak
+  function cember(c, G, cx, cy, R, no, n) {
+    const a = yonu(c.x - cx, c.y - cy), q = Math.hypot(c.x - cx, (c.y - cy) / SIN), yn = G.yn;
+    return [a + yn * (Math.PI / 2 + sikis((q - R) / R * 1.6, -1.1, 1.3)), c.T.hiz * (1.65 + sikis(fark(G.fi + no * TAU / n - a) * yn, -0.7, 0.9) * 0.5)];
+  }
+  let gemiYerleri = []; const gemileriBul = () => { const t = U.gemiAn ? U.gemiAn() : 0; gemiYerleri = (U.gemiler || []).map((_, i) => U.gemiYer(i, t)); };
   function yuzdur(c, dt, az) {
-    const T = c.T, v = c.hiz * (az ? 0.4 : 1); c.saat += dt;
-    // Yön: önündeki açıklık azalınca daha açık yana, evinden uzaklaşınca eve, yoksa tatlı kıvrımlar
-    let hedef = c.yon + Math.sin(c.saat * 0.37 + c.f * 9) * 0.55 + Math.sin(c.saat * 0.17 + c.f * 31) * 0.4, sert = 0.9;
-    if (c.lider) { const L = c.lider, a = L.yon, yn = c.sira % 2 ? 1 : -1, gx = L.x - Math.cos(a) * 62 * c.sira - Math.sin(a) * 92 * yn, gy = L.y - Math.sin(a) * 62 * c.sira + Math.cos(a) * 92 * yn, u = Math.hypot(gx - c.x, gy - c.y); hedef = u > 26 ? Math.atan2(gy - c.y, gx - c.x) : L.yon; c.hiz = sikis(L.hiz * (0.8 + u / 130), T.hiz * 0.6, T.hiz * 1.7); sert = 1.8; }
-    else if (Math.hypot(c.x - c.evx, c.y - c.evy) > 300) hedef = Math.atan2(c.evy - c.y, c.evx - c.x);
-    const on = c.boy * 0.95, ol = (a) => acik(c.x + Math.cos(a) * on, c.y + Math.sin(a) * on);
-    if (ol(c.yon) < T.acik) { let en = -1e9, ea = c.yon; for (let i = 0; i < 12; i++) { const a = c.yon + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.5, p = Math.min(ol(a), T.acik * 1.3) - Math.abs(fark(a - c.yon)) * 9; if (p > en) { en = p; ea = a; } } hedef = ea; sert = 2.6; }
-    const d = sikis(fark(hedef - c.yon) * 1.4, -sert, sert) * (az ? 0.4 : 1) * (T.boy > 200 ? 0.45 : 1); c.don += (d - c.don) * Math.min(1, dt * 2.4); c.yon += c.don * dt;
-    let hc = v; c.yat += (sikis(c.don * 0.35, -0.5, 0.5) - c.yat) * Math.min(1, dt * 3);
-    let h = -0.12, b = 0; const s = c.saat;
-    if (c.k === "yunus") { // hafif dalıp çıkma; aralıklarla sudan sıçrama
-      h = -0.02 + 0.05 * Math.sin(s * 2.1 + c.f * 6); b = 0.16 * Math.cos(s * 2.1 + c.f * 6);
-      const per = 7 + c.f * 5, u = (s % per) / 1.35;
-      if (u < 0.08 && !c.evre) c.atla = acik(c.x + Math.cos(c.yon) * c.boy * 1.1, c.y + Math.sin(c.yon) * c.boy * 1.1) > c.boy * 0.62; // kıyıya doğru atlamasın
-      if (!az && u < 1 && c.atla) {
-        hc *= 1.75; h = -0.10 + Math.sin(u * Math.PI) * 0.62; b = Math.cos(u * Math.PI) * 0.95;
-        if (!c.evre && u > 0.08) { c.evre = 1; carp(c, ...burun(c, 0.25), 1, false, az); ses(c, "dnzSicrama", 0.34, 500); if (c.f > 0.35 && !c.sira) ses2(c, "dnzYunus", 0.22, 6000, 260); }
-        else if (c.evre === 1 && u > 0.84) { c.evre = 2; carp(c, ...burun(c, 0.38), 1, true, az); ses(c, "dnzDalis", 0.42, 450); }
-      } else c.evre = 0;
-    } else if (c.k === "kopekbaligi") { // sırt yüzgeci suyun üstünde; ara sıra derine iner
-      h = -0.025 - 0.19 * Math.max(0, Math.sin(s * 0.33 + c.f * 6) - 0.45); b = -0.10 * Math.cos(s * 0.33 + c.f * 6) * (Math.sin(s * 0.33 + c.f * 6) > 0.45 ? 1 : 0);
-      const derin = Math.sin(s * 0.33 + c.f * 6) > 0.55;
+    const T = c.T, G = c.G, s = (c.saat += dt), m = az ? "gez" : G.mod, L = G.u[0], n = G.u.length; let hedef = c.yon, hv = T.hiz, cev = 1.1, h = -0.12, b = null, rulo = 0, kan = 1;
+    const eve = Math.hypot(c.x - c.evx, c.y - c.evy) > (m === "gez" ? 300 : 360) ? yonu(c.evx - c.x, c.evy - c.y) : null;
+    // ---- nereye, ne hızla
+    if (m === "kovala" && n > 1) {
+      const K = G.u[G.kacan % n];
+      if (c === K) { hedef = eve !== null ? eve : c.yon + Math.sin(G.t * 2.1 + c.f * 6) * 1.25; hv = T.hiz * 2; cev = 2.4; }
+      else { const [kx, ky] = burun(K, -0.62), yn = c.sira % 2 ? 1 : -1, x = kx - Math.sin(K.yon) * 26 * yn, y = ky + Math.cos(K.yon) * 26 * yn * SIN, u = Math.hypot(x - c.x, y - c.y); hedef = yonu(x - c.x, y - c.y); hv = T.hiz * (1.75 + sikis(u / 190, 0, 0.9)); cev = 2.9;
+        if (u < c.boy * 0.42 && G.t > G.sobe + 1.7) { G.sobe = G.t; G.kacan = G.u.indexOf(c); if (c.k === "yunus") atla(K, G.no % 2, 0.55); else carp(K, ...burun(K, -0.3), 0.7, false, az); ses(c, c.k === "fok" ? "dnzFok" : "dnzYunus", 0.24, 2500); } }
+    } else if (m === "halka" && n > 1) { if (c === L) G.fi += G.yn * dt * T.hiz * 1.65 / (c.boy * 0.74); [hedef, hv] = cember(c, G, G.cx, G.cy, c.boy * 0.74, c.no, n); cev = 3.2; }
+    else if (m === "kuyruk" && c !== L) { if (c.no === 1) G.fi += G.yn * dt * T.hiz * 1.5 / (c.boy * 0.95); [hedef, hv] = cember(c, G, L.x, L.y, c.boy * 0.95, c.no, Math.max(1, n - 1)); cev = 3; }
+    else if (c !== L && (m === "gez" || m === "birlikte")) { // sürü: gezintide çaprazda, birlikte atlarken yan yana
+      const yn = c.sira % 2 ? 1 : -1, g = m === "birlikte" ? 14 : 66 * c.sira, w = m === "birlikte" ? c.boy * 0.74 : 92, x = L.x - Math.cos(L.yon) * g - Math.sin(L.yon) * w * yn, y = L.y + (-Math.sin(L.yon) * g + Math.cos(L.yon) * w * yn) * SIN, u = Math.hypot(x - c.x, y - c.y), on = Math.cos(yonu(x - c.x, y - c.y) - L.yon);
+      hedef = L.yon + fark(yonu(x - c.x, y - c.y) - L.yon) * yumus(u / 90) * (on > 0 ? 1 : 0.55); hv = (L.hc || T.hiz) * (1 + sikis(u * on / 120, -0.45, 0.8)); cev = 2;
+    } else { // önder ya da tek: geniş, tatlı kıvrımlar
+      const k = c.k === "kopekbaligi" ? 1.25 : 1; hedef = eve !== null ? eve : c.yon + (Math.sin(s * 0.37 * k + c.f * 9) * 0.6 + Math.sin(s * 0.17 + c.f * 31) * 0.45) * k; hv = T.hiz * (1 + 0.18 * Math.sin(s * 0.5 + c.f * 20)); if (eve !== null) cev = 1.5;
+      if (m === "birlikte") hv = T.hiz * 1.6; if (m === "donus") { hedef = c.yon + G.yn * (G.t < G.sure / 2 ? 1.3 : -1.3); hv = T.hiz * 1.35; cev = 1.7; } if (m === "atak") { hv = T.hiz * 3; cev = 0.7; }
+    }
+    // ---- türe özgü numaralar
+    if (c.k === "yunus") {
+      h = -0.02 + 0.05 * Math.sin(s * 2.1 + c.f * 6); if (m === "kuyruk" && c === L) { // kuyruk üstünde dikilip döner
+        const e = yumus(Math.min(G.t, G.sure - G.t) * 1.7); h = -0.02 + 0.21 * e + 0.018 * Math.sin(s * 14) * e; b = 1.22 * e + 0.07 * Math.sin(s * 11) * e; hv *= 1 - 0.97 * e; c.yon += e * G.yn * 1.5 * dt; hedef = c.yon; kan = 1 + 2.2 * e;
+        if (e > 0.6 && s > (c.kop || 0)) { c.kop = s + 0.26; efekt(c, "kopuk", c.x, c.y, c.boy * 0.42, 1.3); sacil(c.x, c.y, 2, 85, 7); if (G.adim++ % 5 === 0) { efekt(c, "halka", c.x, c.y, c.boy * 0.9, 1.5); ses(c, "dnzYunus", 0.24, 2600); } } }
+      if (!az && m === "birlikte" && ((G.t > 1.5 && !(c.bir & 1)) || (G.t > 3.6 && !(c.bir & 2)))) { c.bir |= G.t > 3.6 ? 3 : 1; atla(c, G.t > 3.6 && G.no % 2 ? 1 : 0, 0.62, 1.5, c.no * 0.13); } if (m !== "birlikte") c.bir = 0;
+      if (!az && m === "gez" && s > (c.siradaki || (c.siradaki = s + 1.5 + c.f * 5))) { c.siradaki = s + 5 + kar(c.f * 97, s) * 5; atla(c, kar(s, c.f) > 0.7 ? 1 : 0); }
+    } else if (c.k === "kopekbaligi") { // sırt yüzgeci suyun üstünde; ara sıra derine iner, atakta hızlanıp yarı beline kadar fırlar
+      const q = Math.sin(s * 0.33 + c.f * 6), derin = m === "gez" && q > 0.55; h = m === "gez" ? -0.025 - 0.19 * Math.max(0, q - 0.45) : 0.0;
       if (derin && !c.evre) { c.evre = 1; dal(c, ...burun(c, 0.1), 0.6); ses(c, "dnzDalis", 0.20, 900); }
       else if (!derin && c.evre) { c.evre = 0; efekt(c, "halka", ...burun(c, 0.1), c.boy * 0.8, 1.5); efekt(c, "kopuk", ...burun(c, 0.1), c.boy * 0.5, 2.2); if (!az) sacil(...burun(c, 0.1), 5, 80, 7); ses(c, "dnzYuzme", 0.24, 1200); }
-    } else if (c.k === "balina") { // yavaşça yüzeye çıkar, fıskiye atar, yeniden dalar
-      const per = 15 + c.f * 5, u = (s % per) / per, y = Math.sin(u * TAU); h = -0.05 + 0.065 * y - 0.05 * (y < 0 ? -y : 0); b = 0.10 * Math.cos(u * TAU);
+      if (m === "atak" && G.t > 1.0 && !G.adim) { G.adim = 1; atla(c, 0, 0.34, 1.15); }
+    } else if (c.k === "balina") { // yüzeye çıkar, fıskiye atar; sonra sırayla: kuyruğunu kaldırıp dalar, gövdesiyle fırlar, kuyruğunu suya vurur
+      const per = 15 + c.f * 5, u = (s % per) / per, tur = Math.floor(s / per + c.f * 3) % 3, y = Math.sin(u * TAU); h = -0.05 + 0.065 * y - 0.05 * (y < 0 ? -y : 0);
       if (u > 0.2 && u < 0.35) { if (!c.evre) { c.evre = 1; efekt(c, "fiskiye", 0, 0, c.boy * 0.42, 1.9); efekt(c, "halka", c.x, c.y, c.boy * 0.8, 2.2); efekt(c, "halka", c.x, c.y, c.boy * 1.15, 2.6, 0.5); if (!az) sacil(...burun(c, 0.27), 14, 170, 6, c.boy * 0.45); ses(c, "dnzFiskiye", 0.42, 1500); } }
-      else if (u > 0.56 && u < 0.7) { if (!c.evre) { c.evre = 1; dal(c, c.x, c.y, 0.75); efekt(c, "kopuk", c.x, c.y, c.boy * 0.8, 3.4); ses(c, "dnzBuyukDalis", 0.42, 2500); } } else c.evre = 0;
-    } else { // fok: yüzer, sonra durup başını sudan çıkarır ve çevresine bakar
-      const per = 11 + c.f * 5, u = s % per, g = sikis(Math.min(u - 0.2, 4.6 - u) * 1.6, 0, 1), e = g * g * (3 - 2 * g);
-      h = -0.02 * (1 - e) - 0.04 * e + 0.02 * Math.sin(s * 2.2); b = 0.10 * Math.sin(s * 1.7) * (1 - e) + 0.95 * e; hc *= 1 - 0.95 * e; c.don += e * Math.sin(s * 1.1) * 0.5 * dt;
-      if (e > 0.5 && !c.evre) { c.evre = 1; efekt(c, "halka", c.x, c.y, c.boy * 0.8, 1.4); efekt(c, "kopuk", c.x, c.y, c.boy * 0.6, 2.4); if (!az) sacil(c.x, c.y, 5, 80, 7); ses(c, "dnzYuzme", 0.22, 1200); if (c.f > 0.3) ses2(c, "dnzFok", 0.26, 7000, 700); } else if (e < 0.1 && c.evre) { c.evre = 0; dal(c, c.x, c.y, 0.7); ses(c, "dnzDalis", 0.22, 900); }
+      else if (u > 0.5 && u < 0.78) {
+        const e = yumus(Math.min(u - 0.5, 0.78 - u) * per * 0.75);
+        if (!c.evre) { c.evre = 1; c.oyun = tur; if (az || (tur === 1 && !atla(c, 0.22, 0.34, 2.5))) c.oyun = 0; if (!c.oyun) { dal(c, c.x, c.y, 0.75); efekt(c, "kopuk", c.x, c.y, c.boy * 0.8, 3.4); ses(c, "dnzBuyukDalis", 0.42, 2500); } }
+        if (c.oyun === 0) { b = -0.42 * e; h = -0.07; } else if (c.oyun === 2) { const v = Math.sin(s * 3.1); h = -0.06; hv *= 1 - 0.7 * e; b = e * (-0.30 + 0.26 * v); if (v > 0.9 && !c.vur && e > 0.5) { c.vur = 1; const q = burun(c, -0.42); efekt(c, "sicrama", ...q, c.boy * 0.34, 0.7); efekt(c, "halka", ...q, c.boy * 0.7, 1.5); efekt(c, "kopuk", ...q, c.boy * 0.45, 2.2); sacil(...q, 9, 130, 8); ses(c, "dnzBuyukDalis", 0.30, 900); } else if (v < 0) c.vur = 0; }
+      } else c.evre = 0;
+    } else { // fok: başını çıkarıp eşine bakar, sırtüstü döner, kovalaşır
+      h = -0.02 + 0.02 * Math.sin(s * 2.2); const o = n > 1 ? G.u[c === L ? 1 : 0] : null, yalniz = n < 2 && m === "gez" && (s % (11 + c.f * 5)) < 4.6;
+      if (m === "bak" || yalniz) { const u = yalniz ? s % (11 + c.f * 5) : G.t, sr = yalniz ? 4.6 : G.sure, e = yumus(Math.min(u - c.no * 0.3, sr - u) * 1.5); h = -0.02 - 0.02 * e + 0.014 * Math.sin(s * 4) * e; b = 0.98 * e + 0.08 * Math.sin(s * 3.3 + c.no) * e; hv *= 1 - 0.95 * e; if (o) { hedef = yonu(o.x - c.x, o.y - c.y); cev = 1.8; } else hedef = c.yon + Math.sin(s * 1.1) * 0.5; kan = 1 + e;
+        if (e > 0.5 && !c.evre) { c.evre = 1; efekt(c, "halka", c.x, c.y, c.boy * 0.8, 1.4); efekt(c, "kopuk", c.x, c.y, c.boy * 0.6, 2.4); if (!az) sacil(c.x, c.y, 5, 80, 7); ses(c, "dnzYuzme", 0.22, 1200); ses2(c, "dnzFok", 0.26, 1800, 500 + c.no * 1300); } else if (e < 0.1 && c.evre) { c.evre = 0; dal(c, c.x, c.y, 0.7); ses(c, "dnzDalis", 0.22, 900); }
+      } else { c.evre = 0; if (m === "sirtustu") { const e = yumus(Math.min(G.t - c.no * 0.4, G.sure - G.t) * 1.3); rulo = Math.PI * e; h = 0.0 + 0.015 * Math.sin(s * 3); b = 0.05 * Math.sin(s * 2.4); hv *= 1 - 0.6 * e; kan = 1 + 2.4 * e; } }
     }
-    c.h += (h - c.h) * Math.min(1, dt * 9); c.bas += (b - c.bas) * Math.min(1, dt * 9); c.suan = hc;
-    const nx = c.x + Math.cos(c.yon) * hc * dt, ny = c.y + Math.sin(c.yon) * hc * dt;
-    if (acik(nx, ny) > c.boy * 0.45 || acik(nx, ny) >= acik(c.x, c.y)) { c.x = nx; c.y = ny; } else c.yon += dt * 1.8;
-    for (const o of D.liste) if (o !== c) { const r = (c.boy + o.boy) * (c.lider === o || o.lider === c ? 0.40 : 0.6), ax = c.x - o.x, ay = c.y - o.y, q = Math.hypot(ax, ay) || 1; if (q < r) { const it = Math.min(70, (r - q) * 1.5) * dt, x = c.x + ax / q * it, y = c.y + ay / q * it; if (acik(x, y) > c.boy * 0.5) { c.x = x; c.y = y; } if (!c.lider) c.yon += sikis(fark(Math.atan2(ay, ax) - c.yon), -1, 1) * dt * 0.8; } } // üst üste binmesinler
-    c.faz -= dt * T.tempo * (0.45 + 0.55 * hc / T.hiz);
+    // ---- sıçrama
+    let z = c.zip, hava = false; if (z) { z.t += dt; const u = z.t / z.sure; if (u >= 1) { c.zip = z = null; } else if (u > 0) { hava = true; hedef = c.yon; hv = zipHiz(c); h = -0.10 + z.tepe * 4 * u * (1 - u); b = null; rulo = TAU * z.burgu * yumus((u - 0.12) / 0.76) * (c.no % 2 ? -1 : 1);
+      if (z.e < 1 && c.h > -0.02) { z.e = 1; carp(c, ...burun(c, 0.25), c.k === "balina" ? 0.8 : 1, false, az); ses(c, c.k === "balina" ? "dnzBuyukDalis" : "dnzSicrama", 0.34, 420); if (c.k === "yunus" && !c.sira) ses2(c, "dnzYunus", 0.22, 5000, 240); }
+      else if (z.e === 1 && u > 0.5 && c.h < 0.12) { z.e = 2; carp(c, ...burun(c, 0.36), c.k === "balina" ? 0.95 : 1, true, az); ses(c, c.k === "balina" ? "dnzBuyukDalis" : "dnzDalis", 0.42, 420); } } }
+    // ---- kıyıdan kaçış: önü daralınca isteğe en yakın açık yön seçilir
+    const ih = ihtiyac(c); if (!hava) {
+      if (s > (c.bakAn || 0)) { c.bakAn = s + 0.1; const on = c.boy * 0.55 + (c.hc || T.hiz) * 0.9, ol = (a) => Math.min(acik(c.x + Math.cos(a) * on * 0.6, c.y + Math.sin(a) * on * 0.6 * SIN), acik(c.x + Math.cos(a) * on, c.y + Math.sin(a) * on * SIN)) - ih; c.kac = null;
+        if (ol(c.yon) < 24 || ol(hedef) < 0) { let en = -1e9; for (let i = 0; i < 13; i++) { const a = c.yon + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.48, p = Math.min(ol(a), 60) - Math.abs(fark(a - hedef)) * 10 - Math.abs(fark(a - c.yon)) * 7; if (p > en) { en = p; c.kac = a; } } } }
+      if (c.kac !== null) { hedef = c.kac; cev = Math.max(cev, 2.3); }
+    }
+    if (T.boy > 200) cev *= 0.5; if (az) { cev *= 0.5; hv *= 0.4; }
+    const f = fark(hedef - c.yon); if (!hava) hv *= 1 - 0.35 * yumus(Math.abs(f) / 2.4); // keskin dönüşte yavaşlar
+    c.hc = (c.hc === undefined ? T.hiz : c.hc); c.hc += (hv - c.hc) * Math.min(1, dt * (hava ? 5 : 1.9)); const hc = c.hc;
+    c.don += (sikis(f * 1.7, -cev, cev) - c.don) * Math.min(1, dt * 4.2); c.yt = (c.yt || 0) + (sikis(c.don * 0.36, -0.6, 0.6) - (c.yt || 0)) * Math.min(1, dt * 3.5); c.rulo = rulo; c.yat = c.yt + rulo;
+    const eski = c.h; c.h += (h - c.h) * Math.min(1, dt * (hava ? 22 : 7)); if (b === null && dt > 0) b = sikis(Math.atan2((c.h - eski) / dt * c.boy, Math.max(hc, 24)), -1.15, 1.15); // burun yörüngeyi izler
+    c.bas += ((b || 0) - c.bas) * Math.min(1, dt * (hava ? 16 : 6)); c.suan = hc;
+    c.kan += (T.kanat * kan - c.kan) * Math.min(1, dt * 5); c.gen = T.gen * (0.8 + 0.3 * sikis(hc / T.hiz, 0, 2.2)); c.faz -= dt * T.tempo * (0.35 + 0.65 * sikis(hc / T.hiz, 0, 2.1)) * (kan > 1.5 ? 1.5 : 1);
+    // ---- ilerleme: gövde kıyı payına girmez, yaklaşınca suyun içine doğru yumuşakça itilir
+    const pay = 12 + c.boy * 0.03, su = acikBoy(c, c.x, c.y, c.yon), kabul = (x, y, a) => { const q = acikBoy(c, x, y, a); return q >= 0 || q >= su; }, ya = c.yon + c.don * dt;
+    if (kabul(c.x, c.y, ya) || acikBoy(c, c.x, c.y, ya) > -pay) c.yon = ya; else c.don *= 0.5;
+    const nx = c.x + Math.cos(c.yon) * hc * dt, ny = c.y + Math.sin(c.yon) * hc * dt * SIN; if (kabul(nx, ny, c.yon)) { c.x = nx; c.y = ny; } else { c.hc *= 1 - Math.min(1, dt * 4); const gx = c.x - Math.cos(c.yon) * 14 * dt, gy = c.y - Math.sin(c.yon) * 14 * dt * SIN; if (kabul(gx, gy, c.yon) || acikBoy(c, gx, gy, c.yon) > -pay) { c.x = gx; c.y = gy; } } // önü kapalıysa geri süzülüp döner
+    if (su < 22) { const gx = acik(c.x + 30, c.y) - acik(c.x - 30, c.y), gy = acik(c.x, c.y + 30) - acik(c.x, c.y - 30), q = Math.hypot(gx, gy); if (q > 1) { const it = sikis((22 - su) * 1.5, 0, T.boy > 200 ? 26 : 50) * dt; const x = c.x + gx / q * it, y = c.y + gy / q * it; if (kabul(x, y, c.yon) || acikBoy(c, x, y, c.yon) > -pay) { c.x = x; c.y = y; } } }
+    for (const o of D.liste) if (o !== c && !hava && !o.zip) { const ayni = o.G === G, r = (c.boy + o.boy) * (ayni ? (m === "gez" || m === "bak" || m === "sirtustu" ? 0.38 : m === "birlikte" ? 0.36 : 0.29) : 0.6), ax = c.x - o.x, ay = c.y - o.y; if (Math.abs(ax) > r || Math.abs(ay) > r) continue; const q = Math.hypot(ax, ay) || 1; if (q < r) { const it = Math.min(46, (r - q) * 1.2) * dt, x = c.x + ax / q * it, y = c.y + ay / q * it; if (kabul(x, y, c.yon)) { c.x = x; c.y = y; } if (!ayni) c.don += sikis(fark(yonu(ax, ay) - c.yon), -1, 1) * dt * 1.2; } } // üst üste binmesinler
+    for (const g of gemiYerleri) { const ax = c.x - g.x, ay = c.y - g.y - g.boyY * 0.3, r = g.w * 0.5 + c.boy * 0.42, q = Math.hypot(ax, ay) || 1; if (q > r + 60) continue; // gemiye yol verir
+      c.don += sikis(fark(yonu(ax, ay) - c.yon), -1.4, 1.4) * dt * 2.2; if (q < r && !hava) { const it = Math.min(60, (r - q) * 2) * dt, x = c.x + ax / q * it, y = c.y + ay / q * it; if (kabul(x, y, c.yon)) { c.x = x; c.y = y; } } }
     // Yüzerken: kuyruğun ardında dağılan köpük, arada yana açılan dalga yayı
     const yuzeyde = c.h > -0.17 && c.h < 0.06; c.yol = (c.yol || 0) + (yuzeyde ? hc * dt : 0);
-    if (!az && yuzeyde && c.yol > c.boy * 0.27) { c.yol = 0; c.ad = (c.ad || 0) + 1; const q = burun(c, -0.46); efekt(c, c.ad % 2 ? "kopuk" : "tutam", q[0], q[1], c.boy * (c.ad % 2 ? 0.30 : 0.13), 2.4); }
+    if (!az && yuzeyde && c.yol > c.boy * 0.27) { c.yol = 0; c.ad = (c.ad || 0) + 1; const q = burun(c, -0.46); efekt(c, c.ad % 2 ? "kopuk" : "tutam", q[0], q[1], c.boy * (c.ad % 2 ? 0.30 : 0.13), hc > T.hiz * 1.5 ? 1.7 : 2.4); }
     if (yuzeyde && hc > T.hiz * 0.5 && s > (c.sonrakiSes || 0)) { c.sonrakiSes = s + 5 + c.f * 5; ses(c, "dnzYuzme", 0.15, 2600); }
     for (const e of c.ef) e.t += dt; c.ef = c.ef.filter((e) => e.t < e.sure);
+  }
+
+  // ---------- gemilerin ardındaki dalga (Mahmut, 29 Aralık 2026: "Yüzen gemiler de dalga bıraksın arkasında") ----------
+  // Geminin yeri yalnız zamana bağlı: iz de geçmiş anlardaki yerinden bulunur, kayıt tutulmaz. Karanın altına çizilir.
+  function gemiIzi(ctx) {
+    const l = U.gemiler, t = U.gemiAn && U.gemiAn(), k = game.camera; if (!l || !l.length || !S.kopuk || !S.yay || !S.iz) return; D.gemi = 0;
+    for (let i = 0; i < l.length; i++) {
+      const g = U.gemiYer(i, t); if (!g || g.x < k.x - g.w * 2.2 || g.x > k.x + game.W + g.w * 2.2 || g.y < k.y - g.w * 1.4 || g.y > k.y + game.H + g.w * 1.4) continue; D.gemi++;
+      const su = g.boyY * 0.43, omur = sikis(1.7 * g.w / g.hiz, 4, 11), ara = omur / 9, son = Math.floor(t / ara);
+      for (let j = 9; j >= 0; j--) { // eskiden yeniye: ortada dağılan köpük, iki yanda açılan dalga yayları
+        const tz = (son - j) * ara, u = (t - tz) / omur; if (u <= 0 || u >= 1) continue; const q = U.gemiYer(i, tz), x = q.x - q.dx * g.w * 0.40, y = q.y + su - q.dy * g.w * 0.2, a = Math.min(1, u * 7) * (1 - u), f = kar(son - j, i);
+        resim(ctx, S.kopuk, x, y + (f - 0.5) * 5, g.w * (0.26 + 0.26 * Math.sqrt(u)), 0.62 * a);
+        const ac = g.w * (0.05 + 0.27 * u), aci = Math.atan2(q.dy, q.dx); for (const y2 of [1, -1]) yatik(ctx, S.yay, x - q.dy * ac * y2, y + q.dx * ac * y2 * 0.62, g.w * 0.085 * (0.8 + 0.7 * u), 0.75 * a, aci + y2 * 1.05);
+      }
+      const nab = 1 + 0.05 * Math.sin(t * 4 + i), aci = Math.atan2(g.dy, g.dx); ctx.save(); ctx.translate(g.x + g.dx * g.w * 0.02, g.y + su); ctx.scale(1, 0.42); ctx.rotate(aci); ctx.globalAlpha = 0.8; const h = g.w * 1.12 * nab, r = S.iz.naturalHeight / S.iz.naturalWidth; ctx.drawImage(S.iz, -h * 0.58, -h * r / 2, h, h * r); ctx.restore(); // burundan açılan V
+    }
   }
 
   // ---------- çizim ----------
   const gorunen = [];
   // Köşe gölgelendiricisindeki bükülmenin aynısı dilim köşelerine uygulanır: canlının o anki ekran kutusu (boy birimi, y aşağı)
   function kutuBul(c) {
-    const T = c.T, don = sikis(c.don * 0.35, -0.4, 0.4), kf = T.kanat * Math.sin(c.faz * 0.5) * 2.4;
+    const T = c.T, don = sikis(c.don * 0.35, -0.4, 0.4), kf = c.kan * Math.sin(c.faz * 0.5) * 2.4;
     const cy = Math.cos(c.yat), sy = Math.sin(c.yat), cb = Math.cos(c.bas), sb = Math.sin(c.bas), ca = Math.cos(c.yon), sa = Math.sin(c.yon);
     let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
     for (const d of M[c.k].dilim) for (let i = 0; i < 8; i++) {
       const px = d[i & 1]; let y = d[2 + (i >> 1 & 1)], z = d[4 + (i >> 2 & 1)];
-      const k = sikis((0.22 - px) / 0.72, 0, 1), o = T.gen * k * k * Math.sin(c.faz + px * 4.2);
+      const k = sikis((0.22 - px) / 0.72, 0, 1), o = c.gen * k * k * Math.sin(c.faz + px * 4.2);
       y += kf * Math.max(Math.abs(z) - 0.13, 0); if (T.yan > 0.5) z += o; else y += o;
       z += px < 0 ? -0.9 * don * (px * px - 0.04) : don * px * px * 0.35;
       const y2 = cy * y - sy * z, z2 = sy * y + cy * z, x3 = cb * px - sb * y2, H = sb * px + cb * y2 + c.h, ex = ca * x3 - sa * z2, ey = (sa * x3 + ca * z2) * SIN - H * COS;
@@ -278,7 +362,7 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
     for (const c of sira) {
       if (!c.p) continue; const m = M[c.k], T = c.T; gl.viewport(c.px, th - c.py - c.ph, c.pw, c.ph); gl.scissor(c.px, th - c.py - c.ph, c.pw, c.ph);
       gl.uniform4f(yer.hucre, 2 * (c.dx - c.ex) / c.pw - 1, 1 - 2 * (c.dy - c.ey) / c.ph, 2 * c.s / c.pw, 2 * c.s / c.ph); gl.uniform1f(yer.olc, 1);
-      gl.uniform1f(yer.faz, c.faz); gl.uniform1f(yer.gen, T.gen); gl.uniform1f(yer.yan, T.yan); gl.uniform1f(yer.kanat, T.kanat); gl.uniform1f(yer.don, sikis(c.don * 0.35, -0.4, 0.4)); gl.uniform1f(yer.bas, c.bas); gl.uniform1f(yer.yat, c.yat); gl.uniform1f(yer.yon, c.yon); gl.uniform1f(yer.h, c.h); gl.uniform1f(yer.sol, 1);
+      gl.uniform1f(yer.faz, c.faz); gl.uniform1f(yer.gen, c.gen); gl.uniform1f(yer.yan, T.yan); gl.uniform1f(yer.kanat, c.kan); gl.uniform1f(yer.don, sikis(c.don * 0.35, -0.4, 0.4)); gl.uniform1f(yer.bas, c.bas); gl.uniform1f(yer.yat, c.yat); gl.uniform1f(yer.yon, c.yon); gl.uniform1f(yer.h, c.h); gl.uniform1f(yer.sol, 1);
       gl.bindTexture(gl.TEXTURE_2D, m.t); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.say, m.tip, 0);
     }
     gl.bindVertexArray(null);
@@ -299,14 +383,15 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
   let son = 0;
   function ciz(ctx) {
     if (olu || !U.acik || !U.V || !game || ctx !== game.ctx && ctx.canvas !== (game.ctx && game.ctx.canvas)) return;
-    if ((U.V.yunus || []).length) iste();
+    if ((U.V.yunus || []).length || (U.gemiler || []).length) iste();
+    if (U.resimHazir) gemiIzi(ctx);
     if (!D.hazir || !U.resimHazir) return;
     if (alanKod !== U.V.kod || D.duzen !== game._yolculukDuzen) { D.duzen = game._yolculukDuzen; yerlestir(); }
     if (!D.liste.length) return;
-    const now = performance.now() / 1000, dt = sikis(now - son, 0, 0.05), az = typeof yolculukAzHareket === "function" && yolculukAzHareket(), k = game.camera; son = now; gorunen.length = 0;
+    const now = performance.now() / 1000, dt = sikis(now - son, 0, 0.05), az = typeof yolculukAzHareket === "function" && yolculukAzHareket(), k = game.camera; son = now; gorunen.length = 0; if (dt > 0) gemileriBul();
     for (const c of D.liste) {
       const u = Math.max(k.x - c.x, c.x - k.x - game.W, k.y - c.y, c.y - k.y - game.H);
-      if (u > 700) continue; if (dt > 0) yuzdur(c, dt, az); // uzaktakiler bekler
+      if (u > 700) continue; if (dt > 0) { if (c.G.kare !== now) { c.G.kare = now; grupYurut(c.G, dt, az); } yuzdur(c, dt, az); } // uzaktakiler bekler
       if (u < c.boy) gorunen.push(c);
     }
     D.sayac = gorunen.length; if (!gorunen.length) return;
@@ -328,5 +413,5 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
   }
   const o_zemin = window.turZeminCiz;
   window.turZeminCiz = function (ctx) { const r = o_zemin(ctx); ciz(ctx); return r; };
-  D._t = { yerlestir, acik, TUR, M, tuval: () => tuval, alan: () => alan };
+  D._t = { yerlestir, acik, acikBoy, mod, atla, adim: (dt) => { gemileriBul(); const g = new Set(); for (const c of D.liste) { if (!g.has(c.G)) { g.add(c.G); grupYurut(c.G, dt, false); } yuzdur(c, dt, false); } }, TUR, M, tuval: () => tuval, alan: () => alan };
 })();

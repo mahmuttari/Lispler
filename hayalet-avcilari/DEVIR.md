@@ -1,11 +1,18 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 29 Aralık 2026 (yerel, MARFEN): BMR1 bumerang ve pervaneli silahlar (YAYIN ONAYI YOK; kullanıcı: "Bumerang atışlarını güzelleştirelim Bumerang a benzeyen keskili pervaneli silahlar türet")
+## 29 Aralık 2026 (yerel, MARFEN): BMR1 bumerang ve pervaneli silahlar (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını." ve "Sen sınama bitmese de yayınla"; Play yok; istek: "Bumerang atışlarını güzelleştirelim Bumerang a benzeyen keskili pervaneli silahlar türet")
 - `www/pervane.js`: üç kalıcı silah (GUNS sonunda, sıra numaraları bozulmaz; sandıktan çıkmaz). `bumerang` 5.000 💰 kavis çizer, giderken ve dönerken vurur; `pervane` 15.000 💰 en çok 3 hayalete seker; `testere` 40.000 💰 hedefte 1,1 sn döner, çevresine vurur. Üçü de ele döner, engelden geri döner, atış başına bir düşman mermisi keser.
 - Konukta hasar `hit` olayıyla gider; sunucuya düz mermi (`atesBildir`) bildirilmez. Öbür oyuncunun atışı yalnız görüntüdür. Oda sunucusu ve Firebase kuralı değişmedi.
 - `www/uc-avci.js` firlat*: silah elde (yüzü kameraya döner), kol geriden öne savrulur, atınca el boşalır. `www/boss-saldiri.js` BS_BUM: top yerine gerçek bumerang; yol ve vuruş alanı aynı.
 - ENG1 (`engel-ates`) birleşince `_prvAcik` onun `atisYoluAcik`'ını kullanır; `fireProjectile`/`uzaktakiAtislar` yakınında elle birleştirme gerekebilir.
 - Görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-BUMERANG.md` → `araclar/bmr_kes.py`), ses ElevenLabs (`araclar/ses_uret_bumerang.py`). Sınama `test/bmr1.test.mjs`. Gerçek telefonda ve çevrimiçi odada denenmedi.
+
+## 29 Aralık 2026 (yerel, MARFEN): DNZ2 deniz hayvanları oynaşır, gemiler dalga bırakır (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla"; Play yok)
+- İstek (Mahmut): "3b deniz hayvanları acele gibi duruyor daha hareketli olsunlar oynaşsınlar", "Yüzen gemiler de dalga bıraksın arkasında".
+- `www/deniz-canlilari.js`: grup oyunları (`OYUN`, `mod`, `grupYurut`): yunus kovala/birlikte/halka/kuyruk, fok (artık ikişer) kovala/halka/sırtüstü/bak, köpek balığı atak/dönüş; balina sırayla kuyruk kaldırma, fırlama, kuyruk vurma. Sıçrama gerçek atış eğrisi (`atla`), burun yörüngeyi izler; hız ve dönüş yumuşak.
+- Kıyı: `acikBoy` burun, orta ve kuyruğa bakar, 50 px köpük payı bırakır; TUR.acik değerleri büyüdü, dar suya hayvan konmaz (Türkiye'de balina 3 → 1). Hayvanlar gemiye yol verir (`gemiYerleri`).
+- Gemi izi: `gemiIzi`, var olan dc-*.webp köpükleriyle; geminin yeri `UlkeHarita.gemiYer(i, t)` (ulke-haritasi.js), iz geçmiş anlardaki yerden bulunur. Yeni görsel ve ses yok.
+- Sınama: `test/dnz1.test.mjs` (hızlandırılmış 90 sn; `DenizCanlilari._t.adim`).
 
 ## 29 Aralık 2026 (yerel, MARFEN): ILK1 hayaletler ekran görülünce doğar (web yayını 29 Ara; kullanıcı: "hayalet bekleme düzeltmesini ... oyundar.net'e yayınla"; Play yok)
 - `www/bolum-yukle.js` ilkGoruntu*: bölüm başında ülke resimleri inip ekran 1,2 sn görülene dek doğum kilitli (`gec1SpawnKilit`); resim beklemesi en çok 20 sn, yükleme çubuğu görünür.

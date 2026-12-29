@@ -38,3 +38,7 @@
 # (yapıldı, aynı koşu) veriguvenligi uygula → form yazıldı (764 satır; ad, yaklaşık konum, kilitlenme günlükleri,
 #   performans, etkileşim, kullanıcı içeriği, aygıt kimliği).
 # (yapıldı, aynı koşu) durum → üretimde 1.0.0 (2) taslak; öteki kanallar boş. İncelemeye gönderilmedi.
+
+# 2026-12-29: üretim taslağı 1.0.0 (2) 19 Kasım'ın içeriğini taşıyor; site o günden beri yenilendi. Güncel paket 1.0.2 (4) bu dalda
+# derlenir. Önce Play'deki bugünkü durum (salt okuma; yükleme ve gönderme yok):
+durum

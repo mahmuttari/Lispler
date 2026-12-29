@@ -8905,7 +8905,7 @@ function oyunTuvalleriniBirak() {
   if (typeof zeminKatmaniSil === "function") zeminKatmaniSil();
 }
 
-const KAMERA_UZUN_KENAR = 950; // KMR1: görünen dünyanın uzun kenarı en az bu kadar (Brawl Stars benzeri çerçeve); KMR2 (11 Ara 2026, kullanıcı: "1050 (biraz daha yakın)") 1150 → 1050; KMR4 (29 Ara 2026, kullanıcı: "Birazcık daha yakın oynayalım karaktere.") 1050 → 950
+const KAMERA_UZUN_KENAR = 913; // KMR1: görünen dünyanın uzun kenarı en az bu kadar (Brawl Stars benzeri çerçeve); KMR2 (11 Ara 2026, kullanıcı: "1050 (biraz daha yakın)") 1150 → 1050; KMR4 (29 Ara 2026, kullanıcı: "Birazcık daha yakın oynayalım karaktere.") 1050 → 950; aynı gün seçimi "%15" → 913
 function resizeCanvas() {
   if (!game.canvas) return;
   const dpr = cizimDpr();

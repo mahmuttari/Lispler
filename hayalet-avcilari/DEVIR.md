@@ -1,6 +1,7 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
 ### KMR4: kamera biraz daha yakın, 1050 → 950 (29 Ara, yerel, YAYIN ONAYI YOK)
+- GÜNCEL DEĞER 913 (yüzde 15 yakın): kullanıcı dört seçenekli görüntüden "%15" seçti (29 Ara 16:53Z). Telefonda ölçek 0,924, görünen 913×422. Görünen pay yatayda 34, dikeyde 16 birim: mantık görüşünün 40 birimlik payından dar, yani ekranın hemen dışındaki (en çok 6–24 birim) hayalet hedeflenebilir. Tablet 1280 artık eski ölçek tavanında (1,35). kmr1 10/10, engel-bicim 16 ✓ 1 ✗ (bilinen "kayarak yürüme"). Aşağıdaki 950 satırları ilk denemedir.
 - Kullanıcı (proje sohbeti, 29 Ara 15:34Z): "Birazcık daha yakın oynayalım karaktere." `game.js` `KAMERA_UZUN_KENAR` 1050 → 950 (telefon 844×390'da ölçek 0,804 → 0,888; avcı %10,5 büyük; görünen dünya 1050×485 → 950×439, alan %18 az).
 - Oyun mantığı görüşü (mantikW/mantikH, KMR1) değişmedi: hayalet doğuşu, hedefleme, sunucuya giden görüş aynı. 950 CSS pikselden geniş ekranlar (tablet, masaüstü) eskisi gibi görür. Görünen ama mantık görüşünün dışında kalan şerit her yanda 103 → 53 birim.
 - Sınama: kmr1 10/10 (değerler 950'ye çekildi), engel-bicim 16 ✓ 1 ✗ ("kayarak yürüme", 1050 değerinde de düşüyor; kamerayla ilgisiz). Görüntü: Hayalet_Hareket\kamera-once-sonra.png. Dal hareket-canli, itilmedi.

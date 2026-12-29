@@ -1916,7 +1916,7 @@ I18N.ar = {
   "⚔ ELİT": "⚔ نخبة",
   "ELİT YENİLDİ!": "هُزم النخبة!",
   "🎈 Bombardıman Balonu": "🎈 منطاد القصف",
-  "Hayaletler toplanınca kalkar, doğrudan üstlerine gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "ينطلق عندما تتجمّع الأشباح، ويتجه إليها مباشرة ويُمطرها بقنابل تتبع أهدافها. يُعاد شحنه خلال 90 ثانية.",
+  "Düğmesine basınca kalkar, doğrudan hayaletlerin üstüne gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "ينطلق عندما تضغط على زره، ويتجه إلى الأشباح مباشرة ويُمطرها بقنابل تتبع أهدافها. يُعاد شحنه خلال 90 ثانية.",
   "⏳ Balon {sn} sonra hazır": "⏳ المنطاد جاهز بعد {sn}",
   "🎈 Bombardıman balonu geliyor!": "🎈 منطاد القصف قادم!",
   "🎈 Balon hazır!": "🎈 المنطاد جاهز!",

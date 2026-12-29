@@ -54,7 +54,6 @@ const BALON = {
   gorevSure: 9,   // sn: nominal görev süresi (sure - giriş - çıkış); dolunca hedef yoksa kalan bombalar iptal
   yasakPay: 0.35,   // bina/köprü kenarına bombaR x bu kadar yakın nokta yasak
   gorevEnCok: 13.9, // sn: hedef varken görev en çok bu kadar uzar (toplam uçuş <= 16 sn); sonra kalan bombalar iptal
-  otoHayalet: 3,    // otomatik kalkış: görüşte ve menzilde en az bu kadar canlı hayalet (ya da bir boss)
   bomba: 14,        // bırakılan EN ÇOK bomba (boss tavanı bu sayıya bölünür: toplam ≤ bossOran)
   bombaEnaz: 12,    // hayalet kümesi yetmezse bu kadarına tek tek hayaletlerle, sonra oyuncunun önüne yayılarak tamamlanır
   bombaR: 170,      // px: patlama yarıçapı (normal bomba 200, ama 12-14 bomba ardı ardına)
@@ -352,23 +351,8 @@ function balonBombaPatlat(bm) {
   if (typeof audio === "object" && typeof audio.bomba === "function") audio.bomba(tam ? 1 : BALON.sesKisik, BALON.sesPerde); else if (typeof audio === "object" && audio.bossDie) audio.bossDie();
 }
 
-// Otomatik kalkış (BAL3; ayar yok, her zaman açık, düğme elle kullanım için kalır): balon hazırken (satın alınmış, şarj bitmiş) görüşte ve
-// menzilde (200 + 40 px) en az 3 canlı hayalet ya da bir boss varsa balonKullan() çağrılır (toast ve ses orada). Oyuncu ölüyken (seyirci
-// dahil), duraklatmada, ev perdesinde kalkmaz. Çevrimiçi istemci de kendi balonunu kullanır (areaDmg olayı balonBombaPatlat'ta).
-function balonOtoKalkis() {
-  if (!game || !game.player || !game.running || game.paused || game.player.dead || game.evPerde) return;
-  if (!balonHazirMi()) return;
-  const p = game.player, R = BALON.menzil + BALON.hayaletYakin, R2 = R * R;
-  let n = 0, boss = false;
-  for (const g of game.ghosts) {
-    if (!(g.hp > 0) || g.cikis > 0) continue;
-    if (typeof gorunurPencereDisi === "function" && gorunurPencereDisi(g.x, g.y, 60)) continue;
-    const dx = g.x - p.x, dy = g.y - p.y;
-    if (dx * dx + dy * dy > R2) continue;
-    n++; if (g.isBoss) boss = true;
-  }
-  if (n >= BALON.otoHayalet || boss) balonKullan();
-}
+// BAL6 (29 Aralık 2026, Mahmut: "Bombardıman balonu kendi kendine atılmasın, ben basınca atılsın."): otomatik kalkış kaldırıldı. Balon
+// yalnız balonKullan() ile (HUD düğmesi) kalkar; şarj dolunca hazır bekler. Kalktıktan sonra düşmanı yine kendisi bulur (BAL5).
 
 // Dümenleme (BAL3): hedef saniyede birkaç kez seçilir (her karede değil); hız en çok BALON.hiz, ivme sınırlı: dönüşler yumuşak.
 // Giriş ve çıkış ekran dışından değil: oyuncunun yakınında büyüyüp belirir (BALON.giris sn), yerinde yükselip solar (BALON.cikis sn).
@@ -480,7 +464,6 @@ function balonGuncelle(dt) {
       try { persistSave(); } catch (_) {}
     }
   }
-  if (!_balon) balonOtoKalkis(); // BAL3: şarj dolunca ve menzilde yeterli hayalet varken kendiliğinden kalkar
   balonDugmeYaz(false);
 }
 

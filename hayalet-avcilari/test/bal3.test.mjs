@@ -1,7 +1,7 @@
 // Hayalet Avcıları — BAL3: balon oyuncunun 200 px çevresinde, görüş alanından asla çıkmaz; giriş/çıkış oyuncunun yakınında;
 // dümenleme (hız <= 150), bombalar hayalete <= 40 px yakın düşer (hayalet yoksa atılmaz), uçuş 7-16 sn, bina/köprü üstüne bomba düşmez,
 // BAL5 (28 Aralık 2026): menzil 450, hız 320, güdümlü bomba, aralık 0,4 sn, şarj 90 sn; sayılar buna göredir.
-// otomatik kalkış (görüşte ve menzilde >= 3 hayalet ya da boss), Math.random yok.
+// kendiliğinden kalkmaz, yalnız düğmeyle (BAL6), Math.random yok.
 // Çalıştırma: node test/bal3.test.mjs   (BAL3_PNG=<klasör> verilirse ekran görüntüleri kaydedilir)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -238,7 +238,7 @@ try {
   const ilkZ = await p.evaluate(() => { const r = __ucus('zikzak', [700, 600]); return { n: r.birakilan.map((m) => [Math.round(m.x * 1000), Math.round(m.y * 1000)]), u: r.ucus }; });
   sina('5) belirlenimli: aynı oyun durumu → aynı bomba noktaları ve süre', () => { assert.deepEqual(tekrar, ilkZ); });
 
-  // ---------------- 6) hayalet yok: bomba atılmaz; hedefler arası düzen (zikzak yok); otomatik kalkış ----------------
+  // ---------------- 6) hayalet yok: bomba atılmaz; hedefler arası düzen (zikzak yok); yalnız düğmeyle kalkış ----------------
   const bos = await p.evaluate(() => __ucus('duz', [150, 600], { hayalet: false }));
   sina('6) hayalet yokken bomba atılmaz ("boş yere tamamlama" yok); balon menzil ve pencere içinde kalır, uçuş <= 16 sn ve biter', () => {
     assert.equal(bos.bomba.patlayan, 0); assert.equal(bos.bomba.atlanan, bos.bomba.n); assert.equal(bos.uzakKare, 0); assert.equal(bos.kutuDisi, 0);
@@ -269,35 +269,20 @@ try {
     assert.ok(sira.yer >= 5, 'ayrı yer ' + sira.yer);
     console.log(`  (bilgi) tur: ${sira.bomba} bomba, ortalama dönüş ${sira.ort.toFixed(0)}°, geri dönüş ${sira.geri}/${sira.aci.length}, kalan hayalet ${sira.kalan}`);
   });
-  const oto = await p.evaluate(() => {
-    const out = {};
-    const dene = (ad, kur, kare = 12) => {
-      const P = __sahne({ facing: 0 }); P.x = 800; P.y = 600; kameraAniKonumla();
-      kur(P); for (let i = 0; i < kare; i++) { window.__t += 1000 / 60; update(1 / 60, window.__t); }
-      out[ad] = balonAktifMi();
-      return P;
-    };
-    const uc = (P, n, r = 110) => { for (let i = 0; i < n; i++) __gh(P.x + Math.cos(i * 2.1) * r, P.y + Math.sin(i * 2.1) * r, { hp: 99, maxHp: 99 }); };
-    dene('uc', (P) => uc(P, 3));
-    dene('iki', (P) => uc(P, 2));
-    dene('ikiVeUzak', (P) => { uc(P, 2); __gh(P.x + 900, P.y, { hp: 99, maxHp: 99 }); });
-    dene('boss', (P) => __gh(P.x + 100, P.y, { hp: 999, maxHp: 999, isBoss: true }));
-    dene('sarjda', (P) => { uc(P, 4); save.balonSarj = 100; });
-    dene('duraklatma', (P) => { uc(P, 4); game.paused = true; });
-    dene('olu', (P) => { uc(P, 4); P.dead = true; });
-    dene('perde', (P) => { uc(P, 4); game.evPerde = { }; }, 0); // perde güncelleme koduna girmeden doğrudan koşul sınanır
-    { const P = __sahne({ facing: 0 }); uc(P, 4); game.evPerde = {}; balonOtoKalkis(); out.perde = balonAktifMi(); game.evPerde = null; }
-    { const P = __sahne({ facing: 0 }); uc(P, 4); P.dead = true; balonOtoKalkis(); out.oluDogrudan = balonAktifMi(); }
-    { const P = __sahne({ facing: 0 }); uc(P, 4); game.paused = true; balonOtoKalkis(); out.duraklatmaDogrudan = balonAktifMi(); game.paused = false; }
-    { const P = __sahne({ facing: 0 }); save.balon = false; uc(P, 4); for (let i = 0; i < 10; i++) { window.__t += 1000 / 60; update(1 / 60, window.__t); } out.sahipDegil = balonAktifMi(); save.balon = true; }
-    { const P = __sahne({ facing: 0 }); uc(P, 4); window.__ton = 0; const yaz = showToast; window.showToast = (m) => { window.__ton++; return yaz && yaz(m); }; balonOtoKalkis(); out.toast = window.__ton; window.showToast = yaz; out.sarj = save.balonSarj; }
+  // BAL6: hazır balon kendiliğinden kalkmaz; düğmeye basınca kalkar
+  const elle = await p.evaluate(() => {
+    const out = {}, kos = (sn) => { let ac = false; for (let i = 0; i < sn * 60; i++) { game.player.hp = game.player.maxHp; window.__t += 1000 / 60; update(1 / 60, window.__t); ac = ac || balonAktifMi(); } return ac; };
+    const uc = (P, n) => { for (let i = 0; i < n; i++) __gh(P.x + Math.cos(i * 2.1) * 110, P.y + Math.sin(i * 2.1) * 110, { hp: 1e6, maxHp: 1e6 }); };
+    { const P = __sahne({ facing: 0 }); uc(P, 6); out.kalabalik = kos(5); out.hazir = balonHazirMi(); }
+    { const P = __sahne({ facing: 0 }); __gh(P.x + 100, P.y, { hp: 1e6, maxHp: 1e6, isBoss: true }); out.boss = kos(5); }
+    { const P = __sahne({ facing: 0 }); uc(P, 6); save.balonSarj = 1; out.dolunca = kos(4); out.dolduHazir = balonHazirMi(); }
+    { const P = __sahne({ facing: 0 }); uc(P, 6); kos(0.1); document.getElementById('balon-btn').click(); out.dugme = balonAktifMi(); out.sarj = save.balonSarj; }
     return out;
   });
-  sina('6) OTOMATİK kalkış: 3 hayalet (ya da boss) → kalkar; 2 hayalet, uzak 3. hayalet, şarjda, duraklatmada, ölüyken, ev perdesinde, balon alınmamışken → kalkmaz', () => {
-    assert.equal(oto.uc, true); assert.equal(oto.boss, true);
-    for (const k of ['iki', 'ikiVeUzak', 'sarjda', 'duraklatma', 'olu', 'perde', 'oluDogrudan', 'duraklatmaDogrudan', 'sahipDegil']) assert.equal(oto[k], false, k);
+  sina('6) BAL6: 6 hayalet, boss ya da şarjın dolması balonu kaldırmaz; balon hazır bekler', () => {
+    assert.deepEqual([elle.kalabalik, elle.boss, elle.dolunca], [false, false, false]); assert.ok(elle.hazir && elle.dolduHazir);
   });
-  sina('6) otomatik kalkışta mevcut toast çalışır ve şarj başlar (90 sn)', () => { assert.equal(oto.toast, 1); assert.ok(oto.sarj >= 89 && oto.sarj <= 90, String(oto.sarj)); });
+  sina('6) BAL6: düğmeye basınca kalkar ve 90 sn şarj başlar', () => { assert.equal(elle.dugme, true); assert.ok(elle.sarj >= 89 && elle.sarj <= 90, String(elle.sarj)); });
 
   // ---------------- 7) bina ve köprü: düşüş noktası yasak alanlara girmez ----------------
   const bina = await p.evaluate(() => {

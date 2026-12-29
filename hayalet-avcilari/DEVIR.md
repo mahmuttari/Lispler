@@ -5,6 +5,23 @@
 - 31 görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-YERALTI.md` → `araclar/yeralti_kes.py`), açılışta yüklenmez, ağız kurulunca istenir; 5 ses ElevenLabs. Pakete yaklaşık 0,6 MB. Oda sunucusu ve Firebase kuralı değişmedi.
 - Sınama `test/srn1.test.mjs`. Gerçek telefonda ve iki oyunculu odada denenmedi.
 
+## 29 Aralık 2026 (yerel, MARFEN): GRS1 mağara duvarları ve harita görsel düzeltmeleri (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla", "Hepsini yayına al, tamamını"; Play yok)
+- `www/magara.js` magaraKayaHatti: mağara duvarı köşeli değil, düzensiz girintili çıkıntılı; hat yalnız kayanın içine kayar (koridor daralmaz). Görünen çizgi ile çarpışma aynı uzaklık alanından (`carpisma.uzaklik`, engeller.js).
+- SUD1 (`timsah.js`, `kayik.js`, `UlkeHarita.suMu`): timsah yalnız gerçek sudan çıkar, kayık ülke dışındaki gri alana girmez. MHT3: mağaradayken küçük harita gizlenir.
+- KRE1 (`zemin-katmani.js`): görüntü bir karede 256 px'ten çok sıçrarsa görünen bütün zemin parçaları o karede kurulur. KIY1: su kıyısı süsleri kıyı çizgisine düzensiz dizilir, karanın ortasına dizilmez.
+- SEL3 (`yolculuk.js`): klasik nehir şelalesi suya yumuşak karışır ve kıyıya kırpılır. KPB1 (`totem.js` kapiyaBiner): kule ve mağara ağzı köprü kapısının üstüne binmez.
+- Kalan: Almanya ve Ukrayna'da dere ağzında kopuk kum parçaları, Almanya doğu sınırından taşan dağ parçası. Gerçek telefonda denenmedi.
+## 29 Aralık 2026 (yerel, MARFEN): ATS1 + OKC1 atış duruşları, BRL3 birlik 10 kademe (yayın onayı 29 Ara: "Düzeltmeleri tamamını yayınla", "Hepsini yayına al, tamamını")
+
+- ATS1 `www/uc-avci.js` `ATS` tablosu: her avcı kendi silahını türüne göre kullanır (cift: Kinkin, Marli; sapan: Rani; savur: Veryi, Kenit, Fanatik, Kornet, Beri, Silsen, Serçin; tek: Ponko). Mağaza silahlarında tutuş değişmedi. Sınama `test/atd1`.
+- OKC1: Güllu yayı bir eliyle uzatır, öteki eliyle kirişi çeker; kiriş iki parça ip, `kolCoz` iki kemikli kol çözümü. Sınama `test/gul2`.
+- BRL3 `www/birlik.js`: 10 kademe; ADET 3..7, GUC 1..3,5, SURE 18..40 sn, 6-10. kademe 220/290/370/460/560 elmas.
+- `slh4` (b) ve (m) canlı sürümde de düşüyor; `nml1` "gerçek döngü" yoğun bilgisayarda canlı sürümde de düşüyor.
+
+## 29 Aralık 2026 (yerel, MARFEN): BAL6 balon yalnız düğmeyle kalkar (yayın onayı 29 Ara; kullanıcı: "Bombardıman balonu kendi kendine atılmasın, ben basınca atılsın.")
+
+- `www/balon.js`: BAL3'ün otomatik kalkışı (menzilde 3 hayalet ya da boss) kaldırıldı. Şarj dolunca "Balon hazır!" der ve bekler; kalktıktan sonra hedefi kendisi bulur (BAL5 aynen).
+- Mağaza açıklaması altı dilde güncellendi. Sınama `test/bal3` (BAL6 maddeleri).
 ## 29 Aralık 2026 (yerel, MARFEN): DON6 süslerin hareketi gerçek işleyişe uyar (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla"; Play yok; istek: "Maden arabasının animasyonu çok mantıksız … rayın eksenine dik … mantıklı hale getirelim")
 - `www/ulke-canli-donati.js`: `ULKE_DONATI_OZEL` (maden arabası, kızak, şaduf, ağ kolu, bambu, semafor, mekikler, hamak, salıncak …) ve yön, düzgün dönme, vinç, damla, ağaç gövdesi tabloları. Yalnız çizim; çarpışma, sunucu ve Firebase kuralı değişmedi.
 - DE-2 rayı yandan ve uzun (540 px, ChatGPT), tekerlek ayrı resim; US-2 çarkı ve EG-3 ayağı da yenilendi. Ray uzadığı için Almanya'nın 2. bölgesinde bir süs eksildi.

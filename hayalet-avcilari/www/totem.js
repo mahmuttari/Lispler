@@ -194,18 +194,27 @@ function totemEngelli(x, y, r) {
 }
 // freeSpot düzeni, ama sabit halka sırasıyla (Math.random yok): önce istenen yer, sonra 16 px'lik halkalar.
 // sinir (TOT2, sürükleyerek yerleştirme): { x, y, r, maxD } — aday yer (x, y)'ye en çok r uzaklıkta olmalı, arama en çok maxD'ye kadar.
-function totemYerBul(px, py, r, sinir) {
+// KPB1: nokta bir köprü kapısının resmine (yaklaşık 244 × 170) en/boy payıyla değiyor mu (kule ve mağara ağzı kapının üstüne biniyordu)
+function kapiyaBiner(x, y, en, boy) {
+  const d = game._yolculukDuzen;
+  if (!d || !Array.isArray(d.zones)) return false;
+  return d.zones.some((z) => z.gate && Math.abs(x - (z.gate.x0 + z.gate.x1) / 2) < 122 + en && Math.abs(y - z.gate.cy) < 85 + boy);
+}
+
+// kapiPay (isteğe bağlı): { en, boy } yarı ölçüleri; verilirse köprü kapılarının üstüne binen yer seçilmez
+function totemYerBul(px, py, r, sinir, kapiPay) {
   const minX = 30 + r, maxX = game.worldW - 30 - r, minY = 30 + r, maxY = game.worldH - 30 - r;
   const kx = (v) => Math.max(minX, Math.min(maxX, v)), ky = (v) => Math.max(minY, Math.min(maxY, v));
   const iceride = (x, y) => !sinir || Math.hypot(x - sinir.x, y - sinir.y) <= sinir.r + 0.5;
   px = kx(px); py = ky(py);
-  if (!totemEngelli(px, py, r) && iceride(px, py)) return { x: px, y: py };
+  const uygun = (x, y) => !totemEngelli(x, y, r) && iceride(x, y) && !(kapiPay && kapiyaBiner(x, y, kapiPay.en, kapiPay.boy));
+  if (uygun(px, py)) return { x: px, y: py };
   const enUzak = (sinir && sinir.maxD) || 320;
   for (let d = 16; d <= enUzak; d += 16) {
     const adim = Math.max(8, Math.round((2 * Math.PI * d) / 24));
     for (let k = 0; k < adim; k++) {
       const a = (k / adim) * Math.PI * 2, x = kx(px + Math.cos(a) * d), y = ky(py + Math.sin(a) * d);
-      if (!totemEngelli(x, y, r) && iceride(x, y)) return { x, y };
+      if (uygun(x, y)) return { x, y };
     }
   }
   return null;

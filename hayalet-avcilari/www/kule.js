@@ -65,7 +65,7 @@ function kuleKur() {
   const adaylar = n === 1 ? [[cx, cy + 60]] : [[cx - game.worldW * 0.22, cy + 40], [cx + game.worldW * 0.22, cy + 40]];
   for (let ai = 0; ai < adaylar.length; ai++) {
     const [x, y] = adaylar[ai];
-    const yer = totemYerBul(x, y, KULE.YER);
+    const yer = totemYerBul(x, y, KULE.YER, null, { en: 56, boy: 52 }) || totemYerBul(x, y, KULE.YER);
     if (!yer) continue;
     _kul.kuleler.push({ tip: kuleTipi(game.level, ai), x: yer.x, y: yer.y, aci: -Math.PI / 4, isi: 0, bekle: 0, bekleMax: KULE.BEKLEME, binik: false, sayac: 0, alev: 0, tepme: 0,
       tt: { bossTavan: KULE.BOSS_ORAN, bossOran: 0, vurus: 0 }, atis: 0, sesSay: 0 });

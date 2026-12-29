@@ -2862,4 +2862,10 @@ I18N.zh = {
   "👻 Hayalet": "👻 幽灵", // LBO1
   "🔁 Tekrar oyna": "🔁 再玩一次", // LBO1
   "🤝 Berabere!": "🤝 平局！", // LBO1
+  "Onarım": "维修", // ONR1
+  "Onarım Merkezi": "维修中心", // ONR1
+  "Onarım bekleyen: {n}": "等待维修：{n}", // ONR1
+  "Her şey sağlam! Onarılacak bir şey yok.": "一切完好！没有需要维修的东西。", // ONR1
+  "Hepsini onar": "全部修理", // ONR1
+  "🔧 Hepsi onarıldı!": "🔧 全部修好了！", // ONR1
 };

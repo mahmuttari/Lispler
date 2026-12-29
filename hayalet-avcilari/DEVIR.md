@@ -1,5 +1,10 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): KOY3 köy malzeme işareti + ONR1 onarım merkezi (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Köyde biriken malzemeleri belirten bir işaret olsun." ve "Onarmaları da ana ekranda anımsattırabilirsin. Hatta onarım merkezi diye bir yer açıp orada onarılabilir")
+- `www/koy.js` koyUrunler: günlük ürünü bekleyen ev, kuyu, bahçenin üstünde zıplayan balon (💰/💎/🍓 ve miktar); dokununca hepsi toplanır. Menüdeki Köyüm yapısında aynı simgeler. Ürün günde bir kez tam gelir, kademeli dolmaz; "depo doldu" durumu yoktur. Eski `koy-hazir` parlaması KSB1'den beri kasaba.css'teki `animation: none` yüzünden görünmüyordu.
+- `www/onarim.js`: bütün avcıların yıpranmış zırhları ve satın alınmış botlar tek listede; tek tek ya da "Hepsini onar". Bedeller eski (avci-zirh.js, bot-dayanim.js). Menüde yeni yapı `#menu-onarim` (ks26, ChatGPT); rozet yıpranmışta turuncu, kırıkta kırmızı. Dükkândaki onarım da durur.
+- `www/kasaba.css` ızgarası 20 sütun: son sırada 5 yapı. Sınama `test/onr1.test.mjs`; `ksb1` 16 yapıya güncellendi. Gerçek telefonda denenmedi.
+
 ## 29 Aralık 2026 (yerel, MARFEN): ILK1 hayaletler ekran görülünce doğar (web yayını 29 Ara; kullanıcı: "hayalet bekleme düzeltmesini ... oyundar.net'e yayınla"; Play yok)
 - `www/bolum-yukle.js` ilkGoruntu*: bölüm başında ülke resimleri inip ekran 1,2 sn görülene dek doğum kilitli (`gec1SpawnKilit`); resim beklemesi en çok 20 sn, yükleme çubuğu görünür.
 - Çevrimiçinde kurucu oyun başında öbür oyuncuları en çok 6 sn bekler (`hz`: 0 → bölüm); ekranı açılmamış oyuncu ateş etmez, hasar almaz. Oda sunucusu ve Firebase kuralı değişmedi.

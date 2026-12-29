@@ -2860,4 +2860,10 @@ I18N.ar = {
   "👻 Hayalet": "👻 الشبح", // LBO1
   "🔁 Tekrar oyna": "🔁 العب مجددًا", // LBO1
   "🤝 Berabere!": "🤝 تعادل!", // LBO1
+  "Onarım": "الإصلاح", // ONR1
+  "Onarım Merkezi": "مركز الإصلاح", // ONR1
+  "Onarım bekleyen: {n}": "بانتظار الإصلاح: {n}", // ONR1
+  "Her şey sağlam! Onarılacak bir şey yok.": "كل شيء سليم! لا يوجد ما يحتاج إلى إصلاح.", // ONR1
+  "Hepsini onar": "إصلاح الكل", // ONR1
+  "🔧 Hepsi onarıldı!": "🔧 تم إصلاح كل شيء!", // ONR1
 };

@@ -633,7 +633,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.32.0";
+const APP_VERSION = "3.33.0";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -675,6 +675,16 @@ const UPDATE_NOTES = {
   // 3.31.0 (kullanıcı, 13 Aralık: "bitince yeni objelerle sen bütün haritaları bir önden güncelle ... o işlemde bitince hem web'e
   // hem de Play Store'a yayınla"): BS1-BS4 51 ülkeye yol bordürleri ve kültürel semboller, işaretli sembol Meshy 3B obje,
   // Dünya Turu haritalarına önden yerleşim, düzenleyicide yeni gruplar; 3.30.0'ın ilk 6 satırı da gösterilir
+  // 3.33.0 (kullanıcı, 29 Aralık: "google play a da son halini yayınla"): 22 Aralık'tan beri yalnız web'de olan işler
+  "3.33.0": [
+    t("🗺️ 51 ülkenin haritası kendi biçiminde; dokunup büyüttüğün mini harita."),
+    t("🏁 Orman, Kumsal ve Perili Mezarlık yarış pistleri yenilendi."),
+    t("🪃 Yeni silahlar: bumerang, keskin pervane ve fırıldak testere."),
+    t("⚽ Arkadaşlarla Hayalet Topu, lobide küçük oyunlar."),
+    t("🎖️ Yardımcı birlik çağır; bombardıman balonu daha güçlü."),
+    t("🐬 Denizlerde yunuslar ve balinalar; sarnıç ve yeraltı şehri."),
+    t("🔧 Onarım Merkezi, daha canlı avcılar, ekrana sığan menüler."),
+  ],
   "3.32.0": [
     t("🔥 Günlük seri: her gün oyna, 7. günde büyük ödül."),
     t("🃏 Kart albümü: yere düşen ışıltılı kartları topla, serileri tamamla."),

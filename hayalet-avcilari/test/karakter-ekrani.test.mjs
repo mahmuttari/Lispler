@@ -35,7 +35,7 @@ await p.addInitScript(() => { window.GORSEL_HEPSI = true; /* YUK1: bu test büt�
 await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
 await p.goto(adres, { waitUntil: 'load' });
 await p.waitForFunction(() => typeof canliOnizleme === 'function' && typeof uiSimgeHTML === 'function' && typeof startGame === 'function');
-await p.waitForFunction((n) => Object.keys(GORSEL).length === n, Object.keys(LISTE).length, { timeout: 10000 });
+await p.waitForFunction((n) => Object.keys(GORSEL).length >= n, Object.keys(LISTE).length, { timeout: 10000 });
 try {
   // 7) canliOnizleme: açılış karşılıyıcısında tuval var, görseller gelince dolu; DOM'dan çıkınca kaydı silinir
   const karsilayici = await p.evaluate(() => {

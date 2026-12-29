@@ -177,6 +177,7 @@ function bsDuyur(k, x, y, combo) {
 function bossSaldiriKur(g) {
   if (!g || !g.isBoss || !bossSaldiriIzinli()) return g;
   const buyuk = bossBuyukMu(game.level);
+  if (typeof bsaHazirla === "function") bsaHazirla(); // BMR2: atış resimleri ilk vuruştan önce iner
   const seed = `${game.level}|${bsUlke()}`;
   g.bs = { buyuk, seed, n: 0, faz: 0, t: buyuk ? 3.5 : 3.0, mesgul: 0, tut: 0, liste: buyuk ? BS_BUYUK[0] : bossKucukVurusSec(seed), bkHp: g.hp };
   g.bk = 0; g.bkT = 0; g.bkTel = 0; g.bka = 0;
@@ -487,6 +488,7 @@ function bossSaldiriPaketle(g, go) {
   if (g.isBoss && g.bk > 0) { go.bk = g.bk + (g.bkTel > 0 ? 4 : 0); go.ba = Math.round((g.bka || 0) * 100); }
 }
 function bossSaldiriIstemciGhost(g, s) {
+  if (g.isBoss && !g._bsa && typeof bsaHazirla === "function") { g._bsa = true; bsaHazirla(); } // BMR2
   const oncekiBk = g.bk > 0, oncekiTel = g.bkTel > 0; // BSS1: kalkan sesleri istemcide de (kurucunun gönderdiği geçişten)
   if (g.isBoss && Number.isFinite(s.bk) && s.bk > 0) {
     g.bk = s.bk & 3; g.bkTel = s.bk & 4 ? 0.5 : 0;
@@ -559,7 +561,7 @@ function bsOk(ctx, x, y, a, boy) { // gidiş yönünü gösteren üçgen uç
 // Zemin katmanı: boss ve hayaletlerin altında
 function bossSaldiriAltCiz(ctx) {
   const H = BS.havuz;
-  const az = bsAzHareket();
+  const az = bsAzHareket(), BSA = typeof bsaCiz === "function"; // BMR2: resimli atışlar (boss-atis.js)
   let renk = null;
   for (let i = 0; i < H.length; i++) {
     const s = H[i];
@@ -568,10 +570,10 @@ function bossSaldiriAltCiz(ctx) {
     if (!bsGorunur(s.x, s.y, yaricap + 60)) continue;
     if (!renk) renk = bsRenk();
     switch (s.k) {
-      case BS_VURUS: case BS_METEOR: case BS_HALKA: bsDaire(ctx, s, renk, az); break;
+      case BS_VURUS: case BS_METEOR: case BS_HALKA: bsDaire(ctx, s, renk, az); if (BSA) bsaDaire(ctx, s, az); break; // BMR2
       case BS_ATILIS: bsSerit(ctx, s, renk, az); break;
       case BS_KANCA: bsKancaCiz(ctx, s, renk, az); break;
-      case BS_BUM: bsBumYol(ctx, s, renk, az); break;
+      case BS_BUM: if (s.t >= s.d || !(BSA && bsaBumYol(ctx, s, az))) bsBumYol(ctx, s, renk, az); break;
       case BS_YELPAZE: bsYelpaze(ctx, s, renk, az); break;
       case BS_SARMAL: bsSarmalUyari(ctx, s, renk, az); break;
     }
@@ -605,7 +607,7 @@ function bsKancaCiz(ctx, s, renk, az) {
     ctx.globalAlpha = 0.5; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(s.x + ca * s.b, s.y + sa * s.b, 12, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 0.5 + 0.3 * ilerleme; bsOk(ctx, s.x + ca * s.b * 0.55, s.y + sa * s.b * 0.55, s.a, 9);
-  } else { // zincir: boss'tan ucuna halkalar, uçta kanca
+  } else if (!(typeof bsaResim === "function" && bsaResim("kanca") && bsaResim("halka-zincir"))) { // zincir: boss'tan ucuna halkalar, uçta kanca (BMR2: resimlisi üst katmanda)
     const uc = bsKancaUc(s);
     if (uc > 2) {
       ctx.globalAlpha = 0.85; ctx.lineWidth = 6;
@@ -672,8 +674,10 @@ function bossSaldiriUstCiz(ctx) {
   for (let i = 0; i < H.length; i++) {
     const s = H[i];
     if (s.k === BS_METEOR && s.t >= 0 && typeof boss3dMeteorCiz === "function") { if (bsGorunur(s.x, s.y, 360)) boss3dMeteorCiz(ctx, s, az); continue; } // BSM1: düşen 3B meteor taşı
+    if (s.k && s.k !== BS_BUM && s.t >= 0 && typeof bsaUst === "function") { if (bsGorunur(s.x, s.y, 480)) bsaUst(ctx, s, az); continue; } // BMR2
     if (s.k !== BS_BUM || s.t < -0.01) continue;
     if (!bsGorunur(s.x, s.y, 320)) continue;
+    if (typeof bsaBumCiz === "function" && bsaBumCiz(ctx, s, az)) continue; // BMR2: ülkenin kendi bumerangı
     if (!renk) renk = bsRenk();
     const e = s.t - s.d;
     ctx.save();

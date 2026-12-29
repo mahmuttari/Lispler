@@ -26,6 +26,10 @@
 - `www/uc-avci.js` `hrkIskelet`: yalnız canlı çizilen iskelette (masaüstü tek kişilik) dönüşte gövde geriden gelir, baş önce döner; atışta baş savrulur. Nişanda gövdeye dokunmaz (namlu ucu oynamaz), pişirmede çalışmaz.
 - `www/game.js`: `drawCharacter`, `drawBot` (dönüşüm), `damagePlayer`, `damageBot` (darbe itkisi). Konum, hız, hasar, atış anı, sunucu ve Firebase değişmedi. Sınama `test/hrk1` (tarayıcısız).
 - Eksik kalanlar (onay sonrası): öteki 11 avcı ve bot için açmak (`HRK.acik`), hayaletler ve yardımcı birlikler (hazır kare sayfalarıyla çiziliyor, aynı katman bağlanabilir), saç/şapka/pelerin sallanması (modellerde ayrı kemik yok, Blender'da ayırmak gerekir), yere düşme ve dirilme hareketi (bugün yok: ölen avcı hemen hayalet resmine döner).
+## 29 Aralık 2026 (web yayını, kullanıcı onayı): BMR2 boss atışları güzelleşti (istek: bossların atışları, özellikle bumerang olanlar; BMR1'in üç oyuncu silahı kalır)
+- `www/boss-atis.js` (boss-saldiri.js'ten hemen sonra yüklenir): yalnız çizim. Sekiz boss bumerangı (`BSA_TEMA`), bumerang atan 20 ülkeye dağıtılır (`BSA_ULKE`; rota değişirse `test/bmr2` düşer, liste yenilenir). Kanca, yer vuruşu, dev halka, atılış, yelpaze ve sarmal da resimli.
+- Süre, yol, hız, hasar ve isabet alanı değişmedi (sınama eski sürümün sayısıyla karşılaştırır). Havadaki merminin türü hızından okunur, ağ paketi değişmedi. Resim inmemişse eski çizim sürer.
+- Görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-BOSS-ATIS.md`, BS10 ve BS11 → `araclar/bmr2_kes.py`, 150 KB). Yeni ses yok. Sınama `test/bmr2.test.mjs`. Gerçek telefonda ve çevrimiçi odada denenmedi.
 
 ## 29 Aralık 2026 (yerel, MARFEN): NML3 mermi 12 avcıda silahın ucundan çıkar (web yayını 29 Ara; kullanıcı: "bir sıkıntı olursa onları düzeltir tekrar yayınlarsın")
 

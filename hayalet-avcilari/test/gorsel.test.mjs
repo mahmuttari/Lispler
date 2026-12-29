@@ -47,7 +47,7 @@ await p.addInitScript(() => { window.GORSEL_HEPSI = true; /* YUK1: bu test büt�
 await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
 await p.goto(adres, { waitUntil: 'load' });
 await p.waitForFunction(() => typeof hayaletResmiCiz === 'function' && typeof startGame === 'function');
-await p.waitForFunction((n) => Object.keys(GORSEL).length === n, Object.keys(LISTE).length, { timeout: 10000 });
+await p.waitForFunction((n) => Object.keys(GORSEL).length >= n, Object.keys(LISTE).length, { timeout: 10000 });
 // Bu sınama eski 2D/resim çizim yolunu doğrular; yeni 3D avcı katmanı (uc-avci.test.mjs) kapatılır.
 await p.evaluate(() => { if (window.UcAvci && typeof UcAvci.kapat === 'function') UcAvci.kapat(); });
 try {

@@ -6,6 +6,9 @@
 - Yalnız görüntü ve ses: çarpışma, ağ, kayıt alanı yok; her telefonda canlıların yeri ayrıdır. Oda sunucusu değişmedi.
 - Yük: İran'da yaklaşık 40 MB sekme + 150 MB ekran kartı belleği; akıcılık ölçümü kararsız (48 → 30 ve 50 → 51 kare/sn). Gerçek telefonda ve çevrimiçi odada denenmedi.
 - Sınama `test/dnz1.test.mjs`.
+## 29 Aralık 2026 (yerel, MARFEN): MHT2 oyuncular ülke haritasında birbirini görür (web yayını 29 Ara; kullanıcı: "Haritada oyuncu konumlarını oyundar.net'e yayınla"; Play yok)
+- `www/ulke-haritasi.js` arkadaslarYaz: çevrimiçi Dünya Turu odasında öbür avcılar renkli nokta (renk kimlik sırasından, her cihazda aynı); ad büyük haritada ve kutu 240 px'ten genişken. Ölen ve mağaradaki (ağızda durur) oyuncu soluk. Gizli hayaletin yeri yazılmaz.
+- Veri `online.remotePlayers`; sunucu ve Firebase kuralı değişmedi. Sınama `test/mht2.test.mjs` (10, emülatör). Gerçek internette iki telefonla denenmedi.
 
 ## 28 Aralık 2026 (yerel, MARFEN): BRL2 yardımcı birlik 3 boyutlu, web yayını (kullanıcı onayı 28 Aralık: "Yardımcı birlikleri oyundar.net'e yayınla"; "Meshi AI ile onları 3 boyutlu hale getirip öyle ekleyelim. Eklerken çözünürlükleri çok düşmesin.")
 

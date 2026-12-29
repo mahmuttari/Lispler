@@ -1,5 +1,11 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### HRK2: Kinkin'de 16 resimli yürüyüş (29 Ara, yerel, yayın onayı yok)
+- Pişmiş yürüyüşte adım döngüsü yalnız Kinkin'de 8 yerine 16 resim (yarım kareler 0, 0.5 … 7.5). `uc-avci.js`: `YURU_INCE`, `yuruInce`, `yuruKare`; `kareAl`, `katmanliCiz`, `katmanAl` komşu listesi, `isinmaBaslat` (yarım kareler tam karelerden sonra pişer). HRK kapalıyken (`hayaletAvcilariHrk=0`) eski 8 resme döner.
+- Ölçüm (yazılım GL, bu bilgisayar): pişmiş duruş 960 → 1219, önbellek 34,8 MB → 42,6 MB (yaklaşık +7,9 MB, yalnız Kinkin). Kare süresi ortalaması 22–24 ms → 26 ms (makine yoğundu, gürültü payı içinde; kesin sonuç sayılmaz). Gerçek telefonda denenmedi.
+- adm1: 35 ✓, 1 ✗ (rani, canlı sürümde de düşen bilinen madde); Kinkin ayak kayması 0 px. Sınamanın ısınması yarım kareleri de pişirecek biçimde güncellendi. hrk1 8/8, atd1 24/24.
+- 12 avcının hepsine yayılırsa bellek artışı avcı başına yaklaşık 8 MB olur (sahnede aynı anda kaç ayrı avcı varsa o kadar).
+
 ## 29 Aralık 2026 (yerel, MARFEN): HRK1 hareket canlılığı, ÖRNEK yalnız Kinkin (yayın onayı YOK; kullanıcı: "karakterlerin yürüyüşleri, hareketleri, bütün bu aksiyonları daha güzel, daha akıcı, daha detaylı")
 
 - `www/hareket-canli.js` (yeni): yaylı çizim dönüşümü, ayak çizgisi çevresinde eğilme ve ez-uzat. Kalkışta uzama, duruşta çöküp geriye yaylanma, gidiş yönüne yatma, atışta nişanın tersine sallanma, darbede büzülme. Pişmiş karelerde de çalışır (telefon, çevrimiçi, bot). Dururken dönüşüm yok. `HRK.acik` = örnekteki avcılar; localStorage `hayaletAvcilariHrk` "1" hepsi, "0" kapalı. Az hareket tercihinde kapalı.

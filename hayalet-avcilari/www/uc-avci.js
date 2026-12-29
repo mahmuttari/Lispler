@@ -2562,7 +2562,7 @@ function kareAl(poz, o, rec, simdi) {
   if (poz === "idle") return Math.floor((((simdi % 1600) + 1600) % 1600) / 400) % 4;
   if (poz === "walk" || poz === "run") {
     const t = (((o.walkPhase || 0) * 12) % ikiPi + ikiPi) % ikiPi;
-    return Math.round(t / ikiPi * 8) % 8; // ADM1: en yakın pişmiş kare (aşağı yuvarlamak ayağı yarım kare geriden sürerdi)
+    return yuruKare(o.charKey, t / ikiPi * 8); // ADM1: en yakın pişmiş kare (aşağı yuvarlamak ayağı yarım kare geriden sürerdi)
   }
   if (poz === "shoot") return rec > 0.8 ? 1 : 0;
   if (oturPozMu(poz)) return 0; // SUR1: oturuş tek kare (özel duruşun 8 karesi boşuna pişmesin)
@@ -2913,12 +2913,14 @@ function isinmaBaslat(charKey, costumeIdx, gunKey, nisan, boyut, sRef, kk, dir) 
   _isinmaBasladi.add(grup);
   const yakinDir = (d) => Math.min(Math.abs(d - dir), DIR_SAY - Math.abs(d - dir));
   const liste = [];
+  const ince = yuruInce(charKey); // HRK2: yarım kareler tam karelerden sonra pişer
   const ekle = (d, poz, kn, ni, pi) => {
     for (let k = 0; k < kn; k++) liste.push({ grup, charKey, costumeIdx, gunKey, dir: d, poz, kare: k, nisan: ni, boyut, sRef, kk, pi });
   };
   for (let d = 0; d < DIR_SAY; d++) {
     ekle(d, "walk", 8, false, 0); for (const ni of [false, true]) ekle(d, "idle", 4, ni, 1); // YUR1: nişanlı yürüyüş katmanlardan
     ekle(d, "shoot", 2, true, 2); // geri tepmede nişan hep açık (pozAl)
+    if (ince) for (let k = 0.5; k < 8; k++) for (const poz of ["walk", "bacak"]) liste.push({ grup, charKey, costumeIdx, gunKey, dir: d, poz, kare: k, nisan: false, boyut, sRef, kk, pi: 500 });
     ekle(d, "bacak", 8, false, 3); ekle(d, "ust", 1, true, 3); ekle(d, "ust", 1, false, 3); ekle(d, "ustA", 2, true, 3); // YUR1
   }
   const skor = (g) => {
@@ -3148,6 +3150,10 @@ function hafifIste(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sR
 
 // UC3K: kareye sığarsa veya ilk görünüşte pişir; yoksa yakın duruşu bas, eksiği boş zamana bırak.
 // Yürüme fazı -> 0..8 (0 = sağ ayak adımının ortası)
+// HRK2: pişmiş yürüyüşte adım döngüsü 8 yerine 16 resim (yarım kareler: 0, 0.5, 1 ... 7.5). Örnek aşaması: yalnız YURU_INCE içindeki avcılar.
+const YURU_INCE = { kinkin: 1 };
+function yuruInce(charKey) { return !!YURU_INCE[charKey] && typeof hrkAcikMi === "function" && hrkAcikMi(charKey); }
+function yuruKare(charKey, kf) { const n = yuruInce(charKey) ? 2 : 1; return (Math.round(kf * n) / n) % 8; }
 function yuruKf(faz) { const kf = (faz || 0) * 12 / (Math.PI * 2) * 8; return kf - Math.floor(kf / 8) * 8; }
 function katmanAl(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk, pisir) {
   const anahtar = anahtarYap(charKey, costumeIdx, gunKey, dir, poz, nisan, kare, boyut);
@@ -3164,7 +3170,7 @@ function katmanAl(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRe
   }
   hafifIste(charKey, costumeIdx, gunKey, dir, poz, kare, nisan, boyut, sRef, kk);
   // Yakını: aynı katmanın ±1 yön ve ±1 karesi (ayak kilidi yerini düzeltir)
-  for (const [dd, dk] of [[0, 1], [0, 7], [1, 0], [15, 0], [1, 1], [15, 7]]) {
+  for (const [dd, dk] of [[0, 0.5], [0, 7.5], [0, 1], [0, 7], [1, 0], [15, 0], [1, 1], [15, 7]]) {
     if (dk && poz !== "bacak") continue;
     s = _onbellek.get(anahtarYap(charKey, costumeIdx, gunKey, (dir + dd) % DIR_SAY, poz, nisan, dk ? (kare + dk) % 8 : kare, boyut));
     if (s) return s;
@@ -3176,7 +3182,7 @@ function katmanliCiz(ctx, secenek, charKey, costumeIdx, gunKey, size, x, y, kk, 
   const ayri = Math.min(Math.abs(dirB - dir), DIR_SAY - Math.abs(dirB - dir));
   if (!(rec > 0.05) && !nisan && ayri < 2) return false;
   const uKare = rec > 0.05 ? (rec > 0.8 ? 1 : 0) : 0, uPoz = rec > 0.05 ? "ustA" : "ust", uNisan = rec > 0.05 || !!nisan;
-  const kf = yuruKf(secenek.walkPhase), kare = Math.round(kf) % 8;
+  const kf = yuruKf(secenek.walkPhase), kare = yuruKare(charKey, kf);
   // Isınma kaydı yalnız bu yoldan geçen avcıda da başlasın
   if (kimlik === "ben" || kimlik === "bot") rolAta(kimlik, charKey, costumeIdx, gunKey, boyut, sRef, kk, dir, uNisan);
   const B = katmanAl(charKey, costumeIdx, gunKey, dirB, "bacak", kare, false, boyut, sRef, kk, !hafif);

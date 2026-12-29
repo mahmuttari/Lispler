@@ -42,11 +42,12 @@ async function benzet(p, ayar) {
     const ciz = (o, fz) => UcAvci.ciz(ctx, { charKey: a.ck, costumeIdx: 0, x: o.x, y: o.y, size: a.boyut, aci, yuruyor: fz > 0, walkPhase: fz, kimlik: kim, gunKey: '', adm: fz > 0 && typeof admDurumAl === 'function' ? admDurumAl(kim) : null });
     // ısınma: bu yönün sekiz yürüme karesi pişsin (oyundaki ısınmanın yerini tutar)
     // (yük altında pişirme bütçesi karede tek duruşa izin verir: duruş gerçekten pişene kadar beklenir, en çok 40 deneme)
-    for (let k = 0; k < 8; k++) {
+    // HRK2: 16 resimli avcıda yarım kareler de pişsin (8 resimli avcıda yarım adım komşu tam kareye yuvarlanır, zararsız)
+    for (let k = 0; k < 8; k += 0.5) {
       for (let i = 0; i < 40; i++) {
         ciz({ x: 450, y: 350 }, k * P / 8 + 1e-6); UcAvci.kareBitti(5); await rAF();
         const ay = UcAvci.ayaklar(kim);
-        if (ay && ay.tam && ay.kare === k && ay.poz === 'walk') break;
+        if (ay && ay.tam && ay.poz === 'walk') break;
       }
     }
     const o = { x: 450, y: 350, faz: 0, yurume: 0, charKey: a.ck, costumeIdx: 0, dead: false, aci3d: aci };

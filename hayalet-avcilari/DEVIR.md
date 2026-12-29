@@ -1,5 +1,9 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): MHT2 oyuncular ülke haritasında birbirini görür (web yayını 29 Ara; kullanıcı: "Haritada oyuncu konumlarını oyundar.net'e yayınla"; Play yok)
+- `www/ulke-haritasi.js` arkadaslarYaz: çevrimiçi Dünya Turu odasında öbür avcılar renkli nokta (renk kimlik sırasından, her cihazda aynı); ad büyük haritada ve kutu 240 px'ten genişken. Ölen ve mağaradaki (ağızda durur) oyuncu soluk. Gizli hayaletin yeri yazılmaz.
+- Veri `online.remotePlayers`; sunucu ve Firebase kuralı değişmedi. Sınama `test/mht2.test.mjs` (10, emülatör). Gerçek internette iki telefonla denenmedi.
+
 ## 28 Aralık 2026 (yerel, MARFEN): BRL2 yardımcı birlik 3 boyutlu, web yayını (kullanıcı onayı 28 Aralık: "Yardımcı birlikleri oyundar.net'e yayınla"; "Meshi AI ile onları 3 boyutlu hale getirip öyle ekleyelim. Eklerken çözünürlükleri çok düşmesin.")
 
 - Dört gövde Meshy'de (120 kredi harcandı, 25 kaldı); 30.000 üçgene sadeleştirme, iskelet ve hazır hareketler ücretsiz. GLB'ler depoda değil: `C:/dev/birlik-deneme/glb/{okcu,mizrak,buz,top}.glb` (30 MB'lık dosyalar).

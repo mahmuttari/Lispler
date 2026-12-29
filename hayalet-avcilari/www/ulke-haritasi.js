@@ -671,7 +671,7 @@
     if (!kutu) {
       kutu = document.createElement("div"); kutu.id = "uh-harita";
       kutu.style.cssText = "position:fixed;left:10px;top:130px;width:172px;height:74px;border-radius:10px;border:2px solid rgba(255,255,255,.75);background:#1479c4 center/100% 100%;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
-      nokta = document.createElement("i"); nokta.style.cssText = "position:absolute;width:10px;height:10px;margin:-6px 0 0 -6px;border-radius:50%;background:#ffd23e;border:2px solid #7a1020;box-shadow:0 0 6px #fff";
+      nokta = document.createElement("i"); nokta.style.cssText = "position:absolute;width:10px;height:10px;margin:-6px 0 0 -6px;border-radius:50%;background:#ffd23e;border:2px solid #7a1020;box-shadow:0 0 6px #fff;z-index:1";
       kutu.appendChild(nokta); document.body.appendChild(kutu); kutuParmak();
     }
     kutuYerlestir(); kutu.style.display = "block";
@@ -721,11 +721,35 @@
     window.addEventListener("pointerup", birak, true); window.addEventListener("pointercancel", birak, true); kutu.addEventListener("lostpointercapture", birak);
     kutu.addEventListener("wheel", (e) => { e.preventDefault(); const k = kutuYerlestir(); ayarla(k.o * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY, e.clientX, e.clientY, k); kaydet(); }, { passive: false });
   }
+  // MHT2: çevrimiçi odada öbür avcılar da haritada görünür. Konum odadan zaten gelir (online.remotePlayers); yeni ağ verisi yok.
+  // Renk kimlik sırasından çıkar: sıra her cihazda aynı olduğundan bir oyuncu herkeste aynı renktir. Gizli hayaletin yeri yazılmaz.
+  const ARK_RENK = ["#4dd8ff", "#7CFF6B", "#ff7ad9", "#ff9d3c", "#b79bff", "#ff5c5c", "#ffffff"];
+  function arkadaslarYaz(kap, cap, adli) {
+    const l = kap._ark || (kap._ark = new Map()), on = typeof online === "object" && online && online.mode ? online : null, uz = (on && on.remotePlayers) || {};
+    for (const [uid, el] of l) if (!uz[uid]) { el.remove(); l.delete(uid); }
+    if (!on) return;
+    const sira = [on.uid, ...Object.keys(uz)].sort();
+    for (const uid in uz) {
+      const r = uz[uid]; let el = l.get(uid);
+      if (!r || !Number.isFinite(r.x) || !Number.isFinite(r.y)) { if (el) el.style.display = "none"; continue; }
+      if (!el) {
+        el = document.createElement("i"); el.className = "uh-ark"; el.appendChild(document.createElement("b")); kap.appendChild(el); l.set(uid, el);
+        el.style.cssText = `position:absolute;box-sizing:border-box;width:${cap}px;height:${cap}px;margin:${-cap / 2}px 0 0 ${-cap / 2}px;border-radius:50%;border:2px solid #10233f;box-shadow:0 0 4px #fff;pointer-events:none;font-style:normal`;
+        el.firstChild.style.cssText = "position:absolute;bottom:100%;margin-bottom:2px;padding:1px 5px;border-radius:7px;background:rgba(10,20,45,.82);color:#fff;font:700 11px/1.3 system-ui,sans-serif;white-space:nowrap";
+      }
+      const ox = Math.max(0, Math.min(1, r.x / W)), oy = Math.max(0, Math.min(1, r.y / H)), ad = el.firstChild, yazi = String(r.name || "?").slice(0, 10);
+      Object.assign(el.style, { display: "block", left: ox * 100 + "%", top: oy * 100 + "%", background: ARK_RENK[sira.indexOf(uid) % ARK_RENK.length], opacity: r.dead || r.magarada ? "0.4" : "1" }); // mağaradaki avcı ağızda, soluk durur (MGR8)
+      if (ad.textContent !== yazi) ad.textContent = yazi;
+      ad.dir = "auto"; ad.style.display = adli ? "block" : "none";
+      ad.style.left = ox < 0.75 ? "-4px" : "auto"; ad.style.right = ox < 0.75 ? "auto" : "-4px"; // ad haritanın kenarından taşmasın
+      ad.style.bottom = oy < 0.2 ? "auto" : "100%"; ad.style.top = oy < 0.2 ? "calc(100% + 2px)" : "auto";
+    }
+  }
   function acilisGoster(elle) { perdeAn = elle ? -1 : -2; }
   function perdeAc(sure) {
     if (!perde) { perde = document.createElement("div"); perde.id = "uh-perde"; perde.style.cssText = "position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(6,30,58,.72);transition:opacity .5s;pointer-events:none"; document.body.appendChild(perde); perde.appendChild(document.createElement("div")); }
     const ic = perde.firstChild; ic.style.cssText = `position:relative;width:min(94vw,${W / H * 86}vh);aspect-ratio:${W}/${H};border-radius:18px;border:4px solid #fff;background:url(${buyukHarita.url}) center/100% 100%;box-shadow:0 10px 40px rgba(0,0,0,.6)`;
-    const p = game.player; ic.innerHTML = `<i style="position:absolute;left:${p.x / W * 100}%;top:${p.y / H * 100}%;width:18px;height:18px;margin:-11px 0 0 -11px;border-radius:50%;background:#ffd23e;border:3px solid #7a1020"></i>`;
+    const p = game.player; ic.innerHTML = `<i style="position:absolute;left:${p.x / W * 100}%;top:${p.y / H * 100}%;width:18px;height:18px;margin:-11px 0 0 -11px;border-radius:50%;background:#ffd23e;border:3px solid #7a1020;z-index:1"></i>`; ic._ark = null; arkadaslarYaz(ic, 16, true);
     perde.style.display = "flex"; perde.style.opacity = "1"; perdeAn = performance.now() + sure;
   }
   function haritaGuncelle() {
@@ -733,7 +757,9 @@
     if (!buyukHarita) { const c = U.haritaResmi(1400); buyukHarita = { c, url: c.toDataURL("image/webp", 0.85) }; haritaKutusu(true); kutu.style.backgroundImage = `url(${buyukHarita.url})`; }
     haritaKutusu(true);
     if (game.player) { nokta.style.left = game.player.x / W * 100 + "%"; nokta.style.top = game.player.y / H * 100 + "%"; }
-    if (perdeAn === -1 || perdeAn === -2) perdeAc(perdeAn === -2 ? 2600 : 2000);
+    arkadaslarYaz(kutu, 10, kutu.offsetWidth >= 240); // büyütülünce adlar da yazılır
+    if (perde && perde.style.display === "flex" && perdeAn > 0) { const ic = perde.firstChild, b = ic.firstChild; if (game.player && b) { b.style.left = game.player.x / W * 100 + "%"; b.style.top = game.player.y / H * 100 + "%"; } arkadaslarYaz(ic, 16, true); }
+    if (perdeAn === -1 || perdeAn === -2) perdeAc(typeof online === "object" && online && online.mode ? 3500 : perdeAn === -2 ? 2600 : 2000);
     else if (perdeAn && n > perdeAn) { perde.style.opacity = "0"; if (n > perdeAn + 600) { perde.style.display = "none"; perdeAn = 0; } }
   }
   // Menüye dönünce kutu gizlenir

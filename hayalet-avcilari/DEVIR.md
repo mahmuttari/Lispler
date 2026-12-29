@@ -1,5 +1,11 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): KOY3 köy malzeme işareti + ONR1 onarım merkezi (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Köyde biriken malzemeleri belirten bir işaret olsun." ve "Onarmaları da ana ekranda anımsattırabilirsin. Hatta onarım merkezi diye bir yer açıp orada onarılabilir")
+- `www/koy.js` koyUrunler: günlük ürünü bekleyen ev, kuyu, bahçenin üstünde zıplayan balon (💰/💎/🍓 ve miktar); dokununca hepsi toplanır. Menüdeki Köyüm yapısında aynı simgeler. Ürün günde bir kez tam gelir, kademeli dolmaz; "depo doldu" durumu yoktur. Eski `koy-hazir` parlaması KSB1'den beri kasaba.css'teki `animation: none` yüzünden görünmüyordu.
+- `www/onarim.js`: bütün avcıların yıpranmış zırhları ve satın alınmış botlar tek listede; tek tek ya da "Hepsini onar". Bedeller eski (avci-zirh.js, bot-dayanim.js). Menüde yeni yapı `#menu-onarim` (ks26, ChatGPT); rozet yıpranmışta turuncu, kırıkta kırmızı. Dükkândaki onarım da durur.
+- `www/kasaba.css` ızgarası 20 sütun: son sırada 5 yapı. Sınama `test/onr1.test.mjs`; `ksb1` 16 yapıya güncellendi. Gerçek telefonda denenmedi.
+
+
 ## 29 Aralık 2026 (yerel, MARFEN): PST1 zengin yarış pisti, örnek Orman (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Bu pistler çok basit olmuş.")
 - `www/yaris.js`: `resim` alanlı pist büyük dünyadır (orman2: 2160×1440, 799 yol noktası, 2 tur, ~55 sn); kamera oyuncuyu izler, küçük harita, hareketli süsler (`sus`), yoldan 0,9 sn uzak kalan araba yola konur. Yol genişliği noktaya göre değişir.
 - Rekor `save.yaris.en.orman2`'de sıfırdan başlar; eski `en.orman` silinmez. Kumsal ve mezarlık eski tek ekranlık düzende çalışır.

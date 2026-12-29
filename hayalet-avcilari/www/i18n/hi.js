@@ -2868,4 +2868,10 @@ I18N.hi = {
   "👻 Hayalet": "👻 भूत", // LBO1
   "🔁 Tekrar oyna": "🔁 फिर खेलो", // LBO1
   "🤝 Berabere!": "🤝 बराबरी!", // LBO1
+  "Onarım": "मरम्मत", // ONR1
+  "Onarım Merkezi": "मरम्मत केंद्र", // ONR1
+  "Onarım bekleyen: {n}": "मरम्मत बाकी: {n}", // ONR1
+  "Her şey sağlam! Onarılacak bir şey yok.": "सब कुछ ठीक है! मरम्मत के लिए कुछ नहीं।", // ONR1
+  "Hepsini onar": "सब ठीक करो", // ONR1
+  "🔧 Hepsi onarıldı!": "🔧 सब ठीक हो गया!", // ONR1
 };

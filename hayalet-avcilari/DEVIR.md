@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 29 Aralık 2026 (yerel, MARFEN): KYK1 Beri'nin kayığı (YEREL, yayın onayı yok; kullanıcı: "Beri suyun üstünde yürüyebiliyor. Bu özelliğini açabilmesi paralı olsun. 50.000 lira gibi iyi bir para … altına bir tane kayık gibi bir şey koyalım … Bölüm bitmeden karşıya geçemesin.")
+## 29 Aralık 2026 (yerel, MARFEN): KYK1 Beri'nin kayığı (web yayını 29 Ara; kullanıcı: "Beri'nin kayığını … oyundar.net'e yayınla"; Play yok; kullanıcı: "Beri suyun üstünde yürüyebiliyor. Bu özelliğini açabilmesi paralı olsun. 50.000 lira gibi iyi bir para … altına bir tane kayık gibi bir şey koyalım … Bölüm bitmeden karşıya geçemesin.")
 - `www/kayik.js`: kayık 50.000 💰 (oyun parası) ile bir kez alınır; mağazada Efsane Özellikler ya da Beri'nin sayfası. Kayıt `save.kayik`. Alınmadan Beri için de su engeldir; Beri'yi önceden açmış oyuncu da kayığı alır.
 - Kilit: nehre girilir ama kilitli geçidin orta çizgisi geçilmez (`kayikYonu`, yön sunucuya gitmeden süzülür; `kayikSinir` son denetim). Çizgi harita boyunca sürer, denizden dolaşılmaz. Nehirlerin birleştiği yerde (Mısır, Japonya, Arjantin) açık geçitten sonra sıradaki kilitli nehir durdurur. Oda sunucusu değişmedi.
 - Görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-KAYIK.md` → `araclar/kayik_kes.py`), ses ElevenLabs (`araclar/ses_uret_kayik.py`).

@@ -295,8 +295,17 @@ export async function metin(u, uygula = false) {
     await yaz(uygula, 'PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } },
       'içerik hakları: üçüncü taraf içerik yok');
   }
-  const info = await duzenlenenBilgi(app);
+  let info = await duzenlenenBilgi(app);
   if (!info) throw new Error('uygulama bilgisi (appInfo) yok');
+  // Satıştaki sürümün uygulama bilgisi kilitlidir; düzenlenebilir kopya yeni sürüm açılınca oluşur. Bu yüzden önce sürüm.
+  if (uygula && /READY_FOR_(SALE|DISTRIBUTION)/.test(info.attributes.state || info.attributes.appStoreState || '')) {
+    const var_ = await hepsi(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS`);
+    if (!var_.some((x) => x.attributes.versionString === s || DUZENLENIR.test(x.attributes.appStoreState || x.attributes.appVersionState || ''))) {
+      await yaz(uygula, 'POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: s, copyright: TELIF, releaseType: 'MANUAL' },
+        relationships: { app: { data: { type: 'apps', id: app.id } } } } }, `yeni App Store sürümü ${s}`);
+      info = await duzenlenenBilgi(app);
+    }
+  }
   const [k1, k2] = A.kategori;
   const pc = info.relationships?.primaryCategory?.data?.id, sc = info.relationships?.secondaryCategory?.data?.id;
   if (pc !== k1 || (sc || null) !== (k2 || null)) {

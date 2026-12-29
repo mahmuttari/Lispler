@@ -54,6 +54,5 @@
 # metinleri taşıyan 1.0.3 (5). Önce plan (hiçbir şey yazılmaz):
 # (yapıldı, koşu 52597533603) plan: üretimde 1.0.2 (4) completed; metinler sınırlarda; 1.0.3 (5) üretime konacak.
 # Sahibin yukarıdaki sözüyle: mağaza metinleri ve 1.0.3 (5) Google incelemesine / yayına:
-magaza uygula
-yukle yayinla uygula
-durum
+# (yapıldı, koşu 52597814463) magaza uygula → tr-TR ve en-US metinleri yazıldı; yukle yayinla uygula → 1.0.3 (5) üretimde, completed;
+#   Google'ın incelemesinden sonra yayına çıkar (API inceleme durumunu göstermez).

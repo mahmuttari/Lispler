@@ -1619,10 +1619,36 @@
     if (!tv) return false;
     const px = Number.isFinite(ekranX) ? ekranX : (g.player.x - ((g.camera && g.camera.x) || 0));
     const py = Number.isFinite(ekranY) ? ekranY : (g.player.y - ((g.camera && g.camera.y) || 0));
+    if (isikHizliCiz(ctx, tv, px, py, W, H)) return true;
     ctx.save();
     ctx.globalAlpha = _isikAlfa;
     ctx.drawImage(tv, px - W, py - H);
     ctx.restore();
+    return true;
+  }
+
+  // AKC1: avcı ekranda aynı yerde durdukça (kamera onu ortada tutar) halka, aygıt çözünürlüğünde ekran boyu tek resimden
+  // ölçeksiz basılır. Avcı ekranda kayıyorsa, halka sönüyorsa ya da dönüşüm eğikse eski yol kullanılır.
+  let _isikH = null, _isikDur = 0, _isikPx = NaN, _isikPy = NaN;
+  function isikHizliCiz(ctx, tv, px, py, W, H) {
+    if (_isikAlfa < 1 || typeof ctx.getTransform !== "function") { _isikDur = 0; return false; }
+    const m = ctx.getTransform();
+    if (m.b !== 0 || m.c !== 0 || m.a !== m.d || !(m.a > 0)) { _isikDur = 0; return false; }
+    const dx = Math.round(m.a * px + m.e), dy = Math.round(m.d * py + m.f); // avcının aygıt pikseli
+    if (dx !== _isikPx || dy !== _isikPy) { _isikPx = dx; _isikPy = dy; _isikDur = 0; return false; }
+    const cw = ctx.canvas.width, ch = ctx.canvas.height;
+    if (!_isikH || _isikH.cw !== cw || _isikH.ch !== ch || _isikH.dx !== dx || _isikH.dy !== dy || _isikH.tv !== tv || _isikH.a !== m.a) {
+      if (++_isikDur < 12) return false; // yeri oturmadan resim pişirilmez
+      try {
+        const c = (_isikH && _isikH.c) || document.createElement("canvas");
+        if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+        const g = c.getContext("2d"); if (!g) return false;
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch);
+        g.setTransform(m.a, 0, 0, m.d, m.e, m.f); g.drawImage(tv, px - W, py - H);
+        _isikH = { c, cw, ch, dx, dy, tv, a: m.a };
+      } catch (e) { _isikH = null; return false; }
+    }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(_isikH.c, 0, 0); ctx.restore();
     return true;
   }
 

@@ -566,13 +566,33 @@
     const t = an(), kat = (b, dx, dy, a) => { ctx.globalAlpha = a; for (let j = Math.floor((y0 - dy) / b); j * b + dy < y1; j++) for (let i = Math.floor((x0 - dx) / b); i * b + dx < x1; i++) ctx.drawImage(R.deniz, i * b + dx, j * b + dy, b + 1, b + 1); };
     kat(512, (t * 9) % 512, Math.sin(t * 0.5) * 7, o); kat(730, -(t * 13) % 730, Math.cos(t * 0.4) * 9 + 200, 0.38 * o); ctx.globalAlpha = 1;
   }
+  // AKC1: tam ekran deniz, aygıt çözünürlüğünde önceden pişirilmiş iki karo desenle boyanır (kaydırma tam piksele oturur).
+  // Ölçekli 10 resim yerine iki dolgu; görüntü ve hareket aynı. Dönüşüm eğikse ya da desen kurulamazsa eski yola düşer.
+  let dzD = null;
+  function denizDesenli(ctx, x0, y0, x1, y1) {
+    if (typeof DOMMatrix !== "function" || typeof CanvasPattern === "undefined" || !CanvasPattern.prototype.setTransform || typeof ctx.getTransform !== "function") return false;
+    const m = ctx.getTransform(); if (m.b !== 0 || m.c !== 0 || m.a !== m.d || !(m.a > 0)) return false;
+    if (!dzD || dzD.a !== m.a || dzD.im !== R.deniz) {
+      dzD = { a: m.a, im: R.deniz, kat: null };
+      try {
+        dzD.kat = [512, 730].map((b) => { const px = Math.max(1, Math.round(b * m.a)), c = document.createElement("canvas"); c.width = px; c.height = px; c.getContext("2d").drawImage(R.deniz, 0, 0, px, px); return { d: ctx.createPattern(c, "repeat"), k: px / b }; });
+      } catch (_) { dzD.kat = null; }
+    }
+    if (!dzD.kat || !dzD.kat[0].d || !dzD.kat[1].d) return false;
+    const t = an(), boya = (q, dx, dy, a) => {
+      q.d.setTransform(new DOMMatrix([1 / m.a, 0, 0, 1 / m.d, (Math.round(m.a * dx + m.e) - m.e) / m.a, (Math.round(m.d * dy + m.f) - m.f) / m.d]));
+      ctx.globalAlpha = a; ctx.fillStyle = q.d; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    };
+    boya(dzD.kat[0], (t * 9) % 512, Math.sin(t * 0.5) * 7, 1); boya(dzD.kat[1], -(t * 13) % 730, Math.cos(t * 0.4) * 9 + 200, 0.38); ctx.globalAlpha = 1;
+    return true;
+  }
   window.turZeminCiz = function (ctx) {
     if (!U.acik) return o_.zemin(ctx);
     const cam = game.camera, t = an(), vw = game.W, vh = game.H;
     if (!R.deniz) { ctx.fillStyle = "#1479c4"; ctx.fillRect(cam.x, cam.y, vw, vh); return true; }
     const x0 = Math.max(0, cam.x - 2), y0 = Math.max(0, cam.y - 2);
     if (!denizVar(cam.x, cam.y, vw, vh)) return true; // görünümde deniz yok: zemin parçaları tam örter
-    agizKur(); denizDoku(ctx, x0, y0, cam.x + vw, cam.y + vh, 1);
+    agizKur(); if (!denizDesenli(ctx, x0, y0, cam.x + vw, cam.y + vh)) denizDoku(ctx, x0, y0, cam.x + vw, cam.y + vh, 1);
     if (R.kopuk) kopukCiz(ctx, cam, vw, vh, t);
     return true;
   };
@@ -585,29 +605,36 @@
       const yap = () => { const c = document.createElement("canvas"); c.width = bw; c.height = bh; return { c, g: c.getContext("2d"), x: 0, y: 0, dolu: false, liste: null, i: 0, t: 0 }; };
       kp = { w: bw, h: bh, kiyi, on: yap(), arka: yap() };
     }
-    const im = R.kopuk, s = 20 / im.naturalHeight, iw = im.naturalWidth;
+    const kaynak = R.kopuk, s = 20 / kaynak.naturalHeight, iw = kaynak.naturalWidth, ih = Math.ceil(46 / s);
     const kur = () => {
       const a = kp.arka; a.x = Math.round(cam.x - KOPUK_PAY); a.y = Math.round(cam.y - KOPUK_PAY); a.t = t; a.i = 0;
       a.liste = kiyi.filter((q) => !q.agiz && q.x > a.x - 60 && q.x < a.x + bw + 60 && q.y > a.y - 60 && q.y < a.y + bh + 60);
       a.g.setTransform(1, 0, 0, 1, 0, 0); a.g.clearRect(0, 0, bw, bh); a.g.setTransform(1, 0, 0, 1, -a.x, -a.y);
+      // iki dalga bandı tek şerit resmine pişirilir: parça başına iki yerine tek döndürülmüş çizim
+      if (!kp.serit) { kp.serit = document.createElement("canvas"); kp.serit.width = iw; kp.serit.height = ih; }
+      const g = kp.serit.getContext("2d"); g.clearRect(0, 0, iw, ih);
+      for (const f of [0, 0.5]) { const u = (t * 0.17 + f) % 1, dis = 12 - 26 * (1 - u) - 6; g.globalAlpha = Math.sin(u * Math.PI) * 0.75; g.drawImage(kaynak, 0, (6 - dis) / s); }
+      g.globalAlpha = 1;
     };
     const adim = (n) => {
-      const a = kp.arka, c = a.g, u0 = (a.t * 0.17) % 1, u1 = (a.t * 0.17 + 0.5) % 1, son = Math.min(a.liste.length, a.i + n);
+      const a = kp.arka, c = a.g, im = kp.serit, son = Math.min(a.liste.length, a.i + n);
       for (; a.i < son; a.i++) {
         const q = a.liste[a.i], L = q.L + 1.6 + q.ek, sw = L / s, sx = (iw - ((((q.u + q.L + q.ek / 2) / s) % iw) + iw) % iw) % iw;
         c.save(); c.translate(q.x, q.y); c.rotate(q.aci + Math.PI);
-        for (const u of [u0, u1]) {
-          const dis = 12 - 26 * (1 - u) - 6; c.globalAlpha = Math.sin(u * Math.PI) * 0.75;
-          if (sx + sw <= iw) c.drawImage(im, sx, 0, sw, im.naturalHeight, -L / 2, -dis, L, 20);
-          else { const b = iw - sx; c.drawImage(im, sx, 0, b, im.naturalHeight, -L / 2, -dis, b * s, 20); c.drawImage(im, 0, 0, sw - b, im.naturalHeight, -L / 2 + b * s, -dis, (sw - b) * s, 20); }
-        }
+        if (sx + sw <= iw) c.drawImage(im, sx, 0, sw, ih, -L / 2, -6, L, 46);
+        else { const b = iw - sx; c.drawImage(im, sx, 0, b, ih, -L / 2, -6, b * s, 46); c.drawImage(im, 0, 0, sw - b, ih, -L / 2 + b * s, -6, (sw - b) * s, 46); }
         c.restore();
       }
       if (a.i >= a.liste.length) { a.dolu = true; a.liste = null; kp.arka = kp.on; kp.on = a; }
     };
     const on = kp.on;
     if (!on.dolu || cam.x < on.x || cam.y < on.y || cam.x + vw > on.x + bw || cam.y + vh > on.y + bh) { kur(); adim(1e9); } // görünüm öndeki tuvalin dışına taştı: bir kerede kur
-    else { if (!kp.arka.liste) kur(); adim(Math.max(12, Math.ceil(kp.arka.liste.length / 24))); }
+    else { // arka tuval kare hızından bağımsız yaklaşık yarım saniyede dolar (yavaş cihazda köpük kesik kesik atlamasın)
+      if (!kp.arka.liste) kur();
+      const gecen = Math.min(0.2, Math.max(0.008, t - (kp.son || t - 0.016)));
+      adim(Math.max(6, Math.ceil(kp.arka.liste.length * gecen / 0.5)));
+    }
+    kp.son = t;
     ctx.drawImage(kp.on.c, kp.on.x, kp.on.y);
   }
   let dvK = "", dvS = true;

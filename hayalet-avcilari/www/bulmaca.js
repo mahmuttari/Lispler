@@ -234,7 +234,7 @@ function bulOyunCiz() {
   const el = document.getElementById("bulmaca-panel"), a = _bulAktif;
   if (!el || !a) return;
   const k = bulKayit();
-  el.innerHTML = `<div class="kol-album-kutu bul-kutu bul-oyun">` +
+  el.innerHTML = `<div class="kol-album-kutu bul-kutu bul-oyun bul-t-${a.b.tur}">` +
     bulUstHtml(`${BUL_IKON[a.b.tur]} ${escapeHtml(BUL_AD()[a.b.tur])} · ${escapeHtml(BUL_ZOR_AD()[a.b.zor])}`, true) + bulKalpHtml(k) +
     `<div class="bul-alan bul-gir" id="bul-alan"></div></div>`;
   a.ciz(document.getElementById("bul-alan"));
@@ -472,7 +472,8 @@ function bulTangramKur(a) {
     return true;
   };
   a.ciz = (alan) => {
-    const W = Math.min(alan.clientWidth || 340, 440), u = W / TANGRAM.EN;
+    const ust = alan.getBoundingClientRect().top + ((alan.closest(".kol-album") || {}).scrollTop || 0); // SIG1: tahta ekranın kalan yüksekliğine de sığar
+    const W = Math.min(alan.clientWidth || 340, 440, Math.max(150, (window.innerHeight - ust - 98) * TANGRAM.EN / TANGRAM.BOY)), u = W / TANGRAM.EN;
     const kutu = (nk) => { const w = Math.max(...nk.map((q) => q[0])) || 1, h = Math.max(...nk.map((q) => q[1])) || 1; return { w, h, yol: `polygon(${nk.map(([x, y]) => `${(x / w) * 100}% ${(y / h) * 100}%`).join(",")})` }; };
     let h = `<p class="bul-sure" id="bul-sure">⏱ ${bulSureYaz(a.kalan * 1000)}</p><div class="bul-tg" style="width:${W}px;height:${u * TANGRAM.BOY}px">`;
     // hedef tek gölge: bütün parçalar tek path() içinde birleşir (iç çizgiler görünmez, çözüm ele verilmez)
@@ -484,12 +485,12 @@ function bulTangramKur(a) {
     });
     alan.innerHTML = h + `</div><p class="bul-ipucu">${escapeHtml(t("Parçaları sürükleyip gölgeyi doldur. Döndürmek için parçaya dokun."))}</p>`;
     a.donen = a.birakilan = null;
-    let ust = 10;
+    let kat = 10;
     alan.querySelectorAll("[data-tp]").forEach((d) => {
       const p = a.parca[+d.dataset.tp];
       d.onpointerdown = (e) => {
         e.preventDefault(); try { d.setPointerCapture(e.pointerId); } catch (_) {}
-        d.style.zIndex = String(++ust); d.classList.add("bul-tutulan"); bulSes("bulAl");
+        d.style.zIndex = String(++kat); d.classList.add("bul-tutulan"); bulSes("bulAl");
         const bx = e.clientX, by = e.clientY, l0 = p.x * u, t0 = p.y * u; let oynadi = false;
         d.onpointermove = (m) => { const dx = m.clientX - bx, dy = m.clientY - by; if (Math.hypot(dx, dy) > 6) oynadi = true; if (oynadi) { d.style.left = (l0 + dx) + "px"; d.style.top = (t0 + dy) + "px"; } };
         d.onpointerup = (m) => {

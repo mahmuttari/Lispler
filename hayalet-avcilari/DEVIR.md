@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-### TLF1: gerçek telefonlarda çevrimiçi takılma (29 Ara 2026, yerel, YAYIN ONAYI YOK, Play yok)
+### TLF1 YAYINDA: gerçek telefonlarda çevrimiçi takılma, 30 Ara 2026 oyundar.net. Kullanıcı (proje sohbeti, 29 Ara 21:46Z): "Telefon takılma düzeltmelerini oyundar.net'e yayınla". Play'de yok (3.33.0 bunu içermez), gerçek telefonda denenmedi
 - Deneme: 29 Ara 20:25, beş cihaz aynı odada (A55, 13C, Mali-G51, iki Adreno 830). Beşinin de kaydı Firebase'de (`araclar/kayit_oku.mjs --gun 1`). Adreno'lar akıcı; A55 ve 13C 20:27:30 sonrası 8-10 kare/sn.
 - Kayıt okuma: "engel N ms" = tarayıcının uzun kare ölçeri (ana iş parçacığı bloklaması), oyundaki engel önbelleği DEĞİL. "durum N ms değişmedi, kurucu canlı" tek başına kopma değildir (hayaletler oda sunucusunda, MGR8'de herkes mağaradayken durum susar).
 - Kanıtlı neden 1: SRN1 sarnıcının akan suyu (`magara-yapi.js`) ölçekli resim deseniyle boyanıyordu: Iris Xe'de kare 22 ms, 18'i bu. Aygıt ölçeğinde pişmiş tuval deseniyle 9 ms. Beş telefonda 20:26:09-20:27:24 arasındaki kod süresi artışıyla uyumlu.
@@ -8,6 +8,17 @@
 - Açılış: 45 sn'de kalkan perdeye `goster()` yazıyordu (null style). Düşen `type=module` dosyaları artan arayla 5 kez yeniden istenir.
 - Kayıt (`kayit.js`): kurucu değişim nedeni, oda/cihaz özeti (#5 harf; oda kodu, ad, kimlik yazılmaz), konum ve mağara türü, yaşayan tuval belleği. `?deneme=1` bir kez açılınca o cihaz sorunsuz oturumu da gönderir, `?deneme=0` kapatır.
 - Sınama: srn1, mgr1, yd1, kyt1, kyt2 geçti; mgr8-oda 11/11 (emülatör). ksl1 yük altında ara ara, kpr2, don2, ulk2 yayındaki sürümde de düşüyor. A55/13C'deki uzun çöküşün kesin nedeni bulunmadı.
+### PLAY83: 3.33.0 (83) 29 Ara 2026'da Play üretimine %100 gönderildi, Google incelemesinde (koşu 52606151316; kullanıcı: "google play a da son halini yayınla")
+- İçerik: 22-29 Aralık web yayınlarının tamamı ve SIG1. Telefon takılması (TLF1) ve hız değişikliği pakette YOK. AAB derlemesi 52601651544 (27c0858a), 264,6 MB. Sıradaki versionCode ≥ 84.
+- Sınama: srv6, srv14b, kpr-srv, oda1, ayr1, cevrimici-akicilik, sig1, dil, magaza-not geçti; bay1 13/19 (6 madde eski: ODA_SURUM/OYUNCU_SV ve `?sunucu=0` beklentileri güncellenmemiş). Paket Android 14 emülatöründe açıldı, 1. bölüm oynandı, çevrimiçi ekranı açıldı. Gerçek telefonda denenmedi; çevrimiçinde 8-10 kare/sn sorunu açık.
+
+### SIG1: ekranlar telefona sığar, Geri/Hazır/Başlat kaydırmadan görünür YAYINDA: 29 Ara 2026 oyundar.net. Kullanıcı (19:41Z): "Ekran sığdırma işini oyundar.net'e yayınla google play a da son halini yayınla" (Play ayrı işte).
+- Kullanıcı (29 Ara 18:24Z): "Ekranları fitle kaydırarak geri hazır başlat tuşları aramayalım sadece sığmayan karakter mağaza vs sayfalarda kaydırma gereksin".
+- `style.css` sonunda SIG1 bloğu. Başlık sabit Geri ile aynı satırda; lobi, Oda Kur, Oyun Bitti, Ses, Hesap, Dil, Duraklat, Dünya Turu ekrana sığar, yatayda iki sütun. Karakter, mağaza, oda, şampiyon, pasaport ve defterde yalnız liste kutusu kayar.
+- `index.html`: lobide `.lobi-sol`/`.lobi-sag` (dikeyde `display: contents` + `order`), Oda Kur'da `.ok-sol`/`.ok-sag`, Oyun Bitti'de `.go-bilgi`/`.go-dugme`, Hesap'ta `.hesap-kod`/`.hesap-geri`. Lobide karekod küçük, dokununca ortada büyür; avcı adı etiketi (lp-tag) gizli.
+- `game.js` karakter ayrıntısı: `.char-detay-govde` kayar, ✕ ve Seç/Al sabit. `bulmaca.js`: tangram ekranın kalan yüksekliğine göre küçülür. Albüm, görev, foto pencerelerinde ✕ yapışık.
+- Sınama: yeni `test/sig1.test.mjs` 117/117 (360×607, 384×696, 607×360, 696×384). gri1 27, gri2 16, emj1 13, qr1 9, lbo1-oda, gzh1, onr1, koy1, cnv1, cnv3b, yrs1, bul1, bul3, dug1, oda1, sampiyon geçti. gor3b (2), arayuz (3), karakter-ekrani (3), dunya-turu (2) canlı sürümde de aynı maddelerden düşüyor. arkadas sınaması koşulamadı (firebase/node_modules yok). dil (6 dil, taşma yok) geçti.
+- Bilinen: İspanyolca Google girişli Hesap ekranı yatayda yaklaşık 20 px kayar (Geri sabit). Gerçek telefonda denenmedi.
 
 ### KMR4: kamera yüzde 15 yakın, 1050 → 913. YAYINDA: 29 Ara 2026 oyundar.net; kullanıcı (17:13Z): "Kamera yakınlığını oyundar.net'e yayınla". Play yok, gerçek telefonda denenmedi.
 - GÜNCEL DEĞER 913 (yüzde 15 yakın): kullanıcı dört seçenekli görüntüden "%15" seçti (29 Ara 16:53Z). Telefonda ölçek 0,924, görünen 913×422. Görünen pay yatayda 34, dikeyde 16 birim: mantık görüşünün 40 birimlik payından dar, yani ekranın hemen dışındaki (en çok 6–24 birim) hayalet hedeflenebilir. Tablet 1280 artık eski ölçek tavanında (1,35). kmr1 10/10, engel-bicim 16 ✓ 1 ✗ (bilinen "kayarak yürüme"). Aşağıdaki 950 satırları ilk denemedir.

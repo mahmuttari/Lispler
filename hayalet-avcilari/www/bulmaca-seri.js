@@ -106,7 +106,7 @@ function bulHafizaKur(a) {
   a.kart = bulKarisik([...cift, ...cift], a.r);
   a.bulunan = a.kart.map(() => false); a.acik = []; a.yanlis = 0; a.kilit = false; a.serbest = ayar[2];
   a.ciz = (alan) => {
-    let h = `<p class="bul-ipucu" id="bul-hafiza-ipucu"></p><div class="bul-hafiza" style="grid-template-columns:repeat(${ayar[1]},1fr);max-width:max(240px, calc((100vh - 215px) * ${ayar[1]} / ${Math.ceil(a.kart.length / ayar[1])}))">`;
+    let h = `<p class="bul-ipucu" id="bul-hafiza-ipucu"></p><div class="bul-hafiza" style="grid-template-columns:repeat(${ayar[1]},1fr);max-width:max(240px, calc((var(--boy) - 215px) * ${ayar[1]} / ${Math.ceil(a.kart.length / ayar[1])}))">`;
     a.kart.forEach((kod, i) => {
       h += `<button class="bul-kart${a.bulunan[i] ? " bulundu acik" : a.acik.includes(i) ? " acik" : ""}" data-kart="${i}"><span class="bul-kart-ic">` +
         `<span class="bul-kart-arka"></span><span class="bul-kart-on"><img src="gorsel/boss-${kod}.webp" alt="" draggable="false"></span></span></button>`;

@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### SIG2: tarayıcı çubukları açıkken Dünya Turu'nda "Başla" görünmüyordu. DÜZELTİLDİ, YEREL; web ve Play YAYIN ONAYI YOK (30 Ara 2026)
+- Kullanıcı (30 Ara, canlı oyundar.net, Android tarayıcı): "Hiç tıklanamıyor başlaya". Neden: SIG1 (d0a937c1). Android tarayıcısında `vh` çubuklar gizliyken ki boydur; harita `100vh - 380px` ile taşıyor, `overflow: hidden` kaydırmayı kesiyordu. Playwright'ta vh = dvh olduğu için SIG1 sınaması görmedi.
+- Düzeltme (`style.css` sonunda SIG2): `--boy` (100dvh, yoksa 100vh). Boy hesabı `vh` yerine `var(--boy)`; menü kutuları `height: 100%`. Dünya Turu haritası kalan yere esner; Başla, lobi düğmeleri ve Oda Kur yapışık, kutu sığmazsa kayar. Oda Kur haritası `--ust/--alt` payını düşer.
+- Kural: yeni ekranda `vh` ile boy hesabı YAPMA, `var(--boy)` kullan.
+- Play 3.33.0 (83) aynı kodu taşır. Capacitor 8 SystemBars, WebView ≥ 140'ta payı env() ile sayfaya verir: 360×780 + 3 düğmeli gezinme taklidinde Başla 734-792, gezinme çubuğu 732'den başlıyor, yani düğme çubuğun altında kalır. 412×892'de görünür. Gerçek telefonda denenmedi. Düzeltme için versionCode ≥ 84.
+- Sınama: `sig1.test.mjs` 241/241; çubuk taklidi (style.css sunulurken vh büyük boya çevrilir), sistem çubuğu payı ve 46. ülke açıkken Başla'ya gerçek dokunuş eklendi.
+
 ### PLAY83: 3.33.0 (83) 29 Ara 2026'da Play üretimine %100 gönderildi, Google incelemesinde (koşu 52606151316; kullanıcı: "google play a da son halini yayınla")
 - İçerik: 22-29 Aralık web yayınlarının tamamı ve SIG1. Telefon takılması (TLF1) ve hız değişikliği pakette YOK. AAB derlemesi 52601651544 (27c0858a), 264,6 MB. Sıradaki versionCode ≥ 84.
 - Sınama: srv6, srv14b, kpr-srv, oda1, ayr1, cevrimici-akicilik, sig1, dil, magaza-not geçti; bay1 13/19 (6 madde eski: ODA_SURUM/OYUNCU_SV ve `?sunucu=0` beklentileri güncellenmemiş). Paket Android 14 emülatöründe açıldı, 1. bölüm oynandı, çevrimiçi ekranı açıldı. Gerçek telefonda denenmedi; çevrimiçinde 8-10 kare/sn sorunu açık.

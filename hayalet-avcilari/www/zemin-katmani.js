@@ -406,12 +406,29 @@
       if (!o || !(o.w > 0) || !(o.h > 0)) continue;
       const adim = 50 + susTohum(bolum, ulke, 30000 + ky, 1) * 20;
       ky += 11;
+      // KIY1: ülke haritasında su kutuları dere, dağ ve ülke dışını satır satır örter; süs yalnız kutunun o yanında gerçekten su ya da sınır varsa konur
+      // (yoksa çimenin ortasında cetvelle çizilmiş gibi dik bitki sıraları çıkıyordu)
+      const UH = o.gecit && window.UlkeHarita && window.UlkeHarita.acik && window.UlkeHarita.suMu ? window.UlkeHarita : null;
       const koy = (x, y) => {
+        if (UH) {
+          const qx = Math.max(o.x + 8, Math.min(o.x + o.w - 8, x)), qy = Math.max(o.y + 4, Math.min(o.y + o.h - 4, y));
+          if (UH.karada(qx, qy) && !UH.suMu(qx, qy)) return;
+        }
         if (!susUygun(x, y)) return;
         const ad = kiysiAile[Math.floor(susTohum(bolum, ulke, 31000 + ky, x + y) * 2) % 2];
         const boy = 18 + susTohum(bolum, ulke, 32000 + ky, x - y) * 16;
         zemin.suslar.push({ x, y, boy, ad, idx: Math.floor(susTohum(bolum, ulke, 33000 + ky, x * 0.5 + y) * 6) });
       };
+      // KIY1: geçit nehri kıvrılır; süsler kutunun dik kenarına değil kıyı çizgisine, düzensiz aralık ve uzaklıkla konur (cetvelle dizilmiş gibi duruyordu)
+      const zn = o.gecit && !(window.UlkeHarita && window.UlkeHarita.acik) && game._yolculukDuzen && game._yolculukDuzen.zones.find((z) => z.gate && z.gate.x0 < o.x + o.w && z.gate.x1 > o.x);
+      const eg = zn && (zn._gecitEgri || (typeof yolculukGecitEgri === "function" && yolculukGecitEgri(zn)));
+      if (eg) {
+        for (const yn of [-1, 1]) for (let y = o.y + 12, k = 0; y <= o.y + o.h - 12; k++) {
+          const s1 = susTohum(bolum, ulke, 34000 + ky, k * 2 + (yn > 0 ? 1 : 0)), s2 = susTohum(bolum, ulke, 35000 + ky, k * 2 + (yn > 0 ? 1 : 0));
+          koy(eg.merkez + eg.offset(y) + yn * (eg.yari(y) + 24 + s1 * s1 * 60), y); y += adim * (0.45 + s2 * 1.2);
+        }
+        continue;
+      }
       for (let x = o.x + 12; x <= o.x + o.w - 12; x += adim) { koy(x, o.y - 6); koy(x, o.y + o.h + 6); }
       for (let y = o.y + 12; y <= o.y + o.h - 12; y += adim) { koy(o.x - 6, y); koy(o.x + o.w + 6, y); }
     }
@@ -1239,6 +1256,15 @@
     susAyikla(game._zeminKatmani, bolum, ulke);
     // HB4: ana binalara patika (yama bu noktada uygulanmış; yalnız Dünya Turu)
     try { anaBinaPatikalariKur(); } catch (e) { /* patika yalnız görsel */ }
+    // MGY1: mağara ağızlarından yola kısa patika
+    if (typeof magaraPlanHazirlaAdim === "function") { yield; yield* magaraPlanHazirlaAdim(); }
+    try {
+      if (typeof magaraPatikalar === "function") for (const noktalar of magaraPatikalar()) {
+        const yol = { noktalar, gen: 38, patika: true, mgr: true };
+        yolOrnekle(yol, bolum, ulke, 900 + patikalar.length);
+        patikalar.push(yol);
+      }
+    } catch (e) { console.error("mağara patikası", e); }
   }
 
   // ---------- HB4: ana binalara patika (sembol, 3B obje, ünlü yapı, ev) ----------
@@ -1413,6 +1439,10 @@
     const x0 = Math.floor(cam.x / PARCA), x1 = Math.floor((cam.x + W) / PARCA);
     const y0 = Math.floor(cam.y / PARCA), y1 = Math.floor((cam.y + H) / PARCA);
     let kurulan = false;
+    // KRE1: görüntü birden uzağa sıçradıysa (mağaradan çıkış, ışınlanma, uçan araçtan iniş) görünür parçaların hepsi aynı karede kurulur;
+    // eskiden karede bir parça kurulduğu için zeminde birkaç kare boyunca keskin kenarlı kare yamalar görünüyordu.
+    const sicrama = Math.abs(cam.x - (_zeminGorunum.camX === undefined ? -1e9 : _zeminGorunum.camX)) + Math.abs(cam.y - (_zeminGorunum.camY || 0)) > 256;
+    _zeminGorunum.camX = cam.x; _zeminGorunum.camY = cam.y;
     { const V = _zeminGorunum; if (V.s !== s || V.x0 !== x0 || V.x1 !== x1 || V.y0 !== y0 || V.y1 !== y1) parcaBudaMa(onbellek, x0, y0, x1, y1, s); } // yalnız görünüm hücresi ya da ölçek değişince
     const eskiDuz = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = false; // parçalar dünya ölçeğinde 1:1; yumuşatma taraması pahalı
@@ -1443,7 +1473,7 @@
               continue;
             }
           }
-          if (!kurulan) {
+          if (!kurulan || sicrama) {
             // Kurulan parça aynı karede çizilir (eskiden bir sonraki kareye kalıyordu: kamera kayınca dikdörtgen boşluk)
             let yeni;
             if (_arka && _arka.anahtar === anahtar && _arka.nesil === _nesil && _arka.s === s) {

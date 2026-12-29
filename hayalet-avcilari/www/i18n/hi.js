@@ -1918,7 +1918,7 @@ I18N.hi = {
   "⚔ ELİT": "⚔ एलीट",
   "ELİT YENİLDİ!": "एलीट हारा!",
   "🎈 Bombardıman Balonu": "🎈 बमवर्षक गुब्बारा",
-  "Hayaletler toplanınca kalkar, doğrudan üstlerine gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "भूत जमा होते ही उड़ता है, सीधे उन पर जाता है और लक्ष्य का पीछा करने वाले बम बरसाता है। 90 सेकंड में फिर चार्ज होता है।",
+  "Düğmesine basınca kalkar, doğrudan hayaletlerin üstüne gider ve hedefini izleyen bombalar yağdırır. 90 saniyede yeniden şarj olur.": "इसका बटन दबाने पर उड़ता है, सीधे भूतों पर जाता है और लक्ष्य का पीछा करने वाले बम बरसाता है। 90 सेकंड में फिर चार्ज होता है।",
   "⏳ Balon {sn} sonra hazır": "⏳ गुब्बारा {sn} में तैयार",
   "🎈 Bombardıman balonu geliyor!": "🎈 बमवर्षक गुब्बारा आ रहा है!",
   "🎈 Balon hazır!": "🎈 गुब्बारा तैयार!",
@@ -2868,4 +2868,10 @@ I18N.hi = {
   "👻 Hayalet": "👻 भूत", // LBO1
   "🔁 Tekrar oyna": "🔁 फिर खेलो", // LBO1
   "🤝 Berabere!": "🤝 बराबरी!", // LBO1
+  "Onarım": "मरम्मत", // ONR1
+  "Onarım Merkezi": "मरम्मत केंद्र", // ONR1
+  "Onarım bekleyen: {n}": "मरम्मत बाकी: {n}", // ONR1
+  "Her şey sağlam! Onarılacak bir şey yok.": "सब कुछ ठीक है! मरम्मत के लिए कुछ नहीं।", // ONR1
+  "Hepsini onar": "सब ठीक करो", // ONR1
+  "🔧 Hepsi onarıldı!": "🔧 सब ठीक हो गया!", // ONR1
 };

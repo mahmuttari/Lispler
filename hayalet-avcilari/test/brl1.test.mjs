@@ -35,20 +35,24 @@ try {
   });
 
   const al = await p.evaluate(() => {
-    save.birlik = {}; save.zumrut = 14; save.elmas = 1000; const r = { yetmez: brlYukselt('okcu') };
+    save.birlik = {}; save.zumrut = 14; save.elmas = 5000; const r = { yetmez: brlYukselt('okcu') };
     save.zumrut = 15; r.ac = brlYukselt('okcu'); r.zumrut = save.zumrut; r.elmasAyni = save.elmas; r.sec = save.birlik.secili;
     while (brlYukselt('okcu')) { /* en üste kadar */ } r.sv = brlSv('okcu'); r.elmas = save.elmas; r.para = brlBedel('okcu');
     save.birlik = { sv: { okcu: 99, top: 'x' }, secili: 'yok' }; r.bozuk = JSON.stringify(brlKayit()); return r;
   });
-  ok('zümrüt yetmeyince açılmaz, yetince açılır ve seçilir', !al.yetmez && al.ac && al.zumrut === 0 && al.elmasAyni === 1000 && al.sec === 'okcu', JSON.stringify(al));
-  ok('elmasla 5. seviyeye çıkar (20+45+90+160)', al.sv === 5 && al.elmas === 1000 - 315 && al.para === null, JSON.stringify(al));
-  ok('bozuk kayıt temizlenir', (() => { const k = JSON.parse(al.bozuk); return k.secili === 'okcu' && k.sv.okcu === 5 && k.sv.top === 0 && k.sv.mizrak === 0 && k.sv.buz === 0; })(), al.bozuk);
+  ok('zümrüt yetmeyince açılmaz, yetince açılır ve seçilir', !al.yetmez && al.ac && al.zumrut === 0 && al.elmasAyni === 5000 && al.sec === 'okcu', JSON.stringify(al));
+  ok('elmasla 10. seviyeye çıkar (toplam 2215)', al.sv === 10 && al.elmas === 5000 - 2215 && al.para === null, JSON.stringify(al));
+  ok('bozuk kayıt temizlenir', (() => { const k = JSON.parse(al.bozuk); return k.secili === 'okcu' && k.sv.okcu === 10 && k.sv.top === 0 && k.sv.mizrak === 0 && k.sv.buz === 0; })(), al.bozuk);
 
-  const say = await p.evaluate(() => [1, 2, 3, 4, 5].map((sv) => { __bas('okcu', sv); return brl.asker.length; }));
-  ok('3, 3, 5, 5, 5 asker', say.join() === '3,3,5,5,5', say.join());
+  const say = await p.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((sv) => { __bas('okcu', sv); return brl.asker.length; }));
+  ok('seviyeye göre 3 ile 7 arası asker', say.join() === '3,3,5,5,5,5,6,6,7,7', say.join());
 
   const gel = await p.evaluate(() => { __bas('okcu', 3); const P = game.player, ilk = brl.asker.map((a) => Math.hypot(a.x - P.x, a.y - P.y)); const arka = brl.asker.every((a) => (a.x - P.x) * brl.yon.x + (a.y - P.y) * brl.yon.y < -200); __adim(3); return { ilk: Math.min(...ilk), arka, son: brl.asker.map((a) => Math.hypot(a.x - P.x, a.y - P.y)), ikinci: brlCagir() }; });
   ok('arkadan koşup gelir ve sıraya girer', gel.ilk > 250 && gel.arka && gel.son.every((d) => d < 130), JSON.stringify(gel));
+  const on = await p.evaluate(() => { const r = {}; for (const tur of BRL_SIRA) { __bas(tur, 10); game.ghosts = [__gh(130, 0, { isBoss: true, hp: 100, maxHp: 100 })]; __adim(3); const y = brl.asker.map((a) => brlYer(a.i, 7)); let en = 1e9; y.forEach((a, i) => y.forEach((b, j) => { if (i < j) en = Math.min(en, Math.hypot(a.x - b.x, a.y - b.y)); })); __adim(38); r[tur] = [100 - game.ghosts[0].hp, en]; }
+    save.birlik = { sv: { okcu: 5 }, secili: 'okcu' }; const eski = brlSv('okcu'), b = brlBedel('okcu'); return { r, eski, b }; });
+  ok('10. seviyede 7 asker ayrı yerlerde durur, boss tavanı yine %10', Object.values(on.r).every((x) => x[0] > 0 && x[0] <= 10.001 && x[1] > 40), JSON.stringify(on.r));
+  ok('5/5 olan kayıt 5. seviyede kalır, sırada 6. seviye (220 elmas) var', on.eski === 5 && on.b.n === 220, JSON.stringify(on));
   ok('birlik sahadayken ikinci kez çağrılmaz', gel.ikinci === false);
 
   const v = await p.evaluate(() => { const r = {}; for (const tur of BRL_SIRA) { __bas(tur, 1); game.ghosts = [__gh(120, 0), __gh(150, 30), __gh(900, 0)]; __adim(8); const an = performance.now(); r[tur] = { h: game.ghosts.map((g) => +(1e6 - g.hp).toFixed(1)), yavas: game.ghosts.some((g) => (g._kuleBuzSon || 0) > an - 60) }; } return r; });

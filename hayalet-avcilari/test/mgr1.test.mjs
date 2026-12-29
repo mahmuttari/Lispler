@@ -29,7 +29,7 @@ try {
     localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1');
   });
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
-  await p.goto(adres, { waitUntil: 'load' });
+  await p.goto(adres, { waitUntil: 'load', timeout: 150000 }); // binlerce resim önden iner
   await p.waitForTimeout(1500);
   await p.evaluate(() => {
     window.__bas = (lv) => {
@@ -222,12 +222,12 @@ try {
     const acik = ic.sandik.acik, cikis = ic.cikisAcik; __adim(3); const pikap2 = game.runPara - para0 + (game.runElmas - elmas0) * 100 + game.pickups.length;
     const c2 = !!ic.cikis2; __git(ic.cikis2.x, ic.cikis2.y); __adim(1.2);
     const dis = MAGARA_TEST.durum();
-    return { c2, P: [Math.round(game.player.x), Math.round(game.player.y)], N: [Math.round(dis.agiz.nokta.x), Math.round(dis.agiz.nokta.y)], yigin, pikap1, acik, cikis, pikap2, disarida: !dis.ic, w: game.worldW, temiz: dis.temiz, uzak: Math.hypot(game.player.x - dis.agiz.nokta.x, game.player.y - dis.agiz.nokta.y) };
+    return { c2, P: [Math.round(game.player.x), Math.round(game.player.y)], N: [Math.round(magaraCikisAgzi(dis).nokta.x), Math.round(magaraCikisAgzi(dis).nokta.y)], girdigi: Math.round(Math.hypot(game.player.x - dis.agizlar[dis.giris].nokta.x, game.player.y - dis.agizlar[dis.giris].nokta.y)), yigin, pikap1, acik, cikis, pikap2, disarida: !dis.ic, w: game.worldW, temiz: dis.temiz, uzak: Math.hypot(game.player.x - magaraCikisAgzi(dis).nokta.x, game.player.y - magaraCikisAgzi(dis).nokta.y) };
   });
   ok('hazine yığınına dokununca kırılır, para düşer', cik.yigin && cik.pikap1 > 0, JSON.stringify(cik));
   ok('sandık açılır, ganimet düşer, çıkış açılır', cik.acik && cik.cikis && cik.pikap2 > cik.pikap1, JSON.stringify(cik));
   ok('bekçi odasındaki çıkıştan dışarı çıkılır, dünya geri gelir', cik.c2 && cik.disarida && cik.w !== MAGARA_W, JSON.stringify(cik));
-  ok('çıkışta avcı ağzın önünde, mağara temiz', cik.temiz && cik.uzak < 120, JSON.stringify(cik));
+  ok('çıkışta avcı öbür ağzın önünde, mağara temiz', cik.temiz && cik.uzak < 120 && cik.girdigi > 250, JSON.stringify(cik));
 
   const tekrar = await p.evaluate(() => { const a = MAGARA_TEST.durum().agiz; __git(a.nokta.x + 200, a.nokta.y + 200); __adim(0.2); __git(a.nokta.x, a.nokta.y); __adim(2.5); return !!MAGARA_TEST.durum().ic; });
   ok('temizlenen mağaraya yeniden girilmez', tekrar === false);

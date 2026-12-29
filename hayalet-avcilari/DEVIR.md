@@ -5,6 +5,13 @@
 - DE-2 rayı yandan ve uzun (540 px, ChatGPT), tekerlek ayrı resim; US-2 çarkı ve EG-3 ayağı da yenilendi. Ray uzadığı için Almanya'nın 2. bölgesinde bir süs eksildi.
 - `www/canli-anim.js` koiCiz: ters yönde dönen koi halkası aynalanır.
 - Sınama `test/don6.test.mjs` (tarayıcısız). Gerçek telefonda denenmedi.
+## 29 Aralık 2026 (yerel, MARFEN): BMR1 bumerang ve pervaneli silahlar (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını." ve "Sen sınama bitmese de yayınla"; Play yok; istek: "Bumerang atışlarını güzelleştirelim Bumerang a benzeyen keskili pervaneli silahlar türet")
+- `www/pervane.js`: üç kalıcı silah (GUNS sonunda, sıra numaraları bozulmaz; sandıktan çıkmaz). `bumerang` 5.000 💰 kavis çizer, giderken ve dönerken vurur; `pervane` 15.000 💰 en çok 3 hayalete seker; `testere` 40.000 💰 hedefte 1,1 sn döner, çevresine vurur. Üçü de ele döner, engelden geri döner, atış başına bir düşman mermisi keser.
+- Konukta hasar `hit` olayıyla gider; sunucuya düz mermi (`atesBildir`) bildirilmez. Öbür oyuncunun atışı yalnız görüntüdür. Oda sunucusu ve Firebase kuralı değişmedi.
+- `www/uc-avci.js` firlat*: silah elde (yüzü kameraya döner), kol geriden öne savrulur, atınca el boşalır. `www/boss-saldiri.js` BS_BUM: top yerine gerçek bumerang; yol ve vuruş alanı aynı.
+- ENG1 (`engel-ates`) birleşince `_prvAcik` onun `atisYoluAcik`'ını kullanır; `fireProjectile`/`uzaktakiAtislar` yakınında elle birleştirme gerekebilir.
+- Görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-BUMERANG.md` → `araclar/bmr_kes.py`), ses ElevenLabs (`araclar/ses_uret_bumerang.py`). Sınama `test/bmr1.test.mjs`. Gerçek telefonda ve çevrimiçi odada denenmedi.
+
 ## 29 Aralık 2026 (yerel, MARFEN): DNZ2 deniz hayvanları oynaşır, gemiler dalga bırakır (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla"; Play yok)
 - İstek (Mahmut): "3b deniz hayvanları acele gibi duruyor daha hareketli olsunlar oynaşsınlar", "Yüzen gemiler de dalga bıraksın arkasında".
 - `www/deniz-canlilari.js`: grup oyunları (`OYUN`, `mod`, `grupYurut`): yunus kovala/birlikte/halka/kuyruk, fok (artık ikişer) kovala/halka/sırtüstü/bak, köpek balığı atak/dönüş; balina sırayla kuyruk kaldırma, fırlama, kuyruk vurma. Sıçrama gerçek atış eğrisi (`atla`), burun yörüngeyi izler; hız ve dönüş yumuşak.

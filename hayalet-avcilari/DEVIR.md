@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-### SIG1: ekranlar telefona sığar, Geri/Hazır/Başlat kaydırmadan görünür (29 Ara 2026, yerel, YAYIN ONAYI YOK)
+### SIG1: ekranlar telefona sığar, Geri/Hazır/Başlat kaydırmadan görünür YAYINDA: 29 Ara 2026 oyundar.net. Kullanıcı (19:41Z): "Ekran sığdırma işini oyundar.net'e yayınla google play a da son halini yayınla" (Play ayrı işte).
 - Kullanıcı (29 Ara 18:24Z): "Ekranları fitle kaydırarak geri hazır başlat tuşları aramayalım sadece sığmayan karakter mağaza vs sayfalarda kaydırma gereksin".
 - `style.css` sonunda SIG1 bloğu. Başlık sabit Geri ile aynı satırda; lobi, Oda Kur, Oyun Bitti, Ses, Hesap, Dil, Duraklat, Dünya Turu ekrana sığar, yatayda iki sütun. Karakter, mağaza, oda, şampiyon, pasaport ve defterde yalnız liste kutusu kayar.
 - `index.html`: lobide `.lobi-sol`/`.lobi-sag` (dikeyde `display: contents` + `order`), Oda Kur'da `.ok-sol`/`.ok-sag`, Oyun Bitti'de `.go-bilgi`/`.go-dugme`, Hesap'ta `.hesap-kod`/`.hesap-geri`. Lobide karekod küçük, dokununca ortada büyür; avcı adı etiketi (lp-tag) gizli.

@@ -6,33 +6,35 @@
 <meta name="robots" content="index, follow">
 <title>Let's Picky — Gizlilik Politikası / Privacy Policy</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<!-- Aşağıdaki üç "site-" bölümünü scripts/content-pages.mjs (npm run content) yazar, elle düzenlemeyin. -->
+<!-- site-stil:bas -->
+<link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/sayfa.css?v=2">
+<!-- site-stil:son -->
 <style>
-  :root { color-scheme: light dark; --bg:#f5f3ff; --fg:#1e1b3a; --muted:#5b5677; --line:#ddd6fe; --accent:#7c3aed; --card:#ffffff; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0e0b1f; --fg:#ede9fe; --muted:#a8a2c8; --line:#2e2a4a; --accent:#c4b5fd; --card:#17132e; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .wrap { max-width: 820px; margin: 0 auto; padding: 32px 20px 80px; }
-  h1 { font-size: 1.7rem; line-height:1.25; margin:0 0 4px; }
-  h2 { font-size: 1.15rem; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .lead { color: var(--muted); margin: 0 0 4px; }
-  .meta { color: var(--muted); font-size: .9rem; margin: 0 0 8px; }
-  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .94rem; background: var(--card); }
-  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
-  th { background: var(--bg); }
+  main > p, main > ul, main > .lang > p, main > .lang > ul { max-width: 820px; }
+  .wrap { max-width: 880px; }
+  h2 { font-size: 1.2rem; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  table { margin: 12px 0; font-size: .94rem; }
   code { background: var(--card); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
-  .box { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 12px 14px; margin: 16px 0; }
-  a { color: var(--accent); }
-  .tablewrap { overflow-x: auto; }
-  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
   .lang { margin-top: 56px; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<!-- site-ust:bas -->
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/"><img src="/favicon.svg" width="28" height="28" alt=""> <span>Let's <b>Picky</b></span></a>
+    <nav aria-label="Site"><a href="/desteler/">Desteler</a><a href="/nerede-ne-yenir/">Nerede ne yenir?</a><a href="/nasil-calisir/">Nasıl çalışır?</a><a href="/rehber/">Rehber</a></nav>
+    <a class="btn top-btn" href="/">Oda kur</a>
+  </div>
+</header>
+<!-- site-ust:son -->
+<main class="wrap">
 
 <h1>Let's Picky — Gizlilik Politikası</h1>
 <p class="lead">Web, Android ve iOS uygulaması · paket adı <code>com.mahmuttari.letspicky</code></p>
-<p class="meta">Yürürlük tarihi: 14 Kasım 2026 · Son güncelleme: 16 Kasım 2026 (web sürümünde AdSense reklamları; önceki güncelleme 14 Kasım 2026: reklamlar, yakın mekânlar ve fragmanlar) · <a href="#en">English version</a></p>
+<p class="meta">Yürürlük tarihi: 14 Kasım 2026 · Son güncelleme: 29 Aralık 2026 (<a href="#degisiklikler">değişiklikler</a>) · <a href="#en">English version</a></p>
 
 <div class="box">
 <strong>Özet:</strong> Let's Picky'de üyelik, profil, fotoğraf ve serbest metinli sohbet yoktur.
@@ -41,7 +43,8 @@ emoji tepkileri) yalnız o odadaki kişilere görünür ve oda kurulduktan sonra
 kendiliğinden silinir. Mobil uygulama ücretsizdir ve Google AdMob reklamlarıyla desteklenir; reklamların kişiselleştirilmesi
 izninize bağlıdır. Web sürümünde reklamlar Google AdSense iledir; Google çerez ve benzeri teknolojiler kullanabilir,
 AB, BK ve İsviçre'de onay Google'ın onay mesajıyla alınır; reklam ayarları <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a> adresinden yönetilir.
-Analitik ve uygulama içi satın alma yoktur.
+Kişiye bağlı analitik ve uygulama içi satın alma yoktur. Sunucumuz yalnız günlük toplamları sayar (site ya da uygulama kaç kez
+açıldı, kaç mekân araması yapıldı); bu sayımda IP adresi, cihaz kimliği, konum ve arama metni saklanmaz.
 </div>
 
 <h2>1. Veri sorumlusu ve iletişim</h2>
@@ -90,7 +93,8 @@ Gizlilikle ilgili sorularınız ve talepleriniz için:
   <td>Karar çıkınca yakınınızdaki mekânları uygulamanın içinde listelemek</td>
   <td>Konum 2 ondalığa yuvarlanır (yaklaşık 1 km) ve yalnız mekân aramak için aşağıdaki servislere gider; hiçbir yerde
       saklanmaz, odaya yazılmaz. OpenStreetMap'ten gelen yakın mekân listesi yalnız cihazınızda 24 saat boyunca tutulur ve
-      sunucuya gitmez; Google Places sonuçları hiçbir yerde saklanmaz.
+      sunucuya gitmez; Google Places sonuçları saklanmaz, yalnız bir Google mekânı kendi veritabanımızdaki bir kayıtla eşleşirse
+      o mekânın Google kimliği sunucumuzda tutulur (aşağıya bakın).
       Tam konum cihazınızda kalır ve yalnız uzaklığı hesaplamak için kullanılır.</td>
 </tr>
 <tr>
@@ -106,7 +110,7 @@ Gizlilikle ilgili sorularınız ve talepleriniz için:
 </tbody>
 </table>
 </div>
-<p>Kesin konum, kişiler, fotoğraf, kamera, mikrofon ve reklam kimliği gibi verilere erişilmez. Yaklaşık konum yalnız
+<p>Kesin konum, kişiler, fotoğraf, kamera ve mikrofon gibi verilere erişilmez. Yaklaşık konum yalnız
 sonuç ekranında ve izin verirseniz istenir; izni cihaz ayarlarından istediğiniz zaman kapatabilirsiniz. "Nerede, ne
 zaman?" planında cihaz konumu kullanılmaz, yazdığınız yer adı kullanılır. Davet QR kodu cihazınızda üretilir.</p>
 
@@ -129,9 +133,16 @@ bağlantı bilgilerini işleyebilir.</p>
 <p>Konum izni verdiyseniz yakın ve uzak mekânlar için önce <strong>Google Places</strong> denenir. İstek Google'a doğrudan değil,
 bizim sunucumuz (letspicky.com/api/places, Cloudflare Workers) üzerinden gider ve yalnız kartın arama sözcüklerini, yuvarlanmış
 konumunuzu (2 ondalık, yaklaşık 1 km) ve arama yarıçapını içerir. Google'a sizin IP adresiniz değil sunucumuzunki ulaşır;
-sunucumuz istekleri kaydetmez, Google Haritalar anahtarı yalnız sunucuda durur. Google yanıt vermezse yukarıdaki OpenStreetMap
+sunucumuz isteklerin içeriğini kaydetmez, yalnız günlük toplam sayıyı tutar; Google Haritalar anahtarı yalnız sunucuda durur. Google yanıt vermezse yukarıdaki OpenStreetMap
 servisleri kullanılır. Google için <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Gizlilik
 Politikası</a> geçerlidir. Mekân verisi © OpenStreetMap katkıcıları ya da Google Maps.</p>
+<p>İstanbul'da yakın ve uzak mekânlar için ayrıca <strong>kendi mekân veritabanımıza</strong> bakılır (letspicky.com/api/mekan,
+Cloudflare Workers ve D1). İstek yalnız kartın türünü, yuvarlanmış konumunuzu (2 ondalık, yaklaşık 1 km) ve arama yarıçapını
+içerir; içeriği kaydedilmez, yalnız günlük toplam sayı tutulur. Google'ın listelediği bir mekân bizim kayıtlarımızdan biriyle
+aynı yerse uygulama bu eşleşmeyi bildirir; sunucumuz yalnız iki kimliği (bizim kaydımızınki ve Google mekân kimliği), kaç kez
+eşleştiklerini ve son günü saklar. Bu kayıtta sizinle, cihazınızla ya da konumunuzla ilgili hiçbir bilgi yoktur. Veritabanının
+kaynağı <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>'ın açık mekân verisidir
+(CDLA Permissive 2.0, Apache 2.0 ve CC0 lisansları). Mekân verisi © Overture Maps Foundation.</p>
 
 <h3>Reklamlar (Android ve iOS uygulaması ile web sürümü)</h3>
 <p>Uygulama ücretsizdir ve <strong>Google AdMob</strong> reklamlarıyla desteklenir. Reklamlar oyunu bölmez: karar çıktıktan
@@ -143,11 +154,18 @@ formuyla izninizi sorar; tercihinizi ana sayfadaki "Reklam gizlilik seçenekleri
 değiştirebilirsiniz. iPhone'da Apple'ın izleme izni ayrıca sorulur; izin vermezseniz reklamlar kişiselleştirilmez.
 Ayrıntı: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google'ın iş
 ortağı sitelerindeki veri kullanımı</a>. Web sürümünde (letspicky.com) reklamlar <strong>Google AdSense</strong> iledir:
-sonuç ekranının altında tek bir duyarlı reklam birimi gösterilir. Google bu reklamlarda çerez ve benzeri teknolojiler
+reklamlar yalnız sitedeki yazı ve deste sayfalarında gösterilir; oda, kart kaydırma ve sonuç ekranlarında web reklamı
+yoktur. Google bu reklamlarda çerez ve benzeri teknolojiler
 kullanabilir; AB, BK ve İsviçre'de onay Google'ın onay mesajıyla alınır; reklam ayarları
 <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a> adresinden yönetilir.</p>
 
 <h3>Fragmanlar</h3>
+<p>Film önerisi seçince açılan <strong>"Nerede izlenir?"</strong> bölümü yalnız filmin adını ve arayüz dilini bizim sunucumuza
+(letspicky.com/api/watch, Cloudflare Workers) gönderir; sunucumuz izleme platformlarını TMDB'den (veri: JustWatch) alır. TMDB'ye
+sizin IP adresiniz değil sunucumuzunki ulaşır; sunucumuz isteğin içeriğini kaydetmez, yalnız günlük toplam sayıyı tutar. Platform
+simgeleri cihazınıza doğrudan TMDB'nin görsel sunucusundan (image.tmdb.org) yüklenir; TMDB bu sırada IP adresi gibi teknik bağlantı
+bilgilerini işleyebilir. Let's Picky TMDB API'sini kullanır ama TMDB tarafından onaylanmış ya da belgelenmiş değildir.
+<a href="https://www.themoviedb.org/privacy-policy" target="_blank" rel="noopener">TMDB gizlilik politikası</a>.</p>
 <p>Film önerilerinin fragmanları uygulamanın içinde, YouTube'un gizliliği geliştirilmiş gömülü oynatıcısıyla
 (youtube-nocookie.com) oynatılır. Oynatıcı yalnız siz bir fragmana dokunduğunuzda yüklenir. YouTube (Google) videoyu
 oynatmak için IP adresi, cihaz bilgileri ve izleme etkileşimleri gibi bilgileri işleyebilir; oynatıcıda
@@ -186,14 +204,22 @@ silme ve işlemeye itiraz etme haklarına sahipsiniz. Oda verisi zaten kısa sü
 talebiniz için <a href="mailto:mahmuttari@gmail.com">mahmuttari@gmail.com</a> adresine yazabilirsiniz.
 Talebinize en geç 30 gün içinde yanıt verilir. Talepte oda kodunu belirtmeniz işi kolaylaştırır.</p>
 
-<h2>10. Değişiklikler</h2>
+<h2 id="degisiklikler">10. Değişiklikler</h2>
 <p>Bu politika güncellenirse bu sayfadaki "Son güncelleme" tarihi değişir. Uygulama içi satın alma (reklamsız
 abonelik) eklenirse politika, bu özellik yayına çıkmadan önce güncellenir.</p>
+<p>Güncelleme geçmişi:</p>
+<ul>
+  <li>29 Aralık 2026: "Nerede izlenir?" bölümünün film bilgisi kaynağı.</li>
+  <li>28 Kasım 2026: Web reklamları yalnız yazı ve deste sayfalarında.</li>
+  <li>20 Kasım 2026: Sunucuda yalnız günlük toplam sayım ve İstanbul için kendi mekân veritabanımız.</li>
+  <li>16 Kasım 2026: Web sürümünde AdSense reklamları.</li>
+  <li>14 Kasım 2026: Reklamlar, yakın mekânlar ve fragmanlar.</li>
+</ul>
 
 <div class="lang">
 <h1 id="en">Let's Picky — Privacy Policy</h1>
 <p class="lead">Web, Android and iOS app · package <code>com.mahmuttari.letspicky</code></p>
-<p class="meta">Effective: 14 November 2026 · Last updated: 16 November 2026 (AdSense ads on the web version; previously 14 November 2026: ads, nearby places and trailers)</p>
+<p class="meta">Effective: 14 November 2026 · Last updated: 29 December 2026 (<a href="#changes">changes</a>)</p>
 
 <div class="box">
 <strong>Summary:</strong> Let's Picky has no sign-up, profiles, photos or free-text chat. To join a room
@@ -202,7 +228,8 @@ people in that room and is deleted automatically within 24 hours of the room's c
 and supported by Google AdMob ads; ad personalisation depends on your consent. The web version shows Google AdSense ads;
 Google may use cookies and similar technologies, consent in the EU, UK and Switzerland is obtained with Google's consent
 message, and ad settings are managed at <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a>. There are
-no analytics and no in-app purchases.
+no analytics tied to a person and no in-app purchases. Our server counts only daily totals (how many times the site or app
+was opened, how many place searches were made); these counts store no IP address, device ID, location or search text.
 </div>
 
 <h2>1. Controller and contact</h2>
@@ -217,11 +244,11 @@ no analytics and no in-app purchases.
   <li><strong>Fixed emoji reactions</strong> (👍 🍕 🎬 😂 🔥) — live reactions during a round. Deleted within 24 hours.</li>
   <li><strong>Anonymous user ID (Firebase Authentication) and online status</strong> — so each player can change only their own vote and the room can show who is connected. The ID is random and is not linked to your name, e-mail or phone number.</li>
   <li><strong>"Where and when?" plan</strong> (optional): the place name you type, the coordinates of the chosen place, the day and that day's weather forecast — to show matching ideas, a weather check and nearby places. In solo mode it stays only on your device; in a room it is stored in the room record, visible to the room and deleted within 24 hours.</li>
-  <li><strong>Approximate device location</strong> (only if you allow it) — to list places near you inside the app when a decision is made. It is rounded to 2 decimals (about 1 km) and sent only to the place services below; it is not stored anywhere or written to the room. The nearby places list from OpenStreetMap is kept only on your device for 24 hours and is not sent to the server; Google Places results are not stored anywhere. Your exact location stays on your device and is used only to calculate distances.</li>
+  <li><strong>Approximate device location</strong> (only if you allow it) — to list places near you inside the app when a decision is made. It is rounded to 2 decimals (about 1 km) and sent only to the place services below; it is not stored anywhere or written to the room. The nearby places list from OpenStreetMap is kept only on your device for 24 hours and is not sent to the server; Google Places results are not stored, only when a Google place matches a record in our own place database is that place's Google ID kept on our server (see below). Your exact location stays on your device and is used only to calculate distances.</li>
   <li><strong>Advertising ID, device and ad interaction data</strong> (Android and iOS app only) — to show and measure ads (Google AdMob). In the EU, UK and Switzerland your consent is asked; on iPhone the tracking permission is asked separately. Processed by Google; it does not reach our servers. On the web version (letspicky.com) ads are served by Google AdSense; Google may use cookies and similar technologies, consent in the EU, UK and Switzerland is obtained with Google's consent message, and ad settings are managed at <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a>.</li>
   <li><strong>App settings</strong> (language, theme, sound), your last nickname and the daily super-like counter — stored only on your device (browser storage).</li>
 </ul>
-<p>The app does not access precise location, contacts, photos, camera, microphone or the advertising ID. Approximate
+<p>The app does not access precise location, contacts, photos, camera or microphone. Approximate
 location is requested only on the result screen and only if you allow it; you can turn it off in your device settings at
 any time. The "Where and when?" plan does not use device location; it uses the place name you type. The invite QR code is generated on your device.</p>
 
@@ -244,9 +271,16 @@ technical connection data such as your IP address.</p>
 <p>If you allowed location, <strong>Google Places</strong> is tried first for nearby and distant places. The request does not go to
 Google directly but through our server (letspicky.com/api/places, Cloudflare Workers) and contains only the card's search words,
 your rounded location (2 decimals, about 1 km) and the search radius. Google receives our server's IP address, not yours; our
-server does not log the requests and the Google Maps key stays only on the server. If Google does not answer, the OpenStreetMap
+server does not log the content of the requests, it keeps only daily totals, and the Google Maps key stays only on the server. If Google does not answer, the OpenStreetMap
 services above are used. The <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy
 Policy</a> applies to Google. Place data © OpenStreetMap contributors or Google Maps.</p>
+<p>In Istanbul, <strong>our own place database</strong> (letspicky.com/api/mekan, Cloudflare Workers and D1) is also checked for
+nearby and distant places. The request contains only the card type, your rounded location (2 decimals, about 1 km) and the
+search radius; its content is not logged, only daily totals are kept. If a place listed by Google is the same place as one of
+our records, the app reports this match; our server stores only the two IDs (ours and the Google place ID), how many times they
+matched and the last day. This record contains nothing about you, your device or your location. The database comes from the open
+places data of the <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> (CDLA Permissive 2.0,
+Apache 2.0 and CC0 licences). Place data © Overture Maps Foundation.</p>
 
 <h3>Ads (Android and iOS app, and the web version)</h3>
 <p>The app is free and supported by <strong>Google AdMob</strong> ads. Ads never interrupt a round: after a decision a banner
@@ -257,12 +291,18 @@ IP address, device and app information and ad interactions. In the EU, UK and Sw
 Google's consent form at first launch; you can change your choice at any time with "Ad privacy options" on the home screen.
 On iPhone Apple's tracking permission is asked separately; if you decline, ads are not personalised. Details:
 <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses data from
-partner sites and apps</a>. On the web version (letspicky.com) ads are served by <strong>Google AdSense</strong>: a single
-responsive ad unit is shown under the result screen. Google may use cookies and similar technologies in these ads; consent
+partner sites and apps</a>. On the web version (letspicky.com) ads are served by <strong>Google AdSense</strong>: ads appear
+only on the site's article and deck pages; the room, swiping and result screens carry no web ads. Google may use cookies and similar technologies in these ads; consent
 in the EU, UK and Switzerland is obtained with Google's consent message, and ad settings are managed at
 <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a>.</p>
 
 <h3>Trailers</h3>
+<p>The <strong>"Where to watch"</strong> section of a film suggestion sends only the film title and the interface language to our
+server (letspicky.com/api/watch, Cloudflare Workers); our server gets the streaming platforms from TMDB (data: JustWatch). TMDB
+receives our server's IP address, not yours; our server does not log the content of the request, it keeps only daily totals. Platform
+logos load directly from TMDB's image server (image.tmdb.org) to your device, and TMDB may process technical connection data such as
+your IP address. Let's Picky uses the TMDB API but is not endorsed or certified by TMDB.
+<a href="https://www.themoviedb.org/privacy-policy" target="_blank" rel="noopener">TMDB privacy policy</a>.</p>
 <p>Trailers for film suggestions play inside the app in YouTube's privacy-enhanced embedded player (youtube-nocookie.com).
 The player loads only when you tap a trailer. To play the video YouTube (Google) may process information such as your IP
 address, device information and viewing interactions; the
@@ -300,12 +340,26 @@ deleted within a short time anyway. For any request, write to
 <a href="mailto:mahmuttari@gmail.com">mahmuttari@gmail.com</a>; we reply within 30 days. Including the room
 code in your request helps.</p>
 
-<h2>10. Changes</h2>
+<h2 id="changes">10. Changes</h2>
 <p>If this policy changes, the "Last updated" date on this page changes. If in-app purchases (an ad-free subscription)
 are added, this policy is updated before that feature is released.</p>
+<p>Update history:</p>
+<ul>
+  <li>29 December 2026: Film data source of the "Where to watch" section.</li>
+  <li>28 November 2026: Web ads only on article and deck pages.</li>
+  <li>20 November 2026: Only daily totals counted on the server and our own place database for Istanbul.</li>
+  <li>16 November 2026: AdSense ads on the web version.</li>
+  <li>14 November 2026: Ads, nearby places and trailers.</li>
+</ul>
 </div>
 
-<footer>Let's Picky · <a href="./">Uygulamayı aç / Open the app</a></footer>
-</div>
+<p><a class="btn" href="/">Uygulamayı aç / Open the app</a></p>
+</main>
+<!-- site-alt:bas -->
+<footer class="foot">
+  <nav aria-label="Alt bilgi"><a href="/desteler/">Desteler</a><a href="/nerede-ne-yenir/">Nerede ne yenir?</a><a href="/nasil-calisir/">Nasıl çalışır?</a><a href="/rehber/">Rehber</a><a href="/hakkinda/">Hakkında</a><a href="/iletisim/">İletişim</a><a href="/kosullar/">Kullanım koşulları</a><a href="/gizlilik">Gizlilik politikası</a></nav>
+  <p>Let's Picky · Üyelik yok · Profil yok · Sohbet yok · Son güncelleme: 29 Aralık 2026</p>
+</footer>
+<!-- site-alt:son -->
 </body>
 </html>

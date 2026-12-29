@@ -12,7 +12,8 @@ Bu klasör uygulamanın **mobil kabuğudur**. Kaynak kod, web yayını ve Fireba
 | `android/`, `ios/` | `android/`, `ios/` (imza ve sürüm satırları burada Lispler düzenine uyarlandı) |
 | `magaza/` | `store/` ve `scripts/store-listings.py` |
 
-Yeni sürüm: kaynakta `npm run build`, sonra `dist/` → `www/` kopyalanır; `android/app/build.gradle` içinde
+Yeni sürüm: kaynakta `npm run build`, sonra `node letspicky/araclar/www-esle.mjs <ortakkarar/dist>` `dist/`'i `www/`'ye
+kopyalar (web'e ait içerik sayfaları ve tanıtım bölümü alınmaz); `android/app/build.gradle` içinde
 `versionCode` bir artırılır ve `versionName` değiştirilir.
 
 ## İş akışları

@@ -5,6 +5,12 @@
 - Bilgisayarda canlı çizilen "ben" için `d.sSon` yazılmıyordu: `namluAtis` null, mermi durağan karenin noktasından doğuyordu. Artık yazılır, 16 yönün atış duruşu boş zamanda pişer, komşu yönler karıştırılır.
 - Atış karesinde (rec > 0,8) nişan ve kol tam oturur, duruş geçişi kesilir. `kok.rotation` üç eksen birden atanır (geçiş slerp'i Kinkin'i ters döndürebiliyordu).
 - `test/nml1`: 6. bölüm (12 avcı × 4 yön × iki çizim yolu). Yoğun bilgisayarda: `NML1_GPU=1 NML1_SURE=10`, bölüm seçimi `NML1_BOLUM=6`, `NML1_YOL=canli`.
+## 29 Aralık 2026 (yerel, MARFEN): MGK1 + MGY1 mağara çıkışı ve yerleşimi (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla", "sınama bitmese de yayınla"; Play yok)
+- MGK1 (dal `magara-kilit`, ayrı küçük paket): kıyıdaki ağızdan çıkan avcı nehrin içine konup kilitleniyordu (Almanya, Cezayir). `magaraDisYer` su ve lavaya da bakar.
+- MGY1 (dal `magara-cikis`): iki ağız. Birinden giren ötekinden çıkar, ikisinden de girilir; ikisi aynı bölgede, 260-1100 px arayla. Yer `magaraPlanAdim` ile harita kurulurken bir kez hesaplanır; yola, köprü başına, suya, yapılara binmez; yola 460 px'ten yakınsa kısa patika çizilir. Endonezya'da ağızlar %76 boyda.
+- Mağara türü ağzın durduğu zemine göre (`UlkeHarita.zeminTuru`, `MAGARA_ZEMIN`): kar → buz, yanardağ yanı → lav, dağ yanı → kristal, çayır/orman → orman, kuru toprak → maden. Klasik haritada tema belirler.
+- Çevrimiçi: ikinci ağız `mg.h` ve `mg.z` alanlarında (x * 10000 + y); Firebase kuralı, oda sunucusu ve OYUNCU_SV değişmedi.
+- Sınama: `test/mgk1`, `mgr1`, `mgr6`, `mgr8-oda` (yeni: `iki`). Gerçek telefonda denenmedi.
 
 ## 29 Aralık 2026 (yerel, MARFEN): SRN1 İstanbul sarnıcı ve Kapadokya yeraltı şehri (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Bazı bölümlere sarnıçlar eklenebilir … yeraltı şehirleri eklenebilir bazı bölümlere.")
 - `www/magara-yapi.js` (index.html'de magara.js'ten SONRA): iki yeni mağara türü, `sarnic` ve `yeralti`. Yalnız Dünya Turu Türkiye'de; tek kişilikte bir gün sarnıç, bir gün yeraltı şehri gelir (UTC gün); çevrimiçi odada hep sarnıç. Denemek için `?yer=sarnic` / `?yer=yeralti`. Öteki ülkeler eski mağaralarla sürer.

@@ -1256,6 +1256,15 @@
     susAyikla(game._zeminKatmani, bolum, ulke);
     // HB4: ana binalara patika (yama bu noktada uygulanmış; yalnız Dünya Turu)
     try { anaBinaPatikalariKur(); } catch (e) { /* patika yalnız görsel */ }
+    // MGY1: mağara ağızlarından yola kısa patika
+    if (typeof magaraPlanHazirlaAdim === "function") { yield; yield* magaraPlanHazirlaAdim(); }
+    try {
+      if (typeof magaraPatikalar === "function") for (const noktalar of magaraPatikalar()) {
+        const yol = { noktalar, gen: 38, patika: true, mgr: true };
+        yolOrnekle(yol, bolum, ulke, 900 + patikalar.length);
+        patikalar.push(yol);
+      }
+    } catch (e) { console.error("mağara patikası", e); }
   }
 
   // ---------- HB4: ana binalara patika (sembol, 3B obje, ünlü yapı, ev) ----------

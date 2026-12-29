@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-## 29 Aralık 2026 (yerel, MARFEN): LBO1 lobi oyunları ve hazır mesajlar (YEREL, yayın onayı yok; kullanıcı: "Lobide beklerken … küçük basit eğlenceli içerikler koyalım, oyunlar koyalım. Lobide oyuncular birbirlerine hazır mesajlar gönderebilsin.")
+## 29 Aralık 2026 (yerel, MARFEN): LBO1 lobi oyunları ve hazır mesajlar (web yayını 29 Ara; kullanıcı: "… lobi oyunlarını oyundar.net'e yayınla"; Play yok; istek: "Lobide beklerken … küçük basit eğlenceli içerikler koyalım, oyunlar koyalım. Lobide oyuncular birbirlerine hazır mesajlar gönderebilsin.")
 - `www/lobi-oyun.js`: Hayalet Yakala, Hızlı Parmak, Taş Kâğıt Makas. Oyuncunun `gh` alanına yalnız lobide `LB|1|oyun|tur|durum|veri` yazılır (en çok saniyede bir); Firebase kuralı ve oda sunucusu değişmedi. Ödül yok.
 - `www/emoji-mesaj.js`: lobide hep görünen şerit, 6 yeni mesaj (10–15), son 4 mesaj yazılı kalır. Düzeltme: oyuncunun ilk mesajı öbürlerinde hiç görünmüyordu.
 - `www/game.js`: yalnız `em`/`gh` değişince lobi baştan kurulmaz (`lobiHafifGuncelle`).

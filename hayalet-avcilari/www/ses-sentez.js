@@ -50,6 +50,8 @@
   // SLS3: tek sürüme inen atışlarda perde aralığı tanımsız olanlar (varsayılan ±%3 çeşitlilik vermezdi)
   Object.assign(PERDE, { aracAtis: [0.92, 1.08], tankTop: [0.92, 1.08], superYay: [0.9, 1.1], superOk: [0.9, 1.1], superSekme: [0.9, 1.1],
     superSok: [0.9, 1.1], superPatla: [0.9, 1.1] });
+  Object.assign(PERDE, { fireBumerang: [0.92, 1.08], firePervane: [0.92, 1.08], fireTestere: [0.92, 1.08], bumerangYakala: [0.94, 1.08], pervaneSek: [0.95, 1.15], testereDon: [0.94, 1.08] }); // BMR1
+  Object.assign(MAKS_AYNI, { fireBumerang: 5, firePervane: 5, fireTestere: 5, bumerangYakala: 2, pervaneSek: 3, testereDon: 2 });
   const perdeDurum = Object.create(null);                   // ad -> { u: 0..1 konum, yon: ±1 }
   const aktifSay = Object.create(null);                     // ad -> çalan ses sayısı
 
@@ -756,6 +758,7 @@
     fireYesil: 0.45, firePompali: 0.50, fireBazuka: 0.55,
     fireKinkin: 0.50, fireVeryi: 0.55, fireKornet: 0.50, fireMark: 0.50, fireKent: 0.50, firePonko: 0.50, fireGul: 0.50, fireRani: 0.50,
     fireBeti: 0.50, fireFanatik: 0.50, fireSilsen: 0.50, fireSercin: 0.50, fireYildiz: 0.50, fireEjder: 0.50, fireGokkusagi: 0.50, // SLS1: karakter ve efsane silah sesleri
+    fireBumerang: 0.42, firePervane: 0.42, fireTestere: 0.42, bumerangYakala: 0.28, pervaneSek: 0.34, testereDon: 0.26, // BMR1
     hit: 0.60, kill: 0.55, zirh: 0.65, zirhDus: 0.70, kalkanVurus1: 0.60, kalkanVurus2: 0.65, kalkanVurus3: 0.70, kalkanVurus4: 0.75, kalkanKirilma: 0.85, boss: 0.85, bossDie: 0.80, damage: 0.60,
     pickup: 0.25, gem: 0.65, emerald: 0.65, // SLS5: 0,85 → 0,45 (7 Ara: "altın toplama sesleri çok baskın"); SLS6: 0,45 → 0,25 (8 Ara: "Altın toplama sesinin hala çok baskın. Onu zayıflatalım")
     buy: 0.55, unlock: 0.60,
@@ -776,6 +779,15 @@
     aracAtis: 0.85, aracVurus: 0.75, tankTop: 0.95, tankPatlama: 0.9, atisSu: 0.7, atisIsik: 0.6, atisBalon: 0.75, atisPlazma: 0.75, atisKure: 0.75, atisYumruk: 0.8, yumrukVurus: 0.9, isinUv: 0.45, isinEmme: 0.5, // SES6
      aracAlarm: 0.55, aracBin: 0.55, aracIn: 0.55, aracInfilak: 1.0, // ARC1
   };
+
+  // BMR1: bumerang ve pervaneli silahlar (dosya yüklenmediyse çalan yedekler)
+  for (const [ad, f0] of [["fireBumerang", 520], ["firePervane", 760], ["fireTestere", 420]]) tanim(ad, 0.16, "fire", (b) => {
+    gurultu(b, { filtre: "bandpass", ff: f0 * 2, ff1: f0 * 3, q: 1.4, sure: 0.15, gain: 0.22 });
+    nota(b, { tur: "sine", f0, f1: f0 * 1.4, sure: 0.12, gain: 0.10 });
+  });
+  tanim("bumerangYakala", 0.08, "hit", (b) => { nota(b, { tur: "sine", f0: 520, f1: 700, sure: 0.07, gain: 0.20 }); });
+  tanim("pervaneSek", 0.08, "hit", (b) => { nota(b, { tur: "triangle", f0: 1100, f1: 1400, sure: 0.07, gain: 0.16 }); });
+  tanim("testereDon", 0.08, "hit", (b) => { nota(b, { tur: "triangle", f0: 300, f1: 340, sure: 0.07, gain: 0.18 }); });
 
   // ---------- ElevenLabs dosyaları (www/sfx/oyun/<ad>-<n>.m4a; araclar/sfx_oyun.py, kayıt araclar/sfx-oyun-kayit.json) ----------
   // Her ses için sürüm sayısı; yükleme sırası: sık sesler (a) önce, sonra b, sonra seyrekler (c). Dosya yüklenmemişse
@@ -798,6 +810,7 @@
   // SLS1: silah sesleri (grup d): her silahın kendi 10 sürümü; genel yükleme sırasına GİRMEZ, silah seçilince (audio.silahHazirla) yüklenir
   SES_DOSYALARI.d = { fireKinkin: 10, fireVeryi: 10, fireKornet: 10, fireMark: 10, fireKent: 10, firePonko: 10, fireGul: 10, fireRani: 10,
     fireBeti: 10, fireFanatik: 10, fireSilsen: 10, fireSercin: 10, fireYildiz: 10, fireEjder: 10, fireGokkusagi: 10,
+    fireBumerang: 1, firePervane: 1, fireTestere: 1, bumerangYakala: 1, pervaneSek: 1, testereDon: 1, // BMR1: silah takılınca yüklenir
     // SES6: araç silahları; araca binince (audio.aracSesHazirla) ya da ilk çalışta yüklenir
     atisSu: 10, atisIsik: 10, atisBalon: 10, atisPlazma: 10, atisKure: 10, atisYumruk: 10, yumrukVurus: 10, isinUv: 10, isinEmme: 10,
     // ARS1: her aracın kendi rölanti/yürüyüş döngüsü (5 sn, kusursuz döngü) ve robotun "bip-bop" sesi; yalnız binilen aracınkiler yüklenir (aracSesHazirla(silah, tur))
@@ -1062,6 +1075,7 @@
   const FIRE_VARYANT = {
     baloncuk: "fireBaloncuk", lazer: "fireLazer", yesil: "fireYesil", pompali: "firePompali", bazuka: "fireBazuka",
     yildiz: "fireYildiz", ejder: "fireEjder", gokkusagi: "fireGokkusagi",
+    bumerang: "fireBumerang", pervane: "firePervane", testere: "fireTestere", // BMR1
     kinkin: "fireKinkin", veryi: "fireVeryi", kornet: "fireKornet", mark: "fireMark", kent: "fireKent", ponko: "firePonko",
     gul: "fireGul", rani: "fireRani", beti: "fireBeti", fanatik: "fireFanatik", silsen: "fireSilsen", sercin: "fireSercin",
   };
@@ -1079,6 +1093,8 @@
     if (gunKey && !FIRE_VARYANT[gunKey] && !SES_TARIFLERI[gunKey] && typeof silahTaban === "function") gunKey = silahTaban(gunKey); // AZR4
     const ad = gunKey && (FIRE_VARYANT[gunKey] || (SES_TARIFLERI[gunKey] ? gunKey : null));
     if (!ad) return Promise.resolve(false);
+    const ek = { fireBumerang: ["bumerangYakala"], firePervane: ["bumerangYakala", "pervaneSek"], fireTestere: ["bumerangYakala", "testereDon"] }[ad]; // BMR1
+    if (ek && audio.ctx) ek.forEach((a) => silahYukle(a));
     if (!audio.ctx) { bekleyenSilah = ad; return Promise.resolve(false); } // ses bağlamı henüz yok (ilk dokunuştan önce): init sonrası yüklenir
     return SES_DOSYALARI.d[ad] ? silahYukle(ad) : tamYukle(ad).then(() => true); // SES6: genel kuyruktaki silah sesinin kalan sürümleri de
   };

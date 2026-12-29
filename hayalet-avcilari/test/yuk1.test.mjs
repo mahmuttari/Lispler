@@ -127,7 +127,7 @@ try {
 
   // ---- Eski yol (önce) ve ölçüm ----
   const onceAc = { toplam: pH.istek.length, ulke: ulkeIstek(pH).length, bayt: bayt([...new Set(pH.istek)]) };
-  await pH.waitForFunction((n) => Object.keys(GORSEL).length === n, Object.keys(LISTE).length, { timeout: 20000 });
+  await pH.waitForFunction((n) => Object.keys(GORSEL).length >= n, Object.keys(LISTE).length, { timeout: 20000 });
   const onceBellek = await (async () => { const pp = await sayfaAc(true); const m = await bellek(pp); await pp.close(); return m; })();
   sina('GORSEL_HEPSI: eski yol hepsini yükler', onceAc.ulke === Object.keys(LISTE).filter((k) => ULKE_RE.test(k)).length, `(${onceAc.ulke})`);
   sonuclar.push(`ÖLÇÜM açılış isteği: önce ${onceAc.toplam} istek / ${onceAc.bayt} bayt (ülke ${onceAc.ulke}); sonra ${ac.toplam} istek / ${ac.bayt} bayt (ülke ${ac.ulke})`);

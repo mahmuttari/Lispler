@@ -65,7 +65,7 @@ async function sayfaAc(b, { glbEngelle = false, gorselHepsi = false, uc3d = true
   if (glbEngelle) await p.route(/\/model\/silah-.*\.glb/, (r) => r.abort());
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForFunction(() => typeof startGame === 'function' && !!window.UcAvci);
-  if (gorselHepsi) await p.waitForFunction((n) => Object.keys(GORSEL).length === n, Object.keys(LISTE).length, { timeout: 20000 });
+  if (gorselHepsi) await p.waitForFunction((n) => Object.keys(GORSEL).length >= n, Object.keys(LISTE).length, { timeout: 20000 });
   if (uc3d) await p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 });
   else await p.evaluate(() => { if (window.UcAvci && typeof UcAvci.kapat === 'function') UcAvci.kapat(); });
   await p.evaluate(() => { startGame(); });

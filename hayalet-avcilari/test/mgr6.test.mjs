@@ -123,7 +123,8 @@ try {
   await I.evaluate(([x, y]) => __git(x, y), sd); await tur(0.3, 6);
   await I.evaluate(([x, y]) => __git(x, y), ic1.i.tunel); await tur(0.3, 6);
   const cik = { k: await kOzet(), i: await iOzet() };
-  ok('sandıktan sonra tünele dönen istemci çıkar, ağzın önüne konur', !cik.i.ic && cik.i.w === bas.i.w && Math.hypot(cik.i.P[0] - a[0], cik.i.P[1] - a[1]) < 160, JSON.stringify(cik.i).slice(0, 160));
+  const c2 = await I.evaluate(() => { const S = MAGARA_TEST.durum(), n = magaraCikisAgzi(S).nokta; return [n.x, n.y, S.agizlar.length]; }); // MGY1: girdiği ağızdan değil, öbüründen çıkar
+  ok('sandıktan sonra tünele dönen istemci çıkar, öbür ağzın önüne konur', !cik.i.ic && cik.i.w === bas.i.w && c2[2] === 2 && Math.hypot(c2[0] - a[0], c2[1] - a[1]) > 250 && Math.hypot(cik.i.P[0] - c2[0], cik.i.P[1] - c2[1]) < 160, JSON.stringify(cik.i).slice(0, 160));
   ok('mağara yalnız istemci için bitti', cik.i.disTemiz && !cik.k.disTemiz, JSON.stringify([cik.k.disTemiz, cik.i.disTemiz]));
 
   // 4) Kurucu da tek başına girer ve erken çıkar

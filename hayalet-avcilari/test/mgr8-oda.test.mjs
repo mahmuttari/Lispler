@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'; import fs from 'node:fs'; import { path
 const KOK = process.argv[2] || 'http://127.0.0.1:8799', SUNUCU = process.env.MGR_SUNUCU || '0', CIK = process.env.MGR_CIK || '';
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--mute-audio'] });
-let hata = 0; const sayfaHatasi = [], SEC = (process.env.MGR_SINA || 'konuk,kurucu,hepsi,bolum,olum,ayril,eski,uyku,sirayla,hayalet').split(',');
+let hata = 0; const sayfaHatasi = [], SEC = (process.env.MGR_SINA || 'konuk,kurucu,hepsi,iki,bolum,olum,ayril,eski,uyku,sirayla,hayalet').split(',');
 async function sina(kod, ad, fn) {
   if (!SEC.includes(kod)) return;
   let S = [];
@@ -59,7 +59,7 @@ async function bolumeGec(S, lv) {
 async function gir(s) { await s.p.evaluate(() => { const n = _mag.agiz.nokta; _mag.uzaklas = false; __git(n.x, n.y); }); await icerde(s); }
 // erken çıkış: tünelden uzaklaş, 3 sn bekle, tünele dön
 async function cik(s) {
-  await s.p.evaluate(() => { const t = _mag.ic.tunel; __git(t.x, t.y - 160); }); await bekle(s, () => _mag.ic.gecen > 3.2);
+  await s.p.evaluate(() => { const t = _mag.ic.tunel; __git(t.x, t.y - 160); }); await bekle(s, () => _mag.ic.gecen > 3.2 && _mag.ic.ayr.size > 0); // ayrıldığını oyun da görsün: iki konum aynı kareye denk gelirse çıkış açılmaz
   await s.p.evaluate(() => { const t = _mag.ic.tunel; __git(t.x, t.y); }); await icerde(s, false);
 }
 const ekran = async (s, ad) => { if (CIK) { fs.mkdirSync(CIK, { recursive: true }); await s.p.screenshot({ path: `${CIK}/${ad}.png` }); } };
@@ -102,6 +102,25 @@ await sina('hepsi', 'herkes kendi mağarasında: ayrı hayaletler; ilk çıkan h
   await S[1].p.evaluate(() => { game.ghosts.length = 1; }); await uyu(600); assert.ok((await ozet(S[0])).g > 1, 'mağaralar ortak');
   await cik(S[1]); await bekle(S[1], () => online.mode === 'host'); const t = (await ozet(S[1])).lt; await uyu(2000); assert.ok((await ozet(S[1])).lt > t, 'harita sürmedi');
   await cik(S[0]); await bekle(S[0], () => online.mode === 'host'); await bekle(S[1], () => online.mode === 'client'); await esit(S); await tacsiz(S);
+});
+// MGY1: iki ağız herkeste aynı; ayrı ağızlardan giren iki kişi aynı anda çıkar, öbür ağızda görünür, takılmaz
+await sina('iki', 'iki kişi ayrı ağızlardan girer, aynı anda öbür ağızdan çıkar, kimse takılmaz', async (tut) => {
+  const S = await kur(3, tut), A = await Promise.all(S.map((s) => s.p.evaluate(() => _mag.agizlar.map((a) => [Math.round(a.x), Math.round(a.y), Math.round(a.nokta.x), Math.round(a.nokta.y)]))));
+  assert.equal(A[0].length, 2); assert.deepEqual(A[1], A[0]); assert.deepEqual(A[2], A[0]);
+  const girA = (s, k) => s.p.evaluate((k) => { const n = _mag.agizlar[k].nokta; _mag.uzaklas = false; __git(n.x, n.y); }, k);
+  for (let tur = 0; tur < 3; tur++) {
+    const C = tur === 1 ? [S[1], S[2]] : [S[0], S[1]]; // kurucuyla konuk, sonra iki konuk
+    await Promise.all(C.map((s, i) => girA(s, i))); await Promise.all(C.map((s) => icerde(s))); await uyu(1200);
+    await Promise.all(C.map((s) => cik(s))); await uyu(1500);
+    for (let i = 0; i < 2; i++) {
+      const n = A[0][1 - i], o = await ozet(C[i]); assert.ok(Math.hypot(o.P[0] - n[2], o.P[1] - n[3]) < 200, `${C[i].ad} öbür ağızda değil: ${o.P} beklenen ${n.slice(2)}`);
+      const x = await C[i].p.evaluate(async () => { const P = game.player, x0 = P.x, y0 = P.y; let en = 0; for (let k = 0; k < 8 && en < 40; k++) { game.inputDir.x = Math.cos(k * Math.PI / 4); game.inputDir.y = Math.sin(k * Math.PI / 4); for (let t = 0; t < 8; t++) { await new Promise((r) => setTimeout(r, 60)); en = Math.max(en, Math.hypot(P.x - x0, P.y - y0)); } } game.inputDir.x = game.inputDir.y = 0; return Math.round(en); });
+      assert.ok(x > 30, `${C[i].ad} çıkınca yürüyemedi (${x} px)`);
+      const gor = S.find((s) => s !== C[i]); await bekle(gor, ([ad, x, y]) => { const r = Object.values(online.remotePlayers).find((q) => q.name === ad); return r && !r.magarada && Math.hypot(r.x - x, r.y - y) < 320; }, [C[i].ad, n[2], n[3]], 5000);
+    }
+    await bekle(S[0], () => online.mode === 'host'); await esit(S);
+  }
+  await tacsiz(S);
 });
 await sina('bolum', 'bölüm bitince mağaradaki de yeni bölüme geçer', async (tut) => {
   const S = await kur(2, tut); await gir(S[1]); await S[0].p.evaluate(() => { nextLevel(); });

@@ -27,6 +27,46 @@
 - `www/game.js`: `drawCharacter`, `drawBot` (dönüşüm), `damagePlayer`, `damageBot` (darbe itkisi). Konum, hız, hasar, atış anı, sunucu ve Firebase değişmedi. Sınama `test/hrk1` (tarayıcısız).
 - Eksik kalanlar (onay sonrası): öteki 11 avcı ve bot için açmak (`HRK.acik`), hayaletler ve yardımcı birlikler (hazır kare sayfalarıyla çiziliyor, aynı katman bağlanabilir), saç/şapka/pelerin sallanması (modellerde ayrı kemik yok, Blender'da ayırmak gerekir), yere düşme ve dirilme hareketi (bugün yok: ölen avcı hemen hayalet resmine döner).
 
+## 29 Aralık 2026 (yerel, MARFEN): NML3 mermi 12 avcıda silahın ucundan çıkar (web yayını 29 Ara; kullanıcı: "bir sıkıntı olursa onları düzeltir tekrar yayınlarsın")
+
+- Bilgisayarda canlı çizilen "ben" için `d.sSon` yazılmıyordu: `namluAtis` null, mermi durağan karenin noktasından doğuyordu. Artık yazılır, 16 yönün atış duruşu boş zamanda pişer, komşu yönler karıştırılır.
+- Atış karesinde (rec > 0,8) nişan ve kol tam oturur, duruş geçişi kesilir. `kok.rotation` üç eksen birden atanır (geçiş slerp'i Kinkin'i ters döndürebiliyordu).
+- `test/nml1`: 6. bölüm (12 avcı × 4 yön × iki çizim yolu). Yoğun bilgisayarda: `NML1_GPU=1 NML1_SURE=10`, bölüm seçimi `NML1_BOLUM=6`, `NML1_YOL=canli`.
+## 29 Aralık 2026 (yerel, MARFEN): MGK1 + MGY1 mağara çıkışı ve yerleşimi (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla", "sınama bitmese de yayınla"; Play yok)
+- MGK1 (dal `magara-kilit`, ayrı küçük paket): kıyıdaki ağızdan çıkan avcı nehrin içine konup kilitleniyordu (Almanya, Cezayir). `magaraDisYer` su ve lavaya da bakar.
+- MGY1 (dal `magara-cikis`): iki ağız. Birinden giren ötekinden çıkar, ikisinden de girilir; ikisi aynı bölgede, 260-1100 px arayla. Yer `magaraPlanAdim` ile harita kurulurken bir kez hesaplanır; yola, köprü başına, suya, yapılara binmez; yola 460 px'ten yakınsa kısa patika çizilir. Endonezya'da ağızlar %76 boyda.
+- Mağara türü ağzın durduğu zemine göre (`UlkeHarita.zeminTuru`, `MAGARA_ZEMIN`): kar → buz, yanardağ yanı → lav, dağ yanı → kristal, çayır/orman → orman, kuru toprak → maden. Klasik haritada tema belirler.
+- Çevrimiçi: ikinci ağız `mg.h` ve `mg.z` alanlarında (x * 10000 + y); Firebase kuralı, oda sunucusu ve OYUNCU_SV değişmedi.
+- Sınama: `test/mgk1`, `mgr1`, `mgr6`, `mgr8-oda` (yeni: `iki`). Gerçek telefonda denenmedi.
+
+## 29 Aralık 2026 (yerel, MARFEN): SRN1 İstanbul sarnıcı ve Kapadokya yeraltı şehri (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Bazı bölümlere sarnıçlar eklenebilir … yeraltı şehirleri eklenebilir bazı bölümlere.")
+- `www/magara-yapi.js` (index.html'de magara.js'ten SONRA): iki yeni mağara türü, `sarnic` ve `yeralti`. Yalnız Dünya Turu Türkiye'de; tek kişilikte bir gün sarnıç, bir gün yeraltı şehri gelir (UTC gün); çevrimiçi odada hep sarnıç. Denemek için `?yer=sarnic` / `?yer=yeralti`. Öteki ülkeler eski mağaralarla sürer.
+- 31 görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-YERALTI.md` → `araclar/yeralti_kes.py`), açılışta yüklenmez, ağız kurulunca istenir; 5 ses ElevenLabs. Pakete yaklaşık 0,6 MB. Oda sunucusu ve Firebase kuralı değişmedi.
+- Sınama `test/srn1.test.mjs`. Gerçek telefonda ve iki oyunculu odada denenmedi.
+## 29 Aralık 2026 (yerel, MARFEN): KOY3 köy malzeme işareti + ONR1 onarım merkezi (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Köyde biriken malzemeleri belirten bir işaret olsun." ve "Onarmaları da ana ekranda anımsattırabilirsin. Hatta onarım merkezi diye bir yer açıp orada onarılabilir")
+- `www/koy.js` koyUrunler: günlük ürünü bekleyen ev, kuyu, bahçenin üstünde zıplayan balon (💰/💎/🍓 ve miktar); dokununca hepsi toplanır. Menüdeki Köyüm yapısında aynı simgeler. Ürün günde bir kez tam gelir, kademeli dolmaz; "depo doldu" durumu yoktur. Eski `koy-hazir` parlaması KSB1'den beri kasaba.css'teki `animation: none` yüzünden görünmüyordu.
+- `www/onarim.js`: bütün avcıların yıpranmış zırhları ve satın alınmış botlar tek listede; tek tek ya da "Hepsini onar". Bedeller eski (avci-zirh.js, bot-dayanim.js). Menüde yeni yapı `#menu-onarim` (ks26, ChatGPT); rozet yıpranmışta turuncu, kırıkta kırmızı. Dükkândaki onarım da durur.
+- `www/kasaba.css` ızgarası 20 sütun: son sırada 5 yapı. Sınama `test/onr1.test.mjs`; `ksb1` 16 yapıya güncellendi. Gerçek telefonda denenmedi.
+
+
+## 29 Aralık 2026 (yerel, MARFEN): PST1 zengin yarış pisti, örnek Orman (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Bu pistler çok basit olmuş.")
+- `www/yaris.js`: `resim` alanlı pist büyük dünyadır (orman2: 2160×1440, 799 yol noktası, 2 tur, ~55 sn); kamera oyuncuyu izler, küçük harita, hareketli süsler (`sus`), yoldan 0,9 sn uzak kalan araba yola konur. Yol genişliği noktaya göre değişir.
+- Rekor `save.yaris.en.orman2`'de sıfırdan başlar; eski `en.orman` silinmez. Kumsal ve mezarlık eski tek ekranlık düzende çalışır.
+- Görseller ChatGPT (`gorsel/CHATGPT-ISTEMI-PIST2.md`); yol ölçümü `araclar/pist_olc.py`, süs kesimi `araclar/pist_sus_kes.py`.
+- Dik ekranda yazılar pistin üstünde, yön düğmeleri altındadır (bütün pistler). Yarış resimleri `fetchPriority=high`.
+- Kare çizimi (yazılım çizici, ortanca) 6,4 → 6,2 ms. Sınama yaris1, yaris2. Gerçek telefonda denenmedi.
+## 29 Aralık 2026 (yerel, MARFEN): ENG1 engel arkasından ateş yok (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla"; Play yok; istek: "Karakter dağın arkasından engelin arkasından ateş etmeye alışıyor atış mümkün değilse atmasın ama havan atışı tipi bomba atışı atılabilir")
+- `www/engeller.js` engelYoluKeser: iki nokta arası engel denetimi (sütun kovaları, kutu kırpma, 6 px örnek). `www/game.js` atisYoluAcik (duvar, kapalı köprü kapısı, arena kemeri) ve namluYolKontrol (namlu kapalı, gövde ekseni açıksa mermi gövdeden çıkar). `nearestGhost(maxR, true)` yalnız yolu açık hedefi verir.
+- Düz (engel keser): bütün karakter ve silah atışları, kendi nişan alan roket, bot, uzaktaki oyuncunun mermi görüntüsü, mitralyöz/saçma/buz kulesi, ok totemi, buz büyücüsü, kara araçlarının kendi atışı, Ateş Canavarı.
+- Havadan (serbest): bomba, top kulesi, topçu, okçu, zeplin ve bombardıman balonu, şimşek, dondurma, şimşek totemi, uçan araçlar, robot yumruğu. Elle yön verilen roket ve elle basılan araç atışı değişmedi.
+- Kule, buz büyücüsü, ok totemi, araç ve Ateş Canavarı eskiden engelin içinden vuruyordu; artık vurmaz. Oda sunucusu ve Firebase kuralı değişmedi (istemci atışı hiç bildirmez).
+- Sınama `test/eng1.test.mjs` (`WWW=` başka sürüm, `OLC=1` yalnız ölçüm). Gerçek telefonda denenmedi.
+## 29 Aralık 2026 (yerel, MARFEN): GRS1 mağara duvarları ve harita görsel düzeltmeleri (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla", "Hepsini yayına al, tamamını"; Play yok)
+- `www/magara.js` magaraKayaHatti: mağara duvarı köşeli değil, düzensiz girintili çıkıntılı; hat yalnız kayanın içine kayar (koridor daralmaz). Görünen çizgi ile çarpışma aynı uzaklık alanından (`carpisma.uzaklik`, engeller.js).
+- SUD1 (`timsah.js`, `kayik.js`, `UlkeHarita.suMu`): timsah yalnız gerçek sudan çıkar, kayık ülke dışındaki gri alana girmez. MHT3: mağaradayken küçük harita gizlenir.
+- KRE1 (`zemin-katmani.js`): görüntü bir karede 256 px'ten çok sıçrarsa görünen bütün zemin parçaları o karede kurulur. KIY1: su kıyısı süsleri kıyı çizgisine düzensiz dizilir, karanın ortasına dizilmez.
+- SEL3 (`yolculuk.js`): klasik nehir şelalesi suya yumuşak karışır ve kıyıya kırpılır. KPB1 (`totem.js` kapiyaBiner): kule ve mağara ağzı köprü kapısının üstüne binmez.
+- Kalan: Almanya ve Ukrayna'da dere ağzında kopuk kum parçaları, Almanya doğu sınırından taşan dağ parçası. Gerçek telefonda denenmedi.
 ## 29 Aralık 2026 (yerel, MARFEN): ATS1 + OKC1 atış duruşları, BRL3 birlik 10 kademe (yayın onayı 29 Ara: "Düzeltmeleri tamamını yayınla", "Hepsini yayına al, tamamını")
 
 - ATS1 `www/uc-avci.js` `ATS` tablosu: her avcı kendi silahını türüne göre kullanır (cift: Kinkin, Marli; sapan: Rani; savur: Veryi, Kenit, Fanatik, Kornet, Beri, Silsen, Serçin; tek: Ponko). Mağaza silahlarında tutuş değişmedi. Sınama `test/atd1`.
@@ -2515,4 +2555,5 @@ Kullanıcı isteği: menü düğmeleri yerine küçük güzel görseller, ekran 
 Kullanıcı isteği: "Canavarı tamamen 3b hale getir yemesi sevinmesi sevimli hareketleri tamamen gerçek olsun". Kullanıcı onayıyla web'de yayınlandı.
 - `www/canavar-3b.js` (`window.Canavar3B`): tek WebGL bağlamı. "Canavarım" ekranı açıkken canlı sahne (yeme, sevinme, büyüme, çatlama, dokunma); oyunda pet, yumurta ve ateş topu önceden pişmiş karelerle basılır. Model ya da WebGL yoksa canavar.js 2B resme düşer.
 - Modeller `www/model/cnv-<kod>.glb` (Y, Ga, Gr, Gk, Ta, Tr, Tk, yumurta, yem) ChatGPT tasarımlarından kodla modellendi; yalnız gerekince iner.
+- CNV3B-2 (29 Aralık): oyuncunun canavarı oyunda canlı çizilir (`canliPet`): yönü ve adımı kendi yer değiştirmesinden çıkar; süre ölçülür, ağırsa 8 yönlü hazır kareye düşer. Öbür oyuncuların canavarı hep hazır kare.
 - Sınama `test/cnv3b.test.mjs`.

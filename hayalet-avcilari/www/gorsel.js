@@ -102,6 +102,7 @@ function gorselYukle() {
     if (k.startsWith("giris-poster")) continue; // GOR3B: eski 2B karakterli giriş posteri hiç yüklenmez
     if (!_gorselHepsi && _ulkeKoduBul(k)) continue; // ülkeye özel: ülke belli olunca (gorselUlkeHazirla)
     if (!_gorselHepsi && k.startsWith("hayvan-")) continue; // HAY1: gezen hayvan resimleri açılışta yüklenmez (hayvanResimleriIste); GORSEL_HEPSI hepsini yükler
+    if (!_gorselHepsi && /^mag-[a-z]+-(sarnic|yeralti)(-|$)/.test(k)) continue; // SRN1: sarnıç/yeraltı şehri resimleri ağız kurulunca istenir (magaraYapiYukle)
     if (!GORSEL[k]) _acilisKalan.add(k); // YKP1
     _gorselBaslat(k, "");
   }

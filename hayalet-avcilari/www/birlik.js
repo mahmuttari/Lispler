@@ -239,10 +239,12 @@ function brlHedefSec(a, T) {
     if (d > T.menzil || (brl.tur === "mizrak" && Math.hypot(g.x - P.x, g.y - P.y) > T.menzil + 40)) continue;
     let puan = d;
     for (const b of brl.asker) if (b !== a && b.hedef === g) puan += 70; // atışlar dağılsın
-    if (puan < enP) { enP = puan; en = g; }
+    if (puan < enP && brlYolAcik(a, g)) { enP = puan; en = g; }
   }
   return en;
 }
+// ENG1: buz topu düz gider, engelin arkasına atılmaz; ok ve gülle yay çizer, mızraklı koşup vurur
+function brlYolAcik(a, g) { return brl.tur !== "buz" || typeof atisYoluAcik !== "function" || atisYoluAcik(a.x, a.y, g); }
 function brlHedefCanli(g) { return !!g && g.hp > 0 && game.ghosts.indexOf(g) >= 0; }
 function brlHasar(T) { return Math.max(T.enAz, (game.player.damage || 1) * T.hasar) * BRL.GUC[brl.sv - 1]; }
 
@@ -294,7 +296,7 @@ function brlAskerAdim(a, dt) {
   }
   a.t += dt;
   if (a.durum === "nisan") {
-    if (!brlHedefCanli(a.hedef)) a.hedef = brlHedefSec(a, T);
+    if (!brlHedefCanli(a.hedef) || (a.t >= T.on && !brlYolAcik(a, a.hedef))) a.hedef = brlHedefSec(a, T);
     if (!a.hedef) { a.durum = "yer"; a.sayac = 0.2; return false; }
     if (Math.abs(a.hedef.x - a.x) > 6) a.sol = a.hedef.x < a.x;
     brlDon(a, Math.atan2(a.hedef.y - a.y, a.hedef.x - a.x), dt * 1.6);

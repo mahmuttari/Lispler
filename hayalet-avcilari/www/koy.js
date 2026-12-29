@@ -87,19 +87,29 @@ function koyBolumGecti() {
 }
 
 // ---- Günlük Topla ----
-function koyBirikim() {
-  const k = koyKayit();
-  if (k.son === koyBugun()) return null;
-  const o = { para: koyDeger("ev"), elmas: koyDeger("kuyu"), meyve: 0 };
-  const b = koyDeger("bahce");
+// KOY3 (29 Ara, kullanıcı: "Köyde biriken malzemeleri belirten bir işaret olsun."): bugün toplanmayı bekleyen ürünler, yapı yapı
+const KOY_URUN_SIMGE = { para: "💰", elmas: "💎", meyve: "🍓" };
+function koyUrunler() {
+  const l = [];
+  if (koyKayit().son === koyBugun()) return l;
+  const ev = koyDeger("ev"), kuyu = koyDeger("kuyu"), b = koyDeger("bahce");
+  if (ev) l.push({ k: "ev", tur: "para", n: ev });
+  if (kuyu) l.push({ k: "kuyu", tur: "elmas", n: kuyu });
   if (b) {
     const cnvK = typeof cnvKayit === "function" ? cnvKayit() : null;
-    if (cnvK && cnvK.cikti) o.meyve = b; else o.para += b * 250;
+    l.push(cnvK && cnvK.cikti ? { k: "bahce", tur: "meyve", n: b } : { k: "bahce", tur: "para", n: b * 250 });
   }
-  return o.para || o.elmas || o.meyve ? o : null;
+  return l;
+}
+function koyBirikim() {
+  const l = koyUrunler();
+  if (!l.length) return null;
+  const o = { para: 0, elmas: 0, meyve: 0 };
+  for (const u of l) o[u.tur] += u.n;
+  return o;
 }
 function koyTopla() {
-  const o = koyBirikim();
+  const o = koyBirikim(), urunler = koyUrunler();
   if (!o) return false;
   const k = koyKayit();
   k.son = koyBugun();
@@ -111,14 +121,10 @@ function koyTopla() {
   const el = document.getElementById("koy-ekran");
   const btn = el && el.querySelector(".koy-topla");
   if (btn) {
-    const r = btn.getBoundingClientRect();
-    const parca = [];
-    if (o.para) parca.push("+" + o.para.toLocaleString("tr-TR") + " 💰");
-    if (o.elmas) parca.push("+" + o.elmas + " 💎");
-    if (o.meyve) parca.push("+" + o.meyve + " 🍓");
-    parca.forEach((m, i) => {
+    urunler.forEach((u, i) => { // KOY3: her ürün kendi yapısının üstünden uçar
+      const r = (el.querySelector(`.koy-urun[data-k="${u.k}"]`) || btn).getBoundingClientRect();
       const s = document.createElement("div");
-      s.className = "koy-ucan"; s.textContent = m;
+      s.className = "koy-ucan"; s.textContent = "+" + u.n.toLocaleString("tr-TR") + " " + KOY_URUN_SIMGE[u.tur];
       s.style.left = (r.left + r.width / 2) + "px"; s.style.top = (r.top - 10) + "px"; s.style.animationDelay = (i * 0.18) + "s";
       document.body.appendChild(s);
       setTimeout(() => s.remove(), 2200);
@@ -220,6 +226,13 @@ function koyEkranYaz() {
       h += `<span class="koy-bos">＋<small>${y.simge}</small></span>`;
     }
     h += `</button>`;
+  });
+  // KOY3: ürünü biriken yapının üstünde malzemenin simgesi zıplar; dokununca toplanır, toplanınca kaybolur
+  koyUrunler().forEach((u, i) => {
+    const yi = KOY_YAPILAR.findIndex((y) => y.k === u.k), [x, yy, boy] = KOY_YER[yi];
+    const ust = yy - 30 * boy + 3; // yapının tepesi; kuyununki sahnenin dışında kalır, balonu ayağının önüne konur (kuyu ve evin balonu örtülmez)
+    h += `<button type="button" class="koy-urun" data-k="${u.k}" style="left:${x}%;top:${ust < 10 ? yy + 5 : ust}%;animation-delay:${-i * 0.45}s" onclick="koyTopla()" ` +
+      `aria-label="${escapeHtml(t("Topla"))}: ${u.n} ${KOY_URUN_SIMGE[u.tur]}"><i>${KOY_URUN_SIMGE[u.tur]}</i>${u.n.toLocaleString("tr-TR")}</button>`;
   });
   h += `</div>`;
   // Seçili yapının paneli
@@ -330,8 +343,20 @@ function koyKoyluYerlestir(k, an) {
   }
 }
 
-// Menü düğmesinde günlük ürün hazırsa küçük işaret
-setInterval(() => {
-  const d = document.getElementById("menu-koy");
-  if (d) d.classList.toggle("koy-hazir", !!koyBirikim());
-}, 2000);
+// Menü düğmesinde günlük ürün hazırsa işaret: KOY3'ten beri bekleyen malzemelerin simgeleri (eski parlama kasaba menüsünde görünmüyordu)
+function koyMenuIsaret() {
+  const d = document.getElementById("menu-koy"), r = document.getElementById("menu-koy-isaret");
+  if (!d) return;
+  const yazi = [...new Set(koyUrunler().map((u) => KOY_URUN_SIMGE[u.tur]))].join("");
+  d.classList.toggle("koy-hazir", !!yazi);
+  if (!r) return;
+  if (r.textContent !== yazi) r.textContent = yazi;
+  r.style.display = yazi ? "" : "none";
+}
+const _koyEskiRefreshMenu = refreshMenu;
+refreshMenu = function () {
+  const s = _koyEskiRefreshMenu.apply(this, arguments);
+  koyMenuIsaret();
+  return s;
+};
+setInterval(koyMenuIsaret, 2000);

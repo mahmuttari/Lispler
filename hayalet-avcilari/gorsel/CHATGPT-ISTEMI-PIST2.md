@@ -1,0 +1,19 @@
+# PST1 zengin pistler (29 Aralık 2026)
+
+Kullanıcı (29 Ara 2026): "Bu pistler çok basit olmuş." Örnek pist: Orman (Nürnberg). Önceki üç pist aynı tek halkalı tariften çıkmıştı (YR04–YR06).
+Üretim: `CODEX_HOME=~/.codex-chatgpt CODEX_BOYUT=2304x1536 CODEX_ISTEM=CHATGPT-ISTEMI-PIST2.md CODEX_CIKIS=gorsel/hamyaris python araclar/codex_gorsel.py PS01`
+Kesim ve yol ölçümü: araclar/pist_olc.py
+
+### PS01
+Ekler: `gorsel/hamyaris/YR04.png`
+
+```
+Top-down (straight overhead, 90 degrees) view of a cute cartoon kart RACE CIRCUIT for a children's mobile game, landscape 3:2. Match the drawing style of the attached picture (clean outlines, soft cel shading, warm saturated colors) but design a COMPLETELY DIFFERENT, much more exciting and complex circuit like a real grand prix track. ONE single closed-loop road that never crosses itself, never branches, never touches itself: neighbouring road sections are always separated by a clearly visible strip of grass at least as wide as the road. The road is plain smooth medium-GREY asphalt about 7% of the image height wide, with red-and-white striped curbs on BOTH edges along its whole length. Follow this route exactly: a long straight along the BOTTOM edge going right, with a black-and-white checkered START/FINISH line across it at the middle of the bottom; at the bottom right corner a sweeping turn up; then the road climbs the right side with a quick left-right-left CHICANE; at the top right a tight HAIRPIN turns it back toward the left; then a long flowing S-curve section along the top; near the top middle the road dives DOWN deep into the center of the image, makes a U-shaped HAIRPIN there well above the bottom straight, and climbs back up to the top left; then a wide round turn at the top left corner, down the left side with two wavy bends, and a last turn at the bottom left onto the bottom straight. At least 12 clearly different bends. The whole road stays inside the image with a margin of at least 5% from each edge. Nothing on the road surface: no cars, no puddles, no arrows, no shadows of trees on the road, no tree or building covering any part of the road or curbs. Theme: the green forest around NUREMBERG, Germany: in one grass pocket a small medieval castle with a round tower and red roofs, in another a few half-timbered houses with red roofs, in another a blue pond with lily pads, stones and reeds; dense round trees and dark fir trees at the outer edges, bushes, mushrooms, colorful flower beds, wooden fences, tyre stacks and hay bales outside the bends. Leave one empty round grass clearing in the infield. No text, no letters, no numbers, no characters, no animals, no vehicles. Full opaque image.
+```
+
+### PS02
+Ekler: `gorsel/hamyaris/YR04.png`
+
+```
+Sprite sheet for a cute children's mobile game: exactly SIX separate items arranged in a neat grid of 3 columns and 2 rows, each centered in its own equal cell with generous empty space between cells (nothing touches another item or the cell edge), each about 70% of its cell. Same cartoon style as the attached picture (clean outlines, soft cel shading, warm saturated colors). No text, no letters, no numbers, no frames, no grid lines. TRANSPARENT background, no shadows on the ground. The six items, left to right, top row then bottom row: (1) a cute old European WINDMILL building with a stone base, wooden walls and red roof, seen from slightly above, WITHOUT any blades or sails; (2) ONLY the four windmill sails: a perfectly symmetric cross of four wooden lattice blades with a round hub exactly in the center, seen straight from the front; (3) a cute white duck swimming, side view facing RIGHT; (4) a cute little brown deer leaping, side view facing RIGHT; (5) a round hot-air balloon with red, yellow and white stripes and a small wicker basket, seen from slightly above; (6) three happy little white cartoon ghosts cheering side by side behind a short wooden fence, arms up, one waving a tiny checkered flag.
+```

@@ -6,7 +6,7 @@
 //   node play.mjs durum                         — salt okuma: ayrıntılar, kanallar, paketler, diller, görsel sayıları
 //   node play.mjs magaza [uygula]               — iletişim bilgileri + tr-TR mağaza metni (magaza/aciklamalar.md)
 //                                                 + varsa magaza/diller/<dil>.md (ör. en-US.md) çevirileri
-//   node play.mjs gorsel [uygula]               — simge, öne çıkan görsel, telefon ekran görüntüleri (magaza/play)
+//   node play.mjs gorsel [korumali] [uygula]    — simge, öne çıkan görsel, telefon ekran görüntüleri (magaza/play)
 //   node play.mjs yukle [dahili] [yayinla] [uygula]
 //                                               — dist/NotDefteri-play.aab'yi üretim (ya da dahili test) kanalına
 //                                                 TASLAK sürüm olarak koyar; "yayinla" sürümü incelemeye/yayına gönderir
@@ -208,7 +208,18 @@ async function duzenle(is) {
   const e = await api('POST', `${API}/edits`, {});
   try {
     await is(e.id);
-    if (UYGULA) { await api('POST', `${API}/edits/${e.id}:commit`); console.log('\nKAYDEDİLDİ (düzenleme onaylandı)'); }
+    // "korumali": Google'da incelemede bekleyen bir değişiklik varsa düzenleme gönderilmez (varsayılan, incelemeyi iptal edip
+    // hepsini baştan gönderir); uyarı yazılır ve hiçbir şey değişmez.
+    if (UYGULA && ARG.includes('korumali')) {
+      try { await api('POST', `${API}/edits/${e.id}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`); }
+      catch (h) {
+        if (!/review/i.test(h.message.split('→')[1] || '')) throw h;
+        await api('DELETE', `${API}/edits/${e.id}`).catch(() => {});
+        console.log(`::warning::GÖNDERİLMEDİ, Google'da incelemede bekleyen değişiklik var: ${h.message}`);
+        return;
+      }
+      console.log('\nKAYDEDİLDİ (düzenleme onaylandı)');
+    } else if (UYGULA) { await api('POST', `${API}/edits/${e.id}:commit`); console.log('\nKAYDEDİLDİ (düzenleme onaylandı)'); }
     else { await api('DELETE', `${API}/edits/${e.id}`); console.log('\nPLAN: hiçbir şey yazılmadı (yazmak için "uygula")'); }
   } catch (h) {
     await api('DELETE', `${API}/edits/${e.id}`).catch(() => {});

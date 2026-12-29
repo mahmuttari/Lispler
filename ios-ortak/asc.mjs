@@ -12,7 +12,8 @@
  *   node ios-ortak/asc.mjs bekle <uygulama> <yapı>  yüklenen yapının Apple'da işlenmesini bekler (en çok 25 dk)
  *   node ios-ortak/asc.mjs metin <uygulama> [uygula]     App Store metinleri (ios-ortak/app-store.mjs): ad, alt başlık,
  *                                                   gizlilik adresi, kategori, içerik hakları; sürüm (numara, telif, elle
- *                                                   yayın), açıklama, anahtar sözcükler, tanıtım metni, destek adresi
+ *                                                   yayın), açıklama, anahtar sözcükler, tanıtım metni, destek adresi;
+ *                                                   varsa pazarlama adresi (Developer Website) ve sürüm notu (What's New)
  *   node ios-ortak/asc.mjs yas <uygulama> [uygula]       yaş derecesi anketi: reklam var (reklam: false ise yok), öbür bütün
  *                                                   sorular Yok / Hayır (4+)
  *   node ios-ortak/asc.mjs abonelik <uygulama> [uygula]  reklamsız abonelik: grup, aylık ve yıllık ürün, adlar, inceleme notu ve
@@ -294,8 +295,17 @@ export async function metin(u, uygula = false) {
     await yaz(uygula, 'PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } },
       'içerik hakları: üçüncü taraf içerik yok');
   }
-  const info = await duzenlenenBilgi(app);
+  let info = await duzenlenenBilgi(app);
   if (!info) throw new Error('uygulama bilgisi (appInfo) yok');
+  // Satıştaki sürümün uygulama bilgisi kilitlidir; düzenlenebilir kopya yeni sürüm açılınca oluşur. Bu yüzden önce sürüm.
+  if (uygula && /READY_FOR_(SALE|DISTRIBUTION)/.test(info.attributes.state || info.attributes.appStoreState || '')) {
+    const var_ = await hepsi(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS`);
+    if (!var_.some((x) => x.attributes.versionString === s || DUZENLENIR.test(x.attributes.appStoreState || x.attributes.appVersionState || ''))) {
+      await yaz(uygula, 'POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: s, copyright: TELIF, releaseType: 'MANUAL' },
+        relationships: { app: { data: { type: 'apps', id: app.id } } } } }, `yeni App Store sürümü ${s}`);
+      info = await duzenlenenBilgi(app);
+    }
+  }
   const [k1, k2] = A.kategori;
   const pc = info.relationships?.primaryCategory?.data?.id, sc = info.relationships?.secondaryCategory?.data?.id;
   if (pc !== k1 || (sc || null) !== (k2 || null)) {
@@ -328,7 +338,8 @@ export async function metin(u, uygula = false) {
   if (fS.length) await yaz(uygula, 'PATCH', `/v1/appStoreVersions/${v.id}`, { data: { type: 'appStoreVersions', id: v.id, attributes: hedefS } }, `sürüm (${fS.join(', ')})`);
   const vl = Object.fromEntries((await hepsi(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`)).map((x) => [x.attributes.locale, x]));
   for (const [y, m] of Object.entries(M)) {
-    const hedef = { description: m.aciklama, keywords: m.anahtar, promotionalText: m.tanitim, supportUrl: m.destek }, x = vl[y];
+    const hedef = { description: m.aciklama, keywords: m.anahtar, promotionalText: m.tanitim, supportUrl: m.destek,
+      ...(m.pazarlama ? { marketingUrl: m.pazarlama } : {}), ...(m.yenilikler ? { whatsNew: m.yenilikler } : {}) }, x = vl[y];
     if (!x) {
       await yaz(uygula, 'POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale: y, ...hedef },
         relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: v.id } } } } }, `sürüm metni ${y}: açıklama ${[...m.aciklama].length} karakter`);

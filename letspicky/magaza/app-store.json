@@ -1,8 +1,9 @@
 {
-  "_": "App Store metinleri (ios-ortak/app-store.mjs). Açıklama Play'deki uzun açıklamadan (aciklamalar.md, diller/en-US.md). App Store Connect emoji kabul etmediği için emoji tepkileri cümlesi düz metne çevrilir. Abonelik yok (reklam var: AdMob): Apple'ın abonelik açıklaması eklenmez. Destek adresi gizlilik sayfası (letspicky.com ana sayfasında iletişim bilgisi yok; Apple 1.5 destek sayfasında iletişim yolu ister).",
+  "_": "App Store metinleri (ios-ortak/app-store.mjs). Açıklama Play'deki uzun açıklamadan (aciklamalar.md, diller/en-US.md). App Store Connect emoji kabul etmediği için emoji tepkileri cümlesi düz metne çevrilir. Abonelik yok (reklam var: AdMob): Apple'ın abonelik açıklaması eklenmez. Destek adresi gizlilik sayfası (letspicky.com ana sayfasında iletişim bilgisi yok; Apple 1.5 destek sayfasında iletişim yolu ister). Pazarlama adresi (App Store'daki Developer Website) letspicky.com: AdMob iOS'ta app-ads.txt'yi bu alan adında arar. Sürüm notu (What's New) \"yerel\" › \"yenilikler\"de. 29.12.2026: metinleri ChatGPT yazdı, sahip mağazalarda yayınlanmasını istedi; \"degistir\" emoji tepkileri cümlesini ve öbür mağazayı anan cümleyi App Store'a uyarlar.",
   "abonelik": false,
   "destek": "https://letspicky.com/gizlilik.html",
   "gizlilik": "https://letspicky.com/gizlilik.html",
+  "pazarlama": "https://letspicky.com",
   "kategori": [
     "LIFESTYLE",
     "ENTERTAINMENT"
@@ -10,27 +11,37 @@
   "degistir": {
     "tr": [
       [
-        "• Serbest sohbet yok: yalnız sabit emoji tepkileri (👍 🍕 🎬 😂 🔥).",
-        "• Serbest sohbet yok: yalnız birkaç sabit emoji tepkisi."
+        "Serbest sohbet yok. Duygularını hazır emoji tepkileriyle göster (👍 🍕 🎬 😂 🔥).",
+        "Serbest sohbet yok. Duygularını hazır emoji tepkileriyle göster."
+      ],
+      [
+        "Let's Picky'ye iPhone, Android ve web üzerinden erişebilirsiniz.",
+        "Let's Picky'yi tarayıcıdan da kullanabilirsiniz."
       ]
     ],
     "en-US": [
       [
-        "• No free-text chat: only fixed emoji reactions (👍 🍕 🎬 😂 🔥).",
-        "• No free-text chat: only a few fixed emoji reactions."
+        "No free-text chat. Express yourself with preset emoji reactions (👍 🍕 🎬 😂 🔥).",
+        "No free-text chat. Express yourself with preset emoji reactions."
+      ],
+      [
+        "Let's Picky is available on iPhone, Android and the web.",
+        "You can also use Let's Picky in your web browser."
       ]
     ]
   },
   "yerel": {
     "tr": {
-      "altBaslik": "Ne yesek, ne izlesek? Kaydır!",
+      "altBaslik": "Ne yesek? Ne izlesek? Kaydır!",
       "anahtar": "ne yesek,ne izlesek,film,yemek,restoran,aile,arkadaş,grup,oylama,anket,kaydır,eşleş,hafta sonu,kura",
-      "tanitim": "Akşam ne yesek, hangi filmi izlesek? Oda kur, kodu paylaş, herkes kartları kaydırsın; herkesin beğendiği seçenek ortak karar olur. Üyelik yok, kurulum yok."
+      "tanitim": "Akşam ne yesek, ne izlesek? Oda kur, kodu paylaş. Kartları birlikte kaydırın, beğendiğiniz seçenekte buluşun. Üyelik yok, tarayıcıda kurulum yok.",
+      "yenilikler": "Birlikte karar vermek artık daha kolay!\n• Uygulama metinlerini ve kart açıklamalarını daha kısa ve anlaşılır şekilde baştan yazdık.\n• Desteleri ana ekranda daha yukarı taşıdık.\n• Sonuçlarda mekânların tam adı, puanı, fiyat düzeyi, uzaklığı ve açık/kapalı durumu gösteriliyor.\n• Yakın mekânlar listesi 15 km içini gösteriyor. Daha uzak mekânları bir düğmeyle arayabilirsin.\n• Davetle katılan kişiler odadan çıktığında ana ekrana dönüyor."
     },
     "en-US": {
       "altBaslik": "What to eat or watch? Swipe!",
       "anahtar": "what to eat,what to watch,movie,food,restaurant,family,friends,group,vote,poll,swipe,match,weekend",
-      "tanitim": "What should we eat tonight? Which movie? Create a room, share the code and swipe together; the option everyone likes becomes your decision. No sign-up needed."
+      "tanitim": "What's for dinner? What should we watch? Create a room, share the code, swipe together and find a match. No sign-up. No download needed to play on the web.",
+      "yenilikler": "Making decisions together is now easier!\n• Rewrote app text and card descriptions to make them shorter and clearer.\n• Moved decks higher on the home screen.\n• Venue results show full names, ratings, price levels, distances and open/closed status.\n• Nearby venues are listed within 15 km. Search farther away with a tap.\n• Guests who join by invitation return to the home screen when they leave the room."
     }
   }
 }

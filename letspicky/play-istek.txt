@@ -38,3 +38,26 @@
 # (yapıldı, aynı koşu) veriguvenligi uygula → form yazıldı (764 satır; ad, yaklaşık konum, kilitlenme günlükleri,
 #   performans, etkileşim, kullanıcı içeriği, aygıt kimliği).
 # (yapıldı, aynı koşu) durum → üretimde 1.0.0 (2) taslak; öteki kanallar boş. İncelemeye gönderilmedi.
+
+# 2026-12-29: üretim taslağı 1.0.0 (2) 19 Kasım'ın içeriğini taşıyor; site o günden beri yenilendi. Güncel paket 1.0.2 (4) bu dalda
+# derlenir. Önce Play'deki bugünkü durum (salt okuma; yükleme ve gönderme yok):
+# (yapıldı, koşu 52543655571) durum → üretimde 1.0.0 (2) taslak; öteki kanallar boş; paketler 1, 2; tr-TR ve en-US metin, görseller tam.
+
+# 2026-12-29: sahip "1.0.2'yi gönder" dedi. 1.0.2 (4) üretim kanalına TASLAK olarak konur (1.0.0 (2)'nin yerine);
+# incelemeye gönderme Play Console'dan yapılır.
+# (yapıldı, koşu 52544643933) yukle uygula → versionCode 4 yüklendi; üretim taslağı 1.0.0 (2) → 1.0.2 (4) draft.
+
+# 2026-12-29 akşam: bugünkü durum (salt okuma)
+# (yapıldı) durum → 1.0.2 (4) production completed (yayında).
+
+# 2026-12-29: sahip "Site ve mağazalarda yayınla" ve "Reklam metinlerini de" dedi. ChatGPT'nin yazdığı mağaza metinleri ve aynı
+# metinleri taşıyan 1.0.3 (5). Önce plan (hiçbir şey yazılmaz):
+# (yapıldı, koşu 52597533603) plan: üretimde 1.0.2 (4) completed; metinler sınırlarda; 1.0.3 (5) üretime konacak.
+# Sahibin yukarıdaki sözüyle: mağaza metinleri ve 1.0.3 (5) Google incelemesine / yayına:
+# (yapıldı, koşu 52597814463) magaza uygula → tr-TR ve en-US metinleri yazıldı; yukle yayinla uygula → 1.0.3 (5) üretimde, completed;
+#   Google'ın incelemesinden sonra yayına çıkar (API inceleme durumunu göstermez).
+
+# 2026-12-29: sahip yeni mağaza görselleri için "Hepsini yap" dedi (başlıklar ChatGPT'den, ekranlar yeni görünümden, Türkçe örnek ad
+# Ali). 1.0.3 mağaza sayfasında yayında görünüyor; yine de incelemede bir şey varsa gönderilmez (korumali):
+# (yapıldı, koşu 52608372424) gorsel korumali uygula → tr-TR ve en-US: icon=1 featureGraphic=1 phoneScreenshots=5; kaydedildi (incelemede
+#   bekleyen değişiklik yoktu). durum → production 1.0.3 (5) completed.

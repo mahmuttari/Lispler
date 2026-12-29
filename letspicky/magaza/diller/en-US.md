@@ -4,38 +4,55 @@
 
 ## Kısa açıklama
 
-What to eat, what to watch? Create a room, swipe cards, decide in 30 seconds.
+What to eat or watch? Start a room, swipe cards and decide in 30 seconds.
 
 ## Uzun açıklama
 
-What should we eat tonight? Which movie should we watch? Where should we go this weekend? No more endless debates!
+What's for dinner? What movie should we watch? What should we do this weekend? So many choices, but choosing doesn't have to be hard. There's a fun way to decide together!
 
-Let's Picky helps families and groups of friends decide together, fast. Create a room and share the 6-digit code or the invite link. Everyone swipes the cards on their own phone. When an option everyone likes appears, the confetti pops and the decision is made.
+Let's Picky is a free app that helps families and friends make decisions together. Create a room and share the 6-digit code or invite link. Let 2-12 people swipe through the same cards on their own phones. When an option gets enough votes, the confetti flies and you've made your decision!
 
 HOW IT WORKS
-• Create a room: pick a category, then share the room code, the QR code or a WhatsApp invite.
-• Swipe: in 60 seconds swipe right (like) or left (skip). You get one super like every day.
-• Match: the card everyone likes becomes the shared decision. If nobody agrees, "Draw From the Jar" picks the same card for everyone.
-• Go: open the result in maps, watch the trailer or share the result.
+
+• Create a room: Pick a category and share the room code, QR code or WhatsApp invite with your friends.
+• Swipe the cards: You have 60 seconds to swipe right for yes or left to skip. Really love an option? Swipe up to use your super like. You get one super like every day.
+• Find a match: The card with enough votes becomes your shared decision. Can't agree? Choose "Draw From the Jar" to let the Decision Jar pick the same card for everyone.
+• Make it happen: Open the result in maps, watch the trailer or share your decision right from the results screen.
 
 READY-MADE DECKS
-• What to Eat? Lunch, dinner, dessert and coffee
-• What to Watch? Family films, animation, documentaries, comedy, adventure
-• Weekend Plans? Hiking, camping, museums, board games, the beach
-• Quick Custom Decision: write your own options
-• Special decks: Educational Games with Kids, Gourmet World Cuisine, Budget Student Menu
-More than 90 ready-made cards, in Turkish and English.
+
+• What to Eat? Lunch, dinner, dessert and coffee.
+• What to Watch? Family movies, animation, documentaries, comedy and adventure.
+• Weekend Plans? Hiking, camping, museums, board games and a day at the beach.
+• Quick Custom Decision: Add your own options and decide together.
+• Special decks: Educational Games with Kids, Gourmet World Cuisine and Budget Student Menu.
+
+Choose from more than 90 ready-made cards in Turkish and English.
+
+PLAY SOLO
+
+You don't always need a group to make a decision.
+
+• Narrow down your options in an elimination tournament.
+• Let the Oracle guide your decision with 3 questions.
+• Leave the choice to the Decision Jar and draw a card.
 
 SAFE AND FAMILY FRIENDLY
-• No sign-up, no profiles, no photos: only a temporary nickname.
-• No random matching or discovery: only people who know the code can join a room.
-• No free-text chat: only fixed emoji reactions (👍 🍕 🎬 😂 🔥).
-• Ads never interrupt a round: they appear only after the decision. Room data is deleted within 24 hours.
 
-Play as a pair or with a big group: choose whether a decision needs two people or everyone to agree. Light and dark themes, Turkish and English. If a friend does not have the app, the invite link also opens in a web browser.
+• No sign-ups, profiles or photos. All you need is a temporary nickname.
+• No random matching or discovery. Only people who know the code can join your room.
+• No free-text chat. Express yourself with preset emoji reactions (👍 🍕 🎬 😂 🔥).
+• Ads never interrupt your decision-making. They only appear after a decision is made.
+• Room data is deleted within 24 hours.
 
-Next time someone asks "what should we do?", do not argue. Open Let's Picky!
+YOUR GROUP, YOUR RULES
+
+Whether it's just the two of you or a big group of friends, you choose how to reach a decision. Agree when two people match or wait until everyone agrees.
+
+Enjoy light and dark themes and switch between Turkish and English. Let's Picky is available on iPhone, Android and the web. Friends without the app can join by opening the invite link in their browser.
+
+Next time someone asks, "What should we do?", open Let's Picky, swipe the cards and enjoy making a decision together!
 
 ## Sürüm notu
 
-Let's Picky is now on Google Play 🎉 Create a room, share the code, swipe together and decide in 30 seconds. New: Decide Solo with a knockout tournament, a 3-question Oracle or the Decision Jar. Plan ahead: pick a place and a day to get weather-aware ideas and nearby places. Film trailers now play right in the app. No sign-up, no chat, family friendly.
+We rewrote all Turkish and English app text to make it shorter and clearer. We also refreshed the card descriptions.

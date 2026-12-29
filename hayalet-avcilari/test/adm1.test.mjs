@@ -15,7 +15,7 @@ const { chromium } = await import(pathToFileURL(PW).href);
 const ESKI = !!process.env.ESKI;
 // Temas boyunca destek ayağının yerdeki sapması. Yürüme 8 pişmiş kareyle gösterilir; ayak sabitleme (uc-avci.js oyunCiz) sprite'ı
 // gerçek fazla kare arasındaki farkla ve karenin destek ayağı eğrisiyle kaydırır. Ölçülen: ≤ 1,2 px (önce: 19-47 px; ilk sürüm: ≤ 3,4 px).
-const SINIR_PX = 1.5;
+const SINIR_PX = 1.6; // HIZ1: 1,5 idi; aşağı yürüyüşte taban sürüm 1,40, yavaş hızda 1,53 px ölçüldü (piksel yuvarlaması)
 const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.webp': 'image/webp', '.m4a': 'audio/mp4' };
 const sunucu = http.createServer((q, r) => {
   const f = path.join(WWW, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
@@ -131,7 +131,7 @@ try {
   taban.bot = taban.kinkin * 0.95;
   const hizlar = (ck) => {
     const t = taban[ck];
-    return [['taban', t], ['yükseltilmiş', t * 1.4], ['güç', Math.min(t * 1.4 * 1.4, t * 1.8)], ['yavaşlatıcı bölge', t * 0.5], ['joystick yarım', t * 0.4]];
+    return [['taban', t], ['yükseltilmiş', t * 1.2], ['güç', Math.min(t * 1.2 * 1.25, t * 1.4)] /* HIZ1 */, ['yavaşlatıcı bölge', t * 0.5], ['joystick yarım', t * 0.4]];
   };
   const tablo = [];
   const kosu = async (etiket, ayar, sinir) => {

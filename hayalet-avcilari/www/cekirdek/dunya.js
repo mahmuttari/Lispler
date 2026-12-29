@@ -14,7 +14,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (rng, sbt, hy) {
   'use strict';
 
-  var SABITLER_SURUMU = 1;
+  var SABITLER_SURUMU = 2; // HIZ1: 2 = yavaşlatılmış hızlar. Sunucu 1'i de tanır (surumAyarla): eski uygulama kendi odasında eski hızla oynar
   var MERMI_DUVAR_MUAF = 48; // SRV-KOK: mermi doğduğu yerden bu kadar px yol almadan duvar/engel onu silmez
   var KURT_UZAK = 900; // SRV-KOK: yolculuk hayaleti en yakın oyuncudan bu kadar px uzaksa sayaç artar
   var KURT_SURE = 8; // SRV-KOK: sayaç bu kadar sn dolunca hayalet oyuncunun yakınına taşınır
@@ -23,16 +23,18 @@
   var KURT_PAY = 24; // SRV-KOK: boş yer yarıçapı / bölge kenar payı
 
   // ---- SABİTLER (tek yer; birim: px, sn) -------------------------------------------------------------------------------
-  function varsayilanSabitler() {
+  function varsayilanSabitler(surum) {
+    if (surum !== 1) surum = SABITLER_SURUMU;
+    var H = surum === 1 ? 1 : sbt.hizOran; // HIZ1: aşağıdaki hızlar eski değer × H
     return {
-      surum: SABITLER_SURUMU,
+      surum: surum,
       tickHz: 30,               // yeni: sunucu simülasyon hızı (oyunda değişken dt; PERFORMANS-PLANI D)
       dunyaW: sbt.dunyaW,       // game.js:7139 game.worldW
       dunyaH: sbt.dunyaH,       // game.js:7140 game.worldH
       kenar: sbt.kenar,         // game.js:8664 / 8714: dünya kenarına en çok bu kadar yaklaşılır
       // oyuncu
       oyuncuYaricap: sbt.oyuncuYaricap, // game.js:7680 player.r
-      oyuncuHiz: 192,           // game.js:7683 player.speed = stats.speed * 60; Kinkin baseSpeed 3.2 (game.js:1484) → 192 px/sn
+      oyuncuHiz: surum === 1 ? 192 : sbt.avciHiz.normal,           // game.js:7683 player.speed = stats.speed * 60; Kinkin baseSpeed 3.2 (game.js:1484) → 192 px/sn
       oluBolge: sbt.oluBolge,   // game.js:8667 `mag > 0.15`: joystick ölü bölgesi
       oyuncuHp: 3,              // game.js:7678 (ekstra kalp yoksa)
       dokunulmazSn: sbt.dokunulmazSn, // game.js:11030 damagePlayer: invuln = 1.2
@@ -48,10 +50,10 @@
       // hayalet
       hayaletYaricap: sbt.hayaletYaricap, // game.js:9858 ghost r: 22
       bolum: 1,                 // yeni: bölüm (oyunda game.level)
-      hayaletHizTaban: 50,      // game.js:9838 50 + level * 6
-      hayaletHizBolum: 6,
-      hayaletHizTavan: 130,     // DENGE.hayaletHizTavan (game.js:1712)
-      hayaletHizRastgele: 20,   // game.js:9843 + Math.random() * 20
+      hayaletHizTaban: 50 * H,      // game.js:9838 50 + level * 6
+      hayaletHizBolum: 6 * H,
+      hayaletHizTavan: 130 * H,     // DENGE.hayaletHizTavan (game.js:1712)
+      hayaletHizRastgele: 20 * H,   // game.js:9843 + Math.random() * 20
       hayaletCanBolumBasi: 3,   // game.js:9830 tier = 1 + floor(level / 3); hp = tier
       dogumAralikBaz: 0.8,      // game.js:8782 max(0.25, 0.8 - level * 0.06) (yolculuk dışı)
       dogumAralikAzalma: 0.06,
@@ -98,9 +100,9 @@
       parabolMax: 560,          // SRV12: parabol en uzun mesafe px (hayalet-atis.js)
       parabolYaricap: 40,       // SRV12: parabol patlama yarıçapı px (hayalet-atis.js)
       parabolKenar: 24,         // SRV12: parabol hedef kenar payı px (hayalet-atis.js)
-      buyuHiz: 150,             // SRV12: büyü hızı px/sn (hayalet-atis.js)
-      buyuOmur: 2.5,            // SRV12: büyü ömrü sn (hayalet-atis.js)
-      buyuDonus: 1.5,           // SRV12: büyü dönüş hızı rad/sn (hayalet-atis.js)
+      buyuHiz: 150 * H,             // SRV12: büyü hızı px/sn (hayalet-atis.js)
+      buyuOmur: 2.5 / H,            // SRV12: büyü ömrü sn (hayalet-atis.js)
+      buyuDonus: 1.5 * H,           // SRV12: büyü dönüş hızı rad/sn (hayalet-atis.js)
       buyuYaricap: 9,           // SRV12: büyü temas yarıçapı px (hayalet-atis.js)
       topHiz: 175,              // SRV12: top hızı px/sn (hayalet-atis.js)
       topOmur: 7,               // SRV12: top ömrü sn (hayalet-atis.js)
@@ -148,10 +150,10 @@
       yolCikisSure: 0.6, // SRV13
       yolYumusakSure: 1.5, // SRV13
       yolYumusakCarpan: 0.5, // SRV13
-      yolErkenHiz1: 32, // SRV13
-      yolErkenHiz2: 30, // SRV13
-      yolErkenHiz3: 26, // SRV13
-      yolErkenHiz4: 44, // SRV13
+      yolErkenHiz1: 32 * H, // SRV13
+      yolErkenHiz2: 30 * H, // SRV13
+      yolErkenHiz3: 26 * H, // SRV13
+      yolErkenHiz4: 44 * H, // SRV13
       yolCanBolgeBol: 2, // SRV13
       yolHizBolgeArti: 0.025, // SRV13
       yolAtesBolgeArti: 0.012, // SRV13
@@ -169,7 +171,7 @@
       kasirgaYorungeMax: 92, // SRV14
       totemYavasla: 0.3, // SRV14
       dondurEnUzun: 30, // SRV14
-      bossYaricap: 44, bossHizTaban: 38, bossHizBolum: 5, bossHizTavan: 150, // SRV15
+      bossYaricap: 44, bossHizTaban: 38 * H, bossHizBolum: 5 * H, bossHizTavan: 150 * H, // SRV15
       bossAtisBaz: 2.6, bossAtisAzalma: 0.08, bossAtisEnAz: 1.5, bossIlkAtis: 2.0, // SRV15
       bossMermiHiz: 280, bossUcluEsik: 8, bossUcluAci: 0.18, bossMermiOmur: 3, // SRV15
       bossDogumUzaklik: 380, bossDogumKenar: 120, bossDogumDeneme: 30, bossDogumYaricap: 60, bossArenaPay: 220, // SRV15
@@ -179,13 +181,14 @@
       bossKalkanEsik1: 0.66, bossKalkanEsik2: 0.33, bossKalkanSn: 3, bossKalkanAzalt: 0.8, // SRV15
       bossKalkanMinyon: 3, bossKalkanMinyonTavan: 6, // SRV15
       bossOfkeEsik: 0.25, bossOfkeHiz: 1.15, bossOfkeAtis: 0.8, bossOfkeAtisEnAz: 1.1, // SRV15
-      minyonYaricap: 14, minyonCan: 1, minyonHizTaban: 90, minyonHizBolum: 5, minyonHizTavan: 165, // SRV15
-      minyonYolErkenHiz: 55, minyonYolErkenBolum: 3, minyonIlkBekle: 1.5, minyonBekle: 5, minyonAdet: 5, // SRV15
+      minyonYaricap: 14, minyonCan: 1, minyonHizTaban: 90 * H, minyonHizBolum: 5 * H, minyonHizTavan: 165 * H, // SRV15
+      minyonYolErkenHiz: 55 * H, minyonYolErkenBolum: 3, minyonIlkBekle: 1.5, minyonBekle: 5, minyonAdet: 5, // SRV15
       minyonUzakAlt: 70, minyonUzakAralik: 50, minyonKenar: 40, minyonBosYer: 18, // SRV15
       olumBekleSn: 0.6, canTavan: 20, // SRV15
       bsAc: [0, 2.0, 0.4, 0.18, 0, 0.2, 0.45, 0.15, 2.4], // SRV15
       bsSon: [0, 0.1, 0.3, 0.35, 0.25, 0.3, 0.7, 0.3, 0.2], // SRV15
       bsUyari: [0, 0.8, 0.8, 0.9, 0.6, 1.3, 1.0, 1.0, 0.9], // SRV15
+      bsUyariEk: surum === 1 ? null : sbt.bossUyariEk, // HIZ1
       bsSarmalAralik: 0.2, bsHavuz: 20, bsPaket: 12, // SRV15
       bsKalkanYay: 80 * Math.PI / 180, bsKalkanDonus: 0.8, bsKalkanSure: 8, bsKalkanHak: 3, // SRV15
       bsKalkanUyari: 0.7, bsKalkanSersem: 1.2, // SRV15
@@ -197,6 +200,15 @@
       bsDaireOyuncu: 0.2, // SRV15
       bsAtilisGeri: 20, bsAtilisIleri: 30, bsAtilisYan: 38, bsAtilisOyuncu: 0.4 // SRV15
     };
+  }
+
+  // HIZ1: oda ilk katılanın sabit sürümüne göre kurulur (1: eski hızlar, 2: şimdiki). Yalnız boş ve başlamamış dünyada çağrılır.
+  function surumTaninir(surum) { return surum === 1 || surum === SABITLER_SURUMU; }
+  function surumAyarla(d, surum) {
+    if (!surumTaninir(surum)) return false;
+    var once = varsayilanSabitler(d.s.surum), y = varsayilanSabitler(surum), k;
+    for (k in y) if (y[k] !== once[k] && typeof y[k] !== 'object' || k === 'bsUyariEk') d.s[k] = y[k];
+    return true;
   }
 
   // Sınama/istemci çizimi için küçük engel kümesi (dikdörtgen: game.walls biçimi {x, y, w, h}).
@@ -1928,7 +1940,7 @@
   } // SRV16
   function bsUyariSure(s, k) { // SRV16
     var olc = Math.max(0.7, 1 - 0.012 * Math.min(s.bolum, 25)); // SRV16
-    return Math.round(Math.max(0.55, s.bsUyari[k] * olc) * 100) / 100; // SRV16
+    return Math.round((Math.max(0.55, s.bsUyari[k] * olc) + (s.bsUyariEk ? s.bsUyariEk[k] : 0)) * 100) / 100; // SRV16, HIZ1
   } // SRV16
   function bsBoyut(s) { // SRV16
     return 1 + Math.min(0.25, 0.01 * s.bolum); // SRV16
@@ -2310,7 +2322,7 @@
     } // SRV16
   } // SRV16
   return {
-    SABITLER_SURUMU: SABITLER_SURUMU, varsayilanSabitler: varsayilanSabitler, varsayilanEngeller: varsayilanEngeller,
+    SABITLER_SURUMU: SABITLER_SURUMU, varsayilanSabitler: varsayilanSabitler, surumTaninir: surumTaninir, surumAyarla: surumAyarla, varsayilanEngeller: varsayilanEngeller,
     carpisir: carpisir, kayarakYuru: kayarakYuru, hareketVektoru: hareketVektoru, oyuncuHareket: oyuncuHareket,
     izgaraOlustur: izgaraOlustur, izgaraDolu: izgaraDolu, izgaraYuru: izgaraYuru, haritaAyarla: haritaAyarla, oyuncuAyar: oyuncuAyar, oyuncuIsinla: oyuncuIsinla,
     olustur: olustur, oyuncuEkle: oyuncuEkle, oyuncuCikar: oyuncuCikar, oyuncuBul: oyuncuBul,

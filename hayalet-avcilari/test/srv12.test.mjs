@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const P = require(path.join(KOK, 'www/cekirdek/protokol.js'));
 const D = require(path.join(KOK, 'www/cekirdek/dunya.js'));
 const H = require(path.join(KOK, 'www/cekirdek/hayalet.js'));
+const SBT = require(path.join(KOK, 'www/cekirdek/sabitler.js')); // HIZ1
 const R = require(path.join(KOK, 'www/cekirdek/rng.js'));
 const { Oda } = require(path.join(KOK, 'sunucu/oda.js'));
 const OYUN = fs.readFileSync(path.join(KOK, 'www/game.js'), 'utf8');
@@ -358,24 +359,24 @@ sina('B9 buyu', () => { // SRV12
   const { d, id } = b12kur(); // SRV12
   D.oyunAyarla(d, 1, 3); // SRV12
   const p = D.oyuncuBul(d, id); // SRV12
-  const m = b12mermi(5001, 3, p.x - 700, p.y, 150, 0); // SRV12
-  m.hiz = 150; m.omur = 2.5; // SRV12
+  const m = b12mermi(5001, 3, p.x - 700, p.y, S.buyuHiz, 0); // SRV12
+  m.hiz = S.buyuHiz; m.omur = S.buyuOmur; // SRV12
   d.dmermiler.push(m); // SRV12
   let adim = 0; // SRV12
   for (let k = 0; k < 200; k++) { // SRV12
     const boy = Math.sqrt(m.vx * m.vx + m.vy * m.vy); // SRV12
-    assert.ok(Math.abs(boy - 150) < 0.01); // SRV12
+    assert.ok(Math.abs(boy - S.buyuHiz) < 0.01); // SRV12
     d.olaylar.length = 0; // SRV12
     b12adim(d, id); // SRV12
     adim++; // SRV12
     if (b12olaylar(d, 6).some(function (o) { return o.b === 5; })) break; // SRV12
   } // SRV12
-  assert.ok(adim >= 74 && adim <= 76); // SRV12
+  assert.ok(Math.abs(adim - S.buyuOmur * 30) <= 1, 'adim ' + adim); // SRV12
   const { d: d2, id: id2 } = b12kur(); // SRV12
   D.oyunAyarla(d2, 1, 3); // SRV12
   const p2 = D.oyuncuBul(d2, id2); // SRV12
-  const m2 = b12mermi(5002, 3, p2.x + 200, p2.y, 150, 0); // SRV12
-  m2.hiz = 150; m2.omur = 2.5; // SRV12
+  const m2 = b12mermi(5002, 3, p2.x + 200, p2.y, S.buyuHiz, 0); // SRV12
+  m2.hiz = S.buyuHiz; m2.omur = S.buyuOmur; // SRV12
   d2.dmermiler.push(m2); // SRV12
   b12adim(d2, id2); // SRV12
   const a0 = Math.atan2(m2.vy, m2.vx); // SRV12
@@ -385,15 +386,15 @@ sina('B9 buyu', () => { // SRV12
   let fark = a1 - a0; // SRV12
   while (fark > Math.PI) fark -= 2 * Math.PI; // SRV12
   while (fark < -Math.PI) fark += 2 * Math.PI; // SRV12
-  assert.ok(Math.abs(fark) <= 1.5 / 30 + 1e-6); // SRV12
+  assert.ok(Math.abs(fark) <= S.buyuDonus / 30 + 1e-6); // SRV12
   const { d: d3, id: id3 } = b12kur(b_izgara([{ x0: 900, y0: 0, x1: 920, y1: 1200 }]).veri); // SRV12
   D.oyunAyarla(d3, 1, 3); // SRV12
   const p3 = D.oyuncuBul(d3, id3); // SRV12
-  const m3 = b12mermi(5003, 3, p3.x + 150, p3.y, -150, 0); // SRV12 (Claude): duvara (900-920) doğru
-  m3.hiz = 150; m3.omur = 2.5; // SRV12
+  const m3 = b12mermi(5003, 3, p3.x + 150, p3.y, -S.buyuHiz, 0); // SRV12 (Claude): duvara (900-920) doğru
+  m3.hiz = S.buyuHiz; m3.omur = S.buyuOmur; // SRV12
   d3.dmermiler.push(m3); // SRV12
   let sondu = false; // SRV12
-  for (let k = 0; k < 60; k++) { // SRV12
+  for (let k = 0; k < 120; k++) { // SRV12
     d3.olaylar.length = 0; // SRV12
     b12adim(d3, id3); // SRV12
     if (b12olaylar(d3, 6).some(function (o) { return o.b === 5; })) { sondu = true; break; } // SRV12
@@ -402,8 +403,8 @@ sina('B9 buyu', () => { // SRV12
   const { d: d4, id: id4 } = b12kur(); // SRV12
   D.oyunAyarla(d4, 1, 3); // SRV12
   const p4 = D.oyuncuBul(d4, id4); // SRV12
-  const m4 = b12mermi(5004, 3, p4.x + 20, p4.y, -150, 0); // SRV12 (Claude): oyuncuya doğru, temas yarıçapı içinde
-  m4.hiz = 150; m4.omur = 2.5; // SRV12
+  const m4 = b12mermi(5004, 3, p4.x + 20, p4.y, -S.buyuHiz, 0); // SRV12 (Claude): oyuncuya doğru, temas yarıçapı içinde
+  m4.hiz = S.buyuHiz; m4.omur = S.buyuOmur; // SRV12
   d4.dmermiler.push(m4); // SRV12
   b12adim(d4, id4); // SRV12
   assert.ok(b12olaylar(d4, 2).length >= 1); // SRV12
@@ -802,11 +803,11 @@ sina('C3 parabol sabitleri', () => { // SRV12
 }); // SRV12
 
 sina('C4 buyu sabitleri', () => { // SRV12
-  const m = OYUN.match(/buyu: \{ hiz: (\d+), omur: ([\d.]+), donus: ([\d.]+), yaricap: (\d+)/); // SRV12
+  const m = OYUN.match(/buyu: \{ hiz: (\d+) \* HIZ_ORAN, omur: ([\d.]+) \/ HIZ_ORAN, donus: ([\d.]+) \* HIZ_ORAN, yaricap: (\d+)/); // SRV12
   assert.ok(m, 'buyu yok'); // SRV12
-  assert.equal(Number(m[1]), S.buyuHiz); // SRV12
-  assert.equal(Number(m[2]), S.buyuOmur); // SRV12
-  assert.equal(Number(m[3]), S.buyuDonus); // SRV12
+  assert.equal(Number(m[1]) * SBT.hizOran, S.buyuHiz); // SRV12
+  assert.equal(Number(m[2]) / SBT.hizOran, S.buyuOmur); // SRV12
+  assert.equal(Number(m[3]) * SBT.hizOran, S.buyuDonus); // SRV12
   assert.equal(Number(m[4]), S.buyuYaricap); // SRV12
 });
 

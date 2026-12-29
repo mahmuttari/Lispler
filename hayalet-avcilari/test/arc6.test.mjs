@@ -91,7 +91,7 @@ try {
     const hp = (k) => tablo.satir[k].hp, hz = (k) => tablo.satir[k].hiz;
     assert.ok(TURLER.every((k) => hp('zeplin') >= hp(k)) && TURLER.every((k) => hp('motor') <= hp(k)));
     assert.ok(TURLER.every((k) => hz('motor') >= hz(k)) && TURLER.every((k) => hz('zeplin') <= hz(k)));
-    assert.ok(hz('cip') >= 145 && hz('motor') >= 185);
+    assert.ok(hz('cip') >= 145 * 0.55 && hz('motor') >= 185 * 0.55);
   });
 
   // ---------------- 2) tohumlu tür seçimi ----------------

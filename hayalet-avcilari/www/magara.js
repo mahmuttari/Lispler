@@ -683,7 +683,7 @@ function magaraHayaletleriKur(ic) {
     magaraUyut(g, i);
   }
   const R = magaraOdaPx(Y, Y.odalar[Y.son]), hp = MAGARA.BEKCI_CAN(L), s = magaraBos(R.cx, R.cy, 30);
-  const b = { x: s.x, y: s.y, r: 30, speed: Math.min(90, 45 + L * 2), hp, maxHp: hp, size: 72, magaraBekci: true, nextSound: performance.now() + 1500 };
+  const b = { x: s.x, y: s.y, r: 30, speed: Math.min(90, 45 + L * 2) * SBT.hizOran, hp, maxHp: hp, size: 72, magaraBekci: true, nextSound: performance.now() + 1500 };
   game.ghosts.push(b);
   magaraUyut(b, Y.son);
   ic.kuruldu = true;

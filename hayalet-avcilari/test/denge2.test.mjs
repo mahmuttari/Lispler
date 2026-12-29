@@ -89,7 +89,7 @@ try {
       gucHiz: DENGE.gucHiz, gucHasar: DENGE.gucHasar, gucAtis: DENGE.gucAtis
     }));
     sina('güç çarpanları sınırda', () => {
-      assert.equal(r.gucHiz, 1.4);
+      assert.equal(r.gucHiz, 1.25); // HIZ1
       assert.equal(r.gucHasar, 2);
       assert.equal(r.gucAtis, 1.75);
       assert.ok(r.gucHiz <= 1.5);
@@ -164,7 +164,7 @@ try {
   // 6. hız eğrisi
   {
     const r = await p.evaluate(() => {
-      const beklenen = [192, 203.5, 215.0, 224.6, 234.2, 241.9, 249.6, 255.4, 261.1, 265.0, 268.8];
+      const beklenen = [106, 109.2, 112.4, 115.0, 117.7, 119.8, 121.9, 123.5, 125.1, 126.1, 127.2] /* HIZ1 */;
       const sonuc = [];
       for (let sv = 0; sv <= 10; sv++) {
         save.upgradesByChar.kinkin.speed = sv;
@@ -206,8 +206,8 @@ try {
     });
     sina('hız yükseltmesinin toplamı', () => {
       for (const o of r) {
-        assert.ok(Math.abs(o - 1.40) <= 0.005, `oran ${o}`);
-        assert.ok(o <= 1.45);
+        assert.ok(Math.abs(o - 1.20) <= 0.005, `oran ${o}`); // HIZ1
+        assert.ok(o <= 1.25);
       }
     });
   }
@@ -239,14 +239,14 @@ try {
       save.upgradesByChar.kinkin.speed = orj;
       return sonuclar;
     });
-    const tavan = 345.6;
+    const tavan = 148.4; // HIZ1: 106 × 1,4
     sina('geçici hız ve bileşik tavan', () => {
       const m = JSON.stringify(r);
-      assert.ok(Math.abs(r.sv0 - 268.8) <= 268.8 * 0.02, 'sv0 ' + m);
-      assert.ok(Math.abs(r.sv5 - 338.7) <= 338.7 * 0.02, 'sv5 ' + m);
+      assert.ok(Math.abs(r.sv0 - 132.5) <= 132.5 * 0.02, 'sv0 ' + m);
+      assert.ok(Math.abs(r.sv5 - tavan) <= tavan * 0.02, 'sv5 ' + m);
       assert.ok(Math.abs(r.sv10 - tavan) <= tavan * 0.02, 'sv10 ' + m);
-      assert.ok(Math.abs(r.sv10kapali - 268.8) <= 268.8 * 0.02, 'sv10 güçsüz ' + m);
-      // hiçbir durumda taban × 1,8 tavanı aşılmaz
+      assert.ok(Math.abs(r.sv10kapali - 127.2) <= 127.2 * 0.02, 'sv10 güçsüz ' + m);
+      // hiçbir durumda taban × 1,4 tavanı aşılmaz
       for (const v of Object.values(r)) assert.ok(v <= tavan * 1.02, 'tavan aşıldı ' + m);
     });
   }
@@ -272,13 +272,13 @@ try {
       const minyonHiz = minyon?.speed;
       // kinkin sv0 hızı
       const kinkinHiz = computeStats('kinkin').speed * 60;
-      return { hizlar, max, min, bossHiz, minyonHiz, kinkinHiz };
+      return { hizlar, max: max / HIZ_ORAN, min: min / HIZ_ORAN, bossHiz: bossHiz / HIZ_ORAN, minyonHiz: minyonHiz / HIZ_ORAN, kinkinHiz: kinkinHiz / HIZ_ORAN }; // HIZ1: eski ölçekte
     });
     sina('hayalet hızı tavanı', () => {
       assert.ok(r.max <= 150.0001);
       assert.ok(r.max >= 130);
-      assert.equal(r.bossHiz, 150);
-      assert.equal(r.minyonHiz, 165);
+      assert.ok(Math.abs(r.bossHiz - 150) < 1e-6);
+      assert.ok(Math.abs(r.minyonHiz - 165) < 1e-6);
       assert.ok(r.kinkinHiz > 150 && r.kinkinHiz > 165);
     });
   }
@@ -291,7 +291,7 @@ try {
         game.level = L;
         game.ghosts = [];
         for (let i = 0; i < 40; i++) spawnGhost();
-        const hizlar = game.ghosts.map(g => g.speed);
+        const hizlar = game.ghosts.map(g => g.speed / HIZ_ORAN); // HIZ1: eski ölçekte
         sonuc[`L${L}`] = { min: Math.min(...hizlar), max: Math.max(...hizlar) };
       }
       return sonuc;
@@ -299,10 +299,10 @@ try {
     sina('erken bölümler değişmedi', () => {
       // L1: [32,52] -> max ≤ 52, min ≥ 32 (ateş eden yok)
       assert.ok(r.L1.max <= 52 + 1e-6, JSON.stringify(r));
-      assert.ok(r.L1.min >= 32, JSON.stringify(r));
+      assert.ok(r.L1.min >= 32 - 1e-6, JSON.stringify(r));
       // L2: [30,50]
       assert.ok(r.L2.max <= 50 + 1e-6, JSON.stringify(r));
-      assert.ok(r.L2.min >= 30, JSON.stringify(r));
+      assert.ok(r.L2.min >= 30 - 1e-6, JSON.stringify(r));
       // L3: [26,46]
       assert.ok(r.L3.max <= 46 + 1e-6, JSON.stringify(r));
       assert.ok(r.L3.min >= 26 * 0.7 - 1e-6, JSON.stringify(r)); // ATS1: L3-4'te az atıcı (×0,7)

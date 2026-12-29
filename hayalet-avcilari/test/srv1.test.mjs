@@ -145,9 +145,10 @@ try {
   const gercekSure = (Date.now() - t0) / 1000;
   await A.evaluate(() => window.__istemci.hile(0)); await girdi(A, 0, 0); await uyu(1200);
   const k1 = await A.evaluate(() => ({ t: window.__istemci.tahminKonum(), s: window.__istemci.sunucuKonum(), st: window.__istemci.istatistik() }));
-  const sinir = 192 * gercekSure * 1.1 + 12;
+  const HIZ = 106; // HIZ1: Kinkin (cekirdek/sabitler.js avciHiz.normal)
+  const sinir = HIZ * gercekSure * 1.1 + 12;
   const dsunucu = (await ana.durum())['oda-a'].istatistik;
-  bilgi.push(`b) hile: ${f1(gercekSure)} sn'de sunucudaki yol ${f1(yol)} px (sınır ${f1(sinir)}; dürüst hız ${f1(192 * gercekSure)}), istemci tahmini en çok ${f1(k1.st.enBuyukSapma)} px saptı ve düzeltildi; sunucu reddedilen girdi ${dsunucu.reddedilenGirdi}, atlanan ${dsunucu.atlananGirdi}`);
+  bilgi.push(`b) hile: ${f1(gercekSure)} sn'de sunucudaki yol ${f1(yol)} px (sınır ${f1(sinir)}; dürüst hız ${f1(HIZ * gercekSure)}), istemci tahmini en çok ${f1(k1.st.enBuyukSapma)} px saptı ve düzeltildi; sunucu reddedilen girdi ${dsunucu.reddedilenGirdi}, atlanan ${dsunucu.atlananGirdi}`);
   sina(`sunucu otoriter: köşegen int8 + 8× girdi seli sunucu konumunu ${f1(yol)} px ilerletti (≤ ${f1(sinir)}); sel kuyruğa sığmayan girdiler atıldı`, () => { assert.ok(yol <= sinir, `yol ${yol} > ${sinir}`); assert.ok(yol > 80, 'hareket etmedi'); assert.ok(dsunucu.reddedilenGirdi > 0, 'sel reddedilmedi'); });
   sina(`hileli istemci düzeltilir: tahmin sapması ${f1(k1.st.enBuyukSapma)} px'e çıktı, durunca tahmin = sunucu (fark ${f1(Math.hypot(k1.t.x - k1.s.x, k1.t.y - k1.s.y))} px)`, () => { assert.ok(k1.st.enBuyukSapma > 30, 'düzeltme görülmedi'); assert.ok(Math.hypot(k1.t.x - k1.s.x, k1.t.y - k1.s.y) <= 1.5); });
 

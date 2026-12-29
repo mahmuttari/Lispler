@@ -65,6 +65,7 @@ function elitAci(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI)
 // Evre işlevleri (saf): döngü içindeki süreden evre. Aynalı: 0 kapalı, 2 uyarı, 1 açık. Gölge: 0 katı, 1 solma uyarısı, 2 görünmez.
 const ELIT_AYNA = { kapali: 3.0, uyari: 0.6, acik: 2.5 };
 const ELIT_GOLGE = { kati: 3.0, uyari: 0.5, gorunmez: 3.0 };
+const ELIT_HIZ = Cekirdek.sabitler.hizOran; // HIZ1: tablodaki hızlar eski değerdir, bu oranla çarpılır
 const ELIT_ATILGAN = { bekle: 2.2, hazir: 1.0, atis: 0.7, sersem: 1.2 }; // 0 bekle, 1 hazırlık çizgisi, 2 atılış, 3 sersem
 const ELIT_ISINLANAN = { kos: 3.1, isaret: 0.9, sersem: 0.6 };            // 0 koşar, 1 işaret, 3 varış sonrası şaşkın
 const ELIT_CAGIRAN = { aralik: 3.5, uyari: 0.5, enCok: 3, toplam: 8 }; // K4: toplam en çok 8 minik
@@ -129,7 +130,7 @@ function elitKur(g, tur, bolum, bolge, ulke) {
   g.elSeed = `${bolum}|${ulke == null ? elitUlke() : ulke}|${bolge || 0}|${tur}`;
   g.elk = { t: 0, faz: 0, n: 0 };
   g.maxHp = g.hp = Math.ceil(d.can * (1 + 0.12 * bolum)) + (bolge || 0);
-  g.speed = Math.min(95, d.hiz * (1 + 0.02 * bolum) * (bolge && Z ? Z.hiz(bolge) : 1));
+  g.speed = ELIT_HIZ * Math.min(95, d.hiz * (1 + 0.02 * bolum) * (bolge && Z ? Z.hiz(bolge) : 1));
   g.size = 52; g.r = 26;
   g.isShooter = false; g.canShoot = false; delete g.fireRate; delete g.nextShot;
   g._yumusakBas = 0;
@@ -175,8 +176,8 @@ function elitHostOl() {
     g.elk = g.elk || { t: 0, faz: 0, n: 0 };
     g.elSeed = g.elSeed || `${game.level}|${elitUlke()}|${g.bolge || 0}|${g.elit}`;
     if (g.elit === "totem") { g.speed = 0; g.r = 22; g.totem = true; g.temassiz = true; }
-    else if (g.elit === "mini") { g.speed = d.hiz; g.r = 14; }
-    else { g.speed = Math.min(95, d.hiz * (1 + 0.02 * game.level)); g.r = 26; }
+    else if (g.elit === "mini") { g.speed = d.hiz * ELIT_HIZ; g.r = 14; }
+    else { g.speed = ELIT_HIZ * Math.min(95, d.hiz * (1 + 0.02 * game.level)); g.r = 26; }
   }
 }
 // Kural elit alanlarını reddetti: bu odada elit yok, canlı elitler sıradan hayalete döner
@@ -214,7 +215,7 @@ function elitHareket(g, hedef, dt, now, hiz) {
       const f = elitAtilganFaz(k.t);
       if (evre(f) && f === 1 && hedef) k.aci = Math.atan2(hedef.y - g.y, hedef.x - g.x); // yön hazırlıkta kilitlenir
       g.elf = f; g.elaci = k.aci;
-      if (f === 2) return { tx: g.x + Math.cos(k.aci) * 500, ty: g.y + Math.sin(k.aci) * 500, hiz: 400 };
+      if (f === 2) return { tx: g.x + Math.cos(k.aci) * 500, ty: g.y + Math.sin(k.aci) * 500, hiz: 400 * ELIT_HIZ };
       if (f === 1 || f === 3) return { hiz: 0 };
       return null;
     }
@@ -297,7 +298,7 @@ function elitMinikCagir(g, k) {
   const a = elitRnd(g.elSeed, "m" + (k.n++)) * Math.PI * 2;
   let x = g.x + Math.cos(a) * 50, y = g.y + Math.sin(a) * 50;
   ({ x, y } = freeSpot(x, y, 14, (px, py, pr) => collidesWalls(px, py, pr) || (typeof collidesWaters === "function" && collidesWaters(px, py, pr))));
-  game.ghosts.push({ x, y, r: 14, size: 26, speed: Math.min(100, 70 + game.level * 2), hp: 1, maxHp: 1, ciragi: true,
+  game.ghosts.push({ x, y, r: 14, size: 26, speed: ELIT_HIZ * Math.min(100, 70 + game.level * 2), hp: 1, maxHp: 1, ciragi: true,
     elSahip: kimlik(g), cikis: 0.5, nextSound: performance.now() + 3000 });
 }
 
@@ -310,7 +311,7 @@ function elitOlum(g) {
       let x = g.x + Math.cos(a) * 26, y = g.y + Math.sin(a) * 26;
       ({ x, y } = freeSpot(x, y, 14, (px, py, pr) => collidesWalls(px, py, pr) || (typeof collidesWaters === "function" && collidesWaters(px, py, pr))));
       const hp = Math.max(1, Math.ceil(g.maxHp / 2));
-      const m = { x, y, r: 14, size: 30, speed: Math.min(120, g.speed * 1.5), hp, maxHp: hp, elit: "mini", elSeed: g.elSeed + "|m" + i, elk: { t: 0, faz: 0, n: 0 },
+      const m = { x, y, r: 14, size: 30, speed: Math.min(120 * ELIT_HIZ, g.speed * 1.5), hp, maxHp: hp, elit: "mini", elSeed: g.elSeed + "|m" + i, elk: { t: 0, faz: 0, n: 0 },
         nextSound: performance.now() + 2000 };
       if (g.bolge != null) m.bolge = g.bolge;
       game.ghosts.push(m);

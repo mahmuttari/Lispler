@@ -6,12 +6,12 @@
 // eksen kayması). Yolculuk yuvaları, itme, elit/boss hareketi taşınmadı.
 (function (kok, fabrika) {
   'use strict';
-  if (typeof module === 'object' && module.exports) module.exports = fabrika();
-  else { kok.Cekirdek = kok.Cekirdek || {}; kok.Cekirdek.hayalet = fabrika(); }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = fabrika(require('./sabitler.js'));
+  else { kok.Cekirdek = kok.Cekirdek || {}; kok.Cekirdek.hayalet = fabrika(kok.Cekirdek.sabitler); }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (sbt) {
   'use strict';
 
-  var SABIT = { HUC: 20, MENZIL: 50, SONSUZ: 65535, SUZUL_BEKLE: 1.5, SUZUL_HIZ: 70, KENAR: 30 };
+  var SABIT = { HUC: 20, MENZIL: 50, SONSUZ: 65535, SUZUL_BEKLE: 1.5, SUZUL_HIZ: 70 * sbt.hizOran, KENAR: 30 };
 
   function dolu(iz, x, y, maske) { // SRV15
     if (x !== x || y !== y) return true; // SRV15

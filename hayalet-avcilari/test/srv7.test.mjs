@@ -292,7 +292,7 @@ sina('B12 hiz', () => {
   assert.ok(Math.abs(o.x - 400) < 1e-6, 'x=' + o.x);
   o.x = 100; o.hiz = 0;
   for (let i = 0; i < 30; i++) D.oyuncuHareket(s, [], o, 127, 0, 1 / 30);
-  assert.ok(Math.abs(o.x - 292) < 1e-6, 'x=' + o.x);
+  assert.ok(Math.abs(o.x - (100 + s.oyuncuHiz)) < 1e-6, 'x=' + o.x);
 
   const d = D.olustur({ tohum: 1, engeller: [] });
   const id = D.oyuncuEkle(d);

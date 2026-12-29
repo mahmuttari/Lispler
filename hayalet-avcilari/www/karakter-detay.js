@@ -70,10 +70,10 @@ const KARAKTER_DETAY = {
   },
   beti: {
     unvan: t("Şeker Perisi"),
-    hikaye: t("Lolipop bereli Beri, şeker fabrikasının en neşeli avcısıdır. Suya bile aldırmaz; göllerin içinden yürüyüp şekerden toplarıyla hayaletleri tatlı tatlı uğurlar."),
+    hikaye: t("Lolipop bereli Beri, şeker fabrikasının en neşeli avcısıdır. Suya bile aldırmaz; şeker çizgili kayığıyla göllerin üstünden süzülüp şekerden toplarıyla hayaletleri tatlı tatlı uğurlar."),
     silah: t("Şeker topları"),
     guc: t("Lolipop Yağmuru: {sn} saniye boyunca her atışta beş yöne şeker topu saçar."),
-    ipucu: t("Suyun içinden geçebilen tek avcı: kaçarken göllerden kestirme yap, yolun kısalsın."),
+    ipucu: t("Suyu geçebilen tek avcı: kayığını al, kaçarken göllerden kestirme yap."),
     zorluk: 2,
   },
   fanatik: {

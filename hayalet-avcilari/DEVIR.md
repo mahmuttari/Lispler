@@ -1,5 +1,10 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): KYK1 Beri'nin kayığı (YEREL, yayın onayı yok; kullanıcı: "Beri suyun üstünde yürüyebiliyor. Bu özelliğini açabilmesi paralı olsun. 50.000 lira gibi iyi bir para … altına bir tane kayık gibi bir şey koyalım … Bölüm bitmeden karşıya geçemesin.")
+- `www/kayik.js`: kayık 50.000 💰 (oyun parası) ile bir kez alınır; mağazada Efsane Özellikler ya da Beri'nin sayfası. Kayıt `save.kayik`. Alınmadan Beri için de su engeldir; Beri'yi önceden açmış oyuncu da kayığı alır.
+- Kilit: nehre girilir ama kilitli geçidin orta çizgisi geçilmez (`kayikYonu`, yön sunucuya gitmeden süzülür; `kayikSinir` son denetim). Çizgi harita boyunca sürer, denizden dolaşılmaz. Nehirlerin birleştiği yerde (Mısır, Japonya, Arjantin) açık geçitten sonra sıradaki kilitli nehir durdurur. Oda sunucusu değişmedi.
+- Görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-KAYIK.md` → `araclar/kayik_kes.py`), ses ElevenLabs (`araclar/ses_uret_kayik.py`).
+- Sınama `test/kyk1.test.mjs` (8 harita, `KYK1_HARITA` ile parça parça) ve `test/kyk1-oda.test.mjs` (iki oyuncu, emülatör + yerel oda sunucusu). Gerçek telefonda denenmedi.
 ## 29 Aralık 2026 (yerel, MARFEN): DNZ1 deniz canlıları (web yayını 29 Ara; kullanıcı: "Deniz hayvanlarını ve haritada oyuncu konumlarını oyundar.net'e yayınla"; Play yok)
 - `www/deniz-canlilari.js` (index.html'de ulke-haritasi.js'ten SONRA; `turZeminCiz`'i sarar): ülke haritalarının denizinde 3B yunus, köpek balığı, balina, fok. Ayrı WebGL2 tuvali, yüzme köşe gölgelendiricisinde. Hazır olunca eski 2B yunus çizilmez; model inmezse ya da `?denizcanli=0` ile eski deniz kalır.
 - Tasarım ChatGPT, model Meshy, sadeleştirme Blender: `www/model/dc-*.glb` (~9000 üçgen, 1,2 MB toplam). Su efektleri `www/gorsel/dc-*.webp` (ChatGPT), sesler `www/sfx/oyun/dnz*-1.m4a` (ElevenLabs). Üretim betikleri Drive'da `Hayalet Avcıları/deniz-canlilari-deneme`.

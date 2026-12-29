@@ -4523,3 +4523,9 @@ body.is-tablet .mag-bilgi { font-size: 18px; max-width: 560px; }
 @keyframes birlik-atis { 0%, 100% { background-image: var(--a); } 50% { background-image: var(--b); } 72% { background-image: var(--c); } 86% { background-image: var(--a); } }
 .birlik-kese { font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .birlik-btn .birlik-kim, .birlik-btn .birlik-boru, .birlik-oge .birlik-kim.canli { animation: none; } }
+/* KYK1: Beri'nin sayfasında kayık satırı */
+.char-kayik:empty { display: none; }
+.char-kayik img { flex: none; animation: kayik-salla 2.6s ease-in-out infinite; }
+.char-kayik-al { width: 100%; margin: 8px 0 0; }
+@keyframes kayik-salla { 0%, 100% { transform: translateY(1px) rotate(-3deg); } 50% { transform: translateY(-2px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .char-kayik img { animation: none; } }

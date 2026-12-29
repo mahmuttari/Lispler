@@ -144,7 +144,7 @@ function petGuncelle(dt, now) {
   if (hedef) {
     const menzil = hedef.r + p.r + tanim.uzanma;
     const d = Math.hypot(hedef.x - p.x, hedef.y - p.y);
-    if (d > menzil) yurudu = petYuru(p, hedef.x, hedef.y, hiz * 1.1, dt);
+    if (d > menzil || (tanim.ates && typeof atisYoluAcik === "function" && !atisYoluAcik(p.x, p.y, hedef))) yurudu = petYuru(p, hedef.x, hedef.y, hiz * 1.1, dt);
     else {
       vuruyor = true;
       p.yon = hedef.x >= p.x ? 1 : -1;

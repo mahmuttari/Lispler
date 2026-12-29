@@ -72,7 +72,7 @@ async function sayfaAc(b, { glbEngelle = false, gorselHepsi = false, uc3d = true
   await p.evaluate(() => {
     game._sonDt = 0.016; // atış anında geri tepme 0,9 (kare 1)
     game.running = false; // döngü durur: sınama kareleri elle çizilir ve ateş edilir
-    game.player.invuln = 1e9;
+    game.player.invuln = 1e9; game.walls = []; /* ENG1: engel arkasındaki hedefte mermi gövdeden çıkar; burada yalnız namlu ucu ölçülür */
     window.__sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     // oyuncunun duvarsız boş bir noktası (mermi duvara düşüp kaymasın)
     const bos = (x, y) => !collidesWalls(x, y, 70);

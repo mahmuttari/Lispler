@@ -281,12 +281,12 @@ function totemVur(tt, g, dmg) {
 function totemHedefMi(g) { return g.hp > 0 && !(g.cikis > 0); }
 
 // (x, y)'ye en yakın hedef (menzil içinde); haric: zincirde zaten seçilenler
-function totemEnYakin(x, y, menzil, h0, h1, haric) {
+function totemEnYakin(x, y, menzil, h0, h1, haric, yolAcik) { // ENG1: yolAcik: yalnız düz atışın ulaşabildikleri
   let en = null, enD = menzil * menzil;
   for (const g of game.ghosts) {
     if (!totemHedefMi(g) || g === h0 || g === h1 || (haric && haric.indexOf(g) >= 0)) continue;
     const dx = g.x - x, dy = g.y - y, d = dx * dx + dy * dy;
-    if (d < enD) { enD = d; en = g; }
+    if (d < enD && (!yolAcik || typeof atisYoluAcik !== "function" || atisYoluAcik(x, y, g))) { enD = d; en = g; }
   }
   return en;
 }
@@ -387,7 +387,7 @@ function totemGuncelle(dt) {
     if (tur === "ok") {
       tt.sayac += dt;
       if (tt.sayac >= cfg.ok.aralik && tt.t > 0.4) {
-        const g = totemEnYakin(tt.x, tt.y, tt.menzil || cfg.ok.menzil, null, null);
+        const g = totemEnYakin(tt.x, tt.y, tt.menzil || cfg.ok.menzil, null, null, null, true); // ENG1
         if (g && totemOkAt(tt, g)) tt.sayac = 0; else tt.sayac = cfg.ok.aralik; // hedef yoksa hazır bekler
       }
     } else if (tur === "simsek") {

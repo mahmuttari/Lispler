@@ -744,6 +744,10 @@ const ATIS_IZ = {
   yildiz: { uz: 8, parca: { sekil: "arti", renk: ["#fde047", "#fef9c3"], r: 2.2, buyume: 1.6, yan: 3, a: 0.9, adim: 2 }, az: "#fde047" },
   ejder: { uz: 6, alev: true, az: "#fb923c" },
   gokkusagi: { uz: 9, serit: _IZ_GOK.map((r, i) => ({ renk: r, w: 0.9, a: 0.75, yan: (i - 2.5) * 1.3 })), az: "#a855f7" },
+  // BMR1: dönen silahların kavis izi
+  bumerang: { uz: 10, serit: [{ renk: "#fdba74", w: 5, a: 0.35 }, { renk: "#fff7ed", w: 1.6, a: 0.8 }], az: "#fdba74" },
+  pervane: { uz: 9, serit: [{ renk: "#bef264", w: 4, a: 0.4 }, { renk: "#f7fee7", w: 1.4, a: 0.8 }], az: "#bef264" },
+  testere: { uz: 9, serit: [{ renk: "#a78bfa", w: 5, a: 0.4 }, { renk: "#ede9fe", w: 1.6, a: 0.8 }], az: "#a78bfa" },
   // karakterlerin normal atışları
   kinkin: { uz: 7, serit: [{ renk: "#67e8f9", w: 1.3, a: 0.55 }], parca: { sekil: "daire", renk: ["#ecfeff"], r: 0.9, buyume: 0, yan: 2.4, a: 0.9, adim: 3 }, az: "#67e8f9" },
   veryi: { uz: 6, parca: { sekil: "yay", renk: ["#e7e5e4", "#a8a29e"], r: 3, buyume: 6, yan: 0, a: 0.6, adim: 2, w: 1.1 }, duman: { renk: "#a8a29e", a: 0.3 }, az: "#a8a29e" },

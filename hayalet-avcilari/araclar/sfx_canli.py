@@ -65,6 +65,12 @@ S = {
  'mag-kurbaga-2':  (0.8, 'a small toad double croak, cute'),
  'mag-sumuk':      (0.8, 'a slow slimy slug or snail squelch, soft gooey slurp, cute'),
  'mag-yarasa':     (1.0, 'a tiny bat squeaking and fluttering its wings in a cave'),
+ # YER1 sarnıç ve yeraltı şehri (www/magara-yapi.js)
+ 'yer-su-adim-1':  (0.6, 'one soft footstep in shallow water, gentle small splash'),
+ 'yer-su-adim-2':  (0.6, 'one light wading step in ankle deep water, tiny plop'),
+ 'yer-damla-1':    (1.2, 'a single water drop falling into a pool inside a big stone cistern, soft echo'),
+ 'yer-damla-2':    (1.2, 'two water drops falling into still water in an echoing underground hall'),
+ 'yer-tas-kapi':   (1.3, 'a heavy round millstone door rolling aside on stone floor, low soft rumble'),
  # çevre (yakındayken alçak sesle döngü)
  'selale':      (4.0, 'small waterfall gentle rushing water, seamless loop'),
  'lav':         (3.0, 'lava bubbling softly, thick blub blub pops, seamless loop'),

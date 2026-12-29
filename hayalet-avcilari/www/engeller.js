@@ -210,7 +210,7 @@
     }
     return m;
   }
-  function engelUzaklik(P, x, y, sinir = Infinity) { if (P.dilim) return dilimUzaklik(P, x, y, sinir); let m = Infinity; for (const q of P) m = Math.min(m, parcaUzaklik(q, x, y)); return m; }
+  function engelUzaklik(P, x, y, sinir = Infinity) { if (P.uzaklik) return P.uzaklik(x, y); /* KYH1: mağara kaya hattı */ if (P.dilim) return dilimUzaklik(P, x, y, sinir); let m = Infinity; for (const q of P) m = Math.min(m, parcaUzaklik(q, x, y)); return m; }
   // Birleşimin dış hattı boyunca noktalar (her parçanın b kadar büyütülmüş çevresinden, başka parçanın içinde
   // kalmayanlar); y'ye göre sıralı. (Taslaktaki denetim noktayı yarı yola çekip b ile karşılaştırdığı için b ≥ 2'de hiç
   // nokta dönmüyordu: kamış, lav kıyısı taşları ve palmiye çizilmiyordu.)

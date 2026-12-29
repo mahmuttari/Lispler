@@ -2577,6 +2577,20 @@ function yolculukBalikCiz(ctx, z, zaman) {
 }
 
 // Küçük şelale: yeni dere karesi (çeşit tohumdan, genişlik dereyi aşmaz, klasik temada dere rengine boyanır); yoksa eski yedek.
+// SEL3: şelale karesinin üst ve alt kenarı suya yumuşak karışır (düz kesilen açık renk parça gibi duruyordu); kaynak başına bir kez hazırlanır
+const _selaleYumusak = new WeakMap();
+function yolculukSelaleYumusat(kaynak) {
+  let c = _selaleYumusak.get(kaynak);
+  if (c) return c;
+  const w = kaynak.naturalWidth || kaynak.width, h = kaynak.naturalHeight || kaynak.height;
+  c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, h);
+  x.drawImage(kaynak, 0, 0);
+  for (const [u, a] of [[0, 0], [0.1, 0.1], [0.34, 0.92], [0.42, 1], [0.6, 1], [0.7, 0.85], [0.92, 0.08], [1, 0]]) g.addColorStop(u, `rgba(0,0,0,${a})`);
+  x.globalCompositeOperation = "destination-in"; x.fillStyle = g; x.fillRect(0, 0, w, h);
+  _selaleYumusak.set(kaynak, c);
+  return c;
+}
 function yolculukSelaleCiz(ctx, d, egri, vy0, vy1, zt) {
   const cx = egri.merkez + egri.offset(d.y);
   const ker = d.yarim - 2;
@@ -2593,16 +2607,19 @@ function yolculukSelaleCiz(ctx, d, egri, vy0, vy1, zt) {
       const ust = d.y - boy * 0.5;
       const sol = cx - gen / 2;
       const boyaRenk = typeof yolculukSelaleRengi === "function" ? yolculukSelaleRengi() : null;
-      // LAV3b: kareler çapraz karışımla akar (6 kare/sn kesik oynuyordu); her şelalenin fazı tohumlu
-      if (typeof animCizKarisik === "function" && animCizKarisik(ctx, ad, zt + d.tohum * 7.3, 6, sol, ust, gen, boy, false, 0, "dongu", boyaRenk)) {
-        return;
-      }
-      const boyali = boyaRenk && typeof gorselRenkli === "function" ? gorselRenkli("an-" + ad + "-" + kare, boyaRenk) : null;
-      if (boyali) {
-        ctx.drawImage(boyali, sol, ust, gen, boy);
-        return;
-      }
-      if (typeof animCiz === "function" && animCiz(ctx, ad, kare, sol, ust, gen, boy)) {
+      // LAV3b: kareler çapraz karışımla akar (6 kare/sn kesik oynuyordu); her şelalenin fazı tohumlu. SEL3: suyun kıyı çizgisine kırpılır
+      const az = typeof animAzHareket === "function" && animAzHareket(), f = az ? 0 : (zt + d.tohum * 7.3) * 6, k0 = Math.floor(f) % 3, pay = f - Math.floor(f);
+      const al = (k) => { const ad1 = `an-${ad}-${k + 1}`, q = (boyaRenk && typeof gorselRenkli === "function" && gorselRenkli(ad1, boyaRenk)) || gorsel(ad1); return q && yolculukSelaleYumusat(q); };
+      const a = al(((k0 % 3) + 3) % 3), b = pay > 0.02 ? al((((k0 + 1) % 3) + 3) % 3) : null;
+      if (a) {
+        const yari = (y) => (egri.yari ? egri.yari(y) : d.yarim), n = 6;
+        ctx.save(); ctx.beginPath();
+        for (let i = 0; i <= n; i++) { const y = ust + boy * i / n; ctx.lineTo(egri.merkez + egri.offset(y) - yari(y), y); }
+        for (let i = n; i >= 0; i--) { const y = ust + boy * i / n; ctx.lineTo(egri.merkez + egri.offset(y) + yari(y), y); }
+        ctx.clip();
+        const oz = ctx.globalAlpha; ctx.drawImage(a, sol - gen * 0.15, ust, gen * 1.3, boy);
+        if (b) { ctx.globalAlpha = oz * pay; ctx.drawImage(b, sol - gen * 0.15, ust, gen * 1.3, boy); }
+        ctx.restore();
         return;
       }
     }

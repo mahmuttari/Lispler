@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): GRS1 mağara duvarları ve harita görsel düzeltmeleri (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla", "Hepsini yayına al, tamamını"; Play yok)
+- `www/magara.js` magaraKayaHatti: mağara duvarı köşeli değil, düzensiz girintili çıkıntılı; hat yalnız kayanın içine kayar (koridor daralmaz). Görünen çizgi ile çarpışma aynı uzaklık alanından (`carpisma.uzaklik`, engeller.js).
+- SUD1 (`timsah.js`, `kayik.js`, `UlkeHarita.suMu`): timsah yalnız gerçek sudan çıkar, kayık ülke dışındaki gri alana girmez. MHT3: mağaradayken küçük harita gizlenir.
+- KRE1 (`zemin-katmani.js`): görüntü bir karede 256 px'ten çok sıçrarsa görünen bütün zemin parçaları o karede kurulur. KIY1: su kıyısı süsleri kıyı çizgisine düzensiz dizilir, karanın ortasına dizilmez.
+- SEL3 (`yolculuk.js`): klasik nehir şelalesi suya yumuşak karışır ve kıyıya kırpılır. KPB1 (`totem.js` kapiyaBiner): kule ve mağara ağzı köprü kapısının üstüne binmez.
+- Kalan: Almanya ve Ukrayna'da dere ağzında kopuk kum parçaları, Almanya doğu sınırından taşan dağ parçası. Gerçek telefonda denenmedi.
+
 ## 29 Aralık 2026 (yerel, MARFEN): ILK1 hayaletler ekran görülünce doğar (web yayını 29 Ara; kullanıcı: "hayalet bekleme düzeltmesini ... oyundar.net'e yayınla"; Play yok)
 - `www/bolum-yukle.js` ilkGoruntu*: bölüm başında ülke resimleri inip ekran 1,2 sn görülene dek doğum kilitli (`gec1SpawnKilit`); resim beklemesi en çok 20 sn, yükleme çubuğu görünür.
 - Çevrimiçinde kurucu oyun başında öbür oyuncuları en çok 6 sn bekler (`hz`: 0 → bölüm); ekranı açılmamış oyuncu ateş etmez, hasar almaz. Oda sunucusu ve Firebase kuralı değişmedi.

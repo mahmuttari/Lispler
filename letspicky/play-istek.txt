@@ -41,4 +41,9 @@
 
 # 2026-12-29: üretim taslağı 1.0.0 (2) 19 Kasım'ın içeriğini taşıyor; site o günden beri yenilendi. Güncel paket 1.0.2 (4) bu dalda
 # derlenir. Önce Play'deki bugünkü durum (salt okuma; yükleme ve gönderme yok):
+# (yapıldı, koşu 52543655571) durum → üretimde 1.0.0 (2) taslak; öteki kanallar boş; paketler 1, 2; tr-TR ve en-US metin, görseller tam.
+
+# 2026-12-29: sahip "1.0.2'yi gönder" dedi. 1.0.2 (4) üretim kanalına TASLAK olarak konur (1.0.0 (2)'nin yerine);
+# incelemeye gönderme Play Console'dan yapılır.
+yukle uygula
 durum

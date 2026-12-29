@@ -6,6 +6,22 @@
 - Görseller ChatGPT (`gorsel/CHATGPT-ISTEMI-PIST2.md`); yol ölçümü `araclar/pist_olc.py`, süs kesimi `araclar/pist_sus_kes.py`.
 - Dik ekranda yazılar pistin üstünde, yön düğmeleri altındadır (bütün pistler). Yarış resimleri `fetchPriority=high`.
 - Kare çizimi (yazılım çizici, ortanca) 6,4 → 6,2 ms. Sınama yaris1, yaris2. Gerçek telefonda denenmedi.
+## 29 Aralık 2026 (yerel, MARFEN): ATS1 + OKC1 atış duruşları, BRL3 birlik 10 kademe (yayın onayı 29 Ara: "Düzeltmeleri tamamını yayınla", "Hepsini yayına al, tamamını")
+
+- ATS1 `www/uc-avci.js` `ATS` tablosu: her avcı kendi silahını türüne göre kullanır (cift: Kinkin, Marli; sapan: Rani; savur: Veryi, Kenit, Fanatik, Kornet, Beri, Silsen, Serçin; tek: Ponko). Mağaza silahlarında tutuş değişmedi. Sınama `test/atd1`.
+- OKC1: Güllu yayı bir eliyle uzatır, öteki eliyle kirişi çeker; kiriş iki parça ip, `kolCoz` iki kemikli kol çözümü. Sınama `test/gul2`.
+- BRL3 `www/birlik.js`: 10 kademe; ADET 3..7, GUC 1..3,5, SURE 18..40 sn, 6-10. kademe 220/290/370/460/560 elmas.
+- `slh4` (b) ve (m) canlı sürümde de düşüyor; `nml1` "gerçek döngü" yoğun bilgisayarda canlı sürümde de düşüyor.
+
+## 29 Aralık 2026 (yerel, MARFEN): BAL6 balon yalnız düğmeyle kalkar (yayın onayı 29 Ara; kullanıcı: "Bombardıman balonu kendi kendine atılmasın, ben basınca atılsın.")
+
+- `www/balon.js`: BAL3'ün otomatik kalkışı (menzilde 3 hayalet ya da boss) kaldırıldı. Şarj dolunca "Balon hazır!" der ve bekler; kalktıktan sonra hedefi kendisi bulur (BAL5 aynen).
+- Mağaza açıklaması altı dilde güncellendi. Sınama `test/bal3` (BAL6 maddeleri).
+## 29 Aralık 2026 (yerel, MARFEN): DON6 süslerin hareketi gerçek işleyişe uyar (web yayını 29 Ara; kullanıcı: "Düzeltmeleri tamamını yayınla"; Play yok; istek: "Maden arabasının animasyonu çok mantıksız … rayın eksenine dik … mantıklı hale getirelim")
+- `www/ulke-canli-donati.js`: `ULKE_DONATI_OZEL` (maden arabası, kızak, şaduf, ağ kolu, bambu, semafor, mekikler, hamak, salıncak …) ve yön, düzgün dönme, vinç, damla, ağaç gövdesi tabloları. Yalnız çizim; çarpışma, sunucu ve Firebase kuralı değişmedi.
+- DE-2 rayı yandan ve uzun (540 px, ChatGPT), tekerlek ayrı resim; US-2 çarkı ve EG-3 ayağı da yenilendi. Ray uzadığı için Almanya'nın 2. bölgesinde bir süs eksildi.
+- `www/canli-anim.js` koiCiz: ters yönde dönen koi halkası aynalanır.
+- Sınama `test/don6.test.mjs` (tarayıcısız). Gerçek telefonda denenmedi.
 ## 29 Aralık 2026 (yerel, MARFEN): BMR1 bumerang ve pervaneli silahlar (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını." ve "Sen sınama bitmese de yayınla"; Play yok; istek: "Bumerang atışlarını güzelleştirelim Bumerang a benzeyen keskili pervaneli silahlar türet")
 - `www/pervane.js`: üç kalıcı silah (GUNS sonunda, sıra numaraları bozulmaz; sandıktan çıkmaz). `bumerang` 5.000 💰 kavis çizer, giderken ve dönerken vurur; `pervane` 15.000 💰 en çok 3 hayalete seker; `testere` 40.000 💰 hedefte 1,1 sn döner, çevresine vurur. Üçü de ele döner, engelden geri döner, atış başına bir düşman mermisi keser.
 - Konukta hasar `hit` olayıyla gider; sunucuya düz mermi (`atesBildir`) bildirilmez. Öbür oyuncunun atışı yalnız görüntüdür. Oda sunucusu ve Firebase kuralı değişmedi.

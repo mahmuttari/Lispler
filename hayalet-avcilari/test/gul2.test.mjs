@@ -58,7 +58,10 @@ try {
         return new V(...v).applyMatrix4(rig.silahGrup.matrixWorld).applyMatrix4(inv).sub(o).normalize().toArray().map((x) => +x.toFixed(3));
       };
       const okD = rig.silahGrup.getObjectByName('ok');
-      return { ileri: yon([0, -1, 0]), yukari: yon([0, 0, 1]), ok: okD ? okD.visible : null, okRig: !!rig.silahOk, dunya: !!rig.silahDunya };
+      const kr = rig.silahGrup.userData.kiris, dn = (o, v) => new V(...v).applyMatrix4(o.matrixWorld);
+      const ucK = kr ? kr.y + 2 * (kr.ip[0].position.y - kr.y) : 0; // tutulan nokta (iki ip parçasının birleştiği yer)
+      const el = { kabza: dn(rig.elSag, [0, -10, 0]).distanceTo(dn(rig.silahGrup, [0, 0, 0])), kiris: dn(rig.elSol, [0, -10, 0]).distanceTo(dn(rig.silahGrup, [0, ucK, 0])), bukum: kr ? ucK - kr.y : 0 };
+      return { ...el, ileri: yon([0, -1, 0]), yukari: yon([0, 0, 1]), ok: okD ? okD.visible : null, okRig: !!rig.silahOk, dunya: !!rig.silahDunya };
     };
     for (const dir of [0, 0.5, Math.PI / 2]) {
       out['idle' + dir.toFixed(1)] = olc('gul', 'idle', 0, false, dir);
@@ -90,17 +93,26 @@ try {
       assert.ok(q.ileri[0] < -0.8, ad + ': namlu sağa dönük değil ' + q.ileri);
     }
   });
-  await sina('nişanda ve gerilmiş yayda ok görünür, atış karesinde ok uçmuştur; yay dikey düzlemde, namlu ileri (0, sin 0,69, cos 0,69) — her bakış yönünde aynı', () => {
+  await sina('nişanda ve gerilmiş yayda ok görünür, atış karesinde ok uçmuştur; ok ileri (0, sin 0,3, cos 0,3), yay en çok 0,75 rad yatık: her bakış yönünde (OKC1)', () => {
     for (const ad of ['shoot0.0', 'shoot0.5', 'shoot1.6', 'walkN0.0', 'walkN1.6']) {
       const q = r[ad];
       // OKA1: atış karesinde (rec 1) ok yaydan çıkmıştır (gizli); gerilmiş karede ve nişanda görünür
       assert.equal(q.ok, !ad.startsWith('shoot'), ad + ': ok görünürlüğü yanlış');
       if (ad.startsWith('shoot')) assert.equal(r['ger' + ad.slice(5)].ok, true, ad + ': gerilmiş karede ok görünmüyor');
-      yakin(q.ileri, [0, Math.sin(0.69), Math.cos(0.69)], 0.03, ad + ' namlu');
-      yakin(q.yukari, [0, Math.cos(0.69), -Math.sin(0.69)], 0.03, ad + ' yukarı');
+      yakin(q.ileri, [0, Math.sin(0.3), Math.cos(0.3)], 0.03, ad + ' namlu');
+      assert.ok(q.yukari[1] > Math.cos(0.3) * Math.cos(0.75), ad + ': yay fazla yatık ' + q.yukari);
     }
   });
-  await sina('Güllu nişanda Kinkin\'in silahıyla aynı yöne bakar', () => { yakin(r['shoot1.6'].ileri, r.kinkinShoot.ileri, 0.05, 'namlu'); });
+  await sina('Güllu nişanda Kinkin\'in silahıyla aynı yere bakar (yalnız yükseklik açısı farklı)', () => { assert.ok(Math.abs(r['shoot1.6'].ileri[0] - r.kinkinShoot.ileri[0]) < 0.05); });
+  await sina('OKC1: nişanda bir el yayın kabzasında, öteki el kirişte; gerilince kiriş geriye bükülür, bırakınca düzelir', () => {
+    for (const ad of ['shoot0.0', 'shoot1.6', 'ger0.0', 'ger1.6', 'walkN0.0', 'walkN1.6']) {
+      const q = r[ad];
+      assert.ok(q.kabza < 1.5, ad + ': yay eli kabzadan uzak ' + q.kabza);
+      assert.ok(q.kiris < (ad.startsWith('shoot') ? 14 : 2.5), ad + ': çeken el kirişten uzak ' + q.kiris);
+      if (ad.startsWith('walkN')) assert.ok(q.bukum > 7, ad + ': kiriş gerilmemiş ' + q.bukum);
+      if (ad.startsWith('shoot')) assert.ok(Math.abs(q.bukum) < 0.5, ad + ': bırakılan kiriş düz değil ' + q.bukum);
+    }
+  });
   await sina('TPM2: atışta Kinkin\'in namlusu gövde yaslanmasıyla kalkar (0,1-0,3 rad)', () => {
     const a = Math.atan2(r.kinkinShoot.ileri[2], r.kinkinShoot.ileri[1]), t = Math.atan2(r.kinkinTepmeli.ileri[2], r.kinkinTepmeli.ileri[1]);
     assert.ok(Math.abs(a - t) > 0.1 && Math.abs(a - t) < 0.3, `${a.toFixed(3)} / ${t.toFixed(3)}`);

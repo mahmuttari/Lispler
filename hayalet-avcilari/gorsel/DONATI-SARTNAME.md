@@ -38,7 +38,7 @@ Hazırlandı: 2 Aralık 2026. Kullanıcının isteği: *"Ülkelere özgü hareke
 | PL | Polonya | 2. Tuz madeni çıkrığı | don (döner) | M | a wooden A-frame headframe over a small shaft mouth, an empty axle bracket at the top → a big wooden winch wheel with rope grooves, seen face-on | tuz madeni sarma çarkı | DN01 |
 | PL | Polonya | 3. Mantar dizisi | sal (sarkaç gibi sallanır) | M | a wooden drying rack with a crossbar and a small iron hook, ferns at its foot → long strings of dried mushrooms and herb bundles hanging from a cord, symmetric left to right | orman mantarı kurutma | DN01 |
 | DE | Almanya | 1. Oluk çarkı | don (döner) | S | a Black Forest wooden water flume trough on stone legs with an empty axle stub in its side → a small wooden paddle wheel, seen face-on | Kara Orman su oluğu | DN02 |
-| DE | Almanya | 2. Maden vagonu | kay (gidip gelir) | S | a short railway track of rails and sleepers with a wooden buffer stop at both ends → a small wooden ore cart on four wheels, filled with grey stones, side view | maden raylı vagon | DN02 |
+| DE | Almanya | 2. Maden vagonu | kay (gidip gelir) | R | a long straight railway track seen exactly from the side (horizontal rail, sleeper ends below it) with a wooden buffer stop at both ends → a small wooden ore cart on four wheels, filled with grey stones, side view | maden raylı vagon | DN02 |
 | DE | Almanya | 3. Asma tabela | sal (sarkaç gibi sallanır) | M | a curly wrought-iron bracket mounted on a wooden post with a hook at the end of the arm → a plain blank wooden hanging sign with two short chains, symmetric left to right, NO writing | yarı ahşap ev tabelası, yazısız | DN02 |
 | GB | Birleşik Krallık | 1. Kanal teknesi | bob (suda yüzer ve sallanır) | M | a small canal-side water patch (an oval of calm green water) with stone edge, mooring posts and reeds → a narrowboat in red and green with a little chimney, side view, floating (no people) | dar kanal teknesi | DN02 |
 | GB | Birleşik Krallık | 2. Rüzgâr ölçer | eks (kendi ekseni etrafında döner (Blender kareleri)) | M | a white weather-station mast with a small cabin box at its foot and an empty axle at the top → a cup anemometer: three small cups on three arms, seen from the front and slightly above | hava istasyonu | DN02 |
@@ -215,3 +215,12 @@ yandan (silindirin ekseni ekran düzleminde) ya da üstten çizmişti. Denetimde
 **Doğru bulunup olduğu gibi bırakılan 31 `don` parçası** (yüzü bize dönük tekerlek, çark, pervane, dönen disk; ekran düzleminde döndürmek doğru): TR-1, PL-2, DE-1, FR-1, DZ-1, NG-3, AO-2, ZA-1, ZA-2, TZ-1, UG-3, ET-2, EG-1, SA-2, PS-2 (kaba taş, hafif yukarıdan ama yüzü karşıda), IQ-1, IR-1 (düşey eksenli ama neredeyse tam üstten: dönüş çevrimdir), UZ-1, AF-1, PK-2, IN-2, MM-2 (şemsiye tam üstten), TH-3, PH-3, CN-1, KR-1, RU-3, US-1, US-2, CO-3, BR-2.
 
 **Teknik:** `eks` parçası ekran düzleminde döndürülmez; `donati-<kod>-<n>-parca-k<i>` kareleri zamandan seçilir (tek `drawImage`), hız `don` formülü × 2 (10-12 karelik dizi `don` yavaşlığında takılır görünürdü). Kareler tam yüklenmemişse ya da yoksa eski tek parça resmi SABİT çizilir. Kare dizisi dönüşün 1/simetri kadarını kaplar (EKS tablosu, `araclar/donati_veri.py`). Kareler `araclar/blender/` betikleriyle üretilir (`blender -b -P araclar/blender/donati_<ad>.py`), `araclar/donati_kare_ekle.py` `liste.js`'e yalnız ekler. Sınama: `test/don4.test.mjs`.
+
+## DON6 (29 Ara 2026): hareket nesnenin gerçek işleyişine uyar
+
+Kullanıcı: "Maden arabasının animasyonu çok mantıksız, rayın eksenine dik gidip geliyor." 153 donatı yeniden denetlendi. Tür (`don`, `kay`, `sal`…) yetmeyen donatıların hareketi `www/ulke-canli-donati.js` içindeki `ULKE_DONATI_OZEL` tablosundadır; tablodaki yer ve mafsal, `DONATI_PARCA` değerinin yerine yalnız çizimde geçer (yerleşim değişmez).
+
+- DE-2: gövde artık yandan görünen düz ray (540 px); araba rayın üstünde gider, uçta durur, `donati-de-2-teker` yol/yarıçap kadar döner. Boy 73 (`R`).
+- EG-3 ve IN-1 kaldıraçtır: `-kol` mafsalda döner, `-kova`, `-agirlik`, `-ag` ucunda dik asılı kalır.
+- Yön: `ULKE_DONATI_YON`; düzgün dönen: `ULKE_DONATI_DUZGUN`; sarıp salan makara: `ULKE_DONATI_VINC`; damlanın kaybolduğu su yüzeyi: `ULKE_DONATI_DAMLA`; gövdesi kıpırdamayan ağaç: `ULKE_DONATI_GOVDE`.
+- Yeni `kay` donatısında gövdenin yolu ile parçanın bakışı aynı düzlemde olmalı (ikisi de tam yandan).

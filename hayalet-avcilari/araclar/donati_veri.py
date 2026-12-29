@@ -9,7 +9,7 @@
 #      eks (DON4: parça KENDİ ekseni etrafında döner: yatay silindir, düşey eksen; Blender kare dizisi, aşağıda EKS). boy: gövde + parçanın (dinlenme konumunda) birleşik oyun yüksekliği (S 62, M 82, L 106, X 130 px).
 import os, json
 
-BOY = {'S': 62, 'M': 82, 'L': 106, 'X': 130}
+BOY = {'R': 73, 'S': 62, 'M': 82, 'L': 106, 'X': 130}
 SIRA = [  # rota sırası (YUVA_PAFTALAR ile aynı üçlüler)
     ['TR', 'UA', 'PL'], ['DE', 'GB', 'FR'], ['IT', 'ES', 'MA'], ['DZ', 'CI', 'GH'], ['NG', 'CD', 'AO'], ['ZA', 'MZ', 'MG'],
     ['TZ', 'UG', 'KE'], ['ET', 'SD', 'EG'], ['YE', 'SA', 'PS'], ['IQ', 'IR', 'UZ'], ['AF', 'PK', 'IN'], ['BD', 'MM', 'TH'],
@@ -51,7 +51,7 @@ d('PL',
   ('Mantar dizisi', 'sal', 'M', 'a wooden drying rack with a crossbar and a small iron hook, ferns at its foot', 'long strings of dried mushrooms and herb bundles hanging from a cord, symmetric left to right', 'orman mantarı kurutma'))
 d('DE',
   ('Oluk çarkı', 'don', 'S', 'a Black Forest wooden water flume trough on stone legs with an empty axle stub in its side', 'a small wooden paddle wheel, seen face-on', 'Kara Orman su oluğu'),
-  ('Maden vagonu', 'kay', 'S', 'a short railway track of rails and sleepers with a wooden buffer stop at both ends', 'a small wooden ore cart on four wheels, filled with grey stones, side view', 'maden raylı vagon'),
+  ('Maden vagonu', 'kay', 'R', 'a long straight railway track seen exactly from the side (horizontal rail, sleeper ends below it) with a wooden buffer stop at both ends', 'a small wooden ore cart on four wheels, filled with grey stones, side view', 'maden raylı vagon'),
   ('Asma tabela', 'sal', 'M', 'a curly wrought-iron bracket mounted on a wooden post with a hook at the end of the arm', 'a plain blank wooden hanging sign with two short chains, symmetric left to right, NO writing', 'yarı ahşap ev tabelası, yazısız'))
 d('GB',
   ('Kanal teknesi', 'bob', 'M', 'a small canal-side water patch (an oval of calm green water) with stone edge, mooring posts and reeds', 'a narrowboat in red and green with a little chimney, side view, floating (no people)', 'dar kanal teknesi'),

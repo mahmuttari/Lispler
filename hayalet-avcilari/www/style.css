@@ -4274,6 +4274,13 @@ body.oyunda .bnr-serit .ui-simge { width: 22px; height: 22px; }
 @keyframes cnvOyna { 0%, 100% { transform: translateY(0) rotate(-4deg) scale(1, 1); } 20% { transform: translateY(0) rotate(-4deg) scale(1.06, 0.94); } 45% { transform: translateY(-18px) rotate(3deg) scale(0.96, 1.05); } 70% { transform: translateY(0) rotate(5deg) scale(1.05, 0.95); } 85% { transform: translateY(-6px) rotate(0) scale(1, 1); } }
 @keyframes cnvGolge { 0%, 20%, 70%, 100% { transform: scale(1); opacity: 0.35; } 45% { transform: scale(0.7); opacity: 0.2; } }
 .cnv-sahne { isolation: isolate; }
+/* CNV3B: canlı 3B sahne (canavar-3b.js); hazır olunca 2B resim ve sahte gölge gizlenir */
+.cnv-3b { display: none; }
+.cnv-sahne.uc3 { height: 250px; }
+.cnv-sahne.uc3 .cnv-3b { display: block; width: min(100%, 440px); height: 100%; touch-action: pan-y; cursor: grab; }
+.cnv-sahne.uc3 .cnv-3b:active { cursor: grabbing; }
+.cnv-sahne.uc3 .cnv-resim, .cnv-sahne.uc3::after { display: none; }
+@media (max-height: 520px) { .cnv-sahne.uc3 { height: 168px; } }
 
 /* KOY1 (21 Aralık 2026): 🏡 Köyüm ekranı — her şey hareketli (yapılar nefes alır, duman tüter, köylüler dolaşır) */
 .koy-kutu { max-width: 760px; width: 96vw; }

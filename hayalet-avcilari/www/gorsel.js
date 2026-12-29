@@ -366,7 +366,7 @@ function temaZeminiCiz(ctx, n, x, y, w, h) {
   if (donusum) {
     const k = _zeminDesen.k;
     desen.setTransform(new DOMMatrix(hizali
-      ? [1 / k, 0, 0, 1 / k, (Math.round(m.e) - m.e) / m.a, (Math.round(m.f) - m.f) / m.d]
+      ? [1 / m.a, 0, 0, 1 / m.d, (Math.round(m.e) - m.e) / m.a, (Math.round(m.f) - m.f) / m.d] // AKC1: ölçek tam 1/m.a: karo aygıt pikseline bire bir oturur (1/k'de binde bir kayıklık dolguyu süzgeçli yavaş yola düşürüyordu)
       : [1 / k, 0, 0, 1 / k, 0, 0]));
   }
   ctx.fillStyle = desen;

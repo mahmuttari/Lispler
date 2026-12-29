@@ -38,6 +38,17 @@
 - Görseller ChatGPT: istem `gorsel/CHATGPT-ISTEMI-MENU-HAYALET.md`, ham `gorsel/hammenuhayalet`, kesim `araclar/menu_hayalet_kes.py`, sonuç `www/gorsel/menu-hayalet` (24 dosya).
 - Sınama `test/mnh1.test.mjs` (sekiz ekran boyu); gor3b fener denetimi yeni yere uyarlandı.
 
+## 29 Aralık 2026 (yerel, MARFEN): AKC1 akıcılık, kod ve hazır resim karışık çizim (YEREL, yayın onayı yok)
+
+- Kullanıcı (koordinatör aracılığıyla): "Oyun akıcılığını düşüren durumları tespit et kod resim karışık hibrit çözüm bul".
+- Ölçüm (başsız Chromium, yazılım çizici, 412 × 915, DPR 2, kare çizimi ortanca ms; yayındaki a18bb8ff ile karşılaştırma): klasik bölüm 23 → 9,5; Japonya 35 → 31 (deniz kısmı 19 → 9); Türkiye 26,5 → 25.
+- Bulgu 1: `temaZeminiCiz` deseni 1/k ölçekle kuruyordu; karo pikseli yuvarlandığı için net ölçek 1,0004 çıkıyor, dolgu süzgeçli yavaş yola düşüyordu (8 ms). Ölçek 1/m.a yapıldı (1,3 ms). Karo dönemi binde bir kadar değişir.
+- Bulgu 2: ışık halkası 2W × 2H tuvalden ölçekli basılıyordu (4 ila 7 ms). Avcı ekranda aynı yerde 12 kare durunca aygıt çözünürlüğünde ekran boyu resim pişirilir, ölçeksiz basılır (`isikHizliCiz`, yaklaşık 1 ms). Avcı ekranda kayarken eski yol.
+- Bulgu 3: ülke haritasında deniz 10 ölçekli resimle çiziliyordu; iki hazır desenle boyanır (`denizDesenli`). Köpüğün iki bandı tek şeride pişirilir, arka tuval kare hızından bağımsız yarım saniyede dolar.
+- Bakıldı, sorun değil: kenarlıklı yazılar (0,02 ila 0,14 ms), sürekli yeni tuval yaratımı (yalnız ısınma), gölge ve süzgeç kullanımı (yok), ana tuvalden piksel okuma (yok).
+- Açık adaylar: köpük tuvalinin ölçekli basımı (yaklaşık 6 ms) ve kurulumu (4 ila 6 ms); araç çizimi (`aracCiz`/`aracUstCiz` 7 ila 10 ms); ülke zemin parçasının kurulum adımı (20 ila 30 ms'lik ani kareler); engellerin ilk çizimi (40 ila 60 ms). Gerçek telefonda ölçülmedi; telefonda tuval ekran kartıyla çiziliyorsa kazanç daha küçük olur.
+- Yayındaki sürümde de düşen sınamalar: perf1 (oran 1,8), ulke-cizim (2), gorsel (bütçe), cizim (zaman aşımı).
+
 ## 28 Aralık 2026 (yerel, MARFEN): TKL1 ülke haritasında takılma (YEREL, yayın onayı yok)
 
 - Kullanıcı (koordinatör aracılığıyla): "Çok fazla takılıyor. Acilen bu takılma problemini çözelim." Android telefon, oyundar.net, Dünya Turu, dört kişilik oda, gecikme 10–13 ms.

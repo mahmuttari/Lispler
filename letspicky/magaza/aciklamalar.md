@@ -19,34 +19,51 @@ Sınama: `node --test letspicky/test/*.test.mjs`.
 
 ## Kısa açıklama
 
-Ne yesek, ne izlesek? Oda kur, kartları kaydır, 30 saniyede ortak karar verin.
+Ne yesek, ne izlesek? Oda kurun, kartları kaydırın, 30 saniyede karar verin.
 
 ## Uzun açıklama
 
-Akşam ne yesek? Hangi filmi izlesek? Hafta sonu nereye gitsek? Bitmeyen tartışmalara son!
+Akşam ne yesek? Hangi filmi izlesek? Hafta sonu ne yapsak? Seçenekler çok, karar vermek zor. Neyse ki birlikte karar vermenin eğlenceli bir yolu var!
 
-Let's Picky, aile ve arkadaş gruplarının birlikte hızlıca karar vermesini sağlar. Bir oda kurun, 6 haneli kodu ya da davet bağlantısını paylaşın. Herkes kendi telefonunda kartları kaydırır. Herkesin beğendiği seçenek ortaya çıkınca konfetiler patlar ve karar verilmiş olur.
+Let's Picky, ailenle ve arkadaşlarınla ortak karar vermeni kolaylaştıran ücretsiz bir uygulama. Bir oda kur, 6 haneli kodu veya davet bağlantısını paylaş. 2-12 kişi aynı kartları kendi telefonunda kaydırsın. Bir seçenek yeterli onayı aldığında konfetiler patlasın, ortak kararınız ortaya çıksın!
 
 NASIL ÇALIŞIR?
-• Oda kur: bir kategori seç, oda kodunu, QR kodunu ya da WhatsApp davetini paylaş.
-• Kaydır: 60 saniye içinde kartları sağa (beğen) ya da sola (geç) kaydır. Her gün bir süper istek hakkın var.
-• Eşleş: herkesin beğendiği kart ortak karar olur. Kimse anlaşamazsa "Kavanozdan Çek" herkese aynı kartı seçer.
-• Git: sonuç ekranından haritada aç, fragmanı izle ya da sonucu paylaş.
+
+• Oda kur: Bir kategori seç. Oda kodunu, QR kodunu veya WhatsApp davetini arkadaşlarınla paylaş.
+• Kartları kaydır: 60 saniye boyunca beğendiğin kartları sağa, geçmek istediklerini sola kaydır. Bir seçeneği çok mu istedin? Yukarı kaydırarak süper istek hakkını kullan. Her gün bir süper istek hakkın var.
+• Eşleş: Yeterli onayı alan kart ortak kararınız olsun. Anlaşamazsanız Karar Kavanozu'ndaki "Kavanozdan Çek" seçeneği hepiniz için aynı kartı seçsin.
+• Kararınızı uygulayın: Sonuç ekranından haritayı açın, fragmanı izleyin veya kararınızı paylaşın.
 
 HAZIR DESTELER
-• Ne Yesek? Öğle yemeği, akşam yemeği, tatlı ve kahve
-• Ne İzlesek? Aile filmi, animasyon, belgesel, komedi, macera
-• Hafta Sonu Ne Yapsak? Doğa yürüyüşü, kamp, müze, kutu oyunu, sahil
-• Hızlı Özel Karar: seçenekleri kendin yaz
-• Özel desteler: Çocuklarla Eğitici Oyunlar, Gurme Dünya Mutfağı, Bütçe Dostu Öğrenci Menüsü
-90'dan fazla hazır kart, Türkçe ve İngilizce.
+
+• Ne Yesek? Öğle yemeği, akşam yemeği, tatlı ve kahve seçenekleri.
+• Ne İzlesek? Aile filmleri, animasyonlar, belgeseller, komediler ve maceralar.
+• Hafta Sonu Ne Yapsak? Doğa yürüyüşü, kamp, müze, kutu oyunu ve sahil keyfi.
+• Hızlı Özel Karar: Kendi seçeneklerini yaz, birlikte karar verin.
+• Özel desteler: Çocuklarla Eğitici Oyunlar, Gurme Dünya Mutfağı ve Bütçe Dostu Öğrenci Menüsü.
+
+Türkçe ve İngilizce 90'dan fazla hazır kart arasından seçim yap.
+
+TEK BAŞIMA
+
+Karar vermek için her zaman bir gruba ihtiyacın yok.
+
+• Eleme turnuvasında seçeneklerini karşılaştır.
+• 3 soruluk Kâhin ile kararını şekillendir.
+• Seçimi Karar Kavanozu'na bırak ve bir kart çek.
 
 GÜVENLİ VE AİLE DOSTU
-• Üyelik yok, profil yok, fotoğraf yok: yalnız geçici bir takma ad.
-• Rastgele eşleşme ya da keşfet yok: odaya yalnız kodu bilenler girer.
-• Serbest sohbet yok: yalnız sabit emoji tepkileri (👍 🍕 🎬 😂 🔥).
-• Reklamlar oyunu bölmez: yalnız karar çıktıktan sonra görünür. Oda bilgileri en geç 24 saat içinde silinir.
 
-İki kişiyle ya da kalabalık bir grupla oynayın: kararın "iki kişi anlaşınca" mı yoksa "herkes anlaşınca" mı çıkacağını siz seçin. Açık ve koyu tema, Türkçe ve İngilizce dil desteği vardır. Arkadaşınızda uygulama yoksa davet bağlantısı tarayıcıda da açılır.
+• Üyelik, profil ve fotoğraf yok. Geçici bir takma ad yeterli.
+• Rastgele eşleşme veya keşfet özelliği yok. Odaya yalnızca kodu bilenler katılabilir.
+• Serbest sohbet yok. Duygularını hazır emoji tepkileriyle göster (👍 🍕 🎬 😂 🔥).
+• Reklamlar karar verme sürecinizi bölmez. Yalnızca karar çıktıktan sonra görünür.
+• Oda bilgileri en geç 24 saat içinde silinir.
 
-Bir dahaki "ne yapsak?" sorusunda tartışmayın, Let's Picky'yi açın!
+BİRLİKTE, KENDİ KURALLARINIZLA
+
+İster iki kişi olun ister kalabalık bir arkadaş grubu. Kararın iki kişi anlaşınca mı, yoksa herkes anlaşınca mı çıkacağını siz belirleyin.
+
+Açık ve koyu tema seçenekleriyle, Türkçe veya İngilizce kullanın. Let's Picky'ye iPhone, Android ve web üzerinden erişebilirsiniz. Arkadaşının uygulaması yoksa davet bağlantısını tarayıcıda açarak katılabilir.
+
+Bir dahaki sefere "Ne yapsak?" diye düşündüğünüzde Let's Picky'yi açın, kartları kaydırın ve birlikte karar vermenin keyfini çıkarın!

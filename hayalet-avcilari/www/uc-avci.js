@@ -3522,7 +3522,7 @@ function ciz(ctx, o) {
   d.gBoyut = size; d.gAyakX = ayakX; d.gAltPx = yerPx; d.gOlcek = olcek; d.gN = n;
   d.namluX0 = mx0; d.namluY0 = my0;
   d.sonKare = _kareSayac; d.sonAci = d.aci; d.sonDurum = durum; d.sonRender = simdi; d.sonModel = model;
-  if (canliBen) canliOlc(performance.now() - canliBas, simdi);
+  if (canliBen) canliOlc(performance.now() - canliBas, simdi, model, renderer.info.render.triangles);
   return true;
   } finally { kameraAci(OYUN_ACI_DERECE); }
 }
@@ -3534,15 +3534,17 @@ let _canliBenSay = 0, _canliBenPoz = false, _canliBekle = null;
 // HRK3 (kullanıcı, 29 Ara 2026: "Aynını biz yapamaz mıyız?"): telefonda ve çevrimiçinde de oyuncunun KENDİ avcısı canlı çizilir
 // (örnek aşaması: yalnız CANLI_TEL içindeki avcılar). Öteki oyuncular, botlar pişmiş kalır. Canlı çizimin süresi ölçülür;
 // bütçeyi aşarsa (canliOlc) pişmiş kareye dönülür, bekleme her seferinde iki katına çıkar, dördüncüde oturum boyunca kapanır.
-const CANLI_TEL = { kinkin: 1 };
+const CANLI_TEL = null; // null: bütün avcılar (kullanıcı, 29 Ara 2026: "Bu şekilde 3 boyutlu canlı yapalım."); nesne verilirse yalnız içindekiler
 const CANLI_BEKCI = { butceMs: 5, tekMs: 40, pencere: 30, atla: 12, cezaMs: 8000, enCokCeza: 4 };
-const _canliOlcum = { say: 0, top: 0, uzun: 0, liste: [], ceza: 0, kapaliKadar: 0, sonMs: 0, enUzun: 0 };
+const _canliOlcum = { say: 0, top: 0, uzun: 0, liste: [], ceza: 0, kapaliKadar: 0, sonMs: 0, enUzun: 0, model: "", ucgen: 0 };
 function canliDar() { // dokunmatik cihaz ya da çevrimiçi oyun: bekçi burada çalışır
   if (cevrimici()) return true;
   try { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (_) { return false; }
 }
-function canliOlc(ms, simdi) {
+function canliOlc(ms, simdi, model, ucgen) {
   const o = _canliOlcum;
+  if (model !== o.model) { o.model = model; o.say = 0; o.top = 0; o.liste.length = 0; o.ceza = 0; o.kapaliKadar = 0; o.enUzun = 0; } // avcı değişti: süre modele bağlı, bekçi baştan başlar
+  o.ucgen = ucgen || 0;
   o.say++; o.top += ms; o.sonMs = ms; if (o.say > CANLI_BEKCI.atla && ms > o.enUzun) o.enUzun = ms;
   if (o.say <= CANLI_BEKCI.atla || !canliDar()) return; // ilk kareler (gölgelendirici derlemesi) sayılmaz
   o.liste.push(ms); if (o.liste.length > CANLI_BEKCI.pencere) o.liste.shift();
@@ -3561,7 +3563,7 @@ function canliBenAcik(charKey, simdi) {
   if (!canliDar()) return true; // masaüstü tek kişilik: eskisi gibi
   if ((simdi === undefined ? performance.now() : simdi) < _canliOlcum.kapaliKadar) return false; // bekçi: yavaş cihaz pişmiş karede
   if (k === "1") return true;
-  return !!CANLI_TEL[charKey] && typeof hrkAcikMi === "function" && hrkAcikMi(charKey);
+  return !CANLI_TEL || !!CANLI_TEL[charKey];
 }
 
 function ayaklar(kimlik) {
@@ -3735,7 +3737,7 @@ const api = {
   ayar: _yavasAyar,
   _sayac: () => ({ render: _renderSay, bake: _bakeSay, onbellekSay: _onbellek.size, onbellekBayt: _onbellekBayt,
     isinmaKalan: _isinmaKuyruk.length + (_atlasAcik ? atlasBekleyen() : 0), isinmaCalisiyor: _isinmaCalisiyor,
-    canli: { say: _canliOlcum.say, ort: _canliOlcum.say ? _canliOlcum.top / _canliOlcum.say : 0, son: _canliOlcum.sonMs, enUzun: _canliOlcum.enUzun, ceza: _canliOlcum.ceza, kapali: performance.now() < _canliOlcum.kapaliKadar, bekci: CANLI_BEKCI },
+    canli: { ucgen: _canliOlcum.ucgen, say: _canliOlcum.say, ort: _canliOlcum.say ? _canliOlcum.top / _canliOlcum.say : 0, son: _canliOlcum.sonMs, enUzun: _canliOlcum.enUzun, ceza: _canliOlcum.ceza, kapali: performance.now() < _canliOlcum.kapaliKadar, bekci: CANLI_BEKCI },
     hafif: _hafif, hafifSeviye: _hafifSeviye, hafifAralik: HAFIF_ARALIK[_hafifSeviye],
     bostaBake: _bostaBakeSay, pisirmeTahmin: Math.round(_pisirmeTahminMs * 10) / 10,
     atlasAcik: _atlasAcik, atlasCiz: _atlasCizSay, atlasYedek: _atlasYedekSay, atlas: _atlas ? _atlas.sayac() : null, renderer: !!renderer, rendererNeden: _renderNeden,

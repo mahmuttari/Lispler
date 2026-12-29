@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### HRK4: canlı çizim ve hareket canlılığı 12 avcının hepsinde (29 Ara, yerel, YAYIN ONAYI YOK)
+- Kullanıcı (proje sohbeti, 29 Ara 15:09Z): "Tamam, harika olmuş. Bu şekilde 3 boyutlu canlı yapalım." Yayın cümlesi değil.
+- `CANLI_TEL = null` ve `HRK.acik = null`: bütün avcılar. Bekçi avcı (model) değişince sıfırlanır. 16 resimli pişmiş yürüyüş (HRK2) hâlâ yalnız Kinkin'de: pişmiş kare artık yalnız öteki oyuncularda, botta ve bekçi düşünce kullanılıyor.
+- Ölçüm (C:\dev\hrk-is\tum.mjs, 844×390 dokunmatik, Intel Iris Xe): 12 avcının canlı çizimi ortalama 2,0–3,2 ms, p95 4,7–10,1 ms; model başına yaklaşık 26 bin üçgen; sayfa hatası yok.
+- Sınama: hrk1 8/8, aki2 7/7, atd1 24/24, gul2 9/9, adm1 34 ✓ 2 ✗ (ikisi de rani "eksik duruş": yük altında pişirme gecikmesi, canlı sürümde de düşen bilinen madde türü).
+- Eksik: gerçek telefon ve gerçek çevrimiçi iki cihaz denemesi yok; oyun başındaki tek seferlik 100–200 ms takılma giderilmedi. Video: Hayalet_Hareket\avcilar-canli.mp4.
+
 ### HRK3: telefonda ve çevrimiçinde kendi avcı canlı çizilir, örnek yalnız Kinkin (29 Ara, yerel, yayın onayı yok)
 - Kullanıcı (proje sohbeti, 29 Ara): "Bu yürüyüş olayı bu Brawl Stars'ta da bu şekilde mi sağlanıyor?", "Aynını biz yapamaz mıyız?". Koordinatörün isteğiyle denendi.
 - `uc-avci.js`: `CANLI_TEL`, `CANLI_BEKCI`, `canliDar`, `canliOlc`, `canliBenAcik(charKey, simdi)`. Dokunmatik cihazda ve çevrimiçinde yalnız "ben" canlı (AKI2 yolu); ötekiler pişmiş. Bekçi: son 30 canlı çizimin ortalaması 5 ms'yi ya da iki çizim 40 ms'yi aşarsa pişmiş kareye döner (8, 16, 32 sn bekler; dördüncüde oturum boyunca kapalı). `hayaletAvcilariCanliBen=0` tümden kapatır. `_sayac().canli` ölçümü verir. `_canliCok` yalnız ölçüm içindir.

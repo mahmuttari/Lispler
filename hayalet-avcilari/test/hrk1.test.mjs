@@ -24,9 +24,9 @@ function sur(o, kimlik, ck, n, f, t0 = 1000) {
 }
 const HIZ = 3.3; // px/kare
 sina('1 dururken dönüşüm yok', () => { const o = ortam(); assert.ok(sur(o, 'ben', 'kinkin', 120, () => ({ x: 50 })).every((c) => c === null)); });
-sina('2 örnek aşaması: yalnız Kinkin; bayrak 1 hepsini açar, 0 hepsini kapatır; az harekette kapalı', () => {
+sina('2 bütün avcılarda açık; bayrak 0 hepsini kapatır; az harekette kapalı', () => {
   const yuru = (i) => ({ x: i * HIZ, yuru: true });
-  assert.ok(sur(ortam(), 'ben', 'mark', 60, yuru).every((c) => c === null));
+  assert.ok(sur(ortam(), 'ben', 'mark', 60, yuru).some((c) => c));
   assert.ok(sur(ortam('1'), 'ben', 'mark', 60, yuru).some((c) => c));
   assert.ok(sur(ortam('0'), 'ben', 'kinkin', 60, yuru).every((c) => c === null));
   assert.ok(sur(ortam(undefined, true), 'ben', 'kinkin', 60, yuru).every((c) => c === null));

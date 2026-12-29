@@ -8,7 +8,7 @@
 // geriye sallanıp toparlanma, vuruş yiyince büzülüp savrulma. Dururken bütün değerler sıfırdır: çizim eskisiyle birebir aynıdır.
 // Örnek aşaması: yalnız HRK.acik'taki avcılar. localStorage "hayaletAvcilariHrk": "0" hepsinde kapalı, "1" hepsinde açık.
 const HRK = {
-  acik: { kinkin: 1 },
+  acik: null, // null: bütün avcılar (kullanıcı, 29 Ara 2026: "Tamam, harika olmuş. Bu şekilde 3 boyutlu canlı yapalım."); nesne verilirse yalnız içindekiler
   yay: 260, sonum: 18,       // yay sertliği ve sönümü (sönüm oranı ~0,56: bir kez taşar, sonra oturur)
   hizRef: 180,               // tam yatma için yatay hız (px/sn)
   yat: 0.1,                  // gidiş yönüne en çok yatma (rad)
@@ -28,7 +28,7 @@ hrkBayrakOku();
 function hrkAcikMi(charKey) {
   if (_hrkBayrak === "0") return false;
   if (typeof animAzHareket === "function" && animAzHareket()) return false; // az hareket tercihi
-  return _hrkBayrak === "1" || !!HRK.acik[charKey];
+  return _hrkBayrak === "1" || !HRK.acik || !!HRK.acik[charKey];
 }
 function hrkYeni(x, y, simdi) {
   return { x, y, t: simdi, vx: 0, egim: 0, egimV: 0, ez: 0, ezV: 0, yuru: false, rec: 0, cik: null };

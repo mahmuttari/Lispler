@@ -21,16 +21,19 @@ const { chromium } = await import(pathToFileURL(PW).href);
 const CHROMIUM = process.env.CHROMIUM || '/opt/pw-browsers/chromium';
 const EKRAN = process.env.NML1_EKRAN || '';
 const TOL = 6; // px (ekran)
+const SURE = Number(process.env.NML1_SURE) || 1; // yoğun bilgisayarda bekleme sınırlarını çarpar (ölçütler değişmez)
 const sonuclar = [];
+const bolum = (n) => !process.env.NML1_BOLUM || process.env.NML1_BOLUM.split(',').includes(String(n));
 function sina(ad, fn) {
   try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); }
+  if (process.env.NML1_RAPOR) console.log(sonuclar[sonuclar.length - 1]);
 }
 
 // Blender betiklerindeki namlu ağzı (araclar/blender/silah_*.py → O.namlu_ucu); model uzayı (x, y, z) → oyun yerel [0, -x, z]
 const BLENDER_UC = { baloncuk: [22.7, 3], lazer: [34, 4], yesil: [29.05, 3.4], pompali: [29.05, 4.2], bazuka: [39.45, 0] };
 const TEMEL = { baloncuk: 'baloncuk', lazer: 'lazer', yesil: 'yesil', pompali: 'pompali', bazuka: 'bazuka', yildiz: 'baloncuk', ejder: 'pompali', gokkusagi: 'lazer' };
 const SILAHLAR = Object.keys(TEMEL);
-const KARAKTERLER = ['kinkin', 'veryi', 'mark', 'kornet', 'kent', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin'];
+const KARAKTERLER = process.env.NML1_AVCI ? process.env.NML1_AVCI.split(',') : ['kinkin', 'veryi', 'mark', 'kornet', 'kent', 'ponko', 'gul', 'rani', 'beti', 'fanatik', 'silsen', 'sercin'];
 
 // 0) GLB dosyalarında 'namlu_ucu' düğümü ve konumu
 for (const [ad, [x, z]] of Object.entries(BLENDER_UC)) {
@@ -52,7 +55,7 @@ const sunucu = http.createServer((q, r) => {
 const adres = `http://127.0.0.1:${sunucu.address().port}/index.html`;
 const LISTE = JSON.parse(fs.readFileSync(path.join(WWW, 'gorsel', 'liste.js'), 'utf8').match(/= (\{.*\});/)[1]);
 
-async function sayfaAc(b, { glbEngelle = false, gorselHepsi = false, uc3d = true, viewport = { width: 844, height: 390 }, olcek = 1 } = {}) {
+async function sayfaAc(b, { canliBen = false, glbEngelle = false, gorselHepsi = false, uc3d = true, viewport = { width: 844, height: 390 }, olcek = 1 } = {}) {
   const hatalar = [];
   const ctx = await b.newContext({ viewport, deviceScaleFactor: olcek });
   const p = await ctx.newPage();
@@ -63,11 +66,16 @@ async function sayfaAc(b, { glbEngelle = false, gorselHepsi = false, uc3d = true
   }, gorselHepsi);
   await p.route(/gstatic\.com|googleapis|firebase|googlesyndication|doubleclick/, (r) => r.abort());
   if (glbEngelle) await p.route(/\/model\/silah-.*\.glb/, (r) => r.abort());
-  await p.goto(adres, { waitUntil: 'load' });
+  p.setDefaultTimeout(30000 * SURE);
+  await p.goto(adres, { waitUntil: 'load', timeout: 60000 * SURE });
   await p.waitForFunction(() => typeof startGame === 'function' && !!window.UcAvci);
-  if (gorselHepsi) await p.waitForFunction((n) => Object.keys(GORSEL).length === n, Object.keys(LISTE).length, { timeout: 20000 });
-  if (uc3d) await p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 });
-  else await p.evaluate(() => { if (window.UcAvci && typeof UcAvci.kapat === 'function') UcAvci.kapat(); });
+  if (canliBen) await p.evaluate(() => localStorage.setItem('hayaletAvcilariCanliBen', '1'));
+  // bütün resimler (binlerce) yerine ölçülen 12 avcının durağan karesi beklenir
+  if (gorselHepsi) await p.waitForFunction((K) => K.every((k) => !!meshyKare(k, 0)), KARAKTERLER, { timeout: 60000 * SURE });
+  if (uc3d) await p.waitForFunction(() => window.UcAvci.hazir === true, null, { timeout: 15000 * SURE });
+  // MSH5: iskelet yalnız Meshy GLB'den kurulur; ölçümden önce bütün avcı modelleri ve silahları inmiş olmalı (yoksa rig null)
+  if (uc3d) await p.evaluate(async (K) => { const T = UcAvci._test; for (const k of K) { T.rigAl(k, 0, ''); await T.avciGlbBekle(k); T.rigAl(k, 0, ''); } await T.silahBekle(); }, [...KARAKTERLER, 'bot']);
+  if (!uc3d) await p.evaluate(() => { if (window.UcAvci && typeof UcAvci.kapat === 'function') UcAvci.kapat(); });
   await p.evaluate(() => { startGame(); });
   await p.evaluate(() => {
     game._sonDt = 0.016; // atış anında geri tepme 0,9 (kare 1)
@@ -186,16 +194,16 @@ function dogrula(ad, kayitlar, { alev = true } = {}) {
   }
 }
 
-const b1 = await chromium.launch({ executablePath: CHROMIUM, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b1 = await chromium.launch({ executablePath: CHROMIUM, args: process.env.NML1_GPU ? ['--use-angle=d3d11'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const tumHatalar = [];
 try {
   // ---- 1) GLB yüklü ----
-  {
+  if (bolum(1)) {
     const { p, hatalar } = await sayfaAc(b1);
     await p.evaluate(SAYFA_3D);
     // NML2: MSH5'ten beri rig yalnız Meshy GLB'den kurulur; model gelene dek modelSay null döner (yüklemeyi başlatır): beklenir
-    await p.waitForFunction((S) => S.every((g) => UcAvci._test.modelSay('kinkin', 0, g)), SILAHLAR, { timeout: 30000 });
-    await p.waitForFunction(() => window.UcAvci._test.glbDurum().yuklenen.length >= 5, null, { timeout: 20000 });
+    await p.waitForFunction((S) => S.every((g) => UcAvci._test.modelSay('kinkin', 0, g)), SILAHLAR, { timeout: 30000 * SURE });
+    await p.waitForFunction(() => window.UcAvci._test.glbDurum().yuklenen.length >= 5, null, { timeout: 20000 * SURE });
     const durum = await p.evaluate(() => UcAvci._test.glbDurum());
     sina('beş GLB de yüklendi (yedekte kalan yok)', () => { assert.equal(durum.yuklenen.length, 5); assert.equal(durum.yedek.length, 0); });
     const kayit = [];
@@ -230,7 +238,7 @@ try {
     await p.context().close();
   }
   // ---- 2) kod yedeği (GLB yüklenemez) ----
-  {
+  if (bolum(2)) {
     const { p, hatalar } = await sayfaAc(b1, { glbEngelle: true });
     await p.evaluate(SAYFA_3D);
     const kayit = [];
@@ -271,7 +279,7 @@ try {
   // Kodla silah çizimi kalmadı: silah, karenin içindeki Meshy imza silahıdır (bekleme duruşunda aşağıda tutulur). Mermi doğum noktası 3D
   // yoldakiyle aynı atış duruşunun namlu ucudur (meshyKareNamlu); bu yüzden avcıdan birkaç on px öndedir. Sınananlar: avcı karesine yakın
   // (≤ 45 ekran px), bakış yönünde (sağda sağ, solda sol) ve sola bakışta tam aynalı.
-  {
+  if (bolum(4)) {
     const { p, hatalar } = await sayfaAc(b1, { uc3d: false, gorselHepsi: true });
     const sonuc = await p.evaluate(async () => {
       const W = 900, H = 700;
@@ -313,11 +321,11 @@ try {
     await p.context().close();
   }
   // ---- 5) gerçek oyun döngüsü (390×844): ilk çizilen mermi namlu ucunda; ekran görüntüleri ----
-  {
+  if (bolum(5)) {
     const { p, hatalar } = await sayfaAc(b1, { viewport: { width: 390, height: 844 }, olcek: 2 });
     await p.waitForFunction(() => window.UcAvci._test.glbDurum().yuklenen.length >= 0);
     await p.evaluate(() => { for (const g of ['baloncuk', 'lazer', 'yesil', 'bazuka', 'pompali']) UcAvci._test.modelSay('kinkin', 0, g); });
-    await p.waitForFunction(() => window.UcAvci._test.glbDurum().yuklenen.length >= 5, null, { timeout: 20000 });
+    await p.waitForFunction(() => window.UcAvci._test.glbDurum().yuklenen.length >= 5, null, { timeout: 20000 * SURE });
     await p.evaluate(() => {
       window.__hedef = null; window.__kayit = null; window.__dondur = false;
       const eskiHedef = window.nearestGhost;
@@ -329,8 +337,8 @@ try {
           const T = ctx.getTransform();
           const sp = T.transformPoint(new DOMPoint(pr.x, pr.y));
           const dpr = window.devicePixelRatio || 1;
-          window.__kayit = { dt: game._sonDt || 0, sp: { x: sp.x, y: sp.y }, dpr, wx: pr.x, wy: pr.y, yeni: !!pr.yeni, kare: (1 - (game._sonDt || 0.016) * 6) > 0.8 ? 1 : 0, T: { a: T.a, b: T.b, c: T.c, d: T.d, e: T.e, f: T.f } };
-          setTimeout(() => { window.__kayit.namlu = UcAvci.namlu('ben'); }, 0); // aynı karede oyuncu da çizildikten sonra
+          window.__kayit = { dt: game._sonDt || 0, sp: { x: sp.x, y: sp.y }, dpr, wx: pr.x, wy: pr.y, yeni: !!pr.yeni, kare: 1, /* NML3: yeni atışın ilk karesi kare hızından bağımsız tam tepmeyle (kare 1) çizilir */ T: { a: T.a, b: T.b, c: T.c, d: T.d, e: T.e, f: T.f } };
+          queueMicrotask(() => { window.__kayit.namlu = UcAvci.namlu('ben'); }); // aynı karede oyuncu da çizildikten sonra
           if (window.__dondur) game.running = false; // bu karede dur: tuval ilk karedeki durumda kalır
         }
         return eskiCiz(ctx, pr);
@@ -348,6 +356,7 @@ try {
           const aci = k / 16 * Math.PI * 2;
           game.projectiles.length = 0; window.__kayit = null; window.__dondur = false;
           game.player.gun = g; game.player.charKey = 'kinkin'; game.player.costumeIdx = 0; game.player.dead = false; game.ghosts = [];
+          game.player.invuln = 0; // yanıp sönme yok: namlu çizildiği karede okunur
           game.player.fireDelay = 100; game.lastFire = performance.now() + 1e9; // hedef verilene kadar ateş yok
           window.__hedef = null;
           // açı otursun (hedefsiz: model aci3d'ye döner), ateş duruşları pişsin
@@ -413,13 +422,51 @@ try {
     // yaklaşır; en kısa silah baloncukta 5,4 px ölçüldü (TPM2/TPM3 gövde tepmesiyle; mermi görünen uçta: uc = 0,0). Mermi yine görünen
     // namlu ucundadır (üstteki ≤ 6 px sınaması); bu sınama yalnız gövde merkezindeki yedek noktayı (≈ 0 px) ayıklar.
     sina('gerçek döngü: mermi karakter merkezinden değil namludan çıkar (ilk karede merkezden > 4 px)', () => {
-      const kotu = kayit.filter((r) => !r.hata && !(r.merkezUzak > 4));
+      const kotu = kayit.filter((r) => !r.hata && !(r.merkezUzak > 4) && !(Math.hypot(r.dbg.uc.x / 2 - r.oyuncuEkran.x, r.dbg.uc.y / 2 - r.oyuncuEkran.y) <= 4)) /* kameraya doğru nişanda görünen ucun kendisi de merkeze bu kadar yakınsa sayılmaz (olcek 2) */;
       assert.equal(kotu.length, 0, kotu.map((r) => `${r.ad} merkez=${r.merkezUzak && r.merkezUzak.toFixed(1)}`).join(', '));
     });
     if (process.env.NML1_RAPOR) console.log(JSON.stringify(kayit[0].dbg), kayit.map((r) => `${r.ad} uc=${r.spawnUc && r.spawnUc.toFixed(1)} namlu=${r.spawnNamlu && r.spawnNamlu.toFixed(1)} merkez=${r.merkezUzak && r.merkezUzak.toFixed(1)}`).join('\n'));
     tumHatalar.push(...hatalar);
     await p.context().close();
   }
+  // ---- 6) ATS1: 12 avcı kendi silahıyla gerçek oyun döngüsünde; mermi doğduğu karede çizilen namlunun ucunda. İki çizim yolu da ölçülür ----
+  if (bolum(6)) for (const canli of process.env.NML1_YOL ? [process.env.NML1_YOL === "canli"] : [false, true]) {
+    const { p, hatalar } = await sayfaAc(b1, { canliBen: canli });
+    const kayit = await p.evaluate(async (K) => {
+      const bekle = () => new Promise((c) => requestAnimationFrame(c)); const cikti = [];
+      let hedef = null, kay = null; const eskiHedef = window.nearestGhost, eskiCiz = window.drawProjectile;
+      window.nearestGhost = (r) => hedef || eskiHedef(r);
+      window.drawProjectile = (c, pr) => {
+        if (pr.oyuncuMermisi && !pr.__gordu && hedef) {
+          pr.__gordu = true; const k = kay = { T: c.getTransform(), x: pr.x, y: pr.y, dt: game._sonDt || 0 };
+          queueMicrotask(() => { k.namlu = UcAvci.namlu('ben'); const a = UcAvci.ayaklar && UcAvci.ayaklar('ben'); k.not = 'yon=' + (UcAvci._test.aciOku('ben') - game.player.aci3d).toFixed(3) + ' m=' + k.x.toFixed(0) + ',' + k.y.toFixed(0) + ' ' + JSON.stringify(UcAvci.namluYerel('ben')) + (a ? 'tam=' + a.tam + ' ' + a.poz + a.kare : '') + ' ' + UcAvci._test.atisSay(game.player.charKey, 0, ''); }); // çizim karesi biter bitmez: sonraki karenin duruşu okunmasın
+        }
+        return eskiCiz(c, pr);
+      };
+      game.running = true; game.lastFire = performance.now() + 1e9; requestAnimationFrame((z) => gameLoop(z, _donguNo));
+      for (const ch of K) for (const k of [2, 6, 10, 14]) {
+        const aci = k / 16 * Math.PI * 2, P = game.player;
+        hedef = null; kay = null; game.projectiles.length = 0; game.ghosts = []; P.gun = ''; P.charKey = ch; P.costumeIdx = 0; P.dead = false; P.hp = P.maxHp || 3; P.fireDelay = 100; P.invuln = 0; /* dokunulmaz avcı yanıp söner: çizilmediği karede eski namlu okunur */ P.aci3d = aci; game.lastFire = performance.now() + 1e9;
+        for (let i = 0; i < 90; i++) { await bekle(); const a0 = UcAvci._test.aciOku('ben'); if (i > 20 && a0 !== null && Math.abs(Math.atan2(Math.sin(aci - a0), Math.cos(aci - a0))) < 0.02) break; }
+        if (k === 2) for (let i = 0; i < 1200; i++) { await bekle(); if (i > 30 && UcAvci._test.atisSay(ch, 0, '') >= 16 && (i > 90 || UcAvci._sayac().isinmaKalan === 0)) break; }
+        hedef = { x: P.x + Math.sin(aci) * 130, y: P.y + Math.cos(aci) * 130 }; game.lastFire = 0;
+        for (let i = 0; i < 160 && !(kay && kay.namlu !== undefined); i++) await new Promise((c) => setTimeout(c, 25));
+        if (!kay) { cikti.push({ ad: ch + '/' + k, hata: 'mermi çizilmedi' }); continue; }
+        const d = window.devicePixelRatio || 1, m = kay.T.transformPoint(new DOMPoint(kay.x, kay.y)), o = kay.T.transformPoint(new DOMPoint(P.x, P.y));
+        cikti.push({ ad: ch + '/' + k, fark: kay.namlu ? Math.hypot(m.x - kay.namlu.x, m.y - kay.namlu.y) / d : null, merkez: Math.hypot(m.x - o.x, m.y - o.y) / d, dt: kay.dt, not: kay.not });
+      }
+      return cikti;
+    }, KARAKTERLER);
+    const yol = canli ? 'canlı çizim (bilgisayar)' : 'hazır duruş (telefon)';
+    if (process.env.NML1_RAPOR) console.log(yol, kayit.map((r) => `${r.ad} fark=${r.fark && r.fark.toFixed(1)} merkez=${r.merkez && r.merkez.toFixed(1)} dt=${Math.round((r.dt || 0) * 1000)} ${r.not}`).join('\n'));
+    for (const ch of KARAKTERLER) sina(`${yol}: ${ch} mermisi kendi silahının ucundan çıkar (4 yön, ≤ ${TOL} px)`, () => {
+      const kotu = kayit.filter((r) => r.ad.startsWith(ch + '/') && !(r.fark !== null && r.fark <= TOL));
+      assert.equal(kotu.length, 0, kotu.map((r) => `${r.ad} ${r.hata || (r.fark === null ? 'namlu yok' : r.fark.toFixed(1))} dt=${Math.round((r.dt || 0) * 1000)}`).join(', '));
+    });
+    tumHatalar.push(...hatalar);
+    await p.context().close();
+  }
+} catch (e) { sonuclar.push('✗ YARIDA KALDI: ' + String(e && e.stack || e).slice(0, 400));
 } finally {
   await b1.close();
   sunucu.close();

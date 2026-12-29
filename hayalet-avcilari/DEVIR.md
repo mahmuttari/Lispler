@@ -1,5 +1,11 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): NML3 mermi 12 avcıda silahın ucundan çıkar (web yayını 29 Ara; kullanıcı: "bir sıkıntı olursa onları düzeltir tekrar yayınlarsın")
+
+- Bilgisayarda canlı çizilen "ben" için `d.sSon` yazılmıyordu: `namluAtis` null, mermi durağan karenin noktasından doğuyordu. Artık yazılır, 16 yönün atış duruşu boş zamanda pişer, komşu yönler karıştırılır.
+- Atış karesinde (rec > 0,8) nişan ve kol tam oturur, duruş geçişi kesilir. `kok.rotation` üç eksen birden atanır (geçiş slerp'i Kinkin'i ters döndürebiliyordu).
+- `test/nml1`: 6. bölüm (12 avcı × 4 yön × iki çizim yolu). Yoğun bilgisayarda: `NML1_GPU=1 NML1_SURE=10`, bölüm seçimi `NML1_BOLUM=6`, `NML1_YOL=canli`.
+
 ## 29 Aralık 2026 (yerel, MARFEN): SRN1 İstanbul sarnıcı ve Kapadokya yeraltı şehri (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını."; Play yok; istek: "Bazı bölümlere sarnıçlar eklenebilir … yeraltı şehirleri eklenebilir bazı bölümlere.")
 - `www/magara-yapi.js` (index.html'de magara.js'ten SONRA): iki yeni mağara türü, `sarnic` ve `yeralti`. Yalnız Dünya Turu Türkiye'de; tek kişilikte bir gün sarnıç, bir gün yeraltı şehri gelir (UTC gün); çevrimiçi odada hep sarnıç. Denemek için `?yer=sarnic` / `?yer=yeralti`. Öteki ülkeler eski mağaralarla sürer.
 - 31 görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-YERALTI.md` → `araclar/yeralti_kes.py`), açılışta yüklenmez, ağız kurulunca istenir; 5 ses ElevenLabs. Pakete yaklaşık 0,6 MB. Oda sunucusu ve Firebase kuralı değişmedi.

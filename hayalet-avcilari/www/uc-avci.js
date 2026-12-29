@@ -1949,6 +1949,8 @@ function canlandir(rig, d, o, dt, simdi) {
   const tekme = !poz && o.ozel === "tekme"; // Fanatik'in Tornado Tekme gücü
   const sevinc = !poz && o.ozel === "sevinc"; // bölüm sonu kutlaması
   d.nisan += ((poz ? 0 : (onizleme || o.nisan || (o.aimRaise || 0) > 0.4 || rec > 0.05 ? 1 : 0)) - d.nisan) * (dt > 0 ? 1 - Math.exp(-10 * dt) : 1);
+  const atisAni = rec > 0.8 && o.kimlik !== "bake"; // NML3: atış karesinde silah tam kalkmış ve namlu mermiyle aynı yerdedir (nişan ve duruş geçişi beklenmez)
+  if (atisAni) d.nisan = 1;
   const salinim = Math.sin(simdi / 1200);
   const hedef = {
     govdeX: kos ? 0.17 : 0, // TPM2: geri tepme yatması yumuşatılmadan aşağıda (govdeTepmesi) eklenir
@@ -1978,6 +1980,7 @@ function canlandir(rig, d, o, dt, simdi) {
   }
   const k = dt > 0 ? 1 - Math.exp(-10 * dt) : 1;
   for (const ad of ["govdeX", "bacakSagX", "bacakSolX", "omuzSolX", "omuzSagX", "elSagX"]) d[ad] += (hedef[ad] - d[ad]) * k;
+  if (atisAni) { d.omuzSagX = hedef.omuzSagX; d.elSagX = hedef.elSagX; } // NML3
   const nefes = Math.sin(simdi / 1000 * (2 * Math.PI / 1.6)) * 0.02;
   let zipla = yuru ? Math.abs(faz) * (kos ? 2.2 : 1.6) : 0;
   if (sevinc) zipla = Math.abs(Math.sin(simdi / 140)) * 5;
@@ -1986,7 +1989,7 @@ function canlandir(rig, d, o, dt, simdi) {
   // Zengin klip (yalnız rig.klip olan avcı): bu duruş ve kare için klip örneklenir; yoksa eski kod yolu aynen işler.
   const kl = rig.klip ? klipSec(rig, otur ? oturKlipO(o) : o, simdi) : null;
   rig.kok.position.y = kl ? 0 : zipla;
-  rig.kok.rotation.y = d.aci + (tekme ? simdi * 0.02 : 0); // tornado: kendi çevresinde hızla döner
+  rig.kok.rotation.set(0, d.aci + (tekme ? simdi * 0.02 : 0), 0); // NML3: üç eksen birden (duruş geçişinin slerp'i açıyı (π, y, π) yazabiliyor, yalnız y atanınca avcı ters bakıyordu); tornado: kendi çevresinde hızla döner
   if (poz) {
     // POZ1: karakterin kendi duruş pozu. Klipsiz iskelette rig sıfırlanır, tablo eklemleri atanır;
     // klipli iskelette (kinkin) önce idle klip uygulanır, sonra "ek" eklemleri doğrudan atanır.
@@ -2068,6 +2071,7 @@ function canlandir(rig, d, o, dt, simdi) {
   if (rig.silahGrup) rig.silahGrup.visible = otur !== "oturAta"; // SUR2: sürüşte (motor) silah gizli; başka her durumda görünür
   if (rig.silahOk && !rig.okcuCizdi) okcuKiris(rig, 0, 0, false); // poz, oturuş, sevinç: kiriş düz, ok yok
   rig.okcuCizdi = false;
+  if (atisAni && d.gecis) d.gecis = null;
   if (o.kimlik !== "bake" && dt > 0) gecisUygula(rig, d, poz ? "poz" : yuru2 ? "walk" : kl ? kl.poz : "kod", simdi);
   if (yuru && !tekme && o.bacakYon) { // YUR1: nişan başka yöndeyken bacaklar gidiş yönüne adımlar, üst gövde nişanda kalır
     const cs = Math.cos(o.bacakYon), sn = Math.sin(o.bacakYon);
@@ -2248,7 +2252,7 @@ function atisDurusu(rig, d, o, rec, simdi) {
   }
   if (A.tur === "savur") {
     const u = atisFazi(d, o, simdi);
-    const v = u >= 0 ? (u < 0.25 ? yumusakGec(-0.05, 0.05, u) : 1 - yumusakGec(0.3, 0.95, u)) : rec > 0.7 ? 1 : rec > 0.05 ? 0.55 : 0;
+    const v = u >= 0 ? (u < 0.25 ? 1 : 1 - yumusakGec(0.3, 0.95, u)) : rec > 0.7 ? 1 : rec > 0.05 ? 0.55 : 0;
     const K = (i) => A.a[i] + (A.b[i] - A.a[i]) * v;
     const y = (A.yan[0] + (A.yan[1] - A.yan[0]) * v) * w;
     govdeYan(rig, y);
@@ -3346,6 +3350,17 @@ function ciz(ctx, o) {
   const bekBu = onizleme || canliBen ? null : bekleCanliMi(charKey, secenek, kimlik, d, simdi); // BKL1: telefonda, çevrimiçinde ve öbür avcılarda da
   const bekIlk = !!bekBu && d.bekAd !== bekBu.ad; // hareketin ilk karesi: eklemler duran sprite'ın yerinden başlar
   d.bekAd = bekBu ? bekBu.ad : null;
+  // NML3 (29 Ara 2026): canlı çizilen kendi avcımızda sSon yazılmıyordu; namluAtis null dönüyor, mermi durağan karenin sabit noktasından
+  // doğuyordu (12 avcıda çizilen uçtan 5-57 px uzak). Atış duruşları (16 yön) model değişince boş zamanda pişer; yalnız namlu ucu okunur.
+  if (canliBen) {
+    const gk = secenek.gunKey || "", e = d.sSon;
+    _grupCizim.set(grupYap(charKey, costumeIdx, gk), simdi); // ısınma kuyruğu yalnız çizilen grubu pişirir
+    if (!e || !e.canli || e.charKey !== charKey || e.costumeIdx !== costumeIdx || e.gunKey !== gk || !e.sirada) {
+      const hazirMi = avciModelHazir(charKey, costumeIdx);
+      if (hazirMi) for (const kr of [0, 1]) for (let i = 0; i < DIR_SAY; i++) hafifIste(charKey, costumeIdx, gk, i, "shoot", kr, true, 160, s, kk);
+      d.sSon = { charKey, costumeIdx, gunKey: gk, sRef: s, kk, boyut: 160, ms: simdi, canli: true, sirada: hazirMi };
+    } else { e.ms = simdi; e.sRef = s; e.kk = kk; }
+  }
   if (!onizleme && !canliBen && !bekBu) {
     try { return oyunCiz(ctx, secenek, charKey, costumeIdx, size, x, y, kk, d, simdi); } catch (_) { return false; } // rig kurulamadıysa (model geçersiz) durağan kare
   }
@@ -3523,7 +3538,8 @@ function namluAtis(kimlik, hedefAci, rec) {
     aci += donusYumusak(fark, 1 / 60); // KTR1
   }
   const dir = dirAl(Number.isFinite(aci) ? aci : 0.5);
-  const kare = rec !== undefined && !(rec > 0.8) ? 0 : 1; // kareAl: geri tepme > 0,8 → kare 1; yavaş karede (dt büyük) kare 0 çizilir
+  // ciz() yeni atışı (geri tepme sıçraması) görünce o kareyi tam tepmeyle çizer (TPM2): kare hızı düşükken de kare 1'dir (NML3)
+  const kare = rec !== undefined && !(rec > 0.8) && !(rec > (d.tepRec || 0) + 0.3) ? 0 : 1;
   const kkB = e.kk.alt - e.kk.ust;
   const at = (dd) => { // ATL1: atlas açıkken pişmiş önbellek yerine atlas kaydı (yüklü değilse null)
     if (!_atlasAcik) return null;
@@ -3532,6 +3548,13 @@ function namluAtis(kimlik, hedefAci, rec) {
   };
   const s = _onbellek.get(anahtarYap(e.charKey, e.costumeIdx, e.gunKey || "", dir, "shoot", true, kare, e.boyut)) || at(dir);
   const kay = (p) => { if (d.kay) { p.x += d.kay.x; p.y += d.kay.y; } return p; }; // YUR1: yürürken gövde kalça ile birlikte oynar
+  if (s && e.canli) { // NML3: canlı avcı 16 yöne yuvarlanmaz: komşu yönle aradaki açıya göre karıştırılır
+    const adim = Math.PI * 2 / DIR_SAY, f = aciFarki(aci - dir * adim) / adim;
+    const k = _onbellek.get(anahtarYap(e.charKey, e.costumeIdx, e.gunKey || "", (dir + (f < 0 ? -1 : 1) + DIR_SAY) % DIR_SAY, "shoot", true, kare, e.boyut));
+    const a = namluKonum(s, e.sRef, e.kk);
+    if (k) { const b = namluKonum(k, e.sRef, e.kk), t = Math.min(1, Math.abs(f)); a.x += (b.x - a.x) * t; a.y += (b.y - a.y) * t; }
+    return { ...kay(a), tam: true };
+  }
   if (s) return { ...kay(namluKonum(s, e.sRef, e.kk)), tam: true };
   // yoksa ±1 yönlü (22,5°) pişmiş atış duruşu: namlu ucu birkaç px kayar ama doğru silah ve duruştur
   for (const dd of [1, -1]) {

@@ -1,5 +1,10 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): BMR2 boss atışları güzelleşti (YAYIN ONAYI YOK; istek: bossların atışları, özellikle bumerang olanlar; BMR1'in üç oyuncu silahı kalır)
+- `www/boss-atis.js` (boss-saldiri.js'ten hemen sonra yüklenir): yalnız çizim. Sekiz boss bumerangı (`BSA_TEMA`), bumerang atan 20 ülkeye dağıtılır (`BSA_ULKE`; rota değişirse `test/bmr2` düşer, liste yenilenir). Kanca, yer vuruşu, dev halka, atılış, yelpaze ve sarmal da resimli.
+- Süre, yol, hız, hasar ve isabet alanı değişmedi (sınama eski sürümün sayısıyla karşılaştırır). Havadaki merminin türü hızından okunur, ağ paketi değişmedi. Resim inmemişse eski çizim sürer.
+- Görsel ChatGPT (`gorsel/CHATGPT-ISTEMI-BOSS-ATIS.md`, BS10 ve BS11 → `araclar/bmr2_kes.py`, 150 KB). Yeni ses yok. Sınama `test/bmr2.test.mjs`. Gerçek telefonda ve çevrimiçi odada denenmedi.
+
 ## 29 Aralık 2026 (yerel, MARFEN): BMR1 bumerang ve pervaneli silahlar (web yayını 29 Ara; kullanıcı: "Hepsini yayına al, tamamını." ve "Sen sınama bitmese de yayınla"; Play yok; istek: "Bumerang atışlarını güzelleştirelim Bumerang a benzeyen keskili pervaneli silahlar türet")
 - `www/pervane.js`: üç kalıcı silah (GUNS sonunda, sıra numaraları bozulmaz; sandıktan çıkmaz). `bumerang` 5.000 💰 kavis çizer, giderken ve dönerken vurur; `pervane` 15.000 💰 en çok 3 hayalete seker; `testere` 40.000 💰 hedefte 1,1 sn döner, çevresine vurur. Üçü de ele döner, engelden geri döner, atış başına bir düşman mermisi keser.
 - Konukta hasar `hit` olayıyla gider; sunucuya düz mermi (`atesBildir`) bildirilmez. Öbür oyuncunun atışı yalnız görüntüdür. Oda sunucusu ve Firebase kuralı değişmedi.

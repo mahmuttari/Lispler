@@ -2550,7 +2550,8 @@ function dusmanMermiIzi(ctx, p) {
   const son = iz[iz.length - 1];
   if (!son || Math.hypot(p.x - son.x, p.y - son.y) >= 4) { iz.push({ x: p.x, y: p.y }); if (iz.length > (az ? 4 : 12)) iz.shift(); }
   if (iz.length < 2) return;
-  const renk = p.isBoss ? [251, 146, 60] : [192, 132, 252]; // boss turuncu, hayalet mor
+  const bt = p.isBoss && typeof bsaMermiTur === "function" ? bsaMermiTur(p) : ""; // BMR2: iz rengi atışa göre
+  const renk = bt === "bicak" ? [244, 114, 182] : bt === "girdap" ? [163, 230, 53] : p.isBoss ? [251, 146, 60] : [192, 132, 252]; // boss turuncu, hayalet mor
   const r0 = p.isBoss ? 9 : 6, t = performance.now() / 1000;
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
@@ -2586,6 +2587,7 @@ function drawEnemyProjectile(ctx, p) {
   ctx.translate(p.x, p.y);
   if (typeof anmAcilis === "function") { const pop = anmAcilis(p, performance.now(), 180); if (pop !== 1) ctx.scale(pop, pop); } // ANM1: çıkışta pop
   const r = p.isBoss ? 9 : 6;
+  if (p.isBoss && typeof bsaMermiCiz === "function" && bsaMermiCiz(ctx, p, r * 5)) { ctx.restore(); return; } // BMR2: yelpaze bıçağı, sarmal girdabı
   if (p.isBoss && typeof boss3dAtisCiz === "function" && boss3dAtisCiz(ctx, p, r * 5)) { ctx.restore(); return; } // BSM1: 3B atış küresi (boss-3d.js)
   if (typeof gorsel === "function" && typeof gorselKutuya === "function" && gorsel(p.isBoss ? "atis-boss" : "atis-hayalet")) {
     const boy = r * 5;

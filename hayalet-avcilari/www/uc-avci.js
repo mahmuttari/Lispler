@@ -2011,6 +2011,7 @@ function canlandir(rig, d, o, dt, simdi) {
   else if (rig.silahGrup && rig.silahAci) {
     rig.silahGrup.rotation.x = rig.silahAci.dinlen + (rig.silahAci.nisan - rig.silahAci.dinlen) * d.nisan;
   }
+  if (!poz && !otur && !o.ozel && !(rig.silahDunya && rig.silahOk) && rig.dirsekSag && rig.elSol && !zirhAyir(o.gunKey).gun) atisDurusu(rig, d, o, rec, simdi); // ATS1
   if (rig.silahGrup) rig.silahGrup.visible = otur !== "oturAta"; // SUR2: sürüşte (motor) silah gizli; başka her durumda görünür
   if (rig.silahOk && !rig.okcuCizdi) okcuKiris(rig, 0, 0, false); // poz, oturuş, sevinç: kiriş düz, ok yok
   rig.okcuCizdi = false;
@@ -2113,21 +2114,29 @@ function okcuKiris(rig, ger, elGer, okVar) {
   ok.visible = okVar;
   ok.position.x = k.okX - (k.y - 6 + elGer); // okun arkası (gltf -x yönü) kirişe oturur; dinlenen modelde arka uç 6 birim geride
 }
+// Germe döngüsü (yay, sapan): el = elin kirişten geriye payı (0..1), ger = kirişin gerginliği, okVar = ok/taş görünür
+function atisFazi(d, o, simdi) { // atıştan beri geçen payı (0..1); döngü bitince ya da pişirmede -1
+  if (o.kimlik === "bake" || !d.tepT0) return -1;
+  const u = (simdi - d.tepT0) / Math.max(260, Math.min(560, (d.atisAra || 560) * 0.92));
+  return u < 1 ? Math.max(0, u) : -1;
+}
+function germeDongu(d, o, rec, simdi, w) {
+  const u = atisFazi(d, o, simdi);
+  if (u >= 0) {
+    if (u < 0.2) return { el: 1 + 0.4 * yumusakGec(0, 0.14, u), ger: -0.1 * Math.sin(u * 90) * (1 - u / 0.2), okVar: false }; // bırakış: kiriş titrer, el geriye savrulur
+    if (u < 0.5) return { el: 1.4 * (1 - yumusakGec(0.2, 0.5, u)), ger: 0, okVar: u > 0.32 };                              // yeni ok kirişe gelir
+    const c = yumusakGec(0.5, 1, u); return { el: c, ger: c, okVar: true };                                                // çekiş
+  }
+  if (rec > 0.7) return { el: 1.3, ger: 0, okVar: false };
+  if (rec > 0.05) return { el: 0.3, ger: 0.3, okVar: true };
+  return { el: 1, ger: 1, okVar: w > 0.5 };
+}
 function okcuUygula(rig, d, o, rec, simdi) {
   rig.okcuCizdi = true;
   const sd = rig.silahDunya, w = Math.max(0, Math.min(1, d.nisan));
   const aci = sd.dinlen + (sd.nisan - sd.dinlen) * w, yan = (sd.yan || 0) * (1 - w), egim = (sd.egim || 0) * w * Math.tanh(3 * Math.sin((d.aci || 0) + 0.5)); // yatma yönü bakışa göre: yayın kavisi hep kameraya görünsün
   if (w < 0.02) { silahDunyaYonu(rig, aci, yan, egim); okcuKiris(rig, 0, 0, false); return; }
-  // Döngü: el (elin kirişten geriye payı, 0..1), ger (kirişin gerginliği), okVar
-  let el = 1, ger = 1, okVar = w > 0.5;
-  const T = Math.max(260, Math.min(560, (d.atisAra || 560) * 0.92)), t = d.tepT0 ? simdi - d.tepT0 : Infinity;
-  if (o.kimlik !== "bake" && t < T) {
-    const u = t / T;
-    if (u < 0.2) { el = 1 + 0.4 * yumusakGec(0, 0.14, u); ger = -0.1 * Math.sin(u * 90) * (1 - u / 0.2); okVar = false; } // bırakış: kiriş titrer, el geriye savrulur
-    else if (u < 0.5) { el = 1.4 * (1 - yumusakGec(0.2, 0.5, u)); ger = 0; okVar = u > 0.32; }   // yeni ok kirişe gelir
-    else { el = ger = yumusakGec(0.5, 1, u); okVar = true; }                                     // çekiş
-  } else if (rec > 0.7) { el = 1.3; ger = 0; okVar = false; }
-  else if (rec > 0.05) { el = ger = 0.3; okVar = true; }
+  const { el, ger, okVar } = germeDongu(d, o, rec, simdi, w);
   // Gövde yana döner (yay omzu önde), baş hedefe bakmayı sürdürür
   rig.govde.quaternion.premultiply(_okQ.setFromAxisAngle(_sdDik, -OKC.don * w));
   if (rig.bas) rig.bas.quaternion.premultiply(_okQ.setFromAxisAngle(_sdDik, OKC.don * w));
@@ -2145,6 +2154,110 @@ function okcuUygula(rig, d, o, rec, simdi) {
   _okH.set(0, (k ? k.y : 11.8) + el * OKC.ger * w, 0).applyMatrix4(rig.silahGrup.matrixWorld);
   kolCoz(rig.omuzSol, rig.kolSol, rig.dirsekSol, rig.elSol, _okH, _okKut.set(-1, -0.1, -0.25).applyQuaternion(_okQ0(rig)), w);
   rig.pozKirli = true; // sonraki duruş sıfırdan kurulsun
+}
+// ===== ATS1 (29 Aralık 2026, Mahmut: "bütün avcıların oyun içindeki atış, kendi silahıyla atış pozisyonlarını, atış hareketlerini bir
+// bak, tutarsızlıklar var, onları düzelt") ===== Her avcı kendi silahını türüne göre kullanır (mağaza silahlarında tutuş değişmez):
+//   cift   iki elle tutulan uzun silah: arka el kabzada, ön el gövdenin altında; tepmede silah geri gelir ve kalkar
+//   sapan  çatal dik, öteki el lastiği çeker, bırakır
+//   savur  asa, çekiç, nunchaku, hançer: kur (a = kurulu) → atışta öne savrulur (b) → geri kurulur
+//   tek    tabanca: silah kolu olduğu gibi, gövde yan, boş el belde
+// a, b: [omuz x, dirsek x, bilek x] radyan; yan: gövdenin kurulu / savrulmuş dönüşü. Atış anında (b) namlu öndedir: mermi uçtan çıkar.
+const ATS = {
+  kinkin: { tur: "cift", on: 14, alt: -2, uz: 15, ini: 7 },
+  mark: { tur: "cift", on: 19, alt: 0, uz: 13, ini: 5 },
+  rani: { tur: "sapan" },
+  ponko: { tur: "tek", yan: -0.35 },
+  veryi: { tur: "savur", a: [-2.5, -0.9, 0], b: [-1.2, -0.1, 0], yan: [0.45, -0.35] },
+  kent: { tur: "savur", a: [0.35, -1.8, 0], b: [-1.5, -0.05, 0], yan: [0.5, -0.5] },
+  fanatik: { tur: "savur", a: [-2.3, -1.1, 0], b: [-1.45, -0.05, 0], yan: [0.4, -0.4] },
+  kornet: { tur: "savur", a: [-1.5, -1.1, 0], b: [-1.45, -0.05, 0], yan: [0.3, -0.25] },
+  beti: { tur: "savur", a: [-1.5, -1.1, 0], b: [-1.45, -0.05, 0], yan: [0.35, -0.35] },
+  silsen: { tur: "savur", a: [-1.4, -1.2, 0], b: [-1.45, -0.05, 0], yan: [0.35, -0.35] },
+  sercin: { tur: "savur", a: [-1.7, -1.0, 0], b: [-1.45, -0.05, 0], yan: [0.4, -0.4] },
+};
+const _atE = new THREE.Euler(), _atQ = new THREE.Quaternion();
+function eklemKar(j, x, y, z, w) { if (j) j.quaternion.slerp(_atQ.setFromEuler(_atE.set(x, y, z, "XYZ")), w); }
+function govdeYan(rig, aci) { // gövde döner, baş hedefe bakmayı sürdürür
+  rig.govde.quaternion.premultiply(_okQ.setFromAxisAngle(_sdDik, aci));
+  if (rig.bas) rig.bas.quaternion.premultiply(_okQ.setFromAxisAngle(_sdDik, -aci));
+}
+function kolDuzelt(rig, aci) { rig.omuzSag.quaternion.premultiply(_okQ.setFromAxisAngle(_sdDik, -aci)); } // gövde dönüşü silahlı kolu hedeften kaydırmasın
+function atisDurusu(rig, d, o, rec, simdi) {
+  const A = Object.prototype.hasOwnProperty.call(ATS, o.charKey) ? ATS[o.charKey] : null;
+  const w = Math.max(0, Math.min(1, d.nisan));
+  if (A && A.tur === "sapan" && w < 0.02) sapanLastik(rig, null, true);
+  if (!A || w < 0.02) return;
+  rig.pozKirli = true; // sonraki duruş sıfırdan kurulsun
+  if (A.tur === "tek") {
+    govdeYan(rig, A.yan * w); kolDuzelt(rig, A.yan * w);
+    eklemKar(rig.omuzSol, 0.55, 0, -0.55, w); eklemKar(rig.dirsekSol, -1.5, 0, 0.5, w);
+    return;
+  }
+  if (A.tur === "savur") {
+    const u = atisFazi(d, o, simdi);
+    const v = u >= 0 ? (u < 0.25 ? yumusakGec(-0.05, 0.05, u) : 1 - yumusakGec(0.3, 0.95, u)) : rec > 0.7 ? 1 : rec > 0.05 ? 0.55 : 0;
+    const K = (i) => A.a[i] + (A.b[i] - A.a[i]) * v;
+    const y = (A.yan[0] + (A.yan[1] - A.yan[0]) * v) * w;
+    govdeYan(rig, y);
+    if (rig.kolSag) rig.kolSag.quaternion.slerp(_okBir, w);
+    eklemKar(rig.omuzSag, K(0), 0, 0, w); eklemKar(rig.dirsekSag, K(1), 0, 0, w); eklemKar(rig.elSag, K(2), 0, 0, w);
+    kolDuzelt(rig, y * v); // savrulan silah tam hedefi gösterir
+    eklemKar(rig.omuzSol, -0.75 + 1.25 * v, 0, -0.35, w); eklemKar(rig.dirsekSol, -1.1, 0, 0, w); // boş kol önde denge tutar, savururken geri gider
+    return;
+  }
+  const kq = () => rig.kok.getWorldQuaternion(_okKokQ);
+  if (A.tur === "cift") {
+    govdeYan(rig, 0.55 * w);
+    rig.kok.updateMatrixWorld(true);
+    const tep = rig.tepYakin ? 0 : rec, aci = 0.25 + 0.2 * tep;
+    rig.omuzSag.getWorldPosition(_okH).add(_yonV.set(-4, -A.ini, A.uz - 4 * tep).applyQuaternion(kq()));
+    kolCoz(rig.omuzSag, rig.kolSag, rig.dirsekSag, rig.elSag, _okH, _okKut.set(0.7, -0.7, -0.4).applyQuaternion(kq()), w);
+    silahYonKar(rig, aci, 0, w);
+    rig.silahGrup.updateWorldMatrix(true, true);
+    _okH.set(0, -A.on, A.alt).applyMatrix4(rig.silahGrup.matrixWorld);
+    kolCoz(rig.omuzSol, rig.kolSol, rig.dirsekSol, rig.elSol, _okH, _okKut.set(-0.7, -0.8, 0).applyQuaternion(kq()), w);
+    return;
+  }
+  // sapan
+  const g = germeDongu(d, o, rec, simdi, w);
+  govdeYan(rig, -0.8 * w);
+  rig.kok.updateMatrixWorld(true);
+  rig.omuzSag.getWorldPosition(_okH).add(_yonV.set(-1, -12, 19).applyQuaternion(kq()));
+  kolCoz(rig.omuzSag, rig.kolSag, rig.dirsekSag, rig.elSag, _okH, _okKut.set(0.7, -0.7, 0).applyQuaternion(kq()), w);
+  silahYonKar(rig, 1.35, Math.PI / 2, w); // çatal dik, kolları yanlara açık
+  rig.silahGrup.updateWorldMatrix(true, true);
+  const cek = (pay) => _okH.set(0, -21, 0).applyMatrix4(rig.silahGrup.matrixWorld).add(_yonV.set(-0.15, -0.12, -1).multiplyScalar(4 + 13 * pay).applyQuaternion(kq()));
+  cek(g.ger * w); sapanLastik(rig, rig.silahGrup.worldToLocal(_okH), g.okVar);
+  cek(g.el * w);
+  kolCoz(rig.omuzSol, rig.kolSol, rig.dirsekSol, rig.elSol, _okH, _okKut.set(-1, -0.1, -0.25).applyQuaternion(kq()), w);
+}
+// Silahın elde kalan açısından dünyaya göre istenen açıya yumuşak geçiş
+function silahYonKar(rig, aci, egim, w) {
+  silahDunyaYonu(rig, aci, 0, egim);
+  if (w < 1) { _atQ.copy(rig.silahGrup.quaternion); rig.silahGrup.quaternion.identity().slerp(_atQ, w); }
+}
+// Rani'nin lastiği: çatal uçlarından keseye iki ip; kese ve taş çekilen noktaya gider. n: silah yereli, null = dinlenme
+const _snN = new THREE.Vector3(), _snY = new THREE.Vector3();
+function sapanLastik(rig, n, tasVar) {
+  const g = rig.silahGrup;
+  let k = g.userData.sapan;
+  if (!k) {
+    const L = g.getObjectByName("lastik");
+    if (!L || !L.isMesh) return; // kod yedeği: ip yok
+    k = g.userData.sapan = { ip: [], deri: g.getObjectByName("deri"), tas: g.getObjectByName("tas") };
+    for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(_kirisGeo, L.material); m.name = "sapanIp"; g.add(m); k.ip.push(m); }
+    L.visible = false;
+  }
+  if (n) _snN.copy(n); else _snN.set(0, -6, 0);
+  for (let i = 0; i < 2; i++) {
+    const m = k.ip[i];
+    m.position.set(0, -21, i ? -10 : 10);
+    _snY.copy(_snN).sub(m.position); const boy = Math.max(0.01, _snY.length());
+    m.position.addScaledVector(_snY, 0.5);
+    m.quaternion.setFromUnitVectors(_sdDik, _snY.divideScalar(boy)); m.scale.set(0.6, boy, 0.6);
+  }
+  const yer = (o3, x) => { if (o3) o3.position.set(-_snN.y - x, _snN.z, -_snN.x); }; // silah yereli → gltf ekseni
+  yer(k.deri, 6); yer(k.tas, 7.4); if (k.tas) k.tas.visible = tasVar;
 }
 const _yonV = new THREE.Vector3(), _okH = new THREE.Vector3(), _okKut = new THREE.Vector3(), _okKokQ = new THREE.Quaternion();
 const _okQ0 = (rig) => rig.kok.getWorldQuaternion(_okKokQ);
@@ -3160,9 +3273,9 @@ function ciz(ctx, o) {
     d.tepRec = rg;
     const tt = d.tepT0 ? simdi - d.tepT0 : Infinity;
     const ts = tepmeSureleri(zirhAyir(secenek.gunKey).gun); // AZR2
-    if (charKey === "gul" && !zirhAyir(secenek.gunKey).gun) { // OKC1: yayda bırakış ve ok yerleştirme gözle seçilecek kadar sürer
+    if (charKey !== "bot" && !zirhAyir(secenek.gunKey).gun) { // OKC1, ATS1: kendi silahında bırakış / savurma ve toparlanma gözle seçilecek kadar sürer
       const ara = Math.max(260, Math.min(560, d.atisAra || 560));
-      ts.ani = Math.round(ara * 0.2); ts.toplan = Math.round(ara * 0.6);
+      ts.ani = Math.round(ara * 0.15); ts.toplan = Math.round(ara * 0.6);
     }
     if (tt < ts.ani) secenek.shootRecoil = 1;
     else if (tt < ts.toplan && rg <= 0.8) secenek.shootRecoil = Math.max(rg, 0.45); // yalnız uzatır: gerçek tepme hiç kısalmaz

@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+## 29 Aralık 2026 (yerel, MARFEN): ATS1 + OKC1 atış duruşları, BRL3 birlik 10 kademe (YAYINLANMADI, yayın onayı yok)
+
+- ATS1 `www/uc-avci.js` `ATS` tablosu: her avcı kendi silahını türüne göre kullanır (cift: Kinkin, Marli; sapan: Rani; savur: Veryi, Kenit, Fanatik, Kornet, Beri, Silsen, Serçin; tek: Ponko). Mağaza silahlarında tutuş değişmedi. Sınama `test/ats1`.
+- OKC1: Güllu yayı bir eliyle uzatır, öteki eliyle kirişi çeker; kiriş iki parça ip, `kolCoz` iki kemikli kol çözümü. Sınama `test/gul2`.
+- BRL3 `www/birlik.js`: 10 kademe; ADET 3..7, GUC 1..3,5, SURE 18..40 sn, 6-10. kademe 220/290/370/460/560 elmas (ÖNERİ, sahip onaylamadı).
+- `slh4` (b) ve (m) canlı sürümde de düşüyor; `nml1` "gerçek döngü" yoğun bilgisayarda canlı sürümde de düşüyor.
+
 ## 29 Aralık 2026 (yerel, MARFEN): BAL6 balon yalnız düğmeyle kalkar (YAYINLANMADI, yayın onayı yok; kullanıcı: "Bombardıman balonu kendi kendine atılmasın, ben basınca atılsın.")
 
 - `www/balon.js`: BAL3'ün otomatik kalkışı (menzilde 3 hayalet ya da boss) kaldırıldı. Şarj dolunca "Balon hazır!" der ve bekler; kalktıktan sonra hedefi kendisi bulur (BAL5 aynen).

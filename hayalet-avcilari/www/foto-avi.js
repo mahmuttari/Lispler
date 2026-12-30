@@ -87,16 +87,16 @@ function ftaBolumBasi() {
   fta.an = ftaRastgele(FTA.AN);
 }
 
-// Henüz çekilmemiş hayaletler üç kat daha sık çıkar; altın hayalet en nadiri
+// Albüm dolana kadar yalnız çekilmemiş hayaletler çıkar (kullanıcı onayı, 30 Aralık 2026), dolunca hepsi; altın hayalet en nadiri
 function ftaSec() {
-  const f = ftaKayit().f, agirlik = [];
+  const f = ftaKayit().f, agirlik = [], dolu = ftaSayi() === FTA.SAYI;
   let top = 0;
   for (let i = 1; i <= FTA.SAYI; i++) {
-    const w = (i === FTA.ALTIN ? 0.6 : 2) * (f[i] > 0 ? 1 : 3);
+    const w = !dolu && f[i] > 0 ? 0 : i === FTA.ALTIN ? 0.6 : 2;
     agirlik.push(w); top += w;
   }
   let r = Math.random() * top;
-  for (let i = 0; i < agirlik.length; i++) { r -= agirlik[i]; if (r <= 0) return i + 1; }
+  for (let i = 0; i < agirlik.length; i++) { r -= agirlik[i]; if (agirlik[i] && r <= 0) return i + 1; }
   return 1;
 }
 

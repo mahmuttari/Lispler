@@ -42,6 +42,15 @@ sina('ilk 15 saniyede çıkıp yeniden başlamak saydırmaz', () => { const c = 
 sina('çıkış anından önce biten kısa bölümler de sayılır; uzun bölüm gelince çıkar', () => { const c = ac(); c.save.fotoAvi = { f: {}, n: 3 }; for (let i = 1; i <= 5; i++) assert.equal(c.oyna(i, 10), 0); assert.equal(c.save.fotoAvi.n, 1); assert.equal(c.oyna(6, 60), 1); });
 sina('ülke bölümlerinde (sıra rastgele) aynı kural', () => { const c = ac(), d = []; for (let i = 0; i < 300; i++) { d.push(c.oyna(1 + (i * 17) % 51, 60)); c.menu(); } denetle(d, 90); });
 sina('eski ve bozuk kayıt: fotoğraflar kalır, sayaç kurulur', () => { for (const n of [undefined, 0, 99, 'x', null, 1.5]) { const c = ac(JSON.stringify({ fotoAvi: { f: { 3: 2 }, t: 1, n } })); c.oyna(1, 60); assert.ok([1, 2, 3].includes(c.save.fotoAvi.n)); assert.equal(c.save.fotoAvi.f[3], 2); assert.equal(c.save.fotoAvi.t, 1); } });
+sina('albüm dolana kadar yalnız çekilmemiş hayalet çıkar, 24 çıkışta dolar (100 albüm)', () => {
+  for (let a = 0; a < 100; a++) { const c = ac(), g = []; for (let i = 0; i < 24; i++) { const no = c.ftaSec(); g.push(no); c.ftaKayit().f[no] = 1; } assert.equal(new Set(g).size, 24, JSON.stringify(g)); }
+});
+sina('albüm dolunca 24 hayaletin hepsi yine çıkar, altın en seyrek', () => {
+  const c = ac(), n = Array(25).fill(0); for (let i = 1; i <= 24; i++) c.ftaKayit().f[i] = 1;
+  for (let i = 0; i < 20000; i++) n[c.ftaSec()]++;
+  assert.ok(n.slice(1).every((x) => x > 0)); assert.equal(Math.min(...n.slice(1)), n[24]);
+});
+sina('kaçan hayalet albümden düşmez, yeniden çıkabilir', () => { const c = ac(); for (let i = 1; i <= 24; i++) if (i !== 7) c.ftaKayit().f[i] = 3; for (let i = 0; i < 50; i++) assert.equal(c.ftaSec(), 7); });
 sina('ödül değerleri değişmedi', () => { const F = ac().FTA; assert.deepEqual([F.ODUL, F.ALTIN_ODUL, F.YILDIZ_ODUL, F.TEKRAR_ODUL, F.TAMAM_PARA, F.TAMAM_ELMAS, F.USTA_ELMAS], [30, 100, 10, 5, 25000, 300, 200]); });
 console.log(kalan ? `${kalan} başarısız` : 'hepsi geçti');
 process.exit(kalan ? 1 : 0);

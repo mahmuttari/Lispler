@@ -69,4 +69,15 @@ await sina('ev ana yolun üstüne ve kıyısına konmaz, yanına konur', () => {
   assert.equal(c.yolculukEvYolda(F(200, -30), yol), true); assert.equal(c.yolculukEvYolda(F(200, 30), yol), true); assert.equal(c.yolculukEvYolda(F(200, 60), yol), false); assert.equal(c.yolculukEvYolda(F(440, 300), yol), true);
   c.window.UlkeHarita = { acik: true, tamYol: (i) => (i === 3 ? yol : []) }; assert.equal(c.yolculukAnaYol({ i: 4, x0: 0, gate: { x0: 9, cy: 9 } }, 5), yol);
 });
+await sina('boss yenildikten sonra avcı hasar almaz; öncesinde ve yeni bölümde alır; oda sunucusuna da hasarsız bildirilir', () => {
+  const c = { game: { player: { hp: 1, invuln: 0 }, bossDefeated: true }, online: { mode: null }, SBT: { dokunulmazSn: 1 }, audio: { damage() {} }, navigator: {}, bitti: 0, turDevamTeklifi: () => false, performance: { now: () => 1000 }, window: {} };
+  c.endGame = () => { c.bitti++; }; c.becomeSpectator = () => { c.game.player.dead = true; };
+  vm.createContext(c); vm.runInContext(kes(oku('game.js'), 'function bossSonrasiGuvende(', 'function becomeSpectator('), c);
+  c.damagePlayer('mermi'); c.damagePlayer(); assert.deepEqual([c.game.player.hp, c.bitti], [1, 0]);
+  c.online.mode = 'client'; c.damagePlayer(); assert.equal(c.game.player.dead, undefined);
+  c.AG = {}; vm.runInContext(kes(oku('ag-sunucu.js'), 'AG.ekBayrak = function () {', 'AG.vurus = '), c);
+  assert.equal(c.AG.ekBayrak() & 8, 8); c.game.bossDefeated = false; assert.equal(c.AG.ekBayrak() & 8, 0);
+  c.damagePlayer(); assert.equal(c.game.player.dead, true);
+  c.online.mode = null; c.game.player = { hp: 1, invuln: 0 }; c.damagePlayer(); assert.equal(c.bitti, 1);
+});
 console.log(sonuc.join('\n')); if (sonuc.some((s) => s[0] === '✗')) process.exit(1);

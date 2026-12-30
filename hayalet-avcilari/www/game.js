@@ -9756,7 +9756,7 @@ function update(dt, now) {
   } else {
     game.player.spikeContact = false;
   }
-  if (!isSpectator && game.player.invuln <= 0 && !(typeof aracTehlikeBagisik === "function" && aracTehlikeBagisik("lav")) && collidesLavas(game.player.x, game.player.y, game.player.r)) { // ARC6: hoverkraft ve uçanlar lavdan etkilenmez
+  if (!isSpectator && game.player.invuln <= 0 && !bossSonrasiGuvende() && !(typeof aracTehlikeBagisik === "function" && aracTehlikeBagisik("lav")) && collidesLavas(game.player.x, game.player.y, game.player.r)) { // ARC6: hoverkraft ve uçanlar lavdan etkilenmez
     damagePlayer();
     showFloat(t("🔥 Lav!"), game.player.x, game.player.y - 30);
   }
@@ -12271,12 +12271,15 @@ function drawBot(ctx, b) {
   botEtiketi(ctx, b);
 }
 
+// TTR1: boss öldükten sonra bölüm bitene dek avcı hasar almaz. Kalan minyonun ya da havadaki merminin vuruşu kazanılmış bölümü
+// "Yakalandın!" ile bitiriyordu. Bayrak yeni bölüm kurulurken iner; konukta kurucunun durumundan gelir (st.bd).
+function bossSonrasiGuvende() { return !!game.bossDefeated; }
 function damagePlayer(kaynak) { // AZR1: kaynak "mermi" = atış hasarı (giyili avcı zırhı yutar); verilmezse temas
   if (game.player.dead || game.devamBekliyor) return;
   if (online.mode && typeof ilkGoruntuBekliyor === "function" && ilkGoruntuBekliyor()) return; // ILK1: ekranı açılmamış oyuncu hasar almaz
   if (game.evPerde) return; // EV: perdedeki oyuncu lav/timsah gibi temaslardan da hasar almaz (hayalet ve mermi invisibleUntil ile atlanır)
   if (typeof kuleBinik === "function" && kuleBinik()) return; // KUL2: mitralyözdeyken vurulamaz (enerjisi bitene kadar)
-  if (game._turGeciste) return; // ülkeden ülkeye uçak geçişinde oyuncu güvende
+  if (game._turGeciste || bossSonrasiGuvende()) return; // ülkeden ülkeye uçak geçişinde ve boss yenildikten sonra oyuncu güvende
   if (typeof aracHasarYut === "function" && aracHasarYut()) return; // ARC1: tankın içindeyken vuruşu tank yer
   if (typeof totemHasarSoger === "function" && totemHasarSoger()) return; // TOT1: kalkan totemi aurasında her ikinci vuruş emilir
   if (typeof avciZirhHasarYut === "function" && avciZirhHasarYut(kaynak)) return; // AZR1: avcı zırhı atış hasarını yutar (avci-zirh.js)

@@ -53,7 +53,7 @@ await sina('kurucu gerçekten susunca rol konuğa geçer, maç yinelenmez', asyn
   const kim = await Promise.race([K, L].map((s) => bekle(s, () => online.mode === 'host', null, 45000).then(() => s))); const sn = (Date.now() - t) / 1000;
   assert.ok(sn > 7, 'erken devir ' + sn); await kim.p.waitForTimeout(4000); assert.equal(await kim.p.evaluate(() => !!htp.m), false, 'maç yeniden açıldı');
   const O = await Promise.all([K, L].map((s) => s.p.evaluate(() => online.mode))); assert.equal(O.filter((m) => m === 'host').length, 1, O.join()); return sn.toFixed(1) + ' sn'; });
-await sina('kurucu odadan çıkınca rol hemen geçer', async () => { const kim = (await K.p.evaluate(() => online.mode)) === 'host' ? K : L, o = kim === K ? L : K; await H.ctx.close(); await bekle(o, () => Object.keys(online.cachedRoom.players).length === 2, null, 15000); await kim.p.evaluate(() => leaveRoom()); await bekle(o, () => online.mode === 'host', null, 15000); });
+await sina('kurucunun sekmesi kapanınca rol kalan oyuncuya geçer', async () => { const kim = (await K.p.evaluate(() => online.mode)) === 'host' ? K : L, o = kim === K ? L : K; await H.ctx.close(); await kim.ctx.close(); await bekle(o, () => online.mode === 'host', null, 30000); }); // kurucu kendisi "Odadan Ayrıl"a basarsa oda bilerek kapanır (KPN1)
 await kapat(S); await b.close();
 await sina('sayfa hatası ve dış istek yok', () => { assert.deepEqual(sayfaHatasi, []); });
 console.log(hata ? hata + ' DÜŞTÜ' : 'hepsi geçti'); process.exit(hata ? 1 : 0);

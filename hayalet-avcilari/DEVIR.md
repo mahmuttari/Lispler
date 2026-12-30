@@ -2657,3 +2657,8 @@ Kullanıcı isteği: "Canavarı tamamen 3b hale getir yemesi sevinmesi sevimli h
 - Modeller `www/model/cnv-<kod>.glb` (Y, Ga, Gr, Gk, Ta, Tr, Tk, yumurta, yem) ChatGPT tasarımlarından kodla modellendi; yalnız gerekince iner.
 - CNV3B-2 (29 Aralık): oyuncunun canavarı oyunda canlı çizilir (`canliPet`): yönü ve adımı kendi yer değiştirmesinden çıkar; süre ölçülür, ağırsa 8 yönlü hazır kareye düşer. Öbür oyuncuların canavarı hep hazır kare.
 - Sınama `test/cnv3b.test.mjs`.
+
+## 30 Aralık 2026 (yerel, MARFEN): DNZ3 her deniz canlısına kendi köpüğü (yayın onayı bekliyor; Play yok)
+- İki yandaki ortak V köpüğü kalktı. Her türün resmi `gorsel/dc-kopuk-<tür>.webp` (ChatGPT), hareketi `deniz-canlilari.js` içindeki WebGL şeridi (`kopukYolu`, `kopukSerit`): önde gövdenin doğrusu, arkada geçilen yol; dalınca söner.
+- Ayar `TUR.<tür>.kopuk`: `en` genişlik, `akis` geriye akış, `dalga` kuyruk dalgası, `sol` sönme hızı. Resim inmezse eski köpük çizilir. Gemi dalgası (`gemiIzi`) değişmedi.
+- Sınama `test/dnz1.test.mjs`.

@@ -853,6 +853,43 @@ function magaraDevirDenetle(simdi) {
   _magDevirZamani = simdi + (yeni ? 1500 : 300);
   if (yeni) hostuVer(yeni);
 }
+// ---- MGR9: aynı mağaradaki arkadaşlar ----
+// Kullanıcı (30 Ara 2026): "Online oyunda mağarada millet birbirini görmüyor." Mağara bölüm ve ülkeden kurulur: odaları ve duvarları herkeste
+// aynıdır; hayaletler, sandıklar ve böcekler kişiye özel kalır. Bu yüzden arkadaş yalnız kendi yerinde çizilir (hedef olmaz, atışı görünmez).
+// rp._mag: arkadaşın mağaradaki görüntüsü, haritadaki kaydından (rp.x/y = ağız) ayrı ara değerlenir. ag: konumun gönderim anı (0: konum değişmedi)
+function magaraArkadasGeldi(uid, rp, np, ag) {
+  if (!rp.magarada || !(np.px > 0 && np.py > 0)) { rp._mag = null; return; } // eski sürüm mağaradaki yerini göndermez (px 0)
+  const M = rp._mag || (rp._mag = { _kimlik: uid, _yon: [], aimRaise: 0, recoil: 0, duruyordu: true });
+  for (const k of ["name", "charKey", "costumeIdx", "gun", "hp", "maxHp", "dead"]) M[k] = rp[k];
+  const z = ag || (agSaati() - (rp.akis ? rp.akis.gec : 0));
+  if (np.px !== M.sx || np.py !== M.sy || np.walk !== M.sw) {
+    const durdu = !(np.walk > 0) ? 0 : undefined, once = !M.sw;
+    M.sx = np.px; M.sy = np.py; M.sw = np.walk;
+    goruntuEkle(M, np.px, np.py, z, rp.akis && rp.akis.sik, durdu, durdu, once);
+  }
+  if (Number.isFinite(np.facing) && np.facing !== M.sf) { M.sf = np.facing; M._yon.push({ t: z, a: np.facing }); if (M._yon.length > 12) M._yon.shift(); }
+}
+// Kare başına bir kez, gerçek oda durumuyla (magaraKare)
+function magaraArkadasGuncelle(dt, simdi) {
+  for (const rp of Object.values(online.remotePlayers || {})) {
+    const M = rp && rp._mag;
+    if (!M) continue;
+    const ox = M.x, oy = M.y;
+    aradegerle(M, simdi, rp.akis ? akisGecikme(rp.akis, simdi) : 0);
+    uzakDurus(M, ox, oy, dt);
+    if (Math.abs(Math.cos(M.facing || 0)) > 0.2) M.bakisSol = Math.cos(M.facing || 0) < 0;
+    if (M.yurume > 0 && Number.isFinite(M.facing)) M.aci3d = Math.atan2(Math.cos(M.facing), Math.sin(M.facing));
+    else if (!Number.isFinite(M.aci3d)) M.aci3d = 0;
+  }
+}
+// Çizilecek arkadaşlar: { uid: görüntü }. Tek kişilikte ve yanımda kimse yokken null
+function magaraArkadaslar() {
+  if (!_mag || !_mag.ic || !_mag.ic.bireysel || !online.remotePlayers) return null;
+  let L = null;
+  for (const [uid, rp] of Object.entries(online.remotePlayers)) if (rp && rp._mag && Number.isFinite(rp._mag.x)) (L || (L = {}))[uid] = rp._mag;
+  return L;
+}
+
 // Oda sunucusu: ben ağızda duruyorum, görünmez ve hasarsız (AG.ekBayrak)
 function magaraSunucuKare(simdi) {
   if (window.AgSunucu && AgSunucu.yuru) AgSunucu.yuru(_mag.ic.disNokta, 0, 0, -1, 0, simdi);
@@ -865,7 +902,7 @@ function magaraKare(dt, simdi) {
   if (!magaraBireyselIc()) return false;
   magaraYerel(() => update(dt, simdi));
   if (_mag && _mag.degis) magaraDegisUygula();
-  if (magaraBireyselIc()) magaraSunucuKare(simdi);
+  if (magaraBireyselIc()) { magaraSunucuKare(simdi); magaraArkadasGuncelle(dt, simdi); }
   hostBeklemeGostergesi(simdi);
   takimCiz(simdi);
   return true;
@@ -1048,10 +1085,13 @@ function magaraSisCiz(ctx, ic) {
     ic.sis = { t, c, v: c.createImageData(Y.nx, Y.ny) };
   }
   const { t, c, v } = ic.sis, d = v.data, px = P.x / C, py = P.y / C, A = MAGARA.ISIK_HUCRE * (ic.isik || 1), B = MAGARA.ISIK_SON * (ic.isik || 1), G = ic.isik ? 0.45 : MAGARA.GORULMUS; // SRN1: kandilli yapılar daha aydınlık
+  const ark = Object.values(magaraArkadaslar() || {}); // MGR9: arkadaşın feneri de çevresini aydınlatır (karanlıkta da görünür; keşfedilmiş sayılmaz)
   for (let y = 0; y < Y.ny; y++) for (let x = 0; x < Y.nx; x++) {
     const i = y * Y.nx + x, u = Math.hypot(x + 0.5 - px, y + 0.5 - py);
     const fener = u <= A ? 0 : u >= B ? 1 : (u - A) / (B - A);
-    d[i * 4 + 3] = ic.kesif[i] ? Math.round(fener * G * 255) : 255; // görülmemiş: kapkara (fener yarıçapı KESIF'ten küçük, hep görülmüş)
+    let s = ic.kesif[i] ? fener * G : 1;
+    for (const o of ark) { const v = Math.hypot(x + 0.5 - o.x / C, y + 0.5 - o.y / C); if (v < B) s = Math.min(s, v <= A ? 0 : (v - A) / (B - A)); }
+    d[i * 4 + 3] = Math.round(s * 255); // görülmemiş: kapkara (fener yarıçapı KESIF'ten küçük, hep görülmüş)
   }
   c.putImageData(v, 0, 0);
   ctx.save();

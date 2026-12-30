@@ -41,6 +41,7 @@ try {
       startGame({ tur: true, ulke });
       const E = game.ev, kod = turUlkesi().kod, kes = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
       const r = { kod, ev: !!E, bin: [] };
+      if (E) { const Z = game._yolculukDuzen.zones, F = { x: E.x + E.duvar.bicim[0].x, y: E.y + E.duvar.bicim[0].y, w: E.duvar.bicim[0].w, h: E.duvar.bicim[0].h }; r.yolda = yolculukEvYolda(F, yolculukAnaYol(Z[E.bolge - 1], E.bolge > 1 ? Z[E.bolge - 2].gate.cy : game.worldH / 2)); r.yer = [Math.round(E.x), Math.round(E.y), E.bolge, E.kademe, E.k]; }
       if (E) for (const w of game.walls) if (w.anahtar && w !== E.duvar) { const k = yolculukCizilenKutu(w, w.tur, kod); if (kes(E, k)) r.bin.push([w.anahtar, Math.round(k.x), Math.round(k.y)]); }
       if (game.hatira) { // hatıraya 40 px'ten yakın, başlangıçtan yürünen bir yer var mı
         const bas = yolculukBaslangic(), h = game.hatira, acik = game.kopruAcik; game.kopruAcik = acik.map(() => true);
@@ -50,6 +51,7 @@ try {
     }, ulke);
     if (o.ev) evli++;
     sina(`${ulke} ${o.kod}: hatıra var ve ulaşılıyor`, () => assert.equal(o.hatira, true));
+    sina(`${ulke} ${o.kod}: ev ana yolun üstünde değil`, () => assert.equal(o.yolda, false, JSON.stringify(o.yer)));
     sina(`${ulke} ${o.kod}: ev yapıya binmiyor`, () => assert.deepEqual(o.bin, []));
   }
   sina(`ev her ülkede kuruldu (${evli}/${sec.length})`, () => assert.equal(evli, sec.length));

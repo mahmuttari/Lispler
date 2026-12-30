@@ -54,7 +54,7 @@ try {
       const ev2 = game.ev, ikinci = ev2 && JSON.stringify([ev2.anahtar, ev2.bolge, ev2.x, ev2.y]);
       if (!ev2) return { ad, var: false, sorun };
       const u = typeof turUlkesi === 'function' ? turUlkesi() : null;
-      const beklenenAnahtar = u ? 'ev-' + u.aile : 'ev-tema' + ((game.level - 1) % 6 + 1);
+      const beklenenAnahtar = u ? 'ev-' + (u.aile === 'SV' ? 'SH' : u.aile) /* TTR1: savan evi Sahel eviyle */ : 'ev-tema' + ((game.level - 1) % 6 + 1);
       const evDuvar = game.walls.filter((o) => o.ev);
       // (3) çizilen kutular (UST1 kuralları; sınama ust1.test ile aynı daraltma)
       const temaK = u ? u.kod : ((game.level - 1) % 6 + 6) % 6;

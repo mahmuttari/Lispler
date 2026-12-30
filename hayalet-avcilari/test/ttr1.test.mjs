@@ -63,4 +63,10 @@ await sina('zemin parçaları kesirli kamerada boşluksuz ve bitişik', () => {
     assert.ok(Math.abs(k[0][1] - k[1][0]) < 1e-6 && k.flat().every((q) => Math.abs(q - Math.round(q)) < 1e-6), JSON.stringify([a, e, k]));
   }
 });
+await sina('ev ana yolun üstüne ve kıyısına konmaz, yanına konur', () => {
+  const c = { window: {} }; vm.createContext(c); vm.runInContext(kes(oku('yolculuk.js'), 'const EV_YOL_PAY', 'function yolculukEvKur('), c);
+  const yol = [{ x: 0, y: 0 }, { x: 500, y: 0 }, { x: 500, y: 500 }], F = (x, y) => ({ x, y, w: 120, h: 60 });
+  assert.equal(c.yolculukEvYolda(F(200, -30), yol), true); assert.equal(c.yolculukEvYolda(F(200, 30), yol), true); assert.equal(c.yolculukEvYolda(F(200, 60), yol), false); assert.equal(c.yolculukEvYolda(F(440, 300), yol), true);
+  c.window.UlkeHarita = { acik: true, tamYol: (i) => (i === 3 ? yol : []) }; assert.equal(c.yolculukAnaYol({ i: 4, x0: 0, gate: { x0: 9, cy: 9 } }, 5), yol);
+});
 console.log(sonuc.join('\n')); if (sonuc.some((s) => s[0] === '✗')) process.exit(1);

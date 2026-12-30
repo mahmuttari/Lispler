@@ -2063,6 +2063,8 @@ function canlandir(rig, d, o, dt, simdi) {
   else if (rig.silahGrup && rig.silahAci) {
     rig.silahGrup.rotation.x = rig.silahAci.dinlen + (rig.silahAci.nisan - rig.silahAci.dinlen) * d.nisan;
   }
+  if (rig.silahGrup && rig.omzP0) rig.silahGrup.position.copy(rig.omzP0); // OMZ1: omuz duruşu uygulanmayan karede silah eski yerinde
+  if (!poz && otur !== "oturAta" && !o.ozel && rig.silahGrup && rig.dirsekSag && rig.elSol && OMZ.silah[zirhAyir(o.gunKey).gun]) omuzDurusu(rig, d, rec, o.charKey); // OMZ1
   if (!poz && !otur && !o.ozel && !(rig.silahDunya && rig.silahOk) && rig.dirsekSag && rig.elSol && !zirhAyir(o.gunKey).gun) atisDurusu(rig, d, o, rec, simdi); // ATS1
   if (rig.firlat && rig.silahGrup) { // BMR1: fırlatılınca el boşalır (ağın kendisi gizlenir; katmanlı çizim grubun görünürlüğünü değiştirir)
     const bos = rec > 0.3;
@@ -2331,6 +2333,57 @@ function atisDurusu(rig, d, o, rec, simdi) {
   cek(g.ger * w); sapanLastik(rig, rig.silahGrup.worldToLocal(_okH), g.okVar);
   cek(g.el * w);
   kolCoz(rig.omuzSol, rig.kolSol, rig.dirsekSol, rig.elSol, _okH, _okKut.set(-1, -0.1, -0.25).applyQuaternion(kq()), w);
+}
+// ===== OMZ1 (30 Aralık 2026, Mahmut: "Şu roket tutuşunu, bazuka tutuşunu bir düzeltelim. Çok alakasız duruyor adamın elinde.") =====
+// Bazuka ve ondan türeyen silah her zaman omuzda taşınır: dayanak omuzun üstünde, arka el kabzada, ön el ön tutamakta. Dinlenirken namlu
+// biraz kalkık, nişanda yatay; tepmede boru omuzda geri kayar ve kalkar, iki el tutamaklarla gider.
+// Noktalar silah yerelinde (namlu -Y, yukarı +Z; silah_bazuka.py): dayanak, kabza, ön tutamak.
+const OMZ = { silah: { bazuka: 1, kuyruklu: 1 }, dayanak: [0, 8, -9.5], kabza: [0, -1.5, -12], on: [0, -14, -12], don: 0.5, donKar: { kent: 0.95 }, dinlen: 0.35, ust: 4, tep: 5, boru: 5.5, yanEnAz: 2, yanEnCok: 10, bas: 0.16 };
+const _omP = new THREE.Vector3(), _omG = new THREE.Vector3(), _omQ = new THREE.Quaternion(), _omM = new THREE.Matrix4();
+function omuzNokta(rig, n, cikti) { // silah yerelindeki nokta, dayanak omuzdayken dünyada nerede
+  const D = OMZ.dayanak;
+  return cikti.set(n[0] - D[0], n[1] - D[1], n[2] - D[2]).applyQuaternion(_omQ).add(_omP).applyMatrix4(rig.kok.matrixWorld);
+}
+// Boru başın içinden geçmesin: başın o yandaki genişliği (boru yüksekliğinde) kadar dışa kayar. İskelet başına bir kez ölçülür.
+function omuzYan(rig, sag, omuzX) {
+  if (rig.omzBas === undefined) {
+    let en = 0;
+    if (rig.bas) {
+      const ters = new THREE.Matrix4().copy(rig.bas.matrixWorld).invert(), m4 = new THREE.Matrix4(), v = new THREE.Vector3();
+      rig.bas.traverse((m) => {
+        const a = m.isMesh && m.geometry.attributes.position;
+        if (!a) return;
+        m4.multiplyMatrices(ters, m.matrixWorld);
+        for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m4); if (v.y > 3 && v.y < 17 && v.x * sag > en) en = v.x * sag; }
+      });
+    }
+    rig.omzBas = en;
+  }
+  return Math.max(OMZ.yanEnAz, Math.min(OMZ.yanEnCok, rig.omzBas + OMZ.boru - Math.abs(omuzX)));
+}
+function omuzDurusu(rig, d, rec, charKey) {
+  const w = Math.max(0, Math.min(1, d.nisan)), g = rig.silahGrup;
+  if (!rig.omzP0) rig.omzP0 = g.position.clone();
+  rig.pozKirli = true; // sonraki duruş sıfırdan kurulsun
+  rig.kok.updateMatrixWorld(true);
+  const sag = rig.kok.worldToLocal(rig.omuzSag.getWorldPosition(_omP)).x < 0 ? -1 : 1;
+  govdeYan(rig, sag * (OMZ.donKar[charKey] || OMZ.don)); // ön el omzu öne gelir (kısa kollu, geniş gövdeli avcı daha çok döner)
+  if (rig.bas) rig.bas.quaternion.premultiply(_okQ.setFromAxisAngle(_yonV.set(0, 0, 1), sag * OMZ.bas)); // baş borudan yana yatar
+  rig.kok.updateMatrixWorld(true);
+  rig.kok.worldToLocal(rig.omuzSag.getWorldPosition(_omP));
+  const aci = OMZ.dinlen * (1 - w) + 0.12 * rec, sn = Math.sin(aci), cs = Math.cos(aci);
+  _omP.x += sag * omuzYan(rig, sag, _omP.x); _omP.y += OMZ.ust; _omP.z -= OMZ.tep * rec;
+  _omQ.setFromRotationMatrix(_omM.makeBasis(_sdX, _sdY.set(0, -sn, -cs), _sdZ.set(0, cs, -sn))); // silahDunyaYonu ile aynı çerçeve
+  const kq = rig.kok.getWorldQuaternion(_okKokQ);
+  kolCoz(rig.omuzSag, rig.kolSag, rig.dirsekSag, rig.elSag, omuzNokta(rig, OMZ.kabza, _okH), _okKut.set(sag * 0.8, -0.8, -0.2).applyQuaternion(kq), 1);
+  silahDunyaYonu(rig, aci);
+  g.position.copy(g.parent.worldToLocal(omuzNokta(rig, [0, 0, 0], _omG)));
+  g.updateWorldMatrix(true, true);
+  // Kısa kollu avcı ya da adım salınımı: ön tutamağa yetişmeyen el, yetiştiği yere kadar borunun altında geri kayar (boşta kalmaz)
+  rig.omuzSol.getWorldPosition(_okA); rig.dirsekSol.getWorldPosition(_okB); _okP.set(0, OKC.elY, 0).applyMatrix4(rig.elSol.matrixWorld);
+  const boy = 0.995 * (_okA.distanceTo(_okB) + _okB.distanceTo(_okP));
+  for (const n = [...OMZ.on]; ; n[1] += 1) if (omuzNokta(rig, n, _okH).distanceTo(_okA) <= boy || n[1] >= -5) break;
+  kolCoz(rig.omuzSol, rig.kolSol, rig.dirsekSol, rig.elSol, _okH, _okKut.set(-sag * 0.6, -0.9, 0).applyQuaternion(kq), 1);
 }
 // Silahın elde kalan açısından dünyaya göre istenen açıya yumuşak geçiş
 function silahYonKar(rig, aci, egim, w) {

@@ -177,4 +177,8 @@
 # istek 2026-12-30: 3.34.0 (84) üretime yükle, %100 yayın (status completed), incelemeye gönder; 3.33.0 (83)'ün yerini alır (kullanıcının açık onayıyla: "Başla düzeltmesini ve hız ayarını oyundar.net'e yayınla, sonra yeni sürümü Google Play'e yayınla"); AAB: hayalet-android koşusu 52736246765 (commit fe7e77ff, versionCode 84, 264,6 MB); içerik: SIG2, HIZ1, TLF1; mağaza notu 7 dilde (magaza-not 3/3). Sınamalar: srv6, srv14b, kpr-srv, oda1, ayr1, cevrimici-akicilik 21, hiz1, sig1 241, dil. Mağaza görselleri değişmez
 # (yapıldı 2026-12-30, koşu 52739919576: AAB 84 (derleme 52736246765, commit fe7e77ff, 264,6 MB) yüklendi, üretim 3.33.0 (83) → 3.34.0 (84), %100, incelemeye gönderildi) yukle yayinla uygula
 # salt okuma: gönderim sonrası doğrulama
+# (yapıldı) durum
+# istek 2026-12-30: 3.35.0 (85) üretime yükle, %100 yayın (status completed), incelemeye gönder; 3.34.0 (84)'ün yerini alır (kullanıcının açık onayıyla: "22 düzeltmeyi ve harita düzeltmelerini, sınamaları bitince oyundar.net'e yayınla, sonra yeni sürümü Play'e yayınla"); AAB: hayalet-android koşusu 52764816475 (commit 7f2d93fa, versionCode 85, 264,6 MB); içerik: TTR1; mağaza notu 7 dilde (magaza-not 3/3). Sınamalar: srv6, srv14b, kpr-srv, oda1, ayr1, cevrimici-akicilik 21, hiz1, sig1 241, ttr1, ttr1-hikaye, ttr1-yer, dil. Mağaza görselleri değişmez
+# (yapıldı 2026-12-30, koşu 52775451913: AAB 85 (derleme 52764816475, commit 7f2d93fa, 264,6 MB) yüklendi, üretim 3.34.0 (84) → 3.35.0 (85), %100, incelemeye gönderildi) yukle yayinla uygula
+# salt okuma: gönderim sonrası doğrulama
 durum

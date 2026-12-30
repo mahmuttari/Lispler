@@ -5,6 +5,10 @@
 - `dugme-duzen.js`: Özel seçmeden doğrudan sürüklenir; birlik ve sohbet düğmeleri de taşınır; dikey (`dikey`) ve yatay (`konum`) ayrı kaydedilir, eski kayıtta `dikey` yoksa `konum` iki yönde de geçerli. ⏸ düğmesinin üstüne bırakılamaz. Hiç ayar yapmayanda yerleşim değişmez.
 - Düğmenin adı "🎮 Düğmelerin yeri" (Duraklat ve Ses ekranı, 6 dil). Silah yayı ana düğmeyle birlikte, üç totem tek öğe olarak taşınır.
 - Sürüklerken ayar paneli saydamlaşır. Sınama: `test/dug2.test.mjs` 60/60 (360×640, 412×780, 780×360, 915×412; gerçek dokunuşla sürükleme), dug1 68/68. Gerçek telefonda denenmedi.
+### PLAY85: 3.35.0 (85) Google Play üretimine GÖNDERİLDİ, incelemede (30 Ara 2026). Kullanıcı (12:48Z): "22 düzeltmeyi ve harita düzeltmelerini, sınamaları bitince oyundar.net'e yayınla, sonra yeni sürümü Play'e yayınla"
+- İçerik: 3.34.0 (84) + TTR1. 84'ün yerini alır. Kod commit'i 7f2d93fa, derleme 52764816475, gönderim 52775451913. Sıradaki versionCode ≥ 86.
+- Paket denendi: Android 14 öykünücü, 360×780, üç düğmeli gezinme; açılış, Dünya Turu, Türkiye bölümü, çökme yok. Öykünücüde ekran yan çevrilemedi: yatay hikâye düzeni yalnız ttr1-hikaye ile sınandı. Gerçek telefonda denenmedi.
+- Sınamalar: magaza-not, srv14b, kpr-srv, oda1, ayr1, hiz1, sig1 241, ttr1, ttr1-hikaye, ttr1-yer, dil geçti. cevrimici-akicilik (1 ms saat farkı) ve srv6 (7b, 8b) yük altında düştü, tek başına üçer kez temiz (21/21, 29/29). bay1 13/19: eskimiş maddeler.
 
 ### TTR1: baştan sona oynatma düzeltmeleri. oyundar.net yayını 30 Ara 2026. Kullanıcı (12:48Z): "22 düzeltmeyi ve harita düzeltmelerini, sınamaları bitince oyundar.net'e yayınla, sonra yeni sürümü Play'e yayınla" (Play ayrı işte)
 - Dört bilgisayarda otomatik oyuncuyla hızlı tur: düz seri 1–30 ve 51 ülke baştan sona bitti, sayfa hatası ve eksik dosya yok.

@@ -5115,7 +5115,9 @@ function oyuncuAnlik() {
   const simdi = performance.now();
   const say = (v) => (Number.isFinite(v) ? v : 0);
   const dis = typeof magaraDisNokta === "function" ? magaraDisNokta() : null; // MGR8: mağaradayken ötekiler beni ağızda, görünmez bilir
-  if (dis) return { x: Math.round(dis.x), y: Math.round(dis.y), facing: 0, hp: say(p.hp), maxHp: say(p.maxHp) || 3, walk: 0, invuln: true, invisible: 2, dead: p.dead ? 1 : 0 };
+  // MGR9: mağaranın içindeki yerim px/py'de (mağarada pet gönderilmez, alanlar boştur), yönüm ve adımım her zamanki alanlarda: aynı mağaradaki
+  // arkadaş beni görür. Yeni alan yok, kural değişmez; eski sürüm mağaradakini hiç çizmez, bu değerlere bakmaz.
+  if (dis) return { x: Math.round(dis.x), y: Math.round(dis.y), facing: Math.round(say(p.facing) * 100) / 100, hp: say(p.hp), maxHp: say(p.maxHp) || 3, walk: Math.round(say(p.walkTimer) * 10) / 10, invuln: true, invisible: 2, dead: p.dead ? 1 : 0, px: Math.round(say(p.x)), py: Math.round(say(p.y)) };
   return {
     x: Math.round(say(p.x)),
     y: Math.round(say(p.y)),
@@ -5133,13 +5135,14 @@ function oyuncuAnlik() {
 async function kaydimiGonder() {
   const anlik = oyuncuAnlik();
   const degisen = {};
+  if (!("px" in anlik)) { delete _sonOyuncuKaydi.px; delete _sonOyuncuKaydi.py; } // MGR9: dışarıda px/py petindir (ekleriGonder)
   for (const k of Object.keys(anlik)) if (_sonOyuncuKaydi[k] !== anlik[k]) degisen[k] = anlik[k];
   const simdi = performance.now();
   // lastSeen = bu görüntünün gönderim anı (sunucu saatiyle, ms): alıcı görüntüyü geliş anına değil gönderildiği ana
   // yerleştirir (akisGeldi). Konum son karede hesaplandığı için karenin yaşı düşülür. Her konum yazımında gider; kurucu
   // her seferinde yazar (konuklar oyun durumunu bu damgayla zamanlar); duran konuk 5 sn'de bir. Alan eskiden de vardı
   // (5 sn'de bir sunucu zamanı): eski sürümler etkilenmez, kural değişmez.
-  const hareket = "x" in degisen || "y" in degisen || "walk" in degisen;
+  const hareket = "x" in degisen || "y" in degisen || "walk" in degisen || "px" in degisen || "py" in degisen;
   if (hareket || online.mode === "host" || simdi - _sonTamKayit > 5000) {
     degisen.lastSeen = Math.round(sunucuSimdi() - Math.max(0, Math.min(50, simdi - (game.lastFrame || simdi))));
     _sonTamKayit = simdi;
@@ -5171,8 +5174,10 @@ let _sonEk = {}, _ekBeklet = 0, _ekYolda = false;
 async function ekleriGonder() {
   const simdi = performance.now();
   if (_ekYolda || simdi < _ekBeklet || !online.roomId) return;
-  const p = game.player, pet = typeof magaraBireyselIc === "function" && magaraBireyselIc() ? null : game.pet, tm = timsahDizisi(); // MGR8: mağaradaki pet haritada görünmez
+  const mag = typeof magaraBireyselIc === "function" && magaraBireyselIc();
+  const p = game.player, pet = mag ? null : game.pet, tm = timsahDizisi(); // MGR8: mağaradaki pet haritada görünmez
   const anlik = { pet: pet && !pet.baygin ? pet.tur : "", px: pet ? Math.round(pet.x) : 0, py: pet ? Math.round(pet.y) : 0, gz: p.gizli && !p.dead ? 1 : 0 };
+  if (mag) { delete anlik.px; delete anlik.py; delete _sonEk.px; delete _sonEk.py; } // MGR9: mağarada px/py avcının yeridir (oyuncuAnlik)
   const degisen = {};
   for (const k of Object.keys(anlik)) if (_sonEk[k] !== anlik[k]) degisen[k] = anlik[k];
   if (_sonEk.tmImza !== tm.imza) degisen.tm = tm.metin;
@@ -6336,14 +6341,16 @@ function uzakOyunculariGuncelle(players) {
     rp.gizli = !!np.gz;
     rp.pet = typeof np.pet === "string" && PETLER[np.pet] ? np.pet : "";
     // Pet de sahibiyle aynı gecikmeyle ara değerlenir (eskiden sahibinden 110-350 ms önde koşuyordu)
-    if (typeof np.px === "number" && typeof np.py === "number" && (np.px !== rp.spx || np.py !== rp.spy)) {
+    if (!rp.magarada && typeof np.px === "number" && typeof np.py === "number" && (np.px !== rp.spx || np.py !== rp.spy)) {
       rp.spx = np.px; rp.spy = np.py;
       goruntuEkle(rp._petG || (rp._petG = {}), np.px, np.py, agSaati() - (rp.akis ? rp.akis.gec : 0));
       if (!Number.isFinite(rp.petHx)) { rp.petHx = np.px; rp.petHy = np.py; }
     }
     if (typeof np.tm === "string" && np.tm !== rp.tmMetin) { rp.tmMetin = np.tm; rp.timsahlar = uzakTimsahlariAl(np.tm); }
     let ag = 0;
-    if (typeof np.x === "number" && typeof np.y === "number" && (np.x !== rp.sx || np.y !== rp.sy || np.walk !== rp.sw)) {
+    const magHareket = rp.magarada && (np.px !== rp.smx || np.py !== rp.smy); // MGR9
+    rp.smx = rp.magarada ? np.px : undefined; rp.smy = rp.magarada ? np.py : undefined;
+    if (typeof np.x === "number" && typeof np.y === "number" && (np.x !== rp.sx || np.y !== rp.sy || np.walk !== rp.sw || magHareket)) {
       const duruyordu = !rp.sw;
       rp.sx = np.x; rp.sy = np.y; rp.sw = np.walk;
       const akis = rp.akis || (rp.akis = akisYeni());
@@ -6362,6 +6369,7 @@ function uzakOyunculariGuncelle(players) {
       y.push({ t: ag || (agSaati() - (rp.akis ? rp.akis.gec : 0)), a: np.facing });
       if (y.length > 12) y.shift();
     }
+    if (typeof magaraArkadasGeldi === "function") magaraArkadasGeldi(uid, rp, np, ag); // MGR9: aynı mağaradaki arkadaşın yeri
     yeni[uid] = rp;
   }
   online.remotePlayers = yeni;
@@ -12529,8 +12537,9 @@ function render() {
   }
 
   // Diğer oyuncular (multiplayer)
-  if (online.mode) {
-    const rps = online.remotePlayers || {};
+  const magArk = _mg && typeof magaraArkadaslar === "function" ? magaraArkadaslar() : null; // MGR9: aynı mağaradaki arkadaşlar
+  if (online.mode || magArk) {
+    const rps = magArk || online.remotePlayers || {};
     const hostUid = online.cachedRoom && online.cachedRoom.hostUid;
     Object.keys(rps).forEach((uid, sira) => {
       const rp = rps[uid];
@@ -12560,12 +12569,12 @@ function render() {
           }
           aeGucAuraCiz(ctx, rp, gg, cizimAni);
         }
-        const _ky = kayikta(uid), _kyS = kayikSalinim(uid); // KYK1
-        kayikArkaCiz(ctx, uid);
+        const _ky = !magArk && kayikta(uid), _kyS = magArk ? 0 : kayikSalinim(uid); // KYK1
+        if (!magArk) kayikArkaCiz(ctx, uid);
         drawCharacter(ctx, rp.charKey || "kinkin", rp.costumeIdx || 0, rp.x, rp.y + _kyS, 70, rp.facing || 0, _ky ? 0 : rp.yurume || 0,
           rp.aimRaise || 0, rp.recoil || 0, rp.gun || "", !!rp.bakisSol,
           typeof rp.aci3d === "number" ? rp.aci3d : null, uid, null, sira >= 3, _ky);
-        kayikOnCiz(ctx, uid);
+        if (!magArk) kayikOnCiz(ctx, uid);
         ctx.restore();
       }
       // İsim etiketi (host'un adında taç)

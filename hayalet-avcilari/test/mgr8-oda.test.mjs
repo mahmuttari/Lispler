@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'; import fs from 'node:fs'; import { path
 const KOK = process.argv[2] || 'http://127.0.0.1:8799', SUNUCU = process.env.MGR_SUNUCU || '0', CIK = process.env.MGR_CIK || '';
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--mute-audio'] });
-let hata = 0; const sayfaHatasi = [], SEC = (process.env.MGR_SINA || 'konuk,kurucu,hepsi,iki,bolum,olum,ayril,eski,uyku,sirayla,hayalet').split(',');
+let hata = 0; const sayfaHatasi = [], SEC = (process.env.MGR_SINA || 'konuk,kurucu,hepsi,iki,arkadas,bolum,olum,ayril,eski,uyku,sirayla,hayalet').split(',');
 async function sina(kod, ad, fn) {
   if (!SEC.includes(kod)) return;
   let S = [];
@@ -121,6 +121,39 @@ await sina('iki', 'iki kişi ayrı ağızlardan girer, aynı anda öbür ağızd
     await bekle(S[0], () => online.mode === 'host'); await esit(S);
   }
   await tacsiz(S);
+});
+// MGR9 (kullanıcı, 30 Ara 2026: "Online oyunda mağarada millet birbirini görmüyor"): aynı mağaradakiler birbirini canlı yerinde görür
+await sina('arkadas', 'aynı mağaradakiler birbirini yerinde görür (ayrı ağız, geç giriş, kurucu içeride)', async (tut) => {
+  const S = await kur(3, tut), girA = (s, k) => s.p.evaluate((k) => { const n = _mag.agizlar[k].nokta; _mag.uzaklas = false; __git(n.x, n.y); }, k);
+  const gorur = (s) => s.p.evaluate(() => Object.fromEntries(Object.values(magaraArkadaslar() || {}).map((m) => [m.name, [Math.round(m.x), Math.round(m.y)]])));
+  // gor, ad adlı arkadaşı onun gerçek yerinde görene kadar bekler
+  const yerinde = async (gor, o) => { let f = null; for (let i = 0; i < 80; i++) { const [G, P] = [(await gorur(gor))[o.ad], (await ozet(o)).P]; f = G && Math.hypot(G[0] - P[0], G[1] - P[1]); if (f !== undefined && f <= 3) return; await uyu(100); } assert.fail(`${gor.ad}, ${o.ad} arkadaşını yerinde görmüyor (fark ${f})`); };
+  const odaya = (s, k) => s.p.evaluate((k) => { const Y = _mag.ic.Y, R = magaraOdaPx(Y, Y.odalar[k]), y = magaraBos(R.cx, R.cy, 20); __git(y.x, y.y); }, k);
+  await girA(S[1], 0); await icerde(S[1]); await odaya(S[1], 1); await uyu(1200); assert.deepEqual(await gorur(S[1]), {}, 'mağarada yalnızken biri görünüyor');
+  // geç giriş, öbür ağızdan: içerideki arkadaş yeni gireni, yeni giren uzaktaki arkadaşı görür
+  await girA(S[2], 1); await icerde(S[2]); await yerinde(S[1], S[2]); await yerinde(S[2], S[1]);
+  const D = await Promise.all([S[1], S[2]].map((s) => s.p.evaluate(() => [_mag.ic.tur, [..._mag.ic.Y.hucre].join(''), game.walls.length].join('|')))); assert.equal(D[0], D[1], 'mağaraların düzeni ayrı');
+  // haritadaki kurucu mağaradakileri çizmez, içeriyi görmez
+  assert.deepEqual(await gorur(S[0]), {}); assert.equal((await ozet(S[0])).oteki, 'O2*,O3*');
+  // yan yana: yürüyüş akıcı ve doğru yönde
+  await S[1].p.evaluate(() => { const t = _mag.ic.tunel; __git(t.x + 50, t.y - 70); }); await yerinde(S[2], S[1]);
+  const iz = S[2].p.evaluate(async () => { const L = []; for (let i = 0; i < 50; i++) { const m = Object.values(magaraArkadaslar() || {})[0]; L.push([m.x, m.yurume > 0, m.y]); await new Promise((r) => setTimeout(r, 40)); } return L; });
+  await S[1].p.evaluate(async () => { game.inputDir.x = -1; await new Promise((r) => setTimeout(r, 700)); game.inputDir.x = 0; });
+  const L = await iz; assert.ok(L[0][0] - L.at(-1)[0] > 60, `arkadaş sola yürümedi (${L[0][0]} → ${L.at(-1)[0]})`); assert.ok(L.some((q) => q[1]), 'adım atmadan kaydı'); assert.ok(L.every((q, i) => !i || Math.abs(q[0] - L[i - 1][0]) < 60), 'sıçradı'); assert.ok(!L.at(-1)[1], 'durunca yürümeyi sürdürüyor');
+  await yerinde(S[2], S[1]); await uyu(400); await ekran(S[1], 'arkadas-yan-yana-1'); await ekran(S[2], 'arkadas-yan-yana-2');
+  // görüntü gerçekten çiziliyor: arkadaşın adı tuvale yazılır
+  const yazi = (s, ad) => s.p.evaluate((ad) => { const P = CanvasRenderingContext2D.prototype, e = P.fillText; let n = 0; P.fillText = function (m, ...r) { if (String(m).includes(ad)) n++; return e.call(this, m, ...r); }; try { render(); } finally { P.fillText = e; } return n; }, ad);
+  assert.ok(await yazi(S[2], 'O2') > 0, 'arkadaşın adı çizilmedi');
+  // arkadaşın hayaletleri bende yok; ben de onun hedefi değilim
+  await S[1].p.evaluate(() => { game.ghosts.length = 1; }); await uyu(500); assert.ok((await ozet(S[2])).g > 1, 'hayaletler ortak');
+  // kurucu da girer (rol devredilemez: haritada kimse yok): üçü birbirini görür
+  await girA(S[0], 0); await icerde(S[0]); await odaya(S[2], 2); for (const a of S) for (const o of S) if (a !== o) await yerinde(a, o); await ekran(S[0], 'arkadas-kurucu-iceride');
+  // biri çıkar: içeridekilerden silinir, haritada ağızda görünür; sonra yeniden girer
+  await cik(S[1]); await bekle(S[2], () => !Object.values(magaraArkadaslar() || {}).some((m) => m.name === 'O2')); assert.deepEqual(await gorur(S[1]), {});
+  await bekle(S[1], () => online.mode === 'host'); await girA(S[1], 1); await icerde(S[1]); await yerinde(S[0], S[1]); await yerinde(S[1], S[2]);
+  // eski sürüm mağaradaki yerini yazmaz (px 0): çizilmez, hata vermez
+  await S[2].p.evaluate(() => { uzakOyunculariGuncelle(Object.fromEntries(Object.entries(online.cachedRoom.players).map(([u, p]) => [u, { ...p, px: 0, py: 0 }]))); if (magaraArkadaslar()) throw new Error('yeri bilinmeyen arkadaş çizildi'); });
+  for (const s of S) await cik(s); await bekle(S[0], () => online.mode === 'host', null, 30000); await uyu(1500); await esit(S); assert.equal((await ozet(S[0])).oteki, 'O2,O3'); await tacsiz(S);
 });
 await sina('bolum', 'bölüm bitince mağaradaki de yeni bölüme geçer', async (tut) => {
   const S = await kur(2, tut); await gir(S[1]); await S[0].p.evaluate(() => { nextLevel(); });

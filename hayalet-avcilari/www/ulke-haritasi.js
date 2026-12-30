@@ -234,7 +234,7 @@
       const w = s.w * 0.86, h = s.h * 0.8, su = SULAR.has(s.k);
       const o = { x: s.x - w / 2, y: s.y - h / 2 + s.h * 0.04, w, h };
       const b = [{ t: "e", x: w / 2, y: h / 2, rx: w / 2, ry: h / 2 }];
-      if (su) game.waters.push(kutu(o, b)); else game.walls.push(Object.assign(kutu(o, b), { donati: true, aile: "yama" }));
+      if (su) game.waters.push(kutu(o, b)); else game.walls.push(Object.assign(kutu(o, b), { donati: true, aile: "yama", sus: s.k })); // OLY1: sus = parçanın adı (orman mı)
     }
     for (const [anahtar, lon, lat] of YAPI) {
       const s = yapiKaydi(anahtar); if (!s || !GORSEL_LISTESI[s.resim]) continue;

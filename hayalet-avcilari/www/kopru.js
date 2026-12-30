@@ -357,6 +357,7 @@ function koprulerCiz(ctx) {
     const boy = k.b - k.a, yari = KOPRU.kalin / 2;
     // Yolculuk geçidi köprüleri: açık köprü resmi varsa kod tahtaları yerine resim çizilir.
     // Göl köprüleri (su.gecit yok) değişmez; kapalı geçit köprüsünü yolculukCiz çizer.
+    if (k.gecici) continue; // OLY3: kunduzun geçici köprüsünü ulke-olay-turleri.js çizer
     if (kopruKapiMi(k) && (kopruKapaliMi(k) || window.UlkeHarita.kapiCiz(ctx, k.sira, 1))) continue; // DAG1
     if (k.su && k.su.gecit && typeof gorsel === "function") {
       const tk = typeof yolculukTemaParca === "function" ? yolculukTemaParca("kopru-acik") : null;

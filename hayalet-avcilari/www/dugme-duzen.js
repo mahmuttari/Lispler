@@ -415,7 +415,7 @@ function dugmeDuzenAc() {
 }
 function dugmeDuzenKapat() {
   const ek = document.getElementById("screen-dugme");
-  if (ek) ek.classList.remove("active");
+  if (ek) ek.classList.remove("active", "dd-suruk");
   _ddAcik = false; _ddSurukle = null;
   for (const id of ["screen-pause", "screen-sound"]) { const s = document.getElementById(id); if (s) s.style.visibility = ""; }
   dugmeDuzenUygula();
@@ -500,7 +500,7 @@ function _ddSurukleTasi(ev) {
   ev.preventDefault();
   if (!s.basladi) { // DUG2: dokunup bırakmak bir şey değiştirmez; ilk gerçek hareket özel kipe geçirir
     if (Math.hypot(ev.clientX - s.bx, ev.clientY - s.by) < 6) return;
-    s.basladi = true;
+    s.basladi = true; document.getElementById("screen-dugme").classList.add("dd-suruk"); // panel saydamlaşır, altına da bırakılabilir
     dugmeYonHazirla();
     dugmePanelYaz();
   }
@@ -513,7 +513,7 @@ function _ddSurukleTasi(ev) {
 function _ddSurukleBitir(ev) {
   const s = _ddSurukle;
   if (!s || ev.pointerId !== s.id) return;
-  _ddSurukle = null;
+  _ddSurukle = null; document.getElementById("screen-dugme").classList.remove("dd-suruk");
   if (!s.basladi) { dugmeSahneCiz(); return; }
   const M = dugmeMerkezler(), p = dugmeItele(s.k, M[s.k].x, M[s.k].y) || s.onceki;
   dugmeKonumYaz(s.k, p.x, p.y);
@@ -550,7 +550,7 @@ if (typeof window !== "undefined") {
   const kur = () => { dugmeDuzenKur(); dugmeDuzenUygula(); };
   if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", kur); else kur();
   // ekran dönünce / tablet sınıfı değişince (game.js dinleyicilerinden SONRA) yeniden yerleştir
-  const yeniden = () => setTimeout(() => { _ddSurukle = null; dugmeDuzenUygula(); if (_ddAcik) dugmeSahneCiz(); }, 0);
+  const yeniden = () => setTimeout(() => { _ddSurukle = null; const ek = document.getElementById("screen-dugme"); if (ek) ek.classList.remove("dd-suruk"); dugmeDuzenUygula(); if (_ddAcik) dugmeSahneCiz(); }, 0);
   window.addEventListener("resize", yeniden);
   window.addEventListener("orientationchange", yeniden);
 }

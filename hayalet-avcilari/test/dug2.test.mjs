@@ -88,6 +88,7 @@ async function surukle(p, k, x, y) {
   const yolla = (type, q) => c.send('Input.dispatchTouchEvent', { type, touchPoints: q ? [{ x: q.x, y: q.y }] : [] });
   await yolla('touchStart', a);
   for (let i = 1; i <= 6; i++) await yolla('touchMove', { x: a.x + (x - a.x) * i / 6, y: a.y + (y - a.y) * i / 6 });
+  if (k === 'joy') { const o = await p.evaluate(() => { const e = document.getElementById('dd-panel'); return [document.getElementById('screen-dugme').classList.contains('dd-suruk'), getComputedStyle(e).pointerEvents]; }); sina('sürüklerken panel saydam ve dokunuşu geçirir', () => assert.deepEqual(o, [true, 'none'])); }
   await yolla('touchEnd'); await bekle(p, 150); await c.detach();
 }
 const yer = (p) => p.evaluate(() => {
@@ -100,13 +101,13 @@ try {
   const BOYLAR = (process.env.BOY || '360x640,412x780,780x360,915x412').split(',').map((x) => x.split('x').map(Number));
   for (const [en, boy] of BOYLAR) {
     const ad = `${en}×${boy}`, p = await sayfa(en, boy, 'tr');
-    await p.evaluate(() => __sahne({ balon: true })); await birlikAc(p); await bekle(p);
+    await p.evaluate(() => __sahne({ balon: true })); await bekle(p, 600); await birlikAc(p); await bekle(p, 100); // ekran giriş animasyonu (12 px kayma) bitsin
     const V = await yer(p);
     // varsayılan önizleme gerçek düğmelerle örtüşür (birlik.js ve style.css'teki yer)
     const M = await p.evaluate(() => dugmeMerkezler());
     sina(`${ad} önizleme gerçek yerle aynı: birlik, sohbet`, () => { yakin(M.birlik.x, V.birlik.x, 2, 'b.x'); yakin(M.birlik.y, V.birlik.y, 2, 'b.y'); yakin(M.sohbet.x, V.sohbet.x, 2, 's.x'); yakin(M.sohbet.y, V.sohbet.y, 2, 's.y'); });
     await p.evaluate(() => { pauseGame(); }); await bekle(p);
-    await p.click('#screen-pause button[onclick="dugmeDuzenAc()"]'); await bekle(p); await foto(p, `${en}x${boy}-1-acilis`);
+    await p.click('#screen-pause button[onclick="dugmeDuzenAc()"]'); await bekle(p); await p.addStyleTag({ content: '.kol-bildirim{display:none !important}' }); await foto(p, `${en}x${boy}-1-acilis`);
     // dokunup bırakmak hiçbir şeyi değiştirmez
     const k0 = await kaynak(p, 'joy'); await p.touchscreen.tap(k0.x, k0.y); await bekle(p, 100);
     const mod0 = await p.evaluate(() => save.dugmeDuzen.mod); sina(`${ad} dokunuştan sonra otomatik`, () => assert.equal(mod0, 'otomatik'));

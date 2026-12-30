@@ -4,7 +4,7 @@
 - Kullanıcı (30 Ara, asistan sohbeti; koordinatör aktardı): "Butonların yeri ayarlanabilir olsun."
 - `dugme-duzen.js`: Özel seçmeden doğrudan sürüklenir; birlik ve sohbet düğmeleri de taşınır; dikey (`dikey`) ve yatay (`konum`) ayrı kaydedilir, eski kayıtta `dikey` yoksa `konum` iki yönde de geçerli. ⏸ düğmesinin üstüne bırakılamaz. Hiç ayar yapmayanda yerleşim değişmez.
 - Düğmenin adı "🎮 Düğmelerin yeri" (Duraklat ve Ses ekranı, 6 dil). Silah yayı ana düğmeyle birlikte, üç totem tek öğe olarak taşınır.
-- Sınama: `test/dug2.test.mjs` (gerçek dokunuşla sürükleme).
+- Sürüklerken ayar paneli saydamlaşır. Sınama: `test/dug2.test.mjs` 60/60 (360×640, 412×780, 780×360, 915×412; gerçek dokunuşla sürükleme), dug1 68/68. Gerçek telefonda denenmedi.
 
 ### TTR1: baştan sona oynatma düzeltmeleri. oyundar.net yayını 30 Ara 2026. Kullanıcı (12:48Z): "22 düzeltmeyi ve harita düzeltmelerini, sınamaları bitince oyundar.net'e yayınla, sonra yeni sürümü Play'e yayınla" (Play ayrı işte)
 - Dört bilgisayarda otomatik oyuncuyla hızlı tur: düz seri 1–30 ve 51 ülke baştan sona bitti, sayfa hatası ve eksik dosya yok.

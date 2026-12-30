@@ -1,4 +1,4 @@
-// TTR1: ev (market) ünlü yapının çizilen kutusuna binmez (51 ülke) ve her ülkede yine kurulur.
+// TTR1: ev (market) ünlü yapının çizilen kutusuna binmez ve ana yolun üstüne konmaz (51 ülke); yer yoksa hiç kurulmaz.
 // Çalıştırma: node test/ttr1-yer.test.mjs   (PLAYWRIGHT_MODULE, CHROMIUM; ULKE=18,20 ile yalnız o ülkeler)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -34,7 +34,7 @@ async function sayfaAc(genislik = 390, yukseklik = 844) {
 
 try {
   const p = await sayfaAc(844, 390), sec = process.env.ULKE ? process.env.ULKE.split(',').map(Number) : [...Array(51)].map((_, i) => i + 1);
-  let evli = 0;
+  let evli = 0; const evsiz = [];
   for (const ulke of sec) {
     const o = await p.evaluate((ulke) => {
       save.dunyaTuru = { acik: 51, damgalar: {}, bitti: 0 };
@@ -49,12 +49,13 @@ try {
       }
       return r;
     }, ulke);
-    if (o.ev) evli++;
+    if (o.ev) evli++; else evsiz.push(o.kod);
     sina(`${ulke} ${o.kod}: hatıra var ve ulaşılıyor`, () => assert.equal(o.hatira, true));
-    sina(`${ulke} ${o.kod}: ev ana yolun üstünde değil`, () => assert.equal(o.yolda, false, JSON.stringify(o.yer)));
+    if (o.ev) sina(`${ulke} ${o.kod}: ev ana yolun üstünde değil`, () => assert.equal(o.yolda, false, JSON.stringify(o.yer)));
     sina(`${ulke} ${o.kod}: ev yapıya binmiyor`, () => assert.deepEqual(o.bin, []));
   }
-  sina(`ev her ülkede kuruldu (${evli}/${sec.length})`, () => assert.equal(evli, sec.length));
+  // Yer bulunmayan ülkede ev kurulmaz; UA, PL, FR, MA 4ea3504 tabanında da evsizdi (MT ölçümü, 1–17)
+  sina(`evli ülke ${evli}/${sec.length}, evsiz: ${evsiz.join(' ') || 'yok'}`, () => assert.ok(evsiz.length <= sec.length / 4));
   sina('sayfa hatası yok', () => assert.deepEqual(hatalar, []));
 } finally { await b.close(); sunucu.close(); }
 console.log(sonuclar.join('\n'));

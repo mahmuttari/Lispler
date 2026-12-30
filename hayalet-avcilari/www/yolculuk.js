@@ -1754,11 +1754,10 @@ function yolculukEvKur(cizCak, cizEkle) {
   // Köprü ağzı bantları (yolculukYasakKutu'nun ilk üç kuralı) her kademede resim kutusuyla (R; game.walls'taki ev kutusu resim
   // kutusudur); koridor kademe 0'da yolculukYasakKutu (ayak izi), kademe 1'de ayak izinin orta çizgiye uzaklığı, kademe 2'de yok
   // TTR1: son kademe koridoru büsbütün bıraktığından ev ana yolun ortasında durabiliyordu (Nijerya). Evin ayak izi her kademede
-  // yolun orta çizgisine EV_YOL_PAY'dan yakın olamaz; yalnız hiç yer kalmazsa (kademe 3) eski gevşek kural işler, ev hep kurulur.
+  // yolun orta çizgisine EV_YOL_PAY'dan yakın olamaz; hiç yer kalmazsa ev kurulmaz.
   const yoldaMi = (F, z, oncekiCy) => yolculukEvYolda(F, yolculukAnaYol(z, oncekiCy));
   const koridorda = (F, R, z, oncekiCy, kademe) => {
-    if (kademe < 3 && yoldaMi(F, z, oncekiCy)) return true;
-    if (kademe === 3) kademe = 2;
+    if (yoldaMi(F, z, oncekiCy)) return true;
     const g = z.gate, kes = (x0, x1) => R.x < x1 && R.x + R.w > x0;
     if (d.egik) return yolculukYasakKutu(R.x, R.y, R.w, R.h, d, z, oncekiCy, kademe); // EGK1
     if (kes(g.x0 - A.agizBos, g.x1) || kes(g.x1, g.x1 + A.agizBos) || kes(z.x0, z.x0 + A.agizBos)) return true;
@@ -1817,7 +1816,7 @@ function yolculukEvKur(cizCak, cizEkle) {
   };
   const ilk = 2 + Math.min(3, Math.floor(yolculukRastgele(bolum, ulke, 0, 7002) * 4));
   const sira = [0, 1, 2, 3].map((q) => 2 + ((ilk - 2 + q) % 4));
-  for (let kademe = 0; kademe <= 3; kademe++) {
+  for (let kademe = 0; kademe <= 2; kademe++) {
     for (const bolge of sira) {
       const z = d.zones[bolge - 1];
       if (!z) continue;

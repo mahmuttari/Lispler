@@ -14,10 +14,10 @@
 
   // boy: ekranda oyun pikseli; hiz: px/sn; yan: kuyruk yana (balık) mı aşağı yukarı (memeli) mı; gen: kuyruk genliği; tempo: kuyruk vuruşu; acik: karadan en az uzaklık
   const TUR = {
-    yunus: { boy: 145, hiz: 62, yan: 0, gen: 0.075, tempo: 7.5, kanat: 0.10, acik: 125 },
-    kopekbaligi: { boy: 172, hiz: 46, yan: 1, gen: 0.085, tempo: 4.6, kanat: 0.03, acik: 145 },
-    balina: { boy: 330, hiz: 26, yan: 0, gen: 0.06, tempo: 1.9, kanat: 0.16, acik: 255 },
-    fok: { boy: 108, hiz: 40, yan: 1, gen: 0.07, tempo: 6, kanat: 0.20, acik: 100 },
+    yunus: { boy: 145, hiz: 62, yan: 0, gen: 0.075, tempo: 7.5, kanat: 0.10, acik: 125, kopuk: { en: 0.38, akis: 0.10, dalga: 0.10, sol: 0.42 } },
+    kopekbaligi: { boy: 172, hiz: 46, yan: 1, gen: 0.085, tempo: 4.6, kanat: 0.03, acik: 145, kopuk: { en: 0.36, akis: 0.13, dalga: 0.07, sol: 0.34 } },
+    balina: { boy: 330, hiz: 26, yan: 0, gen: 0.06, tempo: 1.9, kanat: 0.16, acik: 255, kopuk: { en: 0.34, akis: 0.05, dalga: 0.02, sol: 0.16 } },
+    fok: { boy: 108, hiz: 40, yan: 1, gen: 0.07, tempo: 6, kanat: 0.20, acik: 100, kopuk: { en: 0.40, akis: 0.06, dalga: 0.04, sol: 0.55 } },
   };
   const EN_COK = 26, ARA = 400, HUCRE = 24, TAU = Math.PI * 2, SIN = Math.sin(50 * Math.PI / 180), COS = Math.cos(50 * Math.PI / 180);
   const kar = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -49,6 +49,56 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
  r=mix(r, mix(r*vec3(0.74,0.92,1.0), deniz, 0.12+0.66*d)+kos*(1.-d), su);
  r=mix(r, vec3(0.93,0.99,1.), 0.50*(1.-smoothstep(0.002,0.012,abs(y)))*step(0.2,n.y+0.7));
  float a=mix(1., 0.97-0.55*d, su)*sol; c=vec4(clamp(r,0.,1.)*a,a); }`;
+  // Türe özel yüzme köpüğü (DNZ3): canlının geçtiği yol boyunca bükülen şerit. Doku ChatGPT (gorsel/dc-kopuk-<tür>.webp), akış ve dağılma kod.
+  // Su yüzeyi düzleminde, derinlik sınamasıyla basılır: gövdenin su üstünde kalan yeri köpüğü örter, su altındaki yeri örtmez.
+  const NK = 13, KVS = `#version 300 es
+precision highp float; layout(location=0) in vec3 p; uniform vec4 nk[${NK}]; uniform vec4 hucre; uniform float en; out vec3 vk;
+void main(){ int i=int(p.x), a=max(i-1,0), b=min(i+1,${NK - 1}); vec2 q=nk[i].xy, t=normalize(nk[a].xy-nk[b].xy+vec2(1e-5,0.)), g=q+vec2(-t.y,t.x)*p.y*en;
+ vk=vec3((nk[i].w*0.42+0.63)/0.96, 0.5+0.5*p.y, nk[i].z); gl_Position=vec4(hucre.xy+vec2(g.x,-g.y*${SIN.toFixed(5)})*hucre.zw, -g.y*${COS.toFixed(5)}*0.4, 1.); }`;
+  const KFS = `#version 300 es
+precision highp float; in vec3 vk; uniform sampler2D doku; uniform float t, akis, dalga, faz, guc; out vec4 c;
+vec4 al(vec2 u){ return texture(doku,clamp(u,0.002,0.998)); }
+void main(){ float ark=clamp((0.44-vk.x)/0.44,0.,1.), yn=vk.y-0.5; vec2 u=vk.xy; u.y+=dalga*ark*sin(faz+vk.x*11.)*0.5;
+ float f1=fract(t*0.55), f2=fract(t*0.55+0.5), w=abs(2.*f1-1.); vec2 y=vec2(akis*(0.3+0.7*ark),-yn*akis*0.9*ark);
+ vec4 r=mix(al(u+y*(f1-0.5)), al(u+y*(f2-0.5)+vec2(0.,0.012)), w);
+ float n=0.5+0.25*sin(vk.x*41.+t*1.7+sin(vk.y*23.+t))+0.25*sin(vk.y*37.-t*1.3+vk.x*19.), es=0.02+0.42*ark*n+0.5*(1.-vk.z)*n;
+ float a=r.a*smoothstep(es,es+0.22,r.a)*vk.z*guc*smoothstep(0.,0.06,vk.x)*smoothstep(0.,0.05,vk.y)*smoothstep(0.,0.05,1.-vk.y);
+ vec3 k=r.a>0.001?r.rgb/r.a:vec3(1.); c=vec4(clamp(k,0.,1.)*a,a); }`;
+  let kprog = null, kyer = {}, kvao = null; const KD = {};
+  function kopukKur() {
+    const g = (tip, m) => { const s = gl.createShader(tip); gl.shaderSource(s, m); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    kprog = gl.createProgram(); gl.attachShader(kprog, g(gl.VERTEX_SHADER, KVS)); gl.attachShader(kprog, g(gl.FRAGMENT_SHADER, KFS)); gl.linkProgram(kprog); if (!gl.getProgramParameter(kprog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(kprog));
+    for (const k of ["nk", "hucre", "en", "doku", "t", "akis", "dalga", "faz", "guc"]) kyer[k] = gl.getUniformLocation(kprog, k);
+    const v = []; for (let i = 0; i < NK; i++) v.push(i, -1, 0, i, 1, 0); kvao = gl.createVertexArray(); gl.bindVertexArray(kvao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+    for (const k in KD) kopukYukle(k);
+  }
+  function kopukYukle(k) {
+    const t = KD[k].t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, KD[k].im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  // Şeridin noktaları (boy birimi, yer düzlemi): önde gövdenin doğrusu, kuyruktan geride canlının gerçekten geçtiği yol
+  const ONDE = [0.74, 0.5, 0.25, 0, -0.12], ADIM = 0.165;
+  function kopukYolu(c, dt) { // gövde yüzeyde ve yatayken köpük var; dalınca, dikilince ve havadayken sönüp geride kalır
+    const g = c.gec || (c.gec = []), ist = c.zip && c.zip.t > 0 ? 0 : sikis((c.h + 0.15) * 14, 0, 1) * sikis((0.09 - c.h) * 20, 0, 1) * sikis(2.2 - Math.abs(c.bas) * 3.4, 0, 1);
+    c.kg = (c.kg || 0) + (ist - (c.kg || 0)) * Math.min(1, dt * (ist ? 2.5 : 7)); for (const q of g) q.a -= dt * c.T.kopuk.sol;
+    const dx = g.length ? c.x - g[0].x : 0, dy = g.length ? (c.y - g[0].y) / SIN : 0; if (g.length && Math.hypot(dx, dy) < c.boy * 0.1) return;
+    if (g.length > 1 && dx * (g[0].x - g[1].x) + dy * (g[0].y - g[1].y) / SIN < 0.35 * Math.hypot(dx, dy) * Math.hypot(g[0].x - g[1].x, (g[0].y - g[1].y) / SIN)) { g[0].x = c.x; g[0].y = c.y; g.splice(1, 1); return; } // geri süzülme ve keskin itilme izi kırıştırmasın
+    g.unshift({ x: c.x, y: c.y, a: c.kg }); if (g.length > 16) g.length = 16;
+  }
+  function kopukSerit(c) {
+    const n = c.nk || (c.nk = new Float32Array(NK * 4)), ca = Math.cos(c.yon), sa = Math.sin(c.yon); let i = 0;
+    for (const d of ONDE) { n[i++] = ca * d; n[i++] = sa * d; n[i++] = c.kg; n[i++] = d; }
+    let px = ca * -0.12, py = sa * -0.12, ux = -ca, uy = -sa, a = c.kg, j = 0, d = -0.12; const g = c.gec || []; while (g[j] && Math.hypot((g[j].x - c.x) / c.boy, (g[j].y - c.y) / SIN / c.boy) < 0.2) j++;
+    while (i < NK * 4) { let kal = ADIM; d -= ADIM;
+      while (kal > 1e-4) { const q = g[j]; if (!q) { px += ux * kal; py += uy * kal; a = 0; break; } const qx = (q.x - c.x) / c.boy, qy = (q.y - c.y) / SIN / c.boy, dx = qx - px, dy = qy - py, l = Math.hypot(dx, dy); if (l <= kal) { px = qx; py = qy; kal -= l; a = q.a; j++; if (l > 1e-4) { ux = dx / l; uy = dy / l; } } else { ux = dx / l; uy = dy / l; px += ux * kal; py += uy * kal; a += (q.a - a) * (kal / l); kal = 0; } }
+      const w = yumus((-d - 0.3) / 0.75); // kuyruğa kadar gövdenin doğrusu, sonrası yumuşakça geçilen yol
+      n[i++] = ca * d * (1 - w) + px * w; n[i++] = sa * d * (1 - w) + py * w; n[i++] = Math.max(0, c.kg * (1 - w) + a * w); n[i++] = d; }
+    let yo = Math.atan2(-sa, -ca); const X = Array.from({ length: NK }, (_, k) => n[k * 4]), Y = Array.from({ length: NK }, (_, k) => n[k * 4 + 1]);
+    for (let k = 5; k < NK; k++) { const b = k * 4; yo += sikis(fark(Math.atan2(Y[k] - n[b - 3], X[k] - n[b - 4]) - yo), -0.34, 0.34); n[b] = n[b - 4] + Math.cos(yo) * ADIM; n[b + 1] = n[b - 3] + Math.sin(yo) * ADIM; } // şerit en çok bu kadar bükülür: katlanmaz, köşe yapmaz
+    const ek = -Math.min(0, c.h) * COS / SIN * 0.6; for (let k = 0; k < NK; k++) n[k * 4 + 1] += ek * (k < 7 ? 1 : (NK - k) / 7); // gövde suyun altına indikçe köpük onu izler
+    return n;
+  }
+  const kopukGucu = (c) => (KD[c.k] ? 0.95 * sikis(((c.suan || 0) / c.T.hiz - 0.15) * 1.8, 0, 1) : 0);
   function glKur() {
     if (!tuval) { tuval = document.createElement("canvas"); tuval.width = 1024; tuval.height = 512; }
     gl = tuval.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true, depth: true });
@@ -57,7 +107,7 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
     prog = gl.createProgram(); gl.attachShader(prog, g(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, g(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
     for (const k of ["faz", "gen", "yan", "kanat", "don", "bas", "yat", "yon", "h", "olc", "hucre", "doku", "t", "sol"]) yer[k] = gl.getUniformLocation(prog, k);
-    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); kopukKur();
     return true;
   }
   async function modelAl(kod) {
@@ -84,6 +134,7 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
   function iste() { // yalnız denizi olan bir ülke haritası açılınca bir kez iner
     if (istendi) return; istendi = true;
     for (const k of ["sicrama", "sicrama2", "halka", "fiskiye", "iz", "kabarcik", "kopuk", "tutam", "bas", "yay", "damla", "dalis"]) { const im = new Image(); im.onload = () => { S[k] = im; }; im.src = `gorsel/dc-${k}.webp`; }
+    for (const k in TUR) if (TUR[k].kopuk) { const im = new Image(); im.onload = () => { KD[k] = { im }; try { if (gl && kprog) kopukYukle(k); } catch (_) { delete KD[k]; } }; im.src = `gorsel/dc-kopuk-${k}.webp`; }
     Promise.all(Object.keys(TUR).map((k) => modelAl(k).then((m) => { M[k] = m; }))).then(() => {
       if (!glKur()) throw new Error("webgl2 yok");
       Object.values(M).forEach(yukle);
@@ -294,7 +345,8 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
       c.don += sikis(fark(yonu(ax, ay) - c.yon), -1.4, 1.4) * dt * 2.2; if (q < r && !hava) { const it = Math.min(60, (r - q) * 2) * dt, x = c.x + ax / q * it, y = c.y + ay / q * it; if (kabul(x, y, c.yon)) { c.x = x; c.y = y; } } }
     // Yüzerken: kuyruğun ardında dağılan köpük, arada yana açılan dalga yayı
     const yuzeyde = c.h > -0.17 && c.h < 0.06; c.yol = (c.yol || 0) + (yuzeyde ? hc * dt : 0);
-    if (!az && yuzeyde && c.yol > c.boy * 0.27) { c.yol = 0; c.ad = (c.ad || 0) + 1; const q = burun(c, -0.46); efekt(c, c.ad % 2 ? "kopuk" : "tutam", q[0], q[1], c.boy * (c.ad % 2 ? 0.30 : 0.13), hc > T.hiz * 1.5 ? 1.7 : 2.4); }
+    if (T.kopuk) kopukYolu(c, dt);
+    if (!az && !KD[c.k] && yuzeyde && c.yol > c.boy * 0.27) { c.yol = 0; c.ad = (c.ad || 0) + 1; const q = burun(c, -0.46); efekt(c, c.ad % 2 ? "kopuk" : "tutam", q[0], q[1], c.boy * (c.ad % 2 ? 0.30 : 0.13), hc > T.hiz * 1.5 ? 1.7 : 2.4); }
     if (yuzeyde && hc > T.hiz * 0.5 && s > (c.sonrakiSes || 0)) { c.sonrakiSes = s + 5 + c.f * 5; ses(c, "dnzYuzme", 0.15, 2600); }
     for (const e of c.ef) e.t += dt; c.ef = c.ef.filter((e) => e.t < e.sure);
   }
@@ -330,6 +382,8 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
       const y2 = cy * y - sy * z, z2 = sy * y + cy * z, x3 = cb * px - sb * y2, H = sb * px + cb * y2 + c.h, ex = ca * x3 - sa * z2, ey = (sa * x3 + ca * z2) * SIN - H * COS;
       if (ex < x0) x0 = ex; if (ex > x1) x1 = ex; if (ey < y0) y0 = ey; if (ey > y1) y1 = ey;
     }
+    c.guc = kopukGucu(c);
+    if (c.guc > 0.02) { const n = kopukSerit(c), e = T.kopuk.en; let son = 0; for (let i = 0; i < NK; i++) if (n[i * 4 + 2] > 0.02) son = i; if (son) for (let i = 0; i <= Math.min(NK - 1, son + 1); i++) { const x = n[i * 4], y = n[i * 4 + 1] * SIN; if (x - e < x0) x0 = x - e; if (x + e > x1) x1 = x + e; if (y - e * SIN < y0) y0 = y - e * SIN; if (y + e * SIN > y1) y1 = y + e * SIN; } else c.guc = 0; }
     return [x0 - 0.02, x1 + 0.02, y0 - 0.02, y1 + 0.02];
   }
   // Rafa dizme: w genişliğinde gereken yükseklik (sığmazsa 0); yük verilirse yerleri yazar
@@ -364,6 +418,9 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
       gl.uniform4f(yer.hucre, 2 * (c.dx - c.ex) / c.pw - 1, 1 - 2 * (c.dy - c.ey) / c.ph, 2 * c.s / c.pw, 2 * c.s / c.ph); gl.uniform1f(yer.olc, 1);
       gl.uniform1f(yer.faz, c.faz); gl.uniform1f(yer.gen, c.gen); gl.uniform1f(yer.yan, T.yan); gl.uniform1f(yer.kanat, c.kan); gl.uniform1f(yer.don, sikis(c.don * 0.35, -0.4, 0.4)); gl.uniform1f(yer.bas, c.bas); gl.uniform1f(yer.yat, c.yat); gl.uniform1f(yer.yon, c.yon); gl.uniform1f(yer.h, c.h); gl.uniform1f(yer.sol, 1);
       gl.bindTexture(gl.TEXTURE_2D, m.t); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.say, m.tip, 0);
+      if (c.guc > 0.02 && KD[c.k] && KD[c.k].t) { const K = T.kopuk; gl.useProgram(kprog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        gl.uniform4f(kyer.hucre, 2 * (c.dx - c.ex) / c.pw - 1, 1 - 2 * (c.dy - c.ey) / c.ph, 2 * c.s / c.pw, 2 * c.s / c.ph); gl.uniform4fv(kyer.nk, c.nk); gl.uniform1i(kyer.doku, 0); gl.uniform1f(kyer.t, t + c.f * 7); gl.uniform1f(kyer.en, K.en); gl.uniform1f(kyer.akis, K.akis * sikis(c.suan / T.hiz, 0.4, 1.8)); gl.uniform1f(kyer.dalga, K.dalga); gl.uniform1f(kyer.faz, c.faz * 0.5); gl.uniform1f(kyer.guc, c.guc);
+        gl.bindTexture(gl.TEXTURE_2D, KD[c.k].t); gl.bindVertexArray(kvao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, NK * 2); gl.depthMask(true); gl.disable(gl.BLEND); gl.useProgram(prog); }
     }
     gl.bindVertexArray(null);
   }
@@ -372,9 +429,9 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
   const yatik = (ctx, im, x, y, w, a, aci) => { if (!im || a <= 0.01) return; const h = w * im.naturalHeight / im.naturalWidth; ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(1, SIN); ctx.rotate(aci); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); };
   function yuzeyCiz(ctx, c, now) {
     const g = sikis((c.h + 0.17) * 14, 0, 1) * sikis((0.12 - c.h) * 12, 0, 1), nab = 1 + 0.05 * Math.sin(now * 5 + c.f * 9);
-    if (g > 0 && c.suan > c.T.hiz * 0.25) { const [bx, by] = burun(c, 0.40), [ix, iy] = burun(c, -0.12);
+    if (!KD[c.k] && g > 0 && c.suan > c.T.hiz * 0.25) { const [bx, by] = burun(c, 0.40), [ix, iy] = burun(c, -0.12);
       yatik(ctx, S.iz, ix, iy, c.boy * (c.k === "fok" ? 0.75 : 0.95) * nab, 0.58 * g, c.yon); yatik(ctx, S.bas, bx, by, c.boy * 0.21 * nab, 0.72 * g, c.yon); }
-    if (g > 0) for (let i = 0; i < 2; i++) { const u = (now * 0.55 + c.f + i * 0.5) % 1; for (const yn of [1, -1]) { const a = c.yon + yn * 1.9, r = c.boy * (0.16 + 0.30 * u); yatik(ctx, S.yay, c.x + Math.cos(a) * r, c.y + Math.sin(a) * r * SIN, c.boy * 0.075 * (0.7 + 0.6 * u), 0.55 * g * Math.sin(u * Math.PI), a); } }
+    if (!KD[c.k] && g > 0) for (let i = 0; i < 2; i++) { const u = (now * 0.55 + c.f + i * 0.5) % 1; for (const yn of [1, -1]) { const a = c.yon + yn * 1.9, r = c.boy * (0.16 + 0.30 * u); yatik(ctx, S.yay, c.x + Math.cos(a) * r, c.y + Math.sin(a) * r * SIN, c.boy * 0.075 * (0.7 + 0.6 * u), 0.55 * g * Math.sin(u * Math.PI), a); } }
     for (const e of c.ef) { if (!YERDE[e.ad] || e.t < 0) continue; const u = e.t / e.sure;
       if (e.ad === "halka") resim(ctx, S.halka, e.x, e.y, e.w * (0.35 + 0.85 * u), (1 - u) * 0.8);
       else if (e.ad === "kopuk") resim(ctx, S.kopuk, e.x, e.y, e.w * (0.6 + 0.55 * Math.sqrt(u)), 0.62 * Math.min(1, u * 8) * (1 - u));
@@ -413,5 +470,5 @@ void main(){ vec3 n=normalize(vn), r=pow(texture(doku,vu).rgb,vec3(0.80)); r=cla
   }
   const o_zemin = window.turZeminCiz;
   window.turZeminCiz = function (ctx) { const r = o_zemin(ctx); ciz(ctx); return r; };
-  D._t = { yerlestir, acik, acikBoy, mod, atla, adim: (dt) => { gemileriBul(); const g = new Set(); for (const c of D.liste) { if (!g.has(c.G)) { g.add(c.G); grupYurut(c.G, dt, false); } yuzdur(c, dt, false); } }, TUR, M, tuval: () => tuval, alan: () => alan };
+  D._t = { KD, yerlestir, acik, acikBoy, mod, atla, adim: (dt) => { gemileriBul(); const g = new Set(); for (const c of D.liste) { if (!g.has(c.G)) { g.add(c.G); grupYurut(c.G, dt, false); } yuzdur(c, dt, false); } }, TUR, M, tuval: () => tuval, alan: () => alan };
 })();

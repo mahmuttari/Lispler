@@ -13,7 +13,7 @@ const ULO = {
     enAz: 50, enCok: 100, taban: 20, hediye: 10,
     ilk: [25, 45], ara: [60, 90], ulkeBasi: 2, yenidenDene: 0.4,
     cikis: 0.42, saldiri: 3.5, kacis: 9, firlama: 0.7, dokunulmaz: 0.7, gulmeAra: 2.4, gulme: 0.55, dagilma: 2.5,
-    hizSaldiri: 0.86, hizFirlama: 2, hizKacis: 0.88, calR: 34, yakalaR: 40, r: 14, boy: 66, boy3b: 84,
+    hizSaldiri: 0.86, hizFirlama: 2, hizKacis: 0.88, calR: 28, yakalaR: 40, r: 14, boy: 40, boy3b: 40,
     ormanYakin: 165, ormanUzak: 330,
   },
   olaylar: {
@@ -154,19 +154,19 @@ function uloYolAcik(x, y, bolge) {
   return true;
 }
 // Oyuncuya yakın bir ormanın kıyısı: içerideki başlangıç (ix, iy) ve dışarıdaki basış noktaları. Orman yakında değilse null.
-function uloOrmandanCikis(bolge, adet) {
+function uloOrmandanCikis(bolge, adet, cins = ULO.orman, yakin = ULO.ayar.ormanYakin, uzak = ULO.ayar.ormanUzak, pay = 50) {
   const p = game.player, A = ULO.ayar, uygun = [];
   for (const o of game.walls) {
-    if (!o.sus || !ULO.orman.has(o.sus)) continue;
+    if (!o.sus || !cins.has(o.sus)) continue;
     const rx = o.w / 2, ry = o.h / 2, cx = o.x + rx, cy = o.y + ry;
-    if (Math.abs(cx - p.x) > A.ormanUzak + rx || Math.abs(cy - p.y) > A.ormanUzak + ry) continue;
+    if (Math.abs(cx - p.x) > uzak + rx || Math.abs(cy - p.y) > uzak + ry) continue;
     const orta = Math.atan2(p.y - cy, p.x - cx), noktalar = [];
     for (const sapma of [0, 0.35, -0.35, 0.7, -0.7]) {
       const c = Math.cos(orta + sapma), q = Math.sin(orta + sapma), k = 1 / Math.hypot(c / rx, q / ry); // elipsin kıyısı
       const x = cx + c * (k + A.r + 8), y = cy + q * (k + A.r + 8), u = Math.hypot(x - p.x, y - p.y);
-      if (u >= A.ormanYakin && u <= A.ormanUzak && uloGorunur(x, y, 50) && y > game.camera.y + 115 && uloYolAcik(x, y, bolge)) {
+      if (u >= yakin && u <= uzak && uloGorunur(x, y, pay) && y > game.camera.y + 115 && uloYolAcik(x, y, bolge)) {
         const ic = Math.max(0, k - 46);
-        noktalar.push({ ix: cx + c * ic, iy: cy + q * ic, x, y });
+        if (!uloKapida(cx + c * ic, cy + q * ic) && !uloKapida(x, y)) noktalar.push({ ix: cx + c * ic, iy: cy + q * ic, x, y });
       }
     }
     if (noktalar.length) uygun.push(noktalar);
@@ -176,13 +176,6 @@ function uloOrmandanCikis(bolge, adet) {
   return Array.from({ length: adet }, (_, i) => n[i % n.length]);
 }
 
-// Ormanı olmayan ülke: hırsız yerdeki bir noktadan (kum, çalı dibi) fırlar
-function uloYerdenCikis(bolge, adet) {
-  const q = uloNokta(ULO.ayar.ormanYakin + 10, ULO.ayar.ormanUzak, 50, bolge);
-  if (!q) return null;
-  const a = Math.atan2(game.player.y - q.y, game.player.x - q.x), x = q.x + Math.cos(a) * 24, y = q.y + Math.sin(a) * 24;
-  return uloYurunur(x, y, bolge) ? Array.from({ length: adet }, () => ({ ix: q.x, iy: q.y, x, y, yer: true })) : null;
-}
 // Bir adım yürütür; engelde eksenleri ayrı dener. Yürüyemediyse false.
 function uloAdim(m, vx, vy, dt, bolge) {
   const x = m.x + vx * dt, y = m.y + vy * dt;
@@ -221,11 +214,13 @@ function uloHirsizBitis(o, ileti, n) {
 
 ULO.turler.hirsiz = {
   baslat(tanim) { // haber verilmez: maymunlar ağaçların arasından bir anda fırlar
-    const bolge = uloBolge(game.player.x, game.player.y), n = (tanim.yer === 1 ? null : uloOrmandanCikis(bolge, tanim.adet)) || (tanim.yer ? uloYerdenCikis(bolge, tanim.adet) : null);
+    const bolge = uloBolge(game.player.x, game.player.y), g = tanim.nere ? uloCikis(tanim, ULO.ayar.ormanYakin, ULO.ayar.ormanUzak, 50, bolge) : null;
+    const n = tanim.nere ? g && Array.from({ length: tanim.adet }, () => ({ ...g.giris, x: g.x, y: g.y })) : uloOrmandanCikis(bolge, tanim.adet);
     if (!n) return null;
     const maymunlar = n.map((q, i) => ({ q, x: q.ix, y: q.iy, yon: game.player.x < q.ix ? -1 : 1, cik: i * 0.09, faz: Math.random() * 6, dagil: 0, k: 0 }));
     const yapraklar = [];
-    for (let i = 0; i < 13; i++) {
+    if (n[0].tur === "su") uloSuSesi(n[0].x, n[0].y);
+    if (!n[0].tur || n[0].tur === "orman") for (let i = 0; i < 13; i++) {
       const q = n[i % n.length], a = Math.atan2(q.y - q.iy, q.x - q.ix) + (Math.random() - 0.5) * 2, h = 90 + Math.random() * 190;
       yapraklar.push({ x: (q.x + q.ix) / 2, y: (q.y + q.iy) / 2 - 20, vx: Math.cos(a) * h, vy: Math.sin(a) * h - 90, a: Math.random() * 6, d: (Math.random() - 0.5) * 9, b: 13 + Math.random() * 10 });
     }
@@ -241,7 +236,7 @@ ULO.turler.hirsiz = {
     if (o.asama === "cikis") {
       let kalan = 0;
       for (const m of o.maymunlar) {
-        const k = m.k = Math.max(0, Math.min(1, (o.t - m.cik) / A.cikis));
+        const k = m.k = Math.max(0, Math.min(1, (o.t - m.cik * (m.q.tur === "kenar" || m.q.tur === "gok" ? 2.5 : 1)) / (m.q.sure || A.cikis)));
         m.x = m.q.ix + (m.q.x - m.q.ix) * k; m.y = m.q.iy + (m.q.y - m.q.iy) * k;
         m.aci = Math.atan2(m.q.y - m.q.iy, m.q.x - m.q.ix);
         if (k < 1) kalan++;
@@ -305,16 +300,13 @@ ULO.turler.hirsiz = {
 
   // katman "arka": henüz ağaçların içindeki maymun, üstüne orman yeniden çizilir. "on": dışarıdakiler ve uçuşan yapraklar
   ciz(o, ctx, katman) {
-    const az = uloAzHareket(), z = o.zaman, icte = (m) => m.k < 0.62 && !m.q.yer;
+    const az = uloAzHareket(), z = o.zaman, icte = (m) => m.k < 0.62 && (!m.q.tur || m.q.tur === "orman" || m.q.tur === "dag");
     if (katman === "arka") {
       if (o.asama !== "cikis" && o.asama !== "bitis") return;
       for (const m of o.maymunlar) {
         if (!icte(m) || o.asama === "bitis") continue;
         this.maymunCiz(o, m, ctx, az, z);
-        const U = window.UlkeHarita;
-        if (!U || !U.acik || !U.parcaUst) continue;
-        ctx.save(); ctx.beginPath(); ctx.rect(m.x - 50, m.y - 130, 100, 150); ctx.clip();
-        U.parcaUst(ctx, m.x - 50, m.y - 130, 100, 150); ctx.restore();
+        uloOrtu(ctx, m.x, m.y, o.tanim.boy || ULO.ayar.boy3b);
       }
       return;
     }
@@ -342,17 +334,17 @@ ULO.turler.hirsiz = {
     if (o.tanim.model && O && O.hazirMi(o.tanim.model)) {
       const T = O.TUR[o.tanim.model], ozgun = T && T.hareket.kosKese, tasi = m === o.hirsiz && o.asama === "kacis"; // maymunun kendi hareketleri var; ötekiler kos/dur/ozel
       if (!ozgun) {
-        const zy = (o.tanim.z || 0) + (m.k < 1 ? Math.sin(m.k * Math.PI) * 38 : 0), b = (o.tanim.boy || 80) * (m.k < 1 && m.q.yer ? 0.3 + 0.7 * m.k : 1);
+        const zy = (o.tanim.z || 0) + (m.k < 1 ? m.q.tur === "gok" ? 70 * (1 - m.k) : m.q.tur === "kenar" ? 0 : Math.sin(m.k * Math.PI) * 26 : 0), b = o.tanim.boy;
         uloModelCiz(ctx, o.tanim.model, m.x, m.y, zy, m.aci || 0, m.sasti || m.gul ? "ozel" : "kos", z * (m.gul ? 1.6 : 2.6) + m.faz, b, alfa);
         const k = tasi && typeof gorsel === "function" && gorsel("kol-kese");
-        if (k) ctx.drawImage(k, m.x - 14 + Math.cos(m.aci || 0) * b * 0.3, m.y - zy - b * 0.62 + (az ? 0 : Math.sin(z * 14) * 3), 28, 28);
+        if (k) ctx.drawImage(k, m.x - 10 + Math.cos(m.aci || 0) * b * 0.3, m.y - zy - b * 0.7 + (az ? 0 : Math.sin(z * 14) * 2), 20, 20);
         return;
       }
       const tur = m.sasti ? "sas" : m.gul ? "gul" : m.k < 1 ? "firla" : m === o.hirsiz ? "kosKese" : "kos";
       const evre = tur === "sas" ? Math.min(0.99, m.dagil * 1.6) : tur === "gul" ? z * 3 : tur === "firla" ? Math.min(0.99, m.k) : z * (tur === "kos" ? 3 : 2.6) + m.faz;
-      const yukari = m.k < 1 ? Math.sin(m.k * Math.PI) * 38 : 0;
+      const yukari = m.k < 1 ? Math.sin(m.k * Math.PI) * 26 : 0;
       ctx.globalAlpha = alfa;
-      if (typeof zeminGolgesi === "function") zeminGolgesi(ctx, m.x, m.y, 1 - yukari / 90);
+      if (typeof zeminGolgesi === "function") zeminGolgesi(ctx, m.x, m.y, 0.6 - yukari / 150);
       if (O.ciz(ctx, o.tanim.model, m.x, m.y - yukari, m.aci || 0, tur, evre, ULO.ayar.boy3b)) { ctx.globalAlpha = 1; return; }
     }
     const r = uloResim(o.tanim, m.sasti ? 6 : m.gul ? 5 : 1 + Math.floor(z * 10 + m.faz) % 4);
@@ -372,7 +364,7 @@ ULO.turler.hirsiz = {
     ctx.drawImage(r.im, -w / 2, -h, w, h);
     if (m === o.hirsiz && o.asama === "kacis" && !(r.kareli && m.gul)) { // elindeki kese
       const k = typeof gorsel === "function" && gorsel("kol-kese");
-      if (k) { ctx.translate(w * 0.36, -h * 0.34); if (!az) ctx.rotate(Math.sin(z * 14) * 0.25); ctx.drawImage(k, -13, -10, 26, 26); }
+      if (k) { ctx.translate(w * 0.36, -h * 0.34); if (!az) ctx.rotate(Math.sin(z * 14) * 0.25); ctx.drawImage(k, -8, -6, 16, 16); }
     }
     ctx.restore();
     ctx.globalAlpha = 1;

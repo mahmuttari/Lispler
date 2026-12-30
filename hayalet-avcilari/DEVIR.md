@@ -6,6 +6,12 @@
 - Neden: kapanan mağara bilgi kartı (`.mag-bilgi`) yığında görünmeden yer tutuyordu, sonraki kart ve fotoğraf avcının üstüne iniyor, yatayda ekrandan taşıyordu. Dik telefonda 📷 düğmesi (ya da sağdaki güç sütunu) yığını ortaya kaydırıyordu.
 - Çözüm: kapalı kart `display: none`; 600 px'ten dar ekranda yığın kenarda kalır, 📷 düğmesi yığının altına iner, sağdaki güç sütununun altından başlar (`--bld-ust` artık gövdede). Mağara kartı oyunda küçük. Sınama `test/bld1` (BLD2 adımları).
 
+### DUG2: düğmelerin yeri ayarlanabilir (DUG1'in tamamlanması). YEREL, dal dugme-yeri; YAYIN ONAYI YOK (30 Ara 2026)
+- Kullanıcı (30 Ara, asistan sohbeti; koordinatör aktardı): "Butonların yeri ayarlanabilir olsun."
+- `dugme-duzen.js`: Özel seçmeden doğrudan sürüklenir; birlik ve sohbet düğmeleri de taşınır; dikey (`dikey`) ve yatay (`konum`) ayrı kaydedilir, eski kayıtta `dikey` yoksa `konum` iki yönde de geçerli. ⏸ düğmesinin üstüne bırakılamaz. Hiç ayar yapmayanda yerleşim değişmez.
+- Düğmenin adı "🎮 Düğmelerin yeri" (Duraklat ve Ses ekranı, 6 dil). Silah yayı ana düğmeyle birlikte, üç totem tek öğe olarak taşınır.
+- Sürüklerken ayar paneli saydamlaşır. Sınama: `test/dug2.test.mjs` 60/60 (360×640, 412×780, 780×360, 915×412; gerçek dokunuşla sürükleme), dug1 68/68. Gerçek telefonda denenmedi.
+
 ### PLAY85: 3.35.0 (85) Google Play üretimine GÖNDERİLDİ, incelemede (30 Ara 2026). Kullanıcı (12:48Z): "22 düzeltmeyi ve harita düzeltmelerini, sınamaları bitince oyundar.net'e yayınla, sonra yeni sürümü Play'e yayınla"
 - İçerik: 3.34.0 (84) + TTR1. 84'ün yerini alır. Kod commit'i 7f2d93fa, derleme 52764816475, gönderim 52775451913. Sıradaki versionCode ≥ 86.
 - Paket denendi: Android 14 öykünücü, 360×780, üç düğmeli gezinme; açılış, Dünya Turu, Türkiye bölümü, çökme yok. Öykünücüde ekran yan çevrilemedi: yatay hikâye düzeni yalnız ttr1-hikaye ile sınandı. Gerçek telefonda denenmedi.

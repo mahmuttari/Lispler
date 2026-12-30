@@ -386,7 +386,7 @@
     <button data-ui-simge="ui-davet" id="pause-davet" class="btn" style="display:none" onclick="openInviteModal()">📨 Davet et</button>
     <button data-ui-simge="ui-ses" class="btn btn-geri" onclick="openSoundSettings()">🎚 Ses Ayarları</button>
     <button class="btn btn-geri" onclick="kayitlariAc()">📋 Kayıtlar</button>
-    <button data-ui-simge="ui-dugmeler" class="btn btn-geri" onclick="dugmeDuzenAc()">🎮 Düğmeler</button>
+    <button data-ui-simge="ui-dugmeler" class="btn btn-geri" onclick="dugmeDuzenAc()">🎮 Düğmelerin yeri</button>
     <button data-ui-simge="ui-ev" class="btn btn-geri" onclick="quitToMenu()">🏠 Menüye Dön</button>
   </div>
 </div>
@@ -515,16 +515,16 @@
         <button type="button" class="karakter-ayar" id="btn-karakter-yazi" aria-pressed="true" onclick="toggleKarakterYazi()">Açık</button>
       </div>
     </div>
-    <button data-ui-simge="ui-dugmeler" class="btn" id="btn-dugmeler" onclick="dugmeDuzenAc()">🎮 Düğmeler</button>
+    <button data-ui-simge="ui-dugmeler" class="btn" id="btn-dugmeler" onclick="dugmeDuzenAc()">🎮 Düğmelerin yeri</button>
     <button class="btn btn-big" onclick="closeSoundSettings()">✓ TAMAM</button>
   </div>
 </div>
 
 <!-- ========== DUG1: DÜĞME YERLEŞİMİ (dugme-duzen.js) ========== -->
-<div id="screen-dugme" class="screen dd-ekran" role="dialog" aria-modal="true" aria-label="🎮 Düğmeler">
+<div id="screen-dugme" class="screen dd-ekran" role="dialog" aria-modal="true" aria-label="🎮 Düğmelerin yeri">
   <div id="dd-sahne" class="dd-sahne"></div>
   <div class="dd-panel" id="dd-panel">
-    <div class="dd-satir dd-cipler" role="group" aria-label="🎮 Düğmeler">
+    <div class="dd-satir dd-cipler" role="group" aria-label="🎮 Düğmelerin yeri">
       <button type="button" class="dd-cip" data-mod="sag" aria-pressed="false">✋ Sağ el</button>
       <button type="button" class="dd-cip" data-mod="sol" aria-pressed="false">🤚 Sol el</button>
       <button type="button" class="dd-cip" data-mod="ozel" aria-pressed="false">✏️ Özel</button>
@@ -539,7 +539,7 @@
       <button type="button" id="dd-yer" class="btn btn-small" aria-label="⇅">⇅</button>
       <button type="button" id="dd-bitti" class="btn btn-small btn-play">✓ Bitti</button>
     </div>
-    <p class="dd-ipucu">👆 Sürükle</p>
+    <p class="dd-ipucu">👆 Düğmeyi tut, istediğin yere sürükle</p>
   </div>
 </div>
 

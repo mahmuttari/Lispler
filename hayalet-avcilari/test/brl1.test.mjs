@@ -66,7 +66,7 @@ try {
   ok('18 sn sonra sevinip gider, 45 sn dolunca yine çağrılır', /sevin/.test(son.a) && son.n === 0 && son.bekle > 40 && !son.erken && son.sonra, JSON.stringify(son));
 
   const takip = await p.evaluate(() => { __bas('okcu', 5); __adim(2); let enUzak = 0; __adim(6, () => { game.player.x += Math.min(260 / 60, Math.max(0, game.worldW - 80 - game.player.x)); }); __adim(1.5); enUzak = Math.max(...brl.asker.map((a) => Math.hypot(a.x - game.player.x, a.y - game.player.y))); return { enUzak, sol: brl.asker.every((a) => a.x < game.player.x + 5) }; });
-  ok('yürüyen avcının arkasından gelir', takip.enUzak < 150 && takip.sol, JSON.stringify(takip));
+  ok('yürüyen avcıdan kopmaz (YLD1: sırada değil, serbest gezer)', takip.enUzak < 270, JSON.stringify(takip));
 
   const duvar = await p.evaluate(() => { __bas('okcu', 1); __adim(2); const P = game.player; game.walls = [{ x: P.x + 60, y: P.y - 260, w: 40, h: 520 }]; P.x += 230; brl.sonX = P.x; __adim(5); return { engel: collidesWalls(P.x - 150, P.y, 10), ic: brl.asker.some((a) => collidesWalls(a.x, a.y, 8)), uz: brl.asker.map((a) => Math.round(Math.hypot(a.x - P.x, a.y - P.y))) }; });
   ok('duvara takılmaz, içinde kalmaz', duvar.engel && !duvar.ic && duvar.uz.every((d) => d < 160), JSON.stringify(duvar));

@@ -12009,19 +12009,12 @@ function botKanatNoktasi(b, P, G, dt) {
     b.kanatR = 90 + (n * 37 % 5) * 12; b.kanatSure = 4.5 + (n * 53 % 7) * 0.5;
   }
   b.kanatKay = (b.kanatKay || 0) + dt * 0.55; // BOT5: ileri geri salınım daha yavaş
-  let av = null, avD = 330;
-  for (const g of game.ghosts) {
-    if (g.temassiz) continue;
-    const dg = Math.hypot(g.x - P.x, g.y - P.y);
-    if (dg < avD) { avD = dg; av = g; }
-  }
-  // BOT5: hedef hayalet her karede en yakına atlamasın; eskisi hâlâ yakınsa ve yeni aday belirgin yakın değilse eskisi kalır
-  const eski = b._av;
-  if (eski && eski !== av && !eski.temassiz && !(eski.hp <= 0) && game.ghosts.includes(eski)) {
-    const od = Math.hypot(eski.x - P.x, eski.y - P.y);
-    if (od < 380 && od < avD + 70) { av = eski; avD = od; }
-  }
-  b._av = av;
+  // YLD1: bot hedefini kendi seçer (yoldas.js); BOT5'teki "her karede hedef değiştirmesin" payı orada
+  const av = b._av = yoldasHedefSec(b, (g) => !g.temassiz && !(g.hp <= 0), 340);
+  if (!av) { // boşta: kendi noktasına gider, durur, bakınır; açık yer yoksa aşağıdaki eski yan nokta
+    const y = yoldasGez(b, { rMin: 80, rMax: 210, varis: 26, engel: (x, yy) => botEngel(x, yy, b.r + 4) }, dt);
+    if (y) return y;
+  } else if (b.yg) b.yg.var = false;
   const hz = Math.hypot(b._pvx, b._pvy);
   if (hz > 25) { b._fx = b._pvx / hz; b._fy = b._pvy / hz; }
   const nokta = (yan) => {
@@ -12035,7 +12028,8 @@ function botKanatNoktasi(b, P, G, dt) {
       nx = P.x + (-fy * yan * 0.9 + fx * ileri) * b.kanatR; ny = P.y + (fx * yan * 0.9 + fy * ileri) * b.kanatR;
     }
     const dx = nx - P.x, dy = ny - P.y, d = Math.hypot(dx, dy);
-    if (d > 170) { nx = P.x + dx / d * 170; ny = P.y + dy / d * 170; }
+    const enCok = av ? 250 : 170; // YLD1: kendi hayaletinin peşinde avcıdan biraz daha açılabilir
+    if (d > enCok) { nx = P.x + dx / d * enCok; ny = P.y + dy / d * enCok; }
     if (nx < 30 || ny < 30 || nx > game.worldW - 30 || ny > game.worldH - 30) return null;
     if (botEngel(nx, ny, b.r + 4) || !botGorus(G, P.x, P.y, nx, ny) || !botGorus(G, b.x, b.y, nx, ny)) return null;
     return { x: nx, y: ny };
@@ -12102,8 +12096,8 @@ function updateBot(dt, now, b = game.bot) {
   }
   b.yhKip = kip;
   const gX = kip === 0 ? b.yhX - b.x : dx, gY = kip === 0 ? b.yhY - b.y : dy, gd = Math.hypot(gX, gY) || 1;
-  if (gd > durMesafe) {
-    const hizMax = P.speed * (kanat ? (gd > 140 ? 1.35 : gd > 60 ? 1.2 : gd > 30 ? 1.0 : 0.9) : 0.95) // uzaksa yetişir, yakında sakin
+  if (gd > durMesafe && !(kanat && kanat.dur)) { // YLD1: noktasına varınca gerçekten durur
+    const hizMax = P.speed * (kanat && kanat.hizKat ? kanat.hizKat : kanat ? (gd > 140 ? 1.35 : gd > 60 ? 1.2 : gd > 30 ? 1.0 : 0.9) : 0.95) // uzaksa yetişir, yakında sakin
       * (typeof botHizCarpan === "function" ? botHizCarpan(b) : 1); // BDY1: hasarlı bot yavaşlar
     const yav = kip === 0 ? Math.min(1, 0.15 + (gd - durMesafe) / 60) : 1;
     istX = (gX / gd) * hizMax * yav; istY = (gY / gd) * hizMax * yav;
@@ -12151,7 +12145,9 @@ function updateBot(dt, now, b = game.bot) {
   // kadar son hedef yönünde kalır, sonra yine oyuncuya bakar. drawBot, adım ve namlu ucu bu tek açıyı kullanır.
   if (hedef) b.hedefAci = Math.atan2(hedef.x - b.x, hedef.y - b.y);
   else if ((b.aimRaise || 0) <= 0.4) b.hedefAci = null;
-  const bakisHedef = Number.isFinite(b.hedefAci) ? b.hedefAci : Math.atan2(P.x - b.x, P.y - b.y);
+  const bakisHedef = Number.isFinite(b.hedefAci) ? b.hedefAci : kanat && Math.hypot(b.hzX || 0, b.hzY || 0) > 30 ? Math.atan2(b.hzX, b.hzY) // YLD1: gezerken gittiği yere bakar
+      : kanat && kanat.dur && b.yg ? (b.bakisAci || 0) + Math.sin(now / 900 + b.yg.tempo * 20) * 0.35 * dt // dururken hafifçe bakınır
+        : Math.atan2(P.x - b.x, P.y - b.y);
   if (!Number.isFinite(b.bakisAci)) b.bakisAci = bakisHedef;
   else { // BOT5: bakış hedefler arasında anında sıçramaz, saniyede en çok 9 rad döner (180° ≈ 0,35 sn)
     const bf = Math.atan2(Math.sin(bakisHedef - b.bakisAci), Math.cos(bakisHedef - b.bakisAci)), bm = 9 * dt;

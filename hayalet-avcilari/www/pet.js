@@ -88,15 +88,9 @@ function petVur(g, dmg) {
 }
 
 function petHedefi(p) {
-  let hedef = null, en = Infinity;
-  for (const g of game.ghosts) {
-    if (g.cikis > 0) continue; // DNT-A-12: yuvadan belirmekte olan hayalet vurulamaz (mermide olduğu gibi)
-    if (g.elit && typeof elitHedefDisi === "function" && elitHedefDisi(g)) continue; // DNT-A-12: görünmez gölge elit hedef olmaz
-    if (Math.hypot(g.x - game.player.x, g.y - game.player.y) > PET_TASMA) continue;
-    const d = Math.hypot(g.x - p.x, g.y - p.y);
-    if (d < en) { en = d; hedef = g; }
-  }
-  return hedef;
+  // YLD1: hedefini kendi seçer (yoldas.js): yakın olanı, öteki yoldaşların uğraşmadığını yeğler
+  return (p._hdf = yoldasHedefSec(p, (g) => !(g.cikis > 0) // DNT-A-12: yuvadan belirmekte olan hayalet vurulamaz (mermide olduğu gibi)
+    && !(g.elit && typeof elitHedefDisi === "function" && elitHedefDisi(g)), PET_TASMA)); // DNT-A-12: görünmez gölge elit hedef olmaz
 }
 
 const PET_ADIM_PERIYOT = 2 * Math.PI / 16; // yurume*16 radyan: bir devir = bir yürüyüş döngüsü
@@ -141,8 +135,9 @@ function petGuncelle(dt, now) {
   p.saldiri = Math.max(0, p.saldiri - dt * 4);
   p.kanat += dt;
   const hedef = oy.dead ? null : petHedefi(p);
-  let yurudu = false, vuruyor = false;
+  let yurudu = false, vuruyor = false, dinleniyor = false;
   if (hedef) {
+    if (p.yg) p.yg.var = false;
     const menzil = hedef.r + p.r + tanim.uzanma;
     const d = Math.hypot(hedef.x - p.x, hedef.y - p.y);
     if (d > menzil || (tanim.ates && typeof atisYoluAcik === "function" && !atisYoluAcik(p.x, p.y, hedef))) yurudu = petYuru(p, hedef.x, hedef.y, hiz * 1.1, dt);
@@ -164,9 +159,13 @@ function petGuncelle(dt, now) {
       }
     }
   } else {
-    // Oyuncunun sağında dur (bot sol/arkada kalır)
-    const hx = oy.x + 45, hy = oy.y + 25 + (tanim.ucar ? -30 : 0);
-    if (Math.hypot(hx - p.x, hy - p.y) > 18) yurudu = petYuru(p, hx, hy, hiz, dt);
+    // YLD1: kendi başına gezer (yoldas.js); açık yer bulamazsa oyuncunun sağına döner
+    const y = yoldasGez(p, { rMin: 60, rMax: 170, engel: tanim.ucar ? () => false : (x, yy) => petEngel(x, yy, p.r + 2) }, dt);
+    if (y) { dinleniyor = y.dur; if (!y.dur) yurudu = petYuru(p, y.x, y.y, hiz * y.hizKat, dt); }
+    else {
+      const hx = oy.x + 45, hy = oy.y + 25 + (tanim.ucar ? -30 : 0);
+      if (Math.hypot(hx - p.x, hy - p.y) > 18) yurudu = petYuru(p, hx, hy, hiz, dt);
+    }
   }
   p.saldiriyor = vuruyor;
   // ADM1: pet adımı da gidilen yoldan akar (yurume * 16 = radyan; bir devir ≈ bir tam yürüyüş döngüsü, PET_ADIM_CEVRIM px)
@@ -175,7 +174,7 @@ function petGuncelle(dt, now) {
   if (!tanim.ucar && !hedef) {
     if (p.sonMesafe === undefined) { p.sonMesafe = 1e9; p.ilerlemeSure = 0; }
     const dp = Math.hypot(oy.x - p.x, oy.y - p.y) || 1;
-    if (dp <= 110 || dp <= p.sonMesafe - 20) { p.sonMesafe = dp; p.ilerlemeSure = 0; } // yanında duruyorsa takılma sayılmaz
+    if (dp <= (p.yg && p.yg.var ? 260 : 110) || dp <= p.sonMesafe - 20) { p.sonMesafe = dp; p.ilerlemeSure = 0; } // yanında duruyorsa takılma sayılmaz
     else p.ilerlemeSure += dt;
     if (p.ilerlemeSure > 2.5) {
       const yer = suGecidiTemizYer(oy.x, oy.y, p.r, petEngel, [45, 25]);
@@ -183,7 +182,7 @@ function petGuncelle(dt, now) {
     }
   }
   // Gitmek isteyip gidemiyorsa (duvar, su) takılmıştır: 2 sn sonra oyuncunun yanına
-  p.takili = !yurudu && !vuruyor && Math.hypot(oy.x - p.x, oy.y - p.y) > PET_IZ + 30 ? p.takili + dt : (hedef && !yurudu && !vuruyor ? p.takili + dt : 0);
+  p.takili = dinleniyor ? 0 : !yurudu && !vuruyor && Math.hypot(oy.x - p.x, oy.y - p.y) > PET_IZ + 30 ? p.takili + dt : (hedef && !yurudu && !vuruyor ? p.takili + dt : 0);
   if (Math.hypot(oy.x - p.x, oy.y - p.y) > 650 || p.takili > 2) {
     const yer = tanim.ucar ? { x: oy.x + 45, y: oy.y - 5 } : suGecidiTemizYer(oy.x, oy.y, p.r, petEngel, [45, 25]);
     p.x = yer.x; p.y = yer.y; p.takili = 0;

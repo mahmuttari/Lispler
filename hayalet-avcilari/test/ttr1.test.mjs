@@ -86,4 +86,14 @@ await sina('fırtına bulutu yürüyen boss’un can çubuğunu örtmez', () => 
   for (let i = 0; i < 600; i++) { c.boss.y -= 80 / 60; c.boss.x += 1; adim(); }
   assert.ok(Math.abs(c.bl.x - c.boss.x) < 1, 'yana kayma'); assert.ok(c.boss.y - (c.bl.y + 48) > 120, `bulutun altı ${c.boss.y - c.bl.y - 48}`); // çubuğun üst kenarı ~119 px yukarıda
 });
+await sina('komşu kara çokgenleri aynı yöne çevrilir, köşeler değişmez', () => {
+  const c = {}; vm.createContext(c); vm.runInContext(kes(oku('ulke-haritasi.js'), 'function ayniYon(', 'function cokgen('), c);
+  const k = [[0, 0], [10, 0], [10, 10], [0, 10]].map(([x, y]) => ({ x, y })), ters = [...k].reverse();
+  assert.deepEqual(c.ayniYon([...k]), k); assert.deepEqual(c.ayniYon(ters), k);
+});
+await sina('mağaraya girince komik hayalet ve fotoğraf düğmesi kalkar', () => {
+  const satir = /function magaraGir\(takip = false\) \{\r?\n(.*)/.exec(oku('magara.js'))[1], c = { fta: { h: {} }, n: 0 };
+  c.ftaBitir = () => { c.n++; }; vm.createContext(c); vm.runInContext(satir, c); vm.runInContext(satir, c);
+  assert.equal(c.fta.h, null); assert.equal(c.n, 1);
+});
 console.log(sonuc.join('\n')); if (sonuc.some((s) => s[0] === '✗')) process.exit(1);

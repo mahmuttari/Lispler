@@ -691,6 +691,7 @@ function magaraHayaletleriKur(ic) {
 
 // ---- Dünya değiştirme ----
 function magaraGir(takip = false) {
+  if (typeof fta === "object" && fta.h) { ftaBitir(false); fta.h = null; } // TTR1: komik hayalet haritada kalır; mağarada süresi işlemediğinden fotoğraf düğmesi ekranda takılıyordu
   const S = _mag, P = game.player;
   const tur = S.agiz ? S.agiz.tur : magaraTurSec(P.x, P.y);
   S.giris = S.agiz ? magaraYakinAgiz(S, P.x, P.y) : 0;

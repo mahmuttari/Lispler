@@ -42,6 +42,11 @@
     return q;
   }
   let kiyilar = [], sinirlar = [], kara = [], komsu = [], kiyi = [], engel = [];
+  // TTR1: bütün komşu çokgenler tek yolda kırpılıyor (nonzero); ters yönlü ikisi üst üste binince orası delik kalır (deniz görünür). Hepsi aynı yöne çevrilir.
+  function ayniYon(c) {
+    let alan = 0; for (let i = 0, j = c.length - 1; i < c.length; j = i++) alan += c[j].x * c[i].y - c[i].x * c[j].y;
+    return alan < 0 ? c.reverse() : c;
+  }
   function cokgen(parcalar, no) {
     const c = [];
     parcalar.forEach(([tur, n], i) => { const z = zincir(tur, n, no * 10 + i); if (tur === "k") kiyilar.push(z); if (tur === "s") sinirlar.push(z); for (let j = 0; j + 1 < z.length; j++) c.push(z[j]); });
@@ -90,7 +95,7 @@
     V = window.UlkeVerisi[kod]; V.kod = kod; ({ LON0, LAT0, KX, KY, W, H } = V);
     Object.assign(YENI, { worldW: W, worldH: H, startW: 680, arenaW: 700, ortaY: V.arenaY || 0, arenaHedefX: V.arenaMerkez });
     kiyilar = []; sinirlar = []; kiyi = []; engel = [];
-    kara = V.kara.map((k, i) => cokgen(k, i + 1)); komsu = V.komsu.map((k) => k.map(P));
+    kara = V.kara.map((k, i) => cokgen(k, i + 1)); komsu = V.komsu.map((k) => ayniYon(k.map(P)));
     // AGZ1: verisi ters yönde yazılmış kara ve kıyılar çevrilir (kumsalın köpüğü denize, otu karaya baksın)
     for (const k of kara) { let a = 0; k.forEach((p, i) => { const q = k[(i + 1) % k.length]; a += p.x * q.y - q.x * p.y; }); if (a < 0) k.reverse(); }
     for (const z of kiyilar) {

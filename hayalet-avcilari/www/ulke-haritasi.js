@@ -192,6 +192,7 @@
     if (U.egik) {
       if (egikBolge(x + w / 2, y + h / 2) !== z.i) return true;
       for (const q of d.zones) { const g = q.gate; if (nehreYakin(q._gecitEgri, x, y, w, h, kademe === 3 ? 30 : 55)) return true; const pay = kademe === 3 ? 90 : 0; if (x < g.x1 + 200 - pay && x + w > g.x0 - 200 + pay && y < g.cy + 170 - pay && y + h > g.cy - 190 + pay) return true; }
+      if (!(kademe >= 2) && !U.yuvaGenis && z.i > 1 && z.i < 7) { const v = y + h / 2, s = EGRI[z.i - 2], e = EGRI[z.i - 1]; if (Math.max(x - (s.merkez + s.offset(v) + s.yari(v)), e.merkez + e.offset(v) - e.yari(v) - x - w) < 160) return true; } // DGS4: iki sınırın yaklaştığı dar geçide nesne konmaz, yoksa bölgenin gerisine girilemez
       if (CANAKKALE && x < CANAKKALE.b + 130 && x + w > CANAKKALE.a - 130 && y < CANAKKALE.c + 130 && y + h > CANAKKALE.c - 150) return true;
       return kademe >= 2 ? false : yolaUzak(tamYol(z.i - 1), x + w / 2, y + h / 2) < (kademe ? 40 : 85) + Math.max(w, h) / 2;
     }
@@ -240,7 +241,7 @@
     for (const z of game._yolculukDuzen.zones) dagDiz(z);
     susler.sort((a, b) => a.y + a.h / 2 - b.y - b.h / 2);
     for (const s of susler) {
-      const w = s.w * 0.86, h = s.h * 0.8, su = SULAR.has(s.k);
+      const w = s.w * (V.evre && (s.dag || s.sirt) ? 0.74 : 0.86), h = s.h * 0.8, su = SULAR.has(s.k);
       const o = { x: s.x - w / 2, y: s.y - h / 2 + s.h * 0.04, w, h };
       const b = [{ t: "e", x: w / 2, y: h / 2, rx: w / 2, ry: h / 2 }];
       if (su) game.waters.push(kutu(o, b)); else game.walls.push(Object.assign(kutu(o, b), { donati: true, aile: "yama" }));
@@ -261,18 +262,24 @@
   const evreParca = (E) => { const L = []; for (let i = 0; i + 1 < E.length; i++) if (!(GRI.has(E[i]) && GRI.has(E[i + 1]))) L.push([E[i], E[i + 1]]); return L; };
   const evreAt = (y) => { const L = evreParca(V.evre), f = Math.max(0, Math.min(1, (y - V.dagUc[0]) / (V.dagUc[1] - V.dagUc[0]))) * L.length, i = Math.min(L.length - 1, Math.floor(f)); return Math.round(L[i][0] + (L[i][1] - L[i][0]) * (f - i)); };
   function evreler(E) { const S = new Set(); for (const [a, c] of evreParca(E)) for (let n = Math.min(a, c); n <= Math.max(a, c); n++) for (const b of [1, 2, 3, 4]) S.add(evreAd(b, n)); return [...S]; }
+  // Yanındaki sınıra (dere ya da öbür sıradağ) uzaklık: yaklaştığı yerde dağ küçülür, arada yürünecek yer kalır
+  function komsuUzak(z, y) {
+    const e0 = z._gecitEgri || yolculukGecitEgri(z), x = e0.merkez + e0.offset(y); let d = 1e6;
+    for (const k of game._yolculukDuzen.zones) if (Math.abs(k.i - z.i) === 1) { const e = k._gecitEgri || yolculukGecitEgri(k); for (let v = -320; v <= 320; v += 40) d = Math.min(d, Math.hypot(e.merkez + e.offset(y + v) - x, v)); }
+    return d;
+  }
   function dagDiz(z, sirt) {
     const e = z._gecitEgri || yolculukGecitEgri(z), cy = sirt ? -1e6 : z.gate.cy, boy = V.dagBoy, G = !!V.evre;
     for (const q of sirt ? [sirt] : V.dag[z.i - 1]) {
-      let n = z.i, ay = 82 * boy;
+      let n = z.i, ay = 82 * boy, ax = 112 * boy;
       const koy = (y, yon) => {
         let k, w; const y0 = yon ? cy + yon * 150 : y;
-        if (G) { const b = [1, 3, 2, 4][n % 4]; k = evreAd(b, evreAt(y0)); w = (194 + 22 * Math.sin(y0 / 210 + z.i * 1.7)) * (b === 3 ? 1.06 : 1) * boy; } else { k = q.r[n % q.r.length]; w = (176 + (n * 37 % 5) * 9) * boy; }
+        if (G) { const b = [1, 3, 2, 4][n % 4]; k = evreAd(b, evreAt(y0)); w = (194 + 22 * Math.sin(y0 / 210 + z.i * 1.7)) * (b === 3 ? 1.06 : 1) * boy; w = Math.max(112 * boy, Math.min(w, (komsuUzak(z, y0) - 200) / 0.4)); ax = w * 0.5; } else { k = q.r[n % q.r.length]; w = (176 + (n * 37 % 5) * 9) * boy; }
         const h = w * oranlar[k], yy = yon ? cy + yon * ((yon < 0 ? KAPI.ust : KAPI.alt) + h / 2) : y, x = e.merkez + e.offset(yy);
         if (karada(x, yy) || karada(x, yy + 26) || karada(x, yy - 26)) susler.push(Object.assign({ k, x, y: yy, w, h, ters: G && (n >> 2) % 2 === 1 }, sirt ? { sirt: true } : { dag: z.i }));
         n++; if (G) ay = h * 0.54; return yy; // sıradağ: arkadakinin eteği öndekinin zirvesiyle örtülür
       };
-      const yuru = (y, son, yon) => { let b = 0; for (; yon > 0 ? y < son : y > son; y += 4 * yon) { b += Math.hypot((e.offset(y + 4 * yon) - e.offset(y)) / ((G ? 100 : 112) * boy), 4 / ay); if (b >= 1) { b = 0; koy(y); } } };
+      const yuru = (y, son, yon) => { let b = 0; for (; yon > 0 ? y < son : y > son; y += 4 * yon) { b += Math.hypot((e.offset(y + 4 * yon) - e.offset(y)) / ax, 4 / ay); if (b >= 1) { b = 0; koy(y); } } };
       if (cy > q.a && cy < q.b) { yuru(koy(0, -1), q.a, -1); yuru(koy(0, 1), q.b, 1); } else { koy(q.a + 30); yuru(q.a + 30, q.b, 1); }
     }
   }

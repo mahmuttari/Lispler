@@ -7862,7 +7862,7 @@ function _refreshShopIc() {
         const info = document.createElement("div");
         info.className = "item-info";
         const cosRozet = cos.efsane ? ` <span style="color:#fbbf24">${t("✨ Efsane")}</span>` : "";
-        info.innerHTML = `<div class="item-name">${CHARACTERS[charKey].name} -${cos.name === EFSANE_KOSTUM.name ? "" : " " + cos.name}${cosRozet}</div>
+        info.innerHTML = `<div class="item-name">${CHARACTERS[charKey].name} - ${cos.name}${cos.name === EFSANE_KOSTUM.name ? "" : cosRozet}</div>
                           <div class="item-desc">${t("Kostüm")}</div>`;
         item.appendChild(info);
 

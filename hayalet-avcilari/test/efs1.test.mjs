@@ -237,7 +237,7 @@ try {
     dugme.click();
     const alindi = {
       sahip: save.unlockedCostumes.kinkin.includes(3), elmas: save.elmas,
-      secili: save.selectedCostume.kinkin, rozet: item.textContent.includes('✨ Efsane'),
+      secili: save.selectedCostume.kinkin, rozet: (item.textContent.match(/Efsane/g) || []).length === 1, // TTR1: ad yeter, rozet aynı sözü yinelemez
     };
     // Başka bir sahip olunan kostüme geç, sonra efsaneyi yeniden "Giy"
     save.unlockedCostumes.kinkin.push(1);

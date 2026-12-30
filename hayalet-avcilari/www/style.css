@@ -3636,8 +3636,8 @@ body.is-tablet.dd-ters .inv-panel { inset-inline-end: auto; inset-inline-start: 
 }
 .dd-guvenli { position: absolute; border: 1px dashed rgba(255, 255, 255, 0.18); border-radius: 10px; pointer-events: none; }
 .dd-kutu { position: absolute; border-radius: 16px; touch-action: none; }
-.dd-ozelmod .dd-kutu { border: 2px dashed rgba(253, 224, 71, 0.8); cursor: grab; background: rgba(253, 224, 71, 0.06); }
-.dd-ozelmod .dd-kutu.tutulu { border-style: solid; background: rgba(253, 224, 71, 0.16); cursor: grabbing; }
+.dd-kutu { border: 2px dashed rgba(253, 224, 71, 0.8); cursor: grab; background: rgba(253, 224, 71, 0.06); }
+.dd-kutu.tutulu { border-style: solid; background: rgba(253, 224, 71, 0.16); cursor: grabbing; }
 .dd-parca {
   position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%;
   background: rgba(120, 170, 255, 0.28); border: 2px solid rgba(255, 255, 255, 0.45); pointer-events: none; line-height: 1;
@@ -3660,9 +3660,15 @@ body.is-tablet.dd-ters .inv-panel { inset-inline-end: auto; inset-inline-start: 
 .dd-boyrow label { font: 700 15px var(--font-baslik, Nunito, sans-serif); color: #fff; white-space: nowrap; }
 .dd-boyrow .vol-slider { width: 130px; }
 .dd-islem .btn { min-height: 44px; min-width: 44px; margin: 0; }
-.dd-ipucu { display: none; flex-basis: 100%; margin: 0; text-align: center; font-weight: 800; color: #fde68a; }
-.dd-ozelmod .dd-ipucu { display: block; }
+.dd-ipucu { flex-basis: 100%; margin: 0; text-align: center; font-weight: 800; color: #fde68a; }
+.dd-ekran .dd-panel { transition: opacity .15s; } .dd-ekran.dd-suruk .dd-panel { opacity: .15; pointer-events: none; }
+.emoji-btn { scale: max(0.917, var(--dugme-olcek, 1)); } /* DUG2: boy ayarı sohbet düğmesine de işler, en az 44 px */
 @media (max-width: 520px) { .dd-boyrow .vol-slider { width: 100px; } }
+/* TTR4: yatay telefonda panel, canların yanındaki sohbet düğmesini örtmez */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dd-panel { inset-inline: calc(158px + var(--sol)) auto; margin-inline: 0; width: min(calc(100% - 166px - var(--sol) - var(--sag)), 560px); }
+  .dd-cip { padding: 0 10px; } .dd-boyrow .vol-slider { width: 90px; }
+}
 /* Güç çubuğu (BUF1) eylem düğmelerinin KARŞI tarafında durur: sol elde sağ kenarda (üst üste binmez); otomatikte bugünkü yerinde */
 html body.dd-guc-sag .power-bar, html body.is-tablet.dd-guc-sag .power-bar { inset-inline-start: auto; inset-inline-end: auto; left: auto; right: calc(12px + var(--sag)); align-items: flex-end; }
 html body.dd-guc-sol .power-bar, html body.is-tablet.dd-guc-sol .power-bar { inset-inline-start: auto; inset-inline-end: auto; right: auto; left: calc(12px + var(--sol)); align-items: flex-start; }
@@ -3793,6 +3799,7 @@ html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: aut
   background: rgba(16, 9, 34, 0.94); border: 1px solid rgba(255, 201, 77, 0.7); box-shadow: var(--golge);
   color: var(--metin); font-family: var(--font-baslik); font-weight: 700; font-size: 14px; pointer-events: auto;
 }
+body:has(#screen-game.active):not(:has(#screen-gameover.active)) .sur-uyum-serit { display: none; } /* TTR2: oyun sürerken ilerleme çubuğunu örtmez; tur bitince ya da menüde çıkar */
 .sur-uyum-yazi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sur-uyum-serit button {
   flex: none; min-width: 44px; min-height: 40px; padding: 0 12px; border: none; border-radius: 10px;
@@ -4443,14 +4450,22 @@ body.oyunda #bld-yigin {
   top: var(--bld-ust, calc(80px + var(--hud-ofs) + var(--ust))); inset-inline-end: calc(12px + var(--sag)); width: min(46vw, 230px);
 }
 html[dir="rtl"] body.oyunda #bld-yigin { inset-inline-end: calc(12px + var(--sol)); }
-/* sağda büyük bir düğme (📷) ya da sağa alınmış güç sütunu varken yığın onun soluna kayar */
-body.oyunda.fta-dugme-acik #bld-yigin { margin-inline-end: 88px; }
-html body.oyunda.dd-guc-sag #bld-yigin { margin-inline-end: 96px; }
+/* BLD2 (kullanıcı, 30 Ara 2026: "Bulduğumuzun kart bilgisi ekranın tam ortasında çıkıyor. Kenarda çıksın."):
+   sağda 📷 düğmesi ya da güç sütunu varken yığın yalnız geniş ekranda sola kayar; dik telefonda kayınca kart ortaya geliyordu,
+   orada yığın kenarda kalır, 📷 düğmesi yığının altına iner. */
+@media (min-width: 600px) {
+  body.oyunda.fta-dugme-acik #bld-yigin { margin-inline-end: 96px; }
+  html body.oyunda.dd-guc-sag:has(#power-bar .buf) #bld-yigin { margin-inline-end: 96px; }
+}
+@media (max-width: 599px) {
+  body.oyunda .fta-btn { top: max(34%, min(52%, calc(var(--bld-ust, 110px) + 186px))); }
+}
 html body.oyunda #bld-yigin > * {
   position: relative; inset: auto; margin: 0; transform: none; max-width: 100%; box-sizing: border-box; pointer-events: none;
   white-space: normal; text-align: start; opacity: 0.92; animation: bldGir 0.32s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
-html body.oyunda #bld-yigin > :is(.toast, .bnr-serit, .gec1-banner, #elit-bant):not(.show) { display: none; }
+/* BLD2: kapalı mağara kartı da yer tutmaz (görünmeden yer tutup sonraki kartları ekranın ortasına itiyordu) */
+html body.oyunda #bld-yigin > :is(.toast, .bnr-serit, .gec1-banner, #elit-bant, .mag-bilgi):not(.show) { display: none; }
 @keyframes bldGir { from { opacity: 0; transform: translateY(-12px) scale(0.85); } }
 html body.oyunda #bld-yigin > .cik { opacity: 0; transform: scale(0.85); transition: opacity 0.3s, transform 0.3s; }
 html body.oyunda #bld-yigin > .gec1-banner { padding: 6px 12px; font-size: 13px; }
@@ -4462,6 +4477,11 @@ html body.oyunda #bld-yigin > .kol-bildirim.parilti { animation: bldGir 0.32s cu
 #bld-yigin .kol-bildirim-simge { width: 36px; height: 36px; font-size: 28px; flex: none; }
 #bld-yigin .kol-bildirim-yazi { font-size: 12px; min-width: 0; }
 #bld-yigin .kol-bildirim-yazi :is(b, span, small) { font-size: 11.5px; white-space: normal; }
+/* mağara canlısının bilgisi: küçük resim, dar kenar boşluğu */
+html body.oyunda #bld-yigin > .mag-bilgi { gap: 8px; padding: 6px 10px 6px 6px; border-radius: 14px; font-size: 12.5px; line-height: 1.25; }
+#bld-yigin .mag-bilgi-resim { flex-basis: 38px; height: 38px; }
+#bld-yigin .mag-bilgi-resim img { max-width: 34px; max-height: 34px; }
+#bld-yigin .mag-bilgi-yazi b { font-size: 14px; }
 /* çekilen fotoğraf: küçük polaroid, yazılar yanında */
 html body.oyunda #bld-yigin > .fta-foto { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; padding: 5px 10px 5px 6px; border-radius: 13px;
   background: rgba(30, 12, 60, 0.72); border: 1px solid rgba(253, 224, 71, 0.6); }

@@ -37,11 +37,32 @@ async function calistir(dil, en, boy) {
     game.ghosts = []; game.spawnTimer = 1e9; game.bossSpawnTimer = 1e9; game.player.invuln = 1e9;
     window.__kutu = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
     window.__temiz = () => document.querySelectorAll('#bld-yigin > :is(.kol-bildirim, .kol-kutlama, .fta-foto, .fta-kutlama)').forEach((e) => e.remove());
+    const magKapat = window.__temiz; window.__temiz = () => { magKapat(); magaraBilgiKapat(); };
   });
   await bekle(400);
 
+  // BLD2: mağara kartı kapandıktan sonra ve 📷 düğmesi açıkken bulunan kart yine kenarda, yığının başında; düğmeyle çakışmaz
+  await p.evaluate(() => { magaraBilgiGoster(3); magaraBilgiKapat(); });
+  for (const sinif of ['fta-dugme-acik', 'dd-guc-sag']) {
+    await p.evaluate((s) => {
+      __temiz(); document.querySelectorAll('#bld-yigin > .show').forEach((e) => e.classList.remove('show'));
+      if (s === 'fta-dugme-acik') ftaDugme(true); else document.body.classList.add(s);
+      kolGoster({ id: KOL_SERILER[0].kartlar[0][0], yeni: true }, 0, 0);
+    }, sinif);
+    await bekle(330); // düğmeyi 400 ms'lik denetim kapatabilir
+    const d = await p.evaluate((s) => {
+      if (s === 'fta-dugme-acik') ftaDugme(true);
+      const ust = [...document.querySelectorAll('#bld-yigin > *')].filter((e) => e.offsetHeight && !e.matches('.kol-bildirim') && e.offsetTop < document.querySelector('.kol-bildirim').offsetTop);
+      const r = { ust: ust.map((e) => [e.id || e.className, e.classList.contains('show'), e.offsetHeight]), k: __kutu('.kol-bildirim'), f: s === 'fta-dugme-acik' ? __kutu('#fta-btn') : null, hud: __kutu('#screen-game .hud-right'), w: innerWidth, rtl: document.documentElement.dir === 'rtl' };
+      ftaDugme(false); document.body.classList.remove('dd-guc-sag'); return r;
+    }, sinif);
+    const kes = d.f && d.k.r > d.f.l && d.k.l < d.f.r && d.k.b > d.f.t && d.k.t < d.f.b;
+    ok(`${et}: ${sinif} açıkken kart kenarda ve yığının başında`, d.k && (d.rtl ? d.k.l : d.w - d.k.r) < (d.w < 600 ? 30 : 130) && d.ust.every((u) => u[1]) && d.k.t < d.hud.b + 24 + d.ust.reduce((t, u) => t + u[2] + 6, 0) && !kes, d);
+  }
+
   // 1) Her bildirim sağ üstte; ekranın ortası (oyuncu) açık; dokunmayı engellemez
   const turler = {
+    'mağara canlısı bilgisi': ['#mag-bilgi', () => magaraBilgiGoster(3)], // BLD2: ilk sırada, kapanınca sonrakileri itmesin
     'yeni kart': ['.kol-bildirim', () => kolGoster({ id: KOL_SERILER[0].kartlar[0][0], yeni: true }, 0, 0)],
     'hayalet fotoğrafı': ['.fta-foto', () => ftaFotoGoster(3, 3, true, 30, false)],
     'seri tamam': ['.kol-kutlama-kutu', () => kolSeriKutla({ seri: KOL_SERILER[0].id })],

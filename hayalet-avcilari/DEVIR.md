@@ -1,5 +1,11 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### PLAY84: 3.34.0 (84) Google Play üretimine GÖNDERİLDİ, incelemede (30 Ara 2026). Kullanıcı (03:16Z): "Başla düzeltmesini ve hız ayarını oyundar.net'e yayınla, sonra yeni sürümü Google Play'e yayınla"
+- İçerik: 3.33.0 (83) + SIG2, HIZ1, TLF1. 83'ün yerini alır. Kod commit'i fe7e77ff, derleme 52736246765, gönderim 52739919576. Sıradaki versionCode ≥ 85.
+- Paket denendi: Android 14 öykünücü, 360×780, üç düğmeli gezinme; menü, Çevrimiçi Oyna, Dünya Turu'nda Başla ve Türkiye bölümü, çökme yok. Öykünücüde payı Android verdi (sayfa çubuğun üstünde bitiyor); WebView ≥ 140 yolu yalnız sig1 taklidiyle sınandı. Gerçek telefonda denenmedi.
+- Sınamalar: magaza-not, cevrimici-akicilik 21, srv14b, kpr-srv, oda1, ayr1, hiz1, sig1 241, dil geçti. srv6 yük altında 27/29 (7b, 8b sınırda), tek başına üç kez 29/29. bay1 13/19: 83'teki gibi eski kaynak sabitlerini bekleyen maddeler.
+- Açık: Android'in geri düğmesi alt ekranda bile uygulamadan çıkarır (backButton kodu yok; eskiden beri).
+
 ### HIZ1: avcı, hayalet ve boss hızları yavaşlatıldı. YAYINDA: 30 Ara 2026 oyundar.net. Kullanıcı (30 Ara 03:16Z): "Başla düzeltmesini ve hız ayarını oyundar.net'e yayınla, sonra yeni sürümü Google Play'e yayınla" (Play ayrı işte)
 - Kullanıcı (29 Ara 18:26Z): "Oyun çok hızlı, biraz yavaşlatmalıyız karakter bu kadar hızlanmamalı hayaletler de aynı şekilde"; 20:06Z: "Örnek oyunla eşit olan olsun". Bunlar yayın cümlesi değil.
 - Tek ayar yeri `www/cekirdek/sabitler.js` `HIZ_BIRIM = 106/720`. Avcı sınıfları 650/720/770/820 birim = 96/106/113/121 px/sn (Kinkin 192 → 106). Hayalet, boss, minyon, elit, büyü, araç, birlik eski değer × `hizOran` (0,552). Mermi hızları değişmedi (büyü hariç: avcıyı kovaladığı için yavaşladı, menzili aynı).

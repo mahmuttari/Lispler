@@ -40,7 +40,10 @@ try {
   const dosyalar = fs.readdirSync(path.join(WWW, 'gorsel')).filter((f) => f.startsWith('uh-')).map((f) => f.slice(3, -5));
   await p.evaluate((l) => {
     const S = new Set(l); window.GORSEL_VAR = (k) => S.has(k);
-    window.V_ = (kod) => { const D = UlkeDag[kod]; if (!D) return []; const r = new Set([1, 2, 3].map((n) => `kapi-${D.kapi || 1}-${n}`)); for (let i = 1; i <= 6; i++) for (const t of [].concat(D[i] || [])) for (const k of (Array.isArray(t) ? t[0] : t).split(' ')) r.add(S.has('b-' + k) ? 'b-' + k : k); return [...r]; };
+    window.V_ = (kod) => { const D = UlkeDag[kod]; if (!D) return []; const r = new Set([1, 2, 3].map((n) => `kapi-${D.kapi || 1}-${n}`)); for (let i = 1; i <= 6; i++) for (const t of [].concat(D[i] || [])) for (const k of (Array.isArray(t) ? t[0] : t).split(' ')) r.add(S.has('b-' + k) ? 'b-' + k : k);
+      const E = D.evre || [], gri = new Set([7, 21, 41]); // DGS4: sıradağın o ülkede geçen bütün evreleri
+      for (let i = 0; i + 1 < E.length; i++) if (!(gri.has(E[i]) && gri.has(E[i + 1]))) for (let n = Math.min(E[i], E[i + 1]); n <= Math.max(E[i], E[i + 1]); n++) for (const b of [1, 2, 3, 4]) r.add((n > 40 ? `t${b}-${n - 40}` : n > 20 ? `c${b}-${n - 20}` : `s${b}-${n}`));
+      return [...r]; };
   }, dosyalar);
   await p.evaluate(() => {
     window.__kur = (level = 1, tur = null) => {

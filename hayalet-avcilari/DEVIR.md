@@ -1,5 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### DGS1-4: ülke haritalarında birbirine bağlı sıradağlar. oyundar.net yayını 30 Ara 2026. Kullanıcı (30 Ara 17:18Z): "ABD ve Türkiye güzel olmuş, öteki ülkelere de geç"; (19:48Z, iş sohbeti): "Yayınla". Play yok, gerçek telefonda denenmedi
+- İstek: "Dağlar böyle sıralı bir şekilde alakasız dizilmiş oluyor. Aralarında doğru düzgün bir geçiş olsun."
+- ChatGPT'den üç sıradağ, 144 parça (`gorsel/uh-s*`, `uh-c*`, `uh-t*`): kardan ormana, gri kayadan kuma (çöl), kayadan tropik ormana. Sıcak ülkede kar yok.
+- `ulke-dag.js`: ülkeye `evre: [...]` yazılır (1-12 serin, 21-32 çöl, 41-52 sıcak; 7, 21 ve 41 aynı gri kaya, birinden ötekine oradan geçilir). `ulke-haritasi.js`: `dagDiz`, `evreAt`, `komsuUzak` (dere ya da öbür sıradağ yakınsa dağ küçülür); iki sınırın yaklaştığı dar geçide nesne konmaz.
+- Denetim (51 ülke): dağ sırasında boşluk yok, kapılar ve yol açık, her bölgede ulaşılır yuva var. Girilemeyen cepler yayındaki sürümden az ama bitmedi (ör. Fransa 4. bölge).
+- Eski haritalar `?ulkeharita=0` ile açılır. Oda sunucusu ve Firebase kuralı değişmedi (duvarları kurucunun cihazı gönderir).
+
 ### TTR2-4 + FTA2 + BLD2 + DUG2: oyundar.net yayını 30 Ara 2026. Kullanıcı (30 Ara 17:18Z, yayın kartında): "Dördünü birlikte yayınla". Play yok, gerçek telefonda denenmedi
 - TTR2: kurucu rolü yalnız sunucu onayıyla alınır; Hayalet Topu maçı konukta da oynandı sayılır (yinelenmez); takılı "Bölüm tamam!" kutusu kapanır; sürüm şeridi oyunda gizli.
 - TTR3: önceki bölümün mağara ağzı konukta sonraki bölüme taşınmaz (`magara.js`).

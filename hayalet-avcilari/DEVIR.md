@@ -12,9 +12,9 @@
   - Yavaşlamanın ortaya çıkardığı iki hata düzeltildi: süzülen araç köprü ağzında 2 sn takılıyordu (`arac.js`, engele sürtünürken en az hızın %30'u);
     kayık çevrimiçinde harita kenarında/engel çevresinde kilitli çizgiyi azar azar aşıyordu (`kayik.js kayikAsar` + `kayikGeri`). `kyk1-oda` 8/8 temiz.
   - Yeni sunucu + eski oyun (27c0858a) iki oyunculu odada sınandı, çalışıyor: sunucu siteden önce güncellenebilir.
-  - SUNUCULAR GÜNCELLENDİ (30 Ara 2026, kullanıcı 29 Ara 21:54Z: "Sunucu için de gerekli güncellemeleri yap"): İstanbul `ca5948bf`, Cloudflare Worker `48346333` (öncekisi `2e7691a0`). SİTE DEĞİLDİR. Site yayınına dek
+  - SUNUCULAR GÜNCELLENDİ (30 Ara 2026, kullanıcı 29 Ara 21:54Z: "Sunucu için de gerekli güncellemeleri yap"): İstanbul `ca5948bf`, Cloudflare Worker `48346333` (öncekisi `2e7691a0`). Site yayınına dek
     `istanbul-guncelle.sh` koşturulursa İstanbul eski koda döner (canlı dalı çeker). MT (`ev`) güncellenmedi, istemci uyumsuz sunucuyu atlar.
-### SIG2: tarayıcı çubukları açıkken Dünya Turu'nda "Başla" görünmüyordu. DÜZELTİLDİ, YEREL; web ve Play YAYIN ONAYI YOK (30 Ara 2026)
+### SIG2: tarayıcı çubukları açıkken Dünya Turu'nda "Başla" görünmüyordu. YAYINDA: 30 Ara 2026 oyundar.net. Kullanıcı (03:16Z): "Başla düzeltmesini ve hız ayarını oyundar.net'e yayınla, sonra yeni sürümü Google Play'e yayınla" (hız ve Play ayrı işlerde)
 - Kullanıcı (30 Ara, canlı oyundar.net, Android tarayıcı): "Hiç tıklanamıyor başlaya". Neden: SIG1 (d0a937c1). Android tarayıcısında `vh` çubuklar gizliyken ki boydur; harita `100vh - 380px` ile taşıyor, `overflow: hidden` kaydırmayı kesiyordu. Playwright'ta vh = dvh olduğu için SIG1 sınaması görmedi.
 - Düzeltme (`style.css` sonunda SIG2): `--boy` (100dvh, yoksa 100vh). Boy hesabı `vh` yerine `var(--boy)`; menü kutuları `height: 100%`. Dünya Turu haritası kalan yere esner; Başla, lobi düğmeleri ve Oda Kur yapışık, kutu sığmazsa kayar. Oda Kur haritası `--ust/--alt` payını düşer.
 - Kural: yeni ekranda `vh` ile boy hesabı YAPMA, `var(--boy)` kullan.

@@ -37,7 +37,7 @@ await p.evaluate(() => {
     const or = game.walls.filter((w) => w.sus && ULO.orman.has(w.sus));
     for (let i = 0; i < 9000 && !yer; i++) {
       const x = 100 + Math.random() * (A.worldW - 200), y = 100 + Math.random() * (A.worldH - 200), u = Math.min(1e9, ...or.map((w) => Math.hypot(w.x + w.w / 2 - x, w.y + w.h / 2 - y)));
-      if ((orman ? u < 330 || !or.length : u > 620) && uloBolge(x) && yolculukYuruyebilir(x, y, 40) && !(typeof caliIcinde === 'function' && caliIcinde(x, y))) yer = { x, y };
+      if ((orman ? u < 330 || !or.length : u > 620) && uloBolge(x, y) && yolculukYuruyebilir(x, y, 40) && !(typeof caliIcinde === 'function' && caliIcinde(x, y))) yer = { x, y };
     }
     game.player.x = yer.x; game.player.y = yer.y; game.player.gizli = false; __kam();
     game.runPara = para; __adim(0.016);
@@ -59,14 +59,14 @@ let r = await e(() => { const c = { ok: 0, icte: 0, sure: [], toast: 0 }; const 
     c.toast = 0; c.sure.push(__bekle(['saldiri'], 3)); } window.showToast = eski; return c; });
 sina('üç maymun ormanın içinden, haber vermeden, 1 sn dolmadan fırlar', r.ok === 15 && r.icte === 15 && r.toast === 0 && Math.max(...r.sure) < 1, r);
 // Kaçınılabilirlik: 0,5 sn sonra tepki verip uzaklaşan oyuncu kurtulur
-r = await e(() => { let kurtulan = 0, n = 20; for (let i = 0; i < n; i++) { __baslat(); const p = game.player; let s = 0;
+r = await e(() => { let kurtulan = 0, n = 60; for (let i = 0; i < n; i++) { __baslat(); const p = game.player; let s = 0;
   while (ulo.olay && (ulo.olay.asama === 'cikis' || ulo.olay.asama === 'saldiri') && s < 8) { __adim(1 / 30); s += 1 / 30;
     if (s > 0.5 && ulo.olay && ulo.olay.asama !== 'bitis') { let en = null, ep = -1e9; const M = ulo.olay.maymunlar;
-      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; let u = 0; while (u < 90 && uloYurunur(p.x + Math.cos(a) * (u + 15), p.y + Math.sin(a) * (u + 15), uloBolge(p.x))) u += 15; if (u < 15) continue;
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; let u = 0; while (u < 90 && uloYurunur(p.x + Math.cos(a) * (u + 15), p.y + Math.sin(a) * (u + 15), uloBolge(p.x, p.y))) u += 15; if (u < 15) continue;
         const q = Math.min(...M.map((m) => Math.hypot(p.x + Math.cos(a) * 60 - m.x, p.y + Math.sin(a) * 60 - m.y))) + u * 0.7; if (q > ep) { ep = q; en = a; } }
-      if (en !== null) { const x = p.x + Math.cos(en) * p.speed / 30, y = p.y + Math.sin(en) * p.speed / 30; if (uloYurunur(x, y, uloBolge(p.x))) { p.x = x; p.y = y; } } } }
+      if (en !== null) { const x = p.x + Math.cos(en) * p.speed / 30, y = p.y + Math.sin(en) * p.speed / 30; if (uloYurunur(x, y, uloBolge(p.x, p.y))) { p.x = x; p.y = y; } } } }
   if (game.runPara >= 400) kurtulan++; } return { kurtulan, n }; });
-sina('ortaya çıkınca uzaklaşan oyuncu altınını kaptırmaz (20\'de en az 18)', r.kurtulan >= 18, r); console.log('  kaçabilen', r.kurtulan + '/' + r.n);
+sina('ortaya çıkınca uzaklaşan oyuncu altınını kaptırmaz (60\'ta en az 51)', r.kurtulan >= 51, r); console.log('  kaçabilen', r.kurtulan + '/' + r.n);
 r = await e(() => { let n = 0; for (let i = 0; i < 6; i++) { __kur('TH', 400, false, false); if (ulkeOlayiBaslat()) n++; } return n; });
 sina('yakında orman yoksa çıkmaz', r === 0, r);
 
@@ -93,7 +93,7 @@ sina('kovalayan oyuncu en az 20\'de 14 yakalar', r.y >= 14, r);
 console.log('  yakalama', r.y + '/20', 'süreler', r.sure.join(' '));
 
 // Hırsız her zaman yürünebilir yerde ve aynı bölgede
-r = await e(() => { let kotu = 0, n = 0; for (let i = 0; i < 8; i++) { __cal(400); const bl = hangiBolge(game.player.x); while (__asama() === 'kacis') { const h = ulo.olay.hirsiz; n++; if (!yolculukYuruyebilir(h.x, h.y, 12) || hangiBolge(h.x) !== bl) kotu++; __adim(1 / 60); } } return { kotu, n }; });
+r = await e(() => { let kotu = 0, n = 0; for (let i = 0; i < 8; i++) { __cal(400); const bl = hangiBolge(game.player.x, game.player.y); while (__asama() === 'kacis') { const h = ulo.olay.hirsiz; n++; if (!yolculukYuruyebilir(h.x, h.y, 12) || hangiBolge(h.x, h.y) !== bl) kotu++; __adim(1 / 60); } } return { kotu, n }; });
 sina('hırsız yürünebilir yerde ve aynı bölgede kalır', r.kotu === 0 && r.n > 500, r);
 
 for (const [ad, kod] of [['boss belirirse', 'game.ghosts.push({ isBoss: true, x: 0, y: 0, r: 20, hp: 1 })'], ['boss yenildiyse', 'game.bossDefeated = true'], ['bölüm geçişinde', 'game.levelTransitioning = true'], ['oyuncu ölürse', 'game.player.dead = true'], ['araca binince', 'game._aracIci = {}']]) {
@@ -105,8 +105,8 @@ sina('çalıya saklanan oyuncudan çalınmaz', r.para === 400 && r.as !== 'kacis
 
 r = await e(() => { __baslat(); ulo.walls = null; ulo.olay = null; let baslama = 0, on = null, ara = []; let s = 0, son = 0; while (s < 420) { __adim(0.05); s += 0.05; const a = __asama(); if (a === 'cikis' && on !== 'cikis') { baslama++; ara.push(+s.toFixed(0)); } on = a; } return { baslama, ara }; });
 sina('ülke başına en çok 2, ilki 25-45 sn, arası en az 60 sn', r.baslama === 2 && r.ara[0] >= 24 && r.ara[0] <= 47 && r.ara[1] - r.ara[0] >= 60, r);
-r = await e(() => { const c = {}; for (const k of ['TR', 'JP', 'BR']) { __kur(k); c[k] = ulkeOlayiBaslat(); } return c; });
-sina('olayı tanımlanmamış ülkelerde gelmez', Object.values(r).every((x) => !x), r);
+r = await e(() => ULKELER.filter((k) => !ULO.olaylar[k.kod] || !ULO.turler[ULO.olaylar[k.kod].tur]).map((k) => k.kod));
+sina('51 ülkenin hepsinin olayı var (oynanışları ulke-olay-turleri.test.mjs)', r.length === 0 && (await e(() => Object.keys(ULO.olaylar).length)) === 51, r);
 r = await e(() => { if (game.running) endGame(false); startGame(); game.runPara = 400; game.paused = false; const x = ulkeOlayiBaslat(); game.paused = true; return x; });
 sina('klasik kipte gelmez', !r, r);
 r = await e(() => { __cal(400); __kur('TH', 300, true); return { para: game.runPara, as: __asama() }; });

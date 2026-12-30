@@ -3,7 +3,8 @@
    - ULO.olaylar: ülke kodu -> olay (tür + görsel + ses + yazılar). ULO.turler: oynanış türleri (baslat, guncelle, ciz, iptal).
      Yeni ülke = olaylar'a bir satır; yeni oynanış = turler'e bir girdi.
    - İlk tür "hirsiz": ormanın içinden haber vermeden fırlar (30 Aralık 2026, kullanıcı: "Maymunlar ormanın içinden bir anda çıkmalı"), turdaki altını (runPara) kapar, kaçar; oyuncu dokunursa altın hediyeyle döner.
-   - Ağa hiçbir şey yazılmaz: çevrimiçi odada herkesin olayı kendi cihazındadır ve yalnız kendi altınını ilgilendirir.
+   - Çevrimiçi odada herkesin olayı kendi cihazındadır; ağa yalnız oyunun var olan dondurma olayı gider (ulke-olay-turleri.js).
+   - OLY3: öteki yedi tür ulke-olay-turleri.js'de, 51 ülkenin olayları ve çevirileri ulke-olay-listesi.js'dedir.
    - Kancalar: game.js update -> ulkeOlaylariGuncelle(dt), draw -> ulkeOlaylariCiz(ctx, "arka" | "on").
    - Ormanın yeri: ulke-haritasi.js duvar kaydındaki sus alanı. */
 
@@ -50,8 +51,8 @@ function uloDeneme() {
 }
 function uloAzHareket() { return typeof aeAzHareket === "function" && aeAzHareket(); }
 function uloBoss() { return !!(game.bossDefeated || game._arenaBossDurum || (game.ghosts || []).some((g) => g && g.isBoss)); }
-function uloBolge(x) { const b = typeof hangiBolge === "function" ? hangiBolge(x) : 0; return b >= 1 && b <= 6 ? b : 0; }
-function uloYurunur(x, y, bolge) { return (!bolge || uloBolge(x) === bolge) && typeof yolculukYuruyebilir === "function" && !!yolculukYuruyebilir(x, y, ULO.ayar.r); }
+function uloBolge(x, y) { const b = typeof hangiBolge === "function" ? hangiBolge(x, y) : 0; /* ülke haritasında bölge x ve y ile belirlenir */ return b >= 1 && b <= 6 ? b : 0; }
+function uloYurunur(x, y, bolge) { return (!bolge || uloBolge(x, y) === bolge) && typeof yolculukYuruyebilir === "function" && !!yolculukYuruyebilir(x, y, ULO.ayar.r); }
 function uloGorunur(x, y, pay) { const c = game.camera; return x > c.x + pay && x < c.x + game.W - pay && y > c.y + pay && y < c.y + game.H - pay; }
 function uloSes(ad, x, y, perde) { if (ad && typeof audio !== "undefined" && audio.canliSes) audio.canliSes(ad, x, y, 0.7, perde || 1); }
 function uloTanim() { return ULO.olaylar[typeof yolculukUlkeKodu === "function" ? yolculukUlkeKodu() : "-"] || null; }
@@ -60,10 +61,10 @@ function uloTanim() { return ULO.olaylar[typeof yolculukUlkeKodu === "function" 
 function uloOrtamUygun() {
   const p = game.player;
   return !!(game.running && game.dunyaTuru && p && !p.dead && !p.dusus && !game._aracIci && !game.evPerde && !game.menude
-    && !game.levelTransitioning && uloBolge(p.x) && !uloBoss());
+    && !game.levelTransitioning && uloBolge(p.x, p.y) && !uloBoss());
 }
 function uloUygun() {
-  return uloOrtamUygun() && !game.player.gizli && (game.runPara || 0) >= ULO.ayar.taban && !!uloTanim();
+  return uloOrtamUygun() && !game.player.gizli && !!uloTanim() && (uloTanim().tur !== "hirsiz" || (game.runPara || 0) >= ULO.ayar.taban);
 }
 
 function uloSifirla() {
@@ -123,9 +124,12 @@ function uloResim(tanim, kare) {
 function uloModelHazir(tanim) {
   const O = window.Olay3B;
   if (!tanim.model) { uloResim(tanim, 1); return true; }
-  if (!O) return ++ulo.modelBekle > 1200; // modül yüklenemedi: yedek resim
-  O.yukle(tanim.model);
-  if (O.hazirMi(tanim.model)) return true;
+  if (!O) return !!tanim.gecici && ++ulo.modelBekle > 1200; // modül yüklenemedi: yedek resim (yoksa olay gelmez)
+  const l = [tanim.model, tanim.kutu, tanim.is === "kopru" && "kutukkopru"].filter(Boolean);
+  O.yalniz(l); // önceki ülkenin kareleri bellekten çıkar
+  for (const k of l) O.yukle(k);
+  if (l.every((k) => O.hazirMi(k))) return true;
+  if (!tanim.gecici) return false;
   if (O.hata || O.sonHata) { uloResim(tanim, 1); return true; }
   return false;
 }
@@ -172,6 +176,13 @@ function uloOrmandanCikis(bolge, adet) {
   return Array.from({ length: adet }, (_, i) => n[i % n.length]);
 }
 
+// Ormanı olmayan ülke: hırsız yerdeki bir noktadan (kum, çalı dibi) fırlar
+function uloYerdenCikis(bolge, adet) {
+  const q = uloNokta(ULO.ayar.ormanYakin + 10, ULO.ayar.ormanUzak, 50, bolge);
+  if (!q) return null;
+  const a = Math.atan2(game.player.y - q.y, game.player.x - q.x), x = q.x + Math.cos(a) * 24, y = q.y + Math.sin(a) * 24;
+  return uloYurunur(x, y, bolge) ? Array.from({ length: adet }, () => ({ ix: q.x, iy: q.y, x, y, yer: true })) : null;
+}
 // Bir adım yürütür; engelde eksenleri ayrı dener. Yürüyemediyse false.
 function uloAdim(m, vx, vy, dt, bolge) {
   const x = m.x + vx * dt, y = m.y + vy * dt;
@@ -205,12 +216,12 @@ function uloKac(m, hiz, dt, bolge) {
 function uloHirsizBitis(o, ileti, n) {
   o.asama = "bitis"; o.t = 0; o.calinan = 0;
   for (const m of o.maymunlar) if (!m.dagil) m.dagil = 0.01;
-  if (ileti) showToast(t(ileti, { n }));
+  if (ileti) showToast(t(ileti, { n, e: o.tanim.simge || "" }));
 }
 
 ULO.turler.hirsiz = {
   baslat(tanim) { // haber verilmez: maymunlar ağaçların arasından bir anda fırlar
-    const bolge = uloBolge(game.player.x), n = uloOrmandanCikis(bolge, tanim.adet);
+    const bolge = uloBolge(game.player.x, game.player.y), n = (tanim.yer === 1 ? null : uloOrmandanCikis(bolge, tanim.adet)) || (tanim.yer ? uloYerdenCikis(bolge, tanim.adet) : null);
     if (!n) return null;
     const maymunlar = n.map((q, i) => ({ q, x: q.ix, y: q.iy, yon: game.player.x < q.ix ? -1 : 1, cik: i * 0.09, faz: Math.random() * 6, dagil: 0, k: 0 }));
     const yapraklar = [];
@@ -271,19 +282,19 @@ ULO.turler.hirsiz = {
     o.calinan = n; o.hirsiz = m; o.asama = "kacis"; o.t = 0;
     for (const k of o.maymunlar) if (k !== m) k.dagil = 0.01;
     showFloat("-" + n, game.player.x, game.player.y - 40, "#f87171");
-    showToast(t(o.tanim.caldi, { n }));
+    showToast(t(o.tanim.caldi, { n, e: o.tanim.simge || "" }));
     spawnHitParticles(game.player.x, game.player.y - 10);
     uloSes(o.tanim.ses, m.x, m.y, 1.4);
   },
 
   yakala(o) {
-    const h = o.hirsiz, toplam = o.calinan + ULO.ayar.hediye;
+    const h = o.hirsiz, hediye = o.tanim.hediye || ULO.ayar.hediye, toplam = o.calinan + hediye;
     game.runPara = (game.runPara || 0) + toplam;
     h.sasti = true; h.gul = false; h.aci = Math.PI / 2;
     showFloat("+" + toplam, h.x, h.y - 50, "#ffd166");
     if (typeof aeUcusEkle === "function") for (let i = 0; i < 5; i++) aeUcusEkle(h.x + (i - 2) * 12, h.y - 20 - (i % 2) * 10, "para");
     if (typeof audio !== "undefined" && audio.pickup) audio.pickup();
-    uloHirsizBitis(o, o.tanim.geri, ULO.ayar.hediye);
+    uloHirsizBitis(o, o.tanim.geri, hediye);
   },
 
   // Boss, bölüm geçişi, ölüm, araç...: çalınan altın aynen geri verilir
@@ -294,7 +305,7 @@ ULO.turler.hirsiz = {
 
   // katman "arka": henüz ağaçların içindeki maymun, üstüne orman yeniden çizilir. "on": dışarıdakiler ve uçuşan yapraklar
   ciz(o, ctx, katman) {
-    const az = uloAzHareket(), z = o.zaman, icte = (m) => m.k < 0.62;
+    const az = uloAzHareket(), z = o.zaman, icte = (m) => m.k < 0.62 && !m.q.yer;
     if (katman === "arka") {
       if (o.asama !== "cikis" && o.asama !== "bitis") return;
       for (const m of o.maymunlar) {
@@ -329,6 +340,14 @@ ULO.turler.hirsiz = {
     const kosu = !m.gul && !m.sasti, faz = z * 11 + m.faz;
     const O = window.Olay3B;
     if (o.tanim.model && O && O.hazirMi(o.tanim.model)) {
+      const T = O.TUR[o.tanim.model], ozgun = T && T.hareket.kosKese, tasi = m === o.hirsiz && o.asama === "kacis"; // maymunun kendi hareketleri var; ötekiler kos/dur/ozel
+      if (!ozgun) {
+        const zy = (o.tanim.z || 0) + (m.k < 1 ? Math.sin(m.k * Math.PI) * 38 : 0), b = (o.tanim.boy || 80) * (m.k < 1 && m.q.yer ? 0.3 + 0.7 * m.k : 1);
+        uloModelCiz(ctx, o.tanim.model, m.x, m.y, zy, m.aci || 0, m.sasti || m.gul ? "ozel" : "kos", z * (m.gul ? 1.6 : 2.6) + m.faz, b, alfa);
+        const k = tasi && typeof gorsel === "function" && gorsel("kol-kese");
+        if (k) ctx.drawImage(k, m.x - 14 + Math.cos(m.aci || 0) * b * 0.3, m.y - zy - b * 0.62 + (az ? 0 : Math.sin(z * 14) * 3), 28, 28);
+        return;
+      }
       const tur = m.sasti ? "sas" : m.gul ? "gul" : m.k < 1 ? "firla" : m === o.hirsiz ? "kosKese" : "kos";
       const evre = tur === "sas" ? Math.min(0.99, m.dagil * 1.6) : tur === "gul" ? z * 3 : tur === "firla" ? Math.min(0.99, m.k) : z * (tur === "kos" ? 3 : 2.6) + m.faz;
       const yukari = m.k < 1 ? Math.sin(m.k * Math.PI) * 38 : 0;

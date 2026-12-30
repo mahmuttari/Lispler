@@ -9717,7 +9717,7 @@ function update(dt, now) {
       const speedMul = (power && power.type === "kinkin") ? DENGE.gucHiz : 1.0;
       // DNG2: geçici × kalıcı hız bileşiği karakterin taban hızının DENGE.hizTavan katını aşmaz
       const hizSinir = (CHARACTERS[game.player.charKey] || CHARACTERS.kinkin).baseSpeed * 60 * DENGE.hizTavan;
-      const tabanYurume = Math.min(game.player.speed * speedMul * (typeof avciTakiCarpan === "function" ? avciTakiCarpan("hiz") : 1), hizSinir); // AZR4: Rüzgâr Tüyü
+      const tabanYurume = Math.min(game.player.speed * speedMul * (typeof avciTakiCarpan === "function" ? avciTakiCarpan("hiz") : 1), hizSinir) * (typeof uloHizCarpani === "function" ? uloHizCarpani() : 1); // AZR4: Rüzgâr Tüyü; OLY3: ülke olayı hızı (kısa süreli)
       // YAT1: atışta bir anlık yumuşak duraklama. ISN1 (20 Ara 2026, kullanıcı: "Online oyunda ışınlanma var"): sunucu kipinde
       // duraklama uygulanmaz; her atışta hız 16'lık adımlarla değişip AYAR olarak sunucuya gidiyor, sunucu hızı tahminden birkaç
       // adım geç uyguladığı için düzeltmeler avcıyı ileri geri sıçratıyordu. Sunucuya hep taban hız gider.

@@ -2076,7 +2076,10 @@ function canlandir(rig, d, o, dt, simdi) {
   rig.okcuCizdi = false;
   hrkIskelet(rig, d, o, dt, yuru, rec, poz || !!otur || !!o.ozel); // HRK1
   if (atisAni && d.gecis) d.gecis = null;
-  if (o.kimlik !== "bake" && dt > 0) gecisUygula(rig, d, poz ? "poz" : yuru2 ? "walk" : kl ? kl.poz : "kod", simdi);
+  if (o.kimlik !== "bake" && dt > 0) {
+    gecisUygula(rig, d, poz ? "poz" : yuru2 ? "walk" : kl ? kl.poz : "kod", simdi);
+    if (d.gecis.snap && !poz && otur !== "oturAta" && !o.ozel && rig.silahGrup && rig.dirsekSag && rig.elSol && ikiElliMi(o.charKey, o.gunKey)) onElBagla(rig, zirhAyir(o.gunKey).gun); // IKE1
+  }
   if (yuru && !tekme && o.bacakYon) { // YUR1: nişan başka yöndeyken bacaklar gidiş yönüne adımlar, üst gövde nişanda kalır
     const cs = Math.cos(o.bacakYon), sn = Math.sin(o.bacakYon);
     _bacakQ.setFromAxisAngle(_bacakEksen, o.bacakYon);
@@ -2399,6 +2402,18 @@ const IKE = {
   silah: { lazer: _ikL, buzkristal: _ikL, gokkusagi: _ikL, baloncuk: _ikB, yildiz: _ikB, firtina: _ikB, pompali: _ikP, ejder: _ikP, yesil: { on: [0, -15, -1] } },
   don: 0.55, donKar: { kent: 0.95 }, ice: 4, iceKar: { kent: 6 }, uz: 15, uzKar: { kent: 21 }, tekEl: { kornet: 1 }, ini: [13, 7], aci: [-0.45, 0.2], tep: 4,
 };
+// Bu avcı bu silahı iki elle mi tutar (Kornet'in sol kolu hiçbirine yetişmez)
+function ikiElliMi(charKey, gunKey) {
+  const g = zirhAyir(gunKey || "").gun;
+  return !IKE.tekEl[charKey] && !!(OMZ.silah[g] || IKE.silah[g]);
+}
+// Duruş geçişi eklemleri tek tek karıştırdığı için sol el silahtan ayrılır: karışımdan sonra yeniden silaha bağlanır
+function onElBagla(rig, gun) {
+  const A = IKE.silah[gun];
+  rig.kok.updateMatrixWorld(true);
+  onElHedef(rig, A ? A.on : OMZ.on, A ? -6 : -5, _okH);
+  kolCoz(rig.omuzSol, rig.kolSol, rig.dirsekSol, rig.elSol, _okH, _okKut.set(-0.7, -0.8, 0).applyQuaternion(rig.kok.getWorldQuaternion(_okKokQ)), 1);
+}
 function ikiElDurusu(rig, d, rec, charKey, A) {
   const w = Math.max(0, Math.min(1, d.nisan)), L = (q) => q[0] + (q[1] - q[0]) * w;
   rig.pozKirli = true; // sonraki duruş sıfırdan kurulsun
@@ -3543,7 +3558,7 @@ function ciz(ctx, o) {
   if (canliBen) {
     const hareketli = yuru || (secenek.shootRecoil || 0) > 0.05 || !!secenek.nisan || (secenek.aimRaise || 0) > 0.4 || !!secenek.ozel;
     if (hareketli || !d.durBas) d.durBas = simdi;
-    oyunPoz = !hareketli && simdi - d.durBas > 2500 && !!POZ_TABLO[charKey];
+    oyunPoz = !hareketli && simdi - d.durBas > 2500 && !!POZ_TABLO[charKey] && !ikiElliMi(charKey, gunKey); // IKE1: iki elle tutulan silah beklerken de bırakılmaz
     if (oyunPoz && !(typeof animAzHareket === "function" && animAzHareket())) bekle = beklemeSec(charKey, (simdi - d.durBas) / 1000, d.durBas); // BKL1
     _canliBenSay++; _canliBenPoz = oyunPoz; _canliBekle = bekle;
   }

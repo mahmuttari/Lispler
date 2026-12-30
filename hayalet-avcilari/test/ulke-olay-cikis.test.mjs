@@ -76,6 +76,29 @@ for (const kod of kodlar) {
   }, kod);
   sina(`${kod} ${r.n} çıkış, ${r.deneme} deneme: ${JSON.stringify(r.say)}`, r.n >= 8 && !r.kotu.length, r.kotu.slice(0, 4));
 }
+// Yerdeki canlı kulübe, sandık, taş, yuva gibi süslerin tabanına basmaz (haritanın kendi listelerinden bağımsız hesap)
+const yuruyen = (await e(() => Object.keys(ULO.olaylar).filter((k) => ['hirsiz', 'suru', 'odul'].includes(ULO.olaylar[k].tur) || ULO.olaylar[k].nere && ULO.olaylar[k].nere[0] !== 'gok'))).filter((k) => !secim.length || secim.includes(k));
+for (const kod of yuruyen) {
+  const r = await e((kod) => {
+    const c = { kare: 0, ustte: 0, olay: 0, yol: 0, dur: 0 };
+    for (let i = 0; i < 160 && c.olay < 8; i++) {
+      __kur(kod, 400, i === 0, null); if (!ulkeOlayiBaslat()) continue; c.olay++;
+      const K = [...(game._yolculukDonatilar || []).filter((p) => p.tur !== 'yaprak' && p.tur !== 'orumcek').map((p) => [p.x, p.y, p.w, p.h]), ...(game._ulkeDonatilar || []).map((p) => [p.x, p.y, p.b.gw, p.b.gh]), ...(game.yuvalar || []).map((p) => [p.x, p.y, p.r * 2, p.r * 2])];
+      const o = ulo.olay; let once = null;
+      for (let s = 0; s < 540 && ulo.olay; s++) {
+        __adim(1 / 60); const gir = o.giris && o.giris.k < 1;
+        for (const m of o.maymunlar || o.canlilar || (o.m ? [o.m] : [])) {
+          if (gir || m.k < 1 || m.kalkti || o.canlilar && (m.yol === undefined || m.yol < 40 || m.yol > o.uz - 40)) continue;
+          c.kare++; if (K.some(([x, y, w, h]) => Math.abs(m.x - x) < w * 0.34 && m.y > y + h * 0.2 && m.y < y + h * 0.5)) c.ustte++;
+        }
+        const h = o.asama === 'kacis' && o.hirsiz; if (h && !h.gul) { if (once) { c.yol++; if (Math.hypot(h.x - once[0], h.y - once[1]) < 0.3) c.dur++; } once = [h.x, h.y]; } else once = null;
+      }
+      ulo.olay = null;
+    }
+    return c;
+  }, kod);
+  sina(`${kod} süslerin üstüne basmaz (${r.olay} olay, ${r.kare} kare, takılma ${r.dur}/${r.yol})`, r.olay >= 4 && !r.ustte && r.dur <= r.yol * 0.15, r);
+}
 sina('sayfa hatası yok', !hatalar.length, hatalar.slice(0, 3));
 await b.close(); sunucu.close();
 console.log(`${sonuc.filter((s) => s[0] === '✓').length}/${sonuc.length}`);

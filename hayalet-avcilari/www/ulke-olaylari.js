@@ -52,7 +52,8 @@ function uloDeneme() {
 function uloAzHareket() { return typeof aeAzHareket === "function" && aeAzHareket(); }
 function uloBoss() { return !!(game.bossDefeated || game._arenaBossDurum || (game.ghosts || []).some((g) => g && g.isBoss)); }
 function uloBolge(x, y) { const b = typeof hangiBolge === "function" ? hangiBolge(x, y) : 0; /* ülke haritasında bölge x ve y ile belirlenir */ return b >= 1 && b <= 6 ? b : 0; }
-function uloYurunur(x, y, bolge) { return (!bolge || uloBolge(x, y) === bolge) && typeof yolculukYuruyebilir === "function" && !!yolculukYuruyebilir(x, y, ULO.ayar.r); }
+function uloYurunur(x, y, bolge) { return uloZemin(x, y, bolge) && !uloSusVar(x, y); } // canlı buraya basabilir mi (süsler dahil: ulke-olay-cikis.js)
+function uloZemin(x, y, bolge) { return (!bolge || uloBolge(x, y) === bolge) && typeof yolculukYuruyebilir === "function" && !!yolculukYuruyebilir(x, y, ULO.ayar.r); }
 function uloGorunur(x, y, pay) { const c = game.camera; return x > c.x + pay && x < c.x + game.W - pay && y > c.y + pay && y < c.y + game.H - pay; }
 function uloSes(ad, x, y, perde) { if (ad && typeof audio !== "undefined" && audio.canliSes) audio.canliSes(ad, x, y, 0.7, perde || 1); }
 function uloTanim() { return ULO.olaylar[typeof yolculukUlkeKodu === "function" ? yolculukUlkeKodu() : "-"] || null; }
@@ -150,7 +151,7 @@ function uloDosya(yol) {
 // Noktadan oyuncuya düz yol yürünebilir mi (maymun kayaya, suya takılıp kalmasın)
 function uloYolAcik(x, y, bolge) {
   const p = game.player, d = Math.hypot(p.x - x, p.y - y), n = Math.ceil(d / 16);
-  for (let i = 0; i < n; i++) if (!uloYurunur(x + (p.x - x) * i / n, y + (p.y - y) * i / n, bolge)) return false;
+  for (let i = 0; i < n; i++) if (!uloZemin(x + (p.x - x) * i / n, y + (p.y - y) * i / n, bolge)) return false;
   return true;
 }
 // Oyuncuya yakın bir ormanın kıyısı: içerideki başlangıç (ix, iy) ve dışarıdaki basış noktaları. Orman yakında değilse null.
@@ -164,7 +165,7 @@ function uloOrmandanCikis(bolge, adet, cins = ULO.orman, yakin = ULO.ayar.ormanY
     for (const sapma of [0, 0.35, -0.35, 0.7, -0.7]) {
       const c = Math.cos(orta + sapma), q = Math.sin(orta + sapma), k = 1 / Math.hypot(c / rx, q / ry); // elipsin kıyısı
       const x = cx + c * (k + A.r + 8), y = cy + q * (k + A.r + 8), u = Math.hypot(x - p.x, y - p.y);
-      if (u >= yakin && u <= uzak && uloGorunur(x, y, pay) && y > game.camera.y + 115 && uloYolAcik(x, y, bolge)) {
+      if (u >= yakin && u <= uzak && uloGorunur(x, y, pay) && y > game.camera.y + 115 && uloYolAcik(x, y, bolge) && !uloSusVar(x, y) && !uloSusVar(cx + c * (k + 4), cy + q * (k + 4))) {
         const ic = Math.max(0, k - 46);
         if (!uloKapida(cx + c * ic, cy + q * ic) && !uloKapida(x, y)) noktalar.push({ ix: cx + c * ic, iy: cy + q * ic, x, y });
       }
@@ -182,6 +183,11 @@ function uloAdim(m, vx, vy, dt, bolge) {
   if (Math.abs(vx) > 8) m.yon = vx < 0 ? -1 : 1;
   const x0 = m.x, y0 = m.y, bak = () => { if (m.x !== x0 || m.y !== y0) uloDon(m, Math.atan2(m.y - y0, m.x - x0), dt); return true; };
   if (uloYurunur(x, y, bolge)) { m.x = x; m.y = y; return bak(); }
+  const yan = m.yan || (m.yan = Math.random() < 0.5 ? -1 : 1); // engelin çevresinden dolan: önce son dönülen yandan
+  for (const s of [yan, -yan]) for (const a of [0.6, 1.1, 1.6]) {
+    const c = Math.cos(a * s), q = Math.sin(a * s), dx = (vx * c - vy * q) * dt, dy = (vx * q + vy * c) * dt;
+    if (uloYurunur(m.x + dx, m.y + dy, bolge) && uloYurunur(m.x + dx * 4, m.y + dy * 4, bolge)) { m.yan = s; m.x += dx; m.y += dy; return bak(); }
+  }
   if (uloYurunur(x, m.y, bolge)) { m.x = x; return bak(); }
   if (uloYurunur(m.x, y, bolge)) { m.y = y; return bak(); }
   return false;
@@ -301,16 +307,9 @@ ULO.turler.hirsiz = {
   // katman "arka": henüz ağaçların içindeki maymun, üstüne orman yeniden çizilir. "on": dışarıdakiler ve uçuşan yapraklar
   ciz(o, ctx, katman) {
     const az = uloAzHareket(), z = o.zaman, icte = (m) => m.k < 0.62 && (!m.q.tur || m.q.tur === "orman" || m.q.tur === "dag");
-    if (katman === "arka") {
-      if (o.asama !== "cikis" && o.asama !== "bitis") return;
-      for (const m of o.maymunlar) {
-        if (!icte(m) || o.asama === "bitis") continue;
-        this.maymunCiz(o, m, ctx, az, z);
-        uloOrtu(ctx, m.x, m.y, o.tanim.boy || ULO.ayar.boy3b);
-      }
-      return;
-    }
-    for (const m of [...o.maymunlar].sort((a, b) => a.y - b.y)) if (!icte(m)) this.maymunCiz(o, m, ctx, az, z);
+    if (katman === "arka" && o.asama === "cikis") for (const m of o.maymunlar) if (icte(m)) { this.maymunCiz(o, m, ctx, az, z); uloOrtu(ctx, m.x, m.y, o.tanim.boy || ULO.ayar.boy3b); }
+    for (const m of [...o.maymunlar].sort((a, b) => a.y - b.y)) if (!icte(m) && uloKatman(m) === katman) this.maymunCiz(o, m, ctx, az, z);
+    if (katman !== "on") return;
     const yp = !az && z < 1.6 && uloDosya(ULO.yaprak); // resmin sol alt yaprak dalı
     if (yp) for (const y of o.yapraklar) {
       const w = yp.naturalWidth, h = yp.naturalHeight;

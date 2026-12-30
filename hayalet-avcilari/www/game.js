@@ -12420,10 +12420,12 @@ function render() {
 
   // Engeller: su, diken, lav, duvar ve objeler — eğri hatlı, temaya özel, önbellekli (engeller.js)
   if (typeof zeminKatmaniCiz === "function") zeminKatmaniCiz(ctx); // zemin yolları (zemin-katmani.js)
+  if (typeof ulkeOlaylariCiz === "function") ulkeOlaylariCiz(ctx, "dip"); // OLY5: yapının arkasındaki canlı
   engelleriCiz(ctx, "arka");
   if (typeof yolculukGecitCiz === "function") yolculukGecitCiz(ctx); // yolculuk geçit nehirleri (yolculuk.js)
   koprulerCiz(ctx);   // sallanan ip köprüler (kopru.js)
   if (typeof yolculukCiz === "function") yolculukCiz(ctx); // yolculuk geçitleri (yolculuk.js)
+  if (typeof ulkeOlaylariCiz === "function") ulkeOlaylariCiz(ctx, "arka-alt"); // OLY5: süslerin arkasındaki canlı
   if (typeof yolculukDonatilariCiz === "function") yolculukDonatilariCiz(ctx, "arka"); // yolculuk süs objeleri (yolculuk.js)
   if (typeof ulkeDonatiCiz === "function") ulkeDonatiCiz(ctx, "arka"); // DON3 (ulke-canli-donati.js)
   if (typeof bsKatmanCiz === "function") bsKatmanCiz(ctx, "arka"); // BSK1: bordür + avcının gerisindeki sembol/3B obje (harita-yama.js)
@@ -12653,6 +12655,7 @@ function render() {
   if (_mg) magaraIcOnCiz(ctx); // MGR1: avcının önündeki mağara kayaları
   if (!_mg) { // MGR1 (girinti değişmedi)
   if (typeof magaraDisCiz === "function") magaraDisCiz(ctx, "on"); // MGR1: avcı mağara ağzının arkasındayken
+  if (typeof ulkeOlaylariCiz === "function") ulkeOlaylariCiz(ctx, "on-alt"); // OLY5
   engelleriCiz(ctx, "on");
   if (typeof yolculukDonatilariCiz === "function") yolculukDonatilariCiz(ctx, "on");
   if (typeof ulkeDonatiCiz === "function") ulkeDonatiCiz(ctx, "on");

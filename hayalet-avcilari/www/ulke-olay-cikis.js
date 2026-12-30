@@ -84,3 +84,69 @@ function uloUcTuru(x, y, yon) {
   for (const w of game.walls) if (w.sus && x + yon * 34 > w.x && x + yon * 34 < w.x + w.w && y > w.y && y < w.y + w.h) return ULO.orman.has(w.sus) ? ["orman", 40] : ULO_DAG.has(w.sus) ? ["dag", 40] : null;
   return null;
 }
+
+// ---------- süsler: haritada çarpışması olmayan kulübe, ağaç, sandık, taş, yuva... Canlı tabanlarına basmaz, çevrelerinden dolanır ----------
+const ULO_YASSI = new Set(["yaprak", "orumcek"]); // yere serili ya da havada: üstünden geçilir
+const uloSus = { im: "", liste: [], izgara: new Map() };
+function uloSusler() { // liste: [sol, üst, sağ, alt] resim kutuları
+  const s = uloSus, D = game._yolculukDonatilar || [], U = game._ulkeDonatilar || [], B = game._bsOgeler || [], Y = game.yuvalar || [], S = game.sandiklar || [], C = typeof calilarHazir === "function" ? calilarHazir() : [];
+  const im = [D.length, U.length, B.length, Y.length, S.length, C.length, game.ev ? game.ev.x : 0].join();
+  if (s.walls === game.walls && s.im === im) return s;
+  s.walls = game.walls; s.im = im; s.liste = []; s.izgara = new Map();
+  const ekle = (x, y, w, h) => {
+    const k = { x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2 }; s.liste.push(k);
+    for (let i = Math.floor((k.x0 - 30) / 128); i <= Math.floor((k.x1 + 30) / 128); i++) for (let j = Math.floor((k.y0 - 60) / 128); j <= Math.floor((k.y1 + 60) / 128); j++) { const a = i * 4096 + j, h2 = s.izgara.get(a); if (h2) h2.push(k); else s.izgara.set(a, [k]); }
+  };
+  for (const p of D) if (!ULO_YASSI.has(p.tur)) ekle(p.x, p.y, p.w, p.h);
+  for (const p of U) if (p.b) ekle(p.x, p.y, p.b.gw, p.b.gh);
+  for (const p of B) if (p.bs !== "bordur" && p.w < 400) ekle(p.x, p.y, p.w, p.h);
+  for (const p of Y) ekle(p.x, p.y, (p.r || 32) * 2, (p.r || 32) * 2);
+  for (const p of S) ekle(p.x, p.y, 46, 46);
+  for (const p of C) ekle(p.x, p.y, CALI.r * 1.6, CALI.r * 1.6);
+  if (game.ev) ekle(game.ev.x + game.ev.w / 2, game.ev.y + game.ev.h / 2, game.ev.w, game.ev.h);
+  return s;
+}
+function uloTaban(k) { const w = k.x1 - k.x0, h = k.y1 - k.y0; return { x0: k.x0 + w * 0.12 - 9, x1: k.x1 - w * 0.12 + 9, y0: k.y1 - h * 0.42 - 4, y1: k.y1 + 5 }; }
+function uloSusVar(x, y) {
+  const l = uloSusler().izgara.get(Math.floor(x / 128) * 4096 + Math.floor(y / 128));
+  if (l) for (const k of l) { const t = k.t || (k.t = uloTaban(k)); if (x > t.x0 && x < t.x1 && y > t.y0 && y < t.y1) return true; }
+  return false;
+}
+// Canlının önünde (daha aşağıda) duran, onu örtmesi gereken süs, yapı ya da dağ var mı
+function uloArkada(m) {
+  const orter = (x0, y0, x1, y1) => y1 > m.y + 2 && x0 < m.x + 16 && x1 > m.x - 16 && y0 < m.y;
+  const l = uloSusler().izgara.get(Math.floor(m.x / 128) * 4096 + Math.floor(m.y / 128));
+  if (l) for (const k of l) if (orter(k.x0, k.y0, k.x1, k.y1)) return true;
+  return false;
+}
+// Yapının/dağın çizilen kutusu (engeller.js'deki sıralamayla aynı; duvar resmi çarpışma kutusundan yüksektir)
+function uloDuvarKutu(w) {
+  const b = w.bicim, q = b && (b._objeYerlesim && b._objeYerlesim.kayit && b._objeYerlesim.kayit[0] || b._duvarYerlesim && b._duvarYerlesim.kutu);
+  return q ? [w.x + q[0], w.y + q[1], w.x + q[0] + q[2], w.y + q[1] + q[3]] : [w.x, w.y, w.x + w.w, w.y + w.h];
+}
+// Canlı bir yapının arkasında mı: tabanı canlının altında, resmi canlıya değen duvar. Hem arkada hem önde yapı varsa ya da canlı
+// göldeyse hayır (dip katmanı sudan ve öteki yapılardan önce çizilir, canlı büsbütün kaybolurdu).
+function uloDipte(m) {
+  let ortu = false;
+  for (const w of game.walls) {
+    if (w.x > m.x + 200 || w.x + w.w < m.x - 200 || w.y > m.y + 300 || w.y + w.h < m.y - 60) continue;
+    const k = uloDuvarKutu(w); if (k[0] >= m.x + 18 || k[2] <= m.x - 18) continue;
+    if (w.y + w.h > m.y + 2) { if (k[1] < m.y) ortu = true; } else if (k[3] > m.y - 50) return false;
+  }
+  return ortu && !(game.waters || []).some((s) => !s.gecit && !s.deniz && s.x < m.x + 24 && s.x + s.w > m.x - 24 && s.y < m.y + 8 && s.y + s.h > m.y - 50);
+}
+// Yerdeki canlının katmanı: "dip" yapılardan önce; oyuncunun arkası/önü, "-alt" ise süslerden önce çizilir (süs onu örter)
+function uloKatman(m) { return uloDipte(m) ? "dip" : (m.y < game.player.y ? "arka" : "on") + (uloArkada(m) ? "-alt" : ""); }
+// Sürü şeridi süslerin çevresinden kıvrılır: x'e göre y kayması; geçit yoksa null
+function uloSeritKayma(y, sol, sag) {
+  const G = [];
+  for (const k of uloSusler().liste) { const t = uloTaban(k); if (t.x1 > sol && t.x0 < sag && t.y0 < y + 32 && t.y1 > y - 32) G.push({ x0: t.x0 - 14, x1: t.x1 + 14, ust: t.y0 - 32 - y, alt: t.y1 + 32 - y }); }
+  G.sort((a, b) => a.x0 - b.x0); const B = [];
+  for (const g of G) { const s = B[B.length - 1]; if (s && g.x0 < s.x1 + 90) { s.x1 = Math.max(s.x1, g.x1); s.ust = Math.min(s.ust, g.ust); s.alt = Math.max(s.alt, g.alt); } else B.push({ ...g }); }
+  for (const b of B) b.d = -b.ust < b.alt ? b.ust : b.alt;
+  const kayma = (x) => { let e = 0; for (const b of B) { const u = x < b.x0 ? b.x0 - x : x > b.x1 ? x - b.x1 : 0, a = u >= 80 ? 0 : b.d * (0.5 + 0.5 * Math.cos(u / 80 * Math.PI)); if (Math.abs(a) > Math.abs(e)) e = a; } return e; };
+  const acik = () => { for (let x = sol; x <= sag; x += 12) { const k = y + kayma(x); if (!uloYurunur(x, k, 0) || uloSusVar(x, k - 16) || uloSusVar(x, k + 16)) return false; } return true; }; // sürü şeridin iki yanına da taşar
+  if (acik()) return kayma;
+  for (const b of B) { b.d = b.d === b.ust ? b.alt : b.ust; if (acik()) return kayma; }
+  return null;
+}

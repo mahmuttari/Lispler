@@ -70,10 +70,12 @@ await e(() => {
           || (o.asama !== 'bitis' && (o.m && o.isleyici === ULO.turler.odul && o.m || o.hirsiz || o.hazine || o.kutular && o.kutular[o.dogru] || o.canlilar && ULO.olaylar[kod].yol !== 'ucus' && o.isleyici === ULO.turler.yagmur && o.canlilar.find((m) => !m.alindi && !m.kalkti) || o.verildi === undefined && o.x !== undefined && (o.isleyici === ULO.turler.buyu || ULO.olaylar[kod].hava === 'gokkusagi') && o)) || null;
         if (h && o.kopru && !c.karsi) { const [q, r] = o.uc; if (Math.hypot(q.x - p.x, q.y - p.y) < 8) c.bas = 1; if (Math.hypot(r.x - p.x, r.y - p.y) < 8) c.karsi = 1; h = c.bas ? r : q; } // önce köprüden geç
         if (!h && o.kopru && c.bas) h = o.uc[1]; // köprünün üstünde kalma
-        if (h) { const d = Math.hypot(h.x - p.x, h.y - p.y) || 1, a = Math.min(d, p.speed * uloHizCarpani() / 60), X = p.x + (h.x - p.x) / d * a, Y = p.y + (h.y - p.y) / d * a; if (yolculukYuruyebilir(X, Y, 14)) { p.x = X; p.y = Y; } else if (yolculukYuruyebilir(X, p.y, 14)) p.x = X; else if (yolculukYuruyebilir(p.x, Y, 14)) p.y = Y; yol += a; __kam(); }
+        if (o.is === 'goster' && !o.vardi) h = Math.hypot(o.m.x - p.x, o.m.y - p.y) > 70 ? o.m : null; // hazinenin yerini bilmez, hayvanı izler
+        if (h && o.is === 'goster') { const d = Math.hypot(h.x - p.x, h.y - p.y) || 1, y = c.govde || (c.govde = {}); y.x = p.x; y.y = p.y; if (d > 4) uloAdim(y, (h.x - p.x) / d * p.speed, (h.y - p.y) / d * p.speed, 1 / 60, 0); p.x = y.x; p.y = y.y; } // oyuncu engelin çevresinden dolanır
+        else if (h) { const d = Math.hypot(h.x - p.x, h.y - p.y) || 1, a = Math.min(d, p.speed * uloHizCarpani() / 60), X = p.x + (h.x - p.x) / d * a, Y = p.y + (h.y - p.y) / d * a; if (yolculukYuruyebilir(X, Y, 14)) { p.x = X; p.y = Y; } else if (yolculukYuruyebilir(X, p.y, 14)) p.x = X; else if (yolculukYuruyebilir(p.x, Y, 14)) p.y = Y; yol += a; __kam(); }
       }
       if (davranis === 'boss' && c.sure > 2 && !c.boss) { c.boss = 1; game.ghosts.push({ isBoss: true, x: 0, y: 0, r: 20, hp: 1 }); }
-      __adim(1 / 60); c.sure += 1 / 60; if (!uloYurunur(p.x, p.y, 0) && !(typeof koprudeMi === 'function' && koprudeMi(p.x, p.y))) c.takildi = 1;
+      __adim(1 / 60); c.sure += 1 / 60; if (!uloZemin(p.x, p.y, 0) && !(typeof koprudeMi === 'function' && koprudeMi(p.x, p.y))) c.takildi = 1;
       if (Math.round(c.sure * 60) % 6 === 0) { ulkeOlaylariCiz(q, 'arka'); ulkeOlaylariCiz(q, 'on'); }
       c.enAzPara = Math.min(c.enAzPara, game.runPara); donan = Math.max(donan, G.filter((g) => (g.frozenUntil || 0) > performance.now()).length); hiz = Math.max(hiz, uloHizCarpani());
       if (o.kopru) c.kopru = 1;

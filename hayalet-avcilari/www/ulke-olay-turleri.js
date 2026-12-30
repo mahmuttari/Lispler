@@ -131,7 +131,7 @@ function uloTur(kur, adim, ciz) {
   };
 }
 // Yerdeki canlı oyuncunun arkasında mı önünde mi çizilecek
-function uloKatman(m) { return m.y < game.player.y ? "arka" : "on"; }
+// uloKatman: ulke-olay-cikis.js
 function uloSacil(o, x, y, adet, deger, z) {
   for (let i = 0; i < adet; i++) { const a = (i + Math.random() * 0.6) * Math.PI * 2 / adet, d = 34 + Math.random() * 26; uloEsyaAt(o, "para", x + Math.cos(a) * d, y + Math.sin(a) * d, z || 40, deger); }
 }
@@ -205,24 +205,28 @@ ULO.turler.suru = uloTur((T, bolge) => {
   const p = game.player, c = game.camera, nere = T.nere || ["kenar"]; let iyi = null;
   for (let i = 0; i < 13; i++) {
     const y = p.y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 30, s = { y, sol: p.x, sag: p.x };
-    if (y < c.y + 80 || y > c.y + game.H - 20 || !uloYurunur(p.x, y, bolge)) continue;
-    for (const [k, d] of [["sol", -16], ["sag", 16]]) for (let j = 0; j < 40 && uloEkranda(s[k], y, 60) && uloYurunur(s[k] + d, y, 0); j++) s[k] += d;
+    if (y < c.y + 80 || y > c.y + game.H - 20 || !uloZemin(p.x, y, bolge)) continue;
+    for (const [k, d] of [["sol", -16], ["sag", 16]]) for (let j = 0; j < 40 && uloEkranda(s[k], y, 60) && uloZemin(s[k] + d, y, 0); j++) s[k] += d;
     s.uz = s.sag - s.sol; if (s.uz < 260) continue;
+    const kayma = uloSeritKayma(y, s.sol, s.sag); if (!kayma) continue;
     for (const yon of [1, -1]) { // çıkış ucu canlıya uygun olmalı; öbür uç da bir yere varmalı
       const a = uloUcTuru(yon > 0 ? s.sol : s.sag, y, -yon), b = uloUcTuru(yon > 0 ? s.sag : s.sol, y, yon), bas = a ? nere.indexOf(a[0]) : -1;
       if (bas < 0 || !b) continue;
       const puan = s.uz - bas * 300 + Math.random() * 60;
-      if (!iyi || puan > iyi.puan) iyi = { y, sol: s.sol - (yon > 0 ? a : b)[1], sag: s.sag + (yon > 0 ? b : a)[1], uz: s.uz + a[1] + b[1], yon, puan, bas: a[0], son: b[0] };
+      const disari = (x, n) => { for (let d = 0; d <= Math.abs(n); d += 14) for (const e of [-16, 0, 16]) if (uloSusVar(x + Math.sign(n) * d, y + kayma(x + Math.sign(n) * d) + e)) return true; return false; };
+      if (disari(s.sol, -(yon > 0 ? a : b)[1]) || disari(s.sag, (yon > 0 ? b : a)[1])) continue; // giriş ve çıkış uzantısında süs varsa başka şerit
+      if (!iyi || puan > iyi.puan) iyi = { y, sol: s.sol - (yon > 0 ? a : b)[1], sag: s.sag + (yon > 0 ? b : a)[1], uz: s.uz + a[1] + b[1], yon, puan, kayma, bas: a[0], son: b[0] };
     }
   }
   if (!iyi) return null;
   const yon = iyi.yon, bas = yon > 0 ? iyi.sol : iyi.sag, ara = (T.aralik || 74) / T.hiz;
-  return { x: bas, y: iyi.y, uz: iyi.uz, uc: [iyi.bas, iyi.son], canlilar: Array.from({ length: T.adet }, (_, i) => ({ x: bas, x0: bas, y: iyi.y + (i % 2 ? 1 : -1) * (6 + Math.random() * 10), yon, aci: yon > 0 ? 0 : Math.PI, bas: 0.5 + i * ara, f: Math.random() })), kalan: T.sayi, sira: 0, ara: iyi.uz / T.hiz / T.sayi };
+  return { x: bas, y: iyi.y, uz: iyi.uz, uc: [iyi.bas, iyi.son], kayma: iyi.kayma, canlilar: Array.from({ length: T.adet }, (_, i) => ({ x: bas, x0: bas, y: iyi.y + (i % 2 ? 1 : -1) * (6 + Math.random() * 10), yon, aci: yon > 0 ? 0 : Math.PI, bas: 0.5 + i * ara, f: Math.random() })), kalan: T.sayi, sira: 0, ara: iyi.uz / T.hiz / T.sayi };
 }, (o, dt, T, p) => {
   let bitmeyen = 0; o.sayac = (o.sayac || 0) + dt;
   for (const m of o.canlilar) {
     const s = o.t - m.bas; if (s < 0) { bitmeyen++; continue; }
-    m.yol = Math.min(o.uz, s * T.hiz); m.x = m.x0 + m.yon * m.yol; if (m.yol < o.uz) bitmeyen++;
+    m.yol = Math.min(o.uz, s * T.hiz); m.x = m.x0 + m.yon * m.yol; if (m.y0 === undefined) m.y0 = m.y;
+    const ky = o.kayma(m.x); m.y = m.y0 + ky; m.aci = Math.atan2(o.kayma(m.x + m.yon * 10) - ky, m.yon * 10); if (m.yol < o.uz) bitmeyen++;
     if (!m.carpti && m.yol < o.uz && Math.hypot(m.x - p.x, m.y - p.y) < 27) { m.carpti = true; uloHizVer(0.55, 0.8); showFloat("💫", p.x, p.y - 40); if (T.tukur) uloHayaletDurdur(1.5, "💦", m.x, m.y, 170); }
     if (T.tukur && !m.tukurdu && m.yol > o.uz * 0.3 && uloHayaletDurdur(1.8, "💦", m.x, m.y, 190)) m.tukurdu = true;
   }
@@ -321,8 +325,9 @@ ULO.turler.yardim = uloTur((T, bolge) => {
   if (o.is === "goster") {
     if (o.vardi) { o.hareket = "ozel"; if (!o.buldu && uloUzak(o.hazine, p) < 74) { o.buldu = 0.01; uloSacil(o, o.hazine.x, o.hazine.y, 5, T.deger || 12, 50); showToast(t("🎁 Gizli altını buldun!")); } return o.buldu ? (o.buldu += dt) > 1.6 : false; }
     if (d > 190) { uloDon(m, Math.atan2(p.y - m.y, p.x - m.x), dt); return false; }
-    o.hareket = "kos"; const x = m.x, y = m.y, u = uloYuru(m, o.hazine.x, o.hazine.y, p.speed * 0.85, dt, o.bolge);
-    if (u < 8 || (o.takil = Math.hypot(m.x - x, m.y - y) < 0.2 ? (o.takil || 0) + dt : 0) > 0.8) { o.vardi = true; o.hazine = { x: m.x, y: m.y }; } // engele takıldıysa hazine burasıdır
+    o.hareket = "kos"; const u = uloYuru(m, o.hazine.x, o.hazine.y, p.speed * 0.85, dt, o.bolge);
+    if (o.enYakin === undefined || u < o.enYakin - 8) { o.enYakin = u; o.takil = 0; } else o.takil += dt;
+    if (u < 8 || o.takil > 1.4) { o.vardi = true; o.hazine = { x: m.x, y: m.y }; } // engel yüzünden yaklaşamıyorsa hazine burasıdır
     return false;
   }
   if (o.is === "kopru") { // iki uç arasında gider gelir, karşı kıyıya altın bırakır

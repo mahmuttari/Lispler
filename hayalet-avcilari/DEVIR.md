@@ -1,6 +1,12 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-### TTR1: baştan sona oynatma düzeltmeleri. oyundar.net yayını 30 Ara 2026. Kullanıcı (12:48Z): "22 düzeltmeyi ve harita düzeltmelerini, sınamaları bitince oyundar.net'e yayınla, sonra yeni sürümü Play'e yayınla" (Play ayrı işte)
+### 30 Aralık 2026 (yerel, MARFEN) — BLD2: bulunanların bilgi kartı kenarda (YAYINLANMADI)
+
+- Kullanıcı: "Bulduğumuzun kart bilgisi ekranın tam ortasında çıkıyor. Kenarda çıksın."
+- Neden: kapanan mağara bilgi kartı (`.mag-bilgi`) yığında görünmeden yer tutuyordu, sonraki kart ve fotoğraf avcının üstüne iniyor, yatayda ekrandan taşıyordu. Dik telefonda 📷 düğmesi (ya da sağdaki güç sütunu) yığını ortaya kaydırıyordu.
+- Çözüm: kapalı kart `display: none`; 600 px'ten dar ekranda yığın kenarda kalır, 📷 düğmesi yığının altına iner, sağdaki güç sütununun altından başlar (`--bld-ust` artık gövdede). Mağara kartı oyunda küçük. Sınama `test/bld1` (BLD2 adımları).
+
+## TTR1: baştan sona oynatma düzeltmeleri. oyundar.net yayını 30 Ara 2026. Kullanıcı (12:48Z): "22 düzeltmeyi ve harita düzeltmelerini, sınamaları bitince oyundar.net'e yayınla, sonra yeni sürümü Play'e yayınla" (Play ayrı işte)
 - Dört bilgisayarda otomatik oyuncuyla hızlı tur: düz seri 1–30 ve 51 ülke baştan sona bitti, sayfa hatası ve eksik dosya yok.
 - Harita: ev ana yola konmaz (dar paylı son kademe ile 41 ülkede ev var; UA PL FR MA SD UZ ID PH JP RU evsiz), kapalı cepteki ganimet ve hatıra ulaşılır yere alınır, dar duvarda tek kule, ülke yerleşim satırları ve komşu kara çokgenleri (`ulke-yerlesim.js` `komsu`), yetişmeyen zemin parçasının yerine düz kara rengi.
 - Arayüz: söz şeridi ve süreli güç simgeleri küçük ülke haritasının altında kalmaz (`haritadanKacir`, nara.js), yatayda hikâye sahnesi iki sütun, kutlama kartı sığar, kurucu bildirimi rol oturunca çıkar, boss yenildikten sonra bölüm bitene dek hasar yok.

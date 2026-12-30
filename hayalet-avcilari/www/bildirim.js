@@ -22,13 +22,17 @@ function bildirimKap() { return bldOyunda() ? _bldYigin : document.body; }
 
 // Yığın sağ göstergelerin altından başlar. Takım listesi uzayınca aşağı iner. Ölçüm ResizeObserver'dan gelir: oyun karesinde yerleşim zorlanmaz.
 if (typeof ResizeObserver === "function") {
-  const sag = document.querySelector("#screen-game .hud-right");
+  const sag = document.querySelector("#screen-game .hud-right"), guc = document.getElementById("power-bar");
+  // BLD2: dar ekranda güç sütunu sağdaysa yığın ortaya kaymaz, sütunun altına iner (geniş ekranda yanına kayar: style.css)
   const olc = () => {
     if (!bldOyunda()) return;
     const r = sag.getBoundingClientRect();
-    if (r.height > 0) _bldYigin.style.setProperty("--bld-ust", Math.round(r.bottom + 6) + "px");
+    if (!(r.height > 0)) return;
+    let alt = r.bottom;
+    if (guc && innerWidth < 600 && document.body.classList.contains("dd-guc-sag") && guc.querySelector(".buf")) alt = Math.max(alt, guc.getBoundingClientRect().bottom);
+    document.body.style.setProperty("--bld-ust", Math.round(alt + 6) + "px"); // gövdede: 📷 düğmesi de yığının altına iner
   };
-  if (sag) new ResizeObserver(olc).observe(sag);
+  if (sag) { const g = new ResizeObserver(olc); g.observe(sag); if (guc) g.observe(guc); }
   window.addEventListener("resize", olc);
 }
 

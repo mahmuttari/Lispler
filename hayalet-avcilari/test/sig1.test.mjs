@@ -11,10 +11,15 @@ const WWW = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'www')
 const PW = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
 const { chromium } = await import(pathToFileURL(PW).href);
 const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.m4a': 'audio/mp4' };
+// SIG2 (30 Ara): Android tarayıcısında vh, çubuklar gizliyken ki boydur (görünen alandan ~112 px uzun). Playwright bunu taklit etmez:
+// style.css sunulurken vh büyük boya çevrilir, dvh görünen alan olarak kalır. ust/alt: Play uygulamasındaki sistem çubuğu payı.
+let kip = null;
 const sunucu = http.createServer((q, r) => {
   const f = path.join(WWW, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
   if (!f.startsWith(WWW) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { 'content-type': TUR[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+  r.writeHead(200, { 'content-type': TUR[path.extname(f)] || 'application/octet-stream' });
+  if (f.endsWith('style.css') && kip) return r.end(fs.readFileSync(f, 'utf8').replace(/([\d.]+)vh\b/g, (_, n) => (n * (kip.boy + kip.cubuk) / 100).toFixed(2) + 'px') + `\n:root{--ust:${kip.ust}px !important;--alt:${kip.alt}px !important}`);
+  fs.createReadStream(f).pipe(r);
 }).listen(0);
 const adres = `http://127.0.0.1:${sunucu.address().port}/index.html`;
 const sonuclar = [];
@@ -54,7 +59,8 @@ const EKRANLAR = [
   ['Mağaza', 'openShop()', [GERI, '.shop-tabs .tab-btn:last-child'], M],
 ];
 try {
-  for (const [en, boy] of [[360, 607], [384, 696], [607, 360], [696, 384]]) {
+  for (const [en, boy, cubuk = 0, ust = 0, alt = 0] of [[360, 607], [384, 696], [607, 360], [696, 384], [360, 610, 112], [412, 730, 112], [780, 320, 60], [360, 780, 0, 32, 48]]) {
+    kip = cubuk || ust ? { boy, cubuk, ust, alt } : null; const ek = kip ? ` (çubuk ${cubuk}, pay ${ust}/${alt})` : '';
     const p = await sayfa('tr', en, boy);
     await p.evaluate(() => { save.para = 99999; save.zumrut = 999; });
     for (const [ad, ac, dugmeler, kutu] of EKRANLAR) {
@@ -69,12 +75,20 @@ try {
       }, [dugmeler, kutu]);
       let o = await bak(); // açılış canlandırması (panel aşağıdan gelir) bitene dek en çok 2 sn bekle
       for (let i = 0; i < 10 && (o.kotu.length || o.tasma > 2); i++) { await p.waitForTimeout(200); o = await bak(); }
-      sina(`${en}×${boy} ${ad}: düğmeler kaydırmadan görünür`, !o.kotu.length, JSON.stringify(o));
-      sina(`${en}×${boy} ${ad}: ekran kaymaz`, o.tasma >= 0 && o.tasma <= 2, JSON.stringify(o));
+      sina(`${en}×${boy}${ek} ${ad}: düğmeler kaydırmadan görünür`, !o.kotu.length, JSON.stringify(o));
+      sina(`${en}×${boy}${ek} ${ad}: ekran kaymaz`, o.tasma >= 0 && o.tasma <= 2, JSON.stringify(o));
+    }
+    // Kullanıcı (30 Ara, canlı): "Hiç tıklanamıyor başlaya" — uzun adlı ülke seçiliyken Başla'ya gerçekten dokunulur, oyun açılır
+    {
+      await p.evaluate(() => { document.getElementById('character-detail')?.classList.remove('open'); goToMenu(); turKaydi().acik = 46; openDunyaTuru(); }); await p.waitForTimeout(700);
+      const r = await p.evaluate(() => { const r = document.getElementById('tur-basla').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      await p.touchscreen.tap(...r); const acildi = await p.waitForFunction(() => document.getElementById('screen-game').classList.contains('active') && game.running, null, { timeout: 15000 }).then(() => true, () => false);
+      sina(`${en}×${boy}${ek} Başla'ya dokununca Dünya Turu başlar (46. ülke açık)`, r[1] < boy && acildi);
+      await p.evaluate(() => goToMenu());
     }
     // Listeler hâlâ kaydırılabilir
     await p.evaluate(() => { document.getElementById('character-detail')?.classList.remove('open'); openShop(); }); await p.waitForTimeout(250);
-    sina(`${en}×${boy} mağaza listesi kendi içinde kayar`, await p.evaluate(() => { const l = document.querySelector('#screen-shop .shop-content'); l.scrollTop = 200; return l.scrollTop > 100; }));
+    sina(`${en}×${boy}${ek} mağaza listesi kendi içinde kayar`, await p.evaluate(() => { const l = document.querySelector('#screen-shop .shop-content'); l.scrollTop = 200; return l.scrollTop > 100; }));
     await p.close();
   }
 } finally { await b.close(); sunucu.close(); }

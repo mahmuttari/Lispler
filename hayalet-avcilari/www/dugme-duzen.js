@@ -10,16 +10,19 @@
    Öğeler: joy (joystick), eylem (#inv-btn + çevresindeki silah yayı, grup), balon, totem (3 düğme, satır), arac (Ateş + İn/Bin, satır).
    Yay yönü (layoutWeaponBar, balon, totem, araç): dugmeAyna() — ana eylem düğmesi ekranın solundaysa yay sağa açılır.
    Boyut: --dugme-olcek (CSS `scale`, yalnız ≠ 1 iken tanımlı); balon/totem/araç düğmeleri JS ile boyutlanır, en az 44 px kalır.
+   DUG2 (30 Ara 2026, kullanıcı: "Butonların yeri ayarlanabilir olsun"): birlik ve sohbet düğmeleri de öğe; dikey ekranın konumları ayrı
+     alanda (`dikey`; yatayınki `konum`). `dikey` yoksa eski kayıttır, dikeyde de `konum` geçerlidir. Boş küme = o yönde varsayılan yerleşim.
+     Sürüklemek için ✏️ Özel'i seçmek gerekmez, ilk harekette kendiliğinden geçilir. ⏸ düğmesinin üstüne öğe bırakılamaz.
    Düzenleme ekranı: #screen-dugme (index.html); ızgara + hayalet örnekler, her öğe sürüklenir.
    ============================================================ */
 const DUGME_MODLAR = ["otomatik", "sag", "sol", "ozel"];
-const DUGME_OGELER = ["joy", "eylem", "balon", "totem", "arac"];
+const DUGME_OGELER = ["joy", "eylem", "balon", "totem", "arac", "birlik", "sohbet"];
 const DUGME_OLCEK_MIN = 0.8, DUGME_OLCEK_MAX = 1.3;
 const DUGME_MIN_HEDEF = 44;
 const DUGME_ARALIK = 6;
 const DUGME_ACILAR = [180, 216, 252, 288]; // game.js KNT_YAY_ACILAR ile aynı (derece; saat yönü, 0° sağ, 270° yukarı)
 const DUGME_IKON = {
-  joy: ["🕹"], eylem: ["🎒", "💣", "💣", "💣", "💣"], balon: ["🎈"], totem: ["🎯", "🛡", "⚡"], arac: ["💥", "🚗"],
+  joy: ["🕹"], eylem: ["🎒", "💣", "💣", "💣", "💣"], balon: ["🎈"], totem: ["🎯", "🛡", "⚡"], arac: ["💥", "🚗"], birlik: ["🪖"], sohbet: ["💬"],
 };
 
 const _dugmeTemiz = new WeakSet();
@@ -31,12 +34,16 @@ function dugmeDuzenTemizle(d) {
   if (d && typeof d === "object") {
     if (DUGME_MODLAR.includes(d.mod)) o.mod = d.mod;
     if (typeof d.olcek === "number" && Number.isFinite(d.olcek)) o.olcek = Math.round(Math.max(DUGME_OLCEK_MIN, Math.min(DUGME_OLCEK_MAX, d.olcek)) * 100) / 100;
-    if (d.konum && typeof d.konum === "object") {
+    const temizle = (kume) => {
+      const K = {};
       for (const k of DUGME_OGELER) {
-        const p = d.konum[k];
-        if (p && typeof p.x === "number" && typeof p.y === "number" && Number.isFinite(p.x) && Number.isFinite(p.y)) o.konum[k] = { x: _dd01(p.x), y: _dd01(p.y) };
+        const p = kume[k];
+        if (p && typeof p.x === "number" && typeof p.y === "number" && Number.isFinite(p.x) && Number.isFinite(p.y)) K[k] = { x: _dd01(p.x), y: _dd01(p.y) };
       }
-    }
+      return K;
+    };
+    if (d.konum && typeof d.konum === "object") o.konum = temizle(d.konum);
+    if (d.dikey && typeof d.dikey === "object") o.dikey = temizle(d.dikey); // DUG2
   }
   _dugmeTemiz.add(o);
   return o;
@@ -55,13 +62,19 @@ function dugmeKayit() {
 function dugmeRtl() { return getComputedStyle(document.documentElement).direction === "rtl"; }
 function dugmeEkran() { return { W: window.innerWidth, H: window.innerHeight }; }
 function dugmeOlcek() { return dugmeKayit().olcek; }
+// DUG2: ekranın şimdiki yönünün konumları (okuma)
+function dugmeDikeyMi() { const e = dugmeEkran(); return e.H > e.W; }
+function dugmeKonumlar() { const d = dugmeKayit(); return dugmeDikeyMi() && d.dikey ? d.dikey : d.konum; }
+// Bu yönde gerçekten geçerli kip: özel kipte bu yön hiç düzenlenmediyse varsayılan yerleşim
+function dugmeEtkinMod() { const d = dugmeKayit(); return d.mod === "ozel" && !dugmeKonumlar().eylem ? "otomatik" : d.mod; }
 
 // Yay (silah, balon, totem, araç) ana eylem düğmesinin hangi yanına açılır: true = sağa (düğme ekranın solunda)
 function dugmeAyna() {
   const d = dugmeKayit();
   if (d.mod === "sag") return false;
   if (d.mod === "sol") return true;
-  if (d.mod === "ozel" && d.konum.eylem) return d.konum.eylem.x < 0.5;
+  const K = dugmeKonumlar();
+  if (d.mod === "ozel" && K.eylem) return K.eylem.x < 0.5;
   return dugmeRtl();
 }
 
@@ -100,7 +113,8 @@ function dugmeSlot() { // --kn-slot (yay düğmesi tabanı)
 // balon / totem / araç düğmelerinin boyu: ölçekle çarpılır, en az 44 px
 function dugmeBoy(tur) {
   const o = dugmeOlcek(), boy = dugmeSlot();
-  const ham = tur === "balon" ? boy * o + 6 : tur === "totem" ? boy * o + 2 : tur === "ates" ? 66 * o : 52 * o;
+  const ham = tur === "balon" ? boy * o + 6 : tur === "totem" ? boy * o + 2 : tur === "ates" ? 66 * o : tur === "sohbet" ? 48 * o : 52 * o;
+  if (tur === "birlik") return Math.max(48, dugmeBoy("totem") + 6); // birlik.js
   return Math.max(DUGME_MIN_HEDEF, Math.round(ham));
 }
 // Yay düğmelerinin ölçeği: CSS scale, ama düğme 44 px'in altına inmez (50 px'lik düğme %80'de 40 px olurdu)
@@ -121,7 +135,7 @@ function dugmeYayYaricap(invW) { // layoutWeaponBar ile aynı
 function dugmeSatirBoylari(k) {
   if (k === "totem") { const s = dugmeBoy("totem"); return [s, s, s]; }
   if (k === "arac") return [dugmeBoy("ates"), dugmeBoy("bin")];
-  return [dugmeBoy("balon")];
+  return [dugmeBoy(k)]; // balon, birlik, sohbet
 }
 function dugmeSatirNoktalari(boylar, cx, cy) {
   const toplam = boylar.reduce((a, b) => a + b, 0) + DUGME_ARALIK * (boylar.length - 1);
@@ -179,15 +193,32 @@ function dugmeVarsayilanMerkezler() {
     return { x: Math.max(sz / 2 + 4, Math.min(e.W - sz / 2 - 4, cx + Math.cos(a) * R)), y: Math.max(sz / 2 + 4, Math.min(e.H - sz / 2 - 4, cy + Math.sin(a) * R)) };
   });
   M.arac = { x: (ap[0].x + ap[1].x) / 2, y: (ap[0].y + ap[1].y) / 2 };
+  const bs = dugmeBoy("birlik"), ba = (ayna ? 180 - 215 : 215) * Math.PI / 180, bR = dugmeYayYaricap(iw) + bo + 70; // birlik.js brlDugmeKonumla
+  M.birlik = { x: Math.max(bs / 2 + 6, Math.min(e.W - bs / 2 - 6, cx + Math.cos(ba) * bR)), y: Math.max(bs / 2 + 6, Math.min(e.H - bs / 2 - 6, cy + Math.sin(ba) * bR)) };
+  M.sohbet = dugmeSohbetVarsayilan();
   return M;
+}
+
+// Sohbet düğmesinin yeri style.css'ten okunur (yalnız çevrimiçi oyunda görünür; ölçerken kısa süre açılır)
+function dugmeSohbetVarsayilan() {
+  const el = document.getElementById("emoji-btn"), e = dugmeEkran();
+  if (!el) return { x: e.W - 36, y: e.H * 0.4 + 24 };
+  const eski = el.style.cssText;
+  return dugmeOlc(() => {
+    dugmeSatirTemizle(el);
+    el.style.display = "block";
+    const q = el.getBoundingClientRect();
+    el.style.cssText = eski;
+    return { x: q.left + q.width / 2, y: q.top + q.height / 2 };
+  });
 }
 
 // Özel kipte kayıtlı merkez (piksel, kenetlenmiş); özel değilse ya da öğe kayıtlı değilse null
 function dugmeOzelMerkez(k) {
-  const d = dugmeKayit();
-  if (d.mod !== "ozel" || !d.konum[k]) return null;
+  const K = dugmeKonumlar();
+  if (dugmeKayit().mod !== "ozel" || !K[k]) return null;
   const e = dugmeEkran();
-  return dugmeKenet(k, d.konum[k].x * e.W, d.konum[k].y * e.H);
+  return dugmeKenet(k, K[k].x * e.W, K[k].y * e.H);
 }
 
 // Bütün öğelerin şimdiki merkezleri (piksel)
@@ -209,7 +240,7 @@ function dugmeSatir(k, els) {
   if (!c) return false;
   const gor = els.filter((el) => el && el.style.display !== "none");
   if (!gor.length) return true;
-  const boylar = gor.map((el) => (k === "totem" ? dugmeBoy("totem") : k === "arac" ? dugmeBoy(el.id === "arac-ates" ? "ates" : "bin") : dugmeBoy("balon")));
+  const boylar = gor.map((el) => (k === "totem" ? dugmeBoy("totem") : k === "arac" ? dugmeBoy(el.id === "arac-ates" ? "ates" : "bin") : dugmeBoy(k)));
   dugmeSatirNoktalari(boylar, c.x, c.y).forEach((p, i) => {
     gor[i].style.setProperty("--bd", p.s + "px");
     gor[i].style.left = Math.round(p.x - p.s / 2) + "px";
@@ -235,7 +266,7 @@ function dugmeOzelYerlestir(id, k) { // CSS ile konumlanan düğme (joystick, #i
 function dugmeInvPanelKonumla() { // açık envanter paneli, ana düğmenin üstünde (özel kipte satır içi)
   const p = document.getElementById("inv-panel"), iv = document.getElementById("inv-btn");
   if (!p || !iv) return;
-  if (dugmeKayit().mod !== "ozel" || !dugmeKayit().konum.eylem) { dugmeSatirTemizle(p); p.style.maxWidth = ""; return; }
+  if (dugmeKayit().mod !== "ozel" || !dugmeKonumlar().eylem) { dugmeSatirTemizle(p); p.style.maxWidth = ""; return; }
   const ir = iv.getBoundingClientRect();
   if (ir.width === 0) return;
   const e = dugmeEkran(), ayna = dugmeAyna();
@@ -252,34 +283,48 @@ function dugmeInvPanelKonumla() { // açık envanter paneli, ana düğmenin üst
 function dugmeDuzenUygula() {
   const body = document.body;
   if (!body) return;
-  const d = dugmeKayit(), rtl = dugmeRtl();
+  const d = dugmeKayit(), rtl = dugmeRtl(), mod = dugmeEtkinMod();
   body.classList.toggle("dd-ters", (d.mod === "sag" && rtl) || (d.mod === "sol" && !rtl)); // CSS mantıksal konumları ters çevirir
   body.classList.toggle("dd-ozel", d.mod === "ozel");
   // güç çubuğu eylem tarafının karşısında: yay sağa açılıyorsa (eylem solda) çubuk sağ kenarda
-  const solda = d.mod !== "otomatik" && dugmeAyna();
+  const solda = mod !== "otomatik" && dugmeAyna();
   body.classList.toggle("dd-guc-sag", solda);
-  body.classList.toggle("dd-guc-sol", d.mod !== "otomatik" && !solda);
+  body.classList.toggle("dd-guc-sol", mod !== "otomatik" && !solda);
   const root = document.documentElement;
   if (d.olcek !== 1) root.style.setProperty("--dugme-olcek", String(d.olcek)); else root.style.removeProperty("--dugme-olcek");
   dugmeOzelYerlestir("joystick", "joy");
   dugmeOzelYerlestir("inv-btn", "eylem");
+  dugmeOzelYerlestir("emoji-btn", "sohbet");
   dugmeInvPanelKonumla();
   try { if (typeof layoutWeaponBar === "function") layoutWeaponBar(); } catch (_) {}
   try { if (typeof balonDugmeKonumla === "function") balonDugmeKonumla(); } catch (_) {}
   try { if (typeof totemDugmeKonumla === "function") totemDugmeKonumla(); } catch (_) {}
+  try { const bb = document.getElementById("birlik-btn"); if (bb && bb.style.display !== "none" && typeof brlDugmeKonumla === "function") brlDugmeKonumla(bb); } catch (_) {}
   try { if (typeof aracHudKonumla === "function") aracHudKonumla(); } catch (_) {}
   try { if (typeof silahSecPanelAcikMi === "function" && silahSecPanelAcikMi()) silahSecPanelKonumla(); } catch (_) {}
 }
 
 // ---------- ayar işlemleri ----------
 function dugmeKaydet() { try { persistSave(); } catch (_) {} }
+function _dugmeDoldur(M) { // M (piksel merkezler) → ekranın şimdiki yönünün kümesi
+  const d = dugmeKayit(), e = dugmeEkran(), K = {};
+  for (const k of DUGME_OGELER) { const p = dugmeKenet(k, M[k].x, M[k].y); K[k] = { x: _dd01(p.x / e.W), y: _dd01(p.y / e.H) }; }
+  if (dugmeDikeyMi()) d.dikey = K; else d.konum = K;
+}
+// Sürüklemeden önce: bu yönün kendi kümesi olsun (eski kayıtta dikey ve yatay ortaktı)
+function dugmeYonHazirla() {
+  const d = dugmeKayit();
+  if (d.mod !== "ozel") { dugmeModSec("ozel"); return; }
+  if (!d.dikey) d.dikey = JSON.parse(JSON.stringify(d.konum));
+  if (!dugmeKonumlar().eylem) _dugmeDoldur(dugmeMerkezler());
+}
 function dugmeModSec(mod) {
   const d = dugmeKayit();
   if (!DUGME_MODLAR.includes(mod) || d.mod === mod) return;
   if (mod === "ozel") { // başlangıç: o anki yerleşim
-    const M = dugmeMerkezler(), e = dugmeEkran();
-    d.konum = {};
-    for (const k of DUGME_OGELER) { const p = dugmeKenet(k, M[k].x, M[k].y); d.konum[k] = { x: _dd01(p.x / e.W), y: _dd01(p.y / e.H) }; }
+    const M = dugmeMerkezler();
+    d.konum = {}; d.dikey = {}; // öbür yön varsayılan yerleşimde kalır
+    _dugmeDoldur(M);
   }
   d.mod = mod;
   dugmeKaydet();
@@ -297,8 +342,8 @@ function dugmeSifirla() {
   dugmeDuzenUygula();
 }
 function dugmeKonumYaz(k, x, y) { // x, y piksel (merkez); kayıtta kesir
-  const d = dugmeKayit(), e = dugmeEkran(), p = dugmeKenet(k, x, y);
-  d.konum[k] = { x: _dd01(p.x / e.W), y: _dd01(p.y / e.H) };
+  const e = dugmeEkran(), p = dugmeKenet(k, x, y);
+  dugmeKonumlar()[k] = { x: _dd01(p.x / e.W), y: _dd01(p.y / e.H) };
 }
 
 // Bırakılan öğe başkasının üstündeyse en yakın boş yere itilir
@@ -309,13 +354,18 @@ function dugmeKutular(M, hariç) {
     const kb = dugmeKutu(k, k === "eylem" ? M[k].x < e.W / 2 : false);
     R[k] = { l: M[k].x - kb.l, r: M[k].x + kb.r, t: M[k].y - kb.t, b: M[k].y + kb.b };
   }
+  const pq = document.querySelector("#screen-game .pause-btn"); // DUG2: duraklat düğmesi hep basılabilir kalsın (bu ekrana oradan girilir)
+  if (pq) { const q = dugmeOlc(() => pq.getBoundingClientRect()); if (q.width) R.durakla = { l: q.left, r: q.right, t: q.top, b: q.bottom }; }
   return R;
 }
+// Aynı anda görünmeyen öğeler üst üste gelebilir: birlik yalnız tek kişilik oyunda, sohbet yalnız çevrimiçi
+function dugmeBirlikteDegil(a, b) { return (a === "birlik" && b === "sohbet") || (a === "sohbet" && b === "birlik"); }
 function dugmeCakisir(k, x, y, R) {
   const e = dugmeEkran(), ic = dugmeInvCap() / 2;
   const kutu = (ad, cx, cy, kb) => ({ l: cx - kb.l, r: cx + kb.r, t: cy - kb.t, b: cy + kb.b, ad });
   const a = kutu(k, x, y, dugmeKutu(k, k === "eylem" ? x < e.W / 2 : false));
   for (const j of Object.keys(R)) {
+    if (dugmeBirlikteDegil(k, j)) continue;
     // araç düğmeleri silah yayının, balonun ve totemlerin YERİNE geçer (araçtayken gizlenirler): onlarla çakışması sorun değil
     if ((k === "arac" && (j === "balon" || j === "totem")) || (j === "arac" && (k === "balon" || k === "totem"))) continue;
     const g = (k === "arac" || j === "arac") ? 2 : DUGME_ARALIK;
@@ -436,12 +486,11 @@ function dugmeSahneCiz() {
 }
 
 function _ddSurukleBasla(ev) {
-  if (dugmeKayit().mod !== "ozel") return;
   const kutu = ev.target.closest && ev.target.closest(".dd-kutu");
   if (!kutu || _ddSurukle) return;
   const k = kutu.dataset.oge, M = dugmeMerkezler();
   ev.preventDefault();
-  _ddSurukle = { k, id: ev.pointerId, dx: M[k].x - ev.clientX, dy: M[k].y - ev.clientY, onceki: { x: M[k].x, y: M[k].y } };
+  _ddSurukle = { k, id: ev.pointerId, dx: M[k].x - ev.clientX, dy: M[k].y - ev.clientY, onceki: { x: M[k].x, y: M[k].y }, bx: ev.clientX, by: ev.clientY, basladi: false };
   try { kutu.setPointerCapture(ev.pointerId); } catch (_) {}
   kutu.classList.add("tutulu");
 }
@@ -449,6 +498,12 @@ function _ddSurukleTasi(ev) {
   const s = _ddSurukle;
   if (!s || ev.pointerId !== s.id) return;
   ev.preventDefault();
+  if (!s.basladi) { // DUG2: dokunup bırakmak bir şey değiştirmez; ilk gerçek hareket özel kipe geçirir
+    if (Math.hypot(ev.clientX - s.bx, ev.clientY - s.by) < 6) return;
+    s.basladi = true;
+    dugmeYonHazirla();
+    dugmePanelYaz();
+  }
   dugmeKonumYaz(s.k, ev.clientX + s.dx, ev.clientY + s.dy);
   dugmeDuzenUygula();
   dugmeSahneCiz();
@@ -459,6 +514,7 @@ function _ddSurukleBitir(ev) {
   const s = _ddSurukle;
   if (!s || ev.pointerId !== s.id) return;
   _ddSurukle = null;
+  if (!s.basladi) { dugmeSahneCiz(); return; }
   const M = dugmeMerkezler(), p = dugmeItele(s.k, M[s.k].x, M[s.k].y) || s.onceki;
   dugmeKonumYaz(s.k, p.x, p.y);
   dugmeKaydet();
@@ -494,7 +550,7 @@ if (typeof window !== "undefined") {
   const kur = () => { dugmeDuzenKur(); dugmeDuzenUygula(); };
   if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", kur); else kur();
   // ekran dönünce / tablet sınıfı değişince (game.js dinleyicilerinden SONRA) yeniden yerleştir
-  const yeniden = () => setTimeout(() => { dugmeDuzenUygula(); if (_ddAcik) dugmeSahneCiz(); }, 0);
+  const yeniden = () => setTimeout(() => { _ddSurukle = null; dugmeDuzenUygula(); if (_ddAcik) dugmeSahneCiz(); }, 0);
   window.addEventListener("resize", yeniden);
   window.addEventListener("orientationchange", yeniden);
 }

@@ -450,6 +450,7 @@ function brlDugmeYaz(zorla) {
 function brlDugmeKonumla(el) {
   const inv = document.getElementById("inv-btn"), ir = inv && inv.getBoundingClientRect();
   if (!ir || !ir.width) return;
+  if (typeof dugmeSatir === "function" && dugmeSatir("birlik", [el])) return; // DUG2: özel yerleşim
   const sz = Math.max(48, (typeof dugmeBoy === "function" ? dugmeBoy("totem") : 48) + 6);
   const bo = (typeof dugmeSlot === "function" ? dugmeSlot() : 47) * (typeof dugmeOlcek === "function" ? dugmeOlcek() : 1);
   const R = Math.max(bo * 1.8, ir.width / 2 + bo / 2 + 10) + bo + 70, ayna = typeof dugmeAyna === "function" && dugmeAyna();

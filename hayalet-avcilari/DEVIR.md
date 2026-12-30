@@ -1,5 +1,11 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### DUG2: düğmelerin yeri ayarlanabilir (DUG1'in tamamlanması). YEREL, dal dugme-yeri; YAYIN ONAYI YOK (30 Ara 2026)
+- Kullanıcı (30 Ara, asistan sohbeti; koordinatör aktardı): "Butonların yeri ayarlanabilir olsun."
+- `dugme-duzen.js`: Özel seçmeden doğrudan sürüklenir; birlik ve sohbet düğmeleri de taşınır; dikey (`dikey`) ve yatay (`konum`) ayrı kaydedilir, eski kayıtta `dikey` yoksa `konum` iki yönde de geçerli. ⏸ düğmesinin üstüne bırakılamaz. Hiç ayar yapmayanda yerleşim değişmez.
+- Düğmenin adı "🎮 Düğmelerin yeri" (Duraklat ve Ses ekranı, 6 dil). Silah yayı ana düğmeyle birlikte, üç totem tek öğe olarak taşınır.
+- Sınama: `test/dug2.test.mjs` (gerçek dokunuşla sürükleme).
+
 ### TTR1: baştan sona oynatma düzeltmeleri. oyundar.net yayını 30 Ara 2026. Kullanıcı (12:48Z): "22 düzeltmeyi ve harita düzeltmelerini, sınamaları bitince oyundar.net'e yayınla, sonra yeni sürümü Play'e yayınla" (Play ayrı işte)
 - Dört bilgisayarda otomatik oyuncuyla hızlı tur: düz seri 1–30 ve 51 ülke baştan sona bitti, sayfa hatası ve eksik dosya yok.
 - Harita: ev ana yola konmaz (dar paylı son kademe ile 41 ülkede ev var; UA PL FR MA SD UZ ID PH JP RU evsiz), kapalı cepteki ganimet ve hatıra ulaşılır yere alınır, dar duvarda tek kule, ülke yerleşim satırları ve komşu kara çokgenleri (`ulke-yerlesim.js` `komsu`), yetişmeyen zemin parçasının yerine düz kara rengi.

@@ -1165,6 +1165,7 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
   margin: 12px 0;
 }
 .max-btn {
+  font-family: inherit; /* TTR1: düğme sayfanın yazı tipini kendiliğinden almaz */
   background: rgba(0,0,0,0.4);
   border: 2px solid rgba(157, 78, 221, 0.4);
   color: white;
@@ -1188,6 +1189,7 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
   margin: 10px 0;
 }
 .kip-btn {
+  font-family: inherit; /* TTR1: düğme sayfanın yazı tipini kendiliğinden almaz */
   background: rgba(0,0,0,0.4);
   border: 2px solid rgba(157, 78, 221, 0.4);
   color: white;

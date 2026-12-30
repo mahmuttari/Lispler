@@ -322,8 +322,8 @@ ULO.turler.yardim = uloTur((T, bolge) => {
   o.hareket = "ozel"; return (o.geldi += dt) > 1.6;
 }, (o, ctx, katman, alfa, T) => {
   if (o.kopru && katman === "arka" && window.Olay3B) { // kütükler sırayla dizilir
-    const k = o.kopru, n = Math.max(1, Math.round((k.b - k.a) / 78)), a = (k.b - k.a) / n;
-    for (let i = 0; i < n; i++) { const s = Math.min(1, Math.max(0, o.zaman * 3 - i)); if (!s) continue; const x = k.yatay ? k.a + a * (i + 0.5) : k.c, y = k.yatay ? k.c : k.a + a * (i + 0.5); Olay3B.ciz(ctx, "kutukkopru", x, y + 6 - (1 - s) * 40, k.yatay ? 0 : Math.PI / 2, "dur", 0, a * 1.12); }
+    const k = o.kopru, L = k.b - k.a, n = Math.max(1, Math.ceil(L / (k.yatay ? 42 : 19))), a = L / n; // yandan ve önden görünen kütük eni farklıdır
+    for (let i = 0; i < n; i++) { const s = Math.min(1, Math.max(0, o.zaman * n / 1.6 - i)); if (!s) continue; const x = k.yatay ? k.a + a * (i + 0.5) : k.c, y = k.yatay ? k.c : k.a + a * (i + 0.5); Olay3B.ciz(ctx, "kutukkopru", x, y + (k.yatay ? 26 : 10) - (1 - s) * 40, k.yatay ? 0 : Math.PI / 2, "dur", 0, 78); }
   }
   if (katman === uloKatman(o.m)) uloModelCiz(ctx, T.model, o.m.x, o.m.y, T.z ? T.z + Math.sin(o.t * 3) * 10 : 0, o.m.aci, o.hareket, o.t * (o.hareket === "kos" ? T.tempo || 2 : 1.1), T.boy * uloBuyume(o.zaman), alfa);
 });
@@ -364,6 +364,6 @@ ULO.turler.bilmece = uloTur((T, bolge) => {
   }
   return o.t > 13;
 }, (o, ctx, katman, alfa, T) => {
-  if (katman === uloKatman(o)) uloModelCiz(ctx, T.model, o.x, o.y, 0, Math.PI / 2, o.secilen >= 0 || o.t < 0.8 ? "ozel" : "dur", o.t, T.boy * uloBuyume(o.t), alfa);
+  if (T.model !== T.kutu && katman === uloKatman(o)) uloModelCiz(ctx, T.model, o.x, o.y, 0, Math.PI / 2, o.secilen >= 0 || o.t < 0.8 ? "ozel" : "dur", o.t, T.boy * uloBuyume(o.t), alfa);
   o.kutular.forEach((k, i) => { if (katman === uloKatman(k)) uloModelCiz(ctx, T.kutu, k.x, k.y, T.kutuZ ? T.kutuZ + Math.sin(o.t * 2.6 + i) * 6 : 0, Math.PI / 2, o.secilen === i ? "ozel" : "dur", o.t * (o.secilen === i ? 1.2 : 0.8) + i * 0.33, T.kutuBoy * uloBuyume(o.t - i * 0.12), o.secilen >= 0 && o.secilen !== i ? alfa * Math.max(0, 1 - o.sonra) : alfa); });
 });

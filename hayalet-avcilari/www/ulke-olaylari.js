@@ -123,7 +123,7 @@ function uloResim(tanim, kare) {
 // 3B model (olay-3b.js): hazırsa ya da hiç gelemeyecekse true
 function uloModelHazir(tanim) {
   const O = window.Olay3B;
-  if (!tanim.model) { uloResim(tanim, 1); return true; }
+  if (!tanim.model) { if (O) O.yalniz([]); if (tanim.gecici) uloResim(tanim, 1); return true; }
   if (!O) return !!tanim.gecici && ++ulo.modelBekle > 1200; // modül yüklenemedi: yedek resim (yoksa olay gelmez)
   const l = [tanim.model, tanim.kutu, tanim.is === "kopru" && "kutukkopru"].filter(Boolean);
   O.yalniz(l); // önceki ülkenin kareleri bellekten çıkar

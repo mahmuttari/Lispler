@@ -11241,14 +11241,17 @@ function pikapYereAl(p) {
   if (typeof magaraIcinde === "function" && magaraIcinde()) return false;
   if (pikapAcikMi(p.x, p.y)) return false;
   for (let i = 0; i < 8; i++) if (pikapAcikMi(p.x + Math.cos(i * Math.PI / 4) * 50, p.y + Math.sin(i * Math.PI / 4) * 50)) return false;
-  const P = game.player, aday = [];
-  for (let r = 90; r <= 650; r += 40) for (let i = 0; i < 16; i++) {
-    const x = p.x + Math.cos(i * Math.PI / 8) * r, y = p.y + Math.sin(i * Math.PI / 8) * r;
-    if (x < 40 || y < 40 || x > game.worldW - 40 || y > game.worldH - 40 || !yolculukYuruyebilir(x, y, 22)) continue;
-    aday.push({ x, y, s: r + (P ? 0.4 * Math.hypot(P.x - x, P.y - y) : 0) }); // eşit uzaklıkta avcının kıyısı
+  const P = game.player;
+  for (let r = 90; r <= 650; r += 40) { // halka halka uzaklaş; her halkada avcıya en yakın iki yer denenir (biri aynı cepte kalabilir)
+    const aday = [];
+    for (let i = 0; i < 16; i++) {
+      const x = p.x + Math.cos(i * Math.PI / 8) * r, y = p.y + Math.sin(i * Math.PI / 8) * r;
+      if (x < 40 || y < 40 || x > game.worldW - 40 || y > game.worldH - 40 || !yolculukYuruyebilir(x, y, 22)) continue;
+      aday.push({ x, y, s: P ? Math.hypot(P.x - x, P.y - y) : 0 });
+    }
+    aday.sort((a, b) => a.s - b.s);
+    for (const a of aday.slice(0, 2)) if (pikapAcikMi(a.x, a.y)) { p.x = a.x; p.y = a.y; return true; }
   }
-  aday.sort((a, b) => a.s - b.s);
-  for (const a of aday.slice(0, 12)) if (pikapAcikMi(a.x, a.y)) { p.x = a.x; p.y = a.y; return true; }
   return false;
 }
 

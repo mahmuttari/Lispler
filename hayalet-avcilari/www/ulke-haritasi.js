@@ -758,6 +758,7 @@
       kutu.appendChild(nokta); document.body.appendChild(kutu); kutuParmak();
     }
     kutuYerlestir(); kutu.style.display = "block";
+    if (typeof naraSeritYerlestir === "function") naraSeritYerlestir(); // TTR1: söz şeridi açıkken kutu gelirse şerit yana kayar
   }
   // MHT1: küçük harita tek parmakla taşınır, iki parmakla büyür/küçülür (farede tekerlek); kısa dokunuş yine büyük haritayı açar.
   // Yer, ekranda kalan boşluğun kesri olarak saklanır: telefon dönünce ya da ülke değişince kutu ekrandan taşmaz.

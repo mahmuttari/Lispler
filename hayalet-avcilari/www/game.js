@@ -4511,6 +4511,7 @@ function odaDinle(yol, fn) {
 function stopRoomListener() {
   for (const d of online._odaDinleyicileri) d.ref.off("value", d.fn);
   online._odaDinleyicileri = [];
+  hostBildirimBirak(); // TTR1
   durumDinlemeyiBirak();
 }
 
@@ -4533,11 +4534,35 @@ function hostDegisti(hostUid) {
     else if (benim && online.mode !== "host") hostOl();
     else if (!benim && online.mode === "host") istemciOl();
   }
-  if (onceki && onceki !== hostUid && !emanet && !donus) {
-    const p = r.players && r.players[hostUid];
-    showToast(benim ? t("👑 Artık sen Host'sun!") : t("👑 Yeni host: {ad}", { ad: (p && p.name) || "?" }));
-  }
+  if (emanet || donus) hostBildirimBirak();
+  else if (onceki && onceki !== hostUid) hostBildirimKur(onceki);
   if (lobidemi()) renderLobby();
+}
+
+// TTR1 (30 Ara 2026): kopup dönen konuk rolü yerelde iyimser yazar, sunucu geri çevirir; "Artık sen Host'sun!" boşuna görünüyordu.
+// Bildirim, kendi kurucu yazımımın yanıtı gelip rol kısa süre oturunca çıkar; rol ilk sahibine döndüyse hiç çıkmaz.
+const HOST_BILDIRIM_MS = 800;
+let _hostBildirim = null, _hostYazim = 0;
+function hostBildirimBirak() { if (_hostBildirim) clearTimeout(_hostBildirim.zaman); _hostBildirim = null; }
+function hostBildirimKur(onceki) {
+  const ilk = _hostBildirim ? _hostBildirim.ilk : onceki;
+  hostBildirimBirak();
+  const b = _hostBildirim = { ilk, oda: online.roomId, oturdu: false, zaman: 0 };
+  b.zaman = setTimeout(() => { b.oturdu = true; hostBildirimDenetle(); }, HOST_BILDIRIM_MS);
+}
+function hostBildirimDenetle() {
+  const b = _hostBildirim;
+  if (!b || !b.oturdu || _hostYazim > 0) return;
+  _hostBildirim = null;
+  const r = online.cachedRoom, son = r && r.hostUid;
+  if (!son || online.ayriliyor || online.roomId !== b.oda || son === b.ilk) return;
+  const p = r.players && r.players[son];
+  showToast(son === online.uid ? t("👑 Artık sen Host'sun!") : t("👑 Yeni host: {ad}", { ad: (p && p.name) || "?" }));
+}
+async function hostYaz(uid, ad) {
+  _hostYazim++;
+  try { return await rtdb.patch(`rooms/${online.roomId}`, { hostUid: uid, hostName: ad }); }
+  finally { _hostYazim--; hostBildirimDenetle(); }
 }
 
 function durumDegisti(status) {
@@ -4633,7 +4658,7 @@ function hostuDevret() {
 }
 function hostuVer(uid) {
   const p = online.cachedRoom && online.cachedRoom.players && online.cachedRoom.players[uid];
-  return rtdb.patch(`rooms/${online.roomId}`, { hostUid: uid, hostName: (p && p.name) || t("Avcı") });
+  return hostYaz(uid, (p && p.name) || t("Avcı"));
 }
 // MGR8: oyuncu kaydındaki invisible 2 = tek başına mağarada (eski sürümler bunu "görünmez" okur, hedef almaz)
 function oyuncuMagarada(p) { return !!p && Number(p.invisible) === 2; }
@@ -4676,7 +4701,7 @@ function maybeBecomeNewHost(players) {
     return a < b ? -1 : 1;
   });
   if (uids[0] === online.uid && r.hostUid !== online.uid) {
-    rtdb.patch(`rooms/${online.roomId}`, { hostUid: online.uid, hostName: save.playerName || t("Avcı") });
+    hostYaz(online.uid, save.playerName || t("Avcı"));
   }
 }
 

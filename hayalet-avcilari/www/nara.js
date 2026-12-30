@@ -195,8 +195,27 @@ function _naraSeritCiz() {
   el.append(ad, soz, an);
   el.classList.toggle("rtl", _naraRtl());
   el.hidden = false;
+  naraSeritYerlestir(); // TTR1
   void el.offsetWidth; // NARA2: opaklık geçişi gizliden başlasın
   el.classList.add("acik");
+}
+// TTR1 (30 Ara 2026): Dünya Turu'nun küçük haritası (#uh-harita, oyuncu taşıyıp büyütebilir) şeridin üstüne biniyordu; çakışınca şerit
+// kutunun boş yanına kayar. Yatayda önce yana (altı yön kolu), dikeyde önce alta; sığan yer yoksa en az örtülen seçilir.
+function naraSeritYerlestir() {
+  const el = document.getElementById("karakter-soz"), harita = document.getElementById("uh-harita");
+  if (!el || el.hidden) return;
+  el.style.transform = "";
+  if (!harita || harita.style.display === "none") return;
+  const s = el.getBoundingClientRect(), h = harita.getBoundingClientRect(), pay = 8, W = innerWidth, H = innerHeight;
+  const ortu = (x, y) => Math.max(0, Math.min(x + s.width, h.right) - Math.max(x, h.left)) * Math.max(0, Math.min(y + s.height, h.bottom) - Math.max(y, h.top));
+  if (!s.width || !ortu(s.left, s.top)) return;
+  const yan = [[h.right + pay, s.top], [h.left - pay - s.width, s.top]], dik = [[s.left, h.bottom + pay], [s.left, h.top - pay - s.height]];
+  let en = null, enO = Infinity;
+  for (const [ax, ay] of W > H ? yan.concat(dik) : dik.concat(yan)) {
+    const x = Math.max(pay, Math.min(W - pay - s.width, ax)), y = Math.max(pay, Math.min(H - pay - s.height, ay)), o = ortu(x, y);
+    if (o < enO) { enO = o; en = [x, y]; }
+  }
+  el.style.transform = `translate(${Math.round(en[0] - s.left)}px, ${Math.round(en[1] - s.top)}px)`;
 }
 // NARA2: 2,6 sn dolunca (ya da yazı kapatılınca) şerit kaybolur
 function _naraSeritGuncelle(now) {

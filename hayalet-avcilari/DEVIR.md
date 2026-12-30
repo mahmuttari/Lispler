@@ -1,12 +1,20 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-### 30 Aralık 2026 (yerel, MARFEN) — BLD2: bulunanların bilgi kartı kenarda (YAYINLANMADI)
+### TTR2-4 + FTA2 + BLD2 + DUG2: oyundar.net yayını 30 Ara 2026. Kullanıcı (30 Ara 17:18Z, yayın kartında): "Dördünü birlikte yayınla". Play yok, gerçek telefonda denenmedi
+- TTR2: kurucu rolü yalnız sunucu onayıyla alınır; Hayalet Topu maçı konukta da oynandı sayılır (yinelenmez); takılı "Bölüm tamam!" kutusu kapanır; sürüm şeridi oyunda gizli.
+- TTR3: önceki bölümün mağara ağzı konukta sonraki bölüme taşınmaz (`magara.js`).
+- TTR4: yanıt alamayan oyuncu "📡 Bağlantı koptu, yeniden bağlanılıyor…" görür (`agKesikIzle`, `agKesikMi`). Yatay telefonda sohbet düğmesi canların yanında (`emojiDugmeYerlestir`), oyuncunun DUG2 ile seçtiği yer önce gelir; ayar paneli de o düğmeyi örtmez.
+- FTA2: nadir fotoğraf hayaleti 2-3 bölümde bir, albüm dolana dek yalnız çekilmemişler (`foto-avi.js`).
+- Oda sunucusu ve Firebase kuralı değişmedi.
+- Sınama (son kodda): ttr1 26, ttr2-oda 13, dug1 68, dug2 54, fta1 12, fta2 10, bld1 56, dil, sur-uyum 7, oda1 12, lbo1-oda 8, cevrimici 24, cevrimici-tutarlilik 13, mgr8-oda 12, htp2-oda 11; hepsi geçti.
+
+### 30 Aralık 2026 (yerel, MARFEN) — BLD2: bulunanların bilgi kartı kenarda. YAYINDA: 30 Ara 2026 oyundar.net (TTR2-4 ile)
 
 - Kullanıcı: "Bulduğumuzun kart bilgisi ekranın tam ortasında çıkıyor. Kenarda çıksın."
 - Neden: kapanan mağara bilgi kartı (`.mag-bilgi`) yığında görünmeden yer tutuyordu, sonraki kart ve fotoğraf avcının üstüne iniyor, yatayda ekrandan taşıyordu. Dik telefonda 📷 düğmesi (ya da sağdaki güç sütunu) yığını ortaya kaydırıyordu.
 - Çözüm: kapalı kart `display: none`; 600 px'ten dar ekranda yığın kenarda kalır, 📷 düğmesi yığının altına iner, sağdaki güç sütununun altından başlar (`--bld-ust` artık gövdede). Mağara kartı oyunda küçük. Sınama `test/bld1` (BLD2 adımları).
 
-### DUG2: düğmelerin yeri ayarlanabilir (DUG1'in tamamlanması). YEREL, dal dugme-yeri; YAYIN ONAYI YOK (30 Ara 2026)
+### DUG2: düğmelerin yeri ayarlanabilir (DUG1'in tamamlanması). YAYINDA: 30 Ara 2026 oyundar.net (TTR2-4 ile)
 - Kullanıcı (30 Ara, asistan sohbeti; koordinatör aktardı): "Butonların yeri ayarlanabilir olsun."
 - `dugme-duzen.js`: Özel seçmeden doğrudan sürüklenir; birlik ve sohbet düğmeleri de taşınır; dikey (`dikey`) ve yatay (`konum`) ayrı kaydedilir, eski kayıtta `dikey` yoksa `konum` iki yönde de geçerli. ⏸ düğmesinin üstüne bırakılamaz. Hiç ayar yapmayanda yerleşim değişmez.
 - Düğmenin adı "🎮 Düğmelerin yeri" (Duraklat ve Ses ekranı, 6 dil). Silah yayı ana düğmeyle birlikte, üç totem tek öğe olarak taşınır.

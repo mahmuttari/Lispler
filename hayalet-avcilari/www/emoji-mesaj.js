@@ -180,5 +180,10 @@ function emojiDugmeGuncelle() {
   if (!d) return;
   const goster = !!(emjCevrimici() && typeof game !== "undefined" && game.running && online.mode);
   if (d.style.display !== (goster ? "" : "none")) d.style.display = goster ? "" : "none";
+  if (!goster) return;
+  // TTR2: kısa ekranda (yatay telefon) takım listesinin 3. ve 4. adını örtüyordu; liste uzunsa düğme altına iner
+  const l = document.getElementById("takim"), alt = l && l.childElementCount ? l.getBoundingClientRect().bottom + 6 : 0;
+  const ust = alt > innerHeight * 0.4 ? Math.round(Math.min(alt, innerHeight - 54)) + "px" : "";
+  if (d.style.top !== ust) d.style.top = ust;
 }
 setInterval(emojiDugmeGuncelle, 1000);

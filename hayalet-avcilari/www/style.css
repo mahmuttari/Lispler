@@ -4443,14 +4443,22 @@ body.oyunda #bld-yigin {
   top: var(--bld-ust, calc(80px + var(--hud-ofs) + var(--ust))); inset-inline-end: calc(12px + var(--sag)); width: min(46vw, 230px);
 }
 html[dir="rtl"] body.oyunda #bld-yigin { inset-inline-end: calc(12px + var(--sol)); }
-/* sağda büyük bir düğme (📷) ya da sağa alınmış güç sütunu varken yığın onun soluna kayar */
-body.oyunda.fta-dugme-acik #bld-yigin { margin-inline-end: 88px; }
-html body.oyunda.dd-guc-sag #bld-yigin { margin-inline-end: 96px; }
+/* BLD2 (kullanıcı, 30 Ara 2026: "Bulduğumuzun kart bilgisi ekranın tam ortasında çıkıyor. Kenarda çıksın."):
+   sağda 📷 düğmesi ya da güç sütunu varken yığın yalnız geniş ekranda sola kayar; dik telefonda kayınca kart ortaya geliyordu,
+   orada yığın kenarda kalır, 📷 düğmesi yığının altına iner. */
+@media (min-width: 600px) {
+  body.oyunda.fta-dugme-acik #bld-yigin { margin-inline-end: 96px; }
+  html body.oyunda.dd-guc-sag:has(#power-bar .buf) #bld-yigin { margin-inline-end: 96px; }
+}
+@media (max-width: 599px) {
+  body.oyunda .fta-btn { top: max(34%, min(52%, calc(var(--bld-ust, 110px) + 186px))); }
+}
 html body.oyunda #bld-yigin > * {
   position: relative; inset: auto; margin: 0; transform: none; max-width: 100%; box-sizing: border-box; pointer-events: none;
   white-space: normal; text-align: start; opacity: 0.92; animation: bldGir 0.32s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
-html body.oyunda #bld-yigin > :is(.toast, .bnr-serit, .gec1-banner, #elit-bant):not(.show) { display: none; }
+/* BLD2: kapalı mağara kartı da yer tutmaz (görünmeden yer tutup sonraki kartları ekranın ortasına itiyordu) */
+html body.oyunda #bld-yigin > :is(.toast, .bnr-serit, .gec1-banner, #elit-bant, .mag-bilgi):not(.show) { display: none; }
 @keyframes bldGir { from { opacity: 0; transform: translateY(-12px) scale(0.85); } }
 html body.oyunda #bld-yigin > .cik { opacity: 0; transform: scale(0.85); transition: opacity 0.3s, transform 0.3s; }
 html body.oyunda #bld-yigin > .gec1-banner { padding: 6px 12px; font-size: 13px; }
@@ -4462,6 +4470,11 @@ html body.oyunda #bld-yigin > .kol-bildirim.parilti { animation: bldGir 0.32s cu
 #bld-yigin .kol-bildirim-simge { width: 36px; height: 36px; font-size: 28px; flex: none; }
 #bld-yigin .kol-bildirim-yazi { font-size: 12px; min-width: 0; }
 #bld-yigin .kol-bildirim-yazi :is(b, span, small) { font-size: 11.5px; white-space: normal; }
+/* mağara canlısının bilgisi: küçük resim, dar kenar boşluğu */
+html body.oyunda #bld-yigin > .mag-bilgi { gap: 8px; padding: 6px 10px 6px 6px; border-radius: 14px; font-size: 12.5px; line-height: 1.25; }
+#bld-yigin .mag-bilgi-resim { flex-basis: 38px; height: 38px; }
+#bld-yigin .mag-bilgi-resim img { max-width: 34px; max-height: 34px; }
+#bld-yigin .mag-bilgi-yazi b { font-size: 14px; }
 /* çekilen fotoğraf: küçük polaroid, yazılar yanında */
 html body.oyunda #bld-yigin > .fta-foto { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; padding: 5px 10px 5px 6px; border-radius: 13px;
   background: rgba(30, 12, 60, 0.72); border: 1px solid rgba(253, 224, 71, 0.6); }

@@ -111,6 +111,7 @@
     const D = (window.UlkeDag || {})[kod] || {}; V.dagTas = D.kapi || 1; V.dagBoy = D.dar || 1; // DAG1: sınır başına dağ parçaları {r: resimler, a, b: y aralığı}
     const ad_ = (s) => s.split(" ").map((k) => (oranlar["b-" + k] ? "b-" + k : k));
     V.dag = Array.from({ length: 6 }, (_, i) => { const q = D[i + 1]; return !q ? [] : typeof q === "string" ? [{ r: ad_(q), a: 0, b: H }] : q.map(([r, u, v]) => ({ r: ad_(r), a: Math.max(0, Y(u)), b: Math.min(H, Y(v)) })); });
+    V.dagGecis = D.gecis ? ad_(D.gecis) : null; if (V.dagGecis) for (const Q of V.dag) for (const p of Q) p.r = V.dagGecis; // DGS1
     V.dagTum = V.dag.map((q) => q.some((p) => p.a <= 0 && p.b >= H)); V.bir = V.kaos ? V.kaos.map((q) => q.bir) : [[], [], [], [], [], []];
     V.bir.forEach((B, i) => { for (const [u, v] of B) V.dag[i] = V.dag[i].flatMap((p) => (v < p.a || u > p.b ? [p] : [{ ...p, b: u }, { ...p, a: v }].filter((s) => s.b - s.a > 60))); }); // KAO1: birleşen kol önceki sınırda biter
     // UCK1: köprülü geçide 200 px'ten yakın dağ kırpılır (dağ köprünün ağzını kapatmasın); geçidi içine alan parça dağ kapısıdır, kalır
@@ -228,6 +229,8 @@
       let n = 0;
       for (let y = Y(V.sirt.lat0); y < Y(V.sirt.lat1); y += 84) { const w = 190; susler.push({ k: sira[n++ % sira.length], x: egri.merkez + egri.offset(y), y, w, h: w * oranlar[sira[(n - 1) % sira.length]], sirt: true }); }
     }
+    if (V.dagGecis) { let a = H, b = 0; for (const z of game._yolculukDuzen.zones) { const e = z._gecitEgri || yolculukGecitEgri(z); for (const q of V.dag[z.i - 1]) for (let y = Math.max(20, q.a); y < Math.min(H - 20, q.b); y += 20) if (karada(e.merkez + e.offset(y), y)) { a = Math.min(a, y); b = Math.max(b, y); } } V.dagUc = [a, Math.max(b, a + 1)]; }
+    if (V.dagGecis) for (const s of susler) if (/^(himalaya|toros|uludag)$/.test(s.k)) { s.k = dagTuru(s.y, 1); s.h = s.w * oranlar[s.k]; } // tek duran dağlar da bulunduğu enleme uyar
     for (const z of game._yolculukDuzen.zones) dagDiz(z);
     susler.sort((a, b) => a.y + a.h / 2 - b.y - b.h / 2);
     for (const s of susler) {
@@ -245,11 +248,14 @@
   };
   // DAG1: sınır çizgisi boyunca dağ ve sarp yamaç dizisi; kapının iki yanında kulelere dayanır
   const KAPI = { w: 249, h: 303, yol: 126, ust: 88, alt: 118, on: 62 }; // yol: resmin üstünden cy'ye uzaklık (yol ortası ayak çizgisinde, cy + 30)
+  // DGS1 (Mahmut, 30 Aralık: "karlı dağ başlar, sonra yeşilliksiz, daha sonra yeşilliğe doğru iner… kuzeyden güneye… geçişler belli olmasın"):
+  // resim, dağın ülkedeki kuzey-güney yerine göre seçilir; komşu iki tür sınırda birkaç dağ boyunca karışır
+  const dagTuru = (y, n) => { const G = V.dagGecis, f = Math.max(0, Math.min(1, (y - V.dagUc[0]) / (V.dagUc[1] - V.dagUc[0]))) * G.length - 0.5, i = Math.floor(f); return G[Math.max(0, Math.min(G.length - 1, i + (f - i > 0.28 + 0.44 * ((n * 0.618) % 1) ? 1 : 0)))]; };
   function dagDiz(z) {
     const e = z._gecitEgri || yolculukGecitEgri(z), cy = z.gate.cy;
     for (const q of V.dag[z.i - 1]) {
       let n = z.i;
-      const koy = (y, yon) => { const k = q.r[n % q.r.length], w = (176 + (n * 37 % 5) * 9) * V.dagBoy, h = w * oranlar[k], yy = yon ? cy + yon * ((yon < 0 ? KAPI.ust : KAPI.alt) + h / 2) : y, x = e.merkez + e.offset(yy); n++; if (karada(x, yy) || karada(x, yy + 26) || karada(x, yy - 26)) susler.push({ k, x, y: yy, w, h, dag: z.i }); return yy; };
+      const koy = (y, yon) => { const k = V.dagGecis ? dagTuru(yon ? cy + yon * 160 : y, n) : q.r[n % q.r.length], w = (176 + (n * 37 % 5) * 9) * V.dagBoy, h = w * oranlar[k], yy = yon ? cy + yon * ((yon < 0 ? KAPI.ust : KAPI.alt) + h / 2) : y, x = e.merkez + e.offset(yy); n++; if (karada(x, yy) || karada(x, yy + 26) || karada(x, yy - 26)) susler.push({ k, x, y: yy, w, h, dag: z.i, ters: !!V.dagGecis && n % 2 === 0 }); return yy; };
       const yuru = (y, son, yon) => { let b = 0; for (; yon > 0 ? y < son : y > son; y += 4 * yon) { b += Math.hypot((e.offset(y + 4 * yon) - e.offset(y)) / 112 / V.dagBoy, 4 / 82 / V.dagBoy); if (b >= 1) { b = 0; koy(y); } } };
       if (cy > q.a && cy < q.b) { yuru(koy(0, -1), q.a, -1); yuru(koy(0, 1), q.b, 1); } else { koy(q.a + 30); yuru(q.a + 30, q.b, 1); }
     }
@@ -393,7 +399,7 @@
     for (const z of d.zones) for (const q of z._uhUst || []) {
       if (q.k[2] < c.x || q.k[0] > c.x + game.W || q.k[3] < c.y || q.k[1] > c.y + game.H) continue;
       ctx.save(); ctx.clip(q.yol.al());
-      for (const s of q.L) { const im = R[s.k]; if (im && s.x + s.w > c.x && s.x - s.w < c.x + game.W && s.y + s.h > c.y && s.y - s.h < c.y + game.H) ctx.drawImage(im, s.x - s.w / 2, s.y - s.h / 2, s.w, s.h); }
+      for (const s of q.L) { const im = R[s.k]; if (im && s.x + s.w > c.x && s.x - s.w < c.x + game.W && s.y + s.h > c.y && s.y - s.h < c.y + game.H) susCiz(ctx, im, s); }
       ctx.restore();
     }
   };
@@ -637,13 +643,17 @@
     c.save(); c.globalAlpha = 1; c.globalCompositeOperation = "destination-in"; c.fillStyle = "#000"; c.beginPath(); for (const k of kara) cizYol(c, k); c.fill(); c.restore();
   };
   // Yolların üstüne: boğaz açıklığı, dağlar, göller, tarlalar
+  function susCiz(c, im, s) { // DGS1: ters → aynalı; aynı resim yan yana kopya gibi durmasın
+    if (!s.ters) { c.drawImage(im, s.x - s.w / 2, s.y - s.h / 2, s.w, s.h); return; }
+    c.save(); c.translate(s.x, 0); c.scale(-1, 1); c.drawImage(im, -s.w / 2, s.y - s.h / 2, s.w, s.h); c.restore();
+  }
   U.parcaUst = function (c, ox, oy, B, yBoy) {
     if (!U.resimHazir) return;
     const BY = yBoy || B, bx = CANAKKALE ? CANAKKALE.a + 39 : 0, bw = CANAKKALE ? CANAKKALE.b - CANAKKALE.a - 78 : 0;
     if (CANAKKALE && bx < ox + B && bx + bw > ox && CANAKKALE.c - 60 < oy + BY && CANAKKALE.c + 60 > oy) c.clearRect(bx, CANAKKALE.c - 60, bw, 120);
     for (const s of susler) {
       const im = R[s.k]; if (!im || s.x + s.w < ox || s.x - s.w > ox + B || s.y + s.h < oy || s.y - s.h > oy + BY) continue;
-      c.drawImage(im, s.x - s.w / 2, s.y - s.h / 2, s.w, s.h);
+      susCiz(c, im, s);
     }
   };
 

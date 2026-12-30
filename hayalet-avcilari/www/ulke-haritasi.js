@@ -552,7 +552,36 @@
       }
       x.putImageData(im, 0, 0); maskeler[k] = { c, f };
     }
+    kabaKur(B, mw, mh);
   }
+  // TTR1: bütün ülkenin 1/16 küçük, düz renkli resmi (her zemin kendi resminin ortalama rengiyle). Yavaş cihazda parça yetişmezse o
+  // kare için bu çizilir; eskiden bir ekran boyu kara deniz gibi görünüyor, ırmak ve sazlar denizin üstünde kalıyordu.
+  let kaba = null;
+  function kabaKur(B, mw, mh) {
+    const yeni = () => { const c = document.createElement("canvas"); c.width = mw; c.height = mh; return c; };
+    const renk = (k) => { // resmi adım adım 1 piksele küçültür (tek adımda küçültme noktaları atlar)
+      let im = R[k]; if (!im) return null;
+      for (const n of [64, 8, 1]) { const c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, n, n); im = c; }
+      return im;
+    };
+    const boya = (g, yol, k, maske) => {
+      const r = renk(k); if (!r) return;
+      const c = yeni(), x = c.getContext("2d");
+      if (maske) { x.drawImage(maske, 0, 0); x.globalCompositeOperation = "source-in"; }
+      x.drawImage(r, 0, 0, mw, mh);
+      g.save(); g.scale(1 / B, 1 / B); g.beginPath(); for (const q of yol) cizYol(g, q); g.clip(); g.scale(B, B); g.drawImage(c, 0, 0); g.restore();
+    };
+    kaba = yeni(); const g = kaba.getContext("2d");
+    boya(g, komsu, "z-komsu"); boya(g, kara, V.taban);
+    for (const [k] of BOLGE) boya(g, kara, k, maskeler[k].c);
+  }
+  U.kabaCiz = function (ctx, x, y, boy) {
+    if (!U.acik || !maskeler || !kaba) return false;
+    const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(kaba.width * 16, x + boy), y1 = Math.min(kaba.height * 16, y + boy);
+    if (x1 <= x0 || y1 <= y0) return false;
+    ctx.drawImage(kaba, x0 / 16, y0 / 16, (x1 - x0) / 16, (y1 - y0) / 16, x0, y0, x1 - x0, y1 - y0);
+    return true;
+  };
   const cizYol = (c, q) => { q.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.closePath(); };
   function doku(c, k, x, y, w, h) { const im = R[k], b = 640; if (!im) return; for (let j = Math.floor(y / b); j * b < y + h; j++) for (let i = Math.floor(x / b); i * b < x + w; i++) c.drawImage(im, i * b, j * b, b + 0.5, b + 0.5); }
   function seritler(c, im, kal, dis, x0, y0, x1, y1, alfa) {

@@ -1495,6 +1495,8 @@
             eskiOlcekleriBirak(onbellek, cx, cy, s); // ZYN1
             if (yeni) parcaBas(ctx, mt, yeni, cx * PARCA, cy * PARCA);
             kurulan = true;
+          } else if (window.UlkeHarita && window.UlkeHarita.kabaCiz) { // TTR1: sırası gelmeyen parçanın yerine deniz değil düz kara rengi
+            window.UlkeHarita.kabaCiz(ctx, cx * PARCA, cy * PARCA, PARCA); _sayac.kaba = (_sayac.kaba || 0) + 1;
           }
         }
       }

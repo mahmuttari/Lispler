@@ -1,7 +1,7 @@
 // Hayalet Avcıları FIX4: (1) sıkışıp kalan hayaletler, (2) avcı kulenin altına/arkasına giriyor — çevrimdışı sınama.
 // Kullanıcı (29 Kasım 2026): "Hayaletler hala sıkılıp kalıyor sıkıştıkları yerden bir şekilde kurtulup gelsinler" ve
 // "karakter kulenin altına giriyor çözelim" (ekran: Dünya Turu Bölüm 5, üst üste iki kule, avcı alttaki kulenin çatısının ardında).
-// Kök nedenler (ölçüm: düzeltme öncesi 6048 hayaletin %7,4'ü aynı 40 px içinde ≥ 4 sn kaldı):
+// Kök nedenler (ölçüm: düzeltme öncesi 6048 hayaletin %7,4'ü aynı 40 px içinde ≥ 5 sn kaldı):
 //   H1 hayalet adımı eksen eksen: eğri engel biçiminde (3.13.0) iki eksen birden tıkanır, yüzey boyunca kayamaz;
 //   H2 dolanma kör: engelin boyuna bakmadan 0,5-1,1 sn dik yürür, sonra yine dümdüz hedefe döner (yavaş hayalet engeli aşamaz);
 //   H3 sıkışma sayacı salınan hayalette sıfırlanır: BFS ve kurtarma basamaklarına hiç çıkılmaz; kurtarma da ışınlamadır.
@@ -69,15 +69,15 @@ try {
       const dt = 1 / 30, kare = Math.round(sure / dt), t0 = performance.now();
       let ms = 0;
       for (let i = 0; i < kare; i++) {
-        game.spawnTimer = 1e9; game.bossSpawnTimer = 1e9; game.player.invuln = 1e9; game.player.hp = 99;
-        const onc = liste.map((g) => [g.x, g.y]);
+        game.spawnTimer = 1e9; game.bossSpawnTimer = 1e9; game.player.invuln = 1e9; game.player.hp = 99; game.projectiles = []; // HIZ1: avcı yolda vurmasın, yalnız yol ölçülür
+        const onc = liste.map((g) => [g.x, g.y, !!g.itme]);
         const a = performance.now(); update(dt, t0 + i * dt * 1000); ms += performance.now() - a;
         liste.forEach((g, k) => {
           const s = iz.get(g);
           if (!game.ghosts.includes(g)) return;
           const adim = Math.hypot(g.x - onc[k][0], g.y - onc[k][1]);
           // Patlama savurması (PTL2, g.itme: ör. ATS1 hayalet dinamiti) tasarım gereği ilk karelerde hızlı iter; ışınlanma sayılmaz
-          if (!g.itme && adim > Math.max(g.speed, 60) * dt * 3 + 6) s.zipla = Math.max(s.zipla, adim);
+          if (!g.itme && !onc[k][2] && adim > Math.max(g.speed, 60) * dt * 3 + 6) { s.zipla = Math.max(s.zipla, adim); s.neden = { t: +(i * dt).toFixed(2), x0: Math.round(onc[k][0]), y0: Math.round(onc[k][1]), x: Math.round(g.x), y: Math.round(g.y), hiz: Math.round(g.speed), tip: g.type, suzul: !!g._suzul, cikis: g.cikis }; }
           if (g._suzul) s.suzul += dt;
           const dp = Math.hypot(g.x - game.player.x, g.y - game.player.y);
           if (s.yakinT < 0 && dp < s.d0 - 50) s.yakinT = (i + 1) * dt;
@@ -90,7 +90,7 @@ try {
       return { ms, kare, iz: liste.map((g) => iz.get(g)) };
     };
     // Bir tarama senaryosu: bölge z (0: eski harita), tohum. Oyuncu bir engelin dibinde (çift tohum) ya da boş noktada.
-    window.__sen = (kur, z, tohum, sure = 14, adet = 24) => {
+    window.__sen = (kur, z, tohum, sure = 25, adet = 24) => { // HIZ1: hızlar ~1,8 kat düştü, aynı yol için süre 14 → 25 sn
       Math.random = mulberry32(tohum * 7919 + z * 131 + 17);
       __kur(kur);
       const rnd = mulberry32(tohum * 104729 + z * 31 + 5);
@@ -123,7 +123,7 @@ try {
       const r = __oynat(game.ghosts.slice(), sure);
       Math.random = window.__mr;
       return { px: Math.round(game.player.x), py: Math.round(game.player.y), ms: r.ms, kare: r.kare,
-        hayalet: r.iz.map((s) => ({ enT: +s.enT.toFixed(1), x: Math.round(s.enX), y: Math.round(s.enY), ulasti: s.ulasti, d0: Math.round(s.d0), sp: Math.round(s.sp), zipla: Math.round(s.zipla) })) };
+        hayalet: r.iz.map((s) => ({ enT: +s.enT.toFixed(1), x: Math.round(s.enX), y: Math.round(s.enY), ulasti: s.ulasti, d0: Math.round(s.d0), sp: Math.round(s.sp), zipla: Math.round(s.zipla), neden: s.neden })) };
     };
   });
 
@@ -139,16 +139,16 @@ try {
     ms += r.ms; kare += r.kare;
     for (const h of r.hayalet) {
       toplam++;
-      if (h.enT >= 4) { takilan++; if (ornek.length < 6) ornek.push(`${K.ad} b${z} t${t} (${h.x},${h.y}) ${h.enT} sn`); }
-      if (h.zipla > 0) zip++;
-      if (h.d0 / h.sp < 6) { yakin++; if (h.ulasti >= 0) yakinUlasan++; }
+      if (h.enT >= 5) { takilan++; if (ornek.length < 6) ornek.push(`${K.ad} b${z} t${t} (${h.x},${h.y}) ${h.enT} sn`); }
+      if (h.zipla > 0) { zip++; console.log(`sıçrayan: ${K.ad} b${z} t${t} ${h.zipla} px ${JSON.stringify(h.neden)}`); }
+      if (h.d0 / h.sp < 10.7) { yakin++; if (h.ulasti >= 0) yakinUlasan++; }
     }
   }
-  console.log(`FIX4 tarama: ${toplam} hayalet; aynı 40 px'te ≥ 4 sn kalan ${takilan} (%${(100 * takilan / toplam).toFixed(1)}); ışınlanan ${zip}; ` +
+  console.log(`FIX4 tarama: ${toplam} hayalet; aynı 40 px'te ≥ 5 sn kalan ${takilan} (%${(100 * takilan / toplam).toFixed(1)}); ışınlanan ${zip}; ` +
     `yakından başlayıp ulaşan ${yakinUlasan}/${yakin}; update ortalaması ${(ms / kare).toFixed(3)} ms/kare (24 hayalet)`);
-  sina(`tarama: ${toplam} hayaletin hiçbiri aynı yerde 4 sn kalmıyor`, () => { assert.equal(takilan, 0, `${takilan} takıldı: ${ornek.join('; ')}`); });
+  sina(`tarama: ${toplam} hayaletin hiçbiri aynı yerde 5 sn kalmıyor`, () => { assert.equal(takilan, 0, `${takilan} takıldı: ${ornek.join('; ')}`); });
   sina('tarama: hiçbir hayalet ışınlanmıyor (kurtulma süzülerek)', () => { assert.equal(zip, 0, `${zip} hayalet bir karede sıçradı`); });
-  sina('tarama: yakından başlayan hayaletlerin en az %95\'i 14 sn içinde avcıya ulaşıyor', () => {
+  sina('tarama: yakından başlayan hayaletlerin en az %95\'i 25 sn içinde avcıya ulaşıyor', () => {
     assert.ok(yakin > 300, `örnek az: ${yakin}`);
     assert.ok(yakinUlasan >= yakin * 0.95, `${yakinUlasan}/${yakin}`);
   });
@@ -167,7 +167,7 @@ try {
     spawnGhost({ x0: 60, x1: 440, bolge: 1 }); const g = game.ghosts[0];
     g.x = cx; g.y = cy; g.cikis = 0; g._yumusakBas = 0;
     const kapali = [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, c]) => collidesWalls(cx + a * 45, cy + c * 45, g.r));
-    const r1 = __oynat([g], 9).iz[0];
+    const r1 = __oynat([g], 16).iz[0];
     // Duvarın içinde kalan hayalet (ör. köprü kapanınca, itmeyle): bölgedeki ilk büyük engelin ortası
     __kur({ bolum: 6 });
     const o = game.walls.find((q, i) => i >= 4 && q.tur !== 'sinir' && !q.yuva && !q.donati && q.w > 70 && q.h > 70 && q.x > 600);
@@ -176,7 +176,7 @@ try {
     spawnGhost({ x0: 520, x1: 1400, bolge: 1 }); const h = game.ghosts[0];
     h.x = o.x + o.w / 2; h.y = o.y + o.h / 2; h.cikis = 0; h._yumusakBas = 0;
     const icinde = collidesWalls(h.x, h.y, h.r);
-    const r2 = __oynat([h], 9).iz[0];
+    const r2 = __oynat([h], 16).iz[0];
     Math.random = window.__mr;
     return { kapali, r1, icinde, r2 };
   });

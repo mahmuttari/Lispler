@@ -318,9 +318,9 @@ try {
     if (!oda.istatistik || oda.istatistik.harita !== 1) throw new Error('harita ' + (oda.istatistik && oda.istatistik.harita));
   });
 
-  sina('3a A yolu 288 px ± %15', () => {
+  sina('3a A yolu 159 px (106 px/sn × 1,5 sn) ± %15', () => {
     const d = aSon3.ben.x - aBas3.x;
-    const alt = 288 * 0.85, ust = 288 * 1.15;
+    const alt = 159 * 0.85, ust = 159 * 1.15;
     if (d < alt || d > ust) throw new Error('yol ' + d.toFixed(1) + ' px');
   });
   sina('3b B gordugu A ile A arasi < 12 px', () => {
@@ -393,9 +393,9 @@ try {
     if (!(cSon8.st.red >= 1)) throw new Error('red ' + cSon8.st.red);
     if (cSon8.st.etkin !== false) throw new Error('etkin ' + cSon8.st.etkin);
   });
-  sina('8b surum uyumsuzlugu: oyuncu yine de yurur (> 150 px)', () => {
+  sina('8b surum uyumsuzlugu: oyuncu yine de yurur (> 83 px)', () => {
     const d = cSon8.x - cBas8.x;
-    if (d <= 150) throw new Error('yol ' + d.toFixed(1));
+    if (d <= 83) throw new Error('yol ' + d.toFixed(1));
   });
 
   sina('9 gecersiz oda adi: durum kapali, sonHata oda adi', () => {

@@ -1867,7 +1867,7 @@ I18N.zh = {
   "Yezd": "亚兹德",
   "Yezd rüzgâr kuleleri": "亚兹德捕风塔",
   "Yıldırım Hızı": "闪电速度",
-  "Yıldırım Hızı: {sn} saniye boyunca %40 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar.": "闪电速度：持续 {sn} 秒，移动速度提高 40%；穿梭于幽灵之间逃脱。",
+  "Yıldırım Hızı: {sn} saniye boyunca %25 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar.": "闪电速度：持续 {sn} 秒，移动速度提高 25%；穿梭于幽灵之间逃脱。",
   "Yogyakarta": "日惹",
   "Yol arkadaşları": "旅伴",
   "Yolda": "在路上",

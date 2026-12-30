@@ -8,7 +8,7 @@ const KARAKTER_DETAY = {
     unvan: t("Şimşek Çocuk"),
     hikaye: t("Mahallenin en hızlı koşucusu Kinkin, ilk hayaleti bisikletiyle kovalarken buldu. O günden beri enerji tabancasıyla gece devriyesinde; korkmaz, yorulmaz, hep önde koşar."),
     silah: t("Enerji tabancası"),
-    guc: t("Yıldırım Hızı: {sn} saniye boyunca %40 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar."),
+    guc: t("Yıldırım Hızı: {sn} saniye boyunca %25 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar."),
     ipucu: t("Yeni başlayanlar için ideal: hızını kullanıp hayaletleri peşinden sürükle, dönüp tek tek avla."),
     zorluk: 1,
   },

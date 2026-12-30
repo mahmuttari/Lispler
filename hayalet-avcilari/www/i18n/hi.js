@@ -1867,7 +1867,7 @@ I18N.hi = {
   "Yezd": "यज़्द",
   "Yezd rüzgâr kuleleri": "यज़्द की पवन मीनारें",
   "Yıldırım Hızı": "बिजली की रफ़्तार",
-  "Yıldırım Hızı: {sn} saniye boyunca %40 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar.": "बिजली की गति: {sn} सेकंड तक 40% तेज़ दौड़ता है; भूतों के बीच से निकलकर भाग जाता है।",
+  "Yıldırım Hızı: {sn} saniye boyunca %25 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar.": "बिजली की गति: {sn} सेकंड तक 25% तेज़ दौड़ता है; भूतों के बीच से निकलकर भाग जाता है।",
   "Yogyakarta": "योग्यकार्ता",
   "Yol arkadaşları": "सफ़र के साथी",
   "Yolda": "रास्ते में",

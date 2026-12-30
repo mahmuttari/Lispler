@@ -1867,7 +1867,7 @@ I18N.es = {
   "Yezd": "Yazd",
   "Yezd rüzgâr kuleleri": "torres de viento de Yazd",
   "Yıldırım Hızı": "Velocidad Relámpago",
-  "Yıldırım Hızı: {sn} saniye boyunca %40 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar.": "Velocidad Relámpago: Corre un 40 % más rápido durante {sn} segundos; se desliza entre los fantasmas y escapa.",
+  "Yıldırım Hızı: {sn} saniye boyunca %25 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar.": "Velocidad Relámpago: Corre un 25 % más rápido durante {sn} segundos; se desliza entre los fantasmas y escapa.",
   "Yogyakarta": "Yogyakarta",
   "Yol arkadaşları": "Compañeros de viaje",
   "Yolda": "En camino",

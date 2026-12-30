@@ -1865,7 +1865,7 @@ I18N.ar = {
   "Yezd": "يزد",
   "Yezd rüzgâr kuleleri": "ملاقف الهواء في يزد",
   "Yıldırım Hızı": "سرعة البرق",
-  "Yıldırım Hızı: {sn} saniye boyunca %40 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar.": "سرعة البرق: يركض أسرع بنسبة 40% لمدة {sn} ثانية؛ ينزلق بين الأشباح ويفلت منهم.",
+  "Yıldırım Hızı: {sn} saniye boyunca %25 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar.": "سرعة البرق: يركض أسرع بنسبة 25% لمدة {sn} ثانية؛ ينزلق بين الأشباح ويفلت منهم.",
   "Yogyakarta": "يوغياكارتا",
   "Yol arkadaşları": "رفاق الطريق",
   "Yolda": "في الطريق",

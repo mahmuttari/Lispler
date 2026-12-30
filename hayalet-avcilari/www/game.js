@@ -11930,7 +11930,7 @@ function botAyrisma(b, P) {
     if (d < 0.5) x += sabit * s; else { x += (ax / d) * s; y += (ay / d) * s; }
   };
   const o = b === game.bot ? game.bot2 : game.bot;
-  if (o && o !== b) it(o.x, o.y, 95, P.speed * 1.4, b === game.bot2 ? -1 : 1);
+  if (o && o !== b) it(o.x, o.y, 95, P.speed * 2.6, b === game.bot2 ? -1 : 1);
   if (P) it(P.x, P.y, 52, P.speed * 0.8, 1);
   return { x, y };
 }

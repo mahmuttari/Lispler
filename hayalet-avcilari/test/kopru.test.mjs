@@ -165,13 +165,14 @@ try {
       enBuyuk = Math.max(enBuyuk, Math.hypot(game.bot.x - x0, game.bot.y - y0));
       if (kopruYanEngel(game.bot.x, game.bot.y, 1)) yanda = true;
     }
-    const r = { yatay: k.yatay, uzaklik: Math.round(Math.hypot(P.x - game.bot.x, P.y - game.bot.y)), adim: +enBuyuk.toFixed(1), yanda };
+    const r = { yatay: k.yatay, uzaklik: Math.round(Math.hypot(P.x - game.bot.x, P.y - game.bot.y)), adim: +enBuyuk.toFixed(1), yanda, gecti: (k.yatay ? game.bot.x : game.bot.y) > k.b };
     game.bot = null;
     return r;
   });
   sina(`yardımcı bot nehir köprüsünden (yan kuleler kapalıyken) geçer: ${JSON.stringify(botGecit)}`, () => {
     if (botGecit.yok) return; // bu haritada nehir geçidi yoksa denenecek köprü de yok
-    assert.ok(botGecit.uzaklik <= 100, JSON.stringify(botGecit));
+    assert.equal(botGecit.gecti, true, JSON.stringify(botGecit)); // köprünün öbür ucunu geçti
+    assert.ok(botGecit.uzaklik <= 180, JSON.stringify(botGecit)); // HIZ1: karşıda oyuncunun yanına açılır (yukarıdaki sınırla aynı)
     assert.ok(botGecit.adim < 10, JSON.stringify(botGecit));
     assert.equal(botGecit.yanda, false, JSON.stringify(botGecit));
   });

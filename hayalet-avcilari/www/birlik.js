@@ -239,6 +239,7 @@ function brlHedefSec(a, T) {
     if (d > T.menzil || (brl.tur === "mizrak" && Math.hypot(g.x - P.x, g.y - P.y) > T.menzil + 40)) continue;
     let puan = d;
     for (const b of brl.asker) if (b !== a && b.hedef === g) puan += 70; // atışlar dağılsın
+    if (typeof yoldasHedefi === "function") for (const b of [game.bot, game.bot2, game.pet]) if (b && yoldasHedefi(b) === g) puan += 60; // YLD1
     if (puan < enP && brlYolAcik(a, g)) { enP = puan; en = g; }
   }
   return en;
@@ -278,10 +279,14 @@ function brlAskerAdim(a, dt) {
   const yer = brlSinir(...Object.values(brlYer(a.i, brl.asker.length)));
   const uzak = Math.hypot(yer.x - a.x, yer.y - a.y), hiz = Math.max(230 * SBT.hizOran, (brl.pHiz || 0) * 1.35);
   if (a.durum === "yer") {
-    if (uzak > 14 || (a.yuruyor && uzak > 5)) { a.yuruyor = true; a.kosu = brlYuru(a, yer.x, yer.y, uzak > 120 ? hiz * 1.25 : hiz, dt) > 0.2; } else a.yuruyor = false;
-    if (a.sayac <= 0 && uzak < 170) {
+    // YLD1: sırasına ilk varışından sonra asker serbesttir; kendi noktasına gider, durur, bakınır
+    if (uzak < 40) a.vardi = true;
+    const gez = a.vardi ? yoldasGez(a, { rMin: 62, rMax: 175, engel: brlEngel }, dt) : null;
+    if (gez) { a.yuruyor = false; if (!gez.dur) a.kosu = brlYuru(a, gez.x, gez.y, gez.hizKat > 1 ? hiz * gez.hizKat : 230 * SBT.hizOran * gez.hizKat, dt) > 0.2; }
+    else if (uzak > 14 || (a.yuruyor && uzak > 5)) { a.yuruyor = true; a.kosu = brlYuru(a, yer.x, yer.y, uzak > 120 ? hiz * 1.25 : hiz, dt) > 0.2; } else a.yuruyor = false;
+    if (a.sayac <= 0 && (a.vardi ? Math.hypot(a.x - P.x, a.y - P.y) < 330 : uzak < 170)) {
       const g = brlHedefSec(a, T);
-      if (g) { a.hedef = g; a.durum = brl.tur === "mizrak" ? "saldir" : "nisan"; a.t = 0; }
+      if (g) { if (a.yg) a.yg.var = false; a.hedef = g; a.durum = brl.tur === "mizrak" ? "saldir" : "nisan"; a.t = 0; }
       else a.sayac = 0.2;
     }
     return false;

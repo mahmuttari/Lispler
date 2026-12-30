@@ -1,7 +1,7 @@
 /* ============================================================
    HAYALET AVCILARI — FOTOĞRAF AVI (FTA1)
    Kullanıcı (20 Aralık 2026) fikri beğendi; tasarım onayı 21 Aralık 2026 ("Başla"):
-   - Her bölümde ara sıra nadir ve komik bir hayalet birkaç saniyeliğine çıkar (dans eden, güneş gözlüklü, dondurma
+   - 2-3 bölümde bir (FTA2; ilk hâlinde her bölümde birkaç kez) nadir ve komik bir hayalet birkaç saniyeliğine çıkar (dans eden, güneş gözlüklü, dondurma
      yiyen ...). Önce parıltı ve kıkırdama sesi gelir.
    - O sırada ekranda 📷 düğmesi belirir. Hayaleti ekranın ortasına yakın tutup basınca flaş patlar, fotoğraf çekilir.
      Mermi değerse hayalet kaçar.
@@ -12,12 +12,16 @@
    Sesler ElevenLabs (araclar/ses_uret_fta.py → sfx/oyun/fta*-1.m4a).
    Albüm ödülü (kullanıcı, 21 Aralık 2026: "Bu albümü tamamlamanın bir ödülü olsun. Büyük bir ödül."): 24 fotoğrafın hepsi
    +25.000 💰 ve +300 💎, hepsi 3 yıldız olunca "Usta Fotoğrafçı" +200 💎. Ödül doğrudan kayda yazılır (save.para, save.elmas).
-   Kayıt: save.fotoAvi = { f: { "<no>": yıldız }, t: albüm ödülü alındı, u: usta ödülü alındı }.
+   FTA2 (kullanıcı, 30 Aralık 2026: "Bu nadir hayalet resimleri de çok sık çıkıyor. 2-3 bölümde bir çıkması lazım."): iki çıkış
+   arası rastgele 2 ya da 3 bölümdür, çıkacağı bölümde bir kez görünür. Sayaç (k.n: kaç bölüm sonra, 1 = bu bölüm) kayıttadır:
+   oyunu kapatıp açmak ya da baştan başlamak sıfırlamaz. Bölüm, içinde çıkış anı (18-45 sn oynanan süre) dolunca ya da bir
+   ileri bölüme geçilince bir kez sayılır; hemen çıkıp yeniden başlamak saydırmaz. Ülke bölümlerinde de aynıdır.
+   Kayıt: save.fotoAvi = { f: { "<no>": yıldız }, n: çıkışa kalan bölüm, t: albüm ödülü alındı, u: usta ödülü alındı }.
    game.js kancaları: update (ftaKare), render (ftaCiz); index.html menü düğmesi (ftaAlbumAc).
    ============================================================ */
 
 const FTA = {
-  ILK_BEKLE: [18000, 32000], ARA: [32000, 58000], SURE: 5600, ALTIN_SURE: 4000, R: 36, BOY: 92,
+  AN: [18, 45], BOLUM_ARA: [2, 3], SURE: 5600, ALTIN_SURE: 4000, R: 36, BOY: 92,
   TAMAM_PARA: 25000, TAMAM_ELMAS: 300, USTA_ELMAS: 200, // albüm ödülü (kullanıcı, 21 Ara: "Bu albümü tamamlamanın bir ödülü olsun. Büyük bir ödül.")
   ODUL: 30, ALTIN_ODUL: 100, YILDIZ_ODUL: 10, TEKRAR_ODUL: 5, SAYI: 24, ALTIN: 24, UZAK_MIN: 150,
 };
@@ -29,7 +33,7 @@ const FTA_ADLAR = [
   "Balkabağı Kask", "Ressam", "Pervaneli", "Astronot", "Gökkuşağı Dostu", "Altın Hayalet",
 ];
 
-const fta = { sonraki: 0, h: null, resim: {}, btn: null, foto: null, ses: {}, sonCek: 0 };
+const fta = { bolum: 0, sure: 0, an: 0, sayildi: false, h: null, resim: {}, btn: null, foto: null, ses: {}, sonCek: 0 };
 
 function ftaKayit() {
   if (typeof save !== "object" || !save) return { f: {} };
@@ -54,10 +58,34 @@ function ftaResim(no) {
   return r;
 }
 
-// Açılışta bütün fotoğraf hayaletleri sıraya girer (ilk çıkış 18 sn sonra; o zamana iner)
+// Açılışta bütün fotoğraf hayaletleri sıraya girer (çıkış bölümün en erken 18. saniyesinde; o zamana iner)
 setTimeout(() => { for (let i = 1; i <= FTA.SAYI; i++) ftaResim(i); new Image().src = "gorsel/fta/fta-kamera.webp"; new Image().src = "gorsel/fta/fta-cerceve.webp"; }, 0);
 
 function ftaRastgele(a) { return a[0] + Math.random() * (a[1] - a[0]); }
+
+// ---- Çıkış sayacı (FTA2) -------------------------------------------------------------------------------------------
+function ftaBolumAra() { return FTA.BOLUM_ARA[0] + Math.floor(Math.random() * (FTA.BOLUM_ARA[1] - FTA.BOLUM_ARA[0] + 1)); }
+
+// Çıkışa kalan bölüm (1 = bu bölüm); eksik ya da bozuk kayıtta yeniden çekilir
+function ftaKalan() {
+  const k = ftaKayit();
+  if (!Number.isInteger(k.n) || k.n < 1 || k.n > FTA.BOLUM_ARA[1]) k.n = ftaBolumAra();
+  return k.n;
+}
+
+function ftaBolumSay() {
+  fta.sayildi = true;
+  const n = ftaKalan();
+  if (n <= 1) return; // sıradaki bölümde çıkacak: sayaç 1'de bekler
+  ftaKayit().n = n - 1;
+  if (typeof persistSave === "function") persistSave();
+}
+
+function ftaBolumBasi() {
+  if (fta.bolum && game.level > fta.bolum && !fta.sayildi) ftaBolumSay(); // çıkış anı gelmeden biten bölüm de sayılır
+  fta.bolum = game.level; fta.sure = 0; fta.sayildi = false;
+  fta.an = ftaRastgele(FTA.AN);
+}
 
 // Henüz çekilmemiş hayaletler üç kat daha sık çıkar; altın hayalet en nadiri
 function ftaSec() {
@@ -79,8 +107,11 @@ function ftaCalisir() {
 // ---- Oyun döngüsü ----------------------------------------------------------------------------------------------------
 function ftaKare(dt, now) {
   if (!ftaCalisir()) { if (fta.h && !fta.h.kacis) ftaBitir(false); return; }
-  if (!fta.sonraki) fta.sonraki = now + ftaRastgele(FTA.ILK_BEKLE);
-  if (!fta.h && now >= fta.sonraki) ftaCikar(now);
+  if (fta.bolum !== game.level) ftaBolumBasi();
+  if (!fta.sayildi) {
+    fta.sure += dt;
+    if (fta.sure >= fta.an && !fta.h) { if (ftaKalan() <= 1) ftaCikar(now); else ftaBolumSay(); }
+  }
   const h = fta.h;
   if (!h) return;
   const yas = (now - h.dogus) / 1000;
@@ -119,7 +150,9 @@ function ftaCikar(now) {
   x = Math.max(60, Math.min((game.worldW || W) - 60, x));
   y = Math.max(60, Math.min((game.worldH || H) - 60, y));
   const no = ftaSec(), r = ftaResim(no);
-  if (!(r.complete && r.naturalWidth)) { fta.sonraki = now + 1500; return; } // resim inmeden çıkmaz (açılışta yüzlerce resim sırada)
+  if (!(r.complete && r.naturalWidth)) { fta.an = fta.sure + 1.5; return; } // resim inmeden çıkmaz (açılışta yüzlerce resim sırada)
+  fta.sayildi = true; ftaKayit().n = ftaBolumAra(); // bu bölümün hakkı kullanıldı; sıradaki 2 ya da 3 bölüm sonra
+  if (typeof persistSave === "function") persistSave();
   fta.h = { no, x0: x, y0: y, x, y, dogus: now, bitis: now + (no === FTA.ALTIN ? FTA.ALTIN_SURE : FTA.SURE), kacis: 0, kacYon: Math.random() < 0.5 ? -1 : 1 };
   if (typeof spawnHitParticles === "function") spawnHitParticles(x, y);
   ftaSes("ftaBelir");
@@ -134,7 +167,6 @@ function ftaBitir(kacti) {
     if (kacti) ftaSes("ftaKac");
   }
   if (!fta.h) ftaDugme(false);
-  fta.sonraki = now + ftaRastgele(FTA.ARA);
   ftaDugme(false);
 }
 
@@ -188,7 +220,6 @@ function ftaCek() {
   if (typeof persistSave === "function") persistSave();
   if (buyuk) setTimeout(() => ftaKutlama(buyuk), 2900);
   h.kacis = now; h.kacYon = 0; // fotoğrafı çekilen hayalet mutlu mutlu uçar
-  fta.sonraki = now + ftaRastgele(FTA.ARA);
   ftaDugme(false);
   ftaFotoGoster(h.no, yildiz, !onceki, para, yildiz > onceki && onceki > 0);
   if (!onceki) setTimeout(() => ftaSes("ftaYeni"), 350);
@@ -311,10 +342,10 @@ function ftaDugme(goster) {
   }
 }
 
-// Oyun dışına çıkılınca (menü, duraklatma) düğme ve hayalet kalmasın; yeni oyunda sayaç baştan
+// Oyun dışına çıkılınca (menü, duraklatma) düğme ve hayalet kalmasın; yeni oyunda bölüm yeniden başlar (k.n kayıtta kalır)
 setInterval(() => {
   if (typeof game === "undefined" || !game) return;
-  if (!game.running) { if (fta.h) fta.h = null; fta.sonraki = 0; ftaDugme(false); }
+  if (!game.running) { if (fta.h) fta.h = null; fta.bolum = 0; ftaDugme(false); }
   else if (game.paused || game.menude) ftaDugme(false);
   else if (fta.h && !fta.h.kacis) ftaDugme(true);
 }, 400);

@@ -190,9 +190,9 @@
     if (!U.acik) return o_.yasak(x, y, w, h, d, z, oc);
     if (U.egik) {
       if (egikBolge(x + w / 2, y + h / 2) !== z.i) return true;
-      for (const q of d.zones) { const g = q.gate; if (nehreYakin(q._gecitEgri, x, y, w, h, 55)) return true; if (x < g.x1 + 200 && x + w > g.x0 - 200 && y < g.cy + 170 && y + h > g.cy - 190) return true; }
+      for (const q of d.zones) { const g = q.gate; if (nehreYakin(q._gecitEgri, x, y, w, h, kademe === 3 ? 30 : 55)) return true; const pay = kademe === 3 ? 90 : 0; if (x < g.x1 + 200 - pay && x + w > g.x0 - 200 + pay && y < g.cy + 170 - pay && y + h > g.cy - 190 + pay) return true; }
       if (CANAKKALE && x < CANAKKALE.b + 130 && x + w > CANAKKALE.a - 130 && y < CANAKKALE.c + 130 && y + h > CANAKKALE.c - 150) return true;
-      return kademe === 2 ? false : yolaUzak(tamYol(z.i - 1), x + w / 2, y + h / 2) < (kademe ? 40 : 85) + Math.max(w, h) / 2;
+      return kademe >= 2 ? false : yolaUzak(tamYol(z.i - 1), x + w / 2, y + h / 2) < (kademe ? 40 : 85) + Math.max(w, h) / 2;
     }
     for (const q of d.zones) {
       const g = q.gate;

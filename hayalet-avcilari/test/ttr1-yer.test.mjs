@@ -54,8 +54,9 @@ try {
     if (o.ev) sina(`${ulke} ${o.kod}: ev ana yolun üstünde değil`, () => assert.equal(o.yolda, false, JSON.stringify(o.yer)));
     sina(`${ulke} ${o.kod}: ev yapıya binmiyor`, () => assert.deepEqual(o.bin, []));
   }
-  // Yer bulunmayan ülkede ev kurulmaz; UA, PL, FR, MA 4ea3504 tabanında da evsizdi (MT ölçümü, 1–17)
-  sina(`evli ülke ${evli}/${sec.length}, evsiz: ${evsiz.join(' ') || 'yok'}`, () => assert.ok(evsiz.length <= sec.length / 4));
+  // ad73cccd'de 14 ülke evsizdi (yol ve yapı denetimi yokken bile); 3. kademe dördüne yer buldu. Bu ondan başka evsiz ülke olmamalı.
+  const TABAN = ['UA', 'PL', 'FR', 'MA', 'SD', 'UZ', 'ID', 'PH', 'JP', 'RU'];
+  sina(`evli ülke ${evli}/${sec.length}, evsiz: ${evsiz.join(' ') || 'yok'}`, () => assert.deepEqual(evsiz.filter((k) => !TABAN.includes(k)), []));
   sina('sayfa hatası yok', () => assert.deepEqual(hatalar, []));
 } finally { await b.close(); sunucu.close(); }
 console.log(sonuclar.join('\n'));

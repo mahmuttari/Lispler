@@ -1762,7 +1762,7 @@ function yolculukEvKur(cizCak, cizEkle) {
     if (d.egik) return yolculukYasakKutu(R.x, R.y, R.w, R.h, d, z, oncekiCy, kademe); // EGK1
     if (kes(g.x0 - A.agizBos, g.x1) || kes(g.x1, g.x1 + A.agizBos) || kes(z.x0, z.x0 + A.agizBos)) return true;
     if (kademe === 0) return yolculukYasakKutu(F.x, F.y, F.w, F.h, d, z, oncekiCy);
-    if (kademe === 2) return false;
+    if (kademe >= 2) return false;
     const ax = z.x0 + 20, ay = oncekiCy, dx = g.x0 - ax, dy = g.cy - ay, uz2 = dx * dx + dy * dy || 1;
     const mx = F.x + F.w / 2, my = F.y + F.h / 2;
     for (const [qx, qy] of [[F.x, F.y], [F.x + F.w, F.y], [F.x, F.y + F.h], [F.x + F.w, F.y + F.h], [mx, F.y], [mx, F.y + F.h], [mx, my]]) {
@@ -1772,19 +1772,21 @@ function yolculukEvKur(cizCak, cizEkle) {
     return false;
   };
   const dene = (x, y, bolge, kademe) => { // x, y: resim kutusunun sol-üstü
+    // TTR1: son kademe (3) boşluk paylarını daraltır; yolun, engellerin ve resimlerin üstüne yine konmaz
+    const dar = kademe === 3, gecitPay = dar ? 80 : 140, susPay = dar ? 6 : 40, yuvaPay = dar ? 40 : 0;
     const z = d.zones[bolge - 1], oncekiCy = bolge === 1 ? A.worldH / 2 : d.zones[bolge - 2].gate.cy;
     const G = evGeometri(bilgi, x, y), R = G.resim, F = G.carpismaKutu, cx = x + w / 2, cy = y + h / 2;
     const ic = yolculukIcKutu(z);
     if (x < ic.x0 || x + w > ic.x1 || y < ic.y0 || y + h > ic.y1) return null;
     if (yolculukArenayaYakin(d, x + w, y + h) || yolculukArenaKapida(d, x, y, w, h)) return null;
-    if (d.zones.some((zz) => x < zz.gate.x1 + 140 && x + w > zz.gate.x0 - 140 && y < zz.gate.bridgeY1 + 140 && y + h > zz.gate.bridgeY0 - 140)) return null;
+    if (d.zones.some((zz) => x < zz.gate.x1 + gecitPay && x + w > zz.gate.x0 - gecitPay && y < zz.gate.bridgeY1 + gecitPay && y + h > zz.gate.bridgeY0 - gecitPay)) return null;
     if (yolculukMeydanda(F.x + F.w / 2, F.y + F.h / 2, z, F.w, F.h)) return null;
     if (koridorda(F, R, z, oncekiCy, kademe)) return null;
-    if ((game.yuvalar || []).some((yv) => { const ag = yolculukYuvaAgzi(yv); return Math.hypot(ag.x - cx, ag.y - cy) < 160 || Math.hypot(yv.x - cx, yv.y - cy) < 120; })) return null;
-    if (cak(F.x, F.y, F.w, F.h, 12)) return null;                       // su, duvar, diken, lav, büyük süs, yuva kutusu
+    if ((game.yuvalar || []).some((yv) => { const ag = yolculukYuvaAgzi(yv); return Math.hypot(ag.x - cx, ag.y - cy) < 160 - yuvaPay || Math.hypot(yv.x - cx, yv.y - cy) < 120 - yuvaPay / 2; })) return null;
+    if (cak(F.x, F.y, F.w, F.h, dar ? 6 : 12)) return null;                       // su, duvar, diken, lav, büyük süs, yuva kutusu
     if (yapilar.some((p) => R.x < p.x + p.w + 16 && R.x + R.w + 16 > p.x && R.y < p.y + p.h + 16 && R.y + R.h + 16 > p.y)) return null; // TTR1
     if (cizCak && cizCak(R, "obje", false, F)) return null;             // UST1: kule, resim, kıyı, yuva, sandık
-    if (susler.some((p) => x < p.x + p.w / 2 + 40 && x + w + 40 > p.x - p.w / 2 && y < p.y + p.h / 2 + 40 && y + h + 40 > p.y - p.h / 2)) return null;
+    if (susler.some((p) => x < p.x + p.w / 2 + susPay && x + w + susPay > p.x - p.w / 2 && y < p.y + p.h / 2 + susPay && y + h + susPay > p.y - p.h / 2)) return null;
     if (sandiklar.some((s) => Math.hypot(s.x - cx, s.y - cy) < SANDIK.evSandikUzak)) return null;
     if (!yolculukYuruyebilir(G.cikis.x, G.cikis.y, SANDIK.evKapiBosluk)) return null; // kapı önü (ev konmadan önce)
     // Kapı önü (çıkış ve ganimet yeri) hiçbir resmin altında kalmaz: yuva, duvar kulesi, süs vb. ganimeti örtmesin
@@ -1816,8 +1818,9 @@ function yolculukEvKur(cizCak, cizEkle) {
   };
   const ilk = 2 + Math.min(3, Math.floor(yolculukRastgele(bolum, ulke, 0, 7002) * 4));
   const sira = [0, 1, 2, 3].map((q) => 2 + ((ilk - 2 + q) % 4));
-  for (let kademe = 0; kademe <= 2; kademe++) {
-    for (const bolge of sira) {
+  for (let kademe = 0; kademe <= 3; kademe++) {
+    const adim = kademe === 3 ? 20 : 40, bolgeler = kademe === 3 ? [...sira, 6, 1] : sira; // 1. ve 6. bölge yalnız son çare
+    for (const bolge of bolgeler) {
       const z = d.zones[bolge - 1];
       if (!z) continue;
       const { x0, x1, y0, y1 } = yolculukIcKutu(z);
@@ -1828,12 +1831,12 @@ function yolculukEvKur(cizCak, cizEkle) {
         if (ev) { game.ev = ev; return; }
       }
     }
-    for (const bolge of sira) { // kademenin son çaresi: 40 px ızgara
+    for (const bolge of bolgeler) { // kademenin son çaresi: 40 px (3. kademede 20 px) ızgara
       const z = d.zones[bolge - 1];
       if (!z) continue;
       const ic = yolculukIcKutu(z);
-      for (let y = ic.y0; y + h <= ic.y1; y += 40) {
-        for (let x = ic.x0; x + w <= ic.x1; x += 40) {
+      for (let y = ic.y0; y + h <= ic.y1; y += adim) {
+        for (let x = ic.x0; x + w <= ic.x1; x += adim) {
           const ev = dene(x, y, bolge, kademe);
           if (ev) { game.ev = ev; return; }
         }

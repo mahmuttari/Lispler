@@ -214,8 +214,8 @@ try {
     sina('6) 🎮 Düğmeler ekranı açılır', () => assert.ok(acik));
     await p.click('.dd-cip[data-mod="ozel"]'); await bekle(p);
     const oz0 = await p.evaluate(() => ({ mod: save.dugmeDuzen.mod, k: save.dugmeDuzen.konum, M: dugmeMerkezler(), kd: __k() }));
-    sina('6) Özel\'e geçince başlangıç o anki yerleşimdir (5 öğe kayıtlı; ana düğme ve joystick yerinde)', () => {
-      assert.equal(oz0.mod, 'ozel'); assert.deepEqual(Object.keys(oz0.k).sort(), ['arac', 'balon', 'eylem', 'joy', 'totem']);
+    sina('6) Özel\'e geçince başlangıç o anki yerleşimdir (7 öğe kayıtlı; ana düğme ve joystick yerinde)', () => {
+      assert.equal(oz0.mod, 'ozel'); assert.deepEqual(Object.keys(oz0.k).sort(), ["arac", "balon", "birlik", "eylem", "joy", "sohbet", "totem"]);
       yakin(oz0.kd.joy.x, 96, 2, 'joy'); yakin(oz0.kd.inv.x, 773, 2, 'inv');
     });
     await foto(p, 'tr-844x390-ozel-duzenleme');

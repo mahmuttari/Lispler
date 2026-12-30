@@ -175,10 +175,22 @@ function emojiSifirla() {
 }
 
 // Oyunda 💬 düğmesi yalnız çevrimiçi oyunda görünür
+// Varsayılan yer (dugme-duzen.js önizlemesi de bunu kullanır)
+function emojiDugmeYerlestir(d) {
+  // TTR2/TTR4: yatay telefonda sağ kenar dolu (takım listesi, totemler, bulma kartları); düğme can göstergesinin yanına geçer
+  const s = d.style, h = innerHeight <= 500 && document.querySelector("#screen-game .hud-left"), r = h ? h.getBoundingClientRect() : null;
+  const sag = !!r && r.left > innerWidth / 2; // sağdan sola yazılan diller
+  const yer = r && r.width ? [Math.round(r.top) + "px", sag ? "auto" : Math.round(r.right + 8) + "px", sag ? Math.round(innerWidth - r.left + 8) + "px" : "auto"] : ["", "", ""];
+  if (s.top !== yer[0]) s.top = yer[0];
+  if (s.left !== yer[1]) s.left = yer[1];
+  if (s.right !== yer[2]) s.right = yer[2];
+}
 function emojiDugmeGuncelle() {
   const d = document.getElementById("emoji-btn");
   if (!d) return;
   const goster = !!(emjCevrimici() && typeof game !== "undefined" && game.running && online.mode);
   if (d.style.display !== (goster ? "" : "none")) d.style.display = goster ? "" : "none";
+  if (!goster) return;
+  if (!(typeof dugmeOzelMerkez === "function" && dugmeOzelMerkez("sohbet"))) emojiDugmeYerlestir(d); // DUG2: oyuncunun seçtiği yer önce gelir
 }
 setInterval(emojiDugmeGuncelle, 1000);

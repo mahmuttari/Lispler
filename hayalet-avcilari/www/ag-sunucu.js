@@ -2200,7 +2200,7 @@
   function pingGoster() {
     var el = document.getElementById('ag-ping');
     if (!el) return;
-    var goster = AG.durum === 'bagli' && AG.pingOrt > 0;
+    var goster = AG.durum === 'bagli' && AG.pingOrt > 0 && !(typeof agKesikMi === 'function' && agKesikMi()); // TTR4: kopukken eski ping görünmesin
     if (!goster) {
       if (!el.hidden) el.hidden = true;
       return;

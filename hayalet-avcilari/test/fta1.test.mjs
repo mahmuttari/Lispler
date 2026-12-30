@@ -43,10 +43,10 @@ try {
   await p.evaluate(() => { window.__koru = setInterval(() => { if (game.player) { game.player.invuln = 2; game.player.hp = game.player.maxHp || 3; } game.ghosts = []; game.spawnTimer = 1e9; }, 50); });
 
   // Kendiliğinden çıkış: sayaç kurulur, zamanı gelince hayalet ve düğme çıkar
-  await p.waitForFunction(() => fta.sonraki > 0, null, { timeout: 10000 });
-  // Hayalet resmi inmeden çıkmaz (açılışta resim sırası uzun; gerçek oyunda ilk çıkış 18 sn sonra)
+  await p.waitForFunction(() => fta.bolum > 0, null, { timeout: 10000 });
+  // Hayalet resmi inmeden çıkmaz (açılışta resim sırası uzun; gerçek oyunda çıkış en erken 18. saniyede)
   await p.waitForFunction(() => Object.keys(fta.resim).length === 24 && Object.values(fta.resim).every((r) => r.complete && r.naturalWidth), null, { timeout: 90000 });
-  await p.evaluate(() => { fta.sonraki = performance.now() - 1; });
+  await p.evaluate(() => { fta.sayildi = false; fta.an = 0; ftaKayit().n = 1; });
   await p.waitForFunction(() => fta.h && !fta.h.kacis, null, { timeout: 5000 });
   const c1 = await p.evaluate(() => ({ no: fta.h.no, btn: getComputedStyle(document.getElementById('fta-btn')).display, sx: fta.h.x - game.camera.x, sy: fta.h.y - game.camera.y, W: game.W, H: game.H }));
   sina(`nadir hayalet ekranda çıkar (${c1.no}) ve 📷 düğmesi görünür`, () => {
@@ -66,14 +66,14 @@ try {
 
   // Aynı hayalet köşede: 1 yıldız, kayıt düşmez, +5
   await p.waitForTimeout(800);
-  await p.evaluate(() => { fta.h = null; fta.sonraki = performance.now() - 1; });
+  await p.evaluate(() => { fta.h = null; fta.sayildi = false; fta.an = 0; ftaKayit().n = 1; });
   await p.waitForFunction(() => fta.h && !fta.h.kacis, null, { timeout: 5000 });
   const c3 = await p.evaluate(() => { fta.h.no = 3; fta.h.x0 = game.camera.x + 30; fta.h.y0 = game.camera.y + 30; fta.h.dogus = performance.now(); game.runPara = 0; game.projectiles = []; fta.sonCek = 0; ftaKare(0.016, performance.now()); const s = ftaCek(); return { s, kayit: save.fotoAvi.f[3], para: game.runPara }; });
   sina('aynı hayaletin kenardaki fotoğrafı 1 yıldız ve +5, en iyi yıldız korunur', () => { assert.equal(c3.s.yildiz, 1); assert.equal(c3.para, 5); assert.equal(c3.kayit, 3); });
 
   // Mermi değerse kaçar
   await p.waitForTimeout(800);
-  await p.evaluate(() => { fta.h = null; fta.sonraki = performance.now() - 1; });
+  await p.evaluate(() => { fta.h = null; fta.sayildi = false; fta.an = 0; ftaKayit().n = 1; });
   await p.waitForFunction(() => fta.h && !fta.h.kacis, null, { timeout: 5000 });
   await p.evaluate(() => { game.projectiles.push({ x: fta.h.x, y: fta.h.y, vx: 0, vy: 0, life: 1, dmg: 0 }); });
   await p.waitForTimeout(300);
@@ -82,12 +82,12 @@ try {
 
   // Süre bitince gider
   await p.waitForTimeout(800);
-  await p.evaluate(() => { fta.h = null; fta.sonraki = performance.now() - 1; game.projectiles = []; });
+  await p.evaluate(() => { fta.h = null; fta.sayildi = false; fta.an = 0; ftaKayit().n = 1; game.projectiles = []; });
   await p.waitForFunction(() => fta.h && !fta.h.kacis, null, { timeout: 5000 });
   await p.evaluate(() => { fta.h.bitis = performance.now() + 200; });
   await p.waitForTimeout(1300);
-  const c5 = await p.evaluate(() => ({ h: fta.h, btn: getComputedStyle(document.getElementById('fta-btn')).display, sonraki: fta.sonraki - performance.now() }));
-  sina('süre bitince hayalet gider, yenisi 30 sn sonradan önce gelmez', () => { assert.equal(c5.h, null); assert.equal(c5.btn, 'none'); assert.ok(c5.sonraki > 25000); });
+  const c5 = await p.evaluate(() => ({ h: fta.h, btn: getComputedStyle(document.getElementById('fta-btn')).display, sayildi: fta.sayildi, n: save.fotoAvi.n }));
+  sina('süre bitince hayalet gider, aynı bölümde yenisi gelmez, sıradaki 2-3 bölüm sonra', () => { assert.equal(c5.h, null); assert.equal(c5.btn, 'none'); assert.equal(c5.sayildi, true); assert.ok(c5.n === 2 || c5.n === 3, String(c5.n)); });
 
   // Albüm
   await p.evaluate(() => { game.running = false; ftaAlbumAc(); });
@@ -104,7 +104,7 @@ try {
   // Albüm ödülü: 23 fotoğraf varken 24.'yü (3 yıldız, öbürleri de 3) çekince büyük ödül ve usta ödülü bir kez
   await p.evaluate(() => { ftaAlbumKapat(); const f = {}; for (let i = 1; i <= 23; i++) f[i] = 3; save.fotoAvi = { f }; save.para = 1000; save.elmas = 10; startGame(); });
   await p.waitForFunction(() => game.running && game.player, null, { timeout: 30000 });
-  await p.evaluate(() => { fta.h = null; fta.sonraki = performance.now() - 1; });
+  await p.evaluate(() => { fta.h = null; fta.sayildi = false; fta.an = 0; ftaKayit().n = 1; });
   await p.waitForFunction(() => fta.h && !fta.h.kacis, null, { timeout: 5000 });
   const c7 = await p.evaluate(() => { fta.h.no = 24; fta.h.x0 = game.camera.x + game.W / 2; fta.h.y0 = game.camera.y + game.H / 2; fta.sonCek = 0; game.projectiles = []; ftaKare(0.016, performance.now()); const s = ftaCek(); return { s, para: save.para, elmas: save.elmas, t: save.fotoAvi.t, u: save.fotoAvi.u }; });
   await p.waitForTimeout(3300);
@@ -112,7 +112,7 @@ try {
   sina(`albüm tamamlanınca büyük ödül: +25.000 💰 +300 💎, hepsi 3 yıldız +200 💎, kutlama (${(c8 || '').slice(0, 40)})`, () => {
     assert.equal(c7.s.yildiz, 3); assert.equal(c7.para, 26000); assert.equal(c7.elmas, 510); assert.equal(c7.t, 1); assert.equal(c7.u, 1); assert.match(c8 || '', /ALBÜM TAMAM/); assert.match(c8, /USTA/);
   });
-  await p.evaluate(() => { document.getElementById('fta-kutlama').querySelector('button').click(); fta.h = null; fta.sonraki = performance.now() - 1; });
+  await p.evaluate(() => { document.getElementById('fta-kutlama').querySelector('button').click(); fta.h = null; fta.sayildi = false; fta.an = 0; ftaKayit().n = 1; });
   await p.waitForFunction(() => fta.h && !fta.h.kacis, null, { timeout: 5000 });
   const c9 = await p.evaluate(() => { fta.h.no = 5; fta.h.x0 = game.camera.x + game.W / 2; fta.h.y0 = game.camera.y + game.H / 2; fta.sonCek = 0; game.projectiles = []; ftaKare(0.016, performance.now()); ftaCek(); return { para: save.para, elmas: save.elmas }; });
   sina('ödül ikinci kez verilmez', () => { assert.equal(c9.para, 26000); assert.equal(c9.elmas, 510); });

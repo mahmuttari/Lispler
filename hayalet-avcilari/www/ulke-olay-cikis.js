@@ -2,6 +2,7 @@
    Tanımda nere: tercih sırası. "orman" ağaçların arasından, "dag" kaya ve kumul ardından, "su" gölden, nehirden ya da denizden,
    "kenar" ekran dışından yürüyerek, "gok" ekran dışından uçarak. Hiçbiri yakında yoksa olay bekler; uzun sürerse canlı ekran dışından gelir. */
 const ULO_DAG = new Set(["toros", "agri", "erciyes", "uludag", "dogu", "himalaya", "mesa", "karst", "kilimanjaro", "kumul", "tepe", "b-alp", "b-yamac", "b-kizil", "b-kum", "b-eski", "b-buz", "b-kuru"]);
+for (const b of "sct") for (let i = 1; i <= 4; i++) for (let n = 1; n <= 12; n++) ULO_DAG.add(`${b}${i}-${n}`); // DGS3: sıradağ parçaları (ulke-haritasi.js evreAd)
 // Gerçekten görünen su mu: çarpışmada ülke dışı ve dağ sırasının altı da "su" sayılır, onlar elenir (UlkeHarita.suMu)
 function uloSuda(x, y) {
   if (typeof collidesWaters !== "function" || !collidesWaters(x, y, 1) || collidesWalls(x, y, 4) || uloKapida(x, y)) return false;

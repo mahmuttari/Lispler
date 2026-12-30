@@ -1,7 +1,7 @@
 /* DAG1 (Mahmut, 27 Aralık: "İlle de dere ile bölünmeyebilir, dağlarla da bölünebilir… ülkedeki doğal yapılara göre", "Köprü yerine kapı koyarsın"):
    bölge sınırı → o yerdeki gerçek doğal engel. Metin: sınırın tamamı dağ/yamaç; dizi: [resimler, kuzey enlem, güney enlem] parçaları, kalanı nehir.
    Yazılmayan sınır nehirdir. kapi: 2 = kumtaşı kapı (kurak ülke), yoksa taş kapı.
-   gecis: (DGS1) kuzeyden güneye tek dağ sırası; yazılırsa sınırlardaki resim adları yerine geçer, tür dağın enlemine göre seçilir.
+   gecis: (DGS1) kuzeyden güneye tek dağ sırası; kuşaklar | ile ayrılır; yazılırsa sınırlardaki resim adları yerine geçer, kuşak dağın enlemine göre seçilir.
    dar: bölgeleri dar ülkede dağların boyu (hayalet yuvalarına yer kalsın). */
 window.UlkeDag = {
   TR: { 4: "karadeniz dogu erciyes toros", 6: "karadeniz dogu dogu" },
@@ -49,7 +49,7 @@ window.UlkeDag = {
   JP: { 1: "eski uludag", 3: "alp eski", 4: "alp volkan eski", 6: "volkan eski" },
   RU: { 1: [["alp", 44.6, 41]], 2: "eski tepe buz", 4: [["buz", 71, 66], ["alp eski", 53.4, 49]], 5: "buz yamac", 6: "eski buz" },
   CA: { dar: 0.8, 1: "alp buz", 2: "alp yamac", 6: "eski yamac buz" },
-  US: { dar: 0.85, gecis: "himalaya alp toros yamac eski", 1: "alp kuru", 2: "alp uludag kizil", 3: "kizil mesa", 4: "alp yamac mesa" },
+  US: { dar: 0.85, gecis: "himalaya alp d1 d2 d3 d4 d5 d6 | d6 d7 d8 d9 | toros d10 d11 d12 | yamac d13 d14 d15 | eski karadeniz d16 d17 d18", 1: "alp kuru", 2: "alp uludag kizil", 3: "kizil mesa", 4: "alp yamac mesa" },
   MX: { kapi: 2, 1: "kizil kuru", 2: "kizil yamac", 3: [["volkan eski", 22.5, 19]], 4: "mesa kuru", 5: "kuru yamac", 6: "volkan eski" },
   CO: { 2: "orman yamac alp", 3: "volkan orman alp", 4: "orman yamac" },
   PE: { 2: "orman yamac kuru", 3: "alp orman", 4: "alp kuru", 6: "kuru alp yamac" },

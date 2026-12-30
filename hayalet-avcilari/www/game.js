@@ -7370,7 +7370,7 @@ function karakterDetayCiz() {
     const ad = document.createElement("span");
     ad.className = "char-kostum-ad";
     ad.textContent = cos.name;
-    chip.appendChild(ad);
+    if (cos.name !== EFSANE_KOSTUM.name) chip.appendChild(ad); // TTR1: adı zaten "Efsane" olan kostümde rozet yeter
     if (cos.efsane) {
       const rozet = document.createElement("span");
       rozet.className = "efsane-rozet";
@@ -7787,7 +7787,7 @@ function _refreshShopIc() {
       const info = document.createElement("div");
       info.className = "item-info";
       const pt = PETLER[key];
-      info.innerHTML = key ? `<div class="item-name">${pt.simge} ${pt.ad} · ❤️ ${pt.can}</div><div class="item-desc">${pt.desc}</div>`
+      info.innerHTML = key ? `<div class="item-name">${pt.ad} · ❤️ ${pt.can}</div><div class="item-desc">${pt.desc}</div>`
         : `<div class="item-name">${t("Petsiz")}</div><div class="item-desc">${t("Yalnız savaş.")}</div>`;
       item.appendChild(info);
       const btn = document.createElement("button");
@@ -7846,7 +7846,7 @@ function _refreshShopIc() {
         const info = document.createElement("div");
         info.className = "item-info";
         const cosRozet = cos.efsane ? ` <span style="color:#fbbf24">${t("✨ Efsane")}</span>` : "";
-        info.innerHTML = `<div class="item-name">${CHARACTERS[charKey].name} - ${cos.name}${cosRozet}</div>
+        info.innerHTML = `<div class="item-name">${CHARACTERS[charKey].name} -${cos.name === EFSANE_KOSTUM.name ? "" : " " + cos.name}${cosRozet}</div>
                           <div class="item-desc">${t("Kostüm")}</div>`;
         item.appendChild(info);
 
@@ -11220,9 +11220,9 @@ function killGhost(g, idx) {
 // TTR1: suyun, dağın ya da kapalı bir cebin içinde yenilen hayaletin ganimeti ulaşılmaz yerde kalmasın: düştüğünde bir kez,
 // en yakın yürünebilir ve cep olmayan yere alınır. Mıknatısla (80 px) alınabilecek kadar yakın olana dokunulmaz.
 const PIKAP_YER = { para: 1, elmas: 1, zumrut: 1, guc: 1, kalp: 1 };
-function pikapAcikMi(x, y) { // yürünebilir ve en az 60 hücrelik (40 px) alana ya da avcının yanına bağlı
+function pikapAcikMi(x, y, avcisiz) { // yürünebilir ve en az 60 hücrelik (40 px) alana ya da avcının yanına bağlı
   if (!yolculukYuruyebilir(x, y, 22)) return false;
-  const P = game.player, gor = new Set(["0,0"]), kuy = [[0, 0]];
+  const P = avcisiz ? null : game.player, gor = new Set(["0,0"]), kuy = [[0, 0]];
   for (let q = 0; q < kuy.length; q++) {
     const [i, j] = kuy[q];
     if (kuy.length >= 60 || (P && Math.hypot(P.x - x - i * 40, P.y - y - j * 40) < 60)) return true;

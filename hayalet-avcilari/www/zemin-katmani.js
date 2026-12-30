@@ -1425,6 +1425,13 @@
     return { adet, bayt };
   }
 
+  // TTR1: kesirli kamerada parça kenarı piksel ortasına düşünce arasından alttaki deniz ince mavi çizgi olarak sızıyordu. Kenarlar
+  // cihaz pikseline yuvarlanır; komşu iki parça aynı kenarı aynı piksele yuvarladığından arada boşluk ya da biniş kalmaz.
+  function parcaBas(ctx, m, tv, x, y) {
+    if (!m || m.b || m.c || !(m.a > 0) || !(m.d > 0)) { ctx.drawImage(tv, x, y, PARCA, PARCA); return; }
+    const X0 = Math.round(m.a * x + m.e), X1 = Math.round(m.a * (x + PARCA) + m.e), Y0 = Math.round(m.d * y + m.f), Y1 = Math.round(m.d * (y + PARCA) + m.f);
+    ctx.drawImage(tv, (X0 - m.e) / m.a, (Y0 - m.f) / m.d, (X1 - X0) / m.a, (Y1 - Y0) / m.d);
+  }
   // Görünür parçaları önbellekten çiz; eksikse bu çağrıda en çok birini kur
   function zeminKatmaniCiz(ctx) {
     if (typeof game === "undefined" || !game || !ctx) return;
@@ -1441,9 +1448,10 @@
     let kurulan = false;
     // KRE1: görüntü birden uzağa sıçradıysa (mağaradan çıkış, ışınlanma, uçan araçtan iniş) görünür parçaların hepsi aynı karede kurulur;
     // eskiden karede bir parça kurulduğu için zeminde birkaç kare boyunca keskin kenarlı kare yamalar görünüyordu.
-    const sicrama = Math.abs(cam.x - (_zeminGorunum.camX === undefined ? -1e9 : _zeminGorunum.camX)) + Math.abs(cam.y - (_zeminGorunum.camY || 0)) > 256;
+    const sicrama = Math.abs(cam.x - (_zeminGorunum.camX === undefined ? -1e9 : _zeminGorunum.camX)) + Math.abs(cam.y - (_zeminGorunum.camY || 0)) > 96; // TTR1: 256 idi; yumuşak kamera ışınlanmada karede 256 altı kayınca deniz rengi görünüyordu (yürüyüş karede ~10 px)
     _zeminGorunum.camX = cam.x; _zeminGorunum.camY = cam.y;
     { const V = _zeminGorunum; if (V.s !== s || V.x0 !== x0 || V.x1 !== x1 || V.y0 !== y0 || V.y1 !== y1) parcaBudaMa(onbellek, x0, y0, x1, y1, s); } // yalnız görünüm hücresi ya da ölçek değişince
+    const mt = typeof ctx.getTransform === "function" ? ctx.getTransform() : null; // TTR1
     const eskiDuz = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = false; // parçalar dünya ölçeğinde 1:1; yumuşatma taraması pahalı
     const G = _zeminGorunum;
@@ -1451,7 +1459,7 @@
       G.x0 === x0 && G.y0 === y0 && G.x1 === x1 && G.y1 === y1 && G.liste;
     if (ayni) {
       // Görünüm değişmedi: hazır listedeki parçaları doğrudan çiz
-      for (const q of G.liste) ctx.drawImage(q.canvas, q.x, q.y, PARCA, PARCA);
+      for (const q of G.liste) parcaBas(ctx, mt, q.canvas, q.x, q.y);
       if (G.halkaTam) { ctx.imageSmoothingEnabled = eskiDuz; return; }
     } else {
       for (let cy = y0; cy <= y1; cy++) {
@@ -1459,7 +1467,7 @@
           const anahtar = cx + "|" + cy + "|" + s;
           const varOlan = onbellek.get(anahtar);
           if (varOlan !== undefined) {
-            if (varOlan) ctx.drawImage(varOlan, cx * PARCA, cy * PARCA, PARCA, PARCA);
+            if (varOlan) parcaBas(ctx, mt, varOlan, cx * PARCA, cy * PARCA);
             continue;
           }
           // ZYN1: geçerli ölçek yoksa başka ölçekteki dolu parçayı yedek çiz, eşzamanlı kurma
@@ -1468,7 +1476,7 @@
             let yedek = null;
             for (const [k, tv] of onbellek) if (k !== anahtar && k.startsWith(on) && tv && tv.width) { yedek = tv; break; }
             if (yedek) {
-              ctx.drawImage(yedek, cx * PARCA, cy * PARCA, PARCA, PARCA);
+              parcaBas(ctx, mt, yedek, cx * PARCA, cy * PARCA);
               G.liste = null; G.halkaTam = false;
               continue;
             }
@@ -1485,7 +1493,7 @@
             _sayac.senkron++;
             onbellek.set(anahtar, yeni);
             eskiOlcekleriBirak(onbellek, cx, cy, s); // ZYN1
-            if (yeni) ctx.drawImage(yeni, cx * PARCA, cy * PARCA, PARCA, PARCA);
+            if (yeni) parcaBas(ctx, mt, yeni, cx * PARCA, cy * PARCA);
             kurulan = true;
           }
         }

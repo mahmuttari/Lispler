@@ -507,6 +507,7 @@ function yrsSonuc() {
     `<div class="yrs-sonuc-dugme"><button class="btn yrs-basla" onclick="yrsYarisBaslat(${d.pi})">🔁 ${escapeHtml(t("Tekrar yarış"))}</button>` +
     `<button class="btn" onclick="yrsSecimeDon()">🏁 ${escapeHtml(t("Pistler"))}</button></div></div>`;
   el.innerHTML = h; el.classList.add("acik");
+  if (el.parentElement) el.parentElement.classList.add("bitti"); // TTR1: yön düğmeleri sonuç kutusunun altında kalmasın
 }
 
 // ---- Çizim (ChatGPT görselleri kodla oynatılır) ----

@@ -61,6 +61,15 @@ function hikayeYerBosta(x, y) {
   const r = 18;
   return !collidesWalls(x, y, r) && !collidesWaters(x, y, r) && !collidesSpikes(x, y, r) && !collidesLavas(x, y, r);
 }
+// TTR1: yer boş olsa da dağların arasında kapalı kalabiliyordu (Mısır, Tayland): alma mesafesi 40 px. Başlangıçtan (köprüler açık
+// sayılarak) yürünerek varılmalı. Avcının yerine bakılmaz: her cihazda aynı sonuç çıkar.
+function hikayeYerUlasilir(x, y) {
+  if (typeof yolculukAcik !== "function" || !yolculukAcik() || typeof yolculukYolVarMi !== "function" || !Array.isArray(game.kopruAcik)) return true;
+  if (!pikapAcikMi(x, y, true)) return false;
+  const acik = game.kopruAcik, bas = yolculukBaslangic();
+  game.kopruAcik = new Array(YOLCULUK_AYAR.zoneCount).fill(true);
+  try { return yolculukYolVarMi(bas.x, bas.y, x, y); } finally { game.kopruAcik = acik; }
+}
 function hikayeHatiraYeri(kod, veri) {
   const px = game.player ? game.player.x : game.worldW / 2;
   const py = game.player ? game.player.y : game.worldH / 2;
@@ -75,14 +84,14 @@ function hikayeHatiraYeri(kod, veri) {
   for (let i = 0; i < 800; i++) {
     const x = minX + rng() * (maxX - minX), y = minY + rng() * (maxY - minY);
     if (Math.hypot(x - px, y - py) < 300) continue;
-    if (!hikayeYerBosta(x, y)) continue;
+    if (!hikayeYerBosta(x, y) || !hikayeYerUlasilir(x, y)) continue;
     return { x, y };
   }
   // Yedek: ızgarayı sabit sırayla tara (yine her cihazda aynı)
   for (let y = minY; y <= maxY; y += 40) {
     for (let x = minX; x <= maxX; x += 40) {
       if (Math.hypot(x - px, y - py) < 300) continue;
-      if (hikayeYerBosta(x, y)) return { x, y };
+      if (hikayeYerBosta(x, y) && hikayeYerUlasilir(x, y)) return { x, y };
     }
   }
   return { x: Math.min(maxX, px + 320), y: py };

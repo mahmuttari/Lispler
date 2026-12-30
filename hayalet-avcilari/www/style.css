@@ -5000,3 +5000,8 @@ html body #toast.ortulu { visibility: hidden; }
   .tur-kutlama-bravo { align-self: end; margin-top: 88px; font-size: clamp(24px, 4.4vw, 38px); }
   .tur-kutlama-cumle { align-self: start; margin-bottom: 18px; }
 }
+/* TTR1: yarış bitince yön düğmeleri gizlenir; lobide uzun ad iki satır; mertebe rozetinin dokunma alanı büyük */
+.yrs-yaris.bitti .yrs-yon { display: none; }
+#screen-lobby .lobby-player .lp-name { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 13px; line-height: 1.15; }
+.mertebe-rozet { position: relative; }
+.mertebe-rozet::after { content: ""; position: absolute; inset: -12px -6px; }

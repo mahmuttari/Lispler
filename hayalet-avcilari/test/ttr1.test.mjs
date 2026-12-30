@@ -54,4 +54,13 @@ await sina('ganimet: suyun ortasındaki para avcının kıyısına alınır', ()
 await sina('ganimet: kapalı cepteki zümrüt dışarı alınır', () => { const c = pik(), p = { x: 600, y: 600, kind: 'zumrut' }; assert.equal(c.pikapYereAl(p), true); assert.ok(Math.max(Math.abs(p.x - 600), Math.abs(p.y - 600)) >= 190, JSON.stringify(p)); });
 await sina('ganimet: avcı cebin içindeyse, açık yerde ya da kıyıya yakınsa yerinde kalır', () => { assert.equal(pik({ x: 620, y: 620 }).pikapYereAl({ x: 600, y: 600, kind: 'para' }), false); for (const x of [500, 1030]) { const p = { x, y: 1200, kind: 'para' }; assert.equal(pik().pikapYereAl(p), false); assert.equal(p.x, x); } });
 await sina('ganimet: tava gibi özel eşyaya dokunulmaz', () => assert.equal(pik().pikapYereAl({ x: 1150, y: 800, kind: 'tava' }), false));
+// Zemin parçaları: komşu iki parça kesirli kamerada aynı piksel kenarını paylaşır (arada deniz çizgisi kalmaz)
+await sina('zemin parçaları kesirli kamerada boşluksuz ve bitişik', () => {
+  const c = { PARCA: 512 }; vm.createContext(c); vm.runInContext(kes(oku('zemin-katmani.js'), 'function parcaBas(', '// Görünür parçaları önbellekten'), c);
+  for (const a of [1, 1.7, 2, 2.625, 3]) for (const e of [-0.37, -1234.51, -77.5]) {
+    const k = [], ctx = { drawImage: (_, x, y, w) => k.push([a * x + e, a * (x + w) + e]) }, m = { a, b: 0, c: 0, d: a, e, f: e };
+    c.parcaBas(ctx, m, null, 0, 0); c.parcaBas(ctx, m, null, 512, 0);
+    assert.ok(Math.abs(k[0][1] - k[1][0]) < 1e-6 && k.flat().every((q) => Math.abs(q - Math.round(q)) < 1e-6), JSON.stringify([a, e, k]));
+  }
+});
 console.log(sonuc.join('\n')); if (sonuc.some((s) => s[0] === '✗')) process.exit(1);

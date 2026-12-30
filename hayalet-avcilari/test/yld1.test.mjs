@@ -63,6 +63,13 @@ try {
     return r;
   });
   console.log('hareket', JSON.stringify(hareket));
+  // 1b) Duran avcının çevresinde 40 sn: gidilen yol ve durulan karelerin payı (kısa pencere tek bir yürüyüşe denk gelebiliyor)
+  const durma = await p.evaluate(() => {
+    __kur(); __adim(5); const Y = __yol(), r = {}, on = {}; for (const k in Y) { r[k] = { yol: 0, dur: 0 }; on[k] = [Y[k].x, Y[k].y]; }
+    __adim(40, () => { for (const k in Y) { const h = Math.hypot(Y[k].x - on[k][0], Y[k].y - on[k][1]); r[k].yol += h; if (h < 0.05) r[k].dur++; on[k] = [Y[k].x, Y[k].y]; } });
+    for (const k in r) { r[k].yol = Math.round(r[k].yol); r[k].dur = +(r[k].dur / 2400).toFixed(2); } return r;
+  });
+  console.log('durma', JSON.stringify(durma));
   // 2) Duran avcının çevresinde üst üste gelme (20 sn): iki yoldaşın 26 px'ten yakın olduğu kare payı
   const ustuste = await p.evaluate(() => {
     __kur(); __adim(5); let n = 0, u = 0;
@@ -98,7 +105,7 @@ try {
   if (!ESKI) {
     const H = Object.entries(hareket);
     ok('avcı koşarken hareketini kopyalamaz (karelerin en çok %35\'i)', H.every(([, q]) => q.kopya <= 0.35), JSON.stringify(H.map(([k, q]) => [k, q.kopya])));
-    ok('avcı dururken gezer ve arada durup bakınır', H.every(([, q]) => q.durYol > 60 && q.durDurak > 0.1), JSON.stringify(H.map(([k, q]) => [k, q.durYol, q.durDurak])));
+    ok('avcı dururken gezer ve arada durup bakınır', Object.values(durma).every((q) => q.yol > 300 && q.dur > 0.1), JSON.stringify(durma));
     ok('avcıdan kopmaz (en çok 420 px)', H.every(([, q]) => q.enUzak < 420), JSON.stringify(H.map(([k, q]) => [k, q.enUzak])));
     ok('üst üste gelmez (karelerin %3\'ünden az)', ustuste < 0.03, String(ustuste));
     ok('ayrı hayaletlere bölüşür', hedef.en >= 3 && hedef.ort >= 2, JSON.stringify(hedef));

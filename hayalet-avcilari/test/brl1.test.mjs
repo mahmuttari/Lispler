@@ -47,8 +47,9 @@ try {
   const say = await p.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((sv) => { __bas('okcu', sv); return brl.asker.length; }));
   ok('seviyeye göre 3 ile 7 arası asker', say.join() === '3,3,5,5,5,5,6,6,7,7', say.join());
 
-  const gel = await p.evaluate(() => { __bas('okcu', 3); const P = game.player, ilk = brl.asker.map((a) => Math.hypot(a.x - P.x, a.y - P.y)); const arka = brl.asker.every((a) => (a.x - P.x) * brl.yon.x + (a.y - P.y) * brl.yon.y < -200); __adim(3); return { ilk: Math.min(...ilk), arka, son: brl.asker.map((a) => Math.hypot(a.x - P.x, a.y - P.y)), ikinci: brlCagir() }; });
-  ok('arkadan koşup gelir ve sıraya girer', gel.ilk > 250 && gel.arka && gel.son.every((d) => d < 130), JSON.stringify(gel));
+  const gel = await p.evaluate(() => { __bas('okcu', 3); const P = game.player, ilk = brl.asker.map((a) => Math.hypot(a.x - P.x, a.y - P.y)); const arka = brl.asker.every((a) => (a.x - P.x) * brl.yon.x + (a.y - P.y) * brl.yon.y < -200); const en = ilk.slice(); __adim(3, () => brl.asker.forEach((a, i) => { en[i] = Math.min(en[i], Math.hypot(a.x - P.x, a.y - P.y)); })); return { ilk: Math.min(...ilk), arka, en, son: brl.asker.map((a) => Math.hypot(a.x - P.x, a.y - P.y)), ikinci: brlCagir() }; });
+  // YLD1: sırasına varan asker serbest gezer (en çok 175 px); varış 3 sn içindeki en yakın uzaklıktan ölçülür
+  ok('arkadan koşup avcının yanına varır, sonra çevresinde kalır', gel.ilk > 250 && gel.arka && gel.en.every((d) => d < 130) && gel.son.every((d) => d < 190), JSON.stringify(gel));
   const on = await p.evaluate(() => { const r = {}; for (const tur of BRL_SIRA) { __bas(tur, 10); game.ghosts = [__gh(130, 0, { isBoss: true, hp: 100, maxHp: 100 })]; __adim(3); const y = brl.asker.map((a) => brlYer(a.i, 7)); let en = 1e9; y.forEach((a, i) => y.forEach((b, j) => { if (i < j) en = Math.min(en, Math.hypot(a.x - b.x, a.y - b.y)); })); __adim(38); r[tur] = [100 - game.ghosts[0].hp, en]; }
     save.birlik = { sv: { okcu: 5 }, secili: 'okcu' }; const eski = brlSv('okcu'), b = brlBedel('okcu'); return { r, eski, b }; });
   ok('10. seviyede 7 asker ayrı yerlerde durur, boss tavanı yine %10', Object.values(on.r).every((x) => x[0] > 0 && x[0] <= 10.001 && x[1] > 40), JSON.stringify(on.r));

@@ -9608,6 +9608,7 @@ function update(dt, now) {
   if (!_mg && typeof audio !== "undefined" && audio.ortamGuncelle) audio.ortamGuncelle(); // SES1: şelale/lav döngüleri
   if (!_mg && typeof yuvaCanlilariGuncelle === "function") yuvaCanlilariGuncelle(dt); // YUV1: yuva fareleri/yarasaları
   if (!_mg && typeof hayvanlariGuncelle === "function") hayvanlariGuncelle(dt); // HAY1: çayırda gezen hayvanlar (hayvanlar.js)
+  if (!_mg && typeof ulkeOlaylariGuncelle === "function") ulkeOlaylariGuncelle(dt); // OLY1: ülkelere özel olaylar (ulke-olaylari.js)
   if (!_mg && typeof balonGuncelle === "function") balonGuncelle(dt); // BAL1: bombardıman balonu uçuşu ve şarjı (balon.js)
   if (!_mg && typeof totemGuncelle === "function") totemGuncelle(dt); // TOT1: süreli totem kuleler (totem.js)
   dondurBekleyenGonder(performance.now()); // YSG2
@@ -12546,6 +12547,7 @@ function render() {
   if (typeof yolculukYuvalariCiz === "function") yolculukYuvalariCiz(ctx, "on");
   if (typeof yuvaCanlilariCiz === "function") yuvaCanlilariCiz(ctx, "on"); // YUV1: yuva yarasaları her şeyin üstünde
   if (typeof hayvanlariCiz === "function") hayvanlariCiz(ctx, "on"); // HAY1: havalanan kuşlar
+  if (typeof ulkeOlaylariCiz === "function") ulkeOlaylariCiz(ctx); // OLY1
   if (typeof yapiEtiketleriCiz === "function") yapiEtiketleriCiz(ctx, performance.now()); // YAP-P: ünlü yapının "ad · şehir" etiketi
   } // MGR1
 

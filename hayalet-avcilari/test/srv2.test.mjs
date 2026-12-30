@@ -21,6 +21,7 @@ const SabitAdim = require('../www/cekirdek/sabit-adim.js');
 const P = require('../www/cekirdek/protokol.js');
 const D = require('../www/cekirdek/dunya.js');
 const Sbt = require('../www/cekirdek/sabitler.js');
+const V = Sbt.avciHiz.normal, O = Sbt.hizOran; // HIZ1: Kinkin hızı ve eski → yeni hız oranı
 const A = require('../www/cekirdek/aradeger.js');
 
 const sonuclar = [];
@@ -170,7 +171,7 @@ const adimSonuc = {};
     for (const dt of dtler) {
       const n = sa.ilerle(dt);
       for (let i = 0; i < n; i++) { D.adim(d, { [id]: { hx: 127, hy: 0, aci: 0, dugme: 0 } }, 1 / 30); adim++; }
-      oyunX += 192 * Math.min(0.05, dt); gecen += dt;
+      oyunX += V * Math.min(0.05, dt); gecen += dt;
     }
     adimSonuc[ad] = { adim, dx: p.x - x0, hiz: (p.x - x0) / (adim / 30), sure: gecen, oyunDx: oyunX - x0 };
   };
@@ -186,11 +187,11 @@ const adimSonuc = {};
     for (const k of ad) {
       const s = adimSonuc[k];
       assert.ok(s.adim === 149 || s.adim === 150, `${k}: ${s.adim} adım`);          // 5 sn × 30 Hz (kalan kesir bir sonraki karede)
-      assert.ok(Math.abs(s.hiz - 192) < 1e-6, `${k}: ${s.hiz} px/sn`);              // birim/sn korunur
-      assert.ok(Math.abs(s.dx - 960) <= 192 / 30 + 1e-6, `${k}: Δx ${s.dx}`);       // 960 px ± bir adım
+      assert.ok(Math.abs(s.hiz - V) < 1e-6, `${k}: ${s.hiz} px/sn`);              // birim/sn korunur
+      assert.ok(Math.abs(s.dx - 5 * V) <= V / 30 + 1e-6, `${k}: Δx ${s.dx}`);       // 5 sn'lik yol ± bir adım
     }
     const dxler = ad.map((k) => adimSonuc[k].dx);
-    assert.ok(Math.max(...dxler) - Math.min(...dxler) <= 192 / 30 + 1e-6, 'kare hızları arası fark en çok bir adım (6,4 px)');
+    assert.ok(Math.max(...dxler) - Math.min(...dxler) <= V / 30 + 1e-6, 'kare hızları arası fark en çok bir adım');
   });
   sina('sabit adım: yakalama sınırı (tek karede 2 sn gecikme → en çok 5 adım, kalan atılır) ve 0,25 sn tek kare kırpması', () => {
     const sa = SabitAdim.olustur({ adim: 1 / 30, enFazlaAdim: 5, enBuyukKare: 0.25 });
@@ -209,11 +210,11 @@ const tablo = [];
 {
   const al = (re, ad) => { const m = re.exec(OYUN); if (!m) throw new Error(`game.js'te bulunamadı: ${ad}`); return m; };
   const spawnGovde = OYUN.slice(OYUN.indexOf('function spawnGhost'), OYUN.indexOf('function spawnGhost') + 9000);
-  const kinkin = al(/kinkin: \{\s*name: "Kinkin",[\s\S]*?baseSpeed: ([\d.]+),\s*baseDamage: ([\d.]+),\s*baseFireDelay: (\d+),/, 'Kinkin');
+  const kinkin = al(/kinkin: \{\s*name: "Kinkin",[\s\S]*?baseSpeed: SBT\.avciHiz\.(\w+) \/ 60,[^\n]*\n\s*baseDamage: ([\d.]+),\s*baseFireDelay: (\d+),/, 'Kinkin');
   const hizCarpan = al(/speed: stats\.speed \* (\d+)/, 'stats.speed * 60');
   const hizYuzde0 = al(/hizYuzde: \[(\d+),/, 'hizYuzde');
   const satir = (ad, oyun, cek, birim, kaynak) => tablo.push({ ad, oyun, cek, birim, kaynak, esit: Math.abs(oyun - cek) < 1e-9 });
-  satir('oyuncu yürüme hızı (Kinkin)', Number(kinkin[1]) * Number(hizCarpan[1]) * (1 + Number(hizYuzde0[1]) / 100), S.oyuncuHiz, 'px/sn', 'baseSpeed 3.2 × 60');
+  satir('oyuncu yürüme hızı (Kinkin)', Sbt.avciHiz[kinkin[1]] / 60 * Number(hizCarpan[1]) * (1 + Number(hizYuzde0[1]) / 100), S.oyuncuHiz, 'px/sn', 'sabitler.js avciHiz.normal');
   satir('oyuncu yarıçapı', (al(/r: SBT\.oyuncuYaricap,\s*hp: save\.extraHeart/, 'oyuncu r'), Sbt.oyuncuYaricap), S.oyuncuYaricap, 'px', 'player.r');
   satir('oyuncu ölü bölge', (al(/if \(mag > SBT\.oluBolge && \(isSpectator/, 'ölü bölge'), Sbt.oluBolge), S.oluBolge, '', 'mag > 0.15');
   satir('oyuncu dokunulmazlığı', (al(/game\.player\.hp--;\s*game\.player\.invuln = SBT\.dokunulmazSn/, 'invuln'), Sbt.dokunulmazSn), S.dokunulmazSn, 'sn', 'damagePlayer');
@@ -225,11 +226,11 @@ const tablo = [];
   satir('mermi duvar yarıçapı', (al(/collidesWalls\(p\.x, p\.y, SBT\.mermiDuvarYaricap\)/, 'mermi duvar'), Sbt.mermiDuvarYaricap), S.mermiDuvarYaricap, 'px', 'mermi döngüsü');
   satir('mermi vuruş payı (g.r + …)', (al(/Math\.hypot\(p\.x - g\.x, p\.y - g\.y\) < g\.r \+ SBT\.mermiVurusPay\) \{\s*let _elitPd/, 'vuruş payı'), Sbt.mermiVurusPay), S.mermiVurusPay, 'px', 'hayalete vurma');
   satir('hayalet yarıçapı', (al(/x, y, r: SBT\.hayaletYaricap,\s*speed: isShooter/, 'hayalet r'), Sbt.hayaletYaricap), S.hayaletYaricap, 'px', 'spawnGhost');
-  const hizSatir = al(/Math\.min\(DENGE\.hayaletHizTavan, (\d+) \+ game\.level \* (\d+)\)/, 'hayalet hız');
-  satir('hayalet taban hızı sabiti', Number(hizSatir[1]), S.hayaletHizTaban, 'px/sn', '50 + L × 6');
-  satir('hayalet hızı bölüm çarpanı', Number(hizSatir[2]), S.hayaletHizBolum, 'px/sn/bölüm', '');
-  satir('hayalet hız tavanı', Number(al(/hayaletHizTavan:\s*(\d+),/, 'hız tavanı')[1]), S.hayaletHizTavan, 'px/sn', 'DENGE');
-  satir('hayalet hız rastgeleliği', Number(al(/const speed = hizTaban \+ Math\.random\(\) \* (\d+)/, 'hız rnd')[1]), S.hayaletHizRastgele, 'px/sn', '+ rnd × 20');
+  const hizSatir = al(/Math\.min\(DENGE\.hayaletHizTavan, \((\d+) \+ game\.level \* (\d+)\) \* HIZ_ORAN\)/, 'hayalet hız');
+  satir('hayalet taban hızı sabiti', Number(hizSatir[1]) * O, S.hayaletHizTaban, 'px/sn', '50 + L × 6');
+  satir('hayalet hızı bölüm çarpanı', Number(hizSatir[2]) * O, S.hayaletHizBolum, 'px/sn/bölüm', '');
+  satir('hayalet hız tavanı', Number(al(/hayaletHizTavan:\s*(\d+) \* HIZ_ORAN,/, 'hız tavanı')[1]) * O, S.hayaletHizTavan, 'px/sn', 'DENGE');
+  satir('hayalet hız rastgeleliği', Number(al(/const speed = hizTaban \+ Math\.random\(\) \* (\d+) \* HIZ_ORAN/, 'hız rnd')[1]) * O, S.hayaletHizRastgele, 'px/sn', '+ rnd × 20');
   satir('hayalet canı (bölüm başına kademe)', Number(al(/const tier = 1 \+ Math\.floor\(game\.level \/ (\d+)\)/, 'tier')[1]), S.hayaletCanBolumBasi, 'bölüm', 'hp = 1 + ⌊L/3⌋');
   const dg = al(/Math\.max\(0\.25, ([\d.]+) - game\.level \* ([\d.]+)\)/, 'doğum aralığı');
   satir('doğum aralığı tabanı', Number(dg[1]), S.dogumAralikBaz, 'sn', '0.8 − L × 0.06 (en az 0.25)');
@@ -247,15 +248,15 @@ const tablo = [];
   const dw = al(/worldW: SBT\.dunyaW,\s*worldH: SBT\.dunyaH,/, 'dünya');
   satir('dünya genişliği (klasik harita)', (dw, Sbt.dunyaW), S.dunyaW, 'px', 'game.worldW (yolculukta 7200 × 1000)');
   satir('dünya yüksekliği (klasik harita)', (dw, Sbt.dunyaH), S.dunyaH, 'px', '');
-  sina('sabitler.js: 11 ortak değer değişmedi', () => { assert.deepEqual({ ...Sbt }, { dunyaW: 1600, dunyaH: 1200, kenar: 20, oyuncuYaricap: 22, oluBolge: 0.15, dokunulmazSn: 1.2, mermiHiz: 480, mermiOmur: 1.5, mermiDuvarYaricap: 4, mermiVurusPay: 6, hayaletYaricap: 22 }); });
+  sina('sabitler.js: 11 ortak değer değişmedi', () => { const { hizOran, avciHiz, bossUyariEk, ...ortak } = Sbt; assert.deepEqual(ortak, { dunyaW: 1600, dunyaH: 1200, kenar: 20, oyuncuYaricap: 22, oluBolge: 0.15, dokunulmazSn: 1.2, mermiHiz: 480, mermiOmur: 1.5, mermiDuvarYaricap: 4, mermiVurusPay: 6, hayaletYaricap: 22 }); });
   const bas = tablo.filter((t) => !t.esit);
   globalThis.__srv2Tablo = tablo;
   sina(`kaynak metni karşılaştırması: ${tablo.length} değerin ${tablo.length - bas.length}'i game.js ile aynı`, () => { assert.deepEqual(bas.map((t) => `${t.ad}: oyun ${t.oyun} ≠ çekirdek ${t.cek}`), []); });
-  sina('oyuncu hız hilesi koruması: köşegen (127,127) ve (-128,-128) hızı 192 px/sn\'i aşmaz; ölü bölge 0,15', () => {
+  sina('oyuncu hız hilesi koruması: köşegen (127,127) ve (-128,-128) hızı ayarlı hızı aşmaz; ölü bölge 0,15', () => {
     for (const [hx, hy] of [[127, 127], [-128, -128], [127, -128], [90, 90], [-128, 0], [0, 127]]) {
       const o = { x: 4000, y: 600, r: 22 }, s = { ...S, dunyaW: 8000 };
       D.oyuncuHareket(s, [], o, hx, hy, 1 / 30);
-      assert.ok(Math.hypot(o.x - 4000, o.y - 600) <= 192 / 30 + 1e-9, `(${hx},${hy}) adım ${Math.hypot(o.x - 4000, o.y - 600)}`);
+      assert.ok(Math.hypot(o.x - 4000, o.y - 600) <= V / 30 + 1e-9, `(${hx},${hy}) adım ${Math.hypot(o.x - 4000, o.y - 600)}`);
     }
     const o = { x: 100, y: 100, r: 22 }; D.oyuncuHareket(S, [], o, 15, 0, 1 / 30); assert.equal(o.x, 100); // 15/127 = 0,118 < 0,15
     D.oyuncuHareket(S, [], o, 20, 0, 1 / 30); assert.ok(o.x > 100); // 0,157 > 0,15: analog: hız ∝ eğim
@@ -264,7 +265,7 @@ const tablo = [];
     const eng = [{ x: 500, y: 0, w: 40, h: 1200 }];
     const o = { x: 440, y: 600, r: 22 };
     for (let i = 0; i < 60; i++) D.oyuncuHareket(S, eng, o, 127, 60, 1 / 30);
-    assert.ok(o.x <= 500 - 22 + 1e-6, 'x ' + o.x); assert.ok(o.y > 700, 'duvar boyunca kaydı: y ' + o.y);
+    assert.ok(o.x <= 500 - 22 + 1e-6, 'x ' + o.x); assert.ok(o.y > 600 + 100 * O, 'duvar boyunca kaydı: y ' + o.y);
     const k = { x: 100, y: 100, r: 22 }; for (let i = 0; i < 100; i++) D.oyuncuHareket(S, [], k, -127, -127, 1 / 30);
     assert.equal(k.x, S.kenar); assert.equal(k.y, S.kenar);
   });
@@ -318,8 +319,8 @@ const odaOlc = {};
     }
     const adim = k.oda.istatistik.adim, dx = p.x - x0;
     odaOlc.sel = { adim, dx, reddedilen: k.oda.istatistik.reddedilenGirdi };
-    sina(`oda.js girdi seli: 3 sn'de ${sira} girdi (≈ ${Math.round(sira / 3)}/sn) → ${adim} adım işlendi, yol ${f1(dx)} px ≤ ${f1(adim * 192 / 30)} (adım sayısı × 6,4); ${k.oda.istatistik.reddedilenGirdi} girdi kuyruktan atıldı`, () => {
-      assert.ok(dx <= adim * 192 / 30 + 1e-6 && dx > 0, `dx ${dx}`); assert.ok(adim <= 91 + 1, 'adım ' + adim);
+    sina(`oda.js girdi seli: 3 sn'de ${sira} girdi (≈ ${Math.round(sira / 3)}/sn) → ${adim} adım işlendi, yol ${f1(dx)} px ≤ ${f1(adim * V / 30)} (adım sayısı × adım boyu); ${k.oda.istatistik.reddedilenGirdi} girdi kuyruktan atıldı`, () => {
+      assert.ok(dx <= adim * V / 30 + 1e-6 && dx > 0, `dx ${dx}`); assert.ok(adim <= 91 + 1, 'adım ' + adim);
     });
   }
   // 3) girdi kesilirse son girdi en çok 6 tick tekrarlanır, sonra oyuncu durur
@@ -327,7 +328,7 @@ const odaOlc = {};
     const k = odaKur(), { id } = k.katil(); const p = D.oyuncuBul(k.oda.dunya, id); k.oda.dunya.engeller.length = 0; k.oda.dunya.s.dunyaW = 20000; p.x = 10000;
     k.oda.mesaj(id, P.girdiYaz([{ sira: 1, istemciTick: 1, hx: 127, hy: 0, aci: 0, dugme: 0 }]));
     const x0 = p.x; k.ilerle(300); const d1 = p.x - x0; k.ilerle(1500); // 10 sn sessizlik zaman aşımına yakın: oyuncu atılmasın diye mesaj atıyoruz
-    sina(`oda.js girdi kesilince: 1 girdi + sessizlik → oyuncu ${f1(d1)} px gitti (≤ 7 adım = ${f1(7 * 192 / 30)}), sonra durdu`, () => { assert.ok(d1 <= 7 * 192 / 30 + 1e-6 && d1 > 0); assert.equal(p.x - x0, d1); });
+    sina(`oda.js girdi kesilince: 1 girdi + sessizlik → oyuncu ${f1(d1)} px gitti (≤ 7 adım = ${f1(7 * V / 30)}), sonra durdu`, () => { assert.ok(d1 <= 7 * V / 30 + 1e-6 && d1 > 0); assert.equal(p.x - x0, d1); });
   }
   // 4) yaşam döngüsü: RED(SURUM), RED(DOLU), zaman aşımı, boş oda kapanır
   {
@@ -372,10 +373,10 @@ const cekOlc = {};
   const d4 = D.olustur({ tohum: 11, engeller: [] }); D.oyuncuEkle(d4);
   for (let i = 0; i < 400; i++) D.adim(d4, {}, 1 / 30);
   const hizlar = d4.hayaletler.map((g) => g.hiz); cekOlc.hizAraligi = [Math.min(...hizlar), Math.max(...hizlar)];
-  sina(`çekirdek ölçümü: oyuncu ${f1(cekOlc.oyuncu)} px/sn, hayalet kovalama ${f1(cekOlc.hayalet)} px/sn (g.hiz ${cekOlc.hayaletHiz}), mermi ${f1(cekOlc.mermiHiz)} px/sn (14 adımda ${f1(cekOlc.mermiYol)} px); doğan hayalet hızları ${f1(cekOlc.hizAraligi[0])}-${f1(cekOlc.hizAraligi[1])} (beklenen 56-76)`, () => {
-    assert.ok(Math.abs(cekOlc.oyuncu - 192) < 1e-6); assert.ok(Math.abs(cekOlc.hayalet - 56) < 1e-6);
+  sina(`çekirdek ölçümü: oyuncu ${f1(cekOlc.oyuncu)} px/sn, hayalet kovalama ${f1(cekOlc.hayalet)} px/sn (g.hiz ${cekOlc.hayaletHiz}), mermi ${f1(cekOlc.mermiHiz)} px/sn (14 adımda ${f1(cekOlc.mermiYol)} px); doğan hayalet hızları ${f1(cekOlc.hizAraligi[0])}-${f1(cekOlc.hizAraligi[1])} (beklenen ${f1(56 * O)}-${f1(76 * O)})`, () => {
+    assert.ok(Math.abs(cekOlc.oyuncu - V) < 1e-6); assert.ok(Math.abs(cekOlc.hayalet - 56) < 1e-6);
     assert.ok(Math.abs(cekOlc.mermiHiz - 480) < 1e-6); assert.ok(Math.abs(cekOlc.mermiYol - 480 / 30 * 14) < 1e-6);
-    assert.ok(cekOlc.hizAraligi[0] >= 56 && cekOlc.hizAraligi[1] < 76 && hizlar.length >= 8, hizlar.length + ' hayalet');
+    assert.ok(cekOlc.hizAraligi[0] >= 56 * O - 1e-9 && cekOlc.hizAraligi[1] < 76 * O && hizlar.length >= 8, hizlar.length + ' hayalet');
   });
 }
 

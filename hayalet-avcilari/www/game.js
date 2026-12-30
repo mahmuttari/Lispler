@@ -3,6 +3,7 @@
    Kızımız için yapılmış basit ve eğlenceli bir oyun.
    ============================================================ */
 const SBT = Cekirdek.sabitler; // SRV6: oyun ve sunucu çekirdeği için ortak sabitler (cekirdek/sabitler.js)
+const HIZ_ORAN = SBT.hizOran;  // HIZ1: hayalet, boss ve elit hızları eski değer × bu oran (tek ayar yeri: sabitler.js)
 
 // ====== SES SİSTEMİ ======
 const HIKAYE_SESLERI = ["hatira", "sahne", "dogru", "yanlis", "kopru-ac", "kopru-kilit", "harita", "arkadas", "rozet", "fener", "eve-donus"];
@@ -616,8 +617,8 @@ const AKIS_DAMGA_ESIK = 3;     // art arda bu kadar damgalı görüntüden sonra
 const AKIS_DAMGA_SIK_MS = 15;  // damgalı akışta iki görüntü arası en az bu kadar
 const AKIS_GEC_TAVAN_MS = 200; // geç kalma payı en çok bu kadar büyür (daha uzun takılmayı ileri kestirim ve yetişme karşılar)
 const AKIS_SAAT_SICRAMA_MS = 1500; // gönderenin saati bu kadar oynarsa (kurucu değişti, saat ayarı) fark yeniden kurulur
-const UZAK_YURU_HIZ = 35;      // uzaktaki oyuncu bu hızın (px/sn) üstünde yürüyor sayılır …
-const UZAK_DUR_HIZ = 12;       // … bunun altına inince durur (iki eşik: canlandırma titremez)
+const UZAK_YURU_HIZ = 35 * HIZ_ORAN;      // uzaktaki oyuncu bu hızın (px/sn) üstünde yürüyor sayılır …
+const UZAK_DUR_HIZ = 12 * HIZ_ORAN;       // … bunun altına inince durur (iki eşik: canlandırma titremez)
 const ISINLA_MESAFE = 260;     // bundan uzun sıçrama ara değerlenmez, ışınlanır
 const HOST_BEKLEME_MS = 2500;  // host'tan bu kadar durum gelmezse "Host bekleniyor"
 const MP_YOLDA_TAVAN = 5;      // onayı beklenen yazım bu sayıya varınca yenisi gönderilmez (yavaş ağda kuyruk büyümez)
@@ -1560,7 +1561,7 @@ const CHARACTERS = {
     name: "Kinkin",
     desc: t("Hızlı ve dengeli avcı."),
     cost: 0,
-    baseSpeed: 3.2,
+    baseSpeed: SBT.avciHiz.normal / 60, // HIZ1 (eski 3.2)
     baseDamage: 1,
     baseFireDelay: 600,
     baseRange: 165,
@@ -1570,7 +1571,7 @@ const CHARACTERS = {
     name: "Veryi",
     desc: t("Güçlü vurucu."),
     cost: 5,
-    baseSpeed: 2.6,
+    baseSpeed: SBT.avciHiz.yavas / 60, // HIZ1 (eski 2.6)
     baseDamage: 2,
     baseFireDelay: 700,
     baseRange: 135,
@@ -1580,7 +1581,7 @@ const CHARACTERS = {
     name: "Kornet",
     desc: t("Uzun menzilli sihirbaz."),
     cost: 10,
-    baseSpeed: 2.8,
+    baseSpeed: SBT.avciHiz.yavas / 60, // HIZ1 (eski 2.8)
     baseDamage: 1,
     baseFireDelay: 500,
     baseRange: 210,
@@ -1590,7 +1591,7 @@ const CHARACTERS = {
     name: "Marli",
     desc: t("Sırt çantalı maceracı."),
     cost: 25,
-    baseSpeed: 3.0,
+    baseSpeed: SBT.avciHiz.normal / 60, // HIZ1 (eski 3.0)
     baseDamage: 1,
     baseFireDelay: 580,
     baseRange: 175,
@@ -1600,7 +1601,7 @@ const CHARACTERS = {
     name: "Kenit",
     desc: t("Karanlık hayalet pelerin, bıçaklı."),
     cost: 50,
-    baseSpeed: 3.4,
+    baseSpeed: SBT.avciHiz.hizli / 60, // HIZ1 (eski 3.4)
     baseDamage: 2,
     baseFireDelay: 480,
     baseRange: 150,
@@ -1610,7 +1611,7 @@ const CHARACTERS = {
     name: "Ponko",
     desc: t("Büyük şapkalı küçük kahraman."),
     cost: 30,
-    baseSpeed: 3.0,
+    baseSpeed: SBT.avciHiz.normal / 60, // HIZ1 (eski 3.0)
     baseDamage: 1,
     baseFireDelay: 450,
     baseRange: 165,
@@ -1620,7 +1621,7 @@ const CHARACTERS = {
     name: "Güllu",
     desc: t("Şapkalı dengeli avcı."),
     cost: 15,
-    baseSpeed: 3.2,
+    baseSpeed: SBT.avciHiz.normal / 60, // HIZ1 (eski 3.2)
     baseDamage: 1,
     baseFireDelay: 580,
     baseRange: 180,
@@ -1630,7 +1631,7 @@ const CHARACTERS = {
     name: "Rani",
     desc: t("Sevimli minik avcı."),
     cost: 35,
-    baseSpeed: 3.3,
+    baseSpeed: SBT.avciHiz.hizli / 60, // HIZ1 (eski 3.3)
     baseDamage: 1,
     baseFireDelay: 520,
     baseRange: 165,
@@ -1640,7 +1641,7 @@ const CHARACTERS = {
     name: "Beri",
     desc: t("Lolipop canavarı! Kayığıyla suyun üstünden geçer."),
     cost: 20,
-    baseSpeed: 3.0,
+    baseSpeed: SBT.avciHiz.normal / 60, // HIZ1 (eski 3.0)
     baseDamage: 2,
     baseFireDelay: 550,
     baseRange: 190,
@@ -1651,7 +1652,7 @@ const CHARACTERS = {
     name: "Fanatik",
     desc: t("Yakışıklı efsanevi kunfucu, siyah kuşak."),
     cost: 200,
-    baseSpeed: 3.6,
+    baseSpeed: SBT.avciHiz.cokHizli / 60, // HIZ1 (eski 3.6)
     baseDamage: 3,
     baseFireDelay: 350,
     baseRange: 210,
@@ -1661,7 +1662,7 @@ const CHARACTERS = {
     name: "Silsen",
     desc: t("Çiçek bayraklı avcı, vurunca çiçek top atar."),
     cost: 25,
-    baseSpeed: 3.1,
+    baseSpeed: SBT.avciHiz.normal / 60, // HIZ1 (eski 3.1)
     baseDamage: 1,
     baseFireDelay: 520,
     baseRange: 180,
@@ -1671,7 +1672,7 @@ const CHARACTERS = {
     name: "Serçin",
     desc: t("Serçe gibi çevik, tüy fırlatır."),
     cost: 30,
-    baseSpeed: 3.5,
+    baseSpeed: SBT.avciHiz.cokHizli / 60, // HIZ1 (eski 3.5)
     baseDamage: 1,
     baseFireDelay: 500,
     baseRange: 175,
@@ -1780,17 +1781,17 @@ function getBossTimerForLevel(level) {
 // DNG2 denge sayıları (şartname: hedef sürüm 3.22.0). Güçler "aşırı etkili" bulunduğu için çarpanlar ve süreler
 // kısıldı; hız yükseltmesi azalan getiriyle +%40'a indi; bileşik hız ve hayalet hızları tavanlandı.
 const DENGE = {
-  gucHiz: 1.4,          // Kinkin gücü: yürüme hızı çarpanı (eski ×2)
+  gucHiz: 1.25,         // Kinkin gücü: yürüme hızı çarpanı (eski ×2, ×1,4; HIZ1)
   gucHasar: 2,          // Veryi gücü: mermi hasar çarpanı (eski ×3)
   gucAtis: 1.75,        // Ponko gücü: atış gecikmesi bölen (eski ÷3)
   gucDusme: 0.025,      // normal hayaletten güç yıldızı düşme olasılığı (eski %4)
   gucBekleme: 20000,    // güç bittikten sonra bu kadar ms normal hayaletten yıldız düşmez (yalnız tek kişilik)
-  hizYuzde: [0, 6, 12, 17, 22, 26, 30, 33, 36, 38, 40], // kalıcı hız yükseltmesi: seviyeye göre taban hıza yüzde
-  hizTavan: 1.8,        // geçici × kalıcı hız bileşiği en çok karakterin taban hızının bu katı
+  hizYuzde: [0, 3, 6, 8.5, 11, 13, 15, 16.5, 18, 19, 20], // kalıcı hız yükseltmesi: seviyeye göre taban hıza yüzde
+  hizTavan: 1.4,        // geçici × kalıcı hız bileşiği en çok karakterin taban hızının bu katı
   hizIade: 0.5,         // eski kayıtlarda hıza harcanan paranın iade oranı (bir kerelik göç)
-  hayaletHizTavan: 130, // normal hayaletin taban hızı (50 + L·6) bu değerde kalır
-  bossHizTavan: 150,    // boss hızı (38 + L·5)
-  minyonHizTavan: 165,  // boss minyonu hızı (90 + L·5)
+  hayaletHizTavan: 130 * HIZ_ORAN, // normal hayaletin taban hızı ((50 + L·6) × HIZ_ORAN) bu değerde kalır
+  bossHizTavan: 150 * HIZ_ORAN,    // boss hızı ((38 + L·5) × HIZ_ORAN)
+  minyonHizTavan: 165 * HIZ_ORAN,  // boss minyonu hızı ((90 + L·5) × HIZ_ORAN)
   // BOS5: boss canı, evreleri ve hasar sınırı (www/boss-evre.js). hp: [bölüm, can] tablosu, aralarda doğrusal; tipik oyuncunun boss'a
   // ortalama DPS'i × hedef süre (bölüm 1 ≈ 40 sn, 10 ≈ 64 sn, 20 ≈ 80 sn, 30 ≈ 86 sn; kalkan evreleri ≈ +5 sn dahil). Ölçüm: test/bos5.test.mjs.
   bossSuperTavan: 1.5,  // SLH3 süper atışın boss'a karşı çarpanı en çok bu (1,5× / 2× / 3× → en çok 1,5×)
@@ -1842,7 +1843,8 @@ const DENGE = {
     efektTavan: 24,     // sıçrama lekesi / puf havuzu
     tavan: { parabol: 6, buyu: 10, top: 5, dinamit: 6 }, // aynı anda en çok (tür başına havuz sınırı)
     parabol: { ucus: 1.25, tepe: 90, min: 110, max: 560, yaricap: 40, uyari: 0.6 }, // sn, px; yaricap: oyuncu merkezine uzaklık
-    buyu: { hiz: 150, omur: 2.5, donus: 1.5, yaricap: 9 },                          // donus: rad/sn (hafif güdüm)
+    buyu: { hiz: 150 * HIZ_ORAN, omur: 2.5 / HIZ_ORAN, donus: 1.5 * HIZ_ORAN, yaricap: 9 }, // HIZ1: avcıdan hızlı olmasın, menzili aynı kalsın
+                             // donus: rad/sn (hafif güdüm)
     top: { hiz: 175, omur: 7, seke: 2, yaricap: 12, can: 2 },
     dinamit: { fitil: 1.8, yaricap: 70, bekle: 4.5, tut: 0.25, hayaletHasar: 3 },   // bekle: patlamadan sonra aynı hayaletin yenisi; tut: "patlıyor" paketi
   },
@@ -4157,9 +4159,10 @@ function selectMaxPlayers(n) {
 // yeni istemci de yj < 2 odaya girmez (katıl, kodla katıl, yeniden bağlan).
 // BAY1: 3 = sunucu kipi varsayılan açık istemciler (eski sürüm sunucunun hayaletlerini görmez); kural yj >= 3 odada sv >= 4 ister.
 // SUR-UYUM 12 Ara: 4 = 12 Ara sonrası (kurucu köprü güvenlik ağı, söz şeridi, sunucu kökü); eski istemci yeni odaya, yeni istemci eski odaya girmez
-const ODA_SURUM = 4;
-// ULK1: 5 = ülke biçimli Dünya Turu haritası. Yalnız tur odaları 5 taşır; normal odalar 4'te kalır, eski istemcilerle birlikte oynanır.
-const TUR_ODA_SURUM = 6;
+// HIZ1: 5 = yavaşlatılmış hızlar (tur odaları 7); eski ve yeni hızla oynayanlar aynı odaya giremez
+const ODA_SURUM = 5;
+// ULK1: 5 = ülke biçimli Dünya Turu haritası. Tur odalarının sürümü ayrı ilerler.
+const TUR_ODA_SURUM = 7;
 function odaSurumu(oda) { return oda && oda.tur ? TUR_ODA_SURUM : ODA_SURUM; }
 const OYUNCU_SV = 8; // MGR8: 8 = mağaraya tek tek girilen sürüm. HTP2: 7 = Hayalet Topu'nu bilen istemci (odada daha eski avcı varsa maç açılmaz). MGR6: 6 = çevrimiçi mağarayı bilen istemci (kurucu odada daha eski avcı varsa mağaraya girmez)
 function odaEskiMi(oda) { return !(oda && Number(oda.yj) >= odaSurumu(oda)); }
@@ -5858,12 +5861,12 @@ function hostOl() {
     if (!Number.isFinite(g.x) || !Number.isFinite(g.y)) { g.x = game.worldW / 2; g.y = game.worldH / 2; }
     if (!g.speed) {
       if (g.isBoss) {
-        Object.assign(g, { r: 44, speed: Math.min(DENGE.bossHizTavan, 38 + lv * 5), canShoot: true, fireRate: Math.max(1500, 2600 - (lv - 1) * 80), nextShot: simdi + 1500, minionState: "waiting", minionTimer: 5 });
+        Object.assign(g, { r: 44, speed: Math.min(DENGE.bossHizTavan, (38 + lv * 5) * HIZ_ORAN), canShoot: true, fireRate: Math.max(1500, 2600 - (lv - 1) * 80), nextShot: simdi + 1500, minionState: "waiting", minionTimer: 5 });
       } else if ((g.size || 40) <= 30) {
-        Object.assign(g, { r: 14, speed: Math.min(DENGE.minyonHizTavan, 90 + lv * 5), fromBoss: true });
+        Object.assign(g, { r: 14, speed: Math.min(DENGE.minyonHizTavan, (90 + lv * 5) * HIZ_ORAN), fromBoss: true });
       } else {
         g.r = 22;
-        g.speed = (Math.min(DENGE.hayaletHizTavan, 50 + lv * 6) + 10) * (g.isShooter ? 0.7 : 1);
+        g.speed = (Math.min(DENGE.hayaletHizTavan, (50 + lv * 6) * HIZ_ORAN) + 10 * HIZ_ORAN) * (g.isShooter ? 0.7 : 1);
         if (g.isShooter) Object.assign(g, { canShoot: true, fireRate: 2400, nextShot: simdi + 1500 });
       }
     }
@@ -6887,7 +6890,7 @@ function refreshMenu() {
   document.getElementById("character-name").textContent = c.name;
   const stats = computeStats(charKey);
   document.getElementById("character-stats").textContent =
-    t("🏃 Hız {hiz} · 💥 Hasar {hasar} · 🎯 Menzil {menzil}", { hiz: stats.speed.toFixed(1), hasar: stats.damage, menzil: Math.round(stats.range) });
+    t("🏃 Hız {hiz} · 💥 Hasar {hasar} · 🎯 Menzil {menzil}", { hiz: Math.round(stats.speed * 60), hasar: stats.damage, menzil: Math.round(stats.range) });
   rozetiGuncelle(); // 👫 düğmesindeki istek + davet sayısı (arkadaslar.js)
 }
 
@@ -7301,7 +7304,7 @@ function karakterDetayCiz() {
   const en = karakterStatEnBuyuk();
   const atisHizi = 1000 / s.fireDelay;
   const statlar = [
-    { k: "hiz", ad: t("Hız"), deger: s.speed, en: en.speed, metin: s.speed.toFixed(1) },
+    { k: "hiz", ad: t("Hız"), deger: s.speed, en: en.speed, metin: String(Math.round(s.speed * 60)) },
     { k: "hasar", ad: t("Hasar"), deger: s.damage, en: en.damage, metin: String(s.damage) },
     { k: "atis", ad: t("Atış hızı"), deger: atisHizi, en: en.fireRate, metin: atisHizi.toFixed(1) },
     { k: "menzil", ad: t("Menzil"), deger: s.range, en: en.range, metin: String(Math.round(s.range)) },
@@ -8090,7 +8093,7 @@ const HYOL_MENZIL = 50;        // BFS hedeften en çok 50 hücre (1000 px) yayı
 const HYOL_SONSUZ = 65535;
 const HYOL_YARICAPLAR = [22, 14, 44]; // hayalet, boss minyonu, boss
 const SUZUL_BEKLE = 1.5;
-const SUZUL_HIZ = 70;
+const SUZUL_HIZ = 70 * HIZ_ORAN;
 const hayaletIzgaralar = new Map();
 const hayaletAlanlar = [];
 let hayaletIzgaraSurum = 0, hayaletKuyruk = null; // BFS kuyruğu yeniden kullanılır
@@ -10856,7 +10859,7 @@ function spawnBoss() {
   const fireRate = Math.max(1500, 2600 - (game.level - 1) * 80);
   game.ghosts.push({
     x, y, r: 44,
-    speed: Math.min(DENGE.bossHizTavan, 38 + game.level * 5),
+    speed: Math.min(DENGE.bossHizTavan, (38 + game.level * 5) * HIZ_ORAN),
     hp, maxHp: hp,
     size: 95,
     isBoss: true,
@@ -10886,7 +10889,7 @@ function spawnBossMinion(boss) {
   // Duvar/su içinde kalmasın
   ({ x, y } = freeSpot(x, y, 18, (px, py, pr) => collidesWalls(px, py, pr) || collidesWaters(px, py, pr)));
   // Y2D: yolculukta erken bölümlerin boss minyonları da yumuşak başlar (eski: 90 + game.level * 5)
-  const minyonHiz = (typeof yolculukAcik === "function" && yolculukAcik() && game.level <= 3) ? 55 : Math.min(DENGE.minyonHizTavan, 90 + game.level * 5);
+  const minyonHiz = (typeof yolculukAcik === "function" && yolculukAcik() && game.level <= 3) ? 55 * HIZ_ORAN : Math.min(DENGE.minyonHizTavan, (90 + game.level * 5) * HIZ_ORAN);
   game.ghosts.push({
     x, y, r: 14,
     speed: minyonHiz,
@@ -10998,12 +11001,12 @@ function spawnGhost(aralik) {
   const tier = 1 + Math.floor(game.level / 3);
   // Y2D: yolculukta erken bölümler daha yumuşak başlar, 5. bölümde bugünkü hıza ulaşır.
   // eski: const speed = 50 + game.level * 6 + Math.random() * 20;
-  let hizTaban = Math.min(DENGE.hayaletHizTavan, 50 + game.level * 6); // DNG2: L ≥ 14'te sabit
+  let hizTaban = Math.min(DENGE.hayaletHizTavan, (50 + game.level * 6) * HIZ_ORAN); // DNG2: L ≥ 14'te sabit
   if (typeof yolculukAcik === "function" && yolculukAcik()) {
     const erken = { 1: 32, 2: 30, 3: 26, 4: 44 }[game.level];
-    if (erken) hizTaban = erken;
+    if (erken) hizTaban = erken * HIZ_ORAN;
   }
-  const speed = hizTaban + Math.random() * 20;
+  const speed = hizTaban + Math.random() * 20 * HIZ_ORAN;
   const hp = tier;
   const bolge = range && Number.isFinite(range.bolge) ? range.bolge : null;
   const Z = YOLCULUK_AYAR && YOLCULUK_AYAR.zorluk;
@@ -12023,7 +12026,7 @@ function botAyrisma(b, P) {
     if (d < 0.5) x += sabit * s; else { x += (ax / d) * s; y += (ay / d) * s; }
   };
   const o = b === game.bot ? game.bot2 : game.bot;
-  if (o && o !== b) it(o.x, o.y, 95, P.speed * 1.4, b === game.bot2 ? -1 : 1);
+  if (o && o !== b) it(o.x, o.y, 95, P.speed * 2.6, b === game.bot2 ? -1 : 1);
   if (P) it(P.x, P.y, 52, P.speed * 0.8, 1);
   return { x, y };
 }

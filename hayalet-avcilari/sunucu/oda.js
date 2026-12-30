@@ -62,6 +62,8 @@ Oda.prototype._gonder = function (kimlik, u8) {
 // çağıran `reddet` geri çağrısını alır).
 Oda.prototype.katil = function (baglantiAnahtari, katilIleti, reddet) {
   if (this.kapandi) { if (reddet) reddet(Protokol.RED.GECERSIZ); return null; }
+  // HIZ1: boş ve başlamamış oda ilk katılanın hız sürümünü alır; eski uygulamalar güncellenene dek eski hızla oynamayı sürdürür
+  if (katilIleti && this.oyuncular.size === 0 && this.dunya.tick === 0 && katilIleti.sabitSurum !== this.dunya.s.surum) Dunya.surumAyarla(this.dunya, katilIleti.sabitSurum);
   if (!katilIleti || katilIleti.surum !== Protokol.SURUM || katilIleti.sabitSurum !== this.dunya.s.surum) { if (reddet) reddet(Protokol.RED.SURUM); return null; }
   if (this.oyuncular.size >= this.enFazlaOyuncu) { if (reddet) reddet(Protokol.RED.DOLU); return null; }
   if (this.oyuncular.size === 0 && this.dunya.tick === 0) {

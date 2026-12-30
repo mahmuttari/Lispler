@@ -10,7 +10,7 @@
 const HRK = {
   acik: null, // null: bütün avcılar (kullanıcı, 29 Ara 2026: "Tamam, harika olmuş. Bu şekilde 3 boyutlu canlı yapalım."); nesne verilirse yalnız içindekiler
   yay: 260, sonum: 18,       // yay sertliği ve sönümü (sönüm oranı ~0,56: bir kez taşar, sonra oturur)
-  hizRef: 180,               // tam yatma için yatay hız (px/sn)
+  hizRef: 180 * (typeof Cekirdek === "object" ? Cekirdek.sabitler.hizOran : 1), // tam yatma için yatay hız (px/sn); HIZ1: yürüme hızıyla ölçeklenir
   yat: 0.1,                  // gidiş yönüne en çok yatma (rad)
   kalkis: 2.2, durus: 3.0,   // kalkışta uzama, duruşta çökme itkisi
   durusEgim: 4.5,            // duruşta gövdenin gidiş yönünün tersine yaylanması

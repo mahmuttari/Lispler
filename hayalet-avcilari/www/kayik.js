@@ -79,18 +79,38 @@ function kayikSinir(x, y, x1, y1) {
 const _kykYon = { x: 0, y: 0 };
 // SUD1: kayık ülke dışındaki gri toprağa çıkmaz (orası çarpışmada su sayılır); kıyısı boyunca kayar
 function kayikYonu(P, mx, my, adim) {
-  const y = kayikGecitYonu(P, mx, my, adim), U = window.UlkeHarita;
+  const y = kayikGeri(P, kayikGecitYonu(P, mx, my, adim), Math.hypot(mx, my)), U = window.UlkeHarita;
   if (!P.waterImmune || !U || !U.acik || !U.suMu || !(y.x || y.y)) return y;
   const kuru = (a, b) => !U.karada(a, b) && !U.suMu(a, b), k = (a, b) => { const L = Math.hypot(a, b); return L > 1e-6 && kuru(P.x + a / L * (adim + 24), P.y + b / L * (adim + 24)); };
   if (kuru(P.x, P.y) || !k(y.x, y.y)) return y;
   if (y.x && !k(y.x, 0)) y.y = 0; else if (y.y && !k(0, y.y)) y.x = 0; else y.x = y.y = 0;
   return y;
 }
+// HIZ1: haritanın kenarında ya da bir duvara sürtünürken adımın yalnız bir ekseni gerçekleşir; eğik çizgi böyle azar azar aşılıyordu.
+// Bu yüzden adımın bütünü de tek tek eksenleri de sınanır, hedef dünyanın içine kırpılır.
+function kayikAsar(P, dx, dy) {
+  const k = SBT.kenar, x = Math.max(k, Math.min(game.worldW - k, P.x + dx)), y = Math.max(k, Math.min(game.worldH - k, P.y + dy));
+  return kayikSinir(P.x, P.y, x, y) || kayikSinir(P.x, P.y, x, P.y) || kayikSinir(P.x, P.y, P.x, y);
+}
+// HIZ1: yuvarlak bir engelin çevresinde kayarken ya da sunucu düzeltmesiyle çizgiye taşan kayık, taştığı kadar yumuşakça geri çekilir
+function kayikGeri(P, y, boy) {
+  if (!P.waterImmune || boy < 1e-6 || typeof yolculukAcik !== "function" || !yolculukAcik() || !game.kopruAcik || !game._yolculukDuzen) return y;
+  const Z = game._yolculukDuzen.zones;
+  for (let i = 0; i < Z.length; i++) {
+    if (game.kopruAcik[i]) continue;
+    const e = Z[i]._gecitEgri, s = P.x - (e ? e.merkez + e.offset(P.y) : (Z[i].gate.x0 + Z[i].gate.x1) / 2);
+    if (s <= -6 || s >= KYK.DERIN) continue;
+    y.x = Math.min(y.x, -Math.min(1, (s + 6) / 12) * boy);
+    const L = Math.hypot(y.x, y.y); if (L > boy) { y.x *= boy / L; y.y *= boy / L; }
+    break;
+  }
+  return y;
+}
 function kayikGecitYonu(P, mx, my, adim) {
   _kykYon.x = mx; _kykYon.y = my;
   const boy = Math.hypot(mx, my);
   if (!P.waterImmune || boy < 1e-6) return _kykYon;
-  const uz = adim + KYK.PAY, z = kayikSinir(P.x, P.y, P.x + (mx / boy) * uz, P.y + (my / boy) * uz) || kayikSinir(P.x, P.y, P.x + mx * adim, P.y + my * adim);
+  const uz = adim + KYK.PAY, z = kayikAsar(P, (mx / boy) * uz, (my / boy) * uz);
   if (!z) return _kykYon;
   if (typeof yolculukKopruKapaliNokta === "function" && enYakinSu(P.x, P.y).d < 0) kayikKilitUyar(P);
   const e = z._gecitEgri;
@@ -98,7 +118,7 @@ function kayikGecitYonu(P, mx, my, adim) {
   const tb = Math.hypot(tx, ty), ic = (mx * tx + my * ty) / tb;
   tx = (tx / tb) * ic; ty = (ty / tb) * ic;
   const kb = Math.abs(ic);
-  if (kb < 0.15 || kayikSinir(P.x, P.y, P.x + (tx / kb) * uz - 1, P.y + (ty / kb) * uz)) { _kykYon.x = _kykYon.y = 0; return _kykYon; }
+  if (kb < 0.15 || kayikAsar(P, (tx / kb) * uz - 1, (ty / kb) * uz)) { _kykYon.x = _kykYon.y = 0; return _kykYon; }
   _kykYon.x = tx; _kykYon.y = ty;
   return _kykYon;
 }

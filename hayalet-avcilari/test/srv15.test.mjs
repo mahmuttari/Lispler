@@ -9,6 +9,7 @@ const require = createRequire(import.meta.url);
 const P = require(path.join(KOK, 'www/cekirdek/protokol.js'));
 const D = require(path.join(KOK, 'www/cekirdek/dunya.js'));
 const H = require(path.join(KOK, 'www/cekirdek/hayalet.js'));
+const SBT = require(path.join(KOK, 'www/cekirdek/sabitler.js')); // HIZ1
 const R = require(path.join(KOK, 'www/cekirdek/rng.js'));
 const { Oda } = require(path.join(KOK, 'sunucu/oda.js'));
 const sonuclar = []; let basarisiz = 0;
@@ -254,12 +255,12 @@ sina('6 klasik dogum', () => {
   assert.ok(Math.sqrt(dx * dx + dy * dy) >= 380 - 1e-6);
   assert.equal(D.izgaraDolu(d.izgara, g.x, g.y, 8), false);
   assert.equal(D.bossDog(d, 0, 0, 1), false);
-  assert.equal(g.hiz, Math.min(150, 38 + 5 * 1));
+  assert.equal(g.hiz, Math.min(150 * SBT.hizOran, 38 * SBT.hizOran + 5 * SBT.hizOran * 1));
   assert.ok(g.bs);
 });
 sina('6 hiz bolum 30', () => {
   const { g } = s15_boss(30, 0, 0, 1);
-  assert.equal(g.hiz, 150);
+  assert.equal(g.hiz, 150 * SBT.hizOran);
 });
 
 // 7. Yolculuk dogumu
@@ -284,7 +285,7 @@ sina('8 minyon dogum', () => {
   for (const m of minyonlar) {
     assert.equal(m.r, 14);
     assert.equal(m.hp, 1);
-    assert.equal(m.hiz, Math.min(165, 90 + 5 * 1));
+    assert.equal(m.hiz, Math.min(165 * SBT.hizOran, 90 * SBT.hizOran + 5 * SBT.hizOran * 1));
     const dx = m.x - g.x, dy = m.y - g.y;
     const uzak = Math.sqrt(dx * dx + dy * dy);
     assert.ok(uzak >= 70 - 1 && uzak <= 120 + 1, 'uzak=' + uzak);
@@ -297,7 +298,7 @@ sina('8 minyon yolculuk bolum<=3 hiz 55', () => {
   ilerlet(k.d, k.id, 1.6);
   const m = k.d.hayaletler.find(h => h.minyon);
   assert.ok(m);
-  assert.equal(m.hiz, 55);
+  assert.equal(m.hiz, 55 * SBT.hizOran);
 });
 sina('8 minyon yenilenme', () => {
   const { d, id } = s15_boss(1, 0, 0, 1);
@@ -340,7 +341,7 @@ sina('9 boss 100px gecitten gecer', () => {
   const g = D.bossBul(k.d);
   g.x = 500; g.y = 600;
   D.oyuncuIsinla(k.d, k.id, 1000, 600);
-  ilerlet(k.d, k.id, 10);
+  ilerlet(k.d, k.id, 10 / SBT.hizOran); // HIZ1
   assert.ok(g.x > 760, 'boss gecemedi x=' + g.x);
 });
 
@@ -658,7 +659,7 @@ sina('22 kucuk boss: iki vurus turu, ilk 3.0 sn, aralik', () => {
   const ar = D.bsAralik(d.s, g);
   assert.ok(Math.abs(ar - Math.max(2.6, 4.2 - 0.05 * 1)) < 1e-9);
   const b1 = D.bsUyariSure(d.s, 1);
-  assert.ok(Math.abs(b1 - Math.max(0.55, 0.8 * Math.max(0.7, 1 - 0.012 * 1))) < 0.01);
+  assert.ok(Math.abs(b1 - Math.max(0.55, 0.8 * Math.max(0.7, 1 - 0.012 * 1)) - SBT.bossUyariEk[1]) < 0.01);
   const b10 = D.bsUyariSure({ bolum: 10, bsUyari: d.s.bsUyari }, 1);
   assert.ok(Math.abs(b10 - Math.max(0.55, 0.8 * Math.max(0.7, 1 - 0.012 * 10))) < 0.01);
   const b25 = D.bsUyariSure({ bolum: 25, bsUyari: d.s.bsUyari }, 1);

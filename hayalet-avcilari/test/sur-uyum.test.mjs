@@ -41,8 +41,8 @@ await p.waitForTimeout(500); // açılıştaki denetim bitsin
 
 const a = await p.evaluate(() => ({
   oda: ODA_SURUM, sv: OYUNCU_SV,
-  eski3: odaEskiMi({ yj: 3 }), yeni5: odaYeniMi({ yj: 5 }),
-  eski4: odaEskiMi({ yj: 4 }), yeni4: odaYeniMi({ yj: 4 }),
+  eski3: odaEskiMi({ yj: 4 }), yeni5: odaYeniMi({ yj: 6 }), eskiTur: odaEskiMi({ yj: 6, tur: 1 }), ayniTur: odaEskiMi({ yj: 7, tur: 1 }),
+  eski4: odaEskiMi({ yj: 5 }), yeni4: odaYeniMi({ yj: 5 }),
 }));
 
 const c = await p.evaluate(async () => {
@@ -53,7 +53,7 @@ const c = await p.evaluate(async () => {
   let hata = null;
   try {
     surUyumSifirla();
-    rtdb.get = async () => ({ name: 'Yeni', hostUid: 'h_sinama', hostName: 'H', status: 'lobby', maxPlayers: 6, createdAt: 1, lastSeen: 1, players: { h_sinama: { name: 'H' } }, yj: 5 });
+    rtdb.get = async () => ({ name: 'Yeni', hostUid: 'h_sinama', hostName: 'H', status: 'lobby', maxPlayers: 6, createdAt: 1, lastSeen: 1, players: { h_sinama: { name: 'H' } }, yj: 6 });
     rtdb.put = async () => { yaz.put++; return {}; };
     rtdb.patch = async () => { yaz.patch++; return {}; };
     rtdb.post = async () => { yaz.post++; return { name: 'x' }; };
@@ -104,17 +104,18 @@ const e = await p.evaluate(async () => {
   } finally { delete window.Capacitor; window.fetch = asil; surUyumSifirla(); }
 });
 
-sina('a) ODA_SURUM 4, OYUNCU_SV 8 (MGR8)', () => {
-  assert.equal(a.oda, 4);
+sina('a) ODA_SURUM 5 (HIZ1), OYUNCU_SV 8 (MGR8)', () => {
+  assert.equal(a.oda, 5);
   assert.equal(a.sv, 8);
 });
-sina('b) odaEskiMi({yj:3}) doğru, odaYeniMi({yj:5}) doğru, {yj:4} ikisi de yanlış', () => {
+sina('b) odaEskiMi({yj:4}) doğru, odaYeniMi({yj:6}) doğru, {yj:5} ikisi de yanlış; tur odası 6 eski, 7 değil', () => {
+  assert.equal(a.eskiTur, true); assert.equal(a.ayniTur, false);
   assert.equal(a.eski3, true);
   assert.equal(a.yeni5, true);
   assert.equal(a.eski4, false);
   assert.equal(a.yeni4, false);
 });
-sina('c) yj:5 odasına joinRoom: rtdb yazması yok, toast çıkar, şerit görünür', () => {
+sina('c) yj:6 odasına joinRoom: rtdb yazması yok, toast çıkar, şerit görünür', () => {
   assert.equal(c.hata, null, c.hata);
   assert.deepEqual(c.yaz, { put: 0, patch: 0, post: 0, remove: 0 });
   assert.equal(c.toast, 'Bu oda daha yeni sürümde. Oyunu güncelle.');

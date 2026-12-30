@@ -35,7 +35,7 @@ try {
     const t0 = performance.now(), Z = game._yolculukDuzen.zones; let ox = P.x, oy = P.y, ty = k ? 0.6 : -0.6, dur = 0, ot = t0;
     const don = () => {
       const t = performance.now(), i = game.kopruAcik.findIndex((a) => !a), e = Z[i] && Z[i]._gecitEgri;
-      if (e) R.enCok = Math.max(R.enCok, P.x - (e.merkez + e.offset(P.y)));
+      if (e) { const s = P.x - (e.merkez + e.offset(P.y)); R.enCok = Math.max(R.enCok, s); if (s > 3 && !R.ilk) R.ilk = [i, Math.round(P.x), Math.round(P.y), Math.round(s), Math.round(ox), Math.round(oy), Math.round(t - t0)]; }
       const d = Math.hypot(P.x - ox, P.y - oy), pay = 40 + 0.4 * (t - ot); if (d > pay) { R.sicrama++; R.enSicrama = Math.max(R.enSicrama, Math.round(d)); }
       if (d < 0.3) dur++; else dur = 0; if (dur > 20) { ty = -ty; dur = 0; }
       ox = P.x; oy = P.y; ot = t; R.kare++; if (kayikta('ben')) R.suda++;

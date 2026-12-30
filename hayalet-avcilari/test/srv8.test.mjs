@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const P = require(path.join(KOK, 'www/cekirdek/protokol.js'));
 const D = require(path.join(KOK, 'www/cekirdek/dunya.js'));
 const H = require(path.join(KOK, 'www/cekirdek/hayalet.js'));
+const SBT = require(path.join(KOK, 'www/cekirdek/sabitler.js')); // HIZ1
 const R = require(path.join(KOK, 'www/cekirdek/rng.js'));
 const { Oda } = require(path.join(KOK, 'sunucu/oda.js'));
 const OYUN = fs.readFileSync(path.join(KOK, 'www/game.js'), 'utf8');
@@ -178,12 +179,12 @@ sina('B1 H.SABIT oyunla ayni', () => {
   assert.equal(H.SABIT.MENZIL, 50);
   assert.equal(H.SABIT.SONSUZ, 65535);
   assert.equal(H.SABIT.SUZUL_BEKLE, 1.5);
-  assert.equal(H.SABIT.SUZUL_HIZ, 70);
+  assert.equal(H.SABIT.SUZUL_HIZ, 70 * SBT.hizOran); // HIZ1
   assert.ok(/const HYOL_HUC = 20;/.test(OYUN));
   assert.ok(/const HYOL_MENZIL = 50;/.test(OYUN));
   assert.ok(/const HYOL_SONSUZ = 65535;/.test(OYUN));
   assert.ok(/const SUZUL_BEKLE = 1\.5;/.test(OYUN));
-  assert.ok(/const SUZUL_HIZ = 70;/.test(OYUN));
+  assert.ok(/const SUZUL_HIZ = 70 \* HIZ_ORAN;/.test(OYUN));
 });
 
 sina('B2 bos izgarada gorus true duvar arkasina false', () => {
@@ -292,12 +293,12 @@ sina('C1 oyunla sayi eslesmesi', () => {
   const HYOL_MENZIL = c_sayi(OYUN, /const HYOL_MENZIL = (\d+);/);
   const HYOL_SONSUZ = c_sayi(OYUN, /const HYOL_SONSUZ = (\d+);/);
   const SUZUL_BEKLE = c_sayi(OYUN, /const SUZUL_BEKLE = ([\d.]+);/);
-  const SUZUL_HIZ = c_sayi(OYUN, /const SUZUL_HIZ = (\d+);/);
+  const SUZUL_HIZ = c_sayi(OYUN, /const SUZUL_HIZ = (\d+) \* HIZ_ORAN;/);
   const HAYALET_DOGUM_UZAKLIK = c_sayi(OYUN, /const HAYALET_DOGUM_UZAKLIK = (\d+);/);
-  const hizTavan = c_sayi(OYUN, /hayaletHizTavan:\s*(\d+),/);
+  const hizTavan = c_sayi(OYUN, /hayaletHizTavan:\s*(\d+) \* HIZ_ORAN,/);
   const tierIfade = /const tier = 1 \+ Math\.floor\(game\.level \/ (\d+)\);/;
   const tierBol = c_sayi(OYUN, tierIfade);
-  const hizIfade = /Math\.min\(DENGE\.hayaletHizTavan, (\d+) \+ game\.level \* (\d+)\)/;
+  const hizIfade = /Math\.min\(DENGE\.hayaletHizTavan, \((\d+) \+ game\.level \* (\d+)\) \* HIZ_ORAN\)/;
   const hizM = OYUN.match(hizIfade);
   assert.ok(hizM, 'hiz ifadesi yok');
   const hizTaban = Number(hizM[1]);
@@ -347,8 +348,8 @@ sina('C1 oyunla sayi eslesmesi', () => {
     D.adim(d, { [id]: { hx: 0, hy: 0, aci: 0, dugme: 0 } }, 1 / 30);
     assert.equal(d.hayaletler.length, 1, 'dogum L=' + L);
     const h = d.hayaletler[0];
-    const hizMin = Math.min(hizTavan, hizTaban + hizCarpan * L);
-    assert.ok(h.hiz >= hizMin && h.hiz < hizMin + 20, 'hiz L=' + L + ' ' + h.hiz);
+    const hizMin = Math.min(hizTavan, hizTaban + hizCarpan * L) * SBT.hizOran; // HIZ1
+    assert.ok(h.hiz >= hizMin - 1e-9 && h.hiz < hizMin + 20 * SBT.hizOran, 'hiz L=' + L + ' ' + h.hiz);
     assert.equal(h.hp, d.hayaletCan, 'hp L=' + L);
     assert.equal(h.maxHp, d.hayaletCan, 'maxHp L=' + L);
     assert.equal(h.r, 22, 'r L=' + L);

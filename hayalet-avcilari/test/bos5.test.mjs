@@ -159,15 +159,15 @@ try {
 
   await sina('(g) öfke: %25 altında bir kez hız ve atış artar; sınırlı', async () => {
     const r = await p.evaluate(() => {
-      const bo = __boss(12); bo.hp = bo.maxHp = 1000; bo.speed = 120; bo.fireRate = 2000; bo.kalkan = 0;
+      const bo = __boss(12); bo.hp = bo.maxHp = 1000; bo.speed = 120 * HIZ_ORAN; bo.fireRate = 2000; bo.kalkan = 0;
       bo.ev = [true, true]; bo.hp = 300; bossEvreAdim(0.016); const once = { ofke: !!bo.ofke };
       bo.hp = 240; bossEvreAdim(0.016); const sonra = { hiz: bo.speed, ates: bo.fireRate, ofke: !!bo.ofke };
       bo.hp = 100; bossEvreAdim(0.016); const tekrar = { hiz: bo.speed, ates: bo.fireRate };
-      const y = __boss(30); y.hp = y.maxHp = 1000; y.speed = 150; y.fireRate = 1200; y.ev = [true, true]; y.hp = 100; bossEvreAdim(0.016);
-      return { once, sonra, tekrar, yuksek: { hiz: y.speed, ates: y.fireRate }, tavan: DENGE.bossHizTavan };
+      const y = __boss(30); y.hp = y.maxHp = 1000; y.speed = 150 * HIZ_ORAN; y.fireRate = 1200; y.ev = [true, true]; y.hp = 100; bossEvreAdim(0.016);
+      return { once, sonra, tekrar, yuksek: { hiz: y.speed, ates: y.fireRate }, tavan: DENGE.bossHizTavan, oran: HIZ_ORAN };
     });
     assert.equal(r.once.ofke, false); assert.equal(r.sonra.ofke, true);
-    assert.ok(Math.abs(r.sonra.hiz - 138) < 1e-9); assert.ok(Math.abs(r.sonra.ates - 1600) < 1e-9);
+    assert.ok(Math.abs(r.sonra.hiz - 138 * r.oran) < 1e-9); assert.ok(Math.abs(r.sonra.ates - 1600) < 1e-9);
     assert.deepEqual(r.tekrar, { hiz: r.sonra.hiz, ates: r.sonra.ates }, 'ikinci kez artmaz');
     assert.ok(r.yuksek.hiz <= r.tavan * 1.15 + 1e-9); assert.ok(r.yuksek.ates >= 1100);
   });

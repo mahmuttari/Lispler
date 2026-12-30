@@ -269,10 +269,12 @@ try {
     window.__atesKapali = false;
     game.lastFire = 0;
   });
+  const bilgi9 = []; // HIZ1: en yakın hayaletin uzaklığı (px), 4 sn'de bir
   let mermiBitti = false;
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 360; i++) { // HIZ1: hayaletler yavaşladı, menzile girmeleri daha uzun sürer
     const olumA = (await A.evaluate(() => AgSunucu.hayaletIstatistik())).olum;
     if (olumA - olumA0 >= 3) { mermiBitti = true; break; }
+    if (i % 40 === 0) bilgi9.push(await A.evaluate(() => Math.round(Math.min(...game.ghosts.filter((g) => g.sunucu).map((g) => Math.hypot(g.x - game.player.x, g.y - game.player.y))))));
     await uyu(100);
   }
   await A.evaluate(() => { window.__atesKapali = true; });
@@ -283,6 +285,7 @@ try {
   const totalCaughtB = await B.evaluate(() => game.totalCaught);
   const pickupsA = await A.evaluate(() => game.pickups.length);
 
+  console.log('en yakın hayalet px: ' + bilgi9.join(' '));
   // Mermi gecikmesi (bilgi)
   const atesZamanlari = await A.evaluate(() => window.__ates);
   const olaylarB3 = await B.evaluate(() => window.__olay);

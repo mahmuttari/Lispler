@@ -1867,7 +1867,7 @@ I18N.en = {
   "Yezd": "Yazd",
   "Yezd rüzgâr kuleleri": "Yazd windcatchers",
   "Yıldırım Hızı": "Lightning Speed",
-  "Yıldırım Hızı: {sn} saniye boyunca %40 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar.": "Lightning Speed: For {sn} seconds, runs 40% faster; slips through the ghosts and escapes.",
+  "Yıldırım Hızı: {sn} saniye boyunca %25 daha hızlı koşar; hayaletlerin arasından süzülüp kaçar.": "Lightning Speed: For {sn} seconds, runs 25% faster; slips through the ghosts and escapes.",
   "Yogyakarta": "Yogyakarta",
   "Yol arkadaşları": "Travel companions",
   "Yolda": "On the way",

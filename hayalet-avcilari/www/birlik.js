@@ -276,7 +276,7 @@ function brlAskerAdim(a, dt) {
   if (Math.hypot(a.x - P.x, a.y - P.y) > BRL.UZAK) { brlArkadanKoy(a, a.i, brl.asker.length); a.durum = "yer"; a.hedef = null; a.gor = 0; return false; }
   a.sayac -= dt;
   const yer = brlSinir(...Object.values(brlYer(a.i, brl.asker.length)));
-  const uzak = Math.hypot(yer.x - a.x, yer.y - a.y), hiz = Math.max(230, (brl.pHiz || 0) * 1.35);
+  const uzak = Math.hypot(yer.x - a.x, yer.y - a.y), hiz = Math.max(230 * SBT.hizOran, (brl.pHiz || 0) * 1.35);
   if (a.durum === "yer") {
     if (uzak > 14 || (a.yuruyor && uzak > 5)) { a.yuruyor = true; a.kosu = brlYuru(a, yer.x, yer.y, uzak > 120 ? hiz * 1.25 : hiz, dt) > 0.2; } else a.yuruyor = false;
     if (a.sayac <= 0 && uzak < 170) {
@@ -290,7 +290,7 @@ function brlAskerAdim(a, dt) {
     a.t += dt;
     if (!brlHedefCanli(a.hedef) || a.t > 1.6 || Math.hypot(a.hedef.x - P.x, a.hedef.y - P.y) > T.menzil + 90) { a.durum = "yer"; a.hedef = null; a.sayac = 0.25; return false; }
     const g = a.hedef, d = Math.hypot(g.x - a.x, g.y - a.y);
-    if (d > 44 + (g.r || 0) * 0.6) a.kosu = brlYuru(a, g.x, g.y, 340, dt) > 0.2;
+    if (d > 44 + (g.r || 0) * 0.6) a.kosu = brlYuru(a, g.x, g.y, 340 * SBT.hizOran, dt) > 0.2;
     else { a.durum = "nisan"; a.t = 0; }
     return false;
   }

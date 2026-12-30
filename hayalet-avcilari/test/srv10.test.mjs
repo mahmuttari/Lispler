@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const P = require(path.join(KOK, 'www/cekirdek/protokol.js'));
 const D = require(path.join(KOK, 'www/cekirdek/dunya.js'));
 const H = require(path.join(KOK, 'www/cekirdek/hayalet.js'));
+const SBT = require(path.join(KOK, 'www/cekirdek/sabitler.js')); // HIZ1
 const R = require(path.join(KOK, 'www/cekirdek/rng.js'));
 const { Oda } = require(path.join(KOK, 'sunucu/oda.js'));
 const OYUN = fs.readFileSync(path.join(KOK, 'www/game.js'), 'utf8');
@@ -267,14 +268,14 @@ sina('B2 atıcı oranları', () => { // SRV10
 sina('B3 atıcı alanları', () => { // SRV10
   const { d, id } = kur(); // SRV10
   D.oyunAyarla(d, 6, 3); // SRV10
-  const hizMin = Math.min(130, 50 + 6 * 6); // SRV10
+  const hizMin = Math.min(130, 50 + 6 * 6) * SBT.hizOran; // SRV10
   for (let i = 0; i < 500; i++) { // SRV10
     d.hayaletler.length = 0; // SRV10
     d.dogumAralik = 0; // SRV10
     b10at(d, id); // SRV10
     const h = d.hayaletler[0]; // SRV10
     if (h.atici) { // SRV10
-      assert.ok(h.hiz >= 0.7 * hizMin && h.hiz < 0.7 * (hizMin + 20), 'hiz ' + h.hiz); // SRV10
+      assert.ok(h.hiz >= 0.7 * hizMin && h.hiz < 0.7 * (hizMin + 20 * SBT.hizOran), 'hiz ' + h.hiz); // SRV10
       assert.equal(h.hp, Math.max(2, d.hayaletCan), 'hp'); // SRV10
       assert.equal(h.maxHp, Math.max(2, d.hayaletCan), 'maxHp'); // SRV10
       const fark = h.atisSonraki - d.sure; // SRV10

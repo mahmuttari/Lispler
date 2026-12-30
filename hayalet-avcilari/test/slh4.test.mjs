@@ -92,10 +92,10 @@ try {
     assert.deepEqual(r, []);
   });
 
-  await sina('(c) açıklamadaki çarpanlar DENGE ile aynı: Kinkin %40 (×1,4), Veryi iki kat (×2), Ponko neredeyse iki kat (÷1,75), Fanatik 0,75 sn', async () => {
+  await sina('(c) açıklamadaki çarpanlar DENGE ile aynı: Kinkin %25 (×1,25), Veryi iki kat (×2), Ponko neredeyse iki kat (÷1,75), Fanatik 0,75 sn', async () => {
     const r = await p.evaluate(() => ({ hiz: DENGE.gucHiz, hasar: DENGE.gucHasar, atis: DENGE.gucAtis, tekme: DENGE.fanatikAralik,
       kinkin: KARAKTER_DETAY.kinkin.guc, veryi: KARAKTER_DETAY.veryi.guc, ponko: KARAKTER_DETAY.ponko.guc, fanatik: KARAKTER_DETAY.fanatik.guc }));
-    assert.equal(r.hiz, 1.4); assert.ok(r.kinkin.includes('%40'), r.kinkin);
+    assert.equal(r.hiz, 1.25); assert.ok(r.kinkin.includes('%25'), r.kinkin);
     assert.equal(r.hasar, 2); assert.ok(r.veryi.includes('iki kat'), r.veryi);
     assert.equal(r.atis, 1.75); assert.ok(r.ponko.includes('neredeyse iki kat'), r.ponko);
     assert.equal(r.tekme, 0.75); assert.ok(r.fanatik.includes('0,75 saniyede'), r.fanatik);

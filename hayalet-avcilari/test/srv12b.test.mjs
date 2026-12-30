@@ -202,7 +202,7 @@ try {
     await uyu(300);
   }
 
-  // 5) büyü ya da top: aynı sk konumu 300 ms'de >= 25 px
+  // 5) büyü ya da top: aynı sk konumu 300 ms'de >= 15 px (HIZ1: büyü 83 px/sn)
   let hareketOk = false;
   const baslangic5 = Date.now();
   while (Date.now() - baslangic5 < 30000) {
@@ -218,7 +218,7 @@ try {
       }, m.sk);
       if (m2) {
         const d = Math.hypot(m2.x - m.x, m2.y - m.y);
-        if (d >= 25) { hareketOk = true; break; }
+        if (d >= 15) { hareketOk = true; break; }
       }
     }
     await uyu(300);
@@ -379,7 +379,7 @@ try {
     if (!parabolOk) throw new Error('parabol yok');
     if (!parabolPfArtti) throw new Error('_pf artmadi');
   });
-  sina('5: buyu/top 300ms >= 25px', () => { if (!hareketOk) throw new Error('hareket yok'); });
+  sina('5: buyu/top 300ms >= 15px', () => { if (!hareketOk) throw new Error('hareket yok'); });
   sina('6: dinamit _fr artiyor ve boom', () => {
     if (!dinamitFrArtti) throw new Error('_fr artmadi');
     if (!dinamitBoom) throw new Error('boom yok');

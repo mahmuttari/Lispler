@@ -63,7 +63,7 @@ function bsUlke() { return typeof elitUlke === "function" ? elitUlke() : "-"; }
 // ---- Ölçekler: zorluk bölümle artar ama ayrıntılar okunur kalır ----
 function bsUyariSure(k, bolum) {
   const olc = Math.max(0.7, 1 - 0.012 * Math.min(bolum || 1, 25));
-  return Math.round(Math.max(0.55, BS_UYARI[k] * olc) * 100) / 100;
+  return Math.round((Math.max(0.55, BS_UYARI[k] * olc) + Cekirdek.sabitler.bossUyariEk[k]) * 100) / 100; // HIZ1: yavaş avcı da kaçabilsin
 }
 function bsBoyut(bolum) { return 1 + Math.min(0.25, 0.01 * (bolum || 1)); }
 function bsToplam(s) { return s.d + BS_AC[s.k] + BS_SON[s.k]; }

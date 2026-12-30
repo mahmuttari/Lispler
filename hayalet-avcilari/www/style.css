@@ -3793,6 +3793,7 @@ html[dir="rtl"] #screen-shop.market-acik .menu-content > .market-don { left: aut
   background: rgba(16, 9, 34, 0.94); border: 1px solid rgba(255, 201, 77, 0.7); box-shadow: var(--golge);
   color: var(--metin); font-family: var(--font-baslik); font-weight: 700; font-size: 14px; pointer-events: auto;
 }
+body:has(#screen-game.active):not(:has(#screen-gameover.active)) .sur-uyum-serit { display: none; } /* TTR2: oyun sürerken ilerleme çubuğunu örtmez; tur bitince ya da menüde çıkar */
 .sur-uyum-yazi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sur-uyum-serit button {
   flex: none; min-width: 44px; min-height: 40px; padding: 0 12px; border: none; border-radius: 10px;

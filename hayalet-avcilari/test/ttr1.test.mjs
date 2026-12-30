@@ -11,10 +11,10 @@ function oda() {
     showToast: (m) => yazi.push(m), lobidemi: () => false, renderLobby() {}, odaKapandi() {}, hostOl() { c.online.mode = 'host'; }, istemciOl() { c.online.mode = 'client'; }, oyuncuMagarada: () => false,
     setTimeout: (f) => saat.push(f), clearTimeout: (i) => { saat[i - 1] = null; }, rtdb: { patch: () => new Promise((r) => { coz = r; }) } };
   vm.createContext(c); vm.runInContext(hostKod, c);
-  return { c, yazi, sure: () => saat.splice(0, saat.length, ...saat.map(() => null)).forEach((f) => f && f()), yanit: async () => { coz(null); await new Promise((r) => setImmediate(r)); } };
+  return { c, yazi, sure: () => saat.splice(0, saat.length, ...saat.map(() => null)).forEach((f) => f && f()), yanit: async (kabul) => { coz(kabul ? {} : null); await new Promise((r) => setImmediate(r)); } };
 }
 await sina('sunucu geri çevirirse "Artık sen Host\'sun!" hiç çıkmaz', async () => { const o = oda(); o.c.hostYaz('ben', 'Ben'); o.c.hostDegisti('ben'); o.sure(); assert.deepEqual(o.yazi, []); o.c.hostDegisti('ali'); await o.yanit(); o.sure(); assert.deepEqual(o.yazi, []); assert.equal(o.c.online.mode, 'client'); });
-await sina('rol kabul edilirse bildirim bir kez çıkar', async () => { const o = oda(); o.c.hostYaz('ben', 'Ben'); o.c.hostDegisti('ben'); await o.yanit(); assert.deepEqual(o.yazi, []); o.sure(); assert.deepEqual(o.yazi, ["👑 Artık sen Host'sun!"]); assert.equal(o.c.online.mode, 'host'); });
+await sina('rol kabul edilirse bildirim bir kez çıkar', async () => { const o = oda(); o.c.hostYaz('ben', 'Ben'); o.c.hostDegisti('ben'); assert.equal(o.c.online.mode, 'client', 'onaydan önce konuk'); await o.yanit(true); assert.equal(o.c.online.mode, 'host'); assert.deepEqual(o.yazi, []); o.sure(); assert.deepEqual(o.yazi, ["👑 Artık sen Host'sun!"]); assert.equal(o.c.online.mode, 'host'); });
 await sina('başka kurucu bildirilir; ara adım yazılmaz', async () => { const o = oda(); o.c.hostDegisti('ben'); o.c.hostDegisti('can'); o.sure(); assert.deepEqual(o.yazi, ['👑 Yeni host: Can']); });
 await sina('odadan çıkınca bekleyen bildirim çıkmaz', async () => { const o = oda(); o.c.hostDegisti('ben'); o.c.online.roomId = null; o.sure(); assert.deepEqual(o.yazi, []); });
 const yerKod = kes(oku('nara.js'), 'function naraSeritYerlestir(', '// NARA2: 2,6 sn');

@@ -933,7 +933,7 @@ function magaraGuncelle(dt) {
 function magaraAgPaket() {
   if (!magaraAg() || online.mode !== "host" || online._mgYok || typeof game !== "object" || !game || !game.player) return null;
   const S = _mag, o = { l: game.level | 0, d: 0, s: 0, i: 0, h: 0, z: 0 };
-  if (!S || S.oyuncu !== game.player) return o;
+  if (!S || S.oyuncu !== game.player || (!S.ic && S.anahtar !== magaraAnahtar())) return o; // TTR3: yeni bölümün ilk paketinde önceki bölümün ağzı yollanmasın
   const ic = S.ic;
   if (S.agiz) { o.x = Math.round(S.agiz.x); o.y = Math.round(S.agiz.y); o.nx = Math.round(S.agiz.nokta.x); o.ny = Math.round(S.agiz.nokta.y); }
   // MGY1: ikinci ağız, dışarıda boş duran h (orta) ve z (giriş noktası) alanlarında: x * 10000 + y. Firebase kuralı değişmez; eski sürüm okumaz.
@@ -966,6 +966,7 @@ function magaraAgGeldi(mg) {
       S.agizlar = A.map((q) => magaraAgizYap(q[0], q[1], { x: q[2], y: q[3] }, tur)); S.agiz = S.agizlar[0];
     }
   }
+  else if (mg.d !== 1 && S.agiz && !S.ic && !S.perde) { S.agiz = null; S.agizlar = []; S.ilerleme = 0; } // TTR3: kurucuda bu bölümde ağız yok (önceki bölümden kalan ağız konukta 3. bölümde de duruyordu)
   if (magaraBireyselOda() && !(S.ic && S.ic.takip)) return; // MGR8: herkes kendi girer
   const s = Number(mg.s) | 0, i = Math.max(0, Math.min(10, Number(mg.i) | 0)) / 10;
   const perde = (yon) => {

@@ -92,7 +92,7 @@
 - Mahmut: "Yardımcı birlikler, bot, canavar, bunlar biraz daha kendi başına hareket edebilmeli. Sanki birebir karakteri takip ediyor gibiler."
 - Yeni `www/yoldas.js` (index.html'de pet.js'ten önce): `yoldasGez` (boşta gezme) ve `yoldasHedefSec` (hedef bölüşme). Bağlandığı yerler: `botKanatNoktasi` ve `updateBot` (game.js), `petGuncelle` (pet.js), `brlAskerAdim` (birlik.js).
 - Çevrimiçinde bot ve birlik yok; petin gerçek yeri ağdan gider.
-- Sınama: `test/yld1`; `test/brl1`'de sıra ölçütü serbest gezmeye göre değişti. Son düzeltmelerden (botun durması, yld1 ölçütleri) sonra sınamalar henüz koşulmadı.
+- Sınama: `test/yld1`; `test/brl1`'de sıra ölçütü serbest gezmeye göre değişti. `test/pet` izleme ölçütü 110 yerine 185 px (gezme çapı 170). İlk ortak sınamadan sonra: bot en çok 165 px gezer, avcı yürürken sırayla iki yanını kullanır, uzakta uzun durmaz; ışınlanan ya da ayılan pet önce avcının yanında durur. Bu düzeltmeler tarayıcısız benzetimle ölçüldü, tarayıcıda koşulmadı.
 
 ## 29 Aralık 2026 (yerel, MARFEN): HRK1 hareket canlılığı, ÖRNEK yalnız Kinkin (yayın onayı YOK; kullanıcı: "karakterlerin yürüyüşleri, hareketleri, bütün bu aksiyonları daha güzel, daha akıcı, daha detaylı")
 

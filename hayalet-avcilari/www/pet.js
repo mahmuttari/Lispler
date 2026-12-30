@@ -125,6 +125,7 @@ function petGuncelle(dt, now) {
     if (p.baygin > 0) return;
     const yer = tanim.ucar ? { x: oy.x + 45, y: oy.y - 5 } : suGecidiTemizYer(oy.x, oy.y, p.r, petEngel, [45, 25]);
     Object.assign(p, { x: yer.x, y: yer.y, can: p.maxCan, baygin: 0, koruma: PET_KORUMA, takili: 0 });
+    yoldasDinlen(p, 2.5); // YLD1: döndüğünde önce avcının yanında durur
     showFloat(t("{simge} {ad} geri döndü!", { simge: tanim.simge, ad: tanim.ad }), p.x, p.y - 30);
   }
   p.koruma = Math.max(0, p.koruma - dt);
@@ -185,7 +186,7 @@ function petGuncelle(dt, now) {
   p.takili = dinleniyor ? 0 : !yurudu && !vuruyor && Math.hypot(oy.x - p.x, oy.y - p.y) > PET_IZ + 30 ? p.takili + dt : (hedef && !yurudu && !vuruyor ? p.takili + dt : 0);
   if (Math.hypot(oy.x - p.x, oy.y - p.y) > 650 || p.takili > 2) {
     const yer = tanim.ucar ? { x: oy.x + 45, y: oy.y - 5 } : suGecidiTemizYer(oy.x, oy.y, p.r, petEngel, [45, 25]);
-    p.x = yer.x; p.y = yer.y; p.takili = 0;
+    p.x = yer.x; p.y = yer.y; p.takili = 0; yoldasDinlen(p, 1); // YLD1
   }
 }
 

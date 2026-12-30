@@ -12012,7 +12012,7 @@ function botKanatNoktasi(b, P, G, dt) {
   // YLD1: bot hedefini kendi seçer (yoldas.js); BOT5'teki "her karede hedef değiştirmesin" payı orada
   const av = b._av = yoldasHedefSec(b, (g) => !g.temassiz && !(g.hp <= 0), 340);
   if (!av) { // boşta: kendi noktasına gider, durur, bakınır; açık yer yoksa aşağıdaki eski yan nokta
-    const y = yoldasGez(b, { rMin: 80, rMax: 210, varis: 26, engel: (x, yy) => botEngel(x, yy, b.r + 4) }, dt);
+    const y = yoldasGez(b, { rMin: 80, rMax: 165, varis: 26, engel: (x, yy) => botEngel(x, yy, b.r + 4) }, dt);
     if (y) return y;
   } else if (b.yg) b.yg.var = false;
   const hz = Math.hypot(b._pvx, b._pvy);

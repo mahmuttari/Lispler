@@ -137,8 +137,9 @@ try {
     __kur('kopek');
     const yer = freeSpot(game.player.x + 260, game.player.y, 22);
     game.player.x = yer.x; game.player.y = yer.y;
+    const uzakta = Math.hypot(game.pet.x - game.player.x, game.pet.y - game.player.y) > 180;
     __pet(3);
-    r.izledi = Math.hypot(game.pet.x - game.player.x, game.pet.y - game.player.y) < 110;
+    r.izledi = Math.hypot(game.pet.x - game.player.x, game.pet.y - game.player.y) < 185 && uzakta; // YLD1: pet avcının çevresinde en çok 170 px gezer (eskiden sabit 51 px'te dururdu)
     // Çok uzakta kalan yanına ışınlanır
     game.pet.x = game.player.x + 2000; game.pet.y = game.player.y; __pet(0.05);
     r.isinlandi = Math.hypot(game.pet.x - game.player.x, game.pet.y - game.player.y) < 120;

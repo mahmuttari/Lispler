@@ -1,5 +1,13 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
+### TTR1: baştan sona oynatma düzeltmeleri. oyundar.net yayını 30 Ara 2026. Kullanıcı (12:48Z): "22 düzeltmeyi ve harita düzeltmelerini, sınamaları bitince oyundar.net'e yayınla, sonra yeni sürümü Play'e yayınla" (Play ayrı işte)
+- Dört bilgisayarda otomatik oyuncuyla hızlı tur: düz seri 1–30 ve 51 ülke baştan sona bitti, sayfa hatası ve eksik dosya yok.
+- Harita: ev ana yola konmaz (dar paylı son kademe ile 41 ülkede ev var; UA PL FR MA SD UZ ID PH JP RU evsiz), kapalı cepteki ganimet ve hatıra ulaşılır yere alınır, dar duvarda tek kule, ülke yerleşim satırları ve komşu kara çokgenleri (`ulke-yerlesim.js` `komsu`), yetişmeyen zemin parçasının yerine düz kara rengi.
+- Arayüz: söz şeridi ve süreli güç simgeleri küçük ülke haritasının altında kalmaz (`haritadanKacir`, nara.js), yatayda hikâye sahnesi iki sütun, kutlama kartı sığar, kurucu bildirimi rol oturunca çıkar, boss yenildikten sonra bölüm bitene dek hasar yok.
+- Oda sunucusu ve Firebase kuralı değişmedi.
+- Sınama: ttr1 26, ttr1-hikaye 145, ttr1-yer 145. Önceki sürümde de düşenler sürüyor: arayuz 3, fix4 1, ulke-cizim 2, cevrimici-ek 1, ev1 6, srv2 1, srv8 1; cevrimici bir madde ara sıra (yük).
+- Açık: gerçek telefonda denenmedi. ZA ve KE'de birer hayalet yuvası ulaşılmaz yerde, oyun oradan hayalet doğurmaz. Küçük ekranda (480x270) "Günlük seri" kartı göstergelerin üstüne biner.
+
 ### PLAY84: 3.34.0 (84) Google Play üretimine GÖNDERİLDİ, incelemede (30 Ara 2026). Kullanıcı (03:16Z): "Başla düzeltmesini ve hız ayarını oyundar.net'e yayınla, sonra yeni sürümü Google Play'e yayınla"
 - İçerik: 3.33.0 (83) + SIG2, HIZ1, TLF1. 83'ün yerini alır. Kod commit'i fe7e77ff, derleme 52736246765, gönderim 52739919576. Sıradaki versionCode ≥ 85.
 - Paket denendi: Android 14 öykünücü, 360×780, üç düğmeli gezinme; menü, Çevrimiçi Oyna, Dünya Turu'nda Başla ve Türkiye bölümü, çökme yok. Öykünücüde payı Android verdi (sayfa çubuğun üstünde bitiyor); WebView ≥ 140 yolu yalnız sig1 taklidiyle sınandı. Gerçek telefonda denenmedi.

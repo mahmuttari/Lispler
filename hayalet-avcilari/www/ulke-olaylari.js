@@ -2,38 +2,42 @@
    çıkıp paramızı çalacak, 50 100 altın"): Dünya Turu'nda ülkelere özel kısa sürpriz olaylar.
    - ULO.olaylar: ülke kodu -> olay (tür + görsel + ses + yazılar). ULO.turler: oynanış türleri (baslat, guncelle, ciz, iptal).
      Yeni ülke = olaylar'a bir satır; yeni oynanış = turler'e bir girdi.
-   - İlk tür "hirsiz": çalıdan çıkar, turdaki altını (runPara) kapar, kaçar; oyuncu dokunursa altın hediyeyle döner.
+   - İlk tür "hirsiz": ormanın içinden haber vermeden fırlar (30 Aralık 2026, kullanıcı: "Maymunlar ormanın içinden bir anda çıkmalı"), turdaki altını (runPara) kapar, kaçar; oyuncu dokunursa altın hediyeyle döner.
    - Ağa hiçbir şey yazılmaz: çevrimiçi odada herkesin olayı kendi cihazındadır ve yalnız kendi altınını ilgilendirir.
-   - Kancalar: game.js update -> ulkeOlaylariGuncelle(dt), draw -> ulkeOlaylariCiz(ctx). */
+   - Kancalar: game.js update -> ulkeOlaylariGuncelle(dt), draw -> ulkeOlaylariCiz(ctx, "arka" | "on").
+   - Ormanın yeri: ulke-haritasi.js duvar kaydındaki sus alanı. */
 
 const ULO = {
   ayar: {
     enAz: 50, enCok: 100, taban: 20, hediye: 10,
-    ilk: [25, 45], ara: [60, 90], ulkeBasi: 2, yenidenDene: 5,
-    uyari: 1.2, saldiri: 5, kacis: 9, firlama: 0.7, dokunulmaz: 0.7, gulmeAra: 2.4, gulme: 0.55, dagilma: 2.5,
-    hizSaldiri: 1.12, hizFirlama: 2, hizKacis: 0.88, calR: 34, yakalaR: 40, r: 14, boy: 66,
+    ilk: [25, 45], ara: [60, 90], ulkeBasi: 2, yenidenDene: 0.4,
+    cikis: 0.42, saldiri: 3.5, kacis: 9, firlama: 0.7, dokunulmaz: 0.7, gulmeAra: 2.4, gulme: 0.55, dagilma: 2.5,
+    hizSaldiri: 1.25, hizFirlama: 2, hizKacis: 0.88, calR: 34, yakalaR: 40, r: 14, boy: 66,
+    ormanYakin: 120, ormanUzak: 330,
   },
   olaylar: {
     TH: {
       tur: "hirsiz", ses: "gelada", adet: 3, resim: "olay-maymun", gecici: "gorsel/olay-maymun-gecici.webp",
-      uyari: "🐒 Çalılar kıpırdıyor!",
       caldi: "🐒 Maymun {n} altınını kaptı! Kovala!",
       geri: "🐒 Yakaladın! Altının geri geldi, üstüne {n} hediye!",
       kacti: "🐒 Maymun kaçtı!",
       atlatti: "🐒 Maymunları atlattın!",
     },
   },
+  // Orman sayılan harita parçaları (ulke-haritasi.js süs adları); kaya, tarla, göl sayılmaz
+  orman: new Set(["cengel", "b-orman", "karst", "yaprakli", "cam", "palmiye", "muz", "karadeniz"]),
+  yaprak: "gorsel/bsa-yaprak.webp",
   turler: {},
   ceviri: {
-    en: ["🐒 The bushes are rustling!", "🐒 A monkey grabbed {n} of your gold! Chase it!", "🐒 Got it! Your gold is back, plus {n} as a gift!", "🐒 The monkey got away!", "🐒 You dodged the monkeys!"],
-    es: ["🐒 ¡Los arbustos se mueven!", "🐒 ¡Un mono te quitó {n} de oro! ¡Persíguelo!", "🐒 ¡Lo atrapaste! Recuperas tu oro y {n} de regalo.", "🐒 ¡El mono escapó!", "🐒 ¡Esquivaste a los monos!"],
-    zh: ["🐒 灌木丛在动！", "🐒 猴子抢走了你 {n} 金币！快追！", "🐒 抓到了！金币回来了，还多送 {n}！", "🐒 猴子跑掉了！", "🐒 你躲开了猴子！"],
-    hi: ["🐒 झाड़ियाँ हिल रही हैं!", "🐒 बंदर ने तुम्हारा {n} सोना छीन लिया! पीछा करो!", "🐒 पकड़ लिया! सोना वापस, साथ में {n} का तोहफ़ा!", "🐒 बंदर भाग गया!", "🐒 तुम बंदरों से बच गए!"],
-    ar: ["🐒 الشجيرات تتحرك!", "🐒 خطف القرد {n} من ذهبك! طارده!", "🐒 أمسكت به! عاد ذهبك ومعه {n} هدية!", "🐒 هرب القرد!", "🐒 نجوت من القرود!"],
+    en: ["🐒 A monkey grabbed {n} of your gold! Chase it!", "🐒 Got it! Your gold is back, plus {n} as a gift!", "🐒 The monkey got away!", "🐒 You dodged the monkeys!"],
+    es: ["🐒 ¡Un mono te quitó {n} de oro! ¡Persíguelo!", "🐒 ¡Lo atrapaste! Recuperas tu oro y {n} de regalo.", "🐒 ¡El mono escapó!", "🐒 ¡Esquivaste a los monos!"],
+    zh: ["🐒 猴子抢走了你 {n} 金币！快追！", "🐒 抓到了！金币回来了，还多送 {n}！", "🐒 猴子跑掉了！", "🐒 你躲开了猴子！"],
+    hi: ["🐒 बंदर ने तुम्हारा {n} सोना छीन लिया! पीछा करो!", "🐒 पकड़ लिया! सोना वापस, साथ में {n} का तोहफ़ा!", "🐒 बंदर भाग गया!", "🐒 तुम बंदरों से बच गए!"],
+    ar: ["🐒 خطف القرد {n} من ذهبك! طارده!", "🐒 أمسكت به! عاد ذهبك ومعه {n} هدية!", "🐒 هرب القرد!", "🐒 نجوت من القرود!"],
   },
 };
 if (typeof I18N === "object" && I18N) {
-  const o = ULO.olaylar.TH, anahtar = [o.uyari, o.caldi, o.geri, o.kacti, o.atlatti];
+  const o = ULO.olaylar.TH, anahtar = [o.caldi, o.geri, o.kacti, o.atlatti];
   for (const d in ULO.ceviri) if (I18N[d]) anahtar.forEach((k, i) => { if (!I18N[d][k]) I18N[d][k] = ULO.ceviri[d][i]; });
 }
 
@@ -92,15 +96,16 @@ function ulkeOlaylariGuncelle(dt) {
     if (!deneme && ulo.sayi >= ULO.ayar.ulkeBasi) return;
     if (deneme && !ulo.denemeVerildi && game.dunyaTuru && uloTanim()) { ulo.denemeVerildi = true; game.runPara = Math.max(120, game.runPara || 0); }
     if (!uloUygun()) return;
+    uloResim(uloTanim(), 1); uloDosya(ULO.yaprak); // çıkış ani: resimler önceden hazır olsun
     ulo.bekle -= dt;
     if (ulo.bekle <= 0 && !ulkeOlayiBaslat()) ulo.bekle = ULO.ayar.yenidenDene;
   } catch (e) { ulo.hata = true; ulo.olay = null; console.error("ülke olayı", e); } // olay oyunu hiçbir zaman durdurmaz
 }
-function ulkeOlaylariCiz(ctx) {
+function ulkeOlaylariCiz(ctx, katman) {
   const o = ulo.olay;
   if (!o || ulo.hata || ulo.walls !== game.walls) return;
   ctx.save();
-  try { o.isleyici.ciz(o, ctx); } catch (e) { ulo.hata = true; ulo.olay = null; console.error("ülke olayı çizimi", e); }
+  try { o.isleyici.ciz(o, ctx, katman); } catch (e) { ulo.hata = true; ulo.olay = null; console.error("ülke olayı çizimi", e); }
   ctx.restore();
 }
 
@@ -110,9 +115,14 @@ function uloResim(tanim, kare) {
     const im = typeof gorsel === "function" ? gorsel(tanim.resim + "-" + kare) || gorsel(tanim.resim + "-1") : null;
     if (im) return { im, kareli: true };
   }
-  let im = ulo.resimler[tanim.gecici];
-  if (!im) { im = ulo.resimler[tanim.gecici] = new Image(); im.src = tanim.gecici; }
-  return im.complete && im.naturalWidth ? { im, kareli: false } : null;
+  const im = uloDosya(tanim.gecici);
+  return im ? { im, kareli: false } : null;
+}
+// Dosyayı bir kez yükler; hazır değilse null
+function uloDosya(yol) {
+  let im = ulo.resimler[yol];
+  if (!im) { im = ulo.resimler[yol] = new Image(); im.src = yol; }
+  return im.complete && im.naturalWidth ? im : null;
 }
 
 // ---------- tür: hırsız ----------
@@ -122,16 +132,27 @@ function uloYolAcik(x, y, bolge) {
   for (let i = 0; i < n; i++) if (!uloYurunur(x + (p.x - x) * i / n, y + (p.y - y) * i / n, bolge)) return false;
   return true;
 }
-function uloCikisNoktasi(bolge) {
-  const p = game.player;
-  const uygun = (x, y) => { const d = Math.hypot(x - p.x, y - p.y); return d >= 240 && d <= 420 && uloGorunur(x, y, 70) && uloYolAcik(x, y, bolge); };
-  const cali = (typeof calilarHazir === "function" ? calilarHazir() || [] : []).filter((c) => uygun(c.x, c.y));
-  if (cali.length) { const c = cali[Math.floor(Math.random() * cali.length)]; return { x: c.x, y: c.y }; }
-  for (let i = 0; i < 80; i++) {
-    const a = Math.random() * Math.PI * 2, d = 240 + Math.random() * 180, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
-    if (uygun(x, y)) return { x, y };
+// Oyuncuya yakın bir ormanın kıyısı: içerideki başlangıç (ix, iy) ve dışarıdaki basış noktaları. Orman yakında değilse null.
+function uloOrmandanCikis(bolge, adet) {
+  const p = game.player, A = ULO.ayar, uygun = [];
+  for (const o of game.walls) {
+    if (!o.sus || !ULO.orman.has(o.sus)) continue;
+    const rx = o.w / 2, ry = o.h / 2, cx = o.x + rx, cy = o.y + ry;
+    if (Math.abs(cx - p.x) > A.ormanUzak + rx || Math.abs(cy - p.y) > A.ormanUzak + ry) continue;
+    const orta = Math.atan2(p.y - cy, p.x - cx), noktalar = [];
+    for (const sapma of [0, 0.35, -0.35, 0.7, -0.7]) {
+      const c = Math.cos(orta + sapma), q = Math.sin(orta + sapma), k = 1 / Math.hypot(c / rx, q / ry); // elipsin kıyısı
+      const x = cx + c * (k + A.r + 8), y = cy + q * (k + A.r + 8), u = Math.hypot(x - p.x, y - p.y);
+      if (u >= A.ormanYakin && u <= A.ormanUzak && uloGorunur(x, y, 50) && y > game.camera.y + 115 && uloYolAcik(x, y, bolge)) {
+        const ic = Math.max(0, k - 46);
+        noktalar.push({ ix: cx + c * ic, iy: cy + q * ic, x, y });
+      }
+    }
+    if (noktalar.length) uygun.push(noktalar);
   }
-  return null;
+  if (!uygun.length) return null;
+  const n = uygun[Math.floor(Math.random() * uygun.length)];
+  return Array.from({ length: adet }, (_, i) => n[i % n.length]);
 }
 
 // Bir adım yürütür; engelde eksenleri ayrı dener. Yürüyemediyse false.
@@ -170,26 +191,35 @@ function uloHirsizBitis(o, ileti, n) {
 }
 
 ULO.turler.hirsiz = {
-  baslat(tanim) {
-    const bolge = uloBolge(game.player.x), n = uloCikisNoktasi(bolge);
+  baslat(tanim) { // haber verilmez: maymunlar ağaçların arasından bir anda fırlar
+    const bolge = uloBolge(game.player.x), n = uloOrmandanCikis(bolge, tanim.adet);
     if (!n) return null;
-    showToast(t(tanim.uyari));
-    uloSes(tanim.ses, n.x, n.y, 1.25);
-    const maymunlar = [];
-    for (let i = 0; i < tanim.adet; i++) maymunlar.push({ x: n.x, y: n.y, yon: game.player.x < n.x ? -1 : 1, cik: i * 0.15, faz: Math.random() * 6, dagil: 0 });
-    return { asama: "uyari", t: 0, zaman: 0, bolge, cikis: n, calinan: 0, hirsiz: null, maymunlar };
+    const maymunlar = n.map((q, i) => ({ q, x: q.ix, y: q.iy, yon: game.player.x < q.ix ? -1 : 1, cik: i * 0.09, faz: Math.random() * 6, dagil: 0, k: 0 }));
+    const yapraklar = [];
+    for (let i = 0; i < 13; i++) {
+      const q = n[i % n.length], a = Math.atan2(q.y - q.iy, q.x - q.ix) + (Math.random() - 0.5) * 2, h = 90 + Math.random() * 190;
+      yapraklar.push({ x: (q.x + q.ix) / 2, y: (q.y + q.iy) / 2 - 20, vx: Math.cos(a) * h, vy: Math.sin(a) * h - 90, a: Math.random() * 6, d: (Math.random() - 0.5) * 9, b: 13 + Math.random() * 10 });
+    }
+    uloSes(tanim.ses, n[0].x, n[0].y, 1.35);
+    return { asama: "cikis", t: 0, zaman: 0, bolge, calinan: 0, hirsiz: null, maymunlar, yapraklar };
   },
 
   guncelle(o, dt) { // true dönerse olay bitti
     const A = ULO.ayar, p = game.player, hiz = p.speed;
     o.t += dt; o.zaman += dt;
-    for (const m of o.maymunlar) if (m.dagil) { m.dagil += dt; if (m !== o.hirsiz && !m.sasti) uloKac(m, hiz * 1.1, dt, o.bolge); }
-    if (o.asama === "uyari") {
-      if (o.t >= A.uyari) { o.asama = "saldiri"; o.t = 0; }
+    if (o.zaman < 1.6) for (const y of o.yapraklar) { y.x += y.vx * dt; y.y += y.vy * dt; y.vy += 170 * dt; y.vx *= 1 - 1.5 * dt; y.a += y.d * dt; }
+    for (const m of o.maymunlar) if (m.dagil) { m.dagil += dt; if (m !== o.hirsiz && !m.sasti && !(m.k < 1)) uloKac(m, hiz * 1.1, dt, o.bolge); }
+    if (o.asama === "cikis") {
+      let kalan = 0;
+      for (const m of o.maymunlar) {
+        const k = m.k = Math.max(0, Math.min(1, (o.t - m.cik) / A.cikis));
+        m.x = m.q.ix + (m.q.x - m.q.ix) * k; m.y = m.q.iy + (m.q.y - m.q.iy) * k;
+        if (k < 1) kalan++;
+      }
+      if (!kalan) { o.asama = "saldiri"; o.t = 0; }
     } else if (o.asama === "saldiri") {
       if (p.gizli || o.t > A.saldiri) { uloHirsizBitis(o, o.tanim.atlatti); return false; }
       for (const m of o.maymunlar) {
-        if (o.t < m.cik) continue;
         let dx = p.x - m.x, dy = p.y - m.y;
         const d = Math.hypot(dx, dy) || 1;
         if (d < A.calR) { this.cal(o, m); return false; }
@@ -242,43 +272,27 @@ ULO.turler.hirsiz = {
     uloHirsizBitis(o, null);
   },
 
-  ciz(o, ctx) {
-    const az = uloAzHareket(), z = o.zaman;
-    if (o.asama === "uyari") { // sarsılan çalı
-      const k = Math.min(1, o.t * 4), s = az ? 1 : 1 + Math.sin(z * 22) * 0.07, w = 78 * k, h = 68 * k;
-      if (typeof gorsel === "function" && gorsel("cali")) {
-        ctx.save(); ctx.translate(o.cikis.x, o.cikis.y + 20);
-        if (!az) ctx.rotate(Math.sin(z * 30) * 0.09);
-        ctx.scale(s, 2 - s); ctx.drawImage(gorsel("cali"), -w / 2, -h, w, h); ctx.restore();
+  // katman "arka": henüz ağaçların içindeki maymun, üstüne orman yeniden çizilir. "on": dışarıdakiler ve uçuşan yapraklar
+  ciz(o, ctx, katman) {
+    const az = uloAzHareket(), z = o.zaman, icte = (m) => m.k < 0.62;
+    if (katman === "arka") {
+      if (o.asama !== "cikis" && o.asama !== "bitis") return;
+      for (const m of o.maymunlar) {
+        if (!icte(m) || o.asama === "bitis") continue;
+        this.maymunCiz(o, m, ctx, az, z);
+        const U = window.UlkeHarita;
+        if (!U || !U.acik || !U.parcaUst) continue;
+        ctx.save(); ctx.beginPath(); ctx.rect(m.x - 50, m.y - 130, 100, 150); ctx.clip();
+        U.parcaUst(ctx, m.x - 50, m.y - 130, 100, 150); ctx.restore();
       }
       return;
     }
-    for (const m of [...o.maymunlar].sort((a, b) => a.y - b.y)) {
-      if (o.asama === "saldiri" && o.t < m.cik) continue;
-      if (o.asama === "bitis" && !m.dagil) continue;
-      const alfa = m.dagil ? Math.max(0, 1 - Math.max(0, m.dagil - 1.2) / (ULO.ayar.dagilma - 1.2)) : 1;
-      if (alfa <= 0) continue;
-      const kosu = !m.gul && !m.sasti, faz = z * 11 + m.faz;
-      const r = uloResim(o.tanim, m.sasti ? 6 : m.gul ? 5 : 1 + Math.floor(z * 10 + m.faz) % 4);
-      if (!r) continue;
-      const zip = az ? 0 : kosu ? Math.abs(Math.sin(faz)) : m.sasti ? Math.max(0, Math.sin(Math.min(1, m.dagil * 2.5) * Math.PI)) * 1.6 : 0;
-      const h = ULO.ayar.boy, w = h * r.im.naturalWidth / r.im.naturalHeight;
-      ctx.globalAlpha = alfa;
-      if (typeof zeminGolgesi === "function") zeminGolgesi(ctx, m.x, m.y, 1 - zip * 0.25);
-      ctx.save();
-      ctx.translate(m.x + (m.gul && !az ? Math.sin(z * 45) * 1.5 : 0), m.y - zip * (r.kareli ? 4 : 14));
-      ctx.scale(m.yon, 1);
-      if (!az && !r.kareli) {
-        if (kosu) ctx.rotate(0.12 + Math.sin(faz * 2) * 0.1);
-        const s = kosu ? 1 + (zip - 0.5) * 0.14 : m.gul ? 1 + Math.sin(z * 24) * 0.05 : 1;
-        ctx.scale(2 - s, s);
-      }
-      ctx.drawImage(r.im, -w / 2, -h, w, h);
-      if (m === o.hirsiz && o.asama === "kacis" && !(r.kareli && m.gul)) { // elindeki kese
-        const k = typeof gorsel === "function" && gorsel("kol-kese");
-        if (k) { ctx.translate(w * 0.36, -h * 0.34); if (!az) ctx.rotate(Math.sin(z * 14) * 0.25); ctx.drawImage(k, -13, -10, 26, 26); }
-      }
-      ctx.restore();
+    for (const m of [...o.maymunlar].sort((a, b) => a.y - b.y)) if (!icte(m)) this.maymunCiz(o, m, ctx, az, z);
+    const yp = !az && z < 1.6 && uloDosya(ULO.yaprak); // resmin sol alt yaprak dalı
+    if (yp) for (const y of o.yapraklar) {
+      const w = yp.naturalWidth, h = yp.naturalHeight;
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, (1.6 - z) * 1.6)); ctx.translate(y.x, y.y); ctx.rotate(y.a);
+      ctx.drawImage(yp, 0, h * 0.5, w * 0.32, h * 0.5, -y.b / 2, -y.b / 2, y.b, y.b * 1.3); ctx.restore();
     }
     ctx.globalAlpha = 1;
     const g = o.asama === "kacis" && o.hirsiz; // görünmüyorsa ekran kenarında yönünü gösteren kese
@@ -287,5 +301,32 @@ ULO.turler.hirsiz = {
       const x = Math.max(c.x + 34, Math.min(c.x + game.W - 34, g.x)), y = Math.max(c.y + 70, Math.min(c.y + game.H - 40, g.y));
       ctx.globalAlpha = 0.85; ctx.drawImage(gorsel("kol-kese"), x - b / 2, y - b / 2, b, b); ctx.globalAlpha = 1;
     }
+  },
+
+  maymunCiz(o, m, ctx, az, z) {
+    const alfa = m.dagil ? Math.max(0, 1 - Math.max(0, m.dagil - 1.2) / (ULO.ayar.dagilma - 1.2)) : 1;
+    if (alfa <= 0) return;
+    const kosu = !m.gul && !m.sasti, faz = z * 11 + m.faz;
+    const r = uloResim(o.tanim, m.sasti ? 6 : m.gul ? 5 : 1 + Math.floor(z * 10 + m.faz) % 4);
+    if (!r) return;
+    const zip = m.k < 1 ? Math.sin(m.k * Math.PI) * 2.6 : az ? 0 : kosu ? Math.abs(Math.sin(faz)) : m.sasti ? Math.max(0, Math.sin(Math.min(1, m.dagil * 2.5) * Math.PI)) * 1.6 : 0;
+    const h = ULO.ayar.boy, w = h * r.im.naturalWidth / r.im.naturalHeight;
+    ctx.globalAlpha = alfa;
+    if (typeof zeminGolgesi === "function") zeminGolgesi(ctx, m.x, m.y, Math.max(0.4, 1 - zip * 0.25));
+    ctx.save();
+    ctx.translate(m.x + (m.gul && !az ? Math.sin(z * 45) * 1.5 : 0), m.y - zip * (r.kareli && !(m.k < 1) ? 4 : 14));
+    ctx.scale(m.yon, 1);
+    if (!az && !r.kareli) {
+      if (kosu) ctx.rotate(0.12 + Math.sin(faz * 2) * 0.1);
+      const s = kosu ? 1 + (Math.min(1, zip) - 0.5) * 0.14 : m.gul ? 1 + Math.sin(z * 24) * 0.05 : 1;
+      ctx.scale(2 - s, s);
+    }
+    ctx.drawImage(r.im, -w / 2, -h, w, h);
+    if (m === o.hirsiz && o.asama === "kacis" && !(r.kareli && m.gul)) { // elindeki kese
+      const k = typeof gorsel === "function" && gorsel("kol-kese");
+      if (k) { ctx.translate(w * 0.36, -h * 0.34); if (!az) ctx.rotate(Math.sin(z * 14) * 0.25); ctx.drawImage(k, -13, -10, 26, 26); }
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
   },
 };

@@ -29,14 +29,15 @@ await p.waitForFunction(() => typeof startGame === 'function' && typeof ulkeOlay
 await p.evaluate(() => {
   // Oyun duraklatılmış gibi durur, olay kareleri elle ilerletilir (paused bayrağı yalnız adım sırasında kalkar)
   // Aynı ülkede oyun yeniden kurulmaz (kurulum yavaş): olay durumu sıfırlanır, oyuncu yeni yere konur
-  window.__kur = (kod, para = 400, yeni = false) => {
+  window.__kur = (kod, para = 400, yeni = false, orman = true) => {
     if (yeni || !game.running || !game.dunyaTuru || yolculukUlkeKodu() !== kod) { if (game.running) endGame(false); startGame({ tur: true, ulke: ulkeKodla(kod).sira }); }
     else ulo.walls = null;
     game.paused = true; game.ghosts = []; game.spawnTimer = 1e9; game.bossSpawnTimer = 1e9; game.player.invuln = 1e9;
     const A = YOLCULUK_AYAR; let yer = null;
-    for (let i = 0; i < 4000 && !yer; i++) {
-      const x = A.startW + 300 + Math.random() * (A.zoneW - 600), y = 200 + Math.random() * (A.worldH - 400);
-      if (yolculukYuruyebilir(x, y, 40) && !(typeof caliIcinde === 'function' && caliIcinde(x, y))) yer = { x, y };
+    const or = game.walls.filter((w) => w.sus && ULO.orman.has(w.sus));
+    for (let i = 0; i < 9000 && !yer; i++) {
+      const x = 100 + Math.random() * (A.worldW - 200), y = 100 + Math.random() * (A.worldH - 200), u = Math.min(1e9, ...or.map((w) => Math.hypot(w.x + w.w / 2 - x, w.y + w.h / 2 - y)));
+      if ((orman ? u < 330 || !or.length : u > 620) && uloBolge(x) && yolculukYuruyebilir(x, y, 40) && !(typeof caliIcinde === 'function' && caliIcinde(x, y))) yer = { x, y };
     }
     game.player.x = yer.x; game.player.y = yer.y; game.player.gizli = false; __kam();
     game.runPara = para; __adim(0.016);
@@ -46,12 +47,18 @@ await p.evaluate(() => {
   window.__asama = () => (ulo.olay ? ulo.olay.asama : null);
   // Aşama gelene ya da süre bitene dek ilerlet
   window.__bekle = (as, azami, her) => { let s = 0; while (s < azami && !as.includes(__asama())) { __adim(1 / 60); if (her) her(); s += 1 / 60; } return +s.toFixed(2); };
-  window.__cal = (para = 400) => { __kur('TH', para); for (let i = 0; i < 20 && !ulkeOlayiBaslat(); i++) __kur('TH', para); __bekle(['kacis'], 9); return __asama(); };
+  window.__cal = (para = 400) => { __kur('TH', para); for (let i = 0; i < 40 && !ulkeOlayiBaslat(); i++) __kur('TH', para); __bekle(['kacis'], 9); return __asama(); };
 });
 const e = (f, a) => p.evaluate(f, a);
 
-let r = await e(() => { __kur('TH'); const ok = ulkeOlayiBaslat(); return { ok, as: __asama(), kac: ulo.olay && ulo.olay.maymunlar.length }; });
-sina('Tayland\'da olay uyarıyla başlar', r.ok && r.as === 'uyari', r);
+await e(() => { window.__baslat = (para) => { __kur('TH', para); for (let i = 0; i < 40 && !ulkeOlayiBaslat(); i++) __kur('TH', para); return !!ulo.olay; }; });
+let r = await e(() => { const c = { ok: 0, icte: 0, sure: [], toast: 0 }; const eski = showToast; window.showToast = () => c.toast++;
+  for (let i = 0; i < 15; i++) { if (__baslat()) c.ok++; const o = ulo.olay;
+    if (o.asama === 'cikis' && o.maymunlar.length === 3 && o.maymunlar.every((m) => game.walls.some((w) => ULO.orman.has(w.sus) && ((m.x - w.x - w.w / 2) / (w.w / 2)) ** 2 + ((m.y - w.y - w.h / 2) / (w.h / 2)) ** 2 < 1))) c.icte++;
+    c.toast = 0; c.sure.push(__bekle(['saldiri'], 3)); } window.showToast = eski; return c; });
+sina('üç maymun ormanın içinden, haber vermeden, 1 sn dolmadan fırlar', r.ok === 15 && r.icte === 15 && r.toast === 0 && Math.max(...r.sure) < 1, r);
+r = await e(() => { let n = 0; for (let i = 0; i < 6; i++) { __kur('TH', 400, false, false); if (ulkeOlayiBaslat()) n++; } return n; });
+sina('yakında orman yoksa çıkmaz', r === 0, r);
 
 const miktarlar = [];
 for (let i = 0; i < 12; i++) miktarlar.push(await e(() => { const as = __cal(400); return { as, kalan: game.runPara, cal: ulo.olay && ulo.olay.calinan }; }));
@@ -83,10 +90,10 @@ for (const [ad, kod] of [['boss belirirse', 'game.ghosts.push({ isBoss: true, x:
   r = await e((k) => { __cal(400); (0, eval)(k); __adim(0.1); const c = { para: game.runPara, as: __asama() }; const yeni = ulkeOlayiBaslat(); game.ghosts = []; game.bossDefeated = false; game.levelTransitioning = false; game.player.dead = false; game._aracIci = null; return { ...c, yeni }; }, kod);
   sina(`${ad} altın iade edilir, yeni olay başlamaz`, r.para === 400 && r.as !== 'kacis' && !r.yeni, r);
 }
-r = await e(() => { __kur('TH'); ulkeOlayiBaslat(); __bekle(['saldiri'], 3); game.player.gizli = true; __adim(6); const s = { para: game.runPara, as: __asama() }; game.player.gizli = false; return s; });
+r = await e(() => { __baslat(); __bekle(['saldiri'], 3); game.player.gizli = true; __adim(6); const s = { para: game.runPara, as: __asama() }; game.player.gizli = false; return s; });
 sina('çalıya saklanan oyuncudan çalınmaz', r.para === 400 && r.as !== 'kacis', r);
 
-r = await e(() => { __kur('TH'); let baslama = 0, on = null, ara = []; let s = 0, son = 0; while (s < 420) { __adim(0.1); s += 0.1; const a = __asama(); if (a === 'uyari' && on !== 'uyari') { baslama++; ara.push(+s.toFixed(0)); } on = a; } return { baslama, ara }; });
+r = await e(() => { __baslat(); ulo.walls = null; ulo.olay = null; let baslama = 0, on = null, ara = []; let s = 0, son = 0; while (s < 420) { __adim(0.05); s += 0.05; const a = __asama(); if (a === 'cikis' && on !== 'cikis') { baslama++; ara.push(+s.toFixed(0)); } on = a; } return { baslama, ara }; });
 sina('ülke başına en çok 2, ilki 25-45 sn, arası en az 60 sn', r.baslama === 2 && r.ara[0] >= 24 && r.ara[0] <= 47 && r.ara[1] - r.ara[0] >= 60, r);
 r = await e(() => { const c = {}; for (const k of ['TR', 'JP', 'BR']) { __kur(k); c[k] = ulkeOlayiBaslat(); } return c; });
 sina('olayı tanımlanmamış ülkelerde gelmez', Object.values(r).every((x) => !x), r);
@@ -98,8 +105,8 @@ r = await e(() => { __kur('TH'); game.player.gizli = false; online.mode = null; 
 sina('iletiler beş dile çevrili', r.length === 0, r);
 
 if (EKRAN) {
-  for (const [ad, sn] of [['1-uyari', 0.6], ['2-saldiri', 1.9], ['3-kacis', -1]]) {
-    if (sn > 0) await e((s) => { __kur('TH'); ulkeOlayiBaslat(); __adim(s); }, sn); else await e(() => { __cal(400); __adim(0.8); });
+  for (const [ad, sn] of [['1-icte', 0.2], ['2-firlama', 0.42], ['3-kacis', -1]]) {
+    if (sn > 0) await e((s) => { __baslat(); __adim(s); }, sn); else await e(() => { __cal(400); __adim(0.8); });
     await p.waitForTimeout(500); await p.screenshot({ path: `${EKRAN}-${ad}.png` });
   }
 }

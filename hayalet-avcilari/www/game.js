@@ -12318,6 +12318,7 @@ function render() {
   if (typeof yolculukYuvalariCiz === "function") yolculukYuvalariCiz(ctx, "arka"); // yolculuk hayalet yuvaları (yolculuk.js)
   if (typeof yuvaCanlilariCiz === "function") yuvaCanlilariCiz(ctx, "arka"); // YUV1: yuva fareleri (yolculuk.js)
   if (typeof hayvanlariCiz === "function") hayvanlariCiz(ctx, "arka"); // HAY1: gezen hayvanlar (hayvanlar.js)
+  if (typeof ulkeOlaylariCiz === "function") ulkeOlaylariCiz(ctx, "arka"); // OLY1: ağaçların arasındaki maymun
   timsahlariCiz(ctx); // sudaki timsahlar (timsah.js)
   calilariCiz(ctx);   // saklanma çalıları (cali.js)
   if (typeof magaraDisCiz === "function") magaraDisCiz(ctx, "arka"); // MGR1: mağara ağzı
@@ -12547,7 +12548,7 @@ function render() {
   if (typeof yolculukYuvalariCiz === "function") yolculukYuvalariCiz(ctx, "on");
   if (typeof yuvaCanlilariCiz === "function") yuvaCanlilariCiz(ctx, "on"); // YUV1: yuva yarasaları her şeyin üstünde
   if (typeof hayvanlariCiz === "function") hayvanlariCiz(ctx, "on"); // HAY1: havalanan kuşlar
-  if (typeof ulkeOlaylariCiz === "function") ulkeOlaylariCiz(ctx); // OLY1
+  if (typeof ulkeOlaylariCiz === "function") ulkeOlaylariCiz(ctx, "on"); // OLY1
   if (typeof yapiEtiketleriCiz === "function") yapiEtiketleriCiz(ctx, performance.now()); // YAP-P: ünlü yapının "ad · şehir" etiketi
   } // MGR1
 

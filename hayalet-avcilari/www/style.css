@@ -3664,6 +3664,11 @@ body.is-tablet.dd-ters .inv-panel { inset-inline-end: auto; inset-inline-start: 
 .dd-ekran .dd-panel { transition: opacity .15s; } .dd-ekran.dd-suruk .dd-panel { opacity: .15; pointer-events: none; }
 .emoji-btn { scale: max(0.917, var(--dugme-olcek, 1)); } /* DUG2: boy ayarı sohbet düğmesine de işler, en az 44 px */
 @media (max-width: 520px) { .dd-boyrow .vol-slider { width: 100px; } }
+/* TTR4: yatay telefonda panel, canların yanındaki sohbet düğmesini örtmez */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dd-panel { inset-inline: calc(158px + var(--sol)) auto; margin-inline: 0; width: min(calc(100% - 166px - var(--sol) - var(--sag)), 560px); }
+  .dd-cip { padding: 0 10px; } .dd-boyrow .vol-slider { width: 90px; }
+}
 /* Güç çubuğu (BUF1) eylem düğmelerinin KARŞI tarafında durur: sol elde sağ kenarda (üst üste binmez); otomatikte bugünkü yerinde */
 html body.dd-guc-sag .power-bar, html body.is-tablet.dd-guc-sag .power-bar { inset-inline-start: auto; inset-inline-end: auto; left: auto; right: calc(12px + var(--sag)); align-items: flex-end; }
 html body.dd-guc-sol .power-bar, html body.is-tablet.dd-guc-sol .power-bar { inset-inline-start: auto; inset-inline-end: auto; right: auto; left: calc(12px + var(--sol)); align-items: flex-start; }

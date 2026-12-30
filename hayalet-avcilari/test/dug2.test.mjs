@@ -142,7 +142,7 @@ try {
     const sonra = await p.evaluate(() => JSON.stringify(dugmeKayit())); sina(`${ad} oyun yeniden açılınca kayıt durur`, () => assert.deepEqual(JSON.parse(sonra), JSON.parse(kaynakKayit)));
     // sıfırla
     await p.evaluate(() => { dugmeDuzenAc(); }); await p.click('#dd-sifirla'); await bekle(p, 150);
-    const S = await p.evaluate(() => save.dugmeDuzen), SY = await p.evaluate(() => dugmeMerkezler()); sina(`${ad} ↺ Sıfırla varsayılana döner`, () => { assert.deepEqual(S, { mod: 'otomatik', olcek: 1, konum: {} }); yakin(SY.sohbet.x, V.sohbet.x, 1, 'sohbet'); });
+    const S = await p.evaluate(() => save.dugmeDuzen), SY = await p.evaluate(() => dugmeMerkezler()); sina(`${ad} ↺ Sıfırla varsayılana döner`, () => { assert.deepEqual(S, { mod: 'otomatik', olcek: 1, konum: {} }); yakin(SY.sohbet.x, V.sohbet.x, 4, 'sohbet'); /* yatayda can göstergesinin eni oyun dışında 3 px oynar */ });
     await p.context().close();
   }
   { // eski kayıt: konum iki yönde de geçerli; dikeyde sürüklenince yalnız dikey değişir

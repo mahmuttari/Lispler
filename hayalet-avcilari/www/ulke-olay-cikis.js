@@ -82,7 +82,11 @@ function uloGirisCiz(o, ctx, katman, T) {
 function uloUcTuru(x, y, yon) {
   if (!uloEkranda(x, y, 46)) return ["kenar", 0];
   for (let u = 16; u <= 56; u += 8) if (uloSuda(x + yon * u, y)) return uloSuda(x + yon * (u + 34), y) ? ["su", u + 26] : null;
-  for (const w of game.walls) if (w.sus && x + yon * 34 > w.x && x + yon * 34 < w.x + w.w && y > w.y && y < w.y + w.h) return ULO.orman.has(w.sus) ? ["orman", 40] : ULO_DAG.has(w.sus) ? ["dag", 40] : null;
+  for (let u = 34; u <= 106; u += 18) { // OLY6: sıradağın çarpışma alanı resimden geniştir; dağın kendisi 100 birim öteye kadar aranır, arada yapı varsa şerit olmaz
+    const X = x + yon * u; let sus = null;
+    for (const w of game.walls) if (X > w.x && X < w.x + w.w && y > w.y && y < w.y + w.h) { if (!w.sus) return null; if (!sus || ULO.orman.has(w.sus)) sus = w.sus; }
+    if (sus) return ULO.orman.has(sus) ? ["orman", u + 6] : ULO_DAG.has(sus) ? ["dag", u + 6] : null;
+  }
   return null;
 }
 

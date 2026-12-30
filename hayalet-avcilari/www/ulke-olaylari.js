@@ -162,12 +162,16 @@ function uloOrmandanCikis(bolge, adet, cins = ULO.orman, yakin = ULO.ayar.ormanY
     const rx = o.w / 2, ry = o.h / 2, cx = o.x + rx, cy = o.y + ry;
     if (Math.abs(cx - p.x) > uzak + rx || Math.abs(cy - p.y) > uzak + ry) continue;
     const orta = Math.atan2(p.y - cy, p.x - cx), noktalar = [];
-    for (const sapma of [0, 0.35, -0.35, 0.7, -0.7]) {
+    for (const sapma of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05]) {
       const c = Math.cos(orta + sapma), q = Math.sin(orta + sapma), k = 1 / Math.hypot(c / rx, q / ry); // elipsin kıyısı
-      const x = cx + c * (k + A.r + 8), y = cy + q * (k + A.r + 8), u = Math.hypot(x - p.x, y - p.y);
-      if (u >= yakin && u <= uzak && uloGorunur(x, y, pay) && y > game.camera.y + 115 && uloYolAcik(x, y, bolge) && !uloSusVar(x, y) && !uloSusVar(cx + c * (k + 4), cy + q * (k + 4))) {
-        const ic = Math.max(0, k - 46);
-        if (!uloKapida(cx + c * ic, cy + q * ic) && !uloKapida(x, y)) noktalar.push({ ix: cx + c * ic, iy: cy + q * ic, x, y });
+      for (let e = 0; e <= 64; e += 16) { // OLY6: sıradağın üst üste binen parçalarında kıyı komşu parçanın içinde kalır; dışarı doğru ilk açık yer aranır
+        const x = cx + c * (k + e + A.r + 8), y = cy + q * (k + e + A.r + 8), u = Math.hypot(x - p.x, y - p.y);
+        if (u < yakin || !uloZemin(x, y, bolge)) continue;
+        if (u <= uzak && uloGorunur(x, y, pay) && y > game.camera.y + 115 && uloYolAcik(x, y, bolge) && !uloSusVar(x, y) && !uloSusVar(cx + c * (k + e + 4), cy + q * (k + e + 4))) {
+          const ic = Math.max(0, k + e - 46), ix = cx + c * ic, iy = cy + q * ic;
+          if (!uloKapida(ix, iy) && !uloKapida(x, y) && (ic <= k || game.walls.some((w) => w.sus && cins.has(w.sus) && ix > w.x && ix < w.x + w.w && iy > w.y && iy < w.y + w.h))) noktalar.push({ ix, iy, x, y });
+        }
+        break;
       }
     }
     if (noktalar.length) uygun.push(noktalar);

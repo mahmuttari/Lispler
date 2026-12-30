@@ -202,16 +202,16 @@ ULO.turler.odul = uloTur((T, bolge) => { const q = uloCikis(T, 150, 300, 50, bol
 
 // ---------- sürü geçişi: en uzun açık şeritten geçer; çarpan kısa süre yavaşlar, can gitmez ----------
 ULO.turler.suru = uloTur((T, bolge) => {
-  const p = game.player, c = game.camera, nere = T.nere || ["kenar"]; let iyi = null;
-  for (let i = 0; i < 13; i++) {
-    const y = p.y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 30, s = { y, sol: p.x, sag: p.x };
-    if (y < c.y + 80 || y > c.y + game.H - 20 || !uloZemin(p.x, y, bolge)) continue;
+  const p = game.player, c = game.camera, nere = T.nere || ["kenar"], tek = (ulo.serit = (ulo.serit || 0) + 1) % 2, X = p.x + [0, 0, -170, -170, 170, 170, -300, -300, 300, 300][ulo.serit % 10]; let iyi = null; // OLY6: her denemede yarım tarama (telefonda takılmasın), sırayla oyuncunun iki yanından da
+  for (let i = tek; i < 13; i += 2) {
+    const y = p.y + ((i >> 1) % 2 ? 1 : -1) * Math.ceil(i / 2) * 30, s = { y, sol: X, sag: X };
+    if (y < c.y + 80 || y > c.y + game.H - 20 || !uloZemin(X, y, bolge)) continue;
     for (const [k, d] of [["sol", -16], ["sag", 16]]) for (let j = 0; j < 40 && uloEkranda(s[k], y, 60) && uloZemin(s[k] + d, y, 0); j++) s[k] += d;
-    s.uz = s.sag - s.sol; if (s.uz < 260) continue;
+    s.uz = s.sag - s.sol; if (s.uz < (T.enKisa || 260)) continue;
     const kayma = uloSeritKayma(y, s.sol, s.sag); if (!kayma) continue;
     for (const yon of [1, -1]) { // çıkış ucu canlıya uygun olmalı; öbür uç da bir yere varmalı
       const a = uloUcTuru(yon > 0 ? s.sol : s.sag, y, -yon), b = uloUcTuru(yon > 0 ? s.sag : s.sol, y, yon), bas = a ? nere.indexOf(a[0]) : -1;
-      if (bas < 0 || !b) continue;
+      if (bas < 0 || !b || T.kuru && b[0] === "su") continue; // kuru: deve ve kamyon suya girmez
       const puan = s.uz - bas * 300 + Math.random() * 60;
       const disari = (x, n) => { for (let d = 0; d <= Math.abs(n); d += 14) for (const e of [-16, 0, 16]) if (uloSusVar(x + Math.sign(n) * d, y + kayma(x + Math.sign(n) * d) + e)) return true; return false; };
       if (disari(s.sol, -(yon > 0 ? a : b)[1]) || disari(s.sag, (yon > 0 ? b : a)[1])) continue; // giriş ve çıkış uzantısında süs varsa başka şerit
@@ -302,11 +302,11 @@ ULO.turler.yardim = uloTur((T, bolge) => {
   let q = null, is = T.is, g = null, hazine = null;
   if (is === "kopru") { g = uloGecitliKopru(); if (g) q = uloYakinYer(g.u[0].x, g.u[0].y, bolge);
     if (!q && !online.mode && (ulo.golBekle = (ulo.golBekle || 0) + 1) < 12) return null; // önce oyuncunun bir göle yaklaşması beklenir
-    ulo.golBekle = 0; if (!q) is = "goster"; }
+    if (!q) is = "goster"; }
   if (!q) q = uloCikis(T, 90, is === "goster" ? 200 : 240, 50, bolge);
   if (!q) return null;
   if (is === "goster") { for (let i = 0; i < 6 && !hazine; i++) { const h = uloNokta(180, 420, 40, bolge); if (h && uloUzak(h, q) > 130) hazine = h; } if (!hazine) return null; }
-  const o = { giris: q.giris, x: q.x, y: q.y, m: { x: q.x, y: q.y, aci: Math.PI / 2 }, is, hazine, hareket: "ozel", ozel: 0, vurulan: [] };
+  ulo.golBekle = 0; const o = { giris: q.giris, x: q.x, y: q.y, m: { x: q.x, y: q.y, aci: Math.PI / 2 }, is, hazine, hareket: "ozel", ozel: 0, vurulan: [] };
   if (g) { // kunduz gölden çıkar
     const [a, b] = g.u, u = Math.hypot(b.x - a.x, b.y - a.y) || 1; o.giris = { ix: a.x + (b.x - a.x) / u * 62, iy: a.y + (b.y - a.y) / u * 62, tur: "su", k: 0, sure: 0.9 };
     o.kopru = Object.assign(g.k, { gecici: true }); o.uc = g.u; game.kopruler.push(o.kopru); o.kapat = uloKopruKaldir; }

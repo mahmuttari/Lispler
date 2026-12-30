@@ -51,12 +51,22 @@ await p.evaluate(() => {
 });
 const e = (f, a) => p.evaluate(f, a);
 
+await e(() => Olay3B.yukle('maymun')); await p.waitForFunction(() => Olay3B.hazirMi('maymun'), null, { timeout: 40000 });
 await e(() => { window.__baslat = (para) => { __kur('TH', para); for (let i = 0; i < 40 && !ulkeOlayiBaslat(); i++) __kur('TH', para); return !!ulo.olay; }; });
 let r = await e(() => { const c = { ok: 0, icte: 0, sure: [], toast: 0 }; const eski = showToast; window.showToast = () => c.toast++;
   for (let i = 0; i < 15; i++) { if (__baslat()) c.ok++; const o = ulo.olay;
     if (o.asama === 'cikis' && o.maymunlar.length === 3 && o.maymunlar.every((m) => game.walls.some((w) => ULO.orman.has(w.sus) && ((m.x - w.x - w.w / 2) / (w.w / 2)) ** 2 + ((m.y - w.y - w.h / 2) / (w.h / 2)) ** 2 < 1))) c.icte++;
     c.toast = 0; c.sure.push(__bekle(['saldiri'], 3)); } window.showToast = eski; return c; });
 sina('üç maymun ormanın içinden, haber vermeden, 1 sn dolmadan fırlar', r.ok === 15 && r.icte === 15 && r.toast === 0 && Math.max(...r.sure) < 1, r);
+// Kaçınılabilirlik: 0,5 sn sonra tepki verip uzaklaşan oyuncu kurtulur
+r = await e(() => { let kurtulan = 0, n = 20; for (let i = 0; i < n; i++) { __baslat(); const p = game.player; let s = 0;
+  while (ulo.olay && (ulo.olay.asama === 'cikis' || ulo.olay.asama === 'saldiri') && s < 8) { __adim(1 / 30); s += 1 / 30;
+    if (s > 0.5 && ulo.olay && ulo.olay.asama !== 'bitis') { let en = null, ep = -1e9; const M = ulo.olay.maymunlar;
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; let u = 0; while (u < 90 && uloYurunur(p.x + Math.cos(a) * (u + 15), p.y + Math.sin(a) * (u + 15), uloBolge(p.x))) u += 15; if (u < 15) continue;
+        const q = Math.min(...M.map((m) => Math.hypot(p.x + Math.cos(a) * 60 - m.x, p.y + Math.sin(a) * 60 - m.y))) + u * 0.7; if (q > ep) { ep = q; en = a; } }
+      if (en !== null) { const x = p.x + Math.cos(en) * p.speed / 30, y = p.y + Math.sin(en) * p.speed / 30; if (uloYurunur(x, y, uloBolge(p.x))) { p.x = x; p.y = y; } } } }
+  if (game.runPara >= 400) kurtulan++; } return { kurtulan, n }; });
+sina('ortaya çıkınca uzaklaşan oyuncu altınını kaptırmaz (20\'de en az 18)', r.kurtulan >= 18, r); console.log('  kaçabilen', r.kurtulan + '/' + r.n);
 r = await e(() => { let n = 0; for (let i = 0; i < 6; i++) { __kur('TH', 400, false, false); if (ulkeOlayiBaslat()) n++; } return n; });
 sina('yakında orman yoksa çıkmaz', r === 0, r);
 

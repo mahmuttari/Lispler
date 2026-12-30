@@ -80,4 +80,10 @@ await sina('boss yenildikten sonra avcı hasar almaz; öncesinde ve yeni bölüm
   c.damagePlayer(); assert.equal(c.game.player.dead, true);
   c.online.mode = null; c.game.player = { hp: 1, invuln: 0 }; c.damagePlayer(); assert.equal(c.bitti, 1);
 });
+await sina('fırtına bulutu yürüyen boss’un can çubuğunu örtmez', () => {
+  const kod = kes(oku('hava.js'), '      const hx = boss.x', '      bl.boss = true;'), c = { HAVA: { bossUst: +/bossUst: (\d+)/.exec(oku('hava.js'))[1] }, boss: { x: 500, y: 2000, r: 44 }, bl: { x: 100, y: 1500 }, dt: 1 / 60 };
+  vm.createContext(c); const adim = vm.compileFunction(kod, [], { parsingContext: c });
+  for (let i = 0; i < 600; i++) { c.boss.y -= 80 / 60; c.boss.x += 1; adim(); }
+  assert.ok(Math.abs(c.bl.x - c.boss.x) < 1, 'yana kayma'); assert.ok(c.boss.y - (c.bl.y + 48) > 120, `bulutun altı ${c.boss.y - c.bl.y - 48}`); // çubuğun üst kenarı ~119 px yukarıda
+});
 console.log(sonuc.join('\n')); if (sonuc.some((s) => s[0] === '✗')) process.exit(1);

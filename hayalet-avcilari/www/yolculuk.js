@@ -1755,7 +1755,8 @@ function yolculukEvKur(cizCak, cizEkle) {
   // kutusudur); koridor kademe 0'da yolculukYasakKutu (ayak izi), kademe 1'de ayak izinin orta çizgiye uzaklığı, kademe 2'de yok
   // TTR1: son kademe koridoru büsbütün bıraktığından ev ana yolun ortasında durabiliyordu (Nijerya). Evin ayak izi her kademede
   // yolun orta çizgisine EV_YOL_PAY'dan yakın olamaz; hiç yer kalmazsa ev kurulmaz.
-  const yoldaMi = (F, z, oncekiCy) => yolculukEvYolda(F, yolculukAnaYol(z, oncekiCy));
+  const cizilenYol = !!(window.UlkeHarita && window.UlkeHarita.acik); // düz haritada çizilmiş yol yok: orada yerleşim eskisi gibi
+  const yoldaMi = (F, z, oncekiCy) => cizilenYol && yolculukEvYolda(F, yolculukAnaYol(z, oncekiCy));
   const koridorda = (F, R, z, oncekiCy, kademe) => {
     if (yoldaMi(F, z, oncekiCy)) return true;
     const g = z.gate, kes = (x0, x1) => R.x < x1 && R.x + R.w > x0;
@@ -1819,7 +1820,7 @@ function yolculukEvKur(cizCak, cizEkle) {
   const ilk = 2 + Math.min(3, Math.floor(yolculukRastgele(bolum, ulke, 0, 7002) * 4));
   const sira = [0, 1, 2, 3].map((q) => 2 + ((ilk - 2 + q) % 4));
   for (let kademe = 0; kademe <= 3; kademe++) {
-    const adim = kademe === 3 ? 20 : 40, bolgeler = kademe === 3 ? [...sira, 6, 1] : sira; // 1. ve 6. bölge yalnız son çare
+    const adim = kademe === 3 ? 20 : 40, bolgeler = kademe === 3 && cizilenYol ? [...sira, 6, 1] : sira; // 1. ve 6. bölge yalnız son çare
     for (const bolge of bolgeler) {
       const z = d.zones[bolge - 1];
       if (!z) continue;

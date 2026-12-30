@@ -119,6 +119,14 @@
 - adm1: 35 ✓, 1 ✗ (rani, canlı sürümde de düşen bilinen madde); Kinkin ayak kayması 0 px. Sınamanın ısınması yarım kareleri de pişirecek biçimde güncellendi. hrk1 8/8, atd1 24/24.
 - 12 avcının hepsine yayılırsa bellek artışı avcı başına yaklaşık 8 MB olur (sahnede aynı anda kaç ayrı avcı varsa o kadar).
 
+## 31 Aralık 2026: beş iş tek yayında (web; Play yok)
+
+- Mahmut (30 Aralık): "Bir sürü yenilik iyileştirme düzeltme yapıldı hepsini kontrol et gerileme olmadan tamamı yayınlansın"; "beş işten denetimi geçenler oyundar.net'e yayınlansın mı?" sorusuna "Yayınlansın".
+- İçerik: mağarada arkadaşlar (MGR9), deniz canlısı köpüğü (DNZ3), bazuka ve dört silahın tutuşu (OMZ1/IKE1), yoldaşların bağımsız hareketi (YLD1), ülkelere özgü olaylar (OLY1-5). Aşağıdaki notlarda bunlar için yazan "YAYIN ONAYI YOK" artık geçersiz.
+- Birleştirmede düzeltilen: ülke olayları dağı ve ormanı parça adından tanır; DGS3 adları (s/c/t1-1 … 4-12) `ulke-olay-cikis.js`'e eklendi, ağaçlı basamaklar (t 8-12, s 11-12) orman sayılır. Yeni dağ parçası eklenirse orası da güncellenmeli.
+- Denetim (taban 5a53b454): yeni düşen sınama yok; kare süresi aynı, ilk açılış 67.874 → 68.017 KB. Zaten canlıda da düşenler: hrt1, don1, kay1, ulk2, muzik, cevrimici-tutarlilik2, srv11.
+- Açık: Suudi Arabistan'ın sürüsü seyrek başlar (rastgele 400 yerin 20'si); bazı olay sesleri eksik; gerçek telefonda denenmedi.
+
 ## MGR9: mağarada arkadaşlar birbirini görür (30 Ara 2026, yerel, YAYINLANMADI)
 
 Mahmut: "Online oyunda mağarada millet birbirini görmüyor." Mağaradakinin içerideki yeri oyuncu kaydının px/py alanlarında gider (mağarada pet gönderilmez), yön ve adım facing/walk'ta. Alıcı `rp._mag` ile ayrı ara değerler (www/magara.js `magaraArkadasGeldi`). Hayaletler, sandıklar ve atışlar kişiye özel kaldı. Kural ve oda sunucusu değişmedi. Sınama: `MGR_SINA=arkadas node test/mgr8-oda.test.mjs`.

@@ -44,6 +44,7 @@ I18N.hi = {
   "⏳ Boss: {n}s": "⏳ बॉस: {n}से.",
   "⏳ Boss: 60s": "⏳ बॉस: 60से.",
   "⏳ Bulunan silahlar (tek kullanımlık, süreli)": "⏳ मिले हथियार (एक बार, सीमित समय)",
+  "📡 Bağlantı koptu, yeniden bağlanılıyor…": "📡 कनेक्शन टूट गया, फिर से जोड़ा जा रहा है…",
   "⏳ Host bekleniyor…": "⏳ होस्ट का इंतज़ार…",
   "⏳ Oda kuruluyor...": "⏳ रूम बन रहा है...",
   "⏸ Duraklatıldı": "⏸ रुका हुआ",

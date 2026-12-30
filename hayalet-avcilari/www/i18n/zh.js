@@ -44,6 +44,7 @@ I18N.zh = {
   "⏳ Boss: {n}s": "⏳ BOSS：{n}秒",
   "⏳ Boss: 60s": "⏳ BOSS：60秒",
   "⏳ Bulunan silahlar (tek kullanımlık, süreli)": "⏳ 捡到的武器（一次性，限时）",
+  "📡 Bağlantı koptu, yeniden bağlanılıyor…": "📡 连接已断开，正在重新连接…",
   "⏳ Host bekleniyor…": "⏳ 等待房主…",
   "⏳ Oda kuruluyor...": "⏳ 正在创建房间...",
   "⏸ Duraklatıldı": "⏸ 已暂停",

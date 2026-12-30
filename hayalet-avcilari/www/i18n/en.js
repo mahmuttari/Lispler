@@ -44,6 +44,7 @@ I18N.en = {
   "⏳ Boss: {n}s": "⏳ Boss: {n}s",
   "⏳ Boss: 60s": "⏳ Boss: 60s",
   "⏳ Bulunan silahlar (tek kullanımlık, süreli)": "⏳ Found weapons (single use, timed)",
+  "📡 Bağlantı koptu, yeniden bağlanılıyor…": "📡 Connection lost, reconnecting…",
   "⏳ Host bekleniyor…": "⏳ Waiting for the host…",
   "⏳ Oda kuruluyor...": "⏳ Creating room...",
   "⏸ Duraklatıldı": "⏸ Paused",

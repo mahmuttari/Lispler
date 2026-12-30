@@ -4444,6 +4444,7 @@ body.oyunda #bld-yigin {
   top: var(--bld-ust, calc(80px + var(--hud-ofs) + var(--ust))); inset-inline-end: calc(12px + var(--sag)); width: min(46vw, 230px);
 }
 html[dir="rtl"] body.oyunda #bld-yigin { inset-inline-end: calc(12px + var(--sol)); }
+body.oyunda.emj-yatay #bld-yigin { margin-inline-end: 58px; } /* TTR4: yatayda 💬 düğmesinin solunda */
 /* BLD2 (kullanıcı, 30 Ara 2026: "Bulduğumuzun kart bilgisi ekranın tam ortasında çıkıyor. Kenarda çıksın."):
    sağda 📷 düğmesi ya da güç sütunu varken yığın yalnız geniş ekranda sola kayar; dik telefonda kayınca kart ortaya geliyordu,
    orada yığın kenarda kalır, 📷 düğmesi yığının altına iner. */

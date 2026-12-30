@@ -44,6 +44,7 @@ I18N.es = {
   "⏳ Boss: {n}s": "⏳ Jefe: {n}s",
   "⏳ Boss: 60s": "⏳ Jefe: 60s",
   "⏳ Bulunan silahlar (tek kullanımlık, süreli)": "⏳ Armas encontradas (un solo uso, temporales)",
+  "📡 Bağlantı koptu, yeniden bağlanılıyor…": "📡 Conexión perdida, reconectando…",
   "⏳ Host bekleniyor…": "⏳ Esperando al anfitrión…",
   "⏳ Oda kuruluyor...": "⏳ Creando sala...",
   "⏸ Duraklatıldı": "⏸ En pausa",

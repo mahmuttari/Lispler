@@ -180,6 +180,7 @@ function emojiDugmeGuncelle() {
   if (!d) return;
   const goster = !!(emjCevrimici() && typeof game !== "undefined" && game.running && online.mode);
   if (d.style.display !== (goster ? "" : "none")) d.style.display = goster ? "" : "none";
+  document.body.classList.toggle("emj-yatay", goster && innerHeight <= 500); // TTR4: yatayda bulma kartları düğmenin soluna kayar
   if (!goster) return;
   // TTR2: kısa ekranda (yatay telefon) takım listesinin 3. ve 4. adını örtüyordu; liste uzunsa düğme altına iner
   const l = document.getElementById("takim"), alt = l && l.childElementCount ? l.getBoundingClientRect().bottom + 6 : 0;

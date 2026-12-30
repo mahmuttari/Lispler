@@ -5098,7 +5098,7 @@ async function mpPush() {
   // 3-5 görüntü giderdi ve karşıdaki herkes kesik kesik hareket ederdi. Bağlantı takılırsa en çok MP_YOLDA_TAVAN yazım birikir.
   if (_mpYolda < MP_YOLDA_TAVAN) {
     _mpYolda++;
-    kaydimiGonder().catch(() => {}).finally(() => { _mpYolda = Math.max(0, _mpYolda - 1); });
+    kaydimiGonder().catch(() => {}).finally(() => { _mpYolda = Math.max(0, _mpYolda - 1); _agKesik.sure = 0; });
   }
   if (online.mode === "host") {
     if (_durumYolda < MP_YOLDA_TAVAN) {
@@ -6440,16 +6440,28 @@ function uzaktakiAtislar(dt, simdi) {
   }
 }
 
-// İstemci: host'tan bir süredir görüntü gelmiyorsa uyarı
-let _beklemeAcik = false;
+// TTR4 (30 Ara 2026): interneti kopan oyuncu 18 sn "bağlı" görünüp habersiz tek başına oynuyordu. Tarayıcı çevrimdışıysa hemen, değilse
+// yazımlarım 4 sn onaysız kalınca kopuk sayılır (yalnız oyunun aktığı süre sayılır: takılan telefonda yanlış uyarı çıkmasın).
+const AG_KESIK_MS = 4000, _agKesik = { son: 0, sure: 0 };
+function agKesikIzle(simdi) {
+  const dt = Math.min(300, Math.max(0, simdi - _agKesik.son)); _agKesik.son = simdi;
+  if (_mpYolda > 0) _agKesik.sure += dt; else _agKesik.sure = 0;
+}
+function agKesikMi() { return !!online.mode && ((typeof navigator !== "undefined" && navigator.onLine === false) || _agKesik.sure > AG_KESIK_MS); }
+
+// İstemci: host'tan bir süredir görüntü gelmiyorsa uyarı; kendi bağlantım koptuysa kurucu da ben de olsam o yazar
+let _beklemeAcik = "";
 function hostBeklemeGostergesi(simdi) {
   if (typeof magaraYerelMi === "function" && magaraYerelMi()) return; // MGR8: magaraKare gerçek oda durumuyla çağırır
   const canli = Math.max(online.sonDurum || 0, online.kurucuNabiz || 0); // NBZ1: durum ya da kurucunun kendi kaydı
-  const acik = online.mode === "client" && game.running && simdi - canli > HOST_BEKLEME_MS;
+  if (simdi) agKesikIzle(simdi); else _agKesik.sure = 0; // 0: odadan çıkıldı
+  const acik = !game.running || !online.mode ? "" : agKesikMi() ? "ag" : online.mode === "client" && simdi - canli > HOST_BEKLEME_MS ? "host" : "";
   if (acik === _beklemeAcik) return;
   _beklemeAcik = acik;
   const el = document.getElementById("bekleme");
-  if (el) el.classList.toggle("acik", acik);
+  if (!el) return;
+  if (acik) el.textContent = acik === "ag" ? t("📡 Bağlantı koptu, yeniden bağlanılıyor…") : t("⏳ Host bekleniyor…");
+  el.classList.toggle("acik", !!acik);
 }
 
 // HUD'daki takım listesi: her oyuncunun adı ve canı (300 ms'de bir)

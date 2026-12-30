@@ -44,6 +44,7 @@ I18N.ar = {
   "⏳ Boss: {n}s": "⏳ الزعيم: {n}ث",
   "⏳ Boss: 60s": "⏳ الزعيم: 60ث",
   "⏳ Bulunan silahlar (tek kullanımlık, süreli)": "⏳ الأسلحة التي وجدتها (مرة واحدة، مؤقتة)",
+  "📡 Bağlantı koptu, yeniden bağlanılıyor…": "📡 انقطع الاتصال، جارٍ إعادة الاتصال…",
   "⏳ Host bekleniyor…": "⏳ في انتظار المضيف…",
   "⏳ Oda kuruluyor...": "⏳ جارٍ إنشاء الغرفة...",
   "⏸ Duraklatıldı": "⏸ إيقاف مؤقت",

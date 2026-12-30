@@ -51,6 +51,19 @@ await sina('yavaş konuk: kutlama bitmeden yeni bölüm gelince "Bölüm tamam!"
 await sina('canlı kurucudan rol istenirse reddedilir, konuk bir an bile kurucu sayılmaz', async () => {
   await K.p.evaluate(() => { window.__mod = []; const a = hostOl; hostOl = function () { __mod.push('hostOl'); return a.apply(this, arguments); }; });
   const r = await K.p.evaluate(async () => { const s = await hostuVer(online.uid); return [s, online.mode, online.isHost, __mod.length]; }); assert.deepEqual(r, [null, 'client', false, 0]); assert.equal(await H.p.evaluate(() => online.mode), 'host'); });
+await sina('yatayda bulma kartı sohbet düğmesini örtmez', async () => { const o = await K.p.evaluate(async () => { showToast('Deneme kartı: uzunca bir yazı, iki satıra insin diye'); await new Promise((r) => setTimeout(r, 1200)); const a = document.getElementById('emoji-btn').getBoundingClientRect(), k = [...document.querySelectorAll('#bld-yigin > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0); return { n: k.length, cak: k.filter((r) => r.right > a.left && r.left < a.right && r.bottom > a.top && r.top < a.bottom).length }; });
+  if (CIK) await K.p.screenshot({ path: `${CIK}/kart.png` }); assert.ok(o.n > 0 && o.cak === 0, JSON.stringify(o)); });
+await sina('interneti kopan konuk bildirim görür, kurucu olmaz; dönünce takımın bölümüne katılır', async () => {
+  const yazi = (s) => s.p.evaluate(() => { const e = document.getElementById('bekleme'); return e.classList.contains('acik') ? e.textContent : ''; });
+  assert.equal(await yazi(K), ''); await K.ctx.setOffline(true); await K.p.evaluate(() => fbDb().goOffline());
+  await bekle(K, () => /Bağlantı koptu/.test(document.getElementById('bekleme').textContent) && document.getElementById('bekleme').classList.contains('acik'), null, 7000); if (CIK) await K.p.screenshot({ path: `${CIK}/koptu.png` });
+  await H.p.evaluate(() => nextLevel()); await K.p.waitForTimeout(16000); assert.equal(await K.p.evaluate(() => online.mode), 'client', 'kopukken kurucu oldu'); assert.equal(await yazi(L), '');
+  const lv = await H.p.evaluate(() => game.level); await K.ctx.setOffline(false); await K.p.evaluate(() => fbDb().goOnline());
+  await bekle(K, (lv) => game.level === lv && !game._yukle && !document.getElementById('bekleme').classList.contains('acik'), lv, 30000); await K.p.waitForTimeout(2000);
+  assert.deepEqual(await Promise.all([H, K, L].map((s) => s.p.evaluate(() => [online.mode, Object.keys(online.cachedRoom.players).length]))), [['host', 3], ['client', 3], ['client', 3]]); });
+await sina('sessiz bağlantı kaybı (tarayıcı çevrimiçi sanıyor): 4-7 sn içinde bildirim, yanıt gelince kalkar', async () => {
+  await L.p.evaluate(() => { window.__p = rtdb.patch; window.__b = []; rtdb.patch = (...a) => new Promise((r) => __b.push(() => r(__p(...a)))); }); const t = Date.now();
+  await bekle(L, () => document.getElementById('bekleme').classList.contains('acik'), null, 12000); const sn = (Date.now() - t) / 1000; await L.p.evaluate(() => { rtdb.patch = __p; __b.forEach((f) => f()); }); await bekle(L, () => !document.getElementById('bekleme').classList.contains('acik'), null, 5000); assert.ok(sn >= 3.5, 'erken ' + sn); return sn.toFixed(1) + ' sn'; });
 await sina('kurucu gerçekten susunca rol konuğa geçer, maç yinelenmez', async () => {
   await H.p.evaluate(() => { const bos = () => Promise.resolve(null); rtdb.patch = bos; rtdb.put = bos; rtdb.post = bos; }); const t = Date.now();
   const kim = await Promise.race([K, L].map((s) => bekle(s, () => online.mode === 'host', null, 45000).then(() => s))); const sn = (Date.now() - t) / 1000;

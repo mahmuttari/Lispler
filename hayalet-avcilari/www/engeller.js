@@ -1549,7 +1549,9 @@
         const kalin = dikey ? w : h, kh = Math.max(8, kalin * 1.6), kw = kh * ki / kj;
         let uclar;
         if (dikey) {
-          uclar = [[w / 2, Math.min(h, kh * KULE_AYAK)], [w / 2, h]];
+          // TTR1: kısa dikey duvarda iki kule üst üste biniyor, aynı kulenin kopyası gibi duruyordu: yer yoksa yalnız alttaki
+          const ust = Math.min(h, kh * KULE_AYAK);
+          uclar = h - ust < kh ? [[w / 2, h]] : [[w / 2, ust], [w / 2, h]];
         } else {
           const ic = kw / 2;
           if (w < kw * 1.5) uclar = [[w / 2, h]];

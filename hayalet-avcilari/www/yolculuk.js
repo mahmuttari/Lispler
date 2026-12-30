@@ -1730,6 +1730,10 @@ function yolculukEvKur(cizCak, cizEkle) {
   const cak = (x, y, ww, hh, gap) => {
     return yolculukEngelKesisir(x, y, ww, hh, gap);
   };
+  // TTR1: ülke haritasının ünlü yapıları cografyaKur'da konur, cizCak defterinde yoktur; ev resminin yapının ÇİZİLEN kutusuna
+  // binmesi (çarpışma kutuları değmese de) burada engellenir
+  const temaU = (typeof turUlkesi === "function" && turUlkesi()) ? ulke : (bolum - 1) % 6;
+  const yapilar = game.walls.filter((o) => o.anahtar && (o.tur === "obje1" || o.tur === "obje2")).map((o) => yolculukCizilenKutu(o, o.tur, temaU));
   // Köprü ağzı bantları (yolculukYasakKutu'nun ilk üç kuralı) her kademede resim kutusuyla (R; game.walls'taki ev kutusu resim
   // kutusudur); koridor kademe 0'da yolculukYasakKutu (ayak izi), kademe 1'de ayak izinin orta çizgiye uzaklığı, kademe 2'de yok
   const koridorda = (F, R, z, oncekiCy, kademe) => {
@@ -1757,6 +1761,7 @@ function yolculukEvKur(cizCak, cizEkle) {
     if (koridorda(F, R, z, oncekiCy, kademe)) return null;
     if ((game.yuvalar || []).some((yv) => { const ag = yolculukYuvaAgzi(yv); return Math.hypot(ag.x - cx, ag.y - cy) < 160 || Math.hypot(yv.x - cx, yv.y - cy) < 120; })) return null;
     if (cak(F.x, F.y, F.w, F.h, 12)) return null;                       // su, duvar, diken, lav, büyük süs, yuva kutusu
+    if (yapilar.some((p) => R.x < p.x + p.w + 16 && R.x + R.w + 16 > p.x && R.y < p.y + p.h + 16 && R.y + R.h + 16 > p.y)) return null; // TTR1
     if (cizCak && cizCak(R, "obje", false, F)) return null;             // UST1: kule, resim, kıyı, yuva, sandık
     if (susler.some((p) => x < p.x + p.w / 2 + 40 && x + w + 40 > p.x - p.w / 2 && y < p.y + p.h / 2 + 40 && y + h + 40 > p.y - p.h / 2)) return null;
     if (sandiklar.some((s) => Math.hypot(s.x - cx, s.y - cy) < SANDIK.evSandikUzak)) return null;

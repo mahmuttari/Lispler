@@ -42,4 +42,16 @@ await sina('haritadan sonra hikâye sahnesi açılırsa onu da bekler', () => { 
 await sina('araya giren bildirim ezilmez, bitince tanıtım gelir', () => { const d = bld(); d.c.bolumBildir(); d.c.showToast('Bot'); d.harita = false; d.gec(100); assert.equal(d.el.textContent, 'Bot'); d.s.delete('show'); d.gec(1800); assert.equal(d.el.textContent, 'Ukrayna'); });
 await sina('bölüm değişince bekleyen satır düşer; düz seride bekleme yok', () => { const d = bld(); d.c.bolumBildir(); d.c.game.level = 3; d.gec(100); assert.ok(!d.is && !d.s.has('ortulu')); const e = bld(); e.c.game.dunyaTuru = false; e.c.bolumBildir(); assert.ok(!e.is && !e.s.has('ortulu')); });
 await sina('ülke haritası perde durumunu bu adla açar', () => { const u = oku('ulke-haritasi.js'); assert.ok(u.includes('window.UlkeHarita = {') && u.includes('U.perdeAcik = ')); });
+// Ganimet yeri: x 1000–1300 su; (600,600) çevresi duvarla kapalı cep
+const pikKod = kes(G, 'const PIKAP_YER', 'function degerliToplama(');
+function pik(P = { x: 300, y: 300 }) {
+  const cep = (x, y) => Math.max(Math.abs(x - 600), Math.abs(y - 600));
+  const c = { game: { player: P, worldW: 3000, worldH: 2000 }, yolculukAcik: () => true, magaraIcinde: () => false,
+    yolculukYuruyebilir: (x, y) => x > 20 && y > 20 && x < 2980 && y < 1980 && !(x > 1000 && x < 1300) && !(cep(x, y) > 90 && cep(x, y) < 190) };
+  vm.createContext(c); vm.runInContext(pikKod, c); return c;
+}
+await sina('ganimet: suyun ortasındaki para avcının kıyısına alınır', () => { const c = pik(), p = { x: 1150, y: 800, kind: 'para' }; assert.equal(c.pikapYereAl(p), true); assert.ok(p.x <= 1000 && c.yolculukYuruyebilir(p.x, p.y), JSON.stringify(p)); });
+await sina('ganimet: kapalı cepteki zümrüt dışarı alınır', () => { const c = pik(), p = { x: 600, y: 600, kind: 'zumrut' }; assert.equal(c.pikapYereAl(p), true); assert.ok(Math.max(Math.abs(p.x - 600), Math.abs(p.y - 600)) >= 190, JSON.stringify(p)); });
+await sina('ganimet: avcı cebin içindeyse, açık yerde ya da kıyıya yakınsa yerinde kalır', () => { assert.equal(pik({ x: 620, y: 620 }).pikapYereAl({ x: 600, y: 600, kind: 'para' }), false); for (const x of [500, 1030]) { const p = { x, y: 1200, kind: 'para' }; assert.equal(pik().pikapYereAl(p), false); assert.equal(p.x, x); } });
+await sina('ganimet: tava gibi özel eşyaya dokunulmaz', () => assert.equal(pik().pikapYereAl({ x: 1150, y: 800, kind: 'tava' }), false));
 console.log(sonuc.join('\n')); if (sonuc.some((s) => s[0] === '✗')) process.exit(1);

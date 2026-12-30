@@ -10433,6 +10433,7 @@ function update(dt, now) {
     const p = game.pickups[i];
     if (p.ucus > 0 && typeof sandikPikapUcus === "function" && sandikPikapUcus(p, dt)) continue; // SND3: sandıktan uçan ganimet toplanmaz, çekilmez
     if (p.life === undefined) p.life = (p.kind === "guc") ? 18 : 12;
+    if (!istemci && !p._yer) { p._yer = true; pikapYereAl(p); } // TTR1
     if (istemci) {
       p.life = Math.max(0.05, p.life - dt); // ömrü host bilir: süresi dolanı host siler, burada yalnız yanıp söner
     } else {
@@ -11214,6 +11215,41 @@ function killGhost(g, idx) {
   if (gucDuser) {
     game.pickups.push({ x: g.x, y: g.y - 10, kind: "guc" });
   }
+}
+
+// TTR1: suyun, dağın ya da kapalı bir cebin içinde yenilen hayaletin ganimeti ulaşılmaz yerde kalmasın: düştüğünde bir kez,
+// en yakın yürünebilir ve cep olmayan yere alınır. Mıknatısla (80 px) alınabilecek kadar yakın olana dokunulmaz.
+const PIKAP_YER = { para: 1, elmas: 1, zumrut: 1, guc: 1, kalp: 1 };
+function pikapAcikMi(x, y) { // yürünebilir ve en az 60 hücrelik (40 px) alana ya da avcının yanına bağlı
+  if (!yolculukYuruyebilir(x, y, 22)) return false;
+  const P = game.player, gor = new Set(["0,0"]), kuy = [[0, 0]];
+  for (let q = 0; q < kuy.length; q++) {
+    const [i, j] = kuy[q];
+    if (kuy.length >= 60 || (P && Math.hypot(P.x - x - i * 40, P.y - y - j * 40) < 60)) return true;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const k = (i + a) + "," + (j + b);
+      if (gor.has(k)) continue;
+      gor.add(k);
+      const nx = x + (i + a) * 40, ny = y + (j + b) * 40;
+      if (nx > 20 && ny > 20 && nx < game.worldW - 20 && ny < game.worldH - 20 && yolculukYuruyebilir(nx, ny, 22)) kuy.push([i + a, j + b]);
+    }
+  }
+  return false;
+}
+function pikapYereAl(p) {
+  if (!PIKAP_YER[p.kind] || typeof yolculukYuruyebilir !== "function" || typeof yolculukAcik !== "function" || !yolculukAcik()) return false;
+  if (typeof magaraIcinde === "function" && magaraIcinde()) return false;
+  if (pikapAcikMi(p.x, p.y)) return false;
+  for (let i = 0; i < 8; i++) if (pikapAcikMi(p.x + Math.cos(i * Math.PI / 4) * 50, p.y + Math.sin(i * Math.PI / 4) * 50)) return false;
+  const P = game.player, aday = [];
+  for (let r = 90; r <= 650; r += 40) for (let i = 0; i < 16; i++) {
+    const x = p.x + Math.cos(i * Math.PI / 8) * r, y = p.y + Math.sin(i * Math.PI / 8) * r;
+    if (x < 40 || y < 40 || x > game.worldW - 40 || y > game.worldH - 40 || !yolculukYuruyebilir(x, y, 22)) continue;
+    aday.push({ x, y, s: r + (P ? 0.4 * Math.hypot(P.x - x, P.y - y) : 0) }); // eşit uzaklıkta avcının kıyısı
+  }
+  aday.sort((a, b) => a.s - b.s);
+  for (const a of aday.slice(0, 12)) if (pikapAcikMi(a.x, a.y)) { p.x = a.x; p.y = a.y; return true; }
+  return false;
 }
 
 function degerliToplama(kind) {

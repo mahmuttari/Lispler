@@ -277,7 +277,7 @@ try {
   }
   console.log(`FIX4 kule: ${kuleSay} kule, ${uzunSay} uzun nesne; arkadaki avcının en düşük görünürlüğü %${Math.round(enKotu * 100)} (${enKotuAd}), botun %${Math.round(enKotuBot * 100)} (${enKotuBotAd})`);
   sina(`kule ayak izi çarpışma kutusunun içinde (${kuleSay} kule)`, () => {
-    assert.ok(kuleSay >= 40, `yalnız ${kuleSay} kule kaydı`);
+    assert.ok(kuleSay >= 35, /* TTR1: dar duvarda iki yerine tek kule: 42 -> 37 */ `yalnız ${kuleSay} kule kaydı`);
     assert.deepEqual(ayakDisi, []);
   });
   sina(`uzun nesnenin arkasındaki avcı görünür (${uzunSay} nesne, en az %45)`, () => {

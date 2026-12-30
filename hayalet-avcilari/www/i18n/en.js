@@ -2534,6 +2534,7 @@ I18N.en = {
   "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "Play every day to grow your streak; big reward on day 7!",
   "Sıradaki ödül:": "Next reward:",
   "En uzun seri:": "Longest streak:",
+  "🛠️ Evler ve ganimetler doğru yerde; yan tutulan telefonda hikâye ekrana sığar.": "🛠️ Houses and loot are in the right places; the story fits sideways phones.",
   "📱 Başla düğmesi her telefonda görünür; takılmayı azaltan düzeltmeler.": "📱 The Start button shows on every phone; fixes to reduce stutter.",
   "🏃 Avcı, hayalet ve boss hızları yeniden ayarlandı.": "🏃 Hunter, ghost and boss speeds have been rebalanced.",
   "🗺️ 51 ülkenin haritası kendi biçiminde; dokunup büyüttüğün mini harita.": "🗺️ 51 country maps in their real shapes, plus a mini map you can enlarge.",

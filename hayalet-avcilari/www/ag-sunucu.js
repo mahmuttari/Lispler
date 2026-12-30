@@ -1147,7 +1147,7 @@
     var simdi = performance.now();
     if ((game.player.invisibleUntil || 0) > simdi || game.player.gizli) bayrak |= 4;
     var guc = typeof getActivePower === 'function' ? getActivePower() : null;
-    if (game.player.invuln > 0 || (typeof ilkGoruntuBekliyor === 'function' && ilkGoruntuBekliyor()) /* ILK1 */ || (guc && guc.type === 'kent')) bayrak |= 8;
+    if (game.player.invuln > 0 || (typeof ilkGoruntuBekliyor === 'function' && ilkGoruntuBekliyor()) /* ILK1 */ || (typeof bossSonrasiGuvende === 'function' && bossSonrasiGuvende()) /* TTR1 */ || (guc && guc.type === 'kent')) bayrak |= 8;
     if (guc && guc.type === 'kent') bayrak |= 32; // SRV15
     return bayrak;
   };

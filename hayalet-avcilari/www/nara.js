@@ -195,8 +195,34 @@ function _naraSeritCiz() {
   el.append(ad, soz, an);
   el.classList.toggle("rtl", _naraRtl());
   el.hidden = false;
+  naraSeritYerlestir(); // TTR1
   void el.offsetWidth; // NARA2: opaklık geçişi gizliden başlasın
   el.classList.add("acik");
+}
+// TTR1 (30 Ara 2026): Dünya Turu'nun küçük haritası (#uh-harita, oyuncu taşıyıp büyütebilir) söz şeridinin ve süreli güç simgelerinin
+// (#power-bar) üstüne biniyordu; çakışınca kutunun boş yanına kayarlar. Yatayda önce yana (altı yön kolu), dikeyde önce alta; sığan
+// yer yoksa en az örtülen seçilir. Şerit, kayan güç simgelerinden de kaçar.
+function naraSeritYerlestir() {
+  const al = (k) => document.getElementById(k), harita = al("uh-harita"), guc = al("power-bar"), soz = al("karakter-soz");
+  const acik = harita && harita.style.display !== "none" ? harita : null;
+  haritadanKacir(guc, [acik]);
+  if (soz && !soz.hidden) haritadanKacir(soz, [acik, acik && guc]);
+}
+function haritadanKacir(el, engeller) {
+  if (!el) return;
+  el.style.transform = "";
+  const s = el.getBoundingClientRect(), pay = 8, W = innerWidth, H = innerHeight;
+  const E = engeller.filter(Boolean).map((e) => e.getBoundingClientRect()).filter((h) => h.width && h.height);
+  const ortu = (x, y) => E.reduce((n, h) => n + Math.max(0, Math.min(x + s.width, h.right) - Math.max(x, h.left)) * Math.max(0, Math.min(y + s.height, h.bottom) - Math.max(y, h.top)), 0);
+  if (!s.width || !s.height || !ortu(s.left, s.top)) return;
+  const yan = [], dik = [];
+  for (const h of E) { yan.push([h.right + pay, s.top], [h.left - pay - s.width, s.top]); dik.push([s.left, h.bottom + pay], [s.left, h.top - pay - s.height]); }
+  let en = null, enO = Infinity;
+  for (const [ax, ay] of W > H ? yan.concat(dik) : dik.concat(yan)) {
+    const x = Math.max(pay, Math.min(W - pay - s.width, ax)), y = Math.max(pay, Math.min(H - pay - s.height, ay)), o = ortu(x, y);
+    if (o < enO) { enO = o; en = [x, y]; }
+  }
+  el.style.transform = `translate(${Math.round(en[0] - s.left)}px, ${Math.round(en[1] - s.top)}px)`;
 }
 // NARA2: 2,6 sn dolunca (ya da yazı kapatılınca) şerit kaybolur
 function _naraSeritGuncelle(now) {

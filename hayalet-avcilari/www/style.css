@@ -1165,6 +1165,7 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
   margin: 12px 0;
 }
 .max-btn {
+  font-family: inherit; /* TTR1: düğme sayfanın yazı tipini kendiliğinden almaz */
   background: rgba(0,0,0,0.4);
   border: 2px solid rgba(157, 78, 221, 0.4);
   color: white;
@@ -1188,6 +1189,7 @@ body.is-tablet .vol-slider::-moz-range-thumb     { width: 36px; height: 36px; }
   margin: 10px 0;
 }
 .kip-btn {
+  font-family: inherit; /* TTR1: düğme sayfanın yazı tipini kendiliğinden almaz */
   background: rgba(0,0,0,0.4);
   border: 2px solid rgba(157, 78, 221, 0.4);
   color: white;
@@ -2323,7 +2325,7 @@ body:not(.oyunda) .diril-btn { display: none !important; } /* oyun ekranı dış
 #hikaye-sahne .hikaye-kutu { max-width: 460px; }
 .hikaye-ust { min-height: 0; }
 /* HIK3: sahne resmi (açılış, bölüm, final); resim gelmezse öğe hiç eklenmez */
-.hikaye-resim { position: relative; margin: -4px -4px 12px; border-radius: 12px; overflow: hidden; aspect-ratio: 3 / 2; max-height: 34vh; background: #1b1330; }
+.hikaye-resim { position: relative; margin: -4px -4px 12px; border-radius: 12px; overflow: hidden; aspect-ratio: 3 / 2; max-height: calc(var(--boy) * 0.34); background: #1b1330; }
 .hikaye-resim > img:first-child { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hikaye-resim-sus { position: absolute; inset-inline-end: 4px; bottom: 2px; width: 26%; height: auto; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4)); }
 /* Defterde Dostluk Haritası: soluk iz + 50 yırtık parçalı tuval (HRT1, dosya sonundaki blok); köşede yanan fener */
@@ -4966,3 +4968,42 @@ body.is-tablet .mag-bilgi { font-size: 18px; max-width: 560px; }
   .lobi-sag { overflow-y: auto; scrollbar-width: none; }
   .lobi-sag::-webkit-scrollbar { display: none; }
 }
+
+/* ===== TTR1 (30 Aralık 2026): hikâye sahnesi yatay telefonda =====
+   Resim, balon, avcı ve ▶ alt alta 500 px tutuyordu; 844x390'da ▶ görünen alanın altında kalıyordu.
+   Yatayda resim solda, balon ile avcılar sağda, ▶ avcıların yanında. Metin yine uzun gelirse ▶ kutunun altına yapışık kalır (her boyda). */
+#hikaye-sahne .hikaye-ileri { position: sticky; bottom: 0; z-index: 2; }
+@media (orientation: landscape) and (max-height: 560px) {
+  #hikaye-sahne { padding: 8px 16px; }
+  #hikaye-sahne .hikaye-kutu {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 1fr auto;
+    max-width: 620px; max-height: calc(var(--boy) - 16px); padding: 12px;
+  }
+  #hikaye-sahne .hikaye-kutu.resimli { max-width: 860px; }
+  #hikaye-sahne .hikaye-resim {
+    grid-column: 1; grid-row: 1 / 3; width: min(40vw, 370px); min-height: calc(var(--boy) * 0.56);
+    margin: 0; margin-inline-end: 12px; aspect-ratio: auto; max-height: none;
+  }
+  #hikaye-sahne .hikaye-resim > img:first-child { position: absolute; inset: 0; }
+  #hikaye-sahne .hikaye-ust { grid-column: 2 / 4; grid-row: 1; align-self: end; }
+  #hikaye-sahne .hikaye-sahne-alan { grid-column: 2; grid-row: 2; margin-top: 8px; }
+  #hikaye-sahne .hikaye-sahne-avci { width: clamp(70px, calc(var(--boy) * 0.27), 132px); height: clamp(80px, calc(var(--boy) * 0.31), 150px); }
+  #hikaye-sahne .hikaye-ileri { grid-column: 3; grid-row: 2; align-self: end; margin-inline-start: 12px; }
+}
+html body #toast.ortulu { visibility: hidden; }
+/* TTR1: ülke kutlama kartı ekrana sığar. Dik: en, boya da bağlı; yatay telefon: resim solda, yazılar ve damga sağda. */
+.tur-kutlama-kart { width: min(80vw, 340px, max(200px, calc(var(--boy) - 190px))); }
+@media (orientation: landscape) and (max-height: 560px) {
+  .tur-kutlama-kart {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 14px;
+    width: min(84vw, 580px); padding: 10px;
+  }
+  .tur-kutlama-resim { grid-row: 1 / 3; width: min(300px, 42vw, calc(var(--boy) - 72px)); }
+  .tur-kutlama-bravo { align-self: end; margin-top: 88px; font-size: clamp(24px, 4.4vw, 38px); }
+  .tur-kutlama-cumle { align-self: start; margin-bottom: 18px; }
+}
+/* TTR1: yarış bitince yön düğmeleri gizlenir; lobide uzun ad iki satır; mertebe rozetinin dokunma alanı büyük */
+.yrs-yaris.bitti .yrs-yon { display: none; }
+#screen-lobby .lobby-player .lp-name { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 13px; line-height: 1.15; }
+.mertebe-rozet { position: relative; }
+.mertebe-rozet::after { content: ""; position: absolute; inset: -12px -6px; }

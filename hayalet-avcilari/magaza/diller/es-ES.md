@@ -44,10 +44,10 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
+🛠️ Casas y botines en su sitio; la historia cabe con el móvil en horizontal.
 📱 El botón Empezar se ve en todos los teléfonos; menos tirones.
 🏃 Velocidades de cazadores, fantasmas y jefes reajustadas.
 🗺️ 51 mapas con la forma de cada país y un minimapa ampliable.
 🏁 Pistas renovadas: bosque, playa y cementerio embrujado.
 🪃 Armas nuevas: bumerán, hélice afilada y sierra giratoria.
 ⚽ Balón Fantasma con amigos y minijuegos en la sala.
-🎖️ Llama a un escuadrón de apoyo; el globo bombardero es más fuerte.

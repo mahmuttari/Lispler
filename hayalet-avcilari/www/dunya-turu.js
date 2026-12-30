@@ -614,7 +614,7 @@ function turDurumGeldi(st) {
   if (ilk) game.turBaslangic = lvl;
   const muzikSecenegi = ortadan ? { giris: false } : undefined;
   if (lvl === game.level) {
-    if (ortadan) { showToast(bolumBildirimi()); turMuzigiBaslat(ulkeSirada(lvl).kod, muzikSecenegi); if (typeof hikayeBolumBasladi === "function") hikayeBolumBasladi(); }
+    if (ortadan) { bolumBildir(); turMuzigiBaslat(ulkeSirada(lvl).kod, muzikSecenegi); if (typeof hikayeBolumBasladi === "function") hikayeBolumBasladi(); }
     else if (!ilk && st.lt && !game.levelTransitioning) istemciGecisi(ulkeSirada(lvl)); // kurucu ülkeyi bitirdi (lt 0 → 1)
     return true;
   }
@@ -649,7 +649,7 @@ function istemciDamgasi(u, yeniBolum) {
   const { yeni, odul } = damgaBas(u.kod);
   showToast(t("🛂 {ulke} damgası!", { ulke: u.ad }) + (yeni ? turOdulYazi(odul) : "")); // TOD1
   const kartli = damgaGoster(u);
-  if (yeniBolum) setTimeout(() => { if (game.running && game.level === yeniBolum) showToast(bolumBildirimi()); }, kartli ? TUR_KART_MS : TUR_DAMGA_MS);
+  if (yeniBolum) setTimeout(() => { if (game.running && game.level === yeniBolum) bolumBildir(); }, kartli ? TUR_KART_MS : TUR_DAMGA_MS);
   return kartli;
 }
 

@@ -584,10 +584,12 @@ function _sandikIstemciGuncelle(dt) {
 
 // Bu haritanın evi: Dünya Turu'nda ülkenin duvar ailesi, klasikte (bölüm − 1) % 6 teması. Tablo satırı ve GORSEL_LISTESI'ndeki
 // taban/kapı boyları (yüklenen resim değil: kurulum her cihazda aynı). Resim kaydı ya da tablo satırı yoksa null (ev kurulmaz).
+// TTR1: SV (savan) evinin resmi Orta Asya çadırıydı; Afrika evi çizilene dek Sahel'in saz damlı evi kullanılır
+const EV_AILE_YERINE = { SV: "SH" };
 function evBilgisi() {
   if (typeof GORSEL_LISTESI !== "object" || !GORSEL_LISTESI) return null;
   let k = null;
-  try { const u = typeof turUlkesi === "function" ? turUlkesi() : null; if (u) k = u.aile || null; else k = "tema" + ((((game.level || 1) - 1) % 6 + 6) % 6 + 1); }
+  try { const u = typeof turUlkesi === "function" ? turUlkesi() : null; if (u) k = EV_AILE_YERINE[u.aile] || u.aile || null; else k = "tema" + ((((game.level || 1) - 1) % 6 + 6) % 6 + 1); }
   catch (e) { return null; }
   const tab = k && SANDIK.evler[k], GL = GORSEL_LISTESI;
   const taban = GL["pr-ev-" + k + "-taban"], kapi = GL["pr-ev-" + k + "-kapi"];

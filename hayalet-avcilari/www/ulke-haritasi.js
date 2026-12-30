@@ -42,6 +42,11 @@
     return q;
   }
   let kiyilar = [], sinirlar = [], kara = [], komsu = [], kiyi = [], engel = [];
+  // TTR1: bütün komşu çokgenler tek yolda kırpılıyor (nonzero); ters yönlü ikisi üst üste binince orası delik kalır (deniz görünür). Hepsi aynı yöne çevrilir.
+  function ayniYon(c) {
+    let alan = 0; for (let i = 0, j = c.length - 1; i < c.length; j = i++) alan += c[j].x * c[i].y - c[i].x * c[j].y;
+    return alan < 0 ? c.reverse() : c;
+  }
   function cokgen(parcalar, no) {
     const c = [];
     parcalar.forEach(([tur, n], i) => { const z = zincir(tur, n, no * 10 + i); if (tur === "k") kiyilar.push(z); if (tur === "s") sinirlar.push(z); for (let j = 0; j + 1 < z.length; j++) c.push(z[j]); });
@@ -90,7 +95,7 @@
     V = window.UlkeVerisi[kod]; V.kod = kod; ({ LON0, LAT0, KX, KY, W, H } = V);
     Object.assign(YENI, { worldW: W, worldH: H, startW: 680, arenaW: 700, ortaY: V.arenaY || 0, arenaHedefX: V.arenaMerkez });
     kiyilar = []; sinirlar = []; kiyi = []; engel = [];
-    kara = V.kara.map((k, i) => cokgen(k, i + 1)); komsu = V.komsu.map((k) => k.map(P));
+    kara = V.kara.map((k, i) => cokgen(k, i + 1)); komsu = V.komsu.map((k) => ayniYon(k.map(P)));
     // AGZ1: verisi ters yönde yazılmış kara ve kıyılar çevrilir (kumsalın köpüğü denize, otu karaya baksın)
     for (const k of kara) { let a = 0; k.forEach((p, i) => { const q = k[(i + 1) % k.length]; a += p.x * q.y - q.x * p.y; }); if (a < 0) k.reverse(); }
     for (const z of kiyilar) {
@@ -185,9 +190,9 @@
     if (!U.acik) return o_.yasak(x, y, w, h, d, z, oc);
     if (U.egik) {
       if (egikBolge(x + w / 2, y + h / 2) !== z.i) return true;
-      for (const q of d.zones) { const g = q.gate; if (nehreYakin(q._gecitEgri, x, y, w, h, 55)) return true; if (x < g.x1 + 200 && x + w > g.x0 - 200 && y < g.cy + 170 && y + h > g.cy - 190) return true; }
+      for (const q of d.zones) { const g = q.gate; if (nehreYakin(q._gecitEgri, x, y, w, h, kademe === 3 ? 30 : 55)) return true; const pay = kademe === 3 ? 90 : 0; if (x < g.x1 + 200 - pay && x + w > g.x0 - 200 + pay && y < g.cy + 170 - pay && y + h > g.cy - 190 + pay) return true; }
       if (CANAKKALE && x < CANAKKALE.b + 130 && x + w > CANAKKALE.a - 130 && y < CANAKKALE.c + 130 && y + h > CANAKKALE.c - 150) return true;
-      return kademe === 2 ? false : yolaUzak(tamYol(z.i - 1), x + w / 2, y + h / 2) < (kademe ? 40 : 85) + Math.max(w, h) / 2;
+      return kademe >= 2 ? false : yolaUzak(tamYol(z.i - 1), x + w / 2, y + h / 2) < (kademe ? 40 : 85) + Math.max(w, h) / 2;
     }
     for (const q of d.zones) {
       const g = q.gate;
@@ -547,7 +552,36 @@
       }
       x.putImageData(im, 0, 0); maskeler[k] = { c, f };
     }
+    kabaKur(B, mw, mh);
   }
+  // TTR1: bütün ülkenin 1/16 küçük, düz renkli resmi (her zemin kendi resminin ortalama rengiyle). Yavaş cihazda parça yetişmezse o
+  // kare için bu çizilir; eskiden bir ekran boyu kara deniz gibi görünüyor, ırmak ve sazlar denizin üstünde kalıyordu.
+  let kaba = null;
+  function kabaKur(B, mw, mh) {
+    const yeni = () => { const c = document.createElement("canvas"); c.width = mw; c.height = mh; return c; };
+    const renk = (k) => { // resmi adım adım 1 piksele küçültür (tek adımda küçültme noktaları atlar)
+      let im = R[k]; if (!im) return null;
+      for (const n of [64, 8, 1]) { const c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, n, n); im = c; }
+      return im;
+    };
+    const boya = (g, yol, k, maske) => {
+      const r = renk(k); if (!r) return;
+      const c = yeni(), x = c.getContext("2d");
+      if (maske) { x.drawImage(maske, 0, 0); x.globalCompositeOperation = "source-in"; }
+      x.drawImage(r, 0, 0, mw, mh);
+      g.save(); g.scale(1 / B, 1 / B); g.beginPath(); for (const q of yol) cizYol(g, q); g.clip(); g.scale(B, B); g.drawImage(c, 0, 0); g.restore();
+    };
+    kaba = yeni(); const g = kaba.getContext("2d");
+    boya(g, komsu, "z-komsu"); boya(g, kara, V.taban);
+    for (const [k] of BOLGE) boya(g, kara, k, maskeler[k].c);
+  }
+  U.kabaCiz = function (ctx, x, y, boy) {
+    if (!U.acik || !maskeler || !kaba) return false;
+    const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(kaba.width * 16, x + boy), y1 = Math.min(kaba.height * 16, y + boy);
+    if (x1 <= x0 || y1 <= y0) return false;
+    ctx.drawImage(kaba, x0 / 16, y0 / 16, (x1 - x0) / 16, (y1 - y0) / 16, x0, y0, x1 - x0, y1 - y0);
+    return true;
+  };
   const cizYol = (c, q) => { q.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.closePath(); };
   function doku(c, k, x, y, w, h) { const im = R[k], b = 640; if (!im) return; for (let j = Math.floor(y / b); j * b < y + h; j++) for (let i = Math.floor(x / b); i * b < x + w; i++) c.drawImage(im, i * b, j * b, b + 0.5, b + 0.5); }
   function seritler(c, im, kal, dis, x0, y0, x1, y1, alfa) {
@@ -758,6 +792,7 @@
       kutu.appendChild(nokta); document.body.appendChild(kutu); kutuParmak();
     }
     kutuYerlestir(); kutu.style.display = "block";
+    if (typeof naraSeritYerlestir === "function") naraSeritYerlestir(); // TTR1: söz şeridi açıkken kutu gelirse şerit yana kayar
   }
   // MHT1: küçük harita tek parmakla taşınır, iki parmakla büyür/küçülür (farede tekerlek); kısa dokunuş yine büyük haritayı açar.
   // Yer, ekranda kalan boşluğun kesri olarak saklanır: telefon dönünce ya da ülke değişince kutu ekrandan taşmaz.
@@ -829,9 +864,10 @@
     }
   }
   function acilisGoster(elle) { perdeAn = elle ? -1 : -2; }
+  U.perdeAcik = () => U.acik && perdeAn !== 0; // TTR1: tanıtım satırı büyük harita kapanınca görünür
   function perdeAc(sure) {
     if (!perde) { perde = document.createElement("div"); perde.id = "uh-perde"; perde.style.cssText = "position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(6,30,58,.72);transition:opacity .5s;pointer-events:none"; document.body.appendChild(perde); perde.appendChild(document.createElement("div")); }
-    const ic = perde.firstChild; ic.style.cssText = `position:relative;width:min(94vw,${W / H * 86}vh);aspect-ratio:${W}/${H};border-radius:18px;border:4px solid #fff;background:url(${buyukHarita.url}) center/100% 100%;box-shadow:0 10px 40px rgba(0,0,0,.6)`;
+    const ic = perde.firstChild; ic.style.cssText = `position:relative;width:min(94vw,calc(var(--boy) * ${W / H * 0.86}));aspect-ratio:${W}/${H};border-radius:18px;border:4px solid #fff;background:url(${buyukHarita.url}) center/100% 100%;box-shadow:0 10px 40px rgba(0,0,0,.6)`;
     const p = game.player; ic.innerHTML = `<i style="position:absolute;left:${p.x / W * 100}%;top:${p.y / H * 100}%;width:18px;height:18px;margin:-11px 0 0 -11px;border-radius:50%;background:#ffd23e;border:3px solid #7a1020;z-index:1"></i>`; ic._ark = null; arkadaslarYaz(ic, 16, true);
     perde.style.display = "flex"; perde.style.opacity = "1"; perdeAn = performance.now() + sure;
   }

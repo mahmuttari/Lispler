@@ -32,7 +32,7 @@ function sonuc(ad, ok, ayrinti = '') {
   sonuc('a) game.js: ODA_SURUM 3, OYUNCU_SV 4', /const ODA_SURUM = 3;/.test(game) && /const OYUNCU_SV = 4;/.test(game));
   const gradle = fs.readFileSync(path.join(KOK, 'android', 'app', 'build.gradle'), 'utf8');
   // SER1/AKI2 (19 Ara): 3.32.0 (82) — günlük seri, kart albümü, görevler, kule/süs, emoji/karekod, akıcı yürüyüş
-  sonuc('a) Play: versionCode 84, versionName 3.34.0', /versionCode 84\b/.test(gradle) && /versionName '3\.34\.0'/.test(gradle) && /const APP_VERSION = "3\.34\.0";/.test(game));
+  sonuc('a) Play: versionCode 85, versionName 3.35.0', /versionCode 85\b/.test(gradle) && /versionName '3\.35\.0'/.test(gradle) && /const APP_VERSION = "3\.35\.0";/.test(game));
   sonuc('a) kural: yj >= 3 odada sv >= 4', kural.includes("newData.child('sv').val() >= 4 || (data.parent().parent().child('yj').val() < 3 && newData.child('sv').val() >= 3)"));
 }
 

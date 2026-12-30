@@ -634,7 +634,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.34.0";
+const APP_VERSION = "3.35.0";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -679,6 +679,19 @@ const UPDATE_NOTES = {
   // 3.33.0 (kullanıcı, 29 Aralık: "google play a da son halini yayınla"): 22 Aralık'tan beri yalnız web'de olan işler
   // 3.34.0 (kullanıcı, 30 Aralık: "Başla düzeltmesini ve hız ayarını oyundar.net'e yayınla, sonra yeni sürümü Google Play'e yayınla"):
   // SIG2, HIZ1, TLF1; 3.33.0 incelemedeyken geldi, onun satırları da gösterilir
+  // 3.35.0: TTR1 düzeltmeleri; 3.34.0 incelemedeyken geldi, satırları da gösterilir
+  "3.35.0": [
+    t("🛠️ Evler ve ganimetler doğru yerde; yan tutulan telefonda hikâye ekrana sığar."),
+    t("📱 Başla düğmesi her telefonda görünür; takılmayı azaltan düzeltmeler."),
+    t("🏃 Avcı, hayalet ve boss hızları yeniden ayarlandı."),
+    t("🗺️ 51 ülkenin haritası kendi biçiminde; dokunup büyüttüğün mini harita."),
+    t("🏁 Orman, Kumsal ve Perili Mezarlık yarış pistleri yenilendi."),
+    t("🪃 Yeni silahlar: bumerang, keskin pervane ve fırıldak testere."),
+    t("⚽ Arkadaşlarla Hayalet Topu, lobide küçük oyunlar."),
+    t("🎖️ Yardımcı birlik çağır; bombardıman balonu daha güçlü."),
+    t("🐬 Denizlerde yunuslar ve balinalar; sarnıç ve yeraltı şehri."),
+    t("🔧 Onarım Merkezi, daha canlı avcılar, ekrana sığan menüler."),
+  ],
   "3.34.0": [
     t("📱 Başla düğmesi her telefonda görünür; takılmayı azaltan düzeltmeler."),
     t("🏃 Avcı, hayalet ve boss hızları yeniden ayarlandı."),
@@ -4527,6 +4540,7 @@ function odaDinle(yol, fn) {
 function stopRoomListener() {
   for (const d of online._odaDinleyicileri) d.ref.off("value", d.fn);
   online._odaDinleyicileri = [];
+  hostBildirimBirak(); // TTR1
   durumDinlemeyiBirak();
 }
 
@@ -4549,11 +4563,35 @@ function hostDegisti(hostUid) {
     else if (benim && online.mode !== "host") hostOl();
     else if (!benim && online.mode === "host") istemciOl();
   }
-  if (onceki && onceki !== hostUid && !emanet && !donus) {
-    const p = r.players && r.players[hostUid];
-    showToast(benim ? t("👑 Artık sen Host'sun!") : t("👑 Yeni host: {ad}", { ad: (p && p.name) || "?" }));
-  }
+  if (emanet || donus) hostBildirimBirak();
+  else if (onceki && onceki !== hostUid) hostBildirimKur(onceki);
   if (lobidemi()) renderLobby();
+}
+
+// TTR1 (30 Ara 2026): kopup dönen konuk rolü yerelde iyimser yazar, sunucu geri çevirir; "Artık sen Host'sun!" boşuna görünüyordu.
+// Bildirim, kendi kurucu yazımımın yanıtı gelip rol kısa süre oturunca çıkar; rol ilk sahibine döndüyse hiç çıkmaz.
+const HOST_BILDIRIM_MS = 800;
+let _hostBildirim = null, _hostYazim = 0;
+function hostBildirimBirak() { if (_hostBildirim) clearTimeout(_hostBildirim.zaman); _hostBildirim = null; }
+function hostBildirimKur(onceki) {
+  const ilk = _hostBildirim ? _hostBildirim.ilk : onceki;
+  hostBildirimBirak();
+  const b = _hostBildirim = { ilk, oda: online.roomId, oturdu: false, zaman: 0 };
+  b.zaman = setTimeout(() => { b.oturdu = true; hostBildirimDenetle(); }, HOST_BILDIRIM_MS);
+}
+function hostBildirimDenetle() {
+  const b = _hostBildirim;
+  if (!b || !b.oturdu || _hostYazim > 0) return;
+  _hostBildirim = null;
+  const r = online.cachedRoom, son = r && r.hostUid;
+  if (!son || online.ayriliyor || online.roomId !== b.oda || son === b.ilk) return;
+  const p = r.players && r.players[son];
+  showToast(son === online.uid ? t("👑 Artık sen Host'sun!") : t("👑 Yeni host: {ad}", { ad: (p && p.name) || "?" }));
+}
+async function hostYaz(uid, ad) {
+  _hostYazim++;
+  try { return await rtdb.patch(`rooms/${online.roomId}`, { hostUid: uid, hostName: ad }); }
+  finally { _hostYazim--; hostBildirimDenetle(); }
 }
 
 function durumDegisti(status) {
@@ -4649,7 +4687,7 @@ function hostuDevret() {
 }
 function hostuVer(uid) {
   const p = online.cachedRoom && online.cachedRoom.players && online.cachedRoom.players[uid];
-  return rtdb.patch(`rooms/${online.roomId}`, { hostUid: uid, hostName: (p && p.name) || t("Avcı") });
+  return hostYaz(uid, (p && p.name) || t("Avcı"));
 }
 // MGR8: oyuncu kaydındaki invisible 2 = tek başına mağarada (eski sürümler bunu "görünmez" okur, hedef almaz)
 function oyuncuMagarada(p) { return !!p && Number(p.invisible) === 2; }
@@ -4692,7 +4730,7 @@ function maybeBecomeNewHost(players) {
     return a < b ? -1 : 1;
   });
   if (uids[0] === online.uid && r.hostUid !== online.uid) {
-    rtdb.patch(`rooms/${online.roomId}`, { hostUid: online.uid, hostName: save.playerName || t("Avcı") });
+    hostYaz(online.uid, save.playerName || t("Avcı"));
   }
 }
 
@@ -6169,7 +6207,7 @@ function* clientApplyLevelAdim(newLevel) {
   yield;
   yield* ilkCizimIsitAdim(); // OYN1: görünür zemin parçaları, zemin deseni, 3D avcılar (uzak oyuncular dahil) önden
   yield* avciTamIsitAdim(); // ONY1: kalan avcı duruşları da yükleme sırasında pişer (oyun ortasında pişirme olmasın)
-  showToast(bolumBildirimi());
+  bolumBildir();
   // Çevrimiçi istemci: kutlama gördüyse yeni bölümde başlık kartı (perde yok)
   if (game.gec1 && game.gec1.istemci) {
     const now = performance.now();
@@ -7361,7 +7399,7 @@ function karakterDetayCiz() {
     const ad = document.createElement("span");
     ad.className = "char-kostum-ad";
     ad.textContent = cos.name;
-    chip.appendChild(ad);
+    if (cos.name !== EFSANE_KOSTUM.name) chip.appendChild(ad); // TTR1: adı zaten "Efsane" olan kostümde rozet yeter
     if (cos.efsane) {
       const rozet = document.createElement("span");
       rozet.className = "efsane-rozet";
@@ -7778,7 +7816,7 @@ function _refreshShopIc() {
       const info = document.createElement("div");
       info.className = "item-info";
       const pt = PETLER[key];
-      info.innerHTML = key ? `<div class="item-name">${pt.simge} ${pt.ad} · ❤️ ${pt.can}</div><div class="item-desc">${pt.desc}</div>`
+      info.innerHTML = key ? `<div class="item-name">${pt.ad} · ❤️ ${pt.can}</div><div class="item-desc">${pt.desc}</div>`
         : `<div class="item-name">${t("Petsiz")}</div><div class="item-desc">${t("Yalnız savaş.")}</div>`;
       item.appendChild(info);
       const btn = document.createElement("button");
@@ -7837,7 +7875,7 @@ function _refreshShopIc() {
         const info = document.createElement("div");
         info.className = "item-info";
         const cosRozet = cos.efsane ? ` <span style="color:#fbbf24">${t("✨ Efsane")}</span>` : "";
-        info.innerHTML = `<div class="item-name">${CHARACTERS[charKey].name} - ${cos.name}${cosRozet}</div>
+        info.innerHTML = `<div class="item-name">${CHARACTERS[charKey].name} - ${cos.name}${cos.name === EFSANE_KOSTUM.name ? "" : cosRozet}</div>
                           <div class="item-desc">${t("Kostüm")}</div>`;
         item.appendChild(info);
 
@@ -7904,6 +7942,7 @@ let toastTimer, toastZamani = 0;
 function showToast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg;
+  t.classList.remove("ortulu"); // TTR1
   t.classList.add("show");
   toastZamani = performance.now();
   clearTimeout(toastTimer);
@@ -7942,9 +7981,10 @@ function bufGuncelle(power) {
   const simdi = performance.now();
   const liste = typeof yetenekSureleri === "function" ? yetenekSureleri(simdi) : [];
   if (power) liste.unshift({ k: "guc", power, kalan: Math.max(0, power.expires - simdi), sure: power.duration || 15000, ad: power.name, simge: () => uiSimgeHTML(`guc-${power.type}`, power.icon, "") });
+  let degisti = false;
   for (let i = kap.children.length - 1; i >= 0; i--) {
     const el = kap.children[i];
-    if (!liste.some((y) => y.k === el._k && y.power === el._power)) el.remove();
+    if (!liste.some((y) => y.k === el._k && y.power === el._power)) { el.remove(); degisti = true; }
   }
   for (const y of liste) {
     let el = null;
@@ -7959,7 +7999,7 @@ function bufGuncelle(power) {
         `<span class="buf-halka power-ring" aria-hidden="true"><span class="buf-ic">${y.simge()}</span><span class="buf-sweep"></span></span>` +
         `<span class="buf-sn" dir="ltr"></span><span class="buf-ad"></span>`;
       el.querySelector(".buf-ad").textContent = y.ad;
-      kap.appendChild(el);
+      kap.appendChild(el); degisti = true;
     }
     const oran = Math.max(0, Math.min(1, y.kalan / y.sure));
     if (!(Math.abs((el._oran ?? -1) - oran) < 0.004)) {
@@ -7970,6 +8010,7 @@ function bufGuncelle(power) {
     if (el._sn !== sn) { el._sn = sn; el.querySelector(".buf-sn").textContent = String(sn); }
     el.classList.toggle("bitiyor", y.kalan < 2000);
   }
+  if (degisti && typeof naraSeritYerlestir === "function") naraSeritYerlestir(); // TTR1: simgeler küçük ülke haritasının altında kalmaz
 }
 
 function eskiToastuKapat() {
@@ -8589,7 +8630,7 @@ function* startGameAdim(secenek, parcali) {
   yield* avciTamIsitAdim(); // ONY1: kalan avcı duruşları da yükleme sırasında pişer (oyun ortasında pişirme olmasın)
   if (typeof sureliDugmeGuncelle === "function") sureliDugmeGuncelle(); // önceki oyunun süre halkası kalmasın
   // Dünya Turu'nda önce ülkenin tanıtım satırı; bot bildirimi okunabilsin diye sonra gelir
-  if (game.dunyaTuru && !game.turOrtadan) showToast(bolumBildirimi());
+  if (game.dunyaTuru && !game.turOrtadan) bolumBildir();
   if (game.bot) setTimeout(() => { if (game.running && game.bot) showToast(t("🤖 Bot seninle savaşıyor! Ona dokunursan ona ateş edersin.")); }, game.dunyaTuru ? 2000 : 600);
 
   setupJoystick();
@@ -9747,7 +9788,7 @@ function update(dt, now) {
   } else {
     game.player.spikeContact = false;
   }
-  if (!isSpectator && game.player.invuln <= 0 && !(typeof aracTehlikeBagisik === "function" && aracTehlikeBagisik("lav")) && collidesLavas(game.player.x, game.player.y, game.player.r)) { // ARC6: hoverkraft ve uçanlar lavdan etkilenmez
+  if (!isSpectator && game.player.invuln <= 0 && !bossSonrasiGuvende() && !(typeof aracTehlikeBagisik === "function" && aracTehlikeBagisik("lav")) && collidesLavas(game.player.x, game.player.y, game.player.r)) { // ARC6: hoverkraft ve uçanlar lavdan etkilenmez
     damagePlayer();
     showFloat(t("🔥 Lav!"), game.player.x, game.player.y - 30);
   }
@@ -10424,6 +10465,7 @@ function update(dt, now) {
     const p = game.pickups[i];
     if (p.ucus > 0 && typeof sandikPikapUcus === "function" && sandikPikapUcus(p, dt)) continue; // SND3: sandıktan uçan ganimet toplanmaz, çekilmez
     if (p.life === undefined) p.life = (p.kind === "guc") ? 18 : 12;
+    if (!istemci && !p._yer) { p._yer = true; pikapYereAl(p); } // TTR1
     if (istemci) {
       p.life = Math.max(0.05, p.life - dt); // ömrü host bilir: süresi dolanı host siler, burada yalnız yanıp söner
     } else {
@@ -10745,7 +10787,7 @@ function* nextLevelAdim() {
   yield;
   yield* ilkCizimIsitAdim(); // TAK2: yeni bölümün ilk karesi senkron 3D pişirmesin (Dünya Turu'nda bot her ülkede yeni giysi)
   yield* avciTamIsitAdim(); // ONY1: kalan avcı duruşları da yükleme sırasında pişer (oyun ortasında pişirme olmasın)
-  showToast(bolumBildirimi());
+  bolumBildir();
   // DNG2 (K1): deneme bitti, botsuz 6. bölüme giren oyuncuya bir kez (bölüm bildiriminin ardından; yeni bölümde bir daha tetiklenmez)
   if (game.level === DENGE.botDeneme + 1 && !save.bot1 && !game.dunyaTuru && !online.mode) {
     const lv = game.level;
@@ -10770,6 +10812,37 @@ function* nextLevelAdim() {
 function bolumBildirimi() {
   const u = turUlkesi();
   return u ? ulkeTanitimi(u) : t("📚 Bölüm {n} — {tema}", { n: game.level, tema: getTheme().name });
+}
+
+// TTR1: açılışta büyük harita, uçuş ya da hikâye sahnesi ekranı kaplarken tanıtım satırı üstüne binmesin (arkada yarım görünmesin):
+// örtü varken gizli bekler, kalkınca sesi tekrarlanmadan gösterilir.
+let _bolumBldZaman = 0;
+function bolumBildirimiOrtulu() {
+  const U = window.UlkeHarita;
+  return !!(U && U.perdeAcik && U.perdeAcik()) || !!document.querySelector(".hikaye-perde.active, .tur-perde.active");
+}
+function bolumBildir() {
+  const metin = bolumBildirimi(), duzey = game.level, el = document.getElementById("toast"), bas = performance.now();
+  let gizli = false;
+  showToast(metin);
+  clearInterval(_bolumBldZaman);
+  if (!game.dunyaTuru || !el) return;
+  const bak = () => {
+    const gecen = performance.now() - bas, ayni = el.textContent === metin;
+    if (!game.dunyaTuru || game.level !== duzey || gecen > 120000) { clearInterval(_bolumBldZaman); el.classList.remove("ortulu"); return; }
+    if (bolumBildirimiOrtulu()) { gizli = true; if (ayni) el.classList.add("ortulu"); return; }
+    if (!gizli) { if (gecen > 1800) clearInterval(_bolumBldZaman); return; }
+    if (!game.running || (!ayni && el.classList.contains("show"))) return; // araya giren başka bildirim okunup bitsin
+    clearInterval(_bolumBldZaman);
+    el.classList.remove("ortulu");
+    el.textContent = metin;
+    el.classList.add("show");
+    toastZamani = performance.now();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  };
+  _bolumBldZaman = setInterval(bak, 100);
+  bak();
 }
 
 function ensurePlayerSafe() {
@@ -11174,6 +11247,44 @@ function killGhost(g, idx) {
   if (gucDuser) {
     game.pickups.push({ x: g.x, y: g.y - 10, kind: "guc" });
   }
+}
+
+// TTR1: suyun, dağın ya da kapalı bir cebin içinde yenilen hayaletin ganimeti ulaşılmaz yerde kalmasın: düştüğünde bir kez,
+// en yakın yürünebilir ve cep olmayan yere alınır. Mıknatısla (80 px) alınabilecek kadar yakın olana dokunulmaz.
+const PIKAP_YER = { para: 1, elmas: 1, zumrut: 1, guc: 1, kalp: 1 };
+function pikapAcikMi(x, y, avcisiz) { // yürünebilir ve en az 60 hücrelik (40 px) alana ya da avcının yanına bağlı
+  if (!yolculukYuruyebilir(x, y, 22)) return false;
+  const P = avcisiz ? null : game.player, gor = new Set(["0,0"]), kuy = [[0, 0]];
+  for (let q = 0; q < kuy.length; q++) {
+    const [i, j] = kuy[q];
+    if (kuy.length >= 60 || (P && Math.hypot(P.x - x - i * 40, P.y - y - j * 40) < 60)) return true;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const k = (i + a) + "," + (j + b);
+      if (gor.has(k)) continue;
+      gor.add(k);
+      const nx = x + (i + a) * 40, ny = y + (j + b) * 40;
+      if (nx > 20 && ny > 20 && nx < game.worldW - 20 && ny < game.worldH - 20 && yolculukYuruyebilir(nx, ny, 22)) kuy.push([i + a, j + b]);
+    }
+  }
+  return false;
+}
+function pikapYereAl(p) {
+  if (!PIKAP_YER[p.kind] || typeof yolculukYuruyebilir !== "function" || typeof yolculukAcik !== "function" || !yolculukAcik()) return false;
+  if (typeof magaraIcinde === "function" && magaraIcinde()) return false;
+  if (pikapAcikMi(p.x, p.y)) return false;
+  for (let i = 0; i < 8; i++) if (pikapAcikMi(p.x + Math.cos(i * Math.PI / 4) * 50, p.y + Math.sin(i * Math.PI / 4) * 50)) return false;
+  const P = game.player;
+  for (let r = 90; r <= 650; r += 40) { // halka halka uzaklaş; her halkada avcıya en yakın iki yer denenir (biri aynı cepte kalabilir)
+    const aday = [];
+    for (let i = 0; i < 16; i++) {
+      const x = p.x + Math.cos(i * Math.PI / 8) * r, y = p.y + Math.sin(i * Math.PI / 8) * r;
+      if (x < 40 || y < 40 || x > game.worldW - 40 || y > game.worldH - 40 || !yolculukYuruyebilir(x, y, 22)) continue;
+      aday.push({ x, y, s: P ? Math.hypot(P.x - x, P.y - y) : 0 });
+    }
+    aday.sort((a, b) => a.s - b.s);
+    for (const a of aday.slice(0, 2)) if (pikapAcikMi(a.x, a.y)) { p.x = a.x; p.y = a.y; return true; }
+  }
+  return false;
 }
 
 function degerliToplama(kind) {
@@ -12192,12 +12303,15 @@ function drawBot(ctx, b) {
   botEtiketi(ctx, b);
 }
 
+// TTR1: boss öldükten sonra bölüm bitene dek avcı hasar almaz. Kalan minyonun ya da havadaki merminin vuruşu kazanılmış bölümü
+// "Yakalandın!" ile bitiriyordu. Bayrak yeni bölüm kurulurken iner; konukta kurucunun durumundan gelir (st.bd).
+function bossSonrasiGuvende() { return !!game.bossDefeated; }
 function damagePlayer(kaynak) { // AZR1: kaynak "mermi" = atış hasarı (giyili avcı zırhı yutar); verilmezse temas
   if (game.player.dead || game.devamBekliyor) return;
   if (online.mode && typeof ilkGoruntuBekliyor === "function" && ilkGoruntuBekliyor()) return; // ILK1: ekranı açılmamış oyuncu hasar almaz
   if (game.evPerde) return; // EV: perdedeki oyuncu lav/timsah gibi temaslardan da hasar almaz (hayalet ve mermi invisibleUntil ile atlanır)
   if (typeof kuleBinik === "function" && kuleBinik()) return; // KUL2: mitralyözdeyken vurulamaz (enerjisi bitene kadar)
-  if (game._turGeciste) return; // ülkeden ülkeye uçak geçişinde oyuncu güvende
+  if (game._turGeciste || bossSonrasiGuvende()) return; // ülkeden ülkeye uçak geçişinde ve boss yenildikten sonra oyuncu güvende
   if (typeof aracHasarYut === "function" && aracHasarYut()) return; // ARC1: tankın içindeyken vuruşu tank yer
   if (typeof totemHasarSoger === "function" && totemHasarSoger()) return; // TOT1: kalkan totemi aurasında her ikinci vuruş emilir
   if (typeof avciZirhHasarYut === "function" && avciZirhHasarYut(kaynak)) return; // AZR1: avcı zırhı atış hasarını yutar (avci-zirh.js)

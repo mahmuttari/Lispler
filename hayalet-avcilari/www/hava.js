@@ -21,7 +21,7 @@ const HAVA = {
   simsekAra: [2.6, 5.5],  // gezgin bulutta iki şimşek arası (sn)
   bossSimsekAra: [1.6, 3.2],
   simsekSure: 0.32,       // şimşeğin ekranda kaldığı süre (sn)
-  bossUst: 120,           // bulut boss merkezinin bu kadar üstünde
+  bossUst: 132,           // bulut boss merkezinin bu kadar üstünde
 };
 
 const havaRast = (a, b) => a + Math.random() * (b - a);
@@ -212,6 +212,11 @@ function havaGuncelle(dt) {
     if (boss) {
       // Boss'un tepesine yumuşakça yerleşir ve onu izler
       const hx = boss.x, hy = boss.y - (boss.r || 40) - HAVA.bossUst;
+      // TTR1: bulut önce boss'un adımını aynen atar, sonra kalan farkı yumuşakça kapatır. Eskiden yürüyen boss'un ~35 px gerisinde
+      // kalıyor, yukarı yürürken can çubuğunun üstüne biniyordu. Işınlanan boss'a yine süzülerek gider.
+      const bx = boss.x - bl.bossX, by = boss.y - bl.bossY;
+      if (Math.hypot(bx, by) < 60) { bl.x += bx; bl.y += by; }
+      bl.bossX = boss.x; bl.bossY = boss.y;
       const k = Math.min(1, dt * 2.2);
       bl.x += (hx - bl.x) * k; bl.y += (hy - bl.y) * k;
       bl.boss = true;
@@ -225,7 +230,7 @@ function havaGuncelle(dt) {
       for (const d of bl.dalgalar) dy += Math.sin(bl.wT * d.f + d.p) * d.a * az;
       if (bl.boss && H > 0) bl.byFrac = (bl.y - cam.y - dy) / H; // DNT-D-D2-9: boss'tan gezgine geçişte bulut bulunduğu yerden devam eder (atlamaz)
       bl.y = Math.max(cam.y + 0.06 * H, Math.min(cam.y + 0.6 * H, cam.y + bl.byFrac * H + dy)); // görüş içinde kalır
-      if (bl.boss) { bl.boss = false; bl.yon = bl.x < cam.x + W / 2 ? -1 : 1; } // boss yenildi: bulut çekip gider
+      if (bl.boss) { bl.boss = false; bl.bossX = bl.bossY = undefined; bl.yon = bl.x < cam.x + W / 2 ? -1 : 1; } // boss yenildi: bulut çekip gider
     }
     bl.cakti = Math.max(0, bl.cakti - dt);
     bulutYagmurGuncelle(bl, dt);

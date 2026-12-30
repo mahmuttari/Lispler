@@ -2532,6 +2532,7 @@ I18N.ar = {
   "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "العب كل يوم لتكبر سلسلتك؛ جائزة كبيرة في اليوم السابع!",
   "Sıradaki ödül:": "الجائزة التالية:",
   "En uzun seri:": "أطول سلسلة:",
+  "🛠️ Evler ve ganimetler doğru yerde; yan tutulan telefonda hikâye ekrana sığar.": "🛠️ البيوت والغنائم في أماكنها الصحيحة؛ والقصة تناسب الهاتف بالعرض.",
   "📱 Başla düğmesi her telefonda görünür; takılmayı azaltan düzeltmeler.": "📱 زر البدء ظاهر على كل هاتف؛ وإصلاحات تقلل التقطيع.",
   "🏃 Avcı, hayalet ve boss hızları yeniden ayarlandı.": "🏃 أُعيد ضبط سرعات الصيادين والأشباح والزعماء.",
   "🗺️ 51 ülkenin haritası kendi biçiminde; dokunup büyüttüğün mini harita.": "🗺️ خرائط 51 دولة بأشكالها الحقيقية، وخريطة مصغرة قابلة للتكبير.",

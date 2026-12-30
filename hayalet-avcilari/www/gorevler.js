@@ -193,6 +193,8 @@ function seriYolHtml(n, bugunAlindi = true) {
   return h + `</div>`;
 }
 function seriGoster(n, odul) {
+  // TTR1: açılıştaki büyük haritanın ya da hikâye sahnesinin üstünü örtmesin; kapanınca gösterilir
+  if (typeof bolumBildirimiOrtulu === "function" && bolumBildirimiOrtulu()) { setTimeout(() => seriGoster(n, odul), 400); return; }
   document.querySelectorAll(".seri-bildirim").forEach((e) => e.remove());
   const el = document.createElement("div");
   el.className = "kol-bildirim seri-bildirim";

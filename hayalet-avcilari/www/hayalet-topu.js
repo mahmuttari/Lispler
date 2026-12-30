@@ -210,10 +210,10 @@ function htpTik() {
   if (!htpOda.acik) return false;
   const z = performance.now();
   if (htp.m && htp.m.sec.canli) { if (z - htpOda.sonNabiz < 1000) return true; htpOda.sonNabiz = z; return false; }
-  if (htpOda.oyun !== _donguNo) Object.assign(htpOda, { oyun: _donguNo, lv: game.level, gecilen: 0, bas: z, ilkBitti: false });
+  htpOyunEsitle(z);
   if (game._yukle || game._bykTut) return false;
   if (typeof magaraIcinde === "function" && magaraIcinde()) { htpOda.bas = z; return false; } // mağaradayken açılmaz, çıkışı bekler
-  if (game.level !== htpOda.lv) { htpOda.lv = game.level; htpOda.gecilen++; htpOda.bekleyen = htpOda.gecilen % htpOda.her === 0; htpOda.bas = z; }
+  htpBolumEsitle(z);
   if (online.mode === "host" && z - htpOda.bas > 2500 && (htpOda.bekleyen || (htpOda.ilk && !htpOda.ilkBitti))) { htpOda.bekleyen = false; htpOda.ilkBitti = true; if (htpUygun()) htpOdaMaci(null); }
   return false;
 }
@@ -224,10 +224,13 @@ function htpUyeler(koltuk) { // hakem: gidenin koltuğu robota, yeni gelene boş
   for (const x of h) if (!k.includes(x)) { const b = k.indexOf(""); if (b >= 0) k[b] = x; }
   return k;
 }
+function htpOyunEsitle(z) { if (htpOda.oyun !== _donguNo) Object.assign(htpOda, { oyun: _donguNo, lv: game.level, gecilen: 0, bas: z, ilkBitti: false, bekleyen: false }); }
+function htpBolumEsitle(z) { if (game.level !== htpOda.lv) { htpOda.lv = game.level; htpOda.gecilen++; htpOda.bekleyen = htpOda.gecilen % htpOda.her === 0; htpOda.bas = z; } }
 function htpOdaMaci(p) { // p yoksa kurucu maçı açar; varsa hakemin paketinden katılınır
   const P = htpOyuncular(), ben = HTP.ozet(online.uid), sira = Object.keys(P).sort((a, b) => (P[a].joinedAt || 0) - (P[b].joinedAt || 0) || (a < b ? -1 : 1));
   const koltuk = p ? p.hakem.k : HTP.koltukla(sira, htpOda.tur++, HTP_AYAR.ikiKisiBirlikte), b = koltuk.indexOf(ben), oda = online.roomId;
   htpOda.dondu = performance.now(); game._htpMac = true;
+  htpOyunEsitle(htpOda.dondu); htpBolumEsitle(htpOda.dondu); htpOda.bekleyen = false; htpOda.ilkBitti = true; // TTR2: konukta da oynandı sayılır; rol sonradan ona geçerse maç yinelenmez
   htpBaslat({ ben: b < 0 ? null : b, benOzet: ben, koltuk, hakem: !p, mac: p ? p.mac : Math.floor(sunucuSimdi() / 1000 % 46656).toString(36), sure: htpOda.sure, oto: htpOda.oto, saat: sunucuSimdi, hz: HTP_AYAR.odaHz, kisi: htpKisi, uyeler: htpUyeler,
     canli: () => !!online.mode && online.roomId === oda && game.running, kurucu: () => online.mode === "host",
     ag: () => ({ yolla: htpOdaYaz, kapat: () => htpOdaYaz("") }),

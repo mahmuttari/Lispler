@@ -7968,9 +7968,10 @@ function bufGuncelle(power) {
   const simdi = performance.now();
   const liste = typeof yetenekSureleri === "function" ? yetenekSureleri(simdi) : [];
   if (power) liste.unshift({ k: "guc", power, kalan: Math.max(0, power.expires - simdi), sure: power.duration || 15000, ad: power.name, simge: () => uiSimgeHTML(`guc-${power.type}`, power.icon, "") });
+  let degisti = false;
   for (let i = kap.children.length - 1; i >= 0; i--) {
     const el = kap.children[i];
-    if (!liste.some((y) => y.k === el._k && y.power === el._power)) el.remove();
+    if (!liste.some((y) => y.k === el._k && y.power === el._power)) { el.remove(); degisti = true; }
   }
   for (const y of liste) {
     let el = null;
@@ -7985,7 +7986,7 @@ function bufGuncelle(power) {
         `<span class="buf-halka power-ring" aria-hidden="true"><span class="buf-ic">${y.simge()}</span><span class="buf-sweep"></span></span>` +
         `<span class="buf-sn" dir="ltr"></span><span class="buf-ad"></span>`;
       el.querySelector(".buf-ad").textContent = y.ad;
-      kap.appendChild(el);
+      kap.appendChild(el); degisti = true;
     }
     const oran = Math.max(0, Math.min(1, y.kalan / y.sure));
     if (!(Math.abs((el._oran ?? -1) - oran) < 0.004)) {
@@ -7996,6 +7997,7 @@ function bufGuncelle(power) {
     if (el._sn !== sn) { el._sn = sn; el.querySelector(".buf-sn").textContent = String(sn); }
     el.classList.toggle("bitiyor", y.kalan < 2000);
   }
+  if (degisti && typeof naraSeritYerlestir === "function") naraSeritYerlestir(); // TTR1: simgeler küçük ülke haritasının altında kalmaz
 }
 
 function eskiToastuKapat() {

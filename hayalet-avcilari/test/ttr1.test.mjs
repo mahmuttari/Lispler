@@ -18,14 +18,23 @@ await sina('rol kabul edilirse bildirim bir kez çıkar', async () => { const o 
 await sina('başka kurucu bildirilir; ara adım yazılmaz', async () => { const o = oda(); o.c.hostDegisti('ben'); o.c.hostDegisti('can'); o.sure(); assert.deepEqual(o.yazi, ['👑 Yeni host: Can']); });
 await sina('odadan çıkınca bekleyen bildirim çıkmaz', async () => { const o = oda(); o.c.hostDegisti('ben'); o.c.online.roomId = null; o.sure(); assert.deepEqual(o.yazi, []); });
 const yerKod = kes(oku('nara.js'), 'function naraSeritYerlestir(', '// NARA2: 2,6 sn');
-function yer(W, H, s, h) { const el = { hidden: false, style: {}, getBoundingClientRect: () => ({ left: s[0], top: s[1], width: s[2], height: s[3] }) }, m = { style: {}, getBoundingClientRect: () => ({ left: h[0], top: h[1], right: h[0] + h[2], bottom: h[1] + h[3] }) };
-  const c = { innerWidth: W, innerHeight: H, document: { getElementById: (k) => (k === 'karakter-soz' ? el : h ? m : null) } }; vm.createContext(c); vm.runInContext(yerKod + ';naraSeritYerlestir()', c);
-  const [, x, y] = /translate\((-?\d+)px, (-?\d+)px\)/.exec(el.style.transform) || [0, 0, 0], X = s[0] + +x, Y = s[1] + +y;
-  return { x: +x, y: +y, ortu: X < h[0] + h[2] && X + s[2] > h[0] && Y < h[1] + h[3] && Y + s[3] > h[1], ic: X >= 0 && Y >= 0 && X + s[2] <= W && Y + s[3] <= H }; }
+// el: kutu [x, y, en, boy]; transform sonrası yerini döndürür (güç simgesi yer değiştirince şerit yeni yerini görür)
+function yer(W, H, soz, h, guc) {
+  const oge = (k) => { const e = { hidden: false, style: {} }; e.kutu = () => { const [, x, y] = /translate\((-?\d+)px, (-?\d+)px\)/.exec(e.style.transform || '') || [0, 0, 0]; return [k[0] + +x, k[1] + +y, k[2], k[3], +x, +y]; };
+    e.getBoundingClientRect = () => { const [x, y, w, b] = e.kutu(); return { left: x, top: y, width: w, height: b, right: x + w, bottom: y + b }; }; return e; };
+  const el = oge(soz), m = h && oge(h), g = guc ? oge(guc) : null;
+  const c = { innerWidth: W, innerHeight: H, document: { getElementById: (k) => ({ 'karakter-soz': el, 'uh-harita': m, 'power-bar': g })[k] || null } }; vm.createContext(c); vm.runInContext(yerKod + ';naraSeritYerlestir()', c);
+  const bin = (a, b) => !!b && a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1], ic = (a) => a[0] >= 0 && a[1] >= 0 && a[0] + a[2] <= W && a[1] + a[3] <= H;
+  const S = el.kutu(), P = g && g.kutu();
+  return { x: S[4], y: S[5], ortu: bin(S, h) || bin(S, P), ic: ic(S), guc: P && { x: P[4], y: P[5], ortu: bin(P, h), ic: ic(P) } };
+}
 await sina('yatay 844x390: şerit haritanın sağına kayar', () => { const r = yer(844, 390, [10, 133, 320, 62], [10, 130, 172, 74]); assert.ok(!r.ortu && r.ic && r.x > 0 && r.y === 0, JSON.stringify(r)); });
 await sina('dikey 360x640: şerit haritanın altına iner', () => { const r = yer(360, 640, [10, 218, 166, 62], [10, 130, 120, 120]); assert.ok(!r.ortu && r.ic && r.y > 0, JSON.stringify(r)); });
 await sina('sağdan sola dilde taşınmış harita: şerit ekranda kalır', () => { const r = yer(844, 390, [514, 133, 320, 62], [660, 120, 172, 74]); assert.ok(!r.ortu && r.ic, JSON.stringify(r)); });
 await sina('çakışma yoksa şerit yerinde kalır', () => { const r = yer(390, 844, [10, 287, 180, 62], [10, 130, 172, 74]); assert.deepEqual([r.x, r.y], [0, 0]); });
+await sina('yatay: süreli güç simgesi haritanın yanına kayar, şerit ikisinden de kaçar', () => { const r = yer(844, 390, [94, 133, 260, 62], [10, 130, 102, 118], [12, 134, 168, 46]); assert.ok(!r.guc.ortu && r.guc.ic && r.guc.x > 0 && !r.ortu && r.ic, JSON.stringify(r)); });
+await sina('dikey: süreli güç simgesi haritanın altına iner', () => { const r = yer(390, 844, [94, 287, 180, 62], [10, 130, 172, 74], [12, 170, 110, 46]); assert.ok(!r.guc.ortu && r.guc.ic && r.guc.y > 0 && !r.ortu && r.ic, JSON.stringify(r)); });
+await sina('harita yokken güç simgesi yerinde kalır', () => { const r = yer(390, 844, [94, 287, 180, 62], null, [12, 170, 110, 46]); assert.deepEqual([r.guc.x, r.guc.y, r.x, r.y], [0, 0, 0, 0]); });
 // Ülke tanıtım satırı: örtü (büyük harita, hikâye, uçuş) varken gizli bekler, kalkınca bir kez görünür
 const bldKod = kes(G, 'let _bolumBldZaman', 'function ensurePlayerSafe(');
 function bld() {

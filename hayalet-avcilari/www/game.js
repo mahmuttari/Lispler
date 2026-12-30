@@ -4544,11 +4544,15 @@ function stopRoomListener() {
   durumDinlemeyiBirak();
 }
 
-function hostDegisti(hostUid) {
+function hostDegisti(hostUid, onayli) {
   if (!online.roomId || online.ayriliyor) return;
   if (!hostUid) { odaKapandi(); return; } // hostUid zorunlu alan: yoksa oda silinmiştir
   const r = online.cachedRoom;
   const onceki = r.hostUid;
+  // TTR2 (30 Ara 2026): oyunda rolü kendim istediysem yerel iş (hostOl) sunucunun onayını bekler. Ağ takılınca reddedilen istek
+  // konuğu 2 sn kurucu sayıyor, bu arada herkese Hayalet Topu açtırabiliyordu.
+  _rolBekler = null;
+  if (!onayli && hostUid === online.uid && onceki && onceki !== hostUid && _hostYazim > 0 && game.running && online.mode === "client") { _rolBekler = online.roomId; return; }
   r.hostUid = hostUid;
   const benim = hostUid === online.uid;
   online.isHost = benim;
@@ -4571,7 +4575,7 @@ function hostDegisti(hostUid) {
 // TTR1 (30 Ara 2026): kopup dönen konuk rolü yerelde iyimser yazar, sunucu geri çevirir; "Artık sen Host'sun!" boşuna görünüyordu.
 // Bildirim, kendi kurucu yazımımın yanıtı gelip rol kısa süre oturunca çıkar; rol ilk sahibine döndüyse hiç çıkmaz.
 const HOST_BILDIRIM_MS = 800;
-let _hostBildirim = null, _hostYazim = 0;
+let _hostBildirim = null, _hostYazim = 0, _rolBekler = null;
 function hostBildirimBirak() { if (_hostBildirim) clearTimeout(_hostBildirim.zaman); _hostBildirim = null; }
 function hostBildirimKur(onceki) {
   const ilk = _hostBildirim ? _hostBildirim.ilk : onceki;
@@ -4589,9 +4593,15 @@ function hostBildirimDenetle() {
   showToast(son === online.uid ? t("👑 Artık sen Host'sun!") : t("👑 Yeni host: {ad}", { ad: (p && p.name) || "?" }));
 }
 async function hostYaz(uid, ad) {
+  const oda = online.roomId;
+  let ok = null;
   _hostYazim++;
-  try { return await rtdb.patch(`rooms/${online.roomId}`, { hostUid: uid, hostName: ad }); }
-  finally { _hostYazim--; hostBildirimDenetle(); }
+  try { ok = await rtdb.patch(`rooms/${oda}`, { hostUid: uid, hostName: ad }); return ok; }
+  finally {
+    _hostYazim--;
+    if (ok && uid === online.uid && _rolBekler === oda && online.roomId === oda) hostDegisti(uid, true); // TTR2: onay geldi
+    hostBildirimDenetle();
+  }
 }
 
 function durumDegisti(status) {
@@ -4707,7 +4717,7 @@ function kurucuYokDenetle(simdi) {
   K.son = simdi;
   if (K.bolum !== game.level || game._yukle || game._bykTut) { K.bolum = game.level; K.bolumAn = simdi; }
   if (K.damga !== damga) { K.damga = damga; K.sure = 0; } else K.sure += dt;
-  if (online.mode !== "client" || online.isHost || !players || !players[online.uid] || !players[r.hostUid] || simdi < _kurucuYokDeneme) return;
+  if (online.mode !== "client" || online.isHost || !players || !players[online.uid] || !players[r.hostUid] || simdi < _kurucuYokDeneme || _hostYazim) return; // TTR2: yanıtı beklenen istek varken yenisi yollanmaz
   const sessiz = Math.min(K.sure, sunucuSimdi() - (Number(players[r.hostUid].lastSeen) || 0));
   const esik = simdi - K.bolumAn < KURUCU_YOK_BOLUM_MS ? KURUCU_YOK_BOLUM_MS : KURUCU_YOK_MS + 300;
   if (sessiz < esik) return;
@@ -4729,7 +4739,7 @@ function maybeBecomeNewHost(players) {
     if (ja !== jb) return ja - jb;
     return a < b ? -1 : 1;
   });
-  if (uids[0] === online.uid && r.hostUid !== online.uid) {
+  if (uids[0] === online.uid && r.hostUid !== online.uid && !_hostYazim) { // TTR2: istek yoldayken yinelenmez
     hostYaz(online.uid, save.playerName || t("Avcı"));
   }
 }
@@ -5088,7 +5098,7 @@ async function mpPush() {
   // 3-5 görüntü giderdi ve karşıdaki herkes kesik kesik hareket ederdi. Bağlantı takılırsa en çok MP_YOLDA_TAVAN yazım birikir.
   if (_mpYolda < MP_YOLDA_TAVAN) {
     _mpYolda++;
-    kaydimiGonder().catch(() => {}).finally(() => { _mpYolda = Math.max(0, _mpYolda - 1); });
+    kaydimiGonder().then((yazdi) => { if (yazdi) _agKesik.sure = 0; }).catch(() => {}).finally(() => { _mpYolda = Math.max(0, _mpYolda - 1); }); // yazdi: duran avcının boş turu yanıt sayılmaz
   }
   if (online.mode === "host") {
     if (_durumYolda < MP_YOLDA_TAVAN) {
@@ -5152,6 +5162,7 @@ async function kaydimiGonder() {
   Object.assign(_sonOyuncuKaydi, degisen);
   delete _sonOyuncuKaydi.lastSeen;
   await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, degisen);
+  return true;
 }
 
 // 3.15.0: pet (tür ve konum), çalıda saklanma ve timsahlarım ayrı yazımla — kural yayınlanmamış bir veritabanında
@@ -6211,6 +6222,7 @@ function* clientApplyLevelAdim(newLevel) {
   // Çevrimiçi istemci: kutlama gördüyse yeni bölümde başlık kartı (perde yok)
   if (game.gec1 && game.gec1.istemci) {
     const now = performance.now();
+    gec1BannerKapat(); // TTR2: kutlama bitmeden yeni bölüm gelirse "Bölüm N tamam!" kutusu bölüm boyunca kalmasın
     game.gec1.asama = "kart"; game.gec1.wipeBas = now - 600; game.gec1.kartBas = now;
     game.gec1.n = game.level; game.gec1.baslik = t("Bölüm {n}", { n: game.level }); game.gec1.tema = getTheme().name;
   }
@@ -6429,16 +6441,28 @@ function uzaktakiAtislar(dt, simdi) {
   }
 }
 
-// İstemci: host'tan bir süredir görüntü gelmiyorsa uyarı
-let _beklemeAcik = false;
+// TTR4 (30 Ara 2026): interneti kopan oyuncu 18 sn "bağlı" görünüp habersiz tek başına oynuyordu. Tarayıcı çevrimdışıysa hemen, değilse
+// yazımlarım 4 sn onaysız kalınca kopuk sayılır (yalnız oyunun aktığı süre sayılır: takılan telefonda yanlış uyarı çıkmasın).
+const AG_KESIK_MS = 4000, _agKesik = { son: 0, sure: 0 };
+function agKesikIzle(simdi) {
+  const dt = Math.min(300, Math.max(0, simdi - _agKesik.son)); _agKesik.son = simdi;
+  if (_mpYolda > 0) _agKesik.sure += dt; else _agKesik.sure = 0;
+}
+function agKesikMi() { return !!online.mode && ((typeof navigator !== "undefined" && navigator.onLine === false) || _agKesik.sure > AG_KESIK_MS); }
+
+// İstemci: host'tan bir süredir görüntü gelmiyorsa uyarı; kendi bağlantım koptuysa kurucu da ben de olsam o yazar
+let _beklemeAcik = "";
 function hostBeklemeGostergesi(simdi) {
   if (typeof magaraYerelMi === "function" && magaraYerelMi()) return; // MGR8: magaraKare gerçek oda durumuyla çağırır
   const canli = Math.max(online.sonDurum || 0, online.kurucuNabiz || 0); // NBZ1: durum ya da kurucunun kendi kaydı
-  const acik = online.mode === "client" && game.running && simdi - canli > HOST_BEKLEME_MS;
+  if (simdi) agKesikIzle(simdi); else _agKesik.sure = 0; // 0: odadan çıkıldı
+  const acik = !game.running || !online.mode ? "" : agKesikMi() ? "ag" : online.mode === "client" && simdi - canli > HOST_BEKLEME_MS ? "host" : "";
   if (acik === _beklemeAcik) return;
   _beklemeAcik = acik;
   const el = document.getElementById("bekleme");
-  if (el) el.classList.toggle("acik", acik);
+  if (!el) return;
+  if (acik) el.textContent = acik === "ag" ? t("📡 Bağlantı koptu, yeniden bağlanılıyor…") : t("⏳ Host bekleniyor…");
+  el.classList.toggle("acik", !!acik);
 }
 
 // HUD'daki takım listesi: her oyuncunun adı ve canı (300 ms'de bir)
@@ -10801,6 +10825,7 @@ function* nextLevelAdim() {
   // Çevrimiçi: geçiş zamanlaması korunur; bölüm yenilenince başlık kartı görünür (perde yok)
   if (game.gec1 && game.gec1.online) {
     const now = performance.now();
+    gec1BannerKapat(); // TTR2: kutlama bitmeden yeni bölüm gelirse "Bölüm N tamam!" kutusu bölüm boyunca kalmasın
     game.gec1.asama = "kart"; game.gec1.wipeBas = now - 600; game.gec1.kartBas = now;
     game.gec1.n = game.level; game.gec1.baslik = t("Bölüm {n}", { n: game.level }); game.gec1.tema = getTheme().name;
   }

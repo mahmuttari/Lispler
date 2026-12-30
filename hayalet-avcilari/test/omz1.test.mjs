@@ -34,6 +34,22 @@ try {
     ok(`${k}: arka el hep kabzada`, v.every((x) => x.kabza < 2), JSON.stringify(r));
     if (on < 99) ok(`${k}: ön el borunun altında`, v.every((x) => x.on < on), JSON.stringify(r));
     ok(`${k}: dayanak omuzun üstünde, namlu bakılan yönde`, v.every((x) => x.ust > 2 && x.ust < 6 && x.yan < 11 && Math.abs(x.aci) < 0.1), JSON.stringify(r));
+    // IKE1: lazer, baloncuk, pompalı, yeşil her duruşta iki elle; ön el gövdenin altında, namlu bakılan yönde
+    for (const [gun, z] of [['lazer', -2], ['baloncuk', -4], ['pompali', -4], ['yesil', -1]]) {
+      const q = await p.evaluate(async ([k, G, z]) => {
+        const T = window.UcAvci._test;
+        T.rigAl(k, 0, G); await T.silahBekle(); await new Promise((c) => setTimeout(c, 120));
+        return [['idle', 0, false], ['idle', 0, true], ['shoot', 1, true], ['walk', 2, false], ['walk', 4, true]].map(([poz, kare, nisan]) => {
+          T.pozResmi(k, 0, G, 4, poz, kare, nisan, 96);
+          const rig = T.rigAl(k, 0, G); rig.kok.updateMatrixWorld(true);
+          const V = rig.kok.position.constructor, inv = rig.kok.matrixWorld.clone().invert(), n = (o, v) => new V(...v).applyMatrix4(o.matrixWorld).applyMatrix4(inv), g = rig.silahGrup;
+          const sol = n(rig.elSol, [0, -10, 0]), uc = n(rig.namlu, [0, 0, 0]).sub(n(g, [0, 0, 0]));
+          let on = 1e9; for (let y = -16; y <= -5; y += 0.5) on = Math.min(on, sol.distanceTo(n(g, [0, y, z])));
+          return { on: +on.toFixed(1), aci: +Math.atan2(uc.x, uc.z).toFixed(2) };
+        });
+      }, [k, gun, z]);
+      ok(`${k}, ${gun}: ön el silahta, namlu bakılan yönde`, q.every((x) => x.on < 2 && Math.abs(x.aci) < 0.1), JSON.stringify(q));
+    }
   }
 } finally { await b.close(); sunucu.close(); }
 ok('sayfa hatası yok', hata.length === 0, hata.join(' | '));

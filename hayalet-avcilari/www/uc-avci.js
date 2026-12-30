@@ -2065,6 +2065,7 @@ function canlandir(rig, d, o, dt, simdi) {
   }
   if (rig.silahGrup && rig.omzP0) rig.silahGrup.position.copy(rig.omzP0); // OMZ1: omuz duruşu uygulanmayan karede silah eski yerinde
   if (!poz && otur !== "oturAta" && !o.ozel && rig.silahGrup && rig.dirsekSag && rig.elSol && OMZ.silah[zirhAyir(o.gunKey).gun]) omuzDurusu(rig, d, rec, o.charKey); // OMZ1
+  if (!poz && otur !== "oturAta" && !o.ozel && rig.silahGrup && rig.dirsekSag && rig.elSol && IKE.silah[zirhAyir(o.gunKey).gun]) ikiElDurusu(rig, d, rec, o.charKey, IKE.silah[zirhAyir(o.gunKey).gun]); // IKE1
   if (!poz && !otur && !o.ozel && !(rig.silahDunya && rig.silahOk) && rig.dirsekSag && rig.elSol && !zirhAyir(o.gunKey).gun) atisDurusu(rig, d, o, rec, simdi); // ATS1
   if (rig.firlat && rig.silahGrup) { // BMR1: fırlatılınca el boşalır (ağın kendisi gizlenir; katmanlı çizim grubun görünürlüğünü değiştirir)
     const bos = rec > 0.3;
@@ -2259,7 +2260,7 @@ function okcuUygula(rig, d, o, rec, simdi) {
   rig.pozKirli = true; // sonraki duruş sıfırdan kurulsun
 }
 // ===== ATS1 (29 Aralık 2026, Mahmut: "bütün avcıların oyun içindeki atış, kendi silahıyla atış pozisyonlarını, atış hareketlerini bir
-// bak, tutarsızlıklar var, onları düzelt") ===== Her avcı kendi silahını türüne göre kullanır (mağaza silahlarında tutuş değişmez):
+// bak, tutarsızlıklar var, onları düzelt") ===== Her avcı kendi silahını türüne göre kullanır (mağaza silahları: OMZ1, IKE1):
 //   cift   iki elle tutulan uzun silah: arka el kabzada, ön el gövdenin altında; tepmede silah geri gelir ve kalkar
 //   sapan  çatal dik, öteki el lastiği çeker, bırakır
 //   savur  asa, çekiç, nunchaku, hançer: kur (a = kurulu) → atışta öne savrulur (b) → geri kurulur
@@ -2379,11 +2380,37 @@ function omuzDurusu(rig, d, rec, charKey) {
   silahDunyaYonu(rig, aci);
   g.position.copy(g.parent.worldToLocal(omuzNokta(rig, [0, 0, 0], _omG)));
   g.updateWorldMatrix(true, true);
-  // Kısa kollu avcı ya da adım salınımı: ön tutamağa yetişmeyen el, yetiştiği yere kadar borunun altında geri kayar (boşta kalmaz)
+  onElHedef(rig, OMZ.on, -5, _okH);
+  kolCoz(rig.omuzSol, rig.kolSol, rig.dirsekSol, rig.elSol, _okH, _okKut.set(-sag * 0.6, -0.9, 0).applyQuaternion(kq), 1);
+}
+// Ön elin silahtaki yeri (silah yereli [x, y, z]) dünyada; kısa kollu avcıda ya da adım salınımında yetişmeyen el, yetiştiği yere
+// kadar gövdenin altında geri kayar (enGeri: gidebileceği en arka y), boşta kalmaz
+function onElHedef(rig, on, enGeri, cikti) {
+  rig.silahGrup.updateWorldMatrix(true, true);
   rig.omuzSol.getWorldPosition(_okA); rig.dirsekSol.getWorldPosition(_okB); _okP.set(0, OKC.elY, 0).applyMatrix4(rig.elSol.matrixWorld);
   const boy = 0.995 * (_okA.distanceTo(_okB) + _okB.distanceTo(_okP));
-  for (const n = [...OMZ.on]; ; n[1] += 1) if (omuzNokta(rig, n, _okH).distanceTo(_okA) <= boy || n[1] >= -5) break;
-  kolCoz(rig.omuzSol, rig.kolSol, rig.dirsekSol, rig.elSol, _okH, _okKut.set(-sag * 0.6, -0.9, 0).applyQuaternion(kq), 1);
+  for (let y = on[1]; ; y += 1) if (cikti.set(on[0], y, on[2]).applyMatrix4(rig.silahGrup.matrixWorld).distanceTo(_okA) <= boy || y >= enGeri) return cikti;
+}
+// ===== IKE1 (30 Aralık 2026, bazuka tutuşu beğenilince öteki mağaza silahları) ===== Lazer, baloncuk, pompalı, yeşil ve bunlardan türeyen
+// silahlar hep iki elle tutulur: arka el kabzada, ön el gövdenin altında. Dinlenirken silah önde ve aşağı eğik, nişanda öne bakar; tepmede
+// iki elle birlikte geri gelir ve biraz kalkar. on: ön elin silahtaki yeri (yerel y, z).
+const _ikL = { on: [0, -15, -2] }, _ikB = { on: [0, -12, -4] }, _ikP = { on: [0, -16, -4] };
+const IKE = {
+  silah: { lazer: _ikL, buzkristal: _ikL, gokkusagi: _ikL, baloncuk: _ikB, yildiz: _ikB, firtina: _ikB, pompali: _ikP, ejder: _ikP, yesil: { on: [0, -15, -1] } },
+  don: 0.55, donKar: { kornet: 0.8, kent: 0.8 }, uz: 15, ini: [13, 7], aci: [-0.45, 0.2], tep: 4,
+};
+function ikiElDurusu(rig, d, rec, charKey, A) {
+  const w = Math.max(0, Math.min(1, d.nisan)), L = (q) => q[0] + (q[1] - q[0]) * w;
+  rig.pozKirli = true; // sonraki duruş sıfırdan kurulsun
+  rig.kok.updateMatrixWorld(true);
+  govdeYan(rig, IKE.donKar[charKey] || IKE.don);
+  rig.kok.updateMatrixWorld(true);
+  const kq = rig.kok.getWorldQuaternion(_okKokQ);
+  rig.omuzSag.getWorldPosition(_okH).add(_yonV.set(-4, -L(IKE.ini), IKE.uz - IKE.tep * rec).applyQuaternion(kq));
+  kolCoz(rig.omuzSag, rig.kolSag, rig.dirsekSag, rig.elSag, _okH, _okKut.set(0.7, -0.7, -0.4).applyQuaternion(kq), 1);
+  silahDunyaYonu(rig, L(IKE.aci) + 0.2 * rec);
+  onElHedef(rig, A.on, -6, _okH);
+  kolCoz(rig.omuzSol, rig.kolSol, rig.dirsekSol, rig.elSol, _okH, _okKut.set(-0.7, -0.8, 0).applyQuaternion(kq), 1);
 }
 // Silahın elde kalan açısından dünyaya göre istenen açıya yumuşak geçiş
 function silahYonKar(rig, aci, egim, w) {

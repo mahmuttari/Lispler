@@ -1,5 +1,5 @@
 // Hayalet Avcıları ATS1 duruşları: her avcı kendi silahıyla hedefe bakarak atar. Atış karesinde namlu hedef yönündedir, iki elli silahta ön el
-// silahtadır, sapanda çeken el kesededir, savrulan silahlarda kurulu ve atış duruşu belirgin farklıdır; mağaza silahında tutuş değişmez.
+// silahtadır, sapanda çeken el kesededir, savrulan silahlarda kurulu ve atış duruşu belirgin farklıdır; mağaza silahı iki elle tutulur (ayrıntı omz1).
 // Çalıştırma: node test/atd1.test.mjs (Playwright + Chromium)
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const WWW = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'www');
@@ -31,7 +31,7 @@ try {
       out[k] = { kur: olc(null), at: olc(1) };
     }
     T.rigAl('kinkin', 0, 'lazer'); await T.silahBekle(); await new Promise((c) => setTimeout(c, 200)); T.pozResmi('kinkin', 0, 'lazer', 4, 'idle', 0, true, 96);
-    const m = T.rigAl('kinkin', 0, 'lazer'); out.magaza = m.omuzSag.rotation.x;
+    const m = T.rigAl('kinkin', 0, 'lazer'); { const V = m.kok.position.constructor; m.kok.updateMatrixWorld(true); out.magaza = new V(0, -10, 0).applyMatrix4(m.elSol.matrixWorld).distanceTo(new V(0, -15, -2).applyMatrix4(m.silahGrup.matrixWorld)); }
     return out;
   });
   const { magaza, ...av } = r;
@@ -40,7 +40,7 @@ try {
   ok('rani: çeken el kesede, bırakınca ayrılır', av.rani.kur.kese < 3 && av.rani.at.kese > 8, JSON.stringify(av.rani));
   for (const k of ['veryi', 'fanatik', 'kornet', 'beti', 'silsen', 'sercin']) ok(`${k}: kurulu duruştan savurur`, av[k].kur.yuk - av[k].at.yuk > 0.6 || av[k].at.on - av[k].kur.on > 20, JSON.stringify(av[k]));
   ok('kent: hançeri öne saplar', av.kent.at.on - av.kent.kur.on > 8, JSON.stringify(av.kent));
-  ok('mağaza silahında kol eskisi gibi ileri', Math.abs(magaza + Math.PI / 2) < 0.1, String(magaza));
+  ok('mağaza silahı iki elle tutulur (IKE1)', magaza < 2, String(magaza));
 } finally { await b.close(); sunucu.close(); }
 ok('sayfa hatası yok', hata.length === 0, hata.join(' | '));
 console.log(kaldi ? `${kaldi} sınama KALDI` : 'tamam'); process.exit(kaldi ? 1 : 0);

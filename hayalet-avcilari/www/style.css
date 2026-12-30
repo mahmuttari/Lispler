@@ -4988,3 +4988,15 @@ body.is-tablet .mag-bilgi { font-size: 18px; max-width: 560px; }
   #hikaye-sahne .hikaye-sahne-avci { width: clamp(70px, calc(var(--boy) * 0.27), 132px); height: clamp(80px, calc(var(--boy) * 0.31), 150px); }
   #hikaye-sahne .hikaye-ileri { grid-column: 3; grid-row: 2; align-self: end; margin-inline-start: 12px; }
 }
+html body #toast.ortulu { visibility: hidden; }
+/* TTR1: ülke kutlama kartı ekrana sığar. Dik: en, boya da bağlı; yatay telefon: resim solda, yazılar ve damga sağda. */
+.tur-kutlama-kart { width: min(80vw, 340px, max(200px, calc(var(--boy) - 190px))); }
+@media (orientation: landscape) and (max-height: 560px) {
+  .tur-kutlama-kart {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 14px;
+    width: min(84vw, 580px); padding: 10px;
+  }
+  .tur-kutlama-resim { grid-row: 1 / 3; width: min(300px, 42vw, calc(var(--boy) - 72px)); }
+  .tur-kutlama-bravo { align-self: end; margin-top: 88px; font-size: clamp(24px, 4.4vw, 38px); }
+  .tur-kutlama-cumle { align-self: start; margin-bottom: 18px; }
+}

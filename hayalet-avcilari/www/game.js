@@ -6178,7 +6178,7 @@ function* clientApplyLevelAdim(newLevel) {
   yield;
   yield* ilkCizimIsitAdim(); // OYN1: görünür zemin parçaları, zemin deseni, 3D avcılar (uzak oyuncular dahil) önden
   yield* avciTamIsitAdim(); // ONY1: kalan avcı duruşları da yükleme sırasında pişer (oyun ortasında pişirme olmasın)
-  showToast(bolumBildirimi());
+  bolumBildir();
   // Çevrimiçi istemci: kutlama gördüyse yeni bölümde başlık kartı (perde yok)
   if (game.gec1 && game.gec1.istemci) {
     const now = performance.now();
@@ -7913,6 +7913,7 @@ let toastTimer, toastZamani = 0;
 function showToast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg;
+  t.classList.remove("ortulu"); // TTR1
   t.classList.add("show");
   toastZamani = performance.now();
   clearTimeout(toastTimer);
@@ -8598,7 +8599,7 @@ function* startGameAdim(secenek, parcali) {
   yield* avciTamIsitAdim(); // ONY1: kalan avcı duruşları da yükleme sırasında pişer (oyun ortasında pişirme olmasın)
   if (typeof sureliDugmeGuncelle === "function") sureliDugmeGuncelle(); // önceki oyunun süre halkası kalmasın
   // Dünya Turu'nda önce ülkenin tanıtım satırı; bot bildirimi okunabilsin diye sonra gelir
-  if (game.dunyaTuru && !game.turOrtadan) showToast(bolumBildirimi());
+  if (game.dunyaTuru && !game.turOrtadan) bolumBildir();
   if (game.bot) setTimeout(() => { if (game.running && game.bot) showToast(t("🤖 Bot seninle savaşıyor! Ona dokunursan ona ateş edersin.")); }, game.dunyaTuru ? 2000 : 600);
 
   setupJoystick();
@@ -10753,7 +10754,7 @@ function* nextLevelAdim() {
   yield;
   yield* ilkCizimIsitAdim(); // TAK2: yeni bölümün ilk karesi senkron 3D pişirmesin (Dünya Turu'nda bot her ülkede yeni giysi)
   yield* avciTamIsitAdim(); // ONY1: kalan avcı duruşları da yükleme sırasında pişer (oyun ortasında pişirme olmasın)
-  showToast(bolumBildirimi());
+  bolumBildir();
   // DNG2 (K1): deneme bitti, botsuz 6. bölüme giren oyuncuya bir kez (bölüm bildiriminin ardından; yeni bölümde bir daha tetiklenmez)
   if (game.level === DENGE.botDeneme + 1 && !save.bot1 && !game.dunyaTuru && !online.mode) {
     const lv = game.level;
@@ -10778,6 +10779,37 @@ function* nextLevelAdim() {
 function bolumBildirimi() {
   const u = turUlkesi();
   return u ? ulkeTanitimi(u) : t("📚 Bölüm {n} — {tema}", { n: game.level, tema: getTheme().name });
+}
+
+// TTR1: açılışta büyük harita, uçuş ya da hikâye sahnesi ekranı kaplarken tanıtım satırı üstüne binmesin (arkada yarım görünmesin):
+// örtü varken gizli bekler, kalkınca sesi tekrarlanmadan gösterilir.
+let _bolumBldZaman = 0;
+function bolumBildirimiOrtulu() {
+  const U = window.UlkeHarita;
+  return !!(U && U.perdeAcik && U.perdeAcik()) || !!document.querySelector(".hikaye-perde.active, .tur-perde.active");
+}
+function bolumBildir() {
+  const metin = bolumBildirimi(), duzey = game.level, el = document.getElementById("toast"), bas = performance.now();
+  let gizli = false;
+  showToast(metin);
+  clearInterval(_bolumBldZaman);
+  if (!game.dunyaTuru || !el) return;
+  const bak = () => {
+    const gecen = performance.now() - bas, ayni = el.textContent === metin;
+    if (!game.dunyaTuru || game.level !== duzey || gecen > 120000) { clearInterval(_bolumBldZaman); el.classList.remove("ortulu"); return; }
+    if (bolumBildirimiOrtulu()) { gizli = true; if (ayni) el.classList.add("ortulu"); return; }
+    if (!gizli) { if (gecen > 1800) clearInterval(_bolumBldZaman); return; }
+    if (!game.running || (!ayni && el.classList.contains("show"))) return; // araya giren başka bildirim okunup bitsin
+    clearInterval(_bolumBldZaman);
+    el.classList.remove("ortulu");
+    el.textContent = metin;
+    el.classList.add("show");
+    toastZamani = performance.now();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  };
+  _bolumBldZaman = setInterval(bak, 100);
+  bak();
 }
 
 function ensurePlayerSafe() {

@@ -830,9 +830,10 @@
     }
   }
   function acilisGoster(elle) { perdeAn = elle ? -1 : -2; }
+  U.perdeAcik = () => U.acik && perdeAn !== 0; // TTR1: tanıtım satırı büyük harita kapanınca görünür
   function perdeAc(sure) {
     if (!perde) { perde = document.createElement("div"); perde.id = "uh-perde"; perde.style.cssText = "position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(6,30,58,.72);transition:opacity .5s;pointer-events:none"; document.body.appendChild(perde); perde.appendChild(document.createElement("div")); }
-    const ic = perde.firstChild; ic.style.cssText = `position:relative;width:min(94vw,${W / H * 86}vh);aspect-ratio:${W}/${H};border-radius:18px;border:4px solid #fff;background:url(${buyukHarita.url}) center/100% 100%;box-shadow:0 10px 40px rgba(0,0,0,.6)`;
+    const ic = perde.firstChild; ic.style.cssText = `position:relative;width:min(94vw,calc(var(--boy) * ${W / H * 0.86}));aspect-ratio:${W}/${H};border-radius:18px;border:4px solid #fff;background:url(${buyukHarita.url}) center/100% 100%;box-shadow:0 10px 40px rgba(0,0,0,.6)`;
     const p = game.player; ic.innerHTML = `<i style="position:absolute;left:${p.x / W * 100}%;top:${p.y / H * 100}%;width:18px;height:18px;margin:-11px 0 0 -11px;border-radius:50%;background:#ffd23e;border:3px solid #7a1020;z-index:1"></i>`; ic._ark = null; arkadaslarYaz(ic, 16, true);
     perde.style.display = "flex"; perde.style.opacity = "1"; perdeAn = performance.now() + sure;
   }

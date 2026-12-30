@@ -55,6 +55,19 @@ try {
       if (arka) sina(`${w}x${h} ${yon} ${ad}: resim geldi`, () => assert.ok(o.r && o.r.x2 - o.r.x > 100, JSON.stringify(o.r)));
     }
   }
+  // Ülke kutlama kartı: resim, bravo, cümle ve damga ekranda; damga yazıya binmez
+  await p.evaluate(async () => { document.documentElement.dir = 'ltr'; if (_sahne) hikayeSahneKapat(); for (let i = 0; i < 100 && !(kutlamaKartSrc(ulkeKodla('BR')) && kutlamaKartSrc(ulkeKodla('TR'))); i++) { kutlamaKartSrc(ulkeKodla('BR')); await new Promise((r) => setTimeout(r, 100)); } });
+  for (const [w, h] of [[844, 390], [667, 375], [932, 430], [740, 360], [568, 320], [390, 844], [360, 640], [1280, 720]]) for (const kod of ['TR', 'BR']) {
+    await p.setViewportSize({ width: w, height: h });
+    const o = await p.evaluate(async (kod) => {
+      const u = ulkeKodla(kod), kartli = damgaGoster(u); await new Promise((r) => setTimeout(r, 1300));
+      const kut = (s) => { const e = document.querySelector('#tur-damga ' + s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
+      return { kartli, kart: kut('.tur-kutlama-kart'), resim: kut('.tur-kutlama-resim'), bravo: kut('.tur-kutlama-bravo'), cumle: kut('.tur-kutlama-cumle'), damga: kut('.tur-damga-kutu') };
+    }, kod);
+    if (process.env.EKRAN) await p.screenshot({ path: path.join(process.env.EKRAN, `ttr1-kart-${w}x${h}-${kod}.png`) });
+    sina(`${w}x${h} ${kod} kutlama kartı: hepsi ekranda`, () => { assert.ok(o.kartli, 'kart resmi gelmedi'); for (const k of ['kart', 'resim', 'bravo', 'cumle', 'damga']) assert.ok(o[k] && o[k][0] >= 0 && o[k][1] >= 0 && o[k][2] <= w && o[k][3] <= h, k + ' ' + JSON.stringify(o)); });
+    sina(`${w}x${h} ${kod} kutlama kartı: damga yazıya binmez`, () => { for (const k of ['bravo', 'cumle']) assert.ok(o.damga[2] <= o[k][0] || o.damga[0] >= o[k][2] || o.damga[3] <= o[k][1] + 4 || o.damga[1] >= o[k][3], k + ' ' + JSON.stringify(o)); });
+  }
   sina('sayfa hatası yok', () => assert.deepEqual(hatalar, []));
 } finally { await b.close(); sunucu.close(); }
 console.log(sonuclar.join('\n'));

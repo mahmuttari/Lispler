@@ -26,4 +26,20 @@ await sina('yatay 844x390: şerit haritanın sağına kayar', () => { const r = 
 await sina('dikey 360x640: şerit haritanın altına iner', () => { const r = yer(360, 640, [10, 218, 166, 62], [10, 130, 120, 120]); assert.ok(!r.ortu && r.ic && r.y > 0, JSON.stringify(r)); });
 await sina('sağdan sola dilde taşınmış harita: şerit ekranda kalır', () => { const r = yer(844, 390, [514, 133, 320, 62], [660, 120, 172, 74]); assert.ok(!r.ortu && r.ic, JSON.stringify(r)); });
 await sina('çakışma yoksa şerit yerinde kalır', () => { const r = yer(390, 844, [10, 287, 180, 62], [10, 130, 172, 74]); assert.deepEqual([r.x, r.y], [0, 0]); });
+// Ülke tanıtım satırı: örtü (büyük harita, hikâye, uçuş) varken gizli bekler, kalkınca bir kez görünür
+const bldKod = kes(G, 'let _bolumBldZaman', 'function ensurePlayerSafe(');
+function bld() {
+  const s = new Set(['show']), el = { textContent: '', classList: { add: (k) => s.add(k), remove: (k) => s.delete(k), contains: (k) => s.has(k) } };
+  const d = { el, s, an: 0, harita: true, sahne: false, is: null, ses: 0 };
+  const c = d.c = { game: { dunyaTuru: true, level: 2, running: true }, bolumBildirimi: () => 'Ukrayna', toastTimer: 0, toastZamani: 0, performance: { now: () => d.an },
+    showToast: (m) => { d.ses++; el.textContent = m; s.delete('ortulu'); s.add('show'); }, document: { getElementById: () => el, querySelector: () => (d.sahne ? {} : null) },
+    setInterval: (f) => { d.is = f; return 1; }, clearInterval: () => { d.is = null; }, setTimeout: () => 1, clearTimeout() {} };
+  c.window = { UlkeHarita: { perdeAcik: () => d.harita } }; vm.createContext(c); vm.runInContext(bldKod, c);
+  d.gec = (ms) => { d.an += ms; if (d.is) d.is(); }; return d;
+}
+await sina('tanıtım satırı büyük harita açıkken gizli, kapanınca görünür, sesi bir kez', () => { const d = bld(); d.c.bolumBildir(); assert.ok(d.s.has('ortulu')); d.s.delete('show'); d.gec(2600); assert.ok(d.s.has('ortulu')); d.harita = false; d.gec(100); assert.ok(d.s.has('show') && !d.s.has('ortulu') && !d.is); assert.equal(d.ses, 1); });
+await sina('haritadan sonra hikâye sahnesi açılırsa onu da bekler', () => { const d = bld(); d.c.bolumBildir(); d.harita = false; d.sahne = true; d.gec(3000); assert.ok(d.s.has('ortulu')); d.sahne = false; d.gec(100); assert.ok(!d.s.has('ortulu') && d.s.has('show')); });
+await sina('araya giren bildirim ezilmez, bitince tanıtım gelir', () => { const d = bld(); d.c.bolumBildir(); d.c.showToast('Bot'); d.harita = false; d.gec(100); assert.equal(d.el.textContent, 'Bot'); d.s.delete('show'); d.gec(1800); assert.equal(d.el.textContent, 'Ukrayna'); });
+await sina('bölüm değişince bekleyen satır düşer; düz seride bekleme yok', () => { const d = bld(); d.c.bolumBildir(); d.c.game.level = 3; d.gec(100); assert.ok(!d.is && !d.s.has('ortulu')); const e = bld(); e.c.game.dunyaTuru = false; e.c.bolumBildir(); assert.ok(!e.is && !e.s.has('ortulu')); });
+await sina('ülke haritası perde durumunu bu adla açar', () => { const u = oku('ulke-haritasi.js'); assert.ok(u.includes('window.UlkeHarita = {') && u.includes('U.perdeAcik = ')); });
 console.log(sonuc.join('\n')); if (sonuc.some((s) => s[0] === '✗')) process.exit(1);

@@ -2065,7 +2065,7 @@ function canlandir(rig, d, o, dt, simdi) {
   }
   if (rig.silahGrup && rig.omzP0) rig.silahGrup.position.copy(rig.omzP0); // OMZ1: omuz duruşu uygulanmayan karede silah eski yerinde
   if (!poz && otur !== "oturAta" && !o.ozel && rig.silahGrup && rig.dirsekSag && rig.elSol && OMZ.silah[zirhAyir(o.gunKey).gun]) omuzDurusu(rig, d, rec, o.charKey); // OMZ1
-  if (!poz && otur !== "oturAta" && !o.ozel && rig.silahGrup && rig.dirsekSag && rig.elSol && IKE.silah[zirhAyir(o.gunKey).gun]) ikiElDurusu(rig, d, rec, o.charKey, IKE.silah[zirhAyir(o.gunKey).gun]); // IKE1
+  if (!poz && otur !== "oturAta" && !o.ozel && rig.silahGrup && rig.dirsekSag && rig.elSol && !IKE.tekEl[o.charKey] && IKE.silah[zirhAyir(o.gunKey).gun]) ikiElDurusu(rig, d, rec, o.charKey, IKE.silah[zirhAyir(o.gunKey).gun]); // IKE1
   if (!poz && !otur && !o.ozel && !(rig.silahDunya && rig.silahOk) && rig.dirsekSag && rig.elSol && !zirhAyir(o.gunKey).gun) atisDurusu(rig, d, o, rec, simdi); // ATS1
   if (rig.firlat && rig.silahGrup) { // BMR1: fırlatılınca el boşalır (ağın kendisi gizlenir; katmanlı çizim grubun görünürlüğünü değiştirir)
     const bos = rec > 0.3;
@@ -2393,11 +2393,11 @@ function onElHedef(rig, on, enGeri, cikti) {
 }
 // ===== IKE1 (30 Aralık 2026, bazuka tutuşu beğenilince öteki mağaza silahları) ===== Lazer, baloncuk, pompalı, yeşil ve bunlardan türeyen
 // silahlar hep iki elle tutulur: arka el kabzada, ön el gövdenin altında. Dinlenirken silah önde ve aşağı eğik, nişanda öne bakar; tepmede
-// iki elle birlikte geri gelir ve biraz kalkar. on: ön elin silahtaki yeri (yerel y, z).
+// iki elle birlikte geri gelir ve biraz kalkar. tekEl: Kornet'in kolu geniş gövdesini aşamaz, silahı eskisi gibi tek elle tutar. on: ön elin silahtaki yeri (yerel y, z).
 const _ikL = { on: [0, -15, -2] }, _ikB = { on: [0, -12, -4] }, _ikP = { on: [0, -16, -4] };
 const IKE = {
   silah: { lazer: _ikL, buzkristal: _ikL, gokkusagi: _ikL, baloncuk: _ikB, yildiz: _ikB, firtina: _ikB, pompali: _ikP, ejder: _ikP, yesil: { on: [0, -15, -1] } },
-  don: 0.55, donKar: { kornet: 0.8, kent: 0.8 }, uz: 15, ini: [13, 7], aci: [-0.45, 0.2], tep: 4,
+  don: 0.55, donKar: { kent: 0.95 }, ice: 4, iceKar: { kent: 6 }, uz: 15, uzKar: { kent: 21 }, tekEl: { kornet: 1 }, ini: [13, 7], aci: [-0.45, 0.2], tep: 4,
 };
 function ikiElDurusu(rig, d, rec, charKey, A) {
   const w = Math.max(0, Math.min(1, d.nisan)), L = (q) => q[0] + (q[1] - q[0]) * w;
@@ -2406,7 +2406,7 @@ function ikiElDurusu(rig, d, rec, charKey, A) {
   govdeYan(rig, IKE.donKar[charKey] || IKE.don);
   rig.kok.updateMatrixWorld(true);
   const kq = rig.kok.getWorldQuaternion(_okKokQ);
-  rig.omuzSag.getWorldPosition(_okH).add(_yonV.set(-4, -L(IKE.ini), IKE.uz - IKE.tep * rec).applyQuaternion(kq));
+  rig.omuzSag.getWorldPosition(_okH).add(_yonV.set(-(IKE.iceKar[charKey] || IKE.ice), -L(IKE.ini), (IKE.uzKar[charKey] || IKE.uz) - IKE.tep * rec).applyQuaternion(kq));
   kolCoz(rig.omuzSag, rig.kolSag, rig.dirsekSag, rig.elSag, _okH, _okKut.set(0.7, -0.7, -0.4).applyQuaternion(kq), 1);
   silahDunyaYonu(rig, L(IKE.aci) + 0.2 * rec);
   onElHedef(rig, A.on, -6, _okH);

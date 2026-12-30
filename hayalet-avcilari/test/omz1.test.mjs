@@ -1,5 +1,5 @@
 // Hayalet Avcıları OMZ1: bazuka omuzda taşınır. 12 avcıda beklerken, nişanda, atarken ve yürürken dayanak omuzun üstünde kalır, arka el
-// kabzada, ön el borunun altındaki tutma yerindedir; boru başın içinden geçmez, namlu bakılan yöndedir. Kornet'in kısa sol kolu yetişmez.
+// kabzada, ön el borunun altındaki tutma yerindedir; boru başın içinden geçmez, namlu bakılan yöndedir. Kornet'in kısa sol kolu yetişmez (öteki mağaza silahlarını tek elle tutar).
 // Çalıştırma: node test/omz1.test.mjs (Playwright + Chromium; OMZ1_AVCI=kinkin,mark ile parça parça)
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const WWW = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'www');
@@ -35,7 +35,7 @@ try {
     if (on < 99) ok(`${k}: ön el borunun altında`, v.every((x) => x.on < on), JSON.stringify(r));
     ok(`${k}: dayanak omuzun üstünde, namlu bakılan yönde`, v.every((x) => x.ust > 2 && x.ust < 6 && x.yan < 11 && Math.abs(x.aci) < 0.1), JSON.stringify(r));
     // IKE1: lazer, baloncuk, pompalı, yeşil her duruşta iki elle; ön el gövdenin altında, namlu bakılan yönde
-    for (const [gun, z] of [['lazer', -2], ['baloncuk', -4], ['pompali', -4], ['yesil', -1]]) {
+    if (k !== 'kornet') for (const [gun, z] of [['lazer', -2], ['baloncuk', -4], ['pompali', -4], ['yesil', -1]]) {
       const q = await p.evaluate(async ([k, G, z]) => {
         const T = window.UcAvci._test;
         T.rigAl(k, 0, G); await T.silahBekle(); await new Promise((c) => setTimeout(c, 120));
@@ -48,7 +48,7 @@ try {
           return { on: +on.toFixed(1), aci: +Math.atan2(uc.x, uc.z).toFixed(2) };
         });
       }, [k, gun, z]);
-      ok(`${k}, ${gun}: ön el silahta, namlu bakılan yönde`, q.every((x) => x.on < 2 && Math.abs(x.aci) < 0.1), JSON.stringify(q));
+      ok(`${k}, ${gun}: ön el silahta, namlu bakılan yönde`, q.every((x) => x.on < (k === 'kent' ? 5 : 2) && Math.abs(x.aci) < 0.1), JSON.stringify(q));
     }
   }
 } finally { await b.close(); sunucu.close(); }

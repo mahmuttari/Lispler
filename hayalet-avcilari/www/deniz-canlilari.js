@@ -15,9 +15,9 @@
   // boy: ekranda oyun pikseli; hiz: px/sn; yan: kuyruk yana (balık) mı aşağı yukarı (memeli) mı; gen: kuyruk genliği; tempo: kuyruk vuruşu; acik: karadan en az uzaklık
   const TUR = {
     yunus: { boy: 145, hiz: 62, yan: 0, gen: 0.075, tempo: 7.5, kanat: 0.10, acik: 125, kopuk: { en: 0.38, akis: 0.10, dalga: 0.10, sol: 0.42 } },
-    kopekbaligi: { boy: 172, hiz: 46, yan: 1, gen: 0.085, tempo: 4.6, kanat: 0.03, acik: 145 },
+    kopekbaligi: { boy: 172, hiz: 46, yan: 1, gen: 0.085, tempo: 4.6, kanat: 0.03, acik: 145, kopuk: { en: 0.36, akis: 0.13, dalga: 0.07, sol: 0.34 } },
     balina: { boy: 330, hiz: 26, yan: 0, gen: 0.06, tempo: 1.9, kanat: 0.16, acik: 255, kopuk: { en: 0.34, akis: 0.05, dalga: 0.02, sol: 0.16 } },
-    fok: { boy: 108, hiz: 40, yan: 1, gen: 0.07, tempo: 6, kanat: 0.20, acik: 100 },
+    fok: { boy: 108, hiz: 40, yan: 1, gen: 0.07, tempo: 6, kanat: 0.20, acik: 100, kopuk: { en: 0.40, akis: 0.06, dalga: 0.04, sol: 0.55 } },
   };
   const EN_COK = 26, ARA = 400, HUCRE = 24, TAU = Math.PI * 2, SIN = Math.sin(50 * Math.PI / 180), COS = Math.cos(50 * Math.PI / 180);
   const kar = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };

@@ -1,6 +1,6 @@
 # Hayalet Avcıları: devir notu (30 Kasım 2026, sabah)
 
-### SIG2: tarayıcı çubukları açıkken Dünya Turu'nda "Başla" görünmüyordu. DÜZELTİLDİ, YEREL; web ve Play YAYIN ONAYI YOK (30 Ara 2026)
+### SIG2: tarayıcı çubukları açıkken Dünya Turu'nda "Başla" görünmüyordu. YAYINDA: 30 Ara 2026 oyundar.net. Kullanıcı (03:16Z): "Başla düzeltmesini ve hız ayarını oyundar.net'e yayınla, sonra yeni sürümü Google Play'e yayınla" (hız ve Play ayrı işlerde)
 - Kullanıcı (30 Ara, canlı oyundar.net, Android tarayıcı): "Hiç tıklanamıyor başlaya". Neden: SIG1 (d0a937c1). Android tarayıcısında `vh` çubuklar gizliyken ki boydur; harita `100vh - 380px` ile taşıyor, `overflow: hidden` kaydırmayı kesiyordu. Playwright'ta vh = dvh olduğu için SIG1 sınaması görmedi.
 - Düzeltme (`style.css` sonunda SIG2): `--boy` (100dvh, yoksa 100vh). Boy hesabı `vh` yerine `var(--boy)`; menü kutuları `height: 100%`. Dünya Turu haritası kalan yere esner; Başla, lobi düğmeleri ve Oda Kur yapışık, kutu sığmazsa kayar. Oda Kur haritası `--ust/--alt` payını düşer.
 - Kural: yeni ekranda `vh` ile boy hesabı YAPMA, `var(--boy)` kullan.

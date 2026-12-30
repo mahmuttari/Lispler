@@ -112,6 +112,10 @@
 - adm1: 35 ✓, 1 ✗ (rani, canlı sürümde de düşen bilinen madde); Kinkin ayak kayması 0 px. Sınamanın ısınması yarım kareleri de pişirecek biçimde güncellendi. hrk1 8/8, atd1 24/24.
 - 12 avcının hepsine yayılırsa bellek artışı avcı başına yaklaşık 8 MB olur (sahnede aynı anda kaç ayrı avcı varsa o kadar).
 
+## MGR9: mağarada arkadaşlar birbirini görür (30 Ara 2026, yerel, YAYINLANMADI)
+
+Mahmut: "Online oyunda mağarada millet birbirini görmüyor." Mağaradakinin içerideki yeri oyuncu kaydının px/py alanlarında gider (mağarada pet gönderilmez), yön ve adım facing/walk'ta. Alıcı `rp._mag` ile ayrı ara değerler (www/magara.js `magaraArkadasGeldi`). Hayaletler, sandıklar ve atışlar kişiye özel kaldı. Kural ve oda sunucusu değişmedi. Sınama: `MGR_SINA=arkadas node test/mgr8-oda.test.mjs`.
+
 ## 29 Aralık 2026 (yerel, MARFEN): HRK1 hareket canlılığı, ÖRNEK yalnız Kinkin (yayın onayı YOK; kullanıcı: "karakterlerin yürüyüşleri, hareketleri, bütün bu aksiyonları daha güzel, daha akıcı, daha detaylı")
 
 - `www/hareket-canli.js` (yeni): yaylı çizim dönüşümü, ayak çizgisi çevresinde eğilme ve ez-uzat. Kalkışta uzama, duruşta çöküp geriye yaylanma, gidiş yönüne yatma, atışta nişanın tersine sallanma, darbede büzülme. Pişmiş karelerde de çalışır (telefon, çevrimiçi, bot). Dururken dönüşüm yok. `HRK.acik` = örnekteki avcılar; localStorage `hayaletAvcilariHrk` "1" hepsi, "0" kapalı. Az hareket tercihinde kapalı.

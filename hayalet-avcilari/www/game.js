@@ -5098,7 +5098,7 @@ async function mpPush() {
   // 3-5 görüntü giderdi ve karşıdaki herkes kesik kesik hareket ederdi. Bağlantı takılırsa en çok MP_YOLDA_TAVAN yazım birikir.
   if (_mpYolda < MP_YOLDA_TAVAN) {
     _mpYolda++;
-    kaydimiGonder().catch(() => {}).finally(() => { _mpYolda = Math.max(0, _mpYolda - 1); _agKesik.sure = 0; });
+    kaydimiGonder().then((yazdi) => { if (yazdi) _agKesik.sure = 0; }).catch(() => {}).finally(() => { _mpYolda = Math.max(0, _mpYolda - 1); }); // yazdi: duran avcının boş turu yanıt sayılmaz
   }
   if (online.mode === "host") {
     if (_durumYolda < MP_YOLDA_TAVAN) {
@@ -5162,6 +5162,7 @@ async function kaydimiGonder() {
   Object.assign(_sonOyuncuKaydi, degisen);
   delete _sonOyuncuKaydi.lastSeen;
   await rtdb.patch(`rooms/${online.roomId}/players/${online.uid}`, degisen);
+  return true;
 }
 
 // 3.15.0: pet (tür ve konum), çalıda saklanma ve timsahlarım ayrı yazımla — kural yayınlanmamış bir veritabanında

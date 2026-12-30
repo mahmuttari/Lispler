@@ -352,6 +352,7 @@ function hikayeAnimImg(ad, sinif, secenek) {
 function hikayeSahneResmiKur(kutu, s) {
   let sar = kutu.querySelector(".hikaye-resim");
   const src = hikayeResimSrc(s && s.arka);
+  kutu.classList.toggle("resimli", !!src); // TTR1: yatayda geniş, iki sütunlu kutu
   if (!src) { if (sar) sar.remove(); return; }
   if (sar && sar.getAttribute("data-k") === s.arka) return;
   if (sar) sar.remove();

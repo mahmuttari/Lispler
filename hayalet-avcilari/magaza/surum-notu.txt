@@ -1,7 +1,7 @@
+🛠️ Evler ve ganimetler doğru yerde; yan tutulan telefonda hikâye ekrana sığar.
 📱 Başla düğmesi her telefonda görünür; takılmayı azaltan düzeltmeler.
 🏃 Avcı, hayalet ve boss hızları yeniden ayarlandı.
 🗺️ 51 ülkenin haritası kendi biçiminde; dokunup büyüttüğün mini harita.
 🏁 Orman, Kumsal ve Perili Mezarlık yarış pistleri yenilendi.
 🪃 Yeni silahlar: bumerang, keskin pervane ve fırıldak testere.
 ⚽ Arkadaşlarla Hayalet Topu, lobide küçük oyunlar.
-🎖️ Yardımcı birlik çağır; bombardıman balonu daha güçlü.

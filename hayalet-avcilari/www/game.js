@@ -634,7 +634,7 @@ const LEADERBOARD_MAX = 500; // 3.16.1, kullanıcı: "Şampiyon listesi ilk 500 
 const VERSION_KEY = "hayaletAvcilariLastSeenVersion";
 
 // ====== SÜRÜM NOTLARI ======
-const APP_VERSION = "3.34.0";
+const APP_VERSION = "3.35.0";
 const UPDATE_NOTES = {
   // Mağaza notu aynı satırlar; her dilde 500 karakterin altında kalsın diye Dünya Turu'nun satırları (3.14.0) yok
   // 3.15.0 incelemedeyken 3.15.1 gelebilir: 3.15.0'ın satırları ve düzeltme (mağaza notu aynı satırlar, ≤ 500)
@@ -679,6 +679,19 @@ const UPDATE_NOTES = {
   // 3.33.0 (kullanıcı, 29 Aralık: "google play a da son halini yayınla"): 22 Aralık'tan beri yalnız web'de olan işler
   // 3.34.0 (kullanıcı, 30 Aralık: "Başla düzeltmesini ve hız ayarını oyundar.net'e yayınla, sonra yeni sürümü Google Play'e yayınla"):
   // SIG2, HIZ1, TLF1; 3.33.0 incelemedeyken geldi, onun satırları da gösterilir
+  // 3.35.0: TTR1 düzeltmeleri; 3.34.0 incelemedeyken geldi, satırları da gösterilir
+  "3.35.0": [
+    t("🛠️ Evler ve ganimetler doğru yerde; yan tutulan telefonda hikâye ekrana sığar."),
+    t("📱 Başla düğmesi her telefonda görünür; takılmayı azaltan düzeltmeler."),
+    t("🏃 Avcı, hayalet ve boss hızları yeniden ayarlandı."),
+    t("🗺️ 51 ülkenin haritası kendi biçiminde; dokunup büyüttüğün mini harita."),
+    t("🏁 Orman, Kumsal ve Perili Mezarlık yarış pistleri yenilendi."),
+    t("🪃 Yeni silahlar: bumerang, keskin pervane ve fırıldak testere."),
+    t("⚽ Arkadaşlarla Hayalet Topu, lobide küçük oyunlar."),
+    t("🎖️ Yardımcı birlik çağır; bombardıman balonu daha güçlü."),
+    t("🐬 Denizlerde yunuslar ve balinalar; sarnıç ve yeraltı şehri."),
+    t("🔧 Onarım Merkezi, daha canlı avcılar, ekrana sığan menüler."),
+  ],
   "3.34.0": [
     t("📱 Başla düğmesi her telefonda görünür; takılmayı azaltan düzeltmeler."),
     t("🏃 Avcı, hayalet ve boss hızları yeniden ayarlandı."),

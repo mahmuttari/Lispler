@@ -2534,6 +2534,8 @@ I18N.hi = {
   "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "हर दिन खेलो, लड़ी बढ़ाओ; 7वें दिन बड़ा इनाम!",
   "Sıradaki ödül:": "अगला इनाम:",
   "En uzun seri:": "सबसे लंबी लड़ी:",
+  "📱 Başla düğmesi her telefonda görünür; takılmayı azaltan düzeltmeler.": "📱 शुरू बटन हर फ़ोन पर दिखता है; अटकना कम करने वाले सुधार।",
+  "🏃 Avcı, hayalet ve boss hızları yeniden ayarlandı.": "🏃 शिकारी, भूत और बॉस की गति फिर से संतुलित।",
   "🗺️ 51 ülkenin haritası kendi biçiminde; dokunup büyüttüğün mini harita.": "🗺️ 51 देशों के नक्शे अपने असली आकार में, और बड़ा होने वाला मिनी नक्शा।",
   "🏁 Orman, Kumsal ve Perili Mezarlık yarış pistleri yenilendi.": "🏁 जंगल, समुद्र तट और भूतिया कब्रिस्तान के ट्रैक नए रूप में।",
   "🪃 Yeni silahlar: bumerang, keskin pervane ve fırıldak testere.": "🪃 नए हथियार: बूमरैंग, तेज़ प्रोपेलर और घूमती आरी।",

@@ -2534,6 +2534,8 @@ I18N.zh = {
   "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "每天来玩，连胜越来越长；第 7 天有大奖！",
   "Sıradaki ödül:": "下一个奖励：",
   "En uzun seri:": "最长连胜：",
+  "📱 Başla düğmesi her telefonda görünür; takılmayı azaltan düzeltmeler.": "📱 开始按钮在每部手机上都能看到；并修复了部分卡顿。",
+  "🏃 Avcı, hayalet ve boss hızları yeniden ayarlandı.": "🏃 重新调整了猎人、幽灵和首领的速度。",
   "🗺️ 51 ülkenin haritası kendi biçiminde; dokunup büyüttüğün mini harita.": "🗺️ 51 个国家的地图呈现真实轮廓，还有可放大的小地图。",
   "🏁 Orman, Kumsal ve Perili Mezarlık yarış pistleri yenilendi.": "🏁 森林、海滩和闹鬼墓地赛道全面翻新。",
   "🪃 Yeni silahlar: bumerang, keskin pervane ve fırıldak testere.": "🪃 新武器：回旋镖、锋利螺旋桨和旋转电锯。",

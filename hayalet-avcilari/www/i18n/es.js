@@ -2534,6 +2534,8 @@ I18N.es = {
   "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "¡Juega cada día para aumentar tu racha; gran premio el día 7!",
   "Sıradaki ödül:": "Próximo premio:",
   "En uzun seri:": "Racha más larga:",
+  "📱 Başla düğmesi her telefonda görünür; takılmayı azaltan düzeltmeler.": "📱 El botón Empezar se ve en todos los teléfonos; menos tirones.",
+  "🏃 Avcı, hayalet ve boss hızları yeniden ayarlandı.": "🏃 Velocidades de cazadores, fantasmas y jefes reajustadas.",
   "🗺️ 51 ülkenin haritası kendi biçiminde; dokunup büyüttüğün mini harita.": "🗺️ 51 mapas con la forma de cada país y un minimapa ampliable.",
   "🏁 Orman, Kumsal ve Perili Mezarlık yarış pistleri yenilendi.": "🏁 Pistas renovadas: bosque, playa y cementerio embrujado.",
   "🪃 Yeni silahlar: bumerang, keskin pervane ve fırıldak testere.": "🪃 Armas nuevas: bumerán, hélice afilada y sierra giratoria.",

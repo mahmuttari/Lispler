@@ -2534,6 +2534,8 @@ I18N.en = {
   "Her gün oyna, seri büyüsün; 7. günde büyük ödül!": "Play every day to grow your streak; big reward on day 7!",
   "Sıradaki ödül:": "Next reward:",
   "En uzun seri:": "Longest streak:",
+  "📱 Başla düğmesi her telefonda görünür; takılmayı azaltan düzeltmeler.": "📱 The Start button shows on every phone; fixes to reduce stutter.",
+  "🏃 Avcı, hayalet ve boss hızları yeniden ayarlandı.": "🏃 Hunter, ghost and boss speeds have been rebalanced.",
   "🗺️ 51 ülkenin haritası kendi biçiminde; dokunup büyüttüğün mini harita.": "🗺️ 51 country maps in their real shapes, plus a mini map you can enlarge.",
   "🏁 Orman, Kumsal ve Perili Mezarlık yarış pistleri yenilendi.": "🏁 Forest, Beach and Haunted Graveyard race tracks rebuilt.",
   "🪃 Yeni silahlar: bumerang, keskin pervane ve fırıldak testere.": "🪃 New weapons: boomerang, sharp propeller and spinning saw.",

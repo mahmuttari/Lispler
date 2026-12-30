@@ -44,10 +44,10 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
+📱 The Start button shows on every phone; fixes to reduce stutter.
+🏃 Hunter, ghost and boss speeds have been rebalanced.
 🗺️ 51 country maps in their real shapes, plus a mini map you can enlarge.
 🏁 Forest, Beach and Haunted Graveyard race tracks rebuilt.
 🪃 New weapons: boomerang, sharp propeller and spinning saw.
 ⚽ Ghost Ball with friends and mini games in the lobby.
 🎖️ Call in a support squad; the bomber balloon is stronger.
-🐬 Dolphins and whales at sea; a cistern and an underground city.
-🔧 Repair Center, livelier hunters, menus that fit your screen.

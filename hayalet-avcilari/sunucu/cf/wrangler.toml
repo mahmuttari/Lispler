@@ -1,0 +1,19 @@
+# SRV1: Cloudflare Worker + Durable Object (oda sunucusu). 8 Aralık 2026: DENEME olarak yayınlandı, oyuna bağlı değil.
+# Yayın (sunucu/cf klasöründen):  node genel-hazirla.mjs && npx wrangler deploy
+# Yerel deneme (hesaba gönderim yok):  node genel-hazirla.mjs && npx wrangler dev --port 8799
+# Kaldırma (geri dönüş):  npx wrangler delete
+name = "hayalet-avcilari-oda"
+main = "worker.js"
+compatibility_date = "2025-03-01"
+
+# Deneme istemcisi (index.html + çekirdek): genel-hazirla.mjs üretir, git'e girmez. Durağan dosya istekleri Worker isteği sayılmaz.
+[assets]
+directory = "./genel"
+
+[[durable_objects.bindings]]
+name = "ODA"
+class_name = "OdaNesnesi"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OdaNesnesi"]

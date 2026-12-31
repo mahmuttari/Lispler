@@ -1,0 +1,314 @@
+{
+ "kinkin": [
+  {
+   "k": "katilan",
+   "m": "Vızz! Bir şey mi dedin? Fren sesinden duyamadım!"
+  },
+  {
+   "k": "gezgin",
+   "m": "Dünyayı dolaşacağım, dedim. Sen hep böyle hızlı mısın?"
+  },
+  {
+   "k": "katilan",
+   "m": "İlk hayaletimi bisikletle kovaladığım günden beri! Bir saniye... Dünya turu mu dedin?"
+  },
+  {
+   "k": "gezgin",
+   "m": "Evet! Önden koşup yolunu kaybetmiş hayaletleri bulmaya var mısın?"
+  },
+  {
+   "k": "katilan",
+   "m": "Varım! Bağcıklarım sıkı, enerji tabancam dolu. İlk durağa kadar yarışalım mı?"
+  },
+  {
+   "k": "gezgin",
+   "m": "Olur da önce şu freni biraz yağlayalım. Kulaklarım hâlâ çınlıyor!"
+  }
+ ],
+ "veryi": [
+  {
+   "k": "katilan",
+   "m": "Hele dur, şu çekici bir yere koyayım da rahat rahat konuşalım."
+  },
+  {
+   "k": "gezgin",
+   "m": "Of! Yer titredi. Bunu bütün gün tek elle mi taşıyorsun?"
+  },
+  {
+   "k": "katilan",
+   "m": "Eh, dedemin demirci dükkânında büyüdüm. Alıştım artık. Ver, çantanı da alayım."
+  },
+  {
+   "k": "gezgin",
+   "m": "Yalnız ben dünyayı dolaşmaya gidiyorum. O çantayı epey taşıman gerekecek!"
+  },
+  {
+   "k": "katilan",
+   "m": "Biraz yavaş yürürüm. Sana uyarsa yolun yarısında çanta bende, yarısında sende."
+  },
+  {
+   "k": "gezgin",
+   "m": "Anlaştık. Çekiç de yolun tamamında sende kalsın!"
+  }
+ ],
+ "kornet": [
+  {
+   "k": "katilan",
+   "m": "Şşş... Şu uzaktaki minik hayalete el sallar mısın?"
+  },
+  {
+   "k": "gezgin",
+   "m": "Hangi tarafa? Şu an tek görebildiğim kabarık mor tüyler."
+  },
+  {
+   "k": "katilan",
+   "m": "Ah, pardon. Şöyle yanıma geç. Şimdi kristal asamın ucundan bak."
+  },
+  {
+   "k": "gezgin",
+   "m": "Aa, o da iki eliyle birden el sallıyor! Kim bilir kaç tanesini görmeden geçtim."
+  },
+  {
+   "k": "katilan",
+   "m": "Dilersen ben de geleyim. Sihirle en uzaktakini bile bulurum. İlk selamı sen verirsin."
+  },
+  {
+   "k": "gezgin",
+   "m": "Seve seve! Bak, hâlâ sallıyor. Gidip biraz sohbet edelim mi?"
+  }
+ ],
+ "mark": [
+  {
+   "k": "katilan",
+   "m": "Dur dur dur! O haritanın köşesinde az önce bir şey parladı. Hazine mi arıyorsun?"
+  },
+  {
+   "k": "gezgin",
+   "m": "Haritada saklı hatıraları arıyorum. Ufacık bir parıltıyı nasıl gördün?"
+  },
+  {
+   "k": "katilan",
+   "m": "Hazine avcısıyım! Bir para yere düşerken daha sesini duymadan kaparım. Çantamı açsana."
+  },
+  {
+   "k": "gezgin",
+   "m": "Pusula, üç harita... Geri kalan her şey yeniyor galiba?"
+  },
+  {
+   "k": "katilan",
+   "m": "Yedek pusulayı saymazsak evet. Beni de yanına alırsan sandviçlerin yarısı senin!"
+  },
+  {
+   "k": "gezgin",
+   "m": "Gel tabii! Yalnız şu peynirlinin altından bir harita daha çıktı."
+  }
+ ],
+ "kent": [
+  {
+   "k": "katilan",
+   "m": "Şu hayaletin yanına biraz otursak olur mu?"
+  },
+  {
+   "k": "gezgin",
+   "m": "Olur. Az önce evini sordum. Başını eğip öylece kaldı."
+  },
+  {
+   "k": "katilan",
+   "m": "Ben de öyle yapmıştım. Hayaletlerin dünyasında kaybolduğumda."
+  },
+  {
+   "k": "gezgin",
+   "m": "Oradan geri dönmeyi başaran tek çocuk sen misin? Nasıl yardım edebiliriz ona?"
+  },
+  {
+   "k": "katilan",
+   "m": "Önce biraz yanında kalalım. Sonra ben de sizinle gelirim. Dönüş yolunu birlikte ararız."
+  },
+  {
+   "k": "gezgin",
+   "m": "Tamam. Bak, sana yer açtı bile."
+  }
+ ],
+ "ponko": [
+  {
+   "k": "katilan",
+   "m": "Selam yolcu! Şu koca şapkanın altına bir de sen sığarsın. Biraz gölge ister misin?"
+  },
+  {
+   "k": "gezgin",
+   "m": "Sağ ol! Aa, burada bir hayalet de varmış."
+  },
+  {
+   "k": "katilan",
+   "m": "Bizim kasabadan beri peşimde. Şerif oldum olalı ilk kez biri şapkamın altında uyukluyor."
+  },
+  {
+   "k": "gezgin",
+   "m": "Belki de evinin yolunu arıyordur. Dünyayı dolaşıp kaybolanlara yardım edeceğiz. Gelir misin?"
+  },
+  {
+   "k": "katilan",
+   "m": "Şerif yıldızımı bir parlatayım, hemen çıkalım! Haydi bakalım, ufaklık uyanmış mı?"
+  },
+  {
+   "k": "gezgin",
+   "m": "Yok, hâlâ horluyor. Şapkanı sıkı tut da rüzgâr keyfini bozmasın!"
+  }
+ ],
+ "gul": [
+  {
+   "k": "katilan",
+   "m": "Senden küçük bir ricam var. Tacımı bir an tutar mısın?"
+  },
+  {
+   "k": "gezgin",
+   "m": "Tabii. Şu yayını omzuna asana kadar mı?"
+  },
+  {
+   "k": "katilan",
+   "m": "Evet, yayın kirişi hep tacıma takılıyor. Sarayda tahtta otururken böyle bir derdim yoktu."
+  },
+  {
+   "k": "gezgin",
+   "m": "Peki, hiç özlüyor musun tahtını?"
+  },
+  {
+   "k": "katilan",
+   "m": "Bazen. Özellikle de oturacak yer bulamayınca! Söylesene, yolculuğa bir okçu daha katılabilir mi?"
+  },
+  {
+   "k": "gezgin",
+   "m": "Memnuniyetle! Al bakalım tacını. Şimdi de ben haritayı açayım, ilk hatırayı kim görecek?"
+  }
+ ],
+ "rani": [
+  {
+   "k": "katilan",
+   "m": "Biraz mola versek mi? Peşinden gelen minik hayaletin gözleri kapanıyor."
+  },
+  {
+   "k": "gezgin",
+   "m": "Yoruldu mu acaba? Oysa ayakları yere bile değmiyor."
+  },
+  {
+   "k": "katilan",
+   "m": "Sen de yüzerken yere basmıyorsun. Yorulmuyor musun?"
+  },
+  {
+   "k": "gezgin",
+   "m": "Hem de nasıl! İyi ki fark ettin. Bizimle gelip ona göz kulak olur musun?"
+  },
+  {
+   "k": "katilan",
+   "m": "Olurum! Şifalı kalbim ikinize de yeter. Sen de otur bakayım, biraz su iç."
+  },
+  {
+   "k": "gezgin",
+   "m": "Sağ ol. Yalnız biraz daha kısık sesle konuşalım. Omzumda uyuyakaldı."
+  }
+ ],
+ "beti": [
+  {
+   "k": "katilan",
+   "m": "Şıp şıp şıp... Ay, dur! Sana sarılmadan önce biraz süzüleyim."
+  },
+  {
+   "k": "gezgin",
+   "m": "Gölün içinden mi geldin? Bir de... Burnuma çilek kokusu mu geliyor?"
+  },
+  {
+   "k": "katilan",
+   "m": "Evet, ikisine de evet! Şeker fabrikasında bugün çilekli şeker yaptık. Berem bile çilek kokuyor!"
+  },
+  {
+   "k": "gezgin",
+   "m": "Şu lolipoplu bere mi? Peki, gölden geçerken şeker topların erimedi mi?"
+  },
+  {
+   "k": "katilan",
+   "m": "Onları başımın üstünde taşıdım! Ben de seninle geleyim mi? Hayaletleri tatlı tatlı uğurlarız."
+  },
+  {
+   "k": "gezgin",
+   "m": "Gel! Bir dahaki gölde şekerleri ben taşırım. Sen de rahat rahat yüzersin."
+  }
+ ],
+ "fanatik": [
+  {
+   "k": "katilan",
+   "m": "Bir, iki, üç... Nunçakuyu çevir, dur ve eğil!"
+  },
+  {
+   "k": "gezgin",
+   "m": "Seni alkışlayan şu hayaletler de mi ders alıyor?"
+  },
+  {
+   "k": "katilan",
+   "m": "Onlar seyirci. Dağdaki ustam siyah kuşağımı verdiğinde bile bu kadar alkış almamıştım!"
+  },
+  {
+   "k": "gezgin",
+   "m": "Bir kez daha yapsana. Bu sefer ben de deneyeyim."
+  },
+  {
+   "k": "katilan",
+   "m": "Önce denge. Tek ayak üstünde dur, derin bir nefes al... İstersen yol boyunca çalışırız."
+  },
+  {
+   "k": "gezgin",
+   "m": "Demek sen de geliyorsun! Peki, öbür ayağımı ne zaman yere koyabilirim?"
+  }
+ ],
+ "silsen": [
+  {
+   "k": "katilan",
+   "m": "Yüzüne ılık bir esinti geldi mi? Asamın ucundaki papatya yine baharı erkenden getirdi."
+  },
+  {
+   "k": "gezgin",
+   "m": "Geldi! Bir de taze çimen kokusu... O papatya ne zamandır orada?"
+  },
+  {
+   "k": "katilan",
+   "m": "O kadar uzun zaman oldu ki unuttum. Bir tek yaprağı bile solmadı."
+  },
+  {
+   "k": "gezgin",
+   "m": "Şu haritaya da bir koklatsak mı? Zavallının bütün renkleri solmuş."
+  },
+  {
+   "k": "katilan",
+   "m": "Deneyelim! Ben de sizinle gelirim. Çiçek toplarım hayaletlere değince nasıl ışıldıyorlar, görürsün."
+  },
+  {
+   "k": "gezgin",
+   "m": "Bak, haritanın üstüne bir arı kondu. Galiba papatyanı biraz daha yaklaştırman gerekecek!"
+  }
+ ],
+ "sercin": [
+  {
+   "k": "katilan",
+   "m": "Sonunda buldum seni! Rüzgâr büyük bir yolculuktan söz etti, serçeler de yolunu tarif etti."
+  },
+  {
+   "k": "gezgin",
+   "m": "Şu üçü mü? Az önce başımın üstünde dönüp duruyorlardı. Ne dediler?"
+  },
+  {
+   "k": "katilan",
+   "m": "Biri sağa git dedi, biri sola. En küçüğü de gagamla gösteririm deyip önüme düştü!"
+  },
+  {
+   "k": "gezgin",
+   "m": "İyi ki onu dinlemişsin! Sen de gökyüzünden bize yol gösterir misin?"
+  },
+  {
+   "k": "katilan",
+   "m": "Elbette! Ben rüzgârla yarışırken tüylerim de en iyi saklanan hayaleti bile bulur."
+  },
+  {
+   "k": "gezgin",
+   "m": "O zaman havalanalım! Dur, küçük serçe yine bir şey söylüyor. Bu kez nereye gidiyoruz?"
+  }
+ ]
+}

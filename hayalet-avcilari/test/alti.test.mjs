@@ -27,6 +27,11 @@ const OLCUM_MS = 8000;
 // Ölçülen iki cihazın işlemci yavaşlatması. 2 kat: cevrimici.test.mjs ile aynı. 4 katta altı tarayıcı 4 çekirdekli test
 // makinesini paylaşınca kare hızı çalıştırmadan çalıştırmaya 26–41 arasında oynuyor (README › 3.12.2).
 const CPU = Number(process.env.CPU || 2);
+// A2 (YEREL-TAM): ölçülen iki cihaza kötü mobil ağ benzetimi (isteğe bağlı): AG_GECIKME=ms (tek yön gecikme, varsayılan 40),
+// AG_KAYIP=% (paket kaybı; WebSocket TCP olduğundan yeniden gönderim gecikmesi ve oynaklık olarak görünür). Örnek:
+//   AG_GECIKME=180 AG_KAYIP=3 node test/alti.test.mjs
+const AG_GECIKME = Number(process.env.AG_GECIKME || 40);
+const AG_KAYIP = Number(process.env.AG_KAYIP || 0);
 const TURDA = process.argv.includes('--tur');
 const TUR_ULKE = 'KE';
 const { chromium } = await import(pathToFileURL(PW).href);
@@ -73,7 +78,7 @@ async function sayfaAc(b, ad, olcum) {
     await r.fulfill({ status: 200, contentType: 'text/javascript', body: govde });
   });
   await p.route(/firestore\.googleapis\.com|googlesyndication|doubleclick/, (r) => r.abort());
-  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); });
+  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForTimeout(300);
   await p.evaluate((ad) => {
@@ -96,13 +101,15 @@ async function sayfaAc(b, ad, olcum) {
   }, ad);
   const cdp = await ctx.newCDPSession(p);
   await cdp.send('Network.enable');
-  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: 2_000_000, uploadThroughput: 750_000 });
+  const kosul = { offline: false, latency: olcum ? AG_GECIKME : 40, downloadThroughput: 2_000_000, uploadThroughput: 750_000 };
+  if (olcum && AG_KAYIP > 0) Object.assign(kosul, { packetLoss: AG_KAYIP, packetQueueLength: 0, packetReordering: false });
+  await cdp.send('Network.emulateNetworkConditions', kosul);
   if (olcum) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   // RTDB WebSocket çerçeveleri (metin JSON): ölçüm penceresinde gelen ve giden bayt
   const ag = { al: 0, ver: 0, acik: false };
   cdp.on('Network.webSocketFrameReceived', (e) => { if (ag.acik) ag.al += e.response.payloadData.length; });
   cdp.on('Network.webSocketFrameSent', (e) => { if (ag.acik) ag.ver += e.response.payloadData.length; });
-  return { ad, ctx, p, hatalar, ag };
+  return { ad, ctx, p, hatalar, ag, cdp };
 }
 
 // Oyuncu daire çizerek dolaşır ve ölmez (ölçüm süresince)
@@ -242,7 +249,7 @@ try {
   });
   if (TURDA) {
     const ulkeler = await Promise.all(hepsi.map((s) => s.p.evaluate(() => (game.dunyaTuru && turUlkesi() ? turUlkesi().kod : null))));
-    const muzikler = await Promise.all([H, K].map((s) => s.p.waitForFunction((kod) => muzikDurumu().calan === 'dongu' && muzikDurumu().kod === kod,
+    const muzikler = await Promise.all([H, K].map((s) => s.p.waitForFunction((kod) => ['dongu', 'tam'].includes(muzikDurumu().calan) && muzikDurumu().kod === kod,
       TUR_ULKE, { timeout: 30000 }).then(() => 'dongu', () => s.p.evaluate(() => muzikDurumu().calan))));
     sina(`altısı Dünya Turu'nda ${TUR_ULKE}'da; kurucu ve Ayşe'de ülkenin müziği çalıyor (${ulkeler.join(' ')} · müzik ${muzikler.join(' ')})`, () => {
       assert.deepEqual(ulkeler, hepsi.map(() => TUR_ULKE));
@@ -262,7 +269,7 @@ try {
     for (const [ad, v] of [['kurucu', ah], ['Ayşe', ak]]) assert.ok(v.fps >= 30 && v.p95 <= 100, `${ad}: ${v.fps} fps, %95 kare ${v.p95} ms`);
     assert.ok(ak.durumSn >= 5, `Ayşe: saniyede ${ak.durumSn} durum`);
   });
-  sina(`istemcide hayalet sıçramaz (${sicrama.kare} kare, en büyük adım ${Math.round(sicrama.enBuyuk)} px)`, () => {
+  sina(`istemcide hayalet sıçramaz${AG_GECIKME !== 40 || AG_KAYIP ? ` (ağ: ${AG_GECIKME} ms gecikme, %${AG_KAYIP} kayıp)` : ''} (${sicrama.kare} kare, en büyük adım ${Math.round(sicrama.enBuyuk)} px)`, () => {
     assert.ok(sicrama.kare > 100, 'yeterli kare yok');
     assert.equal(sicrama.sicrama, 0);
   });
@@ -271,7 +278,19 @@ try {
   // 5) Ayşe hayalet olur: oyun iki ölçülen cihazda da akar, tur sürer
   await K.p.evaluate(() => { window.__olsun = true; game.player.invuln = 0; game.player.hp = 1; damagePlayer(); });
   await H.p.waitForTimeout(800);
+  // ALTI_PROFIL=1: ölüm sonrası ölçüm penceresinde kurucu ve Ayşe'nin örnekleyici profili (en pahalı işlevler yazılır)
+  const profil = !!process.env.ALTI_PROFIL;
+  if (profil) for (const s of [H, K]) { await s.cdp.send('Profiler.enable'); await s.cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await s.cdp.send('Profiler.start'); }
   const [oh, ok] = await Promise.all([akis(H, 3000), akis(K, 3000)]);
+  if (profil) for (const s of [H, K]) {
+    const { profile: pr } = await s.cdp.send('Profiler.stop');
+    const dg = new Map(pr.nodes.map((n) => [n.id, n])), eb = new Map(); for (const n of pr.nodes) for (const c of (n.children || [])) eb.set(c, n.id);
+    const adi = (cf) => `${cf.functionName || '(anon)'} ${cf.url.split('/').pop()}:${cf.lineNumber + 1}`; const top = new Map(), kendi = new Map(); let i = 0;
+    for (const id of pr.samples) { const d = (pr.timeDeltas[i++] || 0) / 1000; kendi.set(adi(dg.get(id).callFrame), (kendi.get(adi(dg.get(id).callFrame)) || 0) + d);
+      const gor = new Set(); let x = id; while (x) { const k = adi(dg.get(x).callFrame); if (!gor.has(k)) { top.set(k, (top.get(k) || 0) + d); gor.add(k); } x = eb.get(x); } }
+    console.log(`-- profil ${s.ad} (kendi)`); for (const [k, v] of [...kendi].sort((a2, b2) => b2[1] - a2[1]).slice(0, 12)) console.log(`${v.toFixed(0).padStart(6)}  ${k}`);
+    console.log(`-- profil ${s.ad} (toplam)`); for (const [k, v] of [...top].sort((a2, b2) => b2[1] - a2[1]).slice(0, 30)) console.log(`${v.toFixed(0).padStart(6)}  ${k}`);
+  }
   const oluDurum = {
     olu: await K.p.evaluate(() => !!game.player.dead),
     hostGoruyor: await H.p.evaluate((uid) => !!(online.remotePlayers[uid] && online.remotePlayers[uid].dead), await K.p.evaluate(() => online.uid)),

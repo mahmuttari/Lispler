@@ -1,0 +1,51 @@
+AF: AF-01=İstalif testisi; AF-07=Uçurtma; AF-09=Pakol şapka; AF-05=Nan ekmeği; AF-04=Kabili pilav tabağı; AF-06=Lacivert taşı; AF-08=Kuru kayısı kasesi; AF-02=Rebab
+AO: AO-01=Muamba tenceresi; AO-07=Pano kumaşı; AO-06=Baobab ağacı; AO-02=Marimba; AO-09=Telden oyuncak araba; AO-10=Palmiye yelpaze; AO-08=Sisal sepet
+AR: AR-01=Mate kabağı; AR-02=Empanada tabağı; AR-04=Asado ızgarası; AR-08=Fileteado süs panosu; AR-10=Chimichurri kasesi; AR-06=Alfajor kutusu
+BD: BD-01=Toprak çömlek; BD-08=Şapla nilüferi; BD-04=Ektara; BD-10=Rikşa sanatı panosu; BD-02=Jüt çanta; BD-06=Mişti doi kabı; BD-09=Pitha keki
+BR: BR-01=Futbol topu; BR-03=Pandeiro; BR-08=Peynirli ekmek sepeti; BR-07=Brigadeiro tepsisi; BR-09=Hamak; BR-02=Açaí kasesi; BR-06=Parmak arası terlik; BR-04=Feijoada tenceresi
+CA: CA-01=Akçaağaç şurubu sürahisi; CA-07=Kütük kulübe; CA-02=Kano; CA-05=Ponponlu bere; CA-06=Kar ayakkabısı; CA-10=İnukşuk taş yığını; CA-08=Kırmızı akçaağaç yaprakları
+CD: CD-01=Likembe; CD-02=Kuba kumaşı; CD-03=Pondu tenceresi; CD-10=Hurma yağı kavanozu; CD-06=Muz salkımı; CD-09=Rumba gitarı
+CI: CI-01=Cembe davulu; CI-02=Kakao meyvesi sepeti; CI-10=Senufo taburesi; CI-06=Rafya yelpaze; CI-05=Korhogo kumaşı; CI-07=Ananas
+CN: CN-01=Yixing demliği; CN-07=Mavi beyaz porselen vazo; CN-09=Abaküs; CN-06=Erişte kasesi; CN-02=Kırmızı fener; CN-08=Kırmızı Çin düğümü; CN-03=Buharlıkta mantı; CN-04=İpek yelpaze
+CO: CO-01=Çiva otobüsü oyuncağı; CO-10=Tropik meyve sepeti; CO-08=Tiple gitarı; CO-07=Balmumu palmiyesi; CO-02=Vueltiao şapkası; CO-05=Kolombiya kahvesi fincanı; CO-06=Zümrüt; CO-03=Vayuu çantası
+DE: DE-01=Guguklu saat; DE-07=Fachwerk ev maketi; DE-09=Okul külahı; DE-04=Tahta oyuncak tren; DE-02=Bretzel; DE-03=Kara Orman pastası; DE-08=Kapaklı taş sürahi; DE-05=Sosis tabağı
+DZ: DZ-01=Kuskus tenceresi; DZ-10=Hurma lifi sepet; DZ-03=Kabil testisi; DZ-05=Mandol; DZ-02=Kesra ekmeği; DZ-06=Hurma fidanı; DZ-04=Kabil gümüş broşu
+EG: EG-01=Piramit maketi; EG-10=Bakır tepsi; EG-07=Darbuka; EG-04=Felucca yelkenlisi; EG-02=Papirüs resmi; EG-03=Koşari kasesi
+ES: ES-07=Botijo testisi; ES-09=Portakal kasası; ES-02=Yelpaze; ES-06=Churros kabı; ES-03=İspanyol gitarı; ES-08=Zeytin ağacı saksısı; ES-04=Kastanyet; ES-10=La Mancha yel değirmeni
+ET: ET-01=Cebena kahve demliği; ET-09=Kahve kavurma tavası; ET-03=İnjera tabağı; ET-05=Kahve fincanı tepsisi; ET-10=Berbere baharatı; ET-02=Mesob sepeti; ET-07=Masenko; ET-04=Krar
+FR: FR-10=Bakır tencere; FR-06=Lavanta demeti; FR-01=Eyfel Kulesi maketi; FR-03=Kruvasan tabağı; FR-07=Makaron kutusu; FR-08=Kafe masası
+GB: GB-01=Kırmızı telefon kulübesi; GB-07=Çift katlı otobüs oyuncağı; GB-03=Çaydanlık ve fincan; GB-05=Şemsiye; GB-04=Fish and chips külahı; GB-08=Melon şapka
+GH: GH-01=Aşanti taburesi; GH-09=Oware oyunu; GH-10=Kızarmış muz külahı; GH-05=Kakao meyveleri; GH-04=Konuşan davul; GH-06=Adinkra mührü; GH-08=Boncuk bilezik
+ID: ID-01=Kendang davulu; ID-08=Camu bitki şişeleri; ID-06=Becak oyuncağı; ID-07=Rattan sandalye; ID-10=Tongkonan evi; ID-02=Batik kumaş; ID-04=Nasi goreng
+IN: IN-01=Tabla; IN-09=Cutti ayakkabı; IN-05=Patang uçurtma; IN-03=Çay ocağı; IN-07=Thali tabağı; IN-04=Baharat kutusu
+IQ: IQ-01=Mudhif kamış evi; IQ-03=Irak udu; IQ-09=Meşhuf kayığı; IQ-08=Kil küp; IQ-02=Kliça kurabiyesi; IQ-10=İncir kasesi; IQ-05=Samun ekmeği; IQ-07=Mavi çini pano
+IR: IR-01=Hatemkâri kutu; IR-10=Gez helvası kutusu; IR-07=Mineli tabak; IR-02=İran halısı; IR-04=Tahdig pilavı; IR-06=Kalemkâr kumaş
+IT: IT-01=Moka demliği; IT-07=Zeytinyağı şişesi; IT-08=Limon ağacı saksısı; IT-05=Gondol maketi; IT-09=Skuter oyuncağı; IT-10=Murano cam vazo
+JP: JP-01=Tetsubin demliği; JP-05=Bonsai; JP-02=Suşi tabağı; JP-09=Ramen kasesi; JP-06=Şamisen; JP-07=Kendama
+KE: KE-01=Sabuntaşı kâse; KE-06=Sukuma tabağı; KE-07=Çay yaprağı sepeti; KE-09=Akasya ağacı; KE-05=Nyama choma ızgarası; KE-10=Mandazi tabağı
+KR: KR-01=Onggi küpü; KR-02=Kimçi kasesi; KR-04=Gayageum; KR-06=Yut oyunu; KR-08=Seladon vazo; KR-07=Hanok maketi; KR-10=Tteok pirinç keki; KR-03=Bibimbap kasesi
+MA: MA-01=Tajin; MA-09=Boyalı seramik kâse; MA-04=Deri puf; MA-08=Berberi halısı; MA-10=Hurma kasesi
+MG: MG-01=Valiha; MG-06=Antaimoro kâğıdı; MG-04=Lamba şalı; MG-08=Değerli taş yığını; MG-10=Gül ağacı kutu; MG-02=Vanilya çubukları; MG-07=Yolcu palmiyesi; MG-05=Laokalı pilav kasesi
+MM: MM-01=Lake kutu; MM-07=Lahpet salatası; MM-03=Longyi kumaşı; MM-06=Kâğıt şemsiye; MM-05=Saung arpı; MM-10=Yeşim taşı; MM-02=Tanaka odunu
+MX: MX-01=Molcajete havanı; MX-09=Sarape battaniye; MX-05=Marakas; MX-06=Talavera vazo; MX-04=Taco tabağı; MX-03=Pinyata
+MY: MY-01=Rantang sefertası; MY-04=Nasi lemak paketi; MY-02=Vau uçurtma; MY-06=Gasing topacı; MY-08=Kompang def; MY-10=Durian; MY-03=Songket kumaşı
+MZ: MZ-01=Piri piri kavanozu; MZ-06=Hindistan cevizi; MZ-08=Hasır şapka; MZ-07=Dau yelkenlisi; MZ-02=Kapulana kumaşı; MZ-09=Matapa tenceresi; MZ-04=Makonde abanoz kâse
+NG: NG-01=Toprak su küpü; NG-10=Yer fıstığı piramidi; NG-08=Mercan boncuk kolye; NG-07=Agbada kaftanı; NG-05=Döğme yam kasesi; NG-02=Adire kumaşı; NG-09=Çinçin kavanozu
+PE: PE-01=Chulucanas çömleği; PE-03=Çarango; PE-02=Çullo bere; PE-06=Patates sepeti; PE-08=Totora kamış kayığı; PE-04=Ceviche kasesi
+PH: PH-01=Cipni oyuncağı; PH-05=Adobo tenceresi; PH-02=Kapiz pencere; PH-06=Sungka oyunu; PH-09=Banduria; PH-03=Banig hasırı; PH-08=Salakot şapka; PH-10=Kalamansi kasesi
+PK: PK-01=Süslü çaydanlık; PK-08=Süslü kamyon oyuncağı; PK-09=Rilli yorganı; PK-07=Kulhar çay bardağı; PK-02=Multan mavi vazosu; PK-05=Biryani tenceresi; PK-06=Celebi tatlısı
+PL: PL-01=Bolesławiec demliği; PL-07=Akordeon; PL-08=Elma kasası; PL-09=Mantar sepeti; PL-04=Kehribar taşı; PL-10=Toruń zencefilli kurabiyesi; PL-03=Wycinanki kâğıt oyması; PL-06=Zakopane sandığı
+PS: PS-01=El Halil cam vazo; PS-09=Boyalı seramik tabak; PS-04=Tatriz minderi; PS-02=Zeytinyağı küpü; PS-03=Zahter kasesi; PS-05=Maklube tenceresi
+RU: RU-01=Gjel çaydanlığı; RU-05=Blini; RU-03=Hohloma kasesi; RU-02=Balalayka; RU-06=Valenki keçe çizme; RU-09=Pavlovo Posad şalı; RU-08=Huş kabuğu kutu; RU-07=Uşanka şapka
+SA: SA-01=Dallah; SA-05=Sadu minderi; SA-06=Hurma yaprağı sepet; SA-02=Fincan seti; SA-10=Hurma ağacı; SA-04=Kabsa tabağı; SA-03=Hurma tabağı; SA-08=Çöl çadırı
+SD: SD-01=Cabana kahve demliği; SD-04=Kisra ekmeği; SD-09=Tanbur lir; SD-05=Karkade sürahisi; SD-10=Zir su küpü; SD-07=Angarib yatağı; SD-03=Ful kasesi; SD-06=Arap zamkı
+TH: TH-01=Tuk tuk oyuncağı; TH-05=Ranat ksilofon; TH-10=Üçgen yastık; TH-02=Pad thai tabağı; TH-04=Bo Sang şemsiyesi; TH-09=Orkide saksısı
+TR: TR-06=Kilim; TR-01=Semaver; TR-02=İnce belli çay bardağı; TR-02=İnce belli çay bardağı; TR-03=Simit tepsisi; TR-07=Cezve; TR-10=Tavla; TR-08=Lokum kutusu; TR-04=İznik tabağı; TR-09=Mozaik lamba; TR-06=Kilim; TR-07=Cezve; TR-06=Kilim; TR-05=Bağlama
+TZ: TZ-01=Zanzibar kapısı maketi; TZ-10=Abanoz baston; TZ-08=Tanzanit taşı; TZ-03=Kanga kumaşı; TZ-09=Çapati yığını; TZ-04=Baharat sepetleri; TZ-02=Tinga tinga tablosu
+UA: UA-01=Toprak testi; UA-02=İşlemeli havlu; UA-05=Varenik kasesi; UA-08=Söğüt sepet; UA-10=Buğday demeti; UA-06=Korovay ekmeği
+UG: UG-01=Engoma davulu; UG-08=Gomesi elbisesi; UG-03=Ağaç kabuğu kumaşı; UG-06=Kapaklı örgü sepet; UG-07=Kahve dalı; UG-09=Papirüs hasır
+US: US-01=Jukebox; US-02=Sosisli sandviç; US-07=Sarı taksi oyuncağı; US-03=Beyzbol eldiveni; US-08=Banjo
+UZ: UZ-01=Pilav kazanı; UZ-10=Oymalı ahşap sütun; UZ-02=Suzani işlemesi; UZ-03=Non ekmeği; UZ-08=Kavun; UZ-05=Doppi takke; UZ-06=Atlas ipek kumaş; UZ-04=Rişton seramik kâse
+VN: VN-01=Fin kahve süzgeci; VN-06=Ao dai; VN-07=Hoi An feneri; VN-09=Banh chung keki; VN-08=Sepet kayık; VN-05=Dan bau; VN-03=Pho kasesi; VN-02=Non la şapka
+YE: YE-01=Sana kule evi maketi; YE-07=Kanbus udu; YE-03=Sidr balı kavanozu; YE-10=Ejder kanı ağacı; YE-08=Tihame hasır şapkası; YE-05=Selta taş çömleği; YE-02=Muha kahvesi çuvalı
+ZA: ZA-01=Potjie tenceresi; ZA-06=Braai mangalı; ZA-03=Vuvuzela; ZA-05=Rooibos çaydanlığı; ZA-04=Ndebele boncuk kolye; ZA-07=Biltong tahtası; ZA-08=Zulu sepeti

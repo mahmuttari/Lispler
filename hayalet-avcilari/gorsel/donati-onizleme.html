@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Ülke donatıları önizleme</title>
+<style>
+body{background:#243a2a;color:#e8f0e0;font:12px sans-serif;margin:8px}
+h1{font-size:16px}
+.u{display:inline-block;margin:4px;padding:4px;background:#1c2b21;border-radius:6px;vertical-align:top}
+.u b{display:block;text-align:center;margin-bottom:2px}
+canvas{background:#2f4a35;margin:2px;border-radius:4px}
+</style></head><body>
+<h1>Ülke donatıları (51 × 3): gövde + kodla hareket (oyun boyunun 2,2 katı). Üretim: araclar/donati_veri.py, kesim: araclar/gorsel_kes.py --ek DN01 ...</h1>
+<div id="k"></div>
+<script src="../www/gorsel/liste.js"></script>
+<script src="../www/ulke-canli-donati-veri.js"></script>
+<script src="../www/ulke-canli-donati.js"></script>
+<script>
+const KOK = "../www/gorsel/";
+const Z = 2.2, CW = 190, CH = 230;
+const liste = [];
+function yukle(ad) { return new Promise((c) => { const im = new Image(); im.onload = () => c(im); im.onerror = () => c(null); im.src = KOK + ad + ".webp"; }); }
+function tohum(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h / 4294967296; }
+(async () => {
+  const kap = document.getElementById("k");
+  for (const kod of Object.keys(ULKE_DONATI_VERI)) {
+    const u = document.createElement("div"); u.className = "u"; u.innerHTML = "<b>" + kod + "</b>"; kap.appendChild(u);
+    for (let i = 0; i < 3; i++) {
+      const v = ULKE_DONATI_VERI[kod][i], n = i + 1, b = ulkeDonatiBoyut(kod, n, v[2] * Z, v[1]);
+      const gim = await yukle(ulkeDonatiAnahtar(kod, n, "govde")), pim = await yukle(ulkeDonatiAnahtar(kod, n, "parca"));
+      const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH; cv.title = v[0] + " (" + v[1] + ")"; u.appendChild(cv);
+      const t = document.createElement("div"); t.style.cssText = "text-align:center;font-size:10px"; t.textContent = "";
+      liste.push({ cv, gim, pim, b, p: { tip: v[1], h: b ? b.gh : 0, w: b ? b.gw : 0, faz: tohum(kod + n), yon: 1, hz: tohum(kod + n + "h") }, ad: v[0] });
+    }
+  }
+  window.hazir = true;
+  const mf = ULKE_DONATI_MAFSAL;
+  function kare(ms) {
+    const t = ms / 1000;
+    for (const o of liste) {
+      const c = o.cv.getContext("2d"); c.clearRect(0, 0, CW, CH);
+      if (!o.gim || !o.pim || !o.b) continue;
+      const b = o.b, bx = CW / 2 - b.gw / 2, by = CH - 12 - b.gh;
+      c.drawImage(o.gim, bx, by, b.gw, b.gh);
+      const h = ulkeDonatiHareket(o.p, t, false), m = mf[o.p.tip], pw = b.pw * h.ol, ph = b.ph * h.ol;
+      c.save(); c.translate(bx + b.ax * b.gw + h.x, by + b.ay * b.gh + h.y); c.rotate(h.a); c.globalAlpha = h.al;
+      c.drawImage(o.pim, -m[0] * pw, -m[1] * ph, pw, ph); c.restore();
+      c.globalAlpha = 1; c.fillStyle = "#cfe"; c.font = "10px sans-serif"; c.textAlign = "center"; c.fillText(o.ad + " · " + o.p.tip, CW / 2, CH - 1);
+    }
+    requestAnimationFrame(kare);
+  }
+  requestAnimationFrame(kare);
+})();
+</script></body></html>

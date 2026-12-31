@@ -1,0 +1,27 @@
+{
+ "kaynak": "Meshy modeli render'ı (tak_kare.mjs)",
+ "yuzAci": 50,
+ "aci": 50,
+ "genislik": 258,
+ "yukseklik": 360,
+ "merkez": [
+  130.8,
+  260.2
+ ],
+ "arka": {
+  "taban": [
+   65.7,
+   199.6
+  ],
+  "r": 47.1,
+  "ry": 35.5
+ },
+ "on": {
+  "taban": [
+   199.2,
+   318.9
+  ],
+  "r": 47.0,
+  "ry": 35.4
+ }
+}

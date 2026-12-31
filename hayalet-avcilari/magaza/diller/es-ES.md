@@ -44,8 +44,10 @@ Gratis y sin compras con dinero real. Las monedas, los diamantes y las esmeralda
 
 ## Sürüm notu
 
-🎬 ¿Sin vidas en la Gira mundial? Mira un anuncio y sigue donde lo dejaste (3 veces por partida).
-🐊 Ahora hay cocodrilos en el agua: ¡si te quedas en la orilla, pueden morderte!
-🌉 Puentes de cuerda colgantes sobre los lagos: cruza rápido, ¡si te entretienes en medio, te caes al agua!
-🐾 ¡Llegan las mascotas: lleva un gato, un perro o un pájaro y atacad juntos a los fantasmas!
-🌿 Escóndete en los arbustos: los fantasmas no te ven; ya no aparecen a tu lado.
+🛠️ Casas y botines en su sitio; la historia cabe con el móvil en horizontal.
+📱 El botón Empezar se ve en todos los teléfonos; menos tirones.
+🏃 Velocidades de cazadores, fantasmas y jefes reajustadas.
+🗺️ 51 mapas con la forma de cada país y un minimapa ampliable.
+🏁 Pistas renovadas: bosque, playa y cementerio embrujado.
+🪃 Armas nuevas: bumerán, hélice afilada y sierra giratoria.
+⚽ Balón Fantasma con amigos y minijuegos en la sala.

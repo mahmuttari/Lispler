@@ -1,0 +1,143 @@
+{
+ "aciklama": "Harita proplarinin hazir modelleri. Yollar bu dosyaya gore. Kenney setleri CC0 (ham-arsiv/kutuphane/kenney). Meshy modelleri depodan. 'renk' verilirse tum materyallerin temel rengi haritanin mat paletine cekilir (Kenney nane yesili yerine).",
+ "modeller": {
+  "PROP_Bush": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Bush.glb",
+   "yukseklik_m": 0.8
+  },
+  "PROP_LampPost": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_LampPost.glb",
+   "yukseklik_m": 2.6
+  },
+  "PROP_TulipPot": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/flower_redA.glb",
+   "yukseklik_m": 0.7
+  },
+  "PROP_semb_TR_01": {
+   "glb": "../../www/model/bs-semb-TR-01.glb",
+   "yukseklik_m": 1.2
+  },
+  "LM_MaidensTower": {
+   "glb": "../../../../ham-arsiv/kutuphane/sketchfab/maidens-tower/source/model.glb",
+   "yukseklik_m": 5.0,
+   "lisans": "CC BY 4.0 - Maiden's Tower Miniature by typhoon476 (Sketchfab) - kunyede atif zorunlu"
+  },
+  "PROP_Log": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Log.glb",
+   "yukseklik_m": 0.6
+  },
+  "PROP_Sign": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Sign.glb",
+   "yukseklik_m": 1.6
+  },
+  "PROP_LeafPile": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/plant_flatShort.glb",
+   "yukseklik_m": 0.5,
+   "renk": [
+    0.55,
+    0.38,
+    0.12
+   ]
+  },
+  "PROP_Mushroom": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Mushroom.glb",
+   "yukseklik_m": 0.5
+  },
+  "PROP_Fence": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Fence.glb",
+   "yukseklik_m": 0.9
+  },
+  "PROP_Pumpkin": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Pumpkin.glb",
+   "yukseklik_m": 0.5
+  },
+  "PROP_Cart": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Cart.glb",
+   "yukseklik_m": 1.0
+  },
+  "PROP_VillageFountain": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/fantasy-town/Models/GLB format/fountain-round.glb",
+   "yukseklik_m": 0.35
+  },
+  "PROP_TreeRound": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/tree_default.glb",
+   "yukseklik_m": 3.2,
+   "renk": [
+    0.16,
+    0.36,
+    0.14
+   ]
+  },
+  "PROP_TreeCone": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/tree_cone.glb",
+   "yukseklik_m": 3.6,
+   "renk": [
+    0.1,
+    0.28,
+    0.12
+   ]
+  },
+  "PROP_JointStone": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/stone_smallFlatA.glb",
+   "yukseklik_m": 0.25,
+   "renk": [
+    0.6,
+    0.57,
+    0.52
+   ]
+  },
+  "PROP_TileStone": {
+   "glb": "../../../../ham-arsiv/kutuphane/kenney/nature/Models/GLTF format/stone_smallFlatB.glb",
+   "yukseklik_m": 0.25,
+   "renk": [
+    0.6,
+    0.57,
+    0.52
+   ]
+  },
+  "PROP_FairyChimneys": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/PROP_FairyChimneys.glb",
+   "yukseklik_m": 2.8
+  },
+  "PROP_Teapot": {
+   "glb": "../../www/model/bs-semb-TR-01.glb",
+   "yukseklik_m": 1.2
+  },
+  "MOD_Bridge_Full": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/MOD_Bridge_Main.glb",
+   "yukseklik_m": 1.0
+  },
+  "PROP_Bench": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Bench.glb",
+   "yukseklik_m": 0.9
+  },
+  "PROP_Crate": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Crate.glb",
+   "yukseklik_m": 1.1
+  },
+  "PROP_Barrel": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Barrel.glb",
+   "yukseklik_m": 0.9
+  },
+  "PROP_Planter": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Planter.glb",
+   "yukseklik_m": 0.8
+  },
+  "PROP_Rock": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Rock.glb",
+   "yukseklik_m": 0.6
+  },
+  "PROP_Scarecrow": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Scarecrow.glb",
+   "yukseklik_m": 1.7
+  },
+  "PROP_HayBale": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_HayBale.glb",
+   "yukseklik_m": 1.1
+  },
+  "PROP_Candles": {
+   "glb": "../../../../ham-arsiv/blender-harita/meshy/ortak/PROP_Candles.glb",
+   "yukseklik_m": 0.4
+  }
+ }
+}

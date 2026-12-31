@@ -1,0 +1,308 @@
+[
+  {
+    "kod": "AF",
+    "konan": 15,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "AO",
+    "konan": 12,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "AR",
+    "konan": 10,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "BD",
+    "konan": 13,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "BR",
+    "konan": 14,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "CA",
+    "konan": 10,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "CD",
+    "konan": 10,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "CI",
+    "konan": 8,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "CN",
+    "konan": 15,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "CO",
+    "konan": 15,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "DE",
+    "konan": 16,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "DZ",
+    "konan": 13,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "EG",
+    "konan": 10,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "ES",
+    "konan": 13,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "ET",
+    "konan": 15,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "FR",
+    "konan": 11,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "GB",
+    "konan": 10,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "GH",
+    "konan": 13,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "ID",
+    "konan": 11,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "IN",
+    "konan": 11,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "IQ",
+    "konan": 13,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "IR",
+    "konan": 11,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "IT",
+    "konan": 10,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "JP",
+    "konan": 11,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "KE",
+    "konan": 10,
+    "red": 0,
+    "bulgu": 2
+  },
+  {
+    "kod": "KR",
+    "konan": 14,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "MA",
+    "konan": 8,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "MG",
+    "konan": 14,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "MM",
+    "konan": 14,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "MX",
+    "konan": 12,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "MY",
+    "konan": 14,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "MZ",
+    "konan": 13,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "NG",
+    "konan": 11,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "PE",
+    "konan": 10,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "PH",
+    "konan": 14,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "PK",
+    "konan": 13,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "PL",
+    "konan": 14,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "PS",
+    "konan": 10,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "RU",
+    "konan": 14,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "SA",
+    "konan": 14,
+    "red": 0,
+    "bulgu": 2
+  },
+  {
+    "kod": "SD",
+    "konan": 14,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "TH",
+    "konan": 10,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "TR",
+    "konan": 15,
+    "red": 0,
+    "bulgu": 1
+  },
+  {
+    "kod": "TZ",
+    "konan": 13,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "UA",
+    "konan": 10,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "UG",
+    "konan": 9,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "US",
+    "konan": 9,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "UZ",
+    "konan": 13,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "VN",
+    "konan": 14,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "YE",
+    "konan": 11,
+    "red": 0,
+    "bulgu": 0
+  },
+  {
+    "kod": "ZA",
+    "konan": 11,
+    "red": 0,
+    "bulgu": 0
+  }
+]

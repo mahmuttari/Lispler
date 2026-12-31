@@ -59,7 +59,7 @@ async function sayfaAc(b, ad) {
     await r.fulfill({ status: 200, contentType: 'text/javascript', body: govde });
   });
   await p.route(/firestore\.googleapis\.com|googlesyndication|doubleclick/, (r) => r.abort());
-  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); });
+  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
   await p.goto(adres, { waitUntil: 'load' });
   await p.waitForTimeout(300);
   await p.evaluate((ad) => {
@@ -124,7 +124,7 @@ async function hepsiArkadas(sayfalar) {
 
 const sonuclar = [];
 function sina(ad, fn) {
-  try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.split('\n')[0]}`); }
+  try { fn(); sonuclar.push(`✓ ${ad}`); } catch (e) { sonuclar.push(`✗ ${ad}: ${e.message.replace(/\s+/g, ' ').slice(0, 400)}`); }
 }
 
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium', args: ['--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
@@ -237,8 +237,10 @@ try {
     konukOlu: await K.p.evaluate(() => !!game.player.dead),
     hostGoruyor: await H.p.evaluate((uid) => !!(online.remotePlayers[uid] && online.remotePlayers[uid].dead), await K.p.evaluate(() => online.uid)),
     suruyor: await Promise.all([H, K, U].map((s) => s.p.evaluate(() => game.running && !!online.mode))),
+    // Bilgi: bu ortamda (tek işlemcide üç sayfa, yazılım GL) başarım koruması 3D'yi kapatıp 2D'ye dönebilir; tasarlanan davranış
+    uc: await H.p.evaluate(() => ({ acik: !!(window.UcAvci && window.UcAvci.destek && window.UcAvci.destek()), yavas: save.ayar3d === false })),
   };
-  sina(`biri hayalet olunca oyun akar (kurucu ${ah.fps} fps, hayalet konuk ${ak.fps} fps, üçüncü ${au.fps} fps)`, () => {
+  sina(`biri hayalet olunca oyun akar (3D ${oluDurum.uc.acik ? 'açık' : oluDurum.uc.yavas ? 'koruma kapattı' : 'yok'}; kurucu ${ah.fps} fps, hayalet konuk ${ak.fps} fps, üçüncü ${au.fps} fps)`, () => {
     assert.ok(oluDurum.konukOlu && oluDurum.hostGoruyor, 'konuk hayalet olmadı ya da host görmedi');
     assert.deepEqual(oluDurum.suruyor, [true, true, true], 'tur erken bitti');
     for (const [ad, v] of [['kurucu', ah], ['konuk', ak], ['üçüncü', au]]) {
@@ -273,7 +275,7 @@ try {
   sina('tur sonunda herkes aynı sıralamayı görür (kendi hayaletine göre), kupa yalnız birinciye', () => {
     assert.deepEqual(sayilar, [true, true, true], 'hayalet sayıları odaya yazılmadı');
     for (const e of siralar) assert.deepEqual(e.satirlar, ['Konuk:9 👻:🏆', 'Kurucu:5 👻', 'Üçüncü:2 👻']);
-    assert.deepEqual(siralar.map((e) => e.yazi), ['🥈 Turu 2. bitirdin!', '🥇 Turu 1. bitirdin! 🏆 Kupa senin!', '🥉 Turu 3. bitirdin!']);
+    assert.deepEqual(siralar.map((e) => e.yazi), ['🥈 Turu 2. bitirdin!', '🥇 Turu 1. bitirdin! 🏆 Kupa senin! 🎁 Birincilik ödülü: +1000 💰', '🥉 Turu 3. bitirdin!']);
     assert.deepEqual(siralar.map((e, i) => e.kupa - kupaOnce[i]), [0, 1, 0]);
   });
   // Kural: oyuncu kaydındaki av yalnız 0–100000 arası sayı olabilir
@@ -295,9 +297,9 @@ try {
     assert.equal(ikinciDurum.olu, false); assert.equal(ikinciDurum.can, 3); assert.equal(ikinciDurum.dongu, 2);
   });
 
-  // 6) Host ayrılır: oda kapanmaz, en eski oyuncu (konuk) host olur, hayaletler hareket etmeye devam eder
+  // 6) Host'un bağlantısı kopar (KPN1'den beri "Menüye Dön" odayı kapatır, 8d; kopma devreder): oda kapanmaz, en eski oyuncu (konuk) host olur, hayaletler hareket etmeye devam eder
   for (const s of [K, U]) await s.p.evaluate(() => { window.__olumsuz = setInterval(() => { if (game.player) { game.player.invuln = 2; game.player.hp = 3; } }, 100); });
-  await H.p.evaluate(() => quitToMenu());
+  await H.p.close();
   const devir = await bekle(K, () => online.mode === 'host' && online.isHost).then(() => true, () => false);
   await K.p.waitForTimeout(500);
   const ilk = await K.p.evaluate(() => game.ghosts.map((g) => [g.id, g.x, g.y]));
@@ -306,7 +308,7 @@ try {
   const hareket = son.filter(([id, x, y]) => { const o = ilk.find((z) => z[0] === id); return o && Math.hypot(o[1] - x, o[2] - y) > 5; }).length;
   const ucuncuGoruyor = await bekle(U, () => game.running && online.mode === 'client' && performance.now() - online.sonDurum < 1000).then(() => true, () => false);
   const odaVar = await K.p.evaluate(async () => (await rtdb.get(`rooms/${online.roomId}/hostUid`)) === online.uid);
-  sina('host ayrılınca konuk host olur, oyun sürer, üçüncü oyuncu yeni host\'u izler', () => {
+  sina('host\'un bağlantısı kopunca konuk host olur, oyun sürer, üçüncü oyuncu yeni host\'u izler', () => {
     assert.ok(devir); assert.ok(odaVar); assert.ok(ucuncuGoruyor);
     assert.ok(hareket > 0, `hareket eden hayalet ${hareket}/${son.length}`);
   });
@@ -321,8 +323,9 @@ try {
   sina('berabere birincilerin ikisi de kupa alır', () => {
     assert.deepEqual([sayilar2, bitti2], [[true, true], [true, true]]);
     for (const e of berabere) {
-      assert.deepEqual([...e.satirlar].sort(), ['Konuk:4 👻:🏆', 'Üçüncü:4 👻:🏆']);
-      assert.equal(e.yazi, '🥇 Turu 1. bitirdin! 🏆 Kupa senin!');
+      assert.deepEqual(e.satirlar.filter((x) => !x.startsWith('Kurucu')).sort(), ['Konuk:4 👻:🏆', 'Üçüncü:4 👻:🏆']); // AYR1: kopan kurucu sıralamada kupasız kalır
+      assert.ok(e.satirlar.every((x) => !x.startsWith('Kurucu') || !x.includes('🏆')));
+      assert.ok(e.yazi.startsWith('🥇 Turu 1. bitirdin! 🏆 Kupa senin!'), e.yazi);
     }
     assert.deepEqual(berabere.map((e, i) => e.kupa - kupaOnce2[i]), [1, 1]);
   });
@@ -343,7 +346,9 @@ try {
   await bekle(K, () => document.getElementById('lobby-start-btn').style.display !== 'none');
   await K.p.evaluate(async () => { await startMpGame(); });
   await bekle(U, () => game.running && online.mode === 'client' && online.turSonUlke === 3, null, 20000);
-  const turTema = await Promise.all([K, U].map((s) => s.p.evaluate(() => ({ tur: game.dunyaTuru, level: game.level, tema: getTheme().name, engel: [...new Set(game.walls.map((w) => w.tema))] }))));
+  // FIX5: DON1'den (88ace4a) beri game.walls'ta temasız donatılar da var (yuva, yama, ev: donati: true; ölçüm: PL'de 75 duvarın
+  // 39'u); "engeller PL" yalnız gerçek engellere bakar (engel-bicim 7c0d89f'deki gibi donatı sayılmaz).
+  const turTema = await Promise.all([K, U].map((s) => s.p.evaluate(() => ({ tur: game.dunyaTuru, level: game.level, tema: getTheme().name, engel: [...new Set(game.walls.filter((w) => !w.donati).map((w) => w.tema))] }))));
   sina('Dünya Turu odası 3. ülkeden: listede "🌍 Polonya", lobide "🌍 3. Polonya"; iki tarafta tema Polonya, engeller PL', () => {
     assert.deepEqual(turOdasi, { oda: turOdasi.oda, tur: true, level: 3 }); assert.ok(listede); assert.equal(lobi1, '🌍 3. Polonya');
     for (const d of turTema) assert.deepEqual(d, { tur: true, level: 3, tema: 'Polonya', engel: ['PL'] });
@@ -351,6 +356,8 @@ try {
   for (const s of [K, U]) await s.p.evaluate(() => { window.__olumsuz = setInterval(() => { if (game.player) { game.player.invuln = 2; game.player.hp = 3; } }, 100); });
   await K.p.evaluate(() => { game.bossSpawnTimer = 999; game.bossDefeated = true; game.ghosts = []; });   // kurucu ülkeyi bitirir
   const ilerledi = await Promise.all([K, U].map((s) => bekle(s, () => game.level === 4 && !!save.dunyaTuru.damgalar.PL, null, 20000).then(() => true, () => false)));
+  // Uçuş perdesi açıkken oyuncu hasar almaz (game._turGeciste, _bykTut): yeni ülke oynanana kadar beklenir
+  for (const s of [K, U]) await bekle(s, () => !game._turGeciste && !game._bykTut && !game._yukle && !game.evPerde && !game.levelTransitioning, null, 60000);
   const damgalar = await Promise.all([K, U].map((s) => s.p.evaluate(() => Object.keys(save.dunyaTuru.damgalar))));
   sina('kurucu ülkeyi bitirince iki tarafta yalnız PL damgası, bölüm 4 (Almanya)', () => { assert.deepEqual(ilerledi, [true, true]); assert.deepEqual(damgalar, [['PL'], ['PL']]); });
   for (const s of [K, U]) await s.p.evaluate(() => { clearInterval(window.__olumsuz); game.player.invuln = 0; game.player.hp = 1; damagePlayer(); });
@@ -363,23 +370,26 @@ try {
     assert.deepEqual(turBitti, [true, true]); assert.equal(odaUlkesi, 4); assert.deepEqual(lobi2, ['🌍 4. Almanya', '🌍 4. Almanya']);
   });
 
-  // 8b) 3.14.1: tur odasında host değişimi — oyun sürerken kurucu ayrılır, konuk host olur, tur aynı ülkeden sürer;
+  // 8b) 3.14.1: tur odasında host değişimi — oyun sürerken kurucunun bağlantısı kopar, konuk host olur, tur aynı ülkeden sürer;
   // yeni host ülkeyi bitirince damga ve sıradaki ülke
   await U.p.evaluate(async () => { await toggleReady(); });
   await bekle(K, () => document.getElementById('lobby-start-btn').style.display !== 'none');
   await K.p.evaluate(async () => { await startMpGame(); });
   await bekle(U, () => game.running && online.mode === 'client' && online.turSonUlke === 4, null, 20000);
   await U.p.evaluate(() => { window.__olumsuz = setInterval(() => { if (game.player) { game.player.invuln = 2; game.player.hp = 3; } }, 100); });
-  await K.p.evaluate(() => { quitToMenu(); }); // ⏸ → 🏠 Menüye Dön: odadan çıkar, oyunu bırakır
+  await K.p.reload({ waitUntil: 'commit', timeout: 60000 }); // kurucunun bağlantısı kopar (sayfa yenilendi)
   const hostOldu = await bekle(U, () => online.mode === 'host', null, 20000).then(() => true, () => false);
   await U.p.evaluate(() => { game.bossSpawnTimer = 999; game.bossDefeated = true; game.ghosts = []; });
   const ilerledi2 = await bekle(U, () => game.level === 5 && !!save.dunyaTuru.damgalar.DE, null, 20000).then(() => true, () => false);
   const yeniHost = await U.p.evaluate(() => ({ mod: online.mode, level: game.level, ulke: turUlkesi().kod, de: !!save.dunyaTuru.damgalar.DE }));
-  sina('tur odasında kurucu ayrılınca konuk host olur; Almanya\'yı bitirince DE damgası ve 5. ülke', () => {
+  sina('tur odasında kurucu kopunca konuk host olur; Almanya\'yı bitirince DE damgası ve 5. ülke', () => {
     assert.ok(hostOldu); assert.ok(ilerledi2, JSON.stringify(yeniHost));
     assert.deepEqual({ mod: yeniHost.mod, level: yeniHost.level, de: yeniHost.de }, { mod: 'host', level: 5, de: true });
   });
   await U.p.evaluate(async () => { clearInterval(window.__olumsuz); quitToMenu(); await new Promise((r) => setTimeout(r, 500)); showScreen('screen-online'); });
+
+  await K.p.waitForFunction(() => document.readyState !== 'loading' && typeof welcomeContinue === 'function' && typeof openOnline === 'function' && !!save.playerName, null, { timeout: 90000 });
+  await K.p.evaluate(() => openOnline());
 
   // 8c) 3.14.1: son ülke — 51. ülkeden kurulan odada kurucu Arjantin'i bitirir: iki tarafta AR damgası ve "tur
   // tamamlandı" kaydı; tur biter, oda lobiye ve 1. ülkeye döner
@@ -405,6 +415,17 @@ try {
     assert.deepEqual(sonUlke, [{ ar: true, bitti: true }, { ar: true, bitti: true }]);
     assert.deepEqual(odaSon, { level: 1, status: 'lobby' });
   });
+
+  // 8d) KPN1 (20 Ara 2026): kurucu oyundan kendisi çıkınca oda kapanır, konuk da menüye döner
+  for (const s of [K, U]) await s.p.evaluate(() => lobiyeDon());
+  await U.p.evaluate(async () => { await toggleReady(); });
+  await bekle(K, () => document.getElementById('lobby-start-btn').style.display !== 'none');
+  await K.p.evaluate(async () => { await startMpGame(); });
+  await bekle(U, () => game.running && online.mode === 'client' && game.ghosts.length > 0, null, 30000);
+  const kapanan = await K.p.evaluate(() => { const o = online.roomId; quitToMenu(); return o; });
+  const konukCikti = await bekle(U, () => !game.running && !online.roomId && !online.mode).then(() => true, () => false);
+  const odaKalan = await K.p.evaluate((o) => rtdb.get(`rooms/${o}/hostUid`), kapanan);
+  sina('kurucu kendisi çıkınca oda kapanır, konuk da çıkar', () => { assert.ok(konukCikti); assert.equal(odaKalan, null); });
 
   // 9) Konsolda eski kurallar (tur alanı yok): Dünya Turu odası kurulamaz, uyarı çıkar, normal odaya dönülmez
   const kurallar = JSON.parse(fs.readFileSync(path.join(KOK, 'firebase', 'database.rules.json'), 'utf8'));

@@ -1,0 +1,5 @@
+Ekteki resim bir çocuk oyunu haritasının yakın planı (beyaz ızgara 100 px, etiketler dünya koordinatı). Ortadaki büyük ejder kanı ağacı
+(YE-10, 175 px boyunda, 166 px genişliğinde) şu an tabanının ortası x3651,y498'de; ama tabanı kahverengi toprak yolun (ana yol şeridi,
+y≈420-470 arasında soldan sağa geçen iz) üstüne değiyor. Ağacı yoldan uzak, boş toprağa koy: kırmızı YASAK bandın dışında, tabanı yoldan
+en az 50 px uzakta, başka nesneye (çalı, kule, vaha, lav, harabe) binmeden. Ağaç tabandan yukarı 175 px, sağa sola 83 px yer kaplar.
+Yalnız JSON yaz: {"YE-10":{"x":...,"y":...}}

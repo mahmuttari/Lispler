@@ -51,7 +51,8 @@ function dilUygula(kok) {
   kok.querySelectorAll("[data-i18n-html]").forEach((el) => {
     const anahtar = el.getAttribute("data-i18n-html") || el.innerHTML.trim();
     el.setAttribute("data-i18n-html", anahtar);
-    el.innerHTML = t(anahtar);
+    // data-i18n-ad: anahtar {ad} yer tutuculu (oyuncu adıyla karşılama); ad zaten kaçışlı
+    el.innerHTML = el.hasAttribute("data-i18n-ad") ? t(anahtar, { ad: el.getAttribute("data-i18n-ad") }) : t(anahtar);
   });
   const gezgin = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n.parentElement && n.parentElement.closest("script,style,[data-i18n-html]"))
@@ -91,9 +92,10 @@ function openLanguage() {
     <div class="modal-content">
       <h2>🌐 ${t("Dil")}</h2>
       ${dugmeler}
-      <button class="btn btn-small" onclick="closeLanguage()">${DILLER[DIL].yon === "rtl" ? "➡" : "⬅"} ${t("Geri")}</button>
+      <button class="btn btn-geri" data-ui-simge="ui-geri" onclick="closeLanguage()">${DILLER[DIL].yon === "rtl" ? "➡" : "⬅"} ${t("Geri")}</button>
     </div>
   `;
+  if (typeof menuSimgeleriniUygula === "function") menuSimgeleriniUygula(); // MEN8: Geri düğmesindeki ok 3D simge olur
   modal.classList.add("active");
 }
 

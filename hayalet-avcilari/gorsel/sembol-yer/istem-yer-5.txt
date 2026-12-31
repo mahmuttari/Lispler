@@ -1,0 +1,21 @@
+Bir çocuk oyununun (2B, eğik tepeden bakış) haritasında kültürel sembol sahneleri var (ahşap/taş kameriye + masa, tenteli pazar
+tezgâhı, tahta bank ve üstlerindeki küçük nesneler; ya da yerde duran büyük nesne: ağaç, palmiye, tekne...). Ekteki her resim bir
+sahnenin çevresinin yakın planıdır; beyaz ızgara 100 px, etiketler dünya koordinatı (x.., y..). Koyu mor alan harita dışıdır.
+KIRMIZI taralı dikey bant "YASAK (geçit)": bölgeler arası kuleli geçit duvarı; sahnenin hiçbir parçası bu bandın içine giremez.
+Her sahne için resme bakıp karar ver:
+ - Şu anki yer görüntüde iyi duruyorsa (kırmızı bantta değil, bir yapı/ağaç/yuva/başka sahne üstüne binmiyor, yolu kapatmıyor;
+   arkada kalan küçük çiçek/çalı sorun değil): "kalsin".
+ - Değilse aynı resimde boş çimen/toprak bir yer seç: sahne tabanının ortası (x,y) dünya koordinatıyla. Sahne tabandan yukarı
+   "yükseklik" kadar, sağa sola "genişliğin yarısı" kadar yer kaplar; bu dikdörtgen tümüyle kırmızı bandın DIŞINDA, çevresinde 40 px
+   boşluk olsun; yol, su, duvar, bina, ağaç, yuva, başka sahne olmasın; harita kenarından 60 px içeride olsun.
+Yalnız JSON yaz: {"TR-05":"kalsin","SA-01":{"x":1234,"y":567}, ...}
+
+Sahneler:
+- BD-09: resim alan-BD-BD-09.png (dünya x 1628-2728, y 372-1012); sahne tabanının ortası şu an x2178,y692; genişlik 132 px, yükseklik ≈ 120 px; taşıyıcı kameriye; öğeler BD-09(kameriye,20px); denetim: gecit-yakin bölge geçidi 2276-2498
+- IQ-08: resim alan-IQ-IQ-08.png (dünya x 4531-5631, y 210-850); sahne tabanının ortası şu an x5081,y530; genişlik 182 px, yükseklik ≈ 120 px; taşıyıcı kameriye; öğeler IQ-08(zemin,39px), IQ-10(kameriye,20px); denetim: gecit-yakin bölge geçidi 5173-5400
+- KE-09: resim alan-KE-KE-09.png (dünya x -47-1053, y 426-1066); sahne tabanının ortası şu an x503,y746; genişlik 166 px, yükseklik ≈ 175 px; taşıyıcı yok; öğeler KE-09(zemin,175px); denetim: ortusme donati  @361,661 ile %55; ortusme donati  @403,753 ile %36
+- SA-04: resim alan-SA-SA-04.png (dünya x 2966-4066, y 128-768); sahne tabanının ortası şu an x3516,y448; genişlik 125 px, yükseklik ≈ 120 px; taşıyıcı kameriye; öğeler SA-04(kameriye,24px); denetim: gecit-yakin bölge geçidi 3238-3466
+- SA-01: resim alan-SA-SA-01.png (dünya x 5530-6630, y -82-558); sahne tabanının ortası şu an x6080,y238; genişlik 125 px, yükseklik ≈ 120 px; taşıyıcı kameriye; öğeler SA-01(kameriye,24px); denetim: gecit-yakin bölge geçidi 6154-6349
+- SA-10: resim alan-SA-SA-10.png (dünya x -183-917, y 445-1085); sahne tabanının ortası şu an x367,y765; genişlik 283 px, yükseklik ≈ 120 px; taşıyıcı tezgah; öğeler SA-06(tezgah,27px), SA-10(zemin,185px); denetim: ortusme donati  @212,720 ile %23; ortusme donati  @407,733 ile %100
+- TR-05: resim alan-TR-TR-05.png (dünya x 3579-4679, y -64-576); sahne tabanının ortası şu an x4129,y256; genişlik 194 px, yükseklik ≈ 120 px; taşıyıcı kameriye+bank; öğeler TR-06(duvar,58px), TR-05(bank,47px); denetim: gecit-yakin bölge geçidi 4221-4403
+- YE-10: resim alan-YE-YE-10.png (dünya x 2593-3693, y -22-618); sahne tabanının ortası şu an x3143,y298; genişlik 166 px, yükseklik ≈ 175 px; taşıyıcı yok; öğeler YE-10(zemin,175px); denetim: gecit-yakin bölge geçidi 3226-3472

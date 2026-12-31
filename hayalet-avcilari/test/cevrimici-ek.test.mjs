@@ -53,7 +53,7 @@ async function sayfaAc(b, ad, admob) {
     await r.fulfill({ status: 200, contentType: 'text/javascript', body: govde });
   });
   await p.route(/firestore\.googleapis\.com|googlesyndication|doubleclick/, (r) => r.abort());
-  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); });
+  await p.addInitScript(() => { localStorage.setItem('hayaletAvcilariDil', 'tr'); localStorage.setItem('hayaletAvcilariLastSeenVersion', '9.9.9'); localStorage.setItem('hayaletAvcilariHikayeSahnesiz', '1'); });
   if (admob) {
     // Sahte AdMob: ödüllü reklam hep yüklü; olaylar window.__olay ile tetiklenir (test/reklam.test.mjs ile aynı)
     await p.addInitScript(() => {
@@ -184,7 +184,7 @@ try {
   const diril = await K.p.evaluate(() => ({ hp: game.player.hp, hak: game.turDevamKalan, dugme: document.getElementById('btn-tur-diril').style.display }));
   await bekle(H, (u) => online.remotePlayers[u].dead === false, kUid, 5000);
   sina('çevrimiçi turda hayalet olan konukta "Reklam izle, diril (3/3)" düğmesi çıkar', () => {
-    assert.equal(dugme.yazi, '🎬 Reklam izle, diril (3/3)'); assert.equal(dugme.kapali, false);
+    assert.match(dugme.yazi.trim(), /^(🎬 )?Reklam izle, diril \(3\/3\)$/, dugme.yazi); assert.equal(dugme.kapali, false); // U13: 🎬 yerine 3D simge (ui-reklam) gelebilir
   });
   sina('reklam sonuna kadar izlenince konuk canları dolu dirilir, hak 2 kalır; kurucu da görür', () => {
     assert.deepEqual(diril, { hp: 3, hak: 2, dugme: 'none' });

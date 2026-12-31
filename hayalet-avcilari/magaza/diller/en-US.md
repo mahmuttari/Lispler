@@ -44,8 +44,10 @@ Free to play, no real-money purchases. In-game coins, diamonds and emeralds are 
 
 ## Sürüm notu
 
-🎬 Out of lives on the World Tour? Watch an ad and carry on where you left off (3 times per game).
-🐊 Crocodiles now lurk in the water: linger on the shore and they may bite!
-🌉 Swaying rope bridges over the lakes: cross quickly, linger in the middle and you'll fall in!
-🐾 Pets are here: take a cat, dog or bird along and fight ghosts together!
-🌿 Hide in bushes where ghosts can't see you; ghosts no longer spawn right next to you.
+🛠️ Houses and loot are in the right places; the story fits sideways phones.
+📱 The Start button shows on every phone; fixes to reduce stutter.
+🏃 Hunter, ghost and boss speeds have been rebalanced.
+🗺️ 51 country maps in their real shapes, plus a mini map you can enlarge.
+🏁 Forest, Beach and Haunted Graveyard race tracks rebuilt.
+🪃 New weapons: boomerang, sharp propeller and spinning saw.
+⚽ Ghost Ball with friends and mini games in the lobby.

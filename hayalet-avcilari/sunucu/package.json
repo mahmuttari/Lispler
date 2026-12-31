@@ -1,0 +1,13 @@
+{
+  "name": "hayalet-avcilari-sunucu",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SRV1: sunucu otoriter gerçek zamanlı ağ prototipi (oda mantığı sağlayıcıdan bağımsız)",
+  "type": "commonjs",
+  "scripts": {
+    "baslat": "node node-sunucu.mjs --port 8787"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

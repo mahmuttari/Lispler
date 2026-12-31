@@ -119,15 +119,15 @@
 - adm1: 35 ✓, 1 ✗ (rani, canlı sürümde de düşen bilinen madde); Kinkin ayak kayması 0 px. Sınamanın ısınması yarım kareleri de pişirecek biçimde güncellendi. hrk1 8/8, atd1 24/24.
 - 12 avcının hepsine yayılırsa bellek artışı avcı başına yaklaşık 8 MB olur (sahnede aynı anda kaç ayrı avcı varsa o kadar).
 
-## 31 Aralık 2026 (yerel, MARFEN): EVH1 ülke geçişindeki donma (YAYIN ONAYI YOK)
+## 31 Aralık 2026 (web, MARFEN): EVH1 ülke geçişindeki donma (Mahmut onayladı; Play yok)
 
 yolculukEvKur her ev adayı için bütün haritanın yürünebilirliğini baştan hesaplıyordu (TeknikOfis 1-8 sn donma ölçtü). Artık bir kez hesaplanıp saklanır, adayda yalnız ev kutusuna bakılır. 51 ülke ve 30 bölümde harita dökümü öncekiyle birebir aynı. Geçişteki en uzun adım (MARFEN): 36. ülke 5,6 → 0,6 sn, 5. ülke 3,5 → 0,6 sn, 39. ülke 1,6 → 1,1 sn. test/evh1.test.mjs.
 
-## 31 Aralık 2026 (yerel, MARFEN): FTA3 fotoğraf düğmesinin yeri (YAYIN ONAYI YOK)
+## 31 Aralık 2026 (web, MARFEN): FTA3 fotoğraf düğmesinin yeri (Mahmut onayladı; Play yok)
 
 Çevrimiçinde 📷 düğmesi oyuncu listesini kapatıyordu. foto-avi.js ftaYer: alışılmış yeri boşsa kalır, doluysa en yakın boş yere geçer (düğmeler, küçük harita, liste ve bulma kartının yeri engeldir). test/fta3.test.mjs, 7 ekran.
 
-## 31 Aralık 2026 (yerel, MARFEN): KLP2 oyuncu listesindeki can kalpleri (YAYIN ONAYI YOK)
+## 31 Aralık 2026 (web, MARFEN): KLP2 oyuncu listesindeki can kalpleri (Mahmut onayladı; Play yok)
 
 takimCiz listeyi 300 ms'de bir baştan yazıyordu. Artık yalnız değişen satıra dokunur, kalp resimleri yerinde kalır (test/kalp2.test.mjs). Kusuru MT gördü (79 görüntünün 26'sı); MARFEN'de oluşmadı, neden kanıtlanmadı, düzeltme MT'de denenmeli.
 

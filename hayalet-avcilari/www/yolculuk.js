@@ -1772,6 +1772,17 @@ function yolculukEvKur(cizCak, cizEkle) {
     }
     return false;
   };
+  // EVH1: adaylar arasında haritada değişen tek şey evin kendisi. Noktanın evsiz yürünebilirliği bir kez hesaplanıp saklanır, adayda yalnız
+  // ev kutusuna bakılır; sonuç eskisiyle aynıdır (evin yeri kurucuda ve konukta aynı çıkmalı). Köprüler açık ve kapalıyken ayrı defter.
+  const defter = [new Map(), new Map()];
+  let kopruler = 0;
+  const yurur = (ev) => (x, y, r) => {
+    if (!Number.isInteger(x) || !Number.isInteger(y) || r !== 22 || x < 0 || y < 0) return yolculukYuruyebilir(x, y, r) && !engelCarpisir(ev, x, y, r);
+    const D = defter[kopruler], a = x * 65536 + y; // ızgara noktaları
+    let v = D.get(a);
+    if (v === undefined) D.set(a, v = yolculukYuruyebilir(x, y, r));
+    return v && !engelCarpisir(ev, x, y, r);
+  };
   const dene = (x, y, bolge, kademe) => { // x, y: resim kutusunun sol-üstü
     // TTR1: son kademe (3) boşluk paylarını daraltır; yolun, engellerin ve resimlerin üstüne yine konmaz
     const dar = kademe === 3, gecitPay = dar ? 80 : 140, susPay = dar ? 6 : 40, yuvaPay = dar ? 40 : 0;
@@ -1794,25 +1805,24 @@ function yolculukEvKur(cizCak, cizEkle) {
     const onu = { x: G.kapi.x - SANDIK.evKapiBosluk, y: G.kapi.y, w: 2 * SANDIK.evKapiBosluk, h: SANDIK.evGanimetDy + 24 };
     if (cizCak && cizCak(onu, "obje", true)) return null;
     if (susler.some((p) => onu.x < p.x + p.w / 2 && onu.x + onu.w > p.x - p.w / 2 && onu.y < p.y + p.h / 2 && onu.y + onu.h > p.y - p.h / 2)) return null;
-    // Ev kutusu eklenmiş YENİ dizide sına (engeller.js'in sütun önbelleği diziyi kimliği ve uzunluğuyla tanır)
     const duvar = { x, y, w, h, donati: true, ev: true, aile: "yama", derinlik: 0, tohum: 1, bicim: G.bicim, carpisma: G.bicim.map((q) => ({ ...q })) };
-    const eski = game.walls;
-    game.walls = eski.concat([duvar]);
-    let tamam = yolculukBolgedeUlasir(z.gate.x0 - 70, z.gate.cy, G.cikis.x, G.cikis.y, z.ic ? z.ic.x0 : z.x0, z.ic ? z.ic.x1 : z.gate.x0 + 20);
+    const yur = yurur([duvar]);
+    let tamam = yolculukBolgedeUlasir(z.gate.x0 - 70, z.gate.cy, G.cikis.x, G.cikis.y, z.ic ? z.ic.x0 : z.x0, z.ic ? z.ic.x1 : z.gate.x0 + 20, yur);
     if (tamam) {
       for (const yv of game.yuvalar || []) {
         if (yv.bolge !== bolge || !yv.ulasilir) continue;
         const kb = yolculukYuvaBolgesi(yv), ag = yolculukYuvaAgzi(yv);
-        if (!yolculukBolgedeUlasir(kb.ax, kb.ay, ag.x, ag.y, kb.x0, kb.x1)) { tamam = false; break; }
+        if (!yolculukBolgedeUlasir(kb.ax, kb.ay, ag.x, ag.y, kb.x0, kb.x1, yur)) { tamam = false; break; }
       }
     }
     if (tamam) {
       const acik = game.kopruAcik.slice();
-      game.kopruAcik = new Array(A.zoneCount).fill(true); // köprüler açık varsayılır (yolculukYoluGarantile gibi)
-      tamam = yolculukYolVarMi(bas.x, bas.y, arena.x, arena.y) && yolculukYolVarMi(bas.x, bas.y, G.cikis.x, G.cikis.y);
-      game.kopruAcik = acik;
+      game.kopruAcik = new Array(A.zoneCount).fill(true); kopruler = 1; // köprüler açık varsayılır (yolculukYoluGarantile gibi)
+      tamam = yolculukYolVarMi(bas.x, bas.y, arena.x, arena.y, yur) && yolculukYolVarMi(bas.x, bas.y, G.cikis.x, G.cikis.y, yur);
+      game.kopruAcik = acik; kopruler = 0;
     }
-    if (!tamam) { game.walls = eski; return null; }
+    if (!tamam) return null;
+    game.walls = game.walls.concat([duvar]); // YENİ dizi: engeller.js'in sütun önbelleği diziyi kimliği ve uzunluğuyla tanır
     if (cizEkle) cizEkle(R, "obje", duvar);
     return { i: 2, tur: "ev", k: bilgi.k, anahtar: bilgi.anahtar, x, y, w, h, kapiOran: bilgi.kapiOran,
       kapi: G.kapi, cikis: G.cikis, bolge, kademe, acik: false, ilerleme: 0, duvar };
@@ -2089,7 +2099,7 @@ function yolculukYuruyebilir(x, y, r) {
 
 // Bölge kutusunda (x0..x1) kaba ızgara taşkın doldurma: (ax, ay) noktasından (hx, hy)'ye yürüme yolu var mı (hücre 40 px).
 // Hayalet yuvasının ağzı kapalı bir cepte kalmasın diye (oradan çıkan hayalet hapsolur, bölge temizlenemez).
-function yolculukBolgedeUlasir(ax, ay, hx, hy, x0, x1) {
+function yolculukBolgedeUlasir(ax, ay, hx, hy, x0, x1, yur = yolculukYuruyebilir) {
   const A = YOLCULUK_AYAR, HUC = 40, r = 22, y0 = 40;
   x0 = 20 + Math.floor((x0 - 20) / HUC) * HUC; // yolculukYolVarMi ile aynı ızgara hizası (dar geçitler aynı görünsün)
   const nx = Math.max(1, Math.ceil((x1 - x0) / HUC)), ny = Math.ceil((A.worldH - 80) / HUC);
@@ -2097,7 +2107,7 @@ function yolculukBolgedeUlasir(ax, ay, hx, hy, x0, x1) {
   // Hedef: ağzın çevresinde yürünebilir noktaların hücreleri (hayalet ağzın biraz altında/yanında belirir)
   const hedefler = new Set();
   for (const [ox, oy] of [[0, 0], [0, 20], [0, 40], [20, 0], [-20, 0], [20, 20], [-20, 20]]) {
-    if (yolculukYuruyebilir(hx + ox, hy + oy, r)) hedefler.add(bul(hx + ox, hy + oy));
+    if (yur(hx + ox, hy + oy, r)) hedefler.add(bul(hx + ox, hy + oy));
   }
   if (!hedefler.size) return false;
   const bas = bul(ax, ay);
@@ -2114,7 +2124,7 @@ function yolculukBolgedeUlasir(ax, ay, hx, hy, x0, x1) {
       const k = jy * nx + jx;
       if (gorulen[k]) continue;
       gorulen[k] = 1;
-      if (!yolculukYuruyebilir(x0 + jx * HUC, y0 + jy * HUC, r)) continue;
+      if (!yur(x0 + jx * HUC, y0 + jy * HUC, r)) continue;
       kuyruk.push(k);
     }
   }
@@ -2131,7 +2141,7 @@ function yolculukYuvaBolgesi(yv) {
 }
 
 // Kaba ızgara taşkın doldurma: başlangıçtan hedefe yol var mı (hücre 40 px)
-function yolculukYolVarMi(bx, by, hx, hy) {
+function yolculukYolVarMi(bx, by, hx, hy, yur = yolculukYuruyebilir) {
   const A = YOLCULUK_AYAR, HUC = 40, r = 22;
   const x0 = 20, y0 = 40;
   const nx = Math.ceil((A.worldW - 40) / HUC), ny = Math.ceil((A.worldH - 80) / HUC);
@@ -2152,7 +2162,7 @@ function yolculukYolVarMi(bx, by, hx, hy) {
       if (gorulen[j]) continue;
       gorulen[j] = 1;
       const p = hucre(jx, jy);
-      if (!yolculukYuruyebilir(p.x, p.y, r)) continue;
+      if (!yur(p.x, p.y, r)) continue;
       kuyruk.push(j);
     }
   }

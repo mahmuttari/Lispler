@@ -66,5 +66,5 @@
 # turu, 120 film ve dizi, yer listesi. Önce plan (hiçbir şey yazılmaz):
 # (yapıldı, koşu 52950950183) durum → production 1.0.3 (5) completed; yukle yayinla planı → 1.0.4 (6), 17,5 MB, derleme 52948081308.
 # Sahibin yukarıdaki sözüyle Google incelemesine / yayına:
-yukle yayinla uygula
-durum
+# (yapıldı, koşu 52951182595) yukle yayinla uygula → 1.0.4 (6) yüklendi; production 1.0.3 (5) → 1.0.4 (6) completed. Google'ın
+#   incelemesinden sonra yayına çıkar (API inceleme durumunu göstermez).

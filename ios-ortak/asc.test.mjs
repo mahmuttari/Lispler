@@ -261,7 +261,7 @@ test("Let's Picky (reklamlı, aboneliksiz): yaşta reklam Evet; metin 2 dilde, a
       assert.equal(x.marketingUrl, 'https://letspicky.com', "AdMob iOS'ta app-ads.txt'yi bu alan adında arar");
     }
     const v = istekler.find((x) => x.yol === '/v1/appStoreVersions/V1' && x.yontem === 'PATCH').govde.data.attributes;
-    assert.equal(v.versionString, '1.0.3', 'App Store Connect kaydının açtığı 1.0 → build.gradle versionName');
+    assert.equal(v.versionString, '1.0.4', 'App Store Connect kaydının açtığı 1.0 → build.gradle versionName');
     await assert.rejects(asc.abonelik('letspicky'), /aboneliği yok/);
   } finally { veri.apps.pop(); }
 });

@@ -314,6 +314,35 @@ function ftaFotoGoster(no, yildiz, yeni, para, dahaIyi) {
 }
 
 // ---- 📷 düğmesi ---------------------------------------------------------------------------------------------------
+// FTA3: düğme başka bir şeyin üstüne binmesin (çevrimiçinde oyuncu listesinin 2.-4. satırlarını kapatıyordu).
+// Alışılmış yeri (style.css) boşsa orada kalır; doluysa ona en yakın boş yere geçer. Oyuncunun taşıdığı düğmelere dokunulmaz, onlar engel sayılır.
+const FTA_ENGEL = "button:not(#fta-btn), #takim .takim-oyuncu, #screen-game .hud-sira > *, .hud-left > *, #uh-harita, #joystick, #yolculuk-hud, #power-bar .buf";
+function ftaYer(b) {
+  if (typeof innerWidth !== "number") return;
+  b.style.left = b.style.top = b.style.right = "";
+  const w = b.offsetWidth, h = b.offsetHeight, W = innerWidth, H = innerHeight, PAY = 6; // pay: düğme nabız gibi büyür
+  const gorunur = (e) => typeof e.checkVisibility !== "function" || e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const kutular = (sec) => [...document.querySelectorAll(sec)].map((e) => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.height && r.right > 0 && r.bottom > 0 && r.left < W && r.top < H && gorunur(e)).map(([, r]) => r);
+  const alan = (x, y, l) => l.reduce((t, r) => t + Math.max(0, Math.min(x + w + PAY, r.right) - Math.max(x - PAY, r.left)) * Math.max(0, Math.min(y + h + PAY, r.bottom) - Math.max(y - PAY, r.top)), 0);
+  const engel = kutular(FTA_ENGEL), x0 = b.offsetLeft, y0 = b.offsetTop;
+  const yigin = document.getElementById("bld-yigin"), yr = yigin && yigin.getBoundingClientRect();
+  if (yr && yr.width) engel.push({ left: yr.left, right: yr.right, top: yr.top, bottom: yr.top + 170 }); // bulma kartı sonradan gelir, yeri hep boş kalsın
+  if (!alan(x0, y0, engel)) { b._yer = null; return; }
+  const G = typeof dugmeGuvenli === "function" ? dugmeGuvenli() : { l: 0, t: 0, r: 0, b: 0 };
+  let yer = b._yer;
+  if (!yer || yer.W !== W || yer.H !== H || alan(yer.x, yer.y, engel)) {
+    const genis = engel.concat(kutular("#karakter-soz, .kol-bildirim")); // geçici balon ve kartlar yalnız yeni yer aranırken sayılır
+    let iyi = null;
+    const dene = (x, yy) => {
+      const orta = Math.hypot(x + w / 2 - W / 2, yy + h / 2 - H / 2) < 100 ? 1e4 : 0; // oyuncunun kendisi
+      const puan = (alan(x, yy, genis) + orta) * 100 + Math.hypot(x - x0, yy - y0);
+      if (!iyi || puan < iyi.puan) iyi = { x, y: yy, W, H, puan };
+    };
+    for (let x = Math.ceil(G.l + PAY); x <= W - G.r - w - PAY; x += 6) for (let yy = Math.ceil(G.t + PAY); yy <= H - G.b - h - PAY; yy += 6) dene(x, yy);
+    yer = b._yer = iyi;
+  }
+  if (yer) { b.style.right = "auto"; b.style.left = yer.x + "px"; b.style.top = yer.y + "px"; }
+}
 function ftaDugme(goster) {
   let b = fta.btn;
   if (!b) {
@@ -333,6 +362,7 @@ function ftaDugme(goster) {
   document.body.classList.toggle("fta-dugme-acik", !!goster); // BLD1: bildirimler düğmenin üstüne binmesin
   if (goster) {
     b.style.display = "block";
+    ftaYer(b);
     if (b.animate && !b._oynuyor) {
       b._oynuyor = b.animate([{ transform: "scale(1) rotate(-6deg)" }, { transform: "scale(1.14) rotate(6deg)" }, { transform: "scale(1) rotate(-6deg)" }], { duration: 700, iterations: Infinity, easing: "ease-in-out" });
     }

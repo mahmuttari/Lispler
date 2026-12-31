@@ -119,6 +119,10 @@
 - adm1: 35 ✓, 1 ✗ (rani, canlı sürümde de düşen bilinen madde); Kinkin ayak kayması 0 px. Sınamanın ısınması yarım kareleri de pişirecek biçimde güncellendi. hrk1 8/8, atd1 24/24.
 - 12 avcının hepsine yayılırsa bellek artışı avcı başına yaklaşık 8 MB olur (sahnede aynı anda kaç ayrı avcı varsa o kadar).
 
+## 31 Aralık 2026 (yerel, MARFEN): FTA3 fotoğraf düğmesinin yeri (YAYIN ONAYI YOK)
+
+Çevrimiçinde 📷 düğmesi oyuncu listesini kapatıyordu. foto-avi.js ftaYer: alışılmış yeri boşsa kalır, doluysa en yakın boş yere geçer (düğmeler, küçük harita, liste ve bulma kartının yeri engeldir). test/fta3.test.mjs, 7 ekran.
+
 ## 31 Aralık 2026 (yerel, MARFEN): KLP2 oyuncu listesindeki can kalpleri (YAYIN ONAYI YOK)
 
 takimCiz listeyi 300 ms'de bir baştan yazıyordu. Artık yalnız değişen satıra dokunur, kalp resimleri yerinde kalır (test/kalp2.test.mjs). Kusuru MT gördü (79 görüntünün 26'sı); MARFEN'de oluşmadı, neden kanıtlanmadı, düzeltme MT'de denenmeli.

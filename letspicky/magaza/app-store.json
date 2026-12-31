@@ -35,13 +35,13 @@
       "altBaslik": "Ne yesek? Ne izlesek? Kaydır!",
       "anahtar": "ne yesek,ne izlesek,film,yemek,restoran,aile,arkadaş,grup,oylama,anket,kaydır,eşleş,hafta sonu,kura",
       "tanitim": "Akşam ne yesek, ne izlesek? Oda kur, kodu paylaş. Kartları birlikte kaydırın, beğendiğiniz seçenekte buluşun. Üyelik yok, tarayıcıda kurulum yok.",
-      "yenilikler": "Birlikte karar vermek artık daha kolay!\n• Uygulama metinlerini ve kart açıklamalarını daha kısa ve anlaşılır şekilde baştan yazdık.\n• Desteleri ana ekranda daha yukarı taşıdık.\n• Sonuçlarda mekânların tam adı, puanı, fiyat düzeyi, uzaklığı ve açık/kapalı durumu gösteriliyor.\n• Yakın mekânlar listesi 15 km içini gösteriyor. Daha uzak mekânları bir düğmeyle arayabilirsin.\n• Davetle katılan kişiler odadan çıktığında ana ekrana dönüyor."
+      "yenilikler": "Hafta sonu destesi 21 karttan 45 karta çıktı ve 72 hafta sonu ayrıntı kartı eklendi. Beğeniler bir konuda toplanınca oda kurucusu ayrıntı kartlarını açabilir ve bu kartlarla bir tur daha oynayabilirsiniz. Film türlerinin altına 120 film ve dizi kartı eklendi; film kartlarında artık yıl ve süre bilgisi de yer alıyor."
     },
     "en-US": {
       "altBaslik": "What to eat or watch? Swipe!",
       "anahtar": "what to eat,what to watch,movie,food,restaurant,family,friends,group,vote,poll,swipe,match,weekend",
       "tanitim": "What's for dinner? What should we watch? Create a room, share the code, swipe together and find a match. No sign-up. No download needed to play on the web.",
-      "yenilikler": "Making decisions together is now easier!\n• Rewrote app text and card descriptions to make them shorter and clearer.\n• Moved decks higher on the home screen.\n• Venue results show full names, ratings, price levels, distances and open/closed status.\n• Nearby venues are listed within 15 km. Search farther away with a tap.\n• Guests who join by invitation return to the home screen when they leave the room."
+      "yenilikler": "The weekend deck grew from 21 to 45 cards, with 72 weekend detail cards added. When likes center on a topic, the room host can open its detail cards for another round together. We've added 120 movie and TV show cards under movie genres, and movie cards now include the year and runtime."
     }
   }
 }

@@ -55,4 +55,4 @@ Next time someone asks, "What should we do?", open Let's Picky, swipe the cards 
 
 ## Sürüm notu
 
-We rewrote all Turkish and English app text to make it shorter and clearer. We also refreshed the card descriptions.
+The weekend deck grew from 21 to 45 cards, and 72 weekend detail cards were added. Narrow down a topic with the new detail round. Movie genres now include 120 new movie and TV show cards, and movie cards show the year and runtime.

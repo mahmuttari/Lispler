@@ -59,14 +59,9 @@ Açık ve koyu tema seçenekleriyle, Türkçe veya İngilizce kullanın. Let's P
 
 Bir dahaki sefere "Ne yapsak?" diye düşündüğünüzde Let's Picky'yi açın, kartları kaydırın ve birlikte karar vermenin keyfini çıkarın!
 
-### Yenilikler (436/4000)
+### Yenilikler (317/4000)
 
-Birlikte karar vermek artık daha kolay!
-• Uygulama metinlerini ve kart açıklamalarını daha kısa ve anlaşılır şekilde baştan yazdık.
-• Desteleri ana ekranda daha yukarı taşıdık.
-• Sonuçlarda mekânların tam adı, puanı, fiyat düzeyi, uzaklığı ve açık/kapalı durumu gösteriliyor.
-• Yakın mekânlar listesi 15 km içini gösteriyor. Daha uzak mekânları bir düğmeyle arayabilirsin.
-• Davetle katılan kişiler odadan çıktığında ana ekrana dönüyor.
+Hafta sonu destesi 21 karttan 45 karta çıktı ve 72 hafta sonu ayrıntı kartı eklendi. Beğeniler bir konuda toplanınca oda kurucusu ayrıntı kartlarını açabilir ve bu kartlarla bir tur daha oynayabilirsiniz. Film türlerinin altına 120 film ve dizi kartı eklendi; film kartlarında artık yıl ve süre bilgisi de yer alıyor.
 
 ## en-US
 
@@ -125,11 +120,6 @@ Enjoy light and dark themes and switch between Turkish and English. You can also
 
 Next time someone asks, "What should we do?", open Let's Picky, swipe the cards and enjoy making a decision together!
 
-### Yenilikler (403/4000)
+### Yenilikler (286/4000)
 
-Making decisions together is now easier!
-• Rewrote app text and card descriptions to make them shorter and clearer.
-• Moved decks higher on the home screen.
-• Venue results show full names, ratings, price levels, distances and open/closed status.
-• Nearby venues are listed within 15 km. Search farther away with a tap.
-• Guests who join by invitation return to the home screen when they leave the room.
+The weekend deck grew from 21 to 45 cards, with 72 weekend detail cards added. When likes center on a topic, the room host can open its detail cards for another round together. We've added 120 movie and TV show cards under movie genres, and movie cards now include the year and runtime.

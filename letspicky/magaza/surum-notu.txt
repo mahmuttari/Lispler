@@ -1,1 +1,1 @@
-Uygulamadaki Türkçe ve İngilizce metinleri daha kısa ve anlaşılır olacak şekilde baştan yazdık. Kart açıklamalarını yeniledik.
+Hafta sonu destesi 21 karttan 45 karta çıktı ve 72 hafta sonu ayrıntı kartı eklendi. Yeni ayrıntı turuyla seçtiğiniz konuyu daraltabilirsiniz. Film türlerine 120 film ve dizi kartı eklendi; film kartlarında artık yıl ve süre bilgisi var.

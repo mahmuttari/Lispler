@@ -169,7 +169,7 @@ function uloOrmandanCikis(bolge, adet, cins = ULO.orman, yakin = ULO.ayar.ormanY
         if (u < yakin || !uloZemin(x, y, bolge)) continue;
         if (u <= uzak && uloGorunur(x, y, pay) && y > game.camera.y + 115 && uloYolAcik(x, y, bolge) && !uloSusVar(x, y) && !uloSusVar(cx + c * (k + e + 4), cy + q * (k + e + 4))) {
           const ic = Math.max(0, k + e - 46), ix = cx + c * ic, iy = cy + q * ic;
-          if (!uloKapida(ix, iy) && !uloKapida(x, y) && (ic <= k || game.walls.some((w) => w.sus && cins.has(w.sus) && ix > w.x && ix < w.x + w.w && iy > w.y && iy < w.y + w.h))) noktalar.push({ ix, iy, x, y });
+          if (!uloKapida(ix, iy) && !uloKapida(x, y) && (ic <= k || game.walls.some((w) => w.sus && cins.has(w.sus) && ((ix - w.x - w.w / 2) / (w.w / 2)) ** 2 + ((iy - w.y - w.h / 2) / (w.h / 2)) ** 2 < 1))) noktalar.push({ ix, iy, x, y });
         }
         break;
       }

@@ -119,7 +119,7 @@
 - adm1: 35 ✓, 1 ✗ (rani, canlı sürümde de düşen bilinen madde); Kinkin ayak kayması 0 px. Sınamanın ısınması yarım kareleri de pişirecek biçimde güncellendi. hrk1 8/8, atd1 24/24.
 - 12 avcının hepsine yayılırsa bellek artışı avcı başına yaklaşık 8 MB olur (sahnede aynı anda kaç ayrı avcı varsa o kadar).
 
-## 31 Aralık 2026 (yerel, MARFEN): BYK2 uçuş kartı ve OLY6 olay sıklığı (YAYIN ONAYI YOK)
+## 31 Aralık 2026 (web yayını, MARFEN): BYK2 uçuş kartı ve OLY6 olay sıklığı (Mahmut onayladı; Play yok)
 
 - BYK2: Dünya Turu uçuş kartında "Devam"a 60 sn basılmazsa oyun kartın arkasında başlıyor, görmeyen oyuncu ölüyordu (`bolum-yukle.js` var olmayan `turUcusKapat`'ı çağırıyordu). Artık bölüm hazırken süre işlemez; yükleme gerçekten takılırsa kart da kapanır. Sınama: `test/byk2`.
 - OLY6: ülke olayları yeni sıradağlarda da sık başlar. Sınama: `test/ulke-olay-siklik`.

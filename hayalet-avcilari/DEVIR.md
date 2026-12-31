@@ -119,6 +119,12 @@
 - adm1: 35 ✓, 1 ✗ (rani, canlı sürümde de düşen bilinen madde); Kinkin ayak kayması 0 px. Sınamanın ısınması yarım kareleri de pişirecek biçimde güncellendi. hrk1 8/8, atd1 24/24.
 - 12 avcının hepsine yayılırsa bellek artışı avcı başına yaklaşık 8 MB olur (sahnede aynı anda kaç ayrı avcı varsa o kadar).
 
+## 31 Aralık 2026 (yerel, MARFEN): BYK2 uçuş kartı ve OLY6 olay sıklığı (YAYIN ONAYI YOK)
+
+- BYK2: Dünya Turu uçuş kartında "Devam"a 60 sn basılmazsa oyun kartın arkasında başlıyor, görmeyen oyuncu ölüyordu (`bolum-yukle.js` var olmayan `turUcusKapat`'ı çağırıyordu). Artık bölüm hazırken süre işlemez; yükleme gerçekten takılırsa kart da kapanır. Sınama: `test/byk2`.
+- OLY6: ülke olayları yeni sıradağlarda da sık başlar. Sınama: `test/ulke-olay-siklik`.
+- Ölçüm (ayar değişmedi): 1. bölüm, yükseltmesiz Kinkin, kaçan otomatik oynatıcı: HIZ1 öncesi 27/52, sonrası 12/52 bitti; can kaybının çoğu boss saldırısından.
+
 ## 31 Aralık 2026: beş iş tek yayında (web; Play yok)
 
 - Mahmut (30 Aralık): "Bir sürü yenilik iyileştirme düzeltme yapıldı hepsini kontrol et gerileme olmadan tamamı yayınlansın"; "beş işten denetimi geçenler oyundar.net'e yayınlansın mı?" sorusuna "Yayınlansın".

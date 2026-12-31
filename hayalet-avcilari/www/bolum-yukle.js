@@ -173,8 +173,9 @@ function bykTik() {
     bykPerdeYaz(d);
     if (d.hazir) bykBitir();
   }
-  // Güvenlik: perde 60 sn'yi geçerse (kurulum takıldı) oyun yine sürer
-  if (performance.now() - BYK.bas > 60000) { bykBitir(); if (typeof turUcusKapat === "function") turUcusKapat(); }
+  // Güvenlik: kurulum 60 sn'de bitmezse (takıldı) oyun yine sürer. BYK2 (31 Aralık 2026): hazır kart "Devam"ı beklerken süre işlemez ve
+  // takılmada uçuş kartı da kapanır; eskiden kart açık kalıyor, oyun arkasında başlayıp görmeyen oyuncuyu öldürüyordu. (kart kapanınca ucakGecisi'ndeki devam() çalışır)
+  if (!d.hazir && performance.now() - BYK.bas > 60000) { const ucus = BYK.ucus; bykBitir(); if (ucus && typeof turPerdeleriniKapat === "function") turPerdeleriniKapat(); }
 }
 
 // ---------- Uçuşsuz perde (çevrimiçi klasik/yolculuk bölüm geçişi) ----------

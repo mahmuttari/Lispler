@@ -119,6 +119,10 @@
 - adm1: 35 ✓, 1 ✗ (rani, canlı sürümde de düşen bilinen madde); Kinkin ayak kayması 0 px. Sınamanın ısınması yarım kareleri de pişirecek biçimde güncellendi. hrk1 8/8, atd1 24/24.
 - 12 avcının hepsine yayılırsa bellek artışı avcı başına yaklaşık 8 MB olur (sahnede aynı anda kaç ayrı avcı varsa o kadar).
 
+## 31 Aralık 2026 (yerel, MARFEN): KLP2 oyuncu listesindeki can kalpleri (YAYIN ONAYI YOK)
+
+takimCiz listeyi 300 ms'de bir baştan yazıyordu. Artık yalnız değişen satıra dokunur, kalp resimleri yerinde kalır (test/kalp2.test.mjs). Kusuru MT gördü (79 görüntünün 26'sı); MARFEN'de oluşmadı, neden kanıtlanmadı, düzeltme MT'de denenmeli.
+
 ## 31 Aralık 2026 (web + oda sunucuları, MARFEN): BSY1 ilk bölümlerin boss'u seyrek saldırır (Mahmut onayladı; Play yok)
 
 - 1-4. bölümlerde boss'un özel vuruşları ve düz mermileri iki kat aralıkla gelir (`cekirdek/sabitler.js` bossSeyrek). 5. bölüm ve sonrası, canlar, uyarı süreleri ve hızlar aynı.

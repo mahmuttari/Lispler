@@ -6492,11 +6492,26 @@ function takimCiz(simdi) {
         + `<img class="can-kalp bos" src="${kalp.src}" alt="" draggable="false">`.repeat(bos)
       : "❤️".repeat(dolu) + "🖤".repeat(bos);
     const etiket = !olu && kalp ? ` role="img" aria-label="${dolu}/${maxHp}"` : "";
-    return `<div class="takim-oyuncu${olu ? " olu" : ""}"><bdi>${host ? "👑 " : ""}${mag ? "🕳️ " : ""}${escapeHtml(String(ad || "?").slice(0, 10))}</bdi> <span${etiket}>${can}</span></div>`;
+    return { olu: !!olu, ad: `${host ? "👑 " : ""}${mag ? "🕳️ " : ""}${String(ad || "?").slice(0, 10)}`, dolu, kalpSay: !olu && kalp ? dolu + bos : 0, etiket: `${dolu}/${maxHp}`,
+      html: `<bdi>${host ? "👑 " : ""}${mag ? "🕳️ " : ""}${escapeHtml(String(ad || "?").slice(0, 10))}</bdi> <span${etiket}>${can}</span>` };
   };
-  let html = satir(save.playerName || t("Avcı"), game.player.hp, game.player.maxHp, game.player.dead, hostUid === online.uid, typeof magaraBireyselIc === "function" && magaraBireyselIc());
-  for (const [uid, rp] of Object.entries(online.remotePlayers)) html += satir(rp.name, rp.hp, rp.maxHp, rp.dead, uid === hostUid, rp.magarada);
-  el.innerHTML = html;
+  const satirlar = [satir(save.playerName || t("Avcı"), game.player.hp, game.player.maxHp, game.player.dead, hostUid === online.uid, typeof magaraBireyselIc === "function" && magaraBireyselIc())];
+  for (const [uid, rp] of Object.entries(online.remotePlayers)) satirlar.push(satir(rp.name, rp.hp, rp.maxHp, rp.dead, uid === hostUid, rp.magarada));
+  // KLP2: yalnız değişen satıra dokunulur, kalp resimleri yerinde kalır. Liste 300 ms'de bir baştan yazılıyordu; bir bilgisayarda kalpler ara ara görünmüyordu, olası neden yeni <img>'lerin geç çizilmesi.
+  while (el.children.length > satirlar.length) el.lastElementChild.remove();
+  satirlar.forEach((s, i) => {
+    let d = el.children[i];
+    if (!d) { d = document.createElement("div"); el.appendChild(d); }
+    const sinif = s.olu ? "takim-oyuncu olu" : "takim-oyuncu";
+    if (d.className !== sinif) d.className = sinif;
+    if (d._html === s.html) return;
+    d._html = s.html;
+    const resimler = d.querySelectorAll("img.can-kalp");
+    if (!s.kalpSay || resimler.length !== s.kalpSay || resimler[0].src !== kalp.src) { d.innerHTML = s.html; return; }
+    d.querySelector("bdi").textContent = s.ad;
+    d.querySelector("span").setAttribute("aria-label", s.etiket);
+    resimler.forEach((k, j) => k.classList.toggle("bos", j >= s.dolu));
+  });
 }
 
 function maybeShowUpdateNotes() {

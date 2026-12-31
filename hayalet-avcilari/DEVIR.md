@@ -119,6 +119,12 @@
 - adm1: 35 ✓, 1 ✗ (rani, canlı sürümde de düşen bilinen madde); Kinkin ayak kayması 0 px. Sınamanın ısınması yarım kareleri de pişirecek biçimde güncellendi. hrk1 8/8, atd1 24/24.
 - 12 avcının hepsine yayılırsa bellek artışı avcı başına yaklaşık 8 MB olur (sahnede aynı anda kaç ayrı avcı varsa o kadar).
 
+## 31 Aralık 2026 (yerel, MARFEN): BSY1 ilk bölümlerin boss'u seyrek saldırır (YAYIN ONAYI YOK)
+
+- 1-4. bölümlerde boss'un özel vuruşları ve düz mermileri iki kat aralıkla gelir (`cekirdek/sabitler.js` bossSeyrek). 5. bölüm ve sonrası, canlar, uyarı süreleri ve hızlar aynı.
+- İstemci ve oda sunucusu aynı tabloyu okur: yayında oda sunucuları da güncellenmeli, yoksa sunuculu odada boss eski sıklıkta saldırır.
+- Otomatik oynatıcı (1. bölüm yükseltmesiz, 2-4 olağan yükseltmeyle), önce → sonra biten: 1. bölüm 15/60 → 22/40, 2. bölüm 3/20 → 7/20, 3. bölüm 0/20 → 6/20, 4. bölüm 2/20 → 3/20. Yalnız özel vuruşları seyreltmek 2-4. bölümlerde yetmedi. Sınama: `test/bsy1`.
+
 ## 31 Aralık 2026 (web yayını, MARFEN): BYK2 uçuş kartı ve OLY6 olay sıklığı (Mahmut onayladı; Play yok)
 
 - BYK2: Dünya Turu uçuş kartında "Devam"a 60 sn basılmazsa oyun kartın arkasında başlıyor, görmeyen oyuncu ölüyordu (`bolum-yukle.js` var olmayan `turUcusKapat`'ı çağırıyordu). Artık bölüm hazırken süre işlemez; yükleme gerçekten takılırsa kart da kapanır. Sınama: `test/byk2`.

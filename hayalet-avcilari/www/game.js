@@ -5903,7 +5903,7 @@ function hostOl() {
     if (!Number.isFinite(g.x) || !Number.isFinite(g.y)) { g.x = game.worldW / 2; g.y = game.worldH / 2; }
     if (!g.speed) {
       if (g.isBoss) {
-        Object.assign(g, { r: 44, speed: Math.min(DENGE.bossHizTavan, (38 + lv * 5) * HIZ_ORAN), canShoot: true, fireRate: Math.max(1500, 2600 - (lv - 1) * 80), nextShot: simdi + 1500, minionState: "waiting", minionTimer: 5 });
+        Object.assign(g, { r: 44, speed: Math.min(DENGE.bossHizTavan, (38 + lv * 5) * HIZ_ORAN), canShoot: true, fireRate: Math.max(1500, 2600 - (lv - 1) * 80) * bossSeyrekKat(lv), nextShot: simdi + 1500, minionState: "waiting", minionTimer: 5 });
       } else if ((g.size || 40) <= 30) {
         Object.assign(g, { r: 14, speed: Math.min(DENGE.minyonHizTavan, (90 + lv * 5) * HIZ_ORAN), fromBoss: true });
       } else {
@@ -10918,7 +10918,7 @@ function spawnBoss() {
   if (!placed) ({ x, y } = freeSpot(x, y, 60, (px, py, pr) => collidesWalls(px, py, pr) || collidesWaters(px, py, pr)));
   const insan = 1 + (online.mode === "host" ? Object.values(online.remotePlayers).filter((rp) => rp && !rp.dead).length : 0); // BOS5: çok oyunculuda can artar
   const hp = bossHpHesapla(game.level, insan, !!game.bot);
-  const fireRate = Math.max(1500, 2600 - (game.level - 1) * 80);
+  const fireRate = Math.max(1500, 2600 - (game.level - 1) * 80) * bossSeyrekKat(game.level); // BSY1
   game.ghosts.push({
     x, y, r: 44,
     speed: Math.min(DENGE.bossHizTavan, (38 + game.level * 5) * HIZ_ORAN),

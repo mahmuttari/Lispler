@@ -189,6 +189,7 @@
       bsSon: [0, 0.1, 0.3, 0.35, 0.25, 0.3, 0.7, 0.3, 0.2], // SRV15
       bsUyari: [0, 0.8, 0.8, 0.9, 0.6, 1.3, 1.0, 1.0, 0.9], // SRV15
       bsUyariEk: surum === 1 ? null : sbt.bossUyariEk, // HIZ1
+      bossSeyrek: surum === 1 ? null : sbt.bossSeyrek, // BSY1
       bsSarmalAralik: 0.2, bsHavuz: 20, bsPaket: 12, // SRV15
       bsKalkanYay: 80 * Math.PI / 180, bsKalkanDonus: 0.8, bsKalkanSure: 8, bsKalkanHak: 3, // SRV15
       bsKalkanUyari: 0.7, bsKalkanSersem: 1.2, // SRV15
@@ -1779,7 +1780,7 @@
     } // SRV15
     var hp = bossCanHesapla(s, s.bolum, insan); // SRV15
     var hiz = Math.min(s.bossHizTavan, s.bossHizTaban + s.bolum * s.bossHizBolum); // SRV15
-    var atisAralik = Math.max(s.bossAtisEnAz, s.bossAtisBaz - (s.bolum - 1) * s.bossAtisAzalma); // SRV15
+    var atisAralik = Math.max(s.bossAtisEnAz, s.bossAtisBaz - (s.bolum - 1) * s.bossAtisAzalma) * bossSeyrekKat(s); // SRV15, BSY1
     var buyuk = (bayrak & 1) !== 0; // SRV15
     var id = kimlikAl(d); // SRV15
     if (!id) return false; // SRV15
@@ -1945,9 +1946,10 @@
   function bsBoyut(s) { // SRV16
     return 1 + Math.min(0.25, 0.01 * s.bolum); // SRV16
   } // SRV16
+  function bossSeyrekKat(s) { return (s.bossSeyrek && s.bossSeyrek[s.bolum]) || 1; } // BSY1
   function bsAralik(s, g) { // SRV16
     var iv = g.buyuk ? Math.max(2.2, 3.6 - 0.04 * s.bolum) : Math.max(2.6, 4.2 - 0.05 * s.bolum); // SRV16
-    return Math.round(iv * (g.bs.faz >= 2 ? 0.85 : 1) * 100) / 100; // SRV16
+    return Math.round(iv * (g.bs.faz >= 2 ? 0.85 : 1) * bossSeyrekKat(s) * 100) / 100; // SRV16, BSY1
   } // SRV16
   function bsEkle(d, k, x, y, a, b, uyari, sahipId, c, t0) { // SRV16
     if (d.bs.length >= 20) return null; // SRV16

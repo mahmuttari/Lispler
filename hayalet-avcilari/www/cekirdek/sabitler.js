@@ -21,6 +21,7 @@
       hizli: HIZ_BIRIM * HIZ_SINIF.hizli, cokHizli: HIZ_BIRIM * HIZ_SINIF.cokHizli
     }),
     // Boss vuruşlarının ek uyarı süresi (sn; bum, kanca, vuruş, yelpaze, halka, atılış, meteor, sarmal): yavaşlayan avcı da kaçabilsin
+    bossSeyrek: Object.freeze([1, 2, 2, 2, 2]), // BSY1 (31 Aralık 2026, Mahmut: "ilk bölümlerin boss saldırılarını da seyrelt"): bölüm -> boss'un vuruş ve düz mermi aralığının katı; listede olmayan bölüm 1. Can değişmez
     bossUyariEk: Object.freeze([0, 0.1, 0.1, 0.3, 0, 0.55, 0.2, 0.25, 0]),
     dunyaW: 1600,
     dunyaH: 1200,

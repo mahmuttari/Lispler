@@ -198,10 +198,11 @@ function bossSaldiriBitir(g) {
   for (const s of BS.havuz) if (s.k && s.g === g) bsBosalt(s);
 }
 
+function bossSeyrekKat(bolum) { return Cekirdek.sabitler.bossSeyrek[bolum] || 1; } // BSY1
 function bsAralik(b, bolum) {
   const faz = b.faz;
   const iv = b.buyuk ? Math.max(2.2, 3.6 - 0.04 * bolum) : Math.max(2.6, 4.2 - 0.05 * bolum);
-  return Math.round(iv * (faz >= 2 ? 0.85 : 1) * 100) / 100;
+  return Math.round(iv * (faz >= 2 ? 0.85 : 1) * bossSeyrekKat(bolum) * 100) / 100;
 }
 
 // Boss başına, hayalet döngüsünden çağrılır (yalnız kurucu / tek kişilik). { hiz: 0 } döner: boss yerinde durur; yoksa null.

@@ -657,7 +657,7 @@ sina('22 kucuk boss: iki vurus turu, ilk 3.0 sn, aralik', () => {
   assert.ok(d.bs.length >= 1, 'ilk vurus yok');
   assert.equal(d.bs[0].k, 1);
   const ar = D.bsAralik(d.s, g);
-  assert.ok(Math.abs(ar - Math.max(2.6, 4.2 - 0.05 * 1)) < 1e-9);
+  assert.ok(Math.abs(ar - Math.max(2.6, 4.2 - 0.05 * 1) * SBT.bossSeyrek[1]) < 1e-9);
   const b1 = D.bsUyariSure(d.s, 1);
   assert.ok(Math.abs(b1 - Math.max(0.55, 0.8 * Math.max(0.7, 1 - 0.012 * 1)) - SBT.bossUyariEk[1]) < 0.01);
   const b10 = D.bsUyariSure({ bolum: 10, bsUyari: d.s.bsUyari }, 1);

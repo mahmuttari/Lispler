@@ -248,7 +248,7 @@ const tablo = [];
   const dw = al(/worldW: SBT\.dunyaW,\s*worldH: SBT\.dunyaH,/, 'dünya');
   satir('dünya genişliği (klasik harita)', (dw, Sbt.dunyaW), S.dunyaW, 'px', 'game.worldW (yolculukta 7200 × 1000)');
   satir('dünya yüksekliği (klasik harita)', (dw, Sbt.dunyaH), S.dunyaH, 'px', '');
-  sina('sabitler.js: 11 ortak değer değişmedi', () => { const { hizOran, avciHiz, bossUyariEk, ...ortak } = Sbt; assert.deepEqual(ortak, { dunyaW: 1600, dunyaH: 1200, kenar: 20, oyuncuYaricap: 22, oluBolge: 0.15, dokunulmazSn: 1.2, mermiHiz: 480, mermiOmur: 1.5, mermiDuvarYaricap: 4, mermiVurusPay: 6, hayaletYaricap: 22 }); });
+  sina('sabitler.js: 11 ortak değer değişmedi', () => { const { hizOran, avciHiz, bossUyariEk, bossSeyrek, ...ortak } = Sbt; assert.deepEqual(ortak, { dunyaW: 1600, dunyaH: 1200, kenar: 20, oyuncuYaricap: 22, oluBolge: 0.15, dokunulmazSn: 1.2, mermiHiz: 480, mermiOmur: 1.5, mermiDuvarYaricap: 4, mermiVurusPay: 6, hayaletYaricap: 22 }); });
   const bas = tablo.filter((t) => !t.esit);
   globalThis.__srv2Tablo = tablo;
   sina(`kaynak metni karşılaştırması: ${tablo.length} değerin ${tablo.length - bas.length}'i game.js ile aynı`, () => { assert.deepEqual(bas.map((t) => `${t.ad}: oyun ${t.oyun} ≠ çekirdek ${t.cek}`), []); });

@@ -61,3 +61,8 @@
 # Ali). 1.0.3 mağaza sayfasında yayında görünüyor; yine de incelemede bir şey varsa gönderilmez (korumali):
 # (yapıldı, koşu 52608372424) gorsel korumali uygula → tr-TR ve en-US: icon=1 featureGraphic=1 phoneScreenshots=5; kaydedildi (incelemede
 #   bekleyen değişiklik yoktu). durum → production 1.0.3 (5) completed.
+
+# 2026-12-31: sahip "Siteye ve iki mağazaya göndereyim mi?" sorusuna "Evet, gönderelim." dedi. 1.0.4 (6): 45 hafta sonu kartı, ayrıntı
+# turu, 120 film ve dizi, yer listesi. Önce plan (hiçbir şey yazılmaz):
+durum
+yukle yayinla

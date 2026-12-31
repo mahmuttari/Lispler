@@ -5,77 +5,121 @@ OTOMATİK: `node ios-ortak/app-store.mjs --md` yazar; kaynak Play metinleri ve `
 ## tr
 
 - **Ad (24/30):** Let's Picky: Ortak Karar
-- **Alt başlık (29/30):** Ne yesek, ne izlesek? Kaydır!
+- **Alt başlık (29/30):** Ne yesek? Ne izlesek? Kaydır!
 - **Anahtar sözcükler (99/100):** ne yesek,ne izlesek,film,yemek,restoran,aile,arkadaş,grup,oylama,anket,kaydır,eşleş,hafta sonu,kura
-- **Tanıtım metni (155/170):** Akşam ne yesek, hangi filmi izlesek? Oda kur, kodu paylaş, herkes kartları kaydırsın; herkesin beğendiği seçenek ortak karar olur. Üyelik yok, kurulum yok.
+- **Tanıtım metni (145/170):** Akşam ne yesek, ne izlesek? Oda kur, kodu paylaş. Kartları birlikte kaydırın, beğendiğiniz seçenekte buluşun. Üyelik yok, tarayıcıda kurulum yok.
 - **Destek:** https://letspicky.com/gizlilik.html
 - **Gizlilik:** https://letspicky.com/gizlilik.html
+- **Pazarlama (Developer Website):** https://letspicky.com
 
-### Açıklama (1795/4000)
+### Açıklama (2570/4000)
 
-Akşam ne yesek? Hangi filmi izlesek? Hafta sonu nereye gitsek? Bitmeyen tartışmalara son!
+Akşam ne yesek? Hangi filmi izlesek? Hafta sonu ne yapsak? Seçenekler çok, karar vermek zor. Neyse ki birlikte karar vermenin eğlenceli bir yolu var!
 
-Let's Picky, aile ve arkadaş gruplarının birlikte hızlıca karar vermesini sağlar. Bir oda kurun, 6 haneli kodu ya da davet bağlantısını paylaşın. Herkes kendi telefonunda kartları kaydırır. Herkesin beğendiği seçenek ortaya çıkınca konfetiler patlar ve karar verilmiş olur.
+Let's Picky, ailenle ve arkadaşlarınla ortak karar vermeni kolaylaştıran ücretsiz bir uygulama. Bir oda kur, 6 haneli kodu veya davet bağlantısını paylaş. 2-12 kişi aynı kartları kendi telefonunda kaydırsın. Bir seçenek yeterli onayı aldığında konfetiler patlasın, ortak kararınız ortaya çıksın!
 
 NASIL ÇALIŞIR?
-• Oda kur: bir kategori seç, oda kodunu, QR kodunu ya da WhatsApp davetini paylaş.
-• Kaydır: 60 saniye içinde kartları sağa (beğen) ya da sola (geç) kaydır. Her gün bir süper istek hakkın var.
-• Eşleş: herkesin beğendiği kart ortak karar olur. Kimse anlaşamazsa "Kavanozdan Çek" herkese aynı kartı seçer.
-• Git: sonuç ekranından haritada aç, fragmanı izle ya da sonucu paylaş.
+
+• Oda kur: Bir kategori seç. Oda kodunu, QR kodunu veya WhatsApp davetini arkadaşlarınla paylaş.
+• Kartları kaydır: 60 saniye boyunca beğendiğin kartları sağa, geçmek istediklerini sola kaydır. Bir seçeneği çok mu istedin? Yukarı kaydırarak süper istek hakkını kullan. Her gün bir süper istek hakkın var.
+• Eşleş: Yeterli onayı alan kart ortak kararınız olsun. Anlaşamazsanız Karar Kavanozu'ndaki "Kavanozdan Çek" seçeneği hepiniz için aynı kartı seçsin.
+• Kararınızı uygulayın: Sonuç ekranından haritayı açın, fragmanı izleyin veya kararınızı paylaşın.
 
 HAZIR DESTELER
-• Ne Yesek? Öğle yemeği, akşam yemeği, tatlı ve kahve
-• Ne İzlesek? Aile filmi, animasyon, belgesel, komedi, macera
-• Hafta Sonu Ne Yapsak? Doğa yürüyüşü, kamp, müze, kutu oyunu, sahil
-• Hızlı Özel Karar: seçenekleri kendin yaz
-• Özel desteler: Çocuklarla Eğitici Oyunlar, Gurme Dünya Mutfağı, Bütçe Dostu Öğrenci Menüsü
-90'dan fazla hazır kart, Türkçe ve İngilizce.
+
+• Ne Yesek? Öğle yemeği, akşam yemeği, tatlı ve kahve seçenekleri.
+• Ne İzlesek? Aile filmleri, animasyonlar, belgeseller, komediler ve maceralar.
+• Hafta Sonu Ne Yapsak? Doğa yürüyüşü, kamp, müze, kutu oyunu ve sahil keyfi.
+• Hızlı Özel Karar: Kendi seçeneklerini yaz, birlikte karar verin.
+• Özel desteler: Çocuklarla Eğitici Oyunlar, Gurme Dünya Mutfağı ve Bütçe Dostu Öğrenci Menüsü.
+
+Türkçe ve İngilizce 90'dan fazla hazır kart arasından seçim yap.
+
+TEK BAŞIMA
+
+Karar vermek için her zaman bir gruba ihtiyacın yok.
+
+• Eleme turnuvasında seçeneklerini karşılaştır.
+• 3 soruluk Kâhin ile kararını şekillendir.
+• Seçimi Karar Kavanozu'na bırak ve bir kart çek.
 
 GÜVENLİ VE AİLE DOSTU
-• Üyelik yok, profil yok, fotoğraf yok: yalnız geçici bir takma ad.
-• Rastgele eşleşme ya da keşfet yok: odaya yalnız kodu bilenler girer.
-• Serbest sohbet yok: yalnız birkaç sabit emoji tepkisi.
-• Reklamlar oyunu bölmez: yalnız karar çıktıktan sonra görünür. Oda bilgileri en geç 24 saat içinde silinir.
 
-İki kişiyle ya da kalabalık bir grupla oynayın: kararın "iki kişi anlaşınca" mı yoksa "herkes anlaşınca" mı çıkacağını siz seçin. Açık ve koyu tema, Türkçe ve İngilizce dil desteği vardır. Arkadaşınızda uygulama yoksa davet bağlantısı tarayıcıda da açılır.
+• Üyelik, profil ve fotoğraf yok. Geçici bir takma ad yeterli.
+• Rastgele eşleşme veya keşfet özelliği yok. Odaya yalnızca kodu bilenler katılabilir.
+• Serbest sohbet yok. Duygularını hazır emoji tepkileriyle göster.
+• Reklamlar karar verme sürecinizi bölmez. Yalnızca karar çıktıktan sonra görünür.
+• Oda bilgileri en geç 24 saat içinde silinir.
 
-Bir dahaki "ne yapsak?" sorusunda tartışmayın, Let's Picky'yi açın!
+BİRLİKTE, KENDİ KURALLARINIZLA
+
+İster iki kişi olun ister kalabalık bir arkadaş grubu. Kararın iki kişi anlaşınca mı, yoksa herkes anlaşınca mı çıkacağını siz belirleyin.
+
+Açık ve koyu tema seçenekleriyle, Türkçe veya İngilizce kullanın. Let's Picky'yi tarayıcıdan da kullanabilirsiniz. Arkadaşının uygulaması yoksa davet bağlantısını tarayıcıda açarak katılabilir.
+
+Bir dahaki sefere "Ne yapsak?" diye düşündüğünüzde Let's Picky'yi açın, kartları kaydırın ve birlikte karar vermenin keyfini çıkarın!
+
+### Yenilikler (317/4000)
+
+Hafta sonu destesi 21 karttan 45 karta çıktı ve 72 hafta sonu ayrıntı kartı eklendi. Beğeniler bir konuda toplanınca oda kurucusu ayrıntı kartlarını açabilir ve bu kartlarla bir tur daha oynayabilirsiniz. Film türlerinin altına 120 film ve dizi kartı eklendi; film kartlarında artık yıl ve süre bilgisi de yer alıyor.
 
 ## en-US
 
 - **Ad (28/30):** Let's Picky: Decide Together
 - **Alt başlık (28/30):** What to eat or watch? Swipe!
 - **Anahtar sözcükler (98/100):** what to eat,what to watch,movie,food,restaurant,family,friends,group,vote,poll,swipe,match,weekend
-- **Tanıtım metni (158/170):** What should we eat tonight? Which movie? Create a room, share the code and swipe together; the option everyone likes becomes your decision. No sign-up needed.
+- **Tanıtım metni (155/170):** What's for dinner? What should we watch? Create a room, share the code, swipe together and find a match. No sign-up. No download needed to play on the web.
 - **Destek:** https://letspicky.com/gizlilik.html
 - **Gizlilik:** https://letspicky.com/gizlilik.html
+- **Pazarlama (Developer Website):** https://letspicky.com
 
-### Açıklama (1819/4000)
+### Açıklama (2596/4000)
 
-What should we eat tonight? Which movie should we watch? Where should we go this weekend? No more endless debates!
+What's for dinner? What movie should we watch? What should we do this weekend? So many choices, but choosing doesn't have to be hard. There's a fun way to decide together!
 
-Let's Picky helps families and groups of friends decide together, fast. Create a room and share the 6-digit code or the invite link. Everyone swipes the cards on their own phone. When an option everyone likes appears, the confetti pops and the decision is made.
+Let's Picky is a free app that helps families and friends make decisions together. Create a room and share the 6-digit code or invite link. Let 2-12 people swipe through the same cards on their own phones. When an option gets enough votes, the confetti flies and you've made your decision!
 
 HOW IT WORKS
-• Create a room: pick a category, then share the room code, the QR code or a WhatsApp invite.
-• Swipe: in 60 seconds swipe right (like) or left (skip). You get one super like every day.
-• Match: the card everyone likes becomes the shared decision. If nobody agrees, "Draw From the Jar" picks the same card for everyone.
-• Go: open the result in maps, watch the trailer or share the result.
+
+• Create a room: Pick a category and share the room code, QR code or WhatsApp invite with your friends.
+• Swipe the cards: You have 60 seconds to swipe right for yes or left to skip. Really love an option? Swipe up to use your super like. You get one super like every day.
+• Find a match: The card with enough votes becomes your shared decision. Can't agree? Choose "Draw From the Jar" to let the Decision Jar pick the same card for everyone.
+• Make it happen: Open the result in maps, watch the trailer or share your decision right from the results screen.
 
 READY-MADE DECKS
-• What to Eat? Lunch, dinner, dessert and coffee
-• What to Watch? Family films, animation, documentaries, comedy, adventure
-• Weekend Plans? Hiking, camping, museums, board games, the beach
-• Quick Custom Decision: write your own options
-• Special decks: Educational Games with Kids, Gourmet World Cuisine, Budget Student Menu
-More than 90 ready-made cards, in Turkish and English.
+
+• What to Eat? Lunch, dinner, dessert and coffee.
+• What to Watch? Family movies, animation, documentaries, comedy and adventure.
+• Weekend Plans? Hiking, camping, museums, board games and a day at the beach.
+• Quick Custom Decision: Add your own options and decide together.
+• Special decks: Educational Games with Kids, Gourmet World Cuisine and Budget Student Menu.
+
+Choose from more than 90 ready-made cards in Turkish and English.
+
+PLAY SOLO
+
+You don't always need a group to make a decision.
+
+• Narrow down your options in an elimination tournament.
+• Let the Oracle guide your decision with 3 questions.
+• Leave the choice to the Decision Jar and draw a card.
 
 SAFE AND FAMILY FRIENDLY
-• No sign-up, no profiles, no photos: only a temporary nickname.
-• No random matching or discovery: only people who know the code can join a room.
-• No free-text chat: only a few fixed emoji reactions.
-• Ads never interrupt a round: they appear only after the decision. Room data is deleted within 24 hours.
 
-Play as a pair or with a big group: choose whether a decision needs two people or everyone to agree. Light and dark themes, Turkish and English. If a friend does not have the app, the invite link also opens in a web browser.
+• No sign-ups, profiles or photos. All you need is a temporary nickname.
+• No random matching or discovery. Only people who know the code can join your room.
+• No free-text chat. Express yourself with preset emoji reactions.
+• Ads never interrupt your decision-making. They only appear after a decision is made.
+• Room data is deleted within 24 hours.
 
-Next time someone asks "what should we do?", do not argue. Open Let's Picky!
+YOUR GROUP, YOUR RULES
+
+Whether it's just the two of you or a big group of friends, you choose how to reach a decision. Agree when two people match or wait until everyone agrees.
+
+Enjoy light and dark themes and switch between Turkish and English. You can also use Let's Picky in your web browser. Friends without the app can join by opening the invite link in their browser.
+
+Next time someone asks, "What should we do?", open Let's Picky, swipe the cards and enjoy making a decision together!
+
+### Yenilikler (286/4000)
+
+The weekend deck grew from 21 to 45 cards, with 72 weekend detail cards added. When likes center on a topic, the room host can open its detail cards for another round together. We've added 120 movie and TV show cards under movie genres, and movie cards now include the year and runtime.

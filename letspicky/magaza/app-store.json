@@ -1,8 +1,9 @@
 {
-  "_": "App Store metinleri (ios-ortak/app-store.mjs). Açıklama Play'deki uzun açıklamadan (aciklamalar.md, diller/en-US.md). App Store Connect emoji kabul etmediği için emoji tepkileri cümlesi düz metne çevrilir. Abonelik yok (reklam var: AdMob): Apple'ın abonelik açıklaması eklenmez. Destek adresi gizlilik sayfası (letspicky.com ana sayfasında iletişim bilgisi yok; Apple 1.5 destek sayfasında iletişim yolu ister).",
+  "_": "App Store metinleri (ios-ortak/app-store.mjs). Açıklama Play'deki uzun açıklamadan (aciklamalar.md, diller/en-US.md). App Store Connect emoji kabul etmediği için emoji tepkileri cümlesi düz metne çevrilir. Abonelik yok (reklam var: AdMob): Apple'ın abonelik açıklaması eklenmez. Destek adresi gizlilik sayfası (letspicky.com ana sayfasında iletişim bilgisi yok; Apple 1.5 destek sayfasında iletişim yolu ister). Pazarlama adresi (App Store'daki Developer Website) letspicky.com: AdMob iOS'ta app-ads.txt'yi bu alan adında arar. Sürüm notu (What's New) \"yerel\" › \"yenilikler\"de. 29.12.2026: metinleri ChatGPT yazdı, sahip mağazalarda yayınlanmasını istedi; \"degistir\" emoji tepkileri cümlesini ve öbür mağazayı anan cümleyi App Store'a uyarlar.",
   "abonelik": false,
   "destek": "https://letspicky.com/gizlilik.html",
   "gizlilik": "https://letspicky.com/gizlilik.html",
+  "pazarlama": "https://letspicky.com",
   "kategori": [
     "LIFESTYLE",
     "ENTERTAINMENT"
@@ -10,27 +11,37 @@
   "degistir": {
     "tr": [
       [
-        "• Serbest sohbet yok: yalnız sabit emoji tepkileri (👍 🍕 🎬 😂 🔥).",
-        "• Serbest sohbet yok: yalnız birkaç sabit emoji tepkisi."
+        "Serbest sohbet yok. Duygularını hazır emoji tepkileriyle göster (👍 🍕 🎬 😂 🔥).",
+        "Serbest sohbet yok. Duygularını hazır emoji tepkileriyle göster."
+      ],
+      [
+        "Let's Picky'ye iPhone, Android ve web üzerinden erişebilirsiniz.",
+        "Let's Picky'yi tarayıcıdan da kullanabilirsiniz."
       ]
     ],
     "en-US": [
       [
-        "• No free-text chat: only fixed emoji reactions (👍 🍕 🎬 😂 🔥).",
-        "• No free-text chat: only a few fixed emoji reactions."
+        "No free-text chat. Express yourself with preset emoji reactions (👍 🍕 🎬 😂 🔥).",
+        "No free-text chat. Express yourself with preset emoji reactions."
+      ],
+      [
+        "Let's Picky is available on iPhone, Android and the web.",
+        "You can also use Let's Picky in your web browser."
       ]
     ]
   },
   "yerel": {
     "tr": {
-      "altBaslik": "Ne yesek, ne izlesek? Kaydır!",
+      "altBaslik": "Ne yesek? Ne izlesek? Kaydır!",
       "anahtar": "ne yesek,ne izlesek,film,yemek,restoran,aile,arkadaş,grup,oylama,anket,kaydır,eşleş,hafta sonu,kura",
-      "tanitim": "Akşam ne yesek, hangi filmi izlesek? Oda kur, kodu paylaş, herkes kartları kaydırsın; herkesin beğendiği seçenek ortak karar olur. Üyelik yok, kurulum yok."
+      "tanitim": "Akşam ne yesek, ne izlesek? Oda kur, kodu paylaş. Kartları birlikte kaydırın, beğendiğiniz seçenekte buluşun. Üyelik yok, tarayıcıda kurulum yok.",
+      "yenilikler": "Hafta sonu destesi 21 karttan 45 karta çıktı ve 72 hafta sonu ayrıntı kartı eklendi. Beğeniler bir konuda toplanınca oda kurucusu ayrıntı kartlarını açabilir ve bu kartlarla bir tur daha oynayabilirsiniz. Film türlerinin altına 120 film ve dizi kartı eklendi; film kartlarında artık yıl ve süre bilgisi de yer alıyor."
     },
     "en-US": {
       "altBaslik": "What to eat or watch? Swipe!",
       "anahtar": "what to eat,what to watch,movie,food,restaurant,family,friends,group,vote,poll,swipe,match,weekend",
-      "tanitim": "What should we eat tonight? Which movie? Create a room, share the code and swipe together; the option everyone likes becomes your decision. No sign-up needed."
+      "tanitim": "What's for dinner? What should we watch? Create a room, share the code, swipe together and find a match. No sign-up. No download needed to play on the web.",
+      "yenilikler": "The weekend deck grew from 21 to 45 cards, with 72 weekend detail cards added. When likes center on a topic, the room host can open its detail cards for another round together. We've added 120 movie and TV show cards under movie genres, and movie cards now include the year and runtime."
     }
   }
 }
